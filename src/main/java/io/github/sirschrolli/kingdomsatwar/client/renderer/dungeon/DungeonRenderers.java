@@ -20,6 +20,7 @@ import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SlagG
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SootWingModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SparkImpModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.WailingSpiritModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MooslingRenderer;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -136,7 +137,7 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.FROST_SPIRIT.get(), context -> new DungeonMonsterRenderer<>(context,
                 new FrostSpiritModel(context.bakeLayer(FROST_SPIRIT)), 0.3f, "frost_spirit"));
         event.registerEntityRenderer(ModEntities.ICE_SPIDER.get(), context -> new DungeonMonsterRenderer<>(context,
-                new IceSpiderModel(context.bakeLayer(ICE_SPIDER)), 0.8f, "ice_spider", 1.3f));
+                new IceSpiderModel(context.bakeLayer(ICE_SPIDER)), 0.8f, "ice_spider", 1.3f, MooslingRenderer.Kind.FROST));
         event.registerEntityRenderer(ModEntities.RIME_WOLF.get(), context -> new DungeonMonsterRenderer<>(context,
                 new RimeWolfModel(context.bakeLayer(RIME_WOLF)), 0.5f, "rime_wolf"));
         event.registerEntityRenderer(ModEntities.FROST_TORTOISE.get(), context -> new DungeonMonsterRenderer<>(context,
@@ -163,16 +164,16 @@ public final class DungeonRenderers {
                 "sand_pharaoh"));
         event.registerEntityRenderer(ModEntities.SPIDERLING.get(), context -> new DungeonMonsterRenderer<>(context,
                 new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.NestSpiderModel(context.bakeLayer(SPIDERLING), false), 0.35f,
-                "spiderling"));
+                "spiderling", 1.0f, MooslingRenderer.Kind.KLEIN));
         event.registerEntityRenderer(ModEntities.WEB_WEAVER.get(), context -> new DungeonMonsterRenderer<>(context,
                 new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.NestSpiderModel(context.bakeLayer(WEB_WEAVER), true), 0.7f,
-                "web_weaver"));
+                "web_weaver", 1.0f, MooslingRenderer.Kind.WEBERIN));
         event.registerEntityRenderer(ModEntities.SPIDER_KNIGHT.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
                 context, new io.github.sirschrolli.kingdomsatwar.client.renderer.nest.SpiderKnightModel(context.bakeLayer(SPIDER_KNIGHT)), 0.9f,
-                "spider_knight"));
+                "spider_knight", MooslingRenderer.Kind.RITTER));
         event.registerEntityRenderer(ModEntities.SPIDER_QUEEN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
                 context, new io.github.sirschrolli.kingdomsatwar.client.renderer.nest.SpiderQueenModel(context.bakeLayer(SPIDER_QUEEN)), 1.2f,
-                "spider_queen"));
+                "spider_queen", MooslingRenderer.Kind.KOENIGIN));
         // die Pilzhöhle (3.3.5)
         event.registerEntityRenderer(ModEntities.SPORE_PUFFER.get(), context -> new DungeonMonsterRenderer<>(context,
                 new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SporePufferModel(context.bakeLayer(SPORE_PUFFER)), 0.45f,

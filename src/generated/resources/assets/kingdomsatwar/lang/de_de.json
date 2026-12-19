@@ -23642,7 +23642,7 @@
   "kingdomsatwar.configuration.spiderLook.classic": "Klassisch (Minecraft)",
   "kingdomsatwar.configuration.spiderLook.detailed": "Detailliert",
   "kingdomsatwar.configuration.spiderLook.moosling": "Mooslinge (Arachnophobie)",
-  "kingdomsatwar.configuration.spiderLook.tooltip": "Detailliert: die lebensechten Spinnen der Mod. Klassisch: die schlichten Spinnen von Minecraft. Mooslinge: Arachnophobie-Modus – runde, freundliche Moosbälle ohne Beine statt Spinnen.",
+  "kingdomsatwar.configuration.spiderLook.tooltip": "Detailliert: die lebensechten Spinnen der Mod. Klassisch: die schlichten Spinnen von Minecraft (besondere Spinnen bleiben, wie sie sind). Mooslinge: Arachnophobie-Modus – jede Spinne, auch Eisspinne, Spinnennest und Sternenweberin, wird zu einem runden, freundlichen Moosball ohne Beine.",
   "kingdomsatwar.configuration.title": "Kingdoms at War – Einstellungen",
   "kingdomsatwar.configuration.tradePauseMinutes": "Pause eines Ladens (Minuten, Echtzeit)",
   "kingdomsatwar.configuration.tradePauseMinutes.tooltip": "Wie lange ein Laden nach Erreichen der Handelsgrenze geschlossen bleibt – in echten Minuten, auch wenn das Spiel aus ist.",

@@ -272,8 +272,8 @@ def main():
                 "acht Beine aus Schenkel, Schiene und Fuß; Knochen siehe SpiderRig).", "spider", spider.PALETTES, preview)
     write_model(cave_spider, "CaveSpiderGeometry", "Geometrie der Höhlenspinne (seit 1.0 Beta 2: Skelett der Spinne mit sehr langen, "
                 "dünnen Beinen und hohem, rundem Hinterleib; im Spiel 0,7-fach).", "spider", cave_spider.PALETTES, preview)
-    write_model(moosling, "MooslingGeometry", "Geometrie der Mooslinge (Arachnophobie-Modus: Spinnenknochen ohne Beine).", "moosling",
-                moosling.PALETTES, preview)
+    write_model(moosling, "MooslingGeometry", "Geometrie der Mooslinge (Arachnophobie-Modus: Spinnenknochen ohne Beine; seit 1.0 Beta 2 "
+                "mit Krone, Strickmütze, Kristallen und kleinem Ritter für die besonderen Spinnen).", "moosling", moosling.PALETTES, preview)
     write_model(silverfish, "SilverfishGeometry", "Geometrie der Silberfischchen (Vanilla-Segmente mit Beinen und Fühlern).",
                 "silverfish", silverfish.PALETTES, preview)
     write_model(slime, "SlimeGeometry", "Geometrie der Schleime (Kern mit Gesicht und durchscheinende Hülle als eigener Knochen).",

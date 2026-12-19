@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.client.model.creature.Anim;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MooslingRenderer;
 import io.github.sirschrolli.kingdomsatwar.entity.voidrealm.StarWeaverEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -34,9 +35,12 @@ public class StarWeaverRenderer extends MobRenderer<StarWeaverEntity, StarWeaver
     /** Die Spinnwarzen hinter der Mitte (Blöcke). */
     private static final float SPINNERETS = 2.9f;
     private static final float THREAD = 15.0f;
+    /** Arachnophobie-Modus (seit 1.0 Beta 2): ein riesiger Sternen-Moosling, der am Faden hängt statt der Spinne. */
+    private final MooslingRenderer<StarWeaverEntity> moosling;
 
     public StarWeaverRenderer(EntityRendererProvider.Context context) {
         super(context, new StarWeaverModel(context.bakeLayer(ModModelLayers.STAR_WEAVER)), 1.8f);
+        this.moosling = new MooslingRenderer<>(context, MooslingRenderer.Kind.STERN);
         this.addLayer(new RenderLayer<>(this) {
             @Override
             public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, StarWeaverRenderState state, float yRot, float xRot) {
@@ -115,15 +119,20 @@ public class StarWeaverRenderer extends MobRenderer<StarWeaverEntity, StarWeaver
 
     @Override
     public void submit(StarWeaverRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        super.submit(state, poseStack, collector, camera);
+        boolean moss = MooslingRenderer.active();
+        if (moss) {
+            this.moosling.submit(state, poseStack, collector, camera);
+        } else {
+            super.submit(state, poseStack, collector, camera);
+        }
         if (state.hang <= 0.02f || state.deathTime > 0.0f) {
             return;
         }
-        // der Faden: von den Spinnwarzen (kopfüber oben) senkrecht hinauf
+        // der Faden: von den Spinnwarzen (kopfüber oben) senkrecht hinauf – beim Moosling oben aus dem Moosball
         float h = state.hang;
         float angle = h * Mth.HALF_PI;
-        float up = PIVOT + Mth.sin(angle) * SPINNERETS;
-        float back = Mth.cos(angle) * SPINNERETS;
+        float up = moss ? MooslingRenderer.Kind.STERN.top() * state.scale : PIVOT + Mth.sin(angle) * SPINNERETS;
+        float back = moss ? 0.0f : Mth.cos(angle) * SPINNERETS;
         float yaw = state.bodyRot * Mth.DEG_TO_RAD;
         float bx = Mth.sin(yaw) * back;
         float bz = -Mth.cos(yaw) * back;

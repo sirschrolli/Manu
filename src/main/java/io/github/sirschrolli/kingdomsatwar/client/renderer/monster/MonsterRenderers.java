@@ -63,9 +63,8 @@ public final class MonsterRenderers {
     public static final ModelLayerLocation CREEPER = layer("creeper");
     public static final ModelLayerLocation SPIDER = layer("spider");
     public static final ModelLayerLocation CAVE_SPIDER = layer("cave_spider");
-    /** Arachnophobie-Modus: der Moosling (Spinnenknochen ohne Beine); die Höhlenvariante kleiner gezeichnet. */
+    /** Arachnophobie-Modus: der Moosling (Moosball mit Stummelfüßen; die Größe setzt sein Renderer je Spinne). */
     public static final ModelLayerLocation MOOSLING = layer("moosling");
-    public static final ModelLayerLocation CAVE_MOOSLING = layer("cave_moosling");
     public static final ModelLayerLocation SLIME = layer("slime");
     public static final ModelLayerLocation SLIME_OUTER = new ModelLayerLocation(KingdomsAtWar.id("slime"), "outer");
     public static final ModelLayerLocation SULFUR_CUBE = layer("sulfur_cube");
@@ -149,8 +148,6 @@ public final class MonsterRenderers {
         event.registerLayerDefinition(CAVE_SPIDER, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.CaveSpiderGeometry.createLayer()
                 .apply(MeshTransformer.scaling(CAVE_SPIDER_SCALE)));
         event.registerLayerDefinition(MOOSLING, io.github.sirschrolli.kingdomsatwar.client.model.geom.MooslingGeometry::createLayer);
-        event.registerLayerDefinition(CAVE_MOOSLING, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.MooslingGeometry.createLayer()
-                .apply(MeshTransformer.scaling(CAVE_SPIDER_SCALE)));
         event.registerLayerDefinition(SLIME, () -> parts(SlimeGeometry.createMesh(), SlimeGeometry.TEXTURE_WIDTH, SlimeGeometry.TEXTURE_HEIGHT,
                 "cube", "right_eye", "left_eye", "mouth"));
         event.registerLayerDefinition(SLIME_OUTER, () -> parts(SlimeGeometry.createMesh(), SlimeGeometry.TEXTURE_WIDTH,

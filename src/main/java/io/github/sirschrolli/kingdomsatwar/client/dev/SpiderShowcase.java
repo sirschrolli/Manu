@@ -5,8 +5,10 @@ import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -162,6 +164,92 @@ final class SpiderShowcase {
         look(steps, "spiders_classic", X0 + 7.0, 2.4, Z0 + 10.5, X0 + 7.0, 0.3, Z0 + 0.5, 10);
         steps.add(Step.once(minecraft -> ModClientConfig.SPIDER_LOOK.set(ModClientConfig.SpiderLook.MOOSLING)));
         look(steps, "spiders_moosling", X0 + 7.0, 2.4, Z0 + 10.5, X0 + 7.0, 0.3, Z0 + 0.5, 10);
+        steps.add(Step.once(minecraft -> ModClientConfig.SPIDER_LOOK.set(ModClientConfig.SpiderLook.DETAILED)));
+        steps.add(Step.hud(true));
+    }
+
+    /** Die besonderen Spinnen in einer Reihe, nach Größe: (Name, Art, Lage x, Abstand der Nahaufnahme, Höhe des Blickziels). */
+    private record Special(String name, Supplier<? extends EntityType<? extends Mob>> type, double x, double near, double aim) {}
+
+    private static final List<Special> SPECIALS = List.of(
+            new Special("spinnling", ModEntities.SPIDERLING::get, 0.5, 1.4, 0.2),
+            new Special("sternspinnling", ModEntities.STAR_SPIDERLING::get, 3.0, 1.6, 0.25),
+            new Special("weberin", ModEntities.WEB_WEAVER::get, 6.5, 2.4, 0.45),
+            new Special("spinne", ModEntities.SPIDER::get, 10.5, 2.2, 0.4),
+            new Special("eisspinne", ModEntities.ICE_SPIDER::get, 15.0, 3.2, 0.6),
+            new Special("ritter", ModEntities.SPIDER_KNIGHT::get, 20.5, 3.6, 1.0),
+            new Special("koenigin", ModEntities.SPIDER_QUEEN::get, 27.0, 4.6, 0.9),
+            new Special("sternenweberin", ModEntities.STAR_WEAVER::get, 36.0, 7.0, 1.4));
+
+    /**
+     * Die besonderen Spinnen (Spinnennest, Eis, Leere) nebeneinander – einmal naturgetreu, einmal im Arachnophobie-Modus als
+     * Mooslinge, dazu jede aus der Nähe, ein watschelnder Moosling und einer, der umkippt.
+     */
+    static void specials(Deque<Step> steps) {
+        int x0 = X0 + 200;
+        Mob[] mobs = new Mob[SPECIALS.size()];
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> ModClientConfig.SPIDER_LOOK.set(ModClientConfig.SpiderLook.DETAILED)));
+        steps.add(Showcase.tp(x0 + 18.0, 0.4, Z0 + 16.0, 180, 8));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.waitForChunks(400));
+        steps.add(Step.server(level -> {
+            int g = Showcase.ground;
+            Showcase.fill(level, new BlockPos(x0 - 12, g - 1, Z0 - 14), new BlockPos(x0 + 50, g - 1, Z0 + 24), Blocks.GRASS_BLOCK.defaultBlockState());
+            Showcase.fill(level, new BlockPos(x0 - 12, g, Z0 - 14), new BlockPos(x0 + 50, g + 16, Z0 + 24), Blocks.AIR.defaultBlockState());
+            for (int i = 0; i < SPECIALS.size(); i++) {
+                Special s = SPECIALS.get(i);
+                mobs[i] = spawn(level, s.type().get(), x0 + s.x(), Z0 + 0.5, 0.0f, m -> { });
+            }
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(200));
+
+        // ---------------------------------------------------------------- naturgetreu, dann als Mooslinge
+        for (String mode : new String[] {"detailed", "moosling"}) {
+            ModClientConfig.SpiderLook look = mode.equals("detailed") ? ModClientConfig.SpiderLook.DETAILED : ModClientConfig.SpiderLook.MOOSLING;
+            steps.add(Step.once(minecraft -> ModClientConfig.SPIDER_LOOK.set(look)));
+            look(steps, "special_" + mode, x0 + 18.0, 4.5, Z0 + 17.0, x0 + 18.0, 0.6, Z0 + 0.5, 30);
+            for (Special s : SPECIALS) {
+                double sx = x0 + s.x();
+                look(steps, "special_" + mode + "_" + s.name(), sx + s.near() * 0.7, s.aim() + s.near() * 0.45, Z0 + 0.5 + s.near(),
+                        sx, s.aim(), Z0 + 0.5, 10);
+            }
+        }
+
+        // ---------------------------------------------------------------- ein watschelnder Moosling (der Ritter) von der Seite
+        Special knight = SPECIALS.get(5);
+        steps.add(Step.record("moosling_walk", 20, minecraft -> {
+            Mob m = mobs[5];
+            if (m == null) {
+                return;
+            }
+            minecraft.getSingleplayerServer().execute(() -> {
+                m.setYRot(-90.0f);
+                m.setYBodyRot(-90.0f);
+                m.setYHeadRot(-90.0f);
+                m.setPos(m.getX() + 0.12, m.getY(), m.getZ());
+            });
+            minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f 180 12", m.getX(), Showcase.ground + 0.6,
+                    m.getZ() + 4.2));
+        }));
+        steps.add(Step.command("tick unfreeze"));
+
+        // ---------------------------------------------------------------- einer kippt um (die Weberin)
+        steps.add(Showcase.tp(x0 + 6.5 + 1.8, 1.2 - 1.62 + 0.2, Z0 + 3.2, 150, 20));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.server(level -> {
+            if (mobs[2] != null) {
+                mobs[2].kill(level);
+            }
+        }));
+        steps.add(Step.record("moosling_death", 16, minecraft -> { }));
+        steps.add(Step.command("tick unfreeze"));
         steps.add(Step.once(minecraft -> ModClientConfig.SPIDER_LOOK.set(ModClientConfig.SpiderLook.DETAILED)));
         steps.add(Step.hud(true));
     }

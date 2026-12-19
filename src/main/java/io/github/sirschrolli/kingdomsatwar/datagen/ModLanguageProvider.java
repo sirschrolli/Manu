@@ -448,8 +448,8 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Wind, leaves, birds, surf and the sounds of the other worlds. Independent of the \"Ambient/Environment\" slider.",
                 "Wind, Laub, Vögel, Brandung und die Klänge der fremden Welten. Unabhängig vom Regler „Umgebung“.");
         text("kingdomsatwar.configuration.spiderLook.tooltip",
-                "Detailed: the mod's lifelike spiders. Classic: Minecraft's plain spiders. Mooslings: arachnophobia mode – round, friendly moss balls without legs instead of spiders.",
-                "Detailliert: die lebensechten Spinnen der Mod. Klassisch: die schlichten Spinnen von Minecraft. Mooslinge: Arachnophobie-Modus – runde, freundliche Moosbälle ohne Beine statt Spinnen.");
+                "Detailed: the mod's lifelike spiders. Classic: Minecraft's plain spiders (special spiders keep their look). Mooslings: arachnophobia mode – every spider, including the ice spider, the spider nest and the Star Weaver, becomes a round, friendly moss ball without legs.",
+                "Detailliert: die lebensechten Spinnen der Mod. Klassisch: die schlichten Spinnen von Minecraft (besondere Spinnen bleiben, wie sie sind). Mooslinge: Arachnophobie-Modus – jede Spinne, auch Eisspinne, Spinnennest und Sternenweberin, wird zu einem runden, freundlichen Moosball ohne Beine.");
         text("kingdomsatwar.configuration.spiderLook.detailed", "Detailed", "Detailliert");
         text("kingdomsatwar.configuration.spiderLook.classic", "Classic (Minecraft)", "Klassisch (Minecraft)");
         text("kingdomsatwar.configuration.spiderLook.moosling", "Mooslings (arachnophobia)", "Mooslinge (Arachnophobie)");

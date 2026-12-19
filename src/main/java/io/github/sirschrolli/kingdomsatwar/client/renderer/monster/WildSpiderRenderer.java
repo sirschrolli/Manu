@@ -43,7 +43,7 @@ public class WildSpiderRenderer<T extends Spider> extends WildRenderer<T, Spider
         super(context, new RealSpiderModel(context.bakeLayer(layer), cave ? 1.25f : 1.0f), shadow, new SpiderRenderer<T>(context));
         this.size = cave ? MonsterRenderers.CAVE_SPIDER_SCALE : 1.0f;
         this.classic = classic;
-        this.moosling = new MooslingRenderer<T>(context, cave);
+        this.moosling = new MooslingRenderer<T>(context, cave ? MooslingRenderer.Kind.HOEHLE : MooslingRenderer.Kind.MOOS);
         this.textures = MonsterRenderers.textures("spider", names);
         this.glows = MonsterRenderers.glows("spider", names);
         this.look = look;
