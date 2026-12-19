@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:hero/root",
+  "criteria": {
+    "talent": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.first_talent.description"
+    },
+    "icon": {
+      "id": "minecraft:oak_sapling"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.first_talent.title"
+    }
+  },
+  "requirements": [
+    [
+      "talent"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/bell_tower",
+  "kind": "bell_tower",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

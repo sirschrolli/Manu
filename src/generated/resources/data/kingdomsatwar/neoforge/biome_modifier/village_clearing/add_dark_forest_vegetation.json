@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:dark_forest",
+  "features": "kingdomsatwar:village_safe/dark_forest_vegetation",
+  "step": "vegetal_decoration"
+}

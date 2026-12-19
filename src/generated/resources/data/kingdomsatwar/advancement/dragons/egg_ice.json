@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:dragons/root",
+  "criteria": {
+    "egg": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:ice_dragon_egg"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.egg_ice.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:ice_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.egg_ice.title"
+    }
+  },
+  "requirements": [
+    [
+      "egg"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

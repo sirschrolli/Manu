@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:kingdoms/bandit",
+  "criteria": {
+    "kuno": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:robber_knight"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.robber_knight.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:steel_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.robber_knight.title"
+    }
+  },
+  "requirements": [
+    [
+      "kuno"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

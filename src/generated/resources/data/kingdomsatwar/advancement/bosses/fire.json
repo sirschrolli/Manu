@@ -1,0 +1,61 @@
+{
+  "parent": "kingdomsatwar:bosses/root",
+  "criteria": {
+    "glutschmied": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:glutschmied"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "ignara": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ignara"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "wither": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:wither"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.fire.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:blaze_powder"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.fire.title"
+    }
+  },
+  "requirements": [
+    [
+      "ignara",
+      "glutschmied",
+      "wither"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

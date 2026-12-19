@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "SLS",
+    "LIL",
+    "SLS"
+  ],
+  "result": {
+    "count": 2,
+    "id": "kingdomsatwar:reinforced_leather"
+  }
+}

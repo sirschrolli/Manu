@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:dragons/egg_lightning",
+  "criteria": {
+    "hatched": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:lightning_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_lightning.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:lightning_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_lightning.title"
+    }
+  },
+  "requirements": [
+    [
+      "hatched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

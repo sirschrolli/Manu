@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/ability",
+  "criteria": {
+    "immortal": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.immortal.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.immortal.title"
+    }
+  },
+  "requirements": [
+    [
+      "immortal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/wildfire",
+  "criteria": {
+    "doused": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.firefighter.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.firefighter.title"
+    }
+  },
+  "requirements": [
+    [
+      "doused"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

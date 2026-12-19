@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/crown",
+  "criteria": {
+    "crowns": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.crowns.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.crowns.title"
+    }
+  },
+  "requirements": [
+    [
+      "crowns"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

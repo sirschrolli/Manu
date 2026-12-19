@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/cursed_item",
+  "criteria": {
+    "lifted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.curse_lifted.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.curse_lifted.title"
+    }
+  },
+  "requirements": [
+    [
+      "lifted"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

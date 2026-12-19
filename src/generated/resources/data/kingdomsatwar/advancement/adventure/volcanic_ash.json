@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:adventure/eruption",
+  "criteria": {
+    "ash": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:volcanic_ash"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.volcanic_ash.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:volcanic_ash"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.volcanic_ash.title"
+    }
+  },
+  "requirements": [
+    [
+      "ash"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "kingdomsatwar:block/inn_register",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kingdomsatwar:block/inn_register"
+    },
+    "facing=south": {
+      "model": "kingdomsatwar:block/inn_register",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kingdomsatwar:block/inn_register",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "parent": "kingdomsatwar:worlds/root",
+  "criteria": {
+    "end": {
+      "conditions": {
+        "to": "minecraft:the_end"
+      },
+      "trigger": "minecraft:changed_dimension"
+    },
+    "fae_realm": {
+      "conditions": {
+        "to": "kingdomsatwar:fae_realm"
+      },
+      "trigger": "minecraft:changed_dimension"
+    },
+    "nether": {
+      "conditions": {
+        "to": "minecraft:the_nether"
+      },
+      "trigger": "minecraft:changed_dimension"
+    },
+    "shadow_world": {
+      "conditions": {
+        "to": "kingdomsatwar:shadow_world"
+      },
+      "trigger": "minecraft:changed_dimension"
+    },
+    "the_abyss": {
+      "conditions": {
+        "to": "kingdomsatwar:the_abyss"
+      },
+      "trigger": "minecraft:changed_dimension"
+    },
+    "the_void": {
+      "conditions": {
+        "to": "kingdomsatwar:the_void"
+      },
+      "trigger": "minecraft:changed_dimension"
+    },
+    "urmeer": {
+      "conditions": {
+        "to": "kingdomsatwar:urmeer"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.wanderer.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.wanderer.title"
+    }
+  },
+  "requirements": [
+    [
+      "nether"
+    ],
+    [
+      "end"
+    ],
+    [
+      "shadow_world"
+    ],
+    [
+      "fae_realm"
+    ],
+    [
+      "urmeer"
+    ],
+    [
+      "the_abyss"
+    ],
+    [
+      "the_void"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

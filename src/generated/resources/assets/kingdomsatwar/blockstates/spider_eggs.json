@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hatched=false": {
+      "model": "kingdomsatwar:block/spider_eggs"
+    },
+    "hatched=true": {
+      "model": "kingdomsatwar:block/spider_eggs_hatched"
+    }
+  }
+}

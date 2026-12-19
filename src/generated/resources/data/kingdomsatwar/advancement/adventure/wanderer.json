@@ -1,0 +1,394 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "alchemist_tower": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:alchemist_tower"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "brood_grotto": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:brood_grotto"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "buried_abbey": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:buried_abbey"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "crypt": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:crypt"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "crystal_grotto": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:crystal_grotto"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "deep_dungeon": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:deep_dungeon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "dwarf_hall": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:dwarf_hall"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "fallen_star": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:fallen_star"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "forgotten_vault": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:forgotten_vault"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "galleon": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:galleon"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "hunting_lodge": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:hunting_lodge"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "labyrinth": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:labyrinth"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "lighthouse": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:lighthouse"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "pirate_bay": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:pirate_bay"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "pirate_ship": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:pirate_ship"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "robber_castle": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:robber_castle"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "serpent_temple": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:serpent_temple"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "sunken_temple": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:sunken_temple"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "trap_temple": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:trap_temple"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "treasure_isle": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:treasure_isle"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "trial_arena": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:trial_arena"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "witch_tree": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:witch_tree"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.wanderer.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.wanderer.title"
+    }
+  },
+  "requirements": [
+    [
+      "crypt"
+    ],
+    [
+      "dwarf_hall"
+    ],
+    [
+      "brood_grotto"
+    ],
+    [
+      "buried_abbey"
+    ],
+    [
+      "sunken_temple"
+    ],
+    [
+      "serpent_temple"
+    ],
+    [
+      "robber_castle"
+    ],
+    [
+      "fallen_star"
+    ],
+    [
+      "alchemist_tower"
+    ],
+    [
+      "witch_tree"
+    ],
+    [
+      "lighthouse"
+    ],
+    [
+      "galleon"
+    ],
+    [
+      "hunting_lodge"
+    ],
+    [
+      "trial_arena"
+    ],
+    [
+      "crystal_grotto"
+    ],
+    [
+      "forgotten_vault"
+    ],
+    [
+      "labyrinth"
+    ],
+    [
+      "deep_dungeon"
+    ],
+    [
+      "pirate_ship"
+    ],
+    [
+      "pirate_bay"
+    ],
+    [
+      "treasure_isle"
+    ],
+    [
+      "trap_temple"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

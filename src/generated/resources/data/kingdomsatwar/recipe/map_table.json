@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:compass",
+    "L": "minecraft:stripped_dark_oak_log",
+    "M": "minecraft:map",
+    "P": "minecraft:paper",
+    "S": "minecraft:dark_oak_slab"
+  },
+  "pattern": [
+    "PMC",
+    "SSS",
+    "L L"
+  ],
+  "result": {
+    "id": "kingdomsatwar:map_table"
+  }
+}

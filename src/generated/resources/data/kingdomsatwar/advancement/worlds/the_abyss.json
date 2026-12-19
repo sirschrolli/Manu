@@ -1,0 +1,28 @@
+{
+  "parent": "kingdomsatwar:worlds/root",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "kingdomsatwar:the_abyss"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.the_abyss.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:world_seam"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.the_abyss.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

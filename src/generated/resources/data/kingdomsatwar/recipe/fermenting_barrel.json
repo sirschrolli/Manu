@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:barrel",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "PIP",
+    "PBP",
+    "PIP"
+  ],
+  "result": {
+    "id": "kingdomsatwar:fermenting_barrel"
+  }
+}

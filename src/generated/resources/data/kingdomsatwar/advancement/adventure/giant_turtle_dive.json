@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/giant_turtle",
+  "criteria": {
+    "dove": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.giant_turtle_dive.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:heart_of_the_sea"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.giant_turtle_dive.title"
+    }
+  },
+  "requirements": [
+    [
+      "dove"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/border_stone",
+  "criteria": {
+    "land": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.own_land.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:border_stone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.own_land.title"
+    }
+  },
+  "requirements": [
+    [
+      "land"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

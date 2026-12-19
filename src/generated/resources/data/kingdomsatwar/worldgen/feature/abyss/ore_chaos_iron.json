@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 6,
+  "targets": [
+    {
+      "state": "kingdomsatwar:chaos_iron_ore",
+      "target": {
+        "block": "kingdomsatwar:chaos_stone",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ]
+}

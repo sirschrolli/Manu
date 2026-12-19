@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_enderwood_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#kingdomsatwar:enderwood_logs"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:enderwood_planks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_enderwood_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:enderwood_planks"
+    ]
+  }
+}

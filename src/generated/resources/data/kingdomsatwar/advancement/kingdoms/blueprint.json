@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:kingdoms/village",
+  "criteria": {
+    "blueprint": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:blueprint"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.blueprint.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:blueprint"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.blueprint.title"
+    }
+  },
+  "requirements": [
+    [
+      "blueprint"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

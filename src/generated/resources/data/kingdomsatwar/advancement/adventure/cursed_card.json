@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/tarot",
+  "criteria": {
+    "cursed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.cursed_card.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:tarot_tower"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.cursed_card.title"
+    }
+  },
+  "requirements": [
+    [
+      "cursed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

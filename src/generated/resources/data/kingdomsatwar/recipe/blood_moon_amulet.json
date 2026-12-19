@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:blood_moon_shard"
+  },
+  "pattern": [
+    "KSK",
+    "SGS",
+    " S "
+  ],
+  "result": {
+    "id": "kingdomsatwar:blood_moon_amulet"
+  }
+}

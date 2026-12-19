@@ -1,0 +1,130 @@
+{
+  "parent": "kingdomsatwar:adventure/home_cooking",
+  "criteria": {
+    "apple_pie": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:apple_pie"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "bread_roll": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:bread_roll"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "chaos_beans": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:chaos_beans"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "cooked_venison": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:cooked_venison"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "fae_berries": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:fae_berries"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "float_berries": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:float_berries"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "garlic_bread": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:garlic_bread"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "meat_pie": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:meat_pie"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "starfruit": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:starfruit"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "vegetable_stew": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:vegetable_stew"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.gourmet.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:meat_pie"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.gourmet.title"
+    }
+  },
+  "requirements": [
+    [
+      "bread_roll"
+    ],
+    [
+      "vegetable_stew"
+    ],
+    [
+      "meat_pie"
+    ],
+    [
+      "apple_pie"
+    ],
+    [
+      "cooked_venison"
+    ],
+    [
+      "garlic_bread"
+    ],
+    [
+      "float_berries"
+    ],
+    [
+      "starfruit"
+    ],
+    [
+      "fae_berries"
+    ],
+    [
+      "chaos_beans"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "kingdomsatwar:block/market_stall_inventory"
+  }
+}

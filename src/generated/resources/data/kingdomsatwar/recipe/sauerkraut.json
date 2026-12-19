@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:glass_jar",
+    "kingdomsatwar:cabbage",
+    "kingdomsatwar:cabbage",
+    "kingdomsatwar:cabbage",
+    "kingdomsatwar:salt"
+  ],
+  "result": {
+    "id": "kingdomsatwar:sauerkraut"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "kingdomsatwar:adventure/meteorite",
+  "criteria": {
+    "blade": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:meteor_blade"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.meteor_blade.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:meteor_blade"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.meteor_blade.title"
+    }
+  },
+  "requirements": [
+    [
+      "blade"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

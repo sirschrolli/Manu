@@ -1,0 +1,100 @@
+{
+  "parent": "kingdomsatwar:bosses/root",
+  "criteria": {
+    "earth": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:earth_mage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "fire": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:fire_mage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "ice": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ice_mage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "lightning": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:lightning_mage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "nature": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:nature_mage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "water": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:water_mage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.mage.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.mage.title"
+    }
+  },
+  "requirements": [
+    [
+      "fire",
+      "ice",
+      "lightning",
+      "nature",
+      "earth",
+      "water"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

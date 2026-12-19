@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=cracking": {
+      "model": "kingdomsatwar:block/brittle_tile_cracking"
+    },
+    "stage=fallen": {
+      "model": "kingdomsatwar:block/brittle_tile_cracking"
+    },
+    "stage=intact": {
+      "model": "kingdomsatwar:block/brittle_tile"
+    }
+  }
+}

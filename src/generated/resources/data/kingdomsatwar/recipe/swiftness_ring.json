@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:mithril_ingot",
+    "G": "kingdomsatwar:phasit"
+  },
+  "pattern": [
+    " G ",
+    "B B",
+    " B "
+  ],
+  "result": {
+    "id": "kingdomsatwar:swiftness_ring"
+  }
+}

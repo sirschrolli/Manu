@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/taxes",
+  "criteria": {
+    "quelled": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.uprising.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:torch"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.uprising.title"
+    }
+  },
+  "requirements": [
+    [
+      "quelled"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

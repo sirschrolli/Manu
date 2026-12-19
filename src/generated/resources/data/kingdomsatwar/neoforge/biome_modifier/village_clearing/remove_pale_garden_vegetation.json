@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "minecraft:pale_garden",
+  "features": "minecraft:pale_garden_vegetation",
+  "steps": "vegetal_decoration"
+}

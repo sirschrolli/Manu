@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "shower": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.meteor_shower.description"
+    },
+    "icon": {
+      "id": "minecraft:firework_star"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.meteor_shower.title"
+    }
+  },
+  "requirements": [
+    [
+      "shower"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

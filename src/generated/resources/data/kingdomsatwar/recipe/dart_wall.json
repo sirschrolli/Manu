@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": "minecraft:arrow",
+    "C": "minecraft:cut_sandstone",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "CCC",
+    "ARA",
+    "CCC"
+  ],
+  "result": {
+    "id": "kingdomsatwar:dart_wall"
+  }
+}

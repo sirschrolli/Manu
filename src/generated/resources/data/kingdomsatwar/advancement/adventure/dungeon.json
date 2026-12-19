@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.dungeon.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:vault_key"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.dungeon.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

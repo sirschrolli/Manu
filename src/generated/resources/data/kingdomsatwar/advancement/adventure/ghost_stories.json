@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/ghost_village",
+  "criteria": {
+    "heard": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.ghost_stories.description"
+    },
+    "icon": {
+      "id": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.ghost_stories.title"
+    }
+  },
+  "requirements": [
+    [
+      "heard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

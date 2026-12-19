@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20264468,
+    "separation": 9,
+    "spacing": 19
+  },
+  "structures": [
+    {
+      "structure": "kingdomsatwar:void_beacon",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:world_archive",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:star_raft",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:sky_stairs",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:star_fountain",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:stranded_camp",
+      "weight": 3
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:paper",
+    "minecraft:writable_book",
+    "minecraft:written_book",
+    "minecraft:filled_map",
+    "#minecraft:bundles"
+  ]
+}

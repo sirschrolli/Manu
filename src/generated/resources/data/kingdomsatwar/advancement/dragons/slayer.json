@@ -1,0 +1,110 @@
+{
+  "parent": "kingdomsatwar:dragons/first_boss",
+  "criteria": {
+    "earth": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:earth_dragon_boss"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "fire": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:fire_dragon_boss"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "ice": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ice_dragon_boss"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "lightning": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:lightning_dragon_boss"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "nature": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:nature_dragon_boss"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "water": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:water_dragon_boss"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.slayer.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:draconium_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.slayer.title"
+    }
+  },
+  "requirements": [
+    [
+      "fire"
+    ],
+    [
+      "ice"
+    ],
+    [
+      "lightning"
+    ],
+    [
+      "nature"
+    ],
+    [
+      "earth"
+    ],
+    [
+      "water"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

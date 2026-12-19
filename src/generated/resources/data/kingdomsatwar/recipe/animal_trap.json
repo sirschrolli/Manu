@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:iron_bars",
+    "H": "minecraft:tripwire_hook",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "PPP",
+    "BHB",
+    "PPP"
+  ],
+  "result": {
+    "id": "kingdomsatwar:animal_trap"
+  }
+}

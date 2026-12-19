@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/lake_pavilion",
+  "kind": "lake_pavilion",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

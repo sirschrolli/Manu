@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:cut_sandstone",
+    "H": "minecraft:iron_chain",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "CCC",
+    " H ",
+    "III"
+  ],
+  "result": {
+    "id": "kingdomsatwar:pendulum"
+  }
+}

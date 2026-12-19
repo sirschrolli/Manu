@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:salmon",
+    "kingdomsatwar:salt"
+  ],
+  "result": {
+    "id": "kingdomsatwar:salted_fish"
+  }
+}

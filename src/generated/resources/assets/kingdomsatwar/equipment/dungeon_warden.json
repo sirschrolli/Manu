@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "kingdomsatwar:dungeon_warden"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "kingdomsatwar:dungeon_warden"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "kingdomsatwar:dungeon_warden"
+      }
+    ]
+  }
+}

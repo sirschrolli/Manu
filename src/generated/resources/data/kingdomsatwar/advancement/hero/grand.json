@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/mastery",
+  "criteria": {
+    "grand": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.grand.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.grand.title"
+    }
+  },
+  "requirements": [
+    [
+      "grand"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

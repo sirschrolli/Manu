@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:silk_block",
+    "kingdomsatwar:silk_block",
+    "minecraft:bone"
+  ],
+  "result": {
+    "id": "kingdomsatwar:silk_cocoon"
+  }
+}

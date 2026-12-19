@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/quest",
+  "criteria": {
+    "quest_chain": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quest_chain.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:caravan_casket"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quest_chain.title"
+    }
+  },
+  "requirements": [
+    [
+      "quest_chain"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/market_day",
+  "criteria": {
+    "dispatched": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.caravan.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:map_table"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.caravan.title"
+    }
+  },
+  "requirements": [
+    [
+      "dispatched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

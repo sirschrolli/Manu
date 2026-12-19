@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:adventure/dig_site",
+  "criteria": {
+    "tablet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:clay_tablet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.clay_tablet.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:clay_tablet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.clay_tablet.title"
+    }
+  },
+  "requirements": [
+    [
+      "tablet"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
