@@ -220,9 +220,12 @@ public class AetheritStaffItem extends Item {
             return false;
         }
         if (level instanceof ServerLevel server) {
-            if (!spell.cast(server, player, spellLevel, StaffMastery.power(staff, charge))) {
+            float power = StaffMastery.power(staff, charge);
+            if (!spell.cast(server, player, spellLevel, power)) {
                 return false;
             }
+            // Zauberecho (Kleinod des Mystikers, seit 1.0 Beta 4): mitunter wirkt der Zauber einen Atemzug später noch einmal
+            io.github.sirschrolli.kingdomsatwar.hero.HeroJewels.echo(server, player, spell, spellLevel, power);
             // Manaquell (Talentbaum, seit 3.6.2): mitunter kostet ein Zauber gar nichts
             float free = io.github.sirschrolli.kingdomsatwar.hero.HeroSkills.wellspring(player);
             if (free > 0.0f && player.getRandom().nextFloat() < free) {

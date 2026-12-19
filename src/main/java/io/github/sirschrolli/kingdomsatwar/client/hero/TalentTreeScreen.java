@@ -42,7 +42,9 @@ import org.jspecify.annotations.Nullable;
  * die fächerförmig nach außen wachsen – zwanzig Äste mit 358 Knoten. Kleine Knoten (klein und rund) heben je einen Wert ein Stück,
  * Knoten der Lage (Rauten) bringen mehr Schaden in einer Lage (nachts, gegen Untote, von hinten …), und ganz außen trägt jeder Ast
  * seine <b>Krone</b>: ein großes Wappen mit einer Krone darauf und einem Strahlenkranz – ein Punkt, eine besondere Kraft. Ist ein Ast
- * ganz voll, leuchtet er golden; wer eine Krone erringt, dem steigt sie in goldenem Licht auf.
+ * ganz voll, leuchtet er golden; wer eine Krone erringt, dem steigt sie in goldenem Licht auf. Seit 1.0 Beta 4 (378 Knoten) trägt
+ * jeder Ast dazu am Ende seines längsten Seitenstrangs ein <b>Kleinod</b>: eine sechseckige Fassung mit einem kleinen Edelstein in
+ * der Farbe des Asts darüber, umkreist von Funken – eine Fähigkeit, die von selbst wirkt.
  *
  * <p>Seit 3.7.2 ist der Baum verborgen, wo man noch nicht war: Zu sehen ist nur, was man erforscht hat, und was sich als Nächstes
  * öffnet ({@link HeroLevel.Hero#revealed}). Wohin ein Ast weiter führt, zeigt nur ein Ansatz, der sich im Dunkel verliert; hat der
@@ -86,6 +88,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     static final Identifier LOCK = KingdomsAtWar.id("hero/tree/lock");
     /** Die kleine Krone über den Kronen (auch im Charakterfenster). */
     static final Identifier CROWN = KingdomsAtWar.id("hero/tree/crown");
+    /** Der kleine Edelstein über den Kleinoden (seit 1.0 Beta 4) – grau, getönt in der Farbe des Asts. */
+    static final Identifier JEWEL = KingdomsAtWar.id("hero/tree/jewel");
     private static final Identifier ROSE = KingdomsAtWar.id("hero/tree/rose");
     private static final Identifier HUB = KingdomsAtWar.id("hero/tree/hub");
 
@@ -162,6 +166,9 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         if (skill.crown()) {
             return 1.3f;
         }
+        if (skill.jewel()) {
+            return 1.15f;
+        }
         return skill.depth() == 1 && !skill.branch().trunk() ? 1.12f : 1.0f;
     }
 
@@ -170,7 +177,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         float h = HALF * SIZE[skill.ordinal()];
         b[0] = Math.min(b[0], p[0] - h);
         b[1] = Math.max(b[1], p[0] + h);
-        b[2] = Math.min(b[2], p[1] - h - (skill.crown() ? 10.0f : 0.0f));
+        b[2] = Math.min(b[2], p[1] - h - (skill.crown() ? 10.0f : skill.jewel() ? 8.0f : 0.0f));
         b[3] = Math.max(b[3], p[1] + h + 9.0f);
     }
 
@@ -265,6 +272,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     private @Nullable Component bannerName;
     private int bannerColor;
     private long bannerAt;
+    /** Der Gruß gilt einem Kleinod (seit 1.0 Beta 4): über ihm der Edelstein statt der Krone. */
+    private boolean bannerJewel;
     private @Nullable HeroButton reset;
     private int resetW = 100;
     private int wholeW = 80;
@@ -566,7 +575,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                     this.spentAt[i] = now;
                     if (skill.crown()) {
                         this.banner(Component.translatable("gui.kingdomsatwar.tree.crown_won"), Component.translatable(skill.translationKey()),
-                                skill.color(), now);
+                                skill.color(), now, false);
+                    } else if (skill.jewel()) {
+                        this.banner(Component.translatable("gui.kingdomsatwar.tree.jewel_won"), Component.translatable(skill.translationKey()),
+                                skill.color(), now, true);
                     }
                 }
                 if (open && !this.lastOpen[i]) {
@@ -583,7 +595,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                 this.fullAt[i] = now;
                 if (this.bannerAt != now) {
                     this.banner(Component.translatable("gui.kingdomsatwar.tree.branch_full"), Component.translatable(branch.translationKey()),
-                            HeroGui.GOLD, now);
+                            HeroGui.GOLD, now, false);
                 }
             }
             this.lastFull[i] = full;
@@ -591,11 +603,12 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         this.primed = true;
     }
 
-    private void banner(Component title, Component name, int color, long now) {
+    private void banner(Component title, Component name, int color, long now, boolean jewel) {
         this.bannerTitle = title;
         this.bannerName = name;
         this.bannerColor = color;
         this.bannerAt = now;
+        this.bannerJewel = jewel;
     }
 
     private void updateButtons() {
@@ -781,9 +794,15 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         g.text(this.font, spent, -this.font.width(spent), 0, HeroGui.MUTED, false);
         g.pose().popMatrix();
         if (mouseX >= cx - 2 && mouseX < cx + cw && mouseY >= y - 2 && mouseY < y + 10) {
+            // dazu die Kleinode (seit 1.0 Beta 4)
+            int jewels = 0;
+            for (HeroSkill jewel : HeroSkill.jewels()) {
+                jewels += hero.rank(jewel) > 0 ? 1 : 0;
+            }
             g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.tree.crowns", crowns, all)
-                    .withStyle(ChatFormatting.GOLD), Component.translatable("gui.kingdomsatwar.tree.crowns.hint").withStyle(ChatFormatting.GRAY))),
-                    mouseX, mouseY);
+                    .withStyle(ChatFormatting.GOLD), Component.translatable("gui.kingdomsatwar.tree.crowns.hint").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("gui.kingdomsatwar.tree.jewels", jewels, HeroSkill.jewels().size()).withStyle(ChatFormatting.AQUA),
+                    Component.translatable("gui.kingdomsatwar.tree.jewels.hint").withStyle(ChatFormatting.GRAY))), mouseX, mouseY);
         } else if (mouseX >= px - 2 && mouseX < right + 2 && mouseY >= y - 1 && mouseY < y + 20) {
             g.setTooltipForNextFrame(this.font, this.lines(List.of(Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(),
                     hero.earned()).withStyle(ChatFormatting.GOLD), Component.translatable("gui.kingdomsatwar.character.points.hint", HeroLevel.MAX_LEVEL,
@@ -1161,6 +1180,12 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                     .withStyle(hero.rank(crown) > 0 ? ChatFormatting.GOLD : ChatFormatting.DARK_AQUA)
                     : Component.translatable("gui.kingdomsatwar.tree.crown_hidden").withStyle(ChatFormatting.DARK_GRAY));
         }
+        HeroSkill jewel = branch.jewel();
+        if (jewel != null) {
+            lines.add(hero.revealed(jewel) ? Component.translatable("gui.kingdomsatwar.tree.jewel_of", Component.translatable(jewel.translationKey()))
+                    .withColor(hero.rank(jewel) > 0 ? branch.color() & 0xFFFFFF : 0x55AAAA)
+                    : Component.translatable("gui.kingdomsatwar.tree.jewel_hidden").withStyle(ChatFormatting.DARK_GRAY));
+        }
         if (HeroLevel.full(hero, branch)) {
             lines.add(Component.translatable("gui.kingdomsatwar.tree.full_branch").withStyle(ChatFormatting.GOLD));
         }
@@ -1184,10 +1209,15 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         float cx = this.viewCX();
         float cy = this.viewY0() + 46.0f - 6.0f * (1.0f - pop);
         float w = Math.max(this.font.width(this.bannerTitle) * 1.2f, this.font.width(this.bannerName)) + 46.0f;
-        HeroGui.light(g, HeroGui.RAYS, cx, cy + 4.0f, 190.0f * pop, t * 0.35f, HeroGui.GOLD, 0.4f * alpha);
+        HeroGui.light(g, HeroGui.RAYS, cx, cy + 4.0f, 190.0f * pop, t * 0.35f, this.bannerJewel ? this.bannerColor : HeroGui.GOLD, 0.4f * alpha);
         HeroGui.light(g, HeroGui.GLOW, cx, cy + 4.0f, w + 60.0f, 0.0f, this.bannerColor, 0.5f * alpha);
         HeroGui.shade(g, cx, cy + 4.0f, w, 36.0f, 0.85f * alpha);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, CROWN, Math.round(cx - 15.0f), Math.round(cy - 34.0f), 30, 20, ARGB.white(alpha));
+        if (this.bannerJewel) {
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, JEWEL, Math.round(cx - 11.0f), Math.round(cy - 32.0f), 22, 18,
+                    ARGB.color(Math.round(255 * alpha), this.bannerColor & 0xFFFFFF));
+        } else {
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, CROWN, Math.round(cx - 15.0f), Math.round(cy - 34.0f), 30, 20, ARGB.white(alpha));
+        }
         HeroGui.centered(g, this.font, this.bannerTitle, cx, cy - 6.0f, ARGB.color(Math.round(255 * alpha), 0xFFE7A0), 1.2f * pop);
         HeroGui.centered(g, this.font, this.bannerName, cx, cy + 8.0f, ARGB.color(Math.round(255 * alpha), ARGB.srgbLerp(0.2f, this.bannerColor,
                 0xFFFFFFFF)), 0.9f);
@@ -1317,6 +1347,17 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             // die Krone: ein Strahlenkranz – golden, wenn errungen, sonst in der Farbe des Asts
             HeroGui.light(g, HeroGui.RAYS, cx, cy, 92.0f * appear, time * 0.3f + i, full ? HeroGui.GOLD : color, full ? 0.4f : open ? 0.22f : 0.1f);
             HeroGui.light(g, HeroGui.RAYS, cx, cy, 70.0f * appear, -time * 0.2f, 0xFFFFFFFF, full ? 0.14f : 0.05f);
+        } else if (skill.jewel()) {
+            // das Kleinod (seit 1.0 Beta 4): ein kleinerer Strahlenkranz in der Farbe des Asts, und drei Funken, die es umkreisen
+            HeroGui.light(g, HeroGui.RAYS, cx, cy, 66.0f * appear, time * 0.45f + i, color, full ? 0.34f : open ? 0.16f : 0.07f);
+            if (open || full) {
+                for (int k = 0; k < 3; k++) {
+                    float ang = time * 1.1f + k * Mth.TWO_PI / 3.0f + i;
+                    float r = 19.0f * size;
+                    HeroGui.light(g, HeroGui.SPARKLE, cx + Mth.cos(ang) * r, cy + Mth.sin(ang) * r, 7.0f, time * 2.0f + k, full ? 0xFFFFFFFF : color,
+                            full ? 0.85f : 0.45f);
+                }
+            }
         }
         if (full) {
             HeroGui.light(g, HeroGui.RAYS, cx, cy, 60.0f * glow * appear, time * 0.4f + i, HeroGui.GOLD, 0.22f);
@@ -1344,7 +1385,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             // die Großmeisterschaften (seit 3.8.0): ein langsam drehender Strahlenkranz in der Farbe des Asts
             HeroGui.light(g, HeroGui.RAYS, cx, cy, 54.0f * appear, time * 0.25f + i, color, open ? 0.2f : 0.08f);
         }
-        String shape = skill.situation() != null ? "diamond" : skill.mastery() || skill.grand() || skill.crown() ? "crest" : "round";
+        String shape = skill.situation() != null ? "diamond" : skill.jewel() ? "gem" : skill.mastery() || skill.grand() || skill.crown() ? "crest"
+                : "round";
         String state = !open ? "locked" : full ? "full" : "open";
         g.pose().pushMatrix();
         g.pose().translate(cx + shake, cy);
@@ -1373,6 +1415,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
         if (skill.crown()) {
             g.blitSprite(RenderPipelines.GUI_TEXTURED, CROWN, -7, -HALF - 8, 15, 10, full ? 0xFFFFFFFF : open ? 0xFFB0AAC2 : 0xFF5E5870);
+        } else if (skill.jewel()) {
+            // der Edelstein über dem Kleinod: errungen in der Farbe des Asts, offen blasser, sonst dunkel
+            int tint = full ? 0xFF000000 | color & 0xFFFFFF : open ? ARGB.srgbLerp(0.45f, color, 0xFF9A94AE) : 0xFF4A4660;
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, JEWEL, -5, -HALF - 7, 11, 9, tint);
         }
         g.pose().popMatrix();
         if (this.spentAt[i] > 0L) {
@@ -1385,6 +1431,25 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                     float ang = k * Mth.TWO_PI / 6.0f + i;
                     float r = (10.0f + 16.0f * (1.0f - flash)) * size;
                     HeroGui.light(g, HeroGui.SPARKLE, cx + Mth.cos(ang) * r, cy + Mth.sin(ang) * r, 8.0f, (1.0f - flash) * 3.0f, 0xFFFFF4D0, flash);
+                }
+            }
+            if (skill.jewel()) {
+                // ein Kleinod ist errungen: drei Ringe in der Farbe des Asts, sechs Funken wie die Kanten eines Steins
+                float t = (now - this.spentAt[i]) / 1000.0f;
+                if (t < 1.6f) {
+                    float k = 1.0f - t / 1.6f;
+                    HeroGui.light(g, HeroGui.RAYS, cx, cy, 90.0f + 60.0f * t, t * 2.0f, color, 0.6f * k);
+                    for (int w = 0; w < 3; w++) {
+                        float wt = t - w * 0.2f;
+                        if (wt > 0.0f && wt < 1.0f) {
+                            HeroGui.light(g, HeroGui.RING, cx, cy, 34.0f + 90.0f * wt, 0.0f, color, (1.0f - wt) * 0.9f);
+                        }
+                    }
+                    for (int s = 0; s < 6; s++) {
+                        float ang = s * Mth.TWO_PI / 6.0f + i;
+                        float r = 16.0f + 46.0f * t;
+                        HeroGui.light(g, HeroGui.SPARKLE, cx + Mth.cos(ang) * r, cy + Mth.sin(ang) * r, 10.0f, t * 4.0f, 0xFFFFFFFF, k);
+                    }
                 }
             }
             if (skill.crown()) {
@@ -1517,8 +1582,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                 .withStyle(ChatFormatting.BOLD)).append(Component.literal("  " + rank + "/" + skill.max()).withStyle(ChatFormatting.YELLOW)));
         HeroSkill.Branch branch = skill.branch();
         MutableComponent where = Component.translatable(branch.trunk() ? skill.arm().translationKey() : branch.translationKey());
-        String kind = skill.crown() ? "crown" : skill.mastery() ? "mastery" : skill.grand() ? "grand" : skill.ability() != null ? "ability"
-                : skill.situation() != null ? "situation" : null;
+        String kind = skill.crown() ? "crown" : skill.jewel() ? "jewel" : skill.mastery() ? "mastery" : skill.grand() ? "grand"
+                : skill.ability() != null ? "ability" : skill.situation() != null ? "situation" : null;
         if (kind != null) {
             where.append(Component.literal(" · ")).append(Component.translatable("gui.kingdomsatwar.tree." + kind));
         }
@@ -1526,7 +1591,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         HeroLevel.Talent talent = skill.talent();
         boolean base = talent != null && !skill.mastery() && !skill.grand();
         lines.add(Component.translatable(base ? talent.translationKey() + ".desc" : skill.translationKey() + ".desc").withStyle(skill.crown()
-                ? ChatFormatting.WHITE : ChatFormatting.GRAY));
+                || skill.jewel() ? ChatFormatting.WHITE : ChatFormatting.GRAY));
         if (talent != null) {
             int points = hero.points(talent);
             if (points > 0) {
@@ -1578,8 +1643,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         if (blocked == null) {
             lines.add(Component.translatable("gui.kingdomsatwar.character.talent.spend").withStyle(ChatFormatting.GOLD));
         } else if (blocked.equals("full")) {
-            lines.add(Component.translatable(skill.crown() ? "gui.kingdomsatwar.tree.crown_worn" : "gui.kingdomsatwar.tree.full")
-                    .withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable(skill.crown() ? "gui.kingdomsatwar.tree.crown_worn" : skill.jewel() ? "gui.kingdomsatwar.tree.jewel_worn"
+                    : "gui.kingdomsatwar.tree.full").withStyle(ChatFormatting.GOLD));
         } else {
             lines.add(Component.translatable("gui.kingdomsatwar.character.talent.no_points").withStyle(ChatFormatting.DARK_GRAY));
         }

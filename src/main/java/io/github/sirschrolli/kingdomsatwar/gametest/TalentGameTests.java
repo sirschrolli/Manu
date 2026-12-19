@@ -109,7 +109,8 @@ final class TalentGameTests {
         if (skill.branch().trunk() || skill.depth() == 1) {
             return 0;
         }
-        return skill.depth() <= 6 ? 1 : 2;
+        // die Kleinode (seit 1.0 Beta 4) dürfen schon auf Stufe 6 in die zweite Spalte – am Ende ihres Strangs ist dort Platz
+        return skill.depth() <= 6 && !skill.jewel() ? 1 : 2;
     }
 
     /**

@@ -697,6 +697,76 @@ final class HeroLang {
                 + "in deiner Nähe.");
         crown(text, "blood_trail", "Blood Trail", "Blutspur", "Your blows and arrows make foes bleed – and you hit bleeding foes 15 % harder.",
                 "Deine Hiebe und Pfeile lassen Feinde bluten – und Blutende triffst du 15 % härter.");
+        // die Kleinode (seit 1.0 Beta 4): am Ende des längsten Seitenstrangs jedes Asts eine Fähigkeit, die von selbst wirkt
+        skill(text, "shadow_dance", "Shadow Dance", "Schattentanz", "A 20 % chance to dodge a blow or a shot completely – a shadow stays behind, "
+                + "you glide aside, and your next hit within three seconds strikes 50 % harder. At most every four seconds.", "Mit 20 % Aussicht "
+                + "weichst du einem Hieb oder Geschoss ganz aus – ein Schatten bleibt zurück, du gleitest zur Seite, und dein nächster Treffer binnen "
+                + "drei Sekunden trifft 50 % härter. Höchstens alle vier Sekunden.");
+        skill(text, "execution", "Execution", "Hinrichtung", "A blow that would leave a foe below 15 % of its health fells it at once – a red "
+                + "slash, a heavy thud. Not bosses, dragons and players.", "Ein Hieb, der einen Feind unter 15 % seiner Lebenspunkte brächte, fällt "
+                + "ihn sofort – ein roter Schnitt, ein dumpfer Schlag. Nicht Bosse, Drachen und Spieler.");
+        skill(text, "unshaken", "Unshakeable", "Unerschütterlich", "A single hit that would take more than a quarter of your health glances off "
+                + "by half – sparks fly, and for five seconds nothing knocks you back. At most every 30 seconds.", "Ein Treffer, der dir mehr als ein "
+                + "Viertel deiner Lebenspunkte nähme, prallt zur Hälfte ab – Funken stieben, und fünf Sekunden lang wirft dich nichts zurück. "
+                + "Höchstens alle 30 Sekunden.");
+        skill(text, "rune_mark", "Rune Mark", "Runenmal", "Every fifth blow that lands burns a rune into the ground: a moment later it bursts – 8 "
+                + "damage to all foes within three blocks, and you get 10 mana back.", "Jeder fünfte Hieb, der trifft, brennt eine Rune in den "
+                + "Boden: Einen Augenblick später zerbirst sie – 8 Schaden für alle Feinde bis drei Blöcke, und dir kommen 10 Mana zurück.");
+        skill(text, "storm_burst", "Storm Burst", "Sturmstoß", "A blow out of a sprint unleashes a gust: the target and all foes within three "
+                + "blocks of it are blown back and slowed for two seconds – the others also take 4 damage. At most every three seconds.", "Ein Hieb "
+                + "aus dem Sprint entlädt einen Windstoß: Das Ziel und alle Feinde bis drei Blöcke darum fliegen zurück und sind zwei Sekunden lang "
+                + "langsam – die anderen nehmen dazu 4 Schaden. Höchstens alle drei Sekunden.");
+        skill(text, "spell_echo", "Spell Echo", "Zauberecho", "A 20 % chance that a spell from your staff echoes: a breath later it works a second "
+                + "time – without mana.", "Mit 20 % Aussicht hallt ein Zauber aus deinem Stab nach: Einen Atemzug später wirkt er ein zweites Mal – "
+                + "ohne Mana.");
+        skill(text, "star_wreath", "Wreath of Stars", "Sternenkranz", "At night up to three stars circle you. Whenever a foe hits you, a star "
+                + "strikes it: 8 damage, and it glows. A new star grows every 15 seconds.", "Nachts kreisen bis zu drei Sterne um dich. Trifft dich "
+                + "ein Feind, fährt ein Stern auf ihn nieder: 8 Schaden, und er leuchtet. Alle 15 Sekunden wächst ein neuer Stern nach.");
+        skill(text, "lucky_strike", "Lucky Strike", "Glückstreffer", "An 8 % chance that a blow or arrow becomes a lucky strike: triple damage "
+                + "(double against bosses and dragons), golden sparks, a bright bell – and sometimes a coin pops out.", "Mit 8 % Aussicht wird ein "
+                + "Hieb oder Pfeil zum Glückstreffer: dreifacher Schaden (gegen Bosse und Drachen doppelter), Goldfunken, ein helles Glöckchen – und "
+                + "mitunter springt eine Münze heraus.");
+        skill(text, "bane_cloud", "Bane Cloud", "Unheilswolke", "Slay a foe that suffered a harmful effect, and a cloud bursts over it: for five "
+                + "seconds it gives all foes within three blocks the same effects.", "Erschlägst du einen Feind, der unter einer schädlichen Wirkung "
+                + "stand, platzt über ihm eine Wolke: Fünf Sekunden lang gibt sie allen Feinden bis drei Blöcke dieselben Wirkungen.");
+        skill(text, "spell_mirror", "Mirror Ward", "Spiegelbann", "A 25 % chance that a projectile which would hit you glances off in a shower of "
+                + "sparks and flies back to its shooter.", "Mit 25 % Aussicht prallt ein Geschoss, das dich träfe, in einem Funkenregen ab und fliegt "
+                + "zu seinem Schützen zurück.");
+        skill(text, "anvil_blow", "Anvil Blow", "Ambossschlag", "A 12 % chance that a blow lands like a smith's hammer: 50 % more damage, sparks "
+                + "fly, and the foe is dazed for two seconds (it can barely move and hits weaker).", "Mit 12 % Aussicht trifft ein Hieb wie ein "
+                + "Schmiedehammer: 50 % mehr Schaden, Funken sprühen, und der Feind ist zwei Sekunden lang wie betäubt (er kommt kaum vom Fleck und "
+                + "schlägt schwächer).");
+        skill(text, "rock_breaker", "Rock Breaker", "Felsbrecher", "A pickaxe breaks three by three at once – across your view (looking up or "
+                + "down: flat). Nothing harder than the block you mine, no chests (sneak: just the one block).", "Eine Spitzhacke bricht drei mal "
+                + "drei auf einmal – quer zu deinem Blick (nach oben oder unten geschaut: waagrecht). Nichts Härteres als der Block, den du abbaust, "
+                + "keine Truhen (geduckt: nur der eine Block).");
+        skill(text, "regrowth", "New Green", "Neues Grün", "When you fell a grown tree, its sapling sprouts at once where the trunk stood.",
+                "Fällst du einen gewachsenen Baum, keimt gleich sein Setzling, wo der Stamm stand.");
+        skill(text, "pepper_cloud", "Pepper Cloud", "Pfefferwolke", "If a foe strikes you up close while you are full, a cloud of pepper bursts: "
+                + "all foes within four blocks must sneeze – blind, slow and weak for three seconds. At most every 15 seconds.", "Trifft dich ein "
+                + "Feind aus der Nähe, solange du satt bist, stiebt eine Wolke aus Pfeffer: Alle Feinde bis vier Blöcke müssen niesen – drei Sekunden "
+                + "lang blind, langsam und schwach. Höchstens alle 15 Sekunden.");
+        skill(text, "trample", "Storm Ride", "Sturmritt", "Gallop through foes in the saddle and you run them down: 5 damage and far back – each at "
+                + "most once a second. And your mount always lands softly.", "Galoppierst du im Sattel durch Feinde, rennst du sie um: 5 Schaden und "
+                + "weit zurück – jeden höchstens einmal je Sekunde. Und dein Reittier landet immer sanft.");
+        skill(text, "golden_harvest", "Golden Harvest", "Goldene Ernte", "When you harvest something ripe, gold grows with it now and then (5 %): "
+                + "carrots turn golden, melons glisten, other crops drop gold nuggets – and very rarely a golden apple falls (0.5 %).", "Erntest du "
+                + "Reifes, wächst mitunter Gold mit (5 %): Karotten werden golden, Melonen glitzern, anderes lässt Goldklumpen fallen – und ganz "
+                + "selten fällt ein goldener Apfel (0,5 %).");
+        skill(text, "root_grasp", "Root Grasp", "Wurzelgriff", "Whoever strikes you up close has a 30 % chance to be seized by roots: for two "
+                + "seconds it cannot move. At most every eight seconds.", "Wer dich aus der Nähe trifft, wird mit 30 % Aussicht von Wurzeln gepackt: "
+                + "Zwei Sekunden lang kommt er nicht vom Fleck. Höchstens alle acht Sekunden.");
+        skill(text, "undertow", "Undertow", "Sog der Tiefe", "A foe in the water that attacks you is seized by a whirlpool: for three seconds it is "
+                + "dragged down into the depths. At most every ten seconds.", "Greift dich ein Feind im Wasser an, packt ihn ein Strudel: Drei "
+                + "Sekunden lang wird er in die Tiefe gezogen. Höchstens alle zehn Sekunden.");
+        skill(text, "inseparable", "Inseparable", "Unzertrennlich", "If one of your tamed creatures or dragons would die, it stays standing with "
+                + "two hearts, heals in a rain of hearts and is protected for ten seconds. Once every five minutes per creature.", "Würde eines "
+                + "deiner gezähmten Tiere oder Drachen sterben, bleibt es mit zwei Herzen stehen, heilt in einem Herzenregen und ist zehn Sekunden "
+                + "lang geschützt. Für jedes Tier einmal je fünf Minuten.");
+        skill(text, "hunting_fever", "Hunting Fever", "Jagdfieber", "Every foe or animal you slay kindles the hunting fever: for eight seconds you "
+                + "are faster and hit 10 % harder – stacking up to three times, each new prey renews it.", "Jeder Feind und jedes Tier, das du "
+                + "erlegst, entfacht das Jagdfieber: Acht Sekunden lang bist du schneller und triffst 10 % härter – bis dreifach gestapelt, jede neue "
+                + "Beute frischt es auf.");
         // die kleinen Knoten und die Knoten der Lage: je Knoten Name, Hinweis und Wirkung nach seinem Wert bzw. seiner Lage
         for (HeroSkill skill : HeroSkill.values()) {
             HeroSkill.Stat stat = skill.stat();
@@ -739,6 +809,20 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.tree.crown_points", "Needs %s points in this branch (%s/%s)", "Braucht %s Punkte in diesem Ast (%s/%s)");
         text.add("gui.kingdomsatwar.tree.crown_hidden", "Crown: still hidden", "Krone: noch verborgen");
         text.add("gui.kingdomsatwar.tree.crown_worn", "You wear this crown", "Diese Krone trägst du");
+        // die Kleinode (seit 1.0 Beta 4)
+        text.add("hero.kingdomsatwar.jewel.won", "◆ A jewel is yours! %s: %s", "◆ Ein Kleinod ist dein! %s: %s");
+        text.add("hero.kingdomsatwar.jewel.bond", "%s holds on – inseparable!", "%s hält durch – unzertrennlich!");
+        text.add("hero.kingdomsatwar.jewel.apple", "Golden Harvest: a golden apple!", "Goldene Ernte: ein goldener Apfel!");
+        text.add("gui.kingdomsatwar.tree.jewel", "Jewel", "Kleinod");
+        text.add("gui.kingdomsatwar.tree.jewel_won", "A jewel is yours!", "Ein Kleinod ist dein!");
+        text.add("gui.kingdomsatwar.tree.jewel_worn", "You carry this jewel", "Dieses Kleinod trägst du");
+        text.add("gui.kingdomsatwar.tree.jewel_of", "Jewel: %s", "Kleinod: %s");
+        text.add("gui.kingdomsatwar.tree.jewel_hidden", "Jewel: still hidden", "Kleinod: noch verborgen");
+        text.add("gui.kingdomsatwar.tree.jewels", "Jewels: %s of %s", "Kleinode: %s von %s");
+        text.add("gui.kingdomsatwar.tree.jewels.hint", "At the end of the longest side strand of every branch waits its jewel: one point, an "
+                + "ability that works by itself – opened once that strand is full, at a high hero level.", "Am Ende des längsten Seitenstrangs "
+                + "jedes Asts wartet sein Kleinod: ein Punkt, eine Fähigkeit, die von selbst wirkt – offen, wenn der Strang voll ist, auf hoher "
+                + "Heldenstufe.");
         text.add("gui.kingdomsatwar.tree.full_branch", "★ Completed – every node is full", "★ Vollendet – jeder Knoten ist voll");
         text.add("hero.kingdomsatwar.huge_tree", "The huge talent tree! Eight ways now lead out of the middle, twenty branches with 358 nodes – small "
                 + "ones that raise a value, nodes for every situation and at the end of every branch a crown with a special power. You get all "

@@ -309,6 +309,7 @@ public final class ModGameTests {
         RuneGameTests.init(); // seit 3.6.0: die Runenschmiede
         FortuneGameTests.init(); // seit 3.6.1: die Wahrsagerin
         TalentGameTests.init(); // seit 3.6.2: der Talentbaum
+        JewelGameTests.init();  // seit 1.0 Beta 4: die Kleinode des Talentbaums
         CurseGameTests.init(); // seit 3.6.3: verfluchte Gegenstände und der Priester
         ConstellationGameTests.init(); // seit 3.6.4: die Sternbilder
         EclipseGameTests.init(); // seit 3.7.0: die Sonnenfinsternis
@@ -546,6 +547,7 @@ public final class ModGameTests {
         RuneGameTests.register(event, environment);
         FortuneGameTests.register(event, environment);
         TalentGameTests.register(event, environment);
+        JewelGameTests.register(event, environment);
         CurseGameTests.register(event, environment);
         ConstellationGameTests.register(event, environment);
         EclipseGameTests.register(event, environment);

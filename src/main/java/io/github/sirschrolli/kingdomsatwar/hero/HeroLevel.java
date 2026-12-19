@@ -1056,6 +1056,9 @@ public final class HeroLevel {
             } else if (skill.crown()) {
                 // die Krone eines Asts (seit 3.9.0): eine eigene Feier, und alle hören davon
                 HeroCrowns.crowned(player, skill);
+            } else if (skill.jewel()) {
+                // ein Kleinod (seit 1.0 Beta 4): eine kleinere Feier in der Farbe des Asts
+                HeroJewels.won(player, skill);
             }
         }
         if (full(next, skill.branch()) && !full(hero, skill.branch()) && !skill.branch().trunk()) {

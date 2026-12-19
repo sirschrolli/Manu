@@ -19,7 +19,8 @@ import org.jspecify.annotations.Nullable;
  * Kampf, Zauberklinge, Mystik, Alchemie, Handwerk, Siedlung, Natur und Jagd, je ein Stamm aus drei kleinen Knoten und daran zwei oder drei
  * Äste ({@link Branch}). An jedem Ast öffnen sich die Knoten erst, wenn man in seine Richtung gegangen ist – wenn ihr Vorgänger
  * {@link #need()} Punkte hat – und, für die stärkeren weiter außen, ab einer Heldenstufe ({@link #level()}). Ganz außen trägt jeder Ast
- * seine <b>Krone</b>: einen Knoten mit einer besonderen Kraft (siehe {@link HeroCrowns}).
+ * seine <b>Krone</b>: einen Knoten mit einer besonderen Kraft (siehe {@link HeroCrowns}); seit 1.0 Beta 4 dazu am Ende seines längsten
+ * Seitenstrangs ein <b>Kleinod</b>, eine Fähigkeit, die von selbst wirkt (siehe {@link HeroJewels}).
  *
  * <p>Die Arten der Knoten: die alten Talente als Grundknoten (die ersten zwanzig Punkte), Meisterschaft (die zweiten zwanzig) und
  * Großmeisterschaft (vierzig Punkte, jeder halb so stark); die besonderen Knoten mit eigener Wirkung; die Fähigkeiten; seit 3.9.0 die
@@ -531,7 +532,51 @@ public enum HeroSkill implements StringRepresentable {
     J_EDGE_3(Branch.HUNTER, 7, 0, Stat.DAMAGE, 3, J_ARROW_3, 2, 450),
     J_LUCK_1(Branch.HUNTER, 7, 1, Stat.LUCK, 3, J_ARROW_3, 2, 400),
     /** Krone des Jägers: Blutspur – Treffer lassen bluten, und Blutende trifft man härter. */
-    BLOOD_TRAIL(Branch.HUNTER, 8, 0, 1, J_EDGE_3, 3, 600, null, 3, () -> Items.DYE.pick(DyeColor.RED));
+    BLOOD_TRAIL(Branch.HUNTER, 8, 0, 1, J_EDGE_3, 3, 600, null, 3, () -> Items.DYE.pick(DyeColor.RED)),
+
+    // ---------------------------------------------------------------- die Kleinode (seit 1.0 Beta 4, siehe HeroJewels)
+    // Je Ast eines am Ende seines längsten Seitenstrangs, ein Punkt, eine Fähigkeit, die von selbst wirkt. Sie stehen am Ende der
+    // Reihenfolge, damit die gespeicherten Ränge aller anderen Knoten bleiben, wo sie sind (ältere Helden haben hier einfach null).
+    /** Kleinod des Waldläufers: Schattentanz – mitunter weicht der Held einem Angriff ganz aus, und sein nächster Treffer sitzt. */
+    SHADOW_DANCE(Branch.RANGER, 8, -2, 1, AGILITY_GRAND, 10, 500, null, 4, () -> Items.ECHO_SHARD),
+    /** Kleinod des Kriegers: Hinrichtung – ein Hieb, der einen Feind unter 15 % brächte, fällt ihn. */
+    EXECUTION(Branch.WARRIOR, 8, -2, 1, STRENGTH_GRAND, 10, 500, null, 4, () -> Items.WITHER_SKELETON_SKULL),
+    /** Kleinod des Wächters: Unerschütterlich – riesige Treffer prallen zur Hälfte ab, danach wirft ihn nichts zurück. */
+    UNSHAKEN(Branch.GUARDIAN, 9, 2, 1, G_TOUGH_2, 3, 550, null, 4, () -> Items.HEAVY_CORE),
+    /** Kleinod des Runenritters: Runenmal – jeder fünfte Hieb lässt eine Rune zerbersten. */
+    RUNE_MARK(Branch.RUNEKNIGHT, 6, -2, 1, K_MANA_2, 3, 400, null, 4, () -> Items.AMETHYST_CLUSTER),
+    /** Kleinod des Sturmrufers: Sturmstoß – ein Hieb aus dem Sprint entlädt einen Windstoß. */
+    STORM_BURST(Branch.STORMCALLER, 6, 2, 1, Q_SWING_2, 3, 400, null, 4, () -> Items.WIND_CHARGE),
+    /** Kleinod des Mystikers: Zauberecho – mitunter wirkt ein Zauber ein zweites Mal. */
+    SPELL_ECHO(Branch.MYSTIC, 7, 1, 1, Y_FOREIGN, 5, 450, null, 4, () -> Items.BELL),
+    /** Kleinod des Sterndeuters: Sternenkranz – nachts kreisen Sterne um den Helden und fahren auf, wer ihn trifft. */
+    STAR_WREATH(Branch.STARGAZER, 6, 2, 1, Z_EDGE_1, 3, 450, null, 4, () -> Items.NETHER_STAR),
+    /** Kleinod des Glücksritters: Glückstreffer – mitunter trifft ein Treffer dreifach. */
+    LUCKY_STRIKE(Branch.FORTUNE, 6, 1, 1, F_SPEED_1, 3, 350, null, 4, () -> Items.GOLD_INGOT),
+    /** Kleinod des Alchemisten: Unheilswolke – wer unter einer schädlichen Wirkung fällt, hinterlässt eine Wolke damit. */
+    BANE_CLOUD(Branch.ALCHEMIST, 6, 2, 1, L_TOUGH_1, 3, 350, null, 4, () -> Items.LINGERING_POTION),
+    /** Kleinod des Verzauberers: Spiegelbann – mitunter prallen Geschosse ab und fliegen zurück. */
+    SPELL_MIRROR(Branch.ENCHANTER, 6, 2, 1, E_XP_2, 3, 350, null, 4, () -> Items.END_CRYSTAL),
+    /** Kleinod des Schmieds: Ambossschlag – mitunter trifft ein Hieb wie ein Schmiedehammer und betäubt. */
+    ANVIL_BLOW(Branch.SMITH, 6, 2, 1, H_SWING_1, 3, 350, null, 4, () -> Items.CHIPPED_ANVIL),
+    /** Kleinod des Bergmanns: Felsbrecher – eine Spitzhacke bricht drei mal drei. */
+    ROCK_BREAKER(Branch.MINER, 6, 2, 1, B_LUCK_1, 3, 300, null, 4, () -> Items.DIAMOND_PICKAXE),
+    /** Kleinod des Holzfällers: Neues Grün – wo ein Baum fällt, pflanzt sich sein Setzling. */
+    REGROWTH(Branch.WOODCUTTER, 6, 1, 1, O_LUCK_1, 3, 300, null, 4, () -> Items.CHERRY_SAPLING),
+    /** Kleinod des Kochs: Pfefferwolke – wer den satten Helden schlägt, muss niesen. */
+    PEPPER_CLOUD(Branch.COOK, 6, -2, 1, C_TOUGH_1, 3, 350, null, 4, () -> Items.SUSPICIOUS_STEW),
+    /** Kleinod des Hirten: Sturmritt – im Galopp rennt der Held Feinde um, sein Reittier fällt sanft. */
+    TRAMPLE(Branch.HERDSMAN, 6, -1, 1, X_SPEED_2, 3, 300, null, 4, () -> Items.SADDLE),
+    /** Kleinod des Bauern: Goldene Ernte – mitunter wächst Gold mit. */
+    GOLDEN_HARVEST(Branch.FARMER, 6, 2, 1, A_ARMOR_1, 3, 300, null, 4, () -> Items.GOLDEN_CARROT),
+    /** Kleinod des Druiden: Wurzelgriff – wer den Helden schlägt, wird mitunter von Wurzeln gepackt. */
+    ROOT_GRASP(Branch.DRUID, 6, 2, 1, D_REGEN_1, 3, 400, null, 4, () -> Items.HANGING_ROOTS),
+    /** Kleinod des Anglers: Sog der Tiefe – wer den Helden im Wasser angreift, wird in die Tiefe gezogen. */
+    UNDERTOW(Branch.ANGLER, 6, 1, 1, N_SPEED_1, 3, 300, null, 4, () -> Items.HEART_OF_THE_SEA),
+    /** Kleinod des Tierbändigers: Unzertrennlich – die eigenen Tiere überleben einen tödlichen Schlag. */
+    INSEPARABLE(Branch.TAMER, 6, 2, 1, T_TOUGH_1, 3, 400, null, 4, () -> Items.NAME_TAG),
+    /** Kleinod des Jägers: Jagdfieber – jede Beute macht schneller und stärker. */
+    HUNTING_FEVER(Branch.HUNTER, 6, 2, 1, J_SWING_1, 3, 400, null, 4, () -> Items.ARROW);
 
     // ---------------------------------------------------------------- was die Knoten je Punkt bringen
     public static final float CRIT_CHANCE = 0.015f;
@@ -724,6 +769,14 @@ public enum HeroSkill implements StringRepresentable {
         return this.tier == 3;
     }
 
+    /**
+     * Ein Kleinod (seit 1.0 Beta 4): am Ende des längsten Seitenstrangs eines Asts, ein Punkt, eine Fähigkeit, die von selbst wirkt
+     * ({@link HeroJewels}) – es öffnet sich, wenn der Strang davor voll ist, und ab seiner Heldenstufe.
+     */
+    public boolean jewel() {
+        return this.tier == 4;
+    }
+
     /** Was ein kleiner Knoten hebt (null: kein kleiner Knoten). */
     public @Nullable Stat stat() {
         return this.stat;
@@ -808,6 +861,17 @@ public enum HeroSkill implements StringRepresentable {
         List<HeroSkill> out = new ArrayList<>();
         for (HeroSkill skill : values()) {
             if (skill.crown()) {
+                out.add(skill);
+            }
+        }
+        return out;
+    }
+
+    /** Die Kleinode aller Äste (seit 1.0 Beta 4). */
+    public static List<HeroSkill> jewels() {
+        List<HeroSkill> out = new ArrayList<>();
+        for (HeroSkill skill : values()) {
+            if (skill.jewel()) {
                 out.add(skill);
             }
         }
@@ -1015,6 +1079,16 @@ public enum HeroSkill implements StringRepresentable {
         public @Nullable HeroSkill crown() {
             for (HeroSkill skill : HeroSkill.values()) {
                 if (skill.branch == this && skill.crown()) {
+                    return skill;
+                }
+            }
+            return null;
+        }
+
+        /** Sein Kleinod (seit 1.0 Beta 4; null für einen Stamm). */
+        public @Nullable HeroSkill jewel() {
+            for (HeroSkill skill : HeroSkill.values()) {
+                if (skill.branch == this && skill.jewel()) {
                     return skill;
                 }
             }

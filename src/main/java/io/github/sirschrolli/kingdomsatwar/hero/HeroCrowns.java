@@ -135,8 +135,11 @@ public final class HeroCrowns {
     private static final Map<UUID, Long> STAR_READY = new HashMap<>();
     /** Sterne im Fall. */
     private static final List<Star> STARS = new ArrayList<>();
-    /** Solange eine Krone selbst Schaden tut oder Blöcke abbaut, wirkt sie nicht noch einmal. */
-    private static boolean busy;
+    /**
+     * Solange eine Krone selbst Schaden tut oder Blöcke abbaut, wirkt sie nicht noch einmal (seit 1.0 Beta 4 auch für die Kleinode: was
+     * eine Krone abbaut oder trifft, löst kein Kleinod aus, und umgekehrt).
+     */
+    static boolean busy;
     /** Nur für Vorführungen: Der Held sieht seine Aura und seine Feier so, wie die anderen sie sehen. */
     public static volatile boolean devSelf;
 
@@ -546,8 +549,11 @@ public final class HeroCrowns {
         }
     }
 
-    /** Die Blöcke, die mit {@code origin} zusammenhängen (auch über Ecken) und {@code match} erfüllen – ohne {@code origin}, nah zuerst. */
-    private static List<BlockPos> connected(ServerLevel level, BlockPos origin, java.util.function.Predicate<BlockState> match, int max,
+    /**
+     * Die Blöcke, die mit {@code origin} zusammenhängen (auch über Ecken) und {@code match} erfüllen – ohne {@code origin}, nah zuerst
+     * (auch für Neues Grün, {@link HeroJewels}).
+     */
+    static List<BlockPos> connected(ServerLevel level, BlockPos origin, java.util.function.Predicate<BlockState> match, int max,
             boolean diagonal) {
         List<BlockPos> out = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
@@ -577,8 +583,8 @@ public final class HeroCrowns {
         return out;
     }
 
-    /** Ein gewachsener Baum (natürliches Laub hängt an den Stämmen) – kein Haus aus Stämmen? */
-    private static boolean natural(ServerLevel level, BlockPos origin, List<BlockPos> logs) {
+    /** Ein gewachsener Baum (natürliches Laub hängt an den Stämmen) – kein Haus aus Stämmen? (auch für Neues Grün) */
+    static boolean natural(ServerLevel level, BlockPos origin, List<BlockPos> logs) {
         List<BlockPos> all = new ArrayList<>(logs);
         all.add(origin);
         for (BlockPos log : all) {

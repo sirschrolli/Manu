@@ -6,8 +6,10 @@ Grafiken des Talentbaums (seit 3.6.2), im dunkelgoldenen Stil des Charakterfenst
                                                full (Gold mit Glanz) – innen ein dunkles Feld für das Bild
   gui/sprites/hero/tree/node_crest_<zustand>   dieselben als achteckiges Wappen für die Meisterschaften (und seit 3.9.0 die Kronen)
   gui/sprites/hero/tree/node_diamond_<zustand> dieselben als Raute für die Knoten der Lage (seit 3.9.0)
-  gui/sprites/hero/tree/ring_round|ring_crest|ring_diamond  nur der Ring in Grau (wird in der Farbe des Asts getönt: Punkte darin)
+  gui/sprites/hero/tree/node_gem_<zustand>     dieselben als Sechseck mit Facetten für die Kleinode (seit 1.0 Beta 4)
+  gui/sprites/hero/tree/ring_round|ring_crest|ring_diamond|ring_gem  nur der Ring in Grau (wird in der Farbe des Asts getönt)
   gui/sprites/hero/tree/crown                  die kleine Krone über den Kronen des Baums (15 x 9, seit 3.9.0)
+  gui/sprites/hero/tree/jewel                  der kleine Edelstein über den Kleinoden (11 x 9, grau – getönt in der Farbe des Asts)
   gui/sprites/hero/tree/lock                   ein kleines Vorhängeschloss (7 x 9) für verschlossene Knoten
   gui/sprites/hero/tree/rose                   die Windrose in der Mitte (96 x 96): Goldring mit Kerben, vier lange, vier kurze Spitzen
   gui/sprites/hero/tree/hub                    eine Gabelung (34 x 34): Medaillon mit doppeltem Goldring und Nieten
@@ -83,7 +85,14 @@ def diamond_dist(x: float, y: float) -> float:
     return abs(x - c) + abs(y - c)
 
 
-SHAPES = {"round": round_dist, "crest": crest_dist, "diamond": diamond_dist}
+def gem_dist(x: float, y: float) -> float:
+    """Abstand von der Mitte für ein Sechseck (Spitzen oben und unten, gerade Seiten links und rechts) – die Kleinode (seit 1.0 Beta 4)."""
+    c = (SIZE - 1) / 2
+    dx, dy = abs(x - c), abs(y - c)
+    return max(dx, dx * 0.5 + dy * 0.8660254) * 1.03
+
+
+SHAPES = {"round": round_dist, "crest": crest_dist, "diamond": diamond_dist, "gem": gem_dist}
 
 
 def node(shape: str, state: str, ring_only: bool = False) -> Image.Image:
@@ -153,6 +162,13 @@ def node(shape: str, state: str, ring_only: bool = False) -> Image.Image:
                 ix, iy = round(nx + (1 if nx < c else -1)), round(ny + 1)
                 if 0 <= ix < SIZE and 0 <= iy < SIZE and px[ix, iy][3] > 0:
                     px[ix, iy] = GOLD[1]
+        if shape == "gem" and state != "locked":
+            # das Kleinod: an den sechs Ecken des Rings ein heller Facettenschliff
+            for k in range(6):
+                a = math.pi / 2 + k * math.pi / 3
+                ix, iy = round(c + math.cos(a) * (r_in + 1.6)), round(c - math.sin(a) * (r_in + 1.6))
+                if 0 <= ix < SIZE and 0 <= iy < SIZE and px[ix, iy][3] > 0:
+                    px[ix, iy] = hexc("FFFBE6") if state == "full" else hexc("FFFFFF")
     return img
 
 
@@ -285,6 +301,51 @@ def crown() -> Image.Image:
     return img
 
 
+def jewel() -> Image.Image:
+    """
+    Der kleine Edelstein über den Kleinoden des Baums (11 x 9, seit 1.0 Beta 4): ein Brillant von der Seite – oben die Krone mit der
+    Tafel, darunter der Rumpf bis zur Spitze –, in Weiß und Grau geschliffen (das Spiel tönt ihn in der Farbe des Asts), rundum eine
+    dunkle Kante.
+    """
+    w, h = 11, 9
+    img = Image.new("RGBA", (w, h), CLEAR)
+    px = img.load()
+
+    def inside(x: int, y: int) -> bool:
+        cx = 5.0
+        if y < 0 or y > 7:
+            return False
+        if y == 0:
+            return 3 <= x <= 7
+        if y == 1:
+            return 2 <= x <= 8
+        if y == 2:
+            return 1 <= x <= 9
+        # der Rumpf läuft zur Spitze zusammen
+        half = 4.0 * (7 - y) / 5.0 + 0.4
+        return abs(x - cx) <= half
+
+    for y in range(h):
+        for x in range(w):
+            if inside(x, y):
+                if y <= 1:
+                    # die Krone: links das Licht, rechts der Schatten, oben die Tafel
+                    t = 1.0 if x <= 4 else 0.82 if x <= 6 else 0.62
+                elif y == 2:
+                    t = 0.9 if x <= 3 else 0.72 if x <= 7 else 0.5
+                else:
+                    # der Rumpf: drei Facetten
+                    t = 0.78 if x < 4 else 0.6 if x <= 6 else 0.42
+                v = round(110 + 145 * t)
+                px[x, y] = (v, v, v, 255)
+            elif any(0 <= x + dx < w and 0 <= y + dy < h and inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = INK
+    # ein Funkeln auf der Tafel
+    px[4, 1] = (255, 255, 255, 255)
+    px[3, 1] = (240, 240, 240, 255)
+    return img
+
+
 def lock() -> Image.Image:
     """Ein kleines Vorhängeschloss: Bügel aus Eisen, Körper aus dunklem Gold mit Schlüsselloch."""
     img = Image.new("RGBA", (7, 9), CLEAR)
@@ -310,11 +371,12 @@ def lock() -> Image.Image:
 # =============================================================================================
 
 def build(put: Callable[[str, Image.Image], None]) -> None:
-    for shape in ("round", "crest", "diamond"):
+    for shape in ("round", "crest", "diamond", "gem"):
         for state in ("locked", "open", "full"):
             put(f"gui/sprites/hero/tree/node_{shape}_{state}", node(shape, state))
         put(f"gui/sprites/hero/tree/ring_{shape}", node(shape, "lit", ring_only=True))
     put("gui/sprites/hero/tree/crown", crown())
+    put("gui/sprites/hero/tree/jewel", jewel())
     put("gui/sprites/hero/tree/lock", lock())
     put("gui/sprites/hero/tree/rose", rose())
     put("gui/sprites/hero/tree/hub", hub())

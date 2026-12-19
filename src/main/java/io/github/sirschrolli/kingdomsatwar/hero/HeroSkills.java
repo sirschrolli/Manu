@@ -354,7 +354,8 @@ public final class HeroSkills {
         if (bonus > 0.0f) {
             amount *= 1.0f + bonus;
         }
-        event.setAmount(amount);
+        // die Kleinode (seit 1.0 Beta 4): Gegenschlag nach dem Schattentanz, Jagdfieber, Glückstreffer, Ambossschlag
+        event.setAmount(HeroJewels.attack(player, hero, target, source, melee, amount));
         // zuletzt der Wuchtschlag: mitunter trifft ein Hieb anderthalbfach
         float chance = melee ? critChance(player) : 0.0f;
         if (chance <= 0.0f || player.getRandom().nextFloat() >= chance) {
@@ -369,6 +370,10 @@ public final class HeroSkills {
     }
 
     private static void defend(LivingIncomingDamageEvent event, ServerPlayer player, DamageSource source) {
+        // die Kleinode (seit 1.0 Beta 4): wer im Schattentanz ausweicht, den trifft gar nichts
+        if (HeroJewels.defend(event, player, source)) {
+            return;
+        }
         HeroLevel.Hero hero = HeroLevel.of(player);
         float ward = 0.0f;
         // Runenwacht: solange das Mana mindestens halb voll ist
@@ -410,6 +415,7 @@ public final class HeroSkills {
                 target.addEffect(new MobEffectInstance(MobEffects.GLOWING, HeroSkill.HUNT_TRACK_TICKS * track, 0, false, false), player);
             }
             HeroCrowns.hit(player, hero, target, source, melee, event.getInflictedDamage());
+            HeroJewels.hit(player, hero, target, melee);
         }
         if (target instanceof ServerPlayer player) {
             HeroCrowns.hurt(player, source, event.getInflictedDamage());
