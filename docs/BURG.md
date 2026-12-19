@@ -2486,3 +2486,57 @@ und Mini-Bosse, über 130 Bauwerke, 358 Talentknoten, 8369 Fischarten, 24 eigene
 `soul_shepherd_fight` im zweiten Lauf) bestehen allein (3 von 3 und 1 von 1) und im jeweils anderen Lauf – unter Last wackelig,
 am Code hat sich seit 4.0.11 nichts geändert. JAR 142.946.143 Bytes, jar_check OK (48.689 Einträge), check20 13 wie bisher,
 Server bereit nach 7,1 s, Lautheit: nichts anzugleichen.
+
+## Spinnen wie echte (1.0 Beta 2)
+
+**Version:** `mod_version=1.0-beta2`. Beim Testen gewünscht: „Alle Spinnen sollen im Arachnophobie-Modus drin sein. Zudem sollen
+die Spinnen noch realistischer werden.“ Nur das Aussehen und die Bewegung der Spinnen ändern sich (alles im Client), nicht ihr
+Verhalten; Spielstände laden unverändert.
+
+**Das Skelett:** `tools/entitygen/models/spider_rig.py` baut eine Spinne aus `body` (Kopfbrust in Lagen, Brustschild, Stiel) >
+`head` (Kopfteil mit Augen in der Anordnung der Familie – `wolf`, `tarantula`, `orb` –, `<seite>_fang` mit Giftklaue,
+`<seite>_palp` > `_palp_tip`), `body` > `abdomen` (ein Ellipsoid aus sieben Quadern, optional Haar-Hüllen) > `spinnerets`, und
+acht Beinen `<seite>_<paar>_leg` (Hüfte und Schenkel) > `_shin` (Knie und Schiene) > `_foot` (Mittelfuß und Fußglied). Jedes Bein
+liegt in seiner eigenen −z-Richtung: Die Hüfte dreht um y (Fächer und Schritt), Knie und Fuß um x; die Winkel rechnet
+`leg_angles` so aus, dass die Fußspitze auf y = 24 steht. `Rig(hair, eyes, fang, abdomen_scale, head, legs=[Leg(...)])` stellt
+eine Art ein; `head=False` lässt den Kopfteil weg (der Spinnenritter). 4 Texel je Pixel (`tex_res=4`). Die Spinnen über Tage
+(`spider.py`, eine Geometrie für alle vier Arten und die Brutmutter) malen nach echten Arten; die Höhlenspinne hat eine eigene
+Geometrie (`cave_spider.py`, sehr lange, dünne Beine, hoher Hinterleib, im Spiel 0,7-fach). Die besonderen Spinnen malt
+`rig_paint.py` nach einem `Style` (Frost, Seide, Winkel, Sanduhr, Eiersäcke, Ringel, Stacheln, Gift) – Eisspinne mit
+`crystal_0..4`, Netzweberin mit `thread` an den Spinnwarzen, Königin mit Goldreif und `crown_0..4` (im Spiel 1,3-fach),
+Spinnling (0,42-fach), Spinnenritter mit dem Oberkörper von früher (Helm jetzt `helm`).
+
+**Die Bewegung:** `client/renderer/monster/SpiderRig` hält die Knochen und bewegt sie: `walk` (zwei Vierergruppen im Wechsel –
+links 1, rechts 2, links 3, rechts 4 –, je Paar 0,35 später, Stemmen von vorn nach hinten, Heben beim Vorschwingen; Wippen des
+Leibs, nachschwingender Hinterleib), `idle` (Taster, Atmen über die Größe des Hinterleibs, alle drei Sekunden ein zuckendes
+Bein), `threat`, `bite`, `leap`, `climb`, `curl`, `raise`, `lift`, `crouch`, `wall`. `RealSpiderModel` (Spinnen, Höhlenspinne,
+Brutmutter), `DungeonSpiderModel` (Eisspinne, Spinnling, Netzweberin mit ihren Künsten; ersetzt `IceSpiderModel` und
+`NestSpiderModel`), `SpiderQueenModel` und `SpiderKnightModel` (Schlaf, Biss, Künste) nutzen es. `WildSpiderRenderer` glättet
+im Client Klettern, Drohen und Sprung (je Spinne in einer `WeakHashMap`): Den Boden prüft es selbst (`noCollision` 0,2 Blöcke
+darunter – `onGround` kennt der Client bei fremden Wesen nicht sicher), an der Wand zählt der Weg nach oben für den Schritt,
+und `setupRotations` richtet die Spinne um die Mitte ihres Leibs auf. Im Tod hebt es sie um 0,66 Blöcke × (1 − cos), damit sie
+auf dem Rücken liegt statt im Boden zu versinken (der Posenstapel ist dort schon um die Größe des Wesens gestreckt). Die
+Dungeon-Spinnen richten sich an der Wand im Modell auf (`wall`, geglättet über `Anim.follow`, Platz 2).
+
+**Arachnophobie-Modus:** `MooslingRenderer<T extends Mob>` mit `Kind` (Bild, Leuchten, Größe, Zeichen) und `MooslingModel`
+(Blick, Hüpfen und Watscheln, Atmen; `show` blendet genau ein Zeichen ein). Die Geometrie `moosling.py` trägt alle Zeichen als
+Knochen am Moosball (`sprout`, `crown`, `knit_cap`, `crystals`, `rider` mit `lance`); jedes Bild malt alle, der Renderer zeigt
+eines. `DungeonMonsterRenderer` und `TombBossRenderer` bekommen ein `Kind` (nur die Spinnen), `StarWeaverRenderer` und
+`StarSpiderlingRenderer` ihren Moosling fest; im Modus `MOOSLING` reichen sie ihren Zustand an ihn weiter. Die Sternenweberin
+hängt als Moosling am Sternenfaden aus der Oberkante des Balls. Im Tod kippt ein Moosling um 90 Grad auf die Seite und wird so
+weit angehoben, dass er auf dem Boden liegt. Die Ebene `cave_moosling` entfällt (die Größe setzt der Renderer).
+
+**Probeläufe:** Szene `spiders` (alle Arten, nah, von oben und der Seite, Drohen, eine Spinne läuft eine Wand hinauf –
+Bild für Bild versetzt, weil Minecraft Wesen ohne KI nicht bewegt –, der Wechselschritt von der Seite, die Augen bei Nacht,
+der Tod, Klassisch und Mooslinge zum Vergleich) und Szene `special_spiders` (die besonderen Spinnen in einer Reihe, naturgetreu
+und als Mooslinge, jede nah, ein watschelnder Moosling, einer, der umkippt). Gefunden und behoben: Frisch gesetzte Spinnen
+hielten die Vorderbeine hoch (der Client hielt sie für springend), das Augenleuchten war bei Tag zu grell, im Tod versanken
+Spinnen und Mooslinge halb im Boden, die Königin als Moosling war viel zu groß (ihre eigene Größe 1,8 kommt hinzu).
+
+**Bildtafel:** `docs/bilder/spinnen_1_0_beta2.jpg` – Wolfsspinne, Rotknie-Vogelspinne, Höhlenkreuzspinne, eine Spinne an der
+Wand; Eisspinne, Spinnenritter, Spinnenkönigin, Netzweberin; darunter alle Spinnen als Mooslinge.
+
+**Prüfung:** voller Gametest 1195 von 1197; die beiden Ausreißer (`triton_defends`, `volcano_site`) bestehen allein (je 1 von
+1) – sie haben mit den Spinnen nichts zu tun. JAR 143.463.367 Bytes, jar_check OK (48.705 Einträge, mit neuen Prüfungen: das
+Skelett in allen sieben Spinnen-Geometrien, die alten Modelle fort, ein Moosling in jedem Renderer einer Spinne, die Zeichen der
+Mooslinge, der Text der Einstellung), check20 13 wie bisher, Server bereit nach 5,4 s, Lautheit: nichts anzugleichen.

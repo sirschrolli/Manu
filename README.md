@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 2 – Spinnen wie echte.** Beim Testen gewünscht: Alle Spinnen der Mod sind jetzt naturgetreu – Kopfbrust und
+> Hinterleib an einem Stiel, acht Beine mit Schenkel, Schiene und Fuß im echten Wechselschritt, Kieferklauen und Taster, Augen,
+> die nachts schwach leuchten. Sie laufen Wände hinauf, drohen mit erhobenen Vorderbeinen und rollen im Tod auf den Rücken.
+> Und im **Arachnophobie-Modus** wird jetzt jede Spinne zum Moosling – auch Eisspinne, Spinnennest und Sternenweberin.
+>
 > **1.0 Beta – alles drin.** Die Mod ist fertig: Es kommen keine neuen Inhalte mehr dazu. Die 1.0 Beta ist der Stand von 4.0.11
 > unter dem Namen, unter dem die Mod fertig wird – jetzt wird alles getestet, mit einer Prüfliste von 238 Punkten in 14 Bereichen.
 > Was beim Test nicht passt, wird angepasst; danach kommt die 1.0. Spielstände von 4.0.11 laufen unverändert weiter.
@@ -980,6 +985,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Spinnen wie echte** (seit 1.0 Beta 2): alle Spinnen der Mod naturgetreu auf einem gemeinsamen Spinnen-Skelett (Kopfbrust mit Augenhügel, Kieferklauen und Tastern, Hinterleib am Stiel mit Spinnwarzen, acht Beine aus Schenkel, Schiene und Fuß, die Knie über dem Rücken) – die Spinnen über Tage nach echten Arten (Wald: Wolfsspinne, Wüste: blonde Vogelspinne, Dschungel: Rotknie-Vogelspinne, Schnee: helle Wolfsspinne), die Höhlenspinne als Höhlenkreuzspinne mit sehr langen Beinen, Brutmutter, Eisspinne (Eiskristalle, Frostfarne), Spinnling, Netzweberin (Seidenballen, Faden), Spinnenritter und Spinnenkönigin (Krone aus Dornen, Gift an den Klauen); echter Wechselschritt (zwei Vierergruppen mit einer Welle von vorn nach hinten), tastende Taster, atmender Hinterleib, ab und zu ein zuckendes Bein; die Wand hinauf aufgerichtet, Drohgebärde mit erhobenen Vorderbeinen, Sprung mit gespreizten Beinen, Biss mit den Klauen, im Tod auf dem Rücken mit eingekrümmten Beinen; Augen, die nachts schwach leuchten; Arachnophobie-Modus für alle Spinnen: jede wird zum Moosling mit eigenem Zeichen (Frost-Moosling mit Eiskristallen, winziger Moossprössling, Seidenmoos mit Strickmütze, ein kleiner Ritter mit Lanze und Blattschild obenauf, königsvioletter Moosling mit Goldkrone, Sternen-Mooslinge mit Kristallen der Leere); Mooslinge hüpfen und watscheln, atmen und kippen im Tod auf die Seite | ✅ fertig |
 | **Alles drin – die 1.0 Beta** (seit 1.0 Beta): keine neuen Inhalte mehr, der Stand von 4.0.11 als Beta zum Testen (danach die 1.0; nicht die alte 1.0 „Der Kraken erwacht“); Prüfliste mit 238 Punkten in 14 Bereichen – je Punkt, worauf zu achten ist, wie man hinkommt, Ergebnis und Notiz; Spielstände von 4.0.11 laufen weiter | ✅ fertig |
 | **Musik der Kämpfe** (seit 4.0.11): fünf Kampfthemen in je zwei Stufen und ein Siegesklang (`battle_music.py`, 11 Stücke in `sounds/music/`): „Drachenkampf“ (Drachen und Nyxar), „Duell der Magie“ (Erzmagier, Hexen, Zauberinnen), „Ungeheuer“ (die großen Wesen), „Mächte der Finsternis“ (Untote, Geister, Schatten), „Schwert und Schild“ (Ritter, Gladiatoren, Herrscher, Wächter); erkannt an der Bossleiste (über 60 Bosse und Mini-Bosse), Stufe 2 unter halbem Leben, „Sieg“ nach dem Fall; Schrolli behält seine Musik; Schalter „Musik der Kämpfe“; Hörprobe in drei Runden, Probelauf im Spiel | ✅ fertig |
 | **Musik der Welten** (seit 4.0.10): neun eigene Stücke (`world_music.py`, in `sounds/music/`, je etwa zwei Minuten, im Code komponiert und mit FluidR3_GM gespielt): „Über den Feldern“ (Oberwelt am Tag: Klavier, Flöte, Cello), „Sternenwacht“ (Oberwelt bei Nacht: Klavier, hohes Cello), „Asche und Glut“ (Nether: tiefe Streicher, Taiko, Englischhorn, Hörner), „Am Ende der Welt“ (End: langsame Geige, Oboe, Chor, Glas), „Das Land ohne Sonne“ (Schattenwelt: Cello, Spieluhr, Stimmen, Kirchenglocke), „Zwischen den Sternen“ (Leere: hohes Klavier, Celesta, Harfe), „Der Glimmerwald“ (Feenreich: Walzer mit Harfe, Flöte, Pizzicato), „Die Tiefe des Urmeers“ (Harfe in Wellen, Horn, Flöte, Chor), „Das Herz des Abgrunds“ (Posaunenchoral, Hörner, Tuba, Taiko); im Wechsel mit der Musik von Minecraft – in den Welten der Mod jedes zweite, in Oberwelt, Nether und End jedes dritte Stück, das erste in einer Welt immer das eigene, nachts das Nachtstück; Titel für „Jetzt läuft“; Schalter „Musik der Welten“; Hörprobe in vier Runden, Probelauf im Spiel | ✅ fertig |
@@ -1104,6 +1110,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Spinnen wie echte (1.0 Beta 2): die Spinnen über Tage nach echten Arten, die Höhlenspinne, eine Spinne an der Wand und eine, die droht; Eisspinne, Spinnenritter, Spinnenkönigin und Netzweberin; darunter alle Spinnen im Arachnophobie-Modus als Mooslinge](docs/bilder/spinnen_1_0_beta2.jpg)
 ![Alles drin (1.0 Beta): die Prüfliste mit ihren Punkten je Bereich und die Mod in Zahlen – Welten, Bosse, Bauwerke, Talentknoten, Fischarten und Musikstücke](docs/bilder/beta_1_0.jpg)
 ![Musik der Kämpfe (4.0.11): die fünf Kampfthemen – wer sie bekommt, Tonart, Tempo, Besetzung und die Notenrolle der zweiten Stufe – und wie die Musik mit dem Kampf wächst](docs/bilder/musik_4_0_11.jpg)
 ![Musik der Welten (4.0.10): die neun Stücke – Welt, Titel, Tonart, Tempo, Besetzung und eine kleine Notenrolle (Melodie hell, Begleitung gedämpft)](docs/bilder/musik_4_0_10.jpg)
@@ -1361,6 +1368,39 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 2: Spinnen wie echte
+
+**Beim Testen gewünscht.** Die Spinnen sahen aus wie Kästen mit Stöcken. Jetzt sind sie gebaut wie echte Spinnen: Die
+**Kopfbrust** trägt den Augenhügel mit acht Augen, die **Kieferklauen** mit den eingeklappten Giftklauen und daneben die beiden
+**Taster**; dahinter hängt an einem dünnen Stiel der runde **Hinterleib** mit den Spinnwarzen. Jedes der **acht Beine** hat
+Schenkel, Schiene und Fuß, die Knie stehen über dem Rücken, die Füße setzen weit draußen auf.
+
+**Nach echten Arten.** Die Spinne im Wald ist eine **Wolfsspinne** – braun, mit hellem Mittelband auf der Kopfbrust, dem Herzmal
+und hellen Winkeln auf dem Hinterleib. In der Wüste krabbelt eine **blonde Vogelspinne** mit goldener Kopfbrust und dunklem,
+langhaarigem Hinterleib, im Dschungel eine **Rotknie-Vogelspinne** mit orangen Knien, im Schnee eine helle Wolfsspinne. Die
+**Höhlenspinne** ist eine **Höhlenkreuzspinne** mit glänzend rotbraunem Leib und sehr langen Beinen. Die **Brutmutter** trägt
+ihren Totenkopf, die **Eisspinne** Eiskristalle und Frostfarne, die **Netzweberin** ihren Seidenballen mit dem Faden, der
+**Spinnling** ist bleich wie Seide; der **Spinnenritter** sitzt auf einem echten Spinnenleib, und die **Spinnenkönigin** trägt
+ihre Krone aus Dornen, an den Klauen grünes Gift. Die Sternenweberin war schon so gebaut.
+
+**Wie echte Spinnen gehen.** Sie laufen im **Wechselschritt** der Spinnen: Vier Beine heben sich zusammen, während die anderen
+vier tragen, mit einer kleinen Welle von vorn nach hinten. Im Stehen tasten die Taster, der Hinterleib atmet, ab und zu zuckt
+ein Bein. An einer **Wand** richten sie sich auf und laufen hinauf, angriffslustig **drohen** sie mit erhobenen Vorderbeinen,
+im Sprung spreizen sie die Beine, beim Biss schlagen die Klauen zu, und im Tod rollen sie auf den Rücken und krümmen die Beine
+ein. Nachts werfen ihre Augen schwach Licht zurück.
+
+**Arachnophobie-Modus für alle.** Wer in den Einstellungen der Mod (Aussehen der Spinnen) „Mooslinge“ wählt, sieht jetzt
+**keine einzige Spinne** mehr: Auch die besonderen werden zu Mooslingen, jeder mit eigenem Zeichen – die Eisspinne zum
+bereiften **Frost-Moosling** mit Eiskristallen, der Spinnling zum winzigen **Moossprössling**, die Netzweberin zu
+**Seidenmoos mit Strickmütze**, auf dem Moosling des Spinnenritters reitet ein **kleiner Ritter** mit Lanze und Blattschild,
+die Königin wird ein großer, **königsvioletter Moosling mit Goldkrone**, Sternspinnling und Sternenweberin werden
+**Sternen-Mooslinge** mit leuchtenden Kristallen (die Weberin hängt sogar an ihrem Sternenfaden). Alle Mooslinge hüpfen und
+watscheln beim Laufen, atmen im Stehen und kippen im Tod auf die Seite. „Klassisch“ zeigt wie bisher die Spinnen von
+Minecraft; die besonderen Spinnen bleiben dabei, wie sie sind.
+
+**Spielstände** laufen unverändert weiter – es ändert sich nur, wie die Spinnen aussehen und sich bewegen. Die **Prüfliste** hat
+zwei Punkte mehr (240): „Spinnen wie echte“ und „Arachnophobie-Modus für alle Spinnen“ im Bereich Wesen.
 
 ### Neu in 1.0 Beta: Alles drin
 
@@ -9905,8 +9945,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Wüste und Meer, seit 4.0.4 die Menschen und die Wesen der Nacht, seit 4.0.5 die Drachen, seit 4.0.6 die Erzmagier und der
    Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt, seit 4.0.8 die Ungeheuer, seit 4.0.9 auch die letzten
    geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik, seit 4.0.11 jeder Bosskampf) – und
-   damit alles, was in die Mod soll: Die **1.0 Beta** ist da, es kommen keine neuen Inhalte mehr dazu.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (238 Punkte in 14 Bereichen); was nicht passt, wird
+   damit alles, was in die Mod soll: Die **1.0 Beta** ist da, es kommen keine neuen Inhalte mehr dazu. Seit der
+   **1.0 Beta 2** (beim Testen gewünscht) sind alle Spinnen naturgetreu, und im Arachnophobie-Modus wird jede zum Moosling.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 2: 240 Punkte in 14 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

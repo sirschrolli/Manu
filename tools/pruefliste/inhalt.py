@@ -487,6 +487,15 @@ BEREICHE = [
         ("Untote und Nachtwesen",
          "Eigene Untote und Nachtwesen statt Vanilla; untote Dorfbewohner lassen sich heilen.",
          "Nachts draußen · /summon kingdomsatwar:zombie", "0.12"),
+        ("Spinnen wie echte",
+         "Kopfbrust und Hinterleib, acht Beine mit Knien über dem Rücken; Wald, Wüste, Dschungel, Schnee und Höhle sehen "
+         "verschieden aus; Wechselschritt, die Wand hinauf, Drohen, im Tod auf dem Rücken; nachts leuchten die Augen schwach.",
+         "/summon kingdomsatwar:spider (auch cave_spider, ice_spider, web_weaver) · Wand in der Nähe", "1.0 Beta 2"),
+        ("Arachnophobie-Modus für alle Spinnen",
+         "Mit „Mooslinge“ wird jede Spinne zum Moosling: Eisspinne (Kristalle), Spinnling, Weberin (Mütze), Ritter (reitet "
+         "obenauf), Königin (Krone), Sternspinnling und Sternenweberin; Umschalten wirkt sofort.",
+         "Mods → Kingdoms at War → Konfiguration → Aussehen der Spinnen · /summon kingdomsatwar:spider_queen (auch "
+         "spider_knight, ice_spider, spiderling, star_weaver)", "1.0 Beta 2"),
         ("Übrige Monster",
          "Wegelagerer, Schlächter, Beschwörer, Gaukler, Plagegeist, Verwüster, Riffwächter, Windgeist, Knorz, Tiefenhüter.",
          "/summon kingdomsatwar:pillager (Tab zeigt alle)", "0.13"),
@@ -744,7 +753,7 @@ BEREICHE = [
          "Alle Texte gibt es auf Deutsch und Englisch.",
          "Optionen → Sprache", ""),
         ("Einstellungen",
-         "Schalter für Musik der Welten und Kampfmusik wirken; Arachnophobie-Modus macht aus Spinnen runde Mooslinge.",
+         "Schalter für Musik der Welten und Kampfmusik wirken; Arachnophobie-Modus macht aus allen Spinnen runde Mooslinge.",
          "Optionen → Musik & Geräusche · Mods → Kingdoms at War → Konfiguration", "4.0.10"),
     ]),
 ]
