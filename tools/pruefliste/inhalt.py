@@ -24,6 +24,11 @@ BEREICHE = [
         ("Die acht Wege des Baums",
          "Alle acht Wege aus der Mitte mit ihren Ästen erreichbar; Tooltips erklären die Knoten; Gelerntes wirkt im Spiel.",
          "Taste K · Punkte zum Testen: /kaw hero level 300", "3.9.0"),
+        ("Kleinode",
+         "Am Ende des längsten Seitenstrangs jedes Asts ein Kleinod (Edelstein in der Farbe des Asts); es öffnet sich auf seiner "
+         "Stufe, wird gefeiert und wirkt von selbst – etwa Schattentanz (ausweichen), Felsbrecher (drei mal drei), Sternenkranz "
+         "(nachts Sterne), Sturmritt (Feinde umrennen); ein Ast leuchtet erst mit seinem Kleinod golden.",
+         "Taste K · /kaw hero level 550 · Kleinod lernen und ausprobieren", "1.0 Beta 4"),
         ("Heldenstufen bis 1000",
          "Heldenerfahrung aus Kämpfen und Aufträgen; jede Stufe bringt einen Talentpunkt; Siegel-Knoten erst ab ihrer Stufe.",
          "/kaw hero xp add <Menge> · /kaw hero level <Stufe> · /kaw hero reset", "3.8.0"),

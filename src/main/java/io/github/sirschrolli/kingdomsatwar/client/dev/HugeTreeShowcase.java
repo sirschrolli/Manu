@@ -92,6 +92,11 @@ final class HugeTreeShowcase {
      * Taste K, {@link KeyTreeShowcase}).
      */
     static HeroLevel.Hero grown() {
+        return hero(820, grownRanks());
+    }
+
+    /** Die Punkte des gewachsenen Helden (auch für die Kleinode, {@link JewelShowcase}). */
+    static Map<HeroSkill, Integer> grownRanks() {
         Map<HeroSkill, Integer> ranks = new EnumMap<>(HeroSkill.class);
         // Kampf: Krieger mit der Flammenklinge, Wächter, Waldläufer
         ranks.put(HeroSkill.STRENGTH, 20);
@@ -158,7 +163,7 @@ final class HugeTreeShowcase {
         ranks.put(HeroSkill.PACK_DAMAGE, 5);
         ranks.put(HeroSkill.PAT, 1);
         ranks.put(HeroSkill.HUNT_TRACK, 3);
-        return hero(820, ranks);
+        return ranks;
     }
 
     static void tree(Deque<Step> steps) {

@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 4 – Kleinode.** Beim Testen gewünscht: Am Ende der Stränge im Talentbaum sollen auch coole Fähigkeiten warten. Jetzt
+> trägt jeder der zwanzig Äste am Ende seines längsten Seitenstrangs ein **Kleinod** – eine sechseckige Fassung mit einem Edelstein
+> in der Farbe des Asts, ein Punkt ab Stufe 300 bis 550 –, und jedes ist eine Fähigkeit, die **von selbst** wirkt: Der Waldläufer
+> weicht im **Schattentanz** aus, der Krieger richtet angeschlagene Feinde hin, um den Sterndeuter kreist nachts ein
+> **Sternenkranz**, der Bergmann bricht drei mal drei, der Hirte rennt im **Sturmritt** Feinde um – zwanzig in allem, ohne neue Taste.
+>
 > **1.0 Beta 3 – Seltener und steiler.** Beim Testen gewünscht: Manche Wesen erschienen viel zu oft – allen voran der
 > **Leerenschlund**, von dem in der Leere nach drei Minuten 70 um den Spieler trieben – die ganze Obergrenze für Monster. Jetzt
 > sind es höchstens vier (zwei nah beieinander), und jedes Wesen, das eine Gegend fast allein füllte, hat eine solche Obergrenze.
@@ -991,6 +997,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Kleinode** (seit 1.0 Beta 4): am Ende des längsten Seitenstrangs jedes der zwanzig Äste ein Kleinod (sechseckige Fassung mit einem Edelstein in der Farbe des Asts, drei kreisende Funken; ein Punkt ab Stufe 300 bis 550) – eine Fähigkeit, die von selbst wirkt: Schattentanz, Hinrichtung, Unerschütterlich, Runenmal, Sturmstoß, Zauberecho, Sternenkranz, Glückstreffer, Unheilswolke, Spiegelbann, Ambossschlag, Felsbrecher, Neues Grün, Pfefferwolke, Sturmritt, Goldene Ernte, Wurzelgriff, Sog der Tiefe, Unzertrennlich, Jagdfieber; gefeiert wie eine Krone, im Hinweis zum Ast und im Kronenzähler; ein Ast ist erst mit seinem Kleinod vollendet (378 Knoten) | ✅ fertig |
 | **Seltener und steiler** (seit 1.0 Beta 3): Obergrenzen fürs Erscheinen von selbst – nah beieinander und in der weiten Umgebung (256 Blöcke): Leerenschlund 2/4 (dazu nur jeder dritte Versuch und weniger Gewicht neben den Zerrlingen), Nachtschwinge 3/6, Zerrling, Schattenpirscher und Kristallkriecher 4/12, Dornwicht 3/8, Anglerfisch 2/6, Splitterwächter 2/4; Spawner, Spawn-Eier und Beschwörungen wie bisher; ein Test liest alle 136 Biome so, wie das Spiel sie benutzt, und erlaubt nur Wesen mit Obergrenze, frei in der Luft zu erscheinen; der Heldenweg steiler: jede Stufe 100 Heldenerfahrung mehr und alles anderthalbmal so teuer (Stufe 2 bei 170, Stufe 10 bei 3.629, Stufe 1000 bei 31.520.199), Helden aus älteren Spielständen behalten Stufe, Fortschritt und Punkte | ✅ fertig |
 | **Spinnen wie echte** (seit 1.0 Beta 2): alle Spinnen der Mod naturgetreu auf einem gemeinsamen Spinnen-Skelett (Kopfbrust mit Augenhügel, Kieferklauen und Tastern, Hinterleib am Stiel mit Spinnwarzen, acht Beine aus Schenkel, Schiene und Fuß, die Knie über dem Rücken) – die Spinnen über Tage nach echten Arten (Wald: Wolfsspinne, Wüste: blonde Vogelspinne, Dschungel: Rotknie-Vogelspinne, Schnee: helle Wolfsspinne), die Höhlenspinne als Höhlenkreuzspinne mit sehr langen Beinen, Brutmutter, Eisspinne (Eiskristalle, Frostfarne), Spinnling, Netzweberin (Seidenballen, Faden), Spinnenritter und Spinnenkönigin (Krone aus Dornen, Gift an den Klauen); echter Wechselschritt (zwei Vierergruppen mit einer Welle von vorn nach hinten), tastende Taster, atmender Hinterleib, ab und zu ein zuckendes Bein; die Wand hinauf aufgerichtet, Drohgebärde mit erhobenen Vorderbeinen, Sprung mit gespreizten Beinen, Biss mit den Klauen, im Tod auf dem Rücken mit eingekrümmten Beinen; Augen, die nachts schwach leuchten; Arachnophobie-Modus für alle Spinnen: jede wird zum Moosling mit eigenem Zeichen (Frost-Moosling mit Eiskristallen, winziger Moossprössling, Seidenmoos mit Strickmütze, ein kleiner Ritter mit Lanze und Blattschild obenauf, königsvioletter Moosling mit Goldkrone, Sternen-Mooslinge mit Kristallen der Leere); Mooslinge hüpfen und watscheln, atmen und kippen im Tod auf die Seite | ✅ fertig |
 | **Alles drin – die 1.0 Beta** (seit 1.0 Beta): keine neuen Inhalte mehr, der Stand von 4.0.11 als Beta zum Testen (danach die 1.0; nicht die alte 1.0 „Der Kraken erwacht“); Prüfliste mit 238 Punkten in 14 Bereichen – je Punkt, worauf zu achten ist, wie man hinkommt, Ergebnis und Notiz; Spielstände von 4.0.11 laufen weiter | ✅ fertig |
@@ -1116,6 +1123,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Kleinode (1.0 Beta 4): der Talentbaum mit den zwanzig Kleinoden am Ende der Seitenstränge, ein Kleinod nah und im Hinweis; Schattentanz, Sternenkranz, Runenmal, Sturmstoß, Felsbrecher und Neues Grün in der Welt](docs/bilder/kleinode_1_0_beta4.jpg)
 
 ![Seltener und steiler (1.0 Beta 3): ein Leerenschlund in der Leere; Leerenschlünde um den Spieler nach drei Spielminuten – vorher 70, jetzt 4; die Heldenerfahrung bis Stufe 15 vorher und jetzt und eine Tabelle von Stufe 2 bis 1000](docs/bilder/seltener_1_0_beta3.jpg)
 ![Spinnen wie echte (1.0 Beta 2): die Spinnen über Tage nach echten Arten, die Höhlenspinne, eine Spinne an der Wand und eine, die droht; Eisspinne, Spinnenritter, Spinnenkönigin und Netzweberin; darunter alle Spinnen im Arachnophobie-Modus als Mooslinge](docs/bilder/spinnen_1_0_beta2.jpg)
@@ -1376,6 +1385,47 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 4: Kleinode
+
+**Beim Testen gewünscht:** „Am Ende von den Strängen im Fähigkeitenbaum sollen auch coole Fähigkeiten warten.“ Auf Nachfrage: je
+Ast eine, und sie wirken von selbst – wie die Kronen, ohne neue Taste.
+
+**Wo sie hängen.** Jeder der zwanzig Äste trägt jetzt am Ende seines **längsten Seitenstrangs** ein **Kleinod** (die Krone bleibt
+ganz außen in der Mitte): eine sechseckige Fassung, darüber ein kleiner geschliffener Edelstein in der Farbe des Asts, umkreist von
+drei Funken. Ein Kleinod fasst **einen Punkt**; es öffnet sich, wenn der Knoten davor genug Punkte hat (meist drei, nach einer
+Großmeisterschaft zehn) – und erst auf **hoher Heldenstufe**, zwischen 300 und 550. Wer eines erringt, dem steigt ein Ring
+aus Licht in der Farbe des Asts auf, und der Baum feiert es wie eine Krone. Der Hinweis zum Ast nennt sein Kleinod (oder „noch
+verborgen“), der Kronenzähler oben zählt die Kleinode mit, und ein Ast **leuchtet erst golden, wenn auch sein Kleinod errungen
+ist** – wer schon einen goldenen Ast hatte, holt es sich auf seiner Stufe dazu. Der Baum hat jetzt **378 Knoten**.
+
+| Ast | Kleinod | ab Stufe | was es tut |
+|---|---|---|---|
+| Waldläufer | **Schattentanz** | 500 | Mit 20 % Aussicht weicht der Held einem Hieb oder Geschoss ganz aus – ein Schatten aus Rauch bleibt zurück, er gleitet zur Seite, und sein nächster Treffer binnen drei Sekunden trifft 50 % härter (höchstens alle vier Sekunden). |
+| Krieger | **Hinrichtung** | 500 | Ein Hieb, der einen Feind unter 15 % seiner Lebenspunkte brächte, fällt ihn sofort – ein roter Schnitt, ein dumpfer Schlag (nicht Bosse, Drachen und Spieler). |
+| Wächter | **Unerschütterlich** | 550 | Ein Treffer, der mehr als ein Viertel der Lebenspunkte nähme, prallt zur Hälfte ab – Funken, ein Klang wie auf Stahl –, und fünf Sekunden lang wirft den Helden nichts zurück (höchstens alle 30 Sekunden). |
+| Runenritter | **Runenmal** | 400 | Jeder fünfte Hieb, der trifft, brennt eine Rune in den Boden; einen Augenblick später zerbirst sie: 8 Schaden für alle Feinde bis drei Blöcke und 10 Mana zurück. |
+| Sturmrufer | **Sturmstoß** | 400 | Ein Hieb aus dem Sprint entlädt einen Windstoß: Das Ziel und alle Feinde bis drei Blöcke darum fliegen zurück und sind zwei Sekunden langsam, die anderen nehmen dazu 4 Schaden (höchstens alle drei Sekunden). |
+| Mystiker | **Zauberecho** | 450 | Mit 20 % Aussicht hallt ein Zauber aus dem Stab nach: Einen Atemzug später wirkt er ein zweites Mal – ohne Mana. |
+| Sterndeuter | **Sternenkranz** | 450 | Nachts kreisen bis zu drei Sterne um den Helden; trifft ihn ein Feind, fährt ein Stern auf ihn nieder (8 Schaden, er leuchtet). Alle 15 Sekunden wächst ein Stern nach. |
+| Glücksritter | **Glückstreffer** | 350 | Mit 8 % Aussicht trifft ein Hieb oder Pfeil dreifach (Bosse und Drachen doppelt) – Goldfunken, ein Glöckchen, mitunter springt eine Münze heraus. |
+| Alchemist | **Unheilswolke** | 350 | Wer unter einer schädlichen Wirkung fällt, hinterlässt eine Wolke in ihren Farben, die fünf Sekunden lang alle Feinde bis drei Blöcke damit ansteckt. |
+| Verzauberer | **Spiegelbann** | 350 | Mit 25 % Aussicht prallt ein Geschoss, das den Helden träfe, in einem Funkenregen ab und fliegt zu seinem Schützen zurück. |
+| Schmied | **Ambossschlag** | 350 | Mit 12 % Aussicht trifft ein Hieb wie ein Schmiedehammer: 50 % mehr Schaden, Funken, und der Feind ist zwei Sekunden wie betäubt (goldene Sternchen über dem Kopf). |
+| Bergmann | **Felsbrecher** | 300 | Die Spitzhacke bricht drei mal drei, quer zum Blick (nach oben oder unten geschaut waagrecht) – nichts Härteres als der Block selbst, keine Truhen; geduckt nur einen Block. |
+| Holzfäller | **Neues Grün** | 300 | Fällt ein gewachsener Baum, keimt an seinem Fuß gleich sein Setzling (auch bei Bäumen der Mod, die auf Erde wachsen; die Mangrove als Keimling). |
+| Koch | **Pfefferwolke** | 350 | Trifft ein Feind den satten Helden aus der Nähe, stiebt eine Wolke aus Pfeffer: Alle Feinde bis vier Blöcke niesen – drei Sekunden blind, langsam und schwach (höchstens alle 15 Sekunden). |
+| Hirte | **Sturmritt** | 300 | Im Galopp rennt das Reittier Feinde vor sich um (5 Schaden, weit zurück; jeden höchstens einmal je Sekunde), und es landet immer sanft. |
+| Bauer | **Goldene Ernte** | 300 | Beim Ernten wächst mitunter Gold mit (5 %): Karotten werden golden, Melonen glitzern, anderes lässt Goldklumpen fallen – ganz selten fällt ein goldener Apfel (0,5 %). |
+| Druide | **Wurzelgriff** | 400 | Wer den Helden aus der Nähe trifft, wird mit 30 % Aussicht von Ranken gepackt und kommt zwei Sekunden nicht vom Fleck (höchstens alle acht Sekunden). |
+| Angler | **Sog der Tiefe** | 300 | Greift ein Feind im Wasser an, packt ihn ein Strudel und zieht ihn drei Sekunden lang in die Tiefe (höchstens alle zehn Sekunden). |
+| Tierbändiger | **Unzertrennlich** | 400 | Würde ein eigenes Tier oder ein Drache sterben, bleibt es mit zwei Herzen stehen, heilt in einem Herzenregen und ist zehn Sekunden geschützt – für jedes Tier einmal je fünf Minuten. |
+| Jäger | **Jagdfieber** | 400 | Jede Beute entfacht das Jagdfieber: acht Sekunden schneller und 10 % härter, bis dreifach, jede neue Beute frischt es auf. |
+
+Was ein Kleinod selbst trifft oder abbaut, löst kein anderes Kleinod und keine Krone aus. Sechs neue Tests prüfen den Bau und
+alle zwanzig Wirkungen. **Nebenbei behoben:** Die **Wurzelkraft** (Krone des Druiden) heilte auf Gras nicht – in Minecraft 26.3
+zählt Gras nicht mehr als „Erde“; jetzt heilt sie auf Gras, Erde, Moos, Myzel und Schlamm. Und auf schmalen Bildschirmen (große
+GUI-Skalierung) schob sich die Zeile unter „Talentbaum“ nicht mehr in die Heldenstufe.
 
 ### Neu in 1.0 Beta 3: Seltener und steiler
 
@@ -10008,8 +10058,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik, seit 4.0.11 jeder Bosskampf) – und
    damit alles, was in die Mod soll: Die **1.0 Beta** ist da, es kommen keine neuen Inhalte mehr dazu. Seit der
    **1.0 Beta 2** (beim Testen gewünscht) sind alle Spinnen naturgetreu, und im Arachnophobie-Modus wird jede zum Moosling; seit
-   der **1.0 Beta 3** erscheinen Leerenschlund und alle, die eine Gegend allein füllten, seltener, und der Heldenweg ist steiler.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 3: 242 Punkte in 14 Bereichen); was nicht passt, wird
+   der **1.0 Beta 3** erscheinen Leerenschlund und alle, die eine Gegend allein füllten, seltener, und der Heldenweg ist steiler;
+   seit der **1.0 Beta 4** wartet am Ende des längsten Seitenstrangs jedes Asts im Talentbaum ein Kleinod.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 4: 243 Punkte in 14 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

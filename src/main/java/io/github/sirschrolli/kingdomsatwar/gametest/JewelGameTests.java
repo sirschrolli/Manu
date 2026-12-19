@@ -455,6 +455,18 @@ final class JewelGameTests {
             }
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE));
             player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(7, 2, 7)));
+            // mit dem Baumfäller fällt der ganze Baum – und doch keimt der Setzling (auf Gras: in 26.3 gehört es nicht mehr zu #dirt)
+            HeroLevel.set(player, base.with(HeroSkill.REGROWTH, 1).with(HeroSkill.TIMBER, 1));
+            helper.setBlock(7, 1, 1, Blocks.GRASS_BLOCK);
+            for (int y = 2; y <= 4; y++) {
+                helper.setBlock(7, y, 1, Blocks.BIRCH_LOG);
+            }
+            for (BlockPos leaf : List.of(new BlockPos(6, 4, 1), new BlockPos(8, 4, 1), new BlockPos(7, 4, 0), new BlockPos(7, 4, 2),
+                    new BlockPos(7, 5, 1))) {
+                helper.setBlock(leaf, Blocks.BIRCH_LEAVES);
+            }
+            player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(7, 2, 1)));
+            helper.assertTrue(level.getBlockState(helper.absolutePos(new BlockPos(7, 4, 1))).isAir(), "Der Baumfäller fällt die Birke nicht");
             // Goldene Ernte: eine reife Karotte
             HeroLevel.set(player, base.with(HeroSkill.GOLDEN_HARVEST, 1));
             CropBlock carrots = (CropBlock) Blocks.CARROTS;
@@ -465,6 +477,10 @@ final class JewelGameTests {
             List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(new BlockPos(1, 2, 7))).inflate(2.0));
             helper.assertTrue(drops.stream().anyMatch(e -> e.getItem().is(Items.GOLDEN_CARROT)), "Goldene Ernte: keine goldene Karotte");
             helper.assertTrue(drops.stream().anyMatch(e -> e.getItem().is(Items.GOLDEN_APPLE)), "Goldene Ernte: kein goldener Apfel");
+            // natürlicher Boden für die Wurzelkraft – auch Gras und Moos
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.hero.HeroCrowns.natural(Blocks.GRASS_BLOCK.defaultBlockState())
+                    && io.github.sirschrolli.kingdomsatwar.hero.HeroCrowns.natural(Blocks.MOSS_BLOCK.defaultBlockState())
+                    && !io.github.sirschrolli.kingdomsatwar.hero.HeroCrowns.natural(Blocks.STONE.defaultBlockState()), "Wurzelkraft: natürlicher Boden");
             // die Setzlinge zu den Stämmen
             helper.assertTrue(HeroJewels.sapling(Blocks.OAK_LOG) == Blocks.OAK_SAPLING && HeroJewels.sapling(Blocks.CHERRY_LOG) == Blocks.CHERRY_SAPLING
                     && HeroJewels.sapling(Blocks.MANGROVE_LOG) == Blocks.MANGROVE_PROPAGULE && HeroJewels.sapling(Blocks.STRIPPED_OAK_LOG) == null
@@ -476,6 +492,8 @@ final class JewelGameTests {
         later(helper, player, 6, () -> {
             helper.assertTrue(level.getBlockState(helper.absolutePos(new BlockPos(7, 2, 7))).is(Blocks.OAK_SAPLING), "Neues Grün: kein Setzling, sondern "
                     + level.getBlockState(helper.absolutePos(new BlockPos(7, 2, 7))));
+            helper.assertTrue(level.getBlockState(helper.absolutePos(new BlockPos(7, 2, 1))).is(Blocks.BIRCH_SAPLING), "Neues Grün nach dem Baumfäller: "
+                    + level.getBlockState(helper.absolutePos(new BlockPos(7, 2, 1))));
             leave(helper, player);
             helper.succeed();
         });

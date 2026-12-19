@@ -653,10 +653,12 @@ public final class HeroCrowns {
         }
     }
 
-    /** Natürlicher Boden (Gras, Erde, Moos, Myzel …)? */
-    private static boolean natural(BlockState ground) {
-        return ground.is(BlockTags.DIRT) || ground.is(net.minecraft.world.level.block.Blocks.MOSS_BLOCK)
-                || ground.is(net.minecraft.world.level.block.Blocks.MYCELIUM);
+    /**
+     * Natürlicher Boden (Gras, Erde, Moos, Myzel, Schlamm …)? Seit 1.0 Beta 4 über {@code #substrate_overworld}: In 26.3 gehört Gras
+     * nicht mehr zu {@code #dirt} – auf Gras heilte die Wurzelkraft bis dahin nicht.
+     */
+    public static boolean natural(BlockState ground) {
+        return ground.is(BlockTags.SUBSTRATE_OVERWORLD) || ground.is(BlockTags.DIRT);
     }
 
     /** Pflanzen ringsum (vier Blöcke) wachsen ein Stück – so oft, wie {@code times} sagt. */

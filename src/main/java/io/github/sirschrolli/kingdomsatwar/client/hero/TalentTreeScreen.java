@@ -770,13 +770,17 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         // die Zeile darunter: so klein, dass sie vor den Punkten endet
         Component subtitle = Component.translatable("gui.kingdomsatwar.tree.subtitle");
         float room = right - widest - 14 - x;
-        float scale = Mth.clamp(room / Math.max(1, this.font.width(subtitle)), 0.5f, 0.9f);
-        g.pose().pushMatrix();
-        g.pose().translate(x, y + 16);
-        g.pose().scale(scale, scale);
-        g.text(this.font, subtitle, 1, 1, HeroGui.SHADOW, false);
-        g.text(this.font, subtitle, 0, 0, HeroGui.MUTED, false);
-        g.pose().popMatrix();
+        float fit = room / Math.max(1, this.font.width(subtitle));
+        // auf schmalen Bildschirmen (große GUI-Skalierung) fiele sie selbst halb so groß noch in die Stufe: dann lieber gar nicht
+        if (fit >= 0.5f) {
+            float scale = Math.min(fit, 0.9f);
+            g.pose().pushMatrix();
+            g.pose().translate(x, y + 16);
+            g.pose().scale(scale, scale);
+            g.text(this.font, subtitle, 1, 1, HeroGui.SHADOW, false);
+            g.text(this.font, subtitle, 0, 0, HeroGui.MUTED, false);
+            g.pose().popMatrix();
+        }
         float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 4.5f);
         HeroGui.text(g, this.font, points, px, y, unspent > 0 ? HeroGui.GOOD : HeroGui.MUTED);
         if (unspent > 0) {
@@ -1213,8 +1217,11 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         HeroGui.light(g, HeroGui.GLOW, cx, cy + 4.0f, w + 60.0f, 0.0f, this.bannerColor, 0.5f * alpha);
         HeroGui.shade(g, cx, cy + 4.0f, w, 36.0f, 0.85f * alpha);
         if (this.bannerJewel) {
+            // der Edelstein leuchtet in der Farbe des Asts, ein Funke blitzt auf seiner Kante
+            HeroGui.light(g, HeroGui.GLOW, cx, cy - 23.0f, 50.0f, 0.0f, this.bannerColor, 0.75f * alpha);
             g.blitSprite(RenderPipelines.GUI_TEXTURED, JEWEL, Math.round(cx - 11.0f), Math.round(cy - 32.0f), 22, 18,
-                    ARGB.color(Math.round(255 * alpha), this.bannerColor & 0xFFFFFF));
+                    ARGB.color(Math.round(255 * alpha), ARGB.srgbLerp(0.3f, this.bannerColor, 0xFFFFFFFF) & 0xFFFFFF));
+            HeroGui.light(g, HeroGui.SPARKLE, cx - 5.0f, cy - 29.0f, 10.0f, t * 2.5f, 0xFFFFFFFF, 0.9f * alpha);
         } else {
             g.blitSprite(RenderPipelines.GUI_TEXTURED, CROWN, Math.round(cx - 15.0f), Math.round(cy - 34.0f), 30, 20, ARGB.white(alpha));
         }
@@ -1417,7 +1424,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             g.blitSprite(RenderPipelines.GUI_TEXTURED, CROWN, -7, -HALF - 8, 15, 10, full ? 0xFFFFFFFF : open ? 0xFFB0AAC2 : 0xFF5E5870);
         } else if (skill.jewel()) {
             // der Edelstein über dem Kleinod: errungen in der Farbe des Asts, offen blasser, sonst dunkel
-            int tint = full ? 0xFF000000 | color & 0xFFFFFF : open ? ARGB.srgbLerp(0.45f, color, 0xFF9A94AE) : 0xFF4A4660;
+            int tint = full ? 0xFF000000 | ARGB.srgbLerp(0.2f, color, 0xFFFFFFFF) & 0xFFFFFF : open ? ARGB.srgbLerp(0.45f, color, 0xFF9A94AE)
+                    : 0xFF4A4660;
             g.blitSprite(RenderPipelines.GUI_TEXTURED, JEWEL, -5, -HALF - 7, 11, 9, tint);
         }
         g.pose().popMatrix();

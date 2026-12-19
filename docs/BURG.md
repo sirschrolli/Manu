@@ -2608,3 +2608,81 @@ Tabelle von Stufe 2 bis 1000. Der Text im Charakterfenster nennt für Stufe 1000
 **Prüfung:** voller Gametest 1198 von 1198 (mit `spawn_balance`). JAR 143.474.358 Bytes, jar_check OK (48.707 Einträge, mit neuen
 Prüfungen: `SpawnCrowd` in allen acht Regeln, das Gewicht des Leerenschlunds in den acht Biomen, der steilere Heldenweg), check20
 13 wie bisher, Server bereit nach 6,2 s, Lautheit: nichts anzugleichen.
+
+## Kleinode (1.0 Beta 4)
+
+**Version:** `mod_version=1.0-beta4`. Beim Testen gewünscht: „Ich möchte das am ende von den Strängen im Fähigkeitenbaum auch coole
+Fähigkeiten warten.“ Auf Nachfrage: je Ast eine (20), und sie wirken von selbst wie die Kronen – keine neue Taste.
+
+**Im Baum** (`hero/HeroSkill`): zwanzig neue Knoten der Stufe 4 (`tier` 4, `jewel()`; `HeroSkill.jewels()`, `Branch.jewel()`), je
+einer am Ende des längsten Seitenstrangs seines Asts (Seite ±1 oder ±2, nie tiefer als die Krone), mit einem Punkt (`max` 1), ab
+Heldenstufe 300 bis 550, der Vorgänger braucht 3 Punkte (nach einer Großmeisterschaft 10, nach dem Weltenwanderer 5). Sie stehen
+**ganz hinten in der Aufzählung** – gespeichert werden die Punkte als Liste in dieser Reihenfolge, fehlende werden hinten mit 0
+aufgefüllt; so passen alle alten Spielstände. Die Plätze sind mit den Abständen von `TalentTreeScreen.place` ausgerechnet (der engste
+Abstand zu einem anderen Knoten 15,9; im Baum sonst 11 bis 13). `HeroLevel.full` verlangt alle Knoten eines Asts – also auch das
+Kleinod: Ein Ast, der vorher golden leuchtete, leuchtet erst wieder mit seinem Kleinod. `HeroLevel.spend` ruft beim Erringen
+`HeroJewels.won` (ein Ring aus Licht in der Farbe des Asts, sechs Funken wie Kanten, Klang aus Amethyst und Stufenaufstieg, zwei
+Zeilen im Chat). 378 Knoten, der Baum fasst 2.337 Punkte.
+
+**Im Fenster** (`client/hero/TalentTreeScreen`): Form `gem` – eine sechseckige Fassung (`node_gem_*`, `ring_gem`, gebaut mit
+`tools/talent_textures.py`: `gem_dist`, Spitze oben, Funken auf den Facetten), 1,15-mal so groß wie ein gewöhnlicher Knoten, ein
+Strahlenkranz und drei kreisende Funken in der Farbe des Asts; darüber der Edelstein `hero/tree/jewel` (11 × 9, grau geschliffen,
+getönt: errungen in der Farbe des Asts, etwas aufgehellt, offen blasser, sonst dunkel). Hinweis „Kleinod“ mit weißer Beschreibung
+und „Dieses Kleinod trägst du“; der Hinweis eines Asts nennt sein Kleinod (oder „Kleinod: noch verborgen“); der Kronenzähler oben
+nennt dazu die Kleinode („Kleinode: 3 von 20“). Errungen: das Banner „Ein Kleinod ist dein!“ mit dem leuchtenden Edelstein statt der
+Krone, Ringe und Funken in der Farbe des Asts. Nebenbei: Auf schmalen Bildschirmen (große GUI-Skalierung) fiel die Zeile unter
+„Talentbaum“ selbst halb so groß noch in die Heldenstufe – dann bleibt sie jetzt weg.
+
+**Die Wirkungen** (`hero/HeroJewels`, alles auf dem Server; Haken in `HeroSkills.attack`/`defend`/`onDamaged` und im
+`AetheritStaffItem`): Schattentanz (20 %, Ruhe 4 s, Gegenschlag +50 % binnen 3 s; der Schatten: eine dunkle Gestalt aus Staub, Rauch
+und Tinte), Hinrichtung (`LivingDamageEvent.Pre`, nach Rüstung: unter 15 % → tödlich; nicht `mighty`: Bosse, `c:bosses`, Drachen;
+nicht Spieler), Unerschütterlich (ein Treffer über ¼ der Lebenspunkte zur Hälfte, 5 s kein Rückstoß über `LivingKnockBackEvent`,
+Ruhe 30 s), Runenmal (jeder 5. Hieb: Runenkreis, nach 12 Ticks 8 Schaden bis 3 Blöcke, 10 Mana), Sturmstoß (aus dem Sprint: Ring
+aus Wind `SHOCKWAVE`, Wolken nach außen, 4 Schaden für die anderen, 2 s langsam, Ruhe 3 s), Zauberecho (20 %, nach 12 Ticks noch
+einmal, ohne Mana), Sternenkranz (nachts bis 3 Sterne, alle 15 s einer nach, 8 Schaden und Leuchten für den Angreifer), Glückstreffer
+(8 %, dreifach, Bosse und Drachen doppelt, mitunter eine Bronzemünze), Unheilswolke (die schädlichen Wirkungen des Gefallenen, 5 s,
+bis 3 Blöcke), Spiegelbann (`ProjectileImpactEvent`, 25 %, zurück zum Schützen; nicht Shulkerkugeln), Ambossschlag (12 %, +50 %, 2 s
+betäubt mit Sternchen über dem Kopf), Felsbrecher (3 × 3 quer zum Blick, nicht härter als der Block + 1,5, keine Blockobjekte;
+geduckt nur einer; mit der Erzader baut bei Erz die Ader ab), Neues Grün (der Setzling aus dem Namen des Stamms, Mangrove als
+Keimling; schon bei `EventPriority.HIGH` – vor dem Baumfäller, der sonst die Stämme schon gefällt hätte), Pfefferwolke (satt = ab
+18 Nahrung, bis 4 Blöcke, 3 s blind/langsam/schwach, Ruhe 15 s), Sturmritt (ab 0,25 Blöcken je Tick, 5 Schaden, je Feind einmal je
+Sekunde; das Reittier fällt sanft), Goldene Ernte (5 % Gold, 0,5 % goldener Apfel), Wurzelgriff (30 %, drei Ranken `VINE` um die
+Füße, 2 s fest, Ruhe 8 s), Sog der Tiefe (im Wasser 3 s hinab, `BUBBLE` am Gepackten, Ruhe 10 s), Unzertrennlich (`LivingDeathEvent`
+mit hoher Priorität: eigene Tiere und Drachen bleiben mit 4 Lebenspunkten stehen, 10 s Resistenz III, je Tier alle 5 Minuten),
+Jagdfieber (8 s, je Stufe 10 % und Tempo, bis 3). Was ein Kleinod selbst trifft oder abbaut, läuft in `quietly` (setzt `busy` hier
+und in `HeroCrowns`) und löst nichts weiter aus. Was später geschieht (Rune, Stern, Echo, Setzling), Wolken, Sog und Betäubung zählt
+`onServerTick` – nur, solange die Zeit läuft (`/tick freeze` hält auch sie an). `devAlways` lässt in Vorführungen alles gelingen,
+für Tests gelingt es nur den Helden in `ALWAYS`.
+
+**26.3 und `#dirt`:** In 26.3 gehören Gras, Podsol und Myzel nicht mehr zu `#minecraft:dirt` (nur Erde, Grobe Erde, Wurzelerde),
+sondern zu `#grass_blocks`, alles zusammen zu `#substrate_overworld` und mit Ackerboden zu `#supports_vegetation`. Neues Grün fragt
+deshalb `#supports_vegetation`; und die **Wurzelkraft** (Krone des Druiden) heilte bis jetzt auf Gras nicht – `HeroCrowns.natural`
+fragt jetzt `#substrate_overworld`.
+
+**Tests** (`gametest/JewelGameTests`, sechs): `jewel_shape` (zwanzig, je Ast eines, ganz hinten, ein Punkt, ab Stufe 300, ohne
+Nachfolger, am Ende eines Seitenstrangs; Stufe, Vorgänger und „voll“ am Spiegelbann; ein Ast nur mit Kleinod vollendet),
+`jewel_blows` (Hinrichtung, Glückstreffer, Ambossschlag, Schattentanz mit Gegenschlag, Unerschütterlich mit Rückstoß und Ruhe,
+Jagdfieber mit zwei Stufen), `jewel_bursts` (Sturmstoß nur aus dem Sprint, Runenmal mit Schaden und Mana), `jewel_guard`
+(Spiegelbann über `ProjectileImpactEvent`, Unzertrennlich und seine Ruhe, ein Zombie im Wasserbecken gegen Sternenkranz,
+Pfefferwolke, Wurzelgriff und Sog der Tiefe), `jewel_craft` (Felsbrecher mit Trichter und Obsidian, geduckt; Neues Grün auf Erde
+und – mit dem Baumfäller – auf Gras; Goldene Ernte; die Wurzelkraft auf Gras und Moos; die Setzlinge) und `jewel_life`
+(Unheilswolke, Sturmritt, Zauberecho). Gefunden dabei: Vanilla-Zombies, -Schweine, -Pferde, -Skelette und -Wölfe ersetzt die Mod beim
+Erscheinen durch ihre eigenen (`FarmAnimalConversion`) – das Objekt aus `helper.spawn` ist dann nicht in der Welt; die Tests nehmen
+deshalb gleich die Arten der Mod. `tree_shape` lässt Kleinode schon auf Stufe 6 in die zweite Spalte.
+
+**Vorführung** `kleinode` (`JewelShowcase`): im Baum der ganze Baum, das Handwerk aus der Nähe (Neues Grün, Felsbrecher, die Krone
+des Bergmanns), der Hinweis des Sternenkranzes und das Jagdfieber, das errungen wird; draußen (ein Held nur mit dem einen Kleinod)
+Sternenkranz um Mitternacht, Schattentanz, Runenmal und wie es zerbirst, Sturmstoß, Wurzelgriff, Unzertrennlich, Glückstreffer,
+Felsbrecher und Neues Grün. Was nur einen Augenblick zu sehen ist, wird bei angehaltener Zeit aufgenommen (`/tick freeze`, auslösen,
+`/tick step n`, Bild) – vorher hielt der langsame Rechner die Rune erst fest, als sie schon zerborsten war.
+
+**Prüfliste:** 243 Punkte – dazu „Kleinode“ (Start und Held).
+
+**Bildtafel:** `docs/bilder/kleinode_1_0_beta4.jpg` – zwei Kleinode neben der Krone des Bergmanns, der Hinweis, „Ein Kleinod ist
+dein!“, der ganze Baum; Sternenkranz, Unzertrennlich, Runenmal und wie es zerbirst; Sturmstoß, Wurzelgriff, Felsbrecher, Neues Grün.
+
+**Prüfung:** voller Gametest 1204 von 1204 (mit den sechs `jewel_*`); im Lauf davor fielen `throwing_bola` und `basilisk_well` aus,
+beide bestehen allein (je 1 von 1) und haben mit den Kleinoden nichts zu tun. JAR 143.545.330 Bytes, jar_check OK (48.720 Einträge,
+mit neuen Prüfungen: `HeroJewels` und `JewelGameTests`, die fünf neuen Bilder des Baums, die zwanzig Kleinode in `HeroSkill` mit Namen
+und Beschreibung auf Deutsch und Englisch, die Texte im Fenster, die Haken in `HeroSkills`, `HeroLevel`, `AetheritStaffItem` und
+`TalentTreeScreen`), check20 13 wie bisher, Server bereit nach 11,2 s, Lautheit: nichts anzugleichen.

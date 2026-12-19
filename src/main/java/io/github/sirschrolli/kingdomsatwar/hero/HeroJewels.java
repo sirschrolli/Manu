@@ -439,9 +439,18 @@ public final class HeroJewels {
         Vec3 at = target.position();
         Vec3 dir = at.subtract(player.position()).multiply(1.0, 0.0, 1.0);
         Vec3 ahead = dir.lengthSqr() < 1.0e-4 ? Vec3.directionFromRotation(0.0f, player.getYRot()) : dir.normalize();
-        level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, at.x, target.getY(0.5), at.z, 1, 0.0, 0.0, 0.0, 0.0);
-        for (int i = 1; i <= 5; i++) {
-            level.sendParticles(ParticleTypes.GUST, at.x + ahead.x * i * 0.7, target.getY(0.5), at.z + ahead.z * i * 0.7, 1, 0.3, 0.3, 0.3, 0.0);
+        // ein Ring aus Wind läuft vom Ziel über den Boden, Wolken stieben nach außen, kleine Wirbel drehen sich darum
+        SpellFxEntity.create(level, SpellFxEntity.Kind.SHOCKWAVE, new Vec3(at.x, at.y + 0.05, at.z), null, 0xBFE6FF, 10, 0.6f).param(0.32f)
+                .spawn();
+        for (int k = 0; k < 14; k++) {
+            double a = k * Mth.TWO_PI / 14.0;
+            level.sendParticles(ParticleTypes.CLOUD, at.x + Math.cos(a) * 0.5, target.getY(0.25), at.z + Math.sin(a) * 0.5, 0, Math.cos(a), 0.06,
+                    Math.sin(a), 0.32);
+        }
+        for (int k = 0; k < 5; k++) {
+            double a = k * Mth.TWO_PI / 5.0 + 0.3;
+            level.sendParticles(ParticleTypes.SMALL_GUST, at.x + Math.cos(a) * 0.9, target.getY(0.45), at.z + Math.sin(a) * 0.9, 1, 0.0, 0.0, 0.0,
+                    0.0);
         }
         level.playSound(null, at.x, at.y, at.z, SoundEvents.WIND_CHARGE_BURST, SoundSource.PLAYERS, 1.0f, 1.1f);
         List<LivingEntity> blown = new ArrayList<>(foes(player, target.getBoundingBox().inflate(STORM_RADIUS)));
@@ -597,9 +606,15 @@ public final class HeroJewels {
         }
         player.push(side.x * 0.55, 0.12, side.z * 0.55);
         player.needsSync = true;
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 1.0, z, 10, 0.25, 0.5, 0.25, 0.01);
+        // der Schatten: eine dunkle Gestalt aus Rauch und Tinte, so groß wie der Held, an der Stelle, wo er eben stand
+        DustParticleOptions shade = new DustParticleOptions(0x2A1F44, 1.8f);
+        for (int i = 0; i < 9; i++) {
+            double h = 0.1 + i * 0.21;
+            double r = i >= 6 ? 0.14 : 0.2;   // oben der Kopf, schmaler
+            level.sendParticles(shade, x, y + h, z, 4, r, 0.05, r, 0.0);
+        }
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 1.0, z, 8, 0.25, 0.5, 0.25, 0.01);
         level.sendParticles(ParticleTypes.SQUID_INK, x, y + 1.0, z, 8, 0.25, 0.55, 0.25, 0.02);
-        level.sendParticles(new DustParticleOptions(0x3A2A5A, 1.6f), x, y + 0.9, z, 24, 0.25, 0.6, 0.25, 0.0);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y + 1.0, z, 12, 0.3, 0.5, 0.3, 0.02);
         level.playSound(null, x, y, z, SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.6f, 1.6f);
         level.playSound(null, x, y, z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.25f, 1.8f);
@@ -647,7 +662,14 @@ public final class HeroJewels {
         attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROOT_TICKS, 6), player);
         attacker.setDeltaMovement(0.0, Math.min(0.0, attacker.getDeltaMovement().y), 0.0);
         attacker.needsSync = true;
-        SpellFxEntity.create(level, SpellFxEntity.Kind.VINE, attacker.position(), DragonType.NATURE, 36, 0.55f).param(0.95f).spawn();
+        // drei Ranken rings um seine Füße
+        double turn = player.getRandom().nextDouble() * Mth.TWO_PI;
+        double reach = attacker.getBbWidth() * 0.5 + 0.2;
+        for (int k = 0; k < 3; k++) {
+            double a = turn + k * Mth.TWO_PI / 3.0;
+            Vec3 at = attacker.position().add(Math.cos(a) * reach, 0.0, Math.sin(a) * reach);
+            SpellFxEntity.create(level, SpellFxEntity.Kind.VINE, at, DragonType.NATURE, ROOT_TICKS, 0.8f).param(0.35f + 0.15f * k).spawn();
+        }
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), attacker.getX(),
                 attacker.getY() + 0.2, attacker.getZ(), 20, 0.4, 0.1, 0.4, 0.05);
         level.sendParticles(ParticleTypes.COMPOSTER, attacker.getX(), attacker.getY() + 0.5, attacker.getZ(), 8, 0.3, 0.4, 0.3, 0.0);
@@ -843,7 +865,22 @@ public final class HeroJewels {
 
     // ------------------------------------------------------------------------------------------------ Abbauen und Ernten
 
-    /** Felsbrecher, Neues Grün und Goldene Ernte. */
+    /**
+     * Neues Grün – vor dem Baumfäller (der den ganzen Baum fällt): Ob ein gewachsener Baum fällt, lässt sich nur sehen, solange er
+     * noch steht.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    static void onBreakEarly(BreakBlockEvent event) {
+        if (busy || HeroCrowns.busy || !(event.getPlayer() instanceof ServerPlayer player) || player.isSpectator()
+                || !(event.getLevel() instanceof ServerLevel level) || !event.getState().is(BlockTags.LOGS)) {
+            return;
+        }
+        if (has(player, HeroSkill.REGROWTH)) {
+            regrow(level, event.getPos(), event.getState());
+        }
+    }
+
+    /** Felsbrecher und Goldene Ernte. */
     @SubscribeEvent
     static void onBreak(BreakBlockEvent event) {
         if (busy || HeroCrowns.busy || !(event.getPlayer() instanceof ServerPlayer player) || player.isSpectator()
@@ -856,9 +893,6 @@ public final class HeroJewels {
         ItemStack tool = player.getMainHandItem();
         if (hero.rank(HeroSkill.GOLDEN_HARVEST) > 0 && (HeroCraft.ripe(state) || state.is(Blocks.MELON))) {
             golden(level, player, pos, state);
-        }
-        if (hero.rank(HeroSkill.REGROWTH) > 0 && state.is(BlockTags.LOGS)) {
-            regrow(level, pos, state);
         }
         if (hero.rank(HeroSkill.ROCK_BREAKER) > 0 && !player.isCrouching() && tool.is(ItemTags.PICKAXES) && state.is(BlockTags.MINEABLE_WITH_PICKAXE)
                 && player.hasCorrectToolForDrops(state) && !(state.is(Tags.Blocks.ORES) && hero.rank(HeroSkill.ORE_VEIN) > 0)) {
@@ -914,7 +948,8 @@ public final class HeroJewels {
         while (level.getBlockState(base.below()).is(BlockTags.LOGS) && pos.getY() - base.getY() < 32) {
             base = base.below();
         }
-        if (!level.getBlockState(base.below()).is(BlockTags.DIRT)
+        // (in 26.3 gehört Gras nicht mehr zu #dirt – alles, worauf Pflanzen wachsen, steht in #supports_vegetation)
+        if (!level.getBlockState(base.below()).is(BlockTags.SUPPORTS_VEGETATION)
                 || !HeroCrowns.natural(level, pos, HeroCrowns.connected(level, pos, s -> s.is(BlockTags.LOGS), HeroCrowns.TIMBER_MAX, true))) {
             return;
         }
@@ -1090,7 +1125,7 @@ public final class HeroJewels {
                 double py = player.getY() + h + 0.12 * Math.sin(now * 0.2 + k * 2.0);
                 double pz = player.getZ() + Math.sin(a) * r;
                 level.sendParticles(viewer, star, false, false, px, py, pz, 1, 0.0, 0.0, 0.0, 0.0);
-                if (now % 8 == k) {
+                if (now % 4 == k) {
                     level.sendParticles(viewer, ParticleTypes.END_ROD, false, false, px, py, pz, 1, 0.0, 0.0, 0.0, 0.0);
                 }
             }
@@ -1106,6 +1141,9 @@ public final class HeroJewels {
     /** Was später geschieht (Rune, Stern, Echo, Setzling), die Wolken, der Sog und die Sterne vor den Augen der Betäubten. */
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
+        if (!event.getServer().tickRateManager().runsNormally()) {
+            return;   // die Zeit steht still (/tick freeze): auch Runen, Wolken und Sog warten
+        }
         if (!LATER.isEmpty()) {
             for (Later later : List.copyOf(LATER)) {
                 if (later.level().getGameTime() >= later.at()) {

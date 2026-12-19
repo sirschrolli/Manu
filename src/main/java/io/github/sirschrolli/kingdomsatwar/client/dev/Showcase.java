@@ -460,6 +460,8 @@ final class Showcase {
                         GreatTreeShowcase.tree(steps);
                     } else if (scene.equals("riesiger_baum")) {
                         HugeTreeShowcase.tree(steps);
+                    } else if (scene.equals("kleinode")) {
+                        JewelShowcase.jewels(steps);
                     } else if (scene.equals("taste_k")) {
                         KeyTreeShowcase.keyTree(steps);
                     } else if (scene.equals("verflucht")) {
