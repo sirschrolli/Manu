@@ -27,6 +27,10 @@ BEREICHE = [
         ("Heldenstufen bis 1000",
          "Heldenerfahrung aus Kämpfen und Aufträgen; jede Stufe bringt einen Talentpunkt; Siegel-Knoten erst ab ihrer Stufe.",
          "/kaw hero xp add <Menge> · /kaw hero level <Stufe> · /kaw hero reset", "3.8.0"),
+        ("Steilerer Heldenweg",
+         "Stufe 2 erst nach 170 Heldenerfahrung (nicht schon nach dem ersten Monster), Stufe 10 nach 3.629; ein Held aus einem "
+         "älteren Spielstand behält Stufe, Fortschritt zur nächsten und verteilte Punkte.",
+         "Neue Welt: ein paar Monster besiegen und Biome betreten · älteren Spielstand laden und Taste K", "1.0 Beta 3"),
         ("Aufstiegs-Szene",
          "Beim Stufenaufstieg erscheint die Szene und nennt, was sich im Baum öffnet; die Stufe steht vor dem Namen.",
          "/kaw hero xp add <Menge>", "1.12"),
@@ -301,6 +305,10 @@ BEREICHE = [
         ("Die Leere",
          "Sechs Biome aus treibenden Bruchstücken, Ruinen der Alten, reitbarer Sternenrochen.",
          "/kaw dim leere", "0.59"),
+        ("Seltenere Leerenschlünde",
+         "In der Leere treiben höchstens vier Leerenschlünde und zwölf Zerrlinge um dich herum, keine Schwärme mehr; auch "
+         "Schattenpirscher, Kristallkriecher, Nachtschwinge, Dornwicht und Anglerfisch drängen sich nicht in Massen.",
+         "/kaw dim leere (Schwierigkeit Schwer) · ein paar Minuten auf einem Bruchstück bleiben", "1.0 Beta 3"),
         ("Das Feenreich",
          "Ewiges Abendrot, Riesenpilze, Glimmerbäume, Feenringe; Portal aus Mondsteinziegeln (mind. 4 × 5) mit Feenstaub.",
          "Portal bauen · /kaw dim feenreich", "0.63"),

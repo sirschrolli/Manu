@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 3 – Seltener und steiler.** Beim Testen gewünscht: Manche Wesen erschienen viel zu oft – allen voran der
+> **Leerenschlund**, von dem in der Leere nach drei Minuten 70 um den Spieler trieben – die ganze Obergrenze für Monster. Jetzt
+> sind es höchstens vier (zwei nah beieinander), und jedes Wesen, das eine Gegend fast allein füllte, hat eine solche Obergrenze.
+> Und der **Heldenweg** ist steiler: Jede Stufe kostet 100 Heldenerfahrung mehr, und alles ist anderthalbmal so teuer – Stufe 2
+> braucht 170 statt 13, Stufe 1000 rund 31,5 statt 20,9 Millionen. Helden aus älteren Spielständen behalten ihre Stufe.
+>
 > **1.0 Beta 2 – Spinnen wie echte.** Beim Testen gewünscht: Alle Spinnen der Mod sind jetzt naturgetreu – Kopfbrust und
 > Hinterleib an einem Stiel, acht Beine mit Schenkel, Schiene und Fuß im echten Wechselschritt, Kieferklauen und Taster, Augen,
 > die nachts schwach leuchten. Sie laufen Wände hinauf, drohen mit erhobenen Vorderbeinen und rollen im Tod auf den Rücken.
@@ -985,6 +991,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Seltener und steiler** (seit 1.0 Beta 3): Obergrenzen fürs Erscheinen von selbst – nah beieinander und in der weiten Umgebung (256 Blöcke): Leerenschlund 2/4 (dazu nur jeder dritte Versuch und weniger Gewicht neben den Zerrlingen), Nachtschwinge 3/6, Zerrling, Schattenpirscher und Kristallkriecher 4/12, Dornwicht 3/8, Anglerfisch 2/6, Splitterwächter 2/4; Spawner, Spawn-Eier und Beschwörungen wie bisher; ein Test liest alle 136 Biome so, wie das Spiel sie benutzt, und erlaubt nur Wesen mit Obergrenze, frei in der Luft zu erscheinen; der Heldenweg steiler: jede Stufe 100 Heldenerfahrung mehr und alles anderthalbmal so teuer (Stufe 2 bei 170, Stufe 10 bei 3.629, Stufe 1000 bei 31.520.199), Helden aus älteren Spielständen behalten Stufe, Fortschritt und Punkte | ✅ fertig |
 | **Spinnen wie echte** (seit 1.0 Beta 2): alle Spinnen der Mod naturgetreu auf einem gemeinsamen Spinnen-Skelett (Kopfbrust mit Augenhügel, Kieferklauen und Tastern, Hinterleib am Stiel mit Spinnwarzen, acht Beine aus Schenkel, Schiene und Fuß, die Knie über dem Rücken) – die Spinnen über Tage nach echten Arten (Wald: Wolfsspinne, Wüste: blonde Vogelspinne, Dschungel: Rotknie-Vogelspinne, Schnee: helle Wolfsspinne), die Höhlenspinne als Höhlenkreuzspinne mit sehr langen Beinen, Brutmutter, Eisspinne (Eiskristalle, Frostfarne), Spinnling, Netzweberin (Seidenballen, Faden), Spinnenritter und Spinnenkönigin (Krone aus Dornen, Gift an den Klauen); echter Wechselschritt (zwei Vierergruppen mit einer Welle von vorn nach hinten), tastende Taster, atmender Hinterleib, ab und zu ein zuckendes Bein; die Wand hinauf aufgerichtet, Drohgebärde mit erhobenen Vorderbeinen, Sprung mit gespreizten Beinen, Biss mit den Klauen, im Tod auf dem Rücken mit eingekrümmten Beinen; Augen, die nachts schwach leuchten; Arachnophobie-Modus für alle Spinnen: jede wird zum Moosling mit eigenem Zeichen (Frost-Moosling mit Eiskristallen, winziger Moossprössling, Seidenmoos mit Strickmütze, ein kleiner Ritter mit Lanze und Blattschild obenauf, königsvioletter Moosling mit Goldkrone, Sternen-Mooslinge mit Kristallen der Leere); Mooslinge hüpfen und watscheln, atmen und kippen im Tod auf die Seite | ✅ fertig |
 | **Alles drin – die 1.0 Beta** (seit 1.0 Beta): keine neuen Inhalte mehr, der Stand von 4.0.11 als Beta zum Testen (danach die 1.0; nicht die alte 1.0 „Der Kraken erwacht“); Prüfliste mit 238 Punkten in 14 Bereichen – je Punkt, worauf zu achten ist, wie man hinkommt, Ergebnis und Notiz; Spielstände von 4.0.11 laufen weiter | ✅ fertig |
 | **Musik der Kämpfe** (seit 4.0.11): fünf Kampfthemen in je zwei Stufen und ein Siegesklang (`battle_music.py`, 11 Stücke in `sounds/music/`): „Drachenkampf“ (Drachen und Nyxar), „Duell der Magie“ (Erzmagier, Hexen, Zauberinnen), „Ungeheuer“ (die großen Wesen), „Mächte der Finsternis“ (Untote, Geister, Schatten), „Schwert und Schild“ (Ritter, Gladiatoren, Herrscher, Wächter); erkannt an der Bossleiste (über 60 Bosse und Mini-Bosse), Stufe 2 unter halbem Leben, „Sieg“ nach dem Fall; Schrolli behält seine Musik; Schalter „Musik der Kämpfe“; Hörprobe in drei Runden, Probelauf im Spiel | ✅ fertig |
@@ -1110,6 +1117,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
+![Seltener und steiler (1.0 Beta 3): ein Leerenschlund in der Leere; Leerenschlünde um den Spieler nach drei Spielminuten – vorher 70, jetzt 4; die Heldenerfahrung bis Stufe 15 vorher und jetzt und eine Tabelle von Stufe 2 bis 1000](docs/bilder/seltener_1_0_beta3.jpg)
 ![Spinnen wie echte (1.0 Beta 2): die Spinnen über Tage nach echten Arten, die Höhlenspinne, eine Spinne an der Wand und eine, die droht; Eisspinne, Spinnenritter, Spinnenkönigin und Netzweberin; darunter alle Spinnen im Arachnophobie-Modus als Mooslinge](docs/bilder/spinnen_1_0_beta2.jpg)
 ![Alles drin (1.0 Beta): die Prüfliste mit ihren Punkten je Bereich und die Mod in Zahlen – Welten, Bosse, Bauwerke, Talentknoten, Fischarten und Musikstücke](docs/bilder/beta_1_0.jpg)
 ![Musik der Kämpfe (4.0.11): die fünf Kampfthemen – wer sie bekommt, Tonart, Tempo, Besetzung und die Notenrolle der zweiten Stufe – und wie die Musik mit dem Kampf wächst](docs/bilder/musik_4_0_11.jpg)
@@ -1368,6 +1376,57 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 3: Seltener und steiler
+
+**Beim Testen gewünscht:** „Manche Mobs spawnen zu häufig, z. B. der Leerenschlund“ und „Level 1 erhält man zu einfach“.
+
+**Seltener.** Alle Wesen der Mod sind durchgesehen – mit einem Test, der für jedes der 136 Biome die Liste ausliest, aus der das
+Spiel wirklich wählt. Zu oft erschienen zwei Sorten: Wesen, die **frei in der Luft** erscheinen dürfen (ihnen gelingt fast jeder
+Versuch, während Wesen am Boden erst einen passenden Platz finden müssen), und Wesen, die in ihrem Biom **fast allein** in der
+Liste stehen. Beides traf den **Leerenschlund**: Nach drei Spielminuten auf einem Bruchstück trieben vorher **70 Leerenschlünde**
+um den Spieler – die ganze Obergrenze, die das Spiel für Monster um einen Spieler kennt –, und zwar im Sternennichts, an den
+Splitterklippen und sogar im Kristallwald, wo die Zerrlinge doppelt so viel Gewicht hatten (dort: 70 Leerenschlünde, kein
+einziger Zerrling). Jetzt zählt nur jeder dritte Versuch, neben den Zerrlingen hat er weniger Gewicht
+(Splitterklippen 12 statt 30, Kristallwald 10 statt 20, Sternenstaubfelder 8 statt 15 …), und es treiben **höchstens zwei nah
+beieinander und vier in der weiten Umgebung**. Dieselben Obergrenzen – nah und weit – haben jetzt alle, die eine Gegend sonst
+fast allein füllten, und der starke Splitterwächter:
+
+| Wesen | Anteil an den Monstern vorher (am meisten) | nah beieinander höchstens | in der weiten Umgebung höchstens |
+|---|---|---|---|
+| Leerenschlund | Sternennichts 100 %, Splitterklippen 57 % | 2 (48 Blöcke) | 4 |
+| Nachtschwinge | Abgrundmeer 100 %, Schwebende Inseln 74 % | 3 (40 Blöcke) | 6 |
+| Zerrling | Weltenreste 82 %, Kristallwald 67 % | 4 (32 Blöcke) | 12 |
+| Schattenpirscher | Schattenwald 75 % | 4 (32 Blöcke) | 12 |
+| Kristallkriecher | Kristallschluchten 67 % | 4 (32 Blöcke) | 12 |
+| Dornwicht | Dornenwildnis 100 % | 3 (32 Blöcke) | 8 |
+| Anglerfisch | Leuchtende Tiefe 100 % | 2 (32 Blöcke) | 6 |
+| Splitterwächter | Die Naht 14 % | 2 (48 Blöcke) | 4 |
+
+Die weite Umgebung reicht 256 Blöcke weit – so sieht jede Stelle, an der etwas erscheinen kann, den ganzen Umkreis des Spielers.
+Nach drei Spielminuten auf einem Bruchstück schweben jetzt im Sternennichts 4 Leerenschlünde um den Spieler, an den
+Splitterklippen und im Kristallwald je 4 Leerenschlünde und 12 Zerrlinge (zusammen mit den Splitterwächtern 18 bis 20 Monster
+statt 70). Aus **Spawnern**, Spawn-Eiern und Beschwörungen erscheinen sie wie bisher. In der Oberwelt war die Mischung schon
+gut (die eigenen Wesen dort, etwa Kobold, Mimik, Werwolf und Höhlentroll, hatten schon immer Obergrenzen; Vampire erscheinen nur
+in der Vampirwelt); dort ändert sich nichts.
+
+**Steiler.** Die ersten Stufen kamen fast von selbst: Stufe 2 brauchte 13 Heldenerfahrung – ein einziger Zombie gibt 10. Jetzt
+kostet **jede Stufe 100 Heldenerfahrung mehr**, und **alles ist anderthalbmal so teuer**:
+
+| Stufe | bis Beta 2 | seit Beta 3 |
+|---|---|---|
+| 2 | 13 | 170 |
+| 10 | 1.519 | 3.629 |
+| 20 | 7.574 | 14.211 |
+| 100 | 263.401 | 409.952 |
+| 500 | 6.335.669 | 9.578.354 |
+| 1000 | 20.913.566 | 31.520.199 |
+
+Die Heldenerfahrung für Monster, Erz, Biome und Fortschritte bleibt gleich. **Helden aus älteren Spielständen** behalten ihre
+Stufe, ihren Fortschritt zur nächsten (wer halb auf dem Weg zu Stufe 121 war, ist es weiter) und alle verteilten Punkte – nur
+die Zahl ihrer Heldenerfahrung wird auf den steileren Weg umgerechnet.
+
+Die **Prüfliste** hat zwei Punkte mehr (242): „Steilerer Heldenweg“ (Start und Held) und „Seltenere Leerenschlünde“ (Welten).
 
 ### Neu in 1.0 Beta 2: Spinnen wie echte
 
@@ -8813,11 +8872,13 @@ Verzaubern bleiben genau, wie sie sind. Stattdessen sammelst du **Heldenerfahrun
 | eine Stammburg erobern | 500 |
 
 Damit steigst du seit 3.8.0 bis **Heldenstufe 1000** auf (seit 1.9.1 bis 500, seit 0.77 bis 200, davor bis 100) – ein sehr
-weiter Weg, genau so lang wie bis 3.7 der Weg bis 500: Die Kurve ist dieselbe, nur auf doppelt so viele Stufen verteilt. Stufe 20
-braucht 7.574 Heldenerfahrung, Stufe 100 263.401, Stufe 200 1.181.728 (etwa so viel wie bis 3.7 die Legende auf Stufe 100),
-Stufe 500 6.335.669 und **Stufe 1000 20.913.566** (der letzte Schritt allein 36.626). (Bis 0.60 war die Kurve 40 · (*L* − 1)², bis 3.7 bis zur
-alten Legende 60 · (*L* − 1)^2,15 und dahinter 120 mehr je Stufe. Die Erfahrung für Monster, Erz und Fortschritte ist immer
-gleich geblieben.)
+weiter Weg, und seit **1.0 Beta 3** ein steilerer: Jede Stufe kostet 100 Heldenerfahrung mehr (die ersten Stufen kamen sonst fast
+von selbst), und der ganze Weg ist anderthalbmal so teuer. Stufe 2 braucht 170 Heldenerfahrung (bis Beta 2: 13), Stufe 10 3.629,
+Stufe 20 14.211, Stufe 100 409.952, Stufe 200 1.802.442, Stufe 500 9.578.354 und **Stufe 1000 31.520.199** (der letzte Schritt
+allein 55.089). (Bis 0.60 war die Kurve 40 · (*L* − 1)², bis 3.7 bis zur alten Legende 60 · (*L* − 1)^2,15 und dahinter 120 mehr
+je Stufe; von 3.8.0 bis 1.0 Beta 2 dieselbe Kurve auf doppelt so viele Stufen verteilt, Stufe 1000 bei 20.913.566. Die Erfahrung
+für Monster, Erz und Fortschritte ist immer gleich geblieben.) Helden aus Spielständen vor Beta 3 behalten ihre Stufe und wie weit
+sie auf dem Weg zur nächsten sind – ihre Heldenerfahrung wird auf den steileren Weg umgerechnet, verteilte Punkte bleiben, wo sie sind.
 
 **Jede Stufe bringt einen Talentpunkt** – auf Stufe 1000 sind es 999. Die Stufe allein macht dich nicht stärker: Alles steckt
 im **Talentbaum** (siehe unten), und der fasst seit 3.9.0 mehr als doppelt so viele Punkte, wie der ganze Weg hergibt – du
@@ -9946,8 +10007,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Zorn aller Bosse, seit 4.0.7 die Bosse in Menschengestalt, seit 4.0.8 die Ungeheuer, seit 4.0.9 auch die letzten
    geliehenen Zauberrufe und Kampfschreie, seit 4.0.10 hat jede Welt ihre eigene Musik, seit 4.0.11 jeder Bosskampf) – und
    damit alles, was in die Mod soll: Die **1.0 Beta** ist da, es kommen keine neuen Inhalte mehr dazu. Seit der
-   **1.0 Beta 2** (beim Testen gewünscht) sind alle Spinnen naturgetreu, und im Arachnophobie-Modus wird jede zum Moosling.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 2: 240 Punkte in 14 Bereichen); was nicht passt, wird
+   **1.0 Beta 2** (beim Testen gewünscht) sind alle Spinnen naturgetreu, und im Arachnophobie-Modus wird jede zum Moosling; seit
+   der **1.0 Beta 3** erscheinen Leerenschlund und alle, die eine Gegend allein füllten, seltener, und der Heldenweg ist steiler.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 3: 242 Punkte in 14 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

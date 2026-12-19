@@ -2540,3 +2540,71 @@ Wand; Eisspinne, Spinnenritter, Spinnenkönigin, Netzweberin; darunter alle Spin
 1) – sie haben mit den Spinnen nichts zu tun. JAR 143.463.367 Bytes, jar_check OK (48.705 Einträge, mit neuen Prüfungen: das
 Skelett in allen sieben Spinnen-Geometrien, die alten Modelle fort, ein Moosling in jedem Renderer einer Spinne, die Zeichen der
 Mooslinge, der Text der Einstellung), check20 13 wie bisher, Server bereit nach 5,4 s, Lautheit: nichts anzugleichen.
+
+## Seltener und steiler (1.0 Beta 3)
+
+**Version:** `mod_version=1.0-beta3`. Beim Testen gewünscht: „Manche mobs spawnen zu häufig z.B. Leerenschlund. Zudem möchte ich
+das dass leveln etwas angepasst wird Level 1 erhält man zu einfach du kannst die Level noch anheben.“ Auf Nachfrage: den Anfang
+langsamer und alles anderthalbmal so teuer; welche Wesen zu oft erscheinen, prüfe ich selbst – alle.
+
+**Die Spawn-Listen lesen:** `gametest/SpawnBalanceGameTests` (`spawn_balance`) liest für jedes Biom die Liste so, wie das Spiel
+sie benutzt – in 26.3 das Umgebungsattribut `minecraft:gameplay/natural_mob_spawns`, also
+`biome.getAttributes().applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS, MobSpawnSettings.EMPTY)` mit allen
+Biom-Modifikatoren (`replace_spawns`, `add_spawns_in_category`, `neoforge:add_spawns`/`remove_spawns`). Mit
+`-Dkingdomsatwar.spawndump=<Datei>` schreibt er alles als JSON (je Zeile Art, Gewicht, Gruppe, Platz – `frei`, `boden`, `wasser`,
+`lava`, `eigen` – und Kosten). Er prüft: mehr als 60 Biome; frei in der Luft (`SpawnPlacementTypes.NO_RESTRICTIONS`) erscheinen nur
+Leerenschlund und Nachtschwinge; in Kristallwald, Sternenstaubfeldern und Weltenresten hat der Leerenschlund höchstens ein
+Viertel des Gewichts; die Obergrenzen des Leerenschlunds (nah 2, weit 4 – Leerenschlünde anderer Tests in der Nähe zählen mit;
+200 Versuche von `checkMawSpawnRules` scheitern). `tools/spawns/auswerten.py <dump> [--biom x] [--wesen x]` zeigt je Wesen den
+größten und den mittleren Anteil an den Monstern eines Bioms und markiert FREI, VIEL (über 35 %), RUDEL und DICHTE. Ergebnis
+(136 Biome): Zu oft erschienen Wesen, die frei in der Luft erscheinen dürfen (fast jeder Versuch gelingt), und Wesen, die in
+ihrem Biom fast allein in der Liste stehen; in der Oberwelt war die Mischung gut (Kobold, Mimik, Werwolf und Höhlentroll hatten
+schon Obergrenzen, Vampire nur in der Vampirwelt).
+
+**Die Obergrenzen:** `entity/SpawnCrowd.room(level, Klasse, pos, radius, max)` – weniger als `max` dieser Klasse im Würfel um
+`pos`; `room(…, max, area)` dazu weniger als `area` im Abstand `AREA_RADIUS` = 256 (Wesen erscheinen von selbst nur bis 128
+Blöcke um einen Spieler und verschwinden weiter draußen sofort; mit dem doppelten Abstand sieht jede Stelle, an der etwas
+erscheinen kann, den ganzen Umkreis). Nur für das Erscheinen von selbst, nicht für Spawner (`EntitySpawnReason.isSpawner`); die
+Proben stehen am Ende der Regeln, nach `checkMobSpawnRules`, weil sie am teuersten sind.
+
+| Wesen | nah (Abstand) | weit | dazu |
+|---|---|---|---|
+| `VoidMawEntity` | `CROWD` 2 (`CROWD_RADIUS` 48) | `AREA` 4 | nur jeder dritte Versuch |
+| `NightWingEntity` | 3 (40) | 6 | nur jeder dritte Versuch |
+| `DistortlingEntity` | 4 (32) | 12 | |
+| `ShadeStalkerEntity` | 4 (32) | 12 | |
+| `CrystalCrawlerEntity` | 4 (32) | 12 | |
+| `ThornWightEntity` | 3 (32) | 8 | wie bisher jeder zweite Versuch |
+| `AnglerfishEntity` | 2 (32) | 6 | |
+| `ShardWardenEntity` | 2 (48) | 4 | wie bisher jeder dritte Versuch |
+
+Gewicht des Leerenschlunds (`voidrealm/VoidSpawns`, `abyss/AbyssBiomes`, Datengenerierung): Sternennichts 30 → 12, Kristallwald
+20 → 10, Schwerelose Ruinen 10 → 6, Sternenstaubfelder 15 → 8, Splitterklippen 30 → 12, Weltenreste 10 → 5, Sternentrümmer 10 → 5,
+Die Naht 15 → 6.
+
+**Probelauf** `void_spawns` (`VoidShowcase.spawns`): im Kreativmodus auf Schwer mit `spawn_mobs` und `spawn_monsters`, je ein
+Bruchstück im Sternennichts, an den Splitterklippen und im Kristallwald (`island`, aus `views` herausgelöst); alles im Umkreis von
+200 Blöcken fort, `tick rate 60`, 3.600 Serverticks warten, dann im Umkreis von 128 Blöcken zählen und 20.000 Proben der
+Obergrenze an zufälligen Stellen im Umkreis stoppen. Mit den alten Regeln (in einem eigenen Arbeitsbaum gebaut): 70, 68 und 70
+Leerenschlünde – die ganze Obergrenze für Monster, im Kristallwald kein einziger Zerrling. Jetzt (drei Läufe): je 4
+Leerenschlünde, 0, 12 und 12 Zerrlinge, 4 und 18 bis 20 Monster; die Zeit je Tick bleibt etwa gleich (alt 7–13 ms, neu 5–19 ms
+bei 60 Ticks je Sekunde neben dem Client), eine Probe der Obergrenze kostet 2 bis 7 µs.
+
+**Der Heldenweg** (`hero/HeroLevel`): `TOTALS[L]` = round(`STEEPER` · (`TOTALS_BEFORE[L]` + `STEP_BASE` · (L − 1))) mit
+`STEP_BASE` = 100 und `STEEPER` = 1,5; `TOTALS_BEFORE` ist die Kurve bis Beta 2 (`totalBefore`). Stufe 2: 170 (vorher 13), Stufe 10:
+3.629 (1.519), Stufe 100: 409.952 (263.401), Stufe 1000: 31.520.199 (20.913.566). `CURVE_VERSION` = 6: `Hero.load` rechnet Helden
+unter 6 mit `steeper(xp)` um – Stufe und Anteil des Wegs zur nächsten Stufe nach der alten Kurve, dieselbe Stufe und derselbe
+Anteil auf der neuen (über Stufe 1000 der Überschuss mal 1,5); verteilte Punkte bleiben. Alle Punkte zurück gibt es weiter nur
+unter `HUGE_TREE_CURVE` = 5 (der riesige Baum, 3.9.0). Test `hero_levels`: Eckwerte; je 37 Stufen neu ≥ alt · 1,5 + 140 und
+`levelFor(steeper(alt))` = Stufe; alte Helden (Legende 199, Unsterblicher 399); ein Held der Fassung 5 halb auf dem Weg zu Stufe
+121 bleibt auf 120 mit 45–55 % Fortschritt, seinen Punkten und Entdeckungen.
+
+**Prüfliste:** 242 Punkte – dazu „Steilerer Heldenweg“ (Start und Held) und „Seltenere Leerenschlünde“ (Welten).
+
+**Bildtafel:** `docs/bilder/seltener_1_0_beta3.jpg` – ein Leerenschlund (Szene `void_creatures`), die Leerenschlünde um den Spieler
+nach drei Spielminuten vorher und jetzt (Säulen, 70 gegen 4), die Heldenerfahrung bis Stufe 15 vorher und jetzt (Linien) und eine
+Tabelle von Stufe 2 bis 1000. Der Text im Charakterfenster nennt für Stufe 1000 jetzt rund 31,5 Millionen (`HeroLang`).
+
+**Prüfung:** voller Gametest 1198 von 1198 (mit `spawn_balance`). JAR 143.474.358 Bytes, jar_check OK (48.707 Einträge, mit neuen
+Prüfungen: `SpawnCrowd` in allen acht Regeln, das Gewicht des Leerenschlunds in den acht Biomen, der steilere Heldenweg), check20
+13 wie bisher, Server bereit nach 6,2 s, Lautheit: nichts anzugleichen.

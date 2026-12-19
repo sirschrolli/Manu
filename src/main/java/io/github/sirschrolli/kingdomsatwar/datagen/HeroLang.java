@@ -77,11 +77,11 @@ final class HeroLang {
                 "You gain it for defeated monsters and bosses (a quarter also for those your soldiers and dragons defeat), for ore you "
                         + "mine, for advancements, for every biome you set foot in for the first time, for every castle you conquer and for the "
                         + "quests of the guild heralds. Every level brings a talent point for the talent tree; the path leads up to level 1000 "
-                        + "(about 20.9 million hero experience). Minecraft's own experience stays exactly as it is.",
+                        + "(about 31.5 million hero experience). Minecraft's own experience stays exactly as it is.",
                 "Es gibt sie für besiegte Monster und Bosse (ein Viertel auch für die, die deine Soldaten und Drachen besiegen), für Erz, "
                         + "das du abbaust, für Fortschritte, für jedes Biom, das du zum ersten Mal betrittst, für jede eroberte Burg und für die "
                         + "Aufträge der Gildenherolde. Jede Stufe bringt einen Talentpunkt für den Talentbaum; der Weg führt bis Stufe 1000 "
-                        + "(rund 20,9 Millionen Heldenerfahrung). Die Erfahrung von Minecraft bleibt genau, wie sie ist.");
+                        + "(rund 31,5 Millionen Heldenerfahrung). Die Erfahrung von Minecraft bleibt genau, wie sie ist.");
         text.add("gui.kingdomsatwar.character.points", "Talent points: %s", "Talentpunkte: %s");
         text.add("gui.kingdomsatwar.character.points.none", "All talent points spent", "Alle Talentpunkte verteilt");
         text.add("gui.kingdomsatwar.character.talent.spend", "Click: spend a point · Shift-click: five", "Klick: einen Punkt verteilen · mit Umschalt: fünf");

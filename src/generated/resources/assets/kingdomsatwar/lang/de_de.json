@@ -12270,7 +12270,7 @@
   "gui.kingdomsatwar.character.points.none": "Alle Talentpunkte verteilt",
   "gui.kingdomsatwar.character.reset": "Neu verteilen",
   "gui.kingdomsatwar.character.reset.none": "Noch keine Punkte verteilt",
-  "gui.kingdomsatwar.character.sources": "Es gibt sie für besiegte Monster und Bosse (ein Viertel auch für die, die deine Soldaten und Drachen besiegen), für Erz, das du abbaust, für Fortschritte, für jedes Biom, das du zum ersten Mal betrittst, für jede eroberte Burg und für die Aufträge der Gildenherolde. Jede Stufe bringt einen Talentpunkt für den Talentbaum; der Weg führt bis Stufe 1000 (rund 20,9 Millionen Heldenerfahrung). Die Erfahrung von Minecraft bleibt genau, wie sie ist.",
+  "gui.kingdomsatwar.character.sources": "Es gibt sie für besiegte Monster und Bosse (ein Viertel auch für die, die deine Soldaten und Drachen besiegen), für Erz, das du abbaust, für Fortschritte, für jedes Biom, das du zum ersten Mal betrittst, für jede eroberte Burg und für die Aufträge der Gildenherolde. Jede Stufe bringt einen Talentpunkt für den Talentbaum; der Weg führt bis Stufe 1000 (rund 31,5 Millionen Heldenerfahrung). Die Erfahrung von Minecraft bleibt genau, wie sie ist.",
   "gui.kingdomsatwar.character.sources.title": "Heldenerfahrung",
   "gui.kingdomsatwar.character.spent": "%s von %s verteilt",
   "gui.kingdomsatwar.character.stat.armor": "Rüstung",

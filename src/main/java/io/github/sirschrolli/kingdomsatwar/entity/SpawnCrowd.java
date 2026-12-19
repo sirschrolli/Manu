@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
  * Obergrenzen für das Erscheinen von selbst (seit 1.0 Beta 3): Wesen, die in ihrer Welt fast allein in der Spawn-Liste stehen
  * (Leerenschlund, Nachtschwinge, Zerrling, Schattenpirscher, Kristallkriecher, Dornwicht, Anglerfisch, Splitterwächter),
  * füllten sonst die ganze Gegend – bis an die Obergrenze für Monster, die das Spiel um jeden Spieler kennt. Jetzt erscheint keines
- * mehr, wenn schon genug seiner Art in der Nähe sind (wie es Riftwolf, Aschegeist, Nachtwidder und Höhlentroll schon immer hielten),
+ * mehr, wenn schon genug seiner Art in der Nähe sind (wie es Rissjäger, Aschengeist, Nachtwidder und Höhlentroll schon immer hielten),
  * und keines, wenn schon genug in der weiten Umgebung sind. Spawner, Spawn-Eier und Beschwörungen gelten nicht.
  */
 public final class SpawnCrowd {

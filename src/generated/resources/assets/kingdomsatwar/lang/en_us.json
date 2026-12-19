@@ -12270,7 +12270,7 @@
   "gui.kingdomsatwar.character.points.none": "All talent points spent",
   "gui.kingdomsatwar.character.reset": "Redistribute",
   "gui.kingdomsatwar.character.reset.none": "No points spent yet",
-  "gui.kingdomsatwar.character.sources": "You gain it for defeated monsters and bosses (a quarter also for those your soldiers and dragons defeat), for ore you mine, for advancements, for every biome you set foot in for the first time, for every castle you conquer and for the quests of the guild heralds. Every level brings a talent point for the talent tree; the path leads up to level 1000 (about 20.9 million hero experience). Minecraft's own experience stays exactly as it is.",
+  "gui.kingdomsatwar.character.sources": "You gain it for defeated monsters and bosses (a quarter also for those your soldiers and dragons defeat), for ore you mine, for advancements, for every biome you set foot in for the first time, for every castle you conquer and for the quests of the guild heralds. Every level brings a talent point for the talent tree; the path leads up to level 1000 (about 31.5 million hero experience). Minecraft's own experience stays exactly as it is.",
   "gui.kingdomsatwar.character.sources.title": "Hero experience",
   "gui.kingdomsatwar.character.spent": "%s of %s spent",
   "gui.kingdomsatwar.character.stat.armor": "Armor",

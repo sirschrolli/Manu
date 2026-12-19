@@ -149,6 +149,35 @@ final class VoidShowcase {
                         "[Showcase] Spawns {}: {} Leerenschlünde, {} Zerrlinge, {} Monster nach {} Ticks ({} ms je Tick)",
                         biome.identifier().getPath(), maws, distortlings, monsters, overworld.getServer().getTickCount() - start[0],
                         String.format(Locale.ROOT, "%.1f", overworld.getServer().getAverageTickTimeNanos() / 1.0e6));
+                // was kostet eine Probe der Obergrenze (nah und weit) an Stellen im Umkreis?
+                var random = net.minecraft.util.RandomSource.create(7);
+                BlockPos[] probes = new BlockPos[2000];
+                for (int i = 0; i < probes.length; i++) {
+                    probes[i] = BlockPos.containing(cam[0] + random.nextInt(257) - 128, cam[1] + random.nextInt(81) - 40,
+                            cam[2] + random.nextInt(257) - 128);
+                }
+                int room = 0;
+                long t0 = System.nanoTime();
+                for (int round = 0; round < 10; round++) {
+                    for (BlockPos probe : probes) {
+                        room += io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level,
+                                io.github.sirschrolli.kingdomsatwar.entity.voidrealm.VoidMawEntity.class, probe, 48.0, 2, 4) ? 1 : 0;
+                    }
+                }
+                long nearAndWide = System.nanoTime() - t0;
+                t0 = System.nanoTime();
+                for (int round = 0; round < 10; round++) {
+                    for (BlockPos probe : probes) {
+                        room += io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level,
+                                io.github.sirschrolli.kingdomsatwar.entity.voidrealm.VoidMawEntity.class, probe,
+                                io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.AREA_RADIUS, 4) ? 1 : 0;
+                    }
+                }
+                long wideOnly = System.nanoTime() - t0;
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info(
+                        "[Showcase] Probe der Obergrenze: {} µs nah und weit, {} µs nur weit (je Probe, {} mit Platz)",
+                        String.format(Locale.ROOT, "%.2f", nearAndWide / 20000.0 / 1000.0),
+                        String.format(Locale.ROOT, "%.2f", wideOnly / 20000.0 / 1000.0), room);
             }));
             steps.add(Step.screenshot("void_spawns_" + biome.identifier().getPath()));
         }
