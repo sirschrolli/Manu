@@ -77,6 +77,7 @@ public class DungeonMonsterRenderer<T extends DungeonMonster> extends MobRendere
         state.flag = entity.flag();
         state.flagBlend = Anim.follow(entity, 1, state.flag ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
         state.climbing = entity.climbingWall();
+        state.climb = Anim.follow(entity, 2, state.climbing ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
         state.scale *= this.scale;
     }
 }

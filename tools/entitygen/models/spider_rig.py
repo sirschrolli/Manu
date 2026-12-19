@@ -48,6 +48,7 @@ class Rig:
     eyes: str = "wolf"                   # wolf: zwei große Augen vorn oben; tarantula: kleiner Augenhügel; orb: zwei Reihen
     fang: float = 1.0                    # Größe der Kieferklauen
     abdomen_scale: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    head: bool = True                    # False: kein Kopfteil mit Augen (dort sitzt etwas anderes, z. B. ein Ritter)
     legs: list[Leg] = field(default_factory=lambda: [
         Leg((-2.6, 17.3, -4.3), 58, 6.8, 6.6, 7.6, 48, 66),
         Leg((-3.0, 17.4, -2.6), 22, 6.2, 6.0, 6.6, 50, 68),
@@ -96,10 +97,16 @@ def build_body(m: Model, rig: Rig) -> None:
 
     hp = HEAD_PIVOT
     m.bone("head", "body", pivot=_rel(hp, bp))
-    # der Kopfteil: schmaler und höher als die Brust, vorn fast senkrecht (der "Clypeus" unter den Augen)
-    _box(m, "head", (-2.4, 14.4, -7.4), (2.4, 17.9, -4.9), hp, "cephalic")
-    _box(m, "head", (-1.9, 14.0, -7.1), (1.9, 14.4, -5.2), hp, "cephalic")
-    if rig.eyes == "tarantula":
+    if not rig.head:
+        # ohne Kopfteil: die Brust reicht vorn bis zu den Kieferklauen
+        _box(m, "head", (-2.6, 15.6, -7.0), (2.6, 18.0, -4.9), hp, "cephalic")
+    else:
+        # der Kopfteil: schmaler und höher als die Brust, vorn fast senkrecht (der "Clypeus" unter den Augen)
+        _box(m, "head", (-2.4, 14.4, -7.4), (2.4, 17.9, -4.9), hp, "cephalic")
+        _box(m, "head", (-1.9, 14.0, -7.1), (1.9, 14.4, -5.2), hp, "cephalic")
+    if not rig.head:
+        pass
+    elif rig.eyes == "tarantula":
         # Vogelspinne: winzige Augen eng beisammen auf einem Hügel
         _box(m, "head", (-0.9, 13.4, -6.9), (0.9, 14.0, -5.5), hp, "cephalic")
         for x in (-0.55, 0.15):
@@ -195,6 +202,13 @@ def build_legs(m: Model, rig: Rig) -> None:
             m.cube(f"{name}_foot", (-tm * 0.36, -tm * 0.36, -leg.foot), (tm * 0.72, tm * 0.72, leg.foot - meta + 0.1), "tarsus")
             if rig.hair:
                 m.cube(f"{name}_foot", (-tm / 2, -tm / 2, -meta), (tm, tm, meta), "hair_leg", inflate=rig.hair * 0.8)
+
+
+def abdomen_frame(rig: Rig) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """Mitte und Halbachsen des Hinterleibs (Modell-Koordinaten) – für Muster darauf."""
+    sx, sy, sz = rig.abdomen_scale
+    centre = (0.0, 16.2 + (16.15 - 16.2) * sy, 2.0 + (7.5 - 2.0) * sz)
+    return centre, (4.5 * sx, 3.55 * sy, 5.4 * sz)
 
 
 def build(rig: Rig, name: str, tex_w: int = 128, tex_h: int = 128, tex_res: int = 4) -> Model:

@@ -1,72 +1,66 @@
 """
-Spinnenritter (3.3.4, Wächter im Spinnennest): halb Ritter, halb Spinne. Unten der Leib einer großen schwarzen Spinne – glänzendes
-Chitin mit feinen violetten Lichtern, acht lange, gepanzerte Beine mit rot gesäumten Gelenkplatten, ein mächtiger Hinterleib mit der
-roten Sanduhr. Wo bei der Spinne der Kopf säße, erhebt sich der Oberkörper eines Kriegers in Platten aus Chitin: Brustpanzer mit rotem
-Saum, Schulterstücke wie Spinnenbeine, der Helm geschlossen, im Visier sechs rot glühende Augen, auf dem Kamm zwei gebogene Dornen.
-In der Rechten eine lange Lanze mit Widerhaken, am linken Arm ein Schild mit der roten Sanduhr.
+Spinnenritter (3.3.4, Wächter im Spinnennest; seit 1.0 Beta 2 auf dem naturgetreuen Skelett, siehe spider_rig.py): halb
+Ritter, halb Spinne. Unten der Leib einer großen schwarzen Spinne – Kopfbrust und Hinterleib an einem Stiel, glänzendes Chitin
+mit feinen violetten Lichtern, acht lange, gepanzerte Beine aus Schenkel, Schiene und Fuß mit roten Gelenkplatten, ein
+mächtiger Hinterleib mit Plattenfugen und der roten Sanduhr; vorn noch die Kieferklauen mit einem Tropfen Gift. Wo bei der
+Spinne der Kopf säße, erhebt sich der Oberkörper eines Kriegers in Platten aus Chitin: Brustpanzer mit rotem Saum,
+Schulterstücke, der Helm geschlossen, im Visier sechs rot glühende Augen, auf dem Kamm zwei gebogene Dornen. In der Rechten
+eine lange Lanze mit Widerhaken, am linken Arm ein Schild mit der roten Sanduhr.
 
-Knochen: body (Vorderleib der Spinne), abdomen, <seite>_fang, <seite>_<paar>_leg / _shin, torso mit head (<seite>_horn), right_arm mit
-lance, left_arm mit shield. SpiderKnightModel (Java) animiert sie.
+Knochen wie beim Skelett ohne Kopfteil (Java: SpiderRig, animiert von SpiderKnightModel), dazu am Leib torso mit helm
+(<seite>_horn), right_arm mit lance, left_arm mit shield.
 """
 from __future__ import annotations
 
-from ..geometry import Model
-from ..paint import Ctx, hash01, mix, noise3, pick, ramp, rel_y
+from ..paint import Ctx, mix, noise3, pick, ramp, rel_y
+from . import rig_paint, spider_rig
+from .spider_rig import Leg, Rig
 
 PALETTES = {
     "spider_knight": {
         "chitin": ramp("#050407", "#3a3446", steps=6, hue_shift=0.0) + ramp("#4c4060", "#9a8ab8", steps=3, hue_shift=0.0),
+        "light": ramp("#5a5068", "#b4a8c8", steps=4, hue_shift=0.0),
+        "dark": ramp("#020203", "#16121c", steps=5, hue_shift=0.0),
+        "joint": ramp("#2a0204", "#b02a20", steps=5, hue_shift=0.0),
+        "belly": ramp("#040306", "#201a28", steps=5, hue_shift=0.0),
         "red": ramp("#3a0204", "#ff3a2a", steps=6, hue_shift=0.0),
+        "violet": ramp("#3a1a5a", "#c8a0ff", steps=5, hue_shift=0.0),
         "steel": ramp("#141218", "#a8a2b4", steps=6, hue_shift=0.0),
         "leather": ramp("#120a08", "#5a3a28", steps=5, hue_shift=0.0),
         "eye": ramp("#5a0204", "#ffd0b0", steps=5, hue_shift=0.0),
+        "shine": ramp("#5a0204", "#ffd0b0", steps=5, hue_shift=0.0),
         "venom": ramp("#1a3a08", "#c8ff6a", steps=5, hue_shift=0.0),
+        "fang": ramp("#0a080c", "#4a4252", steps=5, hue_shift=0.0),
     },
 }
 
-_LIT = {"top": 0.12, "front": 0.03, "west": 0.0, "east": -0.03, "back": -0.06, "bottom": -0.22}
-LEGS = (("front", -3.6, 42), ("mid_front", -1.3, 16), ("mid_back", 1.0, -14), ("back", 3.2, -40))
+_THICK = (1.75, 1.55, 1.2)
+RIG = Rig(hair=0.0, head=False, fang=1.1, abdomen_scale=(1.25, 1.25, 1.15), legs=[
+    Leg((-2.6, 17.3, -4.3), 58, 7.6, 7.4, 8.6, 50, 66, _THICK),
+    Leg((-3.0, 17.4, -2.6), 22, 7.0, 6.8, 7.4, 52, 68, _THICK),
+    Leg((-3.0, 17.4, -0.9), -16, 6.6, 6.4, 7.0, 54, 70, _THICK),
+    Leg((-2.6, 17.3, 0.6), -52, 8.0, 7.8, 9.4, 48, 64, _THICK),
+])
+_CENTRE, _RADII = spider_rig.abdomen_frame(RIG)
+STYLE = rig_paint.Style(base=0.3, gloss=0.22, abdomen="knight", plates=True, venom=True, eyes_glow="none",
+                        centre=_CENTRE, radii=_RADII)
+_LIT = rig_paint.LIT
 
 
-def build() -> Model:
-    m = Model("spider_knight", 128, 128)
-    m.tex_res = 2
-    m.world_faces = True
-
-    # der Vorderleib der Spinne
-    m.bone("body", pivot=(0, 15.2, 0))
-    m.cube("body", (-4.0, -2.6, -4.8), (8.0, 5.2, 8.8), "chitin", tag="thorax")
-    m.cube("body", (-3.2, -3.4, -3.6), (6.4, 0.8, 6.6), "chitin", tag="plate")
-    for side, sx in (("right", -1), ("left", 1)):
-        fang = f"{side}_fang"
-        m.bone(fang, "body", pivot=(1.4 * sx, 1.4, -4.6), rotation=(-20, 0, 6 * sx))
-        m.cube(fang, (-0.6, 0, -0.6), (1.2, 2.6, 1.2), "fang")
-    # der Hinterleib mit der Sanduhr
-    m.bone("abdomen", "body", pivot=(0, -1.0, 3.8), rotation=(-12, 0, 0))
-    m.cube("abdomen", (-5.8, -4.9, 0.4), (11.6, 9.2, 12.2), "abdomen", tag="abdomen")
-    m.cube("abdomen", (-4.8, -6.2, 1.4), (9.6, 1.4, 9.6), "abdomen", tag="abdomen")
-    m.cube("abdomen", (-4.8, -3.6, 12.4), (9.6, 6.4, 1.4), "abdomen", tag="abdomen")
-    m.cube("abdomen", (-1.0, -0.4, 13.6), (2.0, 1.6, 0.8), "fang", tag="spinneret")
-    # acht gepanzerte Beine
-    for side, sx in (("right", -1), ("left", 1)):
-        for name, z, spread in LEGS:
-            leg = f"{side}_{name}_leg"
-            m.bone(leg, "body", pivot=(3.7 * sx, 0.6, z), rotation=(0, spread * sx, -40 * sx))
-            m.cube(leg, (0 if sx > 0 else -10.0, -0.75, -0.75), (10.0, 1.5, 1.5), "leg", tag="upper")
-            low = f"{side}_{name}_shin"
-            m.bone(low, leg, pivot=(10.0 * sx, 0, 0), rotation=(0, 0, 112 * sx))
-            m.cube(low, (0 if sx > 0 else -13.0, -0.6, -0.6), (13.0, 1.2, 1.2), "leg", tag="lower")
-    # der Oberkörper des Ritters
-    m.bone("torso", "body", pivot=(0, -2.6, -2.8), rotation=(-6, 0, 0))
+def build():
+    m = spider_rig.build(RIG, "spider_knight", 256, 256)
+    bp = spider_rig.BODY_PIVOT
+    # der Oberkörper des Ritters, vorn auf der Kopfbrust
+    m.bone("torso", "body", pivot=(0.0 - bp[0], 15.2 - bp[1], -4.4 - bp[2]), rotation=(-6, 0, 0))
     m.cube("torso", (-2.8, -1.6, -2.2), (5.6, 2.2, 4.4), "chitin", tag="waist")
     m.cube("torso", (-3.4, -8.0, -2.0), (6.8, 6.6, 4.0), "armor", tag="chest")
     m.cube("torso", (-3.0, -7.6, -2.5), (6.0, 4.4, 0.6), "armor", tag="breast")
-    m.bone("head", "torso", pivot=(0, -8.0, 0))
-    m.cube("head", (-2.4, -5.0, -2.5), (4.8, 5.0, 5.0), "helm")
-    m.cube("head", (-0.5, -6.2, -2.6), (1.0, 1.4, 5.0), "helm", tag="crest")
+    m.bone("helm", "torso", pivot=(0, -8.0, 0))
+    m.cube("helm", (-2.4, -5.0, -2.5), (4.8, 5.0, 5.0), "helm")
+    m.cube("helm", (-0.5, -6.2, -2.6), (1.0, 1.4, 5.0), "helm", tag="crest")
     for side, sx in (("right", -1), ("left", 1)):
         horn = f"{side}_horn"
-        m.bone(horn, "head", pivot=(1.9 * sx, -4.4, 0.2), rotation=(24, 0, 34 * sx))
+        m.bone(horn, "helm", pivot=(1.9 * sx, -4.4, 0.2), rotation=(24, 0, 34 * sx))
         m.cube(horn, (-0.45, -3.4, -0.45), (0.9, 3.4, 0.9), "chitin", tag="spike")
         m.cube(horn, (-0.3, -4.6, -0.3 + 0.6), (0.6, 1.4, 0.6), "chitin", tag="spike")
     # die Arme: Schulterstücke, die Lanze rechts, der Schild links
@@ -90,7 +84,7 @@ def build() -> Model:
 
 
 # =============================================================================================
-# Bemalung
+# Bemalung des Ritters (die Spinne malt rig_paint)
 # =============================================================================================
 
 def _n(ctx: Ctx, scale: float = 1.0, seed: int = 0) -> float:
@@ -109,6 +103,12 @@ def _sheen(ctx: Ctx) -> float:
     return max(0.0, 1.0 - abs(((x * 0.5 + z * 0.4 - y * 0.2) % 7.0) - 3.5) / 1.1)
 
 
+def _face_uv(ctx: Ctx) -> tuple[float, float]:
+    """Lage auf einer Fläche in Blockpixeln: quer von der Mitte, hoch von der Oberkante."""
+    res = ctx.w / max(0.01, ctx.cube.size[0]) if ctx.face in ("front", "back") else ctx.w / max(0.01, ctx.cube.size[2])
+    return (ctx.s + 0.5) / res - ctx.w / res / 2.0, (ctx.t + 0.5) / res
+
+
 def _chitin(ctx: Ctx):
     """Chitin: tiefschwarz mit violetten Glanzlichtern; die Dornen am Helm mit roter Spitze."""
     face = ctx.face
@@ -121,23 +121,6 @@ def _chitin(ctx: Ctx):
     return pick(ctx.pal["chitin"], min(0.98, v))
 
 
-def _abdomen(ctx: Ctx):
-    """Hinterleib: Chitin wie der Leib, oben die rote Sanduhr, an den Seiten rote Tupfen."""
-    face = ctx.face
-    if face == "bottom":
-        return pick(ctx.pal["chitin"], 0.12)
-    x, y, z = ctx.world
-    if face in ("top", "back") and ctx.cube.tag == "abdomen":
-        # die Sanduhr: zwei Dreiecke, Spitze an Spitze, längs auf dem Rücken
-        zc = z - 9.6
-        wdt = 0.6 + abs(zc) * 0.62
-        if abs(zc) < 3.6 and abs(x) < wdt:
-            return pick(ctx.pal["red"], 0.78 - abs(x) / wdt * 0.25 + _n(ctx, 1.0, 502) * 0.08)
-    if face in ("west", "east") and hash01(ctx.u // 3, ctx.v // 3, "dot") > 0.86:
-        return pick(ctx.pal["red"], 0.5)
-    return _chitin(ctx)
-
-
 def _armor(ctx: Ctx):
     """Plattenpanzer aus Chitin mit roten Säumen; die Brustplatte trägt eine geschwungene rote Linie."""
     face, s, t, w, h = ctx.face, ctx.s, ctx.t, ctx.w, ctx.h
@@ -147,54 +130,30 @@ def _armor(ctx: Ctx):
         return pick(ctx.pal["red"], 0.55 + _LIT[face])
     if tag == "breast" and face == "front":
         # ein Bogen wie das Rückgrat eines Spinnenbeins
-        cx = (w - 1) / 2
-        if abs(abs(s - cx) - (t * 0.35 + 0.6)) < 0.5 and t < h - 1:
+        u, v = _face_uv(ctx)
+        if abs(abs(u) - (v * 0.35 + 0.3)) < 0.22 and t < h - 1:
             return pick(ctx.pal["red"], 0.65)
-    if tag == "pauldron" and face == "top" and ctx.s % 3 == 1:
+    if tag == "pauldron" and face == "top" and ctx.s % 6 == 2:
         return pick(ctx.pal["chitin"], 0.2)
     return _chitin(ctx)
 
 
 def _helm(ctx: Ctx):
     """Helm: geschlossen; im Visier sechs rot glühende Augen in zwei Reihen, der Kamm mit rotem Saum."""
-    face, s, t, w = ctx.face, ctx.s, ctx.t, ctx.w
+    face = ctx.face
     if ctx.cube.tag == "crest":
         return pick(ctx.pal["red"], 0.5 + _LIT[face]) if face == "top" else _chitin(ctx)
     if face == "front":
-        cx = (w - 1) / 2
-        eyes = ((cx - 1.2, 3.6, 0.8), (cx + 1.2, 3.6, 0.8), (cx - 3.1, 3.2, 0.55), (cx + 3.1, 3.2, 0.55),
-                (cx - 2.2, 5.0, 0.5), (cx + 2.2, 5.0, 0.5))
-        for ex, ey, rr in eyes:
-            d = ((s - ex) ** 2 + (t - ey) ** 2) ** 0.5
-            if d <= rr + 0.15:
-                return _glow(ctx, pick(ctx.pal["eye"], 0.95 - d * 0.3))
-        if 2.4 <= t <= 6.2:
+        u, v = _face_uv(ctx)
+        for ex, ey, rr in ((-0.6, 2.05, 0.42), (0.6, 2.05, 0.42), (-1.55, 1.85, 0.3), (1.55, 1.85, 0.3),
+                           (-1.1, 2.75, 0.28), (1.1, 2.75, 0.28)):
+            d = ((u - ex) ** 2 + (v - ey) ** 2) ** 0.5
+            if d <= rr:
+                return _glow(ctx, pick(ctx.pal["eye"], 0.95 - d / rr * 0.4))
+        if 1.45 <= v <= 3.35:
             return pick(ctx.pal["chitin"], 0.05)                                  # der Schlitz des Visiers
-        if t >= 7 and abs(s - cx) < 0.6:
+        if v >= 3.75 and abs(u) < 0.3:
             return pick(ctx.pal["red"], 0.45)                                     # ein roter Grat über das Kinn
-    return _chitin(ctx)
-
-
-def _fang(ctx: Ctx):
-    if ctx.cube.tag == "spinneret":
-        return pick(ctx.pal["chitin"], 0.45 + _LIT[ctx.face])
-    r = rel_y(ctx)
-    if r > 0.7:
-        return pick(ctx.pal["venom"], 0.7)                                         # ein Tropfen Gift an der Spitze
-    return pick(ctx.pal["chitin"], 0.35 + r * 0.2 + _LIT[ctx.face])
-
-
-def _leg(ctx: Ctx):
-    """Beine: gepanzerte Glieder mit roten Gelenkplatten und schwarzen Stacheln, die Spitzen wie Dolche."""
-    lx = abs(ctx.local[0])
-    tag = ctx.cube.tag
-    size = ctx.cube.size[0]
-    if lx < 0.9 or (tag == "upper" and lx > size - 0.8):
-        return pick(ctx.pal["red"], 0.4 + _LIT[ctx.face])
-    if tag == "lower" and lx > size - 2.2:
-        return pick(ctx.pal["steel"], 0.55 + (lx - size + 2.2) * 0.12 + _LIT[ctx.face])
-    if int(lx) % 3 == 0 and ctx.face in ("top", "front"):
-        return pick(ctx.pal["chitin"], 0.55 + _LIT[ctx.face])                    # Plattenkante
     return _chitin(ctx)
 
 
@@ -207,13 +166,13 @@ def _lance(ctx: Ctx):
     tag = ctx.cube.tag
     face = ctx.face
     if tag in ("tip", "barb"):
-        if tag == "tip" and face in ("front", "back") and abs(ctx.s - (ctx.w - 1) / 2) < 0.6:
+        if tag == "tip" and face in ("front", "back") and abs(ctx.s - (ctx.w - 1) / 2) < 1.2:
             return _glow(ctx, pick(ctx.pal["venom"], 0.8), 0.6)
         return pick(ctx.pal["steel"], 0.72 + _LIT[face])
     if tag == "guard":
         return pick(ctx.pal["red"], 0.45 + _LIT[face])
     v = 0.4 + _LIT[face] + _n(ctx, 1.2, 504) * 0.08
-    if ctx.t % 6 == 0:
+    if ctx.t % 12 == 0:
         return pick(ctx.pal["steel"], 0.45)
     return pick(ctx.pal["leather"], v)
 
@@ -227,13 +186,14 @@ def _shield(ctx: Ctx):
         w, h = ctx.w, ctx.h
         cx, cy = (w - 1) / 2, (h - 1) / 2
         dx, dy = abs(ctx.s - cx), ctx.t - cy
-        if dx < 0.5 + abs(dy) * 0.55 and abs(dy) < h * 0.36:
-            return pick(ctx.pal["red"], 0.75 - abs(dy) * 0.02)
-        if ctx.s == 0 or ctx.s == w - 1:
+        if dx < 1.0 + abs(dy) * 0.55 and abs(dy) < h * 0.36:
+            return pick(ctx.pal["red"], 0.75 - abs(dy) / h * 0.3)
+        if ctx.s <= 1 or ctx.s >= w - 2:
             return pick(ctx.pal["red"], 0.45)
     return _chitin(ctx)
 
 
 def materials(variant: str) -> dict:
-    return {"chitin": _chitin, "abdomen": _abdomen, "armor": _armor, "helm": _helm, "fang": _fang, "leg": _leg, "leather": _leather,
-            "lance": _lance, "shield": _shield}
+    mats = rig_paint.materials(STYLE)
+    mats.update({"chitin": _chitin, "armor": _armor, "helm": _helm, "leather": _leather, "lance": _lance, "shield": _shield})
+    return mats

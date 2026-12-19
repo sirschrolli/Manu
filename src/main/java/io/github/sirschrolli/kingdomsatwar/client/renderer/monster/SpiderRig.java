@@ -66,6 +66,41 @@ public final class SpiderRig {
         this.legs[i].yRot += right(i) ? -forward : forward;
     }
 
+    /** Ein Bein heben (+) oder senken (-), Bogenmaß; das Knie beugt sich ein wenig mit. */
+    public void raise(int i, float up) {
+        this.legs[i].xRot -= up;
+        this.shins[i].xRot += up * 0.35f;
+    }
+
+    /** Den Hinterleib heben (+) oder senken (-), Bogenmaß. */
+    public void lift(float up) {
+        this.abdomen.xRot += up;
+    }
+
+    /** Flach geduckt wie im Schlaf (0..1): der Leib tief, die Knie gesenkt, die Beine angezogen. */
+    public void crouch(float k) {
+        if (k <= 0.001f) {
+            return;
+        }
+        this.body.y += 2.4f * k;
+        for (int i = 0; i < 8; i++) {
+            this.legs[i].xRot += 0.38f * k;
+            this.shins[i].xRot -= 0.22f * k;
+            this.swing(i, (i % 4 < 2 ? -0.12f : 0.12f) * k);
+        }
+    }
+
+    /** An der Wand aufgerichtet (0..1), wenn der Renderer die Spinne nicht selbst dreht: der Leib um 90 Grad hoch. */
+    public void wall(float k) {
+        if (k <= 0.001f) {
+            return;
+        }
+        this.climb(k);
+        this.body.xRot -= Mth.HALF_PI * k;
+        this.body.y -= 8.0f * k;
+        this.body.z -= 8.0f * k;
+    }
+
     /**
      * Der Gang: zwei Vierergruppen im Wechsel. pos und speed wie Minecrafts Lauf-Animation; cadence: Schritte je Laufweg;
      * stride: wie weit ein Bein schwingt; lift: wie hoch es sich hebt.

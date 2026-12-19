@@ -604,13 +604,12 @@ def main():
                 "(<seite>_lappet), Bart (beard), Schurz (kilt), losen Binden (strip, <seite>_strip), Krummstab (crook) rechts und Wedel (flail "
                 "mit flail_beads) links.", "sand_pharaoh", sand_pharaoh.PALETTES, preview)
     # das Spinnennest (3.3.4): Wächter, Endgegner und ihr Netzgefängnis
-    write_model(spider_knight, "SpiderKnightGeometry", "Geometrie des Spinnenritters (3.3.4): Vorderleib einer Spinne (body) mit "
-                "Kieferklauen (<seite>_fang), Hinterleib (abdomen), acht Beinen (<seite>_<paar>_leg, <seite>_<paar>_shin) und dem "
-                "Oberkörper eines Ritters (torso) mit Helm (head, <seite>_horn), Lanze (lance) rechts und Schild (shield) links.",
-                "spider_knight", spider_knight.PALETTES, preview)
-    write_model(spider_queen, "SpiderQueenGeometry", "Geometrie der Spinnenkönigin (3.3.4): Vorderleib (body), Kopf (head) mit Krone "
-                "(crown_0..4), Kieferklauen (<seite>_fang) und Tastern (<seite>_palp), Hinterleib (abdomen), acht Beine "
-                "(<seite>_<paar>_leg, <seite>_<paar>_shin).", "spider_queen", spider_queen.PALETTES, preview)
+    write_model(spider_knight, "SpiderKnightGeometry", "Geometrie des Spinnenritters (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen "
+                "Spinnen-Skelett ohne Kopfteil, Knochen siehe SpiderRig) mit dem Oberkörper eines Ritters (torso) mit Helm (helm, "
+                "<seite>_horn), Lanze (lance) rechts und Schild (shield) links.", "spider_knight", spider_knight.PALETTES, preview)
+    write_model(spider_queen, "SpiderQueenGeometry", "Geometrie der Spinnenkönigin (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen "
+                "Spinnen-Skelett, Knochen siehe SpiderRig; im Spiel 1,3-fach) mit Krone am Kopf (crown_0..4).", "spider_queen",
+                spider_queen.PALETTES, preview)
     write_model(web_cocoon, "WebCocoonGeometry", "Geometrie des Netzgefängnisses (3.3.4): acht Seidenbahnen shard0–shard7 mit Drehpunkt "
                 "am Fuß auf dem Boden und der Seidenknoten \"cap\" (wie das Eisgefängnis; durchscheinend).", "spell/web_cocoon",
                 web_cocoon.PALETTES, preview)
@@ -733,8 +732,8 @@ DUNGEON_MONSTERS = [
      "(right_wing, right_wing_tip, left_wing, left_wing_tip), Krallenfüßen und kurzem Schwanz."),
     (frost_spirit, "FrostSpiritGeometry", "Geometrie des Frostgeists (3.2.11): Leib aus Eisschollen mit blauem Herz, Schulterkristalle, "
      "Krone aus Eiszapfen, Eiskrallen, Schneetreiben (tail, tail_low, tail_tip) und drei kreisende Splitter (orbit)."),
-    (ice_spider, "IceSpiderGeometry", "Geometrie der Eisspinne (3.2.11): Vorderleib, Kopf mit acht Augen und Klauen (right_fang, "
-     "left_fang), Hinterleib mit Eiskristallen (abdomen), acht zweigliedrige Beine (<seite>_<paar>_leg, <seite>_<paar>_shin)."),
+    (ice_spider, "IceSpiderGeometry", "Geometrie der Eisspinne (3.2.11, seit 1.0 Beta 2 auf dem naturgetreuen Spinnen-Skelett, "
+     "Knochen siehe SpiderRig) mit Eiskristallen am Hinterleib (crystal_0..4)."),
     (rime_wolf, "RimeWolfGeometry", "Geometrie des Raureifwolfs (3.2.11): Rumpf mit Halskrause, Kamm aus Eiszapfen (spike_0..5), Kopf "
      "mit Kiefer (jaw) und Ohren, vier Beine, Schwanz mit gefrorener Spitze (tail, tail_tip)."),
     (frost_tortoise, "FrostTortoiseGeometry", "Geometrie des Frostpanzers (3.2.11): Panzer (shell) mit Eisstacheln (spike_0..9), "
@@ -753,11 +752,11 @@ DUNGEON_MONSTERS = [
     (sand_wraith, "SandWraithGeometry", "Geometrie des Sandgeists (3.3.3): Leib in Binden (body), Kopf mit Totenmaske und Kopftuch "
      "(head, <seite>_lappet), lange Arme mit Krallen (<seite>_arm, <seite>_forearm, <seite>_strip), Binde am Rücken (wrap), Sandwirbel "
      "statt der Beine (vortex, vortex_mid, vortex_tip)."),
-    (spiderling, "SpiderlingGeometry", "Geometrie des Spinnlings (3.3.4): Vorderleib (body), Kopf mit acht Augen und Klauen (head, "
-     "<seite>_fang), runder Hinterleib mit Spinnwarzen (abdomen), acht dünne Beine (<seite>_<paar>_leg, <seite>_<paar>_shin)."),
-    (web_weaver, "WebWeaverGeometry", "Geometrie der Netzweberin (3.3.4): Vorderleib (body), Kopf mit acht Augen und langen Klauen "
-     "(head, <seite>_fang), Seidenballen als Hinterleib (abdomen) mit hängendem Faden (thread), acht lange Beine "
-     "(<seite>_<paar>_leg, <seite>_<paar>_shin)."),
+    (spiderling, "SpiderlingGeometry", "Geometrie des Spinnlings (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen Spinnen-Skelett, "
+     "Knochen siehe SpiderRig; im Spiel 0,42-fach) mit dünnen Beinen und rundem Hinterleib."),
+    (web_weaver, "WebWeaverGeometry", "Geometrie der Netzweberin (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen Spinnen-Skelett, "
+     "Knochen siehe SpiderRig) mit sehr langen Beinen, Seidenballen als Hinterleib und hängendem Faden (thread) an den "
+     "Spinnwarzen."),
     (spore_puffer, "SporePufferGeometry", "Geometrie des Sporenbovists (3.3.5): praller Ball (body) mit Gesicht, Schlot (vent) und "
      "zwei Stummelbeinen (<seite>_leg)."),
     (shroom_walker, "ShroomWalkerGeometry", "Geometrie des Schreitpilzes (3.3.5): Stiel mit Manschette (body), Kopf mit den Augen und "

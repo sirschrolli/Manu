@@ -19,4 +19,6 @@ public class DungeonMonsterRenderState extends LivingEntityRenderState {
     public float flagBlend;
     /** Klettert es gerade an einer Wand? */
     public boolean climbing;
+    /** {@link #climbing} geglättet (0..1), für das Aufrichten an der Wand. */
+    public float climb;
 }
