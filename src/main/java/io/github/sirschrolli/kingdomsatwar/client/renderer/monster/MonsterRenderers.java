@@ -93,7 +93,7 @@ public final class MonsterRenderers {
 
     /** Pferde der Mod sind wie die lebenden Vanilla-Pferde etwas größer gezeichnet als ihr Kasten. */
     private static final float HORSE_SCALE = 1.1f;
-    private static final float CAVE_SPIDER_SCALE = 0.7f;
+    static final float CAVE_SPIDER_SCALE = 0.7f;
 
     static final String[] ZOMBIE_NAMES = {"zombie_bauer", "zombie_soeldner", "zombie_moench"};
     static final String[] HUSK_NAMES = {"husk_mumie", "husk_wuestling"};
@@ -146,7 +146,8 @@ public final class MonsterRenderers {
         event.registerLayerDefinition(BONES, BonesGeometry::createLayer);
         event.registerLayerDefinition(CREEPER, CreeperGeometry::createLayer);
         event.registerLayerDefinition(SPIDER, SpiderGeometry::createLayer);
-        event.registerLayerDefinition(CAVE_SPIDER, () -> SpiderGeometry.createLayer().apply(MeshTransformer.scaling(CAVE_SPIDER_SCALE)));
+        event.registerLayerDefinition(CAVE_SPIDER, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.CaveSpiderGeometry.createLayer()
+                .apply(MeshTransformer.scaling(CAVE_SPIDER_SCALE)));
         event.registerLayerDefinition(MOOSLING, io.github.sirschrolli.kingdomsatwar.client.model.geom.MooslingGeometry::createLayer);
         event.registerLayerDefinition(CAVE_MOOSLING, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.MooslingGeometry.createLayer()
                 .apply(MeshTransformer.scaling(CAVE_SPIDER_SCALE)));

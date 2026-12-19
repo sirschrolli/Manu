@@ -110,6 +110,7 @@ final class Showcase {
                 case "beasts" -> BeastShowcase.beasts(steps);
                 case "gear" -> GearShowcase.gear(steps);
                 case "spiderlook" -> MonsterShowcase.spiderLooks(steps);
+                case "spiders" -> SpiderShowcase.spiders(steps);
                 case "arena" -> ArenaShowcase.arenas(steps);
                 case "spells" -> SpellShowcase.spells(steps);
                 case "gifts" -> GiftShowcase.gifts(steps);

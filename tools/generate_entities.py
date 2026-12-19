@@ -9,6 +9,7 @@ Ergebnis:
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +19,8 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               cattle, chicken, donkey, goat, hare, horse, pig, sheep,
                               armadillo, bat, bear, bee, camel, feline, fox, llama, panda, parrot, wolf,
                               cave_troll, mage,
-                              bones, camel_husk, creeper, phantom, silverfish, slime, spider, sulfur_cube, undead, undead_horse, witch,
+                              bones, camel_husk, cave_spider, creeper, phantom, silverfish, slime, spider, sulfur_cube, undead, undead_horse,
+                              witch,
                               breeze, breeze_wind, creaking, guardian, illager, ravager, vex, warden,
                               axolotl, dolphin, fish_cod, fish_puffer, fish_salmon, fish_tropical, frog, nautilus, squid, tadpole,
                               turtle,
@@ -79,7 +81,8 @@ def write_model(module, class_name: str, doc: str, folder: str, variants: dict, 
         if glow.getbbox() is not None:
             glow.save(out / f"{variant}_glow.png")
         if preview:
-            img.resize((img.width * 3, img.height * 3)).save(f"/tmp/claude-0/-home-claude/50786bb5-6cc3-5907-a25e-13bee43305bb/scratchpad/ent_{folder.replace("/", "_")}_{variant}.png")
+            preview_dir = Path(os.environ.get("KAW_PREVIEW_DIR", "."))
+            img.resize((img.width * 3, img.height * 3)).save(preview_dir / f"ent_{folder.replace('/', '_')}_{variant}.png")
     print(f"{class_name}: {len(model.all_cubes())} Quader, {len(variants)} Varianten")
 
 
@@ -265,8 +268,10 @@ def main():
                 "skeleton", bones.PALETTES, preview)
     write_model(creeper, "CreeperGeometry", "Geometrie der Kriecher (Hauptquader wie beim Vanilla-Creeper, Blätter und Blüten als Hülle).",
                 "creeper", creeper.PALETTES, preview)
-    write_model(spider, "SpiderGeometry", "Geometrie der Spinnen (Vanilla-Knochen, geknickte Beine als Kind-Knochen).", "spider",
-                spider.PALETTES, preview)
+    write_model(spider, "SpiderGeometry", "Geometrie der Spinnen (seit 1.0 Beta 2 naturgetreu: Kopfbrust, Stiel und Hinterleib, "
+                "acht Beine aus Schenkel, Schiene und Fuß; Knochen siehe SpiderRig).", "spider", spider.PALETTES, preview)
+    write_model(cave_spider, "CaveSpiderGeometry", "Geometrie der Höhlenspinne (seit 1.0 Beta 2: Skelett der Spinne mit sehr langen, "
+                "dünnen Beinen und hohem, rundem Hinterleib; im Spiel 0,7-fach).", "spider", cave_spider.PALETTES, preview)
     write_model(moosling, "MooslingGeometry", "Geometrie der Mooslinge (Arachnophobie-Modus: Spinnenknochen ohne Beine).", "moosling",
                 moosling.PALETTES, preview)
     write_model(silverfish, "SilverfishGeometry", "Geometrie der Silberfischchen (Vanilla-Segmente mit Beinen und Fühlern).",
