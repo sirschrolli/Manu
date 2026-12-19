@@ -47,33 +47,7 @@ final class VoidShowcase {
                 if (level == null) {
                     return;
                 }
-                var found = level.findClosestBiome3d(h -> h.is(view.biome()), BlockPos.ZERO.offset(view.name().hashCode() % 900, 100, 0), 3000,
-                        32, 64);
-                BlockPos target = found != null ? found.getFirst() : new BlockPos(0, 100, 0);
-                // das nächste Bruchstück dieses Bioms suchen (ringförmig, nur echte Oberseiten)
-                var generator = level.getChunkSource().getGenerator();
-                var random = level.getChunkSource().randomState();
-                BlockPos at = null;
-                search:
-                for (int r = 0; r <= 400; r += 8) {
-                    int steps2 = r == 0 ? 1 : (int) (2 * Math.PI * r / 8);
-                    for (int i = 0; i < steps2; i++) {
-                        double ang = 2 * Math.PI * i / steps2;
-                        int x = target.getX() + (int) (Math.cos(ang) * r);
-                        int z = target.getZ() + (int) (Math.sin(ang) * r);
-                        int h = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
-                        if (h > 20 && h < 240 && level.getBiome(new BlockPos(x, h, z)).is(view.biome())) {
-                            int h2 = generator.getBaseHeight(x + 6, z + 6, Heightmap.Types.WORLD_SURFACE_WG, level, random);
-                            if (Math.abs(h2 - h) < 6) {
-                                at = new BlockPos(x, h, z);
-                                break search;
-                            }
-                        }
-                    }
-                }
-                if (at == null) {
-                    at = target;
-                }
+                BlockPos at = island(level, view.biome(), view.name().hashCode() % 900);
                 double a = Math.toRadians(view.turn());
                 cam[0] = at.getX() + Math.cos(a) * view.distance();
                 cam[1] = at.getY() + view.height();
@@ -93,6 +67,90 @@ final class VoidShowcase {
             steps.add(Step.waitForChunks(600));
             steps.add(Step.waitTicks(40));
             steps.add(Step.screenshot(view.name()));
+        }
+    }
+
+    /** Das nächste Bruchstück eines Bioms der Leere (ringförmig gesucht, nur echte, ebene Oberseiten) – sonst die Mitte des Bioms. */
+    private static BlockPos island(ServerLevel level, ResourceKey<Biome> biome, int offset) {
+        var found = level.findClosestBiome3d(h -> h.is(biome), BlockPos.ZERO.offset(offset, 100, 0), 3000, 32, 64);
+        BlockPos target = found != null ? found.getFirst() : new BlockPos(0, 100, 0);
+        var generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        for (int r = 0; r <= 400; r += 8) {
+            int count = r == 0 ? 1 : (int) (2 * Math.PI * r / 8);
+            for (int i = 0; i < count; i++) {
+                double ang = 2 * Math.PI * i / count;
+                int x = target.getX() + (int) (Math.cos(ang) * r);
+                int z = target.getZ() + (int) (Math.sin(ang) * r);
+                int h = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                if (h > 20 && h < 240 && level.getBiome(new BlockPos(x, h, z)).is(biome)) {
+                    int h2 = generator.getBaseHeight(x + 6, z + 6, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                    if (Math.abs(h2 - h) < 6) {
+                        return new BlockPos(x, h, z);
+                    }
+                }
+            }
+        }
+        return target;
+    }
+
+    /** So lange (Spielzeit) steht die Probe in jedem Biom, bevor gezählt wird. */
+    private static final int SPAWN_TICKS = 3600;
+
+    /**
+     * Seit 1.0 Beta 3: Steht je drei Spielminuten in drei Biomen der Leere (im Kreativmodus, auf Schwer) und schreibt ins Protokoll, wie
+     * viele Leerenschlünde und Monster in 128 Blöcken Umkreis von selbst erschienen sind.
+     */
+    static void spawns(Deque<Step> steps) {
+        steps.add(Step.hud(false));
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.command("gamerule spawn_mobs true"));
+        steps.add(Step.command("gamerule spawn_monsters true"));
+        for (ResourceKey<Biome> biome : List.of(VoidBiomes.EXPANSE, VoidBiomes.SHARD_CLIFFS, VoidBiomes.CRYSTAL_FOREST)) {
+            double[] cam = new double[3];
+            boolean[] ready = new boolean[1];
+            int[] start = {-1};
+            steps.add(Step.server(overworld -> {
+                ServerLevel level = overworld.getServer().getLevel(VoidGate.THE_VOID);
+                BlockPos top = level == null ? new BlockPos(0, 100, 0) : island(level, biome, biome.identifier().getPath().hashCode() % 900);
+                cam[0] = top.getX() + 0.5;
+                cam[1] = top.getY() + 1.0;
+                cam[2] = top.getZ() + 0.5;
+                ready[0] = true;
+            }));
+            steps.add(Step.until(() -> ready[0], 6000));
+            steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT,
+                    "execute in kingdomsatwar:the_void run tp @s %.1f %.1f %.1f", cam[0], cam[1], cam[2]))));
+            steps.add(arrived(cam));
+            steps.add(Step.waitForChunks(600));
+            // von null an zählen: was hier schon schwebt, muss fort
+            steps.add(Step.command("kill @e[type=!player,distance=..200]"));
+            steps.add(Step.command("tick rate 60"));
+            steps.add(Step.server(overworld -> start[0] = overworld.getServer().getTickCount()));
+            // (der Schritt auf dem Server läuft erst im nächsten Servertick – bis dahin steht der Anfang auf −1)
+            steps.add(Step.until(() -> {
+                var server = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
+                return server != null && start[0] >= 0 && server.getTickCount() >= start[0] + SPAWN_TICKS;
+            }, 12000));
+            steps.add(Step.command("tick rate 20"));
+            steps.add(Step.server(overworld -> {
+                ServerLevel level = overworld.getServer().getLevel(VoidGate.THE_VOID);
+                if (level == null) {
+                    return;
+                }
+                var area = new net.minecraft.world.phys.AABB(BlockPos.containing(cam[0], cam[1], cam[2])).inflate(128.0, 400.0, 128.0);
+                int maws = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.voidrealm.VoidMawEntity.class, area).size();
+                int distortlings = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.voidrealm.DistortlingEntity.class, area)
+                        .size();
+                int monsters = level.getEntities((net.minecraft.world.entity.Entity) null, area,
+                        e -> e.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER).size();
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info(
+                        "[Showcase] Spawns {}: {} Leerenschlünde, {} Zerrlinge, {} Monster nach {} Ticks ({} ms je Tick)",
+                        biome.identifier().getPath(), maws, distortlings, monsters, overworld.getServer().getTickCount() - start[0],
+                        String.format(Locale.ROOT, "%.1f", overworld.getServer().getAverageTickTimeNanos() / 1.0e6));
+            }));
+            steps.add(Step.screenshot("void_spawns_" + biome.identifier().getPath()));
         }
     }
 

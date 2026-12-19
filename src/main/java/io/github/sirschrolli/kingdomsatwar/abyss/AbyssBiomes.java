@@ -105,7 +105,7 @@ public final class AbyssBiomes {
                         .addSpawn(ModEntities.ENDERMAN.get(), 40, 1, 2)
                         .addSpawn(ModEntities.RIFT_HOUND.get(), 30, 2, 2)
                         .addSpawn(ModEntities.CHORUS_MAW.get(), 12, 1, 1)
-                        .addSpawn(ModEntities.VOID_MAW.get(), 10, 1, 1)
+                        .addSpawn(ModEntities.VOID_MAW.get(), 5, 1, 1)
                         .build()));
         context.register(SHADOW_CHASM, biome(0x0E0A18, 0x1A1028, 0x4A5A8A, 0x5A6A9A, 0x3A52B0, ParticleTypes.WHITE_ASH, 0.004f,
                 SoundEvents.MUSIC_BIOME_SOUL_SAND_VALLEY, AbyssFeatures.shadowChasm(placed, carvers), new MobSpawnSettings.Builder()
@@ -117,7 +117,7 @@ public final class AbyssBiomes {
                 SoundEvents.MUSIC_BIOME_BASALT_DELTAS, AbyssFeatures.seam(placed, carvers), new MobSpawnSettings.Builder()
                         .addSpawn(ModEntities.DISTORTLING.get(), 40, 1, 2)
                         .addSpawn(ModEntities.SHARD_WARDEN.get(), 15, 1, 1)
-                        .addSpawn(ModEntities.VOID_MAW.get(), 15, 1, 1)
+                        .addSpawn(ModEntities.VOID_MAW.get(), 6, 1, 1)
                         .addSpawn(ModEntities.RIFT_HOUND.get(), 20, 2, 2)
                         .addSpawn(ModEntities.SHADE_STALKER.get(), 20, 1, 1)
                         .build()));

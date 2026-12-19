@@ -192,12 +192,16 @@ public class DistortlingEntity extends Monster {
         }
     }
 
-    /** Auf festem Boden in der Leere, nicht im Frieden und nicht im Schein von Fackeln (das Zwielicht stört ihn nicht). */
+    /**
+     * Auf festem Boden in der Leere, nicht im Frieden und nicht im Schein von Fackeln (das Zwielicht stört ihn nicht). Seit 1.0 Beta
+     * 3 höchstens vier in der Gegend (32 Blöcke) und zwölf in der weiten Umgebung – auf den wenigen Bruchstücken drängten sich sonst
+     * bis zu sechzig um den Spieler.
+     */
     public static boolean checkDistortlingSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && (EntitySpawnReason.isSpawner(reason)
-                || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) < 8)
-                && checkMobSpawnRules(type, level, reason, pos, random);
+        return level.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(type, level, reason, pos, random)
+                && (EntitySpawnReason.isSpawner(reason) || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) < 8
+                        && io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, DistortlingEntity.class, pos, 32.0, 4, 12));
     }
 
     // ------------------------------------------------------------------ Geräusche

@@ -154,12 +154,16 @@ public class CrystalCrawlerEntity extends Monster {
         }
     }
 
-    /** Unter der Erde, in Schluchten und Höhlen – nicht im hellen Kunstlicht. */
+    /**
+     * Unter der Erde, in Schluchten und Höhlen – nicht im hellen Kunstlicht; seit 1.0 Beta 3 höchstens vier in der Gegend (32 Blöcke)
+     * und zwölf in der weiten Umgebung.
+     */
     public static boolean checkCrawlerSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
         return level.getDifficulty() != Difficulty.PEACEFUL && level.getBrightness(LightLayer.BLOCK, pos) < 7
-                && (EntitySpawnReason.isSpawner(reason) || !level.canSeeSky(pos) || pos.getY() < 50)
-                && checkMobSpawnRules(type, level, reason, pos, random);
+                && checkMobSpawnRules(type, level, reason, pos, random)
+                && (EntitySpawnReason.isSpawner(reason) || (!level.canSeeSky(pos) || pos.getY() < 50)
+                        && io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, CrystalCrawlerEntity.class, pos, 32.0, 4, 12));
     }
 
     // ------------------------------------------------------------------ Geräusche

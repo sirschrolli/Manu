@@ -194,12 +194,30 @@ public class VoidMawEntity extends Monster {
         }
     }
 
-    /** In der Leere frei schwebend über Höhe 20, nicht im Frieden. */
+    /**
+     * Höchstens so viele Leerenschlünde treiben von selbst nah beieinander ({@value #CROWD_RADIUS} Blöcke) und in der weiten Umgebung
+     * ({@link io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd#AREA_RADIUS}) – seit 1.0 Beta 3.
+     */
+    public static final int CROWD = 2;
+    public static final double CROWD_RADIUS = 48.0;
+    public static final int AREA = 4;
+
+    /**
+     * In der Leere frei schwebend über Höhe 20, nicht im Frieden. Seit 1.0 Beta 3 seltener: In der Luft gelingt fast jeder Versuch
+     * (anders als bei Wesen, die Boden brauchen) – darum zählt nur jeder dritte, und es treiben höchstens {@value #CROWD} nah beieinander
+     * und {@value #AREA} in der weiten Umgebung (vorher füllten sie im Sternennichts die ganze Monster-Obergrenze).
+     */
     public static boolean checkMawSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             RandomSource random) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && (EntitySpawnReason.isSpawner(reason) || pos.getY() > 20
-                && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())
-                && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) < 8);
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        if (EntitySpawnReason.isSpawner(reason)) {
+            return true;
+        }
+        return pos.getY() > 20 && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())
+                && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) < 8 && random.nextInt(3) == 0
+                && io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, VoidMawEntity.class, pos, CROWD_RADIUS, CROWD, AREA);
     }
 
     // ------------------------------------------------------------------ Geräusche

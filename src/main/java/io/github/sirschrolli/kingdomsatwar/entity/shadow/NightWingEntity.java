@@ -46,10 +46,28 @@ public class NightWingEntity extends Phantom {
         return data;
     }
 
-    /** Unter freiem Himmel, nicht im Frieden. */
+    /**
+     * Höchstens so viele Nachtschwingen kreisen von selbst nah beieinander ({@value #CROWD_RADIUS} Blöcke) und in der weiten Umgebung
+     * ({@link io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd#AREA_RADIUS}) – seit 1.0 Beta 3.
+     */
+    public static final int CROWD = 3;
+    public static final double CROWD_RADIUS = 40.0;
+    public static final int AREA = 6;
+
+    /**
+     * Unter freiem Himmel, nicht im Frieden. Seit 1.0 Beta 3 seltener: In der Luft gelingt fast jeder Versuch – darum zählt nur jeder
+     * dritte, und es kreisen höchstens {@value #CROWD} nah beieinander und {@value #AREA} in der weiten Umgebung.
+     */
     public static boolean checkNightWingSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && (EntitySpawnReason.isSpawner(reason) || level.canSeeSky(pos));
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        if (EntitySpawnReason.isSpawner(reason)) {
+            return true;
+        }
+        return level.canSeeSky(pos) && random.nextInt(3) == 0
+                && io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, NightWingEntity.class, pos, CROWD_RADIUS, CROWD, AREA);
     }
 
     /** Ihre eigene Stimme (seit 4.0.3): ein rauer Schrei und tiefe Flügelschläge; das Rauschen beim Kreisen bleibt das des Phantoms. */

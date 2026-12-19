@@ -322,11 +322,15 @@ public class ShardWardenEntity extends Monster {
 
     // ------------------------------------------------------------------ Laichen und Geräusche
 
-    /** Auf festem Boden in den Ruinen der Leere (selten von selbst, meist mit den Ruinen erzeugt). */
+    /**
+     * Auf festem Boden in den Ruinen der Leere (selten von selbst, meist mit den Ruinen erzeugt; seit 1.0 Beta 3 höchstens zwei in der
+     * Gegend und vier in der weiten Umgebung).
+     */
     public static boolean checkWardenSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
         return level.getDifficulty() != Difficulty.PEACEFUL && (EntitySpawnReason.isSpawner(reason)
-                || level.getBlockState(pos.below()).isSolid() && random.nextInt(3) == 0);
+                || level.getBlockState(pos.below()).isSolid() && random.nextInt(3) == 0
+                && io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, ShardWardenEntity.class, pos, 48.0, 2, 4));
     }
 
     /** Seit 4.0.0 hört man große Wesen weiter: den Splitterwächter auf gut 25 Blöcke. */

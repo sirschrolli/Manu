@@ -208,6 +208,7 @@ public final class ModGameTests {
     static {
         ShadowGameTests.init();   // meldet die Tests der Schattenwelt an
         VoidGameTests.init();     // meldet die Tests der Leere an
+        SpawnBalanceGameTests.init();   // seit 1.0 Beta 3: wie oft Wesen von selbst erscheinen
         SeaGameTests.init();      // meldet die Tests des Meeres an
         ReefGameTests.init();     // Meeresgrund, Versunkenes Atoll, Karkinos
         KrakenGameTests.init();   // seit 0.91: der Kraken und sein Schlund im Urmeer
@@ -406,6 +407,7 @@ public final class ModGameTests {
         }
         ShadowGameTests.register(event, environment);
         VoidGameTests.register(event, environment);
+        SpawnBalanceGameTests.register(event, environment);
         SeaGameTests.register(event, environment);
         ReefGameTests.register(event, environment);
         KrakenGameTests.register(event, environment);

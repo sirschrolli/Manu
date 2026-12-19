@@ -562,6 +562,8 @@ final class Showcase {
                         VoidShowcase.creatures(steps);
                     } else if (scene.equals("void_rift")) {
                         VoidShowcase.rift(steps);
+                    } else if (scene.equals("void_spawns")) {
+                        VoidShowcase.spawns(steps);
                     } else if (scene.equals("void") || scene.startsWith("void_")) {
                         VoidShowcase.views(steps, scene.equals("void") ? "" : scene.substring(5));
                     } else if (scene.startsWith("ambience_")) {

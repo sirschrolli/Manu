@@ -153,8 +153,10 @@ public class AnglerfishEntity extends Monster {
         if (EntitySpawnReason.isSpawner(reason)) {
             return level.getDifficulty() != Difficulty.PEACEFUL;
         }
+        // (seit 1.0 Beta 3 höchstens zwei in der Gegend und sechs in der weiten Umgebung – im Urmeer stand er allein in der Spawn-Liste)
         return level.getDifficulty() != Difficulty.PEACEFUL && pos.getY() <= level.getSeaLevel() - 20
-                && SeaCreatures.openWater(level, pos) && level.getRawBrightness(pos, 0) <= 5;
+                && SeaCreatures.openWater(level, pos) && level.getRawBrightness(pos, 0) <= 5
+                && io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, AnglerfishEntity.class, pos, 32.0, 2, 6);
     }
 
     @Override

@@ -159,11 +159,16 @@ public class ShadeStalkerEntity extends Monster {
         }
     }
 
-    /** Erscheint nur, wo kein helles Kunstlicht brennt (das Zwielicht selbst stört ihn nicht). */
+    /**
+     * Erscheint nur, wo kein helles Kunstlicht brennt (das Zwielicht selbst stört ihn nicht). Seit 1.0 Beta 3 höchstens vier in der
+     * Gegend (32 Blöcke) und zwölf in der weiten Umgebung – in der Schattenwelt stand er sonst fast allein in der Spawn-Liste und
+     * füllte alles.
+     */
     public static boolean checkStalkerSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
         return level.getDifficulty() != Difficulty.PEACEFUL && level.getBrightness(LightLayer.BLOCK, pos) < 7
-                && checkMobSpawnRules(type, level, reason, pos, random);
+                && checkMobSpawnRules(type, level, reason, pos, random) && (EntitySpawnReason.isSpawner(reason)
+                        || io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, ShadeStalkerEntity.class, pos, 32.0, 4, 12));
     }
 
     // ------------------------------------------------------------------ Geräusche (seit 4.0.4 eigene: Atmen und Wispern aus dem Dunkel)

@@ -123,14 +123,18 @@ public class ThornWightEntity extends Monster {
         }
     }
 
-    /** Nur in der Dornenwildnis – dort auch im Abendlicht (nicht auf Friedlich). */
+    /**
+     * Nur in der Dornenwildnis – dort auch im Abendlicht (nicht auf Friedlich); seit 1.0 Beta 3 höchstens drei in der Gegend
+     * (32 Blöcke) und acht in der weiten Umgebung.
+     */
     public static boolean checkWightSpawnRules(EntityType<? extends Monster> type, ServerLevelAccessor level, EntitySpawnReason reason,
             BlockPos pos, RandomSource random) {
         if (EntitySpawnReason.isSpawner(reason)) {
             return level.getDifficulty() != Difficulty.PEACEFUL;
         }
         return level.getDifficulty() != Difficulty.PEACEFUL && level.getBiome(pos).is(FaeBiomes.THORNWILD) && random.nextInt(2) == 0
-                && checkMobSpawnRules(type, level, reason, pos, random);
+                && checkMobSpawnRules(type, level, reason, pos, random)
+                && io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd.room(level, ThornWightEntity.class, pos, 32.0, 3, 8);
     }
 
     @Override
