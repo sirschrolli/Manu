@@ -334,9 +334,19 @@ final class HeroGameTests {
         }
         helper.assertValueEqual(HeroLevel.levelFor(Integer.MAX_VALUE / 2), HeroLevel.MAX_LEVEL, "höchste Heldenstufe");
         helper.assertValueEqual(HeroLevel.MAX_LEVEL, 1000, "höchste Heldenstufe (seit 3.8.0)");
-        helper.assertValueEqual(HeroLevel.total(HeroLevel.MAX_LEVEL), 20_913_566, "Heldenerfahrung für Stufe 1000 (wie bis 3.7 für 500)");
-        helper.assertValueEqual(HeroLevel.levelFor(1_171_566), 199, "die alte Legende (100) nach 3.8.0");
-        helper.assertValueEqual(HeroLevel.levelFor(4_307_066), 399, "der alte Unsterbliche (200) nach 3.8.0");
+        helper.assertValueEqual(HeroLevel.totalBefore(HeroLevel.MAX_LEVEL), 20_913_566, "Heldenerfahrung für Stufe 1000 bis 1.0 Beta 2");
+        // seit 1.0 Beta 3: je Stufe 100 mehr, alles anderthalbmal so viel – die erste Stufe kommt nicht mehr von selbst
+        helper.assertValueEqual(HeroLevel.total(HeroLevel.MAX_LEVEL), 31_520_199, "Heldenerfahrung für Stufe 1000 (seit 1.0 Beta 3)");
+        helper.assertValueEqual(HeroLevel.total(2), 170, "Heldenerfahrung für Stufe 2");
+        helper.assertTrue(HeroLevel.total(2) > HeroLevel.NEW_BIOME * 5 && HeroLevel.total(10) > 3_500 && HeroLevel.total(10) < 3_700,
+                "die ersten Stufen: " + HeroLevel.total(2) + " / " + HeroLevel.total(10));
+        for (int level = 2; level <= HeroLevel.MAX_LEVEL; level += 37) {
+            int before = HeroLevel.totalBefore(level);
+            helper.assertTrue(HeroLevel.total(level) >= before * 3 / 2 + 140, "Stufe " + level + " ist nicht teurer geworden");
+            helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.steeper(before)), level, "umgerechnet bleibt Stufe " + level);
+        }
+        helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.steeper(1_171_566)), 199, "die alte Legende (100) nach 3.8.0");
+        helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.steeper(4_307_066)), 399, "der alte Unsterbliche (200) nach 3.8.0");
         helper.assertTrue(HeroLevel.total(101) - HeroLevel.total(100) > 3_000, "eine Stufe um 100 ist zu schnell erreicht");
         // ein Punkt je Stufe
         helper.assertTrue(HeroLevel.pointsFor(1) == 0 && HeroLevel.pointsFor(2) == 1 && HeroLevel.pointsFor(40) == 39
@@ -358,7 +368,8 @@ final class HeroGameTests {
         legacyTag.putInt("experience", 3240);
         legacyTag.putInt("discoveries", 4);
         HeroLevel.Hero legacy = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, legacyTag).getOrThrow();
-        helper.assertValueEqual(legacy.experience(), HeroLevel.stretch(HeroLevel.migrate(3240)), "alter Held: Erfahrung auf die Kurve umgerechnet");
+        helper.assertValueEqual(legacy.experience(), HeroLevel.steeper(HeroLevel.stretch(HeroLevel.migrate(3240))),
+                "alter Held: Erfahrung auf die Kurve umgerechnet");
         helper.assertValueEqual(legacy.discoveries(), 4, "alter Held: Entdeckungen");
         net.minecraft.nbt.Tag saved = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, legacy).getOrThrow();
         helper.assertValueEqual(HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow().experience(),
@@ -374,8 +385,8 @@ final class HeroGameTests {
         }
         oldTag.put("skills", skillTag);
         HeroLevel.Hero oldHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, oldTag).getOrThrow();
-        helper.assertTrue(oldHero.experience() == 1_171_566 && oldHero.level() == 199 && oldHero.spent() == 0 && oldHero.discoveries() == 9
-                && oldHero.unspent() == 198, "Held von 3.7 nach dem Laden: " + oldHero);
+        helper.assertTrue(oldHero.experience() == HeroLevel.steeper(1_171_566) && oldHero.level() == 199 && oldHero.spent() == 0
+                && oldHero.discoveries() == 9 && oldHero.unspent() == 198, "Held von 3.7 nach dem Laden: " + oldHero);
         // seit 3.6.2: frei verteilte Talentpunkte von vor dem Talentbaum kommen beim Laden zurück
         net.minecraft.nbt.CompoundTag freeTag = new net.minecraft.nbt.CompoundTag();
         freeTag.putInt("experience", 1_171_566);
@@ -394,7 +405,7 @@ final class HeroGameTests {
                 "ein Held mit Talentbaum wird genau so geladen, wie er gespeichert wurde");
         // ein Held aus dem großen Talentbaum (3.8.0, Fassung 4): dieselbe Erfahrung, im riesigen Baum (3.9.0) alle Punkte zurück
         net.minecraft.nbt.CompoundTag greatTag = new net.minecraft.nbt.CompoundTag();
-        greatTag.putInt("experience", HeroLevel.total(300));
+        greatTag.putInt("experience", HeroLevel.totalBefore(300));
         greatTag.putInt("curve", 4);
         greatTag.putInt("discoveries", 7);
         net.minecraft.nbt.ListTag greatSkills = new net.minecraft.nbt.ListTag();
@@ -405,6 +416,17 @@ final class HeroGameTests {
         HeroLevel.Hero greatHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, greatTag).getOrThrow();
         helper.assertTrue(greatHero.experience() == HeroLevel.total(300) && greatHero.level() == 300 && greatHero.spent() == 0
                 && greatHero.discoveries() == 7 && greatHero.unspent() == 299, "Held aus dem großen Baum nach dem Laden: " + greatHero);
+        // ein Held von 1.0 Beta 2 (Fassung 5): dieselbe Stufe und derselbe Anteil des Wegs auf der steileren Kurve, die Punkte bleiben
+        int halfway = HeroLevel.totalBefore(120) + (HeroLevel.totalBefore(121) - HeroLevel.totalBefore(120)) / 2;
+        HeroLevel.Hero betaHero = HeroLevel.Hero.withTalents(halfway, List.of(12, 3), 9).with(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.CRITICAL, 2);
+        net.minecraft.nbt.CompoundTag betaTag = (net.minecraft.nbt.CompoundTag) HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, betaHero)
+                .getOrThrow();
+        betaTag.putInt("curve", 5);
+        HeroLevel.Hero betaLoaded = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, betaTag).getOrThrow();
+        float betaProgress = HeroLevel.progress(betaLoaded.experience());
+        helper.assertTrue(betaLoaded.level() == 120 && betaLoaded.skills().equals(betaHero.skills()) && betaLoaded.discoveries() == 9
+                && betaLoaded.experience() == HeroLevel.steeper(halfway) && betaProgress > 0.45f && betaProgress < 0.55f,
+                "Held von 1.0 Beta 2 nach dem Laden: " + betaLoaded + " (" + betaProgress + ")");
         helper.succeed();
     }
 

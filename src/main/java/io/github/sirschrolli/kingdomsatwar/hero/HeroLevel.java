@@ -61,6 +61,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * für jedes Biom, das er zum ersten Mal betritt, und für jede eroberte Burg. Damit steigt er seit 3.8.0 bis zur
  * <b>Heldenstufe {@value #MAX_LEVEL}</b> auf (bis 0.76: 100, bis 1.9: 200, bis 3.7: 500) – und Stufe 1000 braucht so viel Erfahrung wie
  * zuvor Stufe 500 (rund 21 Millionen): Die Stufen kommen doppelt so oft, wer schon unterwegs war, steht etwa auf der doppelten Stufe.
+ * Seit 1.0 Beta 3 ist der Weg steiler: Jede Stufe kostet {@value #STEP_BASE} Heldenerfahrung mehr, und alles zusammen anderthalbmal so
+ * viel ({@link #STEEPER}) – Stufe 2 nach 170 statt 13, Stufe 10 nach rund 3.600, Stufe 1000 nach rund 31,5 Millionen. Wer schon
+ * unterwegs war, behält seine Stufe und den Anteil des Wegs zur nächsten.
  *
  * <p>Seit 3.8.0 gibt jede Stufe genau einen <b>Talentpunkt</b> – sonst nichts. Alles, was früher die Stufe von selbst brachte, ist ein
  * Knoten im Talentbaum ({@link HeroSkill}): die Heldenkraft (Heldenherz, Heldenhand, Heldengeist, Heldenhaut), die acht Fähigkeiten, das
@@ -98,9 +101,16 @@ public final class HeroLevel {
     /**
      * Fassung der Stufenkurve in gespeicherten Helden (1: bis 0.60 – 40 · (L − 1)², 2: seit 0.61, 3: seit 1.9.1 bis Stufe 500, 4: seit
      * 3.8.0 bis Stufe 1000 – dieselbe Erfahrung, doppelt so viele Stufen, und der neue Baum; 5: seit 3.9.0 der riesige Baum mit acht
-     * Wegen – dieselbe Erfahrung, alle Punkte zurück).
+     * Wegen – dieselbe Erfahrung, alle Punkte zurück; 6: seit 1.0 Beta 3 der steilere Weg – dieselbe Stufe, derselbe Anteil des Wegs,
+     * die verteilten Punkte bleiben).
      */
-    public static final int CURVE_VERSION = 5;
+    public static final int CURVE_VERSION = 6;
+    /** Die Fassung mit dem riesigen Baum (3.9.0): Wer von davor kommt, bekommt beim Laden seine Punkte zurück. */
+    static final int HUGE_TREE_CURVE = 5;
+    /** Seit 1.0 Beta 3: so viel Heldenerfahrung kostet jede Stufe mehr (die ersten Stufen kamen fast von selbst) … */
+    public static final int STEP_BASE = 100;
+    /** … und so viel teurer ist danach der ganze Weg. */
+    public static final double STEEPER = 1.5;
     /** Neu verteilen: ein Drittel einer Silbermünze (3 Bronze) je verteiltem Punkt. */
     public static final int RESET_PER_POINT = 3;
     /** Heldenerfahrung für einen Sieg: die Hälfte der Lebenspunkte, Bosse doppelt, höchstens so viel. */
@@ -354,6 +364,10 @@ public final class HeroLevel {
         private static Hero load(int experience, java.util.Optional<List<Integer>> skills, List<Integer> oldTalents, int discoveries, int curve) {
             int xp = curve < 3 ? upgrade(curve, experience) : experience;
             if (curve < CURVE_VERSION) {
+                // der steilere Weg (1.0 Beta 3): dieselbe Stufe, derselbe Anteil des Wegs – die Punkte bleiben, wo sie sind
+                xp = steeper(xp);
+            }
+            if (curve < HUGE_TREE_CURVE) {
                 // der große Talentbaum (3.8.0): dieselbe Erfahrung, aber ein neuer Baum – alle Punkte zurück
                 // (seit 3.9.0 der riesige Talentbaum: wer schon im großen Baum war, bekommt die Punkte wieder zurück)
                 boolean spent = skills.map(list -> list.stream().anyMatch(p -> p > 0)).orElse(false) || oldTalents.stream().anyMatch(p -> p > 0);
@@ -517,23 +531,60 @@ public final class HeroLevel {
 
     /** Die Heldenerfahrung für jede Stufe (einmal berechnet; Index = Stufe, bis eine über der höchsten). */
     private static final int[] TOTALS = new int[MAX_LEVEL + 2];
+    /** Dasselbe bis 1.0 Beta 2 (Fassung 5 der Kurve) – zum Umrechnen gespeicherter Helden. */
+    private static final int[] TOTALS_BEFORE = new int[MAX_LEVEL + 2];
 
     static {
         for (int level = 2; level <= MAX_LEVEL + 1; level++) {
-            double old = 1.0 + (Math.min(level, MAX_LEVEL) - 1) * (double) (LEGACY_MAX_LEVEL - 1) / (MAX_LEVEL - 1);
-            TOTALS[level] = (int) Math.round(legacy(old));
+            int capped = Math.min(level, MAX_LEVEL);
+            double old = 1.0 + (capped - 1) * (double) (LEGACY_MAX_LEVEL - 1) / (MAX_LEVEL - 1);
+            TOTALS_BEFORE[level] = (int) Math.round(legacy(old));
+            TOTALS[level] = (int) Math.round(STEEPER * (TOTALS_BEFORE[level] + (double) STEP_BASE * (capped - 1)));
         }
     }
 
     /**
-     * Wie viel Heldenerfahrung man für diese Heldenstufe insgesamt braucht (Stufe 1: keine; Stufe 200: rund 1,17 Millionen; Stufe 1000:
-     * rund 21 Millionen) – seit 3.8.0 die Kurve bis 3.7, nur auf doppelt so viele Stufen verteilt.
+     * Wie viel Heldenerfahrung man für diese Heldenstufe insgesamt braucht (Stufe 1: keine; Stufe 2: 170; Stufe 10: rund 3.600; Stufe
+     * 1000: rund 31,5 Millionen) – seit 3.8.0 die Kurve bis 3.7 auf doppelt so viele Stufen verteilt, seit 1.0 Beta 3 je Stufe
+     * {@value #STEP_BASE} mehr und alles anderthalbmal so viel.
      */
     public static int total(int level) {
         if (level <= 1) {
             return 0;
         }
         return TOTALS[Math.min(level, MAX_LEVEL)];
+    }
+
+    /** Die Heldenerfahrung für diese Stufe bis 1.0 Beta 2 (Stufe 1000: 20.913.566). */
+    public static int totalBefore(int level) {
+        if (level <= 1) {
+            return 0;
+        }
+        return TOTALS_BEFORE[Math.min(level, MAX_LEVEL)];
+    }
+
+    /**
+     * Rechnet Heldenerfahrung der Kurve bis 1.0 Beta 2 auf die steilere um: dieselbe Stufe, derselbe Anteil des Wegs zur nächsten –
+     * niemand verliert eine Stufe (und keinen Talentpunkt), nur der weitere Weg wird länger.
+     */
+    public static int steeper(int experience) {
+        int low = 1;
+        int high = MAX_LEVEL;
+        while (low < high) {
+            int mid = (low + high + 1) >>> 1;
+            if (experience >= totalBefore(mid)) {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        if (low >= MAX_LEVEL) {
+            long over = Math.round((experience - (long) totalBefore(MAX_LEVEL)) * STEEPER);
+            return (int) Math.min(Integer.MAX_VALUE, total(MAX_LEVEL) + over);
+        }
+        int from = totalBefore(low);
+        double progress = Mth.clamp((experience - from) / (double) (totalBefore(low + 1) - from), 0.0, 1.0);
+        return total(low) + (int) Math.floor(progress * (total(low + 1) - total(low)));
     }
 
     /** Hinter der alten Legende: so viel teurer wird jede weitere alte Stufe. */
