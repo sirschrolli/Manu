@@ -136,8 +136,9 @@ public final class DesertWard {
     @SubscribeEvent
     static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
-        if (event.getPosition().isEmpty() || free(player) || event.getState().getBlock() instanceof BaseTorchBlock) {
-            return;
+        if (event.getPosition().isEmpty() || free(player) || event.getState().getBlock() instanceof BaseTorchBlock
+                || io.github.sirschrolli.kingdomsatwar.item.Blades.cutsWeb(player, event.getState())) {
+            return;   // (Spinnweben zerschneidet eine Klinge auch hier, seit 1.0 Beta 5)
         }
         if (DungeonTheme.of(player.level().dimension()) == DungeonTheme.TOMB || !player.level().isClientSide() && guards(player.level(),
                 event.getPosition().get())) {
@@ -148,7 +149,8 @@ public final class DesertWard {
     @SubscribeEvent
     static void onBreak(BreakBlockEvent event) {
         Player player = event.getPlayer();
-        if (player == null || player.level().isClientSide() || may(player, event.getPos(), event.getState())) {
+        if (player == null || player.level().isClientSide() || may(player, event.getPos(), event.getState())
+                || io.github.sirschrolli.kingdomsatwar.item.Blades.cutsWeb(player, event.getState())) {
             return;
         }
         event.setCanceled(true);

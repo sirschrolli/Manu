@@ -8,6 +8,11 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 5 – Wünsche aus dem Test.** Ein abgebauter **Monster-Spawner** bringt jetzt **1.000 Heldenerfahrung**. Alles mit
+> Klinge – Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen – zerschneidet **Spinnweben** und **Sternenspinnweben** schnell und
+> mit Faden, auch in Dungeons, wo man sonst nichts abbauen darf. Und ein **Wolf** braucht **5 bis 10 Knochen**: Jeder Knochen
+> zählt, beim letzten ist er zahm.
+>
 > **1.0 Beta 4 – Kleinode.** Beim Testen gewünscht: Am Ende der Stränge im Talentbaum sollen auch coole Fähigkeiten warten. Jetzt
 > trägt jeder der zwanzig Äste am Ende seines längsten Seitenstrangs ein **Kleinod** – eine sechseckige Fassung mit einem Edelstein
 > in der Farbe des Asts, ein Punkt ab Stufe 300 bis 550 –, und jedes ist eine Fähigkeit, die **von selbst** wirkt: Der Waldläufer
@@ -997,6 +1002,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Wünsche aus dem Test** (seit 1.0 Beta 5): ein abgebauter Monster-Spawner bringt 1.000 Heldenerfahrung (nicht im Kreativmodus; Erz und Spawner zählen erst, wenn der Block wirklich fällt); alles mit Klinge (28: die Schwerter von Minecraft, dazu Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen der Mod) zerschneidet Spinnweben und Sternenspinnweben so schnell wie ein Schwert und gibt Faden – auch im Bauverbot von Dungeons, Kampfdimensionen, Sphäre, Spiegelreich, Sandgrab und Labyrinth; ein Wolf braucht 5 bis 10 Knochen (jeder zählt, gespeichert) | ✅ fertig |
 | **Kleinode** (seit 1.0 Beta 4): am Ende des längsten Seitenstrangs jedes der zwanzig Äste ein Kleinod (sechseckige Fassung mit einem Edelstein in der Farbe des Asts, drei kreisende Funken; ein Punkt ab Stufe 300 bis 550) – eine Fähigkeit, die von selbst wirkt: Schattentanz, Hinrichtung, Unerschütterlich, Runenmal, Sturmstoß, Zauberecho, Sternenkranz, Glückstreffer, Unheilswolke, Spiegelbann, Ambossschlag, Felsbrecher, Neues Grün, Pfefferwolke, Sturmritt, Goldene Ernte, Wurzelgriff, Sog der Tiefe, Unzertrennlich, Jagdfieber; gefeiert wie eine Krone, im Hinweis zum Ast und im Kronenzähler; ein Ast ist erst mit seinem Kleinod vollendet (378 Knoten) | ✅ fertig |
 | **Seltener und steiler** (seit 1.0 Beta 3): Obergrenzen fürs Erscheinen von selbst – nah beieinander und in der weiten Umgebung (256 Blöcke): Leerenschlund 2/4 (dazu nur jeder dritte Versuch und weniger Gewicht neben den Zerrlingen), Nachtschwinge 3/6, Zerrling, Schattenpirscher und Kristallkriecher 4/12, Dornwicht 3/8, Anglerfisch 2/6, Splitterwächter 2/4; Spawner, Spawn-Eier und Beschwörungen wie bisher; ein Test liest alle 136 Biome so, wie das Spiel sie benutzt, und erlaubt nur Wesen mit Obergrenze, frei in der Luft zu erscheinen; der Heldenweg steiler: jede Stufe 100 Heldenerfahrung mehr und alles anderthalbmal so teuer (Stufe 2 bei 170, Stufe 10 bei 3.629, Stufe 1000 bei 31.520.199), Helden aus älteren Spielständen behalten Stufe, Fortschritt und Punkte | ✅ fertig |
 | **Spinnen wie echte** (seit 1.0 Beta 2): alle Spinnen der Mod naturgetreu auf einem gemeinsamen Spinnen-Skelett (Kopfbrust mit Augenhügel, Kieferklauen und Tastern, Hinterleib am Stiel mit Spinnwarzen, acht Beine aus Schenkel, Schiene und Fuß, die Knie über dem Rücken) – die Spinnen über Tage nach echten Arten (Wald: Wolfsspinne, Wüste: blonde Vogelspinne, Dschungel: Rotknie-Vogelspinne, Schnee: helle Wolfsspinne), die Höhlenspinne als Höhlenkreuzspinne mit sehr langen Beinen, Brutmutter, Eisspinne (Eiskristalle, Frostfarne), Spinnling, Netzweberin (Seidenballen, Faden), Spinnenritter und Spinnenkönigin (Krone aus Dornen, Gift an den Klauen); echter Wechselschritt (zwei Vierergruppen mit einer Welle von vorn nach hinten), tastende Taster, atmender Hinterleib, ab und zu ein zuckendes Bein; die Wand hinauf aufgerichtet, Drohgebärde mit erhobenen Vorderbeinen, Sprung mit gespreizten Beinen, Biss mit den Klauen, im Tod auf dem Rücken mit eingekrümmten Beinen; Augen, die nachts schwach leuchten; Arachnophobie-Modus für alle Spinnen: jede wird zum Moosling mit eigenem Zeichen (Frost-Moosling mit Eiskristallen, winziger Moossprössling, Seidenmoos mit Strickmütze, ein kleiner Ritter mit Lanze und Blattschild obenauf, königsvioletter Moosling mit Goldkrone, Sternen-Mooslinge mit Kristallen der Leere); Mooslinge hüpfen und watscheln, atmen und kippen im Tod auf die Seite | ✅ fertig |
@@ -1123,6 +1129,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Wünsche aus dem Test (1.0 Beta 5): ein Spawner im verfallenen Verlies, abgebaut mit +1.000 Heldenerfahrung; ein Gang voller Spinnweben und Sternenspinnweben, mit der Gruftklinge durchschnitten; ein Wolf, erst Rauch, dann Herzen](docs/bilder/wuensche_1_0_beta5.jpg)
 
 ![Kleinode (1.0 Beta 4): der Talentbaum mit den zwanzig Kleinoden am Ende der Seitenstränge, ein Kleinod nah und im Hinweis; Schattentanz, Sternenkranz, Runenmal, Sturmstoß, Felsbrecher und Neues Grün in der Welt](docs/bilder/kleinode_1_0_beta4.jpg)
 
@@ -1385,6 +1393,32 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 5: Wünsche aus dem Test
+
+**Beim Testen gewünscht:** „Wenn man Spawner abbaut, soll man 1000 XP für den Skill Tree bekommen, und mit allen Schwertern der Mod
+soll man auch Spinnenweben abbauen können“ – und „Wölfe sollen auch zwischen 5–10 Knochen brauchen, um gezähmt zu werden“. Auf
+Nachfrage: nur Monster-Spawner; Spinnweben überall – in der Oberwelt, in Dungeons und die Sternenspinnweben der Leere; und alles
+mit Klinge zählt.
+
+**Spawner.** Wer einen **Monster-Spawner** abbaut (die Käfige mit dem drehenden Monster in Verliesen, Minen und Bauwerken),
+bekommt **1.000 Heldenerfahrung** – oben bei der Heldenstufe erscheint „+1.000“. Im Kreativmodus gibt es nichts, und Prüfungs-Spawner
+zählen nicht. Aufheben lässt sich ein Spawner nicht, also auch nicht immer wieder setzen. Nebenbei: Erz und Spawner bringen ihre
+Heldenerfahrung jetzt erst, wenn der Block wirklich abgebaut ist – wo ein Bauverbot gilt (Dungeons, Stadt, Bann), gibt es auch
+keine Erfahrung mehr für einen Block, der stehen bleibt.
+
+**Klingen gegen Spinnweben.** Alles mit Klinge – die Schwerter von Minecraft und aus der Mod Stahl-, Draconium-, Nachtstahl-,
+Abyssit- und Mithrilschwert, Abyssit-Großschwert, Mondsilber-, Meteor-, Krallen-, Glutzahn-, Gruft- und Phasenklinge,
+Minutenzeiger, Entermesser, Chepesch, Nachtstahl- und Gezeitendolch, Giftzahn, Wurfmesser, Grabsichel und Seelensense –
+zerschneidet **Spinnweben** und **Sternenspinnweben** so schnell, wie ein Schwert eine Spinnwebe zerschneidet, und es fällt der
+**Faden**. Das gilt auch dort, wo man sonst nichts abbauen darf: in den **Dungeons**, den Kampfdimensionen der Bosse, der Sphäre,
+dem Spiegelreich, im Sandgrab und im Labyrinth. Hämmer, Keulen, Speere und Stäbe sind keine Klingen.
+
+**Wölfe zähmen.** Bisher wurde ein Wolf mit jedem Knochen mit einem Drittel Glück zahm. Jetzt braucht jeder Wolf **5 bis 10
+Knochen** (zufällig, für jeden Wolf anders): Jeder Knochen zählt – erst steigt Rauch auf, beim letzten Knochen Herzen, und er setzt
+sich. Wie viele er schon bekam, merkt er sich auch über Speichern und Laden hinweg.
+
+Vier neue Tests prüfen Spawner, alle 28 Klingen, das Bauverbot und die Wölfe.
 
 ### Neu in 1.0 Beta 4: Kleinode
 
@@ -10059,8 +10093,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    damit alles, was in die Mod soll: Die **1.0 Beta** ist da, es kommen keine neuen Inhalte mehr dazu. Seit der
    **1.0 Beta 2** (beim Testen gewünscht) sind alle Spinnen naturgetreu, und im Arachnophobie-Modus wird jede zum Moosling; seit
    der **1.0 Beta 3** erscheinen Leerenschlund und alle, die eine Gegend allein füllten, seltener, und der Heldenweg ist steiler;
-   seit der **1.0 Beta 4** wartet am Ende des längsten Seitenstrangs jedes Asts im Talentbaum ein Kleinod.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 4: 243 Punkte in 14 Bereichen); was nicht passt, wird
+   seit der **1.0 Beta 4** wartet am Ende des längsten Seitenstrangs jedes Asts im Talentbaum ein Kleinod; seit der
+   **1.0 Beta 5** bringen Spawner Heldenerfahrung, Klingen zerschneiden Spinnweben, und Wölfe wollen 5 bis 10 Knochen.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 5: 246 Punkte in 14 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

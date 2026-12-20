@@ -2686,3 +2686,54 @@ beide bestehen allein (je 1 von 1) und haben mit den Kleinoden nichts zu tun. JA
 mit neuen Prüfungen: `HeroJewels` und `JewelGameTests`, die fünf neuen Bilder des Baums, die zwanzig Kleinode in `HeroSkill` mit Namen
 und Beschreibung auf Deutsch und Englisch, die Texte im Fenster, die Haken in `HeroSkills`, `HeroLevel`, `AetheritStaffItem` und
 `TalentTreeScreen`), check20 13 wie bisher, Server bereit nach 11,2 s, Lautheit: nichts anzugleichen.
+
+## Wünsche aus dem Test (1.0 Beta 5)
+
+**Version:** `mod_version=1.0-beta5`. Beim Testen gewünscht: „Wenn man spawner abbaut soll man 1000 xp für den skill tree bekommen
+und mit allen Schwertern der Mod soll man auch spinnenweben abbauen können“ und „Wölfe sollen auch zwischen 5-10 Knochen brauchen um
+gezähmt zu werden“. Auf Nachfrage: nur Monster-Spawner; Spinnweben in der Oberwelt, in Dungeons und die Sternenspinnweben; alles mit
+Klinge zählt.
+
+**Spawner** (`hero/HeroLevel`): `onBreak` gibt für `minecraft:spawner` `SPAWNER_EXPERIENCE` (1.000) über `award` (im Dungeon mit
+Manuels Faktor), nicht mit `hasInfiniteMaterials`. Der Haken läuft jetzt mit `EventPriority.LOWEST`: Ein abgebrochener Abbau
+(Bauverbot in Dungeon, Stadt, Bann) erreicht ihn nicht mehr – vorher gab es Erz-Erfahrung auch für Blöcke, die stehen blieben.
+Prüfungs-Spawner zählen nicht.
+
+**Klingen gegen Spinnweben** (`item/Blades`): `#kingdomsatwar:blades` (Datagen, `ModItemTagsProvider.BLADES`: die sieben Schwerter
+von Minecraft und 21 der Mod – Stahl-, Draconium-, Nachtstahl-, Abyssit- und Mithrilschwert, Abyssit-Großschwert, Mondsilber-,
+Meteor-, Krallen-, Glutzahn-, Gruft- und Phasenklinge, Minutenzeiger, Entermesser, Chepesch, Nachtstahl- und Gezeitendolch, Giftzahn,
+Wurfmesser, Grabsichel, Seelensense; nicht Hämmer, Keulen, Speere, Stäbe, Haken) und `#kingdomsatwar:webs` (Spinnwebe und
+Sternenspinnwebe). `cutsWeb(entity, state)`: Spieler mit einer Klinge in der Haupthand an einem Netz. `PlayerEvent.BreakSpeed`
+(niedrige Priorität) hebt die Geschwindigkeit auf die eines Schwerts an einer Spinnwebe (15) – geteilt durch das, was das Werkzeug
+selbst schafft, damit Eile, Wasser und Sprung wie sonst zählen; `PlayerEvent.HarvestCheck` lässt den Faden fallen (Spinnweben
+brauchen sonst das richtige Werkzeug). Die Bauverbote fragen `cutsWeb` zuerst: `MageArena.refusesBreak(entity, dimension, state)`
+(Dungeons, Kampfdimensionen der Bosse, Sphäre, Spiegelreich – für Abbau und Abbaugeschwindigkeit), `DesertWard` (Sandgrab) und
+`LabyrinthWard`. Mit den Schwertern von Minecraft ging die Spinnwebe vorher schon, die Sternenspinnwebe (in `#sword_efficient`) aber
+nur mit 1,5; Klingen der Mod ohne Schwert-Regel (etwa die Phasenklinge) schafften beides nur wie mit der Hand.
+
+**Wölfe** (`entity/creature/wild/WildWolf`): `mobInteract` fängt den Knochen eines wilden, nicht wütenden Wolfs auf dem Server ab: beim
+ersten Knochen würfelt der Wolf `MIN_BONES`…`MAX_BONES` (5…10), jeder Knochen zählt (`bonesFed`), beim letzten
+`EventHooks.onAnimalTame`, zahm, sitzt, Herzen (Ereignis 7) – davor Rauch (6). `BonesNeeded`/`BonesFed` werden gespeichert. (Vanilla:
+jeder Knochen mit einem Drittel Glück.)
+
+**Holzfäller-Bürger:** geprüft, weil Gras in 26.3 nicht mehr zu `#dirt` gehört – Bäume aus der Welt und aus Setzlingen stehen auf
+Erde (`TreeFeature` legt sie unter den Stamm), der Holzfäller findet sie wie bisher (`town_lumberjack`).
+
+**Tests** (`gametest/WishGameTests`, vier): `wish_spawner` (+1.000 mit der Spitzhacke, Stein nichts, im Kreativmodus nichts),
+`wish_blades` (alle 21 Klingen der Mod und die Schwerter von Minecraft im Tag, Hammer, Keule, Hellebarde, Speer und Hirtenstab nicht;
+jede Klinge mindestens 15 an Spinnwebe und Sternenspinnwebe; der Stock nicht; Phasenklinge und Grabsichel bekommen beim Abbauen den
+Faden), `wish_ban` (die Regel des Bauverbots für Gruft, Spiegelreich und Sphäre – die Welten selbst gibt es auf dem Testserver nicht)
+und `wish_wolf` (acht Wölfe: keiner vor dem fünften Knochen, jeder spätestens nach dem zehnten zahm, nicht alle gleich; gespeichert und
+geladen bleiben zwei Knochen gezählt).
+
+**Vorführung** `wuensche` (`WishShowcase`): ein Spawner in einem verfallenen Verlies, vorher und abgebaut (mit der Leiste: „+1.000“
+bei der Heldenstufe), ein Gang voller Spinnweben und Sternenspinnweben, mit der Gruftklinge durchschnitten (die Hand zeichnet das Spiel
+nur mit der Leiste – deshalb dort mit), ein Wolf mit Rauch und mit Herzen.
+
+**Prüfliste:** 246 Punkte – dazu „Spawner bringen Heldenerfahrung“ (Start und Held), „Wölfe zähmen“ (Tiere) und „Klingen gegen
+Spinnweben“ (Ausrüstung).
+
+**Bildtafel:** `docs/bilder/wuensche_1_0_beta5.jpg`.
+
+**Prüfung:** alle 1208 Tests (`star_stone` einmal nicht – ein Sternsplitter rollte aus dem Feld; allein bestanden), check20 13 wie
+bisher, Server bereit nach 6,1 s, Lautheit: nichts anzugleichen.

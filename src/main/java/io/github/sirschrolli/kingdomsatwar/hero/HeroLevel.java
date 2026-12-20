@@ -118,6 +118,8 @@ public final class HeroLevel {
     public static final int MAX_KILL = 500;
     /** So viel bekommt der Held, wenn seine Soldaten oder gezähmten Wesen siegen. */
     public static final float FOLLOWER_SHARE = 0.25f;
+    /** So viel Heldenerfahrung bringt ein abgebauter Monster-Spawner (seit 1.0 Beta 5, beim Testen gewünscht). */
+    public static final int SPAWNER_EXPERIENCE = 1000;
     /** Für ein neues Biom und für eine eroberte Burg. */
     public static final int NEW_BIOME = 20;
     public static final int CONQUEST = 500;
@@ -928,9 +930,18 @@ public final class HeroLevel {
         }
     }
 
-    @SubscribeEvent
+    /**
+     * Abgebaut: Erz und Spawner bringen Heldenerfahrung. Als Letztes (seit 1.0 Beta 5) – was ein Bauverbot (Dungeon, Stadt, Bann)
+     * abbricht, kommt hier gar nicht erst an, sonst gäbe es die Erfahrung für einen Block, der stehen bleibt.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     static void onBreak(BreakBlockEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player) || player.hasInfiniteMaterials()) {
+            return;
+        }
+        // ein Monster-Spawner (seit 1.0 Beta 5): viel Heldenerfahrung – aufheben lässt er sich nicht, also auch nicht wieder setzen
+        if (event.getState().is(net.minecraft.world.level.block.Blocks.SPAWNER)) {
+            award(player, SPAWNER_EXPERIENCE);
             return;
         }
         int experience = oreExperience(event.getState());

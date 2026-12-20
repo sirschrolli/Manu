@@ -26,6 +26,12 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * Gegenstands-Tags. Viele werden aus den Block-Tags übernommen (Treppen, Erze, Speicherblöcke ...).
  */
 public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
+    /** Die Klingen der Mod (seit 1.0 Beta 5, {@link ModTags.Items#BLADES}). */
+    public static final String[] BLADES = {"steel_sword", "draconium_sword", "nightsteel_sword", "abyssite_sword", "mithril_sword",
+            "abyssite_greatsword", "moonsilver_blade", "meteor_blade", "claw_blade", "ember_fang_blade", "crypt_blade", "phase_blade",
+            "minute_hand", "cutlass", "khopesh", "nightsteel_dagger", "tide_dagger", "venom_fang", "throwing_knife", "grave_sickle",
+            "soul_scythe"};
+
     public ModItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
             CompletableFuture<TagsProvider.TagLookup<Block>> blockTags) {
         super(output, lookupProvider, blockTags, KingdomsAtWar.MODID);
@@ -165,6 +171,17 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         ModItems.DRAGON_SCALES.forEach((type, scale) -> add(ModTags.Items.scaleArmorRepair(type), scale));
 
         add(ItemTags.SWORDS, ModItems.STEEL_SWORD, ModItems.DRACONIUM_SWORD);
+        // Klingen gegen Spinnweben (seit 1.0 Beta 5, beim Testen gewünscht): alles mit Klinge – die Schwerter von Minecraft, dazu
+        // Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen der Mod (nicht Hämmer, Keulen, Speere, Stäbe und Haken)
+        TagAppender<Item> blades = tag(ModTags.Items.BLADES);
+        for (String sword : new String[] {"wooden_sword", "stone_sword", "copper_sword", "iron_sword", "golden_sword", "diamond_sword",
+                "netherite_sword"}) {
+            blades.add(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.Identifier.withDefaultNamespace(sword)));
+        }
+        for (String blade : BLADES) {
+            blades.add(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, KingdomsAtWar.id(blade)));
+        }
         add(ItemTags.PICKAXES, ModItems.STEEL_PICKAXE);
         add(ItemTags.AXES, ModItems.STEEL_AXE, ModItems.DRACONIUM_AXE);
         add(ItemTags.AXES, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS);

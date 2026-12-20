@@ -134,6 +134,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.LEAVES, ModBlocks.ANCIENT_LEAVES);
         add(BlockTags.MINEABLE_WITH_HOE, ModBlocks.ANCIENT_LEAVES, ModBlocks.GLOWING_MOSS);
         add(BlockTags.SWORD_EFFICIENT, ModBlocks.ANCIENT_LEAVES, ModBlocks.BRAMBLE, ModBlocks.GLOWCAP);
+        // Spinnweben, die eine Klinge zerschneidet (seit 1.0 Beta 5)
+        tag(ModTags.Blocks.WEBS).add(vanilla(net.minecraft.world.level.block.Blocks.COBWEB),
+                io.github.sirschrolli.kingdomsatwar.registry.StarWeaver.STAR_WEB.key());
         add(BlockTags.SUPPORTS_VEGETATION, ModBlocks.GLOWING_MOSS);
         add(BlockTags.MOSS_BLOCKS, ModBlocks.GLOWING_MOSS);
 

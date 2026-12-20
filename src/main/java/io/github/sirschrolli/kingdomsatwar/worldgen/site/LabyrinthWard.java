@@ -202,8 +202,9 @@ public final class LabyrinthWard {
     @SubscribeEvent
     static void onBreak(BreakBlockEvent event) {
         Player player = event.getPlayer();
-        if (player == null || player.level().isClientSide() || mayBreak(player, event.getPos(), event.getState())) {
-            return;
+        if (player == null || player.level().isClientSide() || mayBreak(player, event.getPos(), event.getState())
+                || io.github.sirschrolli.kingdomsatwar.item.Blades.cutsWeb(player, event.getState())) {
+            return;   // (Spinnweben zerschneidet eine Klinge auch hier, seit 1.0 Beta 5)
         }
         event.setCanceled(true);
         event.setNotifyClient(true);

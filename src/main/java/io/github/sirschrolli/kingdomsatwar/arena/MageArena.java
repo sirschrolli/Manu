@@ -503,7 +503,7 @@ public final class MageArena {
 
     @SubscribeEvent
     static void onBreak(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
-        if (forbidden(event.getPlayer(), event.getLevel())) {
+        if (event.getLevel() instanceof Level level && refusesBreak(event.getPlayer(), level.dimension(), event.getState())) {
             event.setCanceled(true);
             refuse(event.getPlayer());
         }
@@ -511,9 +511,14 @@ public final class MageArena {
 
     @SubscribeEvent
     static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-        if (forbidden(event.getEntity(), event.getEntity().level())) {
+        if (refusesBreak(event.getEntity(), event.getEntity().level().dimension(), event.getState())) {
             event.setCanceled(true);
         }
+    }
+
+    /** Hält das Bauverbot diesen Abbau auf? Spinnweben zerschneidet eine Klinge trotzdem (seit 1.0 Beta 5, beim Testen gewünscht). */
+    public static boolean refusesBreak(@Nullable Entity entity, ResourceKey<Level> dimension, net.minecraft.world.level.block.state.BlockState state) {
+        return forbidden(entity, dimension) && !io.github.sirschrolli.kingdomsatwar.item.Blades.cutsWeb(entity, state);
     }
 
     /** Nichts auf Blöcke setzen: keine Blöcke, kein Wasser, kein Feuer, keine Wesen aus Eiern. */

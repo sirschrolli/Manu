@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.Block;
 public final class ModTags {
     public static final class Blocks {
         public static final TagKey<Block> DRAGON_EGGS = mod("dragon_eggs");
+        /** Spinnweben, die eine Klinge zerschneidet (seit 1.0 Beta 5): die von Minecraft und die Sternenspinnweben. */
+        public static final TagKey<Block> WEBS = mod("webs");
         /** Natürlicher Boden der eigenen Biome (Vulkangestein, Asche, Reifstein, Torf …): darauf dürfen Bäume und Felsen stehen. */
         public static final TagKey<Block> NATURAL_GROUND = mod("natural_ground");
         /** Stämme und Holz der Schattenbäume (für die Bretter). */
@@ -334,6 +336,11 @@ public final class ModTags {
     }
 
     public static final class Items {
+        /**
+         * Alles mit Klinge (seit 1.0 Beta 5): die Schwerter von Minecraft, dazu Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen der
+         * Mod – sie zerschneiden Spinnweben ({@link io.github.sirschrolli.kingdomsatwar.item.Blades}).
+         */
+        public static final TagKey<Item> BLADES = mod("blades");
         public static final TagKey<Item> STEEL_TOOL_MATERIALS = mod("steel_tool_materials");
         public static final TagKey<Item> DRACONIUM_TOOL_MATERIALS = mod("draconium_tool_materials");
         public static final TagKey<Item> REPAIRS_STEEL_ARMOR = mod("repairs_steel_armor");
