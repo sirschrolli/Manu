@@ -466,6 +466,8 @@ final class Showcase {
                         WishShowcase.wishes(steps);
                     } else if (scene.equals("spaet")) {
                         LateShowcase.late(steps);
+                    } else if (scene.equals("legende")) {
+                        LegendShowcase.legend(steps);
                     } else if (scene.equals("taste_k")) {
                         KeyTreeShowcase.keyTree(steps);
                     } else if (scene.equals("verflucht")) {

@@ -67,6 +67,13 @@ public final class Achievements {
         if (hero.rank(HeroSkill.IMMORTAL) > 0) {
             grant(player, "hero/immortal");
         }
+        // seit 1.0 Beta 7: die Legende in der Mitte
+        if (hero.rank(HeroSkill.LEGEND) > 0) {
+            grant(player, "hero/legend");
+        }
+        if (hero.rank(HeroSkill.LEGEND) >= HeroSkill.LEGEND.max()) {
+            grant(player, "hero/living_legend");
+        }
         int crowns = 0;
         for (HeroSkill skill : HeroSkill.values()) {
             if (skill.mastery() && hero.rank(skill) >= skill.max()) {

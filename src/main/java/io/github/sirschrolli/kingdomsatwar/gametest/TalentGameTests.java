@@ -135,6 +135,13 @@ final class TalentGameTests {
         for (HeroSkill skill : HeroSkill.values()) {
             HeroSkill parent = skill.parent();
             HeroSkill.Branch branch = skill.branch();
+            if (skill.legend()) {
+                // die Legende (seit 1.0 Beta 7): in der Mitte (Stufe 0), ohne Vorgänger, ab Stufe 800, 200 Punkte – die einzige
+                helper.assertTrue(skill == HeroSkill.LEGEND && parent == null && skill.depth() == 0 && skill.side() == 0 && skill.level() == 800
+                        && skill.max() == 200 && branch.trunk(), "Legende: " + skill);
+                helper.assertTrue(places.add("legend"), "zwei Legenden");
+                continue;
+            }
             helper.assertTrue(skill.depth() >= 1 && skill.depth() <= (branch.trunk() ? 3 : 10) && Math.abs(skill.side()) <= columns(skill),
                     skill + " steht außerhalb des Baums");
             helper.assertTrue(skill.level() >= 1 && skill.level() < HeroLevel.MAX_LEVEL, skill + " öffnet sich nie");
@@ -227,7 +234,9 @@ final class TalentGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         try {
             player.setGameMode(GameType.SURVIVAL);
-            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(200), List.of(), 0));
+            // (seit 1.0 Beta 7 öffnen sich die Meisterschaften erst ab Stufe 300)
+            int level = HeroSkill.VITALITY_MASTERY.level();
+            HeroLevel.set(player, new HeroLevel.Hero(HeroLevel.total(level), List.of(), 0));
             helper.assertTrue("locked".equals(HeroLevel.blocked(HeroLevel.of(player), HeroSkill.TOUGHNESS)), "Zähigkeit ist ohne Lebenskraft offen");
             helper.assertTrue(!HeroLevel.spend(player, HeroSkill.VITALITY), "Lebenskraft vor dem Stamm des Kampfes");
             helper.assertTrue(!HeroLevel.spend(player, HeroSkill.COMBAT_2), "der Stamm überspringt seinen Anfang");
@@ -274,7 +283,7 @@ final class TalentGameTests {
             helper.assertValueEqual(lore, HeroSkill.RUNE_LORE.max(), "Punkte in der Runenkunde");
             // verteilt und frei ergeben alle Punkte der Stufe
             hero = HeroLevel.of(player);
-            helper.assertValueEqual(hero.spent() + hero.unspent(), HeroLevel.pointsFor(200), "Verteilt und frei ergeben nicht alle Punkte");
+            helper.assertValueEqual(hero.spent() + hero.unspent(), HeroLevel.pointsFor(level), "Verteilt und frei ergeben nicht alle Punkte");
             helper.assertTrue(hero.valid(), "Der Baum ist nach dem Verteilen nicht in Ordnung");
             // neu verteilen (die Kosten zahlt der Spieler im Kreativmodus nicht – hier mit Geld)
             player.getInventory().add(new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.GOLD_COIN.get(), 9));

@@ -2791,3 +2791,51 @@ bleibt er stehen).
 
 **Prüfung:** alle 1212 Tests (`volcano_site` einmal nicht – bekannt wacklig, allein bestanden; der Krieger im Test: Stufe 240
 +7,4, Stufe 800 +29,2), check20 13 wie bisher, Server bereit nach 5,7 s, Lautheit: nichts anzugleichen.
+
+## Richtig stark ab 800 (1.0 Beta 7)
+
+**Version:** `mod_version=1.0-beta7`. Beim Testen gewünscht: „Mache allgemein, dass man richtig stark ist, wenn man über Stufe 800
+ist, beim Talentbaum.“ (Antwort auf die Frage, ob die Magie auch so gestaffelt werden soll.) Auf Nachfrage: „Alle Wege“ gestaffelt wie
+der Kampf, und ab 800 ein „Legendenknoten“ in der Mitte – nicht die Großmeisterschaften voll und nicht die Kronen stärker.
+
+**Staffelung** (`hero/HeroSkill`, nur Stufen): alle Meisterschaften (Stufe 1 der Knoten) 1 → 300, `HERO_HEART` 150, `HERO_HIDE` und
+`HERO_SPIRIT` 200 → 500, alle Großmeisterschaften 350 → 800; die Nachfolger folgen (`tree_rules`), zusammen 45 Knoten: im
+Waldläufer `FEATHERFALL`, `R_SPEED_1`, `STALKER`, `R_SNEAK` → 300 und `SHADOW_DANCE` → 800; im Wächter `STEADFAST`, `G_HP_1`,
+`G_TOUGH_1`, `BULWARK`, `G_SHIELD` → 300 und `G_KNOCK_1`, `G_ARMOR_2`, `G_TOUGH_2` → 500; in der Mystik `WELLSPRING`, `Y_MANA_1` →
+300, `MANA_SHIELD` → 500, `Y_MANA_2` → 800; `TREASURE_HUNTER`, `F_LUCK_1`, `B_DEEP`, `B_SPIDER`, `O_EDGE_1`, `A_SPEED_1`,
+`TREASURE_ANGLER` → 300. Die Reihenfolge der Fähigkeiten bleibt (keine liegt hinter einer Meisterschaft).
+
+**Die Legende** (`HeroSkill.LEGEND`, als letzter Knoten angehängt – die gespeicherten Ränge bleiben): `Branch.TRUNK_COMBAT`, Stufe 0
+im Ast, kein Vorgänger, 200 Punkte, ab 800, Art 5 (`legend()`), Farbe `LEGEND_COLOR`. Sie gehört zu keinem Weg: `Hero.points(Branch)`,
+`points(Arm)`, `withTrunk`, die Karten der Wege im Charakterfenster und das Pulsieren der Gabelungen lassen sie aus.
+`HeroSkill.legendRoom(level)` = Stufe − 799, höchstens 200: `HeroLevel.blocked` sagt darüber „room“, `Hero.valid()` prüft es mit
+(zu viel darin – etwa nach `/kaw hero level` nach unten – gibt `settle` beim Einloggen alles zurück). Wirkung: `HeroLevel.legend(hero)`
+= 0,005 je Punkt; `apply` setzt `hero_legend_health` (`ADD_MULTIPLIED_TOTAL` auf das Leben), `HeroSkills.attack` hebt jeden Treffer,
+dessen Urheber der Held ist (Hieb, Pfeil, Zauber), nach den Lagen und vor Kleinoden und Wuchtschlag. Das Charakterfenster rechnet den
+Schaden mit und nennt die Legende im Hinweis der Werte.
+
+**Im Baum** (`TalentTreeScreen`): Die Legende steht bei (0, 0) mit der Größe 1,75 (so groß wie das Abzeichen – zum Zeigen und
+Anklicken); `drawNode` lässt sie aus, `drawCenter` zeichnet sie: Glanz und Strahlenkranz wachsen mit den Punkten, mit dem ersten ein
+zweiter, gegenläufiger Kranz; ein pulsierender goldener Ring, solange sie einen Punkt nimmt; Blitz und Funken bei jedem Punkt, die
+Feier einer Krone beim ersten (`legendAt`, Banner „Die Legende erwacht!“), ein Lichtring, wenn sie sich öffnet; darunter „ab 800“ oder
+die Punkte. Ihr Hinweis beginnt wie der alte der Mitte (Heldenstufe, verteilte Punkte, wohin die Wege führen) und erklärt dann die
+Legende („Auf Stufe 850 fasst die Legende 51 Punkte – mit jeder Stufe einer mehr“). Umschalt-Klick zählt bis zum Platz der Stufe.
+
+**Fortschritte:** `hero/legend` „Die Legende erwacht“ und `hero/living_legend` „Lebende Legende“ (alle 200), beide Herausforderungen.
+
+**Tests:** `tree_shape` kennt die Legende (in der Mitte, ohne Vorgänger, ab 800, 200 Punkte, nur eine), `tree_rules` spielt jetzt auf
+Stufe 300 (die Meisterschaft der Lebenskraft); neu in `WishGameTests`: `wish_all_late` (elf Meisterschaften 300, Heldenkraft 500, elf
+Großmeisterschaften 800; ein gieriger Held eine Stufe davor ohne, auf der Stufe mit vollem Knoten – Wächter, Mystik, Bergmann),
+`wish_legend_room` (Platz auf den Stufen 1, 799, 800, 850, 999, 1000; „level“, „room“, „full“; 51 Punkte auf 850 gültig, 52 nicht; in
+keinem Weg gezählt; zu viel darin: `settle` gibt alles zurück) und `wish_legend_power` (100 und 200 Punkte: Leben ×1,5 und ×2, Hieb
+und Pfeil gegen ein Schwein ebenso).
+
+**Vorführung** `legende` (`LegendShowcase`): die Mitte auf Stufe 799 (mit Hinweis), der erste Punkt auf 800 (die Feier), 850 mit 51
+Punkten (mit Hinweis) und 1000 mit allen 200.
+
+**Prüfliste:** 249 Punkte – dazu „Die Legende in der Mitte“ (Start und Held).
+
+**Bildtafel:** `docs/bilder/legende_1_0_beta7.jpg`.
+
+**Prüfung:** alle 1215 Tests auf Anhieb, check20 13 wie bisher, 321 eigene Fortschritte in der JAR, Server bereit nach 5,7 s,
+Lautheit: nichts anzugleichen.

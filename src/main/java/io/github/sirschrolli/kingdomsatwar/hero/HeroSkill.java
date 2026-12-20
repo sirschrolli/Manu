@@ -29,8 +29,10 @@ import org.jspecify.annotations.Nullable;
  * viele Punkte, wie der ganze Heldenweg hergibt – man muss wählen.
  *
  * <p>Seit 1.0 Beta 6 kommt der große Waffenschaden spät: Meisterschaft der Stärke und des Bogens ab Stufe 300, Heldenhand ab 500,
- * ihre Großmeisterschaften und der Berserker ab 800 (was dahinter hängt, entsprechend später). Wer schon Punkte darin hat, bekommt beim
- * Einloggen alle zurück ({@link HeroLevel#settle}).
+ * ihre Großmeisterschaften und der Berserker ab 800 (was dahinter hängt, entsprechend später). Seit 1.0 Beta 7 gilt das für den
+ * ganzen Baum: alle Meisterschaften ab 300, die Heldenkraft (Heldenhand, Heldenherz, Heldenhaut, Heldengeist) ab 500, alle
+ * Großmeisterschaften ab 800 – und ab 800 wartet in der Mitte die <b>Legende</b> ({@link #LEGEND}). Wer schon Punkte in zu hohen
+ * Knoten hat, bekommt beim Einloggen alle zurück ({@link HeroLevel#settle}).
  *
  * <p>Jeder Knoten hat seine Stufe im Ast ({@link #depth()}: 1 der Anfang, nach außen weiter) und seine Spalte ({@link #side()}: 0 die
  * Mitte, ±1 und weiter außen ±2 – quer zum Ast, +1 im Uhrzeigersinn). In der Mitte jedes Asts läuft sein Rückgrat bis zur Krone.
@@ -67,32 +69,32 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Kampf: der Waldläufer
     AGILITY(Branch.RANGER, 1, 0, 20, COMBAT_3, 1, 1, Talent.AGILITY, 0, () -> Items.FEATHER),
-    AGILITY_MASTERY(Branch.RANGER, 2, -1, 20, AGILITY, 20, 1, Talent.AGILITY, 1, () -> Items.SUGAR),
+    AGILITY_MASTERY(Branch.RANGER, 2, -1, 20, AGILITY, 20, 300, Talent.AGILITY, 1, () -> Items.SUGAR),
     /** Die Fähigkeit Sturmlauf (seit 3.8.0 ein Talent; bis dahin ab Stufe 10). */
     SPRINT(Branch.RANGER, 2, 0, 5, AGILITY, 5, 20, null, 0, () -> Items.WIND_CHARGE),
     ARCHERY(Branch.RANGER, 2, 1, 20, AGILITY, 10, 1, Talent.ARCHERY, 0, () -> Items.BOW),
     /** Leichtfuß: je Punkt 5 % weniger Fallschaden. */
-    FEATHERFALL(Branch.RANGER, 3, -1, 10, AGILITY_MASTERY, 5, 1, null, 0, () -> Items.PHANTOM_MEMBRANE),
+    FEATHERFALL(Branch.RANGER, 3, -1, 10, AGILITY_MASTERY, 5, 300, null, 0, () -> Items.PHANTOM_MEMBRANE),
     /** Sprungkraft: je Punkt höher springen. */
     LEAP(Branch.RANGER, 3, 0, 10, SPRINT, 1, 60, null, 0, () -> Items.SLIME_BALL),
     /** Seit 1.0 Beta 6 erst ab Stufe 300 (der Schaden kommt spät) – und mit ihr der Strang der Pfeile dahinter. */
     ARCHERY_MASTERY(Branch.RANGER, 3, 1, 20, ARCHERY, 20, 300, Talent.ARCHERY, 1, () -> Items.CROSSBOW),
-    R_SPEED_1(Branch.RANGER, 4, -1, Stat.SPEED, 3, FEATHERFALL, 3, 40),
+    R_SPEED_1(Branch.RANGER, 4, -1, Stat.SPEED, 3, FEATHERFALL, 3, 300),
     R_FALL_1(Branch.RANGER, 4, 0, Stat.FALL, 3, LEAP, 3, 60),
     R_ARROW_1(Branch.RANGER, 4, 1, Stat.ARROW, 3, ARCHERY_MASTERY, 5, 300),
     /** Schleicher: geduckt je Punkt schneller. */
-    STALKER(Branch.RANGER, 5, -1, 10, R_SPEED_1, 2, 150, null, 0, () -> Items.LEATHER_BOOTS),
+    STALKER(Branch.RANGER, 5, -1, 10, R_SPEED_1, 2, 300, null, 0, () -> Items.LEATHER_BOOTS),
     /** Trittsicher: je Punkt 0,1 Blöcke höher steigen, ohne zu springen (mit fünf Punkten ganze Blöcke). */
     SURE_FOOT(Branch.RANGER, 5, 0, 5, R_FALL_1, 2, 250, null, 0, () -> Items.LADDER),
     R_FARSHOT(Branch.RANGER, 5, 1, Situation.FAR_SHOT, 5, R_ARROW_1, 2, 300),
-    R_SNEAK(Branch.RANGER, 6, -1, Situation.SNEAKING, 5, STALKER, 5, 250),
+    R_SNEAK(Branch.RANGER, 6, -1, Situation.SNEAKING, 5, STALKER, 5, 300),
     /**
      * Die Fähigkeit Adlerblick (bis 3.8.0 ab Stufe 250, bis 1.0 Beta 5 ab 450 – seit der Wirbelschlag erst ab 500 kommt, ab 550: die
      * Fähigkeiten öffnen sich weiter der Reihe nach).
      */
     EAGLE_EYE(Branch.RANGER, 6, 0, 5, SURE_FOOT, 1, 550, null, 0, () -> Items.SPYGLASS),
     R_ARROW_2(Branch.RANGER, 6, 1, Stat.ARROW, 3, R_FARSHOT, 3, 300),
-    AGILITY_GRAND(Branch.RANGER, 7, -2, 40, R_SNEAK, 3, 350, Talent.AGILITY, 2, () -> Items.DIAMOND_BOOTS),
+    AGILITY_GRAND(Branch.RANGER, 7, -2, 40, R_SNEAK, 3, 800, Talent.AGILITY, 2, () -> Items.DIAMOND_BOOTS),
     R_SPEED_2(Branch.RANGER, 7, -1, Stat.SPEED, 3, R_SNEAK, 3, 300),
     R_EDGE_1(Branch.RANGER, 7, 0, Stat.DAMAGE, 3, EAGLE_EYE, 1, 550),
     /** Seit 1.0 Beta 6 erst ab Stufe 800 (vorher 350). */
@@ -146,42 +148,42 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Kampf: der Wächter
     VITALITY(Branch.GUARDIAN, 1, 0, 20, COMBAT_3, 1, 1, Talent.VITALITY, 0, () -> Items.GOLDEN_APPLE),
-    VITALITY_MASTERY(Branch.GUARDIAN, 2, -1, 20, VITALITY, 20, 1, Talent.VITALITY, 1, () -> Items.ENCHANTED_GOLDEN_APPLE),
+    VITALITY_MASTERY(Branch.GUARDIAN, 2, -1, 20, VITALITY, 20, 300, Talent.VITALITY, 1, () -> Items.ENCHANTED_GOLDEN_APPLE),
     /** Die Fähigkeit Eiserne Haut (bis 3.8.0 ab Stufe 60). */
     IRON_SKIN(Branch.GUARDIAN, 2, 0, 5, VITALITY, 5, 100, null, 0, () -> Items.IRON_BLOCK),
     TOUGHNESS(Branch.GUARDIAN, 2, 1, 20, VITALITY, 10, 1, Talent.TOUGHNESS, 0, () -> Items.IRON_CHESTPLATE),
     /** Standhaft: je Punkt 4 % Rückstoßfestigkeit. */
-    STEADFAST(Branch.GUARDIAN, 3, -1, 10, VITALITY_MASTERY, 5, 1, null, 0, () -> Items.SHIELD),
+    STEADFAST(Branch.GUARDIAN, 3, -1, 10, VITALITY_MASTERY, 5, 300, null, 0, () -> Items.SHIELD),
     /** Feuerfest: Man brennt je Punkt 8 % kürzer. */
     FIREPROOF(Branch.GUARDIAN, 3, 0, 10, IRON_SKIN, 1, 120, null, 0, () -> Items.MAGMA_CREAM),
-    TOUGHNESS_MASTERY(Branch.GUARDIAN, 3, 1, 20, TOUGHNESS, 20, 1, Talent.TOUGHNESS, 1, () -> Items.DIAMOND_CHESTPLATE),
-    G_HP_1(Branch.GUARDIAN, 4, -1, Stat.HEALTH, 3, STEADFAST, 3, 60),
+    TOUGHNESS_MASTERY(Branch.GUARDIAN, 3, 1, 20, TOUGHNESS, 20, 300, Talent.TOUGHNESS, 1, () -> Items.DIAMOND_CHESTPLATE),
+    G_HP_1(Branch.GUARDIAN, 4, -1, Stat.HEALTH, 3, STEADFAST, 3, 300),
     G_ARMOR_1(Branch.GUARDIAN, 4, 0, Stat.ARMOR, 3, FIREPROOF, 3, 120),
-    G_TOUGH_1(Branch.GUARDIAN, 4, 1, Stat.TOUGHNESS, 3, TOUGHNESS_MASTERY, 5, 60),
+    G_TOUGH_1(Branch.GUARDIAN, 4, 1, Stat.TOUGHNESS, 3, TOUGHNESS_MASTERY, 5, 300),
     /** Felsenfest: je Punkt 5 % weniger Rückstoß durch Explosionen. */
-    BULWARK(Branch.GUARDIAN, 5, -1, 10, G_HP_1, 2, 150, null, 0, () -> Items.OBSIDIAN),
+    BULWARK(Branch.GUARDIAN, 5, -1, 10, G_HP_1, 2, 300, null, 0, () -> Items.OBSIDIAN),
     /** Heldenherz (die Heldenkraft des Lebens): je Punkt ein Lebenspunkt, vierzig Punkte zwanzig Herzen. */
-    HERO_HEART(Branch.GUARDIAN, 5, 0, 40, G_ARMOR_1, 2, 150, null, 0,
+    HERO_HEART(Branch.GUARDIAN, 5, 0, 40, G_ARMOR_1, 2, 500, null, 0,
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.HEART_CRYSTAL.get()),
     /** Heldenhaut (die Heldenkraft der Härte): je Punkt 0,25 Rüstungshärte. */
-    HERO_HIDE(Branch.GUARDIAN, 5, 1, 28, G_TOUGH_1, 2, 200, null, 0, () -> Items.ARMADILLO_SCUTE),
-    G_SHIELD(Branch.GUARDIAN, 6, -1, Situation.SHIELD, 5, BULWARK, 5, 200),
+    HERO_HIDE(Branch.GUARDIAN, 5, 1, 28, G_TOUGH_1, 2, 500, null, 0, () -> Items.ARMADILLO_SCUTE),
+    G_SHIELD(Branch.GUARDIAN, 6, -1, Situation.SHIELD, 5, BULWARK, 5, 300),
     /**
      * Das Licht der Unsterblichkeit (bis 3.8.0 der Rang des Unsterblichen, Stufe 200): bewahrt einmal vor dem Tod – mit dem ersten
      * Punkt alle {@value HeroLevel#IMMORTAL_MINUTES} Minuten, mit jedem weiteren {@value #IMMORTAL_STEP} Minuten früher wieder –,
      * und wer in einer Kampfdimension fällt, behält, was er bei sich trägt.
      */
     IMMORTAL(Branch.GUARDIAN, 6, 0, 5, HERO_HEART, 20, 500, null, 0, () -> Items.TOTEM_OF_UNDYING),
-    G_KNOCK_1(Branch.GUARDIAN, 6, 1, Stat.KNOCKBACK, 3, HERO_HIDE, 10, 250),
-    VITALITY_GRAND(Branch.GUARDIAN, 7, -2, 40, G_SHIELD, 3, 350, Talent.VITALITY, 2, () -> Items.GLISTERING_MELON_SLICE),
+    G_KNOCK_1(Branch.GUARDIAN, 6, 1, Stat.KNOCKBACK, 3, HERO_HIDE, 10, 500),
+    VITALITY_GRAND(Branch.GUARDIAN, 7, -2, 40, G_SHIELD, 3, 800, Talent.VITALITY, 2, () -> Items.GLISTERING_MELON_SLICE),
     G_HP_2(Branch.GUARDIAN, 7, -1, Stat.HEALTH, 3, G_SHIELD, 3, 300),
     G_UNBROKEN(Branch.GUARDIAN, 7, 0, Situation.FULL_HEALTH, 5, IMMORTAL, 1, 550),
-    G_ARMOR_2(Branch.GUARDIAN, 7, 1, Stat.ARMOR, 3, G_KNOCK_1, 2, 300),
-    TOUGHNESS_GRAND(Branch.GUARDIAN, 7, 2, 40, G_KNOCK_1, 2, 350, Talent.TOUGHNESS, 2, () -> Items.NETHERITE_CHESTPLATE),
+    G_ARMOR_2(Branch.GUARDIAN, 7, 1, Stat.ARMOR, 3, G_KNOCK_1, 2, 500),
+    TOUGHNESS_GRAND(Branch.GUARDIAN, 7, 2, 40, G_KNOCK_1, 2, 800, Talent.TOUGHNESS, 2, () -> Items.NETHERITE_CHESTPLATE),
     /** Die Fähigkeit Letztes Gefecht (bis 3.8.0 ab Stufe 450). */
     LAST_STAND(Branch.GUARDIAN, 8, -1, 5, G_UNBROKEN, 3, 650, null, 0, () -> Items.CRYING_OBSIDIAN),
     G_HP_3(Branch.GUARDIAN, 8, 0, Stat.HEALTH, 3, G_UNBROKEN, 3, 550),
-    G_TOUGH_2(Branch.GUARDIAN, 8, 1, Stat.TOUGHNESS, 3, G_ARMOR_2, 2, 400),
+    G_TOUGH_2(Branch.GUARDIAN, 8, 1, Stat.TOUGHNESS, 3, G_ARMOR_2, 2, 500),
     /** Krone des Wächters: Dornenpanzer – wer dich im Nahkampf trifft, trifft sich selbst. */
     THORN_ARMOR(Branch.GUARDIAN, 9, 0, 1, G_HP_3, 3, 700, null, 3, () -> Items.CACTUS),
 
@@ -230,27 +232,27 @@ public enum HeroSkill implements StringRepresentable {
     // ---------------------------------------------------------------- Mystik: der Mystiker
     ARCANA(Branch.MYSTIC, 1, 0, 20, MYSTIC_3, 1, 1, Talent.ARCANA, 0,
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.MANA_CRYSTAL.get()),
-    ARCANA_MASTERY(Branch.MYSTIC, 2, -1, 20, ARCANA, 20, 1, Talent.ARCANA, 1, () -> Items.AMETHYST_CLUSTER),
+    ARCANA_MASTERY(Branch.MYSTIC, 2, -1, 20, ARCANA, 20, 300, Talent.ARCANA, 1, () -> Items.AMETHYST_CLUSTER),
     /** Klarer Geist: das Mana kommt je Punkt 4 % schneller wieder. */
     CLARITY(Branch.MYSTIC, 2, 0, 10, ARCANA, 5, 30, null, 0, () -> Items.GLOWSTONE_DUST),
     /** Manafluss: Zauber kosten je Punkt 2 % weniger Mana. */
     MANA_FLOW(Branch.MYSTIC, 2, 1, 10, ARCANA, 10, 1, null, 0, () -> Items.LAPIS_LAZULI),
     /** Manaquell: je Punkt 3 % Aussicht, dass ein Zauber gar kein Mana kostet. */
-    WELLSPRING(Branch.MYSTIC, 3, -1, 10, ARCANA_MASTERY, 10, 1, null, 0, () -> Items.EXPERIENCE_BOTTLE),
+    WELLSPRING(Branch.MYSTIC, 3, -1, 10, ARCANA_MASTERY, 10, 300, null, 0, () -> Items.EXPERIENCE_BOTTLE),
     /** Die Fähigkeit Zweiter Atem (bis 3.8.0 ab Stufe 100). */
     SECOND_WIND(Branch.MYSTIC, 3, 0, 5, CLARITY, 3, 150, null, 0, () -> Items.GHAST_TEAR),
     /** Runenkunde: Eine Rune zu setzen kostet je Punkt eine Stufe weniger (fünf werden bis zu zwei). */
     RUNE_LORE(Branch.MYSTIC, 3, 1, 3, MANA_FLOW, 5, 1, null, 0, () -> io.github.sirschrolli.kingdomsatwar.registry.Runes.BLANK.get()),
-    Y_MANA_1(Branch.MYSTIC, 4, -1, Stat.MANA, 3, WELLSPRING, 3, 60),
+    Y_MANA_1(Branch.MYSTIC, 4, -1, Stat.MANA, 3, WELLSPRING, 3, 300),
     Y_REGEN_1(Branch.MYSTIC, 4, 0, Stat.MANA_REGEN, 3, SECOND_WIND, 1, 150),
     Y_SPELL_1(Branch.MYSTIC, 4, 1, Stat.SPELL, 3, RUNE_LORE, 1, 60),
-    ARCANA_GRAND(Branch.MYSTIC, 5, -1, 40, Y_MANA_1, 2, 350, Talent.ARCANA, 2, () -> Items.END_CRYSTAL),
+    ARCANA_GRAND(Branch.MYSTIC, 5, -1, 40, Y_MANA_1, 2, 800, Talent.ARCANA, 2, () -> Items.END_CRYSTAL),
     /** Heldengeist (die Heldenkraft des Manas): je Punkt 10 Mana und 2,5 % schnellere Erholung. */
-    HERO_SPIRIT(Branch.MYSTIC, 5, 0, 40, Y_REGEN_1, 2, 200, null, 0, () -> Items.ENDER_EYE),
+    HERO_SPIRIT(Branch.MYSTIC, 5, 0, 40, Y_REGEN_1, 2, 500, null, 0, () -> Items.ENDER_EYE),
     Y_ILLAGER(Branch.MYSTIC, 5, 1, Situation.ILLAGER, 5, Y_SPELL_1, 2, 150),
-    Y_MANA_2(Branch.MYSTIC, 6, -1, Stat.MANA, 3, ARCANA_GRAND, 10, 400),
+    Y_MANA_2(Branch.MYSTIC, 6, -1, Stat.MANA, 3, ARCANA_GRAND, 10, 800),
     /** Manaschild: je Punkt 2 % jedes Treffers zahlt das Mana statt des Lebens (vier Mana je Lebenspunkt). */
-    MANA_SHIELD(Branch.MYSTIC, 6, 0, 10, HERO_SPIRIT, 10, 450, null, 0, () -> Items.SHULKER_SHELL),
+    MANA_SHIELD(Branch.MYSTIC, 6, 0, 10, HERO_SPIRIT, 10, 500, null, 0, () -> Items.SHULKER_SHELL),
     Y_FOREIGN(Branch.MYSTIC, 6, 1, Situation.FOREIGN, 5, Y_ILLAGER, 3, 300),
     Y_REGEN_2(Branch.MYSTIC, 7, 0, Stat.MANA_REGEN, 3, MANA_SHIELD, 3, 500),
     /** Krone des Mystikers: Seelenquell – fällt man unter ein Viertel der Lebenspunkte, wird Mana zu Leben. */
@@ -279,23 +281,23 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Mystik: der Glücksritter
     FORTUNE(Branch.FORTUNE, 1, 0, 20, MYSTIC_3, 1, 1, Talent.FORTUNE, 0, () -> Items.RABBIT_FOOT),
-    FORTUNE_MASTERY(Branch.FORTUNE, 2, -1, 20, FORTUNE, 20, 1, Talent.FORTUNE, 1, () -> Items.DIAMOND),
+    FORTUNE_MASTERY(Branch.FORTUNE, 2, -1, 20, FORTUNE, 20, 300, Talent.FORTUNE, 1, () -> Items.DIAMOND),
     /** Lernbegierig: je Punkt 1 % mehr Heldenerfahrung. */
     LEARNER(Branch.FORTUNE, 2, 0, 10, FORTUNE, 5, 50, null, 0, () -> Items.BOOK),
     /** Segensglück: Dungeons, die man öffnet, haben je Punkt 2 % öfter einen Segen; bei der Wahrsagerin je Punkt 4 % Aussicht, einen Fluch neu zu ziehen. */
     BLESSED(Branch.FORTUNE, 2, 1, 10, FORTUNE, 10, 1, null, 0,
             () -> io.github.sirschrolli.kingdomsatwar.registry.Fortune.card(io.github.sirschrolli.kingdomsatwar.fortune.TarotCard.STAR).get()),
     /** Schatzsucher: Monster lassen je Punkt mit 3 % Aussicht eine Münze fallen. */
-    TREASURE_HUNTER(Branch.FORTUNE, 3, -1, 10, FORTUNE_MASTERY, 10, 1, null, 0,
+    TREASURE_HUNTER(Branch.FORTUNE, 3, -1, 10, FORTUNE_MASTERY, 10, 300, null, 0,
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.GOLD_COIN.get()),
     F_XP_1(Branch.FORTUNE, 3, 0, Stat.XP, 3, LEARNER, 3, 60),
     /** Feilschen: Händler geben je Punkt 1,5 % Rabatt. */
     HAGGLER(Branch.FORTUNE, 3, 1, 10, BLESSED, 5, 1, null, 0,
             () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SILVER_COIN.get()),
-    F_LUCK_1(Branch.FORTUNE, 4, -1, Stat.LUCK, 3, TREASURE_HUNTER, 3, 80),
+    F_LUCK_1(Branch.FORTUNE, 4, -1, Stat.LUCK, 3, TREASURE_HUNTER, 3, 300),
     F_EDGE_1(Branch.FORTUNE, 4, 0, Stat.DAMAGE, 3, F_XP_1, 2, 100),
     F_LUCK_2(Branch.FORTUNE, 4, 1, Stat.LUCK, 3, HAGGLER, 3, 80),
-    FORTUNE_GRAND(Branch.FORTUNE, 5, -1, 40, F_LUCK_1, 2, 350, Talent.FORTUNE, 2, () -> Items.EMERALD),
+    FORTUNE_GRAND(Branch.FORTUNE, 5, -1, 40, F_LUCK_1, 2, 800, Talent.FORTUNE, 2, () -> Items.EMERALD),
     F_XP_2(Branch.FORTUNE, 5, 0, Stat.XP, 3, F_EDGE_1, 2, 200),
     F_SPEED_1(Branch.FORTUNE, 5, 1, Stat.SPEED, 3, F_LUCK_2, 2, 150),
     F_LUCK_3(Branch.FORTUNE, 6, 0, Stat.LUCK, 3, F_XP_2, 2, 300),
@@ -369,18 +371,18 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Handwerk: der Bergmann
     MINING(Branch.MINER, 1, 0, 20, CRAFT_3, 1, 1, Talent.MINING, 0, () -> Items.IRON_PICKAXE),
-    MINING_MASTERY(Branch.MINER, 2, -1, 20, MINING, 20, 1, Talent.MINING, 1, () -> Items.DIAMOND_PICKAXE),
+    MINING_MASTERY(Branch.MINER, 2, -1, 20, MINING, 20, 300, Talent.MINING, 1, () -> Items.DIAMOND_PICKAXE),
     /** Werkzeuggeschick: Werkzeuge bauen je Punkt so viel schneller ab wie eine Stufe Effizienz am Anfang. */
     TOOLCRAFT(Branch.MINER, 2, 0, 10, MINING, 5, 80, null, 0, () -> Items.GRINDSTONE),
     B_MINE_1(Branch.MINER, 2, 1, Stat.MINING, 3, MINING, 10, 20),
-    B_DEEP(Branch.MINER, 3, -1, Situation.UNDERGROUND, 5, MINING_MASTERY, 5, 60),
+    B_DEEP(Branch.MINER, 3, -1, Situation.UNDERGROUND, 5, MINING_MASTERY, 5, 300),
     /** Steinbrecher: je Punkt 3 % schneller abbauen – alles, mit jedem Werkzeug. */
     STONEBREAKER(Branch.MINER, 3, 0, 10, TOOLCRAFT, 3, 200, null, 0, () -> Items.TNT),
     B_ARMOR_1(Branch.MINER, 3, 1, Stat.ARMOR, 3, B_MINE_1, 2, 40),
-    B_SPIDER(Branch.MINER, 4, -1, Situation.ARTHROPOD, 5, B_DEEP, 3, 120),
+    B_SPIDER(Branch.MINER, 4, -1, Situation.ARTHROPOD, 5, B_DEEP, 3, 300),
     B_MINE_2(Branch.MINER, 4, 0, Stat.MINING, 3, STONEBREAKER, 3, 200),
     B_HP_1(Branch.MINER, 4, 1, Stat.HEALTH, 3, B_ARMOR_1, 2, 80),
-    MINING_GRAND(Branch.MINER, 5, -1, 40, B_SPIDER, 3, 350, Talent.MINING, 2, () -> Items.NETHERITE_PICKAXE),
+    MINING_GRAND(Branch.MINER, 5, -1, 40, B_SPIDER, 3, 800, Talent.MINING, 2, () -> Items.NETHERITE_PICKAXE),
     B_EDGE_1(Branch.MINER, 5, 0, Stat.DAMAGE, 3, B_MINE_2, 2, 250),
     B_LUCK_1(Branch.MINER, 5, 1, Stat.LUCK, 3, B_HP_1, 2, 150),
     B_MINE_3(Branch.MINER, 6, 0, Stat.MINING, 3, B_EDGE_1, 2, 280),
@@ -389,16 +391,16 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Handwerk: der Holzfäller
     WOODCUTTING(Branch.WOODCUTTER, 1, 0, 20, CRAFT_3, 1, 1, Talent.WOODCUTTING, 0, () -> Items.IRON_AXE),
-    WOODCUTTING_MASTERY(Branch.WOODCUTTER, 2, -1, 20, WOODCUTTING, 20, 1, Talent.WOODCUTTING, 1, () -> Items.DIAMOND_AXE),
+    WOODCUTTING_MASTERY(Branch.WOODCUTTER, 2, -1, 20, WOODCUTTING, 20, 300, Talent.WOODCUTTING, 1, () -> Items.DIAMOND_AXE),
     /** Weitgriff: je Punkt 0,15 Blöcke weiter bauen und abbauen. */
     BUILDER(Branch.WOODCUTTER, 2, 0, 10, WOODCUTTING, 5, 40, null, 0, () -> Items.SCAFFOLDING),
     /** Förster: Wer einen Stamm fällt, findet je Punkt mit 3 % Aussicht einen Setzling dieses Baums. */
     FORESTER(Branch.WOODCUTTER, 2, 1, 10, WOODCUTTING, 10, 1, null, 0, () -> Items.OAK_SAPLING),
-    O_EDGE_1(Branch.WOODCUTTER, 3, -1, Stat.DAMAGE, 3, WOODCUTTING_MASTERY, 5, 40),
+    O_EDGE_1(Branch.WOODCUTTER, 3, -1, Stat.DAMAGE, 3, WOODCUTTING_MASTERY, 5, 300),
     O_SPEED_1(Branch.WOODCUTTER, 3, 0, Stat.SPEED, 3, BUILDER, 3, 60),
     /** Zimmermann: Bretter und Stöcke geraten je Punkt 5 % reichlicher. */
     CARPENTER(Branch.WOODCUTTER, 3, 1, 10, FORESTER, 5, 1, null, 0, () -> Items.CRAFTING_TABLE),
-    WOODCUTTING_GRAND(Branch.WOODCUTTER, 4, -1, 40, O_EDGE_1, 2, 350, Talent.WOODCUTTING, 2, () -> Items.GOLDEN_AXE),
+    WOODCUTTING_GRAND(Branch.WOODCUTTER, 4, -1, 40, O_EDGE_1, 2, 800, Talent.WOODCUTTING, 2, () -> Items.GOLDEN_AXE),
     O_MINE_1(Branch.WOODCUTTER, 4, 0, Stat.MINING, 3, O_SPEED_1, 2, 100),
     O_HP_1(Branch.WOODCUTTER, 4, 1, Stat.HEALTH, 3, CARPENTER, 3, 80),
     O_EDGE_2(Branch.WOODCUTTER, 5, 0, Stat.DAMAGE, 3, O_MINE_1, 2, 200),
@@ -449,13 +451,13 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Natur: der Bauer
     FARMING(Branch.FARMER, 1, 0, 20, NATURE_3, 1, 1, Talent.FARMING, 0, () -> Items.IRON_HOE),
-    FARMING_MASTERY(Branch.FARMER, 2, -1, 20, FARMING, 20, 1, Talent.FARMING, 1, () -> Items.GOLDEN_CARROT),
+    FARMING_MASTERY(Branch.FARMER, 2, -1, 20, FARMING, 20, 300, Talent.FARMING, 1, () -> Items.GOLDEN_CARROT),
     A_HP_1(Branch.FARMER, 2, 0, Stat.HEALTH, 3, FARMING, 5, 1),
     A_LUCK_1(Branch.FARMER, 2, 1, Stat.LUCK, 3, FARMING, 10, 20),
-    A_SPEED_1(Branch.FARMER, 3, -1, Stat.SPEED, 3, FARMING_MASTERY, 5, 40),
+    A_SPEED_1(Branch.FARMER, 3, -1, Stat.SPEED, 3, FARMING_MASTERY, 5, 300),
     A_DAY(Branch.FARMER, 3, 0, Situation.DAY, 5, A_HP_1, 2, 60),
     A_HEAL_1(Branch.FARMER, 3, 1, Stat.HEAL, 3, A_LUCK_1, 2, 60),
-    FARMING_GRAND(Branch.FARMER, 4, -1, 40, A_SPEED_1, 2, 350, Talent.FARMING, 2, () -> Items.NETHERITE_HOE),
+    FARMING_GRAND(Branch.FARMER, 4, -1, 40, A_SPEED_1, 2, 800, Talent.FARMING, 2, () -> Items.NETHERITE_HOE),
     A_EDGE_1(Branch.FARMER, 4, 0, Stat.DAMAGE, 3, A_DAY, 3, 120),
     A_HP_2(Branch.FARMER, 4, 1, Stat.HEALTH, 3, A_HEAL_1, 2, 120),
     A_LUCK_2(Branch.FARMER, 5, 0, Stat.LUCK, 3, A_EDGE_1, 2, 200),
@@ -487,16 +489,16 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Natur: der Angler
     FISHING(Branch.ANGLER, 1, 0, 20, NATURE_3, 1, 1, Talent.FISHING, 0, () -> Items.FISHING_ROD),
-    FISHING_MASTERY(Branch.ANGLER, 2, -1, 20, FISHING, 20, 1, Talent.FISHING, 1, () -> Items.TROPICAL_FISH),
+    FISHING_MASTERY(Branch.ANGLER, 2, -1, 20, FISHING, 20, 300, Talent.FISHING, 1, () -> Items.TROPICAL_FISH),
     N_LUCK_1(Branch.ANGLER, 2, 0, Stat.LUCK, 3, FISHING, 5, 1),
     /** Seefahrer: je Punkt länger Atem unter Wasser (wie Atmung). */
     SEAFARER(Branch.ANGLER, 2, 1, 3, FISHING, 10, 1, null, 0, () -> Items.TURTLE_HELMET),
     /** Schatzangler: je Punkt 0,15 Glück beim Angeln. */
-    TREASURE_ANGLER(Branch.ANGLER, 3, -1, 5, FISHING_MASTERY, 5, 1, null, 0, () -> Items.HEART_OF_THE_SEA),
+    TREASURE_ANGLER(Branch.ANGLER, 3, -1, 5, FISHING_MASTERY, 5, 300, null, 0, () -> Items.HEART_OF_THE_SEA),
     N_WATER(Branch.ANGLER, 3, 0, Situation.IN_WATER, 5, N_LUCK_1, 2, 60),
     /** Schwimmer: je Punkt 5 % schneller schwimmen. */
     SWIMMER(Branch.ANGLER, 3, 1, 10, SEAFARER, 2, 60, null, 0, () -> Items.KELP),
-    FISHING_GRAND(Branch.ANGLER, 4, -1, 40, TREASURE_ANGLER, 3, 350, Talent.FISHING, 2, () -> Items.NAUTILUS_SHELL),
+    FISHING_GRAND(Branch.ANGLER, 4, -1, 40, TREASURE_ANGLER, 3, 800, Talent.FISHING, 2, () -> Items.NAUTILUS_SHELL),
     N_HP_1(Branch.ANGLER, 4, 0, Stat.HEALTH, 3, N_WATER, 3, 120),
     /** Taucher: unter Wasser je Punkt schneller abbauen (mit zehn Punkten wie an Land). */
     DIVER(Branch.ANGLER, 4, 1, 10, SWIMMER, 5, 150, null, 0, () -> Items.CONDUIT),
@@ -552,7 +554,7 @@ public enum HeroSkill implements StringRepresentable {
     // Je Ast eines am Ende seines längsten Seitenstrangs, ein Punkt, eine Fähigkeit, die von selbst wirkt. Sie stehen am Ende der
     // Reihenfolge, damit die gespeicherten Ränge aller anderen Knoten bleiben, wo sie sind (ältere Helden haben hier einfach null).
     /** Kleinod des Waldläufers: Schattentanz – mitunter weicht der Held einem Angriff ganz aus, und sein nächster Treffer sitzt. */
-    SHADOW_DANCE(Branch.RANGER, 8, -2, 1, AGILITY_GRAND, 10, 500, null, 4, () -> Items.ECHO_SHARD),
+    SHADOW_DANCE(Branch.RANGER, 8, -2, 1, AGILITY_GRAND, 10, 800, null, 4, () -> Items.ECHO_SHARD),
     /**
      * Kleinod des Kriegers: Hinrichtung – ein Hieb, der einen Feind unter 15 % brächte, fällt ihn (seit 1.0 Beta 6 wie die
      * Großmeisterschaft davor ab 800).
@@ -593,9 +595,22 @@ public enum HeroSkill implements StringRepresentable {
     /** Kleinod des Tierbändigers: Unzertrennlich – die eigenen Tiere überleben einen tödlichen Schlag. */
     INSEPARABLE(Branch.TAMER, 6, 2, 1, T_TOUGH_1, 3, 400, null, 4, () -> Items.NAME_TAG),
     /** Kleinod des Jägers: Jagdfieber – jede Beute macht schneller und stärker. */
-    HUNTING_FEVER(Branch.HUNTER, 6, 2, 1, J_SWING_1, 3, 400, null, 4, () -> Items.ARROW);
+    HUNTING_FEVER(Branch.HUNTER, 6, 2, 1, J_SWING_1, 3, 400, null, 4, () -> Items.ARROW),
+
+    // ---------------------------------------------------------------- seit 1.0 Beta 7: die Legende in der Mitte
+    /**
+     * Die Legende (seit 1.0 Beta 7): der Knoten in der Mitte des Baums – das Abzeichen des Helden selbst. Ab Heldenstufe 800 bringt
+     * jeder Punkt ein halbes Prozent mehr Schaden (mit allem, womit der Held trifft) und mehr Leben; mit jeder Stufe über 800 fasst sie
+     * einen Punkt mehr, auf Stufe 1000 alle 200 ({@link #legendRoom}). Sie gehört zu keinem Weg und zählt in keinem mit; gespeichert
+     * steht sie beim Stamm des Kampfes, auf Stufe 0 – in der Mitte, vor seinem ersten Knoten.
+     */
+    LEGEND(Branch.TRUNK_COMBAT, 0, 0, 200, null, 0, 800, null, 5, () -> Items.NETHER_STAR);
 
     // ---------------------------------------------------------------- was die Knoten je Punkt bringen
+    /** Die Legende (seit 1.0 Beta 7): so viel mehr Schaden und Leben je Punkt – ein halbes Prozent, mit allen 200 doppelt so viel. */
+    public static final float LEGEND_BONUS = 0.005f;
+    /** Die Farbe der Legende: ein warmes Gold. */
+    public static final int LEGEND_COLOR = 0xFFFFC94A;
     public static final float CRIT_CHANCE = 0.015f;
     public static final float CRIT_FACTOR = 1.5f;
     public static final float BLOODLUST_HEAL = 1.0f;
@@ -794,6 +809,19 @@ public enum HeroSkill implements StringRepresentable {
         return this.tier == 4;
     }
 
+    /** Die Legende in der Mitte des Baums (seit 1.0 Beta 7, {@link #LEGEND})? */
+    public boolean legend() {
+        return this.tier == 5;
+    }
+
+    /**
+     * So viele Punkte fasst die Legende auf dieser Heldenstufe: auf ihrer Stufe (800) einen, mit jeder Stufe darüber einen mehr – auf
+     * Stufe 1000 alle 200; darunter keinen.
+     */
+    public static int legendRoom(int level) {
+        return Math.max(0, Math.min(LEGEND.max, level - LEGEND.level + 1));
+    }
+
     /** Was ein kleiner Knoten hebt (null: kein kleiner Knoten). */
     public @Nullable Stat stat() {
         return this.stat;
@@ -823,9 +851,9 @@ public enum HeroSkill implements StringRepresentable {
         return new ItemStack(this.icon.get());
     }
 
-    /** Die Farbe des Knotens (die seines Asts). */
+    /** Die Farbe des Knotens (die seines Asts; die Legende golden). */
     public int color() {
-        return this.branch.color();
+        return this.legend() ? LEGEND_COLOR : this.branch.color();
     }
 
     /** Der Grundknoten eines alten Talents. */

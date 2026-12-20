@@ -161,9 +161,11 @@ final class JewelGameTests {
         }
         helper.assertValueEqual(jewels.size(), 20, "Kleinode im Baum");
         helper.assertValueEqual(jewels.size(), branches, "ein Kleinod je Ast");
+        // ganz hinten (alte Spielstände füllen fehlende Knoten am Ende mit null Punkten auf): die Kleinode, danach nur noch die Legende
+        // (seit 1.0 Beta 7, der jüngste Knoten)
+        helper.assertTrue(all[all.length - 1] == HeroSkill.LEGEND, "Hinter der Legende steht noch ein Knoten: " + all[all.length - 1]);
         for (int i = 0; i < jewels.size(); i++) {
-            // ganz hinten: alte Spielstände füllen fehlende Knoten am Ende mit null Punkten auf
-            HeroSkill at = all[all.length - jewels.size() + i];
+            HeroSkill at = all[all.length - 1 - jewels.size() + i];
             helper.assertTrue(at.jewel(), "Vor einem Kleinod steht ein neuer Knoten: " + at);
         }
         for (HeroSkill jewel : jewels) {

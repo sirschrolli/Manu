@@ -438,14 +438,17 @@ public final class HeroLevel {
             return this.reached(skill) || this.rank(skill) > 0;
         }
 
-        /** Stehen alle Punkte in offenen Knoten (sonst stimmt etwas nicht – siehe {@link HeroLevel#settle})? */
+        /**
+         * Stehen alle Punkte in offenen Knoten – und in der Legende nicht mehr, als sie auf seiner Stufe fasst (sonst stimmt etwas nicht –
+         * siehe {@link HeroLevel#settle})?
+         */
         public boolean valid() {
             for (HeroSkill skill : HeroSkill.values()) {
                 if (this.rank(skill) > 0 && !this.unlocked(skill)) {
                     return false;
                 }
             }
-            return true;
+            return this.rank(HeroSkill.LEGEND) <= HeroSkill.legendRoom(this.level());
         }
 
         /** Die Punkte eines alten Talents: Grundknoten, Meisterschaft und Großmeisterschaft zusammen (0 bis 80). */
@@ -453,22 +456,22 @@ public final class HeroLevel {
             return this.rank(HeroSkill.base(talent)) + this.rank(HeroSkill.mastery(talent)) + this.rank(HeroSkill.grand(talent));
         }
 
-        /** Die Punkte in einem Ast. */
+        /** Die Punkte in einem Ast (die Legende in der Mitte zählt in keinem mit). */
         public int points(HeroSkill.Branch branch) {
             int sum = 0;
             for (HeroSkill skill : HeroSkill.values()) {
-                if (skill.branch() == branch) {
+                if (skill.branch() == branch && !skill.legend()) {
                     sum += this.rank(skill);
                 }
             }
             return sum;
         }
 
-        /** Die Punkte in einem Weg. */
+        /** Die Punkte in einem Weg (die Legende in der Mitte zählt in keinem mit). */
         public int points(HeroSkill.Arm arm) {
             int sum = 0;
             for (HeroSkill skill : HeroSkill.values()) {
-                if (skill.branch().arm() == arm) {
+                if (skill.branch().arm() == arm && !skill.legend()) {
                     sum += this.rank(skill);
                 }
             }
@@ -513,7 +516,8 @@ public final class HeroLevel {
             List<Integer> list = new ArrayList<>(this.skills);
             for (HeroSkill.Arm arm : arms) {
                 for (HeroSkill skill : HeroSkill.values()) {
-                    if (skill.branch() == arm.trunk()) {
+                    // (die Legende steht beim Stamm des Kampfes, gehört aber zu keinem Weg)
+                    if (skill.branch() == arm.trunk() && !skill.legend()) {
                         list.set(skill.ordinal(), Math.max(1, list.get(skill.ordinal())));
                     }
                 }
@@ -1005,7 +1009,8 @@ public final class HeroLevel {
 
     /**
      * Warum ein Punkt nicht in einen Knoten passt (oder {@code null}, wenn er passt): "locked" (der Vorgänger hat zu wenig), "level"
-     * (versiegelt bis zu einer Stufe), "branch" (eine Krone: zu wenige Punkte in ihrem Ast, seit 3.9.0), "full" oder "no_points".
+     * (versiegelt bis zu einer Stufe), "branch" (eine Krone: zu wenige Punkte in ihrem Ast, seit 3.9.0), "full", "room" (die Legende
+     * fasst auf dieser Stufe nicht mehr, seit 1.0 Beta 7) oder "no_points".
      */
     public static String blocked(Hero hero, HeroSkill skill) {
         if (!hero.reached(skill)) {
@@ -1019,6 +1024,9 @@ public final class HeroLevel {
         }
         if (hero.rank(skill) >= skill.max()) {
             return "full";
+        }
+        if (skill.legend() && hero.rank(skill) >= HeroSkill.legendRoom(hero.level())) {
+            return "room";
         }
         if (hero.unspent() <= 0) {
             return "no_points";
@@ -1272,6 +1280,11 @@ public final class HeroLevel {
         return HeroSkill.HERO_SPIRIT_MANA * hero.rank(HeroSkill.HERO_SPIRIT);
     }
 
+    /** Was die Legende bringt (seit 1.0 Beta 7): so viel mehr Schaden und Leben (Anteil; 200 Punkte: 1, also doppelt so viel). */
+    public static float legend(Hero hero) {
+        return HeroSkill.LEGEND_BONUS * hero.rank(HeroSkill.LEGEND);
+    }
+
     /**
      * Kennungen der Steigerungen: die Heldenkraft (bis 3.7 von selbst mit der Stufe, seit 3.8.0 aus Heldenherz, Heldenhand und
      * Heldenhaut – dieselben Kennungen, damit alte Spielstände nichts doppelt tragen) und die Meisterschaft der Zähigkeit.
@@ -1309,6 +1322,8 @@ public final class HeroLevel {
     private static final Identifier STAT_KNOCKBACK_ID = KingdomsAtWar.id("hero_stat_knockback");
     private static final Identifier STAT_FALL_ID = KingdomsAtWar.id("hero_stat_fall");
     private static final Identifier ARMORSMITH_ID = KingdomsAtWar.id("hero_armorsmith");
+    /** Seit 1.0 Beta 7: das Leben der Legende. */
+    private static final Identifier LEGEND_HEALTH_ID = KingdomsAtWar.id("hero_legend_health");
 
     /**
      * Gehört diese Steigerung des Schadens dem Helden selbst – der Heldenhand, dem Talent Stärke oder seit 3.9.0 den kleinen Knoten der
@@ -1391,6 +1406,8 @@ public final class HeroLevel {
         // Rüstschmied: mehr von aller Rüstung (vom Ganzen, auch von dem, was man trägt)
         modifier(player, Attributes.ARMOR, ARMORSMITH_ID, HeroSkill.ARMORSMITH_BONUS * hero.rank(HeroSkill.ARMORSMITH),
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        // die Legende (seit 1.0 Beta 7): mehr vom ganzen Leben – den Schaden hebt HeroSkills.attack
+        modifier(player, Attributes.MAX_HEALTH, LEGEND_HEALTH_ID, legend(hero), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }

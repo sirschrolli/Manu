@@ -80,6 +80,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     private static final float CROWN_OUT = 14.0f;
     private static final int NODE = 28;
     private static final int HALF = NODE / 2;
+    /** Die Legende (seit 1.0 Beta 7): so groß wie das Abzeichen in der Mitte (zum Zeigen und Anklicken). */
+    private static final float LEGEND_SIZE = 1.75f;
     // ---------------------------------------------------------------- das Fenster
     private static final int HEADER = 40;
     private static final int FOOTER = 34;
@@ -145,6 +147,10 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
      * Spalte quer dazu (die Spalten etwas weiter draußen, die Krone ein Stück abgesetzt).
      */
     private static float[] place(HeroSkill skill) {
+        if (skill.legend()) {
+            // die Legende (seit 1.0 Beta 7): das Abzeichen in der Mitte
+            return new float[] {0.0f, 0.0f};
+        }
         HeroSkill.Branch branch = skill.branch();
         float[] dir = DIR.get(branch);
         float cos = dir[0];
@@ -160,6 +166,9 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
 
     /** Wie groß ein Knoten ist: die kleinen klein, die Kronen groß, der Anfang eines Asts etwas größer. */
     private static float size(HeroSkill skill) {
+        if (skill.legend()) {
+            return LEGEND_SIZE;
+        }
         if (skill.small()) {
             return 0.72f;
         }
@@ -274,6 +283,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
     private long bannerAt;
     /** Der Gruß gilt einem Kleinod (seit 1.0 Beta 4): über ihm der Edelstein statt der Krone. */
     private boolean bannerJewel;
+    /** Wann die Legende ihren ersten Punkt bekam (seit 1.0 Beta 7) – für die Feier in der Mitte. */
+    private long legendAt;
     private @Nullable HeroButton reset;
     private int resetW = 100;
     private int wholeW = 80;
@@ -579,6 +590,11 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
                     } else if (skill.jewel()) {
                         this.banner(Component.translatable("gui.kingdomsatwar.tree.jewel_won"), Component.translatable(skill.translationKey()),
                                 skill.color(), now, true);
+                    } else if (skill.legend() && this.lastRank[i] == 0) {
+                        // die Legende erwacht (seit 1.0 Beta 7): gefeiert wie eine Krone
+                        this.legendAt = now;
+                        this.banner(Component.translatable("gui.kingdomsatwar.tree.legend_won"), Component.translatable(skill.translationKey()),
+                                skill.color(), now, false);
                     }
                 }
                 if (open && !this.lastOpen[i]) {
@@ -889,7 +905,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         for (HeroSkill.Arm arm : HeroSkill.Arm.values()) {
             this.drawHub(g, hero, arm);
         }
-        this.drawCenter(g, hero);
+        this.drawCenter(g, hero, hovered == HeroSkill.LEGEND);
         for (HeroSkill.Arm arm : HeroSkill.Arm.values()) {
             this.drawArmName(g, hero, arm);
         }
@@ -1038,20 +1054,92 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
     }
 
-    /** Die Mitte: die Windrose und darin das Abzeichen des Helden mit seiner Stufe, ein langsam drehender Strahlenkranz dahinter. */
-    private void drawCenter(GuiGraphicsExtractor g, HeroLevel.Hero hero) {
+    /**
+     * Die Mitte: die Windrose und darin das Abzeichen des Helden mit seiner Stufe, ein langsam drehender Strahlenkranz dahinter. Seit
+     * 1.0 Beta 7 ist sie zugleich die <b>Legende</b>: Darunter steht, ab welcher Stufe sie sich öffnet („ab 800“), danach ihre Punkte;
+     * je mehr es sind, desto heller und weiter strahlt sie – golden mit allen 200. Nimmt sie einen Punkt, pulsiert ein goldener Ring um
+     * sie; der erste Punkt wird gefeiert wie eine Krone.
+     */
+    private void drawCenter(GuiGraphicsExtractor g, HeroLevel.Hero hero, boolean hovered) {
         float k = HeroGui.easeOutBack(HeroGui.span(this.age(), 0.0f, 0.4f));
-        if (k <= 0.01f || !this.seen(0.0f, 0.0f, 90.0f)) {
+        if (k <= 0.01f || !this.seen(0.0f, 0.0f, 120.0f)) {
             return;
         }
         float time = HeroGui.seconds();
-        HeroGui.light(g, HeroGui.GLOW, 0.0f, 0.0f, 150.0f * k, 0.0f, 0xFFFFE0A0, 0.35f);
-        HeroGui.light(g, HeroGui.RAYS, 0.0f, 0.0f, 170.0f * k, time * 0.12f, 0xFFF2C14E, 0.25f);
+        long now = Util.getMillis();
+        HeroSkill legend = HeroSkill.LEGEND;
+        int i = legend.ordinal();
+        int rank = hero.rank(legend);
+        float fill = rank / (float) legend.max();
+        boolean open = hero.unlocked(legend);
+        boolean canSpend = HeroLevel.blocked(hero, legend) == null;
+        float hover = UiMotion.hover(0, 0, NODE, NODE + i, hovered);
+        float denied = this.deniedAt[i] > 0L ? 1.0f - Mth.clamp((now - this.deniedAt[i]) / 450.0f, 0.0f, 1.0f) : 0.0f;
+        float shake = denied > 0.0f ? Mth.sin(now / 16.0f) * 2.5f * denied : 0.0f;
+        HeroGui.light(g, HeroGui.GLOW, 0.0f, 0.0f, (150.0f + 70.0f * fill) * k, 0.0f, 0xFFFFE0A0, 0.35f + 0.25f * fill + 0.1f * hover);
+        HeroGui.light(g, HeroGui.RAYS, 0.0f, 0.0f, (170.0f + 110.0f * fill) * k, time * 0.12f, HeroGui.GOLD, 0.25f + 0.3f * fill);
+        if (rank > 0) {
+            // die erwachte Legende: ein zweiter Kranz, gegenläufig und heller
+            HeroGui.light(g, HeroGui.RAYS, 0.0f, 0.0f, (128.0f + 80.0f * fill) * k, -time * 0.2f, 0xFFFFFFFF, 0.08f + 0.16f * fill);
+        }
+        if (canSpend) {
+            float pulse = 0.5f + 0.5f * Mth.sin(time * 3.0f);
+            HeroGui.light(g, HeroGui.RING, 0.0f, 0.0f, (62.0f + 8.0f * pulse) * k, 0.0f, HeroGui.GOLD, 0.3f + 0.35f * pulse + 0.2f * hover);
+        }
         g.pose().pushMatrix();
+        g.pose().translate(shake, 0.0f);
         g.pose().scale(k, k);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, ROSE, -48, -48, 96, 96);
         g.pose().popMatrix();
-        HeroGui.emblem(g, this.font, hero.level(), 0.0f, 0.0f, 0.74f * k, Math.min(1.0f, k), 1.0f, false);
+        HeroGui.emblem(g, this.font, hero.level(), shake, 0.0f, 0.74f * k * (1.0f + 0.06f * hover), Math.min(1.0f, k), 1.0f, false);
+        // ein Punkt: ein Blitz mit Funken; der erste: Ringe aus Gold, Strahlen und aufsteigende Funken wie bei einer Krone
+        if (this.spentAt[i] > 0L) {
+            float flash = 1.0f - Mth.clamp((now - this.spentAt[i]) / 650.0f, 0.0f, 1.0f);
+            if (flash > 0.0f) {
+                HeroGui.light(g, HeroGui.GLOW, 0.0f, 0.0f, 110.0f, 0.0f, HeroGui.GOLD, flash);
+                HeroGui.light(g, HeroGui.RING, 0.0f, 0.0f, 50.0f + 40.0f * (1.0f - flash), 0.0f, 0xFFFFFFFF, flash * 0.8f);
+                for (int s = 0; s < 8; s++) {
+                    float ang = s * Mth.TWO_PI / 8.0f;
+                    float r = 26.0f + 24.0f * (1.0f - flash);
+                    HeroGui.light(g, HeroGui.SPARKLE, Mth.cos(ang) * r, Mth.sin(ang) * r, 9.0f, (1.0f - flash) * 3.0f, 0xFFFFF4D0, flash);
+                }
+            }
+        }
+        if (this.legendAt > 0L) {
+            float t = (now - this.legendAt) / 1000.0f;
+            if (t < 2.4f) {
+                float fade = 1.0f - t / 2.4f;
+                HeroGui.light(g, HeroGui.RAYS, 0.0f, 0.0f, 160.0f + 110.0f * t, t * 1.5f, HeroGui.GOLD, 0.85f * fade);
+                for (int w = 0; w < 3; w++) {
+                    float wt = t - w * 0.25f;
+                    if (wt > 0.0f && wt < 1.2f) {
+                        HeroGui.light(g, HeroGui.RING, 0.0f, 0.0f, 60.0f + 130.0f * wt, 0.0f, HeroGui.GOLD, (1.0f - wt / 1.2f) * 0.9f);
+                    }
+                }
+                for (int s = 0; s < 12; s++) {
+                    float ang = s * Mth.TWO_PI / 12.0f;
+                    float r = 30.0f + 50.0f * t;
+                    HeroGui.light(g, HeroGui.SPARKLE, Mth.cos(ang) * r, Mth.sin(ang) * r - 30.0f * t, 11.0f, t * 4.0f, 0xFFFFF0B0, fade);
+                }
+            }
+        }
+        if (this.openAt[i] > 0L && now - this.openAt[i] >= 300L) {
+            // eben geöffnet (Stufe 800): ein Lichtring läuft hinaus
+            float opened = 1.0f - Mth.clamp((now - this.openAt[i] - 300L) / 900.0f, 0.0f, 1.0f);
+            if (opened > 0.0f) {
+                HeroGui.light(g, HeroGui.RING, 0.0f, 0.0f, 56.0f + 70.0f * (1.0f - opened), 0.0f, HeroGui.GOLD, opened);
+                HeroGui.light(g, HeroGui.GLOW, 0.0f, 0.0f, 120.0f, 0.0f, 0xFFFFFFFF, opened * 0.5f);
+            }
+        }
+        // unter dem Abzeichen, noch im Ring der Windrose: ab welcher Stufe sie sich öffnet, danach ihre Punkte
+        if (k > 0.6f) {
+            Component label = !open ? Component.translatable("gui.kingdomsatwar.tree.from_level", legend.level())
+                    : Component.literal(rank + "/" + legend.max());
+            int color = rank >= legend.max() ? HeroGui.GOLD : rank > 0 ? HeroGui.TEXT : open ? 0xFFE8D7A8 : 0xFFC8A45E;
+            float w = this.font.width(label) * 0.62f;
+            HeroGui.shade(g, shake, 23.5f, w + 8.0f, 9.0f, 0.75f);
+            HeroGui.centered(g, this.font, label, 0.5f + shake, 20.5f, color, 0.62f);
+        }
     }
 
     /** Eine Gabelung: ein Medaillon mit dem Bild des Wegs; es pulsiert, solange einer seiner Knoten einen Punkt nimmt. */
@@ -1064,7 +1152,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         boolean spendable = false;
         if (hero.unspent() > 0) {
             for (HeroSkill skill : SKILLS) {
-                if (skill.arm() == arm && HeroLevel.blocked(hero, skill) == null) {
+                if (skill.arm() == arm && !skill.legend() && HeroLevel.blocked(hero, skill) == null) {
                     spendable = true;
                     break;
                 }
@@ -1314,7 +1402,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
      * Bild, das Schloss oder der Ring in der Farbe des Asts, darunter die Punkte. Kronen tragen eine kleine Krone und einen Strahlenkranz.
      */
     private void drawNode(GuiGraphicsExtractor g, HeroLevel.Hero hero, HeroSkill skill, boolean hovered, boolean fullBranch) {
-        if (!hero.revealed(skill)) {
+        if (!hero.revealed(skill) || skill.legend()) {
+            // (die Legende zeichnet die Mitte selbst: drawCenter)
             return;
         }
         int i = skill.ordinal();
@@ -1581,8 +1670,58 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
 
     // ------------------------------------------------------------------------------------------------ Texte
 
+    /**
+     * Die Mitte (seit 1.0 Beta 7 die Legende): zuerst wie bisher die Heldenstufe, die verteilten Punkte und wohin die Wege führen, dann
+     * die Legende – was sie bringt, ab wann sie sich öffnet und wie viele Punkte sie auf dieser Stufe fasst.
+     */
+    private List<Component> legendTooltip(HeroLevel.Hero hero) {
+        HeroSkill legend = HeroSkill.LEGEND;
+        int rank = hero.rank(legend);
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("gui.kingdomsatwar.character.level.tip", hero.level(), HeroLevel.MAX_LEVEL).withStyle(ChatFormatting.GOLD));
+        lines.add(Component.translatable("gui.kingdomsatwar.character.spent", hero.spent(), hero.earned()).withStyle(ChatFormatting.YELLOW));
+        if (hero.level() < legend.level()) {
+            // (wohin die Wege führen, braucht nur, wer noch nicht so weit ist)
+            lines.add(Component.translatable("gui.kingdomsatwar.tree.root").withStyle(ChatFormatting.GRAY));
+        }
+        lines.add(Component.literal(" "));
+        lines.add(Component.translatable(legend.translationKey()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+                .append(Component.literal("  " + rank + "/" + legend.max()).withStyle(ChatFormatting.YELLOW)));
+        lines.add(Component.translatable("gui.kingdomsatwar.tree.legend_place").withColor(ARGB.srgbLerp(0.4f, legend.color(), HeroGui.MUTED) & 0xFFFFFF));
+        lines.add(Component.translatable(legend.translationKey() + ".desc").withStyle(ChatFormatting.WHITE));
+        MutableComponent now = rank > 0 ? effect(legend, rank) : null;
+        MutableComponent next = rank < legend.max() ? effect(legend, rank + 1) : null;
+        if (now != null) {
+            lines.add(Component.translatable("gui.kingdomsatwar.character.talent.now", now).withStyle(ChatFormatting.YELLOW));
+        }
+        if (next != null) {
+            lines.add(Component.translatable("gui.kingdomsatwar.tree.next", next).withStyle(ChatFormatting.GREEN));
+        }
+        if (hero.level() < legend.level()) {
+            lines.add(Component.translatable("gui.kingdomsatwar.tree.sealed", legend.level(), hero.level()).withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable("gui.kingdomsatwar.character.goal.experience",
+                    HeroGui.number(Math.max(0, HeroLevel.total(legend.level()) - hero.experience()))).withStyle(ChatFormatting.DARK_GRAY));
+            return lines;
+        }
+        String blocked = HeroLevel.blocked(hero, legend);
+        if (blocked == null) {
+            lines.add(Component.translatable("gui.kingdomsatwar.character.talent.spend").withStyle(ChatFormatting.GOLD));
+        } else if (blocked.equals("full")) {
+            lines.add(Component.translatable("gui.kingdomsatwar.tree.legend_full").withStyle(ChatFormatting.GOLD));
+        } else if (blocked.equals("room")) {
+            lines.add(Component.translatable("gui.kingdomsatwar.tree.legend_room", hero.level(), HeroSkill.legendRoom(hero.level()))
+                    .withStyle(ChatFormatting.GOLD));
+        } else {
+            lines.add(Component.translatable("gui.kingdomsatwar.character.talent.no_points").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        return lines;
+    }
+
     /** Der Hinweis zu einem Knoten: Name und Punkte, was er tut, was er jetzt bringt und mit dem nächsten Punkt, was ihn öffnet. */
     private List<Component> tooltip(HeroLevel.Hero hero, HeroSkill skill) {
+        if (skill.legend()) {
+            return this.legendTooltip(hero);
+        }
         List<Component> lines = new ArrayList<>();
         int rank = hero.rank(skill);
         MutableComponent name = Component.translatable(skill.translationKey());
@@ -1743,6 +1882,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             case PACK_DAMAGE -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.PACK_DAMAGE_BONUS * 100.0));
             case PACK_ARMOR -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.PACK_ARMOR_SHARE * 100.0));
             case HUNT_TRACK -> Component.translatable(key, rank * HeroSkill.HUNT_TRACK_TICKS / 20);
+            // seit 1.0 Beta 7
+            case LEGEND -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.LEGEND_BONUS * 100.0));
             default -> null;
         };
     }
@@ -1837,7 +1978,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.CHAIN_PLACE, 0.6f, 0.7f));
             return;
         }
-        int times = this.minecraft.hasShiftDown() ? Math.min(5, Math.min(hero.unspent(), skill.max() - hero.rank(skill))) : 1;
+        int room = skill.legend() ? HeroSkill.legendRoom(hero.level()) : skill.max();
+        int times = this.minecraft.hasShiftDown() ? Math.min(5, Math.min(hero.unspent(), room - hero.rank(skill))) : 1;
         for (int k = 0; k < times; k++) {
             ClientPacketDistributor.sendToServer(new HeroTalentPayload(skill.ordinal()));
         }

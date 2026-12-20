@@ -824,6 +824,19 @@ final class HeroLang {
                 + "jedes Asts wartet sein Kleinod: ein Punkt, eine Fähigkeit, die von selbst wirkt – offen, wenn der Strang voll ist, auf hoher "
                 + "Heldenstufe.");
         text.add("gui.kingdomsatwar.tree.full_branch", "★ Completed – every node is full", "★ Vollendet – jeder Knoten ist voll");
+        // die Legende in der Mitte (seit 1.0 Beta 7)
+        skill(text, "legend", "Legend", "Legende", "From hero level 800: every point brings half a percent more damage – with everything you "
+                + "strike with – and half a percent more health. With every level above 800 the legend holds one point more; at level 1000 all "
+                + "200 (double damage, double health).", "Ab Heldenstufe 800: Jeder Punkt bringt ein halbes Prozent mehr Schaden – mit allem, "
+                + "womit du triffst – und ein halbes Prozent mehr Leben. Mit jeder Stufe über 800 fasst die Legende einen Punkt mehr, auf Stufe "
+                + "1000 alle 200 (doppelter Schaden, doppeltes Leben).");
+        effect(text, "legend", "+%s%% damage and health", "+%s %% Schaden und Leben");
+        text.add("gui.kingdomsatwar.tree.legend_place", "The heart of the tree · Legend", "Die Mitte des Baums · Legende");
+        text.add("gui.kingdomsatwar.tree.legend_room", "At level %s the legend holds %s points – one more with every level",
+                "Auf Stufe %s fasst die Legende %s Punkte – mit jeder Stufe einer mehr");
+        text.add("gui.kingdomsatwar.tree.legend_full", "All 200 points – a living legend", "Alle 200 Punkte – eine lebende Legende");
+        text.add("gui.kingdomsatwar.tree.legend_won", "The legend awakens!", "Die Legende erwacht!");
+        text.add("gui.kingdomsatwar.character.legend", "+%s%% damage and health (Legend)", "+%s %% Schaden und Leben (Legende)");
         text.add("hero.kingdomsatwar.huge_tree", "The huge talent tree! Eight ways now lead out of the middle, twenty branches with 358 nodes – small "
                 + "ones that raise a value, nodes for every situation and at the end of every branch a crown with a special power. You get all "
                 + "your points back, free of charge: %s talent points. Open the talent tree (K).", "Der riesige "

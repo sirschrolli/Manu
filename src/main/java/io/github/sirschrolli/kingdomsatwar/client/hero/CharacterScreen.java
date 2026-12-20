@@ -438,7 +438,7 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         int explored = 0;
         boolean spendable = false;
         for (io.github.sirschrolli.kingdomsatwar.hero.HeroSkill skill : io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values()) {
-            if (skill.branch().arm() == arm) {
+            if (skill.branch().arm() == arm && !skill.legend()) {
                 int rank = hero.rank(skill);
                 points += rank;
                 explored += rank > 0 ? 1 : 0;
@@ -901,6 +901,12 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
         if (toughness > 0.0) {
             lines.add(Component.translatable("gui.kingdomsatwar.character.might.toughness", HeroGui.decimal(toughness)).withStyle(ChatFormatting.WHITE));
         }
+        float legend = HeroLevel.legend(hero);
+        if (legend > 0.0f) {
+            // die Legende (seit 1.0 Beta 7)
+            lines.add(Component.translatable("gui.kingdomsatwar.character.legend", HeroGui.decimal(legend * 100.0))
+                    .withColor(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.LEGEND_COLOR & 0xFFFFFF));
+        }
         if (HeroLevel.immortal(player)) {
             long rest = HeroLevel.immortalCooldown(player);
             lines.add(rest <= 0L ? Component.translatable("gui.kingdomsatwar.character.immortal.ready").withStyle(ChatFormatting.GOLD)
@@ -1095,9 +1101,13 @@ public class CharacterScreen extends Screen implements UiTheme.HeroStyle {
 
     /**
      * Der Schaden eines Schlags: Der Wert des Spielers kommt nicht vollständig beim Spiel an (Waffe und Stärke rechnet der
-     * Server), also hier selbst: Grundwert, Stärke und die Waffe in der Hand.
+     * Server), also hier selbst: Grundwert, Stärke und die Waffe in der Hand – seit 1.0 Beta 7 mit der Legende.
      */
     private static double damage(Player player, HeroLevel.Hero hero) {
+        return hit(player, hero) * (1.0 + HeroLevel.legend(hero));
+    }
+
+    private static double hit(Player player, HeroLevel.Hero hero) {
         double might = HeroLevel.Talent.STRENGTH.value(hero.points(HeroLevel.Talent.STRENGTH)) + HeroLevel.mightDamage(hero);
         net.minecraft.world.item.component.ItemAttributeModifiers weapon = player.getMainHandItem().getOrDefault(
                 net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);

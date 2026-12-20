@@ -72,13 +72,20 @@ final class WishGameTests {
             ModGameTests.TEST_FUNCTIONS.register("wish_manuel_hits", () -> WishGameTests::manuelHits);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MANUEL_CURSES =
             ModGameTests.TEST_FUNCTIONS.register("wish_manuel_curses", () -> WishGameTests::manuelCurses);
+    // 1.0 Beta 7: richtig stark erst ab 800 – der ganze Baum gestaffelt, die Legende in der Mitte
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ALL_LATE =
+            ModGameTests.TEST_FUNCTIONS.register("wish_all_late", () -> WishGameTests::allLate);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEGEND_ROOM =
+            ModGameTests.TEST_FUNCTIONS.register("wish_legend_room", () -> WishGameTests::legendRoom);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEGEND_POWER =
+            ModGameTests.TEST_FUNCTIONS.register("wish_legend_power", () -> WishGameTests::legendPower);
 
     private WishGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SPAWNER, BLADES, WOLF, BAN, LATE, REFUND, MANUEL_HITS, MANUEL_CURSES)) {
+        for (var test : List.of(SPAWNER, BLADES, WOLF, BAN, LATE, REFUND, MANUEL_HITS, MANUEL_CURSES, ALL_LATE, LEGEND_ROOM, LEGEND_POWER)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -416,5 +423,117 @@ final class WishGameTests {
         }
         helper.assertTrue(share[3] > share[1], "Auf Stufe 3 nicht öfter Flüche als auf Stufe 1: " + share[1] + " / " + share[3]);
         helper.succeed();
+    }
+
+    // =====================================================================================
+    // 1.0 Beta 7: richtig stark erst ab 800
+    // =====================================================================================
+
+    /**
+     * Der ganze Baum gestaffelt: alle elf Meisterschaften ab Stufe 300, die Heldenkraft (Hand, Herz, Haut, Geist) ab 500, alle elf
+     * Großmeisterschaften ab 800; ein gieriger Held eine Stufe davor hat darin nichts, auf der Stufe den ganzen Knoten – im Kampf, in der
+     * Mystik und im Handwerk.
+     */
+    private static void allLate(GameTestHelper helper) {
+        for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
+            helper.assertValueEqual(HeroSkill.mastery(talent).level(), 300, "Meisterschaft von " + talent);
+            helper.assertValueEqual(HeroSkill.grand(talent).level(), 800, "Großmeisterschaft von " + talent);
+        }
+        for (HeroSkill might : List.of(HeroSkill.HERO_MIGHT, HeroSkill.HERO_HEART, HeroSkill.HERO_HIDE, HeroSkill.HERO_SPIRIT)) {
+            helper.assertValueEqual(might.level(), 500, "Heldenkraft " + might);
+        }
+        record Gate(HeroSkill skill, int level, HeroSkill.Branch trunk, HeroSkill.Branch branch) {}
+        for (Gate gate : List.of(new Gate(HeroSkill.VITALITY_MASTERY, 300, HeroSkill.Branch.TRUNK_COMBAT, HeroSkill.Branch.GUARDIAN),
+                new Gate(HeroSkill.HERO_HEART, 500, HeroSkill.Branch.TRUNK_COMBAT, HeroSkill.Branch.GUARDIAN),
+                new Gate(HeroSkill.TOUGHNESS_GRAND, 800, HeroSkill.Branch.TRUNK_COMBAT, HeroSkill.Branch.GUARDIAN),
+                new Gate(HeroSkill.ARCANA_MASTERY, 300, HeroSkill.Branch.TRUNK_MYSTIC, HeroSkill.Branch.MYSTIC),
+                new Gate(HeroSkill.HERO_SPIRIT, 500, HeroSkill.Branch.TRUNK_MYSTIC, HeroSkill.Branch.MYSTIC),
+                new Gate(HeroSkill.ARCANA_GRAND, 800, HeroSkill.Branch.TRUNK_MYSTIC, HeroSkill.Branch.MYSTIC),
+                new Gate(HeroSkill.MINING_MASTERY, 300, HeroSkill.Branch.TRUNK_CRAFT, HeroSkill.Branch.MINER),
+                new Gate(HeroSkill.MINING_GRAND, 800, HeroSkill.Branch.TRUNK_CRAFT, HeroSkill.Branch.MINER))) {
+            HeroLevel.Hero before = greedy(gate.level() - 1, gate.trunk(), gate.branch());
+            HeroLevel.Hero at = greedy(gate.level(), gate.trunk(), gate.branch());
+            helper.assertValueEqual(before.rank(gate.skill()), 0, gate.skill() + " eine Stufe zu früh");
+            helper.assertValueEqual(at.rank(gate.skill()), gate.skill().max(), gate.skill() + " auf Stufe " + gate.level());
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Die Legende in der Mitte: unter Stufe 800 versiegelt, auf 800 fasst sie einen Punkt, mit jeder Stufe einen mehr, auf 1000 alle 200;
+     * wer mehr darin hat, als seine Stufe erlaubt, bekommt beim Einloggen alle Punkte zurück. In keinem Weg zählt sie mit.
+     */
+    private static void legendRoom(GameTestHelper helper) {
+        HeroSkill legend = HeroSkill.LEGEND;
+        int[][] rooms = {{1, 0}, {799, 0}, {800, 1}, {850, 51}, {999, 200}, {HeroLevel.MAX_LEVEL, 200}};
+        for (int[] room : rooms) {
+            helper.assertValueEqual(HeroSkill.legendRoom(room[0]), room[1], "Platz der Legende auf Stufe " + room[0]);
+        }
+        HeroLevel.Hero low = new HeroLevel.Hero(HeroLevel.total(799), List.of(), 0);
+        helper.assertValueEqual(HeroLevel.blocked(low, legend), "level", "Legende auf Stufe 799");
+        HeroLevel.Hero fresh = new HeroLevel.Hero(HeroLevel.total(800), List.of(), 0);
+        helper.assertTrue(HeroLevel.blocked(fresh, legend) == null, "Auf Stufe 800 nimmt die Legende keinen Punkt");
+        helper.assertValueEqual(HeroLevel.blocked(fresh.with(legend, 1), legend), "room", "Zweiter Punkt auf Stufe 800");
+        HeroLevel.Hero mid = new HeroLevel.Hero(HeroLevel.total(850), List.of(), 0);
+        helper.assertTrue(mid.with(legend, 51).valid() && !mid.with(legend, 52).valid(), "Stufe 850: 51 Punkte gültig, 52 nicht");
+        HeroLevel.Hero top = new HeroLevel.Hero(HeroLevel.total(HeroLevel.MAX_LEVEL), List.of(), 0).with(legend, 200);
+        helper.assertTrue(top.valid() && "full".equals(HeroLevel.blocked(top, legend)), "Stufe 1000 mit 200 Punkten");
+        helper.assertTrue(top.points(HeroSkill.Arm.COMBAT) == 0 && top.points(HeroSkill.Branch.TRUNK_COMBAT) == 0, "Die Legende zählt im Kampf mit");
+        // zu viele Punkte (etwa nach einem Befehl, der die Stufe senkte): alle zurück
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            HeroLevel.set(player, mid.with(legend, 60));
+            helper.assertTrue(HeroLevel.settle(player) && HeroLevel.of(player).spent() == 0, "Zu viele Punkte in der Legende bleiben stecken");
+            helper.succeed();
+        } finally {
+            HeroLevel.set(player, HeroLevel.Hero.NONE);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+    }
+
+    /** So viel Leben verliert dieses Ziel durch den Treffer (voll geheilt, ohne Schonzeit davor). */
+    private static float hit(net.minecraft.world.entity.LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        target.setHealth(target.getMaxHealth());
+        target.setInvulnerableTime(0);
+        target.damageCooldownTime = 0;
+        float before = target.getHealth();
+        target.hurtServer((ServerLevel) target.level(), source, amount);
+        return before - target.getHealth();
+    }
+
+    /**
+     * Was die Legende bringt: mit allen 200 Punkten doppelt so viel Leben und doppelt so viel Schaden – mit dem Hieb wie mit dem Pfeil;
+     * mit 100 Punkten anderthalbfach.
+     */
+    private static void legendPower(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            HeroLevel.Hero base = new HeroLevel.Hero(HeroLevel.total(HeroLevel.MAX_LEVEL), List.of(), 0);
+            HeroLevel.set(player, base);
+            float health = player.getMaxHealth();
+            // (ein Schwein: ohne Rüstung, die bei kleinen Treffern anders abfängt als bei großen)
+            var dummy = helper.spawn(ModEntities.FARM_PIG.get(), new BlockPos(2, 1, 2));
+            dummy.setNoAi(true);
+            var arrow = net.minecraft.world.entity.EntityTypes.ARROW.create(level, EntitySpawnReason.TRIGGERED);
+            helper.assertTrue(arrow != null, "kein Pfeil");
+            float melee = hit(dummy, level.damageSources().playerAttack(player), 4.0f);
+            float shot = hit(dummy, level.damageSources().arrow(arrow, player), 4.0f);
+            helper.assertTrue(melee > 0.5f && shot > 0.5f, "Ohne Legende schmerzt nichts: " + melee + " / " + shot);
+            for (int points : new int[] {100, 200}) {
+                HeroLevel.set(player, base.with(HeroSkill.LEGEND, points));
+                float factor = 1.0f + points * HeroSkill.LEGEND_BONUS;
+                helper.assertTrue(Math.abs(player.getMaxHealth() - health * factor) < 0.01f, points + " Punkte: Leben " + player.getMaxHealth()
+                        + " statt " + health * factor);
+                float strong = hit(dummy, level.damageSources().playerAttack(player), 4.0f);
+                float strongShot = hit(dummy, level.damageSources().arrow(arrow, player), 4.0f);
+                helper.assertTrue(Math.abs(strong - melee * factor) < 0.05f, points + " Punkte, Hieb: " + strong + " statt " + melee * factor);
+                helper.assertTrue(Math.abs(strongShot - shot * factor) < 0.05f, points + " Punkte, Pfeil: " + strongShot + " statt " + shot * factor);
+            }
+            helper.succeed();
+        } finally {
+            HeroLevel.set(player, HeroLevel.Hero.NONE);
+            level.getServer().getPlayerList().remove(player);
+        }
     }
 }

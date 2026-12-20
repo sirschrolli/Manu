@@ -672,6 +672,12 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("hero/crowns", "hero/crown", vanilla(Items.NETHER_STAR)).challenge().when("crowns", p -> granted())
                 .text("King of the Tree", "König des Baums", "Wear five crowns of the talent tree at once",
                         "Trage fünf Kronen des Talentbaums zugleich");
+        // seit 1.0 Beta 7: die Legende in der Mitte des Baums
+        node("hero/legend", "hero/grand", vanilla(Items.NETHER_STAR)).challenge().when("legend", p -> granted())
+                .text("A Legend Awakens", "Die Legende erwacht", "Put a point into the legend at the heart of the talent tree (from level 800)",
+                        "Stecke einen Punkt in die Legende in der Mitte des Talentbaums (ab Stufe 800)");
+        node("hero/living_legend", "hero/legend", vanilla(Items.BEACON)).challenge().when("living_legend", p -> granted())
+                .text("Living Legend", "Lebende Legende", "Fill the legend with all 200 points", "Fülle die Legende mit allen 200 Punkten");
         // das Leben als Vampir (nur im Vampir-Modus – darum versteckt)
         node("hero/vampire", "hero/root", ModItems.BLOOD_VIAL).goal().hidden().when("turned", p -> granted())
                 .text("Child of the Night", "Kind der Nacht", "Become a vampire", "Werde zum Vampir");

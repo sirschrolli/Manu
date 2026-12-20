@@ -354,6 +354,11 @@ public final class HeroSkills {
         if (bonus > 0.0f) {
             amount *= 1.0f + bonus;
         }
+        // die Legende (seit 1.0 Beta 7): je Punkt ein halbes Prozent mehr – mit allem, womit der Held trifft
+        float legend = HeroLevel.legend(hero);
+        if (legend > 0.0f) {
+            amount *= 1.0f + legend;
+        }
         // die Kleinode (seit 1.0 Beta 4): Gegenschlag nach dem Schattentanz, Jagdfieber, Glückstreffer, Ambossschlag
         event.setAmount(HeroJewels.attack(player, hero, target, source, melee, amount));
         // zuletzt der Wuchtschlag: mitunter trifft ein Hieb anderthalbfach

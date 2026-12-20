@@ -40,6 +40,11 @@ BEREICHE = [
          "vorher versiegelt; ein Krieger auf Stufe 240 macht spürbar weniger Schaden als bisher. Wer schon Punkte darin hatte, "
          "bekommt beim Einloggen alle zurück.",
          "/kaw hero level 240 · Taste K · alles in den Krieger · dann /kaw hero level 800", "1.0 Beta 6"),
+        ("Die Legende in der Mitte",
+         "Unter Stufe 800 steht unter dem Abzeichen in der Mitte „ab 800“; ab 800 nimmt es Punkte (je Stufe über 800 einen mehr, "
+         "auf 1000 alle 200), der erste wird gefeiert, die Mitte strahlt heller; Schaden und Leben steigen spürbar (200 Punkte: doppelt). "
+         "Alle Meisterschaften „ab 300“, Heldenherz/-haut/-geist „ab 500“, Großmeisterschaften „ab 800“.",
+         "/kaw hero level 799 · Taste K · Mitte anschauen · dann /kaw hero level 850 und in die Mitte klicken", "1.0 Beta 7"),
         ("Steilerer Heldenweg",
          "Stufe 2 erst nach 170 Heldenerfahrung (nicht schon nach dem ersten Monster), Stufe 10 nach 3.629; ein Held aus einem "
          "älteren Spielstand behält Stufe, Fortschritt zur nächsten und verteilte Punkte.",

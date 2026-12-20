@@ -8,6 +8,12 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 7 – Richtig stark ab 800.** Beim Testen gewünscht: Richtig stark soll man allgemein erst über Stufe 800 sein. Jetzt
+> gilt im ganzen Talentbaum, was die Beta 6 für den Kampf brachte: alle elf **Meisterschaften** ab Stufe **300**, die **Heldenkraft**
+> (Heldenhand, -herz, -haut, -geist) ab **500**, alle **Großmeisterschaften** ab **800**. Und ab Stufe 800 wartet in der Mitte des
+> Baums die **Legende**: Das Abzeichen des Helden wird zum Knoten – je Punkt ein halbes Prozent mehr Schaden und Leben, mit jeder Stufe
+> über 800 ein Punkt mehr, auf Stufe 1000 alle 200: **doppelter Schaden, doppeltes Leben**.
+>
 > **1.0 Beta 6 – Kampf und Manuel.** Beim Testen gewünscht: Wer bis Stufe 240 alles in den Kampf steckte, machte fast alles
 > mühelos nieder. Jetzt kommt der **große Schaden erst spät**: die Meisterschaften der Stärke und des Bogens ab Stufe **300**, die
 > **Heldenhand** ab **500**, die Großmeisterschaften und der **Berserker** ab **800** (ein Krieger auf Stufe 240 hat +7,4 Schaden statt
@@ -1009,6 +1015,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Richtig stark ab 800** (seit 1.0 Beta 7): der ganze Talentbaum gestaffelt – alle elf Meisterschaften ab Stufe 300, Heldenhand, Heldenherz, Heldenhaut und Heldengeist ab 500, alle elf Großmeisterschaften ab 800 (was dahinter hängt, entsprechend später – etwa Leichtfuß, Schleicher, Standhaft, Felsenfest, Manaquell, Schatzsucher und Schatzangler ab 300, Manaschild ab 500, Schattentanz ab 800); in der Mitte des Baums die **Legende** (ab 800; je Punkt +0,5 % Schaden mit allem, womit man trifft, und +0,5 % Leben; je Stufe über 800 ein Punkt mehr, auf 1000 alle 200 – doppelt so viel), gefeiert wie eine Krone, im Charakterfenster beim Schaden mitgerechnet; zwei neue Fortschritte („Die Legende erwacht“, „Lebende Legende“); wer Punkte in zu hohen Knoten hat, bekommt beim Einloggen alle zurück | ✅ fertig |
 | **Kampf und Manuel** (seit 1.0 Beta 6): der große Waffenschaden kommt spät – Meisterschaft der Stärke und des Bogens ab Stufe 300 (mit dem Strang dahinter: Vollstrecker, Schärfe, Schwertwind, Sturzhieb, Schussgewalt, Fernschuss), Heldenhand ab 500 (Wirbelschlag und „Gegen die Übermacht“ dahinter), Großmeisterschaften der Stärke und des Bogens, Berserker, Flammenklinge und Hinrichtung ab 800, Adlerblick ab 550; wer Punkte in jetzt zu hohen Knoten hat, bekommt beim Einloggen alle kostenlos zurück; Manuels Stufen: Gegner ×1,5 / ×2 / ×3 Leben, auf Stufe 2 und 3 +25 % / +50 % Schaden (mit der Waffe, mit Pfeilen und Zaubern), 1 / 3 / 4 Flüche oder Segen (Segen jeder vierte / fünfte / sechste) | ✅ fertig |
 | **Wünsche aus dem Test** (seit 1.0 Beta 5): ein abgebauter Monster-Spawner bringt 1.000 Heldenerfahrung (nicht im Kreativmodus; Erz und Spawner zählen erst, wenn der Block wirklich fällt); alles mit Klinge (28: die Schwerter von Minecraft, dazu Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen der Mod) zerschneidet Spinnweben und Sternenspinnweben so schnell wie ein Schwert und gibt Faden – auch im Bauverbot von Dungeons, Kampfdimensionen, Sphäre, Spiegelreich, Sandgrab und Labyrinth; ein Wolf braucht 5 bis 10 Knochen (jeder zählt, gespeichert) | ✅ fertig |
 | **Kleinode** (seit 1.0 Beta 4): am Ende des längsten Seitenstrangs jedes der zwanzig Äste ein Kleinod (sechseckige Fassung mit einem Edelstein in der Farbe des Asts, drei kreisende Funken; ein Punkt ab Stufe 300 bis 550) – eine Fähigkeit, die von selbst wirkt: Schattentanz, Hinrichtung, Unerschütterlich, Runenmal, Sturmstoß, Zauberecho, Sternenkranz, Glückstreffer, Unheilswolke, Spiegelbann, Ambossschlag, Felsbrecher, Neues Grün, Pfefferwolke, Sturmritt, Goldene Ernte, Wurzelgriff, Sog der Tiefe, Unzertrennlich, Jagdfieber; gefeiert wie eine Krone, im Hinweis zum Ast und im Kronenzähler; ein Ast ist erst mit seinem Kleinod vollendet (378 Knoten) | ✅ fertig |
@@ -1137,6 +1144,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Richtig stark ab 800 (1.0 Beta 7): die Legende in der Mitte des Talentbaums – auf Stufe 799 versiegelt („ab 800“), der erste Punkt auf Stufe 800 („Die Legende erwacht!“), auf Stufe 850 mit 51 Punkten und ihrem Hinweis, auf Stufe 1000 mit allen 200](docs/bilder/legende_1_0_beta7.jpg)
 
 ![Kampf und Manuel (1.0 Beta 6): ein Krieger auf Stufe 240 – die Meisterschaft der Stärke „ab 300“, die Heldenhand „ab 500“, der Hinweis „Versiegelt – öffnet sich ab Heldenstufe 300“; auf Stufe 799 die Großmeisterschaften und der Berserker „ab 800“, auf Stufe 800 offen; Manuels Spieltisch mit den neuen Stufen](docs/bilder/kampf_1_0_beta6.jpg)
 
@@ -1403,6 +1412,33 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 7: Richtig stark ab 800
+
+**Beim Testen gewünscht:** „Mache allgemein, dass man richtig stark ist, wenn man über Stufe 800 ist, beim Talentbaum.“ Auf Nachfrage:
+alle Wege so gestaffelt wie der Kampf – und ab 800 ein Legendenknoten in der Mitte.
+
+**Der ganze Baum gestaffelt.** Was die Beta 6 für den Kampf brachte, gilt jetzt für alle acht Wege:
+
+| Knoten | bisher | jetzt |
+|---|---|---|
+| alle elf Meisterschaften (Gewandtheit, Bogenschießen, Stärke, Lebenskraft, Zähigkeit, Zauberkunst, Glück, Bergbau, Holzfällen, Ackerbau, Angelkunst) | ab Stufe 1 | ab **300** |
+| Heldenherz, Heldenhaut, Heldengeist (die Heldenhand seit der Beta 6) | ab 150 / 200 | ab **500** |
+| alle elf Großmeisterschaften | ab 350 | ab **800** |
+
+Was im Baum dahinter hängt, öffnet sich entsprechend später – etwa Leichtfuß, Schleicher, Standhaft, Felsenfest, Manaquell,
+Schatzsucher und Schatzangler ab 300, Manaschild ab 500, das Kleinod Schattentanz ab 800. Wer schon Punkte in einem Knoten hat, der
+sich auf seiner Stufe jetzt nicht mehr öffnet, bekommt beim Einloggen **alle Punkte kostenlos zurück**.
+
+**Die Legende.** In der Mitte des Baums steht wie immer das Abzeichen des Helden mit seiner Stufe in der goldenen Windrose. Seit der
+Beta 7 ist es zugleich ein Knoten: die **Legende**. Darunter steht, ab wann sie sich öffnet („ab 800“); auf Stufe 800 läuft ein
+Lichtring hinaus, und ein goldener Ring pulsiert, solange sie einen Punkt nimmt. Jeder Punkt bringt **ein halbes Prozent mehr
+Schaden** – mit allem, womit der Held trifft: Schwert, Pfeil, Zauber – und **ein halbes Prozent mehr Leben** (vom ganzen Leben). Auf
+Stufe 800 fasst sie einen Punkt, mit jeder Stufe darüber einen mehr, auf Stufe 1000 alle **200**: dann trifft der Held doppelt so
+hart und hat doppelt so viel Leben. Je mehr Punkte, desto heller und weiter strahlt die Mitte. Der erste Punkt wird gefeiert wie eine
+Krone („Die Legende erwacht!“), im Charakterfenster steht die Legende beim Schaden und im Hinweis der Werte. Zwei neue Fortschritte:
+**Die Legende erwacht** (der erste Punkt) und **Lebende Legende** (alle 200). Die Legende gehört zu keinem Weg und zählt in keinem
+mit; wer über die Mitte fährt, liest wie bisher seine Heldenstufe – und darunter alles zur Legende.
 
 ### Neu in 1.0 Beta 6: Kampf und Manuel
 
@@ -9056,7 +9092,7 @@ für ihre **Aura**. Am
 rechten Rand hängen zwei Lesezeichen: der Baum und die **Fähigkeiten**. Seit 0.77 fasst jedes alte Talent **40 Punkte** – die
 zweiten zwanzig sind die **Meisterschaft** – und seit 3.8.0 **80**: Die letzten vierzig sind die **Großmeisterschaft** (ab Stufe 350),
 jeder Punkt halb so stark wie einer der Meisterschaft. (Seit 1.0 Beta 6 kommt der Waffenschaden später: die Meisterschaft der Stärke
-und des Bogenschießens erst ab Stufe 300, ihre Großmeisterschaft ab 800.)
+und des Bogenschießens erst ab Stufe 300, ihre Großmeisterschaft ab 800; seit 1.0 Beta 7 gilt das für alle elf Talente.)
 
 | Talent | je Punkt (1–20) | in der Meisterschaft (21–40) | in der Großmeisterschaft (41–80) | mit 80 Punkten |
 |---|---|---|---|---|
@@ -10143,8 +10179,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    der **1.0 Beta 3** erscheinen Leerenschlund und alle, die eine Gegend allein füllten, seltener, und der Heldenweg ist steiler;
    seit der **1.0 Beta 4** wartet am Ende des längsten Seitenstrangs jedes Asts im Talentbaum ein Kleinod; seit der
    **1.0 Beta 5** bringen Spawner Heldenerfahrung, Klingen zerschneiden Spinnweben, und Wölfe wollen 5 bis 10 Knochen. Mit der
-   **1.0 Beta 6** kommt der große Schaden im Talentbaum erst spät (ab Stufe 300, 500 und 800), und Manuel macht die Dungeons härter.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 6: 248 Punkte in 14 Bereichen); was nicht passt, wird
+   **1.0 Beta 6** kommt der große Schaden im Talentbaum erst spät (ab Stufe 300, 500 und 800), und Manuel macht die Dungeons härter;
+   seit der **1.0 Beta 7** gilt das für den ganzen Baum, und ab Stufe 800 wartet in seiner Mitte die Legende.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 7: 249 Punkte in 14 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

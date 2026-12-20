@@ -460,7 +460,8 @@ final class HeroGameTests {
             // ein Baum (seit 3.9.0 acht Wege): zuerst je ein Punkt in den Anfang jedes Stamms – dahinter ist noch alles zu
             int roots = 0;
             for (var skill : HeroSkill.values()) {
-                if (skill.parent() == null) {
+                // (die Legende in der Mitte hat auch keinen Vorgänger – sie öffnet sich aber erst ab Stufe 800)
+                if (skill.parent() == null && !skill.legend()) {
                     helper.assertTrue(HeroLevel.spend(player, skill), "Punkt für " + skill + " geht nicht");
                     roots++;
                 }
@@ -853,8 +854,8 @@ final class HeroGameTests {
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR) - (armor + 20.0)) < 1.0e-6
                     && Math.abs(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - (toughness + 7.5)) < 1.0e-6, "Zähigkeit in der Großmeisterschaft");
             helper.assertValueEqual(HeroLevel.of(player).points(HeroLevel.Talent.TOUGHNESS), 60, "Punkte über vierzig bleiben");
-            // ein Punkt ins Heldenherz bringt das Leben sofort (und füllt es)
-            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(200), List.of(0, 20), 0).with(HeroSkill.IRON_SKIN, 1)
+            // ein Punkt ins Heldenherz bringt das Leben sofort (und füllt es) – seit 1.0 Beta 7 ab Stufe 500
+            HeroLevel.set(player, HeroLevel.Hero.withTalents(HeroLevel.total(HeroSkill.HERO_HEART.level()), List.of(0, 20), 0).with(HeroSkill.IRON_SKIN, 1)
                     .with(HeroSkill.FIREPROOF, 3).with(HeroSkill.G_ARMOR_1, 2));
             player.setHealth(player.getMaxHealth());
             float before = player.getMaxHealth();
