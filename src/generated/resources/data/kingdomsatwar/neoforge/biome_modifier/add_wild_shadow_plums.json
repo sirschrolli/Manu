@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "kingdomsatwar:shadow_forest",
+    "kingdomsatwar:soul_marsh"
+  ],
+  "features": "kingdomsatwar:wild_shadow_plums",
+  "step": "vegetal_decoration"
+}

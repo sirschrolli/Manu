@@ -96,5 +96,54 @@ final class CuisineLang {
         lore(text, "fae_berries", "Sweet and healing. Plant on fae grass", "Süß und heilsam. Auf Feengras pflanzen");
         item(text, "fae_pancakes", "Fae Pancakes", "Feenpfannkuchen");
         lore(text, "fae_pancakes", "Heal for a while", "Heilen eine Weile");
+
+        // Noch mehr Essen (1.0 Beta 10): je Welt zwei neue Pflanzen
+        plant(text, "strawberry_bush", "Strawberry Bush", "Erdbeerstrauch", "strawberries", "Strawberries", "Erdbeeren",
+                "Sweet and juicy. Plant on grass, dirt or farmland", "Süß und saftig. Auf Gras, Erde oder Acker pflanzen");
+        plant(text, "mint_bush", "Mint", "Minze", "mint", "Mint", "Minze",
+                "Cool and fresh. Plant on grass, dirt or farmland", "Kühl und frisch. Auf Gras, Erde oder Acker pflanzen");
+        plant(text, "fire_fig_bush", "Fire Fig Bush", "Feuerfeigenstrauch", "fire_figs", "Fire Figs", "Feuerfeigen",
+                "Glowing within, tasting of honey and smoke. Plant on netherrack or nylium",
+                "Glühen von innen, schmecken nach Honig und Rauch. Auf Netherrack oder Nezel pflanzen");
+        plant(text, "ash_leek_bush", "Ash Leek", "Aschenlauch", "ash_leek", "Ash Leek", "Aschenlauch",
+                "Grey as ash, sharp as onion. Plant on soul soil, soul sand, basalt or netherrack",
+                "Grau wie Asche, scharf wie Zwiebel. Auf Seelenerde, Seelensand, Basalt oder Netherrack pflanzen");
+        plant(text, "star_anise_bush", "Star Anise Bush", "Sternanisstrauch", "star_anise", "Star Anise", "Sternanis",
+                "A spice like a little star. Plant on void moss, stardust or end stone",
+                "Ein Gewürz wie ein kleiner Stern. Auf Leerenmoos, Sternenstaub oder Endstein pflanzen");
+        plant(text, "pearl_onion_bush", "Pearl Onions", "Perlzwiebeln", "pearl_onions", "Pearl Onions", "Perlzwiebeln",
+                "Small and round, shimmering like ender pearls. Plant on end stone",
+                "Klein und rund, schimmernd wie Enderperlen. Auf Endstein pflanzen");
+        plant(text, "moon_squash_vine", "Moon Squash Vine", "Mondkürbisranke", "moon_squash", "Moon Squash", "Mondkürbis",
+                "Pale as the moon, softly glowing. Plant on shadow grass or shadow soil",
+                "Bleich wie der Mond, leuchtet ein wenig. Auf Schattengras oder Schattenerde pflanzen");
+        plant(text, "shadow_plum_bush", "Shadow Plum Bush", "Schattenpflaumenstrauch", "shadow_plums", "Shadow Plums", "Schattenpflaumen",
+                "Almost black, golden inside. Plant on shadow grass or shadow soil",
+                "Fast schwarz, innen golden. Auf Schattengras oder Schattenerde pflanzen");
+        plant(text, "fae_almond_bush", "Fae Almond Bush", "Feenmandelstrauch", "fae_almonds", "Fae Almonds", "Feenmandeln",
+                "Sweet and tender – for marzipan. Plant on fae grass or fae soil",
+                "Süß und zart – für Marzipan. Auf Feengras oder Feenerde pflanzen");
+        plant(text, "sugar_cap_patch", "Sugar Caps", "Zuckerpilze", "sugar_caps", "Sugar Caps", "Zuckerpilze",
+                "Pink, dotted and sweet as candy floss. Plant on fae grass or fae soil",
+                "Rosa, getupft und süß wie Zuckerwatte. Auf Feengras oder Feenerde pflanzen");
+        plant(text, "sea_lettuce_plant", "Sea Lettuce", "Meersalat", "sea_lettuce", "Sea Lettuce", "Meersalat",
+                "Salty green leaves from the seabed. Plant underwater on sand", "Salzige grüne Blätter vom Meeresgrund. Unter Wasser auf Sand pflanzen");
+        plant(text, "sea_asparagus_bush", "Sea Asparagus", "Meerspargel", "sea_asparagus", "Sea Asparagus", "Meerspargel",
+                "Crisp green stalks, salted by the sea. Plant on sand or gravel",
+                "Knackige grüne Stängel, vom Meer gesalzen. Auf Sand oder Kies pflanzen");
+        plant(text, "tangleroot_bush", "Tangleroot", "Wirrwurz", "tangleroot", "Tangleroot", "Wirrwurz",
+                "A twisted root, sweet as a carrot. Plant where the abyss grows",
+                "Eine verdrehte Wurzel, süß wie eine Möhre. Dort pflanzen, wo der Abgrund wächst");
+        plant(text, "glow_pear_bush", "Glow Pear Bush", "Glimmbirnenstrauch", "glow_pears", "Glow Pears", "Glimmbirnen",
+                "Little lanterns in the dark of the abyss. Plant where the abyss grows",
+                "Kleine Laternen im Dunkel des Abgrunds. Dort pflanzen, wo der Abgrund wächst");
+    }
+
+    /** Eine Pflanze (1.0 Beta 10): der Block, die Frucht (zugleich das Saatgut) und eine Zeile, wo sie wächst. */
+    private static void plant(HeroLang.Text text, String block, String blockEn, String blockDe, String fruit, String fruitEn, String fruitDe,
+            String loreEn, String loreDe) {
+        text.add("block.kingdomsatwar." + block, blockEn, blockDe);
+        item(text, fruit, fruitEn, fruitDe);
+        lore(text, fruit, loreEn, loreDe);
     }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "kingdomsatwar:block/sugar_cap_patch_stage0"
+  }
+}

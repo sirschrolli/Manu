@@ -368,9 +368,13 @@ public class ModModelProvider extends ModelProvider {
         for (var bush : io.github.sirschrolli.kingdomsatwar.registry.Cuisine.bushes()) {
             stages(blocks, bush.get(), io.github.sirschrolli.kingdomsatwar.block.crop.BerryBushBlock.AGE, true, 0, 1, 2, 3);
         }
+        // der Meersalat (1.0 Beta 10) wächst wie die Meertrauben unter Wasser
+        stages(blocks, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_LETTUCE_PLANT.get(), io.github.sirschrolli.kingdomsatwar.block.crop.SeaGrapeBlock.AGE,
+                true, 0, 1, 2, 3);
         this.rice(blocks);
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.FLOUR.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RICE.get());
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.STAR_ANISE.get());   // ein Gewürz, kein Essen – darum nicht unter foods()
         for (DeferredItem<? extends Item> food : io.github.sirschrolli.kingdomsatwar.registry.Cuisine.foods()) {
             flat(items, food.get());
         }

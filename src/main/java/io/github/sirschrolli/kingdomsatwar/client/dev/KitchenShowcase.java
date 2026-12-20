@@ -201,7 +201,7 @@ final class KitchenShowcase {
     }
 
     /** Anzeige an (sonst fehlt die Hand), aber Chat, Titel und Meldungen aus. */
-    private static Step handView() {
+    static Step handView() {
         return Step.once(minecraft -> {
             ShowcaseRunner.hideHand = false;
             if (minecraft.gui.hud.isHidden()) {
@@ -215,7 +215,7 @@ final class KitchenShowcase {
         });
     }
 
-    private static KitchenScreen screen() {
+    static KitchenScreen screen() {
         return Minecraft.getInstance().gui.screen() instanceof KitchenScreen screen ? screen : null;
     }
 
@@ -272,7 +272,7 @@ final class KitchenShowcase {
     }
 
     /** Kamera mit den Füßen bei (x, ground + dy, z), Blick auf (tx, ground + tdy, tz). */
-    private static Step look(double x, double dy, double z, double tx, double tdy, double tz) {
+    static Step look(double x, double dy, double z, double tx, double tdy, double tz) {
         return Step.once(minecraft -> {
             int g = Showcase.ground;
             double lx = tx - x;
@@ -284,7 +284,7 @@ final class KitchenShowcase {
         });
     }
 
-    private static void hover(Minecraft minecraft, double fromCenterX, double fromCenterY) {
+    static void hover(Minecraft minecraft, double fromCenterX, double fromCenterY) {
         double scale = minecraft.getWindow().getGuiScale();
         double x = (minecraft.getWindow().getGuiScaledWidth() / 2.0 + fromCenterX) * scale;
         double y = (minecraft.getWindow().getGuiScaledHeight() / 2.0 + fromCenterY) * scale;
@@ -299,10 +299,20 @@ final class KitchenShowcase {
         }
     }
 
-    /** Alle Gerichte auf einer Tafel (doppelt groß, nach Welten in Reihen). */
+    /** Gegenstände auf einer Tafel (doppelt groß, in Reihen) – ohne Angabe alle Gerichte der Küche. */
     static final class DishSheet extends Screen {
+        private final List<ItemStack> items;
+        private final Component heading;
+
         DishSheet() {
-            super(Component.translatable("itemGroup.kingdomsatwar.kitchen"));
+            this(Dishes.all().stream().map(dish -> dish.item().getDefaultInstance()).toList(),
+                    Component.translatable("itemGroup.kingdomsatwar.kitchen"));
+        }
+
+        DishSheet(List<ItemStack> items, Component heading) {
+            super(heading);
+            this.items = items;
+            this.heading = heading;
         }
 
         @Override
@@ -312,21 +322,23 @@ final class KitchenShowcase {
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-            List<Dish> all = Dishes.all();
-            int columns = 11;
-            int cell = 34;
-            int rows = (all.size() + columns - 1) / columns;
+            int count = this.items.size();
+            // so viele Spalten, dass alles aufs Bild passt (bei hundert und mehr Gerichten kleinere Felder)
+            int cell = count > 80 ? 28 : 34;
+            int columns = Math.max(8, Math.min((this.width - 20) / cell, (int) Math.ceil(Math.sqrt(count * 1.9))));
+            int rows = (count + columns - 1) / columns;
             int left = (this.width - columns * cell) / 2;
             int top = (this.height - rows * cell) / 2 + 6;
-            g.centeredText(this.font, Component.translatable("itemGroup.kingdomsatwar.kitchen"), this.width / 2, top - 16, 0xFFF0DCB4);
-            for (int i = 0; i < all.size(); i++) {
+            float scale = (cell - 2) / 16.0f;
+            g.centeredText(this.font, this.heading, this.width / 2, top - 16, 0xFFF0DCB4);
+            for (int i = 0; i < count; i++) {
                 int x = left + (i % columns) * cell;
                 int y = top + (i / columns) * cell;
                 g.fill(x + 1, y + 1, x + cell - 1, y + cell - 1, 0x40FFE8C0);
                 g.pose().pushMatrix();
                 g.pose().translate(x + 1, y + 1);
-                g.pose().scale(2.0f, 2.0f);
-                g.item(all.get(i).item().getDefaultInstance(), 0, 0);
+                g.pose().scale(scale, scale);
+                g.item(this.items.get(i), 0, 0);
                 g.pose().popMatrix();
             }
         }

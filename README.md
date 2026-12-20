@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 10 – Noch mehr Essen.** Beim Testen gewünscht: noch mehr Essen. Jetzt wachsen in jeder Welt **zwei neue Pflanzen** –
+> Erdbeeren und Minze, Feuerfeigen und Aschenlauch, Sternanis und Perlzwiebeln, Mondkürbis und Schattenpflaumen, Feenmandeln und
+> Zuckerpilze, Meersalat und Meerspargel, Wirrwurz und Glimmbirnen –, wild in ihren Biomen, gepflückt wie Beeren. Aus ihnen kocht man
+> **fünfzig neue Rezepte**: Gerichte wie Lammbraten mit Minze, Flammkuchen oder Birnen, Bohnen und Speck, Süßes wie Erdbeertorte,
+> Kaiserschmarrn, Marzipan oder Birne Helene – und **neun Getränke in Flaschen**, vom Minztee bis zum Sternenpunsch. Die Küche hat
+> jetzt **111 Gerichte**; gekocht wird wie bisher mit den vier Minispielen.
+>
 > **1.0 Beta 9 – Die große Küche.** Beim Testen gewünscht: mehr Essen, selbst kochen, die neuen Fische einbeziehen – und mit
 > Minispielen das Essen besser machen. Jetzt gibt es drei **Kochstellen** – **Küchenherd**, **Backofen** und **Schneidebrett** – und
 > **61 Gerichte** aus allen Welten, 27 davon mit Fisch: Verlangt wird ein Fisch einer Gruppe (Süßwasser, Höhle, Tiefsee, Meeresfrüchte,
@@ -1031,6 +1038,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Noch mehr Essen** (seit 1.0 Beta 10): vierzehn neue Pflanzen – je Welt zwei (Erdbeeren, Minze, Feuerfeigen, Aschenlauch, Sternanis, Perlzwiebeln, Mondkürbis, Schattenpflaumen, Feenmandeln, Zuckerpilze, Meersalat, Meerspargel, Wirrwurz, Glimmbirnen), wild in ihren Biomen, gepflückt wie Beeren, gepflanzt mit der Frucht; fünfzig neue Rezepte (Gerichte, Süßes und neun Getränke in Flaschen) – die Küche hat jetzt 111 Gerichte (57 am Herd, 33 im Ofen, 21 am Brett) | ✅ fertig |
 | **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
 | **Ein Angriff, viele Arten** (seit 1.0 Beta 8): jedes Monster beherrscht genau einen besonderen Angriff (bisher zwei bis vier, dazu was das Temperament mitbrachte), jede Familie hat vier bis acht zur Wahl; zwölf neue: Fußfeger (strauchelt, wer nicht springt), Rückhand (schleudert fort), Kopfstoß (benommen), Entwaffnen (Schwäche II, Schild unbrauchbar), Lebensraub (heilt bis ein Viertel), Rüstungsbrecher (neuer Zustand „Zerbeulte Rüstung“: −4 Rüstung, −1 Härte), Erdstoß (glühender Riss, Felsspitzen), Frostatem (Kegel, Erfrieren), Netzwurf (das Wurfnetz der Arena, ohne Fallen draußen), Speerwurf (Wurfspeer, nicht aufzuheben), Splitterfächer (fünf Splitter je nach Familie) und Blitzschlag (folgender Kreis, dann der Blitz); ältere Spielstände behalten einen ihrer Angriffe | ✅ fertig |
 | **Richtig stark ab 800** (seit 1.0 Beta 7): der ganze Talentbaum gestaffelt – alle elf Meisterschaften ab Stufe 300, Heldenhand, Heldenherz, Heldenhaut und Heldengeist ab 500, alle elf Großmeisterschaften ab 800 (was dahinter hängt, entsprechend später – etwa Leichtfuß, Schleicher, Standhaft, Felsenfest, Manaquell, Schatzsucher und Schatzangler ab 300, Manaschild ab 500, Schattentanz ab 800); in der Mitte des Baums die **Legende** (ab 800; je Punkt +0,5 % Schaden mit allem, womit man trifft, und +0,5 % Leben; je Stufe über 800 ein Punkt mehr, auf 1000 alle 200 – doppelt so viel), gefeiert wie eine Krone, im Charakterfenster beim Schaden mitgerechnet; zwei neue Fortschritte („Die Legende erwacht“, „Lebende Legende“); wer Punkte in zu hohen Knoten hat, bekommt beim Einloggen alle zurück | ✅ fertig |
@@ -1162,6 +1170,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Noch mehr Essen (1.0 Beta 10): die vierzehn neuen Pflanzen aus allen Welten im Garten, in vier Stufen und bei Nacht; alle 14 Früchte und 50 neuen Gerichte; Minztee im Kochbuch und beim Kochen; Glimmbirnensaft am Brett; ein Getränk im Tooltip, in der Hand, beim Trinken und von vorn](docs/bilder/essen_1_0_beta10.jpg)
 
 ![Die große Küche (1.0 Beta 9): die Küche mit Küchenherd, Backofen und Schneidebrett; das Kochbuch am Herd; Rühren, Wenden, Hitze halten, Schneiden und Würzen; ein meisterhaftes Ergebnis und ein Gericht im Inventar; alle 61 Gerichte; der Kobold taucht im Stollen auf, schleicht sich an und gräbt sich mit der Beute ein](docs/bilder/kueche_1_0_beta9.jpg)
 
@@ -1434,6 +1444,53 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 10: Noch mehr Essen
+
+**Beim Testen gewünscht:** „Füge noch mehr Essen hinzu.“ Auf Nachfrage: mehr Gerichte für die Küche, neue Zutaten und Pflanzen,
+Süßes und Getränke – etwa sechzig, aus allen Welten gleichmäßig; die vier Minispiele reichen.
+
+**Vierzehn neue Pflanzen – je Welt zwei.** Sie wachsen wild in ihren Biomen, man pflückt sie wie Beeren (halbreif eine bis zwei
+Früchte, reif zwei bis drei, danach tragen sie von neuem) und pflanzt sie mit der Frucht selbst auf ihren Boden; Knochenmehl hilft.
+Alle sind ein kleiner Happen – nur der Sternanis ist ein Gewürz.
+
+| Welt | Pflanze | wächst wild in | Boden |
+|---|---|---|---|
+| **Oberwelt** | **Erdbeeren** | Wald, Blumenwald, Birkenwald, Alm, Ebene | Gras, Erde, Ackerland |
+| | **Minze** | Alm, Sumpf, Sonnenblumenebene, Blumenwald, Fluss | Gras, Erde, Ackerland |
+| **Nether** | **Feuerfeigen** (leuchten reif) | Karmesinwald, Nether-Ödland, Wirrwald | Netherrack, Nezel |
+| | **Aschenlauch** | Seelensandtal, Basaltdeltas | Seelenerde, Seelensand, Basalt, Schwarzstein, Netherrack |
+| **End & Leere** | **Sternanis** (Gewürz, schimmert) | Sternenstaubfelder, Kristallwald, Sternennichts | Leerenmoos, Sternenstaub, Endstein |
+| | **Perlzwiebeln** | Perlenhain, End-Hochland, End-Mittelland | Endstein |
+| **Schattenwelt** | **Mondkürbis** (leuchtet reif) | Glimmerweiten, Schattenwald | Schattengras, Schattenerde |
+| | **Schattenpflaumen** | Schattenwald, Seelensumpf | Schattengras, Schattenerde |
+| **Feenreich** | **Feenmandeln** | Glimmerwald, Blütenwiesen | Feengras, Feenerde |
+| | **Zuckerpilze** (leuchten) | Dornenwildnis, Glimmerwald, Pilzhain | Feengras, Feenerde |
+| **Urmeer** | **Meersalat** | Korallenbänke, Tangwald, Korallengarten, Sturminseln – unter Wasser | Sand (unter Wasser) |
+| | **Meerspargel** | an den Stränden der Sturminseln | Sand, Kies |
+| **Abgrund** | **Wirrwurz** | Bruchlande, Schattenschlund, Die Naht | alles, woraus der Abgrund ist |
+| | **Glimmbirnen** (leuchten reif) | Glutsturz, Sternentrümmer, Bruchlande | alles, woraus der Abgrund ist |
+
+**Fünfzig neue Rezepte** – je Welt sieben (in der Oberwelt acht): vier oder fünf Gerichte, dazu Süßes und Getränke. Gekocht wird wie
+bisher an Herd, Ofen und Brett mit den vier Minispielen, und alles kann meisterhaft werden. Die Küche hat jetzt **111 Gerichte**
+(57 am Herd, 33 im Ofen, 21 am Brett).
+
+| Welt | Gerichte | Süßes und Getränke |
+|---|---|---|
+| **Oberwelt** | Lammbraten mit Minze, Kräuterquark mit Pellkartoffeln, Bratwurst mit Sauerkraut, Flammkuchen | Erdbeertorte, Kaiserschmarrn, **Minztee**, **Erdbeermilch** |
+| **Nether** | Glutkeilerbraten mit Feuerfeigen, Aschenlauchsuppe, Höllenspieß, Netherwarzen-Risotto | Feuerfeigentarte, **Feigenpunsch**, Lohenkaramell |
+| **End & Leere** | Perlzwiebel-Schmortopf, Glasierte Perlzwiebeln, Sternanis-Huhn, Leerenfisch-Curry | Sternanis-Kekse, **Choruslimonade**, **Sternenpunsch** |
+| **Schattenwelt** | Mondkürbissuppe, Gefüllter Mondkürbis, Umbrer-Eintopf, Dämmerkorn-Fladen | Schattenpflaumenknödel, Schattenpflaumenkuchen, **Schattentee** (kurz unsichtbar) |
+| **Feenreich** | Feenfisch mit Mandelkruste, Zuckerpilz-Omelett, Feengarten-Spieß, Zuckerpilz-Rahmsuppe | Marzipan, **Mandelmilch**, Zuckerpilz-Gugelhupf |
+| **Urmeer** | Tangsuppe mit Meersalat, Meeresfrüchte mit Meerspargel, Fisch im Meersalatblatt, Krabbensalat | Perlenpudding, Meersalz-Karamell, **Tangtee** |
+| **Abgrund** | Wirrwurz-Eintopf, Wurzelbrot, Birnen, Bohnen und Speck, Abgrundfisch auf Wirrwurz | Birne Helene, **Glimmbirnensaft**, Wirrwurz-Kuchen |
+
+**Getränke in Flaschen.** Die neun Getränke (fett) brauchen je Portion eine Glasflasche; man trinkt sie wie einen Trank – auch satt –,
+und die Flasche bleibt. Sie stapeln sich zu 16. Die Wirkungen bleiben maßvoll (meist eine halbe bis drei Minuten), genau wie beim
+übrigen Essen.
+
+![Noch mehr Essen (1.0 Beta 10): die vierzehn neuen Pflanzen im Garten, in vier Stufen und bei Nacht; alle neuen Früchte und Gerichte;
+Minztee im Kochbuch und beim Kochen; Glimmbirnensaft am Brett; ein Getränk im Tooltip, in der Hand, beim Trinken und von vorn](docs/bilder/essen_1_0_beta10.jpg)
 
 ### Neu in 1.0 Beta 9: Die große Küche
 
@@ -10327,9 +10384,11 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    seit der **1.0 Beta 7** gilt das für den ganzen Baum, und ab Stufe 800 wartet in seiner Mitte die Legende. Seit der
    **1.0 Beta 8** beherrscht jedes Monster genau einen besonderen Angriff – aus vielen, zwölf davon neu. Mit der **1.0 Beta 9**
    kommt die große Küche (Herd, Backofen, Schneidebrett, 61 Gerichte, vier Minispiele), und der Kobold taucht unter Tage aus dem
-   Boden auf, schleicht sich an, zwickt und gräbt sich mit der Beute ein.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 9: 265 Punkte in 15 Bereichen); was nicht passt, wird
-   angepasst – danach kommt die **1.0**.
+   Boden auf, schleicht sich an, zwickt und gräbt sich mit der Beute ein. Mit der **1.0 Beta 10** gibt es noch mehr Essen: vierzehn
+   neue Pflanzen, je Welt zwei, und fünfzig neue Rezepte mit Süßem und Getränken in Flaschen – jetzt 111 Gerichte.
+   **Jetzt dran:** die **1.0 Beta 11** – alle Bauwerke noch einmal durchgehen, ein Todeszähler und Schlafen im Mehrspieler schon, wenn
+   die Hälfte schläft. Dazu der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 10: 269 Punkte in 15 Bereichen); was nicht
+   passt, wird angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

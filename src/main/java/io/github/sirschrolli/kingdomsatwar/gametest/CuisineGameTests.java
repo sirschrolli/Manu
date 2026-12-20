@@ -219,24 +219,40 @@ final class CuisineGameTests {
     }
 
     /**
-     * Die Sträucher der fremden Welten: jeder wächst nur auf seinem Grund, wird mit seiner Frucht gepflanzt, reift mit
-     * Knochenmehl, gibt reif beim Pflücken zwei bis drei Früchte und trägt danach von neuem; reif leuchtet die Sternfrucht.
+     * Die Sträucher der fremden Welten (und seit 1.0 Beta 10 die neuen Pflanzen aller Welten): jeder wächst nur auf seinem
+     * Grund, wird mit seiner Frucht gepflanzt, reift mit Knochenmehl, gibt reif beim Pflücken zwei bis drei Früchte und trägt
+     * danach von neuem; reif leuchten Sternfrucht, Feuerfeige, Mondkürbis und Glimmbirne. Alle nacheinander auf demselben Fleck
+     * (die Arena ist klein).
      */
     private static void bushes(GameTestHelper helper) {
         floor(helper);
         ServerLevel level = helper.getLevel();
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        Map<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> soils = Map.of(
-                Cuisine.FLOAT_BERRY_BUSH.get(), Blocks.END_STONE,
-                Cuisine.STARFRUIT_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_MOSS.get(),
-                Cuisine.CHAOS_BEAN_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.CHAOS_STONE.base().get(),
-                Cuisine.FAE_BERRY_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_GRASS.get());
-        int x = 1;
+        Map<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> soils = Map.ofEntries(
+                Map.entry(Cuisine.FLOAT_BERRY_BUSH.get(), Blocks.END_STONE),
+                Map.entry(Cuisine.STARFRUIT_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_MOSS.get()),
+                Map.entry(Cuisine.CHAOS_BEAN_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.CHAOS_STONE.base().get()),
+                Map.entry(Cuisine.FAE_BERRY_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_GRASS.get()),
+                Map.entry(Cuisine.STRAWBERRY_BUSH.get(), Blocks.GRASS_BLOCK),
+                Map.entry(Cuisine.MINT_BUSH.get(), Blocks.DIRT),
+                Map.entry(Cuisine.FIRE_FIG_BUSH.get(), Blocks.NETHERRACK),
+                Map.entry(Cuisine.ASH_LEEK_BUSH.get(), Blocks.SOUL_SOIL),
+                Map.entry(Cuisine.STAR_ANISE_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.STARDUST.get()),
+                Map.entry(Cuisine.PEARL_ONION_BUSH.get(), Blocks.END_STONE),
+                Map.entry(Cuisine.MOON_SQUASH_VINE.get(), io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_GRASS.get()),
+                Map.entry(Cuisine.SHADOW_PLUM_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_SOIL.get()),
+                Map.entry(Cuisine.FAE_ALMOND_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_SOIL.get()),
+                Map.entry(Cuisine.SUGAR_CAP_PATCH.get(), io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_GRASS.get()),
+                Map.entry(Cuisine.SEA_ASPARAGUS_BUSH.get(), Blocks.SAND),
+                Map.entry(Cuisine.TANGLEROOT_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.CHAOS_STONE.base().get()),
+                Map.entry(Cuisine.GLOW_PEAR_BUSH.get(), io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks.WORLD_SEAM.get()));
+        helper.assertTrue(soils.size() == Cuisine.bushes().size(), "Nicht jeder Strauch hat einen Boden im Test");
         for (var deferred : Cuisine.bushes()) {
             var bush = deferred.get();
             Item fruit = bush.fruit().asItem();
-            BlockPos soil = new BlockPos(x, 1, 2);
+            BlockPos soil = new BlockPos(4, 1, 4);
             BlockPos at = soil.above();
+            helper.setBlock(at, Blocks.AIR);
             helper.setBlock(soil, Blocks.STONE);
             helper.assertTrue(!bush.defaultBlockState().canSurvive(level, helper.absolutePos(at)), bush + " wächst auf Stein");
             helper.setBlock(soil, soils.get(bush));
@@ -255,10 +271,13 @@ final class CuisineGameTests {
             helper.assertTrue(count >= 2 && count <= 3, bush + " gibt reif " + count + " Früchte");
             helper.assertTrue(helper.getBlockState(at).getValue(io.github.sirschrolli.kingdomsatwar.block.crop.BerryBushBlock.AGE) == 1,
                     bush + " trägt nach dem Pflücken nicht von neuem");
-            x += 2;
         }
-        BlockState ripeStar = Cuisine.STARFRUIT_BUSH.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.crop.BerryBushBlock.AGE, 3);
-        helper.assertTrue(ripeStar.getLightEmission(level, BlockPos.ZERO) > 0, "Reife Sternfrüchte leuchten nicht");
+        for (var glowing : List.of(Cuisine.STARFRUIT_BUSH, Cuisine.FIRE_FIG_BUSH, Cuisine.MOON_SQUASH_VINE, Cuisine.GLOW_PEAR_BUSH)) {
+            BlockState ripe = glowing.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.crop.BerryBushBlock.AGE, 3);
+            helper.assertTrue(ripe.getLightEmission(level, BlockPos.ZERO) > 0, glowing.get() + " leuchtet reif nicht");
+        }
+        BlockState ripeMint = Cuisine.MINT_BUSH.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.crop.BerryBushBlock.AGE, 3);
+        helper.assertTrue(ripeMint.getLightEmission(level, BlockPos.ZERO) == 0, "Minze leuchtet");
         helper.succeed();
     }
 
@@ -293,6 +312,20 @@ final class CuisineGameTests {
         helper.useBlock(new BlockPos(2, 2, 2), player);
         int count = picked(helper, new BlockPos(2, 2, 2), Cuisine.SEA_GRAPES.get());
         helper.assertTrue(count >= 2 && count <= 3, "Reife Meertrauben geben " + count);
+        // Meersalat (1.0 Beta 10): wie die Meertrauben unter Wasser auf Sand, aber ohne Leuchten
+        BlockState lettuce = Cuisine.SEA_LETTUCE_PLANT.get().defaultBlockState();
+        helper.assertTrue(lettuce.canSurvive(level, helper.absolutePos(new BlockPos(1, 2, 3))), "Meersalat wächst nicht unter Wasser auf Sand");
+        helper.assertTrue(!lettuce.canSurvive(level, helper.absolutePos(new BlockPos(6, 2, 6))), "Meersalat wächst an Land");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Cuisine.SEA_LETTUCE.get()));
+        helper.placeAt(player, new ItemStack(Cuisine.SEA_LETTUCE.get()), new BlockPos(1, 1, 3), net.minecraft.core.Direction.UP);
+        helper.assertBlockPresent(Cuisine.SEA_LETTUCE_PLANT.get(), new BlockPos(1, 2, 3));
+        BlockState ripeLettuce = lettuce.setValue(io.github.sirschrolli.kingdomsatwar.block.crop.SeaGrapeBlock.AGE, 3);
+        helper.assertTrue(ripeLettuce.getLightEmission(level, BlockPos.ZERO) == 0, "Meersalat leuchtet");
+        helper.setBlock(new BlockPos(1, 2, 3), ripeLettuce);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.useBlock(new BlockPos(1, 2, 3), player);
+        int leaves = picked(helper, new BlockPos(1, 2, 3), Cuisine.SEA_LETTUCE.get());
+        helper.assertTrue(leaves >= 2 && leaves <= 3, "Reifer Meersalat gibt " + leaves);
         // Reis: im tiefen Wasser nicht, im seichten über Erde ja, an Land nicht
         BlockState rice = Cuisine.RICE_PLANT.get().defaultBlockState();
         helper.setBlock(new BlockPos(3, 1, 3), Blocks.DIRT);

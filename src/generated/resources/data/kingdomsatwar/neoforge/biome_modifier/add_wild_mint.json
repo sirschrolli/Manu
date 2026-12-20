@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:meadow",
+    "minecraft:swamp",
+    "minecraft:sunflower_plains",
+    "minecraft:flower_forest",
+    "minecraft:river"
+  ],
+  "features": "kingdomsatwar:wild_mint",
+  "step": "vegetal_decoration"
+}

@@ -43,8 +43,11 @@ public final class Dish {
         }
     }
 
-    /** Worin es gereicht wird – Schüssel und Spieß bekommt man nach dem Essen zurück (und braucht sie zum Kochen). */
-    public enum Vessel { NONE, BOWL, STICK }
+    /**
+     * Worin es gereicht wird – Schüssel, Spieß und Flasche (seit 1.0 Beta 10, für die Getränke) bekommt man nach dem Essen oder
+     * Trinken zurück (und braucht sie zum Kochen).
+     */
+    public enum Vessel { NONE, BOWL, STICK, BOTTLE }
 
     /** Eine Zutat: einer dieser Gegenstände – oder ein roher Fisch einer Gruppe –, {@code count}-mal. */
     public record Need(List<Supplier<? extends ItemLike>> items, @Nullable FishGroup fish, int count) {
@@ -194,10 +197,11 @@ public final class Dish {
     // Güte
     // =====================================================================================
 
-    /** Nährwert und Sättigung in dieser Güte. */
+    /** Nährwert und Sättigung in dieser Güte (Getränke trinkt man auch satt). */
     public FoodProperties food(DishQuality quality) {
-        return new FoodProperties.Builder().nutrition(this.nutrition + quality.nutrition)
-                .saturationModifier(Math.min(1.6f, this.saturation * quality.saturation)).build();
+        FoodProperties.Builder builder = new FoodProperties.Builder().nutrition(this.nutrition + quality.nutrition)
+                .saturationModifier(Math.min(1.6f, this.saturation * quality.saturation));
+        return (this.vessel == Vessel.BOTTLE ? builder.alwaysEdible() : builder).build();
     }
 
     /**
@@ -214,9 +218,13 @@ public final class Dish {
         return list;
     }
 
-    /** Wie man es isst: anderthalb Sekunden, dann wirkt es. */
+    /** Wie man es isst (anderthalb Sekunden) oder trinkt (wie einen Trank), dann wirkt es. */
     public Consumable consumable(DishQuality quality) {
-        Consumable.Builder builder = Consumables.defaultFood().consumeSeconds(this.vessel == Vessel.BOWL ? 1.6f : 1.4f);
+        Consumable.Builder builder = switch (this.vessel) {
+            case BOTTLE -> Consumables.defaultDrink();
+            case BOWL -> Consumables.defaultFood().consumeSeconds(1.6f);
+            default -> Consumables.defaultFood().consumeSeconds(1.4f);
+        };
         List<MobEffectInstance> list = this.effectInstances(quality);
         if (!list.isEmpty()) {
             builder.onConsume(new ApplyStatusEffectsConsumeEffect(list));

@@ -519,6 +519,8 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         for (var bush : io.github.sirschrolli.kingdomsatwar.registry.Cuisine.bushes()) {
             berries(bush.get(), io.github.sirschrolli.kingdomsatwar.block.crop.BerryBushBlock.AGE, bush.get().fruit().asItem());
         }
+        berries(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_LETTUCE_PLANT.get(), io.github.sirschrolli.kingdomsatwar.block.crop.SeaGrapeBlock.AGE,
+                io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_LETTUCE.get());
 
         // Zierblumen und Blumentöpfe
         ModBlocks.FLOWERS.forEach((flower, pot) -> {

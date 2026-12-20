@@ -235,6 +235,105 @@ public final class Cuisine {
             p -> p.food(foodValues(8, 0.6f, false), eat(1.6f, new MobEffectInstance(MobEffects.REGENERATION, 300, 0)))
                     .component(DataComponents.LORE, ModItems.lore("fae_pancakes", 1)));
 
+    // =====================================================================================
+    // Noch mehr Essen (1.0 Beta 10): je Welt zwei neue Pflanzen – wild in ihren Biomen, gepflückt wie Beeren (danach tragen sie
+    // von neuem), gepflanzt mit der Frucht selbst auf ihrem Boden. Was man aus ihnen kocht, steht in der großen Küche.
+    // =====================================================================================
+
+    // ---------------------------------------------------------------- Oberwelt: Erdbeeren und Minze (auf Erde, Gras und Acker)
+
+    public static final DeferredBlock<BerryBushBlock> STRAWBERRY_BUSH = bush("strawberry_bush", () -> Cuisine.STRAWBERRIES.get(), Cuisine::overworldSoil,
+            MapColor.PLANT, 0, 0);
+    /** Erdbeeren: wild am Waldrand und auf Wiesen – süß und saftig. */
+    public static final DeferredItem<BlockItem> STRAWBERRIES = plantable("strawberries", STRAWBERRY_BUSH, foodValues(2, 0.3f, false), eat(1.0f));
+    public static final DeferredBlock<BerryBushBlock> MINT_BUSH = bush("mint_bush", () -> Cuisine.MINT.get(), Cuisine::overworldSoil,
+            MapColor.PLANT, 0, 0);
+    /** Minze: kühl und frisch – für Tee, Quark und Lamm. */
+    public static final DeferredItem<BlockItem> MINT = plantable("mint", MINT_BUSH, foodValues(1, 0.2f, false), eat(0.8f));
+
+    // ---------------------------------------------------------------- Nether: Feuerfeigen (Netherrack, Nezel) und Aschenlauch (Seelenerde, Basalt)
+
+    public static final DeferredBlock<BerryBushBlock> FIRE_FIG_BUSH = bush("fire_fig_bush", () -> Cuisine.FIRE_FIGS.get(),
+            state -> state.is(Blocks.NETHERRACK) || state.is(net.minecraft.tags.BlockTags.NYLIUM), MapColor.CRIMSON_NYLIUM, 2, 5);
+    /** Feuerfeigen: glühen von innen, schmecken nach Honig und Rauch. */
+    public static final DeferredItem<BlockItem> FIRE_FIGS = plantable("fire_figs", FIRE_FIG_BUSH, foodValues(3, 0.4f, false), eat(1.0f));
+    public static final DeferredBlock<BerryBushBlock> ASH_LEEK_BUSH = bush("ash_leek_bush", () -> Cuisine.ASH_LEEK.get(),
+            state -> state.is(Blocks.SOUL_SOIL) || state.is(Blocks.SOUL_SAND) || state.is(Blocks.NETHERRACK) || state.is(Blocks.BASALT)
+                    || state.is(Blocks.BLACKSTONE), MapColor.COLOR_GRAY, 0, 0);
+    /** Aschenlauch: grau wie Asche, scharf wie Zwiebel – für Suppe, Spieß und Risotto. */
+    public static final DeferredItem<BlockItem> ASH_LEEK = plantable("ash_leek", ASH_LEEK_BUSH, foodValues(1, 0.3f, false), eat(1.0f));
+
+    // ---------------------------------------------------------------- End und Leere: Sternanis (Leerenmoos, Sternenstaub, Endstein), Perlzwiebeln (Endstein)
+
+    public static final DeferredBlock<BerryBushBlock> STAR_ANISE_BUSH = bush("star_anise_bush", () -> Cuisine.STAR_ANISE.get(),
+            state -> state.is(VoidBlocks.VOID_MOSS.get()) || state.is(VoidBlocks.STARDUST.get()) || state.is(Blocks.END_STONE), MapColor.COLOR_BLUE, 2, 4);
+    /** Sternanis: ein Gewürz wie ein kleiner Stern – nicht zum Kauen, aber für Huhn, Curry, Kekse und Punsch. */
+    public static final DeferredItem<BlockItem> STAR_ANISE = plantable("star_anise", STAR_ANISE_BUSH, null, null);
+    public static final DeferredBlock<BerryBushBlock> PEARL_ONION_BUSH = bush("pearl_onion_bush", () -> Cuisine.PEARL_ONIONS.get(),
+            state -> state.is(Blocks.END_STONE), MapColor.SAND, 0, 3);
+    /** Perlzwiebeln: klein, rund und schimmernd wie Enderperlen. */
+    public static final DeferredItem<BlockItem> PEARL_ONIONS = plantable("pearl_onions", PEARL_ONION_BUSH, foodValues(1, 0.3f, false), eat(1.0f));
+
+    // ---------------------------------------------------------------- Schattenwelt: Mondkürbis und Schattenpflaumen (Schattengras und -erde)
+
+    public static final DeferredBlock<BerryBushBlock> MOON_SQUASH_VINE = bush("moon_squash_vine", () -> Cuisine.MOON_SQUASH.get(), Cuisine::shadowSoil,
+            MapColor.COLOR_LIGHT_BLUE, 2, 6);
+    /** Mondkürbis: bleich und rund wie der Mond, leuchtet ein wenig. */
+    public static final DeferredItem<BlockItem> MOON_SQUASH = plantable("moon_squash", MOON_SQUASH_VINE, foodValues(2, 0.3f, false), eat(1.2f));
+    public static final DeferredBlock<BerryBushBlock> SHADOW_PLUM_BUSH = bush("shadow_plum_bush", () -> Cuisine.SHADOW_PLUMS.get(), Cuisine::shadowSoil,
+            MapColor.COLOR_PURPLE, 0, 2);
+    /** Schattenpflaumen: fast schwarz, innen golden – für Knödel, Kuchen und Tee. */
+    public static final DeferredItem<BlockItem> SHADOW_PLUMS = plantable("shadow_plums", SHADOW_PLUM_BUSH, foodValues(3, 0.4f, false), eat(1.0f));
+
+    // ---------------------------------------------------------------- Feenreich: Feenmandeln und Zuckerpilze (Feengras und -erde)
+
+    public static final DeferredBlock<BerryBushBlock> FAE_ALMOND_BUSH = bush("fae_almond_bush", () -> Cuisine.FAE_ALMONDS.get(), Cuisine::faeSoil,
+            MapColor.COLOR_LIGHT_GREEN, 0, 2);
+    /** Feenmandeln: süß und zart – aus ihnen macht man Marzipan und Mandelmilch. */
+    public static final DeferredItem<BlockItem> FAE_ALMONDS = plantable("fae_almonds", FAE_ALMOND_BUSH, foodValues(2, 0.4f, false), eat(1.0f));
+    public static final DeferredBlock<BerryBushBlock> SUGAR_CAP_PATCH = bush("sugar_cap_patch", () -> Cuisine.SUGAR_CAPS.get(), Cuisine::faeSoil,
+            MapColor.COLOR_PINK, 1, 4);
+    /** Zuckerpilze: rosa mit weißen Tupfen und süß wie Zuckerwatte – die Feen backen damit. */
+    public static final DeferredItem<BlockItem> SUGAR_CAPS = plantable("sugar_caps", SUGAR_CAP_PATCH, foodValues(2, 0.3f, false), eat(1.0f));
+
+    // ---------------------------------------------------------------- Urmeer: Meersalat (unter Wasser) und Meerspargel (am Strand)
+
+    public static final DeferredBlock<SeaGrapeBlock> SEA_LETTUCE_PLANT = ModBlocks.BLOCKS.registerBlock("sea_lettuce_plant",
+            p -> new SeaGrapeBlock(() -> Cuisine.SEA_LETTUCE.get(), p),
+            p -> p.mapColor(MapColor.WATER).noCollision().randomTicks().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.POPPED));
+    /** Meersalat: zarte grüne Blätter vom Meeresgrund, salzig und frisch. */
+    public static final DeferredItem<BlockItem> SEA_LETTUCE = plantable("sea_lettuce", SEA_LETTUCE_PLANT, foodValues(1, 0.3f, false), eat(0.8f));
+    public static final DeferredBlock<BerryBushBlock> SEA_ASPARAGUS_BUSH = bush("sea_asparagus_bush", () -> Cuisine.SEA_ASPARAGUS.get(),
+            state -> state.is(net.minecraft.tags.BlockTags.SAND) || state.is(Blocks.GRAVEL), MapColor.COLOR_GREEN, 0, 0);
+    /** Meerspargel: knackige grüne Stängel vom Strand, von selbst gesalzen. */
+    public static final DeferredItem<BlockItem> SEA_ASPARAGUS = plantable("sea_asparagus", SEA_ASPARAGUS_BUSH, foodValues(1, 0.3f, false), eat(1.0f));
+
+    // ---------------------------------------------------------------- Abgrund: Wirrwurz und Glimmbirnen (auf allem, woraus die Splitter sind)
+
+    public static final DeferredBlock<BerryBushBlock> TANGLEROOT_BUSH = bush("tangleroot_bush", () -> Cuisine.TANGLEROOT.get(), Cuisine::chaosSoil,
+            MapColor.TERRACOTTA_PURPLE, 0, 2);
+    /** Wirrwurz: eine verdrehte Wurzel, süß wie eine Möhre. */
+    public static final DeferredItem<BlockItem> TANGLEROOT = plantable("tangleroot", TANGLEROOT_BUSH, foodValues(2, 0.3f, false), eat(1.0f));
+    public static final DeferredBlock<BerryBushBlock> GLOW_PEAR_BUSH = bush("glow_pear_bush", () -> Cuisine.GLOW_PEARS.get(), Cuisine::chaosSoil,
+            MapColor.COLOR_YELLOW, 3, 7);
+    /** Glimmbirnen: leuchten im Dunkel des Abgrunds wie kleine Laternen. */
+    public static final DeferredItem<BlockItem> GLOW_PEARS = plantable("glow_pears", GLOW_PEAR_BUSH, foodValues(3, 0.4f, false), eat(1.0f));
+
+    /** Worauf Erdbeeren und Minze wachsen: Erde, Gras und Acker. */
+    private static boolean overworldSoil(BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.SUBSTRATE_OVERWORLD) || state.is(Blocks.FARMLAND);
+    }
+
+    /** Worauf Mondkürbis und Schattenpflaume wachsen: Schattengras und Schattenerde. */
+    private static boolean shadowSoil(BlockState state) {
+        return state.is(ShadowBlocks.SHADOW_GRASS.get()) || state.is(ShadowBlocks.SHADOW_SOIL.get());
+    }
+
+    /** Worauf Feenmandel und Zuckerpilz wachsen: Feengras und Feenerde. */
+    private static boolean faeSoil(BlockState state) {
+        return state.is(FaeBlocks.FAE_GRASS.get()) || state.is(FaeBlocks.FAE_SOIL.get());
+    }
+
     /** Worauf die Chaosbohne wächst: Erde und Gras, Nyzel, Endstein, Chaosstein, Weltnaht, Schattengras und Leerenmoos. */
     private static boolean chaosSoil(BlockState state) {
         return state.is(net.minecraft.tags.BlockTags.SUBSTRATE_OVERWORLD) || state.is(net.minecraft.tags.BlockTags.NYLIUM) || state.is(Blocks.END_STONE)
@@ -248,17 +347,30 @@ public final class Cuisine {
                 CHORUS_JAM, DUSK_PORRIDGE, SOUL_BERRY_PIE, STAR_CANDY, UPSIDE_DOWN_CAKE, PILGRIM_RATION, FISH_SOUP, FISH_ROLL, GINGERBREAD,
                 FAE_TEA, GLIMMER_CUPCAKE, RICE_PUDDING, SUSHI, SEA_GRAPES, SEA_GRAPE_SALAD, FLOAT_BERRIES, FLOAT_BERRY_TART, SHADOW_TUBER,
                 ROASTED_SHADOW_TUBER, SHADOW_TUBER_STEW, STARFRUIT, STARFRUIT_JUICE, CHAOS_BEANS, CHAOS_BEAN_STEW, FAE_BERRIES, FAE_PANCAKES,
-                SALTED_FISH, CURED_MEAT, SALTED_POTATOES);
+                SALTED_FISH, CURED_MEAT, SALTED_POTATOES,
+                // die neuen Pflanzen (1.0 Beta 10), alle essbar außer dem Sternanis
+                STRAWBERRIES, MINT, FIRE_FIGS, ASH_LEEK, PEARL_ONIONS, MOON_SQUASH, SHADOW_PLUMS, FAE_ALMONDS, SUGAR_CAPS, SEA_LETTUCE,
+                SEA_ASPARAGUS, TANGLEROOT, GLOW_PEARS);
     }
 
     /** Was man pflanzt (ihre Gegenstandsmodelle kommen mit den Pflanzen). */
     public static List<DeferredItem<? extends Item>> plantables() {
-        return List.of(EMBER_PEPPER, RICE, SEA_GRAPES, FLOAT_BERRIES, SHADOW_TUBER, STARFRUIT, CHAOS_BEANS, FAE_BERRIES);
+        return List.of(EMBER_PEPPER, RICE, SEA_GRAPES, FLOAT_BERRIES, SHADOW_TUBER, STARFRUIT, CHAOS_BEANS, FAE_BERRIES,
+                STRAWBERRIES, MINT, FIRE_FIGS, ASH_LEEK, STAR_ANISE, PEARL_ONIONS, MOON_SQUASH, SHADOW_PLUMS, FAE_ALMONDS, SUGAR_CAPS,
+                SEA_LETTUCE, SEA_ASPARAGUS, TANGLEROOT, GLOW_PEARS);
     }
 
-    /** Die Fruchtsträucher der fremden Welten. */
+    /** Die neuen Pflanzen der Welten (1.0 Beta 10), was man von ihnen erntet – in der Reihenfolge der Welten. */
+    public static List<DeferredItem<BlockItem>> newPlants() {
+        return List.of(STRAWBERRIES, MINT, FIRE_FIGS, ASH_LEEK, STAR_ANISE, PEARL_ONIONS, MOON_SQUASH, SHADOW_PLUMS, FAE_ALMONDS, SUGAR_CAPS,
+                SEA_LETTUCE, SEA_ASPARAGUS, TANGLEROOT, GLOW_PEARS);
+    }
+
+    /** Die Fruchtsträucher der fremden Welten (seit 1.0 Beta 10 auch die der neuen Pflanzen). */
     public static List<DeferredBlock<BerryBushBlock>> bushes() {
-        return List.of(FLOAT_BERRY_BUSH, STARFRUIT_BUSH, CHAOS_BEAN_BUSH, FAE_BERRY_BUSH);
+        return List.of(FLOAT_BERRY_BUSH, STARFRUIT_BUSH, CHAOS_BEAN_BUSH, FAE_BERRY_BUSH, STRAWBERRY_BUSH, MINT_BUSH, FIRE_FIG_BUSH, ASH_LEEK_BUSH,
+                STAR_ANISE_BUSH, PEARL_ONION_BUSH, MOON_SQUASH_VINE, SHADOW_PLUM_BUSH, FAE_ALMOND_BUSH, SUGAR_CAP_PATCH, SEA_ASPARAGUS_BUSH,
+                TANGLEROOT_BUSH, GLOW_PEAR_BUSH);
     }
 
     // ---------------------------------------------------------------- Hilfen

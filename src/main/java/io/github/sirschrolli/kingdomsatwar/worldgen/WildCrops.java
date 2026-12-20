@@ -102,7 +102,36 @@ public final class WildCrops {
                     List.of(UrmeerBiomes.REEF, UrmeerBiomes.KELP_FOREST, UrmeerBiomes.CORAL_GARDEN, UrmeerBiomes.PEARL_GROUNDS, UrmeerBiomes.ISLES,
                             UrmeerBiomes.DEEP)),
             new Patch("fae_berries", Cuisine.FAE_BERRY_BUSH, BUSH_AGE, 2, 3, 5, 14, 4, Ground.LAND,
-                    List.of(FaeBiomes.FAE_MEADOWS, FaeBiomes.GLIMMERWOOD, FaeBiomes.THORNWILD)));
+                    List.of(FaeBiomes.FAE_MEADOWS, FaeBiomes.GLIMMERWOOD, FaeBiomes.THORNWILD)),
+            // Noch mehr Essen (1.0 Beta 10): je Welt zwei neue Pflanzen
+            new Patch("strawberries", Cuisine.STRAWBERRY_BUSH, BUSH_AGE, 2, 3, 6, 12, 4, Ground.LAND,
+                    List.of(Biomes.FOREST, Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.MEADOW, Biomes.PLAINS)),
+            new Patch("mint", Cuisine.MINT_BUSH, BUSH_AGE, 2, 3, 6, 12, 4, Ground.LAND,
+                    List.of(Biomes.MEADOW, Biomes.SWAMP, Biomes.SUNFLOWER_PLAINS, Biomes.FLOWER_FOREST, Biomes.RIVER)),
+            new Patch("fire_figs", Cuisine.FIRE_FIG_BUSH, BUSH_AGE, 2, 3, 4, 14, 4, Ground.NETHER,
+                    List.of(Biomes.CRIMSON_FOREST, Biomes.NETHER_WASTES, Biomes.WARPED_FOREST)),
+            new Patch("ash_leek", Cuisine.ASH_LEEK_BUSH, BUSH_AGE, 2, 3, 4, 14, 4, Ground.NETHER,
+                    List.of(Biomes.SOUL_SAND_VALLEY, Biomes.BASALT_DELTAS)),
+            new Patch("star_anise", Cuisine.STAR_ANISE_BUSH, BUSH_AGE, 2, 3, 5, 12, 4, Ground.LAND,
+                    List.of(VoidBiomes.STARDUST_FIELDS, VoidBiomes.CRYSTAL_FOREST, VoidBiomes.EXPANSE)),
+            new Patch("pearl_onions", Cuisine.PEARL_ONION_BUSH, BUSH_AGE, 2, 3, 6, 14, 4, Ground.LAND,
+                    List.of(io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE, Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS)),
+            new Patch("moon_squash", Cuisine.MOON_SQUASH_VINE, BUSH_AGE, 2, 3, 5, 10, 4, Ground.LAND,
+                    List.of(ShadowBiomes.GLIMMER_MEADOWS, ShadowBiomes.SHADOW_FOREST)),
+            new Patch("shadow_plums", Cuisine.SHADOW_PLUM_BUSH, BUSH_AGE, 2, 3, 5, 12, 4, Ground.LAND,
+                    List.of(ShadowBiomes.SHADOW_FOREST, ShadowBiomes.SOUL_MARSH)),
+            new Patch("fae_almonds", Cuisine.FAE_ALMOND_BUSH, BUSH_AGE, 2, 3, 5, 12, 4, Ground.LAND,
+                    List.of(FaeBiomes.GLIMMERWOOD, FaeBiomes.FAE_MEADOWS)),
+            new Patch("sugar_caps", Cuisine.SUGAR_CAP_PATCH, BUSH_AGE, 2, 3, 5, 14, 4, Ground.LAND,
+                    List.of(FaeBiomes.THORNWILD, FaeBiomes.GLIMMERWOOD, FaeBiomes.MUSHROOM_GROVE)),
+            new Patch("sea_lettuce", Cuisine.SEA_LETTUCE_PLANT, io.github.sirschrolli.kingdomsatwar.block.crop.SeaGrapeBlock.AGE, 1, 3, 2, 20, 6,
+                    Ground.SEABED, List.of(UrmeerBiomes.REEF, UrmeerBiomes.KELP_FOREST, UrmeerBiomes.CORAL_GARDEN, UrmeerBiomes.ISLES)),
+            new Patch("sea_asparagus", Cuisine.SEA_ASPARAGUS_BUSH, BUSH_AGE, 2, 3, 3, 16, 5, Ground.LAND,
+                    List.of(UrmeerBiomes.ISLES)),
+            new Patch("tangleroot", Cuisine.TANGLEROOT_BUSH, BUSH_AGE, 2, 3, 4, 12, 4, Ground.LAND,
+                    List.of(AbyssBiomes.FRACTURED_LANDS, AbyssBiomes.SHADOW_CHASM, AbyssBiomes.THE_SEAM)),
+            new Patch("glow_pears", Cuisine.GLOW_PEAR_BUSH, BUSH_AGE, 2, 3, 4, 12, 4, Ground.LAND,
+                    List.of(AbyssBiomes.EMBER_FALLS, AbyssBiomes.STAR_WRECK, AbyssBiomes.FRACTURED_LANDS)));
 
     private WildCrops() {}
 

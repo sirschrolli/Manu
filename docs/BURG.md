@@ -2980,3 +2980,48 @@ Kamera, Zwicken, Eingraben).
 
 **Prüfung:** alle 1238 Tests auf Anhieb, check20 13 wie bisher, 49.083 Einträge und 325 eigene Fortschritte in der JAR, Server
 bereit nach 6,0 s, Lautheit: nichts anzugleichen.
+
+## Noch mehr Essen (1.0 Beta 10)
+
+**Gewünscht:** „Füge noch mehr Essen hinzu.“ Auf Nachfrage: mehr Gerichte für die Küche, neue Zutaten und Pflanzen, Süßes und
+Getränke; etwa sechzig; alle Welten gleichmäßig; kein neues Minispiel.
+
+**Pflanzen** (`Cuisine`, Abschnitt „Noch mehr Essen“): dreizehn `BerryBushBlock`s über `bush` (Boden als Prädikat: `overworldSoil`
+– `SUBSTRATE_OVERWORLD` und Ackerland –, Netherrack/`NYLIUM`, Seelenerde/-sand/Basalt/Schwarzstein/Netherrack, Leerenmoos/Sternenstaub/
+Endstein, Endstein, `shadowSoil`, `faeSoil`, Sand/Kies, `chaosSoil`; Licht halbreif/reif: Feuerfeige 2/5, Sternanis 2/4,
+Perlzwiebel 0/3, Mondkürbis 2/6, Schattenpflaume 0/2, Feenmandel 0/2, Zuckerpilz 1/4, Wirrwurz 0/2, Glimmbirne 3/7) und der
+Meersalat als `SeaGrapeBlock` (`sea_lettuce_plant`, ohne Leuchten). Die Frucht ist zugleich das Saatgut (`plantable`), alle außer
+dem Sternanis (Gewürz) sind ein kleiner Happen. Listen `bushes()` (jetzt 17 – Modelle und Beute laufen darüber), `plantables()`,
+`foods()` und neu `newPlants()`; Tags `c:foods/berry|fruit|vegetable`. **Wild** (`WildCrops.PATCHES`, je ein Grüppchen halb- oder
+ganz reif): Erdbeeren (Wald, Blumen-, Birkenwald, Alm, Ebene), Minze (Alm, Sumpf, Sonnenblumenebene, Blumenwald, Fluss), Feuerfeigen
+(Karmesinwald, Nether-Ödland, Wirrwald), Aschenlauch (Seelensandtal, Basaltdeltas), Sternanis (Sternenstaubfelder, Kristallwald,
+Sternennichts), Perlzwiebeln (Perlenhain, End-Hoch- und Mittelland), Mondkürbis (Glimmerweiten, Schattenwald), Schattenpflaumen
+(Schattenwald, Seelensumpf), Feenmandeln (Glimmerwald, Blütenwiesen), Zuckerpilze (Dornenwildnis, Glimmerwald, Pilzhain), Meersalat
+(Meeresgrund: Korallenbänke, Tangwald, Korallengarten, Sturminseln), Meerspargel (Strände der Sturminseln), Wirrwurz (Bruchlande,
+Schattenschlund, Naht), Glimmbirnen (Glutsturz, Sternentrümmer, Bruchlande). Bilder `tools/items_garden.py`: vierzehn Früchte im
+Vanilla-Stil, dazu je vier Stufen – Sträucher über `shrub` (eigene Höhe und Breite je Stufe), eigene Zeichner für Minze, Aschenlauch,
+Perlzwiebeln, Mondkürbisranke, Zuckerpilze, Meersalat, Meerspargel und Wirrwurz.
+
+**Gerichte** (`Dishes`, Abschnitt „Noch mehr Essen“): fünfzig – je Welt sieben, in der Oberwelt acht –, damit 111 (57 am Herd, 33 im
+Ofen, 21 am Brett). Neu **`Dish.Vessel.BOTTLE`** (`Builder.bottles(n)`: je Portion eine Glasflasche als Zutat; `food` mit
+`alwaysEdible`, `consumable` über `Consumables.defaultDrink()`, `usingConvertsTo(GLASS_BOTTLE)`, Stapel 16) für die neun Getränke;
+`Builder.need(List, n)` für „zwei Eier“. Bilder `tools/items_kitchen2.py` mit den Vorlagen der Küche und neuen (bauchige und hohe
+Flasche, Spieß, Würfel, Bonbons, Kuchenstück, Gugelhupf); Reliefs; Texte `KitchenLang.moreDishes`, die Pflanzen in `CuisineLang.plant`.
+
+**Tests:** `kitchen_dishes` (111, 57/33/21, Nährwert jetzt ab 2), neu `kitchen_drinks` (neun Getränke, jede Welt eins, je Portion
+eine Flasche, trinken wie ein Trank, auch satt, Flasche bleibt – auch meisterhaft; Minztee am Herd: zwei Minze, Zucker, zwei von drei
+Flaschen) und `kitchen_new_plants` (vierzehn, jede in mindestens zwei Gerichten, essbar außer Sternanis, jede wild, jede Welt
+mindestens zehn Gerichte). `cuisine_bushes` prüft alle 17 Sträucher nacheinander auf einem Fleck (Boden ja, Stein nein, pflanzen,
+Knochenmehl, pflücken, nachtragen; Leuchten), `cuisine_water_crops` den Meersalat.
+
+**Vorführung** `essen10` (`MoreFoodShowcase`): Garten mit zwei Beeten auf den richtigen Böden (der Meersalat im Teich), vier
+Pflanzen in vier Stufen, bei Nacht, die Tafel mit 14 Früchten und 50 Gerichten (`DishSheet` nimmt jetzt jede Liste), Kochbuch und
+Hitze halten mit Minztee, Glimmbirnensaft am Brett, das Inventar mit Tooltip, Getränk, Spieß, Frucht, Torte und Milch in der Hand,
+beim Trinken, von hinten und von vorn.
+
+**Prüfliste:** 269 Punkte in 15 Bereichen – vier neue in „Küche“.
+
+**Bildtafel:** `docs/bilder/essen_1_0_beta10.jpg`.
+
+**Prüfung:** alle 1240 Tests auf Anhieb, check20 13 wie bisher, 49.523 Einträge und 325 eigene Fortschritte in der JAR, Server
+bereit nach 6,35 s, Lautheit: nichts anzugleichen.

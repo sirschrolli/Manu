@@ -39,10 +39,11 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die einundsechzig Gerichte der großen Küche (1.0 Beta 9) – aus der Oberwelt, dem Nether, End und Leere, der Schattenwelt, dem
- * Feenreich, dem Urmeer und dem Abgrund, dazu das Königliche Fischfestmahl aus einem legendären Fisch. Am Küchenherd entstehen
- * Suppen, Eintöpfe und Pfannengerichte, im Backofen Brot, Kuchen, Braten und Aufläufe, am Schneidebrett Salate, Sushi und kalte
- * Platten. Fischgerichte verlangen einen Fisch einer {@link FishGroup Gruppe} – welchen genau, wählt man am Herd.
+ * Die Gerichte der großen Küche: einundsechzig seit 1.0 Beta 9 – aus der Oberwelt, dem Nether, End und Leere, der Schattenwelt,
+ * dem Feenreich, dem Urmeer und dem Abgrund, dazu das Königliche Fischfestmahl aus einem legendären Fisch –, und seit 1.0 Beta 10
+ * fünfzig weitere aus den neuen Pflanzen der Welten, mit Süßem und Getränken in Flaschen. Am Küchenherd entstehen Suppen, Eintöpfe,
+ * Pfannengerichte, Tee und Punsch, im Backofen Brot, Kuchen, Braten und Aufläufe, am Schneidebrett Salate, Sushi, kalte Platten und
+ * Säfte. Fischgerichte verlangen einen Fisch einer {@link FishGroup Gruppe} – welchen genau, wählt man am Herd.
  */
 public final class Dishes {
     private static final Map<String, Dish> BY_ID = new LinkedHashMap<>();
@@ -215,6 +216,134 @@ public final class Dishes {
             .need(v(Items.POTATO)).portions(2).food(9, 0.8f).effect(MobEffects.SPEED, 60, 0).effect(MobEffects.HASTE, 60, 0).add();
 
     // =====================================================================================
+    // Noch mehr Essen (1.0 Beta 10): fünfzig Gerichte, Süßes und Getränke aus den neuen Pflanzen der Welten – je Welt vier oder
+    // fünf Gerichte und drei Süßes oder Getränke. Getränke kommen in Glasflaschen (die Flasche bleibt).
+    // =====================================================================================
+
+    // ---------------------------------------------------------------- Oberwelt: Erdbeeren und Minze
+
+    public static final Dish ROAST_LAMB_MINT = oven("roast_lamb_mint", OVERWORLD, HEAT).need(v(Items.MUTTON), 2).need(Cuisine.MINT)
+            .need(ModItems.GARLIC).need(v(Items.POTATO), 2).portions(2).food(11, 0.9f).effect(MobEffects.STRENGTH, 60, 0).add();
+    public static final Dish HERB_QUARK_POTATOES = board("herb_quark_potatoes", OVERWORLD).need(v(Items.BAKED_POTATO), 2).need(v(Items.MILK_BUCKET))
+            .need(Cuisine.MINT).need(ModItems.ONION).portions(2).food(9, 0.8f).effect(MobEffects.REGENERATION, 8, 0).add();
+    public static final Dish BRATWURST_SAUERKRAUT = stove("bratwurst_sauerkraut", OVERWORLD, STIR, FLIP).need(Cuisine.RAW_SAUSAGE, 2)
+            .need(ModItems.CABBAGE).need(ModItems.ONION).need(Minerals.SALT).portions(2).food(10, 0.8f).effect(MobEffects.RESISTANCE, 60, 0).add();
+    public static final Dish TARTE_FLAMBEE = oven("tarte_flambee", OVERWORLD, HEAT).need(Cuisine.FLOUR).need(ModItems.ONION).need(v(Items.PORKCHOP))
+            .need(v(Items.MILK_BUCKET)).portions(3).food(8, 0.7f).effect(MobEffects.HASTE, 60, 0).add();
+    public static final Dish STRAWBERRY_CAKE = oven("strawberry_cake", OVERWORLD, STIR, HEAT).need(Cuisine.FLOUR).need(eggs()).need(v(Items.SUGAR), 2)
+            .need(Cuisine.STRAWBERRIES, 3).need(v(Items.MILK_BUCKET)).portions(4).food(7, 0.6f).effect(MobEffects.SPEED, 60, 0).add();
+    public static final Dish KAISERSCHMARRN = stove("kaiserschmarrn", OVERWORLD, STIR, FLIP).need(eggs()).need(Cuisine.FLOUR).need(v(Items.MILK_BUCKET))
+            .need(v(Items.SUGAR)).need(ModItems.GRAPES).portions(2).food(8, 0.7f).effect(MobEffects.ABSORPTION, 60, 0).add();
+    public static final Dish MINT_TEA = stove("mint_tea", OVERWORLD, HEAT).need(Cuisine.MINT, 2).need(v(Items.SUGAR)).bottles(2).food(2, 0.3f)
+            .effect(MobEffects.HASTE, 90, 0).add();
+    public static final Dish STRAWBERRY_MILK = board("strawberry_milk", OVERWORLD).need(v(Items.MILK_BUCKET)).need(Cuisine.STRAWBERRIES, 2)
+            .need(v(Items.SUGAR)).bottles(3).food(3, 0.4f).effect(MobEffects.REGENERATION, 6, 0).add();
+
+    // ---------------------------------------------------------------- Nether: Feuerfeigen und Aschenlauch
+
+    public static final Dish HOGLIN_ROAST_FIGS = oven("hoglin_roast_figs", NETHER, HEAT).need(v(Items.PORKCHOP), 2).need(Cuisine.FIRE_FIGS, 2)
+            .need(Cuisine.ASH_LEEK).portions(2).food(12, 0.9f).effect(MobEffects.STRENGTH, 45, 0).effect(MobEffects.FIRE_RESISTANCE, 60, 0).add();
+    public static final Dish ASH_LEEK_SOUP = stove("ash_leek_soup", NETHER, STIR).need(Cuisine.ASH_LEEK, 2).need(v(Items.POTATO)).bowls(2).food(8, 0.7f)
+            .effect(MobEffects.RESISTANCE, 60, 0).add();
+    public static final Dish INFERNO_SKEWER = stove("inferno_skewer", NETHER, FLIP).need(v(Items.PORKCHOP)).need(Cuisine.EMBER_PEPPER)
+            .need(Cuisine.ASH_LEEK).sticks(2).food(7, 0.7f).effect(MobEffects.FIRE_RESISTANCE, 90, 0).add();
+    public static final Dish NETHER_WART_RISOTTO = stove("nether_wart_risotto", NETHER, STIR).need(Cuisine.RICE, 2).need(v(Items.NETHER_WART))
+            .need(v(Items.CRIMSON_FUNGUS)).need(Cuisine.ASH_LEEK).bowls(2).food(10, 0.8f).effect(MobEffects.HASTE, 90, 0).add();
+    public static final Dish FIRE_FIG_TART = oven("fire_fig_tart", NETHER, HEAT).need(Cuisine.FLOUR).need(v(Items.SUGAR)).need(eggs())
+            .need(Cuisine.FIRE_FIGS, 3).portions(3).food(7, 0.6f).effect(MobEffects.FIRE_RESISTANCE, 60, 0).effect(MobEffects.SPEED, 30, 0).add();
+    public static final Dish FIG_PUNCH = stove("fig_punch", NETHER, HEAT).need(Cuisine.FIRE_FIGS, 2).need(Cuisine.EMBER_PEPPER).need(v(Items.SUGAR))
+            .bottles(2).food(3, 0.4f).effect(MobEffects.FIRE_RESISTANCE, 120, 0).add();
+    public static final Dish BLAZE_CARAMELS = stove("blaze_caramels", NETHER, HEAT).need(v(Items.SUGAR), 2).need(v(Items.BLAZE_POWDER))
+            .need(v(Items.MILK_BUCKET)).portions(4).food(3, 0.3f).effect(MobEffects.SPEED, 45, 0).add();
+
+    // ---------------------------------------------------------------- End und Leere: Sternanis und Perlzwiebeln
+
+    public static final Dish PEARL_ONION_STEW = stove("pearl_onion_stew", END, STIR).need(Cuisine.PEARL_ONIONS, 3).need(v(Items.BEEF))
+            .need(v(Items.CHORUS_FRUIT)).bowls(2).food(10, 0.8f).effect(MobEffects.RESISTANCE, 60, 0).effect(MobEffects.SLOW_FALLING, 30, 0).add();
+    public static final Dish GLAZED_PEARL_ONIONS = stove("glazed_pearl_onions", END, FLIP).need(Cuisine.PEARL_ONIONS, 3).need(v(Items.HONEY_BOTTLE))
+            .portions(2).food(6, 0.6f).effect(MobEffects.JUMP_BOOST, 60, 0).add();
+    public static final Dish STAR_ANISE_CHICKEN = oven("star_anise_chicken", END, HEAT).need(v(Items.CHICKEN)).need(Cuisine.STAR_ANISE)
+            .need(v(Items.HONEY_BOTTLE)).need(Cuisine.RICE).portions(2).food(10, 0.9f).effect(MobEffects.NIGHT_VISION, 120, 0)
+            .effect(MobEffects.SPEED, 30, 0).add();
+    public static final Dish VOID_FISH_CURRY = stove("void_fish_curry", END, STIR, HEAT).fish(FishGroup.END).need(Cuisine.STAR_ANISE).need(Cuisine.RICE)
+            .need(Cuisine.EMBER_PEPPER).bowls(2).food(11, 0.9f).effect(MobEffects.SLOW_FALLING, 60, 0).effect(MobEffects.RESISTANCE, 30, 0).add();
+    public static final Dish STAR_ANISE_COOKIES = oven("star_anise_cookies", END, HEAT).need(Cuisine.FLOUR).need(v(Items.SUGAR)).need(Cuisine.STAR_ANISE)
+            .need(eggs()).portions(6).food(2, 0.3f).add();
+    public static final Dish CHORUS_LEMONADE = board("chorus_lemonade", END).need(v(Items.CHORUS_FRUIT), 2).need(v(Items.SUGAR)).bottles(3).food(2, 0.3f)
+            .effect(MobEffects.JUMP_BOOST, 90, 0).effect(MobEffects.SLOW_FALLING, 30, 0).add();
+    public static final Dish STAR_PUNCH = stove("star_punch", END, HEAT).need(Cuisine.STARFRUIT, 2).need(Cuisine.STAR_ANISE).need(v(Items.SUGAR))
+            .bottles(2).food(3, 0.4f).effect(MobEffects.NIGHT_VISION, 180, 0).effect(MobEffects.SPEED, 30, 0).add();
+
+    // ---------------------------------------------------------------- Schattenwelt: Mondkürbis und Schattenpflaumen
+
+    public static final Dish MOON_SQUASH_SOUP = stove("moon_squash_soup", SHADOW, STIR).need(Cuisine.MOON_SQUASH, 2).need(ModItems.ONION)
+            .need(v(Items.MILK_BUCKET)).bowls(3).food(8, 0.8f).effect(MobEffects.REGENERATION, 8, 0).effect(MobEffects.NIGHT_VISION, 60, 0).add();
+    public static final Dish STUFFED_MOON_SQUASH = oven("stuffed_moon_squash", SHADOW, HEAT).need(Cuisine.MOON_SQUASH).need(Cuisine.RICE)
+            .need(Cuisine.SHADOW_TUBER).need(v(Items.MUTTON)).portions(2).food(11, 0.9f).effect(MobEffects.RESISTANCE, 60, 0).add();
+    public static final Dish UMBRER_STEW = stove("umbrer_stew", SHADOW, STIR).need(Cuisine.SHADOW_TUBER, 2).need(Cuisine.SHADOW_PLUMS)
+            .need(v(Items.MUTTON)).need(ShadowItems.DUSKGRAIN).bowls(2).food(11, 0.9f).effect(MobEffects.STRENGTH, 45, 0)
+            .effect(MobEffects.NIGHT_VISION, 90, 0).add();
+    public static final Dish DUSKGRAIN_FLATBREAD = oven("duskgrain_flatbread", SHADOW, HEAT).need(ShadowItems.DUSKGRAIN, 2).need(Cuisine.MOON_SQUASH)
+            .need(Minerals.SALT).portions(3).food(6, 0.7f).effect(MobEffects.HASTE, 60, 0).add();
+    public static final Dish SHADOW_PLUM_DUMPLINGS = stove("shadow_plum_dumplings", SHADOW, STIR).need(Cuisine.SHADOW_TUBER, 2)
+            .need(Cuisine.SHADOW_PLUMS, 2).need(v(Items.SUGAR)).portions(3).food(7, 0.7f).effect(MobEffects.NIGHT_VISION, 120, 0).add();
+    public static final Dish SHADOW_PLUM_CAKE = oven("shadow_plum_cake", SHADOW, HEAT).need(Cuisine.FLOUR).need(v(Items.SUGAR)).need(eggs())
+            .need(Cuisine.SHADOW_PLUMS, 3).portions(4).food(7, 0.6f).effect(MobEffects.ABSORPTION, 60, 0).add();
+    public static final Dish SHADOW_TEA = stove("shadow_tea", SHADOW, HEAT).need(ShadowItems.SOUL_BERRIES, 2).need(Cuisine.SHADOW_PLUMS)
+            .need(v(Items.SUGAR)).bottles(2).food(2, 0.3f).effect(MobEffects.INVISIBILITY, 30, 0).effect(MobEffects.NIGHT_VISION, 60, 0).add();
+
+    // ---------------------------------------------------------------- Feenreich: Feenmandeln und Zuckerpilze
+
+    public static final Dish ALMOND_CRUSTED_FAE_FISH = oven("almond_crusted_fae_fish", FAE, HEAT).fish(FishGroup.FAE).need(Cuisine.FAE_ALMONDS, 2)
+            .need(v(Items.BREAD)).portions(2).food(10, 0.9f).effect(MobEffects.LUCK, 120, 0).effect(MobEffects.REGENERATION, 6, 0).add();
+    public static final Dish SUGAR_CAP_OMELETTE = stove("sugar_cap_omelette", FAE, FLIP).need(eggs(), 2).need(Cuisine.SUGAR_CAPS, 2)
+            .need(v(Items.MILK_BUCKET)).portions(2).food(8, 0.8f).effect(MobEffects.JUMP_BOOST, 60, 0).add();
+    public static final Dish FAE_GARDEN_SKEWER = stove("fae_garden_skewer", FAE, FLIP).need(Cuisine.SUGAR_CAPS).need(v(Items.CARROT))
+            .need(Cuisine.FAE_ALMONDS).sticks(2).food(6, 0.7f).effect(MobEffects.SPEED, 60, 0).add();
+    public static final Dish SUGAR_CAP_SOUP = stove("sugar_cap_soup", FAE, STIR).need(Cuisine.SUGAR_CAPS, 2).need(v(Items.BROWN_MUSHROOM))
+            .need(v(Items.MILK_BUCKET)).bowls(2).food(8, 0.8f).effect(MobEffects.REGENERATION, 8, 0).effect(MobEffects.LUCK, 60, 0).add();
+    public static final Dish MARZIPAN = board("marzipan", FAE).need(Cuisine.FAE_ALMONDS, 3).need(v(Items.SUGAR), 2).portions(4).food(3, 0.4f)
+            .effect(MobEffects.LUCK, 90, 0).add();
+    public static final Dish ALMOND_MILK = board("almond_milk", FAE).need(Cuisine.FAE_ALMONDS, 2).need(v(Items.SUGAR)).bottles(2).food(2, 0.3f)
+            .effect(MobEffects.REGENERATION, 6, 0).add();
+    public static final Dish SUGAR_CAP_GUGELHUPF = oven("sugar_cap_gugelhupf", FAE, STIR, HEAT).need(Cuisine.FLOUR).need(eggs()).need(v(Items.SUGAR))
+            .need(Cuisine.SUGAR_CAPS, 2).portions(4).food(7, 0.6f).effect(MobEffects.JUMP_BOOST, 90, 0).effect(MobEffects.SLOW_FALLING, 30, 0).add();
+
+    // ---------------------------------------------------------------- Urmeer: Meersalat und Meerspargel
+
+    public static final Dish KELP_SOUP = stove("kelp_soup", SEA, STIR).fish(FishGroup.PRIMAL).need(Cuisine.SEA_LETTUCE, 2).need(v(Items.DRIED_KELP))
+            .bowls(2).food(9, 0.8f).effect(MobEffects.WATER_BREATHING, 120, 0).effect(MobEffects.DOLPHINS_GRACE, 30, 0).add();
+    public static final Dish SHELLFISH_SEA_ASPARAGUS = stove("shellfish_sea_asparagus", SEA, FLIP).fish(FishGroup.SHELLFISH).need(Cuisine.SEA_ASPARAGUS, 2)
+            .need(ModItems.GARLIC).food(11, 1.0f).effect(MobEffects.LUCK, 120, 0).effect(MobEffects.RESISTANCE, 30, 0).add();
+    public static final Dish FISH_IN_SEA_LETTUCE = oven("fish_in_sea_lettuce", SEA, HEAT).fish(FishGroup.PRIMAL).need(Cuisine.SEA_LETTUCE, 2)
+            .need(Cuisine.SEA_ASPARAGUS).food(10, 0.9f).effect(MobEffects.WATER_BREATHING, 90, 0).effect(MobEffects.REGENERATION, 6, 0).add();
+    public static final Dish CRAB_SALAD = board("crab_salad", SEA).need(SeaBlocks.CRAB_MEAT).need(Cuisine.SEA_ASPARAGUS).need(eggs()).bowls(1)
+            .food(8, 0.8f).effect(MobEffects.DOLPHINS_GRACE, 60, 0).add();
+    public static final Dish PEARL_PUDDING = stove("pearl_pudding", SEA, STIR).need(v(Items.MILK_BUCKET)).need(v(Items.SUGAR)).need(Cuisine.SEA_GRAPES, 2)
+            .bowls(2).food(6, 0.6f).effect(MobEffects.WATER_BREATHING, 90, 0).add();
+    public static final Dish SEA_SALT_CARAMELS = stove("sea_salt_caramels", SEA, HEAT).need(v(Items.SUGAR), 2).need(v(Items.MILK_BUCKET))
+            .need(Minerals.SALT).portions(4).food(3, 0.3f).effect(MobEffects.SPEED, 30, 0).add();
+    public static final Dish KELP_TEA = stove("kelp_tea", SEA, HEAT).need(v(Items.DRIED_KELP), 2).need(Cuisine.SEA_LETTUCE).bottles(2).food(2, 0.3f)
+            .effect(MobEffects.DOLPHINS_GRACE, 90, 0).effect(MobEffects.WATER_BREATHING, 60, 0).add();
+
+    // ---------------------------------------------------------------- Abgrund: Wirrwurz und Glimmbirnen
+
+    public static final Dish TANGLEROOT_STEW = stove("tangleroot_stew", ABYSS, STIR).need(Cuisine.TANGLEROOT, 2).need(v(Items.MUTTON))
+            .need(Cuisine.CHAOS_BEANS).bowls(2).food(10, 0.8f).effect(MobEffects.RESISTANCE, 60, 0).effect(MobEffects.STRENGTH, 30, 0).add();
+    public static final Dish ROOT_BREAD = oven("root_bread", ABYSS, HEAT).need(Cuisine.FLOUR, 2).need(Cuisine.TANGLEROOT).need(Minerals.SALT)
+            .portions(3).food(6, 0.8f).add();
+    public static final Dish PEARS_BEANS_BACON = stove("pears_beans_bacon", ABYSS, STIR).need(Cuisine.GLOW_PEARS).need(Cuisine.CHAOS_BEANS)
+            .need(v(Items.PORKCHOP)).bowls(2).food(11, 0.9f).effect(MobEffects.STRENGTH, 45, 0).effect(MobEffects.NIGHT_VISION, 60, 0).add();
+    public static final Dish ABYSS_FISH_TANGLEROOT = oven("abyss_fish_tangleroot", ABYSS, HEAT).fish(FishGroup.ABYSS).need(Cuisine.TANGLEROOT, 2)
+            .need(ModItems.GARLIC).food(10, 0.9f).effect(MobEffects.SLOW_FALLING, 60, 0).effect(MobEffects.RESISTANCE, 45, 0).add();
+    public static final Dish PEAR_HELENE = stove("pear_helene", ABYSS, STIR).need(Cuisine.GLOW_PEARS, 2).need(v(Items.COCOA_BEANS)).need(v(Items.SUGAR))
+            .need(v(Items.MILK_BUCKET)).bowls(2).food(6, 0.6f).effect(MobEffects.NIGHT_VISION, 120, 0).effect(MobEffects.REGENERATION, 5, 0).add();
+    public static final Dish GLOW_PEAR_JUICE = board("glow_pear_juice", ABYSS).need(Cuisine.GLOW_PEARS, 3).bottles(2).food(3, 0.4f)
+            .effect(MobEffects.NIGHT_VISION, 180, 0).effect(MobEffects.SPEED, 30, 0).add();
+    public static final Dish TANGLEROOT_CAKE = oven("tangleroot_cake", ABYSS, HEAT).need(Cuisine.FLOUR).need(v(Items.SUGAR)).need(eggs())
+            .need(Cuisine.TANGLEROOT, 2).need(Cuisine.FAE_ALMONDS).portions(4).food(7, 0.6f).effect(MobEffects.HASTE, 60, 0).add();
+
+    // =====================================================================================
     // Die Legende
     // =====================================================================================
 
@@ -315,7 +444,11 @@ public final class Dishes {
         }
 
         Builder need(List<Supplier<? extends ItemLike>> anyOf) {
-            this.needs.add(new Dish.Need(anyOf, null, 1));
+            return this.need(anyOf, 1);
+        }
+
+        Builder need(List<Supplier<? extends ItemLike>> anyOf, int count) {
+            this.needs.add(new Dish.Need(anyOf, null, count));
             return this;
         }
 
@@ -343,6 +476,13 @@ public final class Dishes {
             return this;
         }
 
+        /** In der Flasche (ein Getränk): so viele Portionen, so viele Glasflaschen. */
+        Builder bottles(int portions) {
+            this.portions = portions;
+            this.vessel = Dish.Vessel.BOTTLE;
+            return this;
+        }
+
         Builder food(int nutrition, float saturation) {
             this.nutrition = nutrition;
             this.saturation = saturation;
@@ -365,6 +505,8 @@ public final class Dishes {
                 all.add(new Dish.Need(List.of(v(Items.BOWL)), null, this.portions));
             } else if (this.vessel == Dish.Vessel.STICK) {
                 all.add(new Dish.Need(List.of(v(Items.STICK)), null, this.portions));
+            } else if (this.vessel == Dish.Vessel.BOTTLE) {
+                all.add(new Dish.Need(List.of(v(Items.GLASS_BOTTLE)), null, this.portions));
             }
             Dish dish = new Dish(this.id, this.world, this.station, this.games, all, this.portions, this.vessel, this.nutrition, this.saturation,
                     this.effects);
@@ -375,6 +517,7 @@ public final class Dishes {
                 return switch (dish.vessel()) {
                     case BOWL -> properties.usingConvertsTo(Items.BOWL).stacksTo(16);
                     case STICK -> properties.usingConvertsTo(Items.STICK);
+                    case BOTTLE -> properties.usingConvertsTo(Items.GLASS_BOTTLE).stacksTo(16);
                     case NONE -> properties;
                 };
             });

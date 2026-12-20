@@ -149,6 +149,17 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "soul_berry_pancakes", "tuber_gratin", "shadow_fish_carpaccio", "fae_fish_blossom_butter", "fae_berry_cold_soup", "moon_cake",
         "blossom_salad", "fae_fish_pie", "primal_fish_pot", "crab_cakes", "primal_sashimi", "primal_paella", "kelp_wraps",
         "abyss_fish_ragout", "fried_abyss_fish", "chaos_bean_bake", "royal_fish_feast",
+        # noch mehr Essen (1.0 Beta 10): die neuen Früchte und die fünfzig neuen Gerichte, Süßes und Getränke
+        "strawberries", "mint", "fire_figs", "ash_leek", "star_anise", "pearl_onions", "shadow_plums", "fae_almonds", "sugar_caps",
+        "sea_lettuce", "sea_asparagus", "tangleroot", "glow_pears",
+        "roast_lamb_mint", "herb_quark_potatoes", "bratwurst_sauerkraut", "tarte_flambee", "strawberry_cake", "kaiserschmarrn", "mint_tea",
+        "strawberry_milk", "hoglin_roast_figs", "ash_leek_soup", "inferno_skewer", "nether_wart_risotto", "fire_fig_tart", "fig_punch",
+        "blaze_caramels", "pearl_onion_stew", "glazed_pearl_onions", "star_anise_chicken", "void_fish_curry", "star_anise_cookies",
+        "chorus_lemonade", "star_punch", "moon_squash_soup", "stuffed_moon_squash", "umbrer_stew", "duskgrain_flatbread",
+        "shadow_plum_dumplings", "shadow_plum_cake", "shadow_tea", "almond_crusted_fae_fish", "sugar_cap_omelette", "fae_garden_skewer",
+        "sugar_cap_soup", "marzipan", "almond_milk", "sugar_cap_gugelhupf", "kelp_soup", "shellfish_sea_asparagus", "fish_in_sea_lettuce",
+        "crab_salad", "pearl_pudding", "sea_salt_caramels", "kelp_tea", "tangleroot_stew", "root_bread", "pears_beans_bacon",
+        "abyss_fish_tangleroot", "pear_helene", "glow_pear_juice", "tangleroot_cake",
     ],
     (2.0, 0.6): [   # Rundes: Gemüse und Früchte
         "cabbage", "tomato", "moth_cocoon", "ember_pepper", "shadow_tuber", "starfruit",
@@ -156,6 +167,8 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "basilisk_eye",
         # die Trüffel (3.4.7): eine runzlige Knolle
         "truffle",
+        # der Mondkürbis (1.0 Beta 10)
+        "moon_squash",
     ],
     (1.25, 0.45): [  # Gerät und Schmuck
         "ember_fang", "werewolf_claw", "crab_claw", "shark_tooth", "bog_root", "dragon_horn", "tide_horn", "gemstone_crown",

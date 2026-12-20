@@ -2,7 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 
 /**
  * Texte der großen Küche (1.0 Beta 9): die drei Kochstellen, das Fenster mit seinen vier Minispielen, die Güten, die Welten, die
- * Fischgruppen und die einundsechzig Gerichte mit je einer Zeile Beschreibung.
+ * Fischgruppen und die Gerichte mit je einer Zeile Beschreibung – einundsechzig seit Beta 9, fünfzig weitere seit Beta 10.
  */
 final class KitchenLang {
     private KitchenLang() {}
@@ -16,13 +16,14 @@ final class KitchenLang {
 
     private static void stations(HeroLang.Text text) {
         text.add("block.kingdomsatwar.kitchen_stove", "Kitchen Stove", "Küchenherd");
-        text.add("lore.kingdomsatwar.kitchen_stove.1", "Pot and pan: soups, stews and fried dishes", "Topf und Pfanne: Suppen, Eintöpfe und Gebratenes");
+        text.add("lore.kingdomsatwar.kitchen_stove.1", "Pot and pan: soups, stews, fried dishes, tea and punch",
+                "Topf und Pfanne: Suppen, Eintöpfe, Gebratenes, Tee und Punsch");
         text.add("lore.kingdomsatwar.kitchen_stove.2", "Stir and flip well – the better, the tastier", "Gut rühren und wenden – je besser, desto köstlicher");
         text.add("block.kingdomsatwar.bake_oven", "Bake Oven", "Backofen");
         text.add("lore.kingdomsatwar.bake_oven.1", "Bread, cakes, roasts and gratins", "Brot, Kuchen, Braten und Aufläufe");
         text.add("lore.kingdomsatwar.bake_oven.2", "Keep the heat just right", "Halte die Hitze genau richtig");
         text.add("block.kingdomsatwar.cutting_board", "Cutting Board", "Schneidebrett");
-        text.add("lore.kingdomsatwar.cutting_board.1", "Salads, sushi and cold platters", "Salate, Sushi und kalte Platten");
+        text.add("lore.kingdomsatwar.cutting_board.1", "Salads, sushi, cold platters and juices", "Salate, Sushi, kalte Platten und Säfte");
         text.add("lore.kingdomsatwar.cutting_board.2", "Cut in rhythm, season just right", "Im Takt schneiden, genau richtig würzen");
         text.add("kitchen.kingdomsatwar.station.stove", "Kitchen Stove", "Küchenherd");
         text.add("kitchen.kingdomsatwar.station.oven", "Bake Oven", "Backofen");
@@ -216,6 +217,96 @@ final class KitchenLang {
         // die Legende
         dish(text, "royal_fish_feast", "Royal Fish Feast", "Königliches Fischfestmahl", "A legendary fish with truffle and wine – a feast for four",
                 "Ein legendärer Fisch mit Trüffel und Wein – ein Festmahl für vier");
+        moreDishes(text);
+    }
+
+    /** Noch mehr Essen (1.0 Beta 10): fünfzig Gerichte, Süßes und Getränke aus den neuen Pflanzen der Welten. */
+    private static void moreDishes(HeroLang.Text text) {
+        // Oberwelt: Erdbeeren und Minze
+        dish(text, "roast_lamb_mint", "Roast Lamb with Mint", "Lammbraten mit Minze", "A leg of lamb with garlic, potatoes and fresh mint",
+                "Lammkeule mit Knoblauch, Kartoffeln und frischer Minze");
+        dish(text, "herb_quark_potatoes", "Herb Quark with Potatoes", "Kräuterquark mit Pellkartoffeln", "Cool quark with mint and onion",
+                "Kühler Quark mit Minze und Zwiebel");
+        dish(text, "bratwurst_sauerkraut", "Bratwurst with Sauerkraut", "Bratwurst mit Sauerkraut", "Two crisp sausages on sour cabbage",
+                "Zwei knusprige Würste auf saurem Kraut");
+        dish(text, "tarte_flambee", "Tarte Flambée", "Flammkuchen", "Thin and crisp, with cream, onions and bacon",
+                "Dünn und knusprig, mit Creme, Zwiebeln und Speck");
+        dish(text, "strawberry_cake", "Strawberry Cake", "Erdbeertorte", "Sponge, cream and a ring of strawberries", "Biskuit, Sahne und ein Kranz Erdbeeren");
+        dish(text, "kaiserschmarrn", "Kaiserschmarrn", "Kaiserschmarrn", "Torn pancake with raisins and powdered sugar",
+                "Zerrissener Pfannkuchen mit Rosinen und Puderzucker");
+        dish(text, "mint_tea", "Mint Tea", "Minztee", "Fresh mint, sweetened – drink it any time", "Frische Minze, gesüßt – trinkt man immer");
+        dish(text, "strawberry_milk", "Strawberry Milk", "Erdbeermilch", "Pink, sweet and cold", "Rosa, süß und kalt");
+        // Nether: Feuerfeigen und Aschenlauch
+        dish(text, "hoglin_roast_figs", "Hoglin Roast with Fire Figs", "Glutkeilerbraten mit Feuerfeigen", "A dark, crusty roast with glowing figs",
+                "Ein dunkler Braten mit Kruste und glühenden Feigen");
+        dish(text, "ash_leek_soup", "Ash Leek Soup", "Aschenlauchsuppe", "Grey, sharp and warming", "Grau, scharf und wärmend");
+        dish(text, "inferno_skewer", "Inferno Skewer", "Höllenspieß", "Meat, ember pepper and ash leek over the fire",
+                "Fleisch, Glutschote und Aschenlauch über dem Feuer");
+        dish(text, "nether_wart_risotto", "Nether Wart Risotto", "Netherwarzen-Risotto", "Creamy rice with wart and crimson fungus",
+                "Cremiger Reis mit Warze und Karmesinpilz");
+        dish(text, "fire_fig_tart", "Fire Fig Tart", "Feuerfeigentarte", "Glowing figs on a golden crust", "Glühende Feigen auf goldenem Boden");
+        dish(text, "fig_punch", "Fig Punch", "Feigenpunsch", "Hot and fruity – the heat can't touch you", "Heiß und fruchtig – die Hitze kann dir nichts");
+        dish(text, "blaze_caramels", "Blaze Caramels", "Lohenkaramell", "Sweet, sticky and sparkling with embers", "Süß, klebrig und voller Glutfunken");
+        // End und Leere: Sternanis und Perlzwiebeln
+        dish(text, "pearl_onion_stew", "Pearl Onion Stew", "Perlzwiebel-Schmortopf", "Beef braised with pearl onions and chorus",
+                "Rindfleisch mit Perlzwiebeln und Chorus geschmort");
+        dish(text, "glazed_pearl_onions", "Glazed Pearl Onions", "Glasierte Perlzwiebeln", "Golden in honey – they bounce on the plate",
+                "Golden in Honig – sie hüpfen auf dem Teller");
+        dish(text, "star_anise_chicken", "Star Anise Chicken", "Sternanis-Huhn", "Honey-glazed chicken with rice and star anise",
+                "Huhn mit Honigglasur, Reis und Sternanis");
+        dish(text, "void_fish_curry", "Void Fish Curry", "Leerenfisch-Curry", "Golden curry with void fish and star anise",
+                "Goldenes Curry mit Leerenfisch und Sternanis");
+        dish(text, "star_anise_cookies", "Star Anise Cookies", "Sternanis-Kekse", "Six little stars with icing", "Sechs kleine Sterne mit Zuckerguss");
+        dish(text, "chorus_lemonade", "Chorus Lemonade", "Choruslimonade", "Fizzy and light – you almost float", "Prickelnd und leicht – man schwebt fast");
+        dish(text, "star_punch", "Star Punch", "Sternenpunsch", "Deep blue with golden sparks", "Tiefblau mit goldenen Funken");
+        // Schattenwelt: Mondkürbis und Schattenpflaumen
+        dish(text, "moon_squash_soup", "Moon Squash Soup", "Mondkürbissuppe", "Pale and creamy as moonlight", "Bleich und cremig wie Mondlicht");
+        dish(text, "stuffed_moon_squash", "Stuffed Moon Squash", "Gefüllter Mondkürbis", "Filled with rice, tuber and mutton",
+                "Gefüllt mit Reis, Knolle und Hammel");
+        dish(text, "umbrer_stew", "Umbrer Stew", "Umbrer-Eintopf", "The hearty stew of the Umbrer villages", "Der kräftige Eintopf der Umbrer-Dörfer");
+        dish(text, "duskgrain_flatbread", "Duskgrain Flatbread", "Dämmerkorn-Fladen", "Flat, dark and baked on hot stone",
+                "Flach, dunkel und auf heißem Stein gebacken");
+        dish(text, "shadow_plum_dumplings", "Shadow Plum Dumplings", "Schattenpflaumenknödel", "A whole plum in every dumpling, rolled in crumbs",
+                "In jedem Knödel eine ganze Pflaume, in Bröseln gewälzt");
+        dish(text, "shadow_plum_cake", "Shadow Plum Cake", "Schattenpflaumenkuchen", "A slice from the tray with dark plums",
+                "Ein Stück vom Blech mit dunklen Pflaumen");
+        dish(text, "shadow_tea", "Shadow Tea", "Schattentee", "Drink it and fade into the shadows", "Trink ihn, und du verschwimmst mit den Schatten");
+        // Feenreich: Feenmandeln und Zuckerpilze
+        dish(text, "almond_crusted_fae_fish", "Almond-Crusted Fae Fish", "Feenfisch mit Mandelkruste", "Golden almonds on a rosy fish",
+                "Goldene Mandeln auf rosigem Fisch");
+        dish(text, "sugar_cap_omelette", "Sugar Cap Omelette", "Zuckerpilz-Omelett", "Folded around sweet pink mushrooms",
+                "Um süße rosa Pilze gefaltet");
+        dish(text, "fae_garden_skewer", "Fae Garden Skewer", "Feengarten-Spieß", "Sugar caps, carrot and almonds on a stick",
+                "Zuckerpilze, Möhre und Mandeln am Spieß");
+        dish(text, "sugar_cap_soup", "Cream of Sugar Cap Soup", "Zuckerpilz-Rahmsuppe", "Rosy cream with mushroom slices",
+                "Rosiger Rahm mit Pilzscheiben");
+        dish(text, "marzipan", "Marzipan", "Marzipan", "Fae almonds and sugar, in pastel colours", "Feenmandeln und Zucker, in Pastellfarben");
+        dish(text, "almond_milk", "Almond Milk", "Mandelmilch", "Creamy and mild", "Cremig und mild");
+        dish(text, "sugar_cap_gugelhupf", "Sugar Cap Gugelhupf", "Zuckerpilz-Gugelhupf", "A ring cake dressed like a sugar cap",
+                "Ein Napfkuchen, verkleidet als Zuckerpilz");
+        // Urmeer: Meersalat und Meerspargel
+        dish(text, "kelp_soup", "Kelp Soup with Sea Lettuce", "Tangsuppe mit Meersalat", "Green broth with primal sea fish",
+                "Grüne Brühe mit Urmeerfisch");
+        dish(text, "shellfish_sea_asparagus", "Shellfish with Sea Asparagus", "Meeresfrüchte mit Meerspargel", "Fried in garlic, with crisp green stalks",
+                "In Knoblauch gebraten, mit knackigen grünen Stängeln");
+        dish(text, "fish_in_sea_lettuce", "Fish Wrapped in Sea Lettuce", "Fisch im Meersalatblatt", "Steamed in a green leaf", "In einem grünen Blatt gedämpft");
+        dish(text, "crab_salad", "Crab Salad", "Krabbensalat", "Crab, egg and sea asparagus", "Krabbe, Ei und Meerspargel");
+        dish(text, "pearl_pudding", "Pearl Pudding", "Perlenpudding", "Sweet milk pudding with sea grape pearls", "Süßer Milchpudding mit Meertraubenperlen");
+        dish(text, "sea_salt_caramels", "Sea Salt Caramels", "Meersalz-Karamell", "Wrapped in wax paper, with a flake of salt",
+                "In Wachspapier gewickelt, mit einer Flocke Salz");
+        dish(text, "kelp_tea", "Kelp Tea", "Tangtee", "Tastes of the sea – and swims like a dolphin", "Schmeckt nach Meer – und schwimmt wie ein Delfin");
+        // Abgrund: Wirrwurz und Glimmbirnen
+        dish(text, "tangleroot_stew", "Tangleroot Stew", "Wirrwurz-Eintopf", "Twisted roots, mutton and chaos beans",
+                "Gedrehte Wurzeln, Hammel und Chaosbohnen");
+        dish(text, "root_bread", "Root Bread", "Wurzelbrot", "Dark and sweet, baked with tangleroot", "Dunkel und süß, mit Wirrwurz gebacken");
+        dish(text, "pears_beans_bacon", "Pears, Beans and Bacon", "Birnen, Bohnen und Speck", "Glow pears with chaos beans and bacon",
+                "Glimmbirnen mit Chaosbohnen und Speck");
+        dish(text, "abyss_fish_tangleroot", "Abyss Fish on Tangleroot", "Abgrundfisch auf Wirrwurz", "Baked on a bed of twisted roots",
+                "Auf einem Bett gedrehter Wurzeln gebacken");
+        dish(text, "pear_helene", "Pear Belle Hélène", "Birne Helene", "A glowing pear under warm chocolate", "Eine leuchtende Birne unter warmer Schokolade");
+        dish(text, "glow_pear_juice", "Glow Pear Juice", "Glimmbirnensaft", "Bright as a lantern", "Hell wie eine Laterne");
+        dish(text, "tangleroot_cake", "Tangleroot Cake", "Wirrwurz-Kuchen", "Like carrot cake – with frosting and almonds",
+                "Wie Rüblikuchen – mit Frischkäsecreme und Mandeln");
     }
 
     private static void dish(HeroLang.Text text, String id, String en, String de, String loreEn, String loreDe) {

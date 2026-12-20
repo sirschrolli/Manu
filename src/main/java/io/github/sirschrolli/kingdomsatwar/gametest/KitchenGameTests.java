@@ -45,9 +45,10 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Die große Küche (1.0 Beta 9): einundsechzig Gerichte an Herd, Backofen und Schneidebrett, die Fische nach Gruppen, die Güte aus den
- * Minispielen und dem seltensten Fisch, der Kochgang auf dem Server (prüfen, kochen, verbrauchen, Eimer zurück, Fortschritte) – und
- * dass niemand schneller kochen kann, als die Spiele dauern.
+ * Die große Küche (1.0 Beta 9, seit Beta 10 mit hundertelf Gerichten): die Gerichte an Herd, Backofen und Schneidebrett, die Fische
+ * nach Gruppen, die Güte aus den Minispielen und dem seltensten Fisch, der Kochgang auf dem Server (prüfen, kochen, verbrauchen, Eimer
+ * zurück, Fortschritte), dass niemand schneller kochen kann, als die Spiele dauern – und seit Beta 10 die Getränke in Flaschen und die
+ * neuen Pflanzen der Welten.
  */
 final class KitchenGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -66,13 +67,17 @@ final class KitchenGameTests {
             ModGameTests.TEST_FUNCTIONS.register("kitchen_remainder", () -> KitchenGameTests::remainder);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATIONS =
             ModGameTests.TEST_FUNCTIONS.register("kitchen_stations", () -> KitchenGameTests::stations);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRINKS =
+            ModGameTests.TEST_FUNCTIONS.register("kitchen_drinks", () -> KitchenGameTests::drinks);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NEW_PLANTS =
+            ModGameTests.TEST_FUNCTIONS.register("kitchen_new_plants", () -> KitchenGameTests::newPlants);
 
     private KitchenGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(DISHES, FISH, QUALITY, COOK, RUSHED, REMAINDER, STATIONS)) {
+        for (var test : List.of(DISHES, FISH, QUALITY, COOK, RUSHED, REMAINDER, STATIONS, DRINKS, NEW_PLANTS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 700, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -141,16 +146,17 @@ final class KitchenGameTests {
     // =====================================================================================
 
     /**
-     * Einundsechzig Gerichte mit eigenen Namen: 30 am Herd, 17 im Backofen, 14 am Brett; jedes mit Spielen, die zu seiner Kochstelle
-     * passen (am Brett nur Schneiden, Wenden nur am Herd), mit Zutaten, mindestens einer Portion und einem vernünftigen Nährwert. Jede
-     * Welt hat ihre Gerichte, jede der sieben Welten ein Fischgericht; jede Fischgruppe wird gebraucht, und für jede gibt es Fische.
+     * Hundertelf Gerichte mit eigenen Namen (einundsechzig seit Beta 9, fünfzig seit Beta 10): 57 am Herd, 33 im Backofen, 21 am
+     * Brett; jedes mit Spielen, die zu seiner Kochstelle passen (am Brett nur Schneiden, Wenden nur am Herd), mit Zutaten, mindestens
+     * einer Portion und einem vernünftigen Nährwert (ein Getränk oder Keks mindestens 2). Jede Welt hat ihre Gerichte, jede der sieben
+     * Welten ein Fischgericht; jede Fischgruppe wird gebraucht, und für jede gibt es Fische.
      */
     private static void dishes(GameTestHelper helper) {
         List<Dish> all = Dishes.all();
-        helper.assertTrue(all.size() == 61, "Gerichte: " + all.size());
-        helper.assertTrue(Dishes.of(Station.STOVE).size() == 30, "Am Herd: " + Dishes.of(Station.STOVE).size());
-        helper.assertTrue(Dishes.of(Station.OVEN).size() == 17, "Im Ofen: " + Dishes.of(Station.OVEN).size());
-        helper.assertTrue(Dishes.of(Station.BOARD).size() == 14, "Am Brett: " + Dishes.of(Station.BOARD).size());
+        helper.assertTrue(all.size() == 111, "Gerichte: " + all.size());
+        helper.assertTrue(Dishes.of(Station.STOVE).size() == 57, "Am Herd: " + Dishes.of(Station.STOVE).size());
+        helper.assertTrue(Dishes.of(Station.OVEN).size() == 33, "Im Ofen: " + Dishes.of(Station.OVEN).size());
+        helper.assertTrue(Dishes.of(Station.BOARD).size() == 21, "Am Brett: " + Dishes.of(Station.BOARD).size());
         Set<String> ids = new HashSet<>();
         Set<FishGroup> used = EnumSet.noneOf(FishGroup.class);
         Set<Dish.World> fishWorlds = EnumSet.noneOf(Dish.World.class);
@@ -175,7 +181,7 @@ final class KitchenGameTests {
                     problems.add(dish.id() + ": " + game + " passt nicht zu " + dish.station());
                 }
             }
-            if (dish.nutrition() < 3 || dish.nutrition() > 14) {
+            if (dish.nutrition() < 2 || dish.nutrition() > 14) {
                 problems.add(dish.id() + ": Nährwert " + dish.nutrition());
             }
             if (dish.minTicks() < 80) {
@@ -382,6 +388,107 @@ final class KitchenGameTests {
         helper.assertTrue(quality == DishQuality.DELICIOUS && count(inventory, bread.item()) == bread.portions(), "Gebacken: " + quality);
         helper.assertTrue(count(inventory, Cuisine.FLOUR.get()) == 2, "Mehl: " + count(inventory, Cuisine.FLOUR.get()));
         leave(player);
+        helper.succeed();
+    }
+
+    /**
+     * Die Getränke (1.0 Beta 10): neun Gerichte in der Flasche, in jeder der sieben Welten mindestens eins; jedes braucht so viele
+     * Glasflaschen, wie es Portionen gibt, trinkt sich wie ein Trank, auch satt, und lässt die Flasche übrig – auch meisterhaft.
+     * Minztee am Herd: zwei Minze, Zucker und zwei Flaschen werden zu zwei Flaschen Tee; die dritte Flasche bleibt.
+     */
+    private static void drinks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Dish> drinks = Dishes.all().stream().filter(dish -> dish.vessel() == Dish.Vessel.BOTTLE).toList();
+        helper.assertTrue(drinks.size() == 9, "Getränke: " + drinks.size());
+        List<String> problems = new ArrayList<>();
+        for (Dish.World world : Dish.World.realms()) {
+            if (drinks.stream().noneMatch(dish -> dish.world() == world)) {
+                problems.add(world + ": kein Getränk");
+            }
+        }
+        var tester = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        for (Dish dish : drinks) {
+            boolean bottles = dish.needs().stream().anyMatch(need -> need.fish() == null && need.count() == dish.portions()
+                    && need.examples().contains(Items.GLASS_BOTTLE));
+            if (!bottles) {
+                problems.add(dish.id() + ": braucht nicht je Portion eine Flasche");
+            }
+            for (DishQuality quality : List.of(DishQuality.SIMPLE, DishQuality.MASTERFUL)) {
+                ItemStack stack = dish.make(quality, 1);
+                var consumable = stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE);
+                var food = stack.get(net.minecraft.core.component.DataComponents.FOOD);
+                if (consumable == null || consumable.animation() != net.minecraft.world.item.ItemUseAnimation.DRINK) {
+                    problems.add(dish.id() + " (" + quality + "): trinkt sich nicht");
+                }
+                if (food == null || !food.canAlwaysEat()) {
+                    problems.add(dish.id() + " (" + quality + "): satt nicht trinkbar");
+                }
+                tester.getFoodData().setFoodLevel(10);
+                ItemStack rest = stack.finishUsingItem(level, tester);
+                if (!rest.is(Items.GLASS_BOTTLE)) {
+                    problems.add(dish.id() + " (" + quality + "): lässt " + rest + " übrig");
+                }
+            }
+        }
+        // die Suppe bleibt ein Essen: nicht satt essbar, kein Trinken
+        var soup = Dishes.RIVER_FISH_SOUP.make(DishQuality.SIMPLE, 1);
+        if (soup.get(net.minecraft.core.component.DataComponents.FOOD).canAlwaysEat()
+                || soup.get(net.minecraft.core.component.DataComponents.CONSUMABLE).animation() != net.minecraft.world.item.ItemUseAnimation.EAT) {
+            problems.add("Die Suppe trinkt sich");
+        }
+        helper.assertTrue(problems.isEmpty(), "Getränke: " + problems);
+
+        BlockPos stove = station(helper, Station.STOVE, 3, 4);
+        ServerPlayer player = cook(helper, "test-cook-tea", 3.5, 2.5);
+        Inventory inventory = player.getInventory();
+        inventory.add(new ItemStack(Cuisine.MINT.get(), 2));
+        inventory.add(new ItemStack(Items.SUGAR));
+        inventory.add(new ItemStack(Items.GLASS_BOTTLE, 3));
+        Dish tea = Dishes.MINT_TEA;
+        int id = Cooking.request(player, stove, tea.id(), List.of());
+        helper.assertTrue(id >= 0, "Kein Minztee");
+        DishQuality quality = Cooking.result(player, id, List.of(60), level.getGameTime() + tea.minTicks());
+        helper.assertTrue(quality != null, "Der Tee ist nicht gekocht");
+        helper.assertTrue(count(inventory, tea.item()) == 2, "Minztee: " + count(inventory, tea.item()));
+        helper.assertTrue(count(inventory, Items.GLASS_BOTTLE) == 1 && count(inventory, Cuisine.MINT.get()) == 0 && count(inventory, Items.SUGAR) == 0,
+                "Falsch verbraucht: Flaschen " + count(inventory, Items.GLASS_BOTTLE) + ", Minze " + count(inventory, Cuisine.MINT.get()));
+        leave(player);
+        helper.succeed();
+    }
+
+    /**
+     * Die neuen Pflanzen (1.0 Beta 10): jede (außer dem Sternanis) ist ein Essen, jede kommt in mindestens zwei Gerichte, jede wächst
+     * wild. Jede der sieben Welten hat nun mindestens zehn Gerichte.
+     */
+    private static void newPlants(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        var plants = Cuisine.newPlants();
+        helper.assertTrue(plants.size() == 14, "Neue Pflanzen: " + plants.size());
+        Set<net.minecraft.world.level.block.Block> wild = new HashSet<>();
+        for (var patch : io.github.sirschrolli.kingdomsatwar.worldgen.WildCrops.PATCHES) {
+            wild.add(patch.plant().get());
+        }
+        for (var plant : plants) {
+            Item item = plant.get();
+            long uses = Dishes.all().stream().filter(dish -> dish.needs().stream().anyMatch(need -> need.examples().contains(item))).count();
+            if (uses < 2) {
+                problems.add(id(item) + ": nur in " + uses + " Gerichten");
+            }
+            boolean food = new ItemStack(item).get(net.minecraft.core.component.DataComponents.FOOD) != null;
+            if (food == (item == Cuisine.STAR_ANISE.get())) {
+                problems.add(id(item) + (food ? ": Sternanis ist essbar" : ": nicht essbar"));
+            }
+            if (!wild.contains(plant.get().getBlock())) {
+                problems.add(id(item) + ": wächst nicht wild");
+            }
+        }
+        for (Dish.World world : Dish.World.realms()) {
+            long count = Dishes.all().stream().filter(dish -> dish.world() == world).count();
+            if (count < 10) {
+                problems.add(world + ": nur " + count + " Gerichte");
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), "Neue Pflanzen: " + problems);
         helper.succeed();
     }
 

@@ -216,6 +216,7 @@ final class Showcase {
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);
                 case "kueche" -> KitchenShowcase.kitchen(steps);         // seit 1.0 Beta 9: die große Küche
+                case "essen10" -> MoreFoodShowcase.food(steps);          // seit 1.0 Beta 10: noch mehr Essen
                 case "schneiderei" -> TailoringShowcase.tailor(steps);
                 case "rucksackb" -> BackpackShowcase.worn(steps);
                 case "pat" -> HeroShowcase.pat(steps);

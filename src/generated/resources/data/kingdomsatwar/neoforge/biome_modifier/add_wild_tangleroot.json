@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "kingdomsatwar:abyss_fractured_lands",
+    "kingdomsatwar:abyss_shadow_chasm",
+    "kingdomsatwar:abyss_seam"
+  ],
+  "features": "kingdomsatwar:wild_tangleroot",
+  "step": "vegetal_decoration"
+}

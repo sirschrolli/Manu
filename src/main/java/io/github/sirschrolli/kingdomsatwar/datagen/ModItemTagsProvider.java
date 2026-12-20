@@ -570,6 +570,13 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(Tags.Items.FOODS_VEGETABLE, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SHADOW_TUBER, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_GRAPES,
                 io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHAOS_BEANS);
         add(Tags.Items.FOODS_SOUP, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SHADOW_TUBER_STEW, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHAOS_BEAN_STEW);
+        // die neuen Pflanzen der Welten (1.0 Beta 10)
+        add(Tags.Items.FOODS_BERRY, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.STRAWBERRIES);
+        add(Tags.Items.FOODS_FRUIT, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.FIRE_FIGS, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SHADOW_PLUMS,
+                io.github.sirschrolli.kingdomsatwar.registry.Cuisine.GLOW_PEARS);
+        add(Tags.Items.FOODS_VEGETABLE, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.ASH_LEEK, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.PEARL_ONIONS,
+                io.github.sirschrolli.kingdomsatwar.registry.Cuisine.MOON_SQUASH, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_LETTUCE,
+                io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SEA_ASPARAGUS, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.TANGLEROOT);
         add(Tags.Items.CROPS, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RICE, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SHADOW_TUBER,
                 io.github.sirschrolli.kingdomsatwar.registry.Cuisine.EMBER_PEPPER);
         add(ItemTags.MEAT, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RAW_SAUSAGE, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.SAUSAGE);

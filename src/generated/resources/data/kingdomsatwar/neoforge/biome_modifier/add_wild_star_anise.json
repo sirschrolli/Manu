@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "kingdomsatwar:void_stardust_fields",
+    "kingdomsatwar:void_crystal_forest",
+    "kingdomsatwar:void_expanse"
+  ],
+  "features": "kingdomsatwar:wild_star_anise",
+  "step": "vegetal_decoration"
+}

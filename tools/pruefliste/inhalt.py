@@ -768,6 +768,24 @@ BEREICHE = [
         ("Fortschritte der Küche",
          "Die große Küche, Meisterkoch, Koch aller Welten (ein Gericht aus jeder der sieben Welten), Ein Mahl für Könige.",
          "Taste L", "1.0 Beta 9"),
+        ("Neue Pflanzen wild",
+         "Je Welt zwei: Erdbeeren und Minze (Wald, Alm, Ebene, Sumpf), Feuerfeigen (Karmesinwald, Nether-Ödland) und Aschenlauch "
+         "(Seelensandtal, Basaltdeltas), Sternanis (Leere) und Perlzwiebeln (End), Mondkürbis und Schattenpflaumen (Schattenwelt), "
+         "Feenmandeln und Zuckerpilze (Feenreich), Meersalat (unter Wasser) und Meerspargel (Strand) im Urmeer, Wirrwurz und "
+         "Glimmbirnen (Abgrund).",
+         "In den Biomen umsehen", "1.0 Beta 10"),
+        ("Pflanzen, pflücken, nachwachsen",
+         "Mit der Frucht auf ihren Boden pflanzen (sonst nicht); Knochenmehl lässt reifen; halbreif 1–2, reif 2–3 Früchte, danach "
+         "trägt sie von neuem. Feuerfeigen, Mondkürbis, Zuckerpilze und Glimmbirnen leuchten.",
+         "Je eine Pflanze pro Welt", "1.0 Beta 10"),
+        ("Getränke in Flaschen",
+         "Neun Getränke (Minztee, Erdbeermilch, Feigenpunsch, Choruslimonade, Sternenpunsch, Schattentee, Mandelmilch, Tangtee, "
+         "Glimmbirnensaft): je Portion eine Glasflasche; trinken wie einen Trank, auch satt; die Flasche bleibt.",
+         "Minztee am Herd, Glimmbirnensaft am Brett", "1.0 Beta 10"),
+        ("50 neue Gerichte",
+         "Je Welt sieben (Oberwelt acht): Gerichte, Süßes und Getränke aus den neuen Pflanzen – jetzt 111 im Kochbuch; jedes mit "
+         "eigenem Bild, in der Hand in jeder Sicht richtig; wirkt wie im Tooltip.",
+         "Kreativ-Tab „Küche“ · je Welt eins kochen", "1.0 Beta 10"),
     ]),
     ("Vampire", [
         ("Vampir-Modus",

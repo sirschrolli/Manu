@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "kingdomsatwar:urmeer_reef",
+    "kingdomsatwar:urmeer_kelp_forest",
+    "kingdomsatwar:urmeer_coral_garden",
+    "kingdomsatwar:urmeer_isles"
+  ],
+  "features": "kingdomsatwar:wild_sea_lettuce",
+  "step": "vegetal_decoration"
+}
