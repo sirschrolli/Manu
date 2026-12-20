@@ -261,7 +261,10 @@ final class KnightGameTests {
         helper.assertFalse(bandit.isArcher(), "Der Bandit ist ein Bogenschütze");
         helper.assertTrue(bandit.goalSelector.getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof ThrowKnifeGoal),
                 "Der Bandit wirft keine Messer");
-        // (nah genug, dass die Streuung des Wurfs – sie hängt vom Schwierigkeitsgrad ab – ihn nie vorbeigehen lässt)
+        // (nah genug, dass die Streuung des Wurfs ihn nie vorbeigehen lässt – sie hängt vom Schwierigkeitsgrad ab, und den stellen
+        // andere Tests um; seit 1.0 Beta 8 hier fest auf „schwer“ wie in den Tests der Kampfstile, nachdem in der CI einmal ein
+        // Messer danebenging)
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
         Mob zombie = helper.spawnWithNoFreeWill(ModEntities.ZOMBIE.get(), new BlockPos(4, 1, 5));
         ThrownWeaponEntity knife = ThrowKnifeGoal.throwAt(level, bandit, zombie);
         helper.assertTrue(knife.pickup == AbstractArrow.Pickup.DISALLOWED, "Die Messer der Banditen lassen sich aufheben");
