@@ -330,7 +330,10 @@ final class DungeonMasterGameTests {
     // Was die Stufen bewirken
     // =====================================================================================
 
-    /** Ab Stufe 2 haben die Gegner die Hälfte mehr Leben; je Stufe mehr Erfahrung; Stufe 3 bringt doppelt so viel. */
+    /**
+     * Seit 1.0 Beta 6: die Gegner mit +50 %, +100 %, +200 % Leben und (Stufe 2 und 3) +25 % und +50 % Schaden, 1, 3 und 4 Extra-Würfe;
+     * je Stufe mehr Erfahrung, Stufe 3 bringt doppelt so viel.
+     */
     private static void stages(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<Entity> spawned = new ArrayList<>();
@@ -347,12 +350,16 @@ final class DungeonMasterGameTests {
                 DungeonMastery.toughen(zombie, stage);
                 DungeonMastery.toughen(zombie, stage);          // zweimal: zählt nur einmal
                 double now = zombie.getAttributeValue(Attributes.MAX_HEALTH);
-                double expected = stage >= 2 ? base * (1.0 + DungeonMastery.TOUGHER) : base;
+                double expected = base * new double[] {1.0, 1.5, 2.0, 3.0}[stage];
                 if (Math.abs(now - expected) > 0.01) {
                     problems.add("Stufe " + stage + ": Leben " + now + " statt " + expected);
                 }
                 if (zombie.getHealth() < now - 0.01) {
                     problems.add("Stufe " + stage + ": nicht voll geheilt (" + zombie.getHealth() + "/" + now + ")");
+                }
+                float harder = new float[] {0.0f, 0.0f, 0.25f, 0.5f}[stage];
+                if (DungeonMastery.harder(zombie) != harder || DungeonMastery.damage(stage) != harder) {
+                    problems.add("Stufe " + stage + ": Schaden +" + DungeonMastery.harder(zombie) + " statt +" + harder);
                 }
             }
             float last = 0.0f;
@@ -366,8 +373,14 @@ final class DungeonMasterGameTests {
             if (DungeonMastery.experience(0) != 1.0f || DungeonMastery.experience(DungeonMastery.MAX) != 2.0f) {
                 problems.add("Erfahrung: Stufe 0 " + DungeonMastery.experience(0) + ", Stufe 3 " + DungeonMastery.experience(DungeonMastery.MAX));
             }
-            if (DungeonMastery.extraBanes(0) != 0 || DungeonMastery.extraBanes(1) != 1 || DungeonMastery.extraBanes(2) != 2) {
-                problems.add("Extra-Flüche: " + DungeonMastery.extraBanes(0) + "/" + DungeonMastery.extraBanes(1) + "/" + DungeonMastery.extraBanes(2));
+            if (DungeonMastery.extraBanes(0) != 0 || DungeonMastery.extraBanes(1) != 1 || DungeonMastery.extraBanes(2) != 3
+                    || DungeonMastery.extraBanes(3) != 4) {
+                problems.add("Extra-Flüche: " + DungeonMastery.extraBanes(0) + "/" + DungeonMastery.extraBanes(1) + "/" + DungeonMastery.extraBanes(2)
+                        + "/" + DungeonMastery.extraBanes(3));
+            }
+            if (DungeonMastery.blessingOdds(1) != 4 || DungeonMastery.blessingOdds(2) != 5 || DungeonMastery.blessingOdds(3) != 6) {
+                problems.add("Segen: jeder " + DungeonMastery.blessingOdds(1) + "./" + DungeonMastery.blessingOdds(2) + "./"
+                        + DungeonMastery.blessingOdds(3) + ".");
             }
         } finally {
             spawned.forEach(Entity::discard);

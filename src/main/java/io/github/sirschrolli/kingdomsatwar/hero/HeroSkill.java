@@ -28,6 +28,10 @@ import org.jspecify.annotations.Nullable;
  * <b>Lage</b> ({@link Situation}: mehr Schaden nachts, gegen Untote, aus dem Sprung …) und die Kronen. Der Baum fasst gut doppelt so
  * viele Punkte, wie der ganze Heldenweg hergibt – man muss wählen.
  *
+ * <p>Seit 1.0 Beta 6 kommt der große Waffenschaden spät: Meisterschaft der Stärke und des Bogens ab Stufe 300, Heldenhand ab 500,
+ * ihre Großmeisterschaften und der Berserker ab 800 (was dahinter hängt, entsprechend später). Wer schon Punkte darin hat, bekommt beim
+ * Einloggen alle zurück ({@link HeroLevel#settle}).
+ *
  * <p>Jeder Knoten hat seine Stufe im Ast ({@link #depth()}: 1 der Anfang, nach außen weiter) und seine Spalte ({@link #side()}: 0 die
  * Mitte, ±1 und weiter außen ±2 – quer zum Ast, +1 im Uhrzeigersinn). In der Mitte jedes Asts läuft sein Rückgrat bis zur Krone.
  *
@@ -71,23 +75,28 @@ public enum HeroSkill implements StringRepresentable {
     FEATHERFALL(Branch.RANGER, 3, -1, 10, AGILITY_MASTERY, 5, 1, null, 0, () -> Items.PHANTOM_MEMBRANE),
     /** Sprungkraft: je Punkt höher springen. */
     LEAP(Branch.RANGER, 3, 0, 10, SPRINT, 1, 60, null, 0, () -> Items.SLIME_BALL),
-    ARCHERY_MASTERY(Branch.RANGER, 3, 1, 20, ARCHERY, 20, 1, Talent.ARCHERY, 1, () -> Items.CROSSBOW),
+    /** Seit 1.0 Beta 6 erst ab Stufe 300 (der Schaden kommt spät) – und mit ihr der Strang der Pfeile dahinter. */
+    ARCHERY_MASTERY(Branch.RANGER, 3, 1, 20, ARCHERY, 20, 300, Talent.ARCHERY, 1, () -> Items.CROSSBOW),
     R_SPEED_1(Branch.RANGER, 4, -1, Stat.SPEED, 3, FEATHERFALL, 3, 40),
     R_FALL_1(Branch.RANGER, 4, 0, Stat.FALL, 3, LEAP, 3, 60),
-    R_ARROW_1(Branch.RANGER, 4, 1, Stat.ARROW, 3, ARCHERY_MASTERY, 5, 40),
+    R_ARROW_1(Branch.RANGER, 4, 1, Stat.ARROW, 3, ARCHERY_MASTERY, 5, 300),
     /** Schleicher: geduckt je Punkt schneller. */
     STALKER(Branch.RANGER, 5, -1, 10, R_SPEED_1, 2, 150, null, 0, () -> Items.LEATHER_BOOTS),
     /** Trittsicher: je Punkt 0,1 Blöcke höher steigen, ohne zu springen (mit fünf Punkten ganze Blöcke). */
     SURE_FOOT(Branch.RANGER, 5, 0, 5, R_FALL_1, 2, 250, null, 0, () -> Items.LADDER),
-    R_FARSHOT(Branch.RANGER, 5, 1, Situation.FAR_SHOT, 5, R_ARROW_1, 2, 150),
+    R_FARSHOT(Branch.RANGER, 5, 1, Situation.FAR_SHOT, 5, R_ARROW_1, 2, 300),
     R_SNEAK(Branch.RANGER, 6, -1, Situation.SNEAKING, 5, STALKER, 5, 250),
-    /** Die Fähigkeit Adlerblick (bis 3.8.0 ab Stufe 250). */
-    EAGLE_EYE(Branch.RANGER, 6, 0, 5, SURE_FOOT, 1, 450, null, 0, () -> Items.SPYGLASS),
-    R_ARROW_2(Branch.RANGER, 6, 1, Stat.ARROW, 3, R_FARSHOT, 3, 200),
+    /**
+     * Die Fähigkeit Adlerblick (bis 3.8.0 ab Stufe 250, bis 1.0 Beta 5 ab 450 – seit der Wirbelschlag erst ab 500 kommt, ab 550: die
+     * Fähigkeiten öffnen sich weiter der Reihe nach).
+     */
+    EAGLE_EYE(Branch.RANGER, 6, 0, 5, SURE_FOOT, 1, 550, null, 0, () -> Items.SPYGLASS),
+    R_ARROW_2(Branch.RANGER, 6, 1, Stat.ARROW, 3, R_FARSHOT, 3, 300),
     AGILITY_GRAND(Branch.RANGER, 7, -2, 40, R_SNEAK, 3, 350, Talent.AGILITY, 2, () -> Items.DIAMOND_BOOTS),
     R_SPEED_2(Branch.RANGER, 7, -1, Stat.SPEED, 3, R_SNEAK, 3, 300),
-    R_EDGE_1(Branch.RANGER, 7, 0, Stat.DAMAGE, 3, EAGLE_EYE, 1, 450),
-    ARCHERY_GRAND(Branch.RANGER, 7, 1, 40, R_ARROW_2, 2, 350, Talent.ARCHERY, 2, () -> Items.SPECTRAL_ARROW),
+    R_EDGE_1(Branch.RANGER, 7, 0, Stat.DAMAGE, 3, EAGLE_EYE, 1, 550),
+    /** Seit 1.0 Beta 6 erst ab Stufe 800 (vorher 350). */
+    ARCHERY_GRAND(Branch.RANGER, 7, 1, 40, R_ARROW_2, 2, 800, Talent.ARCHERY, 2, () -> Items.SPECTRAL_ARROW),
     /** Die Fähigkeit Himmelssturz (bis 3.8.0 ab Stufe 350). */
     SKYFALL(Branch.RANGER, 8, 0, 5, R_EDGE_1, 2, 600, null, 0, () -> Items.FIREWORK_ROCKET),
     /** Krone des Waldläufers: Pfeilhagel – ein voll gespannter Bogen schießt drei Pfeile. */
@@ -95,40 +104,45 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Kampf: der Krieger
     STRENGTH(Branch.WARRIOR, 1, 0, 20, COMBAT_3, 1, 1, Talent.STRENGTH, 0, () -> Items.IRON_SWORD),
-    STRENGTH_MASTERY(Branch.WARRIOR, 2, -1, 20, STRENGTH, 20, 1, Talent.STRENGTH, 1, () -> Items.DIAMOND_SWORD),
+    /**
+     * Seit 1.0 Beta 6 erst ab Stufe 300: Der große Schaden kommt spät (Meisterschaft ab 300, Heldenhand ab 500, Großmeisterschaft und
+     * Berserker ab 800) – und mit ihr öffnet sich der Strang dahinter später (Vollstrecker, Schärfe, Schwertwind, Sturzhieb).
+     */
+    STRENGTH_MASTERY(Branch.WARRIOR, 2, -1, 20, STRENGTH, 20, 300, Talent.STRENGTH, 1, () -> Items.DIAMOND_SWORD),
     /** Die Fähigkeit Kampfschrei (seit 3.8.0 ein Talent; bis dahin ab Stufe 30). */
     WAR_CRY(Branch.WARRIOR, 2, 0, 5, STRENGTH, 5, 40, null, 0, () -> Items.GOAT_HORN),
     /** Wuchtschlag: je Punkt 1,5 % Aussicht, dass ein Hieb anderthalbfach trifft. */
     CRITICAL(Branch.WARRIOR, 2, 1, 10, STRENGTH, 10, 1, null, 0, () -> Items.MACE),
     /** Vollstrecker: je Punkt 4 % mehr Schaden mit der Waffe gegen Gegner unter einem Drittel ihrer Lebenspunkte. */
-    EXECUTIONER(Branch.WARRIOR, 3, -1, 5, STRENGTH_MASTERY, 10, 1, null, 0, () -> Items.NETHERITE_AXE),
+    EXECUTIONER(Branch.WARRIOR, 3, -1, 5, STRENGTH_MASTERY, 10, 300, null, 0, () -> Items.NETHERITE_AXE),
     /** Kampfrausch: je Punkt 2 % schnellere Hiebe. */
     FRENZY(Branch.WARRIOR, 3, 0, 10, WAR_CRY, 1, 80, null, 0, () -> Items.BLAZE_POWDER),
     /** Blutrausch: Wer ein Monster erschlägt, heilt je Punkt einen Lebenspunkt. */
     BLOODLUST(Branch.WARRIOR, 3, 1, 5, CRITICAL, 5, 1, null, 0, () -> Items.REDSTONE),
-    W_EDGE_1(Branch.WARRIOR, 4, -1, Stat.DAMAGE, 3, EXECUTIONER, 3, 60),
+    W_EDGE_1(Branch.WARRIOR, 4, -1, Stat.DAMAGE, 3, EXECUTIONER, 3, 300),
     W_SWING_1(Branch.WARRIOR, 4, 0, Stat.ATTACK_SPEED, 3, FRENZY, 3, 80),
     W_EDGE_2(Branch.WARRIOR, 4, 1, Stat.DAMAGE, 3, BLOODLUST, 3, 60),
     /** Schwertwind: Der Schwung des Schwerts trifft die Gegner daneben je Punkt mit 6 % des Schadens mehr. */
-    SWEEP(Branch.WARRIOR, 5, -1, 10, W_EDGE_1, 2, 150, null, 0, () -> Items.GOLDEN_SWORD),
-    /** Heldenhand (die Heldenkraft des Schadens): je Punkt 0,2 Schaden. */
-    HERO_MIGHT(Branch.WARRIOR, 5, 0, 40, W_SWING_1, 1, 150, null, 0, () -> Items.BLAZE_ROD),
+    SWEEP(Branch.WARRIOR, 5, -1, 10, W_EDGE_1, 2, 300, null, 0, () -> Items.GOLDEN_SWORD),
+    /** Heldenhand (die Heldenkraft des Schadens): je Punkt 0,2 Schaden – seit 1.0 Beta 6 erst ab Stufe 500 (vorher 150). */
+    HERO_MIGHT(Branch.WARRIOR, 5, 0, 40, W_SWING_1, 1, 500, null, 0, () -> Items.BLAZE_ROD),
     /** Langer Arm: je Punkt 0,1 Blöcke mehr Reichweite für Hiebe. */
     REACH(Branch.WARRIOR, 5, 1, 10, W_EDGE_2, 2, 200, null, 0, () -> Items.TRIDENT),
-    W_AIRBORNE(Branch.WARRIOR, 6, -1, Situation.AIRBORNE, 5, SWEEP, 5, 200),
-    /** Die Fähigkeit Wirbelschlag (bis 3.8.0 ab Stufe 150). */
-    WHIRLWIND(Branch.WARRIOR, 6, 0, 5, HERO_MIGHT, 10, 300, null, 0, () -> Items.BREEZE_ROD),
+    W_AIRBORNE(Branch.WARRIOR, 6, -1, Situation.AIRBORNE, 5, SWEEP, 5, 300),
+    /** Die Fähigkeit Wirbelschlag (bis 3.8.0 ab Stufe 150, bis 1.0 Beta 5 ab 300 – jetzt hinter der Heldenhand ab 500). */
+    WHIRLWIND(Branch.WARRIOR, 6, 0, 5, HERO_MIGHT, 10, 500, null, 0, () -> Items.BREEZE_ROD),
     W_FIRST(Branch.WARRIOR, 6, 1, Situation.FIRST_STRIKE, 5, REACH, 5, 250),
-    STRENGTH_GRAND(Branch.WARRIOR, 7, -2, 40, W_AIRBORNE, 3, 350, Talent.STRENGTH, 2, () -> Items.NETHERITE_SWORD),
+    /** Seit 1.0 Beta 6 erst ab Stufe 800 (vorher 350). */
+    STRENGTH_GRAND(Branch.WARRIOR, 7, -2, 40, W_AIRBORNE, 3, 800, Talent.STRENGTH, 2, () -> Items.NETHERITE_SWORD),
     W_EDGE_3(Branch.WARRIOR, 7, -1, Stat.DAMAGE, 3, W_AIRBORNE, 3, 300),
-    W_CROWD(Branch.WARRIOR, 7, 0, Situation.OUTNUMBERED, 5, WHIRLWIND, 1, 400),
+    W_CROWD(Branch.WARRIOR, 7, 0, Situation.OUTNUMBERED, 5, WHIRLWIND, 1, 500),
     W_EDGE_4(Branch.WARRIOR, 7, 1, Stat.DAMAGE, 3, W_FIRST, 3, 300),
     /** Drachentöter: je Punkt 1,5 % mehr Schaden gegen Bosse und Drachen. */
     DRAGONSLAYER(Branch.WARRIOR, 8, 0, 20, W_CROWD, 3, 550, null, 0, () -> Items.DRAGON_HEAD),
-    /** Berserker: Unter der Hälfte der eigenen Lebenspunkte je Punkt 1,5 % mehr Schaden. */
-    BERSERKER(Branch.WARRIOR, 9, 0, 20, DRAGONSLAYER, 10, 650, null, 0, () -> Items.FIRE_CHARGE),
-    /** Krone des Kriegers: Flammenklinge – Hiebe setzen in Brand, brennende Feinde trifft man härter. */
-    FLAME_BLADE(Branch.WARRIOR, 10, 0, 1, BERSERKER, 10, 750, null, 3, () -> Items.LAVA_BUCKET),
+    /** Berserker: Unter der Hälfte der eigenen Lebenspunkte je Punkt 1,5 % mehr Schaden – seit 1.0 Beta 6 erst ab Stufe 800 (vorher 650). */
+    BERSERKER(Branch.WARRIOR, 9, 0, 20, DRAGONSLAYER, 10, 800, null, 0, () -> Items.FIRE_CHARGE),
+    /** Krone des Kriegers: Flammenklinge – Hiebe setzen in Brand, brennende Feinde trifft man härter (seit 1.0 Beta 6 ab 800, vorher 750). */
+    FLAME_BLADE(Branch.WARRIOR, 10, 0, 1, BERSERKER, 10, 800, null, 3, () -> Items.LAVA_BUCKET),
 
     // ---------------------------------------------------------------- Kampf: der Wächter
     VITALITY(Branch.GUARDIAN, 1, 0, 20, COMBAT_3, 1, 1, Talent.VITALITY, 0, () -> Items.GOLDEN_APPLE),
@@ -539,8 +553,11 @@ public enum HeroSkill implements StringRepresentable {
     // Reihenfolge, damit die gespeicherten Ränge aller anderen Knoten bleiben, wo sie sind (ältere Helden haben hier einfach null).
     /** Kleinod des Waldläufers: Schattentanz – mitunter weicht der Held einem Angriff ganz aus, und sein nächster Treffer sitzt. */
     SHADOW_DANCE(Branch.RANGER, 8, -2, 1, AGILITY_GRAND, 10, 500, null, 4, () -> Items.ECHO_SHARD),
-    /** Kleinod des Kriegers: Hinrichtung – ein Hieb, der einen Feind unter 15 % brächte, fällt ihn. */
-    EXECUTION(Branch.WARRIOR, 8, -2, 1, STRENGTH_GRAND, 10, 500, null, 4, () -> Items.WITHER_SKELETON_SKULL),
+    /**
+     * Kleinod des Kriegers: Hinrichtung – ein Hieb, der einen Feind unter 15 % brächte, fällt ihn (seit 1.0 Beta 6 wie die
+     * Großmeisterschaft davor ab 800).
+     */
+    EXECUTION(Branch.WARRIOR, 8, -2, 1, STRENGTH_GRAND, 10, 800, null, 4, () -> Items.WITHER_SKELETON_SKULL),
     /** Kleinod des Wächters: Unerschütterlich – riesige Treffer prallen zur Hälfte ab, danach wirft ihn nichts zurück. */
     UNSHAKEN(Branch.GUARDIAN, 9, 2, 1, G_TOUGH_2, 3, 550, null, 4, () -> Items.HEAVY_CORE),
     /** Kleinod des Runenritters: Runenmal – jeder fünfte Hieb lässt eine Rune zerbersten. */

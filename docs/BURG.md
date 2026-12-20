@@ -2737,3 +2737,57 @@ Spinnweben“ (Ausrüstung).
 
 **Prüfung:** alle 1208 Tests (`star_stone` einmal nicht – ein Sternsplitter rollte aus dem Feld; allein bestanden), check20 13 wie
 bisher, Server bereit nach 6,1 s, Lautheit: nichts anzugleichen.
+
+## Kampf und Manuel (1.0 Beta 6)
+
+**Version:** `mod_version=1.0-beta6`. Beim Testen gewünscht: „Passe den Talentbaum so an, dass man erst richtig viel Schaden macht,
+wenn man Stufe 800 aufwärts ist. Gerade ist es so: Wenn man Stufe 240 in Kampf reinsteckt, macht man schon die meisten Sachen easy
+tot. Zudem soll Manuel der Dungeon Master es noch schwerer machen.“ Auf Nachfrage: „Starke Knoten erst spät“ (Stärke-Meisterschaft ab
+300, Heldenhand ab 500, Großmeisterschaft und Berserker ab 800 – vorher nicht lernbar) und bei Manuel „Mehr Leben und Schaden“ und
+„Mehr Flüche“.
+
+**Rechnung vorher:** Ein Held auf Stufe 240, der alles in den Krieger steckt, hatte +22 Angriffsschaden (Stärke mit Meisterschaft
++12, Heldenhand +8 ab Stufe 150, Schärfe +2) – bei 7 eines Diamantschwerts das Vierfache, dazu Wuchtschlag und Vollstrecker.
+
+**Talentbaum** (`hero/HeroSkill`, nur die Stufen – Reihenfolge und Plätze bleiben, die gespeicherten Ränge auch):
+`STRENGTH_MASTERY` und `ARCHERY_MASTERY` 1 → 300 (der Bogen genauso, sonst wiche man auf ihn aus), `HERO_MIGHT` 150 → 500,
+`STRENGTH_GRAND` und `ARCHERY_GRAND` 350 → 800, `BERSERKER` 650 → 800. Weil kein Knoten vor seinem Vorgänger aufgehen darf
+(`tree_rules`), folgen die Nachfolger: `EXECUTIONER` 1, `W_EDGE_1` 60, `SWEEP` 150, `W_AIRBORNE` 200 → 300; `R_ARROW_1` 40,
+`R_FARSHOT` 150, `R_ARROW_2` 200 → 300; `WHIRLWIND` 300, `W_CROWD` 400 → 500; `FLAME_BLADE` 750 und das Kleinod `EXECUTION` 500 →
+800. Und weil die Fähigkeiten der Reihe nach aufgehen (`hero_abilities`: Wirbelschlag jetzt 500), `EAGLE_EYE` 450 → 550 und
+`R_EDGE_1` dahinter 450 → 550. Nachgerechnet (`wish_late_damage`, ein gieriger Held, Knoten für Knoten in der Reihenfolge des Baums):
+Stufe 240 +7,4 (Stärke 6, Schärfe 1,4), Stufe 800 +29,2 (Stärke mit allen 80 Punkten 18, Heldenhand 8, Schärfe 3,2). Die Magie
+bleibt, wie sie ist (gewünscht war der Kampf).
+
+**Alte Helden:** nichts Neues nötig – `HeroLevel.settle` beim Einloggen gab schon immer alle Punkte kostenlos zurück, wenn
+`Hero.valid()` nicht stimmt (Punkte in einem Knoten über der eigenen Stufe); die Nachricht „Deine Talentpunkte passten nicht mehr zu
+Heldenstufe …“ sagt, warum.
+
+**Manuel** (`dungeon/DungeonMastery`): die Stufen als Tafeln – `TOUGHER` {0, 0,5, 1, 2} (das Mehr an Leben, jetzt schon ab Stufe 1),
+`HARDER` {0, 0, 0,25, 0,5} (Schaden), `EXTRA_BANES` {0, 1, 3, 4}, `BLESSING_ODDS` {4, 4, 5, 6} (jeder wievielte Extra-Wurf ein Segen
+wird). `toughen` setzt wie bisher den Modifikator `kingdomsatwar:dungeon_mastery` auf das Leben (einmal, voll geheilt);
+`harder(mob)` liest die Stufe aus seinem Betrag, und `onIncomingDamage` (`LivingIncomingDamageEvent`) hebt jeden Treffer, dessen
+Urheber (`getEntity()`, also auch der Schütze eines Pfeils oder der Wirker eines Zaubers) so einen Modifikator trägt. Gegner aus
+Dungeons von vor der Beta 6 tragen dort nur die Hälfte – sie gelten als Stufe 1 und treffen wie bisher. `DungeonBane.rollExtra` hat
+dafür `blessingOdds` bekommen (der alte Aufruf bleibt bei 4); die Extras alter Dungeons stehen gespeichert und ändern sich nicht.
+
+**Spieltisch:** Die Karte der höchsten Stufe wäre übergelaufen (bis „Manuels Würfel“ unter dem Rand). Kürzer: „+4 Flüche/Segen“
+und „Gegner: ×3 Leben, +50 % Schaden“ – das Leben als Vielfaches (im Deutschen mit Komma: ×1,5), so passt alles über das goldene Band.
+
+**Tests:** `dungeon_master_stages` (Leben ×1,5/×2/×3, `harder` 0/0/0,25/0,5, Würfe 1/3/4, Segen jeder 4./5./6.), dazu in
+`WishGameTests`: `wish_late_damage` (die Stufen der sechs Knoten; ein gieriger Held eine Stufe davor ohne, auf der Stufe mit vollem
+Knoten; Stufe 240 höchstens +10, Stufe 800 mindestens das Dreifache), `wish_late_refund` (Meisterschaft auf Stufe 240: `settle` gibt
+alles zurück, nur Offenes bleibt), `wish_manuel_hits` (ein Zombie jeder Stufe, Hieb und Pfeil gegen einen Spieler im Überlebensmodus:
+das 1,25- und 1,5-Fache des gewöhnlichen Treffers) und `wish_manuel_curses` (600 Samen je Stufe: immer so viele Würfe wie verlangt,
+Fluchanteil um 0,75, 0,8 und 0,83). Angepasst: `hero_talents` (die Meisterschaft erst ab 300).
+
+**Vorführung** `spaet` (`LateShowcase`): der Krieger auf Stufe 240 (Siegel „ab 300“ und „ab 500“, der Hinweis der Meisterschaft),
+auf 799 (dreimal „ab 800“) und 800, Manuels Spieltisch mit der höchsten Stufe gewählt (ein Manuel ohne Tor neben dem Helden – ohne Tor
+bleibt er stehen).
+
+**Prüfliste:** 248 Punkte – dazu „Großer Schaden erst spät“ (Start und Held) und „Manuels Stufen härter“ (Dungeons).
+
+**Bildtafel:** `docs/bilder/kampf_1_0_beta6.jpg`.
+
+**Prüfung:** alle 1212 Tests (`volcano_site` einmal nicht – bekannt wacklig, allein bestanden; der Krieger im Test: Stufe 240
++7,4, Stufe 800 +29,2), check20 13 wie bisher, Server bereit nach 5,7 s, Lautheit: nichts anzugleichen.

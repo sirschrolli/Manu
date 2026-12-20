@@ -488,8 +488,9 @@ final class HeroGameTests {
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ARMOR) - armor) < 1.0e-6, "Zähigkeit ohne Punkt");
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.LUCK) - (luck + 0.2)) < 1.0e-6, "Glücksfall");
             helper.assertTrue(Math.abs(Mana.maxFor(player) - (mana + 20.0f)) < 1.0e-3f, "Manaader: " + (Mana.maxFor(player) - mana));
-            // vierzig Punkte gehen bis zur Meisterschaft – die Großmeisterschaft wartet tief im Ast (und erst ab Stufe 350)
-            HeroLevel.award(player, HeroLevel.total(100));
+            // vierzig Punkte gehen bis zur Meisterschaft (seit 1.0 Beta 6 ab Stufe 300) – die Großmeisterschaft wartet tief im Ast (und
+            // erst ab Stufe 800)
+            HeroLevel.award(player, HeroLevel.total(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.STRENGTH_MASTERY.level()));
             int spent = 0;
             while (HeroLevel.spend(player, HeroLevel.Talent.STRENGTH)) {
                 spent++;

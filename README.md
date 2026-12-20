@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 6 – Kampf und Manuel.** Beim Testen gewünscht: Wer bis Stufe 240 alles in den Kampf steckte, machte fast alles
+> mühelos nieder. Jetzt kommt der **große Schaden erst spät**: die Meisterschaften der Stärke und des Bogens ab Stufe **300**, die
+> **Heldenhand** ab **500**, die Großmeisterschaften und der **Berserker** ab **800** (ein Krieger auf Stufe 240 hat +7,4 Schaden statt
+> +22). Wer schon Punkte darin hatte, bekommt alle kostenlos zurück. Und **Manuel der Dungeon Master** macht es härter: schon auf
+> Stufe 1 haben die Gegner anderthalbmal so viel Leben, auf Stufe 2 doppelt so viel und ein Viertel mehr Schaden, auf Stufe 3
+> dreimal so viel und die Hälfte mehr Schaden – dazu 1, 3 und 4 Flüche oder Segen, je höher, desto öfter ein Fluch.
+>
 > **1.0 Beta 5 – Wünsche aus dem Test.** Ein abgebauter **Monster-Spawner** bringt jetzt **1.000 Heldenerfahrung**. Alles mit
 > Klinge – Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen – zerschneidet **Spinnweben** und **Sternenspinnweben** schnell und
 > mit Faden, auch in Dungeons, wo man sonst nichts abbauen darf. Und ein **Wolf** braucht **5 bis 10 Knochen**: Jeder Knochen
@@ -1002,6 +1009,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Kampf und Manuel** (seit 1.0 Beta 6): der große Waffenschaden kommt spät – Meisterschaft der Stärke und des Bogens ab Stufe 300 (mit dem Strang dahinter: Vollstrecker, Schärfe, Schwertwind, Sturzhieb, Schussgewalt, Fernschuss), Heldenhand ab 500 (Wirbelschlag und „Gegen die Übermacht“ dahinter), Großmeisterschaften der Stärke und des Bogens, Berserker, Flammenklinge und Hinrichtung ab 800, Adlerblick ab 550; wer Punkte in jetzt zu hohen Knoten hat, bekommt beim Einloggen alle kostenlos zurück; Manuels Stufen: Gegner ×1,5 / ×2 / ×3 Leben, auf Stufe 2 und 3 +25 % / +50 % Schaden (mit der Waffe, mit Pfeilen und Zaubern), 1 / 3 / 4 Flüche oder Segen (Segen jeder vierte / fünfte / sechste) | ✅ fertig |
 | **Wünsche aus dem Test** (seit 1.0 Beta 5): ein abgebauter Monster-Spawner bringt 1.000 Heldenerfahrung (nicht im Kreativmodus; Erz und Spawner zählen erst, wenn der Block wirklich fällt); alles mit Klinge (28: die Schwerter von Minecraft, dazu Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen der Mod) zerschneidet Spinnweben und Sternenspinnweben so schnell wie ein Schwert und gibt Faden – auch im Bauverbot von Dungeons, Kampfdimensionen, Sphäre, Spiegelreich, Sandgrab und Labyrinth; ein Wolf braucht 5 bis 10 Knochen (jeder zählt, gespeichert) | ✅ fertig |
 | **Kleinode** (seit 1.0 Beta 4): am Ende des längsten Seitenstrangs jedes der zwanzig Äste ein Kleinod (sechseckige Fassung mit einem Edelstein in der Farbe des Asts, drei kreisende Funken; ein Punkt ab Stufe 300 bis 550) – eine Fähigkeit, die von selbst wirkt: Schattentanz, Hinrichtung, Unerschütterlich, Runenmal, Sturmstoß, Zauberecho, Sternenkranz, Glückstreffer, Unheilswolke, Spiegelbann, Ambossschlag, Felsbrecher, Neues Grün, Pfefferwolke, Sturmritt, Goldene Ernte, Wurzelgriff, Sog der Tiefe, Unzertrennlich, Jagdfieber; gefeiert wie eine Krone, im Hinweis zum Ast und im Kronenzähler; ein Ast ist erst mit seinem Kleinod vollendet (378 Knoten) | ✅ fertig |
 | **Seltener und steiler** (seit 1.0 Beta 3): Obergrenzen fürs Erscheinen von selbst – nah beieinander und in der weiten Umgebung (256 Blöcke): Leerenschlund 2/4 (dazu nur jeder dritte Versuch und weniger Gewicht neben den Zerrlingen), Nachtschwinge 3/6, Zerrling, Schattenpirscher und Kristallkriecher 4/12, Dornwicht 3/8, Anglerfisch 2/6, Splitterwächter 2/4; Spawner, Spawn-Eier und Beschwörungen wie bisher; ein Test liest alle 136 Biome so, wie das Spiel sie benutzt, und erlaubt nur Wesen mit Obergrenze, frei in der Luft zu erscheinen; der Heldenweg steiler: jede Stufe 100 Heldenerfahrung mehr und alles anderthalbmal so teuer (Stufe 2 bei 170, Stufe 10 bei 3.629, Stufe 1000 bei 31.520.199), Helden aus älteren Spielständen behalten Stufe, Fortschritt und Punkte | ✅ fertig |
@@ -1129,6 +1137,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Kampf und Manuel (1.0 Beta 6): ein Krieger auf Stufe 240 – die Meisterschaft der Stärke „ab 300“, die Heldenhand „ab 500“, der Hinweis „Versiegelt – öffnet sich ab Heldenstufe 300“; auf Stufe 799 die Großmeisterschaften und der Berserker „ab 800“, auf Stufe 800 offen; Manuels Spieltisch mit den neuen Stufen](docs/bilder/kampf_1_0_beta6.jpg)
 
 ![Wünsche aus dem Test (1.0 Beta 5): ein Spawner im verfallenen Verlies, abgebaut mit +1.000 Heldenerfahrung; ein Gang voller Spinnweben und Sternenspinnweben, mit der Gruftklinge durchschnitten; ein Wolf, erst Rauch, dann Herzen](docs/bilder/wuensche_1_0_beta5.jpg)
 
@@ -1393,6 +1403,43 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 6: Kampf und Manuel
+
+**Beim Testen gewünscht:** „Passe den Talentbaum so an, dass man erst richtig viel Schaden macht, wenn man Stufe 800 aufwärts ist.
+Gerade ist es so: Wenn man Stufe 240 in Kampf reinsteckt, macht man schon die meisten Sachen easy tot. Zudem soll Manuel der Dungeon
+Master es noch schwerer machen.“ Auf Nachfrage: die starken Knoten erst spät – und bei Manuel mehr Leben und Schaden und mehr Flüche.
+
+**Der große Schaden kommt spät.** Bisher brachte ein Krieger auf Stufe 240 schon die ganze Meisterschaft der Stärke und die volle
+Heldenhand mit: +22 Schaden. Jetzt öffnen sich die starken Knoten erst spät – vorher lassen sie sich nicht lernen:
+
+| Knoten | bisher | jetzt |
+|---|---|---|
+| Meisterschaft der Stärke, Meisterschaft des Bogens | ab Stufe 1 | ab **300** |
+| Heldenhand (+0,2 Schaden je Punkt) | ab 150 | ab **500** |
+| Großmeisterschaft der Stärke und des Bogens | ab 350 | ab **800** |
+| Berserker | ab 650 | ab **800** |
+
+Was im Baum dahinter hängt, öffnet sich entsprechend später: hinter der Meisterschaft der Stärke Vollstrecker, Schärfe, Schwertwind
+und Sturzhieb (ab 300), hinter der des Bogens Schussgewalt und Fernschuss (ab 300), hinter der Heldenhand der Wirbelschlag und „Gegen
+die Übermacht“ (ab 500), hinter dem Berserker die Flammenklinge (ab 800), hinter der Großmeisterschaft das Kleinod Hinrichtung (ab 800).
+Damit die Fähigkeiten weiter der Reihe nach kommen, öffnet sich der Adlerblick jetzt ab 550. Ein Krieger, der auf Stufe 240 alles in
+den Krieger steckt, hat jetzt **+7,4 Schaden** – auf Stufe 800 sind es +29, dazu Berserker und Hinrichtung.
+
+**Punkte zurück.** Wer schon Punkte in einem Knoten hat, der sich auf seiner Stufe jetzt nicht mehr öffnet, bekommt beim Einloggen
+**alle Punkte kostenlos zurück** und verteilt neu.
+
+**Manuel macht es härter.** Seine Stufen vor dem Dungeonschlund:
+
+| Stufe | Flüche oder Segen | Gegner: Leben | Gegner: Schaden |
+|---|---|---|---|
+| 1 – Ein Fluch mehr | 1 (jeder vierte ein Segen) | ×1,5 (bisher normal) | normal |
+| 2 – Harte Brocken | **3** (jeder fünfte ein Segen; bisher 2) | **×2** (bisher ×1,5) | **+25 %** |
+| 3 – Manuels Kampagne | **4** (jeder sechste ein Segen; bisher 2) | **×3** (bisher ×1,5) | **+50 %** |
+
+Der Schaden gilt für alles, womit die Gegner treffen – Waffe, Pfeil und Zauber. Gegner aus Dungeons, die schon vor der Beta 6
+standen, bleiben, wie sie waren. Erfahrung und Beute bleiben wie bisher (+25 / +50 / +100 % Erfahrung, je Stufe ein Griff mehr in
+jede Truhe), auf Stufe 3 wartet Manuel weiterhin am Ende.
 
 ### Neu in 1.0 Beta 5: Wünsche aus dem Test
 
@@ -9008,7 +9055,8 @@ sind) und mit einem Stern, ob dort Punkte frei sind – und der Knopf **Talentba
 für ihre **Aura**. Am
 rechten Rand hängen zwei Lesezeichen: der Baum und die **Fähigkeiten**. Seit 0.77 fasst jedes alte Talent **40 Punkte** – die
 zweiten zwanzig sind die **Meisterschaft** – und seit 3.8.0 **80**: Die letzten vierzig sind die **Großmeisterschaft** (ab Stufe 350),
-jeder Punkt halb so stark wie einer der Meisterschaft:
+jeder Punkt halb so stark wie einer der Meisterschaft. (Seit 1.0 Beta 6 kommt der Waffenschaden später: die Meisterschaft der Stärke
+und des Bogenschießens erst ab Stufe 300, ihre Großmeisterschaft ab 800.)
 
 | Talent | je Punkt (1–20) | in der Meisterschaft (21–40) | in der Großmeisterschaft (41–80) | mit 80 Punkten |
 |---|---|---|---|---|
@@ -10094,8 +10142,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    **1.0 Beta 2** (beim Testen gewünscht) sind alle Spinnen naturgetreu, und im Arachnophobie-Modus wird jede zum Moosling; seit
    der **1.0 Beta 3** erscheinen Leerenschlund und alle, die eine Gegend allein füllten, seltener, und der Heldenweg ist steiler;
    seit der **1.0 Beta 4** wartet am Ende des längsten Seitenstrangs jedes Asts im Talentbaum ein Kleinod; seit der
-   **1.0 Beta 5** bringen Spawner Heldenerfahrung, Klingen zerschneiden Spinnweben, und Wölfe wollen 5 bis 10 Knochen.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 5: 246 Punkte in 14 Bereichen); was nicht passt, wird
+   **1.0 Beta 5** bringen Spawner Heldenerfahrung, Klingen zerschneiden Spinnweben, und Wölfe wollen 5 bis 10 Knochen. Mit der
+   **1.0 Beta 6** kommt der große Schaden im Talentbaum erst spät (ab Stufe 300, 500 und 800), und Manuel macht die Dungeons härter.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 6: 248 Punkte in 14 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

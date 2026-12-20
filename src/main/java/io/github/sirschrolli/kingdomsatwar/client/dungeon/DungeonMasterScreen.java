@@ -290,8 +290,13 @@ public class DungeonMasterScreen extends Screen {
             return out;
         }
         out.add(new Line(0, Component.translatable(key + (banes == 1 ? "effect.bane_one" : "effect.bane_many"), banes)));
-        if (stage >= 2) {
-            out.add(new Line(0, Component.translatable(key + "effect.health", Math.round(DungeonMastery.TOUGHER * 100.0))));
+        // seit 1.0 Beta 6: schon ab Stufe 1 mehr Leben (als Vielfaches – so passt es auf die Karte), ab Stufe 2 auch mehr Schaden
+        double health = DungeonMastery.health(stage);
+        float harder = DungeonMastery.damage(stage);
+        if (harder > 0.0f) {
+            out.add(new Line(0, Component.translatable(key + "effect.health_damage", factor(1.0 + health), percent(harder))));
+        } else if (health > 0.0) {
+            out.add(new Line(0, Component.translatable(key + "effect.health", factor(1.0 + health))));
         }
         if (stage >= DungeonMastery.MAX) {
             out.add(new Line(2, Component.translatable(key + "effect.manuel")));
@@ -306,6 +311,12 @@ public class DungeonMasterScreen extends Screen {
 
     private static int percent(float fraction) {
         return Math.round(fraction * 100.0f);
+    }
+
+    /** Ein Vielfaches wie „1,5“ oder „3“ – im Deutschen mit Komma. */
+    private static String factor(double value) {
+        String text = value == Math.rint(value) ? Long.toString(Math.round(value)) : Double.toString(Math.round(value * 100.0) / 100.0);
+        return net.minecraft.client.Minecraft.getInstance().options.languageCode.startsWith("de") ? text.replace('.', ',') : text;
     }
 
     private void centered(GuiGraphicsExtractor g, Component text, int cx, int y, int color, float scale) {

@@ -2,8 +2,11 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.datagen.ModItemTagsProvider;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonBane;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.WildWolf;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
 import io.github.sirschrolli.kingdomsatwar.item.Blades;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
@@ -46,7 +49,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * Tests der Wünsche aus dem Test der 1.0 Beta (seit 1.0 Beta 5): Ein Monster-Spawner bringt 1000 Heldenerfahrung (nicht im
  * Kreativmodus); alles mit Klinge zerschneidet Spinnweben und Sternenspinnweben schnell und mit Faden (Hämmer und Keulen gehören
- * nicht dazu); ein Wolf braucht 5 bis 10 Knochen, jeder zählt, und gespeichert vergisst er nicht, wie viele er schon bekam.
+ * nicht dazu); ein Wolf braucht 5 bis 10 Knochen, jeder zählt, und gespeichert vergisst er nicht, wie viele er schon bekam. Seit 1.0
+ * Beta 6: Der große Schaden im Talentbaum kommt spät, und Manuels Stufen machen die Gegner zäher und härter, mit mehr Flüchen.
  */
 final class WishGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
@@ -59,13 +63,22 @@ final class WishGameTests {
             ModGameTests.TEST_FUNCTIONS.register("wish_wolf", () -> WishGameTests::wolf);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAN =
             ModGameTests.TEST_FUNCTIONS.register("wish_ban", () -> WishGameTests::ban);
+    // 1.0 Beta 6: der große Schaden kommt spät, Manuel macht es härter
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LATE =
+            ModGameTests.TEST_FUNCTIONS.register("wish_late_damage", () -> WishGameTests::late);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFUND =
+            ModGameTests.TEST_FUNCTIONS.register("wish_late_refund", () -> WishGameTests::refund);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MANUEL_HITS =
+            ModGameTests.TEST_FUNCTIONS.register("wish_manuel_hits", () -> WishGameTests::manuelHits);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MANUEL_CURSES =
+            ModGameTests.TEST_FUNCTIONS.register("wish_manuel_curses", () -> WishGameTests::manuelCurses);
 
     private WishGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SPAWNER, BLADES, WOLF, BAN)) {
+        for (var test : List.of(SPAWNER, BLADES, WOLF, BAN, LATE, REFUND, MANUEL_HITS, MANUEL_CURSES)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -242,5 +255,166 @@ final class WishGameTests {
         } finally {
             level.getServer().getPlayerList().remove(player);
         }
+    }
+
+    // =====================================================================================
+    // 1.0 Beta 6: der große Schaden kommt spät
+    // =====================================================================================
+
+    /** Ein Held dieser Stufe, der alles, was er lernen kann, in diese Äste steckt – Knoten für Knoten in der Reihenfolge des Baums. */
+    static HeroLevel.Hero greedy(int level, HeroSkill.Branch... branches) {
+        HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(level), List.of(), 0);
+        Set<HeroSkill.Branch> wanted = Set.of(branches);
+        for (HeroSkill skill : HeroSkill.values()) {
+            if (wanted.contains(skill.branch())) {
+                while (HeroLevel.blocked(hero, skill) == null) {
+                    hero = hero.with(skill, hero.rank(skill) + 1);
+                }
+            }
+        }
+        return hero;
+    }
+
+    /** Was der Held an festem Schaden mehr hat: Stärke (mit Meisterschaft und Großmeisterschaft), Heldenhand und die Knoten der Schärfe. */
+    static double flatDamage(HeroLevel.Hero hero) {
+        return HeroLevel.Talent.STRENGTH.value(hero.points(HeroLevel.Talent.STRENGTH)) + HeroLevel.mightDamage(hero)
+                + HeroLevel.stat(hero, HeroSkill.Stat.DAMAGE);
+    }
+
+    /**
+     * Seit 1.0 Beta 6: Wer auf Stufe 240 alles in den Krieger steckt, hat höchstens +10 Schaden (bis Beta 5: +22) – auf Stufe 800 mehr als
+     * dreimal so viel. Die Meisterschaften der Stärke und des Bogens öffnen sich ab 300, die Heldenhand ab 500, die Großmeisterschaften
+     * und der Berserker ab 800 – eine Stufe davor bleiben sie leer, auf ihrer Stufe füllt sie ein gieriger Held ganz.
+     */
+    private static void late(GameTestHelper helper) {
+        HeroSkill.Branch trunk = HeroSkill.Branch.TRUNK_COMBAT;
+        HeroLevel.Hero early = greedy(240, trunk, HeroSkill.Branch.WARRIOR);
+        HeroLevel.Hero master = greedy(800, trunk, HeroSkill.Branch.WARRIOR);
+        double low = flatDamage(early);
+        double high = flatDamage(master);
+        KingdomsAtWar.LOGGER.info("[Test] Krieger: Stufe 240 +{} Schaden, Stufe 800 +{}", low, high);
+        helper.assertTrue(low <= 10.0, "Auf Stufe 240 schon +" + low + " Schaden");
+        helper.assertTrue(high >= 3.0 * low, "Auf Stufe 800 nur +" + high + " Schaden (Stufe 240: +" + low + ")");
+        record Gate(HeroSkill skill, int level, HeroSkill.Branch branch) {}
+        for (Gate gate : List.of(new Gate(HeroSkill.STRENGTH_MASTERY, 300, HeroSkill.Branch.WARRIOR),
+                new Gate(HeroSkill.HERO_MIGHT, 500, HeroSkill.Branch.WARRIOR), new Gate(HeroSkill.STRENGTH_GRAND, 800, HeroSkill.Branch.WARRIOR),
+                new Gate(HeroSkill.BERSERKER, 800, HeroSkill.Branch.WARRIOR), new Gate(HeroSkill.ARCHERY_MASTERY, 300, HeroSkill.Branch.RANGER),
+                new Gate(HeroSkill.ARCHERY_GRAND, 800, HeroSkill.Branch.RANGER))) {
+            helper.assertValueEqual(gate.skill().level(), gate.level(), "Stufe von " + gate.skill());
+            HeroLevel.Hero before = greedy(gate.level() - 1, trunk, gate.branch());
+            HeroLevel.Hero at = greedy(gate.level(), trunk, gate.branch());
+            helper.assertValueEqual(before.rank(gate.skill()), 0, gate.skill() + " eine Stufe zu früh");
+            helper.assertValueEqual(at.rank(gate.skill()), gate.skill().max(), gate.skill() + " auf Stufe " + gate.level());
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Wer schon Punkte in Knoten hat, die sich auf seiner Stufe nicht mehr öffnen (die Meisterschaft der Stärke auf Stufe 240), bekommt
+     * beim Einloggen alle zurück und verteilt kostenlos neu; wer nur Offenes hat, behält alles.
+     */
+    private static void refund(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            HeroLevel.Hero base = new HeroLevel.Hero(HeroLevel.total(240), List.of(), 0).withTrunk(HeroSkill.Arm.COMBAT)
+                    .with(HeroSkill.STRENGTH, 20);
+            HeroLevel.Hero old = base.with(HeroSkill.STRENGTH_MASTERY, 20);
+            helper.assertTrue(base.valid() && !old.valid(), "Gültig: " + base.valid() + " / " + old.valid());
+            HeroLevel.set(player, old);
+            helper.assertTrue(HeroLevel.settle(player), "Die alten Punkte bleiben stecken");
+            HeroLevel.Hero now = HeroLevel.of(player);
+            helper.assertTrue(now.spent() == 0 && now.level() == 240 && now.unspent() == now.earned(), "Nach dem Zurückgeben: " + now.spent()
+                    + " verteilt, Stufe " + now.level());
+            HeroLevel.set(player, base);
+            helper.assertTrue(!HeroLevel.settle(player) && HeroLevel.of(player).rank(HeroSkill.STRENGTH) == 20, "Offene Punkte gingen verloren");
+            helper.succeed();
+        } finally {
+            HeroLevel.set(player, HeroLevel.Hero.NONE);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+    }
+
+    // =====================================================================================
+    // 1.0 Beta 6: Manuel macht es härter
+    // =====================================================================================
+
+    /** So viel Leben verliert der Spieler durch diesen Treffer (voll geheilt, ohne Schonzeit davor). */
+    private static float hit(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
+        player.setHealth(player.getMaxHealth());
+        player.setInvulnerableTime(0);
+        player.damageCooldownTime = 0;
+        float before = player.getHealth();
+        player.hurtServer(player.level(), source, 4.0f);
+        return before - player.getHealth();
+    }
+
+    /**
+     * Gegner von Manuels Stufe 2 treffen ein Viertel härter, von Stufe 3 die Hälfte – mit der Waffe wie mit dem Pfeil; auf Stufe 1 und
+     * ohne Manuel wie gewohnt (verglichen mit demselben Treffer eines gewöhnlichen Gegners).
+     */
+    private static void manuelHits(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);   // (auf „Friedlich“ schmerzt nichts)
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-manuel-hits", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
+        player.connection.markClientLoaded();
+        player.getAbilities().invulnerable = false;
+        try {
+            var arrow = net.minecraft.world.entity.EntityTypes.ARROW.create(level, EntitySpawnReason.TRIGGERED);
+            float plainMelee = 0.0f;
+            float plainArrow = 0.0f;
+            for (int stage = 0; stage <= DungeonMastery.MAX; stage++) {
+                // (nicht in die Welt gesetzt: dort würde die Mod ihn gegen einen eigenen Untoten tauschen)
+                var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+                helper.assertTrue(zombie != null && arrow != null, "kein Zombie oder Pfeil");
+                DungeonMastery.toughen(zombie, stage);
+                float melee = hit(player, level.damageSources().mobAttack(zombie));
+                float shot = hit(player, level.damageSources().arrow(arrow, zombie));
+                if (stage == 0) {
+                    plainMelee = melee;
+                    plainArrow = shot;
+                    helper.assertTrue(melee > 0.5f && shot > 0.5f, "Der gewöhnliche Treffer schmerzt nicht: " + melee + " / " + shot);
+                    continue;
+                }
+                float factor = 1.0f + DungeonMastery.damage(stage);
+                helper.assertTrue(Math.abs(melee - plainMelee * factor) < 0.05f, "Stufe " + stage + ", Hieb: " + melee + " statt "
+                        + plainMelee * factor);
+                helper.assertTrue(Math.abs(shot - plainArrow * factor) < 0.05f, "Stufe " + stage + ", Pfeil: " + shot + " statt "
+                        + plainArrow * factor);
+            }
+            helper.succeed();
+        } finally {
+            level.getServer().getPlayerList().remove(player);
+        }
+    }
+
+    /**
+     * Manuels Extra-Würfe: auf Stufe 1 einer, auf Stufe 2 drei, auf Stufe 3 vier – und je höher die Stufe, desto öfter ein Fluch (etwa drei
+     * von vier, vier von fünf, fünf von sechs).
+     */
+    private static void manuelCurses(GameTestHelper helper) {
+        float[] share = new float[DungeonMastery.MAX + 1];
+        for (int stage = 1; stage <= DungeonMastery.MAX; stage++) {
+            int curses = 0;
+            int total = 0;
+            for (long seed = 0; seed < 600; seed++) {
+                DungeonBane main = DungeonBane.roll(seed, false);
+                List<DungeonBane> extra = DungeonBane.rollExtra(seed, List.of(main), DungeonMastery.extraBanes(stage), false, null,
+                        DungeonMastery.blessingOdds(stage));
+                helper.assertValueEqual(extra.size(), DungeonMastery.extraBanes(stage), "Extra-Würfe auf Stufe " + stage + " (Samen " + seed + ")");
+                for (DungeonBane bane : extra) {
+                    total++;
+                    if (bane.curse()) {
+                        curses++;
+                    }
+                }
+            }
+            share[stage] = curses / (float) total;
+        }
+        float[] expected = {0.0f, 0.75f, 0.8f, 5.0f / 6.0f};
+        for (int stage = 1; stage <= DungeonMastery.MAX; stage++) {
+            helper.assertTrue(Math.abs(share[stage] - expected[stage]) < 0.06f, "Stufe " + stage + ": Anteil der Flüche " + share[stage]);
+        }
+        helper.assertTrue(share[3] > share[1], "Auf Stufe 3 nicht öfter Flüche als auf Stufe 1: " + share[1] + " / " + share[3]);
+        helper.succeed();
     }
 }

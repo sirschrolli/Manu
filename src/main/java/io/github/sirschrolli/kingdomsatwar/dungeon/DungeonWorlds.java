@@ -753,7 +753,8 @@ public final class DungeonWorlds {
         DungeonBane main = DungeonBane.roll(seed, group, theme, blessing);
         int stage = this.choice(level, gate);
         List<String> extra = new ArrayList<>();
-        for (DungeonBane bane : DungeonBane.rollExtra(seed, List.of(main), DungeonMastery.extraBanes(stage), group, theme)) {
+        for (DungeonBane bane : DungeonBane.rollExtra(seed, List.of(main), DungeonMastery.extraBanes(stage), group, theme,
+                DungeonMastery.blessingOdds(stage))) {
             extra.add(bane.id());
         }
         Dungeon dungeon = new Dungeon(this.next++, seed, theme, level, gate, 0, main.id(), false, 0, List.of(), List.of(),

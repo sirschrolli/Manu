@@ -54,9 +54,11 @@ final class DungeonMasterLang {
         text.add(s + "stage.3", "Manuel's Campaign", "Manuels Kampagne");
         text.add(s + "effect.none", "No extra curses", "Keine Extra-Flüche");
         text.add(s + "reward.none", "Normal loot and experience", "Gewöhnliche Beute und Erfahrung");
-        text.add(s + "effect.bane_one", "+%s curse or blessing (random)", "+%s Fluch oder Segen (Zufall)");
-        text.add(s + "effect.bane_many", "+%s curses or blessings (random)", "+%s Flüche oder Segen (Zufall)");
-        text.add(s + "effect.health", "Foes: +%s%% health", "Gegner: +%s %% Leben");
+        // (seit 1.0 Beta 6 kürzer: auf der höchsten Stufe steht jetzt mehr auf der Karte)
+        text.add(s + "effect.bane_one", "+%s curse/boon", "+%s Fluch/Segen");
+        text.add(s + "effect.bane_many", "+%s curses/boons", "+%s Flüche/Segen");
+        text.add(s + "effect.health", "Foes: ×%s health", "Gegner: ×%s Leben");
+        text.add(s + "effect.health_damage", "Foes: ×%s health, +%s%% damage", "Gegner: ×%s Leben, +%s %% Schaden");
         text.add(s + "effect.manuel", "Manuel awaits you at the end!", "Manuel wartet am Ende!");
         text.add(s + "reward.xp", "+%s%% experience", "+%s %% Erfahrung");
         text.add(s + "reward.loot", "+%s%% loot", "+%s %% Beute");

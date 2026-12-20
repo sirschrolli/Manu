@@ -35,6 +35,11 @@ BEREICHE = [
         ("Spawner bringen Heldenerfahrung",
          "Ein abgebauter Monster-Spawner gibt 1.000 Heldenerfahrung (oben bei der Heldenstufe „+1.000“); im Kreativmodus nichts.",
          "Verlies oder Mine mit Spawner suchen und abbauen", "1.0 Beta 5"),
+        ("Großer Schaden erst spät",
+         "Meisterschaft der Stärke und des Bogens „ab 300“, Heldenhand „ab 500“, Großmeisterschaften und Berserker „ab 800“ – "
+         "vorher versiegelt; ein Krieger auf Stufe 240 macht spürbar weniger Schaden als bisher. Wer schon Punkte darin hatte, "
+         "bekommt beim Einloggen alle zurück.",
+         "/kaw hero level 240 · Taste K · alles in den Krieger · dann /kaw hero level 800", "1.0 Beta 6"),
         ("Steilerer Heldenweg",
          "Stufe 2 erst nach 170 Heldenerfahrung (nicht schon nach dem ersten Monster), Stufe 10 nach 3.629; ein Held aus einem "
          "älteren Spielstand behält Stufe, Fortschritt zur nächsten und verteilte Punkte.",
@@ -429,6 +434,10 @@ BEREICHE = [
         ("Manuel der Dungeon Master",
          "Sein Spieltisch vor jedem unbetretenen Schlund: vier Stufen mit Flüchen, Segen und Manuel am Ende.",
          "Vor einem neuen Dungeon", "3.2.8"),
+        ("Manuels Stufen härter",
+         "Auf den Karten: Gegner ×1,5 / ×2 / ×3 Leben, auf Stufe 2 und 3 +25 % / +50 % Schaden, 1 / 3 / 4 Flüche oder Segen; "
+         "im Dungeon halten die Gegner spürbar mehr aus und treffen härter (auch mit Pfeilen), und es sind meist Flüche.",
+         "Bei Manuel Stufe 2 oder 3 wählen und hineingehen", "1.0 Beta 6"),
         ("Flüche",
          "Viele Flüche zur Auswahl, für Einzelne und Gruppen; manche verändern den Bau.",
          "Am Spieltisch wählen", "3.2.10"),
