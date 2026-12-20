@@ -375,6 +375,10 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         for (var trophy : io.github.sirschrolli.kingdomsatwar.registry.Angling.trophies()) {
             dropSelf(trophy.get());
         }
+        // die große Küche (1.0 Beta 9): die drei Kochstellen geben sich selbst
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_STOVE.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BAKE_OVEN.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.CUTTING_BOARD.get());
         // die Glasbläserei (3.2.14): der Tisch gibt sich selbst, das Fenster sich selbst mit Muster und Farben
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH.get());
         Block window = io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW.get();

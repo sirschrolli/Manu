@@ -215,6 +215,7 @@ final class Showcase {
                 case "brauerei" -> BreweryShowcase.brewery(steps);
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);
+                case "kueche" -> KitchenShowcase.kitchen(steps);         // seit 1.0 Beta 9: die große Küche
                 case "schneiderei" -> TailoringShowcase.tailor(steps);
                 case "rucksackb" -> BackpackShowcase.worn(steps);
                 case "pat" -> HeroShowcase.pat(steps);
@@ -432,6 +433,8 @@ final class Showcase {
                         MimicShowcase.mimic(steps);
                     } else if (scene.equals("kobold")) {
                         KoboldShowcase.kobold(steps);
+                    } else if (scene.equals("kobold9")) {
+                        KoboldShowcase.burrows(steps);
                     } else if (scene.equals("yeti")) {
                         YetiShowcase.yeti(steps);
                     } else if (scene.equals("mammoth")) {

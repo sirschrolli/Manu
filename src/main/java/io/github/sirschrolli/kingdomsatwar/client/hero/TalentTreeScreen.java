@@ -1854,7 +1854,8 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
             case HAGGLER -> Component.translatable(key, rank * HeroSkill.HAGGLE_TENTHS / 10);
             case SMITHING -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.SMITH_ZONE * 100.0));
             case MASTER_SMITH -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.MASTER_SMITH_CHANCE * 100.0));
-            case COOKING -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.COOKING_SATURATION * 100.0));
+            case COOKING -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.COOKING_SATURATION * 100.0),
+                    HeroGui.decimal(rank * HeroSkill.COOKING_LEEWAY * 100.0));
             case SEAFARER -> Component.translatable(key, rank);
             case FORESTER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.FORESTER_SAPLING * 100.0));
             case EXECUTIONER -> Component.translatable(key, HeroGui.decimal(rank * HeroSkill.EXECUTION_BONUS * 100.0));

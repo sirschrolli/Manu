@@ -53,6 +53,40 @@ public class KoboldRenderer extends MobRenderer<Kobold, KoboldRenderState, Kobol
         state.carry = Anim.follow(entity, 3, state.torch != Kobold.TORCH_NONE ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
         state.snatch.copyFrom(entity.snatchAnimation);
         state.hit.copyFrom(entity.hitAnimation);
+        // aus dem Boden heraus, in den Boden hinein (seit 1.0 Beta 9)
+        state.sink = 0.0f;
+        state.burrowing = false;
+        if (entity.emergeAnimation.isStarted()) {
+            float t = entity.emergeAnimation.getTimeInMillis(state.ageInTicks) / 50.0f / Kobold.EMERGE_TICKS;
+            if (t < 1.0f) {
+                state.sink = 1.0f - smooth(t);
+                state.burrowing = true;
+            }
+        }
+        if (entity.buryAnimation.isStarted()) {
+            float t = entity.buryAnimation.getTimeInMillis(state.ageInTicks) / 50.0f / Kobold.BURY_TICKS;
+            state.sink = smooth(Math.min(1.0f, t));
+            state.burrowing = true;
+        }
+        if (state.burrowing) {
+            state.dig = 1.0f;
+        }
+    }
+
+    private static float smooth(float t) {
+        float c = Math.clamp(t, 0.0f, 1.0f);
+        return c * c * (3.0f - 2.0f * c);
+    }
+
+    /** Steckt er im Boden, wird er um so viel tiefer gezeichnet – der Boden verdeckt, was darin steckt. */
+    @Override
+    protected void setupRotations(KoboldRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        if (state.sink > 0.0f) {
+            // ein wenig Zittern, als wühle er sich durch
+            float shake = state.burrowing ? (float) Math.sin(state.ageInTicks * 2.6f) * 0.03f : 0.0f;
+            poseStack.translate(shake, -state.sink * 1.05f, 0.0f);
+        }
     }
 
     @Override

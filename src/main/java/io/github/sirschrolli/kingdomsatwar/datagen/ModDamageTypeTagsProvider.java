@@ -55,5 +55,9 @@ public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
         this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.BLEEDING);
         this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.BLEEDING);
         this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.BLEEDING);
+        // der Kobold zwickt (1.0 Beta 9): immer ein halbes Herz – keine Rüstung, kein Schild, kein Rückstoß
+        this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.KOBOLD_PINCH);
+        this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.KOBOLD_PINCH);
+        this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.KOBOLD_PINCH);
     }
 }

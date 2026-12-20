@@ -126,6 +126,12 @@ public final class ModNetwork {
         toClient(registrar, VolcanoShakePayload.TYPE, VolcanoShakePayload.STREAM_CODEC);     // seit 3.7.1: die Erde bebt
         toClient(registrar, ConstellationsTonightPayload.TYPE, ConstellationsTonightPayload.STREAM_CODEC); // seit 3.7.3: der Himmel heute Nacht
         toClient(registrar, TarotResultPayload.TYPE, TarotResultPayload.STREAM_CODEC);
+        // seit 1.0 Beta 9: die große Küche
+        toServer(registrar, CookRequestPayload.TYPE, CookRequestPayload.STREAM_CODEC, CookRequestPayload::handle);
+        toServer(registrar, CookResultPayload.TYPE, CookResultPayload.STREAM_CODEC, CookResultPayload::handle);
+        toClient(registrar, KitchenOpenPayload.TYPE, KitchenOpenPayload.STREAM_CODEC);
+        toClient(registrar, CookStartPayload.TYPE, CookStartPayload.STREAM_CODEC);
+        toClient(registrar, CookDonePayload.TYPE, CookDonePayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

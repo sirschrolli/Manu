@@ -2447,6 +2447,7 @@ public class ModRecipeProvider extends RecipeProvider {
         tailoring();
         runes();
         glassworks();
+        kitchen();
         templeTraps();
         trade();
         // der Schmiedeamboss (2.2): ein Amboss auf einem Klotz
@@ -2557,6 +2558,29 @@ public class ModRecipeProvider extends RecipeProvider {
      * Die Glasbläserei (3.2.14): die Glasmacherpfeife (ein Eisenrohr mit hölzernem Mundstück) und der Glasbläsertisch – ein Ofen aus
      * Ziegeln unter einer Holzplatte, darauf Pfeife und Scheiben. Die Fenster selbst entstehen nur am Tisch.
      */
+    /**
+     * Die drei Kochstellen der großen Küche (1.0 Beta 9): der Küchenherd (Eisen über einem Ofen in Ziegeln), der Backofen (eine
+     * Ziegelkuppel über einem Lagerfeuer auf Stein) und das Schneidebrett (zwei Holzstufen, darauf ein Messer aus Eisen und Stock).
+     * Die Gerichte selbst entstehen an den Kochstellen, nicht in der Werkbank.
+     */
+    private void kitchen() {
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_STOVE.get())
+                .pattern("III").pattern("BFB").pattern("BBB")
+                .define('I', Items.IRON_INGOT).define('B', Items.BRICK).define('F', Items.FURNACE)
+                .unlockedBy("has_furnace", has(Items.FURNACE))
+                .save(output, key("kitchen_stove"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BAKE_OVEN.get())
+                .pattern(" B ").pattern("BCB").pattern("SSS")
+                .define('B', Items.BRICKS).define('C', Items.CAMPFIRE).define('S', Items.STONE_BRICKS)
+                .unlockedBy("has_bricks", has(Items.BRICKS))
+                .save(output, key("bake_oven"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.CUTTING_BOARD.get())
+                .pattern("IS").pattern("PP")
+                .define('I', Items.IRON_INGOT).define('S', Items.STICK).define('P', ItemTags.WOODEN_SLABS)
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .save(output, key("cutting_board"));
+    }
+
     private void glassworks() {
         Item pipe = io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_PIPE.get();
         shaped(RecipeCategory.TOOLS, pipe).pattern("  I").pattern(" I ").pattern("S  ")

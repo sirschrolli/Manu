@@ -338,6 +338,25 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .challenge().when("throne", p -> granted())
                 .text("Before the Throne", "Bis vor den Thron", "Stand unrecognised before the ruler of a realm at war with you",
                         "Steh unerkannt vor dem Herrscher eines Reichs, mit dem du im Krieg liegst");
+        // die große Küche (1.0 Beta 9): das erste Gericht, ein meisterhaftes, eines aus jeder der sieben Welten, das Festmahl
+        node("kingdoms/first_dish", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.FARMHOUSE_BREAD.item())
+                .when("cooked", p -> granted())
+                .text("The Great Kitchen", "Die große Küche", "Cook a dish at a kitchen stove, bake oven or cutting board",
+                        "Koche ein Gericht an Küchenherd, Backofen oder Schneidebrett");
+        node("kingdoms/masterful_dish", "kingdoms/first_dish", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.CHEESECAKE.item()).goal()
+                .when("masterful", p -> granted())
+                .text("Master Chef", "Meisterkoch", "Cook a masterful dish", "Koche ein meisterhaftes Gericht");
+        B worlds = node("kingdoms/world_kitchen", "kingdoms/first_dish", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.STAR_SUSHI.item())
+                .challenge();
+        for (io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World world : io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World.realms()) {
+            worlds.when(world.key(), p -> granted());
+        }
+        worlds.text("Cook of All Worlds", "Koch aller Welten", "Cook a dish from each of the seven worlds",
+                "Koche ein Gericht aus jeder der sieben Welten");
+        node("kingdoms/royal_feast", "kingdoms/masterful_dish", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.ROYAL_FISH_FEAST.item())
+                .challenge().when("feast", p -> granted())
+                .text("A Feast for Kings", "Ein Mahl für Könige", "Cook the Royal Fish Feast from a legendary fish",
+                        "Koche das Königliche Fischfestmahl aus einem legendären Fisch");
         // die Glasbläserei (3.2.14)
         node("kingdoms/glassblower", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get())
                 .when("window", p -> granted())

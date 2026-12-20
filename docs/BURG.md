@@ -651,8 +651,9 @@ Erz hackt er `DIG_TICKS` = 50 lang (`DATA_DIGGING`, `EVENT_HIT` je Schlag, `dest
 Spieler in 16 Blöcken, den er bestehlen kann (`canRob`: nicht Kreativ oder Zuschauer, mit etwas aus `kingdomsatwar:kobold_loot` im
 Inventar – die drei Fackeln, `#minecraft:coals`, `#c:raw_materials`, `#c:ores`), höchstens 600 Ticks und 24 Blöcke weit; dabei
 `DATA_PROWLING` (geduckt, kein Laut, keine Schritte). `isWatchedBy` (Blickrichtung mal Richtung zu ihm über 0,5 und freie Sicht) hält ihn
-an („Ochs am Berg“); näher als 1,6 Blöcke `rob`: aus einem zufälligen Platz 2–6 Fackeln oder 1–3 Stück,
-`message.kingdomsatwar.kobold.stole` über der Schnellleiste, Flucht, 300–600 Ticks Pause. **Schläge**: jeder Treffer setzt `fleeTicks`,
+an („Ochs am Berg“); näher als 1,6 Blöcke `rob`: aus einem zufälligen Platz 2–6 Fackeln oder 1–3 Stück, seit 1.0 Beta 9 ohne Meldung –
+er zwickt (`kingdomsatwar:kobold_pinch`, genau `PINCH` = 1 Leben, durch Rüstung und Schild, ohne Rückstoß und ohne Schwierigkeitszuschlag)
+und lacht dreckig (`entity.kobold.cackle`); Flucht, 300–600 Ticks Pause. **Schläge**: jeder Treffer setzt `fleeTicks`,
 einer von einem Spieler zur Hälfte `spill` (ein halbes Häufchen fällt heraus); im Tod `dropCustomDeathLoot` mit dem ganzen Sack, dazu
 `entities/kobold` (0–3 Goldkörner, eine Silbermünze zu einem Viertel). Spawnregel `checkKoboldSpawnRules`: höchstens y = 40, ohne
 Himmel, jeder zweite Versuch, weniger als drei in 48 Blöcken, sonst wie ein Monster (aus Spawnern nur wie ein Monster); Merkmal
@@ -2901,3 +2902,81 @@ sie fliegen, straucheln und hängen im Netz.
 
 **Prüfung:** alle 1227 Tests auf Anhieb (die 28 der Kampfstile auch einzeln), check20 13 wie bisher, 48.744 Einträge und 321 eigene
 Fortschritte in der JAR, Server bereit nach 4,2 s, Lautheit: nichts anzugleichen.
+
+## Die große Küche (1.0 Beta 9)
+
+**Gewünscht:** „Ich möchte, dass das Essen noch mehr wird – vor allem soll man auch kochen können und die neuen Fische mit
+einbeziehen. Für das Kochen soll man Minispiele absolvieren, um das Essen noch besser zu machen.“ Auf Nachfrage: Herd, Backofen und
+Brett; Rühren, Hitze halten, Wenden, Schneiden und Würzen; Fische nach Gruppen; etwa sechzig Gerichte. Dazu der Kobold (unten).
+
+**Gerüst** (`kitchen/`): `Station` (STOVE, OVEN, BOARD), `CookGame` (STIR 8 s, HEAT 10 s, FLIP 7,5 s, CHOP 7 s; je eine
+Mindestdauer 7 / 9 / 4 / 4,5 s), `DishQuality` (SIMPLE, GOOD ab 45, DELICIOUS ab 70, MASTERFUL ab 90; Nährwert +0–3, Sättigung
+×1–1,5 (höchstens 1,6), Dauer ×1–2, die erste Wirkung meisterhaft +1 Stufe, aber nur von I auf II; `score` = gerundeter Durchschnitt +
+`fishBonus` 0/4/8/12/20 je Seltenheit), `FishGroup` (zehn Wasser nach dem Kapitel des Fischbuchs – das Urmeer am Biom
+`kingdomsatwar:urmeer…`, die Legenden nach ihrem Wasser –, dazu SHELLFISH über die Endung des Namens, ANY, LEGENDARY; der Kugelfisch
+nie; `samples` für das Kochbuch), `Dish` (Welt, Kochstelle, Spiele, `Need`s mit Fischgruppe, Portionen, Gefäß – Schüsseln stapeln
+zu 16 –, Nährwert, Wirkungen; `make` setzt Güte, `FOOD` und `CONSUMABLE` nur über einfach) und `Dishes` (61 Gerichte, `DishItem`
+mit farbigem Namen, Schimmer ab meisterhaft und Tooltip mit Güte, Wirkungen, Nährwert und Sättigung – höchstens 20 – und einer Zeile
+Erzählung). Bauteil `Kitchen.DISH_QUALITY` (0–3).
+
+**Kochstellen** `KitchenStationBlock` (waagerecht gedreht, `LIT`, Licht 13): Herd (`kitchen_stove`, Ziegel, Herdplatte, Topf mit
+Eintopf, Pfanne mit Spiegelei; brennend glühen die Schlitze der Feuertür), Backofen (`bake_oven`, Steinsockel, Lehmkuppel in vier
+Stufen aus Lehmputz, gemauerte Stirn mit Feuermaul, Glut dahinter – brennend leuchtet sie –, Kamin aus Ziegeln), Schneidebrett
+(`cutting_board`, braucht einen festen Block darunter, `PushReaction.POPPED`). `kindle` zündet für 600 Ticks (`tick` löscht, wenn
+niemand mehr kocht); `animateTick`: Flammen und Dampf am Herd, Flammen im Maul und Rauch aus dem Kamin am Ofen. Texturen
+`tools/kitchen_textures.py`, Modelle `KitchenModels`.
+
+**Ablauf** (`Cooking`, Server): `open` schickt `KitchenOpenPayload`; das Kochbuch fragt mit `CookRequestPayload` (Gericht,
+gewählte Fische); `request` prüft Kochstelle, Abstand (6) und Zutaten (`plan`: Plätze 0–35 und Nebenhand, beim Fisch der gewählte,
+sonst der gewöhnlichste), merkt sich den Gang (Nummer, Samen, Beginn), zündet und schickt `CookStartPayload`. `result`
+(`CookResultPayload`, leer: abgebrochen) prüft wieder Stelle, Abstand, Zahl der Spiele und die **Mindestdauer** (sonst „zu schnell“),
+plant neu, nimmt die Zutaten (Reste: `getCraftingRemainder` oder `USE_REMAINDER` – Eimer, Flaschen), gibt das Gericht, feiert (Klang,
+Rauch, ab köstlich Funken) und vergibt die Fortschritte; zurück geht `CookDonePayload` (Güte, Zahl, Punkte; −1: misslungen).
+Kochkunst: `HeroSkill.COOKING_LEEWAY` 3 % je Stufe Spielraum in allen Spielen.
+
+**Fenster** (`client/kitchen`): `KitchenScreen` – Kochbuch (Liste nach Welten mit Wappen, „…“ bei langen Namen, Kochbares grün;
+Rezept mit Spielen, Zutaten ✓/✗, Fischwahl mit Pfeilen, Wirkungen, Portionen, „Kochen!“), Spielkarte (1,7 s), die Spiele nacheinander
+(Punkte dazwischen), Ergebnis auf einem nachtblauen Band mit Sternen; beim Kochen und für das Ergebnis ein Fenster mit einem einzigen
+Feld (`PANEL_PLAY_V`). Spiele: `StirGame` (Löffel folgt der Maus, Leuchtpunkt auf wechselnden Bahnen), `HeatGame` (Thermometer,
+Blasebalg, Windstöße, grünes Feld), `FlipGame` (Bräune-Leiste mit goldenem Feld, drei Runden; in der Pfanne Fladen, Filet oder
+Schnitzel – roh, golden, verbrannt überblendet –, im Flug davor; Sterne unter der Leiste), `ChopGame` (Messer pendelt, fünf Marken,
+dann Salzstreuer und Leiste; Rückmeldung unter dem Schnittgut; sechs Sterne). Der Hinweis unten rechts je Abschnitt
+(`CookingGame.hintKey`). Bilder `tools/kitchen_gui.py` (`gui/kitchen/book|stove|oven|board.png`).
+
+**Netz:** fünf Pakete (`KitchenOpen`, `CookRequest`, `CookStart`, `CookResult`, `CookDone`). **Daten:** Rezepte der drei Kochstellen,
+Beute (sich selbst), Werkzeug-Tags, 61 Bilder (`tools/items_kitchen.py`) als Reliefs in der Hand, Kreativ-Tab „Küche“, Texte
+(`KitchenLang`), vier Fortschritte (`kingdoms/first_dish`, `masterful_dish`, `world_kitchen` mit sieben Welten, `royal_feast`).
+
+**Der Kobold** (gewünscht: „Er soll Fackeln aus dem Inventar klauen, wegrennen und sich nach 20 Sekunden einbuddeln – dann sind er
+und die Fackeln endgültig weg – und aus dem Nichts auftauchen, wenn die Spieler in Höhlen sind, auch im eigenen Strip-Mine-Gang“;
+später: „keine Benachrichtigung, sondern ein halbes Herz Schaden, und er lacht dreckig; zudem soll er sich anschleichen“):
+`Kobold.getaway` zählt nach dem ersten Diebstahl 400 Ticks; dann `startBury` (36 Ticks, `EVENT_BURY`, dreckiges Lachen
+`entity.kobold.cackle`) und `vanish` (der Sack ist fort, keine Meldung). Bis dahin meidet er jeden (`shuns`). `KoboldBurrows`: alle
+20 Ticks je Spieler – unter Tage (Oberwelt, Augen höchstens auf 56, kein Himmelslicht, nicht friedlich, Spielregeln `spawn_mobs` und
+`spawn_monsters`) nach 1200 Ticks, dann alle 600 Ticks zu 1:8, danach 3600 Ticks Ruhe und kein zweiter in 40 Blöcken – ein Platz im
+Ring von 6 bis 13 Blöcken auf natürlichem Boden, den der Spieler nicht sieht (zuerst hinter ihm), mit Weg zu ihm; `emerge` (30 Ticks,
+`EVENT_EMERGE`). Im Bild sinkt er dabei ein (`KoboldRenderer`, `sink`). **Anschleichen:** `PickpocketGoal` mit `SNEAK_SPEED` 0,65 zur
+Stelle 1,1 Blöcke hinter dem Rücken (geht das nicht, geradewegs), geduckt (`DATA_PROWLING`), ohne Laut und `MovementEmission.NONE`
+(keine Schritte, keine Erschütterung). **Zwicken:** `rob` ohne Meldung, dafür `kingdomsatwar:kobold_pinch` (`PINCH` = 1, nie
+skaliert, durch Rüstung und Schild, kein Rückstoß; „… wurde von einem Kobold zu Tode gezwickt“) und 5 Ticks später das Lachen.
+Die Ereignisse `EVENT_EMERGE`/`EVENT_BURY` sind 116/117: 63 fängt der Client vorher ab (der Schnüffler) – das brach die Verbindung
+ab; `entity_events_safe` prüft seither alle Wesen auf 21, 35 und 63.
+
+**Tests:** `KitchenGameTests` – `kitchen_dishes` (61, 30/17/14, passende Spiele, Nährwert, Mindestdauer, jede Welt, jede Fischgruppe
+gebraucht und mit Fischen), `kitchen_fish_groups` (alle Arten außer dem Kugelfisch mit Wasser, Meeresfrüchte, Urmeer, Legenden,
+Kabeljau), `kitchen_quality` (Schwellen, Zuschlag, einfach ohne Angabe, meisterhaft: Nährwert +3, doppelte Dauer, II bleibt II),
+`kitchen_cook` (Goldfisch statt Forelle → meisterhaft, Verbrauch, Fortschritte, nicht zweimal, nicht am Brett, nicht von weitem),
+`kitchen_rushed` (zu schnell, abgebrochen, falsche Zahl – nichts verloren; dann köstlich), `kitchen_remainder` (Pfannkuchen: Eimer
+zurück), `kitchen_stations` (Brett braucht Halt, Herd brennt und erlischt). `KoboldGameTests`: `kobold_getaway`, `kobold_caught`,
+`kobold_emerge` (auch: ohne Monster kein Kobold), `kobold_pickpocket` (schleicht, zwickt genau 1 durch Diamant), `entity_events_safe`.
+
+**Vorführungen** `kueche` (`KitchenShowcase`, Bilder `kueche_<n>`: Küche, Kochstellen, Kochbuch, die vier Spiele, Ergebnisse,
+Tooltips, in der Hand in beiden Sichten, alle Gerichte) und `kobold9` (`KoboldShowcase.burrows`: Auftauchen, Anschleichen mit freier
+Kamera, Zwicken, Eingraben).
+
+**Prüfliste:** 265 Punkte in 15 Bereichen – neu „Küche“ (13), dazu zwei zum Kobold (Wesen).
+
+**Bildtafel:** `docs/bilder/kueche_1_0_beta9.jpg`.
+
+**Prüfung:** alle 1238 Tests auf Anhieb, check20 13 wie bisher, 49.083 Einträge und 325 eigene Fortschritte in der JAR, Server
+bereit nach 6,0 s, Lautheit: nichts anzugleichen.

@@ -80,6 +80,7 @@ public class ModLanguageProvider extends LanguageProvider {
         PigeonLang.register(this::text);         // seit 3.4.9: die Brieftaube
         FoeLang.register(this::text);            // seit 3.5.0: der Nekromant
         CombatLang.register(this::text);         // seit 1.0 Beta 8: die Kampfstile (Zerbeulte Rüstung)
+        KitchenLang.register(this::text);        // seit 1.0 Beta 9: die große Küche
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

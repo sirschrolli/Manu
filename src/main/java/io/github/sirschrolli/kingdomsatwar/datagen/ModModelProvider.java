@@ -428,6 +428,8 @@ public class ModModelProvider extends ModelProvider {
         TourneyModels.register(blocks);
         CampModels.register(blocks);
         CampModels.registerItems(items);
+        KitchenModels.register(blocks);       // seit 1.0 Beta 9: die große Küche
+        KitchenModels.registerItems(items);
         GardenModels.register(blocks);   // seit 3.2.1: Statuen, Rosenbogen, Formschnitt
         MirrorModels.register(blocks);   // seit 3.2.2: die Spiegel und das Spiegelglas
         MirrorModels.registerItems(items);

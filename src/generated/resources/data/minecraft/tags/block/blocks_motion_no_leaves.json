@@ -536,6 +536,8 @@
     "kingdomsatwar:creator_altar",
     "kingdomsatwar:rune_forge",
     "kingdomsatwar:burnt_soil",
-    "kingdomsatwar:animal_trap"
+    "kingdomsatwar:animal_trap",
+    "kingdomsatwar:kitchen_stove",
+    "kingdomsatwar:bake_oven"
   ]
 }

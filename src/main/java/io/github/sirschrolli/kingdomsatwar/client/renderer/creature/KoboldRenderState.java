@@ -16,4 +16,8 @@ public class KoboldRenderState extends LivingEntityRenderState {
     /** Das Zugreifen und die Schläge der Hacke. */
     public final AnimationState snatch = new AnimationState();
     public final AnimationState hit = new AnimationState();
+    /** Wie tief er im Boden steckt (0 ganz heraus … 1 ganz darin) – beim Auftauchen und Eingraben (seit 1.0 Beta 9). */
+    public float sink;
+    /** Er gräbt (die Arme schaufeln) – beim Auftauchen und Eingraben. */
+    public boolean burrowing;
 }

@@ -1,0 +1,279 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "north": {
+          "texture": "#stone"
+        },
+        "south": {
+          "texture": "#stone"
+        },
+        "up": {
+          "texture": "#stone"
+        },
+        "west": {
+          "texture": "#stone"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#clay"
+        },
+        "east": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#clay"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        }
+      },
+      "from": [
+        0.5,
+        4,
+        2
+      ],
+      "to": [
+        15.5,
+        9,
+        15.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#clay"
+        },
+        "east": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#clay"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        }
+      },
+      "from": [
+        1.5,
+        9,
+        3
+      ],
+      "to": [
+        14.5,
+        12,
+        14.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#clay"
+        },
+        "east": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#clay"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        }
+      },
+      "from": [
+        3,
+        12,
+        4.5
+      ],
+      "to": [
+        13,
+        14,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#clay"
+        },
+        "east": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#clay"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        }
+      },
+      "from": [
+        5,
+        14,
+        6.5
+      ],
+      "to": [
+        11,
+        15,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#clay"
+        },
+        "east": {
+          "texture": "#clay"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#clay"
+        },
+        "up": {
+          "texture": "#clay"
+        },
+        "west": {
+          "texture": "#clay"
+        }
+      },
+      "from": [
+        3,
+        4,
+        0.5
+      ],
+      "to": [
+        13,
+        13,
+        2
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#embers"
+        }
+      },
+      "from": [
+        4.5,
+        4,
+        1.9
+      ],
+      "to": [
+        11.5,
+        11,
+        1.9
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#chimney"
+        },
+        "east": {
+          "texture": "#chimney",
+          "uv": [
+            3.5,
+            9.0,
+            6.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#chimney",
+          "uv": [
+            3.5,
+            9.0,
+            6.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#chimney",
+          "uv": [
+            10.0,
+            9.0,
+            12.5,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#soot"
+        },
+        "west": {
+          "texture": "#chimney",
+          "uv": [
+            10.0,
+            9.0,
+            12.5,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        10,
+        12,
+        10
+      ],
+      "to": [
+        12.5,
+        19,
+        12.5
+      ]
+    }
+  ],
+  "textures": {
+    "chimney": "minecraft:block/bricks",
+    "clay": "kingdomsatwar:block/bake_oven_clay",
+    "embers": "kingdomsatwar:block/bake_oven_embers",
+    "front": "kingdomsatwar:block/bake_oven_front",
+    "particle": "kingdomsatwar:block/bake_oven_clay",
+    "soot": "kingdomsatwar:block/bake_oven_embers",
+    "stone": "minecraft:block/stone_bricks"
+  }
+}

@@ -8,6 +8,15 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 9 – Die große Küche.** Beim Testen gewünscht: mehr Essen, selbst kochen, die neuen Fische einbeziehen – und mit
+> Minispielen das Essen besser machen. Jetzt gibt es drei **Kochstellen** – **Küchenherd**, **Backofen** und **Schneidebrett** – und
+> **61 Gerichte** aus allen Welten, 27 davon mit Fisch: Verlangt wird ein Fisch einer Gruppe (Süßwasser, Höhle, Tiefsee, Meeresfrüchte,
+> legendär …), und je seltener er ist, desto besser gelingt es. Gekocht wird in vier **Minispielen** – **Rühren**, **Hitze halten**,
+> **Wenden**, **Schneiden und Würzen** –, und je besser man spielt, desto besser das Gericht: **einfach**, **gut**, **köstlich** oder
+> **meisterhaft** (mehr Sättigung, längere Wirkung, meisterhaft eine Stufe stärker). Dazu wird der **Kobold** frecher: Er taucht in
+> Höhlen und selbst gegrabenen Gängen aus dem Boden auf, schleicht sich an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig –
+> und gräbt sich nach zwanzig Sekunden mit der Beute ein.
+>
 > **1.0 Beta 8 – Ein Angriff, viele Arten.** Beim Testen gewünscht: Die Monster sollen noch mehr unterschiedliche Angriffe haben –
 > aber immer nur einen. Jetzt würfelt jedes Monster **genau einen** besonderen Angriff aus (bisher zwei bis vier), dafür hat jede
 > Familie vier bis acht zur Wahl – und es gibt **zwölf neue**: **Fußfeger**, **Rückhand**, **Kopfstoß**, **Entwaffnen**,
@@ -1022,6 +1031,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
 | **Ein Angriff, viele Arten** (seit 1.0 Beta 8): jedes Monster beherrscht genau einen besonderen Angriff (bisher zwei bis vier, dazu was das Temperament mitbrachte), jede Familie hat vier bis acht zur Wahl; zwölf neue: Fußfeger (strauchelt, wer nicht springt), Rückhand (schleudert fort), Kopfstoß (benommen), Entwaffnen (Schwäche II, Schild unbrauchbar), Lebensraub (heilt bis ein Viertel), Rüstungsbrecher (neuer Zustand „Zerbeulte Rüstung“: −4 Rüstung, −1 Härte), Erdstoß (glühender Riss, Felsspitzen), Frostatem (Kegel, Erfrieren), Netzwurf (das Wurfnetz der Arena, ohne Fallen draußen), Speerwurf (Wurfspeer, nicht aufzuheben), Splitterfächer (fünf Splitter je nach Familie) und Blitzschlag (folgender Kreis, dann der Blitz); ältere Spielstände behalten einen ihrer Angriffe | ✅ fertig |
 | **Richtig stark ab 800** (seit 1.0 Beta 7): der ganze Talentbaum gestaffelt – alle elf Meisterschaften ab Stufe 300, Heldenhand, Heldenherz, Heldenhaut und Heldengeist ab 500, alle elf Großmeisterschaften ab 800 (was dahinter hängt, entsprechend später – etwa Leichtfuß, Schleicher, Standhaft, Felsenfest, Manaquell, Schatzsucher und Schatzangler ab 300, Manaschild ab 500, Schattentanz ab 800); in der Mitte des Baums die **Legende** (ab 800; je Punkt +0,5 % Schaden mit allem, womit man trifft, und +0,5 % Leben; je Stufe über 800 ein Punkt mehr, auf 1000 alle 200 – doppelt so viel), gefeiert wie eine Krone, im Charakterfenster beim Schaden mitgerechnet; zwei neue Fortschritte („Die Legende erwacht“, „Lebende Legende“); wer Punkte in zu hohen Knoten hat, bekommt beim Einloggen alle zurück | ✅ fertig |
 | **Kampf und Manuel** (seit 1.0 Beta 6): der große Waffenschaden kommt spät – Meisterschaft der Stärke und des Bogens ab Stufe 300 (mit dem Strang dahinter: Vollstrecker, Schärfe, Schwertwind, Sturzhieb, Schussgewalt, Fernschuss), Heldenhand ab 500 (Wirbelschlag und „Gegen die Übermacht“ dahinter), Großmeisterschaften der Stärke und des Bogens, Berserker, Flammenklinge und Hinrichtung ab 800, Adlerblick ab 550; wer Punkte in jetzt zu hohen Knoten hat, bekommt beim Einloggen alle kostenlos zurück; Manuels Stufen: Gegner ×1,5 / ×2 / ×3 Leben, auf Stufe 2 und 3 +25 % / +50 % Schaden (mit der Waffe, mit Pfeilen und Zaubern), 1 / 3 / 4 Flüche oder Segen (Segen jeder vierte / fünfte / sechste) | ✅ fertig |
@@ -1152,6 +1162,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Die große Küche (1.0 Beta 9): die Küche mit Küchenherd, Backofen und Schneidebrett; das Kochbuch am Herd; Rühren, Wenden, Hitze halten, Schneiden und Würzen; ein meisterhaftes Ergebnis und ein Gericht im Inventar; alle 61 Gerichte; der Kobold taucht im Stollen auf, schleicht sich an und gräbt sich mit der Beute ein](docs/bilder/kueche_1_0_beta9.jpg)
 
 ![Ein Angriff, viele Arten (1.0 Beta 8): die zwölf neuen besonderen Angriffe der Monster – Fußfeger, Rückhand, Kopfstoß, Entwaffnen, Lebensraub, Rüstungsbrecher, Erdstoß, Frostatem, Netzwurf, Speerwurf, Splitterfächer und Blitzschlag](docs/bilder/kampf_1_0_beta8.jpg)
 
@@ -1422,6 +1434,86 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 9: Die große Küche
+
+**Beim Testen gewünscht:** „Ich möchte, dass das Essen noch mehr wird – vor allem soll man auch kochen können und die neuen Fische
+mit einbeziehen. Für das Kochen soll man Minispiele absolvieren, um das Essen noch besser zu machen.“ Auf Nachfrage: Herd, Backofen
+und Brett; die Minispiele Rühren, Hitze halten, Wenden, Schneiden und Würzen; Fische nach Gruppen; etwa sechzig Gerichte.
+
+**Drei Kochstellen.** Der **Küchenherd** (oben drei Eisenbarren, darunter Ziegel – Ofen – Ziegel, unten drei Ziegel) ist ein
+Ziegelherd mit gusseiserner Platte, Topf und Pfanne: Suppen, Eintöpfe und Gebratenes. Der **Backofen** (oben ein Ziegelblock,
+darunter Ziegelblock – Lagerfeuer – Ziegelblock, unten drei Steinziegel) ist eine Lehmkuppel mit gemauertem Feuermaul und Kamin:
+Brot, Kuchen, Braten und Aufläufe. Das **Schneidebrett** (Eisenbarren und Stock über zwei Holzstufen) liegt auf jedem festen Block:
+Salate, Sushi, Tatar und Brotzeit. Herd und Ofen brennen, solange gekocht wird – sie leuchten, es raucht und dampft – und gehen
+danach von selbst aus.
+
+**Das Kochbuch.** Ein Rechtsklick auf die Kochstelle öffnet es: links ihre Gerichte nach Welten (grün markiert, was man gerade kochen
+kann), rechts das gewählte mit seinen Spielen, Zutaten (✓ oder ✗), Wirkungen und Portionen. Verlangt ein Gericht einen Fisch, wählt
+man mit den Pfeilen, welcher hineinkommt. Genommen wird erst, wenn das Gericht gelingt: Wer abbricht (Esc), verliert nichts, und
+Eimer und Flaschen kommen leer zurück.
+
+**Vier Minispiele.** Jedes Gericht hat eines oder zwei:
+
+| Spiel | Wo | Wie |
+|---|---|---|
+| **Rühren** | Herd, Ofen (Teig) | Mit dem Kochlöffel (der Maus) dem leuchtenden Punkt im Topf folgen – je näher, desto besser |
+| **Hitze halten** | Ofen, Herd | Maustaste oder Leertaste halten facht das Feuer mit dem Blasebalg an, loslassen lässt es sinken – die Hitze im grünen Feld halten, auch wenn Windstöße sie drücken |
+| **Wenden** | Herd | Klicken, wenn die Bräune im goldenen Feld steht – dreimal, jedes Mal schneller und enger; wer zu lange wartet, dem brennt es an |
+| **Schneiden und Würzen** | Brett | Fünf Schnitte, wenn das Messer über der leuchtenden Marke steht; dann zum Würzen halten und an der Marke loslassen – zu wenig ist fad, zu viel versalzen |
+
+Jedes Spiel gibt bis zu 100 Punkte (die Sterne darin: golden, silbern, bronzen). Ihr Durchschnitt und ein Zuschlag für den seltensten
+Fisch (ungewöhnlich +4, selten +8, episch +12, legendär +20) ergeben die **Güte**:
+
+| Güte | ab | Was sie bringt |
+|---|---|---|
+| **einfach** | – | was das Rezept verspricht |
+| **gut** | 45 Punkte | +1 Nährwert, mehr Sättigung, Wirkungen ein Viertel länger |
+| **köstlich** | 70 Punkte | +2 Nährwert, noch mehr Sättigung, Wirkungen anderthalbmal so lang |
+| **meisterhaft** | 90 Punkte | +3 Nährwert, die meiste Sättigung, Wirkungen doppelt so lang, die erste eine Stufe stärker (von I auf II) – und es schimmert |
+
+Die **Kochkunst** im Talentbaum macht die Spiele gnädiger (je Stufe 3 %). Wer schneller „fertig“ ist, als die Spiele dauern, kocht
+nichts.
+
+**61 Gerichte aus allen Welten** – 30 am Herd, 17 im Ofen, 14 am Brett:
+
+| Welt | Gerichte |
+|---|---|
+| **Oberwelt** (32) | Flussfischsuppe, Fisch nach Müllerin Art, Fisch in Salzkruste, Meeresfrüchtetopf, Muscheln in Weißwein, Meeresfrüchtespieß, Sushiplatte, Tiefsee-Leuchtsuppe, Höhlenfisch-Pilzpfanne, Fischfrikadellen, Räucherfischsalat, Fischpastete, Eingelegter Fisch, Gulasch, Kartoffelsuppe, Zwiebelsuppe, Bratkartoffeln, Schnitzel, Pfannkuchen, Hirschragout, Trüffelrisotto, Kohlrouladen, Brathähnchen, Schweinebraten, Bauernbrot, Zwiebelkuchen, Apfelstrudel, Käsekuchen, Honigkuchen, Bauernsalat, Brotzeitbrett, Obstsalat |
+| **Nether** (5) | Glutfisch-Eintopf, Gegrillter Lavafisch, Netherpilzpfanne, Glutbrot, Feuerfisch-Tatar |
+| **End** (6) | Sternensushi, Chorusauflauf, Schwebebeerenkompott, Sternfruchtsalat, Leerenfisch-Pfanne, Enderpilzsuppe |
+| **Schattenwelt** (4) | Schattenfisch-Eintopf, Seelenbeer-Pfannkuchen, Knollengratin, Schattenfisch-Carpaccio |
+| **Feenreich** (5) | Feenfisch in Blütenbutter, Feenbeer-Kaltschale, Mondtorte, Blütensalat, Feenfisch-Pastete |
+| **Urmeer** (5) | Urmeer-Fischtopf, Krabbenküchlein, Urmeer-Sashimi, Urmeer-Paella, Riesentang-Wickel |
+| **Abgrund** (3) | Abgrundfisch-Ragout, Gebratener Abgrundfisch, Chaosbohnen-Auflauf |
+| **Legende** (1) | das **Königliche Fischfestmahl** – aus einem legendären Fisch, mit Trüffel und Wein, ein Festmahl für vier |
+
+Was ein Gericht verlangt, zeigt das Kochbuch; was es bewirkt, auch sein Tooltip. Gerichte in Schüsseln stapeln sich zu 16.
+
+**Fische nach Gruppen.** Kein Rezept verlangt eine bestimmte Art, sondern einen Fisch einer Gruppe – nach seinem Wasser: Süßwasser-,
+Höhlen-, Meeres-, Urmeer-, Tiefsee-, Lava-, End-, Schatten-, Feen- und Abgrundfisch; dazu **Meeresfrüchte** (Krebse, Garnelen,
+Muscheln, Tintenfische, Seeigel … aus jedem Wasser), irgendein Fisch und ein legendärer. Die Legenden zählen zu dem Wasser, in dem sie
+leben; Kabeljau, Lachs und Tropenfisch von Minecraft zählen mit, der Kugelfisch nicht (er ist giftig). Jeder rohe Fisch verrät in
+seinem Tooltip, wofür er in der Küche taugt („Küche: Süßwasserfisch“).
+
+**Fortschritte:** *Die große Küche* (ein Gericht kochen), *Meisterkoch* (ein meisterhaftes), *Koch aller Welten* (je eines aus den
+sieben Welten) und *Ein Mahl für Könige* (das Königliche Fischfestmahl).
+
+**Der Kobold wird frecher.** Auch beim Testen gewünscht: „Der Kobold soll Fackeln aus dem Inventar der Spieler klauen können, das
+wegrennen und nach 20 Sekunden einbuddeln – dann sind er und die Fackeln endgültig weg. Er soll auch aus dem Nichts auftauchen, wenn
+die Spieler in Höhlen sind, auch wenn sie selber eine bauen, also im Strip-Mine-Gang.“ Und später: „Keine Benachrichtigung, sondern
+man bekommt ein halbes Herz Schaden, und er lacht dreckig. Zudem soll er sich anschleichen.“
+
+- **Aus dem Nichts:** Wer in der Oberwelt unter Tage ist (Höhe 56 oder tiefer, kein Himmelslicht) – in einer Höhle wie im selbst
+  gegrabenen Gang, auch hell erleuchtet –, bei dem wühlt sich ab und zu ein Kobold aus dem Gestein: selten (frühestens nach einer
+  Minute unter Tage, danach etwa alle fünf bis zehn Minuten), höchstens einer in der Nähe, und immer dort, wo man gerade nicht
+  hinschaut. Nicht auf friedlich und nicht, wenn die Spielregeln keine Monster erlauben.
+- **Er schleicht sich an:** geduckt, auf Zehenspitzen und ganz lautlos – keine Schritte, kein Laut, und kein Sculk hört ihn – zu der
+  Stelle hinter deinem Rücken. Dreht man sich um, erstarrt er.
+- **Er zwickt und lacht:** Greift er in die Tasche (Fackeln, Kohle, Rohmetall oder Erz), zwickt er dich um genau ein halbes Herz –
+  durch jede Rüstung und jeden Schild – und lacht dreckig. Eine Meldung gibt es nicht mehr.
+- **Er gräbt sich ein:** Zwanzig Sekunden nach seinem ersten Diebstahl – auch einer Fackel von der Wand oder Erz – gräbt er sich mit
+  allem ein, was im Sack ist. Wer ihn vorher erwischt, bekommt alles zurück; danach ist es fort.
 
 ### Neu in 1.0 Beta 8: Ein Angriff, viele Arten
 
@@ -2805,12 +2897,14 @@ wandert die Ausbeute in seinen Sack, und zurück bleibt tauber Stein – Stein, 
 
 **Ochs am Berg.** Wer Fackeln, Kohle, Rohmetall oder Erz bei sich hat, dem schleicht er nach – geduckt, die Ohren nach vorn, ohne
 einen Laut. Dreht man sich nach ihm um, erstarrt er, als wäre nichts; kommt man ihm dabei zu nahe, rennt er davon. Erreicht er einen
-unbemerkt, greift er in die Tasche – zwei bis sechs Fackeln oder ein bis drei Stück Kohle, Rohmetall oder Erz –, über der
-Schnellleiste steht „Ein Kobold hat dir … aus der Tasche stibitzt!“, und er rennt kichernd davon.
+unbemerkt, greift er in die Tasche – zwei bis sechs Fackeln oder ein bis drei Stück Kohle, Rohmetall oder Erz – und rennt davon.
+(Seit 1.0 Beta 9 ohne Meldung: Er zwickt dabei um ein halbes Herz und lacht dreckig – siehe
+[Neu in 1.0 Beta 9](#neu-in-10-beta-9-die-große-küche).)
 
 **Haltet den Dieb!** Ein Treffer schüttelt manchmal etwas aus seinem Sack (ein halbes Häufchen); wer ihn erwischt, bekommt alles
-zurück, was im Sack war, dazu ein paar Goldkörner und manchmal eine Silbermünze. Mit Beute im Sack verschwindet ein Kobold nicht von
-selbst. Ist die Spielregel `mobGriefing` aus, stiehlt er nichts. Erfolg: *Haltet den Dieb!* (einen Kobold erwischen).
+zurück, was im Sack war, dazu ein paar Goldkörner und manchmal eine Silbermünze. Seit 1.0 Beta 9 bleibt dafür nicht viel Zeit:
+Zwanzig Sekunden nach seinem ersten Diebstahl gräbt er sich mit allem ein. Ist die Spielregel `mobGriefing` aus, stiehlt er nichts.
+Erfolg: *Haltet den Dieb!* (einen Kobold erwischen).
 
 **Jeder Dungeon zu finden.** `/kaw structure` (mit Cheats) findet jetzt auch jede Art von Dungeon einzeln: `dungeon_gruft`,
 `dungeon_schmiede`, `dungeon_eisgewoelbe`, `dungeon_versunkener_tempel`, `dungeon_sandgrab`, `dungeon_spinnennest`,
@@ -10231,8 +10325,10 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    **1.0 Beta 5** bringen Spawner Heldenerfahrung, Klingen zerschneiden Spinnweben, und Wölfe wollen 5 bis 10 Knochen. Mit der
    **1.0 Beta 6** kommt der große Schaden im Talentbaum erst spät (ab Stufe 300, 500 und 800), und Manuel macht die Dungeons härter;
    seit der **1.0 Beta 7** gilt das für den ganzen Baum, und ab Stufe 800 wartet in seiner Mitte die Legende. Seit der
-   **1.0 Beta 8** beherrscht jedes Monster genau einen besonderen Angriff – aus vielen, zwölf davon neu.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 8: 250 Punkte in 14 Bereichen); was nicht passt, wird
+   **1.0 Beta 8** beherrscht jedes Monster genau einen besonderen Angriff – aus vielen, zwölf davon neu. Mit der **1.0 Beta 9**
+   kommt die große Küche (Herd, Backofen, Schneidebrett, 61 Gerichte, vier Minispiele), und der Kobold taucht unter Tage aus dem
+   Boden auf, schleicht sich an, zwickt und gräbt sich mit der Beute ein.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 9: 265 Punkte in 15 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

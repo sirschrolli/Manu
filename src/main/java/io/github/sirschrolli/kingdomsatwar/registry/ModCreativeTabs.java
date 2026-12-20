@@ -172,6 +172,15 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> accept(output, RelicItems.TAB))
                     .build());
 
+    /** Die große Küche (seit 1.0 Beta 9): Küchenherd, Backofen, Schneidebrett und die Gerichte aller Welten. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> KITCHEN = TABS.register("kitchen",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.kingdomsatwar.kitchen"))
+                    .icon(() -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.ROYAL_FISH_FEAST.item().getDefaultInstance())
+                    .withTabsBefore(RELICS.key())
+                    .displayItems((parameters, output) -> accept(output, Kitchen.TAB))
+                    .build());
+
     private ModCreativeTabs() {}
 
     private static void accept(CreativeModeTab.Output output, List<Supplier<? extends ItemLike>> entries) {

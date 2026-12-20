@@ -34,6 +34,11 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> QUAGMIRE = key("quagmire");
     /** Die Blutung nach einem Widerhakenpfeil (seit 3.7.5): durch jede Rüstung, ohne Rückstoß – „… ist verblutet“. */
     public static final ResourceKey<DamageType> BLEEDING = key("bleeding");
+    /**
+     * Der Kobold zwickt, wenn er einem in die Tasche greift (seit 1.0 Beta 9): immer genau ein halbes Herz – durch jede Rüstung, an
+     * jedem Schild vorbei, ohne Rückstoß, auf jeder Schwierigkeit gleich – „… wurde von einem Kobold zu Tode gezwickt“.
+     */
+    public static final ResourceKey<DamageType> KOBOLD_PINCH = key("kobold_pinch");
 
     private ModDamageTypes() {}
 
@@ -51,6 +56,7 @@ public final class ModDamageTypes {
         context.register(QUICKSAND, new DamageType(KingdomsAtWar.MODID + ".quicksand", DamageScaling.NEVER, 0.0f));
         context.register(QUAGMIRE, new DamageType(KingdomsAtWar.MODID + ".quagmire", DamageScaling.NEVER, 0.0f));
         context.register(BLEEDING, new DamageType(KingdomsAtWar.MODID + ".bleeding", DamageScaling.NEVER, 0.0f));
+        context.register(KOBOLD_PINCH, new DamageType(KingdomsAtWar.MODID + ".kobold_pinch", DamageScaling.NEVER, 0.0f));
     }
 
     private static ResourceKey<DamageType> key(String name) {

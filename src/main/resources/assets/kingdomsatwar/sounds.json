@@ -8381,6 +8381,23 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.kobold.ambient"
   },
+  "entity.kobold.cackle": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_cackle1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_cackle2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/beast/kobold_cackle3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.kobold.cackle"
+  },
   "entity.kobold.death": {
     "sounds": [
       {

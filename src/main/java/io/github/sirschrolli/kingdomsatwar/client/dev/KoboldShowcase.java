@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -274,6 +275,176 @@ final class KoboldShowcase {
         steps.add(Step.server(level -> tp(level, stage, k.add(0.0, 0.9, -0.7), k.add(0.1, 0.55, 1.8))));
         settle(steps, "kobold_dunkel", 60);
         steps.add(Step.quit());
+    }
+
+    /**
+     * Seit 1.0 Beta 9 ({@code kobold9}): Im Stollen wühlt sich ein Kobold aus dem Boden; einer, der gestohlen hat, gräbt sich mit der
+     * Beute ein – und dann ist sie fort (die Meldung unten).
+     */
+    static void burrows(Deque<Step> steps) {
+        Stage stage = new Stage();
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.renderDistance().set(8);
+            minecraft.options.gamma().set(1.0);
+            minecraft.options.fov().set(70);
+            minecraft.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+            ShowcaseRunner.hideHand = true;
+            stage.self = minecraft.player.getUUID();
+        }));
+        for (String command : new String[] {"gamerule spawn_monsters false", "gamerule advance_time false", "gamerule advance_weather false",
+                "gamerule max_block_modifications 2000000", "time set 6000", "weather clear", "difficulty normal", "gamemode spectator"}) {
+            steps.add(Step.command(command));
+        }
+        steps.add(Step.command("tp @s " + MINE.getX() + " " + (MINE.getY() + 2) + " " + MINE.getZ() + " 0 0"));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.server(level -> {
+            try {
+                build(level);
+            } catch (RuntimeException e) {
+                KingdomsAtWar.LOGGER.error("[Showcase] Kobold: Bauen fehlgeschlagen", e);
+            } finally {
+                stage.ready = true;
+            }
+            List<CompletableFuture<?>> pending = new ArrayList<>();
+            var light = level.getChunkSource().getLightEngine();
+            for (int cx = (MINE.getX() - REACH) >> 4; cx <= (MINE.getX() + REACH) >> 4; cx++) {
+                for (int cz = (MINE.getZ() - REACH) >> 4; cz <= (DARK.getZ() + REACH) >> 4; cz++) {
+                    pending.add(light.waitForPendingTasks(cx, cz));
+                }
+            }
+            CompletableFuture.allOf(pending.toArray(CompletableFuture[]::new)).thenRun(() -> stage.lit = true);
+        }));
+        steps.add(Step.until(() -> stage.ready, 9000));
+        steps.add(Step.until(() -> stage.lit, 9000));
+        steps.add(Step.waitTicks(40));
+        Vec3 m = Vec3.atBottomCenterOf(MINE);
+        steps.add(sync(level -> {
+            ServerPlayer player = self(level, stage);
+            player.setGameMode(GameType.SURVIVAL);
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 100000, 0, false, false));
+            player.getInventory().clearContent();
+            player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
+            player.getInventory().setItem(1, new ItemStack(Items.TORCH, 30));
+            look(player, m.x - 15.4, m.y, m.z - 1.0, m.x - 12.9, m.y + 0.3, m.z - 1.0);
+        }));
+        steps.add(Step.waitTicks(120));
+        steps.add(clearHud());
+
+        // ---- er wühlt sich aus dem Stollenboden (halb heraus, der Fels stiebt)
+        steps.add(sync(level -> {
+            Kobold kobold = io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.KoboldBurrows.spawnAt(level,
+                    BlockPos.containing(m.x - 12.9, m.y, m.z - 1.0), 90.0f);
+            stage.kobolds.put("up", kobold.getUUID());
+            ShowcaseRunner.freezeAt(level.getGameTime() + 15);
+        }));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("kobold_auftauchen"));
+        steps.add(Step.thaw());
+        steps.add(sync(level -> with(level, stage, "up", net.minecraft.world.entity.Entity::discard)));
+
+        // ---- er schleicht sich an: Der Spieler schaut den Stollen hinab, von hinten kommt der Kobold geduckt (von außen gesehen)
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
+        steps.add(sync(level -> {
+            // die Fackeln an den Türstöcken hier holte er sich sonst zuerst – für dieses Bild soll er nur den Spieler bestehlen
+            for (BlockPos torch : List.of(MINE.offset(-15, 2, -1), MINE.offset(-11, 2, 1), MINE.offset(-7, 2, -1), WALL_TORCH,
+                    MINE.offset(-3, 2, 5))) {
+                level.setBlock(torch, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            look(self(level, stage), m.x - 10.0, m.y, m.z - 1.0, m.x - 2.0, m.y + 1.2, m.z - 1.0);
+            Kobold kobold = Legends.KOBOLD.get().create(level, EntitySpawnReason.COMMAND);
+            kobold.snapTo(m.x - 15.0, m.y, m.z - 1.0, -90.0f, 0.0f);
+            kobold.setYHeadRot(-90.0f);
+            kobold.setYBodyRot(-90.0f);
+            level.addFreshEntity(kobold);
+            stage.kobolds.put("thief", kobold.getUUID());
+        }));
+        // die Kamera vor dem Spieler, auf der anderen Seite des Gleises: er und hinter ihm der Kobold, geduckt
+        steps.add(camera(m.x - 7.6, m.y + 1.35, m.z + 1.0, m.x - 12.3, m.y + 0.75, m.z - 1.0));
+        steps.add(Step.until(() -> thief(stage) instanceof Kobold k && k.isProwling()
+                && k.level().getPlayerByUUID(stage.self) instanceof net.minecraft.world.entity.player.Player p && k.distanceToSqr(p) < 2.0 * 2.0, 900));
+        steps.add(Step.server(level -> ShowcaseRunner.freezeAt(level.getGameTime() + 1)));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot("kobold_anschleichen"));
+        steps.add(Step.once(minecraft -> minecraft.setCameraEntity(minecraft.player)));
+        steps.add(Step.thaw());
+
+        // ---- er greift zu und zwickt (ein halbes Herz fehlt), dann rennt er dreckig lachend davon – keine Meldung; der Spieler fährt herum
+        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
+        steps.add(Step.hud(true));
+        steps.add(Step.once(minecraft -> minecraft.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN)));
+        steps.add(clearHud());
+        steps.add(Step.until(() -> {
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            return server != null && server.getPlayerList().getPlayer(stage.self) instanceof ServerPlayer p
+                    && p.getInventory().countItem(Items.TORCH) < 30;
+        }, 600));
+        steps.add(sync(level -> {
+            ServerPlayer player = self(level, stage);
+            look(player, player.getX(), player.getY(), player.getZ(), player.getX() - 6.0, player.getY() + 0.6, player.getZ());
+            ShowcaseRunner.freezeAt(level.getGameTime() + 8);
+        }));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(2));
+        steps.add(Step.screenshot("kobold_zwicken"));
+        steps.add(Step.thaw());
+
+        // ---- die Zeit ist um: Er gräbt sich mit der Beute ein (der Kopf schaut noch heraus) – danach ist sie fort
+        steps.add(Step.waitTicks(40));
+        steps.add(sync(level -> with(level, stage, "thief", kobold -> kobold.escapeIn(0))));
+        steps.add(Step.until(() -> thief(stage) instanceof Kobold k && k.isBurying(), 300));
+        steps.add(sync(level -> {
+            with(level, stage, "thief", kobold -> {
+                // der Spieler tritt im Stollen neben ihn (frei, nicht hinter einem Stempel) und schaut hin
+                ServerPlayer player = self(level, stage);
+                Vec3 k = kobold.position();
+                Vec3 at = k.add(2.4, 0.0, 0.0);
+                for (Vec3 option : List.of(k.add(2.4, 0.0, 0.0), k.add(-2.4, 0.0, 0.0), k.add(0.0, 0.0, 2.4), k.add(0.0, 0.0, -2.4))) {
+                    BlockPos feet = BlockPos.containing(option);
+                    if (level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                            && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) {
+                        at = option;
+                        break;
+                    }
+                }
+                look(player, at.x, k.y, at.z, k.x, k.y + 0.2, k.z);
+            });
+            ShowcaseRunner.freezeAt(level.getGameTime() + 14);
+        }));
+        steps.add(Step.frozen());
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("kobold_eingraben"));
+        steps.add(Step.thaw());
+        steps.add(Step.hud(false));
+        steps.add(Step.quit());
+    }
+
+    private static net.minecraft.world.entity.Marker eye;
+
+    /** Die Kamera an eigener Stelle (Auge, Ziel): Der Spieler bleibt, wo er ist, und ist selbst im Bild. */
+    private static Step camera(double x, double y, double z, double tx, double ty, double tz) {
+        return Step.once(minecraft -> {
+            if (eye == null || eye.level() != minecraft.level) {
+                eye = new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityTypes.MARKER, minecraft.level);
+            }
+            double dx = tx - x;
+            double dy = ty - y;
+            double dz = tz - z;
+            float yaw = (float) (-Math.atan2(dx, dz) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180.0 / Math.PI);
+            eye.snapTo(x, y, z, yaw, pitch);
+            eye.setOldPosAndRot();
+            minecraft.setCameraEntity(eye);
+        });
+    }
+
+    /** Der Dieb der Vorführung, wie ihn der Server sieht (er rechnet im selben Prozess – für die Vorführung gut genug). */
+    private static Kobold thief(Stage stage) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        UUID id = stage.kobolds.get("thief");
+        return server != null && id != null && server.overworld().getEntity(id) instanceof Kobold k ? k : null;
     }
 
     // =====================================================================================

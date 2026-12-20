@@ -625,6 +625,8 @@ public enum HeroSkill implements StringRepresentable {
     public static final float SMITH_ZONE = 0.03f;
     public static final float MASTER_SMITH_CHANCE = 0.02f;
     public static final float COOKING_SATURATION = 0.05f;
+    /** Kochkunst (seit 1.0 Beta 9): um so viel sind die Minispiele der Küche je Punkt gnädiger (breitere Felder). */
+    public static final float COOKING_LEEWAY = 0.03f;
     public static final double SEAFARER_OXYGEN = 1.0;
     public static final float FORESTER_SAPLING = 0.03f;
     public static final float EXECUTION_BONUS = 0.04f;

@@ -532,6 +532,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL,
                 io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE, io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE);
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH);   // seit 3.2.14
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_STOVE,     // seit 1.0 Beta 9
+                io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BAKE_OVEN);
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.CUTTING_BOARD);
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE);         // seit 3.6.0
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL);     // seit 3.6.1
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trapping.ANIMAL_TRAP);         // seit 3.7.6

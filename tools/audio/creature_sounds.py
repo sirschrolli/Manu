@@ -1304,6 +1304,32 @@ def kobold_giggle(seed: int) -> np.ndarray:
     return y
 
 
+def kobold_cackle(seed: int) -> np.ndarray:
+    """Sein dreckiges Lachen, wenn er einen bestohlen hat (seit 1.0 Beta 9): ein heiseres, schadenfrohes „hä-hä-hä-hä“ durch die
+    Nase – viel tiefer als sein Kichern, rau gepresst, jede Silbe ein wenig tiefer –, zuletzt ein japsendes hohes „hi-hi“; das
+    Glöckchen an der Mütze klingelt dazu."""
+    r = rng(seed)
+    y = np.zeros(int(1.8 * SR))
+    base = r.uniform(290.0, 340.0)
+    count = int(r.integers(5, 7))
+    at = 0.0
+    for k in range(count):
+        d = r.uniform(0.09, 0.12) * (1.0 - 0.05 * k)
+        fall = 1.0 - 0.055 * k
+        vowel = "a" if k % 2 == 0 else "e"
+        syl = _kobold_syllable(base * fall * r.uniform(0.97, 1.03), d, seed + k, vowel, size=0.58, breath=0.5, bright=4200.0, up=1.1)
+        mix_at(y, saturate(syl, 2.4), at, 0.9 - 0.06 * k)
+        # das Pressen in der Kehle: ein kurzes Knarren am Anfang jeder Silbe
+        mix_at(y, creak(d * 0.6, seed + 60 + k, base * 0.5, base * 0.62, [(0.0, 0.0), (0.2, 1.0), (1.0, 0.0)], rate=(38.0, 52.0)), at, 0.18)
+        at += d + r.uniform(0.03, 0.05)
+    at += 0.07
+    for k in range(2):
+        mix_at(y, _kobold_syllable(base * 1.75, 0.05, seed + 30 + k, "e", size=0.45, breath=0.75, bright=5600.0), at, 0.32)
+        at += 0.075
+    mix_at(y, _kobold_bell(seed + 50, 2), 0.05, 0.16)
+    return y
+
+
 def kobold_snatch(seed: int) -> np.ndarray:
     """Er greift zu: ein schnelles Wischen, ein Klimpern im Sack und ein kleines, freches „hup!“."""
     r = rng(seed)
@@ -2302,6 +2328,7 @@ SYNTH = {
     "mimic_creak": (mimic_creak, 3, (0.5, 0.1), -24.0, "beast"),
     "kobold_ambient": (kobold_ambient, 4, (0.4, 0.08), -24.0, "beast"),
     "kobold_giggle": (kobold_giggle, 3, (0.4, 0.08), -21.0, "beast"),
+    "kobold_cackle": (kobold_cackle, 3, (0.45, 0.08), -19.5, "beast"),
     "kobold_snatch": (kobold_snatch, 3, (0.3, 0.06), -20.0, "beast"),
     "kobold_hurt": (kobold_hurt, 3, (0.3, 0.06), -18.0, "beast"),
     "kobold_death": (kobold_death, 2, (0.5, 0.1), -18.0, "beast"),
@@ -2424,6 +2451,7 @@ EVENTS = {
     "entity.mimic.creak": ("mimic_creak", 10),
     "entity.kobold.ambient": ("kobold_ambient", 12),
     "entity.kobold.giggle": ("kobold_giggle", 16),
+    "entity.kobold.cackle": ("kobold_cackle", 16),
     "entity.kobold.snatch": ("kobold_snatch", 12),
     "entity.kobold.hurt": ("kobold_hurt", 16),
     "entity.kobold.death": ("kobold_death", 16),

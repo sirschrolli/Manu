@@ -496,9 +496,10 @@ final class HeroLang {
         skill(text, "master_smith", "Master Smith", "Meisterschmied", "Per point a 2 % chance that a forged piece turns out one quality better",
                 "Je Punkt 2 % Aussicht, dass ein geschmiedetes Stück eine Güte besser gerät");
         effect(text, "master_smith", "%s %% one quality better", "%s %% eine Güte besser");
-        skill(text, "cooking", "Cooking", "Kochkunst", "Food keeps you full 5 % longer per point (saturation)",
-                "Essen sättigt je Punkt 5 % länger");
-        effect(text, "cooking", "+%s %% saturation", "+%s %% Sättigung");
+        skill(text, "cooking", "Cooking", "Kochkunst",
+                "Food keeps you full 5 % longer per point (saturation) – and in the kitchen the minigames are 3 % more forgiving",
+                "Essen sättigt je Punkt 5 % länger – und in der Küche sind die Minispiele 3 % gnädiger");
+        effect(text, "cooking", "+%s %% saturation · +%s %% kitchen leeway", "+%s %% Sättigung · +%s %% Küche");
         skill(text, "seafarer", "Seafarer", "Seefahrer", "Longer breath under water per point – like Respiration",
                 "Je Punkt länger Atem unter Wasser – wie Atmung");
         effect(text, "seafarer", "Respiration %s", "Atmung %s");

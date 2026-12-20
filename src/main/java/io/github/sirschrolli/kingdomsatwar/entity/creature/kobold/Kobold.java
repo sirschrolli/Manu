@@ -6,15 +6,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
@@ -66,10 +63,25 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Er kämpft nicht. Fackeln, die drei Blöcke über dem Boden hängen, erreicht er nicht; Redstonefackeln lässt er stehen. Stehlen tut er
  * nur, wenn Wesen Blöcke verändern dürfen (Spielregel {@code mobGriefing}).
+ *
+ * <p>Seit 1.0 Beta 9 bleibt er nicht mehr: Zwanzig Sekunden nach seinem ersten Diebstahl gräbt er sich mit allem, was er hat, in den Boden
+ * – dann ist die Beute fort. Bis dahin rennt er vor jedem davon; wer ihn vorher erwischt, bekommt sie zurück. Und unter Tage taucht er
+ * mitunter aus dem Gestein auf, wo eben noch niemand war ({@link KoboldBurrows}) – in Höhlen wie in den Gängen, die man selbst gräbt.
  */
 public class Kobold extends Monster {
     public static final byte EVENT_SNATCH = 61;
     public static final byte EVENT_HIT = 62;
+    /**
+     * Er taucht aus dem Boden auf, er gräbt sich ein (für die Bilder im Client). Jenseits der Ereignisse des Spiels (bis 72): 63 etwa
+     * fängt der Client schon vorher ab (der Schnüffler) – das brach die Verbindung ab.
+     */
+    public static final byte EVENT_EMERGE = 116;
+    public static final byte EVENT_BURY = 117;
+    /** So lange nach seinem ersten Diebstahl gräbt er sich ein (Ticks: zwanzig Sekunden). */
+    public static final int GETAWAY_TICKS = 400;
+    /** So lange dauert das Auftauchen und das Eingraben (Ticks). */
+    public static final int EMERGE_TICKS = 30;
+    public static final int BURY_TICKS = 36;
     /** So viele Gegenstände trägt er höchstens in seinem Sack. */
     public static final int SACK_LIMIT = 32;
     /** So lange schlägt er auf ein Erz ein, bis er es heraushat (Ticks; alle zehn Ticks ein Schlag). */
@@ -93,9 +105,18 @@ public class Kobold extends Monster {
     private int fleeTicks;
     private int stealCooldown;
     private int giggleIn;
+    /** Ticks bis zu seinem dreckigen Lachen (nach einem Griff in fremde Taschen). */
+    private int cackleIn;
+    /** Ticks, bis er sich mit der Beute eingräbt (-1: Er hat noch nichts gestohlen). */
+    private int getaway = -1;
+    /** Er taucht auf (über 0: so viele Ticks noch) oder gräbt sich ein (unter 0: so viele Ticks schon). */
+    private int burrow;
     /** Im Client: das Zugreifen (der rechte Arm schnellt vor) und die Schläge der Hacke. */
     public final AnimationState snatchAnimation = new AnimationState();
     public final AnimationState hitAnimation = new AnimationState();
+    /** Im Client: das Auftauchen aus dem Boden und das Eingraben. */
+    public final AnimationState emergeAnimation = new AnimationState();
+    public final AnimationState buryAnimation = new AnimationState();
 
     public Kobold(EntityType<? extends Kobold> type, Level level) {
         super(type, level);
@@ -112,6 +133,7 @@ public class Kobold extends Monster {
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new BurrowGoal(this));
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.5));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, e -> e instanceof Player p && this.shuns(p), 10.0f, 1.15,
@@ -210,8 +232,106 @@ public class Kobold extends Monster {
 
     /** Darf und will er gerade stehlen (nicht auf der Flucht, nicht gleich wieder, Platz im Sack, Spielregel {@code mobGriefing})? */
     boolean mayThieve() {
-        return this.stealCooldown <= 0 && this.fleeTicks <= 0 && this.canCarry() && this.level() instanceof ServerLevel level
+        return this.stealCooldown <= 0 && this.fleeTicks <= 0 && this.burrow == 0 && this.canCarry() && this.level() instanceof ServerLevel level
                 && EventHooks.canEntityGrief(level, this);
+    }
+
+    // ------------------------------------------------------------------ Auftauchen und Eingraben
+
+    /** Hat er schon gestohlen – und läuft die Zeit, bis er sich eingräbt? */
+    public boolean escaping() {
+        return this.getaway >= 0;
+    }
+
+    /** Wie viele Ticks noch, bis er sich eingräbt (-1: Er hat noch nichts gestohlen). */
+    public int getawayTicks() {
+        return this.getaway;
+    }
+
+    /** Taucht er gerade auf oder gräbt er sich ein? */
+    public boolean isBurrowing() {
+        return this.burrow != 0;
+    }
+
+    /** Gräbt er sich gerade ein? */
+    public boolean isBurying() {
+        return this.burrow < 0;
+    }
+
+    /** Nach dem ersten Diebstahl läuft die Zeit: zwanzig Sekunden, dann ist er mit allem fort. */
+    private void startGetaway() {
+        if (this.getaway < 0) {
+            this.getaway = GETAWAY_TICKS;
+        }
+    }
+
+    /** Er gräbt sich in {@code ticks} Ticks ein (für Vorführungen; 0: sobald er Boden unter den Füßen hat). */
+    public void escapeIn(int ticks) {
+        this.getaway = Math.max(0, ticks);
+    }
+
+    /** Er taucht aus dem Boden auf (frisch erschienen; anderthalb Sekunden). */
+    public void emerge() {
+        this.burrow = EMERGE_TICKS;
+        this.getNavigation().stop();
+        if (this.level() instanceof ServerLevel level) {
+            level.broadcastEntityEvent(this, EVENT_EMERGE);
+            this.playSound(ModSounds.KOBOLD_DIG.get(), 1.0f, 0.8f);
+        }
+    }
+
+    /** Er gräbt sich ein – dreckig lachend: noch knapp zwei Sekunden, in denen man ihn erwischen kann. */
+    private void startBury(ServerLevel level) {
+        this.burrow = -1;
+        this.getNavigation().stop();
+        level.broadcastEntityEvent(this, EVENT_BURY);
+        this.playSound(ModSounds.KOBOLD_CACKLE.get(), 1.0f, 1.0f);
+    }
+
+    /** Was beim Graben aufstiebt: Brocken des Bodens, auf dem er steht. */
+    private void dirt(ServerLevel level, int count) {
+        BlockState floor = level.getBlockState(this.blockPosition().below());
+        if (floor.isAir()) {
+            floor = Blocks.STONE.defaultBlockState();
+        }
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, floor),
+                this.getX(), this.getY() + 0.1, this.getZ(), count, 0.22, 0.05, 0.22, 0.15);
+    }
+
+    private void burrowTick(ServerLevel level) {
+        if (this.burrow > 0) {
+            this.burrow--;
+            if (this.burrow % 3 == 0) {
+                this.dirt(level, 5);
+            }
+            if (this.burrow % 8 == 0) {
+                this.playSound(ModSounds.KOBOLD_DIG.get(), 0.8f, 0.85f + this.random.nextFloat() * 0.2f);
+            }
+            if (this.burrow == 0) {
+                this.giggleIn = 4;
+            }
+            return;
+        }
+        this.burrow--;
+        if (-this.burrow % 3 == 0) {
+            this.dirt(level, 6);
+        }
+        if (-this.burrow % 7 == 0) {
+            this.playSound(ModSounds.KOBOLD_DIG.get(), 0.9f, 0.8f + this.random.nextFloat() * 0.2f);
+        }
+        if (-this.burrow >= BURY_TICKS) {
+            this.vanish(level);
+        }
+    }
+
+    /** Fort ist er – und mit ihm alles in seinem Sack (ohne Meldung: man hört nur noch das Loch zufallen). */
+    private void vanish(ServerLevel level) {
+        this.dirt(level, 14);
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.ROOTED_DIRT_BREAK,
+                net.minecraft.sounds.SoundSource.HOSTILE, 0.8f, 0.8f);
+        this.sack.clearContent();
+        this.sackChanged();
+        this.discard();
     }
 
     // ------------------------------------------------------------------ gesehen werden
@@ -227,9 +347,12 @@ public class Kobold extends Monster {
         return player.getViewVector(1.0f).dot(to.scale(1.0 / length)) > 0.5 && player.hasLineOfSight(this);
     }
 
-    /** Vor wem er davonläuft: nach einem Diebstahl (oder Schlag) vor jedem, sonst vor dem, der ihn aus der Nähe ansieht. */
+    /**
+     * Vor wem er davonläuft: nach einem Diebstahl (oder Schlag) vor jedem – und hat er Beute, bis er sich eingegraben hat –, sonst vor
+     * dem, der ihn aus der Nähe ansieht.
+     */
     public boolean shuns(Player player) {
-        return this.fleeTicks > 0 || (this.distanceToSqr(player) < 6.0 * 6.0 && this.isWatchedBy(player));
+        return this.fleeTicks > 0 || this.getaway >= 0 || (this.distanceToSqr(player) < 6.0 * 6.0 && this.isWatchedBy(player));
     }
 
     // ------------------------------------------------------------------ Taschendiebstahl
@@ -252,7 +375,10 @@ public class Kobold extends Monster {
         return false;
     }
 
-    /** Er greift {@code player} in die Tasche: ein paar Fackeln oder ein, zwei Stück Kohle oder Erz – und rennt kichernd davon. */
+    /**
+     * Er greift {@code player} in die Tasche: ein paar Fackeln oder ein, zwei Stück Kohle oder Erz, zwickt dabei (ein halbes Herz) –
+     * und rennt dreckig lachend davon.
+     */
     public void rob(ServerLevel level, Player player) {
         Inventory inventory = player.getInventory();
         List<Integer> slots = new ArrayList<>();
@@ -275,15 +401,23 @@ public class Kobold extends Monster {
         if (taken.isEmpty()) {
             return;
         }
-        Component what = taken.getHoverName();
-        int count = taken.getCount();
         this.stash(taken);
         this.snatch(level);
+        // keine Meldung: Er zwickt (immer ein halbes Herz) und lacht dreckig, statt zu kichern
+        player.hurtServer(level, this.pinch(level), PINCH);
+        this.giggleIn = 0;
+        this.cackleIn = 5;
         this.fleeTicks = FLEE_TICKS;
         this.stealCooldown = 300 + this.random.nextInt(300);
-        if (player instanceof ServerPlayer server) {
-            server.sendOverlayMessage(Component.translatable("message.kingdomsatwar.kobold.stole", count, what).withStyle(ChatFormatting.GOLD));
-        }
+        this.startGetaway();
+    }
+
+    /** So viel zwickt er beim Griff in die Tasche: ein halbes Herz. */
+    public static final float PINCH = 1.0f;
+
+    private DamageSource pinch(ServerLevel level) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                .getOrThrow(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.KOBOLD_PINCH), this);
     }
 
     /** Er greift zu (der Arm schnellt vor), es klimpert – und gleich darauf kichert er. */
@@ -374,6 +508,7 @@ public class Kobold extends Monster {
         }
         this.snatch(level);
         this.stealCooldown = 40 + this.random.nextInt(60);
+        this.startGetaway();
     }
 
     /** Das Erz bei {@code pos} ist heraus: Was es hergibt, kommt in den Sack, zurück bleibt tauber Stein. */
@@ -385,6 +520,7 @@ public class Kobold extends Monster {
         drops.forEach(this::stash);
         this.giggleIn = 8;
         this.stealCooldown = 60 + this.random.nextInt(80);
+        this.startGetaway();
     }
 
     /** Der taube Stein, der vom Erz bleibt: Tiefenschiefer, Netherrack oder Stein. */
@@ -403,8 +539,16 @@ public class Kobold extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!(this.level() instanceof ServerLevel)) {
+        if (!(this.level() instanceof ServerLevel level)) {
             return;
+        }
+        if (this.burrow != 0 && this.isAlive()) {
+            this.burrowTick(level);
+        } else if (this.getaway > 0) {
+            this.getaway--;
+        } else if (this.getaway == 0 && this.isAlive() && this.onGround() && !this.isInWater() && !this.isPassenger()) {
+            // die Zeit ist um: Er gräbt sich mit der Beute ein (in der Luft und im Wasser erst, wenn er wieder Boden hat)
+            this.startBury(level);
         }
         if (this.fleeTicks > 0) {
             this.fleeTicks--;
@@ -415,6 +559,9 @@ public class Kobold extends Monster {
         if (this.giggleIn > 0 && --this.giggleIn == 0 && this.isAlive()) {
             this.playSound(ModSounds.KOBOLD_GIGGLE.get(), 1.0f, 0.95f + this.random.nextFloat() * 0.15f);
         }
+        if (this.cackleIn > 0 && --this.cackleIn == 0 && this.isAlive()) {
+            this.playSound(ModSounds.KOBOLD_CACKLE.get(), 1.1f, 0.95f + this.random.nextFloat() * 0.1f);
+        }
     }
 
     @Override
@@ -423,6 +570,12 @@ public class Kobold extends Monster {
             this.snatchAnimation.start(this.tickCount);
         } else if (id == EVENT_HIT) {
             this.hitAnimation.start(this.tickCount);
+        } else if (id == EVENT_EMERGE) {
+            this.buryAnimation.stop();
+            this.emergeAnimation.start(this.tickCount);
+        } else if (id == EVENT_BURY) {
+            this.emergeAnimation.stop();
+            this.buryAnimation.start(this.tickCount);
         } else {
             super.handleEntityEvent(id);
         }
@@ -516,12 +669,20 @@ public class Kobold extends Monster {
         }
     }
 
+    /** Schleicht er sich an, macht er weder Schritte noch Erschütterungen (kein Sculk hört ihn). */
+    @Override
+    protected net.minecraft.world.entity.Entity.MovementEmission getMovementEmission() {
+        return this.isProwling() ? net.minecraft.world.entity.Entity.MovementEmission.NONE : super.getMovementEmission();
+    }
+
     // ------------------------------------------------------------------ Speichern
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         ContainerHelper.saveAllItems(output.child("Sack"), this.sack.getItems());
+        // gräbt er sich gerade ein, ist er nach dem Laden gleich wieder dabei
+        output.putInt("Getaway", this.burrow < 0 ? 0 : this.getaway);
     }
 
     @Override
@@ -530,6 +691,8 @@ public class Kobold extends Monster {
         this.sack.clearContent();
         input.child("Sack").ifPresent(sack -> ContainerHelper.loadAllItems(sack, this.sack.getItems()));
         this.sackChanged();
+        // ältere Kobolde mit Beute (vor 1.0 Beta 9) bekommen ihre zwanzig Sekunden ab jetzt
+        this.getaway = input.getIntOr("Getaway", this.lootCount() > 0 ? GETAWAY_TICKS : -1);
     }
 
     // ------------------------------------------------------------------ Ziele
@@ -538,6 +701,9 @@ public class Kobold extends Monster {
      * Er schleicht sich an einen Spieler heran, der etwas Lockendes bei sich trägt, und greift ihm in die Tasche. Schaut der sich nach
      * ihm um, erstarrt er – wie beim Spiel „Ochs am Berg“.
      */
+    /** So langsam schleicht er sich an (gegen seinen Lauf). */
+    static final double SNEAK_SPEED = 0.65;
+
     static final class PickpocketGoal extends Goal {
         private final Kobold kobold;
         private @Nullable Player victim;
@@ -551,7 +717,8 @@ public class Kobold extends Monster {
 
         @Override
         public boolean canUse() {
-            if (!this.kobold.mayThieve() || this.kobold.getRandom().nextInt(reducedTickDelay(10)) != 0) {
+            // mit Beute auf der Flucht schleicht er sich an niemanden mehr heran
+            if (!this.kobold.mayThieve() || this.kobold.escaping() || this.kobold.getRandom().nextInt(reducedTickDelay(10)) != 0) {
                 return false;
             }
             this.victim = this.kobold.level().getNearestPlayer(this.kobold.getX(), this.kobold.getY(), this.kobold.getZ(), 16.0,
@@ -605,8 +772,39 @@ public class Kobold extends Monster {
             }
             if (--this.repath <= 0) {
                 this.repath = 6;
-                this.kobold.getNavigation().moveTo(victim, 1.0);
+                // er schleicht sich an: auf Zehenspitzen, langsam, zu der Stelle hinter dem Rücken (geht das nicht, geradewegs)
+                Vec3 back = victim.position().subtract(Vec3.directionFromRotation(0.0f, victim.getYRot()).scale(1.1));
+                if (!this.kobold.getNavigation().moveTo(back.x, back.y, back.z, SNEAK_SPEED)) {
+                    this.kobold.getNavigation().moveTo(victim, SNEAK_SPEED);
+                }
             }
+        }
+    }
+
+    /** Solange er auftaucht oder sich eingräbt, steht er still über seinem Loch. */
+    static final class BurrowGoal extends Goal {
+        private final Kobold kobold;
+
+        BurrowGoal(Kobold kobold) {
+            this.kobold = kobold;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.kobold.isBurrowing();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            this.kobold.getNavigation().stop();
+            Vec3 motion = this.kobold.getDeltaMovement();
+            this.kobold.setDeltaMovement(0.0, Math.min(0.0, motion.y), 0.0);
         }
     }
 

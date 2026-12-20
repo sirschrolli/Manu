@@ -139,6 +139,16 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "may_punch", "stick_bread", "candy_apple", "candied_almonds",
         # das Trüffelragout (3.4.7)
         "truffle_ragout",
+        # die große Küche (1.0 Beta 9): die einundsechzig Gerichte aus allen Welten
+        "river_fish_soup", "fish_meuniere", "salt_crusted_fish", "seafood_stew", "mussels_in_wine", "seafood_skewer", "sushi_platter",
+        "deep_sea_glow_soup", "cave_fish_pan", "fish_cakes", "smoked_fish_salad", "fish_pie", "pickled_fish", "goulash", "potato_soup",
+        "onion_soup", "fried_potatoes", "schnitzel", "pancakes", "venison_ragout", "truffle_risotto", "cabbage_rolls", "roast_chicken",
+        "roast_pork", "farmhouse_bread", "onion_tart", "apple_strudel", "cheesecake", "honey_cake", "farmers_salad", "bread_platter",
+        "fruit_salad", "ember_fish_stew", "grilled_lava_fish", "nether_fungus_pan", "ember_bread", "fire_fish_tartare", "star_sushi",
+        "chorus_gratin", "float_berry_compote", "starfruit_salad", "void_fish_pan", "ender_shroom_soup", "shadow_fish_stew",
+        "soul_berry_pancakes", "tuber_gratin", "shadow_fish_carpaccio", "fae_fish_blossom_butter", "fae_berry_cold_soup", "moon_cake",
+        "blossom_salad", "fae_fish_pie", "primal_fish_pot", "crab_cakes", "primal_sashimi", "primal_paella", "kelp_wraps",
+        "abyss_fish_ragout", "fried_abyss_fish", "chaos_bean_bake", "royal_fish_feast",
     ],
     (2.0, 0.6): [   # Rundes: Gemüse und Früchte
         "cabbage", "tomato", "moth_cocoon", "ember_pepper", "shadow_tuber", "starfruit",

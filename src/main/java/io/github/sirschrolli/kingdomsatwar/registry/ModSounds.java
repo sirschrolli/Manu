@@ -734,6 +734,8 @@ public final class ModSounds {
     // kleine Hacke auf Stein
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_AMBIENT = register("entity.kobold.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_GIGGLE = register("entity.kobold.giggle");
+    /** Sein dreckiges Lachen, wenn er einen bestohlen hat und wenn er sich eingräbt (seit 1.0 Beta 9). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_CACKLE = register("entity.kobold.cackle");
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_SNATCH = register("entity.kobold.snatch");
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_HURT = register("entity.kobold.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> KOBOLD_DEATH = register("entity.kobold.death");
