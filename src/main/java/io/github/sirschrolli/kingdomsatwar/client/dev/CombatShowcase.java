@@ -33,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Vorführung der Kampfstile aus 1.14: je ein Monster auf einer kleinen Bühne, davor ein Ritter ohne eigenen Willen; der
  * besondere Angriff wird ausgelöst und im besten Moment fotografiert ({@code combat114_<name>}).
- * Aufruf: {@code -Dkingdomsatwar.showcase=combat114} (alle) oder {@code combat114_<name>} (eine Szene).
+ * Aufruf: {@code -Dkingdomsatwar.showcase=combat114} (alle) oder {@code combat114_<name>} (eine Szene); die neuen Angriffe
+ * aus 1.0 Beta 8 mit {@code kampf8} oder {@code kampf8_<name>}.
  */
 final class CombatShowcase {
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
@@ -86,7 +87,64 @@ final class CombatShowcase {
                     Blocks.COARSE_DIRT.defaultBlockState(), new double[][] {{0.0, 5.0}}, new double[] {5.0, 3.0, 4.5},
                     new double[] {0.0, 1.2, -0.5}, 15, 3));
 
+    /**
+     * Die zwölf neuen Angriffe aus 1.0 Beta 8 ({@code kampf8_<name>}); die Ritter stehen hier ohne eigenen Willen, aber nicht
+     * starr – so fliegen sie fort, straucheln und hängen im Netz, wie es sich gehört.
+     */
+    private static final List<Scene> BETA8 = List.of(
+            new Scene("revenant_trip", () -> ModEntities.ZOMBIE.get(), new double[] {-1.2, 0.0}, Items.IRON_SWORD, MoveKind.TRIP,
+                    Blocks.GRASS_BLOCK.defaultBlockState(), new double[][] {{1.0, 0.0}}, new double[] {1.6, 1.5, 4.2},
+                    new double[] {0.0, 0.6, 0.0}, 12, 0),
+            new Scene("butcher_backhand", () -> ModEntities.VINDICATOR.get(), new double[] {-1.5, 0.0}, Items.IRON_AXE, MoveKind.BACKHAND,
+                    Blocks.SPRUCE_PLANKS.defaultBlockState(), new double[][] {{0.5, 0.0}}, new double[] {2.6, 2.0, 4.6},
+                    new double[] {0.4, 1.1, 0.0}, 16, 0),
+            new Scene("devastator_headbutt", () -> ModEntities.RAVAGER.get(), new double[] {-4.5, 0.0}, Items.AIR, MoveKind.HEADBUTT,
+                    Blocks.DIRT_PATH.defaultBlockState(), new double[][] {{0.5, 0.0}}, new double[] {-1.0, 2.6, 6.5},
+                    new double[] {-1.0, 1.0, 0.0}, 19, 0),
+            new Scene("brandgebein_disarm", () -> ModEntities.WITHER_SKELETON.get(), new double[] {-1.0, 0.0}, Items.STONE_SWORD, MoveKind.DISARM,
+                    Blocks.NETHER_BRICKS.defaultBlockState(), new double[][] {{1.0, 0.0}}, new double[] {0.2, 2.0, 4.2},
+                    new double[] {0.0, 1.2, 0.0}, 12, 0),
+            new Scene("werwolf_leech", () -> ModEntities.WEREWOLF.get(), new double[] {-1.1, 0.0}, Items.AIR, MoveKind.LEECH,
+                    Blocks.PODZOL.defaultBlockState(), new double[][] {{1.0, 0.0}}, new double[] {0.0, 1.9, 4.2},
+                    new double[] {0.0, 1.2, 0.0}, 11, 0),
+            new Scene("huene_sunder", () -> ModEntities.PIGLIN_BRUTE.get(), new double[] {-1.1, 0.0}, Items.GOLDEN_AXE, MoveKind.SUNDER,
+                    Blocks.BLACKSTONE.defaultBlockState(), new double[][] {{0.9, 0.0}}, new double[] {0.3, 2.1, 4.3},
+                    new double[] {0.0, 1.2, 0.0}, 17, 0),
+            new Scene("troll_quake", () -> ModEntities.CAVE_TROLL.get(), new double[] {-5.0, 0.0}, Items.AIR, MoveKind.QUAKE,
+                    Blocks.COARSE_DIRT.defaultBlockState(), new double[][] {{3.0, 0.0}}, new double[] {-0.5, 4.6, 7.5},
+                    new double[] {-0.5, 0.4, 0.0}, 26, 0),
+            new Scene("kristall_frost", () -> ModEntities.CRYSTAL_CRAWLER.get(), new double[] {-2.5, 0.0}, Items.AIR, MoveKind.FROST_BREATH,
+                    Blocks.SNOW_BLOCK.defaultBlockState(), new double[][] {{1.5, 0.0}}, new double[] {-0.5, 2.0, 4.5},
+                    new double[] {-0.5, 0.8, 0.0}, 22, 0),
+            new Scene("bandit_net", () -> ModEntities.BANDIT.get(), new double[] {-4.0, 0.0}, Items.IRON_SWORD, MoveKind.NET,
+                    Blocks.GRASS_BLOCK.defaultBlockState(), new double[][] {{2.5, 0.0}}, new double[] {-0.5, 2.6, 6.0},
+                    new double[] {-0.3, 1.2, 0.0}, 16, 0),
+            new Scene("bandit_net_hit", () -> ModEntities.BANDIT.get(), new double[] {-4.0, 0.0}, Items.IRON_SWORD, MoveKind.NET,
+                    Blocks.GRASS_BLOCK.defaultBlockState(), new double[][] {{2.5, 0.0}}, new double[] {0.8, 2.2, 4.2},
+                    new double[] {2.5, 0.8, 0.0}, 30, 0),
+            new Scene("bones_spear", () -> ModEntities.SKELETON.get(), new double[] {-5.0, -0.5}, Items.BOW, MoveKind.SPEAR,
+                    Blocks.STONE.defaultBlockState(), new double[][] {{4.0, 0.5}}, new double[] {0.0, 2.2, 4.6},
+                    new double[] {0.0, 1.4, 0.0}, 20, 0),
+            new Scene("leerwandler_shards", () -> ModEntities.ENDERMAN.get(), new double[] {-4.0, 0.0}, Items.AIR, MoveKind.SHARDS,
+                    Blocks.END_STONE.defaultBlockState(), new double[][] {{3.0, 0.0}}, new double[] {-0.5, 2.8, 6.0},
+                    new double[] {0.0, 1.4, 0.0}, 16, 0),
+            new Scene("hexe_kreis", () -> ModEntities.WITCH.get(), new double[] {-4.5, -1.0}, Items.AIR, MoveKind.LIGHTNING,
+                    Blocks.PODZOL.defaultBlockState(), new double[][] {{2.5, 1.0}}, new double[] {-0.5, 3.2, 7.0},
+                    new double[] {0.5, 0.8, 0.5}, 18, 0),
+            new Scene("hexe_blitz", () -> ModEntities.WITCH.get(), new double[] {-4.5, -1.0}, Items.AIR, MoveKind.LIGHTNING,
+                    Blocks.PODZOL.defaultBlockState(), new double[][] {{2.5, 1.0}}, new double[] {-0.5, 3.2, 7.0},
+                    new double[] {0.5, 1.6, 0.5}, 31, 0));
+
     static void combat(Deque<Step> steps, String only) {
+        scenes(steps, only, SCENES, "combat114_", 41000, true);
+    }
+
+    static void beta8(Deque<Step> steps, String only) {
+        scenes(steps, only, BETA8, "kampf8_", 43000, false);
+    }
+
+    /** @param rigid die Ritter stehen starr (sonst nur ohne eigenen Willen – Stöße und Netze wirken auf sie) */
+    private static void scenes(Deque<Step> steps, String only, List<Scene> list, String prefix, int oz, boolean rigid) {
         steps.add(Step.hud(false));
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.command("time set 6000"));
@@ -94,9 +152,8 @@ final class CombatShowcase {
         steps.add(Step.command("weather clear"));
         int index = 0;
         boolean first = true;
-        for (Scene scene : SCENES) {
+        for (Scene scene : list) {
             int ox = 41000 + index * 120;
-            int oz = 41000;
             index++;
             if (!only.isEmpty() && !scene.name().equals(only)) {
                 continue;
@@ -122,7 +179,11 @@ final class CombatShowcase {
                     knight.snapTo(ox + 0.5 + k[0], g, oz + 0.5 + k[1], yaw, 0.0f);
                     knight.setYBodyRot(yaw);
                     knight.setYHeadRot(yaw);
-                    knight.setNoAi(true);
+                    if (rigid) {
+                        knight.setNoAi(true);
+                    } else {
+                        knight.removeFreeWill();
+                    }
                     knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
                     knight.setHealth(1000.0f);
                     knight.setPersistenceRequired();
@@ -170,6 +231,18 @@ final class CombatShowcase {
             steps.add(Step.waitTicks(10));
             steps.add(Step.server(level -> {
                 Mob m = mob[0];
+                // auch die Ritter zurück auf ihre Plätze (frei stehende hat das Monster vielleicht schon geschubst)
+                int i = 0;
+                for (Entity e : cast) {
+                    if (e instanceof SoldierEntity knight && i < scene.knights().length) {
+                        double[] k = scene.knights()[i++];
+                        float yaw = (float) Math.toDegrees(Math.atan2(-(scene.at()[0] - k[0]), scene.at()[1] - k[1]));
+                        knight.setDeltaMovement(Vec3.ZERO);
+                        knight.snapTo(ox + 0.5 + k[0], Showcase.ground, oz + 0.5 + k[1], yaw, 0.0f);
+                        knight.setYBodyRot(yaw);
+                        knight.setYHeadRot(yaw);
+                    }
+                }
                 LivingEntity target = cast.stream().filter(e -> e instanceof SoldierEntity).map(e -> (LivingEntity) e).findFirst().orElse(null);
                 if (m != null && target != null) {
                     // zurück auf den Startplatz (es ist inzwischen vielleicht ein Stück spaziert), Blick zum Ritter
@@ -192,7 +265,7 @@ final class CombatShowcase {
                 }
             }));
             steps.add(Step.waitTicks(Math.max(1, scene.shot() - 3)));
-            steps.add(Step.screenshot("combat114_" + scene.name()));
+            steps.add(Step.screenshot(prefix + scene.name()));
             steps.add(Step.waitTicks(20));
             steps.add(Step.server(level -> {
                 cast.forEach(Entity::discard);

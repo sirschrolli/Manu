@@ -5,10 +5,12 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Move;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildCaveSpider;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -17,12 +19,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.cubemob.MagmaCube;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -852,6 +856,540 @@ public final class MeleeMoves {
         @Override
         public int cooldown(RandomSource random) {
             return 160 + random.nextInt(100);
+        }
+    }
+
+    // =====================================================================================
+    // seit 1.0 Beta 8
+    // =====================================================================================
+
+    /** Liegt {@code victim} im Halbrund vor dem Monster (bis {@code degrees} Grad zur Seite, dicht davor immer)? */
+    static boolean inFront(Fight f, LivingEntity victim, double degrees) {
+        Vec3 to = victim.position().subtract(f.mob.position()).multiply(1.0, 0.0, 1.0);
+        double len = to.length();
+        return len < 0.8 || to.scale(1.0 / len).dot(f.forward()) >= Math.cos(Math.toRadians(degrees));
+    }
+
+    /** Ein Punkt auf Brusthöhe vor dem Monster, um {@code side} Grad zur Seite gedreht (positiv = nach links). */
+    static Vec3 beside(Fight f, double side, double reach, double height) {
+        Vec3 dir = Vec3.directionFromRotation(0.0f, (float) (f.yaw - side));
+        return f.mob.position().add(dir.scale(f.mob.getBbWidth() * 0.5 + reach)).add(0.0, f.mob.getBbHeight() * height, 0.0);
+    }
+
+    /** Macht jeden Schild in den Händen eines Wesens für {@code seconds} Sekunden unbrauchbar (auch wenn es ihn gerade nicht hebt). */
+    static void disableShields(Fight f, LivingEntity victim, float seconds) {
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            ItemStack stack = victim.getItemInHand(hand);
+            BlocksAttacks blocks = stack.get(DataComponents.BLOCKS_ATTACKS);
+            if (blocks != null) {
+                blocks.disable(f.level(), victim, seconds, stack);
+            }
+        }
+    }
+
+    /**
+     * Fußfeger: duckt sich tief – dann fegt es dicht über dem Boden durch das Halbrund vor sich. Wer dort steht, strauchelt
+     * und kommt eine Weile kaum vom Fleck; wer rechtzeitig hochspringt, bleibt verschont.
+     */
+    public static final class Trip extends Move {
+        public static final double RADIUS = 2.8;
+        /** So lange (Ticks) strauchelt, wen es erwischt. */
+        public static final int STUMBLE = 36;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist <= 2.8 && f.mob.onGround();
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 9;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 6;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            if (t % 2 == 0) {
+                // ein flacher Bogen aus Staub zeigt, wohin es fegt
+                for (int i = 0; i < 7; i++) {
+                    Vec3 p = beside(f, -75.0 + i * 25.0, 1.4, 0.0);
+                    f.level().sendParticles(f.dust(0.7f), p.x, p.y + 0.12, p.z, 1, 0.05, 0.0, 0.05, 0.0);
+                }
+            }
+            if (t % 3 == 0) {
+                groundDust(f, f.mob.position(), 5, f.mob.getBbWidth() * 0.4, 0.04);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            Mob mob = f.mob;
+            if (t == 0) {
+                f.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.55f);
+            }
+            if (t <= 3) {
+                // die Klinge (das Bein, die Kralle) fährt von rechts nach links knapp über den Boden
+                for (int i = 0; i < 2; i++) {
+                    Vec3 p = beside(f, -80.0 + (t * 2 + i) * 22.0, 1.3, 0.0);
+                    f.level().sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y + 0.3, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+                    groundDust(f, p, 4, 0.2, 0.08);
+                }
+            }
+            if (t == 1) {
+                for (LivingEntity victim : f.victims(mob.getBoundingBox().inflate(RADIUS, 0.6, RADIUS))) {
+                    boolean low = victim.onGround() || victim.getY() - mob.getY() < 0.45;
+                    if (!low || flat(victim.position(), mob.position()) > RADIUS + victim.getBbWidth() * 0.5 || !inFront(f, victim, 85.0)) {
+                        continue;
+                    }
+                    f.strike(victim, 0.7f, 0.0, 2.0f);
+                    stumble(f, victim);
+                }
+            }
+            return t < 5;
+        }
+
+        /** Strauchelt: fast kein Schritt, und wer gerade springt, kommt zu Boden. */
+        static void stumble(Fight f, LivingEntity victim) {
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STUMBLE, 3, false, true), f.mob);
+            Vec3 v = victim.getDeltaMovement();
+            victim.setDeltaMovement(v.x * 0.2, Math.min(v.y, -0.15), v.z * 0.2);
+            victim.needsSync = true;
+            groundDust(f, victim.position(), 14, 0.3, 0.12);
+            f.level().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 0.3, victim.getZ(), 8, 0.25, 0.1, 0.25, 0.15);
+            f.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 0.7f);
+            f.sound(SoundEvents.PLAYER_SMALL_FALL, 1.0f, 0.8f);
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 8;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 140 + random.nextInt(80);
+        }
+    }
+
+    /** Rückhand: holt quer vor der Brust aus – dann ein Schlag mit dem Handrücken, der das Ziel weit fortschleudert. */
+    public static final class Backhand extends Move {
+        public static final double RANGE = 3.0;
+        /** So weit (Wucht) fliegt, wen es trifft. */
+        public static final double FLING = 1.8;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist <= 2.9;
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 12;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 8;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            if (t % 2 == 0) {
+                // die Faust (Pranke, Klinge) liegt auf der anderen Schulter
+                Vec3 fist = beside(f, 75.0, 0.1, 0.72);
+                f.level().sendParticles(f.dust(0.8f), fist.x, fist.y, fist.z, 2, 0.12, 0.12, 0.12, 0.0);
+            }
+            if (t == this.windup(f) - 3) {
+                f.sound(SoundEvents.PLAYER_ATTACK_WEAK, 0.8f, 0.6f);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            Mob mob = f.mob;
+            if (t <= 2) {
+                // der Schlag fährt quer vor ihm von links nach rechts
+                for (int i = 0; i < 2; i++) {
+                    Vec3 p = beside(f, 70.0 - (t * 2 + i) * 30.0, 1.2, 0.6);
+                    f.level().sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+                }
+            }
+            if (t == 1) {
+                f.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.6f);
+                for (LivingEntity victim : f.victims(mob.getBoundingBox().inflate(RANGE, 0.8, RANGE))) {
+                    if (flat(victim.position(), mob.position()) > RANGE + victim.getBbWidth() * 0.5 || !inFront(f, victim, 75.0)) {
+                        continue;
+                    }
+                    if (f.strike(victim, 1.0f, 0.0, 3.0f)) {
+                        f.knock(victim, FLING, 0.38);
+                        Vec3 c = victim.position().add(0.0, victim.getBbHeight() * 0.55, 0.0);
+                        f.level().sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 14, 0.3, 0.3, 0.3, 0.35);
+                        f.level().sendParticles(ParticleTypes.POOF, c.x, c.y, c.z, 6, 0.2, 0.2, 0.2, 0.05);
+                        f.sound(SoundEvents.GOAT_RAM_IMPACT, 0.8f, 1.25f);
+                    }
+                }
+            }
+            return t < 3;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 12;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 170 + random.nextInt(100);
+        }
+    }
+
+    /** Kopfstoß: scharrt kurz und senkt den Kopf – ein kurzer Satz nach vorn; wen es trifft, der taumelt benommen. */
+    public static final class Headbutt extends Move {
+        public static final int RUN = 8;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            LivingEntity t = f.target;
+            return dist >= 1.2 && dist <= 5.5 && f.mob.onGround() && Math.abs(t.getY() - f.mob.getY()) < 1.5 && sees(f, t);
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 13;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 9;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            if (t % 3 == 0) {
+                Vec3 back = f.mob.position().subtract(f.forward().scale(f.mob.getBbWidth() * 0.5));
+                groundDust(f, back, 8, 0.2, 0.1);
+            }
+            if (t == 9) {
+                if (!f.family.own()) {
+                    f.sound(SoundEvents.GOAT_PREPARE_RAM, 0.9f, 0.8f);
+                }
+                f.particles(f.dust(1.1f), f.mob.getEyePosition(), 8, 0.2, 0.0);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            Mob mob = f.mob;
+            Vec3 dir = f.forward();
+            Vec3 v = mob.getDeltaMovement();
+            mob.setDeltaMovement(dir.x * 0.7, v.y, dir.z * 0.7);
+            mob.setYRot(f.yaw);
+            mob.setYBodyRot(f.yaw);
+            mob.setYHeadRot(f.yaw);
+            if (t % 2 == 0) {
+                groundDust(f, mob.position(), 5, 0.25, 0.06);
+            }
+            for (LivingEntity victim : f.victims(mob.getBoundingBox().inflate(0.5))) {
+                if (f.strike(victim, 1.1f, 0.6, 3.0f)) {
+                    daze(f, victim);
+                    return false;
+                }
+            }
+            return !(t > 1 && mob.horizontalCollision) && t < RUN;
+        }
+
+        /** Benommen: der Blick schwimmt, die Beine sind schwer; über dem Kopf kreisen Funken. */
+        static void daze(Fight f, LivingEntity victim) {
+            victim.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 80, 0, false, true), f.mob);
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1, false, true), f.mob);
+            double top = victim.getY() + victim.getBbHeight() + 0.25;
+            for (int i = 0; i < 8; i++) {
+                double a = Mth.TWO_PI * i / 8.0;
+                f.level().sendParticles(new DustParticleOptions(0xFFE36A, 0.9f), victim.getX() + Math.cos(a) * 0.45, top,
+                        victim.getZ() + Math.sin(a) * 0.45, 1, 0.0, 0.0, 0.0, 0.0);
+            }
+            f.level().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + victim.getBbHeight() * 0.7, victim.getZ(), 12, 0.25, 0.25,
+                    0.25, 0.3);
+            f.sound(SoundEvents.GOAT_RAM_IMPACT, 1.0f, 0.9f);
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 10;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 160 + random.nextInt(90);
+        }
+    }
+
+    /**
+     * Entwaffnen: zielt mit einem harten Hieb auf die Waffenhand – danach sind die Schläge des Ziels eine Weile kraftlos,
+     * und ein Schild in seiner Hand ist für Sekunden unbrauchbar.
+     */
+    public static final class Disarm extends Move {
+        /** So lange (Ticks) sind die Schläge kraftlos. */
+        public static final int WEAK = 70;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist <= 2.6;
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 10;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 7;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            if (t % 2 == 0) {
+                Vec3 hand = beside(f, -35.0, 0.1, 1.05);
+                f.level().sendParticles(ParticleTypes.CRIT, hand.x, hand.y, hand.z, 1, 0.08, 0.08, 0.08, 0.02);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            Mob mob = f.mob;
+            LivingEntity victim = f.target;
+            if (victim == null || mob.distanceTo(victim) > 3.2) {
+                f.sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.8f, 0.8f);
+                return false;
+            }
+            disableShields(f, victim, 5.0f);
+            f.strike(victim, 0.8f, 0.3, 2.5f);
+            victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAK, 1, false, true), mob);
+            ItemStack weapon = victim.getMainHandItem();
+            Vec3 hand = victim.position().add(0.0, victim.getBbHeight() * 0.55, 0.0);
+            if (!weapon.isEmpty()) {
+                f.level().sendParticles(new ItemParticleOption(ParticleTypes.ITEM, weapon.getItem()), hand.x, hand.y, hand.z, 20, 0.25, 0.2, 0.25,
+                        0.2);
+            }
+            f.level().sendParticles(ParticleTypes.SWEEP_ATTACK, hand.x, hand.y, hand.z, 1, 0.0, 0.0, 0.0, 0.0);
+            f.level().sendParticles(ParticleTypes.CRIT, hand.x, hand.y, hand.z, 14, 0.25, 0.25, 0.25, 0.3);
+            f.level().sendParticles(ParticleTypes.ENCHANTED_HIT, hand.x, hand.y, hand.z, 8, 0.2, 0.2, 0.2, 0.15);
+            f.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0f, 1.1f);
+            f.sound(SoundEvents.ITEM_BREAK, 0.6f, 1.5f);
+            return false;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 8;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 180 + random.nextInt(100);
+        }
+    }
+
+    /**
+     * Lebensraub: packt zu und zehrt – ein roter Strom fließt vom Ziel zum Monster, und was der Treffer nahm, heilt es
+     * (höchstens ein Viertel seines Lebens).
+     */
+    public static final class Leech extends Move {
+        /** Höchstens so viel seines Lebens (Anteil) heilt ein Lebensraub. */
+        public static final float MAX_HEAL = 0.25f;
+        /** So lange (Ticks) fließt der Strom. */
+        public static final int FLOW = 8;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist <= 2.5;
+        }
+
+        @Override
+        public float weight(Fight f, double dist) {
+            return 0.6f + 2.0f * (1.0f - f.mob.getHealth() / f.mob.getMaxHealth());
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 10;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+            f.sound(SoundEvents.WARDEN_HEARTBEAT, 0.9f, 1.3f);
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            if (t % 2 == 0) {
+                Vec3 hands = beside(f, 0.0, 0.3, 0.6);
+                f.level().sendParticles(new DustParticleOptions(0x8A0E1E, 0.9f), hands.x, hands.y, hands.z, 2, 0.2, 0.15, 0.2, 0.0);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            Mob mob = f.mob;
+            if (t == 0) {
+                LivingEntity victim = f.target;
+                if (victim == null || mob.distanceTo(victim) > 3.2) {
+                    f.sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.8f, 0.8f);
+                    return false;
+                }
+                float before = victim.getHealth() + victim.getAbsorptionAmount();
+                boolean hurt = f.strike(victim, 1.0f, 0.1, 3.0f);
+                float dealt = before - Math.max(0.0f, victim.getHealth()) - victim.getAbsorptionAmount();
+                if (!hurt || dealt <= 0.0f) {
+                    return false;
+                }
+                f.d = Math.min(dealt, mob.getMaxHealth() * MAX_HEAL);
+                f.held = victim;
+                f.sound(SoundEvents.SOUL_ESCAPE, 1.2f, 0.6f);
+                return true;
+            }
+            if (!(f.held instanceof LivingEntity victim)) {
+                return false;
+            }
+            // der Strom: ein Faden und ein Schwall, der vom Ziel zum Monster wandert
+            Vec3 from = victim.position().add(0.0, victim.getBbHeight() * 0.55, 0.0);
+            Vec3 to = mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0);
+            Vec3 d = to.subtract(from);
+            ServerLevel level = f.level();
+            for (double s = 0.0; s <= 1.0; s += 0.2) {
+                Vec3 p = from.add(d.scale(s));
+                level.sendParticles(new DustParticleOptions(0x6E0A16, 0.6f), p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
+            }
+            double head = Math.min(1.0, t / (double) FLOW);
+            for (double s = Math.max(0.0, head - 0.25); s <= head; s += 0.06) {
+                Vec3 p = from.add(d.scale(s)).add(0.0, Math.sin(s * Math.PI) * 0.25, 0.0);
+                level.sendParticles(new DustParticleOptions(0xD0142A, 1.1f), p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
+            }
+            if (t >= FLOW) {
+                mob.heal((float) f.d);
+                level.sendParticles(ParticleTypes.HEART, to.x, mob.getY() + mob.getBbHeight() + 0.3, to.z, 2, 0.3, 0.1, 0.3, 0.0);
+                level.sendParticles(new DustParticleOptions(0xD0142A, 1.3f), to.x, to.y, to.z, 14, mob.getBbWidth() * 0.4,
+                        mob.getBbHeight() * 0.3, mob.getBbWidth() * 0.4, 0.0);
+                f.sound(SoundEvents.WITCH_DRINK, 0.8f, 0.6f);
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 10;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 180 + random.nextInt(100);
+        }
+    }
+
+    /**
+     * Rüstungsbrecher: hebt die Waffe hoch über den Kopf – ein Hieb von oben, der den Panzer zerbeult (eine Weile hält die
+     * Rüstung weniger ab) und einen erhobenen Schild bricht.
+     */
+    public static final class Sunder extends Move {
+        /** So lange (Ticks) bleibt die Rüstung zerbeult. */
+        public static final int DENT = 140;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist <= 2.8 && f.mob.onGround();
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 15;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 10;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+            f.sound(SoundEvents.ARMOR_EQUIP_IRON, 0.8f, 0.6f);
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            Mob mob = f.mob;
+            if (t % 2 == 0) {
+                Vec3 up = mob.position().add(f.forward().scale(-0.2)).add(0.0, mob.getBbHeight() + 0.35, 0.0);
+                f.level().sendParticles(ParticleTypes.CRIT, up.x, up.y, up.z, 2, 0.15, 0.1, 0.15, 0.05);
+            }
+            if (t >= 10) {
+                // wohin es schlägt: ein kleiner Ring aus Funken
+                ring(f, Slam.impact(f), 0.9, 10, new DustParticleOptions(0xC8D0E0, 0.8f));
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            Mob mob = f.mob;
+            LivingEntity victim = f.target;
+            Vec3 at = Slam.impact(f);
+            groundDust(f, at, 16, 0.4, 0.15);
+            f.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0f, 0.7f);
+            if (victim == null || mob.distanceTo(victim) > 3.4 || !inFront(f, victim, 70.0)) {
+                return false;
+            }
+            breakShield(f, victim, 5.0f);
+            if (f.strike(victim, 1.25f, 0.4, 4.0f)) {
+                victim.addEffect(new MobEffectInstance(ModEffects.DENTED_ARMOR, DENT, 0, false, true), mob);
+                Vec3 c = victim.position().add(0.0, victim.getBbHeight() * 0.6, 0.0);
+                ItemStack chest = victim.getItemBySlot(EquipmentSlot.CHEST);
+                if (!chest.isEmpty()) {
+                    f.level().sendParticles(new ItemParticleOption(ParticleTypes.ITEM, chest.getItem()), c.x, c.y, c.z, 12, 0.25, 0.25, 0.25, 0.12);
+                }
+                f.level().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState()), c.x, c.y, c.z, 14,
+                        0.25, 0.3, 0.25, 0.1);
+                f.level().sendParticles(ParticleTypes.ENCHANTED_HIT, c.x, c.y, c.z, 10, 0.3, 0.3, 0.3, 0.2);
+                f.sound(SoundEvents.ANVIL_LAND, 0.35f, 1.7f);
+                f.sound(SoundEvents.ITEM_BREAK, 0.7f, 0.8f);
+            }
+            return false;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 14;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 190 + random.nextInt(100);
         }
     }
 }

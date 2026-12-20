@@ -79,7 +79,33 @@ public enum MoveKind implements StringRepresentable {
     /** Ein gellender Schrei: schwach und langsam (Nachtmahr). */
     SCREECH("Schreckensschrei", false, false, Pose.NONE, SpecialMoves.Screech::new),
     /** Eine Rauchwolke hüllt das Ziel ein (Rauchqualle). */
-    SMOKE("Rauchschwall", false, false, Pose.NONE, SpecialMoves.Smoke::new);
+    SMOKE("Rauchschwall", false, false, Pose.NONE, SpecialMoves.Smoke::new),
+
+    // ---- seit 1.0 Beta 8: zwölf neue (und jedes Monster beherrscht nur noch einen besonderen Angriff)
+    /** Duckt sich und fegt dicht über dem Boden – wen es erwischt, der strauchelt. */
+    TRIP("Fußfeger", true, true, Pose.CROUCH, MeleeMoves.Trip::new),
+    /** Holt quer vor der Brust aus – ein Schlag mit dem Handrücken, der das Ziel weit fortschleudert. */
+    BACKHAND("Rückhand", true, true, Pose.THROW, MeleeMoves.Backhand::new),
+    /** Scharrt und rammt den Kopf vor – das Ziel taumelt benommen. */
+    HEADBUTT("Kopfstoß", true, true, Pose.TREMBLE, MeleeMoves.Headbutt::new),
+    /** Ein Hieb gegen die Waffenhand: Die Schläge des Ziels sind eine Weile kraftlos, ein Schild ist gebrochen. */
+    DISARM("Entwaffnen", true, true, Pose.RAISE, MeleeMoves.Disarm::new),
+    /** Packt zu und zehrt – was der Treffer nimmt, heilt das Monster. */
+    LEECH("Lebensraub", true, true, Pose.GRAB, MeleeMoves.Leech::new),
+    /** Ein Hieb von oben, der Rüstung zerbeult und Schilde bricht. */
+    SUNDER("Rüstungsbrecher", true, true, Pose.RAISE, MeleeMoves.Sunder::new),
+    /** Stampft auf – ein Riss läuft über den Boden auf das Ziel zu, Felsspitzen brechen hervor. */
+    QUAKE("Erdstoß", true, true, Pose.RAISE, SpecialMoves.Quake::new),
+    /** Atmet eisige Luft in einem Kegel aus – wer darin steht, erstarrt langsam. */
+    FROST_BREATH("Frostatem", true, true, Pose.REAR, SpecialMoves.FrostBreath::new),
+    /** Schleudert ein Wurfnetz – wen es trifft, der steckt fest, bis er es zerreißt. */
+    NET("Netzwurf", true, true, Pose.THROW, RangedMoves.Net::new),
+    /** Holt weit aus und schleudert einen Wurfspeer – schnell, gerade und hart. */
+    SPEAR("Speerwurf", true, true, Pose.THROW, RangedMoves.Spear::new),
+    /** Fünf Splitter auf einmal in einem weiten Fächer. */
+    SHARDS("Splitterfächer", true, true, Pose.THROW, RangedMoves.Shards::new),
+    /** Ein knisternder Kreis unter dem Ziel – dann fährt ein Blitz herab. */
+    LIGHTNING("Blitzschlag", false, false, Pose.RAISE, SpecialMoves.Lightning::new);
 
     public static final Codec<MoveKind> CODEC = StringRepresentable.fromEnum(MoveKind::values);
 

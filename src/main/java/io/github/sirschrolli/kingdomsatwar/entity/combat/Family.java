@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.combat;
 
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.AIMED;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.AMBUSH;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BACKHAND;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BACKSTEP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BARRAGE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BASH;
@@ -9,23 +10,36 @@ import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BITE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BLINK;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BURST;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.CHARGE;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.CIRCLE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.CURSE;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.DISARM;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FANGS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FEINT;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FIRE_RING;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FROST_BREATH;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FUSE_LEAP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GRAB;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GUARD;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.HEADBUTT;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LEECH;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LIGHTNING;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LUNGE;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.NET;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.PILLAR;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.QUAKE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.ROAR;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SCREECH;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SHARDS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SKITTER;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SLAM;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SMOKE;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPEAR;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPIT;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPORES;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SUNDER;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SWEEP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.THROW;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.TRIP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.VINE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.VOLLEY;
 
@@ -80,48 +94,49 @@ import net.minecraft.world.item.CrossbowItem;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Monsterfamilien und ihre besonderen Angriffe. Jedes einzelne Monster beherrscht nur einen Teil davon (zwischen
- * {@link #min()} und {@link #max()}), dazu was sein Temperament mitbringt – so kämpft kaum eines wie das andere.
+ * Die Monsterfamilien und ihre besonderen Angriffe. Seit 1.0 Beta 8 beherrscht jedes einzelne Monster genau einen davon
+ * (zufällig, siehe {@link Style}) – dafür hat jede Familie viele zur Auswahl, so kämpft kaum eines wie das andere.
  */
 public enum Family {
     /** Wiedergänger, Mumien, Wasserleichen, untote Dorfbewohner, Moderborstlinge. */
-    UNTOTE(0x7A9A4A, Kind.MELEE, 2, 3, List.of(LUNGE, GRAB, SLAM, THROW, ROAR)),
+    UNTOTE(0x7A9A4A, Kind.MELEE, List.of(LUNGE, GRAB, SLAM, THROW, ROAR, TRIP, LEECH, DISARM)),
     /** Gerippe, Frost-, Moor- und Dörrgebeine – Bogenschützen. */
-    GEBEINE(0xE8E2D0, Kind.RANGED, 2, 3, List.of(VOLLEY, AIMED, BACKSTEP, BASH)),
+    GEBEINE(0xE8E2D0, Kind.RANGED, List.of(VOLLEY, AIMED, BACKSTEP, BASH, SPEAR)),
     /** Brandgebeine – Schwertkämpfer der Festungen. */
-    BRANDGEBEIN(0xFF7A1A, Kind.MELEE, 2, 3, List.of(SWEEP, LUNGE, SLAM, THROW)),
-    SPINNE(0xB02020, Kind.MELEE, 2, 3, List.of(SPIT, LUNGE, BITE, SKITTER)),
-    KRIECHER(0x6FBF3F, Kind.OTHER, 2, 3, List.of(FEINT, FUSE_LEAP, SPORES, VINE)),
-    HEXE(0x9B4FC8, Kind.RANGED, 2, 3, List.of(BARRAGE, CURSE, BLINK)),
-    PLUENDERER(0x8B5A2B, Kind.RANGED, 2, 3, List.of(VOLLEY, AIMED, BACKSTEP)),
-    DIENER(0x5B6B6B, Kind.MELEE, 2, 3, List.of(SWEEP, CHARGE, SLAM, ROAR)),
-    BESCHWOERER(0x6A5ACD, Kind.OVERLAY, 1, 2, List.of(FANGS, BLINK)),
-    GAUKLER(0x3A7BD5, Kind.RANGED, 1, 2, List.of(VOLLEY, BLINK)),
-    VERWUESTER(0x4A4A4A, Kind.MELEE, 2, 3, List.of(CHARGE, SLAM, ROAR)),
-    SCHLEIM(0x7ACC5A, Kind.OTHER, 1, 2, List.of(BURST, SPIT)),
-    LEERWANDLER(0xA050F0, Kind.MELEE, 1, 2, List.of(AMBUSH, THROW)),
+    BRANDGEBEIN(0xFF7A1A, Kind.MELEE, List.of(SWEEP, LUNGE, SLAM, THROW, DISARM, SUNDER, SPEAR)),
+    SPINNE(0xB02020, Kind.MELEE, List.of(SPIT, LUNGE, BITE, SKITTER, LEECH)),
+    KRIECHER(0x6FBF3F, Kind.OTHER, List.of(FEINT, FUSE_LEAP, SPORES, VINE)),
+    HEXE(0x9B4FC8, Kind.RANGED, List.of(BARRAGE, CURSE, BLINK, LIGHTNING)),
+    PLUENDERER(0x8B5A2B, Kind.RANGED, List.of(VOLLEY, AIMED, BACKSTEP, NET, SPEAR)),
+    DIENER(0x5B6B6B, Kind.MELEE, List.of(SWEEP, CHARGE, SLAM, ROAR, DISARM, SUNDER, BACKHAND, GUARD)),
+    BESCHWOERER(0x6A5ACD, Kind.OVERLAY, List.of(FANGS, BLINK, LIGHTNING, SHARDS)),
+    GAUKLER(0x3A7BD5, Kind.RANGED, List.of(VOLLEY, BLINK, NET, LIGHTNING)),
+    VERWUESTER(0x4A4A4A, Kind.MELEE, List.of(CHARGE, SLAM, ROAR, QUAKE, BACKHAND, HEADBUTT)),
+    SCHLEIM(0x7ACC5A, Kind.OTHER, List.of(BURST, SPIT, LEECH, SHARDS)),
+    LEERWANDLER(0xA050F0, Kind.MELEE, List.of(AMBUSH, THROW, LEECH, SHARDS)),
     /** Borstlinge: mit Armbrust oder Schwert – je nachdem, was sie tragen. */
-    BORSTLING(0xC9A227, Kind.BRAIN, 2, 3, List.of(SWEEP, LUNGE, ROAR)),
-    HUENE(0xB08D57, Kind.BRAIN, 2, 3, List.of(CHARGE, SLAM, SWEEP, ROAR)),
-    KEILER(0xA0522D, Kind.BRAIN, 2, 3, List.of(CHARGE, SLAM, ROAR)),
-    GLUTGEIST(0xFFB000, Kind.OVERLAY, 2, 3, List.of(FIRE_RING, PILLAR, VOLLEY)),
-    QUALLE(0x8A8A8A, Kind.OVERLAY, 1, 2, List.of(VOLLEY, SMOKE)),
-    NACHTMAHR(0x4B3F8C, Kind.OVERLAY, 1, 1, List.of(SCREECH)),
-    // ---- eigene Monster (sie haben schon ihre eigenen Angriffe; dazu kommt je ein wenig)
-    WERWOLF(0x6B5B4B, Kind.MELEE, 1, 2, List.of(SWEEP, GRAB)),
-    MOORSCHLURFER(0x4B5B2B, Kind.MELEE, 1, 1, List.of(SLAM)),
-    RISSJAEGER(0x9A40E0, Kind.MELEE, 1, 1, List.of(LUNGE)),
-    HOEHLENTROLL(0x7A7A6A, Kind.MELEE, 2, 3, List.of(SLAM, SWEEP, THROW)),
-    LINDWURM(0x4A8A3A, Kind.MELEE, 1, 2, List.of(LUNGE, BITE, SWEEP)),
-    DORNENWICHT(0x5A7A2A, Kind.MELEE, 1, 2, List.of(SWEEP, GRAB)),
-    SCHATTENPIRSCHER(0x3A2A5A, Kind.MELEE, 1, 2, List.of(LUNGE, BLINK)),
-    KRISTALLKRABBLER(0x9AD0FF, Kind.MELEE, 1, 2, List.of(SKITTER, BITE)),
-    SPLITTERWAECHTER(0xB070FF, Kind.MELEE, 1, 2, List.of(SLAM, SWEEP)),
-    ZERRLING(0xC040C0, Kind.MELEE, 1, 2, List.of(BLINK, LUNGE)),
-    BANDIT(0x8B3A2B, Kind.MELEE, 2, 2, List.of(SWEEP, LUNGE, ROAR)),
-    NACHTWIDDER(0x3A3A6A, Kind.MELEE, 0, 0, List.of()),
-    SEELENREIHER(0x40C0C0, Kind.OVERLAY, 0, 0, List.of()),
-    ASCHENGEIST(0x40B0C0, Kind.OVERLAY, 0, 0, List.of());
+    BORSTLING(0xC9A227, Kind.BRAIN, List.of(SWEEP, LUNGE, ROAR, TRIP, DISARM)),
+    HUENE(0xB08D57, Kind.BRAIN, List.of(CHARGE, SLAM, SWEEP, ROAR, QUAKE, BACKHAND, SUNDER)),
+    KEILER(0xA0522D, Kind.BRAIN, List.of(CHARGE, SLAM, ROAR, HEADBUTT, QUAKE)),
+    GLUTGEIST(0xFFB000, Kind.OVERLAY, List.of(FIRE_RING, PILLAR, VOLLEY, SHARDS)),
+    QUALLE(0x8A8A8A, Kind.OVERLAY, List.of(VOLLEY, SMOKE, LIGHTNING, SHARDS)),
+    NACHTMAHR(0x4B3F8C, Kind.OVERLAY, List.of(SCREECH, LIGHTNING, FROST_BREATH, SHARDS)),
+    // ---- eigene Monster (sie haben schon ihre eigenen Angriffe; dazu kommt einer aus dieser Auswahl)
+    WERWOLF(0x6B5B4B, Kind.MELEE, List.of(SWEEP, GRAB, LEECH, BACKHAND, CIRCLE)),
+    MOORSCHLURFER(0x4B5B2B, Kind.MELEE, List.of(SLAM, QUAKE, BACKHAND, GRAB)),
+    RISSJAEGER(0x9A40E0, Kind.MELEE, List.of(LUNGE, HEADBUTT, CIRCLE, BITE)),
+    HOEHLENTROLL(0x7A7A6A, Kind.MELEE, List.of(SLAM, SWEEP, THROW, QUAKE, BACKHAND)),
+    LINDWURM(0x4A8A3A, Kind.MELEE, List.of(LUNGE, BITE, SWEEP, CIRCLE)),
+    DORNENWICHT(0x5A7A2A, Kind.MELEE, List.of(SWEEP, GRAB, TRIP, DISARM)),
+    SCHATTENPIRSCHER(0x3A2A5A, Kind.MELEE, List.of(LUNGE, BLINK, LEECH, AMBUSH)),
+    KRISTALLKRABBLER(0x9AD0FF, Kind.MELEE, List.of(SKITTER, BITE, SHARDS, FROST_BREATH)),
+    SPLITTERWAECHTER(0xB070FF, Kind.MELEE, List.of(SLAM, SWEEP, SHARDS, QUAKE)),
+    ZERRLING(0xC040C0, Kind.MELEE, List.of(BLINK, LUNGE, SHARDS, LEECH)),
+    BANDIT(0x8B3A2B, Kind.MELEE, List.of(SWEEP, LUNGE, ROAR, TRIP, DISARM, NET, GUARD)),
+    /** Nachtwidder, Seelenreiher und Aschengeist haben schon mehrere eigene Angriffe – sie bleiben, wie sie sind. */
+    NACHTWIDDER(0x3A3A6A, Kind.MELEE, List.of()),
+    SEELENREIHER(0x40C0C0, Kind.OVERLAY, List.of()),
+    ASCHENGEIST(0x40B0C0, Kind.OVERLAY, List.of());
 
     /** Grundart: Nahkämpfer, Schütze, Gehirn-KI (Borstlinge, Keiler), nur nebenher (Flieger, Zauberer) oder Eigenes. */
     public enum Kind {
@@ -130,15 +145,11 @@ public enum Family {
 
     private final int color;
     private final Kind kind;
-    private final int min;
-    private final int max;
     private final List<MoveKind> pool;
 
-    Family(int color, Kind kind, int min, int max, List<MoveKind> pool) {
+    Family(int color, Kind kind, List<MoveKind> pool) {
         this.color = color;
         this.kind = kind;
-        this.min = min;
-        this.max = max;
         this.pool = pool;
     }
 
@@ -148,14 +159,6 @@ public enum Family {
 
     public Kind kind() {
         return this.kind;
-    }
-
-    public int min() {
-        return this.min;
-    }
-
-    public int max() {
-        return this.max;
     }
 
     /** Kämpft die Familie aus der Nähe (dann kann sie umkreisen und sich decken)? */
@@ -187,11 +190,17 @@ public enum Family {
 
     /** Die Angriffe, aus denen gewählt wird (Borstlinge und Banditen mit Fernwaffe schießen statt zu schlagen). */
     public List<MoveKind> pool(boolean ranged) {
-        if (ranged && (this == BORSTLING || this == BANDIT)) {
-            return List.of(VOLLEY, AIMED, this == BORSTLING ? ROAR : BACKSTEP);
+        if (ranged && this == BORSTLING) {
+            return RANGED_BORSTLING;
+        }
+        if (ranged && this == BANDIT) {
+            return RANGED_BANDIT;
         }
         return this.pool;
     }
+
+    private static final List<MoveKind> RANGED_BORSTLING = List.of(VOLLEY, AIMED, ROAR, SPEAR);
+    private static final List<MoveKind> RANGED_BANDIT = List.of(VOLLEY, AIMED, BACKSTEP, NET);
 
     /** Die Familie eines Monsters oder null (Bosse, Begleiter der Bosse, Reittiere und was zu eigen ist, bleiben, wie sie sind). */
     public static @Nullable Family of(Mob mob) {

@@ -282,6 +282,8 @@ final class Showcase {
                         AttackShowcase.attacks(steps, scene.substring(11));
                     } else if (scene.startsWith("combat114_")) {
                         CombatShowcase.combat(steps, scene.substring(10));
+                    } else if (scene.equals("kampf8") || scene.startsWith("kampf8_")) {
+                        CombatShowcase.beta8(steps, scene.equals("kampf8") ? "" : scene.substring(7));
                     } else if (scene.startsWith("fury114_")) {
                         FuryShowcase.fury(steps, scene.substring(8));
                     } else if (scene.startsWith("miniboss115_")) {

@@ -252,7 +252,7 @@ public final class CombatPoses {
         float w = ease(p.windup());
         float a = p.act();
         switch (p.kind()) {
-            case SLAM -> {
+            case SLAM, SUNDER, QUAKE -> {
                 if (a < 0.0f) {
                     set(right, w, -2.9f, -0.2f, 0.2f);
                     set(left, w, -2.9f, 0.2f, -0.2f);
@@ -266,7 +266,36 @@ public final class CombatPoses {
             case BASH -> {
                 set(right, a < 0.0f ? w : 1.0f, a < 0.0f ? -2.4f : -0.9f, 0.3f, 0.0f);
             }
-            case GRAB -> {
+            case DISARM -> {
+                // ein Hieb von schräg oben gegen die Waffenhand
+                if (a < 0.0f) {
+                    set(right, w, -2.6f, -0.3f, 0.15f);
+                } else {
+                    set(right, 1.0f, Mth.lerp(decay(a, 6.0f), -0.7f, -2.0f), -0.45f, 0.0f);
+                }
+            }
+            case TRIP -> {
+                // tief unten von rechts nach links
+                if (a < 0.0f) {
+                    set(right, w, 0.55f, 0.5f, 0.6f);
+                } else {
+                    float k = Mth.clamp(a / 4.0f, 0.0f, 1.0f);
+                    set(right, 1.0f, Mth.lerp(k, 0.55f, -0.5f), Mth.lerp(k, 0.5f, -0.9f), Mth.lerp(k, 0.6f, 0.2f));
+                }
+            }
+            case BACKHAND -> {
+                // quer vor der Brust ausgeholt – dann mit dem Handrücken nach außen
+                if (a < 0.0f) {
+                    set(right, w, -1.35f, -0.95f, 0.0f);
+                    set(left, w * 0.5f, -0.4f, 0.0f, -0.2f);
+                } else {
+                    float k = Mth.clamp(a / 3.0f, 0.0f, 1.0f);
+                    float back = decay(a - 3.0f, 8.0f);
+                    float weight = a < 3.0f ? 1.0f : back;
+                    set(right, weight, -1.3f, Mth.lerp(k, -0.95f, 1.05f), Mth.lerp(k, 0.0f, 0.35f));
+                }
+            }
+            case GRAB, LEECH -> {
                 if (a < 0.0f) {
                     set(right, w, -1.55f, -0.55f, 0.0f);
                     set(left, w, -1.55f, 0.55f, 0.0f);
@@ -286,7 +315,28 @@ public final class CombatPoses {
                 set(left, k, 0.35f, 0.0f, -1.05f);
                 head.xRot = Mth.lerp(k, head.xRot, -0.6f);
             }
-            case THROW, BARRAGE -> {
+            case LIGHTNING -> {
+                // ein Arm zum Himmel, bis der Blitz einschlägt
+                int delay = io.github.sirschrolli.kingdomsatwar.entity.combat.moves.SpecialMoves.Lightning.DELAY;
+                float k = a < 0.0f ? w : a < delay ? 1.0f : decay(a - delay, 6.0f);
+                set(right, k, -2.95f, 0.1f, 0.25f);
+                set(left, k * 0.6f, -0.6f, 0.0f, -0.3f);
+                head.xRot = Mth.lerp(k, head.xRot, -0.35f);
+            }
+            case FROST_BREATH -> {
+                // Kopf in den Nacken, die Arme gespreizt – dann der Atem nach vorn
+                if (a < 0.0f) {
+                    set(right, w, 0.3f, 0.0f, 0.8f);
+                    set(left, w, 0.3f, 0.0f, -0.8f);
+                    head.xRot = Mth.lerp(w, head.xRot, -0.7f);
+                } else {
+                    float k = decay(a, 18.0f);
+                    set(right, k, -0.4f, 0.0f, 0.5f);
+                    set(left, k, -0.4f, 0.0f, -0.5f);
+                    head.xRot = Mth.lerp(k, head.xRot, 0.2f);
+                }
+            }
+            case THROW, BARRAGE, NET, SPEAR, SHARDS -> {
                 if (a < 0.0f) {
                     set(right, w, -2.7f, 0.3f, 0.2f);
                 } else {
@@ -308,7 +358,7 @@ public final class CombatPoses {
                     set(left, Math.min(1.0f, k * 2.0f), -1.7f, 0.1f, 0.0f);
                 }
             }
-            case CHARGE -> {
+            case CHARGE, HEADBUTT -> {
                 float k = a < 0.0f ? w : 1.0f;
                 set(right, k, 0.75f, 0.0f, 0.2f);
                 set(left, k, 0.75f, 0.0f, -0.2f);

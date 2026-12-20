@@ -2839,3 +2839,65 @@ Punkten (mit Hinweis) und 1000 mit allen 200.
 
 **Prüfung:** alle 1215 Tests auf Anhieb, check20 13 wie bisher, 321 eigene Fortschritte in der JAR, Server bereit nach 5,7 s,
 Lautheit: nichts anzugleichen.
+
+## Ein Angriff, viele Arten (1.0 Beta 8)
+
+**Gewünscht:** „Ich möchte, dass die Mobs noch mehr unterschiedliche Angriffe haben – aber immer nur einen.“ Auf Nachfrage: jedes
+Monster genau einen, etwa zwölf neue Arten, und das Temperament bringt keinen zweiten mehr mit.
+
+**Genau einer** (`entity/combat`): `Style.roll` würfelt das Temperament und genau einen Angriff aus `Family.pool(ranged)` (leer bei
+Nachtwidder, Seelenreiher und Aschengeist, die ihre eigenen Angriffe haben); Umkreisen (Lauernd), Deckung (Zäh) und Kampfschrei
+(Anführer) kommen nicht mehr vom Temperament – sie sind gewöhnliche Angriffe in den Auswahlen (Umkreisen: Werwolf, Rissjäger,
+Lindwurm; Deckung: Schlächter, Bandit; Kampfschrei wie bisher). `Family` hat kein `min`/`max` mehr; jede Auswahl hat vier bis acht
+Angriffe (Borstling und Bandit mit Armbrust eigene: Salve, Zielschuss, Kampfschrei/Rückzugssprung, Speerwurf/Netzwurf).
+**Alte Spielstände:** `Style.settled` macht beim Anhängen (`Combat.attach`) aus einem gespeicherten Stil mit mehreren oder fremden
+Angriffen einen mit genau einem passenden (einer der bisherigen, sonst ausgewürfelt; Temperament und Tempo bleiben) und speichert ihn.
+`Combat.setStyle` (Tests, Vorführungen) bleibt frei.
+
+**Zwölf neue Angriffe** (an `MoveKind` angehängt – die Nummer geht übers Netz –, 43 insgesamt):
+
+| Angriff | Klasse | Haltung | Wesentliches |
+|---|---|---|---|
+| Fußfeger `TRIP` | `MeleeMoves.Trip` | ducken | Vorwarnung 9: flacher Staubbogen; trifft im Halbrund (±85°, 2,8 Blöcke) nur, wer am Boden ist (Sprung hilft); 0,7-facher Hieb, Langsamkeit IV 36 Ticks, nach unten |
+| Rückhand `BACKHAND` | `MeleeMoves.Backhand` | werfen (Drehung), eigene Arme | Vorwarnung 12, die Faust auf der anderen Schulter; ±75°, 3 Blöcke, Hieb ×1,0, Rückstoß 1,8 mit Hub 0,38 |
+| Kopfstoß `HEADBUTT` | `MeleeMoves.Headbutt` | beben | 1,2–5,5 Blöcke, Vorwarnung 13, 8 Ticks Satz (0,7); Hieb ×1,1, Übelkeit 80, Langsamkeit II 50, Sternchen über dem Kopf |
+| Entwaffnen `DISARM` | `MeleeMoves.Disarm` | Arme hoch, eigene Arme | jeder Schild in der Hand 5 s unbrauchbar (`BlocksAttacks.disable`), Hieb ×0,8, Schwäche II 70 Ticks, Splitter der Waffe |
+| Lebensraub `LEECH` | `MeleeMoves.Leech` | packen | heilt um den angerichteten Schaden (Leben + Absorption vorher/nachher), höchstens 25 % seines Lebens, nach 8 Ticks rotem Strom; lieber, je verwundeter |
+| Rüstungsbrecher `SUNDER` | `MeleeMoves.Sunder` | Arme hoch | bricht einen erhobenen Schild, Hieb ×1,25, dann `ModEffects.DENTED_ARMOR` 140 Ticks (je Stufe −4 Rüstung, −1 Härte; Bild `mob_effect/dented_armor` aus `tools/combat_textures.py`) |
+| Erdstoß `QUAKE` | `SpecialMoves.Quake` | Arme hoch | 6 Ticks vor dem Stampfen steht die Richtung fest: `FISSURE` (glühend, `param` = 6) bis Abstand + 2,5 (höchstens 11); dann alle 2 Ticks eine `SPIKE` (beim Splitterwächter `CRYSTAL`) im Abstand 1,4; trifft ±1 Block neben der Spur, Hub 0,62; über einem Abgrund endet der Riss |
+| Frostatem `FROST_BREATH` | `SpecialMoves.FrostBreath` | aufbäumen, eigene Arme | Kegel 6,5 Blöcke, ±24° (plus halbe Breite), räumlich (auch von Fliegern), folgt dem Ziel um 10 % je Tick; alle 4 Ticks: Langsamkeit II, +45 Frost (bis 40 über der Grenze; Leder schützt), 2 Schaden |
+| Netzwurf `NET` | `RangedMoves.Net` | werfen | `GladiatorNetEntity.loose()`: das Netz legt sich nur in Luft (kein Gras, keine Blumen), fängt keine Monster (`Enemy`), daneben keine Falle; gespeichert („Loose“) |
+| Speerwurf `SPEAR` | `RangedMoves.Spear` | werfen | `ThrownWeaponEntity` (Wurfspeer der Ritter, Kraft 0,62 ≈ 5,6 Schaden), `Pickup.DISALLOWED`, 2 Blöcke je Tick, Vorhalt und Fallausgleich |
+| Splitterfächer `SHARDS` | `RangedMoves.Shards` | werfen | fünf `MonsterShot` im Abstand von 12°, je 2,5 Schaden, gezielt mit der Fallstärke der Art (`MonsterShot.gravity`): Eis, Leere, Funken, Schleim, Tinte, Seelenfeuer, sonst Knochen |
+| Blitzschlag `LIGHTNING` | `SpecialMoves.Lightning` | Arme hoch, eigene Arme | läuft nebenher; ein `CIRCLE` (Halbmesser 1,6) folgt dem Ziel 14 Ticks mit 0,15 Blöcken je Tick (gehen ist schneller), nach 26 Ticks `ARC` von bis zu 14 Blöcken über dem Kreis, 4,5 Zauberschaden und Langsamkeit I; zündet nichts an |
+
+Der **Hinterhalt** kennt den Schattenpirscher (Schatten und Tinte statt Endfunken). Haltungen: `CombatPoses` (Rumpf über
+`MoveKind.Pose`, Arme der Menschen- und Illagergestalten je Angriff).
+
+**Auswahlen:** Untote +Fußfeger, Lebensraub, Entwaffnen; Gebeine +Speerwurf; Brandgebein +Entwaffnen, Rüstungsbrecher, Speerwurf;
+Spinnen +Lebensraub; Hexe +Blitzschlag; Wegelagerer +Netzwurf, Speerwurf; Schlächter +Entwaffnen, Rüstungsbrecher, Rückhand, Deckung;
+Beschwörer +Blitzschlag, Splitterfächer; Gaukler +Netzwurf, Blitzschlag; Verwüster +Erdstoß, Rückhand, Kopfstoß; Schleime
++Lebensraub, Splitterfächer; Leerwandler +Lebensraub, Splitterfächer; Borstling +Fußfeger, Entwaffnen (Armbrust +Speerwurf);
+Borstenhüne +Erdstoß, Rückhand, Rüstungsbrecher; Keiler +Kopfstoß, Erdstoß; Glutgeist, Rauchqualle +Splitterfächer (Rauchqualle auch
+Blitzschlag); Nachtmahr +Blitzschlag, Frostatem, Splitterfächer; Werwolf +Lebensraub, Rückhand, Umkreisen; Moorschlurfer +Erdstoß,
+Rückhand, Umklammern; Rissjäger +Kopfstoß, Umkreisen, Giftbiss; Höhlentroll +Erdstoß, Rückhand; Lindwurm +Umkreisen; Dornenwicht
++Fußfeger, Entwaffnen; Schattenpirscher +Lebensraub, Hinterhalt; Kristallkrabbler +Splitterfächer, Frostatem; Splitterwächter
++Splitterfächer, Erdstoß; Zerrling +Splitterfächer, Lebensraub; Bandit +Fußfeger, Entwaffnen, Netzwurf, Deckung (Armbrust +Netzwurf).
+
+**Tests** (`CombatGameTests`): `combat_styles` – 40 Wiedergänger, jeder genau einen aus der Auswahl, mindestens fünf verschiedene;
+jede Auswahl vier bis acht ohne Doppelte (die drei mit eigenen Angriffen leer), jeder neue Angriff kommt vor; `settled` (alter Stil
+behält einen passenden, fremder bekommt einen aus der Auswahl, heutiger bleibt gleich); ein Wiedergänger aus altem Spielstand kommt
+mit genau einem seiner drei. Neu, je einer: `combat_trip`, `combat_backhand`, `combat_headbutt`, `combat_disarm`, `combat_leech`
+(heilt, höchstens ein Viertel), `combat_sunder` (Zustand, Rüstung −4), `combat_quake`, `combat_frost_breath`, `combat_net` (Netz um
+den Ritter, löst sich), `combat_spear` (trifft, nicht aufzuheben), `combat_shards` (fünf Funken des Glutgeists) und
+`combat_lightning` (trifft; wer nach dem Folgen hinaustritt, bleibt heil).
+
+**Vorführung** `kampf8` (`CombatShowcase.beta8`, Bilder `kampf8_<name>`): die Ritter stehen ohne eigenen Willen, aber nicht starr –
+sie fliegen, straucheln und hängen im Netz.
+
+**Prüfliste:** 250 Punkte – „Kampfstile der Monster“ angepasst, dazu „Zwölf neue Monsterangriffe“ (Wesen).
+
+**Bildtafel:** `docs/bilder/kampf_1_0_beta8.jpg`.
+
+**Prüfung:** alle 1227 Tests auf Anhieb (die 28 der Kampfstile auch einzeln), check20 13 wie bisher, 48.744 Einträge und 321 eigene
+Fortschritte in der JAR, Server bereit nach 4,2 s, Lautheit: nichts anzugleichen.

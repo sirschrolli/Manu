@@ -2,7 +2,9 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.SpecialMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
@@ -80,13 +82,39 @@ final class CombatGameTests {
             ModGameTests.TEST_FUNCTIONS.register("combat_burst", () -> CombatGameTests::burst);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AMBUSH =
             ModGameTests.TEST_FUNCTIONS.register("combat_ambush", () -> CombatGameTests::ambush);
+    // ---- seit 1.0 Beta 8: die zwölf neuen Angriffe
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TRIP =
+            ModGameTests.TEST_FUNCTIONS.register("combat_trip", () -> CombatGameTests::trip);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BACKHAND =
+            ModGameTests.TEST_FUNCTIONS.register("combat_backhand", () -> CombatGameTests::backhand);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEADBUTT =
+            ModGameTests.TEST_FUNCTIONS.register("combat_headbutt", () -> CombatGameTests::headbutt);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISARM =
+            ModGameTests.TEST_FUNCTIONS.register("combat_disarm", () -> CombatGameTests::disarm);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEECH =
+            ModGameTests.TEST_FUNCTIONS.register("combat_leech", () -> CombatGameTests::leech);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNDER =
+            ModGameTests.TEST_FUNCTIONS.register("combat_sunder", () -> CombatGameTests::sunder);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> QUAKE =
+            ModGameTests.TEST_FUNCTIONS.register("combat_quake", () -> CombatGameTests::quake);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FROST =
+            ModGameTests.TEST_FUNCTIONS.register("combat_frost_breath", () -> CombatGameTests::frostBreath);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NET =
+            ModGameTests.TEST_FUNCTIONS.register("combat_net", () -> CombatGameTests::net);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPEAR =
+            ModGameTests.TEST_FUNCTIONS.register("combat_spear", () -> CombatGameTests::spear);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARDS =
+            ModGameTests.TEST_FUNCTIONS.register("combat_shards", () -> CombatGameTests::shards);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LIGHTNING =
+            ModGameTests.TEST_FUNCTIONS.register("combat_lightning", () -> CombatGameTests::lightning);
 
     private CombatGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(STYLES, LUNGE, SLAM, SWEEP, CHARGE, GRAB, GUARD, ARROWS, WEB, CREEPER, CURSE, FANGS, FIRE, ROAR, BURST, AMBUSH)) {
+        for (var test : List.of(STYLES, LUNGE, SLAM, SWEEP, CHARGE, GRAB, GUARD, ARROWS, WEB, CREEPER, CURSE, FANGS, FIRE, ROAR, BURST, AMBUSH,
+                TRIP, BACKHAND, HEADBUTT, DISARM, LEECH, SUNDER, QUAKE, FROST, NET, SPEAR, SHARDS, LIGHTNING)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -151,7 +179,11 @@ final class CombatGameTests {
 
     // =====================================================================================
 
-    /** Kaum zwei Wiedergänger kämpfen gleich – und der Kampfstil überlebt Speichern und Laden. */
+    /**
+     * Kaum zwei Wiedergänger kämpfen gleich – jeder beherrscht genau einen besonderen Angriff (seit 1.0 Beta 8), aus einer
+     * großen Auswahl –, und der Kampfstil überlebt Speichern und Laden. Ältere Spielstände mit mehreren Angriffen behalten
+     * einen davon.
+     */
     private static void styles(GameTestHelper helper) {
         floor(helper);
         ServerLevel level = helper.getLevel();
@@ -160,12 +192,57 @@ final class CombatGameTests {
         Combat.rollInTests = true;
         try {
             rollMany(helper, level, tempers, sets);
+            migrate(helper, level);
         } finally {
             Combat.rollInTests = false;
         }
         helper.assertTrue(tempers.size() >= 4, "zu wenige Temperamente: " + tempers);
-        helper.assertTrue(sets.size() >= 6, "zu wenige verschiedene Angriffsauswahlen: " + sets.size());
+        helper.assertTrue(sets.size() >= 5, "zu wenige verschiedene Angriffe: " + sets);
+        // jede Familie hat genug zur Wahl (bis auf die drei mit eigenen Angriffen), und jeder neue Angriff kommt vor
+        Set<MoveKind> used = new HashSet<>();
+        for (Family family : Family.values()) {
+            for (boolean ranged : new boolean[] {false, true}) {
+                List<MoveKind> pool = family.pool(ranged);
+                used.addAll(pool);
+                boolean own = family == Family.NACHTWIDDER || family == Family.SEELENREIHER || family == Family.ASCHENGEIST;
+                helper.assertTrue(own ? pool.isEmpty() : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
+                helper.assertTrue(pool.stream().distinct().count() == pool.size(), family + ": doppelt: " + pool);
+            }
+        }
+        for (MoveKind kind : List.of(MoveKind.TRIP, MoveKind.BACKHAND, MoveKind.HEADBUTT, MoveKind.DISARM, MoveKind.LEECH, MoveKind.SUNDER,
+                MoveKind.QUAKE, MoveKind.FROST_BREATH, MoveKind.NET, MoveKind.SPEAR, MoveKind.SHARDS, MoveKind.LIGHTNING, MoveKind.CIRCLE,
+                MoveKind.GUARD)) {
+            helper.assertTrue(used.contains(kind), "kein Monster beherrscht " + kind.title());
+        }
+        // ein Stil wie bis Beta 7 (drei Angriffe) behält einen passenden; ein heutiger bleibt, wie er ist
+        Style old = new Style(Temper.LAUERND, List.of(MoveKind.LUNGE, MoveKind.SLAM, MoveKind.CIRCLE), 0.9f);
+        Style settled = old.settled(level.getRandom(), Family.UNTOTE, false);
+        helper.assertTrue(settled.moves().size() == 1 && List.of(MoveKind.LUNGE, MoveKind.SLAM).contains(settled.moves().getFirst())
+                && settled.temper() == Temper.LAUERND && settled.tempo() == 0.9f, "alter Stil: " + settled);
+        Style foreign = new Style(Temper.ZAEH, List.of(MoveKind.GUARD), 1.0f).settled(level.getRandom(), Family.UNTOTE, false);
+        helper.assertTrue(foreign.moves().size() == 1 && Family.UNTOTE.pool(false).contains(foreign.moves().getFirst()), "fremder Stil: " + foreign);
+        Style today = new Style(Temper.RASEND, List.of(MoveKind.TRIP), 1.1f);
+        helper.assertTrue(today.settled(level.getRandom(), Family.UNTOTE, false) == today, "heutiger Stil verändert");
+        helper.assertTrue(new Style(Temper.ZAEH, List.of(MoveKind.SLAM), 1.0f).settled(level.getRandom(), Family.NACHTWIDDER, false).moves().isEmpty(),
+                "Nachtwidder mit fremdem Angriff");
         helper.succeed();
+    }
+
+    /** Ein Wiedergänger aus einem alten Spielstand (drei Angriffe) kommt mit genau einem davon in die Welt. */
+    private static void migrate(GameTestHelper helper, ServerLevel level) {
+        Mob mob = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 7.5));
+        mob.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        Style old = new Style(Temper.ANFUEHRER, List.of(MoveKind.GRAB, MoveKind.THROW, MoveKind.ROAR), 1.0f);
+        mob.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.COMBAT_STYLE.get(), old);
+        level.addFreshEntity(mob);
+        Style now = Combat.style(mob);
+        helper.assertTrue(now != null && now.moves().size() == 1 && old.moves().contains(now.moves().getFirst()) && now.temper() == Temper.ANFUEHRER,
+                "alter Spielstand: " + now);
+        helper.assertTrue(now.equals(mob.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.COMBAT_STYLE.get())),
+                "neuer Stil nicht gespeichert");
+        mob.discard();
     }
 
     private static void rollMany(GameTestHelper helper, ServerLevel level, Set<Temper> tempers, Set<List<MoveKind>> sets) {
@@ -177,13 +254,10 @@ final class CombatGameTests {
             level.addFreshEntity(mob);
             Style style = Combat.style(mob);
             helper.assertTrue(style != null, "kein Kampfstil");
-            int family = (int) style.moves().stream().filter(m -> m != MoveKind.CIRCLE && m != MoveKind.GUARD && m != MoveKind.ROAR).count();
-            helper.assertTrue(style.moves().size() >= 2 && style.moves().size() <= 4, "Zahl der Angriffe: " + style.moves());
+            helper.assertTrue(style.moves().size() == 1, "nicht genau ein Angriff: " + style.moves());
+            helper.assertTrue(Family.UNTOTE.pool(false).contains(style.moves().getFirst()), "fremder Angriff: " + style.moves());
             tempers.add(style.temper());
-            sets.add(style.moves().stream().sorted().toList());
-            if (family > 3) {
-                helper.fail("zu viele Familienangriffe: " + style.moves());
-            }
+            sets.add(style.moves());
             if (i == 0) {
                 TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
                 mob.saveWithoutId(out);
@@ -432,5 +506,187 @@ final class CombatGameTests {
                     helper.assertTrue(mob.getZ() < knight.getZ(), "nicht hinter dem Ritter: " + mob.position());
                     helper.succeed();
                 });
+    }
+
+    // =====================================================================================
+    // seit 1.0 Beta 8
+    // =====================================================================================
+
+    private static int slowness(LivingEntity e) {
+        var effect = e.getEffect(MobEffects.SLOWNESS);
+        return effect == null ? -1 : effect.getAmplifier();
+    }
+
+    /** Fußfeger: der Ritter vor ihm strauchelt (kaum ein Schritt) und nimmt ein wenig Schaden. */
+    private static void trip(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 5.6, 4.5);
+        Mob mob = monster(helper, ModEntities.ZOMBIE.get(), 3.5, 4.5, Temper.UNGESTUEM, MoveKind.TRIP);
+        run(helper, mob, MoveKind.TRIP, knight, 50, () -> slowness(knight) >= 3 && hurt(knight) > 0.0f,
+                () -> "Fußfeger: Langsamkeit " + slowness(knight) + ", Schaden " + hurt(knight), helper::succeed);
+    }
+
+    /** Rückhand: der Ritter wird getroffen und fortgeschleudert. */
+    private static void backhand(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 5.4, 4.5);
+        Vec3 start = knight.position();
+        Mob mob = monster(helper, ModEntities.VINDICATOR.get(), 3.5, 4.5, Temper.UNGESTUEM, MoveKind.BACKHAND);
+        mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+        run(helper, mob, MoveKind.BACKHAND, knight, 50,
+                () -> hurt(knight) > 0.0f && (knight.getDeltaMovement().horizontalDistance() > 0.8 || knight.position().distanceTo(start) > 1.5),
+                () -> "Rückhand: Schaden " + hurt(knight) + ", Schwung " + knight.getDeltaMovement(), helper::succeed);
+    }
+
+    /** Kopfstoß: der Verwüster rammt den Ritter, der taumelt benommen. */
+    private static void headbutt(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 6.0, 4.5);
+        Mob mob = monster(helper, ModEntities.RAVAGER.get(), 1.8, 4.5, Temper.UNGESTUEM, MoveKind.HEADBUTT);
+        run(helper, mob, MoveKind.HEADBUTT, knight, 60, () -> knight.hasEffect(MobEffects.NAUSEA) && hurt(knight) > 0.0f,
+                () -> "Kopfstoß traf nicht (" + mob.position() + ")", helper::succeed);
+    }
+
+    /** Entwaffnen: die Schläge des Ritters sind danach kraftlos (Schwäche II). */
+    private static void disarm(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 5.2, 4.5);
+        knight.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        knight.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        Mob mob = monster(helper, ModEntities.ZOMBIE.get(), 3.5, 4.5, Temper.ZAEH, MoveKind.DISARM);
+        run(helper, mob, MoveKind.DISARM, knight, 50,
+                () -> knight.getEffect(MobEffects.WEAKNESS) != null && knight.getEffect(MobEffects.WEAKNESS).getAmplifier() >= 1,
+                () -> "Entwaffnen wirkte nicht", helper::succeed);
+    }
+
+    /** Lebensraub: was der Treffer nimmt, heilt den Wiedergänger. */
+    private static void leech(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 5.2, 4.5);
+        Mob mob = monster(helper, ModEntities.ZOMBIE.get(), 3.5, 4.5, Temper.RASEND, MoveKind.LEECH);
+        mob.setHealth(mob.getMaxHealth() * 0.4f);
+        float before = mob.getHealth();
+        run(helper, mob, MoveKind.LEECH, knight, 60, () -> mob.getHealth() > before + 0.5f && hurt(knight) > 0.0f,
+                () -> "Lebensraub: Leben " + before + " -> " + mob.getHealth() + ", Schaden " + hurt(knight), () -> {
+                    helper.assertTrue(mob.getHealth() - before <= mob.getMaxHealth() * 0.25f + 0.01f, "heilt zu viel: " + (mob.getHealth() - before));
+                    helper.succeed();
+                });
+    }
+
+    /** Rüstungsbrecher: die Rüstung des Ritters ist danach zerbeult (weniger Rüstung). */
+    private static void sunder(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 5.3, 4.5);
+        knight.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        Mob mob = monster(helper, ModEntities.VINDICATOR.get(), 3.5, 4.5, Temper.ZAEH, MoveKind.SUNDER);
+        mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+        helper.runAfterDelay(1, () -> {
+            double armor = knight.getAttributeValue(Attributes.ARMOR);
+            run(helper, mob, MoveKind.SUNDER, knight, 60, () -> knight.hasEffect(io.github.sirschrolli.kingdomsatwar.registry.ModEffects.DENTED_ARMOR),
+                    () -> "Rüstungsbrecher wirkte nicht (Schaden " + hurt(knight) + ")", () -> {
+                        helper.assertTrue(knight.getAttributeValue(Attributes.ARMOR) <= armor - 3.9,
+                                "Rüstung nicht zerbeult: " + armor + " -> " + knight.getAttributeValue(Attributes.ARMOR));
+                        helper.succeed();
+                    });
+        });
+    }
+
+    /** Erdstoß: die Felsspitzen laufen über den Boden und werfen den Ritter hoch. */
+    private static void quake(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 7.2, 4.5);
+        Mob mob = monster(helper, ModEntities.RAVAGER.get(), 1.5, 4.5, Temper.ZAEH, MoveKind.QUAKE);
+        run(helper, mob, MoveKind.QUAKE, knight, 70, () -> hurt(knight) > 0.0f, () -> "Erdstoß traf nicht", helper::succeed);
+    }
+
+    /** Frostatem: der Ritter im Kegel wird langsam und beginnt zu erfrieren. */
+    private static void frostBreath(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 6.3, 4.5);
+        Mob mob = monster(helper, ModEntities.ZOMBIE.get(), 3.5, 4.5, Temper.UNGESTUEM, MoveKind.FROST_BREATH);
+        run(helper, mob, MoveKind.FROST_BREATH, knight, 60, () -> knight.getTicksFrozen() > 40 && knight.hasEffect(MobEffects.SLOWNESS),
+                () -> "Frostatem: Frost " + knight.getTicksFrozen(), helper::succeed);
+    }
+
+    /** Netzwurf: das Netz legt sich um den Ritter (er steckt fest) und löst sich nach einer Weile wieder. */
+    private static void net(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 7.5, 4.5);
+        Mob mob = monster(helper, ModEntities.ZOMBIE.get(), 1.5, 4.5, Temper.UNGESTUEM, MoveKind.NET);
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(Combat.force(mob, MoveKind.NET, knight), "kein Kampf");
+        ModGameTests.await(helper, () -> slowness(knight) >= 1, 80, () -> "Netz traf nicht", () -> {
+            BlockPos feet = knight.blockPosition();
+            helper.assertTrue(level.getBlockState(feet).is(io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.GLADIATOR_NET_BLOCK.get()),
+                    "kein Netz um den Ritter");
+            helper.runAfterDelay(io.github.sirschrolli.kingdomsatwar.block.arena.GladiatorNetBlock.LIFETIME + 10, () -> {
+                helper.assertFalse(level.getBlockState(feet).is(io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.GLADIATOR_NET_BLOCK.get()),
+                        "Netz löst sich nicht");
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Speerwurf: der Wurfspeer trifft den Ritter – und niemand kann ihn aufheben. */
+    private static void spear(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 8.0, 4.5);
+        Mob mob = monster(helper, ModEntities.SKELETON.get(), 1.0, 4.5, Temper.UNGESTUEM, MoveKind.SPEAR);
+        mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        ServerLevel level = helper.getLevel();
+        boolean[] seen = {false};
+        helper.assertTrue(Combat.force(mob, MoveKind.SPEAR, knight), "kein Kampf");
+        ModGameTests.await(helper, () -> {
+            for (var spear : level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.knight.ThrownWeaponEntity.class,
+                    ModGameTests.ownArea(helper, 8.0), s -> s.getOwner() == mob)) {
+                seen[0] = true;
+                helper.assertTrue(spear.pickup == AbstractArrow.Pickup.DISALLOWED, "der Speer eines Monsters ließe sich aufheben");
+            }
+            return hurt(knight) > 0.0f;
+        }, 60, () -> "Speer traf nicht (geworfen: " + seen[0] + ")", () -> {
+            helper.assertTrue(seen[0], "kein Wurfspeer");
+            helper.succeed();
+        });
+    }
+
+    /** Splitterfächer: fünf Splitter auf einmal (beim Glutgeist Funken). */
+    private static void shards(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 7.5, 4.5);
+        Mob mob = monster(helper, ModEntities.BLAZE.get(), 2.5, 4.5, Temper.ZAEH, MoveKind.SHARDS);
+        mob.setNoGravity(true);
+        ServerLevel level = helper.getLevel();
+        java.util.function.Supplier<List<MonsterShot>> shots = () -> level.getEntitiesOfClass(MonsterShot.class, ModGameTests.ownArea(helper, 8.0),
+                s -> s.getOwner() == mob);
+        helper.assertTrue(Combat.force(mob, MoveKind.SHARDS, knight), "kein Kampf");
+        ModGameTests.await(helper, () -> shots.get().size() >= 5, 50, () -> "Splitterfächer: " + shots.get().size() + " Splitter", () -> {
+            helper.assertTrue(shots.get().stream().allMatch(s -> s.kind() == MonsterShot.Kind.SPARK), "keine Funken beim Glutgeist");
+            ModGameTests.await(helper, () -> hurt(knight) > 0.0f, 40, () -> "kein Splitter traf", helper::succeed);
+        });
+    }
+
+    /** Blitzschlag: wer im Kreis stehen bleibt, wird getroffen; wer hinaustritt, nicht. */
+    private static void lightning(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 7.0, 4.5);
+        Mob mob = monster(helper, ModEntities.WITCH.get(), 1.5, 4.5, Temper.ZAEH, MoveKind.LIGHTNING);
+        // nur der Blitz soll treffen (keine Tränke der Hexe dazwischen)
+        mob.targetSelector.removeAllGoals(goal -> true);
+        mob.setTarget(null);
+        run(helper, mob, MoveKind.LIGHTNING, knight, 60, () -> hurt(knight) > 0.0f, () -> "Blitz traf nicht", () -> {
+            float before = hurt(knight);
+            helper.runAfterDelay(10, () -> {
+                helper.assertTrue(Combat.force(mob, MoveKind.LIGHTNING, knight), "kein Kampf");
+                // erst folgt der Kreis, dann steht er still – jetzt zur Seite treten
+                helper.runAfterDelay(4 + SpecialMoves.Lightning.FOLLOW + 3, () -> {
+                    Vec3 away = helper.absoluteVec(new Vec3(7.0, 1.0, 1.2));
+                    knight.snapTo(away.x, away.y, away.z, 0.0f, 0.0f);
+                });
+                helper.runAfterDelay(4 + SpecialMoves.Lightning.DELAY + 8, () -> {
+                    helper.assertTrue(hurt(knight) <= before + 0.01f, "Blitz traf, obwohl der Ritter hinaustrat: " + before + " -> " + hurt(knight));
+                    helper.succeed();
+                });
+            });
+        });
     }
 }

@@ -9,15 +9,15 @@ import net.minecraft.util.StringRepresentable;
  * Das Temperament eines einzelnen Monsters – sein Kampfstil, ausgewürfelt, wenn es in die Welt kommt, und gespeichert.
  * Zwei Wiedergänger derselben Art kämpfen dadurch ganz verschieden:
  * <ul>
- *     <li><b>Ungestüm</b> – schneller auf den Beinen und greift öfter mit seinen besonderen Angriffen an.</li>
- *     <li><b>Lauernd</b> – umkreist seine Beute und stößt aus der Flanke zu, weicht Pfeilen aus und springt nach einem
- *     Treffer zurück.</li>
- *     <li><b>Zäh</b> – langsamer, aber gepanzert und standfest; deckt sich und schlägt zurück, wenn man in die Deckung
- *     schlägt.</li>
+ *     <li><b>Ungestüm</b> – schneller auf den Beinen und greift öfter mit seinem besonderen Angriff an.</li>
+ *     <li><b>Lauernd</b> – weicht Pfeilen aus und springt nach einem Treffer zurück.</li>
+ *     <li><b>Zäh</b> – langsamer, aber gepanzert und standfest.</li>
  *     <li><b>Rasend</b> – gerät verwundet in Raserei: schneller, stärker, angriffslustiger.</li>
- *     <li><b>Anführer</b> – selten, kräftiger als die anderen; ruft mit einem Kampfschrei seinesgleichen herbei und
- *     stachelt sie an.</li>
+ *     <li><b>Anführer</b> – selten, mit mehr Leben und härteren Schlägen als die anderen.</li>
  * </ul>
+ * Bis 1.0 Beta 7 brachte das Temperament noch einen zweiten Angriff mit (Umkreisen, Deckung, Kampfschrei); seit Beta 8
+ * beherrscht jedes Monster genau einen (siehe {@link Style}) – das Temperament bestimmt nur noch Tempo, Leben und
+ * Verhalten.
  */
 public enum Temper implements StringRepresentable {
     UNGESTUEM(26),

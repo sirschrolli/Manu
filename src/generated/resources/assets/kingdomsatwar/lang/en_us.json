@@ -2884,6 +2884,8 @@
   "effect.kingdomsatwar.chaos_frenzy.description": "Strike faster and harder – the frenzy makes you hungry",
   "effect.kingdomsatwar.deep_breath": "Deep Breath",
   "effect.kingdomsatwar.deep_breath.description": "Longer breath, mining and swimming underwater as on land",
+  "effect.kingdomsatwar.dented_armor": "Dented Armor",
+  "effect.kingdomsatwar.dented_armor.description": "A monster's blow has dented your armor: for a while it stops less",
   "effect.kingdomsatwar.ember_skin": "Ember Skin",
   "effect.kingdomsatwar.ember_skin.description": "Fire and lava can't hurt you; melee attackers catch fire",
   "effect.kingdomsatwar.fae_fortune": "Fae Fortune",

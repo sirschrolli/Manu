@@ -749,4 +749,286 @@ public final class RangedMoves {
             return 170 + random.nextInt(100);
         }
     }
+
+    // =====================================================================================
+    // seit 1.0 Beta 8
+    // =====================================================================================
+
+    /** Die Hand, die wirft: über der Schulter, ein Stück vor dem Kopf. */
+    static Vec3 throwingHand(Fight f) {
+        Mob mob = f.mob;
+        return mob.getEyePosition().add(f.forward().scale(mob.getBbWidth() * 0.5 + 0.25)).subtract(0.0, 0.15, 0.0);
+    }
+
+    /**
+     * Netzwurf: wirbelt ein Wurfnetz über dem Kopf – dann fliegt es im Bogen. Wen es trifft, der steckt fest, bis er es
+     * zerreißt (mit der Hand oder einer Klinge, das geht schnell) oder es sich löst. Geht es daneben, zerfällt es.
+     */
+    public static final class Net extends Move {
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist >= 3.0 && dist <= 13.0 && MeleeMoves.sees(f, f.target);
+        }
+
+        @Override
+        public float weight(Fight f, double dist) {
+            return dist > 5.0 ? 1.4f : 0.8f;
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 16;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 13;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            draw(f.mob, false);
+            f.mob.playAmbientSound();
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            // das Netz kreist über dem Kopf
+            Mob mob = f.mob;
+            Vec3 c = mob.position().add(0.0, mob.getBbHeight() + 0.35, 0.0);
+            for (int i = 0; i < 3; i++) {
+                double a = t * 0.75 + i * Mth.TWO_PI / 3.0;
+                f.level().sendParticles(new DustParticleOptions(0xD9C9A3, 0.8f), c.x + Math.cos(a) * 0.65, c.y, c.z + Math.sin(a) * 0.65, 1, 0.0,
+                        0.0, 0.0, 0.0);
+            }
+            if (t % 5 == 0) {
+                f.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.3f, 1.8f);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            LivingEntity target = f.target;
+            if (target == null) {
+                return false;
+            }
+            ServerLevel level = f.level();
+            Vec3 from = throwingHand(f);
+            Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.4, 0.0).add(target.getDeltaMovement().scale(4.0));
+            io.github.sirschrolli.kingdomsatwar.entity.arena.GladiatorNetEntity net =
+                    new io.github.sirschrolli.kingdomsatwar.entity.arena.GladiatorNetEntity(level, f.mob).loose();
+            net.launch(from, to);
+            level.addFreshEntity(net);
+            f.sound(SoundEvents.WITCH_THROW, 1.0f, 0.7f);
+            return false;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 10;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 220 + random.nextInt(100);
+        }
+    }
+
+    /** Speerwurf: holt weit aus – dann fliegt ein Wurfspeer, schnell, gerade und hart. */
+    public static final class Spear extends Move {
+        /** So viel der vollen Kraft eines Wurfspeers (wie beim Ritter) steckt im Wurf eines Monsters. */
+        public static final float POWER = 0.62f;
+        public static final float SPEED = 2.0f;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist >= 4.0 && dist <= 22.0 && MeleeMoves.sees(f, f.target);
+        }
+
+        @Override
+        public float weight(Fight f, double dist) {
+            return dist > 8.0 ? 1.6f : 1.0f;
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 18;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 14;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            draw(f.mob, false);
+            f.mob.playAmbientSound();
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            if (t % 3 == 0) {
+                Mob mob = f.mob;
+                Vec3 hand = mob.position().add(f.forward().scale(-0.35)).add(0.0, mob.getBbHeight() * 1.02, 0.0);
+                f.particles(ParticleTypes.CRIT, hand, 2, 0.08, 0.03);
+            }
+            if (t == 14) {
+                f.sound(SoundEvents.CROSSBOW_LOADING_END, 0.7f, 0.6f);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            LivingEntity target = f.target;
+            if (target == null) {
+                return false;
+            }
+            ServerLevel level = f.level();
+            Mob mob = f.mob;
+            io.github.sirschrolli.kingdomsatwar.knight.ThrownWeaponEntity spear = new io.github.sirschrolli.kingdomsatwar.knight.ThrownWeaponEntity(
+                    level, mob, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Knights.JAVELIN.get()),
+                    io.github.sirschrolli.kingdomsatwar.knight.ThrowingWeaponItem.Kind.JAVELIN, POWER);
+            spear.pickup = AbstractArrow.Pickup.DISALLOWED;
+            Vec3 from = throwingHand(f);
+            spear.setPos(from.x, from.y, from.z);
+            double flight = from.distanceTo(target.position()) / SPEED;
+            Vec3 aim = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0).add(target.getDeltaMovement().multiply(1.0, 0.0, 1.0).scale(flight));
+            double dx = aim.x - from.x;
+            double dz = aim.z - from.z;
+            double flat = Math.sqrt(dx * dx + dz * dz);
+            // gegen das Fallen ein wenig höher zielen (Schwerkraft des Wurfspeers)
+            double dy = aim.y - from.y + flat * flat * 0.0055;
+            spear.shoot(dx, dy, dz, SPEED, 1.2f);
+            level.addFreshEntity(spear);
+            f.sound(SoundEvents.TRIDENT_THROW, 1.0f, 0.8f);
+            return false;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 10;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 200 + random.nextInt(100);
+        }
+    }
+
+    /** Splitterfächer: Splitter sammeln sich kreisend vor ihm – dann fliegen fünf auf einmal in einem weiten Fächer. */
+    public static final class Shards extends Move {
+        public static final int COUNT = 5;
+        /** Winkel zwischen zwei Splittern (Grad). */
+        public static final float SPREAD = 12.0f;
+        public static final double SPEED = 1.15;
+        public static final float DAMAGE = 2.5f;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist >= 3.0 && dist <= 16.0 && MeleeMoves.sees(f, f.target);
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 16;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 13;
+        }
+
+        /** Woraus die Splitter sind – je nach Familie. */
+        static MonsterShot.Kind kind(Fight f) {
+            return switch (f.family) {
+                case KRISTALLKRABBLER -> MonsterShot.Kind.FROST;
+                case SPLITTERWAECHTER, ZERRLING, LEERWANDLER -> MonsterShot.Kind.VOID;
+                case GLUTGEIST -> MonsterShot.Kind.SPARK;
+                case SCHLEIM -> f.mob instanceof Glutschleim ? MonsterShot.Kind.SPARK : MonsterShot.Kind.SLIME;
+                case QUALLE, NACHTMAHR -> MonsterShot.Kind.INK;
+                case BESCHWOERER -> MonsterShot.Kind.SOUL;
+                default -> MonsterShot.Kind.BONE;
+            };
+        }
+
+        static ParticleOptions glint(MonsterShot.Kind kind) {
+            return switch (kind) {
+                case FROST -> ParticleTypes.SNOWFLAKE;
+                case VOID -> ParticleTypes.REVERSE_PORTAL;
+                case SPARK -> ParticleTypes.FLAME;
+                case SLIME -> ParticleTypes.ITEM_SLIME;
+                case INK -> ParticleTypes.SQUID_INK;
+                case SOUL -> ParticleTypes.SOUL_FIRE_FLAME;
+                default -> new DustParticleOptions(0xEDE6D2, 0.8f);
+            };
+        }
+
+        @Override
+        public void begin(Fight f) {
+            draw(f.mob, false);
+            switch (kind(f)) {
+                case FROST -> f.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.4f);
+                case VOID -> f.sound(SoundEvents.ENDERMAN_STARE, 0.4f, 1.6f);
+                case SPARK -> f.sound(SoundEvents.BLAZE_BURN, 1.2f, 1.2f);
+                case SLIME -> f.sound(SoundEvents.SLIME_SQUISH_SMALL, 1.0f, 0.7f);
+                case INK -> f.sound(SoundEvents.SQUID_SQUIRT, 0.8f, 0.6f);
+                case SOUL -> f.sound(SoundEvents.SOUL_ESCAPE, 1.2f, 0.8f);
+                default -> f.mob.playAmbientSound();
+            }
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            // fünf Splitter kreisen vor der Brust und rücken zusammen
+            Mob mob = f.mob;
+            Vec3 c = mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0).add(f.forward().scale(mob.getBbWidth() * 0.5 + 0.35));
+            double r = 0.75 - 0.4 * t / (double) this.windup(f);
+            ParticleOptions p = glint(kind(f));
+            Vec3 fwd = f.forward();
+            Vec3 side = new Vec3(-fwd.z, 0.0, fwd.x);
+            for (int i = 0; i < COUNT; i++) {
+                double a = t * 0.5 + i * Mth.TWO_PI / COUNT;
+                Vec3 q = c.add(side.scale(Math.cos(a) * r)).add(0.0, Math.sin(a) * r, 0.0);
+                f.level().sendParticles(p, q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            LivingEntity target = f.target;
+            if (target == null) {
+                return false;
+            }
+            Mob mob = f.mob;
+            MonsterShot.Kind kind = kind(f);
+            Vec3 from = mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0).add(f.forward().scale(mob.getBbWidth() * 0.5 + 0.35));
+            Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+            int ticks = Mth.clamp((int) Math.round(from.distanceTo(to) / SPEED), 3, 30);
+            to = to.add(target.getDeltaMovement().multiply(1.0, 0.0, 1.0).scale(ticks * 0.6));
+            Vec3 aim = MonsterShot.lob(from, to, ticks, MonsterShot.gravity(kind));
+            for (int i = 0; i < COUNT; i++) {
+                float off = (i - (COUNT - 1) / 2.0f) * SPREAD;
+                MonsterShot.shoot(f.level(), mob, kind, from, aim.yRot((float) Math.toRadians(off)), DAMAGE);
+            }
+            f.particles(glint(kind), from, 10, 0.2, 0.06);
+            switch (kind) {
+                case FROST -> f.sound(SoundEvents.GLASS_BREAK, 0.8f, 1.6f);
+                case SPARK -> f.sound(SoundEvents.BLAZE_SHOOT, 1.0f, 1.2f);
+                case SOUL -> f.sound(SoundEvents.EVOKER_CAST_SPELL, 0.8f, 1.4f);
+                default -> f.sound(SoundEvents.WITCH_THROW, 1.0f, 1.2f);
+            }
+            return false;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 10;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 190 + random.nextInt(90);
+        }
+    }
 }

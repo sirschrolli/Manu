@@ -79,6 +79,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BloodhoundLang.register(this::text);     // seit 3.4.8: der Bluthund
         PigeonLang.register(this::text);         // seit 3.4.9: die Brieftaube
         FoeLang.register(this::text);            // seit 3.5.0: der Nekromant
+        CombatLang.register(this::text);         // seit 1.0 Beta 8: die Kampfstile (Zerbeulte Rüstung)
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

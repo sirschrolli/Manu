@@ -122,7 +122,12 @@ public class MonsterShot extends ThrowableItemProjectile {
 
     @Override
     protected double getDefaultGravity() {
-        return switch (this.kind()) {
+        return gravity(this.kind());
+    }
+
+    /** Wie stark ein Geschoss dieser Art fällt (Blöcke je Tick²) – zum Zielen (seit 1.0 Beta 8 für den Splitterfächer). */
+    public static double gravity(Kind kind) {
+        return switch (kind) {
             case SOUL, FROST, NECRO -> 0.0;
             case BONE, SPARK -> 0.012;
             default -> 0.04;

@@ -131,6 +131,16 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> BLEEDING = EFFECTS.register("bleeding",
             () -> new io.github.sirschrolli.kingdomsatwar.fletching.Bleeding(0x9A1414));
 
+    /**
+     * Zerbeulte Rüstung (seit 1.0 Beta 8): Der Rüstungsbrecher eines Monsters hat eine Delle in den Panzer geschlagen – eine
+     * Weile hält die Rüstung weniger ab (je Stufe vier Punkte Rüstung und einen Punkt Härte). Milch hilft, wie bei allem.
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> DENTED_ARMOR = EFFECTS.register("dented_armor",
+            () -> new Simple(MobEffectCategory.HARMFUL, 0x8C7A62)
+                    .addAttributeModifier(Attributes.ARMOR, KingdomsAtWar.id("effect.dented_armor.armor"), -4.0, AttributeModifier.Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ARMOR_TOUGHNESS, KingdomsAtWar.id("effect.dented_armor.toughness"), -1.0,
+                            AttributeModifier.Operation.ADD_VALUE));
+
     private ModEffects() {}
 
     /** Ein Zustand ohne eigenes Verhalten (was er bewirkt, tun seine Merkmale oder die Ereignisse der Mod). */

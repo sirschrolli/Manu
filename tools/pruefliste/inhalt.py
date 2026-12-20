@@ -539,8 +539,15 @@ BEREICHE = [
          "Wildschwein, Rothirsch, Gans, Irrlicht, Höhlentroll, Lindwurm.",
          "/summon kingdomsatwar:lindworm", ""),
         ("Kampfstile der Monster",
-         "Monster haben zwei bis vier besondere Angriffe mit Haltung, Warnzeichen, Klang und Teilchen.",
-         "Gegen Monster kämpfen", "1.14"),
+         "Jedes Monster hat genau einen besonderen Angriff (seit 1.0 Beta 8; zwei derselben Art oft verschiedene) mit Haltung, "
+         "Warnzeichen, Klang und Teilchen; Monster aus älteren Spielständen behalten einen ihrer bisherigen.",
+         "Gegen Monster kämpfen · mehrere Wiedergänger nacheinander", "1.14"),
+        ("Zwölf neue Monsterangriffe",
+         "Fußfeger (springen hilft), Rückhand (fliegt weit), Kopfstoß (benommen), Entwaffnen (Schläge kraftlos), Lebensraub "
+         "(Monster heilt sich), Rüstungsbrecher (Zustand „Zerbeulte Rüstung“), Erdstoß (glühender Riss, dann Felsspitzen – zur "
+         "Seite treten), Frostatem (erstarren; Leder schützt), Netzwurf (Netz zerreißen), Speerwurf, Splitterfächer, Blitzschlag "
+         "(aus dem Kreis treten). Jeder kündigt sich an, keiner zündet etwas an oder lässt Blöcke liegen.",
+         "Gegen Monster kämpfen (Wiedergänger, Schlächter, Verwüster, Hexen, Banditen …)", "1.0 Beta 8"),
         ("Golems und Wichtel",
          "Eisenwächter in jedem Dorf, Schneemann, Kupferknecht mit Statuen, Wichtel.",
          "Dorf · /summon kingdomsatwar:iron_golem", ""),

@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 8 – Ein Angriff, viele Arten.** Beim Testen gewünscht: Die Monster sollen noch mehr unterschiedliche Angriffe haben –
+> aber immer nur einen. Jetzt würfelt jedes Monster **genau einen** besonderen Angriff aus (bisher zwei bis vier), dafür hat jede
+> Familie vier bis acht zur Wahl – und es gibt **zwölf neue**: **Fußfeger**, **Rückhand**, **Kopfstoß**, **Entwaffnen**,
+> **Lebensraub**, **Rüstungsbrecher** (die Rüstung ist eine Weile zerbeult), **Erdstoß** (ein glühender Riss, dann Felsspitzen),
+> **Frostatem**, **Netzwurf**, **Speerwurf**, **Splitterfächer** und **Blitzschlag**. Jeder kündigt sich an – wer aufpasst, springt,
+> tritt zur Seite oder aus dem Kreis.
+>
 > **1.0 Beta 7 – Richtig stark ab 800.** Beim Testen gewünscht: Richtig stark soll man allgemein erst über Stufe 800 sein. Jetzt
 > gilt im ganzen Talentbaum, was die Beta 6 für den Kampf brachte: alle elf **Meisterschaften** ab Stufe **300**, die **Heldenkraft**
 > (Heldenhand, -herz, -haut, -geist) ab **500**, alle **Großmeisterschaften** ab **800**. Und ab Stufe 800 wartet in der Mitte des
@@ -1002,7 +1009,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Wegkompass und Wegsteine** (seit 1.12): eigener Kompass statt des Kompasses von Minecraft, merkt sich bis zu acht Wegsteine, Kompassfenster mit Zifferblatt zur Wahl des Ziels | ✅ fertig |
 | **Designs geprüft** (seit 1.12.1): alle Gegenstände, Mobs und Bosse auf Bildtafeln durchgesehen (Ansichten, Gang, Spielarten, Jungtiere, Halten, Tragen); Drachenschwingen, flimmernde Flächen in 85 Modellen, Jungtiere, Schlammbatzen, Aschengeist, Hase und Zylinder repariert | ✅ fertig |
 | **Neue Angriffe der Bosse** (seit 1.13): Flammensicheln, Eiswirbel, Blitzgitter, Rankenpeitschen, Steinfäuste, Hydroklinge, Seelenfesseln, Leerenblick, Giftregen, Mondsteinkäfig, Nachhall, Glutrost, Flammenkranz, Mondlichtspirale und Königssturz – jeder mit Haltung, Effekten, Klängen und Prüfung | ✅ fertig |
-| **Kampfstile der Monster** (seit 1.14): fünf Temperamente und 31 besondere Angriffe; jedes Monster bekommt zwei bis vier davon aus dem Können seiner Art (ausgewürfelt und gespeichert), mit eigener Haltung, Warnzeichen, Klang und Teilchen | ✅ fertig |
+| **Kampfstile der Monster** (seit 1.14): fünf Temperamente und 43 besondere Angriffe (seit 1.0 Beta 8); jedes Monster bekommt genau einen aus dem Können seiner Art (ausgewürfelt und gespeichert, bis 1.0 Beta 7 zwei bis vier), mit eigener Haltung, Warnzeichen, Klang und Teilchen | ✅ fertig |
 | **Zorn der Bosse** (seit 1.14): zwei Zornangriffe je Boss in seinem Element (91 Namen in sieben Arten und 13 Elementen), Zornphase ab halber Kraft mit Wutausbruch, doppelt so vielen Zornangriffen und der Vernichtung (nur Deckung schützt) | ✅ fertig |
 | **Weitere Mods freigegeben** (seit 1.14): Mouse Tweaks, uku's Armor HUD, Roughly Enough Items, SpruceUI, Zoomify, Swinging Lanterns, ShulkerBoxTooltip, LambDynamicLights (mit eigenen Lichtquellen) | ✅ fertig |
 | **Hallen der Tiefe** (seit 1.15): Gruft der Vergessenen (mit Mausoleum, Friedhof und Wendeltreppe), Brutgrotte, Zwergenhalle und Trollhöhle – tief unter der Oberwelt, mit Spawnern, eigener Beute und je einem Mini-Boss | ✅ fertig |
@@ -1015,6 +1022,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Ein Angriff, viele Arten** (seit 1.0 Beta 8): jedes Monster beherrscht genau einen besonderen Angriff (bisher zwei bis vier, dazu was das Temperament mitbrachte), jede Familie hat vier bis acht zur Wahl; zwölf neue: Fußfeger (strauchelt, wer nicht springt), Rückhand (schleudert fort), Kopfstoß (benommen), Entwaffnen (Schwäche II, Schild unbrauchbar), Lebensraub (heilt bis ein Viertel), Rüstungsbrecher (neuer Zustand „Zerbeulte Rüstung“: −4 Rüstung, −1 Härte), Erdstoß (glühender Riss, Felsspitzen), Frostatem (Kegel, Erfrieren), Netzwurf (das Wurfnetz der Arena, ohne Fallen draußen), Speerwurf (Wurfspeer, nicht aufzuheben), Splitterfächer (fünf Splitter je nach Familie) und Blitzschlag (folgender Kreis, dann der Blitz); ältere Spielstände behalten einen ihrer Angriffe | ✅ fertig |
 | **Richtig stark ab 800** (seit 1.0 Beta 7): der ganze Talentbaum gestaffelt – alle elf Meisterschaften ab Stufe 300, Heldenhand, Heldenherz, Heldenhaut und Heldengeist ab 500, alle elf Großmeisterschaften ab 800 (was dahinter hängt, entsprechend später – etwa Leichtfuß, Schleicher, Standhaft, Felsenfest, Manaquell, Schatzsucher und Schatzangler ab 300, Manaschild ab 500, Schattentanz ab 800); in der Mitte des Baums die **Legende** (ab 800; je Punkt +0,5 % Schaden mit allem, womit man trifft, und +0,5 % Leben; je Stufe über 800 ein Punkt mehr, auf 1000 alle 200 – doppelt so viel), gefeiert wie eine Krone, im Charakterfenster beim Schaden mitgerechnet; zwei neue Fortschritte („Die Legende erwacht“, „Lebende Legende“); wer Punkte in zu hohen Knoten hat, bekommt beim Einloggen alle zurück | ✅ fertig |
 | **Kampf und Manuel** (seit 1.0 Beta 6): der große Waffenschaden kommt spät – Meisterschaft der Stärke und des Bogens ab Stufe 300 (mit dem Strang dahinter: Vollstrecker, Schärfe, Schwertwind, Sturzhieb, Schussgewalt, Fernschuss), Heldenhand ab 500 (Wirbelschlag und „Gegen die Übermacht“ dahinter), Großmeisterschaften der Stärke und des Bogens, Berserker, Flammenklinge und Hinrichtung ab 800, Adlerblick ab 550; wer Punkte in jetzt zu hohen Knoten hat, bekommt beim Einloggen alle kostenlos zurück; Manuels Stufen: Gegner ×1,5 / ×2 / ×3 Leben, auf Stufe 2 und 3 +25 % / +50 % Schaden (mit der Waffe, mit Pfeilen und Zaubern), 1 / 3 / 4 Flüche oder Segen (Segen jeder vierte / fünfte / sechste) | ✅ fertig |
 | **Wünsche aus dem Test** (seit 1.0 Beta 5): ein abgebauter Monster-Spawner bringt 1.000 Heldenerfahrung (nicht im Kreativmodus; Erz und Spawner zählen erst, wenn der Block wirklich fällt); alles mit Klinge (28: die Schwerter von Minecraft, dazu Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen der Mod) zerschneidet Spinnweben und Sternenspinnweben so schnell wie ein Schwert und gibt Faden – auch im Bauverbot von Dungeons, Kampfdimensionen, Sphäre, Spiegelreich, Sandgrab und Labyrinth; ein Wolf braucht 5 bis 10 Knochen (jeder zählt, gespeichert) | ✅ fertig |
@@ -1144,6 +1152,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Ein Angriff, viele Arten (1.0 Beta 8): die zwölf neuen besonderen Angriffe der Monster – Fußfeger, Rückhand, Kopfstoß, Entwaffnen, Lebensraub, Rüstungsbrecher, Erdstoß, Frostatem, Netzwurf, Speerwurf, Splitterfächer und Blitzschlag](docs/bilder/kampf_1_0_beta8.jpg)
 
 ![Richtig stark ab 800 (1.0 Beta 7): die Legende in der Mitte des Talentbaums – auf Stufe 799 versiegelt („ab 800“), der erste Punkt auf Stufe 800 („Die Legende erwacht!“), auf Stufe 850 mit 51 Punkten und ihrem Hinweis, auf Stufe 1000 mit allen 200](docs/bilder/legende_1_0_beta7.jpg)
 
@@ -1412,6 +1422,40 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 8: Ein Angriff, viele Arten
+
+**Beim Testen gewünscht:** „Ich möchte, dass die Mobs noch mehr unterschiedliche Angriffe haben – aber immer nur einen.“ Auf Nachfrage:
+jedes Monster genau einen, etwa zwölf neue Arten, und das Temperament bringt keinen zweiten mehr mit.
+
+**Genau ein besonderer Angriff.** Bisher beherrschte jedes Monster zwei bis vier besondere Angriffe, dazu was sein Temperament
+mitbrachte (Umkreisen, Deckung, Kampfschrei). Seit der Beta 8 würfelt jedes Monster **genau einen** aus – dafür hat jede Familie
+jetzt **vier bis acht** zur Wahl. Der eine Wiedergänger fegt dir die Beine weg, der nächste zehrt an deinem Leben, der dritte wirft
+Brocken: Man erkennt den Angriff an Haltung, Laut und Licht – und weiß danach, was von diesem einen Monster zu erwarten ist. Das
+Temperament bestimmt nur noch Tempo, Leben und Verhalten (ein Anführer hat mehr Leben und schlägt härter, ein Lauernder weicht
+Pfeilen aus, ein Zäher ist gepanzert). Monster aus älteren Spielständen behalten einen ihrer bisherigen Angriffe.
+
+**Zwölf neue Angriffe** (43 insgesamt):
+
+| Angriff | Woran man ihn erkennt | Was er tut | Wer ihn kann |
+|---|---|---|---|
+| **Fußfeger** | duckt sich tief, ein flacher Staubbogen vor ihm | fegt knapp über dem Boden durch das Halbrund: Wer dort steht, strauchelt (knapp 2 Sekunden fast kein Schritt) – wer hochspringt, bleibt verschont | Wiedergänger & Co., Borstling, Dornenwicht, Bandit |
+| **Rückhand** | die Faust liegt auf der anderen Schulter | ein Schlag mit dem Handrücken, der das Ziel weit fortschleudert | Schlächter, Verwüster, Borstenhüne, Werwolf, Moorschlurfer, Höhlentroll |
+| **Kopfstoß** | scharrt und senkt den Kopf | ein kurzer Satz nach vorn; wer getroffen ist, taumelt benommen (Übelkeit, langsam) | Verwüster, Glut- und Moderkeiler, Rissjäger |
+| **Entwaffnen** | ein Hieb von schräg oben gegen die Waffenhand | die eigenen Schläge sind gut 3 Sekunden kraftlos (Schwäche II), ein Schild in der Hand 5 Sekunden unbrauchbar | Wiedergänger & Co., Brandgebein, Schlächter, Borstling, Dornenwicht, Bandit |
+| **Lebensraub** | packt zu, ein Herzschlag | ein roter Strom fließt zum Monster: Was der Treffer nahm, heilt es (höchstens ein Viertel seines Lebens) | Wiedergänger & Co., Spinnen, Schleime, Leerwandler, Werwolf, Schattenpirscher, Zerrling |
+| **Rüstungsbrecher** | hebt die Waffe hoch über den Kopf, Funken | ein Hieb von oben: Die Rüstung ist 7 Sekunden **zerbeult** (ein eigener Zustand: −4 Rüstung, −1 Härte), ein erhobener Schild bricht | Brandgebein, Schlächter, Borstenhüne |
+| **Erdstoß** | Arme hoch – ein glühender Riss zeigt die Spur | es stampft, und hinter dem Riss brechen Felsspitzen hervor und laufen auf dich zu; wer neben die Spur tritt, bleibt verschont, wen eine Spitze trifft, den wirft sie hoch | Verwüster, Borstenhüne, Keiler, Moorschlurfer, Höhlentroll, Splitterwächter (Kristalle) |
+| **Frostatem** | reckt den Kopf zurück, Reif am Maul | ein Kegel aus Frost, der dir langsam folgt: langsam, und man erstarrt nach und nach (Leder schützt wie im Pulverschnee) | Nachtmahr, Kristallkrabbler |
+| **Netzwurf** | ein Wurfnetz kreist über dem Kopf | das Netz legt sich um dich: Du steckst fest, bis du es zerreißt (mit der Hand oder einer Klinge) oder es sich löst; geht es daneben, zerfällt es (keine Falle, kein zerdrücktes Gras) | Wegelagerer, Gaukler, Bandit (auch mit Armbrust) |
+| **Speerwurf** | holt weit aus, Funken an der Hand | ein Wurfspeer, schnell und gerade – aufheben kann man ihn nicht | Gerippe, Brandgebein, Wegelagerer, Borstling mit Armbrust |
+| **Splitterfächer** | fünf Splitter kreisen vor der Brust | fünf auf einmal im weiten Fächer: Eis (Kristallkrabbler), Leere (Leerwandler, Zerrling, Splitterwächter), Funken (Glutgeist, Glutschleim), Schleim, Tinte (Rauchqualle, Nachtmahr), Seelenfeuer (Beschwörer) | Beschwörer, Schleime, Leerwandler, Glutgeist, Rauchqualle, Nachtmahr, Kristallkrabbler, Splitterwächter, Zerrling |
+| **Blitzschlag** | ein Arm zum Himmel, ein knisternder Kreis unter dir | der Kreis folgt dir ein Stück (langsamer, als man geht), dann steht er still – und ein Blitz fährt hinein; wer hinaustritt, bleibt verschont (er zündet nichts an) | Hexe, Beschwörer, Gaukler, Rauchqualle, Nachtmahr |
+
+Umkreisen und Deckung (bisher vom Temperament mitgebracht) sind jetzt gewöhnliche Angriffe: Werwolf, Rissjäger und Lindwurm
+umkreisen dich, Schlächter und Banditen gehen in Deckung; der Schattenpirscher kann jetzt auch aus dem Hinterhalt kommen.
+Nachtwidder, Seelenreiher und Aschengeist haben mehrere eigene Angriffe und bleiben, wie sie sind. Welche Familie was kann, steht
+unten bei den [Kampfstilen der Monster](#kampfstile-der-monster-seit-114).
 
 ### Neu in 1.0 Beta 7: Richtig stark ab 800
 
@@ -8880,51 +8924,57 @@ Angriffen und eigenen Klängen.
 ![Kampfstile der Monster aus 1.14: Hammerschlag, Ansprung, Zielschuss, Netz, Rankenzug, Wirbelhieb, Sturmangriff, Fluchkreis, Fangkreis, Feuerring, Hinterhalt und Kampfschrei](docs/bilder/kampfstile_1_14.jpg)
 
 Seit 1.14 kämpft **jedes Monster anders** – auch zwei derselben Art. Kommt ein Monster in die Welt, bekommt es ein
-**Temperament** und **zwei bis vier besondere Angriffe** aus dem Können seiner Art; beides bleibt ihm (es wird mit
-gespeichert). Zwischen seinen gewöhnlichen Hieben und Schüssen setzt es diese Angriffe ein, und jeder **kündigt sich an**:
-eine Haltung (ducken, ausholen, Arme hoch, Schild vor, die Waffe anlegen), ein Klang, Teilchen, ein Warnkreis oder eine
-Ziellinie. Wer aufpasst, weicht aus – wer nicht, liegt im Staub.
+**Temperament** und – seit 1.0 Beta 8 – **genau einen besonderen Angriff** aus dem Können seiner Art (bis Beta 7 waren es zwei
+bis vier); beides bleibt ihm (es wird mit gespeichert). Zwischen seinen gewöhnlichen Hieben und Schüssen setzt es diesen Angriff
+ein, und er **kündigt sich an**: eine Haltung (ducken, ausholen, Arme hoch, Schild vor, die Waffe anlegen), ein Klang, Teilchen,
+ein Warnkreis, ein Riss oder eine Ziellinie. Wer aufpasst, weicht aus – wer nicht, liegt im Staub.
 
 | Temperament | Wie oft | Wie es kämpft |
 |---|---|---|
-| **Ungestüm** | gut jedes vierte | 15 % schneller auf den Beinen, setzt seine besonderen Angriffe am häufigsten ein |
-| **Lauernd** | etwa jedes fünfte | umkreist seine Beute und stößt aus der Flanke zu, weicht Pfeilen und Geschossen aus, springt nach einem Treffer zurück |
-| **Zäh** | etwa jedes fünfte | langsamer, aber gepanzert (+4 Rüstung) und schwer zurückzustoßen; geht in **Deckung** – Hiebe von vorn prallen fast ganz ab, wer hineinschlägt, wird zurückgeworfen (von der Seite oder von hinten angreifen!) |
+| **Ungestüm** | gut jedes vierte | 15 % schneller auf den Beinen, setzt seinen besonderen Angriff am häufigsten ein |
+| **Lauernd** | etwa jedes fünfte | weicht Pfeilen und Geschossen aus, springt nach einem Treffer zurück |
+| **Zäh** | etwa jedes fünfte | langsamer, aber gepanzert (+4 Rüstung) und schwer zurückzustoßen |
 | **Rasend** | jedes fünfte | gerät unter halber Kraft in **Raserei**: 30 % schneller, 35 % stärker, rote Wutteilchen |
-| **Anführer** | selten (jedes zehnte) | 30 % mehr Leben und 15 % mehr Schaden; sein **Kampfschrei** treibt seinesgleichen im Umkreis von 16 Blöcken an (schneller, stärker, alle auf dasselbe Ziel) |
+| **Anführer** | selten (jedes zehnte) | 30 % mehr Leben und 15 % mehr Schaden |
 
-| Monster | Besondere Angriffe (je zwei bis vier davon) |
+| Monster | Besondere Angriffe (jedes Monster beherrscht genau einen davon) |
 |---|---|
-| Wiedergänger, Mumie, Wasserleiche, Untoter Dorfbewohner, Moderborstling | **Ansprung** (duckt sich und springt dich an), **Umklammern** (hält fest, bis du kräftig zuschlägst), **Hammerschlag** (beide Arme hoch, Wucht im Umkreis, bricht Schilde), **Wurf** (ein Stein; die Mumie wirft Sand, die Wasserleiche Schlamm), **Kampfschrei** |
-| Gerippe, Frostgebein, Moorgebein, Dörrgebein | **Salve** (drei Pfeile im Fächer), **Zielschuss** (zielt lange – eine rote Linie verrät, wohin – und schießt einen durchschlagenden Pfeil), **Rückzugssprung**, **Bogenstoß** |
-| Brandgebein | **Wirbelhieb**, **Ansprung**, **Hammerschlag**, **Wurf** (ein brennender Schädel) |
-| Spinne, Höhlenspinne | **Speien** (ein Netz, das dich festhält), **Ansprung**, **Giftbiss**, **Huschen** (zur Seite und von anderswo wieder heran) |
+| Wiedergänger, Mumie, Wasserleiche, Untoter Dorfbewohner, Moderborstling | **Ansprung** (duckt sich und springt dich an), **Umklammern** (hält fest, bis du kräftig zuschlägst), **Hammerschlag** (beide Arme hoch, Wucht im Umkreis, bricht Schilde), **Wurf** (ein Stein; die Mumie wirft Sand, die Wasserleiche Schlamm), **Kampfschrei** (treibt seinesgleichen im Umkreis von 16 Blöcken an: schneller, stärker, alle auf dasselbe Ziel), **Fußfeger**, **Lebensraub**, **Entwaffnen** |
+| Gerippe, Frostgebein, Moorgebein, Dörrgebein | **Salve** (drei Pfeile im Fächer), **Zielschuss** (zielt lange – eine rote Linie verrät, wohin – und schießt einen durchschlagenden Pfeil), **Rückzugssprung**, **Bogenstoß**, **Speerwurf** |
+| Brandgebein | **Wirbelhieb**, **Ansprung**, **Hammerschlag**, **Wurf** (ein brennender Schädel), **Entwaffnen**, **Rüstungsbrecher**, **Speerwurf** |
+| Spinne, Höhlenspinne | **Speien** (ein Netz, das dich festhält), **Ansprung**, **Giftbiss**, **Huschen** (zur Seite und von anderswo wieder heran), **Lebensraub** |
 | Kriecher | **Finte** (zischt, bläht sich auf – und weicht zurück), **Sprungzünder** (springt dich mit brennender Lunte an), **Sporenstoß** (übel und langsam), **Rankenzug** (eine Ranke zieht dich heran) |
-| Hexe | **Trankhagel** (drei Tränke rasch hintereinander), **Fluchkreis** (wer nicht hinaustritt, wird langsam und schwach), **Entrücken** |
-| Wegelagerer | **Salve**, **Zielschuss**, **Rückzugssprung** |
-| Schlächter | **Wirbelhieb** (einmal rundherum), **Sturmangriff** (prallt er gegen eine Wand, ist er benommen), **Hammerschlag**, **Kampfschrei** |
-| Beschwörer | **Fangkreis** (Fangzähne brechen rings um dich aus dem Boden), **Entrücken** – neben seinen Fangzahnreihen und Plagegeistern |
-| Gaukler | **Salve**, **Entrücken** |
-| Verwüster | **Sturmangriff**, **Hammerschlag**, **Kampfschrei** |
-| Schleim, Glutschleim (die großen) | **Schmetterlandung** (springt hoch hinauf und landet mit Wucht), **Speien** (Schleim oder Glut) |
-| Leerwandler | **Hinterhalt** (Funken verraten den Ort – dann steht er hinter dir), **Wurf** (der Block, den er trägt, oder ein Brocken Leere) |
-| Borstling | **Wirbelhieb**, **Ansprung**, **Kampfschrei** (mit Armbrust: **Salve**, **Zielschuss**, **Kampfschrei**) |
-| Borstenhüne | **Sturmangriff**, **Hammerschlag**, **Wirbelhieb**, **Kampfschrei** |
-| Glutkeiler, Moderkeiler | **Sturmangriff**, **Hammerschlag**, **Kampfschrei** |
-| Glutgeist | **Feuerring** (breitet sich am Boden aus – darüber springen), **Flammensäule** (erst ein Glutkreis, dann schießt sie empor), **Salve** (fünf Feuerkugeln) |
-| Rauchqualle | **Salve** (drei Feuerbälle), **Rauchschwall** (eine Rauchwolke, die blendet) |
-| Nachtmahr | **Schreckensschrei** (schwach und langsam) |
-| Höhlentroll | **Hammerschlag**, **Wirbelhieb**, **Wurf** (ein Felsbrocken) |
-| Werwolf, Dornenwicht | **Wirbelhieb**, **Umklammern** |
-| Lindwurm | **Ansprung**, **Giftbiss**, **Wirbelhieb** |
-| Schattenpirscher, Zerrling | **Ansprung**, **Entrücken** (taucht in deiner Flanke wieder auf) |
-| Kristallkrabbler | **Huschen**, **Giftbiss** |
-| Splitterwächter | **Hammerschlag**, **Wirbelhieb** |
-| Moorschlurfer, Rissjäger | **Hammerschlag** bzw. **Ansprung** |
-| Bandit | **Wirbelhieb**, **Ansprung**, **Kampfschrei** |
+| Hexe | **Trankhagel** (drei Tränke rasch hintereinander), **Fluchkreis** (wer nicht hinaustritt, wird langsam und schwach), **Entrücken**, **Blitzschlag** |
+| Wegelagerer | **Salve**, **Zielschuss**, **Rückzugssprung**, **Netzwurf**, **Speerwurf** |
+| Schlächter | **Wirbelhieb** (einmal rundherum), **Sturmangriff** (prallt er gegen eine Wand, ist er benommen), **Hammerschlag**, **Kampfschrei**, **Entwaffnen**, **Rüstungsbrecher**, **Rückhand**, **Deckung** (Hiebe von vorn prallen fast ganz ab, wer hineinschlägt, wird zurückgeworfen – von der Seite oder von hinten angreifen!) |
+| Beschwörer | **Fangkreis** (Fangzähne brechen rings um dich aus dem Boden), **Entrücken**, **Blitzschlag**, **Splitterfächer** (Seelenfeuer) – neben seinen Fangzahnreihen und Plagegeistern |
+| Gaukler | **Salve**, **Entrücken**, **Netzwurf**, **Blitzschlag** |
+| Verwüster | **Sturmangriff**, **Hammerschlag**, **Kampfschrei**, **Erdstoß**, **Rückhand**, **Kopfstoß** |
+| Schleim, Glutschleim (die großen) | **Schmetterlandung** (springt hoch hinauf und landet mit Wucht), **Speien** (Schleim oder Glut), **Lebensraub**, **Splitterfächer** (Schleim oder Funken) |
+| Leerwandler | **Hinterhalt** (Funken verraten den Ort – dann steht er hinter dir), **Wurf** (der Block, den er trägt, oder ein Brocken Leere), **Lebensraub**, **Splitterfächer** (Leere) |
+| Borstling | **Wirbelhieb**, **Ansprung**, **Kampfschrei**, **Fußfeger**, **Entwaffnen** (mit Armbrust: **Salve**, **Zielschuss**, **Kampfschrei**, **Speerwurf**) |
+| Borstenhüne | **Sturmangriff**, **Hammerschlag**, **Wirbelhieb**, **Kampfschrei**, **Erdstoß**, **Rückhand**, **Rüstungsbrecher** |
+| Glutkeiler, Moderkeiler | **Sturmangriff**, **Hammerschlag**, **Kampfschrei**, **Kopfstoß**, **Erdstoß** |
+| Glutgeist | **Feuerring** (breitet sich am Boden aus – darüber springen), **Flammensäule** (erst ein Glutkreis, dann schießt sie empor), **Salve** (fünf Feuerkugeln), **Splitterfächer** (Funken) |
+| Rauchqualle | **Salve** (drei Feuerbälle), **Rauchschwall** (eine Rauchwolke, die blendet), **Blitzschlag**, **Splitterfächer** (Tinte) |
+| Nachtmahr | **Schreckensschrei** (schwach und langsam), **Blitzschlag**, **Frostatem**, **Splitterfächer** (Tinte) |
+| Höhlentroll | **Hammerschlag**, **Wirbelhieb**, **Wurf** (ein Felsbrocken), **Erdstoß**, **Rückhand** |
+| Werwolf | **Wirbelhieb**, **Umklammern**, **Lebensraub**, **Rückhand**, **Umkreisen** (hält Abstand, schleicht seitwärts um dich herum und stößt aus der Flanke zu) |
+| Dornenwicht | **Wirbelhieb**, **Umklammern**, **Fußfeger**, **Entwaffnen** |
+| Lindwurm | **Ansprung**, **Giftbiss**, **Wirbelhieb**, **Umkreisen** |
+| Schattenpirscher | **Ansprung**, **Entrücken** (taucht in deiner Flanke wieder auf), **Lebensraub**, **Hinterhalt** (aus den Schatten) |
+| Zerrling | **Entrücken**, **Ansprung**, **Splitterfächer** (Leere), **Lebensraub** |
+| Kristallkrabbler | **Huschen**, **Giftbiss**, **Splitterfächer** (Eis), **Frostatem** |
+| Splitterwächter | **Hammerschlag**, **Wirbelhieb**, **Splitterfächer** (Leere), **Erdstoß** (Kristalle) |
+| Moorschlurfer | **Hammerschlag**, **Erdstoß**, **Rückhand**, **Umklammern** |
+| Rissjäger | **Ansprung**, **Kopfstoß**, **Umkreisen**, **Giftbiss** |
+| Bandit | **Wirbelhieb**, **Ansprung**, **Kampfschrei**, **Fußfeger**, **Entwaffnen**, **Netzwurf**, **Deckung** (mit Armbrust: **Salve**, **Zielschuss**, **Rückzugssprung**, **Netzwurf**) |
+
+Was die zwölf neuen Angriffe aus 1.0 Beta 8 tun, steht oben bei [Neu in 1.0 Beta 8](#neu-in-10-beta-8-ein-angriff-viele-arten).
+Nachtwidder, Seelenreiher und Aschengeist haben mehrere eigene Angriffe und keinen aus dieser Liste.
 
 Nach jedem besonderen Angriff braucht ein Monster einen Moment, um sich zu fangen – das ist die Gelegenheit zum
-Gegenschlag. Die Lauernden umkreisen dich dazu noch, die Zähen gehen in Deckung, und ein Anführer bringt oft Verstärkung.
+Gegenschlag. Und weil jedes Monster nur einen beherrscht, weißt du nach dem ersten, was von ihm noch kommt.
 
 ### Wilde Kreaturen
 
@@ -10180,8 +10230,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    seit der **1.0 Beta 4** wartet am Ende des längsten Seitenstrangs jedes Asts im Talentbaum ein Kleinod; seit der
    **1.0 Beta 5** bringen Spawner Heldenerfahrung, Klingen zerschneiden Spinnweben, und Wölfe wollen 5 bis 10 Knochen. Mit der
    **1.0 Beta 6** kommt der große Schaden im Talentbaum erst spät (ab Stufe 300, 500 und 800), und Manuel macht die Dungeons härter;
-   seit der **1.0 Beta 7** gilt das für den ganzen Baum, und ab Stufe 800 wartet in seiner Mitte die Legende.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 7: 249 Punkte in 14 Bereichen); was nicht passt, wird
+   seit der **1.0 Beta 7** gilt das für den ganzen Baum, und ab Stufe 800 wartet in seiner Mitte die Legende. Seit der
+   **1.0 Beta 8** beherrscht jedes Monster genau einen besonderen Angriff – aus vielen, zwölf davon neu.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 8: 250 Punkte in 14 Bereichen); was nicht passt, wird
    angepasst – danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

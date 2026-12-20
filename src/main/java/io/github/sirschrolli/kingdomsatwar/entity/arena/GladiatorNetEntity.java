@@ -37,6 +37,12 @@ public class GladiatorNetEntity extends ThrowableItemProjectile {
     /** So lange ist langsam, wen ein Netz traf. */
     public static final int SNARE_TICKS = GladiatorNetBlock.LIFETIME;
     private float damage = 2.0f;
+    /**
+     * Ein Netz der gewöhnlichen Monster (seit 1.0 Beta 8, der Netzwurf der Plünderer, Gaukler und Banditen): Es legt sich nur in
+     * die Luft um sein Opfer (es zerdrückt kein Gras und keine Blumen), es fängt keine anderen Monster, und geht es daneben,
+     * zerfällt es – draußen in der Welt bleibt keine Falle liegen.
+     */
+    private boolean loose;
 
     public GladiatorNetEntity(EntityType<? extends GladiatorNetEntity> type, Level level) {
         super(type, level);
@@ -49,6 +55,16 @@ public class GladiatorNetEntity extends ThrowableItemProjectile {
     @Override
     protected Item getDefaultItem() {
         return ArenaGear.GLADIATOR_NET.get();
+    }
+
+    /** Ein Netz eines gewöhnlichen Monsters (siehe {@link #loose}). */
+    public GladiatorNetEntity loose() {
+        this.loose = true;
+        return this;
+    }
+
+    public boolean isLoose() {
+        return this.loose;
     }
 
     @Override
@@ -80,7 +96,8 @@ public class GladiatorNetEntity extends ThrowableItemProjectile {
     @Override
     protected boolean canHitEntity(Entity entity) {
         return super.canHitEntity(entity) && !(entity instanceof WindVortexEntity)
-                && !(this.getOwner() instanceof VentorEntity && entity instanceof VentorEntity);
+                && !(this.getOwner() instanceof VentorEntity && entity instanceof VentorEntity)
+                && !(this.loose && entity instanceof net.minecraft.world.entity.monster.Enemy);
     }
 
     @Override
@@ -94,7 +111,7 @@ public class GladiatorNetEntity extends ThrowableItemProjectile {
             Vec3 v = victim.getDeltaMovement();
             victim.setDeltaMovement(0.0, Math.min(v.y, 0.0), 0.0);
             victim.needsSync = true;
-            snare(level, victim, SNARE_TICKS);
+            snare(level, victim, SNARE_TICKS, this.loose);
             if (this.getOwner() instanceof VentorEntity ventor) {
                 ventor.onNetCaught(victim);
             }
@@ -104,7 +121,7 @@ public class GladiatorNetEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (this.level() instanceof ServerLevel level) {
+        if (this.level() instanceof ServerLevel level && !this.loose) {
             BlockPos at = result.getBlockPos().relative(result.getDirection());
             if (GladiatorNetBlock.place(level, at, true)) {
                 level.playSound(null, at, ModSounds.GLADIATOR_NET_SNARE.get(), SoundSource.NEUTRAL, 1.2f, 1.2f);
@@ -124,13 +141,30 @@ public class GladiatorNetEntity extends ThrowableItemProjectile {
 
     /** Legt das Netz um {@code victim}: um die Füße (bei Großen auch um den Leib); dazu ist es eine Weile langsam. */
     public static void snare(ServerLevel level, LivingEntity victim, int ticks) {
+        snare(level, victim, ticks, false);
+    }
+
+    /** Wie oben; {@code airOnly}: nur, wo Luft ist (die Netze der gewöhnlichen Monster zerdrücken kein Gras und keine Blumen). */
+    public static void snare(ServerLevel level, LivingEntity victim, int ticks, boolean airOnly) {
         BlockPos feet = victim.blockPosition();
-        boolean held = GladiatorNetBlock.place(level, feet, false);
-        if (victim.getBbHeight() > 1.2) {
+        boolean held = (!airOnly || level.getBlockState(feet).isAir()) && GladiatorNetBlock.place(level, feet, false);
+        if (victim.getBbHeight() > 1.2 && (!airOnly || level.getBlockState(feet.above()).isAir())) {
             held |= GladiatorNetBlock.place(level, feet.above(), false);
         }
         victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, held ? 1 : 3));
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), ModSounds.GLADIATOR_NET_SNARE.get(), SoundSource.HOSTILE, 1.8f, 1.0f);
         level.sendParticles(ParticleTypes.SMALL_GUST, victim.getX(), victim.getY(0.5), victim.getZ(), 4, 0.3, 0.4, 0.3, 0.0);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Loose", this.loose);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.loose = input.getBooleanOr("Loose", false);
     }
 }

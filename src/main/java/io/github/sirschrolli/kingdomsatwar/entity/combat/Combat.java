@@ -34,10 +34,10 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Kampfstile der Monster (seit 1.14): Jedes Monster der Mod bekommt beim ersten Erscheinen ein Temperament und eine
- * zufällige Auswahl der besonderen Angriffe seiner Familie (siehe {@link Family}, {@link Style}) – kein Kampf gleicht
- * dem anderen, auch nicht gegen dieselbe Art. Hier hängen die Kämpfe an den Monstern, und hier landen die Treffer, die
- * eine Deckung abfängt.
+ * Kampfstile der Monster (seit 1.14): Jedes Monster der Mod bekommt beim ersten Erscheinen ein Temperament und – seit
+ * 1.0 Beta 8 – genau einen der vielen besonderen Angriffe seiner Familie (siehe {@link Family}, {@link Style}) – kein
+ * Kampf gleicht dem anderen, auch nicht gegen dieselbe Art. Hier hängen die Kämpfe an den Monstern, und hier landen die
+ * Treffer, die eine Deckung abfängt.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Combat {
@@ -165,7 +165,12 @@ public final class Combat {
         boolean calm = mob.level().getServer() instanceof net.minecraft.gametest.framework.GameTestServer && !rollInTests;
         Style style;
         if (mob.hasData(ModAttachments.COMBAT_STYLE.get())) {
-            style = mob.getData(ModAttachments.COMBAT_STYLE.get());
+            Style saved = mob.getData(ModAttachments.COMBAT_STYLE.get());
+            // seit 1.0 Beta 8 nur noch ein Angriff je Monster (ältere Spielstände behalten einen ihrer bisherigen)
+            style = saved.settled(mob.getRandom(), family, Family.ranged(mob, family));
+            if (style != saved) {
+                mob.setData(ModAttachments.COMBAT_STYLE.get(), style);
+            }
         } else {
             style = Style.roll(mob.getRandom(), family, Family.ranged(mob, family));
             if (calm) {

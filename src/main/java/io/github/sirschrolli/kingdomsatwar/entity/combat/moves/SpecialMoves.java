@@ -527,10 +527,19 @@ public final class SpecialMoves {
             return target.position().add(back);
         }
 
+        /** Der Schattenpirscher (seit 1.0 Beta 8 auch mit Hinterhalt) kommt aus den Schatten statt durch das Ende. */
+        static boolean shade(Fight f) {
+            return f.family == Family.SCHATTENPIRSCHER;
+        }
+
         @Override
         public void begin(Fight f) {
             f.a = behind(f.target);
-            f.sound(SoundEvents.ENDERMAN_STARE, 0.5f, 1.4f);
+            if (shade(f)) {
+                f.sound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.6f, 0.5f);
+            } else {
+                f.sound(SoundEvents.ENDERMAN_STARE, 0.5f, 1.4f);
+            }
         }
 
         @Override
@@ -540,8 +549,10 @@ public final class SpecialMoves {
             }
             ServerLevel level = f.level();
             int count = 1 + t / 3;
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, f.a.x, f.a.y + 1.2, f.a.z, count, 0.25, 0.7, 0.25, 0.02);
-            level.sendParticles(ParticleTypes.PORTAL, f.mob.getX(), f.mob.getY() + 1.4, f.mob.getZ(), 2, 0.3, 0.8, 0.3, 0.3);
+            level.sendParticles(shade(f) ? ParticleTypes.SQUID_INK : ParticleTypes.REVERSE_PORTAL, f.a.x, f.a.y + 1.2, f.a.z, count, 0.25, 0.7, 0.25,
+                    0.02);
+            level.sendParticles(shade(f) ? ParticleTypes.LARGE_SMOKE : ParticleTypes.PORTAL, f.mob.getX(), f.mob.getY() + 1.4, f.mob.getZ(), 2, 0.3,
+                    0.8, 0.3, shade(f) ? 0.02 : 0.3);
         }
 
         @Override
@@ -557,9 +568,15 @@ public final class SpecialMoves {
                     return false;
                 }
                 ServerLevel level = f.level();
-                level.sendParticles(ParticleTypes.PORTAL, old.x, old.y + 1.4, old.z, 30, 0.3, 0.9, 0.3, 0.3);
-                level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.4, mob.getZ(), 30, 0.3, 0.9, 0.3, 0.1);
-                f.sound(SoundEvents.ENDERMAN_TELEPORT, 1.0f, 0.8f);
+                if (shade(f)) {
+                    level.sendParticles(ParticleTypes.LARGE_SMOKE, old.x, old.y + 1.0, old.z, 20, 0.3, 0.6, 0.3, 0.02);
+                    level.sendParticles(ParticleTypes.SQUID_INK, mob.getX(), mob.getY() + 1.0, mob.getZ(), 24, 0.3, 0.6, 0.3, 0.05);
+                    f.sound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.0f, 0.6f);
+                } else {
+                    level.sendParticles(ParticleTypes.PORTAL, old.x, old.y + 1.4, old.z, 30, 0.3, 0.9, 0.3, 0.3);
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.4, mob.getZ(), 30, 0.3, 0.9, 0.3, 0.1);
+                    f.sound(SoundEvents.ENDERMAN_TELEPORT, 1.0f, 0.8f);
+                }
                 f.yaw = Fight.yawTo(mob.position(), target.position());
                 mob.setYRot(f.yaw);
                 mob.setYBodyRot(f.yaw);
@@ -929,6 +946,362 @@ public final class SpecialMoves {
         @Override
         public int cooldown(RandomSource random) {
             return 220 + random.nextInt(100);
+        }
+    }
+
+    // =====================================================================================
+    // seit 1.0 Beta 8
+    // =====================================================================================
+
+    /**
+     * Erdstoß: hebt die Arme (Hufe, Hauer) und stampft – ein glühender Riss läuft über den Boden geradewegs auf das Ziel zu,
+     * und hinter ihm her brechen Felsspitzen hervor. Wer neben die Spur tritt, bleibt verschont; wen eine Spitze trifft, den
+     * wirft sie hoch.
+     */
+    public static final class Quake extends Move {
+        public static final int WINDUP = 16;
+        /** So lange vor dem Stampfen liegt die Richtung fest (Ticks) – dann zeigt der Riss, wohin. */
+        public static final int LOCK = 6;
+        public static final double MAX_LENGTH = 11.0;
+        /** Abstand der Felsspitzen (Blöcke) – alle zwei Ticks bricht die nächste hervor. */
+        public static final double STEP = 1.4;
+        /** So weit neben der Spur trifft eine Spitze noch (Blöcke). */
+        public static final double HALF_WIDTH = 1.0;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            LivingEntity t = f.target;
+            return dist >= 2.5 && dist <= 10.0 && f.mob.onGround() && Math.abs(t.getY() - f.mob.getY()) < 2.5 && MeleeMoves.sees(f, t);
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return WINDUP;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < WINDUP - LOCK;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+            if (!f.family.own()) {
+                f.sound(SoundEvents.RAVAGER_ATTACK, 0.5f, 0.7f);
+            }
+        }
+
+        static int glow(Fight f) {
+            return f.family == Family.SPLITTERWAECHTER ? 0xC08AFF : 0xFF8A3A;
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            Mob mob = f.mob;
+            if (t % 2 == 0) {
+                f.particles(f.dust(0.9f), mob.position().add(0.0, mob.getBbHeight() + 0.2, 0.0), 2, 0.3, 0.0);
+            }
+            if (t == WINDUP - LOCK) {
+                // die Richtung steht fest: der Riss zeigt die Spur (er reißt auf, wenn es stampft)
+                Vec3 dir = f.forward();
+                f.a = mob.position().add(dir.scale(mob.getBbWidth() * 0.5 + 0.5));
+                f.b = dir;
+                double dist = f.target != null ? MeleeMoves.flat(mob.position(), f.target.position()) : 6.0;
+                f.d = Math.min(MAX_LENGTH, dist + 2.5);
+                int steps = (int) Math.ceil(f.d / STEP);
+                Vec3 start = groundOr(f.level(), f.a);
+                SpellFxEntity.create(f.level(), SpellFxEntity.Kind.FISSURE, start.add(0.0, 0.03, 0.0), null, glow(f), LOCK + steps * 2 + 16, 0.7f)
+                        .param(LOCK).end(groundOr(f.level(), f.a.add(dir.scale(f.d)))).spawn();
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            ServerLevel level = f.level();
+            Mob mob = f.mob;
+            if (t == 0) {
+                Vec3 feet = mob.position();
+                MeleeMoves.groundDust(f, feet, 30, mob.getBbWidth() * 0.5, 0.2);
+                SpellFxEntity.create(level, SpellFxEntity.Kind.SHOCKWAVE, feet.add(0.0, 0.05, 0.0), null, glow(f), 8, 0.5f).param(0.25f).spawn();
+                f.sound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.0f, 0.6f);
+            }
+            if (t % 2 != 0) {
+                return true;
+            }
+            int k = t / 2;
+            double along = 0.4 + k * STEP;
+            if (along > f.d) {
+                return false;
+            }
+            Vec3 g = ground(level, f.a.add(f.b.scale(along)), 3);
+            if (g == null) {
+                // über einen Abgrund läuft der Riss nicht weiter
+                return false;
+            }
+            SpellFxEntity.Kind spike = f.family == Family.SPLITTERWAECHTER ? SpellFxEntity.Kind.CRYSTAL : SpellFxEntity.Kind.SPIKE;
+            SpellFxEntity.create(level, spike, g, DragonType.EARTH, 18, 0.55f + f.random().nextFloat() * 0.25f).spawn();
+            MeleeMoves.groundDust(f, g, 14, 0.35, 0.14);
+            if (k % 2 == 0) {
+                f.sound(SoundEvents.POINTED_DRIPSTONE_LAND, 1.0f, 0.6f + f.random().nextFloat() * 0.2f);
+            }
+            for (LivingEntity victim : f.victims(new AABB(g, g).inflate(HALF_WIDTH + 0.5, 0.0, HALF_WIDTH + 0.5).expandTowards(0.0, 2.5, 0.0))) {
+                if (MeleeMoves.flat(victim.position(), g) > HALF_WIDTH + victim.getBbWidth() * 0.5 || victim.getY() - g.y > 1.6
+                        || !f.hit.add(victim.getId())) {
+                    continue;
+                }
+                if (f.strike(victim, 1.0f, 0.0, 4.0f)) {
+                    victim.setDeltaMovement(victim.getDeltaMovement().multiply(0.5, 0.0, 0.5).add(0.0, 0.62, 0.0));
+                    victim.needsSync = true;
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 16;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 210 + random.nextInt(100);
+        }
+    }
+
+    /**
+     * Frostatem: reckt den Kopf zurück, eisiger Nebel sammelt sich – dann atmet es einen Kegel aus Frost aus, der dem Ziel
+     * langsam folgt. Wer darin steht, wird langsam und erstarrt nach und nach (Leder schützt vor dem Erfrieren, wie im
+     * Pulverschnee).
+     */
+    public static final class FrostBreath extends Move {
+        public static final double RANGE = 6.5;
+        /** Halber Öffnungswinkel des Kegels (Grad). */
+        public static final double ANGLE = 24.0;
+        /** So lange (Ticks) atmet es. */
+        public static final int BREATH = 16;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist <= 6.0 && MeleeMoves.sees(f, f.target);
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 14;
+        }
+
+        @Override
+        public boolean tracks(Fight f, int t) {
+            return t < 10;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.mob.playAmbientSound();
+            f.sound(SoundEvents.POWDER_SNOW_STEP, 1.0f, 0.6f);
+        }
+
+        static Vec3 chest(LivingEntity e) {
+            return e.position().add(0.0, e.getBbHeight() * 0.55, 0.0);
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            if (t % 2 == 0) {
+                Vec3 mouth = RangedMoves.mouth(f.mob);
+                f.particles(ParticleTypes.SNOWFLAKE, mouth, 3, 0.15, 0.01);
+                f.particles(new DustParticleOptions(0xE6F6FF, 0.9f), mouth, 2, 0.15, 0.0);
+            }
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            ServerLevel level = f.level();
+            Mob mob = f.mob;
+            Vec3 mouth = RangedMoves.mouth(mob);
+            LivingEntity target = f.target;
+            if (t == 0) {
+                f.b = target != null ? chest(target).subtract(mouth).normalize() : f.forward();
+                f.sound(SoundEvents.BREEZE_WIND_CHARGE_BURST, 0.8f, 0.5f);
+                f.sound(SoundEvents.POWDER_SNOW_BREAK, 1.2f, 0.7f);
+            } else if (target != null && target.isAlive()) {
+                // der Atem folgt dem Ziel – langsam genug, um ihm zu entkommen
+                Vec3 want = chest(target).subtract(mouth).normalize();
+                f.b = f.b.add(want.subtract(f.b).scale(0.1)).normalize();
+            }
+            Vec3 dir = f.b;
+            // ein Strom aus Schnee und Reif, der aus dem Maul quillt
+            for (int i = 0; i < 6; i++) {
+                Vec3 v = dir.add((f.random().nextDouble() - 0.5) * 0.35, (f.random().nextDouble() - 0.5) * 0.35, (f.random().nextDouble() - 0.5) * 0.35)
+                        .normalize();
+                level.sendParticles(ParticleTypes.SNOWFLAKE, mouth.x, mouth.y, mouth.z, 0, v.x, v.y, v.z, 0.45 + f.random().nextDouble() * 0.25);
+            }
+            for (double s = 1.0; s <= RANGE; s += 1.1) {
+                double spread = 0.12 + s * Math.tan(Math.toRadians(ANGLE)) * 0.6;
+                Vec3 p = mouth.add(dir.scale(s));
+                level.sendParticles(new DustParticleOptions(0xDDF2FF, 1.3f), p.x, p.y, p.z, 2, spread, spread, spread, 0.0);
+            }
+            if (t % 3 == 0) {
+                f.sound(SoundEvents.POWDER_SNOW_BREAK, 0.5f, 1.4f);
+            }
+            if (t % 4 == 1) {
+                for (LivingEntity victim : f.victims(mob.getBoundingBox().inflate(RANGE + 1.0))) {
+                    Vec3 rel = chest(victim).subtract(mouth);
+                    double len = rel.length();
+                    if (len > RANGE + victim.getBbWidth() * 0.5) {
+                        continue;
+                    }
+                    double allow = ANGLE + Math.toDegrees(Math.atan2(victim.getBbWidth() * 0.5, Math.max(0.5, len)));
+                    if (len > 0.6 && Math.toDegrees(Math.acos(Mth.clamp(rel.scale(1.0 / len).dot(dir), -1.0, 1.0))) > allow) {
+                        continue;
+                    }
+                    chill(f, victim);
+                }
+            }
+            return t < BREATH;
+        }
+
+        /** Die Kälte: langsam, der Reif kriecht in die Glieder (mit Leder nicht), dazu ein wenig Schaden. */
+        static void chill(Fight f, LivingEntity victim) {
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, false, true), f.mob);
+            if (victim.canFreeze()) {
+                victim.setTicksFrozen(Math.min(victim.getTicksRequiredToFreeze() + 40, victim.getTicksFrozen() + 45));
+            }
+            victim.hurtServer(f.level(), f.mob.damageSources().mobAttack(f.mob), 2.0f);
+            f.level().sendParticles(ParticleTypes.SNOWFLAKE, victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 6,
+                    victim.getBbWidth() * 0.4, victim.getBbHeight() * 0.3, victim.getBbWidth() * 0.4, 0.02);
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 12;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 210 + random.nextInt(100);
+        }
+    }
+
+    /**
+     * Blitzschlag: ein knisternder Kreis erscheint unter dem Ziel und folgt ihm ein Stück (langsamer, als man geht) – dann
+     * steht er still, und ein Blitz fährt hinein. Wer rechtzeitig hinaustritt, bleibt verschont. (Er zündet nichts an.)
+     */
+    public static final class Lightning extends Move {
+        public static final int DELAY = 26;
+        /** So lange (Ticks) folgt der Kreis dem Ziel … */
+        public static final int FOLLOW = 14;
+        /** … und höchstens so schnell (Blöcke je Tick; gehen ist schneller). */
+        public static final double CREEP = 0.15;
+        public static final double RADIUS = 1.6;
+        public static final float DAMAGE = 4.5f;
+        public static final int COLOR = 0xFFE45A;
+
+        @Override
+        public boolean ready(Fight f, double dist) {
+            return dist >= 3.0 && dist <= 20.0 && MeleeMoves.sees(f, f.target);
+        }
+
+        @Override
+        public int windup(Fight f) {
+            return 4;
+        }
+
+        @Override
+        public void begin(Fight f) {
+            f.sound(SoundEvents.EVOKER_PREPARE_ATTACK, 0.9f, 1.6f);
+        }
+
+        @Override
+        public void warn(Fight f, int t) {
+            Mob mob = f.mob;
+            f.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, mob.getX(), mob.getY() + mob.getBbHeight() + 0.2, mob.getZ(), 3,
+                    mob.getBbWidth() * 0.4, 0.2, mob.getBbWidth() * 0.4, 0.05);
+        }
+
+        @Override
+        public boolean act(Fight f, int t) {
+            ServerLevel level = f.level();
+            LivingEntity target = f.target;
+            if (t == 0) {
+                if (target == null) {
+                    return false;
+                }
+                f.a = groundOr(level, target.position());
+                f.held = SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, f.a.add(0.0, 0.02, 0.0), DragonType.LIGHTNING, COLOR, DELAY + 2,
+                        (float) RADIUS).spawn();
+                f.sound(SoundEvents.BEACON_POWER_SELECT, 0.6f, 1.8f);
+            } else if (t < FOLLOW && target != null && target.isAlive()) {
+                // der Kreis kriecht hinter dem Ziel her
+                Vec3 want = groundOr(level, target.position());
+                Vec3 step = want.subtract(f.a);
+                double len = step.length();
+                if (len > 1.0e-3) {
+                    f.a = f.a.add(step.scale(Math.min(1.0, CREEP / len)));
+                    if (f.held instanceof SpellFxEntity circle && circle.isAlive()) {
+                        circle.setPos(f.a.x, f.a.y + 0.02, f.a.z);
+                    }
+                }
+            }
+            if (t % 2 == 0) {
+                double spin = t * 0.35;
+                for (int i = 0; i < 6; i++) {
+                    double a = spin + Mth.TWO_PI * i / 6.0;
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, f.a.x + Math.cos(a) * RADIUS, f.a.y + 0.15, f.a.z + Math.sin(a) * RADIUS, 1,
+                            0.0, 0.05, 0.0, 0.0);
+                }
+            }
+            if (t == FOLLOW) {
+                f.sound(SoundEvents.BEACON_POWER_SELECT, 0.7f, 2.0f);
+            }
+            if (t < DELAY) {
+                return true;
+            }
+            strike(f, level);
+            return false;
+        }
+
+        /** Der Blitz: von hoch oben (oder der Decke) in den Kreis. */
+        static void strike(Fight f, ServerLevel level) {
+            Vec3 at = f.a;
+            int clear = 0;
+            BlockPos.MutableBlockPos pos = BlockPos.containing(at.x, at.y + 0.5, at.z).mutable();
+            while (clear < 14 && level.getBlockState(pos.move(0, 1, 0)).getCollisionShape(level, pos).isEmpty()) {
+                clear++;
+            }
+            Vec3 top = at.add(0.0, Math.max(4.0, clear + 0.5), 0.0);
+            SpellFxEntity.create(level, SpellFxEntity.Kind.ARC, top, DragonType.LIGHTNING, 0xFFF6A0, 8, 0.45f).end(at.add(0.0, 0.1, 0.0)).spawn();
+            SpellFxEntity.create(level, SpellFxEntity.Kind.ARC, top.add(0.6, -1.0, -0.4), DragonType.LIGHTNING, 0xFFE45A, 6, 0.25f)
+                    .end(at.add(-0.4, 0.1, 0.5)).spawn();
+            SpellFxEntity.create(level, SpellFxEntity.Kind.SHOCKWAVE, at.add(0.0, 0.05, 0.0), DragonType.LIGHTNING, COLOR, 8, 0.4f).param(0.22f).spawn();
+            level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFF6C8), at.x, at.y + 1.0, at.z, 1,
+                    0.0, 0.0, 0.0, 0.0);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.6, at.z, 40, 0.6, 0.6, 0.6, 0.35);
+            MeleeMoves.groundDust(f, at, 16, 0.5, 0.15);
+            Mob mob = f.mob;
+            for (LivingEntity victim : f.victims(new AABB(at, at).inflate(RADIUS + 0.5, 0.0, RADIUS + 0.5).expandTowards(0.0, 3.0, 0.0)
+                    .move(0.0, -0.5, 0.0))) {
+                if (MeleeMoves.flat(victim.position(), at) > RADIUS + victim.getBbWidth() * 0.5) {
+                    continue;
+                }
+                victim.hurtServer(level, mob.damageSources().indirectMagic(mob, mob), DAMAGE);
+                victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0, false, true), mob);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, victim.getX(), victim.getY() + victim.getBbHeight() * 0.5, victim.getZ(), 16,
+                        victim.getBbWidth() * 0.4, victim.getBbHeight() * 0.4, victim.getBbWidth() * 0.4, 0.2);
+            }
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, mob.getSoundSource(), 0.9f, 1.35f);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, mob.getSoundSource(), 1.2f, 1.0f);
+        }
+
+        @Override
+        public int recover(Fight f) {
+            return 0;
+        }
+
+        @Override
+        public int cooldown(RandomSource random) {
+            return 210 + random.nextInt(100);
         }
     }
 }
