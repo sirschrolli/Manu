@@ -343,8 +343,9 @@ final class BeastGameTests {
                 var bolts = level.getEntitiesOfClass(MonsterShot.class, area(helper), s -> s.kind() == MonsterShot.Kind.SOUL);
                 helper.assertFalse(bolts.isEmpty(), "Kein Seelenfeuer");
                 helper.assertTrue(bolts.getFirst().getGravity() == 0.0, "Das Seelenfeuer fällt");
-                helper.runAfterDelay(20, () -> {
-                    helper.assertTrue(villager.hasEffect(MobEffects.WEAKNESS), "Das Seelenfeuer trifft nicht");
+                // (seit 1.0 Beta 8 Takt für Takt: in der vollen Testreihe ticken Geschoss und Test nicht immer im Gleichschritt –
+                // bei Beta 7 kam der Treffer einmal nach den bis dahin festen 20 Takten)
+                ModGameTests.await(helper, () -> villager.hasEffect(MobEffects.WEAKNESS), 40, () -> "Das Seelenfeuer trifft nicht", () -> {
                     villager.removeAllEffects();
                     villager.clearFire();
                     villager.setHealth(villager.getMaxHealth());
@@ -352,10 +353,8 @@ final class BeastGameTests {
                     helper.runAfterDelay(AshWraithEntity.CLOUD_RELEASE + 2, () -> {
                         helper.assertFalse(level.getEntitiesOfClass(AreaEffectCloud.class, villager.getBoundingBox().inflate(2.0)).isEmpty(),
                                 "Keine Aschewolke");
-                        helper.runAfterDelay(10, () -> {
-                            helper.assertTrue(villager.hasEffect(MobEffects.BLINDNESS), "Die Aschewolke blendet nicht");
-                            fade(helper, level, wraith);
-                        });
+                        ModGameTests.await(helper, () -> villager.hasEffect(MobEffects.BLINDNESS), 30, () -> "Die Aschewolke blendet nicht",
+                                () -> fade(helper, level, wraith));
                     });
                 });
             });
