@@ -483,45 +483,12 @@ public final class RealmCastle {
          * gleichmäßig und ohne Löcher. Der unterste Ring ist breiter und deckt die Mauer darunter. Gibt die Höhe der Spitze zurück.
          */
         private int spire(int cx, int cz, int y0, double r0) {
-            int y = y0;
-            // (ein Ring unter einem Block Halbmesser wäre nur noch die Mitte – dort sitzt gleich die Spitze; der letzte Ring ist voll)
-            for (double r = r0; r >= 1.0; r -= 1.0) {
-                double inner = y == y0 ? r - 2.2 : r < 2.0 ? -1.0 : r - 1.5;
-                int reach = (int) Math.ceil(r);
-                for (int x = cx - reach; x <= cx + reach; x++) {
-                    for (int z = cz - reach; z <= cz + reach; z++) {
-                        double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
-                        if (d > r || d <= inner) {
-                            continue;
-                        }
-                        this.b.set(x, y, z, this.s.roof());
-                        this.b.set(x, y + 1, z, d > r - 1.0 ? this.ringStair(this.s.roofStairs(), Half.BOTTOM, x - cx, z - cz, r)
-                                : this.s.roof().defaultBlockState());
-                    }
-                }
-                y += 2;
-            }
-            this.b.set(cx, y, cz, this.s.roof());
-            return y;
+            return this.b.cone(cx, cz, y0, r0, this.s.roof().defaultBlockState(), this.s.roofStairs());
         }
 
-        /**
-         * Eine Treppe im Ring (Radius {@code r}) um eine Mitte, an der Stelle {@code dx}/{@code dz}: die hohe Seite zur Mitte; wo
-         * der Ring nach beiden Seiten endet (eine Außenecke), eine Ecktreppe. Halb {@code TOP}: als Kragstein (umgedreht).
-         */
+        /** Eine Treppe im Ring um eine Mitte, siehe {@link VillageBuilder#ringStair}. */
         private BlockState ringStair(Block stairs, Half half, int dx, int dz, double r) {
-            Direction inX = dx > 0 ? Direction.WEST : Direction.EAST;
-            Direction inZ = dz > 0 ? Direction.NORTH : Direction.SOUTH;
-            boolean outX = dx != 0 && Math.sqrt((dx + Integer.signum(dx)) * (double) (dx + Integer.signum(dx)) + dz * (double) dz) > r;
-            boolean outZ = dz != 0 && Math.sqrt(dx * (double) dx + (dz + Integer.signum(dz)) * (double) (dz + Integer.signum(dz))) > r;
-            if (outX && outZ) {
-                Direction facing = Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
-                Direction other = facing == inX ? inZ : inX;
-                StairsShape shape = other == facing.getCounterClockWise() ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT;
-                return VillageBuilder.stairs(stairs, facing, half, shape);
-            }
-            Direction facing = outX ? inX : outZ ? inZ : Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
-            return VillageBuilder.stairs(stairs, facing, half);
+            return VillageBuilder.ringStair(stairs, half, dx, dz, r);
         }
 
         /**

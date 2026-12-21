@@ -1165,10 +1165,16 @@ final class SiteGameTests {
         }
         // (das Banner riefe sonst den Raubritter, sobald ein Spieler eines anderen Tests in die Nähe käme)
         level.setBlock(banner, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-        // im Testbereich wehen die Fahnen über dem Torhaus (die auf Bergfried und Nordtürmen sind höher)
-        int flags = count(helper, lo, hi, st -> st.is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED)));
+        // im Testbereich wehen die Fahnen über dem Torhaus (die auf Bergfried und Nordtürmen sind höher), am Tor hängen zwei
+        // Banner – seit 1.0 Beta 12 echte Banner des Raubritters (schwarz mit rotem Raben) statt Wollfahnen
+        int flags = count(helper, lo, hi, st -> st.is(Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.BLACK))
+                || st.is(Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.BLACK)));
         if (flags < 4) {
-            problems.add("Fahnen: " + flags);
+            problems.add("Banner des Raubritters: " + flags);
+        }
+        if (!(level.getBlockEntity(o.offset(-1, 7, 17)) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity gate)
+                || gate.getPatterns().layers().stream().noneMatch(l -> l.pattern().is(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("raven")))) {
+            problems.add("am Tor kein Rabe auf dem Banner");
         }
         for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> !(e instanceof net.minecraft.server.level.ServerPlayer))) {
             e.discard();

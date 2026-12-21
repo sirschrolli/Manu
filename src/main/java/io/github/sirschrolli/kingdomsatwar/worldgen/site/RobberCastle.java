@@ -1,5 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
@@ -7,10 +9,19 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -67,7 +78,8 @@ final class RobberCastle {
     }
 
     static BoundingBox box(BlockPos o) {
-        return new BoundingBox(o.getX() - REACH, o.getY() - 16, o.getZ() - REACH, o.getX() + REACH, o.getY() + 34, o.getZ() + REACH);
+        // (bis 40 hinauf: der Helm des Bergfrieds samt Fahne, seit 1.0 Beta 12)
+        return new BoundingBox(o.getX() - REACH, o.getY() - 16, o.getZ() - REACH, o.getX() + REACH, o.getY() + 40, o.getZ() + REACH);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -113,10 +125,31 @@ final class RobberCastle {
             return Math.sqrt(x * x + z * z);
         }
 
+        /**
+         * Ein Mauerstein: seit 1.0 Beta 12 in Flecken statt bunt gemischt (eine Zelle von 3 × 3 × 3 Blöcken entscheidet gemeinsam,
+         * einzelne Steine streuen darüber hinaus) – Moos unten und an der Rückseite im Schatten öfter, sonst Risse. Steinziegel
+         * bleiben der Grundstein: die geheime Tür im Palas sieht genauso aus.
+         */
         BlockState stone(int x, int y, int z) {
             float n = this.b.noise(x, y, z);
-            return n < 0.58f ? state(Blocks.STONE_BRICKS) : n < 0.74f ? state(Blocks.MOSSY_STONE_BRICKS)
-                    : n < 0.84f ? state(Blocks.CRACKED_STONE_BRICKS) : n < 0.95f ? state(Blocks.COBBLESTONE) : state(Blocks.ANDESITE);
+            float patch = this.b.noise(Math.floorDiv(x, 3) + 977, Math.floorDiv(y, 3) - 431, Math.floorDiv(z, 3) + 613);
+            float moss = y < 5 ? 0.42f : z < -6 ? 0.3f : 0.18f;
+            if (patch < moss && n < 0.7f || n < 0.05f) {
+                return state(Blocks.MOSSY_STONE_BRICKS);
+            }
+            if (patch > 0.74f && n > 0.35f || n > 0.95f) {
+                return state(Blocks.CRACKED_STONE_BRICKS);
+            }
+            return state(Blocks.STONE_BRICKS);
+        }
+
+        /** Das Dach der Türme und des Bergfrieds: Schieferschindeln. */
+        static BlockState slate() {
+            return ModBlocks.DARK_SLATE_SHINGLES.base().get().defaultBlockState();
+        }
+
+        static Block slateStairs() {
+            return ModBlocks.DARK_SLATE_SHINGLES.stairs().get();
         }
 
         BlockState rock(int x, int y, int z) {
@@ -135,13 +168,31 @@ final class RobberCastle {
             this.b.set(x, y, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, hanging));
         }
 
+        /** Fahnenstange mit dem Banner des Raubritters obendrauf (seit 1.0 Beta 12 ein echtes Banner statt Wollblöcken). */
         void flag(int x, int y, int z) {
             for (int h = 0; h < 3; h++) {
                 this.b.set(x, y + h, z, state(Blocks.DARK_OAK_FENCE));
             }
-            this.b.set(x + 1, y + 2, z, Blocks.WOOL.pick(DyeColor.RED).defaultBlockState());
-            this.b.set(x + 2, y + 2, z, Blocks.WOOL.pick(DyeColor.RED).defaultBlockState());
-            this.b.set(x + 1, y + 1, z, Blocks.WOOL.pick(DyeColor.BLACK).defaultBlockState());
+            this.raven(x, y + 3, z, Blocks.BANNER.pick(DyeColor.BLACK).defaultBlockState());
+        }
+
+        /** Ein Banner des Raubritters (schwarz, ein roter Rabe, roter Rand) – stehend oder an der Wand. */
+        void raven(int x, int y, int z, BlockState banner) {
+            BlockPos pos = this.b.world(x, y, z);
+            if (!this.b.inside(pos)) {
+                return;
+            }
+            this.b.set(x, y, z, banner);
+            if (this.b.level.getBlockEntity(pos) instanceof BannerBlockEntity entity) {
+                HolderGetter<BannerPattern> patterns = this.b.level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+                ItemStack stack = new ItemStack(Blocks.BANNER.pick(DyeColor.BLACK).asItem());
+                stack.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
+                        .addIfRegistered(patterns, ResourceKey.create(Registries.BANNER_PATTERN, KingdomsAtWar.id("raven")), DyeColor.RED)
+                        .addIfRegistered(patterns, BannerPatterns.BORDER, DyeColor.RED)
+                        .build());
+                entity.applyComponentsFromItemStack(stack);
+                entity.setChanged();
+            }
         }
 
         // =================================================================================
@@ -262,36 +313,42 @@ final class RobberCastle {
                         this.b.set(cx + x, y, cz + z, s);
                     }
                     this.b.set(cx + x, 0, cz + z, wall ? this.rock(cx + x, 0, cz + z) : state(Blocks.SPRUCE_PLANKS));
-                    if (roof) {
-                        continue;
+                }
+            }
+            if (roof) {
+                // seit 1.0 Beta 12: eine geschlossene Brüstung mit Scharten, darauf ein steiles Kegeldach aus Schieferschindeln
+                for (int x = -4; x <= 4; x++) {
+                    for (int z = -4; z <= 4; z++) {
+                        double d = r(x, z);
+                        if (d > 3.3) {
+                            continue;
+                        }
+                        for (int y = 13; y <= 15; y++) {
+                            this.b.set(cx + x, y, cz + z, d > 2.4 ? this.stone(cx + x, y, cz + z) : Blocks.AIR.defaultBlockState());
+                        }
                     }
-                    // Zinnenkranz
-                    if (d > 2.4) {
+                }
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    this.b.set(cx + dir.getStepX() * 3, 14, cz + dir.getStepZ() * 3, Blocks.AIR);
+                }
+                this.lantern(cx + Integer.signum(-cx), 13, cz, false);
+                int peak = this.b.cone(cx, cz, 16, 4.0, slate(), slateStairs());
+                this.flag(cx, peak + 1, cz);
+            } else {
+                // seit 1.0 Beta 12: die Brüstung auf einem Kranz aus Kragsteinen vorgekragt – oben mehr Platz für die Schützen
+                for (int x = -5; x <= 5; x++) {
+                    for (int z = -5; z <= 5; z++) {
+                        double d = r(x, z);
+                        if (d <= 3.3 || d > 4.3) {
+                            continue;
+                        }
+                        this.b.set(cx + x, 12, cz + z, VillageBuilder.ringStair(Blocks.STONE_BRICK_STAIRS, Half.TOP, x, z, 4.3));
                         this.b.set(cx + x, 13, cz + z, this.stone(cx + x, 13, cz + z));
                         if (Math.floorMod(x + z, 2) == 0) {
                             this.b.set(cx + x, 14, cz + z, this.stone(cx + x, 14, cz + z));
                         }
                     }
                 }
-            }
-            if (roof) {
-                // ein spitzes Kegeldach aus Schiefer
-                for (int x = -4; x <= 4; x++) {
-                    for (int z = -4; z <= 4; z++) {
-                        double d = r(x, z);
-                        if (d > 4.0) {
-                            continue;
-                        }
-                        int top = 13 + (int) Math.round((4.0 - d) * 1.7);
-                        for (int y = 13; y < top; y++) {
-                            this.b.set(cx + x, y, cz + z, state(Blocks.DEEPSLATE_TILES));
-                        }
-                        Direction in = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
-                        this.b.set(cx + x, top, cz + z, x == 0 && z == 0 ? state(Blocks.DEEPSLATE_TILES)
-                                : VillageBuilder.stairs(Blocks.DEEPSLATE_TILE_STAIRS, in, Half.BOTTOM));
-                    }
-                }
-                this.flag(cx, 21, cz);
             }
             // Leiter an der Innenwand zur Hofseite, Türen
             int sx = -Integer.signum(cx);
@@ -360,18 +417,35 @@ final class RobberCastle {
                     }
                 }
             }
+            // seit 1.0 Beta 12: zur Feldseite eine vorgekragte Brustwehr über dem Tor (Gusserker), die alte an der Front wird
+            // zum Wehrgang
+            for (int x = -5; x <= 5; x++) {
+                if (Math.abs(x) < 5) {
+                    this.b.set(x, 11, 16, Blocks.AIR);
+                    this.b.set(x, 12, 16, Blocks.AIR);
+                }
+                this.b.set(x, 10, 17, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.TOP));
+                this.b.set(x, 11, 17, this.stone(x, 11, 17));
+                if (Math.floorMod(x, 2) == 0) {
+                    this.b.set(x, 12, 17, this.stone(x, 12, 17));
+                }
+            }
             // das hochgezogene Fallgitter
             for (int x = -1; x <= 1; x++) {
                 this.b.set(x, 4, 15, state(Blocks.IRON_BARS));
             }
-            // Leiter in die Torstube, Banner über dem Tor
+            // Leiter in die Torstube, die Banner des Raubritters über dem Tor
             this.b.ladder(-4, 1, 10, 15, Direction.NORTH);
             this.b.door(-2, 1, 13, Blocks.SPRUCE_DOOR, Direction.WEST);
-            this.b.set(-1, 7, 17, Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState().setValue(WallBannerBlock.FACING, Direction.SOUTH));
-            this.b.set(1, 7, 17, Blocks.WALL_BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(WallBannerBlock.FACING, Direction.SOUTH));
+            for (int x : new int[] {-1, 1}) {
+                this.raven(x, 7, 17, Blocks.WALL_BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(WallBannerBlock.FACING, Direction.SOUTH));
+            }
             this.lantern(0, 4, 12, true);
-            this.flag(-4, 12, 13);
-            this.flag(4, 12, 13);
+            for (int x : new int[] {-3, 3}) {
+                this.b.set(x, 4, 17, Blocks.WALL_TORCH.defaultBlockState().setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.SOUTH));
+            }
+            this.flag(-4, 11, 13);
+            this.flag(4, 11, 13);
         }
 
         /** Die Brücke über den Graben, gestützt von einem Joch, dahinter eine Rampe hinab auf den Waldboden. */
@@ -441,20 +515,29 @@ final class RobberCastle {
                         }
                         this.b.set(x, y, z, s);
                     }
-                    // Kragsteine unter der Brustwehr
-                    if (wall) {
-                        this.b.set(x, 23, z, state(Blocks.STONE_BRICK_WALL));
-                        if (Math.floorMod(x + z, 2) == 0) {
-                            this.b.set(x, 24, z, state(Blocks.STONE_BRICK_WALL));
-                        }
-                    }
                 }
             }
-            for (int i = -4; i <= 4; i++) {
-                this.b.set(i, 21, -16, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.TOP));
-                this.b.set(i, 21, -6, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.TOP));
-                this.b.set(-5, 21, -11 + i, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP));
-                this.b.set(5, 21, -11 + i, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP));
+            // seit 1.0 Beta 12: die Brustwehr auf Kragsteinen einen Block vorgekragt, aus vollem Stein mit Zinnen (vorher dünne
+            // Mauern auf der Mauerkrone)
+            for (int x = -5; x <= 5; x++) {
+                for (int z = -16; z <= -6; z++) {
+                    boolean edgeX = Math.abs(x) == 5;
+                    boolean edgeZ = z == -16 || z == -6;
+                    if (!edgeX && !edgeZ) {
+                        continue;
+                    }
+                    Direction inX = x > 0 ? Direction.WEST : Direction.EAST;
+                    Direction inZ = z < -11 ? Direction.SOUTH : Direction.NORTH;
+                    this.b.set(x, 21, z, edgeX && edgeZ
+                            ? VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, inX, Half.TOP,
+                                    inZ == inX.getCounterClockWise() ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT)
+                            : VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, edgeX ? inX : inZ, Half.TOP));
+                    this.b.set(x, 22, z, this.stone(x, 22, z));
+                    this.b.set(x, 23, z, this.stone(x, 23, z));
+                    if (Math.floorMod(x + z, 2) == 0) {
+                        this.b.set(x, 24, z, this.stone(x, 24, z));
+                    }
+                }
             }
             // Leiter an der Ostwand durch alle Stockwerke
             this.b.ladder(3, 1, 22, -8, Direction.WEST);
@@ -462,20 +545,23 @@ final class RobberCastle {
             this.b.door(0, 1, -7, Blocks.SPRUCE_DOOR, Direction.NORTH);
             this.b.door(-4, 8, -12, Blocks.SPRUCE_DOOR, Direction.EAST);
             this.b.door(4, 8, -12, Blocks.SPRUCE_DOOR, Direction.WEST);
-            // das Türmchen auf der Plattform
+            // das Türmchen auf der Plattform: seit 1.0 Beta 12 gemauert, mit Scharten und einem steilen Helm aus Schieferschindeln
             for (int x = -2; x <= 2; x++) {
                 for (int z = -13; z <= -9; z++) {
                     boolean shell = Math.abs(x) == 2 || z == -13 || z == -9;
                     for (int y = 23; y <= 25; y++) {
-                        this.b.set(x, y, z, shell && !(y == 23 || y == 24) ? state(Blocks.SPRUCE_PLANKS)
-                                : shell && !(x == 0 && z == -9) ? state(Blocks.STRIPPED_SPRUCE_LOG) : Blocks.AIR.defaultBlockState());
+                        this.b.set(x, y, z, shell ? this.stone(x, y, z) : Blocks.AIR.defaultBlockState());
                     }
                 }
             }
             this.b.set(0, 23, -9, Blocks.AIR.defaultBlockState());
             this.b.set(0, 24, -9, Blocks.AIR.defaultBlockState());
-            this.b.hipRoof(-3, -14, 3, -8, 26, Blocks.DEEPSLATE_TILE_STAIRS, state(Blocks.DEEPSLATE_TILES));
-            this.flag(0, 30, -11);
+            this.b.set(-2, 24, -11, Blocks.AIR.defaultBlockState());
+            this.b.set(2, 24, -11, Blocks.AIR.defaultBlockState());
+            this.b.set(0, 24, -13, Blocks.AIR.defaultBlockState());
+            this.lantern(-1, 23, -12, false);
+            int peak = this.b.spire(-3, -14, 3, -8, 26, slate(), slateStairs());
+            this.flag(0, peak + 1, -11);
             this.b.set(3, 23, -8, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.OPEN, true)
                     .setValue(TrapDoorBlock.FACING, Direction.WEST));
             // Vorratskammer

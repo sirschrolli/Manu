@@ -470,6 +470,91 @@ public final class VillageBuilder {
         }
     }
 
+    /**
+     * Steiles Kegeldach (seit 1.0 Beta 12, wie an den Burgen; doppelt so steil wie ein gewöhnliches und ohne Löcher): Ring um
+     * Ring einen Block nach innen, je Ring eine Schicht volle Blöcke und darauf Dachtreppen (an den Außenecken des Rings
+     * Ecktreppen). Der unterste Ring ist breiter und deckt die Mauer darunter; der letzte ist voll, darauf sitzt die Spitze (ein
+     * Ring unter einem Block Halbmesser wäre nur noch die Mitte mit einer schiefen Treppe). Gibt die Höhe der Spitze zurück.
+     */
+    public int cone(int cx, int cz, int y0, double r0, BlockState full, Block stairs) {
+        int y = y0;
+        for (double r = r0; r >= 1.0; r -= 1.0) {
+            double inner = y == y0 ? r - 2.2 : r < 2.0 ? -1.0 : r - 1.5;
+            int reach = (int) Math.ceil(r);
+            for (int x = cx - reach; x <= cx + reach; x++) {
+                for (int z = cz - reach; z <= cz + reach; z++) {
+                    double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+                    if (d > r || d <= inner) {
+                        continue;
+                    }
+                    this.set(x, y, z, full);
+                    this.set(x, y + 1, z, d > r - 1.0 ? ringStair(stairs, Half.BOTTOM, x - cx, z - cz, r) : full);
+                }
+            }
+            y += 2;
+        }
+        this.set(cx, y, cz, full);
+        return y;
+    }
+
+    /**
+     * Steiles Zeltdach über dem Rechteck (x0..x1, z0..z1) ab Höhe y (seit 1.0 Beta 12): jeder Ring steigt um zwei Blöcke, unten
+     * voll, oben die Treppe; bleibt eine Linie oder ein Punkt übrig, zwei Blöcke hoch voll. Gibt die Höhe der Spitze zurück.
+     */
+    public int spire(int x0, int z0, int x1, int z1, int y, BlockState full, Block stairs) {
+        for (int k = 0; ; k++) {
+            int xa = x0 + k;
+            int xb = x1 - k;
+            int za = z0 + k;
+            int zb = z1 - k;
+            int h = y + 2 * k;
+            if (xa > xb || za > zb) {
+                return h - 1;
+            }
+            if (xa == xb || za == zb) {
+                this.fill(xa, h, za, xb, h + 1, zb, full);
+                return h + 1;
+            }
+            for (int x = xa; x <= xb; x++) {
+                for (int z = za; z <= zb; z++) {
+                    if (x == xa || x == xb || z == za || z == zb) {
+                        this.set(x, h, z, full);
+                    }
+                }
+            }
+            for (int x = xa + 1; x < xb; x++) {
+                this.set(x, h + 1, za, stairs(stairs, Direction.SOUTH, Half.BOTTOM));
+                this.set(x, h + 1, zb, stairs(stairs, Direction.NORTH, Half.BOTTOM));
+            }
+            for (int z = za + 1; z < zb; z++) {
+                this.set(xa, h + 1, z, stairs(stairs, Direction.EAST, Half.BOTTOM));
+                this.set(xb, h + 1, z, stairs(stairs, Direction.WEST, Half.BOTTOM));
+            }
+            this.set(xa, h + 1, za, stairs(stairs, Direction.SOUTH, Half.BOTTOM, StairsShape.OUTER_LEFT));
+            this.set(xb, h + 1, za, stairs(stairs, Direction.SOUTH, Half.BOTTOM, StairsShape.OUTER_RIGHT));
+            this.set(xa, h + 1, zb, stairs(stairs, Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_RIGHT));
+            this.set(xb, h + 1, zb, stairs(stairs, Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_LEFT));
+        }
+    }
+
+    /**
+     * Eine Treppe im Ring (Radius {@code r}) um eine Mitte, an der Stelle {@code dx}/{@code dz}: die hohe Seite zur Mitte; wo der
+     * Ring nach beiden Seiten endet (eine Außenecke), eine Ecktreppe. Halb {@code TOP}: als Kragstein (umgedreht).
+     */
+    public static BlockState ringStair(Block stairs, Half half, int dx, int dz, double r) {
+        Direction inX = dx > 0 ? Direction.WEST : Direction.EAST;
+        Direction inZ = dz > 0 ? Direction.NORTH : Direction.SOUTH;
+        boolean outX = dx != 0 && Math.sqrt((dx + Integer.signum(dx)) * (double) (dx + Integer.signum(dx)) + dz * (double) dz) > r;
+        boolean outZ = dz != 0 && Math.sqrt(dx * (double) dx + (dz + Integer.signum(dz)) * (double) (dz + Integer.signum(dz))) > r;
+        if (outX && outZ) {
+            Direction facing = Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
+            Direction other = facing == inX ? inZ : inX;
+            return stairs(stairs, facing, half, other == facing.getCounterClockWise() ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT);
+        }
+        Direction facing = outX ? inX : outZ ? inZ : Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
+        return stairs(stairs, facing, half);
+    }
+
     // =====================================================================================
     // Gelände
     // =====================================================================================

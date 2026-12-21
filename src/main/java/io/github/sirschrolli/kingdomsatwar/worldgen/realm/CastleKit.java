@@ -145,52 +145,16 @@ abstract class CastleKit {
     }
 
     /**
-     * Steiles Kegeldach (seit 1.0 Beta 12 wie bei den Stammburgen, doppelt so steil wie vorher und ohne Löcher): Ring um Ring
-     * einen Block nach innen, je Ring eine Schicht volle Blöcke und darauf Dachtreppen (an den Ecken des Rings Ecktreppen). Der
-     * unterste Ring ist breiter und deckt die Mauer darunter. Gibt die Höhe der Spitze zurück.
+     * Steiles Kegeldach (seit 1.0 Beta 12 wie bei den Stammburgen, doppelt so steil wie vorher und ohne Löcher), siehe
+     * {@link VillageBuilder#cone}. Gibt die Höhe der Spitze zurück.
      */
     protected int cone(int cx, int cz, int y0, double r0) {
-        int y = y0;
-        // (ein Ring unter einem Block Halbmesser wäre nur noch die Mitte mit einer schiefen Treppe – dort sitzt gleich die Spitze;
-        // der letzte Ring ist voll, damit die Spitze auf etwas steht)
-        for (double r = r0; r >= 1.0; r -= 1.0) {
-            double inner = y == y0 ? r - 2.2 : r < 2.0 ? -1.0 : r - 1.5;
-            int reach = (int) Math.ceil(r);
-            for (int x = cx - reach; x <= cx + reach; x++) {
-                for (int z = cz - reach; z <= cz + reach; z++) {
-                    double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
-                    if (d > r || d <= inner) {
-                        continue;
-                    }
-                    this.b.set(x, y, z, this.s.roof());
-                    this.b.set(x, y + 1, z, d > r - 1.0 ? this.ringStair(this.s.roofStairs(), Half.BOTTOM, x - cx, z - cz, r)
-                            : this.s.roof().defaultBlockState());
-                }
-            }
-            y += 2;
-        }
-        this.b.set(cx, y, cz, this.s.roof());
-        return y;
+        return this.b.cone(cx, cz, y0, r0, this.s.roof().defaultBlockState(), this.s.roofStairs());
     }
 
-    /**
-     * Eine Treppe im Ring (Radius {@code r}) um eine Mitte, an der Stelle {@code dx}/{@code dz}: die hohe Seite zur Mitte; wo der
-     * Ring nach beiden Seiten endet (eine Außenecke), eine Ecktreppe. Halb {@code TOP}: als Kragstein (umgedreht).
-     */
+    /** Eine Treppe im Ring um eine Mitte, siehe {@link VillageBuilder#ringStair}. */
     protected BlockState ringStair(Block stairs, Half half, int dx, int dz, double r) {
-        Direction inX = dx > 0 ? Direction.WEST : Direction.EAST;
-        Direction inZ = dz > 0 ? Direction.NORTH : Direction.SOUTH;
-        boolean outX = dx != 0 && Math.sqrt((dx + Integer.signum(dx)) * (double) (dx + Integer.signum(dx)) + dz * (double) dz) > r;
-        boolean outZ = dz != 0 && Math.sqrt(dx * (double) dx + (dz + Integer.signum(dz)) * (double) (dz + Integer.signum(dz))) > r;
-        if (outX && outZ) {
-            Direction facing = Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
-            Direction other = facing == inX ? inZ : inX;
-            return VillageBuilder.stairs(stairs, facing, half, other == facing.getCounterClockWise()
-                    ? net.minecraft.world.level.block.state.properties.StairsShape.OUTER_LEFT
-                    : net.minecraft.world.level.block.state.properties.StairsShape.OUTER_RIGHT);
-        }
-        Direction facing = outX ? inX : outZ ? inZ : Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
-        return VillageBuilder.stairs(stairs, facing, half);
+        return VillageBuilder.ringStair(stairs, half, dx, dz, r);
     }
 
     /** In welche Richtung eine Stelle (relativ zur Mitte) nach außen zeigt. */
@@ -603,46 +567,9 @@ abstract class CastleKit {
         this.cone(cx, cz, floor + 4, r + 0.9);
     }
 
-    /** Ein steiles Zeltdach: jeder Ring steigt um zwei Blöcke (unten voll, oben die Treppe). Gibt die Höhe der Spitze zurück. */
+    /** Ein steiles Zeltdach, siehe {@link VillageBuilder#spire}. Gibt die Höhe der Spitze zurück. */
     protected int spire(int x0, int z0, int x1, int z1, int y) {
-        for (int k = 0; ; k++) {
-            int xa = x0 + k;
-            int xb = x1 - k;
-            int za = z0 + k;
-            int zb = z1 - k;
-            int h = y + 2 * k;
-            if (xa > xb || za > zb) {
-                return h - 1;
-            }
-            if (xa == xb || za == zb) {
-                this.b.fill(xa, h, za, xb, h + 1, zb, this.s.roof().defaultBlockState());
-                return h + 1;
-            }
-            for (int x = xa; x <= xb; x++) {
-                for (int z = za; z <= zb; z++) {
-                    boolean ring = x == xa || x == xb || z == za || z == zb;
-                    if (ring) {
-                        this.b.set(x, h, z, this.s.roof());
-                    }
-                }
-            }
-            for (int x = xa + 1; x < xb; x++) {
-                this.b.set(x, h + 1, za, this.roofStairs(Direction.SOUTH, Half.BOTTOM));
-                this.b.set(x, h + 1, zb, this.roofStairs(Direction.NORTH, Half.BOTTOM));
-            }
-            for (int z = za + 1; z < zb; z++) {
-                this.b.set(xa, h + 1, z, this.roofStairs(Direction.EAST, Half.BOTTOM));
-                this.b.set(xb, h + 1, z, this.roofStairs(Direction.WEST, Half.BOTTOM));
-            }
-            this.b.set(xa, h + 1, za, VillageBuilder.stairs(this.s.roofStairs(), Direction.SOUTH, Half.BOTTOM,
-                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_LEFT));
-            this.b.set(xb, h + 1, za, VillageBuilder.stairs(this.s.roofStairs(), Direction.SOUTH, Half.BOTTOM,
-                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_RIGHT));
-            this.b.set(xa, h + 1, zb, VillageBuilder.stairs(this.s.roofStairs(), Direction.NORTH, Half.BOTTOM,
-                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_RIGHT));
-            this.b.set(xb, h + 1, zb, VillageBuilder.stairs(this.s.roofStairs(), Direction.NORTH, Half.BOTTOM,
-                    net.minecraft.world.level.block.state.properties.StairsShape.OUTER_LEFT));
-        }
+        return this.b.spire(x0, z0, x1, z1, y, this.s.roof().defaultBlockState(), this.s.roofStairs());
     }
 
     /** Ein kleiner Brunnen mit Wasser, Winde und Dach. */
