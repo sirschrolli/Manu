@@ -8,6 +8,16 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 12 – Richtig in der Hand, schöne Burgen.** Beim Testen gemeldet: Viele Gegenstände wurden falsch gehalten – etwa
+> Speere mit F5 –, und viele Gebäude, vor allem die Burgen, waren hässlich. Jetzt hält der Held **Wurfspeer, Frostspeer und die
+> Stahl-Hellebarde** wie die Speere von Minecraft – Arm erhoben, Spitze nach vorn, kein Ende steckt mehr im Boden – und sticht damit zu;
+> **Stäbe** (Hirtenstab, Meerhexenstab, Aetherit-Stab, Seelensense, Zepter) trägt er aufrecht wie einen Wanderstab, den Aetherit-Stab
+> hebt er beim Zaubern über den Kopf. Die **vier Stammburgen**, die **Burgen der kleinen Reiche**, die **Raubritterburg** und das
+> **Dornenschloss** sind neu gestaltet: steile, spitze Dächer statt flacher Hüte, **Scharwachtürmchen**, vorgekragte Wehrgänge und
+> Zinnenkränze, Mauern, die in Flecken verwittern statt Stein für Stein bunt gemischt, Steine und Dächer der Mod und echte Banner.
+> Dazu bekommen **Karawanserei** (Kuppeltürme, hohes Portal), **Alchemistenturm** (Hexenhut), **Frostgrotte** (Schneedecke) und die
+> **Wachtürme** der Reiche ein schöneres Gesicht.
+>
 > **1.0 Beta 11 – Wünsche aus dem Test.** Beim Testen gewünscht – und jetzt drin: **alle Bauwerke** noch einmal Stück für Stück
 > durchgegangen (und kein Dach sitzt mehr einen Block über der Mauer), ein **Todeszähler** für jeden Spieler (in der Spielerliste „☠ 3“, und jeden Tod erfahren alle), im Mehrspieler genügt
 > es, wenn **die Hälfte schläft**, und die **Klänge** der Biome kommen in Höhlen und Häusern nicht mehr von oben. In der **Küche**
@@ -1050,6 +1060,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Richtig in der Hand, schöne Burgen** (seit 1.0 Beta 12): Wurfspeer, Frostspeer und Stahl-Hellebarde in fremder Hand und mit F5 wie die Speere von Minecraft (Arm erhoben, Spitze nach vorn) und mit Stoß statt Schlag; Hirtenstab, Meerhexenstab, Aetherit-Stab, Seelensense und Zepter aufrecht wie ein Wanderstab, der Aetherit-Stab beim Zaubern über dem Kopf; die vier Stammburgen, die Burgen der kleinen Reiche, die Raubritterburg und das Dornenschloss neu gestaltet (steile Kegel- und Zeltdächer, Scharwachtürmchen, vorgekragte Wehrgänge und Zinnenkränze, Mauern in Flecken verwittert, Steine und Dächer der Mod, echte Banner); Karawanserei mit Kuppeltürmen und hohem Portal, Alchemistenturm mit steilem Hexenhut, Frostgrotte mit Schneedecke, Wachtürme mit steilem Zeltdach | ✅ fertig |
 | **Wünsche aus dem Test** (seit 1.0 Beta 11): alle Bauwerke noch einmal durchgegangen, keine Lücke mehr zwischen Mauer und Dach (Burgen der Reiche, alle Sattel- und Walmdächer); Todeszähler in der Spielerliste („☠ 3“) mit Meldung an alle; im Mehrspieler genügt die Hälfte der Spieler zum Schlafen; Biom-Klänge unter Dächern und in Höhlen auf Augenhöhe und gedämpft statt von oben; Küche, Glasbank, Kartentisch und Zubehörfigur reagieren wieder auf die linke Maustaste; Rezeptkarten – sieben Grundgerichte kann jeder, die übrigen 104 lernt man (Wirt, Meervolk, Goblins, Umbrer, Truhen), für alle auf der Welt; Meteorring (Einschlag), Meteoramulett (Sternenschild) und Meteorarmbrust (Einschlagsbolzen); das Entermesser (Piratensäbel) an der Werkbank; sechzig neue Zubehörteile aus allen acht Welten (je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim Händler der Oberwelt) mit sechs neuen Werten; die Heldenstufe beginnt bei 0 | ✅ fertig |
 | **Noch mehr Essen** (seit 1.0 Beta 10): vierzehn neue Pflanzen – je Welt zwei (Erdbeeren, Minze, Feuerfeigen, Aschenlauch, Sternanis, Perlzwiebeln, Mondkürbis, Schattenpflaumen, Feenmandeln, Zuckerpilze, Meersalat, Meerspargel, Wirrwurz, Glimmbirnen), wild in ihren Biomen, gepflückt wie Beeren, gepflanzt mit der Frucht; fünfzig neue Rezepte (Gerichte, Süßes und neun Getränke in Flaschen) – die Küche hat jetzt 111 Gerichte (57 am Herd, 33 im Ofen, 21 am Brett) | ✅ fertig |
 | **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
@@ -1183,6 +1194,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Richtig in der Hand, schöne Burgen (1.0 Beta 12): Frostspeer, Stahl-Hellebarde, Hirtenstab und Aetherit-Stab mit F5 von der Seite; die vier Stammburgen Eisenmark, Rabenstein, Dornfels und Silberau; die Burg eines kleinen Reichs vorher mit flachen Hüten und jetzt mit spitzen Dächern, eine weiße Festung und die Raubritterburg; das Dornenschloss von Südwesten und von Nordosten, die Karawanserei und der Alchemistenturm](docs/bilder/burgen_1_0_beta12.jpg)
 
 ![Wünsche aus dem Test (1.0 Beta 11): alle neuen Zubehörteile, Meteorstücke und eine Rezeptkarte; ein Fund im Tooltip, das Zubehörfenster und der Meteorring; die Meteorarmbrust gespannt im Anschlag, ihr Einschlag, das Sternenschild und eine Rezeptkarte im Tooltip; das Entermesser an der Werkbank, aus eigener Sicht und von vorn, die Küche mit gesperrten Rezepten; die Kaserne von Silberau vorher mit dem Schlitz unter dem Dach und jetzt dicht, ihr Giebel von außen und die Spielerliste mit Stufe 0 und Todeszähler](docs/bilder/wuensche_1_0_beta11.jpg)
 
@@ -1459,6 +1472,57 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 12: Richtig in der Hand, schöne Burgen
+
+**Beim Testen gemeldet:** „Viele Items werden falsch in der Hand gehalten“, „einige Speere werden z. B. im F5 falsch gehalten“ und
+„viele Gebäude, vor allem die Schlösser, sind echt hässlich“. Auf Nachfrage: alle Arten von Gegenständen und alle Arten von Fehlern
+(Größe, Drehung, Sitz in der Faust, nur in einer Sicht falsch); bei den Gebäuden zuerst die vier Stammburgen, dann die Burgen der
+kleinen Reiche, Raubritterburg, Dornenschloss und die übrigen Bauwerke – mit mehr Form, schöneren Dächern, stimmigeren Blöcken und
+mehr Leben; Stäbe aufrecht, die Hellebarde wie ein Speer; von den übrigen Gebäuden zuerst die Bauwerke in der Welt.
+
+**Richtig in der Hand.** Eine neue Vorführung zeigt jeden Gegenstand der Mod in eigener Sicht und an Puppen, lange Waffen dazu mit F5
+von hinten, von vorn, von der Seite, beim Ausholen und im Stoß.
+
+- **Wurfspeer und Frostspeer** lagen schon wie die Speere von Minecraft in der Hand, aber die Figur ließ den Arm hängen – der lange
+  Schaft steckte hinten im Boden. Jetzt hebt sie den Arm wie für einen Speer (beim Ausholen zum Wurf wie beim Dreizack), und beide
+  stechen zu statt zu schlagen.
+- **Stäbe** hielt die Figur waagerecht wie ein Schwert, das Zepter des Schöpfers steckte mit dem Kopf im Gesicht. Jetzt stehen
+  Hirtenstab, Meerhexenstab, Aetherit-Stab, Seelensense und Zepter senkrecht wie ein Wanderstab: Kopf oben, Haken und Klinge nach
+  vorn, die Faust um den Schaft, der Fuß knapp über dem Boden. Beim Zaubern hebt sie den **Aetherit-Stab** über den Kopf.
+- Die **Stahl-Hellebarde** liegt wie die Speere von Minecraft in der Hand (die Faust an derselben Stelle wie beim Eisenspeer) und
+  sticht zu.
+- Ein Spieltest prüft für jeden Gegenstand, dass Modell und Armhaltung zusammenpassen: Wer wie ein Speer liegt, hebt den Arm – und
+  umgekehrt.
+
+**Die vier Stammburgen.** Statt breiter, flacher Hüte, die auf Pfosten über den Türmen schwebten, sitzen auf den Ecktürmen jetzt
+vorspringende Wehrgänge auf Kragsteinen mit Schießfenstern und darüber **steile Kegeldächer**; die Türme stehen auf einem Sockel mit
+Böschung und tragen Gesimse. Der Bergfried bekommt ein steiles Walmdach mit Dachfenstern hinter seiner Brüstung und an den Ecken runde
+**Scharwachtürmchen** mit spitzen Helmen, zwei weitere sitzen vorn am Torhaus. Die Flankentürme tragen steile Zeltdächer mit
+Blitzableiter, die Ringmauer Strebepfeiler. Das Mauerwerk verwittert in Flecken statt Stein für Stein, und jedes Reich baut mit
+eigenen Steinen der Mod: Eisenmark mit Quaderstein auf Bruchstein unter Schiefer, Dornfels mit behauenem Sandstein unter roten Ziegeln,
+Silberau mit Kalkstein unter Kupfer; Rabenstein bleibt dunkel mit roten Dächern.
+
+**Die Burgen der kleinen Reiche.** Ecktürme, Türmchen und Torbauten tragen steile Kegel- und Zeltdächer (zwei Schichten je Ring statt
+einer), runde Ecktürme mit Kegeldach eine geschlossene Brüstung mit Scharten darunter. Vorn an den Ecken des Bergfrieds sitzen
+Scharwachtürmchen – rund an breiten Bergfrieden, klein und eckig an schmalen, damit sich die Dächer nicht drängen; in jedem brennt ein
+Licht. Die Bauweisen nutzen Feldstein, Kalkstein, Schiefer-, Holzschindel- und Ziegeldächer der Mod, die weiße mit grauer statt
+greller Verwitterung. Auf keiner Dachspitze sitzt mehr eine schiefe Treppe.
+
+**Raubritterburg.** Die Nordtürme haben steile Schieferdächer über einer Brüstung mit Scharten, Südtürme und Bergfried vorgekragte
+Zinnenkränze, über dem Tor einen Gusserker. Auf dem Bergfried steht statt eines Holzkastens unter einem flachen Dach ein gemauertes
+Türmchen mit spitzem Helm. Statt Fahnen aus Wollblöcken wehen echte Banner – schwarz mit rotem Raben, wie es zu Kuno von Rabenfels
+passt.
+
+**Dornenschloss.** Die Ecktürme sind höher, mit einem Kranz aus Mondstein-Kragsteinen, einer Dachkammer und spitzen Helmen aus
+Schieferschindeln (vorher Klötze aus Tiefenschieferfliesen); auf jedem Helm leuchtet eine Spitze. Der Palast trägt ein steiles Dach
+mit vier Gauben.
+
+**Bauwerke in der Welt.** Die Bauwerke der Oberwelt wurden aus der Nähe angesehen und die schwächsten überarbeitet: Die
+**Karawanserei** hat runde Ecktürme mit Kuppel und Kupferspitze (einer ist eingestürzt) und ein hohes Portal mit Spitzbogen-Nische
+über die Mauer hinaus; der **Alchemistenturm** einen steilen Hexenhut mit einem eingebrochenen Loch statt eines zerfransten
+Klotzdachs; die **Frostgrotte** eine geschlossene Schneedecke auf grauem Fels statt weißer Tupfen; der **Schlangentempel** Schuppen
+als Rautenmuster; der eckige **Wachturm** der Reiche ein steiles Zeltdach.
 
 ### Neu in 1.0 Beta 11: Wünsche aus dem Test
 

@@ -3124,3 +3124,59 @@ Zeche und Kartenhaus hatten den Schlitz wirklich, der Glockenturm der Kapelle bl
 bisher, 49.891 Einträge und 325 eigene Fortschritte in der JAR, Server bereit nach 7,8 s, Lautheit: nichts anzugleichen. Erneut
 durchgesehen mit Nahaufnahmen: Alchemistenturm, Aschenesse, Tiefer Kerker, Piratenschiff und Wasser-Magierturm ohne Befund, die
 Jagdhütte nur mit Laub eines später gewachsenen Baums über dem Pfad.
+
+## Richtig in der Hand, schöne Burgen (1.0 Beta 12)
+
+**Gemeldet:** Viele Gegenstände werden falsch gehalten (auf Nachfrage: alle Arten, alle Fehler – Größe, Drehung, Sitz in der Faust,
+nur in einer Sicht falsch), einige Speere mit F5; viele Gebäude, vor allem die Burgen, sind hässlich (die vier Stammburgen, die Burgen
+der kleinen Reiche, Raubritterburg, Dornenschloss und Co., auch andere Gebäude; mehr Form, schönere Dächer, stimmigere Blöcke, mehr
+Leben). Stäbe aufrecht, die Hellebarde wie ein Speer; von den übrigen Gebäuden zuerst die Bauwerke in der Welt.
+
+**Haltung.** Vorführungen `griff` (jeder Gegenstand in eigener Sicht und an Puppen) und `griff_f5` (lange Waffen mit F5 von hinten,
+vorn, von der Seite, beim Ausholen und im Stoß; `-Dkingdomsatwar.hold=…`; der Körper wird nach dem Versetzen ausgerichtet). In 26.3
+fragt `AvatarRenderer.getArmPose` zuerst `IClientItemExtensions.getArmPose`, dann die Benutzung, dann
+`HumanoidMobRenderer.usesSpearPose` (Tag `minecraft:spears` oder ein STAB-Schwung) – Wurfspeer und Frostspeer lagen im Modell wie ein
+Speer, bekamen aber die Armhaltung ITEM. Jetzt nennt `HeldLikeSpear` Wurfspeer, Frostspeer und Stahl-Hellebarde, `SpearHoldClient`
+gibt ihnen `ArmPose.SPEAR` (außer beim Benutzen), `DataComponents.ATTACK_ANIMATION` sticht (`SwingAnimationType.STAB`, 14 bzw. 18
+Ticks). Stäbe: `MonsterGearModels.Held` (Drehung, Verschiebung, Größe für die rechte Hand, die linke gespiegelt geschrieben – 26.3
+liest nur „rotation“, NeoForges `rightRotation` schreibt „left_rotation“, das unbeachtet bliebe); die Werte rechnet
+`tools/held_poses.py` aus der Kette des Spiels aus (Faust bei (−1, 9, 0)/16 im Arm, Spieler 0,9375-fach). Der Aetherit-Stab hat je
+Rang ein Modell `_casting` (`ModModelProvider.staffModel`, `conditional(isUsingItem)`), die Hellebarde liegt mit (5, 270, 50) wie
+`spear_in_hand`, das Blatt aber rechts oben. Test `held_like_model`: ein Speer-Modell genau dann, wenn die Speer-Haltung (über 400
+Modelle geprüft, mindestens sechs Speere).
+
+**Stammburgen** (`RealmCastle`, Höhe 46): Ecktürme mit Böschung, Gesimsen, Kragsteinkranz und Galerie mit zwölf Schießfenstern, darauf
+ein steiles Kegeldach (Ring um Ring eine Schicht volle Blöcke und eine Schicht Treppen, an den Außenecken Ecktreppen); Bergfried mit
+steilem Walmdach, Dachfenstern und runden Scharwachtürmchen, zwei weitere am Torhaus; Flankentürme mit steilem Zeltdach und
+Blitzableiter; Strebepfeiler an der Ringmauer; `stone()` verwittert in Zellen von 3 × 3 × 3. `CastleStyle` mit Steinen der Mod
+(Eisenmark Quaderstein auf Feldstein unter Schieferschindeln, Dornfels behauener Sandstein unter roten Ziegeln, Silberau
+Kalksteinziegel unter Kupfer). Vorführung `castles` mit `-Dkingdomsatwar.realms=…`.
+
+**Burgen der kleinen Reiche** (`CastleKit`, `DesignedCastle`, `CastleDesign`): Kegel- und Zeltdach liegen jetzt als `cone` und
+`spire` im `VillageBuilder` (auch für Stammburgen und Bauwerke); der letzte Ring ist voll, Ringe unter einem Block Halbmesser entfallen
+– keine schiefe Treppe mehr auf der Spitze. Runde Ecktürme mit Kegeldach auf einer Brüstung mit Scharten, Helm- und Zeltdächer,
+Türmchen und Torbauten steil; Scharwachtürmchen an den vorderen Ecken des Bergfrieds (rund ab halber Breite 6, sonst
+`smallBartizan` 3 × 3 mit Spitzhelm), in jedem eine Laterne; Sockel und Gesims an den Türmen; die Höhe aus Ring, Turm und Tor neu
+gerechnet. Kleine Bauweisen mit Feldstein, Kalkstein (graue statt weißer Verwitterung), Schiefer-, Holzschindel- und Ziegeldächern.
+Vorführung `reiche`.
+
+**Raubritterburg** (`RobberCastle`): Mauerwerk in Flecken (Steinziegel bleiben der Grundstein – die Geheimtür im Palas sieht gleich
+aus); Nordtürme mit Brüstung, Scharten, Laterne und Kegeldach aus Schieferschindeln; Südtürme mit vorgekragtem Zinnenkranz; der
+Bergfried mit vorgekragter Brustwehr aus vollem Stein, gemauertem Türmchen und Zeltdach; Gusserker über dem Tor, Fackeln; Banner
+schwarz mit rotem Raben (`kingdomsatwar:raven`) und rotem Rand statt Wollblöcken; Bereich bis +40. Test `site_robber_castle` zählt
+die Banner und prüft den Raben am Tor.
+
+**Dornenschloss** (`ThornCastle`): Ecktürme bis 16 mit Dachkammer, Mondstein-Kragsteinkranz und Kegeldach aus Schieferschindeln, die
+Spitze aus gemeißeltem Mondstein und einem Endstab; Tortürme bis 12; der Palast unter einem steilen Walmdach mit vier Gauben
+(`dormer`); Feenstein in Flecken; die Ansichten von außen weiter weg. `WonderGameTests` zählt Schieferschindeln statt
+Tiefenschieferfliesen.
+
+**Bauwerke in der Welt:** alle Bauwerke der Oberwelt mit `worldsite_<Bauwerk>` und `wlab_<Wunder>` aus der Nähe (mehrere Szenen mit
+Komma). Überarbeitet: `Caravanserai` (runde Ecktürme mit `dome` und Kupferspitze, Pischtak mit Spitzbogen-Nische und Rahmen aus
+türkiser Keramik, `box()` – auch für `SiteSamples` – bis ±14 und +16), `AlchemistTower` (Kegeldach aus Schieferschindeln mit einem
+Loch und Sparren), `FrostGrotto` (geschlossene Schneedecke, Andesit und Packeis in Flecken), `SerpentTemple` (Schuppen als
+Rautenmuster aus grüner Keramik), `RealmWatchtower` (eckig mit steilem Zeltdach).
+
+**Prüfliste:** 288 Punkte in 15 Bereichen – sieben neue.
+
+**Bildtafel:** `docs/bilder/burgen_1_0_beta12.jpg`.

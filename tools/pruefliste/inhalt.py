@@ -86,6 +86,21 @@ BEREICHE = [
          "In neu erzeugten Burgen der Reiche sitzt jedes Dach auf der Mauer: kein Schlitz unter Traufe und Giebel bei Kaserne, "
          "Kapelle, Türmchen, Wachturm, Flankentürmen und Schmiede; das Pultdach der Unterstände reicht bis an die Mauer.",
          "/kaw structure stammburg tp (neue Welt) · in der Kaserne nach oben schauen", "1.0 Beta 11"),
+        ("Die vier Stammburgen",
+         "Eisenmark, Rabenstein, Dornfels und Silberau: Ecktürme mit Sockel, Gesimsen und einem vorspringenden Wehrgang mit "
+         "Schießfenstern unter einem steilen Kegeldach; der Bergfried mit steilem Walmdach, Dachfenstern und runden "
+         "Scharwachtürmchen an den Ecken (zwei weitere am Torhaus); Strebepfeiler an der Ringmauer; das Mauerwerk verwittert in "
+         "Flecken statt Stein für Stein bunt gemischt; Steine und Dächer der Mod (Quaderstein, behauener Sandstein, Kalkstein, "
+         "Schiefer- und Ziegeldächer).",
+         "Neue Welt · /kaw structure stammburg tp · von außen, vom Wehrgang und vom Bergfried ansehen", "1.0 Beta 12"),
+        ("Burgen der kleinen Reiche",
+         "Ecktürme, Türmchen und Torbauten mit steilen, spitzen Dächern (keine schiefe Treppe auf der Spitze); an den vorderen "
+         "Ecken des Bergfrieds Scharwachtürmchen – rund an breiten, klein und eckig an schmalen; Feldstein, Kalkstein, Schiefer-, "
+         "Holzschindel- und Ziegeldächer; ein Licht in jedem Türmchen.",
+         "Neue Welt · /kaw structure stammburg tp führt zur nächsten Burg (auch der kleinen Reiche) · Karte der Reiche", "1.0 Beta 12"),
+        ("Wachtürme der Reiche",
+         "Der eckige Wachturm trägt über der offenen Plattform ein steiles Zeltdach wie die Burgen.",
+         "/kaw structure wachturm tp", "1.0 Beta 12"),
         ("Soldaten anwerben",
          "Im Söldnerhaus der Dörfer Soldaten anwerben; sie folgen, kämpfen und gehorchen dem Kommandostab.",
          "Dorf mit Söldnerhaus · schnell: /kaw army knight 4", ""),
@@ -513,6 +528,20 @@ BEREICHE = [
          "Steuerbord vom Wasser hinauf. Tiefer Kerker: Stufen vor der Turmtür. Aschenesse: der Thronwächter steht frei. Jagdhütte: "
          "kein Pfad unter Laub.",
          "/kaw structure alchemistenturm tp (auch piratenschiff, tiefer_kerker, aschenesse, jagdhuette)", "1.0 Beta 11"),
+        ("Raubritterburg schöner",
+         "Die Nordtürme mit steilen Schieferdächern über einer Brüstung mit Scharten, die Südtürme und der Bergfried mit "
+         "vorgekragten Zinnen, über dem Tor ein Gusserker, auf dem Bergfried ein gemauertes Türmchen mit spitzem Helm; Banner "
+         "schwarz mit rotem Raben statt Wollfahnen; die Armbrustschützen stehen weiter auf den Südtürmen.",
+         "/kaw structure raubritterburg tp", "1.0 Beta 12"),
+        ("Dornenschloss schöner",
+         "Hohe Ecktürme mit einem Kranz aus Mondstein und spitzen Helmen aus Schieferschindeln, obenauf eine leuchtende Spitze; "
+         "die Tortürme ebenso; der Palast unter einem steilen Dach mit vier Gauben; die Dornenkönigin wacht weiter im Thronsaal.",
+         "/kaw structure dornenschloss tp (Feenreich)", "1.0 Beta 12"),
+        ("Karawanserei, Alchemistenturm, Frostgrotte",
+         "Karawanserei: runde Ecktürme mit Kuppel und Kupferspitze (einer eingestürzt), ein hohes Portal mit Spitzbogen über der "
+         "Mauer; Alchemistenturm: steiler Hexenhut aus Schieferschindeln mit einem Loch und freien Sparren; Frostgrotte: "
+         "geschlossene Schneedecke auf grauem Fels.",
+         "/kaw structure karawanserei tp (auch alchemistenturm, frostgrotte)", "1.0 Beta 12"),
     ]),
     ("Wesen", [
         ("Hof- und Weidetiere",
@@ -657,6 +686,12 @@ BEREICHE = [
         ("Waffen und Werkzeuge in 3D",
          "Alles liegt richtig in der Hand – in der Ich-Sicht und mit F5 von hinten und von vorn.",
          "In die Hand nehmen, F5 drücken", "0.88"),
+        ("Lange Waffen und Stäbe mit F5",
+         "Wurfspeer, Frostspeer und Stahl-Hellebarde hält die Figur wie die Speere von Minecraft: Arm erhoben, Spitze schräg nach "
+         "vorn, kein Ende steckt im Boden; sie stechen zu statt zu schlagen. Hirtenstab, Meerhexenstab, Aetherit-Stab, Seelensense "
+         "und Zepter des Schöpfers stehen senkrecht wie ein Wanderstab (Kopf oben, die Faust um den Schaft); den Aetherit-Stab "
+         "hebt sie beim Zaubern über den Kopf.",
+         "In die Hand nehmen · F5 (von hinten und von vorn) · zuschlagen · mit dem Aetherit-Stab zaubern", "1.0 Beta 12"),
         ("Klingen gegen Spinnweben",
          "Schwerter, Klingen, Säbel, Dolche, Sicheln und Sensen zerschneiden Spinnweben und Sternenspinnweben schnell und geben "
          "Faden – auch in Dungeons; Hämmer, Keulen und Speere nicht.",
