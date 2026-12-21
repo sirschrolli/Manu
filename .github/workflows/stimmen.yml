@@ -40,12 +40,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: VoxCPM2 installieren
-        run: |
-          set -o pipefail
-          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null
-          python -m venv /tmp/vox
-          /tmp/vox/bin/pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
-          /tmp/vox/bin/pip install --no-cache-dir voxcpm soundfile 2>&1 | tail -3
+        run: bash tools/audio/narrator/installieren.sh sprechen
       - name: Stimmen entwerfen (${{ matrix.voice }})
         run: /tmp/vox/bin/python tools/audio/narrator/stimme_entwerfen.py out --voices ${{ matrix.voice }}
       - uses: actions/upload-artifact@v7
@@ -72,13 +67,10 @@ jobs:
           pattern: cand-*
           path: out
           merge-multiple: true
+      - name: Messwerkzeuge installieren
+        run: bash tools/audio/narrator/installieren.sh messen
       - name: Messen und wählen
-        run: |
-          set -o pipefail
-          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null
-          pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
-          pip install --no-cache-dir faster-whisper jiwer torchmetrics onnxruntime librosa requests praat-parselmouth numpy 2>&1 | tail -1
-          python tools/audio/narrator/stimme_bewerten.py out
+        run: /tmp/mess/bin/python tools/audio/narrator/stimme_bewerten.py out
       - uses: actions/upload-artifact@v7
         with:
           name: stimme
@@ -111,12 +103,7 @@ jobs:
           name: stimme
           path: stimme
       - name: VoxCPM2 installieren
-        run: |
-          set -o pipefail
-          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null
-          python -m venv /tmp/vox
-          /tmp/vox/bin/pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
-          /tmp/vox/bin/pip install --no-cache-dir voxcpm soundfile 2>&1 | tail -3
+        run: bash tools/audio/narrator/installieren.sh sprechen
       - name: Sprechen (Teil ${{ matrix.shard }} von 10)
         run: /tmp/vox/bin/python tools/audio/narrator/stimme_sprechen.py --ref stimme/chosen.wav --out out --takes 4 --shard ${{ matrix.shard }}/10 --minutes 200
       - uses: actions/upload-artifact@v7
@@ -148,12 +135,7 @@ jobs:
           name: stimme
           path: stimme
       - name: VoxCPM2 installieren
-        run: |
-          set -o pipefail
-          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null
-          python -m venv /tmp/vox
-          /tmp/vox/bin/pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
-          /tmp/vox/bin/pip install --no-cache-dir voxcpm soundfile 2>&1 | tail -3
+        run: bash tools/audio/narrator/installieren.sh sprechen
       - name: Hörprobe (${{ matrix.voice }})
         run: |
           ffmpeg -y -loglevel error -i tools/audio/narrator/narrator_reference.mp3 -ac 1 -ar 48000 stimme/best_bisher.wav
@@ -190,14 +172,12 @@ jobs:
           pattern: takes-*
           path: out/takes
           merge-multiple: true
+      - name: Messwerkzeuge installieren
+        run: bash tools/audio/narrator/installieren.sh messen
       - name: Beste Takes wählen
         run: |
-          set -o pipefail
-          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg > /dev/null
-          pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
-          pip install --no-cache-dir faster-whisper jiwer torchmetrics onnxruntime librosa requests praat-parselmouth numpy 2>&1 | tail -1
           ls out/takes | wc -l
-          python tools/audio/narrator/stimme_waehlen.py out --shard ${{ matrix.shard }}/4
+          /tmp/mess/bin/python tools/audio/narrator/stimme_waehlen.py out --shard ${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v7
         with:
           name: lines-${{ matrix.shard }}

@@ -1,2 +1,3 @@
 # Eine Änderung an dieser Datei startet .github/workflows/stimmen.yml (Erzählerstimme mit VoxCPM2 neu sprechen).
 2026-12-22: neues Intro (10 Zeilen) und der Erzähler zu den Kapiteln (26 Zeilen), Deutsch und Englisch, neue Stimme.
+Versuch 2: PyTorch festgelegt (VoxCPM 2.0.3 braucht torch.jit.script).
