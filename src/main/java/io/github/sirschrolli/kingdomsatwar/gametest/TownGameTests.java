@@ -114,6 +114,8 @@ final class TownGameTests {
             ModGameTests.TEST_FUNCTIONS.register("town_bed_late", () -> TownGameTests::townBedLate);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_ROUTINE =
             ModGameTests.TEST_FUNCTIONS.register("town_routine", () -> TownGameTests::townRoutine);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_WORKDAY =
+            ModGameTests.TEST_FUNCTIONS.register("town_workday", () -> TownGameTests::townWorkday);
 
     private TownGameTests() {}
 
@@ -139,6 +141,93 @@ final class TownGameTests {
         own(event, TOWN_UNSTUCK, "town_unstuck", 400);
         own(event, TOWN_BED_LATE, "town_bed_late", 200);
         own(event, TOWN_ROUTINE, "town_routine", 2400);
+        own(event, TOWN_WORKDAY, "town_workday", 2700);
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „die Bewohner machen ihre Jobs nicht mehr“, „Farmer machen ihr Farmland kaputt“,
+     * „der Bauarbeiter arbeitet nicht richtig“): ein Vormittag in der Siedlung, während der Herr daneben steht und zusieht (bei
+     * Zuschauern springt keiner heimlich ans Ziel – so wie im Spiel). Der Bauer erntet sein reifes Feld, ohne einen Block
+     * Ackerboden zu zertrampeln, und der Baumeister kommt mit seinem Haus stetig voran.
+     */
+    private static void townWorkday(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        clearTowns(server);
+        clearArea(helper);
+        helper.setTime(1000);
+        ServerPlayer owner = player(helper, new BlockPos(20, 1, 22));
+        Town town = found(helper, owner, CENTER);
+        Coins.give(owner, 3000);
+        // das Feld: alles reif
+        BlockPos fieldOrigin = originFor(helper, BuildingType.FIELD, 11, 11);
+        TownManager.buildInstantly(level, town, BuildingType.FIELD, fieldOrigin, Rotation.NONE);
+        Blueprint fieldPlan = BuildingType.FIELD.blueprint();
+        int crops = 0;
+        for (Blueprint.Entry e : fieldPlan.blocks()) {
+            if (e.state().getBlock() instanceof net.minecraft.world.level.block.CropBlock crop) {
+                level.setBlock(Blueprint.world(fieldOrigin, Rotation.NONE, e.pos()), crop.getStateForAge(crop.getMaxAge()), Block.UPDATE_ALL);
+                crops++;
+            }
+        }
+        BoundingBox fieldBox = fieldPlan.worldBounds(fieldOrigin, Rotation.NONE).inflatedBy(1);
+        int farmland = countFarmland(level, fieldBox);
+        int ripe = crops;
+        helper.assertTrue(ripe > 6 && farmland > 6, "Feld ohne Pflanzen oder Ackerboden: " + ripe + " / " + farmland);
+        // die Baustelle: ein Wohnhaus, alle Baustoffe im Lager
+        helper.assertValueEqual(TownManager.placeProject(owner, BuildingType.HOUSE, originFor(helper, BuildingType.HOUSE, 35, 33), Rotation.NONE),
+                TownManager.PlaceResult.PLACED, "Baustelle");
+        TownStorage.supply(level, helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
+        helper.assertValueEqual(TownManager.hire(owner, town, Profession.FARMER), TownManager.HireResult.HIRED, "Bauer");
+        helper.assertValueEqual(TownManager.hire(owner, town, Profession.BUILDER), TownManager.HireResult.HIRED, "Baumeister");
+        Town.Project project = town.projects().getFirst();
+        int total = project.steps().size();
+        int[] stalled = {0};
+        int[] last = {0};
+        int[] longest = {0};
+        helper.onEachTick(() -> {
+            if (town.projects().isEmpty()) {
+                return;
+            }
+            int progress = town.projects().getFirst().progress;
+            if (progress > last[0]) {
+                last[0] = progress;
+                stalled[0] = 0;
+            } else if (++stalled[0] > longest[0]) {
+                longest[0] = stalled[0];
+            }
+        });
+        helper.runAfterDelay(2400, () -> {
+            int harvested = 0;
+            for (Blueprint.Entry e : fieldPlan.blocks()) {
+                BlockState state = level.getBlockState(Blueprint.world(fieldOrigin, Rotation.NONE, e.pos()));
+                if (e.state().getBlock() instanceof net.minecraft.world.level.block.CropBlock crop && state.getBlock() == crop
+                        && !crop.isMaxAge(state)) {
+                    harvested++;
+                }
+            }
+            int nowFarmland = countFarmland(level, fieldBox);
+            boolean done = town.projects().isEmpty();
+            KingdomsAtWar.LOGGER.info("[Test] Arbeitstag: {} von {} Pflanzen geerntet, Ackerboden {} → {}, Haus {} ({} von {} Schritten), "
+                    + "längster Stillstand {} Ticks", harvested, ripe, farmland, nowFarmland, done ? "fertig" : "im Bau", last[0], total, longest[0]);
+            helper.assertValueEqual(nowFarmland, farmland, "Ackerboden zertrampelt");
+            helper.assertTrue(harvested >= Math.min(8, ripe), "Der Bauer erntet kaum: " + harvested + " von " + ripe);
+            helper.assertTrue(done || last[0] >= total / 3, "Der Baumeister kommt kaum voran: " + last[0] + " von " + total + " Schritten");
+            helper.assertTrue(done || longest[0] < 900, "Der Baumeister stockte " + longest[0] + " Ticks lang");
+            clearTowns(server);
+            leave(helper, owner);
+            helper.succeed();
+        });
+    }
+
+    private static int countFarmland(ServerLevel level, BoundingBox box) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY() - 2, box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (level.getBlockState(p).is(Blocks.FARMLAND)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /**

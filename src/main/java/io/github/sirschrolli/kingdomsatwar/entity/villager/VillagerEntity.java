@@ -108,8 +108,10 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
     /** Das nächste andere Dorf (für das, was man sich erzählt; nur einmal je Sitzung gesucht). */
     io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLocator.@Nullable Found neighbour;
     boolean neighbourSearched;
-    /** Seit 1.0 Beta 13: hilft ihm, wenn er auf einem Weg hängen bleibt. */
+    /** Seit 1.0 Beta 13: hilft ihm, wenn er auf einem Weg hängen bleibt (nicht bei der Arbeit – die hat ihre eigene Hilfe). */
     private final io.github.sirschrolli.kingdomsatwar.entity.Unstuck unstuck = new io.github.sirschrolli.kingdomsatwar.entity.Unstuck();
+    /** Gerade bei der Arbeit (vom Arbeitsziel gesetzt). */
+    boolean onJob;
 
     public VillagerEntity(EntityType<? extends VillagerEntity> type, Level level) {
         super(type, level);
@@ -479,7 +481,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
             this.watch();
         }
         // seit 1.0 Beta 13: nicht an Kanten hängen bleiben
-        this.unstuck.tick(this);
+        this.unstuck.tick(this, this.onJob);
         // bei der Arbeit das Werkzeug des Berufs in der Hand, sonst nichts
         ItemStack want = this.isWorking() ? this.getProfession().workItem() : ItemStack.EMPTY;
         if (!ItemStack.isSameItem(this.getMainHandItem(), want)) {

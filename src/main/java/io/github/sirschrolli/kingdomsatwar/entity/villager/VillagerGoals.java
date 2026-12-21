@@ -502,6 +502,7 @@ public final class VillagerGoals {
 
         @Override
         public void start() {
+            this.v.onJob = true;
             boolean peasant = this.v.getProfession() == VillageProfession.PEASANT;
             this.shiftEnd = this.v.tickCount + (peasant ? 600 : 1800) + this.v.getRandom().nextInt(peasant ? 900 : 1800);
             this.route.reset();
@@ -572,6 +573,7 @@ public final class VillagerGoals {
         /** Nach der Schicht eine Pause (manch einer geht dann auf den Dorfplatz); unterbrochen wird ohne Pause. */
         @Override
         public void stop() {
+            this.v.onJob = false;
             this.v.setWorking(false);
             this.v.getNavigation().stop();
             if (this.v.tickCount >= this.shiftEnd) {

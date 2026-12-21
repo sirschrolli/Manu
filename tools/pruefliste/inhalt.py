@@ -186,10 +186,18 @@ BEREICHE = [
          "bringen die Sammler alles ins Lager.",
          "Eigene Siedlung mit mehreren Bürgern einen Tag lang beobachten (/time set 9200, 11600, 12600)", "1.0 Beta 13"),
         ("Bewohner bleiben nicht hängen",
-         "Kein Bewohner bleibt an Kanten, Ecken oder in Lücken hängen: Er springt, sucht einen neuen Weg, tritt einen Schritt weiter "
-         "und kommt zuletzt ungesehen ans Ziel. Um Mitternacht liegt jeder im Bett, auch wer keinen Weg hinfindet (unter dem "
-         "Blutmond steht er wach daneben).",
-         "Siedlung und Dorf eine Weile beobachten · nachts in die Häuser schauen · /time set 18000", "1.0 Beta 13"),
+         "Kein Bewohner bleibt an Kanten, Ecken oder in Lücken hängen: Er sucht einen neuen Weg, tritt einen Schritt weiter und kommt "
+         "zuletzt ungesehen ans Ziel – ohne zu springen und nie mitten in der Arbeit. Um Mitternacht liegt jeder im Bett, auch wer "
+         "keinen Weg hinfindet (unter dem Blutmond steht er wach daneben).",
+         "Siedlung und Dorf eine Weile beobachten · nachts in die Häuser schauen · /time set 18000", "1.0 Beta 14"),
+        ("Die Arbeit läuft (mit Zuschauer)",
+         "Daneben stehen und zusehen: Bauern ernten und säen, ohne ihren Ackerboden zu zertrampeln (auch Dorfbewohner nicht); der "
+         "Baumeister baut stetig, ohne versetzt zu werden; Holzfäller, Bergmann und die anderen gehen ihrer Arbeit nach.",
+         "Eigene Siedlung mit Feld und Baustelle am Vormittag eine Weile beobachten", "1.0 Beta 14"),
+        ("Eine Baustelle nach der anderen",
+         "Mit zwei oder mehr Baustellen (und auch mehreren Baumeistern): Erst wird die älteste fertig gebaut, dann die nächste – "
+         "keine bleibt halb fertig liegen, wenn eine neue dazukommt.",
+         "Zwei Baustellen nacheinander aufstellen, Baustoffe ins Lager", "1.0 Beta 14"),
         ("Münzen und Handel",
          "Münzen in Bronze, Silber und Gold; Handel mit Bürgern und Händlern zum passenden Preis.",
          "Siedlung oder Dorf", ""),

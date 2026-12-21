@@ -8,6 +8,13 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 14 – Die Arbeit läuft wieder.** Beim Testen der Beta 13 gemeldet: Die Bewohner machten ihre Arbeit nicht mehr richtig,
+> Bauern zertrampelten ihr Feld, und der Baumeister arbeitete nicht richtig. Schuld war die neue Hilfe gegen das Hängenbleiben: Sie
+> ließ einen Bewohner, der kurz stillstand, **springen** (und ein Sprung auf Ackerboden zertrampelt ihn) und griff auch **mitten in der
+> Arbeit** ein. Jetzt springt keiner mehr, bei der Arbeit bleibt die Hilfe aus (die Berufe haben ihre eigene), und Bürger wie
+> Dorfbewohner **zertrampeln keinen Ackerboden** mehr. Außerdem macht der **Baumeister erst eine Baustelle fertig**, bevor er die
+> nächste anfängt – mehrere Baumeister arbeiten zusammen an der ältesten.
+>
 > **1.0 Beta 13 – Bauen ohne Rätsel, Bewohner ohne Hänger.** Beim Testen gemeldet: Wenn dem Baumeister Baustoffe fehlen, sieht man
 > nicht, welche; beim Platzieren eines Hauses stand man mitten im Rahmen; Bewohner konnten keine Zauntore öffnen und blieben an Kanten
 > hängen. Jetzt steht im **Stadtfenster** bei jeder Baustelle **„Fehlt:“** mit Bild und Menge, was für den Rest des Baus noch fehlt
@@ -1074,6 +1081,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
 | **Richtig in der Hand, schöne Burgen** (seit 1.0 Beta 12): Wurfspeer, Frostspeer und Stahl-Hellebarde in fremder Hand und mit F5 wie die Speere von Minecraft (Arm erhoben, Spitze nach vorn) und mit Stoß statt Schlag; Hirtenstab, Meerhexenstab, Aetherit-Stab, Seelensense und Zepter aufrecht wie ein Wanderstab, der Aetherit-Stab beim Zaubern über dem Kopf; die vier Stammburgen, die Burgen der kleinen Reiche, die Raubritterburg und das Dornenschloss neu gestaltet (steile Kegel- und Zeltdächer, Scharwachtürmchen, vorgekragte Wehrgänge und Zinnenkränze, Mauern in Flecken verwittert, Steine und Dächer der Mod, echte Banner); Karawanserei mit Kuppeltürmen und hohem Portal, Alchemistenturm mit steilem Hexenhut, Frostgrotte mit Schneedecke, Wachtürme mit steilem Zeltdach | ✅ fertig |
 | **Bauen ohne Rätsel, Bewohner ohne Hänger** (seit 1.0 Beta 13): Im Stadtfenster steht bei jeder Baustelle „Fehlt:“ mit Bild und Menge, was für den Rest des Baus fehlt (rot, wenn der Baumeister wartet); über dem wartenden Baumeister schwebt der fehlende Baustoff mit „Fehlt: Stein“, im Chat steht alles mit Menge; der Rahmen eines Bauplans steht vor dem Spieler statt um ihn herum; Bürger und Dorfbewohner öffnen Zauntore und schließen sie hinter sich, helfen sich selbst, wenn sie hängen bleiben, und liegen um Mitternacht im Bett; Tagesablauf der Bürger wie in den Dörfern (Arbeit, Treffen am Banner, heim, schlafen); die Meteorarmbrust liegt richtig herum in der Hand; kein Rezept braucht mehr den Kompass von Minecraft | ✅ fertig |
+| **Die Arbeit läuft wieder** (seit 1.0 Beta 14): die Hilfe gegen das Hängenbleiben ohne Springen und nicht mehr während der Arbeit; Bürger und Dorfbewohner zertrampeln keinen Ackerboden; der Baumeister macht erst eine Baustelle fertig, dann die nächste | ✅ fertig |
 | **Wünsche aus dem Test** (seit 1.0 Beta 11): alle Bauwerke noch einmal durchgegangen, keine Lücke mehr zwischen Mauer und Dach (Burgen der Reiche, alle Sattel- und Walmdächer); Todeszähler in der Spielerliste („☠ 3“) mit Meldung an alle; im Mehrspieler genügt die Hälfte der Spieler zum Schlafen; Biom-Klänge unter Dächern und in Höhlen auf Augenhöhe und gedämpft statt von oben; Küche, Glasbank, Kartentisch und Zubehörfigur reagieren wieder auf die linke Maustaste; Rezeptkarten – sieben Grundgerichte kann jeder, die übrigen 104 lernt man (Wirt, Meervolk, Goblins, Umbrer, Truhen), für alle auf der Welt; Meteorring (Einschlag), Meteoramulett (Sternenschild) und Meteorarmbrust (Einschlagsbolzen); das Entermesser (Piratensäbel) an der Werkbank; sechzig neue Zubehörteile aus allen acht Welten (je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim Händler der Oberwelt) mit sechs neuen Werten; die Heldenstufe beginnt bei 0 | ✅ fertig |
 | **Noch mehr Essen** (seit 1.0 Beta 10): vierzehn neue Pflanzen – je Welt zwei (Erdbeeren, Minze, Feuerfeigen, Aschenlauch, Sternanis, Perlzwiebeln, Mondkürbis, Schattenpflaumen, Feenmandeln, Zuckerpilze, Meersalat, Meerspargel, Wirrwurz, Glimmbirnen), wild in ihren Biomen, gepflückt wie Beeren, gepflanzt mit der Frucht; fünfzig neue Rezepte (Gerichte, Süßes und neun Getränke in Flaschen) – die Küche hat jetzt 111 Gerichte (57 am Herd, 33 im Ofen, 21 am Brett) | ✅ fertig |
 | **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
@@ -1487,6 +1495,32 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 14: Die Arbeit läuft wieder
+
+**Beim Testen der Beta 13 gemeldet:** „Jetzt machen die Bewohner ihre Jobs in den Siedlungen nicht mehr“, „Farmer machen ihr
+Farmland kaputt“, „auch der Bauarbeiter arbeitet nicht richtig“ und „auch bei neuen Bauprojekten soll er erstmal eins fertig machen,
+dann das nächste“.
+
+**Was schiefging.** Die Hilfe gegen das Hängenbleiben (seit Beta 13) ließ einen Bewohner, der ein paar Sekunden nicht vorankam,
+**springen** – ein Bauer, der auf seinem Feld kurz stillstand, sprang, und ein Sprung auf Ackerboden zertrampelt ihn zu Erde: Das Feld
+ging kaputt, und der Bauer hatte nichts mehr zu tun. Und sie griff auch **mitten in der Arbeit** ein und versetzte etwa den Baumeister
+einen Block weiter, wenn er auf seinem Weg kurz stand. In den Spieltests fiel das nicht auf, weil dort kein Spieler zusah: Ohne
+Zuschauer kommt ein Hängender nach acht Sekunden einfach ans Ziel – mit Zuschauer bleibt nur das Hin- und Herversetzen.
+
+**Jetzt:**
+
+- Gesprungen wird nie mehr; nach zwei Sekunden ohne Vorankommen sucht der Bewohner nur einen neuen Weg, nach vier Sekunden tritt er
+  einen Block weiter, nach acht kommt er ungesehen ans Ziel.
+- **Bei der Arbeit** bleibt diese Hilfe ganz aus – die Berufe haben ihre eigene (wer lange nicht hinkommt, eilt ungesehen hinüber).
+- Bürger und Dorfbewohner **zertrampeln keinen Ackerboden** mehr, auch nicht, wenn sie einmal von einer Kante hüpfen.
+- Der **Baumeister macht erst eine Baustelle fertig**, bevor er die nächste anfängt. Bisher verteilten sich mehrere Baumeister auf die
+  Baustellen; kam eine neue hinzu, ließ einer die halb fertige liegen und fing die neue an. Jetzt arbeiten alle an der ältesten (auf
+  einer Großbaustelle jeder in seinem Abschnitt).
+
+**Prüfung:** Ein neuer Spieltest spielt einen Vormittag in der Siedlung, **während der Herr daneben steht und zusieht** – so wie im
+Spiel: Der Bauer erntet sein reifes Feld (72 von 79 Pflanzen), ohne einen Block Ackerboden zu zertrampeln (79 → 79), und der Baumeister
+kommt mit seinem Haus stetig voran (1.109 von 1.244 Schritten, nie länger als 8 Sekunden ohne Fortschritt).
 
 ### Neu in 1.0 Beta 13: Bauen ohne Rätsel, Bewohner ohne Hänger
 

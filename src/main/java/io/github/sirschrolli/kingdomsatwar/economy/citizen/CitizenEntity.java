@@ -69,8 +69,10 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     /** So lange bleibt das Bild über dem Kopf stehen, wenn er nicht mehr nachfragt (er fragt alle fünf Sekunden). */
     private static final int LACKING_TICKS = 160;
     private int lackingTicks;
-    /** Seit 1.0 Beta 13: hilft ihm, wenn er auf einem Weg hängen bleibt. */
+    /** Seit 1.0 Beta 13: hilft ihm, wenn er auf einem Weg hängen bleibt (nicht bei der Arbeit – die Berufe haben ihre eigene Hilfe). */
     private final io.github.sirschrolli.kingdomsatwar.entity.Unstuck unstuck = new io.github.sirschrolli.kingdomsatwar.entity.Unstuck();
+    /** Gerade bei der Arbeit seines Berufs (vom Arbeitsziel gesetzt). */
+    boolean onJob;
     /** So hart trifft ein Aufständischer (mit welchem Werkzeug auch immer). */
     public static final float REBEL_DAMAGE = 3.0f;
     // ---- der Tagesablauf (seit 1.0 Beta 13 wie in den Dörfern; Tageszeit 0 = 6 Uhr früh) ----
@@ -576,7 +578,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
                 this.clearLacking();
             }
             // seit 1.0 Beta 13: nicht an Kanten hängen bleiben
-            this.unstuck.tick(this);
+            this.unstuck.tick(this, this.onJob);
             // seit 3.0.4: Ist der Aufstand vorbei (oder die Siedlung fort), kommt der Bürger zur Ruhe
             if (this.rebelState() != 0 && (this.tickCount + this.getId()) % 40 == 0 && this.level() instanceof ServerLevel riotLevel
                     && io.github.sirschrolli.kingdomsatwar.war.Reign.rebelState(riotLevel.getServer(), this) == 0) {

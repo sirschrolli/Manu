@@ -240,6 +240,7 @@ final class CitizenGoals {
 
         @Override
         public void start() {
+            this.citizen.onJob = true;
             this.job().start();
         }
 
@@ -250,6 +251,7 @@ final class CitizenGoals {
 
         @Override
         public void stop() {
+            this.citizen.onJob = false;
             this.job().stop();
             this.citizen.setWorking(false);
         }

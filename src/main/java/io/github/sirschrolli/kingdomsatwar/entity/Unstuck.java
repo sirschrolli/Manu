@@ -15,19 +15,21 @@ import org.jspecify.annotations.Nullable;
  * Seit 1.0 Beta 13 (beim Testen gemeldet: „Bewohner bleiben an Kanten hängen“): Bürger und Dorfbewohner bleiben nicht mehr
  * hängen. Will einer irgendwohin (er hat einen Weg) und kommt nicht vom Fleck, hilft er sich in Stufen:
  * <ol>
- * <li>nach zwei Sekunden springt er und sucht sich einen neuen Weg;</li>
+ * <li>nach zwei Sekunden sucht er sich einen neuen Weg;</li>
  * <li>nach vier Sekunden tritt er auf den nächsten Punkt seines Wegs (höchstens drei Blöcke weit, nur wo er Platz hat);</li>
  * <li>nach acht Sekunden kommt er ans Ende seines Wegs, wenn es niemand sieht – sonst geht es von vorn los.</li>
  * </ol>
- * Wer schläft, reitet, angeleint ist oder absichtlich stillsteht (eine Weile ohne Weg), bleibt unberührt. In Tests ohne
- * Abkürzungen ({@link VillagerGoals#allowShortcuts}) springt er nur und sucht neu, damit Wegprobleme auffallen.
+ * Gesprungen wird dabei nie (ein Sprung auf Ackerboden zertrampelt ihn – beim Testen gemeldet: „Farmer machen ihr Farmland
+ * kaputt“). Wer schläft, reitet, angeleint ist, bei der Arbeit ist (die Berufe haben ihre eigene Hilfe, wenn sie festhängen) oder
+ * absichtlich stillsteht (eine Weile ohne Weg), bleibt unberührt. In Tests ohne Abkürzungen ({@link VillagerGoals#allowShortcuts})
+ * sucht er nur neu, damit Wegprobleme auffallen.
  */
 public final class Unstuck {
     /** So weit (waagerecht, Blöcke) muss er sich bewegen, damit es als Vorankommen zählt (oder 1,5 Blöcke auf und ab). */
     private static final double MOVED = 0.4;
     private static final double CLIMBED = 1.5;
     /** Die Stufen (Ticks ohne Vorankommen, solange er einen Weg hat). */
-    private static final int JUMP = 40;
+    private static final int REPATH = 40;
     private static final int STEP = 80;
     private static final int TO_END = 160;
     /** So lange ohne Weg, dann steht er wohl absichtlich (und alles beginnt von vorn). */
@@ -39,12 +41,12 @@ public final class Unstuck {
     private int still;
     private int idle;
 
-    /** Jeden Tick aus {@code aiStep} (nur auf dem Server); geprüft wird alle zehn Ticks. */
-    public void tick(PathfinderMob mob) {
+    /** Jeden Tick aus {@code aiStep} (nur auf dem Server); geprüft wird alle zehn Ticks. {@code working}: gerade bei der Arbeit. */
+    public void tick(PathfinderMob mob, boolean working) {
         if ((mob.tickCount + mob.getId()) % 10 != 0) {
             return;
         }
-        if (mob.isSleeping() || mob.isPassenger() || mob.isNoAi() || mob.isLeashed()) {
+        if (working || mob.isSleeping() || mob.isPassenger() || mob.isNoAi() || mob.isLeashed()) {
             this.reset(null);
             return;
         }
@@ -65,10 +67,7 @@ public final class Unstuck {
         }
         this.idle = 0;
         this.still += 10;
-        if (this.still == JUMP) {
-            if (mob.onGround() || mob.isInWater()) {
-                mob.getJumpControl().jump();
-            }
+        if (this.still == REPATH) {
             navigation.recomputePath();
         } else if (this.still == STEP && VillagerGoals.allowShortcuts) {
             if (this.step(mob, path)) {

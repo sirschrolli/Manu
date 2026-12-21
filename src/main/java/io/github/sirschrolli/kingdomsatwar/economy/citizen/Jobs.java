@@ -434,25 +434,17 @@ final class Jobs {
             super(citizen);
         }
 
+        /**
+         * Die Baustelle, an der er arbeitet: seit 1.0 Beta 13 immer die älteste – erst eine fertig, dann die nächste (beim Testen
+         * gemeldet; vorher verteilten sich mehrere Baumeister auf die Baustellen, und kam eine neue hinzu, ließ einer die halb
+         * fertige liegen). Mehrere Baumeister arbeiten zusammen an ihr, auf einer Großbaustelle jeder in seinem Abschnitt.
+         */
         private Town.@Nullable Project project() {
             Town town = this.town();
             if (town == null || town.projects().isEmpty()) {
                 return null;
             }
-            // mehrere Baumeister teilen sich die Baustellen
-            List<Town.Resident> builders = new ArrayList<>();
-            for (Town.Resident r : town.residents()) {
-                if (r.profession() == Profession.BUILDER) {
-                    builders.add(r);
-                }
-            }
-            int me = 0;
-            for (int i = 0; i < builders.size(); i++) {
-                if (builders.get(i).entity().equals(this.citizen.getUUID())) {
-                    me = i;
-                }
-            }
-            return town.projects().get(me % town.projects().size());
+            return town.projects().getFirst();
         }
 
         @Override
