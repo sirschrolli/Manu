@@ -1,12 +1,14 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 
 import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -44,8 +46,9 @@ final class ThornCastle {
     static void register() {
         Wonders.add(new Wonders.Wonder(SiteKind.THORN_CASTLE, "dornenschloss", "Thorn Castle", "Dornenschloss", 3, Wonders.Ground.LAND, false,
                 ThornCastle::plan, ThornCastle::build, origin -> piece(origin, Rotation.NONE, 0x9A61L),
-                new double[][] {Wonders.view(-22, 16, 22, 0, 7, -3), Wonders.view(0.5, 2.5, 18, 0, 4, 6), Wonders.view(7, 3, 6, -3, 1.5, 1),
-                        Wonders.view(0.5, FLOORS[2] + 2.6, -4, 0, FLOORS[2] + 2, -10), Wonders.view(20, 12, -20, 0, 10, -6)}));
+                // (seit 1.0 Beta 12 sind Türme und Dächer höher: die Ansichten von außen stehen weiter weg)
+                new double[][] {Wonders.view(-30, 17, 32, 0, 10, -3), Wonders.view(0.5, 2.5, 18, 0, 4, 6), Wonders.view(7, 3, 6, -3, 1.5, 1),
+                        Wonders.view(0.5, FLOORS[2] + 2.6, -4, 0, FLOORS[2] + 2, -10), Wonders.view(28, 15, -30, 0, 12, -6)}));
     }
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {
@@ -87,10 +90,32 @@ final class ThornCastle {
             DeepLair.boss(this.b, ModEntities.THORN_QUEEN.get(), QUEEN.getX(), QUEEN.getY(), QUEEN.getZ(), 0.0, Direction.SOUTH);
         }
 
+        /** Mauerwerk aus Feenstein: seit 1.0 Beta 12 in Flecken (Moos unten öfter) statt bunt gemischt. */
         private BlockState bricks(int x, int y, int z) {
             float n = this.b.noise(x, y + 11, z);
-            return n < 0.22f ? Kit.s(FaeBlocks.MOSSY_FAESTONE_BRICKS.get()) : n < 0.3f ? Kit.s(FaeBlocks.FAESTONE.base().get())
-                    : Kit.s(FaeBlocks.FAESTONE_BRICKS.base().get());
+            float patch = this.b.noise(Math.floorDiv(x, 3) + 977, Math.floorDiv(y, 3) - 431, Math.floorDiv(z, 3) + 613);
+            if (patch < (y < 4 ? 0.4f : 0.2f) && n < 0.7f || n < 0.05f) {
+                return Kit.s(FaeBlocks.MOSSY_FAESTONE_BRICKS.get());
+            }
+            if (patch > 0.78f && n > 0.4f || n > 0.96f) {
+                return Kit.s(FaeBlocks.FAESTONE.base().get());
+            }
+            return Kit.s(FaeBlocks.FAESTONE_BRICKS.base().get());
+        }
+
+        /** Die Dächer: Schieferschindeln (seit 1.0 Beta 12 statt Klötzen aus Tiefenschieferfliesen). */
+        private static BlockState slate() {
+            return Kit.s(ModBlocks.DARK_SLATE_SHINGLES.base().get());
+        }
+
+        private static Block slateStairs() {
+            return ModBlocks.DARK_SLATE_SHINGLES.stairs().get();
+        }
+
+        /** Eine leuchtende Spitze auf einem Helm: Mondstein, darauf ein Endstab. */
+        private void finial(int x, int y, int z) {
+            this.b.set(x, y, z, Kit.s(FaeBlocks.CHISELED_MOONSTONE.get()));
+            this.b.set(x, y + 1, z, Kit.s(Blocks.END_ROD));
         }
 
         private BlockState trim() {
@@ -128,27 +153,45 @@ final class ThornCastle {
             }
         }
 
-        /** Vier runde Ecktürme mit spitzen Schieferdächern und gemeißelten Mondsteinspitzen. */
+        /**
+         * Vier runde Ecktürme: seit 1.0 Beta 12 höher, mit einer Dachkammer, einem Kranz aus Mondstein-Kragsteinen und schlanken
+         * Spitzhelmen aus Schieferschindeln, obenauf eine leuchtende Spitze.
+         */
         private void towers() {
+            int top = 16;
             for (int[] t : new int[][] {{-12, -12}, {12, -12}, {-12, 10}, {12, 10}}) {
                 Kit.disc(this.b, t[0], t[1], 2.5, -1, this.trim());
-                for (int y = 0; y <= 11; y++) {
+                for (int y = 0; y <= top; y++) {
                     for (int x = -3; x <= 3; x++) {
                         for (int z = -3; z <= 3; z++) {
                             double d = Math.sqrt(x * x + z * z);
                             if (d <= 3.0 && d > 2.0) {
-                                this.b.set(t[0] + x, y, t[1] + z, y == 11 || y == 6 ? this.trim() : this.bricks(t[0] + x, y, t[1] + z));
+                                this.b.set(t[0] + x, y, t[1] + z, y == 6 || y >= top - 1 ? this.trim() : this.bricks(t[0] + x, y, t[1] + z));
                             } else if (d <= 2.0) {
-                                this.b.set(t[0] + x, y, t[1] + z, y == 6 ? Kit.s(Blocks.DARK_OAK_PLANKS) : Kit.s(Blocks.AIR));
+                                this.b.set(t[0] + x, y, t[1] + z, y == 6 || y == 12 ? Kit.s(Blocks.DARK_OAK_PLANKS) : Kit.s(Blocks.AIR));
                             }
                         }
                     }
                 }
                 for (int[] w : new int[][] {{3, 0}, {-3, 0}, {0, 3}, {0, -3}}) {
                     Kit.window(this.b, t[0] + w[0], 8, t[1] + w[1], 2, this.glass());
+                    Kit.window(this.b, t[0] + w[0], 13, t[1] + w[1], 2, this.glass());
                 }
-                Kit.cone(this.b, t[0], t[1], 3.6, 12, 7, Kit.s(Blocks.DEEPSLATE_TILES), Kit.s(FaeBlocks.CHISELED_MOONSTONE.get()));
-                this.b.hangingLantern(t[0], 10, t[1], Blocks.SOUL_LANTERN);
+                // der Kranz aus Kragsteinen unter dem Helm (an drei Stellen volle Steine: dort hängen Leuchtranken)
+                for (int x = -4; x <= 4; x++) {
+                    for (int z = -4; z <= 4; z++) {
+                        double d = Math.sqrt(x * x + z * z);
+                        if (d > 3.0 && d <= 3.9) {
+                            boolean vine = x == 3 && z == 1 || x == -1 && z == 3 || x == -3 && z == -2;
+                            this.b.set(t[0] + x, top, t[1] + z, vine ? this.trim()
+                                    : VillageBuilder.ringStair(FaeBlocks.MOONSTONE_BRICKS.stairs().get(), Half.TOP, x, z, 3.9));
+                        }
+                    }
+                }
+                int peak = this.b.cone(t[0], t[1], top + 1, 3.9, slate(), slateStairs());
+                this.finial(t[0], peak + 1, t[1]);
+                this.b.hangingLantern(t[0], 11, t[1], Blocks.SOUL_LANTERN);
+                this.b.set(t[0], 13, t[1], Kit.s(Blocks.SOUL_LANTERN));
                 // Durchgänge vom Wehrgang in den Turm
                 for (int x = -3; x <= 3; x++) {
                     for (int z = -3; z <= 3; z++) {
@@ -163,9 +206,9 @@ final class ThornCastle {
                         }
                     }
                 }
-                // Leuchtranken unter der Traufe des Dachs
+                // Leuchtranken unter dem Kranz
                 for (int[] v : new int[][] {{3, 1}, {-1, 3}, {-3, -2}}) {
-                    this.vines(t[0] + v[0], 11, t[1] + v[1], 2 + Math.floorMod(v[0] + v[1], 3));
+                    this.vines(t[0] + v[0], top - 1, t[1] + v[1], 2 + Math.floorMod(v[0] + v[1], 3));
                 }
             }
             // eine Treppe im Hof hinauf auf den Wehrgang (an der Ostmauer)
@@ -186,22 +229,26 @@ final class ThornCastle {
             this.b.set(-1, 4, 10, VillageBuilder.stairs(FaeBlocks.MOONSTONE_BRICKS.stairs().get(), Direction.EAST, Half.TOP));
             this.b.set(1, 4, 10, VillageBuilder.stairs(FaeBlocks.MOONSTONE_BRICKS.stairs().get(), Direction.WEST, Half.TOP));
             this.b.set(0, 5, 10, Kit.s(FaeBlocks.CHISELED_MOONSTONE.get()));
+            // (seit 1.0 Beta 12 zwei Blöcke höher, mit schlanken Spitzhelmen und leuchtenden Spitzen)
             for (int s = -1; s <= 1; s += 2) {
                 int cx = s * 4;
-                for (int y = 0; y <= 10; y++) {
+                for (int y = 0; y <= 12; y++) {
                     for (int x = -2; x <= 2; x++) {
                         for (int z = -2; z <= 2; z++) {
                             double d = Math.sqrt(x * x + z * z);
                             if (d <= 2.2 && d > 1.2) {
-                                this.b.set(cx + x, y, 10 + z, y == 10 ? this.trim() : this.bricks(cx + x, y, 10 + z));
+                                this.b.set(cx + x, y, 10 + z, y == 6 || y == 12 ? this.trim() : this.bricks(cx + x, y, 10 + z));
                             } else if (d <= 1.2) {
                                 this.b.set(cx + x, y, 10 + z, Kit.s(Blocks.AIR));
                             }
                         }
                     }
                 }
-                Kit.cone(this.b, cx, 10, 2.8, 11, 6, Kit.s(Blocks.DEEPSLATE_TILES), Kit.s(FaeBlocks.CHISELED_MOONSTONE.get()));
+                int peak = this.b.cone(cx, 10, 13, 2.9, slate(), slateStairs());
+                this.finial(cx, peak + 1, 10);
+                this.b.set(cx, 0, 10, Kit.s(Blocks.SOUL_LANTERN));
                 Kit.window(this.b, cx, 6, 12, 2, this.glass());
+                Kit.window(this.b, cx, 9, 12, 2, this.glass());
             }
             this.vines(0, 4, 10, 2);
         }
@@ -258,10 +305,52 @@ final class ThornCastle {
                     this.b.set(x, y, PZ1 + 1, FaeBlocks.MOONSTONE_BRICKS.wall() != null ? Kit.s(FaeBlocks.MOONSTONE_BRICKS.wall().get()) : this.trim());
                 }
             }
-            this.b.hipRoof(-PX - 1, PZ0 - 1, PX + 1, PZ1 + 1, EAVES, Blocks.DEEPSLATE_TILE_STAIRS, Kit.s(Blocks.DEEPSLATE_TILES));
-            // zwei Spitzen auf dem First
+            // seit 1.0 Beta 12 ein steiles Walmdach aus Schieferschindeln (doppelt so steil wie vorher), auf den Enden des Firsts
+            // und an den vier Ecken der Traufe leuchtende Spitzen
+            int ridge = this.b.spire(-PX - 1, PZ0 - 1, PX + 1, PZ1 + 1, EAVES, slate(), slateStairs());
             for (int x : new int[] {-4, 4}) {
-                this.b.set(x, EAVES + 6, (PZ0 + PZ1) / 2, Kit.s(FaeBlocks.CHISELED_MOONSTONE.get()));
+                this.dormer(x, PZ1, -1);
+                this.dormer(x, PZ0, 1);
+            }
+            // (der First beginnt so weit innen, wie das Dach halb tief ist)
+            int rx = PX + 1 - ((PZ1 - PZ0 + 3) / 2 - 1);
+            for (int x : new int[] {-rx, rx}) {
+                this.finial(x, ridge + 1, (PZ0 + PZ1) / 2);
+            }
+            for (int x : new int[] {-PX - 1, PX + 1}) {
+                for (int z : new int[] {PZ0 - 1, PZ1 + 1}) {
+                    this.b.set(x, EAVES + 2, z, Kit.s(Blocks.END_ROD));
+                }
+            }
+        }
+
+        /**
+         * Eine Gaube im Dach des Palasts (seit 1.0 Beta 12): drei Blöcke breit über der Mauerflucht {@code zf}, ein Fenster aus
+         * violettem Glas unter einem Sturz aus Mondstein, darüber ein kleines Satteldach, das vorn einen Block übersteht.
+         * {@code s}: der Schritt ins Dach hinein (−1 an der Südseite, +1 an der Nordseite).
+         */
+        private void dormer(int c, int zf, int s) {
+            for (int z = zf; z != zf + 2 * s; z += s) {
+                for (int x = c - 1; x <= c + 1; x++) {
+                    for (int y = EAVES + 2; y <= EAVES + 4; y++) {
+                        BlockState state;
+                        if (z == zf && y == EAVES + 4) {
+                            state = this.trim();
+                        } else if (x != c) {
+                            state = this.bricks(x, y, z);
+                        } else {
+                            state = z == zf ? this.glass() : Kit.s(Blocks.AIR);
+                        }
+                        this.b.set(x, y, z, state);
+                    }
+                }
+            }
+            for (int z = zf - s; z != zf + 2 * s; z += s) {
+                this.b.set(c - 1, EAVES + 5, z, VillageBuilder.stairs(slateStairs(), Direction.EAST, Half.BOTTOM));
+                this.b.set(c + 1, EAVES + 5, z, VillageBuilder.stairs(slateStairs(), Direction.WEST, Half.BOTTOM));
+                this.b.set(c, EAVES + 5, z, slate());
+                this.b.set(c, EAVES + 6, z, VillageBuilder.slab(ModBlocks.DARK_SLATE_SHINGLES.slab().get(),
+                        net.minecraft.world.level.block.state.properties.SlabType.BOTTOM));
             }
         }
 

@@ -214,7 +214,9 @@ final class WonderGameTests {
                 new Mark(() -> Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW), 4)));
         DWELLERS.put(SiteKind.PUMPKIN_CARRIAGE, List.of(new Dweller(() -> ModEntities.HARE.get(), 2), new Dweller(() -> ModEntities.FAIRY.get(), 1)));
         MARKS.put(SiteKind.THORN_CASTLE, List.of(new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.THORN_HEDGE.get(), 40),
-                new Mark(() -> Blocks.DEEPSLATE_TILES, 60), new Mark(() -> Blocks.DEEPSLATE_TILE_STAIRS, 100)));
+                // (seit 1.0 Beta 12 Schieferschindeln statt Tiefenschieferfliesen)
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.DARK_SLATE_SHINGLES.base().get(), 60),
+                new Mark(() -> io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.DARK_SLATE_SHINGLES.stairs().get(), 100)));
         DWELLERS.put(SiteKind.THORN_CASTLE, List.of(new Dweller(() -> ModEntities.THORN_WIGHT.get(), 3), new Dweller(() -> ModEntities.THORN_QUEEN.get(), 1)));
         for (Wonders.Wonder wonder : Wonders.all()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("wonder_" + wonder.kind().id(), () -> helper -> test(helper, wonder)));
