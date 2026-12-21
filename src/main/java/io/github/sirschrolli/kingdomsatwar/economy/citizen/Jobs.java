@@ -1599,6 +1599,11 @@ final class Jobs {
                 return;
             }
             BlockState state = level.getBlockState(this.target);
+            // seit 1.0 Beta 15: zertrampelter Ackerboden (zu Erde geworden) wird wieder umgegraben, dann wird gesät
+            if (state.isAir() && tillable(level.getBlockState(this.target.below()))) {
+                level.setBlock(this.target.below(), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
+                level.playSound(null, this.target.below(), SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 0.9f, 1.0f);
+            }
             if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
                 for (ItemStack drop : Block.getDrops(state, level, this.target, null, this.citizen, this.citizen.getMainHandItem())) {
                     this.carry(drop);
@@ -1619,8 +1624,14 @@ final class Jobs {
 
         private boolean worthIt(BlockPos pos) {
             BlockState state = this.level().getBlockState(pos);
+            BlockState below = this.level().getBlockState(pos.below());
             return state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)
-                    || state.isAir() && this.level().getBlockState(pos.below()).is(Blocks.FARMLAND);
+                    || state.isAir() && (below.is(Blocks.FARMLAND) || tillable(below));
+        }
+
+        /** Erde oder Gras, wo Ackerboden hingehört (etwa zertrampelt) – wird wieder umgegraben. */
+        private static boolean tillable(BlockState state) {
+            return state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
         }
 
         private @Nullable BlockPos nextCrop() {

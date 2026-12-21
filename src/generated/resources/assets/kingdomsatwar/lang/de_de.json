@@ -25580,6 +25580,7 @@
   "message.kingdomsatwar.tipsy.wasted": "Du bist sturzbetrunken!",
   "message.kingdomsatwar.town.banner_removed": "Das Banner von %s ist gefallen – stelle es wieder auf, um weiter zu herrschen",
   "message.kingdomsatwar.town.blueprint_taken": "Bauplan genommen: %s",
+  "message.kingdomsatwar.town.catch_up": "Während du fort warst, wurde in %s weitergearbeitet: %s Bauschritte erledigt, %s Gegenstände gesammelt.",
   "message.kingdomsatwar.town.citizen_died": "%s, %s von %s, ist gestorben",
   "message.kingdomsatwar.town.co_ruler.appointed": "%1$s hat dich zum Mitregenten von %2$s ernannt. Öffne das Stadtfenster am Banner, um mitzuregieren.",
   "message.kingdomsatwar.town.co_ruler.deposed": "Du bist nicht mehr Mitregent von %s.",

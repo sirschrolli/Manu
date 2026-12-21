@@ -198,6 +198,20 @@ BEREICHE = [
          "Mit zwei oder mehr Baustellen (und auch mehreren Baumeistern): Erst wird die älteste fertig gebaut, dann die nächste – "
          "keine bleibt halb fertig liegen, wenn eine neue dazukommt.",
          "Zwei Baustellen nacheinander aufstellen, Baustoffe ins Lager", "1.0 Beta 14"),
+        ("Weiterarbeiten, während man fort ist",
+         "Fortgehen (weit weg oder in eine andere Welt), dann zurückkommen: Was in der verpassten Arbeitszeit geschafft worden wäre, "
+         "ist nachgeholt – der Baumeister hat mit Baustoffen aus dem Lager weitergebaut (fehlt etwas, wartet die Baustelle), in den "
+         "Truhen von Feld, Holzfällerhütte und Bergwerk liegt Ausbeute; nach mehr als fünf Minuten steht es im Chat. Höchstens zwei "
+         "Arbeitstage, nachts wird nicht gearbeitet.",
+         "Baustelle mit Baustoffen im Lager, Bauer, Holzfäller, Bergmann · am Morgen weit fortgehen, nach einem halben Tag zurück",
+         "1.0 Beta 15"),
+        ("Nichts nachholen, solange das Spiel aus ist",
+         "In der Siedlung die Welt verlassen und wieder laden: Es wird nichts nachgeholt (keine Nachricht, kein Sprung im Bau), und "
+         "alle arbeiten einfach weiter – auch nach einem Wechsel auf diese Version.",
+         "Welt verlassen und neu laden, die Bürger eine Weile beobachten", "1.0 Beta 15"),
+        ("Der Bauer repariert sein Feld",
+         "Zertrampelter Ackerboden (zu Erde geworden) wird vom Bauern wieder umgegraben und neu besät – auch alte Schäden.",
+         "Auf dem Feld ein paar Stellen zu Erde machen (draufspringen), dem Bauern zusehen", "1.0 Beta 15"),
         ("Münzen und Handel",
          "Münzen in Bronze, Silber und Gold; Handel mit Bürgern und Händlern zum passenden Preis.",
          "Siedlung oder Dorf", ""),

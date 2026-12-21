@@ -8,6 +8,15 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 15 – Die Siedlung arbeitet weiter, auch ohne dich.** Gewünscht: „Auch wenn man das Spiel verlässt, soll der Baumeister
+> etc. weiterarbeiten“ – und bei Versionswechseln soll so etwas wie in Beta 13 nicht mehr passieren. Bist du fort (die Siedlung ist
+> dann nicht geladen), holt sie beim **Zurückkommen** nach, was in der verpassten **Arbeitszeit** geschafft worden wäre: Der
+> **Baumeister** baut mit den Baustoffen aus dem Lager weiter (fehlt etwas, wartet die Baustelle darauf), **Bauer, Holzfäller und
+> Bergmann** legen ihre Ausbeute in die Truhe ihrer Werkstatt – etwa halb so schnell wie vor Ort, höchstens zwei Arbeitstage. Solange
+> das Spiel aus ist, vergeht keine Zeit, dafür wird auch nichts nachgeholt. Zertrampelten Ackerboden **gräbt der Bauer** jetzt selbst
+> wieder um und sät neu. Neue Spieltests **speichern und laden** eine arbeitende Siedlung (auch mit Daten einer älteren Version) und
+> prüfen, dass danach alle weiterarbeiten.
+>
 > **1.0 Beta 14 – Die Arbeit läuft wieder.** Beim Testen der Beta 13 gemeldet: Die Bewohner machten ihre Arbeit nicht mehr richtig,
 > Bauern zertrampelten ihr Feld, und der Baumeister arbeitete nicht richtig. Schuld war die neue Hilfe gegen das Hängenbleiben: Sie
 > ließ einen Bewohner, der kurz stillstand, **springen** (und ein Sprung auf Ackerboden zertrampelt ihn) und griff auch **mitten in der
@@ -1082,6 +1091,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Richtig in der Hand, schöne Burgen** (seit 1.0 Beta 12): Wurfspeer, Frostspeer und Stahl-Hellebarde in fremder Hand und mit F5 wie die Speere von Minecraft (Arm erhoben, Spitze nach vorn) und mit Stoß statt Schlag; Hirtenstab, Meerhexenstab, Aetherit-Stab, Seelensense und Zepter aufrecht wie ein Wanderstab, der Aetherit-Stab beim Zaubern über dem Kopf; die vier Stammburgen, die Burgen der kleinen Reiche, die Raubritterburg und das Dornenschloss neu gestaltet (steile Kegel- und Zeltdächer, Scharwachtürmchen, vorgekragte Wehrgänge und Zinnenkränze, Mauern in Flecken verwittert, Steine und Dächer der Mod, echte Banner); Karawanserei mit Kuppeltürmen und hohem Portal, Alchemistenturm mit steilem Hexenhut, Frostgrotte mit Schneedecke, Wachtürme mit steilem Zeltdach | ✅ fertig |
 | **Bauen ohne Rätsel, Bewohner ohne Hänger** (seit 1.0 Beta 13): Im Stadtfenster steht bei jeder Baustelle „Fehlt:“ mit Bild und Menge, was für den Rest des Baus fehlt (rot, wenn der Baumeister wartet); über dem wartenden Baumeister schwebt der fehlende Baustoff mit „Fehlt: Stein“, im Chat steht alles mit Menge; der Rahmen eines Bauplans steht vor dem Spieler statt um ihn herum; Bürger und Dorfbewohner öffnen Zauntore und schließen sie hinter sich, helfen sich selbst, wenn sie hängen bleiben, und liegen um Mitternacht im Bett; Tagesablauf der Bürger wie in den Dörfern (Arbeit, Treffen am Banner, heim, schlafen); die Meteorarmbrust liegt richtig herum in der Hand; kein Rezept braucht mehr den Kompass von Minecraft | ✅ fertig |
 | **Die Arbeit läuft wieder** (seit 1.0 Beta 14): die Hilfe gegen das Hängenbleiben ohne Springen und nicht mehr während der Arbeit; Bürger und Dorfbewohner zertrampeln keinen Ackerboden; der Baumeister macht erst eine Baustelle fertig, dann die nächste | ✅ fertig |
+| **Die Siedlung arbeitet weiter** (seit 1.0 Beta 15): beim Zurückkommen holt die Siedlung die verpasste Arbeitszeit nach (Baumeister baut mit Baustoffen aus dem Lager, Bauer, Holzfäller und Bergmann füllen ihre Truhen; halb so schnell wie vor Ort, höchstens zwei Arbeitstage; nichts, solange das Spiel aus ist); der Bauer gräbt zertrampelten Ackerboden wieder um; Spieltests für Speichern und Laden mitten in der Arbeit | ✅ fertig |
 | **Wünsche aus dem Test** (seit 1.0 Beta 11): alle Bauwerke noch einmal durchgegangen, keine Lücke mehr zwischen Mauer und Dach (Burgen der Reiche, alle Sattel- und Walmdächer); Todeszähler in der Spielerliste („☠ 3“) mit Meldung an alle; im Mehrspieler genügt die Hälfte der Spieler zum Schlafen; Biom-Klänge unter Dächern und in Höhlen auf Augenhöhe und gedämpft statt von oben; Küche, Glasbank, Kartentisch und Zubehörfigur reagieren wieder auf die linke Maustaste; Rezeptkarten – sieben Grundgerichte kann jeder, die übrigen 104 lernt man (Wirt, Meervolk, Goblins, Umbrer, Truhen), für alle auf der Welt; Meteorring (Einschlag), Meteoramulett (Sternenschild) und Meteorarmbrust (Einschlagsbolzen); das Entermesser (Piratensäbel) an der Werkbank; sechzig neue Zubehörteile aus allen acht Welten (je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim Händler der Oberwelt) mit sechs neuen Werten; die Heldenstufe beginnt bei 0 | ✅ fertig |
 | **Noch mehr Essen** (seit 1.0 Beta 10): vierzehn neue Pflanzen – je Welt zwei (Erdbeeren, Minze, Feuerfeigen, Aschenlauch, Sternanis, Perlzwiebeln, Mondkürbis, Schattenpflaumen, Feenmandeln, Zuckerpilze, Meersalat, Meerspargel, Wirrwurz, Glimmbirnen), wild in ihren Biomen, gepflückt wie Beeren, gepflanzt mit der Frucht; fünfzig neue Rezepte (Gerichte, Süßes und neun Getränke in Flaschen) – die Küche hat jetzt 111 Gerichte (57 am Herd, 33 im Ofen, 21 am Brett) | ✅ fertig |
 | **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
@@ -1495,6 +1505,37 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 15: Die Siedlung arbeitet weiter, auch ohne dich
+
+**Gewünscht:** „Auch wenn man das Spiel verlässt, soll der Baumeister etc. weiterarbeiten. Ich möchte zudem, dass bei
+Versionswechseln so etwas nicht passiert.“ Auf Nachfrage: beim Zurückkommen nachholen (nach Spielzeit); solange das Spiel aus ist,
+nichts nachholen.
+
+**Wie es geht.** Minecraft rechnet nur die Gegend um die Spieler: Bist du weit fort (oder in einer anderen Welt), steht deine Siedlung
+still. Jetzt merkt sie sich, wann sie zuletzt lief. Kommst du zurück, holt sie nach, was in der verpassten Zeit geschafft worden wäre –
+gezählt wird nur die **Arbeitszeit** (der Baumeister bis zum Abend, die anderen bis zum Nachmittag), höchstens **zwei Arbeitstage**,
+und etwa **halb so schnell** wie vor Ort:
+
+- Der **Baumeister** baut an der ältesten Baustelle Block für Block weiter, mit den Baustoffen, die er bei sich hat, und denen aus dem
+  Lager. Fehlt etwas, wartet die Baustelle darauf (wie sonst auch – das Stadtfenster sagt, was fehlt). Wird ein Haus fertig, fängt er
+  das nächste an. Großbaustellen in Abschnitten wachsen nur, solange jemand da ist.
+- **Bauer, Holzfäller und Bergmann** legen ihre Ausbeute in die Truhe ihrer Werkstatt (ist sie voll, ins Lager): Ernte von ihrem Feld,
+  Holz von der Art, die bei der Hütte wächst, und was die Erzwand hergibt.
+- Warst du länger als fünf Minuten fort, steht im Chat, was geschafft wurde.
+
+**Was nicht nachgeholt wird.** Solange das **Spiel aus** ist, vergeht in Minecraft keine Zeit – dann gibt es auch nichts nachzuholen.
+Und wer da war, als die Zeit sprang (Schlafen, Zeitbefehl), hat nichts verpasst.
+
+**Felder in Ordnung.** Zertrampelten Ackerboden (zu Erde geworden) gräbt der **Bauer** jetzt selbst wieder um und sät neu – auch die
+Stellen, die in Beta 13 kaputtgegangen sind.
+
+**Damit es beim Versionswechsel hält:** Neue Spieltests speichern eine arbeitende Siedlung mitten in der Arbeit und laden sie neu –
+die Bürger werden wie beim Verlassen der Welt mit ihrem Stück Welt entladen und wieder geladen, die Siedlungsdaten einmal so, wie eine
+**ältere Version** sie geschrieben hat. Danach arbeiten alle weiter, während der Herr zusieht: Beruf, Werkstatt, Bett und alles, was
+sie bei sich tragen, bleibt erhalten, der Baumeister baut ohne langes Stocken weiter, der Bauer erntet, kein Ackerboden geht kaputt,
+und weil das Spiel nur kurz aus war, wird nichts nachgeholt. Ein zweiter Test lässt die Siedlung einen Tag allein: Das Haus wird
+fertig (405 Blöcke aus dem Lager), Bauer, Holzfäller und Bergmann füllen ihre Truhen; die nächste Baustelle wartet auf Baustoffe.
 
 ### Neu in 1.0 Beta 14: Die Arbeit läuft wieder
 

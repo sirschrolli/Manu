@@ -297,6 +297,9 @@ final class EconomyLang {
                 "Beyond what is in the storage and what the builders carry. Put it into the storage (chests next to the banner or in a storehouse) – or let your citizens gather it.",
                 "Über das hinaus, was im Lager liegt und die Baumeister tragen. Leg es ins Lager (Truhen am Banner oder im Lagerhaus) – oder lass es deine Bürger sammeln.");
         t.add("entity.kingdomsatwar.citizen.lacking", "Missing: %s", "Fehlt: %s");
+        // seit 1.0 Beta 15: was die Siedlung nachgeholt hat, während man fort war
+        t.add("message.kingdomsatwar.town.catch_up", "While you were away, %s kept working: %s building steps done, %s items gathered.",
+                "Während du fort warst, wurde in %s weitergearbeitet: %s Bauschritte erledigt, %s Gegenstände gesammelt.");
     }
 
     private static void townScreen(Text t) {

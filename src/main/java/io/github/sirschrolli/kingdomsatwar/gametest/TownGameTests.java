@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.army.Recruitment;
 import io.github.sirschrolli.kingdomsatwar.block.TownBannerBlock;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
+import io.github.sirschrolli.kingdomsatwar.economy.citizen.CatchUp;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Blueprint;
@@ -116,6 +117,12 @@ final class TownGameTests {
             ModGameTests.TEST_FUNCTIONS.register("town_routine", () -> TownGameTests::townRoutine);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_WORKDAY =
             ModGameTests.TEST_FUNCTIONS.register("town_workday", () -> TownGameTests::townWorkday);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_CATCH_UP =
+            ModGameTests.TEST_FUNCTIONS.register("town_catch_up", () -> TownGameTests::townCatchUp);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_RELOAD =
+            ModGameTests.TEST_FUNCTIONS.register("town_reload", () -> TownGameTests::townReload);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_FIELD_REPAIR =
+            ModGameTests.TEST_FUNCTIONS.register("town_field_repair", () -> TownGameTests::townFieldRepair);
 
     private TownGameTests() {}
 
@@ -142,6 +149,337 @@ final class TownGameTests {
         own(event, TOWN_BED_LATE, "town_bed_late", 200);
         own(event, TOWN_ROUTINE, "town_routine", 2400);
         own(event, TOWN_WORKDAY, "town_workday", 2700);
+        own(event, TOWN_CATCH_UP, "town_catch_up", 1200);
+        own(event, TOWN_RELOAD, "town_reload", 2800);
+        own(event, TOWN_FIELD_REPAIR, "town_field_repair", 1600);
+    }
+
+    /**
+     * Seit 1.0 Beta 15 (beim Testen gewünscht: „Auch wenn man das Spiel verlässt, soll der Baumeister etc. weiterarbeiten“):
+     * Die Siedlung war einen Tag lang nicht geladen. Kommt der Herr zurück, holt sie die verpasste Arbeit nach – der Baumeister
+     * baut sein Haus mit den Baustoffen aus dem Lager fertig, Bauer, Holzfäller und Bergmann legen ihre Ausbeute in ihre Truhen.
+     * Wer die ganze Zeit da war, holt nichts nach (auch nicht, wenn die Zeit springt), eine kurze Abwesenheit auch nicht, und
+     * fehlen Baustoffe, wartet die nächste Baustelle darauf. Damit nur das Nachholen zählt, stehen die Bürger still.
+     */
+    private static void townCatchUp(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        clearTowns(server);
+        clearArea(helper);
+        helper.setTime(1000);
+        ServerPlayer owner = player(helper, new BlockPos(20, 1, 22));
+        Town town = found(helper, owner, CENTER);
+        Coins.give(owner, 6000);
+        BlockPos fieldOrigin = originFor(helper, BuildingType.FIELD, 10, 10);
+        BlockPos hutOrigin = originFor(helper, BuildingType.LUMBER_HUT, 38, 10);
+        BlockPos mineOrigin = originFor(helper, BuildingType.MINE, 10, 38);
+        BlockPos houseOrigin = originFor(helper, BuildingType.HOUSE, 36, 36);
+        TownManager.buildInstantly(level, town, BuildingType.FIELD, fieldOrigin, Rotation.NONE);
+        TownManager.buildInstantly(level, town, BuildingType.LUMBER_HUT, hutOrigin, Rotation.NONE);
+        TownManager.buildInstantly(level, town, BuildingType.MINE, mineOrigin, Rotation.NONE);
+        helper.assertValueEqual(TownManager.placeProject(owner, BuildingType.HOUSE, houseOrigin, Rotation.NONE), TownManager.PlaceResult.PLACED,
+                "Baustelle");
+        TownStorage.supply(level, helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
+        int supplied = sum(TownStorage.counts(level, town));
+        CitizenEntity builder = null;
+        for (Profession p : List.of(Profession.BUILDER, Profession.FARMER, Profession.LUMBERJACK, Profession.MINER)) {
+            CitizenEntity c = TownManager.spawnCitizen(level, town, p);
+            helper.assertTrue(c != null, "Kein " + p.id());
+            helper.assertTrue(p == Profession.BUILDER || c.getWork() != null, "Kein Arbeitsplatz für " + p.id());
+            c.setNoAi(true);
+            if (p == Profession.BUILDER) {
+                builder = c;
+            }
+        }
+        CitizenEntity theBuilder = builder;
+        Town.Building field = town.building(fieldOrigin);
+        Town.Building hut = town.building(hutOrigin);
+        Town.Building mine = town.building(mineOrigin);
+        helper.assertTrue(field != null && hut != null && mine != null, "Werkstätten fehlen");
+        Town.Project house = town.projects().getFirst();
+        long[] mark = new long[1];
+        BlockPos secondOrigin = originFor(helper, BuildingType.HOUSE, 38, 24);
+        helper.startSequence()
+                // die Siedlung merkt sich, wann sie lief
+                .thenWaitUntil(() -> helper.assertTrue(town.lastActive() > 0, "Die Siedlung merkt sich nicht, wann sie lief"))
+                // wer da ist, wenn die Zeit springt (Schlafen, Zeitbefehl), hat nichts verpasst
+                .thenExecute(() -> helper.setTime(level.getOverworldClockTime() + 24000))
+                .thenIdle(120)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(house.progress, 0, "Nachgeholt, obwohl die Siedlung die ganze Zeit da war");
+                    helper.assertValueEqual(chestItems(level, hut) + chestItems(level, mine) + chestItems(level, field), 0,
+                            "Ausbeute, obwohl die Siedlung die ganze Zeit da war");
+                    // eine kurze Abwesenheit: nichts nachholen
+                    town.setLastActive(level.getOverworldClockTime() - CatchUp.GAP / 2);
+                    CatchUp.forget(town);
+                })
+                .thenIdle(120)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(house.progress, 0, "Nach einer kurzen Abwesenheit nachgeholt");
+                    // ein ganzer Tag fort: beim Zurückkommen wird nachgeholt
+                    mark[0] = level.getOverworldClockTime();
+                    town.setLastActive(mark[0] - 24000);
+                    CatchUp.forget(town);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(town.lastActive() >= mark[0], "Die Siedlung holt nicht nach"))
+                .thenExecute(() -> {
+                    Town.Building built = town.building(houseOrigin);
+                    int used = supplied - sum(TownStorage.counts(level, town));
+                    int harvest = chestItems(level, field);
+                    int wood = chestItems(level, hut);
+                    int ore = chestItems(level, mine);
+                    KingdomsAtWar.LOGGER.info("[Test] Nachholen nach einem Tag: Haus {} (Fortschritt {} von {}), {} Einheiten Baustoff verbraucht, "
+                            + "Ernte {}, Holz {}, Erz {}", built != null ? "fertig" : "im Bau", house.progress, house.steps().size(), used,
+                            harvest, wood, ore);
+                    helper.assertTrue(built != null && built.type() == BuildingType.HOUSE && town.projects().isEmpty(),
+                            "Der Baumeister hat sein Haus nicht fertig gebaut: " + house.progress + " von " + house.steps().size());
+                    helper.assertTrue(used >= supplied / 2, "Kaum Baustoffe verbraucht: " + used + " von " + supplied);
+                    helper.assertTrue(harvest >= 15, "Der Bauer hat kaum geerntet: " + harvest);
+                    helper.assertTrue(wood >= 20 && wood <= 40, "Holz des Holzfällers: " + wood);
+                    helper.assertTrue(ore >= (CitizenEntity.WORK_UNTIL - CitizenEntity.WORK_FROM) / CatchUp.MINE_TICKS, "Erz des Bergmanns: " + ore);
+                    // die nächste Baustelle: was übrig ist, reicht nicht – sie wartet auf Baustoffe
+                    helper.assertValueEqual(TownManager.placeProject(owner, BuildingType.HOUSE, secondOrigin, Rotation.NONE),
+                            TownManager.PlaceResult.PLACED, "Zweite Baustelle");
+                    mark[0] = level.getOverworldClockTime();
+                    town.setLastActive(mark[0] - 24000);
+                    CatchUp.forget(town);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(town.lastActive() >= mark[0], "Die Siedlung holt nicht nach"))
+                .thenExecute(() -> {
+                    Town.Project second = town.projects().getFirst();
+                    helper.assertTrue(second.waiting != null, "Die Baustelle wartet nicht auf Baustoffe");
+                    helper.assertValueEqual(theBuilder.stock(second.waiting) + TownStorage.counts(level, town)[second.waiting.ordinal()], 0,
+                            "Wartet auf " + second.waiting.name() + ", obwohl er noch da ist");
+                    helper.assertTrue(second.progress < second.steps().size(), "Ohne Baustoffe fertig gebaut");
+                    // höchstens zwei Arbeitstage, nur die Arbeitszeit
+                    helper.assertValueEqual(CatchUp.workTicks(0, 10 * 24000L, 500, 9000), 2 * 8500L, "Höchstens zwei Arbeitstage");
+                    helper.assertValueEqual(CatchUp.workTicks(8000, 10000, 500, 9000), 1000L, "Bis zum Feierabend");
+                    helper.assertValueEqual(CatchUp.workTicks(23000, 25000, 500, 9000), 500L, "Über Mitternacht");
+                    helper.assertValueEqual(CatchUp.workTicks(12000, 24000, 500, 9000), 0L, "Nachts");
+                    clearTowns(server);
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    private static int sum(int[] values) {
+        int n = 0;
+        for (int v : values) {
+            n += v;
+        }
+        return n;
+    }
+
+    /** Wie viele Gegenstände in der Truhe einer Werkstatt liegen. */
+    private static int chestItems(ServerLevel level, Town.Building building) {
+        BlockPos chest = building.plan().chest();
+        int n = 0;
+        if (chest != null && level.getBlockEntity(building.world(chest)) instanceof net.minecraft.world.Container c) {
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                n += c.getItem(i).getCount();
+            }
+        }
+        return n;
+    }
+
+    /**
+     * Seit 1.0 Beta 15 (beim Testen gewünscht: „bei Versionswechseln soll so etwas nicht passieren“): Speichern und Laden mitten
+     * in der Arbeit, wie beim Verlassen und Wiederbetreten der Welt. Zuerst mit Siedlungsdaten, wie eine ältere Version sie
+     * geschrieben hat (ohne die neuen Angaben), dann noch einmal wie gewohnt. Danach arbeiten alle weiter, während der Herr
+     * zusieht: der Bauer erntet ohne zu trampeln, der Baumeister baut mit dem weiter, was er bei sich trug, nichts geht
+     * verloren – und weil das Spiel nur kurz aus war, wird auch nichts nachgeholt (kein Sprung im Bau).
+     */
+    private static void townReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        clearTowns(server);
+        clearArea(helper);
+        helper.setTime(1000);
+        ServerPlayer owner = player(helper, new BlockPos(20, 1, 22));
+        Town first = found(helper, owner, CENTER);
+        Coins.give(owner, 3000);
+        BlockPos fieldOrigin = originFor(helper, BuildingType.FIELD, 11, 11);
+        TownManager.buildInstantly(level, first, BuildingType.FIELD, fieldOrigin, Rotation.NONE);
+        Blueprint fieldPlan = BuildingType.FIELD.blueprint();
+        for (Blueprint.Entry e : fieldPlan.blocks()) {
+            if (e.state().getBlock() instanceof net.minecraft.world.level.block.CropBlock crop) {
+                level.setBlock(Blueprint.world(fieldOrigin, Rotation.NONE, e.pos()), crop.getStateForAge(crop.getMaxAge()), Block.UPDATE_ALL);
+            }
+        }
+        BoundingBox fieldBox = fieldPlan.worldBounds(fieldOrigin, Rotation.NONE).inflatedBy(1);
+        int farmland = countFarmland(level, fieldBox);
+        BlockPos houseOrigin = originFor(helper, BuildingType.HOUSE, 35, 33);
+        helper.assertValueEqual(TownManager.placeProject(owner, BuildingType.HOUSE, houseOrigin, Rotation.NONE), TownManager.PlaceResult.PLACED,
+                "Baustelle");
+        TownStorage.supply(level, helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
+        helper.assertValueEqual(TownManager.hire(owner, first, Profession.FARMER), TownManager.HireResult.HIRED, "Bauer");
+        helper.assertValueEqual(TownManager.hire(owner, first, Profession.BUILDER), TownManager.HireResult.HIRED, "Baumeister");
+        int total = first.projects().getFirst().steps().size();
+        Town[] town = {first};
+        // Fortschritt jetzt / beim Laden, Stillstand jetzt / längster seit dem Laden
+        int[] progress = {0, 0};
+        int[] stall = {0, 0};
+        int[] harvested = {0};
+        int runs = CatchUp.runs();
+        helper.onEachTick(() -> {
+            int now = town[0].projects().isEmpty() ? total : town[0].projects().getFirst().progress;
+            if (now > progress[0] || now >= total) {
+                stall[0] = 0;
+            } else {
+                stall[1] = Math.max(stall[1], ++stall[0]);
+            }
+            progress[0] = now;
+        });
+        Runnable check = () -> {
+            int now = harvested(level, fieldPlan, fieldOrigin);
+            KingdomsAtWar.LOGGER.info("[Test] Nach dem Laden: Baumeister {} → {} von {} Schritten (längster Stillstand {} Ticks), geerntet {} → {}, "
+                    + "Ackerboden {} → {}", progress[1], progress[0], total, stall[1], harvested[0], now, farmland, countFarmland(level, fieldBox));
+            helper.assertTrue(progress[0] >= Math.min(total, progress[1] + 40),
+                    "Der Baumeister baut nach dem Laden kaum weiter: " + progress[1] + " → " + progress[0] + " von " + total);
+            helper.assertTrue(stall[1] < 700, "Der Baumeister stockte nach dem Laden " + stall[1] + " Ticks lang");
+            helper.assertTrue(now >= harvested[0] + 6 || now >= 60, "Der Bauer erntet nach dem Laden kaum: " + harvested[0] + " → " + now);
+            helper.assertValueEqual(countFarmland(level, fieldBox), farmland, "Ackerboden zertrampelt");
+        };
+        Runnable mark = () -> {
+            progress[1] = progress[0];
+            stall[0] = 0;
+            stall[1] = 0;
+            harvested[0] = harvested(level, fieldPlan, fieldOrigin);
+        };
+        helper.startSequence()
+                .thenIdle(300)
+                // 1. Speichern und Laden mit Daten einer älteren Version
+                .thenExecute(() -> {
+                    mark.run();
+                    town[0] = reload(helper, town[0], true);
+                    helper.assertValueEqual(town[0].lastActive(), 0L, "Ältere Daten: unbekannt, wann die Siedlung lief");
+                })
+                .thenIdle(900)
+                .thenExecute(() -> {
+                    check.run();
+                    helper.assertTrue(town[0].lastActive() > 0, "Nach dem Laden merkt sich die Siedlung nicht, wann sie lief");
+                    // 2. noch einmal, wie gewohnt (mit der Uhrzeit): das Spiel war nur kurz aus – nichts nachholen
+                    mark.run();
+                    town[0] = reload(helper, town[0], false);
+                    helper.assertTrue(town[0].lastActive() > 0, "Die Uhrzeit wurde nicht gespeichert");
+                })
+                .thenIdle(900)
+                .thenExecute(() -> {
+                    check.run();
+                    helper.assertValueEqual(CatchUp.runs(), runs, "Nachgeholt, obwohl das Spiel nur kurz aus war");
+                    clearTowns(server);
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    /** Wie viele Pflanzen des Feldes nicht (mehr) reif sind – also geerntet wurden. */
+    private static int harvested(ServerLevel level, Blueprint fieldPlan, BlockPos fieldOrigin) {
+        int n = 0;
+        for (Blueprint.Entry e : fieldPlan.blocks()) {
+            BlockState state = level.getBlockState(Blueprint.world(fieldOrigin, Rotation.NONE, e.pos()));
+            if (e.state().getBlock() instanceof net.minecraft.world.level.block.CropBlock crop && state.getBlock() == crop && !crop.isMaxAge(state)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /**
+     * Speichert die Siedlungen und Bürger und lädt sie neu – wie beim Verlassen und Wiederbetreten der Welt (die Bürger werden
+     * mit ihrem Stück Welt entladen). {@code older}: die Siedlungsdaten so, wie eine ältere Version sie geschrieben hat.
+     */
+    private static Town reload(GameTestHelper helper, Town town, boolean older) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        // die Bürger: speichern und entladen
+        List<CompoundTag> saved = new java.util.ArrayList<>();
+        List<String> before = new java.util.ArrayList<>();
+        for (Town.Resident r : town.residents()) {
+            CitizenEntity c = citizen(helper, r);
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            c.saveWithoutId(out);
+            saved.add(out.buildResult());
+            before.add(describe(c));
+            c.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        }
+        // die Siedlungen: speichern (ältere Version: ohne die neuen Angaben) und laden
+        net.minecraft.nbt.Tag data = Towns.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, Towns.of(server)).getOrThrow();
+        if (older) {
+            for (net.minecraft.nbt.Tag t : (net.minecraft.nbt.ListTag) data) {
+                ((CompoundTag) t).remove("last_active");
+            }
+        }
+        Towns loaded = Towns.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, data).getOrThrow();
+        server.overworld().setData(ModAttachments.TOWNS, loaded);
+        Town again = loaded.byId(town.id());
+        helper.assertTrue(again != null && again != town, "Siedlung nach dem Laden fehlt");
+        CatchUp.forget(again); // wie nach einem Neustart
+        // die Bürger: wieder laden
+        for (int i = 0; i < saved.size(); i++) {
+            CitizenEntity c = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.LOAD);
+            helper.assertTrue(c != null, "Bürger lässt sich nicht erzeugen");
+            c.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.get(i)));
+            helper.assertTrue(level.addFreshEntity(c), "Bürger lässt sich nicht wieder in die Welt setzen");
+            helper.assertValueEqual(describe(c), before.get(i), "Bürger nach dem Laden");
+        }
+        helper.assertValueEqual(again.residents().size(), town.residents().size(), "Bewohner nach dem Laden");
+        helper.assertValueEqual(again.projects().size(), town.projects().size(), "Baustellen nach dem Laden");
+        if (!town.projects().isEmpty()) {
+            helper.assertValueEqual(again.projects().getFirst().progress, town.projects().getFirst().progress, "Baufortschritt nach dem Laden");
+        }
+        return again;
+    }
+
+    /** Was von einem Bürger erhalten bleiben muss: Beruf, Siedlung, Werkstatt, Bett, mitgetragene Baustoffe und Gegenstände. */
+    private static String describe(CitizenEntity c) {
+        StringBuilder s = new StringBuilder(c.getUUID() + " " + c.getProfession().id() + " " + c.getTownId() + " " + c.getWork() + " " + c.getBed());
+        for (Material m : Material.values()) {
+            s.append(' ').append(c.stock(m));
+        }
+        for (int i = 0; i < c.carried().getContainerSize(); i++) {
+            s.append(' ').append(c.carried().getItem(i).getCount());
+        }
+        return s.toString();
+    }
+
+    /** Seit 1.0 Beta 15: Zertrampelten Ackerboden (zu Erde geworden) gräbt der Bauer wieder um und sät neu. */
+    private static void townFieldRepair(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        clearTowns(server);
+        clearArea(helper);
+        helper.setTime(1000);
+        ServerPlayer owner = player(helper, new BlockPos(20, 1, 22));
+        Town town = found(helper, owner, CENTER);
+        Coins.give(owner, 3000);
+        BlockPos fieldOrigin = originFor(helper, BuildingType.FIELD, 11, 11);
+        TownManager.buildInstantly(level, town, BuildingType.FIELD, fieldOrigin, Rotation.NONE);
+        List<BlockPos> trampled = new java.util.ArrayList<>();
+        int index = 0;
+        for (Blueprint.Entry e : BuildingType.FIELD.blueprint().blocks()) {
+            if (e.state().getBlock() instanceof net.minecraft.world.level.block.CropBlock && index++ % 11 == 0 && trampled.size() < 5) {
+                BlockPos p = Blueprint.world(fieldOrigin, Rotation.NONE, e.pos());
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(p.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
+                trampled.add(p);
+            }
+        }
+        helper.assertTrue(trampled.size() >= 3, "Zu wenig Pflanzen auf dem Feld");
+        helper.assertValueEqual(TownManager.hire(owner, town, Profession.FARMER), TownManager.HireResult.HIRED, "Bauer");
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    for (BlockPos p : trampled) {
+                        helper.assertTrue(level.getBlockState(p.below()).is(Blocks.FARMLAND)
+                                && level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.CropBlock,
+                                "Noch nicht umgegraben und besät: " + p);
+                    }
+                })
+                .thenExecute(() -> {
+                    clearTowns(server);
+                    leave(helper, owner);
+                })
+                .thenSucceed();
     }
 
     /**

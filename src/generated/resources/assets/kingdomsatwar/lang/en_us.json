@@ -25580,6 +25580,7 @@
   "message.kingdomsatwar.tipsy.wasted": "You are blind drunk!",
   "message.kingdomsatwar.town.banner_removed": "The banner of %s has fallen – put it up again to keep ruling",
   "message.kingdomsatwar.town.blueprint_taken": "Blueprint taken: %s",
+  "message.kingdomsatwar.town.catch_up": "While you were away, %s kept working: %s building steps done, %s items gathered.",
   "message.kingdomsatwar.town.citizen_died": "%s, %s of %s, has died",
   "message.kingdomsatwar.town.co_ruler.appointed": "%1$s has made you co-ruler of %2$s. Open the town window at the banner to rule together.",
   "message.kingdomsatwar.town.co_ruler.deposed": "You are no longer co-ruler of %s.",

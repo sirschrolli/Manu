@@ -404,7 +404,9 @@ public final class Town {
             Resident.CODEC.listOf().optionalFieldOf("residents", List.of()).forGetter(t -> List.copyOf(t.residents)),
             Building.CODEC.listOf().optionalFieldOf("buildings", List.of()).forGetter(t -> List.copyOf(t.buildings)),
             Project.CODEC.listOf().optionalFieldOf("projects", List.of()).forGetter(t -> List.copyOf(t.projects)),
-            CoRuler.CODEC.listOf().optionalFieldOf("co_rulers", List.of()).forGetter(t -> List.copyOf(t.coRulers))
+            CoRuler.CODEC.listOf().optionalFieldOf("co_rulers", List.of()).forGetter(t -> List.copyOf(t.coRulers)),
+            // seit 1.0 Beta 15: wann die Siedlung zuletzt lief (Tageszeit-Uhr der Welt; 0: unbekannt, etwa aus älteren Versionen)
+            Codec.LONG.optionalFieldOf("last_active", 0L).forGetter(t -> t.lastActive)
     ).apply(i, Town::new));
 
     /** So viele Baumeister mehr darf eine Siedlung anheuern, solange sie eine Großbaustelle hat. */
@@ -427,10 +429,16 @@ public final class Town {
     private final List<Building> buildings = new ArrayList<>();
     private final List<Project> projects = new ArrayList<>();
     private final List<CoRuler> coRulers = new ArrayList<>();
+    /**
+     * Seit 1.0 Beta 15: wann die Siedlung zuletzt lief (die Tageszeit-Uhr der Welt). War sie eine Weile nicht geladen, holt
+     * {@code CatchUp} beim Zurückkommen die verpasste Arbeit nach. 0: unbekannt (dann wird nichts nachgeholt).
+     */
+    private long lastActive;
 
     private Town(UUID id, UUID owner, String ownerName, String name, ResourceKey<Level> dimension, BlockPos banner, boolean hasBanner,
             long founded, boolean queen, boolean crowned, List<Resident> residents, List<Building> buildings, List<Project> projects,
-            List<CoRuler> coRulers) {
+            List<CoRuler> coRulers, long lastActive) {
+        this.lastActive = lastActive;
         this.id = id;
         this.owner = owner;
         this.ownerName = ownerName;
@@ -453,7 +461,16 @@ public final class Town {
 
     public static Town found(UUID owner, String ownerName, String name, ResourceKey<Level> dimension, BlockPos banner, long time) {
         return new Town(UUID.randomUUID(), owner, ownerName, name, dimension, banner, true, time, false, false, List.of(), List.of(), List.of(),
-                List.of());
+                List.of(), 0L);
+    }
+
+    /** Wann die Siedlung zuletzt lief (Tageszeit-Uhr der Welt; 0: unbekannt). */
+    public long lastActive() {
+        return this.lastActive;
+    }
+
+    public void setLastActive(long time) {
+        this.lastActive = time;
     }
 
     // ---------------------------------------------------------------- Grunddaten
