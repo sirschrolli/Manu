@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.item;
 
+import io.github.sirschrolli.kingdomsatwar.registry.Armory;
 import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
 import io.github.sirschrolli.kingdomsatwar.registry.Knights;
 import java.util.List;
@@ -16,8 +17,9 @@ import net.minecraft.world.item.ItemStack;
 public final class HeldLikeSpear {
     private HeldLikeSpear() {}
 
+    /** Wurfspeer, Frostspeer und die Stahl-Hellebarde (eine Stangenwaffe, gehalten wie ein Speer). */
     public static List<Item> items() {
-        return List.of(Knights.JAVELIN.get(), DungeonSpoils.FROST_SPEAR.get());
+        return List.of(Knights.JAVELIN.get(), DungeonSpoils.FROST_SPEAR.get(), Armory.STEEL_HALBERD.get());
     }
 
     /** Ob die Figur diesen Gegenstand mit erhobenem Arm hält wie einen Speer (eigener Speer oder einer von Minecraft). */

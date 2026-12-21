@@ -1,5 +1,41 @@
 {
   "parent": "minecraft:item/handheld",
+  "display": {
+    "thirdperson_lefthand": {
+      "rotation": [
+        36,
+        90,
+        -10.51
+      ],
+      "scale": [
+        1.398,
+        1.398,
+        1.398
+      ],
+      "translation": [
+        0,
+        -1.25,
+        3.3
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        36,
+        -90,
+        10.51
+      ],
+      "scale": [
+        1.398,
+        1.398,
+        1.398
+      ],
+      "translation": [
+        0,
+        -1.25,
+        3.3
+      ]
+    }
+  },
   "textures": {
     "layer0": "kingdomsatwar:item/aetherit_staff_mage",
     "layer1": "kingdomsatwar:item/aetherit_staff_mage_crystal"

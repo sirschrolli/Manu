@@ -916,16 +916,25 @@ public class ModModelProvider extends ModelProvider {
      */
     private static void staffModel(ItemModelGenerators items, Item staff) {
         String[] ranks = {"apprentice", "adept", "mage", "magister", "archmage", "aetherlord"};
+        // in fremder Hand (seit 1.0 Beta 12): ruhend aufrecht wie ein Wanderstab, beim Ausholen hoch über dem Kopf erhoben
+        net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder rest =
+                net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder.of(HANDHELD_TWO_LAYERS);
+        MonsterGearModels.Held.AETHERIT_STAFF.apply(rest);
+        net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder casting =
+                net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder.of(HANDHELD_TWO_LAYERS);
+        MonsterGearModels.Held.AETHERIT_STAFF_CASTING.apply(casting);
+        ModelTemplate restTemplate = rest.build();
+        ModelTemplate castingTemplate = casting.build();
         java.util.List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> entries = new java.util.ArrayList<>();
         net.minecraft.client.renderer.item.ItemModel.Unbaked first = null;
         for (int i = 0; i < ranks.length; i++) {
-            Identifier model = HANDHELD_TWO_LAYERS.create(ModelLocationUtils.getModelLocation(staff, "_" + ranks[i]),
-                    TextureMapping.layered(new Material(KingdomsAtWar.id("item/aetherit_staff_" + ranks[i])),
-                            new Material(KingdomsAtWar.id("item/aetherit_staff_" + ranks[i] + "_crystal"))),
+            TextureMapping layers = TextureMapping.layered(new Material(KingdomsAtWar.id("item/aetherit_staff_" + ranks[i])),
+                    new Material(KingdomsAtWar.id("item/aetherit_staff_" + ranks[i] + "_crystal")));
+            Identifier model = restTemplate.create(ModelLocationUtils.getModelLocation(staff, "_" + ranks[i]), layers, items.modelOutput);
+            Identifier raised = castingTemplate.create(ModelLocationUtils.getModelLocation(staff, "_" + ranks[i] + "_casting"), layers,
                     items.modelOutput);
-            net.minecraft.client.renderer.item.ItemModel.Unbaked tinted = net.minecraft.client.data.models.model.ItemModelUtils.tintedModel(model,
-                    net.minecraft.client.data.models.model.ItemModelUtils.constantTint(-1),
-                    new net.minecraft.client.color.item.CustomModelDataSource(0, io.github.sirschrolli.kingdomsatwar.magic.Spell.AETHER_COLOR));
+            net.minecraft.client.renderer.item.ItemModel.Unbaked tinted = net.minecraft.client.data.models.model.ItemModelUtils.conditional(
+                    net.minecraft.client.data.models.model.ItemModelUtils.isUsingItem(), aetherTint(raised), aetherTint(model));
             if (first == null) {
                 first = tinted;
             }
@@ -933,6 +942,13 @@ public class ModModelProvider extends ModelProvider {
         }
         items.itemModelOutput.accept(staff, net.minecraft.client.data.models.model.ItemModelUtils.rangeSelect(
                 new net.minecraft.client.renderer.item.properties.numeric.CustomModelDataProperty(0), first, entries));
+    }
+
+    /** Der Kristall des Aetherit-Stabs in der Farbe des gewählten Zaubers (custom_model_data, Farbe 0). */
+    private static net.minecraft.client.renderer.item.ItemModel.Unbaked aetherTint(Identifier model) {
+        return net.minecraft.client.data.models.model.ItemModelUtils.tintedModel(model,
+                net.minecraft.client.data.models.model.ItemModelUtils.constantTint(-1),
+                new net.minecraft.client.color.item.CustomModelDataSource(0, io.github.sirschrolli.kingdomsatwar.magic.Spell.AETHER_COLOR));
     }
 
     /** Münze: immer dieselbe einzelne Münze, egal wie viele im Stapel liegen (die Zahl steht ja daneben). */

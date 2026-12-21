@@ -28,7 +28,9 @@ final class ArmoryModels {
 
     static void register(ItemModelGenerators items) {
         // lange Waffen aus eigener Sicht etwas kleiner (Minecraft: 0.68) und ein Stück zur Mitte, damit ihre Köpfe im Bild bleiben
-        MonsterGearModels.weapon(items, Armory.STEEL_HALBERD.get(), "steel_halberd", ArmoryShapes.STEEL_HALBERD, 0.55f, 2.0f);
+        // die Hellebarde (seit 1.0 Beta 12) in fremder Hand schräg wie die Speere von Minecraft
+        MonsterGearModels.weapon(items, Armory.STEEL_HALBERD.get(), "steel_halberd", ArmoryShapes.STEEL_HALBERD, 0.55f, 2.0f, 0.0f,
+                MonsterGearModels.Held.STEEL_HALBERD);
         MonsterGearModels.weapon(items, Armory.DRACONIUM_WARHAMMER.get(), "draconium_warhammer", ArmoryShapes.DRACONIUM_WARHAMMER, 0.55f, 3.5f);
         MonsterGearModels.weapon(items, Armory.NIGHTSTEEL_DAGGER.get(), "nightsteel_dagger", ArmoryShapes.NIGHTSTEEL_DAGGER, 0.68f, 0.0f);
         MonsterGearModels.weapon(items, Armory.ABYSSITE_GREATSWORD.get(), "abyssite_greatsword", ArmoryShapes.ABYSSITE_GREATSWORD, 0.55f, 1.5f);
@@ -40,11 +42,11 @@ final class ArmoryModels {
         // der Hüterhammer (0.96): die Beute des Steinhüters
         MonsterGearModels.weapon(items, io.github.sirschrolli.kingdomsatwar.registry.FaeGear.KEEPER_MAUL.get(), "keeper_maul",
                 ArmoryShapes.KEEPER_MAUL, 0.55f, 3.5f);
+        // Meerhexenstab und Hirtenstab (0.98, die Beute des Seelenhirten) – seit 1.0 Beta 12 in fremder Hand aufrecht wie ein Wanderstab
         MonsterGearModels.weapon(items, io.github.sirschrolli.kingdomsatwar.registry.SeaWitch.WITCH_STAFF.get(), "sea_witch_staff",
-                ArmoryShapes.SEA_WITCH_STAFF, 0.5f, 3.5f);
-        // der Hirtenstab (0.98): die Beute des Seelenhirten
+                ArmoryShapes.SEA_WITCH_STAFF, 0.5f, 3.5f, 0.0f, MonsterGearModels.Held.SEA_WITCH_STAFF);
         MonsterGearModels.weapon(items, io.github.sirschrolli.kingdomsatwar.registry.SoulShepherd.CROOK.get(), "shepherd_crook",
-                ArmoryShapes.SHEPHERD_CROOK, 0.48f, 3.5f);
+                ArmoryShapes.SHEPHERD_CROOK, 0.48f, 3.5f, 0.0f, MonsterGearModels.Held.SHEPHERD_CROOK);
         // die runden Schilde sind kleiner als der von Minecraft: aus eigener Sicht etwas höher, damit man sie sieht
         shield(items, Armory.STEEL_BUCKLER.get(), "steel_buckler", ArmoryShieldShapes.STEEL_BUCKLER, 3.5f);
         shield(items, Armory.DRAGON_SHIELD.get(), "dragon_shield", ArmoryShieldShapes.DRAGON_SHIELD, 0.0f);

@@ -63,8 +63,11 @@ public final class Armory {
     // Waffen
     // =====================================================================================
 
+    /** Die Hellebarde: gehalten wie ein Speer und sticht auch so zu (seit 1.0 Beta 12). */
     public static final DeferredItem<HalberdItem> STEEL_HALBERD = gear("steel_halberd", HalberdItem::new,
             p -> p.sword(ModEquipment.STEEL_TOOLS, 4.0f, -3.0f).component(DataComponents.ATTACK_RANGE, HalberdItem.RANGE)
+                    .component(DataComponents.ATTACK_ANIMATION, new net.minecraft.world.item.component.SwingAnimation(
+                            net.minecraft.world.item.SwingAnimationType.STAB, 18))
                     .rarity(Rarity.UNCOMMON));
     public static final DeferredItem<WarhammerItem> DRACONIUM_WARHAMMER = gear("draconium_warhammer", WarhammerItem::new,
             p -> p.sword(ModEquipment.DRACONIUM_TOOLS, 6.0f, -3.3f).rarity(Rarity.RARE).fireResistant());

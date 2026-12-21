@@ -251,13 +251,13 @@ final class CreatorModels {
         Item scepter = CreatorBlocks.CREATOR_SCEPTER.get();
         TextureMapping textures = new TextureMapping().put(STAFF, tex("item/creator_scepter_model")).put(STAFF_GLOW, tex("item/creator_scepter_model_glow"))
                 .put(TextureSlot.PARTICLE, tex("item/creator_scepter"));
+        // in fremder Hand (seit 1.0 Beta 12) aufrecht wie ein Wanderstab, der Kopf oben – vorher steckte er der Figur im Gesicht
         ExtendedModelTemplateBuilder hand = ExtendedModelTemplateBuilder.builder()
                 .requiredTextureSlot(STAFF).requiredTextureSlot(STAFF_GLOW).requiredTextureSlot(TextureSlot.PARTICLE)
                 .guiLight(net.minecraft.client.resources.model.UnbakedModel.GuiLight.FRONT)
                 .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 25).translation(1.13f, 3.2f, 1.13f).scale(0.5f))
-                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -25).translation(1.13f, 3.2f, 1.13f).scale(0.5f))
-                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, 90, 55).translation(0, 4.0f, 0.5f).scale(0.85f))
-                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, -90, -55).translation(0, 4.0f, 0.5f).scale(0.85f));
+                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -25).translation(1.13f, 3.2f, 1.13f).scale(0.5f));
+        MonsterGearModels.Held.CREATOR_SCEPTER.apply(hand);
         for (Part p : spearParts()) {
             // erst um die eigene Mitte drehen, dann alles um (8, 8, 8) schräg stellen: ein Element dreht nur um einen Punkt –
             // also so verschieben, dass die eine Drehung um TILT + angle die Mitte an ihren Platz bringt

@@ -321,7 +321,15 @@ final class GripShowcase {
                 player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             }));
             steps.add(view(CameraType.THIRD_PERSON_BACK, false));
-            steps.add(Step.waitTicks(30));
+            steps.add(Step.waitTicks(3));
+            // der Körper folgt dem Kopf im Stehen nur träge – nach dem Versetzen gerade ausrichten (sonst steht er schräg im Bild)
+            steps.add(Step.once(minecraft -> {
+                minecraft.player.setYBodyRot(180.0f);
+                minecraft.player.yBodyRotO = 180.0f;
+                minecraft.player.setYHeadRot(180.0f);
+                minecraft.player.yHeadRotO = 180.0f;
+            }));
+            steps.add(Step.waitTicks(27));
             steps.add(Step.screenshot(shot + "_1hinten"));
             steps.add(view(CameraType.THIRD_PERSON_FRONT, false));
             steps.add(Step.waitTicks(2));

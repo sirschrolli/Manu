@@ -32,7 +32,8 @@ final class MonsterGearModels {
         weapon(items, MonsterGear.CLAW_BLADE.get(), "claw_blade", MonsterGearShapes.CLAW_BLADE);
         weapon(items, MonsterGear.BOG_CLUB.get(), "bog_club", MonsterGearShapes.BOG_CLUB);
         weapon(items, MonsterGear.EMBER_FANG_BLADE.get(), "ember_fang_blade", MonsterGearShapes.EMBER_FANG);
-        weapon(items, MonsterGear.SOUL_SCYTHE.get(), "soul_scythe", MonsterGearShapes.SOUL_SCYTHE);
+        // die Seelensense (seit 1.0 Beta 12) in fremder Hand aufrecht, die Klinge oben nach vorn
+        weapon(items, MonsterGear.SOUL_SCYTHE.get(), "soul_scythe", MonsterGearShapes.SOUL_SCYTHE, 0.68f, 0.0f, 0.0f, Held.SOUL_SCYTHE);
         for (var part : MonsterGear.parts()) {
             ModModelProvider.flat(items, part.get());
         }
@@ -44,6 +45,32 @@ final class MonsterGearModels {
 
     private static Material tex(String path) {
         return new Material(KingdomsAtWar.id(path));
+    }
+
+    /**
+     * Wie die Figur eine Waffe in fremder Hand hält – die Werte für die rechte Hand; die linke gespiegelt wie bei Minecraft (Drehung
+     * um Y und Z umgekehrt). {@link #SWORD} wie ein Schwert (Minecraft „handheld“). Die übrigen rechnet tools/held_poses.py aus (seit
+     * 1.0 Beta 12): Stäbe senkrecht wie ein Wanderstab – Kopf oben, Haken, Klinge und Zierde nach vorn, die Faust um den Schaft, der Fuß
+     * knapp über dem Boden –, die Hellebarde schräg wie die Speere von Minecraft (dieselbe Drehung, die Faust an derselben Stelle des
+     * Schafts wie beim Eisenspeer; die Figur hebt dazu den Arm, siehe HeldLikeSpear). Die Spitze der Speere liegt im Bild oben links,
+     * der Kopf der Hellebarde – wie bei einem Schwert – oben rechts: also 90° mehr um Z (5/270/50 statt 5/270/-40). Keine Drehung
+     * vorab ("right_rotation"): Damit schriebe NeoForge die Drehung als "left_rotation", und die liest das Spiel nicht.
+     */
+    record Held(float rx, float ry, float rz, float tx, float ty, float tz, float scale) {
+        static final Held SWORD = new Held(0.0f, -90.0f, 55.0f, 0.0f, 4.0f, 0.5f, 0.85f);
+        static final Held SHEPHERD_CROOK = new Held(36.0f, -90.0f, 9.0f, 0.0f, 0.03f, 7.24f, 1.117f);
+        static final Held SEA_WITCH_STAFF = new Held(36.0f, -90.0f, 9.0f, 0.0f, 0.11f, 7.49f, 1.204f);
+        static final Held SOUL_SCYTHE = new Held(36.0f, -90.0f, 9.0f, 0.0f, -0.92f, 4.32f, 1.179f);
+        static final Held CREATOR_SCEPTER = new Held(36.0f, -90.0f, -81.0f, 0.0f, -1.66f, 2.04f, 0.815f);
+        /** Der Aetherit-Stab (ein flaches Bild): ruhend aufrecht, beim Ausholen (Arm senkrecht nach oben) hoch erhoben. */
+        static final Held AETHERIT_STAFF = new Held(36.0f, -90.0f, 10.51f, 0.0f, -1.25f, 3.3f, 1.398f);
+        static final Held AETHERIT_STAFF_CASTING = new Held(-45.0f, -90.0f, 91.51f, 0.0f, -2.0f, -1.38f, 1.398f);
+        static final Held STEEL_HALBERD = new Held(5.0f, 270.0f, 50.0f, 0.0f, -0.1f, 2.0f, 1.077f);
+
+        void apply(ExtendedModelTemplateBuilder builder) {
+            builder.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(rx, ry, rz).translation(tx, ty, tz).scale(scale, scale, scale));
+            builder.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(rx, -ry, -rz).translation(tx, ty, tz).scale(scale, scale, scale));
+        }
     }
 
     private static void weapon(ItemModelGenerators items, Item item, String name, float[][] parts) {
@@ -62,22 +89,26 @@ final class MonsterGearModels {
     /** Wie oben; {@code firstPersonLift} hebt die Waffe aus eigener Sicht (in Sechzehntel Blöcken), damit auch ihr Griff ins Bild kommt. */
     static void weapon(ItemModelGenerators items, Item item, String name, float[][] parts, float firstPersonScale, float firstPersonShift,
             float firstPersonLift) {
+        weapon(items, item, name, parts, firstPersonScale, firstPersonShift, firstPersonLift, Held.SWORD);
+    }
+
+    /** Wie oben; {@code held} sagt, wie die Figur die Waffe in fremder Hand hält (seit 1.0 Beta 12: Stäbe aufrecht, Hellebarde als Speer). */
+    static void weapon(ItemModelGenerators items, Item item, String name, float[][] parts, float firstPersonScale, float firstPersonShift,
+            float firstPersonLift, Held held) {
         float handX = 1.13f - firstPersonShift;
         float handY = 3.2f + firstPersonLift;
         TextureMapping textures = new TextureMapping()
                 .put(MODEL, tex("item/" + name + "_model"))
                 .put(MODEL_GLOW, tex("item/" + name + "_model_glow"))
                 .put(TextureSlot.PARTICLE, tex("item/" + name));
-        // wie ein Schwert gehalten (die Werte des Vanilla-Modells "handheld")
         ExtendedModelTemplateBuilder hand = ExtendedModelTemplateBuilder.builder()
                 .requiredTextureSlot(MODEL).requiredTextureSlot(MODEL_GLOW).requiredTextureSlot(TextureSlot.PARTICLE)
                 .guiLight(net.minecraft.client.resources.model.UnbakedModel.GuiLight.FRONT)
-                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 55).translation(0, 4.0f, 0.5f).scale(0.85f, 0.85f, 0.85f))
-                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -55).translation(0, 4.0f, 0.5f).scale(0.85f, 0.85f, 0.85f))
                 .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
                         t -> t.rotation(0, -90, 25).translation(handX, handY, 1.13f).scale(firstPersonScale, firstPersonScale, firstPersonScale))
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
                         t -> t.rotation(0, 90, -25).translation(handX, handY, 1.13f).scale(firstPersonScale, firstPersonScale, firstPersonScale));
+        held.apply(hand);
         addParts(hand, parts);
         Identifier inHand = hand.build().create(ModelLocationUtils.getModelLocation(item, "_in_hand"), textures, items.modelOutput);
         var flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_HANDHELD_ITEM));

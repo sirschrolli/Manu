@@ -100,9 +100,12 @@ final class Beta12GameTests {
                 return false;
             }
             if (json.has("display") && json.getAsJsonObject("display").has("thirdperson_righthand")) {
+                // die Drehung der Speere (5/270/-40, Spitze im Bild oben links) – oder 90° mehr um Z für ein Modell, dessen Kopf wie
+                // bei einem Schwert oben rechts liegt (die Hellebarde: 5/270/50)
                 JsonArray rotation = json.getAsJsonObject("display").getAsJsonObject("thirdperson_righthand").getAsJsonArray("rotation");
                 return rotation != null && rotation.size() == 3 && rotation.get(0).getAsFloat() == 5.0f
-                        && rotation.get(1).getAsFloat() == 270.0f && rotation.get(2).getAsFloat() == -40.0f;
+                        && rotation.get(1).getAsFloat() == 270.0f
+                        && (rotation.get(2).getAsFloat() == -40.0f || rotation.get(2).getAsFloat() == 50.0f);
             }
             if (!json.has("parent")) {
                 return false;
