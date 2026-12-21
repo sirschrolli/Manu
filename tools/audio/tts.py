@@ -126,11 +126,18 @@ NATURAL_SOX = ["gain", "-3", "highpass", "50", "lowpass", "14000", "equalizer", 
                "compand", "0.01,0.20", "-70,-70,-40,-30,-15,-14,0,-8", "-2", "-90", "0.05",
                "pad", "0.03", "1.4", "reverb", "24", "45", "80", "0", "12", "-7"]
 
-NARRATOR_CHAINS = {"epic": EPIC_SOX, "natural": NATURAL_SOX}
+# Studio-Erzähler (seit 1.0 Beta 17): für VoxCPM2, das schon mit 48 kHz klar und menschlich klingt. Nur das Nötigste wie bei
+# einer echten Sprachaufnahme: Rumpeln weg, ein wenig Wärme und Nähe, Zischlaute etwas zahmer, sanft verdichtet und ein kaum
+# hörbarer Raum. Die Höhen bleiben offen, damit Atem und Rauheit der Stimme erhalten bleiben.
+STUDIO_SOX = ["gain", "-3", "highpass", "45", "equalizer", "140", "0.9q", "+1.5", "equalizer", "350", "1.0q", "-1.0",
+              "equalizer", "6800", "2.0q", "-1.5", "compand", "0.008,0.18", "-70,-70,-45,-38,-24,-20,0,-8", "-1", "-90", "0.05",
+              "pad", "0.03", "1.2", "reverb", "14", "50", "60", "0", "10", "-9"]
+
+NARRATOR_CHAINS = {"epic": EPIC_SOX, "natural": NATURAL_SOX, "studio": STUDIO_SOX}
 
 
 def epic_narrator_chain(x: np.ndarray, sr: int, target_lufs: float = -16.0, style: str = "epic") -> np.ndarray:
-    """Nachbearbeitung der vorab erzeugten Erzählerzeilen (benötigt sox); style = "epic" oder "natural"."""
+    """Nachbearbeitung der vorab erzeugten Erzählerzeilen (benötigt sox); style = "epic", "natural" oder "studio"."""
     if shutil.which("sox") is None:
         raise RuntimeError("Für die epische Erzählerstimme wird 'sox' benötigt (z. B. apt install sox).")
     y = dsp.resample(x, sr, OUT_SR)
