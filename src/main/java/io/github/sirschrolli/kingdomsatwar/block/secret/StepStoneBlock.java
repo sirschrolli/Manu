@@ -166,7 +166,7 @@ public class StepStoneBlock extends HorizontalDirectionalBlock implements Secret
     }
 
     /** Wohin die Stufe ansteigt: zum Stufenstein schräg darüber hin, vom schräg darunter weg – eine einzelne Stufe zur Wand hin. */
-    static Direction climb(Level level, BlockPos pos, Direction facing) {
+    public static Direction climb(Level level, BlockPos pos, Direction facing) {
         Direction left = facing.getCounterClockWise();
         Direction right = facing.getClockWise();
         if (isStepStone(level, pos.above().relative(left), facing)) {

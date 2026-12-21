@@ -3025,3 +3025,78 @@ beim Trinken, von hinten und von vorn.
 
 **Prüfung:** alle 1240 Tests auf Anhieb, check20 13 wie bisher, 49.523 Einträge und 325 eigene Fortschritte in der JAR, Server
 bereit nach 6,35 s, Lautheit: nichts anzugleichen.
+
+## Wünsche aus dem Test (1.0 Beta 11)
+
+**Gewünscht:** alle Bauwerke noch einmal durchgehen; ein Todeszähler; im Mehrspieler schlafen, wenn die Hälfte schläft; Klänge in
+Höhlen und Häusern nicht von oben; Ring, Amulett und Armbrust aus Meteoreisen; mehr Zubehör (rund sechzig, reine Werte, aus jeder
+Welt, selbst gemacht, gefunden, von Bossen, beim Händler); Start bei Stufe 0; in der Küche anklicken und kochen können, Rezepte kaufen
+oder finden (einzeln, ein paar einfache von Anfang an, für alle zusammen); ein Piratensäbel zum Selbermachen.
+
+**Bauwerke:** Prüflauf `worldsiteaudit` über alle 132 (`SiteAudit`: näher heran – Höhe `top + size·0,32 + 4`, Abstand
+`size·0,42 + 4` –, der Blick von innen dorthin, wo `widest` die längste freie Linie findet; `-Dkingdomsatwar.auditviews=N` fotografiert
+jetzt auch die ersten N Baufehler aus der Nähe). `WalkAudit` kennt die Geheimgänge: Schalter im Kasten (± Rand) suchen über
+`SecretMechanisms.find` ihre Mechanismen; ein Mechanismus mit `OPEN` gilt als offen, eine Luftzelle vor einem `StepStoneBlock`, der in
+sie zeigt, als Stufe (`Secrets.SECRET_STEP`, Richtung `StepStoneBlock.climb`, jetzt öffentlich). Behoben: der Alchemistenturm (die
+geheime Treppe beginnt unter der ersten Platte – vorher stieß der Kopf unter der Turmmauer an; Test `secret_alchemist` prüft jetzt auch
+die Begehbarkeit), das Piratenschiff (`hatch`: die oberste Stufe in der Ebene des Decks; `boarding`: Fallreep bei z = −1 an
+Steuerbord, Leiter von y = −3 bis zum Deck, Lücke in der Reling), der Tiefe Kerker (Stufen vor der Turmtür bis auf das Gelände), die
+Aschenesse (Thronwache bei (0, 38, 8) statt im Geländer), die Jagdhütte (kein Pfad unter Laub). Gewollt: verschüttete und schwebende
+Bauwerke, Rätseltüren, brüchige Wände.
+
+**Todeszähler** (`rules/DeathCounter`): zählt mit `Stats.DEATHS` (gehört zur Welt, kennt alte Tode); die Spielerliste zeigt
+`HeroFame.prefixed(...)` plus `DeathCounter.badge` („☠ N“, `0xC8A8A0`), bei jedem Tod `message.kingdomsatwar.death_counter` an alle.
+**Schlafen** (`rules/SleepRule`): beim Serverstart einmal je Welt `players_sleeping_percentage` = 50 (Merker `SLEEP_RULE_SET` an der
+Oberwelt) – wer umstellt, behält seine Wahl. Tests `death_counter`, `sleep_rule`.
+
+**Klänge unter Dach** (`client/ambience/BiomeAmbience`): alle vier Ticks `roofedAt` – über dem Kopf bis zur Höhenkarte
+`MOTION_BLOCKING` ein Block mit Kollision, der kein Laub ist; dazu `openness` aus 16 Säulen ringsum (Abstand 2 und 5). Unter Dach
+klingen Draußen-Klänge gedämpft (0,55) und auf Augenhöhe (−0,5 … +1,5), alles andere höchstens 1,5 über den Augen; Himmelsklänge
+(`aloft`) entfallen; mit Himmelslicht unter 4 ist draußen fast still. Vorführung `klang11` (Wiese, Baum, Haus, Höhle; Protokoll mit
+`-Dkingdomsatwar.ambienceDebug=true`).
+
+**Maustasten:** Seit Minecraft 26 zählt `MouseButtonEvent.button()` ab 1 (`InputConstants.MOUSE_BUTTON_LEFT`). `KitchenScreen`,
+`GlassBenchScreen`, `MapTableScreen` und `AccessoryScreen` verglichen mit 0 – jetzt mit der Konstanten. Geprüft mit echten Klicks
+(XTest) in der Vorführung `kuecheklick` (`-Dkingdomsatwar.kitchenDebug=true` schreibt jeden Klick ins Protokoll).
+
+**Rezeptkarten** (`kitchen/KitchenRecipes`, `kitchen/RecipeCardItem`): Grundgerichte `STARTERS` (sieben, je Kochstelle zwei oder drei);
+gelernte als `List<String>` im Anhang `KITCHEN_RECIPES` der Oberwelt (für alle). `Cooking.open` schickt die bekannten mit
+(`KitchenOpenPayload(pos, station, known, all)`, `all` im Kreativmodus), `Cooking.request` lehnt Unbekanntes ab
+(`kitchen.kingdomsatwar.unknown`); das Kochbuch zeigt sie grau mit Schloss und `recipe_missing`. Die Karte trägt das Gericht in
+`ModDataComponents.DISH`, Seltenheit nach Welt; Rechtsklick lernt (Meldung an alle, Klang, Funken) oder meldet „schon bekannt“.
+Verkauf über `Trading.recipeOffers(server, home, away, homePrice, awayPrice)` (Sonderangebot `recipe:<id>`): Wirt (Oberwelt 30, je
+andere Welt eins zu 70), die Korallengärtnerin des Meervolks (Urmeer 40), Goblin-Händler (Nether und Abgrund je eins zu 90), Umbrer-Bauern (zwei der
+Schattenwelt für 6 Mondsilberklümpchen). Truhen: GLM `recipe_cards` (`RecipeCardLootModifier`, 12 %, legendär 0,4 %; nicht in Dungeons;
+`KitchenRecipes.pick` nimmt am liebsten Unbekanntes). Test `kitchen_recipes`; die Köche der Küchentests sind `chef` (können alles).
+
+**Meteoreisen** (`item/sky`): `MeteorBladeItem.blast(level, player, spare, center, damage, radius, push)` ist jetzt die gemeinsame
+Druckwelle. `MeteorGear`: `LivingFallEvent` ab 4 Blöcken → `impact` (4 Schaden, 2,5 Blöcke), der Ring trägt `FALL_DAMAGE −25 %`;
+`LivingDamageEvent.Post` unter 8 Leben → `starShield` (Absorption II 10 s, dann 3600 Ticks Ruhe je Spieler); `ProjectileImpactEvent`
+für Bolzen mit der Marke `kingdomsatwar.meteor_bolt` (2 Schaden, 2 Blöcke, ohne Blöcke). `MeteorCrossbowItem extends CrossbowItem`:
+`onUseTick` lässt die Ladezeit 1,2-mal so lang laufen, `performShooting` ×1,2, `createProjectile` zündet (5 s) und markiert; 930
+Haltbarkeit, Tags wie eine Armbrust. Modell `ModModelProvider.crossbow` (Ladung, drei Spannstufen im Takt der langsameren Armbrust,
+Bolzen, Rakete; im Inventar flach, sonst Relief mit der Haltung der Armbrust); `MeteorCrossbowClient` gibt die Haltung
+`CROSSBOW_HOLD`, solange sie geladen ist. Rezepte: Ring und Amulett wie alle Ringe und Amulette, die Armbrust aus Lohenruten,
+Meteoreisen, Faden und Haken. Tests `meteor_gear`, `meteor_crossbow`, `beta11_recipes`.
+
+**Zubehör** (`accessory`): `AccessoryOrigin` (CRAFTED, RELIC, DUNGEON, FOUND, BOSS, MERCHANT) und `SiteKind.World` am `Accessory`
+(neuer Konstruktor); 62 neue Teile (Meteorring und -amulett, je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim
+Händler der Oberwelt), sechs neue Werte in `AccessoryStat` (SWEEPING, MINING_EFFICIENCY, SNEAKING_SPEED, SURE_FOOTED, GRAVITY – weniger
+ist besser –, BLAST_STEADY). Herkunft im Tooltip. Funde: GLM `realm_jewels` (`RealmJewelLootModifier`, 3 % je Truhe, nicht in Dungeons,
+`worldOf(dimension)`), Bossbeute: `ModEntityLootProvider.jewel` (20 %) für Raubritter, Malleus, Phasmor, Noctua, Seelenhirte,
+Sternenweberin, Stundenwächter, Meerhexe; Händler: `Trading.baseOffers(MERCHANT)` 140–180 Bronze. Texte `JewelryLang`, Bilder
+`tools/jewelry_textures.py` (69: die Teile, sechs Armbrust-Stufen, die Rezeptkarte), Reliefs über `tools/relief_models.py`. Tests
+`jewelry_set`, `jewelry_stats`, `jewelry_sources`.
+
+**Heldenstufe ab 0** (`hero/HeroLevel`, Kurvenfassung 7): `total(n)` = alte Kurve `TOTALS_V6[n + 1]` (Stufe 1 = 170, Stufe 1000
+um eine Stufe fortgesetzt), `levelFor` ab 0, `pointsFor(n) = n`. Alte Helden (`curve < 7`): `zeroBased` – dieselbe Zahl und derselbe
+Anteil des Wegs, dadurch ein Punkt mehr; Meldung `hero.kingdomsatwar.zero_based` beim Einloggen. `HeroFame` mit −1 als „unbekannt“,
+damit „[0]“ erscheint; `HeroGoals.previous` beginnt bei 0. Test `hero_level_zero`, `HeroGameTests` und `HeroCraftGameTests` angepasst.
+
+**Entermesser** (`Adventures.CUTLASS`): Rezept `cutlass` „  I“ / „GI “ / „S  “ (zwei Eisenbarren, ein Goldbarren, ein Stock).
+
+**Vorführung** `beta11` (`Beta11Showcase`): Bogen mit allen neuen Teilen, Armbrust und Rezeptkarte, sechs Tooltips, das
+Zubehörfenster, die Meteorarmbrust gespannt (eigene Sicht, vorn, hinten, beim Spannen), der Einschlag, das Entermesser (Rezept, eigene
+Sicht, vorn), das Sternenschild, die Küche mit Schlössern, die Spielerliste.
+
+**Prüfung:** <!-- PRUEFUNG_B11 -->

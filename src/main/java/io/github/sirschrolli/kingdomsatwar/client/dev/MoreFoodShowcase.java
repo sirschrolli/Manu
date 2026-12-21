@@ -57,6 +57,8 @@ final class MoreFoodShowcase {
     }
 
     static void food(Deque<Step> steps) {
+        // seit 1.0 Beta 11 muss man Rezepte lernen: für die Vorführung kann man alles
+        steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.learnAll(level.getServer())));
         steps.add(Step.command("difficulty peaceful"));
         steps.add(Step.command("gamerule advance_time false"));
         steps.add(Step.command("weather clear"));

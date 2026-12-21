@@ -84,6 +84,15 @@ public final class BiomeAmbience {
     private static boolean welcome;
     // geglättete Umstände
     private static float outdoor = 1.0f;
+    /** Ein Dach über dem Kopf (Fels, Decke, Dach – Laub nicht), ungeglättet; alle paar Ticks neu bestimmt. */
+    private static boolean roofed;
+    /**
+     * Die Spalten rings um den Kopf, in denen nachgesehen wird, ob dort freier Himmel ist: ein enger Ring (zwei Blöcke) und ein
+     * weiter (fünf) – so hört man in einem kleinen Haus noch ein wenig von draußen, in einer großen Halle oder einer Höhle nicht.
+     */
+    private static final int[][] AROUND = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}, {2, 2}, {2, -2}, {-2, 2}, {-2, -2},
+            {5, 0}, {-5, 0}, {0, 5}, {0, -5}, {4, 4}, {4, -4}, {-4, 4}, {-4, -4}};
+    private static float openness = 1.0f;
     private static float buried;
     private static float day = 1.0f;
     private static float rain;
@@ -163,16 +172,31 @@ public final class BiomeAmbience {
         }
     }
 
-    /** Liest die Umstände am Spieler und glättet sie (etwa eine Sekunde). */
+    /**
+     * Liest die Umstände am Spieler und glättet sie (etwa eine Sekunde). Ob man draußen ist, entscheidet seit 1.0 Beta 11 das Dach
+     * über dem Kopf (Laub zählt nicht) – bis dahin war es das Himmelslicht, und das fällt durch Fenster und Türen so weit herein,
+     * dass ein Haus fast als „draußen“ galt (beim Testen gemerkt: in Häusern und Höhlen kamen die Klänge von oben).
+     */
     private static void sense(ClientLevel level, LocalPlayer player) {
         BlockPos eye = BlockPos.containing(player.getEyePosition());
-        int sky = 0;
-        int samples = 0;
-        for (int[] o : new int[][] {{0, 0, 0}, {0, 1, 0}, {3, 0, 0}, {-3, 0, 0}, {0, 0, 3}, {0, 0, -3}}) {
-            sky += level.getBrightness(LightLayer.SKY, eye.offset(o[0], o[1], o[2]));
-            samples++;
+        if (ticks % 4 == 0) {
+            roofed = roofedAt(level, eye.getX(), eye.getZ(), eye.getY());
+            int open = 0;
+            for (int[] o : AROUND) {
+                if (!roofedAt(level, eye.getX() + o[0], eye.getZ() + o[1], eye.getY())) {
+                    open++;
+                }
+            }
+            float near = open / (float) AROUND.length;
+            // unter dem Dach höchstens ein Viertel (und nur, wenn draußen gleich daneben Himmel ist), draußen mindestens die Hälfte
+            openness = roofed ? 0.25f * near : 0.5f + 0.5f * near;
+            // wohin kein Himmelslicht kommt, ist nicht draußen (eine tiefe, dunkle Schlucht)
+            int skyHere = level.getBrightness(LightLayer.SKY, eye);
+            if (skyHere < 4) {
+                openness = Math.min(openness, skyHere / 16.0f);
+            }
         }
-        float open = Mth.clamp((sky / (float) samples - 3.0f) / 10.0f, 0.0f, 1.0f);
+        float open = openness;
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ());
         float deep = Mth.clamp((surface - (float) player.getEyeY() - 4.0f) / 12.0f, 0.0f, 1.0f);
         float skyLight = level.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL);
@@ -187,6 +211,23 @@ public final class BiomeAmbience {
         rain = approach(rain, wet, 0.02f);
         altitude = approach(altitude, high, 0.03f);
         underwater = approach(underwater, under, 0.15f);
+    }
+
+    /**
+     * Steht über dieser Spalte etwas, das ein Dach ist – ein fester Block über dem Kopf (Fels, Decke, Dach, Glas), aber kein Laub?
+     * Erst die Höhenkarte (darüber ist sicher frei), dann Block für Block aufwärts bis dorthin.
+     */
+    static boolean roofedAt(ClientLevel level, int x, int z, int eyeY) {
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, eyeY + 1, z);
+        for (int y = eyeY + 1; y < top; y++) {
+            pos.setY(y);
+            var state = level.getBlockState(pos);
+            if (!state.isAir() && !state.is(net.minecraft.tags.BlockTags.LEAVES) && !state.getCollisionShape(level, pos).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Biom-Klänge eingeschaltet? (Solange die Einstellungen noch nicht geladen sind: ja.) */
@@ -382,6 +423,10 @@ public final class BiomeAmbience {
             welcome = false;
             float best = 0.0f;
             for (AmbienceProfile.Spot spot : profile.spots()) {
+                // drinnen grüßt kein Vogel: dafür muss man schon (fast) draußen sein
+                if (aloft(spot) || spot.outdoors() && outdoor * (1.0f - buried) < 0.3f) {
+                    continue;
+                }
                 float fit = spot.perMinute() * timeWeight(spot.time()) * (spot.outdoors() ? outdoor * (1.0f - buried) : 1.0f);
                 if (fit > best && AmbientSounds.has("ambient.spot." + spot.sound())) {
                     best = fit;
@@ -395,6 +440,9 @@ public final class BiomeAmbience {
                     continue;
                 }
             } else {
+                if (aloft(spot)) {
+                    continue;
+                }
                 float chance = spot.perMinute() / 1200.0f * SPOT_DENSITY * timeWeight(spot.time()) * Math.max(weight, 0.5f);
                 if (spot.outdoors()) {
                     chance *= outdoor * (1.0f - buried);
@@ -411,27 +459,53 @@ public final class BiomeAmbience {
                 }
             }
             Vec3 pos = place(level, player, spot, random);
-            float volume = spot.volume() * (0.8f + random.nextFloat() * 0.2f) * master();
+            // unter dem Dach klingt, was draußen geschieht, gedämpft (wie durch Wand und Fenster)
+            float muffle = spot.outdoors() && roofed ? 0.55f : 1.0f;
+            float volume = spot.volume() * (0.8f + random.nextFloat() * 0.2f) * master() * muffle;
             float pitch = spot.pitch() * (0.94f + random.nextFloat() * 0.12f);
             minecraft.getSoundManager().play(new SimpleSoundInstance(AmbientSounds.spot(spot.sound()), SOURCE, volume, pitch,
                     SoundInstance.createUnseededRandom(), pos.x, pos.y, pos.z));
             LAST_SPOT.put(spot.sound(), ticks);
             if (DEBUG) {
-                KingdomsAtWar.LOGGER.info("[Ambience] Einzelklang {} in {} Blöcken", spot.sound(), (int) pos.distanceTo(player.position()));
+                KingdomsAtWar.LOGGER.info("[Ambience] Einzelklang {} in {} Blöcken, {} über den Augen, unter Dach {}, Lautstärke {}", spot.sound(),
+                        (int) pos.distanceTo(player.position()), String.format(java.util.Locale.ROOT, "%.1f", pos.y - player.getEyeY()), roofed,
+                        String.format(java.util.Locale.ROOT, "%.2f", volume));
             }
             nextSpot = ticks + SPOT_GAP + random.nextInt(SPOT_GAP * 3 / 2);
             return;
         }
     }
 
-    /** Ein Ort für den Klang: ringsum in passender Entfernung; im Freien nie im Boden, sondern darüber (im Baum, in der Luft). */
+    /** Steht der Spieler gerade unter einem Dach? (Für die Vorführung.) */
+    public static boolean roofed() {
+        return roofed;
+    }
+
+    /** Wie sehr er gerade draußen ist (0 bis 1, geglättet). (Für die Vorführung.) */
+    public static float outdoor() {
+        return outdoor;
+    }
+
+    /** Ein Klang, der hoch oben spielt (der Bussard): unter einem Dach hört man ihn nicht. */
+    private static boolean aloft(AmbienceProfile.Spot spot) {
+        return roofed && spot.outdoors() && spot.low() > 4.0;
+    }
+
+    /**
+     * Ein Ort für den Klang: ringsum in passender Entfernung; im Freien nie im Boden, sondern darüber (im Baum, in der Luft). Unter
+     * einem Dach (seit 1.0 Beta 11) nicht mehr über die Oberfläche gehoben – die wäre dort das Dach oder der Fels über einem –,
+     * sondern auf Ohrhöhe von der Seite, wie durch ein Fenster.
+     */
     private static Vec3 place(ClientLevel level, LocalPlayer player, AmbienceProfile.Spot spot, RandomSource random) {
         double angle = random.nextDouble() * Math.PI * 2.0;
         double distance = spot.near() + random.nextDouble() * (spot.far() - spot.near());
         double x = player.getX() + Math.cos(angle) * distance;
         double z = player.getZ() + Math.sin(angle) * distance;
         double y = player.getEyeY() + spot.low() + random.nextDouble() * (spot.high() - spot.low());
-        if (spot.outdoors()) {
+        if (roofed) {
+            // unter Dach oder Fels kommt nichts von oben: was draußen klingt, auf Ohrhöhe; das Ferne (Donner, Grollen) nicht höher
+            y = spot.outdoors() ? player.getEyeY() - 0.5 + random.nextDouble() * 2.0 : Math.min(y, player.getEyeY() + 1.5);
+        } else if (spot.outdoors()) {
             int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             y = Math.max(y, surface + 0.5 + random.nextDouble() * 3.0);
         }

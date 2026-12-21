@@ -81,6 +81,8 @@ public class ModLanguageProvider extends LanguageProvider {
         FoeLang.register(this::text);            // seit 3.5.0: der Nekromant
         CombatLang.register(this::text);         // seit 1.0 Beta 8: die Kampfstile (Zerbeulte Rüstung)
         KitchenLang.register(this::text);        // seit 1.0 Beta 9: die große Küche
+        WishesLang.register(this::text);         // seit 1.0 Beta 11: der Todeszähler
+        JewelryLang.register(this::text);        // seit 1.0 Beta 11: mehr Zubehör, Meteorring, -amulett und -armbrust
         TradeLang.register(this::text);
         BountyLang.register(this::text);
         RiddleLang.register(this::text);

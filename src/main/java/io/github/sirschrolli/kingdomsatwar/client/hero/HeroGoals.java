@@ -104,9 +104,9 @@ public final class HeroGoals {
         return null;
     }
 
-    /** Die Stufe des letzten erreichten Ziels (1, wenn noch keins erreicht ist). */
+    /** Die Stufe des letzten erreichten Ziels (0, wenn noch keins erreicht ist – seit 1.0 Beta 11 beginnt der Held bei Stufe 0). */
     public static int previous(int level) {
-        int previous = 1;
+        int previous = 0;
         for (int gate : gates()) {
             if (gate <= level) {
                 previous = gate;

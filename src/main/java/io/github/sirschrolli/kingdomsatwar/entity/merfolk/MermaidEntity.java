@@ -236,7 +236,13 @@ public class MermaidEntity extends AbstractVillager implements MerfolkLike, Coin
         if (this.tradeSeed == 0L) {
             this.tradeSeed = this.random.nextLong() | 1L;
         }
-        return MermaidTrades.offers(this.profession(), this.registryAccess(), this.tradeSeed * 31L + this.stock);
+        List<Trading.Offer> offers = MermaidTrades.offers(this.profession(), this.registryAccess(), this.tradeSeed * 31L + this.stock);
+        // seit 1.0 Beta 11: die Korallengärtnerin verkauft die Rezepte des Meeres (die Wache handelt gar nicht)
+        if (this.profession() == MermaidProfession.CORAL_GARDENER && this.level() instanceof net.minecraft.server.level.ServerLevel server) {
+            offers = new java.util.ArrayList<>(offers);
+            offers.addAll(Trading.recipeOffers(server.getServer(), io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World.SEA, List.of(), 40, 0));
+        }
+        return offers;
     }
 
     @Override

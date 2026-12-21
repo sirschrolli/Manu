@@ -74,6 +74,13 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "rime_bow_pulling_0": ("minecraft:item/bow", 0.75, 0.5),
     "rime_bow_pulling_1": ("minecraft:item/bow", 0.75, 0.5),
     "rime_bow_pulling_2": ("minecraft:item/bow", 0.75, 0.5),
+    # die Meteorarmbrust (1.0 Beta 11): ruhend, drei Stufen gespannt, geladen – gehalten wie die Armbrust von Minecraft
+    "meteor_crossbow": ("minecraft:item/crossbow", 0.75, 0.5),
+    "meteor_crossbow_pulling_0": ("minecraft:item/crossbow", 0.75, 0.5),
+    "meteor_crossbow_pulling_1": ("minecraft:item/crossbow", 0.75, 0.5),
+    "meteor_crossbow_pulling_2": ("minecraft:item/crossbow", 0.75, 0.5),
+    "meteor_crossbow_arrow": ("minecraft:item/crossbow", 0.75, 0.5),
+    "meteor_crossbow_firework": ("minecraft:item/crossbow", 0.75, 0.5),
     # der Chepesch des Sandgrabs (3.3.3): wie ein Schwert
     "khopesh": ("minecraft:item/handheld", 0.75, 0.5),
     # der Giftzahn des Spinnennests (3.3.4): ein Dolch, wie ein Schwert
@@ -199,6 +206,17 @@ ACCESSORIES = [
     "mycel_amulet",
     # das Kleinod des Uhrwerks (3.3.6)
     "pocket_watch",
+    # mehr Zubehör (1.0 Beta 11): Meteoreisen und je Welt Ringe, Amulette, Armreife und Gürtel (siehe tools/jewelry_textures.py)
+    "meteor_ring", "meteor_amulet",
+    "hewer_ring", "fencer_amulet", "hunter_bracelet", "ranger_belt", "crown_jewel_ring", "knight_amulet", "raven_signet",
+    "jade_ring", "amber_amulet", "silver_bracelet", "merchant_belt",
+    "cinder_ring", "ghast_amulet", "magma_bracelet", "strider_belt", "fortress_ring", "quartz_amulet", "glutsmith_bracelet",
+    "shulker_ring", "ender_amulet", "phasit_bracelet", "hover_belt", "star_shard_ring", "purpur_amulet", "phasmor_ring",
+    "dew_ring", "moth_amulet", "rose_quartz_bracelet", "pixie_belt", "glimmer_ring", "elder_amulet", "moth_queen_bracelet",
+    "dusk_ring", "umbra_amulet", "soul_bracelet", "nightsteel_belt", "wisp_ring", "abyssite_amulet", "shepherd_ring",
+    "sky_iron_ring", "void_amulet", "comet_bracelet", "orbit_belt", "nebula_ring", "starlight_amulet", "star_weaver_bracelet",
+    "chaos_ring", "hourglass_amulet", "rift_bracelet", "chronit_belt", "paradox_ring", "abyss_eye_amulet", "hour_warden_belt",
+    "coral_ring", "nautilus_amulet", "pearl_bracelet", "crab_belt", "undertow_ring", "leviathan_amulet", "sea_witch_bracelet",
 ]
 GROUPS |= {
     (1.0, 0.45): ACCESSORIES,
@@ -226,7 +244,7 @@ APPLE_HELD = held((75, 0, 0), (0, 2.5, 0.5), 0.45)
 # (Der Sternenbogen bekommt keine eigene Haltung: Er erbt die des Bogens von Minecraft – früher hielt man ihn in fremder
 # Hand wie einen Apfel, klein und aufrecht vor der Brust.)
 DISPLAY: dict[str, dict] = {name: (TOTEM_HELD if name.startswith("totem_") else APPLE_HELD) for name in ITEMS
-                            if not name.startswith(("star_bow", "rime_bow")) and name not in OWN_HOLD}
+                            if not name.startswith(("star_bow", "rime_bow", "meteor_crossbow")) and name not in OWN_HOLD}
 # Der Fischbeutel ist prall: In der eigenen Hand säße er sonst zu groß im Bild – etwas kleiner und tiefer, in beiden Händen.
 DISPLAY["fish_bag"] = dict(held((75, 0, 0), (0, 2.5, 0.5), 0.5), **{
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 2.4, 1.13], "scale": [0.54, 0.54, 0.54]},

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:nightsteel_ingot",
+    "G": "kingdomsatwar:dusk_quartz",
+    "L": "kingdomsatwar:reinforced_leather"
+  },
+  "pattern": [
+    "LBL",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:nightsteel_belt"
+  }
+}

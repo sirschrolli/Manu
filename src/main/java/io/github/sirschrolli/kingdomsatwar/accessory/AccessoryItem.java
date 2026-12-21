@@ -44,10 +44,21 @@ public class AccessoryItem extends Item {
         if (this.accessory.relic()) {
             builder.accept(Component.translatable("accessory.kingdomsatwar.relic").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
-        if (this.accessory.dungeon()) {
-            // die Dungeonbeute: was sie besonders macht, und wo es sie gibt
+        if (this.accessory.ability()) {
+            // was es besonders macht (die Dungeonbeute, seit 1.0 Beta 11 auch Meteorring und Meteoramulett)
             builder.accept(Component.translatable("lore.kingdomsatwar." + this.accessory.id() + ".2").withStyle(ChatFormatting.AQUA));
+        }
+        if (this.accessory.dungeon()) {
             builder.accept(Component.translatable("accessory.kingdomsatwar.dungeon").withStyle(ChatFormatting.DARK_PURPLE));
+        }
+        // seit 1.0 Beta 11: wo es die Funde, die Beute der Bosse und die Ware des Händlers gibt
+        switch (this.accessory.origin()) {
+            case FOUND -> builder.accept(Component.translatable("accessory.kingdomsatwar.found",
+                    Component.translatable("accessory.kingdomsatwar.world." + java.util.Objects.requireNonNull(this.accessory.world()).name()
+                            .toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.DARK_AQUA));
+            case BOSS -> builder.accept(Component.translatable("accessory.kingdomsatwar.boss." + this.accessory.id()).withStyle(ChatFormatting.DARK_PURPLE));
+            case MERCHANT -> builder.accept(Component.translatable("accessory.kingdomsatwar.merchant").withStyle(ChatFormatting.GOLD));
+            default -> { }
         }
         builder.accept(Component.empty());
         builder.accept(Component.translatable("accessory.kingdomsatwar.worn_as." + this.accessory.slot().id()).withStyle(ChatFormatting.GRAY));

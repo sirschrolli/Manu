@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {
+    "layer0": "kingdomsatwar:item/meteor_crossbow_pulling_2"
+  }
+}

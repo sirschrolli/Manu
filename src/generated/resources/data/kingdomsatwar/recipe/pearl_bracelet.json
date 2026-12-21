@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:gold_ingot",
+    "G": "kingdomsatwar:pearl"
+  },
+  "pattern": [
+    "BGB",
+    "B B"
+  ],
+  "result": {
+    "id": "kingdomsatwar:pearl_bracelet"
+  }
+}

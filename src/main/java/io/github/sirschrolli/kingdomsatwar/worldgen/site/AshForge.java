@@ -1061,7 +1061,8 @@ final class AshForge {
             this.spawn(ModEntities.WITHER_SKELETON.get(), 7, DECK + 1, 2);
             this.spawn(ModEntities.WITHER_SKELETON.get(), -7, DECK + 1, -2);
             this.spawn(ModEntities.WITHER_SKELETON.get(), -7, 28, 2);
-            this.spawn(ModEntities.WITHER_SKELETON.get(), 0, 37, 5);
+            // die Wache vor dem Thron steht auf dem Podest (seit 1.0 Beta 11 – davor stand sie im Geländer der Treppe)
+            this.spawn(ModEntities.WITHER_SKELETON.get(), 0, 38, 8);
         }
     }
 

@@ -654,6 +654,11 @@ final class DesignedCastle extends CastleKit {
                 this.b.set(x, 4, z, x == front ? this.s.woodSlab().defaultBlockState()
                         : VillageBuilder.stairs(this.s.woodStairs(), west ? Direction.WEST : Direction.EAST, Half.BOTTOM));
             }
+            // (seit 1.0 Beta 11) bleibt zwischen Pultdach und Mauer ein Spalt, reicht das Dach bis an die Mauer
+            int gap = west ? back - 1 : back + 1;
+            if (this.b.get(gap, 4, z).isAir() && !this.b.get(gap, 3, z).isAir() && !this.b.get(gap, 5, z).isAir()) {
+                this.b.set(gap, 4, z, VillageBuilder.stairs(this.s.woodStairs(), west ? Direction.WEST : Direction.EAST, Half.BOTTOM));
+            }
         }
         for (int z : new int[] {r.z0(), r.z1()}) {
             for (int y = 1; y <= 3; y++) {

@@ -70,6 +70,8 @@ final class PirateShip {
     static final BlockPos FLAG = new BlockPos(0, MAIN_TOP + 1, MAIN_MAST);
     /** Die Kanonen (z) an beiden Seiten des Hauptdecks. */
     static final int[] GUNS = {-5, 1, 6};
+    /** Das Fallreep (z): die Leiter an Steuerbord, vom Wasser hinauf an Deck (seit 1.0 Beta 11). */
+    static final int BOARDING = -1;
     /** Die Mannschaft: an Deck, auf dem Vorderkastell, am Steuer und im Laderaum. */
     static final int[][] CREW = {{2, DECK + 1, -4}, {-2, DECK + 1, 2}, {1, DECK + 1, 9}, {-1, FORE + 1, 14}, {0, POOP + 1, -12},
             {2, HOLD + 1, 0}};
@@ -133,6 +135,7 @@ final class PirateShip {
             this.quarterdeck();
             this.forecastle();
             this.guns();
+            this.boarding();
             this.hatch();
             this.hold();
             this.masts();
@@ -287,14 +290,30 @@ final class PirateShip {
             this.b.set(-3, DECK + 1, 3, Kit.s(Blocks.COAL_BLOCK));               // ein Haufen Kugeln
         }
 
-        /** Die Luke: eine Öffnung im Deck mit Geländer, darunter eine offene Treppe hinab in den Laderaum. */
+        /**
+         * Das Fallreep (seit 1.0 Beta 11 – vorher kam man nur mit Bauen an Bord): An Steuerbord hängt eine Leiter vom Wasser bis an die
+         * Kante des Decks, und die Reling hat dort eine Lücke. So kommt man vom Boot oder schwimmend hinauf.
+         */
+        private void boarding() {
+            int hw = half(BOARDING);
+            BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.EAST);
+            for (int y = -3; y <= DECK; y++) {
+                this.b.set(hw + 1, y, BOARDING, y < 0 ? Kit.wet(ladder) : ladder);
+            }
+            this.b.set(hw, DECK + 1, BOARDING, Blocks.AIR.defaultBlockState());
+        }
+
+        /**
+         * Die Luke: eine Öffnung im Deck mit Geländer, darunter eine offene Treppe hinab in den Laderaum. (Seit 1.0 Beta 11 liegt die
+         * oberste Stufe in der Ebene des Decks – vorher endete die Treppe einen Block darunter, und man musste aufs Deck springen.)
+         */
         private void hatch() {
             for (int x = 0; x <= 1; x++) {
                 for (int z = 3; z <= 6; z++) {
                     this.b.set(x, DECK, z, Blocks.AIR.defaultBlockState());
                 }
-                for (int step = 0; step < 4; step++) {
-                    this.b.set(x, DECK - 1 - step, 3 + step, VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM));
+                for (int step = 0; step <= DECK - HOLD - 1; step++) {
+                    this.b.set(x, DECK - step, 3 + step, VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM));
                 }
             }
             for (int z = 3; z <= 6; z++) {

@@ -637,7 +637,8 @@ public class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int index = this.campAt(event.x(), event.y()) >= 0 ? -1 : this.villageAt(event.x(), event.y());
-        if (index >= 0 && event.button() == 0 && this.menu.phase() == MapTableBlockEntity.IDLE) {
+        // (seit Minecraft 26 zählen die Maustasten ab 1 – die linke ist MOUSE_BUTTON_LEFT, nicht mehr 0)
+        if (index >= 0 && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.menu.phase() == MapTableBlockEntity.IDLE) {
             MapTablePayload.Village village = this.village(index);
             if (village != null && reachable(village)) {
                 this.click(MapTableMenu.SELECT + index);

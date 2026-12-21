@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -63,6 +64,14 @@ public class KitchenScreen extends Screen {
 
     enum Mode { BOOK, WAITING, PLAYING, SENDING, RESULT }
 
+    /** Zur Fehlersuche: jeden Klick ins Log ({@code -Dkingdomsatwar.kitchenDebug=true}). */
+    private static final boolean DEBUG = Boolean.getBoolean("kingdomsatwar.kitchenDebug");
+    /**
+     * Die linke Maustaste. Seit Minecraft 26 zählen die Tasten ab 1 – bis 1.0 Beta 10 stand hier 0, und kein Klick kam an: Man konnte
+     * kein Rezept anklicken und nicht kochen (beim Testen gemeldet; nur Leertaste und Eingabe gingen).
+     */
+    private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT;
+
     /** Eine Zeile der Liste: eine Welt als Überschrift, oder ein Gericht. */
     private record Row(@Nullable Dish dish, Dish.World world) {}
 
@@ -91,6 +100,8 @@ public class KitchenScreen extends Screen {
     private boolean draggingScroll;
     /** Nur für Vorführungen: wie gut die Spiele von selbst laufen (sonst {@code null}). */
     private int @Nullable [] auto;
+    /** Seit 1.0 Beta 11: welche Gerichte man auf dieser Welt kochen kann ({@code null}: alle – Kreativmodus, Vorführungen). */
+    private @Nullable Set<String> known;
 
     public KitchenScreen(BlockPos pos, Station station) {
         super(Component.translatable(station.translationKey()));
@@ -106,6 +117,28 @@ public class KitchenScreen extends Screen {
             this.rows.add(new Row(dish, dish.world()));
         }
         this.selected = this.dishes.isEmpty() ? null : this.dishes.get(0);
+    }
+
+    /**
+     * Seit 1.0 Beta 11: was man kochen kann ({@code null}: alles). Unbekannte Gerichte stehen grau mit einem Schloss in der Liste – das
+     * Rezept fehlt (Rezeptkarten gibt es beim Wirt, bei den Händlern der Welten und in Truhen). Gewählt ist zuerst ein bekanntes.
+     */
+    public KitchenScreen knowing(@Nullable Set<String> known) {
+        this.known = known;
+        if (known != null) {
+            for (Dish dish : this.dishes) {
+                if (known.contains(dish.id())) {
+                    this.selected = dish;
+                    break;
+                }
+            }
+        }
+        return this;
+    }
+
+    /** Kann man {@code dish} kochen (das Rezept ist bekannt)? */
+    public boolean known(Dish dish) {
+        return this.known == null || this.known.contains(dish.id());
     }
 
     public BlockPos pos() {
@@ -191,7 +224,7 @@ public class KitchenScreen extends Screen {
     /** „Kochen“: Der Server prüft und startet den Kochgang. */
     public void cook() {
         Dish dish = this.selected;
-        if (dish == null || this.mode != Mode.BOOK || this.plan(dish) == null) {
+        if (dish == null || this.mode != Mode.BOOK || !this.known(dish) || this.plan(dish) == null) {
             return;
         }
         List<String> fish = new ArrayList<>();
@@ -367,8 +400,12 @@ public class KitchenScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x() - this.left();
         double my = event.y() - this.top();
+        if (DEBUG) {
+            io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Kueche] Klick {} bei {} {} (im Fenster {} {}), Zustand {}", event.button(),
+                    event.x(), event.y(), mx, my, this.mode);
+        }
         if (this.mode == Mode.PLAYING) {
-            if (event.button() == 0 && this.intro <= 0.0f && this.between < 0.0f) {
+            if (event.button() == LEFT && this.intro <= 0.0f && this.between < 0.0f) {
                 this.games.get(this.gameIndex).press();
             }
             return true;
@@ -380,7 +417,7 @@ public class KitchenScreen extends Screen {
             }
             return true;
         }
-        if (this.mode != Mode.BOOK || event.button() != 0) {
+        if (this.mode != Mode.BOOK || event.button() != LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
         // die Liste
@@ -445,7 +482,7 @@ public class KitchenScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         this.draggingScroll = false;
-        if (this.mode == Mode.PLAYING && event.button() == 0) {
+        if (this.mode == Mode.PLAYING && event.button() == LEFT) {
             this.games.get(this.gameIndex).release();
             return true;
         }
@@ -556,10 +593,16 @@ public class KitchenScreen extends Screen {
             } else if (hovered) {
                 KitchenArt.book(g, x, y, KitchenArt.ROW_U, KitchenArt.ROW_HOVER_V, KitchenArt.ROW_W, KitchenArt.ROW_H);
             }
+            boolean known = this.known(dish);
             g.item(dish.item().getDefaultInstance(), x + 1, y);
-            boolean ready = player != null && Cooking.plan(player, dish, this.fishChoice(dish)) != null;
+            if (!known) {
+                // das Rezept fehlt: das Gericht verblasst, darüber ein kleines Schloss
+                g.fill(x + 1, y, x + 17, y + 16, 0xB0281C14);
+                lock(g, x + 10, y + 8);
+            }
+            boolean ready = known && player != null && Cooking.plan(player, dish, this.fishChoice(dish)) != null;
             String name = this.fit(Component.translatable(dish.translationKey()).getString(), KitchenArt.ROW_W - 30);
-            g.text(this.font, name, x + 19, y + 4, ready ? 0xFFF4E8D0 : 0xFFA89880, false);
+            g.text(this.font, name, x + 19, y + 4, ready ? 0xFFF4E8D0 : known ? 0xFFA89880 : 0xFF6E6252, false);
             if (ready) {
                 g.fill(x + KitchenArt.ROW_W - 8, y + 6, x + KitchenArt.ROW_W - 4, y + 10, 0xFF6CD060);
                 g.fill(x + KitchenArt.ROW_W - 8, y + 6, x + KitchenArt.ROW_W - 5, y + 7, 0xFFB0F0A0);
@@ -575,6 +618,22 @@ public class KitchenScreen extends Screen {
             this.drawDetail(g, left, top, mx, my, dish, player);
         }
         this.tooltips(g, left, top, mouseX, mouseY, player);
+    }
+
+    /** Ein kleines Schloss (7 × 8 Pixel), mittig um {@code cx}, {@code cy}: ein Bügel und ein Körper aus Messing. */
+    private static void lock(GuiGraphicsExtractor g, int cx, int cy) {
+        int x = cx - 3;
+        int y = cy - 4;
+        // der Bügel
+        g.fill(x + 1, y, x + 6, y + 1, 0xFF3A2E22);
+        g.fill(x + 1, y + 1, x + 2, y + 3, 0xFF3A2E22);
+        g.fill(x + 5, y + 1, x + 6, y + 3, 0xFF3A2E22);
+        g.fill(x + 2, y + 1, x + 5, y + 2, 0xFFB8A890);
+        // der Körper
+        g.fill(x, y + 3, x + 7, y + 8, 0xFF3A2E22);
+        g.fill(x + 1, y + 4, x + 6, y + 7, 0xFFD8A840);
+        g.fill(x + 1, y + 4, x + 6, y + 5, 0xFFF4D070);
+        g.fill(x + 3, y + 5, x + 4, y + 7, 0xFF5A4020);
     }
 
     /** Der Text, gekürzt mit „…“, wenn er nicht in {@code width} passt. */
@@ -643,9 +702,18 @@ public class KitchenScreen extends Screen {
         if (effects.isEmpty() && ey < top + BUTTON_Y - 9) {
             g.text(this.font, Component.translatable("kitchen.kingdomsatwar.filling"), x, ey, 0xFF9CC88C, false);
         }
-        // Sättigung und Portionen, und der Knopf
-        g.text(this.font, Component.translatable("kitchen.kingdomsatwar.portions", dish.portions()), x, top + BUTTON_Y + 6, 0xFFC8B898, false);
-        boolean ready = plan != null && this.mode == Mode.BOOK;
+        // Sättigung und Portionen, und der Knopf – oder: das Rezept fehlt noch
+        boolean known = this.known(dish);
+        if (known) {
+            g.text(this.font, Component.translatable("kitchen.kingdomsatwar.portions", dish.portions()), x, top + BUTTON_Y + 6, 0xFFC8B898, false);
+        } else {
+            lock(g, x + 5, top + BUTTON_Y + 9);
+            List<FormattedCharSequence> lines = this.font.split(Component.translatable("kitchen.kingdomsatwar.recipe_missing"), BUTTON_X - DETAIL_X - 14);
+            for (int i = 0; i < Math.min(2, lines.size()); i++) {
+                g.text(this.font, lines.get(i), x + 12, top + BUTTON_Y + 1 + i * 9 + (lines.size() == 1 ? 5 : 0), 0xFFE0A070, false);
+            }
+        }
+        boolean ready = known && plan != null && this.mode == Mode.BOOK;
         boolean hover = mx >= BUTTON_X && mx < BUTTON_X + KitchenArt.BUTTON_W && my >= BUTTON_Y && my < BUTTON_Y + KitchenArt.BUTTON_H;
         int v = !ready ? KitchenArt.BUTTON_V + 2 * KitchenArt.BUTTON_H : hover ? KitchenArt.BUTTON_V + KitchenArt.BUTTON_H : KitchenArt.BUTTON_V;
         KitchenArt.book(g, left + BUTTON_X, top + BUTTON_Y, KitchenArt.BUTTON_U, v, KitchenArt.BUTTON_W, KitchenArt.BUTTON_H);

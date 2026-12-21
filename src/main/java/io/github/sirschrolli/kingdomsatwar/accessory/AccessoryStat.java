@@ -42,7 +42,20 @@ public enum AccessoryStat {
     SWIM_SPEED("swim_speed", Attributes.WATER_MOVEMENT_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE, Format.PERCENT, false),
     SUBMERGED_MINING("submerged_mining", Attributes.SUBMERGED_MINING_SPEED, AttributeModifier.Operation.ADD_VALUE, Format.FLAG, false),
     NIGHT_VISION("night_vision", null, null, Format.FLAG, false),
-    MAGNET("magnet", null, null, Format.NUMBER_PLAIN, false);
+    MAGNET("magnet", null, null, Format.NUMBER_PLAIN, false),
+    // seit 1.0 Beta 11: sechs Werte mehr für das neue Zubehör
+    /** Schwungschaden: wie viel vom Schaden ein Schwung auf die Gegner daneben überträgt ("+25 % Schwungschaden"). */
+    SWEEPING("sweeping", Attributes.SWEEPING_DAMAGE_RATIO, AttributeModifier.Operation.ADD_VALUE, Format.PERCENT, false),
+    /** Abbaugeschick: wie Effizienz an jedem Werkzeug ("+2 Abbaugeschick"). */
+    MINING_EFFICIENCY("mining_efficiency", Attributes.MINING_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE, Format.NUMBER, false),
+    /** Schleichtempo ("+30 % Schleichtempo"). */
+    SNEAKING_SPEED("sneaking_speed", Attributes.SNEAKING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, Format.PERCENT, false),
+    /** Trittsicherheit: Seelensand, Pulverschnee und Spinnweben bremsen weniger ("+40 % Trittsicherheit"). */
+    SURE_FOOTED("sure_footed", Attributes.MOVEMENT_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE, Format.PERCENT, false),
+    /** Schwerkraft: weniger heißt leichter – höher springen, sanfter fallen ("-10 % Schwerkraft"). */
+    GRAVITY("gravity", Attributes.GRAVITY, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, Format.PERCENT, true),
+    /** Standfestigkeit gegen Explosionen: Druckwellen werfen weniger weit ("+50 % Standfestigkeit gegen Explosionen"). */
+    BLAST_STEADY("blast_steady", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE, Format.PERCENT, false);
 
     /** Wie der Wert gezeigt wird. */
     public enum Format {

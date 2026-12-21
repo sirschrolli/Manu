@@ -857,6 +857,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('B', Items.BLAZE_ROD)
                 .unlockedBy(getHasName(meteoricIron), has(meteoricIron))
                 .save(output, key(getItemName(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_BLADE.get())));
+        // die Meteorarmbrust (1.0 Beta 11): wie eine Armbrust, nur aus Meteoreisen und Lohenruten
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_CROSSBOW.get())
+                .pattern("BMB")
+                .pattern("STS")
+                .pattern(" M ")
+                .define('B', Items.BLAZE_ROD)
+                .define('M', meteoricIron)
+                .define('S', Items.STRING)
+                .define('T', Items.TRIPWIRE_HOOK)
+                .unlockedBy(getHasName(meteoricIron), has(meteoricIron))
+                .save(output, key(getItemName(io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_CROSSBOW.get())));
         // die Wurfwaffen (2.5.0): aus Stahl, mit Lederwicklung oder Holzstiel; die Bola aus Eisengewichten und Schnur
         Item steelIngot = ModItems.STEEL_INGOT.get();
         shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_KNIFE.get(), 6)
@@ -1984,6 +1995,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('I', Items.IRON_NUGGET)
                 .unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET))
                 .save(output, key("wagon_wheel"));
+        // Piraten (seit 1.0 Beta 11 auch selbst gemacht, beim Testen gewünscht): das Entermesser – die Klinge schräg aus zwei
+        // Eisenbarren, der Korb um die Hand aus Gold, der Griff ein Stock
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Adventures.CUTLASS.get())
+                .pattern("  I")
+                .pattern("GI ")
+                .pattern("S  ")
+                .define('I', Items.IRON_INGOT)
+                .define('G', Items.GOLD_INGOT)
+                .define('S', Items.STICK)
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .save(output, key("cutlass"));
         gardens();
     }
 
@@ -2899,6 +2921,75 @@ public class ModRecipeProvider extends RecipeProvider {
         belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.LEAPER_BELT), Items.SLIME_BALL, Items.GOLD_INGOT, leather);
         belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SWIMMER_BELT), pearl, seaSilver, leather);
         belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.VITALITY_BELT), Items.GOLDEN_APPLE, Items.GOLD_INGOT, leather);
+        jewelry(of, mithril, seaSilver, chaosIron, nightsteel, moonsilver, skyIron, leather);
+    }
+
+    /**
+     * Das neue Zubehör von der Werkbank (1.0 Beta 11): je Welt ein Ring, ein Amulett, ein Armreif und ein Gürtel aus ihren Erzen und
+     * Funden, dazu Meteorring und Meteoramulett aus Meteoreisen. (Die Funde aus den Truhen, die Beute der Bosse und die Ware des Händlers
+     * haben kein Rezept.)
+     */
+    private void jewelry(java.util.function.Function<io.github.sirschrolli.kingdomsatwar.accessory.Accessory, Item> of, Item mithril, Item seaSilver,
+            Item chaosIron, Item nightsteel, Item moonsilver, Item skyIron, Item leather) {
+        Item gold = Items.GOLD_INGOT;
+        Item rawMeteor = io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get();
+        Item meteor = io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_INGOT.get();
+        Item voidShard = io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_SHARD.get();
+        Item chronit = io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get();
+        Item faeDust = io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_DUST.get();
+        // Meteoreisen
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.METEOR_RING), rawMeteor, meteor);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.METEOR_AMULET), rawMeteor, meteor);
+        // Oberwelt
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HEWER_RING), Items.REDSTONE, Items.COPPER_INGOT);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FENCER_AMULET), Items.FLINT, ModItems.STEEL_INGOT.get());
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HUNTER_BRACELET), Items.RABBIT_FOOT, Items.IRON_INGOT, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.RANGER_BELT), Items.COMPASS, Items.IRON_INGOT, leather);
+        // Nether
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CINDER_RING), Items.BLAZE_POWDER, gold);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.GHAST_AMULET), Items.GHAST_TEAR, gold);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MAGMA_BRACELET), Items.MAGMA_CREAM, gold, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.STRIDER_BELT), Items.WARPED_FUNGUS, gold, leather);
+        // End
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SHULKER_RING), Items.SHULKER_SHELL, gold);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ENDER_AMULET), Items.ENDER_EYE, mithril);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.PHASIT_BRACELET),
+                io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.PHASIT.get(), mithril, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HOVER_BELT), Items.POPPED_CHORUS_FRUIT, gold, leather);
+        // Feenreich
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.DEW_RING), faeDust, gold);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MOTH_AMULET),
+                io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.MOTH_SILK.get().asItem(), gold);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ROSE_QUARTZ_BRACELET),
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ.get(), gold, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.PIXIE_BELT), faeDust, gold, leather);
+        // Schattenwelt
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.DUSK_RING),
+                io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.NIGHT_CRYSTAL_SHARD.get(), moonsilver);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.UMBRA_AMULET),
+                io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SHADOW_ESSENCE.get(), nightsteel);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SOUL_BRACELET),
+                io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.SOUL_CRYSTAL.get(), moonsilver, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.NIGHTSTEEL_BELT),
+                io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.DUSK_QUARTZ.get(), nightsteel, leather);
+        // Leere
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SKY_IRON_RING), voidShard, skyIron);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.VOID_AMULET), voidShard, skyIron);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.COMET_BRACELET), voidShard, skyIron, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ORBIT_BELT), voidShard, skyIron, leather);
+        // Abgrund
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CHAOS_RING), chronit, chaosIron);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HOURGLASS_AMULET), Items.CLOCK, chaosIron);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.RIFT_BRACELET),
+                io.github.sirschrolli.kingdomsatwar.registry.AnniBlocks.GLITCH_SHARD.get(), chaosIron, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CHRONIT_BELT), chronit, chaosIron, leather);
+        // Urmeer
+        ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CORAL_RING), Items.BRAIN_CORAL, seaSilver);
+        amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.NAUTILUS_AMULET), Items.NAUTILUS_SHELL, seaSilver);
+        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.PEARL_BRACELET),
+                io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.PEARL.get(), gold, null);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CRAB_BELT),
+                io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.CRAB_CLAW.get(), seaSilver, leather);
     }
 
     /** Ring: oben der Stein, darunter drei Barren als Reif. */

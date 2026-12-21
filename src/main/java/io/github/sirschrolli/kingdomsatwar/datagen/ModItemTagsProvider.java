@@ -258,6 +258,11 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(ItemTags.VANISHING_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
         add(Tags.Items.TOOLS_BOW, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.RIME_BOW);
+        // die Meteorarmbrust (1.0 Beta 11): verzauberbar wie jede Armbrust
+        add(ItemTags.CROSSBOW_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_CROSSBOW);
+        add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_CROSSBOW);
+        add(ItemTags.VANISHING_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_CROSSBOW);
+        add(Tags.Items.TOOLS_CROSSBOW, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_CROSSBOW);
         add(ItemTags.HEAD_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_HELMET);
         add(ItemTags.CHEST_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_CHESTPLATE);
         add(ItemTags.LEG_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils.WARDEN_LEGGINGS);

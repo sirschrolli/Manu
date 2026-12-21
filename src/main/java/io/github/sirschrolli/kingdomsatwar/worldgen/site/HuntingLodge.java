@@ -287,7 +287,15 @@ final class HuntingLodge {
             this.b.set(-4, 0, 9, this.spruce.log(Direction.Axis.Z));
             for (int z = Z1 + 3; z <= 11; z++) {
                 if (this.b.chance(0, 50, z, 0.8f)) {
-                    this.b.set(0, -1, z, Kit.s(Blocks.DIRT_PATH));
+                    // (seit 1.0 Beta 11) Laub, das über den Pfad hängt, kommt weg – unter Laub würde der Pfad gleich wieder zu Erde
+                    for (int y = 0; y <= 1; y++) {
+                        if (this.b.get(0, y, z).is(net.minecraft.tags.BlockTags.LEAVES)) {
+                            this.b.set(0, y, z, Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                    if (this.b.get(0, 0, z).isAir()) {
+                        this.b.set(0, -1, z, Kit.s(Blocks.DIRT_PATH));
+                    }
                 }
             }
         }

@@ -178,7 +178,15 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.kingdomsatwar.kitchen"))
                     .icon(() -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.ROYAL_FISH_FEAST.item().getDefaultInstance())
                     .withTabsBefore(RELICS.key())
-                    .displayItems((parameters, output) -> accept(output, Kitchen.TAB))
+                    .displayItems((parameters, output) -> {
+                        accept(output, Kitchen.TAB);
+                        // seit 1.0 Beta 11: die Rezeptkarten aller Gerichte (die Grundgerichte kann man ohnehin)
+                        for (io.github.sirschrolli.kingdomsatwar.kitchen.Dish dish : io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.all()) {
+                            if (!io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.STARTERS.contains(dish.id())) {
+                                output.accept(io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem.of(dish));
+                            }
+                        }
+                    })
                     .build());
 
     private ModCreativeTabs() {}

@@ -48,6 +48,10 @@ final class BuildAudit {
             BlockPos pos = p.immutable();
             BlockState state = level.getBlockState(pos);
             if (state.isAir()) {
+                String gap = roofGap(level, pos);
+                if (gap != null) {
+                    problems.add(gap + " bei " + where.apply(pos));
+                }
                 continue;
             }
             if (state.getBlock() instanceof AbstractBedBlock) {
@@ -68,6 +72,63 @@ final class BuildAudit {
             }
         }
         return problems;
+    }
+
+    /**
+     * Die Lücke zwischen Mauer und Dach (seit 1.0 Beta 11, beim Testen gefunden – in den Burgen der Reiche saß das Dach mancher
+     * Gebäude einen Block zu hoch): Luft auf einer Mauerkrone (darunter ein voller Block), darüber das Dach (eine Dachstufe oder
+     * ein voller Block) und daneben die Traufe – eine Dachstufe, die zu dieser Stelle ansteigt und unter der nichts ist. Gemeldet
+     * wird der Anfang einer solchen Reihe mit ihrer Länge (sonst {@code null}).
+     */
+    static @org.jspecify.annotations.Nullable String roofGap(ServerLevel level, BlockPos pos) {
+        Direction eave = eave(level, pos);
+        if (eave == null) {
+            return null;
+        }
+        Direction along = eave.getClockWise();
+        if (eave(level, pos.relative(along.getOpposite())) == eave) {
+            return null;        // nicht der Anfang der Reihe
+        }
+        int length = 1;
+        BlockPos.MutableBlockPos cursor = pos.mutable();
+        while (length < 64) {
+            cursor.move(along);
+            if (eave(level, cursor) != eave) {
+                break;
+            }
+            length++;
+        }
+        return "Lücke zwischen Mauer und Dach (" + length + (length == 1 ? " Block" : " Blöcke") + ", Traufe " + eave.getSerializedName() + ")";
+    }
+
+    /** Ist {@code pos} eine Lücke unter dem Dach – und auf welcher Seite liegt die Traufe? */
+    private static @org.jspecify.annotations.Nullable Direction eave(ServerLevel level, BlockPos pos) {
+        if (!level.getBlockState(pos).isAir()) {
+            return null;
+        }
+        BlockPos below = pos.below();
+        if (!level.getBlockState(below).isCollisionShapeFullBlock(level, below)) {
+            return null;
+        }
+        BlockPos above = pos.above();
+        BlockState roof = level.getBlockState(above);
+        boolean covered = roof.getBlock() instanceof net.minecraft.world.level.block.StairBlock
+                && roof.getValue(net.minecraft.world.level.block.StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.BOTTOM
+                || roof.isCollisionShapeFullBlock(level, above);
+        if (!covered) {
+            return null;
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos eave = pos.relative(side);
+            BlockState s = level.getBlockState(eave);
+            if (s.getBlock() instanceof net.minecraft.world.level.block.StairBlock
+                    && s.getValue(net.minecraft.world.level.block.StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.BOTTOM
+                    && s.getValue(net.minecraft.world.level.block.StairBlock.FACING) == side.getOpposite()
+                    && level.getBlockState(eave.below()).getCollisionShape(level, eave.below()).isEmpty()) {
+                return side;
+            }
+        }
+        return null;
     }
 
     /** Bei Ranken: an welchen Seiten sie hängen und was dort ist (zum Aufspüren, wer ihnen die Wand genommen hat). */

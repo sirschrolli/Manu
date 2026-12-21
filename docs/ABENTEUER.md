@@ -258,7 +258,8 @@ und drei hochgeschlagene Krempen), die Rockschöße wehen. Sieht er zum ersten M
 **Die Schatzkarte** (`ModChestLootProvider.pirateMap`): eine Schatzkarte (`BURIED_TREASURE_MAP`) mit eigenem Namen und rotem X, die
 zur nächsten Schatzinsel führt (`ON_PIRATE_MAPS`; findet sich keine, fällt sie weg) – zu 50 % in der Truhe des Schiffskapitäns, zu
 35 % in der des Kapitäns der Bucht und beim Kapitän selbst. **Das Entermesser** (`Adventures.CUTLASS`): Eisenstufe, 6 Schaden, Tempo
-1,8, 300 Haltbarkeit; als Beute nur selten (Piraten 4 %, Kapitän 25 %, die Truhe der Insel).
+1,8, 300 Haltbarkeit; als Beute nur selten (Piraten 4 %, Kapitän 25 %, die Truhe der Insel). Seit 1.0 Beta 11 auch an der
+Werkbank (`ModRecipeProvider`, Rezept `cutlass`: „  I“ / „GI “ / „S  “ – zwei Eisenbarren, ein Goldbarren, ein Stock).
 
 **Fortschritte**: „Totenkopfflagge“, „Jo-ho-ho“, „X markiert die Stelle“ (die drei Bauwerke finden), „Kielgeholt“ (einen Kapitän
 besiegen) und „Tote reden nicht“ (`PirateEvents`: wer die Truhe der Insel als Erster öffnet). `/kaw structure piratenschiff`,

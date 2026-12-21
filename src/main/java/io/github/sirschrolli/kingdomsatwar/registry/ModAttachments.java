@@ -301,10 +301,11 @@ public final class ModAttachments {
      */
     /**
      * Ruhm (seit 1.12): die Heldenstufe, die alle sehen – vor dem Namen über dem Kopf, im Chat und in der Spielerliste. Allen
-     * zugeschickt, aber nur, wenn sich die Stufe ändert (siehe {@link io.github.sirschrolli.kingdomsatwar.hero.HeroFame}).
+     * zugeschickt, aber nur, wenn sich die Stufe ändert (siehe {@link io.github.sirschrolli.kingdomsatwar.hero.HeroFame}). Seit 1.0
+     * Beta 11 beginnt die Stufe bei 0; „noch nicht bekannt“ ist −1.
      */
     public static final Supplier<AttachmentType<Integer>> HERO_FAME = ATTACHMENTS.register("hero_fame",
-            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("level"))
+            () -> AttachmentType.builder(() -> -1).serialize(Codec.INT.fieldOf("level"))
                     .sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).copyOnDeath().build());
     public static final Supplier<AttachmentType<Long>> HERO_IMMORTAL = ATTACHMENTS.register("hero_immortal",
             () -> AttachmentType.builder(() -> -1L)
@@ -367,6 +368,23 @@ public final class ModAttachments {
      */
     public static final Supplier<AttachmentType<String>> WORLD_MODE = ATTACHMENTS.register("world_mode",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("mode"), mode -> !mode.isEmpty()).build());
+
+    /**
+     * Ob in dieser Welt der Schlaf-Anteil schon auf die Hälfte gestellt wurde (seit 1.0 Beta 11, siehe
+     * {@link io.github.sirschrolli.kingdomsatwar.rules.SleepRule}) – einmal je Welt, danach darf man ihn umstellen. Hängt an der
+     * Oberwelt.
+     */
+    public static final Supplier<AttachmentType<Boolean>> SLEEP_RULE_SET = ATTACHMENTS.register("sleep_rule_set",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("set"), set -> set).build());
+
+    /**
+     * Die Kochrezepte, die man auf dieser Welt gelernt hat (seit 1.0 Beta 11, an der Oberwelt): für alle Spieler zusammen – die
+     * Kennungen der Gerichte (ohne die Grundgerichte, die man von Anfang an kann). Siehe
+     * {@link io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes}.
+     */
+    public static final Supplier<AttachmentType<java.util.List<String>>> KITCHEN_RECIPES = ATTACHMENTS.register("kitchen_recipes",
+            () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of())
+                    .serialize(Codec.STRING.listOf().fieldOf("known"), known -> !known.isEmpty()).build());
 
     /**
      * Der Vampir in einem Spieler (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.vampire.Vampirism}): ob er einer

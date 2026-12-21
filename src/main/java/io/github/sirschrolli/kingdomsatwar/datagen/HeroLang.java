@@ -114,6 +114,10 @@ final class HeroLang {
                         + "Heldenerfahrung bist du jetzt Heldenstufe %1$s. Alles, was die Stufen früher von selbst brachten – Heldenkraft, "
                         + "Fähigkeiten, Streicheln, das Licht der Unsterblichkeit –, steckt jetzt im Baum; die stärkeren Knoten öffnen sich erst "
                         + "auf höheren Stufen. Du bekommst alle Punkte kostenlos zurück: %3$s Talentpunkte. Öffne den Talentbaum (K).");
+        text.add("hero.kingdomsatwar.zero_based", "Hero levels now start at 0, and every level is worth as many talent points as its number. "
+                + "You stay at hero level %s – and get one talent point on top. Open the talent tree (K).",
+                "Die Heldenstufen beginnen jetzt bei 0, und jede Stufe bringt so viele Talentpunkte, wie ihre Zahl sagt. Du bleibst auf "
+                        + "Heldenstufe %s – und bekommst einen Talentpunkt dazu. Öffne den Talentbaum (K).");
         text.add("hero.kingdomsatwar.settled", "Your talent points no longer fit hero level %s – you get them all back to spend anew (free of "
                 + "charge).", "Deine Talentpunkte passten nicht mehr zu Heldenstufe %s – du bekommst alle zurück und verteilst neu (kostenlos).");
         text.add("hero.kingdomsatwar.reward.immortal", "The light of immortality is yours! Once every %s minutes it saves you from death – "

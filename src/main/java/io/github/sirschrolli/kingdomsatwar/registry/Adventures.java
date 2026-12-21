@@ -62,8 +62,9 @@ public final class Adventures {
             ItemTags.IRON_TOOL_MATERIALS);
 
     /**
-     * Das Entermesser: der kurze, breite, leicht gebogene Säbel der Piraten mit Korb um die Hand – ein Schwert, etwas schwächer als eines
-     * aus Eisen, dafür schneller geführt. Nur bei Piraten zu finden (selten).
+     * Das Entermesser: der kurze, breite, leicht gebogene Säbel der Piraten mit Korb um die Hand – ein Schwert, so stark wie eines
+     * aus Eisen, dafür schneller geführt und haltbarer. Selten bei Piraten zu finden; seit 1.0 Beta 11 (beim Testen gewünscht) auch an
+     * der Werkbank herzustellen (zwei Eisenbarren schräg, ein Goldbarren als Korb, ein Stock).
      */
     public static final DeferredItem<Item> CUTLASS = gear(ModItems.ITEMS.registerSimpleItem("cutlass",
             p -> p.sword(CUTLASS_MATERIAL, 3.0f, -2.2f).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, ModItems.lore("cutlass", 1))));

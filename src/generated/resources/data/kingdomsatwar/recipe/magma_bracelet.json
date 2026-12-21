@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:gold_ingot",
+    "G": "minecraft:magma_cream"
+  },
+  "pattern": [
+    "BGB",
+    "B B"
+  ],
+  "result": {
+    "id": "kingdomsatwar:magma_bracelet"
+  }
+}

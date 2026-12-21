@@ -128,7 +128,14 @@ public class GoblinTrader extends AbstractVillager implements CoinTrader {
         if (this.tradeSeed == 0L) {
             this.tradeSeed = this.random.nextLong() | 1L;
         }
-        return offers(this.floor, this.tradeSeed * 31L + this.stock);
+        List<Trading.Offer> offers = offers(this.floor, this.tradeSeed * 31L + this.stock);
+        // seit 1.0 Beta 11: Goblins haben aus den Tiefen je ein Rezept des Nethers und des Abgrunds dabei (teuer)
+        if (this.level() instanceof net.minecraft.server.level.ServerLevel server) {
+            offers = new java.util.ArrayList<>(offers);
+            offers.addAll(Trading.recipeOffers(server.getServer(), null, List.of(io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World.NETHER,
+                    io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World.ABYSS), 0, 90));
+        }
+        return offers;
     }
 
     /**

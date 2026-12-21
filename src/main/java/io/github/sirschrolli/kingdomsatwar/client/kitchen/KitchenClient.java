@@ -38,7 +38,8 @@ public final class KitchenClient {
     private static void onOpen(KitchenOpenPayload payload, IPayloadContext context) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.gui.screen() == null) {
-            minecraft.gui.setScreen(new KitchenScreen(payload.pos(), Station.byIndex(payload.station())));
+            minecraft.gui.setScreen(new KitchenScreen(payload.pos(), Station.byIndex(payload.station()))
+                    .knowing(payload.all() ? null : java.util.Set.copyOf(payload.known())));
         }
     }
 

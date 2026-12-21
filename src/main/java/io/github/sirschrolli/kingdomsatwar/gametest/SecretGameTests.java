@@ -236,7 +236,22 @@ final class SecretGameTests {
         var wonder = io.github.sirschrolli.kingdomsatwar.worldgen.site.Wonders.all().stream()
                 .filter(w -> w.kind() == io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ALCHEMIST_TOWER).findFirst().orElseThrow();
         BlockPos o = new BlockPos(56000, 140, 56000);
-        io.github.sirschrolli.kingdomsatwar.worldgen.site.WonderGround.build(level, wonder, o);
+        var piece = io.github.sirschrolli.kingdomsatwar.worldgen.site.WonderGround.build(level, wonder, o);
+        // (seit 1.0 Beta 11) die Begehbarkeitsprüfung der Bauwerke kennt den Geheimgang: Truhe und Braustand im Gewölbe gelten als erreichbar
+        net.minecraft.world.level.levelgen.structure.BoundingBox box = piece.getBoundingBox();
+        List<String> unreachable = WalkAudit.check(level, box, p -> p.subtract(o).toShortString()).stream().map(WalkAudit.Finding::text)
+                .filter(text -> text.contains("nicht erreichbar")).toList();
+        if (!unreachable.isEmpty()) {
+            java.util.Set<BlockPos> reached = WalkAudit.reached(level, box, List.of(o.offset(1, 0, -1)));
+            StringBuilder path = new StringBuilder();
+            for (BlockPos p : List.of(o.offset(1, 0, -1), o.offset(1, -1, -2), o.offset(1, -2, -2), o.offset(1, -2, -3), o.offset(1, -3, -3),
+                    o.offset(1, -3, -4), o.offset(1, -4, -4), o.offset(1, -4, -5), o.offset(1, -5, -5), o.offset(1, -5, -6), o.offset(1, -5, -7),
+                    o.offset(2, -5, -9))) {
+                path.append(p.subtract(o).toShortString()).append(reached.contains(p) ? " ja · " : " nein · ");
+            }
+            helper.fail("Begehbarkeit im Alchemistenturm: " + unreachable + " – Weg hinab: " + path + "Kasten " + box);
+            return;
+        }
         // (die Stufen folgen geplanten Ticks: die gibt es nur in Chunks, die ticken – so weit draußen hält sie nur das Festhalten wach)
         List<long[]> forced = new java.util.ArrayList<>();
         for (int cx = (o.getX() - 3) >> 4; cx <= (o.getX() + 5) >> 4; cx++) {
@@ -264,7 +279,8 @@ final class SecretGameTests {
         }
         helper.runAfterDelay(4 * StepStoneBlock.DELAY + 4, () -> {
             for (int i = 0; i < 4; i++) {
-                BlockPos step = o.offset(1, -2 - i, -3 - i);
+                // (seit 1.0 Beta 11 beginnt die Treppe gleich unter der ersten Platte)
+                BlockPos step = o.offset(1, -2 - i, -2 - i);
                 BlockState state = level.getBlockState(step);
                 helper.assertTrue(state.getBlock() instanceof SecretStepBlock && state.getValue(StairBlock.FACING) == Direction.SOUTH,
                         "Stufe " + (i + 1) + " fehlt oder steigt falsch: " + state);

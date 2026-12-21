@@ -456,6 +456,10 @@ public class ModModelProvider extends ModelProvider {
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.BLOOD_MOON_SHARD.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.RAW_METEORIC_IRON.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEORIC_IRON_INGOT.get());
+        // die Meteorarmbrust (1.0 Beta 11): gehalten wie die Armbrust von Minecraft
+        crossbow(items, io.github.sirschrolli.kingdomsatwar.registry.Sky.METEOR_CROSSBOW.get());
+        // die Rezeptkarte (1.0 Beta 11)
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.RECIPE_CARD.get());
         // die Wurfwaffen (2.5.0): in der Hand plastisch, gehalten wie Werkzeug (die Bola wie ein Gegenstand); der Wurfspeer lang
         // wie ein Speer, beim Ausholen über der Schulter
         for (var weapon : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_KNIFE,
@@ -1036,6 +1040,41 @@ public class ModModelProvider extends ModelProvider {
             return;
         }
         items.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
+    }
+
+    /**
+     * Eine Armbrust (seit 1.0 Beta 11 die Meteorarmbrust): wie die Armbrust von Minecraft ruhend, drei Stufen gespannt, mit Bolzen
+     * oder mit Rakete geladen – jede Stufe im Inventar als Bild ({@code item/<name><stufe>}), sonst plastisch
+     * ({@code item/relief/<name><stufe>}, mit der Haltung der Armbrust von Minecraft).
+     */
+    static void crossbow(ItemModelGenerators items, Item item) {
+        java.util.function.Function<String, net.minecraft.client.renderer.item.ItemModel.Unbaked> state = suffix -> {
+            var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(item, suffix, ModelTemplates.CROSSBOW));
+            Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+            var relief = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
+                    Identifier.fromNamespaceAndPath(id.getNamespace(), "item/relief/" + id.getPath() + suffix));
+            return net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(),
+                    relief, net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat));
+        };
+        var standby = state.apply("");
+        var pulling0 = state.apply("_pulling_0");
+        var pulling1 = state.apply("_pulling_1");
+        var pulling2 = state.apply("_pulling_2");
+        var arrow = state.apply("_arrow");
+        var rocket = state.apply("_firework");
+        // die Stufen beim Spannen: wie bei der Armbrust von Minecraft, nur im Takt dieser Armbrust (die länger spannt – „Pull“ misst
+        // an der gewöhnlichen Zeit und läuft hier über 1 hinaus)
+        float slower = item instanceof io.github.sirschrolli.kingdomsatwar.item.sky.MeteorCrossbowItem
+                ? io.github.sirschrolli.kingdomsatwar.item.sky.MeteorCrossbowItem.SLOWER : 1.0f;
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
+                new net.minecraft.client.renderer.item.properties.select.Charge(),
+                net.minecraft.client.data.models.model.ItemModelUtils.conditional(net.minecraft.client.data.models.model.ItemModelUtils.isUsingItem(),
+                        net.minecraft.client.data.models.model.ItemModelUtils.rangeSelect(new net.minecraft.client.renderer.item.properties.numeric.CrossbowPull(),
+                                pulling0, net.minecraft.client.data.models.model.ItemModelUtils.override(pulling1, 0.58f * slower),
+                                net.minecraft.client.data.models.model.ItemModelUtils.override(pulling2, 1.0f * slower)),
+                        standby),
+                net.minecraft.client.data.models.model.ItemModelUtils.when(net.minecraft.world.item.CrossbowItem.ChargeType.ARROW, arrow),
+                net.minecraft.client.data.models.model.ItemModelUtils.when(net.minecraft.world.item.CrossbowItem.ChargeType.ROCKET, rocket)));
     }
 
     /**

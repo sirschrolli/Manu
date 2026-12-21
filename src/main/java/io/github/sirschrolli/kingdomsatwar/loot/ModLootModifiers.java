@@ -20,5 +20,13 @@ public final class ModLootModifiers {
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<LeanDropsLootModifier>> LEAN_DROPS =
             SERIALIZERS.register("lean_drops", () -> LeanDropsLootModifier.CODEC);
 
+    /** Die Funde der Welten (siehe {@link RealmJewelLootModifier}, seit 1.0 Beta 11). */
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<RealmJewelLootModifier>> REALM_JEWELS =
+            SERIALIZERS.register("realm_jewels", () -> RealmJewelLootModifier.CODEC);
+
+    /** Rezeptkarten in Truhen (siehe {@link RecipeCardLootModifier}, seit 1.0 Beta 11). */
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<RecipeCardLootModifier>> RECIPE_CARDS =
+            SERIALIZERS.register("recipe_cards", () -> RecipeCardLootModifier.CODEC);
+
     private ModLootModifiers() {}
 }

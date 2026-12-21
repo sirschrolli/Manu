@@ -277,12 +277,106 @@ public final class VillageBuilder {
         this.set(x, y, z, state);
     }
 
+    /** Nur für den Spieltest {@code castle_roofs}: Schließen die Dächer die Lücke unter der Traufe (sonst wie bis 1.0 Beta 10)? */
+    public static volatile boolean sealRoofs = true;
+
+    /**
+     * Schließt die Lücke zwischen Mauer und Dach (seit 1.0 Beta 11, beim Testen gefunden: in den Burgen der Reiche saß das Dach
+     * mancher Gebäude einen Block zu hoch, und unter Traufe und Giebel blieb ringsum ein Schlitz). Ist an der Stelle (Gebäude-
+     * Koordinaten) Luft, während darunter die Mauer mit einem vollen Block endet, wächst die Mauer um diesen Block – aus demselben
+     * Block wie ihre oberste Reihe. Offene Seiten (darunter keine Mauer), Fenster und Türen bleiben, wie sie sind.
+     */
+    private void seal(int x, int y, int z) {
+        BlockPos pos = this.world(x, y, z);
+        if (!sealRoofs || !this.inside(pos) || !this.inside(pos.below()) || !this.level.getBlockState(pos).isAir()) {
+            return;
+        }
+        BlockState wall = this.level.getBlockState(pos.below());
+        if (wall.isCollisionShapeFullBlock(this.level, pos.below()) && !wall.hasBlockEntity()
+                && !(wall.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock)) {
+            this.level.setBlock(pos, wall, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /**
+     * Die Mauerkrone unter der untersten Reihe eines Satteldachs (Wände bei x0/x1, Giebel bei z0/z1 – oder entlang x vertauscht):
+     * Sie muss auf Traufhöhe {@code y} reichen, sonst bleibt dort ein Schlitz ({@link #seal}).
+     */
+    private void sealEaves(int x0, int x1, int z0, int z1, int y) {
+        for (int z = z0; z <= z1; z++) {
+            this.seal(x0, y, z);
+            this.seal(x1, y, z);
+        }
+        for (int x = x0 + 1; x < x1; x++) {
+            this.seal(x, y, z0);
+            this.seal(x, y, z1);
+        }
+    }
+
+    /**
+     * Wie {@link #sealEaves} für ein Walmdach mit Überstand ({@link #hipRoof}: der äußerste Ring liegt auf Höhe y vor der Mauer,
+     * der zweite auf y + 1 auf ihr): Die Mauer unter dem zweiten Ring muss auf Höhe y reichen. Nur wo unter dem äußersten Ring
+     * nichts ist (er also wirklich übersteht) – sitzt das Dach ohne Überstand auf der Mauer, liegt unter dem zweiten Ring schon
+     * der Dachraum.
+     */
+    private void sealHip(int x0, int z0, int x1, int z1, int y) {
+        int xa = x0 + 1;
+        int xb = x1 - 1;
+        int za = z0 + 1;
+        int zb = z1 - 1;
+        if (xa >= xb || za >= zb || !sealRoofs) {
+            return;
+        }
+        // Steht der äußerste Ring über (unter ihm nichts)? Entschieden für das ganze Dach nach den Stellen in diesem Chunk – liegt
+        // keine davon hier (das Dach streift den Chunk nur), nach dem, was gleich nebenan schon steht (nur einen Block weit: so weit
+        // darf man beim Erzeugen der Welt hinüberschauen)
+        int open = 0;
+        int closed = 0;
+        int openNear = 0;
+        int closedNear = 0;
+        for (int x = xa; x <= xb; x++) {
+            for (int z = za; z <= zb; z++) {
+                if (x != xa && x != xb && z != za && z != zb || !this.here(x, y, z)) {
+                    continue;
+                }
+                int ox = x == xa ? x0 : x == xb ? x1 : x;
+                int oz = z == za ? z0 : z == zb ? z1 : z;
+                BlockPos out = this.world(ox, y - 1, oz);
+                boolean air = this.level.getBlockState(out).isAir();
+                if (this.inside(out)) {
+                    if (air) {
+                        open++;
+                    } else {
+                        closed++;
+                    }
+                } else if (air) {
+                    openNear++;
+                } else {
+                    closedNear++;
+                }
+            }
+        }
+        boolean overhang = open + closed > 0 ? open > closed : openNear > closedNear;
+        if (!overhang) {
+            return;
+        }
+        for (int x = xa; x <= xb; x++) {
+            for (int z = za; z <= zb; z++) {
+                if (x == xa || x == xb || z == za || z == zb) {
+                    this.seal(x, y, z);
+                }
+            }
+        }
+    }
+
     /**
      * Satteldach mit First entlang z (Giebel vorne bei z0 und hinten bei z1), Wände bei x0 und x1, Traufe auf Höhe y.
      * Das Dach steht vorne und hinten einen Block über; die Giebeldreiecke werden mit {@code gable} gefüllt, der First
-     * aus {@code ridge} mit einer Stufe {@code cap} darauf.
+     * aus {@code ridge} mit einer Stufe {@code cap} darauf. Die Mauern reichen bis auf Höhe y (endet eine einen Block tiefer,
+     * wächst sie mit, siehe {@link #seal}).
      */
     public void gableAlongZ(int x0, int x1, int z0, int z1, int y, Block stairs, BlockState ridge, BlockState cap, BlockState gable) {
+        this.sealEaves(x0, x1, z0, z1, y);
         for (int i = 0; ; i++) {
             int left = x0 - 1 + i;
             int right = x1 + 1 - i;
@@ -312,6 +406,7 @@ public final class VillageBuilder {
 
     /** Satteldach mit First entlang x (Traufen vorne und hinten, Giebel links bei x0 und rechts bei x1). */
     public void gableAlongX(int x0, int x1, int z0, int z1, int y, Block stairs, BlockState ridge, BlockState cap, BlockState gable) {
+        this.sealEaves(x0, x1, z0, z1, y);
         for (int i = 0; ; i++) {
             int front = z0 - 1 + i;
             int back = z1 + 1 - i;
@@ -344,6 +439,7 @@ public final class VillageBuilder {
      * Außenecken. Bleibt eine Linie oder ein Punkt übrig, kommt dort {@code top} hin. Gibt die Höhe der Spitze zurück.
      */
     public int hipRoof(int x0, int z0, int x1, int z1, int y, Block stairs, BlockState top) {
+        this.sealHip(x0, z0, x1, z1, y);
         for (int k = 0; ; k++) {
             int xa = x0 + k;
             int xb = x1 - k;

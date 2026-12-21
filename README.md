@@ -8,6 +8,18 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 11 – Wünsche aus dem Test.** Beim Testen gewünscht – und jetzt drin: **alle Bauwerke** noch einmal Stück für Stück
+> durchgegangen, ein **Todeszähler** für jeden Spieler (in der Spielerliste „☠ 3“, und jeden Tod erfahren alle), im Mehrspieler genügt
+> es, wenn **die Hälfte schläft**, und die **Klänge** der Biome kommen in Höhlen und Häusern nicht mehr von oben. In der **Küche**
+> ließen sich die Rezepte nicht anklicken und man konnte nicht kochen – jetzt geht es wieder (genauso an Glasbank und Kartentisch und
+> an der Figur im Zubehörfenster). Dafür will jetzt fast jedes Rezept erst **gelernt** sein: Sieben Grundgerichte kann jeder, alle
+> anderen stehen auf **Rezeptkarten** – beim Wirt und bei den Händlern der anderen Welten zu kaufen, in Truhen zu finden; was einer
+> lernt, können alle. Aus **Meteoreisen** gibt es jetzt **Ring**, **Amulett** und **Armbrust**: Mit dem Ring schlägt man nach einem Sprung
+> wie ein Meteor ein, das Amulett legt unter vier Herzen ein **Sternenschild** um einen, und die Armbrust schießt glühende
+> **Einschlagsbolzen**. Den Piratensäbel – das **Entermesser** – macht man jetzt selbst an der Werkbank. Dazu **sechzig neue
+> Zubehörteile** aus allen acht Welten – selbst gemacht, in Truhen gefunden, Beute der Bosse oder beim Händler – mit sechs neuen
+> Werten. Und jeder Held beginnt jetzt bei **Stufe 0**.
+>
 > **1.0 Beta 10 – Noch mehr Essen.** Beim Testen gewünscht: noch mehr Essen. Jetzt wachsen in jeder Welt **zwei neue Pflanzen** –
 > Erdbeeren und Minze, Feuerfeigen und Aschenlauch, Sternanis und Perlzwiebeln, Mondkürbis und Schattenpflaumen, Feenmandeln und
 > Zuckerpilze, Meersalat und Meerspargel, Wirrwurz und Glimmbirnen –, wild in ihren Biomen, gepflückt wie Beeren. Aus ihnen kocht man
@@ -1038,6 +1050,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
+| **Wünsche aus dem Test** (seit 1.0 Beta 11): alle Bauwerke noch einmal durchgegangen; Todeszähler in der Spielerliste („☠ 3“) mit Meldung an alle; im Mehrspieler genügt die Hälfte der Spieler zum Schlafen; Biom-Klänge unter Dächern und in Höhlen auf Augenhöhe und gedämpft statt von oben; Küche, Glasbank, Kartentisch und Zubehörfigur reagieren wieder auf die linke Maustaste; Rezeptkarten – sieben Grundgerichte kann jeder, die übrigen 104 lernt man (Wirt, Meervolk, Goblins, Umbrer, Truhen), für alle auf der Welt; Meteorring (Einschlag), Meteoramulett (Sternenschild) und Meteorarmbrust (Einschlagsbolzen); das Entermesser (Piratensäbel) an der Werkbank; sechzig neue Zubehörteile aus allen acht Welten (je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim Händler der Oberwelt) mit sechs neuen Werten; die Heldenstufe beginnt bei 0 | ✅ fertig |
 | **Noch mehr Essen** (seit 1.0 Beta 10): vierzehn neue Pflanzen – je Welt zwei (Erdbeeren, Minze, Feuerfeigen, Aschenlauch, Sternanis, Perlzwiebeln, Mondkürbis, Schattenpflaumen, Feenmandeln, Zuckerpilze, Meersalat, Meerspargel, Wirrwurz, Glimmbirnen), wild in ihren Biomen, gepflückt wie Beeren, gepflanzt mit der Frucht; fünfzig neue Rezepte (Gerichte, Süßes und neun Getränke in Flaschen) – die Küche hat jetzt 111 Gerichte (57 am Herd, 33 im Ofen, 21 am Brett) | ✅ fertig |
 | **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
 | **Ein Angriff, viele Arten** (seit 1.0 Beta 8): jedes Monster beherrscht genau einen besonderen Angriff (bisher zwei bis vier, dazu was das Temperament mitbrachte), jede Familie hat vier bis acht zur Wahl; zwölf neue: Fußfeger (strauchelt, wer nicht springt), Rückhand (schleudert fort), Kopfstoß (benommen), Entwaffnen (Schwäche II, Schild unbrauchbar), Lebensraub (heilt bis ein Viertel), Rüstungsbrecher (neuer Zustand „Zerbeulte Rüstung“: −4 Rüstung, −1 Härte), Erdstoß (glühender Riss, Felsspitzen), Frostatem (Kegel, Erfrieren), Netzwurf (das Wurfnetz der Arena, ohne Fallen draußen), Speerwurf (Wurfspeer, nicht aufzuheben), Splitterfächer (fünf Splitter je nach Familie) und Blitzschlag (folgender Kreis, dann der Blitz); ältere Spielstände behalten einen ihrer Angriffe | ✅ fertig |
@@ -1170,6 +1183,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![2.0: die eigenen Fortschritte, die zähmbaren Begleiter, die neuen End-Biome und die Höhlen-Wunder](docs/bilder/neu_2_0.jpg)
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
+
+![Wünsche aus dem Test (1.0 Beta 11): alle neuen Zubehörteile, die Meteorarmbrust und eine Rezeptkarte; Tooltips von Fund, Bossbeute, Händlerware und Meteorring; das Zubehörfenster; die Meteorarmbrust gespannt aus eigener Sicht, von vorn und von hinten und ihr Einschlag; das Sternenschild; die Küche mit gesperrten Rezepten; die Spielerliste mit Stufe 0 und Todeszähler](docs/bilder/wuensche_1_0_beta11.jpg)
 
 ![Noch mehr Essen (1.0 Beta 10): die vierzehn neuen Pflanzen aus allen Welten im Garten, in vier Stufen und bei Nacht; alle 14 Früchte und 50 neuen Gerichte; Minztee im Kochbuch und beim Kochen; Glimmbirnensaft am Brett; ein Getränk im Tooltip, in der Hand, beim Trinken und von vorn](docs/bilder/essen_1_0_beta10.jpg)
 
@@ -1444,6 +1459,111 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 11: Wünsche aus dem Test
+
+**Beim Testen gewünscht:** „Überprüfe noch mal die gebauten Sachen – bei einigen fehlt einiges, oder der Bau stimmt nicht“, „ein
+Todeszähler, der jeden Tod von jedem Spieler anzeigt“, „im Mehrspieler sollen nur 50 % der Leute schlafen müssen“, „in Höhlen und
+Häusern werden die Sounds von oben abgespielt“, „aus dem Meteoriten-Erz soll man auch ein Amulett, einen Ring und eine Armbrust machen
+können“, „es soll allgemein mehr Zubehör geben“, „man soll bei Level 0 starten“ und „beim Schneidebrett, Backofen und Küchenherd kann
+man die Rezepte nicht anklicken, und man kann nicht kochen – zudem soll man die Rezepte kaufen oder finden müssen“, dazu „ein
+Piratensäbel, den man machen kann“. Auf Nachfrage: rund
+sechzig neue Teile mit reinen Werten, aus jeder Welt etwas, selbst hergestellt, in Bauwerken gefunden, von Bossen und beim Händler, die
+vier Plätze bleiben; Rezeptkarten einzeln, ein paar einfache Gerichte von Anfang an, Karten beim Wirt, in Truhen und bei den Händlern
+der anderen Welten, und gelernt wird für alle zusammen.
+
+**Alle Bauwerke noch einmal durchgegangen.** Alle 132 Bauwerke der Mod wurden in einer frischen Welt nacheinander erzeugt, aus drei
+Blickwinkeln fotografiert (jetzt näher dran und von innen dorthin, wo am meisten Raum ist) und geprüft: Blöcke ohne Halt, zugestellte
+Türen, Betten und Truhen in Wänden, Treppen, die gegen eine Decke führen, eingeklemmte Wesen – und ob man zu Fuß an jede Truhe, jedes
+Bett und jeden Arbeitsblock kommt, Geheimgänge eingerechnet (die Prüfung zieht jetzt in Gedanken am Schalter). Gefunden und behoben:
+
+- **Alchemistenturm:** Auf der geheimen Treppe in den Keller stieß man sich unter der Turmmauer den Kopf und kam nicht weiter. Die
+  Treppe beginnt jetzt gleich unter der ersten Bodenplatte – so ist man tief genug, wenn es unter der Mauer hindurchgeht.
+- **Piratenschiff:** Die Treppe aus dem Laderaum endete einen Block unter dem Deck (man musste hinaufspringen) – jetzt reicht sie bis
+  aufs Deck. Und an Steuerbord hängt ein **Fallreep**: eine Leiter vom Wasser bis an die Kante des Decks, die Reling hat dort eine
+  Lücke – vorher kam man vom Boot aus nur mit Bauen an Bord.
+- **Tiefer Kerker:** Lag das Gelände vor der Tür des Hungerturms tiefer als sein Boden, musste man hinaufspringen – jetzt führen
+  Stufen hinauf.
+- **Aschenesse:** Der Wächter am Thron stand in einem Geländer fest – jetzt steht er auf der Thronplattform.
+- **Jagdhütte:** Der Trampelpfad lag manchmal unter Laub (dort wäre er gleich wieder zu Erde geworden) – das Laub über dem Pfad kommt
+  weg.
+
+So gewollt und geblieben: die Dünenruine unter Flugsand, das zugeschüttete Haupttor der Zwergenhalle, die Treppe des Vergessenen
+Gewölbes, die oben im Geröll endet, Schatzkammern hinter brüchigen Wänden und Rätseltüren, verborgene Nischen, die Insel über dem
+Hubkristall im Schwebegarten, die Lücke in der Zerbrochenen Brücke, das Verkehrte Haus und alles, was im Abgrund, in der Leere oder
+auf dem Lavameer schwebt.
+
+**Todeszähler.** In der Spielerliste (Tab) steht hinter jedem Namen, wie oft er schon gestorben ist („[12] Anna ☠ 3“), und bei jedem
+Tod meldet der Chat allen „☠ Anna – Tod Nr. 3“. Gezählt wird mit der Statistik von Minecraft – sie gehört zur Welt und kennt auch die
+Tode von vor dem Zähler.
+
+**Schlafen im Mehrspieler.** Die Nacht – im Vampir-Modus der Tag im Sarg – ist vorbei, sobald die **Hälfte** der Spieler schläft
+(aufgerundet, mindestens einer; Zuschauer zählen nicht). Dafür steht die Spielregel `players_sleeping_percentage` in jeder Welt einmal
+auf 50, auch in schon bestehenden Welten; wer sie danach umstellt, behält seine Wahl.
+
+**Klänge unter Dach.** Die Klänge der Biome (Vögel, Wind, Grillen …) kamen auch in Höhlen und Häusern von oben – als säße man unter
+freiem Himmel. Jetzt merkt das Spiel, ob über einem ein Dach oder Fels ist (Laub zählt nicht): Unter einem Dach klingt draußen
+gedämpft und kommt von den Seiten auf Augenhöhe, durch Fenster und Türen, statt vom Himmel; tief in einer Höhle schweigt die Welt
+draußen ganz, und die Höhle hat ihre eigenen Klänge. Unter einem Baum ist man weiterhin draußen.
+
+**Küche: Rezepte anklicken und kochen.** Seit Minecraft 26 zählen die Maustasten ab 1 statt ab 0 – die Küche wartete auf die „0“,
+und so ließ sich im Kochbuch nichts wählen und nichts kochen. Jetzt reagieren **Küchenherd**, **Backofen** und **Schneidebrett**
+wieder auf die linke Maustaste (geprüft mit echten Mausklicks: Gericht wählen, kochen, Minispiel). Derselbe Fehler steckte in der
+**Glasbank** (Muster wählen), im **Kartentisch** (Route wählen) und an der **Figur im Zubehörfenster** (drehen) – auch dort ist er
+behoben.
+
+**Rezepte lernen – mit Rezeptkarten.** Von Anfang an kann man sieben einfache Gerichte der Oberwelt: **Kartoffelsuppe**,
+**Bratkartoffeln**, **Pfannkuchen**, **Bauernbrot**, **Brathähnchen**, **Bauernsalat** und **Obstsalat**. Jedes andere der 111 Gerichte
+steht auf einer eigenen **Rezeptkarte**; mit Rechtsklick lernt man es, die Karte ist dann verbraucht, und alle auf dem Server erfahren
+es – denn **was einer lernt, können alle** auf dieser Welt kochen. Kennt man ein Rezept schon, bleibt die Karte. Im Kochbuch stehen
+unbekannte Gerichte grau mit einem **Schloss** und „Rezept fehlt“; im Kreativmodus kann man alles.
+
+| Woher | Was |
+|---|---|
+| **Wirt** (Herberge in Dörfern und in der Siedlung) | jedes noch unbekannte Gericht der Oberwelt für 30 Bronze, dazu von jeder anderen Welt eins für 70 Bronze |
+| **Meervolk** (die Korallengärtnerin im Meeresdorf des Urmeers) | die Gerichte des Urmeers, je 40 Bronze |
+| **Goblin-Händler** (in den Dungeons) | je eins aus dem Nether und dem Abgrund, je 90 Bronze |
+| **Umbrer-Bauern** (Schattenwelt) | zwei Gerichte der Schattenwelt, je 6 Mondsilberklümpchen |
+| **Truhen** in den Bauwerken jeder Welt (nicht in Dungeons) | in etwa jeder achten Truhe eine Karte aus der Küche dieser Welt – am liebsten eine, die noch keiner kann; in der Leere aus irgendeiner Welt; ganz selten (0,4 %) ein legendäres Rezept |
+
+**Ring, Amulett und Armbrust aus Meteoreisen.** Auf Nachfrage mit diesen Fähigkeiten:
+
+| Stück | Rezept | Fähigkeit |
+|---|---|---|
+| **Meteorring** | rohes Meteoreisen auf drei Meteoreisenbarren (wie jeder Ring) | **Einschlag:** Wer aus 4 Blöcken oder höher landet, schlägt ein wie ein Meteorit – eine Druckwelle macht Feinden ringsum 4 Schaden und wirft sie zurück. Dazu −25 % Fallschaden. |
+| **Meteoramulett** | zwei Eisenketten, ein Meteoreisenbarren als Fassung, rohes Meteoreisen als Anhänger (wie jedes Amulett) | **Sternenschild:** Fällt man unter 4 Herzen, legt sich ein Sternenschild um einen – es fängt 4 Herzen ab, hält 10 Sekunden und ruht danach 3 Minuten. Dazu +1 Rüstung. |
+| **Meteorarmbrust** | Lohenrute, Meteoreisenbarren, Lohenrute / Faden, Haken, Faden / Meteoreisenbarren | **Einschlagsbolzen:** Die Bolzen glühen, setzen Feinde 5 Sekunden in Brand und schlagen mit einer kleinen Druckwelle ein (2 Schaden, keine Blöcke). Sie schießt 20 % kräftiger, spannt 20 % langsamer und hält doppelt so lange wie eine gewöhnliche (930). Verzaubern wie jede Armbrust. |
+
+Die Armbrust hält man in jeder Sicht wie eine Armbrust: gespannt im Anschlag, aus eigener Sicht mit dem Bolzen auf der Sehne.
+
+**Der Piratensäbel zum Selbermachen.** Ebenfalls gewünscht: „ein Piratensäbel, den man machen kann“. Den Säbel der Piraten gab es
+schon – das **Entermesser**, bisher nur selten bei Piraten und in ihren Truhen. Jetzt macht man es auch an der **Werkbank**: zwei
+Eisenbarren schräg als Klinge, ein Goldbarren als Korb um die Hand, ein Stock als Griff. Es bleibt, wie es war: so viel Schaden wie ein
+Eisenschwert, aber schneller (Tempo 1,8 statt 1,6) und haltbarer (300 statt 250), in 3D.
+
+**Sechzig neue Zubehörteile.** Aus jeder der acht Welten sieben – vier von der Werkbank, zwei als seltener **Fund** in den Truhen der
+Bauwerke dieser Welt (nicht in Dungeons) und eins als seltene **Beute** ihres Bosses –, dazu vier beim **Händler** der Oberwelt. Alle
+tragen reine Werte, sechs davon sind neu: **Schwungschaden** (Schwerthiebe treffen die Gegner ringsum härter), **Abbaugeschick**
+(schneller abbauen mit dem passenden Werkzeug), **Schleichtempo**, **Trittsicherheit** (schneller über Seelensand und Honig),
+**Schwerkraft** (weniger heißt höher springen und langsamer fallen) und **Halt gegen Explosionen** (weniger fortgeschleudert). Wo ein Stück herkommt,
+steht in seinem Tooltip. Die Plätze bleiben dieselben acht.
+
+| Welt | Werkbank | Fund in Truhen | Beute des Bosses | beim Händler |
+|---|---|---|---|---|
+| **Oberwelt** | Hauerring, Fechteramulett, Jägerreif, Waldläufergürtel | Kronjuwelring, Ritteramulett | Rabensiegel (Kuno von Rabenfels) | Jadering, Bernsteinamulett, Silberreif, Kaufmannsgürtel |
+| **Nether** | Glutring, Ghastträne, Magmareif, Schreitergürtel | Festungsring, Quarzamulett | Ambossreif des Glutschmieds (Malleus) | |
+| **End** | Shulkerring, Enderamulett, Phasitreif, Schwebegürtel | Sternsplitterring, Purpuramulett | Ring des Leerwandlerkönigs (Phasmor) | |
+| **Feenreich** | Tauring, Mottenamulett, Rosenquarzreif, Wichtelgürtel | Glimmerring, Ältestenamulett | Reif der Mottenkönigin (Noctua) | |
+| **Schattenwelt** | Dämmerring, Schattenamulett, Seelenreif, Nachtstahlgürtel | Irrlichtring, Abyssitamulett | Ring des Seelenhirten | |
+| **Leere** | Himmelseisenring, Leerenamulett, Kometenreif, Umlaufgürtel | Nebelring, Sternlichtamulett | Reif der Sternenweberin | |
+| **Abgrund** | Chaosring, Stundenglas, Rissreif, Chronitgürtel (alle vier selten; Chaosring und Rissreif haben einen Preis: weniger Rüstung, weniger Leben) | Paradoxring, Auge des Abgrunds | Gürtel des Stundenwächters | |
+| **Urmeer** | Korallenring, Nautilusamulett, Perlenreif, Krabbengürtel | Sogring, Leviathanamulett | Reif der Meerhexe | |
+
+Die Funde sind selten (türkis), die Bossbeute episch (lila); die Ware des Händlers kostet 140 bis 180 Bronze.
+
+**Die Heldenstufe beginnt bei 0.** Ein neuer Held startet jetzt auf **Stufe 0** ohne Talentpunkt; jede Stufe bringt einen Punkt
+(Stufe 1 also den ersten). Wer schon einen Helden hat, behält seine Stufe – und bekommt beim Einloggen einen Punkt dazu, weil Stufe 1
+jetzt schon einen bringt. Vor dem Namen steht dann auch „[0]“.
 
 ### Neu in 1.0 Beta 10: Noch mehr Essen
 
@@ -4235,7 +4355,9 @@ Schenke halten Rum, Zwieback, Pulver und etwas Gold, die der Kapitäne Gold, Ede
 **Die Schatzkarte.** Der Kapitän trägt manchmal eine **Schatzkarte der Piraten** bei sich, und manchmal liegt sie in seiner Truhe: eine
 Karte mit rotem X, die zur nächsten Schatzinsel führt. Dort heißt es graben – genau unter der Mitte des X.
 
-**Das Entermesser** ist kurz, breit und schnell: so viel Schaden wie ein Eisenschwert, aber schneller und haltbarer.
+**Das Entermesser** ist kurz, breit und schnell: so viel Schaden wie ein Eisenschwert, aber schneller und haltbarer. Seit der
+1.0 Beta 11 macht man es auch selbst – an der Werkbank aus zwei Eisenbarren (schräg, die Klinge), einem Goldbarren (der Korb um die
+Hand) und einem Stock.
 
 **Fünf Fortschritte:** „Totenkopfflagge“, „Jo-ho-ho“ und „X markiert die Stelle“ (ein Piratenschiff, eine Piratenbucht und eine
 Schatzinsel finden), „Kielgeholt“ (einen Piratenkapitän besiegen) und „Tote reden nicht“ (den Schatz einer Schatzinsel ausgraben).
@@ -10385,10 +10507,13 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    **1.0 Beta 8** beherrscht jedes Monster genau einen besonderen Angriff – aus vielen, zwölf davon neu. Mit der **1.0 Beta 9**
    kommt die große Küche (Herd, Backofen, Schneidebrett, 61 Gerichte, vier Minispiele), und der Kobold taucht unter Tage aus dem
    Boden auf, schleicht sich an, zwickt und gräbt sich mit der Beute ein. Mit der **1.0 Beta 10** gibt es noch mehr Essen: vierzehn
-   neue Pflanzen, je Welt zwei, und fünfzig neue Rezepte mit Süßem und Getränken in Flaschen – jetzt 111 Gerichte.
-   **Jetzt dran:** die **1.0 Beta 11** – alle Bauwerke noch einmal durchgehen, ein Todeszähler und Schlafen im Mehrspieler schon, wenn
-   die Hälfte schläft. Dazu der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 10: 269 Punkte in 15 Bereichen); was nicht
-   passt, wird angepasst – danach kommt die **1.0**.
+   neue Pflanzen, je Welt zwei, und fünfzig neue Rezepte mit Süßem und Getränken in Flaschen – jetzt 111 Gerichte. Mit der
+   **1.0 Beta 11** sind alle Bauwerke noch einmal durchgesehen; es gibt einen Todeszähler, im Mehrspieler genügt die Hälfte zum
+   Schlafen, die Biom-Klänge kommen unter Dach nicht mehr von oben, in der Küche geht das Klicken wieder, und Rezepte lernt man von
+   Rezeptkarten; dazu Ring, Amulett und Armbrust aus Meteoreisen, das Entermesser zum Selbermachen, sechzig neue Zubehörteile und
+   die Heldenstufe ab 0.
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 11: PRUEFLISTE_B11); was nicht passt, wird angepasst –
+   danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).
 

@@ -91,6 +91,17 @@ public final class UmbrerTrades {
                 offers.add(sell(new ItemStack(ShadowItems.DUSK_BREAD.get(), 3), 1, 16));
                 offers.add(sell(new ItemStack(ModItems.COOKED_VENISON.get(), 4), 2, 12));
                 offers.add(sell(new ItemStack(ShadowBlocks.SHADOW_SAPLING.get(), 2), 1, 8));
+                // seit 1.0 Beta 11: zwei Rezepte der Schattenwelt (je einmal)
+                List<io.github.sirschrolli.kingdomsatwar.kitchen.Dish> recipes = new ArrayList<>();
+                for (io.github.sirschrolli.kingdomsatwar.kitchen.Dish dish : io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.all()) {
+                    if (dish.world() == io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World.SHADOW) {
+                        recipes.add(dish);
+                    }
+                }
+                net.minecraft.util.Util.shuffle(recipes, random);
+                for (int i = 0; i < Math.min(2, recipes.size()); i++) {
+                    offers.add(sell(io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem.of(recipes.get(i)), 6, 1));
+                }
             }
             case GUARD -> {
                 // Wächter tauschen nicht

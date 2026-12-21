@@ -35,10 +35,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class SiteAudit {
     /** Höchstens so viele Bauwerke je Lauf. */
     private static final int SLOTS = 160;
+    /** So viele Chunks rings um das Bauwerk werden mit erzeugt (und müssen beim Rechner sein, bevor das Bild entsteht). */
+    private static final int MARGIN = 3;
 
     private record Target(Holder<Structure> structure, String name) {}
 
-    private record View(ResourceKey<Level> dim, double x, double y, double z, float yaw, float pitch, String name) {}
+    /** Ein Blickpunkt: wo die Kamera steht, wohin sie schaut ({@code tx}, {@code tz}: der Chunk, der geladen sein muss). */
+    private record View(ResourceKey<Level> dim, double x, double y, double z, float yaw, float pitch, String name, double tx, double tz) {}
 
     private SiteAudit() {}
 
@@ -49,7 +52,10 @@ final class SiteAudit {
         steps.add(Step.hud(false));
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
-        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(10)));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.renderDistance().set(10);
+            AuditFog.clear = true;
+        }));
         steps.add(Step.server(level -> {
             var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
             registry.listElements().forEach(holder -> {
@@ -85,13 +91,21 @@ final class SiteAudit {
                                 view.dim().identifier(), view.x(), view.y(), view.z(), view.yaw(), view.pitch()));
                     }
                 }));
-                steps.add((minecraft, ticks) -> slot >= targets.size() || index >= views.size() || ticks > (index == 0 ? 80 : 40));
-                steps.add((minecraft, ticks) -> slot >= targets.size() || index >= views.size() || Step.waitForChunks(1500).run(minecraft, ticks));
+                // erst wenn die Welt dort angekommen ist: die richtige Welt, der Chunk des Ziels geladen, alles gebaut (sonst
+                // zeigte das Bild nach einem weiten Sprung nur Himmel)
+                int[] complete = {-1};
+                steps.add((minecraft, ticks) -> slot >= targets.size() || index >= views.size() || arrived(minecraft, views.get(index), ticks, complete));
+                // der Schritt für das Bild einmal anlegen und behalten: er zählt die gezeichneten Bilder seit seinem Beginn (neu
+                // angelegt in jedem Tick käme er nie dazu – so hing die Prüfung seit dem Warten auf zwei Bilder beim ersten Bauwerk)
+                Step[] shot = {null};
                 steps.add((minecraft, ticks) -> {
                     if (slot >= targets.size() || index >= views.size()) {
                         return true;
                     }
-                    return Step.screenshot(String.format(Locale.ROOT, "audit_%03d_%s_%d", slot, views.get(index).name(), index)).run(minecraft, ticks);
+                    if (shot[0] == null) {
+                        shot[0] = Step.screenshot(String.format(Locale.ROOT, "audit_%03d_%s_%d", slot, views.get(index).name(), index));
+                    }
+                    return shot[0].run(minecraft, ticks);
                 });
             }
             steps.add(Step.server(level -> {
@@ -119,8 +133,9 @@ final class SiteAudit {
                 continue;
             }
             BoundingBox box = start.getBoundingBox();
-            for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
-                for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
+            // das Bauwerk und ein Ring Gelände darum ganz erzeugen – sonst zeigt das Bild von außen nur das Bauwerk im Nichts
+            for (int cx = (box.minX() >> 4) - MARGIN; cx <= (box.maxX() >> 4) + MARGIN; cx++) {
+                for (int cz = (box.minZ() >> 4) - MARGIN; cz <= (box.maxZ() >> 4) + MARGIN; cz++) {
                     level.getChunk(cx, cz, ChunkStatus.FULL, true);
                 }
             }
@@ -184,20 +199,42 @@ final class SiteAudit {
             } else {
                 later.set(report);
             }
-            // von außen schräg von oben
             double cx = box.getCenter().getX() + 0.5;
             double cz = box.getCenter().getZ() + 0.5;
             double size = Math.max(16, Math.max(box.getXSpan(), box.getZSpan()));
-            double look = Math.max(box.minY(), Math.min(box.maxY(), surface)) - 2;
-            double ex = cx - size * 0.72;
-            double ez = cz - size * 0.72;
-            double ey = Math.max(box.maxY(), surface) + size * 0.45 + 4;
-            views.add(view(level.dimension(), ex, ey, ez, cx, look, cz, target.name()));
-            // von innen: die Luft nahe der Mitte (bei Bauwerken unter der Erde zeigt erst das etwas)
-            BlockPos inside = air(level, box);
+            // unter einer Decke (Unterwelt): die Kamera unter dem Felsdach, sonst sähe sie nur roten Nebel; die Oberfläche ist
+            // dort die Decke und taugt nicht als Blickziel
+            boolean ceiling = level.dimensionType().hasCeiling();
+            int roof = level.getMinY() + level.getLogicalHeight() - 6;
+            int ground = ceiling ? box.maxY() : surface;
+            double look = Math.max(box.minY(), Math.min(box.maxY(), ground)) - 2;
+            // näher heran als zuerst (beim Durchsehen waren die Bauwerke zu klein im Bild): halb so weit wie das Bauwerk breit ist
+            double ey = Math.max(box.maxY(), ground) + size * 0.32 + 4;
+            if (ceiling) {
+                ey = Math.min(ey, roof);
+            }
+            double off = size * 0.42 + 4;
+            boolean buried = !ceiling && box.maxY() < surface - 3;
+            if (!buried) {
+                // von außen schräg von oben, von Nordwesten und von Südosten
+                views.add(view(level.dimension(), cx - off, ey, cz - off, cx, look, cz, target.name()));
+                views.add(view(level.dimension(), cx + off, ey, cz + off, cx, look, cz, target.name()));
+            }
+            // von innen: die Luft nahe der Mitte (bei Bauwerken unter der Erde zeigt erst das etwas), der Blick dorthin, wo am meisten
+            // Raum ist – unter der Erde dazu ein zweiter Platz nahe einer Ecke, der zur Mitte schaut
+            BlockPos inside = air(level, box, box.getCenter());
             if (inside != null) {
-                views.add(view(level.dimension(), inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, cx + 6, inside.getY() + 1.2, cz + 9,
-                        target.name()));
+                double[] wide = widest(level, inside);
+                views.add(view(level.dimension(), inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, inside.getX() + 0.5 + wide[0],
+                        inside.getY() + 0.6, inside.getZ() + 0.5 + wide[1], target.name()));
+            }
+            if (buried) {
+                BlockPos corner = air(level, box, new BlockPos(box.minX() + Math.min(6, box.getXSpan() / 4), box.getCenter().getY(),
+                        box.minZ() + Math.min(6, box.getZSpan() / 4)));
+                if (corner != null && (inside == null || corner.distManhattan(inside) > 6)) {
+                    views.add(view(level.dimension(), corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5, cx, corner.getY() + 1.0, cz,
+                            target.name()));
+                }
             }
             // die ersten Funde der Begehbarkeit aus der Nähe
             for (int i = 0; i < Math.min(Integer.getInteger("kingdomsatwar.auditviews", 0), walk.size()); i++) {
@@ -205,9 +242,53 @@ final class SiteAudit {
                 views.add(view(level.dimension(), p.getX() + 3.5, p.getY() + 1.5, p.getZ() + 3.5, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
                         target.name() + "_weg" + i));
             }
+            // (seit 1.0 Beta 11) dasselbe für die Baufehler: die Stelle steht in der Meldung („… bei x, y, z“)
+            int blockViews = 0;
+            java.util.regex.Pattern at = java.util.regex.Pattern.compile("bei (-?\\d+), (-?\\d+), (-?\\d+)");
+            for (String problem : problems) {
+                if (blockViews >= Integer.getInteger("kingdomsatwar.auditviews", 0)) {
+                    break;
+                }
+                java.util.regex.Matcher m = at.matcher(problem);
+                if (m.find() && !problem.contains("erreichbar") && !problem.contains("Sprung") && !problem.contains("Weg von außen")) {
+                    BlockPos p = new BlockPos(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
+                    views.add(view(level.dimension(), p.getX() + 3.5, p.getY() + 1.5, p.getZ() + 3.5, p.getX() + 0.5, p.getY() + 0.5,
+                            p.getZ() + 0.5, target.name() + "_bau" + blockViews));
+                    blockViews++;
+                }
+            }
             return;
         }
         KingdomsAtWar.LOGGER.info("[Audit] {} nicht gefunden ({} ms)", target.name(), System.currentTimeMillis() - started);
+    }
+
+    /**
+     * Wohin man von {@code feet} aus (in Augenhöhe) am weitesten sieht – eine von 16 Richtungen, höchstens 24 Blöcke: der Vektor bis
+     * zu einem Punkt etwa drei Viertel so weit (mindestens drei Blöcke).
+     */
+    private static double[] widest(ServerLevel level, BlockPos feet) {
+        double best = -1.0;
+        double[] out = {6.0, 9.0};
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI * 2.0 / 16.0;
+            double dx = Math.cos(a);
+            double dz = Math.sin(a);
+            double reach = 0.0;
+            for (double d = 1.0; d <= 24.0; d += 0.5) {
+                at.set(net.minecraft.util.Mth.floor(feet.getX() + 0.5 + dx * d), feet.getY() + 1, net.minecraft.util.Mth.floor(feet.getZ() + 0.5 + dz * d));
+                if (!level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
+                    break;
+                }
+                reach = d;
+            }
+            if (reach > best) {
+                best = reach;
+                double go = Math.max(3.0, reach * 0.75);
+                out = new double[] {dx * go, dz * go};
+            }
+        }
+        return out;
     }
 
     private static View view(ResourceKey<Level> dim, double x, double y, double z, double tx, double ty, double tz, String name) {
@@ -216,7 +297,33 @@ final class SiteAudit {
         double lz = tz - z;
         float yaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
         float pitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
-        return new View(dim, x, y, z, yaw, pitch, name);
+        return new View(dim, x, y, z, yaw, pitch, name, tx, tz);
+    }
+
+    /**
+     * Ist die Kamera angekommen: in der richtigen Welt, alle Chunks rings um das Ziel beim Rechner – und danach noch zwei Sekunden,
+     * bis alles gebaut ist? (Höchstens 75 Sekunden.) {@code complete}: seit wann alle Chunks da sind.
+     */
+    private static boolean arrived(net.minecraft.client.Minecraft minecraft, View view, int ticks, int[] complete) {
+        if (ticks > 1500) {
+            return true;
+        }
+        if (ticks < 40 || minecraft.level == null || !minecraft.level.dimension().equals(view.dim())) {
+            return false;
+        }
+        if (complete[0] < 0) {
+            int cx = net.minecraft.util.Mth.floor(view.tx()) >> 4;
+            int cz = net.minecraft.util.Mth.floor(view.tz()) >> 4;
+            for (int dx = -MARGIN; dx <= MARGIN; dx++) {
+                for (int dz = -MARGIN; dz <= MARGIN; dz++) {
+                    if (!minecraft.level.getChunkSource().hasChunk(cx + dx, cz + dz)) {
+                        return false;
+                    }
+                }
+            }
+            complete[0] = ticks;
+        }
+        return ticks - complete[0] >= 40 && minecraft.levelRenderer.hasRenderedAllSections();
     }
 
     /**
@@ -282,9 +389,8 @@ final class SiteAudit {
         return null;
     }
 
-    /** Ein Platz zum Stehen (zwei Blöcke Luft über festem Boden) möglichst nahe der Mitte des Bauwerks. */
-    private static BlockPos air(ServerLevel level, BoundingBox box) {
-        BlockPos center = box.getCenter();
+    /** Ein Platz zum Stehen (zwei Blöcke Luft über festem Boden) im Bauwerk, möglichst nahe {@code center}. */
+    private static BlockPos air(ServerLevel level, BoundingBox box, BlockPos center) {
         for (int r = 0; r < 24; r++) {
             for (int dy = -r; dy <= r; dy++) {
                 for (int dx = -r; dx <= r; dx += Math.max(1, r)) {

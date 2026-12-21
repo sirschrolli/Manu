@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class HeroFame {
     private HeroFame() {}
 
-    /** Die Stufe, die alle sehen (0: noch nicht bekannt). */
+    /** Die Stufe, die alle sehen (−1: noch nicht bekannt; seit 1.0 Beta 11 beginnt sie bei 0 – „[0] Dev“). */
     public static int level(Player player) {
         return player.getData(ModAttachments.HERO_FAME);
     }
@@ -47,7 +47,7 @@ public final class HeroFame {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onNameFormat(PlayerEvent.NameFormat event) {
         int level = level(event.getEntity());
-        if (level > 0) {
+        if (level >= 0) {
             event.setDisplayname(prefixed(event.getDisplayname(), level));
         }
     }
@@ -55,7 +55,7 @@ public final class HeroFame {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onTabListNameFormat(PlayerEvent.TabListNameFormat event) {
         int level = level(event.getEntity());
-        if (level > 0) {
+        if (level >= 0) {
             Component name = event.getDisplayName() != null ? event.getDisplayName() : event.getEntity().getName();
             event.setDisplayName(prefixed(name, level));
         }
@@ -68,7 +68,7 @@ public final class HeroFame {
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.tickCount % 20 == 11 && level(player) > 0) {
+        if (player.tickCount % 20 == 11 && level(player) >= 0) {
             player.refreshDisplayName();
         }
     }

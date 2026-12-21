@@ -35,6 +35,10 @@ BEREICHE = [
         ("Spawner bringen Heldenerfahrung",
          "Ein abgebauter Monster-Spawner gibt 1.000 Heldenerfahrung (oben bei der Heldenstufe „+1.000“); im Kreativmodus nichts.",
          "Verlies oder Mine mit Spawner suchen und abbauen", "1.0 Beta 5"),
+        ("Start bei Stufe 0",
+         "Ein neuer Held beginnt auf Stufe 0 ohne Talentpunkt („[0] Name“ in Spielerliste und Chat); Stufe 1 bringt den ersten Punkt. "
+         "Ein alter Held behält seine Stufe und bekommt beim Einloggen einen Punkt dazu (mit Meldung).",
+         "Neue Welt · alte Welt laden · Taste K", "1.0 Beta 11"),
         ("Großer Schaden erst spät",
          "Meisterschaft der Stärke und des Bogens „ab 300“, Heldenhand „ab 500“, Großmeisterschaften und Berserker „ab 800“ – "
          "vorher versiegelt; ein Krieger auf Stufe 240 macht spürbar weniger Schaden als bisher. Wer schon Punkte darin hatte, "
@@ -500,6 +504,11 @@ BEREICHE = [
         ("Zyklopeninsel",
          "Polyphem, der Zyklop: Riese mit einem Auge, schläft, wirft Felsen.",
          "/kaw structure zyklopeninsel tp · /kaw boss zyklop", "3.5.1"),
+        ("Bauwerke ohne Baufehler",
+         "Alchemistenturm: die Geheimtreppe in den Keller ist begehbar. Piratenschiff: Treppe aus dem Laderaum bis aufs Deck, Leiter an "
+         "Steuerbord vom Wasser hinauf. Tiefer Kerker: Stufen vor der Turmtür. Aschenesse: der Thronwächter steht frei. Jagdhütte: "
+         "kein Pfad unter Laub.",
+         "/kaw structure alchemistenturm tp (auch piratenschiff, tiefer_kerker, aschenesse, jagdhuette)", "1.0 Beta 11"),
     ]),
     ("Wesen", [
         ("Hof- und Weidetiere",
@@ -666,6 +675,23 @@ BEREICHE = [
         ("Rucksack und Zubehör",
          "Rucksack (Taste B) auf dem Rücken; Ringe, Amulette, Armreife und Gürtel in acht Plätzen (Taste I).",
          "Taste B · Taste I", "2.0"),
+        ("Sechzig neue Zubehörteile",
+         "Je Welt vier von der Werkbank, zwei als Fund in Truhen, eins als Bossbeute, dazu vier beim Händler der Oberwelt; sechs neue "
+         "Werte (Schwungschaden, Abbaugeschick, Schleichtempo, Trittsicherheit, Schwerkraft, Halt gegen Explosionen). Der Tooltip sagt, "
+         "woher ein Stück kommt; jedes mit eigenem Bild, in der Hand in jeder Sicht richtig; die Figur im Zubehörfenster lässt sich "
+         "wieder drehen.",
+         "Taste I · Rezeptbuch · Händler im Dorf · Kreativ-Tab Zubehör", "1.0 Beta 11"),
+        ("Meteorring und Meteoramulett",
+         "Ring: aus 4 Blöcken oder höher landen – Druckwelle (4 Schaden, wirft zurück), −25 % Fallschaden. Amulett: unter 4 Herzen ein "
+         "Sternenschild (4 Herzen, 10 s, dann 3 Minuten Ruhe) mit Meldung und Funkeln.",
+         "Aus Meteoreisen herstellen und anlegen · von einem Turm springen · Schaden nehmen", "1.0 Beta 11"),
+        ("Meteorarmbrust",
+         "Glühende Einschlagsbolzen: setzen in Brand, kleine Druckwelle (2 Schaden, keine Blöcke); kräftiger, spannt langsamer, hält "
+         "doppelt so lange. Gespannt in jeder Sicht im Anschlag; verzaubern wie eine Armbrust.",
+         "Werkbank: Lohenrute, Meteoreisen, Lohenrute · Faden, Haken, Faden · Meteoreisen", "1.0 Beta 11"),
+        ("Entermesser selbst machen",
+         "Der Piratensäbel an der Werkbank: so stark wie ein Eisenschwert, schneller und haltbarer; in der Hand in jeder Sicht richtig.",
+         "Werkbank: oben rechts Eisen · Gold, Eisen · unten links Stock", "1.0 Beta 11"),
         ("Wegkompass und Wegsteine",
          "Der Kompass merkt sich bis zu acht Wegsteine; Fenster mit Zifferblatt zur Wahl des Ziels.",
          "Wegstein bauen, mit dem Kompass anklicken", "1.12"),
@@ -786,6 +812,16 @@ BEREICHE = [
          "Je Welt sieben (Oberwelt acht): Gerichte, Süßes und Getränke aus den neuen Pflanzen – jetzt 111 im Kochbuch; jedes mit "
          "eigenem Bild, in der Hand in jeder Sicht richtig; wirkt wie im Tooltip.",
          "Kreativ-Tab „Küche“ · je Welt eins kochen", "1.0 Beta 10"),
+        ("Anklicken und kochen",
+         "Im Kochbuch an Herd, Ofen und Brett lässt sich mit der linken Maustaste ein Gericht wählen, „Kochen“ drücken und das "
+         "Minispiel spielen (vorher tat ein Klick nichts).",
+         "Herd, Ofen und Brett im Überlebensmodus benutzen", "1.0 Beta 11"),
+        ("Rezeptkarten",
+         "Sieben Grundgerichte kann jeder (Kartoffelsuppe, Bratkartoffeln, Pfannkuchen, Bauernbrot, Brathähnchen, Bauernsalat, "
+         "Obstsalat); alle anderen grau mit Schloss und „Rezept fehlt“. Eine Karte (Rechtsklick) lehrt ein Rezept für alle auf der "
+         "Welt, mit Meldung an alle; eine schon bekannte bleibt. Zu kaufen beim Wirt (Oberwelt 30, andere Welten 70 Bronze), beim "
+         "Korallengärtnerin des Meervolks, bei Goblin-Händlern und Umbrer-Bauern; in etwa jeder achten Truhe der Bauwerke.",
+         "Wirt in der Herberge · Truhen öffnen · Karte benutzen · Kochbuch", "1.0 Beta 11"),
     ]),
     ("Vampire", [
         ("Vampir-Modus",
@@ -811,6 +847,10 @@ BEREICHE = [
         ("Klänge der Welt",
          "Eigene Klangwelt für jedes Biom (Tag und Nacht, drinnen und draußen, Regen, Höhe).",
          "Durch verschiedene Biome laufen", ""),
+        ("Klänge unter Dach",
+         "In Häusern und Höhlen kommen Vögel, Wind und Co. nicht mehr von oben: unter Dach gedämpft und auf Augenhöhe, tief in der "
+         "Höhle gar nicht; unter einem Baum klingt es wie draußen.",
+         "In ein Haus gehen, in eine Höhle steigen, unter einen Baum stellen", "1.0 Beta 11"),
         ("Musik der Welten",
          "Neun eigene Stücke wechseln sich mit Minecrafts Musik ab; unten erscheint der Titel.",
          "Spielen und zuhören · Optionen → Musik & Geräusche", "4.0.10"),
@@ -858,6 +898,12 @@ BEREICHE = [
         ("Mitregenten und Verbündete",
          "Mitregenten im Rat der Siedlung; verbündete Heere kämpfen zusammen.",
          "Zu zweit eine Siedlung führen", "1.11.6"),
+        ("Todeszähler",
+         "In der Spielerliste hinter jedem Namen „☠ 3“; bei jedem Tod im Chat für alle „☠ Name – Tod Nr. 3“ (zählt auch alte Tode).",
+         "Tab drücken · sterben", "1.0 Beta 11"),
+        ("Die Hälfte schläft",
+         "Im Mehrspieler ist die Nacht (im Vampir-Modus der Tag im Sarg) vorbei, sobald die Hälfte der Spieler schläft.",
+         "Zu zweit: einer geht ins Bett", "1.0 Beta 11"),
         ("Regeln",
          "Schwierigkeit fest auf Schwer, keine Koordinaten, stärkere Gegner, halbe Heilung.",
          "Welt erstellen, F3 drücken", ""),

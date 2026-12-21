@@ -145,9 +145,10 @@ final class HeroCraftGameTests {
     private static void onePot(GameTestHelper helper) {
         ServerPlayer player = hero(helper, new BlockPos(4, 1, 4), Items.AIR);
         try {
-            HeroLevel.award(player, HeroLevel.total(11));
+            // (seit 1.0 Beta 11 von Stufe 0 an: Stufe 10 bringt zehn Punkte)
+            HeroLevel.award(player, HeroLevel.total(10));
             HeroLevel.Hero hero = HeroLevel.of(player);
-            helper.assertTrue(hero.level() == 11 && hero.earned() == 10 && hero.unspent() == 10, "Punkte auf Stufe 11: " + hero.earned());
+            helper.assertTrue(hero.level() == 10 && hero.earned() == 10 && hero.unspent() == 10, "Punkte auf Stufe 10: " + hero.earned());
             // (seit 3.9.0 führt jeder Weg erst durch seinen Stamm: drei kleine Knoten)
             for (HeroSkill trunk : List.of(HeroSkill.CRAFT_1, HeroSkill.CRAFT_2, HeroSkill.CRAFT_3)) {
                 helper.assertTrue(HeroLevel.spend(player, trunk), "Punkt in den Stamm des Handwerks: " + trunk);

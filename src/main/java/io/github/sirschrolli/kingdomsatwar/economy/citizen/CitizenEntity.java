@@ -432,7 +432,15 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
 
     @Override
     public java.util.List<Trading.Offer> baseOffers() {
-        return Trading.baseOffers(this.getProfession());
+        java.util.List<Trading.Offer> offers = Trading.baseOffers(this.getProfession());
+        // seit 1.0 Beta 11: der Wirt verkauft Rezeptkarten – die der Oberwelt und von jeder anderen Welt eine
+        if (this.getProfession() == io.github.sirschrolli.kingdomsatwar.economy.town.Profession.INNKEEPER
+                && this.level() instanceof net.minecraft.server.level.ServerLevel server) {
+            offers = new java.util.ArrayList<>(offers);
+            offers.addAll(Trading.recipeOffers(server.getServer(), io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World.OVERWORLD,
+                    io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World.realms(), 30, 70));
+        }
+        return offers;
     }
 
     @Override

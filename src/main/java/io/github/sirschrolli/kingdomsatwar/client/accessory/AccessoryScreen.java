@@ -310,7 +310,9 @@ public class AccessoryScreen extends AbstractContainerScreen<AccessoryMenu> impl
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && this.overDoll(event.x(), event.y()) && this.menu.getCarried().isEmpty()) {
+        // (seit Minecraft 26 zählen die Maustasten ab 1 – die linke ist MOUSE_BUTTON_LEFT, nicht mehr 0)
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.overDoll(event.x(), event.y())
+                && this.menu.getCarried().isEmpty()) {
             this.dragging = true;
             return true;
         }

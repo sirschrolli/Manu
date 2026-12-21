@@ -60,7 +60,47 @@ final class KitchenShowcase {
         return new BlockPos(X + 2, Showcase.ground + 1, Z + 2);
     }
 
+    /**
+     * Zur Fehlersuche (1.0 Beta 11, beim Testen gemeldet: „man kann die Rezepte nicht anklicken und nicht kochen“): die Küche am Herd
+     * offen, eine Minute lang – Zeit für echte Klicks von außen (XTest); alle fünf Sekunden ein Bild.
+     */
+    static void clickTest(Deque<Step> steps) {
+        steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.learnAll(level.getServer())));
+        steps.add(Step.command("difficulty peaceful"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.server(level -> stage(level, Showcase.ground)));
+        steps.add(Step.server(level -> {
+            for (BlockPos pos : List.of(stove(), oven())) {
+                KitchenStationBlock.kindle(level, pos);
+            }
+        }));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("clear @s"));
+        steps.add(Step.server(level -> pantry(player(level))));
+        steps.add(look(X - 1.5, 0.0, Z - 0.2, X - 1.5, 0.9, Z + 2.5));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(600));
+        // wie beim Spielen: der Spieler klickt den Herd an (der Server schickt das Fenster)
+        steps.add(Step.once(minecraft -> {
+            BlockPos stove = stove();
+            minecraft.gameMode.useItemOn(minecraft.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    net.minecraft.world.phys.Vec3.atCenterOf(stove), net.minecraft.core.Direction.NORTH, stove, false));
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Kueche] Fenster offen: {} (GUI-Maßstab {}, {}×{})",
+                minecraft.gui.screen(), minecraft.getWindow().getGuiScale(), minecraft.getWindow().getGuiScaledWidth(),
+                minecraft.getWindow().getGuiScaledHeight())));
+        for (int i = 0; i < 12; i++) {
+            steps.add(Step.screenshot("klick_" + String.format("%02d", i)));
+            steps.add(Step.waitTicks(100));
+        }
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Kueche] Ende: {}", minecraft.gui.screen())));
+    }
+
     static void kitchen(Deque<Step> steps) {
+        // seit 1.0 Beta 11 muss man Rezepte lernen: für die Vorführung kann man alles
+        steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.learnAll(level.getServer())));
         steps.add(Step.command("difficulty peaceful"));
         steps.add(Step.command("gamerule advance_time false"));
         steps.add(Step.command("weather clear"));

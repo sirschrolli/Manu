@@ -78,8 +78,19 @@ public final class Sky {
             () -> new Item.Properties().sword(METEOR_MATERIAL, 3.0f, -2.6f).rarity(Rarity.EPIC).fireResistant()
                     .component(DataComponents.LORE, ModItems.lore("meteor_blade", 2)));
 
+    /**
+     * Die Meteorarmbrust (1.0 Beta 11, beim Testen gewünscht): doppelt so haltbar wie eine gewöhnliche, schwerer zu spannen, ihre
+     * Bolzen glühen und schlagen mit einer kleinen Druckwelle ein (siehe {@link io.github.sirschrolli.kingdomsatwar.item.sky.MeteorGear}).
+     */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.item.sky.MeteorCrossbowItem> METEOR_CROSSBOW = ModItems.ITEMS.registerItem(
+            "meteor_crossbow", io.github.sirschrolli.kingdomsatwar.item.sky.MeteorCrossbowItem::new,
+            () -> new Item.Properties().durability(930).repairable(REPAIRS_METEOR_BLADE).enchantable(1).rarity(Rarity.EPIC).fireResistant()
+                    .component(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.EMPTY)
+                    .component(DataComponents.LORE, ModItems.lore("meteor_crossbow", 2)));
+
     static {
         ModItems.EQUIPMENT_TAB.add(METEOR_BLADE);
+        ModItems.EQUIPMENT_TAB.add(METEOR_CROSSBOW);
     }
 
     /** Der fallende Meteorit: eine glühende Kugel mit Feuerschweif, die vom Himmel stürzt und einschlägt. */

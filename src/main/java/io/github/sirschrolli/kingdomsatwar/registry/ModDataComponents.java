@@ -92,5 +92,11 @@ public final class ModDataComponents {
                     .persistent(io.github.sirschrolli.kingdomsatwar.brewing.Brew.CODEC)
                     .networkSynchronized(io.github.sirschrolli.kingdomsatwar.brewing.Brew.STREAM_CODEC));
 
+    /** Rezeptkarte (seit 1.0 Beta 11): welches Gericht sie lehrt (die Kennung des Gerichts). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DISH =
+            COMPONENTS.registerComponentType("dish", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.STRING)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
+
     private ModDataComponents() {}
 }

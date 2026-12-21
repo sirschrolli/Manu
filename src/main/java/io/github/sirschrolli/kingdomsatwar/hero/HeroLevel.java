@@ -63,7 +63,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * zuvor Stufe 500 (rund 21 Millionen): Die Stufen kommen doppelt so oft, wer schon unterwegs war, steht etwa auf der doppelten Stufe.
  * Seit 1.0 Beta 3 ist der Weg steiler: Jede Stufe kostet {@value #STEP_BASE} Heldenerfahrung mehr, und alles zusammen anderthalbmal so
  * viel ({@link #STEEPER}) – Stufe 2 nach 170 statt 13, Stufe 10 nach rund 3.600, Stufe 1000 nach rund 31,5 Millionen. Wer schon
- * unterwegs war, behält seine Stufe und den Anteil des Wegs zur nächsten.
+ * unterwegs war, behält seine Stufe und den Anteil des Wegs zur nächsten. Seit 1.0 Beta 11 beginnt der Held bei <b>Stufe 0</b>
+ * (beim Testen gewünscht): Stufe 1 nach 170, Stufe 9 nach rund 3.600 – jede Stufe zählt so viele Talentpunkte, wie ihre Zahl sagt.
+ * Wer schon unterwegs war, behält die Zahl seiner Stufe und bekommt einen Punkt dazu ({@link #zeroBased}).
  *
  * <p>Seit 3.8.0 gibt jede Stufe genau einen <b>Talentpunkt</b> – sonst nichts. Alles, was früher die Stufe von selbst brachte, ist ein
  * Knoten im Talentbaum ({@link HeroSkill}): die Heldenkraft (Heldenherz, Heldenhand, Heldengeist, Heldenhaut), die acht Fähigkeiten, das
@@ -102,9 +104,14 @@ public final class HeroLevel {
      * Fassung der Stufenkurve in gespeicherten Helden (1: bis 0.60 – 40 · (L − 1)², 2: seit 0.61, 3: seit 1.9.1 bis Stufe 500, 4: seit
      * 3.8.0 bis Stufe 1000 – dieselbe Erfahrung, doppelt so viele Stufen, und der neue Baum; 5: seit 3.9.0 der riesige Baum mit acht
      * Wegen – dieselbe Erfahrung, alle Punkte zurück; 6: seit 1.0 Beta 3 der steilere Weg – dieselbe Stufe, derselbe Anteil des Wegs,
-     * die verteilten Punkte bleiben).
+     * die verteilten Punkte bleiben; 7: seit 1.0 Beta 11 von Stufe 0 an gezählt – dieselbe Zahl, derselbe Anteil des Wegs, ein Punkt
+     * mehr).
      */
-    public static final int CURVE_VERSION = 6;
+    public static final int CURVE_VERSION = 7;
+    /** Die Fassung mit dem steileren Weg (1.0 Beta 3): Wer von davor kommt, wird umgerechnet ({@link #steeper}). */
+    static final int STEEP_CURVE = 6;
+    /** Die Fassung, die bei Stufe 0 beginnt (1.0 Beta 11): Wer von davor kommt, wird umgerechnet ({@link #zeroBased}). */
+    static final int ZERO_CURVE = 7;
     /** Die Fassung mit dem riesigen Baum (3.9.0): Wer von davor kommt, bekommt beim Laden seine Punkte zurück. */
     static final int HUGE_TREE_CURVE = 5;
     /** Seit 1.0 Beta 3: so viel Heldenerfahrung kostet jede Stufe mehr (die ersten Stufen kamen fast von selbst) … */
@@ -365,9 +372,13 @@ public final class HeroLevel {
 
         private static Hero load(int experience, java.util.Optional<List<Integer>> skills, List<Integer> oldTalents, int discoveries, int curve) {
             int xp = curve < 3 ? upgrade(curve, experience) : experience;
-            if (curve < CURVE_VERSION) {
+            if (curve < STEEP_CURVE) {
                 // der steilere Weg (1.0 Beta 3): dieselbe Stufe, derselbe Anteil des Wegs – die Punkte bleiben, wo sie sind
                 xp = steeper(xp);
+            }
+            if (curve < ZERO_CURVE) {
+                // von Stufe 0 an (1.0 Beta 11): dieselbe Zahl, derselbe Anteil des Wegs – und ein Talentpunkt mehr
+                xp = zeroBased(xp);
             }
             if (curve < HUGE_TREE_CURVE) {
                 // der große Talentbaum (3.8.0): dieselbe Erfahrung, aber ein neuer Baum – alle Punkte zurück
@@ -384,7 +395,11 @@ public final class HeroLevel {
                 }
                 return hero;
             }
-            return new Hero(xp, skills.orElse(List.of()), discoveries);
+            Hero hero = new Hero(xp, skills.orElse(List.of()), discoveries);
+            if (curve < ZERO_CURVE && experience > 0) {
+                zeroed(hero);
+            }
+            return hero;
         }
 
         /**
@@ -535,8 +550,12 @@ public final class HeroLevel {
 
     // ------------------------------------------------------------------------------------------------ Stufen
 
-    /** Die Heldenerfahrung für jede Stufe (einmal berechnet; Index = Stufe, bis eine über der höchsten). */
-    private static final int[] TOTALS = new int[MAX_LEVEL + 2];
+    /**
+     * Die Heldenerfahrung für jede Stufe der Kurve bis 1.0 Beta 10 (Fassung 6: Stufe 1 bis 1000; einmal berechnet, Index = Stufe) –
+     * und eine Stufe darüber hinaus: Seit 1.0 Beta 11 beginnt der Held bei Stufe 0, und Stufe {@code n} braucht so viel wie zuvor
+     * Stufe {@code n + 1} (Stufe 1000 also so viel wie eine 1001. alte Stufe).
+     */
+    private static final int[] TOTALS_V6 = new int[MAX_LEVEL + 2];
     /** Dasselbe bis 1.0 Beta 2 (Fassung 5 der Kurve) – zum Umrechnen gespeicherter Helden. */
     private static final int[] TOTALS_BEFORE = new int[MAX_LEVEL + 2];
 
@@ -545,20 +564,62 @@ public final class HeroLevel {
             int capped = Math.min(level, MAX_LEVEL);
             double old = 1.0 + (capped - 1) * (double) (LEGACY_MAX_LEVEL - 1) / (MAX_LEVEL - 1);
             TOTALS_BEFORE[level] = (int) Math.round(legacy(old));
-            TOTALS[level] = (int) Math.round(STEEPER * (TOTALS_BEFORE[level] + (double) STEP_BASE * (capped - 1)));
+            // (bis 1000 genau wie in Fassung 6; die Stufe darüber setzt die Kurve fort)
+            double stretched = 1.0 + (level - 1) * (double) (LEGACY_MAX_LEVEL - 1) / (MAX_LEVEL - 1);
+            double before = level <= MAX_LEVEL ? TOTALS_BEFORE[level] : Math.round(legacy(stretched));
+            TOTALS_V6[level] = (int) Math.round(STEEPER * (before + (double) STEP_BASE * (level - 1)));
         }
     }
 
     /**
-     * Wie viel Heldenerfahrung man für diese Heldenstufe insgesamt braucht (Stufe 1: keine; Stufe 2: 170; Stufe 10: rund 3.600; Stufe
+     * Wie viel Heldenerfahrung man für diese Heldenstufe insgesamt braucht (Stufe 0: keine; Stufe 1: 170; Stufe 9: rund 3.600; Stufe
      * 1000: rund 31,5 Millionen) – seit 3.8.0 die Kurve bis 3.7 auf doppelt so viele Stufen verteilt, seit 1.0 Beta 3 je Stufe
-     * {@value #STEP_BASE} mehr und alles anderthalbmal so viel.
+     * {@value #STEP_BASE} mehr und alles anderthalbmal so viel, seit 1.0 Beta 11 von Stufe 0 an gezählt (beim Testen gewünscht).
      */
     public static int total(int level) {
+        if (level <= 0) {
+            return 0;
+        }
+        return TOTALS_V6[Math.min(level, MAX_LEVEL) + 1];
+    }
+
+    /** Die Heldenerfahrung für diese Stufe der Kurve bis 1.0 Beta 10 (Fassung 6, von Stufe 1 an gezählt) – zum Umrechnen. */
+    public static int totalV6(int level) {
         if (level <= 1) {
             return 0;
         }
-        return TOTALS[Math.min(level, MAX_LEVEL)];
+        return TOTALS_V6[Math.min(level, MAX_LEVEL)];
+    }
+
+    /** Die Stufe zu dieser Heldenerfahrung in der Kurve bis 1.0 Beta 10 (Fassung 6: Stufe 1 bis 1000). */
+    static int levelForV6(int experience) {
+        int low = 1;
+        int high = MAX_LEVEL;
+        while (low < high) {
+            int mid = (low + high + 1) >>> 1;
+            if (experience >= totalV6(mid)) {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return low;
+    }
+
+    /**
+     * Rechnet einen Helden der Kurve bis 1.0 Beta 10 (Stufe 1 bis 1000) auf die Zählung ab Stufe 0 um: Er behält die Zahl seiner
+     * Stufe und den Anteil des Wegs zur nächsten – und weil jede Stufe nun genau so viele Punkte gibt, wie sie zählt, einen
+     * Talentpunkt mehr. Niemand steht danach niedriger da; nur der weitere Weg ist eine Stufe länger.
+     */
+    public static int zeroBased(int experience) {
+        int level = levelForV6(experience);
+        if (level >= MAX_LEVEL) {
+            long over = Math.max(0L, experience - (long) totalV6(MAX_LEVEL));
+            return (int) Math.min(Integer.MAX_VALUE, total(MAX_LEVEL) + over);
+        }
+        int from = totalV6(level);
+        double progress = Mth.clamp((experience - from) / (double) (totalV6(level + 1) - from), 0.0, 1.0);
+        return total(level) + (int) Math.floor(progress * (total(level + 1) - total(level)));
     }
 
     /** Die Heldenerfahrung für diese Stufe bis 1.0 Beta 2 (Stufe 1000: 20.913.566). */
@@ -586,11 +647,11 @@ public final class HeroLevel {
         }
         if (low >= MAX_LEVEL) {
             long over = Math.round((experience - (long) totalBefore(MAX_LEVEL)) * STEEPER);
-            return (int) Math.min(Integer.MAX_VALUE, total(MAX_LEVEL) + over);
+            return (int) Math.min(Integer.MAX_VALUE, totalV6(MAX_LEVEL) + over);
         }
         int from = totalBefore(low);
         double progress = Mth.clamp((experience - from) / (double) (totalBefore(low + 1) - from), 0.0, 1.0);
-        return total(low) + (int) Math.floor(progress * (total(low + 1) - total(low)));
+        return totalV6(low) + (int) Math.floor(progress * (totalV6(low + 1) - totalV6(low)));
     }
 
     /** Hinter der alten Legende: so viel teurer wird jede weitere alte Stufe. */
@@ -707,6 +768,16 @@ public final class HeroLevel {
         return hero;
     }
 
+    /** Helden, die beim Laden auf die Zählung ab Stufe 0 kamen (1.0 Beta 11) – sie erfahren es beim Einloggen. */
+    private static final Set<Hero> ZEROED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private static Hero zeroed(Hero hero) {
+        synchronized (ZEROED) {
+            ZEROED.add(hero);
+        }
+        return hero;
+    }
+
     /** Helden aus dem großen Talentbaum (3.8.0), die beim Laden in den riesigen Baum (3.9.0) kamen – sie erfahren es beim Einloggen. */
     private static final Set<Hero> HUGE = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
@@ -717,13 +788,14 @@ public final class HeroLevel {
         return hero;
     }
 
-    /** Talentpunkte auf dieser Stufe (seit 3.8.0): einer je Stufe – auf Stufe 1000 also 999. */
+    /** Talentpunkte auf dieser Stufe (seit 3.8.0): einer je Stufe – seit 1.0 Beta 11 von Stufe 0 an, auf Stufe 1000 also 1000. */
     public static int pointsFor(int level) {
-        return Math.max(0, Math.min(level, MAX_LEVEL) - 1);
+        return Math.max(0, Math.min(level, MAX_LEVEL));
     }
 
+    /** Die Heldenstufe zu dieser Heldenerfahrung (seit 1.0 Beta 11 von 0 an). */
     public static int levelFor(int experience) {
-        int low = 1;
+        int low = 0;
         int high = MAX_LEVEL;
         while (low < high) {
             int mid = (low + high + 1) >>> 1;
@@ -1153,7 +1225,7 @@ public final class HeroLevel {
      */
     public static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> command() {
         var amount = com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, total(MAX_LEVEL));
-        var levels = com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, MAX_LEVEL);
+        var levels = com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, MAX_LEVEL);
         return net.minecraft.commands.Commands.literal("hero")
                 .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
                 .executes(c -> status(c.getSource(), List.of(c.getSource().getPlayerOrException())))
@@ -1535,6 +1607,14 @@ public final class HeroLevel {
             boolean huge;
             synchronized (HUGE) {
                 huge = HUGE.remove(of(player));
+            }
+            boolean zeroed;
+            synchronized (ZEROED) {
+                zeroed = ZEROED.remove(of(player));
+            }
+            if (zeroed) {
+                // seit 1.0 Beta 11 von Stufe 0 an gezählt: dieselbe Zahl, ein Talentpunkt mehr
+                player.sendSystemMessage(Component.translatable("hero.kingdomsatwar.zero_based", of(player).level()).withStyle(ChatFormatting.GOLD));
             }
             if (upgraded && (refunded || of(player).level() > 1)) {
                 // der große Talentbaum (3.8.0): Stufen bis 1000, ein Punkt je Stufe, alle Punkte zurück – einmal kostenlos neu verteilen

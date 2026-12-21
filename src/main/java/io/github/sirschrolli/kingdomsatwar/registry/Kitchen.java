@@ -63,6 +63,14 @@ public final class Kitchen {
         }
     }
 
+    /**
+     * Die Rezeptkarte (1.0 Beta 11): lehrt ein Gericht ({@link io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem}); welches,
+     * steht in {@link ModDataComponents#DISH}. Im Kreativ-Tab „Küche“ hinter den Gerichten, je Gericht eine.
+     */
+    public static final net.neoforged.neoforge.registries.DeferredItem<io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem> RECIPE_CARD =
+            ModItems.ITEMS.registerItem("recipe_card", io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem::new,
+                    () -> new net.minecraft.world.item.Item.Properties().stacksTo(16));
+
     /** Die Kochstelle als Block. */
     public static KitchenStationBlock block(Station station) {
         return switch (station) {

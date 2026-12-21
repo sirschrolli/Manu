@@ -90,8 +90,9 @@ final class AccessoryShowcase {
             // alle übrigen Teile ins Inventar: in der Schnellleiste und darüber
             int slot = 0;
             for (Accessory accessory : Accessory.values()) {
-                if (Set.of(Accessory.MOON_AMULET, Accessory.HEART_AMULET, Accessory.STRENGTH_RING, Accessory.VAMPIRE_RING,
-                        Accessory.QUICK_BRACELET, Accessory.THORN_BRACELET, Accessory.POWER_BELT).contains(accessory)) {
+                // (das Zubehör der 1.0 Beta 11 hat seine eigene Vorführung, „zubehoer11“ – ins Inventar passt nicht alles)
+                if (accessory.world() != null || Set.of(Accessory.MOON_AMULET, Accessory.HEART_AMULET, Accessory.STRENGTH_RING,
+                        Accessory.VAMPIRE_RING, Accessory.QUICK_BRACELET, Accessory.THORN_BRACELET, Accessory.POWER_BELT).contains(accessory)) {
                     continue;
                 }
                 if (slot == 4) {

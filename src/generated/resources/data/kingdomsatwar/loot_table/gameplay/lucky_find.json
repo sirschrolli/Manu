@@ -186,6 +186,142 @@
                   {
                     "type": "minecraft:item",
                     "name": "kingdomsatwar:vitality_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:meteor_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:meteor_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:hewer_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:fencer_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:hunter_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:ranger_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:cinder_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:ghast_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:magma_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:strider_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:shulker_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:ender_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:phasit_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:hover_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:dew_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:moth_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:rose_quartz_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:pixie_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:dusk_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:umbra_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:soul_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:nightsteel_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:sky_iron_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:void_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:comet_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:orbit_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:chaos_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:hourglass_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:rift_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:chronit_belt"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:coral_ring"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:nautilus_amulet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:pearl_bracelet"
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "name": "kingdomsatwar:crab_belt"
                   }
                 ],
                 "rolls": 1

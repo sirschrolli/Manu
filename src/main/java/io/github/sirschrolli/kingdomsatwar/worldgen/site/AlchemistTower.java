@@ -255,27 +255,31 @@ final class AlchemistTower {
                     }
                 }
             }
-            // die Bodenplatten über dem Schacht, darunter ein Absatz
+            // die Bodenplatten über dem Schacht
             this.b.set(1, -1, -2, Kit.s(io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONE_BRICKS.get()));
             this.b.set(1, -1, -3, Kit.s(io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STONE_BRICKS.get()));
-            this.b.set(1, -2, -2, Kit.s(Blocks.STONE_BRICKS));
             // der Schacht: je Stufe eine Säule Luft (die Stufe und darüber Platz für den Kopf), links die Stufensteine, rechts Mauer,
-            // darunter ein Tragstein; die Decke ist der Boden des Turms bzw. das Erdreich davor (dort bleibt die Wiese, wie sie ist)
+            // darunter ein Tragstein; die Decke ist der Boden des Turms bzw. das Erdreich davor (dort bleibt die Wiese, wie sie ist).
+            // Seit 1.0 Beta 11 beginnt die Treppe gleich unter der ersten Platte (vorher einen Block weiter nördlich hinter einem Absatz):
+            // So ist man schon tief genug, wenn man unter der Turmmauer hindurchgeht – vorher stieß man sich dort den Kopf und kam nicht
+            // weiter (die Begehbarkeitsprüfung der Bauwerke hat es gefunden). Vor jeder Stufe ist Platz bis über den Kopf dessen, der
+            // auf der Stufe davor steht.
             BlockState stepStone = io.github.sirschrolli.kingdomsatwar.registry.Secrets.STEP_STONE.get().defaultBlockState()
                     .setValue(io.github.sirschrolli.kingdomsatwar.block.secret.StepStoneBlock.FACING, Direction.EAST);
             for (int i = 0; i < 4; i++) {
                 int y = -2 - i;
-                int z = -3 - i;
-                int top = i == 0 ? -2 : Math.min(-2, y + 2);
+                int z = -2 - i;
+                int top = i <= 1 ? -2 : y + 3;
                 for (int h = y; h <= top; h++) {
                     this.b.set(1, h, z, Kit.s(Blocks.AIR));
                     this.b.set(0, h, z, h == y ? stepStone : Kit.s(Blocks.STONE_BRICKS));
                     this.b.set(2, h, z, Kit.s(Blocks.STONE_BRICKS));
                 }
                 this.b.set(1, y - 1, z, Kit.s(Blocks.STONE_BRICKS));
-                if (i == 1) {
-                    this.b.set(1, -1, z, Kit.s(Blocks.AIR));       // unter der Turmmauer: Platz für den Kopf
-                }
+            }
+            // der Durchgang in der Südwand des Gewölbes
+            for (int h = -5; h <= -3; h++) {
+                this.b.set(1, h, -6, Kit.s(Blocks.AIR));
             }
             // die Einrichtung
             Kit.chest(this.b, 3, -5, -10, Direction.WEST, io.github.sirschrolli.kingdomsatwar.loot.ModLootTables.SECRET_CACHE);

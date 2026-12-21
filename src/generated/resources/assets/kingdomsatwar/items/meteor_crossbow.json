@@ -1,0 +1,132 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:select",
+          "cases": [
+            {
+              "model": {
+                "type": "minecraft:model",
+                "model": "kingdomsatwar:item/meteor_crossbow_arrow"
+              },
+              "when": "gui"
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/relief/meteor_crossbow_arrow"
+          },
+          "property": "minecraft:display_context"
+        },
+        "when": "arrow"
+      },
+      {
+        "model": {
+          "type": "minecraft:select",
+          "cases": [
+            {
+              "model": {
+                "type": "minecraft:model",
+                "model": "kingdomsatwar:item/meteor_crossbow_firework"
+              },
+              "when": "gui"
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/relief/meteor_crossbow_firework"
+          },
+          "property": "minecraft:display_context"
+        },
+        "when": "rocket"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "on_false": {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "kingdomsatwar:item/meteor_crossbow"
+            },
+            "when": "gui"
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/relief/meteor_crossbow"
+        },
+        "property": "minecraft:display_context"
+      },
+      "on_true": {
+        "type": "minecraft:range_dispatch",
+        "entries": [
+          {
+            "model": {
+              "type": "minecraft:select",
+              "cases": [
+                {
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "kingdomsatwar:item/meteor_crossbow_pulling_1"
+                  },
+                  "when": "gui"
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "kingdomsatwar:item/relief/meteor_crossbow_pulling_1"
+              },
+              "property": "minecraft:display_context"
+            },
+            "threshold": 0.696
+          },
+          {
+            "model": {
+              "type": "minecraft:select",
+              "cases": [
+                {
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "kingdomsatwar:item/meteor_crossbow_pulling_2"
+                  },
+                  "when": "gui"
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "kingdomsatwar:item/relief/meteor_crossbow_pulling_2"
+              },
+              "property": "minecraft:display_context"
+            },
+            "threshold": 1.2
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:select",
+          "cases": [
+            {
+              "model": {
+                "type": "minecraft:model",
+                "model": "kingdomsatwar:item/meteor_crossbow_pulling_0"
+              },
+              "when": "gui"
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/relief/meteor_crossbow_pulling_0"
+          },
+          "property": "minecraft:display_context"
+        },
+        "property": "minecraft:crossbow/pull"
+      },
+      "property": "minecraft:using_item"
+    },
+    "property": "minecraft:charge_type"
+  }
+}

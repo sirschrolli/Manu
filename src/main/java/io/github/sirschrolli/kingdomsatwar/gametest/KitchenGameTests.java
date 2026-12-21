@@ -95,6 +95,8 @@ final class KitchenGameTests {
         var at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(x, 1.0, z));
         player.teleportTo(player.level(), at.x, at.y, at.z, Set.of(), 0.0f, 0.0f, true);
         player.getInventory().clearContent();
+        // seit 1.0 Beta 11 muss man Rezepte lernen – die Testköche können alles (die Rezepte selbst prüft kitchen_recipes)
+        io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.chef(player);
         return player;
     }
 

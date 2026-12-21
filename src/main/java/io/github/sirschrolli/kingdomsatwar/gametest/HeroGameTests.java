@@ -320,13 +320,15 @@ final class HeroGameTests {
     /**
      * Heldenstufen (seit dem großen Talentbaum, 3.8.0, bis 1000): steigende Schwellen, jede Stufe zu genau ihrer Erfahrung; der Weg bis
      * 1000 ist so lang wie bis 3.7 der bis 500 (20.913.566 Heldenerfahrung) – wer damals die Legende war (Stufe 100), steht jetzt auf
-     * 199, der Unsterbliche (200) auf 399. Ein Talentpunkt je Stufe (999 auf Stufe 1000), und der Baum fasst rund anderthalbmal so
+     * 199, der Unsterbliche (200) auf 399. Ein Talentpunkt je Stufe (seit 1.0 Beta 11 von Stufe 0 an: 1000 auf Stufe 1000 – Stufe n
+     * braucht so viel wie vorher Stufe n + 1, alte Helden behalten die Zahl ihrer Stufe), und der Baum fasst rund anderthalbmal so
      * viele – man muss wählen. Alte Helden behalten ihre Erfahrung und bekommen ihre Punkte zurück; ein Held mit Talentbaum wird genau
      * so geladen, wie er gespeichert wurde.
      */
     private static void levels(GameTestHelper helper) {
-        helper.assertValueEqual(HeroLevel.total(1), 0, "Stufe 1 ohne Erfahrung");
-        for (int level = 2; level <= HeroLevel.MAX_LEVEL; level++) {
+        // seit 1.0 Beta 11 von Stufe 0 an (beim Testen gewünscht)
+        helper.assertValueEqual(HeroLevel.total(0), 0, "Stufe 0 ohne Erfahrung");
+        for (int level = 1; level <= HeroLevel.MAX_LEVEL; level++) {
             int need = HeroLevel.total(level);
             helper.assertTrue(need > HeroLevel.total(level - 1), "Schwelle zu Heldenstufe " + level + " steigt nicht");
             helper.assertValueEqual(HeroLevel.levelFor(need), level, "Heldenstufe zur Schwelle " + need);
@@ -335,22 +337,25 @@ final class HeroGameTests {
         helper.assertValueEqual(HeroLevel.levelFor(Integer.MAX_VALUE / 2), HeroLevel.MAX_LEVEL, "höchste Heldenstufe");
         helper.assertValueEqual(HeroLevel.MAX_LEVEL, 1000, "höchste Heldenstufe (seit 3.8.0)");
         helper.assertValueEqual(HeroLevel.totalBefore(HeroLevel.MAX_LEVEL), 20_913_566, "Heldenerfahrung für Stufe 1000 bis 1.0 Beta 2");
-        // seit 1.0 Beta 3: je Stufe 100 mehr, alles anderthalbmal so viel – die erste Stufe kommt nicht mehr von selbst
-        helper.assertValueEqual(HeroLevel.total(HeroLevel.MAX_LEVEL), 31_520_199, "Heldenerfahrung für Stufe 1000 (seit 1.0 Beta 3)");
-        helper.assertValueEqual(HeroLevel.total(2), 170, "Heldenerfahrung für Stufe 2");
-        helper.assertTrue(HeroLevel.total(2) > HeroLevel.NEW_BIOME * 5 && HeroLevel.total(10) > 3_500 && HeroLevel.total(10) < 3_700,
-                "die ersten Stufen: " + HeroLevel.total(2) + " / " + HeroLevel.total(10));
+        // seit 1.0 Beta 3: je Stufe 100 mehr, alles anderthalbmal so viel – die erste Stufe kommt nicht mehr von selbst; seit 1.0 Beta 11
+        // braucht Stufe n so viel wie vorher Stufe n + 1
+        helper.assertValueEqual(HeroLevel.totalV6(HeroLevel.MAX_LEVEL), 31_520_199, "Heldenerfahrung für Stufe 1000 (1.0 Beta 3 bis 10)");
+        helper.assertValueEqual(HeroLevel.total(HeroLevel.MAX_LEVEL - 1), 31_520_199, "Heldenerfahrung für Stufe 999 (seit 1.0 Beta 11)");
+        helper.assertTrue(HeroLevel.total(HeroLevel.MAX_LEVEL) > 31_520_199 + 50_000, "Stufe 1000 ist nicht teurer: " + HeroLevel.total(HeroLevel.MAX_LEVEL));
+        helper.assertValueEqual(HeroLevel.total(1), 170, "Heldenerfahrung für Stufe 1");
+        helper.assertTrue(HeroLevel.total(1) > HeroLevel.NEW_BIOME * 5 && HeroLevel.total(9) > 3_500 && HeroLevel.total(9) < 3_700,
+                "die ersten Stufen: " + HeroLevel.total(1) + " / " + HeroLevel.total(9));
         for (int level = 2; level <= HeroLevel.MAX_LEVEL; level += 37) {
             int before = HeroLevel.totalBefore(level);
-            helper.assertTrue(HeroLevel.total(level) >= before * 3 / 2 + 140, "Stufe " + level + " ist nicht teurer geworden");
-            helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.steeper(before)), level, "umgerechnet bleibt Stufe " + level);
+            helper.assertTrue(HeroLevel.totalV6(level) >= before * 3 / 2 + 140, "Stufe " + level + " ist nicht teurer geworden");
+            helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.zeroBased(HeroLevel.steeper(before))), level, "umgerechnet bleibt Stufe " + level);
         }
-        helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.steeper(1_171_566)), 199, "die alte Legende (100) nach 3.8.0");
-        helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.steeper(4_307_066)), 399, "der alte Unsterbliche (200) nach 3.8.0");
+        helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.zeroBased(HeroLevel.steeper(1_171_566))), 199, "die alte Legende (100) nach 3.8.0");
+        helper.assertValueEqual(HeroLevel.levelFor(HeroLevel.zeroBased(HeroLevel.steeper(4_307_066))), 399, "der alte Unsterbliche (200) nach 3.8.0");
         helper.assertTrue(HeroLevel.total(101) - HeroLevel.total(100) > 3_000, "eine Stufe um 100 ist zu schnell erreicht");
-        // ein Punkt je Stufe
-        helper.assertTrue(HeroLevel.pointsFor(1) == 0 && HeroLevel.pointsFor(2) == 1 && HeroLevel.pointsFor(40) == 39
-                && HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) == 999, "Talentpunkte je Stufe");
+        // ein Punkt je Stufe (seit 1.0 Beta 11 von Stufe 0 an)
+        helper.assertTrue(HeroLevel.pointsFor(0) == 0 && HeroLevel.pointsFor(1) == 1 && HeroLevel.pointsFor(40) == 40
+                && HeroLevel.pointsFor(HeroLevel.MAX_LEVEL) == 1000, "Talentpunkte je Stufe");
         HeroLevel.Hero hero = new HeroLevel.Hero(HeroLevel.total(40), List.of(2, 1), 0);
         helper.assertValueEqual(hero.skills().size(), io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.values().length, "Knoten werden aufgefüllt");
         helper.assertValueEqual(hero.unspent(), HeroLevel.pointsFor(40) - 3, "freie Talentpunkte auf Stufe 40");
@@ -368,7 +373,7 @@ final class HeroGameTests {
         legacyTag.putInt("experience", 3240);
         legacyTag.putInt("discoveries", 4);
         HeroLevel.Hero legacy = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, legacyTag).getOrThrow();
-        helper.assertValueEqual(legacy.experience(), HeroLevel.steeper(HeroLevel.stretch(HeroLevel.migrate(3240))),
+        helper.assertValueEqual(legacy.experience(), HeroLevel.zeroBased(HeroLevel.steeper(HeroLevel.stretch(HeroLevel.migrate(3240)))),
                 "alter Held: Erfahrung auf die Kurve umgerechnet");
         helper.assertValueEqual(legacy.discoveries(), 4, "alter Held: Entdeckungen");
         net.minecraft.nbt.Tag saved = HeroLevel.Hero.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, legacy).getOrThrow();
@@ -385,8 +390,8 @@ final class HeroGameTests {
         }
         oldTag.put("skills", skillTag);
         HeroLevel.Hero oldHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, oldTag).getOrThrow();
-        helper.assertTrue(oldHero.experience() == HeroLevel.steeper(1_171_566) && oldHero.level() == 199 && oldHero.spent() == 0
-                && oldHero.discoveries() == 9 && oldHero.unspent() == 198, "Held von 3.7 nach dem Laden: " + oldHero);
+        helper.assertTrue(oldHero.experience() == HeroLevel.zeroBased(HeroLevel.steeper(1_171_566)) && oldHero.level() == 199 && oldHero.spent() == 0
+                && oldHero.discoveries() == 9 && oldHero.unspent() == 199, "Held von 3.7 nach dem Laden: " + oldHero);
         // seit 3.6.2: frei verteilte Talentpunkte von vor dem Talentbaum kommen beim Laden zurück
         net.minecraft.nbt.CompoundTag freeTag = new net.minecraft.nbt.CompoundTag();
         freeTag.putInt("experience", 1_171_566);
@@ -415,7 +420,7 @@ final class HeroGameTests {
         greatTag.put("skills", greatSkills);
         HeroLevel.Hero greatHero = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, greatTag).getOrThrow();
         helper.assertTrue(greatHero.experience() == HeroLevel.total(300) && greatHero.level() == 300 && greatHero.spent() == 0
-                && greatHero.discoveries() == 7 && greatHero.unspent() == 299, "Held aus dem großen Baum nach dem Laden: " + greatHero);
+                && greatHero.discoveries() == 7 && greatHero.unspent() == 300, "Held aus dem großen Baum nach dem Laden: " + greatHero);
         // ein Held von 1.0 Beta 2 (Fassung 5): dieselbe Stufe und derselbe Anteil des Wegs auf der steileren Kurve, die Punkte bleiben
         int halfway = HeroLevel.totalBefore(120) + (HeroLevel.totalBefore(121) - HeroLevel.totalBefore(120)) / 2;
         HeroLevel.Hero betaHero = HeroLevel.Hero.withTalents(halfway, List.of(12, 3), 9).with(io.github.sirschrolli.kingdomsatwar.hero.HeroSkill.CRITICAL, 2);
@@ -425,7 +430,7 @@ final class HeroGameTests {
         HeroLevel.Hero betaLoaded = HeroLevel.Hero.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, betaTag).getOrThrow();
         float betaProgress = HeroLevel.progress(betaLoaded.experience());
         helper.assertTrue(betaLoaded.level() == 120 && betaLoaded.skills().equals(betaHero.skills()) && betaLoaded.discoveries() == 9
-                && betaLoaded.experience() == HeroLevel.steeper(halfway) && betaProgress > 0.45f && betaProgress < 0.55f,
+                && betaLoaded.experience() == HeroLevel.zeroBased(HeroLevel.steeper(halfway)) && betaProgress > 0.45f && betaProgress < 0.55f,
                 "Held von 1.0 Beta 2 nach dem Laden: " + betaLoaded + " (" + betaProgress + ")");
         helper.succeed();
     }
@@ -452,7 +457,7 @@ final class HeroGameTests {
             helper.assertTrue(!HeroLevel.spend(player, HeroLevel.Talent.STRENGTH), "Punkt ohne Heldenstufe");
             HeroLevel.award(player, HeroLevel.total(20));
             helper.assertValueEqual(HeroLevel.of(player).level(), 20, "Heldenstufe nach der Erfahrung");
-            helper.assertValueEqual(HeroLevel.of(player).unspent(), 19, "Talentpunkte auf Stufe 20");
+            helper.assertValueEqual(HeroLevel.of(player).unspent(), 20, "Talentpunkte auf Stufe 20 (seit 1.0 Beta 11 einer je Stufe ab 0)");
             helper.assertValueEqual(player.totalExperience, vanilla, "die Minecraft-Erfahrung darf sich nicht ändern");
             // die Stufe allein bringt nichts mehr (bis 3.7: die Heldenkraft)
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage) < 1.0e-6
@@ -596,13 +601,13 @@ final class HeroGameTests {
     private static void settle(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         try {
-            // mehr verteilte Punkte, als die Stufe hergibt: Stufe 30 hat 29 Punkte
-            int xp = HeroLevel.total(30) + 100;
-            helper.assertValueEqual(HeroLevel.pointsFor(30), 29, "Talentpunkte auf Stufe 30");
+            // mehr verteilte Punkte, als die Stufe hergibt: Stufe 29 hat 29 Punkte (seit 1.0 Beta 11 einer je Stufe ab 0)
+            int xp = HeroLevel.total(29) + 100;
+            helper.assertValueEqual(HeroLevel.pointsFor(29), 29, "Talentpunkte auf Stufe 29");
             // (seit 3.9.0 erst der Stamm des Kampfes, dann Stärke und Lebenskraft: 3 + 20 + 7 = 30)
             HeroLevel.set(player, new HeroLevel.Hero(xp, List.of(), 4).withTrunk(HeroSkill.Arm.COMBAT).with(HeroSkill.STRENGTH, 20)
                     .with(HeroSkill.VITALITY, 7));
-            helper.assertValueEqual(HeroLevel.of(player).level(), 30, "Stufe mit " + xp + " Heldenerfahrung");
+            helper.assertValueEqual(HeroLevel.of(player).level(), 29, "Stufe mit " + xp + " Heldenerfahrung");
             helper.assertTrue(HeroLevel.settle(player), "zu viele verteilte Punkte werden nicht zurückgegeben");
             HeroLevel.Hero hero = HeroLevel.of(player);
             helper.assertTrue(hero.spent() == 0 && hero.experience() == xp && hero.discoveries() == 4 && hero.unspent() == 29,
@@ -711,7 +716,7 @@ final class HeroGameTests {
                     .withSuppressedOutput();
             run(helper, source, "kaw hero level 40");
             helper.assertValueEqual(HeroLevel.of(player).level(), 40, "Heldenstufe nach /kaw hero level 40");
-            helper.assertValueEqual(HeroLevel.of(player).unspent(), 39, "Talentpunkte nach /kaw hero level 40");
+            helper.assertValueEqual(HeroLevel.of(player).unspent(), 40, "Talentpunkte nach /kaw hero level 40");
             run(helper, source, "kaw hero level 1000");
             helper.assertValueEqual(HeroLevel.of(player).level(), HeroLevel.MAX_LEVEL, "Heldenstufe nach /kaw hero level 1000");
             run(helper, source, "kaw hero level 40");
@@ -883,7 +888,8 @@ final class HeroGameTests {
             helper.assertTrue(shown.equals("[47] test-hero-fame"), "Name über dem Kopf: " + shown);
             helper.assertValueEqual(player.getName().getString(), "test-hero-fame", "Der Name selbst");
             net.minecraft.network.chat.Component tab = player.getTabListDisplayName();
-            helper.assertTrue(tab != null && tab.getString().equals("[47] test-hero-fame"), "Spielerliste: " + (tab == null ? "–" : tab.getString()));
+            // seit 1.0 Beta 11 steht dahinter der Todeszähler
+            helper.assertTrue(tab != null && tab.getString().equals("[47] test-hero-fame  ☠ 0"), "Spielerliste: " + (tab == null ? "–" : tab.getString()));
             // die Zahl in Gold
             int[] color = {-1};
             player.getDisplayName().visit((style, text) -> {

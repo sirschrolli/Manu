@@ -191,7 +191,8 @@ public final class Cooking {
 
     /** Öffnet die Küche der Kochstelle. */
     public static void open(ServerPlayer player, BlockPos pos, Station station) {
-        ModNetwork.send(player, new KitchenOpenPayload(pos.immutable(), station.ordinal()));
+        ModNetwork.send(player, new KitchenOpenPayload(pos.immutable(), station.ordinal(),
+                java.util.List.copyOf(KitchenRecipes.known(player.level().getServer())), player.isCreative()));
     }
 
     /** Kocht gerade jemand an der Kochstelle bei {@code pos}? */
@@ -214,6 +215,11 @@ public final class Cooking {
     public static int request(ServerPlayer player, BlockPos pos, String dishId, List<String> fishIds) {
         Dish dish = Dishes.byId(dishId);
         if (dish == null || !atStation(player, pos, dish)) {
+            return -1;
+        }
+        // seit 1.0 Beta 11: nur, was man auf dieser Welt gelernt hat (Rezeptkarten), oder die Grundgerichte
+        if (!KitchenRecipes.mayCook(player, dish)) {
+            player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.unknown").withStyle(ChatFormatting.RED));
             return -1;
         }
         List<Item> choice = new ArrayList<>();

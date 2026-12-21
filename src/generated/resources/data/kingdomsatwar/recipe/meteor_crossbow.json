@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:blaze_rod",
+    "M": "kingdomsatwar:meteoric_iron_ingot",
+    "S": "minecraft:string",
+    "T": "minecraft:tripwire_hook"
+  },
+  "pattern": [
+    "BMB",
+    "STS",
+    " M "
+  ],
+  "result": {
+    "id": "kingdomsatwar:meteor_crossbow"
+  }
+}

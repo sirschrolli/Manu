@@ -46,7 +46,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>Der Spieler ist 0,6 breit und 1,8 hoch, steigt von selbst 0,6 hinauf, springt 1,25 hoch (wenn über seinem Kopf Platz
  * ist), klettert an Leitern und Ranken, schwimmt, öffnet Holztüren, Zauntore und Falltüren (eiserne nur, wenn ein Knopf,
- * Hebel oder eine Druckplatte daneben sitzt) und meidet Lava, Feuer und Kakteen. Er steht auf Blockmitten und Blockgrenzen:
+ * Hebel oder eine Druckplatte daneben sitzt) und meidet Lava, Feuer und Kakteen. Geheimgänge findet er (seit 1.0 Beta 11): was
+ * ein verborgener Schalter im Bauwerk bewegt, steht für ihn offen – Geheimsteine, drehende Regale, ausgefahrene Stufen. Er steht auf Blockmitten und Blockgrenzen:
  * In der Mitte passt er durch eine Tür, auf der Grenze zur nächsten Stufe steht er schon auf deren niedriger Hälfte. Er
  * beginnt draußen rings um das Bauwerk (bei schwebenden Bauwerken auf ihren freien Flächen).
  *
@@ -83,6 +84,8 @@ public final class WalkAudit {
     private final int cellsZ;
     private final Long2ObjectOpenHashMap<AABB[]> shapes = new Long2ObjectOpenHashMap<>();
     private final LongOpenHashSet hazards = new LongOpenHashSet();
+    /** Die geheimen Mechanismen, die ein Schalter im Bauwerk bewegt: für ihn stehen sie offen. */
+    private final LongOpenHashSet secrets = new LongOpenHashSet();
 
     private WalkAudit(ServerLevel level, BoundingBox box) {
         this.level = level;
@@ -100,6 +103,15 @@ public final class WalkAudit {
             }
         }
         this.maxY = Math.min(level.getMaxY(), top);
+        // die verborgenen Schalter und was sie bewegen
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX() - MARGIN, this.minY, box.minZ() - MARGIN, box.maxX() + MARGIN,
+                Math.min(this.maxY, box.maxY() + 2), box.maxZ() + MARGIN)) {
+            if (level.getBlockState(pos).getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.secret.SecretSwitchBlock) {
+                for (BlockPos mechanism : io.github.sirschrolli.kingdomsatwar.block.secret.SecretMechanisms.find(level, pos)) {
+                    this.secrets.add(mechanism.asLong());
+                }
+            }
+        }
     }
 
     /** Prüft das Bauwerk in {@code box}; {@code where} beschreibt eine Stelle für die Meldung. */
@@ -893,7 +905,10 @@ public final class WalkAudit {
             // (ein Fell über einer Falltür: wer es hebt, findet sie)
             result = NONE;
         } else {
-            VoxelShape shape = state.getCollisionShape(this.level, pos, CollisionContext.empty());
+            VoxelShape shape = this.secretShape(state, pos);
+            if (shape == null) {
+                shape = state.getCollisionShape(this.level, pos, CollisionContext.empty());
+            }
             if (shape.isEmpty()) {
                 result = NONE;
             } else {
@@ -906,6 +921,36 @@ public final class WalkAudit {
         }
         this.shapes.put(k, result);
         return result;
+    }
+
+    /**
+     * Die Gestalt eines geheimen Mechanismus, wie sie nach dem Schalterzug ist (oder {@code null}, wenn hier keiner wirkt): ein
+     * Geheimstein oder ein drehendes Regal steht offen; vor einem Stufenstein ist eine Stufe herausgefahren.
+     */
+    private @org.jspecify.annotations.Nullable VoxelShape secretShape(BlockState state, BlockPos pos) {
+        if (this.secrets.isEmpty()) {
+            return null;
+        }
+        if (this.secrets.contains(pos.asLong()) && state.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.secret.SecretMechanism
+                && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN)) {
+            return state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN, true)
+                    .getCollisionShape(this.level, pos, CollisionContext.empty());
+        }
+        if (!state.canBeReplaced()) {
+            return null;
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos stone = pos.relative(side);
+            BlockState there = this.level.getBlockState(stone);
+            if (this.secrets.contains(stone.asLong()) && there.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.secret.StepStoneBlock
+                    && there.getValue(io.github.sirschrolli.kingdomsatwar.block.secret.StepStoneBlock.FACING) == side.getOpposite()) {
+                Direction facing = side.getOpposite();
+                return io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STEP.get().defaultBlockState()
+                        .setValue(StairBlock.FACING, io.github.sirschrolli.kingdomsatwar.block.secret.StepStoneBlock.climb(this.level, stone, facing))
+                        .setValue(StairBlock.HALF, Half.BOTTOM).getCollisionShape(this.level, pos, CollisionContext.empty());
+            }
+        }
+        return null;
     }
 
     private boolean opens(BlockState state, BlockPos pos) {

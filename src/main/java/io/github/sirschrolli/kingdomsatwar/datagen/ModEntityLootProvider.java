@@ -525,7 +525,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // beim ersten Sieg); der Herzkristall nur selten; Feenstaub, Mottenseide und ein wenig Gold; ihre
         // Mondfalter verglimmen ohne Beute
         EntityType<?> noctua = ModEntities.MOTH_QUEEN.get();
-        this.add(noctua, signature(LootTable.lootTable(), noctua, io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_ELYTRA.get())
+        this.add(noctua, jewel(signature(LootTable.lootTable(), noctua, io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_ELYTRA.get()),
+                io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MOTH_QUEEN_BRACELET)
                 .withPool(hearts(1))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_DUST.get(), 2, 4))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.MOTH_SILK.get(), 1, 2))
@@ -544,7 +545,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // (auch beim ersten Sieg); der Herzkristall nur selten; sonst nur Werkstoff der Rüstung,
         // maßvoll (Aquamarin für etwa ein Teil, manchmal eine Perle); ihre Tinte hinterlässt nichts
         EntityType<?> witch = ModEntities.SEA_WITCH.get();
-        this.add(witch, signature(LootTable.lootTable(), witch, io.github.sirschrolli.kingdomsatwar.registry.SeaWitch.WITCH_STAFF.get())
+        this.add(witch, jewel(signature(LootTable.lootTable(), witch, io.github.sirschrolli.kingdomsatwar.registry.SeaWitch.WITCH_STAFF.get()),
+                io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SEA_WITCH_BRACELET)
                 .withPool(hearts(1))
                 .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE.get(), 3, 5))
                 .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.PEARL.get(), 0, 1)));
@@ -552,7 +554,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // selten (auch beim ersten Sieg); der Herzkristall nur selten; sonst nur Werkstoff der
         // Rüstung, maßvoll (Dämmerquarz für etwa ein Teil); seine Irrlichter hinterlassen nichts
         EntityType<?> shepherd = ModEntities.SOUL_SHEPHERD.get();
-        this.add(shepherd, signature(LootTable.lootTable(), shepherd, io.github.sirschrolli.kingdomsatwar.registry.SoulShepherd.CROOK.get())
+        this.add(shepherd, jewel(signature(LootTable.lootTable(), shepherd, io.github.sirschrolli.kingdomsatwar.registry.SoulShepherd.CROOK.get()),
+                io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SHEPHERD_RING)
                 .withPool(hearts(1))
                 .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.DUSK_QUARTZ.get(), 2, 4)));
         // die Sternenweberin (0.99, mit Himmelseisen neu zu wecken) – ihre Rüstung ist die Sternenwandlerrüstung: der
@@ -560,7 +563,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // der Rüstung, maßvoll (Himmelseisen für etwa ein Teil, manchmal ein Leerensplitter); ihre Brut, ihre Netzballen und
         // Pfeile hinterlassen nichts
         EntityType<?> weaver = ModEntities.STAR_WEAVER.get();
-        this.add(weaver, signature(LootTable.lootTable(), weaver, io.github.sirschrolli.kingdomsatwar.registry.StarWeaver.STAR_BOW.get())
+        this.add(weaver, jewel(signature(LootTable.lootTable(), weaver, io.github.sirschrolli.kingdomsatwar.registry.StarWeaver.STAR_BOW.get()),
+                io.github.sirschrolli.kingdomsatwar.accessory.Accessory.STAR_WEAVER_BRACELET)
                 .withPool(hearts(1))
                 .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.VoidGear.SKY_IRON_INGOT.get(), 3, 5))
                 .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_SHARD.get(), 0, 1)));
@@ -568,14 +572,16 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // (auch beim ersten Sieg); der Herzkristall nur selten; sonst nur Werkstoff der Rüstung,
         // maßvoll (Chronit für etwa ein Teil); seine Zahnräder und das Pendel hinterlassen nichts
         EntityType<?> warden = ModEntities.HOUR_WARDEN.get();
-        this.add(warden, signature(LootTable.lootTable(), warden, io.github.sirschrolli.kingdomsatwar.registry.ClockTower.MINUTE_HAND.get())
+        this.add(warden, jewel(signature(LootTable.lootTable(), warden, io.github.sirschrolli.kingdomsatwar.registry.ClockTower.MINUTE_HAND.get()),
+                io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HOUR_WARDEN_BELT)
                 .withPool(hearts(1))
                 .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.AbyssGear.CHRONIT.get(), 3, 5)));
         // Malleus, der Glutschmied (ein Netheritbarren facht den Amboss wieder an): der Glutspeer selten (auch beim ersten
         // Sieg); der Herzkristall nur selten; Glutklumpen, ein wenig Gold und selten Netheritschrott; seine
         // Glutklumpen zerplatzen ohne Beute
         EntityType<?> malleus = ModEntities.GLUTSCHMIED.get();
-        this.add(malleus, signature(LootTable.lootTable(), malleus, io.github.sirschrolli.kingdomsatwar.registry.ForgeBlocks.GLUT_SPEAR.get())
+        this.add(malleus, jewel(signature(LootTable.lootTable(), malleus, io.github.sirschrolli.kingdomsatwar.registry.ForgeBlocks.GLUT_SPEAR.get()),
+                io.github.sirschrolli.kingdomsatwar.accessory.Accessory.GLUTSMITH_BRACELET)
                 .withPool(hearts(1))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ForgeBlocks.MOLTEN_GLOB.get(), 1, 2))
                 .withPool(rare(net.minecraft.world.item.Items.NETHERITE_SCRAP, 0.15f, 0.03f))
@@ -593,7 +599,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // Sieg); der Herzkristall nur selten; sonst nur Phasit – der Werkstoff der Rüstung der Leerwandler – in maßvoller Menge;
         // seine Trugbilder zerfallen ohne Beute
         EntityType<?> phasmor = ModEntities.PHASMOR.get();
-        this.add(phasmor, signature(LootTable.lootTable(), phasmor, io.github.sirschrolli.kingdomsatwar.registry.PhaseSanctuary.PHASE_BLADE.get())
+        this.add(phasmor, jewel(signature(LootTable.lootTable(), phasmor, io.github.sirschrolli.kingdomsatwar.registry.PhaseSanctuary.PHASE_BLADE.get()),
+                io.github.sirschrolli.kingdomsatwar.accessory.Accessory.PHASMOR_RING)
                 .withPool(hearts(1))
                 .withPool(material(io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.PHASIT.get(), 2, 4)));
         // Sordin, der Kantor der Stille (ein Hallkristall weckt das Orgelpult neu): die Stimmgabel selten (auch beim ersten Sieg);
@@ -605,8 +612,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // Kuno von Rabenfels, der Raubritter (ein schwarzes Banner am leeren Pfahl ruft ihn zurück): der Morgenstern selten (auch
         // beim ersten Sieg); der Herzkristall nur selten; sonst ein wenig Raubgut – Stahl, etwas Gold und wenige Münzen
         EntityType<?> robberKnight = ModEntities.ROBBER_KNIGHT.get();
-        this.add(robberKnight, signature(LootTable.lootTable(), robberKnight,
-                io.github.sirschrolli.kingdomsatwar.registry.CastleGear.MORNING_STAR.get())
+        this.add(robberKnight, jewel(signature(LootTable.lootTable(), robberKnight,
+                io.github.sirschrolli.kingdomsatwar.registry.CastleGear.MORNING_STAR.get()), io.github.sirschrolli.kingdomsatwar.accessory.Accessory.RAVEN_SIGNET)
                 .withPool(hearts(1))
                 .withPool(drop(ModItems.STEEL_INGOT.get(), 1, 3))
                 .withPool(drop(net.minecraft.world.item.Items.GOLD_INGOT, 1, 2))
@@ -1040,6 +1047,14 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
     /** Das Sonderstück eines Bosses, der mehrfach kommt: bei jedem Sieg selten – auch beim ersten (seit 1.1.5). */
     private static LootTable.Builder signature(LootTable.Builder table, EntityType<?> boss, ItemLike item) {
         return table.withPool(chance(item, RARE));
+    }
+
+    /**
+     * Seit 1.0 Beta 11: das Zubehör, das dieser Boss trägt – so selten wie sein Sonderstück (bei jedem Sieg, auch beim ersten), siehe
+     * {@link io.github.sirschrolli.kingdomsatwar.accessory.AccessoryOrigin#BOSS}.
+     */
+    private static LootTable.Builder jewel(LootTable.Builder table, io.github.sirschrolli.kingdomsatwar.accessory.Accessory accessory) {
+        return table.withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(accessory), RARE));
     }
 
     /** Ein Stück mit dieser Wahrscheinlichkeit, ohne Plünderung. */

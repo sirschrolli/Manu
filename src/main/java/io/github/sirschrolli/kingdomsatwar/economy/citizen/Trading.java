@@ -131,6 +131,15 @@ public final class Trading {
                 list.add(Offer.buy(ModItems.CABBAGE_SEEDS.get(), 4, 5));
                 list.add(Offer.buy(Items.NAME_TAG, 1, 40));
                 list.add(Offer.buy(Items.SADDLE, 1, 60));
+                // seit 1.0 Beta 11: Schmuck, den es nur hier gibt – teuer
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(
+                        io.github.sirschrolli.kingdomsatwar.accessory.Accessory.JADE_RING), 1, 160));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(
+                        io.github.sirschrolli.kingdomsatwar.accessory.Accessory.AMBER_AMULET), 1, 150));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(
+                        io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SILVER_BRACELET), 1, 140));
+                list.add(Offer.buy(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(
+                        io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MERCHANT_BELT), 1, 180));
             }
             case INNKEEPER -> {
                 list.add(Offer.buy(ModItems.BREAD_ROLL.get(), 4, 4));
@@ -180,6 +189,31 @@ public final class Trading {
                 list.add(Offer.sell(Items.DYE.red(), 4, 4));
             }
             default -> {
+            }
+        }
+        return list;
+    }
+
+    /** Seit 1.0 Beta 11: Kennung der Angebote „Rezeptkarte“ (dahinter die Kennung des Gerichts). */
+    public static final String RECIPE_OFFER = "recipe:";
+
+    /**
+     * Seit 1.0 Beta 11: Rezeptkarten zu kaufen – für jedes Gericht der Welt {@code home}, das man auf dieser Welt noch nicht kann
+     * (zu {@code homePrice}), und von jeder Welt in {@code away} das erste noch unbekannte (zu {@code awayPrice}). Die Grundgerichte
+     * und die Legenden gibt es nicht zu kaufen.
+     */
+    public static List<Offer> recipeOffers(net.minecraft.server.MinecraftServer server, io.github.sirschrolli.kingdomsatwar.kitchen.Dish.@Nullable World home,
+            List<io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World> away, int homePrice, int awayPrice) {
+        List<Offer> list = new ArrayList<>();
+        java.util.Set<io.github.sirschrolli.kingdomsatwar.kitchen.Dish.World> shown = new java.util.HashSet<>();
+        for (io.github.sirschrolli.kingdomsatwar.kitchen.Dish dish : io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.all()) {
+            if (io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.knows(server, dish)) {
+                continue;
+            }
+            if (dish.world() == home) {
+                list.add(Offer.special(RECIPE_OFFER + dish.id(), io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem.of(dish), homePrice));
+            } else if (away.contains(dish.world()) && shown.add(dish.world())) {
+                list.add(Offer.special(RECIPE_OFFER + dish.id(), io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem.of(dish), awayPrice));
             }
         }
         return list;
@@ -428,6 +462,11 @@ public final class Trading {
     private static ItemStack special(ServerPlayer player, LivingEntity trader, String id) {
         ServerLevel level = player.level();
         ServerLevel overworld = level.getServer().overworld();
+        if (id.startsWith(RECIPE_OFFER)) {
+            // seit 1.0 Beta 11: eine Rezeptkarte
+            io.github.sirschrolli.kingdomsatwar.kitchen.Dish dish = io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.byId(id.substring(RECIPE_OFFER.length()));
+            return dish == null ? ItemStack.EMPTY : io.github.sirschrolli.kingdomsatwar.kitchen.RecipeCardItem.of(dish);
+        }
         if (id.equals(io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity.RUMOR_MAP)) {
             // seit 3.2.6: die Reisenden der Herberge zeichnen den Ort, von dem sie erzählt haben, mit einem roten X auf eine Karte
             if (!(trader instanceof io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity traveler) || traveler.newsTarget() == null

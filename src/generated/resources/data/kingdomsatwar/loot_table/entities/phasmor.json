@@ -16,6 +16,19 @@
     },
     {
       "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:phasmor_ring"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
         "type": "minecraft:killed_by_player"
       },
       "entries": [

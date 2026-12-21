@@ -1070,6 +1070,19 @@ final class DeepDungeon {
             this.b.set(0, 1, 3, Blocks.AIR.defaultBlockState());
             this.b.set(0, 2, 3, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
             this.door(0, 0, 3, Blocks.IRON_DOOR, Direction.NORTH, true);
+            // (seit 1.0 Beta 11) liegt das Gelände vor der Tür tiefer als der Boden des Turms, führen Stufen hinauf – sonst müsste man
+            // springen; darunter bis auf festen Grund gemauert
+            int step = -1;
+            for (int z = 4; z <= 9 && step > -8; z++) {
+                if (VillageBuilder.isSolidGround(this.b.get(0, step, z))) {
+                    break;
+                }
+                this.b.set(0, step, z, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM));
+                for (int y = step - 1; y > step - 9 && !VillageBuilder.isSolidGround(this.b.get(0, y, z)); y--) {
+                    this.b.set(0, y, z, this.wall(0, 0, y, z));
+                }
+                step--;
+            }
             // vergitterte Schlitze, je zwei übereinander
             for (int[] w : new int[][] {{0, -3}, {3, 0}, {-3, 0}, {3, -1}, {-3, 1}}) {
                 for (int y = 3; y <= 4; y++) {

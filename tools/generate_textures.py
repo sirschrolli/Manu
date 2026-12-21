@@ -84,6 +84,7 @@ import potion_icons  # noqa: E402
 import backpack_textures  # noqa: E402
 import end_textures  # noqa: E402
 import accessory_textures  # noqa: E402
+import jewelry_textures  # noqa: E402
 import pixelart as pa  # noqa: E402
 import region_blocks  # noqa: E402
 import seal_textures  # noqa: E402
@@ -421,6 +422,7 @@ def build_all() -> dict[str, Image.Image]:
     backpack_textures.build(put)
     end_textures.build(put)
     accessory_textures.build(put)
+    jewelry_textures.build(put)       # mehr Zubehör, Meteorarmbrust, Rezeptkarte (1.0 Beta 11)
     crops.build(put)
     shadow_textures.build(put)
     shadow_gear_textures.build(put)

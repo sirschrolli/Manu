@@ -113,39 +113,50 @@ final class BossLootGameTests {
     private record Boss(EntityType<?> type, List<Item> signature, List<Item> rare, Item crystal, int crystals, List<Item> firstOnly,
             int maxCoins, @Nullable List<Material> armor) {}
 
+    /** Das Zubehörteil eines Bosses (seit 1.0 Beta 11: selten, wie ein Sonderstück). */
+    private static List<Item> jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory accessory) {
+        return List.of(io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.get(accessory));
+    }
+
     private static List<Boss> bosses() {
         Item heart = ModItems.HEART_CRYSTAL.get();
         java.util.ArrayList<Boss> list = new java.util.ArrayList<>(List.of(
                 new Boss(ModEntities.STONE_KEEPER.get(), List.of(FaeGear.KEEPER_MAUL.get()), List.of(), heart, 1, List.of(), 0,
                         List.of(new Material(FaeBlocks.MOONSTONE.get(), 3, 5), new Material(FaeBlocks.FAE_DUST.get(), 1, 2))),
-                new Boss(ModEntities.SEA_WITCH.get(), List.of(SeaWitch.WITCH_STAFF.get()), List.of(), heart, 1, List.of(), 0,
+                new Boss(ModEntities.SEA_WITCH.get(), List.of(SeaWitch.WITCH_STAFF.get()),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SEA_WITCH_BRACELET), heart, 1, List.of(), 0,
                         List.of(new Material(SeaGear.AQUAMARINE.get(), 3, 5), new Material(SeaBlocks.PEARL.get(), 0, 1))),
-                new Boss(ModEntities.SOUL_SHEPHERD.get(), List.of(SoulShepherd.CROOK.get()), List.of(), heart, 1, List.of(), 0,
+                new Boss(ModEntities.SOUL_SHEPHERD.get(), List.of(SoulShepherd.CROOK.get()),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SHEPHERD_RING), heart, 1, List.of(), 0,
                         List.of(new Material(ShadowGear.DUSK_QUARTZ.get(), 2, 4))),
-                new Boss(ModEntities.STAR_WEAVER.get(), List.of(StarWeaver.STAR_BOW.get()), List.of(), heart, 1, List.of(), 0,
+                new Boss(ModEntities.STAR_WEAVER.get(), List.of(StarWeaver.STAR_BOW.get()),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.STAR_WEAVER_BRACELET), heart, 1, List.of(), 0,
                         List.of(new Material(VoidGear.SKY_IRON_INGOT.get(), 3, 5), new Material(VoidBlocks.VOID_SHARD.get(), 0, 1))),
-                new Boss(ModEntities.HOUR_WARDEN.get(), List.of(ClockTower.MINUTE_HAND.get()), List.of(), heart, 1, List.of(), 0,
+                new Boss(ModEntities.HOUR_WARDEN.get(), List.of(ClockTower.MINUTE_HAND.get()),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HOUR_WARDEN_BELT), heart, 1, List.of(), 0,
                         List.of(new Material(AbyssGear.CHRONIT.get(), 3, 5))),
                 new Boss(ModEntities.MISS_MYSTIK.get(), List.of(MystikBlocks.MYSTIC_DECK.get(), MystikBlocks.MYSTIC_TOP_HAT.get()), List.of(),
                         heart, 1, List.of(), 2, null),
                 new Boss(ModEntities.ANNI_TROLL.get(), List.of(AnniBlocks.BANNHAMMER.get(), AnniBlocks.GLITCH_WINGS.get()), List.of(), heart, 1,
                         List.of(), 3, null),
-                new Boss(ModEntities.GLUTSCHMIED.get(), List.of(ForgeBlocks.GLUT_SPEAR.get()), List.of(), heart, 1, List.of(), 2, null),
+                new Boss(ModEntities.GLUTSCHMIED.get(), List.of(ForgeBlocks.GLUT_SPEAR.get()),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.GLUTSMITH_BRACELET), heart, 1, List.of(), 2, null),
                 new Boss(ModEntities.IGNARA.get(), List.of(io.github.sirschrolli.kingdomsatwar.registry.FlameSanctuary.FLAME_WHIP.get()), List.of(),
                         heart, 1, List.of(), 0, List.of(new Material(io.github.sirschrolli.kingdomsatwar.registry.FlameGear.FIRE_OPAL.get(), 2, 4))),
                 new Boss(ModEntities.PHASMOR.get(), List.of(io.github.sirschrolli.kingdomsatwar.registry.PhaseSanctuary.PHASE_BLADE.get()),
-                        List.of(), heart, 1, List.of(), 0, List.of(new Material(io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.PHASIT.get(), 2, 4))),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.PHASMOR_RING), heart, 1, List.of(), 0, List.of(new Material(io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.PHASIT.get(), 2, 4))),
                 new Boss(ModEntities.SORDIN.get(), List.of(io.github.sirschrolli.kingdomsatwar.registry.CathedralGear.TUNING_FORK.get()),
                         List.of(), heart, 1, List.of(), 0, List.of(new Material(io.github.sirschrolli.kingdomsatwar.registry.EchoGear.ECHO_CRYSTAL.get(), 2, 4))),
                 new Boss(ModEntities.ROBBER_KNIGHT.get(), List.of(io.github.sirschrolli.kingdomsatwar.registry.CastleGear.MORNING_STAR.get()),
-                        List.of(), heart, 1, List.of(), 3, null),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.RAVEN_SIGNET), heart, 1, List.of(), 3, null),
                 new Boss(ModEntities.VENTOR.get(), List.of(io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.STORM_TRIDENT.get()),
                         List.of(), heart, 1, List.of(), 3, null),
                 new Boss(ModEntities.QUETZARA.get(), List.of(io.github.sirschrolli.kingdomsatwar.registry.SerpentGear.SERPENT_FANG.get()),
                         List.of(), heart, 1, List.of(), 3, null),
                 new Boss(ModEntities.ASTERIA.get(), List.of(StarBlocks.STAR_LANCE.get(), StarBlocks.STAR_WINGS.get()), List.of(), heart, 1,
                         List.of(), 3, null),
-                new Boss(ModEntities.MOTH_QUEEN.get(), List.of(FaeBlocks.FAE_ELYTRA.get()), List.of(), heart, 1, List.of(), 2, null),
+                new Boss(ModEntities.MOTH_QUEEN.get(), List.of(FaeBlocks.FAE_ELYTRA.get()),
+                        jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MOTH_QUEEN_BRACELET), heart, 1, List.of(), 2, null),
                 new Boss(ModEntities.KRAKEN.get(), List.of(FishingItems.rod(RodType.KRAKEN)), List.of(Items.HEART_OF_THE_SEA), heart, 1,
                         List.of(), 3, null),
                 // Karkinos: der Gezeiten-Speer bricht aus der Kuppel (eigener Code, nicht in der Tabelle)
@@ -240,11 +251,14 @@ final class BossLootGameTests {
         helper.succeed();
     }
 
-    /** Bosse mit eigener Rüstung: außer Sonderstück und Kristall nur der Werkstoff, und davon nicht zu viel. */
+    /**
+     * Bosse mit eigener Rüstung: außer Sonderstück, dem Seltenen (seit 1.0 Beta 11 ihr Zubehörteil) und Kristall nur der Werkstoff, und
+     * davon nicht zu viel.
+     */
     private static void armorOnly(GameTestHelper helper, String name, Boss boss, Map<Item, Integer> loot) {
         for (Map.Entry<Item, Integer> entry : loot.entrySet()) {
             Item item = entry.getKey();
-            if (boss.signature().contains(item) || item == boss.crystal()) {
+            if (boss.signature().contains(item) || boss.rare().contains(item) || item == boss.crystal()) {
                 continue;
             }
             Material material = boss.armor().stream().filter(m -> m.item() == item).findFirst().orElse(null);

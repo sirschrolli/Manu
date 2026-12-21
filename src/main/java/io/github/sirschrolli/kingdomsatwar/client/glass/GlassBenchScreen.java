@@ -88,7 +88,8 @@ public class GlassBenchScreen extends AbstractContainerScreen<GlassBenchMenu> {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int i = this.cellAt(event.x(), event.y());
-        if (i >= 0 && event.button() == 0) {
+        // (seit Minecraft 26 zählen die Maustasten ab 1 – die linke ist MOUSE_BUTTON_LEFT, nicht mehr 0)
+        if (i >= 0 && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             this.choose(WindowPattern.values()[i]);
             return true;
         }
