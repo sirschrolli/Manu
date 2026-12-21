@@ -220,6 +220,7 @@ final class Showcase {
                 case "kuecheklick" -> KitchenShowcase.clickTest(steps);  // seit 1.0 Beta 11: echte Klicks in der Küche
                 case "beta11" -> Beta11Showcase.show(steps);             // seit 1.0 Beta 11: Zubehör, Meteoreisen, Rezepte, Stufe 0
                 case "griff" -> GripShowcase.grip(steps);                // seit 1.0 Beta 12: wie jeder Gegenstand in der Hand liegt
+                case "griffprobe" -> GripShowcase.probe(steps);          // seit 1.0 Beta 12: Versuche mit Puppen
                 case "essen10" -> MoreFoodShowcase.food(steps);          // seit 1.0 Beta 10: noch mehr Essen
                 case "schneiderei" -> TailoringShowcase.tailor(steps);
                 case "rucksackb" -> BackpackShowcase.worn(steps);

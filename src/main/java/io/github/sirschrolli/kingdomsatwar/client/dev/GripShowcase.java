@@ -111,8 +111,13 @@ final class GripShowcase {
                 List<String> ids = new ArrayList<>(vanilla(kind));
                 held.stream().filter(h -> h.kind().equals(kind)).forEach(h -> ids.add(h.id()));
                 KingdomsAtWar.LOGGER.info("[Griff] {}: {} Gegenstände: {}", kind, ids.size(), String.join(" ", ids));
-                firstPerson(extra, kind, ids);
-                mannequins(extra, kind, ids);
+                Set<String> views = filter("kingdomsatwar.gripviews");
+                if (views.isEmpty() || views.contains("ich")) {
+                    firstPerson(extra, kind, ids);
+                }
+                if (views.isEmpty() || views.contains("puppen")) {
+                    mannequins(extra, kind, ids);
+                }
             }
             extra.add(Step.once(mc -> KingdomsAtWar.LOGGER.info("[Showcase] griff fertig")));
             ShowcaseRunner.insertSteps(extra);
@@ -130,16 +135,36 @@ final class GripShowcase {
             player.teleportTo(level, top.getX() + 0.5, top.getY(), top.getZ() + 0.5, Set.of(), 180.0f, 8.0f, true);
         }));
         steps.add(KitchenShowcase.handView());
+        boolean use = Set.of("schild", "bogen", "armbrust", "speer", "angel").contains(kind);
+        boolean swing = Set.of("3d", "waffe").contains(kind);
         for (int i = 0; i < ids.size(); i++) {
             String id = ids.get(i);
-            String shot = String.format(Locale.ROOT, "griff_%s_%03d_%s_ich", kind, i, name(id));
+            String shot = String.format(Locale.ROOT, "griff_%s_%03d_%s", kind, i, name(id));
             steps.add(Step.server(any -> {
                 ServerPlayer player = player(any);
                 player.setItemInHand(InteractionHand.MAIN_HAND, shield(id) ? ItemStack.EMPTY : stack(id));
                 player.setItemInHand(InteractionHand.OFF_HAND, shield(id) ? stack(id) : ItemStack.EMPTY);
+                player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.ARROW, 8));
             }));
-            steps.add(Step.waitTicks(12));
-            steps.add(Step.screenshot(shot));
+            // (bis der Gegenstand ganz in der Hand liegt – das Heben nach dem Wechseln dauert einen Augenblick)
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.once(minecraft -> minecraft.gui.hud.clearTitles()));
+            steps.add(Step.screenshot(shot + "_1ich"));
+            if (use) {
+                // beim Benutzen: Schild hoch, Bogen und Armbrust spannen, Speer ausholen, Angel auswerfen
+                steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
+                steps.add(Step.waitTicks(14));
+                steps.add(Step.screenshot(shot + "_2benutzen"));
+                steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
+                steps.add(Step.waitTicks(8));
+                steps.add(Step.command("kill @e[type=!minecraft:player]"));
+            } else if (swing) {
+                // mitten im Schlag
+                steps.add(Step.once(minecraft -> net.minecraft.client.KeyMapping.click(minecraft.options.keyAttack.getKey())));
+                steps.add(Step.waitTicks(2));
+                steps.add(Step.screenshot(shot + "_2schlag"));
+                steps.add(Step.waitTicks(8));
+            }
         }
         steps.add(Step.server(any -> {
             ServerPlayer player = player(any);
@@ -148,10 +173,15 @@ final class GripShowcase {
         }));
     }
 
-    /** Je vier Puppen in einer Reihe, die Namen darüber: von vorn, von ihrer rechten Seite (wo die Hand ist) und von hinten. */
+    /**
+     * Je vier Puppen in einer Reihe, die Namen darüber: von vorn, von ihrer rechten Seite (wo die Hand ist) und von hinten. (Als
+     * Zuschauer, mit Anzeige – ohne sie fehlten die Namen –, aber ohne Chat.)
+     */
     private static void mannequins(Deque<Step> steps, String kind, List<String> ids) {
         steps.add(Step.command("gamemode spectator"));
-        steps.add(Step.hud(false));
+        steps.add(KitchenShowcase.handView());
+        // ein enger Blick von weiter weg (fast ohne Fluchtpunkt: was gerade nach vorn zeigt, sieht man auch so)
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(30)));
         for (int start = 0; start < ids.size(); start += 4) {
             List<String> group = ids.subList(start, Math.min(ids.size(), start + 4));
             int batch = start / 4;
@@ -160,14 +190,14 @@ final class GripShowcase {
                 BlockPos top = origin(level);
                 for (int i = 0; i < group.size(); i++) {
                     String id = group.get(i);
-                    double x = top.getX() + 0.5 + (i - 1.5) * 1.9;
+                    double x = top.getX() + 0.5 + (i - 1.5) * 1.6;
                     String slot = shield(id) ? "offhand" : "mainhand";
                     level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
                             String.format(Locale.ROOT, "summon minecraft:mannequin %.2f %d %.2f {Rotation:[0f,0f],immovable:1b,hide_description:1b,"
                                     + "Tags:[\"kaw_grip\"],CustomName:\"%s\",CustomNameVisible:1b,equipment:{%s:{id:\"%s\",count:1}}}",
-                                    x, top.getY(), top.getZ() - 3.4, name(id), slot, id));
+                                    x, top.getY(), top.getZ() - 2.6, name(id), slot, id));
                 }
-                player(any).teleportTo(level, top.getX() + 0.5, top.getY() + 0.3, top.getZ() + 0.3, Set.of(), 180.0f, 14.0f, true);
+                player(any).teleportTo(level, top.getX() + 0.5, top.getY() - 0.55, top.getZ() + 6.4, Set.of(), 180.0f, 0.0f, true);
             }));
             steps.add(Step.waitTicks(10));
             steps.add(Step.screenshot(String.format(Locale.ROOT, "griff_%s_puppen%02d_1vorn", kind, batch)));
@@ -190,8 +220,53 @@ final class GripShowcase {
             steps.add(Step.waitTicks(2));
             KingdomsAtWar.LOGGER.info("[Griff] {} Puppen {}: {}", kind, batch, String.join(" ", group));
         }
-        steps.add(Step.hud(true));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
         steps.add(Step.command("gamemode creative"));
+    }
+
+    /**
+     * Ein Versuch (Szene {@code griffprobe}): Puppen mit Gegenständen in Komponenten-SNBT aus {@code -Dkingdomsatwar.gripprobe}
+     * (durch „;“ getrennt, je {@code slot|Gegenstand mit Komponenten|Name}), von vorn, von der Seite und von hinten.
+     */
+    static void probe(Deque<Step> steps) {
+        String[] entries = System.getProperty("kingdomsatwar.gripprobe", "").split(";");
+        for (String command : new String[] {"gamerule advance_time false", "time set 6000", "weather clear", "gamerule spawn_mobs false",
+                "kill @e[type=!minecraft:player]", "gamemode spectator"}) {
+            steps.add(Step.command(command));
+        }
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            BlockPos top = origin(level);
+            Showcase.fill(level, top.offset(-16, -1, -16), top.offset(16, -1, 16), Blocks.SMOOTH_STONE.defaultBlockState());
+            Showcase.fill(level, top.offset(-16, 0, -16), top.offset(16, 10, 16), Blocks.AIR.defaultBlockState());
+            Showcase.fill(level, top.offset(-16, 0, -9), top.offset(16, 8, -9),
+                    Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY).defaultBlockState());
+            for (int i = 0; i < entries.length; i++) {
+                String[] parts = entries[i].split("\\|");
+                double x = top.getX() + 0.5 + (i - (entries.length - 1) / 2.0) * 1.6;
+                level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
+                        String.format(Locale.ROOT, "summon minecraft:mannequin %.2f %d %.2f {Rotation:[0f,0f],immovable:1b,hide_description:1b,"
+                                + "Tags:[\"kaw_grip\"],CustomName:\"%s\",CustomNameVisible:1b,equipment:{%s:%s}}",
+                                x, top.getY(), top.getZ() - 2.6, parts.length > 2 ? parts[2] : "" + i, parts[0], parts[1]));
+            }
+            player(any).teleportTo(level, top.getX() + 0.5, top.getY() - 0.55, top.getZ() + 6.4, Set.of(), 180.0f, 0.0f, true);
+        }));
+        steps.add(KitchenShowcase.handView());
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(30)));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(400));
+        steps.add(Step.screenshot("probe_1vorn"));
+        steps.add(Step.command("execute as @e[tag=kaw_grip] at @s run tp @s ~ ~ ~ -90 0"));
+        steps.add(Step.waitTicks(5));
+        steps.add(Step.screenshot("probe_2seite"));
+        steps.add(Step.command("execute as @e[tag=kaw_grip] at @s run tp @s ~ ~ ~ 180 0"));
+        steps.add(Step.waitTicks(5));
+        steps.add(Step.screenshot("probe_3hinten"));
+        steps.add(Step.command("execute as @e[tag=kaw_grip] at @s run tp @s ~ ~ ~ 90 0"));
+        steps.add(Step.waitTicks(5));
+        steps.add(Step.screenshot("probe_4links"));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
+        steps.add(Step.quit());
     }
 
     /**
@@ -218,7 +293,7 @@ final class GripShowcase {
                 continue;
             }
             models(definition, models);
-            String kind = shield(key.getPath()) ? "schild" : null;
+            String kind = shield(key.getPath()) ? "schild" : models.stream().anyMatch(m -> m.contains("_in_hand")) ? "3d" : null;
             for (String model : models) {
                 if (kind != null) {
                     break;
@@ -269,9 +344,14 @@ final class GripShowcase {
             return;
         }
         JsonObject object = element.getAsJsonObject();
-        boolean gui = object.has("when") && object.get("when").isJsonPrimitive() && "gui".equals(object.get("when").getAsString());
-        if (gui) {
-            return;
+        // die Fälle nur fürs Inventar (auch zusammen mit Boden, Rahmen und Regal)
+        if (object.has("when")) {
+            JsonElement when = object.get("when");
+            boolean gui = when.isJsonPrimitive() ? "gui".equals(when.getAsString())
+                    : when.isJsonArray() && when.getAsJsonArray().asList().stream().anyMatch(w -> w.isJsonPrimitive() && "gui".equals(w.getAsString()));
+            if (gui) {
+                return;
+            }
         }
         if (object.has("type") && object.has("model") && object.get("model").isJsonPrimitive()) {
             out.add(object.get("model").getAsString());
