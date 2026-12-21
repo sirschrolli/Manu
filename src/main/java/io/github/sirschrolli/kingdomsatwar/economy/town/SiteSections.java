@@ -522,4 +522,40 @@ public final class SiteSections {
     private boolean inside(int gx, int gz) {
         return gx >= 0 && gz >= 0 && gx < this.scan.sizeX && gz < this.scan.sizeZ;
     }
+
+    /**
+     * Der letzte Rundgang über die Großbaustelle (seit 1.0 Beta 16): Was beim Bauen wieder abgefallen ist, kommt zurück – erst die festen
+     * Blöcke, dann was an ihnen hängt; höchstens {@code limit} Blöcke und nichts Kostbares. Gibt zurück, wie viele es waren.
+     */
+    int touchUp(ServerLevel level, int limit) {
+        int ox = (this.scan.sizeX - 1) / 2;
+        int oz = (this.scan.sizeZ - 1) / 2;
+        int fixed = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            for (int gy = 0; gy < this.scan.sizeY; gy++) {
+                for (int gz = 0; gz < this.scan.sizeZ; gz++) {
+                    for (int gx = 0; gx < this.scan.sizeX; gx++) {
+                        BlockState s = this.scan.get(gx, gy, gz);
+                        if (s == null || s.isAir() || Blueprint.attached(s) != (pass == 1)) {
+                            continue;
+                        }
+                        BlockPos pos = Blueprint.world(this.project.origin, this.project.rotation,
+                                new BlockPos(gx - ox, gy - this.scan.ground, gz - oz));
+                        if (!level.isLoaded(pos)) {
+                            continue;
+                        }
+                        Blueprint.Step step = new Blueprint.Step(pos, Blueprint.world(s, this.project.rotation), false,
+                                this.scan.blockEntity(gx, gy, gz));
+                        if (Blueprint.needsWork(level, step) && Town.Project.precious(this.project, step) == null) {
+                            if (++fixed > limit) {
+                                return limit;
+                            }
+                            Blueprint.apply(level, step);
+                        }
+                    }
+                }
+            }
+        }
+        return fixed;
+    }
 }

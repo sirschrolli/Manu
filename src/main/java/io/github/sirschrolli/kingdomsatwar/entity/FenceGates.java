@@ -46,13 +46,16 @@ public final class FenceGates {
     static final class Evaluator extends WalkNodeEvaluator {
         @Override
         public PathType getPathType(PathfindingContext context, int x, int y, int z) {
-            if (this.canOpenDoors()) {
+            // nur wo die Wegsuche einen Zaun meldet, nachsehen, ob es ein geschlossenes Tor ist (seit 1.0 Beta 16 – sonst
+            // fragte jede Stelle der Wegsuche den Block zweimal ab)
+            PathType type = super.getPathType(context, x, y, z);
+            if (type == PathType.FENCE && this.canOpenDoors()) {
                 BlockState state = context.getBlockState(new BlockPos(x, y, z));
                 if (state.getBlock() instanceof FenceGateBlock && !state.getValue(FenceGateBlock.OPEN)) {
                     return PathType.DOOR_WOOD_CLOSED;
                 }
             }
-            return super.getPathType(context, x, y, z);
+            return type;
         }
     }
 

@@ -239,6 +239,23 @@ public final class DungeonShifts {
         };
     }
 
+    /** Die Stacheln hinter der falschen Tür fahren wieder ein. */
+    private static void retract(Sprung sprung) {
+        for (BlockPos pos : sprung.spikes()) {
+            BlockState spike = sprung.level().getBlockState(pos);
+            if (spike.getBlock() instanceof DungeonSpikesBlock) {
+                sprung.level().setBlock(pos, spike.setValue(DungeonSpikesBlock.EXTENDED, false), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    /** Bevor die Welt schließt (seit 1.0 Beta 16): Ausgefahrene Stacheln fahren ein – sonst stünden sie für immer. */
+    @SubscribeEvent
+    static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        SPRUNG.forEach(DungeonShifts::retract);
+        SPRUNG.clear();
+    }
+
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         if (!SPRUNG.isEmpty()) {
@@ -246,12 +263,7 @@ public final class DungeonShifts {
                 if (sprung.level().getGameTime() < sprung.at()) {
                     return false;
                 }
-                for (BlockPos pos : sprung.spikes()) {
-                    BlockState spike = sprung.level().getBlockState(pos);
-                    if (spike.getBlock() instanceof DungeonSpikesBlock) {
-                        sprung.level().setBlock(pos, spike.setValue(DungeonSpikesBlock.EXTENDED, false), Block.UPDATE_CLIENTS);
-                    }
-                }
+                retract(sprung);
                 return true;
             });
         }

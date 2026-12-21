@@ -638,6 +638,7 @@ public final class TownManager {
         }
         town.removeProject(project);
         clearScaffolds(level, project.bounds());
+        touchUp(level, project);
         town.addBuilding(new Town.Building(project.type, project.origin, project.rotation, project.design,
                 java.util.Optional.ofNullable(project.custom)));
         assignHomes(level, town);
@@ -658,6 +659,33 @@ public final class TownManager {
                     name(project), Component.literal(town.name())).withStyle(ChatFormatting.GREEN));
             Reputation.add(owner, Reputation.BUILDING);
         }
+    }
+
+    /**
+     * Der letzte Rundgang des Baumeisters (seit 1.0 Beta 16): Was beim Bauen wieder abgefallen ist – ein Schild, dessen Wand erst später
+     * stand, eine Fackel –, kommt zurück, bevor das Gebäude fertig ist. Nur wenige Blöcke und nichts Kostbares: Wer der Baustelle etwas
+     * weggenommen hat, bekommt es nicht geschenkt. Gibt zurück, wie viele Blöcke es waren.
+     */
+    public static int touchUp(ServerLevel level, Town.Project project) {
+        if (project.sectioned()) {
+            SiteSections site = project.site();
+            io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = project.info();
+            return site == null || info == null ? 0 : site.touchUp(level, Math.max(8, info.costs().blocks() / 100));
+        }
+        java.util.List<Blueprint.Step> steps = project.steps();
+        int limit = Math.max(8, steps.size() / 50);
+        int fixed = 0;
+        for (Blueprint.Step step : steps) {
+            if (step.foundation() || step.state().isAir() || !level.isLoaded(step.pos()) || !Blueprint.needsWork(level, step)
+                    || Town.Project.precious(project, step) != null) {
+                continue;
+            }
+            if (++fixed > limit) {
+                return limit;
+            }
+            Blueprint.apply(level, step);
+        }
+        return fixed;
     }
 
     /** Richtet eine Baustelle ohne Preis und ohne Prüfung der Stufe ein (Befehle, Tests). */

@@ -13,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -173,11 +172,8 @@ public class UmbrerVillageStructure extends Structure {
             if (this.context == null) {
                 return new int[] {this.flatY + 1, this.flatY + 1};
             }
-            return this.cache.computeIfAbsent(BlockPos.asLong(x, 0, z), key -> new int[] {
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, this.context.heightAccessor(),
-                            this.context.randomState()),
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, this.context.heightAccessor(),
-                            this.context.randomState())});
+            return this.cache.computeIfAbsent(BlockPos.asLong(x, 0, z), key -> io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteTerrain
+                    .heights(this.context.chunkGenerator(), x, z, this.context.heightAccessor(), this.context.randomState()));
         }
 
         /** Oberster fester Block (y). */

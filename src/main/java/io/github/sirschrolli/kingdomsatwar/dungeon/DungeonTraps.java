@@ -649,6 +649,32 @@ public final class DungeonTraps {
         }
     }
 
+    /**
+     * Bevor die Welt schließt (seit 1.0 Beta 16): Alle weggebrochenen Platten kommen sofort wieder – sonst bliebe das Loch für immer. Wer
+     * gerade darin steht, wird obenauf gesetzt.
+     */
+    @SubscribeEvent
+    static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        for (Map.Entry<BlockPos, Crumble> entry : Map.copyOf(CRUMBLING).entrySet()) {
+            ServerLevel realm = event.getServer().getLevel(entry.getValue().level());
+            if (realm != null) {
+                putBack(realm, entry.getKey(), entry.getValue().state());
+            }
+        }
+        CRUMBLING.clear();
+    }
+
+    /** Setzt eine weggebrochene Platte wieder ein; Wesen in der Grube stehen danach auf ihr (auch für die Spieltests). */
+    public static void putBack(ServerLevel realm, BlockPos pos, BlockState plate) {
+        if (!realm.getBlockState(pos).isAir()) {
+            return;
+        }
+        for (LivingEntity entity : realm.getEntitiesOfClass(LivingEntity.class, new AABB(pos), Entity::isAlive)) {
+            entity.setPos(entity.getX(), Math.max(entity.getY(), pos.getY() + 1.0), entity.getZ());
+        }
+        realm.setBlock(pos, plate, Block.UPDATE_CLIENTS);
+    }
+
     /** Für den Fluch „Bröckelnder Boden“: Diese Platte knirscht, bricht um {@code fallAt} weg und kommt um {@code backAt} wieder. */
     static void crumbleLater(ServerLevel realm, BlockPos pos, BlockState state, long fallAt, long backAt) {
         if (!CRUMBLING.containsKey(pos)) {

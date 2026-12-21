@@ -20,6 +20,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -48,17 +49,33 @@ public final class LairCleanup {
 
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
-        for (int i = 0; i < 16; i++) {
-            Pending pending = QUEUE.poll();
-            if (pending == null) {
-                return;
-            }
-            // notfalls wieder laden (z. B. wenn der Chunk nur kurz für die Weltgenerierung gebraucht wurde)
-            LevelChunk chunk = pending.level().getChunk(pending.pos().x(), pending.pos().z());
-            if (chunk != null) {
-                cleanup(pending.level(), chunk);
-            }
+        for (int i = 0; i < 16 && next(); i++) {
+            // höchstens sechzehn je Tick
         }
+    }
+
+    /** Bevor die Welt schließt (seit 1.0 Beta 16): Was noch wartet, wird gleich erledigt – als „neu“ kommt ein Chunk nie wieder. */
+    @SubscribeEvent
+    static void onServerStopping(ServerStoppingEvent event) {
+        long until = System.nanoTime() + 2_000_000_000L;
+        while (System.nanoTime() < until && next()) {
+            // weiter, bis nichts mehr wartet (höchstens zwei Sekunden)
+        }
+        QUEUE.clear();
+    }
+
+    /** Räumt den nächsten wartenden Chunk auf; {@code false}, wenn keiner mehr wartet. */
+    private static boolean next() {
+        Pending pending = QUEUE.poll();
+        if (pending == null) {
+            return false;
+        }
+        // notfalls wieder laden (z. B. wenn der Chunk nur kurz für die Weltgenerierung gebraucht wurde)
+        LevelChunk chunk = pending.level().getChunk(pending.pos().x(), pending.pos().z());
+        if (chunk != null) {
+            cleanup(pending.level(), chunk);
+        }
+        return true;
     }
 
     private static boolean hasNestBiome(LevelChunk chunk) {

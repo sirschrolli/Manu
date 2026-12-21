@@ -81,8 +81,9 @@ public final class CounterGate {
         int max = Integer.MIN_VALUE;
         for (int dx = -RADIUS; dx <= RADIUS; dx += RADIUS) {
             for (int dz = -RADIUS; dz <= RADIUS; dz += RADIUS) {
-                int surface = generator.getBaseHeight(x + dx, z + dz, Heightmap.Types.WORLD_SURFACE_WG, shadow, random);
-                int floor = generator.getBaseHeight(x + dx, z + dz, Heightmap.Types.OCEAN_FLOOR_WG, shadow, random);
+                int[] both = io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteTerrain.heights(generator, x + dx, z + dz, shadow, random);
+                int floor = both[0];
+                int surface = both[1];
                 if (surface != floor || surface <= ShadowTerrain.SEA_LEVEL || surface > ShadowTerrain.ISLAND_BOTTOM - 20) {
                     return Integer.MAX_VALUE;   // Wasser, zu tief oder eine Insel darüber
                 }

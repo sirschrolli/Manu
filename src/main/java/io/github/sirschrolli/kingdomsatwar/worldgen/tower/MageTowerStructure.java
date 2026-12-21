@@ -12,7 +12,6 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import org.jspecify.annotations.Nullable;
@@ -164,11 +163,8 @@ public class MageTowerStructure extends Structure {
         }
 
         private int[] column(int x, int z) {
-            return this.cache.computeIfAbsent(BlockPos.asLong(x, 0, z), key -> new int[] {
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, this.context.heightAccessor(),
-                            this.context.randomState()),
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, this.context.heightAccessor(),
-                            this.context.randomState())});
+            return this.cache.computeIfAbsent(BlockPos.asLong(x, 0, z), key -> io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteTerrain
+                    .heights(this.context.chunkGenerator(), x, z, this.context.heightAccessor(), this.context.randomState()));
         }
 
         int ground(int x, int z) {

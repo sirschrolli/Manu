@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
@@ -25,11 +24,9 @@ final class VillageTerrain implements VillageGround {
         long key = BlockPos.asLong(x, 0, z);
         int[] c = this.cache.get(key);
         if (c == null) {
-            c = new int[] {
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, this.context.heightAccessor(),
-                            this.context.randomState()),
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, this.context.heightAccessor(),
-                            this.context.randomState())};
+            // seit 1.0 Beta 16: beide Höhen aus einer Säule statt aus zwei (die ganze Säule wird ohnehin berechnet)
+            c = io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteTerrain.heights(this.context.chunkGenerator(), x, z,
+                    this.context.heightAccessor(), this.context.randomState());
             this.cache.put(key, c);
         }
         return c;

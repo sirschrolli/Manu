@@ -558,6 +558,19 @@ final class DungeonCurseGameTests {
                     }
                     helper.assertTrue(water > 20, "Flut: im Raum steigt kein Wasser (" + water + ")");
                 })
+                // (seit 1.0 Beta 16) schließt die Welt mitten in der Flut, fließt sie sofort ab: Weder Wasser noch Gitter bleiben zurück
+                .thenExecute(() -> {
+                    DungeonCurses.drainNow(dungeon);
+                    int left = 0;
+                    for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(inside.minX - 1, y - 3, inside.minZ - 1),
+                            BlockPos.containing(inside.maxX, y + 3, inside.maxZ))) {
+                        BlockState state = level.getBlockState(pos);
+                        if (state.is(Blocks.WATER) || state.is(Blocks.IRON_BARS)) {
+                            left++;
+                        }
+                    }
+                    helper.assertTrue(left == 0, "Flut beim Schließen der Welt: " + left + " Blöcke Wasser oder Gitter bleiben zurück");
+                })
                 // (nach dem ersten Wächter ist der Rückweg frei – ein neuer Versuch erst nach der kurzen Sperre am Tor)
                 .thenIdle(45)
                 .thenExecute(() -> {

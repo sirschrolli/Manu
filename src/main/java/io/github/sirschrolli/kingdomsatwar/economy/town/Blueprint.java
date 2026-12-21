@@ -253,7 +253,20 @@ public final class Blueprint {
                 || block instanceof io.github.sirschrolli.kingdomsatwar.block.ChandelierBlock
                 || block instanceof net.minecraft.world.level.block.WallBannerBlock || block instanceof net.minecraft.world.level.block.BannerBlock
                 // Wasser erst, wenn ringsum die Becken stehen (sonst läuft es aus)
-                || block instanceof net.minecraft.world.level.block.LiquidBlock);
+                || block instanceof net.minecraft.world.level.block.LiquidBlock
+                // seit 1.0 Beta 16: auch Schilder, Kerzen, Knöpfe, Hebel, Druckplatten, Schienen … (sonst fielen sie ab, solange die Wand
+                // dahinter noch fehlte)
+                || block instanceof net.minecraft.world.level.block.CandleBlock || block instanceof net.minecraft.world.level.block.AmethystClusterBlock
+                || bodiless(state));
+    }
+
+    /** Ohne festen Körper: Man läuft hindurch, und fast immer hängt so ein Block an einem anderen. */
+    private static boolean bodiless(BlockState state) {
+        try {
+            return state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        } catch (RuntimeException e) {
+            return false;   // ein Block, dessen Form von seiner Umgebung abhängt
+        }
     }
 
     public List<Entry> blocks() {

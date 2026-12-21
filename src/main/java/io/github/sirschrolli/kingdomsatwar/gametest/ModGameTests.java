@@ -249,6 +249,8 @@ public final class ModGameTests {
         UmbrerGameTests.init();   // und die der Umbrer
         EconomyGameTests.init();  // und die der Wirtschaft
         TownGameTests.init();     // und die der eigenen Siedlung
+        PerfGameTests.init();     // seit 1.0 Beta 16: Leistungsmessung (nur mit -Dkingdomsatwar.perf=true)
+        SessionGameTests.init();  // seit 1.0 Beta 16: beim Wechsel der Welt bleibt nichts zurück
         MagicGameTests.init();    // und die der Magie
         MageGameTests.init();     // Erzmagier und ihre Türme
         OverworldGameTests.init(); // die eigenen Oberwelt-Biome
@@ -454,6 +456,8 @@ public final class ModGameTests {
         UmbrerGameTests.register(event, environment);
         EconomyGameTests.register(event, environment);
         TownGameTests.register(event, environment);
+        PerfGameTests.register(event);
+        SessionGameTests.register(event, environment);
         MagicGameTests.register(event, environment);
         MageGameTests.register(event, environment);
         OverworldGameTests.register(event, environment);

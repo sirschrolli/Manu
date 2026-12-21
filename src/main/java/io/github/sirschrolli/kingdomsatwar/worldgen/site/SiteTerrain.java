@@ -4,10 +4,13 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
@@ -27,14 +30,42 @@ public final class SiteTerrain {
         long key = BlockPos.asLong(x, 0, z);
         int[] c = this.cache.get(key);
         if (c == null) {
-            c = new int[] {
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, this.context.heightAccessor(),
-                            this.context.randomState()),
-                    this.context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, this.context.heightAccessor(),
-                            this.context.randomState())};
+            // seit 1.0 Beta 16: beide Höhen aus einer Säule – der Generator berechnet je Abfrage ohnehin die ganze Säule, zwei
+            // Abfragen waren also doppelte Arbeit (die Säule selbst wird nicht gemerkt, sie ist groß)
+            NoiseColumn col = this.columns.get(key);
+            if (col == null) {
+                col = this.context.chunkGenerator().getBaseColumn(x, z, this.context.heightAccessor(), this.context.randomState());
+            }
+            c = heights(col, this.context.heightAccessor());
             this.cache.put(key, c);
         }
         return c;
+    }
+
+    /**
+     * Meeresgrund und Oberfläche einer Stelle ({@code {OCEAN_FLOOR_WG, WORLD_SURFACE_WG}}) aus einer einzigen Säule – so schnell
+     * wie eine Abfrage von {@code getBaseHeight} (seit 1.0 Beta 16).
+     */
+    public static int[] heights(ChunkGenerator generator, int x, int z, LevelHeightAccessor height, RandomState random) {
+        return heights(generator.getBaseColumn(x, z, height, random), height);
+    }
+
+    /** Meeresgrund und Oberfläche einer Säule – genau wie {@code getBaseHeight} (oberster fester bzw. nicht leerer Block + 1). */
+    static int[] heights(NoiseColumn column, LevelHeightAccessor height) {
+        int min = height.getMinY();
+        int floor = min;
+        int surface = min;
+        for (int y = height.getMaxY(); y >= min; y--) {
+            BlockState state = column.getBlock(y);
+            if (surface == min && Heightmap.Types.WORLD_SURFACE_WG.isOpaque().test(state)) {
+                surface = y + 1;
+            }
+            if (Heightmap.Types.OCEAN_FLOOR_WG.isOpaque().test(state)) {
+                floor = y + 1;
+                break;
+            }
+        }
+        return new int[] {floor, surface};
     }
 
     /** Oberster fester Block (y). */

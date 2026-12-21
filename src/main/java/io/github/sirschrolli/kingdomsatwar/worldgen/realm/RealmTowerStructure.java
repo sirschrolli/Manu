@@ -14,7 +14,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -45,8 +44,10 @@ public class RealmTowerStructure extends Structure {
             for (int dz = -3; dz <= 3; dz += 3) {
                 int x = site.x() + dx;
                 int z = site.z() + dz;
-                int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-                int floor = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+                int[] both = io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteTerrain.heights(generator, x, z, context.heightAccessor(),
+                        context.randomState());
+                int floor = both[0];
+                int surface = both[1];
                 if (surface != floor || surface <= generator.getSeaLevel() + 1) {
                     return Optional.empty();   // Wasser
                 }

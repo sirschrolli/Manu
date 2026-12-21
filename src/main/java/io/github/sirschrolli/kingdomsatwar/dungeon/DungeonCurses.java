@@ -1167,30 +1167,61 @@ public final class DungeonCurses {
             }
             default -> {
                 if (age >= 740) {
-                    for (BlockPos pos : BlockPos.betweenClosed((int) box.minX, y0 - 3, (int) box.minZ, (int) box.maxX - 1, y0 + 1, (int) box.maxZ - 1)) {
-                        if (level.getBlockState(pos).is(Blocks.WATER)) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                        }
-                    }
-                    for (List<BlockPos> hole : arches(flood.dungeon, room)) {
-                        for (BlockPos pos : hole) {
-                            BlockState state = level.getBlockState(pos);
-                            if (state.is(Blocks.IRON_BARS)) {
-                                level.levelEvent(2001, pos, Block.getId(state));
-                                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                            }
-                        }
-                    }
-                    BlockPos middle = BlockPos.containing(box.getCenter());
-                    level.playSound(null, middle, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.4f, 0.7f);
-                    for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, box.inflate(4.0))) {
-                        say(player, "flood_drained", ChatFormatting.AQUA);
-                    }
+                    drain(flood);
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    /** Das Wasser fließt ab, die Gitter heben sich. */
+    private static void drain(Flood flood) {
+        ServerLevel level = flood.level;
+        AABB box = inside(flood.dungeon, flood.room);
+        int y0 = DungeonRealm.floorY(flood.room.floor);
+        for (BlockPos pos : BlockPos.betweenClosed((int) box.minX, y0 - 3, (int) box.minZ, (int) box.maxX - 1, y0 + 1, (int) box.maxZ - 1)) {
+            if (level.getBlockState(pos).is(Blocks.WATER)) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        for (List<BlockPos> hole : arches(flood.dungeon, flood.room)) {
+            for (BlockPos pos : hole) {
+                BlockState state = level.getBlockState(pos);
+                if (state.is(Blocks.IRON_BARS)) {
+                    level.levelEvent(2001, pos, Block.getId(state));
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        }
+        BlockPos middle = BlockPos.containing(box.getCenter());
+        level.playSound(null, middle, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.4f, 0.7f);
+        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, box.inflate(4.0))) {
+            say(player, "flood_drained", ChatFormatting.AQUA);
+        }
+    }
+
+    /**
+     * Bevor die Welt schließt (seit 1.0 Beta 16): Jede laufende Flut fließt gleich ab. Sonst stünde das Wasser beim nächsten Laden für
+     * immer im Raum, und wer darin war, käme durch die Gitter nicht mehr hinaus.
+     */
+    @SubscribeEvent
+    static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        FLOODS.removeIf(flood -> {
+            drain(flood);
+            return true;
+        });
+    }
+
+    /** Für die Spieltests: Die Fluten dieses Dungeons fließen sofort ab (wie beim Schließen der Welt). */
+    public static void drainNow(DungeonWorlds.Dungeon dungeon) {
+        FLOODS.removeIf(flood -> {
+            if (flood.dungeon.index() != dungeon.index()) {
+                return false;
+            }
+            drain(flood);
+            return true;
+        });
     }
 
     /** Wasser in jede Luft des Innenraums von {@code lowest} bis {@code highest} (ohne Nachbarn zu wecken: es fließt nicht fort). */

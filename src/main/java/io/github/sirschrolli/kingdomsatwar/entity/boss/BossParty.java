@@ -234,6 +234,7 @@ public final class BossParty {
     static void onDrops(LivingDropsEvent event) {
         LivingEntity boss = event.getEntity();
         if (isBoss(boss) && boss.level() instanceof ServerLevel level) {
+            BossLoot.secure(level, boss, event.getDrops());
             share(level, boss, event.getSource(), event.isRecentlyHit());
         }
     }

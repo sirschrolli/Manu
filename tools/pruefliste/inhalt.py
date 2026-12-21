@@ -212,6 +212,14 @@ BEREICHE = [
         ("Der Bauer repariert sein Feld",
          "Zertrampelter Ackerboden (zu Erde geworden) wird vom Bauern wieder umgegraben und neu besät – auch alte Schäden.",
          "Auf dem Feld ein paar Stellen zu Erde machen (draufspringen), dem Bauern zusehen", "1.0 Beta 15"),
+        ("Die letzte Runde des Baumeisters",
+         "An fertigen Häusern fehlt nichts: Schilder, Fackeln, Kerzen und Knöpfe hängen, auch wenn sie während des Baus abgefallen "
+         "sind – der Baumeister setzt sie zum Schluss nach.",
+         "Ein Haus mit Schildern oder Fackeln (z. B. Schmiede, Herberge) bauen lassen", "1.0 Beta 16"),
+        ("Zwei Welten nacheinander",
+         "In eine zweite Welt wechseln, ohne das Spiel zu beenden: Dort ist alles frisch – keine Abklingzeiten, Sperren, Grenzen oder "
+         "Kämpfe aus der ersten Welt; zurück in der ersten ist alles wie verlassen.",
+         "Welt A: Fähigkeit benutzen, Dungeon verlassen · Welt B öffnen · zurück zu Welt A", "1.0 Beta 16"),
         ("Münzen und Handel",
          "Münzen in Bronze, Silber und Gold; Handel mit Bürgern und Händlern zum passenden Preis.",
          "Siedlung oder Dorf", ""),
@@ -381,6 +389,10 @@ BEREICHE = [
         ("Zorn der Bosse",
          "Ab halber Kraft Zornphase mit Wutausbruch und der Vernichtung (nur Deckung schützt).",
          "Boss unter halbe Kraft bringen", "1.14"),
+        ("Boss-Beute bleibt erreichbar",
+         "Stirbt ein Boss über dem Nichts oder über Lava, liegt seine Beute auf festem Boden in der Nähe; sie verbrennt nicht und "
+         "verschwindet nicht von selbst.",
+         "Boss am Rand eines Abgrunds oder über Lava besiegen", "1.0 Beta 16"),
     ]),
     ("Welten", [
         ("Die Schattenwelt",

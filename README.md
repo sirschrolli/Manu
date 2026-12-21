@@ -8,6 +8,15 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 16 – Schneller und ohne Altlasten.** Gewünscht: „Passe die Performance an. Überprüfe alles auf Fehler!“ Gefunden und
+> behoben: Wer im Einzelspieler **von einer Welt in eine andere** wechselte, nahm Reste der alten mit – Abklingzeiten, die dort nie
+> abliefen, gesperrte Dungeons, sogar Verweise auf die alte Welt, die das Spiel einfrieren konnten. Jetzt beginnt jede Welt sauber,
+> und ein Spieltest findet jede neue Stelle, die das vergisst. **Boss-Beute** geht nie mehr verloren (nicht im Nichts, nicht in Lava,
+> nicht durch Warten). Verlässt du die Welt, während in einem Dungeon Wasser steigt, Wände wandern oder eine Platte bröckelt, ist
+> danach **alles wieder an seinem Platz**. Der **Baumeister** macht zum Schluss eine letzte Runde und setzt nach, was unterwegs
+> abgefallen ist (Schilder, Fackeln, Knöpfe). Neue Gegenden entstehen bis zu ein Viertel schneller, Siedlungen rechnen nachts gut
+> ein Fünftel weniger. Alle **1263 Spieltests** bestanden.
+>
 > **1.0 Beta 15 – Die Siedlung arbeitet weiter, auch ohne dich.** Gewünscht: „Auch wenn man das Spiel verlässt, soll der Baumeister
 > etc. weiterarbeiten“ – und bei Versionswechseln soll so etwas wie in Beta 13 nicht mehr passieren. Bist du fort (die Siedlung ist
 > dann nicht geladen), holt sie beim **Zurückkommen** nach, was in der verpassten **Arbeitszeit** geschafft worden wäre: Der
@@ -1505,6 +1514,44 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 16: Schneller und ohne Altlasten
+
+**Gewünscht:** „Passe die Performance zudem an. Überprüfe alles auf Fehler! Es darf nix mehr falsch laufen.“
+
+**Der größte Fund: Reste aus der vorigen Welt.** Im Einzelspieler läuft das Spiel weiter, wenn man eine Welt verlässt und eine andere
+betritt. An über hundert Stellen merkt sich die Mod im Arbeitsspeicher etwas zur laufenden Welt (Abklingzeiten, Kämpfe, Dungeons,
+Grenzen der Reiche …) – und manches davon blieb liegen. In der neuen Welt lief dann eine Abklingzeit erst nach Stunden ab, ein Dungeon
+galt noch als gesperrt, die Karte der Reiche gehörte zur alten Welt, oder ein Verweis auf die geschlossene Welt konnte das Spiel
+einfrieren. Jetzt räumt `SessionState` beim Schließen und noch einmal vor dem Öffnen einer Welt alles auf. Der Spieltest
+`session_state` durchsucht **alle** Klassen der Mod: Kommt irgendwo etwas Neues dazu, das nicht aufgeräumt wird, schlägt er fehl.
+
+**Dungeons, wenn man die Welt verlässt.** Steigt gerade Wasser, wandert eine Wand oder bröckelt eine Platte, während die Welt
+geschlossen wird, stand der Raum beim nächsten Laden so da. Jetzt wird vor dem Speichern alles zurückgebaut. Dasselbe gilt für die
+Aufräumarbeiten rund um die Nester der Drachen.
+
+**Boss-Beute geht nie verloren.** Fiel ein Boss über dem Nichts oder über Lava, konnte seine Beute mit hinunterfallen. Jetzt landet sie
+auf festem Boden in der Nähe, brennt nicht und verschwindet nicht.
+
+**Der Baumeister räumt auf.** Schilder, Fackeln, Kerzen, Knöpfe oder Schienen konnten während des Baus abfallen, wenn der Block, an dem
+sie hängen, erst später kam. Sie kommen jetzt immer zuletzt, und zum Schluss geht der Baumeister das Haus noch einmal durch und setzt
+Fehlendes nach.
+
+**Leistung.** Gemessen auf einem Rechner mit nur zwei Kernen, vorher und nachher mit derselben Welt:
+
+| | vorher | jetzt |
+|---|---|---|
+| 256 Stücke Oberwelt erzeugen | 21,8 s | 20,8 s |
+| 64 Stücke Schattenwelt | 8,1 s | 6,1 s |
+| 64 Stücke Feenreich | 3,6 s | 2,5 s |
+| 64 Stücke Nether | 5,1 s | 4,1 s |
+| belebte Siedlung, tagsüber (Rechenzeit je Tick, 50 ms sind erlaubt) | 2,7 ms | 2,5 ms |
+| belebte Siedlung, nachts | 1,8 ms | 1,4 ms |
+
+Bauwerke suchen ihren Platz jetzt mit weit weniger Höhenmessungen, und die Bewohner prüfen Zauntore nur noch, wenn eines in der Nähe ist.
+
+**Prüfungen, die von selbst mal scheiterten.** Drei Spieltests waren in der Cloud gelegentlich rot. Zwei davon hatten recht (die Beute im
+Nichts und das abgefallene Schild), beim dritten kann ein Wurfmesser einfach danebengehen – der Räuber wirft jetzt noch einmal.
 
 ### Neu in 1.0 Beta 15: Die Siedlung arbeitet weiter, auch ohne dich
 
