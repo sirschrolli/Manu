@@ -188,13 +188,12 @@ public final class CastleDesign implements CastlePlan {
         this.keep = new CastleKit.Keep(kx, kh, zn, zn + depth, 6, upper, roofY, keepRoof);
         this.plan(r);
         this.reach = Math.max(Math.max(this.hx, this.hz) + inward + MARGIN, this.gateZ1 + APPROACH) + 2;
-        int towerPeak = this.towerTop + switch (this.towerRoof) {
-            case CONE -> 4 + (int) Math.ceil(this.radius + 1.0) + 5;
-            case HELM -> 2 + (int) Math.ceil(this.radius) * 2 + 5;
-            case PYRAMID -> 2 + this.square + 2 + 5;
-            case FLAT -> 5;
-        };
-        this.height = Math.max(Math.max(this.keep.peak(), towerPeak), this.gateTop + 6) + 2;
+        // seit 1.0 Beta 12 sind die Dächer der Türme und des Torbaus doppelt so steil (zwei Schichten je Ring) und sitzen bei den
+        // Kegeldächern auf einer Brüstung: großzügig gerechnet, Fahne eingeschlossen
+        int ring = (int) Math.ceil(Math.max(this.radius + 0.9, this.square + 2));
+        int towerPeak = this.towerRoof == TowerRoof.FLAT ? this.towerTop + 5 : this.towerTop + 4 + 2 * ring + 6;
+        int gatePeak = this.gateTop + 2 + 2 * 6 + 6;
+        this.height = Math.max(Math.max(this.keep.peak(), towerPeak), gatePeak) + 2;
     }
 
     // =====================================================================================

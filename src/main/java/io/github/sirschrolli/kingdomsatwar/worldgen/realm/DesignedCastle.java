@@ -304,9 +304,9 @@ final class DesignedCastle extends CastleKit {
             }
             this.b.set(cx + sx, 4, cz, Blocks.AIR);
             this.b.set(cx, 4, cz + sz, Blocks.AIR);
-            // das Helmdach steht über (5 × 5), das Zeltdach sitzt knapp (3 × 3)
+            // das Helmdach steht über (5 × 5), das Zeltdach sitzt knapp (3 × 3) – seit 1.0 Beta 12 beide steil
             int over = this.d.towerRoof == CastleDesign.TowerRoof.HELM ? 2 : 1;
-            int peak = this.b.hipRoof(cx - over, cz - over, cx + over, cz + over, top + 1, this.s.roofStairs(), this.s.roof().defaultBlockState());
+            int peak = this.spire(cx - over, cz - over, cx + over, cz + over, top + 1);
             this.b.set(cx, peak + 1, cz, this.s.fence());
         }
     }
@@ -327,12 +327,27 @@ final class DesignedCastle extends CastleKit {
         this.b.hangingLantern(cx, top - 1, cz, Blocks.LANTERN);
         switch (this.d.towerRoof) {
             case CONE -> {
-                for (int[] p : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                    for (int y = top + 2; y <= top + 3; y++) {
-                        this.b.set(cx + p[0] * (reach - 1), y, cz + p[1] * (reach - 1), this.s.fence());
+                // seit 1.0 Beta 12: eine geschlossene Brüstung mit Scharten, darauf gleich das Kegeldach (vorher schwebte es auf Pfosten)
+                int around = (int) Math.ceil(r);
+                for (int x = cx - around; x <= cx + around; x++) {
+                    for (int z = cz - around; z <= cz + around; z++) {
+                        double dist = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+                        if (dist > r) {
+                            continue;
+                        }
+                        for (int y = top + 1; y <= top + 3; y++) {
+                            if (dist > r - 1.0) {
+                                this.wall(x, y, z);
+                            } else {
+                                this.b.set(x, y, z, Blocks.AIR);
+                            }
+                        }
                     }
                 }
-                int peak = this.cone(cx, cz, top + 4, r + 1.0);
+                for (int[] p : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    this.b.set(cx + p[0] * reach, top + 2, cz + p[1] * reach, Blocks.AIR);
+                }
+                int peak = this.cone(cx, cz, top + 4, r + 0.6);
                 this.flag(cx, peak + 1, cz, 0);
             }
             case FLAT -> {
@@ -382,7 +397,8 @@ final class DesignedCastle extends CastleKit {
         this.b.hangingLantern(cx, this.d.walk - 1, cz, Blocks.LANTERN);
         switch (this.d.towerRoof) {
             case PYRAMID, CONE -> {
-                int peak = this.b.hipRoof(x0 - 1, z0 - 1, x1 + 1, z1 + 1, top + 2, this.s.roofStairs(), this.s.roof().defaultBlockState());
+                // seit 1.0 Beta 12 steil (doppelt so steil wie ein Walmdach) mit einem Block Überstand
+                int peak = this.spire(x0 - 1, z0 - 1, x1 + 1, z1 + 1, top + 2);
                 this.flag(cx, peak + 1, cz, 0);
             }
             case HELM -> {
@@ -457,7 +473,8 @@ final class DesignedCastle extends CastleKit {
             this.window(2, room + 2, z1);
         }
         if (this.d.towerRoof != CastleDesign.TowerRoof.FLAT && gh >= 3) {
-            int peak = this.b.hipRoof(-gh - 1, z0 - 1, gh + 1, z1 + 1, top + 2, this.s.roofStairs(), this.s.roof().defaultBlockState());
+            // seit 1.0 Beta 12 ein steiles Dach statt eines flachen Walmdachs
+            int peak = this.spire(-gh - 1, z0 - 1, gh + 1, z1 + 1, top + 2);
             this.flag(0, peak + 1, (z0 + z1) / 2, 0);
         }
     }
@@ -477,7 +494,7 @@ final class DesignedCastle extends CastleKit {
             this.wallBanner(x0 + 2, top - 4, z1 + 1, Direction.SOUTH);
             this.b.air(x0 + 2, top - 2, z1, x0 + 2, top - 2, z1);
             if (roofs) {
-                int peak = this.b.hipRoof(x0 - 1, z0 - 1, x0 + 5, z1 + 1, top + 2, this.s.roofStairs(), this.s.roof().defaultBlockState());
+                int peak = this.spire(x0 - 1, z0 - 1, x0 + 5, z1 + 1, top + 2);
                 this.flag(x0 + 2, peak + 1, (z0 + z1) / 2, 0);
             }
         }

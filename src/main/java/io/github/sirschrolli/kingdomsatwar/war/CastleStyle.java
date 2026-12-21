@@ -79,24 +79,26 @@ public record CastleStyle(
     // Seit 3.0: die Bauweisen der kleineren Reiche
     // ---------------------------------------------------------------------------------
 
-    /** Feldstein: Bruchsteinmauern mit Eckquadern, dunkle Holzschindeln. */
+    // (seit 1.0 Beta 12 mit Feldstein, Kalkstein, Schiefer- und Ziegeldächern der Mod und rauem statt glattem Sandstein)
+
+    /** Feldstein: Bruchsteinmauern aus Feldsteinen mit Eckquadern, dunkle Holzschindeln. */
     public static final CastleStyle FELDSTEIN = new CastleStyle(
-            Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE_STAIRS,
-            Blocks.COBBLESTONE_SLAB, Blocks.COBBLESTONE_WALL,
+            ModBlocks.ROUGH_FIELDSTONE.base().get(), Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, ModBlocks.ROUGH_FIELDSTONE.stairs().get(),
+            ModBlocks.ROUGH_FIELDSTONE.slab().get(), wall(ModBlocks.ROUGH_FIELDSTONE, Blocks.COBBLESTONE_WALL),
             Blocks.COBBLED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE_STAIRS,
             Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB,
-            Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB,
+            ModBlocks.WOODEN_SHINGLES.base().get(), ModBlocks.WOODEN_SHINGLES.stairs().get(), ModBlocks.WOODEN_SHINGLES.slab().get(),
             Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG, Blocks.OAK_STAIRS, Blocks.OAK_SLAB,
             Blocks.OAK_FENCE, Blocks.OAK_DOOR, Blocks.OAK_TRAPDOOR,
             Blocks.STONE_BRICKS, Blocks.COARSE_DIRT, Blocks.GLASS_PANE);
 
-    /** Tuffstein: graugrüne Quader, rotbraune Mangrovenschindeln, Fichtenholz. */
+    /** Tuffstein: graugrüne Quader, braune Ziegeldächer, Fichtenholz. */
     public static final CastleStyle TUFF = new CastleStyle(
             Blocks.TUFF_BRICKS, Blocks.TUFF, Blocks.MOSSY_STONE_BRICKS, Blocks.TUFF_BRICK_STAIRS,
             Blocks.TUFF_BRICK_SLAB, Blocks.TUFF_BRICK_WALL,
             Blocks.COBBLED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE_STAIRS,
             Blocks.POLISHED_TUFF, Blocks.POLISHED_TUFF_STAIRS, Blocks.POLISHED_TUFF_SLAB,
-            Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_STAIRS, Blocks.MANGROVE_SLAB,
+            ModBlocks.BROWN_ROOF_TILES.base().get(), ModBlocks.BROWN_ROOF_TILES.stairs().get(), ModBlocks.BROWN_ROOF_TILES.slab().get(),
             Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB,
             Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_TRAPDOOR,
             Blocks.TUFF_BRICKS, Blocks.GRAVEL, Blocks.GLASS_PANE);
@@ -116,8 +118,8 @@ public record CastleStyle(
 
     /** Weiß: helle Mauern, graue Zierkanten, tiefblaue Dächer, dunkles Holz – ein Märchenschloss im Kleinen. */
     public static final CastleStyle WEISS = new CastleStyle(
-            Blocks.QUARTZ_BRICKS, Blocks.CALCITE, Blocks.DIORITE, Blocks.QUARTZ_STAIRS,
-            Blocks.QUARTZ_SLAB, Blocks.DIORITE_WALL,
+            ModBlocks.LIMESTONE_BRICKS.base().get(), Blocks.POLISHED_DIORITE, Blocks.DIORITE, ModBlocks.LIMESTONE_BRICKS.stairs().get(),
+            ModBlocks.LIMESTONE_BRICKS.slab().get(), wall(ModBlocks.LIMESTONE_BRICKS, Blocks.DIORITE_WALL),
             Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS,
             Blocks.POLISHED_ANDESITE, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.POLISHED_ANDESITE_SLAB,
             Blocks.DARK_PRISMARINE, Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE_SLAB,
@@ -125,34 +127,34 @@ public record CastleStyle(
             Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_TRAPDOOR,
             Blocks.SMOOTH_STONE, Blocks.GRAVEL, Blocks.STAINED_GLASS_PANE.pick(DyeColor.LIGHT_BLUE));
 
-    /** Schiefer: dunkle Tiefenschiefer-Quader im Norden, Fichtenschindeln und Fichtenholz. */
+    /** Schiefer: dunkle Tiefenschiefer-Quader im Norden, Schieferdächer und Fichtenholz. */
     public static final CastleStyle SCHIEFER = new CastleStyle(
             Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.COBBLED_DEEPSLATE, Blocks.DEEPSLATE_BRICK_STAIRS,
             Blocks.DEEPSLATE_BRICK_SLAB, Blocks.DEEPSLATE_BRICK_WALL,
             Blocks.COBBLESTONE, Blocks.COBBLESTONE_STAIRS,
             Blocks.POLISHED_DEEPSLATE, Blocks.POLISHED_DEEPSLATE_STAIRS, Blocks.POLISHED_DEEPSLATE_SLAB,
-            Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB,
+            ModBlocks.DARK_SLATE_SHINGLES.base().get(), ModBlocks.DARK_SLATE_SHINGLES.stairs().get(), ModBlocks.DARK_SLATE_SHINGLES.slab().get(),
             Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB,
             Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_TRAPDOOR,
             Blocks.POLISHED_DEEPSLATE, Blocks.GRAVEL, Blocks.GLASS_PANE);
 
-    /** Lehm: Lehmziegel auf rotem Granit, Zierstein aus Sandstein, Akaziendächer. */
+    /** Lehm: Lehmziegel auf rotem Granit, Zierstein aus Sandstein, helle Ziegeldächer. */
     public static final CastleStyle LEHM = new CastleStyle(
             Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.MUD_BRICKS, Blocks.MUD_BRICK_STAIRS,
             Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_WALL,
             Blocks.POLISHED_GRANITE, Blocks.POLISHED_GRANITE_STAIRS,
             Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB,
-            Blocks.ACACIA_PLANKS, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB,
+            ModBlocks.LIGHT_ROOF_TILES.base().get(), ModBlocks.LIGHT_ROOF_TILES.stairs().get(), ModBlocks.LIGHT_ROOF_TILES.slab().get(),
             Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB,
             Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_TRAPDOOR,
             Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.GLASS_PANE);
 
-    /** Rotsand: roter Sandstein auf schwarzem Sockel, schwarze Dächer. */
+    /** Rotsand: geschichteter roter Sandstein auf schwarzem Sockel, glatte Kanten, schwarze Dächer. */
     public static final CastleStyle ROTSAND = new CastleStyle(
-            Blocks.SMOOTH_RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE_STAIRS,
-            Blocks.SMOOTH_RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_WALL,
+            Blocks.RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.RED_SANDSTONE_STAIRS,
+            Blocks.RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_WALL,
             Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_STAIRS,
-            Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB,
+            Blocks.SMOOTH_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE_STAIRS, Blocks.SMOOTH_RED_SANDSTONE_SLAB,
             Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB,
             Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB,
             Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_TRAPDOOR,

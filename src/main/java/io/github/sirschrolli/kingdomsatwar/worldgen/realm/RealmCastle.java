@@ -484,8 +484,9 @@ public final class RealmCastle {
          */
         private int spire(int cx, int cz, int y0, double r0) {
             int y = y0;
-            for (double r = r0; r > 0.5; r -= 1.0) {
-                double inner = y == y0 ? r - 2.2 : r - 1.5;
+            // (ein Ring unter einem Block Halbmesser wäre nur noch die Mitte – dort sitzt gleich die Spitze; der letzte Ring ist voll)
+            for (double r = r0; r >= 1.0; r -= 1.0) {
+                double inner = y == y0 ? r - 2.2 : r < 2.0 ? -1.0 : r - 1.5;
                 int reach = (int) Math.ceil(r);
                 for (int x = cx - reach; x <= cx + reach; x++) {
                     for (int z = cz - reach; z <= cz + reach; z++) {
@@ -600,6 +601,8 @@ public final class RealmCastle {
             for (Direction dir : Direction.Plane.HORIZONTAL) {
                 this.b.set(cx + dir.getStepX() * 2, floor + 2, cz + dir.getStepZ() * 2, Blocks.AIR);
             }
+            // innen ein Licht: kein Dunkel, in dem etwas erscheint
+            this.b.set(cx, floor + 1, cz, Blocks.LANTERN);
             this.spire(cx, cz, floor + 4, r + 0.9);
         }
 
