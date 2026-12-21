@@ -111,8 +111,14 @@ public final class Knights {
     }
 
     private static DeferredItem<ThrowingWeaponItem> weapon(String name, ThrowingWeaponItem.Kind kind, int lore) {
+        // der Wurfspeer sticht in der Hand zu wie die Speere von Minecraft (seit 1.0 Beta 12)
         DeferredItem<ThrowingWeaponItem> item = ModItems.ITEMS.registerItem(name, p -> new ThrowingWeaponItem(kind, p),
-                () -> ThrowingWeaponItem.properties(kind).get().component(DataComponents.LORE, ModItems.lore(name, lore)));
+                () -> {
+                    Item.Properties properties = ThrowingWeaponItem.properties(kind).get().component(DataComponents.LORE, ModItems.lore(name, lore));
+                    return kind == ThrowingWeaponItem.Kind.JAVELIN ? properties.component(DataComponents.ATTACK_ANIMATION,
+                            new net.minecraft.world.item.component.SwingAnimation(net.minecraft.world.item.SwingAnimationType.STAB, 14))
+                            : properties;
+                });
         ModItems.EQUIPMENT_TAB.add(item);
         return item;
     }

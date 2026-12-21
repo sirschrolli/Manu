@@ -269,6 +269,114 @@ final class GripShowcase {
         steps.add(Step.quit());
     }
 
+    /** Die langen Waffen: Speere, Lanzen, Dreizacke, Hellebarde und Stäbe – vorweg Speer und Dreizack von Minecraft. */
+    static final List<String> LONG = List.of("minecraft:iron_spear", "minecraft:trident",
+            "kingdomsatwar:glut_spear", "kingdomsatwar:tide_spear", "kingdomsatwar:star_lance", "kingdomsatwar:world_spear",
+            "kingdomsatwar:frost_spear", "kingdomsatwar:javelin", "kingdomsatwar:knight_lance", "kingdomsatwar:storm_trident",
+            "kingdomsatwar:steel_halberd", "kingdomsatwar:aetherit_staff", "kingdomsatwar:sea_witch_staff",
+            "kingdomsatwar:shepherd_crook", "kingdomsatwar:soul_scythe", "kingdomsatwar:creator_scepter");
+
+    /**
+     * Wie die eigene Figur lange Waffen hält (Szene {@code griff_f5}, seit 1.0 Beta 12): mit F5 von hinten und von vorn, dazu von
+     * ihrer rechten Seite (die Kamera sitzt dann in einem unsichtbaren Rüstungsständer) – ruhig, beim Ausholen und mitten im Stoß.
+     * Mit {@code -Dkingdomsatwar.hold=…} nur diese Gegenstände.
+     */
+    static void thirdPerson(Deque<Step> steps) {
+        for (String command : new String[] {"gamerule advance_time false", "time set 6000", "weather clear", "gamerule spawn_mobs false",
+                "kill @e[type=!minecraft:player]", "clear", "effect clear @s", "gamemode creative"}) {
+            steps.add(Step.command(command));
+        }
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            BlockPos top = origin(level);
+            Showcase.fill(level, top.offset(-16, -1, -16), top.offset(16, -1, 16), Blocks.SMOOTH_STONE.defaultBlockState());
+            Showcase.fill(level, top.offset(-16, 0, -16), top.offset(16, 10, 16), Blocks.AIR.defaultBlockState());
+            Showcase.fill(level, top.offset(-16, 0, -9), top.offset(16, 8, -9),
+                    Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY).defaultBlockState());
+            Showcase.fill(level, top.offset(-9, 0, -16), top.offset(-9, 8, 16),
+                    Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY).defaultBlockState());
+            // die Kamera für die Seite: ein unsichtbarer Rüstungsständer rechts neben der Figur, der zu ihr hinsieht (nach Westen)
+            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
+                    String.format(Locale.ROOT, "summon minecraft:armor_stand %.2f %.2f %.2f {Invisible:1b,Marker:1b,NoGravity:1b,"
+                            + "Tags:[\"kaw_cam\"],Rotation:[90f,0f]}", top.getX() + 3.4, top.getY() + 1.0, top.getZ() - 0.2));
+            ServerPlayer player = player(any);
+            player.teleportTo(level, top.getX() + 0.5, top.getY(), top.getZ() + 0.5, Set.of(), 180.0f, 8.0f, true);
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(400));
+        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
+        steps.add(Step.hud(false));
+        Set<String> only = filter("kingdomsatwar.hold");
+        List<String> ids = only.isEmpty() ? LONG
+                : only.stream().map(id -> id.contains(":") ? id : KingdomsAtWar.MODID + ":" + id).sorted().toList();
+        for (int i = 0; i < ids.size(); i++) {
+            String id = ids.get(i);
+            String shot = String.format(Locale.ROOT, "f5_%02d_%s", i, name(id));
+            steps.add(Step.server(any -> {
+                ServerPlayer player = player(any);
+                ServerLevel level = any.getServer().overworld();
+                BlockPos top = origin(level);
+                player.teleportTo(level, top.getX() + 0.5, top.getY(), top.getZ() + 0.5, Set.of(), 180.0f, 8.0f, true);
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack(id));
+                player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            }));
+            steps.add(view(CameraType.THIRD_PERSON_BACK, false));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(shot + "_1hinten"));
+            steps.add(view(CameraType.THIRD_PERSON_FRONT, false));
+            steps.add(Step.waitTicks(2));
+            steps.add(Step.screenshot(shot + "_2vorn"));
+            steps.add(view(CameraType.FIRST_PERSON, true));
+            steps.add(Step.waitTicks(2));
+            steps.add(Step.screenshot(shot + "_3seite"));
+            // ausholen (die rechte Maustaste gedrückt halten; die Figur steuert dabei die Kamera, nicht der Rüstungsständer)
+            steps.add(view(CameraType.THIRD_PERSON_BACK, false));
+            steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
+            steps.add(Step.waitTicks(14));
+            steps.add(Step.screenshot(shot + "_4hinten_ausholen"));
+            steps.add(view(CameraType.FIRST_PERSON, true));
+            steps.add(Step.waitTicks(1));
+            steps.add(Step.screenshot(shot + "_5seite_ausholen"));
+            // erst aus der Hand nehmen, dann loslassen – sonst flöge der Wurfspeer davon
+            steps.add(Step.server(any -> player(any).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)));
+            steps.add(Step.waitTicks(2));
+            steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
+            steps.add(view(CameraType.THIRD_PERSON_BACK, false));
+            steps.add(Step.server(any -> player(any).setItemInHand(InteractionHand.MAIN_HAND, stack(id))));
+            steps.add(Step.waitTicks(30));
+            // mitten im Stoß (die Figur zielt dabei ins Leere)
+            steps.add(Step.once(minecraft -> net.minecraft.client.KeyMapping.click(minecraft.options.keyAttack.getKey())));
+            steps.add(view(CameraType.FIRST_PERSON, true));
+            steps.add(Step.waitTicks(2));
+            steps.add(Step.screenshot(shot + "_6seite_stoss"));
+            steps.add(view(CameraType.THIRD_PERSON_BACK, false));
+            steps.add(Step.waitTicks(10));
+            steps.add(Step.command("kill @e[type=!minecraft:player,tag=!kaw_cam]"));
+            KingdomsAtWar.LOGGER.info("[Griff] F5 {}: {}", i, id);
+        }
+        steps.add(view(CameraType.FIRST_PERSON, false));
+        steps.add(Step.command("kill @e[type=!minecraft:player]"));
+        steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Showcase] griff_f5 fertig")));
+        steps.add(Step.quit());
+    }
+
+    /** Die Kamera: an der eigenen Figur (mit dieser Ansicht) oder im Rüstungsständer „kaw_cam“ rechts neben ihr. */
+    private static Step view(CameraType type, boolean side) {
+        return Step.once(minecraft -> {
+            minecraft.options.setCameraType(type);
+            net.minecraft.world.entity.Entity camera = minecraft.player;
+            if (side && minecraft.level != null) {
+                for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+                    if (entity instanceof net.minecraft.world.entity.decoration.ArmorStand stand && stand.isMarker()
+                            && entity.distanceToSqr(minecraft.player) < 36.0) {
+                        camera = entity;
+                    }
+                }
+            }
+            minecraft.setCameraEntity(camera);
+        });
+    }
+
     /**
      * Alle Gegenstände der Mod, die anders gehalten werden als ein flaches Bild: ihr Modell für die Hand (alles außer der Ansicht im
      * Inventar) ist ein 3D-Modell, ein Relief oder hat einen besonderen Elternteil (Bogen, Armbrust, Angel, Speer) – dazu die Schilde.

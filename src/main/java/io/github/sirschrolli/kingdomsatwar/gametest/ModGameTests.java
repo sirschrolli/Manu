@@ -314,6 +314,7 @@ public final class ModGameTests {
         KitchenGameTests.init(); // seit 1.0 Beta 9: die große Küche
         DeathSleepGameTests.init(); // seit 1.0 Beta 11: Todeszähler und Schlafen im Mehrspieler
         Beta11GameTests.init(); // seit 1.0 Beta 11: mehr Zubehör, Meteoreisen, Rezeptkarten, Heldenstufe ab 0
+        Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
         CurseGameTests.init(); // seit 3.6.3: verfluchte Gegenstände und der Priester
         ConstellationGameTests.init(); // seit 3.6.4: die Sternbilder
         EclipseGameTests.init(); // seit 3.7.0: die Sonnenfinsternis
@@ -556,6 +557,7 @@ public final class ModGameTests {
         KitchenGameTests.register(event, environment);
         DeathSleepGameTests.register(event, environment);
         Beta11GameTests.register(event, environment);
+        Beta12GameTests.register(event, environment);
         CurseGameTests.register(event, environment);
         ConstellationGameTests.register(event, environment);
         EclipseGameTests.register(event, environment);

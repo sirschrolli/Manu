@@ -104,9 +104,13 @@ public final class DungeonSpoils {
     /** Gruftklinge: dunkler Stahl mit Knochenparierstange; Untote nehmen die Hälfte mehr Schaden, jeder Treffer heilt ein wenig. */
     public static final DeferredItem<CryptBladeItem> CRYPT_BLADE = weapon("crypt_blade", CryptBladeItem::new,
             p -> p.sword(CRYPT_MATERIAL, 3.0f, -2.4f).rarity(Rarity.EPIC));
-    /** Frostspeer: ausholen und werfen; verlangsamt, jeder dritte Treffer friert ein. Er zerbricht nie. */
+    /**
+     * Frostspeer: ausholen und werfen; verlangsamt, jeder dritte Treffer friert ein. Er zerbricht nie. Er sticht zu wie die Speere
+     * von Minecraft (seit 1.0 Beta 12; vorher schlug er wie ein Schwert).
+     */
     public static final DeferredItem<FrostSpearItem> FROST_SPEAR = weapon("frost_spear", FrostSpearItem::new,
-            p -> p.sword(FROST_MATERIAL, 3.0f, -2.9f).rarity(Rarity.EPIC));
+            p -> p.sword(FROST_MATERIAL, 3.0f, -2.9f).rarity(Rarity.EPIC).component(DataComponents.ATTACK_ANIMATION,
+                    new net.minecraft.world.item.component.SwingAnimation(net.minecraft.world.item.SwingAnimationType.STAB, 18)));
     /** Gezeitenanker: schwer und langsam; Rechtsklick wirft ihn an der Kette und reißt einen Gegner heran. */
     public static final DeferredItem<TideAnchorItem> TIDE_ANCHOR = weapon("tide_anchor", TideAnchorItem::new,
             p -> p.sword(ANCHOR_MATERIAL, 5.5f, -3.2f).rarity(Rarity.EPIC));
