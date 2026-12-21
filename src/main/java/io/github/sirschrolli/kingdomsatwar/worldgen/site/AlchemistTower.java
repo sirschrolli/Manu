@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
@@ -12,7 +13,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
@@ -49,7 +49,7 @@ final class AlchemistTower {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         return new SitePiece(SiteKind.ALCHEMIST_TOWER, 0, origin, rotation, seed, new int[0],
-                SitePiece.box(origin, rotation, -16, -8, -16, 16, ROOF + 10, 16));
+                SitePiece.box(origin, rotation, -16, -8, -16, 16, ROOF + 14, 16));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -172,31 +172,28 @@ final class AlchemistTower {
             }
         }
 
-        /** Das Kegeldach, zur Hälfte eingestürzt: dort ragen die Sparren in den Himmel. */
+        /**
+         * Das Kegeldach: seit 1.0 Beta 12 ein steiler Hexenhut aus Schieferschindeln (vorher ein Kegel aus Klötzen, zur Hälfte
+         * fort); an einer Stelle ist er eingebrochen, dort liegen die Sparren frei.
+         */
         private void roof() {
             int cx = lean(ROOF);
-            for (int k = 0; k <= 7; k++) {
-                double rr = 5.6 * (1.0 - k / 7.5);
-                for (int dx = -6; dx <= 6; dx++) {
-                    for (int dz = -6; dz <= 6; dz++) {
-                        double d = Math.sqrt(dx * dx + dz * dz);
-                        if (d > rr + 0.35 || d <= rr - 1.2) {
-                            continue;
-                        }
-                        boolean broken = dx > 0 && dz < 1 && this.b.noise(cx + dx, ROOF + k, dz) < 0.7f;
-                        if (!broken) {
-                            this.b.set(cx + dx, ROOF + k, dz, this.b.chance(cx + dx, ROOF + k, dz, 0.2f) ? Kit.s(Blocks.DEEPSLATE_TILES)
-                                    : Kit.s(Blocks.DEEPSLATE_TILE_SLAB).setValue(net.minecraft.world.level.block.SlabBlock.TYPE, SlabType.DOUBLE));
+            int peak = this.b.cone(cx, 0, ROOF, 5.5, Kit.s(ModBlocks.DARK_SLATE_SHINGLES.base().get()), ModBlocks.DARK_SLATE_SHINGLES.stairs().get());
+            // das Loch: oben an der Ostseite, die Sparren darüber
+            for (int y = ROOF + 2; y <= ROOF + 5; y++) {
+                for (int dx = 2; dx <= 4; dx++) {
+                    for (int dz = -2; dz <= -1; dz++) {
+                        if (Math.sqrt(dx * dx + dz * dz) <= 5.5 - (y - ROOF) / 2.0 + 0.3) {
+                            this.b.set(cx + dx, y, dz, Kit.s(Blocks.AIR));
                         }
                     }
                 }
             }
-            // die Sparren an der eingestürzten Seite
-            for (int i = 0; i <= 5; i++) {
-                this.b.set(cx + 5 - i, ROOF + i, -1, this.dark.log(Direction.Axis.X));
-                this.b.set(cx + 4 - i, ROOF + i, -4 + i / 2, this.dark.fence());
+            for (int i = 0; i <= 3; i++) {
+                this.b.set(cx + 4 - i, ROOF + 2 + i, -1, this.dark.log(Direction.Axis.X));
             }
-            this.b.set(cx, ROOF + 8, 0, Kit.s(Blocks.LIGHTNING_ROD.waxed().exposed()));
+            this.b.set(cx + 3, ROOF + 3, -2, this.dark.fence());
+            this.b.set(cx, peak + 1, 0, Kit.s(Blocks.LIGHTNING_ROD.waxed().exposed()));
             // der Boden unter dem Dach
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 4; dz++) {

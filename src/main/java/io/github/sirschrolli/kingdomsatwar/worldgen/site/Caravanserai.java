@@ -52,9 +52,14 @@ final class Caravanserai {
         int y = (span[0] + span[1] + 1) / 2;
         Rotation rotation = Rotation.values()[Math.floorMod((int) (seed >>> 7), 4)];
         BlockPos origin = new BlockPos(x, y, z);
-        BoundingBox box = new BoundingBox(x - HALF - 1, y - 9, z - HALF - 1, x + HALF + 1, y + 12, z + HALF + 1);
+        BoundingBox box = box(new BlockPos(x, y, z));
         return Optional.of(new Structure.GenerationStub(origin,
                 builder -> builder.addPiece(new SitePiece(SiteKind.CARAVANSERAI, 0, origin, rotation, seed, new int[0], box))));
+    }
+
+    /** Der Bereich der Karawanserei (seit 1.0 Beta 12 mit den runden Ecktürmen und ihren Kuppeln). */
+    static BoundingBox box(BlockPos o) {
+        return new BoundingBox(o.getX() - HALF - 3, o.getY() - 9, o.getZ() - HALF - 3, o.getX() + HALF + 3, o.getY() + 16, o.getZ() + HALF + 3);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -68,18 +73,17 @@ final class Caravanserai {
             this.b = b;
         }
 
+        /** Mauerwerk: glatter Sandstein mit Bändern, seit 1.0 Beta 12 in Flecken verwittert statt bunt gemischt. */
         BlockState wall(int x, int y, int z) {
-            float n = this.b.noise(x, y, z);
             if (y == 1 || y == 5) {
                 return Blocks.CUT_SANDSTONE.defaultBlockState();
             }
-            if (n < 0.62f) {
-                return Blocks.SMOOTH_SANDSTONE.defaultBlockState();
-            }
-            if (n < 0.86f) {
+            float n = this.b.noise(x, y, z);
+            float patch = this.b.noise(Math.floorDiv(x, 3) + 977, Math.floorDiv(y, 3) - 431, Math.floorDiv(z, 3) + 613);
+            if (patch > 0.72f && n > 0.3f || n > 0.95f) {
                 return Blocks.SANDSTONE.defaultBlockState();
             }
-            return Blocks.CUT_SANDSTONE.defaultBlockState();
+            return Blocks.SMOOTH_SANDSTONE.defaultBlockState();
         }
 
         int ring(int x, int z) {
@@ -211,30 +215,70 @@ final class Caravanserai {
             }
         }
 
-        /** Vier Ecktürme mit Zinnen; der nordöstliche ist zur Hälfte eingestürzt. */
+        /**
+         * Vier runde Ecktürme (seit 1.0 Beta 12, vorher eckige Klötze) auf den Ecken des Gevierts, mit einem Gesims und einer
+         * Kuppel mit Spitze; der nordöstliche ist zur Hälfte eingestürzt.
+         */
         void towers() {
             for (int[] c : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
                 boolean broken = c[0] > 0 && c[1] < 0;
-                int top = broken ? 6 : 9;
-                for (int dx = 0; dx <= 2; dx++) {
-                    for (int dz = 0; dz <= 2; dz++) {
-                        int x = c[0] * (HALF - dx);
-                        int z = c[1] * (HALF - dz);
-                        for (int y = 1; y <= top; y++) {
-                            boolean shell = dx == 0 || dz == 0 || dx == 2 || dz == 2;
-                            if (shell && !(broken && y > 4 && this.b.chance(x, y, z, 0.5f))) {
-                                this.b.set(x, y, z, y == top ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : this.wall(x, y, z));
+                int cx = c[0] * HALF;
+                int cz = c[1] * HALF;
+                int top = broken ? 6 : 10;
+                for (int dx = -3; dx <= 3; dx++) {
+                    for (int dz = -3; dz <= 3; dz++) {
+                        if (Math.sqrt(dx * dx + dz * dz) > 2.6) {
+                            continue;
+                        }
+                        int x = cx + dx;
+                        int z = cz + dz;
+                        // Fundament bis zum Boden der Wüste (die Türme stehen über die Mauer hinaus)
+                        for (int y = 0; y >= -8; y--) {
+                            if (this.b.get(x, y, z).isSolidRender() && y < 0) {
+                                break;
                             }
+                            this.b.set(x, y, z, Blocks.SANDSTONE.defaultBlockState());
                         }
-                        if (!broken && (dx == 0 || dz == 0 || dx == 2 || dz == 2) && Math.floorMod(dx + dz, 2) == 0) {
-                            this.b.set(x, top + 1, z, Blocks.SANDSTONE_WALL.defaultBlockState());
-                        }
-                        if (!broken) {
-                            this.b.set(x, top, z, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+                        for (int y = 1; y <= top; y++) {
+                            if (broken && y > 4 && this.b.chance(x, y, z, 0.5f)) {
+                                this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
+                                continue;
+                            }
+                            this.b.set(x, y, z, !broken && y == top ? Blocks.CUT_SANDSTONE.defaultBlockState()
+                                    : !broken && y == top - 1 ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : this.wall(x, y, z));
                         }
                     }
                 }
+                if (!broken) {
+                    this.dome(cx, cz, top + 1);
+                }
             }
+        }
+
+        /**
+         * Eine Kuppel (5 breit, vier Schichten): unten ein voller Tambour, dann nach innen gestufte Ringe mit Treppen am Rand,
+         * obenauf eine schlanke Spitze.
+         */
+        void dome(int cx, int cz, int y0) {
+            double[] radii = {2.6, 2.3, 1.75, 1.0};
+            for (int i = 0; i < radii.length; i++) {
+                double r = radii[i];
+                double next = i + 1 < radii.length ? radii[i + 1] : -1.0;
+                for (int dx = -3; dx <= 3; dx++) {
+                    for (int dz = -3; dz <= 3; dz++) {
+                        double d = Math.sqrt(dx * dx + dz * dz);
+                        if (d > r) {
+                            continue;
+                        }
+                        boolean edge = i > 0 && d > Math.max(next, 0.5);
+                        this.b.set(cx + dx, y0 + i, cz + dz, edge
+                                ? VillageBuilder.ringStair(Blocks.SMOOTH_SANDSTONE_STAIRS, Half.BOTTOM, dx, dz, r)
+                                : Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+                    }
+                }
+            }
+            this.b.set(cx, y0 + radii.length, cz, Blocks.SANDSTONE_WALL.defaultBlockState());
+            this.b.set(cx, y0 + radii.length + 1, cz, Blocks.LIGHTNING_ROD.waxed().pick(net.minecraft.world.level.block.WeatheringCopper.WeatherState.UNAFFECTED).defaultBlockState());
         }
 
         /** Das große Tor im Süden: ein hoher Spitzbogen, dahinter ein Durchgang zum Hof, an der Seite Laternen. */
@@ -251,18 +295,60 @@ final class Caravanserai {
                     }
                 }
             }
+            // seit 1.0 Beta 12 ein hohes Portal (Pischtak) über die Mauer hinaus: in der Mauer eine Nische mit Spitzbogen über dem
+            // Durchgang, davor ein Rahmen aus Kacheln, ganz oben ein Gesims mit Zinnen
             for (int x = -3; x <= 3; x++) {
-                for (int y = 5; y <= 8; y++) {
-                    this.b.set(x, y, HALF, y == 8 && Math.floorMod(x, 2) == 1 ? Blocks.AIR.defaultBlockState()
-                            : y == 7 ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : this.wall(x, y, HALF));
+                for (int y = 5; y <= 11; y++) {
+                    this.b.set(x, y, HALF, this.wall(x, y, HALF));
                 }
             }
-            this.b.set(-2, 4, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.EAST, Half.TOP));
-            this.b.set(2, 4, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.WEST, Half.TOP));
-            this.b.set(-3, 3, HALF + 1, Blocks.WALL_TORCH.defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.SOUTH));
-            this.b.set(3, 3, HALF + 1, Blocks.WALL_TORCH.defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.SOUTH));
+            for (int x = -1; x <= 1; x++) {
+                this.b.set(x, 5, HALF, Blocks.AIR.defaultBlockState());
+                this.b.set(x, 5, HALF - 1, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+                this.b.set(x, 6, HALF - 1, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+            }
+            this.b.set(0, 6, HALF, Blocks.AIR.defaultBlockState());
+            // (die Kämpfer zur Mauer hin geneigt: unten offen zur Mitte des Bogens)
+            this.b.set(-2, 5, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.WEST, Half.TOP));
+            this.b.set(2, 5, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.EAST, Half.TOP));
+            this.b.set(-1, 6, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.WEST, Half.TOP));
+            this.b.set(1, 6, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.EAST, Half.TOP));
+            this.b.set(0, 7, HALF, Blocks.CHISELED_SANDSTONE.defaultBlockState());
+            this.b.set(0, 9, HALF, Blocks.CHISELED_SANDSTONE.defaultBlockState());
+            // (verblichene türkise Kacheln – glasierte waren zu grell)
+            BlockState tile = Blocks.DYED_TERRACOTTA.pick(DyeColor.CYAN).defaultBlockState();
+            for (int y = 0; y <= 12; y++) {
+                for (int x = -4; x <= 4; x++) {
+                    int ax = Math.abs(x);
+                    BlockState s;
+                    if (y == 0) {
+                        s = ax >= 3 ? Blocks.CUT_SANDSTONE.defaultBlockState() : null;
+                    } else if (y == 12) {
+                        s = Math.floorMod(x, 2) == 0 ? Blocks.SANDSTONE_WALL.defaultBlockState() : null;
+                    } else if (y == 11) {
+                        s = Blocks.CUT_SANDSTONE.defaultBlockState();
+                    } else if (ax == 4) {
+                        s = y % 3 == 1 ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : Blocks.CUT_SANDSTONE.defaultBlockState();
+                    } else if (ax == 3 || y == 10) {
+                        s = tile;
+                    } else {
+                        s = null;
+                    }
+                    if (s != null) {
+                        this.b.set(x, y, HALF + 1, s);
+                    }
+                    // unter dem Rahmen bis auf den Boden der Wüste
+                    if (y == 0 && ax >= 3) {
+                        for (int yy = -1; yy >= -8 && !this.b.get(x, yy, HALF + 1).isSolidRender(); yy--) {
+                            this.b.set(x, yy, HALF + 1, Blocks.SANDSTONE.defaultBlockState());
+                        }
+                    }
+                }
+            }
+            for (int x : new int[] {-5, 5}) {
+                this.b.set(x, 3, HALF + 1, Blocks.WALL_TORCH.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.SOUTH));
+            }
             // die Reste eines Torflügels
             this.b.set(-2, 1, HALF, Blocks.SPRUCE_TRAPDOOR.defaultBlockState()
                     .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.NORTH)

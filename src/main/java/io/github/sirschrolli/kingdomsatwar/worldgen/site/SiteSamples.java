@@ -60,10 +60,7 @@ public final class SiteSamples {
 
     /** Eine Karawanserei mit der Mitte des Hofs bei {@code center} (y = Boden), das Tor im Süden. */
     public static SitePiece caravanserai(BlockPos center) {
-        int h = Caravanserai.HALF;
-        return new SitePiece(SiteKind.CARAVANSERAI, 0, center, Rotation.NONE, 0xCA2AL, new int[0],
-                new BoundingBox(center.getX() - h - 1, center.getY() - 9, center.getZ() - h - 1, center.getX() + h + 1, center.getY() + 12,
-                        center.getZ() + h + 1));
+        return new SitePiece(SiteKind.CARAVANSERAI, 0, center, Rotation.NONE, 0xCA2AL, new int[0], Caravanserai.box(center));
     }
 
     /** Ein Schlangentempel: die Schnauze bei {@code origin} (y = Boden), der Kopf liegt nach Süden. */

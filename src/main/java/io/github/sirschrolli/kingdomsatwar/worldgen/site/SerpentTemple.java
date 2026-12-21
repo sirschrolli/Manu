@@ -110,21 +110,21 @@ final class SerpentTemple {
             return Math.pow(ax, 2.6) + Math.pow(ay, 2.6) <= 1.0;
         }
 
+        /**
+         * Die Schuppen: seit 1.0 Beta 12 ein Rautenmuster aus grüner Keramik auf bemoostem Stein (vorher fünf Steine bunt
+         * gemischt – den Kopf erkannte man kaum), dazwischen Flecken, wo Moos alles überwuchert hat.
+         */
         BlockState scale(int x, int y, int z) {
             float n = this.b.noise(x, y, z);
-            if (n < 0.36f) {
+            float patch = this.b.noise(Math.floorDiv(x, 3) + 977, Math.floorDiv(y, 3) - 431, Math.floorDiv(z, 3) + 613);
+            if (patch < 0.18f && n < 0.75f) {
                 return Blocks.MOSSY_COBBLESTONE.defaultBlockState();
             }
-            if (n < 0.6f) {
-                return Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+            int ax = Math.abs(x);
+            if (Math.floorMod(ax + y + z, 4) == 0 || Math.floorMod(ax - y + z, 4) == 0) {
+                return n < 0.1f ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.DYED_TERRACOTTA.pick(DyeColor.GREEN).defaultBlockState();
             }
-            if (n < 0.74f) {
-                return Blocks.STONE_BRICKS.defaultBlockState();
-            }
-            if (n < 0.84f) {
-                return Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
-            }
-            return Blocks.DYED_TERRACOTTA.pick(DyeColor.GREEN).defaultBlockState();
+            return n < 0.55f ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState();
         }
 
         void build() {

@@ -82,25 +82,23 @@ final class FrostGrotto {
             return m;
         }
 
-        /** Außen am Fels: grauer Stein mit Adern aus Packeis, oben (wo nichts mehr darüber liegt) Schnee. */
+        /**
+         * Außen am Fels: grauer Stein, in Flecken Andesit und Adern aus Packeis, obenauf (wo nichts mehr darüber liegt) eine
+         * geschlossene Schneedecke – seit 1.0 Beta 12 so statt eines bunten Gemischs aus fünf Steinen mit weißen Tupfen.
+         */
         BlockState crust(int x, int y, int z, double m, boolean top) {
-            float n = this.b.noise(x / 2, y / 3, z / 2);
-            if (top && this.b.chance(x, y, z, 0.35f)) {
+            if (top) {
                 return Blocks.SNOW_BLOCK.defaultBlockState();
             }
-            if (n < 0.4f) {
-                return Blocks.STONE.defaultBlockState();
-            }
-            if (n < 0.6f) {
-                return Blocks.ANDESITE.defaultBlockState();
-            }
-            if (n < 0.72f) {
+            float n = this.b.noise(x, y, z);
+            float patch = this.b.noise(Math.floorDiv(x, 3) + 977, Math.floorDiv(y, 3) - 431, Math.floorDiv(z, 3) + 613);
+            if (patch > 0.8f && n > 0.3f) {
                 return Blocks.PACKED_ICE.defaultBlockState();
             }
-            if (n < 0.86f) {
-                return Blocks.COBBLESTONE.defaultBlockState();
+            if (patch < 0.3f && n < 0.8f || n < 0.06f) {
+                return Blocks.ANDESITE.defaultBlockState();
             }
-            return Blocks.TUFF.defaultBlockState();
+            return Blocks.STONE.defaultBlockState();
         }
 
         double room(int x, int y, int z) {
