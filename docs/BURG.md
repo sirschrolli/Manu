@@ -3180,3 +3180,8 @@ Rautenmuster aus grüner Keramik), `RealmWatchtower` (eckig mit steilem Zeltdach
 **Prüfliste:** 288 Punkte in 15 Bereichen – sieben neue.
 
 **Bildtafel:** `docs/bilder/burgen_1_0_beta12.jpg`.
+
+**Prüfung:** alle 1252 Tests; drei, die je nach Lage des Testlaufs in der Welt manchmal scheitern (`dragonwar_strike`,
+`ventor_storm_trident`, `dungeon_lock_in`, in einem abgebrochenen ersten Lauf `star_stone` und `throwing_bola`), einzeln nachgeholt
+und bestanden. check20 13 wie bisher, 49.902 Einträge und 325 eigene Fortschritte in der JAR, Server bereit nach 8,3 s; keine neuen
+Klänge, also nichts anzugleichen.
