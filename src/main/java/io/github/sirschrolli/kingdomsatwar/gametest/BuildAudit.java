@@ -77,7 +77,7 @@ final class BuildAudit {
     /**
      * Die Lücke zwischen Mauer und Dach (seit 1.0 Beta 11, beim Testen gefunden – in den Burgen der Reiche saß das Dach mancher
      * Gebäude einen Block zu hoch): Luft auf einer Mauerkrone (darunter ein voller Block), darüber das Dach (eine Dachstufe oder
-     * ein voller Block) und daneben die Traufe – eine Dachstufe, die zu dieser Stelle ansteigt und unter der nichts ist. Gemeldet
+     * ein voller Block) und daneben die Traufe – die unterste Dachstufe, die zu dieser Stelle ansteigt und unter der nichts ist. Gemeldet
      * wird der Anfang einer solchen Reihe mit ihrer Länge (sonst {@code null}).
      */
     static @org.jspecify.annotations.Nullable String roofGap(ServerLevel level, BlockPos pos) {
@@ -121,14 +121,21 @@ final class BuildAudit {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos eave = pos.relative(side);
             BlockState s = level.getBlockState(eave);
-            if (s.getBlock() instanceof net.minecraft.world.level.block.StairBlock
-                    && s.getValue(net.minecraft.world.level.block.StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.BOTTOM
-                    && s.getValue(net.minecraft.world.level.block.StairBlock.FACING) == side.getOpposite()
-                    && level.getBlockState(eave.below()).getCollisionShape(level, eave.below()).isEmpty()) {
+            if (rising(s, side.getOpposite()) && level.getBlockState(eave.below()).getCollisionShape(level, eave.below()).isEmpty()
+                    && !rising(level.getBlockState(eave.relative(side).below()), side.getOpposite())) {
+                // die unterste Reihe des Dachs: schräg darunter keine weitere Dachstufe (sonst ist es das Innere des Dachs,
+                // etwa Heu unter der Dachschräge, ein Balken unter dem Zeltdach oder eine Treppe im Haus)
                 return side;
             }
         }
         return null;
+    }
+
+    /** Eine untere Treppenstufe, die nach {@code facing} ansteigt. */
+    private static boolean rising(BlockState state, Direction facing) {
+        return state.getBlock() instanceof net.minecraft.world.level.block.StairBlock
+                && state.getValue(net.minecraft.world.level.block.StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.BOTTOM
+                && state.getValue(net.minecraft.world.level.block.StairBlock.FACING) == facing;
     }
 
     /** Bei Ranken: an welchen Seiten sie hängen und was dort ist (zum Aufspüren, wer ihnen die Wand genommen hat). */

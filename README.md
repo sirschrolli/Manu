@@ -9,7 +9,7 @@ Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
 > **1.0 Beta 11 – Wünsche aus dem Test.** Beim Testen gewünscht – und jetzt drin: **alle Bauwerke** noch einmal Stück für Stück
-> durchgegangen, ein **Todeszähler** für jeden Spieler (in der Spielerliste „☠ 3“, und jeden Tod erfahren alle), im Mehrspieler genügt
+> durchgegangen (und kein Dach sitzt mehr einen Block über der Mauer), ein **Todeszähler** für jeden Spieler (in der Spielerliste „☠ 3“, und jeden Tod erfahren alle), im Mehrspieler genügt
 > es, wenn **die Hälfte schläft**, und die **Klänge** der Biome kommen in Höhlen und Häusern nicht mehr von oben. In der **Küche**
 > ließen sich die Rezepte nicht anklicken und man konnte nicht kochen – jetzt geht es wieder (genauso an Glasbank und Kartentisch und
 > an der Figur im Zubehörfenster). Dafür will jetzt fast jedes Rezept erst **gelernt** sein: Sieben Grundgerichte kann jeder, alle
@@ -1050,7 +1050,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Weltmodi und Vampir-Modus** (seit 2.0): Standard, Hardcore, Kreativ und Vampir; Vampire, Verwandlung, Blutpunkte, Sonne, Sarg, Blutphiole | ✅ fertig |
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
-| **Wünsche aus dem Test** (seit 1.0 Beta 11): alle Bauwerke noch einmal durchgegangen; Todeszähler in der Spielerliste („☠ 3“) mit Meldung an alle; im Mehrspieler genügt die Hälfte der Spieler zum Schlafen; Biom-Klänge unter Dächern und in Höhlen auf Augenhöhe und gedämpft statt von oben; Küche, Glasbank, Kartentisch und Zubehörfigur reagieren wieder auf die linke Maustaste; Rezeptkarten – sieben Grundgerichte kann jeder, die übrigen 104 lernt man (Wirt, Meervolk, Goblins, Umbrer, Truhen), für alle auf der Welt; Meteorring (Einschlag), Meteoramulett (Sternenschild) und Meteorarmbrust (Einschlagsbolzen); das Entermesser (Piratensäbel) an der Werkbank; sechzig neue Zubehörteile aus allen acht Welten (je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim Händler der Oberwelt) mit sechs neuen Werten; die Heldenstufe beginnt bei 0 | ✅ fertig |
+| **Wünsche aus dem Test** (seit 1.0 Beta 11): alle Bauwerke noch einmal durchgegangen, keine Lücke mehr zwischen Mauer und Dach (Burgen der Reiche, alle Sattel- und Walmdächer); Todeszähler in der Spielerliste („☠ 3“) mit Meldung an alle; im Mehrspieler genügt die Hälfte der Spieler zum Schlafen; Biom-Klänge unter Dächern und in Höhlen auf Augenhöhe und gedämpft statt von oben; Küche, Glasbank, Kartentisch und Zubehörfigur reagieren wieder auf die linke Maustaste; Rezeptkarten – sieben Grundgerichte kann jeder, die übrigen 104 lernt man (Wirt, Meervolk, Goblins, Umbrer, Truhen), für alle auf der Welt; Meteorring (Einschlag), Meteoramulett (Sternenschild) und Meteorarmbrust (Einschlagsbolzen); das Entermesser (Piratensäbel) an der Werkbank; sechzig neue Zubehörteile aus allen acht Welten (je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim Händler der Oberwelt) mit sechs neuen Werten; die Heldenstufe beginnt bei 0 | ✅ fertig |
 | **Noch mehr Essen** (seit 1.0 Beta 10): vierzehn neue Pflanzen – je Welt zwei (Erdbeeren, Minze, Feuerfeigen, Aschenlauch, Sternanis, Perlzwiebeln, Mondkürbis, Schattenpflaumen, Feenmandeln, Zuckerpilze, Meersalat, Meerspargel, Wirrwurz, Glimmbirnen), wild in ihren Biomen, gepflückt wie Beeren, gepflanzt mit der Frucht; fünfzig neue Rezepte (Gerichte, Süßes und neun Getränke in Flaschen) – die Küche hat jetzt 111 Gerichte (57 am Herd, 33 im Ofen, 21 am Brett) | ✅ fertig |
 | **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
 | **Ein Angriff, viele Arten** (seit 1.0 Beta 8): jedes Monster beherrscht genau einen besonderen Angriff (bisher zwei bis vier, dazu was das Temperament mitbrachte), jede Familie hat vier bis acht zur Wahl; zwölf neue: Fußfeger (strauchelt, wer nicht springt), Rückhand (schleudert fort), Kopfstoß (benommen), Entwaffnen (Schwäche II, Schild unbrauchbar), Lebensraub (heilt bis ein Viertel), Rüstungsbrecher (neuer Zustand „Zerbeulte Rüstung“: −4 Rüstung, −1 Härte), Erdstoß (glühender Riss, Felsspitzen), Frostatem (Kegel, Erfrieren), Netzwurf (das Wurfnetz der Arena, ohne Fallen draußen), Speerwurf (Wurfspeer, nicht aufzuheben), Splitterfächer (fünf Splitter je nach Familie) und Blitzschlag (folgender Kreis, dann der Blitz); ältere Spielstände behalten einen ihrer Angriffe | ✅ fertig |
@@ -1184,7 +1184,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
-![Wünsche aus dem Test (1.0 Beta 11): alle neuen Zubehörteile, die Meteorarmbrust und eine Rezeptkarte; Tooltips von Fund, Bossbeute, Händlerware und Meteorring; das Zubehörfenster; die Meteorarmbrust gespannt aus eigener Sicht, von vorn und von hinten und ihr Einschlag; das Sternenschild; die Küche mit gesperrten Rezepten; die Spielerliste mit Stufe 0 und Todeszähler](docs/bilder/wuensche_1_0_beta11.jpg)
+![Wünsche aus dem Test (1.0 Beta 11): alle neuen Zubehörteile, Meteorstücke und eine Rezeptkarte; ein Fund im Tooltip, das Zubehörfenster und der Meteorring; die Meteorarmbrust gespannt im Anschlag, ihr Einschlag, das Sternenschild und eine Rezeptkarte im Tooltip; das Entermesser an der Werkbank, aus eigener Sicht und von vorn, die Küche mit gesperrten Rezepten; die Kaserne von Silberau vorher mit dem Schlitz unter dem Dach und jetzt dicht, ihr Giebel von außen und die Spielerliste mit Stufe 0 und Todeszähler](docs/bilder/wuensche_1_0_beta11.jpg)
 
 ![Noch mehr Essen (1.0 Beta 10): die vierzehn neuen Pflanzen aus allen Welten im Garten, in vier Stufen und bei Nacht; alle 14 Früchte und 50 neuen Gerichte; Minztee im Kochbuch und beim Kochen; Glimmbirnensaft am Brett; ein Getränk im Tooltip, in der Hand, beim Trinken und von vorn](docs/bilder/essen_1_0_beta10.jpg)
 
@@ -1477,16 +1477,29 @@ Blickwinkeln fotografiert (jetzt näher dran und von innen dorthin, wo am meiste
 Türen, Betten und Truhen in Wänden, Treppen, die gegen eine Decke führen, eingeklemmte Wesen – und ob man zu Fuß an jede Truhe, jedes
 Bett und jeden Arbeitsblock kommt, Geheimgänge eingerechnet (die Prüfung zieht jetzt in Gedanken am Schalter). Gefunden und behoben:
 
+- **Dächer, die nicht auf der Mauer sitzen** (beim Testen gemeldet, mit Bildern aus Silberau): In den Burgen der Reiche saß das Dach
+  von Kaserne, Kapelle, Ecktürmchen, Wachturm, Flankentürmen und Schmiede einen Block zu hoch – ringsum blieb unter Traufe und Giebel
+  ein Schlitz, durch den es hineinregnete. Jetzt schließt jedes Sattel- und Walmdach diese Lücke selbst: Endet eine Mauer einen Block
+  unter der Traufe, wächst sie aus demselben Stein mit (offene Seiten, Fenster und Türen bleiben). Das gilt für alle Bauwerke,
+  Burgen und Dörfer – und für die eigene Siedlung: Auch Zeche und Kartenhaus hatten den Schlitz unter dem Zeltdach, ihre Baupläne
+  sind jetzt dicht (schon Gebautes bleibt, wie es ist). Die Bauprüfung sucht jetzt eigens nach solchen Lücken, und ein neuer Test
+  baut die Burgen der vier großen und kleinerer Reiche jeder Größe und jedes Klimas, verschieden zu den Chunkgrenzen gelegt, und
+  findet keine mehr (beim Glockenturm der Kapelle, der auf dem First sitzt, und bei den Unterständen an der Burgmauer, deren
+  Pultdach manchmal nicht ganz an die Mauer reichte, brauchte es eigens einen Blick). In schon erzeugten Burgen bleibt der Schlitz;
+  neue sind dicht.
 - **Alchemistenturm:** Auf der geheimen Treppe in den Keller stieß man sich unter der Turmmauer den Kopf und kam nicht weiter. Die
   Treppe beginnt jetzt gleich unter der ersten Bodenplatte – so ist man tief genug, wenn es unter der Mauer hindurchgeht.
 - **Piratenschiff:** Die Treppe aus dem Laderaum endete einen Block unter dem Deck (man musste hinaufspringen) – jetzt reicht sie bis
-  aufs Deck. Und an Steuerbord hängt ein **Fallreep**: eine Leiter vom Wasser bis an die Kante des Decks, die Reling hat dort eine
-  Lücke – vorher kam man vom Boot aus nur mit Bauen an Bord.
+  aufs Deck, und unten endet sie vor dem Fockmast statt an ihm. An Steuerbord hängt ein **Fallreep**: eine Leiter vom Wasser bis an
+  die Kante des Decks, die Reling hat dort eine Lücke – vorher kam man vom Boot aus nur mit Bauen an Bord. Und die hinteren Kanonen
+  standen genau vor dem Fuß der Treppen aufs Achterdeck – sie stehen jetzt zwei Blöcke weiter vorn.
+- **Wachtürme der Reiche:** Einer stand so dicht am Wasser-Magierturm, dass dessen Gemäuer seine Tür zustellte. Wachtürme halten jetzt
+  zwei Chunks Abstand zu allen anderen Bauwerken der Mod.
 - **Tiefer Kerker:** Lag das Gelände vor der Tür des Hungerturms tiefer als sein Boden, musste man hinaufspringen – jetzt führen
   Stufen hinauf.
 - **Aschenesse:** Der Wächter am Thron stand in einem Geländer fest – jetzt steht er auf der Thronplattform.
-- **Jagdhütte:** Der Trampelpfad lag manchmal unter Laub (dort wäre er gleich wieder zu Erde geworden) – das Laub über dem Pfad kommt
-  weg.
+- **Jagdhütte:** Der Trampelpfad lag manchmal unter Laub (dort wäre er gleich wieder zu Erde geworden) – Laub, das beim Bau über dem
+  Pfad hängt, kommt weg. (Wächst danach ein Baum der Gegend darüber, bleibt es wie im Wald: Bäume entstehen nach den Bauwerken.)
 
 So gewollt und geblieben: die Dünenruine unter Flugsand, das zugeschüttete Haupttor der Zwergenhalle, die Treppe des Vergessenen
 Gewölbes, die oben im Geröll endet, Schatzkammern hinter brüchigen Wänden und Rätseltüren, verborgene Nischen, die Insel über dem
@@ -10512,7 +10525,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
    Schlafen, die Biom-Klänge kommen unter Dach nicht mehr von oben, in der Küche geht das Klicken wieder, und Rezepte lernt man von
    Rezeptkarten; dazu Ring, Amulett und Armbrust aus Meteoreisen, das Entermesser zum Selbermachen, sechzig neue Zubehörteile und
    die Heldenstufe ab 0.
-   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 11: PRUEFLISTE_B11); was nicht passt, wird angepasst –
+   **Jetzt dran:** der große Test der 1.0 Beta mit der Prüfliste (seit der Beta 11: 281 Punkte in 15 Bereichen); was nicht passt, wird angepasst –
    danach kommt die **1.0**.
 
    **Der Fahrplan ab 2.6** (Königreiche, Abenteuer, Burg und Garten und alles Weitere) steht in [docs/FAHRPLAN.md](docs/FAHRPLAN.md).

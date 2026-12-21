@@ -82,6 +82,10 @@ BEREICHE = [
          "Neue Welt erstellen", "2.0"),
     ]),
     ("Reiche und Krieg", [
+        ("Dächer der Burgen dicht",
+         "In neu erzeugten Burgen der Reiche sitzt jedes Dach auf der Mauer: kein Schlitz unter Traufe und Giebel bei Kaserne, "
+         "Kapelle, Türmchen, Wachturm, Flankentürmen und Schmiede; das Pultdach der Unterstände reicht bis an die Mauer.",
+         "/kaw structure stammburg tp (neue Welt) · in der Kaserne nach oben schauen", "1.0 Beta 11"),
         ("Soldaten anwerben",
          "Im Söldnerhaus der Dörfer Soldaten anwerben; sie folgen, kämpfen und gehorchen dem Kommandostab.",
          "Dorf mit Söldnerhaus · schnell: /kaw army knight 4", ""),

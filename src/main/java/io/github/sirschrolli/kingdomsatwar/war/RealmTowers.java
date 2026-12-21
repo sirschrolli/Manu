@@ -41,7 +41,31 @@ public final class RealmTowers {
     /** Der Wachturm, dessen Grenzkreuzung in diesem Chunk liegt (oder {@code null}). */
     public static @Nullable Site at(ChunkGeneratorStructureState state, int chunkX, int chunkZ) {
         return at((x, z) -> RealmMap.ownerAtGeneration(state, x, z), state.getLevelSeed(), chunkX, chunkZ,
-                (x, z) -> RealmMap.nearSeat(state, x, z, 200) || RealmMap.nearLandmark(state, x, z) || RealmMap.nearVillage(state, x, z, 96));
+                (x, z) -> RealmMap.nearSeat(state, x, z, 200) || RealmMap.nearLandmark(state, x, z) || RealmMap.nearVillage(state, x, z, 96)
+                        || nearSite(state, x, z));
+    }
+
+    /**
+     * Entsteht nahe ein anderes Bauwerk der Mod (seit 1.0 Beta 11: beim Durchgehen aller Bauwerke stand ein Wachturm so dicht am
+     * Wasser-Magierturm, dass dessen Gemäuer seine Tür zustellte)? Gezählt wird der Chunk, in dem ein Bauwerk beginnt: höchstens zwei
+     * Chunks entfernt – bei den Magiertürmen vier, sie suchen sich ihren Platz bis zu zwei Chunks neben diesem Chunk. Ohne die
+     * Wachtürme selbst – deren Lage hängt an dieser Frage.
+     */
+    private static boolean nearSite(ChunkGeneratorStructureState state, int x, int z) {
+        int chunkX = x >> 4;
+        int chunkZ = z >> 4;
+        for (var set : state.possibleStructureSets()) {
+            var key = set.unwrapKey().orElse(null);
+            if (key == null || !io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.MODID.equals(key.identifier().getNamespace())
+                    || key.equals(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.REALM_TOWERS)) {
+                continue;
+            }
+            int range = key.identifier().getPath().equals("mage_towers") ? 4 : 2;
+            if (state.hasStructureChunkInRange(set, chunkX, chunkZ, range)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Wie {@link #at(ChunkGeneratorStructureState, int, int)}, mit gegebenem Land (für Tests). */

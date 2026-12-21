@@ -3039,10 +3039,29 @@ jetzt auch die ersten N Baufehler aus der Nähe). `WalkAudit` kennt die Geheimg�
 `SecretMechanisms.find` ihre Mechanismen; ein Mechanismus mit `OPEN` gilt als offen, eine Luftzelle vor einem `StepStoneBlock`, der in
 sie zeigt, als Stufe (`Secrets.SECRET_STEP`, Richtung `StepStoneBlock.climb`, jetzt öffentlich). Behoben: der Alchemistenturm (die
 geheime Treppe beginnt unter der ersten Platte – vorher stieß der Kopf unter der Turmmauer an; Test `secret_alchemist` prüft jetzt auch
-die Begehbarkeit), das Piratenschiff (`hatch`: die oberste Stufe in der Ebene des Decks; `boarding`: Fallreep bei z = −1 an
-Steuerbord, Leiter von y = −3 bis zum Deck, Lücke in der Reling), der Tiefe Kerker (Stufen vor der Turmtür bis auf das Gelände), die
-Aschenesse (Thronwache bei (0, 38, 8) statt im Geländer), die Jagdhütte (kein Pfad unter Laub). Gewollt: verschüttete und schwebende
-Bauwerke, Rätseltüren, brüchige Wände.
+die Begehbarkeit), das Piratenschiff (`hatch`: die Treppe von z = 2 bis 6, die oberste Stufe in der Ebene des Decks, unten frei vor
+dem Fockmast bei z = 8; `boarding`: Fallreep bei z = −1 an Steuerbord, Leiter von y = −3 bis zum Deck, Lücke in der Reling; `GUNS`
+−3, 1, 6 statt −5 – das Rohr stand vor dem Fuß der Treppe aufs Achterdeck), der Tiefe Kerker (Stufen vor der Turmtür bis auf das
+Gelände), die Aschenesse (Thronwache bei (0, 38, 8) statt im Geländer), die Jagdhütte (kein Pfad unter Laub, das beim Bau schon da
+ist – Bäume der Gegend wachsen erst nach den Bauwerken) und die Wachtürme der Reiche (`RealmTowers.nearSite`: kein Turm, wo höchstens
+zwei Chunks entfernt ein anderes Bauwerk der Mod beginnt, bei Magiertürmen vier – sie suchen sich ihren Platz bis zu zwei Chunks
+neben ihrem Chunk; einer stand am Wasser-Magierturm, dessen Gemäuer seine Tür zustellte).
+Gewollt: verschüttete und schwebende Bauwerke, Rätseltüren, brüchige Wände.
+
+**Dächer** (beim Testen gemeldet: Schlitze unter Traufe und Giebel in der Burg von Silberau): `VillageBuilder.gableAlongZ/X` und
+`hipRoof` verlangen Mauern bis auf Traufhöhe `y`; die Burgen (`RealmCastle`: Kaserne `y < eaves` mit Dach auf `eaves`, Kapelle mit
+`eaves + 1`, Ecktürmchen `ROOF + 4` über Mauern bis `ROOF + 3`, Wachturm und Flankentürme `top + 1`, Schmiede `5` über `4`;
+`DesignedCastle.hall` mit `top + 1`) setzten es einen Block zu hoch. Jetzt dichtet der Builder selbst ab (`seal`: Luft über einem
+vollen Mauerblock wird zu diesem Block; `sealEaves` für Satteldächer, `sealHip` für Walmdächer mit Überstand – ob der äußerste Ring
+übersteht, entscheidet die Mehrheit der Stellen im Chunk, sonst ein Blick einen Block weit hinüber; als Mauer unter dem Überstand
+zählt nur ein voller Block, Gleichstand dichtet ab – sonst blieb der Glockenturm der Kapelle, dessen Überstand auf der Firstplatte
+liegt, je nach Lage zu den Chunkgrenzen offen). Für die Siedlung dasselbe in `PlanBuilder.hipRoof` (`sealHip`/`sealEave` auf dem
+Bauplan: Zeche und Kartenhaus). `BuildAudit.roofGap` meldet „Lücke zwischen Mauer und Dach (n Blöcke, Traufe …)“: Luft auf einer
+Mauerkrone, darüber Dach, daneben die unterste Dachstufe (schräg darunter keine weitere), die zu ihr ansteigt und unter der nichts
+ist – Heu unter der Dachschräge, ein Balken unter dem Zeltdach oder eine Treppe im Haus zählen nicht. Test `castle_roofs`: Silberau
+ohne Abdichten (`VillageBuilder.sealRoofs = false`) muss Lücken zeigen, dann die Burgen der vier großen (zweimal) und sechs kleinerer
+Reiche (je Größe zwei, alle Klimas, gedreht), jede fest anders zu den Chunkgrenzen gelegt (`ALIGN_X/Z`), ohne eine; die
+Bauprüfungen der Siedlung (`audit_town_*`) finden ebenfalls keine. `DesignedCastle.shelter`: das Pultdach reicht bis an die Mauer.
 
 **Todeszähler** (`rules/DeathCounter`): zählt mit `Stats.DEATHS` (gehört zur Welt, kennt alte Tode); die Spielerliste zeigt
 `HeroFame.prefixed(...)` plus `DeathCounter.badge` („☠ N“, `0xC8A8A0`), bei jedem Tod `message.kingdomsatwar.death_counter` an alle.
@@ -3099,4 +3118,9 @@ damit „[0]“ erscheint; `HeroGoals.previous` beginnt bei 0. Test `hero_level_
 Zubehörfenster, die Meteorarmbrust gespannt (eigene Sicht, vorn, hinten, beim Spannen), der Einschlag, das Entermesser (Rezept, eigene
 Sicht, vorn), das Sternenschild, die Küche mit Schlössern, die Spielerliste.
 
-**Prüfung:** <!-- PRUEFUNG_B11 -->
+**Prüfung:** alle 1250 Tests (zwei, die je nach Lage des Testlaufs in der Welt manchmal scheitern – `throwing_bola` und
+`dungeon_lock_in` –, einzeln nachgeholt; vorher behoben: die Bauprüfung der Siedlung meldete Heu, Balken und Treppen unter Dächern,
+Zeche und Kartenhaus hatten den Schlitz wirklich, der Glockenturm der Kapelle blieb je nach Chunkgrenze offen), check20 13 wie
+bisher, 49.891 Einträge und 325 eigene Fortschritte in der JAR, Server bereit nach 7,8 s, Lautheit: nichts anzugleichen. Erneut
+durchgesehen mit Nahaufnahmen: Alchemistenturm, Aschenesse, Tiefer Kerker, Piratenschiff und Wasser-Magierturm ohne Befund, die
+Jagdhütte nur mit Laub eines später gewachsenen Baums über dem Pfad.

@@ -378,6 +378,8 @@ final class Beta11GameTests {
                 realms.add(realm);
             }
         }
+        // die vier großen noch einmal anders zu den Chunkgrenzen gelegen (das Abdichten entscheidet je Chunk)
+        realms.addAll(List.copyOf(realms.subList(0, 4)));
         var climates = io.github.sirschrolli.kingdomsatwar.war.CastleStyle.Climate.values();
         // zur Probe zuerst Silberau wie bis 1.0 Beta 10 (ohne das Abdichten): Da muss die Prüfung die Lücken finden
         int control;
@@ -402,14 +404,21 @@ final class Beta11GameTests {
         helper.succeed();
     }
 
+    /** Wo im Chunk die Mitte der {@code i}-ten Burg liegt (die erste so, wie die Kapelle von Eisenmark einmal undicht blieb). */
+    private static final int[] ALIGN_X = {2, 7, 11, 14, 0, 5, 9, 13, 3, 8, 15, 1, 6, 12};
+    private static final int[] ALIGN_Z = {15, 14, 1, 6, 10, 4, 8, 12, 0, 11, 2, 13, 7, 3};
+
     /** Baut die Burg des Reichs (Nummer {@code i} in der Reihe weit draußen) und gibt die Lücken unter ihren Dächern zurück. */
     private static List<String> roofGaps(GameTestHelper helper, io.github.sirschrolli.kingdomsatwar.war.Realm realm, Rotation rotation,
             io.github.sirschrolli.kingdomsatwar.war.CastleStyle.Climate climate, int i) {
         ServerLevel level = helper.getLevel();
         List<String> gaps = new java.util.ArrayList<>();
         {
+            // fest zu den Chunkgrenzen gelegt (sonst hinge das Ergebnis davon ab, wohin der Testlauf seine Tests zufällig setzt)
             BlockPos base = helper.absolutePos(BlockPos.ZERO);
-            BlockPos center = new BlockPos(base.getX() + 6000 + i * 420, level.getSeaLevel() + 20, base.getZ() + 6000);
+            int a = Math.floorMod(i, ALIGN_X.length);
+            BlockPos center = new BlockPos(((base.getX() + 6000 + i * 420) & ~15) + ALIGN_X[a], level.getSeaLevel() + 20,
+                    ((base.getZ() + 6000) & ~15) + ALIGN_Z[a]);
             var piece = new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece(realm, center, rotation, 4242L + i, climate);
             net.minecraft.world.level.levelgen.structure.BoundingBox box = piece.getBoundingBox();
             for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {

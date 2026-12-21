@@ -327,9 +327,11 @@ public final class VillageBuilder {
         if (xa >= xb || za >= zb || !sealRoofs) {
             return;
         }
-        // Steht der äußerste Ring über (unter ihm nichts)? Entschieden für das ganze Dach nach den Stellen in diesem Chunk – liegt
+        // Steht der äußerste Ring über (unter ihm keine Mauer)? Entschieden für das ganze Dach nach den Stellen in diesem Chunk – liegt
         // keine davon hier (das Dach streift den Chunk nur), nach dem, was gleich nebenan schon steht (nur einen Block weit: so weit
-        // darf man beim Erzeugen der Welt hinüberschauen)
+        // darf man beim Erzeugen der Welt hinüberschauen). Als Mauer zählt nur ein voller Block: Liegt unter dem Überstand eine
+        // Dachstufe oder die Firstplatte eines anderen Dachs (der Glockenturm der Kapelle sitzt auf deren First), steht er trotzdem
+        // über; bei Gleichstand wird abgedichtet (das schadet nie: es füllt nur Luft über einem vollen Block unter dem zweiten Ring)
         int open = 0;
         int closed = 0;
         int openNear = 0;
@@ -342,7 +344,7 @@ public final class VillageBuilder {
                 int ox = x == xa ? x0 : x == xb ? x1 : x;
                 int oz = z == za ? z0 : z == zb ? z1 : z;
                 BlockPos out = this.world(ox, y - 1, oz);
-                boolean air = this.level.getBlockState(out).isAir();
+                boolean air = !this.level.getBlockState(out).isCollisionShapeFullBlock(this.level, out);
                 if (this.inside(out)) {
                     if (air) {
                         open++;
@@ -356,7 +358,7 @@ public final class VillageBuilder {
                 }
             }
         }
-        boolean overhang = open + closed > 0 ? open > closed : openNear > closedNear;
+        boolean overhang = open + closed > 0 ? open >= closed : openNear >= closedNear;
         if (!overhang) {
             return;
         }

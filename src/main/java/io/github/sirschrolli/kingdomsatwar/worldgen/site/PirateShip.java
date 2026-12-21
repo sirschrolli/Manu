@@ -68,8 +68,11 @@ final class PirateShip {
     static final BlockPos HOLD_CHEST = new BlockPos(-2, HOLD + 1, 10);
     /** Die Flagge oben auf dem Großmast. */
     static final BlockPos FLAG = new BlockPos(0, MAIN_TOP + 1, MAIN_MAST);
-    /** Die Kanonen (z) an beiden Seiten des Hauptdecks. */
-    static final int[] GUNS = {-5, 1, 6};
+    /**
+     * Die Kanonen (z) an beiden Seiten des Hauptdecks. (Seit 1.0 Beta 11 steht die hintere einen Block weiter vorn – vorher stand
+     * ihr Rohr genau vor dem Fuß der Treppe aufs Achterdeck.)
+     */
+    static final int[] GUNS = {-3, 1, 6};
     /** Das Fallreep (z): die Leiter an Steuerbord, vom Wasser hinauf an Deck (seit 1.0 Beta 11). */
     static final int BOARDING = -1;
     /** Die Mannschaft: an Deck, auf dem Vorderkastell, am Steuer und im Laderaum. */
@@ -305,7 +308,8 @@ final class PirateShip {
 
         /**
          * Die Luke: eine Öffnung im Deck mit Geländer, darunter eine offene Treppe hinab in den Laderaum. (Seit 1.0 Beta 11 liegt die
-         * oberste Stufe in der Ebene des Decks – vorher endete die Treppe einen Block darunter, und man musste aufs Deck springen.)
+         * oberste Stufe in der Ebene des Decks – vorher endete die Treppe einen Block darunter, und man musste aufs Deck springen –, und
+         * unten endet sie vor dem Fockmast, nicht an ihm.)
          */
         private void hatch() {
             for (int x = 0; x <= 1; x++) {
@@ -313,10 +317,10 @@ final class PirateShip {
                     this.b.set(x, DECK, z, Blocks.AIR.defaultBlockState());
                 }
                 for (int step = 0; step <= DECK - HOLD - 1; step++) {
-                    this.b.set(x, DECK - step, 3 + step, VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM));
+                    this.b.set(x, DECK - step, 2 + step, VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM));
                 }
             }
-            for (int z = 3; z <= 6; z++) {
+            for (int z = 2; z <= 6; z++) {
                 this.b.set(-1, DECK + 1, z, Kit.s(Blocks.SPRUCE_FENCE));
                 this.b.set(2, DECK + 1, z, Kit.s(Blocks.SPRUCE_FENCE));
             }

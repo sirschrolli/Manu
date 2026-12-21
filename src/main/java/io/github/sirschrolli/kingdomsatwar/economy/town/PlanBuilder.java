@@ -262,6 +262,7 @@ final class PlanBuilder {
 
     /** Walm- bzw. Zeltdach über dem Rechteck (x0..x1, z0..z1) ab Höhe y; gibt die Höhe der Spitze zurück. */
     int hipRoof(int x0, int z0, int x1, int z1, int y, Block stairs, BlockState top) {
+        this.sealHip(x0, z0, x1, z1, y);
         for (int k = 0; ; k++) {
             int xa = x0 + k;
             int xb = x1 - k;
@@ -288,6 +289,66 @@ final class PlanBuilder {
             this.set(xa, h, zb, stairs(stairs, Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_RIGHT));
             this.set(xb, h, zb, stairs(stairs, Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_LEFT));
         }
+    }
+
+    /**
+     * Seit 1.0 Beta 11 (beim Testen gefunden): Steht der unterste Ring eines Walmdachs über – unter ihm ist nichts –, sitzt der
+     * nächste Ring einen Block höher auf der Mauer. Endet die Mauer einen Block unter der Traufe, bliebe ringsum ein Schlitz
+     * zwischen Mauer und Dach; dort wächst sie aus demselben Block mit.
+     */
+    private void sealHip(int x0, int z0, int x1, int z1, int y) {
+        if (x1 - x0 < 2 || z1 - z0 < 2) {
+            return;
+        }
+        int open = 0;
+        int closed = 0;
+        for (int x = x0 + 1; x < x1; x++) {
+            for (int z : new int[] {z0, z1}) {
+                if (full(this.get(x, y - 1, z))) {
+                    closed++;
+                } else {
+                    open++;
+                }
+            }
+        }
+        for (int z = z0 + 1; z < z1; z++) {
+            for (int x : new int[] {x0, x1}) {
+                if (full(this.get(x, y - 1, z))) {
+                    closed++;
+                } else {
+                    open++;
+                }
+            }
+        }
+        if (open < closed) {
+            return;             // das Dach sitzt schon mit dem untersten Ring auf der Mauer
+        }
+        for (int x = x0 + 1; x <= x1 - 1; x++) {
+            this.sealEave(x, y, z0 + 1);
+            this.sealEave(x, y, z1 - 1);
+        }
+        for (int z = z0 + 2; z <= z1 - 2; z++) {
+            this.sealEave(x0 + 1, y, z);
+            this.sealEave(x1 - 1, y, z);
+        }
+    }
+
+    /** Ist an (x, y, z) nichts und darunter ein voller Mauerblock (ohne Inhalt, kein Laub), kommt derselbe Block darauf. */
+    private void sealEave(int x, int y, int z) {
+        BlockState here = this.get(x, y, z);
+        if (here != null && !here.isAir()) {
+            return;
+        }
+        BlockState wall = this.get(x, y - 1, z);
+        if (!full(wall) || wall.hasBlockEntity() || wall.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) {
+            return;
+        }
+        this.set(x, y, z, wall);
+    }
+
+    /** Ein voller Block (Mauer), keine Stufe, Platte, Zaun oder Luft. */
+    private static boolean full(@Nullable BlockState state) {
+        return state != null && state.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
     // ---------------------------------------------------------------- Dächer aus mehreren Dachkörpern

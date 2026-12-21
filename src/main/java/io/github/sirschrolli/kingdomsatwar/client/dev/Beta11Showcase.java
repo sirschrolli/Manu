@@ -51,6 +51,7 @@ final class Beta11Showcase {
     }
 
     private static BlockPos origin(ServerLevel level) {
+        level.getChunk(64 >> 4, 64 >> 4);      // geladen (sonst kennt die Höhenkarte nur den Boden der Welt)
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(64, 0, 64));
     }
 
@@ -65,6 +66,65 @@ final class Beta11Showcase {
     /** Die Maus auf eine Stelle (in Oberflächen-Einheiten, vom Bildschirmmittelpunkt aus). */
     private static void hover(Minecraft minecraft, double fromCenterX, double fromCenterY) {
         KitchenShowcase.hover(minecraft, fromCenterX, fromCenterY);
+    }
+
+    /** {@code count} Plätze an Land (kein Wasser über dem Boden, über dem Meeresspiegel), weit genug auseinander für je eine Burg. */
+    private static List<BlockPos> landSpots(ServerLevel level, int count) {
+        List<BlockPos> spots = new ArrayList<>();
+        for (int k = 0; k < 64 && spots.size() < count; k++) {
+            BlockPos probe = new BlockPos(640 + (k % 8) * 128, 0, 640 + (k / 8) * 128);
+            level.getChunk(probe.getX() >> 4, probe.getZ() >> 4);
+            BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, probe);
+            BlockPos floor = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, probe);
+            if (surface.getY() == floor.getY() && surface.getY() > level.getSeaLevel() + 1) {
+                spots.add(surface);
+            }
+        }
+        while (spots.size() < count) {
+            BlockPos probe = new BlockPos(640 + spots.size() * 128, 0, 512);
+            level.getChunk(probe.getX() >> 4, probe.getZ() >> 4);
+            spots.add(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, probe));
+        }
+        return spots;
+    }
+
+    /** Baut die Burg von Silberau mit der Mitte bei {@code c} (Chunk für Chunk wie beim Erzeugen der Welt), ohne ihre Besatzung. */
+    private static void buildCastle(ServerLevel level, BlockPos c) {
+        var piece = new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece(io.github.sirschrolli.kingdomsatwar.war.Realm.SILBERAU,
+                c, net.minecraft.world.level.block.Rotation.NONE, 4242L);
+        var box = piece.getBoundingBox();
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+                level.getChunk(cx, cz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, true);
+            }
+        }
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+                var chunkBox = new net.minecraft.world.level.levelgen.structure.BoundingBox(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 15,
+                        level.getMaxY(), (cz << 4) + 15);
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1),
+                        chunkBox, new net.minecraft.world.level.ChunkPos(cx, cz), c);
+            }
+        }
+        for (var mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.AABB.of(box).inflate(4.0))) {
+            mob.discard();
+        }
+    }
+
+    /** Steht der Spieler (beim Zuschauer) schon bei (px, py, pz) relativ zu {@code c}? */
+    private static boolean near(@org.jspecify.annotations.Nullable BlockPos c, double px, double py, double pz) {
+        var player = Minecraft.getInstance().player;
+        return c != null && player != null && player.distanceToSqr(c.getX() + px, c.getY() + py, c.getZ() + pz) < 2.0;
+    }
+
+    /** Stellt den Spieler bei (px, py, pz) auf (relativ zu {@code c}) und lässt ihn auf (tx, ty, tz) schauen. */
+    private static void view(ServerPlayer player, ServerLevel level, BlockPos c, double px, double py, double pz, double tx, double ty, double tz) {
+        double dx = tx - px;
+        double dy = ty - (py + 1.62);
+        double dz = tz - pz;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        player.teleportTo(level, c.getX() + px, c.getY() + py, c.getZ() + pz, Set.of(), yaw, pitch, true);
     }
 
     private static void straighten(Minecraft minecraft) {
@@ -171,7 +231,7 @@ final class Beta11Showcase {
             crossbow.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(new ItemStack(Items.ARROW))));
             player(any).setItemInHand(InteractionHand.MAIN_HAND, crossbow);
         }));
-        steps.add(Step.hud(false));
+        steps.add(KitchenShowcase.handView());          // mit Anzeige – ohne sie fehlt in der eigenen Sicht die Hand
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("b11_04_armbrust_ich"));
         steps.add(Step.hud(true));
@@ -182,10 +242,28 @@ final class Beta11Showcase {
         steps.add(Step.waitTicks(4));
         steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
         steps.add(Step.waitTicks(16));
-        steps.add(Step.hud(false));
+        steps.add(KitchenShowcase.handView());
         steps.add(Step.screenshot("b11_07_armbrust_spannen"));
         steps.add(Step.hud(true));
         steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
+        steps.add(Step.waitTicks(10));
+        // zum Vergleich die gewöhnliche Armbrust in denselben Haltungen (gespannt und beim Spannen, eigene Sicht)
+        steps.add(Step.server(any -> {
+            ItemStack plain = new ItemStack(Items.CROSSBOW);
+            plain.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(new ItemStack(Items.ARROW))));
+            player(any).setItemInHand(InteractionHand.MAIN_HAND, plain);
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(KitchenShowcase.handView());
+        steps.add(Step.screenshot("b11_x_vergleich_gespannt"));
+        steps.add(Step.server(any -> player(any).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CROSSBOW))));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
+        steps.add(Step.waitTicks(16));
+        steps.add(KitchenShowcase.handView());
+        steps.add(Step.screenshot("b11_x_vergleich_spannen"));
+        steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
+        steps.add(Step.hud(true));
         steps.add(Step.waitTicks(10));
 
         // --- der Einschlag: ein Zombie vor der Wand, ein Bolzen ---
@@ -252,7 +330,7 @@ final class Beta11Showcase {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Adventures.CUTLASS.get()));
         }));
         steps.add(Step.waitTicks(20));
-        steps.add(Step.hud(false));
+        steps.add(KitchenShowcase.handView());
         steps.add(Step.screenshot("b11_09_entermesser_2ich"));
         steps.add(Step.hud(true));
         camera(steps, "b11_09_entermesser_3vorn", CameraType.THIRD_PERSON_FRONT);
@@ -297,11 +375,75 @@ final class Beta11Showcase {
         steps.add(Step.screen(minecraft -> null));
         steps.add(Step.server(any -> KitchenRecipes.learnAll(any.getServer())));
 
-        // --- die Spielerliste: „[0] Dev ☠ 0“ ---
+        // --- die Kaserne in der Burg von Silberau (beim Testen gemeldet, mit Bildern): vorher ein Schlitz unter dem Dach, jetzt dicht.
+        // Zwei Burgen an Land nebeneinander – die eine gebaut wie bis 1.0 Beta 10 (ohne Abdichten), die andere wie jetzt. Die Kaserne
+        // liegt bei x 17–25, z −6–12, ihre Mauern reichen bis 8, die Traufe liegt auf 9; im Obergeschoss (ab 5) schaut man zum Giebel.
+        var before = new java.util.concurrent.atomic.AtomicReference<BlockPos>();
+        var after = new java.util.concurrent.atomic.AtomicReference<BlockPos>();
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            List<BlockPos> spots = landSpots(level, 2);
+            io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder.sealRoofs = false;
+            try {
+                buildCastle(level, spots.get(0));
+            } finally {
+                io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder.sealRoofs = true;
+            }
+            buildCastle(level, spots.get(1));
+            view(player(any), level, spots.get(0), 21.5, 5.0, 6.5, 21.0, 9.2, -6.0);
+            after.set(spots.get(1));
+            before.set(spots.get(0));
+        }));
+        // das Bauen dauert ein paar Sekunden: warten, bis die Burgen stehen und der Zuschauer dort angekommen ist
+        steps.add(Step.until(() -> near(before.get(), 21.5, 5.0, 6.5), 2400));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.hud(false));
+        steps.add(Step.screenshot("b11_14_kaserne_vorher"));
+        steps.add(Step.server(any -> view(player(any), any.getServer().overworld(), after.get(), 21.5, 5.0, 6.5, 21.0, 9.2, -6.0)));
+        steps.add(Step.until(() -> near(after.get(), 21.5, 5.0, 6.5), 600));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("b11_15_kaserne_jetzt"));
+        // von außen: aus dem Hof nördlich der Kaserne auf ihren Giebel
+        steps.add(Step.server(any -> view(player(any), any.getServer().overworld(), after.get(), 20.5, 6.0, -15.5, 21.0, 9.0, -6.0)));
+        steps.add(Step.until(() -> near(after.get(), 20.5, 6.0, -15.5), 400));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.waitForChunks(400));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("b11_16_kaserne_aussen"));
+        steps.add(Step.hud(true));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.server(any -> {
+            ServerPlayer player = player(any);
+            ServerLevel level = any.getServer().overworld();
+            BlockPos top = origin(level);
+            player.teleportTo(level, top.getX() + 0.5, top.getY(), top.getZ() + 0.5, Set.of(), 180.0f, 10.0f, true);
+        }));
+        steps.add(Step.waitTicks(20));
+
+        // --- die Spielerliste: „[0] Dev ☠ 0“ – mit einem Gast, der schon dreimal gestorben ist (allein zeigt Minecraft die Liste nicht) ---
+        ServerPlayer[] guest = new ServerPlayer[1];
+        steps.add(Step.server(any -> {
+            ServerLevel level = any.getServer().overworld();
+            BlockPos top = origin(level);
+            guest[0] = ShowcaseGuest.join(level, "Gast", Vec3.atBottomCenterOf(top.offset(2, 0, -3)), 0.0f, ItemStack.EMPTY,
+                    net.minecraft.world.level.GameType.SURVIVAL);
+            guest[0].awardStat(net.minecraft.stats.Stats.DEATHS, 3);
+            guest[0].refreshTabListName();
+            player(any).refreshTabListName();
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(KitchenShowcase.handView());
         steps.add(Step.once(minecraft -> minecraft.options.keyPlayerList.setDown(true)));
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("b11_13_spielerliste"));
         steps.add(Step.once(minecraft -> minecraft.options.keyPlayerList.setDown(false)));
+        steps.add(Step.server(any -> ShowcaseGuest.leave(any.getServer().overworld(), guest[0])));
+        steps.add(Step.hud(true));
         steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Showcase] beta11 fertig")));
     }
 }

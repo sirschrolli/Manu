@@ -1092,8 +1092,20 @@ final class ArchitectGameTests {
         helper.succeedWhen(() -> {
             if (!town.projects().isEmpty()) {
                 SiteSections site = project.site();
+                StringBuilder map = new StringBuilder();
+                if (site != null) {
+                    for (byte b : site.map(level.getGameTime())) {
+                        map.append(b);
+                    }
+                }
+                StringBuilder builders = new StringBuilder();
+                for (var citizen : level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(64.0))) {
+                    builders.append(' ').append(helper.relativePos(citizen.blockPosition()).toShortString());
+                }
                 helper.assertTrue(false, "Noch im Bau: " + (site == null ? "?" : site.done() + " von " + site.count() + " Abschnitten")
-                        + (project.waiting != null ? " (wartet auf " + project.waiting + ")" : ""));
+                        + (project.waiting != null ? " (wartet auf " + project.waiting + ")" : "") + ", Karte " + map + ", Bürger bei"
+                        + builders);
             }
             helper.assertTrue(most[0] >= 2, "Nie zwei Baumeister zugleich an verschiedenen Abschnitten (höchstens " + most[0] + ")");
             helper.assertValueEqual(town.count(BuildingType.CUSTOM), 1, "Fertige Burg");
