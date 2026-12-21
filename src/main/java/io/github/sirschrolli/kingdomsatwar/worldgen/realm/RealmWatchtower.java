@@ -145,7 +145,8 @@ final class RealmWatchtower extends CastleKit {
             }
         }
         this.b.fill(-3, h + 4, -3, 3, h + 4, 3, this.s.planks());
-        int peak = this.b.hipRoof(-4, -4, 4, 4, h + 4, this.s.roofStairs(), this.s.roof().defaultBlockState());
+        // (seit 1.0 Beta 12 steil wie die Burgdächer)
+        int peak = this.spire(-4, -4, 4, 4, h + 4);
         this.b.set(0, h + 3, 0, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING)
                 .setValue(BellBlock.FACING, Direction.SOUTH));
         this.b.hangingLantern(2, h + 3, 2, Blocks.LANTERN);
