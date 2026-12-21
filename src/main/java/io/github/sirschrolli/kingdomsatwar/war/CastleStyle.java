@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.war;
 
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -21,16 +22,21 @@ public record CastleStyle(
         Block planks, Block log, Block strippedLog, Block woodStairs, Block woodSlab, Block fence, Block door, Block trapdoor,
         Block floor, Block path, Block window) {
 
+    // Seit 1.0 Beta 12 mit den Bausteinen der Mod (behauenes Mauerwerk, Bruchstein-Sockel, Dachziegel und Schiefer) statt
+    // glatter Blöcke – die Burgen sahen sonst aus wie aus einem Guss.
+
+    /** Eisenmark: grauer Quaderstein mit verwitterten Flecken auf Bruchstein, dunkler Schiefer, Fichtenholz. */
     public static final CastleStyle EISENMARK = new CastleStyle(
-            Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICK_STAIRS,
-            Blocks.STONE_BRICK_SLAB, Blocks.STONE_BRICK_WALL,
-            Blocks.COBBLESTONE, Blocks.COBBLESTONE_STAIRS,
+            ModBlocks.MEDIEVAL_STONE.base().get(), ModBlocks.WEATHERED_STONE_BRICKS.base().get(), ModBlocks.MOSSY_WALL_STONES.base().get(),
+            ModBlocks.MEDIEVAL_STONE.stairs().get(), ModBlocks.MEDIEVAL_STONE.slab().get(), wall(ModBlocks.MEDIEVAL_STONE, Blocks.STONE_BRICK_WALL),
+            ModBlocks.ROUGH_FIELDSTONE.base().get(), ModBlocks.ROUGH_FIELDSTONE.stairs().get(),
             Blocks.POLISHED_ANDESITE, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.POLISHED_ANDESITE_SLAB,
-            Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB,
+            ModBlocks.DARK_SLATE_SHINGLES.base().get(), ModBlocks.DARK_SLATE_SHINGLES.stairs().get(), ModBlocks.DARK_SLATE_SHINGLES.slab().get(),
             Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB,
             Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_TRAPDOOR,
             Blocks.STONE_BRICKS, Blocks.GRAVEL, Blocks.GLASS_PANE);
 
+    /** Rabenstein: Tiefenschiefer-Quader, Sockel aus Bruch-Tiefenschiefer, Zierstein aus Schwarzstein, dunkelrote Dächer. */
     public static final CastleStyle RABENSTEIN = new CastleStyle(
             Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICK_STAIRS,
             Blocks.DEEPSLATE_BRICK_SLAB, Blocks.DEEPSLATE_BRICK_WALL,
@@ -41,25 +47,33 @@ public record CastleStyle(
             Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_TRAPDOOR,
             Blocks.POLISHED_DEEPSLATE, Blocks.COARSE_DIRT, Blocks.STAINED_GLASS_PANE.pick(DyeColor.RED));
 
+    /** Dornfels: behauener Sandstein auf rauem Sandstein, Zierstein glatt geschnitten, rote Ziegeldächer. */
     public static final CastleStyle DORNFELS = new CastleStyle(
-            Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS,
-            Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.SANDSTONE_WALL,
+            ModBlocks.HEWN_SANDSTONE.base().get(), Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, ModBlocks.HEWN_SANDSTONE.stairs().get(),
+            ModBlocks.HEWN_SANDSTONE.slab().get(), wall(ModBlocks.HEWN_SANDSTONE, Blocks.SANDSTONE_WALL),
             Blocks.SANDSTONE, Blocks.SANDSTONE_STAIRS,
             Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_STAIRS, Blocks.CUT_SANDSTONE_SLAB,
-            Blocks.BRICKS, Blocks.BRICK_STAIRS, Blocks.BRICK_SLAB,
+            ModBlocks.RED_ROOF_TILES.base().get(), ModBlocks.RED_ROOF_TILES.stairs().get(), ModBlocks.RED_ROOF_TILES.slab().get(),
             Blocks.JUNGLE_PLANKS, Blocks.JUNGLE_LOG, Blocks.STRIPPED_JUNGLE_LOG, Blocks.JUNGLE_STAIRS, Blocks.JUNGLE_SLAB,
             Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.JUNGLE_TRAPDOOR,
             Blocks.CUT_SANDSTONE, Blocks.PACKED_MUD, Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE));
 
+    /** Silberau: heller Kalkstein-Quader auf grauem Sockel, weißer Zierstein, grüne Kupferdächer, Birkenholz. */
     public static final CastleStyle SILBERAU = new CastleStyle(
-            Blocks.POLISHED_DIORITE, Blocks.DIORITE, Blocks.CALCITE, Blocks.POLISHED_DIORITE_STAIRS,
-            Blocks.POLISHED_DIORITE_SLAB, Blocks.DIORITE_WALL,
+            ModBlocks.LIMESTONE_BRICKS.base().get(), Blocks.POLISHED_DIORITE, ModBlocks.MOSSY_WALL_STONES.base().get(),
+            ModBlocks.LIMESTONE_BRICKS.stairs().get(),
+            ModBlocks.LIMESTONE_BRICKS.slab().get(), wall(ModBlocks.LIMESTONE_BRICKS, Blocks.DIORITE_WALL),
             Blocks.POLISHED_ANDESITE, Blocks.POLISHED_ANDESITE_STAIRS,
             Blocks.SMOOTH_QUARTZ, Blocks.SMOOTH_QUARTZ_STAIRS, Blocks.SMOOTH_QUARTZ_SLAB,
             Blocks.CUT_COPPER.waxed().pick(WeatheringCopper.WeatherState.OXIDIZED), Blocks.CUT_COPPER_STAIRS.waxed().pick(WeatheringCopper.WeatherState.OXIDIZED), Blocks.CUT_COPPER_SLAB.waxed().pick(WeatheringCopper.WeatherState.OXIDIZED),
             Blocks.BIRCH_PLANKS, Blocks.BIRCH_LOG, Blocks.STRIPPED_BIRCH_LOG, Blocks.BIRCH_STAIRS, Blocks.BIRCH_SLAB,
             Blocks.BIRCH_FENCE, Blocks.BIRCH_DOOR, Blocks.BIRCH_TRAPDOOR,
             Blocks.SMOOTH_STONE, Blocks.GRAVEL, Blocks.STAINED_GLASS_PANE.pick(DyeColor.LIME));
+
+    /** Die Mauer eines Bausatzes der Mod (oder ein Ersatz von Minecraft, falls der Satz keine hat). */
+    private static Block wall(io.github.sirschrolli.kingdomsatwar.registry.BuildingSet set, Block fallback) {
+        return set.wall() != null ? set.wall().get() : fallback;
+    }
 
     // ---------------------------------------------------------------------------------
     // Seit 3.0: die Bauweisen der kleineren Reiche

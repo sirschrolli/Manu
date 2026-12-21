@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
@@ -37,12 +38,15 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * Schicht des Hofs (man steht auf y = 1). Das Tor liegt im Süden (+z), der Bergfried im Norden (−z).
  *
  * <ul>
- *     <li>Ringmauer (61 × 61) mit Böschung, Wehrgang und Zinnen; vier runde Ecktürme mit überdachter Wehrplatte und
- *     spitzem Kegeldach, drei viereckige Flankentürme mit Zeltdach</li>
- *     <li>Torhaus aus zwei Türmen mit Torstube, Spitzbogen und herabgelassenem Fallgitter, davor die Banner des Reichs</li>
+ *     <li>Ringmauer (61 × 61) mit Böschung, Strebepfeilern, Wehrgang und Zinnen; vier runde Ecktürme mit Sockel und
+ *     Gurtgesims, oben ein auf Kragsteinen vorspringender Wehrgang, darauf ein steiles Kegeldach mit Fahne; drei viereckige
+ *     Flankentürme mit steilem Zeltdach (seit 1.0 Beta 12 so gestaltet)</li>
+ *     <li>Torhaus aus zwei Türmen mit Torstube, Spitzbogen und herabgelassenem Fallgitter, vorn an den Ecken Scharwachtürmchen,
+ *     davor die Banner des Reichs</li>
  *     <li>Bergfried: Halle mit Tafel und Küche, Freitreppe zum <b>Thronsaal</b> (Säulen, Teppich, Fenster in den Farben
  *     des Reichs, Thron auf einem Podest unter dem dreibahnigen Reichsbanner), darüber die Gemächer des Herrschers mit
- *     der Schatztruhe, auf der Wehrplatte vier Ecktürmchen und ein Wachturm mit Fahne</li>
+ *     der Schatztruhe; oben hinter der Brüstung ein steiles Walmdach mit Dachfenstern und Fahne, an den Ecken
+ *     Scharwachtürmchen mit spitzen Helmen</li>
  *     <li>im Hof Kaserne mit Waffenkammer, Stall, Schmiede, Kapelle mit Glockenturm, Vorratshaus, Brunnen und
  *     Übungsplatz</li>
  * </ul>
@@ -57,7 +61,7 @@ public final class RealmCastle {
     /** Wie weit die Burg samt Übergang vom Mittelpunkt reicht. */
     public static final int REACH = PLATFORM + BLEND + 1;
     /** Wie hoch die Burg über den Hof reicht (Fahnen eingeschlossen). */
-    public static final int HEIGHT = 42;
+    public static final int HEIGHT = 46;
 
     static final int WALL = 30;
     static final int WALK = 11;
@@ -66,6 +70,9 @@ public final class RealmCastle {
     private static final double TOWER_R = 6.4;
     private static final double TOWER_SHELL = 4.9;
     private static final int TOWER_TOP = 17;
+    /** Der vorspringende Wehrgang oben auf den Ecktürmen (seit 1.0 Beta 12): Mauer von Radius 6 bis 7,4. */
+    private static final double GALLERY_IN = 6.0;
+    private static final double GALLERY_R = TOWER_R + 1.0;
     /** Torhaus: Türme von z = 27 bis 34, Wehrplatte der Türme auf y = 19. */
     private static final int GZ0 = WALL - 3;
     private static final int GZ1 = WALL + 4;
@@ -245,13 +252,17 @@ public final class RealmCastle {
         // Mauerwerk
         // =================================================================================
 
-        /** Mauerstein mit Abwandlungen: unten öfter bemoost, sonst hier und da verwittert. */
+        /**
+         * Mauerstein mit Abwandlungen: unten öfter bemoost, sonst verwittert – seit 1.0 Beta 12 in Flecken (eine Zelle von 3 × 3 × 3
+         * Blöcken entscheidet gemeinsam, einzelne Steine streuen darüber hinaus), wie echtes Mauerwerk altert.
+         */
         private BlockState stone(int x, int y, int z) {
             float n = this.b.noise(x, y, z);
-            if (y < 4 && n < 0.14f) {
+            float patch = this.b.noise(Math.floorDiv(x, 3) + 977, Math.floorDiv(y, 3) - 431, Math.floorDiv(z, 3) + 613);
+            if (y < 4 && (n < 0.14f || patch < 0.25f && n < 0.45f)) {
                 return this.s.wallMossy().defaultBlockState();
             }
-            if (n > 0.88f) {
+            if (n > 0.9f || patch > 0.72f && n > 0.3f) {
                 return this.s.wallWorn().defaultBlockState();
             }
             return this.s.wall().defaultBlockState();
@@ -300,6 +311,31 @@ public final class RealmCastle {
                 this.b.set(WALL + 1, 1, i, VillageBuilder.stairs(this.s.baseStairs(), Direction.WEST, Half.BOTTOM));
                 this.b.set(-WALL - 1, 1, i, VillageBuilder.stairs(this.s.baseStairs(), Direction.EAST, Half.BOTTOM));
             }
+            // Strebepfeiler außen (seit 1.0 Beta 12): je Seite vier, je zwei Blöcke breit zwischen den Schießscharten
+            for (int along : new int[] {-20, -19, -12, -11, 11, 12, 19, 20}) {
+                for (Direction out : Direction.Plane.HORIZONTAL) {
+                    if (out != Direction.SOUTH || Math.abs(along) > 12) {
+                        this.buttress(along, out);
+                    }
+                }
+            }
+        }
+
+        /** Ein Strebepfeiler an der Außenseite der Ringmauer: zwei Blöcke vor, oben abgeschrägt. */
+        private void buttress(int along, Direction out) {
+            for (int d = 1; d <= 2; d++) {
+                int x = out.getAxis() == Direction.Axis.Z ? along : out.getStepX() * (WALL + d);
+                int z = out.getAxis() == Direction.Axis.Z ? out.getStepZ() * (WALL + d) : along;
+                int top = d == 1 ? WALK - 1 : 4;
+                for (int y = 0; y <= top; y++) {
+                    this.b.set(x, y, z, y <= 2 ? this.s.base().defaultBlockState() : this.stone(x, y, z));
+                }
+                if (d == 2) {
+                    this.b.set(x, top + 1, z, VillageBuilder.stairs(this.s.wallStairs(), out.getOpposite(), Half.BOTTOM));
+                } else {
+                    this.b.set(x, top - 3, z, this.s.trim());
+                }
+            }
         }
 
         /**
@@ -337,34 +373,68 @@ public final class RealmCastle {
         // Ecktürme
         // =================================================================================
 
-        /** Runder Eckturm: drei Geschosse, Wehrplatte mit Zinnen, darüber auf Pfosten ein spitzes Kegeldach mit Fahne. */
+        /**
+         * Runder Eckturm: drei Geschosse über einem Sockel mit Böschung zur Feldseite, ein Gurtgesims auf Höhe des Wehrgangs; oben
+         * ein auf Kragsteinen vorspringender, umlaufender Wehrgang mit Schießfenstern, auf dem unmittelbar ein steiles Kegeldach mit
+         * Fahne sitzt (seit 1.0 Beta 12 – vorher schwebte ein breites Dach auf Pfosten über den Zinnen).
+         */
         private void roundTower(int cx, int cz) {
             int sx = -Integer.signum(cx);
             int sz = -Integer.signum(cz);
-            for (int x = cx - 7; x <= cx + 7; x++) {
-                for (int z = cz - 7; z <= cz + 7; z++) {
+            for (int x = cx - 9; x <= cx + 9; x++) {
+                for (int z = cz - 9; z <= cz + 9; z++) {
                     double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+                    if (d > TOWER_R && d <= GALLERY_R) {
+                        // Böschung am Fuß – nur zur Feldseite, im Hof stünde sie im Weg
+                        if (Math.abs(x) > WALL || Math.abs(z) > WALL) {
+                            this.b.set(x, 0, z, this.s.base());
+                            this.b.set(x, 1, z, this.s.base());
+                            this.b.set(x, 2, z, this.ringStair(this.s.baseStairs(), Half.BOTTOM, x - cx, z - cz, GALLERY_R));
+                        }
+                        // Kragsteine, darauf der vorspringende Wehrgang
+                        this.b.set(x, TOWER_TOP, z, this.ringStair(this.s.trimStairs(), Half.TOP, x - cx, z - cz, GALLERY_R));
+                    }
+                    if (d > GALLERY_R) {
+                        continue;
+                    }
+                    if (d > GALLERY_IN) {
+                        for (int y = TOWER_TOP + 1; y <= TOWER_TOP + 3; y++) {
+                            this.wallBlock(x, y, z);
+                        }
+                    }
                     if (d > TOWER_R) {
                         continue;
                     }
                     boolean shell = d > TOWER_SHELL;
+                    boolean face = d > TOWER_R - 1.0;
                     this.b.set(x, 0, z, shell ? this.s.base() : this.s.floor());
                     for (int y = 1; y <= TOWER_TOP; y++) {
                         if (shell) {
-                            this.wallBlock(x, y, z);
+                            if (y <= 2) {
+                                this.b.set(x, y, z, this.s.base());
+                            } else if (face && (y == WALK || y == TOWER_TOP - 1)) {
+                                // Gurtgesims
+                                this.b.set(x, y, z, this.s.trim());
+                            } else {
+                                this.wallBlock(x, y, z);
+                            }
                         } else {
                             this.b.set(x, y, z, y == 6 || y == WALK || y == TOWER_TOP ? this.s.planks() : Blocks.AIR);
                         }
                     }
-                    if (shell) {
-                        // Brüstung und Zinnen der Wehrplatte
-                        this.merlon(x, TOWER_TOP + 1, z, Math.floorMod(x + z, 2) == 0);
-                    } else {
-                        this.b.air(x, TOWER_TOP + 1, z, x, TOWER_TOP + 4, z);
+                    if (d <= GALLERY_IN) {
+                        // die Wehrplatte: frei bis unters Dach
+                        this.b.air(x, TOWER_TOP + 1, z, x, TOWER_TOP + 3, z);
                     }
-                    if (shell) {
-                        this.b.air(x, TOWER_TOP + 3, z, x, TOWER_TOP + 4, z);
-                    }
+                }
+            }
+            // Schießfenster im Wehrgang, rundum
+            for (int k = 0; k < 12; k++) {
+                double a = k * Math.PI / 6.0;
+                for (double rr = GALLERY_IN + 0.2; rr <= GALLERY_R; rr += 0.4) {
+                    int x = cx + (int) Math.round(Math.cos(a) * rr);
+                    int z = cz + (int) Math.round(Math.sin(a) * rr);
+                    this.b.air(x, TOWER_TOP + 2, z, x, TOWER_TOP + 2, z);
                 }
             }
             // Fenster: unten nur zur Feldseite, ganz oben in alle Richtungen
@@ -397,55 +467,140 @@ public final class RealmCastle {
             this.b.hangingLantern(cx, 5, cz, Blocks.LANTERN);
             this.b.hangingLantern(cx, 10, cz, Blocks.LANTERN);
             this.b.hangingLantern(cx, 16, cz, Blocks.LANTERN);
-            // Pfosten tragen das Dach
-            int[][] postsAt = {{6, 0}, {-6, 0}, {0, 6}, {0, -6}, {4, 4}, {4, -4}, {-4, 4}, {-4, -4}};
-            for (int[] p : postsAt) {
-                for (int y = TOWER_TOP + 2; y <= TOWER_TOP + 4; y++) {
-                    this.b.set(cx + p[0], y, cz + p[1], this.s.fence());
-                }
+            // das Kegeldach sitzt auf dem Wehrgang und steht einen Block über; innen trägt ein Mittelpfosten die Laterne
+            int peak = this.spire(cx, cz, TOWER_TOP + 4, GALLERY_R + 0.6);
+            for (int y = TOWER_TOP + 5; y < peak && this.b.get(cx, y, cz).isAir(); y++) {
+                this.b.set(cx, y, cz, this.s.log());
             }
-            int peak = this.cone(cx, cz, TOWER_TOP + 5, 7.2);
-            this.b.set(cx, TOWER_TOP + 5, cz, chain());
-            this.b.hangingLantern(cx, TOWER_TOP + 4, cz, Blocks.LANTERN);
+            this.b.set(cx, TOWER_TOP + 4, cz, chain());
+            this.b.hangingLantern(cx, TOWER_TOP + 3, cz, Blocks.LANTERN);
             this.flag(cx, peak + 1, cz, 0);
         }
 
         /**
-         * Spitzes Kegeldach aus Dachtreppen, Ring um Ring nach innen; die Stufen darunter werden mit vollen Blöcken
-         * geschlossen. Gibt die Höhe der Spitze zurück.
+         * Steiles Kegeldach (seit 1.0 Beta 12), doppelt so steil wie ein gewöhnliches: Ring um Ring einen Block nach innen, je Ring
+         * eine Schicht volle Blöcke und darauf eine Schicht Dachtreppen (an den Ecken des Rings Ecktreppen) – so bleibt die Fläche
+         * gleichmäßig und ohne Löcher. Der unterste Ring ist breiter und deckt die Mauer darunter. Gibt die Höhe der Spitze zurück.
          */
-        private int cone(int cx, int cz, int y0, double r0) {
-            int layer = 0;
-            for (double r = r0; r > 0.4; r -= 0.8) {
-                int y = y0 + layer;
+        private int spire(int cx, int cz, int y0, double r0) {
+            int y = y0;
+            for (double r = r0; r > 0.5; r -= 1.0) {
+                double inner = y == y0 ? r - 2.2 : r - 1.5;
                 int reach = (int) Math.ceil(r);
                 for (int x = cx - reach; x <= cx + reach; x++) {
                     for (int z = cz - reach; z <= cz + reach; z++) {
                         double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
-                        if (d > r || d <= r - 1.25 || d < 0.5) {
+                        if (d > r || d <= inner) {
                             continue;
                         }
-                        Direction away = facingAway(x - cx, z - cz);
-                        this.b.set(x, y, z, VillageBuilder.stairs(this.s.roofStairs(), away.getOpposite(), Half.BOTTOM));
-                        if (layer > 0 && this.b.get(x, y - 1, z).isAir()) {
-                            this.b.set(x, y - 1, z, this.s.roof());
+                        this.b.set(x, y, z, this.s.roof());
+                        this.b.set(x, y + 1, z, d > r - 1.0 ? this.ringStair(this.s.roofStairs(), Half.BOTTOM, x - cx, z - cz, r)
+                                : this.s.roof().defaultBlockState());
+                    }
+                }
+                y += 2;
+            }
+            this.b.set(cx, y, cz, this.s.roof());
+            return y;
+        }
+
+        /**
+         * Eine Treppe im Ring (Radius {@code r}) um eine Mitte, an der Stelle {@code dx}/{@code dz}: die hohe Seite zur Mitte; wo
+         * der Ring nach beiden Seiten endet (eine Außenecke), eine Ecktreppe. Halb {@code TOP}: als Kragstein (umgedreht).
+         */
+        private BlockState ringStair(Block stairs, Half half, int dx, int dz, double r) {
+            Direction inX = dx > 0 ? Direction.WEST : Direction.EAST;
+            Direction inZ = dz > 0 ? Direction.NORTH : Direction.SOUTH;
+            boolean outX = dx != 0 && Math.sqrt((dx + Integer.signum(dx)) * (double) (dx + Integer.signum(dx)) + dz * (double) dz) > r;
+            boolean outZ = dz != 0 && Math.sqrt(dx * (double) dx + (dz + Integer.signum(dz)) * (double) (dz + Integer.signum(dz))) > r;
+            if (outX && outZ) {
+                Direction facing = Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
+                Direction other = facing == inX ? inZ : inX;
+                StairsShape shape = other == facing.getCounterClockWise() ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT;
+                return VillageBuilder.stairs(stairs, facing, half, shape);
+            }
+            Direction facing = outX ? inX : outZ ? inZ : Math.abs(dx) >= Math.abs(dz) ? inX : inZ;
+            return VillageBuilder.stairs(stairs, facing, half);
+        }
+
+        /**
+         * Steiles Walm- oder Zeltdach (seit 1.0 Beta 12), doppelt so steil wie {@code VillageBuilder#hipRoof}: je Ring eine
+         * Schicht volle Blöcke und darauf eine Schicht Treppen (an den Ecken Ecktreppen), dann einen Block nach innen. Über einem
+         * schmalen First liegen Stufen. Gibt die Höhe des Firsts zurück.
+         */
+        private int steepRoof(int x0, int z0, int x1, int z1, int y0) {
+            int y = y0;
+            for (int i = 0; x0 + i <= x1 - i && z0 + i <= z1 - i; i++) {
+                int ax = x0 + i;
+                int bx = x1 - i;
+                int az = z0 + i;
+                int bz = z1 - i;
+                for (int x = ax; x <= bx; x++) {
+                    for (int z = az; z <= bz; z++) {
+                        if (x != ax && x != bx && z != az && z != bz) {
+                            continue;
+                        }
+                        this.b.set(x, y, z, this.s.roof());
+                        if (ax == bx || az == bz) {
+                            // ein Block breiter First: Stufen darauf
+                            this.b.set(x, y + 1, z, VillageBuilder.slab(this.s.roofSlab(), SlabType.BOTTOM));
+                            continue;
+                        }
+                        boolean west = x == ax;
+                        boolean east = x == bx;
+                        boolean north = z == az;
+                        boolean south = z == bz;
+                        Direction inX = west ? Direction.EAST : Direction.WEST;
+                        Direction inZ = north ? Direction.SOUTH : Direction.NORTH;
+                        if ((west || east) && (north || south)) {
+                            StairsShape shape = inX == inZ.getCounterClockWise() ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT;
+                            this.b.set(x, y + 1, z, VillageBuilder.stairs(this.s.roofStairs(), inZ, Half.BOTTOM, shape));
+                        } else {
+                            this.b.set(x, y + 1, z, VillageBuilder.stairs(this.s.roofStairs(), west || east ? inX : inZ, Half.BOTTOM));
                         }
                     }
                 }
-                layer++;
+                y += 2;
             }
-            int peak = y0 + layer - 1;
-            this.b.set(cx, peak, cz, this.s.roof());
-            this.b.set(cx, peak - 1, cz, this.s.roof());
-            return peak;
+            return y - 1;
         }
 
-        /** In welche Richtung eine Stelle (relativ zur Mitte) nach außen zeigt. */
-        private static Direction facingAway(int dx, int dz) {
-            if (Math.abs(dx) >= Math.abs(dz)) {
-                return dx >= 0 ? Direction.EAST : Direction.WEST;
+        /**
+         * Rundes Scharwachtürmchen (seit 1.0 Beta 12) an einer Ecke: auf einem Kragkegel aus der Mauer gebaut, darauf drei
+         * Schichten Mauer mit Sehschlitzen und ein spitzer Helm. {@code floor}: Boden des Türmchens. Wo {@code inside} gilt
+         * (das Gebäude, an dem es hängt), bleibt unter dem Boden alles, wie es ist.
+         */
+        private void bartizan(int cx, int cz, int floor, java.util.function.BiPredicate<Integer, Integer> inside) {
+            double r = 2.2;
+            for (int x = cx - 2; x <= cx + 2; x++) {
+                for (int z = cz - 2; z <= cz + 2; z++) {
+                    double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+                    if (d > r) {
+                        continue;
+                    }
+                    if (!inside.test(x, z)) {
+                        // Kragkegel: nach unten schmaler
+                        this.b.set(x, floor - 1, z, d > 1.2 ? this.ringStair(this.s.trimStairs(), Half.TOP, x - cx, z - cz, r)
+                                : this.s.trim().defaultBlockState());
+                        if (d <= 1.2) {
+                            this.b.set(x, floor - 2, z, d > 0.5 ? this.ringStair(this.s.trimStairs(), Half.TOP, x - cx, z - cz, 1.2)
+                                    : this.s.trim().defaultBlockState());
+                        }
+                        if (d < 0.5) {
+                            this.b.set(x, floor - 3, z, this.s.wallWall());
+                        }
+                    }
+                    this.b.set(x, floor, z, d > 1.2 ? this.stone(x, floor, z) : this.s.planks().defaultBlockState());
+                    for (int y = floor + 1; y <= floor + 3; y++) {
+                        this.b.set(x, y, z, d > 1.2 ? this.stone(x, y, z) : Blocks.AIR.defaultBlockState());
+                    }
+                }
             }
-            return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
+            // Sehschlitze nach außen
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                this.b.set(cx + dir.getStepX() * 2, floor + 2, cz + dir.getStepZ() * 2, Blocks.AIR);
+            }
+            this.spire(cx, cz, floor + 4, r + 0.9);
         }
 
         /** Fahnenstange mit dem Banner des Reichs obendrauf. */
@@ -510,11 +665,13 @@ public final class RealmCastle {
             this.b.set(window[0], WALK + 2, window[1], this.s.window());
             int[] inner = flank(cx, cz, out, 0, 0);
             this.b.hangingLantern(inner[0], 5, inner[1], Blocks.LANTERN);
-            // Zeltdach mit einem Block Überstand
+            // steiles Zeltdach mit einem Block Überstand (seit 1.0 Beta 12; vorher halb so steil)
             int[] lo = flank(cx, cz, out, -4, -4);
             int[] hi = flank(cx, cz, out, 4, 4);
-            this.b.hipRoof(Math.min(lo[0], hi[0]), Math.min(lo[1], hi[1]), Math.max(lo[0], hi[0]), Math.max(lo[1], hi[1]), top + 1,
-                    this.s.roofStairs(), this.s.roof().defaultBlockState());
+            int peak = this.steepRoof(Math.min(lo[0], hi[0]), Math.min(lo[1], hi[1]), Math.max(lo[0], hi[0]), Math.max(lo[1], hi[1]), top + 1);
+            this.b.set(inner[0], peak + 1, inner[1], this.s.fence());
+            this.b.set(inner[0], peak + 2, inner[1],
+                    Blocks.LIGHTNING_ROD.waxed().pick(net.minecraft.world.level.block.WeatheringCopper.WeatherState.WEATHERED));
             // erst unter dem fertigen Dach: die obere Laterne hängt an einer Kette vom Dachstuhl
             this.b.hangingLantern(inner[0], top, inner[1], Blocks.LANTERN);
             // Banner außen unter dem Dach
@@ -625,6 +782,10 @@ public final class RealmCastle {
                 this.b.set(x, 4, GZ0 - 1, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH));
             }
             this.wallBanner(0, 11, GZ1 + 1, Direction.SOUTH);
+            // Scharwachtürmchen an den vorderen Ecken der Tortürme (seit 1.0 Beta 12)
+            for (int side = -1; side <= 1; side += 2) {
+                this.bartizan(side * 10, GZ1 + 1, GATE_TOP, (x, z) -> Math.abs(x) >= 4 && Math.abs(x) <= 9 && z >= GZ0 && z <= GZ1);
+            }
         }
 
         // =================================================================================
@@ -890,44 +1051,45 @@ public final class RealmCastle {
             }
         }
 
-        /** Wehrplatte: vier Ecktürmchen und in der Mitte ein Wachturm mit Fahne. */
+        /**
+         * Oben auf dem Bergfried (seit 1.0 Beta 12): hinter der Brüstung ein umlaufender Wehrgang, darin ein steiles Walmdach mit
+         * der Fahne auf dem First; an den vier Ecken runde Scharwachtürmchen auf Kragsteinen mit spitzen Helmen. (Vorher eine
+         * flache Platte mit vier Kästchen und einem Wachturm.)
+         */
         private void keepRoof() {
             for (int sx = -1; sx <= 1; sx += 2) {
-                for (int zEdge : new int[] {KN, KS}) {
-                    int x0 = sx > 0 ? KX - 2 : -KX;
-                    int z0 = zEdge == KN ? KN : KS - 2;
-                    for (int x = x0; x <= x0 + 2; x++) {
-                        for (int z = z0; z <= z0 + 2; z++) {
-                            for (int y = ROOF + 1; y <= ROOF + 3; y++) {
-                                boolean edge = x == x0 || x == x0 + 2 || z == z0 || z == z0 + 2;
-                                this.b.set(x, y, z, edge ? this.stone(x, y, z) : this.s.trim().defaultBlockState());
-                            }
-                        }
-                    }
-                    this.b.hipRoof(x0 - 1, z0 - 1, x0 + 3, z0 + 3, ROOF + 4, this.s.roofStairs(), this.s.roof().defaultBlockState());
+                for (int zc : new int[] {KN - 1, KS + 1}) {
+                    this.bartizan(sx * (KX + 1), zc, ROOF, (x, z) -> Math.abs(x) <= KX && z >= KN && z <= KS);
                 }
             }
-            // Wachturm
-            int top = ROOF + 7;
-            for (int x = -2; x <= 2; x++) {
-                for (int z = -22; z <= -18; z++) {
-                    boolean shell = Math.abs(x) == 2 || z == -22 || z == -18;
-                    boolean corner = Math.abs(x) == 2 && (z == -22 || z == -18);
-                    for (int y = ROOF + 1; y <= top; y++) {
-                        this.b.set(x, y, z, !shell ? Blocks.AIR.defaultBlockState() : corner ? this.s.trim().defaultBlockState()
-                                : this.stone(x, y, z));
-                    }
+            int ridge = this.steepRoof(-KX + 2, KN + 2, KX - 2, KS - 2, ROOF + 1);
+            // zwei Dachfenster zum Hof – so hoch, dass man sie über der Brüstung sieht
+            for (int x : new int[] {-3, 3}) {
+                this.dormer(x, KS - 5, ROOF + 7, Direction.SOUTH);
+            }
+            this.flag(0, ridge + 1, (KN + KS) / 2, 0);
+        }
+
+        /**
+         * Ein Dachfenster (Gaube) im steilen Dach, nach {@code out} gerichtet: drei Blöcke breit, mit Fenster und eigenem kleinen
+         * Satteldach, unten auf der Traufe des Dachs (an der Stelle {@code x}/{@code z}, Höhe {@code y}).
+         */
+        private void dormer(int x, int z, int y, Direction out) {
+            Direction side = out.getClockWise();
+            for (int a = -1; a <= 1; a++) {
+                int px = x + side.getStepX() * a;
+                int pz = z + side.getStepZ() * a;
+                for (int k = 0; k <= 2; k++) {
+                    int qx = px - out.getStepX() * k;
+                    int qz = pz - out.getStepZ() * k;
+                    this.b.set(qx, y, qz, a == 0 && k == 0 ? this.s.window().defaultBlockState() : this.stone(qx, y, qz));
+                    this.b.set(qx, y + 1, qz, a == 0 && k == 0 ? this.s.window().defaultBlockState()
+                            : a == 0 ? this.s.roof().defaultBlockState() : this.stone(qx, y + 1, qz));
+                    // das Satteldach der Gaube: die hohe Seite der Treppen zur Mitte
+                    this.b.set(qx, y + 2, qz, a == 0 ? VillageBuilder.slab(this.s.roofSlab(), SlabType.BOTTOM)
+                            : VillageBuilder.stairs(this.s.roofStairs(), a > 0 ? side.getOpposite() : side, Half.BOTTOM));
                 }
             }
-            this.b.door(0, ROOF + 1, -18, this.s.door(), Direction.NORTH);
-            for (int y = ROOF + 4; y <= ROOF + 5; y++) {
-                this.b.set(-2, y, -20, Blocks.AIR);
-                this.b.set(2, y, -20, Blocks.AIR);
-                this.b.set(0, y, -22, Blocks.AIR);
-            }
-            int peak = this.b.hipRoof(-3, -23, 3, -17, top + 1, this.s.roofStairs(), this.s.roof().defaultBlockState());
-            this.b.hangingLantern(0, top, -20, Blocks.LANTERN);
-            this.flag(0, peak + 1, -20, 0);
         }
 
         // =================================================================================

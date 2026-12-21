@@ -55,11 +55,16 @@ final class CastleShowcase {
         steps.add(Step.command("gamerule doDaylightCycle false"));
         steps.add(Step.command("weather clear"));
         int i = 0;
+        // mit -Dkingdomsatwar.realms=eisenmark,… nur diese Burgen (zum Ausprobieren)
+        String only = System.getProperty("kingdomsatwar.realms", "");
         for (Realm realm : Realm.values()) {
             double[] c = new double[5];
             int sx = 6000 + i * 700;
             int sz = 6000;
             i++;
+            if (!only.isBlank() && !java.util.Arrays.asList(only.split(",")).contains(realm.id())) {
+                continue;
+            }
             steps.add(Step.server(level -> place(level, realm, sx, sz, c)));
             steps.add(Step.until(() -> c[3] != 0, 4000));
             views(steps, c, "castle_" + realm.id());
