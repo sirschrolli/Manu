@@ -385,7 +385,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(2, 5, item(Items.BREAD, 6, 1, 3), item(ModItems.BREAD_ROLL.get(), 4, 1, 3), item(Items.APPLE, 3, 1, 2),
                         item(io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKED_SAUSAGE.get(), 3, 1, 2), item(Items.TORCH, 5, 2, 6),
                         item(Items.PAPER, 4, 1, 4), item(Items.STRING, 3, 1, 3), item(Items.LEATHER, 3, 1, 2), item(Items.INK_SAC, 2, 1, 2),
-                        item(Items.FEATHER, 2, 1, 3), item(Items.MAP, 1, 1, 1), item(Items.COMPASS, 1, 1, 1), item(Items.SPYGLASS, 1, 1, 1))));
+                        item(Items.FEATHER, 2, 1, 3), item(Items.MAP, 1, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1), item(Items.SPYGLASS, 1, 1, 1))));
         this.output.accept(ModLootTables.SITE_EXPEDITION_LAST, coins(LootTable.lootTable().withPool(crystals(10, 6)), 2, 8, 1, 4, 0.2f)
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_CIRCLET.get()))
@@ -394,7 +394,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.CROWN_LILY.get())))
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 2), item(Items.EMERALD, 3, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 1),
                         item(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ANCIENT_COIN.get(), 3, 1, 2), item(Items.SPYGLASS, 2, 1, 1),
-                        item(Items.COMPASS, 2, 1, 1), item(Items.CLOCK, 1, 1, 1))));
+                        item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.CLOCK, 1, 1, 1))));
         // das Geisterdorf (3.3.11): was in den verlassenen Häusern blieb – Kerzen, Faden, ein Buch, Knochen, ein paar Münzen; im
         // Opferstock der Kapelle ein wenig Silber und Gold, Kerzen, selten ein Smaragd oder ein Kristall
         this.output.accept(ModLootTables.SITE_GHOST_VILLAGE, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
@@ -413,7 +413,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.SHIELD, 3, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))),
                         item(Items.IRON_HELMET, 1, 1, 1).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.2f, 0.6f)))))
                 .withPool(pool(2, 4, item(Items.GOLD_NUGGET, 5, 2, 7), item(Items.GOLD_INGOT, 2, 1, 2), item(Items.EMERALD, 1, 1, 1),
-                        item(ModItems.GEMSTONE.get(), 1, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.BREAD, 3, 1, 3),
+                        item(ModItems.GEMSTONE.get(), 1, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.BREAD, 3, 1, 3),
                         item(Items.BONE, 4, 1, 3), item(Items.ARROW, 3, 2, 8), item(Items.LANTERN, 2, 1, 1), item(Items.BOOK, 2, 1, 1))));
         // der Totenacker (3.5.0): die Grabbeigaben in der Gruft – Kerzen, ein wenig Gold und Silber, Knochen, ein altes Schwert, selten ein
         // Smaragd, ein Edelstein, ein Buch mit einem Zauber, ein Kristall
@@ -439,7 +439,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(2, 4, item(ModItems.WINE.get(), 4, 1, 2), item(Items.COOKED_MUTTON, 5, 2, 5),
                         item(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 4, 2, 4),
                         item(Items.GOLD_NUGGET, 4, 2, 6), item(Items.LEATHER, 3, 1, 3), item(Items.BONE, 3, 2, 4), item(Items.LEAD, 2, 1, 1),
-                        item(Items.NAUTILUS_SHELL, 1, 1, 1), item(Items.COMPASS, 1, 1, 1)))
+                        item(Items.NAUTILUS_SHELL, 1, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.2f))));
@@ -642,7 +642,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.35f))));
         this.output.accept(ModLootTables.SITE_LABYRINTH_LOST, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
                 .withPool(pool(1, 3, item(Items.STRING, 5, 2, 6), item(Items.TORCH, 4, 1, 4), item(Items.BREAD, 3, 1, 2), item(Items.ARROW, 3, 2, 6),
-                        item(Items.BONE, 3, 1, 3), item(Items.IRON_NUGGET, 2, 2, 5), item(Items.COMPASS, 1, 1, 1))));
+                        item(Items.BONE, 3, 1, 3), item(Items.IRON_NUGGET, 2, 2, 5), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1))));
         // der Tiefe Kerker (3.1.2): je tiefer, desto besser – oben die Habe der Wache, zuunterst der Schatz des Kerkers; karg wie
         // alles in den Abenteuern (ein Kristall nur selten)
         this.output.accept(ModLootTables.SITE_DEEP_DUNGEON_1, coins(LootTable.lootTable(), 1, 4, 0, 1, 0.0f)
@@ -744,7 +744,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_PIRATE_SHIP_CAPTAIN, coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 9, 1, 3, 0.2f)
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 3, 1, 3), item(ModItems.GEMSTONE.get(), 2, 1, 1), item(Items.EMERALD, 3, 1, 3),
                         item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 3, 1, 2), item(Items.SPYGLASS, 1, 1, 1),
-                        item(Items.COMPASS, 1, 1, 1)))
+                        item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25f)))
@@ -755,7 +755,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.GUNPOWDER, 2, 1, 3), item(Items.GOLD_NUGGET, 3, 1, 5), item(Items.EMERALD, 1, 1, 2))));
         this.output.accept(ModLootTables.SITE_PIRATE_BAY_CAPTAIN, coins(LootTable.lootTable().withPool(crystals(6, 5)), 3, 8, 1, 2, 0.1f)
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 3, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 1), item(Items.EMERALD, 3, 1, 3),
-                        item(Items.SPYGLASS, 1, 1, 1), item(Items.COMPASS, 1, 1, 1), item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 2, 1, 2)))
+                        item(Items.SPYGLASS, 1, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1), item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 2, 1, 2)))
                 .withPool(this.pirateMap(0.35f)));
         this.output.accept(ModLootTables.SITE_TREASURE_ISLE, coins(LootTable.lootTable().withPool(crystals(16, 10)), 6, 14, 3, 6, 0.6f)
                 .withPool(pool(3, 6, item(Items.GOLD_INGOT, 5, 2, 5), item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EMERALD, 4, 2, 5),

@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.architect.PlanLibrary;
 import io.github.sirschrolli.kingdomsatwar.architect.PlanScan;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
+import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Blueprint;
 import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
@@ -14,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.SiteSections;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownView;
 import io.github.sirschrolli.kingdomsatwar.item.BlueprintItem;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -532,6 +534,12 @@ final class ArchitectGameTests {
             if (!town.projects().isEmpty() && town.projects().getFirst().waitingItem == Items.GOLD_BLOCK && !supplied[0]) {
                 waited[0] = true;
                 if (helper.getTick() % 40 == 0) {
+                    // seit 1.0 Beta 13: der fehlende Goldblock steht im Stadtfenster und schwebt über dem Kopf des Baumeisters
+                    TownView.Lack lack = TownView.lack(level, town, town.projects().getFirst());
+                    helper.assertTrue(lack.precious().stream().anyMatch(p -> p.item().is(Items.GOLD_BLOCK) && p.count() >= 1),
+                            "Fehlt: der Goldblock – " + lack.precious() + " " + lack.units());
+                    helper.assertTrue(town.residents().stream().anyMatch(r -> TownManager.citizen(level, r.entity()) instanceof CitizenEntity c
+                            && c.lacking().is(Items.GOLD_BLOCK)), "Über dem Kopf des Baumeisters: der Goldblock");
                     supplied[0] = true;
                     TownStorage.store(level, town, new ItemStack(Items.GOLD_BLOCK), chest);
                 }

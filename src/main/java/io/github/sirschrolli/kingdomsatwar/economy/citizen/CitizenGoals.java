@@ -10,7 +10,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Die Tagesabläufe der Bürger: schlafen, arbeiten, Kunden bedienen und in der Siedlung bleiben. */
+/**
+ * Die Tagesabläufe der Bürger: schlafen, arbeiten, Kunden bedienen, sich nach der Arbeit am Banner treffen und in der Siedlung
+ * bleiben. Seit 1.0 Beta 13 wie in den Dörfern: morgens zur Arbeit, am Nachmittag Feierabend (nur der Baumeister baut bis zum
+ * Abend), dann trifft man sich am Banner, abends geht es heim ins eigene Haus, und nachts wird geschlafen.
+ */
 final class CitizenGoals {
     private CitizenGoals() {}
 
@@ -19,16 +23,28 @@ final class CitizenGoals {
         return Math.floorMod(citizen.level().getOverworldClockTime(), 24000L);
     }
 
-    /** Arbeitszeit: vom Vormittag bis zum Abend. */
-    static boolean workHours(CitizenEntity citizen) {
-        long t = time(citizen);
-        return t >= 500 && t < 11500;
+    /** Feierabend dieses Bürgers: der Baumeister am Abend, alle anderen am Nachmittag. */
+    static long workUntil(CitizenEntity citizen) {
+        return citizen.getProfession() == io.github.sirschrolli.kingdomsatwar.economy.town.Profession.BUILDER
+                ? CitizenEntity.BUILDER_UNTIL : CitizenEntity.WORK_UNTIL;
     }
 
-    /** Schlafenszeit (mit dem Heimweg am Abend). */
+    /** Arbeitszeit: vom Morgen bis zum Feierabend. */
+    static boolean workHours(CitizenEntity citizen) {
+        long t = time(citizen);
+        return t >= CitizenEntity.WORK_FROM && t < workUntil(citizen);
+    }
+
+    /** Nach der Arbeit, bevor es heimgeht: Treffen am Banner. */
+    static boolean gatherHours(CitizenEntity citizen) {
+        long t = time(citizen);
+        return t >= workUntil(citizen) && t < CitizenEntity.HOME_FROM;
+    }
+
+    /** Heimweg und Schlafenszeit (geschlafen wird ab {@link CitizenEntity#SLEEP_FROM}). */
     static boolean bedtime(CitizenEntity citizen) {
         long t = time(citizen);
-        return t >= 12000 && t < 23500;
+        return t >= CitizenEntity.HOME_FROM && t < CitizenEntity.WAKE;
     }
 
     // =====================================================================================
@@ -37,8 +53,12 @@ final class CitizenGoals {
 
     /** Abends ins eigene Bett, morgens wieder auf. Wer (noch) kein Bett hat, bleibt nachts am Lager beim Banner. */
     static final class Sleep extends Goal {
+        /** So lange (Ticks) darf er ohne Vorankommen zum Bett unterwegs sein, dann geht er – ungesehen – gleich hinein. */
+        private static final int STUCK = 600;
         private final CitizenEntity citizen;
         private int repath;
+        private int stuck;
+        private double best;
 
         Sleep(CitizenEntity citizen) {
             this.citizen = citizen;
@@ -71,6 +91,8 @@ final class CitizenGoals {
         @Override
         public void start() {
             this.repath = 0;
+            this.stuck = 0;
+            this.best = Double.MAX_VALUE;
             this.citizen.setWorking(false);
         }
 
@@ -83,10 +105,10 @@ final class CitizenGoals {
             boolean bed = this.citizen.level().getBlockState(target).getBlock() instanceof BedBlock;
             double dist = this.citizen.position().distanceToSqr(Vec3.atCenterOf(target));
             if (bed && dist < 2.6 * 2.6) {
-                // unter dem Blutmond bleibt er wach am Bett stehen
-                if (!this.citizen.level().getBlockState(target).getValue(BedBlock.OCCUPIED)
+                // daheim: bis zur Schlafenszeit steht er am Bett, dann legt er sich hin (unter dem Blutmond bleibt er wach stehen)
+                this.citizen.getNavigation().stop();
+                if (time(this.citizen) >= CitizenEntity.SLEEP_FROM && !this.citizen.level().getBlockState(target).getValue(BedBlock.OCCUPIED)
                         && !io.github.sirschrolli.kingdomsatwar.sky.BloodMoon.sleepless(this.citizen.level())) {
-                    this.citizen.getNavigation().stop();
                     this.citizen.startSleeping(target);
                 }
                 return;
@@ -95,9 +117,51 @@ final class CitizenGoals {
                 this.citizen.getNavigation().stop();
                 return;
             }
+            // seit 1.0 Beta 13: um Mitternacht noch unterwegs – oder kommt er eine halbe Minute nicht voran (an einer Kante hängen
+            // geblieben), und es sieht niemand zu? Dann kommt er gleich ins Bett (ohne Bett an seinen Platz beim Banner)
+            double d = Math.sqrt(dist);
+            if (d < this.best - 0.5) {
+                this.best = d;
+                this.stuck = 0;
+            } else {
+                this.stuck++;
+            }
+            if (io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerGoals.allowShortcuts
+                    && (time(this.citizen) >= io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerGoals.LATE
+                    || this.stuck > STUCK && !io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerGoals.seen(this.citizen,
+                            Vec3.atBottomCenterOf(target)))) {
+                this.arrive(target, bed);
+                return;
+            }
             if (--this.repath <= 0) {
                 this.repath = 40;
                 this.citizen.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.75);
+            }
+        }
+
+        /** Gleich ins Bett (unter dem Blutmond oder wenn es belegt ist: daneben) – ohne Bett auf einen freien Platz beim Banner. */
+        private void arrive(BlockPos target, boolean bed) {
+            this.citizen.getNavigation().stop();
+            this.stuck = 0;
+            this.best = Double.MAX_VALUE;
+            net.minecraft.world.level.Level level = this.citizen.level();
+            if (bed) {
+                BlockState state = level.getBlockState(target);
+                if (time(this.citizen) >= CitizenEntity.SLEEP_FROM && !state.getValue(BedBlock.OCCUPIED)
+                        && !io.github.sirschrolli.kingdomsatwar.sky.BloodMoon.sleepless(level)) {
+                    this.citizen.startSleeping(target);
+                    return;
+                }
+                Vec3 spot = BedBlock.findStandUpPosition(this.citizen.getType(), level, target, state.getValue(BedBlock.FACING),
+                        this.citizen.getYRot()).orElse(Vec3.atBottomCenterOf(target.above()));
+                this.citizen.teleportTo(spot.x, spot.y, spot.z);
+                return;
+            }
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                BlockPos spot = Jobs.standingSpot(server, target);
+                if (spot != null) {
+                    this.citizen.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+                }
             }
         }
 
@@ -231,6 +295,104 @@ final class CitizenGoals {
         @Override
         public boolean canContinueToUse() {
             return !this.citizen.getNavigation().isDone();
+        }
+    }
+
+    // =====================================================================================
+    // Nach der Arbeit: Treffen am Banner
+    // =====================================================================================
+
+    /**
+     * Seit 1.0 Beta 13: Nach der Arbeit (am Nachmittag, bis es heimgeht) treffen sich die Bürger am Banner der Siedlung – wie die
+     * Dorfbewohner auf ihrem Platz: Jeder sucht sich einen Platz ein paar Schritte vom Banner, bleibt eine Weile stehen, schaut
+     * den anderen zu und wechselt dann den Platz.
+     */
+    static final class Gather extends Goal {
+        private final CitizenEntity citizen;
+        private @Nullable BlockPos spot;
+        private int linger;
+        private int repath;
+
+        Gather(CitizenEntity citizen) {
+            this.citizen = citizen;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean wanted() {
+            return gatherHours(this.citizen) && !this.citizen.isSleeping() && this.citizen.getCustomer() == null && this.citizen.rebelState() == 0;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!this.wanted() || this.citizen.getRandom().nextInt(20) != 0) {
+                return false;
+            }
+            this.spot = this.pick();
+            return this.spot != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.spot != null && this.wanted();
+        }
+
+        @Override
+        public void start() {
+            this.linger = 0;
+            this.repath = 0;
+            this.citizen.setWorking(false);
+        }
+
+        @Override
+        public void tick() {
+            if (this.spot == null) {
+                return;
+            }
+            Vec3 at = Vec3.atBottomCenterOf(this.spot);
+            if (this.citizen.position().distanceToSqr(at) > 1.5 * 1.5) {
+                if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
+                    this.repath = 40;
+                    this.citizen.getNavigation().moveTo(at.x, at.y, at.z, 0.55);
+                }
+                return;
+            }
+            this.citizen.getNavigation().stop();
+            // nach einer Weile ein anderer Platz
+            if (++this.linger > 300 + this.citizen.getRandom().nextInt(300)) {
+                this.linger = 0;
+                BlockPos next = this.pick();
+                if (next != null) {
+                    this.spot = next;
+                }
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.spot = null;
+            this.citizen.getNavigation().stop();
+        }
+
+        /** Ein Platz drei bis sieben Schritte vom Banner, auf dem man stehen kann. */
+        private @Nullable BlockPos pick() {
+            Town town = this.citizen.town();
+            if (town == null || !town.hasBanner()) {
+                return null;
+            }
+            BlockPos banner = town.banner();
+            net.minecraft.world.level.Level level = this.citizen.level();
+            for (int attempt = 0; attempt < 16; attempt++) {
+                double angle = this.citizen.getRandom().nextDouble() * Math.PI * 2.0;
+                double r = 3.0 + this.citizen.getRandom().nextDouble() * 4.0;
+                BlockPos p = BlockPos.containing(banner.getX() + 0.5 + Math.cos(angle) * r, banner.getY(), banner.getZ() + 0.5 + Math.sin(angle) * r);
+                for (int dy : new int[] {0, 1, -1, 2, -2}) {
+                    BlockPos q = p.above(dy);
+                    if (level.isLoaded(q) && io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerGoals.standable(level, q)) {
+                        return q.immutable();
+                    }
+                }
+            }
+            return null;
         }
     }
 }

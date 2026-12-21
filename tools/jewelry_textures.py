@@ -491,13 +491,15 @@ FIREWORK = st.ramp("#c8382c", dark=0.18, light=0.92, cool=350, warm=30)
 
 def crossbow(draw: float, load: str | None) -> Image.Image:
     """
-    Die Meteorarmbrust schräg im Bild wie die Armbrust von Minecraft: der Kolben unten links, vorn oben rechts der Bügel quer dazu.
+    Die Meteorarmbrust schräg im Bild wie die Armbrust von Minecraft: der Kolben unten rechts, vorn oben links der Bügel quer dazu.
+    (Bis 1.0 Beta 12 lag sie gespiegelt – Kolben unten links –, und weil sie die Haltung der Armbrust von Minecraft erbt, lag sie
+    verkehrt herum in der Hand: der Bügel an der Faust, der Kolben vorn.)
     {@code draw}: wie weit die Sehne zurückgezogen ist (0 ruhend … 1 gespannt); {@code load}: eingelegt („arrow“, „rocket“) oder nichts.
     """
     c = Canvas()
-    ux, uy = 1 / math.sqrt(2), -1 / math.sqrt(2)       # vom Kolben zur Spitze
-    nx, ny = 1 / math.sqrt(2), 1 / math.sqrt(2)        # quer dazu
-    bx, by = 2.2, 13.8                                  # das Ende des Kolbens
+    ux, uy = -1 / math.sqrt(2), -1 / math.sqrt(2)      # vom Kolben zur Spitze
+    nx, ny = -1 / math.sqrt(2), 1 / math.sqrt(2)       # quer dazu
+    bx, by = 13.8, 13.8                                 # das Ende des Kolbens
     length = 13.0
 
     def at_(u: float, v: float) -> tuple[float, float]:

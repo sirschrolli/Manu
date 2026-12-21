@@ -166,6 +166,30 @@ BEREICHE = [
         ("Baumeister und Gebäude",
          "Der Baumeister baut die Gebäude der Siedlung; Baukosten, Lager, Sammler und Söldner klappen.",
          "Stadtfenster der Siedlung", ""),
+        ("Bauplan: der Rahmen steht vor dir",
+         "Mit einem Bauplan in der Hand auf den Boden zeigen: Der goldene Rahmen beginnt an der Stelle, auf die du zeigst, und "
+         "steht vor dir (auch bei großen Gebäuden stehst du nicht darin); der Eingang zeigt zu dir; Rechtsklick stellt die "
+         "Baustelle genau dort auf, wo der Rahmen war. Burgbausteine rasten weiter im Raster ein.",
+         "Stadtfenster → Bauen · Bauplan nehmen · auf den Boden zeigen (auch Schleichen + Rechtsklick zum Drehen)", "1.0 Beta 13"),
+        ("Was dem Baumeister fehlt",
+         "Fehlen Baustoffe, steht im Stadtfenster bei der Baustelle „Fehlt:“ mit Bild und Menge (rot, wenn er wartet; "
+         "beim Darüberfahren alles für den Rest des Baus); über dem wartenden Baumeister schwebt der fehlende Baustoff mit "
+         "„Fehlt: Stein“; die Nachricht im Chat nennt alles mit Menge. Liegt es im Lager, holt er es und das Bild verschwindet.",
+         "Siedlung mit Baumeister · Baustelle aufstellen, nur wenig ins Lager legen · Stadtfenster öffnen", "1.0 Beta 13"),
+        ("Zauntore",
+         "Bürger und Dorfbewohner gehen durch Zauntore (etwa aus einem umzäunten Feld): Sie öffnen das Tor, gehen hindurch und "
+         "schließen es hinter sich – ein Tor, das du offen gelassen hast, bleibt offen.",
+         "Siedlung mit Bauer (Feld) oder ein Dorf · Feld oder Weide mit Zauntor", "1.0 Beta 13"),
+        ("Tagesablauf der Bürger",
+         "Wie in den Dörfern: morgens zur Arbeit, um 15 Uhr Feierabend (nur der Baumeister baut bis zum Abend), danach treffen sich "
+         "die Bürger am Banner, um halb sechs gehen sie heim ins eigene Haus, ab halb sieben schlafen sie; vor dem Feierabend "
+         "bringen die Sammler alles ins Lager.",
+         "Eigene Siedlung mit mehreren Bürgern einen Tag lang beobachten (/time set 9200, 11600, 12600)", "1.0 Beta 13"),
+        ("Bewohner bleiben nicht hängen",
+         "Kein Bewohner bleibt an Kanten, Ecken oder in Lücken hängen: Er springt, sucht einen neuen Weg, tritt einen Schritt weiter "
+         "und kommt zuletzt ungesehen ans Ziel. Um Mitternacht liegt jeder im Bett, auch wer keinen Weg hinfindet (unter dem "
+         "Blutmond steht er wach daneben).",
+         "Siedlung und Dorf eine Weile beobachten · nachts in die Häuser schauen · /time set 18000", "1.0 Beta 13"),
         ("Münzen und Handel",
          "Münzen in Bronze, Silber und Gold; Handel mit Bürgern und Händlern zum passenden Preis.",
          "Siedlung oder Dorf", ""),
@@ -726,14 +750,19 @@ BEREICHE = [
          "Aus Meteoreisen herstellen und anlegen · von einem Turm springen · Schaden nehmen", "1.0 Beta 11"),
         ("Meteorarmbrust",
          "Glühende Einschlagsbolzen: setzen in Brand, kleine Druckwelle (2 Schaden, keine Blöcke); kräftiger, spannt langsamer, hält "
-         "doppelt so lange. Gespannt in jeder Sicht im Anschlag; verzaubern wie eine Armbrust.",
-         "Werkbank: Lohenrute, Meteoreisen, Lohenrute · Faden, Haken, Faden · Meteoreisen", "1.0 Beta 11"),
+         "doppelt so lange. Gespannt in jeder Sicht im Anschlag; verzaubern wie eine Armbrust. Seit 1.0 Beta 13 richtig herum in der "
+         "Hand wie die Armbrust von Minecraft (Kolben an der Faust, Bügel vorn) – in eigener Sicht, mit F5 und in fremder Hand.",
+         "Werkbank: Lohenrute, Meteoreisen, Lohenrute · Faden, Haken, Faden · Meteoreisen", "1.0 Beta 13"),
         ("Entermesser selbst machen",
          "Der Piratensäbel an der Werkbank: so stark wie ein Eisenschwert, schneller und haltbarer; in der Hand in jeder Sicht richtig.",
          "Werkbank: oben rechts Eisen · Gold, Eisen · unten links Stock", "1.0 Beta 11"),
         ("Wegkompass und Wegsteine",
          "Der Kompass merkt sich bis zu acht Wegsteine; Fenster mit Zifferblatt zur Wahl des Ziels.",
          "Wegstein bauen, mit dem Kompass anklicken", "1.12"),
+        ("Kein Kompass von Minecraft in Rezepten",
+         "Im Rezeptbuch verlangt kein Rezept den Kompass von Minecraft: Kartentisch, Drachenkompass und Waldläufergürtel nehmen den "
+         "Wegkompass, die Karte gibt es aus neun Blatt Papier, den Bergungskompass aus dem Wegkompass; in Truhen liegt der Wegkompass.",
+         "Rezeptbuch (Suche „Kompass“, „Karte“, „Kartentisch“, „Gürtel“) · Werkbank", "1.0 Beta 13"),
         ("Die Runenschmiede",
          "Runenstein in eine Nahkampfwaffe oder ein Rüstungsteil setzen.",
          "Zwergenhalle oder selbst bauen", "3.6.0"),

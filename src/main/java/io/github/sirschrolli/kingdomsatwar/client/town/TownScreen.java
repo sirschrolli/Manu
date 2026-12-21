@@ -769,44 +769,39 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 : 6 + 10 * this.font.split(Component.translatable("gui.kingdomsatwar.town.storage.none"), 140).size());
         for (int i = 0; i < v.projects().size(); i++) {
             TownView.ProjectView p = v.projects().get(i);
-            if (ry + 30 > storageY - 4) {
+            // seit 1.0 Beta 13: fehlt für den Rest des Baus etwas, bekommt die Karte eine dritte Zeile „Fehlt: …“
+            int cardH = p.lack().any() ? 41 : 30;
+            if (ry + cardH > storageY - 4) {
                 Component more = Component.translatable("gui.kingdomsatwar.town.more_projects", v.projects().size() - i);
                 g.text(this.font, more, rx, ry, MUTED, false);
                 break;
             }
             BuildingType type = BuildingType.values()[Mth.clamp(p.type(), 0, BuildingType.values().length - 1)];
-            this.card(g, rx, ry, 140, 30, false);
+            this.card(g, rx, ry, 140, cardH, false);
             this.itemScaled(g, type.custom() ? new ItemStack(ModItems.BLUEPRINT.get()) : new ItemStack(type.icon()), rx + 4, ry + 4, 1.0f);
             String pct = (p.permille() / 10) + " %";
             Component title = type.custom() && !p.name().isEmpty() ? Component.literal(p.name())
                     : type.castle() && !p.name().isEmpty() ? Component.translatable(p.name()) : Component.translatable(type.translationKey());
             g.text(this.font, this.ellipsize(title.getString(), 108 - this.font.width(pct)), rx + 24, ry + 4, TEXT, false);
             g.text(this.font, pct, rx + 136 - this.font.width(pct), ry + 4, MUTED, false);
-            if (!p.waitingItem().isEmpty()) {
-                // wartet auf einen kostbaren Block: welcher fehlt
-                this.itemScaled(g, p.waitingItem(), rx + 24, ry + 14, 0.625f);
-                Component waiting = Component.translatable("gui.kingdomsatwar.town.waiting", p.waitingItem().getHoverName());
-                g.text(this.font, this.ellipsize(waiting.getString(), 60), rx + 36, ry + 16, BAD, false);
-                if (mouseX >= rx && mouseX < rx + 96 && mouseY >= ry && mouseY < ry + 30) {
+            if (p.lack().any()) {
+                // seit 1.0 Beta 13: was fehlt, mit Bild und Menge (vorher nur „wartet auf …“, abgeschnitten); rot, wenn er wartet
+                this.drawLack(g, p, rx, ry + 29, mouseX, mouseY);
+            }
+            if (p.stalled() && p.site().isEmpty()) {
+                // er wartet: der Balken rot, darüber beim Darüberfahren der Hinweis
+                this.bar(g, rx + 24, ry + 16, 72, 6, p.permille() / 1000.0f, 0xFFB0453A);
+                if (mouseX >= rx && mouseX < rx + 98 && mouseY >= ry && mouseY < ry + 27) {
+                    Component what = !p.waitingItem().isEmpty() ? p.waitingItem().getHoverName()
+                            : Component.translatable(Material.values()[Mth.clamp(p.waiting(), 0, Material.values().length - 1)].translationKey());
                     List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable(
-                            v.storage() ? "gui.kingdomsatwar.town.waiting.precious" : "gui.kingdomsatwar.town.storage.none",
-                            p.waitingItem().getHoverName()).withStyle(ChatFormatting.GRAY), 200));
-                    g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
-                }
-            } else if (p.waiting() >= 0 && p.waiting() < Material.values().length) {
-                // wartet auf einen Baustoff: statt des Balkens rot, was fehlt
-                Material m = Material.values()[p.waiting()];
-                this.itemScaled(g, m.icon(), rx + 24, ry + 14, 0.625f);
-                Component waiting = Component.translatable("gui.kingdomsatwar.town.waiting", Component.translatable(m.translationKey()));
-                g.text(this.font, this.ellipsize(waiting.getString(), 60), rx + 36, ry + 16, BAD, false);
-                if (mouseX >= rx && mouseX < rx + 96 && mouseY >= ry && mouseY < ry + 30) {
-                    List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable(
-                            v.storage() ? "gui.kingdomsatwar.town.waiting.hint" : "gui.kingdomsatwar.town.storage.none",
-                            Component.translatable(m.translationKey())).withStyle(ChatFormatting.GRAY), 200));
+                            !v.storage() ? "gui.kingdomsatwar.town.storage.none"
+                                    : !p.waitingItem().isEmpty() ? "gui.kingdomsatwar.town.waiting.precious" : "gui.kingdomsatwar.town.waiting.hint",
+                            what).withStyle(ChatFormatting.GRAY), 200));
                     g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
                 }
             } else {
-                this.bar(g, rx + 24, ry + 16, 72, 6, p.permille() / 1000.0f, 0xFF5E8C3A);
+                this.bar(g, rx + 24, ry + 16, 72, 6, p.permille() / 1000.0f, p.stalled() ? 0xFFB0453A : 0xFF5E8C3A);
                 if (p.site().isPresent()) {
                     // Großbaustelle: die Abschnitte als feine Teilung im Balken, die Karte beim Darüberfahren
                     TownView.SiteView site = p.site().get();
@@ -838,9 +833,60 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                         List.of(Component.translatable("gui.kingdomsatwar.town.cancel"),
                                 Component.translatable("gui.kingdomsatwar.town.cancel.refund").withStyle(ChatFormatting.GRAY)));
             }
-            ry += 33;
+            ry += cardH + 3;
         }
         this.drawStorage(g, rx, storageY, mouseX, mouseY);
+    }
+
+    /**
+     * Die dritte Zeile einer Baustelle (seit 1.0 Beta 13): „Fehlt:“ und dahinter jedes Fehlende mit Bild und Menge – Baustoffe
+     * und kostbare Blöcke; was nicht mehr hineinpasst, steht im Hinweis beim Darüberfahren. Rot, wenn der Baumeister wartet.
+     */
+    private void drawLack(GuiGraphicsExtractor g, TownView.ProjectView p, int x, int y, int mouseX, int mouseY) {
+        TownView.Lack lack = p.lack();
+        int color = p.stalled() ? BAD : 0xFF8A6A10;
+        Component label = Component.translatable("gui.kingdomsatwar.town.lack");
+        g.text(this.font, label, x + 4, y, color, false);
+        int ix = x + 4 + this.font.width(label) + 4;
+        List<ItemStack> icons = new ArrayList<>();
+        List<Integer> counts = new ArrayList<>();
+        List<Component> lines = new ArrayList<>();
+        for (Material m : Material.values()) {
+            if (lack.units(m) > 0) {
+                icons.add(m.icon());
+                counts.add(lack.units(m));
+                lines.add(Component.translatable("message.kingdomsatwar.town.lack.units", lack.units(m), Component.translatable(m.translationKey())));
+            }
+        }
+        for (TownView.PreciousLack pl : lack.precious()) {
+            icons.add(pl.item());
+            counts.add(pl.count());
+            lines.add(Component.translatable("message.kingdomsatwar.town.lack.precious", pl.count(), pl.item().getHoverName()));
+        }
+        for (int k = 0; k < icons.size(); k++) {
+            String n = String.valueOf(counts.get(k));
+            int w = 11 + this.font.width(n);
+            if (ix + w > x + 137) {
+                g.text(this.font, "…", ix, y, color, false);
+                break;
+            }
+            this.itemScaled(g, icons.get(k), ix, y - 2, 0.625f);
+            g.text(this.font, n, ix + 11, y, color, false);
+            ix += w + 5;
+        }
+        if (mouseX >= x && mouseX < x + 140 && mouseY >= y - 2 && mouseY < y + 10) {
+            List<FormattedCharSequence> tip = new ArrayList<>();
+            tip.add(Component.translatable("gui.kingdomsatwar.town.lack.title").withStyle(ChatFormatting.GOLD).getVisualOrderText());
+            for (Component line : lines) {
+                tip.add(Component.literal("• ").append(line).withStyle(ChatFormatting.WHITE).getVisualOrderText());
+            }
+            if (p.stalled()) {
+                tip.add(Component.translatable("gui.kingdomsatwar.town.lack.waiting").withStyle(ChatFormatting.RED).getVisualOrderText());
+            }
+            tip.addAll(this.font.split(Component.translatable(this.view.storage() ? "gui.kingdomsatwar.town.lack.hint"
+                    : "gui.kingdomsatwar.town.storage.none").withStyle(ChatFormatting.GRAY), 220));
+            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+        }
     }
 
     /** Unten in der rechten Spalte: was im Lager liegt (oder der Hinweis, wie man eins anlegt). */

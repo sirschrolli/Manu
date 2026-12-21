@@ -213,8 +213,11 @@ final class Jobs {
             }
         }
 
-        /** Ab dieser Tageszeit bringen die Sammler ihre Ausbeute ins Lager (Feierabend ist um 11500). */
-        static final long EVENING = 10600;
+        /**
+         * So lange vor dem Feierabend bringen die Sammler ihre Ausbeute ins Lager (seit 1.0 Beta 13 je nach Beruf: der Baumeister
+         * baut bis zum Abend, alle anderen haben am Nachmittag Feierabend – {@link CitizenGoals#workUntil}).
+         */
+        static final long EVENING_BEFORE = 900;
         private boolean collected;
         private @Nullable BlockPos store;
 
@@ -225,7 +228,7 @@ final class Jobs {
          */
         boolean evening() {
             long day = Math.floorDiv(this.level().getOverworldClockTime(), 24000L);
-            if (CitizenGoals.time(this.citizen) < EVENING || this.citizen.deliveredDay() == day) {
+            if (CitizenGoals.time(this.citizen) < CitizenGoals.workUntil(this.citizen) - EVENING_BEFORE || this.citizen.deliveredDay() == day) {
                 return false;
             }
             Town town = this.town();
@@ -745,17 +748,12 @@ final class Jobs {
 
         /** Was ein Schritt an Baustoff kostet (eigene Pläne nach den Regeln des Dragon Architect). */
         private static @Nullable Material material(Town.Project project, Blueprint.Step step) {
-            if (!project.type.costsMaterials()) {
-                return null;
-            }
-            return project.custom != null && !step.foundation() ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.material(step.state())
-                    : Blueprint.cost(step);
+            return Town.Project.cost(project, step);
         }
 
         /** Der kostbare Block, den ein Schritt eines eigenen Plans aus dem Lager braucht ({@code null}: keinen). */
         private static net.minecraft.world.item.@Nullable Item precious(Town.Project project, Blueprint.Step step) {
-            return project.custom != null && !step.foundation() && !step.state().isAir()
-                    ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.precious(step.state(), true) : null;
+            return Town.Project.precious(project, step);
         }
 
         /** Bringt, was er an Blöcken bei sich trägt, ins Lager zurück (soweit dort Platz ist). */
@@ -866,6 +864,7 @@ final class Jobs {
                 project.waiting = null;
                 project.waitingItem = null;
                 this.goingTo = null;
+                this.citizen.clearLacking();
             }
         }
 
@@ -891,18 +890,30 @@ final class Jobs {
             return want;
         }
 
-        /** Ein kostbarer Block fehlt: warten und (einmal) Bescheid sagen. */
+        /** Ein kostbarer Block fehlt: warten, über dem Kopf zeigen, welcher, und (einmal) Bescheid sagen. */
         private void waitForPrecious(Town town, Town.Project project, net.minecraft.world.item.Item item, boolean storage) {
             this.citizen.getNavigation().stop();
+            this.citizen.showLacking(new ItemStack(item));
             if (project.waitingItem != item) {
                 project.waitingItem = item;
-                net.minecraft.server.level.ServerPlayer owner = this.level().getServer().getPlayerList().getPlayer(town.owner());
-                if (owner != null) {
-                    owner.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                            storage ? "message.kingdomsatwar.town.waiting" : "message.kingdomsatwar.town.no_storage",
-                            TownManager.name(project), new ItemStack(item).getHoverName()).withStyle(net.minecraft.ChatFormatting.GOLD));
-                }
+                this.tellOwner(town, project, new ItemStack(item).getHoverName(), storage);
             }
+        }
+
+        /**
+         * Dem Herrn der Siedlung sagen, dass die Baustelle wartet – seit 1.0 Beta 13 mit allem, was für den Rest des Baus noch
+         * fehlt („40 Holz, 12 Stein und 3× Glas“), damit er alles auf einmal bringen kann.
+         */
+        private void tellOwner(Town town, Town.Project project, net.minecraft.network.chat.Component fallback, boolean storage) {
+            net.minecraft.server.level.ServerPlayer owner = this.level().getServer().getPlayerList().getPlayer(town.owner());
+            if (owner == null) {
+                return;
+            }
+            io.github.sirschrolli.kingdomsatwar.economy.town.TownView.Lack lack = io.github.sirschrolli.kingdomsatwar.economy.town.TownView.lack(
+                    this.level(), town, project);
+            owner.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                    storage ? "message.kingdomsatwar.town.waiting" : "message.kingdomsatwar.town.no_storage",
+                    TownManager.name(project), lack.any() ? lack.describe() : fallback).withStyle(net.minecraft.ChatFormatting.GOLD));
         }
 
         private int fetchCooldown;
@@ -928,19 +939,13 @@ final class Jobs {
             return want;
         }
 
-        /** Der Baustoff fehlt: warten und (einmal) Bescheid sagen. */
+        /** Der Baustoff fehlt: warten, über dem Kopf zeigen, welcher, und (einmal) Bescheid sagen. */
         private void waitFor(Town town, Town.Project project, Material need, boolean storage) {
             this.citizen.getNavigation().stop();
+            this.citizen.showLacking(need.icon());
             if (project.waiting != need) {
                 project.waiting = need;
-                net.minecraft.server.level.ServerPlayer owner = this.level().getServer().getPlayerList().getPlayer(town.owner());
-                if (owner != null) {
-                    owner.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                            storage ? "message.kingdomsatwar.town.waiting" : "message.kingdomsatwar.town.no_storage",
-                            TownManager.name(project),
-                            net.minecraft.network.chat.Component.translatable(need.translationKey()))
-                            .withStyle(net.minecraft.ChatFormatting.GOLD));
-                }
+                this.tellOwner(town, project, net.minecraft.network.chat.Component.translatable(need.translationKey()), storage);
             }
         }
 
@@ -1574,7 +1579,7 @@ final class Jobs {
             if (this.evening()) {
                 return;
             }
-            if (this.loaded(24) || (this.carriesAnything() && CitizenGoals.time(this.citizen) > 11000)) {
+            if (this.loaded(24) || (this.carriesAnything() && CitizenGoals.time(this.citizen) > CitizenGoals.workUntil(this.citizen) - 500)) {
                 this.citizen.setWorking(false);
                 this.deliver();
                 return;
@@ -1725,7 +1730,8 @@ final class Jobs {
             if (this.logs.isEmpty() && this.evening()) {
                 return;
             }
-            if (this.loaded(32) || (this.logs.isEmpty() && this.carriesAnything() && CitizenGoals.time(this.citizen) > 11000)) {
+            if (this.loaded(32) || (this.logs.isEmpty() && this.carriesAnything()
+                    && CitizenGoals.time(this.citizen) > CitizenGoals.workUntil(this.citizen) - 500)) {
                 this.citizen.setWorking(false);
                 if (this.deliver() && this.logs.isEmpty()) {
                     this.base = null;
@@ -1973,7 +1979,7 @@ final class Jobs {
             BlockPos bottom = mine.world(plan.anchor("shaft_bottom", new BlockPos(0, -11, 1)));
             BlockPos entry = mine.world(plan.anchor("shaft_entry", new BlockPos(0, 1, 2)));
             BlockPos spot = plan.workSpot() != null ? mine.world(plan.workSpot()) : bottom;
-            boolean endOfDay = CitizenGoals.time(this.citizen) > 10500;
+            boolean endOfDay = CitizenGoals.time(this.citizen) > CitizenGoals.workUntil(this.citizen) - 1000;
             // oben angekommen: abends alles ins Lager
             if ((this.phase == Phase.TO_SHAFT || this.phase == Phase.DELIVER && !this.carriesAnything()) && endOfDay && this.evening()) {
                 return;

@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "B": "minecraft:iron_ingot",
-    "G": "minecraft:compass",
+    "G": "kingdomsatwar:waystone_compass",
     "L": "kingdomsatwar:reinforced_leather"
   },
   "pattern": [

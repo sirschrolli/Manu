@@ -108,6 +108,8 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
     /** Das nächste andere Dorf (für das, was man sich erzählt; nur einmal je Sitzung gesucht). */
     io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLocator.@Nullable Found neighbour;
     boolean neighbourSearched;
+    /** Seit 1.0 Beta 13: hilft ihm, wenn er auf einem Weg hängen bleibt. */
+    private final io.github.sirschrolli.kingdomsatwar.entity.Unstuck unstuck = new io.github.sirschrolli.kingdomsatwar.entity.Unstuck();
 
     public VillagerEntity(EntityType<? extends VillagerEntity> type, Level level) {
         super(type, level);
@@ -129,6 +131,12 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
                 .add(Attributes.FOLLOW_RANGE, 48.0);
     }
 
+    /** Seit 1.0 Beta 13: zu Fuß auch durch Zauntore (die er öffnet und hinter sich schließt). */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new io.github.sirschrolli.kingdomsatwar.entity.FenceGates.Navigation(this, level);
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -148,6 +156,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         this.goalSelector.addGoal(5, new VillagerGoals.Work(this));
         this.goalSelector.addGoal(6, new VillagerGoals.Gather(this));
         this.goalSelector.addGoal(7, new OpenDoorGoal(this, true));
+        this.goalSelector.addGoal(7, new io.github.sirschrolli.kingdomsatwar.entity.FenceGates.OpenGoal(this));
         this.goalSelector.addGoal(8, new VillagerGoals.StayInVillage(this));
         this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.5, 0.004f));
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0f));
@@ -469,6 +478,8 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         if (!this.isSleeping()) {
             this.watch();
         }
+        // seit 1.0 Beta 13: nicht an Kanten hängen bleiben
+        this.unstuck.tick(this);
         // bei der Arbeit das Werkzeug des Berufs in der Hand, sonst nichts
         ItemStack want = this.isWorking() ? this.getProfession().workItem() : ItemStack.EMPTY;
         if (!ItemStack.isSameItem(this.getMainHandItem(), want)) {

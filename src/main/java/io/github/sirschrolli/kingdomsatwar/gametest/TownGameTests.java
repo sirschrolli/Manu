@@ -104,6 +104,16 @@ final class TownGameTests {
             ModGameTests.TEST_FUNCTIONS.register("town_lumberjack", () -> TownGameTests::townLumberjack);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_COUNCIL =
             ModGameTests.TEST_FUNCTIONS.register("town_council", () -> TownGameTests::townCouncil);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_PLAN_IN_FRONT =
+            ModGameTests.TEST_FUNCTIONS.register("town_plan_in_front", () -> TownGameTests::townPlanInFront);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_FENCE_GATE =
+            ModGameTests.TEST_FUNCTIONS.register("town_fence_gate", () -> TownGameTests::townFenceGate);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_UNSTUCK =
+            ModGameTests.TEST_FUNCTIONS.register("town_unstuck", () -> TownGameTests::townUnstuck);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_BED_LATE =
+            ModGameTests.TEST_FUNCTIONS.register("town_bed_late", () -> TownGameTests::townBedLate);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_ROUTINE =
+            ModGameTests.TEST_FUNCTIONS.register("town_routine", () -> TownGameTests::townRoutine);
 
     private TownGameTests() {}
 
@@ -124,6 +134,292 @@ final class TownGameTests {
         own(event, TOWN_GARRISON, "town_garrison", 300);
         own(event, TOWN_LUMBERJACK, "town_lumberjack", 4000);
         own(event, TOWN_COUNCIL, "town_council", 200);
+        own(event, TOWN_PLAN_IN_FRONT, "town_plan_in_front", 100);
+        own(event, TOWN_FENCE_GATE, "town_fence_gate", 600);
+        own(event, TOWN_UNSTUCK, "town_unstuck", 400);
+        own(event, TOWN_BED_LATE, "town_bed_late", 200);
+        own(event, TOWN_ROUTINE, "town_routine", 2400);
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „in den eigenen Siedlungen haben die Bewohner keine Tagesabläufe“): Der Tag eines
+     * Holzfällers wie in den Dörfern – am Nachmittag nach der Arbeit steht er am Banner bei den anderen, gegen Abend geht er heim
+     * an sein Bett (und legt sich noch nicht hin), ab halb sieben schläft er.
+     */
+    private static void townRoutine(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        clearTowns(server);
+        clearArea(helper);
+        helper.setTime(1000);
+        ServerPlayer owner = player(helper, new BlockPos(40, 1, 40));
+        Town town = found(helper, owner, CENTER);
+        Coins.give(owner, 500);
+        TownManager.buildInstantly(level, town, BuildingType.LUMBER_HUT, originFor(helper, BuildingType.LUMBER_HUT, 24, 10), Rotation.NONE);
+        TownManager.buildInstantly(level, town, BuildingType.HOUSE, originFor(helper, BuildingType.HOUSE, 24, 38), Rotation.NONE);
+        helper.assertValueEqual(TownManager.hire(owner, town, Profession.LUMBERJACK), TownManager.HireResult.HIRED, "Holzfäller anheuern");
+        CitizenEntity lumberjack = citizen(helper, town.residents().getFirst());
+        helper.assertTrue(lumberjack.getBed() != null, "Der Holzfäller hat kein Bett");
+        Vec3 banner = Vec3.atBottomCenterOf(town.banner());
+        Vec3 bed = Vec3.atBottomCenterOf(lumberjack.getBed());
+        helper.startSequence()
+                // am Nachmittag: Feierabend, Treffen am Banner
+                .thenExecute(() -> helper.setTime((int) CitizenEntity.WORK_UNTIL + 200))
+                .thenWaitUntil(() -> helper.assertTrue(lumberjack.position().distanceTo(banner) < 8.5,
+                        "Nach der Arbeit nicht am Banner: " + Math.round(lumberjack.position().distanceTo(banner)) + " Blöcke weg"))
+                // gegen Abend: heim ans Bett, aber noch wach
+                .thenExecute(() -> helper.setTime((int) CitizenEntity.HOME_FROM + 50))
+                .thenWaitUntil(() -> helper.assertTrue(lumberjack.position().distanceTo(bed) < 3.0,
+                        "Abends nicht daheim: " + Math.round(lumberjack.position().distanceTo(bed)) + " Blöcke vom Bett"))
+                .thenExecute(() -> helper.assertFalse(lumberjack.isSleeping(), "Schläft schon vor halb sieben"))
+                // ab halb sieben: schlafen
+                .thenExecute(() -> helper.setTime((int) CitizenEntity.SLEEP_FROM + 50))
+                .thenWaitUntil(() -> helper.assertTrue(lumberjack.isSleeping(), "Schläft nachts nicht"))
+                .thenExecute(() -> {
+                    KingdomsAtWar.LOGGER.info("[Test] Tagesablauf: Arbeit, Banner, daheim, Bett nach {} Ticks", helper.getTick());
+                    helper.setTime(1000);
+                    clearTowns(server);
+                    leave(helper, owner);
+                })
+                .thenSucceed();
+    }
+
+    /** Ein Bürger oder Dorfbewohner ohne eigenen Willen (nur das Öffnen der Zauntore bleibt), auf einem Platz der Testfläche. */
+    private static <T extends net.minecraft.world.entity.PathfinderMob> T walker(GameTestHelper helper, net.minecraft.world.entity.EntityType<T> type,
+            BlockPos relative) {
+        T mob = type.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(relative));
+        mob.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        helper.getLevel().addFreshEntity(mob);
+        mob.goalSelector.removeAllGoals(goal -> !(goal instanceof io.github.sirschrolli.kingdomsatwar.entity.FenceGates.OpenGoal));
+        mob.targetSelector.removeAllGoals(goal -> true);
+        return mob;
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „Dorfbewohner können keine Zauntore öffnen“): Ein Bürger und ein Dorfbewohner
+     * stehen je in einem Pferch aus Zaun mit geschlossenem Tor und wollen zu einer Stelle draußen. Beide öffnen das Tor, gehen
+     * hindurch und schließen es hinter sich wieder.
+     */
+    private static void townFenceGate(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        clearTowns(level.getServer());
+        clearArea(helper);
+        int g = ground(helper);
+        List<net.minecraft.world.entity.PathfinderMob> walkers = new java.util.ArrayList<>();
+        List<BlockPos> gates = new java.util.ArrayList<>();
+        List<Vec3> targets = new java.util.ArrayList<>();
+        for (int k = 0; k < 2; k++) {
+            int x0 = 8 + k * 20;
+            int z0 = 8;
+            List<BlockPos> ring = new java.util.ArrayList<>();
+            for (int dx = 0; dx <= 4; dx++) {
+                for (int dz = 0; dz <= 4; dz++) {
+                    if (dx == 0 || dx == 4 || dz == 0 || dz == 4) {
+                        ring.add(helper.absolutePos(new BlockPos(x0 + dx, g, z0 + dz)));
+                    }
+                }
+            }
+            BlockPos gate = helper.absolutePos(new BlockPos(x0 + 2, g, z0 + 4));
+            for (BlockPos p : ring) {
+                level.setBlock(p, p.equals(gate) ? Blocks.OAK_FENCE_GATE.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, Direction.SOUTH) : Blocks.OAK_FENCE.defaultBlockState(),
+                        Block.UPDATE_ALL);
+            }
+            // die Zaunpfosten verbinden (sonst passt man zwischen ihnen hindurch)
+            for (BlockPos p : ring) {
+                level.setBlock(p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p), Block.UPDATE_ALL);
+            }
+            gates.add(gate);
+            targets.add(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(x0 + 2, g, z0 + 10))));
+            if (k == 0) {
+                walkers.add(walker(helper, ModEntities.CITIZEN.get(), new BlockPos(x0 + 2, g, z0 + 2)));
+            } else {
+                walkers.add(walker(helper, ModEntities.VILLAGER.get(), new BlockPos(x0 + 2, g, z0 + 2)));
+            }
+        }
+        boolean[] opened = {false, false};
+        helper.onEachTick(() -> {
+            for (int k = 0; k < 2; k++) {
+                net.minecraft.world.entity.PathfinderMob w = walkers.get(k);
+                Vec3 t = targets.get(k);
+                if (level.getBlockState(gates.get(k)).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN)) {
+                    opened[k] = true;
+                }
+                if (w.position().distanceToSqr(t) > 1.0 && (w.getNavigation().isDone() || helper.getTick() % 40 == 0)) {
+                    w.getNavigation().moveTo(t.x, t.y, t.z, 0.8);
+                }
+            }
+        });
+        helper.succeedWhen(() -> {
+            for (int k = 0; k < 2; k++) {
+                String who = k == 0 ? "Bürger" : "Dorfbewohner";
+                net.minecraft.world.entity.PathfinderMob w = walkers.get(k);
+                helper.assertTrue(w.position().distanceToSqr(targets.get(k)) <= 1.5 * 1.5, who + " noch nicht draußen: bei "
+                        + helper.relativePos(w.blockPosition()));
+                helper.assertTrue(opened[k], who + ": das Tor war nie offen");
+                helper.assertTrue(!level.getBlockState(gates.get(k)).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN),
+                        who + ": das Tor steht noch offen");
+            }
+            KingdomsAtWar.LOGGER.info("[Test] Bürger und Dorfbewohner durch das Zauntor nach {} Ticks", helper.getTick());
+            walkers.forEach(net.minecraft.world.entity.Entity::discard);
+        });
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „Bewohner bleiben an Kanten hängen“): Ein Bürger will zu einer Stelle, kommt aber
+     * nicht vom Fleck (hier: er kann nicht laufen). Er hilft sich selbst – springt, sucht neu, tritt einen Block weiter und kommt
+     * schließlich ans Ende seines Wegs (es sieht ja niemand zu).
+     */
+    private static void townUnstuck(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        clearTowns(level.getServer());
+        clearArea(helper);
+        int g = ground(helper);
+        CitizenEntity citizen = walker(helper, ModEntities.CITIZEN.get(), new BlockPos(8, g, 24));
+        citizen.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
+        Vec3 target = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(30, g, 24)));
+        double startX = citizen.getX();
+        boolean[] stepped = {false};
+        helper.onEachTick(() -> {
+            if (citizen.position().distanceToSqr(target) > 1.0 && citizen.getNavigation().isDone()) {
+                citizen.getNavigation().moveTo(target.x, target.y, target.z, 1.0);
+            }
+            // vor dem Sprung ans Ende: ein Tritt von einem Block (er selbst läuft ja nicht)
+            if (citizen.getX() > startX + 0.9 && citizen.getX() < startX + 3.5) {
+                stepped[0] = true;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(citizen.position().distanceToSqr(target) <= 1.5 * 1.5, "hängt noch fest: bei "
+                    + helper.relativePos(citizen.blockPosition()));
+            helper.assertTrue(stepped[0], "ist nie einen Block weitergetreten");
+            KingdomsAtWar.LOGGER.info("[Test] Festgehangen und angekommen nach {} Ticks", helper.getTick());
+            citizen.discard();
+        });
+    }
+
+    /**
+     * Seit 1.0 Beta 13: Um Mitternacht liegt jeder im Bett – auch wer keinen Weg hinfindet. Ein Bürger und ein Dorfbewohner, deren
+     * Betten in einer Kammer ohne Tür stehen, liegen kurz nach Mitternacht darin.
+     */
+    private static void townBedLate(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        clearTowns(level.getServer());
+        clearArea(helper);
+        int g = ground(helper);
+        BlockPos[] beds = new BlockPos[2];
+        for (int k = 0; k < 2; k++) {
+            int x0 = 28 + k * 8;
+            int z0 = 8;
+            // eine geschlossene Kammer aus Stein (innen 3 × 3), darin ein Bett
+            for (int dx = 0; dx <= 4; dx++) {
+                for (int dz = 0; dz <= 4; dz++) {
+                    for (int dy = 0; dy <= 3; dy++) {
+                        boolean shell = dx == 0 || dx == 4 || dz == 0 || dz == 4 || dy == 3;
+                        level.setBlock(helper.absolutePos(new BlockPos(x0 + dx, g + dy, z0 + dz)),
+                                shell ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+            }
+            BlockPos head = helper.absolutePos(new BlockPos(x0 + 2, g, z0 + 1));
+            BlockPos foot = head.south();
+            BlockState bed = Blocks.BED.red().defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.NORTH);
+            level.setBlock(foot, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT),
+                    Block.UPDATE_ALL);
+            level.setBlock(head, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD),
+                    Block.UPDATE_ALL);
+            beds[k] = head;
+        }
+        helper.setTime(18100);
+        CitizenEntity citizen = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.COMMAND);
+        Vec3 a = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(6, g, 30)));
+        citizen.snapTo(a.x, a.y, a.z, 0.0f, 0.0f);
+        citizen.assign(java.util.UUID.randomUUID(), beds[0], null);
+        level.addFreshEntity(citizen);
+        io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity villager = ModEntities.VILLAGER.get().create(level, EntitySpawnReason.COMMAND);
+        Vec3 b = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(10, g, 30)));
+        villager.snapTo(b.x, b.y, b.z, 0.0f, 0.0f);
+        villager.setup(io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession.BAKER, 0, "Agnes", null, "Testdorf", beds[1], null, 1L);
+        villager.setTimeOverride(18100);
+        level.addFreshEntity(villager);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(citizen.isSleeping() && beds[0].equals(citizen.getSleepingPos().orElse(null)),
+                    "Bürger nicht im Bett: bei " + helper.relativePos(citizen.blockPosition()));
+            helper.assertTrue(villager.isSleeping() && beds[1].equals(villager.getSleepingPos().orElse(null)),
+                    "Dorfbewohner nicht im Bett: bei " + helper.relativePos(villager.blockPosition()));
+            KingdomsAtWar.LOGGER.info("[Test] Um Mitternacht im Bett nach {} Ticks", helper.getTick());
+            // wieder Tag: die Tests danach rechnen nicht mit der Nacht
+            helper.setTime(1000);
+            citizen.discard();
+            villager.discard();
+        });
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „man steht im Rahmen“): Der Rahmen eines Bauplans steht vor dem Spieler, nicht um
+     * die Stelle herum, auf die er zeigt – für jedes Gebäude und jeden Entwurf, jede Blickrichtung, jede Drehung und jeden
+     * Abstand. Der Spieler steht nie darin, die nahe Seite liegt an der Stelle, auf die er zeigt (wenn sie vor ihm liegt), und
+     * quer dazu steht der Bau mittig vor dem Blick.
+     */
+    private static void townPlanInFront(GameTestHelper helper) {
+        List<String> problems = new java.util.ArrayList<>();
+        BlockPos feet = new BlockPos(1000, 64, 1000);
+        int checked = 0;
+        for (BuildingType type : BuildingType.standard()) {
+            if (type.castle()) {
+                continue;
+            }
+            for (int design = 0; design < type.designs(); design++) {
+                ItemStack stack = io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.of(type, design);
+                for (Direction facing : Direction.Plane.HORIZONTAL) {
+                    for (int turn = 0; turn < 4; turn++) {
+                        Rotation rotation = io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.rotation(facing, turn);
+                        for (int dist = 0; dist <= 6; dist += 2) {
+                            for (double off : new double[] {0.05, 0.5, 0.95}) {
+                                double px = feet.getX() + off;
+                                double pz = feet.getZ() + 1.0 - off;
+                                BlockPos at = feet.relative(facing, dist);
+                                BlockPos origin = io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.inFront(stack, type, at, rotation, facing, px, pz);
+                                BoundingBox box = io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.outline(stack, type, origin, rotation);
+                                String what = type.id() + " (Entwurf " + design + ") Blick " + facing + ", Drehung " + turn + ", Abstand " + dist
+                                        + ", im Block bei " + off;
+                                checked++;
+                                if (px + 0.3 > box.minX() && px - 0.3 < box.maxX() + 1 && pz + 0.3 > box.minZ() && pz - 0.3 < box.maxZ() + 1) {
+                                    problems.add(what + ": der Spieler steht im Rahmen " + box);
+                                }
+                                if (origin.getY() != at.getY()) {
+                                    problems.add(what + ": Höhe verändert");
+                                }
+                                boolean alongZ = facing.getAxis() == Direction.Axis.Z;
+                                int near = switch (facing) {
+                                    case NORTH -> box.maxZ();
+                                    case SOUTH -> box.minZ();
+                                    case WEST -> box.maxX();
+                                    default -> box.minX();
+                                };
+                                int pointed = alongZ ? at.getZ() : at.getX();
+                                if (dist >= 2 && near != pointed) {
+                                    problems.add(what + ": die nahe Seite liegt bei " + near + " statt bei " + pointed);
+                                }
+                                int lo = alongZ ? box.minX() : box.minZ();
+                                int hi = alongZ ? box.maxX() : box.maxZ();
+                                int across = alongZ ? at.getX() : at.getZ();
+                                if (Math.abs(lo + hi - 2 * across) > 1) {
+                                    problems.add(what + ": nicht mittig (" + lo + " bis " + hi + " um " + across + ")");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (!problems.isEmpty()) {
+            problems.forEach(p -> KingdomsAtWar.LOGGER.error("[Bauplan vor dem Spieler] {}", p));
+        }
+        helper.assertTrue(problems.isEmpty(), problems.size() + " Fehler, z. B. " + (problems.isEmpty() ? "" : problems.getFirst()));
+        KingdomsAtWar.LOGGER.info("[Test] Bauplan vor dem Spieler: {} Stellungen geprüft", checked);
+        helper.succeed();
     }
 
     /**
@@ -620,6 +916,18 @@ final class TownGameTests {
                     } else if (helper.getTick() % 100 == 0) {
                         helper.assertValueEqual(open.progress, stuckAt[0], "Baustelle ohne Baustoffe weitergebaut");
                         if (helper.getTick() > 600) {
+                            // seit 1.0 Beta 13: man sieht, was fehlt – im Stadtfenster (alles für den Rest des Baus) und über dem Kopf
+                            TownView.Lack lack = TownView.lack(level, town, open);
+                            int[] rest = open.remaining(level);
+                            for (Material m : Material.values()) {
+                                helper.assertValueEqual(lack.units(m), Math.max(rest[m.ordinal()], open.waiting == m ? 1 : 0),
+                                        "Fehlt (ohne Lager alles, was noch zu bauen ist): " + m);
+                            }
+                            helper.assertTrue(lack.units(open.waiting) > 0, "Was fehlt, nennt den Baustoff, auf den er wartet");
+                            helper.assertTrue(TownView.of(owner, town).projects().getFirst().lack().any(), "Stadtfenster: Zeile „Fehlt:“");
+                            CitizenEntity waiting = TownManager.citizen(level, town.residents().getFirst().entity());
+                            helper.assertTrue(waiting != null && ItemStack.isSameItem(waiting.lacking(), open.waiting.icon()),
+                                    "Über dem Kopf schwebt, was fehlt: " + (waiting == null ? "kein Baumeister" : waiting.lacking()));
                             waited[0] = true;
                             TownStorage.supply(level, helper.absolutePos(new BlockPos(27, 1, 34)), BuildingType.FIELD.costs());
                         }
@@ -642,6 +950,9 @@ final class TownGameTests {
                 helper.assertTrue(false, "Baustelle noch offen: " + open.progress + " von " + total + " Schritten" + detail);
             }
             helper.assertTrue(waited[0], "Die Baustelle hat nie auf Baustoffe gewartet");
+            CitizenEntity done = TownManager.citizen(level, town.residents().getFirst().entity());
+            helper.assertTrue(done == null || done.lacking().isEmpty(), "Nach dem Bau schwebt nichts mehr über dem Kopf: "
+                    + (done == null ? "" : done.lacking()));
             helper.assertValueEqual(town.count(BuildingType.FIELD), 1, "Fertige Felder");
             helper.assertTrue(BuildingType.FIELD.blueprint().complete(level, origin, Rotation.NONE), "Feld unvollständig gebaut");
             helper.assertTrue(Reputation.points(owner) >= Reputation.HIRE + Reputation.BUILDING, "Ansehen fürs fertige Gebäude");
@@ -848,7 +1159,8 @@ final class TownGameTests {
         lumberjack.carried().addItem(new ItemStack(Items.SPRUCE_LOG, 5));
         BlockPos store = helper.absolutePos(CENTER.offset(2, 0, 2));
         level.setBlock(store, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
-        helper.setTime(10650);
+        // kurz vor dem Feierabend (seit 1.0 Beta 13 am Nachmittag)
+        helper.setTime((int) (CitizenEntity.WORK_UNTIL - 850));
         helper.succeedWhen(() -> {
             int stored = TownStorage.counts(level, town)[Material.WOOD.ordinal()] / 4;
             helper.assertValueEqual(stored, 15, "Stämme im Lager");

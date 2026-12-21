@@ -61,8 +61,29 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     private static final EntityDataAccessor<Boolean> DATA_HUNGRY = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BOOLEAN);
     /** Seit 3.0.4, der Aufstand: 0 – friedlich, 1 – im Aufstand, 2 – hat aufgegeben (sitzt mit erhobenen Händen). */
     private static final EntityDataAccessor<Byte> DATA_REBEL = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
+    /**
+     * Seit 1.0 Beta 13: worauf ein Baumeister gerade wartet (das Bild eines Baustoffs oder der kostbare Block; leer: auf
+     * nichts) – schwebt über seinem Kopf, darunter „Fehlt: …“.
+     */
+    private static final EntityDataAccessor<ItemStack> DATA_LACKING = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** So lange bleibt das Bild über dem Kopf stehen, wenn er nicht mehr nachfragt (er fragt alle fünf Sekunden). */
+    private static final int LACKING_TICKS = 160;
+    private int lackingTicks;
+    /** Seit 1.0 Beta 13: hilft ihm, wenn er auf einem Weg hängen bleibt. */
+    private final io.github.sirschrolli.kingdomsatwar.entity.Unstuck unstuck = new io.github.sirschrolli.kingdomsatwar.entity.Unstuck();
     /** So hart trifft ein Aufständischer (mit welchem Werkzeug auch immer). */
     public static final float REBEL_DAMAGE = 3.0f;
+    // ---- der Tagesablauf (seit 1.0 Beta 13 wie in den Dörfern; Tageszeit 0 = 6 Uhr früh) ----
+    /** Arbeitsbeginn am Morgen. */
+    public static final long WORK_FROM = 500;
+    /** Feierabend am Nachmittag (15 Uhr) – nur der Baumeister baut bis zum Abend ({@link #BUILDER_UNTIL}). */
+    public static final long WORK_UNTIL = 9000;
+    public static final long BUILDER_UNTIL = 11500;
+    /** Nach der Arbeit trifft man sich am Banner; ab hier (17:30) geht es heim ins eigene Haus. */
+    public static final long HOME_FROM = 11500;
+    /** Ab hier (18:30) wird geschlafen, um {@link #WAKE} (5:30) aufgestanden. */
+    public static final long SLEEP_FROM = 12500;
+    public static final long WAKE = 23500;
     /** Bei so viel Gesundheit (Anteil) gibt ein Aufständischer auf, statt zu fallen. */
     private static final float SURRENDER_AT = 0.3f;
 
@@ -94,6 +115,12 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             this.setDropChance(slot, 0.0f);
         }
+    }
+
+    /** Seit 1.0 Beta 13: zu Fuß auch durch Zauntore (die er öffnet und hinter sich schließt). */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new io.github.sirschrolli.kingdomsatwar.entity.FenceGates.Navigation(this, level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -132,9 +159,13 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.6));
         this.goalSelector.addGoal(4, new CitizenGoals.Work(this));
         this.goalSelector.addGoal(5, new OpenDoorGoal(this, true));
+        this.goalSelector.addGoal(5, new io.github.sirschrolli.kingdomsatwar.entity.FenceGates.OpenGoal(this));
+        // seit 1.0 Beta 13: nach der Arbeit treffen sich die Bürger am Banner
+        this.goalSelector.addGoal(5, new CitizenGoals.Gather(this));
         this.goalSelector.addGoal(6, new CitizenGoals.StayInTown(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.6));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0f));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, CitizenEntity.class, 6.0f, 0.04f));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
 
@@ -150,6 +181,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         builder.define(DATA_WORKING, false);
         builder.define(DATA_HUNGRY, false);
         builder.define(DATA_REBEL, (byte) 0);
+        builder.define(DATA_LACKING, ItemStack.EMPTY);
     }
 
     @Override
@@ -255,6 +287,27 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
 
     public long fedDay() {
         return this.fedDay;
+    }
+
+    /** Worauf der Baumeister gerade wartet (leer: auf nichts) – das Bild über seinem Kopf. */
+    public ItemStack lacking() {
+        return this.entityData.get(DATA_LACKING);
+    }
+
+    /** Der Baumeister wartet auf {@code icon}: über dem Kopf zeigen, bis er es bekommt (oder eine Weile nicht mehr fragt). */
+    public void showLacking(ItemStack icon) {
+        if (!ItemStack.isSameItem(this.lacking(), icon)) {
+            this.entityData.set(DATA_LACKING, icon.copyWithCount(1));
+        }
+        this.lackingTicks = LACKING_TICKS;
+    }
+
+    /** Er hat, was er brauchte: das Bild über dem Kopf verschwindet. */
+    public void clearLacking() {
+        this.lackingTicks = 0;
+        if (!this.lacking().isEmpty()) {
+            this.entityData.set(DATA_LACKING, ItemStack.EMPTY);
+        }
     }
 
     // =====================================================================================
@@ -518,6 +571,12 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             if (this.customer != null && (--this.customerTicks <= 0 || !this.customer.isAlive() || this.customer.distanceToSqr(this) > 64.0)) {
                 this.customer = null;
             }
+            // fragt der Baumeister nicht mehr nach dem fehlenden Baustoff (anderer Auftrag, Baustelle fort), verschwindet das Bild
+            if (this.lackingTicks > 0 && --this.lackingTicks == 0) {
+                this.clearLacking();
+            }
+            // seit 1.0 Beta 13: nicht an Kanten hängen bleiben
+            this.unstuck.tick(this);
             // seit 3.0.4: Ist der Aufstand vorbei (oder die Siedlung fort), kommt der Bürger zur Ruhe
             if (this.rebelState() != 0 && (this.tickCount + this.getId()) % 40 == 0 && this.level() instanceof ServerLevel riotLevel
                     && io.github.sirschrolli.kingdomsatwar.war.Reign.rebelState(riotLevel.getServer(), this) == 0) {

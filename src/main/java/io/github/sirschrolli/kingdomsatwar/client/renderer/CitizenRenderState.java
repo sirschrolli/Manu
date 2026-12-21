@@ -33,4 +33,8 @@ public class CitizenRenderState extends HumanoidRenderState {
     public float folded;
     /** Seit 3.6.3, nur beim Priester: wie weit er die Hände hebt, um einen Fluch zu lösen (0..1, weich). */
     public float blessing;
+    /** Seit 1.0 Beta 13, nur beim wartenden Baumeister: was ihm fehlt, als Bild über dem Kopf (leer: nichts). */
+    public final net.minecraft.client.renderer.item.ItemStackRenderState lacking = new net.minecraft.client.renderer.item.ItemStackRenderState();
+    /** … und darunter „Fehlt: Stein“ ({@code null}: zu weit weg oder nichts fehlt). */
+    public net.minecraft.network.chat.@Nullable Component lackingText;
 }

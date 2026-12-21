@@ -40,8 +40,19 @@ public final class VillagerGoals {
     static final long HOME_FROM = 11500;
     static final long SLEEP_FROM = 12500;
     static final long WAKE = 23500;
+    /**
+     * Seit 1.0 Beta 13: Wer um Mitternacht noch nicht im Bett liegt (etwa weil er an einer Kante hängen geblieben ist), kommt
+     * auf der Stelle hinein – gleich wie weit weg und ob jemand zusieht. Gilt auch für die Bürger der Siedlungen.
+     */
+    public static final long LATE = 18000;
 
     private VillagerGoals() {}
+
+    /** Ist es so spät, dass ein Bewohner, der noch unterwegs ist, ins Bett gesetzt wird? (Am Festtag eine Stunde nach dem Fest.) */
+    static boolean late(VillagerEntity v) {
+        long t = time(v);
+        return t >= (festive(v) ? io.github.sirschrolli.kingdomsatwar.festival.Festivals.UNTIL + 1000 : LATE) && t < WAKE;
+    }
 
     /** Nur für Tests: findet ein Bewohner keinen Weg ins Bett, darf er nicht hineinspringen (so fallen Wegprobleme auf). */
     public static boolean allowShortcuts = true;
@@ -84,7 +95,7 @@ public final class VillagerGoals {
     }
 
     /** Ein Platz zum Stehen: fester Boden, darüber zwei Blöcke Luft (kein Wasser). */
-    static boolean standable(BlockGetter level, BlockPos pos) {
+    public static boolean standable(BlockGetter level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
         return below.isFaceSturdy(level, pos.below(), Direction.UP) && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
@@ -290,12 +301,21 @@ public final class VillagerGoals {
                 }
                 return;
             }
+            // seit 1.0 Beta 13: um Mitternacht noch unterwegs (etwa an einer Kante hängen geblieben)? Dann gleich ins Bett
+            if (allowShortcuts && late(this.v)) {
+                this.v.getNavigation().stop();
+                this.v.teleportTo(spot.x, spot.y, spot.z);
+                if (!state.getValue(BedBlock.OCCUPIED) && !io.github.sirschrolli.kingdomsatwar.sky.BloodMoon.sleepless(level)) {
+                    this.v.startSleeping(bed);
+                }
+                return;
+            }
             this.route.walk(spot, 0.7, 0.8);
-            // kommt er nicht voran, geht er hinein, sobald es niemand sieht
+            // kommt er nicht voran, geht er hinein, sobald es niemand sieht (seit 1.0 Beta 13 auch von weiter weg)
             if (dist < this.lastDist - 0.5) {
                 this.lastDist = dist;
                 this.stuck = 0;
-            } else if ((this.stuck += this.route.deadEnd() ? 10 : 1) > 600 && dist < 40 && allowShortcuts && !seen(this.v, spot)) {
+            } else if ((this.stuck += this.route.deadEnd() ? 10 : 1) > 600 && allowShortcuts && !seen(this.v, spot)) {
                 this.v.teleportTo(spot.x, spot.y, spot.z);
                 this.stuck = 0;
             }
@@ -321,7 +341,7 @@ public final class VillagerGoals {
      * Könnte ein Spieler sehen, wie der Bewohner von seinem Platz nach {@code to} springt? Wer ganz nah ist, merkt es
      * immer; sonst nur, wer freie Sicht auf den Bewohner oder auf den Zielplatz hat.
      */
-    static boolean seen(VillagerEntity v, Vec3 to) {
+    public static boolean seen(net.minecraft.world.entity.LivingEntity v, Vec3 to) {
         for (Player player : v.level().players()) {
             if (player.isSpectator()) {
                 continue;

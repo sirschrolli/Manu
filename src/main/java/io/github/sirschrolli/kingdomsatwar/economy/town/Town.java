@@ -256,6 +256,85 @@ public final class Town {
             io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = this.info();
             return info != null ? info.worldBounds(this.origin, this.rotation) : this.plan().worldBounds(this.origin, this.rotation);
         }
+
+        /** Was ein Schritt an Baustoff kostet (eigene Pläne nach den Regeln des Dragon Architect; {@code null}: nichts). */
+        public static @Nullable Material cost(Project project, Blueprint.Step step) {
+            if (!project.type.costsMaterials()) {
+                return null;
+            }
+            return project.custom != null && !step.foundation() ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.material(step.state())
+                    : Blueprint.cost(step);
+        }
+
+        /** Der kostbare Block, den ein Schritt eines eigenen Plans aus dem Lager braucht ({@code null}: keinen). */
+        public static net.minecraft.world.item.@Nullable Item precious(Project project, Blueprint.Step step) {
+            return project.custom != null && !step.foundation() && !step.state().isAir()
+                    ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.precious(step.state(), true) : null;
+        }
+
+        /**
+         * Was der Rest des Baus noch an Baustoffen braucht, in Einheiten je Baustoff (seit 1.0 Beta 13 – damit das Stadtfenster
+         * und der Hinweis im Chat sagen können, was fehlt). Große Baustellen in Abschnitten schätzt es aus den Kosten des Plans
+         * und dem Fortschritt. Mit {@code level} zählen Blöcke nicht mit, die schon richtig dastehen (der Baumeister überspringt sie).
+         */
+        public int[] remaining(net.minecraft.server.level.@Nullable ServerLevel level) {
+            int[] need = new int[Material.values().length];
+            if (!this.type.costsMaterials()) {
+                return need;
+            }
+            if (this.sectioned()) {
+                io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = this.info();
+                if (info != null) {
+                    float left = 1.0f - this.fraction();
+                    for (Material m : Material.values()) {
+                        need[m.ordinal()] = (int) Math.ceil(info.costs().units(m) * left);
+                    }
+                }
+                return need;
+            }
+            List<Blueprint.Step> steps = this.steps();
+            for (int i = Math.max(0, this.progress); i < steps.size(); i++) {
+                Material m = cost(this, steps.get(i));
+                if (m != null && open(level, steps.get(i))) {
+                    need[m.ordinal()]++;
+                }
+            }
+            return need;
+        }
+
+        /** Muss an diesem Schritt noch gebaut werden? (Ohne Welt oder ungeladen: ja.) */
+        private static boolean open(net.minecraft.server.level.@Nullable ServerLevel level, Blueprint.Step step) {
+            return level == null || !level.isLoaded(step.pos()) || Blueprint.needsWork(level, step);
+        }
+
+        /** Welche kostbaren Blöcke der Rest des Baus noch braucht (nur eigene Pläne; Baustellen in Abschnitten geschätzt). */
+        public java.util.Map<net.minecraft.world.item.Item, Integer> remainingPrecious(net.minecraft.server.level.@Nullable ServerLevel level) {
+            java.util.Map<net.minecraft.world.item.Item, Integer> need = new java.util.LinkedHashMap<>();
+            if (this.custom == null) {
+                return need;
+            }
+            if (this.sectioned()) {
+                io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = this.info();
+                if (info != null) {
+                    float left = 1.0f - this.fraction();
+                    for (io.github.sirschrolli.kingdomsatwar.architect.PlanInfo.Precious p : info.costs().precious()) {
+                        int n = (int) Math.ceil(p.count() * left);
+                        if (n > 0) {
+                            need.merge(p.item(), n, Integer::sum);
+                        }
+                    }
+                }
+                return need;
+            }
+            List<Blueprint.Step> steps = this.steps();
+            for (int i = Math.max(0, this.progress); i < steps.size(); i++) {
+                net.minecraft.world.item.Item item = precious(this, steps.get(i));
+                if (item != null && open(level, steps.get(i))) {
+                    need.merge(item, 1, Integer::sum);
+                }
+            }
+            return need;
+        }
     }
 
     /**

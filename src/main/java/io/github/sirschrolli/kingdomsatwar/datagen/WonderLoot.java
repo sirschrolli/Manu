@@ -86,7 +86,7 @@ final class WonderLoot {
         this.accept("smuggler_cove", coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 10, 1, 3, 0.15f)
                 .withPool(pool(3, 6, item(Cuisine.RUM.get(), 8, 1, 4), item(ModItems.WINE.get(), 4, 1, 2), item(Items.GUNPOWDER, 5, 2, 5),
                         item(Items.GOLD_NUGGET, 5, 3, 9), item(Items.STRING, 4, 2, 6), item(Items.SUGAR, 4, 2, 5), item(Items.COCOA_BEANS, 3, 2, 5),
-                        item(Items.LEAD, 2, 1, 2), item(Items.COMPASS, 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.SPYGLASS, 1, 1, 1),
+                        item(Items.LEAD, 2, 1, 2), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.SPYGLASS, 1, 1, 1),
                         item(Cuisine.HARDTACK.get(), 4, 2, 5), item(Cuisine.RICE.get(), 4, 2, 6))));
         this.accept("smuggler_cove_hoard", coins(LootTable.lootTable().withPool(crystals(12, 10)), 6, 16, 3, 7, 0.4f)
                 .withPool(pool(3, 5, item(Items.GOLD_INGOT, 6, 2, 5), item(Items.EMERALD, 4, 1, 4), item(ModItems.GEMSTONE.get(), 3, 1, 2),
@@ -117,7 +117,7 @@ final class WonderLoot {
         this.accept("crystal_grotto", coins(LootTable.lootTable().withPool(crystals(10, 8)), 2, 8, 1, 3, 0.15f)
                 .withPool(pool(3, 6, item(Items.AMETHYST_SHARD, 8, 3, 8), item(Items.TORCH, 6, 4, 12), item(Items.IRON_INGOT, 5, 2, 5),
                         item(Items.GOLD_INGOT, 3, 1, 3), item(Items.REDSTONE, 4, 3, 9), item(Items.LAPIS_LAZULI, 4, 3, 9), item(Items.SPYGLASS, 1, 1, 1),
-                        item(Items.COMPASS, 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.DIAMOND, 1, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 2),
+                        item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.DIAMOND, 1, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 2),
                         item(Items.GLOW_BERRIES, 4, 2, 6)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.IRON_PICKAXE).apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.3f, 0.7f))))
@@ -262,7 +262,7 @@ final class WonderLoot {
         var phasit = io.github.sirschrolli.kingdomsatwar.registry.PhaseGear.PHASIT.get();
         // Luftschiffwrack: die Kajüte des Kapitäns und die Ladung im Bauch
         this.accept("airship_wreck", coins(LootTable.lootTable().withPool(crystals(8, 8)), 3, 10, 1, 4, 0.2f)
-                .withPool(pool(3, 6, item(Items.COMPASS, 2, 1, 1), item(Items.MAP, 3, 1, 1), item(Items.SPYGLASS, 2, 1, 1), item(Items.CLOCK, 1, 1, 1),
+                .withPool(pool(3, 6, item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.MAP, 3, 1, 1), item(Items.SPYGLASS, 2, 1, 1), item(Items.CLOCK, 1, 1, 1),
                         item(Items.PAPER, 4, 2, 6), item(Items.STRING, 4, 2, 6), item(Items.PHANTOM_MEMBRANE, 3, 1, 3), item(Items.GOLD_INGOT, 3, 1, 3),
                         item(Items.ENDER_PEARL, 3, 1, 2), item(Cuisine.HARDTACK.get(), 4, 2, 5), item(Cuisine.RUM.get(), 3, 1, 2),
                         item(Cuisine.FLOAT_BERRIES.get(), 3, 1, 4)))
@@ -408,7 +408,7 @@ final class WonderLoot {
                         item(Items.CANDLE, 3, 1, 2), item(Items.WRITABLE_BOOK, 1, 1, 1), item(Items.LAPIS_LAZULI, 2, 1, 3))));
         // Schwebende Einsiedelei: die Truhe des Sterndeuters
         this.accept("sky_hermitage", coins(LootTable.lootTable().withPool(crystals(8, 8)), 3, 9, 1, 3, 0.15f)
-                .withPool(pool(3, 6, item(Items.SPYGLASS, 2, 1, 1), item(Items.MAP, 3, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.CLOCK, 1, 1, 1),
+                .withPool(pool(3, 6, item(Items.SPYGLASS, 2, 1, 1), item(Items.MAP, 3, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.CLOCK, 1, 1, 1),
                         item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.STAR_BLOSSOM.get(), 3, 1, 3),
                         item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.MOONSILVER_NUGGET.get(), 4, 2, 6),
                         item(io.github.sirschrolli.kingdomsatwar.registry.ShadowItems.NIGHT_CRYSTAL_SHARD.get(), 3, 1, 3), item(Items.PHANTOM_MEMBRANE, 2, 1, 2),
@@ -424,7 +424,7 @@ final class WonderLoot {
         // Leuchtfeuer: die Truhe des Wärters und das Lampenöl
         this.accept("void_beacon", coins(LootTable.lootTable().withPool(crystals(8, 8)), 3, 9, 1, 3, 0.15f)
                 .withPool(pool(3, 6, item(skyIron, 3, 1, 2), item(rawSkyIron, 4, 1, 3), item(shard, 3, 1, 3), item(Items.GLOWSTONE_DUST, 4, 2, 6),
-                        item(Items.MAP, 2, 1, 1), item(Items.SPYGLASS, 1, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.CANDLE, 3, 1, 3),
+                        item(Items.MAP, 2, 1, 1), item(Items.SPYGLASS, 1, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.CANDLE, 3, 1, 3),
                         item(Cuisine.STAR_CANDY.get(), 3, 1, 3), item(Cuisine.STARFRUIT.get(), 4, 1, 3), item(Cuisine.PILGRIM_RATION.get(), 2, 1, 2)))
                 .withPool(this.book(0.35f)));
         this.accept("void_beacon_oil", LootTable.lootTable()
@@ -446,7 +446,7 @@ final class WonderLoot {
                         item(io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks.SHADOW_GRASS.get(), 2, 1, 2))));
         // Sternenfloß: die Truhe des Steuermanns und die Ladung
         this.accept("star_raft", coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 9, 1, 3, 0.15f)
-                .withPool(pool(3, 6, item(Items.COMPASS, 2, 1, 1), item(Items.MAP, 3, 1, 1), item(Items.SPYGLASS, 1, 1, 1), item(Cuisine.STAR_CANDY.get(), 3, 1, 3),
+                .withPool(pool(3, 6, item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.MAP, 3, 1, 1), item(Items.SPYGLASS, 1, 1, 1), item(Cuisine.STAR_CANDY.get(), 3, 1, 3),
                         item(Cuisine.STARFRUIT.get(), 4, 1, 3), item(Cuisine.HARDTACK.get(), 4, 1, 4), item(Cuisine.RUM.get(), 3, 1, 2), item(skyIron, 2, 1, 2),
                         item(Items.STRING, 3, 2, 5), item(Items.LEAD, 2, 1, 1))));
         this.accept("star_raft_cargo", LootTable.lootTable()
@@ -467,7 +467,7 @@ final class WonderLoot {
                         item(shard, 2, 1, 2), item(Items.LAPIS_LAZULI, 3, 2, 5))));
         // Gestrandetes Lager: die Habe der Gestrandeten
         this.accept("stranded_camp", LootTable.lootTable().withPool(crystals(4, 4))
-                .withPool(pool(3, 6, item(Items.WRITABLE_BOOK, 2, 1, 1), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.BREAD, 5, 1, 4),
+                .withPool(pool(3, 6, item(Items.WRITABLE_BOOK, 2, 1, 1), item(Items.MAP, 2, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.BREAD, 5, 1, 4),
                         item(Items.APPLE, 4, 1, 3), item(Items.COOKED_BEEF, 3, 1, 2), item(Items.TORCH, 4, 2, 8), item(Items.IRON_INGOT, 3, 1, 3),
                         item(Items.FLINT_AND_STEEL, 2, 1, 1), item(Items.OBSIDIAN, 2, 1, 3)))
                 .withPool(worn(Items.IRON_SWORD, 0.4f)));
@@ -481,7 +481,7 @@ final class WonderLoot {
         // Verkehrtes Haus: die Truhe an der Decke und die Speisekammer
         this.accept("inverted_house", coins(LootTable.lootTable().withPool(crystals(6, 6)), 2, 8, 0, 3, 0.1f)
                 .withPool(pool(3, 6, item(Items.BOOK, 3, 1, 2), item(Items.BREAD, 4, 1, 3), item(Items.APPLE, 4, 1, 3), item(Items.CANDLE, 3, 1, 3),
-                        item(Items.STRING, 3, 1, 4), item(Items.IRON_INGOT, 3, 1, 3), item(Items.CLOCK, 1, 1, 1), item(Items.COMPASS, 1, 1, 1),
+                        item(Items.STRING, 3, 1, 4), item(Items.IRON_INGOT, 3, 1, 3), item(Items.CLOCK, 1, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1),
                         item(Items.MAP, 2, 1, 1), item(Items.SLIME_BALL, 2, 1, 3), item(Items.GOLDEN_CARROT, 1, 1, 2)))
                 .withPool(this.book(0.35f)));
         this.accept("inverted_house_pantry", LootTable.lootTable()
@@ -502,7 +502,7 @@ final class WonderLoot {
                 .withPool(this.book(0.6f)));
         // Pilgerrast: die Truhe des Wirts und die Speisekammer
         this.accept("pilgrim_rest", coins(LootTable.lootTable().withPool(crystals(5, 5)), 2, 8, 0, 3, 0.1f)
-                .withPool(pool(3, 6, item(Cuisine.PILGRIM_RATION.get(), 6, 1, 4), item(Items.BREAD, 4, 1, 3), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1),
+                .withPool(pool(3, 6, item(Cuisine.PILGRIM_RATION.get(), 6, 1, 4), item(Items.BREAD, 4, 1, 3), item(Items.MAP, 2, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1),
                         item(Items.TORCH, 4, 2, 6), item(Items.CANDLE, 3, 1, 3), item(Items.LEAD, 1, 1, 1), item(Items.HONEY_BOTTLE, 2, 1, 2),
                         item(Cuisine.HARDTACK.get(), 3, 1, 3)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
@@ -535,7 +535,7 @@ final class WonderLoot {
         // Galeone: die Truhe in der Kajüte des Kapitäns und die Ladung im Bauch
         this.accept("galleon", coins(LootTable.lootTable().withPool(crystals(10, 8)), 5, 14, 2, 6, 0.35f)
                 .withPool(pool(3, 6, item(Items.GOLD_INGOT, 5, 2, 6), item(Items.EMERALD, 3, 1, 3), item(SeaBlocks.PEARL.get(), 4, 1, 3),
-                        item(Items.HEART_OF_THE_SEA, 1, 1, 1), item(Items.NAUTILUS_SHELL, 3, 1, 2), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1),
+                        item(Items.HEART_OF_THE_SEA, 1, 1, 1), item(Items.NAUTILUS_SHELL, 3, 1, 2), item(Items.MAP, 2, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1),
                         item(Items.SPYGLASS, 1, 1, 1), item(Cuisine.RUM.get(), 3, 1, 2), item(Items.GOLDEN_APPLE, 1, 1, 1)))
                 .withPool(worn(Items.TRIDENT, 0.08f))
                 .withPool(this.book(0.5f)));
@@ -556,7 +556,7 @@ final class WonderLoot {
         // Taucherglocke: die Kiste des Tauchers, seine Ausrüstung und die Vorräte draußen
         this.accept("diving_bell", coins(LootTable.lootTable().withPool(crystals(6, 6)), 3, 9, 1, 3, 0.15f)
                 .withPool(pool(3, 6, item(Items.TURTLE_HELMET, 1, 1, 1), item(Items.COPPER_INGOT, 4, 2, 6), item(Items.IRON_INGOT, 3, 1, 3),
-                        item(SeaBlocks.PEARL.get(), 3, 1, 2), item(SeaBlocks.GLOW_JELLY.get(), 3, 1, 3), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1),
+                        item(SeaBlocks.PEARL.get(), 3, 1, 2), item(SeaBlocks.GLOW_JELLY.get(), 3, 1, 3), item(Items.MAP, 2, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1),
                         item(Items.CLOCK, 1, 1, 1), item(Items.PRISMARINE_CRYSTALS, 3, 1, 4), item(Items.NAUTILUS_SHELL, 2, 1, 1)))
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(potion(Potions.WATER_BREATHING, 3)).add(potion(Potions.LONG_WATER_BREATHING, 2)).add(potion(Potions.NIGHT_VISION, 2))
@@ -590,7 +590,7 @@ final class WonderLoot {
         // Treibgutfloß: was der Schiffbrüchige retten konnte, und eine treibende Kiste
         this.accept("drift_raft", coins(LootTable.lootTable().withPool(crystals(4, 5)), 1, 6, 0, 2, 0.05f)
                 .withPool(pool(3, 6, item(Cuisine.HARDTACK.get(), 4, 1, 3), item(Cuisine.RUM.get(), 3, 1, 2), item(Items.STRING, 3, 2, 4), item(Items.STICK, 3, 2, 6),
-                        item(Items.PAPER, 2, 1, 3), item(Items.MAP, 2, 1, 1), item(Items.COMPASS, 2, 1, 1), item(Items.COD, 3, 1, 3), item(Items.DRIED_KELP, 3, 2, 5),
+                        item(Items.PAPER, 2, 1, 3), item(Items.MAP, 2, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 2, 1, 1), item(Items.COD, 3, 1, 3), item(Items.DRIED_KELP, 3, 2, 5),
                         item(Items.BOWL, 2, 1, 2)))
                 .withPool(worn(Items.STONE_AXE, 0.4f)));
         this.accept("drift_raft_crate", LootTable.lootTable()

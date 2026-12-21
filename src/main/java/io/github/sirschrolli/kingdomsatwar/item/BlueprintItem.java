@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,8 +35,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Bauplan aus dem Stadtfenster: Rechtsklick auf den Boden richtet dort die Baustelle ein (der Eingang zeigt zum
- * Spieler), Schleichen + Rechtsklick dreht den Plan. Solange man ihn hält, zeigt ein Umriss, wo der Bau stehen würde.
+ * Bauplan aus dem Stadtfenster: Rechtsklick auf den Boden richtet dort die Baustelle ein – vor dem Spieler, der Eingang
+ * zeigt zu ihm –, Schleichen + Rechtsklick dreht den Plan. Solange man ihn hält, zeigt ein Umriss, wo der Bau stehen würde.
  * Jeder Bauplan trägt einen der Entwürfe seines Gebäudes, der beim Nehmen zufällig gewählt wird – oder einen eigenen,
  * mit dem Vermessungsstab gezeichneten Plan (Dragon Architect; dann mit Grundriss und Ansicht im Tooltip).
  */
@@ -121,6 +122,29 @@ public class BlueprintItem extends Item {
         return face == Direction.UP ? clicked.above() : clicked.relative(face);
     }
 
+    /**
+     * Seit 1.0 Beta 13: wo der Bau hinkommt, wenn man auf {@code at} zeigt (siehe {@link #origin}). Früher stand er mit seiner
+     * Mitte dort – bei großen Häusern stand man dann mitten im Rahmen. Jetzt steht er vor einem: Die nahe Seite liegt an der
+     * Stelle, auf die man zeigt (und nie näher als einen Block vor dem eigenen Körper), quer dazu steht er mittig vor dem Blick.
+     * Gilt für die Vorschau und das Aufstellen gleichermaßen; Burgbausteine rasten weiter im Raster ihrer Siedlung ein.
+     */
+    public static BlockPos inFront(ItemStack stack, BuildingType type, BlockPos at, Rotation rotation, Direction facing, double x, double z) {
+        if (type.castle()) {
+            return at;
+        }
+        BoundingBox box = outline(stack, type, at, rotation);
+        int midX = Math.floorDiv(box.minX() + box.maxX(), 2);
+        int midZ = Math.floorDiv(box.minZ() + box.maxZ(), 2);
+        // der Körper ist 0,6 breit: der erste Block des Rahmens liegt hinter dem Block, in den er noch hineinragt
+        return switch (facing) {
+            case NORTH -> at.offset(at.getX() - midX, 0, Math.min(at.getZ(), Mth.floor(z - 0.31) - 1) - box.maxZ());
+            case SOUTH -> at.offset(at.getX() - midX, 0, Math.max(at.getZ(), Mth.floor(z + 0.31) + 1) - box.minZ());
+            case WEST -> at.offset(Math.min(at.getX(), Mth.floor(x - 0.31) - 1) - box.maxX(), 0, at.getZ() - midZ);
+            case EAST -> at.offset(Math.max(at.getX(), Mth.floor(x + 0.31) + 1) - box.minX(), 0, at.getZ() - midZ);
+            default -> at;
+        };
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -155,8 +179,9 @@ public class BlueprintItem extends Item {
             return this.use(context.getLevel(), player, context.getHand());
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            BlockPos origin = origin(context.getClickedPos(), context.getClickedFace());
             Rotation rotation = rotation(player.getDirection(), turn(stack));
+            BlockPos origin = inFront(stack, type, origin(context.getClickedPos(), context.getClickedFace()), rotation, player.getDirection(),
+                    player.getX(), player.getZ());
             TownManager.PlaceResult result;
             PlanInfo carried = plan(stack);
             if (carried != null) {

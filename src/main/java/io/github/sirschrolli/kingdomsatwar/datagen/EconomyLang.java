@@ -53,8 +53,8 @@ final class EconomyLang {
         t.add("item.kingdomsatwar.blueprint.price", "Cost: %s", "Kosten: %s");
         t.add("item.kingdomsatwar.blueprint.size", "Size: %s × %s blocks", "Größe: %s × %s Blöcke");
         t.add("item.kingdomsatwar.blueprint.beds", "Beds: %s", "Betten: %s");
-        t.add("item.kingdomsatwar.blueprint.use", "Use on the ground: set up the building site (entrance faces you)",
-                "Rechtsklick auf den Boden: Baustelle einrichten (der Eingang zeigt zu dir)");
+        t.add("item.kingdomsatwar.blueprint.use", "Use on the ground: set up the building site in front of you (entrance faces you)",
+                "Rechtsklick auf den Boden: Baustelle vor dir einrichten (der Eingang zeigt zu dir)");
         t.add("item.kingdomsatwar.blueprint.turn", "Sneak + use: turn the plan", "Schleichen + Rechtsklick: Plan drehen");
         t.add("item.kingdomsatwar.map.seal_circle", "Map to the Seal Circle", "Karte zum Siegelkreis");
         t.add("item.kingdomsatwar.map.nest", "Map to a Dragon's Nest", "Karte zu einem Drachennest");
@@ -280,11 +280,23 @@ final class EconomyLang {
                 "Baustoffe: %s, %s, %s – deine Siedlung hat noch kein Lager: Stell eine Truhe neben das Banner oder bau ein Lagerhaus.");
         t.add("gui.kingdomsatwar.town.build.materials", "Building materials (in storage):", "Baustoffe (im Lager):");
         t.add("gui.kingdomsatwar.town.build.material", "%s %s (%s)", "%s %s (%s)");
-        t.add("message.kingdomsatwar.town.waiting", "The construction site %s needs %s – bring it to the storage (chests next to the banner or in a storehouse).",
-                "Die Baustelle %s braucht %s – bring es ins Lager (Truhen am Banner oder im Lagerhaus).");
+        t.add("message.kingdomsatwar.town.waiting", "The construction site %s still needs %s – bring it to the storage (chests next to the banner or in a storehouse).",
+                "Die Baustelle %s braucht noch %s – bring es ins Lager (Truhen am Banner oder im Lagerhaus).");
         t.add("message.kingdomsatwar.town.no_storage",
-                "The construction site %s needs %s, but your settlement has no storage yet: place a chest next to the banner or build a storehouse.",
-                "Die Baustelle %s braucht %s, aber deine Siedlung hat noch kein Lager: Stell eine Truhe neben das Banner oder bau ein Lagerhaus.");
+                "The construction site %s still needs %s, but your settlement has no storage yet: place a chest next to the banner or build a storehouse.",
+                "Die Baustelle %s braucht noch %s, aber deine Siedlung hat noch kein Lager: Stell eine Truhe neben das Banner oder bau ein Lagerhaus.");
+        // seit 1.0 Beta 13: was fehlt – im Chat, im Stadtfenster und über dem Kopf des Baumeisters
+        t.add("message.kingdomsatwar.town.lack.units", "%s %s", "%s %s");
+        t.add("message.kingdomsatwar.town.lack.precious", "%s× %s", "%s× %s");
+        t.add("message.kingdomsatwar.town.lack.comma", ", ", ", ");
+        t.add("message.kingdomsatwar.town.lack.and", " and ", " und ");
+        t.add("gui.kingdomsatwar.town.lack", "Missing:", "Fehlt:");
+        t.add("gui.kingdomsatwar.town.lack.title", "Missing for the rest of the building", "Fehlt für den Rest des Baus");
+        t.add("gui.kingdomsatwar.town.lack.waiting", "The builder is waiting for it.", "Der Baumeister wartet darauf.");
+        t.add("gui.kingdomsatwar.town.lack.hint",
+                "Beyond what is in the storage and what the builders carry. Put it into the storage (chests next to the banner or in a storehouse) – or let your citizens gather it.",
+                "Über das hinaus, was im Lager liegt und die Baumeister tragen. Leg es ins Lager (Truhen am Banner oder im Lagerhaus) – oder lass es deine Bürger sammeln.");
+        t.add("entity.kingdomsatwar.citizen.lacking", "Missing: %s", "Fehlt: %s");
     }
 
     private static void townScreen(Text t) {

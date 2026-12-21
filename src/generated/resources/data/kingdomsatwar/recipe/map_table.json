@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "C": "minecraft:compass",
+    "C": "kingdomsatwar:waystone_compass",
     "L": "minecraft:stripped_dark_oak_log",
     "M": "minecraft:map",
     "P": "minecraft:paper",

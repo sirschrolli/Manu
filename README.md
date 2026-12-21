@@ -8,6 +8,18 @@ seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine
 Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
 ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 
+> **1.0 Beta 13 – Bauen ohne Rätsel, Bewohner ohne Hänger.** Beim Testen gemeldet: Wenn dem Baumeister Baustoffe fehlen, sieht man
+> nicht, welche; beim Platzieren eines Hauses stand man mitten im Rahmen; Bewohner konnten keine Zauntore öffnen und blieben an Kanten
+> hängen. Jetzt steht im **Stadtfenster** bei jeder Baustelle **„Fehlt:“** mit Bild und Menge, was für den Rest des Baus noch fehlt
+> (rot, wenn er schon wartet; beim Darüberfahren alles im Einzelnen), über dem wartenden **Baumeister** schwebt der fehlende Baustoff
+> mit **„Fehlt: Stein“**, und die Nachricht im **Chat** nennt alles mit Menge. Der **Rahmen eines Bauplans** steht jetzt **vor dir**.
+> Bürger und Dorfbewohner öffnen **Zauntore** (und schließen sie hinter sich), helfen sich selbst, wenn sie **hängen bleiben**
+> (springen, neuer Weg, ein Schritt weiter – zuletzt ungesehen ans Ziel), und um **Mitternacht** liegt jeder im Bett. Die Bürger
+> deiner Siedlung haben einen **Tagesablauf** wie in den Dörfern: morgens zur Arbeit, am Nachmittag Feierabend (nur der Baumeister
+> baut bis zum Abend) und Treffen am Banner, abends heim ins eigene Haus, nachts schlafen. Die **Meteorarmbrust** liegt richtig herum
+> in der Hand (vorher Kolben vorn). Und kein Rezept braucht mehr den **Kompass von Minecraft**, den es nicht mehr gibt: Kartentisch,
+> Drachenkompass und Waldläufergürtel nehmen den Wegkompass, die Karte kommt aus Papier, und in Truhen liegt der Wegkompass.
+>
 > **1.0 Beta 12 – Richtig in der Hand, schöne Burgen.** Beim Testen gemeldet: Viele Gegenstände wurden falsch gehalten – etwa
 > Speere mit F5 –, und viele Gebäude, vor allem die Burgen, waren hässlich. Jetzt hält der Held **Wurfspeer, Frostspeer und die
 > Stahl-Hellebarde** wie die Speere von Minecraft – Arm erhoben, Spitze nach vorn, kein Ende steckt mehr im Boden – und sticht damit zu;
@@ -1061,6 +1073,7 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | **Begleiter und eigene Fortschritte** (seit 2.0): zähmbarer Glutsalamander und Pilzling; sechs eigene Reiter mit über 150 Fortschritten statt der von Minecraft | ✅ fertig |
 | **Vampirdörfer und Handel unter Vampiren** (seit 2.1): Vampirdörfer nur im Vampir-Modus (dunkles Fachwerk, Särge, Friedhof, Blutschenke, Bewohner der Nacht); Vampire handeln mit Vampiren, die Dörfer der Menschen jagen sie davon; Sarg ohne Zucken | ✅ fertig |
 | **Richtig in der Hand, schöne Burgen** (seit 1.0 Beta 12): Wurfspeer, Frostspeer und Stahl-Hellebarde in fremder Hand und mit F5 wie die Speere von Minecraft (Arm erhoben, Spitze nach vorn) und mit Stoß statt Schlag; Hirtenstab, Meerhexenstab, Aetherit-Stab, Seelensense und Zepter aufrecht wie ein Wanderstab, der Aetherit-Stab beim Zaubern über dem Kopf; die vier Stammburgen, die Burgen der kleinen Reiche, die Raubritterburg und das Dornenschloss neu gestaltet (steile Kegel- und Zeltdächer, Scharwachtürmchen, vorgekragte Wehrgänge und Zinnenkränze, Mauern in Flecken verwittert, Steine und Dächer der Mod, echte Banner); Karawanserei mit Kuppeltürmen und hohem Portal, Alchemistenturm mit steilem Hexenhut, Frostgrotte mit Schneedecke, Wachtürme mit steilem Zeltdach | ✅ fertig |
+| **Bauen ohne Rätsel, Bewohner ohne Hänger** (seit 1.0 Beta 13): Im Stadtfenster steht bei jeder Baustelle „Fehlt:“ mit Bild und Menge, was für den Rest des Baus fehlt (rot, wenn der Baumeister wartet); über dem wartenden Baumeister schwebt der fehlende Baustoff mit „Fehlt: Stein“, im Chat steht alles mit Menge; der Rahmen eines Bauplans steht vor dem Spieler statt um ihn herum; Bürger und Dorfbewohner öffnen Zauntore und schließen sie hinter sich, helfen sich selbst, wenn sie hängen bleiben, und liegen um Mitternacht im Bett; Tagesablauf der Bürger wie in den Dörfern (Arbeit, Treffen am Banner, heim, schlafen); die Meteorarmbrust liegt richtig herum in der Hand; kein Rezept braucht mehr den Kompass von Minecraft | ✅ fertig |
 | **Wünsche aus dem Test** (seit 1.0 Beta 11): alle Bauwerke noch einmal durchgegangen, keine Lücke mehr zwischen Mauer und Dach (Burgen der Reiche, alle Sattel- und Walmdächer); Todeszähler in der Spielerliste („☠ 3“) mit Meldung an alle; im Mehrspieler genügt die Hälfte der Spieler zum Schlafen; Biom-Klänge unter Dächern und in Höhlen auf Augenhöhe und gedämpft statt von oben; Küche, Glasbank, Kartentisch und Zubehörfigur reagieren wieder auf die linke Maustaste; Rezeptkarten – sieben Grundgerichte kann jeder, die übrigen 104 lernt man (Wirt, Meervolk, Goblins, Umbrer, Truhen), für alle auf der Welt; Meteorring (Einschlag), Meteoramulett (Sternenschild) und Meteorarmbrust (Einschlagsbolzen); das Entermesser (Piratensäbel) an der Werkbank; sechzig neue Zubehörteile aus allen acht Welten (je Welt vier von der Werkbank, zwei Funde, eins vom Boss, vier beim Händler der Oberwelt) mit sechs neuen Werten; die Heldenstufe beginnt bei 0 | ✅ fertig |
 | **Noch mehr Essen** (seit 1.0 Beta 10): vierzehn neue Pflanzen – je Welt zwei (Erdbeeren, Minze, Feuerfeigen, Aschenlauch, Sternanis, Perlzwiebeln, Mondkürbis, Schattenpflaumen, Feenmandeln, Zuckerpilze, Meersalat, Meerspargel, Wirrwurz, Glimmbirnen), wild in ihren Biomen, gepflückt wie Beeren, gepflanzt mit der Frucht; fünfzig neue Rezepte (Gerichte, Süßes und neun Getränke in Flaschen) – die Küche hat jetzt 111 Gerichte (57 am Herd, 33 im Ofen, 21 am Brett) | ✅ fertig |
 | **Die große Küche** (seit 1.0 Beta 9): Küchenherd, Backofen und Schneidebrett mit einem Kochbuch; 61 Gerichte aus allen acht Welten (30 am Herd, 17 im Ofen, 14 am Brett), 27 mit Fisch nach Gruppen (13 Gruppen, auch Meeresfrüchte und legendär; je seltener der Fisch, desto besser); vier Minispiele – Rühren, Hitze halten, Wenden, Schneiden und Würzen – entscheiden die Güte: einfach, gut, köstlich, meisterhaft; vier Fortschritte; die Kochkunst im Talentbaum macht die Spiele gnädiger. Dazu der Kobold: taucht unter Tage aus dem Boden auf (auch in selbst gegrabenen Gängen), schleicht sich lautlos an, zwickt beim Diebstahl um ein halbes Herz, lacht dreckig und gräbt sich nach 20 Sekunden mit der Beute ein | ✅ fertig |
@@ -1196,6 +1209,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 ![Kinder der Nacht (2.1): das Vampirdorf bei Tag und bei Nacht, ein Bewohner der Nacht, der Friedhof, die Särge, der Handel unter Vampiren, der Heldenweg und der Prüfgang zu Fuß](docs/bilder/nacht_2_1.jpg)
 
 ![Richtig in der Hand, schöne Burgen (1.0 Beta 12): Frostspeer, Stahl-Hellebarde, Hirtenstab und Aetherit-Stab mit F5 von der Seite; die vier Stammburgen Eisenmark, Rabenstein, Dornfels und Silberau; die Burg eines kleinen Reichs vorher mit flachen Hüten und jetzt mit spitzen Dächern, eine weiße Festung und die Raubritterburg; das Dornenschloss von Südwesten und von Nordosten, die Karawanserei und der Alchemistenturm](docs/bilder/burgen_1_0_beta12.jpg)
+
+![Bauen ohne Rätsel, Bewohner ohne Hänger (1.0 Beta 13): über dem wartenden Baumeister schwebt der fehlende Baustoff mit „Fehlt: Stein“, auch bei Nacht; im Stadtfenster steht bei der Baustelle „Fehlt:“ mit Bild und Menge, beim Darüberfahren alles im Einzelnen; die Nachricht im Chat nennt alles mit Menge; der Rahmen eines Bauplans steht vor dem Spieler – beim Bürgerhaus und beim großen Thronsaal; ein Bauer öffnet das Zauntor seines Felds, geht hindurch und schließt es wieder; Feierabend am Banner; die Meteorarmbrust vorher verkehrt herum und jetzt richtig in der Hand, auch in der eigenen Sicht](docs/bilder/bauen_1_0_beta13.jpg)
 
 ![Wünsche aus dem Test (1.0 Beta 11): alle neuen Zubehörteile, Meteorstücke und eine Rezeptkarte; ein Fund im Tooltip, das Zubehörfenster und der Meteorring; die Meteorarmbrust gespannt im Anschlag, ihr Einschlag, das Sternenschild und eine Rezeptkarte im Tooltip; das Entermesser an der Werkbank, aus eigener Sicht und von vorn, die Küche mit gesperrten Rezepten; die Kaserne von Silberau vorher mit dem Schlitz unter dem Dach und jetzt dicht, ihr Giebel von außen und die Spielerliste mit Stufe 0 und Todeszähler](docs/bilder/wuensche_1_0_beta11.jpg)
 
@@ -1472,6 +1487,75 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 13: Bauen ohne Rätsel, Bewohner ohne Hänger
+
+**Beim Testen gemeldet:** „Wenn der Baumeister am Bauen ist und noch Materialien fehlen, sieht man nicht, welche“, „beim
+Platzieren von Häusern steht man in dem Rahmen, der das anzeigt – der soll vor einem sein“, „Dorfbewohner (fremde und eigene)
+können keine Zauntore öffnen“, „einige Bewohner bleiben an Kanten hängen – sie sollen spätestens nachts zurück ins Bett, ganz spät
+sonst hineinteleportiert werden; allgemein sollen sie nicht an Kanten oder sonstigem hängen bleiben“, „den Standard-Kompass gibt
+es nicht mehr (soll auch so), aber er wird noch in ein paar Rezepten gebraucht“, „in den eigenen Siedlungen haben die Bewohner keine
+Tagesabläufe“ und „die neuen Armbrüste sind falsch in der Hand“. Auf Nachfrage: der Tagesablauf wie in den Dörfern; der Baumeister
+baut weiter bis zum Abend, die anderen Berufe haben den Nachmittag frei.
+
+**Was fehlt, steht an drei Stellen.**
+
+- **Im Stadtfenster** bekommt jede Baustelle, der etwas fehlt, eine dritte Zeile: **„Fehlt:“** und dahinter jeder Baustoff mit
+  Bild und Menge – Holz, Stein, Metall und bei eigenen Bauplänen auch die kostbaren Blöcke (Glas, Goldblock …). Gezählt wird, was
+  der **ganze Rest des Baus** noch braucht, abzüglich dessen, was im Lager liegt und die Baumeister schon tragen; Blöcke, die schon
+  richtig dastehen, zählen nicht mit. Mehrere Baustellen teilen sich das Lager der Reihe nach, damit nicht zwei dieselbe Truhe
+  zählen. Wartet der Baumeister schon, ist die Zeile rot und der Balken auch; sonst steht sie in Ocker da – dann kann man schon
+  sammeln, bevor er warten muss. Beim Darüberfahren steht alles im Einzelnen da („263 Holz, 196 Stein, 2 Metall“). Vorher stand
+  dort nur „wartet auf …“, und der Name des Baustoffs war abgeschnitten.
+- **Über dem Baumeister**: Wartet er am Lager, schwebt der fehlende Baustoff sacht über seinem Kopf, darunter **„Fehlt: Stein“** auf
+  dunklem Grund – auch bei Nacht gut zu sehen. Hat er, was er braucht, verschwindet beides.
+- **Im Chat** nennt die Nachricht jetzt alles, was für den Rest des Baus fehlt, mit Menge: „Die Baustelle Bürgerhaus braucht noch
+  263 Holz, 196 Stein und 2 Metall – bring es ins Lager …“.
+
+**Der Rahmen steht vor dir.** Bisher stand ein Gebäude mit seiner Mitte dort, wohin man mit dem Bauplan zeigt – bei größeren Häusern
+stand man dann mitten im goldenen Rahmen. Jetzt beginnt der Rahmen an der Stelle, auf die du zeigst, und reicht von dir weg; quer
+dazu steht er mittig vor deinem Blick, der Eingang zeigt weiter zu dir. Zeigst du ganz nah vor die Füße, rückt er so weit vor, dass
+du nicht darin stehst. Die Baustelle kommt genau dorthin, wo der Rahmen war; Burgbausteine rasten weiter im Raster ein.
+
+**Zauntore.** Bürger der Siedlung und Bewohner der Dörfer gehen jetzt auch durch **Zauntore** – etwa aus einem umzäunten Feld
+hinaus: Ihre Wegsuche nimmt ein geschlossenes Tor wie eine Holztür, sie öffnen es, gehen hindurch und schließen es hinter sich wieder
+(nur ein Tor, das sie selbst geöffnet haben, und nie, solange jemand darin steht – damit kein Vieh entwischt).
+
+**Nicht mehr hängen bleiben.** Will ein Bewohner irgendwohin und kommt nicht vom Fleck – an einer Kante, einer Ecke, in einer Lücke –,
+hilft er sich in Stufen: Nach zwei Sekunden springt er und sucht sich einen neuen Weg, nach vier Sekunden tritt er auf den nächsten
+Punkt seines Wegs (nur wo er Platz hat), und hängt er nach acht Sekunden immer noch, kommt er ans Ende seines Wegs, wenn es niemand
+sieht. Wer abends nicht ins Bett findet, geht nach einer halben Minute ohne Vorankommen ungesehen hinein, und **um Mitternacht liegt
+jeder im Bett** (am Festtag eine Stunde nach dem Fest), gleich wie weit weg er ist und ob jemand zusieht – unter dem Blutmond steht
+er stattdessen wach am Bett.
+
+**Ein Tagesablauf in der eigenen Siedlung.** Bisher arbeiteten die Bürger von morgens bis abends und gingen um sechs Uhr abends
+gleich ins Bett. Jetzt leben sie wie die Leute in den Dörfern: Um halb sieben früh geht es zur Arbeit, um drei Uhr nachmittags ist
+Feierabend – nur der **Baumeister** baut weiter bis zum Abend, damit die Baustellen nicht langsamer werden. Nach der Arbeit trifft
+man sich am **Banner**: Jeder sucht sich ein Plätzchen ein paar Schritte davon, bleibt eine Weile stehen, schaut den anderen zu und
+wechselt dann den Platz. Um halb sechs geht es **heim ins eigene Haus** ans Bett, ab halb sieben wird geschlafen, um halb sechs früh
+aufgestanden. Die Sammler (Holzfäller, Bauer, Bergmann …) bringen ihre Ausbeute wie bisher vor dem Feierabend ins Lager – jetzt eben
+am Nachmittag.
+
+**Die Meteorarmbrust richtig herum.** Ihr Bild lag gespiegelt (Kolben unten links statt unten rechts wie bei der Armbrust von
+Minecraft); weil sie deren Haltung erbt, lag sie verkehrt herum in der Hand – der Bügel an der Faust, der Kolben vorn. Jetzt liegt
+sie in allen Sichten (eigene Sicht, F5 von hinten und von vorn, in fremder Hand) wie die Armbrust von Minecraft, in allen Stufen
+(ruhend, beim Spannen, mit Bolzen, mit Rakete).
+
+**Kein Kompass von Minecraft mehr in Rezepten.** Den Kompass von Minecraft gibt es seit 1.12 nicht mehr (der Wegkompass ersetzt ihn),
+aber drei Rezepte der Mod verlangten ihn noch – und die Karte und der Bergungskompass von Minecraft. Jetzt nehmen **Kartentisch**,
+**Drachenkompass** und **Waldläufergürtel** den Wegkompass; die Rezepte von Minecraft für Karte und Bergungskompass sind fort (die
+Karte gibt es aus neun Blatt Papier, den Bergungskompass aus dem Wegkompass), und wo in Truhen ein Kompass lag, liegt jetzt ein
+Wegkompass.
+
+**Prüfung:** Ein neuer Spieltest stellt jedes Gebäude in jedem Entwurf, jeder Blickrichtung, jeder Drehung und jedem Abstand auf
+(6.528 Stellungen): Der Spieler steht nie im Rahmen, die nahe Seite liegt an der Stelle, auf die er zeigt, quer dazu steht der Bau
+mittig. Die Spieltests des Baumeisters prüfen, dass im Stadtfenster und über seinem Kopf steht, was fehlt – beim Holz für den Zaun
+eines Felds wie beim Goldblock eines eigenen Bauplans – und dass das Bild verschwindet, sobald er es hat. Neue Spieltests: Ein Bürger
+und ein Dorfbewohner gehen aus einem Pferch durchs Zauntor und schließen es hinter sich; ein Bürger, der nicht vom Fleck kommt, kommt
+trotzdem an; um Mitternacht liegen ein Bürger und ein Dorfbewohner in Betten, zu denen es keinen Weg gibt. Die Prüfungen der Dörfer,
+ob alle Bewohner ohne Abkürzung ins Bett finden, laufen weiter ohne Abkürzungen. Der Spieltest der Rezepte geht alle Rezepte durch:
+keins nimmt den Kompass von Minecraft. Ein Spieltest begleitet einen Holzfäller durch den Tag: nach der Arbeit am Banner, abends
+daheim am Bett (noch wach), ab halb sieben im Bett.
 
 ### Neu in 1.0 Beta 12: Richtig in der Hand, schöne Burgen
 

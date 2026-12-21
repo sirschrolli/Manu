@@ -216,8 +216,10 @@ public final class ArchitectClient {
         if (type == null || hovered == null || !(mc.hitResult instanceof BlockHitResult hit)) {
             return;
         }
-        BlockPos origin = BlueprintItem.origin(hovered, hit.getDirection());
         Rotation rotation = BlueprintItem.rotation(player.getDirection(), BlueprintItem.turn(stack));
+        // seit 1.0 Beta 13 vor dem Spieler statt um die Stelle herum, auf die er zeigt (wie beim Aufstellen auf dem Server)
+        BlockPos origin = BlueprintItem.inFront(stack, type, BlueprintItem.origin(hovered, hit.getDirection()), rotation, player.getDirection(),
+                player.getX(), player.getZ());
         var grid = stack.get(io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents.CASTLE_GRID.get());
         if (type.castle() && grid != null) {
             // ein Burgbaustein rastet im Raster seiner Siedlung ein (wie beim Aufstellen auf dem Server)

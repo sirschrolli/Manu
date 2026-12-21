@@ -3,10 +3,7 @@
   "category": "equipment",
   "key": {
     "A": "kingdomsatwar:aetherit",
-    "C": [
-      "kingdomsatwar:waystone_compass",
-      "minecraft:compass"
-    ],
+    "C": "kingdomsatwar:waystone_compass",
     "D": "kingdomsatwar:draconium",
     "G": "kingdomsatwar:gemstone"
   },

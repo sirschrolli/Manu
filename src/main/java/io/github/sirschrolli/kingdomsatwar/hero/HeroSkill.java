@@ -532,7 +532,7 @@ public enum HeroSkill implements StringRepresentable {
 
     // ---------------------------------------------------------------- Jagd: der Jäger
     /** Fährtenleser: Wen man trifft, der leuchtet je Punkt eine Sekunde lang durch Wände. */
-    HUNT_TRACK(Branch.HUNTER, 1, 0, 5, HUNT_3, 1, 1, null, 0, () -> Items.COMPASS),
+    HUNT_TRACK(Branch.HUNTER, 1, 0, 5, HUNT_3, 1, 1, null, 0, () -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.WAYSTONE_COMPASS.get()),
     J_ARROW_1(Branch.HUNTER, 2, 0, Stat.ARROW, 3, HUNT_TRACK, 2, 1),
     J_SPEED_1(Branch.HUNTER, 3, -1, Stat.SPEED, 3, J_ARROW_1, 2, 20),
     J_BEAST(Branch.HUNTER, 3, 0, Situation.BEAST, 5, J_ARROW_1, 2, 40),

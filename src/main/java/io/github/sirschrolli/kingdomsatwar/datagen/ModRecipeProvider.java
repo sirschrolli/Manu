@@ -544,7 +544,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern(" A ")
                 .define('D', ModItems.DRACONIUM.get())
                 .define('G', ModItems.GEMSTONE.get())
-                .define('C', net.minecraft.world.item.crafting.Ingredient.of(ModItems.WAYSTONE_COMPASS.get(), Items.COMPASS))
+                // seit 1.0 Beta 13 nur noch der Wegkompass (den Kompass von Minecraft gibt es nicht mehr)
+                .define('C', ModItems.WAYSTONE_COMPASS.get())
                 .define('A', aetherit)
                 .unlockedBy(getHasName(ModItems.DRACONIUM.get()), has(ModItems.DRACONIUM.get()))
                 .save(output, key("dragon_compass"));
@@ -2534,12 +2535,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('W', ItemTags.WOOL).define('S', Items.STICK).define('P', ItemTags.PLANKS).define('B', Items.BARREL)
                 .unlockedBy("has_coin", has(ModItems.BRONZE_COIN.get()))
                 .save(output, key("market_stall"));
-        // der Kartentisch (2.3.1): Karte und Kompass auf einem Tisch aus dunkler Eiche
+        // der Kartentisch (2.3.1): Karte und Kompass auf einem Tisch aus dunkler Eiche – seit 1.0 Beta 13 mit dem Wegkompass
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Trade.MAP_TABLE.get())
                 .pattern("PMC").pattern("SSS").pattern("L L")
-                .define('P', Items.PAPER).define('M', Items.MAP).define('C', Items.COMPASS).define('S', Items.DARK_OAK_SLAB)
+                .define('P', Items.PAPER).define('M', Items.MAP).define('C', ModItems.WAYSTONE_COMPASS.get()).define('S', Items.DARK_OAK_SLAB)
                 .define('L', Items.STRIPPED_DARK_OAK_LOG)
-                .unlockedBy("has_compass", has(Items.COMPASS))
+                .unlockedBy("has_compass", has(ModItems.WAYSTONE_COMPASS.get()))
                 .save(output, key("map_table"));
         // die Steckbrieftafel (2.3.2): drei Papiere auf Brettern, zwei Pfosten
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Bounty.WANTED_BOARD.get())
@@ -2944,7 +2945,7 @@ public class ModRecipeProvider extends RecipeProvider {
         ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HEWER_RING), Items.REDSTONE, Items.COPPER_INGOT);
         amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.FENCER_AMULET), Items.FLINT, ModItems.STEEL_INGOT.get());
         bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.HUNTER_BRACELET), Items.RABBIT_FOOT, Items.IRON_INGOT, null);
-        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.RANGER_BELT), Items.COMPASS, Items.IRON_INGOT, leather);
+        belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.RANGER_BELT), ModItems.WAYSTONE_COMPASS.get(), Items.IRON_INGOT, leather);
         // Nether
         ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CINDER_RING), Items.BLAZE_POWDER, gold);
         amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.GHAST_AMULET), Items.GHAST_TEAR, gold);

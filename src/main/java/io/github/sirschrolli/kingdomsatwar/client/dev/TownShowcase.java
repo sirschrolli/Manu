@@ -230,6 +230,404 @@ final class TownShowcase {
     }
 
     /**
+     * Seit 1.0 Beta 13: Dem Baumeister gehen die Baustoffe aus. Im Lager liegt nur ein knappes Drittel von allem; er baut, bis
+     * es ausgeht, und wartet dann am Lager. Aufnahmen: der fehlende Baustoff über seinem Kopf (nah, weiter weg, bei Nacht), die
+     * Nachricht im Chat, das Stadtfenster mit der Zeile „Fehlt:“ (und dem Hinweis beim Darüberfahren) – und wie das Bild
+     * verschwindet, sobald alles im Lager liegt.
+     */
+    static void builderLack(Deque<Step> steps) {
+        BuildingType type = BuildingType.TOWNHOUSE;
+        int ox = 520;
+        int oz = -420;
+        int[] g = {Integer.MIN_VALUE};
+        Town[] town = {null};
+        int[] builder = {-1};
+        BlockPos[] chest = {null};
+        steps.add(Step.hud(false));
+        steps.add(Step.command("time set 1500"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamerule doDaylightCycle false"));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(8)));
+        steps.add(Step.command("tp @s " + ox + " 140 " + (oz - 20) + " 0 30"));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.server(level -> {
+            for (int cx = (ox - 40) >> 4; cx <= (ox + 40) >> 4; cx++) {
+                for (int cz = (oz - 40) >> 4; cz <= (oz + 40) >> 4; cz++) {
+                    level.getChunk(cx, cz);
+                }
+            }
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ox, oz);
+            BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+            BlockState dirt = Blocks.DIRT.defaultBlockState();
+            BlockState air = Blocks.AIR.defaultBlockState();
+            for (int x = ox - 30; x <= ox + 30; x++) {
+                for (int z = oz - 30; z <= oz + 30; z++) {
+                    for (int dy = -4; dy <= 30; dy++) {
+                        level.setBlock(new BlockPos(x, y + dy, z), dy < -1 ? dirt : dy == -1 ? grass : air, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            BlockPos banner = new BlockPos(ox - 12, y, oz - 14);
+            BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.SOUTH);
+            level.setBlock(banner, lower, Block.UPDATE_ALL);
+            level.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+            TownManager.placeBanner(player, level, banner);
+            Town t = Towns.of(level.getServer()).byOwner(player.getUUID());
+            CitizenEntity c = TownManager.spawnCitizen(level, t, Profession.BUILDER);
+            builder[0] = c == null ? -1 : c.getId();
+            int[] part = type.costs().clone();
+            for (int i = 0; i < part.length; i++) {
+                part[i] = part[i] * 3 / 10;
+            }
+            chest[0] = banner.offset(2, 0, 1);
+            io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage.supply(level, chest[0], part);
+            TownManager.startProject(level, t, type, new BlockPos(ox, y, oz), Rotation.NONE);
+            town[0] = t;
+            g[0] = y;
+        }));
+        steps.add(Step.until(() -> g[0] != Integer.MIN_VALUE, 600));
+        steps.add(Step.command("tick rate 80"));
+        // bauen, bis etwas ausgeht – dann wartet er am Lager
+        steps.add(Step.until(() -> {
+            Town t = town[0];
+            if (t == null || t.projects().isEmpty()) {
+                return false;
+            }
+            Town.Project p = t.projects().getFirst();
+            return p.waiting != null || p.waitingItem != null;
+        }, 60000));
+        steps.add(Step.command("tick rate 20"));
+        steps.add(Step.waitTicks(60));
+        double[][] shots = {{3.4, 0.55, 50}, {7.5, 2.2, 35}};
+        String[] names = {"builder_lack_close", "builder_lack_far"};
+        for (int s = 0; s < shots.length; s++) {
+            double[] shot = shots[s];
+            steps.add(Step.server(level -> look(level, builder[0], shot[0], shot[1], shot[2])));
+            steps.add(Step.waitTicks(25));
+            steps.add(Step.waitForChunks(300));
+            steps.add(Step.screenshot(names[s]));
+        }
+        // bei Nacht: das Bild leuchtet aus sich heraus
+        steps.add(Step.command("time set 18000"));
+        steps.add(Step.server(level -> look(level, builder[0], 3.4, 0.55, 50)));
+        steps.add(Step.waitTicks(25));
+        steps.add(Step.screenshot("builder_lack_night"));
+        steps.add(Step.command("time set 1500"));
+        // die Nachricht im Chat (erst wenn der Server weiß, dass der Chat wieder an ist: dann noch einmal von vorn warten lassen)
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.server(level -> {
+            Town.Project p = town[0].projects().getFirst();
+            p.waiting = null;
+            p.waitingItem = null;
+        }));
+        steps.add(Step.until(() -> {
+            Town.Project p = town[0].projects().getFirst();
+            return p.waiting != null || p.waitingItem != null;
+        }, 600));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> minecraft.gui.openChatScreen(net.minecraft.client.gui.components.ChatComponent.ChatMethod.MESSAGE)));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screenshot("builder_lack_chat"));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+        // das Stadtfenster: „Fehlt:“ an der Baustelle, beim Darüberfahren alles mit Menge
+        steps.add(Step.server(level -> {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            TownActions.open(player, town[0], new BlockPos(ox - 12, g[0], oz - 14));
+        }));
+        steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof TownScreen, 100));
+        steps.add(Step.once(minecraft -> {
+            Showcase.parkMouse(minecraft);
+            if (minecraft.gui.screen() instanceof TownScreen screen) {
+                screen.selectTab(0);
+            }
+        }));
+        steps.add(Step.waitTicks(8));
+        steps.add(Step.screenshot("builder_lack_ui"));
+        steps.add(Step.once(minecraft -> hover(minecraft, 9 + 158 + 40, 52 + 4 + 13 + 29 + 3)));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("builder_lack_ui_tooltip"));
+        steps.add(Step.once(minecraft -> {
+            Showcase.parkMouse(minecraft);
+            minecraft.gui.setScreen(null);
+        }));
+        steps.add(Step.hud(false));
+        // alles ins Lager: er holt es, und das Bild über seinem Kopf verschwindet
+        steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage.supply(level, chest[0], type.costs())));
+        steps.add(Step.until(() -> {
+            Town t = town[0];
+            return t != null && (t.projects().isEmpty() || t.projects().getFirst().waiting == null && t.projects().getFirst().waitingItem == null);
+        }, 2000));
+        steps.add(Step.waitTicks(200));
+        // die Baustelle von vorn (wie in der Vorführung „builder“): er baut weiter, über ihm schwebt nichts mehr
+        BoundingBox b = type.blueprint().bounds();
+        double cx = (b.minX() + b.maxX()) / 2.0;
+        double cz = (b.minZ() + b.maxZ()) / 2.0;
+        double h = b.maxY();
+        double d = Math.max(Math.max(b.getXSpan(), b.getZSpan()), h) * 0.75 + 5;
+        double[] site = {ox + 0.5, oz + 0.5, 0, 0};
+        steps.add(Step.once(minecraft -> site[2] = g[0]));
+        steps.add(at(site, new double[] {cx - d * 0.55, h * 0.45 + d * 0.2, b.minZ() - d * 0.75, cx, h * 0.35, cz}));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(400));
+        steps.add(Step.screenshot("builder_lack_resolved"));
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „man steht im Rahmen“): der Rahmen eines Bauplans steht vor dem Spieler. Ein
+     * Bürgerhaus und der große Thronsaal in der Hand, der Blick auf den Boden ein paar Schritte voraus – einmal aus den eigenen
+     * Augen, einmal von hinten über die Schulter (F5).
+     */
+    static void planFront(Deque<Step> steps) {
+        int ox = 640;
+        int oz = -540;
+        int[] g = {Integer.MIN_VALUE};
+        steps.add(Step.hud(false));
+        steps.add(Step.command("time set 1500"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamerule doDaylightCycle false"));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(8)));
+        steps.add(Step.command("tp @s " + ox + " 140 " + oz + " 180 30"));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.server(level -> {
+            for (int cx = (ox - 40) >> 4; cx <= (ox + 40) >> 4; cx++) {
+                for (int cz = (oz - 40) >> 4; cz <= (oz + 40) >> 4; cz++) {
+                    level.getChunk(cx, cz);
+                }
+            }
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ox, oz);
+            BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+            BlockState dirt = Blocks.DIRT.defaultBlockState();
+            BlockState air = Blocks.AIR.defaultBlockState();
+            for (int x = ox - 34; x <= ox + 34; x++) {
+                for (int z = oz - 40; z <= oz + 20; z++) {
+                    for (int dy = -4; dy <= 30; dy++) {
+                        level.setBlock(new BlockPos(x, y + dy, z), dy < -1 ? dirt : dy == -1 ? grass : air, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            BlockPos banner = new BlockPos(ox + 6, y, oz + 6);
+            BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.NORTH);
+            level.setBlock(banner, lower, Block.UPDATE_ALL);
+            level.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+            TownManager.placeBanner(player, level, banner);
+            player.getInventory().setSelectedSlot(0);
+            player.getInventory().setItem(0, io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.of(BuildingType.TOWNHOUSE));
+            g[0] = y;
+        }));
+        steps.add(Step.until(() -> g[0] != Integer.MIN_VALUE, 600));
+        String[] names = {"plan_front_townhouse", "plan_front_hall"};
+        for (int k = 0; k < 2; k++) {
+            int kk = k;
+            if (k == 1) {
+                steps.add(Step.server(level -> level.getServer().getPlayerList().getPlayers().getFirst().getInventory().setItem(0,
+                        io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.of(BuildingType.THRONE_HALL))));
+            }
+            // Blick nach Norden auf den Boden, gut drei Schritte voraus
+            steps.add(Step.once(minecraft -> {
+                minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                minecraft.player.getInventory().setSelectedSlot(0);
+                minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.1f %d %.1f 180 %d", ox + 0.5, g[0], oz + 0.5,
+                        kk == 0 ? 26 : 22));
+            }));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.waitForChunks(400));
+            // der Rahmen erscheint nur mit eingeblendeter Oberfläche (wie im Spiel); die Ankündigung des Reichs wegnehmen
+            steps.add(Step.hud(true));
+            steps.add(Step.command("title @s clear"));
+            steps.add(Step.waitTicks(10));
+            steps.add(Step.once(minecraft -> minecraft.gui.toastManager().clear()));
+            steps.add(Step.waitTicks(5));
+            steps.add(Step.screenshot(names[k] + "_eyes"));
+            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)));
+            steps.add(Step.waitTicks(15));
+            steps.add(Step.screenshot(names[k] + "_behind"));
+            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
+            steps.add(Step.hud(false));
+        }
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „Dorfbewohner können keine Zauntore öffnen“): Ein Bürger geht aus einem
+     * umzäunten Feld hinaus – er öffnet das Zauntor, geht hindurch und schließt es hinter sich. Aufnahmen: vorher (Tor zu), im
+     * Tor (offen) und danach (wieder zu).
+     */
+    static void gateWalk(Deque<Step> steps) {
+        int ox = 760;
+        int oz = -660;
+        int[] g = {Integer.MIN_VALUE};
+        int[] walker = {-1};
+        BlockPos[] gate = {null};
+        steps.add(Step.hud(false));
+        steps.add(Step.command("time set 1500"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamerule doDaylightCycle false"));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(8)));
+        steps.add(Step.command("tp @s " + ox + " 140 " + oz + " 0 30"));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.server(level -> {
+            for (int cx = (ox - 30) >> 4; cx <= (ox + 30) >> 4; cx++) {
+                for (int cz = (oz - 30) >> 4; cz <= (oz + 30) >> 4; cz++) {
+                    level.getChunk(cx, cz);
+                }
+            }
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ox, oz);
+            for (int x = ox - 20; x <= ox + 20; x++) {
+                for (int z = oz - 20; z <= oz + 20; z++) {
+                    for (int dy = -4; dy <= 20; dy++) {
+                        level.setBlock(new BlockPos(x, y + dy, z), dy < -1 ? Blocks.DIRT.defaultBlockState()
+                                : dy == -1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            // ein kleines umzäuntes Feld (7 × 7) mit Weizen, das Tor in der Mitte der Südseite
+            java.util.List<BlockPos> ring = new java.util.ArrayList<>();
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    BlockPos p = new BlockPos(ox + dx, y, oz + dz);
+                    if (Math.abs(dx) == 3 || Math.abs(dz) == 3) {
+                        ring.add(p);
+                    } else if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && !(dx == 0 && dz == 0)) {
+                        level.setBlock(p.below(), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
+                        level.setBlock(p, Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, 7),
+                                Block.UPDATE_ALL);
+                    }
+                }
+            }
+            gate[0] = new BlockPos(ox, y, oz + 3);
+            for (BlockPos p : ring) {
+                level.setBlock(p, p.equals(gate[0]) ? Blocks.SPRUCE_FENCE_GATE.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, Direction.SOUTH) : Blocks.SPRUCE_FENCE.defaultBlockState(),
+                        Block.UPDATE_ALL);
+            }
+            for (BlockPos p : ring) {
+                level.setBlock(p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p), Block.UPDATE_ALL);
+            }
+            CitizenEntity c = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.COMMAND);
+            if (c != null) {
+                c.snapTo(ox - 2 + 0.5, y, oz - 2 + 0.5, 180.0f, 0.0f);
+                c.setProfession(Profession.FARMER);
+                level.addFreshEntity(c);
+                c.goalSelector.removeAllGoals(goal -> !(goal instanceof io.github.sirschrolli.kingdomsatwar.entity.FenceGates.OpenGoal));
+                walker[0] = c.getId();
+            }
+            g[0] = y;
+        }));
+        steps.add(Step.until(() -> g[0] != Integer.MIN_VALUE, 600));
+        // von Südwesten auf das Tor
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT,
+                "tp @s %.1f %.1f %.1f %.1f %.1f", ox - 4.5, g[0] + 2.6, oz + 9.0, -150.0f, 22.0f))));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(300));
+        steps.add(Step.screenshot("gate_before"));
+        // er will hinaus (vor das Tor, ein Stück weiter)
+        steps.add(Step.server(level -> {
+            if (level.getEntity(walker[0]) instanceof CitizenEntity c) {
+                c.getNavigation().moveTo(ox + 0.5, g[0], oz + 8.5, 0.6);
+            }
+        }));
+        steps.add(Step.until(() -> {
+            net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+            return level != null && gate[0] != null && level.getBlockState(gate[0]).getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock
+                    && level.getBlockState(gate[0]).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN);
+        }, 600));
+        steps.add(Step.waitTicks(8));
+        steps.add(Step.screenshot("gate_open"));
+        steps.add(Step.waitTicks(70));
+        steps.add(Step.screenshot("gate_after"));
+    }
+
+    /**
+     * Seit 1.0 Beta 13 (beim Testen gemeldet: „in den eigenen Siedlungen haben die Bewohner keine Tagesabläufe“): Nach dem
+     * Feierabend am Nachmittag treffen sich die Bürger am Banner. Sechs Bürger verschiedener Berufe, kurz nach drei Uhr.
+     */
+    static void routine(Deque<Step> steps) {
+        int ox = 880;
+        int oz = -780;
+        int[] g = {Integer.MIN_VALUE};
+        steps.add(Step.hud(false));
+        steps.add(Step.command("time set 8000"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("gamerule doDaylightCycle false"));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> minecraft.options.renderDistance().set(8)));
+        steps.add(Step.command("tp @s " + ox + " 140 " + oz + " 0 30"));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.server(level -> {
+            for (int cx = (ox - 30) >> 4; cx <= (ox + 30) >> 4; cx++) {
+                for (int cz = (oz - 30) >> 4; cz <= (oz + 30) >> 4; cz++) {
+                    level.getChunk(cx, cz);
+                }
+            }
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ox, oz);
+            for (int x = ox - 24; x <= ox + 24; x++) {
+                for (int z = oz - 24; z <= oz + 24; z++) {
+                    for (int dy = -4; dy <= 20; dy++) {
+                        boolean path = Math.abs(x - ox) <= 6 && Math.abs(z - oz) <= 6;
+                        level.setBlock(new BlockPos(x, y + dy, z), dy < -1 ? Blocks.DIRT.defaultBlockState()
+                                : dy == -1 ? (path ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState())
+                                : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            BlockPos banner = new BlockPos(ox, y, oz);
+            BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.SOUTH);
+            level.setBlock(banner, lower, Block.UPDATE_ALL);
+            level.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+            TownManager.placeBanner(player, level, banner);
+            Town t = Towns.of(level.getServer()).byOwner(player.getUUID());
+            Profession[] who = {Profession.FARMER, Profession.LUMBERJACK, Profession.MINER, Profession.SMITH, Profession.MERCHANT,
+                    Profession.GLASSBLOWER};
+            for (int i = 0; i < who.length; i++) {
+                CitizenEntity c = TownManager.spawnCitizen(level, t, who[i]);
+                if (c != null) {
+                    double a = i * Math.PI * 2.0 / who.length;
+                    c.teleportTo(ox + 0.5 + Math.cos(a) * 14.0, y, oz + 0.5 + Math.sin(a) * 14.0);
+                }
+            }
+            g[0] = y;
+        }));
+        steps.add(Step.until(() -> g[0] != Integer.MIN_VALUE, 600));
+        // Feierabend: kurz nach drei – alle kommen zum Banner
+        steps.add(Step.command("time set " + (CitizenEntity.WORK_UNTIL + 100)));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT,
+                "tp @s %.1f %.1f %.1f %.1f %.1f", ox - 7.5, g[0] + 4.5, oz + 10.5, -145.0f, 22.0f))));
+        steps.add(Step.waitTicks(500));
+        steps.add(Step.waitForChunks(300));
+        steps.add(Step.screenshot("routine_gather"));
+        steps.add(Step.waitTicks(300));
+        steps.add(Step.screenshot("routine_gather_2"));
+    }
+
+    /**
+     * Stellt die Kamera schräg vor den Bürger ({@code dist} Blöcke weit, {@code angle} Grad aus seiner Blickrichtung gedreht,
+     * die Augen {@code above} Blöcke über seinem Kopf) und richtet sie auf seinen Kopf und das, was darüber schwebt.
+     */
+    private static void look(ServerLevel level, int id, double dist, double above, double angle) {
+        net.minecraft.world.entity.Entity e = level.getEntity(id);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        if (e == null) {
+            return;
+        }
+        double yaw = Math.toRadians(e.getYRot() + angle);
+        double px = e.getX() - Math.sin(yaw) * dist;
+        double pz = e.getZ() + Math.cos(yaw) * dist;
+        double eye = e.getY() + e.getBbHeight() + above;
+        double lx = e.getX() - px;
+        double ly = e.getY() + e.getBbHeight() + 0.45 - eye;
+        double lz = e.getZ() - pz;
+        float camYaw = (float) (-Math.atan2(lx, lz) * 180.0 / Math.PI);
+        float camPitch = (float) (-Math.atan2(ly, Math.sqrt(lx * lx + lz * lz)) * 180.0 / Math.PI);
+        player.teleportTo(level, px, eye - 1.62, pz, java.util.Set.of(), camYaw, camPitch, false);
+    }
+
+    /**
      * Die Siedlung im Spiel: Stadtbanner, Gebäude, Bürger aller Berufe (vorn und hinten, bei der Arbeit), dazu das
      * Stadtfenster mit allen Reitern und das Handelsfenster des Händlers.
      */

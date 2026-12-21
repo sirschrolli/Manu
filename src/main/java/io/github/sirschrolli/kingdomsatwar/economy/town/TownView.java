@@ -5,6 +5,8 @@ import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
@@ -198,7 +200,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
      * (−1: auf keinen) oder auf welchen kostbaren Block (leer: keinen), und ob abschnittsweise gebaut wird.
      */
     public record ProjectView(int type, String name, int permille, int waiting, net.minecraft.world.item.ItemStack waitingItem, boolean fast,
-            java.util.Optional<SiteView> site) {
+            java.util.Optional<SiteView> site, Lack lack) {
         static final StreamCodec<RegistryFriendlyByteBuf, ProjectView> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, ProjectView::type,
                 ByteBufCodecs.STRING_UTF8, ProjectView::name,
@@ -207,7 +209,152 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC, ProjectView::waitingItem,
                 ByteBufCodecs.BOOL, ProjectView::fast,
                 ByteBufCodecs.optional(SiteView.STREAM_CODEC), ProjectView::site,
+                Lack.STREAM_CODEC, ProjectView::lack,
                 ProjectView::new);
+
+        /** Wartet der Baumeister dieser Baustelle gerade auf einen Baustoff oder einen kostbaren Block? */
+        public boolean stalled() {
+            return this.waiting >= 0 || !this.waitingItem.isEmpty();
+        }
+    }
+
+    /**
+     * Was einer Baustelle für den Rest des Baus fehlt (seit 1.0 Beta 13): Einheiten je Baustoff (in der Reihenfolge von
+     * {@link Material}) und kostbare Blöcke – über das hinaus, was im Lager liegt und die Baumeister schon bei sich tragen.
+     */
+    public record Lack(List<Integer> units, List<PreciousLack> precious) {
+        public static final Lack NONE = new Lack(List.of(), List.of());
+        static final StreamCodec<RegistryFriendlyByteBuf, Lack> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Lack::units,
+                PreciousLack.STREAM_CODEC.apply(ByteBufCodecs.list()), Lack::precious,
+                Lack::new);
+
+        public int units(Material material) {
+            return material.ordinal() < this.units.size() ? this.units.get(material.ordinal()) : 0;
+        }
+
+        /** Fehlt überhaupt etwas? */
+        public boolean any() {
+            return !this.precious.isEmpty() || this.units.stream().anyMatch(n -> n > 0);
+        }
+
+        /** Als Text für den Chat: „40 Holz, 12 Stein und 3× Glas“. */
+        public Component describe() {
+            List<Component> parts = new ArrayList<>();
+            for (Material m : Material.values()) {
+                if (this.units(m) > 0) {
+                    parts.add(Component.translatable("message.kingdomsatwar.town.lack.units", this.units(m), Component.translatable(m.translationKey())));
+                }
+            }
+            for (PreciousLack p : this.precious) {
+                parts.add(Component.translatable("message.kingdomsatwar.town.lack.precious", p.count(), p.item().getHoverName()));
+            }
+            if (parts.isEmpty()) {
+                return Component.empty();
+            }
+            MutableComponent out = parts.getFirst().copy();
+            for (int i = 1; i < parts.size(); i++) {
+                out.append(Component.translatable(i == parts.size() - 1 ? "message.kingdomsatwar.town.lack.and" : "message.kingdomsatwar.town.lack.comma"))
+                        .append(parts.get(i));
+            }
+            return out;
+        }
+    }
+
+    /** Ein kostbarer Block, von dem einer Baustelle noch {@code count} Stück fehlen. */
+    public record PreciousLack(net.minecraft.world.item.ItemStack item, int count) {
+        static final StreamCodec<RegistryFriendlyByteBuf, PreciousLack> STREAM_CODEC = StreamCodec.composite(
+                net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC, PreciousLack::item,
+                ByteBufCodecs.VAR_INT, PreciousLack::count,
+                PreciousLack::new);
+    }
+
+    /**
+     * Was die Siedlung für ihre Baustellen schon hat (seit 1.0 Beta 13): das Lager und was die Baumeister bei sich tragen. Es
+     * wird Baustelle für Baustelle aufgebraucht (die erste zuerst), damit zwei Baustellen nicht dieselbe Truhe zählen.
+     */
+    public static final class Supply {
+        private final ServerLevel level;
+        private final Town town;
+        private final int[] units;
+        private final java.util.Map<net.minecraft.world.item.Item, Integer> carried = new java.util.HashMap<>();
+        private final java.util.Map<net.minecraft.world.item.Item, Integer> items = new java.util.HashMap<>();
+
+        public Supply(ServerLevel level, Town town, int[] stock) {
+            this.level = level;
+            this.town = town;
+            this.units = java.util.Arrays.copyOf(stock, Material.values().length);
+            for (Town.Resident r : town.residents()) {
+                if (r.profession() == Profession.BUILDER && level.getEntity(r.entity()) instanceof CitizenEntity citizen) {
+                    for (Material m : Material.values()) {
+                        this.units[m.ordinal()] += citizen.stock(m);
+                    }
+                    net.minecraft.world.SimpleContainer box = citizen.carried();
+                    for (int i = 0; i < box.getContainerSize(); i++) {
+                        net.minecraft.world.item.ItemStack s = box.getItem(i);
+                        if (!s.isEmpty()) {
+                            this.carried.merge(s.getItem(), s.getCount(), Integer::sum);
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Nimmt bis zu {@code want} Einheiten des Baustoffs und sagt, wie viele fehlen. */
+        int take(Material m, int want) {
+            int got = Math.min(want, this.units[m.ordinal()]);
+            this.units[m.ordinal()] -= got;
+            return want - got;
+        }
+
+        /** Nimmt bis zu {@code want} Stück des Blocks und sagt, wie viele fehlen. */
+        int take(net.minecraft.world.item.Item item, int want) {
+            int have = this.items.computeIfAbsent(item, i -> TownStorage.count(this.level, this.town, i) + this.carried.getOrDefault(i, 0));
+            int got = Math.min(want, have);
+            this.items.put(item, have - got);
+            return want - got;
+        }
+    }
+
+    /** Was dieser Baustelle für den Rest des Baus fehlt, nachdem die Baustellen vor ihr sich aus dem Lager bedient haben. */
+    public static Lack lack(ServerLevel level, Town town, Town.Project project) {
+        Supply supply = new Supply(level, town, TownStorage.counts(level, town));
+        for (Town.Project p : town.projects()) {
+            Lack lack = lack(level, p, supply);
+            if (p == project) {
+                return lack;
+            }
+        }
+        return lack(level, project, supply);
+    }
+
+    /**
+     * Was einer Baustelle für den Rest des Baus fehlt (seit 1.0 Beta 13): was sie noch braucht, abzüglich dessen, was im Lager
+     * liegt und die Baumeister schon bei sich tragen ({@code supply}, wird dabei aufgebraucht). Wartet sie gerade auf etwas,
+     * steht das auf jeden Fall dabei.
+     */
+    public static Lack lack(ServerLevel level, Town.Project project, Supply supply) {
+        int[] need = project.remaining(level);
+        List<Integer> units = new ArrayList<>();
+        for (Material m : Material.values()) {
+            int missing = supply.take(m, need[m.ordinal()]);
+            units.add(project.waiting == m ? Math.max(1, missing) : missing);
+        }
+        java.util.Map<net.minecraft.world.item.Item, Integer> want = project.remainingPrecious(level);
+        if (project.waitingItem != null) {
+            want.merge(project.waitingItem, 1, Math::max);
+        }
+        List<PreciousLack> precious = new ArrayList<>();
+        for (java.util.Map.Entry<net.minecraft.world.item.Item, Integer> e : want.entrySet()) {
+            int missing = supply.take(e.getKey(), e.getValue());
+            if (e.getKey() == project.waitingItem) {
+                missing = Math.max(1, missing);
+            }
+            if (missing > 0) {
+                precious.add(new PreciousLack(new net.minecraft.world.item.ItemStack(e.getKey()), missing));
+            }
+        }
+        return new Lack(units, precious);
     }
 
     /**
@@ -338,6 +485,9 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             builds.add(new BuildView(TownManager.buildPrice(town, type, player), town.count(type),
                     town.tier().ordinal() >= type.tier().ordinal(), ints(concat(type.maxCosts(), type.minCosts()))));
         }
+        int[] stock = level == null ? new int[Material.values().length] : TownStorage.counts(level, town);
+        // was im Lager liegt und die Baumeister tragen, verteilt sich Baustelle für Baustelle (die erste zuerst)
+        Supply supply = level == null ? null : new Supply(level, town, stock);
         List<ProjectView> projects = new ArrayList<>();
         for (Town.Project p : town.projects()) {
             io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = p.info();
@@ -350,10 +500,9 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             projects.add(new ProjectView(p.type.ordinal(), name, Math.round(p.fraction() * 1000),
                     p.waiting == null ? -1 : p.waiting.ordinal(),
                     p.waitingItem == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(p.waitingItem), p.fast,
-                    siteView));
+                    siteView, supply == null ? Lack.NONE : lack(level, p, supply)));
         }
         boolean storage = level != null && TownStorage.exists(level, town);
-        int[] stock = level == null ? new int[Material.values().length] : TownStorage.counts(level, town);
         int food = level == null ? 0 : TownFood.pantry(level, town);
         boolean lord = town.owner().equals(player.getUUID());
         List<String> council = town.coRulers().stream().map(Town.CoRuler::name).toList();

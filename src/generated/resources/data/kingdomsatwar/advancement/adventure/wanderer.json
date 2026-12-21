@@ -316,7 +316,7 @@
     },
     "frame": "challenge",
     "icon": {
-      "id": "minecraft:compass"
+      "id": "kingdomsatwar:waystone_compass"
     },
     "title": {
       "translate": "advancements.kingdomsatwar.adventure.wanderer.title"

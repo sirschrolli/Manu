@@ -107,11 +107,20 @@ final class WaystoneGameTests {
         ItemStack compass = new ItemStack(ModItems.WAYSTONE_COMPASS.get());
         ItemStack echo = new ItemStack(Items.ECHO_SHARD);
         crafts(helper, List.of(echo, echo, echo, echo, compass, echo, echo, echo, echo), Items.RECOVERY_COMPASS);
-        // der Drachenkompass nimmt den Wegkompass (und weiter einen alten Kompass aus einer Truhe)
+        // der Drachenkompass nimmt den Wegkompass
         ItemStack draconium = new ItemStack(ModItems.DRACONIUM.get());
         ItemStack gem = new ItemStack(ModItems.GEMSTONE.get());
         crafts(helper, List.of(e, draconium, e, gem, compass, gem, e, aetherit, e), ModItems.DRAGON_COMPASS.get());
-        crafts(helper, List.of(e, draconium, e, gem, new ItemStack(Items.COMPASS), gem, e, aetherit, e), ModItems.DRAGON_COMPASS.get());
+        // seit 1.0 Beta 13 (beim Testen gemeldet): kein Rezept braucht noch den Kompass von Minecraft – auch die Karte und der
+        // Bergungskompass von Minecraft nicht (es gibt ja die aus Papier und die aus dem Wegkompass)
+        ItemStack old = new ItemStack(Items.COMPASS);
+        crafts(helper, List.of(e, draconium, e, gem, old, gem, e, aetherit, e), Items.AIR);
+        crafts(helper, List.of(paper, paper, paper, paper, old, paper, paper, paper, paper), Items.AIR);
+        crafts(helper, List.of(echo, echo, echo, echo, old, echo, echo, echo, echo), Items.AIR);
+        List<String> needCompass = manager.getRecipes().stream()
+                .filter(holder -> holder.value().placementInfo().ingredients().stream().anyMatch(i -> i.test(old)))
+                .map(holder -> holder.id().identifier().toString()).toList();
+        helper.assertTrue(needCompass.isEmpty(), "Rezepte mit dem Kompass von Minecraft: " + needCompass);
         // Texte
         JsonObject german = lang(helper, "de_de");
         JsonObject english = lang(helper, "en_us");

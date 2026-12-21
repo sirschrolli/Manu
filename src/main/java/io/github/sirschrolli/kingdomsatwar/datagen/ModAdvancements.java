@@ -747,7 +747,7 @@ final class ModAdvancements extends AdvancementSubProvider {
             node("worlds/" + name, "worlds/root", icon).when("entered", p -> p.enter(dimension(name)))
                     .text((String) w[2], (String) w[3], (String) w[4], (String) w[5]);
         }
-        B all = node("worlds/wanderer", "worlds/root", vanilla(Items.COMPASS)).challenge();
+        B all = node("worlds/wanderer", "worlds/root", ModItems.WAYSTONE_COMPASS).challenge();
         all.when("nether", p -> p.enter(Level.NETHER)).when("end", p -> p.enter(Level.END));
         for (Object[] w : worlds) {
             String name = (String) w[0];
@@ -989,7 +989,7 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Finde eine Schatzinsel"},
                 {"trap_temple", io.github.sirschrolli.kingdomsatwar.registry.TempleGear.DART_WALL, "Watch Your Step", "Vorsicht, Stufe!",
                         "Find a trap temple in the desert", "Finde einen Fallentempel in der Wüste"}};
-        B wanderer = node("adventure/wanderer", "adventure/root", vanilla(Items.COMPASS)).challenge();
+        B wanderer = node("adventure/wanderer", "adventure/root", ModItems.WAYSTONE_COMPASS).challenge();
         for (Object[] s : sites) {
             String structure = (String) s[0];
             @SuppressWarnings("unchecked")
