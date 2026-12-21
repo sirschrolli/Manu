@@ -1,0 +1,40 @@
+name: Aufnahmen holen (vorübergehend)
+# Holt die Ergebnisse (Artefakte) eines anderen Laufs in diesem Repository und legt sie auf den Branch ci/probe-output, damit sie
+# geprüft und als Hörprobe verschickt werden können. Welcher Lauf: ci/holen.txt (run=…, pattern=…).
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: holen
+  cancel-in-progress: true
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Auftrag lesen
+        id: auftrag
+        run: grep -E '^(run|pattern)=' ci/holen.txt | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ steps.auftrag.outputs.run }}
+          github-token: ${{ github.token }}
+          pattern: ${{ steps.auftrag.outputs.pattern }}
+          path: ${{ runner.temp }}/out
+      - name: Zurückgeben
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/out"
+          find . -type f | head -60
+          du -sh .
+          git init -q && git checkout -q -b ci/probe-output && git add -f .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "holen ${{ steps.auftrag.outputs.run }} ${{ github.run_id }}"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/probe-output

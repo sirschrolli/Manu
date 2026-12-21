@@ -1,0 +1,2 @@
+run=50920695669
+pattern=cand-*
