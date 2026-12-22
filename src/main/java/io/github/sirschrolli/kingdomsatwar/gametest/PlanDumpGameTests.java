@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -48,17 +49,32 @@ final class PlanDumpGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        event.registerTest(DUMP.getId(), new FunctionGameTestInstance(DUMP.key(),
-                new TestData<>(environment, Level.OVERWORLD, TOWN, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        // „village_dump“ ist dasselbe: So läuft es bei allen Dorftests (Muster „*vill*“) in einem Aufwasch mit
+        for (Identifier id : List.of(DUMP.getId(), KingdomsAtWar.id("village_dump"))) {
+            event.registerTest(id, new FunctionGameTestInstance(DUMP.key(),
+                    new TestData<>(environment, Level.OVERWORLD, TOWN, 100, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
     }
 
     private static void dump(GameTestHelper helper) {
         String folder = System.getProperty("kingdomsatwar.dump", "");
+        String list = System.getProperty("kingdomsatwar.dump.what", "town");
+        // oder als Auftrag in einer Datei im Laufordner: erste Zeile der Ordner, zweite Zeile was
+        Path note = Path.of("plan_dump.txt");
+        if (folder.isBlank() && Files.isRegularFile(note)) {
+            try {
+                List<String> lines = Files.readAllLines(note);
+                folder = lines.getFirst().strip();
+                list = lines.get(1).strip();
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }
         if (!folder.isBlank()) {
             try {
                 Path dir = Path.of(folder);
                 Files.createDirectories(dir);
-                for (String what : System.getProperty("kingdomsatwar.dump.what", "town").split(",")) {
+                for (String what : list.split(",")) {
                     String[] part = what.split(":");
                     if (part[0].equals("town")) {
                         town(helper, dir, part);
