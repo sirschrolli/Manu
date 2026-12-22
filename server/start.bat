@@ -41,6 +41,11 @@ for /d %%D in ("%ProgramFiles%\Java\*") do call :pruefe_java "%%~fD\bin\java.exe
 for /d %%D in ("%ProgramFiles%\Microsoft\jdk*") do call :pruefe_java "%%~fD\bin\java.exe"
 for /d %%D in ("%ProgramFiles%\Zulu\*") do call :pruefe_java "%%~fD\bin\java.exe"
 for /d %%D in ("%LocalAppData%\Programs\Eclipse Adoptium\*") do call :pruefe_java "%%~fD\bin\java.exe"
+rem Minecraft bringt sein eigenes Java mit: Wer hier schon gespielt hat, muss nichts installieren.
+call :suche_minecraft "%LocalAppData%\Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime"
+call :suche_minecraft "%AppData%\.minecraft\runtime"
+call :suche_minecraft "%ProgramFiles(x86)%\Minecraft Launcher\runtime"
+call :suche_minecraft "%UserProfile%\curseforge\minecraft\Install\runtime"
 if defined JAVA goto java_da
 if defined GEFUNDEN goto java_zu_alt
 goto java_fehlt
@@ -163,7 +168,9 @@ goto java_holen
 :java_fehlt
 echo  Auf diesem PC ist kein Java installiert.
 :java_holen
-echo  Der Server braucht Java 25. Du bekommst es kostenlos hier:
+echo  Der Server braucht Java 25. Hast du Minecraft 26.3 auf diesem PC noch
+echo  nie gestartet? Dann starte es einmal, es bringt Java 25 meist mit.
+echo  Sonst bekommst du es kostenlos hier:
 echo.
 echo      https://adoptium.net
 echo.
@@ -198,6 +205,14 @@ echo  Du kannst start.bat jederzeit noch einmal anklicken.
 echo.
 pause
 exit /b %ENDE%
+
+rem ---- Unterprogramm: das Java, das ein Minecraft-Launcher mitgebracht hat ----
+:suche_minecraft
+if defined JAVA goto :eof
+if not exist "%~1\" goto :eof
+for /d %%D in ("%~1\java-runtime-*") do call :pruefe_java "%%~fD\windows-x64\%%~nxD\bin\java.exe"
+for /d %%D in ("%~1\java-runtime-*") do call :pruefe_java "%%~fD\windows-arm64\%%~nxD\bin\java.exe"
+goto :eof
 
 rem ---- Unterprogramm: taugt dieses Java? Setzt JAVA, wenn es Java 25 oder neuer ist ----
 :pruefe_java

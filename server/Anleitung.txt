@@ -5,7 +5,10 @@ Für die Mod 1.0 Beta 17.3, Minecraft 26.3, NeoForge 26.3.0.98
 
 WAS DU BRAUCHST
 ---------------
-- Java 25, kostenlos von https://adoptium.net (Temurin 25)
+- Java 25. Hast du Minecraft 26.3 auf diesem PC schon einmal
+  gestartet, ist es meist schon da, und start.bat findet es selbst.
+  Sonst gibt es Java 25 kostenlos auf https://adoptium.net
+  (Temurin 25).
 - 4 GB freien Arbeitsspeicher. Spielst du auf demselben PC mit,
   sollte er insgesamt 16 GB haben.
 - Internet beim ersten Start: Der Server holt sich NeoForge und

@@ -52,6 +52,11 @@ fi
 for ordner in /usr/lib/jvm/*; do
     pruefe_java "$ordner/bin/java"
 done
+# Minecraft bringt sein eigenes Java mit: Wer hier schon gespielt hat, muss nichts installieren
+for ordner in "$HOME"/.minecraft/runtime/java-runtime-*/linux*/java-runtime-* \
+        "$HOME/Library/Application Support/minecraft"/runtime/java-runtime-*/mac-os*/java-runtime-*/jre.bundle/Contents/Home; do
+    pruefe_java "$ordner/bin/java"
+done
 if [ -z "$JAVA" ]; then
     if [ -n "$GEFUNDEN" ]; then
         printf 'Dein Java ist zu alt: gefunden wurde Java %s, der Server braucht Java %s.\n' "$GEFUNDEN" "$JAVA_MIN"
