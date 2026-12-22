@@ -1,5 +1,6 @@
 // Der Körper eines Wesens: Gesten abspielen, Haltungen ein- und ausschalten, Gestalt wählen. Welche es gibt, steht in data/looks.js
 // (erzeugt aus den Bewegungen der Java-Mod).
+import { system } from "@minecraft/server";
 import { CLIPS, LOOKS, POSES } from "../data/looks.js";
 import { VOICES } from "../data/voices.js";
 import { sound } from "./fx.js";
@@ -36,18 +37,31 @@ export function voice(entity, clip) {
   return true;
 }
 
+// Was in diesem Tick schon geschaltet wurde: Das Spiel zeigt den neuen Wert erst im nächsten – zwei Haltungen auf einmal gingen sonst verloren.
+const switched = new Map();
+let switchedAt = -1;
+function posesOf(entity) {
+  if (switchedAt !== system.currentTick) {
+    switchedAt = system.currentTick;
+    switched.clear();
+  }
+  return switched.get(entity.id) ?? entity.getProperty("kingdomsatwar:poses") ?? 0;
+}
+
 /** Schaltet eine dauernde Haltung: `pose(soldier, "salute", true)`. Mehrere zugleich sind möglich. */
 export function pose(entity, name, on = true) {
   const bit = POSES[short(entity)]?.[name];
   if (bit === undefined) return report("pose", `${short(entity)} hat keine Haltung „${name}“`);
-  const now = entity.getProperty("kingdomsatwar:poses") ?? 0;
+  const now = posesOf(entity);
   const next = on ? now | (1 << bit) : now & ~(1 << bit);
-  if (next !== now) entity.setProperty("kingdomsatwar:poses", next);
+  if (next === now) return;
+  entity.setProperty("kingdomsatwar:poses", next);
+  switched.set(entity.id, next);
 }
 
 export const hasPose = (entity, name) => {
   const bit = POSES[short(entity)]?.[name];
-  return bit !== undefined && ((entity.getProperty("kingdomsatwar:poses") ?? 0) >> bit) % 2 === 1;
+  return bit !== undefined && (posesOf(entity) >> bit) % 2 === 1;
 };
 
 /** Wählt die Gestalt: Nummer oder Schlüssel aus LOOKS („smith/1“, „fleckvieh“). */

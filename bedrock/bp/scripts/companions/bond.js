@@ -100,7 +100,7 @@ export function feelings(entity, good) {
 export function welcome(player, entity, hint) {
   tell(player, "§a", t("message.kingdomsatwar.companion.tamed", nameOf(entity)));
   if (hint) tell(player, "§7", t(hint));
-  actionbar(player, "§7", t("message.kingdomsatwar.companion.hint"));
+  actionbar(player, "§7", t("kaw.begleiter.hint"));
 }
 
 // Tiere, die das Spiel selbst zähmt (Wolf, Katze, Papagei, Pferd …) und unsere, deren Verhalten es ihm überlässt

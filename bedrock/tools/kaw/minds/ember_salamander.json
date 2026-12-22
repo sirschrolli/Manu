@@ -1,0 +1,84 @@
+{
+  "remove": ["minecraft:behavior.panic", "minecraft:behavior.avoid_mob_type", "minecraft:behavior.hurt_by_target", "minecraft:behavior.random_stroll"],
+  "components": {
+    "minecraft:navigation.walk": {"can_path_over_lava": true, "can_walk_in_lava": true, "can_sink": false, "avoid_water": true, "can_path_over_water": false, "avoid_damage_blocks": false},
+    "minecraft:lava_movement": {"value": 0.24},
+    "minecraft:behavior.rise_to_liquid_level": {"priority": 0, "liquid_y_offset": 0.25, "rise_delta": 0.02, "sink_delta": 0.02},
+    "minecraft:hurt_on_condition": {"damage_conditions": [{"filters": {"test": "in_contact_with_water", "subject": "self"}, "cause": "drowning", "damage_per_tick": 1}]},
+    "minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"},
+    "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"}
+  },
+  "component_groups": {
+    "kaw:wild": {
+      "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.6},
+      "minecraft:behavior.avoid_mob_type": {
+        "priority": 7,
+        "entity_types": [
+          {
+            "filters": {"all_of": [{"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"none_of": [{"test": "is_sneaking", "subject": "other"}]}]}, {"none_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:magma_cream"}]}]},
+            "max_dist": 6,
+            "walk_speed_multiplier": 1.1,
+            "sprint_speed_multiplier": 1.5
+          }
+        ]
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:magma_cream"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:tame": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:magma_cream"}, {"test": "actor_health", "subject": "self", "operator": "<", "value": 12}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"none_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:name_tag"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:lead"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chest"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:magma_cream"}]}]}, "event": "kaw:touch_command", "target": "self"},
+            "interact_text": "action.interact.kaw.command",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:walk": {"minecraft:movement": {"value": 0.24}, "minecraft:behavior.random_stroll": {"priority": 10, "speed_multiplier": 0.85, "xz_dist": 10, "y_dist": 7, "interval": 100}},
+    "kaw:follow": {
+      "minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.2, "start_distance": 10, "stop_distance": 2.5},
+      "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
+      "minecraft:behavior.owner_hurt_target": {
+        "priority": 2,
+        "entity_types": [
+          {
+            "filters": {"none_of": [{"test": "is_family", "subject": "other", "value": "creeper"}, {"test": "is_family", "subject": "other", "value": "armor_stand"}, {"test": "is_family", "subject": "other", "value": "inanimate"}, {"test": "is_tamed", "subject": "other"}, {"test": "is_family", "subject": "other", "value": "player"}]},
+            "max_dist": 32
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {"priority": 3}
+    }
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"randomize": [{"weight": 75, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 25, "set_property": {"kingdomsatwar:look": 1}}]},
+        {
+          "randomize": [
+            {"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:walk"]}},
+            {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:wild", "kaw:walk"]}}
+          ]
+        }
+      ]
+    },
+    "kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}},
+    "kaw:foe_lost": {}
+  }
+}

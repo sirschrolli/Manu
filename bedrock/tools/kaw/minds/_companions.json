@@ -1,0 +1,28 @@
+{
+  "names": ["bloodhound", "carrier_pigeon", "ember_salamander", "fox", "giant_turtle", "griffin", "mimic", "mushroomling", "owl", "raven", "snow_leopard", "truffle_pig"],
+  "properties": {"kingdomsatwar:mode": {"type": "int", "range": [0, 2], "default": 2, "client_sync": true}},
+  "components": {"minecraft:tameable": {"probability": 0, "tame_items": ["minecraft:barrier"], "tame_event": {"event": "minecraft:on_tame", "target": "self"}}},
+  "component_groups": {
+    "kaw:wild": {"minecraft:tameable": null},
+    "kaw:tame": {
+      "minecraft:is_tamed": {},
+      "minecraft:persistent": {},
+      "minecraft:sittable": null,
+      "minecraft:behavior.stay_while_sitting": null,
+      "minecraft:behavior.follow_owner": null,
+      "minecraft:behavior.owner_hurt_by_target": null,
+      "minecraft:behavior.owner_hurt_target": null
+    },
+    "kaw:still": {"minecraft:movement": {"value": 0}}
+  },
+  "events": {
+    "minecraft:on_tame": {"remove": {"component_groups": ["kaw:wild"]}, "add": {"component_groups": ["kaw:tame"]}},
+    "kaw:be_follow": {"remove": {"component_groups": ["kaw:still", "kaw:busy"]}, "add": {"component_groups": ["kaw:walk", "kaw:follow"]}, "set_property": {"kingdomsatwar:mode": 0}},
+    "kaw:be_sit": {"remove": {"component_groups": ["kaw:walk", "kaw:follow", "kaw:busy"]}, "add": {"component_groups": ["kaw:still"]}, "set_property": {"kingdomsatwar:mode": 1}},
+    "kaw:halt": {"remove": {"component_groups": ["kaw:walk", "kaw:busy"]}, "add": {"component_groups": ["kaw:still"]}},
+    "kaw:go": {"remove": {"component_groups": ["kaw:still", "kaw:busy"]}, "add": {"component_groups": ["kaw:walk"]}},
+    "kaw:be_busy": {"remove": {"component_groups": ["kaw:walk", "kaw:follow", "kaw:still"]}, "add": {"component_groups": ["kaw:busy"]}},
+    "kaw:touch_feed": {},
+    "kaw:touch_command": {}
+  }
+}

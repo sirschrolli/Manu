@@ -18,6 +18,8 @@ def run(ctx):
         if not file.exists():
             ctx.warn(f"minds: es gibt kein Wesen {name}")
             continue
+        if file not in ctx.from_base:            # eben erst gebaut (KAW_WESEN): schon gemischt
+            continue
         data = json.loads(file.read_text(encoding="utf-8"))
         entity = data["minecraft:entity"]
         description = entity["description"]

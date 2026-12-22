@@ -33,3 +33,22 @@ kaw.begleiter.hint=Antippen: sitzen oder folgen
 kaw.begleiter.dragon.growth=§7wächst: %s %%
 kaw.begleiter.dragon.state=%s – %s %% bis zur nächsten Stufe
 kaw.begleiter.dragon.ride_hint=Springen: abheben und steigen · Zuschlagen: Odem · Ducken: sinken, am Boden absteigen
+# Knöpfe der Begleiter
+action.interact.kaw.scent=Steckbrief zeigen
+action.interact.kaw.saddle=Satteln
+action.interact.kaw.mail=Post mitgeben
+action.interact.kaw.open=Öffnen
+action.interact.kaw.stranger=Hineingreifen
+# Begleiter
+kaw.begleiter.raven.hint=Dein Rabe hält Ausschau: Ungeheuer in deiner Nähe tragen ein Leuchtzeichen, und er krächzt eine Warnung. Antippen: sitzen oder folgen
+kaw.begleiter.owl.hint=Bei Nacht siehst du mit den Augen deiner Eule, solange sie bei dir ist, und sie jagt die Phantome. Antippen: sitzen oder folgen
+kaw.begleiter.griffin.hint=Leg deinem Greif einen Sattel auf, dann trägt er dich in die Lüfte. Geduckt antippen: sitzen oder folgen
+kaw.begleiter.griffin.ride_hint=Springen: abheben und steigen · Schauen: Richtung, steil hinab zuschlagen · Ducken: sinken, am Boden absteigen
+kaw.begleiter.fox.hint=Dein Fuchs folgt dir, verteidigt dich und gräbt dir hin und wieder etwas aus. Rohes Hühnchen heilt ihn. Antippen: sitzen oder folgen
+kaw.begleiter.bloodhound.hint=Dein Bluthund stellt Banditen. Halte ihm einen Steckbrief hin, und er führt dich zu ihrem Lager. Fleisch heilt ihn. Antippen: sitzen oder folgen
+kaw.begleiter.truffle_pig.hint=Dein Trüffelschwein gräbt dir unter Bäumen alle paar Minuten eine Trüffel aus. Antippen: sitzen oder folgen
+kaw.begleiter.snow_leopard.hint=Dein Schneeleopard kämpft an deiner Seite: Er springt deine Feinde an. Fleisch heilt ihn. Antippen: liegen oder folgen
+kaw.begleiter.ember_salamander.hint=Dein Glutsalamander läuft über Lava, und sein Biss setzt Feinde in Brand. Wasser verträgt er nicht. Antippen: sitzen oder folgen
+kaw.begleiter.mushroomling.hint=Dein Pilzling hüllt dich in heilende Sporen, wenn du schwer verwundet bist. Antippen: ducken oder folgen
+kaw.begleiter.mimic.hint=Antippen: hineinsehen · Geduckt antippen: sie wartet als Truhe · Gold heilt sie
+kaw.begleiter.carrier_pigeon.hint=Deine Brieftaube trägt Post: Tipp sie mit Papier, einem Buch, einer Karte oder einem Bündel in der Hand an und wähle, wer es bekommen soll. Antippen mit leerer Hand: sitzen oder folgen

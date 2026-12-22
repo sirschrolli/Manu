@@ -2,6 +2,7 @@
 import json
 import multiprocessing
 import os
+import re
 from pathlib import Path
 
 from . import entity_minds
@@ -49,8 +50,17 @@ def _draw(name):
     return draw(_worker["ctx"], _worker["pictures"], name)
 
 
+def known(ctx):
+    """Gestalten, Gesten und Haltungen, die schon im Grundpaket stehen."""
+    file = ctx.bp / "scripts/data/looks.js"
+    text = file.read_text(encoding="utf-8") if file.exists() else ""
+    return [json.loads(m.group(1)) if (m := re.search(rf"^export const {name} = (.*);$", text, re.M)) else {} for name in ("LOOKS", "CLIPS", "POSES")]
+
+
 def run(ctx):
-    names = [n for n in ctx.drawings if n not in ELSEWHERE and n not in EFFECTS]
+    #: KAW_WESEN=fox,mimic baut nur diese neu (über einem Grundpaket, zum schnellen Ausprobieren)
+    only = set(filter(None, os.environ.get("KAW_WESEN", "").split(",")))
+    names = [n for n in ctx.drawings if n not in ELSEWHERE and n not in EFFECTS and (not only or n in only)]
     ctx.models            # einmal auspacken, bevor sich die Arbeit teilt
     workers = int(os.environ.get("KAW_WORKERS", "2"))
     if workers > 1:
@@ -59,7 +69,8 @@ def run(ctx):
     else:
         _start(ctx)
         results = [_draw(n) for n in names]
-    looks, clips, poses, done, without = {}, {}, {}, 0, []
+    looks, clips, poses = known(ctx) if only else ({}, {}, {})
+    done, without = 0, []
     drawn = {}
     for r in results:
         name = r["name"]
@@ -83,7 +94,7 @@ def run(ctx):
               f"export const CLIPS = {json.dumps(clips, separators=(',', ':'))};\n")
     if without:
         ctx.warn("ohne aufgezeichnetes Modell: " + ", ".join(without))
-    entity_minds.run(ctx, VANILLA, drawn, ELSEWHERE | EFFECTS)
+    entity_minds.run(ctx, VANILLA, drawn, ELSEWHERE | EFFECTS | ({n.split(":")[1] for n in ctx.entities} - only if only else set()))
     kinds = sorted(json.loads(f.read_text(encoding="utf-8"))["minecraft:entity"]["description"]["identifier"] for f in (ctx.bp / "entities").glob("*.json"))
     ctx.write("bp", "scripts/data/kinds.js", f"// Erzeugt: Kennungen aller Wesen, deren Verhalten im Paket steht.\nexport const KINDS = {json.dumps(kinds, separators=(',', ':'))};\n")
     ctx.report(f"{done} Wesen gezeichnet, {len(without)} ohne Modell")

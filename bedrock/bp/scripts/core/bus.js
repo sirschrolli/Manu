@@ -38,6 +38,8 @@
 //   world_ready        mode, hardcore, vampire                        Held (die Art der Welt steht fest: bei jedem Laden und nach der Wahl)
 //   reputation         player, amount, reason                         wer Ansehen vergibt; die Siedlung schreibt es gut
 //   bred, rode         player, entity, id                             Begleiter (gezüchtet, aufgesessen)
+//   dragon_hatched     player, entity, element   dragon_grew  player, entity, element, stage    Begleiter (player fehlt, wenn der Herr nicht im Spiel ist)
+//   dragon_armored     player, entity, id                             Begleiter (einem Drachen einen Panzer angelegt)
 //   group_changed      players                                        Gruppe
 //   blocked, parried   player, attacker, amount, shield               Ausrüstung (mit einem Schild der Mod abgewehrt, im richtigen Augenblick pariert)
 //   survey             player, dimension, min, max                    Ausrüstung (Vermessungsstab: daraus zeichnet die Siedlung einen Bauplan)

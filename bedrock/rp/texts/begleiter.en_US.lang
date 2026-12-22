@@ -30,3 +30,22 @@ kaw.begleiter.hint=Tap: sit or follow
 kaw.begleiter.dragon.growth=§7growing: %s %%
 kaw.begleiter.dragon.state=%s – %s %% to the next stage
 kaw.begleiter.dragon.ride_hint=Jump: take off and climb · Swing: breath · Sneak: descend, dismount on the ground
+# Buttons for companions
+action.interact.kaw.scent=Show Wanted Poster
+action.interact.kaw.saddle=Saddle
+action.interact.kaw.mail=Give Mail
+action.interact.kaw.open=Open
+action.interact.kaw.stranger=Reach In
+# Companions
+kaw.begleiter.raven.hint=Your raven keeps watch: monsters near you carry a glowing mark, and it croaks a warning. Tap: sit or follow
+kaw.begleiter.owl.hint=At night you see with your owl's eyes while it is near, and it hunts the phantoms. Tap: sit or follow
+kaw.begleiter.griffin.hint=Put a saddle on your griffin and it will carry you into the sky. Tap while sneaking: sit or follow
+kaw.begleiter.griffin.ride_hint=Jump: take off and climb · Look: steer, dive to strike · Sneak: descend, dismount on the ground
+kaw.begleiter.fox.hint=Your fox follows you, defends you and now and then digs something up for you. Raw chicken heals it. Tap: sit or follow
+kaw.begleiter.bloodhound.hint=Your bloodhound hunts bandits. Show it a wanted poster and it leads you to their camp. Meat heals it. Tap: sit or follow
+kaw.begleiter.truffle_pig.hint=Your truffle pig digs up a truffle under trees every few minutes. Tap: sit or follow
+kaw.begleiter.snow_leopard.hint=Your snow leopard fights at your side and pounces on your foes. Meat heals it. Tap: lie down or follow
+kaw.begleiter.ember_salamander.hint=Your ember salamander walks on lava, and its bite sets foes on fire. It can't stand water. Tap: sit or follow
+kaw.begleiter.mushroomling.hint=Your mushroomling wraps you in healing spores when you are badly wounded. Tap: hide or follow
+kaw.begleiter.mimic.hint=Tap: look inside · Tap while sneaking: it waits as a chest · Gold heals it
+kaw.begleiter.carrier_pigeon.hint=Your carrier pigeon carries mail: tap it holding paper, a book, a map or a bundle and choose who should get it. Tap with an empty hand: sit or follow

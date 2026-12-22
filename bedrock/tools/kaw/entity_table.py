@@ -97,11 +97,11 @@ TABLE = {
              "parts": {"collar": "query.is_tamed"},
              "poses": {"angry": "query.is_angry", "sitting": "query.is_sitting", "tail_angle": "query.is_angry", "head_roll_angle": "query.is_interested",
                        "shake_anim": "query.is_shaking_wetness", "wet_shade": ""}},
-    "fox": {"look_variable": "variable.look", "initialize": ["variable.look = 0;", "variable.chosen = 0;"],
-            "pre_animation": [f"variable.chosen < 1 ? {{ variable.silver = math.random(0, 100) < 8; variable.sand = {DRY}; variable.chosen = 1; }};",
-                              "variable.look = query.variant == 1 ? 1 : (variable.sand ? 2 : (variable.silver ? 3 : 0));"],
-            "poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping", "sitting": "query.is_sitting",
-                      "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
+    "fox": {"poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping",
+                      "sitting": "query.is_sitting || query.property('kingdomsatwar:mode') == 1", "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
+    # Mund der Mimik: 1 offen, 2 kaut; beißt sie zu, klappt der Deckel von selbst auf
+    "mimic": {"poses": {"lid": "query.property('kingdomsatwar:mouth') == 1 || (query.property('kingdomsatwar:mouth') == 2 && math.sin(query.life_time * 1200) > 0) || variable.attack_time > 0"},
+              "seconds": {"lid": 0.12}},
     "panda": {"look_variable": "query.variant", "poses": {"sit": "query.sit_amount > 0", "lie_on_back": "query.lie_amount > 0", "roll": "query.roll_counter > 0", "unhappy": "query.unhappy_counter > 0"}},
     # Bedrock: 0 weiß, 1 Smoking, 2 rot, 3 Siam, 4 britisch, 5 Glückskatze, 6 Perser, 7 Ragdoll, 8 getigert, 9 schwarz, 10 Jellie
     "cat": {"look_variable": "variable.look",

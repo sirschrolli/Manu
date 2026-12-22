@@ -12,7 +12,7 @@ FORMAT = "1.26.50"
 FOLDER = Path(__file__).parent / "minds"
 
 #: Vanilla-Wesen, deren Verhalten wir selbst schreiben, weil ihre Rasse gespeichert werden soll
-OWN_MIND = {"cattle", "pig", "sheep", "chicken", "goat", "donkey", "mule"}
+OWN_MIND = {"cattle", "pig", "sheep", "chicken", "goat", "donkey", "mule", "fox"}
 
 #: Familie nach Klasse (Teil des Klassennamens)
 FAMILIES = [("entity.soldier.SoldierEntity", ["kaw_soldier", "mob"]), ("RealmWarriorEntity", ["kaw_realm", "mob"]), ("BanditEntity", ["kaw_bandit", "monster", "mob"]),
@@ -59,7 +59,7 @@ def merge(base, more):
         elif isinstance(value, dict) and isinstance(base.get(key), dict):
             merge(base[key], value)
         else:
-            base[key] = value
+            base[key] = merge({}, value) if isinstance(value, dict) else value
     return base
 
 

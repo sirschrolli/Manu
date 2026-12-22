@@ -1,0 +1,109 @@
+{
+  "remove": ["minecraft:behavior.panic", "minecraft:behavior.nearest_attackable_target", "minecraft:behavior.random_stroll"],
+  "components": {
+    "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625},
+    "minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"},
+    "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"}
+  },
+  "component_groups": {
+    "kaw:wild": {
+      "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.5},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:porkchop"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_porkchop"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:beef"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_beef"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chicken"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_chicken"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:rabbit"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_rabbit"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:mutton"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_mutton"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:cooked_venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:raw_sausage"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:sausage"}]}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:tame": {
+      "minecraft:health": {"value": 32, "max": 32},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:wanted_poster"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:touch_scent", "target": "self"},
+            "interact_text": "action.interact.kaw.scent",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:porkchop"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_porkchop"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:beef"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_beef"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chicken"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_chicken"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:rabbit"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_rabbit"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:mutton"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_mutton"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:cooked_venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:raw_sausage"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:sausage"}]}, {"test": "actor_health", "subject": "self", "operator": "<", "value": 32}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"none_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:name_tag"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:lead"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chest"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:porkchop"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_porkchop"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:beef"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_beef"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chicken"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_chicken"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:rabbit"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_rabbit"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:mutton"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cooked_mutton"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:cooked_venison"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:raw_sausage"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:sausage"}]}]}, "event": "kaw:touch_command", "target": "self"},
+            "interact_text": "action.interact.kaw.command",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:walk": {"minecraft:movement": {"value": 0.3}, "minecraft:behavior.random_stroll": {"priority": 9, "speed_multiplier": 0.9, "xz_dist": 10, "y_dist": 7, "interval": 120}},
+    "kaw:follow": {
+      "minecraft:behavior.follow_owner": {"priority": 6, "speed_multiplier": 1.0, "start_distance": 10, "stop_distance": 2},
+      "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
+      "minecraft:behavior.owner_hurt_target": {
+        "priority": 2,
+        "entity_types": [
+          {
+            "filters": {"none_of": [{"test": "is_family", "subject": "other", "value": "creeper"}, {"test": "is_family", "subject": "other", "value": "armor_stand"}, {"test": "is_family", "subject": "other", "value": "inanimate"}, {"test": "is_tamed", "subject": "other"}, {"test": "is_family", "subject": "other", "value": "player"}]},
+            "max_dist": 32
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {"priority": 3},
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 4,
+        "must_see": true,
+        "reselect_targets": true,
+        "within_radius": 24,
+        "entity_types": [
+          {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "kaw_bandit"}, {"none_of": [{"test": "has_tag", "subject": "other", "value": "kaw_captive"}]}]},
+            "max_dist": 24
+          }
+        ]
+      }
+    },
+    "kaw:busy": {
+      "minecraft:movement": {"value": 0.3},
+      "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
+      "minecraft:behavior.owner_hurt_target": {
+        "priority": 2,
+        "entity_types": [
+          {
+            "filters": {"none_of": [{"test": "is_family", "subject": "other", "value": "creeper"}, {"test": "is_family", "subject": "other", "value": "armor_stand"}, {"test": "is_family", "subject": "other", "value": "inanimate"}, {"test": "is_tamed", "subject": "other"}, {"test": "is_family", "subject": "other", "value": "player"}]},
+            "max_dist": 32
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {"priority": 3}
+    }
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {
+          "randomize": [
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 0}},
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 1}},
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 2}}
+          ]
+        },
+        {
+          "randomize": [
+            {"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:walk"]}},
+            {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:wild", "kaw:walk"]}}
+          ]
+        }
+      ]
+    },
+    "kaw:touch_scent": {},
+    "kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}},
+    "kaw:foe_lost": {}
+  }
+}
