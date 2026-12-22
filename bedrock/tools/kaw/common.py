@@ -76,6 +76,14 @@ class Context:
                     if m.name.endswith(".json") and not Path(m.name).name.startswith("_")}
 
     @cached_property
+    def drawings(self) -> dict:
+        """Was das Spiel je Wesen und Gestalt zeichnet, dazu die Bewegungen der Angriffe (Schlüssel ohne Namensraum)."""
+        with tarfile.open(BEDROCK / "export/bilder.tar.xz") as tar:
+            found = {Path(m.name).stem: json.load(io.TextIOWrapper(tar.extractfile(m), "utf-8")) for m in tar
+                     if m.name.endswith(".json") and not Path(m.name).name.startswith("_")}
+        return dict(sorted(found.items()))
+
+    @cached_property
     def java_lang(self) -> dict:
         return {code: json.loads(self.source(f"assets/{MOD}/lang/{name}.json").read_text(encoding="utf-8"))
                 for code, name in (("de_DE", "de_de"), ("en_US", "en_us"))}

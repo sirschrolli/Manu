@@ -1,0 +1,240 @@
+"""Was der Umwandler über einzelne Wesen wissen muss und den Aufzeichnungen nicht ansieht: welche Abfrage des Spiels welche Haltung auslöst,
+wer sein Aussehen nach dem Biom wählt, was ein Schalter am Modell zeigt.
+
+Felder je Wesen:
+  look_variable   Formel für die Nummer der Gestalt (sonst die Eigenschaft kingdomsatwar:look)
+  initialize, pre_animation, scale, scripts, description   wie in der Bedrock-Datei
+  poses           Haltung -> Bedingung ("" = weglassen; ohne Eintrag schaltet sie ein Script über die Eigenschaft kingdomsatwar:poses)
+  seconds         Haltung -> Dauer des Übergangs
+  triggers        Geste -> Bedingung, die sie von selbst startet
+  held            Gesten, die am Ende stehen bleiben, solange die Bedingung gilt
+  parts           Teil des Modells -> Bedingung, unter der es zu sehen ist
+  armor           Formel für die Nummer des Panzers (0 = keiner)
+  skip            Haltungen und Gesten, die Bedrock nicht braucht
+  upright         die aufgezeichnete Lage (umgekippt, zitternd, versunken) nicht übernehmen
+  rest_as         eine andere Aufzeichnung als Grundhaltung nehmen (etwa: Fische schwimmen)"""
+
+# ---- Biome: Marken von Bedrock und eigene Biome
+SNOWY = "query.entity_biome_has_any_tags('frozen', 'ice', 'ice_plains')"
+TAIGA = "query.entity_biome_has_any_tags('taiga')"
+DRY = "query.entity_biome_has_any_tags('desert', 'mesa', 'savanna')"
+JUNGLE = "query.entity_biome_has_any_tags('jungle')"
+WET = "query.entity_biome_has_any_tags('swamp', 'mangrove_swamp')"
+DARK = "query.entity_biome_has_any_identifier('minecraft:roofed_forest', 'minecraft:pale_garden')"
+RIVER = "query.entity_biome_has_any_tags('river')"
+SOUL = "query.entity_biome_has_any_identifier('minecraft:soulsand_valley')"
+BASALT = "query.entity_biome_has_any_identifier('minecraft:basalt_deltas')"
+CRIMSON = "query.entity_biome_has_any_identifier('minecraft:crimson_forest')"
+NETHER = "query.entity_biome_has_any_tags('nether')"
+DEEP = "query.position(1) < 40"
+
+
+def chosen(*lines):
+    """Einmal je Wesen (beim ersten Bild) festgelegt: t.r ist eine Zufallszahl von 0 bis 100."""
+    return {"look_variable": "variable.look", "initialize": ["variable.look = 0;", "variable.chosen = 0;"],
+            "pre_animation": ["variable.chosen < 1 ? { t.r = math.random(0, 100); " + " ".join(lines) + " variable.chosen = 1; };"]}
+
+
+def pick(*weights):
+    """Zufall nach Gewichten: pick(60, 25, 15) -> 0, 1 oder 2."""
+    text, total = str(len(weights) - 1), sum(weights)
+    edge = total
+    for i in range(len(weights) - 2, -1, -1):
+        edge -= weights[i + 1]
+        text = f"(t.r < {round(100 * edge / total, 1)} ? {i} : {text})"
+    return f"variable.look = {text};"
+
+
+def case(*pairs):
+    """case((Bedingung, Nummer), …, sonst)"""
+    text = str(pairs[-1])
+    for condition, value in reversed(pairs[:-1]):
+        text = f"({condition} ? {value} : {text})"
+    return f"variable.look = {text};"
+
+
+HUMANOID_SKIP = ["is_crouching", "is_passenger", "is_fall_flying", "crouching", "passenger", "fall_flying", "converting", "shaking"]
+WALKER = {"is_aggressive": "query.has_target", "aggressive": "query.has_target", "converting": "", "drowned": "", "shaking": "", "sheared": ""}
+TARGET = "query.has_target"
+
+TABLE = {
+    # ------------------------------------------------------------------ Hof und Weide
+    "cattle": {"poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
+                         "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
+    "sheep": {"poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
+                        "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
+    "pig": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "", "left_horn": "",
+                      "right_horn": "", "sheared": "", "saddled": ""}},
+    "chicken": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "!query.is_on_ground", "ramming_x_head_rot": "", "jump_completion": "",
+                          "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
+    "goat": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "query.is_ram_attacking || query.is_charging",
+                       "jump_completion": "", "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
+    "hare": {"look_variable": "variable.look",
+             "pre_animation": ["variable.look = query.variant == 1 ? 1 : (query.variant == 3 ? 4 : (query.variant == 4 ? 2 : (query.variant == 5 ? 3 : (query.variant == 99 ? 5 : 0))));"],
+             "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "!query.is_on_ground",
+                       "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}, "seconds": {"jump_completion": 0.12}},
+    # Farbe 0 weiß, 1 creme, 2 Fuchs, 3 braun, 4 schwarz, 5 grau, 6 dunkelbraun; Abzeichen 2 und 3 sind gescheckt
+    "horse": {"look_variable": "variable.look",
+              "pre_animation": ["variable.look = (query.mark_variant == 2 || query.mark_variant == 3) ? 4 : (query.mark_variant == 4 ? 8 : (query.variant == 2 ? 0 : "
+                                "(query.variant == 3 ? 1 : (query.variant == 4 ? 2 : (query.variant == 0 || query.variant == 5 ? 3 : (query.variant == 6 ? 6 : "
+                                "(query.mark_variant == 1 ? 5 : 7)))))));"],
+              "armor": "query.armor_texture_slot(4)",
+              "poses": {"has_chest": "", "mule": "", "armored": "", "ridden": "", "animate_tail": "", "eat": "query.is_grazing", "stand": "query.is_standing", "feeding": ""}},
+    "warhorse": {"armor": "query.property('kingdomsatwar:armor')",
+                 "poses": {"has_chest": "", "mule": "", "armored": "", "ridden": "", "animate_tail": "", "eat": "query.is_grazing", "stand": "query.is_standing", "feeding": ""}},
+    "donkey": {"parts": {"left_chest": "query.is_chested", "right_chest": "query.is_chested"},
+               "poses": {"has_chest": "", "mule": "", "armored": "", "ridden": "", "animate_tail": "", "eat": "query.is_grazing", "stand": "query.is_standing", "feeding": ""}},
+    "mule": {"parts": {"left_chest": "query.is_chested", "right_chest": "query.is_chested"},
+             "poses": {"has_chest": "", "mule": "", "armored": "", "ridden": "", "animate_tail": "", "eat": "query.is_grazing", "stand": "query.is_standing", "feeding": ""}},
+    "zombie_horse": {**chosen(pick(60, 40)), "armor": "query.armor_texture_slot(4)",
+                     "poses": {"has_chest": "", "mule": "", "armored": "", "ridden": "", "animate_tail": "", "eat": "query.is_grazing", "stand": "query.is_standing", "feeding": ""}},
+    "skeleton_horse": {**chosen(pick(70, 30)),
+                       "poses": {"has_chest": "", "mule": "", "armored": "", "ridden": "", "animate_tail": "", "eat": "query.is_grazing", "stand": "query.is_standing", "feeding": ""}},
+    # ------------------------------------------------------------------ Wildtiere
+    "wolf": {"look_variable": "variable.look",
+             "pre_animation": ["variable.look = query.variant == 1 || query.variant == 5 ? 1 : (query.variant == 2 ? 2 : (query.variant == 3 ? 3 : "
+                               "(query.variant == 6 || query.variant == 7 ? 4 : (query.variant == 4 ? 5 : 0))));"],
+             "parts": {"collar": "query.is_tamed"},
+             "poses": {"angry": "query.is_angry", "sitting": "query.is_sitting", "tail_angle": "query.is_angry", "head_roll_angle": "query.is_interested",
+                       "shake_anim": "query.is_shaking_wetness", "wet_shade": ""}},
+    "fox": {"look_variable": "variable.look", "initialize": ["variable.look = 0;", "variable.chosen = 0;"],
+            "pre_animation": [f"variable.chosen < 1 ? {{ variable.silver = math.random(0, 100) < 8; variable.sand = {DRY}; variable.chosen = 1; }};",
+                              "variable.look = query.variant == 1 ? 1 : (variable.sand ? 2 : (variable.silver ? 3 : 0));"],
+            "poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping", "sitting": "query.is_sitting",
+                      "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
+    "panda": {"look_variable": "query.variant", "poses": {"sit": "query.sit_amount > 0", "lie_on_back": "query.lie_amount > 0", "roll": "query.roll_counter > 0", "unhappy": "query.unhappy_counter > 0"}},
+    # Bedrock: 0 weiß, 1 Smoking, 2 rot, 3 Siam, 4 britisch, 5 Glückskatze, 6 Perser, 7 Ragdoll, 8 getigert, 9 schwarz, 10 Jellie
+    "cat": {"look_variable": "variable.look",
+            "pre_animation": ["variable.look = query.variant == 1 ? 6 : (query.variant == 2 ? 1 : (query.variant == 3 ? 2 : (query.variant == 4 ? 3 : (query.variant == 5 ? 4 : "
+                              "(query.variant == 6 || query.variant == 0 ? 5 : (query.variant == 9 ? 7 : (query.variant == 7 ? 5 : 0)))))));"],
+            "parts": {"collar": "query.is_tamed && variable.look != 5", "collar_fluffy": "query.is_tamed && variable.look == 5"},
+            "poses": {"fluffy": "", "lying_on_top_of_sleeping_player": "", "sprinting": "query.is_sprinting", "sitting": "query.is_sitting", "lie_down": "query.is_laying_down",
+                      "lie_down_amount_tail": "", "relax_state_one": ""}},
+    "parrot": {"look_variable": "query.variant", "poses": {"flap_angle": "!query.is_on_ground"}},
+    "bee": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} ? 30 : 75) ? 0 : 1;"),
+            "poses": {"roll": "", "has_stinger": "", "angry": "query.is_angry", "has_nectar": ""}},
+    "bat": {**chosen(f"variable.look = ({JUNGLE} || {WET}) ? (t.r < 20 ? 0 : (t.r < 40 ? 1 : 2)) : (t.r < 50 ? 0 : (t.r < 97 ? 1 : 2));"),
+            "triggers": {"fly": "!query.is_resting", "rest": "query.is_resting"}, "loops": ["fly", "rest"]},
+    "armadillo": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('savanna') ? 40 : 75) ? 0 : 1;"),
+                  "parts": {"cube": "variable.rolled", "body": "!variable.rolled", "head": "!variable.rolled", "tail": "!variable.rolled"},
+                  "extra_pre": ["variable.rolled = query.property('minecraft:armadillo_state') != 'unrolled';"],
+                  "poses": {"hiding_in_shell": ""}, "skip": ["roll_out", "roll_up", "peek"]},
+    "camel": {**chosen(f"variable.look = {DRY} && !query.entity_biome_has_any_tags('desert') ? 1 : 0;"),
+              "poses": {"ridden": "", "jump_cooldown": ""}, "triggers": {"sit_pose": "query.is_sitting", "dash": "query.has_dash_cooldown && !query.is_on_ground"}, "held": ["sit_pose"],
+              "skip": ["sit", "sit_up", "idle"]},
+    "camel_husk": {**chosen(pick(60, 40)), "poses": {"ridden": "", "jump_cooldown": ""},
+                   "triggers": {"sit_pose": "query.is_sitting", "dash": "query.has_dash_cooldown && !query.is_on_ground"}, "held": ["sit_pose"], "skip": ["sit", "sit_up", "idle"]},
+    "llama": {"look_variable": "query.variant", "poses": {"trader_llama": ""}, "armor": "query.armor_texture_slot(1)"},
+    "trader_llama": {"look_variable": "query.variant", "poses": {"trader_llama": ""}, "armor": "query.armor_texture_slot(1)"},
+    # ------------------------------------------------------------------ Untote und Nachtwesen
+    "zombie": {**chosen(pick(60, 25, 15)), "poses": WALKER, "skip": HUMANOID_SKIP},
+    "husk": {**chosen(pick(60, 40)), "poses": WALKER, "skip": HUMANOID_SKIP},
+    "drowned": {**chosen(f"variable.look = t.r < ({RIVER} ? 30 : 65) ? 0 : 1;"), "poses": WALKER, "skip": HUMANOID_SKIP},
+    "zombie_villager": {"look_variable": "math.mod(query.variant * 4 + query.mark_variant, 51)", "poses": WALKER, "skip": HUMANOID_SKIP},
+    "skeleton": {**chosen(pick(60, 20, 20)), "poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
+    "stray": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
+    "bogged": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
+    "parched": {"poses": {**WALKER, "holding_bow": f"{TARGET}"}, "skip": HUMANOID_SKIP},
+    "wither_skeleton": {**chosen(f"variable.look = {SOUL} ? 1 : 0;"), "poses": {**WALKER, "holding_bow": ""}, "skip": HUMANOID_SKIP},
+    "creeper": {**chosen(case((DEEP, 3), (SNOWY, 2), (DRY, 1), (f"{JUNGLE} || {WET}", 4), 0)),
+                "extra_pre": ["variable.schwellen = math.pow(math.clamp(query.swell_amount, 0, 1), 4);",
+                              "variable.beben = 1 + math.sin(query.swell_amount * 5730) * query.swell_amount * 0.01;"],
+                "scripts": {"scaleX": "(1 + variable.schwellen * 0.4) * variable.beben", "scaleZ": "(1 + variable.schwellen * 0.4) * variable.beben",
+                            "scaleY": "(1 + variable.schwellen * 0.1) / variable.beben"},
+                "overlay": {"r": 1, "g": 1, "b": 1, "a": "math.mod(math.round(query.swell_amount * 10), 2) * 0.6"}},
+    "spider": {**chosen(case((SNOWY, 3), (DRY, 1), (f"{JUNGLE} || {WET}", 2), 0)),
+               "poses": {"climb": "query.is_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
+    "cave_spider": {"poses": {"climb": "query.is_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
+    "slime": {**chosen(f"variable.look = {WET} && query.position(1) > 50 ? 0 : 1;"), "squish": True},
+    "magma_cube": {**chosen(f"variable.look = {BASALT} ? 1 : 0;"), "squish": True, "poses": {"squish": ""}},
+    "sulfur_cube": {"squish": True, "upright": True},
+    "witch": {**chosen(f"variable.look = {WET} ? 0 : ({DARK} ? 1 : (t.r < 30 ? 0 : (t.r < 65 ? 1 : 2)));"),
+              "poses": {"holding_potion": "", "drinking": "query.is_using_item || query.is_drinking", "drink": ""}, "skip": HUMANOID_SKIP},
+    "phantom": {**chosen(pick(70, 30)), "rest_as": "phase:flapTime", "poses": {"flap_time": ""}, "no_walk": True},
+    "silverfish": chosen("variable.look = query.position(1) < 0 ? 1 : 0;"),
+    "pillager": {**chosen(case((f"{SNOWY} || {TAIGA}", 2), (DRY, 1), 0)), "poses": {"riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP},
+    "vindicator": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} ? 30 : 65) ? 0 : 1;"), "poses": {"riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP},
+    "evoker": {**chosen(f"variable.look = {DARK} || t.r < 55 ? 0 : 1;"), "poses": {"casting_spell": "query.is_casting", "riding": "query.is_riding", "aggressive": ""}, "skip": HUMANOID_SKIP},
+    "vex": {**chosen(pick(50, 50)), "poses": {"charging": "query.is_charging"}},
+    "ravager": {**chosen(f"variable.look = {DRY} || {SNOWY} ? 1 : 0;"),
+                "poses": {"stunned_ticks_remaining": "query.is_stunned", "attack_ticks_remaining": "query.is_delayed_attacking || variable.attack_time > 0", "roar": "query.is_roaring"},
+                "seconds": {"attack_ticks_remaining": 0.15}},
+    "guardian": {"poses": {"spikes": "!query.is_moving", "tail": "", "attack_time": "", "attack_scale": ""}},
+    "elder_guardian": {"poses": {"spikes": "!query.is_moving", "tail": "", "attack_time": "", "attack_scale": ""}},
+    "breeze": {"triggers": {"shoot": "query.facing_target_to_range_attack", "long_jump": "query.is_jump_goal_jumping", "inhale": ""}, "skip": ["idle", "slide", "slide_back"]},
+    "creaking": {"triggers": {"attack": "variable.attack_time > 0", "invulnerability": "query.hurt_time > 0"}, "skip": ["death"]},
+    "warden": {"triggers": {"roar": "query.is_roaring", "sniff": "query.is_sniffing", "emerge": "query.is_emerging", "digging": "query.is_digging", "attack": "variable.attack_time > 0",
+                            "sonic_boom": "query.is_sonic_boom"}, "held": ["digging"], "poses": {"tendril": "variable.tendril_animation > 0", "heart": ""}},
+    # ------------------------------------------------------------------ Wasser
+    "cod": {**chosen("variable.look = query.entity_biome_has_any_tags('cold', 'frozen') || t.r < 55 ? 0 : 1;"), "upright": True},
+    "salmon": {**chosen(f"variable.look = {RIVER} && t.r > 35 ? 1 : 0;"), "upright": True},
+    "pufferfish": {"upright": True, "poses": {}},
+    "tropical_fish": {"upright": True},
+    "squid": {"poses": {"tentacle_angle": "query.is_moving"}, "seconds": {"tentacle_angle": 0.6}},
+    "glow_squid": {"poses": {"tentacle_angle": "query.is_moving"}, "seconds": {"tentacle_angle": 0.6}},
+    "dolphin": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('cold', 'frozen') ? 55 : 85) ? 0 : 1;"), "poses": {"moving": "query.is_moving"}},
+    "turtle": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('warm') ? 55 : 80) ? 0 : 1;"),
+               "poses": {"on_land": "!query.is_in_water", "laying_egg": "query.is_laying_egg", "has_egg": "query.is_pregnant"}},
+    # Bedrock: 0 rosa, 1 cyan, 2 gold, 3 wild, 4 blau – wie in Java
+    "axolotl": {"look_variable": "query.variant", "rest_as": None, "poses": {"playing_dead": "query.is_playing_dead", "in_water": "query.is_in_water", "on_ground": "query.is_on_ground"},
+                "skip": ["swim", "walk", "walk_under_water", "idle_under_water", "idle_under_water_on_ground", "idle_on_ground", "play_dead"]},
+    "frog": {"look_variable": "query.variant", "poses": {"swimming": "query.is_in_water"},
+             "triggers": {"jump": "query.is_jump_goal_jumping", "croak": "query.is_croaking", "tongue": "query.is_eating_mob"}, "skip": ["swim_idle"],
+             "parts": {"croaking_body": "query.is_croaking"}},
+    # ------------------------------------------------------------------ Golems, Wichtel, Seltenes
+    "iron_golem": {**chosen(case((SNOWY, 2), (f"{JUNGLE} || {WET} || {DARK}", 1), ("query.entity_biome_has_any_tags('beach', 'ocean', 'river')", 3), 0)),
+                   "poses": {"attack_ticks_remaining": "variable.attack_animation_tick > 0"}, "seconds": {"attack_ticks_remaining": 0.15}, "no_layers": True},
+    "snow_golem": chosen("variable.look = math.floor(t.r / 25.01);"),
+    "copper_golem": {"look_variable": "variable.look",
+                     "pre_animation": ["t.o = query.property('minecraft:oxidation_level');", "variable.look = t.o == 'unoxidized' ? 0 : (t.o == 'exposed' ? 1 : (t.o == 'weathered' ? 2 : 3));",
+                                       "variable.truhe = query.property('minecraft:chest_interaction');"],
+                     "triggers": {"interaction_get_item": "variable.truhe == 'take'", "interaction_get_no_item": "variable.truhe == 'take_fail'",
+                                  "interaction_drop_item": "variable.truhe == 'put'", "interaction_drop_no_item": "variable.truhe == 'put_fail'"}, "skip": ["idle"]},
+    "allay": {**chosen(pick(30, 25, 25, 20)), "poses": {"dancing": "query.is_dancing", "spinning": "", "spinning_progress": "", "holding": "query.is_item_equipped"}},
+    "sniffer": {**chosen(case((SNOWY, 2), (DRY, 1), 0)),
+                "triggers": {"digging": "query.is_digging", "sniffing": "query.timer_flag_1", "rising": "query.timer_flag_2", "feeling_happy": "query.timer_flag_3", "scenting": "query.is_searching"}},
+    "happy_ghast": {**chosen(f"variable.look = {DRY} ? (t.r < 45 ? 0 : (t.r < 90 ? 1 : 2)) : (t.r < 55 ? 0 : (t.r < 80 ? 1 : 2));"),
+                    "armor": "query.armor_texture_slot(4)", "poses": {"ridden": "query.has_rider", "leash_holder": ""}},
+    "wandering_trader": {**chosen("variable.look = math.floor(t.r / 33.4);"), "poses": {"feminine": "", "working": "", "ready": "", "rebel": "", "yielded": "", "fade": "", "bob": "", "folded": "", "blessing": ""},
+                         "skip": HUMANOID_SKIP},
+    # ------------------------------------------------------------------ Nether und Ende
+    "piglin": {**chosen(f"variable.look = t.r < 10 ? 2 : ({CRIMSON} ? 0 : 1);"), "upright": True, "poses": {"gorrak": "", "brute": "", "converting": "", "max_crossbow_chage_duration": ""}, "skip": HUMANOID_SKIP},
+    "piglin_brute": {"upright": True, "poses": {"gorrak": "", "brute": "", "converting": "", "max_crossbow_chage_duration": ""}, "skip": HUMANOID_SKIP},
+    "zombified_piglin": {**chosen(f"variable.look = {CRIMSON} ? 0 : 1;"), "poses": {"aggressive": "query.is_angry"}, "skip": HUMANOID_SKIP},
+    "hoglin": {**chosen(f"variable.look = t.r < 8 ? 2 : ({CRIMSON} ? 0 : 1);"), "upright": True},
+    "zoglin": {**chosen(f"variable.look = {CRIMSON} ? 0 : 1;"), "upright": True},
+    "strider": {**chosen(f"variable.look = {SOUL} || t.r < 5 ? 1 : 0;"), "poses": {"suffocating": "!query.is_in_lava", "ridden": ""}},
+    "ghast": {**chosen(f"variable.look = {SOUL} ? 2 : ({BASALT} || t.r < 25 ? 1 : 0);"), "poses": {"charging": "query.is_charging"}},
+    "blaze": chosen(f"variable.look = {SOUL} ? 1 : 0;"),
+    "wither": {"poses": {"invulnerable_ticks": "", "powered": ""}, "extra_pre": []},
+    "enderman": {**chosen(f"variable.look = {NETHER} ? 1 : 0;"), "poses": {"creepy": "query.is_angry"}, "skip": HUMANOID_SKIP},
+    "shulker": {"look_variable": "query.variant", "poses": {"peek": "", "y_head_rot": "", "y_body_rot": ""}},
+    # ------------------------------------------------------------------ Eigene Wesen
+    "wildcat": {"parts": {"collar": "query.is_tamed", "collar_fluffy": "0"}, "poses": {"lynx": "", "sprinting": "query.is_sprinting", "sitting": "query.is_sitting", "lie_down": "",
+                                                                                    "lie_down_amount_tail": "", "relax_state_one": ""}},
+    "bear": {"poses": {"stand_scale": "query.is_standing || variable.attack_time > 0"}},
+    "crypt_king": {"upright": True},
+    "vineling": {"upright": True},
+    "anni_troll": {"upright": True},
+    "village_ghost": {"upright": True},
+}
+
+for _element in ("fire", "ice", "lightning", "nature", "earth", "water"):
+    # gezähmte Drachen wachsen: minecraft:scale je Stufe, der Panzer steht in einer Eigenschaft
+    TABLE[f"{_element}_dragon"] = {"armor": "query.property('kingdomsatwar:armor')", "scale": "1",
+                                   "pre_animation": ["variable.groesse = math.max(query.model_scale, 0.1);"]}
+
+
+def entry(name):
+    """Eintrag eines Wesens mit den Vorgaben, die für alle gelten."""
+    found = dict(TABLE.get(name, {}))
+    found["pre_animation"] = list(found.get("pre_animation", [])) + list(found.pop("extra_pre", []))
+    if found.pop("squish", False):
+        found["pre_animation"] += [
+            "variable.druck = query.previous_squish_value + (query.current_squish_value - query.previous_squish_value) * query.frame_alpha;",
+            "variable.sprung = 1 / (variable.druck / (query.variant * 0.5 + 1) + 1);"]
+        found["scripts"] = {"scaleX": "variable.sprung * query.variant", "scaleY": "query.variant / variable.sprung", "scaleZ": "variable.sprung * query.variant"}
+        found["scale"] = "1"
+    if not found["pre_animation"]:
+        del found["pre_animation"]
+    return found

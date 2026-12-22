@@ -95,7 +95,7 @@ final class BedrockExport {
         steps.add(Step.waitTicks(40));
     }
 
-    private static Path folder(String name) {
+    static Path folder(String name) {
         Path folder = Path.of(System.getProperty("kingdomsatwar.bedrock", "bedrock_export")).resolve(name);
         try {
             Files.createDirectories(folder);
@@ -105,7 +105,7 @@ final class BedrockExport {
         return folder;
     }
 
-    private static void write(Path file, JsonElement json) {
+    static void write(Path file, JsonElement json) {
         try {
             Files.writeString(file, GSON.toJson(json), StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -122,7 +122,7 @@ final class BedrockExport {
         write(out.resolve("items.json"), items(level));
         write(out.resolve("blocks.json"), blocks());
         write(out.resolve("entities.json"), entities(level));
-        write(out.resolve("tabs.json"), tabs());
+        write(out.resolve("tabs.json"), tabs(level));
         KingdomsAtWar.LOGGER.info("[Bedrock] Werte geschrieben nach {}", out);
     }
 
@@ -160,7 +160,9 @@ final class BedrockExport {
         return all;
     }
 
-    private static JsonArray tabs() {
+    private static JsonArray tabs(ServerLevel level) {
+        // (gefüllt werden die Reiter sonst erst, wenn jemand den Kreativ-Bildschirm öffnet)
+        net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
         JsonArray all = new JsonArray();
         for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
             Identifier id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
@@ -280,6 +282,17 @@ final class BedrockExport {
 
     private static JsonObject entities(ServerLevel level) {
         JsonObject all = new JsonObject();
+        // je Lebewesen (auch die von Minecraft) ein Muster: Daran wird geprüft, wen ein Wesen angreift oder flieht
+        List<LivingEntity> samples = new ArrayList<>();
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            try {
+                if (type.create(level, EntitySpawnReason.COMMAND) instanceof LivingEntity living) {
+                    samples.add(living);
+                }
+            } catch (RuntimeException e) {
+                // dann eben ohne dieses
+            }
+        }
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (!id.getNamespace().equals(KingdomsAtWar.MODID)) {
@@ -304,7 +317,16 @@ final class BedrockExport {
                 json.add("interfaces", interfaces(entity.getClass()));
                 json.add("data", fields(entity));
             }
+            json.addProperty("no_gravity", entity != null && entity.isNoGravity());
+            if (net.minecraft.world.entity.SpawnPlacements.hasPlacement(type)) {
+                json.addProperty("placement", placement(net.minecraft.world.entity.SpawnPlacements.getPlacementType(type)));
+                json.addProperty("heightmap", String.valueOf(net.minecraft.world.entity.SpawnPlacements.getHeightmapType(type)));
+            }
             if (entity instanceof LivingEntity living) {
+                json.addProperty("undead", living.typeHolder().is(net.minecraft.tags.EntityTypeTags.UNDEAD));
+                json.addProperty("arthropod", living.typeHolder().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD));
+                json.addProperty("aquatic", living.typeHolder().is(net.minecraft.tags.EntityTypeTags.AQUATIC));
+                json.addProperty("breathes_water", living.canBreatheUnderwater());
                 JsonObject attributes = new JsonObject();
                 @SuppressWarnings("unchecked")
                 AttributeSupplier supplier = DefaultAttributes.hasSupplier(type) ? DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) type) : null;
@@ -323,8 +345,21 @@ final class BedrockExport {
                 json.add("sounds", sounds);
             }
             if (entity instanceof Mob mob) {
-                json.add("goals", goals(mob, "goalSelector"));
-                json.add("targets", goals(mob, "targetSelector"));
+                json.add("goals", goals(mob, "goalSelector", level, samples));
+                json.add("targets", goals(mob, "targetSelector", level, samples));
+                json.addProperty("navigation", mob.getNavigation().getClass().getSimpleName());
+                json.addProperty("move_control", mob.getMoveControl().getClass().getSimpleName());
+                json.addProperty("ambient_interval", mob.getAmbientSoundInterval());
+                json.addProperty("cluster", mob.getMaxSpawnClusterSize());
+                Field xp = find(mob.getClass(), "xpReward");
+                try {
+                    json.addProperty("xp", xp == null ? 0 : xp.getInt(mob));
+                } catch (IllegalAccessException e) {
+                    json.addProperty("xp", 0);
+                }
+                if (mob instanceof net.minecraft.world.entity.animal.Animal animal) {
+                    json.add("food", matching(animal::isFood));
+                }
                 JsonObject hands = new JsonObject();
                 try {
                     mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.ZERO), EntitySpawnReason.COMMAND, null);
@@ -347,7 +382,74 @@ final class BedrockExport {
         return all;
     }
 
-    private static JsonArray goals(Mob mob, String selector) {
+    private static String placement(net.minecraft.world.entity.SpawnPlacementType type) {
+        return type == net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER ? "water"
+                : type == net.minecraft.world.entity.SpawnPlacementTypes.IN_LAVA ? "lava"
+                : type == net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND ? "ground" : "any";
+    }
+
+    /** Alle Gegenstände, die eine Bedingung erfüllen (Futter, Lockmittel). */
+    private static JsonArray matching(java.util.function.Predicate<ItemStack> test) {
+        JsonArray list = new JsonArray();
+        for (Item item : BuiltInRegistries.ITEM) {
+            try {
+                if (test.test(new ItemStack(item))) {
+                    list.add(BuiltInRegistries.ITEM.getKey(item).toString());
+                }
+            } catch (RuntimeException e) {
+                break;
+            }
+        }
+        return list;
+    }
+
+    /** Wen meint ein Ziel (angreifen, fliehen, anschauen)? Die Klasse und alle Muster, die sie und ihre Bedingung erfüllen. */
+    private static void whom(Object goal, JsonObject json, Mob mob, ServerLevel level, List<LivingEntity> samples) {
+        for (String name : new String[] {"targetType", "avoidClass", "lookAtType"}) {
+            Field field = find(goal.getClass(), name);
+            if (field == null) {
+                continue;
+            }
+            try {
+                Class<?> wanted = (Class<?>) field.get(goal);
+                json.addProperty("whom", wanted.getName().replace("io.github.sirschrolli.kingdomsatwar.", "kaw."));
+                if (name.equals("lookAtType")) {
+                    continue;
+                }
+                Field conditions = find(goal.getClass(), name.equals("targetType") ? "targetConditions" : "avoidEntityTargeting");
+                var test = conditions == null ? null : (net.minecraft.world.entity.ai.targeting.TargetingConditions) conditions.get(goal);
+                JsonArray hits = new JsonArray();
+                for (LivingEntity sample : samples) {
+                    if (!wanted.isInstance(sample)) {
+                        continue;
+                    }
+                    try {
+                        sample.setPos(mob.position());
+                        if (test == null || test.copy().ignoreLineOfSight().test(level, mob, sample)) {
+                            hits.add(BuiltInRegistries.ENTITY_TYPE.getKey(sample.getType()).toString());
+                        }
+                    } catch (RuntimeException e) {
+                        // Bedingung braucht mehr als ein Muster
+                    }
+                }
+                json.add("hits", hits);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                json.addProperty("whom_error", String.valueOf(e));
+            }
+        }
+        Field items = goal instanceof net.minecraft.world.entity.ai.goal.TemptGoal ? find(goal.getClass(), "items") : null;
+        if (items != null) {
+            try {
+                @SuppressWarnings("unchecked")
+                var test = (java.util.function.Predicate<ItemStack>) items.get(goal);
+                json.add("items", matching(test));
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                json.addProperty("items_error", String.valueOf(e));
+            }
+        }
+    }
+
+    private static JsonArray goals(Mob mob, String selector, ServerLevel level, List<LivingEntity> samples) {
         JsonArray list = new JsonArray();
         try {
             Field field = Mob.class.getDeclaredField(selector);
@@ -358,6 +460,7 @@ final class BedrockExport {
                 json.addProperty("priority", goal.getPriority());
                 json.add("class", chain(goal.getGoal().getClass(), Object.class));
                 json.add("fields", fields(goal.getGoal()));
+                whom(goal.getGoal(), json, mob, level, samples);
                 list.add(json);
             });
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -541,7 +644,7 @@ final class BedrockExport {
         return json;
     }
 
-    private static void calm(LivingEntityRenderState state) {
+    static void calm(LivingEntityRenderState state) {
         state.ageInTicks = 0.0f;
         state.walkAnimationPos = 0.0f;
         state.walkAnimationSpeed = 0.0f;
@@ -680,7 +783,7 @@ final class BedrockExport {
         }
     }
 
-    private static void set(Field field, Object target, Object value) {
+    static void set(Field field, Object target, Object value) {
         try {
             field.set(target, value);
         } catch (IllegalAccessException e) {
@@ -688,7 +791,7 @@ final class BedrockExport {
         }
     }
 
-    private static Field find(Class<?> type, String name) {
+    static Field find(Class<?> type, String name) {
         for (Class<?> c = type; c != null; c = c.getSuperclass()) {
             try {
                 Field field = c.getDeclaredField(name);
@@ -759,7 +862,7 @@ final class BedrockExport {
     // =====================================================================================
 
     /** Ein Modell mit den Namen seiner Teile. */
-    private static final class Rig {
+    static final class Rig {
         final List<String> names = new ArrayList<>();
         final List<String> parents = new ArrayList<>();
         final List<ModelPart> parts = new ArrayList<>();
@@ -855,12 +958,12 @@ final class BedrockExport {
         }
     }
 
-    private interface Setter {
+    interface Setter {
         void set(int i);
     }
 
     /** Stellt das Modell hin und notiert, welche Werte sich von der Ruhestellung unterscheiden. */
-    private static final class Sampler {
+    static final class Sampler {
         private static final String[] CHANNELS = {"x", "y", "z", "rx", "ry", "rz", "sx", "sy", "sz", "v"};
         private final Rig rig;
         @SuppressWarnings("rawtypes")
@@ -874,12 +977,35 @@ final class BedrockExport {
             this.state = state;
         }
 
+        /** Wie ein Modell gerade steht: je Teil, was von der Ruhestellung abweicht (sonst nichts). */
+        static JsonObject still(Rig rig) {
+            float[] values = read(rig);
+            JsonObject json = new JsonObject();
+            for (int part = 0; part < rig.parts.size(); part++) {
+                JsonObject channels = new JsonObject();
+                for (int c = 0; c < CHANNELS.length; c++) {
+                    float value = values[part * CHANNELS.length + c];
+                    if (Math.abs(value - (c >= 6 ? 1.0f : 0.0f)) > EPSILON) {
+                        channels.add(CHANNELS[c], round(value));
+                    }
+                }
+                if (channels.size() > 0) {
+                    json.add(rig.names.get(part), channels);
+                }
+            }
+            return json;
+        }
+
         @SuppressWarnings("unchecked")
         private float[] sample() {
             this.model.setupAnim(this.state);
-            float[] values = new float[this.rig.parts.size() * CHANNELS.length];
-            for (int i = 0; i < this.rig.parts.size(); i++) {
-                ModelPart p = this.rig.parts.get(i);
+            return read(this.rig);
+        }
+
+        private static float[] read(Rig rig) {
+            float[] values = new float[rig.parts.size() * CHANNELS.length];
+            for (int i = 0; i < rig.parts.size(); i++) {
+                ModelPart p = rig.parts.get(i);
                 PartPose at = p.getInitialPose();
                 int o = i * CHANNELS.length;
                 values[o] = p.x - at.x();
@@ -937,7 +1063,7 @@ final class BedrockExport {
         }
     }
 
-    private static JsonArray numbers(float... values) {
+    static JsonArray numbers(float... values) {
         JsonArray list = new JsonArray();
         for (float value : values) {
             list.add(round(value));
@@ -945,7 +1071,7 @@ final class BedrockExport {
         return list;
     }
 
-    private static JsonPrimitive round(double value) {
+    static JsonPrimitive round(double value) {
         double rounded = Math.round(value * 10000.0) / 10000.0;
         return rounded == Math.rint(rounded) ? new JsonPrimitive((long) rounded) : new JsonPrimitive(rounded);
     }

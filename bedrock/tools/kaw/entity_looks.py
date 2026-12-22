@@ -1,0 +1,839 @@
+"""Aussehen der Wesen: Modell, Bilder, Bewegungen und ihre Steuerung (Ressourcenpaket).
+
+Grundlage sind die Aufzeichnungen aus der Java-Mod: `drawings` sagt, was das Spiel je Gestalt zeichnet (Modell, Bild, Art, Lage, sichtbare
+Teile), `models` und `clips` enthalten die abgetasteten Bewegungen. Leuchtende Stellen (Augen, Risse) kommen ins Hauptbild: Bei
+„entity_emissive_alpha“ heißt eine halbdurchsichtige Bildstelle „leuchtet von selbst“ – das spart dem Handy einen zweiten Durchgang."""
+import math
+import re
+
+import numpy as np
+from PIL import Image
+
+from . import rig
+from .rig import rnd
+
+#: Teile, die in Bedrock so heißen müssen, damit Rüstung und Gegenstände daran hängen
+NAMES = {"right_arm": "rightArm", "left_arm": "leftArm", "right_leg": "rightLeg", "left_leg": "leftLeg"}
+LOOK = "query.property('kingdomsatwar:look')"
+POSES = "query.property('kingdomsatwar:poses')"
+CUTOUT, GLOWING, GLASSY = "entity_alphatest", "entity_emissive_alpha", "entity_alphablend"
+
+
+def bone(name):
+    return NAMES.get(name, name)
+
+
+# ---------------------------------------------------------------------------------------------- Bilder
+
+
+class Pictures:
+    """Holt Bilder der Java-Mod, backt Leuchten hinein und legt jedes nur einmal ab."""
+
+    def __init__(self, ctx):
+        self.ctx, self.done, self.cache = ctx, {}, {}
+
+    def load(self, identifier):
+        if identifier not in self.cache:
+            namespace, path = identifier.split(":", 1)
+            file = self.ctx.source(f"assets/{namespace}/{path}") if namespace == "kingdomsatwar" else None
+            self.cache[identifier] = Image.open(file).convert("RGBA") if file else None
+            if file is None:
+                self.ctx.warn(f"Bild fehlt: {identifier}")
+        return self.cache[identifier]
+
+    @staticmethod
+    def tint(image, tint):
+        if not tint or tint == "ffffffff":
+            return image
+        a, r, g, b = (int(tint[i:i + 2], 16) / 255 for i in (0, 2, 4, 6))
+        return Image.fromarray((np.asarray(image, float) * [r, g, b, a] + 0.5).astype(np.uint8), "RGBA")
+
+    def glassy(self, identifier):
+        """Hat das Bild nennenswert viele halbdurchsichtige Stellen?"""
+        image = self.load(identifier)
+        if image is None:
+            return False
+        alpha = np.asarray(image)[..., 3]
+        some = (alpha > 0).sum()
+        return some > 0 and ((alpha > 20) & (alpha < 235)).sum() > some * 0.02
+
+    def put(self, name, picture):
+        path = f"textures/kaw/entity/{name}"
+        file = self.ctx.rp / (path + ".png")
+        file.parent.mkdir(parents=True, exist_ok=True)
+        picture.save(file)
+        return path
+
+    def plain(self, name, identifier, tint=None):
+        key = (identifier, tint)
+        if key not in self.done:
+            image = self.load(identifier)
+            if image is None:
+                return None
+            image = self.tint(image, tint)
+            self.done[key] = self.put(name, image)
+        return self.done[key]
+
+    def glowing(self, name, base, glow, tint=None, glow_tint=None):
+        """Grundbild und Leuchten in einem: je heller es leuchtet, desto durchsichtiger die Bildstelle (0 = nur Leuchten)."""
+        key = (base, glow, tint, glow_tint)
+        if key not in self.done:
+            under, over = self.load(base), self.load(glow)
+            if under is None:
+                return None
+            if over is None:
+                return self.plain(name, base, tint)
+            under, over = self.tint(under, tint), self.tint(over, glow_tint)
+            if over.size != under.size:
+                size = (max(over.width, under.width), max(over.height, under.height))
+                under, over = under.resize(size, Image.NEAREST), over.resize(size, Image.NEAREST)
+            b, g = np.asarray(under, float), np.asarray(over, float)
+            light = g[..., :3] * (g[..., 3:] / 255)
+            strength = light.max(-1, keepdims=True) / 255
+            strength[strength < 0.05] = 0
+            rgb = np.clip(b[..., :3] * (1 - strength) + np.minimum(b[..., :3] * 0.35 + light, 255) * strength, 0, 255)
+            alpha = np.where(b[..., 3:] > 127, 255, 0) * (1 - strength * 0.97)
+            solid = (b[..., 3:] > 127) | (strength > 0)
+            alpha = np.where(solid, np.maximum(alpha, 3), 0)
+            rgb = np.where(solid, rgb, 0)
+            self.done[key] = self.put(name, Image.fromarray(np.concatenate([rgb, alpha], -1).round().astype(np.uint8), "RGBA"))
+        return self.done[key]
+
+
+# ---------------------------------------------------------------------------------------------- Lage
+
+
+def euler(m):
+    """Winkel (Grad) in der Zählweise von Bedrock zu einer Drehung (siehe vorschau.matrix)."""
+    # matrix(x, y, z) = Rz · Ry · Rx mit umgekehrtem Sinn für x und z
+    sy = -m[2, 0]
+    y = math.asin(max(-1.0, min(1.0, sy)))
+    if abs(sy) < 0.9999:
+        x = math.atan2(-m[2, 1], m[2, 2])
+        z = math.atan2(-m[1, 0], m[0, 0])
+    else:
+        x, z = 0.0, math.atan2(m[0, 1], m[1, 1])
+    return [math.degrees(x), math.degrees(y), math.degrees(z)]
+
+
+def placement(at):
+    """Aus der aufgezeichneten Lage eines Modells: (Maßstab, Drehung 3×3, Versatz in Bildpunkten) gegenüber dem gewöhnlichen Stand."""
+    m = np.array(at, float).reshape(4, 3).T            # Spalten x, y, z, Verschiebung
+    scale = float(np.linalg.norm(m[:, 2]))
+    if scale < 1e-6:
+        return 1.0, np.eye(3), np.zeros(3)
+    turn = m[:, :3] / scale
+    flip = np.diag([-1.0, -1.0, 1.0])
+    # Java-Modell j -> Welt: turn·s·j/16 + t; gewöhnlich: flip·j/16 + (0, 1.501, 0). Bedrock-Modell b = (jx, 24 - jy, jz)
+    r_j = flip @ turn
+    move_j = flip @ (m[:, 3] - np.array([0, 1.501, 0]) * scale) * 16
+    # in Bedrock-Maßen: b' = F(r_j · F⁻¹(b)) mit F(j) = (jx, 24 - jy, jz)
+    f = np.diag([1.0, -1.0, 1.0])
+    r_b = f @ r_j @ f
+    c = np.array([0, 24.0, 0])
+    move_b = c - r_b @ c + f @ move_j / scale
+    return scale, r_b, move_b
+
+
+# ---------------------------------------------------------------------------------------------- Bedingungen
+
+
+def any_of(expression, numbers, total):
+    """Bedingung „die Gestalt ist eine von …“ – kurz geschrieben."""
+    numbers = sorted(numbers)
+    if len(numbers) == total:
+        return "1"
+    if len(numbers) == 1:
+        return f"{expression} == {numbers[0]}"
+    if numbers == list(range(numbers[0], numbers[-1] + 1)):
+        if numbers[0] == 0:
+            return f"{expression} < {numbers[-1] + 1}"
+        if numbers[-1] == total - 1:
+            return f"{expression} >= {numbers[0]}"
+        return f"{expression} >= {numbers[0]} && {expression} <= {numbers[-1]}"
+    if len(numbers) > total / 2:
+        rest = [i for i in range(total) if i not in numbers]
+        if len(rest) == 1:
+            return f"{expression} != {rest[0]}"
+        return "!query.any(" + ", ".join([expression, *map(str, rest)]) + ")"
+    return "query.any(" + ", ".join([expression, *map(str, numbers)]) + ")"
+
+
+def pose_on(bit):
+    return f"math.mod(math.floor({POSES} / {2 ** bit}), 2)" if bit else f"math.mod({POSES}, 2)"
+
+
+# ---------------------------------------------------------------------------------------------- Ein Wesen
+
+
+class Look:
+    #: Felder des Zeichenzustands, die für Bedrock keine Bedeutung haben oder anders gelöst sind
+    IGNORE = set("""isFullyFrozen isInWater isAutoSpinAttack hasRedOverlay isInvisibleToPlayer bedOrientation wornHeadAnimationPos isInvisible isDiscrete
+        displayFireAnimation lightCoords outlineColor pose ticksSinceKineticHitFeedback swimAmount ticksUsingItem isCrouching isFallFlying isVisuallySwimming
+        isPassenger isUsingItem elytraRotX elytraRotY elytraRotZ mainArm rightArmPose leftArmPose useItemHand maxCrossbowChargeDuration breed look variant seed
+        jeb woolColor glow visibility fade alpha tint collarColor capeLean capeFlap rank plume cape quiver""".split())
+
+    def __init__(self, ctx, pictures, name, identifier, table):
+        self.ctx, self.pictures, self.name, self.identifier, self.table = ctx, pictures, name, identifier, table
+        self.moves = (ctx.models.get(name) or {}).get("animations", {})
+        self.shot = ctx.drawings[name]
+        self.clips = self.shot.get("clips", {})
+        self.warnings = []
+        self.textures, self.materials, self.geometries = {}, {}, {}
+        self.controllers, self.animations, self.animate, self.pre, self.initialize = [], {}, [], [], []
+        self.anim_controllers = {}
+        self.poses, self.gestures = {}, {}
+        self.files = {}
+
+    # ------------------------------------------------------------------ Gestalten
+
+    def nodes(self, index):
+        return [n for n in self.shot["drawings"][index] if n["k"] == "model" and "tex" in n]
+
+    def looks(self):
+        """Alle verschiedenen Gestalten: [(Schlüssel, Nummer der Zeichnung)]; die erste ist die gewöhnliche."""
+        found, order = {}, []
+        for entry in self.shot["looks"].get("list", []):
+            if int(entry.get("Rank", "0")) > 2:
+                continue
+            draw = entry["draw"]
+            key = "/".join(str(v).lower() for k, v in entry.items() if k != "draw")
+            if draw not in found:
+                found[draw] = [key]
+                order.append(draw)
+            else:
+                found[draw].append(key)
+        base = self.shot["looks"]["base"]
+        if not order:
+            return [(["basis"], base)]
+        return [(found[d], d) for d in order if self.nodes(d)] or [(["basis"], base)]
+
+    # ------------------------------------------------------------------ Bauen
+
+    def build(self):
+        looks = self.looks()
+        self.look_keys = [keys for keys, _ in looks]
+        drawn = [self.nodes(d) for _, d in looks]
+        if not drawn or not drawn[0]:
+            return False
+        self.look = self.table.get("look_variable") or (LOOK if len(looks) > 1 else "0")
+        self.main = drawn[0][0]["m"]
+        self.rename = {}
+        self.models(drawn)
+        self.pictures_and_layers(drawn)
+        self.extras()
+        self.movements()
+        return True
+
+    # ---- Modell
+
+    def visible(self, node):
+        """Welche Teile dieser Zeichnung zu sehen sind – ein verborgenes Teil verbirgt auch alles, was an ihm hängt."""
+        parts = self.shot["models"][node["m"]]["geometry"]
+        shown = {}
+        for part in parts:
+            v = node.get("parts", {}).get(part["name"], {}).get("v", 1)
+            shown[part["name"]] = shown.get(part.get("parent"), True) and v == 1
+        return shown
+
+    def models(self, drawn):
+        self.size = {}
+        first = drawn[0][0]
+        scales = []
+        for nodes in drawn:
+            scale, turn, move = placement(nodes[0]["at"])
+            scales.append(rnd(scale, 4))
+        scale, turn, move = placement(first["at"])
+        if self.table.get("upright"):
+            turn, move = np.eye(3), np.zeros(3)
+        if first["at"][0] > 0 and abs(first["at"][8] + first["at"][0]) < 1e-3:
+            # (nicht lebende Wesen sind mit Blick nach Süden aufgezeichnet – das ist auch in Bedrock die Grundrichtung)
+            half = np.diag([-1.0, 1.0, -1.0])
+            turn, move = turn @ half, move
+        self.turn, self.move = turn, move
+        self.scales = scales
+        self.scale = scales[0]
+
+    def geometry_of(self, model, suffix, drop=()):
+        """Legt die Geometrie eines aufgezeichneten Modells an und gibt ihre Kennung zurück."""
+        identifier = f"geometry.kaw.{self.name}{suffix}"
+        if identifier in self.files.get("geo", {}):
+            return identifier
+        parts = self.shot["models"][model]["geometry"]
+        image = self.size.get(model, (64, 64))
+        geo, pivots = rig.geometry(identifier, parts, image, rename={p["name"]: bone(p["name"]) for p in parts}, drop=drop)
+        g = geo["minecraft:geometry"][0]
+        self.anchor_hands(g, parts, pivots)
+        self.place(g)
+        self.files.setdefault("geo", {})[identifier] = g
+        return identifier
+
+    def anchor_hands(self, g, parts, pivots):
+        """Wo Waffen und Werkzeug sitzen: dieselbe Stelle am Arm wie beim Spieler."""
+        names = {p["name"] for p in parts}
+        for arm, item, side in (("right_arm", "rightItem", -1), ("left_arm", "leftItem", 1)):
+            if arm in names and item not in names:
+                x, y, z = pivots[arm]
+                g["bones"].append({"name": item, "parent": bone(arm), "pivot": rig.vec(x + side, 24 - y - 7, z + 1)})
+
+    def place(self, g):
+        """Baut Versatz und Drehung der aufgezeichneten Lage in die Wurzel ein."""
+        if np.abs(self.turn - np.eye(3)).max() > 1e-3:
+            shift = self.turn.T @ self.move
+        else:
+            shift = self.move
+        if np.abs(shift).max() > 1e-2:
+            for b in g["bones"]:
+                b["pivot"] = rig.vec(*(np.array(b["pivot"], float) + shift))
+                for c in b.get("cubes", []):
+                    c["origin"] = rig.vec(*(np.array(c["origin"], float) + shift))
+                    if "pivot" in c:
+                        c["pivot"] = rig.vec(*(np.array(c["pivot"], float) + shift))
+        if np.abs(self.turn - np.eye(3)).max() > 1e-3:
+            for b in g["bones"]:
+                if "parent" not in b:
+                    b["parent"] = "lage"
+            g["bones"].insert(0, {"name": "lage", "pivot": [0, 0, 0], "rotation": rig.vec(*euler(self.turn))})
+
+    # ---- Bilder und Schichten
+
+    def pictures_and_layers(self, drawn):
+        total = len(drawn)
+        for nodes in drawn:
+            for n in nodes:
+                image = self.pictures.load(n["tex"])
+                if image is not None:
+                    self.size.setdefault(n["m"], image.size)
+        # Hauptmodell: Bild je Gestalt (mit eingebackenem Leuchten)
+        mains, rest = [], []
+        any_glow = any(len(ns) > 1 and self.is_glow(ns[0], n) for ns in drawn for n in ns[1:])
+        glass = any(n[0]["type"] != "entity_cutout" and self.pictures.glassy(n[0]["tex"]) for n in drawn)
+        for i, nodes in enumerate(drawn):
+            main, others = nodes[0], nodes[1:]
+            glow = next((n for n in others if self.is_glow(main, n)), None)
+            label = self.name if total == 1 else f"{self.name}/{i}"
+            if glow is not None and not glass:
+                others = [n for n in others if n is not glow and not (n["tex"] == glow["tex"] and n["m"] == glow["m"])]
+                mains.append(self.pictures.glowing(label, main["tex"], glow["tex"], main.get("tint"), self.calm_tint(glow)))
+            else:
+                mains.append(self.pictures.plain(label, main["tex"], self.solid_tint(main)))
+            rest.append(others)
+        material = GLASSY if glass else GLOWING if any_glow else CUTOUT
+        if material == GLOWING and any(n.get("type") == "entity_translucent_emissive" for ns in drawn for n in ns[:1]):
+            material = GLASSY
+        used = {}
+        hidden_everywhere = None
+        for i, nodes in enumerate(drawn):
+            shown = self.visible(nodes[0])
+            for part, yes in shown.items():
+                used.setdefault(part, set())
+                if yes:
+                    used[part].add(i)
+        switched = self.switched_parts()
+        drop = {p for p, on in used.items() if not on and p not in switched}
+        geometry = self.geometry_of(self.main, "", drop)
+        others = {n[0]["m"] for n in drawn} - {self.main}
+        self.geometries["default"] = geometry
+        shapes = [self.main] + sorted(others)
+        for j, model in enumerate(shapes[1:], 2):
+            self.geometries[f"form{j}"] = self.geometry_of(model, f"_{j}")
+        self.materials["default"] = material
+        controller = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}
+        if len(set(mains)) > 1:
+            names = []
+            for i, path in enumerate(mains):
+                key = "default" if i == 0 else f"look{i}"
+                self.textures[key] = path or mains[0]
+                names.append(f"Texture.{key}")
+            controller["arrays"] = {"textures": {"Array.look": names}}
+            controller["textures"] = [f"Array.look[{self.look}]"]
+        else:
+            self.textures["default"] = mains[0]
+        if others:
+            order = ["Geometry.default" if n[0]["m"] == self.main else f"Geometry.form{shapes.index(n[0]['m']) + 1}" for n in drawn]
+            controller.setdefault("arrays", {})["geometries"] = {"Array.form": order}
+            controller["geometry"] = f"Array.form[{self.look}]"
+        if drawn[0][0].get("bright") or drawn[0][0]["type"] == "entity_translucent_emissive":
+            controller["ignore_lighting"] = True
+        parts = []
+        for part, on in used.items():
+            if part in drop or part in switched:
+                continue
+            if len(on) < total:
+                parts.append({bone(part): any_of(self.look, on, total)})
+        for part, condition in switched.items():
+            if part in used:
+                parts.append({bone(part): condition})
+        if parts:
+            controller["part_visibility"] = [{"*": True}] + parts
+        self.controllers.append(("", controller, None))
+        self.layers(rest, total)
+
+    @staticmethod
+    def is_glow(main, node):
+        return node["m"] == main["m"] and node.get("type") in ("eyes", "kingdomsatwar_glow")
+
+    @staticmethod
+    def solid_tint(node):
+        """Farbe ohne Durchsichtigkeit (Geister blenden sich im Spiel über die Zeit ein)."""
+        tint = node.get("tint")
+        return "ff" + tint[2:] if tint and tint[2:] != "ffffff" else None
+
+    @staticmethod
+    def calm_tint(node):
+        """Pulsierendes Leuchten ist je nach Augenblick dunkel aufgezeichnet: mindestens drei Viertel hell."""
+        tint = node.get("tint")
+        if not tint:
+            return None
+        rgb = [int(tint[i:i + 2], 16) for i in (2, 4, 6)]
+        top = max(rgb)
+        if top < 1:
+            return "ffbfbfbf"
+        if top < 191:
+            rgb = [min(255, round(c * 191 / top)) for c in rgb]
+        return "ff" + "".join(f"{c:02x}" for c in rgb)
+
+    def layers(self, rest, total):
+        """Was über dem Hauptmodell liegt: zweite Bilder, andere Modelle (Wolle, Hülle, Platten …)."""
+        keys = []
+        for nodes in rest:
+            count = {}
+            for n in nodes:
+                k = (n["m"], n["type"])
+                count[k] = count.get(k, 0) + 1
+                full = (*k, count[k])
+                if full not in keys:
+                    keys.append(full)
+        for number, key in enumerate(keys, 1):
+            per_look = []
+            for nodes in rest:
+                same = [n for n in nodes if (n["m"], n["type"]) == key[:2]]
+                per_look.append(same[key[2] - 1] if len(same) >= key[2] else None)
+            self.layer(f"s{number}", per_look, None)
+
+    def layer(self, label, per_look, condition):
+        nodes = [n for n in per_look if n]
+        kind = nodes[0]["type"]
+        model = nodes[0]["m"]
+        for n in nodes:
+            image = self.pictures.load(n["tex"])
+            if image is not None:
+                self.size.setdefault(model, image.size)
+        self.geometries[label] = self.geometries["default"] if model == self.main else self.geometry_of(model, "_" + label)
+        glow = kind in ("eyes", "kingdomsatwar_glow", "energy_swirl", "entity_translucent_emissive", "breeze_wind") or nodes[0].get("bright")
+        glass = kind not in ("entity_cutout", "armor_cutout_no_cull", "entity_cutout_cull") or self.pictures.glassy(nodes[0]["tex"])
+        self.materials[label] = GLASSY if glass else CUTOUT
+        controller = {"geometry": f"Geometry.{label}", "materials": [{"*": f"Material.{label}"}], "textures": [f"Texture.{label}"]}
+        paths = {}
+        for i, n in enumerate(per_look):
+            if n:
+                name = f"{self.name}_{label}" if len(nodes) == 1 else f"{self.name}_{label}/{i}"
+                paths[i] = self.glow_only(name, n) if kind in ("eyes", "kingdomsatwar_glow") else self.pictures.plain(name, n["tex"], self.solid_tint(n))
+        if len(set(paths.values())) > 1:
+            names = []
+            for i in range(len(per_look)):
+                key = f"{label}_{i}"
+                self.textures[key] = paths.get(i) or next(iter(paths.values()))
+                names.append(f"Texture.{key}")
+            controller["arrays"] = {"textures": {"Array.look": names}}
+            controller["textures"] = [f"Array.look[{self.look}]"]
+        else:
+            self.textures[label] = next(iter(paths.values()))
+        if glow:
+            controller["ignore_lighting"] = True
+        if kind in ("energy_swirl", "breeze_wind"):
+            controller["uv_anim"] = {"offset": ["query.life_time * 0.2", "query.life_time * 0.2" if kind == "energy_swirl" else 0], "scale": [1, 1]}
+        hidden = [{bone(p): False} for p, yes in self.visible(nodes[0]).items() if not yes]
+        if hidden:
+            controller["part_visibility"] = [{"*": True}] + hidden
+        if len(nodes) < len(per_look):
+            looks = any_of(self.look, [i for i, n in enumerate(per_look) if n], len(per_look))
+            condition = looks if condition is None else f"({looks}) && ({condition})"
+        self.controllers.append(("." + label, controller, condition))
+
+    def glow_only(self, name, node):
+        """Leuchten als eigene Schicht (über durchsichtigen Modellen): Helligkeit wird zur Deckkraft."""
+        key = ("nur", node["tex"], node.get("tint"))
+        if key not in self.pictures.done:
+            image = self.pictures.load(node["tex"])
+            if image is None:
+                return None
+            g = np.asarray(self.pictures.tint(image, self.calm_tint(node)), float)
+            light = g[..., :3] * (g[..., 3:] / 255)
+            top = light.max(-1, keepdims=True)
+            rgb = np.where(top > 0, light / np.maximum(top, 1) * 255, 0)
+            self.pictures.done[key] = self.pictures.put(name, Image.fromarray(np.concatenate([rgb, top], -1).round().astype(np.uint8), "RGBA"))
+        return self.pictures.done[key]
+
+    # ---- Schalter, die Teile zeigen oder verbergen
+
+    def switched_parts(self):
+        """Teile, die ein Schalter des Zeichenzustands ein- oder ausblendet (Sattel, Truhen, geschorene Wolle …)."""
+        found = {}
+        for key, condition in self.table.get("parts", {}).items():
+            found[key] = condition
+        return found
+
+    # ---- Sattel, Panzer
+
+    def extras(self):
+        base = {(n["m"], n["tex"]) for n in self.nodes(self.shot["looks"]["base"])}
+        armor = []
+        for key, draw in self.shot["looks"].get("extra", {}).items():
+            slot, _, item = key.partition(":")
+            if not item:
+                continue
+            more = [n for n in self.nodes(draw) if (n["m"], n["tex"]) not in base]
+            if not more:
+                continue
+            if slot == "saddle":
+                self.layer("sattel", [more[0]] * len(self.look_keys), "query.is_saddled")
+            elif slot == "body":
+                armor.append((item, more))
+        condition = self.table.get("armor")
+        if armor and condition:
+            self.armor(armor, condition)
+
+    def armor(self, armor, index):
+        """Panzer: ein Bild je Gegenstand; `index` ist die Formel für die Nummer (0 = keiner)."""
+        layers = max(len(m) for _, m in armor)
+        for j in range(layers):
+            nodes = [m[j] if len(m) > j else None for _, m in armor]
+            label = f"panzer{j + 1}" if layers > 1 else "panzer"
+            first = next(n for n in nodes if n)
+            image = self.pictures.load(first["tex"])
+            if image is None:
+                continue
+            self.size.setdefault(first["m"], image.size)
+            self.geometries[label] = self.geometry_of(first["m"], "_" + label)
+            glow = first["type"] == "eyes"
+            self.materials[label] = GLASSY if glow else CUTOUT
+            names = []
+            for i, n in enumerate(nodes):
+                key = f"{label}_{i + 1}"
+                n = n or first
+                self.textures[key] = self.glow_only(f"{self.name}_{key}", n) if glow else self.pictures.plain(f"{self.name}_{key}", n["tex"], self.solid_tint(n))
+                names.append(f"Texture.{key}")
+            controller = {"geometry": f"Geometry.{label}", "materials": [{"*": f"Material.{label}"}], "arrays": {"textures": {"Array.panzer": names}},
+                          "textures": [f"Array.panzer[{index} - 1]"]}
+            if glow:
+                controller["ignore_lighting"] = True
+            have = [i + 1 for i, n in enumerate(nodes) if n]
+            self.controllers.append(("." + label, controller, f"{index} > 0" if len(have) == len(nodes) else " || ".join(f"{index} == {i}" for i in have)))
+        self.armor_items = [item for item, _ in armor]
+
+    # ------------------------------------------------------------------ Bewegungen
+
+    def add_animation(self, name, bones, **more):
+        if not bones:
+            return False
+        self.files.setdefault("anim", {})[f"animation.kaw.{self.name}.{name}"] = {**more, "bones": {self.bone_name(b): c for b, c in bones.items()}}
+        self.animations[name] = f"animation.kaw.{self.name}.{name}"
+        return True
+
+    @staticmethod
+    def bone_name(name):
+        return bone(name)
+
+    def play(self, name, weight=None):
+        self.animate.append(name if weight is None else {name: weight})
+
+    def eased(self, name, condition, seconds):
+        """Eine Variable, die in `seconds` weich zwischen 0 und 1 wechselt."""
+        variable = f"variable.p_{name}"
+        self.initialize.append(f"{variable} = 0;")
+        self.pre.append(f"{variable} = math.clamp({variable} + (({condition}) ? query.delta_time : -query.delta_time) * {rnd(1 / seconds, 2)}, 0, 1);")
+        return variable
+
+    def movements(self):
+        m = self.moves
+        if "fly" in self.clips:
+            self.dragon()
+            return
+        if "idle" not in m:
+            return
+        rest = m["idle"]
+        if self.table.get("rest_as"):
+            rest = self.clips.get(self.table["rest_as"], rest)
+        self.rest = rest
+        ticks = max((len(v) for part in rest.values() if isinstance(part, dict) for v in part.values() if isinstance(v, list)), default=480)
+        bones, length = rig.idle(rest, ticks)
+        self.add_animation("idle", bones, loop=True, **({"animation_length": length} if length else {}))
+        if bones:
+            self.play("idle")
+        self.walking(rest)
+        look = rig.look(m["look_yaw"], m["look_pitch"], rest)
+        if self.add_animation("look", look, loop=True):
+            self.play("look", self.table.get("look_weight"))
+        if "swing" in m:
+            bones = rig.swing(m["swing"], rest)
+            if self.add_animation("swing", bones, loop=True, animation_length=1, anim_time_update="variable.attack_time"):
+                self.play("swing", "variable.attack_time > 0")
+        self.holding_poses(rest)
+        self.gesture_clips(rest)
+        self.baby()
+
+    def walking(self, rest):
+        m, table = self.moves, self.table
+        if table.get("no_walk"):
+            return
+        bones, cycle = rig.walk(m["walk"], rest)
+        if not bones:
+            return
+        # Stärke: Vergleich mit dem langsamen Gang – meist wächst der Ausschlag mit dem Tempo
+        if self.add_animation("walk", bones, loop=True, animation_length=cycle, anim_time_update=table.get("walk_time", "query.modified_distance_moved")):
+            self.play("walk", table.get("walk_weight", "math.min(query.modified_move_speed, 1)"))
+
+    def holding_poses(self, rest):
+        """Dauernde Haltungen (sitzt, wütend, geduckt …): je Haltung eine Bewegung, deren Stärke weich auf- und abgeht."""
+        bit = 0
+        rules = self.table.get("poses", {})
+        for key, series in {**self.moves, **{k: v for k, v in self.clips.items() if isinstance(v, dict) and k.startswith("on:")}}.items():
+            kind, _, field = key.partition(":")
+            if kind not in ("flag", "value", "on") or field in self.IGNORE or field in self.table.get("skip", ()):
+                continue
+            if kind != "on" and f"on:{field}" in self.clips:
+                continue        # die Fassung mit laufender Zeit ist die bessere
+            name = re.sub(r"(?<!^)(?=[A-Z])", "_", field).lower()
+            name = re.sub(r"^is_|_animation$|_amount$|_factor$", "", name)
+            if kind == "on":
+                moving, length = rig.idle(series, 240)
+                still, _ = rig.idle(rest, 240)
+                bones = self.difference(moving, still)
+                extra = {"animation_length": length} if length else {}
+            else:
+                count = max((len(v) for part in series.values() if isinstance(part, dict) for v in part.values() if isinstance(v, list)), default=1)
+                bones, extra = rig.pose(series, rest, count - 1, count), {}
+            if not bones or name in self.poses:
+                continue
+            condition = rules.get(name)
+            if condition is None:
+                condition = f"{pose_on(bit)}"
+                self.poses[name] = bit
+                bit += 1
+                if bit > 20:
+                    self.warnings.append("mehr als 20 Haltungen")
+                    break
+            elif condition == "":
+                continue
+            if self.add_animation(name, bones, loop=True, **extra):
+                seconds = self.table.get("seconds", {}).get(name, 0.3)
+                self.play(name, self.eased(name, condition, seconds))
+
+    @staticmethod
+    def difference(moving, still):
+        """Bewegung ohne das gewöhnliche Stehen: Formeln und Zahlen werden voneinander abgezogen, der Maßstab bleibt."""
+        out = {}
+        for b in set(moving) | set(still):
+            entry = {}
+            for kind in ("rotation", "position", "scale"):
+                x, y = moving.get(b, {}).get(kind), still.get(b, {}).get(kind)
+                if x == y or x is None and y is None:
+                    continue
+                if isinstance(x, dict) or isinstance(y, dict):
+                    entry[kind] = x if x is not None else [0, 0, 0] if kind != "scale" else [1, 1, 1]
+                    continue
+                if kind == "scale":
+                    if x is not None:
+                        entry[kind] = x
+                    continue
+                x, y = x or [0, 0, 0], y or [0, 0, 0]
+                values = []
+                for a, c in zip(x, y):
+                    if a == c:
+                        values.append(0)
+                    elif c == 0:
+                        values.append(a)
+                    elif isinstance(a, str) or isinstance(c, str):
+                        values.append(f"({a})-({c})")
+                    else:
+                        values.append(rnd(a - c, 3))
+                if any(v != 0 for v in values):
+                    entry[kind] = values
+            if entry:
+                out[b] = entry
+        return out
+
+    # ---- Drachen
+
+    def dragon(self):
+        """Die Drachen sind mit ihren Federn aufgezeichnet. Stehen, Gehen, Galopp, Sitzen, Fliegen, Steigen, Sinken und Gleiten sind ganze
+        Haltungen, deren Anteile zusammen immer eins ergeben; Angriffe und Launen kommen als Unterschied zur Ruhe obendrauf."""
+        c = self.clips
+        tamed = bool(c.get("_tamed"))
+        air = "!query.is_on_ground && !query.is_in_water" if tamed else f"{pose_on(0)}"
+        self.initialize += ["variable.luft = 0;", "variable.sitz = 0;", "variable.gang = 0;", "variable.lauf = 0;", "variable.weg = 0;", "variable.steigt = 0;", "variable.gleitet = 0;",
+                            "variable.neigung = 0;"]
+        ease = lambda v, target, speed: f"variable.{v} = variable.{v} + (({target}) - variable.{v}) * math.min(1, query.delta_time * {speed});"
+        size = self.scales[0]
+        # wie schnell es läuft, in Schrittfolgen: der Weg je Schrittfolge wächst mit der Größe (minecraft:scale steckt schon in ground_speed)
+        self.pre += [ease("luft", air, 5), ease("sitz", "query.is_sitting" if tamed else pose_on(1), 5),
+                     ease("gang", "query.is_on_ground && query.modified_move_speed > 0.03", 8),
+                     ease("lauf", "math.clamp((query.ground_speed - 3.2) / 2, 0, 1)" if tamed else "0", 4),
+                     ease("steigt", "math.clamp(query.vertical_speed / 4, -1, 1)", 3),
+                     ease("gleitet", "query.vertical_speed < -0.6 && query.ground_speed > 4", 2.5),
+                     ease("neigung", "math.clamp(query.vertical_speed * 6, -35, 35)", 3)]
+        ground, fly = "(1 - variable.luft)", "variable.luft"
+        ticks = 240
+
+        def absolute(name, source, weight, time=None, length=None, loop=True):
+            series = c[source]
+            count = max((len(v) for part in series.values() if isinstance(part, dict) for v in part.values() if isinstance(v, list)), default=1)
+            step = 1.0 if length is None else length / max(1, count - 1)
+            moves = rig.tracks(series, count)
+            times = np.arange(count) * (0.05 if length is None else step)
+            if loop and length is None:          # Schleife: das Ende weich in den Anfang führen
+                for e in moves.values():
+                    for kind, v in e.items():
+                        blend = np.linspace(0, 1, 21)[:, None]
+                        v[-21:] = v[-21:] * (1 - blend) + v[0] * blend
+            more = {"animation_length": rnd(times[-1], 4)}
+            if time:
+                more["anim_time_update"] = time
+            if self.add_animation(name, rig.clip(moves, times), loop=True, **more):
+                self.play(name, weight)
+
+        absolute("idle", "idle", f"{ground} * (1 - variable.sitz) * (1 - variable.gang)")
+        if tamed:
+            for name, note, share in (("walk", "_walk", "(1 - variable.lauf)"), ("run", "_run", "variable.lauf")):
+                blocks = c[note]["blocks"]
+                absolute(name, name, f"{ground} * (1 - variable.sitz) * variable.gang * {share}", f"query.anim_time + query.delta_time * query.ground_speed / ({rnd(blocks, 3)} * variable.groesse)", 1.0)
+            absolute("sit", "sit", f"{ground} * variable.sitz")
+        else:
+            absolute("walk", "walk", f"{ground} * variable.gang")
+        beat = 2 * math.pi / 6
+        absolute("fly", "fly", f"{fly} * (1 - variable.gleitet) * (1 - math.abs(variable.steigt))", None, beat)
+        absolute("climb", "climb", f"{fly} * (1 - variable.gleitet) * math.max(variable.steigt, 0)", None, beat)
+        absolute("dive", "dive", f"{fly} * (1 - variable.gleitet) * math.max(-variable.steigt, 0)", None, beat)
+        absolute("glide", "glide", f"{fly} * variable.gleitet")
+        # Blick und Neigung im Flug
+        parts = {p["name"] for p in self.shot["models"][self.main]["geometry"]}
+        neck = sorted(p for p in parts if re.fullmatch(r"neck_?\d*", p))
+        look = {}
+        for n in neck + ["head"]:
+            share = rnd(1 / (len(neck) + 1), 2)
+            look[n] = {"rotation": [f"query.target_x_rotation * {rnd(share * 0.8, 2)}", f"query.target_y_rotation * {share}", 0]}
+        self.add_animation("look", look, loop=True)
+        self.play("look")
+        self.poses.update({"air": 0, "sleep": 1} if not tamed else {})
+        rests = {False: c.get("base", c["idle"]), True: c.get("base_air", c["fly"])}
+        names = {1: "bite", 2: "claw", 3: "tail_sweep", 4: "wing_buffet", 5: "roar", 6: "stomp", 7: "take_off", 8: "land", 9: "breath", 10: "air_breath", 11: "volley", 12: "rain",
+                 13: "ring", 14: "erupt", 15: "special_1", 16: "special_2"}
+        for key, series in c.items():
+            if not isinstance(series, dict) or key in ("idle", "walk", "run", "sit", "fly", "climb", "dive", "glide", "base", "base_air", "_walk", "_run"):
+                continue
+            in_air = key.endswith("_air")
+            plain = key[:-4] if in_air else key
+            if plain.startswith("attack:"):
+                name = names[int(plain[7:])]
+            elif plain.startswith("mood:"):
+                name = "mood_" + plain[5:]
+            else:
+                name = plain.replace(":", "_")
+            bones, seconds = rig.gesture(series, rests[in_air])
+            if bones and self.add_animation(name + ("_air" if in_air else ""), bones, animation_length=seconds,
+                                            **({"loop": "hold_on_last_frame"} if name in ("state_awakening", "state_slumber", "death") else {})):
+                self.gestures[name + ("_air" if in_air else "")] = rnd(seconds * 20, 0)
+
+    # ---- Angriffe und Gesten
+
+    def gesture_clips(self, rest):
+        """Bewegungen mit Anfang und Ende. Die Scripts rufen sie mit play(wesen, "name"); `triggers` startet sie von selbst."""
+        found = {}
+        for source in (self.moves, self.clips):
+            for key, series in source.items():
+                if isinstance(series, dict) and set(series) == {"rest", "run"}:
+                    name = re.sub(r"(?<!^)(?=[A-Z])", "_", key.split(":", 1)[-1] if key.startswith("state:") else key.replace(":", "_")).lower()
+                    name = re.sub(r"_animation(_state)?$|_state$", "", name) or name
+                    bones, seconds = rig.gesture(series["run"], series["rest"])
+                    found[name] = (bones, seconds)
+        for kind in ("attack", "special", "gesture"):
+            still = self.clips.get(f"{kind}:rest")
+            for key, series in self.clips.items():
+                if still is None or not key.startswith(kind + ":") or key.endswith(":rest"):
+                    continue
+                bones, seconds = rig.gesture(series, still)
+                found[f"{kind}_{key.split(':')[1]}"] = (bones, seconds)
+        triggers = self.table.get("triggers", {})
+        for name, (bones, seconds) in found.items():
+            if name in self.table.get("skip", ()):
+                continue
+            label = name if name not in self.animations else f"{name}_2"
+            held = name in self.table.get("held", ())
+            if not self.add_animation(label, bones, **({"loop": "hold_on_last_frame"} if held else {}), animation_length=seconds):
+                continue
+            self.gestures[label] = rnd(seconds * 20, 0)
+            condition = triggers.get(name)
+            if condition is None and name == "attack":
+                condition = "variable.attack_time > 0"
+            if condition:
+                self.trigger(label, condition, held)
+
+    def trigger(self, name, condition, held):
+        controller = f"controller.animation.kaw.{self.name}.{name}"
+        end = f"!({condition})" if held else "query.all_animations_finished"
+        self.anim_controllers[controller] = {"initial_state": "aus", "states": {
+            "aus": {"transitions": [{"an": condition}], "blend_transition": 0.15},
+            "an": {"animations": [name], "transitions": [{"aus": end}], "blend_transition": 0.2}}}
+        self.animations["c_" + name] = controller
+        self.play("c_" + name)
+
+    def baby(self):
+        """Jungtiere: dasselbe Modell halb so groß (minecraft:scale), aber mit großem Kopf."""
+        if "baby" not in self.shot["looks"].get("extra", {}) or self.shot["looks"]["extra"]["baby"] == self.shot["looks"]["base"]:
+            return
+        names = {p["name"] for p in self.shot["models"][self.main]["geometry"]}
+        head = next((n for n in ("head", "head_parts", "neck") if n in names), None)
+        if head and self.add_animation("baby", {head: {"scale": 1.45}}, loop=True):
+            self.play("baby", "query.is_baby")
+
+    # ------------------------------------------------------------------ Schreiben
+
+    def scale_script(self):
+        scales = self.scales
+        if self.table.get("scale"):
+            return self.table["scale"]
+        if len(set(scales)) == 1:
+            return None if abs(scales[0] - 1) < 1e-3 else str(scales[0])
+        text = str(scales[0])
+        for value in sorted(set(scales) - {scales[0]}):
+            text = f"{any_of(self.look, [i for i, s in enumerate(scales) if s == value], len(scales))} ? {value} : ({text})"
+        return text
+
+    def write(self):
+        ctx, name = self.ctx, self.name
+        ctx.write("rp", f"models/entity/{name}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": list(self.files["geo"].values())})
+        if self.files.get("anim"):
+            ctx.write("rp", f"animations/{name}.animation.json", {"format_version": "1.8.0", "animations": self.files["anim"]})
+        if self.anim_controllers:
+            ctx.write("rp", f"animation_controllers/{name}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": self.anim_controllers})
+        controllers, order = {}, []
+        for suffix, controller, condition in self.controllers:
+            key = f"controller.render.kaw.{name}{suffix}"
+            controllers[key] = controller
+            order.append(key if condition is None else {key: condition})
+        ctx.write("rp", f"render_controllers/{name}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": controllers})
+        scripts = {}
+        initialize = self.table.get("initialize", []) + self.initialize
+        pre = self.table.get("pre_animation", []) + self.pre
+        if initialize:
+            scripts["initialize"] = initialize
+        if pre:
+            scripts["pre_animation"] = pre
+        if self.animate:
+            scripts["animate"] = self.animate
+        scale = self.scale_script()
+        if scale:
+            scripts["scale"] = scale
+        scripts.update(self.table.get("scripts", {}))
+        description = {"identifier": self.identifier, "min_engine_version": "1.26.0", "materials": self.materials, "textures": self.textures,
+                       "geometry": self.geometries, **({"animations": self.animations} if self.animations else {}),
+                       **({"scripts": scripts} if scripts else {}), "render_controllers": order}
+        if any(n.endswith("Item") for g in self.files["geo"].values() for n in [b["name"] for b in g["bones"]]):
+            description["enable_attachables"] = True
+        description.update(self.table.get("description", {}))
+        egg = ctx.source(f"assets/kingdomsatwar/textures/item/{name}_spawn_egg.png")
+        if egg:
+            path = ctx.copy_texture(f"item/{name}_spawn_egg", f"item/{name}_spawn_egg")
+            description["spawn_egg"] = {"texture": ctx.item_texture(f"{name}_spawn_egg", path), "texture_index": 0}
+        ctx.write("rp", f"entity/{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": description}})
