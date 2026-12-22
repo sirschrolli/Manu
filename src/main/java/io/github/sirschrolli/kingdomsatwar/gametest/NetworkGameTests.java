@@ -300,7 +300,7 @@ final class NetworkGameTests {
                 return n + 0.25;
             }
             if (c == String.class) {
-                return "Prüfstück " + n + " – Größe";
+                return "Prüfstück " + n + " – ß";     // höchstens 16 Zeichen, so lang darf ein Spielername sein
             }
             if (c == byte[].class) {
                 return new byte[] {(byte) n, 7, 0, -3};
