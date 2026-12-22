@@ -1,6 +1,5 @@
 """Die sieben eigenen Tränke (je normal, lang und stark; zum Trinken, Werfen und Verweilen). Bedrock kennt keine eigenen Trankarten, darum ist
 jeder ein eigener Gegenstand; was er bewirkt, steht in bp/scripts/items/potions.js und core/effects.js."""
-import json
 import re
 
 from PIL import Image
@@ -95,6 +94,27 @@ def picture(shape: str, color: int) -> Image.Image:
     return image
 
 
+#: Das Teilchen der eigenen Wirkungen: ein kleiner Wirbel, der in vier Bildern vergeht (weiß, das Teilchen färbt ihn)
+SWIRL = """
+..WWWW.. ...ww... ........ ........
+.W....W. ..w..w.. ...ww... ........
+W..WW..W .w.ww.w. ...w.w.. ...w....
+W.W..W.W .w.w.w.. ..w..w.. ....w...
+W.W.W..W ..w...w. ...ww... ...w....
+W..W..W. ..w..w.. ........ ........
+.W...W.. ...ww... ........ ........
+..WWW... ........ ........ ........"""
+
+
+def swirl() -> Image.Image:
+    image = Image.new("RGBA", (32, 8))
+    for y, row in enumerate(SWIRL.strip("\n").split("\n")):
+        for x, c in enumerate(row.replace(" ", "")):
+            if c != ".":
+                image.putpixel((x, y), (255, 255, 255, 255 if c == "W" else 200))
+    return image
+
+
 def clock(ticks: int) -> str:
     return f"{ticks // 1200}:{ticks // 20 % 60:02d}"
 
@@ -102,6 +122,9 @@ def clock(ticks: int) -> str:
 def run(ctx, write) -> list:
     """Schreibt die Gegenstände; gibt ihre Namen zurück (für die Gruppe im Kreativ-Inventar)."""
     names, tint = [], colors()
+    particle = ctx.rp / "textures/kaw/particle/effect.png"
+    particle.parent.mkdir(parents=True, exist_ok=True)
+    swirl().save(particle, optimize=True)
     for shape in SHAPES:
         for name, base, ticks, level in kinds():
             item = f"{shape}_{name}"
@@ -147,9 +170,3 @@ def recipes(ctx):
     for name in sorted(known):
         yield mix(f"thrown_{name}", f"{MOD}:potion_{name}", "minecraft:gunpowder", f"{MOD}:splash_potion_{name}")
         yield mix(f"lingering_{name}", f"{MOD}:splash_potion_{name}", "minecraft:dragon_breath", f"{MOD}:lingering_potion_{name}")
-
-
-def script(ctx) -> str:
-    """Farben der eigenen Wirkungen für Partikel."""
-    return "// Erzeugt von tools/kaw/potions.py: Farben der eigenen Wirkungen (rot, grün, blau von 0 bis 1).\nexport const COLORS = " + json.dumps(
-        {name: [round((c >> s & 255) / 255, 3) for s in (16, 8, 0)] for name, c in colors().items()}, separators=(",", ":")) + ";\n"

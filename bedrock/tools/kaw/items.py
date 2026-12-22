@@ -44,7 +44,7 @@ GROUPS = [
 ]
 SLOTS = {"head": ("slot.armor.head", "armor_head"), "chest": ("slot.armor.chest", "armor_torso"), "legs": ("slot.armor.legs", "armor_legs"),
          "feet": ("slot.armor.feet", "armor_feet"), "body": ("slot.armor.body", None)}
-TOOLS = {"pickaxe": "pickaxe", "axe": "hatchet", "shovel": "shovel", "hoe": "hoe"}
+TOOLS = {"pickaxe", "axe", "shovel", "hoe"}
 COMPOST = {"low": 30, "low_medium": 50, "medium": 65, "medium_high": 85, "always_add_one": 100}
 FUEL = {"minecraft:cooking/time_coal": 80, "minecraft:cooking/time_blaze_rod": 120, "minecraft:cooking/time_wood_blocks": 15}
 #: Klassen der Java-Mod, deren Gegenstände man benutzt (auf dem Handy zeigt das Spiel dafür einen Knopf)
@@ -59,7 +59,7 @@ def kind(name: str, item: dict) -> str:
     c, chain = item["components"], " ".join(item["class"])
     if "minecraft:tool" in c:
         rules = " ".join(str(r["blocks"]) for r in c["minecraft:tool"]["rules"])
-        for tool in TOOLS:
+        for tool in ("pickaxe", "axe", "shovel", "hoe"):
             if f"mineable/{tool}" in rules:
                 return f"tool:{tool}"
         return "tool:sword"
@@ -331,7 +331,7 @@ def digger(tool: dict, art: str) -> dict:
     kind_ = art[5:]
     rules = str(tool["rules"])
     speed = next(r["speed"] for r in tool["rules"] if "mineable" in str(r["blocks"]))
-    query = f"q.any_tag('minecraft:is_{TOOLS[kind_]}_item_destructible')"
+    query = f"q.any_tag('minecraft:is_{kind_}_item_destructible')"
     if "incorrect_for_iron_tool" in rules:
         query += " && !q.any_tag('minecraft:diamond_tier_destructible', 'minecraft:netherite_tier_destructible')"
     elif "incorrect_for_diamond_tool" in rules:
@@ -477,7 +477,6 @@ def run(ctx) -> None:
         write(ctx, name, components, places[name])
 
     potions.run(ctx, brew)
-    ctx.write("bp", "scripts/data/effects.js", potions.script(ctx))
     ctx.write("bp", "scripts/data/gear.js", "// Was Waffen und Rüstungen über ihr JSON hinaus können – erzeugt von tools/kaw/items.py, nicht von Hand ändern.\n"
               "export const GEAR = " + json.dumps(items.gear, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + ";\n")
     ctx.report(f"{len(source)} Gegenstände, {len(fish.groups)} Fische für {len(fish.species)} Arten")

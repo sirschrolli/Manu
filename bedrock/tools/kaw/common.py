@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import tarfile
 import tempfile
@@ -254,6 +255,7 @@ class Context:
             text = main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
             main.unlink()
             main.write_text(text, encoding="utf-8")
+        self.fill_gaps()
         self.split_lines()
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
@@ -262,6 +264,19 @@ class Context:
             self.write("rp", f"texts/{code}.lang", "".join(f"{k}={v}\n" for k, v in sorted(texts.items())).replace("\r", ""))
         self.write("rp", "texts/languages.json", ["en_US", "de_DE"])
         (self.out / "hinweise.txt").write_text("\n".join(self.warnings) + "\n", encoding="utf-8")
+
+    def fill_gaps(self) -> None:
+        """Wer nur einzelne Themen baut (--nur), dem fehlen die Tabellen der anderen: Sie sind dann leer, damit die Scripts trotzdem laden."""
+        missing = {}
+        for file in (self.bp / "scripts").rglob("*.js"):
+            for names, path in re.findall(r'import\s*\{([^}]*)\}\s*from\s*"(\.[^"]+)"', file.read_text(encoding="utf-8")):
+                target = (file.parent / path).resolve()
+                if not target.exists() and target != (self.bp / "scripts/data/lines.js").resolve():
+                    missing.setdefault(target, set()).update(n.split(" as ")[0].strip() for n in names.split(",") if n.strip())
+        for target, names in missing.items():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("// Leer: dieses Thema wurde nicht mitgebaut.\n" + "".join(f"export const {n} = [];\n" for n in sorted(names)), encoding="utf-8")
+            self.warn(f"nicht mitgebaut: {target.name}")
 
     def borrow_texts(self, file: Path) -> None:
         """Übernimmt Texte der Java-Mod: je Zeile „präfix.*“, ein einzelner Schlüssel oder „neuer.name = java.schlüssel“ (auch mit * am Ende)."""
