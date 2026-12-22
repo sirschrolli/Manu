@@ -462,6 +462,11 @@ public final class TownManager {
                 && !houseWithin(town, pos, LEFT_BEHIND);
     }
 
+    /** Liegt dieses Gebäude so weit vom Banner, dass von dort niemand hinkommt? */
+    static boolean outlying(Town town, BoundingBox box) {
+        return town.hasBanner() && !touches(box, town.banner(), LEFT_BEHIND);
+    }
+
     /** Waren und Baustoffe, die ein Bürger bei sich trägt, kommen ins Lager; was dort keinen Platz hat, legt er vor sich ab. */
     public static void handOver(ServerLevel level, Town town, CitizenEntity citizen) {
         for (ItemStack stack : unload(citizen)) {

@@ -314,8 +314,9 @@ public final class Upkeep {
     }
 
     /**
-     * Der Baumeister soll ein Gebäude abreißen: Ab jetzt zählt es nicht mehr zur Siedlung. Einen riesigen eigenen Bau reißt niemand ab –
-     * er gehört dann nur nicht mehr dazu.
+     * Der Baumeister soll ein Gebäude abreißen: Ab jetzt zählt es nicht mehr zur Siedlung. Einen riesigen eigenen Bau reißt niemand ab, und
+     * auch zu einem Haus weit draußen geht niemand (das Banner ließ sich früher beliebig weit versetzen) – die gehören dann nur nicht mehr
+     * dazu.
      */
     public static Result demolish(ServerPlayer player, Town town, BlockPos origin) {
         Town.Building building = town.building(origin);
@@ -326,7 +327,7 @@ public final class Upkeep {
         if (town.project(origin) != null) {
             return Result.BUSY;
         }
-        if (large(building)) {
+        if (large(building) || TownManager.outlying(town, building.bounds())) {
             release(level, town, building);
             return Result.RELEASED;
         }

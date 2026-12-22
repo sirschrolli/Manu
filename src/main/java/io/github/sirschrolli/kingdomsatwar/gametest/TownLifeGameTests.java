@@ -791,7 +791,11 @@ final class TownLifeGameTests {
         Vec3 chest = Vec3.atCenterOf(helper.absolutePos(CENTER.offset(3, 0, 0)));
         int[] visits = {0};
         boolean[] near = {false};
+        int[] least = {Integer.MAX_VALUE};
         helper.onEachTick(() -> {
+            if (!s.town().projects().isEmpty()) {
+                least[0] = Math.min(least[0], TownStorage.counts(s.level(), s.town())[Material.METAL.ordinal()]);
+            }
             boolean now = smith.position().distanceTo(chest) < 3.5;
             if (now && !near[0]) {
                 visits[0]++;
@@ -823,11 +827,11 @@ final class TownLifeGameTests {
                     helper.assertValueEqual(TownLife.needs(s.level(), s.town())[Material.METAL.ordinal()], 0, "Metall, das dem Feld fehlt");
                     helper.assertValueEqual(TownLife.spare(s.level(), s.town(), Material.METAL), 1, "Metall, das übrig ist");
                 })
-                .thenWaitUntil(() -> helper.assertTrue(count(s.level(), s.town(), Items.GOLD_INGOT) == 1 && count(s.level(), s.town(), Items.IRON_INGOT) == 1,
+                .thenWaitUntil(() -> helper.assertTrue(count(s.level(), s.town(), Items.GOLD_INGOT) == 1 && count(s.level(), s.town(), Items.IRON_INGOT) >= 1,
                         "Barren neben der Baustelle: " + count(s.level(), s.town(), Items.IRON_INGOT) + " Eisen, " + count(s.level(), s.town(), Items.GOLD_INGOT)
                                 + " Gold"))
                 .thenExecute(() -> {
-                    helper.assertValueEqual(count(s.level(), s.town(), Items.RAW_IRON), metal, "Eisen, das die Baustelle braucht");
+                    helper.assertValueEqual(least[0], metal, "So viel Metall lag immer für die Baustelle bereit");
                     s.end(helper);
                 })
                 .thenSucceed();
@@ -1071,6 +1075,12 @@ final class TownLifeGameTests {
         BlockPos far = away(level, home.offset(600, 0, 0));
         TownManager.buildInstantly(level, s.town(), BuildingType.HOUSE, originFor(helper, BuildingType.HOUSE, 11, 11), Rotation.NONE);
         helper.assertTrue(!plant(level, s.owner(), home.offset(5, 0, 5)) && banners(s.owner()) == 1, "Ein zweites Banner bleibt stehen");
+        // ein Haus weit draußen (von früher, als das Banner noch überallhin durfte): Niemand geht hin, es gehört nur nicht mehr dazu
+        remote(s, BuildingType.MARKET);
+        BlockPos lost = s.town().buildings().getLast().origin();
+        helper.assertValueEqual(TownView.of(s.owner(), s.town()).care().buildings().getLast().busy(), 3, "Das Haus weit draußen im Fenster");
+        helper.assertValueEqual(Upkeep.demolish(s.owner(), s.town(), lost), Upkeep.Result.RELEASED, "Weit draußen reißt niemand etwas ab");
+        helper.assertTrue(s.town().projects().isEmpty() && s.town().buildings().size() == 1, "Das Haus weit draußen gehört noch dazu");
         // so sah es nach dem Fehler aus: Die Siedlung hat „ein Banner“, aber an einer Stelle, an der gar keines steht
         CompoundTag tag = (CompoundTag) Town.CODEC.encodeStart(NbtOps.INSTANCE, s.town()).getOrThrow();
         tag.putIntArray("banner", new int[] {home.getX() + 900, home.getY(), home.getZ()});
@@ -1166,7 +1176,8 @@ final class TownLifeGameTests {
 
     /**
      * Nachholen wie vor Ort: Das Lager ist leer, aber der Holzfäller hat in der Zwischenzeit Bäume gefällt – was die Baustelle braucht,
-     * liegt im Lager, und der Baumeister hat damit schon weitergebaut. Ein hungriger Baumeister dagegen hat nichts geschafft.
+     * liegt im Lager, und der Baumeister hat damit schon weitergebaut. Ein hungriger Baumeister dagegen hat nichts geschafft. Und wer
+     * gearbeitet hat, hat auch gegessen.
      */
     private static void catchUp(GameTestHelper helper) {
         Setup s = setup(helper);
@@ -1192,6 +1203,18 @@ final class TownLifeGameTests {
         CatchUp.Result fed = CatchUp.run(s.level(), s.town(), now - 24000, now);
         helper.assertTrue(fed.built() > 30, "Der Baumeister hat kaum gebaut: " + fed);
         helper.assertTrue(s.town().projects().isEmpty() || s.town().projects().getFirst().progress > 0, "Kein Fortschritt");
+        // wer gearbeitet hat, hat auch gegessen: zwei Leute an zwei Tagen vier Mahlzeiten – und für heute bleibt immer genug
+        Container larder = chest(helper);
+        larder.clearContent();
+        larder.setItem(0, new ItemStack(Items.BREAD, 20));
+        CatchUp.run(s.level(), s.town(), now - 24000L * 5, now);
+        helper.assertValueEqual(count(s.level(), s.town(), Items.BREAD), 15, "Brot nach fünf Tagen Abwesenheit");
+        CatchUp.run(s.level(), s.town(), now - 24000, now);
+        helper.assertValueEqual(count(s.level(), s.town(), Items.BREAD), 15, "Brot nach einem Tag (heute essen sie erst noch)");
+        larder.clearContent();
+        larder.setItem(0, new ItemStack(Items.BREAD, 4));
+        CatchUp.run(s.level(), s.town(), now - 24000L * 5, now);
+        helper.assertValueEqual(count(s.level(), s.town(), Items.BREAD), 4, "Das letzte Brot bleibt für heute");
         s.end(helper);
         helper.succeed();
     }

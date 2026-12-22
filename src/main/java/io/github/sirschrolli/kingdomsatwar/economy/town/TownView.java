@@ -107,7 +107,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
     /**
      * Ein Gebäude der Siedlung (seit 1.0 Beta 18): Art, Name (eigener Plan; beim Burgplan der Baustein als Übersetzungsschlüssel), Stelle,
      * wie viele seiner Blöcke fehlen, wie viele Leute hier wohnen bzw. arbeiten und für wie viele Platz ist; {@code busy}: 1 – wird
-     * ausgebessert, 2 – zu groß, um es auszubessern oder abzureißen.
+     * ausgebessert, 2 – zu groß, um es auszubessern oder abzureißen, 3 – so weit vom Banner, dass niemand hinkommt.
      */
     public record BuildingView(int type, String name, net.minecraft.core.BlockPos origin, int missing, int total, int people, int places, int busy) {
         static final StreamCodec<RegistryFriendlyByteBuf, BuildingView> STREAM_CODEC = StreamCodec.of(BuildingView::write, BuildingView::read);
@@ -151,7 +151,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 }
             }
             return new BuildingView(b.type().ordinal(), name.length() > 128 ? name.substring(0, 128) : name, b.origin(), state.missing(), state.total(),
-                    people, places, town.project(b.origin()) != null ? 1 : Upkeep.large(b) ? 2 : 0);
+                    people, places, town.project(b.origin()) != null ? 1 : Upkeep.large(b) ? 2 : TownManager.outlying(town, b.bounds()) ? 3 : 0);
         }
     }
 

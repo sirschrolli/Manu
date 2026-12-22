@@ -142,6 +142,21 @@ final class TownLifeShowcase {
         steps.add(Step.once(minecraft -> TownScreen.selectBuildPage(0)));
         tab(steps, 3);
         shot(steps, "life_worries_build_well", 9 + 2 + 4 * 60 + 25, 52 + 15 + 20);
+        // dasselbe auf Englisch: Passen die Texte auch dort?
+        language(steps, "en_us");
+        tab(steps, 0);
+        shot(steps, "life_en_overview", -1, -1);
+        shot(steps, "life_en_tip_settlers", 60, 117);
+        shot(steps, "life_en_tip_food", 60, 143);
+        tab(steps, 1);
+        shot(steps, "life_en_hire", -1, -1);
+        tab(steps, 2);
+        shot(steps, "life_en_residents", -1, -1);
+        steps.add(Step.once(minecraft -> TownScreen.selectBuildPage(2)));
+        tab(steps, 3);
+        shot(steps, "life_en_buildings", -1, -1);
+        steps.add(Step.once(minecraft -> TownScreen.selectBuildPage(0)));
+        language(steps, "de_de");
         close(steps);
         // draußen: Bilder über den Köpfen. Das Brot ist alle, der Holzfäller hat keinen Baum, der Händler keinen Stand
         steps.add(Step.server(level -> {
@@ -305,6 +320,15 @@ final class TownLifeShowcase {
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof TownScreen, 100));
         steps.add(Step.once(Showcase::parkMouse));
         tab(steps, 0);
+    }
+
+    /** Stellt die Sprache um (nur die Texte neu laden, nicht alle Ressourcen). */
+    private static void language(Deque<Step> steps, String code) {
+        steps.add(Step.once(minecraft -> {
+            minecraft.getLanguageManager().setSelected(code);
+            minecraft.getLanguageManager().onResourceManagerReload(minecraft.getResourceManager());
+        }));
+        steps.add(Step.waitTicks(5));
     }
 
     private static void close(Deque<Step> steps) {

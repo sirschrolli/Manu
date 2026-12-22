@@ -238,6 +238,7 @@ public final class CatchUp {
         int built = builders.isEmpty() ? 0 : build(level, town, builders,
                 Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.BUILDER_UNTIL) * spirit * BUILD_RATE * builders.size()));
         TownLife.forgetNeeds(town);
+        eat(level, town, (int) present.stream().filter(c -> !c.isHungry()).count(), from, to);
         Result result = new Result(built, harvest, wood, ore);
         if (result.any()) {
             runs++;
@@ -250,6 +251,24 @@ public final class CatchUp {
                     town.name(), to - from, built, harvest, wood, ore);
         }
         return result;
+    }
+
+    /**
+     * Wer gearbeitet hat, hat auch gegessen (seit 1.0 Beta 18 – vorher kam in der Zeit nur Essen dazu): eine Mahlzeit für jeden und jeden
+     * ganzen Tag dazwischen, höchstens für so viele Tage, wie Arbeit nachgeholt wird. Für heute bleibt immer genug übrig: Niemand soll
+     * heimkommen und lauter Hungrige vorfinden.
+     */
+    private static void eat(ServerLevel level, Town town, int eaters, long from, long to) {
+        long days = Math.min(MAX_DAYS, Math.floorDiv(to, 24000L) - Math.floorDiv(from, 24000L) - 1);
+        if (days <= 0 || eaters <= 0) {
+            return;
+        }
+        int meals = TownLife.meal(town) * eaters;
+        // (genommen werden ganze Stücke, das kann etwas mehr sein als verlangt – darum bleibt ein wenig mehr liegen als eine Mahlzeit für alle)
+        int points = (int) Math.min(days * meals, TownFood.pantry(level, town) - meals - 10L);
+        if (points > 0) {
+            TownFood.take(level, town, points);
+        }
     }
 
     // ------------------------------------------------------------------ Baumeister

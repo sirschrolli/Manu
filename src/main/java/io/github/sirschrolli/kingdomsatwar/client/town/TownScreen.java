@@ -2360,10 +2360,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             }
             Component state = b.busy() == 1 ? Component.translatable("gui.kingdomsatwar.town.buildings.busy")
                     : b.busy() == 2 ? Component.literal("–")
-                    : b.total() <= 0 ? Component.translatable("gui.kingdomsatwar.town.buildings.unknown")
+                    : b.busy() == 3 || b.total() <= 0 ? Component.translatable("gui.kingdomsatwar.town.buildings.unknown")
                     : b.damaged() ? Component.translatable("gui.kingdomsatwar.town.buildings.missing", b.missing())
                     : Component.translatable("gui.kingdomsatwar.town.buildings.whole");
-            int color = b.busy() == 1 ? 0xFF8A6A10 : b.busy() == 2 || b.total() <= 0 ? MUTED : b.damaged() ? BAD : GOOD;
+            int color = b.busy() == 1 ? 0xFF8A6A10 : b.busy() > 1 || b.total() <= 0 ? MUTED : b.damaged() ? BAD : GOOD;
             this.fitted(g, state, x + 196, ry + 4, 52, color);
             boolean buttons = this.view.isOwner() && b.busy() != 1;
             if (hover && !(buttons && mouseX >= x + 250)) {
@@ -2374,8 +2374,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 boolean broken = b.busy() == 0 && b.missing() > 0;
                 this.smallButton(g, x + 251, ry + 1, 16, 14, Component.empty(), broken, mouseX, mouseY, () -> this.send(TownActions.REPAIR, 0, place),
                         List.of(Component.translatable("gui.kingdomsatwar.town.buildings.repair").withStyle(ChatFormatting.GOLD),
-                                Component.translatable(broken ? "gui.kingdomsatwar.town.buildings.repair.cost" : "gui.kingdomsatwar.town.upkeep.whole", name)
-                                        .withStyle(ChatFormatting.GRAY)));
+                                Component.translatable(broken ? "gui.kingdomsatwar.town.buildings.repair.cost"
+                                        : b.busy() == 2 ? "gui.kingdomsatwar.town.upkeep.too_large"
+                                        : b.busy() == 3 || b.total() <= 0 ? "gui.kingdomsatwar.town.upkeep.far"
+                                        : "gui.kingdomsatwar.town.upkeep.whole", name).withStyle(ChatFormatting.GRAY)));
                 this.itemScaled(g, new ItemStack(Items.IRON_SHOVEL), x + 254, ry + 3, 0.625f);
                 boolean confirm = b.origin().equals(this.confirmDemolish);
                 this.smallButton(g, x + CONTENT_W - 32, ry + 1, 16, 14, Component.literal(confirm ? "!" : "✘"), true, mouseX, mouseY, () -> {
@@ -2389,6 +2391,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 }, confirm ? List.of(Component.translatable("gui.kingdomsatwar.town.buildings.demolish.confirm", name).withStyle(ChatFormatting.RED))
                         : List.of(Component.translatable("gui.kingdomsatwar.town.buildings.demolish").withStyle(ChatFormatting.GOLD),
                                 Component.translatable(b.busy() == 2 ? "gui.kingdomsatwar.town.buildings.release"
+                                        : b.busy() == 3 ? "gui.kingdomsatwar.town.buildings.release.far"
                                         : "gui.kingdomsatwar.town.kind.demolish.hint").withStyle(ChatFormatting.GRAY),
                                 Component.translatable("gui.kingdomsatwar.town.buildings.demolish.people").withStyle(ChatFormatting.GRAY)));
             }

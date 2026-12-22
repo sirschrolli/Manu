@@ -252,6 +252,8 @@ final class TownLifeLang {
                 "Wer hier wohnt oder arbeitet, muss sich etwas Neues suchen.");
         t.add("gui.kingdomsatwar.town.buildings.release", "Too big to tear down: it would just no longer belong to the settlement.",
                 "Zu groß zum Abreißen: Es gehört dann nur nicht mehr zur Siedlung.");
+        t.add("gui.kingdomsatwar.town.buildings.release.far", "Too far away for your builders: it would just no longer belong to the settlement.",
+                "Zu weit weg für deine Baumeister: Es gehört dann nur nicht mehr zur Siedlung.");
     }
 
     /** Übersicht: Stufe, Zuzug, Küche, Werkzeug, Stimmung. */

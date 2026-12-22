@@ -79,14 +79,15 @@ final class CitizenGoals {
         /** Das Bett (Kopfende) oder – ohne Bett – ein Platz am Lagerfeuer beim Banner. */
         private @Nullable BlockPos target() {
             BlockPos bed = this.citizen.getBed();
-            if (bed != null) {
+            // (steht sein Haus gerade nicht in der geladenen Welt, lädt er sie nicht deswegen nach, sondern bleibt beim Banner)
+            if (bed != null && this.citizen.level().isLoaded(bed)) {
                 BlockState state = this.citizen.level().getBlockState(bed);
                 if (state.getBlock() instanceof BedBlock) {
                     return bed;
                 }
             }
             Town town = this.citizen.town();
-            return town != null && town.hasBanner() ? town.banner() : null;
+            return town != null && town.hasBanner() && this.citizen.level().isLoaded(town.banner()) ? town.banner() : null;
         }
 
         @Override
