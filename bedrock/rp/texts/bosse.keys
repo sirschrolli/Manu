@@ -1,0 +1,9 @@
+# Texte der Java-Mod für die Bosse (Namen, Titel, Ansagen, Zorn, Himmelswacht, Nester, Kampfwelten)
+boss.kingdomsatwar.*
+miniboss.kingdomsatwar.*
+lair.kingdomsatwar.*
+fury.kingdomsatwar.*
+message.kingdomsatwar.party.*
+message.kingdomsatwar.sky_ward.*
+message.kingdomsatwar.arena.*
+message.kingdomsatwar.boss_arena.*

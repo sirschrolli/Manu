@@ -7,6 +7,7 @@ import { hand } from "../../core/coins.js";
 import { playerBook } from "../../core/store.js";
 import { t, tell } from "../../core/text.js";
 import { report } from "../../core/time.js";
+import { leave } from "./keep.js";
 import { near, owner } from "./party.js";
 import { groundY } from "./space.js";
 
@@ -40,11 +41,7 @@ export function refuge(boss, players = near(boss)) {
 
 function drop(dimension, stack, at) {
   const a = Math.random() * Math.PI * 2, r = Math.random() * 1.2;
-  try {
-    dimension.spawnItem(stack, { x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r }).clearVelocity();
-  } catch (error) {
-    report("Beute ablegen", error);
-  }
+  leave(dimension, stack, { x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r });
 }
 
 /** Gibt allen ihren Lohn und nennt die Spieler, die gewonnen haben. */

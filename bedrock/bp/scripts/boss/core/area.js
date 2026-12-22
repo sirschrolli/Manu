@@ -1,0 +1,57 @@
+// Gegenden laden, in denen niemand steht (Kampfwelten werden gebaut, ehe die Kämpfer dort sind; Beute kommt heim, ehe es die Sieger tun).
+import { system, world } from "@minecraft/server";
+import { report } from "../../core/time.js";
+
+const NAME = "kaw_kampf_";
+let count = 0;
+
+/** Lädt den Umkreis (Blöcke) um `at`, ruft `work` und gibt ihn danach wieder frei. Ist kein Platz für weitere Gebiete, wartet er. */
+export async function withArea(dimension, at, radius, work) {
+  const manager = world.tickingAreaManager, id = `${NAME}${++count}`;
+  const options = { dimension, from: { x: at.x - radius, y: 0, z: at.z - radius }, to: { x: at.x + radius, y: 0, z: at.z + radius } };
+  for (let i = 0; i < 60 && !manager.hasCapacity(options); i++) await system.waitTicks(20);
+  await manager.createTickingArea(id, options);
+  try {
+    for (let i = 0; i < 100 && !ready(dimension, at, radius); i++) await system.waitTicks(2);
+    return await work();
+  } finally {
+    try {
+      manager.removeTickingArea(id);
+    } catch (error) {
+      report("Ladebereich", error);
+    }
+  }
+}
+
+function ready(dimension, at, radius) {
+  const y = Math.max(dimension.heightRange.min, Math.min(dimension.heightRange.max - 1, at.y));
+  try {
+    for (let x = at.x - radius; x < at.x + radius + 16; x += 16) {
+      for (let z = at.z - radius; z < at.z + radius + 16; z += 16) {
+        if (!dimension.getBlock({ x: Math.min(x, at.x + radius), y, z: Math.min(z, at.z + radius) })) return false;
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Führt einen Generator über mehrere Ticks aus und wartet auf sein Ende. */
+export const work = (generator, name = "Arbeit") => new Promise(done => {
+  system.runJob((function* () {
+    try {
+      done(yield* generator);
+    } catch (error) {
+      report(name, error);
+      done(undefined);
+    }
+  })());
+});
+
+// was ein Absturz hinterließ
+world.afterEvents.worldLoad.subscribe(() => {
+  for (const area of world.tickingAreaManager.getAllTickingAreas()) {
+    if (area.identifier.startsWith(NAME)) world.tickingAreaManager.removeTickingArea(area);
+  }
+});

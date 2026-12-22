@@ -1,6 +1,6 @@
 // Ein Boss im Kampf: Zustand, Phasen, Ziel, Angriffe, Bewegung. Das Wesen selbst hat keinen eigenen Verstand (tools/kaw/bosses.py) – hier wird es
 // jeden Tick bewegt, gedreht und zum Angriff gebracht. Angelegt wird ein Boss mit defineBoss (define.js); wie, steht in boss/README.md.
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { BODIES } from "../../data/bosses.js";
 import { CLIPS } from "../../data/looks.js";
 import { pose, short } from "../../core/body.js";
@@ -11,13 +11,15 @@ import { actionbar, join, t, title } from "../../core/text.js";
 import { report } from "../../core/time.js";
 import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
 import { hideBar, showBar, updateBar } from "./bar.js";
-import { Foes, fighter, height, isPlayer, middle, push } from "./foes.js";
+import { Foes, fighter, impulse, isPlayer, middle, push } from "./foes.js";
 import { Fury } from "./fury.js";
 import { blast, burst, chatColor, COLORS, ring, shake, sound } from "./fx.js";
+import { HOMING } from "./home.js";
+import { MOTION } from "./motion.js";
 import { rescale } from "./party.js";
 import { reward } from "./reward.js";
 import { SkyWard } from "./sky.js";
-import { approach, bodyPoint, clear, forward, groundY, onGround, spin, toward, turn, unit, wrap, yawOf } from "./space.js";
+import { bodyPoint, clear, forward, onGround, wrap, yawOf } from "./space.js";
 
 const KEY = "kaw:boss";
 const lerp = (f, a, b) => a + (b - a) * clamp(f, 0, 1);
@@ -29,6 +31,7 @@ export class Boss {
     this.def = def;
     this.id = def.id;
     this.name = short(entity);
+    this.bar = def.bar ?? this.name;
     this.body = { ...EMPTY, ...BODIES[this.name] };
     this.color = def.color ?? COLORS[def.element] ?? 0xffffff;
     this.age = 0;
@@ -62,6 +65,9 @@ export class Boss {
     this.jobs = [];
     this.lastHurt = -1000;
     this.stage = 0;
+    this.shielded = false;
+    this.shieldLeft = 0;
+    this.dazed = 0;
     this.act = 0;
     this.data = {};
     if (def.fury) this.fury = new Fury(this, def.fury);
@@ -184,8 +190,38 @@ export class Boss {
     if (done) this.data.hits = (this.data.hits ?? 0) + 1;
     return done;
   }
+  /**
+   * Trifft alle aus der Liste: `damage`, `push` [weg, hoch] von `from`, `afflict(gegner, boss)` für Brand, Gift … Mit `once` (Set) jeden nur einmal.
+   */
+  hit(foes, { damage = 0, push: [away, up] = [0, 0], from = this.pos, afflict, once, cause } = {}) {
+    let n = 0;
+    for (const e of foes) {
+      if (once?.has(e.id)) continue;
+      once?.add(e.id);
+      if (damage) this.hurt(e, damage, cause);
+      if (away || up) this.push(e, from, away, up);
+      afflict?.(e, this);
+      n++;
+    }
+    return n;
+  }
   push(target, from = this.pos, strength = 1, up = 0.35) {
     push(target, from, strength, up);
+  }
+  /** Wirft ihn in eine Richtung (Blöcke je Tick). */
+  fling(target, v) {
+    impulse(target, v);
+  }
+  /** Nichts dringt mehr durch: `{ left: Schaden, der ihn zerbricht }`, ohne: fort mit dem Schild. Siehe `ward` und `raise` (bricks/magic.js). */
+  shield(state) {
+    this.shielded = !!state;
+    if (state) this.shieldLeft = state.left ?? Infinity;
+    updateBar(this);
+  }
+  /** So viele Ticks steht er benommen da und tut nichts. */
+  stun(ticks) {
+    if (this.attack) this.endAttack();
+    this.dazed = Math.max(this.dazed, ticks);
   }
   sound(id, volume = 2, pitch = 1, at = this.pos) {
     sound(this.dimension, id, at, volume, pitch);
@@ -198,7 +234,7 @@ export class Boss {
     shake(this.dimension, this.pos, radius, strength, ticks);
   }
   heal(amount) {
-    if (this.valid) heal(this.entity, amount);
+    if (this.valid) heal(this.entity, amount, { plain: true });
   }
   /** Meldung über der Schnellleiste aller, die dabei sind. */
   announce(...text) {
@@ -233,149 +269,6 @@ export class Boss {
     pose(this.entity, name, on);
   }
 
-  // ------------------------------------------------------------------------------------------------------------ Bewegung
-  /** ground: Schwerkraft und Stufen; air, water: frei schwebend; ghost: durch Blöcke hindurch. */
-  setMode(mode) {
-    if (this.mode === mode && this.modeSet) return;
-    this.modeSet = true;
-    this.mode = mode;
-    this.modeTicks = 0;
-    this.fall = 0;
-    this.entity.triggerEvent(mode === "ground" ? "kaw:boden" : mode === "ghost" ? "kaw:geist" : "kaw:luft");
-    if (this.def.flies) this.pose("air", mode === "air");
-    this.facing = undefined;
-  }
-  /** Setzt ihn sofort an einen Ort. */
-  place(at, yaw = this.yaw) {
-    this.yaw = yaw;
-    this.entity.teleport(at, { rotation: { x: 0, y: yaw } });
-    this.pos = { x: at.x, y: at.y, z: at.z };
-    this.vel = { x: 0, y: 0, z: 0 };
-    this.fall = 0;
-  }
-  turnTo(point, step = 6) {
-    const d = { x: point.x - this.pos.x, z: point.z - this.pos.z };
-    if (d.x * d.x + d.z * d.z > 1e-3) this.yaw = turn(this.yaw, yawOf(d), step);
-  }
-  /** Kopf (und Hals) zum Ziel, höchstens 70 Grad zur Seite. */
-  lookAt(target) {
-    const from = this.mouth, to = middle(target, 0.85);
-    const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
-    this.head = turn(this.head, this.yaw + clamp(wrap(yawOf(d) - this.yaw), -70, 70), 8);
-    this.pitch = approach(this.pitch, clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180 / Math.PI, -50, 60), 5);
-  }
-  stop() {
-    const f = this.mode === "air" ? 0.8 : 0.5;
-    this.vel = { x: this.vel.x * f, y: this.mode === "ground" ? 0 : this.vel.y * f, z: this.vel.z * f };
-  }
-  /** Geht in Blickrichtung, `speed` in Blöcken je Tick. */
-  walk(speed) {
-    const d = this.forward;
-    this.vel = { x: d.x * speed, y: 0, z: d.z * speed };
-  }
-  jump(up = 0.5) {
-    this.fall = up;
-    this.jumping = true;
-  }
-  /** Schwebt weich auf einen Punkt zu (Blöcke je Tick) und blickt in Flugrichtung. */
-  flyTo(point, speed, accel = 0.08, { floor = 3, turnRate = 5 } = {}) {
-    const d = { x: point.x - this.pos.x, y: point.y - this.pos.y, z: point.z - this.pos.z }, l = Math.hypot(d.x, d.y, d.z);
-    if (l < 0.01) return;
-    const f = Math.min(speed, l * 0.2) / l;
-    const v = this.vel;
-    v.x += (d.x * f - v.x) * accel;
-    v.y += (d.y * f - v.y) * accel;
-    v.z += (d.z * f - v.z) * accel;
-    if (floor && this.age % 2 === 0) {
-      const g = groundY(this.dimension, this.pos, 1, 12);
-      this.low = g !== undefined && this.pos.y < g + floor;
-    }
-    if (floor && this.low) v.y = Math.max(v.y, 0.25);
-    if (v.x * v.x + v.z * v.z > 0.01 && turnRate) this.turnTo({ x: this.pos.x + v.x, y: 0, z: this.pos.z + v.z }, turnRate);
-  }
-  circle(center, radius, up, speed) {
-    speed *= this.speed;
-    this.circleAngle += speed / radius;
-    const at = { x: center.x + Math.cos(this.circleAngle) * radius, y: center.y, z: center.z + Math.sin(this.circleAngle) * radius };
-    const g = groundY(this.dimension, { x: at.x, y: center.y + 8, z: at.z }, 6, 30);
-    this.flyTo({ x: at.x, y: Math.max(center.y, g ?? center.y) + up, z: at.z }, speed);
-  }
-
-  /** Am Boden auf das Ziel zu, Hindernisse umgehend; `stopAt`: so nah genügt es. `speed` in Blöcken je Tick. */
-  chase(target, { stopAt = 1.5 + this.body.width * 0.5, speed = 0.2, turnRate = 9, angle = 60 } = {}) {
-    const to = target.location ?? target, d = flat(to, this.pos);
-    if (this.detour && (--this.detour.ticks <= 0 || flat(this.detour.at, this.pos) < 1)) this.detour = undefined;
-    const goal = this.detour?.at ?? to;
-    this.turnTo(goal, turnRate * (1 + 0.5 * this.rage));
-    if ((d > stopAt || this.detour) && this.angleTo(goal) < angle) {
-      this.walk(speed * this.speed);
-      this.progress(to);
-    } else {
-      this.stop();
-      this.blocked = 0;
-      this.walkedFrom = undefined;
-    }
-    return d;
-  }
-  /** Kommt er nicht voran, sucht er einen Weg herum, springt oder fliegt. */
-  progress(to) {
-    if (this.age % 10) return;
-    if (this.walkedFrom && flat(this.walkedFrom, this.pos) < 0.6) {
-      this.blocked += 10;
-      if (!this.def.flies || this.blocked >= 20) this.way(to);
-      if (this.blocked >= 20 && this.entity.isOnGround && !this.def.flies) this.jump(0.52);
-    } else this.blocked = 0;
-    this.walkedFrom = this.pos;
-  }
-  way(to) {
-    const from = { x: this.pos.x, y: this.pos.y + this.body.step + 0.4, z: this.pos.z };
-    const dir = toward(this.pos, to, this.forward);
-    const far = this.body.width + 5;
-    for (const a of [0.6, -0.6, 1.1, -1.1, 1.7, -1.7, 2.4, -2.4]) {
-      const d = spin(dir, a);
-      const at = { x: from.x + d.x * far, y: from.y, z: from.z + d.z * far };
-      if (clear(this.dimension, from, at) && groundY(this.dimension, at, 1, 5) !== undefined) {
-        this.detour = { at, ticks: 30 };
-        return;
-      }
-    }
-  }
-
-  move() {
-    const e = this.entity, v = this.vel;
-    if (this.mode === "ground") {
-      const moving = Math.abs(v.x) + Math.abs(v.z) > 1e-3;
-      if (moving || this.jumping || this.fall) {
-        this.fall = this.jumping ? this.fall : e.isOnGround ? 0 : (this.fall - 0.08) * 0.98;
-        this.jumping = false;
-        e.clearVelocity();
-        e.applyImpulse({ x: v.x, y: this.fall, z: v.z });
-      }
-    } else {
-      e.clearVelocity();
-      if (Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) > 1e-4) e.applyImpulse(v);
-    }
-    if (this.pitch !== this.sentPitch || this.yaw !== this.sentYaw || this.pitch) {
-      e.setRotation({ x: this.pitch, y: this.yaw });
-      [this.sentPitch, this.sentYaw] = [this.pitch, this.yaw];
-    }
-    if (this.age % 3 === 0) {
-      const neck = clamp(wrap(this.head - this.yaw), -75, 75);
-      if (Math.abs(neck - (this.sentNeck ?? 0)) > 3) {
-        this.sentNeck = neck;
-        e.setProperty("kingdomsatwar:neck", neck);
-      }
-      if (this.body.zones) {
-        const step = ((Math.round(this.yaw / 45) % 8) + 8) % 8;
-        const name = `kaw:dreh_${step}${this.flying && this.body.zones.some(z => z.air) ? "_luft" : ""}`;
-        if (name !== this.facing) {
-          this.facing = name;
-          e.triggerEvent(name);
-        }
-      }
-    }
-  }
-
   // ------------------------------------------------------------------------------------------------------------ Zustände
   setState(state) {
     this.state = state;
@@ -407,6 +300,7 @@ export class Boss {
   }
   begin() {
     this.rest();
+    if (this.state === "awakening") this.health.resetToMaxValue();
     this.setState("fight");
     this.idle = 20;
     this.modeTicks = 0;
@@ -433,7 +327,10 @@ export class Boss {
       case "sleep": this.sleeps(); break;
       case "awakening":
         this.call("awaken", "tick", this.stateTicks);
-        if (this.valid && this.state === "awakening" && this.stateTicks >= (this.def.awaken?.ticks ?? 0)) this.begin();
+        if (!this.valid || this.state !== "awakening") break;
+        if (this.stateTicks >= (this.def.awaken?.ticks ?? 0)) this.begin();
+        // dabei füllt sich seine Leiste
+        else if (this.stateTicks % 4 === 0) this.health.setCurrentValue(Math.max(1, this.health.effectiveMax * this.stateTicks / this.def.awaken.ticks));
         break;
       case "fight": this.fights(); break;
       case "returning": this.returns(); break;
@@ -522,6 +419,12 @@ export class Boss {
     }
     this.lonely = 0;
     if (this.home && this.def.leash && flat(this.pos, this.home) > this.def.leash) return this.giveUp();
+    if (this.dazed > 0) {
+      this.dazed--;
+      this.stop();
+      if (this.dazed % 10 === 0) ring(this.dimension, "star", this.point(0, this.body.height + 0.3, 0), 0.8, { n: 6, spin: 240, ticks: 10, size: 0.22, color: 0xffe08a });
+      return;
+    }
     this.lookAt(target);
     if (this.attack) {
       const attack = this.attack;
@@ -543,8 +446,8 @@ export class Boss {
   moves(target) {
     if (this.flying) return this.circle(target.location, this.def.flies?.radius ?? 26, this.def.flies?.height ?? 18, this.def.flies?.speed ?? 0.65);
     const d = flat(target.location, this.pos);
-    const pace = this.def.stride ?? 2.16 * this.body.speed * this.body.speed;
-    this.chase(target, { stopAt: this.def.stopAt ?? 1.2 + this.body.width * 0.5, speed: typeof pace === "function" ? pace(this, d) : pace, turnRate: this.def.turnRate ?? 9 });
+    const value = v => (typeof v === "function" ? v(this, d) : v);
+    this.chase(target, { stopAt: value(this.def.stopAt) ?? 1.2 + this.body.width * 0.5, speed: value(this.def.stride) ?? 2.16 * this.body.speed * this.body.speed, turnRate: this.def.turnRate ?? 9 });
   }
 
   phases() {
@@ -663,6 +566,7 @@ export class Boss {
     this.t = 0;
     this.carry = 0;
     this.pace = attack.steady ? 1 : this.tempo;
+    this.data.lunge = attack.lunge ?? 0;
     if (attack.clip) this.gesture(attack.clip, this.pace);
     try {
       attack.start?.(this, target, this.run);
@@ -687,6 +591,7 @@ export class Boss {
     const attack = this.attack;
     this.attack = undefined;
     if (!attack) return;
+    this.data.lunge = 0;
     this.rest();
     try {
       attack.stop?.(this, this.run);
@@ -709,104 +614,6 @@ export class Boss {
     this.retarget = 200;
     this.startAttack(attack, target);
     return true;
-  }
-
-  // ------------------------------------------------------------------------------------------------------------ Heimkehr
-  giveUp() {
-    if (this.attack) this.endAttack();
-    this.target = undefined;
-    this.lonely = 0;
-    this.setState("returning");
-    emit("boss_left", { boss: this.entity, id: this.id });
-  }
-  returns() {
-    if (!this.home) return this.setState("slumber");
-    const target = this.pickTarget();
-    if (target && (!this.def.leash || flat(this.pos, this.home) < this.def.leash - 8)) {
-      this.target = target;
-      return this.setState("fight");
-    }
-    if (this.age % 20 === 0) this.heal(this.health.effectiveMax * 0.02);
-    if (this.def.goHome) return this.def.goHome(this);
-    const d = flat(this.pos, this.home);
-    if (this.def.flies && this.mode === "ground" && d > 12 && this.entity.isOnGround) {
-      this.setMode("air");
-      this.vel = { x: 0, y: 0.8, z: 0 };
-    }
-    if (this.flying) {
-      this.flyTo({ x: this.home.x, y: this.home.y + (d > 10 ? 10 : 0), z: this.home.z }, 0.6, 0.08, { floor: d > 10 ? 3 : 0 });
-      if (d < 4 && this.pos.y - this.home.y < 3) this.setMode("ground");
-    } else if (d > 3 && this.stateTicks < 1200) {
-      this.chase(this.home, { stopAt: 1, speed: this.def.stride?.(this, d) ?? 2.16 * this.body.speed * this.body.speed });
-    } else {
-      this.stop();
-      if (this.share >= 0.99) this.setState("slumber");
-    }
-  }
-  /** Eingeschlafen: Der Kampf ist vergessen. Nester räumen ihn fort (def.slumber.vanish), andere schlafen an ihrem Platz weiter. */
-  slumbers() {
-    hideBar(this);
-    this.dismiss();
-    this.call("slumber", "end");
-    if (this.def.slumber?.vanish) {
-      emit("boss_asleep", { id: this.id, lair: this.lair, home: this.home });
-      this.leave();
-      return;
-    }
-    if (this.home) this.place(this.home);
-    this.reset();
-  }
-  /** Alles auf Anfang: heil, erste Phase, schlafend. */
-  reset() {
-    if (this.attack) this.endAttack();
-    this.rest();
-    this.setMode("ground");
-    this.setState("sleep");
-    this.phase = 1;
-    this.stage = 0;
-    this.lastStand = false;
-    this.tough = 1;
-    this.transition = 0;
-    this.threat.clear();
-    this.members.clear();
-    this.jobs = [];
-    this.fury?.reset();
-    this.health.resetToMaxValue();
-    hideBar(this);
-    this.def.onReset?.(this);
-    this.save();
-  }
-  /** Zwei von hundert je Sekunde, wenn zehn Sekunden niemand trifft und keiner in der Nähe ist (HardCombat). */
-  recover() {
-    if (!this.fighting || this.age - this.lastHurt < 200 || this.share >= 1) return;
-    if (this.dimension.getPlayers({ location: this.pos, maxDistance: 32 }).some(fighter)) return;
-    this.heal(this.health.effectiveMax * 0.02);
-  }
-  dismiss() {
-    for (const id of this.minions) {
-      const e = this.known(id);
-      if (e) {
-        burst(e.dimension, "cloud", middle(e), { n: 10 });
-        e.remove();
-      }
-    }
-    this.minions.clear();
-  }
-  /** Ruft einen Diener herbei, der mit ihm vergeht. */
-  summon(id, at, setup) {
-    try {
-      const e = this.dimension.spawnEntity(id, at);
-      this.minions.add(e.id);
-      setup?.(e);
-      return e;
-    } catch (error) {
-      report(`Boss ${this.name}: Diener ${id}`, error);
-      return undefined;
-    }
-  }
-  minionCount() {
-    for (const id of this.minions) if (!this.known(id)) this.minions.delete(id);
-    return this.minions.size;
   }
 
   // ------------------------------------------------------------------------------------------------------------ Mitstreiter
@@ -881,13 +688,15 @@ export class Boss {
     this.setState(saved.state === "dying" ? "dying" : awake ? (saved.state === "returning" ? "returning" : "fight") : "sleep");
     if (saved.state === "dying") this.stateTicks = saved.ticks ?? 0;
     this.setMode(saved.mode === "air" || saved.mode === "water" ? saved.mode : "ground");
-    this.pose("sleep", false);
+    if (saved.state === "awakening") this.health.resetToMaxValue();
     if (awake && saved.state !== "dying") showBar(this);
     else hideBar(this);
     this.def.onLoad?.(this);
     return true;
   }
 }
+
+Object.assign(Boss.prototype, MOTION, HOMING);
 
 /** Druckwelle und Gebrüll beim Phasenwechsel, wie bei allen Drachen (für def.transition). */
 export function uproar({ sprite, afflict, clip = "roar" } = {}) {
@@ -912,4 +721,3 @@ export function uproar({ sprite, afflict, clip = "roar" } = {}) {
   };
 }
 
-export { height, middle, unit };

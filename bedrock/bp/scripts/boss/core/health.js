@@ -1,11 +1,13 @@
 // Was dem Boss schadet: Zustand, Trefferzonen, Rüstung wie in Java, Obergrenze je Treffer, Zähigkeit nach Mitstreitern – und der letzte Treffer,
-// nach dem er noch seinen Tod ausspielt. Läuft im einen Weg für allen Schaden (core/damage.js).
+// nach dem er noch seinen Tod ausspielt. Läuft im einen Weg für allen Schaden (core/damage.js). Dort darf die Welt noch nicht verändert werden,
+// darum geschieht alles Sichtbare einen Augenblick später (`soon`).
 import { onDamage } from "../../core/damage.js";
+import { soon } from "../../core/time.js";
 import { clamp } from "../../core/vec.js";
 import { bossOf } from "./define.js";
 import { isBossEntity, isPlayer } from "./foes.js";
 import { burst } from "./fx.js";
-import { owner, rescale } from "./party.js";
+import { owner } from "./party.js";
 import { bodyPoint } from "./space.js";
 
 /** Soldaten, Drachen und Golems zählen nur zu diesem Teil. */
@@ -51,12 +53,16 @@ onDamage("Boss", 210, hit => {
   if (state === "sleep") {
     hit.cancel = true;
     const player = owner(attacker);
-    if (player && def.wake && def.wake.hit !== false) boss.wake(player);
+    if (player && def.wake && def.wake.hit !== false) soon(() => boss.wake(player), "Boss wecken");
     return;
   }
   if (state === "awakening" || state === "slumber" || state === "dying" || boss.transition > 0 || boss.shielded) {
-    hit.cancel = true;                                  // im Aufbäumen prallt alles ab
-    if (isPlayer(attacker) && state !== "dying") burst(boss.dimension, "star", boss.center, { n: 8, radius: boss.body.width * 0.5, speed: 4, color: boss.color });
+    hit.cancel = true;                                  // im Aufbäumen und am Schild prallt alles ab
+    if (boss.shielded && attacker) {
+      boss.shieldLeft -= hit.amount;
+      if (boss.shieldLeft <= 0) boss.shielded = false;
+    }
+    if (isPlayer(attacker) && state !== "dying") soon(() => boss.valid && burst(boss.dimension, "star", boss.center, { n: 8, radius: boss.body.width * 0.5, speed: 4, color: boss.color }), "Boss: abgeprallt");
     return;
   }
   const player = owner(attacker);
@@ -77,21 +83,18 @@ onDamage("Boss", 210, hit => {
   const max = boss.health.effectiveMax;
   if (def.cap) hit.amount = Math.min(hit.amount, (def.health ?? boss.body.health) * def.cap);
   if (attacker) boss.threat.set(attacker.id, (boss.threat.get(attacker.id) ?? 0) + hit.amount);
-  if (player) boss.join(player);
+  if (player && !boss.members.has(player.id)) soon(() => boss.valid && boss.join(player), "Mitstreiter");
   hit.amount /= boss.tough;
   hit.amount = Math.min(hit.amount, max);
   boss.lastHurt = boss.age;
   if (state === "returning" && attacker) boss.setState("fight");
   if (boss.age - (boss.lastCry ?? -99) >= 30) {
     boss.lastCry = boss.age;
-    boss.say("hurt", 3, 0.95 + Math.random() * 0.1);
+    soon(() => boss.valid && boss.say("hurt", 3, 0.95 + Math.random() * 0.1), "Boss: Schmerz");
   }
   def.onHurt?.(boss, hit);
   if (hit.amount >= boss.health.currentValue - 0.01) {
     hit.cancel = true;
-    // im Ereignis davor darf die Welt nicht verändert werden: gleich danach
     boss.after(1, () => boss.collapse(attacker));
   }
 });
-
-export { rescale };

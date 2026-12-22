@@ -1,8 +1,11 @@
 // Bosse anmelden und die laufenden kennen. defineBoss(id, { … }) – alle Felder stehen in boss/README.md.
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
+import { emit } from "../../core/bus.js";
 import { kind } from "../../core/kinds.js";
 import { report, soon } from "../../core/time.js";
+import { showBar } from "./bar.js";
 import { Boss } from "./boss.js";
+import { rescale } from "./party.js";
 
 const definitions = new Map();
 const running = new Map();
@@ -44,6 +47,15 @@ export function defineBoss(id, def) {
       const boss = running.get(entity.id) ?? take(entity, false);
       if (boss && !boss.gone && !boss.think()) running.delete(entity.id);
     },
+    // getötet, ohne dass sein Script gefragt wurde (Befehl, Leere): Leiste, Diener und Geschosse müssen trotzdem fort
+    die(entity) {
+      const boss = running.get(entity.id);
+      if (!boss || boss.gone) return;
+      boss.gone = true;
+      boss.fury?.stop();
+      boss.dismiss();
+      emit("boss_left", { boss: entity, id: boss.id, gone: true, lair: boss.lair });
+    },
   });
   return def;
 }
@@ -73,4 +85,27 @@ export function summonBoss(id, dimension, at, { home = at, lair, awaken = true, 
   return boss;
 }
 
-export const tick = () => system.currentTick;
+/**
+ * Verwandlung in ein anderes Wesen (zweite Gestalt): Der neue Boss steht an derselben Stelle, kennt dieselben Mitstreiter und Gegner und kämpft gleich
+ * weiter – mit vollem Leben oder dem Anteil `share`. `awaken: true` spielt vorher sein Erwachen. Der alte verschwindet ohne Beute.
+ */
+export function transform(boss, id, { at = boss.pos, share = 1, awaken = false } = {}) {
+  const next = summonBoss(id, boss.dimension, at, { home: boss.home, lair: boss.lair, awaken: false, yaw: boss.yaw });
+  if (!next) return undefined;
+  next.members = new Map(boss.members);
+  next.threat = new Map(boss.threat);
+  next.data.keep = boss.data.keep;
+  next.killer = boss.killer;
+  emit("boss_transformed", { from: boss.entity, to: next.entity, id });
+  boss.leave();
+  if (awaken) next.awaken(next.home);
+  else {
+    next.tough = next.hardness();
+    rescale(next);
+    showBar(next);
+    next.begin();
+  }
+  if (share < 1) next.health.setCurrentValue(Math.max(1, next.health.effectiveMax * share));
+  next.save();
+  return next;
+}

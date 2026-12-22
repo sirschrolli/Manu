@@ -1,8 +1,9 @@
 // Mitstreiter: Wer dem Boss schadet – selbst oder mit seinen Soldaten und Drachen – oder von ihm getroffen wird, kämpft mit. Mit jedem weiteren hält
 // er mehr aus (seine Leiste bleibt gleich lang, dafür zählt jeder Treffer weniger).
 import { world } from "@minecraft/server";
-import { dist } from "../../core/vec.js";
+import { owner as ownerOf } from "../../core/owner.js";
 import { actionbar, t } from "../../core/text.js";
+import { dist } from "../../core/vec.js";
 import { fighter, isPlayer } from "./foes.js";
 
 /** So viel mehr Leben je weiterem Mitstreiter; mehr als so viele machen ihn nicht noch stärker. */
@@ -12,12 +13,7 @@ export const MAX_PARTY = 8;
 export const REWARD_RANGE = 160;
 
 /** Der Spieler hinter einem Angriff: er selbst oder der Herr eines Soldaten, Drachen, Wolfs. */
-export function owner(entity) {
-  if (!entity?.isValid) return undefined;
-  if (isPlayer(entity)) return entity;
-  const id = entity.getComponent("minecraft:tameable")?.tamedToPlayerId ?? entity.getDynamicProperty("kaw:owner");
-  return typeof id === "string" ? world.getAllPlayers().find(p => p.id === id || p.name === id) : undefined;
-}
+export const owner = entity => (entity?.isValid && isPlayer(entity) ? entity : ownerOf(entity));
 
 /** Rechnet aus, wie zäh er gegen so viele ist. */
 export function rescale(boss, quiet = true) {

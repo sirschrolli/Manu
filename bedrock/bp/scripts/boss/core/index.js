@@ -1,0 +1,21 @@
+// Das Gerüst der Bosse in einem Griff: `import { defineBoss, … } from "../core/index.js"`. Anleitung: boss/README.md.
+import "./health.js";
+import "./music.js";
+import "./arena_rules.js";
+export { startArena, joinArena, changeStage, finish as endArena, arenaWorld, fightAt, fightOf, fights, bossIn, inside as inArena, spots, standing } from "./arena.js";
+export { withArea, work } from "./area.js";
+export { defineBoss, summonBoss, transform, bossOf, allBosses, definitionOf } from "./define.js";
+export { Boss, uproar } from "./boss.js";
+export { Fury, afflict, impact, JUMP } from "./fury.js";
+export { SkyWard, skyOf, RIDERS, steer } from "./sky.js";
+export { hazards } from "./hazards.js";
+export { KINDS, defineShot, shoot, aim, lob, clearShots, shotsOf } from "./shots.js";
+export { leave } from "./keep.js";
+export { free, placeFor, clearPlaced } from "./temp.js";
+export { setBar, updateBar } from "./bar.js";
+export { victories, roll } from "./reward.js";
+export { AFFLICT, fighter, give, height, impulse, isPlayer, middle, push, width } from "./foes.js";
+export * as fx from "./fx.js";
+export { SPARKS, COLORS } from "./fx.js";
+export * from "./space.js";
+export * from "../bricks/index.js";

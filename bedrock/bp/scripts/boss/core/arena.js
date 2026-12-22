@@ -1,0 +1,398 @@
+// Kampfwelten: Ein Boss zieht seine Gegner in eine eigene, leere Welt, gekämpft wird dort, danach kehren alle an ihren Platz zurück – auch nach einem
+// Absturz. Mehrere Kämpfe zugleich liegen weit auseinander. (ArenaFights, BossArenas, MageArena in Java)
+//
+//   const fight = await startArena({
+//     world: "arcane_sphere", stage: "fire",       welche Welt (data/arenas.js) und welche gebaute Bühne – oder
+//     island: { radius: 31, below: 18, above: 32 },  ein Abbild des Horts um `focus` (island.js: jagged, taper, salt, origin)
+//     dimension, focus,                             wo der Hort liegt (Boden der Mitte)
+//     lair: { … },                                  was in `arena_over` zurückkommt (muss sich speichern lassen)
+//     loot: ort,                                    wohin Beute und Reste kommen (sonst `focus`)
+//     players,                                      wen er mitnimmt (sonst alle am Hort, die kämpfen können)
+//     boss(dimension, center, fight) { return summonBoss("kingdomsatwar:…", dimension, center, { awaken: true }); },
+//     prepare(dimension, center) { … },             Aufbauten, ehe die Kämpfer kommen
+//   });
+//
+// Danach läuft alles von selbst: Wer in die Tiefe stürzt, wird verletzt zurückgeworfen; fällt der Boss, geht es fünf Sekunden später mit der Beute
+// heim; steht niemand mehr, hat der Boss gewonnen. Am Ende: `emit("arena_over", { id, world, lair, won, players, boss })`.
+import { system, world } from "@minecraft/server";
+import { ARENAS, STAGES } from "../../data/arenas.js";
+import { emit, on } from "../../core/bus.js";
+import { gameTime } from "../../core/clock.js";
+import { hurt } from "../../core/combat.js";
+import { sound } from "../../core/fx.js";
+import { ownerId } from "../../core/owner.js";
+import { book } from "../../core/store.js";
+import { actionbar, t, tell } from "../../core/text.js";
+import { every, guard, report } from "../../core/time.js";
+import { flat } from "../../core/vec.js";
+import { withArea, work } from "./area.js";
+import { allBosses, bossOf } from "./define.js";
+import { fighter } from "./foes.js";
+import { burst } from "./fx.js";
+import { copyIsland } from "./island.js";
+import { leave } from "./keep.js";
+import { yawOf } from "./space.js";
+
+const OWN = "kingdomsatwar:";
+/** So lange nach dem Sieg bleibt Zeit, sich umzusehen; so viele Sekunden darf der Boss fehlen; so weit um die Spieler kommen ihre Soldaten mit. */
+const RETURN_DELAY = 100, MISSING = 120, TROOPS = 24, FALL_DAMAGE = 6;
+const log = book("kaw:arenas", () => ({ next: 1, fights: [], stranded: [], built: {} }));
+const busy = new Set();
+
+/** Ist das eine Kampfwelt? */
+export const arenaWorld = dimension => {
+  const name = dimension.id.replace(OWN, "");
+  return name in ARENAS ? name : undefined;
+};
+export const fights = () => log.data.fights;
+/** Der Kampf, in dem dieser Spieler steckt. */
+export const fightOf = player => log.data.fights.find(f => f.fighters.some(e => e.id === player.id));
+export const fightAt = lair => log.data.fights.find(f => JSON.stringify(f.lair) === JSON.stringify(lair));
+/** Der Boss eines Kampfs. */
+export const bossIn = fight => allBosses().find(boss => boss.entity.id === fight.boss);
+const place = fight => world.getDimension(OWN + fight.world);
+
+// ------------------------------------------------------------------------------------------------------------ Bauen
+function build(dimension, name, center, stage) {
+  const { tiles } = STAGES[`${name}/${stage}`];
+  return work((function* () {
+    for (let i = 0; i < tiles.length; i++) {
+      const [x, y, z] = tiles[i];
+      try {
+        world.structureManager.place(`kaw:arena/${name}_${stage}_${i}`, dimension, { x: center.x + x, y: center.y + y, z: center.z + z });
+      } catch (error) {
+        report(`Bühne ${name}/${stage}`, error);
+      }
+      yield;
+    }
+  })(), "Bühne bauen");
+}
+
+const stages = name => Object.keys(STAGES).filter(key => key.startsWith(`${name}/`)).map(key => key.slice(name.length + 1));
+
+/** Baut die Bühne an ihrem Platz, falls sie dort nicht schon steht. */
+async function ready(fight, { stage, island, dimension, focus, prepare }) {
+  const to = place(fight), { center, world: name } = fight, rules = ARENAS[name];
+  await withArea(to, center, Math.min(rules.reach, 72), async () => {
+    for (const e of leftovers(fight)) e.remove();
+    if (stage !== undefined) {
+      const key = `${name}#${center.x},${center.z}`, box = STAGES[`${name}/${stage}`]?.box;
+      if (!box) throw new Error(`Bühne ${name}/${stage} gibt es nicht`);
+      if (log.data.built[key] !== stage) {
+        // weite Bühnen reichen über das geladene Gebiet hinaus: Der Rest entsteht, sobald die Kämpfer dort sind
+        await build(to, name, center, stage);
+        log.data.built[key] = stage;
+        log.touch();
+      }
+    } else if (island) {
+      const origin = island.origin ?? focus;
+      const target = { x: center.x + origin.x - focus.x, y: center.y + origin.y - focus.y, z: center.z + origin.z - focus.z };
+      await withArea(dimension, origin, island.radius, () => copyIsland(dimension, whole(origin), to, whole(target), island));
+    }
+    await prepare?.(to, center);
+  });
+}
+const whole = p => ({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) });
+
+const DANGER = /^minecraft:(magma|.*campfire|cactus|pointed_dripstone|sweet_berry_bush|powder_snow|web|.*fire|.*lava|.*water)$/;
+/** Ein Platz zum Stehen in dieser Säule nahe der Höhe `y`. */
+export function standing(dimension, x, y, z, up = 6, down = 8) {
+  try {
+    for (let dy = up; dy >= -down; dy--) {
+      const floor = dimension.getBlock({ x, y: y + dy - 1, z });
+      if (!floor || floor.isAir || floor.isLiquid || DANGER.test(floor.typeId)) continue;
+      const feet = floor.above(), head = feet?.above();
+      if (feet && head && free(feet) && free(head)) return { x: Math.floor(x) + 0.5, y: y + dy, z: Math.floor(z) + 0.5 };
+    }
+  } catch {
+    // nicht geladen
+  }
+  return undefined;
+}
+const free = block => (block.isAir || !block.isSolid) && !block.isLiquid && !DANGER.test(block.typeId);
+
+/** Freie Plätze rund um die Mitte, weit genug auseinander. */
+export function spots(dimension, center, [min, max], count) {
+  const found = [];
+  for (let r = min; r <= max && found.length < Math.max(24, count); r += 1.5) {
+    const steps = Math.max(8, Math.round(r * Math.PI));
+    for (let i = 0; i < steps; i++) {
+      const a = Math.PI / 2 + (i + (r - min) * 0.37) * 2 * Math.PI / steps;
+      const at = standing(dimension, Math.floor(center.x + Math.cos(a) * r), Math.floor(center.y), Math.floor(center.z + Math.sin(a) * r));
+      if (at && found.every(p => flat(p, at) > 1.5)) found.push(at);
+    }
+  }
+  if (!found.length) return Array.from({ length: count }, () => ({ x: center.x + 0.5, y: center.y + 1, z: center.z + 0.5 }));
+  return Array.from({ length: count }, (_, i) => found[Math.floor(i * found.length / count) % found.length]);
+}
+
+// ------------------------------------------------------------------------------------------------------------ Hineinziehen
+/** Wer am Hort steht und mitkommt. */
+export function challengers(dimension, focus, [radius, tall]) {
+  return dimension.getPlayers().filter(p => fighter(p) && !fightOf(p) && flat(p.location, focus) <= radius && Math.abs(p.location.y - focus.y) <= tall);
+}
+function troops(players) {
+  const ids = new Set(players.map(p => p.id)), found = new Map();
+  for (const player of players) {
+    for (const e of player.dimension.getEntities({ families: ["kaw_soldier"], location: player.location, maxDistance: TROOPS })) {
+      if (ids.has(ownerId(e))) found.set(e.id, e);
+    }
+  }
+  return [...found.values()];
+}
+const texts = fight => (fight.world === "arcane_sphere" ? "message.kingdomsatwar.arena" : `message.kingdomsatwar.boss_arena.${fight.world}`);
+
+function veil(player, hold = 1) {
+  try {
+    player.camera.fade({ fadeColor: { red: 0.1, green: 0.03, blue: 0.2 }, fadeTime: { fadeInTime: 0.4, holdTime: hold, fadeOutTime: 0.8 } });
+  } catch {
+    // ohne Verdunkelung geht es auch
+  }
+}
+
+function enter(fight, entity, at, isPlayer) {
+  const to = place(fight), { x, y, z } = entity.location;
+  fight.fighters = fight.fighters.filter(f => f.id !== entity.id);
+  fight.fighters.push({ id: entity.id, name: isPlayer ? entity.name : undefined, player: isPlayer, dimension: entity.dimension.id, x, y, z, yaw: entity.getRotation().y });
+  burst(entity.dimension, "shadow", { x, y: y + 1, z }, { n: 24, radius: 0.5, speed: 1.5, color: 0xc060ff });
+  entity.teleport(at, { dimension: to, rotation: { x: 0, y: yawOf({ x: fight.center.x + 0.5 - at.x, z: fight.center.z + 0.5 - at.z }) } });
+}
+
+/** Zieht die Gegner in die Kampfwelt und lässt den Boss dort erwachen. Gibt den Kampf zurück – oder nichts, wenn niemand (mehr) da ist. */
+export async function startArena(options) {
+  const { world: name, stage, dimension, focus, lair, loot = focus, boss, pulled } = options, rules = ARENAS[name];
+  const key = JSON.stringify(lair ?? focus);
+  if (!rules || busy.has(key) || (lair !== undefined && fightAt(lair))) return undefined;
+  const who = () => (options.players ?? challengers(dimension, focus, options.pull ?? rules.pull)).filter(p => fighter(p) && !fightOf(p) && p.dimension.id === dimension.id);
+  if (!who().length) return undefined;
+  busy.add(key);
+  try {
+    const row = stage === undefined ? 0 : Math.max(0, stages(name).indexOf(String(stage)));
+    let slot = 0;
+    while (log.data.fights.some(f => f.world === name && f.slot === slot && f.row === row)) slot++;
+    const fight = { id: log.data.next++, world: name, slot, row, center: { x: slot * rules.space, y: rules.floor ?? options.floor ?? 100, z: row * rules.space }, lair, stage, from: { dimension: dimension.id, ...whole(focus) },
+      loot: { x: loot.x, y: loot.y, z: loot.z }, fighters: [], boss: undefined, won: 0, missing: 0, building: true };
+    log.data.fights.push(fight);
+    log.touch();
+    try {
+      for (const player of who()) {
+        veil(player, 2.5);
+        sound(dimension, "PORTAL_TRIGGER", player.location, { volume: 0.7, pitch: 1.3 });
+      }
+      await ready(fight, options);
+      const players = who();
+      if (!players.length) {                                  // alle fort: Dann ruht er weiter
+        await finish(fight, false);
+        return undefined;
+      }
+      const to = place(fight), men = troops(players);
+      await withArea(to, fight.center, 32, async () => {
+        const at = options.spots?.(to, fight.center, players.length + men.length) ?? spots(to, fight.center, options.spawn ?? rules.spawn, players.length + men.length);
+        players.forEach((player, i) => {
+          enter(fight, player, at[i], true);
+          veil(player, 0.6);
+          tell(player, "§d", pulled ?? t(`${texts(fight)}.pulled`));
+          tell(player, "§7", t("message.kingdomsatwar.arena.rules"));
+        });
+        men.forEach((soldier, i) => enter(fight, soldier, at[players.length + i], false));
+        log.save();
+        await system.waitTicks(5);
+        const foe = await boss?.(to, { x: fight.center.x + 0.5, y: fight.center.y + 1, z: fight.center.z + 0.5 }, fight);
+        fight.boss = foe?.entity?.id;
+        sound(to, "PORTAL_TRAVEL", fight.center, { volume: 0.6, pitch: 1.3 });
+      });
+      fight.building = false;
+      log.touch();
+      emit("arena_started", { id: fight.id, world: name, lair, players, fight });
+      return fight;
+    } catch (error) {
+      report(`Kampfwelt ${name}`, error);
+      await finish(fight, false);
+      return undefined;
+    }
+  } finally {
+    busy.delete(key);
+  }
+}
+
+/** Wer später an den Hort kommt (oder nach seinem Tod zurückkehrt), folgt den anderen. */
+export async function joinArena(fight, player) {
+  if (!fight || fight.won || fight.building || fight.ending || !fighter(player) || inside(player, fight)) return false;
+  const other = fightOf(player);
+  if (other && other !== fight) return false;
+  veil(player, 1);
+  const to = place(fight);
+  await withArea(to, fight.center, 24, async () => {
+    enter(fight, player, spots(to, fight.center, ARENAS[fight.world].spawn, 1)[0], true);
+    tell(player, "§d", t(`${texts(fight)}.pulled`));
+    tell(player, "§7", t("message.kingdomsatwar.arena.rules"));
+    log.save();
+    await system.waitTicks(20);
+  });
+  return true;
+}
+
+/** Wechselt mitten im Kampf die Bühne: Alle (Kämpfer, Boss, Diener) stehen danach an derselben Stelle der neuen. */
+export async function changeStage(fight, stage) {
+  const { center, world: name } = fight, rules = ARENAS[name], row = stages(name).indexOf(String(stage));
+  if (row < 0 || row === fight.row) return false;
+  const next = { x: center.x, y: center.y, z: row * rules.space };
+  const old = { ...fight, center };
+  await ready({ ...fight, center: next }, { stage });
+  await withArea(place(fight), next, 32, async () => {
+    const dz = next.z - center.z;
+    fight.row = row;
+    fight.stage = stage;
+    fight.center = next;
+    const boss = bossIn(fight);
+    if (boss?.home) boss.home = { ...boss.home, z: boss.home.z + dz };
+    for (const e of [...place(fight).getPlayers().filter(p => inside(p, old)), ...leftovers(old)]) {
+      if (!e.isValid) continue;
+      if (e.typeId === "minecraft:player") veil(e, 0.4);
+      const l = e.location;
+      e.teleport({ x: l.x, y: l.y, z: l.z + dz });
+      const own = bossOf(e);
+      if (own) own.pos = e.location;
+    }
+    log.save();
+    await system.waitTicks(20);
+  });
+  return true;
+}
+
+// ------------------------------------------------------------------------------------------------------------ Jeden Tick
+/** Steht das Wesen in der Arena dieses Kampfs? */
+export const inside = (entity, fight) => entity.dimension.id === OWN + fight.world && flat(entity.location, fight.center) < ARENAS[fight.world].reach + 24 && Math.abs(entity.location.y - fight.center.y) < 160;
+const everyone = fight => fight.fighters.filter(f => f.player).map(f => world.getAllPlayers().find(p => p.id === f.id)).filter(p => p?.isValid);
+const stand = fight => everyone(fight).filter(p => inside(p, fight) && fighter(p));
+const leftovers = fight => place(fight).getEntities({ location: fight.center, maxDistance: ARENAS[fight.world].reach + 60 }).filter(e => e.typeId !== "minecraft:player");
+
+function rescue(fight, entity) {
+  const to = place(fight), at = spots(to, fight.center, ARENAS[fight.world].spawn, 1)[0];
+  entity.teleport(at, { dimension: to });
+  entity.clearVelocity?.();
+  hurt(entity, FALL_DAMAGE, undefined, "magic");
+  burst(to, "shadow", { ...at, y: at.y + 1 }, { n: 20, radius: 0.5, speed: 1.5, color: 0xc060ff });
+  sound(to, "ENDERMAN_TELEPORT", at, { volume: 1, pitch: 0.7 });
+  if (entity.typeId === "minecraft:player") actionbar(entity, "§d", t(fight.world === "arcane_sphere" ? "message.kingdomsatwar.arena.rescued" : "message.kingdomsatwar.boss_arena.rescued"));
+}
+
+every(5, () => {
+  for (const fight of log.data.fights) {
+    if (fight.building || fight.ending) continue;
+    const { fall } = ARENAS[fight.world], players = stand(fight);
+    for (const player of players) if (player.location.y < fight.center.y - fall) rescue(fight, player);
+    if (fight.won) {
+      if (gameTime() - fight.won >= RETURN_DELAY) finish(fight, true);
+      continue;
+    }
+    // nach einem Neustart ist noch niemand da – erst wenn einer angemeldet war oder die Zeit um ist, zählt es als Niederlage
+    if (!players.length) {
+      fight.empty = (fight.empty ?? 0) + 5;
+      if (everyone(fight).length || fight.empty > 1200) finish(fight, false);
+      continue;
+    }
+    fight.empty = 0;
+    if (system.currentTick % 20 < 5) {
+      const boss = bossIn(fight);
+      fight.missing = boss ? 0 : fight.missing + 1;
+      if (fight.missing > MISSING) finish(fight, false);
+    }
+  }
+}, "Kampfwelten");
+
+on("boss_defeated", ({ boss }) => {
+  const fight = log.data.fights.find(f => f.boss === boss.id);
+  if (!fight || fight.won) return;
+  fight.won = gameTime();
+  log.touch();
+});
+on("boss_transformed", ({ from, to }) => {
+  const fight = log.data.fights.find(f => f.boss === from.id);
+  if (!fight) return;
+  fight.boss = to.id;
+  log.touch();
+});
+
+// ------------------------------------------------------------------------------------------------------------ Ende
+function sendHome(player, entry) {
+  player.clearVelocity?.();
+  player.teleport({ x: entry.x, y: entry.y, z: entry.z }, { dimension: world.getDimension(entry.dimension), rotation: { x: 0, y: entry.yaw } });
+}
+
+/** Beendet einen Kampf: Sieg (alle samt Beute zurück) oder Niederlage (der Boss verschwindet, der Hort ruht wieder). */
+export async function finish(fight, won) {
+  if (fight.ending) return;
+  fight.ending = true;
+  const to = place(fight), home = world.getDimension(fight.from.dimension);
+  try {
+    const came = stand(fight), boss = bossIn(fight);
+    // was hier liegt, kommt mit: erst die Gegend daheim laden, dann übergeben
+    await withArea(to, fight.center, 32, async () => {
+      emit("arena_over", { id: fight.id, world: fight.world, lair: fight.lair, won, players: came, boss: boss?.entity, fight });
+      const rest = leftovers(fight);
+      if (won) {
+        const goods = rest.filter(e => e.typeId === "minecraft:item").map(e => e.getComponent("minecraft:item")?.itemStack).filter(Boolean);
+        const xp = rest.filter(e => e.typeId === "minecraft:xp_orb").length;
+        if (goods.length || xp) {
+          await withArea(home, fight.loot, 16, async () => {
+            for (const stack of goods) leave(home, stack, { x: fight.loot.x + Math.random() * 2 - 1, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() * 2 - 1 });
+            if (xp) home.spawnXp(fight.loot, xp * 3);
+          });
+        }
+      }
+      for (const player of stand(fight)) {
+        veil(player, 0.6);
+        tell(player, won ? "§6" : "§5", t(`${texts(fight)}.${won ? "victory" : "defeat"}`));
+      }
+      for (const entry of fight.fighters) {
+        const entity = entry.player ? world.getAllPlayers().find(p => p.id === entry.id) : world.getEntity(entry.id);
+        if (!entity?.isValid) {
+          if (entry.player) log.data.stranded = [...log.data.stranded.filter(e => e.id !== entry.id), entry];
+        } else if (inside(entity, fight) && (!entry.player || entity.getComponent("minecraft:health")?.currentValue > 0)) sendHome(entity, entry);
+      }
+      await system.waitTicks(2);
+      for (const e of leftovers(fight)) {
+        const own = bossOf(e);
+        if (own) own.leave();
+        else if (e.isValid) e.remove();
+      }
+    });
+  } catch (error) {
+    report("Kampfwelt beenden", error);
+  }
+  log.data.fights = log.data.fights.filter(f => f !== fight);
+  log.touch();
+  log.save();
+}
+
+/** Schickt ihn an seinen Schlafplatz, sonst an den Anfang der Welt. */
+export function toSpawn(player) {
+  const own = player.getSpawnPoint(), start = world.getDefaultSpawnLocation(), over = world.getDimension("overworld");
+  const at = own ?? { x: start.x, y: start.y > over.heightRange.max - 2 ? 120 : start.y, z: start.z };
+  player.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension: own?.dimension ?? over });
+}
+
+// Wer abgemeldet war, als sein Kampf endete, kehrt beim Anmelden zurück; wer ohne Kampf in einer Kampfwelt steht, auch
+world.afterEvents.playerSpawn.subscribe(guard("Kampfwelt: Anmeldung", ({ player, initialSpawn }) => {
+  if (!initialSpawn || !arenaWorld(player.dimension) || fightOf(player)) return;
+  const entry = log.data.stranded.find(e => e.id === player.id);
+  log.data.stranded = log.data.stranded.filter(e => e.id !== player.id);
+  log.touch();
+  system.runTimeout(() => {
+    if (!player.isValid || !arenaWorld(player.dimension)) return;
+    if (entry) sendHome(player, entry);
+    else toSpawn(player);
+  }, 5);
+}));
+
+// Ein Kampf, der beim Ausschalten mitten im Aufbau war, hat nie begonnen
+world.afterEvents.worldLoad.subscribe(guard("Kampfwelten laden", () => {
+  for (const fight of [...log.data.fights]) {
+    fight.ending = false;
+    if (!fight.building) continue;
+    for (const entry of fight.fighters) if (entry.player) log.data.stranded.push(entry);
+    log.data.fights = log.data.fights.filter(f => f !== fight);
+    log.touch();
+  }
+}));

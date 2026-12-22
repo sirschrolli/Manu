@@ -1,0 +1,4 @@
+{
+  "namespace": "hud",
+  "boss_health_grid": {"grid_item_template": "kaw_bosse.feld", "size": [184, "70%"]}
+}

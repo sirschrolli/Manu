@@ -1,0 +1,142 @@
+// Am Boden: Stoßwelle, Ring, Ausbruch, Regen von oben, Felder, die liegen bleiben.
+import { flat, randInt } from "../../core/vec.js";
+import { circle, disc, ring, wave } from "../core/fx.js";
+import { impact } from "../core/fury.js";
+import { shoot } from "../core/shots.js";
+import { amount, attack, noise, when } from "./base.js";
+
+/** Stoßwelle: alle am Boden im Umkreis, nach außen schwächer. */
+export function shockwave(boss, center, radius, damage, { launch = 0.6, push = 1.2, dust = "dust", color = 0xffffff, afflict } = {}) {
+  wave(boss.dimension, center, 1, radius, 10, { color, sprite: dust });
+  ring(boss.dimension, dust, center, radius * 0.4, { n: 40, grow: 7, up: 2, size: 0.5, ticks: 18 });
+  for (const e of boss.around(center, radius, 4)) {
+    if (!e.isOnGround && e.location.y - center.y >= 1.5) continue;
+    const f = 1 - flat(e.location, center) / radius * 0.5;
+    boss.hit([e], { damage: damage * f, push: [push * f, launch * f], from: center, afflict });
+  }
+}
+
+/** Stampfen: bei Tick `hit` eine Stoßwelle um `spot` (Punkt am Körper). */
+export const stomp = ({ hit = 20, spot = [0, 0, 3], radius = 10, damage = 10, launch = 0.9, sound = ["GENERIC_EXPLODE", 3, 0.5], dust, afflict, color, ...more }) => attack({
+  clip: "stomp", ticks: hit + 20, cooldown: 140, weight: (boss, target, d) => (boss.around(boss.pos, radius, 4).length >= 2 ? 6 : d < radius - 2 ? 2 : 0),
+  tick(boss, target, t) {
+    if (t !== hit) return;
+    const c = { ...boss.point(...spot), y: boss.pos.y };
+    noise(boss, sound, c);
+    boss.shake(40, 0.8, 18);
+    shockwave(boss, c, radius, damage, { launch, dust, afflict, color });
+  },
+}, more);
+
+/** Ring: läuft ab Tick `load` in `spread` Ticks von `r0` nach `radius`; wer darüber springt (`jump` Blöcke), bleibt unversehrt. `count` Ringe nacheinander. */
+export const nova = ({ load = 20, spread = 24, r0 = 3, radius = 20, damage = 12, jump = 1.2, band = 1.6, push = [1.4, 0.5], afflict, sprite, color, count = 1, gap = 14, charging = ["BEACON_POWER_SELECT", 3, 0.5], sound = ["GENERIC_EXPLODE", 4, 0.6], ...more }) => attack({
+  clip: "ring", ticks: boss => load + spread + (amount(count, boss) - 1) * gap + 4, cooldown: 240, weight: when(7, { far: radius }),
+  start(boss, target, run) {
+    run.hit = new Set();
+  },
+  tick(boss, target, t, run) {
+    if (t < load) {
+      if (t === 2) noise(boss, charging);
+      if (t % 4 === 0) ring(boss.dimension, sprite ?? boss.def.element, { ...boss.pos, y: boss.pos.y + 1 }, boss.body.width * 0.5 + 3, { n: 14, grow: -6, up: 2, ticks: 10, size: 0.4 });
+      return;
+    }
+    if (t === load) {
+      run.center = boss.ground(boss.pos);
+      boss.shake(50, 0.6, 15);
+    }
+    for (let k = 0; k < amount(count, boss); k++) {
+      const i = t - load - k * gap;
+      if (i < 0 || i > spread) continue;
+      if (i === 0) {
+        noise(boss, sound, run.center);
+        wave(boss.dimension, run.center, r0, radius, spread, { color: color ?? boss.color, sprite: sprite ?? boss.def.element });
+      }
+      const r = r0 + i * (radius - r0) / spread;
+      for (const e of boss.around(run.center, r + 1, 3)) {
+        if (flat(e.location, run.center) <= r - band || e.location.y - run.center.y >= jump || run.hit.has(`${e.id}#${k}`)) continue;
+        run.hit.add(`${e.id}#${k}`);
+        boss.hit([e], { damage, push, from: run.center, afflict });
+      }
+    }
+  },
+}, more);
+
+/**
+ * Ausbruch: `waves`-mal glüht es unter jedem Gegner (und an `extra` weiteren Stellen) `warn` Ticks lang, dann bricht das Element hervor.
+ */
+export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, radius = 2.4, range = 36, extra = 3, damage = 12, up = 1.1, tall = 3, afflict, sound = ["GENERIC_EXPLODE", 3, 0.4], quake = 0.5, size = 1.4, ...more }) => attack({
+  clip: "erupt", ticks: boss => first + 18 + amount(waves, boss) * gap, cooldown: 200, turn: 10, weight: when(4, { far: range }),
+  tick(boss, target, t, run) {
+    if (t === first) {
+      noise(boss, sound);
+      if (quake) boss.shake(50, quake, 12);
+    }
+    const i = t - first;
+    if (i < 0 || i / gap >= amount(waves, boss)) return;
+    if (i % gap === 0) {
+      const { pos } = boss;
+      run.spots = boss.around(pos, range, 10).slice(0, 12).map(e => boss.ground(e.location, 3, 12));
+      for (let k = 0; k < amount(extra, boss); k++) {
+        const a = Math.random() * Math.PI * 2, r = 5 + Math.random() * 18;
+        run.spots.push(boss.ground({ x: pos.x + Math.cos(a) * r, y: pos.y, z: pos.z + Math.sin(a) * r }));
+      }
+      for (const spot of run.spots) circle(boss.dimension, spot, radius, warn, { color: boss.color, sprite: element ?? boss.def.element });
+    }
+    if (i % gap !== warn) return;
+    for (const spot of run.spots) {
+      impact(boss.dimension, element ?? boss.def.element, spot, size, { quiet: false });
+      boss.hit(boss.around(spot, radius, tall), { damage, afflict, push: [0, up], from: spot });
+    }
+  },
+}, more);
+
+/**
+ * Regen von oben: von Tick `from` bis `to` alle `every` Ticks ein Einschlag – auf einen Gegner (Anteil `aimed`) oder irgendwo im Umkreis. Mit `shot` stürzt
+ * ein Geschoss aus `height` Blöcken herab, sonst schlägt das Element nach `warn` Ticks ein.
+ */
+export const rainfall = ({ shot, element, from = 18, to = 96, every = 5, height = 34, speed = 1.2, damage = 14, radius = 3, aimed = 0.7, scatter = 8, around = 26, warn, afflict, push = [0.4, 0.4], sound, count = 1, ...more }) => attack({
+  clip: "rain", ticks: to + 14, cooldown: 320, weight: 5,
+  tick(boss, target, t) {
+    if (t === from - 6) noise(boss, sound);
+    if (t < from || t > to || (t - from) % every) return;
+    for (let k = 0; k < amount(count, boss); k++) {
+      const foes = boss.foes.all(), c = boss.arena;
+      let spot;
+      if (foes.length && Math.random() < aimed) {
+        const l = foes[randInt(0, foes.length - 1)].location;
+        spot = { x: l.x + (Math.random() - 0.5) * scatter, y: l.y, z: l.z + (Math.random() - 0.5) * scatter };
+      } else {
+        const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * around;
+        spot = { x: c.x + Math.cos(a) * r, y: c.y + 4, z: c.z + Math.sin(a) * r };
+      }
+      spot = boss.ground(spot, 6, 20);
+      const fall = warn ?? Math.round(height / speed);
+      circle(boss.dimension, spot, radius, fall, { color: boss.color });
+      if (shot) {
+        const at = { x: spot.x + 8 * (Math.random() - 0.5), y: spot.y + height, z: spot.z + 8 * (Math.random() - 0.5) };
+        shoot(boss, shot, at, { x: spot.x - at.x, y: spot.y - at.y, z: spot.z - at.z }, speed, damage);
+      } else {
+        boss.after(fall, () => {
+          impact(boss.dimension, element ?? boss.def.element, spot, radius * 0.5);
+          boss.hit(boss.around(spot, radius, 3), { damage, afflict, push, from: spot });
+        });
+      }
+    }
+  },
+}, more);
+
+/**
+ * Ein Feld, das liegen bleibt (Glut, Gift, Eis): `ticks` lang bekommt alle `every` Ticks Schaden, wer darin steht. `follow()`: neue Mitte je Tick.
+ */
+export function field(boss, at, { radius = 2.5, ticks = 100, every = 10, damage = 2, sprite, color, afflict, tall = 2, follow, sound } = {}) {
+  let center = at;
+  noise(boss, sound, at);
+  boss.during(ticks, i => {
+    center = follow?.(center, i) ?? center;
+    if (i % 10 === 0) {
+      disc(boss.dimension, sprite ?? boss.def.element, { ...center, y: center.y + 0.1 }, radius, { n: radius * radius * 1.2 + 4, up: 0.7, ticks: 16, size: 0.35, color });
+      if (i % 20 === 0) ring(boss.dimension, "glow", { ...center, y: center.y + 0.1 }, radius, { n: radius * 5, ticks: 22, size: 0.16, color: color ?? boss.color });
+    }
+    if (i % every === every - 1) boss.hit(boss.around(center, radius, tall), { damage, afflict });
+  });
+}

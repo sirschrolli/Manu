@@ -1,0 +1,153 @@
+// Wie sich ein Boss bewegt: Der Boden trägt ihn, in der Luft schwebt er, als Geist gleitet er durch Fels. Alles in Blöcken je Tick; ausgeführt wird
+// es einmal je Tick in `move()`. Teil der Klasse Boss (boss.js).
+import { clamp, flat } from "../../core/vec.js";
+import { middle } from "./foes.js";
+import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
+
+export const MOTION = {
+  /** ground: Schwerkraft und Stufen; air, water: frei schwebend; ghost: durch Blöcke hindurch. */
+  setMode(mode) {
+    if (this.mode === mode && this.modeSet) return;
+    this.modeSet = true;
+    this.mode = mode;
+    this.modeTicks = 0;
+    this.fall = 0;
+    this.entity.triggerEvent(mode === "ground" ? "kaw:boden" : mode === "ghost" ? "kaw:geist" : "kaw:luft");
+    if (this.def.flies) this.pose("air", mode === "air");
+    this.facing = undefined;
+  },
+  /** Setzt ihn sofort an einen Ort. */
+  place(at, yaw = this.yaw) {
+    this.yaw = yaw;
+    this.entity.teleport(at, { rotation: { x: 0, y: yaw } });
+    this.pos = { x: at.x, y: at.y, z: at.z };
+    this.vel = { x: 0, y: 0, z: 0 };
+    this.fall = 0;
+  },
+  turnTo(point, step = 6) {
+    const d = { x: point.x - this.pos.x, z: point.z - this.pos.z };
+    if (d.x * d.x + d.z * d.z > 1e-3) this.yaw = turn(this.yaw, yawOf(d), step);
+  },
+  /** Kopf (und Hals) zum Ziel, höchstens 70 Grad zur Seite. */
+  lookAt(target) {
+    const from = this.mouth, to = middle(target, 0.85);
+    const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
+    this.head = turn(this.head, this.yaw + clamp(wrap(yawOf(d) - this.yaw), -70, 70), 8);
+    this.pitch = approach(this.pitch, clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180 / Math.PI, -50, 60), 5);
+  },
+  stop() {
+    const f = this.mode === "air" ? 0.8 : 0.5;
+    this.vel = { x: this.vel.x * f, y: this.mode === "ground" ? 0 : this.vel.y * f, z: this.vel.z * f };
+  },
+  /** Geht in Blickrichtung, `speed` in Blöcken je Tick. */
+  walk(speed) {
+    const d = this.forward;
+    this.vel = { x: d.x * speed, y: 0, z: d.z * speed };
+  },
+  /** Gleitet so, dass er im nächsten Augenblick genau dort ist (für Erwachen, Griffe, feste Bahnen); in der Luft oder als Geist. */
+  glide(at) {
+    this.vel = { x: at.x - this.pos.x, y: at.y - this.pos.y, z: at.z - this.pos.z };
+  },
+  jump(up = 0.5) {
+    this.fall = up;
+    this.jumping = true;
+  },
+  /** Schwebt weich auf einen Punkt zu (Blöcke je Tick) und blickt in Flugrichtung. */
+  flyTo(point, speed, accel = 0.08, { floor = 3, turnRate = 5 } = {}) {
+    const d = { x: point.x - this.pos.x, y: point.y - this.pos.y, z: point.z - this.pos.z }, l = Math.hypot(d.x, d.y, d.z);
+    if (l < 0.01) return;
+    const f = Math.min(speed, l * 0.2) / l;
+    const v = this.vel;
+    v.x += (d.x * f - v.x) * accel;
+    v.y += (d.y * f - v.y) * accel;
+    v.z += (d.z * f - v.z) * accel;
+    if (floor && this.age % 2 === 0) {
+      const g = groundY(this.dimension, this.pos, 1, 12);
+      this.low = g !== undefined && this.pos.y < g + floor;
+    }
+    if (floor && this.low) v.y = Math.max(v.y, 0.25);
+    if (v.x * v.x + v.z * v.z > 0.01 && turnRate) this.turnTo({ x: this.pos.x + v.x, y: 0, z: this.pos.z + v.z }, turnRate);
+  },
+  circle(center, radius, up, speed) {
+    speed *= this.speed;
+    this.circleAngle += speed / radius;
+    const at = { x: center.x + Math.cos(this.circleAngle) * radius, y: center.y, z: center.z + Math.sin(this.circleAngle) * radius };
+    const g = groundY(this.dimension, { x: at.x, y: center.y + 8, z: at.z }, 6, 30);
+    this.flyTo({ x: at.x, y: Math.max(center.y, g ?? center.y) + up, z: at.z }, speed);
+  },
+
+  /** Am Boden auf das Ziel zu, Hindernisse umgehend; `stopAt`: so nah genügt es. `speed` in Blöcken je Tick. */
+  chase(target, { stopAt = 1.5 + this.body.width * 0.5, speed = 0.2, turnRate = 9, angle = 60 } = {}) {
+    const to = target.location ?? target, d = flat(to, this.pos);
+    if (this.detour && (--this.detour.ticks <= 0 || flat(this.detour.at, this.pos) < 1)) this.detour = undefined;
+    const goal = this.detour?.at ?? to;
+    this.turnTo(goal, turnRate * (1 + 0.5 * this.rage));
+    if ((d > stopAt || this.detour) && this.angleTo(goal) < angle) {
+      this.walk(speed * this.speed);
+      this.progress(to);
+    } else {
+      this.stop();
+      this.blocked = 0;
+      this.walkedFrom = undefined;
+    }
+    return d;
+  },
+  /** Kommt er nicht voran, sucht er einen Weg herum, springt oder fliegt. */
+  progress(to) {
+    if (this.age % 10) return;
+    if (this.walkedFrom && flat(this.walkedFrom, this.pos) < 0.6) {
+      this.blocked += 10;
+      if (!this.def.flies || this.blocked >= 20) this.way(to);
+      if (this.blocked >= 20 && this.entity.isOnGround && !this.def.flies) this.jump(0.52);
+    } else this.blocked = 0;
+    this.walkedFrom = this.pos;
+  },
+  way(to) {
+    const from = { x: this.pos.x, y: this.pos.y + this.body.step + 0.4, z: this.pos.z };
+    const dir = toward(this.pos, to, this.forward);
+    const far = this.body.width + 5;
+    for (const a of [0.6, -0.6, 1.1, -1.1, 1.7, -1.7, 2.4, -2.4]) {
+      const d = spin(dir, a);
+      const at = { x: from.x + d.x * far, y: from.y, z: from.z + d.z * far };
+      if (clear(this.dimension, from, at) && groundY(this.dimension, at, 1, 5) !== undefined) {
+        this.detour = { at, ticks: 30 };
+        return;
+      }
+    }
+  },
+
+  move() {
+    const e = this.entity, v = this.vel;
+    if (this.mode === "ground") {
+      const moving = Math.abs(v.x) + Math.abs(v.z) > 1e-3;
+      if (moving || this.jumping || this.fall) {
+        this.fall = this.jumping ? this.fall : e.isOnGround ? 0 : (this.fall - 0.08) * 0.98;
+        this.jumping = false;
+        e.clearVelocity();
+        e.applyImpulse({ x: v.x, y: this.fall, z: v.z });
+      }
+    } else {
+      e.clearVelocity();
+      if (Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) > 1e-4) e.applyImpulse(v);
+    }
+    if (this.pitch !== this.sentPitch || this.yaw !== this.sentYaw || this.pitch) {
+      e.setRotation({ x: this.pitch, y: this.yaw });
+      [this.sentPitch, this.sentYaw] = [this.pitch, this.yaw];
+    }
+    if (this.age % 3 === 0) {
+      const neck = clamp(wrap(this.head - this.yaw), -75, 75);
+      if (Math.abs(neck - (this.sentNeck ?? 0)) > 3) {
+        this.sentNeck = neck;
+        e.setProperty("kingdomsatwar:neck", neck);
+      }
+      if (this.body.zones) {
+        const step = ((Math.round(this.yaw / 45) % 8) + 8) % 8;
+        const name = `kaw:dreh_${step}${this.flying && this.body.zones.some(z => z.air) ? "_luft" : ""}`;
+        if (name !== this.facing) {
+          this.facing = name;
+          e.triggerEvent(name);
+        }
+      }
+    }
+  },
+};

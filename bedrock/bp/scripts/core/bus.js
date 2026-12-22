@@ -6,8 +6,15 @@
 //   talent_learned     player, id, points                             Held
 //   biome_found        player, id, count                              Held (jedes Biom einmal je Spieler)
 //   enemy_killed       player, entity, id, weapon, cause              core (unten; cause: EntityDamageCause des tödlichen Treffers)
-//   boss_started       boss, id, players                              Bosse
-//   boss_defeated      boss, id, players                              Bosse
+//   boss_started       boss, id, players, home, music                 Bosse (er erwacht)
+//   boss_phase         boss, id, phase                                Bosse (die nächste Phase beginnt)
+//   boss_defeated      boss, id, players, killer, home, lair, at      Bosse (`players`: alle, die mitkämpften, leben und in der Nähe sind)
+//   boss_left          boss, id                                       Bosse (niemand mehr da: er kehrt heim)
+//   boss_asleep        id, lair, home                                 Bosse (er schläft wieder – oder ist aus der Welt verschwunden)
+//   boss_transformed   from, to, id                                   Bosse (zweite Gestalt)
+//   fight_music        player, theme, stage, boss, won                Bosse (welche Kampfmusik er jetzt hören soll; ohne `theme`: vorbei)
+//   arena_started      id, world, lair, players, fight                Bosse (die Kämpfer stehen in der Kampfwelt)
+//   arena_over         id, world, lair, won, players, boss, fight     Bosse (gleich kehren alle zurück; bei `won: false` hat der Boss gewonnen)
 //   place_entered      player, id, first                              Bauwerke (Kennung wie in Java, „wizard_tower“)
 //   dimension_entered  player, id, from                               core (unten)
 //   dungeon_entered    player, theme, tier   dungeon_cleared  players, theme, tier, floors    Dungeons
@@ -56,6 +63,7 @@
 //   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
 //   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe
 //   downed             player                       liegt er am Boden?                                          Gruppe
+//   immortal           player                       behält er sein Hab und Gut, wenn er in einer Kampfwelt fällt?   Held
 //   waiting            player                       steht er noch im Warteraum oder sieht das Intro?            Gruppe
 import { world } from "@minecraft/server";
 import { culprit } from "./combat.js";

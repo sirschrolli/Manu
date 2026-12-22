@@ -8,7 +8,7 @@ import { LOOKS } from "../../data/looks.js";
 import { alive } from "../../core/combat.js";
 import { every, report } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
-import { AFFLICT, middle } from "./foes.js";
+import { AFFLICT, isPlayer, middle } from "./foes.js";
 import { blast, burst, flat, sound } from "./fx.js";
 import { groundY, unit } from "./space.js";
 import { free, placeFor } from "./temp.js";
@@ -87,7 +87,7 @@ export function explode(shot, at) {
     if (d > r + 0.5) continue;
     const f = Math.max(0.35, 1 - d / (r + 0.5));
     if (shot.touched?.has(e.id)) continue;
-    boss.join(e);
+    if (isPlayer(e)) boss.join(e);
     e.applyDamage(shot.damage * f, { cause: "entityAttack", damagingEntity: boss.entity });
     if (kind.seconds) kind.hit?.(e, kind.seconds);
     kind.after?.(e, shot);

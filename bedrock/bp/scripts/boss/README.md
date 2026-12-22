@@ -1,0 +1,143 @@
+# Bosse: das Gerüst
+
+Ein Boss ist hier ein Körper ohne eigenen Verstand und eine Beschreibung in JavaScript. Das Gerüst bewegt ihn jeden Tick, wählt Ziele und Angriffe, spielt
+Gesten, wechselt Phasen, zählt Mitstreiter, zeigt seine Leiste, verteilt den Lohn und überlebt das Speichern mitten im Kampf. Du schreibst nur auf, was
+ihn besonders macht.
+
+```
+boss/core/      Gerüst: defineBoss, Boss, Schaden, Leiste, Lohn, Zorn, Himmelswacht, Geschosse, Kampfwelten …  (alles über core/index.js)
+boss/bricks/    Bausteine für Angriffe: strike, sweep, charge, leap, grab, breath, beam, volley, stomp, nova, eruption, rainfall, field, summoning, blinks, ward, takeOff, land, diveBreath
+boss/dragons/   die sechs Drachen und Nyxar – pyrrhon.js ist das Muster
+tests/lib/boss.js   Prüfstand: `trial(t, kennung, { … })` löst jeden Angriff einmal aus, geht durch alle Phasen und besiegt ihn
+```
+
+## In drei Schritten zum eigenen Boss
+
+**1. Körper.** Trag ihn in `tools/kaw/bosses/<thema>.json` ein (eigene Datei je Thema). Der Bauschritt `bosses` nimmt dem Wesen dann Verstand, Beute und
+Erfahrung und gibt ihm Leiste, Physik und Trefferzonen; Leben, Rüstung und Tempo kommen aus der Java-Mod. Ohne diesen Eintrag geht nichts.
+
+```json
+{ "stone_keeper": { "hud": 64, "mouth": [0, 3.2, 1.4], "neck": [0, 2.6, 0.4],
+                    "zones": [["kern", 0.9, 0.9, 1.6, [0, 2.2, 0.9]], ["head", 1.0, 1.0, 1.3, [0, 3.4, 0.4], null, 1]] } }
+```
+
+- `hud`: so weit sieht man die Leiste; `darken`: der Himmel wird dunkel. Orte in Blöcken vom Fuß aus: x links, y oben, z vorn.
+- `mouth`: woher Odem, Strahl und Geschosse kommen (auch Hand oder Stab); mit `neck` folgt er dem Blick. Ohne `mouth`: die Augen.
+- `zones`: Name, Breite, Höhe, Schadensfaktor, Ort am Boden, Ort im Flug (`null`: derselbe), folgt dem Kopf. Nur für große Bosse nötig.
+- `ai: true` lässt den eigenen Verstand in der Gruppe `kaw:ki` (Ereignisse `kaw:ki_an`/`kaw:ki_aus`), falls er zeitweise selbst laufen soll.
+
+**2. Beschreibung** (unten ganz). **3. Probe** mit `trial`. Dazu eine Zeile `import` im Thema, Texte in `rp/texts/<thema>.*`, und eine Leiste gibt es für alle
+61 Bosse schon (`tools/kaw/bossbars.json`, Name wie in Java).
+
+## Ein vollständiges Beispiel
+
+```js
+import { AFFLICT, attack, charge, defineBoss, fx, hazards, leap, nova, skyOf, stomp, strike, summoning, uproar, volley, when } from "../core/index.js";
+
+defineBoss("kingdomsatwar:stone_keeper", {
+  name: "boss.kingdomsatwar.keeper", title: "boss.kingdomsatwar.keeper.title",      // Textschlüssel
+  bar: "keeper", music: "beast", element: "earth", voice: "kingdomsatwar:entity.stone_keeper",
+  reach: 28, leash: 40, phases: [0.5], pause: [14, 26], xp: 200, cap: 0.08,          // höchstens 8 % seines Lebens je Treffer
+  wake: { radius: 6 },                                                                // schläft, bis jemand so nah kommt oder ihn schlägt
+  awaken: {
+    ticks: 60,
+    start: boss => boss.gesture("attack_1"),
+    tick: (boss, t) => t % 10 === 0 && fx.ring(boss.dimension, "dust", boss.pos, 1 + t / 15, { grow: 3, up: 1 }),
+  },
+  transition: { ...uproar({ sprite: "earth" }), text: () => "boss.kingdomsatwar.angered" },
+  signature: () => "beben",                                                            // damit beginnt die zweite Phase
+  fury: { element: "earth", attacks: ["rain", "lines"] }, sky: skyOf("earth"), hazards: hazards("earth"),
+  attacks: [
+    strike({ name: "hieb", clip: "attack_1", hit: 12, arc: 60, radius: 4.5, damage: 10, push: [1.1, 0.4], sound: ["PLAYER_ATTACK_SWEEP", 2, 0.5], warn: 8, weight: when(6, { far: 4.5 }) }),
+    charge({ name: "ansturm", clip: "attack_2", damage: 12, wall: boss => boss.sound("GENERIC_EXPLODE", 2, 0.8) }),
+    leap({ name: "sprung", clip: "attack_3", damage: 11, radius: 5 }),
+    volley({ name: "brocken", clip: "attack_2", shot: "boulder", count: 3, every: 10, speed: 0.9, damage: 8, weight: when(4, { near: 7 }) }),
+    stomp({ name: "beben", clip: "attack_3", hit: 18, spot: [0, 0, 1], radius: 8, damage: 9 }),
+    nova({ name: "welle", clip: "attack_1", phase: 2, radius: 14, damage: 9, count: 2 }),
+    summoning({ name: "rufe", clip: "attack_2", phase: 2, id: "minecraft:silverfish", count: 4, max: 6 }),
+    // ganz von Hand: ein Blick, der versteinert – wegsehen hilft
+    attack({
+      name: "blick", ticks: 50, cooldown: 300, phase: 2, turn: 50, weight: when(4, { near: 3, far: 16 }),
+      tick(boss, target, t) {
+        if (t % 5 === 0 && t < 40) fx.line(boss.dimension, "glow", boss.mouth, target.getHeadLocation(), { color: 0xd0c0a0, size: 0.1 });
+        if (t !== 40) return;
+        const look = target.getViewDirection?.() ?? { x: 0, z: 0 }, d = { x: boss.pos.x - target.location.x, z: boss.pos.z - target.location.z };
+        if (look.x * d.x + look.z * d.z > 0) boss.hit([target], { damage: 6, afflict: e => AFFLICT.stun(e, 3) });
+      },
+    }),
+  ],
+  death: { ticks: 60, tick: (boss, t) => t % 6 === 0 && fx.burst(boss.dimension, "dust", boss.center, { n: 20, radius: 1.5, speed: 3 }) },
+});
+```
+
+`summonBoss("kingdomsatwar:stone_keeper", dimension, ort, { home, lair, awaken: false })` stellt ihn hin (schlafend, mit `awaken: true` gleich wach). `lair` ist
+irgendetwas Speicherbares, woran du ihn wiedererkennst; es kommt in `boss_defeated` und `boss_asleep` zurück.
+
+## Felder der Beschreibung
+
+| Feld | Bedeutung |
+|---|---|
+| `name`, `title` | Textschlüssel (Name ohne Angabe: der des Wesens; Titel nur, wenn es einen gibt – beide erscheinen groß beim Erwachen) |
+| `bar`, `music`, `voice`, `element`, `color` | Leiste (`bossbars.json`), Kampfmusik (`dragon magic beast dark warrior`), Anfang der Klangnamen (`….roar/hurt/death/ambient`), Element (Funken, Farbe), Farbe |
+| `health`, `difficulty`, `perAlly` | anderes Leben als in Java; Faktor `{ Peaceful, Easy, Normal, Hard }`; mehr Leben je weiterem Mitstreiter (0,35) |
+| `cap`, `others`, `guard(boss, hit)`, `onHurt` | Obergrenze je Treffer (Anteil des Lebens); wie viel Soldaten und Tiere schaden (0,4); eigener Schutz (gibt den neuen Schaden zurück); danach. Beide laufen **vor** dem Treffer: Die Welt verändern nur mit `boss.after(1, …)` |
+| `reach`, `leash`, `tall`, `patience` | Kampfplatz um `home` (40), Leine, Höhe (48), Ticks ohne Gegner bis zur Heimkehr (200) |
+| `phases`, `lastStand`, `transition`, `signature`, `onPhase` | Grenzen (`[0.6, 0.3]`), letztes Aufbäumen (`0.12`), Phasenwechsel `{ ticks, clip, text(phase), tick(boss, t, phase) }` (unverwundbar; `uproar()` macht Druckwelle und Gebrüll), Angriff danach |
+| `attacks`, `pause`, `chain`, `power`, `tempo` | Angriffe; Pause dazwischen `[kurz, lang]`; `chain: false` ohne Ketten; eigener Faktor für Schaden, Tempo (sonst mit der Wut) |
+| `move(boss, target)`, `stride`, `stopAt`, `turnRate` | eigene Bewegung – oder nur Tempo (Blöcke je Tick), Abstand, Drehen (Grad je Tick) |
+| `flies` | `{ ground: [von, bis], air: […], height, radius, speed, takeOff: takeOff(), land: land() }`: wechselt zwischen Boden und Luft |
+| `wake` | `{ radius, height, sight, hit, allow(boss, player), run(boss, player) }`: schläft bis dahin; `run` statt des Erwachens (etwa: in die Kampfwelt ziehen) |
+| `awaken`, `slumber`, `death` | je `{ ticks, start, tick(boss, t), end }`; `slumber.vanish`: verschwindet beim Einschlafen |
+| `hazards`, `fury`, `sky` | `hazards("fire")` ab Phase 2; `{ element, attacks: ["rain", "lines"] }` (`rain waves lines pull beams sectors`, dazu ab halbem Leben Zorn und Vernichtung); `skyOf("fire")` gegen Elytren |
+| `loot`, `lootAt(boss)`, `xp`, `extra(boss, player, wievielter)` | Beutetabelle (sonst `entities/<name>`), Ort, Erfahrung, weitere Stapel. Beim ersten Sieg kommt `entities/<name>.first` von selbst dazu |
+| `refuseDeath(boss, killer)`, `onFall`, `onSpawn`, `onLoad`, `onReset`, `tick`, `linger`, `goHome` | wahr: stirbt nicht (zweite Gestalt: `transform`); Einhängepunkte |
+| `party: "join"`, `immune: false`, `start: "sleep"` | Leben wächst mit jedem, der einsteigt (Bosse in der offenen Welt); Tränke wirken; nach dem Setzen nicht sofort wach |
+
+## Angriffe
+
+`{ name, clip, ticks, cooldown, phase, where, weight, turn, turnRate, holds, steady, again, lunge, start, at: { 12(boss, target, run) {} }, tick(boss, target, t, run), stop(boss, run) }`
+
+- `clip`: Geste aus `CLIPS` (`data/looks.js`); im Flug nimmt er von selbst `<clip>_air`. Sie läuft im Tempo des Angriffs mit und endet mit ihm.
+- `weight`: Zahl oder `(boss, target, abstand, winkel) => zahl`; `when(6, { near, far, angle })` ist die Kurzform. `where`: `"ground"` (Vorgabe), `"air"`, `"water"`, `"any"`.
+- `turn`: so viele Ticks dreht er sich noch zum Ziel – danach kann man ausweichen. `holds: false`: Der Angriff bewegt ihn selbst (`boss.vel`). `steady`: immer in gleichem Tempo.
+- `run` ist der Zettel dieses einen Angriffs. Was darüber hinaus weiterläuft (Felder, Einschläge), gehört in `boss.during(ticks, i => …, ende)` oder `boss.after(ticks, …)`.
+- Jeder Baustein gibt so eine Beschreibung zurück; alles darin darfst du überschreiben, `start`/`at`/`tick`/`stop` laufen zusätzlich. Ihre Maße stehen über jeder Funktion.
+- **Ausweichbar**: Kreis (`fx.circle`), Bahn, Leuchten oder Geste mindestens eine halbe Sekunde vorher; Ringe überspringt man (`jump`), hinter Mauern ist man vor Strahl und Vernichtung sicher.
+
+Der Boss kann: `boss.hit(liste, { damage, push: [weg, hoch], from, afflict, once })`, `boss.around(ort, radius, höhe)`, `boss.cone(…)`, `boss.foes.all()`, `boss.hurt`, `boss.push`, `boss.fling`,
+`boss.mouth`, `boss.point(x, y, z)`, `boss.center`, `boss.forward`, `boss.angleTo(ort)`, `boss.sees(wesen)`, `boss.ground(ort)`, `boss.inside(ort, radius)`, `boss.arena`, `boss.gesture`, `boss.pose`,
+`boss.sound(name, laut, hoch, ort)`, `boss.say("roar")`, `boss.shake(radius, stärke, ticks)`, `boss.announce("§c", t(…))`, `boss.walk`, `boss.chase`, `boss.flyTo`, `boss.glide`, `boss.jump`, `boss.place`,
+`boss.setMode("ground"|"air"|"water"|"ghost")`, `boss.summon(id, ort)`, `boss.minionCount()`, `boss.stun(ticks)`, `boss.shield({ left })`, `boss.phase`, `boss.share`, `boss.rage`, `boss.data` (frei; `boss.data.keep` wird gespeichert).
+Schaden nennst du mit den Zahlen aus Java: Schwierigkeit, Rüstung und Schild rechnet das Spiel, Wut und Zorn das Gerüst.
+
+Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, radius, hit, burst(shot, ort), falls, rolls, guided … })`.
+Zu sehen und zu hören: `fx.burst spray ring disc sector column helix line flat circle castCircle wave stand pillar bolt arc blast` (ein Aufruf zeichnet eine ganze Form); Blöcke auf Zeit: `placeFor(dimension, ort, block, ticks)`.
+Zweite Gestalt: `refuseDeath: boss => !!transform(boss, "kingdomsatwar:…", { awaken: true })` (dasselbe Wesen: `boss.data.keep`, Leben auffüllen, `setBar(boss, "schrolli_true")`).
+
+## Kampfwelten
+
+```js
+wake: { radius: 8, run: boss => startArena({ world: "moon_stage", island: { radius: 31, below: 18, above: 32, taper: 0.86 }, dimension: boss.dimension, focus: boss.home, lair: boss.lair,
+  boss: (dimension, center) => summonBoss("kingdomsatwar:miss_mystik", dimension, center, { awaken: true }) }) },
+```
+
+`startArena` baut die Bühne (`stage`: gebaut, aus `STAGES`; `island`: Abbild des Horts), holt alle am Hort hinüber, lässt den Boss erwachen und bringt am Ende alle samt Beute heim –
+auch nach einem Absturz. Stürze, Tod, Bauverbot, Nachzügler (`joinArena(fightAt(lair), player)`) und mehrere Kämpfe zugleich sind geregelt; `changeStage(fight, 1)` wechselt die Bühne mitten im Kampf.
+Den Ausgang meldet `on("arena_over", ({ lair, won, players }) => …)`. Welten und Maße: `tools/kaw/arenas.py`.
+
+## Ansagen
+
+`boss_started`, `boss_phase`, `boss_defeated`, `boss_left`, `boss_asleep`, `boss_transformed`, `arena_started`, `arena_over`, `fight_music`, dazu `enemy_killed` je Sieger (mit `boss: true`, `first`) –
+Felder in `core/bus.js`. Ob jemand einen Boss schon wecken darf, fragt man mit `ask("may_fight", { player, id }, true)`.
+
+## Prüfen
+
+```js
+probe("keeper", async t => {
+  await trial(t, "kingdomsatwar:stone_keeper", { x: 400, spots: { sprung: 9 }, maybe: ["rufe"] });
+}, { seconds: 90 });
+```
+
+`trial` meldet je Angriff Dauer, Treffer und Schaden, dazu Phasen, Sieg, Ansagen und Beute. `boss.force("name", ziel)` löst einen Angriff sofort aus; `boss.fury.start("rain")` einen Zornangriff.
+Gemessen auf 1.26.71: Ein Wesen bewegt sich mit `clearVelocity()` und `applyImpulse(v)` genau `v` je Tick (das macht `boss.vel`); Trefferkästen drehen sich nicht mit, darum schaltet das Gerüst acht Fassungen um;
+`applyDamage` mit Angreifer rechnet die Schwierigkeit mit ein (schwer: das Anderthalbfache).

@@ -2,19 +2,20 @@
 // Oberfläche (rp/ui/kaw_bosse.json) liest daraus, welche Leiste sie zeichnet, und zeigt den Namen in der Sprache des Spielers. Wo sie fehlt, steht
 // einfach der Name über dem Balken von Minecraft.
 //
-//   bar: { id: 0, … }     Nummer der Leiste: data/bars.js (aus tools/kaw/bosses/*.json, Feld "bar")
+//   bar: "fire"     welche Leiste (data/bars.js, aus tools/kaw/bossbars.json); mitten im Kampf: setBar(boss, "schrolli_true")
 import { world } from "@minecraft/server";
 import { BARS } from "../../data/bars.js";
 import { report } from "../../core/time.js";
 
 const HEX = "0123456789abcdef";
 const digit = n => `§${HEX[n & 15]}`;
-/** Anfang jedes Kennzeichens, dann zwei Ziffern für die Leiste und eine für den Zustand (1 Schild, 2 Zorn, 4 letztes Aufbäumen). */
+/** Anfang jedes Kennzeichens, dann zwei Ziffern für die Leiste und Zeichen für ihren Zustand (wie in tools/kaw/bossbars.py). */
 export const MARK = "§1§e§5";
+const SHIELD = "§9§b", RAGE = "§9§c", LAST = "§9§e";
 
 /** Der Name, falls unsere Oberfläche fehlt: in der Sprache des ersten Mitstreiters. */
 function plain(boss) {
-  const names = BARS[boss.name]?.names;
+  const names = BARS[boss.bar]?.names;
   if (!names) return "";
   const first = world.getAllPlayers().find(p => boss.members.has(p.id)) ?? world.getAllPlayers()[0];
   return (first?.clientSystemInfo?.locale ?? "de_DE").startsWith("de") ? names[0] : names[1];
@@ -22,11 +23,16 @@ function plain(boss) {
 
 export function updateBar(boss) {
   if (!boss.barOn || !boss.valid) return;
-  const bar = BARS[boss.name];
+  const bar = BARS[boss.bar];
   if (!bar) return;
-  const flags = (boss.shielded ? 1 : 0) + (boss.fury?.enraged ? 2 : 0) + (boss.lastStand ? 4 : 0);
-  const tag = `${MARK}${digit(bar.id >> 4)}${digit(bar.id)}${digit(flags)}§r${boss.data.label ?? plain(boss)}`;
+  const state = `${boss.shielded ? SHIELD : ""}${boss.fury?.enraged ? RAGE : ""}${boss.lastStand ? LAST : ""}`;
+  const tag = `${MARK}${digit(bar.id >> 4)}${digit(bar.id)}${state}§r${boss.data.label ?? plain(boss)}`;
   if (boss.entity.nameTag !== tag) boss.entity.nameTag = tag;
+}
+
+export function setBar(boss, name) {
+  boss.bar = name;
+  updateBar(boss);
 }
 
 export function showBar(boss) {

@@ -1,0 +1,178 @@
+// Prüfstand für Bosse: Kampfplatz, Spieler, Boss – jeder Angriff einmal ausgelöst und gemessen, alle Phasen, der Sieg. So benutzt man ihn:
+//
+//   probe("karkinos", async t => {
+//     await trial(t, "kingdomsatwar:reef_colossus", { x: 400, spots: { claw: 5 }, maybe: ["rain"] });
+//   }, { seconds: 120 });
+import { BlockVolume, system, world } from "@minecraft/server";
+import { on } from "../../core/bus.js";
+import { definitionOf, summonBoss } from "../../boss/core/index.js";
+
+const heard = [];
+for (const name of ["boss_started", "boss_phase", "boss_defeated", "boss_left", "boss_asleep", "enemy_killed", "fight_music"]) on(name, data => heard.push({ name, ...data }));
+const wounds = new Map();
+world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
+  if (wounds.has(hurtEntity.id)) wounds.get(hurtEntity.id).push(damage);
+});
+
+/** Ein leerer Kampfplatz bei `x`, `z`: geladen, mit Steinboden (Halbmesser `size`). `clean()` räumt ihn wieder ab. */
+export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone" } = {}) {
+  const name = `kaw_probe_${x}_${z}`, at = { x: x + 0.5, y, z: z + 0.5 };
+  dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${name} true`);
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ([-1, -0.5, 0, 0.5, 1].flatMap(a => [-1, -0.5, 0, 0.5, 1].map(b => [Math.round(a * size), Math.round(b * size)])).every(([a, b]) => dimension.getBlock({ x: x + a, y, z: z + b }))) break;
+    } catch {
+      // noch nicht
+    }
+    await system.waitTicks(5);
+  }
+  const fill = (y0, y1, block) => dimension.fillBlocks(new BlockVolume({ x: x - size, y: y0, z: z - size }, { x: x + size, y: y1, z: z + size }), block);
+  if (floor) fill(y - 1, y - 1, floor);
+  return {
+    at,
+    clean() {
+      for (const e of dimension.getEntities({ location: at, maxDistance: size + 60 })) if (e.typeId !== "minecraft:player" && e.isValid) e.remove();
+      fill(y - 1, y - 1, "minecraft:air");
+      dimension.runCommand(`tickingarea remove ${name}`);
+    },
+  };
+}
+
+/** Macht den Probenspieler zäh genug für alles und misst, was er abbekommt. */
+export function steel(me) {
+  me.addEffect("health_boost", 24000, { amplifier: 199, showParticles: false });
+  me.addEffect("saturation", 24000, { amplifier: 0, showParticles: false });
+  wounds.set(me.id, []);
+  const health = me.getComponent("minecraft:health");
+  return {
+    heal() {
+      health.resetToMaxValue();
+      me.extinguishFire(false);
+      for (const effect of me.getEffects()) if (!["health_boost", "saturation"].includes(effect.typeId.replace("minecraft:", ""))) me.removeEffect(effect.typeId);
+    },
+    take() {
+      const list = wounds.get(me.id);
+      wounds.set(me.id, []);
+      return list;
+    },
+  };
+}
+
+const show = (p, at) => [p.x - at.x, p.y - at.y, p.z - at.z].map(v => v.toFixed(1)).join("/");
+
+/** Der Abstand, bei dem der Boss diesen Angriff am liebsten wählt. */
+function liking(boss, attack, me) {
+  let best = 6, most = 0;
+  for (const d of [4, 6, 8, 10, 13, 17, 22]) {
+    const w = typeof attack.weight === "function" ? attack.weight(boss, me, d, 0) : attack.weight ?? 1;
+    if (w > most) [best, most] = [d, w];
+  }
+  return best;
+}
+
+/**
+ * Prüft einen Boss ganz: Erwachen, jeden Angriff (`spots`: Abstand je Angriff, `maybe`: darf danebengehen, `skip`: gar nicht), alle Phasen, echter Schlag, Sieg.
+ * `prepare(boss, me, name)`: läuft vor jedem Angriff. Gibt den Boss und die gemessenen Werte zurück.
+ */
+export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", spots = {}, maybe = [], skip = [], only, prepare, finish = true, phases = true, linger = 30, after } = {}) {
+  const place = await stage(dimension, { x, y, z, size, floor });
+  const { at } = place, short = id.split(":")[1], def = definitionOf(id);
+  const { me, act } = await player({ at: { x: at.x + 8, y, z: at.z } });
+  const body = steel(me);
+  body.heal();
+  const from = heard.length;
+  const said = name => heard.slice(from).filter(e => e.name === name && (e.id === id || name === "fight_music"));
+  const boss = summonBoss(id, dimension, at, { home: at, awaken: true });
+  if (!ok(boss, `${short}: erscheint nicht`)) return {};
+  ok(said("boss_started").length === 1, `${short}: boss_started fehlt`);
+  const patience = (def.awaken?.ticks ?? 0) + 60;
+  for (let i = 0; i < patience && !boss.fighting; i += 5) await wait(5);
+  ok(boss.fighting, `${short}: erwacht nicht (${boss.state})`);
+  ok(Math.abs(boss.pos.y - y) < 3 && Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 4, `${short}: steht nach dem Erwachen falsch (${JSON.stringify(boss.pos)})`);
+  body.take();
+
+  // jeder Angriff einmal
+  const values = {};
+  boss.phase = (def.phases ?? [0.6, 0.3]).length + 1;
+  const quiet = () => (boss.idle = 1e6);
+  boss.fury?.hold(1e6);
+  boss.data.hazard = 1e6;
+  for (const attack of def.attacks) {
+    const { name } = attack;
+    if (skip.includes(name) || (only && !only.includes(name)) || !boss.valid) continue;
+    if (boss.attack) boss.endAttack();
+    quiet();
+    boss.modeTicks = 0;
+    const air = attack.where === "air", d = spots[name] ?? liking(boss, attack, me);
+    boss.setMode(air ? "air" : boss.def.swims ? "water" : "ground");
+    boss.place({ x: at.x, y: air ? y + 12 : y, z: at.z }, -90);
+    boss.head = boss.yaw;
+    me.teleport({ x: at.x + d, y, z: at.z }, { facingLocation: boss.center });
+    await wait(3);
+    quiet();
+    body.heal();
+    body.take();
+    prepare?.(boss, me, name);
+    const errors = boss.data.hits ?? 0, begin = system.currentTick, spot = () => `Spieler ${show(me.location, at)}, Boss ${boss.valid && show(boss.entity.location, at)} ${Math.round(boss.yaw)}°`;
+    const trace = [spot()];
+    if (!ok(boss.force(name, me), `${short}.${name}: lässt sich nicht auslösen`)) continue;
+    for (let i = 0; i < 400 && boss.valid && (boss.attack?.name === name || i < 4); i++) {
+      await wait(1);
+      if (i === 12) trace.push(spot());
+      if (Math.abs(me.location.y - y) > 14 || me.location.y < y - 3) me.teleport({ x: at.x + d, y, z: at.z });
+    }
+    quiet();
+    const ticks = system.currentTick - begin;
+    await wait(linger);
+    const taken = body.take().map(v => Math.round(v * 10) / 10), hits = (boss.data.hits ?? 0) - errors;
+    values[name] = { ticks, taken, hits };
+    ok(hits > 0 || taken.length || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
+  }
+  console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}× [${v.taken.slice(0, 8).join(" ")}]`).join(" | ")}`);
+  if (!phases || !boss.valid) return { boss, me, act, body, place, values, said };
+
+  // ein echter Schlag, dann mit Gewalt durch alle Phasen
+  if (boss.attack) boss.endAttack();
+  boss.setMode(boss.def.swims ? "water" : "ground");
+  boss.place(at, -90);
+  boss.phase = 1;
+  quiet();
+  me.teleport({ x: at.x + boss.body.width * 0.5 + 1.6, y, z: at.z }, { facingLocation: boss.center });
+  await wait(15);
+  const before = boss.health.currentValue;
+  await act("attack", boss.entity.id);
+  await wait(4);
+  ok(boss.health.currentValue < before, `${short}: ein Faustschlag schadet nicht (${before} -> ${boss.health.currentValue})`);
+  ok(boss.members.has(me.id), `${short}: der Spieler zählt nicht als Mitstreiter`);
+  const limits = def.phases ?? [0.6, 0.3];
+  for (let i = 0; i <= limits.length && boss.valid; i++) {
+    const goal = i < limits.length ? limits[i] - 0.02 : def.lastStand ? def.lastStand - 0.02 : undefined;
+    if (goal === undefined) break;
+    for (let k = 0; k < 40 && boss.valid && boss.share > goal; k++) {
+      boss.health.setCurrentValue(Math.max(1, boss.health.effectiveMax * goal));
+      await wait(1);
+    }
+    await wait((def.transition?.ticks ?? 0) + 6);
+    if (boss.attack) boss.endAttack();
+    quiet();
+    body.heal();
+    ok(i < limits.length ? boss.phase === i + 2 : boss.lastStand, `${short}: Phase ${i + 2} beginnt nicht (${boss.phase}, Leben ${boss.share.toFixed(2)})`);
+  }
+  if (!finish) return { boss, me, act, body, place, values, said };
+
+  // der letzte Treffer: Er spielt seinen Tod aus, dann gibt es Lohn
+  boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+  await wait(4);
+  ok(boss.state === "dying" || !boss.valid, `${short}: fällt nicht (${boss.state}, ${boss.valid && boss.health.currentValue})`);
+  for (let i = 0; i < (def.death?.ticks ?? 20) + 30 && boss.valid; i += 5) await wait(5);
+  ok(!boss.valid, `${short}: verschwindet nach dem Tod nicht`);
+  const won = said("boss_defeated")[0];
+  ok(won?.players.some(p => p.id === me.id), `${short}: boss_defeated nennt den Sieger nicht`);
+  ok(said("enemy_killed").length === 1, `${short}: enemy_killed kam ${said("enemy_killed").length}-mal`);
+  const loot = dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: size + 20 }).map(e => e.getComponent("minecraft:item").itemStack).map(s => `${s.typeId.replace("kingdomsatwar:", "")}×${s.amount}`);
+  console.warn(`[KAW] ${short}: Beute ${loot.join(", ")}`);
+  ok(loot.length > 0, `${short}: keine Beute`);
+  await after?.({ me, at, loot, place });
+  place.clean();
+  return { boss, me, act, body, values, loot, said };
+}

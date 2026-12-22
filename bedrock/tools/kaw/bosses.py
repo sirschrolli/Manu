@@ -8,7 +8,7 @@ bosse.json; mehrere Namen in einem Schlüssel bekommen denselben Eintrag). Darau
   (kaw:dreh_0 … kaw:dreh_7, im Flug kaw:dreh_0_luft …); das Script schaltet um. Mit "ai": true bleibt der eigene Verstand in der Gruppe kaw:ki.
 - rp/animations, rp/entity: Gesten folgen dem Tempo des Bosses (kingdomsatwar:tempo), der Hals dem Blick (kingdomsatwar:neck).
 - bp/scripts/data/bosses.js: Leben, Rüstung, Tempo, Größe und Zonen für das Script.
-- die Kampfwelten (siehe arenas.py)."""
+- die Bossleisten (bossbars.py), die Teilchen (bossart.py) und die Kampfwelten (arenas.py)."""
 import json
 import math
 from pathlib import Path
@@ -144,7 +144,7 @@ class Boss:
 
 
 def run(ctx):
-    from . import arenas, bossart
+    from . import arenas, bossart, bossbars
     own = entries()
     bodies = {}
     count = 0
@@ -157,4 +157,5 @@ def run(ctx):
               "export const BODIES = {\n" + "".join(f"  {json.dumps(k)}: {json.dumps(x, separators=(',', ':'))},\n" for k, x in bodies.items()) + "};\n")
     ctx.report(f"{count} Bosse")
     bossart.run(ctx)
+    bossbars.run(ctx)
     arenas.run(ctx)
