@@ -676,7 +676,9 @@ public final class TownManager {
     // =====================================================================================
 
     public enum PlaceResult {
-        PLACED, NOT_OWNER, NO_TOWN, OUTSIDE, OVERLAP, UNEVEN, WATER, TIER, NOT_ENOUGH, LIMIT, UNKNOWN, FOREIGN;
+        PLACED, NOT_OWNER, NO_TOWN, OUTSIDE, OVERLAP, UNEVEN, WATER, TIER, NOT_ENOUGH, LIMIT, UNKNOWN, FOREIGN,
+        /** Hier stehen die Truhen des Lagers (seit 1.0 Beta 17): Der Baumeister räumte sie sonst weg und wartete danach für immer auf Baustoffe. */
+        STORAGE;
 
         public String key() {
             return "message.kingdomsatwar.town.place." + this.name().toLowerCase(Locale.ROOT);
@@ -728,6 +730,9 @@ public final class TownManager {
         }
         if (town.overlaps(box, castle)) {
             return PlaceResult.OVERLAP;
+        }
+        if (onStorage(level, town, box)) {
+            return PlaceResult.STORAGE;
         }
         // Gelände: nicht zu steil, nicht im Wasser
         int min = Integer.MAX_VALUE;
@@ -787,6 +792,9 @@ public final class TownManager {
         if (town.overlaps(box)) {
             return PlaceResult.OVERLAP;
         }
+        if (onStorage(level, town, box)) {
+            return PlaceResult.STORAGE;
+        }
         io.github.sirschrolli.kingdomsatwar.architect.PlanScan scan = io.github.sirschrolli.kingdomsatwar.architect.PlanLibrary.scan(info.id());
         if (scan == null) {
             return PlaceResult.UNKNOWN;
@@ -826,6 +834,16 @@ public final class TownManager {
             return PlaceResult.UNEVEN;
         }
         return PlaceResult.PLACED;
+    }
+
+    /** Steht auf diesem Bauplatz eine Truhe oder ein Fass des Lagers? */
+    private static boolean onStorage(ServerLevel level, Town town, BoundingBox box) {
+        for (BlockPos chest : TownStorage.containers(level, town)) {
+            if (box.isInside(chest)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Berührt ein Bereich den Kreis um einen Punkt? */

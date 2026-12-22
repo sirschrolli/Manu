@@ -468,6 +468,8 @@ final class EconomyLang {
         t.add("message.kingdomsatwar.town.place.outside", "Outside your settlement – build closer to the banner",
                 "Außerhalb deiner Siedlung – baue näher am Banner");
         t.add("message.kingdomsatwar.town.place.overlap", "Too close to another building", "Zu nah an einem anderen Gebäude");
+        t.add("message.kingdomsatwar.town.place.storage", "The chests of your storage stand here – build beside them",
+                "Hier stehen die Truhen deines Lagers – baue daneben");
         t.add("message.kingdomsatwar.town.place.uneven", "The ground is too steep here", "Das Gelände ist hier zu steil");
         t.add("message.kingdomsatwar.town.place.water", "Too much water here", "Hier ist zu viel Wasser");
         t.add("message.kingdomsatwar.town.place.tier", "Your settlement is not big enough for this yet", "Dafür ist deine Siedlung noch nicht groß genug");

@@ -21,6 +21,8 @@ import org.jspecify.annotations.Nullable;
 public final class TownStorage {
     /** So weit um das Banner zählen Truhen und Fässer zum Lager. */
     public static final int BANNER_RADIUS = 4;
+    /** … und so tief darunter oder hoch darüber (seit 1.0 Beta 17; vorher zählte am Hang eine Truhe drei Blöcke tiefer nicht). */
+    private static final int BANNER_DEPTH = 5;
 
     private TownStorage() {}
 
@@ -41,8 +43,8 @@ public final class TownStorage {
         }
         if (town.hasBanner()) {
             BlockPos b = town.banner();
-            scan(level, new BoundingBox(b.getX() - BANNER_RADIUS, b.getY() - 2, b.getZ() - BANNER_RADIUS,
-                    b.getX() + BANNER_RADIUS, b.getY() + 3, b.getZ() + BANNER_RADIUS), list);
+            scan(level, new BoundingBox(b.getX() - BANNER_RADIUS, b.getY() - BANNER_DEPTH, b.getZ() - BANNER_RADIUS,
+                    b.getX() + BANNER_RADIUS, b.getY() + BANNER_DEPTH, b.getZ() + BANNER_RADIUS), list);
         }
         // Baustellenlager: Truhen und Fässer rings um eine Großbaustelle (bis SITE_RING Blöcke vom Rand, nicht auf ihr)
         for (Town.Project project : town.projects()) {

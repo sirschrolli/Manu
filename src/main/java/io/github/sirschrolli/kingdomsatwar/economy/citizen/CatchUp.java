@@ -129,6 +129,7 @@ public final class CatchUp {
             }
             SEEN.put(town.id(), tick);
             WAITING.remove(town.id());
+            changed |= guard(level, town, tick);
             if (last != now) {
                 town.setLastActive(now);
                 changed = true;
@@ -143,6 +144,99 @@ public final class CatchUp {
     static void onServerStopped(ServerStoppedEvent event) {
         SEEN.clear();
         WAITING.clear();
+        PACE.clear();
+    }
+
+    // ------------------------------------------------------------------ die Sicherung
+
+    /** Wie weit die Baustelle war, als sie zuletzt vorankam, und wann (Spielticks) das war. */
+    private record Pace(Town.Project project, int progress, long since) {}
+
+    private static final Map<UUID, Pace> PACE = new HashMap<>();
+    /** So lange (Ticks) darf eine Baustelle bei der Arbeit stillstehen, obwohl Baumeister und Baustoffe da sind. */
+    static final int STANDSTILL = 400;
+    /** Wie oft die Sicherung seit dem Start eingegriffen hat (für Tests). */
+    private static int rescues;
+
+    /** Für Tests: wie oft die Sicherung eingegriffen hat. */
+    public static int rescues() {
+        return rescues;
+    }
+
+    /**
+     * Die Sicherung (seit 1.0 Beta 17, beim Testen gewünscht: Die Bauarbeiter sollen zuverlässig arbeiten): Kommt die Baustelle während der
+     * Arbeitszeit zwanzig Sekunden lang nicht voran, obwohl ein Baumeister da ist und die Baustoffe im Lager liegen, wächst sie trotzdem
+     * weiter – mit denselben Baustoffen und etwa halb so schnell wie sonst –, ganz gleich, was den Baumeister gerade aufhält. Fehlt etwas, ist
+     * Nacht oder Alarm, wartet sie wie immer.
+     */
+    private static boolean guard(ServerLevel level, Town town, long tick) {
+        Town.Project project = town.projects().isEmpty() ? null : town.projects().getFirst();
+        long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
+        if (project == null || project.sectioned() || time < CitizenEntity.WORK_FROM + 200 || time > CitizenEntity.BUILDER_UNTIL - 100
+                || TownLife.alarm(level, town)) {
+            PACE.remove(town.id());
+            return false;
+        }
+        int progress = project.whole().progress();
+        Pace pace = PACE.get(town.id());
+        if (pace == null || pace.project() != project || pace.progress() != progress || tick < pace.since()) {
+            PACE.put(town.id(), new Pace(project, progress, tick));
+            return false;
+        }
+        if (tick - pace.since() < STANDSTILL) {
+            return false;
+        }
+        PACE.put(town.id(), new Pace(project, progress, tick)); // greift frühestens nach der nächsten Frist wieder ein
+        List<CitizenEntity> builders = new ArrayList<>();
+        for (Town.Resident r : town.residents()) {
+            if (r.profession() == Profession.BUILDER && level.getEntity(r.entity()) instanceof CitizenEntity c && c.isAlive() && !c.isSleeping()
+                    && c.rebelState() == 0 && c.getCustomer() == null) {
+                builders.add(c);
+            }
+        }
+        if (builders.isEmpty() || !supplied(level, town, project, builders)) {
+            return false;
+        }
+        Material waiting = project.waiting;
+        Item waitingItem = project.waitingItem;
+        BlockPos at = project.whole().steps().get(Math.min(progress, project.whole().steps().size() - 1)).pos();
+        int built = build(level, town, builders, Math.round(STANDSTILL * BUILD_RATE));
+        // (geht dabei etwas aus, meldet es der Baumeister selbst, wenn er das nächste Mal am Lager steht)
+        project.waiting = waiting;
+        project.waitingItem = waitingItem;
+        if (built <= 0) {
+            return false;
+        }
+        rescues++;
+        CitizenEntity first = builders.getFirst();
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, at.getX() + 0.5, at.getY() + 0.8, at.getZ() + 0.5, 8, 1.2, 0.4, 1.2, 0.01);
+        level.playSound(null, at, net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7f, 0.8f);
+        KingdomsAtWar.LOGGER.info("[Siedlung] {}: Die Baustelle {} stand still bei Schritt {} ({}) – {} Schritte nachgeholt; Baumeister bei {}, {}",
+                town.name(), project.type.id(), progress, at.toShortString(), built, first.blockPosition().toShortString(), first.idle());
+        return true;
+    }
+
+    /** Ist für den nächsten Schritt alles da – beim Baumeister oder im Lager? */
+    private static boolean supplied(ServerLevel level, Town town, Town.Project project, List<CitizenEntity> builders) {
+        List<Blueprint.Step> steps = project.whole().steps();
+        for (int i = project.whole().progress(); i < steps.size(); i++) {
+            Blueprint.Step step = steps.get(i);
+            if (!level.isLoaded(step.pos())) {
+                return false;
+            }
+            if (!project.needsWork(level, step)) {
+                continue;
+            }
+            if (project.kind().tearsDown()) {
+                return true;
+            }
+            Material need = Town.Project.cost(project, step);
+            Item precious = Town.Project.precious(project, step);
+            boolean material = need == null || TownStorage.counts(level, town)[need.ordinal()] > 0 || builders.stream().anyMatch(c -> c.stock(need) > 0);
+            return material && (precious == null || TownStorage.count(level, town, precious) > 0
+                    || builders.stream().anyMatch(c -> c.carried().countItem(precious) > 0));
+        }
+        return true; // nur noch der Abschluss fehlt
     }
 
     /** Für Tests: als wäre die Siedlung gerade erst wieder geladen worden (etwa nach einem Neustart). */

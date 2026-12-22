@@ -535,15 +535,37 @@ final class Jobs {
         static final int DOWN = 3;
         /** Höchstens so viele Lagen hat ein Gerüst. */
         static final int MAX_SCAFFOLD = 28;
-        /** Findet er so lange (Ticks) keinen Platz für einen Block, setzt er ihn von dort, wo er steht. */
-        static final int STALL = 400;
-        /** … auf einer Großbaustelle schon nach dieser Zeit (dort warten andere Abschnitte). */
-        static final int STALL_SITE = 160;
+        /**
+         * Findet er so lange (Ticks) keinen Platz für einen Block, setzt er ihn vom Rand der Baustelle aus ({@link #fromRim}). Bis 1.0 Beta 16
+         * wartete er 20 Sekunden – vor jedem einzelnen Block, an den er nicht herankam: In einem Brunnenschacht, einer Mine oder einem Keller
+         * stand er so tagelang herum (beim Testen gemeldet: „Bauarbeiter arbeiten nicht zuverlässig“).
+         */
+        static final int STALL = 30;
+        /** So lange darf er höchstens zu einem Platz unterwegs sein. */
+        static final int STALL_WALKING = 300;
+        /** Nach einem solchen Block sucht er für die nächsten nicht mehr lange, sondern setzt sie gleich hinterher (so viele). */
+        private static final int RUSH = 30;
+        /** So weit (waagrecht) reicht er vom Rand aus … */
+        private static final int RIM_REACH = 8;
+        /** … und so lange (Ticks) darf der Weg dorthin dauern. */
+        private static final int APPROACH = 160;
+        /** So zügig geht er auf der Baustelle und zum Lager (seit 1.0 Beta 17 flotter: vorher war er die halbe Zeit unterwegs). */
+        private static final double STRIDE = 1.1;
+        /** So lange (Ticks) nach dem letzten Block kommt er spätestens an seinem Platz an. */
+        private static final int DAWDLE = 160;
         /** Steiggeschwindigkeit im Gerüst (Blöcke je Tick). */
         private static final double CLIMB_SPEED = 0.3;
 
         private int cooldown;
         private int stalled;
+        private int rush;
+        private int approach;
+        private @Nullable BlockPos rim;
+        /** Wohin er zuletzt hinübergestiegen ist (und wann) – kam er dort nicht an oder blieb nicht stehen, … */
+        private @Nullable BlockPos leapt;
+        private int leaptAt;
+        /** … versucht er es an dieser Baustelle heute nicht noch einmal mit diesem Platz. */
+        private final java.util.Set<BlockPos> avoid = new java.util.HashSet<>();
         private int lastProgress = -1;
         /** Wohin er gerade geht: zu einem Stehplatz, zum Einstieg eines Gerüsts oder an den Fuß eines neuen Gerüsts. */
         private @Nullable Place place;
@@ -746,6 +768,10 @@ final class Jobs {
                 this.place = null;
                 this.goingTo = null;
                 this.lastProgress = -1;
+                this.rush = 0;
+                this.approach = 0;
+                this.rim = null;
+                this.avoid.clear();
             }
             return work;
         }
@@ -761,6 +787,14 @@ final class Jobs {
                 this.spent[3]++;
                 this.climb();
                 return;
+            }
+            if (this.leapt != null && this.citizen.tickCount - this.leaptAt >= 3) {
+                if (!this.arrived(this.leapt)) {
+                    this.avoid.add(this.leapt);
+                    this.place = null;
+                    this.goingTo = null;
+                }
+                this.leapt = null;
             }
             if (project == null) {
                 this.bringBack(town);
@@ -824,15 +858,9 @@ final class Jobs {
             this.spent[2]++;
             // wer auf einem Weg zu seinem Platz ist, gilt nicht so schnell als festgefahren
             boolean walking = this.place != null && this.goingTo != null && this.travel <= this.travelLimit;
-            int limit = work.whole() ? STALL : STALL_SITE;
-            if (++this.stalled > (walking ? limit * 3 : limit)) {
-                // nirgends ein Platz: dann eben von hier aus (der Bau bleibt nie stecken)
-                this.statForced++;
-                if (DEBUG) {
-                    io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Baumeister] kein Platz für {} bei {} (steht bei {}, Arbeit {}/{}, Platz {}) – {}",
-                            step.state(), at, this.feet(), work.section, work.phase, this.place, this.explain(work, at));
-                }
-                this.build(project, work, step);
+            if (++this.stalled > (walking ? STALL_WALKING : STALL)) {
+                // nirgends ein Platz: dann vom Rand aus (der Bau bleibt nie stecken)
+                this.fromRim(project, work, step);
                 return;
             }
             BlockPos feet = this.feet();
@@ -855,7 +883,12 @@ final class Jobs {
             }
             Place place = this.place;
             if (place == null) {
-                return; // nichts gefunden: gleich noch einmal versuchen (und nach einer Weile von hier aus bauen)
+                // nichts gefunden: gleich noch einmal versuchen (und nach einer Weile vom Rand aus bauen – ging es eben schon nur so, dann sofort)
+                if (this.rush > 0) {
+                    this.stalled = STALL_WALKING;
+                    this.fromRim(project, work, step);
+                }
+                return;
             }
             // erst vom eigenen Gerüst herunter, wenn es woanders weitergeht
             if (onScaffold && (place.kind() != Kind.SCAFFOLD || !sameColumn(place.feet(), feet))) {
@@ -912,9 +945,72 @@ final class Jobs {
             }
             this.place = null;
             this.goingTo = null;
+            this.leapt = null;
+            this.avoid.clear();
         }
 
         // ------------------------------------------------------------------ Bauen
+
+        /**
+         * An diesen Block reicht kein Stehplatz heran (tief im Schacht, hinter einer Mauer, unter einem Dach): Er stellt sich in der Nähe an den
+         * Rand und setzt ihn von dort – und die nächsten gleich hinterher.
+         */
+        private void fromRim(Town.Project project, Town.Work work, Blueprint.Step step) {
+            BlockPos at = step.pos();
+            BlockPos feet = this.feet();
+            if (horizontal(feet, at) > RIM_REACH && this.approach < APPROACH) {
+                this.approach++;
+                if (this.onScaffold(feet)) {
+                    this.startClimbDown(feet, work.progress());
+                    return;
+                }
+                if (this.rim == null || horizontal(this.rim, at) > RIM_REACH || !this.standable(this.rim) || !this.safe(this.rim, work.progress())) {
+                    this.rim = this.findRim(project, work, at, feet);
+                }
+                if (!this.arrived(this.rim)) {
+                    this.citizen.setWorking(false);
+                    this.go(this.rim);
+                    return;
+                }
+            }
+            this.approach = 0;
+            this.goingTo = null;
+            this.statForced++;
+            if (DEBUG) {
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Baumeister] kein Platz für {} bei {} (steht bei {}, Arbeit {}/{}, Platz {}) – {}",
+                        step.state(), at, feet, work.section, work.phase, this.place, this.explain(work, at));
+            }
+            this.rush = RUSH + 1;
+            this.build(project, work, step);
+        }
+
+        /** Ein begehbarer Platz am Rand, möglichst nah am Block (und an ihm); findet sich keiner, der Platz vor der Tür. */
+        private BlockPos findRim(Town.Project project, Town.Work work, BlockPos at, BlockPos feet) {
+            int ground = project.origin.getY();
+            BlockPos best = null;
+            double bestScore = Double.MAX_VALUE;
+            for (int dx = -RIM_REACH; dx <= RIM_REACH; dx++) {
+                for (int dz = -RIM_REACH; dz <= RIM_REACH; dz++) {
+                    double h = Math.sqrt(dx * dx + dz * dz);
+                    if (h > RIM_REACH) {
+                        continue;
+                    }
+                    for (int y = ground + 4; y >= ground - 4; y--) {
+                        BlockPos p = new BlockPos(at.getX() + dx, y, at.getZ() + dz);
+                        if (!this.standable(p) || !this.safe(p, work.progress()) || this.avoid.contains(p)) {
+                            continue;
+                        }
+                        double score = h + Math.sqrt(p.distSqr(feet)) * 0.15 + Math.abs(y - ground) * 0.3;
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = p;
+                        }
+                        break; // der oberste Platz dieser Säule
+                    }
+                }
+            }
+            return best != null ? best : this.entrance(project);
+        }
 
         private void build(Town.Project project, Town.Work work, Blueprint.Step step) {
             BlockPos at = step.pos();
@@ -925,6 +1021,7 @@ final class Jobs {
             this.citizen.swingArm();
             work.advance();
             this.stalled = 0;
+            this.rush = Math.max(0, this.rush - 1);
             // Wegräumen geht schneller als Bauen; im Frondienst (seit 3.0.4) helfen die Bauern mit
             this.cooldown = step.state().isAir() ? 0
                     : io.github.sirschrolli.kingdomsatwar.war.Reign.corvee(this.level().getServer(), this.town()) ? 1 : 2;
@@ -1211,14 +1308,15 @@ final class Jobs {
         private static final int ERRAND = 1200;
 
         /**
-         * Was die nächsten Blöcke brauchen (Einheiten je Baustoff, höchstens ein Stapel). Auf einer Großbaustelle holt er mit
+         * Was die nächsten Blöcke brauchen (Einheiten je Baustoff, höchstens vier Stapel – bis 1.0 Beta 16 nur einer, da lief er ständig hin und
+         * her). Auf einer Großbaustelle holt er mit
          * dem Karren gleich für ein gutes Stück seines Abschnitts (bis acht Stapel je Baustoff), denn das Lager ist weit.
          */
         private int[] demand(Town.Project project, Town.Work work) {
             int[] want = new int[Material.values().length];
             List<Blueprint.Step> steps = work.steps();
-            int most = work.whole() ? 64 : 512;
-            int window = work.whole() ? 160 : 1600;
+            int most = work.whole() ? 256 : 512;
+            int window = work.whole() ? 640 : 1600;
             int counted = 0;
             for (int i = work.progress(); i < steps.size() && counted < window; i++) {
                 Blueprint.Step s = steps.get(i);
@@ -1538,7 +1636,7 @@ final class Jobs {
                     }
                     for (int y = at.getY() - UP; y <= at.getY() + DOWN; y++) {
                         BlockPos p = new BlockPos(at.getX() + dx, y, at.getZ() + dz);
-                        if (!this.standable(p) || !this.safe(p, progress)) {
+                        if (!this.standable(p) || !this.safe(p, progress) || this.avoid.contains(p)) {
                             continue;
                         }
                         boolean scaffold = this.onScaffold(p);
@@ -1669,7 +1767,7 @@ final class Jobs {
                     }
                     BlockPos ground = new BlockPos(x, y, z);
                     BlockPos base = ground.above();
-                    if (base.getY() >= top || this.open(ground) || !this.standable(base) || !this.safe(base, progress)
+                    if (base.getY() >= top || this.open(ground) || !this.standable(base) || !this.safe(base, progress) || this.avoid.contains(base)
                             || this.level().getBlockState(ground).is(ModBlocks.BUILDER_SCAFFOLD.get())) {
                         continue;
                     }
@@ -1697,22 +1795,23 @@ final class Jobs {
                 this.travel = 0;
                 net.minecraft.world.level.pathfinder.Path path = this.citizen.getNavigation().createPath(target, 0);
                 boolean reach = path != null && path.canReach();
-                this.travelLimit = reach ? 40 + path.getNodeCount() * 8 : target.getY() > this.citizen.getY() + 1.5 ? 15 : 60;
+                this.travelLimit = reach ? 30 + path.getNodeCount() * 7 : target.getY() > this.citizen.getY() + 1.5 ? 15 : 60;
                 if (reach && this.work != null && !this.work.whole()
                         && path.getNodeCount() > 2.5 * Math.sqrt(this.citizen.distanceToSqr(Vec3.atBottomCenterOf(target))) + 10) {
                     // auf der Großbaustelle steigt er über die Mauer, statt ganz außen herumzulaufen
                     this.travelLimit = 12;
                 }
                 if (path != null) {
-                    this.citizen.getNavigation().moveTo(path, 0.85);
+                    this.citizen.getNavigation().moveTo(path, STRIDE);
                 }
             }
-            if (++this.travel > (TURBO ? Math.min(this.travelLimit, 8) : this.travelLimit)) {
+            // (auch wer sich unterwegs immer wieder umentscheidet, ist nach acht Sekunden da – sonst liefe er im Kreis)
+            if (++this.travel > (TURBO ? Math.min(this.travelLimit, 8) : this.travelLimit) || this.stalled > DAWDLE) {
                 this.teleport(target);
                 return;
             }
             if (this.travel % 20 == 0 && this.citizen.getNavigation().isDone()) {
-                this.citizen.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.85);
+                this.citizen.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, STRIDE);
             }
             if (this.citizen.distanceToSqr(Vec3.atBottomCenterOf(target)) < 2.5 * 2.5) {
                 // das letzte Stück genau auf den Platz
@@ -1725,6 +1824,8 @@ final class Jobs {
             boolean up = feet.getY() > this.citizen.getY() + 1.5;
             this.citizen.getNavigation().stop();
             this.citizen.teleportTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+            this.leapt = feet;
+            this.leaptAt = this.citizen.tickCount;
             if (up) {
                 this.level().playSound(null, feet, SoundEvents.LADDER_STEP, SoundSource.NEUTRAL, 0.6f, 1.0f);
             }

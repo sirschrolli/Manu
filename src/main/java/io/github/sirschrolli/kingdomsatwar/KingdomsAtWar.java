@@ -154,6 +154,7 @@ public final class KingdomsAtWar {
         ModCreativeTabs.TABS.register(modBus);
         ModGameTests.TEST_FUNCTIONS.register(modBus);
 
+        io.github.sirschrolli.kingdomsatwar.gametest.BuilderSoak.init();   // nur mit -Dkingdomsatwar.soak: Dauerlauf für den Baumeister
         modBus.addListener(ModGameTests::registerTests);
         modBus.addListener(ModEntities::registerAttributes);
         modBus.addListener(ModEntities::registerSpawnPlacements);
