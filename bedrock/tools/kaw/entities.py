@@ -6,6 +6,7 @@ from pathlib import Path
 
 from . import entity_minds
 from .entity_looks import Look, Pictures
+from .entity_meshes import MeshLook
 from .entity_table import entry
 
 VANILLA = json.loads((Path(__file__).parent / "vanilla_ids.json").read_text(encoding="utf-8"))
@@ -25,8 +26,12 @@ class Drawn:
 def draw(ctx, pictures, name):
     """Zeichnet ein Wesen (läuft in einem eigenen Prozess) und gibt nur das Nötige zurück."""
     before = len(ctx.warnings), set(ctx.item_textures)
-    look = Look(ctx, pictures, name, VANILLA.get(name, f"kingdomsatwar:{name}"), entry(name))
+    identifier = VANILLA.get(name, f"kingdomsatwar:{name}")
+    look = Look(ctx, pictures, name, identifier, entry(name))
     ok = look.build()
+    if not ok:                 # Geschosse und Lichter ohne Gliedermodell
+        look = MeshLook(ctx, pictures, name, identifier)
+        ok = look.build()
     if ok:
         look.write()
     return {"name": name, "ok": ok, "looks": look.look_keys, "poses": look.poses, "clips": look.gestures, "warnings": ctx.warnings[before[0]:] + [f"{name}: {w}" for w in look.warnings],

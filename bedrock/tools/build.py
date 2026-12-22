@@ -1,4 +1,4 @@
-"""Baut die Bedrock-Fassung. Aufruf: build.py ZIEL [--ohne-ton] [--proben] [--packen VERSION] [--nur thema,thema] [--grund ORDNER]
+"""Baut die Bedrock-Fassung. Aufruf: build.py ZIEL [--ohne-ton] [--proben] [--packen VERSION] [--nur thema,thema] [--grund ORDNER] [--schau]
 
 ZIEL/bp ist danach das Verhaltenspaket, ZIEL/rp das Ressourcenpaket. Die Umwandler stehen in tools/kaw, je Thema einer mit run(ctx).
 Mit --grund liegt ein fertig gebautes Paket darunter: „--grund G --nur keiner“ legt nur das von Hand Geschriebene (Scripts, Texte) darüber
@@ -26,12 +26,13 @@ def main():
     p.add_argument("--packen", metavar="VERSION")
     p.add_argument("--nur")
     p.add_argument("--grund")
+    p.add_argument("--schau", action="store_true", help="mit Schaukasten (nur für eine Probefassung zum Anschauen)")
     a = p.parse_args()
     out = Path(a.ziel).resolve()
     for name in ("bp", "rp"):
         if (out / name).exists():
             shutil.rmtree(out / name)
-    ctx = Context(out, sound=not a.ohne_ton, tests=a.proben)
+    ctx = Context(out, sound=not a.ohne_ton, tests=a.proben, show=a.schau)
     only = set(a.nur.split(",")) if a.nur else None
     if a.grund:
         ctx.start_from(Path(a.grund).resolve())

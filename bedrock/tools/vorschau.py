@@ -74,7 +74,7 @@ def pose_of(animations, env):
 FACES = {  # Seite: Ecken (0 = kleiner Wert) in der Reihenfolge Textur links oben, rechts oben, rechts unten, links unten
     "north": [(0, 1, 0), (1, 1, 0), (1, 0, 0), (0, 0, 0)], "south": [(1, 1, 1), (0, 1, 1), (0, 0, 1), (1, 0, 1)],
     "east": [(0, 1, 1), (0, 1, 0), (0, 0, 0), (0, 0, 1)], "west": [(1, 1, 0), (1, 1, 1), (1, 0, 1), (1, 0, 0)],
-    "up": [(1, 1, 0), (0, 1, 0), (0, 1, 1), (1, 1, 1)], "down": [(1, 0, 1), (0, 0, 1), (0, 0, 0), (1, 0, 0)]}
+    "up": [(0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0)], "down": [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]}
 
 
 def quads(geometry, pose=None, hidden=()):
@@ -98,9 +98,6 @@ def quads(geometry, pose=None, hidden=()):
 
     gone = set(hidden)
     for name, b in bones.items():
-        parent = b.get("parent")
-        if parent in gone and parent in bones:
-            pass
         m = place(name)
         if name in gone:
             continue
@@ -113,7 +110,7 @@ def quads(geometry, pose=None, hidden=()):
             if not isinstance(uv, dict):
                 u, v = uv
                 uv = {"east": (u, v + d, d, h), "north": (u + d, v + d, w, h), "west": (u + d + w, v + d, d, h), "south": (u + 2 * d + w, v + d, w, h),
-                      "up": (u + d + w, v + d, -w, -d), "down": (u + d + 2 * w, v, -w, d)}
+                      "up": (u + d, v, w, d), "down": (u + d + w, v + d, w, -d)}
                 if c.get("mirror", b.get("mirror")):
                     uv = {k: (a + e, f, -e, i) for k, (a, f, e, i) in uv.items()}
                     uv["east"], uv["west"] = uv["west"], uv["east"]
@@ -184,28 +181,57 @@ def render(geometry, texture, pose=None, yaw=35, pitch=18, size=(220, 220), hidd
     return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8), "RGBA")
 
 
-def load(paket, name):
-    """Modell, Bild und Bewegungen eines Wesens aus dem fertigen Ressourcenpaket."""
+def truth(text, look, poses):
+    """Rechnet eine Bedingung der Zeichensteuerung aus: Gestalt und Haltungen gelten, alles andere ist 0."""
+    text = str(text).lower().replace("query.property('kingdomsatwar:look')", str(look)).replace("query.property('kingdomsatwar:poses')", str(poses))
+    text = text.replace("query.any(", "ANY(").replace("math.mod(", "MOD(").replace("math.floor(", "INT(")
+    text = re.sub(r"(query|variable|q|v)\.[a-z_]+(\([^()]*\))?", "0", text)
+    text = text.replace("&&", " and ").replace("||", " or ").replace("!=", "≠").replace("!", " not ").replace("≠", "!=").replace("true", "1").replace("false", "0")
+    try:
+        return bool(eval(text.strip(), {"__builtins__": {}}, {"MOD": lambda n, m: n % m, "INT": int, "ANY": lambda x, *rest: x in rest}))
+    except Exception:
+        return True
+
+
+def load(paket, name, look=0, poses=0):
+    """Modell, Bild und Bewegungen eines Wesens aus dem fertigen Ressourcenpaket – und welche Teile es in dieser Gestalt nicht zeigt."""
     rp = Path(paket) / "rp"
     d = json.loads((rp / f"entity/{name}.entity.json").read_text())["minecraft:client_entity"]["description"]
     geo = next(json.loads(f.read_text()) for f in [rp / f"models/entity/{name}.geo.json"] if f.exists())
-    tex = Image.open(rp / (next(iter(d["textures"].values())) + ".png"))
-    clips = {}
+    textures = list(d["textures"].values())
+    tex = Image.open(rp / (textures[0] + ".png"))
+    clips, hidden = {}, []
     file = rp / f"animations/{name}.animation.json"
     if file.exists():
         clips = {k.split(".")[-1]: v for k, v in json.loads(file.read_text())["animations"].items()}
-    return geo, tex, clips, d
+    file = rp / f"render_controllers/{name}.render_controllers.json"
+    if file.exists():
+        first = next(iter(json.loads(file.read_text())["render_controllers"].values()))
+        rules = [(k, v) for part in first.get("part_visibility", []) for k, v in part.items()]
+        for bone in (b["name"] for b in geo["minecraft:geometry"][0]["bones"]):
+            shown = True
+            for pattern, condition in rules:
+                if re.fullmatch(pattern.replace("*", ".*"), bone):
+                    shown = truth(condition, look, poses)
+            if not shown:
+                hidden.append(bone)
+        for table in first.get("arrays", {}).get("textures", {}).values():
+            pick = table[look % len(table)].split(".")[-1]
+            if pick in d["textures"] and (rp / (d["textures"][pick] + ".png")).exists():
+                tex = Image.open(rp / (d["textures"][pick] + ".png"))
+            break
+    return geo, tex, clips, d, hidden
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("paket"), p.add_argument("wesen"), p.add_argument("bild")
     p.add_argument("--bewegung", default="idle@0"), p.add_argument("--spalten", type=int, default=6), p.add_argument("--yaw", type=float, default=35)
-    p.add_argument("--groesse", type=int, default=220)
+    p.add_argument("--groesse", type=int, default=220), p.add_argument("--gestalt", type=int, default=0), p.add_argument("--haltungen", type=int, default=0)
     a = p.parse_args()
     names, tiles, n = a.wesen.split(","), [], a.groesse
     for name in names:
-        geo, tex, clips, d = load(a.paket, name)
+        geo, tex, clips, d, hidden = load(a.paket, name, a.gestalt, a.haltungen)
         for schritt in a.bewegung.split("|"):
             env, teile = {}, []
             for stueck in schritt.split("+"):
@@ -215,7 +241,7 @@ def main():
                 if clip in clips:
                     teile.append((clips[clip], t, 1.0))
             tile = Image.new("RGBA", (n, n + 14), (43, 39, 51, 255))
-            tile.alpha_composite(render(geo, tex, pose_of(teile, env), a.yaw, size=(n, n)))
+            tile.alpha_composite(render(geo, tex, pose_of(teile, env), a.yaw, size=(n, n), hidden=hidden))
             ImageDraw.Draw(tile).text((4, n), f"{name} {schritt}"[:40], fill=(230, 220, 190))
             tiles.append(tile)
     cols = min(a.spalten, len(tiles))

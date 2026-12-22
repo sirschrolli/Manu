@@ -81,10 +81,12 @@ def cube(raw, pivot, size):
             if mirror:
                 out["mirror"] = True
             return out
+    # Einzelne Seiten: Oben beginnt Bedrock an der Ecke (x klein, z groß), unten an (x klein, z klein) – so schreibt auch Mojang gewöhnliche
+    # Abwicklungen aus. (Andersherum stünden beide Flächen um 180° gedreht.)
     uv = {}
     for name, bed, start, end in (("z-", "north", dict(x=0, y=0), dict(x=1, y=1)), ("z+", "south", dict(x=1, y=0), dict(x=0, y=1)),
                                   ("x-", "east", dict(z=1, y=0), dict(z=0, y=1)), ("x+", "west", dict(z=0, y=0), dict(z=1, y=1)),
-                                  ("y-", "up", dict(x=1, z=0), dict(x=0, z=1)), ("y+", "down", dict(x=1, z=1), dict(x=0, z=0))):
+                                  ("y-", "up", dict(x=0, z=1), dict(x=1, z=0)), ("y+", "down", dict(x=0, z=0), dict(x=1, z=1))):
         if name in faces:
             (us, vs), (ue, ve) = at(name, **start), at(name, **end)
             uv[bed] = {"uv": vec(us, vs), "uv_size": vec(ue - us, ve - vs)}

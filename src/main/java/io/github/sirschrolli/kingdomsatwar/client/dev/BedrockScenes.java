@@ -32,6 +32,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
@@ -46,11 +47,15 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.UvMapping;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.AnimationState;
@@ -66,6 +71,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -169,6 +175,11 @@ final class BedrockScenes {
                     BedrockExport.calm(living);
                     living.bodyRot = 180.0f;   // (dann schaut es in der aufgezeichneten Lage geradeaus)
                 }
+                if (this.state instanceof BossRenderState boss) {
+                    boss.hidden = false;       // (zwei Drachen verbergen sich, bis sie erwachen)
+                    boss.bossState = DragonBossEntity.State.FIGHT;
+                }
+                unveil(this.state);
                 this.renderer.submit(this.state, new PoseStack(), recorder, new CameraRenderState());
             } catch (RuntimeException e) {
                 this.errors.add("Zeichnen: " + where(e));
@@ -178,6 +189,23 @@ final class BedrockScenes {
                 this.drawings.add(recorder.nodes);
                 return this.drawings.size() - 1;
             });
+        }
+
+        /** Manches blendet sich erst ein (Pendel, schwebende Schwerter): hier ist es ganz da. */
+        private static void unveil(EntityRenderState state) {
+            if (state instanceof LivingEntityRenderState) {
+                return;
+            }
+            for (Field field : state.getClass().getDeclaredFields()) {
+                if (field.getType() == float.class && field.getName().equals("alpha")) {
+                    try {
+                        field.setAccessible(true);
+                        field.setFloat(state, 1.0f);
+                    } catch (ReflectiveOperationException e) {
+                        KingdomsAtWar.LOGGER.warn("[Bedrock] {}: {}", state.getClass(), e.toString());
+                    }
+                }
+            }
         }
 
         String modelKey(Model<?> model) {
@@ -248,7 +276,90 @@ final class BedrockScenes {
                     this.set(method, all.getFirst());
                 }
             });
+            this.kinds(setters, list);
             out.add("list", list);
+        }
+
+        /** Arten ohne eigenen Setter (Geschosse): Sie stehen nur in den abgeglichenen Daten, etwa DATA_KIND oder DATA_ELEMENT und DATA_STYLE. */
+        private void kinds(Map<String, Method> setters, JsonArray list) {
+            List<Field> found = new ArrayList<>();
+            for (Class<?> c = this.entity.getClass(); c != null && c != Mob.class && c != Entity.class; c = c.getSuperclass()) {
+                for (Field field : c.getDeclaredFields()) {
+                    if (field.getType() == EntityDataAccessor.class && field.getName().matches("DATA_(KIND|ELEMENT|STYLE|VARIANT|TAMED|SEED)")
+                            && !setters.containsKey(title(field))) {
+                        field.setAccessible(true);
+                        found.add(field);
+                    }
+                }
+            }
+            if (found.isEmpty() || this.entity instanceof LivingEntity) {
+                return;
+            }
+            List<Integer> second = found.size() > 1 ? numbers(found.get(1), 8) : List.of(0);
+            for (int a : numbers(found.getFirst(), 24)) {
+                int previous = -1;
+                for (int b : second) {
+                    if (!this.data(found.getFirst(), a) || found.size() > 1 && !this.data(found.get(1), b)) {
+                        break;
+                    }
+                    int drawn = this.draw();
+                    if (drawn == previous) {
+                        break;
+                    }
+                    previous = drawn;
+                    JsonObject entry = new JsonObject();
+                    entry.addProperty(title(found.getFirst()), this.kindName(found.getFirst(), a));
+                    if (found.size() > 1) {
+                        entry.addProperty(title(found.get(1)), String.valueOf(b));
+                    }
+                    entry.addProperty("draw", drawn);
+                    list.add(entry);
+                }
+            }
+        }
+
+        private static String title(Field field) {
+            String name = field.getName().substring(5).toLowerCase(Locale.ROOT);
+            return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
+        }
+
+        private List<Integer> numbers(Field field, int most) {
+            Object[] constants = this.constants(field);
+            List<Integer> list = new ArrayList<>();
+            for (int i = 0; i < (constants == null ? most : constants.length); i++) {
+                list.add(i);
+            }
+            return list;
+        }
+
+        private Object @Nullable [] constants(Field field) {
+            for (Class<?> inner : field.getDeclaringClass().getDeclaredClasses()) {
+                if (inner.isEnum() && inner.getSimpleName().equalsIgnoreCase(title(field))) {
+                    return inner.getEnumConstants();
+                }
+            }
+            return null;
+        }
+
+        private String kindName(Field field, int number) {
+            Object[] constants = this.constants(field);
+            return constants == null ? String.valueOf(number) : String.valueOf(constants[number]).toLowerCase(Locale.ROOT);
+        }
+
+        @SuppressWarnings("unchecked")
+        private boolean data(Field field, int number) {
+            try {
+                EntityDataAccessor<Object> accessor = (EntityDataAccessor<Object>) field.get(null);
+                Object now = this.entity.getEntityData().get(accessor);
+                Object value = now instanceof Byte ? (Object) (byte) number : now instanceof Boolean ? (Object) (number > 0) : now instanceof Integer ? number : null;
+                if (value == null) {
+                    return false;
+                }
+                this.entity.getEntityData().set(accessor, value);
+                return true;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return false;
+            }
         }
 
         private static List<Object> values(Method method) {
@@ -744,6 +855,9 @@ final class BedrockScenes {
             node.addProperty("k", "item");
             node.addProperty("context", context.getSerializedName());
             node.add("at", matrix(pose));
+            JsonArray list = new JsonArray();
+            quads.all().forEach(quad -> list.add(quad(quad, tints)));
+            node.add("quads", list);
             this.nodes.add(node);
         }
 
@@ -753,7 +867,35 @@ final class BedrockScenes {
             node.addProperty("k", "block");
             type(node, type);
             node.add("at", matrix(pose));
+            JsonArray list = new JsonArray();
+            for (BlockStateModelPart part : parts) {
+                part.getQuads(null).forEach(quad -> list.add(quad(quad, tints)));
+                for (Direction side : Direction.values()) {
+                    part.getQuads(side).forEach(quad -> list.add(quad(quad, tints)));
+                }
+            }
+            node.add("quads", list);
             this.nodes.add(node);
+        }
+
+        /** Eine fertige Fläche: Bild (Name im Atlas), Farbe und vier Ecken mit ihrer Stelle im Bild (0 bis 1). */
+        private static JsonObject quad(BakedQuad quad, int[] tints) {
+            TextureAtlasSprite sprite = quad.materialInfo().sprite();
+            JsonObject json = new JsonObject();
+            json.addProperty("tex", String.valueOf(sprite.contents().name()));
+            int tint = quad.materialInfo().tintIndex();
+            if (tint >= 0 && tint < tints.length) {
+                json.addProperty("tint", String.format("%08x", tints[tint]));
+            }
+            JsonArray corners = new JsonArray();
+            for (int i = 0; i < 4; i++) {
+                Vector3fc at = quad.position(i);
+                float u = (UVPair.unpackU(quad.packedUV(i)) - sprite.getU0()) / (sprite.getU1() - sprite.getU0());
+                float v = (UVPair.unpackV(quad.packedUV(i)) - sprite.getV0()) / (sprite.getV1() - sprite.getV0());
+                corners.add(BedrockExport.numbers(at.x(), at.y(), at.z(), u, v));
+            }
+            json.add("v", corners);
+            return json;
         }
 
         @Override

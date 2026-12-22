@@ -56,9 +56,9 @@ class Unpacked(Mapping):
 
 
 class Context:
-    def __init__(self, out: Path, sound=True, tests=False):
+    def __init__(self, out: Path, sound=True, tests=False, show=False):
         self.out, self.bp, self.rp = out, out / "bp", out / "rp"
-        self.with_sound, self.tests = sound, tests
+        self.with_sound, self.tests, self.show = sound, tests, show
         self.bp.mkdir(parents=True, exist_ok=True)
         self.rp.mkdir(parents=True, exist_ok=True)
         self.item_textures, self.terrain_textures, self.flipbooks = {}, {}, []
@@ -74,7 +74,7 @@ class Context:
         for pack, target in (("bp", self.bp), ("rp", self.rp)):
             for file in (base / pack).rglob("*"):
                 relative = file.relative_to(base / pack)
-                if not file.is_file() or relative.parts[:2] == ("scripts", "tests"):
+                if not file.is_file() or relative.parts[:2] in (("scripts", "tests"), ("scripts", "schau")):
                     continue
                 (target / relative).parent.mkdir(parents=True, exist_ok=True)
                 os.link(file, target / relative)
@@ -234,7 +234,7 @@ class Context:
             base = BEDROCK / pack
             for file in sorted(base.rglob("*")):
                 relative = file.relative_to(base)
-                if not file.is_file() or relative.parts[:2] == ("scripts", "tests") and not self.tests:
+                if not file.is_file() or relative.parts[:2] == ("scripts", "tests") and not self.tests or relative.parts[:2] == ("scripts", "schau") and not self.show:
                     continue
                 if file.suffix == ".lang":          # „de_DE.lang“ oder je Thema „held.de_DE.lang“
                     for line in file.read_text(encoding="utf-8").splitlines():
@@ -248,6 +248,11 @@ class Context:
                 self._make_room(target / relative)
                 (target / relative).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(file, target / relative)
+        if self.show:
+            main = self.bp / "scripts/main.js"
+            text = main.read_text(encoding="utf-8") + 'import "./schau/index.js";\n'
+            main.unlink()
+            main.write_text(text, encoding="utf-8")
         if self.tests:
             # Proben laden sich nach dem Spiel; das fertige Paket kennt sie nicht
             main = self.bp / "scripts/main.js"
