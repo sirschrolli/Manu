@@ -1,0 +1,152 @@
+// Die Heldenleiste: Stufe, Erfahrung, Tode, Mana, Fähigkeit – neben der Schnellleiste, am Handy darüber. Gezeichnet wird sie von rp/ui/kaw_held.json;
+// hier steht nur, was darin steht. Dazu Zeilen anderer Themen über der Schnellleiste:
+//
+//   hudLine(player, "backofen", ["§6", t("…")])        eine Zeile (Text oder Bausteine); kleine `order` steht oben
+//   hudLine(player, "backofen")                         nimmt sie wieder weg
+//   emit("hud_line", { player, source, content, order })   dasselbe, ohne diese Datei zu kennen
+import { HudElement, HudVisibility, system, world } from "@minecraft/server";
+import { on } from "../core/bus.js";
+import { alive } from "../core/combat.js";
+import { mana, maxMana } from "../core/mana.js";
+import { mark, refresh } from "../core/screen.js";
+import { stat } from "../core/stats.js";
+import { actionbar, join, t } from "../core/text.js";
+import { every, guard } from "../core/time.js";
+import { NODES } from "../data/hero.js";
+import { decimal, number } from "./format.js";
+import { G, glyphBar } from "./glyphs.js";
+import { setting } from "./settings.js";
+import { hero, levelFor, progress, rank, total } from "./state.js";
+import { nextGoal, unspent } from "./tree.js";
+
+/** So viele Bildpunkte sind Erfahrungs- und Manaleiste breit – für jeden Füllstand gibt es ein Bild. */
+const STEPS = 80;
+/** Neue Erfahrung („+40“) bleibt so lange stehen und wird so lange zusammengezählt (Ticks). */
+const FRESH = 60;
+/** So viele Stufen vorher meldet die Leiste ein Ziel. */
+const NEAR = 3;
+const step = share => String(Math.round(Math.max(0, Math.min(1, share)) * STEPS)).padStart(2, "0");
+const two = n => String(n).padStart(2, "0");
+
+/** Spieler -> { gained, until, lines: Map(quelle -> { content, order }), hidden } */
+const views = new Map();
+const view = player => {
+  let found = views.get(player.id);
+  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), hidden: "" }));
+  return found;
+};
+
+/** Neue Heldenerfahrung: „+40“ springt in die Leiste; was schnell hintereinander kommt, zählt zusammen. */
+export function gain(player, amount) {
+  const own = view(player), now = system.currentTick;
+  own.gained = (now < own.until ? own.gained : 0) + amount;
+  own.until = now + FRESH;
+}
+
+export function hudLine(player, source, content, order = 100) {
+  const own = view(player);
+  if (content === undefined || content === null || content === "") own.lines.delete(source);
+  else own.lines.set(source, { content: Array.isArray(content) ? join(...content) : content, order });
+}
+on("hud_line", ({ player, source, content, order }) => hudLine(player, source, content, order));
+
+/** Was die Leiste über die gewählte Fähigkeit wissen will – abilities.js trägt sich hier ein: player => ({ id, left }) oder undefined. */
+let abilityView = () => undefined;
+export const showAbility = fn => void (abilityView = fn);
+/** Wer Mana braucht, sieht es immer; alle anderen nur, solange es nicht voll ist. */
+const MANA_NODES = ["mana_strike", "mana_shield", "rune_guard", "arcane_blade", "soul_well", "k_fullmana", "spell_power", "arcana"];
+
+/** Leben und Rüstung, wie sie wirklich sind (das Spiel zeigt nur ganze Herzenpaare und die getragene Rüstung). */
+export function body(player) {
+  const health = player.getComponent("minecraft:health");
+  const max = Math.max(2, (20 + stat(player, "health")) * (1 + stat(player, "health_share")));
+  const worn = player.getComponent("minecraft:equippable")?.totalArmor ?? 0;
+  return { now: (health.currentValue / Math.max(1, health.effectiveMax)) * max, max, armor: worn * (1 + stat(player, "armor_share")) + stat(player, "armor") };
+}
+
+/** Schicht und Füllung: 27 Punkte sind Schicht 1 mit 7. */
+const layered = points => {
+  const n = Math.max(0, Math.ceil(points - 1e-6));
+  return n ? [Math.floor((n - 1) / 20), ((n - 1) % 20) + 1] : [0, 0];
+};
+const HEARTS = ["§c", "§6", "§d", "§u", "§9", "§b", "§a", "§f"], PLATES = ["§7", "§6", "§b", "§u"];
+
+function hearts(player, own) {
+  const { now, max, armor } = body(player);
+  const compact = setting(player, "hearts") && (max > 40 || armor > 20);
+  const hide = compact ? "ja" : "nein";
+  if (own.hidden !== hide) {
+    player.onScreenDisplay.setHudVisibility(compact ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
+    own.hidden = hide;
+  }
+  if (!compact) {
+    for (const [name, value] of [["H", "aus"], ["C", ""], ["G", "aus"], ["Q", ""]]) mark(player, `kaw:hud${name}`, value);
+    return;
+  }
+  const [heartTier, heartCount] = layered(now), [plateTier, plateCount] = layered(armor);
+  mark(player, "kaw:hudH", `${Math.min(7, heartTier)}_${two(heartCount)}`);
+  mark(player, "kaw:hudC", [HEARTS[Math.min(7, heartTier)], decimal(Math.ceil(now - 1e-6) / 2)]);
+  mark(player, "kaw:hudG", armor > 0 ? `${Math.min(3, plateTier)}_${two(plateCount)}` : "aus");
+  mark(player, "kaw:hudQ", armor > 0 ? [PLATES[Math.min(3, plateTier)], String(Math.round(armor))] : "");
+}
+
+/** Der kleine Text über der Erfahrungsleiste: was gerade dazukam, freie Punkte, ein nahes Ziel oder wie viel noch fehlt. */
+function hint(player, data, level, own) {
+  if (system.currentTick < own.until) return ["§e", t("hud.kingdomsatwar.hero.plus", number(own.gained))];
+  const free = unspent(data);
+  if (free > 0) return [free > 1 ? "§a" : "§7", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)];
+  const goal = nextGoal(data);
+  if (goal && goal.level - level <= NEAR) {
+    const label = goal.known.length ? t(`hero.kingdomsatwar.skill.${goal.known[0]}`) : t(goal.count === 1 ? "hero.kingdomsatwar.goal.talent" : "hero.kingdomsatwar.goal.talents", goal.count);
+    return ["§6", t(goal.level - level === 1 ? "kaw.hero.hud.goal_next" : "kaw.hero.hud.goal", ...(goal.level - level === 1 ? [label] : [goal.level - level, label]))];
+  }
+  return ["§7", t("hud.kingdomsatwar.hero.to_next", number(total(level + 1) - data.xp))];
+}
+
+function draw(player) {
+  const data = hero(player), own = view(player), mode = setting(player, "hud");
+  mark(player, "kaw:hudS", mode === "bar" ? "1" : "0");
+  hearts(player, own);
+  const lines = [...own.lines.values()].sort((a, b) => a.order - b.order).flatMap(({ content }, i) => (i ? ["\n§r", content] : ["§r", content]));
+  mark(player, "kaw:hudT", lines);
+  if (mode !== "bar") {
+    mark(player, "kaw:hudW", "0");
+    return;
+  }
+  const level = levelFor(data.xp);
+  mark(player, "kaw:hudL", `§e${level}`);
+  mark(player, "kaw:hudX", step(progress(data.xp)));
+  mark(player, "kaw:hudP", hint(player, data, level, own));
+  mark(player, "kaw:hudD", data.deaths ? `§7${G.skull} ${data.deaths}` : "");
+  const ability = abilityView(player), now = Math.floor(mana(player)), max = Math.round(maxMana(player));
+  const wanted = !!ability || now < max || MANA_NODES.some(name => rank(player, name) > 0);
+  mark(player, "kaw:hudW", wanted ? "1" : "0");
+  if (!wanted) return;
+  mark(player, "kaw:hudM", step(max ? now / max : 0));
+  mark(player, "kaw:hudN", `§b${now}§7/${max}`);
+  mark(player, "kaw:hudA", ability ? `${ability.id}${ability.left > 0 ? "_rest" : ""}` : "none");
+  mark(player, "kaw:hudR", ability?.left > 0 ? `§e${Math.ceil(ability.left / 20)}` : "");
+}
+
+every(5, () => {
+  for (const player of world.getAllPlayers()) if (alive(player)) guard("Heldenleiste", draw)(player);
+}, "Heldenleiste");
+
+// Ersatz für alle, die lieber eine Textzeile haben (oder deren Bildschirm andere Pakete umgebaut haben)
+every(40, () => {
+  for (const player of world.getAllPlayers()) {
+    if (setting(player, "hud") !== "line" || !alive(player)) continue;
+    const data = hero(player), level = levelFor(data.xp), max = maxMana(player), ability = abilityView(player);
+    actionbar(player, `${G.badge}§e${level} `, glyphBar(progress(data.xp), 8), mana(player) < max - 0.5 ? ` ${G.mana}§b${Math.floor(mana(player))}` : "",
+      ability ? ["", " §f", t(`hero.kingdomsatwar.ability.${ability.id}`), ability.left > 0 ? ` §e${Math.ceil(ability.left / 20)}` : ""].reduce((a, b) => join(a, b)) : "",
+      data.deaths ? ` §7${G.skull}${data.deaths}` : "");
+  }
+}, "Heldenzeile");
+
+world.afterEvents.playerLeave.subscribe(event => views.delete(event.playerId));
+world.afterEvents.playerDimensionChange.subscribe(guard("Heldenleiste", ({ player }) => refresh(player)));
+world.afterEvents.playerSpawn.subscribe(guard("Heldenleiste", ({ player }) => {
+  view(player).hidden = "";
+}));
+/** Namen der Knoten, für andere Dateien dieses Themas. */
+export const nodeName = name => t(NODES[name].t && !NODES[name].tier ? `hero.kingdomsatwar.talent.${NODES[name].t}` : `hero.kingdomsatwar.skill.${name}`);

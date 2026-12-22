@@ -1,0 +1,19 @@
+# Texte der Java-Mod für den Helden, das Zubehör, den Rucksack und die Regeln
+hero.kingdomsatwar.*
+hud.kingdomsatwar.hero.*
+gui.kingdomsatwar.tree.*
+gui.kingdomsatwar.character.*
+accessory.kingdomsatwar.*
+gui.kingdomsatwar.accessories.*
+message.kingdomsatwar.backpack.*
+item.kingdomsatwar.backpack.*
+message.kingdomsatwar.crystal.heart.*
+message.kingdomsatwar.crystal.mana.*
+message.kingdomsatwar.death_counter
+message.kingdomsatwar.hardness.*
+message.kingdomsatwar.meteor_amulet.*
+message.kingdomsatwar.pocket_watch.*
+message.kingdomsatwar.scarab_amulet.*
+message.kingdomsatwar.mirror_ring.*
+direction.kingdomsatwar.*
+biome.kingdomsatwar.*

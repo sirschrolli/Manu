@@ -1,0 +1,63 @@
+{
+  "namespace": "kaw_held",
+  "feld": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "$path|default": "",
+    "$align|default": "left",
+    "$scale|default": 0.7,
+    "$soll|default": "1",
+    "$inhalt|default": "kaw_held.leer",
+    "controls": [
+      {
+        "wert": {
+          "type": "panel",
+          "size": [
+            0,
+            0
+          ],
+          "property_bag": {
+            "#kept": ""
+          },
+          "bindings": [
+            {
+              "binding_name": "#hud_title_text_string",
+              "binding_type": "global"
+            },
+            {
+              "binding_name": "#hud_title_text_string",
+              "binding_name_override": "#kept",
+              "binding_type": "global",
+              "binding_condition": "visibility_changed"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not (#hud_title_text_string = #kept) and not ((#hud_title_text_string - $mark) = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "ansicht@$view": {}
+      }
+    ]
+  },
+  "leer": {"type": "panel", "size": [0, 0]},
+  "bild": {"type": "image", "size": ["100%", "100%"], "texture": "#texture", "layer": 3, "bindings": [{"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "($path + (#kept - $mark))", "target_property_name": "#texture"}, {"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "(not ((#kept - $mark) = #kept))", "target_property_name": "#visible"}]},
+  "text": {"type": "label", "$anker|default": "left_middle", "text": "#text", "localize": false, "shadow": true, "color": [1, 1, 1], "layer": 5, "font_scale_factor": "$scale", "text_alignment": "$align", "anchor_from": "$anker", "anchor_to": "$anker", "bindings": [{"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "(#kept - $mark)", "target_property_name": "#text"}, {"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "(not ((#kept - $mark) = #kept))", "target_property_name": "#visible"}]},
+  "wenn": {"type": "panel", "size": ["100%", "100%"], "controls": [{"inhalt@$inhalt": {}}], "bindings": [{"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "((#kept - $mark) = $soll)", "target_property_name": "#visible"}]},
+  "grund": {"type": "image", "texture": "textures/kaw/gui/hero/hud/plate", "size": ["100%", "100%"], "layer": 1},
+  "held": {"type": "panel", "size": [104, 22], "controls": [{"grund@kaw_held.grund": {}}, {"ring": {"type": "image", "texture": "textures/kaw/gui/hero/badge", "size": [18, 18], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [2, 2], "layer": 2}}, {"stufe@kaw_held.feld": {"size": [18, 18], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [2, 3], "$mark": "kaw:hudL", "$view": "kaw_held.text", "$align": "center", "$anker": "center", "$scale": 0.6}}, {"zeile@kaw_held.feld": {"size": [80, 8], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [22, 3], "$mark": "kaw:hudP", "$view": "kaw_held.text"}}, {"tode@kaw_held.feld": {"size": [77, 8], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [22, 3], "$mark": "kaw:hudD", "$view": "kaw_held.text", "$align": "right", "$anker": "right_middle"}}, {"erfahrung@kaw_held.feld": {"size": [82, 6], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [21, 13], "$mark": "kaw:hudX", "$view": "kaw_held.bild", "$path": "textures/kaw/gui/hero/hud/xp_"}}]},
+  "magie": {"type": "panel", "size": [104, 22], "controls": [{"grund@kaw_held.grund": {}}, {"rahmen": {"type": "image", "texture": "textures/kaw/gui/hero/hud/frame", "size": [18, 18], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-2, 2], "layer": 2}}, {"kunst@kaw_held.feld": {"size": [16, 16], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-3, 3], "$mark": "kaw:hudA", "$view": "kaw_held.bild", "$path": "textures/kaw/gui/hero/ability/"}}, {"ruhe@kaw_held.feld": {"size": [18, 18], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-2, 2], "$mark": "kaw:hudR", "$view": "kaw_held.text", "$align": "center", "$anker": "center"}}, {"zahl@kaw_held.feld": {"size": [78, 8], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [4, 3], "$mark": "kaw:hudN", "$view": "kaw_held.text"}}, {"mana@kaw_held.feld": {"size": [82, 9], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [1, 11], "$mark": "kaw:hudM", "$view": "kaw_held.bild", "$path": "textures/kaw/gui/hero/hud/mana_"}}]},
+  "herzen": {"type": "panel", "size": [81, 19], "controls": [{"ruestung@kaw_held.feld": {"size": [81, 9], "anchor_from": "top_left", "anchor_to": "top_left", "$mark": "kaw:hudG", "$view": "kaw_held.bild", "$path": "textures/kaw/gui/hero/hud/armor_"}}, {"herz@kaw_held.feld": {"size": [81, 9], "anchor_from": "bottom_left", "anchor_to": "bottom_left", "$mark": "kaw:hudH", "$view": "kaw_held.bild", "$path": "textures/kaw/gui/hero/hud/hearts_"}}, {"ruestungszahl@kaw_held.feld": {"size": [30, 9], "anchor_from": "top_left", "anchor_to": "top_right", "offset": [-3, 0], "$mark": "kaw:hudQ", "$view": "kaw_held.text", "$align": "right", "$anker": "right_middle", "$scale": 0.8}}, {"herzzahl@kaw_held.feld": {"size": [30, 9], "anchor_from": "bottom_left", "anchor_to": "bottom_right", "offset": [-3, 0], "$mark": "kaw:hudC", "$view": "kaw_held.text", "$align": "right", "$anker": "right_middle", "$scale": 0.8}}]},
+  "held_an@kaw_held.feld": {"size": [104, 22], "$mark": "kaw:hudS", "$view": "kaw_held.wenn", "$inhalt": "kaw_held.held"},
+  "magie_an@kaw_held.feld": {"size": [104, 22], "$mark": "kaw:hudW", "$view": "kaw_held.wenn", "$inhalt": "kaw_held.magie"},
+  "zeilen@kaw_held.feld": {"size": [260, 40], "$mark": "kaw:hudT", "$view": "kaw_held.text", "$align": "center", "$anker": "bottom_middle", "$scale": 0.8},
+  "mitte": {"type": "panel", "size": ["100%", "100%"], "controls": [{"held@kaw_held.held_an": {"anchor_from": "bottom_left", "anchor_to": "bottom_right", "offset": [-8, -1]}}, {"magie@kaw_held.magie_an": {"anchor_from": "bottom_right", "anchor_to": "bottom_left", "offset": [8, -1]}}, {"herzen@kaw_held.herzen": {"anchor_from": "bottom_left", "anchor_to": "bottom_left", "offset": [-1, -31]}}, {"zeilen@kaw_held.zeilen": {"anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -80]}}]},
+  "mitte_tippen": {"type": "panel", "size": ["100%", "100%"], "controls": [{"held@kaw_held.held_an": {"anchor_from": "bottom_middle", "anchor_to": "bottom_right", "offset": [-1, -52]}}, {"magie@kaw_held.magie_an": {"anchor_from": "bottom_middle", "anchor_to": "bottom_left", "offset": [1, -52]}}, {"herzen@kaw_held.herzen": {"anchor_from": "bottom_left", "anchor_to": "bottom_left", "offset": [-1, -31]}}, {"zeilen@kaw_held.zeilen": {"anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -90]}}]},
+  "handy": {"type": "panel", "size": ["100%", "100%"], "controls": [{"held@kaw_held.held_an": {"anchor_from": "bottom_middle", "anchor_to": "bottom_right", "offset": [-1, -34]}}, {"magie@kaw_held.magie_an": {"anchor_from": "bottom_middle", "anchor_to": "bottom_left", "offset": [1, -34]}}, {"herzen@kaw_held.herzen": {"anchor_from": "top_left", "anchor_to": "top_left", "offset": [32, 2]}}, {"zeilen@kaw_held.zeilen": {"anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -78]}}]}
+}
