@@ -1,0 +1,92 @@
+// Proben auf Mojangs Server, nacheinander, mit einem echten (simulierten) Spieler:
+//
+//   import { probe } from "./lib/probe.js";
+//   probe("coins", async ({ ok, equal, player, dimension, at, wait }) => {
+//     const { me, act } = await player();                 // steht auf einer Steinplatte bei `at`; `me` ist ein ganz normaler Player
+//     await act("attack", zombie.id);                      // schlagen, benutzen, gehen … (Liste: tools/spieler/scripts/main.js)
+//     answers(me, ["Kaufen", 3, true]);                    // Fenster beantworten: Text eines Knopfs, Werte eines Formulars, Ja/Nein
+//     equal(total(me), 12, "Wechselgeld");
+//   });
+//
+// Schreibt je Probe „[KAW] PROBE name: n gut, m schlecht“ und am Ende „[KAW] PROBEN ENDE“.
+import { system, world } from "@minecraft/server";
+import { clearAnswers } from "../../core/menu.js";
+
+const probes = [];
+export { answers } from "../../core/menu.js";
+export const probe = (name, run, { seconds = 60 } = {}) => probes.push({ name, run, seconds });
+
+const HOME = { x: 0, y: 120, z: 0 };
+let spawned = 0;
+
+async function loaded(dimension, at) {
+  for (let i = 0; i < 80; i++) {
+    if (dimension.getBlock(at)) return;
+    await system.waitTicks(10);
+  }
+  throw new Error("Das Gebiet wird nicht geladen");
+}
+
+function floor(dimension) {
+  dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y - 1} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y - 1} ${HOME.z + 16} stone`);
+  dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y + 12} ${HOME.z + 16} air`);
+}
+
+/** Holt einen Spieler herbei. `mode`: Survival, Creative … */
+async function player({ name = `Probe${++spawned}`, at = { x: HOME.x + 0.5, y: HOME.y, z: HOME.z + 0.5 }, mode = "Survival" } = {}) {
+  system.sendScriptEvent("kawprobe:spawn", JSON.stringify({ name, at, mode }));
+  let me;
+  for (let i = 0; i < 200 && !me; i++) {
+    await system.waitTicks(1);
+    me = world.getAllPlayers().find(p => p.name === name);
+  }
+  if (!me) throw new Error("Kein Probenspieler (läuft die Probe ohne BETA=1?)");
+  await system.waitTicks(10);
+  me.teleport(at);
+  await system.waitTicks(5);
+  const act = async (action, ...args) => {
+    system.sendScriptEvent("kawprobe:do", JSON.stringify({ name, action, args }));
+    await system.waitTicks(2);
+  };
+  return { me, act };
+}
+
+async function runAll() {
+  const dimension = world.getDimension("overworld");
+  for (const rule of ["domobspawning false", "dodaylightcycle false", "doweathercycle false", "doimmediaterespawn true"]) dimension.runCommand(`gamerule ${rule}`);
+  dimension.runCommand(`tickingarea add circle ${HOME.x} 0 ${HOME.z} 3 kaw_probe true`);
+  await loaded(dimension, HOME);
+  const totals = [0, 0];
+  for (const { name, run, seconds } of probes) {
+    floor(dimension);
+    let good = 0;
+    const bad = [];
+    const ok = (condition, text) => {
+      if (condition) good++;
+      else bad.push(text);
+      return !!condition;
+    };
+    const equal = (is, wanted, text) => ok(JSON.stringify(is) === JSON.stringify(wanted), `${text}: ${JSON.stringify(is)} statt ${JSON.stringify(wanted)}`);
+    try {
+      await Promise.race([
+        run({ ok, equal, player, dimension, at: { ...HOME }, wait: ticks => system.waitTicks(ticks) }),
+        system.waitTicks(seconds * 20).then(() => Promise.reject(new Error(`dauert länger als ${seconds} s`))),
+      ]);
+    } catch (error) {
+      bad.push(`${error}\n${error?.stack ?? ""}`);
+    }
+    totals[0] += good;
+    totals[1] += bad.length;
+    console.warn(`[KAW] PROBE ${name}: ${good} gut, ${bad.length} schlecht`);
+    for (const line of bad.slice(0, 40)) console.error(`[KAW] PROBE ${name}: ${line}`);
+    clearAnswers();
+    for (const e of dimension.getEntities({ location: HOME, maxDistance: 80 })) {
+      if (e.typeId !== "minecraft:player" && e.isValid) e.remove();
+    }
+    for (const p of world.getAllPlayers()) system.sendScriptEvent("kawprobe:do", JSON.stringify({ name: p.name, action: "leave" }));
+    await system.waitTicks(10);
+  }
+  console.warn(`[KAW] PROBEN ENDE: ${totals[0]} gut, ${totals[1]} schlecht`);
+}
+
+world.afterEvents.worldLoad.subscribe(() => system.runTimeout(() => runAll().catch(error => console.error(`[KAW] PROBEN ENDE mit Fehler: ${error}`)), 40));

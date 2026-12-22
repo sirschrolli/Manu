@@ -4,6 +4,12 @@ import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData }
 import { report } from "./time.js";
 import { join, raw } from "./text.js";
 
+// Nur für Proben: vorbereitete Antworten, denn ein simulierter Spieler hat keinen Bildschirm. Je Fenster eine: bei einer Liste ein Stück aus
+// Text oder Schlüssel des Knopfs (oder seine Nummer), bei einem Formular die Werte, bei Ja/Nein true oder false.
+const prepared = new Map();
+export const answers = (player, list) => void prepared.set(player.id, [...list]);
+export const clearAnswers = () => prepared.clear();
+
 async function show(form, player) {
   for (let i = 0; i < 60; i++) {
     if (!player.isValid) return undefined;
@@ -34,10 +40,18 @@ export async function list(player, { title, body, entries }) {
     form.button(entry.info === undefined ? raw(entry.text) : join(entry.text, "\n", entry.info), entry.icon);
     buttons.push(entry);
   }
-  const response = await show(form, player);
-  if (!response) return undefined;
+  let selection;
+  if (prepared.has(player.id)) {
+    const wanted = prepared.get(player.id).shift();
+    if (wanted === undefined) return undefined;
+    selection = typeof wanted === "number" ? wanted : buttons.findIndex(b => JSON.stringify([raw(b.text), b.info]).includes(wanted));
+    if (!buttons[selection]) return report("Fenster", `kein Knopf „${wanted}“, nur ${buttons.map(b => JSON.stringify(raw(b.text))).join(" ")}`);
+  } else {
+    selection = (await show(form, player))?.selection;
+    if (selection === undefined) return undefined;
+  }
   try {
-    return await buttons[response.selection].run(player);
+    return await buttons[selection].run(player);
   } catch (error) {
     report("Fenster", error);
     return undefined;
@@ -57,11 +71,13 @@ export async function form(player, { title, fields, submit }) {
     else if (f.type === "choice") modal.dropdown(join(f.label), f.options.map(raw), { defaultValueIndex: f.value ?? 0 });
   }
   if (submit !== undefined) modal.submitButton(join(submit));
+  if (prepared.has(player.id)) return prepared.get(player.id).shift();
   return (await show(modal, player))?.formValues;
 }
 
 /** Ja oder nein. */
 export async function confirm(player, { title, body, yes, no }) {
+  if (prepared.has(player.id)) return !!prepared.get(player.id).shift();
   const message = new MessageFormData().title(join(title)).body(join(body)).button1(raw(no)).button2(raw(yes));
   return (await show(message, player))?.selection === 1;
 }

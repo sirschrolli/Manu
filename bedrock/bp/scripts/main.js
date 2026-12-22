@@ -5,6 +5,7 @@ import "./core/store.js";
 import "./core/kinds.js";
 import "./core/bus.js";
 import "./core/damage.js";
+import "./core/stats.js";
 import "./core/components.js";
 import "./core/hub.js";
 import "./themes.js";

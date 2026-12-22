@@ -2,7 +2,8 @@
 # bds.sh BP [RP] [SEKUNDEN] – startet den Bedrock-Server von Mojang mit den Paketen, wartet auf „[KAW] FERTIG“ (mit --proben gebaut: auf
 # „[KAW] PROBEN ENDE“) oder die Zeit und zeigt sein Protokoll. Läuft in der Cloud (GitHub Actions): Den Server lädt er dort von Mojangs
 # eigener Seite. Der Minecraft-EULA dafür hat sirschrolli am 22. Dezember 2026 zugestimmt.
-#   BETA=1   schaltet die Beta-Schnittstellen der Welt ein (für Prüfungen mit simulierten Spielern)
+#   BETA=1   Welt mit Beta-Schnittstellen und dem Hilfspaket „spieler“ daneben: Proben können simulierte Spieler herbeiholen (das Addon selbst
+#            benutzt weiter nur stabile Schnittstellen)
 #   SAMEN=7  Weltsamen
 set -uo pipefail
 HIER=$(cd "$(dirname "$0")" && pwd)
@@ -25,7 +26,7 @@ server-name=KaW Probe
 gamemode=survival
 difficulty=hard
 allow-cheats=true
-max-players=5
+max-players=20
 online-mode=false
 server-port=19132
 server-portv6=19133
@@ -38,7 +39,7 @@ content-log-console-output-enabled=true
 content-log-level=verbose
 texturepack-required=false
 EOP
-rm -rf "worlds/$WELT" development_behavior_packs/kaw development_resource_packs/kaw
+rm -rf "worlds/$WELT" development_behavior_packs/kaw development_behavior_packs/spieler development_resource_packs/kaw
 if [ -n "${BETA:-}" ]; then
   lauf 60 "Server started"
   python3 "$HIER/leveldat.py" "worlds/$WELT/level.dat" gametest
@@ -46,15 +47,15 @@ fi
 mkdir -p "worlds/$WELT" development_behavior_packs development_resource_packs
 cp -r "$BP" development_behavior_packs/kaw
 [ -n "$RP" ] && cp -r "$RP" development_resource_packs/kaw
-python3 - "$BP" "$RP" "worlds/$WELT" <<'PY'
+[ -n "${BETA:-}" ] && cp -r "$HIER/spieler" development_behavior_packs/spieler
+python3 - "worlds/$WELT/world_behavior_packs.json" "$BP" ${BETA:+"$HIER/spieler"} <<'PY'
 import json, sys
-bp, rp, w = sys.argv[1:4]
-def ein(p, z):
+def pack(p):
     h = json.load(open(p + '/manifest.json'))['header']
-    json.dump([{"pack_id": h['uuid'], "version": h['version']}], open(z, 'w'))
-ein(bp, w + '/world_behavior_packs.json')
-if rp: ein(rp, w + '/world_resource_packs.json')
+    return {"pack_id": h['uuid'], "version": h['version']}
+json.dump([pack(p) for p in sys.argv[2:]], open(sys.argv[1], 'w'))
 PY
+[ -n "$RP" ] && python3 -c 'import json,sys; h=json.load(open(sys.argv[1]+"/manifest.json"))["header"]; json.dump([{"pack_id":h["uuid"],"version":h["version"]}], open(sys.argv[2],"w"))' "$RP" "worlds/$WELT/world_resource_packs.json"
 MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] && MUSTER="\[KAW\] PROBEN ENDE"
 lauf "$ZEIT" "$MUSTER"
 grep -v "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt

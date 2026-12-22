@@ -46,6 +46,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/text.js` | `t(key, ...args)`, `tell(player, …)`, `actionbar`, `title` |
 | `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an |
 | `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist |
+| `core/stats.js` | was einen Spieler stärker macht: jede Quelle (Talente, Zubehör, Rüstung, Speisen …) meldet ihre Werte mit `setStats`, hier werden sie zusammengezählt und angewendet |
+| `core/coins.js` | Münzen: `pay`, `give`, `total`, `price` (als Text) – dazu `count`, `take`, `hand` für jeden Gegenstand |
 | `core/kinds.js` | `kind(id, { tick, spawn, hurt, die, interact })` – Verhalten je Wesensart; kennt alle geladenen Wesen ohne ständiges Suchen |
 | `core/components.js` | eigene Bausteine für Gegenstände und Blöcke (`item("kingdomsatwar:…", {...})`, `block(...)`) |
 | `core/bus.js` | Nachrichten zwischen den Themen (`emit`, `on`); die Liste der Namen steht oben in der Datei |
@@ -54,8 +56,10 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/vec.js`, `core/fx.js`, `core/combat.js` | Rechnen mit Orten, Partikel und Klänge, Schaden und Stöße |
 | `data/*.js` | erzeugt: `looks.js` (Gestalten, Haltungen, Gesten), `kinds.js` (alle Kennungen) |
 
-Am Ende des Ladens schreibt `main.js` `[KAW] FERTIG` ins Protokoll; darauf wartet die Probe in der Cloud. Eigene Prüfungen liegen unter
-`bp/scripts/tests/` und laufen nur, wenn das Paket mit `--proben` gebaut wurde.
+**Proben** (`bp/scripts/tests/*.js`, nur mit `--proben` im Paket) laufen auf Mojangs Server nacheinander ab, mit einem echten simulierten
+Spieler: `probe("thema", async ({ ok, equal, player, wait }) => { const { me, act } = await player(); … })` – Beispiel `tests/core.js`, was er
+kann, steht in `tools/spieler/scripts/main.js`. Fenster beantwortet man mit `answers(me, ["Text des Knopfs", …])`. Gemessen auf 1.26.71: Der
+Schaden in `core/damage.js` ist schon nach der Rüstung gerechnet; das Lauftempo setzt das Spiel bei jedem Losrennen zurück (darum `core/stats.js`).
 
 ## Wesen
 
