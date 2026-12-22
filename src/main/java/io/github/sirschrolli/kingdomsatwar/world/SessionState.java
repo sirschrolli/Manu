@@ -100,6 +100,8 @@ public final class SessionState {
             "campfire.Campfires: CHECKED",
             "economy.citizen.CatchUp: SEEN WAITING",
             "economy.town.Coronation: RUNNING",
+            "economy.town.TownLife: ALARMS WARNED NEEDS",
+            "economy.town.Upkeep: STATES GONE",
             "festival.Festivals: GREETED",
             "group.Combos: CHAINS",
             "group.Downed: FALLS FINISHING",

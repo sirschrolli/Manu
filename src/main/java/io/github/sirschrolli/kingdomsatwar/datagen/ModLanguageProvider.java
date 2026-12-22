@@ -115,6 +115,7 @@ public class ModLanguageProvider extends LanguageProvider {
         RulesLang.register(this::text);
         PlaceLang.register(this::text);
         WaystoneLang.register(this::text);
+        TownLifeLang.register(this::text);
         bosses();
         fury();
         shadowWorld();

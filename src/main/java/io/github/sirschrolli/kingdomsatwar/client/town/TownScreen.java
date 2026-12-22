@@ -124,7 +124,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     private final List<Hotspot> hotspots = new ArrayList<>();
     private int residentScroll;
     /** Bürger, dessen Entlassung gerade bestätigt werden soll (zweiter Klick), und wie lange noch. */
-    private int confirmDismiss = -1;
+    private java.util.@Nullable UUID confirmDismiss;
+    /** Seit 1.0 Beta 18, Reiter „Bauen“, Seite „Gebäude“: wie weit geblättert ist, und welches Gebäude abgerissen werden soll (zweiter Klick). */
+    private int buildingScroll;
+    private @Nullable BlockPos confirmDemolish;
     /** Wen der Herr absetzen will (oder ob ein Mitregent niederlegen will) – zweiter Klick bestätigt. */
     private @Nullable String confirmCouncil;
     private int confirmTicks;
@@ -170,9 +173,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         this.updateWidgets();
     }
 
-    /** Für Vorführungen: im Reiter Bauen eine Seite wählen (0 die Siedlung, 1 Burg und Garten). */
+    /** Für Vorführungen: im Reiter Bauen eine Seite wählen (0 die Siedlung, 1 Burg und Garten, 2 die Gebäude). */
     public static void selectBuildPage(int page) {
-        buildPage = Mth.clamp(page, 0, BuildingType.pages() - 1);
+        buildPage = Mth.clamp(page, 0, BUILDINGS_PAGE);
     }
 
     /** Für Vorführungen: im Reiter Bauen die eigenen Baupläne zeigen. */
@@ -257,7 +260,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.noticeTicks--;
         }
         if (this.confirmTicks > 0 && --this.confirmTicks == 0) {
-            this.confirmDismiss = -1;
+            this.confirmDismiss = null;
+            this.confirmDemolish = null;
             this.confirmDelete = null;
             this.confirmCouncil = null;
             this.confirmRealm = null;
@@ -319,6 +323,11 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         if (this.tab == Tab.BUILD && this.showPlans) {
             int max = Math.max(0, this.plans.size() - PLAN_ROWS);
             this.planScroll = Mth.clamp(this.planScroll - (int) Math.signum(scrollY), 0, max);
+            return true;
+        }
+        if (this.tab == Tab.BUILD && buildPage == BUILDINGS_PAGE) {
+            int max = Math.max(0, this.view.care().buildings().size() - BUILDING_ROWS);
+            this.buildingScroll = Mth.clamp(this.buildingScroll - (int) Math.signum(scrollY), 0, max);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -634,7 +643,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 }
                 this.hotspots.add(new Hotspot(x, y, w, 17, true, () -> {
                     this.tab = t;
-                    this.confirmDismiss = -1;
+                    this.confirmDismiss = null;
                     this.showPlans = false;
                     this.showImport = false;
                     this.updateWidgets();
@@ -657,7 +666,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             if (!active) {
                 this.hotspots.add(new Hotspot(x, y, w, 17, true, () -> {
                     this.tab = t;
-                    this.confirmDismiss = -1;
+                    this.confirmDismiss = null;
                     this.showPlans = false;
                     this.showImport = false;
                     this.updateWidgets();
@@ -697,13 +706,16 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             y = this.wrapped(g, Component.translatable("gui.kingdomsatwar.town.next_tier", residents, next.residents() - residents,
                     Component.translatable(next.translationKey())), x, y, 140, MUTED);
         }
+        // seit 1.0 Beta 18: beim Darüberfahren, wie weit die Siedlung reicht und was die nächste Stufe bringt
+        if (this.inside(mouseX, mouseY, x, y0 + 2, 142, y - y0 - 2)) {
+            this.tierTooltip(g, tier, mouseX, mouseY);
+        }
         y += 5;
-        // Betten, Gebiet, Herr
+        // Betten, Zuzug, Herr
         this.itemScaled(g, new ItemStack(Items.BED.red()), x, y - 3, 0.75f);
         this.fitted(g, Component.translatable("gui.kingdomsatwar.town.beds", residents, v.capacity()), x + 15, y, 125, TEXT);
         y += 13;
-        this.itemScaled(g, new ItemStack(Items.FILLED_MAP), x, y - 3, 0.75f);
-        this.fitted(g, Component.translatable("gui.kingdomsatwar.town.radius", v.radius()), x + 15, y, 125, TEXT);
+        this.drawSettlers(g, x, y, mouseX, mouseY);
         y += 13;
         this.itemScaled(g, new ItemStack(ModBlocks.THRONE.get()), x, y - 3, 0.75f);
         this.fitted(g, Component.translatable("gui.kingdomsatwar.town.owner", v.owner()), x + 15, y, 125, TEXT);
@@ -716,8 +728,14 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 : Component.translatable(days == 1 ? "gui.kingdomsatwar.town.food.day" : "gui.kingdomsatwar.town.food.days", days);
         this.fitted(g, food, x + 15, y, 125, hungry || days < 1 && !v.residents().isEmpty() ? BAD : days < 3 ? 0xFF8A6A10 : TEXT);
         if (mouseX >= x && mouseX < x + 140 && mouseY >= y - 3 && mouseY < y + 10) {
+            boolean cooks = v.care().cooks();
             List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable("gui.kingdomsatwar.town.food.hint",
-                    v.food() / io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.MEAL), 220));
+                    v.food() / (cooks ? io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.COOKED_MEAL
+                            : io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.MEAL)), 220));
+            // seit 1.0 Beta 18: der Wirt kocht für alle, und die Garnison isst mit
+            tip.addAll(this.font.split(Component.translatable(cooks ? "gui.kingdomsatwar.town.food.cook" : "gui.kingdomsatwar.town.food.no_cook")
+                    .withStyle(cooks ? ChatFormatting.GREEN : ChatFormatting.GRAY), 220));
+            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.food.garrison").withStyle(ChatFormatting.DARK_GRAY), 220));
             g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
         }
         y += 15;
@@ -751,13 +769,6 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         Component builders = Component.translatable("gui.kingdomsatwar.town.builders", this.count(Profession.BUILDER));
         g.text(this.font, builders, rx + 140 - this.font.width(builders), ry, MUTED, false);
         ry += 13;
-        if (this.count(Profession.BUILDER) == 0 && v.isOwner()) {
-            for (FormattedCharSequence line : this.font.split(Component.translatable("gui.kingdomsatwar.town.no_builder"), 138)) {
-                g.text(this.font, line, rx, ry, BAD, false);
-                ry += 10;
-            }
-            ry += 3;
-        }
         if (v.projects().isEmpty()) {
             for (FormattedCharSequence line : this.font.split(Component.translatable("gui.kingdomsatwar.town.no_projects"), 138)) {
                 g.text(this.font, line, rx, ry, MUTED, false);
@@ -780,8 +791,24 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.card(g, rx, ry, 140, cardH, false);
             this.itemScaled(g, type.custom() ? new ItemStack(ModItems.BLUEPRINT.get()) : new ItemStack(type.icon()), rx + 4, ry + 4, 1.0f);
             String pct = (p.permille() / 10) + " %";
-            Component title = type.custom() && !p.name().isEmpty() ? Component.literal(p.name())
-                    : type.castle() && !p.name().isEmpty() ? Component.translatable(p.name()) : Component.translatable(type.translationKey());
+            Component title = buildingName(type, p.name());
+            Town.Kind kind = p.kindValue();
+            if (kind != Town.Kind.BUILD) {
+                // seit 1.0 Beta 18: wird ausgebessert (Schaufel) oder abgerissen (Spitzhacke) – klein über dem Bild
+                this.itemScaled(g, new ItemStack(kind == Town.Kind.REPAIR ? Items.IRON_SHOVEL : Items.IRON_PICKAXE), rx + 13, ry + 13, 0.625f);
+                String id = kind.getSerializedName();
+                title = Component.translatable("gui.kingdomsatwar.town.kind." + id, title);
+                if (this.inside(mouseX, mouseY, rx, ry, 98, 14)) {
+                    List<FormattedCharSequence> tip = new ArrayList<>();
+                    tip.add(title.copy().withStyle(ChatFormatting.GOLD).getVisualOrderText());
+                    tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.kind." + (kind == Town.Kind.CLEAR ? "demolish" : id) + ".hint")
+                            .withStyle(ChatFormatting.GRAY), 200));
+                    g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+                }
+            }
+            // wer nicht der Erste ist, bekommt rechts neben dem Balken einen Knopf zum Vorziehen
+            boolean waits = i > 0 && v.isOwner();
+            int barW = waits && !kind.tearsDown() ? 53 : 72;
             g.text(this.font, this.ellipsize(title.getString(), 108 - this.font.width(pct)), rx + 24, ry + 4, TEXT, false);
             g.text(this.font, pct, rx + 136 - this.font.width(pct), ry + 4, MUTED, false);
             if (p.lack().any()) {
@@ -790,8 +817,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             }
             if (p.stalled() && p.site().isEmpty()) {
                 // er wartet: der Balken rot, darüber beim Darüberfahren der Hinweis
-                this.bar(g, rx + 24, ry + 16, 72, 6, p.permille() / 1000.0f, 0xFFB0453A);
-                if (mouseX >= rx && mouseX < rx + 98 && mouseY >= ry && mouseY < ry + 27) {
+                this.bar(g, rx + 24, ry + 16, barW, 6, p.permille() / 1000.0f, 0xFFB0453A);
+                if (mouseX >= rx && mouseX < rx + 26 + barW && mouseY >= ry + (kind == Town.Kind.BUILD ? 0 : 14) && mouseY < ry + 27) {
                     Component what = !p.waitingItem().isEmpty() ? p.waitingItem().getHoverName()
                             : Component.translatable(Material.values()[Mth.clamp(p.waiting(), 0, Material.values().length - 1)].translationKey());
                     List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable(
@@ -801,41 +828,178 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                     g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
                 }
             } else {
-                this.bar(g, rx + 24, ry + 16, 72, 6, p.permille() / 1000.0f, p.stalled() ? 0xFFB0453A : 0xFF5E8C3A);
+                this.bar(g, rx + 24, ry + 16, barW, 6, p.permille() / 1000.0f,
+                        p.stalled() ? 0xFFB0453A : kind.tearsDown() ? 0xFF96703E : 0xFF5E8C3A);
                 if (p.site().isPresent()) {
                     // Großbaustelle: die Abschnitte als feine Teilung im Balken, die Karte beim Darüberfahren
                     TownView.SiteView site = p.site().get();
                     int n = site.map().length;
                     if (n > 1 && n <= 36) {
                         for (int k = 1; k < n; k++) {
-                            int tx = rx + 25 + Math.round(70.0f * k / n);
+                            int tx = rx + 25 + Math.round((barW - 2.0f) * k / n);
                             g.fill(tx, ry + 17, tx + 1, ry + 21, 0x40000000);
                         }
                     }
-                    if (mouseX >= rx && mouseX < rx + 98 && mouseY >= ry && mouseY < ry + 30) {
+                    if (mouseX >= rx && mouseX < rx + 26 + barW && mouseY >= ry && mouseY < ry + 30) {
                         this.overlay = () -> this.drawSiteMap(g, site, mouseX, mouseY);
                     }
                 }
             }
             if (v.isOwner()) {
                 final int index = i;
-                // Bauweise: ein Ziegel (Block für Block) oder eine Ziegelmauer (abschnittsweise)
-                this.smallButton(g, rx + 101, ry + 13, 16, 14, Component.empty(), true, mouseX, mouseY,
-                        () -> this.send(TownActions.FAST, index, ""),
-                        List.of(Component.translatable(p.fast() ? "gui.kingdomsatwar.town.mode.fast" : "gui.kingdomsatwar.town.mode.slow")
-                                        .withStyle(ChatFormatting.GOLD),
-                                Component.translatable(p.fast() ? "gui.kingdomsatwar.town.mode.fast.hint" : "gui.kingdomsatwar.town.mode.slow.hint")
-                                        .withStyle(ChatFormatting.GRAY),
-                                Component.translatable("gui.kingdomsatwar.town.mode.switch").withStyle(ChatFormatting.DARK_GRAY)));
-                this.itemScaled(g, new ItemStack(p.fast() ? Items.BRICKS : Items.BRICK), rx + 104, ry + 16, 0.625f);
+                final String place = TownActions.place(p.origin());
+                int bx = rx + 101;
+                if (!kind.tearsDown()) {
+                    // Bauweise: ein Ziegel (Block für Block) oder eine Ziegelmauer (abschnittsweise)
+                    this.smallButton(g, bx, ry + 13, 16, 14, Component.empty(), true, mouseX, mouseY,
+                            () -> this.send(TownActions.FAST, index, place),
+                            List.of(Component.translatable(p.fast() ? "gui.kingdomsatwar.town.mode.fast" : "gui.kingdomsatwar.town.mode.slow")
+                                            .withStyle(ChatFormatting.GOLD),
+                                    Component.translatable(p.fast() ? "gui.kingdomsatwar.town.mode.fast.hint" : "gui.kingdomsatwar.town.mode.slow.hint")
+                                            .withStyle(ChatFormatting.GRAY),
+                                    Component.translatable("gui.kingdomsatwar.town.mode.switch").withStyle(ChatFormatting.DARK_GRAY)));
+                    this.itemScaled(g, new ItemStack(p.fast() ? Items.BRICKS : Items.BRICK), bx + 3, ry + 16, 0.625f);
+                    bx -= 19;
+                }
+                if (waits) {
+                    // seit 1.0 Beta 18: diese Baustelle vorziehen
+                    this.smallButton(g, bx, ry + 13, 16, 14, Component.literal("▲"), true, mouseX, mouseY,
+                            () -> this.send(TownActions.PREFER, index, place),
+                            List.of(Component.translatable("gui.kingdomsatwar.town.prefer").withStyle(ChatFormatting.GOLD),
+                                    Component.translatable("gui.kingdomsatwar.town.prefer.hint").withStyle(ChatFormatting.GRAY)));
+                }
+                List<Component> cancel = switch (kind) {
+                    case BUILD -> List.of(Component.translatable("gui.kingdomsatwar.town.cancel"),
+                            Component.translatable("gui.kingdomsatwar.town.cancel.refund").withStyle(ChatFormatting.GRAY),
+                            Component.translatable("gui.kingdomsatwar.town.cancel.clears").withStyle(ChatFormatting.GRAY));
+                    case REPAIR -> List.of(Component.translatable("gui.kingdomsatwar.town.cancel.repair"));
+                    case DEMOLISH -> List.of(Component.translatable("gui.kingdomsatwar.town.cancel.demolish"),
+                            Component.translatable("gui.kingdomsatwar.town.cancel.demolish.hint").withStyle(ChatFormatting.GRAY));
+                    case CLEAR -> List.of(Component.translatable("gui.kingdomsatwar.town.cancel.clear"));
+                };
                 this.smallButton(g, rx + 120, ry + 13, 16, 14, Component.literal("✘"), true, mouseX, mouseY,
-                        () -> this.send(TownActions.CANCEL, index, ""),
-                        List.of(Component.translatable("gui.kingdomsatwar.town.cancel"),
-                                Component.translatable("gui.kingdomsatwar.town.cancel.refund").withStyle(ChatFormatting.GRAY)));
+                        () -> this.send(TownActions.CANCEL, index, place), cancel);
             }
             ry += cardH + 3;
         }
+        this.drawAdvice(g, rx, ry + (v.projects().isEmpty() ? 4 : 1), storageY - 5, y0 + 4, mouseX, mouseY);
         this.drawStorage(g, rx, storageY, mouseX, mouseY);
+    }
+
+    /** Der Name eines Gebäudes im Fenster: der des eigenen Plans, der Burgbaustein (als Übersetzungsschlüssel) oder die Gebäudeart. */
+    private static Component buildingName(BuildingType type, String name) {
+        return type.custom() && !name.isEmpty() ? Component.literal(name)
+                : type.castle() && !name.isEmpty() ? Component.translatable(name) : Component.translatable(type.translationKey());
+    }
+
+    /** Seit 1.0 Beta 18: wie weit die Siedlung reicht und was die nächste Stufe bringt (neue Bauten, mehr Land, ein zweiter Baumeister). */
+    private void tierTooltip(GuiGraphicsExtractor g, TownTier tier, int mouseX, int mouseY) {
+        List<FormattedCharSequence> tip = new ArrayList<>();
+        tip.add(Component.translatable(tier.translationKey()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
+        tip.add(Component.translatable("gui.kingdomsatwar.town.radius", this.view.radius()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+        if (tier != TownTier.CITY) {
+            TownTier next = tier.next();
+            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.tier.next", next.residents(),
+                    Component.translatable(next.translationKey())).withStyle(ChatFormatting.YELLOW), 220));
+            tip.add(Component.literal("• ").append(Component.translatable("gui.kingdomsatwar.town.tier.next.radius", next.radius()))
+                    .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            if (next == TownTier.VILLAGE) {
+                tip.add(Component.literal("• ").append(Component.translatable("gui.kingdomsatwar.town.tier.next.builder"))
+                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            }
+            MutableComponent names = Component.empty();
+            int n = 0;
+            for (BuildingType type : BuildingType.values()) {
+                if (type.tier() == next && !type.custom()) {
+                    names.append(n++ > 0 ? ", " : "").append(Component.translatable(type.translationKey()));
+                }
+            }
+            if (n > 0) {
+                tip.addAll(this.font.split(Component.literal("• ").append(Component.translatable("gui.kingdomsatwar.town.tier.next.builds", names))
+                        .withStyle(ChatFormatting.GRAY), 220));
+            }
+            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.tier.next.how").withStyle(ChatFormatting.DARK_GRAY), 220));
+        }
+        g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+    }
+
+    /** Seit 1.0 Beta 18: ob Fremde zuziehen (und wenn nicht, woran es liegt); ein Klick erlaubt oder verbietet es. */
+    private void drawSettlers(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
+        TownView v = this.view;
+        var states = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.Welcome.values();
+        var state = states[Mth.clamp(v.care().settlers(), 0, states.length - 1)];
+        boolean open = state == io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.Welcome.OPEN;
+        boolean closed = state == io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.Welcome.CLOSED;
+        boolean hover = this.inside(mouseX, mouseY, x, y - 3, 140, 12);
+        this.itemScaled(g, new ItemStack(Items.LEATHER_BOOTS), x, y - 3, 0.75f);
+        this.fitted(g, open ? Component.translatable(state.key(), v.care().chance()) : Component.translatable(state.key()), x + 15, y, 125,
+                hover && v.isOwner() ? 0xFF6A4A1E : open ? GOOD : closed ? MUTED : TEXT);
+        if (v.isOwner()) {
+            this.hotspots.add(new Hotspot(x, y - 3, 140, 12, true, () -> this.send(TownActions.SETTLERS, 0, "")));
+        }
+        if (hover) {
+            List<FormattedCharSequence> tip = new ArrayList<>();
+            tip.add(Component.translatable("gui.kingdomsatwar.town.settlers.title").withStyle(ChatFormatting.GOLD).getVisualOrderText());
+            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.settlers.hint").withStyle(ChatFormatting.GRAY), 220));
+            if (v.isOwner()) {
+                tip.add(Component.translatable(closed ? "gui.kingdomsatwar.town.settlers.allow" : "gui.kingdomsatwar.town.settlers.stop")
+                        .withStyle(ChatFormatting.GREEN).getVisualOrderText());
+            }
+            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+        }
+    }
+
+    /**
+     * Seit 1.0 Beta 18: was der Siedlung am meisten fehlt und was hilft (vom Server, das Wichtigste zuerst) – so viel, wie zwischen
+     * Baustellen und Lager hineinpasst; der Rest steht beim Darüberfahren. Ist gar kein Platz, weist ein „!“ neben der Überschrift darauf hin.
+     */
+    private void drawAdvice(GuiGraphicsExtractor g, int x, int y, int bottom, int headY, int mouseX, int mouseY) {
+        List<Component> advice = this.view.care().advice();
+        if (advice.isEmpty()) {
+            return;
+        }
+        Component heading = Component.translatable("gui.kingdomsatwar.town.advice").withStyle(ChatFormatting.BOLD);
+        List<List<FormattedCharSequence>> lines = new ArrayList<>();
+        for (Component a : advice) {
+            lines.add(this.font.split(a, 131));
+        }
+        int cy = y;
+        int shown = 0;
+        if (y + 12 + 10 * lines.getFirst().size() <= bottom) {
+            g.fill(x - 2, y, x + 142, y + 1, 0x40765A34);
+            g.text(this.font, heading, x, y + 4, TEXT, false);
+            cy = y + 15;
+            for (List<FormattedCharSequence> block : lines) {
+                if (cy + 10 * block.size() - 1 > bottom) {
+                    break;
+                }
+                g.text(this.font, "•", x, cy, 0xFF8A6A10, false);
+                for (FormattedCharSequence line : block) {
+                    g.text(this.font, line, x + 7, cy, TEXT, false);
+                    cy += 10;
+                }
+                cy += 1;
+                shown++;
+            }
+        }
+        boolean hover;
+        if (shown == 0) {
+            // kein Platz: das „!“ neben „Baustellen“
+            int bx = x + this.font.width(Component.translatable("gui.kingdomsatwar.town.projects").withStyle(ChatFormatting.BOLD)) + 4;
+            g.fill(bx, headY - 1, bx + 9, headY + 9, 0xFFB0453A);
+            g.text(this.font, "!", bx + 4, headY, 0xFFF3E6C4, false);
+            hover = this.inside(mouseX, mouseY, bx - 1, headY - 2, 11, 12);
+        } else {
+            hover = this.inside(mouseX, mouseY, x, y, 140, cy - y);
+        }
+        if (hover) {
+            List<FormattedCharSequence> tip = new ArrayList<>();
+            tip.add(heading.copy().withStyle(ChatFormatting.GOLD).getVisualOrderText());
+            for (Component a : advice) {
+                tip.addAll(this.font.split(Component.literal("• ").append(a.copy().withStyle(ChatFormatting.WHITE)), 220));
+            }
+            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+        }
     }
 
     /**
@@ -984,6 +1148,10 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 List<FormattedCharSequence> tip = new ArrayList<>();
                 tip.add(Component.translatable(p.translationKey()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
                 tip.addAll(this.font.split(Component.translatable(p.translationKey() + ".description").withStyle(ChatFormatting.GRAY), 200));
+                if (p != Profession.GLASSBLOWER) {
+                    // seit 1.0 Beta 18: was die ganze Siedlung von ihm hat
+                    tip.addAll(this.font.split(Component.translatable(p.translationKey() + ".benefit").withStyle(ChatFormatting.GREEN), 200));
+                }
                 if (p.workplace() != null) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.hire.workplace", Component.translatable(p.workplace().translationKey()))
                             .withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
@@ -1005,6 +1173,14 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         g.text(this.font, Component.translatable("gui.kingdomsatwar.town.residents.name"), x + 18, y, MUTED, false);
         g.text(this.font, Component.translatable("gui.kingdomsatwar.town.residents.profession"), x + 100, y, MUTED, false);
         g.text(this.font, Component.translatable("gui.kingdomsatwar.town.residents.state"), x + 172, y, MUTED, false);
+        // seit 1.0 Beta 18: ob der Schmied für heute gutes Werkzeug gemacht hat
+        boolean tooled = this.view.care().tooled();
+        this.itemScaled(g, new ItemStack(Items.ANVIL), x + 271, y - 1, 0.625f);
+        g.text(this.font, tooled ? "✔" : "✘", x + 281, y, tooled ? GOOD : MUTED, false);
+        if (this.inside(mouseX, mouseY, x + 269, y - 2, 20, 12)) {
+            g.setTooltipForNextFrame(this.font, this.font.split(Component.translatable(tooled ? "gui.kingdomsatwar.town.tools"
+                    : "gui.kingdomsatwar.town.no_tools").withStyle(tooled ? ChatFormatting.GREEN : ChatFormatting.GRAY), 200), mouseX, mouseY);
+        }
         g.fill(x, y + 10, x + CONTENT_W - 10, y + 11, 0x40765A34);
         y += 13;
         if (list.isEmpty()) {
@@ -1033,12 +1209,24 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             int stateColor = switch (r.state()) {
                 case 1 -> GOOD;
                 case 2 -> 0xFF3F5A8A;
-                case 3, 6 -> MUTED;
-                case 4, 5 -> BAD;
+                case 3, 6, 8 -> MUTED;
+                case 4, 5, 9 -> BAD;
+                case 7 -> 0xFF8A6A10;
                 default -> TEXT;
             };
             g.text(this.font, this.ellipsize(Component.translatable("gui.kingdomsatwar.town.state." + r.state()).getString(), 52), x + 172,
                     ry + 4, stateColor, false);
+            // seit 1.0 Beta 18: warum er gerade nicht arbeitet – und was hilft
+            io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle idle = r.idle();
+            if (idle != io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.NONE && this.inside(mouseX, mouseY, x + 170, ry, 56, ROW_H - 1)) {
+                List<FormattedCharSequence> tip = new ArrayList<>();
+                tip.add(Component.literal(r.name()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
+                tip.addAll(this.font.split(Component.translatable(idle.key()).withStyle(ChatFormatting.WHITE), 200));
+                tip.addAll(this.font.split(Component.translatable(idle.key() + ".help",
+                        p.workplace() == null ? Component.literal("–") : Component.translatable(p.workplace().translationKey()))
+                        .withStyle(ChatFormatting.GRAY), 200));
+                g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+            }
             // Bett und Werkstatt
             int ix = x + 228;
             this.itemScaled(g, new ItemStack(Items.BED.red()), ix, ry + 2, 0.625f);
@@ -1053,13 +1241,13 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                         mouseX, mouseY);
             }
             if (this.view.isOwner()) {
-                boolean confirm = this.confirmDismiss == index;
+                boolean confirm = r.id().equals(this.confirmDismiss);
                 this.smallButton(g, x + CONTENT_W - 32, ry + 1, 16, 14, Component.literal(confirm ? "!" : "✘"), true, mouseX, mouseY, () -> {
-                    if (this.confirmDismiss == index) {
-                        this.send(TownActions.DISMISS, index, "");
-                        this.confirmDismiss = -1;
+                    if (r.id().equals(this.confirmDismiss)) {
+                        this.send(TownActions.DISMISS, index, r.id().toString());
+                        this.confirmDismiss = null;
                     } else {
-                        this.confirmDismiss = index;
+                        this.confirmDismiss = r.id();
                         this.confirmTicks = 60;
                     }
                 }, List.of(Component.translatable(confirm ? "gui.kingdomsatwar.town.dismiss_confirm" : "gui.kingdomsatwar.town.dismiss",
@@ -1356,6 +1544,13 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.hunger", trendText(io.github.sirschrolli.kingdomsatwar.war.Reign.HUNGER_MOOD))
                         .withStyle(ChatFormatting.GRAY).getVisualOrderText());
             }
+            // seit 1.0 Beta 18: wie es sich in der Siedlung lebt (Brunnen, Garten, Wirt – Obdachlose, Schäden, Trauer)
+            TownView.CareView care = this.view.care();
+            for (int i = 0; i < care.comforts().size() && i < care.comfortValues().size(); i++) {
+                tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.reason",
+                        Component.translatable("reign.kingdomsatwar.reason." + care.comforts().get(i)), trendText(care.comfortValues().get(i)))
+                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            }
             tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.rule").withStyle(ChatFormatting.DARK_GRAY), 200));
             g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
         }
@@ -1395,9 +1590,12 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 g.text(this.font, "+", start - 7, cy + 3, GOOD, false);
             }
             if (this.inside(mouseX, mouseY, ix + 64, cy, iw - 64, 14)) {
-                g.setTooltipForNextFrame(this.font, this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.income.hint",
-                        Coins.format(r.taxes()), Coins.format(r.fiefs() * io.github.sirschrolli.kingdomsatwar.war.Reign.FIEF_TRIBUTE)), 200),
-                        mouseX, mouseY);
+                List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.income.hint",
+                        Coins.format(r.taxes()), Coins.format(r.fiefs() * io.github.sirschrolli.kingdomsatwar.war.Reign.FIEF_TRIBUTE)), 200));
+                if (this.view.care().market() > 0) {
+                    tip.add(Component.translatable("reign.kingdomsatwar.market_fee", Coins.format(this.view.care().market())).getVisualOrderText());
+                }
+                g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
             }
         }
         g.fill(ix, iy + 37, ix + iw, iy + 38, 0x40765A34);
@@ -1863,12 +2061,25 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         // seit 3.2.1 zwei Seiten: die Bauten der Siedlung und „Burg und Garten“; rechts daneben der kurze Hinweis
         Component settlement = Component.translatable("gui.kingdomsatwar.town.build.page.settlement");
         Component castle = Component.translatable("gui.kingdomsatwar.town.build.page.castle");
+        // seit 1.0 Beta 18 als dritte Seite die fertigen Gebäude: wo sie stehen, wer sie nutzt, was fehlt – ausbessern und abreißen
+        Component buildings = Component.translatable("gui.kingdomsatwar.town.build.page.buildings");
         int w1 = this.font.width(settlement) + 12;
         int w2 = this.font.width(castle) + 12;
+        int w3 = this.font.width(buildings) + 12;
         this.choice(g, x0 + 2, y0 + 1, w1, 13, settlement, buildPage == 0, mouseX, mouseY, () -> buildPage = 0);
         this.choice(g, x0 + 4 + w1, y0 + 1, w2, 13, castle, buildPage == 1, mouseX, mouseY, () -> buildPage = 1);
+        this.choice(g, x0 + 6 + w1 + w2, y0 + 1, w3, 13, buildings, buildPage == BUILDINGS_PAGE, mouseX, mouseY, () -> buildPage = BUILDINGS_PAGE);
+        if (v.care().buildings().stream().anyMatch(TownView.BuildingView::damaged)) {
+            // ein rotes „!“, wenn etwas beschädigt ist
+            g.fill(x0 + 3 + w1 + w2 + w3, y0, x0 + 9 + w1 + w2 + w3, y0 + 9, 0xFFB0453A);
+            g.text(this.font, "!", x0 + 5 + w1 + w2 + w3, y0 + 1, 0xFFF3E6C4, false);
+        }
+        if (buildPage == BUILDINGS_PAGE) {
+            this.drawBuildings(g, x0, y0 + 18, mouseX, mouseY);
+            return;
+        }
         Component hint = Component.translatable(v.isOwner() ? "gui.kingdomsatwar.town.build.take" : "gui.kingdomsatwar.town.build.foreign");
-        int room = CONTENT_W - 12 - w1 - w2;
+        int room = CONTENT_W - 16 - w1 - w2 - w3;
         this.centeredFit(g, hint, x0 + CONTENT_W - 4 - room / 2, y0 + 4, room, MUTED);
         int cw = 58;
         int cards = 0;
@@ -1936,6 +2147,12 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 if (type.beds() > 0) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.beds", type.beds()).withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
                 }
+                // seit 1.0 Beta 18: was die Bürger freut
+                if (type == BuildingType.WELL || type == BuildingType.HERB_GARDEN || type == BuildingType.ROSE_GARDEN || type == BuildingType.HEDGE_GARDEN) {
+                    tip.add(Component.translatable("gui.kingdomsatwar.town.build.mood").withStyle(ChatFormatting.GREEN).getVisualOrderText());
+                } else if (type == BuildingType.TAVERN) {
+                    tip.add(Component.translatable("gui.kingdomsatwar.town.build.mood.innkeeper").withStyle(ChatFormatting.GREEN).getVisualOrderText());
+                }
                 // Baustoffe (grün: liegt im Lager, rot: fehlt noch)
                 if (!type.costsMaterials()) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.no_materials").withStyle(ChatFormatting.GREEN).getVisualOrderText());
@@ -1968,6 +2185,126 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
             }
         }
+    }
+
+    // ---------------------------------------------------------------- Die Gebäude der Siedlung (seit 1.0 Beta 18)
+
+    /** Die dritte Seite im Reiter „Bauen“ (nach denen, auf die sich die Bauten verteilen). */
+    private static final int BUILDINGS_PAGE = 2;
+    private static final int BUILDING_ROWS = 7;
+
+    /** Die Gebäude, so wie die Liste sie zeigt: Beschädigtes zuerst, dann nach Art und Entfernung vom Banner. */
+    private List<TownView.BuildingView> sortedBuildings() {
+        List<TownView.BuildingView> list = new ArrayList<>(this.view.care().buildings());
+        list.sort(java.util.Comparator.comparing((TownView.BuildingView b) -> !b.damaged()).thenComparingInt(TownView.BuildingView::type)
+                .thenComparingInt(b -> io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.distance(this.banner, b.origin())));
+        return list;
+    }
+
+    /**
+     * Alle fertigen Gebäude: Bild und Name, wo sie stehen (Blöcke und Richtung vom Banner), wie viele Betten oder Arbeitsplätze belegt
+     * sind, wie es um sie steht – und für Herrn und Mitregenten die Knöpfe zum Ausbessern und Abreißen.
+     */
+    private void drawBuildings(GuiGraphicsExtractor g, int x0, int y0, int mouseX, int mouseY) {
+        List<TownView.BuildingView> list = this.sortedBuildings();
+        int x = x0 + 4;
+        int y = y0;
+        if (list.isEmpty()) {
+            this.wrapped(g, Component.translatable("gui.kingdomsatwar.town.buildings.empty"), x + 4, y + 6, 280, MUTED);
+            return;
+        }
+        g.text(this.font, Component.translatable("gui.kingdomsatwar.town.residents.name"), x + 16, y, MUTED, false);
+        g.text(this.font, Component.translatable("gui.kingdomsatwar.town.buildings.place"), x + 118, y, MUTED, false);
+        g.text(this.font, Component.translatable("gui.kingdomsatwar.town.buildings.used"), x + 156, y, MUTED, false);
+        g.text(this.font, Component.translatable("gui.kingdomsatwar.town.buildings.state"), x + 196, y, MUTED, false);
+        g.fill(x, y + 9, x + CONTENT_W - 10, y + 10, 0x40765A34);
+        y += 11;
+        int max = Math.max(0, list.size() - BUILDING_ROWS);
+        this.buildingScroll = Mth.clamp(this.buildingScroll, 0, max);
+        for (int i = 0; i < BUILDING_ROWS && this.buildingScroll + i < list.size(); i++) {
+            int index = this.buildingScroll + i;
+            TownView.BuildingView b = list.get(index);
+            BuildingType type = BuildingType.values()[Mth.clamp(b.type(), 0, BuildingType.values().length - 1)];
+            int ry = y + i * ROW_H;
+            boolean hover = this.inside(mouseX, mouseY, x, ry, CONTENT_W - 14, ROW_H - 1);
+            float glow = UiMotion.hover(x, ry, CONTENT_W - 14, ROW_H - 1, hover);
+            if (glow > 0.0f || index % 2 == 0) {
+                g.fill(x, ry, x + CONTENT_W - 14, ry + ROW_H - 1, UiMotion.mix(index % 2 == 0 ? 0x14FFF6DC : 0x00FFF6DC, CARD_HOVER, glow));
+            }
+            this.itemScaled(g, type.custom() ? new ItemStack(ModItems.BLUEPRINT.get()) : new ItemStack(type.icon()), x + 2, ry + 2, 0.75f);
+            Component name = buildingName(type, b.name());
+            this.fitted(g, name, x + 17, ry + 4, 98, TEXT);
+            int distance = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.distance(this.banner, b.origin());
+            int direction = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.directionId(this.banner, b.origin());
+            Component where = distance < 3 ? Component.literal("–")
+                    : Component.literal(distance + " ").append(Component.translatable("gui.kingdomsatwar.town.direction.short." + direction));
+            this.fitted(g, where, x + 118, ry + 4, 36, MUTED);
+            if (b.places() > 0) {
+                boolean work = type.jobs() > 0;
+                this.itemScaled(g, new ItemStack(work ? Items.CRAFTING_TABLE : Items.BED.red()), x + 156, ry + 3, 0.625f);
+                this.fitted(g, Component.literal(b.people() + "/" + b.places()), x + 167, ry + 4, 27, b.people() < b.places() ? GOOD : TEXT);
+            }
+            Component state = b.busy() == 1 ? Component.translatable("gui.kingdomsatwar.town.buildings.busy")
+                    : b.busy() == 2 ? Component.literal("–")
+                    : b.total() <= 0 ? Component.translatable("gui.kingdomsatwar.town.buildings.unknown")
+                    : b.damaged() ? Component.translatable("gui.kingdomsatwar.town.buildings.missing", b.missing())
+                    : Component.translatable("gui.kingdomsatwar.town.buildings.whole");
+            int color = b.busy() == 1 ? 0xFF8A6A10 : b.busy() == 2 || b.total() <= 0 ? MUTED : b.damaged() ? BAD : GOOD;
+            this.fitted(g, state, x + 196, ry + 4, 52, color);
+            boolean buttons = this.view.isOwner() && b.busy() != 1;
+            if (hover && !(buttons && mouseX >= x + 250)) {
+                this.buildingTooltip(g, type, b, name, distance, direction, mouseX, mouseY);
+            }
+            if (buttons) {
+                String place = TownActions.place(b.origin());
+                boolean broken = b.busy() == 0 && b.missing() > 0;
+                this.smallButton(g, x + 251, ry + 1, 16, 14, Component.empty(), broken, mouseX, mouseY, () -> this.send(TownActions.REPAIR, 0, place),
+                        List.of(Component.translatable("gui.kingdomsatwar.town.buildings.repair").withStyle(ChatFormatting.GOLD),
+                                Component.translatable(broken ? "gui.kingdomsatwar.town.buildings.repair.cost" : "gui.kingdomsatwar.town.upkeep.whole", name)
+                                        .withStyle(ChatFormatting.GRAY)));
+                this.itemScaled(g, new ItemStack(Items.IRON_SHOVEL), x + 254, ry + 3, 0.625f);
+                boolean confirm = b.origin().equals(this.confirmDemolish);
+                this.smallButton(g, x + CONTENT_W - 32, ry + 1, 16, 14, Component.literal(confirm ? "!" : "✘"), true, mouseX, mouseY, () -> {
+                    if (b.origin().equals(this.confirmDemolish)) {
+                        this.send(TownActions.DEMOLISH, 0, place);
+                        this.confirmDemolish = null;
+                    } else {
+                        this.confirmDemolish = b.origin();
+                        this.confirmTicks = 60;
+                    }
+                }, confirm ? List.of(Component.translatable("gui.kingdomsatwar.town.buildings.demolish.confirm", name).withStyle(ChatFormatting.RED))
+                        : List.of(Component.translatable("gui.kingdomsatwar.town.buildings.demolish").withStyle(ChatFormatting.GOLD),
+                                Component.translatable(b.busy() == 2 ? "gui.kingdomsatwar.town.buildings.release"
+                                        : "gui.kingdomsatwar.town.kind.demolish.hint").withStyle(ChatFormatting.GRAY),
+                                Component.translatable("gui.kingdomsatwar.town.buildings.demolish.people").withStyle(ChatFormatting.GRAY)));
+            }
+        }
+        if (max > 0) {
+            int sx = x + CONTENT_W - 12;
+            int sh = BUILDING_ROWS * ROW_H - 2;
+            g.fill(sx, y, sx + 3, y + sh, 0x40765A34);
+            int knob = Math.max(10, sh * BUILDING_ROWS / list.size());
+            int ky = y + (sh - knob) * this.buildingScroll / max;
+            g.fill(sx, ky, sx + 3, ky + knob, 0xFF8A6A3E);
+        }
+    }
+
+    private void buildingTooltip(GuiGraphicsExtractor g, BuildingType type, TownView.BuildingView b, Component name, int distance, int direction,
+            int mouseX, int mouseY) {
+        List<FormattedCharSequence> tip = new ArrayList<>();
+        tip.add(name.copy().withStyle(ChatFormatting.GOLD).getVisualOrderText());
+        tip.add((distance < 3 ? Component.translatable("gui.kingdomsatwar.town.buildings.at_banner")
+                : Component.translatable("gui.kingdomsatwar.town.buildings.distance", distance, Component.translatable("gui.kingdomsatwar.town.direction." + direction)))
+                .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+        if (b.places() > 0) {
+            tip.add(Component.translatable(type.jobs() > 0 ? "gui.kingdomsatwar.town.buildings.workers" : "gui.kingdomsatwar.town.buildings.sleepers",
+                    b.people(), b.places()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+        }
+        if (b.missing() > 0) {
+            tip.add(Component.translatable("gui.kingdomsatwar.town.buildings.damage", b.missing(), b.total())
+                    .withStyle(b.damaged() ? ChatFormatting.RED : ChatFormatting.GRAY).getVisualOrderText());
+        }
+        g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
     }
 
     // ---------------------------------------------------------------- Eigene Baupläne (Dragon Architect)

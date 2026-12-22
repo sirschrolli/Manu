@@ -11,6 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Was das Stadtfenster zeigt: ein Abbild der Siedlung für einen Spieler (Name, Stufe, Bewohner, Preise, Baustellen,
@@ -21,7 +22,131 @@ import net.minecraft.server.level.ServerPlayer;
 public record TownView(String name, String owner, boolean isOwner, int tier, int capacity, int radius, int reputation, boolean crowned,
         boolean queen, List<ResidentView> residents, List<HireView> hires, List<BuildView> builds, List<ProjectView> projects, int crown,
         boolean storage, List<Integer> stock, int food, boolean lord, List<String> council, List<String> candidates, List<LordView> lords,
-        java.util.Optional<ReignView> reign) {
+        java.util.Optional<ReignView> reign, CareView care) {
+
+    /**
+     * Seit 1.0 Beta 18: wie es sich in der Siedlung lebt. {@code foodDays}: für wie viele Tage das Essen reicht (mit Garnison und der Küche
+     * des Wirts gerechnet), {@code cooks}: der Wirt kocht, {@code tooled}: der Schmied hat für heute Werkzeug gemacht; {@code advice}: was
+     * die Siedlung am dringendsten braucht (das Wichtigste zuerst, siehe {@link Advice}); {@code buildings}: die Gebäude und ihr Zustand;
+     * {@code settlers}: ob Fremde zuziehen ({@link TownLife.Welcome}), {@code chance}: wie wahrscheinlich morgen (Prozent);
+     * {@code comforts}: was die Bürger freut und ärgert (Kennung und Wert am Tag), {@code market}: Standgeld am Tag (Bronze).
+     */
+    public record CareView(int foodDays, boolean cooks, boolean tooled, List<Component> advice, List<BuildingView> buildings, int settlers,
+            int chance, List<String> comforts, List<Integer> comfortValues, int market) {
+        public static final CareView NONE = new CareView(0, false, false, List.of(), List.of(), 0, 0, List.of(), List.of(), 0);
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<Component>> LINES =
+                net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(16));
+        private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> IDS = ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(16));
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<BuildingView>> BUILDINGS =
+                BuildingView.STREAM_CODEC.apply(ByteBufCodecs.list(512));
+        static final StreamCodec<RegistryFriendlyByteBuf, CareView> STREAM_CODEC = StreamCodec.of(CareView::write, CareView::read);
+
+        private static void write(RegistryFriendlyByteBuf buf, CareView v) {
+            buf.writeVarInt(v.foodDays);
+            buf.writeBoolean(v.cooks);
+            buf.writeBoolean(v.tooled);
+            LINES.encode(buf, v.advice);
+            BUILDINGS.encode(buf, v.buildings);
+            buf.writeVarInt(v.settlers);
+            buf.writeVarInt(v.chance);
+            IDS.encode(buf, v.comforts);
+            for (int value : v.comfortValues) {
+                buf.writeByte(value);
+            }
+            buf.writeVarInt(v.market);
+        }
+
+        private static CareView read(RegistryFriendlyByteBuf buf) {
+            int days = buf.readVarInt();
+            boolean cooks = buf.readBoolean();
+            boolean tooled = buf.readBoolean();
+            List<Component> advice = LINES.decode(buf);
+            List<BuildingView> buildings = BUILDINGS.decode(buf);
+            int settlers = buf.readVarInt();
+            int chance = buf.readVarInt();
+            List<String> comforts = IDS.decode(buf);
+            List<Integer> values = new ArrayList<>();
+            for (int i = 0; i < comforts.size(); i++) {
+                values.add((int) buf.readByte());
+            }
+            return new CareView(days, cooks, tooled, advice, buildings, settlers, chance, comforts, values, buf.readVarInt());
+        }
+
+        /** Was die Annehmlichkeiten zusammen jeden Tag ausmachen. */
+        public int comfort() {
+            return this.comfortValues.stream().mapToInt(Integer::intValue).sum();
+        }
+
+        static CareView of(ServerPlayer player, Town town, @Nullable ServerLevel level, int pantry) {
+            if (level == null) {
+                return NONE;
+            }
+            List<BuildingView> buildings = new ArrayList<>();
+            for (Town.Building b : town.buildings()) {
+                if (buildings.size() >= 512) {
+                    break;
+                }
+                buildings.add(BuildingView.of(level, town, b));
+            }
+            List<TownLife.Reason> comforts = TownLife.comforts(level, town);
+            TownLife.Outlook outlook = TownLife.outlook(level, town, pantry);
+            return new CareView(TownFood.days(pantry, TownLife.eaters(level, town), TownLife.meal(town)), TownLife.cooks(town),
+                    TownLife.tooled(level, town), town.mayManage(player.getUUID()) ? Advice.of(level, town, pantry) : List.of(), buildings,
+                    outlook.state().ordinal(), outlook.chance(), comforts.stream().map(TownLife.Reason::id).toList(),
+                    comforts.stream().map(TownLife.Reason::value).toList(), io.github.sirschrolli.kingdomsatwar.war.Reign.market(town));
+        }
+    }
+
+    /**
+     * Ein Gebäude der Siedlung (seit 1.0 Beta 18): Art, Name (eigener Plan; beim Burgplan der Baustein als Übersetzungsschlüssel), Stelle,
+     * wie viele seiner Blöcke fehlen, wie viele Leute hier wohnen bzw. arbeiten und für wie viele Platz ist; {@code busy}: 1 – wird
+     * ausgebessert, 2 – zu groß, um es auszubessern oder abzureißen.
+     */
+    public record BuildingView(int type, String name, net.minecraft.core.BlockPos origin, int missing, int total, int people, int places, int busy) {
+        static final StreamCodec<RegistryFriendlyByteBuf, BuildingView> STREAM_CODEC = StreamCodec.of(BuildingView::write, BuildingView::read);
+
+        private static void write(RegistryFriendlyByteBuf buf, BuildingView v) {
+            buf.writeVarInt(v.type);
+            buf.writeUtf(v.name, 128);
+            buf.writeBlockPos(v.origin);
+            buf.writeVarInt(v.missing);
+            buf.writeVarInt(v.total);
+            buf.writeVarInt(v.people);
+            buf.writeVarInt(v.places);
+            buf.writeVarInt(v.busy);
+        }
+
+        private static BuildingView read(RegistryFriendlyByteBuf buf) {
+            return new BuildingView(buf.readVarInt(), buf.readUtf(128), buf.readBlockPos(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readVarInt(), buf.readVarInt());
+        }
+
+        /** Fehlt so viel, dass es auffällt? */
+        public boolean damaged() {
+            return new Upkeep.State(this.missing, this.total, 0L).damaged();
+        }
+
+        static BuildingView of(ServerLevel level, Town town, Town.Building b) {
+            Upkeep.State state = Upkeep.state(level, town, b);
+            io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = b.info();
+            String name = info != null ? info.name() : b.type().castle() ? b.type().designKey(b.design()) : "";
+            int people = 0;
+            int places = 0;
+            if (b.type().jobs() > 0) {
+                people = town.workers(b.origin());
+                places = b.type().jobs();
+            } else if (b.type() != BuildingType.INN) {
+                for (net.minecraft.core.BlockPos bed : b.bedsLocal()) {
+                    places++;
+                    if (town.bedTaken(b.world(bed))) {
+                        people++;
+                    }
+                }
+            }
+            return new BuildingView(b.type().ordinal(), name.length() > 128 ? name.substring(0, 128) : name, b.origin(), state.missing(), state.total(),
+                    people, places, town.project(b.origin()) != null ? 1 : Upkeep.large(b) ? 2 : 0);
+        }
+    }
 
     /**
      * Seit 3.0.4: wie die Siedlung regiert wird (für den Reiter „Herrschaft“). {@code tax}: {@link
@@ -100,7 +225,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             var spy = rule.spy();
             var report = rule.report();
             long now = server.overworld().getGameTime();
-            return new ReignView(rule.tax().ordinal(), rule.mood(), io.github.sirschrolli.kingdomsatwar.war.Reign.trend(rule),
+            return new ReignView(rule.tax().ordinal(), rule.mood(), io.github.sirschrolli.kingdomsatwar.war.Reign.trend(level, town, rule),
                     io.github.sirschrolli.kingdomsatwar.war.Reign.uprisingChance(town, rule), rule.treasury(),
                     io.github.sirschrolli.kingdomsatwar.war.Reign.capacity(town, rule), io.github.sirschrolli.kingdomsatwar.war.Reign.income(town, rule),
                     rule.rising() ? 0 : io.github.sirschrolli.kingdomsatwar.war.Reign.taxes(town, rule), rule.fiefs(),
@@ -149,9 +274,11 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
 
     /**
      * Ein Bürger: Name, Beruf, Zustand (0 = unterwegs, 1 = bei der Arbeit, 2 = schläft, 3 = fern, 4 = hungrig, 5 = im Aufstand,
-     * 6 = hat aufgegeben), mit Bett und Werkstatt.
+     * 6 = hat aufgegeben; seit 1.0 Beta 18: 7 = wartet, 8 = hat frei, 9 = in Sicherheit), mit Bett und Werkstatt. {@code reason} (seit
+     * 1.0 Beta 18): warum er gerade nicht arbeitet ({@link io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle}); {@code id}: seine
+     * Kennung, damit „Entlassen“ immer den Richtigen trifft.
      */
-    public record ResidentView(String name, int profession, int variant, int state, boolean bed, boolean work) {
+    public record ResidentView(String name, int profession, int variant, int state, boolean bed, boolean work, int reason, java.util.UUID id) {
         static final StreamCodec<RegistryFriendlyByteBuf, ResidentView> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, ResidentView::name,
                 ByteBufCodecs.VAR_INT, ResidentView::profession,
@@ -159,7 +286,14 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 ByteBufCodecs.VAR_INT, ResidentView::state,
                 ByteBufCodecs.BOOL, ResidentView::bed,
                 ByteBufCodecs.BOOL, ResidentView::work,
+                ByteBufCodecs.VAR_INT, ResidentView::reason,
+                net.minecraft.core.UUIDUtil.STREAM_CODEC, ResidentView::id,
                 ResidentView::new);
+
+        public io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle idle() {
+            var all = io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.values();
+            return all[Math.max(0, Math.min(all.length - 1, this.reason))];
+        }
     }
 
     /** Anheuern: Preis, wie viele es schon gibt, und ob es geht (0 = ja, 1 = keine Werkstatt, 2 = kein Bett). */
@@ -197,10 +331,12 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
 
     /**
      * Eine Baustelle: was gebaut wird (bei eigenen Plänen mit Namen), wie weit (Promille), auf welchen Baustoff sie wartet
-     * (−1: auf keinen) oder auf welchen kostbaren Block (leer: keinen), und ob abschnittsweise gebaut wird.
+     * (−1: auf keinen) oder auf welchen kostbaren Block (leer: keinen), und ob abschnittsweise gebaut wird. Seit 1.0 Beta 18 auch wo sie
+     * liegt (damit ein Knopf immer die richtige trifft, auch wenn sich die Liste inzwischen geändert hat) und ob neu gebaut, ausgebessert
+     * oder abgerissen wird ({@link Town.Kind}).
      */
     public record ProjectView(int type, String name, int permille, int waiting, net.minecraft.world.item.ItemStack waitingItem, boolean fast,
-            java.util.Optional<SiteView> site, Lack lack) {
+            java.util.Optional<SiteView> site, Lack lack, net.minecraft.core.BlockPos origin, int kind) {
         static final StreamCodec<RegistryFriendlyByteBuf, ProjectView> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, ProjectView::type,
                 ByteBufCodecs.STRING_UTF8, ProjectView::name,
@@ -210,7 +346,14 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 ByteBufCodecs.BOOL, ProjectView::fast,
                 ByteBufCodecs.optional(SiteView.STREAM_CODEC), ProjectView::site,
                 Lack.STREAM_CODEC, ProjectView::lack,
+                net.minecraft.core.BlockPos.STREAM_CODEC, ProjectView::origin,
+                ByteBufCodecs.VAR_INT, ProjectView::kind,
                 ProjectView::new);
+
+        /** Neubau, Reparatur oder Abriss? */
+        public Town.Kind kindValue() {
+            return Town.Kind.values()[Math.max(0, Math.min(Town.Kind.values().length - 1, this.kind))];
+        }
 
         /** Wartet der Baumeister dieser Baustelle gerade auf einen Baustoff oder einen kostbaren Block? */
         public boolean stalled() {
@@ -390,9 +533,9 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         }
     }
 
-    /** Für wie viele Tage das Essen im Lager alle Bürger satt macht. */
+    /** Für wie viele Tage das Essen im Lager alle satt macht. */
     public int foodDays() {
-        return TownFood.days(this.food, this.residents.size());
+        return this.care.foodDays();
     }
 
     /** Wie viele Einheiten eines Baustoffs im Lager liegen. */
@@ -433,6 +576,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         NAMES.encode(buf, v.candidates);
         LORDS.encode(buf, v.lords);
         ByteBufCodecs.optional(ReignView.STREAM_CODEC).encode(buf, v.reign);
+        CareView.STREAM_CODEC.encode(buf, v.care);
     }
 
     /** Die anderen Reiche (höchstens so viele, wie das Fenster zeigt). */
@@ -450,7 +594,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 BuildView.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                 ProjectView.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
                 buf.readVarInt(), buf.readBoolean(), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).decode(buf), buf.readVarInt(),
-                buf.readBoolean(), NAMES.decode(buf), NAMES.decode(buf), LORDS.decode(buf), ByteBufCodecs.optional(ReignView.STREAM_CODEC).decode(buf));
+                buf.readBoolean(), NAMES.decode(buf), NAMES.decode(buf), LORDS.decode(buf), ByteBufCodecs.optional(ReignView.STREAM_CODEC).decode(buf),
+                CareView.STREAM_CODEC.decode(buf));
     }
 
     public TownTier tierValue() {
@@ -467,13 +612,20 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         List<ResidentView> residents = new ArrayList<>();
         for (Town.Resident r : town.residents()) {
             int state = 3;
+            io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle idle = io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.NONE;
             if (level != null && level.getEntity(r.entity()) instanceof CitizenEntity citizen) {
-                // seit 3.0.4: 5 – im Aufstand, 6 – hat aufgegeben
+                idle = citizen.idle();
+                // seit 3.0.4: 5 – im Aufstand, 6 – hat aufgegeben; seit 1.0 Beta 18: 7 – wartet auf etwas, 8 – hat frei, 9 – in Sicherheit
                 state = citizen.isRebel() ? 5 : citizen.hasSurrendered() ? 6 : citizen.isSleeping() ? 2 : citizen.isHungry() ? 4
-                        : citizen.isWorking() ? 1 : 0;
+                        : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.ALARM ? 9
+                        : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.OFF ? 8
+                        : idle.waits() ? 7 : citizen.atWork() ? 1 : 0;
             }
-            residents.add(new ResidentView(r.name(), r.profession().ordinal(), r.variant(), state, r.bed().isPresent(),
-                    r.work().isPresent() || r.profession().workplace() == null));
+            // ein Bett, das jemand weggenommen hat, ist keins
+            boolean bed = r.bed().isPresent() && (level == null || !level.isLoaded(r.bed().get())
+                    || level.getBlockState(r.bed().get()).getBlock() instanceof net.minecraft.world.level.block.BedBlock);
+            residents.add(new ResidentView(r.name(), r.profession().ordinal(), r.variant(), state, bed,
+                    r.work().isPresent() || r.profession().workplace() == null, idle.ordinal(), r.entity()));
         }
         List<HireView> hires = new ArrayList<>();
         for (Profession p : Profession.values()) {
@@ -500,7 +652,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             projects.add(new ProjectView(p.type.ordinal(), name, Math.round(p.fraction() * 1000),
                     p.waiting == null ? -1 : p.waiting.ordinal(),
                     p.waitingItem == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(p.waitingItem), p.fast,
-                    siteView, supply == null ? Lack.NONE : lack(level, p, supply)));
+                    siteView, supply == null ? Lack.NONE : lack(level, p, supply), p.origin, p.kind().ordinal()));
         }
         boolean storage = level != null && TownStorage.exists(level, town);
         int food = level == null ? 0 : TownFood.pantry(level, town);
@@ -512,7 +664,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         return new TownView(town.name(), town.ownerName(), town.mayManage(player.getUUID()), town.tier().ordinal(), town.capacity(),
                 town.radius(), Reputation.points(player), town.crowned(), town.queen(), residents, hires, builds, projects,
                 Coronation.requirements(player, town), storage, ints(stock), food, lord, council, lord ? candidates(player, town) : List.of(),
-                lords, town.mayManage(player.getUUID()) && town.hasBanner() ? java.util.Optional.of(ReignView.of(player, town)) : java.util.Optional.empty());
+                lords, town.mayManage(player.getUUID()) && town.hasBanner() ? java.util.Optional.of(ReignView.of(player, town)) : java.util.Optional.empty(),
+                CareView.of(player, town, level, food));
     }
 
     /** Wen der Herr ernennen könnte: Spieler bei ihm am Banner, die noch nicht im Rat sitzen. */

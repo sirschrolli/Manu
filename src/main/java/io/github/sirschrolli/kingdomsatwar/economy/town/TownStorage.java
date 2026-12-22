@@ -76,16 +76,31 @@ public final class TownStorage {
         }
     }
 
+    /** Die Reihenfolge, in der die Behälter drankommen (immer dieselbe, gleich wie der Chunk sie auflistet). */
+    private static final java.util.Comparator<BlockPos> ORDER = java.util.Comparator.<BlockPos>comparingInt(BlockPos::getZ)
+            .thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX);
+
+    /**
+     * Truhen und Fässer in einem Kasten. (Seit 1.0 Beta 18 aus der Liste der Behälter jedes Chunks statt Block für Block – so darf das
+     * Lager öfter nachgesehen werden, ohne dass es etwas kostet.)
+     */
     private static void scan(ServerLevel level, BoundingBox box, List<BlockPos> into) {
-        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            if (!level.isLoaded(pos)) {
-                continue;
-            }
-            BlockEntity be = level.getBlockEntity(pos);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && !into.contains(pos)) {
-                into.add(pos.immutable());
+        List<BlockPos> found = new ArrayList<>();
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                for (BlockPos pos : level.getChunk(cx, cz).getBlockEntitiesPos()) {
+                    if (box.isInside(pos) && !into.contains(pos)
+                            && (level.getBlockEntity(pos) instanceof ChestBlockEntity || level.getBlockEntity(pos) instanceof BarrelBlockEntity)) {
+                        found.add(pos.immutable());
+                    }
+                }
             }
         }
+        found.sort(ORDER);
+        into.addAll(found);
     }
 
     static @Nullable Container container(ServerLevel level, BlockPos pos) {
@@ -189,12 +204,24 @@ public final class TownStorage {
 
     /** Legt einen Stapel ins Lager (in den Behälter, der ihm am nächsten steht, dann in die anderen); gibt den Rest zurück. */
     public static ItemStack store(ServerLevel level, Town town, ItemStack stack, BlockPos near) {
+        return store(level, town, stack, near, null);
+    }
+
+    /** Wie {@link #store}, aber nicht in den Behälter an dieser Stelle (er wird gerade abgerissen; seit 1.0 Beta 18). */
+    static ItemStack storeElsewhere(ServerLevel level, Town town, ItemStack stack, BlockPos not) {
+        return store(level, town, stack, not, not);
+    }
+
+    private static ItemStack store(ServerLevel level, Town town, ItemStack stack, BlockPos near, @Nullable BlockPos not) {
         ItemStack rest = stack.copy();
         List<BlockPos> containers = containers(level, town);
         containers.sort((a, b) -> Double.compare(a.distSqr(near), b.distSqr(near)));
         for (BlockPos pos : containers) {
-            Container c = container(level, pos);
-            if (c == null || rest.isEmpty()) {
+            if (rest.isEmpty()) {
+                break;
+            }
+            Container c = pos.equals(not) ? null : container(level, pos);
+            if (c == null) {
                 continue;
             }
             rest = insert(c, rest);

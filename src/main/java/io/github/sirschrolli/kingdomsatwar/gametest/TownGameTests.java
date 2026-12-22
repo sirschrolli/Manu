@@ -79,7 +79,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 final class TownGameTests {
     static final Identifier TOWN = KingdomsAtWar.id("test_town");
     /** Mitte der Testfläche (48 × 48, Steinboden). */
-    private static final BlockPos CENTER = new BlockPos(24, 1, 24);
+    static final BlockPos CENTER = new BlockPos(24, 1, 24);
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TOWN_FOUND =
             ModGameTests.TEST_FUNCTIONS.register("town_found", () -> TownGameTests::townFound);
@@ -262,7 +262,7 @@ final class TownGameTests {
                 .thenSucceed();
     }
 
-    private static int sum(int[] values) {
+    static int sum(int[] values) {
         int n = 0;
         for (int v : values) {
             n += v;
@@ -271,7 +271,7 @@ final class TownGameTests {
     }
 
     /** Wie viele Gegenstände in der Truhe einer Werkstatt liegen. */
-    private static int chestItems(ServerLevel level, Town.Building building) {
+    static int chestItems(ServerLevel level, Town.Building building) {
         BlockPos chest = building.plan().chest();
         int n = 0;
         if (chest != null && level.getBlockEntity(building.world(chest)) instanceof net.minecraft.world.Container c) {
@@ -389,7 +389,7 @@ final class TownGameTests {
      * Speichert die Siedlungen und Bürger und lädt sie neu – wie beim Verlassen und Wiederbetreten der Welt (die Bürger werden
      * mit ihrem Stück Welt entladen). {@code older}: die Siedlungsdaten so, wie eine ältere Version sie geschrieben hat.
      */
-    private static Town reload(GameTestHelper helper, Town town, boolean older) {
+    static Town reload(GameTestHelper helper, Town town, boolean older) {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         // die Bürger: speichern und entladen
@@ -408,6 +408,7 @@ final class TownGameTests {
         if (older) {
             for (net.minecraft.nbt.Tag t : (net.minecraft.nbt.ListTag) data) {
                 ((CompoundTag) t).remove("last_active");
+                ((CompoundTag) t).remove("life");   // seit 1.0 Beta 18
             }
         }
         Towns loaded = Towns.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, data).getOrThrow();
@@ -927,7 +928,7 @@ final class TownGameTests {
         }
     }
 
-    private static void own(RegisterGameTestsEvent event, DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test,
+    static void own(RegisterGameTestsEvent event, DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test,
             String name, int maxTicks) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(KingdomsAtWar.id(name));
         event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
@@ -979,7 +980,7 @@ final class TownGameTests {
     }
 
     /** Ursprung eines Plans, sodass sein Grundriss mit der Mitte bei (x, z) liegt. */
-    private static BlockPos originFor(GameTestHelper helper, BuildingType type, int x, int z) {
+    static BlockPos originFor(GameTestHelper helper, BuildingType type, int x, int z) {
         return originFor(helper, type.blueprint(), x, z);
     }
 
@@ -1024,7 +1025,7 @@ final class TownGameTests {
         return y;
     }
 
-    private static CitizenEntity citizen(GameTestHelper helper, Town.Resident r) {
+    static CitizenEntity citizen(GameTestHelper helper, Town.Resident r) {
         CitizenEntity c = TownManager.citizen(helper.getLevel(), r.entity());
         helper.assertTrue(c != null, "Bürger " + r.name() + " nicht in der Welt");
         return c;

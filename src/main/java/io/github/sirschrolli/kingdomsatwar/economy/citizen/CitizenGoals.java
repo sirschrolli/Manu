@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.economy.citizen;
 
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownLife;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -213,6 +214,9 @@ final class CitizenGoals {
     static final class Work extends Goal {
         private final CitizenEntity citizen;
         private Jobs.@Nullable Job job;
+        private float pace = 1.0f;
+        private float credit;
+        private int repace;
 
         Work(CitizenEntity citizen) {
             this.citizen = citizen;
@@ -228,25 +232,41 @@ final class CitizenGoals {
 
         @Override
         public boolean canUse() {
-            // wer hungrig ist, arbeitet nicht (siehe CitizenEntity.mealTick)
-            return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.isHungry() && this.citizen.town() != null
+            // wer hungrig ist, arbeitet nicht (siehe CitizenEntity.mealTick) – nur der Bauer erntet weiter, sonst käme nie wieder Essen
+            return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.tooHungry() && this.citizen.town() != null
                     && this.job().canStart();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.isHungry() && this.job().running();
+            return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.tooHungry() && this.job().running();
         }
 
         @Override
         public void start() {
             this.citizen.onJob = true;
+            this.citizen.setIdle(Idle.NONE);
             this.job().start();
         }
 
+        /**
+         * Seit 1.0 Beta 18 geht die Arbeit mal schneller, mal langsamer von der Hand ({@link TownLife#pace}: gutes Werkzeug vom Schmied,
+         * die Stimmung in der Siedlung): Bei Tempo 1,2 tut er jeden fünften Tick zwei Handgriffe, bei 0,8 jeden fünften keinen.
+         */
         @Override
         public void tick() {
-            this.job().tick();
+            if (--this.repace <= 0) {
+                this.repace = 100;
+                Town town = this.citizen.town();
+                this.pace = town != null && this.citizen.level() instanceof net.minecraft.server.level.ServerLevel level
+                        ? TownLife.pace(level, town, this.citizen.getProfession()) : 1.0f;
+            }
+            this.credit = Math.min(2.0f, this.credit + this.pace);
+            // (ein Hauch weniger als eins: Mit Tempo 1 darf durch das Runden nie ein Tick ausfallen)
+            while (this.credit >= 0.999f && this.job().running()) {
+                this.credit -= 1.0f;
+                this.job().tick();
+            }
         }
 
         @Override
@@ -301,13 +321,99 @@ final class CitizenGoals {
     }
 
     // =====================================================================================
+    // Unter Dach und in Sicherheit (seit 1.0 Beta 18)
+    // =====================================================================================
+
+    /** Ein Platz neben dem eigenen Bett ({@code null}: Er hat keins, oder es ist fort oder zugestellt). */
+    static @Nullable BlockPos bedside(CitizenEntity citizen) {
+        BlockPos bed = citizen.getBed();
+        if (bed == null || !citizen.level().isLoaded(bed)) {
+            return null;
+        }
+        BlockState state = citizen.level().getBlockState(bed);
+        if (!(state.getBlock() instanceof BedBlock)) {
+            return null;
+        }
+        return BedBlock.findStandUpPosition(citizen.getType(), citizen.level(), bed, state.getValue(BedBlock.FACING), citizen.getYRot())
+                .map(BlockPos::containing).orElse(null);
+    }
+
+    /**
+     * Alarm (siehe {@link TownLife#alarm}): Alle lassen die Arbeit liegen und laufen heim an ihr Bett – wer keins hat, zum Banner. Dort
+     * bleiben sie, bis die Luft rein ist. Der Bergmann bleibt unten in seiner Mine, dort ist er sicher.
+     */
+    static final class Hide extends Goal {
+        private final CitizenEntity citizen;
+        private @Nullable BlockPos spot;
+        private int repath;
+
+        Hide(CitizenEntity citizen) {
+            this.citizen = citizen;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        private boolean wanted() {
+            Town town = this.citizen.town();
+            return town != null && this.citizen.level() instanceof net.minecraft.server.level.ServerLevel level && TownLife.alarm(level, town)
+                    && !this.citizen.isSleeping() && this.citizen.rebelState() == 0 && this.citizen.getCustomer() == null && !bedtime(this.citizen);
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.wanted();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.wanted();
+        }
+
+        @Override
+        public void start() {
+            this.repath = 0;
+            this.citizen.setWorking(false);
+            this.spot = null;
+            Town town = this.citizen.town();
+            BlockPos work = this.citizen.getWork();
+            boolean below = work != null && this.citizen.getProfession() == io.github.sirschrolli.kingdomsatwar.economy.town.Profession.MINER
+                    && this.citizen.getY() < work.getY() - 3;
+            if (!below && town != null) {
+                this.spot = bedside(this.citizen);
+                if (this.spot == null && town.hasBanner()) {
+                    this.spot = town.banner();
+                }
+            }
+        }
+
+        @Override
+        public void tick() {
+            if (this.spot == null) {
+                return;
+            }
+            if (this.citizen.position().distanceToSqr(Vec3.atBottomCenterOf(this.spot)) < 1.6 * 1.6) {
+                this.citizen.getNavigation().stop();
+            } else if (--this.repath <= 0) {
+                this.repath = 30;
+                this.citizen.getNavigation().moveTo(this.spot.getX() + 0.5, this.spot.getY(), this.spot.getZ() + 0.5, 1.15);
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.spot = null;
+            this.citizen.getNavigation().stop();
+        }
+    }
+
+    // =====================================================================================
     // Nach der Arbeit: Treffen am Banner
     // =====================================================================================
 
     /**
      * Seit 1.0 Beta 13: Nach der Arbeit (am Nachmittag, bis es heimgeht) treffen sich die Bürger am Banner der Siedlung – wie die
      * Dorfbewohner auf ihrem Platz: Jeder sucht sich einen Platz ein paar Schritte vom Banner, bleibt eine Weile stehen, schaut
-     * den anderen zu und wechselt dann den Platz.
+     * den anderen zu und wechselt dann den Platz. Seit 1.0 Beta 18 zieht es manche in die Taverne, und wenn es regnet, gehen alle unter
+     * Dach: in die Taverne oder heim.
      */
     static final class Gather extends Goal {
         private final CitizenEntity citizen;
@@ -359,8 +465,9 @@ final class CitizenGoals {
                 return;
             }
             this.citizen.getNavigation().stop();
-            // nach einer Weile ein anderer Platz
-            if (++this.linger > 300 + this.citizen.getRandom().nextInt(300)) {
+            // nach einer Weile ein anderer Platz (und gleich, wenn es zu regnen anfängt und er draußen steht)
+            if (++this.linger > 300 + this.citizen.getRandom().nextInt(300)
+                    || this.linger % 40 == 0 && this.raining() && this.citizen.level().canSeeSky(this.spot)) {
                 this.linger = 0;
                 BlockPos next = this.pick();
                 if (next != null) {
@@ -375,11 +482,48 @@ final class CitizenGoals {
             this.citizen.getNavigation().stop();
         }
 
-        /** Ein Platz drei bis sieben Schritte vom Banner, auf dem man stehen kann. */
+        /** Regnet (oder schneit) es in der Siedlung? */
+        private boolean raining() {
+            Town town = this.citizen.town();
+            net.minecraft.world.level.Level level = this.citizen.level();
+            return town != null && level.isRaining() && level.isLoaded(town.banner()) && level.getBiome(town.banner()).value().hasPrecipitation();
+        }
+
+        /** Ein Platz unter dem Dach einer Taverne ({@code null}: Es gibt keine). */
+        private @Nullable BlockPos tavern(Town town) {
+            net.minecraft.world.level.Level level = this.citizen.level();
+            for (Town.Building b : town.buildings()) {
+                if (b.type() != io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.TAVERN) {
+                    continue;
+                }
+                net.minecraft.world.level.levelgen.structure.BoundingBox box = b.bounds();
+                for (int attempt = 0; attempt < 24; attempt++) {
+                    BlockPos p = new BlockPos(box.minX() + this.citizen.getRandom().nextInt(box.getXSpan()), b.origin().getY() + 1,
+                            box.minZ() + this.citizen.getRandom().nextInt(box.getZSpan()));
+                    if (level.isLoaded(p) && !level.canSeeSky(p)
+                            && io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerGoals.standable(level, p)) {
+                        return p;
+                    }
+                }
+            }
+            return null;
+        }
+
+        /** Ein Platz drei bis sieben Schritte vom Banner, auf dem man stehen kann – bei Regen (und manchmal auch so) einer unter Dach. */
         private @Nullable BlockPos pick() {
             Town town = this.citizen.town();
             if (town == null || !town.hasBanner()) {
                 return null;
+            }
+            boolean rain = this.raining();
+            if (rain || this.citizen.getRandom().nextInt(4) == 0) {
+                BlockPos dry = this.tavern(town);
+                if (dry == null && rain) {
+                    dry = bedside(this.citizen);
+                }
+                if (dry != null) {
+                    return dry;
+                }
             }
             BlockPos banner = town.banner();
             net.minecraft.world.level.Level level = this.citizen.level();

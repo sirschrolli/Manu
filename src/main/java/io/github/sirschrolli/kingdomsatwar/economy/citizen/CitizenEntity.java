@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.economy.citizen;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownFood;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownLife;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -107,6 +108,10 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     /** Spieler, der gerade das Handelsfenster offen hat (der Bürger bleibt dann stehen und schaut ihn an). */
     private @Nullable Player customer;
     private int customerTicks;
+    /** Seit 1.0 Beta 18: was ihn bei der Arbeit gerade aufhält (setzt sein Beruf; siehe {@link #idle()}). Nicht gespeichert. */
+    private Idle idle = Idle.NONE;
+    /** Kam er aus einer gespeicherten Welt (dann muss ihn die Siedlung kennen – siehe {@link TownManager#settleIn})? */
+    private boolean saved;
 
     public CitizenEntity(EntityType<? extends CitizenEntity> type, Level level) {
         super(type, level);
@@ -156,6 +161,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             }
         });
         this.goalSelector.addGoal(2, new CitizenGoals.Sleep(this));
+        // seit 1.0 Beta 18: bei Alarm heim in Sicherheit
+        this.goalSelector.addGoal(2, new CitizenGoals.Hide(this));
         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
         this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.6));
@@ -238,6 +245,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         this.fedDay = input.getLongOr("FedDay", Long.MIN_VALUE);
         this.entityData.set(DATA_HUNGRY, input.getBooleanOr("Hungry", false));
         this.entityData.set(DATA_REBEL, (byte) Mth.clamp(input.getIntOr("Rebel", 0), 0, 2));
+        this.saved = this.townId != null;
     }
 
     /** Wie viele Einheiten eines Baustoffs der Bürger bei sich hat. */
@@ -420,7 +428,9 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         if (this.isSleeping()) {
             return;
         }
-        if (TownFood.pantry(level, town) >= TownFood.MEAL && TownFood.take(level, town, TownFood.MEAL) >= TownFood.MEAL) {
+        // seit 1.0 Beta 18: Kocht der Wirt für alle, reicht das Essen länger
+        int meal = TownLife.meal(town);
+        if (TownFood.pantry(level, town) >= meal && TownFood.take(level, town, meal) >= meal) {
             this.fedDay = day;
             this.entityData.set(DATA_HUNGRY, false);
             this.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(), 0.6f, 1.0f);
@@ -438,6 +448,52 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
 
     public void setWorking(boolean working) {
         this.entityData.set(DATA_WORKING, working);
+        if (working) {
+            this.idle = Idle.NONE;
+        }
+    }
+
+    // =====================================================================================
+    // Warum er nicht arbeitet (seit 1.0 Beta 18)
+    // =====================================================================================
+
+    /** Hält ihn der Hunger von der Arbeit ab? Der Bauer erntet auch mit leerem Magen – sonst käme nie wieder Essen ins Lager. */
+    boolean tooHungry() {
+        return this.isHungry() && this.getProfession() != Profession.FARMER;
+    }
+
+    /** Sein Beruf sagt, was ihn gerade aufhält ({@link Idle#NONE}: nichts). */
+    void setIdle(Idle idle) {
+        this.idle = idle;
+    }
+
+    /** Warum er gerade nicht arbeitet ({@link Idle#NONE}: Er arbeitet, oder nichts hält ihn auf). */
+    public Idle idle() {
+        if (!(this.level() instanceof ServerLevel level) || this.rebelState() != 0) {
+            return Idle.NONE;
+        }
+        Town town = this.town();
+        if (town != null && TownLife.alarm(level, town)) {
+            return Idle.ALARM;
+        }
+        if (this.tooHungry()) {
+            return Idle.HUNGRY;
+        }
+        if (!CitizenGoals.workHours(this)) {
+            return Idle.OFF;
+        }
+        if (this.work == null && this.getProfession().workplace() != null) {
+            return Idle.NO_WORKPLACE;
+        }
+        if (this.getProfession() == Profession.BUILDER && town != null && town.projects().isEmpty()) {
+            return Idle.NO_PROJECT;
+        }
+        return this.idle;
+    }
+
+    /** Ist er an seinem Arbeitsplatz (Händler, Wirt und Kartograf stehen hinter der Theke, ohne Werkzeug in der Hand)? */
+    public boolean atWork() {
+        return this.isWorking() || this.onJob && this.getProfession().trader();
     }
 
     public @Nullable UUID getTownId() {
@@ -568,6 +624,10 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         super.aiStep();
         if (this.level() instanceof ServerLevel mealLevel && (this.tickCount + this.getId()) % 100 == 0) {
             this.mealTick(mealLevel);
+            Town town = this.town();
+            if (town != null) {
+                TownManager.settleIn(mealLevel, town, this, this.saved);
+            }
         }
         if (!this.level().isClientSide()) {
             if (this.customer != null && (--this.customerTicks <= 0 || !this.customer.isAlive() || this.customer.distanceToSqr(this) > 64.0)) {
@@ -628,7 +688,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            if (this.isHungry()) {
+            if (this.tooHungry()) {
                 serverPlayer.sendOverlayMessage(Component.translatable("message.kingdomsatwar.citizen.hungry", this.getName())
                         .withStyle(ChatFormatting.RED));
             } else if (this.getProfession().trader()) {
@@ -640,11 +700,13 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         return InteractionResult.SUCCESS;
     }
 
-    /** „Hans, Bauer von Lindenau – bei der Arbeit“. */
+    /** „Hans, Bauer von Lindenau – bei der Arbeit“; seit 1.0 Beta 18 auch, was ihn aufhält („findet keinen Baum in der Nähe“). */
     public Component statusMessage() {
         Town town = this.town();
-        Component activity = Component.translatable("citizen.kingdomsatwar.activity." + (this.isSleeping() ? "sleeping"
-                : this.isHungry() ? "hungry" : this.isWorking() ? "working" : "idle"));
+        Idle idle = this.idle();
+        Component activity = idle != Idle.NONE && !this.isSleeping() && !this.isHungry() ? Component.translatable(idle.key())
+                : Component.translatable("citizen.kingdomsatwar.activity." + (this.isSleeping() ? "sleeping"
+                : this.isHungry() ? "hungry" : this.atWork() ? "working" : "idle"));
         return Component.translatable("message.kingdomsatwar.citizen.status", this.getName(),
                 Component.translatable(this.getProfession().translationKey()),
                 town == null ? Component.literal("–") : Component.literal(town.name()), activity).withStyle(ChatFormatting.GOLD);
@@ -669,7 +731,21 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
                 return true;
             }
         }
-        return super.hurtServer(level, source, damage);
+        boolean hurt = super.hurtServer(level, source, damage);
+        // seit 1.0 Beta 18: Greift jemand einen Bürger an, schlägt die Siedlung Alarm
+        if (hurt && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && attacker != this) {
+            TownLife.raiseAlarm(level, this, attacker);
+        }
+        return hurt;
+    }
+
+    /** Seit 1.0 Beta 18: Was er bei sich trug (Ernte, Holz, Erz, Baustoffe), bleibt liegen, wenn er stirbt. */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        for (ItemStack stack : TownManager.unload(this)) {
+            this.spawnAtLocation(level, stack);
+        }
     }
 
     @Override

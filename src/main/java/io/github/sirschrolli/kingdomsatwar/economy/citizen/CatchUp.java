@@ -6,9 +6,11 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Blueprint;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Material;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownLife;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
+import io.github.sirschrolli.kingdomsatwar.economy.town.Upkeep;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,7 +20,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
@@ -222,9 +223,8 @@ public final class CatchUp {
         if (result.any()) {
             runs++;
             Towns.of(level.getServer()).save(level.getServer());
-            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(town.owner());
-            if (owner != null && to - from >= TELL_FROM) {
-                owner.sendSystemMessage(Component.translatable("message.kingdomsatwar.town.catch_up", Component.literal(town.name()),
+            if (to - from >= TELL_FROM) {
+                TownManager.tell(level, town, Component.translatable("message.kingdomsatwar.town.catch_up", Component.literal(town.name()),
                         result.built(), result.items()).withStyle(ChatFormatting.GOLD));
             }
             KingdomsAtWar.LOGGER.info("[Siedlung] {}: nach {} Ticks Abwesenheit nachgeholt – {} Bauschritte, {} Ernte, {} Holz, {} Erz",
@@ -238,6 +238,7 @@ public final class CatchUp {
     /** Der Baumeister baut weiter: höchstens {@code budget} Schritte, so weit die Baustoffe reichen. */
     static int build(ServerLevel level, Town town, List<CitizenEntity> builders, long budget) {
         int[] stock = new int[Material.values().length];
+        int[] torn = new int[Material.values().length];
         int placed = 0;
         try {
             while (placed < budget && !town.projects().isEmpty()) {
@@ -252,8 +253,18 @@ public final class CatchUp {
                     if (!level.isLoaded(step.pos())) {
                         return placed;
                     }
-                    if (!Blueprint.needsWork(level, step)) {
+                    if (!project.needsWork(level, step)) {
                         work.advance();
+                        continue;
+                    }
+                    if (project.kind().tearsDown()) {
+                        // seit 1.0 Beta 18: auch der Abriss geht weiter (die Hälfte der Baustoffe hebt er auf)
+                        Material kept = Upkeep.tear(level, town, project, step, false);
+                        if (kept != null && ++torn[kept.ordinal()] % 2 == 0) {
+                            stock[kept.ordinal()]++;
+                        }
+                        work.advance();
+                        placed++;
                         continue;
                     }
                     Material need = Town.Project.cost(project, step);
@@ -396,8 +407,9 @@ public final class CatchUp {
             return 0;
         }
         List<ItemStack> yield = new ArrayList<>();
+        int[] needs = TownLife.needs(level, town); // wartet die Baustelle auf Stein oder Metall, hat er danach gesucht
         for (long i = 0; i < ticks / MINE_TICKS; i++) {
-            yield.add(Jobs.MinerJob.ore(miner.getRandom()));
+            yield.add(Jobs.MinerJob.find(miner.getRandom(), needs));
         }
         return deliver(level, town, mine, yield);
     }

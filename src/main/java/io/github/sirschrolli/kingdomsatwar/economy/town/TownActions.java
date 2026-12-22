@@ -54,11 +54,59 @@ public final class TownActions {
     public static final int LEVY = 21;
     /** Einen Spion schicken ({@code arg} = {@link io.github.sirschrolli.kingdomsatwar.war.ReignState.Mission}, {@code text} = Reich). */
     public static final int SPY = 22;
+    /** Seit 1.0 Beta 18: eine Baustelle vorziehen (sie kommt als Nächste dran; {@code text} = {@link #place ihre Stelle}). */
+    public static final int PREFER = 23;
+    /** Ein beschädigtes Gebäude ausbessern lassen ({@code text} = {@link #place seine Stelle}). */
+    public static final int REPAIR = 24;
+    /** Ein Gebäude abreißen lassen ({@code text} = {@link #place seine Stelle}). */
+    public static final int DEMOLISH = 25;
+    /** Dürfen Fremde zuziehen? (umschalten) */
+    public static final int SETTLERS = 26;
 
     /** Wie weit man vom Banner weg sein darf, solange das Fenster offen ist. */
     public static final double RANGE = 16.0;
 
     private TownActions() {}
+
+    // ---- Wen oder was ein Knopf meint (seit 1.0 Beta 18): Regieren mehrere Spieler dieselbe Siedlung, kann sich die Liste geändert haben,
+    // während das Fenster offen war – ein Knopf darf dann nie den Nächsten in der Reihe treffen. Deshalb schickt das Fenster statt der
+    // Nummer, wer (die Kennung des Bürgers) oder wo (die Stelle der Baustelle, des Gebäudes) gemeint ist. ----
+
+    /** Die Stelle eines Gebäudes oder einer Baustelle, so wie das Fenster sie schickt. */
+    public static String place(BlockPos origin) {
+        return Long.toString(origin.asLong());
+    }
+
+    private static @Nullable BlockPos place(String text) {
+        try {
+            return BlockPos.of(Long.parseLong(text));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** Die Nummer der gemeinten Baustelle (−1: Es gibt sie nicht mehr); ohne Stelle gilt die Nummer selbst. */
+    private static int project(Town town, int arg, String text) {
+        if (text.isEmpty()) {
+            return arg >= 0 && arg < town.projects().size() ? arg : -1;
+        }
+        BlockPos origin = place(text);
+        Town.Project project = origin == null ? null : town.project(origin);
+        return project == null ? -1 : town.projects().indexOf(project);
+    }
+
+    /** Der gemeinte Bürger ({@code null}: Es gibt ihn nicht mehr); ohne Kennung gilt die Nummer. */
+    private static Town.@Nullable Resident resident(Town town, int arg, String text) {
+        List<Town.Resident> residents = town.residents();
+        if (text.isEmpty()) {
+            return arg >= 0 && arg < residents.size() ? residents.get(arg) : null;
+        }
+        try {
+            return town.resident(java.util.UUID.fromString(text));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
 
     /** Öffnet (oder erneuert) das Stadtfenster für einen Spieler. */
     public static void open(ServerPlayer player, Town town, BlockPos banner) {
@@ -111,18 +159,47 @@ public final class TownActions {
             }
             case QUEEN -> TownManager.setQueen(player, town, arg == 1);
             case DISMISS -> {
-                List<Town.Resident> residents = town.residents();
-                if (owner && arg >= 0 && arg < residents.size()) {
-                    Town.Resident r = residents.get(arg);
+                Town.Resident r = resident(town, arg, text);
+                if (owner && r != null) {
                     TownManager.dismiss(player, town, r.entity());
                     notice = Component.translatable("gui.kingdomsatwar.town.notice.dismissed", Component.literal(r.name()));
                 }
             }
             case CANCEL -> {
-                if (owner && arg >= 0 && arg < town.projects().size()) {
-                    Component name = TownManager.name(town.projects().get(arg));
-                    TownManager.cancelProject(player, town, arg);
-                    notice = Component.translatable("gui.kingdomsatwar.town.notice.cancelled", name);
+                int index = project(town, arg, text);
+                if (owner && index >= 0) {
+                    Town.Project project = town.projects().get(index);
+                    Component name = TownManager.name(project);
+                    TownManager.cancelProject(player, town, index);
+                    Town.Project after = town.project(project.origin);
+                    notice = Component.translatable(after != null && after.kind() == Town.Kind.CLEAR ? "gui.kingdomsatwar.town.notice.clearing"
+                            : "gui.kingdomsatwar.town.notice.cancelled", name);
+                }
+            }
+            case PREFER -> {
+                int index = project(town, arg, text);
+                if (owner && index > 0) {
+                    Component name = TownManager.name(town.projects().get(index));
+                    if (TownManager.prefer(player, town, index)) {
+                        notice = Component.translatable("gui.kingdomsatwar.town.notice.preferred", name);
+                    }
+                }
+            }
+            case REPAIR, DEMOLISH -> {
+                BlockPos origin = place(text);
+                Town.Building building = origin == null ? null : town.building(origin);
+                if (owner && building != null) {
+                    Component name = TownManager.name(building);
+                    Upkeep.Result result = action == REPAIR ? Upkeep.repair(player, town, origin) : Upkeep.demolish(player, town, origin);
+                    good = result.good();
+                    notice = Component.translatable(result.key(), name);
+                }
+            }
+            case SETTLERS -> {
+                if (owner) {
+                    TownLife.toggleSettlers(player, town);
+                    notice = Component.translatable(town.life().settlers ? "gui.kingdomsatwar.town.notice.settlers_on"
+                            : "gui.kingdomsatwar.town.notice.settlers_off");
                 }
             }
             case PLANS -> io.github.sirschrolli.kingdomsatwar.architect.Architect.sendList(player);
@@ -221,10 +298,11 @@ public final class TownActions {
                         ? "gui.kingdomsatwar.town.council.resigned" : result.key(), text);
             }
             case FAST -> {
-                if (owner && arg >= 0 && arg < town.projects().size()) {
-                    TownManager.toggleFast(player, town, arg);
-                    notice = Component.translatable(town.projects().get(arg).fast ? "gui.kingdomsatwar.town.notice.fast"
-                            : "gui.kingdomsatwar.town.notice.slow", TownManager.name(town.projects().get(arg)));
+                int index = project(town, arg, text);
+                if (owner && index >= 0) {
+                    TownManager.toggleFast(player, town, index);
+                    notice = Component.translatable(town.projects().get(index).fast ? "gui.kingdomsatwar.town.notice.fast"
+                            : "gui.kingdomsatwar.town.notice.slow", TownManager.name(town.projects().get(index)));
                 }
             }
             default -> {

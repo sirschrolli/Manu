@@ -3,7 +3,9 @@ package io.github.sirschrolli.kingdomsatwar.war;
 import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
+import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownLife;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
@@ -71,6 +73,8 @@ public final class Reign {
     public static final int HUNGER_MOOD = -5;
     /** Was jedes Lehensdorf am Tag in die Stadtkasse zahlt (Bronze). */
     public static final int FIEF_TRIBUTE = 4;
+    /** Standgeld: Was jeder Händler am Markt am Tag in die Stadtkasse legt (Bronze; seit 1.0 Beta 18). */
+    public static final int MARKET_FEE = 2;
     /** Festtage kosten jeden Tag so viel aus der Stadtkasse (1 Silber). */
     public static final int FEAST_COST = 9;
     /** In der Stadtkasse liegt höchstens, was in einer Woche einkommt (mindestens 1 Gold). */
@@ -126,19 +130,32 @@ public final class Reign {
         return rule.decree() == Decree.MARKET ? (base * 5 + 3) / 4 : base;
     }
 
-    /** Was am Tag in die Stadtkasse fließt: Steuern und der Zins der Lehensdörfer (im Aufstand nichts). */
+    /** Das Standgeld der Händler am Markt (seit 1.0 Beta 18) – es kommt auch herein, wenn der Herr keine Steuern nimmt. */
+    public static int market(Town town) {
+        return MARKET_FEE * TownLife.employed(town, Profession.MERCHANT);
+    }
+
+    /** Was am Tag in die Stadtkasse fließt: Steuern, Standgeld und der Zins der Lehensdörfer (im Aufstand nichts). */
     public static int income(Town town, Rule rule) {
-        return rule.rising() ? 0 : taxes(town, rule) + rule.fiefs() * FIEF_TRIBUTE;
+        return rule.rising() ? 0 : taxes(town, rule) + market(town) + rule.fiefs() * FIEF_TRIBUTE;
     }
 
     /** Wie viel die Stadtkasse fasst: was in einer Woche einkommt, mindestens 1 Gold. */
     public static int capacity(Town town, Rule rule) {
-        return Math.max(81, TREASURY_DAYS * (taxes(town, rule) + rule.fiefs() * FIEF_TRIBUTE));
+        return Math.max(81, TREASURY_DAYS * (taxes(town, rule) + market(town) + rule.fiefs() * FIEF_TRIBUTE));
     }
 
-    /** Wie sich die Stimmung jeden Tag ändert (ohne Hunger). */
+    /** Was Steuer und Erlass jeden Tag mit der Stimmung machen. */
     public static int trend(Rule rule) {
         return rule.tax().mood() + rule.decree().mood();
+    }
+
+    /**
+     * Wie sich die Stimmung jeden Tag ändert (ohne Hunger): Steuer, Erlass und seit 1.0 Beta 18 auch, wie es sich in der Siedlung lebt
+     * ({@link TownLife#comforts}).
+     */
+    public static int trend(@Nullable ServerLevel level, Town town, Rule rule) {
+        return trend(rule) + TownLife.comfort(level, town);
     }
 
     /** Wird morgen früh vielleicht ein Aufstand losbrechen (in Prozent)? */
@@ -307,6 +324,7 @@ public final class Reign {
         rule.setDay(day);
         ServerLevel level = server.getLevel(town.dimension());
         boolean starving = starving(level, town);
+        int comfort = TownLife.comfort(level, town);
         for (int i = 0; i < days; i++) {
             int income = income(town, rule);
             if (income > 0 && rule.treasury() < capacity(town, rule)) {
@@ -323,7 +341,7 @@ public final class Reign {
             if (!town.crowned() && rule.decree() != Decree.NONE) {
                 rule.setDecree(Decree.NONE, day); // ohne Krone gilt kein Erlass
             }
-            rule.setMood(rule.mood() + trend(rule) + (starving ? HUNGER_MOOD : 0));
+            rule.setMood(rule.mood() + trend(rule) + comfort + (starving ? HUNGER_MOOD : 0));
         }
         if (rule.rising() || rule.mood() >= UNREST) {
             return;

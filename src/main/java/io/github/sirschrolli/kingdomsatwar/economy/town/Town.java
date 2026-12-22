@@ -103,6 +103,65 @@ public final class Town {
         }
     }
 
+    /**
+     * Was an einer Baustelle geschieht (seit 1.0 Beta 18): ein Gebäude bauen, ein beschädigtes ausbessern (nur, was fehlt) oder eines
+     * abreißen (von oben nach unten; die Hälfte der Baustoffe kommt ins Lager zurück). {@code CLEAR}: einen abgebrochenen, halbfertigen
+     * Neubau wieder wegräumen – ein Abriss, nur stand da nie ein Gebäude.
+     */
+    public enum Kind implements net.minecraft.util.StringRepresentable {
+        BUILD, REPAIR, DEMOLISH, CLEAR;
+
+        public static final Codec<Kind> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Kind::values);
+
+        /** Wird hier etwas abgerissen? */
+        public boolean tearsDown() {
+            return this == DEMOLISH || this == CLEAR;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /**
+     * Was sich die Siedlung über ihr Leben merkt (seit 1.0 Beta 18): ob Fremde zuziehen dürfen, an welchem Tag zuletzt jemand hätte
+     * zuziehen können, für welchen Tag der Schmied Werkzeug gemacht hat und wann zuletzt ein Bürger ums Leben kam. Siedlungen aus
+     * älteren Versionen fangen mit den Anfangswerten an.
+     */
+    public static final class Life {
+        /** „Noch nie“. */
+        public static final long NEVER = Long.MIN_VALUE;
+        public static final Codec<Life> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("settlers", true).forGetter(l -> l.settlers),
+                Codec.LONG.optionalFieldOf("settler_day", NEVER).forGetter(l -> l.settlerDay),
+                Codec.LONG.optionalFieldOf("tools_day", NEVER).forGetter(l -> l.toolsDay),
+                Codec.LONG.optionalFieldOf("grief_day", NEVER).forGetter(l -> l.griefDay),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("dismissed", List.of()).forGetter(l -> List.copyOf(l.dismissed))
+        ).apply(i, Life::new));
+
+        /** Dürfen Fremde zuziehen? */
+        public boolean settlers = true;
+        /** Der Tag, an dem zuletzt jemand zuziehen konnte (höchstens einer am Tag). */
+        public long settlerDay = NEVER;
+        /** Der Tag, für den der Schmied gutes Werkzeug gemacht hat. */
+        public long toolsDay = NEVER;
+        /** Der Tag, an dem zuletzt ein Bürger ums Leben kam. */
+        public long griefDay = NEVER;
+        /** Wer entlassen wurde, während er gerade nicht geladen war: Er geht, sobald er wieder da ist. */
+        public final java.util.Set<UUID> dismissed = new java.util.HashSet<>();
+
+        Life() {}
+
+        private Life(boolean settlers, long settlerDay, long toolsDay, long griefDay, List<UUID> dismissed) {
+            this.settlers = settlers;
+            this.settlerDay = settlerDay;
+            this.toolsDay = toolsDay;
+            this.griefDay = griefDay;
+            this.dismissed.addAll(dismissed);
+        }
+    }
+
     /** Eine Baustelle: was gebaut wird, wo, und wie weit der Baumeister schon ist (Index im Bauablauf). */
     public static final class Project {
         public static final Codec<Project> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -113,10 +172,13 @@ public final class Town {
                 Codec.INT.optionalFieldOf("design", 0).forGetter(p -> p.design),
                 Codec.STRING.optionalFieldOf("plan").forGetter(p -> Optional.ofNullable(p.custom)),
                 Codec.BOOL.optionalFieldOf("fast", false).forGetter(p -> p.fast),
-                Codec.INT.listOf().optionalFieldOf("sections", List.of()).forGetter(p -> p.sectionStates())
-        ).apply(i, (type, origin, rotation, progress, design, plan, fast, sections) -> {
+                Codec.INT.listOf().optionalFieldOf("sections", List.of()).forGetter(p -> p.sectionStates()),
+                // seit 1.0 Beta 18; Baustellen aus älteren Versionen sind alle Neubauten
+                Kind.CODEC.optionalFieldOf("kind", Kind.BUILD).forGetter(p -> p.kind)
+        ).apply(i, (type, origin, rotation, progress, design, plan, fast, sections, kind) -> {
             Project p = new Project(type, origin, rotation, progress, design, plan.orElse(null));
             p.fast = fast;
+            p.kind = kind;
             p.savedSections = sections.stream().mapToInt(Integer::intValue).toArray();
             return p;
         }));
@@ -130,6 +192,8 @@ public final class Town {
         public final @Nullable String custom;
         /** Bauweise: {@code false} Block für Block, {@code true} abschnittsweise (schneller, mehrere Blöcke auf einmal). */
         public boolean fast;
+        /** Neubau, Reparatur oder Abriss? */
+        private Kind kind = Kind.BUILD;
         public int progress;
         /** Kostbarer Block, auf den die Baustelle gerade wartet (nicht gespeichert). */
         public net.minecraft.world.item.@Nullable Item waitingItem;
@@ -161,6 +225,22 @@ public final class Town {
             this(type, origin, rotation, progress, 0);
         }
 
+        /** Eine Reparatur oder ein Abriss an einem fertigen Gebäude. */
+        static Project at(Building building, Kind kind) {
+            Project p = new Project(building.type(), building.origin(), building.rotation(), 0, building.design(), building.custom().orElse(null));
+            p.kind = kind;
+            return p;
+        }
+
+        public Kind kind() {
+            return this.kind;
+        }
+
+        /** Das Gebäude, an dem gearbeitet wird (bei einem Neubau: das hier entsteht). */
+        Building building() {
+            return new Building(this.type, this.origin, this.rotation, this.design, Optional.ofNullable(this.custom));
+        }
+
         /** Der Bauplan dieser Baustelle (ihr Entwurf oder der eigene Plan). */
         public Blueprint plan() {
             return this.custom != null ? io.github.sirschrolli.kingdomsatwar.architect.PlanLibrary.blueprint(this.custom)
@@ -174,15 +254,36 @@ public final class Town {
 
         public List<Blueprint.Step> steps() {
             if (this.steps == null) {
-                this.steps = this.plan().steps(this.origin, this.rotation);
+                List<Blueprint.Step> all = this.plan().steps(this.origin, this.rotation);
+                this.steps = switch (this.kind) {
+                    case BUILD -> all;
+                    // ausbessern: nur, was im Plan steht – nichts wegräumen, was der Spieler dazugestellt hat
+                    case REPAIR -> all.stream().filter(s -> !s.state().isAir()).toList();
+                    // abreißen: von oben nach unten, das Zuletztgebaute zuerst; der Boden bleibt
+                    case DEMOLISH, CLEAR -> {
+                        List<Blueprint.Step> down = new ArrayList<>(all.stream().filter(s -> !s.state().isAir() && !s.foundation()).toList());
+                        java.util.Collections.reverse(down);
+                        down.sort(java.util.Comparator.comparingInt((Blueprint.Step s) -> s.pos().getY()).reversed());
+                        yield down;
+                    }
+                };
             }
             return this.steps;
+        }
+
+        /** Ist an diesem Schritt noch etwas zu tun – beim Neubau, beim Ausbessern oder beim Abreißen? */
+        public boolean needsWork(net.minecraft.server.level.ServerLevel level, Blueprint.Step step) {
+            return switch (this.kind) {
+                case BUILD -> Blueprint.needsWork(level, step);
+                case REPAIR -> Upkeep.missing(level, step);
+                case DEMOLISH, CLEAR -> Upkeep.standing(level, step);
+            };
         }
 
         /** Wird diese Baustelle in Abschnitten gebaut? (Große eigene Pläne – siehe {@link SiteSections#FROM}.) */
         public boolean sectioned() {
             io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = this.info();
-            return info != null && SiteSections.large(info);
+            return info != null && this.kind == Kind.BUILD && SiteSections.large(info);
         }
 
         /** Die Bauabschnitte ({@code null}: gewöhnliche Baustelle oder Plan nicht ladbar). */
@@ -259,7 +360,7 @@ public final class Town {
 
         /** Was ein Schritt an Baustoff kostet (eigene Pläne nach den Regeln des Dragon Architect; {@code null}: nichts). */
         public static @Nullable Material cost(Project project, Blueprint.Step step) {
-            if (!project.type.costsMaterials()) {
+            if (!project.type.costsMaterials() || project.kind.tearsDown()) {
                 return null;
             }
             return project.custom != null && !step.foundation() ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.material(step.state())
@@ -268,7 +369,7 @@ public final class Town {
 
         /** Der kostbare Block, den ein Schritt eines eigenen Plans aus dem Lager braucht ({@code null}: keinen). */
         public static net.minecraft.world.item.@Nullable Item precious(Project project, Blueprint.Step step) {
-            return project.custom != null && !step.foundation() && !step.state().isAir()
+            return project.custom != null && !project.kind.tearsDown() && !step.foundation() && !step.state().isAir()
                     ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.precious(step.state(), true) : null;
         }
 
@@ -295,7 +396,7 @@ public final class Town {
             List<Blueprint.Step> steps = this.steps();
             for (int i = Math.max(0, this.progress); i < steps.size(); i++) {
                 Material m = cost(this, steps.get(i));
-                if (m != null && open(level, steps.get(i))) {
+                if (m != null && this.open(level, steps.get(i))) {
                     need[m.ordinal()]++;
                 }
             }
@@ -303,8 +404,8 @@ public final class Town {
         }
 
         /** Muss an diesem Schritt noch gebaut werden? (Ohne Welt oder ungeladen: ja.) */
-        private static boolean open(net.minecraft.server.level.@Nullable ServerLevel level, Blueprint.Step step) {
-            return level == null || !level.isLoaded(step.pos()) || Blueprint.needsWork(level, step);
+        private boolean open(net.minecraft.server.level.@Nullable ServerLevel level, Blueprint.Step step) {
+            return level == null || !level.isLoaded(step.pos()) || this.needsWork(level, step);
         }
 
         /** Welche kostbaren Blöcke der Rest des Baus noch braucht (nur eigene Pläne; Baustellen in Abschnitten geschätzt). */
@@ -329,7 +430,7 @@ public final class Town {
             List<Blueprint.Step> steps = this.steps();
             for (int i = Math.max(0, this.progress); i < steps.size(); i++) {
                 net.minecraft.world.item.Item item = precious(this, steps.get(i));
-                if (item != null && open(level, steps.get(i))) {
+                if (item != null && this.open(level, steps.get(i))) {
                     need.merge(item, 1, Integer::sum);
                 }
             }
@@ -406,7 +507,9 @@ public final class Town {
             Project.CODEC.listOf().optionalFieldOf("projects", List.of()).forGetter(t -> List.copyOf(t.projects)),
             CoRuler.CODEC.listOf().optionalFieldOf("co_rulers", List.of()).forGetter(t -> List.copyOf(t.coRulers)),
             // seit 1.0 Beta 15: wann die Siedlung zuletzt lief (Tageszeit-Uhr der Welt; 0: unbekannt, etwa aus älteren Versionen)
-            Codec.LONG.optionalFieldOf("last_active", 0L).forGetter(t -> t.lastActive)
+            Codec.LONG.optionalFieldOf("last_active", 0L).forGetter(t -> t.lastActive),
+            // seit 1.0 Beta 18: Zuzug, Werkzeug, Trauer (das sechzehnte und letzte Feld, das hier hineinpasst – mehr kommt in Life)
+            Life.CODEC.optionalFieldOf("life").forGetter(t -> Optional.of(t.life))
     ).apply(i, Town::new));
 
     /** So viele Baumeister mehr darf eine Siedlung anheuern, solange sie eine Großbaustelle hat. */
@@ -434,11 +537,13 @@ public final class Town {
      * {@code CatchUp} beim Zurückkommen die verpasste Arbeit nach. 0: unbekannt (dann wird nichts nachgeholt).
      */
     private long lastActive;
+    private final Life life;
 
     private Town(UUID id, UUID owner, String ownerName, String name, ResourceKey<Level> dimension, BlockPos banner, boolean hasBanner,
             long founded, boolean queen, boolean crowned, List<Resident> residents, List<Building> buildings, List<Project> projects,
-            List<CoRuler> coRulers, long lastActive) {
+            List<CoRuler> coRulers, long lastActive, Optional<Life> life) {
         this.lastActive = lastActive;
+        this.life = life.orElseGet(Life::new);
         this.id = id;
         this.owner = owner;
         this.ownerName = ownerName;
@@ -461,7 +566,12 @@ public final class Town {
 
     public static Town found(UUID owner, String ownerName, String name, ResourceKey<Level> dimension, BlockPos banner, long time) {
         return new Town(UUID.randomUUID(), owner, ownerName, name, dimension, banner, true, time, false, false, List.of(), List.of(), List.of(),
-                List.of(), 0L);
+                List.of(), 0L, Optional.empty());
+    }
+
+    /** Zuzug, Werkzeug, Trauer – was sich die Siedlung über ihr Leben merkt. */
+    public Life life() {
+        return this.life;
     }
 
     /** Wann die Siedlung zuletzt lief (Tageszeit-Uhr der Welt; 0: unbekannt). */
@@ -731,6 +841,52 @@ public final class Town {
 
     void addBuilding(Building building) {
         this.buildings.add(building);
+    }
+
+    /**
+     * Ein Gebäude gehört nicht mehr zur Siedlung (abgerissen oder zerstört): Wer dort sein Bett oder seine Arbeit hatte, verliert sie –
+     * {@link TownManager#assignHomes} verteilt dann neu.
+     */
+    void removeBuilding(Building building) {
+        if (!this.buildings.remove(building)) {
+            return;
+        }
+        java.util.Set<BlockPos> beds = new java.util.HashSet<>();
+        for (BlockPos bed : building.bedsLocal()) {
+            beds.add(building.world(bed));
+        }
+        for (Resident r : this.residents()) {
+            Resident updated = r;
+            if (r.bed().isPresent() && beds.contains(r.bed().get())) {
+                updated = updated.withBed(null);
+            }
+            if (r.work().isPresent() && r.work().get().equals(building.origin())) {
+                updated = updated.withWork(null);
+            }
+            if (updated != r) {
+                this.updateResident(updated);
+            }
+        }
+    }
+
+    /** Die Baustelle an dieser Stelle ({@code null}: keine). */
+    public @Nullable Project project(BlockPos origin) {
+        for (Project p : this.projects) {
+            if (p.origin.equals(origin)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** Zieht eine Baustelle vor: Sie kommt als Erste dran. */
+    boolean prefer(Project project) {
+        if (this.projects.indexOf(project) <= 0) {
+            return false;
+        }
+        this.projects.remove(project);
+        this.projects.addFirst(project);
+        return true;
     }
 
     public List<Project> projects() {

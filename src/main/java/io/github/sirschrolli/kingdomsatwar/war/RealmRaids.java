@@ -254,6 +254,24 @@ public final class RealmRaids {
         return null;
     }
 
+    /** Rückt gerade ein Heerhaufen auf diese Siedlung an und ist schon in Sichtweite (dann bringen sich die Bürger in Sicherheit)? */
+    public static boolean threatens(ServerLevel level, Town town) {
+        if (state(level).raids.isEmpty()) {
+            return false;
+        }
+        Raid raid = against(level, town);
+        if (raid == null || raid.phase != Phase.MARCH) {
+            return false;
+        }
+        double sight = town.radius() + 24.0;
+        for (RealmWarriorEntity warrior : present(level, raid)) {
+            if (warrior.distanceToSqr(Vec3.atCenterOf(town.banner())) < sight * sight) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static Feud feud(State state, Realm realm, UUID player, long now) {
         for (Feud feud : state.feuds) {
             if (feud.realm == realm && feud.player.equals(player)) {

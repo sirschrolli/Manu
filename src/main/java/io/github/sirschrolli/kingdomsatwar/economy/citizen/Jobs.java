@@ -8,6 +8,8 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownFood;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownLife;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
@@ -185,22 +187,32 @@ final class Jobs {
             }
             this.lookAt(chest);
             BlockEntity be = this.level().getBlockEntity(chest);
+            boolean stored = false;
             if (be instanceof Container container) {
                 SimpleContainer carried = this.citizen.carried();
                 for (int i = 0; i < carried.getContainerSize(); i++) {
                     ItemStack stack = carried.getItem(i);
                     if (!stack.isEmpty()) {
-                        carried.setItem(i, insert(container, stack));
+                        ItemStack rest = insert(container, stack);
+                        stored |= rest.getCount() < stack.getCount();
+                        carried.setItem(i, rest);
                     }
                 }
                 container.setChanged();
                 BlockState state = this.level().getBlockState(chest);
-                if (state.getBlock() instanceof ChestBlock) {
+                if (stored && state.getBlock() instanceof ChestBlock) {
                     this.level().blockEvent(chest, state.getBlock(), 1, 1);
                     this.level().playSound(null, chest, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5f, 1.0f);
                     this.level().scheduleTick(chest, state.getBlock(), 1);
                 }
-                this.citizen.swingArm();
+                if (stored) {
+                    this.citizen.swingArm();
+                }
+            }
+            // seit 1.0 Beta 18: Ist die Truhe voll (oder fort), bringt er den Rest gleich ins Lager
+            this.overflow = this.carriesAnything();
+            if (this.overflow) {
+                this.look = 0;
             }
             return true;
         }
@@ -218,33 +230,150 @@ final class Jobs {
          * baut bis zum Abend, alle anderen haben am Nachmittag Feierabend – {@link CitizenGoals#workUntil}).
          */
         static final long EVENING_BEFORE = 900;
+        /** So oft (Ticks) sieht er tagsüber nach, ob im Lager dringend gebraucht wird, was er hat … */
+        private static final int LOOK = 100;
+        /** … und so lange geht er danach erst wieder seiner Arbeit nach. */
+        private static final int HAUL_PAUSE = 600;
         private boolean collected;
         private @Nullable BlockPos store;
+        /** Seit 1.0 Beta 18: außer der Reihe unterwegs ins Lager. */
+        private boolean hauling;
+        /** Holt er bei diesem Gang alles aus seiner Truhe (abends) oder nur, was gebraucht wird? */
+        private boolean everything;
+        /** Die Truhe seiner Werkstatt ist voll: Was er trägt, muss gleich ins Lager. */
+        private boolean overflow;
+        /** Truhe und Lager sind voll: Er wartet, bis wieder Platz ist. */
+        private boolean stuffed;
+        private int look;
+
+        /**
+         * Fehlt im Lager gerade dringend etwas, das er liefern kann? Gibt zurück, ab wie vielen Einheiten sich der Weg lohnt (0: nein).
+         * Was genau hilft, sagt danach {@link #helps}.
+         */
+        int shortage(Town town) {
+            return 0;
+        }
+
+        /** So viele Einheiten dessen, was im Lager gerade dringend fehlt (Essen, Baustoffe der Baustelle), sind in diesem Stapel. */
+        int helps(ItemStack stack) {
+            return 0;
+        }
+
+        /** Hat er (bei sich oder in seiner Truhe) genug von dem, was im Lager dringend fehlt? */
+        private boolean urgent(Town town) {
+            int enough = this.shortage(town);
+            if (enough <= 0) {
+                return false;
+            }
+            int units = 0;
+            SimpleContainer carried = this.citizen.carried();
+            for (int i = 0; i < carried.getContainerSize(); i++) {
+                units += this.helps(carried.getItem(i));
+            }
+            Town.Building work = this.workplace();
+            BlockPos chestLocal = work == null ? null : work.plan().chest();
+            if (work != null && chestLocal != null && this.level().getBlockEntity(work.world(chestLocal)) instanceof Container chest) {
+                for (int i = 0; i < chest.getContainerSize(); i++) {
+                    units += this.helps(chest.getItem(i));
+                }
+            }
+            return units >= enough;
+        }
+
+        /**
+         * Truhe und Lager sind voll (seit 1.0 Beta 18): Er wartet – das Stadtfenster sagt, warum – und sieht alle zehn Sekunden nach, ob
+         * wieder Platz ist. {@code true}, solange er wartet.
+         */
+        boolean stuffed() {
+            if (!this.stuffed) {
+                return false;
+            }
+            this.citizen.setWorking(false);
+            this.citizen.setIdle(Idle.FULL);
+            if (--this.look > 0) {
+                return true;
+            }
+            this.look = 200;
+            Town town = this.town();
+            ItemStack first = ItemStack.EMPTY;
+            SimpleContainer carried = this.citizen.carried();
+            for (int i = 0; i < carried.getContainerSize() && first.isEmpty(); i++) {
+                first = carried.getItem(i);
+            }
+            if (town == null || first.isEmpty() || TownStorage.hasRoom(this.level(), town, first)) {
+                this.stuffed = false;
+                this.look = 0;
+                this.citizen.setIdle(Idle.NONE);
+                return false;
+            }
+            // vielleicht hat inzwischen jemand seine Truhe geleert
+            Town.Building work = this.workplace();
+            BlockPos chestLocal = work == null ? null : work.plan().chest();
+            if (work != null && chestLocal != null && this.level().getBlockEntity(work.world(chestLocal)) instanceof Container chest) {
+                for (int i = 0; i < chest.getContainerSize(); i++) {
+                    if (chest.getItem(i).isEmpty()) {
+                        this.stuffed = false;
+                        this.overflow = false;
+                        this.citizen.setIdle(Idle.NONE);
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        /** Dieser Gang ins Lager ist erledigt. */
+        private void hauled(long day) {
+            if (this.everything) {
+                this.citizen.setDeliveredDay(day);
+            }
+            this.stuffed = this.overflow && this.carriesAnything();
+            this.overflow = false;
+            this.collected = false;
+            this.hauling = false;
+            this.store = null;
+            this.look = this.stuffed ? 200 : HAUL_PAUSE;
+        }
 
         /**
          * Abends bringt der Bürger alles Gesammelte ins Lager der Siedlung: erst holt er, was in der Truhe seiner Werkstatt
          * liegt, dann trägt er es mit dem, was er ohnehin bei sich hat, zum nächsten Behälter des Lagers. Einmal am Tag;
-         * {@code true}, solange er damit beschäftigt ist. Ohne Lager bleibt alles in der Werkstatt.
+         * {@code true}, solange er damit beschäftigt ist. Ohne Lager bleibt alles in der Werkstatt. Seit 1.0 Beta 18 geht er auch
+         * tagsüber, wenn dort dringend fehlt, was er hat ({@link #helps}: Essen für Hungrige, Baustoffe für die Baustelle, die sonst
+         * wartet) – oder wenn seine Truhe voll ist.
          */
         boolean evening() {
             long day = Math.floorDiv(this.level().getOverworldClockTime(), 24000L);
-            if (CitizenGoals.time(this.citizen) < CitizenGoals.workUntil(this.citizen) - EVENING_BEFORE || this.citizen.deliveredDay() == day) {
-                return false;
-            }
             Town town = this.town();
             if (town == null) {
                 return false;
             }
-            // einmal am Abend nachsehen, ob es ein Lager gibt (und wo es am nächsten ist)
+            boolean due = CitizenGoals.time(this.citizen) >= CitizenGoals.workUntil(this.citizen) - EVENING_BEFORE
+                    && this.citizen.deliveredDay() != day;
+            if (!due && !this.hauling) {
+                if (--this.look > 0) {
+                    return false;
+                }
+                this.look = LOOK;
+                if (!this.overflow && !this.urgent(town)) {
+                    return false;
+                }
+                this.hauling = true;
+                this.everything = false;
+                this.collected = this.overflow; // die Truhe ist ja voll: nur, was er bei sich hat
+            }
+            // nachsehen, ob es ein Lager gibt (und wo es am nächsten ist)
             if (this.store == null) {
                 this.store = TownStorage.nearest(this.level(), town, this.citizen.blockPosition());
                 if (this.store == null) {
-                    this.citizen.setDeliveredDay(day);
+                    this.everything = due;
+                    this.hauled(day);
                     return false;
                 }
             }
             this.citizen.setWorking(false);
             if (!this.collected) {
+                this.everything = due;
                 Town.Building work = this.workplace();
                 BlockPos chestLocal = work == null ? null : work.plan().chest();
                 if (work == null || chestLocal == null) {
@@ -260,7 +389,7 @@ final class Jobs {
                     SimpleContainer carried = this.citizen.carried();
                     for (int i = 0; i < container.getContainerSize(); i++) {
                         ItemStack stack = container.getItem(i);
-                        if (!stack.isEmpty() && carried.canAddItem(stack)) {
+                        if (!stack.isEmpty() && (this.everything || this.helps(stack) > 0) && carried.canAddItem(stack)) {
                             ItemStack rest = carried.addItem(stack.copy());
                             container.setItem(i, rest);
                         }
@@ -274,9 +403,7 @@ final class Jobs {
             }
             BlockPos store = this.store;
             if (!this.carriesAnything()) {
-                this.collected = false;
-                this.store = null;
-                this.citizen.setDeliveredDay(day);
+                this.hauled(day);
                 return false;
             }
             if (!this.walkTo(store, 2.4, 0.75)) {
@@ -292,9 +419,7 @@ final class Jobs {
             }
             openLid(this.level(), store);
             this.citizen.swingArm();
-            this.collected = false;
-            this.store = null;
-            this.citizen.setDeliveredDay(day);
+            this.hauled(day);
             return false;
         }
     }
@@ -449,12 +574,124 @@ final class Jobs {
 
         @Override
         boolean canStart() {
-            return this.project() != null;
+            return this.project() != null || this.leftovers();
         }
 
         @Override
         boolean running() {
-            return this.project() != null;
+            return this.project() != null || this.leftovers();
+        }
+
+        // ------------------------------------------------------------------ Übriges zurückbringen, abreißen (seit 1.0 Beta 18)
+
+        /** Vorher (Alter in Ticks) braucht er mit dem, was übrig ist, nicht wieder zum Lager zu gehen (es war voll oder es gibt keins). */
+        private int bringAgain;
+
+        /** Ist keine Baustelle mehr da, er trägt aber noch Baustoffe bei sich? */
+        private boolean leftovers() {
+            if (this.citizen.tickCount < this.bringAgain) {
+                return false;
+            }
+            for (Material m : Material.values()) {
+                if (this.citizen.stock(m) > 0) {
+                    return true;
+                }
+            }
+            return this.carriesAnything();
+        }
+
+        /** Die Arbeit ist getan: Was er an Baustoffen noch bei sich trägt, bringt er ins Lager zurück (vorher behielt er es für immer). */
+        private void bringBack(Town town) {
+            this.citizen.setWorking(false);
+            this.citizen.clearLacking();
+            BlockPos store = TownStorage.nearest(this.level(), town, this.feet());
+            if (store == null) {
+                this.bringAgain = this.citizen.tickCount + 1200;
+                return;
+            }
+            if (!this.walkTo(store, 2.6, 0.75)) {
+                return;
+            }
+            this.lookAt(store);
+            this.returnCarried(town);
+            for (Material m : Material.values()) {
+                while (this.citizen.stock(m) > 0) {
+                    int n = Math.min(64, this.citizen.stock(m));
+                    ItemStack rest = TownStorage.store(this.level(), town, io.github.sirschrolli.kingdomsatwar.economy.town.Upkeep.asItem(m, n), store);
+                    this.citizen.addStock(m, rest.getCount() - n);
+                    if (!rest.isEmpty()) {
+                        break; // voll
+                    }
+                }
+            }
+            openLid(this.level(), store);
+            this.citizen.swingArm();
+            this.bringAgain = this.citizen.tickCount + 1200;
+        }
+
+        /** So viele Blöcke reißt er auf einmal ab … */
+        static final int TEAR = 5;
+        /** … und so lange (Ticks) holt er danach Luft. */
+        static final int TEAR_PAUSE = 6;
+        /** Abgerissene Blöcke je Baustoff – jeder zweite lässt sich wiederverwenden. */
+        private final int[] torn = new int[Material.values().length];
+
+        /**
+         * Ein Gebäude abreißen (oder einen abgebrochenen Bau wegräumen): Er stellt sich vor die Tür und trägt es von oben nach unten ab –
+         * viel schneller, als es gebaut wurde. Die Hälfte der Baustoffe hebt er auf.
+         */
+        private void tearDown(Town town, Town.Project project) {
+            Town.Work work = this.work(project);
+            if (work == null) {
+                return;
+            }
+            if (this.onScaffold(this.feet())) {
+                this.startClimbDown(this.feet(), Integer.MAX_VALUE);
+                return;
+            }
+            if (this.cooldown > 0) {
+                this.cooldown--;
+                return;
+            }
+            List<Blueprint.Step> steps = work.steps();
+            int skipped = 0;
+            while (work.progress() < steps.size() && skipped++ < 256 && !project.needsWork(this.level(), steps.get(work.progress()))) {
+                work.advance();
+            }
+            if (work.progress() >= steps.size()) {
+                this.citizen.setWorking(false);
+                TownManager.completeProject(this.level(), town, project);
+                this.work = null;
+                this.mapped = null;
+                this.place = null;
+                this.goingTo = null;
+                return;
+            }
+            BlockPos at = steps.get(work.progress()).pos();
+            BlockPos door = this.entrance(project);
+            if (this.citizen.distanceToSqr(Vec3.atBottomCenterOf(door)) > 2.5 * 2.5) {
+                this.citizen.setWorking(false);
+                this.go(door);
+                return;
+            }
+            this.goingTo = null;
+            this.citizen.getNavigation().stop();
+            this.citizen.setWorking(true);
+            this.lookAt(at);
+            int done = 0;
+            for (int looked = 0; work.progress() < steps.size() && done < TEAR && looked < 256; looked++) {
+                Blueprint.Step step = steps.get(work.progress());
+                if (project.needsWork(this.level(), step)) {
+                    Material m = io.github.sirschrolli.kingdomsatwar.economy.town.Upkeep.tear(this.level(), town, project, step, done == 0);
+                    if (m != null && ++this.torn[m.ordinal()] % 2 == 0) {
+                        this.citizen.addStock(m, 1);
+                    }
+                    done++;
+                }
+                work.advance();
+            }
+            this.citizen.swingArm();
+            this.cooldown = TURBO ? 0 : TEAR_PAUSE;
         }
 
         // ------------------------------------------------------------------ Ablauf
@@ -482,12 +719,20 @@ final class Jobs {
         void tick() {
             Town town = this.town();
             Town.Project project = this.project();
-            if (town == null || project == null) {
+            if (town == null) {
                 return;
             }
             if (this.climbing) {
                 this.spent[3]++;
                 this.climb();
+                return;
+            }
+            if (project == null) {
+                this.bringBack(town);
+                return;
+            }
+            if (project.kind().tearsDown()) {
+                this.tearDown(town, project);
                 return;
             }
             Town.Work work = this.work(project);
@@ -828,8 +1073,18 @@ final class Jobs {
                     }
                 }
             }
+            // was er bei sich trägt und hier nicht braucht (Reste der letzten Baustelle), legt er zurück – sonst war sein Beutel irgendwann
+            // voll, und er wartete für immer auf Blöcke, die im Lager lagen (seit 1.0 Beta 18)
+            Map<net.minecraft.world.item.Item, Integer> wanted = this.demandPrecious(project, work, precious);
+            SimpleContainer bag = this.citizen.carried();
+            for (int i = 0; i < bag.getContainerSize(); i++) {
+                ItemStack stack = bag.getItem(i);
+                if (!stack.isEmpty() && !wanted.containsKey(stack.getItem())) {
+                    bag.setItem(i, TownStorage.store(this.level(), town, stack, store));
+                }
+            }
             // kostbare Blöcke: so viele, wie die nächsten Schritte brauchen (soweit er sie tragen kann)
-            for (Map.Entry<net.minecraft.world.item.Item, Integer> e : this.demandPrecious(project, work, precious).entrySet()) {
+            for (Map.Entry<net.minecraft.world.item.Item, Integer> e : wanted.entrySet()) {
                 int missing = e.getValue() - carried(this.citizen, e.getKey());
                 if (missing > 0) {
                     ItemStack taken = TownStorage.takeItem(this.level(), town, e.getKey(), missing);
@@ -857,6 +1112,7 @@ final class Jobs {
                 project.waitingItem = null;
                 this.goingTo = null;
                 this.citizen.clearLacking();
+                this.citizen.setIdle(Idle.NONE);
             }
         }
 
@@ -885,6 +1141,7 @@ final class Jobs {
         /** Ein kostbarer Block fehlt: warten, über dem Kopf zeigen, welcher, und (einmal) Bescheid sagen. */
         private void waitForPrecious(Town town, Town.Project project, net.minecraft.world.item.Item item, boolean storage) {
             this.citizen.getNavigation().stop();
+            this.citizen.setIdle(Idle.MATERIAL);
             this.citizen.showLacking(new ItemStack(item));
             if (project.waitingItem != item) {
                 project.waitingItem = item;
@@ -897,13 +1154,12 @@ final class Jobs {
          * fehlt („40 Holz, 12 Stein und 3× Glas“), damit er alles auf einmal bringen kann.
          */
         private void tellOwner(Town town, Town.Project project, net.minecraft.network.chat.Component fallback, boolean storage) {
-            net.minecraft.server.level.ServerPlayer owner = this.level().getServer().getPlayerList().getPlayer(town.owner());
-            if (owner == null) {
+            if (TownManager.rulers(this.level().getServer(), town).isEmpty()) {
                 return;
             }
             io.github.sirschrolli.kingdomsatwar.economy.town.TownView.Lack lack = io.github.sirschrolli.kingdomsatwar.economy.town.TownView.lack(
                     this.level(), town, project);
-            owner.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+            TownManager.tell(this.level(), town, net.minecraft.network.chat.Component.translatable(
                     storage ? "message.kingdomsatwar.town.waiting" : "message.kingdomsatwar.town.no_storage",
                     TownManager.name(project), lack.any() ? lack.describe() : fallback).withStyle(net.minecraft.ChatFormatting.GOLD));
         }
@@ -934,6 +1190,7 @@ final class Jobs {
         /** Der Baustoff fehlt: warten, über dem Kopf zeigen, welcher, und (einmal) Bescheid sagen. */
         private void waitFor(Town town, Town.Project project, Material need, boolean storage) {
             this.citizen.getNavigation().stop();
+            this.citizen.setIdle(Idle.MATERIAL);
             this.citizen.showLacking(need.icon());
             if (project.waiting != need) {
                 project.waiting = need;
@@ -1020,6 +1277,7 @@ final class Jobs {
                         project.type.id(), this.statTeleports, this.statClimbs, this.statRaises, this.statForced);
             }
             this.statTeleports = this.statClimbs = this.statRaises = this.statForced = 0;
+            this.returnCarried(town); // kostbare Blöcke, die übrig sind (seit 1.0 Beta 18 auch bei gewöhnlichen Baustellen)
             TownManager.completeProject(this.level(), town, project);
             if (inside) {
                 // aus dem fertigen Haus hinaus (oder vom Dach herunter)
@@ -1099,8 +1357,12 @@ final class Jobs {
             return !shape.isEmpty() && shape.max(net.minecraft.core.Direction.Axis.Y) > 0.25;
         }
 
-        /** Wie {@link Blueprint#needsWork}, nur gilt das eigene Gerüst nicht als „im Weg“. */
+        /** Wie {@link Blueprint#needsWork}, nur gilt das eigene Gerüst nicht als „im Weg“ – beim Ausbessern nur, was fehlt. */
         private boolean needsWork(Blueprint.Step step) {
+            Town.Work work = this.work;
+            if (work != null && work.project.kind() != Town.Kind.BUILD) {
+                return work.project.needsWork(this.level(), step);
+            }
             if (!step.foundation() && step.state().isAir() && this.level().getBlockState(step.pos()).is(ModBlocks.BUILDER_SCAFFOLD.get())) {
                 return false;
             }
@@ -1566,9 +1828,21 @@ final class Jobs {
             return this.workplace() != null;
         }
 
+        /** Reicht das Essen im Lager keinen Tag mehr, bringt der Bauer die Ernte sofort hin. */
+        @Override
+        int shortage(Town town) {
+            int meal = TownLife.meal(town);
+            return TownFood.pantry(this.level(), town) < meal * TownLife.eaters(this.level(), town) ? meal : 0;
+        }
+
+        @Override
+        int helps(ItemStack stack) {
+            return TownFood.nutrition(stack) * stack.getCount();
+        }
+
         @Override
         void tick() {
-            if (this.evening()) {
+            if (this.stuffed() || this.evening()) {
                 return;
             }
             if (this.loaded(24) || (this.carriesAnything() && CitizenGoals.time(this.citizen) > CitizenGoals.workUntil(this.citizen) - 500)) {
@@ -1713,9 +1987,23 @@ final class Jobs {
         private @Nullable Block sapling;
         private int chop;
         private int searchCooldown;
+        /** Ohne Baum in der Nähe: der Setzling, den er pflegt, oder die Stelle, an der er einen pflanzt (seit 1.0 Beta 18). */
+        private @Nullable BlockPos sprout;
+        private int tend;
 
         LumberjackJob(CitizenEntity citizen) {
             super(citizen);
+        }
+
+        /** Fehlt der Baustelle Holz, bringt er es gleich hin statt erst am Abend. */
+        @Override
+        int shortage(Town town) {
+            return Math.min(16, TownLife.needs(this.level(), town)[Material.WOOD.ordinal()]);
+        }
+
+        @Override
+        int helps(ItemStack stack) {
+            return Material.WOOD.units(stack) * stack.getCount();
         }
 
         @Override
@@ -1730,7 +2018,7 @@ final class Jobs {
 
         @Override
         void tick() {
-            if (this.logs.isEmpty() && this.evening()) {
+            if (this.stuffed() || this.logs.isEmpty() && this.evening()) {
                 return;
             }
             if (this.loaded(32) || (this.logs.isEmpty() && this.carriesAnything()
@@ -1749,9 +2037,14 @@ final class Jobs {
                 if (--this.searchCooldown <= 0) {
                     this.searchCooldown = 100;
                     this.findTree();
+                    if (!this.logs.isEmpty()) {
+                        this.citizen.setIdle(Idle.NONE);
+                        this.sprout = null;
+                    }
                 }
                 if (this.logs.isEmpty()) {
                     this.citizen.setWorking(false);
+                    this.nurse();
                     return;
                 }
             }
@@ -1856,6 +2149,117 @@ final class Jobs {
             this.logs.addAll(found);
             this.base = best;
             this.sapling = saplingFor(level.getBlockState(best).getBlock());
+        }
+
+        /** So viele Setzlinge zieht er höchstens zugleich hoch, wenn kein Baum mehr in der Nähe steht. */
+        private static final int NURSERY = 5;
+
+        /**
+         * Kein Baum in der Nähe (seit 1.0 Beta 18 – vorher stand er dann einfach herum): Er pflegt die Setzlinge rund um seine Hütte, damit
+         * sie schneller wachsen, und pflanzt neue, solange es wenige sind. So kommt das Holz auch dort wieder in Gang, wo alles
+         * abgeholzt ist.
+         */
+        private void nurse() {
+            Town.Building hut = this.workplace();
+            Town town = this.town();
+            if (hut == null || town == null) {
+                return;
+            }
+            this.citizen.setIdle(Idle.NO_TREE);
+            ServerLevel level = this.level();
+            RandomSource random = this.citizen.getRandom();
+            if (this.sprout == null) {
+                if (--this.tend > 0) {
+                    return;
+                }
+                this.tend = 100;
+                List<BlockPos> saplings = this.saplings(hut, town);
+                this.sprout = saplings.size() < NURSERY && random.nextInt(2) == 0 ? this.clearing(hut, town) : null;
+                if (this.sprout == null && !saplings.isEmpty()) {
+                    this.sprout = saplings.get(random.nextInt(saplings.size()));
+                }
+                if (this.sprout == null) {
+                    return;
+                }
+                this.tend = 0;
+            }
+            if (!this.walkTo(this.sprout, 2.2, 0.65)) {
+                return;
+            }
+            this.lookAt(this.sprout);
+            if (++this.tend % 60 != 0) {
+                return;
+            }
+            this.citizen.swingArm();
+            BlockState state = level.getBlockState(this.sprout);
+            if (state.getBlock() instanceof net.minecraft.world.level.block.SaplingBlock) {
+                state.randomTick(level, this.sprout, random);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.sprout.getX() + 0.5, this.sprout.getY() + 0.5, this.sprout.getZ() + 0.5,
+                        3, 0.25, 0.25, 0.25, 0.0);
+            } else if (state.isAir() && level.getBlockState(this.sprout.below()).is(BlockTags.DIRT)) {
+                Block young = this.sapling != null ? this.sapling
+                        : level.getBiome(this.sprout).value().getBaseTemperature() < 0.35f ? Blocks.SPRUCE_SAPLING : Blocks.OAK_SAPLING;
+                level.setBlock(this.sprout, young.defaultBlockState(), Block.UPDATE_ALL);
+                level.playSound(null, this.sprout, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.8f, 1.0f);
+                this.sprout = null;
+                return;
+            }
+            // nach einer Weile der nächste
+            if (!(level.getBlockState(this.sprout).getBlock() instanceof net.minecraft.world.level.block.SaplingBlock) || this.tend >= 600) {
+                this.sprout = null;
+                this.tend = 0;
+                this.searchCooldown = 0; // vielleicht ist er gerade zum Baum geworden
+            }
+        }
+
+        /** Die Setzlinge im Umkreis der Hütte (nie auf dem Grund anderer Häuser). */
+        private List<BlockPos> saplings(Town.Building hut, Town town) {
+            List<BlockPos> found = new ArrayList<>();
+            ServerLevel level = this.level();
+            BlockPos center = hut.origin();
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (int dx = -24; dx <= 24; dx++) {
+                for (int dz = -24; dz <= 24; dz++) {
+                    int x = center.getX() + dx;
+                    int z = center.getZ() + dz;
+                    p.set(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                    if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.SaplingBlock
+                            && (hut.bounds().inflatedBy(1).isInside(p) || !insideBuilding(town, p))) {
+                        found.add(p.immutable());
+                    }
+                }
+            }
+            return found;
+        }
+
+        /** Eine freie Stelle auf Erde, sechs bis sechzehn Blöcke von der Hütte, mit Platz für einen Baum ({@code null}: keine gefunden). */
+        private @Nullable BlockPos clearing(Town.Building hut, Town town) {
+            ServerLevel level = this.level();
+            RandomSource random = this.citizen.getRandom();
+            for (int attempt = 0; attempt < 24; attempt++) {
+                double angle = random.nextDouble() * Math.PI * 2.0;
+                double r = 6.0 + random.nextDouble() * 10.0;
+                int x = hut.origin().getX() + (int) Math.round(Math.cos(angle) * r);
+                int z = hut.origin().getZ() + (int) Math.round(Math.sin(angle) * r);
+                BlockPos pos = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.below()).is(BlockTags.DIRT) || insideBuilding(town, pos)
+                        || Math.abs(pos.getY() - hut.origin().getY()) > 8) {
+                    continue;
+                }
+                // Abstand zu anderen Setzlingen, Stämmen, Mauern und Zäunen
+                boolean room = true;
+                for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 4, 2))) {
+                    BlockState state = level.getBlockState(near);
+                    if (state.getBlock() instanceof net.minecraft.world.level.block.SaplingBlock || !state.getCollisionShape(level, near).isEmpty()) {
+                        room = false;
+                        break;
+                    }
+                }
+                if (room) {
+                    return pos;
+                }
+            }
+            return null;
         }
 
         private void replant() {
@@ -1983,13 +2387,17 @@ final class Jobs {
             BlockPos entry = mine.world(plan.anchor("shaft_entry", new BlockPos(0, 1, 2)));
             BlockPos spot = plan.workSpot() != null ? mine.world(plan.workSpot()) : bottom;
             boolean endOfDay = CitizenGoals.time(this.citizen) > CitizenGoals.workUntil(this.citizen) - 1000;
-            // oben angekommen: abends alles ins Lager
-            if ((this.phase == Phase.TO_SHAFT || this.phase == Phase.DELIVER && !this.carriesAnything()) && endOfDay && this.evening()) {
+            // oben angekommen: abends alles ins Lager – tagsüber nur, was dort dringend fehlt oder nicht mehr in die Truhe passt
+            if (this.stuffed() || (this.phase == Phase.TO_SHAFT || this.phase == Phase.DELIVER && !this.carriesAnything()) && this.evening()) {
                 return;
             }
             switch (this.phase) {
                 case TO_SHAFT -> {
                     this.citizen.setWorking(false);
+                    if (endOfDay) {
+                        this.phase = Phase.DELIVER; // so kurz vor dem Feierabend steigt er nicht noch einmal hinab
+                        return;
+                    }
                     if (this.walkTo(entry, 1.2, 0.8)) {
                         this.phase = Phase.DOWN;
                     }
@@ -2017,7 +2425,8 @@ final class Jobs {
                     }
                     if (this.dig >= 110) {
                         this.dig = 0;
-                        this.carry(ore(this.citizen.getRandom()));
+                        Town town = this.town();
+                        this.carry(find(this.citizen.getRandom(), town == null ? NOTHING : TownLife.needs(this.level(), town)));
                     }
                 }
                 case UP -> {
@@ -2033,8 +2442,10 @@ final class Jobs {
                     }
                 }
                 case DELIVER -> {
+                    this.citizen.setWorking(false);
                     if (this.deliver()) {
-                        this.phase = endOfDay ? Phase.DELIVER : Phase.TO_SHAFT;
+                        // (was nicht in die Truhe passt, bringt er vor dem nächsten Abstieg ins Lager)
+                        this.phase = endOfDay && !this.carriesAnything() ? Phase.DELIVER : Phase.TO_SHAFT;
                     }
                 }
             }
@@ -2064,6 +2475,36 @@ final class Jobs {
 
         private Direction facingWall(Town.Building mine) {
             return mine.rotation().rotate(Direction.NORTH);
+        }
+
+        private static final int[] NOTHING = new int[Material.values().length];
+
+        /** Fehlt der Baustelle Stein oder Metall, bringt er es gleich hin statt erst am Abend. */
+        @Override
+        int shortage(Town town) {
+            this.needs = TownLife.needs(this.level(), town);
+            return Math.min(8, this.needs[Material.STONE.ordinal()] + this.needs[Material.METAL.ordinal()]);
+        }
+
+        private int[] needs = NOTHING;
+
+        @Override
+        int helps(ItemStack stack) {
+            Material material = Material.of(stack);
+            return material == null || material == Material.WOOD || this.needs[material.ordinal()] <= 0 ? 0 : material.units(stack) * stack.getCount();
+        }
+
+        /**
+         * Was er findet – wartet eine Baustelle auf Stein oder Metall ({@code needs}), schlägt er in zwei von fünf Fällen gezielt danach
+         * (seit 1.0 Beta 18; vorher war es reiner Zufall, ob je genug Eisen für den Bau zusammenkam).
+         */
+        static ItemStack find(RandomSource random, int[] needs) {
+            boolean stone = needs[Material.STONE.ordinal()] > 0;
+            boolean metal = needs[Material.METAL.ordinal()] > 0;
+            if ((stone || metal) && random.nextInt(5) < 2) {
+                return metal && (!stone || random.nextBoolean()) ? new ItemStack(Items.RAW_IRON) : new ItemStack(Items.COBBLESTONE, 3 + random.nextInt(3));
+            }
+            return ore(random);
         }
 
         /** Was der Bergmann aus der Erzwand schlägt. */
@@ -2101,11 +2542,59 @@ final class Jobs {
      * geht zwischen Theke und Tischen.
      */
     static final class ShopJob extends Job {
+        /** So viele Ticks am Amboss braucht der Schmied, um ein Stück Erz zu schmelzen. */
+        static final int SMELT = 160;
+        /** So viele Stücke schmilzt er mit einer Kohle. */
+        private static final int PER_COAL = 8;
         private int work;
+        /** Glut in der Esse: für so viele Stücke reicht die letzte Kohle noch. */
+        private int glow;
 
         ShopJob(CitizenEntity citizen) {
             super(citizen);
         }
+
+        /**
+         * Seit 1.0 Beta 18 hat die ganze Siedlung etwas vom Schmied: Morgens macht er aus Eisen im Lager gutes Werkzeug für alle, die
+         * welches brauchen ({@link TownLife#toolIron}; sie arbeiten dann den Tag über schneller). Danach schmilzt er das rohe Eisen,
+         * Kupfer und Gold, das der Bergmann ins Lager bringt, zu Barren – eine Kohle für acht Stück.
+         */
+        private void forge(Town town) {
+            ServerLevel level = this.level();
+            if (!TownLife.tooled(level, town) && TownLife.makeTools(level, town)) {
+                level.playSound(null, this.citizen.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8f, 1.0f);
+                return;
+            }
+            for (net.minecraft.world.item.Item[] melt : MELTS) {
+                if (TownStorage.count(level, town, melt[0]) <= 0) {
+                    continue;
+                }
+                if (this.glow <= 0) {
+                    if (TownStorage.takeItem(level, town, Items.COAL, 1).isEmpty() && TownStorage.takeItem(level, town, Items.CHARCOAL, 1).isEmpty()) {
+                        return; // keine Kohle
+                    }
+                    this.glow = PER_COAL;
+                }
+                ItemStack raw = TownStorage.takeItem(level, town, melt[0], 1);
+                if (raw.isEmpty()) {
+                    continue;
+                }
+                this.glow--;
+                ItemStack rest = TownStorage.store(level, town, new ItemStack(melt[1]), this.citizen.blockPosition());
+                if (!rest.isEmpty()) {
+                    TownStorage.store(level, town, raw, this.citizen.blockPosition()); // kein Platz für den Barren: lieber roh lassen
+                    return;
+                }
+                level.sendParticles(ParticleTypes.FLAME, this.citizen.getX(), this.citizen.getY() + 1.1, this.citizen.getZ(), 6, 0.3, 0.2, 0.3, 0.01);
+                level.playSound(null, this.citizen.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25f, 1.6f);
+                return;
+            }
+        }
+
+        /** Was der Schmied schmilzt und was daraus wird, das Wichtigste zuerst. */
+        private static final net.minecraft.world.item.Item[][] MELTS = {
+            {Items.RAW_IRON, Items.IRON_INGOT}, {Items.RAW_COPPER, Items.COPPER_INGOT}, {Items.RAW_GOLD, Items.GOLD_INGOT}
+        };
 
         private @Nullable BlockPos spot() {
             Town.Building shop = this.workplace();
@@ -2155,6 +2644,9 @@ final class Jobs {
                 BlockPos anvil = shop.world(shop.plan().anchor("anvil", new BlockPos(0, 1, -2)));
                 this.citizen.setWorking(true);
                 this.lookAt(anvil);
+                if (this.work % SMELT == 0 && this.town() instanceof Town town) {
+                    this.forge(town);
+                }
                 if (this.work % 20 == 0) {
                     this.citizen.swingArm();
                     this.level().playSound(null, anvil, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.35f, 1.1f + this.citizen.getRandom().nextFloat() * 0.2f);

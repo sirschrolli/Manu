@@ -91,6 +91,11 @@ public final class TownFood {
 
     /** Für wie viele Tage das Essen im Lager die Bürger satt macht. */
     public static int days(int pantry, int eaters) {
-        return eaters <= 0 ? 0 : pantry / (MEAL * eaters);
+        return days(pantry, eaters, MEAL);
+    }
+
+    /** Wie oben, wenn eine Mahlzeit {@code meal} Nährwert braucht (kocht der Wirt, reicht das Essen länger – {@link TownLife#meal}). */
+    public static int days(int pantry, int eaters, int meal) {
+        return eaters <= 0 ? 0 : pantry / (Math.max(1, meal) * eaters);
     }
 }

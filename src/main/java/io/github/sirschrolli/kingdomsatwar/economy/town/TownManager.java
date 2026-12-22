@@ -22,6 +22,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -35,6 +36,8 @@ import org.jspecify.annotations.Nullable;
 public final class TownManager {
     /** Wie weit Siedlungen verschiedener Spieler mindestens auseinanderliegen (zusätzlich zum Radius). */
     public static final int TOWN_SPACING = 48;
+    /** So viele Baustellen (auch Reparaturen und Abrisse) darf eine Siedlung zugleich haben. */
+    public static final int MAX_PROJECTS = 3;
 
     private TownManager() {}
 
@@ -90,12 +93,32 @@ public final class TownManager {
         if (town != null) {
             town.removeBanner();
             towns.save(level.getServer());
-            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(town.owner());
-            if (owner != null) {
-                owner.sendSystemMessage(Component.translatable("message.kingdomsatwar.town.banner_removed", Component.literal(town.name()))
-                        .withStyle(ChatFormatting.GOLD));
+            tell(level, town, Component.translatable("message.kingdomsatwar.town.banner_removed", Component.literal(town.name()))
+                    .withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /** Sagt allen, die die Siedlung regieren und gerade da sind, etwas: dem Herrn und (seit 1.0 Beta 18) auch seinen Mitregenten. */
+    public static void tell(ServerLevel level, Town town, Component message) {
+        for (ServerPlayer ruler : rulers(level.getServer(), town)) {
+            ruler.sendSystemMessage(message);
+        }
+    }
+
+    /** Der Herr und die Mitregenten einer Siedlung, die gerade im Spiel sind. */
+    public static List<ServerPlayer> rulers(MinecraftServer server, Town town) {
+        List<ServerPlayer> rulers = new ArrayList<>();
+        ServerPlayer owner = server.getPlayerList().getPlayer(town.owner());
+        if (owner != null) {
+            rulers.add(owner);
+        }
+        for (Town.CoRuler ruler : town.coRulers()) {
+            ServerPlayer player = server.getPlayerList().getPlayer(ruler.id());
+            if (player != null) {
+                rulers.add(player);
             }
         }
+        return rulers;
     }
 
     public static void rename(ServerPlayer player, Town town, String name) {
@@ -281,11 +304,86 @@ public final class TownManager {
         town.removeResident(entity);
         ServerLevel level = player.level().getServer().getLevel(town.dimension());
         if (level != null && level.getEntity(entity) instanceof CitizenEntity citizen) {
-            level.sendParticles(ParticleTypes.POOF, citizen.getX(), citizen.getY() + 1.0, citizen.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
-            citizen.assign(town.id(), null, null);
-            citizen.discard();
+            farewell(level, town, citizen);
+        } else {
+            town.life().dismissed.add(entity); // gerade nicht geladen: Er geht, sobald er wieder da ist (siehe settleIn)
+        }
+        if (level != null) {
+            assignHomes(level, town);   // sein Bett und seine Werkstatt sind wieder frei
         }
         Towns.of(player.level().getServer()).save(player.level().getServer());
+    }
+
+    /** Ein entlassener Bürger geht: Was er bei sich trägt, bringt er vorher ins Lager (seit 1.0 Beta 18 – vorher war es verloren). */
+    public static void farewell(ServerLevel level, Town town, CitizenEntity citizen) {
+        handOver(level, town, citizen);
+        level.sendParticles(ParticleTypes.POOF, citizen.getX(), citizen.getY() + 1.0, citizen.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
+        citizen.assign(town.id(), null, null);
+        citizen.discard();
+    }
+
+    /**
+     * Ein Bürger sieht nach, was die Siedlung über ihn aufgeschrieben hat (alle paar Sekunden, seit 1.0 Beta 18): Hat er inzwischen ein
+     * anderes Bett oder eine andere Werkstatt (verteilt, während er nicht geladen war)? Wurde er in der Zeit entlassen, geht er jetzt.
+     * Und steht er gar nicht im Buch (etwa nach einem Absturz des Spiels), trägt er sich wieder ein, statt als Geist weiterzuarbeiten.
+     *
+     * @param saved er kam aus einer gespeicherten Welt (sonst ist er gerade erst entstanden und wird gleich eingetragen)
+     */
+    public static void settleIn(ServerLevel level, Town town, CitizenEntity citizen, boolean saved) {
+        if (town.life().dismissed.remove(citizen.getUUID())) {
+            if (town.removeResident(citizen.getUUID())) {
+                assignHomes(level, town);
+            }
+            farewell(level, town, citizen);
+            Towns.of(level.getServer()).save(level.getServer());
+            return;
+        }
+        Town.Resident entry = town.resident(citizen.getUUID());
+        if (entry == null) {
+            if (saved) {
+                town.addResident(new Town.Resident(citizen.getUUID(), citizen.getProfession(), citizen.getName().getString(), citizen.getVariant(),
+                        Optional.empty(), Optional.empty()));
+                assignHomes(level, town);
+                Towns.of(level.getServer()).save(level.getServer());
+            }
+            return;
+        }
+        BlockPos bed = entry.bed().orElse(null);
+        BlockPos work = entry.work().orElse(null);
+        if (!java.util.Objects.equals(bed, citizen.getBed()) || !java.util.Objects.equals(work, citizen.getWork())) {
+            citizen.assign(town.id(), bed, work);
+        }
+    }
+
+    /** Waren und Baustoffe, die ein Bürger bei sich trägt, kommen ins Lager; was dort keinen Platz hat, legt er vor sich ab. */
+    public static void handOver(ServerLevel level, Town town, CitizenEntity citizen) {
+        for (ItemStack stack : unload(citizen)) {
+            ItemStack rest = TownStorage.store(level, town, stack, citizen.blockPosition());
+            if (!rest.isEmpty()) {
+                citizen.spawnAtLocation(level, rest);
+            }
+        }
+    }
+
+    /** Nimmt einem Bürger alles ab, was er bei sich trägt: Waren und Baustoffe (als Bretter, Bruchstein und Eisenbarren). */
+    public static List<ItemStack> unload(CitizenEntity citizen) {
+        List<ItemStack> load = new ArrayList<>();
+        net.minecraft.world.SimpleContainer carried = citizen.carried();
+        for (int i = 0; i < carried.getContainerSize(); i++) {
+            if (!carried.getItem(i).isEmpty()) {
+                load.add(carried.removeItemNoUpdate(i));
+            }
+        }
+        for (Material m : Material.values()) {
+            int units = citizen.stock(m);
+            citizen.addStock(m, -units);
+            while (units > 0) {
+                int n = Math.min(64, units);
+                load.add(Upkeep.asItem(m, n));
+                units -= n;
+            }
+        }
+        return load;
     }
 
     /** Ein Bürger ist gestorben (oder wurde entfernt): aus der Siedlung austragen und dem Besitzer melden. */
@@ -295,41 +393,90 @@ public final class TownManager {
         if (town == null || !town.removeResident(citizen.getUUID())) {
             return;
         }
+        if (source != null) {
+            // die Siedlung trauert: Ein, zwei Tage drückt das auf die Stimmung (seit 1.0 Beta 18)
+            town.life().griefDay = TownLife.day(level);
+        }
+        assignHomes(level, town);
         towns.save(level.getServer());
-        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(town.owner());
-        if (owner != null && source != null) {
-            owner.sendSystemMessage(Component.translatable("message.kingdomsatwar.town.citizen_died", citizen.getName(),
+        if (source != null) {
+            tell(level, town, Component.translatable("message.kingdomsatwar.town.citizen_died", citizen.getName(),
                     Component.translatable(citizen.getProfession().translationKey()), Component.literal(town.name())).withStyle(ChatFormatting.RED));
-            if (source.getEntity() == owner) {
-                Reputation.add(owner, -60);
+            if (source.getEntity() instanceof ServerPlayer killer && town.mayManage(killer.getUUID())) {
+                Reputation.add(killer, -60);
             }
         }
     }
 
-    /** Freie Betten an Bürger ohne Bett verteilen (und den Bürgern ihr Bett mitteilen). */
+    /**
+     * Werkstätten und Betten verteilen (und den Bürgern mitteilen). Seit 1.0 Beta 18 mit Verstand: Wer in einer Werkstatt mit eigenem Bett
+     * arbeitet (Schmied, Wirt, Holzfäller …), wohnt dort; alle anderen bekommen das freie Bett, das ihrer Arbeit am nächsten steht, und
+     * die Betten einer Werkstatt bleiben nach Möglichkeit für deren Leute. Wer schon wohnt, zieht nur um, wenn in seiner eigenen
+     * Werkstatt ein Bett frei ist.
+     */
     public static void assignHomes(ServerLevel level, Town town) {
-        List<BlockPos> free = new ArrayList<>();
-        for (BlockPos bed : town.beds()) {
-            if (!town.bedTaken(bed)) {
-                free.add(bed);
-            }
-        }
         for (Town.Resident r : town.residents()) {
-            Town.Resident updated = r;
-            if (r.bed().isEmpty() && !free.isEmpty()) {
-                updated = r.withBed(free.removeFirst());
-            }
             if (r.work().isEmpty() && r.profession().workplace() != null) {
                 Town.Building work = freeWorkplace(town, r.profession());
                 if (work != null) {
-                    updated = updated.withWork(work.origin());
+                    town.updateResident(r.withWork(work.origin()));
                 }
             }
-            if (updated != r) {
-                town.updateResident(updated);
+        }
+        List<BlockPos> free = new ArrayList<>();
+        java.util.Map<BlockPos, BlockPos> shop = new java.util.HashMap<>();   // Bett einer Werkstatt -> Werkstatt
+        for (Town.Building b : town.buildings()) {
+            if (b.type() == BuildingType.INN) {
+                continue;
             }
-            if (level.getEntity(updated.entity()) instanceof CitizenEntity citizen) {
-                citizen.assign(town.id(), updated.bed().orElse(null), updated.work().orElse(null));
+            for (BlockPos local : b.bedsLocal()) {
+                BlockPos bed = b.world(local);
+                if (b.type().jobs() > 0) {
+                    shop.put(bed, b.origin());
+                }
+                if (!town.bedTaken(bed)) {
+                    free.add(bed);
+                }
+            }
+        }
+        // erst die Leute der Werkstätten in ihre eigenen Betten …
+        for (Town.Resident r : town.residents()) {
+            BlockPos work = r.work().orElse(null);
+            if (work == null || r.bed().isPresent() && work.equals(shop.get(r.bed().get()))) {
+                continue;
+            }
+            for (BlockPos bed : free) {
+                if (work.equals(shop.get(bed))) {
+                    free.remove(bed);
+                    r.bed().ifPresent(free::add);
+                    town.updateResident(r.withBed(bed));
+                    break;
+                }
+            }
+        }
+        // … dann alle ohne Bett in das nächste freie
+        for (Town.Resident r : town.residents()) {
+            if (r.bed().isPresent() || free.isEmpty()) {
+                continue;
+            }
+            BlockPos from = r.work().orElse(town.banner());
+            BlockPos best = null;
+            double bestDist = Double.MAX_VALUE;
+            for (BlockPos bed : free) {
+                double d = bed.distSqr(from) + (shop.containsKey(bed) ? 1.0e6 : 0.0);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = bed;
+                }
+            }
+            if (best != null) {
+                free.remove(best);
+                town.updateResident(r.withBed(best));
+            }
+        }
+        for (Town.Resident r : town.residents()) {
+            if (level.getEntity(r.entity()) instanceof CitizenEntity citizen) {
+                citizen.assign(town.id(), r.bed().orElse(null), r.work().orElse(null));
             }
         }
     }
@@ -372,7 +519,7 @@ public final class TownManager {
      * Siedlung – bei ihnen muss nur die Mitte im Gebiet liegen –, und sie dürfen andere Burgbausteine berühren.
      */
     private static PlaceResult check(ServerLevel level, Town town, Blueprint plan, BlockPos origin, Rotation rotation, boolean castle) {
-        if (town.projects().size() >= 3) {
+        if (town.projects().size() >= MAX_PROJECTS) {
             return PlaceResult.LIMIT;
         }
         BoundingBox box = plan.worldBounds(origin, rotation);
@@ -426,7 +573,7 @@ public final class TownManager {
      */
     public static PlaceResult check(ServerLevel level, Town town, io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info, BlockPos origin,
             Rotation rotation) {
-        if (town.projects().size() >= 3) {
+        if (town.projects().size() >= MAX_PROJECTS) {
             return PlaceResult.LIMIT;
         }
         BoundingBox box = info.worldBounds(origin, rotation);
@@ -631,6 +778,25 @@ public final class TownManager {
         Towns.of(player.level().getServer()).save(player.level().getServer());
     }
 
+    /**
+     * Zieht eine Baustelle vor (seit 1.0 Beta 18): Der Baumeister macht weiter eine nach der anderen fertig – aber welche als Nächste
+     * drankommt, bestimmt der Spieler. Gibt zurück, ob sich etwas geändert hat.
+     */
+    public static boolean prefer(ServerPlayer player, Town town, int index) {
+        if (!town.mayManage(player.getUUID()) || index <= 0 || index >= town.projects().size() || !town.prefer(town.projects().get(index))) {
+            return false;
+        }
+        Towns.of(player.level().getServer()).save(player.level().getServer());
+        return true;
+    }
+
+    /** Der Name eines Gebäudes: der Name des eigenen Plans, der Burgbaustein oder die Gebäudeart. */
+    public static Component name(Town.Building building) {
+        io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = building.info();
+        return info != null ? Component.literal(info.name())
+                : Component.translatable(building.type().castle() ? building.type().designKey(building.design()) : building.type().translationKey());
+    }
+
     /** Eine Baustelle ist fertig: wird zum Gebäude, Betten und Werkstätten werden verteilt. */
     public static void completeProject(ServerLevel level, Town town, Town.Project project) {
         if (!town.projects().contains(project)) {
@@ -638,6 +804,20 @@ public final class TownManager {
         }
         town.removeProject(project);
         clearScaffolds(level, project.bounds());
+        if (project.kind() != Town.Kind.BUILD) {
+            // ausgebessert oder abgerissen (seit 1.0 Beta 18)
+            boolean torn = project.kind().tearsDown();
+            if (torn) {
+                Upkeep.tidy(level, project);
+            }
+            Upkeep.forget(town, project.origin);
+            assignHomes(level, town);
+            Towns.of(level.getServer()).save(level.getServer());
+            level.playSound(null, project.origin, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.8f, torn ? 0.7f : 1.0f);
+            tell(level, town, Component.translatable(torn ? "message.kingdomsatwar.town.torn_down" : "message.kingdomsatwar.town.repaired",
+                    name(project), Component.literal(town.name())).withStyle(ChatFormatting.GREEN));
+            return;
+        }
         touchUp(level, project);
         town.addBuilding(new Town.Building(project.type, project.origin, project.rotation, project.design,
                 java.util.Optional.ofNullable(project.custom)));
@@ -653,10 +833,10 @@ public final class TownManager {
                 io.github.sirschrolli.kingdomsatwar.army.Garrison.station(soldier);
             }
         }
+        tell(level, town, Component.translatable("message.kingdomsatwar.town.project_done",
+                name(project), Component.literal(town.name())).withStyle(ChatFormatting.GREEN));
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(town.owner());
         if (owner != null) {
-            owner.sendSystemMessage(Component.translatable("message.kingdomsatwar.town.project_done",
-                    name(project), Component.literal(town.name())).withStyle(ChatFormatting.GREEN));
             Reputation.add(owner, Reputation.BUILDING);
         }
     }
@@ -766,11 +946,31 @@ public final class TownManager {
         Town.Project project = town.projects().get(index);
         town.removeProject(project);
         clearScaffolds(player.level(), project.bounds());
+        if (project.kind() != Town.Kind.BUILD) {
+            // Reparatur und Abriss kosten keine Münzen; was beim Abriss noch steht, gehört wieder zur Siedlung (und lässt sich ausbessern)
+            if (project.kind() == Town.Kind.DEMOLISH) {
+                town.addBuilding(project.building());
+                Upkeep.forget(town, project.origin);
+                assignHomes(player.level(), town);
+            }
+            Towns.of(player.level().getServer()).save(player.level().getServer());
+            return;
+        }
         // halbe Rückzahlung, wenn noch nichts gebaut ist sogar ganz (vom Preis, den der Spieler heute zahlen würde)
         io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = project.info();
         int price = info != null ? buildPrice(town, info, player) : project.custom != null ? 0 : buildPrice(town, project.type, player);
-        int refund = !project.started() ? price : price / 2;
-        Coins.give(player, refund);
+        boolean started = project.started();
+        Coins.give(player, started ? price / 2 : price);
+        if (started && !Upkeep.large(project.building())) {
+            // seit 1.0 Beta 18: Der halbfertige Bau bleibt nicht als Ruine stehen – der Baumeister räumt ihn weg (die Hälfte der
+            // Baustoffe kommt zurück). Wer das auch noch abbricht, behält ihn, wie er ist.
+            Town.Project clear = Town.Project.at(project.building(), Town.Kind.CLEAR);
+            if (clear.steps().stream().anyMatch(s -> player.level().isLoaded(s.pos()) && clear.needsWork(player.level(), s))) {
+                town.addProject(clear);
+            } else {
+                Upkeep.tidy(player.level(), clear); // erst das Fundament lag: wieder Gras darüber
+            }
+        }
         Towns.of(player.level().getServer()).save(player.level().getServer());
     }
 
