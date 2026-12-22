@@ -123,7 +123,9 @@ def _directional(name: str, p: dict) -> dict | None:
     if name.endswith("_wall_hanging_sign"):
         return {"attached_bit": False, "facing_direction": SIX[f], "ground_sign_direction": 0, "hanging": False}
     if name.endswith("_hanging_sign"):
-        return {"attached_bit": yes(p, "attached"), "facing_direction": 2, "ground_sign_direction": int(p["rotation"]), "hanging": True}
+        # an zwei Ketten unter einem vollen Block zählt nur die Seite, an einer Kette die genaue Drehung
+        return {"attached_bit": yes(p, "attached"), "facing_direction": (3, 4, 2, 5)[round(int(p["rotation"]) / 4) % 4],
+                "ground_sign_direction": int(p["rotation"]), "hanging": True}
     if name.endswith("_shelf") and "side_chain" in p:
         return {CARDINAL: f, "powered_bit": yes(p, "powered"), "powered_shelf_type": 0}
     if name.endswith("_wall_fan"):
@@ -157,19 +159,23 @@ def _directional(name: str, p: dict) -> dict | None:
     return None
 
 
+#: Glocken zeigen in Bedrock auf ihre Wand (auf dem Server gemessen: 0 hängt an der nördlichen)
+BELL = {"north": 0, "east": 1, "south": 2, "west": 3}
 VINES = {"south": 1, "west": 2, "north": 4, "east": 8}
 MULTIFACE = {"down": 1, "up": 2, "south": 4, "west": 8, "north": 16, "east": 32}
 
 #: Einzelne Blöcke: Java-Eigenschaften -> Zustände
 SINGLE = {
     "bell": lambda p: {"attachment": {"floor": "standing", "ceiling": "hanging", "single_wall": "side", "double_wall": "multiple"}[p["attachment"]],
-                       "direction": FOUR[p["facing"]], "toggle_bit": False},
+                       "direction": BELL[p["facing"]], "toggle_bit": False},
     "barrel": lambda p: {"facing_direction": SIX[p["facing"]], "open_bit": yes(p, "open")},
     "dispenser": lambda p: {"facing_direction": SIX[p["facing"]], "triggered_bit": False},
     "dropper": lambda p: {"facing_direction": SIX[p["facing"]], "triggered_bit": False},
     "hopper": lambda p: {"facing_direction": SIX[p["facing"]], "toggle_bit": False},
     "observer": lambda p: {"minecraft:facing_direction": p["facing"], "powered_bit": False},
     "ladder": lambda p: {"facing_direction": SIX[p["facing"]]},
+    # (in Java ein Wesen: der Exporter nennt Seite und Inhalt, structures.py macht den Block daraus)
+    "frame": lambda p: {"facing_direction": SIX[p["facing"]], "item_frame_map_bit": False, "item_frame_photo_bit": False},
     "end_rod": lambda p: {"facing_direction": SIX[p["facing"]]},
     "chest": lambda p: {CARDINAL: p["facing"]},
     "trapped_chest": lambda p: {CARDINAL: p["facing"]},

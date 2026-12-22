@@ -125,6 +125,24 @@ class Sample:
             cells = np.repeat(ids[first:last] - 1, runs[first:last]).astype(np.int32)
             self.parts.append((part["name"], part["info"], (x0, y0, z0), cells.reshape(shape).transpose(0, 2, 1)))
             first, done = last, done + size
+        self.frames()
+
+    def frames(self):
+        """Rahmen sind in Java Wesen, in Bedrock Blöcke: Sie kommen als „minecraft:frame[facing=…]“ samt Inhalt ins Feld."""
+        for e in self.data["entities"]:
+            if e["id"] not in ("minecraft:item_frame", "minecraft:glow_item_frame") or self.parts[e["part"]][3] is None:
+                continue
+            _, _, origin, cells = self.parts[e["part"]]
+            at = [int(v - o) for v, o in zip(e["nbt"]["block_pos"], ORIGIN)]
+            cell = tuple(a - o for a, o in zip(at, origin))
+            if not all(0 <= c < n for c, n in zip(cell, cells.shape)):
+                continue
+            state = f"minecraft:frame[facing={('down', 'up', 'north', 'south', 'west', 'east')[e['nbt']['Facing']]}]"
+            if state not in self.data["palette"]:
+                self.data["palette"].append(state)
+            cells[cell] = self.data["palette"].index(state)
+            self.data["block_entities"].append({"part": e["part"], "pos": at, "nbt": {"id": "minecraft:frame", "Item": e["nbt"].get("Item"),
+                                                                                       "ItemRotation": e["nbt"].get("ItemRotation", 0)}})
 
     def merged(self):
         """Alle Bauteile in einem Feld."""
@@ -177,6 +195,10 @@ def block_entity(java: str, block: Block, nbt: dict | None, seed: int) -> dict |
     if kind in ("Sign", "HangingSign", "Cauldron") or nbt is None:
         return None
     name = java.partition("[")[0].removeprefix("minecraft:")
+    if name == "frame":
+        item = nbt.get("Item") or {}
+        return {"id": "ItemFrame", "isMovable": byte(1), "ItemDropChance": 1.0, "ItemRotation": float(nbt["ItemRotation"] * 45),
+                **({"Item": {"Name": item["id"], "Count": byte(1), "Damage": short(0), "WasPickedUp": byte(0)}} if item else {})}
     if name in ("suspicious_sand", "suspicious_gravel"):
         return {"id": "BrushableBlock", "type": "minecraft:" + name, "brush_count": 0, "brush_direction": byte(6),
                 "LootTable": loot_path(nbt["LootTable"]), "LootTableSeed": 0} if "LootTable" in nbt else None
@@ -237,6 +259,10 @@ def person(entry: dict) -> list:
     nbt = entry.get("nbt", {})
     kind = entry["id"].split(":")[-1]
     details = {"yaw": entry["yaw"]} if entry.get("yaw") else {}
+    if kind.endswith(("_boat", "_minecart")):
+        if nbt.get("LootTable"):
+            details["loot"] = loot_path(nbt["LootTable"]).removeprefix("loot_tables/").removesuffix(".json")
+        return ["minecraft:boat" if kind.endswith("_boat") else entry["id"], *entry["pos"], "fahrzeug", details]
     for key, name in (("Bed", "bed"), ("Work", "work"), ("FrontDoor", "door"), ("Home", "home"), ("home_pos", "home")):
         at = _near(nbt.get(key))
         if at and name not in details:
@@ -415,7 +441,7 @@ class Builder:
         return {"name": name, "layout": sample.info["layout"], "village": first.get("village"), "trade": first.get("trade"), "parts": parts}
 
 
-#: Im Export Wesen, auf Bedrock Blöcke oder Fahrzeuge – das regelt places.js nicht über die Bewohner
+#: Im Export Wesen, auf Bedrock Blöcke (Rahmen setzt Sample.frames)
 NOT_PEOPLE = {"minecraft:item_frame", "minecraft:glow_item_frame", "minecraft:painting"}
 
 
