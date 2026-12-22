@@ -1,0 +1,35 @@
+# Knöpfe beim Antippen (am Handy sichtbar)
+action.interact.kaw.feed=Füttern
+action.interact.kaw.gem=Edelstein reichen
+action.interact.kaw.armor=Panzer anlegen
+action.interact.kaw.shear=Panzer abnehmen
+action.interact.kaw.repair=Panzer ausbessern
+action.interact.kaw.command=Befehl
+action.interact.kaw.ride=Aufsitzen
+# Gefährten
+kaw.begleiter.menu=Gefährten
+kaw.begleiter.body=Deine Drachen und zahmen Tiere
+kaw.begleiter.none=Noch gehört kein Tier zu dir. Drachen schlüpfen aus Eiern, die sie im Kampf hinterlassen; viele Tiere lassen sich mit ihrem Lieblingsfutter gewinnen.
+kaw.begleiter.back=Zurück
+kaw.begleiter.call=Zu mir rufen
+kaw.begleiter.call.wait=Noch %s Sekunden bis zum nächsten Ruf
+kaw.begleiter.call.search=Du rufst – weit fort hebt jemand den Kopf …
+kaw.begleiter.call.came=%s ist da
+kaw.begleiter.call.lost=%s ist nirgends zu finden
+kaw.begleiter.died=%s ist gestorben
+kaw.begleiter.not_yours=%s gehört %s
+kaw.begleiter.health=Leben: %s von %s
+kaw.begleiter.distance=%s Blöcke entfernt
+kaw.begleiter.blocks=%s Blöcke
+kaw.begleiter.elsewhere=in einer anderen Welt
+kaw.begleiter.mode.follow=folgt dir
+kaw.begleiter.mode.sit=sitzt
+kaw.begleiter.mode.roam=streift umher
+kaw.begleiter.do.follow=Folgen
+kaw.begleiter.do.sit=Sitzen
+kaw.begleiter.do.roam=Umherstreifen
+kaw.begleiter.hint=Antippen: sitzen oder folgen
+# Drachen
+kaw.begleiter.dragon.growth=§7wächst: %s %%
+kaw.begleiter.dragon.state=%s – %s %% bis zur nächsten Stufe
+kaw.begleiter.dragon.ride_hint=Springen: abheben und steigen · Zuschlagen: Odem · Ducken: sinken, am Boden absteigen

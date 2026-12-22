@@ -1,0 +1,137 @@
+// Drachen im Krieg (DragonWar): Das Drachenhorn schickt alle eigenen Drachen in Hörweite, die fliegen können und niemanden tragen –
+//   auf einen Gegner gezeigt    Angriff: Sturzflüge mit dem Odem, danach die Gegner gleich daneben
+//   auf einen Ort gezeigt       Luftangriff: über dem Ort kreisen und auf jeden Gegner im Umkreis herabstoßen (höchstens zwei Minuten)
+//   in den Himmel, oder geduckt Rückkehr
+// Für das Thema „war“: `attack`, `strike`, `recallAll`, `defend(dimension, besitzer, ort, ticks)`; `enemyRule(fn)` sagt, welche Krieger Feinde sind.
+import { world } from "@minecraft/server";
+import { alive } from "../../core/combat.js";
+import { particle, sound } from "../../core/fx.js";
+import { actionbar, t, tell } from "../../core/text.js";
+import { guard, now, soon } from "../../core/time.js";
+import { add, dist, mul } from "../../core/vec.js";
+import { isAlly, isFamily, isFoe, nameOf, ownerOf } from "../bond.js";
+import { keys } from "../inputs.js";
+import { allStates, isDragon, ridden, setLage, stageOf } from "./data.js";
+import { recall, roar, takeOff } from "./mind.js";
+
+export const HORN = "kingdomsatwar:dragon_horn";
+/** So weit hören Drachen das Horn. */
+export const HORN_RANGE = 160;
+export const STRIKE_RADIUS = 20, STRIKE_TICKS = 2400, ATTACK_TICKS = 2400, IDLE_TICKS = 600, RETREAT_HEALTH = 0.25, DEFEND_RADIUS = 30;
+
+/** Kann dieser Drache in den Krieg ziehen (gehört jemandem, fliegt schon, trägt niemanden, lebt)? */
+export const canWar = state => alive(state.dragon) && state.saved.owner !== undefined && stageOf(state).fly && !ridden(state);
+
+/** Die kampffähigen Drachen eines Spielers im Umkreis. */
+export const warDragons = (dimension, owner, at, range = HORN_RANGE) =>
+  [...allStates()].filter(s => s.dragon.isValid && s.saved.owner === owner && canWar(s) && s.dragon.dimension.id === dimension.id && dist(s.dragon.location, at) < range);
+
+const enemyRules = [];
+/** `fn(kennungDesHerrn, wesen)`: Ist dieser Krieger eines Reichs gerade ein Feind? */
+export const enemyRule = fn => void enemyRules.push(fn);
+
+/** Gegner: Monster und Banditen (keine Creeper, nichts Neutrales), Krieger der Reiche im Krieg – nie Spieler, Drachen oder Verbündete. */
+export function isEnemy(state, entity) {
+  if (!alive(entity) || entity.typeId === "minecraft:player" || isDragon(entity) || isAlly(state.dragon, entity)) return false;
+  if (isFamily(entity, "kaw_realm") || isFamily(entity, "kaw_soldier")) return enemyRules.some(rule => rule(state.saved.owner, entity));
+  return isFoe(entity);
+}
+export function nearestEnemy(state, at, radius, also) {
+  return state.dragon.dimension.getEntities({ location: at, maxDistance: radius }).filter(e => isEnemy(state, e) && (!also || also(e)))
+    .sort((a, b) => dist(a.location, state.dragon.location) - dist(b.location, state.dragon.location))[0];
+}
+
+export function retreat(state) {
+  const owner = ownerOf(state.dragon);
+  if (owner) actionbar(owner, "§c", t("message.kingdomsatwar.dragon_retreat", nameOf(state.dragon)));
+}
+
+function order(state, more) {
+  state.saved.mode = 0;
+  state.foe = undefined;
+  state.order = { phase: "approach", ticks: 0, side: Math.random() < 0.5 ? 1 : -1, orbit: Math.random() * 6.28, roar: 0, idle: 0, struck: new Set(), ...more };
+  if (!takeOff(state)) setLage(state, "flying");
+}
+
+/** Angriff auf ein Ziel. */
+export function attack(states, target, player) {
+  for (const state of states) {
+    order(state, { target: target.id, left: ATTACK_TICKS });
+    state.foe = target;
+  }
+  const { x, y, z } = target.location, high = target.getAABB().extent.y * 2 + 0.5;
+  for (let i = 0; i < 4; i++) particle(target.dimension, "minecraft:villager_angry", { x: x + Math.random() - 0.5, y: y + high, z: z + Math.random() - 0.5 });
+  if (player) actionbar(player, "§6", t("message.kingdomsatwar.dragon_horn.attack", states.length, nameOf(target)));
+  return "attack";
+}
+
+/** Luftangriff auf einen Ort. */
+export function strike(states, at, player, radius = STRIKE_RADIUS, ticks = STRIKE_TICKS) {
+  for (const state of states) order(state, { at: { ...at }, radius, left: ticks });
+  if (player) {
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2;
+      particle(player.dimension, "minecraft:basic_flame_particle", add(at, { x: Math.cos(a) * 1.6, y: 0.3, z: Math.sin(a) * 1.6 }));
+    }
+    actionbar(player, "§6", t("message.kingdomsatwar.dragon_horn.strike", states.length));
+  }
+  return "strike";
+}
+
+/** Alle zurück zum Herrn. */
+export function recallAll(states, player) {
+  states.forEach(recall);
+  if (player) actionbar(player, "§6", t("message.kingdomsatwar.dragon_horn.recall", states.length));
+  return "recall";
+}
+
+/** Ein Heerhaufen zieht gegen die Siedlung von `owner` (Kennung): Seine Drachen in der Nähe, auch die sitzenden, verteidigen den Ort. */
+export function defend(dimension, owner, at, ticks = STRIKE_TICKS) {
+  const states = warDragons(dimension, owner, at);
+  strike(states, at, undefined, DEFEND_RADIUS, ticks);
+  states.forEach(roar);
+  const player = world.getAllPlayers().find(p => p.id === owner);
+  if (states.length && player) tell(player, "§6", t("message.kingdomsatwar.dragon_defend", states.length));
+  return states.length;
+}
+
+/** Worauf zeigt der Spieler? Auf einen Gegner, einen Ort – oder in den Himmel (nichts). */
+function aimed(player, state) {
+  const eye = player.getHeadLocation(), look = player.getViewDirection(), { dimension } = player;
+  const block = dimension.getBlockFromRay(eye, look, { maxDistance: HORN_RANGE, includeLiquidBlocks: true, includePassableBlocks: false });
+  const far = block ? dist(eye, add(block.block.location, block.faceLocation)) : HORN_RANGE;
+  let best;
+  for (const entity of dimension.getEntities({ location: add(eye, mul(look, far / 2)), maxDistance: far / 2 + 2 })) {
+    if (!isEnemy(state, entity)) continue;
+    const { center, extent } = entity.getAABB(), way = { x: center.x - eye.x, y: center.y - eye.y, z: center.z - eye.z };
+    const along = way.x * look.x + way.y * look.y + way.z * look.z;
+    if (along < 0 || along > far + 1.5) continue;
+    const off = Math.hypot(way.x - look.x * along, way.y - look.y * along, way.z - look.z * along);
+    if (off < Math.max(extent.x, extent.y) + 1 + along * 0.02 && (!best || along < best.along)) best = { along, entity };
+  }
+  if (best) return { entity: best.entity };
+  if (block) return { at: block.block.above()?.location ?? block.block.location };
+  return undefined;
+}
+
+const PAUSE = 30;
+const blown = new Map();
+/** Bläst das Horn: je nachdem, wohin der Spieler zeigt. */
+export function horn(player) {
+  if (now() - (blown.get(player.id) ?? -PAUSE) < PAUSE) return "wait";
+  blown.set(player.id, now());
+  player.startItemCooldown("kaw_dragon_horn", PAUSE);
+  sound(player.dimension, "horn.call.5", player.location, { volume: 4, pitch: 0.75 });
+  const states = warDragons(player.dimension, player.id, player.location);
+  if (!states.length) {
+    actionbar(player, "§7", t("message.kingdomsatwar.dragon_horn.none"));
+    return "none";
+  }
+  const aim = player.isSneaking || keys(player).sneak ? undefined : aimed(player, states[0]);
+  if (aim?.entity) return attack(states, aim.entity, player);
+  if (aim?.at) return strike(states, { x: aim.at.x + 0.5, y: aim.at.y, z: aim.at.z + 0.5 }, player);
+  return recallAll(states, player);
+}
+world.afterEvents.itemUse.subscribe(guard("Drachenhorn", ({ source, itemStack }) => {
+  if (itemStack.typeId === HORN && source.typeId === "minecraft:player" && !source.getComponent("minecraft:riding")) soon(() => horn(source));
+}));

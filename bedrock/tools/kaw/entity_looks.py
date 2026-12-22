@@ -723,18 +723,32 @@ class Look:
         Haltungen, deren Anteile zusammen immer eins ergeben; Angriffe und Launen kommen als Unterschied zur Ruhe obendrauf."""
         c = self.clips
         tamed = bool(c.get("_tamed"))
-        air = "!query.is_on_ground && !query.is_in_water" if tamed else f"{pose_on(0)}"
+        flying, sits = "query.property('kingdomsatwar:flying')", "query.property('kingdomsatwar:mode') == 1"
+        air = flying if tamed else f"{pose_on(0)}"
         self.initialize += ["variable.luft = 0;", "variable.sitz = 0;", "variable.gang = 0;", "variable.lauf = 0;", "variable.weg = 0;", "variable.steigt = 0;", "variable.gleitet = 0;",
                             "variable.neigung = 0;"]
         ease = lambda v, target, speed: f"variable.{v} = variable.{v} + (({target}) - variable.{v}) * math.min(1, query.delta_time * {speed});"
         size = self.scales[0]
         # wie schnell es läuft, in Schrittfolgen: der Weg je Schrittfolge wächst mit der Größe (minecraft:scale steckt schon in ground_speed)
-        self.pre += [ease("luft", air, 5), ease("sitz", "query.is_sitting" if tamed else pose_on(1), 5),
+        self.pre += [ease("luft", air, 5), ease("sitz", f"{sits} && !{flying}" if tamed else pose_on(1), 5),
                      ease("gang", "query.is_on_ground && query.modified_move_speed > 0.03", 8),
-                     ease("lauf", "math.clamp((query.ground_speed - 3.2) / 2, 0, 1)" if tamed else "0", 4),
-                     ease("steigt", "math.clamp(query.vertical_speed / 4, -1, 1)", 3),
-                     ease("gleitet", "query.vertical_speed < -0.6 && query.ground_speed > 4", 2.5),
-                     ease("neigung", "math.clamp(query.vertical_speed * 6, -35, 35)", 3)]
+                     ease("lauf", "math.clamp((query.ground_speed - 3.2) / 2, 0, 1)" if tamed else "0", 4)]
+        if tamed:
+            # Steigwinkel in Grad; Schräglage aus der Drehung des Rumpfs (wie in Java: viermal die Wende je Tick, höchstens 32 Grad); auf schneller
+            # Fahrt geradeaus wechseln ein paar kräftige Schläge mit Gleiten; der Schlag geht beim Steigen schneller
+            self.initialize += ["variable.gier = query.body_y_rotation;", "variable.kurve = 0;", "variable.schlag = 0;", "variable.jung = 0;"]
+            self.pre += ["t.winkel = math.atan2(query.vertical_speed, math.max(query.ground_speed, 1.6));",
+                         ease("steigt", "math.clamp(t.winkel / 25, -1, 1)", 3),
+                         ease("gleitet", "query.ground_speed > 4 && (t.winkel < -8 || (query.ground_speed > 16 && t.winkel < 12 && math.sin(query.life_time * 50) > 0.1))", 2.2),
+                         ease("neigung", "math.clamp(t.winkel, -62, 50)", 3),
+                         "t.wende = math.min_angle(query.body_y_rotation - variable.gier); variable.gier = query.body_y_rotation;",
+                         ease("kurve", "query.delta_time > 0 ? math.clamp(-t.wende / (query.delta_time * 20) * 4, -34, 34) : variable.kurve", 2.6),
+                         "variable.schlag = variable.schlag + query.delta_time * (1 + 0.35 * math.max(variable.steigt, 0) - 0.18 * math.clamp(query.ground_speed / 25, 0, 1));",
+                         "variable.jung = math.clamp((1 - query.model_scale) / 0.72, 0, 1);"]
+        else:
+            self.pre += [ease("steigt", "math.clamp(query.vertical_speed / 4, -1, 1)", 3),
+                         ease("gleitet", "query.vertical_speed < -0.6 && query.ground_speed > 4", 2.5),
+                         ease("neigung", "math.clamp(query.vertical_speed * 6, -35, 35)", 3)]
         ground, fly = "(1 - variable.luft)", "variable.luft"
         ticks = 240
 
@@ -764,9 +778,10 @@ class Look:
         else:
             absolute("walk", "walk", f"{ground} * variable.gang")
         beat = 2 * math.pi / 6
-        absolute("fly", "fly", f"{fly} * (1 - variable.gleitet) * (1 - math.abs(variable.steigt))", None, beat)
-        absolute("climb", "climb", f"{fly} * (1 - variable.gleitet) * math.max(variable.steigt, 0)", None, beat)
-        absolute("dive", "dive", f"{fly} * (1 - variable.gleitet) * math.max(-variable.steigt, 0)", None, beat)
+        clock = "variable.schlag" if tamed else None
+        absolute("fly", "fly", f"{fly} * (1 - variable.gleitet) * (1 - math.abs(variable.steigt))", clock, beat)
+        absolute("climb", "climb", f"{fly} * (1 - variable.gleitet) * math.max(variable.steigt, 0)", clock, beat)
+        absolute("dive", "dive", f"{fly} * (1 - variable.gleitet) * math.max(-variable.steigt, 0)", clock, beat)
         absolute("glide", "glide", f"{fly} * variable.gleitet")
         # Blick und Neigung im Flug
         parts = {p["name"] for p in self.shot["models"][self.main]["geometry"]}
@@ -777,6 +792,12 @@ class Look:
             look[n] = {"rotation": [f"query.target_x_rotation * {rnd(share * 0.8, 2)}", f"query.target_y_rotation * {share}", 0]}
         self.add_animation("look", look, loop=True)
         self.play("look")
+        if tamed:
+            self.tame_dragon(neck, parts, beat)
+        for g in self.files["geo"].values():      # Schwingen und Sturzflug ragen weit über die Ruhehaltung hinaus
+            box = g["description"]
+            box["visible_bounds_height"] = max(box["visible_bounds_height"], 9)
+            box["visible_bounds_offset"] = [0, 1.2, 0]
         self.poses.update({"air": 0, "sleep": 1} if not tamed else {})
         rests = {False: c.get("base", c["idle"]), True: c.get("base_air", c["fly"])}
         names = {1: "bite", 2: "claw", 3: "tail_sweep", 4: "wing_buffet", 5: "roar", 6: "stomp", 7: "take_off", 8: "land", 9: "breath", 10: "air_breath", 11: "volley", 12: "rain",
@@ -796,6 +817,35 @@ class Look:
             if bones and self.add_animation(name + ("_air" if in_air else ""), bones, animation_length=seconds,
                                             **({"loop": "hold_on_last_frame"} if name in ("state_awakening", "state_slumber", "death") else {})):
                 self.gestures[name + ("_air" if in_air else "")] = rnd(seconds * 20, 0)
+
+    def tame_dragon(self, neck, parts, beat):
+        """Was die eigenen Drachen dazu brauchen: Schräglage in Kurven, steiler Sturzflug, die Gestalt der Jungen, der Schlag der Schwingen im Ohr."""
+        tail = sorted(p for p in parts if re.fullmatch(r"tail\d+", p))
+        # (climb und dive neigen den Rumpf schon um 25 Grad; hier kommt dazu, was fehlt)
+        rest = "(variable.neigung - 25 * variable.steigt * (1 - variable.gleitet))"
+        lean = {"body": {"rotation": [f"-0.6 * {rest} * variable.luft", 0, "0.75 * variable.kurve * variable.luft"]}}
+        for t in tail:
+            lean[t] = {"rotation": [f"-0.05 * {rest} * variable.luft", "-0.05 * variable.kurve * variable.luft", 0]}
+        self.add_animation("lean", lean, loop=True)
+        self.play("lean")
+        # Junge haben einen großen Kopf, einen kurzen Hals und kleine Schwingen
+        young = {"head": {"scale": "1 + 0.55 * variable.jung"}}
+        for n in neck:
+            young[n] = {"scale": [1, 1, "1 - 0.25 * variable.jung"]}
+        for w in ("wing_l", "wing_r"):
+            young[w] = {"scale": "1 - 0.35 * variable.jung"}
+        self.add_animation("young", young, loop=True)
+        self.play("young", "variable.jung")
+        self.files["anim"][f"animation.kaw.{self.name}.flap"] = {"loop": True, "animation_length": rnd(beat, 4), "anim_time_update": "variable.schlag",
+                                                                "sound_effects": {str(rnd(beat * 0.3, 3)): {"effect": "flap"}}}
+        self.animations["flap"] = f"animation.kaw.{self.name}.flap"
+        controller = f"controller.animation.kaw.{self.name}.flap"
+        self.anim_controllers[controller] = {"initial_state": "boden", "states": {
+            "boden": {"transitions": [{"luft": "variable.luft > 0.4 && variable.gleitet < 0.5"}]},
+            "luft": {"animations": ["flap"], "transitions": [{"boden": "variable.luft < 0.4 || variable.gleitet > 0.5"}]}}}
+        self.animations["c_flap"] = controller
+        self.play("c_flap")
+        self.table.setdefault("description", {})["sound_effects"] = {"flap": "kaw.entity.dragon.flap"}
 
     # ---- Angriffe und Gesten
 

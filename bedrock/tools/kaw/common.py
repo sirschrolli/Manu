@@ -287,6 +287,8 @@ class Context:
             self.patch(folder, file)
         # Jeder Ordner mit index.js ist ein Thema und lädt sich von selbst
         themes = sorted(f.parent.name for f in (self.bp / "scripts").glob("*/index.js") if f.parent.name not in ("schau", "tests", "core", "data"))
+        (self.bp / "scripts/themes.js").unlink(missing_ok=True)       # (im Repository liegt nur ein Hinweis)
+        self.from_base.discard(self.bp / "scripts/themes.js")
         if self.show:                                  # die Probefassung zeigt nur das Aussehen: keine halbfertigen Themen
             themes = [name for name in themes if name in ("hero",)]
             self.stubs(themes)
