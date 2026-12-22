@@ -1,0 +1,368 @@
+"""Prüft ein gebautes Paket, ohne dass ein Spiel läuft: check.py ZIEL [--kurz]
+
+1. Wesen, Gegenstände, Blöcke … gegen die Schemata von Mojang (wie streng der Server ist: unbekannte Felder sind Fehler)
+2. Verweise: Modelle, Bewegungen, Steuerungen, Bilder, Beutetabellen, Kennungen, Texte
+3. Molang: nur Abfragen und Rechenarten, die es gibt; Klammern schließen
+4. Größe: was ein Handy laden muss
+
+Die Schemata und Listen liest es aus einer Kopie von Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES); ohne sie entfällt Teil 1."""
+import json
+import os
+import re
+import sys
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+from urllib.parse import unquote
+
+SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
+SCHEMAS = SAMPLES / "metadata/json_schemas"
+problems, notes = [], []
+
+
+def version(text):
+    return tuple(int(x) for x in re.findall(r"\d+", str(text))[:3])
+
+
+# ---------------------------------------------------------------------------------------------- Schemata
+
+
+@lru_cache(maxsize=None)
+def schema(path):
+    return json.loads((SCHEMAS / path).read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=None)
+def catalog(area):
+    """Name -> [(Version, Datei)] für alle Schemata eines Bereichs (etwa server/entity)."""
+    found = {}
+    for file in (SCHEMAS / area).rglob("*.json"):
+        v = file.parent.name
+        if re.match(r"\d", v):
+            found.setdefault(file.stem, []).append((version(v), file.relative_to(SCHEMAS).as_posix()))
+    return {k: sorted(v) for k, v in found.items()}
+
+
+def newest(area, name, limit):
+    fitting = [f for v, f in catalog(area).get(name, []) if v <= limit]
+    return fitting[-1] if fitting else None
+
+
+def resolve(ref, base):
+    target, _, pointer = ref.partition("#")
+    file = base if not target else unquote(target)
+    if target and not target.startswith("/"):
+        file = (Path(base).parent / unquote(target)).as_posix()
+        parts = []
+        for p in file.split("/"):
+            if p == "..":
+                parts.pop()
+            elif p != ".":
+                parts.append(p)
+        file = "/".join(parts)
+    file = file.lstrip("/")
+    node = schema(file)
+    for step in [s for s in pointer.split("/") if s]:
+        node = node[unquote(step)]
+    return node, file
+
+
+TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
+
+
+def fits(value, node, base, path, depth=0):
+    """Fehler als Liste von Texten; leer, wenn der Wert passt."""
+    if node is True or node == {} or depth > 40:
+        return []
+    if "$ref" in node:
+        try:
+            target, file = resolve(node["$ref"], base)
+        except (FileNotFoundError, KeyError):
+            return []
+        return fits(value, target, file, path, depth + 1)
+    for key in ("oneOf", "anyOf"):
+        if key in node:
+            tries = [fits(value, option, base, path, depth + 1) for option in node[key]]
+            if any(not t for t in tries):
+                break
+            return min(tries, key=len)
+    if "allOf" in node:
+        errors = [e for option in node["allOf"] for e in fits(value, option, base, path, depth + 1)]
+        if errors:
+            return errors
+    kind = node.get("type")
+    if kind:
+        kinds = kind if isinstance(kind, list) else [kind]
+        ok = False
+        for k in kinds:
+            if k in ("number", "integer"):
+                ok |= isinstance(value, (int, float)) and not isinstance(value, bool) and (k == "number" or float(value) == int(value))
+            else:
+                ok |= isinstance(value, TYPES[k])
+        if not ok:
+            return [f"{path}: {json.dumps(value, ensure_ascii=False)[:60]} ist kein(e) {kind}"]
+    if "enum" in node and value not in node["enum"]:
+        return [f"{path}: {value!r} gibt es nicht ({', '.join(map(str, node['enum'][:12]))})"]
+    errors = []
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in node and value < node["minimum"] or "exclusiveMinimum" in node and value <= node["exclusiveMinimum"]:
+            errors.append(f"{path}: {value} ist zu klein")
+        if "maximum" in node and value > node["maximum"]:
+            errors.append(f"{path}: {value} ist zu groß")
+    if isinstance(value, dict):
+        known = node.get("properties", {})
+        for name in node.get("required", []):
+            if name not in value:
+                errors.append(f"{path}: {name} fehlt")
+        for name, inner in value.items():
+            if name in known:
+                errors += fits(inner, known[name], base, f"{path}.{name}", depth + 1)
+            elif "patternProperties" in node:
+                pattern = next((p for p in node["patternProperties"] if re.search(p, name)), None)
+                if pattern is not None:
+                    errors += fits(inner, node["patternProperties"][pattern], base, f"{path}.{name}", depth + 1)
+            elif isinstance(node.get("additionalProperties"), dict):
+                errors += fits(inner, node["additionalProperties"], base, f"{path}.{name}", depth + 1)
+            elif kind == "object" and "oneOf" not in node and "anyOf" not in node and known is not None and node.get("additionalProperties") is not True:
+                errors.append(f"{path}: Feld {name} gibt es nicht" + (f" (nur {', '.join(sorted(known)[:14])})" if known else ""))
+    if isinstance(value, list) and isinstance(node.get("items"), dict):
+        for i, inner in enumerate(value):
+            errors += fits(inner, node["items"], base, f"{path}[{i}]", depth + 1)
+    return errors
+
+
+def names_known(area, prefix="minecraft_"):
+    return {k for k in catalog(area) if k.startswith(prefix)}
+
+
+def components(where, parts, area, limit, gone):
+    for name, value in parts.items():
+        if not name.startswith("minecraft:"):
+            continue
+        key = name.replace(":", "_")
+        if name in gone and gone[name] <= limit:
+            problems.append(f"{where}: {name} gibt es ab {'.'.join(map(str, gone[name]))} nicht mehr")
+            continue
+        file = newest(area, key, limit)
+        if file is None:
+            if key not in catalog(area):
+                notes.append(f"{name} hat kein Schema")
+            continue
+        for e in fits(value, schema(file), file, name):
+            problems.append(f"{where}: {e}")
+
+
+# ---------------------------------------------------------------------------------------------- Molang
+
+
+@lru_cache(maxsize=None)
+def molang_words():
+    file = SAMPLES / "metadata/molang_modules/mojang-molang-queries.json"
+    if not file.exists():
+        return None, None
+    data = json.loads(file.read_text(encoding="utf-8"))
+    queries, functions = set(), set()
+
+    def collect(node):
+        if isinstance(node, dict):
+            n = node.get("name")
+            if isinstance(n, str):
+                n = n.lower()
+                if n.startswith(("query.", "q.")):
+                    queries.add(n.split(".", 1)[1])
+                elif n.startswith("math."):
+                    functions.add(n[5:])
+            for v in node.values():
+                collect(v)
+        elif isinstance(node, list):
+            for v in node:
+                collect(v)
+    collect(data)
+    return queries, functions
+
+
+def molang(where, text):
+    queries, functions = molang_words()
+    if text.count("(") != text.count(")") or text.count("{") != text.count("}") or text.count("[") != text.count("]"):
+        problems.append(f"{where}: Klammern schließen nicht: {text[:100]}")
+    if text.count("'") % 2:
+        problems.append(f"{where}: Anführung schließt nicht: {text[:100]}")
+    if queries:
+        for word in re.findall(r"\b(?:query|q)\.([A-Za-z_0-9]+)", text):
+            if word.lower() not in queries:
+                problems.append(f"{where}: query.{word} gibt es nicht")
+        for word in re.findall(r"\bmath\.([A-Za-z_]+)", text, re.I):
+            if word.lower() not in functions:
+                problems.append(f"{where}: math.{word} gibt es nicht")
+
+
+def formulas(where, node):
+    if isinstance(node, str):
+        if re.search(r"query\.|variable\.|math\.|\bq\.|\bv\.", node):
+            molang(where, node)
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            formulas(where, v)
+    elif isinstance(node, list):
+        for v in node:
+            formulas(where, v)
+
+
+# ---------------------------------------------------------------------------------------------- Verweise
+
+
+def load_all(base, pattern):
+    for file in sorted(base.glob(pattern)):
+        try:
+            yield file, json.loads(file.read_text(encoding="utf-8"))
+        except ValueError as e:
+            problems.append(f"{file.relative_to(base)}: kein gültiges JSON ({e})")
+
+
+def check_entities(bp, rp):
+    gone = {"minecraft:pushable": (1, 26, 40)}
+    ids = set()
+    for file, data in load_all(bp, "entities/**/*.json"):
+        limit = version(data["format_version"])
+        entity = data["minecraft:entity"]
+        name = entity["description"]["identifier"]
+        ids.add(name)
+        groups = entity.get("component_groups", {})
+        for where, parts in [("Wesen", entity.get("components", {})), *groups.items()]:
+            components(f"{name} [{where}]", parts, "server/entity", limit, gone)
+        text = json.dumps(entity.get("events", {}))
+        for group in re.findall(r'"component_groups": \[([^\]]*)\]', text):
+            for g in re.findall(r'"([^"]+)"', group):
+                if g not in groups:
+                    problems.append(f"{name}: Gruppe {g} fehlt")
+        for table in re.findall(r'"table": "([^"]+)"', json.dumps(entity)):
+            if not (bp / table).exists():
+                notes.append(f"{name}: Tabelle {table} fehlt")
+        if len(entity["description"].get("properties", {})) > 32:
+            problems.append(f"{name}: mehr als 32 Eigenschaften")
+    return ids
+
+
+def check_looks(rp, ids):
+    geometries, animations, controllers, renderers = set(), {}, set(), {}
+    for file, data in load_all(rp, "models/**/*.json"):
+        for g in data.get("minecraft:geometry", []):
+            i = g["description"]["identifier"]
+            if i in geometries:
+                problems.append(f"Modell {i} gibt es zweimal")
+            geometries.add(i)
+            names = {b["name"] for b in g.get("bones", [])}
+            lower = Counter(n.lower() for n in names)
+            for n, c in lower.items():
+                if c > 1:
+                    problems.append(f"{i}: Knochen {n} unterscheidet sich nur in Groß- und Kleinschreibung")
+            for b in g.get("bones", []):
+                if "parent" in b and b["parent"] not in names:
+                    problems.append(f"{i}: Knochen {b['name']} hängt an {b['parent']}, den es nicht gibt")
+    for file, data in load_all(rp, "animations/**/*.json"):
+        for k, v in data.get("animations", {}).items():
+            if k in animations:
+                problems.append(f"Bewegung {k} gibt es zweimal")
+            animations[k] = v
+            formulas(k, v)
+    for file, data in load_all(rp, "animation_controllers/**/*.json"):
+        for k, v in data.get("animation_controllers", {}).items():
+            controllers.add(k)
+            formulas(k, v)
+            for state in v.get("states", {}).values():
+                for t in state.get("transitions", []):
+                    for target in t:
+                        if target not in v["states"]:
+                            problems.append(f"{k}: Zustand {target} fehlt")
+    for file, data in load_all(rp, "render_controllers/**/*.json"):
+        for k, v in data.get("render_controllers", {}).items():
+            renderers[k] = v
+            formulas(k, v)
+    seen = set()
+    for file, data in load_all(rp, "entity/**/*.json"):
+        d = data["minecraft:client_entity"]["description"]
+        i = d["identifier"]
+        seen.add(i)
+        formulas(i, d.get("scripts", {}))
+        for t in d.get("textures", {}).values():
+            if t.startswith("textures/kaw/") and not (rp / (t + ".png")).exists() and not (rp / (t + ".tga")).exists():
+                problems.append(f"{i}: Bild {t} fehlt")
+        for g in d.get("geometry", {}).values():
+            if g.startswith("geometry.kaw") and g not in geometries:
+                problems.append(f"{i}: Modell {g} fehlt")
+        for short, a in d.get("animations", {}).items():
+            if a.startswith("animation.kaw") and a not in animations or a.startswith("controller.animation.kaw") and a not in controllers:
+                problems.append(f"{i}: Bewegung {a} fehlt")
+        for entry in d.get("scripts", {}).get("animate", []):
+            short = entry if isinstance(entry, str) else next(iter(entry))
+            if short not in d.get("animations", {}):
+                problems.append(f"{i}: animate nennt {short}, das nicht angemeldet ist")
+        for entry in d.get("render_controllers", []):
+            key = entry if isinstance(entry, str) else next(iter(entry))
+            if key.startswith("controller.render.kaw"):
+                if key not in renderers:
+                    problems.append(f"{i}: Zeichner {key} fehlt")
+                else:
+                    text = json.dumps(renderers[key])
+                    for kind, box in (("Texture", "textures"), ("Geometry", "geometry"), ("Material", "materials")):
+                        for word in re.findall(kind + r"\.([A-Za-z0-9_]+)", text):
+                            if word not in d.get(box, {}):
+                                problems.append(f"{i}: {kind}.{word} ist nicht angemeldet")
+    for i in sorted(ids):
+        if i.startswith("kingdomsatwar:") and i not in seen:
+            notes.append(f"{i}: hat Verhalten, aber kein Aussehen")
+
+
+def check_textures(rp):
+    file = rp / "textures/item_texture.json"
+    if file.exists():
+        for key, entry in json.loads(file.read_text(encoding="utf-8"))["texture_data"].items():
+            paths = entry["textures"] if isinstance(entry["textures"], list) else [entry["textures"]]
+            for p in paths:
+                p = p["path"] if isinstance(p, dict) else p
+                if p.startswith("textures/kaw") and not (rp / (p + ".png")).exists():
+                    problems.append(f"Gegenstandsbild {key}: {p} fehlt")
+
+
+def check_languages(rp):
+    texts = {}
+    for file in (rp / "texts").glob("*.lang"):
+        texts[file.stem] = dict(line.split("=", 1) for line in file.read_text(encoding="utf-8").splitlines() if "=" in line)
+    if len(texts) >= 2:
+        de, en = texts.get("de_DE", {}), texts.get("en_US", {})
+        for only, name in ((set(de) - set(en), "en_US"), (set(en) - set(de), "de_DE")):
+            for key in sorted(only)[:10]:
+                problems.append(f"{name}: Text {key} fehlt")
+
+
+def sizes(out):
+    for pack in ("bp", "rp"):
+        total = Counter()
+        for f in (out / pack).rglob("*"):
+            if f.is_file():
+                total[f.relative_to(out / pack).parts[0]] += f.stat().st_size
+        print(f"{pack}: " + ", ".join(f"{k} {v / 1e6:.1f} MB" for k, v in total.most_common(8)))
+
+
+def main():
+    out = Path(sys.argv[1])
+    bp, rp = out / "bp", out / "rp"
+    ids = check_entities(bp, rp) if SCHEMAS.exists() else set()
+    check_looks(rp, ids)
+    check_textures(rp)
+    check_languages(rp)
+    sizes(out)
+    grouped = Counter(problems)
+    print(f"{len(problems)} Fehler, {len(set(notes))} Hinweise")
+    shown = 60 if "--kurz" not in sys.argv else 20
+    kinds = Counter(re.sub(r"^[^:]*:[^:\]]*\]?: ?", "", p)[:110] for p in problems)
+    for text, n in kinds.most_common(shown):
+        example = next(p for p in grouped if text in p)
+        print(f"{n:5d} × {example[:260]}")
+    for text in sorted(set(notes))[:15]:
+        print("      Hinweis:", text)
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

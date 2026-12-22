@@ -9,7 +9,7 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 
 | Ordner | Inhalt |
 |---|---|
-| `export/` | Was die Java-Mod über sich selbst sagt: `werte.tar.xz` (Gegenstände, Blöcke, Wesen, Kreativ-Reiter), `modelle.tar.xz` (Modelle aller Wesen und ihre abgetasteten Bewegungen). Geschrieben von `client/dev/BedrockExport.java` (Szene `bedrock`). |
+| `export/` | Was die Java-Mod über sich selbst sagt: `werte.tar.xz` (Gegenstände, Blöcke, Wesen, Kreativ-Reiter), `modelle.tar.xz` (Modelle aller Wesen und ihre abgetasteten Bewegungen), `bilder.tar.xz` (was das Spiel je Wesen und Gestalt wirklich zeichnet, dazu alle Angriffe). Geschrieben von `client/dev/BedrockExport.java` und `BedrockScenes.java` (Szenen `bedrock_werte`, `bedrock_modelle`, `bedrock_bilder`). |
 | `tools/build.py` | Baut alles: liest `export/`, die fertigen Daten und Bilder der Java-Mod (`src/main/resources`, `src/generated/resources`) und die Ordner `bp/` und `rp/`. |
 | `tools/kaw/*.py` | Die Umwandler, je Thema einer, jeder mit `run(ctx)`. |
 | `bp/`, `rp/` | Von Hand Geschriebenes – Scripts, Sonderfälle, Fenster, Partikel. Es kommt zuletzt und gewinnt gegen Umgewandeltes. |
@@ -18,6 +18,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 
     python3 bedrock/tools/build.py ZIEL [--ohne-ton] [--nur items,blocks]   # -> ZIEL/bp, ZIEL/rp (und mit --packen das .mcaddon)
     python3 bedrock/tools/check.py ZIEL
+    python3 bedrock/tools/build.py ZIEL --grund FERTIGES_PAKET --nur keiner --proben   # nur Scripts und Texte darüberlegen (unter einer Sekunde)
+    python3 bedrock/tools/vorschau.py ZIEL cave_troll,fire_dragon BILD.png --bewegung "idle@0|walk@2|roar@0.6"   # Wesen ansehen ohne Spiel
 
 ## Regeln
 
@@ -44,7 +46,25 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist |
 | `core/kinds.js` | `kind(id, { tick, spawn, hurt, die, interact })` – Verhalten je Wesensart; kennt alle geladenen Wesen ohne ständiges Suchen |
 | `core/components.js` | eigene Bausteine für Gegenstände und Blöcke (`item("kingdomsatwar:…", {...})`, `block(...)`) |
+| `core/body.js` | Gesten, Haltungen und Gestalten der Wesen (`play`, `pose`, `look`) |
 | `core/vec.js`, `core/fx.js`, `core/combat.js` | Rechnen mit Orten, Partikel und Klänge, Schaden und Stöße |
+| `data/*.js` | erzeugt: `looks.js` (Gestalten, Haltungen, Gesten), `kinds.js` (alle Kennungen) |
 
 Am Ende des Ladens schreibt `main.js` `[KAW] FERTIG` ins Protokoll; darauf wartet die Probe in der Cloud. Eigene Prüfungen liegen unter
 `bp/scripts/tests/` und laufen nur, wenn das Paket mit `--proben` gebaut wurde.
+
+## Wesen
+
+`tools/kaw/entities.py` legt alle Wesen an: Aussehen (`entity_looks.py`), Verhalten (`entity_minds.py`).
+
+- **Kennungen**: Wesen, die es auch in Minecraft gibt (Wiedergänger, Rind, Gerippe …), behalten in Bedrock die Vanilla-Kennung und bekommen nur unser
+  Aussehen – so bleibt alles, was das Spiel mit ihnen kann (Tabelle: `tools/kaw/vanilla_ids.json`). Alle anderen heißen wie in Java `kingdomsatwar:…`.
+- **Gestalt** (Rasse, Beruf, Rang, Spielart): Eigenschaft `kingdomsatwar:look`; die Nummern stehen in `scripts/data/looks.js` (`LOOKS`).
+- **Haltungen** (sitzt, wütend, kniet, betet …): Bits der Eigenschaft `kingdomsatwar:poses` (`POSES`). **Gesten** (Biss, Brüllen, `attack_7` …): `CLIPS` mit ihrer
+  Dauer in Ticks. Scripts benutzen dafür `core/body.js`: `play(wesen, "attack_7")`, `pose(wesen, "sit", true)`, `look(wesen, "smith/1")`.
+- **Welche Abfrage des Spiels welche Haltung auslöst**, steht in `tools/kaw/entity_table.py` – dort nachbessern, nicht im Ergebnis.
+- **Verhalten ergänzen**: `tools/kaw/minds/<name>.json` wird in das umgewandelte Verhalten gemischt (Bausteine, Gruppen, Ereignisse; `null` löscht). Eine Datei
+  kann mit `"names": [...]` für mehrere Wesen gelten.
+- **Familien** für Filter: `kaw` (alle), der Name selbst (`cave_troll`), dazu `kaw_soldier`, `kaw_realm`, `kaw_bandit`, `kaw_people`, `kaw_citizen`, `kaw_villager`,
+  `kaw_dragon`, `kaw_boss`, `kaw_mage`, `kaw_dungeon`, `monster`, `undead`, `arthropod`, `aquatic`.
+- Bosse und Künste sind Scripts: Das JSON gibt ihnen Leben, Schaden, Laufen, Zielen und den einfachen Hieb.

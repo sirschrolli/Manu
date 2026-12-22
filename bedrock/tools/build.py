@@ -1,6 +1,8 @@
-"""Baut die Bedrock-Fassung. Aufruf: build.py ZIEL [--ohne-ton] [--proben] [--packen VERSION] [--nur thema,thema]
+"""Baut die Bedrock-Fassung. Aufruf: build.py ZIEL [--ohne-ton] [--proben] [--packen VERSION] [--nur thema,thema] [--grund ORDNER]
 
-ZIEL/bp ist danach das Verhaltenspaket, ZIEL/rp das Ressourcenpaket. Die Umwandler stehen in tools/kaw, je Thema einer mit run(ctx)."""
+ZIEL/bp ist danach das Verhaltenspaket, ZIEL/rp das Ressourcenpaket. Die Umwandler stehen in tools/kaw, je Thema einer mit run(ctx).
+Mit --grund liegt ein fertig gebautes Paket darunter: „--grund G --nur keiner“ legt nur das von Hand Geschriebene (Scripts, Texte) darüber
+und braucht dafür Sekunden."""
 import argparse
 import importlib
 import shutil
@@ -23,6 +25,7 @@ def main():
     p.add_argument("--proben", action="store_true")
     p.add_argument("--packen", metavar="VERSION")
     p.add_argument("--nur")
+    p.add_argument("--grund")
     a = p.parse_args()
     out = Path(a.ziel).resolve()
     for name in ("bp", "rp"):
@@ -30,6 +33,8 @@ def main():
             shutil.rmtree(out / name)
     ctx = Context(out, sound=not a.ohne_ton, tests=a.proben)
     only = set(a.nur.split(",")) if a.nur else None
+    if a.grund:
+        ctx.start_from(Path(a.grund).resolve())
     for step in STEPS:
         if only and step not in only:
             continue

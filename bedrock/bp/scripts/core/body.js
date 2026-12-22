@@ -1,0 +1,50 @@
+// Der Körper eines Wesens: Gesten abspielen, Haltungen ein- und ausschalten, Gestalt wählen. Welche es gibt, steht in data/looks.js
+// (erzeugt aus den Bewegungen der Java-Mod).
+import { CLIPS, LOOKS, POSES } from "../data/looks.js";
+import { report } from "./time.js";
+
+/** Kurzer Name eines Wesens: „kingdomsatwar:cave_troll“ -> „cave_troll“. */
+export const short = entity => entity.typeId.slice(entity.typeId.indexOf(":") + 1);
+
+/** Wie lange eine Geste dauert (Ticks); 0, wenn es sie nicht gibt. */
+export const clipTicks = (name, clip) => CLIPS[name]?.[clip] ?? 0;
+
+/**
+ * Spielt eine Geste für alle in der Nähe: `play(boss, "attack_3")`, `play(dragon, "roar")`. Gibt die Dauer in Ticks zurück.
+ * `blend`: Sekunden, in denen sie ausklingt; `stop`: Molang-Bedingung, die sie vorzeitig beendet.
+ */
+export function play(entity, clip, { blend = 0.25, stop } = {}) {
+  const name = short(entity);
+  const ticks = clipTicks(name, clip);
+  if (!ticks) {
+    report("play", `${name} hat keine Bewegung „${clip}“ (nur ${Object.keys(CLIPS[name] ?? {}).join(", ")})`);
+    return 0;
+  }
+  entity.playAnimation(`animation.kaw.${name}.${clip}`, { blendOutTime: blend, controller: `kaw_${clip}`, ...(stop ? { stopExpression: stop } : {}) });
+  return ticks;
+}
+
+/** Schaltet eine dauernde Haltung: `pose(soldier, "salute", true)`. Mehrere zugleich sind möglich. */
+export function pose(entity, name, on = true) {
+  const bit = POSES[short(entity)]?.[name];
+  if (bit === undefined) return report("pose", `${short(entity)} hat keine Haltung „${name}“`);
+  const now = entity.getProperty("kingdomsatwar:poses") ?? 0;
+  const next = on ? now | (1 << bit) : now & ~(1 << bit);
+  if (next !== now) entity.setProperty("kingdomsatwar:poses", next);
+}
+
+export const hasPose = (entity, name) => {
+  const bit = POSES[short(entity)]?.[name];
+  return bit !== undefined && ((entity.getProperty("kingdomsatwar:poses") ?? 0) >> bit) % 2 === 1;
+};
+
+/** Wählt die Gestalt: Nummer oder Schlüssel aus LOOKS („smith/1“, „fleckvieh“). */
+export function look(entity, key) {
+  const looks = LOOKS[short(entity)];
+  if (!looks) return;
+  const number = typeof key === "number" ? key : looks.findIndex(keys => keys.includes(key));
+  if (number < 0) return report("look", `${short(entity)} hat keine Gestalt „${key}“`);
+  entity.setProperty("kingdomsatwar:look", Math.min(number, looks.length - 1));
+}
+
+export const lookKeys = entity => LOOKS[short(entity)]?.[entity.getProperty("kingdomsatwar:look") ?? 0] ?? [];

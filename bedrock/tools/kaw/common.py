@@ -1,10 +1,13 @@
 """Was alle Umwandler brauchen: Quellen, Ziel, Bilder, Texte, Schreiben von JSON."""
+import hashlib
 import io
 import json
 import os
 import shutil
 import tarfile
+import tempfile
 import zipfile
+from collections.abc import Mapping
 from functools import cached_property
 from pathlib import Path
 
@@ -13,6 +16,42 @@ BEDROCK = Path(__file__).resolve().parents[2]
 ROOT = Path(os.environ.get("KAW_JAVA") or BEDROCK.parent)
 MOD = "kingdomsatwar"
 ENGINE = [1, 26, 70]
+
+
+class Unpacked(Mapping):
+    """Ein Archiv voller JSON-Dateien, die erst beim Zugriff gelesen werden (alle auf einmal bräuchten mehrere Gigabyte). Ausgepackt liegt es
+    in einem Zwischenspeicher neben anderen Bauten; der Name des Ordners hängt am Inhalt des Archivs."""
+
+    def __init__(self, archive: Path):
+        mark = hashlib.sha256(archive.read_bytes()).hexdigest()[:12]
+        self.folder = Path(os.environ.get("KAW_CACHE") or Path(tempfile.gettempdir()) / "kaw_cache") / f"{archive.name.split('.')[0]}_{mark}"
+        if not self.folder.is_dir():
+            part = self.folder.with_name(self.folder.name + f"_{os.getpid()}")
+            part.mkdir(parents=True)
+            with tarfile.open(archive) as tar:
+                for m in tar:
+                    if m.isfile() and m.name.endswith(".json") and not Path(m.name).name.startswith("_"):
+                        (part / Path(m.name).name).write_bytes(tar.extractfile(m).read())
+            try:
+                part.rename(self.folder)
+            except OSError:          # ein anderer Bau war schneller
+                shutil.rmtree(part)
+        self.names = sorted(f.stem for f in self.folder.glob("*.json"))
+
+    def __getitem__(self, name):
+        file = self.folder / f"{name}.json"
+        if not file.is_file():
+            raise KeyError(name)
+        return json.loads(file.read_text(encoding="utf-8"))
+
+    def __contains__(self, name):
+        return (self.folder / f"{name}.json").is_file()
+
+    def __iter__(self):
+        return iter(self.names)
+
+    def __len__(self):
+        return len(self.names)
 
 
 class Context:
@@ -25,6 +64,39 @@ class Context:
         self.blocks_json, self.sound_definitions, self.catalog = {}, {}, []
         self.lang = {"de_DE": {}, "en_US": {}}
         self.warnings, self._report = [], []
+        self.from_base = set()
+
+    # ---------------------------------------------------------------- Auf einem fertigen Paket weiterbauen
+    def start_from(self, base: Path) -> None:
+        """Übernimmt ein fertig gebautes Paket (harte Verweise, kostet weder Zeit noch Platz). Einzelne Schritte und alles von Hand Geschriebene
+        kommen danach darüber – so prüft man Scripts in Sekunden, ohne jedes Mal alle Wesen neu zu zeichnen."""
+        for pack, target in (("bp", self.bp), ("rp", self.rp)):
+            for file in (base / pack).rglob("*"):
+                relative = file.relative_to(base / pack)
+                if not file.is_file() or relative.parts[:2] == ("scripts", "tests"):
+                    continue
+                (target / relative).parent.mkdir(parents=True, exist_ok=True)
+                os.link(file, target / relative)
+                self.from_base.add(target / relative)
+        load = lambda path: json.loads((self.rp / path).read_text(encoding="utf-8")) if (self.rp / path).exists() else {}
+        self.item_textures.update(load("textures/item_texture.json").get("texture_data", {}))
+        self.terrain_textures.update(load("textures/terrain_texture.json").get("texture_data", {}))
+        self.flipbooks += load("textures/flipbook_textures.json") or []
+        self.blocks_json.update({k: v for k, v in load("blocks.json").items() if k != "format_version"})
+        self.sound_definitions.update(load("sounds/sound_definitions.json").get("sound_definitions", {}))
+        catalog = self.bp / "item_catalog/crafting_item_catalog.json"
+        if catalog.exists():
+            self.catalog += json.loads(catalog.read_text(encoding="utf-8"))["minecraft:crafting_items_catalog"]["categories"]
+        for code, texts in self.lang.items():
+            file = self.rp / f"texts/{code}.lang"
+            if file.exists():
+                texts.update(line.split("=", 1) for line in file.read_text(encoding="utf-8").splitlines() if "=" in line)
+
+    def _make_room(self, file: Path) -> None:
+        """Eine Datei aus dem Grundpaket darf ersetzt werden (erst lösen, dann schreiben – sonst änderte sich das Grundpaket mit)."""
+        if file in self.from_base:
+            file.unlink()
+            self.from_base.discard(file)
 
     # ---------------------------------------------------------------- Quellen
     main = ROOT / "src/main/resources"
@@ -69,19 +141,14 @@ class Context:
         return self._values["tabs"]
 
     @cached_property
-    def models(self) -> dict:
-        """Modelle und Bewegungen aller Wesen (Schlüssel ohne Namensraum)."""
-        with tarfile.open(BEDROCK / "export/modelle.tar.xz") as tar:
-            return {Path(m.name).stem: json.load(io.TextIOWrapper(tar.extractfile(m), "utf-8")) for m in tar
-                    if m.name.endswith(".json") and not Path(m.name).name.startswith("_")}
+    def models(self) -> Mapping:
+        """Modelle und Bewegungen aller Wesen (Schlüssel ohne Namensraum); jeder Zugriff liest die Datei neu."""
+        return Unpacked(BEDROCK / "export/modelle.tar.xz")
 
     @cached_property
-    def drawings(self) -> dict:
+    def drawings(self) -> Mapping:
         """Was das Spiel je Wesen und Gestalt zeichnet, dazu die Bewegungen der Angriffe (Schlüssel ohne Namensraum)."""
-        with tarfile.open(BEDROCK / "export/bilder.tar.xz") as tar:
-            found = {Path(m.name).stem: json.load(io.TextIOWrapper(tar.extractfile(m), "utf-8")) for m in tar
-                     if m.name.endswith(".json") and not Path(m.name).name.startswith("_")}
-        return dict(sorted(found.items()))
+        return Unpacked(BEDROCK / "export/bilder.tar.xz")
 
     @cached_property
     def java_lang(self) -> dict:
@@ -95,6 +162,7 @@ class Context:
     def write(self, pack: str, path: str, value) -> None:
         """Schreibt JSON (oder Text) nach bp/… oder rp/…; zweimal dieselbe Datei ist ein Fehler im Umwandler."""
         file = (self.bp if pack == "bp" else self.rp) / path
+        self._make_room(file)
         if file.exists():
             raise FileExistsError(f"{pack}/{path} wird zweimal geschrieben")
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -108,6 +176,7 @@ class Context:
             return None
         path = f"textures/kaw/{bedrock}"
         target = self.rp / (path + ".png")
+        self._make_room(target)
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
@@ -172,8 +241,16 @@ class Context:
                             key, value = line.split("=", 1)
                             self.lang[file.stem][key] = value
                     continue
+                self._make_room(target / relative)
                 (target / relative).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(file, target / relative)
+        if self.tests:
+            # Proben laden sich nach dem Spiel; das fertige Paket kennt sie nicht
+            main = self.bp / "scripts/main.js"
+            names = sorted(f.name for f in (BEDROCK / "bp/scripts/tests").glob("*.js"))
+            text = main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
+            main.unlink()
+            main.write_text(text, encoding="utf-8")
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
             if missing:

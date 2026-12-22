@@ -37,9 +37,49 @@ class Pictures:
             namespace, path = identifier.split(":", 1)
             file = self.ctx.source(f"assets/{namespace}/{path}") if namespace == "kingdomsatwar" else None
             self.cache[identifier] = Image.open(file).convert("RGBA") if file else None
-            if file is None:
+            if file is None and namespace == "kingdomsatwar":
                 self.ctx.warn(f"Bild fehlt: {identifier}")
         return self.cache[identifier]
+
+    def leather(self, identifier, parts):
+        """Sattel und Zaumzeug: Das Bild von Minecraft nehmen wir nicht mit – hier malt der Umwandler ein eigenes in Leder und Messing."""
+        size = None
+        faces = [(c, f) for p in parts for c in p["cubes"] for f in c["faces"]]
+        for cube, face in faces:
+            v = np.array(face["v"], float)
+            spread = v[:, :3].max(0) - v[:, :3].min(0)
+            du, dv = v[:, 3].max() - v[:, 3].min(), v[:, 4].max() - v[:, 4].min()
+            size_of = np.array(cube["max"], float) - np.array(cube["min"], float)
+            axis = int(np.argmin(spread))
+            if axis == 2 and du > 0 and dv > 0 and size_of[0] >= 1 and size_of[1] >= 1:
+                size = (round(size_of[0] / du), round(size_of[1] / dv))
+                break
+        if size is None:
+            size = (64, 64)
+        rng = np.random.default_rng(7)
+        picture = np.zeros((size[1], size[0], 4), np.uint8)
+        for cube, face in faces:
+            v = np.array(face["v"], float)
+            x0, x1 = sorted((round(v[:, 3].min() * size[0]), round(v[:, 3].max() * size[0])))
+            y0, y1 = sorted((round(v[:, 4].min() * size[1]), round(v[:, 4].max() * size[1])))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            dims = np.array(cube["max"], float) - np.array(cube["min"], float)
+            small = np.prod(np.maximum(dims, 0.5)) < 14
+            base = np.array([176, 146, 74] if small else [122, 74, 38], float)
+            shade = {1: 1.0, 0: 0.86, 2: 0.93}[int(np.argmin(v[:, :3].max(0) - v[:, :3].min(0)))]
+            h, w = y1 - y0, x1 - x0
+            tone = base * shade * (1 + rng.uniform(-0.07, 0.07, (h, w, 1)))
+            if h > 3 and w > 3:
+                edge = np.zeros((h, w, 1), bool)
+                edge[[0, -1], :] = edge[:, [0, -1]] = True
+                tone = np.where(edge, tone * 0.72, tone)
+                seam = np.zeros((h, w, 1), bool)
+                seam[1, 1:-1:2] = seam[-2, 1:-1:2] = True
+                tone = np.where(seam, np.array([196, 158, 104.0]), tone)
+            picture[y0:y1, x0:x1, :3] = np.clip(tone, 0, 255)
+            picture[y0:y1, x0:x1, 3] = 255
+        self.cache[identifier] = Image.fromarray(picture, "RGBA")
 
     @staticmethod
     def tint(image, tint):
@@ -182,7 +222,7 @@ class Look:
         self.textures, self.materials, self.geometries = {}, {}, {}
         self.controllers, self.animations, self.animate, self.pre, self.initialize = [], {}, [], [], []
         self.anim_controllers = {}
-        self.poses, self.gestures = {}, {}
+        self.poses, self.gestures, self.look_keys = {}, {}, []
         self.files = {}
 
     # ------------------------------------------------------------------ Gestalten
@@ -214,7 +254,7 @@ class Look:
         looks = self.looks()
         self.look_keys = [keys for keys, _ in looks]
         drawn = [self.nodes(d) for _, d in looks]
-        if not drawn or not drawn[0]:
+        if not drawn or not drawn[0] or self.pictures.load(drawn[0][0]["tex"]) is None:
             return False
         self.look = self.table.get("look_variable") or (LOOK if len(looks) > 1 else "0")
         self.main = drawn[0][0]["m"]
@@ -412,7 +452,10 @@ class Look:
             self.layer(f"s{number}", per_look, None)
 
     def layer(self, label, per_look, condition):
+        per_look = [n if n and self.pictures.load(n["tex"]) is not None else None for n in per_look]
         nodes = [n for n in per_look if n]
+        if not nodes:
+            return
         kind = nodes[0]["type"]
         model = nodes[0]["m"]
         for n in nodes:
@@ -487,15 +530,34 @@ class Look:
             if not more:
                 continue
             if slot == "saddle":
+                if self.pictures.load(more[0]["tex"]) is None:
+                    self.pictures.leather(more[0]["tex"], self.shot["models"][more[0]["m"]]["geometry"])
                 self.layer("sattel", [more[0]] * len(self.look_keys), "query.is_saddled")
             elif slot == "body":
                 armor.append((item, more))
         condition = self.table.get("armor")
-        if armor and condition:
-            self.armor(armor, condition)
+        if armor and self.table.get("armor_paths"):
+            self.vanilla_armor(armor[0][1][0]["m"], self.table["armor_paths"], condition)
+        elif armor and condition:
+            self.armor([(i, m) for i, m in armor if all(n["tex"].startswith("kingdomsatwar:") for n in m)], condition)
+
+    def vanilla_armor(self, model, paths, index):
+        """Panzer und Decken von Minecraft: nur beim Namen genannt, das Spiel hat die Bilder selbst."""
+        size = self.table.get("armor_size", (64, 64))
+        self.size.setdefault(model, size)
+        self.geometries["panzer"] = self.geometry_of(model, "_panzer")
+        self.materials["panzer"] = CUTOUT
+        names = []
+        for i, path in enumerate(paths, 1):
+            self.textures[f"panzer_{i}"] = path
+            names.append(f"Texture.panzer_{i}")
+        self.controllers.append((".panzer", {"geometry": "Geometry.panzer", "materials": [{"*": "Material.panzer"}], "arrays": {"textures": {"Array.panzer": names}},
+                                             "textures": [f"Array.panzer[{index} - 1]"]}, f"{index} > 0"))
 
     def armor(self, armor, index):
         """Panzer: ein Bild je Gegenstand; `index` ist die Formel für die Nummer (0 = keiner)."""
+        if not armor:
+            return
         layers = max(len(m) for _, m in armor)
         for j in range(layers):
             nodes = [m[j] if len(m) > j else None for _, m in armor]

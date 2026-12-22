@@ -143,18 +143,22 @@ TABLE = {
                             "scaleY": "(1 + variable.schwellen * 0.1) / variable.beben"},
                 "overlay": {"r": 1, "g": 1, "b": 1, "a": "math.mod(math.round(query.swell_amount * 10), 2) * 0.6"}},
     "spider": {**chosen(case((SNOWY, 3), (DRY, 1), (f"{JUNGLE} || {WET}", 2), 0)),
-               "poses": {"climb": "query.is_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
-    "cave_spider": {"poses": {"climb": "query.is_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
+               "poses": {"climb": "query.is_wall_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
+    "cave_spider": {"poses": {"climb": "query.is_wall_climbing", "threat": TARGET, "bite": "variable.attack_time > 0", "airborne": "!query.is_on_ground"}, "seconds": {"bite": 0.12, "airborne": 0.12}},
     "slime": {**chosen(f"variable.look = {WET} && query.position(1) > 50 ? 0 : 1;"), "squish": True},
     "magma_cube": {**chosen(f"variable.look = {BASALT} ? 1 : 0;"), "squish": True, "poses": {"squish": ""}},
     "sulfur_cube": {"squish": True, "upright": True},
     "witch": {**chosen(f"variable.look = {WET} ? 0 : ({DARK} ? 1 : (t.r < 30 ? 0 : (t.r < 65 ? 1 : 2)));"),
-              "poses": {"holding_potion": "", "drinking": "query.is_using_item || query.is_drinking", "drink": ""}, "skip": HUMANOID_SKIP},
+              "poses": {"holding_potion": "", "drinking": "query.is_using_item", "drink": ""}, "skip": HUMANOID_SKIP},
     "phantom": {**chosen(pick(70, 30)), "rest_as": "phase:flapTime", "poses": {"flap_time": ""}, "no_walk": True},
     "silverfish": chosen("variable.look = query.position(1) < 0 ? 1 : 0;"),
     "pillager": {**chosen(case((f"{SNOWY} || {TAIGA}", 2), (DRY, 1), 0)), "poses": {"riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP},
-    "vindicator": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} ? 30 : 65) ? 0 : 1;"), "poses": {"riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP},
-    "evoker": {**chosen(f"variable.look = {DARK} || t.r < 55 ? 0 : 1;"), "poses": {"casting_spell": "query.is_casting", "riding": "query.is_riding", "aggressive": ""}, "skip": HUMANOID_SKIP},
+    "vindicator": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} ? 30 : 65) ? 0 : 1;"), "poses": {"riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP,
+                   "parts": {"arms": f"!{TARGET}", "right_arm": TARGET, "left_arm": TARGET}},
+    "evoker": {**chosen(f"variable.look = {DARK} || t.r < 55 ? 0 : 1;"), "poses": {"casting_spell": "query.is_casting", "riding": "query.is_riding", "aggressive": ""}, "skip": HUMANOID_SKIP,
+               "parts": {"arms": "!query.is_casting", "right_arm": "query.is_casting", "left_arm": "query.is_casting"}},
+    "illusioner": {"poses": {"casting_spell": "", "riding": "query.is_riding", "aggressive": TARGET}, "skip": HUMANOID_SKIP,
+                   "parts": {"arms": f"!{TARGET}", "right_arm": TARGET, "left_arm": TARGET}},
     "vex": {**chosen(pick(50, 50)), "poses": {"charging": "query.is_charging"}},
     "ravager": {**chosen(f"variable.look = {DRY} || {SNOWY} ? 1 : 0;"),
                 "poses": {"stunned_ticks_remaining": "query.is_stunned", "attack_ticks_remaining": "query.is_delayed_attacking || variable.attack_time > 0", "roar": "query.is_roaring"},
@@ -223,6 +227,18 @@ for _element in ("fire", "ice", "lightning", "nature", "earth", "water"):
     # gezähmte Drachen wachsen: minecraft:scale je Stufe, der Panzer steht in einer Eigenschaft
     TABLE[f"{_element}_dragon"] = {"armor": "query.property('kingdomsatwar:armor')", "scale": "1",
                                    "pre_animation": ["variable.groesse = math.max(query.model_scale, 0.1);"]}
+
+
+HORSE_ARMOR = [f"textures/entity/horse2/armor/horse_armor_{n}" for n in ("leather", "iron", "gold", "diamond", "copper", "netherite")]
+LLAMA_DECOR = [f"textures/entity/llama/decor/decor_{n}" for n in ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "silver", "cyan", "purple", "blue", "brown", "green",
+                                                                 "red", "black")]
+TABLE["horse"]["armor_paths"] = TABLE["zombie_horse"]["armor_paths"] = HORSE_ARMOR
+for _name in ("llama", "trader_llama"):
+    TABLE[_name].update({"armor": "variable.decke", "armor_paths": LLAMA_DECOR + ["textures/entity/llama/decor/trader_llama_decor"], "armor_size": (128, 64),
+                         "pre_animation": ["variable.decke = (query.mark_variant == 1 && variable.DecorTextureIndex == 0) ? 17 : variable.DecorTextureIndex;"]})
+for _name in ("nautilus", "zombie_nautilus"):
+    TABLE[_name] = {"armor": "query.armor_texture_slot(4)", "armor_size": (128, 128),
+                    "armor_paths": [f"textures/entity/nautilus/armor/nautilus_armor_{n}" for n in ("copper", "iron", "gold", "diamond", "netherite")]}
 
 
 def entry(name):
