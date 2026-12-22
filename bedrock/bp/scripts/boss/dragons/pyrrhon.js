@@ -1,7 +1,7 @@
 // Pyrrhon, der Aschenfürst: steigt beim Erwachen aus dem Lavasee seines Kraters. Das Muster für einen vollständigen Boss (siehe boss/README.md).
 import { AFFLICT, attack, defineBoss, eruption, fx, rainfall, RAD, volley, when } from "../core/index.js";
 import { flat, rand } from "../../core/vec.js";
-import { bite, breathOf, buffet, claw, diveOf, dragon, novaOf, roar, sink, tail, trample } from "./common.js";
+import { bite, breathOf, buffet, claw, diveOf, dragon, fallen, novaOf, roar, tail, trample } from "./common.js";
 
 const burn = seconds => e => AFFLICT.burn(e, seconds);
 
@@ -208,29 +208,5 @@ defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", {
     },
   },
 
-  death: {
-    tick(boss, t) {
-      const { dimension } = boss, body = { x: boss.pos.x, y: boss.pos.y + 3 * sink(t), z: boss.pos.z };
-      if (t === 1) boss.say("death", 8, 0.95);
-      if (t < 60) {
-        if (t % 3 === 0) fx.burst(dimension, "flame", body, { n: 16, radius: 3, speed: 1.4 });
-        if (t % 10 === 0) {
-          const at = { x: body.x + rand(-4, 4), y: body.y + rand(0, 3), z: body.z + rand(-4, 4) };
-          fx.blast(dimension, at);
-          boss.sound("GENERIC_EXPLODE", 2, 0.9, at);
-        }
-        if (t === 30) boss.say("hurt", 6, 0.9);
-      } else if (t < 130) {
-        if (t % 5 === 0) fx.burst(dimension, "smoke", { ...body, y: body.y + 1.5 }, { n: 14, radius: 3.4, speed: 0.8, lift: 1.4, size: 0.7, ticks: 32 });
-      } else {
-        if (t % 4 === 0) fx.burst(dimension, "fire", body, { n: 20, radius: 4, speed: 1.6 });
-        if (t === 160) {
-          fx.blast(dimension, body, true);
-          fx.burst(dimension, "star", body, { n: 80, radius: 3, speed: 8, color: 0xffd080, ticks: 34 });
-          boss.sound("GENERIC_EXPLODE", 6, 0.6, body);
-          boss.sound("TOTEM_USE", 3, 0.6, body);
-        }
-      }
-    },
-  },
+  death: fallen({ sparks: "flame" }),
 }));

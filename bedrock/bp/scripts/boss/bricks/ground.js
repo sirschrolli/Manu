@@ -63,8 +63,9 @@ export const nova = ({ load = 20, spread = 24, r0 = 3, radius = 20, damage = 12,
 
 /**
  * Ausbruch: `waves`-mal glüht es unter jedem Gegner (und an `extra` weiteren Stellen) `warn` Ticks lang, dann bricht das Element hervor.
+ * `struck(boss, ort)`: was dort noch geschieht (Säulen aus Eis, Ranken …); `show(boss, ort)` ersetzt das Bild des Einschlags.
  */
-export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, radius = 2.4, range = 36, extra = 3, damage = 12, up = 1.1, tall = 3, afflict, sound = ["GENERIC_EXPLODE", 3, 0.4], quake = 0.5, size = 1.4, ...more }) => attack({
+export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, radius = 2.4, range = 36, extra = 3, damage = 12, up = 1.1, tall = 3, afflict, sound = ["GENERIC_EXPLODE", 3, 0.4], quake = 0.5, size = 1.4, show, struck, ...more }) => attack({
   clip: "erupt", ticks: boss => first + 18 + amount(waves, boss) * gap, cooldown: 200, turn: 10, weight: when(4, { far: range }),
   tick(boss, target, t, run) {
     if (t === first) {
@@ -84,7 +85,9 @@ export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, 
     }
     if (i % gap !== warn) return;
     for (const spot of run.spots) {
-      impact(boss.dimension, element ?? boss.def.element, spot, size, { quiet: false });
+      if (show) show(boss, spot);
+      else impact(boss.dimension, element ?? boss.def.element, spot, size, { quiet: false });
+      struck?.(boss, spot);
       boss.hit(boss.around(spot, radius, tall), { damage, afflict, push: [0, up], from: spot });
     }
   },
@@ -126,17 +129,19 @@ export const rainfall = ({ shot, element, from = 18, to = 96, every = 5, height 
 }, more);
 
 /**
- * Ein Feld, das liegen bleibt (Glut, Gift, Eis): `ticks` lang bekommt alle `every` Ticks Schaden, wer darin steht. `follow()`: neue Mitte je Tick.
+ * Ein Feld, das liegen bleibt (Glut, Gift, Eis): `ticks` lang bekommt alle `every` Ticks Schaden, wer darin steht. `follow()`: neue Mitte je Tick;
+ * `radius` darf eine Funktion der vergangenen Ticks sein (es schrumpft).
  */
 export function field(boss, at, { radius = 2.5, ticks = 100, every = 10, damage = 2, sprite, color, afflict, tall = 2, follow, sound } = {}) {
   let center = at;
   noise(boss, sound, at);
   boss.during(ticks, i => {
     center = follow?.(center, i) ?? center;
+    const r = typeof radius === "function" ? radius(i) : radius;
     if (i % 10 === 0) {
-      disc(boss.dimension, sprite ?? boss.def.element, { ...center, y: center.y + 0.1 }, radius, { n: radius * radius * 1.2 + 4, up: 0.7, ticks: 16, size: 0.35, color });
-      if (i % 20 === 0) ring(boss.dimension, "glow", { ...center, y: center.y + 0.1 }, radius, { n: radius * 5, ticks: 22, size: 0.16, color: color ?? boss.color });
+      disc(boss.dimension, sprite ?? boss.def.element, { ...center, y: center.y + 0.1 }, r, { n: r * r * 1.2 + 4, up: 0.7, ticks: 16, size: 0.35, color });
+      if (i % 20 === 0) ring(boss.dimension, "glow", { ...center, y: center.y + 0.1 }, r, { n: r * 5, ticks: 22, size: 0.16, color: color ?? boss.color });
     }
-    if (i % every === every - 1) boss.hit(boss.around(center, radius, tall), { damage, afflict });
+    if (i % every === every - 1) boss.hit(boss.around(center, r, tall), { damage, afflict });
   });
 }

@@ -51,7 +51,7 @@ world.afterEvents.entityLoad.subscribe(guard("Beute geladen", ({ entity }) => {
   if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, since: system.currentTick });
 }));
 world.afterEvents.entityItemPickup.subscribe(({ items }) => {
-  for (const stack of items) picked.set(stack.typeId, system.currentTick);
+  for (const stack of items ?? []) if (stack) picked.set(stack.typeId, system.currentTick);
 });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId, typeId }) => {
   const item = typeId === ITEM ? kept.get(removedEntityId) : undefined;

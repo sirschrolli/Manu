@@ -11,11 +11,12 @@ export function free(dimension, at) {
   return !!block && (block.isAir || /(^minecraft:(short_grass|tall_grass|fern|snow_layer|fire|vine|web|dead_bush)$|flower|_bush$|moss_carpet)/.test(block.typeId));
 }
 
-export function placeFor(dimension, at, id, ticks, states) {
+/** Setzt einen Block für `ticks` Ticks – nur wo Platz ist, außer mit `force`. */
+export function placeFor(dimension, at, id, ticks, states, force = false) {
   const spot = { x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) };
   try {
     const block = dimension.getBlock(spot);
-    if (!block) return false;
+    if (!block || (!force && !free(dimension, spot))) return false;
     const { list } = placed.data;
     const known = list.find(e => e[0] === dimension.id && e[1] === spot.x && e[2] === spot.y && e[3] === spot.z);
     const until = system.currentTick + ticks;

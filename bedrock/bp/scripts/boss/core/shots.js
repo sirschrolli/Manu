@@ -11,7 +11,7 @@ import { dist } from "../../core/vec.js";
 import { AFFLICT, isPlayer, middle } from "./foes.js";
 import { blast, burst, flat, sound } from "./fx.js";
 import { groundY, unit } from "./space.js";
-import { free, placeFor } from "./temp.js";
+import { placeFor } from "./temp.js";
 
 /** Größe, Wirkungskreis, Dauer der Wirkung in Sekunden, fällt es (Blöcke je Tick²), Funken der Spur, Klang, Stoß. */
 export const KINDS = {
@@ -104,7 +104,7 @@ function brambles(dimension, at) {
       const y = groundY(dimension, { x: at.x + x, y: at.y, z: at.z + z }, 2, 4);
       if (y === undefined) continue;
       const spot = { x: at.x + x, y, z: at.z + z };
-      if (free(dimension, spot)) placeFor(dimension, spot, "kingdomsatwar:bramble", 200);
+      placeFor(dimension, spot, "kingdomsatwar:bramble", 200);
     }
   }
 }

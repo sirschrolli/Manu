@@ -1,8 +1,8 @@
 // Was alle Drachenbosse gemeinsam haben: Kraft, Schritt, Flug, Aufbäumen, Launen, Ei und Siegelsplitter – und ihre gewöhnlichen Angriffe mit den Zahlen
 // der Java-Mod (DragonBossEntity, CommonAttacks). Ein Drache ist dann `defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", { … }))`.
-import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ItemStack } from "@minecraft/server";
 import { report } from "../../core/time.js";
-import { randInt } from "../../core/vec.js";
+import { rand, randInt } from "../../core/vec.js";
 import { attack, breath, diveBreath, fx, give, hazards, land, leave, nova, segmentDistance, skyOf, stomp, strike, sweep, takeOff, uproar, when } from "../core/index.js";
 
 /** Sicht, Kampfplatz und Leine um die Mitte des Nests. */
@@ -85,6 +85,25 @@ function treasure(boss, element) {
   }
 }
 
+/** Der Hügel, unter dem er schlief, bricht auf: Erde und Wurzeln über ihm verschwinden, der Boden darunter bleibt bewachsen. */
+export function openMound(boss, radius, top, { floor = "minecraft:moss_block", sparks = ["dust", "leaf"] } = {}) {
+  const { dimension, home } = boss, x = Math.floor(home.x), y = Math.floor(home.y), z = Math.floor(home.z), r = Math.ceil(radius);
+  try {
+    for (let b = -r; b <= r; b++) {
+      const wide = Math.floor(Math.sqrt(Math.max(0, radius * radius - b * b)));
+      dimension.fillBlocks(new BlockVolume({ x: x - wide, y, z: z + b }, { x: x + wide, y: y + top, z: z + b }), "minecraft:air", { ignoreChunkBoundErrors: true, blockFilter: { excludeTypes: ["minecraft:bedrock", "kingdomsatwar:dragon_lair_core"] } });
+    }
+    if (floor) dimension.fillBlocks(new BlockVolume({ x: x - r + 2, y: y - 1, z: z - r + 2 }, { x: x + r - 2, y: y - 1, z: z + r - 2 }), floor, { ignoreChunkBoundErrors: true, blockFilter: { includeTypes: ["minecraft:air", "minecraft:dirt", "minecraft:dirt_with_roots"] } });
+  } catch (error) {
+    report("Hügel", error);
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * 2 * Math.PI;
+    fx.spray(dimension, sparks[i % sparks.length], { x: home.x + Math.cos(a) * radius * 0.5, y: home.y + top * 0.5, z: home.z + Math.sin(a) * radius * 0.5 }, { x: Math.cos(a) * 0.7, y: 0.7, z: Math.sin(a) * 0.7 },
+      { n: 12, speed: 12, spread: 5, size: 0.75, lift: -18, drag: 0.2, ticks: 30 });
+  }
+}
+
 // ------------------------------------------------------------------------------------------------------------ Die gewöhnlichen Angriffe
 /** Der Kopf schnappt von oben nach vorn: Getroffen wird, wer auf der Bahn zwischen Brust und Maul steht. (In Java schwebt der Treffer am Maul über den Köpfen.) */
 const jaws = boss => {
@@ -141,3 +160,33 @@ export const novaOf = (element, damage, radius, { afflict, ...more } = {}) => no
 
 /** Im Tod sackt der Körper zusammen: von 1 auf 0,45. */
 export const sink = t => 1 - 0.55 * Math.max(0, Math.min(1, (t - 30) / 50));
+
+/**
+ * Der Tod eines Drachen (170 Ticks): Er bricht zusammen, zerfällt und vergeht bei Tick 160 in einem letzten Ausbruch. `sparks`, `mist`: Funken zu Beginn und
+ * danach, `crack`: Klang der kleinen Ausbrüche, `last`: Klänge des letzten, `tick(boss, t, mitte)`: was sonst noch geschieht.
+ */
+export const fallen = ({ sparks, mist = "smoke", crack = ["GENERIC_EXPLODE", 2, 0.9], last = [["GENERIC_EXPLODE", 6, 0.6], ["TOTEM_USE", 3, 0.6]], glow = 0xffd080, tick } = {}) => ({
+  tick(boss, t) {
+    const { dimension } = boss, body = { x: boss.pos.x, y: boss.pos.y + 3 * sink(t), z: boss.pos.z };
+    if (t === 1) boss.say("death", 8, 0.95);
+    if (t < 60) {
+      if (t % 3 === 0) fx.burst(dimension, sparks, body, { n: 16, radius: 3, speed: 1.4 });
+      if (t % 10 === 0) {
+        const at = { x: body.x + rand(-4, 4), y: body.y + rand(0, 3), z: body.z + rand(-4, 4) };
+        fx.blast(dimension, at);
+        boss.sound(...crack, at);
+      }
+      if (t === 30) boss.say("hurt", 6, 0.9);
+    } else if (t < 130) {
+      if (t % 5 === 0) fx.burst(dimension, mist, { ...body, y: body.y + 1.5 }, { n: 14, radius: 3.4, speed: 0.8, lift: 1.2, size: 0.6, ticks: 32 });
+    } else {
+      if (t % 4 === 0) fx.burst(dimension, sparks, body, { n: 20, radius: 4, speed: 1.6 });
+      if (t === 160) {
+        fx.blast(dimension, body, true);
+        fx.burst(dimension, "star", body, { n: 80, radius: 3, speed: 8, color: glow, ticks: 34 });
+        for (const noise of last) boss.sound(...noise, body);
+      }
+    }
+    tick?.(boss, t, body);
+  },
+});

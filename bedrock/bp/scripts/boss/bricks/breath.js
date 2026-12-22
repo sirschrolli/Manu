@@ -36,9 +36,9 @@ export const breath = ({ sprite = "fire", mist, damage = 6, range = 20, half = 1
 
 /**
  * Strahl: `load` Ticks lädt er (eine dünne Linie zeigt, wohin), dann brennt ein Strahl, der dem Ziel höchstens `track` Grad je Tick folgt – seitlich laufen
- * hilft. Wände halten ihn auf. `width`: halbe Breite des Treffers.
+ * hilft. Wände halten ihn auf. `width`: halbe Breite des Treffers; `single`: trifft jeden nur einmal.
  */
-export const beam = ({ sprite = "glow", color, damage = 5, range = 26, width = 0.9, load = 24, last = 50, every = 5, track = 1.4, thick = 0.45, afflict, push, spot = "mouth", charging = ["WARDEN_SONIC_CHARGE", 2, 1.2], sound, end, ...more }) => attack({
+export const beam = ({ sprite = "glow", color, damage = 5, range = 26, width = 0.9, load = 24, last = 50, every = 5, track = 1.4, thick = 0.45, afflict, push, spot = "mouth", charging = ["WARDEN_SONIC_CHARGE", 2, 1.2], sound, single = false, end, ...more }) => attack({
   clip: "breath", ticks: load + last + 10, cooldown: 220, turn: load, steady: true, weight: when(5, { near: 4, far: range, angle: 90 }),
   tick(boss, target, t, run) {
     const { dimension } = boss, from = spotOf(boss, spot, target), tone = color ?? boss.color;
@@ -58,7 +58,7 @@ export const beam = ({ sprite = "glow", color, damage = 5, range = 26, width = 0
     boss.turnTo({ x: from.x + run.dir.x * 10, y: 0, z: from.z + run.dir.z * 10 }, 6);
     if (t % 2 === 0) line(dimension, sprite, from, to, { n: far * 3, color: tone, size: thick, ticks: 3, spread: 0.08, glow: true });
     if (t % 4 === 0) burst(dimension, "star", to, { n: 6, speed: 4, color: tone, size: 0.25 });
-    if (t % every === 0) boss.hit(boss.foes.all().filter(e => segmentDistance(middle(e), from, to) < width + 0.4), { damage, afflict, push, from });
+    if (single || t % every === 0) boss.hit(boss.foes.all().filter(e => segmentDistance(middle(e), from, to) < width + 0.4), { damage, afflict, push, from, once: single ? (run.once ??= new Set()) : undefined });
     if (t === load + last) end?.(boss, to);
   },
 }, more);
