@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jspecify.annotations.Nullable;
 
-/** Was das eigene Spiel über die Gruppe, über Gefallene und über die laufende Kombo weiß (seit 1.0 Beta 18). */
+/** Was das eigene Spiel über die Gruppe, über Gefallene und über die laufende Kombo weiß (seit 1.0 Beta 17). */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class GroupClient {
     private static final GroupPayload NONE = new GroupPayload(new UUID(0L, 0L), List.of(), List.of(), false);

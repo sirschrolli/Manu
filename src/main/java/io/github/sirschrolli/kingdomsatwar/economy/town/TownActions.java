@@ -54,7 +54,7 @@ public final class TownActions {
     public static final int LEVY = 21;
     /** Einen Spion schicken ({@code arg} = {@link io.github.sirschrolli.kingdomsatwar.war.ReignState.Mission}, {@code text} = Reich). */
     public static final int SPY = 22;
-    /** Seit 1.0 Beta 18: eine Baustelle vorziehen (sie kommt als Nächste dran; {@code text} = {@link #place ihre Stelle}). */
+    /** Seit 1.0 Beta 17: eine Baustelle vorziehen (sie kommt als Nächste dran; {@code text} = {@link #place ihre Stelle}). */
     public static final int PREFER = 23;
     /** Ein beschädigtes Gebäude ausbessern lassen ({@code text} = {@link #place seine Stelle}). */
     public static final int REPAIR = 24;
@@ -68,7 +68,7 @@ public final class TownActions {
 
     private TownActions() {}
 
-    // ---- Wen oder was ein Knopf meint (seit 1.0 Beta 18): Regieren mehrere Spieler dieselbe Siedlung, kann sich die Liste geändert haben,
+    // ---- Wen oder was ein Knopf meint (seit 1.0 Beta 17): Regieren mehrere Spieler dieselbe Siedlung, kann sich die Liste geändert haben,
     // während das Fenster offen war – ein Knopf darf dann nie den Nächsten in der Reihe treffen. Deshalb schickt das Fenster statt der
     // Nummer, wer (die Kennung des Bürgers) oder wo (die Stelle der Baustelle, des Gebäudes) gemeint ist. ----
 

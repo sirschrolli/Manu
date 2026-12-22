@@ -65,7 +65,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
      * nichts) – schwebt über seinem Kopf, darunter „Fehlt: …“.
      */
     private static final EntityDataAccessor<ItemStack> DATA_LACKING = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.ITEM_STACK);
-    /** Seit 1.0 Beta 18: was ihm fehlt ({@link Idle#icon}) – für das Bild über seinem Kopf. */
+    /** Seit 1.0 Beta 17: was ihm fehlt ({@link Idle#icon}) – für das Bild über seinem Kopf. */
     private static final EntityDataAccessor<Byte> DATA_WOE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
     /** So lange bleibt das Bild über dem Kopf stehen, wenn er nicht mehr nachfragt (er fragt alle fünf Sekunden). */
     private static final int LACKING_TICKS = 160;
@@ -107,7 +107,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     /** Spieler, der gerade das Handelsfenster offen hat (der Bürger bleibt dann stehen und schaut ihn an). */
     private @Nullable Player customer;
     private int customerTicks;
-    /** Seit 1.0 Beta 18: was ihn bei der Arbeit gerade aufhält (setzt sein Beruf; siehe {@link #idle()}). Nicht gespeichert. */
+    /** Seit 1.0 Beta 17: was ihn bei der Arbeit gerade aufhält (setzt sein Beruf; siehe {@link #idle()}). Nicht gespeichert. */
     private Idle idle = Idle.NONE;
     /** Kam er aus einer gespeicherten Welt (dann muss ihn die Siedlung kennen – siehe {@link TownManager#settleIn})? */
     private boolean saved;
@@ -155,7 +155,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         });
         this.goalSelector.addGoal(1, new CitizenGoals.Flee(this));
         this.goalSelector.addGoal(2, new CitizenGoals.Sleep(this));
-        // seit 1.0 Beta 18: bei Alarm heim in Sicherheit
+        // seit 1.0 Beta 17: bei Alarm heim in Sicherheit
         this.goalSelector.addGoal(2, new CitizenGoals.Hide(this));
         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
@@ -423,7 +423,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         if (this.isSleeping()) {
             return;
         }
-        // seit 1.0 Beta 18: Kocht der Wirt für alle, reicht das Essen länger
+        // seit 1.0 Beta 17: Kocht der Wirt für alle, reicht das Essen länger
         int meal = TownLife.meal(town);
         if (TownFood.pantry(level, town) >= meal && TownFood.take(level, town, meal) >= meal) {
             town.life().eaten(day, meal);
@@ -438,7 +438,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     }
 
     /**
-     * Wer verletzt ist, kommt wieder zu Kräften (seit 1.0 Beta 18 – vorher blieb ein Bürger, den ein Zombie erwischt hatte, für immer
+     * Wer verletzt ist, kommt wieder zu Kräften (seit 1.0 Beta 17 – vorher blieb ein Bürger, den ein Zombie erwischt hatte, für immer
      * angeschlagen und starb beim nächsten): im Bett schnell, sonst langsam, solange er satt ist und keine Gefahr droht. Alle fünf Sekunden.
      */
     private void recover() {
@@ -465,7 +465,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     }
 
     // =====================================================================================
-    // Warum er nicht arbeitet (seit 1.0 Beta 18)
+    // Warum er nicht arbeitet (seit 1.0 Beta 17)
     // =====================================================================================
 
     /**
@@ -732,7 +732,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         return InteractionResult.SUCCESS;
     }
 
-    /** „Hans, Bauer von Lindenau – bei der Arbeit“; seit 1.0 Beta 18 auch, was ihn aufhält („findet keinen Baum in der Nähe“). */
+    /** „Hans, Bauer von Lindenau – bei der Arbeit“; seit 1.0 Beta 17 auch, was ihn aufhält („findet keinen Baum in der Nähe“). */
     public Component statusMessage() {
         Town town = this.town();
         Idle idle = this.idle();
@@ -764,14 +764,14 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             }
         }
         boolean hurt = super.hurtServer(level, source, damage);
-        // seit 1.0 Beta 18: Greift jemand einen Bürger an, schlägt die Siedlung Alarm
+        // seit 1.0 Beta 17: Greift jemand einen Bürger an, schlägt die Siedlung Alarm
         if (hurt && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && attacker != this) {
             TownLife.raiseAlarm(level, this, attacker);
         }
         return hurt;
     }
 
-    /** Seit 1.0 Beta 18: Was er bei sich trug (Ernte, Holz, Erz, Baustoffe), bleibt liegen, wenn er stirbt. */
+    /** Seit 1.0 Beta 17: Was er bei sich trug (Ernte, Holz, Erz, Baustoffe), bleibt liegen, wenn er stirbt. */
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);

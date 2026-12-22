@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Gebeine der Riesen (seit 1.0 Beta 18): ein Knochenbaukasten für das Drachengrab, den Seedrachen und die Riesenknochen im Nether. Vorher waren
+ * Gebeine der Riesen (seit 1.0 Beta 17): ein Knochenbaukasten für das Drachengrab, den Seedrachen und die Riesenknochen im Nether. Vorher waren
  * das Ketten aus einzelnen Knochenblöcken, die aus der Nähe wie Gerümpel aussahen; jetzt haben die Knochen Stärke und Gelenkköpfe, die
  * Wirbelsäule einzelne Wirbel mit Dornen, Rippen sind weite, freistehende Bögen, und der Schädel ist eine richtige Form mit
  * Augenhöhlen, Schläfenfenstern, Nüstern, Zähnen und Hörnern.

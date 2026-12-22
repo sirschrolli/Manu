@@ -48,13 +48,13 @@ public final class TownManager {
     public enum FoundResult {
         FOUNDED,
         MOVED,
-        /** Versetzt, weit weg vom alten Platz: Die Bürger kommen nach (seit 1.0 Beta 18). */
+        /** Versetzt, weit weg vom alten Platz: Die Bürger kommen nach (seit 1.0 Beta 17). */
         MOVED_AWAY,
         HAS_BANNER,
         TOO_CLOSE,
-        /** Die Siedlung steht in einer anderen Welt: Dort gehört das Banner hin (seit 1.0 Beta 18). */
+        /** Die Siedlung steht in einer anderen Welt: Dort gehört das Banner hin (seit 1.0 Beta 17). */
         OTHER_WORLD,
-        /** Die Häuser der Siedlung stehen zu weit weg (seit 1.0 Beta 18). */
+        /** Die Häuser der Siedlung stehen zu weit weg (seit 1.0 Beta 17). */
         TOO_FAR;
 
         public String key() {
@@ -70,7 +70,7 @@ public final class TownManager {
     /**
      * Ein Spieler setzt ein Stadtbanner: gründet seine Siedlung oder versetzt das Banner seiner Siedlung hierher.
      *
-     * <p>Seit 1.0 Beta 18 nur noch dorthin, wo die Siedlung auch ist: in ihre Welt und in die Nähe ihrer Häuser. Vorher nahm sie ein
+     * <p>Seit 1.0 Beta 17 nur noch dorthin, wo die Siedlung auch ist: in ihre Welt und in die Nähe ihrer Häuser. Vorher nahm sie ein
      * Banner im Nether zwar an, erkannte es aber nie wieder – und weil sie ja „schon ein Banner hatte“, ließ sich auch kein anderes mehr
      * aufstellen. Solche Siedlungen (und solche, deren Banner auf andere Weise verschwand) bekommen jetzt wieder eines. Wer noch
      * keine Häuser hat, darf umziehen, wohin er will: Seine Leute kommen nach (siehe {@link #settleIn}).
@@ -188,7 +188,7 @@ public final class TownManager {
         }
     }
 
-    /** Sagt allen, die die Siedlung regieren und gerade da sind, etwas: dem Herrn und (seit 1.0 Beta 18) auch seinen Mitregenten. */
+    /** Sagt allen, die die Siedlung regieren und gerade da sind, etwas: dem Herrn und (seit 1.0 Beta 17) auch seinen Mitregenten. */
     public static void tell(ServerLevel level, Town town, Component message) {
         for (ServerPlayer ruler : rulers(level.getServer(), town)) {
             ruler.sendSystemMessage(message);
@@ -404,7 +404,7 @@ public final class TownManager {
         Towns.of(player.level().getServer()).save(player.level().getServer());
     }
 
-    /** Ein entlassener Bürger geht: Was er bei sich trägt, bringt er vorher ins Lager (seit 1.0 Beta 18 – vorher war es verloren). */
+    /** Ein entlassener Bürger geht: Was er bei sich trägt, bringt er vorher ins Lager (seit 1.0 Beta 17 – vorher war es verloren). */
     public static void farewell(ServerLevel level, Town town, CitizenEntity citizen) {
         handOver(level, town, citizen);
         level.sendParticles(ParticleTypes.POOF, citizen.getX(), citizen.getY() + 1.0, citizen.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
@@ -413,7 +413,7 @@ public final class TownManager {
     }
 
     /**
-     * Ein Bürger sieht nach, was die Siedlung über ihn aufgeschrieben hat (alle paar Sekunden, seit 1.0 Beta 18): Hat er inzwischen ein
+     * Ein Bürger sieht nach, was die Siedlung über ihn aufgeschrieben hat (alle paar Sekunden, seit 1.0 Beta 17): Hat er inzwischen ein
      * anderes Bett oder eine andere Werkstatt (verteilt, während er nicht geladen war)? Wurde er in der Zeit entlassen, geht er jetzt.
      * Und steht er gar nicht im Buch (etwa nach einem Absturz des Spiels), trägt er sich wieder ein, statt als Geist weiterzuarbeiten.
      * Ist er weit weg zurückgeblieben (das Lager ist umgezogen), kommt er nach.
@@ -506,7 +506,7 @@ public final class TownManager {
             return;
         }
         if (source != null) {
-            // die Siedlung trauert: Ein, zwei Tage drückt das auf die Stimmung (seit 1.0 Beta 18)
+            // die Siedlung trauert: Ein, zwei Tage drückt das auf die Stimmung (seit 1.0 Beta 17)
             town.life().griefDay = TownLife.day(level);
         }
         assignHomes(level, town);
@@ -531,7 +531,7 @@ public final class TownManager {
     }
 
     /**
-     * Die Betten eines Gebäudes, die wirklich stehen (seit 1.0 Beta 18): die aus dem Bauplan – und für jedes, das dort fehlt, ein anderes
+     * Die Betten eines Gebäudes, die wirklich stehen (seit 1.0 Beta 17): die aus dem Bauplan – und für jedes, das dort fehlt, ein anderes
      * in seiner Nähe im selben Haus (der Spieler hat umgeräumt). Mehr als im Plan werden es nie; was nicht geladen ist, gilt als da.
      */
     static List<BlockPos> standingBeds(ServerLevel level, Town.Building building) {
@@ -591,7 +591,7 @@ public final class TownManager {
     }
 
     /**
-     * Werkstätten und Betten verteilen (und den Bürgern mitteilen). Seit 1.0 Beta 18 mit Verstand: Wer in einer Werkstatt mit eigenem Bett
+     * Werkstätten und Betten verteilen (und den Bürgern mitteilen). Seit 1.0 Beta 17 mit Verstand: Wer in einer Werkstatt mit eigenem Bett
      * arbeitet (Schmied, Wirt, Holzfäller …), wohnt dort; alle anderen bekommen das freie Bett, das ihrer Arbeit am nächsten steht, und
      * die Betten einer Werkstatt bleiben nach Möglichkeit für deren Leute. Wer schon wohnt, zieht nur um, wenn in seiner eigenen
      * Werkstatt ein Bett frei ist – oder wenn sein Bett nicht mehr steht.
@@ -969,7 +969,7 @@ public final class TownManager {
     }
 
     /**
-     * Zieht eine Baustelle vor (seit 1.0 Beta 18): Der Baumeister macht weiter eine nach der anderen fertig – aber welche als Nächste
+     * Zieht eine Baustelle vor (seit 1.0 Beta 17): Der Baumeister macht weiter eine nach der anderen fertig – aber welche als Nächste
      * drankommt, bestimmt der Spieler. Gibt zurück, ob sich etwas geändert hat.
      */
     public static boolean prefer(ServerPlayer player, Town town, int index) {
@@ -995,7 +995,7 @@ public final class TownManager {
         town.removeProject(project);
         clearScaffolds(level, project.bounds());
         if (project.kind() != Town.Kind.BUILD) {
-            // ausgebessert oder abgerissen (seit 1.0 Beta 18)
+            // ausgebessert oder abgerissen (seit 1.0 Beta 17)
             boolean torn = project.kind().tearsDown();
             if (torn) {
                 Upkeep.tidy(level, project);
@@ -1151,7 +1151,7 @@ public final class TownManager {
         boolean started = project.started();
         Coins.give(player, started ? price / 2 : price);
         if (started && !Upkeep.large(project.building())) {
-            // seit 1.0 Beta 18: Der halbfertige Bau bleibt nicht als Ruine stehen – der Baumeister räumt ihn weg (die Hälfte der
+            // seit 1.0 Beta 17: Der halbfertige Bau bleibt nicht als Ruine stehen – der Baumeister räumt ihn weg (die Hälfte der
             // Baustoffe kommt zurück). Wer das auch noch abbricht, behält ihn, wie er ist.
             Town.Project clear = Town.Project.at(project.building(), Town.Kind.CLEAR);
             if (clear.steps().stream().anyMatch(s -> player.level().isLoaded(s.pos()) && clear.needsWork(player.level(), s))) {

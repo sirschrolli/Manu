@@ -159,7 +159,7 @@ final class PurpurWatchtower {
                 Kit.window(this.b, 0, y, 3, 2, glass);
             }
             // Gesimse aus Endsteinziegeln rings um den Turm auf der Höhe der Bänder, unter der Plattform Konsolen aus Purpur; dazwischen
-            // (seit 1.0 Beta 18) acht Rippen aus Purpursäulen, in deren Mitte die Fenster zurückliegen
+            // (seit 1.0 Beta 17) acht Rippen aus Purpursäulen, in deren Mitte die Fenster zurückliegen
             for (int x = -4; x <= 4; x++) {
                 for (int z = -4; z <= 4; z++) {
                     if (inside(x, z) || !touches(x, z)) {
@@ -323,7 +323,7 @@ final class PurpurWatchtower {
         }
 
         /**
-         * Die Haube über der Plattform (seit 1.0 Beta 18, das Wahrzeichen): Acht Purpursäulen tragen eine Kuppel aus grün angelaufenem Kupfer, so
+         * Die Haube über der Plattform (seit 1.0 Beta 17, das Wahrzeichen): Acht Purpursäulen tragen eine Kuppel aus grün angelaufenem Kupfer, so
          * grün wie Enderperlen; unter ihr hängt das Signallicht, obenauf ragt eine lange Spitze. Zwischen den Säulen wehen Banner nach
          * außen.
          */

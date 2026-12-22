@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Die Freunde am linken Bildrand (seit 1.0 Beta 18): je Mitglied sein Gesicht im goldenen Rahmen, Heldenstufe und Name, eine Lebensleiste
+ * Die Freunde am linken Bildrand (seit 1.0 Beta 17): je Mitglied sein Gesicht im goldenen Rahmen, Heldenstufe und Name, eine Lebensleiste
  * und daneben, wie weit es weg ist und in welche Richtung. Ist es in einer anderen Welt, steht dort deren Name; liegt es am Boden, pocht
  * die Zeile rot und zählt die Sekunden.
  */

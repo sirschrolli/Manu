@@ -34,7 +34,7 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Der Warteraum (seit 1.0 Beta 18): Alle, die da sind, stehen am Lagerfeuer; wer bereit ist, reckt sein Schwert in die Höhe. Darunter links,
+ * Der Warteraum (seit 1.0 Beta 17): Alle, die da sind, stehen am Lagerfeuer; wer bereit ist, reckt sein Schwert in die Höhe. Darunter links,
  * wie Freunde dazukommen, und der Chat (Taste T oder ein Klick ins Feld), rechts die Knöpfe: „Bereit“ – oder für den Gastgeber „Gemeinsam
  * starten“, das freundlich nachfragt, wenn noch jemand fehlt. Esc führt ins Pausenmenü, und von dort geht es von selbst hierher zurück.
  * Ist der Start gedrückt, zählt es über dem Feuer herunter: drei, zwei, eins.

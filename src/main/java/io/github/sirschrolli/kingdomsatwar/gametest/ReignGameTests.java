@@ -97,7 +97,7 @@ final class ReignGameTests {
             helper.assertTrue(citizen != null, "Bürger nicht erschienen");
             citizens.add(citizen);
         }
-        // jeder hat ein Bett (weit draußen, nie geladen): Wer keins hat, murrt seit 1.0 Beta 18 – hier geht es nur um die Herrschaft
+        // jeder hat ein Bett (weit draußen, nie geladen): Wer keins hat, murrt seit 1.0 Beta 17 – hier geht es nur um die Herrschaft
         for (int i = 0; i * 2 < professions.length; i++) {
             town.addBuilding(new Town.Building(BuildingType.HOUSE, town.banner().offset(20000 + 100 * i, 0, 0), Rotation.NONE, 0));
         }

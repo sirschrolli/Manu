@@ -107,7 +107,7 @@ final class WartBrewery {
         }
 
         /**
-         * Das Haus: unten Netherziegel mit Pfeilern aus roten Ziegeln, oben (seit 1.0 Beta 18) Fachwerk aus Karmesinholz unter einem Satteldach mit
+         * Das Haus: unten Netherziegel mit Pfeilern aus roten Ziegeln, oben (seit 1.0 Beta 17) Fachwerk aus Karmesinholz unter einem Satteldach mit
          * zwei Gauben; Tür und Fenster mit Gittern.
          */
         private void house() {
@@ -193,7 +193,7 @@ final class WartBrewery {
         private static final double[] BLASE = {2.4, 3.0, 3.1, 2.8, 2.1, 1.2, 1.0, 1.5, 1.4, 0.6};
 
         /**
-         * Die Brennblase vor dem Haus (seit 1.0 Beta 18, das Wahrzeichen): ein bauchiger Kessel aus Kupfer auf einem gemauerten Ofen, in dem Glut
+         * Die Brennblase vor dem Haus (seit 1.0 Beta 17, das Wahrzeichen): ein bauchiger Kessel aus Kupfer auf einem gemauerten Ofen, in dem Glut
          * liegt; von seinem Helm führt ein Rohr wie ein Schwanenhals hinüber in die Stube des Braumeisters.
          */
         private void still() {

@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Feuer und Glut, Zauberkreis und Fässern voller Zutaten; darüber die Bibliothek; ganz oben die Stube der Alchemistin mit ihrem
  * Fernrohr und ihrer Truhe. Draußen ein Kräutergarten. Sie selbst ist noch da.
  *
- * <p>Seit 1.0 Beta 18 ist das Dach ein Hexenhut mit breiter Krempe und umgeknickter Spitze, an der eine Laterne baumelt; das oberste Stockwerk ist
+ * <p>Seit 1.0 Beta 17 ist das Dach ein Hexenhut mit breiter Krempe und umgeknickter Spitze, an der eine Laterne baumelt; das oberste Stockwerk ist
  * Fachwerk, über der Tür hängt ein Erker mit bunten Scheiben, an der Rückseite lehnt der Schlot, und der Garten liegt unter Glas.
  *
  * <p>Eigene Koordinaten: Mitte des Turmfußes bei (0, 0, 0), y = 0 ist der Fußboden; vorn (+z) die Tür. Jedes Stockwerk
@@ -94,7 +94,7 @@ final class AlchemistTower {
                 Zier.teil(Blocks.ANDESITE, 0.12f));
         private final Zier.Stoff putz = Zier.mischung(143, ModBlocks.WHITE_PLASTER.base().get(), Zier.teil(ModBlocks.CLAY_PLASTER.base().get(), 0.24f));
 
-        /** Die Mauer an der Stelle (dx, dz) um die Mitte: unten alter Stein, in der Mitte mit Ziegeln geflickt, oben (seit 1.0 Beta 18) Fachwerk. */
+        /** Die Mauer an der Stelle (dx, dz) um die Mitte: unten alter Stein, in der Mitte mit Ziegeln geflickt, oben (seit 1.0 Beta 17) Fachwerk. */
         private BlockState stone(int dx, int x, int y, int z) {
             if (y % 6 == 5) {
                 return Kit.s(Blocks.DEEPSLATE_BRICKS);
@@ -264,7 +264,7 @@ final class AlchemistTower {
                 this.b.set(cx + 4 - i, ROOF + 2 + i, -1, this.dark.log(Direction.Axis.X));
             }
             this.b.set(cx + 3, ROOF + 3, -2, this.dark.fence());
-            // seit 1.0 Beta 18 ein richtiger Hexenhut: eine breite Krempe, und die Spitze ist umgeknickt – an ihr baumelt eine Laterne
+            // seit 1.0 Beta 17 ein richtiger Hexenhut: eine breite Krempe, und die Spitze ist umgeknickt – an ihr baumelt eine Laterne
             Zier.Stoff schiefer = Zier.rein(ModBlocks.DARK_SLATE_SHINGLES.base().get());
             for (int dx = -8; dx <= 8; dx++) {
                 for (int dz = -8; dz <= 8; dz++) {
@@ -416,7 +416,7 @@ final class AlchemistTower {
         }
 
         /**
-         * Der Kräutergarten im Osten: Pilze auf Podsol, Beeren, Netherwarzen auf Seelensand. Seit 1.0 Beta 18 steht ein gläsernes Gewächshaus
+         * Der Kräutergarten im Osten: Pilze auf Podsol, Beeren, Netherwarzen auf Seelensand. Seit 1.0 Beta 17 steht ein gläsernes Gewächshaus
          * darüber (vorher nur ein Zaun): Mauersockel, Rahmen aus Schwarzeiche, ein Satteldach aus Glas, eine Scheibe fehlt.
          */
         private void garden() {
@@ -482,7 +482,7 @@ final class AlchemistTower {
             Zier.efeu(this.b, -6, 6, -6, 8, 10, 6, 0.16f, 145);
         }
 
-        /** Vor dem Turm (seit 1.0 Beta 18): der gepflasterte Weg, der große Kessel über dem Feuer, Laternen, Kürbisse, ein kahler Baum, Pilze im Gras. */
+        /** Vor dem Turm (seit 1.0 Beta 17): der gepflasterte Weg, der große Kessel über dem Feuer, Laternen, Kürbisse, ein kahler Baum, Pilze im Gras. */
         private void yard() {
             BiPredicate<Integer, Integer> frei = (x, z) -> Math.abs(x) <= 1 && z > 0 || x >= 5 && x <= 12 && z >= -3 && z <= 7;
             Zier.weg(this.b, 2.4, Zier.steinweg(), 0, 5, 0, 9, 1, 15);

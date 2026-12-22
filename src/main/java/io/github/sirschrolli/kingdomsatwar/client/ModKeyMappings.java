@@ -62,7 +62,7 @@ public final class ModKeyMappings {
     public static final KeyMapping BAT_FORM = new KeyMapping("key.kingdomsatwar.bat_form", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_N, HERO);
 
-    /** Das Gruppenfenster: Freunde einladen, Truppen verleihen (seit 1.0 Beta 18, Standard: O). */
+    /** Das Gruppenfenster: Freunde einladen, Truppen verleihen (seit 1.0 Beta 17, Standard: O). */
     public static final KeyMapping GROUP = new KeyMapping("key.kingdomsatwar.group", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_O, HERO);
 

@@ -375,7 +375,7 @@ public final class DigSite {
         }
 
         /**
-         * Der große Fund (seit 1.0 Beta 18): der Kopf eines Kolosses der alten Könige, halb aus der Erde gehoben – mit Stirnband, tiefen
+         * Der große Fund (seit 1.0 Beta 17): der Kopf eines Kolosses der alten Könige, halb aus der Erde gehoben – mit Stirnband, tiefen
          * Augen und breiter Nase, drei breit und fünf hoch; ein Balkengestell mit Ketten soll ihn auf den Schlitten ziehen.
          */
         private void colossus() {
@@ -442,7 +442,7 @@ public final class DigSite {
             int x1 = -6;
             int z0 = 5;
             int z1 = 9;
-            // das Sonnendach: gestreiftes Tuch auf vier Pfosten (seit 1.0 Beta 18 einen Block höher und nicht mehr wie ein Tisch)
+            // das Sonnendach: gestreiftes Tuch auf vier Pfosten (seit 1.0 Beta 17 einen Block höher und nicht mehr wie ein Tisch)
             Lager.segel(this.b, x0, z0, x1, z1, 0, 3, DyeColor.ORANGE, DyeColor.WHITE, this.wood);
             this.b.set(-9, 0, 6, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
             this.b.set(-9, 1, 6, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 0));

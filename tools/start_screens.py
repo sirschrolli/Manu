@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Die Bilder zum Start der Welt (seit 1.0 Beta 18): die Frage „allein oder gemeinsam“ und der Warteraum.
+Die Bilder zum Start der Welt (seit 1.0 Beta 17): die Frage „allein oder gemeinsam“ und der Warteraum.
 
   textures/gui/start/alone.png      168×78   Morgen über dem Land: der Weg zur Burg, ein Drache vor der Sonne; rechts der Hügel, auf dem man steht
   textures/gui/start/together.png   168×78   Nacht im Lager: Zelte, Banner, Wald und Mond; in der Mitte der Platz fürs Feuer

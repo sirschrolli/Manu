@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
-/** Das Lagerfeuer in den Fenstern beim Start der Welt (seit 1.0 Beta 18): acht Bilder Flammen, ihr Schein und aufsteigende Funken. */
+/** Das Lagerfeuer in den Fenstern beim Start der Welt (seit 1.0 Beta 17): acht Bilder Flammen, ihr Schein und aufsteigende Funken. */
 final class LobbyFire {
     private static final Identifier FLAMES = KingdomsAtWar.id("textures/gui/start/fire.png");
     private static final int W = 26;

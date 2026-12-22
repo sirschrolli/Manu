@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * in einer Reihe, daneben das Bienenhaus; davor Beete voller Blumen, ein kleiner Teich mit Seerosen. Im Haus die Honigküche – Waben,
  * Honig, Wachskerzen, ein Kessel –, unter dem Vordach die Metfässer.
  *
- * <p>Seit 1.0 Beta 18 wohnt der Imker in einem riesigen Bienenkorb aus Stroh (das Wahrzeichen; vorher ein schlichtes Fachwerkhaus): Wulst über
+ * <p>Seit 1.0 Beta 17 wohnt der Imker in einem riesigen Bienenkorb aus Stroh (das Wahrzeichen; vorher ein schlichtes Fachwerkhaus): Wulst über
  * Wulst gewickelt, mit runden Fenstern, die honiggelb leuchten, und einer Biene aus Kupfer auf der Spitze. Das Bienenhaus hat bemalte
  * Kästen unter einem Ziegeldach, und über der Wiese blühen zwei alte Kirschbäume.
  *

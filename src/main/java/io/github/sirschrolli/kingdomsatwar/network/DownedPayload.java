@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Server an Spiel (seit 1.0 Beta 18): Ein Spieler liegt am Boden. {@code left}: so viele Ticks bleiben ihm noch (0: er steht wieder oder
+ * Server an Spiel (seit 1.0 Beta 17): Ein Spieler liegt am Boden. {@code left}: so viele Ticks bleiben ihm noch (0: er steht wieder oder
  * ist tot), {@code help}: wie weit ihm schon aufgeholfen wurde, {@code giveUp}: wie weit er mit Schleichen aufgegeben hat (0 bis 1).
  */
 public record DownedPayload(UUID player, int left, int time, float help, float giveUp) implements CustomPacketPayload {

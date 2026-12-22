@@ -169,7 +169,7 @@ final class EndQuarry {
         }
 
         /**
-         * Der Kran am Westrand: Seit 1.0 Beta 18 steht der Mast auf einem gemauerten Sockel zwischen vier schrägen Stützen aus Enderholz; oben trägt
+         * Der Kran am Westrand: Seit 1.0 Beta 17 steht der Mast auf einem gemauerten Sockel zwischen vier schrägen Stützen aus Enderholz; oben trägt
          * er den Ausleger, der schräg über die Grube steigt, hinten das Gegengewicht aus Obsidian. Ein großes Tretrad zieht die Kette, an der
          * eine Platte aus Endsteinziegeln hängt.
          */
@@ -237,7 +237,7 @@ final class EndQuarry {
         }
 
         /**
-         * Das halbfertige Werkstück am Nordwestrand (seit 1.0 Beta 18, das Wahrzeichen): ein Enderkopf, so groß wie eine Hütte, aus einem einzigen Block
+         * Das halbfertige Werkstück am Nordwestrand (seit 1.0 Beta 17, das Wahrzeichen): ein Enderkopf, so groß wie eine Hütte, aus einem einzigen Block
          * gehauen – das Gesicht ist fertig und die Augen leuchten schon, hinten ist er noch roher Fels; an einer Seite steht das Gerüst.
          */
         private void head() {
@@ -286,7 +286,7 @@ final class EndQuarry {
             }
         }
 
-        /** Ringsum (seit 1.0 Beta 18): Halden aus Bruch, Chorusranken, ein Weg zur Hütte. */
+        /** Ringsum (seit 1.0 Beta 17): Halden aus Bruch, Chorusranken, ein Weg zur Hütte. */
         private void surroundings() {
             Zier.Stoff bruch = Zier.mischung(195, Blocks.END_STONE, Zier.teil(Blocks.END_STONE_BRICKS, 0.2f), Zier.teil(Blocks.GRAVEL, 0.16f), Zier.teil(Blocks.OBSIDIAN, 0.05f));
             for (int[] h : new int[][] {{3, 14, 32, 30}, {-10, 14, 24, 18}, {17, 10, 28, 26}, {8, -14, 26, 20}, {-18, 10, 26, 24}}) {
@@ -375,7 +375,7 @@ final class EndQuarry {
                     }
                 }
             }
-            // das Dach: seit 1.0 Beta 18 ein Satteldach aus Purpur mit Kanten aus Enderholz (vorher eine flache Platte), Balken darunter, am First Endstäbe
+            // das Dach: seit 1.0 Beta 17 ein Satteldach aus Purpur mit Kanten aus Enderholz (vorher eine flache Platte), Balken darunter, am First Endstäbe
             for (int z : new int[] {z0, z1}) {
                 for (int x = x0; x <= x1; x++) {
                     this.b.set(x, 4, z, EndBlocks.ENDERWOOD_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));

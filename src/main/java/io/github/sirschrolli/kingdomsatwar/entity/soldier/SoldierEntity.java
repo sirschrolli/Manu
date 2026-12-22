@@ -533,7 +533,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (town == null || town.dimension() != level.dimension()) {
             return false;
         }
-        int meal = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.meal(town); // seit 1.0 Beta 18 auch aus dem Topf des Wirts
+        int meal = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.meal(town); // seit 1.0 Beta 17 auch aus dem Topf des Wirts
         boolean fed = io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.pantry(level, town) >= meal
                 && io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.take(level, town, meal) >= meal;
         if (fed) {
@@ -790,7 +790,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     }
 
     /**
-     * Hört ab jetzt auf diesen Spieler, auch wenn der gerade nicht da ist (seit 1.0 Beta 18): So wechseln verliehene Truppen den Befehl und
+     * Hört ab jetzt auf diesen Spieler, auch wenn der gerade nicht da ist (seit 1.0 Beta 17): So wechseln verliehene Truppen den Befehl und
      * kehren wieder heim.
      */
     public void serve(UUID lord) {
@@ -1371,7 +1371,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             this.rationTick(level);
         }
         if ((this.tickCount + this.getId()) % 20 == 0) {
-            io.github.sirschrolli.kingdomsatwar.group.TroopLoans.check(level, this);   // seit 1.0 Beta 18: verliehen und zurückgerufen?
+            io.github.sirschrolli.kingdomsatwar.group.TroopLoans.check(level, this);   // seit 1.0 Beta 17: verliehen und zurückgerufen?
         }
         // seit 3.0.4: Der Heerbann geht nach seinem Tag heim ins Dorf
         if (this.levyUntil > 0L && (this.tickCount + this.getId()) % 20 == 0 && level.getGameTime() >= this.levyUntil && this.getTarget() == null) {

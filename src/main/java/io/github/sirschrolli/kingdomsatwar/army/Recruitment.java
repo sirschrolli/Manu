@@ -65,7 +65,7 @@ public final class Recruitment {
 
     /**
      * Wie viele Soldaten der Spieler hat – nach der Stammrolle, also auch die in der Garnison, deren Siedlung gerade nicht
-     * geladen ist. Verliehene zählen weiter bei ihrem Herrn, geliehene nicht (seit 1.0 Beta 18).
+     * geladen ist. Verliehene zählen weiter bei ihrem Herrn, geliehene nicht (seit 1.0 Beta 17).
      */
     public static int armySize(ServerLevel level, UUID owner) {
         return Math.max(0, ArmyRoster.of(level.getServer()).count(owner)

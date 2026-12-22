@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Die Frage beim Betreten der eigenen Welt (seit 1.0 Beta 18): allein oder gemeinsam? Zwei große Karten – links steht man selbst auf dem
+ * Die Frage beim Betreten der eigenen Welt (seit 1.0 Beta 17): allein oder gemeinsam? Zwei große Karten – links steht man selbst auf dem
  * Hügel vor der Burg, rechts mit Freunden am Lagerfeuer. Man muss wählen: Esc schließt nichts, und im Einzelspieler steht das Spiel, bis die
  * Antwort da ist. „Für diese Welt merken“ erspart die Frage beim nächsten Mal (im Gruppenfenster lässt es sich wieder ändern).
  *

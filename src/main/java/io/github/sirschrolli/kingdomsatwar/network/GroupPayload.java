@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * Server an Spiel (seit 1.0 Beta 18): wie es der Gruppe gerade geht – zweimal in der Sekunde, für die Anzeige am linken Bildrand und das
+ * Server an Spiel (seit 1.0 Beta 17): wie es der Gruppe gerade geht – zweimal in der Sekunde, für die Anzeige am linken Bildrand und das
  * Gruppenfenster. Ohne Mitglieder ist man allein unterwegs; {@code invitations}: wer einen gerade einlädt; {@code chat}: ob alles, was
  * man schreibt, nur an die Gruppe geht.
  */

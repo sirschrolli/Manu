@@ -75,7 +75,7 @@ final class SoulChapel {
 
         private final Zier.Stoff mauer = Zier.mischung(261, Blocks.POLISHED_BLACKSTONE_BRICKS, Zier.teil(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, 0.2f),
                 Zier.teil(Blocks.BLACKSTONE, 0.12f), Zier.teil(Blocks.DEEPSLATE_BRICKS, 0.12f));
-        /** Die Deckung der Dächer (seit 1.0 Beta 18): Wirrholz, türkis wie die Fenster, die Kanten aus Schwarzstein. */
+        /** Die Deckung der Dächer (seit 1.0 Beta 17): Wirrholz, türkis wie die Fenster, die Kanten aus Schwarzstein. */
         private static final Zier.Dach DACH = new Zier.Dach(Blocks.WARPED_STAIRS, Blocks.WARPED_SLAB, Blocks.WARPED_PLANKS, Blocks.DARK_PRISMARINE_STAIRS,
                 Blocks.DARK_PRISMARINE_SLAB, Blocks.DARK_PRISMARINE, 0.2f, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB,
                 Blocks.POLISHED_BLACKSTONE_BRICKS);
@@ -155,7 +155,7 @@ final class SoulChapel {
                         this.b.set(x, y, z, this.basalt());
                     }
                     this.b.set(x, 6, z, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
-                    // davor eine zweite, niedrigere Stufe; dazwischen läuft der Sockel (seit 1.0 Beta 18)
+                    // davor eine zweite, niedrigere Stufe; dazwischen läuft der Sockel (seit 1.0 Beta 17)
                     Zier.strebe(this.b, x, z, side < 0 ? Direction.WEST : Direction.EAST, 0, 3, this.mauer, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
                     for (int k = 1; k <= 2 && z + k <= NZ1; k++) {
                         Zier.fuss(this.b, x, -1, z + k, 6, this.mauer);
@@ -214,7 +214,7 @@ final class SoulChapel {
                     }
                 }
             }
-            // der Helm: seit 1.0 Beta 18 steil und spitz aus Wirrholz, darunter ein Kranz aus Kragsteinen, an den Ecken Fialen
+            // der Helm: seit 1.0 Beta 17 steil und spitz aus Wirrholz, darunter ein Kranz aus Kragsteinen, an den Ecken Fialen
             Zier.ring(this.b, -3, TZ0 - 1, 3, TZ1 + 1, top + 3, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Half.TOP, null);
             Zier.ring(this.b, -3, TZ0 - 1, 3, TZ1 + 1, 9, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Half.TOP, (x, z) -> z < TZ0);
             for (int x = -3; x <= 3; x += 6) {
@@ -332,7 +332,7 @@ final class SoulChapel {
             for (int[] bone : new int[][] {{-11, -1}, {11, 4}, {-5, 9}}) {
                 this.b.set(bone[0], -1, bone[1], Kit.s(Blocks.BONE_BLOCK));
             }
-            // seit 1.0 Beta 18: Der Weg zum Portal führt unter dem Brustkorb eines Riesen hindurch, der hier im Seelensand liegt
+            // seit 1.0 Beta 17: Der Weg zum Portal führt unter dem Brustkorb eines Riesen hindurch, der hier im Seelensand liegt
             Gerippe riese = new Gerippe(this.b, 263);
             riese.wirbel(Gerippe.kurve(4, new double[] {0, 6.4, 11.5}, new double[] {0.3, 7.6, 13.5}, new double[] {-0.2, 7.2, 16}, new double[] {-1.4, 4.6, 18.4},
                     new double[] {-3.4, 0, 20}), 2.5, new double[] {0.9, 1.1, 0.6}, new int[] {1, 2, 0});

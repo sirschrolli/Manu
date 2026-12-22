@@ -25,7 +25,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         java.util.Optional<ReignView> reign, CareView care) {
 
     /**
-     * Seit 1.0 Beta 18: wie es sich in der Siedlung lebt. {@code foodDays}: für wie viele Tage das Essen reicht (mit Garnison und der Küche
+     * Seit 1.0 Beta 17: wie es sich in der Siedlung lebt. {@code foodDays}: für wie viele Tage das Essen reicht (mit Garnison und der Küche
      * des Wirts gerechnet), {@code cooks}: der Wirt kocht, {@code tooled}: der Schmied hat für heute Werkzeug gemacht; {@code advice}: was
      * die Siedlung am dringendsten braucht (das Wichtigste zuerst, siehe {@link Advice}); {@code buildings}: die Gebäude und ihr Zustand;
      * {@code settlers}: ob Fremde zuziehen ({@link TownLife.Welcome}), {@code chance}: wie wahrscheinlich morgen (Prozent);
@@ -105,7 +105,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
     }
 
     /**
-     * Ein Gebäude der Siedlung (seit 1.0 Beta 18): Art, Name (eigener Plan; beim Burgplan der Baustein als Übersetzungsschlüssel), Stelle,
+     * Ein Gebäude der Siedlung (seit 1.0 Beta 17): Art, Name (eigener Plan; beim Burgplan der Baustein als Übersetzungsschlüssel), Stelle,
      * wie viele seiner Blöcke fehlen, wie viele Leute hier wohnen bzw. arbeiten und für wie viele Platz ist; {@code busy}: 1 – wird
      * ausgebessert, 2 – zu groß, um es auszubessern oder abzureißen, 3 – so weit vom Banner, dass niemand hinkommt.
      */
@@ -281,8 +281,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
 
     /**
      * Ein Bürger: Name, Beruf, Zustand (0 = unterwegs, 1 = bei der Arbeit, 2 = schläft, 3 = fern, 4 = hungrig, 5 = im Aufstand,
-     * 6 = hat aufgegeben; seit 1.0 Beta 18: 7 = wartet, 8 = hat frei, 9 = in Sicherheit), mit Bett und Werkstatt. {@code reason} (seit
-     * 1.0 Beta 18): warum er gerade nicht arbeitet ({@link io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle}); {@code id}: seine
+     * 6 = hat aufgegeben; seit 1.0 Beta 17: 7 = wartet, 8 = hat frei, 9 = in Sicherheit), mit Bett und Werkstatt. {@code reason} (seit
+     * 1.0 Beta 17): warum er gerade nicht arbeitet ({@link io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle}); {@code id}: seine
      * Kennung, damit „Entlassen“ immer den Richtigen trifft; {@code health}: seine Gesundheit (Prozent); {@code at}: wo er gerade ist.
      */
     public record ResidentView(String name, int profession, int variant, int state, boolean bed, boolean work, int reason, java.util.UUID id,
@@ -341,7 +341,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
 
     /**
      * Eine Baustelle: was gebaut wird (bei eigenen Plänen mit Namen), wie weit (Promille), auf welchen Baustoff sie wartet
-     * (−1: auf keinen) oder auf welchen kostbaren Block (leer: keinen), und ob abschnittsweise gebaut wird. Seit 1.0 Beta 18 auch wo sie
+     * (−1: auf keinen) oder auf welchen kostbaren Block (leer: keinen), und ob abschnittsweise gebaut wird. Seit 1.0 Beta 17 auch wo sie
      * liegt (damit ein Knopf immer die richtige trifft, auch wenn sich die Liste inzwischen geändert hat), ob neu gebaut, ausgebessert
      * oder abgerissen wird ({@link Town.Kind}) und warum die Arbeit gerade ruht ({@link Pause}).
      */
@@ -378,7 +378,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
     }
 
     /**
-     * Warum die Arbeit an einer Baustelle gerade ruht oder nur langsam vorangeht (seit 1.0 Beta 18; Texte {@code
+     * Warum die Arbeit an einer Baustelle gerade ruht oder nur langsam vorangeht (seit 1.0 Beta 17; Texte {@code
      * gui.kingdomsatwar.town.pause.<id>}, mit {@code .help} dazu, was hilft). Vorher sah man nur, wenn Baustoffe fehlten – nicht, dass der Baumeister hungert oder längst im Bett liegt.
      */
     public enum Pause {
@@ -681,7 +681,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 idle = citizen.isHungry() ? io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.HUNGRY : citizen.idle();
                 health = Math.round(citizen.getHealth() * 100.0f / citizen.getMaxHealth());
                 at = java.util.Optional.of(citizen.blockPosition());
-                // seit 3.0.4: 5 – im Aufstand, 6 – hat aufgegeben; seit 1.0 Beta 18: 7 – wartet auf etwas, 8 – hat frei, 9 – in Sicherheit
+                // seit 3.0.4: 5 – im Aufstand, 6 – hat aufgegeben; seit 1.0 Beta 17: 7 – wartet auf etwas, 8 – hat frei, 9 – in Sicherheit
                 state = citizen.isRebel() ? 5 : citizen.hasSurrendered() ? 6 : citizen.isSleeping() ? 2 : citizen.isHungry() ? 4
                         : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.ALARM ? 9
                         : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.OFF

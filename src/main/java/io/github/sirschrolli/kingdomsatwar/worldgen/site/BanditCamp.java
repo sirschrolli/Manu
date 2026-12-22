@@ -130,7 +130,7 @@ final class BanditCamp {
                     if (z > 0 && Math.abs(x) <= 1) {
                         continue;   // Tor
                     }
-                    // jeder Stamm anders lang, dazwischen dunkle und geschälte – keine glatte Wand (seit 1.0 Beta 18)
+                    // jeder Stamm anders lang, dazwischen dunkle und geschälte – keine glatte Wand (seit 1.0 Beta 17)
                     float n = this.b.noise(x, 5, z);
                     float sort = this.b.noise(x, 6, z);
                     int h = n < 0.2f ? 2 : n < 0.6f ? 3 : n < 0.88f ? 4 : 5;
@@ -230,7 +230,7 @@ final class BanditCamp {
                     this.b.set(cx + x, 8, cz + z, Blocks.SPRUCE_PLANKS);
                 }
             }
-            // ein spitzes Zeltdach mit Überstand, obenauf ein Wimpel (seit 1.0 Beta 18; vorher lag dort nur ein Brett)
+            // ein spitzes Zeltdach mit Überstand, obenauf ein Wimpel (seit 1.0 Beta 17; vorher lag dort nur ein Brett)
             int top = this.b.hipRoof(cx - 2, cz - 2, cx + 2, cz + 2, 8, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS.defaultBlockState());
             this.b.set(cx, top + 1, cz, Blocks.SPRUCE_FENCE);
             this.b.set(cx, top + 2, cz, Blocks.BANNER.pick(DyeColor.RED));

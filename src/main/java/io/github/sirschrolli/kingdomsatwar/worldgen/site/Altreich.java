@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * Bausteine der alten Königreiche in der Wüste (seit 1.0 Beta 18): bemalter Sandstein, dessen Farbe der Wind abgetragen hat, Säulen mit
+ * Bausteine der alten Königreiche in der Wüste (seit 1.0 Beta 17): bemalter Sandstein, dessen Farbe der Wind abgetragen hat, Säulen mit
  * Kelchkapitell, Balken mit Schmuckband und Hohlkehle, Sphingen mit gestreiftem Kopftuch, verputzter Lehm – für die Dünenruinen, die
  * Karawanserei und alles, was sonst noch im Sand steht.
  */

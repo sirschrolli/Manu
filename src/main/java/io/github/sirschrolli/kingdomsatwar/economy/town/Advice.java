@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Der Rat des Vogts (seit 1.0 Beta 18): was der Siedlung am meisten fehlt und was man dagegen tun kann – das Dringendste zuerst. Er steht
+ * Der Rat des Vogts (seit 1.0 Beta 17): was der Siedlung am meisten fehlt und was man dagegen tun kann – das Dringendste zuerst. Er steht
  * im Stadtfenster unter der Übersicht. Vorher musste man selbst herausfinden, warum niemand baute oder arbeitete.
  *
  * <p>Er rät nie zu etwas, das (noch) nicht geht – keinen Bergmann, solange die Siedlung keine Mine bauen darf, niemanden anzuheuern, für

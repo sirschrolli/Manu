@@ -55,7 +55,7 @@ final class ShadowLibrary {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) PAD + 5;
-        // (seit 1.0 Beta 18 höher: über dem Auge der Kuppel steht eine Laterne)
+        // (seit 1.0 Beta 17 höher: über dem Auge der Kuppel steht eine Laterne)
         return new SitePiece(SiteKind.SHADOW_LIBRARY, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -6, -r, r, WALL + 24, r));
     }
 
@@ -233,7 +233,7 @@ final class ShadowLibrary {
         }
 
         /**
-         * Das Äußere (seit 1.0 Beta 18): Sockel und Gesimse laufen um das ganze Achteck, an seinen acht Ecken stehen Strebepfeiler, die über der
+         * Das Äußere (seit 1.0 Beta 17): Sockel und Gesimse laufen um das ganze Achteck, an seinen acht Ecken stehen Strebepfeiler, die über der
          * Traufe in Fialen mit Mondlaternen enden; die Fenster liegen zurück zwischen Pilastern unter spitzen Bögen.
          */
         private void relief() {
@@ -287,7 +287,7 @@ final class ShadowLibrary {
         }
 
         /**
-         * Die Laterne über dem Auge der Kuppel (seit 1.0 Beta 18, das Wahrzeichen): acht Säulen um einen Kern aus Nachtkristall, der bei Nacht weithin
+         * Die Laterne über dem Auge der Kuppel (seit 1.0 Beta 17, das Wahrzeichen): acht Säulen um einen Kern aus Nachtkristall, der bei Nacht weithin
          * leuchtet, darüber eine spitze Haube.
          */
         private void beacon(int top) {
@@ -317,7 +317,7 @@ final class ShadowLibrary {
             this.b.set(0, peak + 2, 0, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, false));
         }
 
-        /** Vor dem Haus (seit 1.0 Beta 18): der Weg, zwei Stapel steinerner Bücher, groß wie Hütten, alte Schattenbäume, Farne und Sternblüten. */
+        /** Vor dem Haus (seit 1.0 Beta 17): der Weg, zwei Stapel steinerner Bücher, groß wie Hütten, alte Schattenbäume, Farne und Sternblüten. */
         private void surroundings() {
             this.tome(8, 0, 12, 6, 4, DyeColor.PURPLE);
             this.tome(9, 3, 12, 5, 4, DyeColor.BLUE);

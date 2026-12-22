@@ -7,6 +7,7 @@ Schritt 1 (seit 1.0 Beta 17) – alle Zeilen des Erzählers sprechen und bewerte
 
 Es spricht ZONOS3-Mini (https://github.com/Zyphra/ZONOS3-Mini, Apache-2.0) mit seinen mitgelieferten Stimmen „Wolfgang“ (Deutsch) und „Rupert“
 (Englisch). Der Server (servers/ggml, reicht ohne Grafikkarte) steht in $ZONOS_BIN, die Netze in $ZONOS_GGUF, die Stimmen in $ZONOS_STIMMEN.
+Wörter, die das Netz falsch ausspricht, stehen in sprechen.json unter „aussprache“ in Lautschrift; das versteht nur backbone-ptq-edit.gguf.
 Zum Messen: pip install faster-whisper jiwer librosa soundfile praat-parselmouth. Danach: waehlen.py, dann finish.py.
 """
 import json, os, re, subprocess, sys, time, urllib.error, urllib.request, zlib
@@ -58,9 +59,19 @@ def regler(z: dict, staerke: float) -> dict:
     return {a: round(min(max(b, GRENZE.get(a, (-9, 9))[0]), GRENZE.get(a, (-9, 9))[1]), 2) for a, b in summe.items() if abs(b) > 0.04}
 
 
-def text(z: dict, sprache: str) -> str:
-    """Was gesprochen wird: Aussprachehilfen und echte Pausen, wo der Satz innehält."""
+AUF, ZU = "\ue000", "\ue001"          # dazwischen steht ein Wort in Lautschrift (docs/guide.md von ZONOS3: Pronunciation input)
+LAUTE = {s: dict(woerter) for s, woerter in A.get("aussprache", {}).items()}
+
+
+def text(z: dict, sprache: str, tausch: dict | None = None) -> str:
+    """Was gesprochen wird: Lautschrift für Wörter, die das Netz sonst falsch ausspricht, und echte Pausen, wo der Satz innehält.
+    TAUSCH ersetzt Laute nur in dieser Aufnahme (ö offener, wenn es sonst wie ü klingt)."""
     t = z.get(f"{sprache}_tts", z[sprache])
+    kennt = dict(LAUTE.get(sprache, {}))
+    for von, nach in (tausch or {}).items():
+        kennt = {w: l.replace(von, nach) for w, l in kennt.items()}
+    if kennt:
+        t = re.sub(r"[^\W\d_]+", lambda m: AUF + kennt[m[0]] + ZU if m[0] in kennt else m[0], t)
     if A.get("pausen", True):
         t = re.sub(r"\s*…\s*", "… " + PAUSE[1] + " ", t)
         t = re.sub(r"\s+–\s+", " – " + PAUSE[0] + " ", t)
@@ -69,12 +80,12 @@ def text(z: dict, sprache: str) -> str:
 
 def sprechen(teil: int, teile: int, aus: Path) -> None:
     aus.mkdir(parents=True, exist_ok=True)
-    alle = [(z, s) for z in zeilen() for s in A["sprachen"]]
+    alle = [(z, s) for z in zeilen() for s in A["sprachen"] if not A.get("nur_aussprache") or AUF in text(z, s)]
     # lange und kurze Zeilen gerecht verteilen
     alle.sort(key=lambda p: -len(p[0][p[1]]))
     meine = [p for i, p in enumerate(alle) if (i % (2 * teile) if i % (2 * teile) < teile else 2 * teile - 1 - i % (2 * teile)) == teil]
     G = Path(os.environ["ZONOS_GGUF"])
-    backbone = next(p for p in (G / "backbone-f16.gguf", G / "backbone-ptq.gguf") if p.exists())
+    backbone = next(p for p in (G / "backbone-ptq-edit.gguf", G / "backbone-f16.gguf", G / "backbone-ptq.gguf") if p.exists())
     log = open("server.log", "w")
     srv = subprocess.Popen([os.environ["ZONOS_BIN"], str(backbone), "--tts-default-voices-dir", os.environ["ZONOS_STIMMEN"], "--port", "1919"],
                            stdout=log, stderr=subprocess.STDOUT)
@@ -91,12 +102,18 @@ def sprechen(teil: int, teile: int, aus: Path) -> None:
             if srv.poll() is not None:
                 sys.exit(f"Server beendet mit {srv.returncode}: " + open("server.log").read()[-2000:])
             time.sleep(2)
+    laute = (json.loads(ruf("/v2/capabilities")).get("phoneme_tokens") or {}).get("symbols", [])
+    for woerter in LAUTE.values():        # Zeichen, die das Netz nicht kennt (die Betonung), fallen weg; ohne Lautschrift-Netz alles
+        for w, l in list(woerter.items()):
+            woerter[w] = "".join(c for c in l if c in laute)
+            if not woerter[w]:
+                del woerter[w]
     wer = {s.get("name", s["id"]): s["id"] for s in json.loads(ruf("/v2/speakers"))["speakers"]}
     kennung = {s: next(i for a, i in wer.items() if n.lower() in a.lower()) for s, n in A["stimme"].items()}
     print(len(meine), "Zeilen,", len(A["aufnahmen"]), "Aufnahmen je Zeile", flush=True)
     for t, art in enumerate(A["aufnahmen"]):
         for z, s in meine:
-            d = {"stream": False, "format": "wav", "speaker_mode": "reference", "topk": 80, **A["werte"], **art.get("werte", {}), "text": text(z, s),
+            d = {"stream": False, "format": "wav", "speaker_mode": "reference", "topk": 80, **A["werte"], **art.get("werte", {}), "text": text(z, s, art.get("laute")),
                  "language": {"de": "de", "en": "en_gb"}[s], "speaker_embedding_id": kennung[s], "seed": zlib.crc32(f"{z['id']}{s}{A.get('lauf', 0)}".encode()) % 1000000 + 7919 * t}
             if z.get("slow"):
                 d["condition_values"] = {**d.get("condition_values", {}), "speaking_rate": round(d.get("condition_values", {}).get("speaking_rate", 13.0) / z["slow"], 2)}

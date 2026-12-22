@@ -267,7 +267,7 @@ public final class DuneRuin {
     public static final int RELICS = 3;
 
     /**
-     * Wo der Sand sicher frei liegt (seit 1.0 Beta 18 nur noch nach der Stelle entschieden: Vorher sah jeder Chunk nach, was bei ihm schon
+     * Wo der Sand sicher frei liegt (seit 1.0 Beta 17 nur noch nach der Stelle entschieden: Vorher sah jeder Chunk nach, was bei ihm schon
      * steht – und suchte sich seine eigenen Stellen aus, an Chunkgrenzen wurden es zu viele).
      */
     private static boolean open(int variant, int x, int z) {

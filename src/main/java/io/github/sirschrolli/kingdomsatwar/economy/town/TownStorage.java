@@ -81,7 +81,7 @@ public final class TownStorage {
             .thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX);
 
     /**
-     * Truhen und Fässer in einem Kasten. (Seit 1.0 Beta 18 aus der Liste der Behälter jedes Chunks statt Block für Block – so darf das
+     * Truhen und Fässer in einem Kasten. (Seit 1.0 Beta 17 aus der Liste der Behälter jedes Chunks statt Block für Block – so darf das
      * Lager öfter nachgesehen werden, ohne dass es etwas kostet.)
      */
     private static void scan(ServerLevel level, BoundingBox box, List<BlockPos> into) {
@@ -207,7 +207,7 @@ public final class TownStorage {
         return store(level, town, stack, near, null);
     }
 
-    /** Wie {@link #store}, aber nicht in den Behälter an dieser Stelle (er wird gerade abgerissen; seit 1.0 Beta 18). */
+    /** Wie {@link #store}, aber nicht in den Behälter an dieser Stelle (er wird gerade abgerissen; seit 1.0 Beta 17). */
     static ItemStack storeElsewhere(ServerLevel level, Town town, ItemStack stack, BlockPos not) {
         return store(level, town, stack, not, not);
     }

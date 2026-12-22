@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Opferschalen und der Truhe. Um die Grube ein gepflasterter Platz mit Brüstung, an den Ecken vier Pavillons mit
  * Mondlaternen. Auf dem Grund leuchtet Nachtkristall; Glimmermoos überwächst manche Stufe. Glimmerfalter umschwirren das Licht.
  *
- * <p>Seit 1.0 Beta 18 steht im Norden das Mondtor: ein siebzehn Blöcke hoher Ring aus Mondsilber und Schattenstein, durch dessen runde Öffnung
+ * <p>Seit 1.0 Beta 17 steht im Norden das Mondtor: ein siebzehn Blöcke hoher Ring aus Mondsilber und Schattenstein, durch dessen runde Öffnung
  * man auf den Brunnen schaut (das Wahrzeichen; vorher ein schmales Tor mit einer Sichel). Die Pavillons haben zwei Dächer übereinander, im
  * Pflaster am Eingang liegen die Mondphasen, und zwei alte Schattenbäume beugen sich über den Platz.
  *
@@ -291,7 +291,7 @@ final class MoonWell {
         }
 
         /**
-         * Das Mondtor im Norden (seit 1.0 Beta 18): ein gewaltiger Ring, innen Mondsilber, außen Schattenstein, zwei Blöcke stark, unten im Boden
+         * Das Mondtor im Norden (seit 1.0 Beta 17): ein gewaltiger Ring, innen Mondsilber, außen Schattenstein, zwei Blöcke stark, unten im Boden
          * versenkt. Durch die runde Öffnung (elf Blöcke weit) geht man auf den Platz; oben hängen Laternen an Ketten, zu beiden Seiten
          * läuft eine Mauer in Stufen zu den Pavillons aus.
          */

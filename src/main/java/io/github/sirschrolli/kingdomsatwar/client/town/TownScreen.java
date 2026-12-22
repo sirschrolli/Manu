@@ -125,7 +125,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     private int residentScroll;
     /** Bürger, dessen Entlassung gerade bestätigt werden soll (zweiter Klick), und wie lange noch. */
     private java.util.@Nullable UUID confirmDismiss;
-    /** Seit 1.0 Beta 18, Reiter „Bauen“, Seite „Gebäude“: wie weit geblättert ist, und welches Gebäude abgerissen werden soll (zweiter Klick). */
+    /** Seit 1.0 Beta 17, Reiter „Bauen“, Seite „Gebäude“: wie weit geblättert ist, und welches Gebäude abgerissen werden soll (zweiter Klick). */
     private int buildingScroll;
     private @Nullable BlockPos confirmDemolish;
     /** Wen der Herr absetzen will (oder ob ein Mitregent niederlegen will) – zweiter Klick bestätigt. */
@@ -706,12 +706,12 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             y = this.wrapped(g, Component.translatable("gui.kingdomsatwar.town.next_tier", residents, next.residents() - residents,
                     Component.translatable(next.translationKey())), x, y, 140, MUTED);
         }
-        // seit 1.0 Beta 18: beim Darüberfahren, wie weit die Siedlung reicht und was die nächste Stufe bringt
+        // seit 1.0 Beta 17: beim Darüberfahren, wie weit die Siedlung reicht und was die nächste Stufe bringt
         if (this.inside(mouseX, mouseY, x, y0 + 2, 142, y - y0 - 2)) {
             this.tierTooltip(g, tier, mouseX, mouseY);
         }
         y += 5;
-        // Betten, Zuzug, Stimmung (wer hier nicht regiert, sieht statt der Stimmung den Herrn). Seit 1.0 Beta 18 zählen die Plätze am
+        // Betten, Zuzug, Stimmung (wer hier nicht regiert, sieht statt der Stimmung den Herrn). Seit 1.0 Beta 17 zählen die Plätze am
         // Lagerfeuer nur im Lager der ersten Tage mit – danach die richtigen Betten und wer keins hat
         int homeless = this.homeless();
         boolean crowded = homeless > 0 && tier != TownTier.CAMP;
@@ -757,7 +757,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.food.yesterday", v.care().brought(), v.care().eaten())
                         .withStyle(v.care().brought() >= v.care().eaten() ? ChatFormatting.GREEN : ChatFormatting.YELLOW), 220));
             }
-            // seit 1.0 Beta 18: der Wirt kocht für alle, und die Garnison isst mit
+            // seit 1.0 Beta 17: der Wirt kocht für alle, und die Garnison isst mit
             tip.addAll(this.font.split(Component.translatable(cooks ? "gui.kingdomsatwar.town.food.cook" : "gui.kingdomsatwar.town.food.no_cook")
                     .withStyle(cooks ? ChatFormatting.GREEN : ChatFormatting.GRAY), 220));
             tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.food.garrison").withStyle(ChatFormatting.DARK_GRAY), 220));
@@ -805,7 +805,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         for (int i = 0; i < v.projects().size(); i++) {
             TownView.ProjectView p = v.projects().get(i);
             // seit 1.0 Beta 13: fehlt für den Rest des Baus etwas, bekommt die Karte eine dritte Zeile „Fehlt: …“; steht darüber noch,
-            // warum gerade niemand arbeitet (seit 1.0 Beta 18; fehlen nur Baustoffe, sagt das schon diese Zeile), rückt sie etwas tiefer
+            // warum gerade niemand arbeitet (seit 1.0 Beta 17; fehlen nur Baustoffe, sagt das schon diese Zeile), rückt sie etwas tiefer
             TownView.Pause pause = p.pauseValue();
             boolean rests = pause != TownView.Pause.NONE && pause != TownView.Pause.MATERIAL;
             int lackY = rests ? 36 : 29;
@@ -822,7 +822,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             Component title = buildingName(type, p.name());
             Town.Kind kind = p.kindValue();
             if (kind != Town.Kind.BUILD) {
-                // seit 1.0 Beta 18: wird ausgebessert (Schaufel) oder abgerissen (Spitzhacke) – klein über dem Bild
+                // seit 1.0 Beta 17: wird ausgebessert (Schaufel) oder abgerissen (Spitzhacke) – klein über dem Bild
                 this.itemScaled(g, new ItemStack(kind == Town.Kind.REPAIR ? Items.IRON_SHOVEL : Items.IRON_PICKAXE), rx + 13, ry + 13, 0.625f);
                 String id = kind.getSerializedName();
                 title = Component.translatable("gui.kingdomsatwar.town.kind." + id, title);
@@ -873,7 +873,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                     }
                 }
             }
-            // seit 1.0 Beta 18: warum hier gerade niemand arbeitet
+            // seit 1.0 Beta 17: warum hier gerade niemand arbeitet
             if (rests) {
                 boolean calm = pause == TownView.Pause.NEXT || pause == TownView.Pause.OFF;
                 this.small(g, Component.translatable(pause.key() + (pause == TownView.Pause.NEXT && i > 1 ? ".later" : "")), rx + 24, ry + 23, barW + 2,
@@ -902,7 +902,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                     bx -= 19;
                 }
                 if (waits) {
-                    // seit 1.0 Beta 18: diese Baustelle vorziehen
+                    // seit 1.0 Beta 17: diese Baustelle vorziehen
                     this.smallButton(g, bx, ry + 13, 16, 14, Component.literal("▲"), true, mouseX, mouseY,
                             () -> this.send(TownActions.PREFER, index, place),
                             List.of(Component.translatable("gui.kingdomsatwar.town.prefer").withStyle(ChatFormatting.GOLD),
@@ -941,7 +941,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         return Math.max(0, this.view.capacity() - Town.CAMP_BEDS);
     }
 
-    /** Seit 1.0 Beta 18: wie viele Betten es gibt, wer am Banner lagern kann – und wer ohne Bett auskommen muss. */
+    /** Seit 1.0 Beta 17: wie viele Betten es gibt, wer am Banner lagern kann – und wer ohne Bett auskommen muss. */
     private List<FormattedCharSequence> bedTip() {
         int homeless = this.homeless();
         List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable("gui.kingdomsatwar.town.beds.hint", this.houseBeds(),
@@ -960,7 +960,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 : type.castle() && !name.isEmpty() ? Component.translatable(name) : Component.translatable(type.translationKey());
     }
 
-    /** Seit 1.0 Beta 18: wie weit die Siedlung reicht und was die nächste Stufe bringt (neue Bauten, mehr Land, ein zweiter Baumeister). */
+    /** Seit 1.0 Beta 17: wie weit die Siedlung reicht und was die nächste Stufe bringt (neue Bauten, mehr Land, ein zweiter Baumeister). */
     private void tierTooltip(GuiGraphicsExtractor g, TownTier tier, int mouseX, int mouseY) {
         List<FormattedCharSequence> tip = new ArrayList<>();
         tip.add(Component.translatable(tier.translationKey()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
@@ -991,7 +991,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
     }
 
-    /** Seit 1.0 Beta 18: ob Fremde zuziehen (und wenn nicht, woran es liegt); ein Klick erlaubt oder verbietet es. */
+    /** Seit 1.0 Beta 17: ob Fremde zuziehen (und wenn nicht, woran es liegt); ein Klick erlaubt oder verbietet es. */
     private void drawSettlers(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
         TownView v = this.view;
         var states = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.Welcome.values();
@@ -1018,7 +1018,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     }
 
     /**
-     * Seit 1.0 Beta 18: was der Siedlung am meisten fehlt und was hilft (vom Server, das Wichtigste zuerst) – so viel, wie zwischen
+     * Seit 1.0 Beta 17: was der Siedlung am meisten fehlt und was hilft (vom Server, das Wichtigste zuerst) – so viel, wie zwischen
      * Baustellen und Lager hineinpasst; der Rest steht beim Darüberfahren. Ist gar kein Platz, weist ein „!“ neben „Baustellen“ (an der Stelle
      * {@code markX}, {@code markY}) darauf hin – dann {@code true}.
      */
@@ -1176,7 +1176,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         Component purseText = Component.translatable("gui.kingdomsatwar.town.purse");
         g.text(this.font, purseText, x0 + 5, y0 + 3, MUTED, false);
         this.price(g, x0 + 9 + this.font.width(purseText), y0 + 2, purse, TEXT);
-        // wie viele noch unterkommen: im Lager der ersten Tage am Feuer, danach (seit 1.0 Beta 18) nur in richtigen Betten – sind die voll,
+        // wie viele noch unterkommen: im Lager der ersten Tage am Feuer, danach (seit 1.0 Beta 17) nur in richtigen Betten – sind die voll,
         // können zwar noch zwei am Banner lagern, aber das drückt auf die Stimmung (steht beim Darüberfahren)
         boolean camp = v.tierValue() == TownTier.CAMP;
         int places = Math.max(0, v.capacity() - v.residents().size());
@@ -1192,7 +1192,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             }
             g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
         }
-        // seit 1.0 Beta 18: Wer noch jemanden anheuert, muss ihn auch satt bekommen
+        // seit 1.0 Beta 17: Wer noch jemanden anheuert, muss ihn auch satt bekommen
         if (!v.residents().isEmpty() && v.foodDays() < 2) {
             int foodX = x0 + 9 + this.font.width(purseText) + this.priceWidth(purse) + 8;
             this.centeredFit(g, Component.translatable(v.foodDays() == 1 ? "gui.kingdomsatwar.town.food.day" : "gui.kingdomsatwar.town.food.days",
@@ -1243,7 +1243,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 tip.add(Component.translatable(p.translationKey()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
                 tip.addAll(this.font.split(Component.translatable(p.translationKey() + ".description").withStyle(ChatFormatting.GRAY), 200));
                 if (p != Profession.GLASSBLOWER) {
-                    // seit 1.0 Beta 18: was die ganze Siedlung von ihm hat
+                    // seit 1.0 Beta 17: was die ganze Siedlung von ihm hat
                     tip.addAll(this.font.split(Component.translatable(p.translationKey() + ".benefit").withStyle(ChatFormatting.GREEN), 200));
                 }
                 if (p.workplace() != null) {
@@ -1267,7 +1267,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         g.text(this.font, Component.translatable("gui.kingdomsatwar.town.residents.name"), x + 18, y, MUTED, false);
         g.text(this.font, Component.translatable("gui.kingdomsatwar.town.residents.profession"), x + 100, y, MUTED, false);
         g.text(this.font, Component.translatable("gui.kingdomsatwar.town.residents.state"), x + 172, y, MUTED, false);
-        // seit 1.0 Beta 18: ob der Schmied für heute gutes Werkzeug gemacht hat
+        // seit 1.0 Beta 17: ob der Schmied für heute gutes Werkzeug gemacht hat
         boolean tooled = this.view.care().tooled();
         this.itemScaled(g, new ItemStack(Items.ANVIL), x + 271, y - 1, 0.625f);
         g.text(this.font, tooled ? "✔" : "✘", x + 281, y, tooled ? GOOD : MUTED, false);
@@ -1354,7 +1354,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         }
     }
 
-    /** Seit 1.0 Beta 18: ein Bürger genauer – warum er gerade nicht arbeitet und was hilft, wie es ihm geht und wo man ihn findet. */
+    /** Seit 1.0 Beta 17: ein Bürger genauer – warum er gerade nicht arbeitet und was hilft, wie es ihm geht und wo man ihn findet. */
     private List<FormattedCharSequence> residentTip(TownView.ResidentView r, Profession p) {
         List<FormattedCharSequence> tip = new ArrayList<>();
         tip.add(Component.literal(r.name()).withStyle(ChatFormatting.GOLD).append(Component.literal(" – ").withStyle(ChatFormatting.GRAY))
@@ -1652,7 +1652,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     }
 
     /**
-     * Woran die Stimmung liegt: Steuern, Erlass und Hunger – und seit 1.0 Beta 18, wie es sich in der Siedlung lebt (Brunnen, Garten,
+     * Woran die Stimmung liegt: Steuern, Erlass und Hunger – und seit 1.0 Beta 17, wie es sich in der Siedlung lebt (Brunnen, Garten,
      * Wirt; Obdachlose, Schäden, Trauer). Jeder Grund mit dem, was er am Tag ausmacht.
      */
     private List<FormattedCharSequence> moodTip(TownView.ReignView r) {
@@ -2216,7 +2216,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         // seit 3.2.1 zwei Seiten: die Bauten der Siedlung und „Burg und Garten“; rechts daneben der kurze Hinweis
         Component settlement = Component.translatable("gui.kingdomsatwar.town.build.page.settlement");
         Component castle = Component.translatable("gui.kingdomsatwar.town.build.page.castle");
-        // seit 1.0 Beta 18 als dritte Seite die fertigen Gebäude: wo sie stehen, wer sie nutzt, was fehlt – ausbessern und abreißen
+        // seit 1.0 Beta 17 als dritte Seite die fertigen Gebäude: wo sie stehen, wer sie nutzt, was fehlt – ausbessern und abreißen
         Component buildings = Component.translatable("gui.kingdomsatwar.town.build.page.buildings");
         int w1 = this.font.width(settlement) + 12;
         int w2 = this.font.width(castle) + 12;
@@ -2302,7 +2302,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 if (type.beds() > 0) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.beds", type.beds()).withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
                 }
-                // seit 1.0 Beta 18: was die Bürger freut
+                // seit 1.0 Beta 17: was die Bürger freut
                 if (type == BuildingType.WELL || type == BuildingType.HERB_GARDEN || type == BuildingType.ROSE_GARDEN || type == BuildingType.HEDGE_GARDEN) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.mood").withStyle(ChatFormatting.GREEN).getVisualOrderText());
                 } else if (type == BuildingType.TAVERN) {
@@ -2342,7 +2342,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         }
     }
 
-    // ---------------------------------------------------------------- Die Gebäude der Siedlung (seit 1.0 Beta 18)
+    // ---------------------------------------------------------------- Die Gebäude der Siedlung (seit 1.0 Beta 17)
 
     /** Die dritte Seite im Reiter „Bauen“ (nach denen, auf die sich die Bauten verteilen). */
     private static final int BUILDINGS_PAGE = 2;

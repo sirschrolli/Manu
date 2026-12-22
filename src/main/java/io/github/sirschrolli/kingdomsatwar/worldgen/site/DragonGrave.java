@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
  * Das Drachengrab (seit 2.0): das Gerippe eines riesigen Drachen, über vierzig Blöcke lang, auf einer Ebene aus Endstein
- * gestürzt. Seit 1.0 Beta 18 mit dem Knochenbaukasten {@link Gerippe} gebaut: Die Wirbelsäule windet sich vom Schwanz über den Brustkorb
+ * gestürzt. Seit 1.0 Beta 17 mit dem Knochenbaukasten {@link Gerippe} gebaut: Die Wirbelsäule windet sich vom Schwanz über den Brustkorb
  * zum Hals, unter den weiten Rippenbögen kann man hindurchgehen; der rechte Flügel ragt noch auf, fünfzehn Blöcke hoch, und zwischen seinen
  * Fingern hängen Fetzen der Flughaut (das Wahrzeichen), der linke liegt zerbrochen am Boden. Der hohle Schädel trägt vier
  * zurückgebogene Hörner, in den Augenhöhlen glimmt weinender Obsidian, die Zähne sind Endstäbe. Ringsum stecken Splitter aus

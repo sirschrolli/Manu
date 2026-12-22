@@ -106,7 +106,7 @@ final class PilgrimRest {
                     }
                 }
             }
-            // das Dach (seit 1.0 Beta 18): zwei Hölzer in Flecken, Kanten aus Fichte, zwei Gauben zum Hof, ein Gesims über dem Sockel
+            // das Dach (seit 1.0 Beta 17): zwei Hölzer in Flecken, Kanten aus Fichte, zwei Gauben zum Hof, ein Gesims über dem Sockel
             Zier.Dach dach = Zier.Dach.holz(this.dark, Kit.spruce(), 0.2f, Kit.spruce());
             int first = Zier.sattel(this.b, false, z0, z1, x0, x1, 5, dach, 1, putz);
             for (int x : new int[] {-3, 3}) {
@@ -231,7 +231,7 @@ final class PilgrimRest {
         }
 
         /**
-         * Seit 1.0 Beta 18: ein alter Baum in Herbstfarben hinter dem Haus und das Pilgerlicht – ein hoher Mast mit einer großen Laterne, die man im
+         * Seit 1.0 Beta 17: ein alter Baum in Herbstfarben hinter dem Haus und das Pilgerlicht – ein hoher Mast mit einer großen Laterne, die man im
          * Abgrund von weitem sieht (das Wahrzeichen); unter dem Felsen hängen Ketten mit Laternen und Wurzeln.
          */
         private void landmarks() {

@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Bannern, am anderen ein verfallenes Torhaus. In der Mitte aber ist sie eingestürzt: Die Fahrbahn bricht ausgefranst ab,
  * Trümmer ragen aus der Lava, und über der Lücke kreisen Glutgeister. Wer hinüber will, muss springen – oder bauen.
  *
- * <p>Seit 1.0 Beta 18 ist sie eine Kettenbrücke: Zu beiden Seiten der Lücke stehen hohe Pylone mit spitzen Hauben, von ihnen schwingen Ketten
+ * <p>Seit 1.0 Beta 17 ist sie eine Kettenbrücke: Zu beiden Seiten der Lücke stehen hohe Pylone mit spitzen Hauben, von ihnen schwingen Ketten
  * mit mannshohen Gliedern zum Zollturm und zum Torhaus; an der Lücke hängen die gerissenen Enden herab. Über den Toren des Zollturms prangt
  * eine kupferne Münze, so groß wie ein Wagen, unter seinem Dach hängt die Glocke. Unten ist das Mauerwerk von der Lava verbrannt.
  *

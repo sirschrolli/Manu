@@ -235,7 +235,7 @@ final class Showcase {
                 case "uicheck" -> UiCheckShowcase.all(steps);
                 case "party" -> PartyShowcase.fight(steps);
                 case "gruppe" -> GroupShowcase.together(steps);
-                case "gemeinsam" -> LobbyShowcase.together(steps);       // seit 1.0 Beta 18: die Frage beim Start und der Warteraum
+                case "gemeinsam" -> LobbyShowcase.together(steps);       // seit 1.0 Beta 17: die Frage beim Start und der Warteraum
                 case "klang" -> SoundShowcase.rooms(steps);              // seit 1.0 Beta 17: Hörprüfung des Raumklangs
                 case "waystone" -> WaystoneShowcase.waystones(steps);
                 case "audit" -> AuditShowcase.audit(steps);
@@ -243,7 +243,7 @@ final class Showcase {
                 case "siteworld" -> SitesShowcase.siteWorld(steps);
                 case "townplans" -> TownShowcase.plans(steps, "");
                 case "town" -> TownShowcase.town(steps);
-                case "town_life" -> TownLifeShowcase.scene(steps);        // seit 1.0 Beta 18: das Leben in der Siedlung
+                case "town_life" -> TownLifeShowcase.scene(steps);        // seit 1.0 Beta 17: das Leben in der Siedlung
                 case "builder" -> TownShowcase.builder(steps, io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.TOWNHOUSE);
                 case "builder_hall" -> TownShowcase.builder(steps, io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.THRONE_HALL);
                 case "builder_lack" -> TownShowcase.builderLack(steps);
@@ -605,7 +605,7 @@ final class Showcase {
                     } else if (scene.startsWith("worldsite_")) {
                         WorldSitesShowcase.sites(steps, scene.substring(10));
                     } else if (scene.startsWith("bauten_")) {
-                        BuildingShowcase.lab(steps, scene.substring(7));   // seit 1.0 Beta 18: jedes Bauwerk von nahem
+                        BuildingShowcase.lab(steps, scene.substring(7));   // seit 1.0 Beta 17: jedes Bauwerk von nahem
                     } else if (scene.startsWith("wlab_")) {
                         WonderShowcase.lab(steps, scene.substring(5));
                     } else if (scene.startsWith("wonder_")) {

@@ -109,7 +109,7 @@ final class ResearchDome {
                         } else if (y <= 2) {
                             state = y == 2 && (x == 0 || z == 0) ? Kit.s(SeaBlocks.CHISELED_TIDE_STONE.get()) : this.bricks(x, y, z);
                         } else if (y == 3 || y >= 8 || x == 0 || z == 0 || Math.abs(x) == Math.abs(z)) {
-                            // die Rippen enden oben in einer geschlossenen Kappe, unten in einem Reif (seit 1.0 Beta 18: klares Glas dazwischen,
+                            // die Rippen enden oben in einer geschlossenen Kappe, unten in einem Reif (seit 1.0 Beta 17: klares Glas dazwischen,
                             // vorher lag oben noch ein Ring aus blauem Glas, der die Kuppel fleckig machte)
                             state = this.kupfer(x, y, z);
                         } else {
@@ -143,7 +143,7 @@ final class ResearchDome {
         }
 
         /**
-         * Das Tauchboot der Forscherin (seit 1.0 Beta 18): ein bauchiger Rumpf aus Kupfer auf Kufen, vorn eine Kanzel aus Glas, in der noch Licht brennt,
+         * Das Tauchboot der Forscherin (seit 1.0 Beta 17): ein bauchiger Rumpf aus Kupfer auf Kufen, vorn eine Kanzel aus Glas, in der noch Licht brennt,
          * oben der Turm mit Luke und Sehrohr, hinten der Schraubenring. Innen ist es verschüttet, also ohne Luft.
          */
         private void boat(int cx, int cy, int cz) {

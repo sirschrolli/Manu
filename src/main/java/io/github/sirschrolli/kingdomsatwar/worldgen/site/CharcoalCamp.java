@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 /**
  * Die Köhlerei: Auf einer Lichtung im Wald haben Köhler ihren Meiler errichtet – einen rauchenden Hügel aus Erde und Rasen über
  * geschichtetem Holz, mit einem Steigbaum zur Esse –, daneben steht ein zweiter, erst halb aufgeschichteter; dazu eine offene Hütte mit
- * Satteldach, ein Holzstoß unter einem Schutzdach, ein Karren, Fässer, Baumstümpfe (seit 1.0 Beta 18 neu gebaut). Die Köhler sind fort; in
+ * Satteldach, ein Holzstoß unter einem Schutzdach, ein Karren, Fässer, Baumstümpfe (seit 1.0 Beta 17 neu gebaut). Die Köhler sind fort; in
  * ihrer Truhe liegen noch Vorräte und Karten. Wer in der Hütte unter dem Heu gräbt, findet ihr Versteck.
  *
  * <p>Eigene Koordinaten: Mitte der Lichtung bei (0, 0, 0), y = 0 ist die Höhe direkt über dem Boden.

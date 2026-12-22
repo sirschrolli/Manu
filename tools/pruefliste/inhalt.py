@@ -88,8 +88,8 @@ BEREICHE = [
          "Kristalle geben dauerhaft mehr Herzen oder Mana; zu finden in Höhlen, Schatztruhen, bei Drachen und Erzmagiern.",
          "Höhlen und Truhen durchsuchen, Bosse besiegen", "0.50"),
         ("Eigene Fortschritte",
-         "14 Reiter mit über 2.300 Fortschritten (neu: Bestiarium, Jagd, Entdecker, Waffenkammer, Küche, Angeln, Siedlung, Meilensteine); alle "
-         "von Anfang an zu sehen, sie lösen richtig aus, und in alten Welten zählt mit, was schon geschafft ist.",
+         "14 Reiter mit über 2.300 Fortschritten (neu: Bestiarium, Jagd, Entdecker, Waffenkammer, Küche, Angeln, Siedlung, Meilensteine); in "
+         "den neuen Reitern alle von Anfang an zu sehen, sie lösen richtig aus, und in alten Welten zählt mit, was schon geschafft ist.",
          "Taste L", "2.0"),
         ("Weltmodi",
          "Beim Erstellen einer Welt: Standard, Hardcore, Kreativ und Vampir wählbar.",

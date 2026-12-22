@@ -131,7 +131,7 @@ final class Jobs {
                 this.stuck = 0;
             } else if (++this.stuck > 240) {
                 // ein Weg findet sich nicht: hinübereilen (neben das Ziel, auf freien Boden). Näher geht es nicht, also ist er da (seit 1.0
-                // Beta 18 – vorher lief er für immer im Kreis, wenn dieser Platz ein Stück außer Reichweite lag)
+                // Beta 17 – vorher lief er für immer im Kreis, wenn dieser Platz ein Stück außer Reichweite lag)
                 BlockPos spot = standingSpot(this.level(), target);
                 this.stuck = 0;
                 this.bestDist = Double.MAX_VALUE;
@@ -213,7 +213,7 @@ final class Jobs {
                     this.citizen.swingArm();
                 }
             }
-            // seit 1.0 Beta 18: Ist die Truhe voll (oder fort), bringt er den Rest gleich ins Lager
+            // seit 1.0 Beta 17: Ist die Truhe voll (oder fort), bringt er den Rest gleich ins Lager
             this.overflow = this.carriesAnything();
             if (this.overflow) {
                 this.look = 0;
@@ -240,7 +240,7 @@ final class Jobs {
         private static final int HAUL_PAUSE = 600;
         private boolean collected;
         private @Nullable BlockPos store;
-        /** Seit 1.0 Beta 18: außer der Reihe unterwegs ins Lager. */
+        /** Seit 1.0 Beta 17: außer der Reihe unterwegs ins Lager. */
         private boolean hauling;
         /** Holt er bei diesem Gang alles aus seiner Truhe (abends) oder nur, was gebraucht wird? */
         private boolean everything;
@@ -285,7 +285,7 @@ final class Jobs {
         }
 
         /**
-         * Truhe und Lager sind voll (seit 1.0 Beta 18): Er wartet – das Stadtfenster sagt, warum – und sieht alle zehn Sekunden nach, ob
+         * Truhe und Lager sind voll (seit 1.0 Beta 17): Er wartet – das Stadtfenster sagt, warum – und sieht alle zehn Sekunden nach, ob
          * wieder Platz ist. {@code true}, solange er wartet.
          */
         boolean stuffed() {
@@ -342,7 +342,7 @@ final class Jobs {
         /**
          * Abends bringt der Bürger alles Gesammelte ins Lager der Siedlung: erst holt er, was in der Truhe seiner Werkstatt
          * liegt, dann trägt er es mit dem, was er ohnehin bei sich hat, zum nächsten Behälter des Lagers. Einmal am Tag;
-         * {@code true}, solange er damit beschäftigt ist. Ohne Lager bleibt alles in der Werkstatt. Seit 1.0 Beta 18 geht er auch
+         * {@code true}, solange er damit beschäftigt ist. Ohne Lager bleibt alles in der Werkstatt. Seit 1.0 Beta 17 geht er auch
          * tagsüber, wenn dort dringend fehlt, was er hat ({@link #helps}: Essen für Hungrige, Baustoffe für die Baustelle, die sonst
          * wartet) – oder wenn seine Truhe voll ist.
          */
@@ -488,7 +488,7 @@ final class Jobs {
     }
 
     /**
-     * Kann man auf diesem Block stehen? Seit 1.0 Beta 18 auch auf Trampelpfad, Stufen, Treppen und allem, was nicht ganz bis oben reicht:
+     * Kann man auf diesem Block stehen? Seit 1.0 Beta 17 auch auf Trampelpfad, Stufen, Treppen und allem, was nicht ganz bis oben reicht:
      * Vorher zählten nur volle Blöcke. Lag um die Truhe am Banner ein Trampelpfad, suchte sich der Baumeister darum einen Platz daneben, zu
      * weit weg zum Zugreifen – und stand dort für immer. (Acker zertrampelt er nicht, und auf Bäume und Betten steigt er nicht.)
      */
@@ -617,7 +617,7 @@ final class Jobs {
             return this.project() != null || this.leftovers();
         }
 
-        // ------------------------------------------------------------------ Übriges zurückbringen, abreißen (seit 1.0 Beta 18)
+        // ------------------------------------------------------------------ Übriges zurückbringen, abreißen (seit 1.0 Beta 17)
 
         /** Vorher (Alter in Ticks) braucht er mit dem, was übrig ist, nicht wieder zum Lager zu gehen (es war voll oder es gibt keins). */
         private int bringAgain;
@@ -1114,7 +1114,7 @@ final class Jobs {
                 }
             }
             // was er bei sich trägt und hier nicht braucht (Reste der letzten Baustelle), legt er zurück – sonst war sein Beutel irgendwann
-            // voll, und er wartete für immer auf Blöcke, die im Lager lagen (seit 1.0 Beta 18)
+            // voll, und er wartete für immer auf Blöcke, die im Lager lagen (seit 1.0 Beta 17)
             Map<net.minecraft.world.item.Item, Integer> wanted = this.demandPrecious(project, work, precious);
             SimpleContainer bag = this.citizen.carried();
             for (int i = 0; i < bag.getContainerSize(); i++) {
@@ -1321,7 +1321,7 @@ final class Jobs {
                         project.type.id(), this.statTeleports, this.statClimbs, this.statRaises, this.statForced);
             }
             this.statTeleports = this.statClimbs = this.statRaises = this.statForced = 0;
-            this.returnCarried(town); // kostbare Blöcke, die übrig sind (seit 1.0 Beta 18 auch bei gewöhnlichen Baustellen)
+            this.returnCarried(town); // kostbare Blöcke, die übrig sind (seit 1.0 Beta 17 auch bei gewöhnlichen Baustellen)
             TownManager.completeProject(this.level(), town, project);
             if (inside) {
                 // aus dem fertigen Haus hinaus (oder vom Dach herunter)
@@ -2031,7 +2031,7 @@ final class Jobs {
         private @Nullable Block sapling;
         private int chop;
         private int searchCooldown;
-        /** Ohne Baum in der Nähe: der Setzling, den er pflegt, oder die Stelle, an der er einen pflanzt (seit 1.0 Beta 18). */
+        /** Ohne Baum in der Nähe: der Setzling, den er pflegt, oder die Stelle, an der er einen pflanzt (seit 1.0 Beta 17). */
         private @Nullable BlockPos sprout;
         private int tend;
 
@@ -2199,7 +2199,7 @@ final class Jobs {
         private static final int NURSERY = 5;
 
         /**
-         * Kein Baum in der Nähe (seit 1.0 Beta 18 – vorher stand er dann einfach herum): Er pflegt die Setzlinge rund um seine Hütte, damit
+         * Kein Baum in der Nähe (seit 1.0 Beta 17 – vorher stand er dann einfach herum): Er pflegt die Setzlinge rund um seine Hütte, damit
          * sie schneller wachsen, und pflanzt neue, solange es wenige sind. So kommt das Holz auch dort wieder in Gang, wo alles
          * abgeholzt ist.
          */
@@ -2552,7 +2552,7 @@ final class Jobs {
 
         /**
          * Was er findet – wartet eine Baustelle auf Stein oder Metall ({@code needs}), schlägt er in zwei von fünf Fällen gezielt danach
-         * (seit 1.0 Beta 18; vorher war es reiner Zufall, ob je genug Eisen für den Bau zusammenkam).
+         * (seit 1.0 Beta 17; vorher war es reiner Zufall, ob je genug Eisen für den Bau zusammenkam).
          */
         static ItemStack find(RandomSource random, int[] needs) {
             boolean stone = needs[Material.STONE.ordinal()] > 0;
@@ -2609,7 +2609,7 @@ final class Jobs {
         private int work;
         /** Glut in der Esse: für so viele Stücke reicht die letzte Kohle noch. */
         private int glow;
-        /** Unterwegs ins Lager (seit 1.0 Beta 18): der Schmied mit Barren hin und mit Erz zurück, der Wirt morgens nach Zutaten. */
+        /** Unterwegs ins Lager (seit 1.0 Beta 17): der Schmied mit Barren hin und mit Erz zurück, der Wirt morgens nach Zutaten. */
         private boolean errand;
         private @Nullable BlockPos store;
         private int lookAgain;
@@ -2702,7 +2702,7 @@ final class Jobs {
             return true;
         }
 
-        // ---- der Schmied (seit 1.0 Beta 18) ----
+        // ---- der Schmied (seit 1.0 Beta 17) ----
 
         /** Was der Schmied schmilzt und was daraus wird, das Wichtigste zuerst. */
         static final net.minecraft.world.item.Item[][] MELTS = {
@@ -2822,7 +2822,7 @@ final class Jobs {
         }
 
         /**
-         * Seit 1.0 Beta 18 hat die ganze Siedlung etwas vom Schmied: Morgens macht er aus Eisen gutes Werkzeug für alle, die welches
+         * Seit 1.0 Beta 17 hat die ganze Siedlung etwas vom Schmied: Morgens macht er aus Eisen gutes Werkzeug für alle, die welches
          * brauchen ({@link TownLife#toolIron}; sie arbeiten dann den Tag über schneller). Danach schmilzt er das rohe Eisen, Kupfer und
          * Gold, das der Bergmann ins Lager gebracht hat, zu Barren – eine Kohle für acht Stück. Eisen, Erz und Kohle holt er selbst aus
          * dem Lager, die Barren bringt er wieder hin.

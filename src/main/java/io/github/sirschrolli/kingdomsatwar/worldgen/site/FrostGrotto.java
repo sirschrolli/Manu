@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
- * Die Frostgrotte: Ein Einsiedler hat sich in einen verschneiten Felsen eine Höhle gegraben. Seit 1.0 Beta 18 ist das kein grauer Buckel mehr,
+ * Die Frostgrotte: Ein Einsiedler hat sich in einen verschneiten Felsen eine Höhle gegraben. Seit 1.0 Beta 17 ist das kein grauer Buckel mehr,
  * sondern eine kleine Felsburg mit Zinnen und Simsen, auf denen Schnee liegt; neben der Tür stürzt ein gefrorener Wasserfall in einen
  * zugefrorenen Teich, unter den Überhängen hängen Eiszapfen. Davor ein Vorbau mit verschneitem Giebeldach, Brennholz, ein Schlitten,
  * ein Schneemann und Fichten; aus dem gemauerten Schlot steigt Rauch.
@@ -237,7 +237,7 @@ final class FrostGrotto {
         }
 
         /**
-         * Der Eingang: ein kurzer Stollen in den Fels, davor (seit 1.0 Beta 18) ein Vorbau mit verschneitem Giebeldach auf Pfosten aus Fichte, an
+         * Der Eingang: ein kurzer Stollen in den Fels, davor (seit 1.0 Beta 17) ein Vorbau mit verschneitem Giebeldach auf Pfosten aus Fichte, an
          * dem eine Laterne hängt; daneben Brennholz und ein Fass.
          */
         void entrance() {
@@ -324,7 +324,7 @@ final class FrostGrotto {
             this.b.chest(4, 1, 2, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), ModLootTables.SITE_FROST_GROTTO);
             this.b.set(2, 4, -2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
             this.b.set(-2, 4, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-            // Hocker am Feuer, hinten Tisch, Bücher und ein Krug (seit 1.0 Beta 18)
+            // Hocker am Feuer, hinten Tisch, Bücher und ein Krug (seit 1.0 Beta 17)
             this.b.set(2, 1, 0, Kit.spruce().stair(Direction.EAST, Half.BOTTOM));
             this.b.set(-2, 1, 0, Kit.spruce().stair(Direction.WEST, Half.BOTTOM));
             this.b.set(0, 1, -4, Kit.spruce().slab(SlabType.TOP));
@@ -373,7 +373,7 @@ final class FrostGrotto {
             this.b.set(-3, -3, 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
 
-        /** Ringsum (seit 1.0 Beta 18): Fichten, ein Schneemann, der Schlitten, ein Wegpfosten mit Laterne und verschneites Kraut. */
+        /** Ringsum (seit 1.0 Beta 17): Fichten, ein Schneemann, der Schlitten, ein Wegpfosten mit Laterne und verschneites Kraut. */
         void surroundings() {
             Zier.tanne(this.b, -12, 1, 10, 8, Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES);
             Zier.tanne(this.b, 12, 1, 9, 6, Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES);

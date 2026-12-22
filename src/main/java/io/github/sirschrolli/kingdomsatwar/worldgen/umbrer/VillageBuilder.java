@@ -86,7 +86,7 @@ public final class VillageBuilder {
         this.ceiling = origin.getY() < top ? top : Integer.MAX_VALUE;
     }
 
-    /** Unter einer Decke aus Grundgestein (Nether): Ab hier wird nichts mehr gesetzt – ein hoher Turm risse sonst ein Loch in die Decke (seit 1.0 Beta 18). */
+    /** Unter einer Decke aus Grundgestein (Nether): Ab hier wird nichts mehr gesetzt – ein hoher Turm risse sonst ein Loch in die Decke (seit 1.0 Beta 17). */
     private final int ceiling;
 
     /** Bauplätze mit versetztem Ursprung (siehe {@link #shifted}); sie werden mit diesem zusammen abgeschlossen. */
@@ -723,7 +723,7 @@ public final class VillageBuilder {
 
     /**
      * Zäune, Scheiben und Mauern gleich jenseits der Chunkgrenze, die schon stehen, verbinden sich mit allem, was dieser Chunk gerade gebaut
-     * hat – auch mit festen Wänden und Pfosten (seit 1.0 Beta 18: vorher hing an jeder Chunkgrenze die Fensterscheibe lose neben der Wand,
+     * hat – auch mit festen Wänden und Pfosten (seit 1.0 Beta 17: vorher hing an jeder Chunkgrenze die Fensterscheibe lose neben der Wand,
      * weil nur Zäune und Scheiben selbst ihre Nachbarn anstießen).
      */
     private void joinBorders() {

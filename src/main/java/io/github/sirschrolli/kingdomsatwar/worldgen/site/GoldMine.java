@@ -192,7 +192,7 @@ final class GoldMine {
                 }
             }
             this.b.ladder(px, 0, 7, pz + 2, Direction.SOUTH);
-            // seit 1.0 Beta 18 ein richtiger Kran: ein Dach über der Bühne, Streben unter dem Ausleger und ein großes Tretrad an der Seite
+            // seit 1.0 Beta 17 ein richtiger Kran: ein Dach über der Bühne, Streben unter dem Ausleger und ein großes Tretrad an der Seite
             for (int[] p : new int[][] {{px, pz - 1}, {px, pz + 1}, {px - 2, pz - 1}, {px - 2, pz + 1}}) {
                 for (int y = 8; y <= 9; y++) {
                     this.b.set(p[0], y, p[1], this.crimson.fence().defaultBlockState());
@@ -247,7 +247,7 @@ final class GoldMine {
             }
         }
 
-        /** Ringsum (seit 1.0 Beta 18): Abraumhalden, in denen noch Gold blinkt, das Zelt der Schürfer mit Feuer, Karren, Nylium und Pilze. */
+        /** Ringsum (seit 1.0 Beta 17): Abraumhalden, in denen noch Gold blinkt, das Zelt der Schürfer mit Feuer, Karren, Nylium und Pilze. */
         private void surroundings() {
             Zier.Stoff abraum = Zier.mischung(181, Blocks.NETHERRACK, Zier.teil(Blocks.BLACKSTONE, 0.36f), Zier.teil(Blocks.NETHER_GOLD_ORE, 0.08f),
                     Zier.teil(Blocks.GRAVEL, 0.14f));
@@ -303,7 +303,7 @@ final class GoldMine {
                     }
                 }
             }
-            // seit 1.0 Beta 18: Ständer aus Karmesinholz auf Steinsockeln, ein Satteldach (vorher ein flaches Pultdach), dahinter der Schmelzofen
+            // seit 1.0 Beta 17: Ständer aus Karmesinholz auf Steinsockeln, ein Satteldach (vorher ein flaches Pultdach), dahinter der Schmelzofen
             for (int[] p : new int[][] {{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
                 Zier.fuss(this.b, p[0], -2, p[1], 6, Zier.rein(Blocks.POLISHED_BLACKSTONE_BRICKS));
                 for (int y = 0; y <= 3; y++) {

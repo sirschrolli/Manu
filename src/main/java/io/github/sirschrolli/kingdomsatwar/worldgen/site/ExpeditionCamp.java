@@ -338,7 +338,7 @@ public final class ExpeditionCamp {
             Lager.zelt(this.b, cx, 0, z0, z1, half, canvas, stripe, this.wood, torn);
         }
 
-        /** Vor dem Eingang links ein Pfahl mit einer Laterne (die Heringe der Leinen setzt seit 1.0 Beta 18 das Zelt selbst). */
+        /** Vor dem Eingang links ein Pfahl mit einer Laterne (die Heringe der Leinen setzt seit 1.0 Beta 17 das Zelt selbst). */
         private void ropes(int cx, int z1, int half) {
             this.b.set(cx - half - 1, 0, z1 + 1, this.wood.logY());
             this.b.set(cx - half - 1, 1, z1 + 1, this.wood.fence().defaultBlockState());

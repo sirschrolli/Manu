@@ -30,9 +30,9 @@ public final class ModServerConfig {
     public static final ModConfigSpec.BooleanValue STORY_IN_ORDER;
     /** So viele Chunks freies Land liegen mindestens zwischen zwei Bauwerken (seit 1.0 Beta 17); 0: keine Rücksicht aufeinander. */
     public static final ModConfigSpec.IntValue STRUCTURE_GAP;
-    /** Mehrspieler: Wer fällt, liegt erst am Boden, und ein Mitspieler kann ihm aufhelfen (seit 1.0 Beta 18). */
+    /** Mehrspieler: Wer fällt, liegt erst am Boden, und ein Mitspieler kann ihm aufhelfen (seit 1.0 Beta 17). */
     public static final ModConfigSpec.BooleanValue HELP_UP;
-    /** Eigener Server: Der erste Spieler einer frischen Welt darf wählen, ob er auf Freunde wartet (seit 1.0 Beta 18). */
+    /** Eigener Server: Der erste Spieler einer frischen Welt darf wählen, ob er auf Freunde wartet (seit 1.0 Beta 17). */
     public static final ModConfigSpec.BooleanValue ASK_FIRST_PLAYER;
 
     static {

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * Die vier Bauweisen der Dünenruine ({@link DuneRuin}, seit 1.0 Beta 18 neu und bunt): die Säulenhalle mit der geflügelten Sonne, das
+ * Die vier Bauweisen der Dünenruine ({@link DuneRuin}, seit 1.0 Beta 17 neu und bunt): die Säulenhalle mit der geflügelten Sonne, das
  * Lehmgehöft mit seinem Windturm, das Pylontor mit Obelisk und Sphingen, der Brunnenkiosk mit der halb eingestürzten grünen Kuppel über der
  * Zisterne. Nichts davon darf sich ersetzen lassen wie Gras oder Ranken – die Dünen decken nur Luft und Kraut zu.
  */
@@ -569,7 +569,7 @@ final class DuneRuinBuild {
         }
         // die Treppe von Süden hinab (drei breit), mit Wänden zu beiden Seiten und einer niedrigen Brüstung oben
         for (int x = -1; x <= 1; x++) {
-            // (seit 1.0 Beta 18 liegt die oberste Stufe bündig mit dem Sand – vorher musste man über die Kante springen)
+            // (seit 1.0 Beta 17 liegt die oberste Stufe bündig mit dem Sand – vorher musste man über die Kante springen)
             for (int k = -1; k <= 4; k++) {
                 int z = 9 - k;
                 int y = -2 - k;

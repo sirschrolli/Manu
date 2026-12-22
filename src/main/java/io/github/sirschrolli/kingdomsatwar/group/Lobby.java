@@ -63,7 +63,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Allein oder gemeinsam (seit 1.0 Beta 18): Wer seine Welt betritt, wird zuerst gefragt, wie er spielen will. „Allein spielen“ legt gleich
+ * Allein oder gemeinsam (seit 1.0 Beta 17): Wer seine Welt betritt, wird zuerst gefragt, wie er spielen will. „Allein spielen“ legt gleich
  * los. „Gemeinsam spielen“ öffnet die Welt fürs Heimnetz, und alle, die kommen, landen im Warteraum: Dort sieht man, wer da und wer bereit
  * ist, und der Gastgeber startet für alle zugleich – drei, zwei, eins, dann gehören alle zu einer Gruppe ({@link Groups#gather}), und das
  * Intro läuft bei allen im selben Augenblick los.

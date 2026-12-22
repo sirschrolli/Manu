@@ -24,7 +24,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
- * Kombo-Schläge (seit 1.0 Beta 18): Treffen zwei Spieler abwechselnd denselben Gegner, wächst eine Kombo – jeder Wechsel macht den Hieb um
+ * Kombo-Schläge (seit 1.0 Beta 17): Treffen zwei Spieler abwechselnd denselben Gegner, wächst eine Kombo – jeder Wechsel macht den Hieb um
  * {@value #STEP_PERCENT} % stärker. Der achte entlädt sie: ein wuchtiger Schlag, der auch die Umstehenden trifft, dann beginnt sie von
  * vorn. Schlägt nur einer weiter, bleibt sie stehen und verfällt nach zweieinhalb Sekunden.
  *

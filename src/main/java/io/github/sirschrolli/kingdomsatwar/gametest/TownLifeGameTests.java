@@ -71,7 +71,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Das Leben in der eigenen Siedlung (seit 1.0 Beta 18): Spielstände älterer Versionen, Ausbessern und Abreißen, Ruinen, Betten, Alarm und
+ * Das Leben in der eigenen Siedlung (seit 1.0 Beta 17): Spielstände älterer Versionen, Ausbessern und Abreißen, Ruinen, Betten, Alarm und
  * Wache, Zuzug, Schmied, Baustoffe auf Zuruf, der Rat des Vogts vom Lager bis zur Stadt, warum eine Baustelle ruht, zwei Siedlungen
  * nebeneinander und das Nachholen.
  */

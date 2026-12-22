@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/** Ein goldgefasstes Kästchen mit Häkchen und Text daneben (seit 1.0 Beta 18, für die Fenster beim Start der Welt). */
+/** Ein goldgefasstes Kästchen mit Häkchen und Text daneben (seit 1.0 Beta 17, für die Fenster beim Start der Welt). */
 final class LobbyCheck extends AbstractButton {
     private static final Identifier BOX = KingdomsAtWar.id("lobby/check");
     private static final Identifier BOX_ON = KingdomsAtWar.id("lobby/check_on");

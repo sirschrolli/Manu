@@ -210,7 +210,7 @@ final class IslandMonastery {
             }
         }
 
-        /** Der Klostergarten im Hof: ein Weg hindurch, der Brunnen in der Mitte, vier Beete (seit 1.0 Beta 18 kein Wegkreuz mehr). */
+        /** Der Klostergarten im Hof: ein Weg hindurch, der Brunnen in der Mitte, vier Beete (seit 1.0 Beta 17 kein Wegkreuz mehr). */
         private void garden() {
             for (int x = -3; x <= 3; x++) {
                 for (int z = -3; z <= 3; z++) {

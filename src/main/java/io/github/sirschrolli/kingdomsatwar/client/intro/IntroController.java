@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Startet das Erzähl-Intro, sobald der Server es verlangt und kein anderes Fenster offen ist. Beim gemeinsamen Start (seit 1.0 Beta 18)
+ * Startet das Erzähl-Intro, sobald der Server es verlangt und kein anderes Fenster offen ist. Beim gemeinsamen Start (seit 1.0 Beta 17)
  * beginnt seine Uhr in dem Augenblick, in dem die Nachricht eintrifft – die schickt der Server allen im selben Tick.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
@@ -79,7 +79,7 @@ public final class IntroController {
         if (!pending || minecraft.player == null || minecraft.level == null) {
             return;
         }
-        // die beantwortete Frage beim Start (seit 1.0 Beta 18) macht dem Intro ohne Lücke Platz
+        // die beantwortete Frage beim Start (seit 1.0 Beta 17) macht dem Intro ohne Lücke Platz
         Screen screen = minecraft.gui.screen();
         if (screen == null || LobbyClient.finished(screen)) {
             open(minecraft);

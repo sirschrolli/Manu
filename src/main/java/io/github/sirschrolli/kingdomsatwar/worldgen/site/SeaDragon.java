@@ -27,7 +27,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Seedrachen, der einst Schiffe verschlang. Der Schädel mit offenem Maul und leuchtenden Augenhöhlen, ein geschwungener
  * Hals, darüber die Rippenbögen des Brustkorbs mit einem Kamm aus Wirbeldornen, dahinter der Schwanz, der im Sand
  * versinkt. Im Brustkorb liegt, was er verschluckt hat: Truhen eines Schiffs (mit der Seekarte des Kapitäns), Fässer,
- * ein gebrochener Mast, Planken und die Schiffsglocke. Seit 1.0 Beta 18 mit dem Knochenbaukasten {@link Gerippe}: ein geformter Schädel mit
+ * ein gebrochener Mast, Planken und die Schiffsglocke. Seit 1.0 Beta 17 mit dem Knochenbaukasten {@link Gerippe}: ein geformter Schädel mit
  * Hörnern, freistehende Rippenbögen, zwei Flossen mit langen Fingern und eine Schwanzflosse.
  *
  * <p>Eigene Koordinaten: z entlang des Körpers (der Schädel vorn bei z &lt; 0), x quer dazu, y = 0 ist die Höhe direkt über
@@ -324,7 +324,7 @@ final class SeaDragon {
             }
         }
 
-        /** Am Meeresgrund wächst Tang zwischen den Knochen, am Strand trockenes Gras (seit 1.0 Beta 18). */
+        /** Am Meeresgrund wächst Tang zwischen den Knochen, am Strand trockenes Gras (seit 1.0 Beta 17). */
         void growth() {
             VillageBuilder mitte = this.b.shifted(0, 0, 15);
             if (this.sunken) {

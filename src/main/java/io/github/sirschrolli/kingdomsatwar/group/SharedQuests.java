@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Gemeinsame Aufträge (seit 1.0 Beta 18): Nimmt ein Mitglied einer Gruppe bei der Gilde einen Auftrag an, können die anderen im Chat mit
+ * Gemeinsame Aufträge (seit 1.0 Beta 17): Nimmt ein Mitglied einer Gruppe bei der Gilde einen Auftrag an, können die anderen im Chat mit
  * einem Klick mitmachen – sie bekommen denselben Auftrag mit derselben Belohnung, ohne selbst zum Herold zu laufen. Und bei Jagden zählt,
  * was ein Freund in der Nähe erlegt, für alle, die eine passende Jagd haben (auch bei den Auftragsreihen).
  */

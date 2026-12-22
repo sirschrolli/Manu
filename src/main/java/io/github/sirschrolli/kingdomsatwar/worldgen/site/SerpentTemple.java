@@ -129,7 +129,7 @@ final class SerpentTemple {
         }
 
         // =================================================================================
-        // Die Stufenpyramide und das Federkleid (seit 1.0 Beta 18)
+        // Die Stufenpyramide und das Federkleid (seit 1.0 Beta 17)
         // =================================================================================
 
         /** Mitte der Pyramide (z), halbe Breite unten; vier Absätze, jeder drei hoch und drei zurückgesetzt. */

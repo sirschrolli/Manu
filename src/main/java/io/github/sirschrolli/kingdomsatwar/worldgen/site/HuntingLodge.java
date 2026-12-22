@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
- * Die Jagdhütte (seit 2.0, neu gebaut mit 1.0 Beta 18): Im Wald, auf einer Lichtung aus Moos und Nadelstreu, ein Blockhaus aus
+ * Die Jagdhütte (seit 2.0, neu gebaut mit 1.0 Beta 17): Im Wald, auf einer Lichtung aus Moos und Nadelstreu, ein Blockhaus aus
  * Fichtenstämmen auf einem Sockel aus Feldsteinen; das tiefe Dach zieht sich vorn über die Veranda herab, über der Tür sitzt eine Gaube.
  * Drinnen der Kamin mit einem Schädel darüber und Fellen zu beiden Seiten, ein Bärenfell auf dem Boden, Tisch, Strohlager, der
  * Pfeilmacher-Tisch und die Truhe des Jägers. Daneben die Räucherkammer aus Bruchstein (sie raucht noch), ein Holzstoß mit Hackklotz,

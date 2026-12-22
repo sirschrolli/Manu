@@ -37,7 +37,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Was das eigene Spiel über den Start der Welt weiß (seit 1.0 Beta 18): ob die Frage „allein oder gemeinsam“ offen ist oder der Warteraum,
+ * Was das eigene Spiel über den Start der Welt weiß (seit 1.0 Beta 17): ob die Frage „allein oder gemeinsam“ offen ist oder der Warteraum,
  * wer darin ist und wie weit der Countdown ist. Solange etwas davon ansteht, gehört der Bildschirm dem passenden Fenster – nach dem Chat
  * oder dem Pausenmenü kehrt es von selbst zurück –, und man bleibt stehen, wo man steht.
  */

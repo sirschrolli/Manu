@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Laterne und Truhe, der Propeller zerbrochen; ringsum verstreute Fracht. Leerwandler streifen um das Wrack, im Rumpf nisten
  * Leermilben.
  *
- * <p>Seit 1.0 Beta 18 ist die Hülle kein Teppich mehr, sondern ein haushohes, halb eingesunkenes Gerippe aus Ringen, über das sich rot-weiße
+ * <p>Seit 1.0 Beta 17 ist die Hülle kein Teppich mehr, sondern ein haushohes, halb eingesunkenes Gerippe aus Ringen, über das sich rot-weiße
  * Bahnen spannen – zerrissen, sodass man hineinsieht und hineingehen kann: Drinnen haben Überlebende gelagert. Der Rumpf hat Planken in
  * mehreren Hölzern, ein Band aus Kupfer und Scheuerleisten, die Kajüte ein Giebeldach und Laternen, am Heck hängt der Propeller in
  * seinem Ring aus Kupfer.
@@ -118,7 +118,7 @@ final class AirshipWreck {
                     }
                 }
             }
-            // aufgeworfene Schollen am Rand (seit 1.0 Beta 18)
+            // aufgeworfene Schollen am Rand (seit 1.0 Beta 17)
             Zier.Stoff scholle = Zier.mischung(93, Blocks.END_STONE, Zier.teil(Blocks.END_STONE_BRICKS, 0.12f));
             for (int[] s : new int[][] {{-6, 12, 2}, {7, 9, 3}, {5, 14, 2}, {-5, 15, 1}, {8, 13, 1}}) {
                 Zier.geroell(this.b, s[0], s[1], 2.3, s[2] + 0.6, scholle, Blocks.END_STONE_BRICK_STAIRS, Blocks.END_STONE_BRICK_SLAB);
@@ -411,7 +411,7 @@ final class AirshipWreck {
             }
             Kit.lootBarrel(this.b, 5, 0, 10, Kit.loot("airship_wreck_cargo"));
             Kit.barrel(this.b, 5, 1, 11, Direction.UP);
-            // Ballen, eine geborstene Kiste mit Kupfer, ein Stapel Bretter (seit 1.0 Beta 18)
+            // Ballen, eine geborstene Kiste mit Kupfer, ein Stapel Bretter (seit 1.0 Beta 17)
             this.b.set(7, 0, -4, Kit.s(Blocks.WOOL.pick(DyeColor.CYAN)));
             this.b.set(7, 0, -5, Kit.s(Blocks.WOOL.pick(DyeColor.ORANGE)));
             this.b.set(7, 1, -4, Kit.s(Blocks.WOOL.pick(DyeColor.PURPLE)));

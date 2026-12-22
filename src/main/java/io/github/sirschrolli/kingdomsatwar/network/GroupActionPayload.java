@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Spiel an Server (seit 1.0 Beta 18): ein Knopf im Gruppenfenster. {@code target}: um wen es geht; {@code counts}: beim Verleihen von
+ * Spiel an Server (seit 1.0 Beta 17): ein Knopf im Gruppenfenster. {@code target}: um wen es geht; {@code counts}: beim Verleihen von
  * Truppen, wie viele je Gattung. Der Server prüft alles selbst.
  */
 public record GroupActionPayload(Action action, UUID target, List<Integer> counts) implements CustomPacketPayload {

@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
 /**
- * Texte zum Leben in der Siedlung (seit 1.0 Beta 18): warum jemand nicht arbeitet und was hilft, der Rat des Vogts, Ausbessern und
+ * Texte zum Leben in der Siedlung (seit 1.0 Beta 17): warum jemand nicht arbeitet und was hilft, der Rat des Vogts, Ausbessern und
  * Abreißen, Zuzug, Alarm, Annehmlichkeiten, Küche und Werkzeug.
  */
 final class TownLifeLang {

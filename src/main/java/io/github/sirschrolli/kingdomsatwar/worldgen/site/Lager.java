@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * Was zu einem Lager gehört (seit 1.0 Beta 18): Zelte mit niedriger Seitenwand, Firststange und Heringen statt aufgetürmter Wollblöcke,
+ * Was zu einem Lager gehört (seit 1.0 Beta 17): Zelte mit niedriger Seitenwand, Firststange und Heringen statt aufgetürmter Wollblöcke,
  * Planwagen mit gewölbter Plane und Kutschbock, Sonnensegel, Holzstapel, Baumstümpfe, Kistenstapel – für Räuber, Köhler, Ausgräber, die
  * verschollene Expedition, die Nachtkarawane und die Gestrandeten.
  */

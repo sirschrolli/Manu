@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Das Stadtbanner: ein zwei Blöcke hohes Banner an einem Mast auf einem Steinsockel. Wer es aufstellt, gründet seine
  * Siedlung (jeder Spieler hat eine); Rechtsklick öffnet das Stadtfenster. Nur der Gründer kann es abbauen – die
- * Siedlung bleibt dann bestehen, bis wieder ein Banner steht (seit 1.0 Beta 18 nur in der Nähe ihrer Häuser).
+ * Siedlung bleibt dann bestehen, bis wieder ein Banner steht (seit 1.0 Beta 17 nur in der Nähe ihrer Häuser).
  */
 public class TownBannerBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;

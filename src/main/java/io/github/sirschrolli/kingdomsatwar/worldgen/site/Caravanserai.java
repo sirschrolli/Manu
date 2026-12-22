@@ -57,7 +57,7 @@ final class Caravanserai {
                 builder -> builder.addPiece(new SitePiece(SiteKind.CARAVANSERAI, 0, origin, rotation, seed, new int[0], box))));
     }
 
-    /** Der Bereich der Karawanserei (seit 1.0 Beta 12 mit den runden Ecktürmen, seit Beta 18 mit Palmen, Tränke und Weg ringsum). */
+    /** Der Bereich der Karawanserei (seit 1.0 Beta 12 mit den runden Ecktürmen, seit Beta 17 mit Palmen, Tränke und Weg ringsum). */
     static BoundingBox box(BlockPos o) {
         return new BoundingBox(o.getX() - HALF - 9, o.getY() - 9, o.getZ() - HALF - 9, o.getX() + HALF + 9, o.getY() + 18, o.getZ() + HALF + 9);
     }
@@ -75,7 +75,7 @@ final class Caravanserai {
 
         private final Zier.Stoff mauer = Altreich.mauer(31);
 
-        /** Mauerwerk aus Quadern (seit 1.0 Beta 18 mit einem Band aus bemalten Kacheln unter dem Dach), unten ein glatter Sockel. */
+        /** Mauerwerk aus Quadern (seit 1.0 Beta 17 mit einem Band aus bemalten Kacheln unter dem Dach), unten ein glatter Sockel. */
         BlockState wall(int x, int y, int z) {
             if (y == 1) {
                 return Blocks.CUT_SANDSTONE.defaultBlockState();
@@ -102,7 +102,7 @@ final class Caravanserai {
             }
         }
 
-        /** Außen (seit 1.0 Beta 18): ein Sockel ringsum, Lisenen mit abgeschrägtem Kopf, Holzgitter in den Fenstern, angewehter Sand. */
+        /** Außen (seit 1.0 Beta 17): ein Sockel ringsum, Lisenen mit abgeschrägtem Kopf, Holzgitter in den Fenstern, angewehter Sand. */
         void facade() {
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 Direction along = side.getClockWise();
@@ -341,7 +341,7 @@ final class Caravanserai {
 
         /**
          * Eine Kuppel: Kragsteine rings um den Turmkopf, ein Tambour aus Schriftsteinen und Kacheln, darüber die Schale aus türkis
-         * angelaufenem Kupfer (seit 1.0 Beta 18, vorher aus demselben Sandstein wie die Mauern), obenauf eine goldene Spitze.
+         * angelaufenem Kupfer (seit 1.0 Beta 17, vorher aus demselben Sandstein wie die Mauern), obenauf eine goldene Spitze.
          */
         void dome(int cx, int cz, int y0) {
             for (int dx = -4; dx <= 4; dx++) {
@@ -394,7 +394,7 @@ final class Caravanserai {
             this.b.set(1, 6, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.EAST, Half.TOP));
             this.b.set(0, 7, HALF, Blocks.CHISELED_SANDSTONE.defaultBlockState());
             this.b.set(0, 9, HALF, Blocks.CHISELED_SANDSTONE.defaultBlockState());
-            // in der Mauer über dem Bogen ein Feld aus Kacheln (seit 1.0 Beta 18), in der Mitte die Sonne
+            // in der Mauer über dem Bogen ein Feld aus Kacheln (seit 1.0 Beta 17), in der Mitte die Sonne
             for (int x = -2; x <= 2; x++) {
                 for (int y = 8; y <= 9; y++) {
                     this.b.set(x, y, HALF, x == 0 ? Altreich.GELB : Math.abs(x) == 1 ? Altreich.OCKER : Altreich.TUERKIS);
@@ -486,7 +486,7 @@ final class Caravanserai {
             this.b.set(-5 + 1, 1, -1, Blocks.LANTERN);
         }
 
-        /** Der Basar im Hof: Sonnensegel aus buntem Tuch über den Warenresten, eine Palme, Lampen in den Kammern, Kissen (seit 1.0 Beta 18). */
+        /** Der Basar im Hof: Sonnensegel aus buntem Tuch über den Warenresten, eine Palme, Lampen in den Kammern, Kissen (seit 1.0 Beta 17). */
         void bazaar() {
             for (int x = 3; x <= 4; x++) {
                 for (int z = 2; z <= 4; z++) {

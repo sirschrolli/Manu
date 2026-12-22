@@ -251,7 +251,7 @@ final class CitizenGoals {
         }
 
         /**
-         * Seit 1.0 Beta 18 geht die Arbeit mal schneller, mal langsamer von der Hand ({@link TownLife#pace}: gutes Werkzeug vom Schmied,
+         * Seit 1.0 Beta 17 geht die Arbeit mal schneller, mal langsamer von der Hand ({@link TownLife#pace}: gutes Werkzeug vom Schmied,
          * die Stimmung in der Siedlung): Bei Tempo 1,2 tut er jeden fünften Tick zwei Handgriffe, bei 0,8 jeden fünften keinen.
          */
         @Override
@@ -325,7 +325,7 @@ final class CitizenGoals {
     }
 
     // =====================================================================================
-    // Unter Dach und in Sicherheit (seit 1.0 Beta 18)
+    // Unter Dach und in Sicherheit (seit 1.0 Beta 17)
     // =====================================================================================
 
     /** Ein Platz neben dem eigenen Bett ({@code null}: Er hat keins, oder es ist fort oder zugestellt). */
@@ -349,7 +349,7 @@ final class CitizenGoals {
     }
 
     /**
-     * Vor Monstern läuft er davon – aber nicht aus dem Haus (seit 1.0 Beta 18): Sah ein Schlafender durchs Fenster einen Zombie, stand er
+     * Vor Monstern läuft er davon – aber nicht aus dem Haus (seit 1.0 Beta 17): Sah ein Schlafender durchs Fenster einen Zombie, stand er
      * auf und lief hinaus in die Nacht. Wer im Bett liegt oder nachts und bei Alarm daheim ist, bleibt jetzt drinnen; erst wenn das Monster
      * im Haus steht, sucht er das Weite.
      */
@@ -447,7 +447,7 @@ final class CitizenGoals {
     /**
      * Seit 1.0 Beta 13: Nach der Arbeit (am Nachmittag, bis es heimgeht) treffen sich die Bürger am Banner der Siedlung – wie die
      * Dorfbewohner auf ihrem Platz: Jeder sucht sich einen Platz ein paar Schritte vom Banner, bleibt eine Weile stehen, schaut
-     * den anderen zu und wechselt dann den Platz. Seit 1.0 Beta 18 zieht es manche in die Taverne, und wenn es regnet, gehen alle unter
+     * den anderen zu und wechselt dann den Platz. Seit 1.0 Beta 17 zieht es manche in die Taverne, und wenn es regnet, gehen alle unter
      * Dach: in die Taverne oder heim.
      */
     static final class Gather extends Goal {

@@ -21,7 +21,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ein Mitspieler als Figur im Fenster (seit 1.0 Beta 18): sein Aussehen und – wenn er in Sichtweite steht – seine Rüstung. Wer bereit ist,
+ * Ein Mitspieler als Figur im Fenster (seit 1.0 Beta 17): sein Aussehen und – wenn er in Sichtweite steht – seine Rüstung. Wer bereit ist,
  * reckt sein Schwert in die Höhe. Die Figur gibt es nur im Bild: Sie kommt nie in die Welt, und so sieht man auch, wer weit weg steht.
  */
 final class LobbyFigure {

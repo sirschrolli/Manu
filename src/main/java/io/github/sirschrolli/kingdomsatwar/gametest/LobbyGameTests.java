@@ -41,7 +41,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Allein oder gemeinsam (seit 1.0 Beta 18): die Frage beim Betreten, der Schutz beim Warten, Bereit und Start, die Gruppe, das Intro für alle,
+ * Allein oder gemeinsam (seit 1.0 Beta 17): die Frage beim Betreten, der Schutz beim Warten, Bereit und Start, die Gruppe, das Intro für alle,
  * ein Gastgeber, der geht, wer später kommt, was sich die Welt merkt, und Welten aus der Zeit davor. Jeder Test läuft in einem einzigen Tick
  * ab – den Warteraum gibt es nur einmal je Server, und die anderen Tests nebenan sollen nichts davon merken.
  */

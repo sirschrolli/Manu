@@ -246,7 +246,7 @@ public final class Graveyard {
 
         /**
          * Ein Grab: der Grabstein bei (x, z) – eine Steinsäule, ein schräger Stein, eine breite Tafel, ein Obelisk, eine zerbrochene Säule, eine Urne
-         * auf ihrem Sockel oder ein hölzernes Totenbrett mit kleinem Dach (seit 1.0 Beta 18, vorher ein Holzkreuz) –, davor (südlich) der
+         * auf ihrem Sockel oder ein hölzernes Totenbrett mit kleinem Dach (seit 1.0 Beta 17, vorher ein Holzkreuz) –, davor (südlich) der
          * Grabhügel aus Erde; manche mit Kerzen, einem Schädel, Blumen oder einem toten Busch.
          */
         private void grave(int x, int z, int i) {
@@ -400,7 +400,7 @@ public final class Graveyard {
             for (int x = -1; x <= 1; x++) {
                 this.b.set(x, -1, z1 + 1, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
             }
-            // das Dach: seit 1.0 Beta 18 steil und spitz wie an einer alten Kapelle, der Ortgang aus poliertem Tiefenschiefer; im Giebel eine runde
+            // das Dach: seit 1.0 Beta 17 steil und spitz wie an einer alten Kapelle, der Ortgang aus poliertem Tiefenschiefer; im Giebel eine runde
             // Rose aus grünem Glas, dahinter Licht, darüber der Schädel
             Zier.Stoff mauer = Zier.dunkelstein(243);
             Zier.Dach dach = new Zier.Dach(Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, Blocks.DEEPSLATE_TILES, Blocks.COBBLED_DEEPSLATE_STAIRS,

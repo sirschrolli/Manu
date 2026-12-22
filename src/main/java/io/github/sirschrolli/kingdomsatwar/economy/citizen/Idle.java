@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Warum ein Bürger gerade nicht arbeitet (seit 1.0 Beta 18). Das Stadtfenster (Reiter „Bewohner“) und ein Rechtsklick auf den Bürger
+ * Warum ein Bürger gerade nicht arbeitet (seit 1.0 Beta 17). Das Stadtfenster (Reiter „Bewohner“) und ein Rechtsklick auf den Bürger
  * sagen es – und was hilft (Texte {@code citizen.kingdomsatwar.idle.<id>}). Was ihm wirklich fehlt, schwebt auch als Bild über seinem Kopf
  * ({@link #icon}).
  */

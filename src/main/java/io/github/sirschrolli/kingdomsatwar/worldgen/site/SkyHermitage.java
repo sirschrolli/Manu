@@ -138,7 +138,7 @@ final class SkyHermitage {
                     }
                 }
             }
-            // seit 1.0 Beta 18: Säulen aus Tiefschattenstein in der Rundmauer, Kragsteine unter der Traufe und ein steiler, glatter Kegel als Dach
+            // seit 1.0 Beta 17: Säulen aus Tiefschattenstein in der Rundmauer, Kragsteine unter der Traufe und ein steiler, glatter Kegel als Dach
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 4; dz++) {
                     double d = Math.sqrt(dx * dx + dz * dz);
@@ -179,7 +179,7 @@ final class SkyHermitage {
         }
 
         /**
-         * Das große Fernrohr (seit 1.0 Beta 18, das Wahrzeichen): ein Rohr aus Kupfer, länger als die Klause hoch ist, schräg zum Himmel gerichtet, auf
+         * Das große Fernrohr (seit 1.0 Beta 17, das Wahrzeichen): ein Rohr aus Kupfer, länger als die Klause hoch ist, schräg zum Himmel gerichtet, auf
          * einem Bock am Rand der Sternwarte; vorn die Linse aus blauem Glas, seitlich zwei Sucher.
          */
         private void telescope() {
@@ -193,7 +193,7 @@ final class SkyHermitage {
             }
         }
 
-        /** Ringsum (seit 1.0 Beta 18): ein krummer Schattenbaum am Rand, kleine Felsen, die um die Einsiedelei schweben, ein Pfad zur Brücke. */
+        /** Ringsum (seit 1.0 Beta 17): ein krummer Schattenbaum am Rand, kleine Felsen, die um die Einsiedelei schweben, ein Pfad zur Brücke. */
         private void surroundings() {
             Zier.altbaum(this.b, -6, 0, -7, 6, 4.0, Zier.rein(ShadowBlocks.SHADOW_WOOD.get()), Zier.rein(Zier.laub(ShadowBlocks.SHADOW_LEAVES.get())), null, 343);
             int[][] felsen = {{13, 5, 8, 22}, {-14, -5, -10, 24}, {-11, 7, 12, 17}, {10, -9, 13, 20}};
@@ -238,7 +238,7 @@ final class SkyHermitage {
                     }
                 }
             }
-            // (seit 1.0 Beta 18 in der Mitte statt an der Ecke: Dort stieße man sich an den Kragsteinen des Dachs den Kopf)
+            // (seit 1.0 Beta 17 in der Mitte statt an der Ecke: Dort stieße man sich an den Kragsteinen des Dachs den Kopf)
             this.b.set(cx, 2, cz + 2, Kit.s(Blocks.AIR));
             this.b.set(cx, 1, cz + 3, VillageBuilder.stairs(ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(), Direction.NORTH, Half.BOTTOM));
             this.b.set(cx, 0, cz + 4, VillageBuilder.stairs(ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(), Direction.NORTH, Half.BOTTOM));

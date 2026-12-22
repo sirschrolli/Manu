@@ -212,7 +212,7 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.LordBonds::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.LordBonds.CODEC.fieldOf("bonds")).build());
 
-    /** Die Gruppen der Spieler und ihre verliehenen Truppen (seit 1.0 Beta 18, {@code Groups}). */
+    /** Die Gruppen der Spieler und ihre verliehenen Truppen (seit 1.0 Beta 17, {@code Groups}). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.group.Groups>> GROUPS = ATTACHMENTS.register("groups",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.group.Groups::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.group.Groups.CODEC.fieldOf("groups")).build());
@@ -375,7 +375,7 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("mode"), mode -> !mode.isEmpty()).build());
 
     /**
-     * Allein oder gemeinsam (seit 1.0 Beta 18, siehe {@link io.github.sirschrolli.kingdomsatwar.group.Lobby}): was sich die Welt für ihren
+     * Allein oder gemeinsam (seit 1.0 Beta 17, siehe {@link io.github.sirschrolli.kingdomsatwar.group.Lobby}): was sich die Welt für ihren
      * Start gemerkt hat. Hängt an der Oberwelt; ältere Welten haben es nicht und fragen beim nächsten Betreten.
      */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.group.Lobby.Memory>> START_MEMORY = ATTACHMENTS.register(

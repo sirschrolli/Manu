@@ -681,7 +681,7 @@ public class ClockTowerPiece extends StructurePiece {
                 this.set(x, this.f + 5, z, this.bronze());
                 this.set(x, this.f + 3, z, this.bronze());
             } else {
-                // die Pendelscheibe aus Bronze rings um das Chronit (seit 1.0 Beta 18 mit den Ecken: ohne sie war es ein Kreuz)
+                // die Pendelscheibe aus Bronze rings um das Chronit (seit 1.0 Beta 17 mit den Ecken: ohne sie war es ein Kreuz)
                 this.set(x, this.f + 4, z, this.bronze());
             }
         }

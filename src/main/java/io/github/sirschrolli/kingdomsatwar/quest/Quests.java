@@ -196,11 +196,11 @@ public final class Quests {
         Quest quest = log.offered().get(index);
         set(player, log.accept(index));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0f, 1.1f);
-        io.github.sirschrolli.kingdomsatwar.group.SharedQuests.accepted(player, quest);   // seit 1.0 Beta 18: die Gruppe kann mitmachen
+        io.github.sirschrolli.kingdomsatwar.group.SharedQuests.accepted(player, quest);   // seit 1.0 Beta 17: die Gruppe kann mitmachen
         return true;
     }
 
-    /** Hat dieser Spieler noch Platz für den Auftrag eines Freundes (seit 1.0 Beta 18) – und denselben nicht schon? */
+    /** Hat dieser Spieler noch Platz für den Auftrag eines Freundes (seit 1.0 Beta 17) – und denselben nicht schon? */
     public static boolean canTake(Player player, Quest quest) {
         QuestLog log = of(player);
         return quest.kind() != null && log.active().size() < MAX_ACTIVE

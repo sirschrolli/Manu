@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 /**
- * Die Kombo unter dem Fadenkreuz (seit 1.0 Beta 18): Mit jedem Wechsel springt die Zahl größer und heißer hervor, darunter läuft die Zeit
+ * Die Kombo unter dem Fadenkreuz (seit 1.0 Beta 17): Mit jedem Wechsel springt die Zahl größer und heißer hervor, darunter läuft die Zeit
  * ab, in der der andere zuschlagen muss. Beim achten Hieb entlädt sie sich mit Strahlen.
  */
 public final class ComboHud {

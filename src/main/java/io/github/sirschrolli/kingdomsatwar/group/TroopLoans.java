@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Truppen verleihen (seit 1.0 Beta 18): Wer in einer Gruppe ist, kann Soldaten, die ihm gerade folgen, einem Mitglied unterstellen. Der
+ * Truppen verleihen (seit 1.0 Beta 17): Wer in einer Gruppe ist, kann Soldaten, die ihm gerade folgen, einem Mitglied unterstellen. Der
  * hört dann auf dessen Befehle – mit Befehlsstab, Klick und Feldherrentisch, als wäre es sein eigener –, bleibt aber Mann seines Herrn:
  * Er zählt weiter für dessen Heer, sein Rüstzeug lässt er sich von keinem anderen abnehmen, und er kehrt heim, sobald der Herr ihn
  * zurückruft oder einer von beiden die Gruppe verlässt (auch wenn er gerade in einer Gegend steht, die nicht geladen ist: dann beim

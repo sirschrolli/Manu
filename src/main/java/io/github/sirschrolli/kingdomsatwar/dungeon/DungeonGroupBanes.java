@@ -379,7 +379,7 @@ public final class DungeonGroupBanes {
     // Kameradenhilfe
     // =====================================================================================
 
-    /** Seit 1.0 Beta 18 fallen Freunde überall erst einmal zu Boden ({@link Downed}); der Segen gibt dazu mehr Zeit und schnellere Hilfe. */
+    /** Seit 1.0 Beta 17 fallen Freunde überall erst einmal zu Boden ({@link Downed}); der Segen gibt dazu mehr Zeit und schnellere Hilfe. */
     static boolean downed(Entity entity) {
         return Downed.is(entity);
     }

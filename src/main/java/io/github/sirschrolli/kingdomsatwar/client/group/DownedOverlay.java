@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Das Aufhelfen auf dem Bildschirm (seit 1.0 Beta 18): Wer am Boden liegt, sieht den Rand rot pochen, die Sekunden und wie weit ihm schon
+ * Das Aufhelfen auf dem Bildschirm (seit 1.0 Beta 17): Wer am Boden liegt, sieht den Rand rot pochen, die Sekunden und wie weit ihm schon
  * aufgeholfen ist; wer neben einem Gefallenen steht, sieht, welche Taste er halten muss, und dieselbe Leiste.
  */
 public final class DownedOverlay {

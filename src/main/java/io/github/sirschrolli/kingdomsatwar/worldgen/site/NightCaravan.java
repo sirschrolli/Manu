@@ -156,7 +156,7 @@ final class NightCaravan {
             Kit.mob(this.b, ModEntities.MOON_STAG.get(), x0 + 3, 0, z0 + 2, Direction.WEST);     // (z0 + 3 wäre schon der Zaun)
         }
 
-        /** Waren am Lager: Ballen, Fässer, Teppiche zum Ausbreiten, darüber zwei bunte Sonnensegel (seit 1.0 Beta 18). */
+        /** Waren am Lager: Ballen, Fässer, Teppiche zum Ausbreiten, darüber zwei bunte Sonnensegel (seit 1.0 Beta 17). */
         private void goods() {
             Lager.segel(this.b, 10, 3, 13, 6, 0, 3, DyeColor.PURPLE, DyeColor.CYAN, this.shadow);
             Lager.segel(this.b, -13, -6, -10, -3, 0, 3, DyeColor.BLUE, DyeColor.MAGENTA, this.shadow);

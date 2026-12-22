@@ -249,15 +249,15 @@ public final class ModGameTests {
         UmbrerGameTests.init();   // und die der Umbrer
         EconomyGameTests.init();  // und die der Wirtschaft
         TownGameTests.init();     // und die der eigenen Siedlung
-        TownLifeGameTests.init(); // seit 1.0 Beta 18: das Leben darin (Rat des Vogts, Ausbessern, Alarm, Zuzug, ältere Spielstände …)
+        TownLifeGameTests.init(); // seit 1.0 Beta 17: das Leben darin (Rat des Vogts, Ausbessern, Alarm, Zuzug, ältere Spielstände …)
         PerfGameTests.init();     // seit 1.0 Beta 16: Leistungsmessung (nur mit -Dkingdomsatwar.perf=true)
         SessionGameTests.init();  // seit 1.0 Beta 16: beim Wechsel der Welt bleibt nichts zurück
         StoryGameTests.init();    // seit 1.0 Beta 17: die Geschichte von vorn bis hinten, ihre Texte und das Intro
         SpacingGameTests.init();  // seit 1.0 Beta 17: Bauwerke halten Abstand voneinander
-        GroupGameTests.init();    // seit 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
-        LobbyGameTests.init();    // seit 1.0 Beta 18: allein oder gemeinsam, der Warteraum
+        GroupGameTests.init();    // seit 1.0 Beta 17: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
+        LobbyGameTests.init();    // seit 1.0 Beta 17: allein oder gemeinsam, der Warteraum
         AcousticsGameTests.init();   // seit 1.0 Beta 17: der Raumklang
-        SiteDumpGameTests.init(); // seit 1.0 Beta 18: Werkzeug, Bauwerke als Text zum Zeichnen
+        SiteDumpGameTests.init(); // seit 1.0 Beta 17: Werkzeug, Bauwerke als Text zum Zeichnen
         MagicGameTests.init();    // und die der Magie
         MageGameTests.init();     // Erzmagier und ihre Türme
         OverworldGameTests.init(); // die eigenen Oberwelt-Biome

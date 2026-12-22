@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
-/** Texte zum Start der Welt (1.0 Beta 18): die Frage „allein oder gemeinsam“, der Warteraum und die Einstellungen dazu. */
+/** Texte zum Start der Welt (1.0 Beta 17): die Frage „allein oder gemeinsam“, der Warteraum und die Einstellungen dazu. */
 final class LobbyLang {
     private LobbyLang() {}
 

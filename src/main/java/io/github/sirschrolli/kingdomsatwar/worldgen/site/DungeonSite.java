@@ -47,7 +47,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  *   <li>sonst das <b>Gruftportal</b> – verwitterte Steinziegel, Grabsteine mit Kerzen, Wächterstatuen, ein grüner Hügel mit Büschen.</li>
  * </ul>
  *
- * Über jedem Schlund erhebt sich seit 1.0 Beta 18 ein eigenes Wahrzeichen ({@link DungeonGates}), und der Hügel bricht an den Seiten in
+ * Über jedem Schlund erhebt sich seit 1.0 Beta 17 ein eigenes Wahrzeichen ({@link DungeonGates}), und der Hügel bricht an den Seiten in
  * Felsstufen ab, statt wie ein Treppenberg dazuliegen.
  *
  * <p>Eigene Koordinaten: der Fuß des Schlunds bei (0, 0, 0), y = 0 ist der erste freie Block über dem Boden; der Schlund blickt nach
@@ -250,7 +250,7 @@ public final class DungeonSite {
                 h[i][k] = Math.min(h[i][k], Math.min(right, front) + 1);
             }
         }
-        // seit 1.0 Beta 18: In Teilen des Hangs wird aus je drei Stufen eine Felskante mit einem Absatz – zwischen den Kanten bleibt der
+        // seit 1.0 Beta 17: In Teilen des Hangs wird aus je drei Stufen eine Felskante mit einem Absatz – zwischen den Kanten bleibt der
         // Hang sanft, dort steigt man hinauf (gleich hinter dem Tor und den Flügelmauern bleibt alles, wie es war)
         for (int i = 0; i < h.length; i++) {
             for (int k = 0; k < h[i].length - 3; k++) {
@@ -589,7 +589,7 @@ public final class DungeonSite {
      */
     private static void tomb(VillageBuilder b) {
         for (int x : new int[] {-4, 4}) {
-            // die Obelisken stehen vorn am Weg (unmittelbar vor dem Tor sitzen seit 1.0 Beta 18 die Kolosse)
+            // die Obelisken stehen vorn am Weg (unmittelbar vor dem Tor sitzen seit 1.0 Beta 17 die Kolosse)
             Zier.fuss(b, x, -1, 8, 8, Zier.rein(Blocks.CUT_SANDSTONE));
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 b.set(x + d.getStepX(), 0, 8 + d.getStepZ(), VillageBuilder.stairs(Blocks.SANDSTONE_STAIRS, d.getOpposite(), Half.BOTTOM));
@@ -707,7 +707,7 @@ public final class DungeonSite {
 
     /**
      * Das Uhrwerk (seit 3.3.6): links und rechts des Tors je ein großes Zahnrad, elf Blöcke hoch und hochkant vor den Flügelmauern (die
-     * Nabe aus Uhrwerk in einer Scheibe aus Bronze mit sechs Löchern – seit 1.0 Beta 18 statt der vier Speichen, die wie ein Kreuz
+     * Nabe aus Uhrwerk in einer Scheibe aus Bronze mit sechs Löchern – seit 1.0 Beta 17 statt der vier Speichen, die wie ein Kreuz
      * aussahen –, ein runder Kranz aus Kupfer mit zwölf Zähnen), daneben zwei Schlote aus Kupfer, aus denen Dampf steigt, und am Weg
      * Laternen auf Bronzepfosten.
      */

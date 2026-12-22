@@ -29,7 +29,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Vorführung des gemeinsamen Starts (seit 1.0 Beta 18): die Frage „allein oder gemeinsam“ (auch in kleinen Fenstern und wie auf einem eigenen
+ * Vorführung des gemeinsamen Starts (seit 1.0 Beta 17): die Frage „allein oder gemeinsam“ (auch in kleinen Fenstern und wie auf einem eigenen
  * Server), der Warteraum mit einem, drei und acht Spielern, die Nachfrage beim Start, der Countdown und die Einstellung im Gruppenfenster.
  */
 final class LobbyShowcase {

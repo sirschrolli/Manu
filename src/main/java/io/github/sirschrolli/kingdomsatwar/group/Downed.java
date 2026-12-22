@@ -50,7 +50,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Aufhelfen (seit 1.0 Beta 18): Wer mit Freunden spielt und fällt, stirbt nicht gleich, sondern liegt eine halbe Minute am Boden. Feinde
+ * Aufhelfen (seit 1.0 Beta 17): Wer mit Freunden spielt und fällt, stirbt nicht gleich, sondern liegt eine halbe Minute am Boden. Feinde
  * lassen von ihm ab, er kann nur kriechen – und ein Mitspieler hilft ihm auf, indem er drei Sekunden lang die Benutzen-Taste auf ihm
  * gedrückt hält; solange steht die Uhr still. Dann steht er mit einem knappen Drittel seines Lebens wieder da. Wer nicht warten will,
  * gibt mit gehaltener Schleichen-Taste auf.

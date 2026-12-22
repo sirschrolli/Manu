@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
-/** Texte zum gemeinsamen Spiel (1.0 Beta 18): Gruppen, Aufhelfen, gemeinsame Aufträge, Kombo-Schläge, verliehene Truppen. */
+/** Texte zum gemeinsamen Spiel (1.0 Beta 17): Gruppen, Aufhelfen, gemeinsame Aufträge, Kombo-Schläge, verliehene Truppen. */
 final class GroupLang {
     private GroupLang() {}
 

@@ -88,7 +88,7 @@ final class StrandedCamp {
             }
             this.b.set(3, 0, 0, this.oak.log(Direction.Axis.Z));
             this.b.set(3, 0, 1, this.oak.log(Direction.Axis.Z));
-            // über dem Feuer hängt der Kessel an einem Balken (seit 1.0 Beta 18; vorher schwebten hier zwei Zaunstücke)
+            // über dem Feuer hängt der Kessel an einem Balken (seit 1.0 Beta 17; vorher schwebten hier zwei Zaunstücke)
             Lager.kochstelle(this.b, 0, 0, 0, Direction.EAST, this.oak, Kit.s(Blocks.CAULDRON));
         }
 

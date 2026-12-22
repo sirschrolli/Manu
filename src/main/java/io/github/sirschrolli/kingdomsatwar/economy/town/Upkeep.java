@@ -30,7 +30,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Der Zustand der Gebäude einer Siedlung (seit 1.0 Beta 18). Bis dahin zählte ein Gebäude für immer: Riss man ein Haus ab oder sprengte
+ * Der Zustand der Gebäude einer Siedlung (seit 1.0 Beta 17). Bis dahin zählte ein Gebäude für immer: Riss man ein Haus ab oder sprengte
  * es ein Creeper weg, standen in der Siedlung weiter seine Betten in der Liste, und an seiner Stelle ließ sich nichts Neues bauen. Jetzt
  * sieht das Stadtfenster, was fehlt, der Baumeister bessert auf Befehl aus (nur, was fehlt – was der Spieler dazugestellt hat, bleibt)
  * oder reißt ab, und wovon nichts mehr steht, das zählt nicht länger zur Siedlung.

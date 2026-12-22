@@ -103,7 +103,7 @@ final class StriderRanch {
                     }
                 }
             }
-            // seit 1.0 Beta 18: vor dem Ufer Basaltsäulen in Bündeln, hinten hoch wie Orgelpfeifen
+            // seit 1.0 Beta 17: vor dem Ufer Basaltsäulen in Bündeln, hinten hoch wie Orgelpfeifen
             for (int x = -16; x <= 16; x++) {
                 for (int z = -16; z <= 5; z++) {
                     double d = Math.sqrt(x * x * 0.6 + (z + 4) * (z + 4) * 1.1) + (this.b.noise(x, 5, z) - 0.5) * 1.8;
@@ -154,7 +154,7 @@ final class StriderRanch {
                     }
                 }
             }
-            // (seit 1.0 Beta 18) Ständer in den Wänden, ein Sockel aus Schwarzstein, das Dach mit Überstand und Kanten aus Karmesinholz
+            // (seit 1.0 Beta 17) Ständer in den Wänden, ein Sockel aus Schwarzstein, das Dach mit Überstand und Kanten aus Karmesinholz
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
                     boolean edgeX = x == x0 || x == x1;
@@ -210,7 +210,7 @@ final class StriderRanch {
                     this.b.set(p[0], y, p[1], Kit.s(Blocks.STRIPPED_CRIMSON_STEM));
                 }
             }
-            // das Dach: seit 1.0 Beta 18 ein Satteldach, das sich etwas tiefer an das Wohnhaus anschließt (vorher ein flaches Pultdach); darunter
+            // das Dach: seit 1.0 Beta 17 ein Satteldach, das sich etwas tiefer an das Wohnhaus anschließt (vorher ein flaches Pultdach); darunter
             // Balken und Kopfbänder
             for (int x = x0; x <= x1; x++) {
                 for (int z : new int[] {z0, -7, z1}) {
@@ -248,7 +248,7 @@ final class StriderRanch {
         }
 
         /**
-         * Der steinerne Schreiter (seit 1.0 Beta 18, das Wahrzeichen): ein Lavastelzer, hoch wie ein Turm, aus Warzenblöcken und roten Ziegeln, der
+         * Der steinerne Schreiter (seit 1.0 Beta 17, das Wahrzeichen): ein Lavastelzer, hoch wie ein Turm, aus Warzenblöcken und roten Ziegeln, der
          * neben der Insel auf zwei Beinen in der Lava steht – mit Borsten, Sattel und einem mürrischen Gesicht nach Süden.
          */
         private void statue() {

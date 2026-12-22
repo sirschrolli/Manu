@@ -80,7 +80,7 @@ public final class TrapTemple {
     private static final BlockState BLUE = Blocks.LAPIS_BLOCK.defaultBlockState();
     private static final BlockState DEEP_BLUE = Blocks.LAPIS_BLOCK.defaultBlockState();
     private static final BlockState YELLOW = Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW).defaultBlockState();
-    /** Seit 1.0 Beta 18: das Türkis der bemalten Bänder und Säulen (draußen; Lapis bleibt den Malereien drinnen). */
+    /** Seit 1.0 Beta 17: das Türkis der bemalten Bänder und Säulen (draußen; Lapis bleibt den Malereien drinnen). */
     private static final BlockState TURQUOISE = Blocks.CONCRETE.pick(DyeColor.CYAN).defaultBlockState();
     private static final BlockState GOLD = Blocks.GOLD_BLOCK.defaultBlockState();
 
@@ -280,7 +280,7 @@ public final class TrapTemple {
         }
 
         /**
-         * Der Torbau vor der Nordseite (seit 1.0 Beta 18 doppelt so groß): zwei wuchtige Türme mit geneigter Front, bemalt mit Lotosblüten,
+         * Der Torbau vor der Nordseite (seit 1.0 Beta 17 doppelt so groß): zwei wuchtige Türme mit geneigter Front, bemalt mit Lotosblüten,
          * oben ein weit ausladendes Gesims, davor Masten mit Fahnen; dazwischen das Tor, darüber die geflügelte Sonne.
          */
         private void portal() {

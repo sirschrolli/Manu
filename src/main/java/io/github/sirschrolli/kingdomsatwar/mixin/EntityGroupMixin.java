@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Wer zu einer Gruppe gehört (seit 1.0 Beta 18), gilt überall als Verbündeter – samt Soldaten, Drachen und Tieren: beim Rundumschlag, bei
+ * Wer zu einer Gruppe gehört (seit 1.0 Beta 17), gilt überall als Verbündeter – samt Soldaten, Drachen und Tieren: beim Rundumschlag, bei
  * Zaubern, für die Ziele der Truppen. Ohne Gruppen kostet die Frage nichts.
  */
 @Mixin(Entity.class)

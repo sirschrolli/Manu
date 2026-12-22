@@ -114,7 +114,7 @@ final class DeepDungeon {
 
     static BoundingBox box(BlockPos origin, Rotation rotation) {
         int r = EDGE + 3;
-        // (seit 1.0 Beta 18 höher: der Hungerturm ragt an seiner heilen Ecke fast zwanzig Blöcke auf)
+        // (seit 1.0 Beta 17 höher: der Hungerturm ragt an seiner heilen Ecke fast zwanzig Blöcke auf)
         return SitePiece.box(origin, rotation, -r, FLOOR[3] - 4, -r, r, 24, r);
     }
 
@@ -240,7 +240,7 @@ final class DeepDungeon {
 
     private static final class Builder {
         private final VillageBuilder b;
-        /** Das Mauerwerk des Turms über der Erde: unten bemoost, oben ausgewaschen, dazwischen Flecken aus Bruchstein (seit 1.0 Beta 18). */
+        /** Das Mauerwerk des Turms über der Erde: unten bemoost, oben ausgewaschen, dazwischen Flecken aus Bruchstein (seit 1.0 Beta 17). */
         private final Zier.Stoff masonry = Zier.altstein(81, 9);
 
         Builder(VillageBuilder b) {
@@ -1154,7 +1154,7 @@ final class DeepDungeon {
         }
 
         /**
-         * Was vom Hungerturm noch zu sehen ist (seit 1.0 Beta 18): Strebepfeiler an den Ecken, zwei Gesimse, im Westen der Rest einer hölzernen
+         * Was vom Hungerturm noch zu sehen ist (seit 1.0 Beta 17): Strebepfeiler an den Ecken, zwei Gesimse, im Westen der Rest einer hölzernen
          * Galerie, an deren Balken ein Käfig hängt; morsche Deckenbalken; ein zweiter Käfig am Galgen vor dem Turm; ringsum die Trümmer der
          * Ringmauer, kahle Bäume und ein alter Weg.
          */

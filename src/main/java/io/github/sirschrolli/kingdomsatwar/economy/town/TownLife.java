@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Das Leben in der Siedlung (seit 1.0 Beta 18) – was die Bürger zufrieden macht, wie schnell ihnen die Arbeit von der Hand geht, was die
+ * Das Leben in der Siedlung (seit 1.0 Beta 17) – was die Bürger zufrieden macht, wie schnell ihnen die Arbeit von der Hand geht, was die
  * nächste Baustelle braucht, wann Fremde zuziehen und was bei Gefahr geschieht:
  * <ul>
  * <li><b>Stimmung</b>: Zu Steuern und Erlassen kommen Brunnen, Garten und Wirt (gut), Obdachlose, beschädigte Häuser und Trauer

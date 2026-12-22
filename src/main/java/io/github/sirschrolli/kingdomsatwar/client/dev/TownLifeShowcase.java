@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Vorführung „town_life“ (seit 1.0 Beta 18): das Leben in der eigenen Siedlung. Erst das Lager am ersten Tag, dann ein Weiler mit lauter
+ * Vorführung „town_life“ (seit 1.0 Beta 17): das Leben in der eigenen Siedlung. Erst das Lager am ersten Tag, dann ein Weiler mit lauter
  * Sorgen (nichts zu essen, ein Loch im Haus, jemand ohne Bett und ohne Werkstatt, eine Baustelle ohne Holz) – im Stadtfenster mit allen
  * Hinweisen und draußen mit den Bildern über den Köpfen –, zuletzt ein Dorf, in dem alles gut läuft.
  */

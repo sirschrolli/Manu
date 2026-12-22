@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Kein Test, sondern ein Werkzeug (seit 1.0 Beta 18): Mit {@code -Dkingdomsatwar.baudump=ORDNER} und {@code -Dkingdomsatwar.bauten=a+b+c}
+ * Kein Test, sondern ein Werkzeug (seit 1.0 Beta 17): Mit {@code -Dkingdomsatwar.baudump=ORDNER} und {@code -Dkingdomsatwar.bauten=a+b+c}
  * baut „site_dump“ die gewählten Bauwerke aus {@link SiteLab} und schreibt, was dann wirklich dasteht, als Text in den Ordner – im selben
  * Format wie „plan_dump“, sodass {@code tools/plan_preview.py} daraus ohne das Spiel Bilder zeichnet. Ohne die Angaben tut es nichts.
  *

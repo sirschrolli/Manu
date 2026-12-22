@@ -78,7 +78,7 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
         state.rebel = Anim.follow(citizen, 1, citizen.isRebel() ? 1.0f : 0.0f, state.ageInTicks, 4.0f);
         state.yielded = Anim.follow(citizen, 2, citizen.hasSurrendered() ? 1.0f : 0.0f, state.ageInTicks, 3.0f);
         // seit 1.0 Beta 13: wartet der Baumeister auf einen Baustoff, schwebt der über seinem Kopf, darunter „Fehlt: …“
-        // – und seit 1.0 Beta 18 über jedem, dem etwas anderes fehlt (Essen, ein Bett, ein Arbeitsplatz, Platz im Lager, ein Baum)
+        // – und seit 1.0 Beta 17 über jedem, dem etwas anderes fehlt (Essen, ein Bett, ein Arbeitsplatz, Platz im Lager, ein Baum)
         ItemStack lacking = citizen.lacking();
         io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle woe = citizen.woe();
         if (!lacking.isEmpty() && !state.isInvisible && state.distanceToCameraSq < LACKING_RANGE_SQ) {

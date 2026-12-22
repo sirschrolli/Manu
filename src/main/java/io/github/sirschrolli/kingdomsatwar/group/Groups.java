@@ -30,7 +30,7 @@ import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Gruppen der Spieler (seit 1.0 Beta 18): Bis zu {@value #MAX} Freunde ziehen gemeinsam los. Einer lädt ein, der andere nimmt an – im
+ * Die Gruppen der Spieler (seit 1.0 Beta 17): Bis zu {@value #MAX} Freunde ziehen gemeinsam los. Einer lädt ein, der andere nimmt an – im
  * Gruppenfenster (Taste O), im Chat oder mit {@code /kaw gruppe}. Solange sie zusammengehören:
  * <ul>
  *   <li>sehen sie einander am linken Bildrand (Leben, Stufe, Entfernung und Richtung),</li>

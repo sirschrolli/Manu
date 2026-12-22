@@ -61,7 +61,7 @@ import org.slf4j.Logger;
  * Danach sehen beide die erste Kapitelkarte; a lädt b in seine Gruppe ein, sie schreiben sich, können einander nicht verletzen, fallen
  * beide einmal und helfen sich auf, bauen gegen einen Zombie eine Kombo auf und trennen sich.
  *
- * <p>Mit {@code =lan-a} und {@code =lan-b} (seit 1.0 Beta 18) gibt es keinen eigenen Server: a legt sich selbst eine Welt an, spielt erst
+ * <p>Mit {@code =lan-a} und {@code =lan-b} (seit 1.0 Beta 17) gibt es keinen eigenen Server: a legt sich selbst eine Welt an, spielt erst
  * allein, betritt sie noch einmal und wählt „Gemeinsam“ – b kommt übers Netz dazu, sobald a den Port ins Protokoll geschrieben hat.
  *
  * <p>Verabredet wird sich über die Erfahrungsstufe des anderen ({@code /xp set}): Wer eine Stelle erreicht hat, setzt sie beim anderen.
@@ -252,7 +252,7 @@ public final class TwoPlayerCheck {
     }
 
     // =====================================================================================
-    // Allein oder gemeinsam (seit 1.0 Beta 18)
+    // Allein oder gemeinsam (seit 1.0 Beta 17)
     // =====================================================================================
 
     /** Diesen Schritt nur, wenn man gerade gefragt wird (wer als Zweiter kommt, landet gleich im Warteraum). */

@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.StairsShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Zierrat für die Bauwerke (seit 1.0 Beta 18): gemischtes, verwittertes Mauerwerk statt glatter Flächen, Gesimse und Sockel, Strebepfeiler,
+ * Zierrat für die Bauwerke (seit 1.0 Beta 17): gemischtes, verwittertes Mauerwerk statt glatter Flächen, Gesimse und Sockel, Strebepfeiler,
  * Satteldächer mit Überstand und Ortgang, Gauben, Schornsteine, Bogenfenster, Efeu, Geröllhaufen, Findlinge, Wege, die dem Gelände
  * folgen, und Bewuchs ringsum. Alles hängt nur von der Stelle und dem Samen ab – so passt es über Chunkgrenzen zusammen.
  */

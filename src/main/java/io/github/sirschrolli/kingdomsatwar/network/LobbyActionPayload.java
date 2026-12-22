@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Spiel an Server (seit 1.0 Beta 18): die Antwort auf die Frage beim Start und die Knöpfe im Warteraum. {@code on}: bei der Antwort, ob die
+ * Spiel an Server (seit 1.0 Beta 17): die Antwort auf die Frage beim Start und die Knöpfe im Warteraum. {@code on}: bei der Antwort, ob die
  * Welt sie sich merken soll; sonst, ob das Kästchen oder der Knopf an ist. Der Server prüft alles selbst.
  */
 public record LobbyActionPayload(Action action, boolean on) implements CustomPacketPayload {

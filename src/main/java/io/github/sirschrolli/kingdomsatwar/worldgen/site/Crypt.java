@@ -81,7 +81,7 @@ final class Crypt {
     }
 
     static BoundingBox box(BlockPos origin, Rotation rotation, int surface) {
-        // (seit 1.0 Beta 18 höher: über der Treppe steht eine Kapelle mit steilem Dach)
+        // (seit 1.0 Beta 17 höher: über der Treppe steht eine Kapelle mit steilem Dach)
         return SitePiece.box(origin, rotation, -12, -3, -16, 12, Math.max(14, surface + 19), 31);
     }
 

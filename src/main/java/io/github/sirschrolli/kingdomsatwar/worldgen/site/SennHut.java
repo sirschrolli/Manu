@@ -143,7 +143,7 @@ final class SennHut {
                             }
                             continue;
                         }
-                        // (seit 1.0 Beta 18 abwechselnd eine Lage mit und eine ohne Rinde: So sieht man die einzelnen Balken)
+                        // (seit 1.0 Beta 17 abwechselnd eine Lage mit und eine ohne Rinde: So sieht man die einzelnen Balken)
                         Direction.Axis lang = edgeZ ? Direction.Axis.X : Direction.Axis.Z;
                         BlockState state = y <= 1 ? this.stone(x, y, z) : edgeX && edgeZ ? this.spruce.logY() : y % 2 == 0 ? this.spruce.log(lang)
                                 : Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, lang);
@@ -184,7 +184,7 @@ final class SennHut {
         }
 
         /**
-         * Das Dach: flach (ein halber Block je Block), First entlang z, vorn und hinten zwei Blöcke Überstand. Seit 1.0 Beta 18 liegt es glatt aus
+         * Das Dach: flach (ein halber Block je Block), First entlang z, vorn und hinten zwei Blöcke Überstand. Seit 1.0 Beta 17 liegt es glatt aus
          * Stufen (vorher standen die Zacken der Treppen hoch): Holzschindeln, wie auf der Alm mit Latten und Steinen beschwert, in Flecken
          * bemoost; der Ortgang ist ein starkes Brett, unter der Traufe stehen Kragbalken vor.
          */
@@ -375,7 +375,7 @@ final class SennHut {
             this.b.set(-9, 1, 4, this.spruce.log(Direction.Axis.Z));
             this.b.set(-8, 1, 2, Blocks.LEVER.defaultBlockState().setValue(net.minecraft.world.level.block.LeverBlock.FACE,
                     net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-            // seit 1.0 Beta 18: das Gestell mit den Käseformen neben der Tür, der Trog, in den eine Rinne aus dem Fels läuft, Felsen und Fichten
+            // seit 1.0 Beta 17: das Gestell mit den Käseformen neben der Tür, der Trog, in den eine Rinne aus dem Fels läuft, Felsen und Fichten
             for (int z : new int[] {5, 7}) {
                 for (int y = 0; y <= 1; y++) {
                     this.b.set(6, y, z, this.spruce.fence());

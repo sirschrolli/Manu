@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
  * Das Treibgutfloß (seit 2.0): ein Floß aus zusammengebundenen Stämmen, das auf dem offenen Urmeer treibt – das Lager eines
- * Schiffbrüchigen. Seit 1.0 Beta 18 sieht man ihm an, woraus es gebaut ist: Ein geblähtes, gestreiftes Schiffssegel voller Flicken hängt an
+ * Schiffbrüchigen. Seit 1.0 Beta 17 sieht man ihm an, woraus es gebaut ist: Ein geblähtes, gestreiftes Schiffssegel voller Flicken hängt an
  * zwei Rahen (das Wahrzeichen, weithin zu sehen), der halbe Rumpf eines Beiboots liegt kieloben als Dach über dem Schlafplatz, Stämme
  * und Planken sind mit Tauen auf Fässer gebunden. Vorn brennt ein Feuer auf Steinen neben dem Gestell mit trocknendem Fisch. Rundherum
  * schwimmt Treibgut: Stämme, Planken, ein abgebrochener Mast, Fässer, eine Kiste. Haie kreisen.

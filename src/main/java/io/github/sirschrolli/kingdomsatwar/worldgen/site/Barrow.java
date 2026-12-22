@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Fürsten. Dort liegen seine Gebeine auf einer steinernen Bahre zwischen Kerzen und Urnen, an seinen Füßen der Grabschatz,
  * in den Nischen Schädel und Krüge – und in der Wand hinter ihm schläft etwas, das die Toten weckt.
  *
- * <p>Seit 1.0 Beta 18: Auf dem Hügel krallt sich ein uralter Baum fest (man sieht ihn von weitem), Randsteine fassen den Fuß ein, vor dem Tor
+ * <p>Seit 1.0 Beta 17: Auf dem Hügel krallt sich ein uralter Baum fest (man sieht ihn von weitem), Randsteine fassen den Fuß ein, vor dem Tor
  * öffnen sich zwei Reihen aufrechter Steine wie Arme zu einem Vorhof, und im Steinkreis tragen drei Steinpaare noch ihre Decksteine.
  *
  * <p>Eigene Koordinaten: Mitte des Hügels bei (0, 0, 0), y = 0 ist der erste freie Block über dem Boden; vorn (+z) das Tor.
@@ -49,7 +49,7 @@ final class Barrow {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) RING + 3;
-        // (seit 1.0 Beta 18 höher: auf dem Hügel steht ein alter Baum)
+        // (seit 1.0 Beta 17 höher: auf dem Hügel steht ein alter Baum)
         return new SitePiece(SiteKind.BARROW, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, FLOOR - 3, -r, r, 21, r));
     }
 
@@ -244,7 +244,7 @@ final class Barrow {
 
         /**
          * Das Tor: zwei mächtige Findlinge unter einem doppelten Deckstein. Links und rechts setzen sich aufrechte Steine fort und schwingen nach
-         * vorn (seit 1.0 Beta 18) – ein Vorhof, in dem man den Toten Gaben brachte: ein flacher Stein mit Krug und Kerzen neben dem Weg.
+         * vorn (seit 1.0 Beta 17) – ein Vorhof, in dem man den Toten Gaben brachte: ein flacher Stein mit Krug und Kerzen neben dem Weg.
          */
         private void portal() {
             for (int s = -1; s <= 1; s += 2) {

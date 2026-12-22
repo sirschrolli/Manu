@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Die kleinen Grafiken der Gruppe (seit 1.0 Beta 18) – Anzeige am linken Bildrand, Gruppenfenster und das Aufhelfen – im dunkelgoldenen Stil
+Die kleinen Grafiken der Gruppe (seit 1.0 Beta 17) – Anzeige am linken Bildrand, Gruppenfenster und das Aufhelfen – im dunkelgoldenen Stil
 des Heldenfensters (tools/hero_gui_textures.py):
 
   frame, frame_leader   Rahmen um das Gesicht (20×20, innen 16×16 frei); der des Anführers ist heller, mit einem Rubin

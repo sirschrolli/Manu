@@ -37,7 +37,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Das Gruppenfenster (seit 1.0 Beta 18, Taste O): links die Mitglieder mit Gesicht, Stufe und Leben; rechts die Mitspieler, die man
+ * Das Gruppenfenster (seit 1.0 Beta 17, Taste O): links die Mitglieder mit Gesicht, Stufe und Leben; rechts die Mitspieler, die man
  * einladen kann. Ein Klick auf ein Mitglied zeigt rechts, wo es gerade ist, und lässt Truppen verleihen oder zurückrufen; der Anführer
  * kann es zum Anführer machen oder entfernen. Unten: die Gruppe verlassen und umschalten, ob der Chat nur an sie geht.
  */

@@ -78,7 +78,7 @@ public class IntroScreen extends Screen {
     }
 
     /**
-     * Gemeinsam gestartet (seit 1.0 Beta 18): Die Uhr des Intros beginnt genau dann ({@link System#nanoTime}), statt auf die Musik zu warten –
+     * Gemeinsam gestartet (seit 1.0 Beta 17): Die Uhr des Intros beginnt genau dann ({@link System#nanoTime}), statt auf die Musik zu warten –
      * die braucht nicht bei jedem gleich lang und fehlt manchem ganz. Wer später dazukommt, hört die verpassten Zeilen nicht nach.
      */
     IntroScreen startAt(long nanos) {

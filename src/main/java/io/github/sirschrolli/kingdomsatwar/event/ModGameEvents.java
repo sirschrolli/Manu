@@ -39,7 +39,7 @@ public final class ModGameEvents {
     private ModGameEvents() {}
 
     /**
-     * Beim ersten Betreten der Welt bekommt der Spieler das Erzähl-Intro zu sehen – seit 1.0 Beta 18 erst, wenn er sich entschieden hat, ob er
+     * Beim ersten Betreten der Welt bekommt der Spieler das Erzähl-Intro zu sehen – seit 1.0 Beta 17 erst, wenn er sich entschieden hat, ob er
      * allein oder gemeinsam spielt ({@link io.github.sirschrolli.kingdomsatwar.group.Lobby}; beim gemeinsamen Start zeigt es der Warteraum
      * allen zugleich, dann kennt er es hier schon).
      */

@@ -1149,7 +1149,7 @@ final class DungeonGameTests {
             if (top < 6) {
                 problems.add(name + ": hinter dem Tor ist der Hügel nur " + (top + 1) + " hoch");
             }
-            // nichts schwebt: Alles über dem Boden hängt mit ihm zusammen, auch über Ecken (seit 1.0 Beta 18 ragen über den Toren Kronen,
+            // nichts schwebt: Alles über dem Boden hängt mit ihm zusammen, auch über Ecken (seit 1.0 Beta 17 ragen über den Toren Kronen,
             // Pilzhüte und Spinnenbeine frei hinaus – vorher durfte über Luft überhaupt nichts mehr sein)
             Set<BlockPos> held = new HashSet<>();
             ArrayDeque<BlockPos> open = new ArrayDeque<>();

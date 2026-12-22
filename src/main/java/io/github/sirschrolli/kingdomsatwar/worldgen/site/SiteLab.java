@@ -13,7 +13,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * Die Werkstatt aller Bauwerke (seit 1.0 Beta 18): zu jedem ein Musterstück und der Grund, auf dem es steht – für die Vorführung
+ * Die Werkstatt aller Bauwerke (seit 1.0 Beta 17): zu jedem ein Musterstück und der Grund, auf dem es steht – für die Vorführung
  * ({@code bauten_…}) und für den Spieltest, der prüft, dass ein Bauwerk Stück für Stück gebaut genauso aussieht wie in einem Zug.
  */
 public final class SiteLab {

@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Server an Spiel: Erzähl-Intro abspielen. {@code forced} = ausdrücklich gewünscht (Befehl {@code /kaw intro}),
- * sonst beim ersten Betreten der Welt – dann kann der Spieler das Intro in den Einstellungen abschalten. {@code together} (seit 1.0 Beta 18)
+ * sonst beim ersten Betreten der Welt – dann kann der Spieler das Intro in den Einstellungen abschalten. {@code together} (seit 1.0 Beta 17)
  * = alle aus dem Warteraum sehen es zusammen: Es geht sofort los, ohne auf die Musik zu warten, damit es bei allen gleich läuft.
  */
 public record StartIntroPayload(boolean forced, boolean together) implements CustomPacketPayload {

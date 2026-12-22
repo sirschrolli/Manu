@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * Das Muschelfeld: Auf dem Meeresgrund liegen riesige, weit geöffnete Muscheln – unten eine Mulde mit gewelltem Rand und buntem Mantelsaum, in
- * ihrer Mitte eine leuchtende Perle, dahinter steht die zweite Schale wie ein gerippter Fächer, innen perlmuttfarben (seit 1.0 Beta 18; vorher
+ * ihrer Mitte eine leuchtende Perle, dahinter steht die zweite Schale wie ein gerippter Fächer, innen perlmuttfarben (seit 1.0 Beta 17; vorher
  * waren es rote Klötze). In manchen liegt eine Truhe mit dem, was das Meer hineingespült hat (darunter Schatzkarten); ringsum im Sand (in kalten
  * Meeren im Kies) stecken alte Scherben, die man freipinseln kann. In warmen Meeren wächst ein Korallengarten zwischen den Muscheln, in kalten
  * Seetang.

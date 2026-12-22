@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * Die Werkstatt aller Bauwerke ({@code bauten_<Auswahl>}, seit 1.0 Beta 18): Jedes gewählte Bauwerk wird hoch über seiner Welt gebaut und
+ * Die Werkstatt aller Bauwerke ({@code bauten_<Auswahl>}, seit 1.0 Beta 17): Jedes gewählte Bauwerk wird hoch über seiner Welt gebaut und
  * von nahem fotografiert – schräg von vorn, schräg von hinten und auf Augenhöhe. Der Abstand richtet sich nach dem, was wirklich dasteht.
  *
  * <p>Auswahl: Namen (auch mehrere mit „+“, ein Teil genügt nicht), Welten ({@code overworld}, {@code nether} …) oder {@code alle}.

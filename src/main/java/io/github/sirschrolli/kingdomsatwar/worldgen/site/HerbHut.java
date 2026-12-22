@@ -159,7 +159,7 @@ final class HerbHut {
                     }
                 }
             }
-            // das Dach: seit 1.0 Beta 18 steil wie ein Hexenhut, in Flecken bemoost, mit einer Gaube über der Veranda
+            // das Dach: seit 1.0 Beta 17 steil wie ein Hexenhut, in Flecken bemoost, mit einer Gaube über der Veranda
             Zier.Dach dach = new Zier.Dach(this.shadow.stairs(), this.shadow.slab(), this.shadow.planks(), Blocks.MOSSY_COBBLESTONE_STAIRS,
                     Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE, 0.3f, ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(),
                     ShadowBlocks.POLISHED_SHADOW_STONE.slab().get(), ShadowBlocks.POLISHED_SHADOW_STONE.base().get());
@@ -266,7 +266,7 @@ final class HerbHut {
         }
 
         /**
-         * Der alte Schattenbaum hinter der Hütte (seit 1.0 Beta 18, das Wahrzeichen): Seine Krone breitet sich über das Dach, von den Ästen hängen
+         * Der alte Schattenbaum hinter der Hütte (seit 1.0 Beta 17, das Wahrzeichen): Seine Krone breitet sich über das Dach, von den Ästen hängen
          * Glimmerranken bis über die Veranda. Ringsum leuchtende Pilze, Moos und ein Pfad zur Treppe.
          */
         private void wood() {

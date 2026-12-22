@@ -154,7 +154,7 @@ final class ChainKeep {
             // vier Türme
             for (int[] t : new int[][] {{7, 7}, {-7, 7}, {7, -7}, {-7, -7}}) {
                 Kit.disc(this.b, t[0], t[1], 1.5, -1, this.polished());
-                // seit 1.0 Beta 18: gemischtes Mauerwerk, ein Kranz aus Kragsteinen, glühende Scharten und ein spitzes Dach aus roten Ziegeln
+                // seit 1.0 Beta 17: gemischtes Mauerwerk, ein Kranz aus Kragsteinen, glühende Scharten und ein spitzes Dach aus roten Ziegeln
                 for (int dx = -4; dx <= 4; dx++) {
                     for (int dz = -4; dz <= 4; dz++) {
                         double d = Math.sqrt(dx * dx + dz * dz);
@@ -239,7 +239,7 @@ final class ChainKeep {
         }
 
         /**
-         * Der Kopf des Bergfrieds (seit 1.0 Beta 18): Sockel und Gesimse, an den Ecken Erkertürmchen auf Kragsteinen mit spitzen roten Hauben, auf dem
+         * Der Kopf des Bergfrieds (seit 1.0 Beta 17): Sockel und Gesimse, an den Ecken Erkertürmchen auf Kragsteinen mit spitzen roten Hauben, auf dem
          * Dach eine Feuerschale.
          */
         private void crown() {
@@ -365,7 +365,7 @@ final class ChainKeep {
                 int az = t[1] + Integer.signum(t[1]) * 2;
                 int anchor = 34;
                 this.anchor(ax, anchor, az);
-                // seit 1.0 Beta 18 Glieder so groß wie Türen, aus rostigem Kupfer (vorher dünne Eisenketten, die man kaum sah)
+                // seit 1.0 Beta 17 Glieder so groß wie Türen, aus rostigem Kupfer (vorher dünne Eisenketten, die man kaum sah)
                 Zier.riesenkette(this.b, t[0], 17, anchor - 1, t[1], Zier.mischung(365, Blocks.CUT_COPPER.waxed().exposed(), Zier.teil(Blocks.CUT_COPPER.waxed().weathered(), 0.3f)));
             }
             Zier.unterseite(this.b, 11.0, -22, 0.05f, 0.0f, Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 367);

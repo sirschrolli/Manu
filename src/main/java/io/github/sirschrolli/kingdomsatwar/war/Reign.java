@@ -73,7 +73,7 @@ public final class Reign {
     public static final int HUNGER_MOOD = -5;
     /** Was jedes Lehensdorf am Tag in die Stadtkasse zahlt (Bronze). */
     public static final int FIEF_TRIBUTE = 4;
-    /** Standgeld: Was jeder Händler am Markt am Tag in die Stadtkasse legt (Bronze; seit 1.0 Beta 18). */
+    /** Standgeld: Was jeder Händler am Markt am Tag in die Stadtkasse legt (Bronze; seit 1.0 Beta 17). */
     public static final int MARKET_FEE = 2;
     /** Festtage kosten jeden Tag so viel aus der Stadtkasse (1 Silber). */
     public static final int FEAST_COST = 9;
@@ -130,7 +130,7 @@ public final class Reign {
         return rule.decree() == Decree.MARKET ? (base * 5 + 3) / 4 : base;
     }
 
-    /** Das Standgeld der Händler am Markt (seit 1.0 Beta 18) – es kommt auch herein, wenn der Herr keine Steuern nimmt. */
+    /** Das Standgeld der Händler am Markt (seit 1.0 Beta 17) – es kommt auch herein, wenn der Herr keine Steuern nimmt. */
     public static int market(Town town) {
         return MARKET_FEE * TownLife.employed(town, Profession.MERCHANT);
     }
@@ -151,7 +151,7 @@ public final class Reign {
     }
 
     /**
-     * Wie sich die Stimmung jeden Tag ändert (ohne Hunger): Steuer, Erlass und seit 1.0 Beta 18 auch, wie es sich in der Siedlung lebt
+     * Wie sich die Stimmung jeden Tag ändert (ohne Hunger): Steuer, Erlass und seit 1.0 Beta 17 auch, wie es sich in der Siedlung lebt
      * ({@link TownLife#comforts}).
      */
     public static int trend(@Nullable ServerLevel level, Town town, Rule rule) {

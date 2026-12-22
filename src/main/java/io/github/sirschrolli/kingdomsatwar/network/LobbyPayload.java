@@ -10,7 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Server an Spiel (seit 1.0 Beta 18): was beim Start der Welt gerade ansteht – die Frage „allein oder gemeinsam“, der Warteraum mit allen,
+ * Server an Spiel (seit 1.0 Beta 17): was beim Start der Welt gerade ansteht – die Frage „allein oder gemeinsam“, der Warteraum mit allen,
  * die da sind, oder nichts mehr. {@code world}: Name der Welt (auf einem eigenen Server leer – dort kennt das Spiel selbst einen besseren);
  * {@code intro}: ob alle zusammen das Intro ansehen; {@code countdown}: Ticks bis zum Start (−1: noch nicht gedrückt); {@code address} und
  * {@code port}: wie man im Heimnetz dazukommt (Port 0: die Welt ist nicht offen); {@code failed}: sie ließ sich nicht öffnen;

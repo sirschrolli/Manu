@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * Die Wahrzeichen über den Schlünden ({@link DungeonSite}, seit 1.0 Beta 18): Vorher war jeder Eingang dasselbe kleine Tor in anderen Steinen.
+ * Die Wahrzeichen über den Schlünden ({@link DungeonSite}, seit 1.0 Beta 17): Vorher war jeder Eingang dasselbe kleine Tor in anderen Steinen.
  * Jetzt erkennt man schon von weitem, was dahinter wartet:
  *
  * <ul>

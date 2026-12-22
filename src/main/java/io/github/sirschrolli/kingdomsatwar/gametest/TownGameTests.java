@@ -408,7 +408,7 @@ final class TownGameTests {
         if (older) {
             for (net.minecraft.nbt.Tag t : (net.minecraft.nbt.ListTag) data) {
                 ((CompoundTag) t).remove("last_active");
-                ((CompoundTag) t).remove("life");   // seit 1.0 Beta 18
+                ((CompoundTag) t).remove("life");   // seit 1.0 Beta 17
             }
         }
         Towns loaded = Towns.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, data).getOrThrow();

@@ -57,7 +57,7 @@ public final class Town {
 
     /**
      * Ein fertiges Gebäude (Entwurf, Ursprung und Drehung des Bauplans in der Welt); bei einem eigenen Bauplan (Dragon
-     * Architect) dessen Kennung. {@code print} (seit 1.0 Beta 18): der Fingerabdruck des Bauplans, nach dem es gebaut wurde ({@link
+     * Architect) dessen Kennung. {@code print} (seit 1.0 Beta 17): der Fingerabdruck des Bauplans, nach dem es gebaut wurde ({@link
      * Upkeep#print}; 0: unbekannt, aus einer älteren Version) – ändert eine spätere Version den Entwurf, hält niemand das alte Haus für
      * beschädigt, und niemand „bessert“ es nach dem neuen Plan aus.
      */
@@ -112,7 +112,7 @@ public final class Town {
     }
 
     /**
-     * Was an einer Baustelle geschieht (seit 1.0 Beta 18): ein Gebäude bauen, ein beschädigtes ausbessern (nur, was fehlt) oder eines
+     * Was an einer Baustelle geschieht (seit 1.0 Beta 17): ein Gebäude bauen, ein beschädigtes ausbessern (nur, was fehlt) oder eines
      * abreißen (von oben nach unten; die Hälfte der Baustoffe kommt ins Lager zurück). {@code CLEAR}: einen abgebrochenen, halbfertigen
      * Neubau wieder wegräumen – ein Abriss, nur stand da nie ein Gebäude.
      */
@@ -133,7 +133,7 @@ public final class Town {
     }
 
     /**
-     * Was sich die Siedlung über ihr Leben merkt (seit 1.0 Beta 18): ob Fremde zuziehen dürfen, an welchem Tag zuletzt jemand hätte
+     * Was sich die Siedlung über ihr Leben merkt (seit 1.0 Beta 17): ob Fremde zuziehen dürfen, an welchem Tag zuletzt jemand hätte
      * zuziehen können, für welchen Tag der Schmied Werkzeug gemacht hat und wann zuletzt ein Bürger ums Leben kam. Siedlungen aus
      * älteren Versionen fangen mit den Anfangswerten an.
      */
@@ -231,7 +231,7 @@ public final class Town {
                 Codec.STRING.optionalFieldOf("plan").forGetter(p -> Optional.ofNullable(p.custom)),
                 Codec.BOOL.optionalFieldOf("fast", false).forGetter(p -> p.fast),
                 Codec.INT.listOf().optionalFieldOf("sections", List.of()).forGetter(p -> p.sectionStates()),
-                // seit 1.0 Beta 18; Baustellen aus älteren Versionen sind alle Neubauten
+                // seit 1.0 Beta 17; Baustellen aus älteren Versionen sind alle Neubauten
                 Kind.CODEC.optionalFieldOf("kind", Kind.BUILD).forGetter(p -> p.kind)
         ).apply(i, (type, origin, rotation, progress, design, plan, fast, sections, kind) -> {
             Project p = new Project(type, origin, rotation, progress, design, plan.orElse(null));
@@ -568,7 +568,7 @@ public final class Town {
             CoRuler.CODEC.listOf().optionalFieldOf("co_rulers", List.of()).forGetter(t -> List.copyOf(t.coRulers)),
             // seit 1.0 Beta 15: wann die Siedlung zuletzt lief (Tageszeit-Uhr der Welt; 0: unbekannt, etwa aus älteren Versionen)
             Codec.LONG.optionalFieldOf("last_active", 0L).forGetter(t -> t.lastActive),
-            // seit 1.0 Beta 18: Zuzug, Werkzeug, Trauer (das sechzehnte und letzte Feld, das hier hineinpasst – mehr kommt in Life)
+            // seit 1.0 Beta 17: Zuzug, Werkzeug, Trauer (das sechzehnte und letzte Feld, das hier hineinpasst – mehr kommt in Life)
             Life.CODEC.optionalFieldOf("life").forGetter(t -> Optional.of(t.life))
     ).apply(i, Town::new));
 
@@ -811,7 +811,7 @@ public final class Town {
     }
 
     /**
-     * Seit 1.0 Beta 18: die Betten, die in den Häusern wirklich stehen – wer eines wegnimmt, nimmt jemandem den Schlafplatz (vorher zählte
+     * Seit 1.0 Beta 17: die Betten, die in den Häusern wirklich stehen – wer eines wegnimmt, nimmt jemandem den Schlafplatz (vorher zählte
      * es weiter), wer es im Haus umstellt, nicht. Nicht gespeichert; {@code null}: noch nicht nachgesehen, dann gilt der Bauplan.
      */
     private @Nullable List<BlockPos> standingBeds;

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "28";   // 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge
+    private static final String PROTOCOL = "28";   // 1.0 Beta 17: Gruppen, Aufhelfen, Kombo-Schläge
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -132,19 +132,19 @@ public final class ModNetwork {
         toClient(registrar, KitchenOpenPayload.TYPE, KitchenOpenPayload.STREAM_CODEC);
         toClient(registrar, CookStartPayload.TYPE, CookStartPayload.STREAM_CODEC);
         toClient(registrar, CookDonePayload.TYPE, CookDonePayload.STREAM_CODEC);
-        // seit 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge
+        // seit 1.0 Beta 17: Gruppen, Aufhelfen, Kombo-Schläge
         toServer(registrar, GroupActionPayload.TYPE, GroupActionPayload.STREAM_CODEC, GroupActionPayload::handle);
         toClient(registrar, GroupPayload.TYPE, GroupPayload.STREAM_CODEC);
         toClient(registrar, DownedPayload.TYPE, DownedPayload.STREAM_CODEC);
         toClient(registrar, ComboPayload.TYPE, ComboPayload.STREAM_CODEC);
-        // seit 1.0 Beta 18: allein oder gemeinsam, der Warteraum
+        // seit 1.0 Beta 17: allein oder gemeinsam, der Warteraum
         toServer(registrar, LobbyActionPayload.TYPE, LobbyActionPayload.STREAM_CODEC, LobbyActionPayload::handle);
         toClient(registrar, LobbyPayload.TYPE, LobbyPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler) {
-        // wer am Boden liegt (seit 1.0 Beta 18), zaubert, handelt und befiehlt nicht – nur mit seiner Gruppe kann er noch reden
+        // wer am Boden liegt (seit 1.0 Beta 17), zaubert, handelt und befiehlt nicht – nur mit seiner Gruppe kann er noch reden
         registrar.playToServer(type, codec, (payload, context) -> {
             if (payload instanceof GroupActionPayload || !(context.player() instanceof net.minecraft.server.level.ServerPlayer player)
                     || !io.github.sirschrolli.kingdomsatwar.group.Downed.is(player)) {

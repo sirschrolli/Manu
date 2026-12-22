@@ -25,7 +25,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Was in einer Gruppe ({@link Groups}) von selbst geschieht (seit 1.0 Beta 18): Mitglieder und ihr Gefolge verletzen einander nicht, wer
+ * Was in einer Gruppe ({@link Groups}) von selbst geschieht (seit 1.0 Beta 17): Mitglieder und ihr Gefolge verletzen einander nicht, wer
  * dabeisteht, bekommt die Hälfte der Heldenerfahrung ab und zählt bei gemeinsamen Jagdaufträgen mit, und zweimal in der Sekunde erfährt
  * jedes Spiel, wie es den anderen geht.
  */

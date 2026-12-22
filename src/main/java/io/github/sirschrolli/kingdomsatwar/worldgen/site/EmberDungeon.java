@@ -180,7 +180,7 @@ final class EmberDungeon {
                     }
                     // nach unten bis zum Grund verlängern (die Mauer steht, auch wo der Boden abfällt)
                     this.b.column(x, z, this.brick(x, -2, z), 0);
-                    // die Zinnen: zwei Blöcke breit, mit Deckplatten, dazwischen Lücken auf halber Höhe (seit 1.0 Beta 18)
+                    // die Zinnen: zwei Blöcke breit, mit Deckplatten, dazwischen Lücken auf halber Höhe (seit 1.0 Beta 17)
                     boolean zinne = Math.floorMod(x + z, 4) < 2;
                     this.b.set(x, 6, z, zinne ? this.brick(x, 6, z) : VillageBuilder.slab(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, SlabType.BOTTOM));
                     if (zinne) {
@@ -198,7 +198,7 @@ final class EmberDungeon {
                 for (int sz : new int[] {-1, 1}) {
                     int cx = sx * RING;
                     int cz = sz * RING;
-                    // seit 1.0 Beta 18 rund und stärker, mit Kragsteinen und einem spitzen Dach aus Netherziegeln
+                    // seit 1.0 Beta 17 rund und stärker, mit Kragsteinen und einem spitzen Dach aus Netherziegeln
                     for (int dx = -4; dx <= 4; dx++) {
                         for (int dz = -4; dz <= 4; dz++) {
                             double d = Math.sqrt(dx * dx + dz * dz);
@@ -225,7 +225,7 @@ final class EmberDungeon {
             }
         }
 
-        /** Das Äußere der Ringmauer (seit 1.0 Beta 18): Sockel, Gesims, Strebepfeiler, Käfige an Kragarmen, davor glühende Risse im Boden. */
+        /** Das Äußere der Ringmauer (seit 1.0 Beta 17): Sockel, Gesims, Strebepfeiler, Käfige an Kragarmen, davor glühende Risse im Boden. */
         private void relief() {
             Block treppe = Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS;
             BiPredicate<Integer, Integer> frei = (x, z) -> z == RING + 1 && Math.abs(x) <= 4 || Math.abs(x) >= RING - 1 && Math.abs(z) >= RING - 1;
@@ -251,7 +251,7 @@ final class EmberDungeon {
         }
 
         /**
-         * Die Glutschale auf dem Wachturm (seit 1.0 Beta 18, das Wahrzeichen): ein gedrungener Aufsatz aus Basalt und Netherziegeln, der eine weite,
+         * Die Glutschale auf dem Wachturm (seit 1.0 Beta 17, das Wahrzeichen): ein gedrungener Aufsatz aus Basalt und Netherziegeln, der eine weite,
          * steinerne Schale voll Glut trägt; vier Ketten halten sie an den Ecken des Wachturms.
          */
         private void brazier() {

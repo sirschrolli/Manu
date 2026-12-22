@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Server an Spiel (seit 1.0 Beta 18): Mehrere Spieler haben denselben Gegner kurz nacheinander getroffen. {@code count}: wie viele Hiebe
+ * Server an Spiel (seit 1.0 Beta 17): Mehrere Spieler haben denselben Gegner kurz nacheinander getroffen. {@code count}: wie viele Hiebe
  * die Kombo schon hat, {@code burst}: ob der letzte sie entladen hat.
  */
 public record ComboPayload(int entity, int count, boolean burst) implements CustomPacketPayload {

@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * Was von der Gruft über der Erde zu sehen ist (seit 1.0 Beta 18 neu): eine kleine gotische Totenkapelle über der Wendeltreppe – Strebepfeiler
+ * Was von der Gruft über der Erde zu sehen ist (seit 1.0 Beta 17 neu): eine kleine gotische Totenkapelle über der Wendeltreppe – Strebepfeiler
  * aus Tiefenschiefer, schmale Fenster, ein steiles Schieferdach mit steinerner Kante, im Giebel drei violett leuchtende Fenster, davor ein
  * Vordach auf Säulen mit einem Schädel über der Tür. Ringsum ein verwilderter Friedhof mit eingefallenem Gitterzaun, Tor, Weg, Grabsteinen,
  * einem offenen Grab und kahlen Bäumen.

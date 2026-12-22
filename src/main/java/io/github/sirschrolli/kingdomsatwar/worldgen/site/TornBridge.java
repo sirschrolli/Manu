@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Bruchs erstarrt, in der Mitte klafft eine Lücke, um die Trümmer kreisen. Unter den Bögen hängen Ketten und Ranken, auf
  * den Brüstungen brennen noch Laternen. Skelette bewachen die Tore.
  *
- * <p>Seit 1.0 Beta 18 hat sie ein Wahrzeichen: In der Lücke steht ein gewaltiger steinerner Ring, innen mit grünem Kupfer beschlagen und in sechs
+ * <p>Seit 1.0 Beta 17 hat sie ein Wahrzeichen: In der Lücke steht ein gewaltiger steinerner Ring, innen mit grünem Kupfer beschlagen und in sechs
  * Stücke zersprungen, an den Bruchkanten glüht die Weltnaht. Die Tore sind hohe Türme mit steilen Hauben aus grünem Kupfer – dem östlichen hat das Chaos den Kopf
  * abgerissen, er schwebt samt Dach über seinem Stumpf. Im westlichen Turm führt eine Leiter in die Stube des Zöllners.
  *
@@ -60,7 +60,7 @@ final class TornBridge {
     }
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
-        // seit 1.0 Beta 18 höher und breiter (vorher ±31, -20 bis 16, ±10)
+        // seit 1.0 Beta 17 höher und breiter (vorher ±31, -20 bis 16, ±10)
         return new SitePiece(SiteKind.TORN_BRIDGE, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -PYLON - 10, -26, -14,
                 PYLON + 10, 31, 14));
     }

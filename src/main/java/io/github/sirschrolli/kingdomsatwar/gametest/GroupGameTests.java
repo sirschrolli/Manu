@@ -40,7 +40,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Gemeinsam spielen (seit 1.0 Beta 18): Gruppen gründen, verlassen und speichern, Frieden untereinander, geteilte Erfahrung und Aufträge,
+ * Gemeinsam spielen (seit 1.0 Beta 17): Gruppen gründen, verlassen und speichern, Frieden untereinander, geteilte Erfahrung und Aufträge,
  * Aufhelfen, Kombo-Schläge und verliehene Truppen – mit zwei und drei Spielern auf dem Testserver.
  */
 final class GroupGameTests {

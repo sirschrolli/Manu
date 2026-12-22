@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * <li>der Baumeister baut an der ältesten Baustelle weiter – Schritt für Schritt nach dem Plan, mit den Baustoffen, die er bei
  * sich hat, und denen aus dem Lager (fehlt etwas, wartet die Baustelle darauf wie sonst auch); Großbaustellen wachsen nur,
  * solange jemand da ist;</li>
- * <li>Bauer, Holzfäller und Bergmann legen ihre Ausbeute in die Truhe ihrer Werkstatt (ist die voll, ins Lager) – seit 1.0 Beta 18
+ * <li>Bauer, Holzfäller und Bergmann legen ihre Ausbeute in die Truhe ihrer Werkstatt (ist die voll, ins Lager) – seit 1.0 Beta 17
  * gleich ins Lager, was dort dringend fehlt (Baustoffe der Baustelle, Essen); der Schmied schmilzt Erz.</li>
  * </ul>
  * Gezählt wird nur die Arbeitszeit (der Baumeister bis zum Abend, die anderen bis zum Nachmittag), höchstens zwei Arbeitstage,
@@ -205,7 +205,7 @@ public final class CatchUp {
                 present.add(citizen);
             }
         }
-        // seit 1.0 Beta 18 wie vor Ort: Wer hungert, hat nichts geschafft (nur Bauer und Baumeister), mit guter Laune geht es schneller; und erst kommt,
+        // seit 1.0 Beta 17 wie vor Ort: Wer hungert, hat nichts geschafft (nur Bauer und Baumeister), mit guter Laune geht es schneller; und erst kommt,
         // was gesammelt wurde – was die Baustelle braucht, gleich ins Lager –, dann baut der Baumeister damit weiter
         float spirit = TownLife.spirit(level, town);
         long gather = Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.WORK_UNTIL) * spirit);
@@ -256,7 +256,7 @@ public final class CatchUp {
     }
 
     /**
-     * Wer gearbeitet hat, hat auch gegessen (seit 1.0 Beta 18 – vorher kam in der Zeit nur Essen dazu): eine Mahlzeit für jeden und jeden
+     * Wer gearbeitet hat, hat auch gegessen (seit 1.0 Beta 17 – vorher kam in der Zeit nur Essen dazu): eine Mahlzeit für jeden und jeden
      * ganzen Tag dazwischen, höchstens für so viele Tage, wie Arbeit nachgeholt wird. Für heute bleibt immer genug übrig: Niemand soll
      * heimkommen und lauter Hungrige vorfinden.
      */
@@ -298,7 +298,7 @@ public final class CatchUp {
                         continue;
                     }
                     if (project.kind().tearsDown()) {
-                        // seit 1.0 Beta 18: auch der Abriss geht weiter (die Hälfte der Baustoffe hebt er auf)
+                        // seit 1.0 Beta 17: auch der Abriss geht weiter (die Hälfte der Baustoffe hebt er auf)
                         Material kept = Upkeep.tear(level, town, project, step, false);
                         if (kept != null && ++torn[kept.ordinal()] % 2 == 0) {
                             stock[kept.ordinal()]++;

@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Vorführung des gemeinsamen Spielens (seit 1.0 Beta 18): die Einladung, das Gruppenfenster, die Truppenleihe, die Anzeige der Freunde am
+ * Vorführung des gemeinsamen Spielens (seit 1.0 Beta 17): die Einladung, das Gruppenfenster, die Truppenleihe, die Anzeige der Freunde am
  * linken Rand, ein Freund am Boden und wie man ihm aufhilft, man selbst am Boden, die Kombo und ihr Schlag.
  */
 final class GroupShowcase {
