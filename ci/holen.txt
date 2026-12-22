@@ -1,2 +1,2 @@
-run=50959791515
-pattern=voll-{de05,en01}
+run=51036440196
+pattern=zeilen-*
