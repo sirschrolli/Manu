@@ -14,6 +14,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `tools/kaw/*.py` | Die Umwandler, je Thema einer, jeder mit `run(ctx)`. |
 | `bp/`, `rp/` | Von Hand Geschriebenes – Scripts, Sonderfälle, Fenster, Partikel. Es kommt zuletzt und gewinnt gegen Umgewandeltes. |
 | `tools/check.py` | Prüft das fertige Paket ohne Spiel: Verweise (Bilder, Modelle, Animationen, Kennungen, Texte) und die JSON-Schemata von Mojang. |
+| `tools/haltung.py`, `anprobe.py`, `flugprobe.py` | Zeichnen, wie ein Gegenstand in der Hand, am Leib oder im Flug sitzt – nach Java und nach dem gebauten Paket nebeneinander; `--pruefen` nennt die größte Abweichung. |
+| `tools/pruefe_gegenstaende.py` | Prüft Rezepte, Beute und Attachables auf Kennungen, die es nicht gibt. Was Gegenstände anderen Themen anbieten: `docs/OFFEN_GEGENSTAENDE.md`. |
 | `tools/bds.sh` | Startet den Bedrock-Server von Mojang mit den Paketen und meldet, was im Protokoll steht (läuft nur in der Cloud). |
 
     python3 bedrock/tools/build.py ZIEL [--ohne-ton] [--nur items,blocks]   # -> ZIEL/bp, ZIEL/rp (und mit --packen das .mcaddon)
@@ -58,6 +60,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/components.js` | eigene Bausteine für Gegenstände und Blöcke (`item("kingdomsatwar:…", {...})`, `block(...)`) |
 | `core/bus.js` | Nachrichten zwischen den Themen (`emit`, `on`); die Liste der Namen steht oben in der Datei |
 | `core/damage.js` | der eine Weg für allen Schaden: `onDamage(name, reihenfolge, fn)`, `afterDamage(name, fn)` – nie selbst `entityHurt` abonnieren |
+| `core/effects.js` | Wirkungen, die Bedrock nicht kennt (Steinhaut, Blutung, Versteinerung …): `apply`, `give`, `level`, `clear`, `luck` |
+| `core/temporary.js` | `placeForAWhile(dimension, ort, block, ticks)` – Blöcke auf Zeit, die auch nach einem Neustart wieder verschwinden |
 | `core/body.js` | Gesten, Haltungen und Gestalten der Wesen (`play`, `pose`, `look`) |
 | `core/vec.js`, `core/fx.js`, `core/combat.js` | Rechnen mit Orten, Partikel und Klänge, Schaden und Stöße |
 | `data/*.js` | erzeugt: `looks.js` (Gestalten, Haltungen, Gesten), `kinds.js` (alle Kennungen) |

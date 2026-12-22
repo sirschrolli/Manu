@@ -8,9 +8,11 @@
 //   clear(wesen, "petrified") / clear(wesen) eine oder alle
 //   define("meine", { … })                   ein Thema meldet eine weitere an (Felder siehe unten)
 import { InputPermissionCategory, system, world } from "@minecraft/server";
+import { armorLets, armorPoints } from "./armor.js";
 import { alive } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { particle } from "./fx.js";
+import { stat } from "./stats.js";
 import { read, write } from "./store.js";
 import { actionbar, t } from "./text.js";
 import { every, guard, report } from "./time.js";
@@ -197,8 +199,8 @@ world.afterEvents.itemCompleteUse.subscribe(guard("Milch", ({ source, itemStack 
 const sources = [];
 /** Ein Thema (Talente, Zubehör) meldet an, wie viel Glück ein Spieler durch es hat. */
 export const addLuck = fn => sources.push(fn);
-/** Das Glück eines Spielers wie das Attribut in Java: Wirkung Glück 1 je Stufe, Feenglück anderthalb, dazu die Themen. */
-export const luck = player => level(player, "luck") + 1.5 * level(player, "fae_fortune") + sources.reduce((sum, fn) => sum + (fn(player) || 0), 0);
+/** Das Glück eines Spielers wie das Attribut in Java: Wirkung Glück 1 je Stufe, Feenglück anderthalb, dazu `luck` aus core/stats.js und die Themen. */
+export const luck = player => level(player, "luck") + 1.5 * level(player, "fae_fortune") + stat(player, "luck") + sources.reduce((sum, fn) => sum + (fn(player) || 0), 0);
 
 // ------------------------------------------------------------------------------------------- Die Wirkungen der Mod
 const BLOODLESS = new Set(["skeleton", "stray", "bogged", "parched", "wither_skeleton", "wither", "iron_golem", "snow_golem", "copper_golem", "blaze", "slime", "magma_cube", "sulfur_cube", "vex", "ghast",
@@ -251,7 +253,6 @@ onDamage("Wirkungen: Angreifer", 20, hit => {
   else if (hit.melee) hit.amount += 1.5 * level(hit.attacker, "chaos_frenzy");
 });
 
-const ARMOR = ["Head", "Chest", "Legs", "Feet"];
 onDamage("Wirkungen: Ziel", 120, hit => {
   if (!holders.has(hit.target.id)) return;
   if (hit.cause === "fall") {
@@ -262,9 +263,9 @@ onDamage("Wirkungen: Ziel", 120, hit => {
   if (level(hit.target, "petrified")) hit.amount *= 0.75;
   const dents = level(hit.target, "dented_armor");
   if (dents && (hit.melee || hit.projectile)) {
-    // je Stufe vier Punkte Rüstung weniger – wer keine trägt, merkt nichts
-    const worn = hit.target.getComponent("minecraft:equippable");
-    if (worn && ARMOR.some(slot => worn.getEquipment(slot))) hit.amount *= 1 + 0.16 * dents;
+    // je Stufe vier Punkte Rüstung weniger; der Schaden hier ist schon mit der ganzen Rüstung gerechnet
+    const points = armorPoints(hit.target);
+    hit.amount *= armorLets(Math.max(0, points - 4 * dents)) / armorLets(points);
   }
 });
 afterDamage("Gluthaut", hit => {

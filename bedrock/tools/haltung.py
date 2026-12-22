@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaw import attach, itemrender as render  # noqa: E402
 from kaw.common import MOD, Context  # noqa: E402
-from kaw.equipment import SPEARS, display  # noqa: E402
+from kaw.equipment import RAISED, SPEARS, display  # noqa: E402
 from kaw.itemmodel import ItemModels  # noqa: E402
 from kaw.items import kind  # noqa: E402
 
@@ -183,7 +183,7 @@ def java_faces(name: str, first: bool, side: str, state: dict) -> list:
             extra = attach.use_bow(state["bent"])
         elif art == "crossbow" and side == "right" and (using or state.get("loaded")):
             extra = attach.charged_crossbow() if state.get("loaded") else attach.use_crossbow(power)
-        elif using and name == "javelin":
+        elif using and name in RAISED:
             extra = attach.use_trident(power)
         s = 1 if side == "right" else -1
         m = (move((0.56 * s, -0.52, -0.72)) if extra is None else extra) @ render.display_matrix(shown, side == "left")
@@ -313,7 +313,7 @@ def main() -> None:
             if f"{MOD}:{name}" not in CTX.items or not (a.paket / f"rp/models/entity/item/{name}.geo.json").exists():
                 continue
             art = kind_of(name)
-            for state in ("", *(["@block"] if art == "shield" else ["@pull=0", "@pull=1"] if art in ("bow", "crossbow") or name == "javelin" else []), *(["@loaded"] if art == "crossbow" else [])):
+            for state in ("", *(["@block"] if art == "shield" else ["@pull=0", "@pull=1"] if art in ("bow", "crossbow") or name in RAISED else []), *(["@loaded"] if art == "crossbow" else [])):
                 for side in ("right", "left") if state in ("", "@block") else ("right",):
                     one, two, three, four = compare(bedrock, name + state, side)
                     near, colors = far(one, two, 16)

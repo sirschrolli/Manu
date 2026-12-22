@@ -1,0 +1,48 @@
+// Blöcke auf Zeit (Netze, Sternennetz, Eis): Sie stehen im Buch der Welt, darum bleibt auch nach einem Neustart keiner übrig.
+//
+//   placeForAWhile(dimension, ort, "kingdomsatwar:star_web", 120, { "kaw:temporary": true })      nur in die Luft; false, wenn da schon etwas ist
+import { BlockPermutation, system, world } from "@minecraft/server";
+import { book } from "./store.js";
+import { every } from "./time.js";
+import { floor } from "./vec.js";
+
+const placed = book("kaw:temporary", () => []);
+let first = true;
+
+export function placeForAWhile(dimension, at, id, ticks, states) {
+  const p = floor(at);
+  try {
+    const block = dimension.getBlock(p);
+    if (!block?.isAir) return false;
+    block.setPermutation(BlockPermutation.resolve(id, states));
+  } catch {
+    return false;          // nicht geladen
+  }
+  placed.data.push([dimension.id, p.x, p.y, p.z, id, system.currentTick + ticks]);
+  placed.touch();
+  return true;
+}
+
+every(10, () => {
+  const list = placed.data;
+  if (list.length) {
+    const now = system.currentTick;
+    // Nach einem Neustart zählen die Ticks neu: Dann ist alles, was noch steht, abgelaufen
+    const keep = list.filter(([dimension, x, y, z, id, until]) => {
+      if (!first && now < until) return true;
+      try {
+        const block = world.getDimension(dimension).getBlock({ x, y, z });
+        if (!block) return true;          // Gebiet nicht geladen: später
+        if (block.typeId === id) block.setType("minecraft:air");
+        return false;
+      } catch {
+        return true;
+      }
+    });
+    if (keep.length !== list.length) {
+      list.splice(0, list.length, ...keep);
+      placed.touch();
+    }
+  }
+  first = false;
+}, "Blöcke auf Zeit");

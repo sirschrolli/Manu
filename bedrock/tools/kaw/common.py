@@ -170,6 +170,18 @@ class Context:
     def name(self, key: str, code="de_DE") -> str | None:
         return self.java_lang[code].get(key)
 
+    def sort_catalog(self) -> None:
+        """Jeder Gegenstand steht nur einmal im Kreativ-Inventar: Wer einen Schritt über einem fertigen Paket neu baut, meldet seine Gruppen ein
+        zweites Mal an – dann gilt die neue."""
+        seen = set()
+        for category in reversed(self.catalog):
+            for group in reversed(category["groups"]):
+                items = [i for i in group["items"] if (i if isinstance(i, str) else i.get("name") or str(i)) not in seen]
+                seen |= {i if isinstance(i, str) else i.get("name") or str(i) for i in items}
+                group["items"] = items
+            category["groups"] = [g for g in category["groups"] if g["items"]]
+        self.catalog = [c for c in self.catalog if c["groups"]]
+
     # ---------------------------------------------------------------- Ziel
     def write(self, pack: str, path: str, value) -> None:
         """Schreibt JSON (oder Text) nach bp/… oder rp/…; zweimal dieselbe Datei ist ein Fehler im Umwandler."""
@@ -239,6 +251,7 @@ class Context:
         if self.sound_definitions:
             self.write("rp", "sounds/sound_definitions.json", {"format_version": "1.26.50", "sound_definitions": self.sound_definitions})
         if self.catalog:
+            self.sort_catalog()
             self.write("bp", "item_catalog/crafting_item_catalog.json", {"format_version": "1.26.50", "minecraft:crafting_items_catalog": {"categories": self.catalog}})
         # von Hand Geschriebenes zuletzt; Sprachdateien werden ergänzt statt ersetzt
         patches = []

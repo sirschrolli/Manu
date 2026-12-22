@@ -59,7 +59,7 @@ def java(name: str, yaw, pitch, age, state) -> list:
         parts = {p["name"]: p for p in next(iter(shot["models"].values()))["geometry"]}
         if name == "storm_trident":
             back = bool(state.get("returning"))
-            m = turn("y", yaw + (180 if back else 0)) @ turn("x", -pitch if not back else pitch) @ turn("x", -90) @ scaled(-1.1, -1.1, 1.1) @ move(0, -10.6 / 16, 0) @ scaled(1 / 16)
+            m = turn("y", yaw + (180 if back else 0)) @ turn("x", -pitch if not back else pitch) @ turn("x", 90) @ scaled(-1.1, -1.1, 1.1) @ move(0, 10.7 / 16, 0) @ scaled(1 / 16)          # (Zinken voran, siehe shots.py)
             image = haltung.CTX.source("assets/kingdomsatwar/textures/entity/ventor/ventor.png")
         else:
             m = turn("y", yaw - 90) @ turn("z", pitch) @ scaled(.9 / 16)
@@ -92,7 +92,7 @@ def java(name: str, yaw, pitch, age, state) -> list:
         image = Image.open(haltung.CTX.source("assets/kingdomsatwar/textures/entity/ventor/net.png")).convert("RGBA")
         for i in range(12):
             a, b = (k * 2 * math.pi / 12 for k in (i, i + 1))
-            v = np.array([[0, 0, 0, .5, .5], *([math.cos(x) * .85, math.sin(x) * .85, -.35, .5 + math.cos(x) / 2, .5 + math.sin(x) / 2] for x in (a, b)), [0, 0, 0, .5, .5]])
+            v = np.array([*([math.cos(x) * .85, math.sin(x) * .85, -.35, .5 + math.cos(x) / 2, .5 + math.sin(x) / 2] for x in (a, b)), [0, 0, 0, .5, .5], [0, 0, 0, .5, .5]])
             out.append(((WORLD @ m @ np.column_stack([v[:, :3], np.ones(4)]).T).T[:, :3], v[:, 3:5] * 32, image, False))
         return out
     return out

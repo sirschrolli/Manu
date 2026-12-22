@@ -3,11 +3,12 @@ eigenes Wesen, weil Werfen und Schießen in Bedrock nur die Kennung kennt. Was e
 
 Flug: Das Spiel dreht ein Geschoss nicht von selbst; der Knochen „body“ tut es wie beim Pfeil von Minecraft mit [-Neigung, -Gier, 0], und die Spitze
 zeigt in der Datei nach -z. Java rechnet dort mit vorn = +x, oben = +y, rechts = +z (FLIGHT) oder in Weltachsen (WORLD)."""
+import json
 import math
 
 import numpy as np
 
-from . import armor, attach, rig
+from . import attach, rig
 from .common import MOD
 from .entity_looks import CUTOUT, GLOWING, Pictures
 from .itemmodel import ItemModels
@@ -193,8 +194,9 @@ class Shots:
         picture = self.pictures.glowing(name, textures + "ventor.png", textures + "ventor_glow.png")
         size = self.pictures.load(textures + "ventor.png").size
         geometry, _ = rig.geometry("x", parts, size)
-        # Modell (Datei, y = 24 - y) -> Java-Bildpunkte -> Flug: Zinken voran, mittig auf der Bahn
-        lay = self.still(WORLD @ turn("x", -90) @ scaled(-1.1, -1.1, 1.1) @ move(0, -10.6 / 16, 0) @ scaled(1 / 16) @ move(0, 24, 0) @ np.diag([1.0, -1, 1, 1]), [0, 0, 0])
+        # Modell (Datei, y = 24 - y) -> Java-Bildpunkte -> Flug. Zinken voran und mittig auf der Bahn, wie es der Java-Zeichner beschreibt – gerechnet
+        # fliegt er dort verkehrt herum (die Zinken liegen im Modell bei -y; er dreht um -90 statt 90 Grad und schiebt in die falsche Richtung)
+        lay = self.still(WORLD @ turn("x", 90) @ scaled(-1.1, -1.1, 1.1) @ move(0, 10.7 / 16, 0) @ scaled(1 / 16) @ move(0, 24, 0) @ np.diag([1.0, -1, 1, 1]), [0, 0, 0])
         bones = [{"name": "body", "pivot": [0, 0, 0]}, {"name": "way", "parent": "body", "pivot": [0, 0, 0]}, {"name": "lay", "parent": "way", "pivot": [0, 0, 0]}]
         for b in geometry["minecraft:geometry"][0]["bones"]:
             bones.append({**b, "name": "t_" + b["name"], "parent": "t_" + b["parent"] if "parent" in b else "lay"})
@@ -217,8 +219,9 @@ class Shots:
         self.entity(name, {"on_hit": {"remove_on_hit": {}}, "power": .5, "gravity": .05, "angle_offset": -20.0, "hit_sound": "random.glass"}, .25,
                     {"look": {"type": "int", "range": [0, len(pictures) - 1], "default": 0, "client_sync": True}})
         self.board(name, .5, {f"look{i}": path for i, path in enumerate(pictures.values())})
-        self.ctx.write("bp", "scripts/data/shots.js", "// Erzeugt von tools/kaw/shots.py. Reihenfolge der Bilder von kingdomsatwar:thrown_potion (Eigenschaft kingdomsatwar:look).\nexport const POTIONS = "
-                       + repr(list(pictures)).replace("'", '"') + ";\n")
+        damage = {f"{MOD}:{k}": v[1] for k, v in THROWN.items()} | {f"{MOD}:ice_chunk": 4, f"{MOD}:gladiator_net": 2, f"{MOD}:storm_trident": 9}
+        self.ctx.write("bp", "scripts/data/shots.js", "// Erzeugt von tools/kaw/shots.py.\n/** Reihenfolge der Bilder von kingdomsatwar:thrown_potion (Eigenschaft kingdomsatwar:look). */\nexport const POTIONS = "
+                       + json.dumps(list(pictures)) + ";\n/** Schaden eigener Geschosse vor der Rüstung (bei Pfeilen hängt er am Tempo). */\nexport const DAMAGE = " + json.dumps(damage) + ";\n")
 
     def finish(self) -> None:
         self.controllers["controller.render.kaw.shot"] = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}

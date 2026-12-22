@@ -10,6 +10,15 @@ export const alive = entity => {
 
 export const health = entity => entity.getComponent("minecraft:health");
 
+/** Wer hinter einem Schaden steckt. Unsere eigenen Geschosse nennen sich selbst als Angreifer – gemeint ist, wer sie geworfen hat. */
+export function culprit(source) {
+  const attacker = source.damagingEntity, shot = source.damagingProjectile;
+  if (!attacker?.isValid) return undefined;
+  if (!shot?.isValid || shot.id !== attacker.id) return attacker;
+  const owner = shot.getComponent("minecraft:projectile")?.owner;
+  return owner?.isValid ? owner : undefined;
+}
+
 /** Kommt der Schaden, der gerade gerechnet wird, von einem Script (Fähigkeit, Talent) und nicht vom Hieb des Spiels? Siehe `hit.scripted`. */
 let scripted = 0;
 export const isScripted = () => scripted > 0;

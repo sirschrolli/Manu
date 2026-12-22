@@ -58,6 +58,7 @@
 //   downed             player                       liegt er am Boden?                                          Gruppe
 //   waiting            player                       steht er noch im Warteraum oder sieht das Intro?            Gruppe
 import { world } from "@minecraft/server";
+import { culprit } from "./combat.js";
 import { guard, report } from "./time.js";
 
 const listeners = new Map();
@@ -100,7 +101,7 @@ export function ask(name, data = {}, fallback) {
 
 // Was das Spiel selbst meldet, einmal für alle übersetzt
 world.afterEvents.entityDie.subscribe(guard("enemy_killed", event => {
-  const killer = event.damageSource.damagingEntity;
+  const killer = culprit(event.damageSource);
   if (killer?.isValid && killer.typeId === "minecraft:player" && event.deadEntity.isValid) {
     const weapon = killer.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
     emit("enemy_killed", { player: killer, entity: event.deadEntity, id: event.deadEntity.typeId, weapon, cause: event.damageSource.cause });

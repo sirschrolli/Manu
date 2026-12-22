@@ -7,7 +7,9 @@
 //          scripted (kam über `hurt` in core/combat.js: eine Fähigkeit oder ein Talent, kein Hieb des Spielers) }.
 // Reihenfolge: kleine Zahl zuerst. 0–99 Zuschläge des Angreifers, 100–199 Schutz des Ziels, 200–299 Obergrenzen, Unverwundbarkeit, Trefferfenster.
 import { system, world } from "@minecraft/server";
-import { isScripted } from "./combat.js";
+import { DAMAGE } from "../data/shots.js";
+import { armorLets, armorPoints } from "./armor.js";
+import { alive, culprit, hurt, isScripted } from "./combat.js";
 import { report } from "./time.js";
 
 const before = [];
@@ -27,7 +29,7 @@ export function afterDamage(name, fn) {
 
 function hitOf(event) {
   const source = event.damageSource;
-  const attacker = source.damagingEntity?.isValid ? source.damagingEntity : undefined;
+  const attacker = culprit(source);
   let weapon;
   return {
     target: event.hurtEntity,
@@ -46,8 +48,28 @@ function hitOf(event) {
   };
 }
 
+/**
+ * Eigene Geschosse gelten dem Spiel selbst als Angreifer: Es gäbe keine Erfahrung, keine Beute für den Spieler und keinen Zorn auf ihn. Darum trifft
+ * ihr Schaden erst im nächsten Tick, dann aber im Namen dessen, der sie geworfen hat.
+ */
+function inHisName(event) {
+  const { damagingEntity: shot, damagingProjectile: projectile } = event.damageSource, target = event.hurtEntity;
+  if (!shot?.isValid || !projectile?.isValid || shot.id !== projectile.id) return false;
+  const owner = projectile.getComponent("minecraft:projectile")?.owner;
+  if (!owner?.isValid || owner.typeId !== "minecraft:player") return false;
+  event.cancel = true;
+  if (owner.id === target.id) return true;
+  const raw = DAMAGE[projectile.typeId] ?? event.damage / armorLets(armorPoints(target));
+  system.run(() => {
+    if (!alive(target) || !owner.isValid) return;
+    if (projectile.isValid) target.applyDamage(raw, { damagingEntity: owner, damagingProjectile: projectile });
+    else hurt(target, raw, owner);
+  });
+  return true;
+}
+
 world.beforeEvents.entityHurt.subscribe(event => {
-  if (!before.length || !event.hurtEntity?.isValid) return;
+  if (!event.hurtEntity?.isValid || inHisName(event) || !before.length) return;
   const hit = hitOf(event);
   hit.scripted = isScripted();
   for (const { name, fn } of before) {

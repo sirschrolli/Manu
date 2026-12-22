@@ -19,6 +19,7 @@ FACES3D = ("tool:sword", "tool:axe", "tool:pickaxe", "tool:shovel", "tool:hoe", 
 RIGHT, LEFT = "right", "left"
 SPOTS = {"first": ("c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "first_off": ("c.is_first_person && c.item_slot == 'off_hand'", LEFT),
          "third": ("!c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "third_off": ("!c.is_first_person && c.item_slot == 'off_hand'", LEFT)}
+RAISED = ("javelin", "frost_spear", "storm_trident")        # holt man zum Wurf aus wie einen Dreizack
 SPEARS = {"glut_spear", "tide_spear", "star_lance", "world_spear"}        # tragen in Java das Merkmal minecraft:spears (Arm vorgestreckt)
 
 
@@ -116,7 +117,7 @@ class Equipment:
             self.bow(name, d)
         elif art == "crossbow":
             self.crossbow(name, d)
-        elif name == "javelin":
+        elif name in RAISED:
             self.thrown(name, model, d)
         self.ctx.write("rp", f"attachables/{name}.json", {"format_version": FORMAT, "minecraft:attachable": {"description": d}})
         self.done.append(name)
@@ -185,7 +186,7 @@ class Equipment:
         self.replace(d, "first", "variable.loaded", "first_loaded", self.holds.add(loaded, f"{name}_loaded.first"))
 
     def thrown(self, name: str, model: dict, d: dict) -> None:
-        """Der Wurfspeer: ausgeholt wie ein Dreizack."""
+        """Wurfspeer, Frostspeer, Sturmdreizack: ausgeholt wie ein Dreizack."""
         d["scripts"]["pre_animation"] = [
             "variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : -1.0;",
             "variable.power = math.clamp(variable.held / 10.0, 0.0, 1.0);"]

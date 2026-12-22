@@ -266,7 +266,7 @@ class Items:
             values[m["type"].split(":")[1]] = round(m["amount"], 3)
         out["minecraft:wearable"] = {"slot": SLOTS[slot][0], "protection": int(values.pop("armor", 0))}
         rest = {k: v for k, v in values.items() if v}
-        entry = {"slot": slot, "set": worn.get("asset_id", "").split(":")[-1] or name, **rest}
+        entry = {"slot": slot, "set": worn.get("asset_id", "").split(":")[-1] or name, "armor": out["minecraft:wearable"]["protection"], **rest}
         if "glider" in c:
             entry["glider"] = True
         self.gear.setdefault(name, {}).update(entry)
