@@ -1,0 +1,62 @@
+name: Aussprache der Erzählerzeilen prüfen (vorübergehend)
+# Hört sich alle Aufnahmen eines Laufs von zeilen.yml Laut für Laut an (labor/aussprache.py). Auftrag: labor/aussprache.json (lauf, teile).
+# Ergebnis: Artefakte aussprache-0 … (JSON je Teil).
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'labor/aussprache.json' ]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aussprache
+  cancel-in-progress: false
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      teile: ${{ steps.lesen.outputs.teile }}
+      lauf: ${{ steps.lesen.outputs.lauf }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lesen
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          a = json.load(open("labor/aussprache.json"))
+          print(f"teile={json.dumps(list(range(a['teile'])))}"); print(f"lauf={a['lauf']}")
+          EOF
+  hoeren:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ${{ fromJSON(needs.plan.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: auftrag }
+      - uses: actions/checkout@v7
+        with: { path: mod, ref: phase-1-grundprojekt, sparse-checkout: tools/audio }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ needs.plan.outputs.lauf }}
+          github-token: ${{ github.token }}
+          name: zeilenroh-${{ matrix.teil }}
+          path: roh
+      - name: Hören
+        run: |
+          sudo apt-get install -y -q espeak-ng ffmpeg > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
+          pip install -q transformers huggingface_hub hf_xet phonemizer librosa soundfile 2>&1 | tail -1
+          set -o pipefail
+          python auftrag/labor/aussprache.py roh mod out/aussprache-${{ matrix.teil }}.json 2>&1 | grep -v "it/s\]\|Warning\|warn" | tail -200
+      - uses: actions/upload-artifact@v7
+        with: { name: "aussprache-${{ matrix.teil }}", path: out, retention-days: 14, if-no-files-found: error }
