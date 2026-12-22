@@ -35,7 +35,7 @@ const WHEN = {
   aquatic: ({ target }) => is(target, "W"),
   airborne: ({ attacker, melee }) => melee && !attacker.isOnGround && !attacker.isClimbing && !attacker.isInWater && attacker.getVelocity().y < -0.02,
   behind: ({ attacker, target }) => behind(attacker, target),
-  first_strike: ({ target }) => full(target),
+  first_strike: ({ target, health: before }) => before >= (health(target)?.effectiveMax ?? Infinity) - 1e-3,
   full_health: ({ attacker }) => full(attacker),
   outnumbered: ({ attacker }) => crowd(attacker),
   burning: ({ target }) => !!target.getComponent("minecraft:onfire"),

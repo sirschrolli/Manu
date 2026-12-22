@@ -46,6 +46,9 @@ export function killXp(entity) {
   return Math.min(LEVEL.MAX_KILL, Math.round(Math.max(1, most * (1 + HARD.ENEMY_HEALTH) * LEVEL.KILL_SHARE) * (is(entity, "B") ? 2 : 1)));
 }
 
+/** Schleudert ein Wesen mit dieser Geschwindigkeit (Blöcke je Tick, wie in Java): Waagerecht gibt das Spiel nur vier Zehntel weiter (gemessen). */
+export const fling = (entity, dir, speed, lift) => alive(entity) && entity.applyKnockback({ x: (dir.x * speed) / 0.4, z: (dir.z * speed) / 0.4 }, lift);
+
 /** Gegen wen eine Kraft gehen darf: Feinde und wer gerade mit dem Helden kämpft – nie Spieler, nie die Eigenen. */
 const fights = new Map();       // Spieler -> Map(Wesen -> bis Tick)
 export function fighting(player, entity, now) {

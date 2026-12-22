@@ -1,0 +1,63 @@
+// Was dem Helden die Natur gibt, still und nebenbei: Wachstum (Druide), Selbstheilung, Wurzelkraft, Nachtauge, Kind des Meeres, Rudelführer.
+import { world } from "@minecraft/server";
+import { alive, heal, health } from "../core/combat.js";
+import { isNight, underSky } from "../core/sky.js";
+import { setStats } from "../core/stats.js";
+import { every, guard } from "../core/time.js";
+import { CROWN, PER } from "../data/hero.js";
+import { belongs } from "./foes.js";
+import { cloud } from "./light.js";
+import { growOne, natural } from "./plants.js";
+import { has, rank } from "./state.js";
+
+const SEA_LEVEL = 63;
+const hurtNow = player => health(player).currentValue < health(player).effectiveMax - 0.01;
+const wet = block => !!block && (block.typeId === "minecraft:water" || block.isWaterlogged);
+
+/** Pflanzen ringsum wachsen: `times` · 4 Stellen, wie ein Zufallstick – etwa jede dritte rückt eine Stufe vor. */
+export function grow(player, times) {
+  const { dimension, location: at } = player;
+  let grown = 0;
+  for (let i = 0; i < times * 4; i++) {
+    const block = dimension.getBlock({ x: at.x + Math.floor(Math.random() * 9) - 4, y: at.y + Math.floor(Math.random() * 3) - 1, z: at.z + Math.floor(Math.random() * 9) - 4 });
+    if (block && !block.isAir && Math.random() < 0.35 && growOne(block)) grown++;
+  }
+  return grown;
+}
+
+/** Nachtsicht, immer nur ein Stück weit; danach verklingt sie von selbst (und eine, die von woanders kommt, bleibt unberührt). */
+function sight(player) {
+  const now = player.getEffect("night_vision");
+  if (!now || now.duration < 240) player.addEffect("night_vision", 320, { showParticles: false });
+}
+
+function second(player) {
+  const sea = has(player, "sea_child"), under = player.isInWater && wet(player.dimension.getBlock(player.getHeadLocation()));
+  if (has(player, "starsight") && (isNight(player) || player.location.y < SEA_LEVEL && !underSky(player)) || sea && under) sight(player);
+  if (sea && player.isInWater) player.addEffect("water_breathing", 300, { showParticles: false });
+  setStats(player, "meer", sea && player.isInWater ? { swim: 0.8 } : undefined);
+}
+
+let turn = 0;
+every(20, () => {
+  turn++;
+  for (const player of world.getAllPlayers()) {
+    if (!alive(player)) continue;
+    guard("Natur", second)(player);
+    const mending = turn % 5 === 0 ? rank(player, "mending_flesh") : 0;
+    if (mending && hurtNow(player)) heal(player, PER.MENDING_HEAL * mending);
+    if (turn % 2) continue;
+    const roots = has(player, "root_power"), growth = PER.GROWTH_TICKS * rank(player, "growth") + (roots ? 3 : 0);
+    if (growth) grow(player, growth);
+    if (roots && turn % 4 === 0 && hurtNow(player) && natural(player.getBlockStandingOn())) {
+      heal(player, CROWN.ROOT_HEAL);
+      cloud(player.dimension, "happy_villager", player.location, 4, { x: 0.4, y: 0.1, z: 0.4 });
+    }
+    if (has(player, "pack_leader")) {
+      for (const pet of player.dimension.getEntities({ location: player.location, maxDistance: 24, excludeTypes: ["minecraft:item", "minecraft:xp_orb", "minecraft:player"] })) {
+        const h = health(pet);
+        if (h && h.currentValue < h.effectiveMax && belongs(pet, player)) heal(pet, CROWN.PACK_HEAL);
+      }
+    }
+  }
+}, "Natur");

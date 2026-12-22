@@ -5,6 +5,7 @@
 //   hudLine(player, "backofen")                         nimmt sie wieder weg
 //   emit("hud_line", { player, source, content, order })   dasselbe, ohne diese Datei zu kennen
 import { HudElement, HudVisibility, system, world } from "@minecraft/server";
+import { armorOf } from "../core/attributes.js";
 import { on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { mana, maxMana } from "../core/mana.js";
@@ -60,8 +61,8 @@ const MANA_NODES = ["mana_strike", "mana_shield", "rune_guard", "arcane_blade", 
 export function body(player) {
   const health = player.getComponent("minecraft:health");
   const max = Math.max(2, (20 + stat(player, "health")) * (1 + stat(player, "health_share")));
-  const worn = player.getComponent("minecraft:equippable")?.totalArmor ?? 0;
-  return { now: (health.currentValue / Math.max(1, health.effectiveMax)) * max, max, armor: worn * (1 + stat(player, "armor_share")) + stat(player, "armor") };
+  const { armor, toughness } = armorOf(player);
+  return { now: (health.currentValue / Math.max(1, health.effectiveMax)) * max, max, armor, toughness };
 }
 
 /** Schicht und Füllung: 27 Punkte sind Schicht 1 mit 7. */

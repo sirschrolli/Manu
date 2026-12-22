@@ -15,8 +15,8 @@
 // Rüstung rechnet Bedrock seit 1.26 wie Java, samt Härte (gemessen); darum lässt sich genau ausrechnen, was mehr davon ausmacht.
 import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, system, world } from "@minecraft/server";
 import { ask } from "./bus.js";
-import { alive, healFactor } from "./combat.js";
-import { afterDamage, onDamage, quietly } from "./damage.js";
+import { alive, healFactor, hurt } from "./combat.js";
+import { afterDamage, onDamage } from "./damage.js";
 import { addLuck } from "./effects.js";
 import { belongs } from "./owner.js";
 import { setStats, stat } from "./stats.js";
@@ -89,8 +89,8 @@ afterDamage("Standfest", ({ target, attacker, cause }) => {
     target.applyImpulse({ x: -dir.x * along, y: v.y > 0 ? -v.y * share : 0, z: -dir.z * along });
   }, "Standfest");
 });
-afterDamage("Stoß", ({ target, attacker, melee, quiet }) => {
-  if (quiet || !melee || !isPlayer(attacker)) return;
+afterDamage("Stoß", ({ target, attacker, melee, scripted }) => {
+  if (scripted || !melee || !isPlayer(attacker)) return;
   const more = stat(attacker, "push");
   if (more <= 0) return;
   const away = norm({ ...sub(target.location, attacker.location), y: 0 });
@@ -99,18 +99,18 @@ afterDamage("Stoß", ({ target, attacker, melee, quiet }) => {
 afterDamage("Dornen", ({ target, attacker, melee, amount, quiet }) => {
   if (quiet || !melee || !isPlayer(target) || attacker.id === target.id || !alive(attacker)) return;
   const share = stat(target, "thorns");
-  if (share > 0) quietly(() => attacker.applyDamage(Math.max(1, amount * share), { cause: Cause.thorns, damagingEntity: target }));
+  if (share > 0) hurt(attacker, Math.max(1, amount * share), target, Cause.thorns, { quiet: true });
 });
 
 /** Darf ein Rundschlag dieses Wesen treffen? Nie Spieler, nie die Eigenen, keine Rüstungsständer. */
 const near = (player, entity) => alive(entity) && !isPlayer(entity) && entity.getComponent("minecraft:health") && entity.typeId !== "minecraft:armor_stand" && !belongs(entity, player);
 afterDamage("Rundschlag", hit => {
-  const { attacker: player, target, melee, amount, quiet } = hit;
-  if (quiet || !melee || !isPlayer(player)) return;
+  const { attacker: player, target, melee, amount, scripted } = hit;
+  if (scripted || !melee || !isPlayer(player)) return;
   const share = stat(player, "sweep");
   if (share <= 0 || player.isSprinting || !player.isOnGround || !hit.weapon?.hasTag("minecraft:is_sword")) return;
   const others = player.dimension.getEntities({ location: target.location, maxDistance: 1.8 }).filter(e => e.id !== target.id && near(player, e));
-  for (const other of others.slice(0, 6)) quietly(() => other.applyDamage(1 + share * amount, { cause: Cause.entityAttack, damagingEntity: player }));
+  for (const other of others.slice(0, 6)) hurt(other, 1 + share * amount, player, Cause.entityAttack, { quiet: true });
 });
 
 // ------------------------------------------------------------------------------------------------ Reichweite

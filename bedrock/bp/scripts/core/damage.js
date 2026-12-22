@@ -4,12 +4,19 @@
 //   afterDamage("dornen", hit => { … });
 //
 // `hit`: { target, attacker, projectile, cause, amount, cancel, weapon (Gegenstand in der Haupthand des Angreifers), melee, now (Tick),
-//          scripted (kam über `hurt` in core/combat.js: eine Fähigkeit oder ein Talent, kein Hieb des Spielers) }.
+//          scripted (kam über `hurt` in core/combat.js: eine Fähigkeit oder ein Talent, kein Hieb des Spielers),
+//          quiet (über `hurt(…, { quiet: true })`: ein Funke, ein Dorn, ein Rundschlag – der löst selbst nichts mehr aus) }.
+// `hit.health`: das Leben des Ziels VOR dem Treffer. Nie selbst nachsehen: In `onDamage` hat das Spiel den Schaden dort schon abgezogen (bei hundert
+// Leben und zehn Schaden steht da neunzig, bei tödlichem sogar weniger als null). Tödlich ist ein Treffer also mit `hit.amount >= hit.health`.
 // Reihenfolge: kleine Zahl zuerst. 0–99 Zuschläge des Angreifers, 100–199 Schutz des Ziels, 200–299 Obergrenzen, Unverwundbarkeit, Trefferfenster.
 import { system, world } from "@minecraft/server";
+<<<<<<< HEAD
 import { DAMAGE } from "../data/shots.js";
 import { armorLets, armorPoints } from "./armor.js";
 import { alive, culprit, hurt, isScripted } from "./combat.js";
+=======
+import { isQuiet, isScripted } from "./combat.js";
+>>>>>>> agent/be-held
 import { report } from "./time.js";
 
 const before = [];
@@ -40,7 +47,12 @@ function hitOf(event) {
     cancel: false,
     melee: source.cause === "entityAttack" && !!attacker,
     scripted: false,
+    quiet: false,
     now: system.currentTick,
+    get health() {
+      const life = event.hurtEntity.getComponent("minecraft:health");
+      return life ? life.currentValue + event.damage : 0;
+    },
     get weapon() {
       weapon ??= attacker?.getComponent("minecraft:equippable")?.getEquipment("Mainhand") ?? null;
       return weapon ?? undefined;
@@ -72,6 +84,7 @@ world.beforeEvents.entityHurt.subscribe(event => {
   if (!event.hurtEntity?.isValid || inHisName(event) || !before.length) return;
   const hit = hitOf(event);
   hit.scripted = isScripted();
+  hit.quiet = isQuiet();
   for (const { name, fn } of before) {
     try {
       fn(hit);
@@ -86,23 +99,24 @@ world.beforeEvents.entityHurt.subscribe(event => {
   // Nur Geändertes zurückschreiben: Kurz nach einem Treffer zählt nur, was darüber hinausgeht, und wer da den Wert auch nur bestätigt, verliert ihn ganz
   const amount = Math.max(0, hit.amount);
   if (amount !== event.damage) event.damage = amount;
-  if (hit.scripted) marks.push({ key: markOf(event), tick: hit.now });
+  if (hit.scripted) marks.push({ key: markOf(event), tick: hit.now, quiet: hit.quiet });
 });
 
-function wasScripted(event) {
-  if (!marks.length) return false;
+/** Der Vermerk zu diesem Treffer, wenn ihn ein Script austeilte. */
+function scriptMark(event) {
+  if (!marks.length) return undefined;
   marks = marks.filter(mark => mark.tick >= system.currentTick - 2);
   const key = markOf(event), i = marks.findIndex(mark => mark.key === key);
-  if (i >= 0) marks.splice(i, 1);
-  return i >= 0;
+  return i >= 0 ? marks.splice(i, 1)[0] : undefined;
 }
 
 world.afterEvents.entityHurt.subscribe(event => {
   if (!event.hurtEntity?.isValid) return;
-  const scripted = wasScripted(event);
+  const mark = scriptMark(event);
   if (!after.length) return;
   const hit = hitOf(event);
-  hit.scripted = scripted;
+  hit.scripted = !!mark;
+  hit.quiet = !!mark?.quiet;
   for (const { name, fn } of after) {
     try {
       fn(hit);

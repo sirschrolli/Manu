@@ -1,5 +1,5 @@
 // Der Held: Stufe, Erfahrung, Name über dem Kopf und die Heldenleiste.
-import { EnchantmentType, ItemStack, system, world } from "@minecraft/server";
+import { ItemStack } from "@minecraft/server";
 import { ask, emit, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { mana, maxMana, setMana, spendMana } from "../core/mana.js";
@@ -9,18 +9,10 @@ import { award, oreXp, setXp } from "../hero/level.js";
 import { killXp } from "../hero/foes.js";
 import { hudLine } from "../hero/hud.js";
 import { hero, levelFor, levelOf, total } from "../hero/state.js";
+import { dummy, enchanted, hold, life, slay } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
 
 const text = value => JSON.stringify(value ?? "");
-export const enchanted = (id, enchantment, level) => {
-  const stack = new ItemStack(id);
-  stack.getComponent("minecraft:enchantable").addEnchantment({ type: new EnchantmentType(enchantment), level });
-  return stack;
-};
-export const slay = (victim, killer) => victim.applyDamage(5000, { cause: "entityAttack", damagingEntity: killer });
-/** Gibt einem Wesen etwas in die Hand. */
-export const hold = (player, stack) => player.getComponent("minecraft:inventory").container.setItem(player.selectedSlotIndex, stack);
-
 probe("Held: Stufe", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player();
   const xp = () => hero(me).xp;
@@ -42,7 +34,7 @@ probe("Held: Stufe", async ({ ok, equal, player, dimension, at, wait }) => {
   // Siege
   const spot = { x: at.x + 3.5, y: at.y, z: at.z + 3.5 };
   for (const id of ["minecraft:zombie", "minecraft:wither_skeleton", "kingdomsatwar:cave_troll"]) {
-    const foe = dimension.spawnEntity(id, spot);
+    const foe = dummy(dimension, id, spot);
     await wait(1);
     const wanted = killXp(foe);
     ok(wanted > 0, `${id} bringt nichts`);
@@ -54,7 +46,7 @@ probe("Held: Stufe", async ({ ok, equal, player, dimension, at, wait }) => {
   // Gefährten: ein Viertel
   const wolf = dimension.spawnEntity("minecraft:wolf", spot);
   wolf.getComponent("minecraft:tameable").tame(me);
-  const prey = dimension.spawnEntity("minecraft:zombie", spot);
+  const prey = dummy(dimension, "minecraft:zombie", spot);
   await wait(2);
   await gained("Wolf besiegt Zombie", Math.max(1, Math.round(killXp(prey) / 4)), () => slay(prey, wolf));
   wolf.remove();
@@ -66,11 +58,12 @@ probe("Held: Stufe", async ({ ok, equal, player, dimension, at, wait }) => {
   const ore = { x: at.x + 1, y: at.y, z: at.z + 2 };
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { facingLocation: { x: ore.x + 0.5, y: ore.y + 0.5, z: ore.z + 0.5 } });
   dimension.setBlockType(ore, "minecraft:diamond_ore");
+  await wait(5);
   await gained("Diamanterz abgebaut", oreXp("minecraft:diamond_ore", pick), async () => {
     await act("breakBlock", ore);
     for (let i = 0; i < 60 && dimension.getBlock(ore).typeId !== "minecraft:air"; i++) await wait(2);
   });
-  equal(dimension.getBlock(ore).typeId, "minecraft:air", "Erz ist weg");
+  equal(dimension.getBlock(ore).typeId, "minecraft:air", `Erz ist weg (Leben ${life(me)}, steht bei ${JSON.stringify(me.location)}, Hand ${me.getComponent("minecraft:equippable").getEquipment("Mainhand")?.typeId})`);
   // Entdeckung, Fortschritt, fremde Erfahrung
   hero(me).biomes = ["anderswo"];
   await gained("neues Biom", 20, () => wait(45));

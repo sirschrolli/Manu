@@ -4,7 +4,18 @@
 //   emit("hero_xp", { player, amount, reason })                 Heldenerfahrung geben (Zuschläge und Feier macht der Held)
 //   emit("hud_line", { player, source, content, order })        eine Zeile über der Schnellleiste; ohne `content` verschwindet sie
 //   on("level_up", ({ player, level, before }) => …)            Aufstieg;  on("talent_learned", ({ player, id, points }) => …)
-//   ask("hero_level", { player }, 0), ask("kill_xp", { entity }, 0)
+//   ask("hero_level", { player }, 0), ask("kill_xp", { entity }, 0), ask("weapon_damage", { player, stack }, 1)
 //   stat(player, "haggle") …                                    was die Knoten bringen, siehe powers.js (dort steht die ganze Liste)
+import "../core/attributes.js";
 import "./level.js";
 import "./hud.js";
+import "./powers.js";
+import "./strikes.js";
+import "./nature.js";
+import "./table.js";
+import "./craft.js";
+import "./abilities.js";
+import "./aura.js";
+import "./learn.js";
+import "./menu_window.js";
+import "./commands.js";

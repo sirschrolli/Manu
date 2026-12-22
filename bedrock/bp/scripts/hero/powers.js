@@ -61,16 +61,20 @@ export function sheetOf(data) {
     heal: PER.HEALING_POWER_BONUS * r("healing_power") + small(data, "heal"),
     // Bewegung
     speed: talentValue(data, "agility") / 100 + small(data, "speed"),
-    jump: (PER.LEAP_JUMP / 0.1) * r("leap"),
+    // Bedrock springt nur in ganzen Stufen: ab fünf Punkten eine; dafür macht jeder Punkt auch das Landen leichter
+    jump: r("leap") >= 5 ? 1 : 0,
+    safe_fall: 0.2 * r("leap"),
     sneak: (PER.STALKER_SNEAK / 0.3) * r("stalker"),
-    step: PER.SURE_FOOT_STEP * r("sure_foot"),
+    // eine halbe Stufe höher gibt es hier nicht: Der erste Punkt steigt auf ganze Blöcke, jeder lässt ihn auf Seelensand und Honig leichter laufen
+    step: r("sure_foot") ? 0.5 : 0,
+    surefoot: 0.1 * r("sure_foot"),
     swim: PER.SWIMMER_SPEED * r("swimmer"),
     oxygen: PER.SEAFARER_OXYGEN * r("seafarer"),
     // Abbauen
     mining: PER.STONEBREAKER_SPEED * r("stonebreaker") + small(data, "mining"),
     efficiency: PER.TOOLCRAFT_EFFICIENCY * r("toolcraft"),
     submerged: PER.DIVER_SPEED * r("diver"),
-    build: PER.BUILDER_RANGE * r("builder"),
+    build: 0.3 * r("builder"),                                                    // die Hand baut nicht weiter, aber sie hebt von weiter her auf
     // Mana, Glück, Erfahrung
     mana: talentValue(data, "arcana") + PER.HERO_SPIRIT_MANA * r("hero_spirit") + small(data, "mana"),
     mana_regen: LEVEL.REGEN_PER_ARCANA * counted(arcana) + PER.CLARITY_REGEN * r("clarity") + PER.HERO_SPIRIT_REGEN * r("hero_spirit") + small(data, "mana_regen"),

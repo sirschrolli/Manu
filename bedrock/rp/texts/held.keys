@@ -17,3 +17,4 @@ message.kingdomsatwar.scarab_amulet.*
 message.kingdomsatwar.mirror_ring.*
 direction.kingdomsatwar.*
 biome.kingdomsatwar.*
+kaw.command.hero.status = commands.kingdomsatwar.hero.status

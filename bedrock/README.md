@@ -70,6 +70,10 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 Spieler: `probe("thema", async ({ ok, equal, player, wait }) => { const { me, act } = await player(); … })` – Beispiel `tests/core.js`, was er
 kann, steht in `tools/spieler/scripts/main.js`. Fenster beantwortet man mit `answers(me, ["Text des Knopfs", …])`. Gemessen auf 1.26.71: Der
 Schaden in `core/damage.js` ist schon nach der Rüstung gerechnet; das Lauftempo setzt das Spiel bei jedem Losrennen zurück (darum `core/stats.js`).
+**Falle:** Im Ereignis vor dem Schaden (`onDamage`) hat das Spiel ihn vom Leben des Ziels schon abgezogen. Wer dort „wäre das tödlich?“, „unter einem
+Drittel?“ oder „volles Leben?“ wissen will, nimmt `hit.health` (das Leben vor dem Treffer; tödlich ist `hit.amount >= hit.health`). `applyKnockback` gibt
+waagerecht nur das 0,4-Fache weiter. Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
+`minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab).
 
 ## Wesen
 

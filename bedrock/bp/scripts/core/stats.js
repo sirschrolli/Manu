@@ -83,7 +83,7 @@ function apply(player) {
       if (more > 0) heal(player, more, { plain: true });                  // ein neues Herz kommt gefüllt
     });
   }
-  keep(player, "haste", Math.floor(stat(player, "mining") / 0.2 + 1e-6) - 1);
+  keep(player, "haste", Math.floor(stat(player, "mining") / 0.2 + 0.5 + 1e-6) - 1);         // die Hälfte einer Stufe zählt ganz
   keep(player, "jump_boost", Math.floor(stat(player, "jump") + 0.6 + 1e-6) - 1);             // ab 0,4 zählt die Stufe ganz
 }
 
