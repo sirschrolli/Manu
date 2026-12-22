@@ -1038,24 +1038,14 @@ public final class MageTowerBuilder {
 
     private void sanctum() {
         int y = SANCTUM;
-        // Ritualkreis im Boden: Hexagramm in einem Ring, in der Mitte ein Lichtstein unter dem Magier
-        double[][] star = new double[6][];
-        for (int k = 0; k < 6; k++) {
-            double a = Math.toRadians(30 + k * 60);
-            star[k] = new double[] {Math.cos(a) * STAR, Math.sin(a) * STAR};
-        }
+        // Ritualkreis im Boden: eine Blüte mit sechs Blättern in einem Ring, in der Mitte ein Lichtstein unter dem Magier
         for (int x = -8; x <= 8; x++) {
             for (int z = -8; z <= 8; z++) {
                 double d = dist(x, z);
                 if (d > R_HALL || isHole(x, y, z) || isTopStep(x, y, z)) {
                     continue;
                 }
-                boolean line = false;
-                for (int k = 0; k < 6; k++) {
-                    double[] from = star[k];
-                    double[] to = star[(k + 2) % 6];
-                    line |= segmentDistance(x, z, from[0], from[1], to[0], to[1]) < 0.5;
-                }
+                boolean line = MageArenaBuilder.blossom(x, z, 4.0, 1.1, 2.3);
                 BlockState state;
                 if (d <= 0.5) {
                     state = lit(this.p.glow());
@@ -1069,10 +1059,11 @@ public final class MageTowerBuilder {
                 this.set(x, y, z, state);
             }
         }
-        // Lichtpunkte an den Spitzen des Sterns
-        for (double[] point : star) {
-            int x = (int) Math.round(point[0]);
-            int z = (int) Math.round(point[1]);
+        // Lichtpunkte vor den sechs Blütenblättern
+        for (int k = 0; k < 6; k++) {
+            double a = Math.toRadians(30 + k * 60);
+            int x = (int) Math.round(Math.cos(a) * STAR);
+            int z = (int) Math.round(Math.sin(a) * STAR);
             if (!isHole(x, y, z) && !isTopStep(x, y, z)) {
                 this.set(x, y, z, lit(this.p.glow()));
             }
@@ -1132,17 +1123,6 @@ public final class MageTowerBuilder {
             }
             this.set(x, top - chain - 1, z, this.hanging(this.p.lantern()));
         }
-    }
-
-    /** Abstand eines Feldes (Mitte) von einer Strecke. */
-    static double segmentDistance(double px, double pz, double ax, double az, double bx, double bz) {
-        double dx = bx - ax;
-        double dz = bz - az;
-        double t = ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz);
-        t = Math.max(0.0, Math.min(1.0, t));
-        double qx = ax + dx * t - px;
-        double qz = az + dz * t - pz;
-        return Math.sqrt(qx * qx + qz * qz);
     }
 
     /** Steht in dieser Lage des Dachs ein Block (Außenhaut oder Traufe)? */

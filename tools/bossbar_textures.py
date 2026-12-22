@@ -4383,7 +4383,7 @@ def mini_portrait(element: str) -> Image.Image:
 def deco_tomb(img: Image.Image, pal: dict) -> None:
     """
     Die Herren des Sandgrabs (3.3.3): kleine Pyramiden mit goldenen Spitzen auf dem Rahmen, dazwischen Zeichen in Lapis, unter der
-    Leiste ein Band aus Gold und Lapis, am Ende ein goldenes Anch.
+    Leiste ein Band aus Gold und Lapis, am Ende eine goldene Sonnenscheibe.
     """
     px = img.load()
     m0, m1, m2 = c(pal, "m0"), c(pal, "m1"), c(pal, "m2")
@@ -4413,21 +4413,19 @@ def deco_tomb(img: Image.Image, pal: dict) -> None:
         col = gold if (x // 4) % 2 == 0 else lapis
         put(px, img, x, bottom + 1, col)
         put(px, img, x, bottom + 2, mix(col, m0, 0.45))
-    # das Anch: Schlaufe, Querbalken, Stab
-    ex, ey = BAR_X + BAR_W + 5, BAR_Y + BAR_H // 2 + 1
-    for dy in range(1, 11):
-        put(px, img, ex, ey + dy - 1, gold)
-        put(px, img, ex + 1, ey + dy - 1, gold_dark)
-    for dx in range(-3, 5):
-        put(px, img, ex + dx, ey - 1, gold if dx <= 0 else gold_dark)
-        put(px, img, ex + dx, ey, mix(gold_dark, OUTLINE, 0.3))
-    for dx in range(-3, 5):
-        for dy in range(-9, -1):
-            u = (dx - 0.5) / 2.4
-            v = (dy + 5.0) / 3.6
-            r = u * u + v * v
-            if 0.55 < r < 1.35:
-                put(px, img, ex + dx, ey + dy, gold if dx <= 0 else gold_dark)
+    # die Sonnenscheibe: ein Ring aus Gold, ein heller Kern, acht kurze Strahlen
+    ex, ey = BAR_X + BAR_W + 5, BAR_Y + BAR_H // 2
+    for dy in range(-5, 7):
+        for dx in range(-5, 7):
+            d = ((dx - 0.5) ** 2 + (dy - 0.5) ** 2) ** 0.5
+            if d < 1.9:
+                put(px, img, ex + dx, ey + dy, mix(gold, (255, 250, 214, 255), 0.7))
+            elif d < 3.0:
+                put(px, img, ex + dx, ey + dy, gold)
+            elif d < 3.9:
+                put(px, img, ex + dx, ey + dy, gold_dark if dx + dy > 1 else mix(gold, gold_dark, 0.5))
+    for dx, dy in ((0, -6), (1, -6), (0, 7), (1, 7), (-6, 0), (-6, 1), (-4, -4), (5, -4), (-4, 5), (5, 5)):
+        put(px, img, ex + dx, ey + dy, gold)
 
 
 def deco_dungeon_master(img: Image.Image, pal: dict) -> None:

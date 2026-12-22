@@ -1305,7 +1305,7 @@ public final class CastleGenerator {
 
     /**
      * Die Kapelle: ein hohes Schiff mit Strebepfeilern und bunten Fenstern, ein Chor mit Rosette und Altar, vorn der
-     * Turm mit offener Stube, Laterne und schlankem Helm mit Kreuz; innen Bänke, ein roter Läufer, Kerzen, Lesepult
+     * Turm mit offener Stube, Laterne und schlankem Helm; innen Bänke, ein roter Läufer, Kerzen, Lesepult
      * und Kronleuchter.
      */
     private void chapel(int cx, int cz, Rotation rot) {
@@ -1556,7 +1556,7 @@ public final class CastleGenerator {
         this.taken.add(BoundingBox.fromCorners(a, b));
     }
 
-    /** Ein schlanker Turmhelm über einem Turm mit Halbmesser {@code base}: Traufe, Stufen aus Ziegeln, oben ein Kreuz. */
+    /** Ein schlanker Turmhelm über einem Turm mit Halbmesser {@code base}: Traufe, Stufen aus Ziegeln, oben eine Laterne auf schlankem Mast. */
     private void spire(int cx, int cz, int y, int base) {
         for (int dz = -base - 1; dz <= base + 1; dz++) {
             for (int dx = -base - 1; dx <= base + 1; dx++) {
@@ -1591,9 +1591,7 @@ public final class CastleGenerator {
         layer += 3;
         this.put(cx, layer, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
         this.put(cx, layer + 1, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
-        this.put(cx, layer + 2, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
-        this.put(cx - 1, layer + 1, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
-        this.put(cx + 1, layer + 1, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
+        this.put(cx, layer + 2, cz, Blocks.LANTERN.defaultBlockState());
     }
 
     /**

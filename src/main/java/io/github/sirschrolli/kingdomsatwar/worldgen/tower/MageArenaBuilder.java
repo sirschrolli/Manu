@@ -148,15 +148,6 @@ public final class MageArenaBuilder {
         return (Math.floorMod(h >> 12, 1000)) / 1000.0;
     }
 
-    private static double segmentDistance(double px, double pz, double ax, double az, double bx, double bz) {
-        double dx = bx - ax;
-        double dz = bz - az;
-        double t = Mth.clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz), 0.0, 1.0);
-        double cx = ax + t * dx - px;
-        double cz = az + t * dz - pz;
-        return Math.sqrt(cx * cx + cz * cz);
-    }
-
     // =====================================================================================
     // Teile
     // =====================================================================================
@@ -176,23 +167,25 @@ public final class MageArenaBuilder {
         }
     }
 
+    /**
+     * Das Ritualzeichen im Boden: eine Blüte mit sechs Blättern um einen inneren Ring. {@code petals} ist der mittlere Halbmesser der
+     * Blätter, {@code swing} ihr Ausschlag, {@code ring} der Halbmesser des inneren Rings.
+     */
+    static boolean blossom(int x, int z, double petals, double swing, double ring) {
+        double d = Math.sqrt(x * x + z * z);
+        double edge = petals + swing * Math.cos(6.0 * (Math.atan2(z, x) - Math.toRadians(30)));
+        return Math.abs(d - edge) < 0.55 || Math.abs(d - ring) < 0.5;
+    }
+
     /** Der Boden: Ritualmuster wie im Sanktum, Ringe, glatter Rand. */
     private void platform() {
-        double[][] star = new double[6][];
-        for (int k = 0; k < 6; k++) {
-            double a = Math.toRadians(30 + k * 60);
-            star[k] = new double[] {Math.cos(a) * STAR, Math.sin(a) * STAR};
-        }
         for (int x = -RADIUS; x <= RADIUS; x++) {
             for (int z = -RADIUS; z <= RADIUS; z++) {
                 double d = dist(x, z);
                 if (d > RADIUS + 0.5) {
                     continue;
                 }
-                boolean line = false;
-                for (int k = 0; k < 6; k++) {
-                    line |= segmentDistance(x, z, star[k][0], star[k][1], star[(k + 2) % 6][0], star[(k + 2) % 6][1]) < 0.5;
-                }
+                boolean line = blossom(x, z, 7.2, 1.7, 3.9);
                 BlockState state;
                 if (d <= 0.5) {
                     state = lit(this.p.glow());
@@ -210,9 +203,10 @@ public final class MageArenaBuilder {
                 this.set(x, 0, z, state);
             }
         }
-        // Lichtpunkte an den Spitzen des Sterns und auf dem äußeren Ring
-        for (double[] point : star) {
-            this.set((int) Math.round(point[0]), 0, (int) Math.round(point[1]), lit(this.p.glow()));
+        // Lichtpunkte vor den sechs Blütenblättern und auf dem äußeren Ring
+        for (int k = 0; k < 6; k++) {
+            double a = Math.toRadians(30 + k * 60);
+            this.set((int) Math.round(Math.cos(a) * STAR), 0, (int) Math.round(Math.sin(a) * STAR), lit(this.p.glow()));
         }
         for (int k = 0; k < 12; k++) {
             double a = Math.toRadians(k * 30 + 15);
