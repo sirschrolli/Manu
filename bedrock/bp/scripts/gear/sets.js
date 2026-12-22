@@ -273,7 +273,7 @@ onDamage("Rüstungssätze", 105, hit => {
 onDamage("Zeitwächter", 296, hit => {
   if (!isPlayer(hit.target) || FATE.has(hit.cause) || !full(hit.target, "timewarden")) return;
   const player = hit.target;
-  if (hit.amount < player.getComponent("minecraft:health").currentValue || holdsTotem(player) || !rewindReady(player)) return;
+  if (hit.amount < hit.health || holdsTotem(player) || !rewindReady(player)) return;
   hit.cancel = true;
   guardFor(player, 60);
   player.setDynamicProperty(REWIND, gameTime() + REWIND_PAUSE);

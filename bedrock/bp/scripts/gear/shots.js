@@ -89,7 +89,9 @@ world.afterEvents.projectileHitEntity.subscribe(guard("Geschoss trifft", event =
   const key = event.projectile?.id, state = flying.get(key);
   if (!state) return;
   const entity = event.getEntityHit()?.entity;
-  const { options, player } = state;
+  const { options, player } = state, other = flying.get(entity?.id);
+  // Zwei unserer Geschosse stoßen zusammen: Das andere fliegt weiter wie zuvor
+  if (other && other.shot.isValid) other.shot.getComponent("minecraft:projectile").shoot(other.velocity);
   if (!entity?.isValid || !(options.canHit ? options.canHit(entity) : foe(player, entity))) {
     // ein Verbündeter: es fliegt dahinter weiter
     if (state.adopted || !player.isValid) return;

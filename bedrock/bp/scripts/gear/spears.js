@@ -61,10 +61,10 @@ gearItem("star_lance", {
     if (!player.isGliding && !player.isOnGround && player.getVelocity().y < -0.55) inflict(player, "slow_falling", 30);
   },
 });
-/** Ein kleiner Stern fällt schräg vom Himmel (StarfallEntity, klein): zwölf Blöcke in neun Ticks. */
+/** Ein kleiner Stern fällt schräg vom Himmel (StarfallEntity, klein): zwölf Blöcke in elf Ticks – früher zählte er nicht, das Ziel ist vom Hieb noch geschützt. */
 export function fallingStar(player, mark, damage) {
   const { dimension } = player, a = Math.random() * Math.PI * 2, from = { x: mark.x + Math.cos(a) * 2.2, y: mark.y + 12, z: mark.z + Math.sin(a) * 2.2 };
-  const ticks = 9;
+  const ticks = 11;
   const way = { x: mark.x - from.x, y: mark.y - from.y, z: mark.z - from.z }, long = Math.hypot(way.x, way.y, way.z), dir = { x: way.x / long, y: way.y / long, z: way.z / long };
   for (const [size, color] of [[1.5, 0x9fc8ff], [0.8, 0xffffff]]) sprayOf(dimension, "star", from, dir, { n: 1, speed: long / ticks * 20, spread: 0, size, ticks, drag: 0, color, glow: true });
   for (const [size, late] of [[1.8, 0], [1.3, 1], [0.9, 2]]) fx(dimension, "END_ROD", up(from, late * 0.5), 2, 0.12, 0, { to: up(mark, late * 0.4), ticks: ticks + late, size });

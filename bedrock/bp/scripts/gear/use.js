@@ -75,15 +75,17 @@ world.afterEvents.itemUse.subscribe(guard("Antippen", ({ source, itemStack }) =>
 const TALKS = /chest|barrel|shulker|door|gate|button|lever|table|furnace|smoker|anvil|enchant|brewing|beacon|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|bed$|bell|jukebox|noteblock|repeater|comparator|daylight|sign|cauldron|composter|pot$|campfire|anchor|crafter|bookshelf|frame|cake|dragon_egg/;
 const PLAIN = /stone|brick|plank|log$|wood$|leaves|slab|stairs|wall$|_ore|sand|dirt|grass|moss|tile|shale|block$|pillar|glass/;
 const talks = id => (id.startsWith("kingdomsatwar:") ? !PLAIN.test(id) || TALKS.test(id) : TALKS.test(id));
-world.afterEvents.playerInteractWithBlock.subscribe(guard("Antippen am Block", ({ player, itemStack, block, blockFace: face, isFirstEvent }) => {
-  const definition = definitionOf(itemStack);
-  if (!definition?.use && !definition?.on || isFirstEvent === false || !player.isSneaking && talks(block.typeId)) return;
-  if (!definition.on) return void later(1, () => use(player, itemStack), "Antippen am Block");
-  if (!alive(player) || spectator(player) || system.currentTick - (last.get(player.id) ?? -10) < 4 || cooling(player, itemStack) > 0) return;
-  const result = run(itemStack.typeId, "on", definition.on, context(player, itemStack), { block, face });
-  if (result === false) return void (definition.use && later(1, () => use(player, itemStack), "Antippen am Block"));
+// `playerInteractWithBlock` meldet nur Blöcke, die selbst etwas tun; dieses hier kommt bei jedem Block
+world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source: player, itemStack: stack, block, blockFace: face }) => {
+  const definition = definitionOf(stack);
+  if (!definition?.use && !definition?.on || !player.isSneaking && talks(block.typeId)) return;
+  const instead = () => definition.use && later(1, () => use(player, stack), "Antippen am Block");
+  if (!definition.on) return void instead();
+  if (!alive(player) || spectator(player) || system.currentTick - (last.get(player.id) ?? -10) < 4 || cooling(player, stack) > 0) return;
+  const result = run(stack.typeId, "on", definition.on, context(player, stack), { block, face });
+  if (result === false) return void instead();
   last.set(player.id, system.currentTick);
-  if (typeof result === "number") cool(player, itemStack, result);
+  if (typeof result === "number") cool(player, stack, result);
 }));
 
 // ------------------------------------------------------------------------------------------- Halten und loslassen

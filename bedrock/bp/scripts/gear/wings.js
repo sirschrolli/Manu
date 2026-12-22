@@ -122,7 +122,10 @@ function tick(player) {
   if (!alive(player)) return;
   const place_ = gear(player), stack = place_.getEquipment("Chest");
   if (turn % 20 === 0) restore(player);
-  const banned = level(player, "flight_ban") > 0, hidden = disguised(stack), name = short(hidden ?? stack?.typeId), kind = KINDS[name];
+  const banned = level(player, "flight_ban") > 0;
+  // Wer schon gleitet, tut es ohne Elytra noch einen Augenblick weiter: Der Bann zieht ihn herunter
+  if (banned && player.isGliding && turn % 2 === 0) player.applyImpulse({ x: 0, y: -0.35, z: 0 });
+  const hidden = disguised(stack), name = short(hidden ?? stack?.typeId), kind = KINDS[name];
   if (!kind) {
     if (stack?.typeId !== "minecraft:elytra") return;
     const marked = stack.getDynamicProperty(BANNED) !== undefined;

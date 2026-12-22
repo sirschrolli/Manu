@@ -253,7 +253,8 @@ gearItem("sea_witch_staff", {
       const wide = i ? 0.12 : 0, speed = 0.7 + i * 0.04;
       const dir = { x: look.x + (Math.random() - 0.5) * wide, y: look.y + (Math.random() - 0.5) * wide * 0.5, z: look.z + (Math.random() - 0.5) * wide };
       const long = Math.hypot(dir.x, dir.y, dir.z);
-      inkBolt(player, from, { x: dir.x / long, y: dir.y / long, z: dir.z / long }, speed, prey, 6 + 0.5 * sharp);
+      // kurz nacheinander: Gleichzeitig an einem Ort träfen sie einander
+      later(i * 2 + 1, () => player.isValid && inkBolt(player, from, { x: dir.x / long, y: dir.y / long, z: dir.z / long }, speed, prey, 6 + 0.5 * sharp), "Hexentinte");
     }
     snd(dimension, "kingdomsatwar:entity.sea_witch.ink", player.location, 1, 1.2);
     fx(dimension, "GLOW_SQUID_INK", from, 6, 0.2, 0.03);
@@ -346,8 +347,8 @@ gearItem("mystic_deck", {
     const look = player.getViewDirection(), yaw = Math.atan2(look.z, look.x), flat = Math.hypot(look.x, look.z), eye = eyes(player);
     for (let i = 0; i < n; i++) {
       const a = yaw + ((i / (n - 1) - 0.5) * 2 * spread * Math.PI) / 180;
-      const dir = { x: Math.cos(a) * flat, y: look.y, z: Math.sin(a) * flat };
-      card(player, { x: eye.x + dir.x * 0.6, y: eye.y - 0.15 + dir.y * 0.6, z: eye.z + dir.z * 0.6 }, dir, damage);
+      const dir = { x: Math.cos(a) * flat, y: look.y, z: Math.sin(a) * flat }, side = (i - (n - 1) / 2) * 0.5;
+      card(player, { x: eye.x + dir.x * 0.7 - Math.sin(yaw) * side, y: eye.y - 0.15 + dir.y * 0.7, z: eye.z + dir.z * 0.7 + Math.cos(yaw) * side }, dir, damage);
     }
     if (ace) {
       actionbar(player, "§e", t("item.kingdomsatwar.mystic_deck.ace"));

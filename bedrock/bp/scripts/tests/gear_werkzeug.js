@@ -1,0 +1,170 @@
+import { ItemStack, world } from "@minecraft/server";
+import { probe } from "./lib/probe.js";
+import { life, round, stage } from "./lib/fight.js";
+import { ask, on } from "../core/bus.js";
+import { give } from "../core/effects.js";
+import { boost, flightOf, wingsOf } from "../gear/wings.js";
+import { markCount } from "../gear/reveal.js";
+import { throwDie } from "../gear/things.js";
+const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
+const surveys = [];
+on("survey", e => surveys.push([e.min, e.max]));
+
+probe("gear_schwingen", async ({ ok, player, dimension, at, wait }) => {
+  const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
+  await s.reset();
+  const body = me.getComponent("minecraft:equippable"), chest = () => body.getEquipment("Chest");
+  for (const [name, faster] of [["fae_elytra", 0.5], ["star_wings", 0.9], ["creator_wings", 1], ["glitch_wings", 0], ["wyvernit_glider", 0]]) {
+    const stack = new ItemStack(`kingdomsatwar:${name}`);
+    stack.setDynamicProperty("kaw:probe", "bleibt");
+    const life0 = stack.getComponent("minecraft:durability");
+    if (life0) life0.damage = 5;
+    body.setEquipment("Chest", stack);
+    await wait(6);
+    const ground = chest()?.typeId;
+    me.teleport({ x: at.x - 10, y: at.y + 40, z: at.z - 14 }, { rotation: { x: 0, y: 0 } });
+    await wait(10);
+    const air = chest()?.typeId;
+    await act("glide", true);
+    await wait(20);
+    const gliding = me.isGliding, known = ask("wings", { player: me }, "?"), before = me.getVelocity(), from = { ...me.location };
+    const went = boost(me);
+    await wait(1);
+    const after = me.getVelocity(), jump = Math.hypot(me.location.x - from.x, me.location.y - from.y, me.location.z - from.z);
+    const gain = Math.hypot(after.x, after.y, after.z) - Math.hypot(before.x, before.y, before.z);
+    await wait(24);
+    const flown = flightOf(me);
+    await act("glide", false);
+    me.teleport(s.home);
+    await wait(12);
+    const back = chest(), wear = back?.getComponent("minecraft:durability");
+    say(name, "Boden", ground, "Luft", air, "gleitet", gliding, "heißt", known, "Schub", went, round(gain * 10) / 10, "Sprung", round(jump), "Flug", flown.glide, "zurück", back?.typeId, "Abnutzung", wear?.damage ?? "keine", back?.getDynamicProperty("kaw:probe"));
+    ok(ground === `kingdomsatwar:${name}` && air === "minecraft:elytra" && back?.typeId === `kingdomsatwar:${name}` && back.getDynamicProperty("kaw:probe") === "bleibt", `${name}: Tausch ${ground} -> ${air} -> ${back?.typeId}`);
+    ok(gliding && known === name, `${name}: gleitet ${gliding}, heißt ${known}`);
+    if (faster) ok(went && gain > faster * 0.6, `${name}: Schub ${round(gain * 10) / 10}`);
+    if (name === "glitch_wings") ok(went && jump > 5, `${name}: blinzelt ${round(jump)} Blöcke`);
+    if (name === "wyvernit_glider") ok(!went, `${name} hat keinen Antrieb`);
+    if (wear && name !== "creator_wings") ok(wear.damage > 5, `${name}: nutzt sich nicht ab`);
+  }
+  // Flugbann: Die Schwingen fallen aus, danach tragen sie wieder
+  body.setEquipment("Chest", new ItemStack("kingdomsatwar:fae_elytra"));
+  me.teleport({ x: at.x - 10, y: at.y + 60, z: at.z - 14 });
+  await wait(10);
+  await act("glide", true);
+  await wait(10);
+  const flew = me.isGliding;
+  give(me, "flight_ban", 60, 0, { quiet: true });
+  await wait(8);
+  const sink = me.getVelocity().y;
+  say("Flugbann: gleitet", me.isGliding, "sinkt", round(sink * 100) / 100, "trägt", chest()?.typeId);
+  ok(flew && sink < -0.3 && chest()?.typeId === "kingdomsatwar:fae_elytra", `Flugbann: sinkt ${sink}, trägt ${chest()?.typeId}`);
+  await wait(60);
+  say("nach dem Bann", chest()?.typeId, wingsOf(me), "Höhe", round(me.location.y - at.y));
+  body.setEquipment("Chest", new ItemStack("minecraft:elytra"));
+  me.teleport({ x: at.x - 10, y: at.y + 60, z: at.z - 14 });
+  await wait(4);
+  await act("glide", true);
+  await wait(8);
+  const plainFlew = me.isGliding;
+  give(me, "flight_ban", 40, 0, { quiet: true });
+  await wait(10);
+  const stopped = me.getVelocity().y < -0.3;
+  me.teleport(s.home);
+  await wait(50);
+  const elytra = chest(), whole = elytra?.getComponent("minecraft:durability");
+  ok(plainFlew && stopped && whole?.damage < 5, `Flugbann der Elytren: ${plainFlew} ${stopped} ${whole?.damage}`);
+  body.setEquipment("Chest", undefined);
+  await s.reset();
+}, { seconds: 120 });
+
+probe("gear_werkzeug", async ({ ok, player, dimension, at, wait }) => {
+  const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
+  await s.reset();
+  const block = (x, y, z) => dimension.getBlock({ x: at.x + x, y: at.y + y, z: at.z + z });
+  const items = () => dimension.getEntities({ type: "minecraft:item", location: s.home, maxDistance: 12 }).map(e => {
+    const { itemStack: i } = e.getComponent("minecraft:item");
+    return `${i.typeId.split(":")[1]}*${i.amount}`;
+  });
+  const mine = async (name, target, ticks) => {
+    await s.hold(name);
+    await s.face({ x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 });
+    await act("breakBlock", target, "South");
+    await wait(ticks);
+  };
+  // Bergmannshammer: drei mal drei Stein
+  dimension.runCommand(`fill ${at.x - 2} ${at.y} ${at.z + 3} ${at.x + 2} ${at.y + 3} ${at.z + 3} stone`);
+  await mine("miner_hammer", { x: at.x, y: at.y + 1, z: at.z + 3 }, 40);
+  let gone = 0;
+  for (let x = -1; x <= 1; x++) for (let y = 0; y <= 2; y++) if (block(x, y, 3)?.isAir) gone++;
+  say("Hammer", gone, "Blöcke,", items(), "Abnutzung", s.damageOf(), "außen", block(2, 1, 3)?.typeId);
+  ok(gone === 9 && block(2, 1, 3)?.typeId === "minecraft:stone", `Hammer: ${gone} Blöcke`);
+  dimension.runCommand(`fill ${at.x - 2} ${at.y} ${at.z + 3} ${at.x + 2} ${at.y + 3} ${at.z + 3} air`);
+  await s.reset();
+  // Adernbrecher: eine Ader aus sieben
+  for (const [x, y, z] of [[0, 1, 3], [0, 2, 3], [1, 2, 4], [1, 1, 4], [2, 1, 5], [-1, 1, 4], [0, 1, 4]]) dimension.setBlockType({ x: at.x + x, y: at.y + y, z: at.z + z }, "minecraft:iron_ore");
+  dimension.setBlockType({ x: at.x - 3, y: at.y + 1, z: at.z + 3 }, "minecraft:iron_ore");
+  await mine("vein_breaker", { x: at.x, y: at.y + 1, z: at.z + 3 }, 50);
+  say("Ader", items(), "Abnutzung", s.damageOf(), "fern", block(-3, 1, 3)?.typeId);
+  ok(block(2, 1, 5)?.isAir && block(1, 2, 4)?.isAir && block(-3, 1, 3)?.typeId === "minecraft:iron_ore", "Adernbrecher");
+  await s.reset();
+  // Glutspitzhacke: Eisenerz kommt als Barren
+  await mine("ember_pickaxe", { x: at.x - 3, y: at.y + 1, z: at.z + 3 }, 40);
+  say("Glut", items());
+  ok(items().some(i => i.startsWith("iron_ingot")), `Glutspitzhacke: ${items()}`);
+  await s.reset();
+  // Erzspürer
+  for (const [x, z] of [[4, 4], [-5, 2], [3, -6]]) dimension.setBlockType({ x: at.x + x, y: at.y - 1, z: at.z + z }, "minecraft:diamond_ore");
+  await s.hold("ore_seeker");
+  await act("use", 0);
+  await act("stopUse");
+  await wait(2);
+  ok(markCount(me) >= 3 && s.cooldown("ore_seeker") > 180, `Erzspürer: ${markCount(me)} Zeichen, Rest ${s.cooldown("ore_seeker")}`);
+  for (const [x, z] of [[4, 4], [-5, 2], [3, -6]]) dimension.setBlockType({ x: at.x + x, y: at.y - 1, z: at.z + z }, "minecraft:stone");
+  // Seelenklang
+  const husk = await s.dummy(8, 0, "minecraft:husk");
+  await s.hold("soul_chime");
+  const marks = markCount(me);
+  await act("use", 0);
+  await act("stopUse");
+  await wait(2);
+  ok(markCount(me) > marks && s.cooldown("soul_chime") > 580, `Seelenklang: ${markCount(me) - marks} neue Zeichen, Rest ${s.cooldown("soul_chime")}`);
+  husk.remove();
+  // Würfel
+  await wait(8);
+  await s.hold("master_die");
+  await act("use", 0);
+  await act("stopUse");
+  ok(s.cooldown("master_die") > 5900, `Würfel: Rest ${s.cooldown("master_die")}`);
+  await s.reset();
+  throwDie(me, 20);
+  await wait(2);
+  ok(me.getEffect("strength")?.amplifier === 1, "Zwanzig: Stärke II");
+  await s.reset();
+  throwDie(me, 1);
+  await wait(2);
+  ok(!!me.getEffect("weakness"), "Eins: Patzer");
+  await s.reset();
+  // Gezeitenhorn (ohne Bauwerke antwortet nur der Wind)
+  await s.hold("tide_horn");
+  await act("use", 0);
+  await act("stopUse");
+  ok(s.cooldown("tide_horn") > 40, `Horn: Rest ${s.cooldown("tide_horn")}`);
+  // Vermessungsstab: zwei Ecken, dann der Plan
+  const tap = async (x, z) => {
+    await act("lookAt", { x: at.x + x + 0.5, y: at.y, z: at.z + z + 0.5 });
+    await act("useOnBlock", 0, { x: at.x + x, y: at.y - 1, z: at.z + z }, "Up");
+    await wait(12);
+  };
+  await wait(8);
+  await s.hold("surveyors_rod");
+  await tap(1, 2);
+  await tap(-2, 3);
+  await act("sneak", true);
+  await wait(4);
+  await tap(0, 2);
+  say("Vermessen", surveys);
+  ok(surveys.length === 1 && surveys[0][1].x - surveys[0][0].x === 3 && surveys[0][1].z - surveys[0][0].z === 1, `Vermessungsstab: ${JSON.stringify(surveys)}`);
+  await s.reset();
+  ok(life(me) > 0);
+}, { seconds: 120 });
+world.afterEvents.playerLeave.subscribe(() => {});

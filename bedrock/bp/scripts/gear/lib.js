@@ -64,7 +64,7 @@ export function ally(player, entity) {
 
 /** Darf die Fähigkeit eines Spielers dieses Wesen treffen? */
 export function foe(player, entity) {
-  if (!entity?.isValid || entity.id === player.id || LIFELESS.includes(entity.typeId) || !entity.getComponent("minecraft:health") || !alive(entity)) return false;
+  if (!entity?.isValid || entity.id === player.id || LIFELESS.includes(entity.typeId) || !entity.getComponent("minecraft:health") || !alive(entity) || entity.hasComponent("minecraft:projectile")) return false;
   if (isPlayer(entity)) {
     const mode = entity.getGameMode();
     if (mode === GameMode.Creative || mode === GameMode.Spectator || !world.gameRules.pvp) return false;
