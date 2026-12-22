@@ -12,7 +12,8 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > **1.0 Beta 17.3 – Der eigene Server.** Gewünscht: „Ich würde gerne das Ganze als Server-Mod einmal haben.“ Es gibt jetzt ein fertiges
 > **Server-Paket**: entpacken, starten, Freunde einladen (siehe „Eigener Server“). Auf einem Server fragt niemand mehr, wie du spielen
 > willst – in einer frischen Welt treffen sich alle gleich im **Warteraum am Feuer** und starten gemeinsam. Der Warteraum gehört dem,
-> der zuerst da war; wer den Server verwaltet (`op`), übernimmt ihn. Alle **1348 Spieltests** bestanden.
+> der zuerst da war; wer den Server verwaltet (`op`), übernimmt ihn. Und ein Server wirft niemanden mehr wegen „Fliegens“ hinaus, den
+> die Mod selbst in der Luft hält: in einer Hebesäule, bei einem Zeitstopp oder im Warteraum. Alle **1349 Spieltests** bestanden.
 >
 > **1.0 Beta 17.2 – Der Weg zum Gezeitenschrein.** In den Gebeinen eines Seedrachen liegt die Seekarte zum **Gezeitenschrein**, unter
 > dessen Altar das **Herz des Meeres** wartet. Nur gab es an den Stränden fast keinen Schrein, und vier von fünf Truhen blieben ohne
