@@ -1,0 +1,18 @@
+{
+  "lauf": 1,
+  "teile": 18,
+  "sprachen": ["de", "en"],
+  "stimme": { "de": "default_ec650ef042ed1f14", "en": "default_3765f0d1140c05c0" },
+  "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8, "condition_values": { "speaking_rate": 13.0 } },
+  "regler": { "delivery.conversational": 2.0 },
+  "pausen": false,
+  "aufnahmen": [
+    { "regie": 0.5 },
+    { "regie": 0.5 },
+    { "regie": 0.3 },
+    { "regie": 0.3 },
+    { "regie": 0.0 }
+  ],
+  "namen": ["Nyxar", "Pyrrhon", "Glaciara", "Voltarion", "Verdantis", "Terragon", "Thalassa", "Umbrer", "Umbran", "Schrolli", "Ignatius", "Isolde", "Fulgor", "Sylvana", "Gorvan", "Marena", "Karkinos", "Malleus", "Ignara", "Asteria", "Phasmor", "Sordin", "Ventor", "Quetzara", "Noctua", "Miss Mystik", "Anni", "Manuel", "Minotaurus", "Malachor", "Morvan", "Grumbold", "Gorrak", "Schattenwelt", "Weltenfresser", "Feenreich", "Urmeer", "Nether"],
+  "zeilen": {}
+}

@@ -1,19 +1,14 @@
 """
 Sprachsynthese mit Piper und die Nachbearbeitung für Erzähler- und Soldatenstimmen.
 
-Die epische Erzählerstimme des Intros entsteht vorab (voice/chatterbox_final.py auf dem CI-Server:
-Chatterbox, Stimme nach den frei gespendeten Aufnahmen von Thorsten Müller) und wird hier mit
-epic_narrator_chain nachbearbeitet. Piper wird nur für die Soldaten gebraucht und erst dann geladen.
+Die Zeilen des Erzählers entstehen vorab (narrator/sprechen.py: ZONOS3-Mini) und werden hier mit natur_narrator_chain
+fertig gemacht. Piper wird nur für die Soldaten gebraucht und erst dann geladen.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from pathlib import Path
-
-import shutil
-import subprocess
-import tempfile
 
 import numpy as np
 
@@ -113,29 +108,6 @@ def narrator_chain(x: np.ndarray, sr: int, ir: np.ndarray, target_lufs: float = 
     return dsp.normalize(y, OUT_SR, target_lufs, ceiling_db=-1.7)
 
 
-# Epischer Erzähler: Wärme, weniger Schärfe, minimal langsamer, sanfte Kompression und Hall wie in
-# einer großen Burghalle (dieselbe Kette wie bei den Hörproben, die ausgewählt wurden).
-EPIC_SOX = ["gain", "-4", "highpass", "65", "lowpass", "12000", "bass", "+4", "110", "0.7q", "equalizer", "3200", "1.2q", "-1.5",
-            "tempo", "-s", "0.97", "compand", "0.02,0.25", "-70,-70,-45,-28,-15,-12,0,-6", "-3", "-90", "0.05",
-            "pad", "0.03", "1.6", "reverb", "42", "45", "100", "0", "22", "-5"]
-
-
-# Natürlicher Erzähler: für Stimmen, die schon ausdrucksstark und menschlich klingen (Qwen3-TTS) – kein
-# Zeitstrecken, nur etwas Wärme, sanfte Kompression und ein Hauch großer Halle, damit nichts künstlich wirkt.
-NATURAL_SOX = ["gain", "-3", "highpass", "50", "lowpass", "14000", "equalizer", "120", "1.0q", "+2",
-               "compand", "0.01,0.20", "-70,-70,-40,-30,-15,-14,0,-8", "-2", "-90", "0.05",
-               "pad", "0.03", "1.4", "reverb", "24", "45", "80", "0", "12", "-7"]
-
-# Studio-Erzähler (seit 1.0 Beta 17): für VoxCPM2, das schon mit 48 kHz klar und menschlich klingt. Nur das Nötigste wie bei
-# einer echten Sprachaufnahme: Rumpeln weg, ein wenig Wärme und Nähe, Zischlaute etwas zahmer, sanft verdichtet und ein kaum
-# hörbarer Raum. Die Höhen bleiben offen, damit Atem und Rauheit der Stimme erhalten bleiben.
-STUDIO_SOX = ["gain", "-3", "highpass", "45", "equalizer", "140", "0.9q", "+1.5", "equalizer", "350", "1.0q", "-1.0",
-              "equalizer", "6800", "2.0q", "-1.5", "compand", "0.008,0.18", "-70,-70,-45,-38,-24,-20,0,-8", "-1", "-90", "0.05",
-              "pad", "0.03", "1.2", "reverb", "14", "50", "60", "0", "10", "-9"]
-
-NARRATOR_CHAINS = {"epic": EPIC_SOX, "natural": NATURAL_SOX, "studio": STUDIO_SOX}
-
-
 _NATUR_RAUM: list | None = None
 _ATEM: list | None = None
 
@@ -210,23 +182,6 @@ def natur_narrator_chain(x: np.ndarray, sr: int, target_lufs: float = -16.0) -> 
     aus = dsp.fade(aus.astype(np.float32), OUT_SR, 0.0, 0.25)
     aus = aus * dsp.undb(target_lufs - dsp.lufs(aus, OUT_SR))
     return dsp.limiter(aus, OUT_SR, -1.2)
-
-
-def epic_narrator_chain(x: np.ndarray, sr: int, target_lufs: float = -16.0, style: str = "epic") -> np.ndarray:
-    """Nachbearbeitung der vorab erzeugten Erzählerzeilen (benötigt sox); style = "epic", "natural", "studio" oder "natur" (ohne sox)."""
-    if style == "natur":
-        return natur_narrator_chain(x, sr, target_lufs)
-    if shutil.which("sox") is None:
-        raise RuntimeError("Für die epische Erzählerstimme wird 'sox' benötigt (z. B. apt install sox).")
-    y = dsp.resample(x, sr, OUT_SR)
-    y = dsp.trim_silence(y, OUT_SR, -45, 0.04)
-    with tempfile.TemporaryDirectory() as tmp:
-        src, dst = Path(tmp) / "in.wav", Path(tmp) / "out.wav"
-        dsp.write_wav(y, OUT_SR, src)
-        subprocess.run(["sox", str(src), "-r", str(OUT_SR), "-c", "1", str(dst), *NARRATOR_CHAINS[style]], check=True)
-        y, _ = dsp.read_wav(dst)
-    y = dsp.fade(y, OUT_SR, 0.01, 0.4)
-    return dsp.normalize(y, OUT_SR, target_lufs, ceiling_db=-1.7)
 
 
 def soldier_chain(x: np.ndarray, sr: int, ir: np.ndarray, pitch: float = 0.0, target_lufs: float = -15.0) -> np.ndarray:

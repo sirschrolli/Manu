@@ -2,8 +2,8 @@
 """
 Erzeugt ALLE Audiodateien der Mod mit einem Befehl:
 
-  * Erzählerstimme für das Intro: entweder vorab erzeugte Zeilen (--narration-source, z. B. die Qwen3-TTS-Stimme
-    aus tools/audio/narrator) oder Piper (Deutsch: Thorsten, Englisch: LibriTTS-R 680)
+  * Erzählerstimme für das Intro: entweder vorab gesprochene Zeilen (--narration-source; die der Mod entstehen mit
+    tools/audio/narrator) oder als Ersatz Piper (Deutsch: Thorsten, Englisch: LibriTTS-R 680)
   * eigene Filmmusik für das Intro (intro_musik.py, gespielt vom Filmorchester)
   * Zeitplan des Intros (assets/kingdomsatwar/intro/intro.json)
   * Soldaten-Sprachzeilen (Deutsch/Englisch, je zwei Stimmfärbungen)
@@ -18,9 +18,7 @@ Optionen:
     --only narration,music,voices   nur einzelne Teile neu erzeugen (Standard: alles;
                                     "--only none" schreibt nur intro.json und sounds.json neu)
     --work /pfad                    Ordner für Zwischendateien (MIDI, Stems, Spektrogramme, Bericht)
-    --narration-source /pfad        vorab erzeugte Erzählerzeilen narration_raw_<de|en>_<01..09>.wav verwenden
-    --narration-style natural       dazu nur leichte Nachbearbeitung (für schon sehr natürliche Stimmen wie Qwen3-TTS;
-                                    Standard "epic": kräftigere Nachbearbeitung mit mehr Hall)
+    --narration-source /pfad        vorab gesprochene Erzählerzeilen narration_raw_<de|en>_<01..10>.wav verwenden
 
 Benötigt: pip install piper-tts tinysoundfont mido numpy scipy soundfile pyloudnorm librosa matplotlib
           (tinysoundfont ggf. mit --no-deps installieren) sowie ffmpeg mit libvorbis.
@@ -144,13 +142,13 @@ def build_narration(models: Path, work: Path, takes: int = 3) -> dict:
     return info
 
 
-def load_narration(source: Path, work: Path, style: str = "epic") -> dict:
-    """Vorab erzeugte Erzählerzeilen übernehmen und nachbearbeiten (style: "epic" oder "natural")."""
+def load_narration(source: Path, work: Path) -> dict:
+    """Vorab gesprochene Erzählerzeilen übernehmen (fast unbearbeitet, siehe tts.natur_narrator_chain)."""
     info = {}
     for lang in ("de", "en"):
         for i in range(1, len(NARRATION) + 1):
             raw, sr = dsp.read_wav(source / f"narration_raw_{lang}_{i:02d}.wav")
-            y = tts.epic_narrator_chain(raw, sr, target_lufs=-16.0, style=style)
+            y = tts.natur_narrator_chain(raw, sr, target_lufs=-16.0)
             path = SOUNDS / "intro" / f"narration_{lang}_{i:02d}.ogg"
             dsp.write_ogg(y, SR, path, quality=5)
             dsp.write_wav(y, SR, work / "narration" / f"narration_{lang}_{i:02d}.wav")
@@ -159,14 +157,14 @@ def load_narration(source: Path, work: Path, style: str = "epic") -> dict:
     return info
 
 
-def load_story(source: Path, work: Path, style: str = "natural", lines: list[dict] | None = None, quality: float = 5) -> dict:
+def load_story(source: Path, work: Path, lines: list[dict] | None = None, quality: float = 5) -> dict:
     """Die Zeilen des Erzählers zu den Kapiteln übernehmen und nachbearbeiten (wie die Intro-Zeilen); schreibt
     sounds/story/<id>_<de|en>.ogg und story/narration.json (Sprechdauer je Zeile, für die Titelkarten)."""
     durations = {}
     for line in STORY if lines is None else lines:
         for lang in ("de", "en"):
             raw, sr = dsp.read_wav(source / f"story_raw_{line['id']}_{lang}.wav")
-            y = tts.epic_narrator_chain(raw, sr, target_lufs=-16.0, style=style)
+            y = tts.natur_narrator_chain(raw, sr, target_lufs=-16.0)
             path = SOUNDS / "story" / f"{line['id']}_{lang}.ogg"
             dsp.write_ogg(y, SR, path, quality=quality)
             dsp.write_wav(y, SR, work / "story" / f"{line['id']}_{lang}.wav")
@@ -179,7 +177,7 @@ def load_story(source: Path, work: Path, style: str = "natural", lines: list[dic
 PAGE_PAUSE = 0.85    # Sekunden Stille zwischen zwei Absätzen einer vorgelesenen Seite
 
 
-def load_pages(source: Path, work: Path, style: str = "studio", quality: float = 4) -> None:
+def load_pages(source: Path, work: Path, quality: float = 4) -> None:
     """Die Seiten der Chronik: jeder Absatz einzeln gesprochen und bearbeitet, dann mit Pausen zu einer Aufnahme gefügt; schreibt
     sounds/story/page_<id>_<de|en>.ogg sowie Dauer und Beginn jedes Absatzes nach story/narration.json (das Buch hebt ihn hervor)."""
     durations, marks = {}, {}
@@ -189,7 +187,7 @@ def load_pages(source: Path, work: Path, style: str = "studio", quality: float =
             parts, starts, t = [], [], 0.0
             for n in range(1, len(page[lang]) + 1):
                 raw, sr = dsp.read_wav(source / f"story_raw_{name}_{n}_{lang}.wav")
-                y = tts.epic_narrator_chain(raw, sr, target_lufs=-16.0, style=style)
+                y = tts.natur_narrator_chain(raw, sr, target_lufs=-16.0)
                 parts.append((t, y))
                 starts.append(round(t, 3))
                 t += speech_length(y, SR) + PAGE_PAUSE
@@ -452,7 +450,6 @@ def main() -> None:
     ap.add_argument("--only", default="narration,music,voices")
     ap.add_argument("--work", default=os.environ.get("KAW_AUDIO_WORK", str(ROOT / "build" / "audio-work")))
     ap.add_argument("--narration-source", default=None)
-    ap.add_argument("--narration-style", default="epic", choices=["epic", "natural"])
     ap.add_argument("--spectrograms", action="store_true", help="Bilder der Spektren (braucht librosa und matplotlib)")
     args = ap.parse_args()
     if not args.models:
@@ -466,7 +463,7 @@ def main() -> None:
     if "narration" in parts or "music" in parts and not narr_cache.exists():
         print("Erzählerstimme ...")
         if args.narration_source:
-            narr = load_narration(Path(args.narration_source), work, args.narration_style)
+            narr = load_narration(Path(args.narration_source), work)
         else:
             narr = build_narration(models, work)
         json.dump({f"{k[0]}:{k[1]}": {"speech": v["speech"], "length": v["length"]} for k, v in narr.items()},
