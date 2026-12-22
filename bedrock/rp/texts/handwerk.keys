@@ -1,0 +1,6 @@
+# Aus der Java-Mod: Küche, Brauerei, Schmiede, Schneider, Glas, Fallen, Runen, Verzauberungen, Flüche, Lagerfeuer, Tränke
+kitchen.kingdomsatwar.*
+item.kingdomsatwar.recipe_card.*
+message.kingdomsatwar.recipe.*
+message.kingdomsatwar.tipsy.*
+effect.kingdomsatwar.*

@@ -1,0 +1,5 @@
+{
+  "kitchen_stove": { "minecraft:block": { "components": { "kingdomsatwar:station": { "name": "kitchen_stove" }, "kingdomsatwar:station_tick": { "name": "kitchen_stove" }, "minecraft:tick": { "interval_range": [200, 200], "looping": true } } } },
+  "bake_oven": { "minecraft:block": { "components": { "kingdomsatwar:station": { "name": "bake_oven" }, "kingdomsatwar:station_tick": { "name": "bake_oven" }, "minecraft:tick": { "interval_range": [200, 200], "looping": true } } } },
+  "cutting_board": { "minecraft:block": { "components": { "kingdomsatwar:station": { "name": "cutting_board" } } } }
+}

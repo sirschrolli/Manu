@@ -1,0 +1,32 @@
+# Minispiele: gemeinsam
+kaw.play.go=Los!
+kaw.play.stop=Aufhören
+kaw.play.stopped=Aufgehört – das kostet nichts.
+kaw.play.away=Du bist zu weit weggegangen.
+kaw.menu.back=Zurück
+# Küche
+kaw.cook.how.stir.1=Halte Stick oder Tasten dorthin, wo der Topf leuchtet.
+kaw.cook.how.stir.2=Das Leuchten wandert – und kehrt manchmal um.
+kaw.cook.how.heat.1=Springen halten: mehr Hitze. Loslassen: weniger.
+kaw.cook.how.heat.2=Bleib im grünen Feld!
+kaw.cook.how.flip.1=Die Bräune steigt. Tipp auf Springen, wenn sie
+kaw.cook.how.flip.2=im goldenen Feld steht – dreimal.
+kaw.cook.how.chop.1=Tipp auf Springen, wenn das Messer über der
+kaw.cook.how.chop.2=goldenen Marke steht. Danach: halten zum Würzen!
+kaw.cook.points=%s Punkte
+kaw.cook.now=Mit dem, was du dabeihast, geht das sofort (%s):
+kaw.cook.nothing=Für keines der bekannten Gerichte hast du alles dabei. Sieh nach, was hineinkommt:
+kaw.cook.world=%s: %s von %s Rezepten
+kaw.cook.hidden=%s Rezepte fehlen noch – Rezeptkarten gibt es beim Wirt, bei Händlern und in Truhen.
+kaw.cook.which_fish=Welcher Fisch?
+kaw.cook.other_fish=Fisch wählen
+kaw.card.hint=Benutzen: lernen – dann kann es hier jeder kochen
+kaw.dish.better=Wirkt %s so lange
+# Getränke
+kaw.brew.stars.1=Kaum genießbar
+kaw.brew.stars.2=Dünn
+kaw.brew.stars.3=Ordentlich
+kaw.brew.stars.4=Süffig
+kaw.brew.stars.5=Ein Meistertrunk
+effect.kingdomsatwar.luck=Glück
+effect.kingdomsatwar.glowing=Leuchten

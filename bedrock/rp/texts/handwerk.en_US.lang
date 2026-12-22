@@ -1,0 +1,32 @@
+# Minigames: shared
+kaw.play.go=Go!
+kaw.play.stop=Stop
+kaw.play.stopped=Stopped – that costs nothing.
+kaw.play.away=You walked too far away.
+kaw.menu.back=Back
+# Kitchen
+kaw.cook.how.stir.1=Hold the stick or keys towards the glowing part of the pot.
+kaw.cook.how.stir.2=The glow wanders – and sometimes turns back.
+kaw.cook.how.heat.1=Hold jump: more heat. Let go: less.
+kaw.cook.how.heat.2=Stay in the green field!
+kaw.cook.how.flip.1=It is browning. Tap jump when it reaches
+kaw.cook.how.flip.2=the golden field – three times.
+kaw.cook.how.chop.1=Tap jump when the knife is above the
+kaw.cook.how.chop.2=golden mark. Afterwards: hold to season!
+kaw.cook.points=%s points
+kaw.cook.now=You can cook this right away with what you carry (%s):
+kaw.cook.nothing=You do not carry everything for any dish you know. See what goes into them:
+kaw.cook.world=%s: %s of %s recipes
+kaw.cook.hidden=%s recipes still missing – recipe cards are sold by innkeepers and traders, or found in chests.
+kaw.cook.which_fish=Which fish?
+kaw.cook.other_fish=Choose the fish
+kaw.card.hint=Use: learn it – then everyone here can cook it
+kaw.dish.better=Lasts %s as long
+# Drinks
+kaw.brew.stars.1=Barely drinkable
+kaw.brew.stars.2=Thin
+kaw.brew.stars.3=Decent
+kaw.brew.stars.4=Fine
+kaw.brew.stars.5=A masterful brew
+effect.kingdomsatwar.luck=Luck
+effect.kingdomsatwar.glowing=Glowing
