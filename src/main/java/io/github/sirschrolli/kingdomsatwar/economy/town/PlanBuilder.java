@@ -669,9 +669,73 @@ final class PlanBuilder {
         return this.roofTops.getOrDefault(BlockPos.asLong(x, 0, z), Integer.MIN_VALUE);
     }
 
+    private @Nullable Paint paint;
+    private boolean mirrored;
+
+    /** Ein anderer Anstrich für den fertigen Plan (siehe {@link Paint}). */
+    PlanBuilder paint(Paint paint) {
+        this.paint = paint;
+        return this;
+    }
+
+    /** Spiegelt den fertigen Plan: Was links war, liegt rechts – samt Betten, Truhe, Arbeitsplatz und Eingang. */
+    PlanBuilder mirrored() {
+        this.mirrored = true;
+        return this;
+    }
+
+    private static BlockPos flip(BlockPos p) {
+        return new BlockPos(-p.getX(), p.getY(), p.getZ());
+    }
+
+    private static @Nullable BlockPos flipNullable(@Nullable BlockPos p) {
+        return p == null ? null : flip(p);
+    }
+
+    /** Ein Block im Spiegel (x wird −x). Treppen und Doppeltruhen von Hand: Dort tauschen auch links und rechts. */
+    private static BlockState flip(BlockState state) {
+        net.minecraft.world.level.block.Mirror mirror = net.minecraft.world.level.block.Mirror.FRONT_BACK;
+        if (state.getBlock() instanceof StairBlock) {
+            StairsShape shape = switch (state.getValue(StairBlock.SHAPE)) {
+                case INNER_LEFT -> StairsShape.INNER_RIGHT;
+                case INNER_RIGHT -> StairsShape.INNER_LEFT;
+                case OUTER_LEFT -> StairsShape.OUTER_RIGHT;
+                case OUTER_RIGHT -> StairsShape.OUTER_LEFT;
+                case STRAIGHT -> StairsShape.STRAIGHT;
+            };
+            return state.setValue(StairBlock.FACING, mirror.mirror(state.getValue(StairBlock.FACING))).setValue(StairBlock.SHAPE, shape);
+        }
+        if (state.getBlock() instanceof ChestBlock) {
+            return state.setValue(ChestBlock.FACING, mirror.mirror(state.getValue(ChestBlock.FACING)))
+                    .setValue(ChestBlock.TYPE, state.getValue(ChestBlock.TYPE).getOpposite());
+        }
+        return state.mirror(mirror);
+    }
+
+    private void applyMirror() {
+        Map<BlockPos, BlockState> flipped = new LinkedHashMap<>();
+        this.plan.forEach((pos, state) -> flipped.put(flip(pos), flip(state)));
+        this.plan.clear();
+        this.plan.putAll(flipped);
+        for (List<BlockPos> list : List.of(this.footprint, this.yard, this.beds, this.marks)) {
+            list.replaceAll(PlanBuilder::flip);
+        }
+        this.anchors.replaceAll((name, pos) -> flip(pos));
+        this.chest = flipNullable(this.chest);
+        this.work = flipNullable(this.work);
+        this.entrance = flip(this.entrance);
+    }
+
     Blueprint build() {
         if (!this.roofParts.isEmpty()) {
             this.roofs();
+        }
+        if (this.paint != null) {
+            this.plan.replaceAll((pos, state) -> this.paint.apply(state));
+            this.foundation = this.paint.apply(this.foundation);
+        }
+        if (this.mirrored) {
+            this.applyMirror();
         }
         this.yard.removeAll(this.footprint);
         // ein festgetretener Weg hält nicht unter einem festen Block (er würde zu Erde): dort liegt grobe Erde

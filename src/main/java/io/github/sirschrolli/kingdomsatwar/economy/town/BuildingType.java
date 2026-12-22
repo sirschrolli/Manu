@@ -183,10 +183,28 @@ public enum BuildingType implements StringRepresentable {
         return this.costsMaterials() ? this.blueprint(design).costs() : new int[Material.values().length];
     }
 
-    /** Die meisten Baustoffe, die einer der Entwürfe braucht (je Baustoff), für die Anzeige. */
+    /**
+     * Der erste Entwurf, den es heute noch neu zu bauen gibt (seit 1.0 Beta 17): Die Entwürfe davor sind die schlichten Häuser von früher.
+     * Sie bleiben für alles gültig, was schon steht oder als Bauplan im Gepäck liegt (siehe {@link Blueprints#retired}).
+     */
+    public int firstOffered() {
+        return Math.min(Blueprints.retired(this), this.designs() - 1);
+    }
+
+    /** Wie viele Entwürfe heute zur Wahl stehen. */
+    public int offered() {
+        return this.designs() - this.firstOffered();
+    }
+
+    /** Ein zufälliger Entwurf unter denen, die heute zur Wahl stehen (der Burgplan beginnt immer mit dem ersten Baustein). */
+    public int randomDesign(net.minecraft.util.RandomSource random) {
+        return this.castle() ? 0 : this.firstOffered() + random.nextInt(this.offered());
+    }
+
+    /** Die meisten Baustoffe, die einer der angebotenen Entwürfe braucht (je Baustoff), für die Anzeige. */
     public int[] maxCosts() {
         int[] max = new int[Material.values().length];
-        for (int d = 0; d < this.designs(); d++) {
+        for (int d = this.firstOffered(); d < this.designs(); d++) {
             int[] c = this.costs(d);
             for (int i = 0; i < max.length; i++) {
                 max[i] = Math.max(max[i], c[i]);
@@ -195,10 +213,10 @@ public enum BuildingType implements StringRepresentable {
         return max;
     }
 
-    /** Die wenigsten Baustoffe, die einer der Entwürfe braucht (je Baustoff). */
+    /** Die wenigsten Baustoffe, die einer der angebotenen Entwürfe braucht (je Baustoff). */
     public int[] minCosts() {
-        int[] min = this.costs(0);
-        for (int d = 1; d < this.designs(); d++) {
+        int[] min = this.costs(this.firstOffered());
+        for (int d = this.firstOffered() + 1; d < this.designs(); d++) {
             int[] c = this.costs(d);
             for (int i = 0; i < min.length; i++) {
                 min[i] = Math.min(min[i], c[i]);
@@ -207,10 +225,10 @@ public enum BuildingType implements StringRepresentable {
         return min;
     }
 
-    /** Größte Grundfläche (x, z) über alle Entwürfe. */
+    /** Größte Grundfläche (x, z) über alle angebotenen Entwürfe. */
     public int[] maxSize() {
         int[] size = new int[2];
-        for (int d = 0; d < this.designs(); d++) {
+        for (int d = this.firstOffered(); d < this.designs(); d++) {
             var b = this.blueprint(d).bounds();
             size[0] = Math.max(size[0], b.getXSpan());
             size[1] = Math.max(size[1], b.getZSpan());
@@ -218,7 +236,7 @@ public enum BuildingType implements StringRepresentable {
         return size;
     }
 
-    /** Wie viele Entwürfe es gibt; beim Nehmen eines Bauplans wird einer davon zufällig gewählt. */
+    /** Wie viele Entwürfe es gibt, die alten mitgezählt; beim Nehmen eines Bauplans wird einer der {@link #offered} zufällig gewählt. */
     public int designs() {
         return this.plans().length;
     }

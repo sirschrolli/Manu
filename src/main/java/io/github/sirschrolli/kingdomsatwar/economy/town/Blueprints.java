@@ -34,27 +34,33 @@ final class Blueprints {
     static Blueprint[] createAll(BuildingType type) {
         List<Consumer<PlanBuilder>> designs = switch (type) {
             case HOUSE -> List.of(Blueprints::house, HouseDesigns::cottage, HouseDesigns::gabledHouse, HouseDesigns::twoStoreyHouse,
-                    CountryHouses::oriel, CountryHouses::veranda, CountryHouses::balcony, CountryHouses::turret, CountryHouses::logCabin);
-            case FIELD -> List.of(Blueprints::field, WorkDesigns::kitchenGarden);
+                    CountryHouses::oriel, CountryHouses::veranda, CountryHouses::balcony, CountryHouses::turret, CountryHouses::logCabin,
+                    CountryHouses::orielOchre, CountryHouses::verandaWhite, CountryHouses::balconySlate, CountryHouses::turretBrick,
+                    CountryHouses::logCabinDark);
+            case FIELD -> List.of(Blueprints::field, WorkDesigns::kitchenGarden, CivicDesigns::vineyard, CivicDesigns::grainField);
             case LUMBER_HUT -> List.of(Blueprints::lumberHut, WorkDesigns::sawHut, CraftHouses::sawmillYard, CraftHouses::forester);
-            case STOREHOUSE -> List.of(Blueprints::storehouse, WorkDesigns::barn, CraftHouses::craneStore, CraftHouses::greatBarn);
+            case STOREHOUSE -> List.of(Blueprints::storehouse, WorkDesigns::barn, CraftHouses::craneStore, CraftHouses::greatBarn,
+                    CraftHouses::craneStoreSlate);
             case WELL -> List.of(Blueprints::well, WorkDesigns::drawWell, CraftHouses::villageWell, CraftHouses::fountain);
-            case SMITHY -> List.of(Blueprints::smithy, WorkDesigns::stoneForge, CraftHouses::forgeCourt, CraftHouses::armourer);
-            case MINE -> List.of(Blueprints::mine, WorkDesigns::headframeMine);
+            case SMITHY -> List.of(Blueprints::smithy, WorkDesigns::stoneForge, CraftHouses::forgeCourt, CraftHouses::armourer,
+                    CraftHouses::forgeCourtRed);
+            case MINE -> List.of(Blueprints::mine, WorkDesigns::headframeMine, CivicDesigns::rockAdit);
             case MARKET -> List.of(Blueprints::market, WorkDesigns::marketHall, CraftHouses::marketSquare, CraftHouses::arcadeHall);
-            case TAVERN -> List.of(Blueprints::tavern, HouseDesigns::coachingInn);
-            case TOWNHOUSE -> List.of(Blueprints::townhouse, HouseDesigns::stoneTownhouse, HouseDesigns::merchantHouse);
-            case BARRACKS -> List.of(Blueprints::barracks, WorkDesigns::guardTower);
-            case MAP_HOUSE -> List.of(Blueprints::mapHouse, WorkDesigns::observatory);
-            case THRONE_HALL -> List.of(Blueprints::throneHall);
+            case TAVERN -> List.of(Blueprints::tavern, HouseDesigns::coachingInn, StatelyHouses::vineTavern, StatelyHouses::vineTavernSlate);
+            case TOWNHOUSE -> List.of(Blueprints::townhouse, HouseDesigns::stoneTownhouse, HouseDesigns::merchantHouse, StatelyHouses::arcade,
+                    StatelyHouses::cornerTurret, StatelyHouses::tallHouse, StatelyHouses::arcadeSlate, StatelyHouses::cornerTurretRed,
+                    StatelyHouses::tallHouseBrown);
+            case BARRACKS -> List.of(Blueprints::barracks, WorkDesigns::guardTower, CivicDesigns::armoury, CivicDesigns::armouryRed);
+            case MAP_HOUSE -> List.of(Blueprints::mapHouse, WorkDesigns::observatory, CivicDesigns::starTower, CivicDesigns::starTowerBrick);
+            case THRONE_HALL -> List.of(Blueprints::throneHall, CivicDesigns::royalHall);
             case CASTLE -> List.of(CastleDesigns::squareTower, CastleDesigns::roundTower, CastleDesigns::wall, CastleDesigns::stairWall,
                     CastleDesigns::gatehouse);
             case HERB_GARDEN -> List.of(GardenDesigns::herbGarden);
             case ROSE_GARDEN -> List.of(GardenDesigns::roseGarden);
             case HEDGE_GARDEN -> List.of(GardenDesigns::hedgeGarden);
-            case JAIL -> List.of(JailDesigns::jail);
-            case INN -> List.of(InnDesigns::inn);
-            case GLASSWORKS -> List.of(WorkDesigns::glassworks);
+            case JAIL -> List.of(JailDesigns::jail, CivicDesigns::jailYard, CivicDesigns::jailYardBrown);
+            case INN -> List.of(InnDesigns::inn, CivicDesigns::galleryInn, CivicDesigns::galleryInnRed);
+            case GLASSWORKS -> List.of(WorkDesigns::glassworks, CivicDesigns::kilnHouse, CivicDesigns::kilnHouseSlate);
             case CUSTOM -> List.of(b -> {}); // eigene Pläne kommen aus dem Verzeichnis der Baupläne
         };
         Blueprint[] plans = new Blueprint[designs.size()];
@@ -64,6 +70,19 @@ final class Blueprints {
             plans[i] = b.build();
         }
         return plans;
+    }
+
+    /**
+     * Wie viele der ersten Entwürfe nicht mehr neu ausgegeben werden (seit 1.0 Beta 17): Die schlichten Häuser von einst haben schönere
+     * Nachfolger. Sie bleiben in der Liste stehen – unverändert und mit ihrer Nummer –, damit schon gebaute Häuser, laufende Baustellen und
+     * Baupläne im Gepäck weiter stimmen. Deshalb: neue Entwürfe immer hinten anhängen, alte nie ändern.
+     */
+    static int retired(BuildingType type) {
+        return switch (type) {
+            case HOUSE -> 4;
+            case LUMBER_HUT, STOREHOUSE, WELL, SMITHY, MINE, MARKET, TAVERN, TOWNHOUSE, BARRACKS, MAP_HOUSE, THRONE_HALL, JAIL, INN, GLASSWORKS -> 1;
+            default -> 0;
+        };
     }
 
     // =====================================================================================

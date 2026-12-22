@@ -323,6 +323,20 @@ final class CraftHouses {
         b.anchor("camera2", 1, 6, -3).anchor("look2", -2, 6, 3);
     }
 
+    /** Der Schmiedehof unter roten Ziegeln, spiegelverkehrt, das Haus dahinter ockerfarben verputzt. */
+    static void forgeCourtRed(PlanBuilder b) {
+        Paint.variant(CraftHouses::forgeCourt, true, new Paint().set(ModBlocks.DARK_SLATE_SHINGLES, ModBlocks.RED_ROOF_TILES)
+                .plaster(ModBlocks.CLAY_PLASTER).swap(Blocks.BED.gray(), Blocks.BED.red())).accept(b);
+    }
+
+    /** Derselbe Speicher, spiegelverkehrt: unten heller Kalkstein, oben Schiefer. */
+    static void craneStoreSlate(PlanBuilder b) {
+        Paint.variant(CraftHouses::craneStore, true, new Paint().set(ModBlocks.BROWN_ROOF_TILES, ModBlocks.DARK_SLATE_SHINGLES)
+                .swap(ModBlocks.ROUGH_FIELDSTONE.base().get(), ModBlocks.LIMESTONE_BRICKS.base().get())
+                .swap(Blocks.COBBLESTONE, ModBlocks.LIMESTONE_BRICKS.base().get()).swap(ModBlocks.MOSSY_WALL_STONES.base().get(), Blocks.CALCITE)
+                .swap(Blocks.STONE, ModBlocks.HEWN_SANDSTONE.base().get())).accept(b);
+    }
+
     /** Ein Handkarren entlang x: eine Ladefläche aus Platten auf zwei Rädern, vorn die Deichsel, darauf Heu und ein Fass. */
     static void cart(PlanBuilder b, int x, int y, int z) {
         for (int i = 0; i <= 2; i++) {
@@ -615,8 +629,7 @@ final class CraftHouses {
         bracketLantern(b, -4, 2, -3, Direction.NORTH, ModBlocks.STEEL_LANTERN.get());
         bracketLantern(b, 4, 2, -3, Direction.NORTH, ModBlocks.STEEL_LANTERN.get());
         // Esse an der linken Wand, Schornstein außen
-        Ornaments.breast(b, Direction.WEST, 1, -4, 0, 4, 5, Ornaments.DARK, ModBlocks.DARK_STONE_BRICKS.stairs().get());
-        Ornaments.chimney(b, -5, 1, 5, top + 1, Ornaments.DARK);
+        Ornaments.breast(b, Direction.WEST, 1, -4, 0, 4, top + 1, Ornaments.DARK, ModBlocks.DARK_STONE_BRICKS.stairs().get());
         for (int z = 0; z <= 2; z++) {
             b.set(-3, 3, z, PlanBuilder.stairs(Blocks.BRICK_STAIRS, Direction.WEST, Half.TOP));
         }

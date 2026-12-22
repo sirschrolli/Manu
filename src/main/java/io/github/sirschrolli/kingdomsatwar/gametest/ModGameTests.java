@@ -397,6 +397,7 @@ public final class ModGameTests {
         RiddleGameTests.init();       // die Rätsel-Schatzsuche (2.6.0)
         AuditGameTests.init();     // Bauprüfung aller Gebäude (Betten, Türen, Halt)
         PlanDumpGameTests.init();  // Werkzeug: Baupläne als Text für tools/plan_preview.py
+        TownDesignGameTests.init(); // alte Entwürfe der Siedlung unverändert, neue im Angebot (1.0 Beta 17)
         DragonAttackGameTests.init(); // die großen eigenen Angriffe der Drachen-Bosse
     }
 
@@ -511,6 +512,7 @@ public final class ModGameTests {
         RiddleGameTests.register(event, environment);
         AuditGameTests.register(event, environment);
         PlanDumpGameTests.register(event, environment);
+        TownDesignGameTests.register(event, environment);
         DragonAttackGameTests.register(event, environment);
         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg
         RaidGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("raids")));

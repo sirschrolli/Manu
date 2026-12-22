@@ -45,6 +45,48 @@ final class CountryHouses {
     }
 
     // =====================================================================================
+    // Dieselben Häuser in anderen Farben, spiegelverkehrt
+    // =====================================================================================
+
+    /** Das Erkerhaus mit ockerfarbenem Putz unter braunen Ziegeln. */
+    static void orielOchre(PlanBuilder b) {
+        Paint.variant(CountryHouses::oriel, true, new Paint().set(ModBlocks.RED_ROOF_TILES, ModBlocks.BROWN_ROOF_TILES).plaster(ModBlocks.CLAY_PLASTER)
+                .bricksToStone().swap(Blocks.BED.red(), Blocks.BED.orange()).swap(Blocks.CARPET.red(), Blocks.CARPET.orange())
+                .swap(Blocks.POPPY, Blocks.ORANGE_TULIP).swap(Blocks.CORNFLOWER, Blocks.DANDELION)
+                .swap(Blocks.POTTED_RED_TULIP, Blocks.POTTED_ORANGE_TULIP)).accept(b);
+    }
+
+    /** Die Kate mit Laube, weiß gekalkt, unter roten Ziegeln. */
+    static void verandaWhite(PlanBuilder b) {
+        Paint.variant(CountryHouses::veranda, true, new Paint().set(ModBlocks.WOODEN_SHINGLES, ModBlocks.RED_ROOF_TILES)
+                .set(ModBlocks.CLAY_PLASTER, ModBlocks.WHITE_PLASTER).swap(Blocks.BED.green(), Blocks.BED.blue())
+                .swap(Blocks.CARPET.green(), Blocks.CARPET.blue()).swap(Blocks.SPRUCE_LEAVES, Blocks.OAK_LEAVES)
+                .swap(Blocks.POTTED_DANDELION, Blocks.POTTED_CORNFLOWER)).accept(b);
+    }
+
+    /** Das Giebelhaus mit Balkon: unten heller Kalkstein, oben ein Schieferdach mit heller Kante und rote Läden. */
+    static void balconySlate(PlanBuilder b) {
+        Paint.variant(CountryHouses::balcony, true, new Paint().set(ModBlocks.BROWN_ROOF_TILES, ModBlocks.DARK_SLATE_SHINGLES).darkToSpruce()
+                .weatheredToLime().shutters().swap(Blocks.BED.blue(), Blocks.BED.red()).swap(Blocks.CARPET.lightBlue(), Blocks.CARPET.red())
+                .swap(Blocks.CORNFLOWER, Blocks.OXEYE_DAISY)).accept(b);
+    }
+
+    /** Das Haus mit Turm aus Ziegeln unter Schiefer, der Helm des Turms braun. */
+    static void turretBrick(PlanBuilder b) {
+        Paint.variant(CountryHouses::turret, true, new Paint().set(ModBlocks.RED_ROOF_TILES, ModBlocks.DARK_SLATE_SHINGLES)
+                .set(ModBlocks.DARK_SLATE_SHINGLES, ModBlocks.BROWN_ROOF_TILES).limeToBrick().shutters().swap(Blocks.BED.yellow(), Blocks.BED.green())
+                .swap(Blocks.CARPET.yellow(), Blocks.CARPET.green())).accept(b);
+    }
+
+    /** Das Blockhaus aus dunkler Eiche unter Schiefer. */
+    static void logCabinDark(PlanBuilder b) {
+        Paint.variant(CountryHouses::logCabin, true, new Paint().set(ModBlocks.WOODEN_SHINGLES, ModBlocks.DARK_SLATE_SHINGLES)
+                .swap(Blocks.SPRUCE_LOG, Blocks.DARK_OAK_LOG).swap(Blocks.STRIPPED_SPRUCE_LOG, Blocks.STRIPPED_OAK_LOG)
+                .swap(Blocks.SPRUCE_FENCE, Blocks.DARK_OAK_FENCE).swap(Blocks.SPRUCE_DOOR, Blocks.DARK_OAK_DOOR)
+                .swap(Blocks.BED.brown(), Blocks.BED.gray()).swap(Blocks.CARPET.brown(), Blocks.CARPET.gray())).accept(b);
+    }
+
+    // =====================================================================================
     // Fachwerkhaus mit Erker
     // =====================================================================================
 

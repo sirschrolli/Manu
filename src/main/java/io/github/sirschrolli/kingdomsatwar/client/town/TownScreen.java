@@ -2290,9 +2290,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 tip.add(name.copy().withStyle(ChatFormatting.GOLD).getVisualOrderText());
                 tip.addAll(this.font.split(Component.translatable(type.descriptionKey()).withStyle(ChatFormatting.GRAY), 210));
                 int[] size = type.maxSize();
-                if (type.designs() > 1) {
+                if (type.offered() > 1) {
                     tip.add(Component.translatable(type.castle() ? "gui.kingdomsatwar.town.build.castle_pieces" : "gui.kingdomsatwar.town.build.designs",
-                            type.designs()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
+                            type.offered()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.size_max", size[0], size[1]).withStyle(ChatFormatting.DARK_GRAY)
                             .getVisualOrderText());
                 } else {

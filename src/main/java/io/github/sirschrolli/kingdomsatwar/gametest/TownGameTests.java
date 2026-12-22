@@ -1552,11 +1552,11 @@ final class TownGameTests {
         helper.assertValueEqual(house.cost(Material.WOOD), BuildingType.HOUSE.maxCosts()[0], "Fenster: höchste Baukosten");
         helper.assertValueEqual(house.minCost(Material.WOOD), BuildingType.HOUSE.minCosts()[0], "Fenster: niedrigste Baukosten");
         helper.assertTrue(house.minCost(Material.STONE) < house.cost(Material.STONE), "Fenster: die Entwürfe kosten alle gleich viel Stein");
-        // jeder Entwurf kostet etwas anderes (sie unterscheiden sich wirklich)
+        // die Entwürfe unterscheiden sich wirklich (seit 1.0 Beta 17 verglichen nach ihren Blöcken: ein Haus in anderen Farben kostet gleich viel)
         for (BuildingType type : BuildingType.standard()) {
             for (int a = 0; a < type.designs(); a++) {
                 for (int b2 = a + 1; b2 < type.designs(); b2++) {
-                    helper.assertTrue(!java.util.Arrays.equals(type.blueprint(a).costs(), type.blueprint(b2).costs()),
+                    helper.assertTrue(!type.blueprint(a).blocks().equals(type.blueprint(b2).blocks()),
                             type.id() + ": Entwurf " + a + " und " + b2 + " sind gleich");
                 }
             }

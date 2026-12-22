@@ -66,7 +66,7 @@ public class BlueprintItem extends Item {
 
     /** Ein Bauplan mit zufällig gewähltem Entwurf (der Burgplan beginnt immer mit dem ersten Baustein). */
     public static ItemStack random(BuildingType type, RandomSource random) {
-        return of(type, type.castle() ? 0 : random.nextInt(type.designs()));
+        return of(type, type.randomDesign(random));
     }
 
     /** Ein Burgplan für eine Siedlung: mit ihrem Raster, damit schon die Vorschau einrastet. */
@@ -200,9 +200,9 @@ public class BlueprintItem extends Item {
                     if (town != null) {
                         stack.set(ModDataComponents.CASTLE_GRID.get(), io.github.sirschrolli.kingdomsatwar.economy.town.CastleGrid.stamp(town));
                     }
-                } else if (!stack.isEmpty() && carried == null && type.designs() > 1) {
+                } else if (!stack.isEmpty() && carried == null && type.offered() > 1) {
                     // der nächste Plan vom Stapel zeigt wieder einen zufälligen Entwurf
-                    stack.set(ModDataComponents.BUILD_DESIGN.get(), serverPlayer.getRandom().nextInt(type.designs()));
+                    stack.set(ModDataComponents.BUILD_DESIGN.get(), type.randomDesign(serverPlayer.getRandom()));
                 }
             } else {
                 serverPlayer.sendOverlayMessage(Component.translatable(result.key()).withStyle(ChatFormatting.RED));
@@ -261,9 +261,13 @@ public class BlueprintItem extends Item {
         }
         int design = design(stack);
         Blueprint blueprint = type.blueprint(design);
-        if (type.designs() > 1) {
+        if (design < type.firstOffered()) {
+            // ein Bauplan von früher: der Entwurf wird nicht mehr neu ausgegeben, gebaut wird er trotzdem
+            builder.accept(Component.translatable("item.kingdomsatwar.blueprint.design_old", Component.translatable(type.designKey(design)))
+                    .withStyle(ChatFormatting.GOLD));
+        } else if (type.offered() > 1) {
             builder.accept(Component.translatable(type.castle() ? "item.kingdomsatwar.blueprint.castle.design" : "item.kingdomsatwar.blueprint.design",
-                    Component.translatable(type.designKey(design)), design + 1, type.designs()).withStyle(ChatFormatting.GOLD));
+                    Component.translatable(type.designKey(design)), design + 1 - type.firstOffered(), type.offered()).withStyle(ChatFormatting.GOLD));
         }
         builder.accept(Component.translatable(type.descriptionKey()).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("item.kingdomsatwar.blueprint.price", Coins.format(type.price())).withStyle(ChatFormatting.GRAY));

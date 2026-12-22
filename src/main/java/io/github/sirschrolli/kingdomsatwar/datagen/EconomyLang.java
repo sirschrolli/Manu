@@ -126,59 +126,73 @@ final class EconomyLang {
 
     private static void buildings(Text t) {
         bld(t, "house", "House", "Wohnhaus",
-                "A home for two citizens: half-timbered house, stone cottage with a fireplace, house with a gabled porch or two-storey house with a slate hip roof.",
-                "Ein Zuhause für zwei Bürger: Fachwerkhaus, Steinkate mit offenem Kamin, Haus mit Giebelvorbau oder zweigeschossiges Haus mit Schieferwalmdach.");
+                "A home for two citizens with a fireplace and a garden: a house with an oriel, a cottage with a veranda, a gabled house with a balcony, a house with a turret or a log cabin – each in different colours.",
+                "Ein Zuhause für zwei Bürger mit Kamin und Garten: Haus mit Erker, Kate mit Laube, Giebelhaus mit Balkon, Haus mit Turm oder Blockhaus – jedes in verschiedenen Farben.");
         bld(t, "field", "Field", "Feld",
-                "Farmland with a fence, a scarecrow and a chest – a cornfield or a kitchen garden with four beds and a tool shed. Workplace of a farmer.",
-                "Ackerland mit Zaun, Vogelscheuche und Truhe – ein Acker oder ein Gemüsegarten mit vier Beeten und Geräteschuppen. Arbeitsplatz eines Bauern.");
+                "Farmland with a scarecrow and a chest – a field, a kitchen garden, a grain field behind a hedge or a vineyard. Workplace of a farmer.",
+                "Ackerland mit Vogelscheuche und Truhe – ein Acker, ein Gemüsegarten, ein Kornfeld hinter einer Hecke oder ein Weingarten. Arbeitsplatz eines Bauern.");
         bld(t, "lumber_hut", "Lumber Hut", "Holzfällerhütte",
-                "Log cabin or saw hut with a chopping block, logs and saplings. One bed; workplace of a lumberjack.",
-                "Blockhütte oder Sägehütte mit Hackklotz, Stämmen und Setzlingen. Ein Bett; Arbeitsplatz eines Holzfällers.");
+                "Saw hut, sawmill yard or forester's lodge with a chopping block, stacks of wood and saplings. One bed; workplace of a lumberjack.",
+                "Sägehütte, Sägehof oder Försterhütte mit Hackklotz, Holzstößen und Setzlingen. Ein Bett; Arbeitsplatz eines Holzfällers.");
         bld(t, "storehouse", "Storehouse", "Lagerhaus",
-                "Timber storehouse or fieldstone barn with chests and barrels. Here your citizens bring what they gather in the evening and the builder fetches his building materials. Costs no building materials.",
-                "Fachwerkspeicher oder Feldsteinscheune mit Truhen und Fässern. Hierher bringen die Bürger abends, was sie gesammelt haben, und hier holt der Baumeister seine Baustoffe. Kostet keine Baustoffe.");
+                "Barn or tall storehouse with a crane, full of chests and barrels. Here your citizens bring what they gather in the evening and the builder fetches his building materials. Costs no building materials.",
+                "Scheune oder hoher Speicher mit Kran, voller Truhen und Fässer. Hierher bringen die Bürger abends, was sie gesammelt haben, und hier holt der Baumeister seine Baustoffe. Kostet keine Baustoffe.");
         bld(t, "well", "Well", "Brunnen",
-                "Stone well with a tiled roof or a draw well with a winch on a paved square – the heart of every hamlet.",
-                "Steinbrunnen mit Ziegeldach oder Ziehbrunnen mit Haspel auf einem gepflasterten Platz – das Herz jedes Weilers.");
+                "Draw well, village well under a slate roof or a fountain with a bowl – with benches, lanterns and flowers the heart of every hamlet.",
+                "Ziehbrunnen, Dorfbrunnen unter einem Schieferdach oder Springbrunnen mit Schale – mit Bänken, Laternen und Blumen das Herz jedes Weilers.");
         bld(t, "smithy", "Smithy", "Schmiede",
                 "Workshop with forge, anvil and grindstone and the smith's chamber. One bed; workplace of a smith.",
                 "Werkstatt mit Esse, Amboss und Schleifstein und der Kammer des Schmieds. Ein Bett; Arbeitsplatz eines Schmieds.");
         bld(t, "mine", "Mine", "Mine",
-                "Pithead or winding house over a ladder shaft ten blocks deep, at the bottom the ore face. Workplace of two miners.",
-                "Stollenhaus oder Förderhaus über einem zehn Blöcke tiefen Leiterschacht, unten die Erzwand. Arbeitsplatz zweier Bergleute.");
+                "Winding house or a timbered adit in a rock over a ladder shaft ten blocks deep, at the bottom the ore face. Workplace of two miners.",
+                "Förderhaus oder Stollen im Fels über einem zehn Blöcke tiefen Leiterschacht, unten die Erzwand. Arbeitsplatz zweier Bergleute.");
         bld(t, "market", "Market", "Markt",
-                "Two market stalls with striped awnings or a market hall on stone columns. Workplace of two merchants.",
-                "Zwei Marktstände mit gestreiften Markisen oder eine Markthalle auf Steinsäulen. Arbeitsplatz zweier Händler.");
+                "Market hall on stone columns, hall with a bell turret or a square with colourful stalls around the maypole. Workplace of two merchants.",
+                "Markthalle auf Steinsäulen, Halle mit Glockentürmchen oder ein Platz mit bunten Ständen um den Maibaum. Arbeitsplatz zweier Händler.");
         bld(t, "tavern", "Tavern", "Taverne",
-                "Half-timbered tavern or coaching inn with a beer garden: taproom with a bar, fireplace and guest rooms. Two beds; workplace of an innkeeper.",
-                "Fachwerkschenke oder Gasthof mit Biergarten: Schankstube mit Theke, Kamin und Gästekammern. Zwei Betten; Arbeitsplatz eines Wirts.");
+                "Coaching inn with a beer garden or tavern with a vine arbour: taproom with a bar, fireplace and guest rooms. Two beds; workplace of an innkeeper.",
+                "Gasthof mit Biergarten oder Schenke mit Weinlaube: Schankstube mit Theke, Kamin und Gästekammern. Zwei Betten; Arbeitsplatz eines Wirts.");
         bld(t, "townhouse", "Townhouse", "Bürgerhaus",
-                "Tall house of a wealthy family: jettied half-timbered house, stone house with a stepped gable or merchant's house with a shop. Four beds.",
-                "Hohes Haus einer wohlhabenden Familie: Fachwerkhaus mit vorkragendem Obergeschoss, Steinhaus mit Treppengiebel oder Kaufmannshaus mit Laden. Vier Betten.");
+                "Tall house of a wealthy family: with an arcade, a corner turret, a stepped gable, a shop or three storeys – some of them in different colours. Four beds.",
+                "Hohes Haus einer wohlhabenden Familie: mit Laubengang, Eckturm, Treppengiebel, Laden oder drei Geschossen – manche in verschiedenen Farben. Vier Betten.");
         bld(t, "barracks", "Barracks", "Kaserne",
-                "Fortified stone barracks or guardhouse with a watchtower, with a training yard. Every barracks lets you recruit eight more soldiers.",
-                "Wehrhafte Kaserne oder Wachhaus mit Wachturm, dazu ein Übungsplatz. Jede Kaserne erlaubt dir acht Soldaten mehr.");
+                "Guardhouse with a tower or barracks with a jettied wall-walk and armoury, with a training yard. Every barracks lets you recruit eight more soldiers.",
+                "Wachhaus mit Turm oder Kaserne mit Wehrgang und Waffenkammer, dazu ein Übungsplatz. Jede Kaserne erlaubt dir acht Soldaten mehr.");
         bld(t, "map_house", "Map House", "Kartenhaus",
-                "Slender map tower or scholar's house with a lookout and telescope. One bed; workplace of a cartographer.",
-                "Schlanker Kartenturm oder Gelehrtenhaus mit Aussichtsturm und Fernrohr. Ein Bett; Arbeitsplatz eines Kartografen.");
+                "Scholar's house with a lookout or observatory with a copper dome, library and telescope. One bed; workplace of a cartographer.",
+                "Gelehrtenhaus mit Aussichtsturm oder Sternwarte mit Kupferkuppel, Bücherei und Fernrohr. Ein Bett; Arbeitsplatz eines Kartografen.");
         bld(t, "throne_hall", "Throne Hall", "Thronsaal",
-                "Great limestone hall with stained glass, columns and a red carpet up to the throne. Here you are crowned.",
-                "Große Halle aus Kalkstein mit Bleiglasfenstern, Säulen und rotem Teppich bis zum Thron. Hier wirst du gekrönt.");
+                "Royal hall between two slender towers: a great rose window, stained glass with the arms of the realm, columns and a red carpet up to the throne. Here you are crowned.",
+                "Königshalle zwischen zwei schlanken Türmen: eine große Fensterrose, Buntglas mit den Wappen des Reichs, Säulen und ein roter Teppich bis zum Thron. Hier wirst du gekrönt.");
+        // Namen der Entwürfe – die Reihenfolge ist die in Blueprints.createAll und darf sich nie ändern
         designs(t, "house", "Half-timbered house", "Fachwerkhaus", "Stone cottage", "Steinkate", "House with gabled porch", "Haus mit Giebelvorbau",
-                "Two-storey house", "Zweigeschossiges Haus");
-        designs(t, "field", "Cornfield", "Ackerfeld", "Kitchen garden", "Gemüsegarten");
-        designs(t, "lumber_hut", "Log cabin", "Blockhütte", "Saw hut", "Sägehütte");
-        designs(t, "storehouse", "Timber storehouse", "Fachwerkspeicher", "Fieldstone barn", "Feldsteinscheune");
-        designs(t, "well", "Roofed well", "Brunnen mit Dach", "Draw well", "Ziehbrunnen");
-        designs(t, "smithy", "Open smithy", "Offene Schmiede", "Stone forge", "Steinschmiede");
-        designs(t, "mine", "Pithead", "Stollenhaus", "Winding house", "Förderhaus");
-        designs(t, "market", "Market stalls", "Marktstände", "Market hall", "Markthalle");
-        designs(t, "tavern", "Half-timbered tavern", "Fachwerkschenke", "Coaching inn", "Gasthof mit Biergarten");
+                "Two-storey house", "Zweigeschossiges Haus", "House with an oriel", "Haus mit Erker", "Cottage with a veranda", "Kate mit Laube",
+                "Gabled house with a balcony", "Giebelhaus mit Balkon", "House with a turret", "Haus mit Turm", "Log house", "Blockhaus",
+                "Ochre house with an oriel", "Ockerhaus mit Erker", "White cottage with a veranda", "Weiße Kate mit Laube",
+                "Slate house with a balcony", "Schieferhaus mit Balkon", "Brick house with a turret", "Ziegelhaus mit Turm",
+                "Dark oak log house", "Blockhaus aus dunkler Eiche");
+        designs(t, "field", "Cornfield", "Ackerfeld", "Kitchen garden", "Gemüsegarten", "Vineyard", "Weingarten", "Grain field with a hedge",
+                "Kornfeld mit Hecke");
+        designs(t, "lumber_hut", "Log cabin", "Blockhütte", "Saw hut", "Sägehütte", "Sawmill yard", "Sägehof", "Forester's lodge", "Försterhütte");
+        designs(t, "storehouse", "Timber storehouse", "Fachwerkspeicher", "Fieldstone barn", "Feldsteinscheune", "Storehouse with a crane",
+                "Speicher mit Kran", "Great barn", "Große Scheune", "Limestone storehouse with a crane", "Kalksteinspeicher mit Kran");
+        designs(t, "well", "Roofed well", "Brunnen mit Dach", "Draw well", "Ziehbrunnen", "Village well", "Dorfbrunnen", "Fountain", "Springbrunnen");
+        designs(t, "smithy", "Open smithy", "Offene Schmiede", "Stone forge", "Steinschmiede", "Smith's yard", "Schmiedehof", "Weaponsmith's house",
+                "Waffenschmiede", "Ochre smith's yard", "Ockerfarbener Schmiedehof");
+        designs(t, "mine", "Pithead", "Stollenhaus", "Winding house", "Förderhaus", "Adit in the rock", "Stollen im Fels");
+        designs(t, "market", "Market stalls", "Marktstände", "Market hall", "Markthalle", "Market square with a maypole", "Marktplatz mit Maibaum",
+                "Market hall with a bell turret", "Markthalle mit Glockentürmchen");
+        designs(t, "tavern", "Half-timbered tavern", "Fachwerkschenke", "Coaching inn", "Gasthof mit Biergarten", "Tavern with a vine arbour",
+                "Schenke mit Weinlaube", "Ochre tavern with a vine arbour", "Ockerfarbene Schenke mit Weinlaube");
         designs(t, "townhouse", "Jettied townhouse", "Fachwerk-Bürgerhaus", "Stepped-gable house", "Treppengiebelhaus", "Merchant's house",
-                "Kaufmannshaus");
-        designs(t, "barracks", "Fortified barracks", "Wehrhafte Kaserne", "Guardhouse with tower", "Wachhaus mit Turm");
-        designs(t, "map_house", "Map tower", "Kartenturm", "Scholar's house", "Gelehrtenhaus");
-        designs(t, "throne_hall", "Throne hall", "Thronsaal");
+                "Kaufmannshaus", "House with an arcade", "Haus mit Laubengang", "House with a corner turret", "Haus mit Eckturm", "Tall house",
+                "Hohes Haus", "Ochre house with an arcade", "Ockerhaus mit Laubengang", "Red-roofed house with a corner turret",
+                "Haus mit Eckturm und rotem Dach", "Tall house with green shutters", "Hohes Haus mit grünen Läden");
+        designs(t, "barracks", "Fortified barracks", "Wehrhafte Kaserne", "Guardhouse with tower", "Wachhaus mit Turm", "Barracks with a wall-walk",
+                "Kaserne mit Wehrgang", "Red-roofed barracks with a wall-walk", "Kaserne mit Wehrgang und rotem Dach");
+        designs(t, "map_house", "Map tower", "Kartenturm", "Scholar's house", "Gelehrtenhaus", "Observatory", "Sternwarte", "Brick observatory",
+                "Sternwarte aus Ziegeln");
+        designs(t, "throne_hall", "Throne hall", "Thronsaal", "Royal hall", "Königshalle");
         // der Burgplan (seit 3.2.0): fünf Bausteine, die im Raster um das Banner einrasten
         bld(t, "castle", "Castle Plan", "Burgplan",
                 "Towers, walls and a gatehouse as building blocks: they snap into a grid around the town banner, turn their battlements outward and all stand at one height – piece by piece a closed ring wall whose wall-walk runs through the towers.",
@@ -206,26 +220,30 @@ final class EconomyLang {
         designs(t, "hedge_garden", "Hedge garden", "Heckengarten");
         // der Kerker (seit 3.2.4)
         bld(t, "jail", "Jail", "Kerker",
-                "A squat house of dark stone: in the guardroom the jailer's desk, at the back three cells behind iron bars, each with a "
+                "A walled yard with a pillory: in the guardroom the jailer's desk, at the back three cells behind iron bars, each with a "
                         + "bunk. Bring bandits in shackles here – their gang offers ransom, or you hand them over for the bounty.",
-                "Ein gedrungenes Haus aus dunklem Stein: vorn die Wachstube mit dem Pult des Kerkermeisters, hinten drei Zellen hinter "
+                "Ein ummauerter Hof mit Pranger: in der Wachstube das Pult des Kerkermeisters, hinten drei Zellen hinter "
                         + "Eisengittern, jede mit einer Pritsche. Hierher bringst du Banditen in Fesseln – ihre Bande bietet Lösegeld, oder du "
                         + "lieferst sie für das Kopfgeld aus.");
-        designs(t, "jail", "Jail with three cells", "Kerker mit drei Zellen");
+        designs(t, "jail", "Jail with three cells", "Kerker mit drei Zellen", "Dark jail yard", "Dunkler Kerkerhof", "Light jail yard",
+                "Heller Kerkerhof");
         // die Herberge (seit 3.2.6)
         bld(t, "inn", "Inn", "Herberge",
-                "A broad half-timbered house with a stable: downstairs the taproom with the inn register, upstairs four guest rooms. Rent "
-                        + "a room for the night and wake up well rested – and in the evening, travellers come in with news.",
-                "Ein breites Fachwerkhaus mit Stall: unten die Schankstube mit dem Gästebuch, oben vier Gästezimmer. Miete ein Zimmer für "
-                        + "die Nacht und wach ausgeruht auf – und abends kehren Reisende ein, die Neuigkeiten erzählen.");
-        designs(t, "inn", "Inn with four guest rooms", "Herberge mit vier Gästezimmern");
+                "A long house at a paved yard, with a stable: downstairs the taproom with the inn register, upstairs four guest rooms along a "
+                        + "wooden gallery. Rent a room for the night and wake up well rested – and in the evening, travellers come in with news.",
+                "Ein langes Haus an einem gepflasterten Hof, mit Stall: unten die Schankstube mit dem Gästebuch, oben vier Gästezimmer an einem "
+                        + "hölzernen Laubengang. Miete ein Zimmer für die Nacht und wach ausgeruht auf – und abends kehren Reisende ein, die "
+                        + "Neuigkeiten erzählen.");
+        designs(t, "inn", "Inn with four guest rooms", "Herberge mit vier Gästezimmern", "Inn with a gallery", "Herberge mit Laubengang",
+                "Ochre inn with a gallery", "Ockerfarbene Herberge mit Laubengang");
         // die Glashütte (seit 3.2.14)
         bld(t, "glassworks", "Glassworks", "Glashütte",
-                "A brick hall open up to the roof: in the glass furnace the fire glows, at the glassblower's bench the windows are made – and "
-                        + "in its own walls it shows its finest stained glass in all twelve patterns. One bed; workplace of a glassblower.",
-                "Eine Halle aus Ziegeln, offen bis unters Dach: im Glasofen glüht das Feuer, am Glasbläsertisch entstehen die Fenster – und "
-                        + "in ihren eigenen Wänden zeigt sie ihr schönstes Buntglas in allen zwölf Mustern. Ein Bett; Arbeitsplatz eines Glasbläsers.");
-        designs(t, "glassworks", "Brick glassworks", "Glashütte aus Ziegeln");
+                "A brick workshop beside a tall cone kiln: inside the fire glows, at the glassblower's bench the windows are made – and "
+                        + "in its own walls it shows its finest stained glass. One bed; workplace of a glassblower.",
+                "Eine Werkstatt aus Ziegeln neben einem hohen Kegelofen: Darin glüht das Feuer, am Glasbläsertisch entstehen die Fenster – und "
+                        + "in ihren eigenen Wänden zeigt sie ihr schönstes Buntglas. Ein Bett; Arbeitsplatz eines Glasbläsers.");
+        designs(t, "glassworks", "Brick glassworks", "Glashütte aus Ziegeln", "Glassworks with a cone kiln", "Glashütte mit Kegelofen",
+                "Slate-roofed glassworks with a cone kiln", "Glashütte mit Kegelofen und Schieferdach");
         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");
@@ -233,6 +251,7 @@ final class EconomyLang {
         t.add("gui.kingdomsatwar.town.build.castle_pieces", "%s building blocks – sneak + use switches between them",
                 "%s Bausteine – Schleichen + Rechtsklick wechselt zwischen ihnen");
         t.add("item.kingdomsatwar.blueprint.design", "Design: %s (%s of %s)", "Entwurf: %s (%s von %s)");
+        t.add("item.kingdomsatwar.blueprint.design_old", "Design: %s (an older plan)", "Entwurf: %s (ein älterer Plan)");
         t.add("item.kingdomsatwar.blueprint.materials", "Building materials: %s wood, %s stone, %s metal",
                 "Baustoffe: %s Holz, %s Stein, %s Metall");
         t.add("gui.kingdomsatwar.town.build.designs", "%s designs – one is chosen at random", "%s Entwürfe – einer wird zufällig gewählt");

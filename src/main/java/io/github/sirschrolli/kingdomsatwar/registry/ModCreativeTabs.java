@@ -74,7 +74,7 @@ public final class ModCreativeTabs {
                         // Baupläne aller Gebäude (sonst gibt es sie im Stadtfenster)
                         for (io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType type
                                 : io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.standard()) {
-                            for (int design = 0; design < type.designs(); design++) {
+                            for (int design = type.firstOffered(); design < type.designs(); design++) {
                                 output.accept(io.github.sirschrolli.kingdomsatwar.item.BlueprintItem.of(type, design));
                             }
                         }

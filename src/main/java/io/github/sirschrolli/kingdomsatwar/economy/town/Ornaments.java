@@ -204,6 +204,82 @@ final class Ornaments {
         b.hangingLantern(x, y - chain - 1, z, lantern);
     }
 
+    /** Strohpuppe zum Üben: Pfosten, Heuballen, Arme und ein Kürbiskopf, der nach {@code facing} schaut. */
+    static void dummy(PlanBuilder b, int x, int y, int z, Direction facing) {
+        b.set(x, y, z, s(Blocks.SPRUCE_FENCE));
+        b.set(x, y + 1, z, s(Blocks.HAY_BLOCK));
+        Direction side = facing.getClockWise();
+        b.set(x + side.getStepX(), y + 1, z + side.getStepZ(), s(Blocks.SPRUCE_FENCE));
+        b.set(x - side.getStepX(), y + 1, z - side.getStepZ(), s(Blocks.SPRUCE_FENCE));
+        b.set(x, y + 2, z, facing(Blocks.CARVED_PUMPKIN, facing));
+    }
+
+    /** Zielscheibe auf einem Bock. */
+    static void target(PlanBuilder b, int x, int y, int z) {
+        b.set(x, y, z, s(Blocks.SPRUCE_FENCE));
+        b.set(x, y + 1, z, s(Blocks.TARGET));
+        b.set(x - 1, y, z, s(Blocks.HAY_BLOCK));
+    }
+
+    /** Ein Speerständer: eine flache Stufe, darauf ein aufgestellter Speer. */
+    static void spear(PlanBuilder b, int x, int y, int z) {
+        b.set(x, y, z, PlanBuilder.slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM));
+        b.set(x, y + 1, z, s(Blocks.LIGHTNING_ROD.weathering().unaffected()));
+    }
+
+    /**
+     * Eine Kuppel mit Halbmesser {@code r} um (cx, cz), deren unterste Lage bei y liegt: innen hohl, außen mit Treppen geglättet. Gibt die
+     * Höhe der obersten Lage zurück.
+     */
+    static int dome(PlanBuilder b, int cx, int cz, int y, int r, BuildingSet set) {
+        double outer = (r + 0.5) * (r + 0.5);
+        double hollow = (r - 0.5) * (r - 0.5);
+        for (int dy = 0; dy <= r; dy++) {
+            double here = outer - dy * dy;
+            double above = dy == r ? -1 : outer - (dy + 1) * (dy + 1);
+            double inside = hollow - dy * dy;
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    int d = dx * dx + dz * dz;
+                    if (d > here || d <= inside) {
+                        continue;
+                    }
+                    if (d > above && dy < r) {
+                        Direction up = Math.abs(dx) > Math.abs(dz) ? dx > 0 ? Direction.WEST : Direction.EAST
+                                : dz > 0 ? Direction.NORTH : Direction.SOUTH;
+                        b.set(cx + dx, y + dy, cz + dz, PlanBuilder.stairs(set.stairs().get(), up, Half.BOTTOM));
+                    } else {
+                        b.set(cx + dx, y + dy, cz + dz, of(set));
+                    }
+                }
+            }
+        }
+        return y + r;
+    }
+
+    /** Spitze eines Turms: ein Knauf aus Zaun mit einer Wetterfahne. */
+    static void finial(PlanBuilder b, int x, int y, int z) {
+        b.set(x, y, z, s(Blocks.DARK_OAK_FENCE));
+        b.set(x, y + 1, z, s(Blocks.LIGHTNING_ROD.weathering().unaffected()));
+    }
+
+    /** Zinnenkranz ringsum auf Höhe y (die Zinnen schauen nach außen; Ecken aus {@code corner}). */
+    static void battlements(PlanBuilder b, int x0, int z0, int x1, int z1, int y, Block battlement, BlockState corner) {
+        for (int x = x0 + 1; x < x1; x++) {
+            b.set(x, y, z0, facing(battlement, Direction.NORTH));
+            b.set(x, y, z1, facing(battlement, Direction.SOUTH));
+        }
+        for (int z = z0 + 1; z < z1; z++) {
+            b.set(x0, y, z, facing(battlement, Direction.WEST));
+            b.set(x1, y, z, facing(battlement, Direction.EAST));
+        }
+        for (int x : new int[] {x0, x1}) {
+            for (int z : new int[] {z0, z1}) {
+                b.set(x, y, z, corner);
+            }
+        }
+    }
+
     // =====================================================================================
     // Einrichtung
     // =====================================================================================
