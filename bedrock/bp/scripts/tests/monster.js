@@ -10,7 +10,8 @@ const HARD = 1.5;
 const DIFFICULTY = 1.5;
 /**
  * Kunst -> [Wesen, Abstand, Schaden vor Härte (Vielfaches des eigenen Hiebs, feste Zahl als { fix }, { from, to } bei Zufall, 0: keiner),
- * { step: so weit weicht man zurück, side: oder zur Seite, jump: oder man springt, when: Tick der Ausführung, ab dem man geht (sonst am Ende der Vorwarnung; 999: nie) }]
+ * { step: so weit weicht man zurück, side: oder zur Seite, jump: oder man springt, when: Tick der Ausführung, ab dem man geht (oder eine Bedingung; sonst am Ende
+ *   der Vorwarnung; 999: nie) }]
  */
 const CASES = {
   LUNGE: ["zombie", 5, 1.15], SLAM: ["zombie", 2, 1.35], GRAB: ["zombie", 1.6, { fix: 1.5 }], THROW: ["zombie", 7, { fix: 4 }, { when: 1 }], ROAR: ["vindicator", 6, 0], TRIP: ["zombie", 2, 0.7],
@@ -19,7 +20,7 @@ const CASES = {
   SPEAR: ["skeleton", 15, { fix: 5.58 }, { side: -2, when: 0 }], SPIT: ["spider", 7, { fix: 2 }, { when: 1 }], BITE: ["spider", 1.9, 1], SKITTER: ["spider", 1.8, 0.9, { when: 5 }], FEINT: ["creeper", 4, 0],
   SPORES: ["creeper", 3, 1, { step: 8 }], BARRAGE: ["witch", 7, 0], CURSE: ["witch", 7, { fix: 3 }, { when: 4 }], BLINK: ["witch", 4, 0], LIGHTNING: ["witch", 8, { fix: 4.5 }, { when: 16 }],
   NET: ["pillager", 7, { fix: 2 }, { when: 1 }], FANGS: ["evocation_illager", 7, { fix: 6 }], SHARDS: ["enderman", 7, { fix: 2.5 }, { when: 1 }], AMBUSH: ["enderman", 6, 1.25, { step: -4, when: 1 }], HEADBUTT: ["hoglin", 4, 1.1],
-  QUAKE: ["hoglin", 6, 1], FIRE_RING: ["blaze", 4, { fix: 4 }, { jump: true, when: 3 }], PILLAR: ["blaze", 7, { fix: 5 }, { when: 4 }], SCREECH: ["phantom", 6, 0], SMOKE: ["ghast", 7, 0], BURST: ["slime", 5, 1.25, { when: 14 }],
+  QUAKE: ["hoglin", 6, 1], FIRE_RING: ["blaze", 4, { fix: 4 }, { jump: true, when: (f, me) => { const { START, GROWTH } = f.art.num; return f.a && START + GROWTH * (f.t + 3) > Math.hypot(me.location.x - f.a.x, me.location.z - f.a.z) - 0.9; } }], PILLAR: ["blaze", 7, { fix: 5 }, { when: 4 }], SCREECH: ["phantom", 6, 0], SMOKE: ["ghast", 7, 0], BURST: ["slime", 5, 1.25, { when: 14 }],
   CIRCLE: ["kingdomsatwar:werewolf", 4, 1.05, { when: 999 }], FROST_BREATH: ["kingdomsatwar:crystal_crawler", 4, { fix: 2 }, { step: 8 }],
 };
 const LANES = 5;
@@ -43,7 +44,7 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
   async function lane(i) {
     const spot = { x: at.x - 8.5, y: at.y, z: at.z - 12.5 + i * 7 - (i ? 0.5 : 0) };
     const { me, act } = await player({ name: `Kampf${i}`, at: spot });
-    me.addEffect("health_boost", 100000, { amplifier: 60, showParticles: false });
+    me.addEffect("health_boost", 24000, { amplifier: 60, showParticles: false });
     await wait(2);
     const life = me.getComponent("minecraft:health");
     while (queue.length) {
@@ -69,7 +70,7 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         while (mob.isValid && fight.phase !== "idle" && ticks < 170) {
           await wait(1);
           ticks++;
-          if (dodge && !aside && (when < 0 ? fight.phase === "act" || fight.windup - fight.t <= 1 : fight.phase === "recover" || (fight.phase === "act" && fight.t > when))) {
+          if (dodge && !aside && (when < 0 ? fight.phase === "act" || fight.windup - fight.t <= 1 : fight.phase === "recover" || (fight.phase === "act" && (typeof when === "function" ? when(fight, me) : fight.t > when)))) {
             aside = true;       // im letzten Augenblick weg
             if (jump) act("jump");
             else me.teleport(side ? { ...spot, z: spot.z + side } : { x: spot.x - Math.min(step, 7), y: spot.y + (step > 7 ? 4 : 0), z: spot.z });
@@ -82,7 +83,9 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         lines.push(`${name}${dodge ? " (ausgewichen)" : ""} ${short}: ${ticks} T, Treffer ${hits.map(h => `${round(h.amount)}${h.cause === "entityAttack" ? "" : ` ${h.cause}`}`).join(", ")} (Java ${round(low)}${high > low ? `–${round(high)}` : ""}), zusammen ${round(before - life.currentValue)}, am Ende ${end} entfernt, `
           + me.getEffects().filter(e => !e.typeId.endsWith("health_boost")).map(e => `${e.typeId.slice(10)} ${e.amplifier + 1}/${e.duration}`).join(", "));
         ok(ticks < 170, `${name} endet nicht`);
-        if (damage !== 0) ok(dodge ? first === 0 : first >= low * 0.95 && first <= high * 1.05, `${name}${dodge ? " ausgewichen" : ""}: ${first}`);
+        // (tat gerade noch etwas anderes weh – Gift aus der vorigen Runde –, zählt vom Hieb nur, was darüber hinausgeht)
+        const whole = Math.max(first, before - life.currentValue);
+        if (damage !== 0) ok(dodge ? first === 0 : first > 0 && whole >= low * 0.95 && first <= high * 1.05, `${name}${dodge ? " ausgewichen" : ""}: ${first}`);
         if (mob.isValid) mob.remove();
         for (const type of ["kingdomsatwar:monster_shot", "minecraft:arrow"]) {
           for (const e of dimension.getEntities({ location: spot, maxDistance: 24, type })) if (Math.abs(e.location.z - spot.z) < 2.6) e.remove();
@@ -102,7 +105,7 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   world.setTimeOfDay(18000);
   const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   const { me, act } = await player({ at: spot });
-  me.addEffect("health_boost", 100000, { amplifier: 60, showParticles: false });
+  me.addEffect("health_boost", 24000, { amplifier: 60, showParticles: false });
   await wait(2);
   const life = me.getComponent("minecraft:health");
   life.resetToMaxValue();

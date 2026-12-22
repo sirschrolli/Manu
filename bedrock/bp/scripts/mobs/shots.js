@@ -8,7 +8,7 @@ import { isMonster, valid } from "./foes.js";
 import { dust, sparks } from "./fx.js";
 import { sound } from "../core/fx.js";
 import { deal } from "./strike.js";
-import { placeForAWhile } from "./temporary.js";
+import { placeForAWhile } from "../core/temporary.js";
 import { chill } from "./frost.js";
 
 const ID = "kingdomsatwar:monster_shot";

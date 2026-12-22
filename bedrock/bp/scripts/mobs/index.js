@@ -3,4 +3,3 @@ import "./hardness.js";
 import "./moves/melee.js";
 import "./moves/ranged.js";
 import "./moves/special.js";
-import "./temporary.js";

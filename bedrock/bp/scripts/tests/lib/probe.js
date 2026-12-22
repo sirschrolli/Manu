@@ -11,6 +11,7 @@
 // Schreibt je Probe „[KAW] PROBE name: n gut, m schlecht“ und am Ende „[KAW] PROBEN ENDE“.
 import { system, world } from "@minecraft/server";
 import { clearAnswers } from "../../core/menu.js";
+import { settle } from "../../world/places.js";
 
 const probes = [];
 export { answers } from "../../core/menu.js";
@@ -63,6 +64,8 @@ async function player({ name = `Probe${++spawned}`, at = { x: HOME.x + 0.5, y: H
 async function runAll() {
   const dimension = world.getDimension("overworld");
   for (const rule of ["domobspawning false", "dodaylightcycle false", "doweathercycle false", "doimmediaterespawn true"]) dimension.runCommand(`gamerule ${rule}`);
+  // Der Bauhof hielte die Steinplatte für den ebensten Bauplatz weit und breit
+  for (const [cx, cz] of [[-1, -1], [-1, 0], [0, -1], [0, 0]]) settle("overworld", cx, cz);
   dimension.runCommand(`tickingarea add circle ${HOME.x} 0 ${HOME.z} 3 kaw_probe true`);
   for (const [dx, dz] of [[0, 0], [-17, -17], [17, -17], [-17, 17], [17, 17]]) await loaded(dimension, { x: HOME.x + dx, y: HOME.y, z: HOME.z + dz });   // die ganze Platte, sonst scheitert „fill“
   const totals = [0, 0];
