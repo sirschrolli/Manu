@@ -51,6 +51,16 @@ public final class WonderGround {
 
     /** Wie oben, für beliebige Bauwerke ({@link SiteLab}); {@code sand}: Wüste – und das Land reicht dort und bei {@code LAND} tief hinab. */
     static void prepare(ServerLevel world, SiteKind.World dim, Wonders.Ground ground, boolean sand, BlockPos o, BoundingBox area) {
+        prepare(world, dim, ground, sand, 0, o, area);
+    }
+
+    /** Sanfte Hügel (höchstens {@code hang} Blöcke auf und ab, in der Mitte 0): So liegt ein Bauplatz in der Welt wirklich da. */
+    private static int hills(int dx, int dz, int hang) {
+        return (int) Math.round(hang * (0.55 * Math.sin(dx * 0.17) + 0.45 * Math.sin(dz * 0.14 + 0.1)));
+    }
+
+    /** Wie oben; bei {@code hang} über 0 ist das Land ({@code LAND}) hügelig – zum Prüfen von Fundamenten und Wegen. */
+    static void prepare(ServerLevel world, SiteKind.World dim, Wonders.Ground ground, boolean sand, int hang, BlockPos o, BoundingBox area) {
         BlockState grass = sand ? Blocks.SAND.defaultBlockState() : switch (dim) {
             case NETHER -> Blocks.NETHERRACK.defaultBlockState();
             case END -> Blocks.END_STONE.defaultBlockState();
@@ -73,11 +83,12 @@ public final class WonderGround {
             for (int z = area.minZ(); z <= area.maxZ(); z++) {
                 boolean rim = x == area.minX() || x == area.maxX() || z == area.minZ() || z == area.maxZ();
                 int dz = z - o.getZ();
+                int h = hang > 0 ? hills(x - o.getX(), dz, hang) : 0;
                 for (int y = area.minY(); y <= area.maxY(); y++) {
                     int dy = y - o.getY();
                     BlockState state = Blocks.AIR.defaultBlockState();
                     switch (ground) {
-                        case LAND -> state = dy == -1 ? grass : dy < -1 && dy >= -6 ? soil : state;
+                        case LAND -> state = dy == h - 1 ? grass : dy < h - 1 && dy >= -6 - hang ? soil : state;
                         case SEABED -> state = rim ? Blocks.GLASS.defaultBlockState() : dy <= -1 && dy >= -4 ? Blocks.SAND.defaultBlockState()
                                 : dy >= 0 && dy <= 38 ? Blocks.WATER.defaultBlockState() : state;
                         case WATER -> state = rim && dy < 0 && dy >= -14 ? Blocks.GLASS.defaultBlockState() : dy < 0 && dy >= -13

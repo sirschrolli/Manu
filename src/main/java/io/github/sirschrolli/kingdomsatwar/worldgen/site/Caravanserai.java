@@ -57,9 +57,9 @@ final class Caravanserai {
                 builder -> builder.addPiece(new SitePiece(SiteKind.CARAVANSERAI, 0, origin, rotation, seed, new int[0], box))));
     }
 
-    /** Der Bereich der Karawanserei (seit 1.0 Beta 12 mit den runden Ecktürmen und ihren Kuppeln). */
+    /** Der Bereich der Karawanserei (seit 1.0 Beta 12 mit den runden Ecktürmen, seit Beta 18 mit Palmen, Tränke und Weg ringsum). */
     static BoundingBox box(BlockPos o) {
-        return new BoundingBox(o.getX() - HALF - 3, o.getY() - 9, o.getZ() - HALF - 3, o.getX() + HALF + 3, o.getY() + 16, o.getZ() + HALF + 3);
+        return new BoundingBox(o.getX() - HALF - 9, o.getY() - 9, o.getZ() - HALF - 9, o.getX() + HALF + 9, o.getY() + 18, o.getZ() + HALF + 9);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -73,17 +73,95 @@ final class Caravanserai {
             this.b = b;
         }
 
-        /** Mauerwerk: glatter Sandstein mit Bändern, seit 1.0 Beta 12 in Flecken verwittert statt bunt gemischt. */
+        private final Zier.Stoff mauer = Altreich.mauer(31);
+
+        /** Mauerwerk aus Quadern (seit 1.0 Beta 18 mit einem Band aus bemalten Kacheln unter dem Dach), unten ein glatter Sockel. */
         BlockState wall(int x, int y, int z) {
-            if (y == 1 || y == 5) {
+            if (y == 1) {
                 return Blocks.CUT_SANDSTONE.defaultBlockState();
             }
-            float n = this.b.noise(x, y, z);
-            float patch = this.b.noise(Math.floorDiv(x, 3) + 977, Math.floorDiv(y, 3) - 431, Math.floorDiv(z, 3) + 613);
-            if (patch > 0.72f && n > 0.3f || n > 0.95f) {
-                return Blocks.SANDSTONE.defaultBlockState();
+            if (y == 5) {
+                return Altreich.band(this.b, (Math.abs(x) == HALF ? z : x) + 12, x, y, z, 0.22f);
             }
-            return Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+            return this.mauer.at(this.b, x, y, z);
+        }
+
+        /** Stufenzinnen: ein Block mit Platte, zu beiden Seiten eine Treppe, dazwischen eine Lücke. */
+        void merlon(int x, int z) {
+            boolean alongX = Math.abs(z) == HALF;
+            Direction plus = alongX ? Direction.EAST : Direction.SOUTH;
+            switch (Math.floorMod(alongX ? x : z, 4)) {
+                case 0 -> {
+                    this.b.set(x, 7, z, Altreich.SCHRIFT);
+                    this.b.set(x, 8, z, VillageBuilder.slab(Blocks.SMOOTH_SANDSTONE_SLAB, SlabType.BOTTOM));
+                }
+                case 1 -> this.b.set(x, 7, z, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, plus.getOpposite(), Half.BOTTOM));
+                case 3 -> this.b.set(x, 7, z, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, plus, Half.BOTTOM));
+                default -> {
+                }
+            }
+        }
+
+        /** Außen (seit 1.0 Beta 18): ein Sockel ringsum, Lisenen mit abgeschrägtem Kopf, Holzgitter in den Fenstern, angewehter Sand. */
+        void facade() {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                Direction along = side.getClockWise();
+                for (int a = -8; a <= 8; a++) {
+                    if (side == Direction.SOUTH && Math.abs(a) <= 5) {
+                        continue;       // hier steht das Tor
+                    }
+                    int wx = side.getStepX() * HALF + along.getStepX() * a;
+                    int wz = side.getStepZ() * HALF + along.getStepZ() * a;
+                    boolean low = this.ruined(wx, 4, wz) || this.ruined(wx, 5, wz);
+                    if (Math.floorMod(a, 4) == 0) {
+                        Zier.strebe(this.b, wx, wz, side, 1, low ? 3 : 5, this.mauer, Blocks.SMOOTH_SANDSTONE_STAIRS);
+                    } else {
+                        Zier.fuss(this.b, wx + side.getStepX(), 0, wz + side.getStepZ(), 8, this.mauer);
+                        this.b.set(wx + side.getStepX(), 1, wz + side.getStepZ(), VillageBuilder.stairs(Blocks.SANDSTONE_STAIRS, side.getOpposite(), Half.BOTTOM));
+                    }
+                    if (Math.floorMod(a, 4) == 2) {
+                        this.b.set(wx, 3, wz, Blocks.ACACIA_FENCE);
+                    }
+                }
+            }
+        }
+
+        /** Vor den Mauern: der gepflasterte Weg zum Tor, Palmen, eine Tränke mit Heu für die Kamele, Sandwehen. */
+        void outside() {
+            Zier.weg(this.b, 3.8, Zier.mischung(33, Blocks.SMOOTH_SANDSTONE, Zier.teil(Blocks.SAND, 0.34f), Zier.teil(Blocks.CUT_SANDSTONE, 0.22f)),
+                    0, HALF + 2, 0, HALF + 6);
+            for (int x = -HALF - 5; x <= HALF + 5; x++) {
+                for (int z = -HALF - 5; z <= HALF + 5; z++) {
+                    int ring = this.ring(x, z);
+                    if (ring <= HALF + 1 || Math.abs(x) <= 6 && z > 0) {
+                        continue;
+                    }
+                    int hoch = Math.min(2, (int) Math.round((0.36 - Zier.fleck(this.b, x, 0, z, 4.2, 35)) * 9.0) - (ring - HALF - 2));
+                    int y = hoch > 0 ? Kit.groundAt(this.b, x, z, 6) : Integer.MIN_VALUE;
+                    for (int k = 0; k < hoch && y != Integer.MIN_VALUE; k++) {
+                        Kit.plant(this.b, x, y + k, z, Kit.s(Blocks.SAND));
+                    }
+                }
+            }
+            for (int[] p : new int[][] {{-7, 16, 8, 1}, {8, 15, 7, 0}, {-16, -4, 8, 2}, {16, 6, 7, 3}}) {
+                Zier.fuss(this.b, p[0], 0, p[1], 7, Zier.rein(Blocks.JUNGLE_LOG));
+                Kit.palm(this.b, p[0], 1, p[1], Direction.from2DDataValue(p[3]), p[2]);
+            }
+            int[][] things = {{9, 17}, {10, 17}, {11, 17}, {12, 17}, {13, 17}, {13, 15}, {11, 19}};
+            for (int i = 0; i < things.length; i++) {
+                int x = things[i][0];
+                int z = things[i][1];
+                int y = Kit.groundAt(this.b, x, z, 6);
+                if (y == Integer.MIN_VALUE) {
+                    continue;
+                }
+                this.b.set(x, y, z, switch (i) {
+                    case 0, 3 -> Altreich.SCHRIFT;
+                    case 1, 2 -> Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 2);
+                    case 4, 5 -> Kit.s(Blocks.HAY_BLOCK);
+                    default -> Kit.s(Blocks.ACACIA_FENCE);
+                });
+            }
         }
 
         int ring(int x, int z) {
@@ -100,12 +178,15 @@ final class Caravanserai {
             this.ground();
             this.walls();
             this.arcade();
+            this.facade();
             this.towers();
             this.gate();
             this.courtyard();
             this.cellar();
             this.rooms();
             this.sand();
+            this.bazaar();
+            this.outside();
         }
 
         /** Fundament bis zum Boden der Wüste, darüber alles frei (Dünen werden angeschnitten). */
@@ -141,8 +222,8 @@ final class Caravanserai {
                                 this.b.set(x, y, z, this.wall(x, y, z));
                             }
                         }
-                        if (!this.ruined(x, 7, z) && Math.floorMod(x + z, 2) == 0) {
-                            this.b.set(x, 7, z, Blocks.SANDSTONE_WALL.defaultBlockState());
+                        if (!this.ruined(x, 7, z)) {
+                            this.merlon(x, z);
                         }
                         // schmale Fenster in die Kammern
                         if ((Math.floorMod(x, 4) == 2 && Math.abs(z) == HALF || Math.floorMod(z, 4) == 2 && Math.abs(x) == HALF) && ring == HALF
@@ -244,8 +325,11 @@ final class Caravanserai {
                                 this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
                                 continue;
                             }
+                            // blinde Fenster aus türkisen Kacheln, oben ein Schmuckband
+                            boolean niche = (y == 7 || y == 8 || y == 3) && Math.abs(dx) + Math.abs(dz) == 2 && dx * dz == 0;
                             this.b.set(x, y, z, !broken && y == top ? Blocks.CUT_SANDSTONE.defaultBlockState()
-                                    : !broken && y == top - 1 ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : this.wall(x, y, z));
+                                    : !broken && y == top - 1 ? Altreich.band(this.b, dx + dz + 8, x, y, z, 0.1f)
+                                    : niche ? Altreich.TUERKIS : this.wall(x, y, z));
                         }
                     }
                 }
@@ -256,29 +340,24 @@ final class Caravanserai {
         }
 
         /**
-         * Eine Kuppel (5 breit, vier Schichten): unten ein voller Tambour, dann nach innen gestufte Ringe mit Treppen am Rand,
-         * obenauf eine schlanke Spitze.
+         * Eine Kuppel: Kragsteine rings um den Turmkopf, ein Tambour aus Schriftsteinen und Kacheln, darüber die Schale aus türkis
+         * angelaufenem Kupfer (seit 1.0 Beta 18, vorher aus demselben Sandstein wie die Mauern), obenauf eine goldene Spitze.
          */
         void dome(int cx, int cz, int y0) {
-            double[] radii = {2.6, 2.3, 1.75, 1.0};
-            for (int i = 0; i < radii.length; i++) {
-                double r = radii[i];
-                double next = i + 1 < radii.length ? radii[i + 1] : -1.0;
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        double d = Math.sqrt(dx * dx + dz * dz);
-                        if (d > r) {
-                            continue;
-                        }
-                        boolean edge = i > 0 && d > Math.max(next, 0.5);
-                        this.b.set(cx + dx, y0 + i, cz + dz, edge
-                                ? VillageBuilder.ringStair(Blocks.SMOOTH_SANDSTONE_STAIRS, Half.BOTTOM, dx, dz, r)
-                                : Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    if (d <= 2.6) {
+                        this.b.set(cx + dx, y0, cz + dz, Math.floorMod(dx + dz, 2) == 0 ? Altreich.SCHRIFT : Altreich.TUERKIS);
+                    } else if (d <= 3.7) {
+                        this.b.set(cx + dx, y0 - 1, cz + dz, VillageBuilder.ringStair(Blocks.SMOOTH_SANDSTONE_STAIRS, Half.TOP, dx, dz, 3.7));
                     }
                 }
             }
-            this.b.set(cx, y0 + radii.length, cz, Blocks.SANDSTONE_WALL.defaultBlockState());
-            this.b.set(cx, y0 + radii.length + 1, cz, Blocks.LIGHTNING_ROD.waxed().pick(net.minecraft.world.level.block.WeatheringCopper.WeatherState.UNAFFECTED).defaultBlockState());
+            int top = Zier.kuppel(this.b, cx, y0 + 1, cz, 2.9, 4, Zier.mischung(37, Blocks.CUT_COPPER.waxed().oxidized(),
+                    Zier.teil(Blocks.CUT_COPPER.waxed().weathered(), 0.2f)), Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), null);
+            this.b.set(cx, top + 1, cz, Blocks.CHISELED_COPPER.waxed().unaffected());
+            this.b.set(cx, top + 2, cz, Blocks.LIGHTNING_ROD.waxed().unaffected());
         }
 
         /** Das große Tor im Süden: ein hoher Spitzbogen, dahinter ein Durchgang zum Hof, an der Seite Laternen. */
@@ -315,8 +394,12 @@ final class Caravanserai {
             this.b.set(1, 6, HALF, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.EAST, Half.TOP));
             this.b.set(0, 7, HALF, Blocks.CHISELED_SANDSTONE.defaultBlockState());
             this.b.set(0, 9, HALF, Blocks.CHISELED_SANDSTONE.defaultBlockState());
-            // (verblichene türkise Kacheln – glasierte waren zu grell)
-            BlockState tile = Blocks.DYED_TERRACOTTA.pick(DyeColor.CYAN).defaultBlockState();
+            // in der Mauer über dem Bogen ein Feld aus Kacheln (seit 1.0 Beta 18), in der Mitte die Sonne
+            for (int x = -2; x <= 2; x++) {
+                for (int y = 8; y <= 9; y++) {
+                    this.b.set(x, y, HALF, x == 0 ? Altreich.GELB : Math.abs(x) == 1 ? Altreich.OCKER : Altreich.TUERKIS);
+                }
+            }
             for (int y = 0; y <= 12; y++) {
                 for (int x = -4; x <= 4; x++) {
                     int ax = Math.abs(x);
@@ -330,7 +413,8 @@ final class Caravanserai {
                     } else if (ax == 4) {
                         s = y % 3 == 1 ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : Blocks.CUT_SANDSTONE.defaultBlockState();
                     } else if (ax == 3 || y == 10) {
-                        s = tile;
+                        int t = y == 10 ? x + 13 : y;
+                        s = t % 3 == 0 ? Altreich.GELB : t % 3 == 1 ? Altreich.TUERKIS : Blocks.LAPIS_BLOCK.defaultBlockState();
                     } else {
                         s = null;
                     }
@@ -400,6 +484,28 @@ final class Caravanserai {
             }
             this.b.set(-4, 1, -2, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
             this.b.set(-5 + 1, 1, -1, Blocks.LANTERN);
+        }
+
+        /** Der Basar im Hof: Sonnensegel aus buntem Tuch über den Warenresten, eine Palme, Lampen in den Kammern, Kissen (seit 1.0 Beta 18). */
+        void bazaar() {
+            for (int x = 3; x <= 4; x++) {
+                for (int z = 2; z <= 4; z++) {
+                    if (!this.b.chance(x, 45, z, 0.12f)) {
+                        this.b.set(x, 3, z, VillageBuilder.slab(Blocks.WOOL_SLAB.pick(z % 2 == 0 ? DyeColor.ORANGE : DyeColor.WHITE), SlabType.TOP));
+                    }
+                }
+            }
+            this.b.set(3, 1, 2, Blocks.ACACIA_FENCE);
+            this.b.set(3, 2, 2, Blocks.ACACIA_FENCE);
+            this.b.set(3, 3, 2, VillageBuilder.slab(Blocks.WOOL_SLAB.pick(DyeColor.ORANGE), SlabType.TOP));
+            Kit.palm(this.b, 3, 1, -3, Direction.WEST, 8);
+            this.b.set(3, 0, -3, Blocks.SAND);
+            for (int[] p : new int[][] {{9, 0}, {-9, 0}, {0, -9}, {9, 9}, {-9, 7}}) {
+                this.b.hangingLantern(p[0], 4, p[1], Blocks.LANTERN);
+            }
+            for (int[] p : new int[][] {{-10, 1, 0}, {-10, 1, 1}, {10, 1, -1}, {10, 1, 0}, {-1, 1, -10}, {0, 1, -10}}) {
+                this.b.set(p[0], p[1], p[2], VillageBuilder.slab(Blocks.WOOL_SLAB.pick((p[0] + p[2]) % 2 == 0 ? DyeColor.RED : DyeColor.YELLOW), SlabType.BOTTOM));
+            }
         }
 
         void brushable(int x, int y, int z, boolean suspicious, ResourceKey<LootTable> loot) {

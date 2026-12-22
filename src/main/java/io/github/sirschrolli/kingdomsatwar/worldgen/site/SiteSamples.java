@@ -93,7 +93,7 @@ public final class SiteSamples {
     /** Eine Frostgrotte mit der Mitte der Stube bei {@code origin} (y = Boden), der Eingang im Süden. */
     public static SitePiece frostGrotto(BlockPos origin) {
         return new SitePiece(SiteKind.FROST_GROTTO, 0, origin, Rotation.NONE, 0xF20L, new int[0],
-                SitePiece.box(origin, Rotation.NONE, -10, -7, -10, 10, 9, 13));
+                FrostGrotto.box(origin, Rotation.NONE));
     }
 
     /** Ein Räuberlager mit der Mitte bei {@code origin} (y = über dem Boden), das Tor im Süden. */

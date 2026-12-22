@@ -1149,24 +1149,30 @@ final class DungeonGameTests {
             if (top < 6) {
                 problems.add(name + ": hinter dem Tor ist der Hügel nur " + (top + 1) + " hoch");
             }
-            // nichts schwebt: in jeder Spalte des Hügels ist über der ersten Luft nur noch Luft
-            int floating = 0;
-            for (int x = -15; x <= 15; x++) {
-                for (int z = -22; z <= -1; z++) {
-                    boolean air = false;
-                    for (int y = -1; y <= 16; y++) {
-                        boolean empty = level.getBlockState(o.offset(x, y, z)).isAir();
-                        if (empty) {
-                            air = true;
-                        } else if (air) {
-                            floating++;
-                            if (floating <= 3) {
-                                problems.add(name + ": über Luft schwebt " + level.getBlockState(o.offset(x, y, z)) + " bei (" + x + ", " + y
-                                        + ", " + z + ")");
-                            }
-                            break;
-                        }
+            // nichts schwebt: Alles über dem Boden hängt mit ihm zusammen, auch über Ecken (seit 1.0 Beta 18 ragen über den Toren Kronen,
+            // Pilzhüte und Spinnenbeine frei hinaus – vorher durfte über Luft überhaupt nichts mehr sein)
+            Set<BlockPos> held = new HashSet<>();
+            ArrayDeque<BlockPos> open = new ArrayDeque<>();
+            BoundingBox area = BoundingBox.fromCorners(o.offset(-15, 0, -22), o.offset(15, 16, 13));
+            for (BlockPos pos : BlockPos.betweenClosed(o.offset(-15, 0, -22), o.offset(15, 0, 13))) {
+                if (!level.getBlockState(pos).isAir()) {
+                    held.add(pos.immutable());
+                    open.add(pos.immutable());
+                }
+            }
+            while (!open.isEmpty()) {
+                BlockPos pos = open.poll();
+                for (BlockPos next : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                    if (area.isInside(next) && !level.getBlockState(next).isAir() && !held.contains(next)) {
+                        held.add(next.immutable());
+                        open.add(next.immutable());
                     }
+                }
+            }
+            int floating = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(o.offset(-15, 0, -22), o.offset(15, 16, 13))) {
+                if (!level.getBlockState(pos).isAir() && !held.contains(pos) && ++floating <= 3) {
+                    problems.add(name + ": es schwebt " + level.getBlockState(pos) + " bei " + pos.subtract(o).toShortString());
                 }
             }
         }

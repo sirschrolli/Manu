@@ -224,11 +224,8 @@ public final class ExpeditionCamp {
             }
             this.flag(5, 3, 3);
             // Brennholz, neben den Vorräten gestapelt
-            for (int z = -2; z <= 0; z++) {
-                this.b.set(8, 0, z, this.wood.log(Direction.Axis.X));
-            }
-            this.b.set(8, 1, -2, this.wood.log(Direction.Axis.X));
-            this.b.set(8, 1, -1, this.wood.log(Direction.Axis.X));
+            Lager.holzstoss(this.b, 8, 0, -1, Direction.SOUTH, 3, this.wood, false);
+            this.surroundings();
         }
 
         /** Das Lager im Regen: ein Zelt steht, eines ist eingestürzt, ein Karren mit gebrochenem Rad, umgestürzte Fässer, Schlamm, Pfützen. */
@@ -338,36 +335,24 @@ public final class ExpeditionCamp {
          * fehlen Stücke der Leinwand.
          */
         private void tent(int cx, int z0, int z1, int half, DyeColor canvas, DyeColor stripe, float torn) {
-            int middle = (z0 + z1) / 2;
-            for (int z = z0; z <= z1; z++) {
-                DyeColor color = z == middle ? stripe : canvas;
-                Block stairs = Blocks.WOOL_STAIRS.pick(color);
-                for (int k = 0; k < half; k++) {
-                    if (torn <= 0.0f || this.b.noise(cx - half + k, k, z) >= torn) {
-                        this.b.set(cx - half + k, k, z, VillageBuilder.stairs(stairs, Direction.EAST, Half.BOTTOM));
-                    }
-                    if (torn <= 0.0f || this.b.noise(cx + half - k, k, z) >= torn) {
-                        this.b.set(cx + half - k, k, z, VillageBuilder.stairs(stairs, Direction.WEST, Half.BOTTOM));
-                    }
-                }
-                if (torn <= 0.0f || this.b.noise(cx, half, z) >= torn * 0.6f) {
-                    this.b.set(cx, half, z, Blocks.WOOL.pick(color).defaultBlockState());
-                }
-            }
-            // hinten zu
-            for (int k = 0; k < half; k++) {
-                for (int x = cx - half + k + 1; x <= cx + half - k - 1; x++) {
-                    if (torn <= 0.0f || this.b.noise(x, k, z0 - 1) >= torn) {
-                        this.b.set(x, k, z0, Blocks.WOOL.pick(canvas).defaultBlockState());
-                    }
-                }
-            }
+            Lager.zelt(this.b, cx, 0, z0, z1, half, canvas, stripe, this.wood, torn);
         }
 
-        /** Die Zeltleinen vorn: zwei Pflöcke neben dem Eingang. */
+        /** Vor dem Eingang links ein Pfahl mit einer Laterne (die Heringe der Leinen setzt seit 1.0 Beta 18 das Zelt selbst). */
         private void ropes(int cx, int z1, int half) {
-            this.b.set(cx - half - 1, 0, z1 + 1, this.wood.fence().defaultBlockState());
-            this.b.set(cx + half + 1, 0, z1 + 1, this.wood.fence().defaultBlockState());
+            this.b.set(cx - half - 1, 0, z1 + 1, this.wood.logY());
+            this.b.set(cx - half - 1, 1, z1 + 1, this.wood.fence().defaultBlockState());
+            this.b.set(cx - half - 1, 2, z1 + 1, Blocks.LANTERN.defaultBlockState());
+        }
+
+        /** Was zu einem frischen Lager gehört: Baumstümpfe ringsum, Kraut am Rand, Holz unter einem Schutzdach. */
+        private void surroundings() {
+            for (int[] p : new int[][] {{-8, -2}, {7, 5}, {-5, 7}, {9, 2}}) {
+                Lager.stumpf(this.b, p[0], p[1], this.wood);
+            }
+            if (this.soft()) {
+                Zier.kraut(this.b, 7.5, 12.0, 0.32f, 27, null, Blocks.SHORT_GRASS, Blocks.FERN, Blocks.SHORT_GRASS, Blocks.LEAF_LITTER, Blocks.BUSH);
+            }
         }
 
         /** Wächst hier Gras (oder Podsol, Erde)? Nur dann gibt es Schlamm, Pfützen, ausgetretenen Boden und Moos. */

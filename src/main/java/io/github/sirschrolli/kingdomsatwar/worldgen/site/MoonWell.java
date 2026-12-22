@@ -20,8 +20,11 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * stillen Wasser hinabführen, das Stufenmuster aus poliertem Schattenstein, Ziegeln und Bändern aus gemeißeltem Stein,
  * gekerbt von kleinen Zierstufen. In der Mitte jeder Seite eine breite Treppe hinab, auf halber Tiefe Absätze mit
  * Opferschalen und der Truhe. Um die Grube ein gepflasterter Platz mit Brüstung, an den Ecken vier Pavillons mit
- * Mondlaternen, im Norden ein Tor mit der Mondsichel aus Mondsilber. Auf dem Grund leuchtet Nachtkristall; Glimmermoos
- * überwächst manche Stufe. Glimmerfalter umschwirren das Licht.
+ * Mondlaternen. Auf dem Grund leuchtet Nachtkristall; Glimmermoos überwächst manche Stufe. Glimmerfalter umschwirren das Licht.
+ *
+ * <p>Seit 1.0 Beta 18 steht im Norden das Mondtor: ein siebzehn Blöcke hoher Ring aus Mondsilber und Schattenstein, durch dessen runde Öffnung
+ * man auf den Brunnen schaut (das Wahrzeichen; vorher ein schmales Tor mit einer Sichel). Die Pavillons haben zwei Dächer übereinander, im
+ * Pflaster am Eingang liegen die Mondphasen, und zwei alte Schattenbäume beugen sich über den Platz.
  *
  * <p>Eigene Koordinaten: y = 0 ist der Platz (Fußboden y = -1); die Grube liegt um (0, 0, 0).
  */
@@ -49,7 +52,7 @@ final class MoonWell {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) PAD + 5;
-        return new SitePiece(SiteKind.MOON_WELL, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -16, -r, r, 14, r));
+        return new SitePiece(SiteKind.MOON_WELL, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -16, -r, r, 18, r));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -148,6 +151,18 @@ final class MoonWell {
                     }
                 }
             }
+            // die Mondphasen im Pflaster vor der südlichen Treppe: Neumond, zunehmend, voll, abnehmend, Neumond
+            BlockState hell = Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get());
+            for (int k = -2; k <= 2; k++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = 0; dz <= 2; dz++) {
+                        boolean licht = k == 0 || k == -1 && dx >= 0 || k == 1 && dx <= 0;
+                        this.b.set(k * 4 + dx, -1, 11 + dz, licht ? hell : this.pillar());
+                    }
+                }
+            }
+            // der Rand des Platzes: eine flache Stufe, damit er sich vom Gras abhebt
+            Zier.ring(this.b, -14, -14, 14, 14, -1, ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get(), Half.BOTTOM, null);
         }
 
         /** Die Grube: Ring um Ring eine Stufe tiefer, das Muster der Stufen, die Zierstufen, unten das Wasser. */
@@ -161,7 +176,7 @@ final class MoonWell {
                     }
                     // abwechselnd polierter Stein und Ziegel, jeder dritte Ring ein Band aus gemeißeltem Stein, hier und da Glimmermoos
                     BlockState step = m % 3 == 0 ? this.chiseled() : m % 2 == 0 ? this.polished() : this.bricks(x, floor, z);
-                    if (m > SHORE && !flight(x, z) && this.b.chance(x, 43, z, 0.07f)) {
+                    if (m > SHORE && !flight(x, z) && Zier.fleck(this.b, x, floor, z, 2.8, 43) < 0.16f) {
                         step = Kit.s(ShadowBlocks.GLIMMER_MOSS.get());
                     }
                     this.b.set(x, floor, z, step);
@@ -181,8 +196,12 @@ final class MoonWell {
             // am Grund leuchtet Nachtkristall, ringsum Mondsilber
             int bottom = floorAt(0);
             this.b.set(0, bottom, 0, Kit.s(ShadowBlocks.NIGHT_CRYSTAL.get()));
-            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                this.b.set(d[0], bottom, d[1], Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()));
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (x != 0 || z != 0) {
+                        this.b.set(x, floorAt(Math.max(Math.abs(x), Math.abs(z))), z, Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()));
+                    }
+                }
             }
         }
 
@@ -223,25 +242,47 @@ final class MoonWell {
             }
         }
 
-        /** Vier Pavillons an den Ecken des Platzes: Säulen aus Tiefschattenstein, ein Zeltdach, darunter eine Mondlaterne. */
+        /** Vier Pavillons an den Ecken des Platzes: Säulen aus Tiefschattenstein mit Kapitellen, zwei Dächer übereinander, dazwischen leuchtet Nachtkristall. */
         private void pavilions() {
+            net.minecraft.world.level.block.Block stairs = ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get();
             for (int sx = -1; sx <= 1; sx += 2) {
                 for (int sz = -1; sz <= 1; sz += 2) {
                     int cx = sx * 12;
                     int cz = sz * 12;
-                    for (int[] p : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
-                        this.b.set(cx + p[0], -1, cz + p[1], this.chiseled());
-                        for (int y = 0; y <= 3; y++) {
-                            this.b.set(cx + p[0], y, cz + p[1], this.pillar());
+                    for (int px = -2; px <= 2; px += 4) {
+                        for (int pz = -2; pz <= 2; pz += 4) {
+                            int x = cx + px;
+                            int z = cz + pz;
+                            Zier.fuss(this.b, x, -2, z, 6, Zier.rein(this.chiseled()));
+                            this.b.set(x, -1, z, this.chiseled());
+                            this.b.set(x, 0, z, this.chiseled());
+                            for (int y = 1; y <= 3; y++) {
+                                this.b.set(x, y, z, this.pillar());
+                            }
+                            // Kapitelle: Kragsteine nach innen
+                            this.b.set(x - Integer.signum(px), 3, z, VillageBuilder.stairs(stairs, px < 0 ? Direction.WEST : Direction.EAST, Half.TOP));
+                            this.b.set(x, 3, z - Integer.signum(pz), VillageBuilder.stairs(stairs, pz < 0 ? Direction.NORTH : Direction.SOUTH, Half.TOP));
                         }
                     }
                     this.b.set(cx, -1, cz, Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()));
-                    int top = this.b.hipRoof(cx - 2, cz - 2, cx + 2, cz + 2, 4, ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get(), this.polished());
-                    for (int x = cx - 1; x <= cx + 1; x++) {
-                        for (int z = cz - 1; z <= cz + 1; z++) {
+                    this.b.hipRoof(cx - 3, cz - 3, cx + 3, cz + 3, 4, stairs, this.polished());
+                    for (int x = cx - 2; x <= cx + 2; x++) {
+                        for (int z = cz - 2; z <= cz + 2; z++) {
                             this.b.set(x, 4, z, x == cx && z == cz ? this.polished() : VillageBuilder.slab(ShadowBlocks.SHADOW_STONE_BRICKS.slab().get(), SlabType.TOP));
                         }
                     }
+                    // die Laterne auf dem Dach: vier kurze Pfosten um einen Nachtkristall, darüber das zweite Dach
+                    for (int x = cx - 1; x <= cx + 1; x++) {
+                        for (int z = cz - 1; z <= cz + 1; z++) {
+                            boolean ecke = x != cx && z != cz;
+                            this.b.set(x, 6, z, this.polished());
+                            for (int y = 7; y <= 8; y++) {
+                                this.b.set(x, y, z, ecke ? this.pillar() : x == cx && z == cz ? Kit.s(ShadowBlocks.NIGHT_CRYSTAL.get()) : Kit.s(Blocks.AIR));
+                            }
+                        }
+                    }
+                    int top = this.b.hipRoof(cx - 2, cz - 2, cx + 2, cz + 2, 9, stairs, this.polished());
+                    this.b.set(cx, 9, cz, this.polished());
                     this.b.set(cx, top + 1, cz, this.chiseled());
                     this.b.set(cx, top + 2, cz, this.lantern(false));
                     this.b.set(cx, 3, cz, this.lantern(true));
@@ -249,39 +290,86 @@ final class MoonWell {
             }
         }
 
-        /** Das Tor im Norden: zwei hohe Pfeiler, ein Sturz, darauf die liegende Mondsichel aus Mondsilber mit einem Stern. */
+        /**
+         * Das Mondtor im Norden (seit 1.0 Beta 18): ein gewaltiger Ring, innen Mondsilber, außen Schattenstein, zwei Blöcke stark, unten im Boden
+         * versenkt. Durch die runde Öffnung (elf Blöcke weit) geht man auf den Platz; oben hängen Laternen an Ketten, zu beiden Seiten
+         * läuft eine Mauer in Stufen zu den Pavillons aus.
+         */
         private void gate() {
-            int z = -13;
-            for (int x : new int[] {-3, 3}) {
-                for (int y = 0; y <= 6; y++) {
-                    this.b.set(x, y, z, y == 0 || y == 6 ? this.chiseled() : this.pillar());
-                }
-            }
-            for (int x = -3; x <= 3; x++) {
-                this.b.set(x, 7, z, Math.abs(x) == 3 ? this.polished() : VillageBuilder.slab(ShadowBlocks.POLISHED_SHADOW_STONE.slab().get(), SlabType.BOTTOM));
-            }
-            for (int x = -2; x <= 2; x++) {
-                this.b.set(x, 6, z, VillageBuilder.stairs(ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get(), x < 0 ? Direction.EAST : Direction.WEST, Half.TOP));
-            }
-            this.b.set(0, 6, z, VillageBuilder.slab(ShadowBlocks.SHADOW_STONE_BRICKS.slab().get(), SlabType.TOP));
-            int[][] moon = {{-1, 8}, {0, 8}, {1, 8}, {-2, 8}, {2, 8}, {-3, 9}, {-2, 9}, {2, 9}, {3, 9}, {-3, 10}, {3, 10}};
-            for (int[] m : moon) {
-                this.b.set(m[0], m[1], z, Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()));
-            }
-            this.b.set(0, 10, z, Kit.s(ShadowBlocks.NIGHT_CRYSTAL.get()));
-            this.b.set(0, 5, z, this.lantern(true));
-        }
-
-        /** Grün am Rand des Platzes: Sternblüten und Schattensprossen. */
-        private void greenery() {
-            for (int x = -15; x <= 15; x++) {
-                for (int z = -15; z <= 15; z++) {
-                    int m = ring(x, z);
-                    if (m < 14 || !this.b.get(x, 0, z).isAir() || !this.b.chance(x, 41, z, 0.3f)) {
+            int cy = 6;
+            BlockState silber = Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get());
+            for (int x = -9; x <= 9; x++) {
+                for (int y = -3; y <= 15; y++) {
+                    double r = Math.sqrt(x * x + (y - cy) * (y - cy));
+                    if (r > 8.4) {
                         continue;
                     }
-                    BlockState plant = this.b.chance(x, 42, z, 0.5f) ? Kit.s(ShadowBlocks.STAR_BLOSSOM.get()) : Kit.s(ShadowBlocks.SHADOW_SPROUTS.get());
-                    Kit.plant(this.b, x, 0, z, plant);
+                    for (int z = -14; z <= -13; z++) {
+                        if (r < 5.9) {
+                            if (y >= 0) {
+                                this.b.set(x, y, z, Kit.s(Blocks.AIR));
+                            } else if (y == -1) {
+                                this.b.set(x, y, z, this.polished());
+                            }
+                            continue;
+                        }
+                        this.b.set(x, y, z, r < 6.8 ? silber : r < 7.6 ? this.polished() : this.bricks(x, y, z));
+                    }
+                    // Knäufe auf dem Ring, je einer alle 30 Grad, vorn und hinten
+                    double a = Math.atan2(y - cy, x) / (Math.PI / 6.0);
+                    if (r >= 6.8 && r < 7.8 && y >= 1 && Math.abs(a - Math.round(a)) < 0.13) {
+                        this.b.set(x, y, -12, this.chiseled());
+                        this.b.set(x, y, -15, this.chiseled());
+                    }
+                }
+            }
+            for (int x = -3; x <= 3; x += 3) {
+                this.b.set(x, 11, -13, Kit.s(Blocks.IRON_CHAIN));
+                if (x == 0) {
+                    this.b.set(x, 10, -13, Kit.s(Blocks.IRON_CHAIN));
+                }
+                this.b.set(x, x == 0 ? 9 : 10, -13, this.lantern(true));
+            }
+            // die Mauern zu den Pavillons
+            for (int s = -1; s <= 1; s += 2) {
+                for (int ax = 7; ax <= 10; ax++) {
+                    int x = s * ax;
+                    int h = 6 - (ax - 7);
+                    for (int z = -14; z <= -13; z++) {
+                        for (int y = 0; y < h; y++) {
+                            if (this.b.get(x, y, z).isAir()) {
+                                this.b.set(x, y, z, y == h - 1 ? this.chiseled() : this.bricks(x, y, z));
+                            }
+                        }
+                        if (this.b.get(x, h, z).isAir()) {
+                            this.b.set(x, h, z, VillageBuilder.stairs(ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get(), s < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Grün am Rand des Platzes: Sternblüten, Mondfarn und Schattensprossen in Gruppen, dazu zwei alte Schattenbäume. */
+        private void greenery() {
+            Zier.Stoff holz = Zier.rein(ShadowBlocks.SHADOW_WOOD.get());
+            Zier.Stoff laub = Zier.rein(Zier.laub(ShadowBlocks.SHADOW_LEAVES.get()));
+            Zier.altbaum(this.b, -17, 0, -3, 7, 4.6, holz, laub, null, 45);
+            Zier.altbaum(this.b, 17, 0, 5, 6, 4.2, holz, laub, null, 47);
+            for (int x = -19; x <= 19; x++) {
+                for (int z = -19; z <= 19; z++) {
+                    int m = ring(x, z);
+                    if (m < 15 || Math.abs(x) <= 2 && z > 0 || !this.b.here(x, 0, z) || !this.b.chance(x, 41, z, 0.3f)) {
+                        continue;
+                    }
+                    int y = Kit.groundAt(this.b, x, z, 6);
+                    if (y == Integer.MIN_VALUE || !this.b.get(x, y, z).isAir()) {
+                        continue;
+                    }
+                    float p = Zier.fleck(this.b, x, 0, z, 3.6, 42);
+                    BlockState plant = Kit.s(p < 0.3f ? ShadowBlocks.STAR_BLOSSOM.get() : p < 0.5f ? ShadowBlocks.PALE_GRASS.get() : ShadowBlocks.SHADOW_SPROUTS.get());
+                    if (plant.canSurvive(this.b.level, this.b.world(x, y, z))) {
+                        Kit.plant(this.b, x, y, z, plant);
+                    }
                 }
             }
         }

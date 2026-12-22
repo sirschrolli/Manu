@@ -194,7 +194,16 @@ public final class DigSite {
             this.spoil();
             this.tent();
             this.desk();
+            this.colossus();
             this.campfire();
+            Zier.weg(this.b, 1.8, this.ground == GRASS ? Zier.trampelpfad() : Zier.mischung(24, this.heap[0].getBlock(), Zier.teil(this.strata[1].getBlock(), 0.3f)),
+                    -5, 6, -2, 11, 1, 13);
+            Zier.weg(this.b, 1.6, this.ground == GRASS ? Zier.trampelpfad() : Zier.mischung(24, this.heap[0].getBlock(), Zier.teil(this.strata[1].getBlock(), 0.3f)),
+                    -4, 5, 6, 5, 7, -5);
+            if (this.ground == GRASS) {
+                Zier.kraut(this.b, 8.0, 13.0, 0.3f, 26, (x, z) -> x >= -11 && x <= -5 && z >= 4 && z <= 10 || x >= 1 && x <= 9 && z >= 7 && z <= 12,
+                        Blocks.SHORT_GRASS, Blocks.OXEYE_DAISY, Blocks.SHORT_GRASS, Blocks.CORNFLOWER, Blocks.BUSH);
+            }
             Kit.mob(this.b, Archaeology.ARCHAEOLOGIST.get(), DESK.getX(), DESK.getY(), DESK.getZ(), Direction.SOUTH);
         }
 
@@ -354,26 +363,74 @@ public final class DigSite {
          * geschlossen, vorn offen zum Schnitt; darin ein Feldbett, ein Fass mit Vorräten und eine Laterne unter dem First.
          */
         private void tent() {
-            for (int z = -11; z <= -7; z++) {
-                DyeColor color = z == -9 ? DyeColor.LIGHT_GRAY : DyeColor.WHITE;
-                net.minecraft.world.level.block.Block stairs = Blocks.WOOL_STAIRS.pick(color);
-                this.b.set(-3, 0, z, VillageBuilder.stairs(stairs, Direction.EAST, Half.BOTTOM));
-                this.b.set(-2, 1, z, VillageBuilder.stairs(stairs, Direction.EAST, Half.BOTTOM));
-                this.b.set(-1, 2, z, Blocks.WOOL.pick(color).defaultBlockState());
-                this.b.set(0, 1, z, VillageBuilder.stairs(stairs, Direction.WEST, Half.BOTTOM));
-                this.b.set(1, 0, z, VillageBuilder.stairs(stairs, Direction.WEST, Half.BOTTOM));
-            }
-            // hinten zu
-            this.b.set(-2, 0, -11, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
-            this.b.set(-1, 0, -11, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
-            this.b.set(-1, 1, -11, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
-            this.b.set(0, 0, -11, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
+            Lager.zelt(this.b, -1, 0, -11, -7, 2, DyeColor.WHITE, DyeColor.ORANGE, this.wood, 0.0f);
             this.b.bed(-2, 0, -9, Blocks.BED.pick(DyeColor.GREEN), Direction.SOUTH);
             Kit.lootBarrel(this.b, 0, 0, -10, ModLootTables.DIG_SITE_CAMP);
             this.b.hangingLantern(-1, 1, -9, Blocks.LANTERN);
-            // die Zeltleinen vorn: zwei Pflöcke
-            this.b.set(-4, 0, -6, this.wood.fence().defaultBlockState());
-            this.b.set(2, 0, -6, this.wood.fence().defaultBlockState());
+            // daneben Kisten und Krüge für die Funde
+            Kit.barrel(this.b, 3, 0, -9, Direction.UP);
+            Kit.barrel(this.b, 3, 0, -10, Direction.SOUTH);
+            Kit.barrel(this.b, 3, 1, -10, Direction.UP);
+            this.b.set(4, 0, -9, Blocks.DECORATED_POT.defaultBlockState());
+        }
+
+        /**
+         * Der große Fund (seit 1.0 Beta 18): der Kopf eines Kolosses der alten Könige, halb aus der Erde gehoben – mit Stirnband, tiefen
+         * Augen und breiter Nase, drei breit und fünf hoch; ein Balkengestell mit Ketten soll ihn auf den Schlitten ziehen.
+         */
+        private void colossus() {
+            int cx = 5;
+            int cz = 9;
+            BlockState band = this.ground == GRASS ? s(Blocks.CUT_COPPER.waxed().oxidized()) : Altreich.TUERKIS;
+            net.minecraft.world.level.block.Block steps = this.ground == SAND ? Blocks.SANDSTONE_STAIRS : this.ground == RED_SAND ? Blocks.RED_SANDSTONE_STAIRS
+                    : Blocks.STONE_BRICK_STAIRS;
+            for (int x = cx - 2; x <= cx + 2; x++) {
+                for (int z = cz - 1; z <= cz + 2; z++) {
+                    int ax = Math.abs(x - cx);
+                    // die Grube ringsum: aufgewühlte Erde
+                    this.b.set(x, -1, z, this.heap[Math.floorMod(x * 3 + z, 2)]);
+                    if (ax == 2) {
+                        continue;
+                    }
+                    for (int y = 0; y <= 4; y++) {
+                        boolean back = z == cz + 2;
+                        if (z == cz - 1 || back && y == 4) {
+                            continue;
+                        }
+                        this.b.set(x, y, z, y == 3 ? band : this.wall(x + z * 2, y));
+                    }
+                    this.b.set(x, 5, cz, VillageBuilder.stairs(steps, Direction.SOUTH, Half.BOTTOM));
+                    this.b.set(x, 5, cz + 1, VillageBuilder.stairs(steps, Direction.NORTH, Half.BOTTOM));
+                    this.b.set(x, 4, cz + 2, VillageBuilder.stairs(steps, Direction.NORTH, Half.BOTTOM));
+                }
+            }
+            // das Gesicht (Blick nach Norden, zum Schnitt): Augen, Nase, Lippen, Kinn
+            for (int s = -1; s <= 1; s += 2) {
+                this.b.set(cx + s, 2, cz, Kit.s(Blocks.CONCRETE.pick(DyeColor.BLACK)));
+                this.b.set(cx + s, 3, cz - 1, VillageBuilder.stairs(steps, Direction.SOUTH, Half.TOP));
+                this.b.set(cx + s * 2, 2, cz + 1, VillageBuilder.stairs(steps, s < 0 ? Direction.EAST : Direction.WEST, Half.TOP));
+                this.b.set(cx + s * 2, 1, cz + 1, VillageBuilder.stairs(steps, s < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+            }
+            this.b.set(cx, 2, cz - 1, this.chiseled);
+            this.b.set(cx, 3, cz - 1, this.chiseled);
+            this.b.set(cx, 1, cz - 1, VillageBuilder.stairs(steps, Direction.SOUTH, Half.TOP));
+            for (int x = cx - 1; x <= cx + 1; x++) {
+                this.b.set(x, 0, cz - 1, VillageBuilder.stairs(steps, Direction.SOUTH, Half.BOTTOM));
+            }
+            // das Gestell: zwei Pfosten, ein Balken, Ketten
+            for (int s = -3; s <= 3; s += 6) {
+                for (int y = 0; y <= 6; y++) {
+                    this.b.set(cx + s, y, cz + 1, y == 0 ? this.wood.logY() : this.wood.fence().defaultBlockState());
+                }
+                this.b.set(cx + s, 0, cz, this.wood.stair(Direction.SOUTH, Half.BOTTOM));
+                this.b.set(cx + s, 0, cz + 2, this.wood.stair(Direction.NORTH, Half.BOTTOM));
+            }
+            for (int x = cx - 3; x <= cx + 3; x++) {
+                this.b.set(x, 7, cz + 1, this.wood.log(Direction.Axis.X));
+            }
+            for (int s = -1; s <= 1; s += 2) {
+                this.b.set(cx + s, 6, cz + 1, Kit.s(Blocks.IRON_CHAIN));
+            }
         }
 
         /**
@@ -385,16 +442,8 @@ public final class DigSite {
             int x1 = -6;
             int z0 = 5;
             int z1 = 9;
-            for (int[] c : new int[][] {{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
-                this.b.set(c[0], 0, c[1], this.wood.fence().defaultBlockState());
-                this.b.set(c[0], 1, c[1], this.wood.fence().defaultBlockState());
-            }
-            for (int x = x0; x <= x1; x++) {
-                for (int z = z0; z <= z1; z++) {
-                    boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
-                    this.b.set(x, 2, z, edge ? this.wood.slab(SlabType.TOP) : Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
-                }
-            }
+            // das Sonnendach: gestreiftes Tuch auf vier Pfosten (seit 1.0 Beta 18 einen Block höher und nicht mehr wie ein Tisch)
+            Lager.segel(this.b, x0, z0, x1, z1, 0, 3, DyeColor.ORANGE, DyeColor.WHITE, this.wood);
             this.b.set(-9, 0, 6, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
             this.b.set(-9, 1, 6, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 0));
             this.b.set(-8, 0, 6, this.wood.planks().defaultBlockState());

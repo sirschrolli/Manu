@@ -35,7 +35,7 @@ public final class SiteLab {
         many(list, "aqueduct", SiteKind.AQUEDUCT, Wonders.Ground.ROCK, o -> SiteSamples.aqueduct(o, 29));
         one(list, "tide_shrine", SiteKind.TIDE_SHRINE, Wonders.Ground.LAND, true, o -> SiteSamples.tideShrine(o.below()));
         one(list, "sea_dragon", SiteKind.SEA_DRAGON, Wonders.Ground.SEABED, o -> SiteSamples.seaDragon(o, Rotation.NONE, true, o.getY() + 30));
-        one(list, "caravanserai", SiteKind.CARAVANSERAI, Wonders.Ground.LAND, true, SiteSamples::caravanserai);
+        one(list, "caravanserai", SiteKind.CARAVANSERAI, Wonders.Ground.LAND, true, o -> SiteSamples.caravanserai(o.below()));
         one(list, "serpent_temple", SiteKind.SERPENT_TEMPLE, Wonders.Ground.LAND, o -> SiteSamples.serpentTemple(o.below()));
         one(list, "witch_tree", SiteKind.WITCH_TREE, Wonders.Ground.LAND, SiteSamples::witchTree);
         one(list, "frost_grotto", SiteKind.FROST_GROTTO, Wonders.Ground.LAND, SiteSamples::frostGrotto);
@@ -43,6 +43,7 @@ public final class SiteLab {
         one(list, "charcoal_camp", SiteKind.CHARCOAL_CAMP, Wonders.Ground.LAND, o -> SiteSamples.charcoalCamp(o, 1));
         one(list, "ember_gate", SiteKind.EMBER_GATE, Wonders.Ground.LAND, SiteSamples::emberGate);
         one(list, "clam_field", SiteKind.CLAM_FIELD, Wonders.Ground.SEABED, o -> SiteSamples.clamField(o.below(), true));
+        one(list, "clam_field_cold", SiteKind.CLAM_FIELD, Wonders.Ground.SEABED, o -> SiteSamples.clamField(o.below(), false));
         one(list, "coral_palace", SiteKind.CORAL_PALACE, Wonders.Ground.SEABED, SiteSamples::coralPalace);
         one(list, "buried_abbey", SiteKind.BURIED_ABBEY, Wonders.Ground.ROCK, o -> SiteSamples.buriedAbbey(o, 30));
         one(list, "silent_cathedral", SiteKind.SILENT_CATHEDRAL, Wonders.Ground.ROCK, SiteSamples::silentCathedral);
@@ -128,6 +129,11 @@ public final class SiteLab {
      * Baut ein Musterstück auf vorbereitetem Grund. {@code chunkwise}: Chunk für Chunk wie die Weltgenerierung, sonst in einem Zug.
      */
     public static List<SitePiece> build(ServerLevel level, Sample sample, BlockPos origin, boolean chunkwise) {
+        return build(level, sample, origin, chunkwise, 0);
+    }
+
+    /** Wie oben; bei {@code hang} über 0 steht es auf hügeligem Land (höchstens so viele Blöcke auf und ab). */
+    public static List<SitePiece> build(ServerLevel level, Sample sample, BlockPos origin, boolean chunkwise, int hang) {
         List<SitePiece> pieces = sample.pieces().apply(origin);
         BoundingBox area = area(origin, pieces);
         for (int cx = (area.minX() >> 4) - 1; cx <= (area.maxX() >> 4) + 1; cx++) {
@@ -135,7 +141,7 @@ public final class SiteLab {
                 level.getChunk(cx, cz, ChunkStatus.FULL, true);
             }
         }
-        WonderGround.prepare(level, sample.world(), sample.ground(), sample.sand(), origin, area);
+        WonderGround.prepare(level, sample.world(), sample.ground(), sample.sand(), hang, origin, area);
         if (!chunkwise) {
             for (SitePiece piece : pieces) {
                 piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), area,

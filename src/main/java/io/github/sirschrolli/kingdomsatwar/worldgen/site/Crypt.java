@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
- * Die Gruft der Vergessenen (seit 1.15): Unter einem verwitterten Mausoleum führt eine Wendeltreppe tief in den Fels. Unten
+ * Die Gruft der Vergessenen (seit 1.15): Unter einer verwitterten Totenkapelle ({@link CryptChapel}) führt eine Wendeltreppe tief in den Fels. Unten
  * liegt eine Vorhalle, dann ein Gang mit Grabnischen, links und rechts davon zwei Beinhäuser (Wände aus Knochen, je ein
  * Spawner der Gerippe und eine Truhe), und schließlich die große Gruft: eine gewölbte Halle aus Tiefenschiefer mit zwei
  * Reihen Pfeilern, Sarkophagen, Grabnischen voller Schädel, Seelenlaternen und purpurnen Bannern. Am Ende, auf einem Podest
@@ -81,7 +81,8 @@ final class Crypt {
     }
 
     static BoundingBox box(BlockPos origin, Rotation rotation, int surface) {
-        return SitePiece.box(origin, rotation, -10, -3, -16, 10, Math.max(14, surface + 11), 30);
+        // (seit 1.0 Beta 18 höher: über der Treppe steht eine Kapelle mit steilem Dach)
+        return SitePiece.box(origin, rotation, -12, -3, -16, 12, Math.max(14, surface + 19), 31);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -109,7 +110,7 @@ final class Crypt {
             this.antechamber();
             if (this.surface > 0) {
                 this.shaft();
-                this.mausoleum();
+                CryptChapel.build(this.b, this.surface);
             }
             this.lights();
             this.webs();

@@ -390,6 +390,31 @@ final class Zier {
     }
 
     /**
+     * Eine Kuppel um (cx, cz): Halbmesser {@code r} in Höhe {@code y}, {@code hoch} Lagen; außen Treppen, die die Rundung glätten, innen hohl.
+     * {@code fehlt} (Versatz zur Mitte): Dort ist sie eingestürzt. Gibt die Höhe des Scheitels zurück.
+     */
+    static int kuppel(VillageBuilder b, int cx, int y, int cz, double r, int hoch, Stoff voll, Block stairs, @Nullable BiPredicate<Integer, Integer> fehlt) {
+        for (int k = 0; k < hoch; k++) {
+            double aussen = r * Math.sqrt(1.0 - (double) (k * k) / (hoch * hoch));
+            double darauf = k + 1 == hoch ? -9.0 : r * Math.sqrt(1.0 - (double) ((k + 1) * (k + 1)) / (hoch * hoch));
+            int R = (int) Math.ceil(aussen);
+            for (int dx = -R; dx <= R; dx++) {
+                for (int dz = -R; dz <= R; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    if (d > aussen + 0.3 || d <= darauf - 0.9 || fehlt != null && fehlt.test(dx, dz) || !b.here(cx + dx, y + k, cz + dz)) {
+                        continue;
+                    }
+                    // was die nächste Lage nicht mehr deckt und am Rand liegt, ist abgeschrägt
+                    boolean rand = d > darauf + 0.3 && d > aussen - 0.7;
+                    b.set(cx + dx, y + k, cz + dz, rand && k + 1 < hoch ? VillageBuilder.ringStair(stairs, Half.BOTTOM, dx, dz, aussen + 0.3)
+                            : voll.at(b, cx + dx, y + k, cz + dz));
+                }
+            }
+        }
+        return y + hoch - 1;
+    }
+
+    /**
      * Eine Gaube im Dach: ein Fenster ({@code glas}, zwei hoch) mit Wangen und eigenem kleinen Satteldach; (x, y, z) ist das untere
      * Fensterfeld, {@code aus} zeigt vom Dach weg, {@code tief} Blöcke reicht sie zurück (bis ins Dach hinein).
      */
@@ -482,6 +507,11 @@ final class Zier {
             b.set(x, y + k, z, wood.fence());
         }
         b.set(x, y + 3, z, wood.logY());
+        if (!b.here(x + arm.getStepX(), y, z + arm.getStepZ())) {
+            // der Ausleger läge im Nachbarchunk, der den Boden unter dem Pfosten nicht kennt: Die Laterne steht dann obenauf
+            b.set(x, y + 4, z, lantern.defaultBlockState());
+            return;
+        }
         b.set(x + arm.getStepX(), y + 3, z + arm.getStepZ(), wood.fence());
         b.set(x + arm.getStepX(), y + 2, z + arm.getStepZ(), lantern.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
@@ -638,8 +668,13 @@ final class Zier {
 
     /** Gewachsener Boden, den ein Weg oder ein Beet ersetzen darf (kein Mauerwerk, keine Bretter). */
     static boolean erde(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.NYLIUM) || state.is(Blocks.GRAVEL) || state.is(Blocks.NETHERRACK)
-                || state.is(Blocks.END_STONE) || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.SNOW_BLOCK);
+        return humus(state) || state.is(BlockTags.SAND) || state.is(BlockTags.NYLIUM) || state.is(Blocks.GRAVEL) || state.is(Blocks.NETHERRACK)
+                || state.is(Blocks.SOUL_SAND) || state.is(Blocks.SOUL_SOIL) || state.is(Blocks.END_STONE) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.SNOW_BLOCK);
+    }
+
+    /** Erde, auf der etwas wächst: Gras, Podsol, Moos, Schlamm und die Erden der Mod (in dieser Version zählt {@code DIRT} kein Gras mehr). */
+    static boolean humus(BlockState state) {
+        return state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.DIRT);
     }
 
     private static double abstand(int x, int z, int ax, int az, int bx, int bz) {
@@ -676,7 +711,7 @@ final class Zier {
                     continue;
                 }
                 int y = Kit.groundAt(b, x, z, 9);
-                if (y == Integer.MIN_VALUE || !b.get(x, y, z).isAir() || !b.get(x, y - 1, z).is(BlockTags.DIRT) && !b.get(x, y - 1, z).is(BlockTags.SAND)) {
+                if (y == Integer.MIN_VALUE || !b.get(x, y, z).isAir() || !erde(b.get(x, y - 1, z)) || b.get(x, y - 1, z).is(Blocks.DIRT_PATH)) {
                     continue;
                 }
                 Block plant = pflanzen[Math.min(pflanzen.length - 1, (int) (fleck(b, x, 0, z, 4.0, salz + 3) * pflanzen.length))];
@@ -707,8 +742,79 @@ final class Zier {
                 }
             }
         }
+        fuss(b, x, base - 1, z, 8, rein(log));
         for (int y = 0; y < hoch; y++) {
             b.set(x, base + y, z, log.defaultBlockState());
+        }
+    }
+
+    // =====================================================================================
+    // Fels
+    // =====================================================================================
+
+    /**
+     * Eine Felsnase (für {@link #fels}): Mitte (x, z), Halbmesser am Fuß, Höhe. Ihr Halbmesser nimmt nach oben ab, aber in Stufen: harte Bänke
+     * stehen vor, weiche treten zurück – so entstehen Simse und kleine Überhänge statt einer glatten Kuppel.
+     */
+    record Nase(double x, double z, double rx, double rz, double hoch) {
+        /** Wie weit (x, y, z) von der Oberfläche weg ist: ≤ 1 innen. */
+        double weite(VillageBuilder b, int px, int y, int pz, int salz) {
+            if (y > this.hoch) {
+                return 9.0;
+            }
+            double t = Math.max(0.0, y) / this.hoch;
+            int bank = Math.floorDiv(y + salz, 3);
+            double stufe = 0.86 + 0.24 * b.noise(bank, 101 + salz, 0);
+            double r = Math.pow(1.0 - t * t, 0.55) * stufe + 0.02;
+            double dx = (px - this.x) / (this.rx * r);
+            double dz = (pz - this.z) / (this.rz * r);
+            double kante = (fleck(b, px, bank * 2, pz, 2.8, 103 + salz) - 0.5) * 0.42;
+            return Math.sqrt(dx * dx + dz * dz) + kante;
+        }
+    }
+
+    /** Ob (x, y, z) in einer der Felsnasen liegt – reine Rechnung, für jeden Chunk gleich. */
+    static boolean imFels(VillageBuilder b, int x, int y, int z, int salz, Nase... nasen) {
+        for (int i = 0; i < nasen.length; i++) {
+            Nase n = nasen[i];
+            if (Math.abs(x - n.x) <= n.rx + 2 && Math.abs(z - n.z) <= n.rz + 2 && n.weite(b, x, y, z, salz + i) <= 1.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Ein Felsen aus Nasen auf dem Boden bei y = {@code base}, bis zum gewachsenen Grund hinab: {@code stein} an den Flanken, {@code oben} auf den Simsen. */
+    static void fels(VillageBuilder b, int base, Stoff stein, Stoff oben, int salz, Nase... nasen) {
+        int x0 = Integer.MAX_VALUE;
+        int x1 = Integer.MIN_VALUE;
+        int z0 = Integer.MAX_VALUE;
+        int z1 = Integer.MIN_VALUE;
+        int hoch = 0;
+        for (Nase n : nasen) {
+            x0 = Math.min(x0, (int) Math.floor(n.x - n.rx - 1));
+            x1 = Math.max(x1, (int) Math.ceil(n.x + n.rx + 1));
+            z0 = Math.min(z0, (int) Math.floor(n.z - n.rz - 1));
+            z1 = Math.max(z1, (int) Math.ceil(n.z + n.rz + 1));
+            hoch = Math.max(hoch, (int) Math.ceil(n.hoch));
+        }
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                if (!b.here(x, base, z)) {
+                    continue;
+                }
+                boolean darueber = false;
+                for (int y = hoch; y >= 0; y--) {
+                    boolean hier = imFels(b, x, y, z, salz, nasen);
+                    if (hier) {
+                        set(b, x, base + y, z, darueber ? stein : oben);
+                    }
+                    darueber = hier;
+                }
+                if (darueber) {
+                    fuss(b, x, base - 1, z, 9, stein);
+                }
+            }
         }
     }
 
@@ -859,46 +965,95 @@ final class Zier {
 
     /** Gewachsener Meeresboden (Sand, Kies, Ton, Erde) – kein Mauerwerk und nichts zum Freipinseln. */
     private static boolean seeboden(BlockState state) {
-        return state.is(Blocks.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.RED_SAND) || state.is(BlockTags.DIRT)
-                || state.is(Blocks.STONE) || state.is(BlockTags.CORAL_BLOCKS);
+        return state.is(Blocks.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.RED_SAND) || humus(state) || state.is(Blocks.STONE);
     }
 
+    /** Je Koralle: Block, Fächer, Zweig. */
+    private static final Block[][] KORALLEN = {{Blocks.TUBE_CORAL_BLOCK, Blocks.TUBE_CORAL_FAN, Blocks.TUBE_CORAL}, {Blocks.BRAIN_CORAL_BLOCK,
+            Blocks.BRAIN_CORAL_FAN, Blocks.BRAIN_CORAL}, {Blocks.BUBBLE_CORAL_BLOCK, Blocks.BUBBLE_CORAL_FAN, Blocks.BUBBLE_CORAL}, {Blocks.FIRE_CORAL_BLOCK,
+            Blocks.FIRE_CORAL_FAN, Blocks.FIRE_CORAL}, {Blocks.HORN_CORAL_BLOCK, Blocks.HORN_CORAL_FAN, Blocks.HORN_CORAL}};
+
     /**
-     * Ein Korallengarten im Ring zwischen {@code innen} und {@code aussen}: Flecken gleicher Art, in ihrer Mitte höher, oben Fächer und Zweige;
-     * dazwischen Seegras, Seegurken, Seeanemonen und Muschelschalen. Jede Säule steht auf ihrem eigenen Grund.
+     * Ein Korallengarten im Ring zwischen {@code innen} und {@code aussen}: einzelne Stöcke – Kuppeln, Geweihe und Tische, jeder aus einer
+     * Art –, dazwischen heller Sand mit Wiesen aus Seegras, Seegurken, Seeanemonen und Muschelschalen. Jede Säule steht auf ihrem eigenen Grund.
      */
-    static void korallenbeet(VillageBuilder b, double innen, double aussen, float dicht, int salz) {
-        Block[][] arten = {{Blocks.TUBE_CORAL_BLOCK, Blocks.TUBE_CORAL_FAN, Blocks.TUBE_CORAL}, {Blocks.BRAIN_CORAL_BLOCK, Blocks.BRAIN_CORAL_FAN,
-                Blocks.BRAIN_CORAL}, {Blocks.BUBBLE_CORAL_BLOCK, Blocks.BUBBLE_CORAL_FAN, Blocks.BUBBLE_CORAL}, {Blocks.FIRE_CORAL_BLOCK,
-                Blocks.FIRE_CORAL_FAN, Blocks.FIRE_CORAL}, {Blocks.HORN_CORAL_BLOCK, Blocks.HORN_CORAL_FAN, Blocks.HORN_CORAL}};
-        Block[] klein = {Blocks.SEAGRASS, Blocks.SEAGRASS, Blocks.SEA_PICKLE, Kit.mod("purple_sea_anemone", Blocks.SEAGRASS), Kit.mod("orange_sea_anemone",
-                Blocks.SEAGRASS), Kit.mod("scallop_shells", Blocks.SEAGRASS), Blocks.SEAGRASS};
+    static void korallenbeet(VillageBuilder b, double innen, double aussen, int stoecke, int salz) {
+        for (int i = 0; i < stoecke; i++) {
+            double a = i * 2.39996 + b.noise(i, 78, salz) * 0.7;
+            double d = Math.sqrt(innen * innen + (aussen * aussen - innen * innen) * (i + 0.5) / stoecke);
+            koralle(b, (int) Math.round(Math.cos(a) * d), (int) Math.round(Math.sin(a) * d), (int) (b.noise(i, 79, salz) * 5), (int) (b.noise(i, 80, salz) * 3),
+                    1.2 + b.noise(i, 81, salz) * 1.2, salz + i);
+        }
+        Block[] klein = {Blocks.SEAGRASS, Blocks.SEA_PICKLE, Kit.mod("purple_sea_anemone", Blocks.SEAGRASS), Kit.mod("orange_sea_anemone", Blocks.SEAGRASS),
+                Kit.mod("scallop_shells", Blocks.SEAGRASS), Blocks.TUBE_CORAL_FAN, Blocks.FIRE_CORAL, Blocks.HORN_CORAL_FAN};
         int R = (int) Math.ceil(aussen);
         for (int x = -R; x <= R; x++) {
             for (int z = -R; z <= R; z++) {
                 double d = Math.sqrt(x * x + z * z);
-                if (d < innen || d > aussen || !b.here(x, 0, z)) {
+                if (d < innen - 1.5 || d > aussen || !b.here(x, 0, z)) {
                     continue;
                 }
                 int y = meeresgrund(b, x, z);
                 if (y == Integer.MIN_VALUE || !seeboden(b.get(x, y, z))) {
                     continue;
                 }
-                float f = fleck(b, x, 0, z, 3.4, salz);
-                if (f >= dicht) {
-                    if (b.noise(x, 79 + salz, z) < 0.16f) {
-                        b.set(x, y + 1, z, Kit.wet(klein[(int) (b.noise(x, 80 + salz, z) * klein.length)].defaultBlockState()));
+                float n = b.noise(x, 82 + salz, z);
+                if (fleck(b, x, 0, z, 3.4, salz) < 0.22f) {
+                    if (n < 0.6f) {
+                        b.set(x, y + 1, z, Kit.wet(Kit.s(Blocks.SEAGRASS)));
                     }
+                } else if (n < 0.09f) {
+                    b.set(x, y + 1, z, Kit.wet(klein[(int) (b.noise(x, 83 + salz, z) * klein.length)].defaultBlockState()));
+                }
+            }
+        }
+    }
+
+    /** Ein Korallenstock bei (cx, cz): {@code form} 0 Kuppel, 1 Geweih, 2 Tisch; {@code s} seine Größe (1,2 bis 2,4). */
+    static void koralle(VillageBuilder b, int cx, int cz, int art, int form, double s, int salz) {
+        Block[] k = KORALLEN[Math.floorMod(art, KORALLEN.length)];
+        int hoch = 2 + (int) Math.round(s);
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                int x = cx + dx;
+                int z = cz + dz;
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > 3.2 || !b.here(x, 0, z)) {
                     continue;
                 }
-                Block[] art = arten[Math.min(4, (int) (fleck(b, x, 9, z, 5.0, salz + 2) * 5))];
-                int hoch = 1 + (int) (b.noise(x, 81 + salz, z) * (1.2 + 3.2 * (1.0 - f / dicht)));
-                int top = y;
-                while (top < y + hoch && b.get(x, top + 1, z).is(Blocks.WATER) && b.get(x, top + 2, z).is(Blocks.WATER)) {
-                    b.set(x, ++top, z, art[0]);
+                int y = meeresgrund(b, x, z);
+                if (y == Integer.MIN_VALUE || !seeboden(b.get(x, y, z))) {
+                    continue;
                 }
-                if (top > y && b.get(x, top + 1, z).is(Blocks.WATER) && b.noise(x, 82 + salz, z) < 0.6f) {
-                    b.set(x, top + 1, z, Kit.wet(art[b.noise(x, 83 + salz, z) < 0.5f ? 1 : 2].defaultBlockState()));
+                float n = b.noise(x, 84 + salz, z);
+                int von = 1;
+                int bis = 0;
+                if (form == 0) {
+                    double q = d / (s + 0.35);
+                    bis = q <= 1.0 ? (int) Math.max(1, Math.round((0.7 + s) * Math.sqrt(1.0 - q * q) + (n - 0.5) * 0.5)) : 0;
+                } else if (dx == 0 && dz == 0) {
+                    bis = hoch;
+                } else if (form == 1) {
+                    // die Zinken des Geweihs: an jeder Seite einer, jeder setzt anders hoch an; außen ein zweiter
+                    boolean seite = dx == 0 || dz == 0;
+                    if (seite && d < 1.5) {
+                        von = 1 + (int) (n * 2.4);
+                        bis = von + 1 + (int) (b.noise(x, 85 + salz, z) * 1.8);
+                    } else if (seite && d < 2.5 && s > 1.6 && n < 0.55f) {
+                        von = 3;
+                        bis = 4 + (int) (n * 3);
+                    }
+                } else if (d <= s + 0.45 + (n - 0.5) * 0.5) {
+                    von = hoch;
+                    bis = hoch;
+                }
+                int top = 0;
+                for (int h = von; h <= bis && b.get(x, y + h + 1, z).is(Blocks.WATER); h++) {
+                    b.set(x, y + h, z, k[0]);
+                    top = h;
+                }
+                if (top > 0 && b.noise(x, 86 + salz, z) < (form == 0 ? 0.35f : 0.65f)) {
+                    b.set(x, y + top + 1, z, Kit.wet(k[n < 0.5f ? 1 : 2].defaultBlockState()));
                 }
             }
         }
@@ -928,7 +1083,7 @@ final class Zier {
                             break;
                         }
                     }
-                } else if (f > 0.86f) {
+                } else if (f > 0.945f) {
                     b.set(x, y + 1, z, n < 0.5f ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
                 } else if (n < 0.2f) {
                     b.set(x, y + 1, z, Kit.wet((n < 0.15f ? Blocks.SEAGRASS : n < 0.18f ? Blocks.SEA_PICKLE : Kit.mod("cockle_shells", Blocks.SEAGRASS))
@@ -1070,6 +1225,64 @@ final class Zier {
                 }
             }
         }
+    }
+
+    /**
+     * Reste einer Mauer rings um ein Rechteck: Jede Säule steht auf ihrem eigenen Grund und ist noch 0 bis {@code hoch} Blöcke hoch (in langen
+     * Wellen), oben oft eine Treppe oder Platte. {@code frei} lässt Tore offen.
+     */
+    static void mauerrest(VillageBuilder b, int x0, int z0, int x1, int z1, int hoch, Stoff stoff, Block stairs, Block slab, int salz, BiPredicate<Integer, Integer> frei) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                boolean rand = x == x0 || x == x1 || z == z0 || z == z1;
+                if (!rand || frei.test(x, z) || !b.here(x, 0, z)) {
+                    continue;
+                }
+                int y = Kit.groundAt(b, x, z, 8);
+                if (y == Integer.MIN_VALUE || !b.get(x, y, z).getFluidState().isEmpty()) {
+                    continue;
+                }
+                boolean ecke = (x == x0 || x == x1) && (z == z0 || z == z1);
+                double h = (fleck(b, x, 0, z, 3.6, salz) - 0.32) * 1.5 * hoch + (ecke ? 1.2 : 0.0);
+                int voll = (int) Math.floor(Math.min(hoch + 1, h));
+                if (voll < 0) {
+                    continue;
+                }
+                fuss(b, x, y - 1, z, 3, stoff);
+                for (int k = 0; k < voll; k++) {
+                    set(b, x, y + k, z, stoff);
+                }
+                if (h - voll > 0.45) {
+                    boolean entlangX = z == z0 || z == z1;
+                    Direction f = b.noise(x, 99 + salz, z) < 0.5f ? entlangX ? Direction.EAST : Direction.SOUTH : entlangX ? Direction.WEST : Direction.NORTH;
+                    b.set(x, y + voll, z, h - voll > 0.75 ? VillageBuilder.stairs(stairs, f, Half.BOTTOM) : VillageBuilder.slab(slab, SlabType.BOTTOM));
+                }
+            }
+        }
+    }
+
+    /**
+     * Ein alter, knorriger Laubbaum auf dem Platz bei y = {@code base}: ein krummer Stamm mit Wurzelanlauf, fünf Äste, an ihren Enden
+     * Laubwolken; darunter hängen Bärte aus {@code bart} (oder nichts).
+     */
+    static void altbaum(VillageBuilder b, int x, int base, int z, int hoch, double krone, Stoff holz, Stoff laub, @Nullable Block bart, int salz) {
+        double kx = (b.noise(salz, 1, 91) - 0.5) * 2.6;
+        double kz = (b.noise(salz, 2, 91) - 0.5) * 2.6;
+        fuss(b, x, base - 1, z, 8, holz);
+        ast(b, x, base - 1, z, x + kx * 0.4, base + hoch * 0.5, z + kz * 0.4, 1.35, 0.95, holz);
+        ast(b, x + kx * 0.4, base + hoch * 0.5, z + kz * 0.4, x + kx, base + hoch, z + kz, 0.95, 0.6, holz);
+        for (int i = 0; i < 5; i++) {
+            double a = i * Math.PI * 2 / 5 + b.noise(salz, i, 92) * 0.8;
+            ast(b, x, base + 0.6, z, x + Math.cos(a) * 2.3, base - 1.0, z + Math.sin(a) * 2.3, 0.6, 0.5, holz);
+            double t = 0.5 + i * 0.11;
+            double lang = krone * (0.95 - 0.08 * i);
+            double ex = x + kx * t + Math.cos(a + 0.6) * lang;
+            double ez = z + kz * t + Math.sin(a + 0.6) * lang;
+            double ey = base + hoch * t + 1.6 + b.noise(salz, i, 93);
+            ast(b, x + kx * t, base + hoch * t, z + kz * t, ex, ey, ez, 0.6, 0.5, holz);
+            laubwolke(b, ex, ey + 0.8, ez, krone * 0.68, krone * 0.46, laub, bart, 0.1f);
+        }
+        laubwolke(b, x + kx, base + hoch + 1.0, z + kz, krone * 0.85, krone * 0.55, laub, bart, 0.06f);
     }
 
     /** Ein liegender, bemooster Stamm auf dem Boden. */

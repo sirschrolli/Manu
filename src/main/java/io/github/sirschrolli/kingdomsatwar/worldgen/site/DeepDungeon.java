@@ -114,7 +114,8 @@ final class DeepDungeon {
 
     static BoundingBox box(BlockPos origin, Rotation rotation) {
         int r = EDGE + 3;
-        return SitePiece.box(origin, rotation, -r, FLOOR[3] - 4, -r, r, 16, r);
+        // (seit 1.0 Beta 18 höher: der Hungerturm ragt an seiner heilen Ecke fast zwanzig Blöcke auf)
+        return SitePiece.box(origin, rotation, -r, FLOOR[3] - 4, -r, r, 24, r);
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -239,6 +240,8 @@ final class DeepDungeon {
 
     private static final class Builder {
         private final VillageBuilder b;
+        /** Das Mauerwerk des Turms über der Erde: unten bemoost, oben ausgewaschen, dazwischen Flecken aus Bruchstein (seit 1.0 Beta 18). */
+        private final Zier.Stoff masonry = Zier.altstein(81, 9);
 
         Builder(VillageBuilder b) {
             this.b = b;
@@ -1002,14 +1005,14 @@ final class DeepDungeon {
         // =================================================================================
 
         /**
-         * Der Hungerturm über der Treppe: ein gedrungener, verfallener Turm aus altem Steinziegel (7 × 7), oben abgebrochen, mit
-         * vergitterten Schlitzen und einer Tür im Süden; drinnen das Treppenloch mit Brüstung. Ringsum Schutt und ein Galgen.
+         * Der Hungerturm über der Treppe: ein verfallener Turm aus altem Steinziegel (7 × 7), schräg abgebrochen, mit vergitterten Schlitzen
+         * und einer Tür im Süden; drinnen das Treppenloch mit Brüstung. Ringsum {@link #remains()}.
          */
         void tower() {
             // Bäume und Gestrüpp weg
-            for (int x = -6; x <= 6; x++) {
-                for (int z = -6; z <= 8; z++) {
-                    for (int y = 0; y <= 14; y++) {
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -7; z <= 8; z++) {
+                    for (int y = 0; y <= 20; y++) {
                         BlockState old = this.b.get(x, y, z);
                         if (old.is(BlockTags.LOGS) || old.is(BlockTags.LEAVES) || (!old.isAir() && old.canBeReplaced() && old.getFluidState().isEmpty())) {
                             this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
@@ -1032,9 +1035,9 @@ final class DeepDungeon {
                     }
                     boolean edge = Math.abs(x) == 3 || Math.abs(z) == 3;
                     int top = edge ? this.ruin(x, z) : 0;
-                    for (int y = 0; y <= 13; y++) {
+                    for (int y = 0; y <= 20; y++) {
                         if (edge && y < top) {
-                            this.b.set(x, y, z, this.wall(0, x, y, z));
+                            Zier.set(this.b, x, y, z, this.masonry);
                         } else if (!this.b.get(x, y, z).isAir()) {
                             this.b.set(x, y, z, Blocks.AIR.defaultBlockState());
                         }
@@ -1147,29 +1150,100 @@ final class DeepDungeon {
                     }
                 }
             }
-            // der Galgen im Westen: ein Pfosten mit Strebe, ein Balken, eine Kette mit einem Käfig
-            int gx = -7;
-            int gz = 1;
-            int gy = Kit.groundAt(this.b, gx, gz, 6);
-            if (gy != Integer.MIN_VALUE) {
-                for (int y = gy; y <= gy + 4; y++) {
-                    this.b.set(gx, y, gz, Blocks.DARK_OAK_LOG.defaultBlockState());
-                }
-                this.b.set(gx + 1, gy + 4, gz, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-                this.b.set(gx + 2, gy + 4, gz, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-                this.b.set(gx + 1, gy + 3, gz, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.TOP));
-                this.b.set(gx + 2, gy + 3, gz, Blocks.IRON_CHAIN.defaultBlockState());
-                this.b.set(gx + 2, gy + 2, gz, Blocks.IRON_BARS.defaultBlockState());
-                this.b.set(gx + 2, gy + 1, gz, Blocks.IRON_BARS.defaultBlockState());
-                this.b.set(gx - 1, gy, gz, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM));
-            }
+            this.remains();
         }
 
-        /** Wie hoch die verfallene Mauer des Turms an dieser Stelle noch steht. */
+        /**
+         * Was vom Hungerturm noch zu sehen ist (seit 1.0 Beta 18): Strebepfeiler an den Ecken, zwei Gesimse, im Westen der Rest einer hölzernen
+         * Galerie, an deren Balken ein Käfig hängt; morsche Deckenbalken; ein zweiter Käfig am Galgen vor dem Turm; ringsum die Trümmer der
+         * Ringmauer, kahle Bäume und ein alter Weg.
+         */
+        void remains() {
+            Block stairs = Blocks.STONE_BRICK_STAIRS;
+            for (int s = -1; s <= 1; s += 2) {
+                for (int t = -1; t <= 1; t += 2) {
+                    Zier.strebeGross(this.b, s * 3, t * 3, s < 0 ? Direction.WEST : Direction.EAST, 0, 3, 7, this.masonry, stairs);
+                    if (t < 0) {
+                        Zier.strebeGross(this.b, s * 3, t * 3, Direction.NORTH, 0, 3, 7, this.masonry, stairs);
+                    } else {
+                        Zier.strebe(this.b, s * 3, t * 3, Direction.SOUTH, 0, 6, this.masonry, stairs);
+                    }
+                }
+            }
+            for (int y : new int[] {5, 11}) {
+                Zier.ring(this.b, -4, -4, 4, 4, y, stairs, Half.TOP, (x, z) -> this.ruin(Math.clamp(x, -3, 3), Math.clamp(z, -3, 3)) <= y + 1
+                        || Math.abs(x) >= 3 && Math.abs(z) >= 3 && y == 5 || !this.b.get(x, y, z).isAir());
+            }
+            // hohe Schlitze im oberen Geschoss
+            for (int[] w : new int[][] {{-3, -1}, {-1, -3}, {-3, 2}, {2, -3}}) {
+                for (int y = 8; y <= 9; y++) {
+                    if (this.ruin(w[0], w[1]) > 11) {
+                        this.b.set(w[0], y, w[1], Blocks.IRON_BARS.defaultBlockState());
+                    }
+                }
+            }
+            // die morschen Deckenbalken, hier und da noch ein Brett
+            for (int y : new int[] {6, 12}) {
+                for (int z = -2; z <= 2; z += 2) {
+                    // (oben sind sie nach Südosten hin abgebrochen wie die Mauer)
+                    int to = y == 6 ? 2 : z == 2 ? -1 : -z / 2;
+                    for (int x = -2; x <= to; x++) {
+                        this.b.set(x, y, z, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+                    }
+                }
+                for (int x = -2; x <= 2; x++) {
+                    for (int z = -1; z <= 1; z += 2) {
+                        if (this.b.chance(x, y, z, y == 6 ? 0.35f : 0.3f) && (y == 6 || x < 0)) {
+                            this.b.set(x, y, z, VillageBuilder.slab(Blocks.SPRUCE_SLAB, SlabType.TOP));
+                        }
+                    }
+                }
+            }
+            // der Rest der Galerie an der Westseite: Balken aus der Mauer, darauf ein paar Bretter und die Brüstung
+            for (int z = -3; z <= 1; z += 2) {
+                for (int x = -6; x <= -3; x++) {
+                    this.b.set(x, 12, z, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+                }
+                this.b.set(-4, 11, z, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.TOP));
+            }
+            for (int z = -4; z <= 1; z++) {
+                for (int x = -6; x <= -4; x++) {
+                    if (!this.b.chance(x, 13, z, z > -1 ? 0.45f : 0.15f)) {
+                        this.b.set(x, 13, z, VillageBuilder.slab(this.b.chance(x, 14, z, 0.3f) ? Blocks.SPRUCE_SLAB : Blocks.DARK_OAK_SLAB, SlabType.BOTTOM));
+                    }
+                }
+                if (z <= -1) {
+                    this.b.set(-6, 14, z, z % 2 == 0 ? Blocks.AIR.defaultBlockState() : Blocks.DARK_OAK_FENCE.defaultBlockState());
+                }
+            }
+            for (int k = 13; k <= 15; k++) {
+                this.b.set(-6, k, -4, Blocks.DARK_OAK_LOG);
+            }
+            Zier.kaefig(this.b, -6, 6, -1, 11, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 5));
+            // der Galgen im Osten: ein Pfosten mit Strebe, ein Balken, daran der Käfig
+            Zier.fuss(this.b, 9, -1, 4, 9, Zier.rein(Blocks.DARK_OAK_LOG));
+            for (int y = 0; y <= 6; y++) {
+                this.b.set(9, y, 4, Blocks.DARK_OAK_LOG);
+            }
+            for (int x = 6; x <= 8; x++) {
+                this.b.set(x, 6, 4, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            }
+            this.b.set(8, 5, 4, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.TOP));
+            Zier.kaefig(this.b, 6, 1, 4, 5, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 9));
+            // die Trümmer der Ringmauer, Weg, Bäume, Kraut
+            Zier.mauerrest(this.b, -11, -10, 11, 11, 3, this.masonry, stairs, Blocks.STONE_BRICK_SLAB, 83, (x, z) -> z == 11 && Math.abs(x) <= 2);
+            Zier.weg(this.b, 3.0, Zier.steinweg(), 0, 7, 0, 14);
+            Zier.totbaum(this.b, -9, 0, 7, 9, Zier.mischung(85, Blocks.DARK_OAK_WOOD, Zier.teil(Blocks.STRIPPED_DARK_OAK_WOOD, 0.12f)), 85);
+            Zier.totbaum(this.b, 9, 0, -7, 7, Zier.mischung(87, Blocks.DARK_OAK_WOOD, Zier.teil(Blocks.STRIPPED_DARK_OAK_WOOD, 0.12f)), 87);
+            Zier.geroell(this.b, 5, -5, 2.6, 2.0, this.masonry, stairs, Blocks.STONE_BRICK_SLAB);
+            Zier.efeu(this.b, -5, 0, -5, 5, 14, 5, 0.2f, 89);
+            Zier.kraut(this.b, 6.0, 13.0, 0.3f, 91, (x, z) -> Math.abs(x) <= 2 && z > 0, Blocks.SHORT_GRASS, Blocks.FERN, Blocks.DEAD_BUSH, Blocks.SHORT_GRASS, Blocks.BUSH);
+        }
+
+        /** Wie hoch die verfallene Mauer des Turms an dieser Stelle noch steht: im Nordwesten fast in voller Höhe, nach Südosten schräg abgebrochen. */
         int ruin(int x, int z) {
             float n = this.b.noise(x * 3 + 11, 444, z * 3 + 5);
-            boolean corner = Math.abs(x) == 3 && Math.abs(z) == 3;
-            return (corner ? 9 : 7) + (int) (n * 4.0f);
+            return (int) Math.round(12.6 - (x + z) * 0.85 + (n - 0.5) * 2.6);
         }
     }
 }

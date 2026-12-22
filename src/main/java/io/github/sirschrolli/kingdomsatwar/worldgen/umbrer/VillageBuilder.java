@@ -685,6 +685,7 @@ public final class VillageBuilder {
             }
         }
         this.joined.clear();
+        this.joinBorders();
         // Zierrat ohne Halt fiele im Spiel beim nächsten Anstoß ab (und läge als Gegenstand herum): gleich weg damit. Geprüft wird
         // nur, was ganz innerhalb dieses Chunks liegt – jenseits der Grenze steht der Halt vielleicht erst, wenn der Nachbar baut.
         for (BlockPos pos : this.fragile) {
@@ -712,6 +713,31 @@ public final class VillageBuilder {
             this.level.addFreshEntityWithPassengers(mob);
         }
         this.mobs.clear();
+    }
+
+    /**
+     * Zäune, Scheiben und Mauern gleich jenseits der Chunkgrenze, die schon stehen, verbinden sich mit allem, was dieser Chunk gerade gebaut
+     * hat – auch mit festen Wänden und Pfosten (seit 1.0 Beta 18: vorher hing an jeder Chunkgrenze die Fensterscheibe lose neben der Wand,
+     * weil nur Zäune und Scheiben selbst ihre Nachbarn anstießen).
+     */
+    private void joinBorders() {
+        BoundingBox box = this.chunkBox;
+        for (int y = this.lowest; y <= this.highest; y++) {
+            for (int x = box.minX(); x <= box.maxX(); x++) {
+                this.join(x, y, box.minZ() - 1);
+                this.join(x, y, box.maxZ() + 1);
+            }
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                this.join(box.minX() - 1, y, z);
+                this.join(box.maxX() + 1, y, z);
+            }
+        }
+    }
+
+    private void join(int x, int y, int z) {
+        if (needsShape(this.level.getBlockState(this.cursor.set(x, y, z)))) {
+            this.reshape(this.cursor.immutable());
+        }
     }
 
     /** Gibt einer Leiter ohne Halt eine Wand: den nächsten vollen Block derselben Säule (darunter oder darüber), kopiert. */

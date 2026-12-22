@@ -52,7 +52,7 @@ final class BanditCamp {
                 : biome.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS) || biome.is(net.minecraft.world.level.biome.Biomes.GROVE) ? 2 : 0;
         Rotation rotation = Rotation.values()[Math.floorMod((int) (seed >>> 7), 4)];
         BlockPos origin = new BlockPos(x, y, z);
-        BoundingBox box = new BoundingBox(x - 13, y - 5, z - 13, x + 13, y + 10, z + 13);
+        BoundingBox box = new BoundingBox(x - 13, y - 5, z - 13, x + 13, y + 13, z + 13);
         return Optional.of(new Structure.GenerationStub(origin,
                 builder -> builder.addPiece(new SitePiece(SiteKind.BANDIT_CAMP, 0, origin, rotation, seed, new int[] {cover}, box))));
     }
@@ -130,26 +130,82 @@ final class BanditCamp {
                     if (z > 0 && Math.abs(x) <= 1) {
                         continue;   // Tor
                     }
-                    int h = 3 + (int) (this.b.noise(x, 5, z) * 2);
+                    // jeder Stamm anders lang, dazwischen dunkle und geschälte – keine glatte Wand (seit 1.0 Beta 18)
+                    float n = this.b.noise(x, 5, z);
+                    float sort = this.b.noise(x, 6, z);
+                    int h = n < 0.2f ? 2 : n < 0.6f ? 3 : n < 0.88f ? 4 : 5;
+                    net.minecraft.world.level.block.Block stem = sort < 0.55f ? Blocks.SPRUCE_LOG : sort < 0.85f ? Blocks.DARK_OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG;
+                    Zier.fuss(this.b, x, -2, z, 5, Zier.rein(Blocks.SPRUCE_LOG));
                     for (int y = 0; y < h; y++) {
-                        this.b.set(x, y, z, Blocks.SPRUCE_LOG.defaultBlockState());
+                        this.b.set(x, y, z, y == 0 ? Blocks.SPRUCE_LOG : stem);
                     }
-                    this.b.set(x, h, z, Blocks.SPRUCE_FENCE);
+                    this.b.set(x, h, z, stem == Blocks.DARK_OAK_LOG ? Blocks.DARK_OAK_FENCE : Blocks.SPRUCE_FENCE);
                 }
             }
-            int gz = (int) Math.round(RADIUS);
-            for (int x = -2; x <= 2; x++) {
-                this.b.set(x, 4, gz, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            this.walkway();
+            this.gate((int) Math.round(RADIUS));
+        }
+
+        /** Hinter der Palisade ein schmaler Wehrgang aus Brettern auf Streben (nicht am Tor, am Wachgerüst und am Käfig); draußen spitze Pfähle. */
+        void walkway() {
+            for (int x = -13; x <= 13; x++) {
+                for (int z = -13; z <= 13; z++) {
+                    double r = Math.sqrt(x * x + z * z);
+                    if (r >= RADIUS - 1.5 && r < RADIUS - 0.5 && z > -4 && x < 0 && Math.abs(x) > 4) {
+                        this.b.set(x, 2, z, VillageBuilder.slab(this.b.chance(x, 7, z, 0.3f) ? Blocks.DARK_OAK_SLAB : Blocks.SPRUCE_SLAB, SlabType.TOP));
+                        if (Math.floorMod(x + z, 3) == 0) {
+                            this.b.set(x, 0, z, Blocks.SPRUCE_FENCE);
+                            this.b.set(x, 1, z, Blocks.SPRUCE_FENCE);
+                        }
+                    }
+                    if (r >= RADIUS + 1.2 && r < RADIUS + 2.4 && !(z > 0 && Math.abs(x) <= 3) && this.b.chance(x, 8, z, 0.16f)) {
+                        int y = Kit.groundAt(this.b, x, z, 5);
+                        if (y != Integer.MIN_VALUE && this.b.get(x, y, z).canBeReplaced()) {
+                            this.b.set(x, y, z, Blocks.STRIPPED_SPRUCE_LOG);
+                            this.b.set(x, y + 1, z, Blocks.SPRUCE_FENCE);
+                        }
+                    }
+                }
             }
+        }
+
+        /** Das Tor: zwei starke Pfosten mit Schädeln, darüber ein Wehrgang mit Brüstung und einem Bretterdach, daran rote Banner; unten ein halb offener Flügel. */
+        void gate(int gz) {
             for (int x : new int[] {-2, 2}) {
-                for (int y = 0; y <= 3; y++) {
-                    this.b.set(x, y, gz, Blocks.SPRUCE_LOG.defaultBlockState());
+                for (int z = gz - 1; z <= gz; z++) {
+                    for (int y = 0; y <= 4; y++) {
+                        this.b.set(x, y, z, Blocks.DARK_OAK_LOG);
+                    }
+                    this.b.set(x, 5, z, Blocks.SPRUCE_FENCE);
+                    this.b.set(x, 6, z, Blocks.SPRUCE_FENCE);
                 }
-                this.b.set(x, 5, gz, Blocks.SPRUCE_FENCE);
-                this.b.set(x, 6, gz, Blocks.SPRUCE_FENCE);
-                this.b.set(x, 6, gz + 1, Blocks.WOOL.pick(DyeColor.RED));
-                this.b.set(x, 5, gz + 1, Blocks.WOOL.pick(DyeColor.RED));
+                this.b.set(x, 3, gz + 1, Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.WallBannerBlock.FACING, Direction.SOUTH));
+                this.b.set(x + Integer.signum(x), 4, gz, Blocks.SPRUCE_FENCE);
+                this.b.set(x + Integer.signum(x), 5, gz, Blocks.SKELETON_SKULL.defaultBlockState().setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, 0));
             }
+            for (int x = -2; x <= 2; x++) {
+                for (int z = gz - 1; z <= gz; z++) {
+                    this.b.set(x, 4, z, Math.abs(x) == 2 ? Blocks.DARK_OAK_LOG.defaultBlockState()
+                            : Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+                }
+                if (Math.abs(x) <= 1) {
+                    this.b.set(x, 5, gz, Blocks.SPRUCE_FENCE);
+                }
+            }
+            // das Dach: Bretter, vorn und hinten übergehend, mit First quer zum Tor
+            for (int x = -3; x <= 3; x++) {
+                this.b.set(x, 7, gz - 2, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.BOTTOM));
+                this.b.set(x, 7, gz + 1, VillageBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM));
+                this.b.set(x, 8, gz - 1, VillageBuilder.stairs(x % 2 == 0 ? Blocks.DARK_OAK_STAIRS : Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM));
+                this.b.set(x, 8, gz, VillageBuilder.stairs(x % 3 == 0 ? Blocks.SPRUCE_STAIRS : Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM));
+                this.b.set(x, 7, gz - 1, Blocks.SPRUCE_PLANKS);
+                this.b.set(x, 7, gz, Blocks.SPRUCE_PLANKS);
+            }
+            this.b.set(-1, 0, gz - 1, Blocks.SPRUCE_FENCE);
+            this.b.set(-1, 1, gz - 1, Blocks.SPRUCE_FENCE);
+            this.b.set(-1, 2, gz - 1, Blocks.SPRUCE_FENCE);
+            this.b.hangingLantern(0, 3, gz, Blocks.LANTERN);
         }
 
         /** Das Wachgerüst im Nordwesten: vier Pfosten, eine Plattform mit Brüstung, eine Leiter. */
@@ -171,8 +227,18 @@ final class BanditCamp {
                             this.b.set(cx + x, 6, cz + z, Blocks.SPRUCE_FENCE);
                         }
                     }
-                    this.b.set(cx + x, 8, cz + z, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+                    this.b.set(cx + x, 8, cz + z, Blocks.SPRUCE_PLANKS);
                 }
+            }
+            // ein spitzes Zeltdach mit Überstand, obenauf ein Wimpel (seit 1.0 Beta 18; vorher lag dort nur ein Brett)
+            int top = this.b.hipRoof(cx - 2, cz - 2, cx + 2, cz + 2, 8, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS.defaultBlockState());
+            this.b.set(cx, top + 1, cz, Blocks.SPRUCE_FENCE);
+            this.b.set(cx, top + 2, cz, Blocks.BANNER.pick(DyeColor.RED));
+            // Kopfbänder unter der Bühne
+            for (int[] c : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
+                this.b.set(cx, 4, cz - 1, Blocks.SPRUCE_FENCE);
+                this.b.set(cx + c[0] * 2, 4, cz + c[1], VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, c[0] < 0 ? Direction.EAST : Direction.WEST, Half.TOP));
+                this.b.set(cx + c[0] * 2, 5, cz + c[1], VillageBuilder.slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM));
             }
             this.b.set(cx, 6, cz + 1, Blocks.AIR.defaultBlockState());
             this.b.set(cx, 5, cz + 1, Blocks.AIR.defaultBlockState());
@@ -194,29 +260,21 @@ final class BanditCamp {
         }
 
         void tent(int cx, int cz, DyeColor a, DyeColor c) {
-            for (int z = cz - 2; z <= cz + 1; z++) {
-                BlockState cloth = Blocks.WOOL.pick(Math.floorMod(z, 2) == 0 ? a : c).defaultBlockState();
-                this.b.set(cx - 2, 0, z, cloth);
-                this.b.set(cx - 1, 1, z, cloth);
-                this.b.set(cx, 2, z, cloth);
-                this.b.set(cx + 1, 1, z, cloth);
-                this.b.set(cx + 2, 0, z, cloth);
-            }
-            for (int x = cx - 1; x <= cx + 1; x++) {
-                this.b.set(x, 0, cz - 2, Blocks.WOOL.pick(a));
-            }
-            this.b.set(cx, 1, cz - 2, Blocks.WOOL.pick(a));
+            Lager.zelt(this.b, cx, 0, cz - 2, cz + 1, 2, a, c, Kit.spruce(), 0.04f);
             this.b.set(cx, 0, cz - 1, Blocks.CARPET.pick(DyeColor.RED));
             this.b.set(cx, 0, cz, Blocks.CARPET.pick(DyeColor.RED));
+            this.b.set(cx - 1, 0, cz - 1, Blocks.HAY_BLOCK);
         }
 
         /** Das Feuer in der Mitte mit Sitzstämmen; Zielscheiben an Heuballen. */
         void fire() {
             this.b.set(0, 0, 0, Blocks.CAMPFIRE);
+            Lager.steinkreis(this.b, 0, 0, 0, Zier.bruchstein(29), Blocks.COBBLESTONE_SLAB);
+            Lager.kochstelle(this.b, 0, 0, 0, Direction.EAST, Kit.spruce(), Kit.s(Blocks.CAULDRON));
             this.b.set(0, 0, 2, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
             this.b.set(-1, 0, 2, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.b.set(2, 0, -1, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
-            this.b.set(-2, 0, -1, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+            this.b.set(1, 0, -3, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            this.b.set(0, 0, -3, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
             for (int x : new int[] {-8, -7}) {
                 this.b.set(x, 0, 3, Blocks.HAY_BLOCK);
                 this.b.set(x, 1, 3, Blocks.TARGET);

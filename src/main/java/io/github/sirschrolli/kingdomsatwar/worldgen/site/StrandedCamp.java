@@ -88,28 +88,14 @@ final class StrandedCamp {
             }
             this.b.set(3, 0, 0, this.oak.log(Direction.Axis.Z));
             this.b.set(3, 0, 1, this.oak.log(Direction.Axis.Z));
-            this.b.set(-1, 1, 0, this.oak.fence().defaultBlockState());
-            this.b.set(1, 1, 0, this.oak.fence().defaultBlockState());
-            this.b.set(-1, 0, 0, Kit.s(Blocks.AIR));
+            // über dem Feuer hängt der Kessel an einem Balken (seit 1.0 Beta 18; vorher schwebten hier zwei Zaunstücke)
+            Lager.kochstelle(this.b, 0, 0, 0, Direction.EAST, this.oak, Kit.s(Blocks.CAULDRON));
         }
 
         /** Ein Zelt: ein Giebel aus Wolle, fünf breit, vorn (+z) offen; im weißen die Truhe. */
         private void tent(int cx, int cz, DyeColor color, boolean chest) {
-            BlockState wool = Kit.s(Blocks.WOOL.pick(color));
-            for (int z = cz - 2; z <= cz + 1; z++) {
-                this.b.set(cx - 2, 0, z, wool);
-                this.b.set(cx + 2, 0, z, wool);
-                this.b.set(cx - 1, 1, z, wool);
-                this.b.set(cx + 1, 1, z, wool);
-                this.b.set(cx, 2, z, wool);
-                boolean back = z == cz - 2;
-                for (int x = cx - 1; x <= cx + 1; x++) {
-                    this.b.set(x, 0, z, back ? wool : Kit.s(Blocks.AIR));
-                }
-                this.b.set(cx, 1, z, back ? wool : Kit.s(Blocks.AIR));
-            }
-            this.b.set(cx, 3, cz + 1, this.oak.fence().defaultBlockState());
-            this.b.set(cx, 3, cz - 2, this.oak.fence().defaultBlockState());
+            // geflickt aus dem, was sie dabeihatten: hier und da fehlt eine Bahn
+            Lager.zelt(this.b, cx, 0, cz - 3, cz + 1, 2, color, color == DyeColor.WHITE ? DyeColor.LIGHT_BLUE : DyeColor.ORANGE, this.oak, 0.07f);
             if (chest) {
                 Kit.chest(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Direction.SOUTH, Kit.loot("stranded_camp"));
                 this.b.set(cx + 1, 0, cz - 1, Kit.s(Blocks.CARPET.pick(DyeColor.LIGHT_GRAY)));
@@ -127,11 +113,14 @@ final class StrandedCamp {
                     this.b.set(p[0], y, p[1], this.oak.fence().defaultBlockState());
                 }
             }
-            for (int x = x0; x <= x1; x++) {
-                for (int z = z0; z <= z1; z++) {
+            // das Pultdach: Bretter und altes Segeltuch, vorn und hinten ein Überstand
+            for (int x = x0 - 1; x <= x1 + 1; x++) {
+                for (int z = z0 - 1; z <= z1 + 1; z++) {
                     int y = z <= z0 + 1 ? 3 : 2;
-                    this.b.set(x, y, z, z == z0 + 2 ? VillageBuilder.stairs(this.oak.stairs(), Direction.NORTH, Half.BOTTOM)
-                            : VillageBuilder.slab(Blocks.OAK_SLAB, SlabType.BOTTOM));
+                    boolean tuch = (x == x0 + 1 || x == x0 + 2) && z >= z0 + 2;
+                    this.b.set(x, y, z, z == z0 + 2 ? VillageBuilder.stairs(tuch ? Blocks.WOOL_STAIRS.pick(DyeColor.LIGHT_BLUE) : this.oak.stairs(),
+                            Direction.NORTH, Half.BOTTOM) : VillageBuilder.slab(tuch ? Blocks.WOOL_SLAB.pick(DyeColor.LIGHT_BLUE)
+                            : this.b.chance(x, 17, z, 0.25f) ? Blocks.SPRUCE_SLAB : Blocks.OAK_SLAB, SlabType.BOTTOM));
                 }
             }
             Kit.lootBarrel(this.b, -8, 0, 4, Kit.loot("stranded_camp_crate"));

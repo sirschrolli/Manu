@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SeaPickleBlock;
@@ -47,6 +46,9 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  *   einem Zifferblatt, zwei große Zahnräder neben dem Weg, Schlote aus Kupfer, aus denen Dampf steigt;</li>
  *   <li>sonst das <b>Gruftportal</b> – verwitterte Steinziegel, Grabsteine mit Kerzen, Wächterstatuen, ein grüner Hügel mit Büschen.</li>
  * </ul>
+ *
+ * Über jedem Schlund erhebt sich seit 1.0 Beta 18 ein eigenes Wahrzeichen ({@link DungeonGates}), und der Hügel bricht an den Seiten in
+ * Felsstufen ab, statt wie ein Treppenberg dazuliegen.
  *
  * <p>Eigene Koordinaten: der Fuß des Schlunds bei (0, 0, 0), y = 0 ist der erste freie Block über dem Boden; der Schlund blickt nach
  * Süden (+z), dahinter (−z) der Hügel.
@@ -75,7 +77,7 @@ public final class DungeonSite {
     }
 
     static BoundingBox box(BlockPos origin, Rotation rotation) {
-        return SitePiece.box(origin, rotation, -SIDE, -12, BACK, SIDE, 14, 13);
+        return SitePiece.box(origin, rotation, -SIDE, -12, BACK, SIDE, 26, 13);
     }
 
     /**
@@ -170,7 +172,7 @@ public final class DungeonSite {
         Look look = look(theme);
         int[][] hill = hill(b);
         Kit.pad(b, 8.0, look.top(), look.fill(), 10);
-        mound(b, look, hill);
+        mound(b, theme, look, hill);
         path(b, look);
         gate(b, theme, look);
         wings(b, look, hill);
@@ -185,6 +187,7 @@ public final class DungeonSite {
             case FUNGAL -> fungal(b);
             case CLOCKWORK -> clockwork(b);
         }
+        DungeonGates.build(b, theme, hill);
         manuel(b);
     }
 
@@ -247,6 +250,17 @@ public final class DungeonSite {
                 h[i][k] = Math.min(h[i][k], Math.min(right, front) + 1);
             }
         }
+        // seit 1.0 Beta 18: In Teilen des Hangs wird aus je drei Stufen eine Felskante mit einem Absatz – zwischen den Kanten bleibt der
+        // Hang sanft, dort steigt man hinauf (gleich hinter dem Tor und den Flügelmauern bleibt alles, wie es war)
+        for (int i = 0; i < h.length; i++) {
+            for (int k = 0; k < h[i].length - 3; k++) {
+                int v = h[i][k];
+                double n = lerp(smooth(b, i - SIDE + 70, BACK + k), smooth(b, i - SIDE, BACK + k - 90), 0.3);
+                if (v > 1 && n > 0.47) {
+                    h[i][k] = v - v % 3 + (v % 3 == 2 ? 2 : 0) + (v < 3 ? 1 : 0);
+                }
+            }
+        }
         return h;
     }
 
@@ -277,11 +291,25 @@ public final class DungeonSite {
         return b.chance(x, h + 40, z, 0.07f);
     }
 
+    /** Der Fels, der an den Kanten des Hügels hervortritt. */
+    private static Zier.Stoff cliff(DungeonTheme theme) {
+        return switch (theme) {
+            case ICE -> Zier.mischung(41, Blocks.PACKED_ICE, Zier.teil(ModBlocks.RIME_STONE.base().get(), 0.4f), Zier.teil(Blocks.BLUE_ICE, 0.2f));
+            case FORGE -> Zier.mischung(42, Blocks.BASALT, Zier.teil(Blocks.BLACKSTONE, 0.4f), Zier.teil(Blocks.MAGMA_BLOCK, 0.12f));
+            case SUNKEN -> Zier.mischung(43, Blocks.SANDSTONE, Zier.teil(Blocks.PRISMARINE, 0.4f), Zier.teil(Blocks.SMOOTH_SANDSTONE, 0.2f));
+            case TOMB -> Zier.mischung(44, Blocks.SANDSTONE, Zier.teil(Blocks.SMOOTH_SANDSTONE, 0.3f), Zier.teil(Blocks.CUT_SANDSTONE, 0.12f));
+            case NEST, FUNGAL -> Zier.mischung(45, Blocks.MOSSY_COBBLESTONE, Zier.teil(Blocks.STONE, 0.3f), Zier.teil(Blocks.ROOTED_DIRT, 0.3f));
+            case CLOCKWORK -> Zier.mischung(46, Blocks.ANDESITE, Zier.teil(Blocks.STONE, 0.4f), Zier.teil(Blocks.COBBLESTONE, 0.14f));
+            case CRYPT -> Zier.mischung(47, Blocks.STONE, Zier.teil(Blocks.MOSSY_COBBLESTONE, 0.3f), Zier.teil(Blocks.ANDESITE, 0.3f));
+        };
+    }
+
     /**
      * Der Hügel: oben die Oberfläche der Art, hier und da Gestein, darunter die Füllung; nach unten bis zum festen Grund aufgefüllt
      * (nichts schwebt), darüber frei von Bäumen und Gestrüpp.
      */
-    private static void mound(VillageBuilder b, Look look, int[][] hill) {
+    private static void mound(VillageBuilder b, DungeonTheme theme, Look look, int[][] hill) {
+        Zier.Stoff cliff = cliff(theme);
         for (int x = -SIDE; x <= SIDE; x++) {
             for (int z = BACK; z <= -1; z++) {
                 int h = height(hill, x, z);
@@ -291,10 +319,14 @@ public final class DungeonSite {
                 for (int y = -1; y > -12 && !VillageBuilder.isSolidGround(b.get(x, y, z)); y--) {
                     b.set(x, y, z, look.fill());
                 }
+                // wie tief der niedrigste Nachbar liegt: Was über ihn hinausragt, sieht man – dort steht Fels statt Erde
+                int low = Math.min(Math.min(height(hill, x - 1, z), height(hill, x + 1, z)), Math.min(height(hill, x, z - 1), z == -1 ? h : height(hill, x, z + 1)));
                 for (int y = 0; y < h; y++) {
                     BlockState state;
                     if (y == h - 1) {
                         state = rocky(b, x, h, z) ? look.rock() : look.top();
+                    } else if (y >= low) {
+                        state = cliff.at(b, x, y, z);
                     } else {
                         state = b.chance(x, y, z, 0.12f) ? look.rock() : look.fill();
                     }
@@ -495,7 +527,6 @@ public final class DungeonSite {
             b.set(x, 0, 2, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
             b.set(x, 1, 2, Blocks.STONE_BRICKS.defaultBlockState());
             b.set(x, 2, 2, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 0));
-            b.set(x - Integer.signum(x), 4, 0, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
         int[][] graves = {{-5, 5}, {-4, 8}, {5, 6}, {4, 9}, {-6, 9}};
         for (int[] g : graves) {
@@ -558,19 +589,18 @@ public final class DungeonSite {
      */
     private static void tomb(VillageBuilder b) {
         for (int x : new int[] {-4, 4}) {
-            b.set(x, -1, 2, Blocks.CUT_SANDSTONE.defaultBlockState());
-            b.set(x, 0, 2, Blocks.CUT_SANDSTONE.defaultBlockState());
-            b.set(x, 1, 2, Blocks.CHISELED_SANDSTONE.defaultBlockState());
-            b.set(x, 2, 2, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
-            b.set(x, 3, 2, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
-            b.set(x, 4, 2, Blocks.CHISELED_SANDSTONE.defaultBlockState());
-            b.set(x, 5, 2, Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState());
-            b.set(x - Integer.signum(x), 4, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-            b.set(x + Integer.signum(x), 0, 1, Blocks.DECORATED_POT.defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        }
-        for (int x = -1; x <= 1; x++) {
-            b.set(x, 5, 0, Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BLUE).defaultBlockState());
+            // die Obelisken stehen vorn am Weg (unmittelbar vor dem Tor sitzen seit 1.0 Beta 18 die Kolosse)
+            Zier.fuss(b, x, -1, 8, 8, Zier.rein(Blocks.CUT_SANDSTONE));
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                b.set(x + d.getStepX(), 0, 8 + d.getStepZ(), VillageBuilder.stairs(Blocks.SANDSTONE_STAIRS, d.getOpposite(), Half.BOTTOM));
+            }
+            for (int y = 0; y <= 6; y++) {
+                b.set(x, y, 8, y == 2 || y == 5 ? Altreich.SCHRIFT : y == 4 ? Altreich.TUERKIS : Altreich.GESCHNITTEN);
+            }
+            b.set(x, 7, 8, Altreich.GELB);
+            b.set(x - Integer.signum(x), 4, 1, Blocks.WALL_TORCH.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.SOUTH));
+            b.set(x, 0, 1, Blocks.DECORATED_POT.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         }
         int[][] stumps = {{6, 7, 2}, {-7, 6, 1}};
         for (int[] s : stumps) {
@@ -677,8 +707,9 @@ public final class DungeonSite {
 
     /**
      * Das Uhrwerk (seit 3.3.6): links und rechts des Tors je ein großes Zahnrad, elf Blöcke hoch und hochkant vor den Flügelmauern (die
-     * Nabe aus Uhrwerk in einem Ring aus Bronze, vier Speichen aus Bronze – links gerade, rechts schräg –, ein runder Kranz aus Kupfer
-     * mit zwölf Zähnen), daneben zwei Schlote aus Kupfer, aus denen Dampf steigt, und am Weg Laternen auf Bronzepfosten.
+     * Nabe aus Uhrwerk in einer Scheibe aus Bronze mit sechs Löchern – seit 1.0 Beta 18 statt der vier Speichen, die wie ein Kreuz
+     * aussahen –, ein runder Kranz aus Kupfer mit zwölf Zähnen), daneben zwei Schlote aus Kupfer, aus denen Dampf steigt, und am Weg
+     * Laternen auf Bronzepfosten.
      */
     private static void clockwork(VillageBuilder b) {
         BlockState rim = Blocks.CUT_COPPER.waxed().exposed().defaultBlockState();
@@ -689,23 +720,22 @@ public final class DungeonSite {
             int cx = 9 * side;
             int cy = 5;
             int cz = 1;
-            double spokes = side < 0 ? 0.0 : Math.PI / 4.0;
             for (int dx = -5; dx <= 5; dx++) {
                 for (int dy = -5; dy <= 5; dy++) {
                     double r = Math.sqrt(dx * dx + dy * dy);
                     double a = Math.atan2(dy, dx);
-                    // (wie weit bis zur Mitte des nächsten Zahns – alle 30° – und der nächsten Speiche – alle 90°)
+                    // (wie weit bis zur Mitte des nächsten Zahns – alle 30°)
                     double t = a / (Math.PI / 6.0);
                     double offTooth = Math.abs(t - Math.round(t)) * 30.0;
-                    double s = (a - spokes) / (Math.PI / 2.0);
-                    double offSpoke = Math.abs(s - Math.round(s)) * 90.0;
+                    // die sechs Löcher der Scheibe (rechts um eine Vierteldrehung versetzt)
+                    int u = Math.abs(side < 0 ? dx : dy);
+                    int v = Math.abs(side < 0 ? dy : dx);
+                    boolean loch = u == 2 && v == 1 || u == 0 && v == 2;
                     BlockState state = null;
                     if (r < 0.5) {
                         state = hub;
-                    } else if (r < 1.5) {
-                        state = bronze;
                     } else if (r < 3.4) {
-                        if (offSpoke < 12.0) {
+                        if (!loch) {
                             state = bronze;
                         }
                     } else if (r < 4.5) {

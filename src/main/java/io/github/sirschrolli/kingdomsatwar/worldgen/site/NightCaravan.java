@@ -109,50 +109,8 @@ final class NightCaravan {
             int az = along.getStepZ();
             int sx = side.getStepX();
             int sz = side.getStepZ();
-            for (int u = -2; u <= 2; u++) {
-                for (int v = -1; v <= 1; v++) {
-                    int x = cx + ax * u + sx * v;
-                    int z = cz + az * u + sz * v;
-                    // der Boden auf Höhe 1, darunter Achsen
-                    this.b.set(x, 1, z, Kit.s(ShadowBlocks.SHADOW_PLANKS.base().get()));
-                    this.b.set(x, 0, z, Math.abs(u) == 2 && v == 0 ? this.shadow.fence().defaultBlockState() : Kit.s(Blocks.AIR));
-                    // Bordwände
-                    if (Math.abs(v) == 1) {
-                        this.b.set(x, 2, z, Math.abs(u) == 2 ? this.shadow.logY() : Kit.s(ShadowBlocks.SHADOW_PLANKS.base().get()));
-                    } else if (u == -2) {
-                        this.b.set(x, 2, z, Kit.s(ShadowBlocks.SHADOW_PLANKS.base().get()));
-                    }
-                    // die Plane: ein hoher Bogen über der Ladefläche (vorn offen)
-                    if (u >= -1) {
-                        for (int y = 3; y <= 4; y++) {
-                            this.b.set(x, y, z, Math.abs(v) == 1 ? Kit.s(Blocks.WOOL.pick(color)) : Kit.s(Blocks.AIR));
-                        }
-                        if (v == 0) {
-                            this.b.set(x, 5, z, Kit.s(Blocks.WOOL.pick(color)));
-                        }
-                    }
-                }
-                // die Räder: Falltüren, nach außen geklappt
-                if (Math.abs(u) == 2) {
-                    for (int v = -2; v <= 2; v += 4) {
-                        int x = cx + ax * u + sx * v;
-                        int z = cz + az * u + sz * v;
-                        Direction out = v > 0 ? side : side.getOpposite();
-                        this.b.set(x, 0, z, this.shadow.trapdoor().defaultBlockState().setValue(TrapDoorBlock.FACING, out)
-                                .setValue(TrapDoorBlock.OPEN, true));
-                    }
-                }
-            }
-            // der Kutschbock vorn und die Deichsel
-            int fx = cx + ax * 3;
-            int fz = cz + az * 3;
-            this.b.set(fx, 1, fz, VillageBuilder.stairs(this.shadow.stairs(), along.getOpposite(), Half.BOTTOM));
-            this.b.set(fx + sx, 1, fz + sz, VillageBuilder.slab(ShadowBlocks.SHADOW_PLANKS.slab().get(), SlabType.BOTTOM));
-            this.b.set(fx - sx, 1, fz - sz, VillageBuilder.slab(ShadowBlocks.SHADOW_PLANKS.slab().get(), SlabType.BOTTOM));
-            this.b.set(fx + ax, 0, fz + az, this.shadow.fence().defaultBlockState());
-            this.b.set(fx + ax * 2, 0, fz + az * 2, this.shadow.fence().defaultBlockState());
-            // eine Laterne vorn unter der Plane
-            this.b.set(cx + ax * 2, 4, cz + az * 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            DyeColor hoop = new DyeColor[] {DyeColor.MAGENTA, DyeColor.LIGHT_BLUE, DyeColor.GRAY, DyeColor.LIGHT_GRAY}[index];
+            Lager.planwagen(this.b, cx, cz, along, color, hoop, this.shadow, ShadowBlocks.MOON_LANTERN.get());
             // Ladung: Fässer und Ballen, im ersten Wagen die Truhe des Händlers
             int lx = cx - ax;
             int lz = cz - az;
@@ -169,23 +127,14 @@ final class NightCaravan {
             }
         }
 
-        /** Ein Zelt: ein Giebel aus Wolle, fünf breit, vorn (+z) offen, hinten geschlossen; drinnen ein Lager aus Teppichen. */
+        /** Ein Zelt mit Firststange, fünf breit, vorn (+z) offen; drinnen ein Lager aus Teppichen, eine Laterne unter dem First. */
         private void tent(int cx, int cz, DyeColor color) {
-            BlockState wool = Kit.s(Blocks.WOOL.pick(color));
-            for (int z = cz - 1; z <= cz + 1; z++) {
-                this.b.set(cx - 2, 0, z, wool);
-                this.b.set(cx + 2, 0, z, wool);
-                this.b.set(cx - 1, 1, z, wool);
-                this.b.set(cx + 1, 1, z, wool);
-                this.b.set(cx, 2, z, wool);
-                boolean back = z == cz - 1;
-                this.b.set(cx - 1, 0, z, back ? wool : Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
-                this.b.set(cx + 1, 0, z, back ? wool : Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
-                this.b.set(cx, 0, z, back ? wool : Kit.s(Blocks.AIR));
-                this.b.set(cx, 1, z, back ? wool : Kit.s(Blocks.AIR));
+            Lager.zelt(this.b, cx, 0, cz - 2, cz + 1, 2, color, color == DyeColor.GRAY ? DyeColor.CYAN : DyeColor.MAGENTA, this.shadow, 0.0f);
+            for (int z = cz - 1; z <= cz; z++) {
+                this.b.set(cx - 1, 0, z, Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
+                this.b.set(cx + 1, 0, z, Kit.s(Blocks.CARPET.pick(DyeColor.BROWN)));
             }
-            // die Zeltstange vorn
-            this.b.set(cx, 3, cz + 1, this.shadow.fence().defaultBlockState());
+            this.b.set(cx, 1, cz + 2, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
 
         /** Der Pferch der Mondhirsche: ein Zaun aus Schattenholz mit Tor, Heu und Wasser. */
@@ -207,8 +156,13 @@ final class NightCaravan {
             Kit.mob(this.b, ModEntities.MOON_STAG.get(), x0 + 3, 0, z0 + 2, Direction.WEST);     // (z0 + 3 wäre schon der Zaun)
         }
 
-        /** Waren am Lager: Ballen, Fässer, Teppiche zum Ausbreiten. */
+        /** Waren am Lager: Ballen, Fässer, Teppiche zum Ausbreiten, darüber zwei bunte Sonnensegel (seit 1.0 Beta 18). */
         private void goods() {
+            Lager.segel(this.b, 10, 3, 13, 6, 0, 3, DyeColor.PURPLE, DyeColor.CYAN, this.shadow);
+            Lager.segel(this.b, -13, -6, -10, -3, 0, 3, DyeColor.BLUE, DyeColor.MAGENTA, this.shadow);
+            this.b.set(12, 0, 5, Kit.s(Blocks.DECORATED_POT));
+            this.b.set(-12, 0, -5, Kit.s(Blocks.DECORATED_POT));
+            this.b.set(12, 0, 4, Kit.s(Blocks.LOOM));
             for (int[] c : new int[][] {{-11, -3}, {-11, -4}, {-10, -4}, {11, 4}, {4, 11}, {-4, -11}}) {
                 Kit.barrel(this.b, c[0], 0, c[1], Direction.UP);
             }
@@ -223,11 +177,14 @@ final class NightCaravan {
             this.b.set(-2, 0, 3, Kit.s(Blocks.CARPET.pick(DyeColor.BLUE)));
         }
 
-        /** Eine Stange mit Mondlaterne. */
+        /** Eine Stange, an deren Ausleger (zum Feuer hin) eine Mondlaterne hängt. */
         private void pole(int x, int z) {
-            this.b.set(x, 0, z, this.shadow.fence().defaultBlockState());
+            this.b.set(x, 0, z, this.shadow.logY());
             this.b.set(x, 1, z, this.shadow.fence().defaultBlockState());
-            this.b.set(x, 2, z, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, false));
+            this.b.set(x, 2, z, this.shadow.fence().defaultBlockState());
+            this.b.set(x, 3, z, this.shadow.logY());
+            this.b.set(x - Integer.signum(x), 3, z, this.shadow.fence().defaultBlockState());
+            this.b.set(x - Integer.signum(x), 2, z, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
     }
 }
