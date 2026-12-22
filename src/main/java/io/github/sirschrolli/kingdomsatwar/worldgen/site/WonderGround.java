@@ -46,8 +46,12 @@ public final class WonderGround {
 
     /** Bereitet den Platz vor: Boden, Luft, Meeresgrund, Wasser, Lava, Felsdecke oder Steilküste. */
     static void prepare(ServerLevel world, Wonders.Wonder wonder, BlockPos o, BoundingBox area) {
-        SiteKind.World dim = wonder.kind().world();
-        BlockState grass = switch (dim) {
+        prepare(world, wonder.kind().world(), wonder.ground(), false, o, area);
+    }
+
+    /** Wie oben, für beliebige Bauwerke ({@link SiteLab}); {@code sand}: Wüste – und das Land reicht dort und bei {@code LAND} tief hinab. */
+    static void prepare(ServerLevel world, SiteKind.World dim, Wonders.Ground ground, boolean sand, BlockPos o, BoundingBox area) {
+        BlockState grass = sand ? Blocks.SAND.defaultBlockState() : switch (dim) {
             case NETHER -> Blocks.NETHERRACK.defaultBlockState();
             case END -> Blocks.END_STONE.defaultBlockState();
             case SHADOW -> mod("shadow_grass", Blocks.GRASS_BLOCK);
@@ -56,7 +60,7 @@ public final class WonderGround {
             case URMEER -> Blocks.SAND.defaultBlockState();
             default -> Blocks.GRASS_BLOCK.defaultBlockState();
         };
-        BlockState soil = switch (dim) {
+        BlockState soil = sand ? Blocks.SANDSTONE.defaultBlockState() : switch (dim) {
             case NETHER -> Blocks.NETHERRACK.defaultBlockState();
             case END -> Blocks.END_STONE.defaultBlockState();
             case SHADOW -> mod("shadow_soil", Blocks.DIRT);
@@ -72,7 +76,7 @@ public final class WonderGround {
                 for (int y = area.minY(); y <= area.maxY(); y++) {
                     int dy = y - o.getY();
                     BlockState state = Blocks.AIR.defaultBlockState();
-                    switch (wonder.ground()) {
+                    switch (ground) {
                         case LAND -> state = dy == -1 ? grass : dy < -1 && dy >= -6 ? soil : state;
                         case SEABED -> state = rim ? Blocks.GLASS.defaultBlockState() : dy <= -1 && dy >= -4 ? Blocks.SAND.defaultBlockState()
                                 : dy >= 0 && dy <= 38 ? Blocks.WATER.defaultBlockState() : state;

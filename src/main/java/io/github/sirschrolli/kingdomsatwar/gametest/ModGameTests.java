@@ -257,6 +257,7 @@ public final class ModGameTests {
         GroupGameTests.init();    // seit 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
         LobbyGameTests.init();    // seit 1.0 Beta 18: allein oder gemeinsam, der Warteraum
         AcousticsGameTests.init();   // seit 1.0 Beta 17: der Raumklang
+        SiteDumpGameTests.init(); // seit 1.0 Beta 18: Werkzeug, Bauwerke als Text zum Zeichnen
         MagicGameTests.init();    // und die der Magie
         MageGameTests.init();     // Erzmagier und ihre Türme
         OverworldGameTests.init(); // die eigenen Oberwelt-Biome
@@ -474,6 +475,7 @@ public final class ModGameTests {
         GroupGameTests.register(event, environment);
         LobbyGameTests.register(event, environment);
         AcousticsGameTests.register(event, environment);
+        SiteDumpGameTests.register(event, environment);
         MagicGameTests.register(event, environment);
         MageGameTests.register(event, environment);
         OverworldGameTests.register(event, environment);

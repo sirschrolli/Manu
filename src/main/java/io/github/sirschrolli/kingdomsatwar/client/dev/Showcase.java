@@ -604,6 +604,8 @@ final class Showcase {
                         WorldSitesShowcase.sites(steps, "");
                     } else if (scene.startsWith("worldsite_")) {
                         WorldSitesShowcase.sites(steps, scene.substring(10));
+                    } else if (scene.startsWith("bauten_")) {
+                        BuildingShowcase.lab(steps, scene.substring(7));   // seit 1.0 Beta 18: jedes Bauwerk von nahem
                     } else if (scene.startsWith("wlab_")) {
                         WonderShowcase.lab(steps, scene.substring(5));
                     } else if (scene.startsWith("wonder_")) {
