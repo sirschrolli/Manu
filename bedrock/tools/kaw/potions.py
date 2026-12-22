@@ -119,9 +119,25 @@ def clock(ticks: int) -> str:
     return f"{ticks // 1200}:{ticks // 20 % 60:02d}"
 
 
+def bottle(ctx, shape: str, base: str) -> str:
+    """Das Bild eines Tranks (legt es an, wenn es noch fehlt)."""
+    path = f"textures/kaw/item/potion/{shape}_{base}"
+    file = ctx.rp / (path + ".png")
+    if not file.exists():
+        file.parent.mkdir(parents=True, exist_ok=True)
+        picture(shape, colors()[base]).save(file, optimize=True)
+    return path
+
+
+def thrown_pictures(ctx) -> dict:
+    """Die Bilder geworfener Tränke: „splash_potion_stone_skin“ -> Bild."""
+    bases = dict.fromkeys(base for _, base, _, _ in kinds())
+    return {f"{shape}_{base}": bottle(ctx, shape, base) for shape in SHAPES[1:] for base in bases}
+
+
 def run(ctx, write) -> list:
     """Schreibt die Gegenstände; gibt ihre Namen zurück (für die Gruppe im Kreativ-Inventar)."""
-    names, tint = [], colors()
+    names = []
     particle = ctx.rp / "textures/kaw/particle/effect.png"
     particle.parent.mkdir(parents=True, exist_ok=True)
     swirl().save(particle, optimize=True)
@@ -129,11 +145,7 @@ def run(ctx, write) -> list:
         for name, base, ticks, level in kinds():
             item = f"{shape}_{name}"
             key = f"item.minecraft.{shape}.effect.{MOD}.{base}"
-            path = f"textures/kaw/item/potion/{shape}_{base}"
-            file = ctx.rp / (path + ".png")
-            if not file.exists():
-                file.parent.mkdir(parents=True, exist_ok=True)
-                picture(shape, tint[base]).save(file, optimize=True)
+            path = bottle(ctx, shape, base)
             texts = []
             for code in ("de_DE", "en_US"):
                 effect = ctx.name(f"effect.{MOD}.{base}", code) + (" II" if level else "")

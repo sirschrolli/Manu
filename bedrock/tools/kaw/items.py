@@ -321,6 +321,7 @@ RECIPE_TAGS = re.compile(r"^kingdomsatwar:(?!repairs_|.*_tool_materials|unfit_fo
 PROJECTILES = {
     "steel_arrow": ("steel_arrow_shot", None), "silver_arrow": ("silver_arrow_shot", None), "barbed_arrow": ("barbed_arrow_shot", None), "fire_arrow": ("fire_arrow_shot", None),
     "throwing_knife": ("thrown_knife", (0.4, None)), "throwing_axe": ("thrown_axe", (1.1, None)), "javelin": ("thrown_javelin", (0.3, (0.5, 1.0))),
+    "frost_spear": ("thrown_frost_spear", (None, (0.5, 1.0))),
     "bola": ("thrown_bola", (1.0, None)), "ice_chunk": ("ice_chunk", (0.4, None)), "gladiator_net": ("gladiator_net", (1.5, None)),
 }
 

@@ -34,7 +34,7 @@ def molang(text, env) -> float:
     """Rechnet einen Ausdruck aus, mit den Werten aus `env` für q.x, c.x und variable.x."""
     if not isinstance(text, str):
         return float(text)
-    tokens = re.findall(r"\d+\.?\d*|\.\d+|[a-z_]+(?:\.[a-z_]+)*|'[a-z_]*'|&&|\|\||[<>=!]=|[-+*/()<>!?:,]", text.lower())
+    tokens = re.findall(r"\d+\.?\d*|\.\d+|[a-z_]+(?:\.[a-z_]+)*|'[a-z_:]*'|&&|\|\||[<>=!]=|[-+*/()<>!?:,]", text.lower())
     at = 0
 
     def take(*wanted):
@@ -67,7 +67,8 @@ def molang(text, env) -> float:
                 take(",")
         space, _, name = word.partition(".")
         if space != "math":
-            return env.get(name, 0.0)          # Abfragen mit Angaben (query.has_armor_slot(1)) stehen unter ihrem Namen
+            key = f"{name}({str(values[0]).split(':')[-1]})" if values else name          # mit Angabe: „property(stuck)“, sonst nur der Name
+            return env.get(key, env.get(name, 0.0))
         return {"sin": lambda d: math.sin(math.radians(d)), "cos": lambda d: math.cos(math.radians(d)), "clamp": lambda v, lo, hi: max(lo, min(hi, v)), "pow": pow, "max": max, "min": min,
                 "abs": abs, "lerp": lambda one, two, t: one + (two - one) * t, "mod": math.fmod, "floor": math.floor, "asin": lambda v: math.degrees(math.asin(v))}[name](*values)
 
