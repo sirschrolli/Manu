@@ -1,0 +1,21 @@
+{
+  "takes": 3,
+  "saetze": [
+    { "id": "s1", "text": "Bevor es Könige gab, gab es das Licht … und den Schatten.", "stil": "slow, hushed and mysterious, an old storyteller by the fire" },
+    { "id": "s2", "text": "Er brach aus der Tiefe hervor, und mit ihm Nyxar, der Schattendrache. Wälder verdorrten. Flüsse wurden schwarz. Ganze Völker verschwanden.", "stil": "slow, dark and serious, an old storyteller" },
+    { "id": "s5", "text": "Doch Schatten sind geduldig. Jahrhundertelang sickerte die Dunkelheit durch das Siegel in ihre Herzen – und machte aus Hütern Bestien.", "stil": "slow, quiet and sorrowful, an old storyteller" },
+    { "id": "s8", "text": "Doch niemand bezwingt sechs Drachen allein. Gründe ein Königreich. Sammle Ritter um dich. Stell ein Heer auf.", "stil": "encouraging and proud, an old storyteller" }
+  ],
+  "varianten": [
+    { "id": "zonos_wolfgang", "motor": "zonos", "stimme": "Wolfgang", "condition_values": { "speaking_rate": 13.0 } },
+    { "id": "zonos_thorsten", "motor": "zonos", "vorlage": "lang", "speaker_cfg_scale": 1.5, "condition_values": { "speaking_rate": 13.0 } },
+    { "id": "zonos_tief", "motor": "zonos", "vorlage": "tief", "speaker_cfg_scale": 1.5, "condition_values": { "speaking_rate": 13.0 } },
+    { "id": "chatter_thorsten", "motor": "chatterbox", "vorlage": "kurz" },
+    { "id": "chatter_tief", "motor": "chatterbox", "vorlage": "kurztief", "ausdruck": 0.7, "cfg": 0.3 },
+    { "id": "vox_fortsetzen", "motor": "vox", "vorlage": "kurz", "art": "fortsetzen", "takes": 2 },
+    { "id": "vox_fortsetzen_tief", "motor": "vox", "vorlage": "kurztief", "art": "fortsetzen", "takes": 2 },
+    { "id": "vox_stil_tief", "motor": "vox", "vorlage": "kurztief", "stil": true, "takes": 2 },
+    { "id": "qwen_thorsten", "motor": "qwen", "vorlage": "kurz", "takes": 2 },
+    { "id": "qwen_tief", "motor": "qwen", "vorlage": "kurztief", "takes": 2 }
+  ]
+}

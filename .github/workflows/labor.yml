@@ -1,0 +1,93 @@
+name: Stimmlabor (vorübergehend)
+# Vergleicht Sprachprogramme für den Erzähler: dieselben Sätze mit verschiedenen freien Modellen, nach der gespendeten Stimme von
+# Thorsten Müller (CC0) oder einer mitgelieferten Stimme. Auftrag: labor/auftrag.json. Ergebnis: Artefakt labor-ERGEBNIS.
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'labor/auftrag.json' ]
+permissions:
+  contents: read
+concurrency:
+  group: labor
+  cancel-in-progress: true
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  vorlage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      ids: ${{ steps.lesen.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - id: lesen
+        run: echo "ids=$(python3 -c 'import json;print(json.dumps([{"id":v["id"],"motor":v["motor"]} for v in json.load(open("labor/auftrag.json"))["varianten"]]))')" >> "$GITHUB_OUTPUT"
+      - run: |
+          pip install -q huggingface_hub hf_xet pyarrow soundfile numpy scipy praat-parselmouth
+          python labor/vorlage.py vorlagen
+          ls -la vorlagen
+      - uses: actions/upload-artifact@v7
+        with: { name: vorlagen, path: vorlagen, retention-days: 10 }
+  sprechen:
+    needs: vorlage
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ${{ fromJSON(needs.vorlage.outputs.ids) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: vorlagen, path: vorlagen }
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.v.motor == 'chatterbox' && '3.11' || '3.12' }}
+      - name: ${{ matrix.v.motor }} einrichten
+        run: |
+          set -o pipefail
+          CPU=https://download.pytorch.org/whl/cpu
+          case "${{ matrix.v.motor }}" in
+            zonos) pip install -q torch torchaudio --index-url $CPU && pip install -q "transformers>=4.57" accelerate soundfile numpy zyphra-textnorm || pip install -q "transformers>=4.57" accelerate soundfile numpy ;;
+            chatterbox) pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url $CPU && pip install -q "git+https://github.com/resemble-ai/chatterbox.git" --extra-index-url $CPU ;;
+            qwen) pip install -q torch torchaudio --index-url $CPU && pip install -q -U qwen-tts soundfile ;;
+            vox) git clone -q --depth 1 -b phase-1-grundprojekt "https://github.com/${GITHUB_REPOSITORY}.git" /tmp/mod && bash /tmp/mod/tools/audio/narrator/installieren.sh sprechen ;;
+          esac 2>&1 | tail -5
+          sudo apt-get install -y -q ffmpeg sox libsndfile1 > /dev/null || true
+      - name: Sprechen (${{ matrix.v.id }})
+        run: |
+          set -o pipefail
+          PY=python; [ "${{ matrix.v.motor }}" = vox ] && PY=/tmp/vox/bin/python
+          $PY labor/sprechen.py ${{ matrix.v.id }} vorlagen out 2>&1 | grep -v "it/s\]\|pad_token_id\|flash-attn\|^ $" | tail -60
+          ls out | wc -l
+      - uses: actions/upload-artifact@v7
+        with: { name: "sprache-${{ matrix.v.id }}", path: out, retention-days: 10, if-no-files-found: error }
+  messen:
+    needs: sprechen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'sprache-*', path: ergebnis, merge-multiple: true }
+      - uses: actions/download-artifact@v7
+        with: { name: vorlagen, path: ergebnis/vorlagen }
+      - name: Messwerkzeuge
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null || true
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
+          pip install -q faster-whisper jiwer librosa soundfile praat-parselmouth onnxruntime torchmetrics requests transformers 2>&1 | tail -1
+          GIT_LFS_SKIP_SMUDGE=1 pip install -q "git+https://github.com/sarulab-speech/UTMOSv2.git" 2>&1 | tail -2 || true
+      - run: python labor/messen.py ergebnis ergebnis/vorlagen ergebnis/bericht.json 2>&1 | grep -v "it/s\]" | tail -150
+      - uses: actions/upload-artifact@v7
+        with: { name: labor-ERGEBNIS, path: ergebnis, retention-days: 14 }
