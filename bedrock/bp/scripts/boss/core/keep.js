@@ -22,6 +22,12 @@ export function leave(dimension, stack, at, { precious = false } = {}) {
   }
 }
 
+/** Räumt einen abgelegten Gegenstand weg, ohne dass er wiederkommt. */
+export function clearItem(entity) {
+  kept.delete(entity.id);
+  if (entity.isValid) entity.remove();
+}
+
 const loaded = (dimension, at) => {
   try {
     return dimension.getBlock(at) !== undefined;

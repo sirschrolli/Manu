@@ -221,6 +221,11 @@ export class Boss {
     if (state) this.shieldLeft = state.left ?? Infinity;
     updateBar(this);
   }
+  /** Ein Panzer, der viel abhält (der Schutz selbst steht in `guard`): Die Leiste zeigt ihn wie einen Schild. */
+  armor(on) {
+    this.armored = on;
+    updateBar(this);
+  }
   /** So viele Ticks steht er benommen da und tut nichts. */
   stun(ticks) {
     if (this.attack) this.endAttack();

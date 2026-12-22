@@ -44,11 +44,11 @@ function empty(player) {
   for (const slot of SLOTS) worn?.setEquipment(slot, undefined);
 }
 
-/** Kurz vor dem letzten Treffer: Bald ist sein Inventar leer, darum jetzt merken, was er trägt. */
+/** Kurz vor dem letzten Treffer: Bald ist sein Inventar leer, darum jetzt merken, was er trägt. (Hier ist der Schaden vom Leben schon abgezogen.) */
 world.beforeEvents.entityHurt.subscribe(event => {
   const player = event.hurtEntity;
   if (player?.typeId !== "minecraft:player" || !arenaWorld(player.dimension)) return;
-  if (event.damage < player.getComponent("minecraft:health").currentValue + 0.01) return;
+  if (player.getComponent("minecraft:health").currentValue > 0.01) return;
   if (ask("immortal", { player }, false)) saved.set(player.id, everything(player));
   else saved.delete(player.id);
 });

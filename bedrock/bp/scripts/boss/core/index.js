@@ -10,7 +10,7 @@ export { Fury, afflict, impact, JUMP } from "./fury.js";
 export { SkyWard, skyOf, RIDERS, steer } from "./sky.js";
 export { hazards } from "./hazards.js";
 export { KINDS, defineShot, shoot, aim, lob, clearShots, shotsOf } from "./shots.js";
-export { leave } from "./keep.js";
+export { leave, clearItem } from "./keep.js";
 export { free, placeFor, clearPlaced } from "./temp.js";
 export { setBar, updateBar } from "./bar.js";
 export { victories, roll } from "./reward.js";

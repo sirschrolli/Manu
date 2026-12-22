@@ -22,7 +22,7 @@ export const KINDS = {
   thorn: { size: 0.8, radius: 2.4, seconds: 5, trail: "spore", hit: AFFLICT.poison, sound: ["SWEET_BERRY_BUSH_BREAK", 1.6, 0.8] },
   seed: { size: 1, radius: 2.8, seconds: 4, falls: 0.04, trail: "spore", hit: AFFLICT.poison, sound: ["ROOTED_DIRT_BREAK", 1.6, 0.6], brambles: true },
   boulder: { size: 2.2, radius: 4, seconds: 0, falls: 0.05, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4, big: true },
-  rolling: { size: 2, radius: 3, seconds: 0, rolls: true, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4 },
+  rolling: { size: 2, radius: 3, seconds: 0, rolls: true, life: 90, trail: "dust", sound: ["GENERIC_EXPLODE", 3, 0.5], push: 1.4 },
   spark: { size: 1.1, radius: 3.2, seconds: 2, trail: "spark", hit: AFFLICT.stun, sound: ["LIGHTNING_BOLT_IMPACT", 1.6, 1.2] },
   bubble: { size: 1.5, radius: 3.2, seconds: 4, trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
   soul_bolt: { size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },

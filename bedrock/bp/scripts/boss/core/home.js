@@ -62,7 +62,7 @@ export const HOMING = {
     this.lastStand = false;
     this.tough = 1;
     this.transition = this.dazed = 0;
-    this.shielded = false;
+    this.shielded = this.armored = false;
     this.threat.clear();
     this.members.clear();
     this.jobs = [];

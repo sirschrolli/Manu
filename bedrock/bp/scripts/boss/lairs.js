@@ -6,6 +6,7 @@
 import { world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
+import { everyone } from "../core/everyone.js";
 import { block } from "../core/components.js";
 import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
@@ -94,7 +95,7 @@ every(10, () => {
   const all = Object.entries(lairs.data);
   if (!all.length) return;
   const now = gameTime();
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (!fighter(player)) continue;
     const { x, y, z } = player.location;
     for (const [id, lair] of all) {

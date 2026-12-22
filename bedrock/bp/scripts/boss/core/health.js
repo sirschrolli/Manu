@@ -93,7 +93,7 @@ onDamage("Boss", 210, hit => {
     soon(() => boss.valid && boss.say("hurt", 3, 0.95 + Math.random() * 0.1), "Boss: Schmerz");
   }
   def.onHurt?.(boss, hit);
-  if (hit.amount >= boss.health.currentValue - 0.01) {
+  if (hit.amount >= hit.health - 0.01) {
     hit.cancel = true;
     boss.after(1, () => boss.collapse(attacker));
   }

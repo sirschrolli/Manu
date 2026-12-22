@@ -1,8 +1,9 @@
 // Am Boden: Stoßwelle, Ring, Ausbruch, Regen von oben, Felder, die liegen bleiben.
 import { flat, randInt } from "../../core/vec.js";
-import { circle, disc, ring, wave } from "../core/fx.js";
+import { circle, disc, line, ring, wave } from "../core/fx.js";
 import { impact } from "../core/fury.js";
 import { shoot } from "../core/shots.js";
+import { RAD, spin, unit } from "../core/space.js";
 import { amount, attack, noise, when } from "./base.js";
 
 /** Stoßwelle: alle am Boden im Umkreis, nach außen schwächer. */
@@ -63,9 +64,10 @@ export const nova = ({ load = 20, spread = 24, r0 = 3, radius = 20, damage = 12,
 
 /**
  * Ausbruch: `waves`-mal glüht es unter jedem Gegner (und an `extra` weiteren Stellen) `warn` Ticks lang, dann bricht das Element hervor.
- * `struck(boss, ort)`: was dort noch geschieht (Säulen aus Eis, Ranken …); `show(boss, ort)` ersetzt das Bild des Einschlags.
+ * `struck(boss, ort)`: was dort noch geschieht (Säulen aus Eis, Ranken …); `show(boss, ort)` ersetzt das Bild des Einschlags. `lead`: so viele Ticks
+ * zielt er in Laufrichtung voraus, `most`: höchstens so viele Gegner.
  */
-export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, radius = 2.4, range = 36, extra = 3, damage = 12, up = 1.1, tall = 3, afflict, sound = ["GENERIC_EXPLODE", 3, 0.4], quake = 0.5, size = 1.4, show, struck, ...more }) => attack({
+export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, radius = 2.4, range = 36, extra = 3, damage = 12, up = 1.1, tall = 3, afflict, sound = ["GENERIC_EXPLODE", 3, 0.4], quake = 0.5, size = 1.4, show, struck, lead = 0, most = 12, ...more }) => attack({
   clip: "erupt", ticks: boss => first + 18 + amount(waves, boss) * gap, cooldown: 200, turn: 10, weight: when(4, { far: range }),
   tick(boss, target, t, run) {
     if (t === first) {
@@ -76,7 +78,10 @@ export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, 
     if (i < 0 || i / gap >= amount(waves, boss)) return;
     if (i % gap === 0) {
       const { pos } = boss;
-      run.spots = boss.around(pos, range, 10).slice(0, 12).map(e => boss.ground(e.location, 3, 12));
+      run.spots = boss.around(pos, range, 10).slice(0, most).map(e => {
+        const l = e.location, v = lead ? e.getVelocity() : { x: 0, z: 0 };
+        return boss.ground({ x: l.x + v.x * lead, y: l.y, z: l.z + v.z * lead }, 3, 12);
+      });
       for (let k = 0; k < amount(extra, boss); k++) {
         const a = Math.random() * Math.PI * 2, r = 5 + Math.random() * 18;
         run.spots.push(boss.ground({ x: pos.x + Math.cos(a) * r, y: pos.y, z: pos.z + Math.sin(a) * r }));
@@ -89,6 +94,38 @@ export const eruption = ({ element, waves = 2, first = 12, warn = 16, gap = 22, 
       else impact(boss.dimension, element ?? boss.def.element, spot, size, { quiet: false });
       struck?.(boss, spot);
       boss.hit(boss.around(spot, radius, tall), { damage, afflict, push: [0, up], from: spot });
+    }
+  },
+}, more);
+
+/**
+ * Reihe: Ab Tick `first` bricht es in einer Linie auf das Ziel zu aus dem Boden, einen Block je Tick. `angles(boss)`: Winkel der Reihen in Grad (eine
+ * gerade, weitere im Fächer), `show(boss, ort, i)`: was dort aufragt. Eine Linie am Boden zeigt vorher, wohin sie läuft.
+ */
+export const row = ({ first = 12, spot = [0, 0, 5], from = 3, length = 30, angles = [0], wide = 1.7, tall = 3, damage = 10, up = 1, along = 0.3, afflict, show, sound = ["GENERIC_EXPLODE", 2.5, 0.5], quake = 0.5, ...more }) => attack({
+  clip: "erupt", ticks: first + length + 10, cooldown: 170, turn: first, weight: when(6, { near: 6, far: length, angle: 50 }),
+  start(boss, target, run) {
+    run.hit = new Set();
+  },
+  tick(boss, target, t, run) {
+    const { dimension } = boss;
+    if (t === first) {
+      run.from = boss.ground(boss.point(...spot));
+      const d = unit({ x: target.location.x - run.from.x, y: 0, z: target.location.z - run.from.z }, boss.forward);
+      run.dirs = amount(angles, boss).map(a => spin(d, a * RAD));
+      noise(boss, sound, run.from);
+      if (quake) boss.shake(45, quake, 14);
+      ring(dimension, "dust", run.from, 2.4, { n: 24, grow: 5, up: 1.6, size: 0.5 });
+      for (const dir of run.dirs) {
+        line(dimension, "glow", { ...run.from, y: run.from.y + 0.15 }, { x: run.from.x + dir.x * (from + length), y: run.from.y + 0.15, z: run.from.z + dir.z * (from + length) }, { n: 34, color: boss.color, size: 0.16, ticks: 16 });
+      }
+    }
+    if (t <= first || t > first + length) return;
+    const i = t - first - 1, far = from + i;
+    for (const d of run.dirs) {
+      const p = boss.ground({ x: run.from.x + d.x * far, y: run.from.y, z: run.from.z + d.z * far }, 4, 8);
+      show?.(boss, p, i);
+      boss.hit(boss.around({ ...p, y: p.y + 1 }, wide, tall), { damage, once: run.hit, afflict: e => (boss.fling(e, { x: d.x * along, y: up, z: d.z * along }), afflict?.(e, boss)) });
     }
   },
 }, more);

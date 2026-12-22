@@ -3,7 +3,7 @@
 import { BlockVolume } from "@minecraft/server";
 import { afterDamage } from "../../core/damage.js";
 import { pose } from "../../core/body.js";
-import { AFFLICT, attack, beam, defineBoss, field, fx, give, middle, placeFor, rainfall, RAD, segmentDistance, spin, unit, volley, when } from "../core/index.js";
+import { AFFLICT, attack, beam, defineBoss, field, fx, give, middle, placeFor, rainfall, RAD, row, segmentDistance, volley, when } from "../core/index.js";
 import { clamp, flat, rand, randInt } from "../../core/vec.js";
 import { bite, breathOf, buffet, claw, diveOf, dragon, fallen, openMound, roar, tail } from "./common.js";
 
@@ -40,32 +40,15 @@ const roots = attack({
 });
 
 /** Rankensäulen: Eine Reihe dorniger Säulen bricht auf das Ziel zu aus der Erde (in der letzten Phase drei im Fächer); wen sie trifft, der fliegt hoch. */
-const pillars = attack({
-  name: "vine_pillars", clip: "erupt", ticks: 52, cooldown: 170, turn: 12, weight: when(6, { near: 6, far: 30, angle: 50 }),
-  start(boss, target, run) {
-    run.hit = new Set();
-  },
-  tick(boss, target, t, run) {
-    const { dimension } = boss;
-    if (t === 12) {
-      run.from = boss.ground(boss.point(0, 0, 5));
-      const d = unit({ x: target.location.x - run.from.x, y: 0, z: target.location.z - run.from.z }, boss.forward);
-      run.dirs = boss.phase >= 3 ? [d, spin(d, 25 * RAD), spin(d, -25 * RAD)] : [d];
-      boss.sound("GENERIC_EXPLODE", 2.5, 0.5, run.from);
-      boss.shake(40, 0.5, 12);
-      for (const dir of run.dirs) fx.line(dimension, "glow", { ...run.from, y: run.from.y + 0.15 }, { x: run.from.x + dir.x * 31, y: run.from.y + 0.15, z: run.from.z + dir.z * 31 }, { n: 34, color: GREEN, size: 0.16, ticks: 16 });
-    }
-    if (t < 13 || t > 42) return;
-    for (const d of run.dirs) {
-      const far = 3 + t - 13, p = boss.ground({ x: run.from.x + d.x * far, y: run.from.y, z: run.from.z + d.z * far }, 4, 8), tall = 2 + randInt(0, 2);
-      let grown = 0;
-      for (let y = 0; y < tall; y++) if (placeFor(dimension, { x: p.x, y: p.y + y + 0.1, z: p.z }, y === tall - 1 ? BRAMBLE : ROOTS, 90 - y * 6)) grown++;
-      if (grown && t % 2 === 0) {
-        fx.burst(dimension, "dust", { ...p, y: p.y + 1 }, { n: 8, radius: 0.5, speed: 3 });
-        boss.sound("MANGROVE_ROOTS_BREAK", 1.6, 0.6, p);
-      }
-      boss.hit(boss.around({ ...p, y: p.y + 1 }, 1.7, 3), { damage: 10, once: run.hit, afflict: e => (boss.fling(e, { x: d.x * 0.3, y: 1, z: d.z * 0.3 }), give(e, "slowness", 60, 1)) });
-    }
+const pillars = row({
+  name: "vine_pillars", damage: 10, up: 1, angles: boss => (boss.phase >= 3 ? [0, 25, -25] : [0]), afflict: e => give(e, "slowness", 60, 1),
+  show(boss, p, i) {
+    const tall = 2 + randInt(0, 2);
+    let grown = 0;
+    for (let y = 0; y < tall; y++) if (placeFor(boss.dimension, { x: p.x, y: p.y + y + 0.1, z: p.z }, y === tall - 1 ? BRAMBLE : ROOTS, 90 - y * 6)) grown++;
+    if (!grown || i % 2) return;
+    fx.burst(boss.dimension, "dust", { ...p, y: p.y + 1 }, { n: 8, radius: 0.5, speed: 3 });
+    boss.sound("MANGROVE_ROOTS_BREAK", 1.6, 0.6, p);
   },
 });
 

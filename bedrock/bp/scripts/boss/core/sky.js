@@ -2,9 +2,8 @@
 // ihn herunter – Schaden, Ende des Gleitens, Flugbann. Zahlen wie in Java (SkyWard, SkyBoltEntity, SkyTheme).
 //
 //   sky: { tier: 1, color: 0xff7a2a, sprite: "flame", rider(victim, boss) { … } }
-import { world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
-import { give as banish, level } from "../../core/effects.js";
+import { define, give as banish, level } from "../../core/effects.js";
 import { actionbar, t } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { clamp } from "../../core/vec.js";
@@ -174,8 +173,14 @@ export function steer(dir, want, max) {
 }
 
 // Solange der Bann hält, trägt keine Schwinge: Bedrock kann das Gleiten nicht abschalten, also bricht jeder Versuch in sich zusammen
+const grounded = new Map();
+define("flight_ban", { harmful: true, milk: false, start: entity => grounded.set(entity.id, entity), end: entity => grounded.delete(entity.id) });
 every(2, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const [id, player] of grounded) {
+    if (!player.isValid) {
+      grounded.delete(id);
+      continue;
+    }
     if (!player.isGliding || !level(player, "flight_ban")) continue;
     const v = player.getVelocity();
     try {

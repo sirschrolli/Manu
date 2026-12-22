@@ -4,7 +4,7 @@ import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { steel } from "./lib/boss.js";
 import { answer } from "../core/bus.js";
-import { allBosses, withArea } from "../boss/core/index.js";
+import { allBosses, clearItem, withArea } from "../boss/core/index.js";
 import { allLairs } from "../boss/lairs.js";
 import { SITES } from "../world/generated/sites.js";
 
@@ -12,6 +12,7 @@ answer("may_fight", () => true);
 export const ELEMENTS = ["fire", "ice", "lightning", "nature", "earth", "water"];
 
 export async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 600, y = 90, seconds = 25 }) {
+  if (!world.structureManager.get(`kaw:lair/${element}/nest_0`)) return console.warn(`[KAW] PROBE nest_${element} übersprungen: Das Nest fehlt im Paket (BAUWERKE=1 nimmt es mit)`);
   const spec = SITES[`${element}_dragon_lair`].variants[0], [x0, y0, z0, x1, y1, z1] = spec.box, origin = { x, y, z };
   const { me } = await player({ at: { x: 0.5, y: 120, z: 0.5 } });
   await withArea(dimension, origin, 60, async () => {
@@ -81,11 +82,11 @@ export async function nest({ ok, equal, player, dimension, wait }, element, { x,
     const goods = dimension.getEntities({ type: "minecraft:item", location: { x: c.x, y: c.y, z: c.z }, maxDistance: 80 }).map(e => ({ id: e.getComponent("minecraft:item").itemStack.typeId, y: e.location.y - c.y }));
     ok(goods.some(g => g.id === `kingdomsatwar:${element}_seal_shard`), `${element}: Siegelsplitter fehlt`);
     console.warn(`[KAW] ${element}: Ei auf ${egg.join(",")}, Beute ${goods.length} Stapel in Höhe ${[...new Set(goods.map(g => Math.round(g.y)))].join(",")}`);
-    for (const e of dimension.getEntities({ location: { x: c.x, y: c.y, z: c.z }, maxDistance: 90 })) if (e.typeId !== "minecraft:player") e.remove();
+    for (const e of dimension.getEntities({ location: { x: c.x, y: c.y, z: c.z }, maxDistance: 90 })) if (e.typeId !== "minecraft:player") clearItem(e);
     me.teleport({ x: 0.5, y: 120, z: 0.5 });
     await wait(4);
     for (let a = x0 - 4; a <= x1 + 4; a += 32) for (let b = z0 - 4; b <= z1 + 4; b += 32) for (let h = y0 - 2; h <= y1; h += 30) dimension.runCommand(`fill ${x + a} ${y + h} ${z + b} ${x + Math.min(x1 + 4, a + 31)} ${y + Math.min(y1, h + 29)} ${z + Math.min(z1 + 4, b + 31)} air`);
   });
 }
 
-ELEMENTS.slice(0, 1).forEach((element, i) => probe(`nest_${element}`, t => nest(t, element, { x: 1000 + i * 400 }), { seconds: 110 }));
+ELEMENTS.slice(0, 4).forEach((element, i) => probe(`nest_${element}`, t => nest(t, element, { x: 1000 + i * 400 }), { seconds: 110 }));

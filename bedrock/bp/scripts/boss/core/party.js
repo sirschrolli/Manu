@@ -1,6 +1,6 @@
 // Mitstreiter: Wer dem Boss schadet – selbst oder mit seinen Soldaten und Drachen – oder von ihm getroffen wird, kämpft mit. Mit jedem weiteren hält
 // er mehr aus (seine Leiste bleibt gleich lang, dafür zählt jeder Treffer weniger).
-import { world } from "@minecraft/server";
+import { everyone } from "../../core/everyone.js";
 import { owner as ownerOf } from "../../core/owner.js";
 import { actionbar, t } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
@@ -27,4 +27,4 @@ export function rescale(boss, quiet = true) {
 }
 
 /** Die Mitstreiter, die noch leben und in der Nähe sind. */
-export const near = boss => world.getAllPlayers().filter(p => boss.members.has(p.id) && fighter(p) && p.dimension.id === boss.dimension.id && dist(p.location, boss.pos) <= REWARD_RANGE);
+export const near = boss => everyone().filter(p => boss.members.has(p.id) && fighter(p) && p.dimension.id === boss.dimension.id && dist(p.location, boss.pos) <= REWARD_RANGE);

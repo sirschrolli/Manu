@@ -18,6 +18,7 @@ import { system, world } from "@minecraft/server";
 import { ARENAS, STAGES } from "../../data/arenas.js";
 import { emit, on } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
+import { everyone } from "../../core/everyone.js";
 import { hurt } from "../../core/combat.js";
 import { sound } from "../../core/fx.js";
 import { ownerId } from "../../core/owner.js";
@@ -30,7 +31,7 @@ import { allBosses, bossOf } from "./define.js";
 import { fighter } from "./foes.js";
 import { burst } from "./fx.js";
 import { copyIsland } from "./island.js";
-import { leave } from "./keep.js";
+import { clearItem, leave } from "./keep.js";
 import { yawOf } from "./space.js";
 
 const OWN = "kingdomsatwar:";
@@ -74,7 +75,7 @@ const stages = name => Object.keys(STAGES).filter(key => key.startsWith(`${name}
 async function ready(fight, { stage, island, dimension, focus, prepare }) {
   const to = place(fight), { center, world: name } = fight, rules = ARENAS[name];
   await withArea(to, center, Math.min(rules.reach, 72), async () => {
-    for (const e of leftovers(fight)) e.remove();
+    for (const e of leftovers(fight)) clearItem(e);
     if (stage !== undefined) {
       const key = `${name}#${center.x},${center.z}`, box = STAGES[`${name}/${stage}`]?.box;
       if (!box) throw new Error(`Bühne ${name}/${stage} gibt es nicht`);
@@ -263,8 +264,8 @@ export async function changeStage(fight, stage) {
 // ------------------------------------------------------------------------------------------------------------ Jeden Tick
 /** Steht das Wesen in der Arena dieses Kampfs? */
 export const inside = (entity, fight) => entity.dimension.id === OWN + fight.world && flat(entity.location, fight.center) < ARENAS[fight.world].reach + 24 && Math.abs(entity.location.y - fight.center.y) < 160;
-const everyone = fight => fight.fighters.filter(f => f.player).map(f => world.getAllPlayers().find(p => p.id === f.id)).filter(p => p?.isValid);
-const stand = fight => everyone(fight).filter(p => inside(p, fight) && fighter(p));
+const online = fight => everyone().filter(p => p.isValid && fight.fighters.some(f => f.id === p.id));
+const stand = fight => online(fight).filter(p => inside(p, fight) && fighter(p));
 const leftovers = fight => place(fight).getEntities({ location: fight.center, maxDistance: ARENAS[fight.world].reach + 60 }).filter(e => e.typeId !== "minecraft:player");
 
 function rescue(fight, entity) {
@@ -289,7 +290,7 @@ every(5, () => {
     // nach einem Neustart ist noch niemand da – erst wenn einer angemeldet war oder die Zeit um ist, zählt es als Niederlage
     if (!players.length) {
       fight.empty = (fight.empty ?? 0) + 5;
-      if (everyone(fight).length || fight.empty > 1200) finish(fight, false);
+      if (online(fight).length || fight.empty > 1200) finish(fight, false);
       continue;
     }
     fight.empty = 0;
@@ -346,7 +347,7 @@ export async function finish(fight, won) {
         tell(player, won ? "§6" : "§5", t(`${texts(fight)}.${won ? "victory" : "defeat"}`));
       }
       for (const entry of fight.fighters) {
-        const entity = entry.player ? world.getAllPlayers().find(p => p.id === entry.id) : world.getEntity(entry.id);
+        const entity = entry.player ? everyone().find(p => p.id === entry.id) : world.getEntity(entry.id);
         if (!entity?.isValid) {
           if (entry.player) log.data.stranded = [...log.data.stranded.filter(e => e.id !== entry.id), entry];
         } else if (inside(entity, fight) && (!entry.player || entity.getComponent("minecraft:health")?.currentValue > 0)) sendHome(entity, entry);
@@ -355,7 +356,7 @@ export async function finish(fight, won) {
       for (const e of leftovers(fight)) {
         const own = bossOf(e);
         if (own) own.leave();
-        else if (e.isValid) e.remove();
+        else if (e.isValid) clearItem(e);
       }
     });
   } catch (error) {

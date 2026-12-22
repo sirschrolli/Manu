@@ -3,8 +3,8 @@
 // einfach der Name über dem Balken von Minecraft.
 //
 //   bar: "fire"     welche Leiste (data/bars.js, aus tools/kaw/bossbars.json); mitten im Kampf: setBar(boss, "schrolli_true")
-import { world } from "@minecraft/server";
 import { BARS } from "../../data/bars.js";
+import { everyone } from "../../core/everyone.js";
 import { report } from "../../core/time.js";
 
 const HEX = "0123456789abcdef";
@@ -17,7 +17,7 @@ const SHIELD = "§9§b", RAGE = "§9§c", LAST = "§9§e";
 function plain(boss) {
   const names = BARS[boss.bar]?.names;
   if (!names) return "";
-  const first = world.getAllPlayers().find(p => boss.members.has(p.id)) ?? world.getAllPlayers()[0];
+  const first = everyone().find(p => boss.members.has(p.id)) ?? everyone()[0];
   return (first?.clientSystemInfo?.locale ?? "de_DE").startsWith("de") ? names[0] : names[1];
 }
 
@@ -25,7 +25,7 @@ export function updateBar(boss) {
   if (!boss.barOn || !boss.valid) return;
   const bar = BARS[boss.bar];
   if (!bar) return;
-  const state = `${boss.shielded ? SHIELD : ""}${boss.fury?.enraged ? RAGE : ""}${boss.lastStand ? LAST : ""}`;
+  const state = `${boss.shielded || boss.armored ? SHIELD : ""}${boss.fury?.enraged ? RAGE : ""}${boss.lastStand ? LAST : ""}`;
   const tag = `${MARK}${digit(bar.id >> 4)}${digit(bar.id)}${state}§r${boss.data.label ?? plain(boss)}`;
   if (boss.entity.nameTag !== tag) boss.entity.nameTag = tag;
 }

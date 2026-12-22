@@ -11,6 +11,7 @@ const immortals = new Set();
 answer("immortal", ({ player }) => (immortals.has(player.id) ? true : undefined));
 
 probe("kampfwelt", async ({ ok, equal, player, dimension, at, wait }) => {
+  if (!world.structureManager.get("kaw:arena/arcane_sphere_fire_0")) return console.warn("[KAW] PROBE kampfwelt übersprungen: Die Bühnen fehlen im Paket (BAUWERKE=1 nimmt sie mit)");
   const a = await player({ at: { x: at.x + 2.5, y: at.y, z: at.z + 0.5 } }), b = await player({ at: { x: at.x - 2.5, y: at.y, z: at.z + 0.5 } });
   const c = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z + 12.5 } });
   const bag = p => p.getComponent("minecraft:inventory").container;

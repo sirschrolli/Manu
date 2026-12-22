@@ -51,12 +51,11 @@ export function clearPlaced(filter = () => true) {
 every(5, () => {
   const { list } = placed.data;
   if (!list.length) return;
-  const now = system.currentTick;
-  const rest = list.filter(e => e[5] > now || !restore(e));
-  if (rest.length !== list.length) {
-    placed.data.list = rest;
-    placed.touch();
-  }
+  const now = system.currentTick, due = list.filter(e => e[5] <= now);
+  if (!due.length) return;
+  const gone = new Set(due.sort((a, b) => b[2] - a[2]).filter(restore));          // von oben nach unten, damit nichts seinen Halt verliert und herabfällt
+  placed.data.list = list.filter(e => !gone.has(e));
+  placed.touch();
 }, "Blöcke auf Zeit");
 // Nach einem Neustart zählt die Uhr der Ticks von vorn: Dann ist alles, was noch steht, abgelaufen
 world.afterEvents.worldLoad.subscribe(guard("Blöcke auf Zeit", () => {

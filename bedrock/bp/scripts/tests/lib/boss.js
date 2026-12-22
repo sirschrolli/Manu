@@ -5,7 +5,7 @@
 //   }, { seconds: 120 });
 import { BlockVolume, system, world } from "@minecraft/server";
 import { on } from "../../core/bus.js";
-import { definitionOf, summonBoss } from "../../boss/core/index.js";
+import { clearItem, definitionOf, summonBoss } from "../../boss/core/index.js";
 
 const heard = [];
 for (const name of ["boss_started", "boss_phase", "boss_defeated", "boss_left", "boss_asleep", "enemy_killed", "fight_music"]) on(name, data => heard.push({ name, ...data }));
@@ -31,7 +31,7 @@ export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, flo
   return {
     at,
     clean() {
-      for (const e of dimension.getEntities({ location: at, maxDistance: size + 60 })) if (e.typeId !== "minecraft:player" && e.isValid) e.remove();
+      for (const e of dimension.getEntities({ location: at, maxDistance: size + 60 })) if (e.typeId !== "minecraft:player" && e.isValid) clearItem(e);
       fill(y - 1, y - 1, "minecraft:air");
       dimension.runCommand(`tickingarea remove ${name}`);
     },
@@ -176,3 +176,12 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   place.clean();
   return { boss, me, act, body, values, loot, said };
 }
+
+/** Ein Drache auf dem Prüfstand: Nach dem Sieg liegt sein Ei auf dem Nest, darüber der Siegelsplitter. */
+export const dragon = (t, element, more) => trial(t, `kingdomsatwar:${element}_dragon_boss`, {
+  after({ at, loot }) {
+    t.equal(t.dimension.getBlock(at)?.typeId, `kingdomsatwar:${element}_dragon_egg`, `${element}: Drachenei auf dem Nest`);
+    t.ok(loot.some(s => s.startsWith(`${element}_seal_shard`)), `${element}: Siegelsplitter fehlt`);
+  },
+  ...more,
+});
