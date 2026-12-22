@@ -5,6 +5,14 @@ const DOWN = { x: 0, y: -1, z: 0 };
 const SOLID = { includePassableBlocks: false, includeLiquidBlocks: false };
 export const RAD = Math.PI / 180;
 
+/**
+ * Der getroffene Punkt eines Strahls (`getBlockFromRay`). Gemessen: Auf der fernen Seite eines vollen Blocks (oben, Osten, Süden) meldet das Spiel 0 statt 1.
+ */
+export function hitPoint(hit) {
+  const { block, face, faceLocation: f } = hit, far = (side, v) => (face === side && v < 1e-6 ? 1 : v);
+  return { x: block.x + far("East", f.x), y: block.y + far("Up", f.y), z: block.z + far("South", f.z) };
+}
+
 /** Höhe der obersten festen Fläche unter einem Punkt (von `up` Blöcken darüber gesucht, höchstens `depth` darunter) oder undefined. */
 export function groundY(dimension, at, up = 3, depth = 24) {
   let top = at.y + up;
@@ -12,8 +20,7 @@ export function groundY(dimension, at, up = 3, depth = 24) {
     for (let i = 0; i < 8; i++) {
       const hit = dimension.getBlockFromRay({ x: at.x, y: top, z: at.z }, DOWN, { ...SOLID, maxDistance: up + depth });
       if (!hit) return undefined;
-      const face = hit.block.y + (hit.faceLocation?.y ?? 1);
-      if (hit.block.y + 1 <= top) return face;
+      if (hit.block.y + 1 <= top) return hitPoint(hit).y;
       top = hit.block.y + 1.05;                       // der Startpunkt steckte im Fels: darüber weitersuchen
     }
   } catch {

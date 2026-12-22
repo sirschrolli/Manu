@@ -2,7 +2,7 @@
 import { dist } from "../../core/vec.js";
 import { middle } from "../core/foes.js";
 import { burst, line, spray } from "../core/fx.js";
-import { RAD, segmentDistance, spin, unit } from "../core/space.js";
+import { hitPoint, RAD, segmentDistance, spin, unit } from "../core/space.js";
 import { steer } from "../core/sky.js";
 import { aim as aimed, shoot } from "../core/shots.js";
 import { amount, attack, noise, spotOf, when } from "./base.js";
@@ -47,7 +47,7 @@ export const beam = ({ sprite = "glow", color, damage = 5, range = 26, width = 0
     const m = middle(target, 0.5), want = unit({ x: m.x - from.x, y: m.y - from.y, z: m.z - from.z }, boss.forward);
     run.dir = run.dir ? steer(run.dir, want, (t < load - 6 ? 8 : t < load ? 0 : track) * RAD) : want;
     const wall = dimension.getBlockFromRay(from, run.dir, { maxDistance: range, includePassableBlocks: false, includeLiquidBlocks: false });
-    const far = wall ? Math.max(1, dist(from, { x: wall.block.x + wall.faceLocation.x, y: wall.block.y + wall.faceLocation.y, z: wall.block.z + wall.faceLocation.z })) : range;
+    const far = wall ? Math.max(1, dist(from, hitPoint(wall))) : range;
     const to = { x: from.x + run.dir.x * far, y: from.y + run.dir.y * far, z: from.z + run.dir.z * far };
     if (t < load) {
       if (t % 3 === 0) line(dimension, "glow", from, to, { n: far * 1.5, color: tone, size: 0.1, ticks: 4, spread: 0.02 });
