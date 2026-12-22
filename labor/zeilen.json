@@ -1,7 +1,7 @@
 {
-  "lauf": 4,
+  "lauf": 5,
   "teile": 16,
-  "nur": "intro_01|intro_02|intro_03|intro_07|intro_08|intro_09|fallen_ice|remaining_3|remaining_1|all_fallen|void|king_fallen|eater_fallen|creator|circle_early|gate_void|gate_creator|town_village|raid|world_urmeer|eclipse|wild_hunt|first_flight|boss_shadow|boss_void|boss_world_eater|boss_schrolli|boss_mage_lightning|boss_sordin|boss_moth|boss_wither|boss_crypt_king|boss_spider_queen|boss_spider_knight|boss_thorn_queen|page_prolog_1|page_prolog_2|page_kingdom_1|page_kingdom_2|page_chronicle_2|page_dragons_1|page_dragons_3|page_nyxar_1|page_crown_2|page_crown_3|page_void_2|page_abyss_1|page_creator_1|page_creator_2|page_end_1|page_end_2|page_end_3",
+  "nur": "boss_crypt_king|boss_mage_lightning|boss_moth|boss_spider_queen|boss_spider_knight|boss_wither|circle_early|eclipse|fallen_ice|gate_creator|gate_void|intro_01|intro_03|king_fallen|page_crown_2|page_dragons_3|page_end_1|page_prolog_1|page_prolog_2",
   "nur_aussprache": true,
   "sprachen": ["de"],
   "stimme": { "de": "default_ec650ef042ed1f14", "en": "default_3765f0d1140c05c0" },
@@ -9,12 +9,15 @@
   "regler": { "delivery.conversational": 2.0 },
   "pausen": false,
   "aufnahmen": [
-    { "regie": 0.4, "laute": { "øː": "œː" } },
-    { "regie": 0.3, "laute": { "øː": "œː", "ʃœ": "ʃøː" } },
-    { "regie": 0.3, "laute": { "øː": "œː", "ʃœ": "ʃœː" }, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.5 } } },
-    { "regie": 0.4, "laute": { "øː": "ɵː", "œ": "ɵ" } },
-    { "regie": 0.3, "laute": { "øː": "ø̞ː", "œ": "ø̞" } },
-    { "regie": 0.3, "laute": { "øː": "øœː", "œ": "øœ" } }
+    { "regie": 0.4, "laute": { "øː": "œː", "ʃœ": "ʃøː" } },
+    { "regie": 0.2, "laute": { "øː": "œː", "ʃœ": "ʃøː" } },
+    { "regie": 0.3, "laute": { "øː": "œː", "ʃœ": "ʃøː" }, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.5 } } },
+    { "regie": 0.3, "laute": { "øː": "œ" } },
+    { "regie": 0.3, "laute": { "øː": "œœ" } },
+    { "regie": 0.3, "laute": { "øː": "œə" } },
+    { "regie": 0.3, "laute": { "øː": "œɐ" } },
+    { "regie": 0.3, "laute": { "øː": "œː" }, "werte": { "temperature": 1.0 } },
+    { "regie": 0.1, "laute": { "øː": "œː" }, "werte": { "temperature": 0.7 } }
   ],
   "namen": ["Nyxar", "Pyrrhon", "Glaciara", "Voltarion", "Verdantis", "Terragon", "Thalassa", "Umbrer", "Umbran", "Schrolli", "Ignatius", "Isolde", "Fulgor", "Sylvana", "Gorvan", "Marena", "Karkinos", "Malleus", "Ignara", "Asteria", "Phasmor", "Sordin", "Ventor", "Quetzara", "Noctua", "Miss Mystik", "Anni", "Manuel", "Minotaurus", "Malachor", "Morvan", "Grumbold", "Gorrak", "Schattenwelt", "Weltenfresser", "Feenreich", "Urmeer", "Nether"],
   "aussprache": {
