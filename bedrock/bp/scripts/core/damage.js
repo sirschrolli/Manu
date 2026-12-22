@@ -10,13 +10,9 @@
 // Leben und zehn Schaden steht da neunzig, bei tödlichem sogar weniger als null). Tödlich ist ein Treffer also mit `hit.amount >= hit.health`.
 // Reihenfolge: kleine Zahl zuerst. 0–99 Zuschläge des Angreifers, 100–199 Schutz des Ziels, 200–299 Obergrenzen, Unverwundbarkeit, Trefferfenster.
 import { system, world } from "@minecraft/server";
-<<<<<<< HEAD
 import { DAMAGE } from "../data/shots.js";
 import { armorLets, armorPoints } from "./armor.js";
-import { alive, culprit, hurt, isScripted } from "./combat.js";
-=======
-import { isQuiet, isScripted } from "./combat.js";
->>>>>>> agent/be-held
+import { alive, culprit, hurt, isQuiet, isScripted } from "./combat.js";
 import { report } from "./time.js";
 
 const before = [];
