@@ -274,6 +274,8 @@ class Context:
             self.patch(folder, file)
         # Jeder Ordner mit index.js ist ein Thema und lädt sich von selbst
         themes = sorted(f.parent.name for f in (self.bp / "scripts").glob("*/index.js") if f.parent.name not in ("schau", "tests", "core", "data"))
+        if self.show:                                  # die Probefassung zeigt nur das Aussehen: keine halbfertigen Themen
+            themes = [name for name in themes if name in ("hero",)]
         self.write("bp", "scripts/themes.js", "// Erzeugt: alle Themen (Ordner mit index.js).\n" + "".join(f'import "./{name}/index.js";\n' for name in themes))
         for path, parts in screens.items():
             screen = {}
