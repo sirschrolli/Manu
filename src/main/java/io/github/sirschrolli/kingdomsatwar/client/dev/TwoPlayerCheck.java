@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.dev;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
@@ -21,10 +22,15 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FileUtil;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -88,10 +94,22 @@ public final class TwoPlayerCheck {
     /** Im Heimnetz legt sich der Gastgeber beim ersten Mal selbst eine flache Welt an und öffnet sie beim zweiten Mal wieder. */
     @SubscribeEvent
     static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!mode().equals("lan-a") || !(event.getScreen() instanceof TitleScreen title)) {
+        if (!mode().equals("lan-a")) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        if (event.getScreen() instanceof BackupConfirmScreen) {
+            // Minecraft fragt bei Welten mit eigenen Dimensionen einmal nach einer Sicherung: ohne weiter
+            for (GuiEventListener part : event.getListenersList()) {
+                if (part instanceof Button button && button.getMessage().equals(Component.translatable("selectWorld.backupJoinSkipButton"))) {
+                    minecraft.execute(() -> button.onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0)));
+                }
+            }
+            return;
+        }
+        if (!(event.getScreen() instanceof TitleScreen title)) {
+            return;
+        }
         titles++;
         try {
             if (titles == 1) {

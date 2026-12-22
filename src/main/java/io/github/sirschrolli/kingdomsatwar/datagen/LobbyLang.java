@@ -9,7 +9,7 @@ final class LobbyLang {
         String s = "gui.kingdomsatwar.start.";
         text.add(s + "title", "How do you want to play?", "Wie möchtest du spielen?");
         text.add(s + "alone", "Play alone", "Allein spielen");
-        text.add(s + "alone.text", "Your world, your adventure. You start right away.", "Deine Welt, dein Abenteuer. Du legst sofort los.");
+        text.add(s + "alone.text", "Your world, your adventure.\nYou start right away.", "Deine Welt, dein Abenteuer.\nDu legst sofort los.");
         text.add(s + "together", "Play together", "Gemeinsam spielen");
         text.add(s + "together.text", "Friends join you by the fire, then you all start at the same moment.",
                 "Freunde kommen zu dir ans Feuer, dann startet ihr alle im selben Augenblick.");
@@ -29,6 +29,7 @@ final class LobbyLang {
         text.add(w + "host", "host", "Gastgeber");
         text.add(w + "is_ready", "ready", "bereit");
         text.add(w + "is_waiting", "not ready yet", "wartet noch");
+        text.add(w + "is_waiting.short", "waiting", "wartet");   // wenn sieben oder acht nebeneinander stehen
         text.add(w + "more", "+%s more", "+%s weitere");
         text.add(w + "ready", "I'm ready!", "Bereit!");
         text.add(w + "unready", "Not yet after all", "Doch noch nicht");

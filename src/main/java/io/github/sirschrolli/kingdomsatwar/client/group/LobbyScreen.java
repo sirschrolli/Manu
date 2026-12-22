@@ -60,6 +60,8 @@ public final class LobbyScreen extends Screen {
     private static final int INPUT_Y = 211;
     /** So viele Figuren stehen am Feuer; sind es mehr, steht ihre Zahl daneben. */
     private static final int SHOWN = 8;
+    /** Kleiner wird die Schrift der Namen nicht. */
+    private static final float SMALLEST_NAME = 0.6f;
     /** So lange (Millisekunden) gilt die Nachfrage „Trotzdem starten?“. */
     private static final long SURE_MS = 6000L;
 
@@ -320,8 +322,11 @@ public final class LobbyScreen extends Screen {
         }
         g.disableScissor();
         // im Nachthimmel: dass man hier in Ruhe warten kann (auf einem eigenen Server läuft die Zeit weiter, sobald einer schon losgezogen ist)
-        HeroGui.centered(g, this.font, Component.translatable(lobby().world().isEmpty() ? "gui.kingdomsatwar.lobby.safe.server"
-                : "gui.kingdomsatwar.lobby.safe"), middle, sy + 4.0f, 0xFFAFA6C6, 0.65f);
+        if (LobbyClient.countdown() < 0.0f) {
+            Component calm = Component.translatable(lobby().world().isEmpty() ? "gui.kingdomsatwar.lobby.safe.server" : "gui.kingdomsatwar.lobby.safe");
+            HeroGui.shade(g, middle, sy + 6.5f, this.font.width(calm) * 0.65f + 40.0f, 18.0f, 0.6f);
+            HeroGui.centered(g, this.font, calm, middle, sy + 4.0f, 0xFFCFC5DE, 0.65f);
+        }
         if (players.size() > SHOWN) {
             Component more = Component.translatable("gui.kingdomsatwar.lobby.more", players.size() - SHOWN);
             GroupHud.small(g, this.font, more, sx + STAGE_W - 5 - this.font.width(more) * 0.75f, sy + 4, 0.75f, HeroGui.GOLD);
@@ -365,9 +370,15 @@ public final class LobbyScreen extends Screen {
         // Name (der Gastgeber mit Krone) und darunter, ob er bereit ist
         boolean own = this.minecraft.player != null && entry.id().equals(this.minecraft.player.getUUID());
         boolean host = entry.id().equals(lobby().host());
-        Component name = Component.literal(entry.name());
         float crown = host ? 9.0f : 0.0f;
-        float scale = Math.min(0.75f, (column - 3.0f - crown) / Math.max(1, this.font.width(name)));
+        float room = column - 3.0f - crown;
+        // lange Namen werden erst kleiner und dann gekürzt – aber nie so klein, dass man sie nicht mehr lesen kann
+        String called = entry.name();
+        if (this.font.width(called) * SMALLEST_NAME > room) {
+            called = this.font.plainSubstrByWidth(called, Math.round(room / SMALLEST_NAME) - this.font.width("…")) + "…";
+        }
+        Component name = Component.literal(called);
+        float scale = Math.min(0.75f, room / Math.max(1, this.font.width(name)));
         float wide = this.font.width(name) * scale + crown;
         float nx = cx - wide / 2.0f;
         float ny = sy + 84.5f;
@@ -380,8 +391,8 @@ public final class LobbyScreen extends Screen {
         }
         GroupHud.small(g, this.font, name, nx + crown, ny + (0.75f - scale) * 4.0f, scale, own ? 0xFFFFE7A0 : HeroGui.TEXT);
         Component state = Component.translatable(host ? "gui.kingdomsatwar.lobby.host" : entry.ready() ? "gui.kingdomsatwar.lobby.is_ready"
-                : "gui.kingdomsatwar.lobby.is_waiting");
-        float small = Math.min(0.62f, (column - 9.0f) / Math.max(1, this.font.width(state)));
+                : column < 48.0f ? "gui.kingdomsatwar.lobby.is_waiting.short" : "gui.kingdomsatwar.lobby.is_waiting");
+        float small = Math.min(0.62f, (column - 12.0f) / Math.max(1, this.font.width(state)));
         float stateWide = this.font.width(state) * small + 8.0f;
         float px = cx - stateWide / 2.0f;
         g.pose().pushMatrix();
@@ -501,7 +512,7 @@ public final class LobbyScreen extends Screen {
         int sx = this.left + STAGE_X;
         int sy = this.top + STAGE_Y;
         float cx = sx + STAGE_W / 2.0f;
-        float cy = sy + 40.0f;
+        float cy = sy + 47.0f;
         int number = Math.max(1, Mth.ceil(left));
         float passed = number - left;     // 0 bis 1 innerhalb einer Zahl
         g.fill(sx, sy, sx + STAGE_W, sy + STAGE_H, 0x60080510);
@@ -519,7 +530,8 @@ public final class LobbyScreen extends Screen {
         g.text(this.font, text, 1, 1, ARGB.color(alpha, 0x3A1E08), false);
         g.text(this.font, text, 0, 0, ARGB.color(alpha, 0xFFE28A), false);
         g.pose().popMatrix();
-        HeroGui.centered(g, this.font, Component.translatable("gui.kingdomsatwar.lobby.soon"), cx, sy + 88, 0xFFFFE7A0, 0.9f);
+        // im Himmel, damit es niemandes Namen verdeckt
+        HeroGui.centered(g, this.font, Component.translatable("gui.kingdomsatwar.lobby.soon"), cx, sy + 5.0f, 0xFFFFE7A0, 0.9f);
     }
 
     // =====================================================================================
