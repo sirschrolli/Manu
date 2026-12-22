@@ -151,7 +151,9 @@ class Mind:
         if triggers:
             c["minecraft:damage_sensor"] = {"triggers": triggers}
         if v.get("loot") and self.ctx.source("data/kingdomsatwar/loot_table/" + v["loot"].split(":")[1] + ".json"):
-            c["minecraft:loot"] = {"table": f"loot_tables/entities/{self.name}.json"}
+            # (Arten mit Vanilla-Kennung behalten auch die Beute von Minecraft)
+            own = self.identifier.startswith("kingdomsatwar:")
+            c["minecraft:loot"] = {"table": f"loot_tables/entities/{self.name if own else self.identifier.split(':')[1]}.json"}
         if v.get("xp"):
             c["minecraft:experience_reward"] = {"on_death": f"query.last_hit_by_player ? {v['xp']} : 0"}
         elif self.isa("animal.Animal"):
