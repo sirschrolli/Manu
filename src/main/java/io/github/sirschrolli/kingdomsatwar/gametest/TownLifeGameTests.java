@@ -96,6 +96,7 @@ final class TownLifeGameTests {
         test("town_life_shaft", 7000, TownLifeGameTests::shaft);
         test("town_life_guard", 1600, TownLifeGameTests::guard);
         test("town_life_storage_site", 200, TownLifeGameTests::storageSite);
+        test("town_life_stray_chest", 2400, TownLifeGameTests::strayChest);
         test("town_life_miner", 4000, TownLifeGameTests::miner);
         test("town_life_advice_path", 200, TownLifeGameTests::advicePath);
         test("town_life_pause", 1200, TownLifeGameTests::pause);
@@ -1118,6 +1119,43 @@ final class TownLifeGameTests {
         helper.assertTrue(TownStorage.exists(s.level(), s.town()), "Das Lager ist fort");
         s.end(helper);
         helper.succeed();
+    }
+
+    /**
+     * Die Baustoffe liegen in einer Truhe, die zu weit vom Banner steht: Der Rat sagt, in welcher (eine ungeöffnete Schatztruhe verrät er
+     * nicht). Kommen sie ins Lager, baut der Baumeister los.
+     */
+    private static void strayChest(GameTestHelper helper) {
+        Setup s = setup(helper);
+        Container storage = chest(helper);
+        BlockPos far = helper.absolutePos(CENTER.offset(-9, 0, 2));
+        s.level().setBlock(far, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+        var box = (net.minecraft.world.level.block.entity.ChestBlockEntity) s.level().getBlockEntity(far);
+        helper.assertValueEqual(TownManager.placeProject(s.owner(), BuildingType.HOUSE, originFor(helper, BuildingType.HOUSE, 37, 37), Rotation.NONE),
+                TownManager.PlaceResult.PLACED, "Baustelle");
+        spawn(helper, s.town(), Profession.BUILDER);
+        Town.Project project = s.town().projects().getFirst();
+        int[] before = {0};
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(project.waiting != null, "Der Baumeister wartet nicht auf Baustoffe"))
+                .thenExecute(() -> {
+                    helper.assertTrue(!advice(s.level(), s.town()).contains("stray"), "Der Rat spricht von einer leeren Truhe");
+                    box.setItem(3, new ItemStack(Items.COBBLESTONE, 40));
+                    box.setItem(4, new ItemStack(Items.OAK_LOG, 40));
+                    box.setItem(5, new ItemStack(Items.IRON_INGOT, 40));
+                    helper.assertValueEqual(TownStorage.stray(s.level(), s.town(), project.waiting, null), far, "Die Truhe abseits des Lagers");
+                    helper.assertTrue(advice(s.level(), s.town()).contains("stray"), "Der Rat sagt nichts zu der Truhe: " + advice(s.level(), s.town()));
+                    // im Lager zählt sie nicht als verirrt
+                    helper.assertTrue(TownStorage.stray(s.level(), s.town(), null, Items.DIAMOND) == null, "Diamanten, die es nicht gibt");
+                    before[0] = project.progress;
+                    for (int i = 3; i <= 5; i++) {
+                        storage.setItem(i, box.getItem(i).copy());
+                    }
+                    box.clearContent();
+                })
+                .thenWaitUntil(() -> helper.assertTrue(project.progress > before[0] + 20, "Mit Baustoffen im Lager baut er nicht weiter"))
+                .thenExecute(() -> s.end(helper))
+                .thenSucceed();
     }
 
     // =====================================================================================

@@ -139,6 +139,9 @@ final class TownLifeLang {
                 "Das Essen reicht keine zwei Tage: Leg welches ins Lager oder bau noch ein „%s“.");
         t.add("advice.kingdomsatwar.food_low", "The food lasts less than two days: put some into the storage until the new field yields.",
                 "Das Essen reicht keine zwei Tage: Leg welches ins Lager, bis das neue Feld trägt.");
+        t.add("advice.kingdomsatwar.stray",
+                "A chest %1$s blocks from the banner (towards the %2$s) holds %3$s, but it is not part of the storage: place it at most %4$s blocks from the banner.",
+                "In einer Truhe %1$s Blöcke vom Banner (Richtung %2$s) liegt %3$s, aber sie gehört nicht zum Lager: Stell sie höchstens %4$s Blöcke neben das Banner.");
         t.add("advice.kingdomsatwar.waiting", "“%1$s” waits for %2$s – put it into the storage.", "„%1$s“ wartet auf %2$s – leg es ins Lager.");
         t.add("advice.kingdomsatwar.waiting_helper", "“%1$s” waits for %2$s – put it into the storage or hire: %3$s.",
                 "„%1$s“ wartet auf %2$s – leg es ins Lager oder heuere an: %3$s.");

@@ -1942,6 +1942,7 @@
   "advice.kingdomsatwar.no_tree": "The lumberjack finds no tree nearby. He is growing new ones – plant some too.",
   "advice.kingdomsatwar.no_workplace": "%1$s (%2$s) has no workplace: build “%3$s”.",
   "advice.kingdomsatwar.no_workplace_yet": "%1$s (%2$s) has no workplace: “%3$s” can only be built again once this is a %4$s.",
+  "advice.kingdomsatwar.stray": "A chest %1$s blocks from the banner (towards the %2$s) holds %3$s, but it is not part of the storage: place it at most %4$s blocks from the banner.",
   "advice.kingdomsatwar.uprising": "Uprising! Defeat the rebels or remit all taxes under “Rule”.",
   "advice.kingdomsatwar.vacancy": "“%1$s” still has a free workplace – hire: %2$s.",
   "advice.kingdomsatwar.waiting": "“%1$s” waits for %2$s – put it into the storage.",

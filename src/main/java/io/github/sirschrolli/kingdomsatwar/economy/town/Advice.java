@@ -150,6 +150,10 @@ public final class Advice {
         if (project == null || project.waiting == null && project.waitingItem == null) {
             return;
         }
+        Component stray = stray(level, town, project);
+        if (stray != null) {
+            out.add(stray);
+        }
         TownView.Lack lack = TownView.lack(level, town, project);
         Component what = lack.any() ? lack.describe() : project.waiting != null ? Component.translatable(project.waiting.translationKey())
                 : new net.minecraft.world.item.ItemStack(project.waitingItem).getHoverName();
@@ -160,6 +164,17 @@ public final class Advice {
         } else {
             out.add(text("waiting", TownManager.name(project), what));
         }
+    }
+
+    /** Liegt, worauf die Baustelle wartet, in einer Truhe, die nicht zum Lager gehört? Dann sagt das hier, in welcher ({@code null}: nein). */
+    public static @Nullable Component stray(ServerLevel level, Town town, Town.Project project) {
+        net.minecraft.core.BlockPos chest = TownStorage.stray(level, town, project.waiting, project.waitingItem);
+        if (chest == null) {
+            return null;
+        }
+        Component what = project.waitingItem != null ? new net.minecraft.world.item.ItemStack(project.waitingItem).getHoverName()
+                : Component.translatable(project.waiting.translationKey());
+        return text("stray", TownLife.distance(town.banner(), chest), TownLife.direction(town.banner(), chest), what, TownStorage.BANNER_RADIUS);
     }
 
     /** Das Haus, das man in dieser Stufe für neue Bewohner baut. */

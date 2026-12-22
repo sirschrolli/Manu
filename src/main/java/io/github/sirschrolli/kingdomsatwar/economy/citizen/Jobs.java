@@ -1299,6 +1299,10 @@ final class Jobs {
             TownManager.tell(this.level(), town, net.minecraft.network.chat.Component.translatable(
                     storage ? "message.kingdomsatwar.town.waiting" : "message.kingdomsatwar.town.no_storage",
                     TownManager.name(project), lack.any() ? lack.describe() : fallback).withStyle(net.minecraft.ChatFormatting.GOLD));
+            net.minecraft.network.chat.Component stray = io.github.sirschrolli.kingdomsatwar.economy.town.Advice.stray(this.level(), town, project);
+            if (stray != null) {
+                TownManager.tell(this.level(), town, stray.copy().withStyle(net.minecraft.ChatFormatting.YELLOW));
+            }
         }
 
         private int fetchCooldown;

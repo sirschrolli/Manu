@@ -1942,6 +1942,7 @@
   "advice.kingdomsatwar.no_tree": "Der Holzfäller findet keinen Baum in der Nähe. Er zieht neue hoch – pflanz auch welche.",
   "advice.kingdomsatwar.no_workplace": "%1$s (%2$s) hat keinen Arbeitsplatz: Bau „%3$s“.",
   "advice.kingdomsatwar.no_workplace_yet": "%1$s (%2$s) hat keinen Arbeitsplatz: „%3$s“ lässt sich erst ab der Stufe „%4$s“ wieder bauen.",
+  "advice.kingdomsatwar.stray": "In einer Truhe %1$s Blöcke vom Banner (Richtung %2$s) liegt %3$s, aber sie gehört nicht zum Lager: Stell sie höchstens %4$s Blöcke neben das Banner.",
   "advice.kingdomsatwar.uprising": "Aufstand! Besiege die Aufständischen oder erlass unter „Herrschaft“ alle Steuern.",
   "advice.kingdomsatwar.vacancy": "In „%1$s“ ist noch Arbeit frei – heuere an: %2$s.",
   "advice.kingdomsatwar.waiting": "„%1$s“ wartet auf %2$s – leg es ins Lager.",

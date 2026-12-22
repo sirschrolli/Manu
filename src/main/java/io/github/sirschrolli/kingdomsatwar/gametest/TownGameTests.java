@@ -237,7 +237,12 @@ final class TownGameTests {
                     helper.assertTrue(harvest >= 15, "Der Bauer hat kaum geerntet: " + harvest);
                     helper.assertTrue(wood >= 20 && wood <= 40, "Holz des Holzfällers: " + wood);
                     helper.assertTrue(ore >= (CitizenEntity.WORK_UNTIL - CitizenEntity.WORK_FROM) / CatchUp.MINE_TICKS, "Erz des Bergmanns: " + ore);
-                    // die nächste Baustelle: was übrig ist, reicht nicht – sie wartet auf Baustoffe
+                    // die nächste Baustelle: Das Lager ist leer (je nach Entwurf bliebe sonst genug übrig) – sie wartet auf Baustoffe
+                    for (BlockPos chest : TownStorage.containers(level, town)) {
+                        if (level.getBlockEntity(chest) instanceof net.minecraft.world.Container box) {
+                            box.clearContent();
+                        }
+                    }
                     helper.assertValueEqual(TownManager.placeProject(owner, BuildingType.HOUSE, secondOrigin, Rotation.NONE),
                             TownManager.PlaceResult.PLACED, "Zweite Baustelle");
                     mark[0] = level.getOverworldClockTime();
@@ -246,6 +251,7 @@ final class TownGameTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(town.lastActive() >= mark[0], "Die Siedlung holt nicht nach"))
                 .thenExecute(() -> {
+                    helper.assertTrue(!town.projects().isEmpty(), "Ohne Baustoffe fertig gebaut");
                     Town.Project second = town.projects().getFirst();
                     helper.assertTrue(second.waiting != null, "Die Baustelle wartet nicht auf Baustoffe");
                     helper.assertValueEqual(theBuilder.stock(second.waiting) + TownStorage.counts(level, town)[second.waiting.ordinal()], 0,

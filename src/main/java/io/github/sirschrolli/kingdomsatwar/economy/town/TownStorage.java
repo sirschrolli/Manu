@@ -109,6 +109,43 @@ public final class TownStorage {
         return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Container c ? c : null;
     }
 
+    /** So viele Einheiten müssen in einer fremden Truhe liegen, damit es sich lohnt, davon zu sprechen. */
+    private static final int WORTH_MENTIONING = 8;
+
+    /**
+     * Die nächste Truhe der Siedlung, in der liegt, worauf die Baustelle wartet – die aber nicht zum Lager gehört, weil sie zu weit vom Banner
+     * steht ({@code null}: keine). Seit 1.0 Beta 17 weist der Baumeister darauf hin; vorher stand er ratlos da, obwohl der Spieler die
+     * Baustoffe doch „in die Truhe gelegt“ hatte. Truhen in Werkstätten und Häusern zählen nicht, und in eine ungeöffnete Schatztruhe schaut
+     * niemand.
+     */
+    public static @Nullable BlockPos stray(ServerLevel level, Town town, @Nullable Material material, net.minecraft.world.item.@Nullable Item item) {
+        if (!town.hasBanner() || !level.dimension().equals(town.dimension()) || material == null && item == null) {
+            return null;
+        }
+        BlockPos b = town.banner();
+        int r = town.radius();
+        List<BlockPos> chests = new ArrayList<>();
+        scan(level, new BoundingBox(b.getX() - r, b.getY() - 24, b.getZ() - r, b.getX() + r, b.getY() + 24, b.getZ() + r), chests);
+        chests.removeAll(containers(level, town));
+        BlockPos nearest = null;
+        for (BlockPos pos : chests) {
+            if (nearest != null && pos.distSqr(b) >= nearest.distSqr(b) || town.buildings().stream().anyMatch(x -> x.bounds().isInside(pos))
+                    || level.getBlockEntity(pos) instanceof net.minecraft.world.RandomizableContainer loot && loot.getLootTable() != null) {
+                continue;
+            }
+            Container c = container(level, pos);
+            int units = 0;
+            for (int i = 0; c != null && i < c.getContainerSize(); i++) {
+                ItemStack stack = c.getItem(i);
+                units += item != null ? stack.is(item) ? stack.getCount() * WORTH_MENTIONING : 0 : material.units(stack) * stack.getCount();
+            }
+            if (units >= WORTH_MENTIONING) {
+                nearest = pos;
+            }
+        }
+        return nearest;
+    }
+
     /** Gibt es überhaupt ein Lager? */
     public static boolean exists(ServerLevel level, Town town) {
         return !containers(level, town).isEmpty();

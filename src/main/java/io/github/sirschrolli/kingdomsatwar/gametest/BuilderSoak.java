@@ -175,9 +175,16 @@ public final class BuilderSoak {
         world.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
         Town made = Town.found(OWNER, "Dauerlauf", "Prüfstein", world.dimension(), banner, world.getGameTime());
         Towns.of(world.getServer()).add(made);
-        for (int i = 0; i < 3; i++) {
-            BlockPos chest = top(world, banner.getX() + 2 + i, banner.getZ() + 2);
-            world.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+        // drei Truhen am Banner – dort, wo es nicht gleich fünf Blöcke hinuntergeht (sonst zählen sie nicht zum Lager)
+        int chests = 0;
+        for (int i = 0; i < 81 && chests < 3; i++) {
+            int dx = i % 9 - 4;
+            int dz = i / 9 - 4;
+            BlockPos chest = top(world, banner.getX() + dx, banner.getZ() + dz);
+            if (Math.abs(dx) + Math.abs(dz) >= 2 && Math.abs(chest.getY() - banner.getY()) <= 3) {
+                world.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+                chests++;
+            }
         }
         level = world;
         town = made;
