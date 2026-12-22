@@ -17,10 +17,35 @@
 //   coins              player, amount, reason                         Münzen (amount kann negativ sein)
 //   town_founded       player, town          town_building  town, player, id, level          Siedlung
 //   castle_taken       player, realm, castle realm_treaty   player, realm, treaty            Reiche
+//   recruited          player, entity, id                             Siedlung, Heer (der erste Getreue, jeder angeheuerte Soldat oder Bürger)
+//   crowned            player, town                                   Siedlung (auf dem eigenen Thron gekrönt)
 //   quest_done         player, id                                     Aufträge
 //   story              player, chapter                                Geschichte
-//   achievement        player, id                                     Fortschritte
+//   seal_broken        center                                         Geschichte (das Schattentor steht offen)
+//   feat               player, id, amount, step                       wer immer es geschehen lässt: Strichliste und Fortschritte – die Kennungen
+//                      aus Java (`Achievements.grant(player, "kingdoms/forge")`), `step` für einen einzelnen Teil (ein Sternbild von allen)
+//   achievement        player, id, frame                              Fortschritte (erreicht)
+//   hero_xp            player, amount, reason                         wer Heldenerfahrung vergibt; der Held schreibt sie gut
+//   reputation         player, amount, reason                         wer Ansehen vergibt; die Siedlung schreibt es gut
+//   bred, rode         player, entity, id                             Begleiter (gezüchtet, aufgesessen)
+//   group_changed      players                                        Gruppe
 //   blood_moon, eclipse, meteor, sandstorm …  { phase: "start"|"end" }   Ereignisse
+//
+// Fragen statt Nachrichten: Wer etwas weiß, bietet eine Antwort an (`answer("hero_level", ({ player }) => 12)`), wer es wissen will, fragt
+// (`ask("hero_level", { player }, 0)`) und bekommt den Ersatzwert, solange niemand antwortet. So läuft jedes Thema auch ohne die anderen.
+//
+//   Frage              Felder                       Antwort                                                     beantwortet
+//   hero_level         player                       Zahl                                                        Held
+//   kill_xp            entity                       Heldenerfahrung für dieses Wesen                            Held
+//   locate             id, from, dimension          { x, y, z, dimension } des nächsten Bauwerks oder nichts    Bauwerke
+//   town               player                       { tier 1–5, residents, beds, buildings, crowned … }         Siedlung
+//   reputation         player                       Punkte                                                      Siedlung
+//   army               player                       Zahl der Soldaten                                           Heer
+//   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
+//   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
+//   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe
+//   downed             player                       liegt er am Boden?                                          Gruppe
+//   waiting            player                       steht er noch im Warteraum oder sieht das Intro?            Gruppe
 import { world } from "@minecraft/server";
 import { guard, report } from "./time.js";
 
@@ -40,6 +65,26 @@ export function emit(name, data = {}) {
       report(`on ${name}`, error);
     }
   }
+}
+
+const answers = new Map();
+
+/** Bietet eine Antwort auf eine Frage an; mehrere sind erlaubt, die erste, die nicht `undefined` ist, gilt. */
+export function answer(name, fn) {
+  if (!answers.has(name)) answers.set(name, []);
+  answers.get(name).push(fn);
+}
+
+export function ask(name, data = {}, fallback) {
+  for (const fn of answers.get(name) ?? []) {
+    try {
+      const value = fn(data);
+      if (value !== undefined) return value;
+    } catch (error) {
+      report(`ask ${name}`, error);
+    }
+  }
+  return fallback;
 }
 
 // Was das Spiel selbst meldet, einmal für alle übersetzt

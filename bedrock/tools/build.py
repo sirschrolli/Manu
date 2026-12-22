@@ -5,6 +5,7 @@ Mit --grund liegt ein fertig gebautes Paket darunter: „--grund G --nur keiner�
 und braucht dafür Sekunden."""
 import argparse
 import importlib
+import re
 import shutil
 import sys
 import time
@@ -15,7 +16,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaw.common import Context  # noqa: E402
 
 # Reihenfolge zählt: Wer Bilder, Texte oder Kennungen anmeldet, kommt vor „finish“
-STEPS = ["items", "equipment", "blocks", "worldgen", "recipes", "loot", "entities", "spawns", "structures", "town", "sounds", "texts"]
+#: Reihenfolge der Schritte. Neue Themen müssen hier nichts ändern: Eine Zeile „STEP = 55“ im eigenen Umwandler (tools/kaw/<name>.py) genügt.
+STEPS = {
+    "items": 10, "equipment": 12, "blocks": 20, "worldgen": 25, "recipes": 30, "loot": 35,
+    "entities": 40, "behavior": 41, "companions": 42, "bosses": 43, "combat": 44, "spawns": 45,
+    "structures": 50, "town": 52, "sounds": 60, "particles": 62,
+    "hero": 70, "craft": 72, "story": 74, "progress": 76, "texts": 90,
+}
+
+
+def steps():
+    found = dict(STEPS)
+    for file in (Path(__file__).parent / "kaw").glob("*.py"):
+        own = re.search(r"^STEP = (\d+)", file.read_text(encoding="utf-8"), re.M)
+        if own:
+            found[file.stem] = int(own[1])
+    return sorted(found, key=lambda name: (found[name], name))
 
 
 def main():
@@ -36,7 +52,7 @@ def main():
     only = set(a.nur.split(",")) if a.nur else None
     if a.grund:
         ctx.start_from(Path(a.grund).resolve())
-    for step in STEPS:
+    for step in steps():
         if only and step not in only:
             continue
         try:
@@ -44,7 +60,8 @@ def main():
         except ModuleNotFoundError as e:
             if e.name != "kaw." + step:
                 raise
-            print(f"{step:12s} (gibt es noch nicht)")
+            if step in (only or ()):
+                print(f"{step:12s} (gibt es noch nicht)")
             continue
         start = time.time()
         module.run(ctx)

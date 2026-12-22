@@ -10,7 +10,20 @@ const prepared = new Map();
 export const answers = (player, list) => void prepared.set(player.id, [...list]);
 export const clearAnswers = () => prepared.clear();
 
+/** Wer gerade eines unserer Fenster offen hat (der Erzähler wartet solange). */
+const open = new Set();
+export const windowOpen = player => open.has(player.id);
+
 async function show(form, player) {
+  open.add(player.id);
+  try {
+    return await waitFor(form, player);
+  } finally {
+    open.delete(player.id);
+  }
+}
+
+async function waitFor(form, player) {
   for (let i = 0; i < 60; i++) {
     if (!player.isValid) return undefined;
     const response = await form.show(player);
@@ -25,7 +38,7 @@ async function show(form, player) {
 
 /**
  * Eine Liste zum Antippen. `entries`: { text, icon, run, info } – `icon` ist ein Bildpfad, `run` läuft beim Antippen; ein Eintrag ohne `run`
- * ist nur Text. Gibt zurück, was `run` zurückgibt.
+ * ist nur Text, { header } eine Überschrift, { divider: true } eine Trennlinie. Gibt zurück, was `run` zurückgibt.
  */
 export async function list(player, { title, body, entries }) {
   const form = new ActionFormData().title(join(title));
@@ -34,7 +47,9 @@ export async function list(player, { title, body, entries }) {
   for (const entry of entries) {
     if (!entry) continue;
     if (!entry.run) {
-      form.label(join(entry.text));
+      if (entry.header !== undefined) form.header(join(entry.header));
+      else if (entry.divider) form.divider();
+      else form.label(join(entry.text));
       continue;
     }
     form.button(entry.info === undefined ? raw(entry.text) : join(entry.text, "\n", entry.info), entry.icon);

@@ -245,7 +245,8 @@ class Context:
         screens = {}
         for pack, target in (("bp", self.bp), ("rp", rp)):
             base = BEDROCK / pack
-            for file in sorted(base.rglob("*")):
+            # Übernommene Texte zuerst: Ein von Hand geschriebener mit demselben Schlüssel gewinnt
+            for file in sorted(base.rglob("*"), key=lambda f: (f.suffix != ".keys", f)):
                 relative = file.relative_to(base)
                 if not file.is_file() or relative.parts[:2] == ("scripts", "tests") and not self.tests or relative.parts[:2] == ("scripts", "schau") and not self.show:
                     continue
