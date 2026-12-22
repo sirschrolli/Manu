@@ -89,7 +89,50 @@ public final class BuilderSoak {
         }
         maps(server.overworld(), "kingdomsatwar:sea_dragon", net.minecraft.tags.StructureTags.ON_TREASURE_MAPS, "kingdomsatwar:tide_shrine", 75, fields);
         maps(server.overworld(), "kingdomsatwar:pirate_ship", io.github.sirschrolli.kingdomsatwar.registry.ModTags.Structures.ON_PIRATE_MAPS, "", 50, fields);
+        tales(server.overworld());
         KingdomsAtWar.LOGGER.info("[Zählung] FERTIG");
+    }
+
+    /**
+     * Wie lange steht das Spiel still, wenn ein Reisender von einem Ort erzählt? Vergleicht für jeden Ort, von dem jemand erzählen kann, die
+     * begrenzte Suche mit der vollen: Beide müssen dasselbe finden.
+     */
+    private static void tales(ServerLevel world) {
+        List<String> ids = new ArrayList<>(io.github.sirschrolli.kingdomsatwar.campfire.Sagas.SITES);
+        ids.addAll(List.of("raeuberlager", "karawanserei", "wasserstollen", "gezeitenschrein", "pruefungsarena", "dungeon", "tiefer_kerker", "spiegel", "brutgrotte"));
+        for (var wonder : io.github.sirschrolli.kingdomsatwar.worldgen.site.Wonders.all()) {
+            if (io.github.sirschrolli.kingdomsatwar.command.KawPlaces.level(wonder.kind().world()) == net.minecraft.world.level.Level.OVERWORLD) {
+                ids.add(wonder.place());
+            }
+        }
+        for (String id : ids) {
+            var site = io.github.sirschrolli.kingdomsatwar.command.KawPlaces.site(id);
+            if (site == null) {
+                KingdomsAtWar.LOGGER.warn("[Zählung] Erzählung: {} gibt es nicht", id);
+                continue;
+            }
+            long near = 0;
+            long far = 0;
+            int found = 0;
+            int wrong = 0;
+            for (int[] spot : new int[][] {{0, 0}, {6000, -3000}, {-7000, 4000}, {15000, 15000}}) {
+                BlockPos from = new BlockPos(spot[0], 64, spot[1]);
+                long start = System.nanoTime();
+                var close = site.finder().within(world, from, 3000.0);
+                long middle = System.nanoTime();
+                var any = site.finder().find(world, from);
+                long end = System.nanoTime();
+                near = Math.max(near, (middle - start) / 1_000_000L);
+                far = Math.max(far, (end - middle) / 1_000_000L);
+                found += close != null ? 1 : 0;
+                double dx = any == null ? 0.0 : any.center().getX() - from.getX();
+                double dz = any == null ? 0.0 : any.center().getZ() - from.getZ();
+                boolean inside = any != null && dx * dx + dz * dz <= 9.0e6;
+                wrong += inside != (close != null) || inside && !close.center().equals(any.center()) ? 1 : 0;
+            }
+            KingdomsAtWar.LOGGER.info("[Zählung] Erzählung {}: {} von 4 in der Nähe, längste Suche {} ms (ohne Grenze danach {} ms){}", id, found, near, far,
+                    wrong > 0 ? " FALSCH: " + wrong : "");
+        }
     }
 
     /** Wie oft führt eine Karte, die man in diesen Bauwerken findet, wirklich zu einem Ziel – und wie lange sucht sie danach? */

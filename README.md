@@ -12,8 +12,10 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > **1.0 Beta 17.2 – Der Weg zum Gezeitenschrein.** In den Gebeinen eines Seedrachen liegt die Seekarte zum **Gezeitenschrein**, unter
 > dessen Altar das **Herz des Meeres** wartet. Nur gab es an den Stränden fast keinen Schrein, und vier von fünf Truhen blieben ohne
 > Karte. Jetzt führt die Karte ans Ziel (nachgezählt: 11 von 11). **Karten und die Befehle zum Suchen** finden Bauwerke bis zu
-> vierzigmal schneller: Wo die Suche nach einem Fallentempel das Spiel 22 Sekunden anhielt, dauert sie jetzt eine halbe. In keiner Truhe
-> liegt mehr der abgeschaffte Kompass von Minecraft, sondern der Wegkompass. Alle **1347 Spieltests** bestanden.
+> vierzigmal schneller: Wo die Suche nach einem Fallentempel das Spiel 22 Sekunden anhielt, dauert sie jetzt eine halbe. Auch wenn ein
+> **Reisender in der Herberge** oder ein **Wanderer am Lagerfeuer** von einem Ort erzählt, bleibt das Spiel nicht mehr stehen – beide suchen
+> nur noch so weit, wie ihre Geschichte reicht. In keiner Truhe liegt mehr der abgeschaffte Kompass von Minecraft, sondern der Wegkompass.
+> Alle **1347 Spieltests** bestanden.
 >
 > **1.0 Beta 17.1 – Truhen und Burgen.** Liegen die Baustoffe für eine Baustelle in einer Truhe, die zu weit vom Banner steht und darum
 > nicht zum Lager gehört, sagt der Baumeister jetzt, in welcher. In den Burgen der Reiche ist die Kaserne wieder begehbar, die

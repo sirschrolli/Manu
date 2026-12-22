@@ -118,6 +118,24 @@ public final class KawPlaces {
     @FunctionalInterface
     public interface Finder {
         @Nullable Spot find(ServerLevel level, BlockPos from);
+
+        /**
+         * Wie {@link #find}, aber nur bis {@code reach} Blöcke weit (waagrecht); null, wenn so nah keiner liegt. Für alle, die nur von der Gegend
+         * erzählen – die Reisenden der Herberge, die Sagen am Lagerfeuer: Bis 1.0 Beta 17.1 suchten sie wie {@code /locate} bis ans Ende der
+         * Welt und verwarfen den Fund dann, weil er zu weit weg war; so lange stand das Spiel still.
+         */
+        default @Nullable Spot within(ServerLevel level, BlockPos from, double reach) {
+            return near(this.find(level, from), from, reach);
+        }
+    }
+
+    private static @Nullable Spot near(@Nullable Spot spot, BlockPos from, double reach) {
+        if (spot == null) {
+            return null;
+        }
+        double dx = spot.center().getX() - from.getX();
+        double dz = spot.center().getZ() - from.getZ();
+        return dx * dx + dz * dz <= reach * reach ? spot : null;
     }
 
     /** Wo man an einem gefundenen Ort landet (lädt dafür, was nötig ist). */
@@ -538,13 +556,31 @@ public final class KawPlaces {
         return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(key).orElse(null);
     }
 
+    /** So viele Felder der Verteilung in jede Richtung sieht {@code /locate} durch. */
+    private static final int LOCATE_RINGS = 100;
+
     /** Der Chunk des nächsten Bauwerks dieser Art (wie {@code /locate}), null wenn es keins gibt. */
     private static @Nullable ChunkPos nearestChunk(ServerLevel level, @Nullable Holder<Structure> holder, BlockPos from) {
+        return nearestChunk(level, holder, from, LOCATE_RINGS);
+    }
+
+    private static @Nullable ChunkPos nearestChunk(ServerLevel level, @Nullable Holder<Structure> holder, BlockPos from, int rings) {
         if (holder == null) {
             return null;
         }
-        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(holder), from, 100, false);
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(holder), from, rings, false);
         return found == null ? null : ChunkPos.containing(found.getFirst());
+    }
+
+    /** So viele Ringe der Verteilung dieses Bauwerks decken {@code reach} Blöcke ringsum ab. */
+    private static int rings(ServerLevel level, Holder<Structure> holder, double reach) {
+        int spacing = Integer.MAX_VALUE;
+        for (StructurePlacement placement : level.getChunkSource().getGeneratorState().getPlacementsForStructure(holder)) {
+            if (placement instanceof RandomSpreadStructurePlacement spread) {
+                spacing = Math.min(spacing, spread.spacing());
+            }
+        }
+        return spacing == Integer.MAX_VALUE ? LOCATE_RINGS : Math.min(LOCATE_RINGS, (int) Math.ceil(reach / (16.0 * spacing)) + 1);
     }
 
     /** Der Anfang eines Bauwerks in diesem Chunk (nur die Anfänge werden dafür erzeugt, nicht das Gelände). */
@@ -556,9 +592,23 @@ public final class KawPlaces {
 
     /** Das nächste Bauwerk dieser Art: Mitte und Rahmen aus seinem Anfang (sonst die Mitte seines Chunks). */
     private static Finder structure(ResourceKey<Structure> key) {
-        return (level, from) -> {
-            Holder<Structure> holder = holder(level, key);
-            ChunkPos chunk = nearestChunk(level, holder, from);
+        return new StructureFinder(key);
+    }
+
+    private record StructureFinder(ResourceKey<Structure> key) implements Finder {
+        @Override
+        public @Nullable Spot find(ServerLevel level, BlockPos from) {
+            return this.search(level, from, holder(level, this.key), LOCATE_RINGS);
+        }
+
+        @Override
+        public @Nullable Spot within(ServerLevel level, BlockPos from, double reach) {
+            Holder<Structure> holder = holder(level, this.key);
+            return holder == null ? null : near(this.search(level, from, holder, rings(level, holder, reach)), from, reach);
+        }
+
+        private @Nullable Spot search(ServerLevel level, BlockPos from, @Nullable Holder<Structure> holder, int rings) {
+            ChunkPos chunk = nearestChunk(level, holder, from, rings);
             if (chunk == null) {
                 return null;
             }
@@ -568,7 +618,7 @@ public final class KawPlaces {
             }
             BoundingBox box = start.getBoundingBox();
             return new Spot(new BlockPos((box.minX() + box.maxX()) / 2, box.minY(), (box.minZ() + box.maxZ()) / 2), false, box);
-        };
+        }
     }
 
     /** So viele Felder der Verteilung sucht {@link #dungeonOf} in jede Richtung ab (je 58 Chunks: gut 27 000 Blöcke). */

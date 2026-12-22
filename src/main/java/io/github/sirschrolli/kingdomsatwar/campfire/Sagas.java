@@ -97,8 +97,8 @@ public final class Sagas {
             if (site == null || site.dimension() != Level.OVERWORLD) {
                 continue;
             }
-            KawPlaces.Spot spot = site.finder().find(overworld, from);
-            if (spot == null || horizontal(from, spot.center()) > REACH) {
+            KawPlaces.Spot spot = site.finder().within(overworld, from, REACH);
+            if (spot == null) {
                 continue;
             }
             return tell(player, teller, site.id(), spot.center(), from);
@@ -176,11 +176,5 @@ public final class Sagas {
                 && !player.isSpectator() && !legends(player).isEmpty()) {
             check(player);
         }
-    }
-
-    private static double horizontal(BlockPos a, BlockPos b) {
-        double dx = a.getX() - b.getX();
-        double dz = a.getZ() - b.getZ();
-        return Math.sqrt(dx * dx + dz * dz);
     }
 }

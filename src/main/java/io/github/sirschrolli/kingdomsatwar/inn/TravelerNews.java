@@ -87,8 +87,8 @@ public final class TravelerNews {
             if (site == null || site.dimension() != Level.OVERWORLD) {
                 continue;
             }
-            KawPlaces.Spot spot = site.finder().find(overworld, from);
-            if (spot == null || horizontal(from, spot.center()) > REACH) {
+            KawPlaces.Spot spot = site.finder().within(overworld, from, REACH);
+            if (spot == null) {
                 continue;
             }
             return new News(Component.translatable("traveler.kingdomsatwar.news.pilgrim." + (1 + random.nextInt(3)), site.name(),
@@ -189,8 +189,8 @@ public final class TravelerNews {
         }
         for (String id : List.of("raeuberlager", "raubritterburg")) {
             KawPlaces.Site site = KawPlaces.site(id);
-            KawPlaces.Spot spot = site == null ? null : site.finder().find(overworld, from);
-            if (spot != null && horizontal(from, spot.center()) <= REACH) {
+            KawPlaces.Spot spot = site == null ? null : site.finder().within(overworld, from, REACH);
+            if (spot != null) {
                 return new News(Component.translatable("traveler.kingdomsatwar.news.mercenary." + id, VillageRumors.direction(from, spot.center()),
                         VillageRumors.distance(from, spot.center())), spot.center(), site.name());
             }
