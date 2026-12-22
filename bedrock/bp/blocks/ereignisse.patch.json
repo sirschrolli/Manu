@@ -1,0 +1,5 @@
+{
+  "fresh_ash": {"minecraft:block": {"components": {"kingdomsatwar:fresh_ash": {}}}},
+  "burnt_soil": {"minecraft:block": {"components": {"kingdomsatwar:burnt_soil": {}}}},
+  "wildfire": {"minecraft:block": {"components": {"kingdomsatwar:wildfire": {}, "minecraft:tick": {"interval_range": [22, 31], "looping": true}}}}
+}

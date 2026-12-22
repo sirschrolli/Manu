@@ -26,6 +26,17 @@ export const listen = (...names) => {
   for (const name of names) on(name, data => heard.push(name === "feat" ? `${data.id}${data.step ? `/${data.step}` : ""}` : `${name}:${data.phase}${data.resumed ? ":resumed" : ""}`));
   return heard;
 };
+/** Ein Wesen, das auch bleibt (selten verschwindet ein eben erschienenes Monster im nächsten Tick wieder). */
+export const fresh = async (dimension, id, at, wait) => {
+  for (let i = 0; i < 4; i++) {
+    const entity = dimension.spawnEntity(id, at);
+    entity.addEffect("slowness", 600, { amplifier: 10, showParticles: false });
+    await wait(4);
+    if (entity.isValid) return entity;
+    console.warn(`[KAW] ${id} ist gleich wieder fort`);
+  }
+  throw new Error(`${id} bleibt nicht`);
+};
 const life = entity => entity.getComponent("minecraft:health");
 
 probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -43,11 +54,12 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(heard, ["blood_moon:start"], "Meldung zum Aufgang");
   equal([fogOf(me), veilOf(me), marked(me, "kaw:evS")], ["blood_moon", "rot", "rot"], "Dunst und Tönung");
   // stärkere Monster
-  const zombie = dimension.spawnEntity("minecraft:zombie", { x: at.x + 6.5, y: at.y, z: at.z + 0.5 });
-  zombie.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
-  await wait(4);
+  const zombie = await fresh(dimension, "minecraft:zombie", { x: at.x + 6.5, y: at.y, z: at.z + 0.5 }, wait);
   ok(zombie.hasTag(TAG), "Monster ist nicht gestärkt");
-  equal([life(zombie).effectiveMax, life(zombie).currentValue], [28, 28], "40 % mehr Leben");
+  const more = [life(zombie).effectiveMax, life(zombie).currentValue];
+  zombie.removeEffect("health_boost");
+  const usual = life(zombie).effectiveMax, more40 = Math.round((usual * 0.4) / 4) * 4 + usual;
+  equal(more, [more40, more40], "40 % mehr Leben");
   const bite = async () => {
     life(me).resetToMaxValue();
     me.applyDamage(4, { cause: "entityAttack", damagingEntity: zombie });
@@ -65,12 +77,12 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.setBlockType({ x: at.x - 8, y: at.y, z: at.z - 8 }, "minecraft:torch");
   await wait(10);
   equal([blockLight(dimension, { x: at.x + 10, y: at.y, z: at.z + 10 }), blockLight(dimension, { x: at.x - 9, y: at.y, z: at.z - 8 }) > 5], [0, true], "Licht der Fackel");
-  const more = summonAround(me, { count: 3, near: 6, far: 14, tries: 60 });
+  const crowd = summonAround(me, { count: 3, near: 6, far: 14, tries: 60 });
   world.gameRules.doMobSpawning = false;
-  equal(more.length, 3, "Monster erscheinen");
+  equal(crowd.length, 3, "Monster erscheinen");
   await wait(3);
-  ok(more.every(mob => mob.isValid && mob.hasTag(TAG)), `auch sie sind gestärkt: ${more.map(m => m.isValid && m.typeId)}`);
-  more.forEach(mob => mob.isValid && mob.remove());
+  ok(crowd.every(mob => mob.isValid && mob.hasTag(TAG)), `auch sie sind gestärkt: ${crowd.map(m => m.isValid && m.typeId)}`);
+  crowd.forEach(mob => mob.isValid && mob.remove());
   // niemand schläft
   const bed = { x: at.x + 2, y: at.y, z: at.z + 1 };
   dimension.runCommand(`setblock ${bed.x} ${bed.y} ${bed.z} bed ["direction"=0]`);

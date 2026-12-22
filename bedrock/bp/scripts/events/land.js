@@ -21,8 +21,11 @@ const PEAKS = new Set(["frost_peaks", "frozen_peaks", "jagged_peaks", "snowy_slo
 
 const plain = id => id.slice(id.indexOf(":") + 1);
 
+/** Nur für Proben: gilt statt des wirklichen Bioms. */
+export const pretend = { biome: undefined };
 /** Name des Bioms ohne Namensraum („plains“) – leer, wo nichts geladen ist. */
 export function biomeAt(dimension, at) {
+  if (pretend.biome) return pretend.biome;
   try {
     return plain(dimension.getBiome(at).id);
   } catch {
@@ -71,6 +74,10 @@ export function isGround(id) {
 }
 /** Was ein Meteorit umpflügen darf: natürlicher Boden, Luft und Pflanzen – kein Laub, kein Holz, nichts Gebautes, kein Wasser. */
 export const isNatural = id => isAir(id) || isGround(id) || isPlant(id);
+
+/** Trägt dieser Block etwas (kein Gras, kein Feuer, keine Fackel, kein Wasser)? Bedrock verrät es Scripts nicht, darum nach dem Namen. */
+const FLIMSY = /fire$|torch$|_carpet$|sapling$|rail$|_crop$|^snow_layer$|_sign$|_button$|pressure_plate$|^lever$|^web$|^ladder$|^reeds$|_coral|^vine$|^frame$|wire$|^(wheat|carrots|potatoes|beetroot|melon_stem|pumpkin_stem|waterlily)$/;
+export const isFirm = block => !!block && !block.isAir && !block.isLiquid && !isPlant(block.typeId) && !FLIMSY.test(plain(block.typeId));
 
 /** Gewachsenes Laub (gesetztes hält eine Hecke, keinen Wald). */
 export function wildLeaves(block) {
@@ -138,21 +145,31 @@ export function crown(dimension, x, z) {
   }
 }
 
-/** Steht dieses Wesen unter freiem Himmel? */
-export function underSky(entity) {
+const CLEAR = /glass/;
+/** Liegt über dieser Stelle nur Himmel (oder Glas)? Das Himmelslicht taugt dafür nicht: Es wird nachts und bei Regen schwächer. */
+export function openSky(dimension, at) {
+  let from = at;
   try {
-    const head = entity.getHeadLocation();
-    return entity.dimension.getSkyLightLevel({ x: head.x, y: Math.floor(head.y) + 0.5, z: head.z }) >= 15;
+    for (let i = 0; i < 8; i++) {
+      const block = dimension.getBlockAbove(from, { includeLiquidBlocks: true, includePassableBlocks: false, maxSteps: 400 });
+      if (!block) return true;
+      if (!CLEAR.test(block.typeId)) return false;
+      from = { x: at.x, y: block.y + 1, z: at.z };
+    }
   } catch {
-    return false;
+    // nicht geladen
   }
+  return false;
 }
+/** Steht dieses Wesen unter freiem Himmel? */
+export const underSky = entity => openSky(entity.dimension, entity.getHeadLocation());
 
-/** Wie weit im Freien ist diese Stelle: 1 unter offenem Himmel, 0 tief in Haus oder Höhle. */
+/** Wie weit im Freien ist ein Wesen: 1 unter offenem Himmel, 0 tief in Haus oder Höhle. (Das Himmelslicht wird mit der Nacht schwächer.) */
 export function openness(entity) {
   try {
-    const light = entity.dimension.getSkyLightLevel(entity.getHeadLocation());
-    return Math.max(0, Math.min(1, (light - 4) / 9));
+    const { dimension } = entity, head = entity.getHeadLocation();
+    const light = dimension.getSkyLightLevel(head), full = dimension.getSkyLightLevel({ ...head, y: dimension.heightRange.max - 1 });
+    return light <= 0 ? 0 : Math.max(0, Math.min(1, (light + 15 - full - 4) / 9));
   } catch {
     return 0;
   }

@@ -156,6 +156,11 @@ def sky_atlas(ctx, stars):
         glow, line = star_field(entry, CELL, REACH)
         put(8 + i, picture(np.clip(color * 0.55 + 0.45 + glow[..., None] ** 3 * 0.5, 0, 1), glow))
         put(26 + i, picture(1.0, line))
+    # 44: Lichtstrahl (über die ganze Breite), 45: Warnkreis am Boden, 46: Wimpelstück, 47: Feuerwerksfunke
+    put(44, picture(1.0, np.clip(np.exp(-(y / 0.16) ** 2) + 0.35 * np.exp(-(y / 0.5) ** 2), 0, 1) * np.clip((1 - np.abs(y)) * 8, 0, 1)))
+    put(45, picture(1.0, np.clip(np.exp(-((r - 0.9) / 0.05) ** 2) + 0.35 * np.exp(-((r - 0.62) / 0.03) ** 2) + np.where(r < 0.9, 0.10 + 0.14 * r ** 3, 0), 0, 1)))
+    put(46, picture(1.0, ((np.abs(x) < 0.8 * (1 - y) / 2) & (np.abs(y) < 0.96)) * 1.0))
+    put(47, picture(1.0, np.clip(np.exp(-(r / 0.22) ** 2) * 1.3 + 0.25 * np.exp(-(r / 0.55) ** 2), 0, 1) * edge))
     save(ctx, "particle/sky", sheet)
 
 

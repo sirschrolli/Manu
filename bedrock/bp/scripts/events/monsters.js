@@ -55,13 +55,11 @@ export function summonAround(player, { count = 2, near = 18, far = 36, crowd = 1
   return found;
 }
 
-/** Licht von Fackeln und Laternen (ohne das des Himmels), grob: heller, als der Himmel es macht. */
+/** Licht von Fackeln und Laternen; 0, wo nur der Himmel leuchtet. */
 export function blockLight(dimension, at) {
   try {
     const light = dimension.getLightLevel(at);
-    const night = (world.getTimeOfDay() + 24000) % 24000;
-    const sky = night >= 13000 && night < 23000 ? Math.min(4, dimension.getSkyLightLevel(at)) : dimension.getSkyLightLevel(at);
-    return Math.max(0, light - sky);
+    return light > dimension.getSkyLightLevel(at) ? light : 0;
   } catch {
     return 15;
   }

@@ -5,7 +5,7 @@
 //   onSky("blutmond", player => [{ image: "moon", dir, size: 3.6 }, …])   meldet an, was ein Spieler gerade am Himmel sieht (oder nichts)
 //   showSky(player, { image, dir, … })                                    zeigt ein Bild einmal
 //
-// Ein Bild: { image: Name aus CELLS, dir: Richtung (Länge 1), up: wohin sein oberer Rand zeigt (sonst nach Norden), size: halbe Größe in
+// Ein Bild: { image: Name aus CELLS oder Nummer, dir: Richtung (Länge 1), up: wohin sein oberer Rand zeigt (sonst nach Norden), size: halbe Größe in
 // Blöcken oder [Breite, Höhe], color: { red, green, blue }, alpha: Deckkraft, glow: leuchtet auf (sonst deckt es zu), life: Sekunden,
 // drift: Bewegung in Blöcken je Sekunde }.
 import { MolangVariableMap, system } from "@minecraft/server";
@@ -15,11 +15,8 @@ import { overworldPlayers } from "./frame.js";
 
 /** So weit weg hängt der Himmel: vor dem Nebel, hinter fast allem, was in der Nähe steht. */
 export const FAR = 64;
-/** Das Bild textures/kaw/particle/sky.png (tools/kaw/events.py): acht Spalten zu 128 Punkten. */
-export const CELLS = {
-  halo: 0, moon: 1, corona: 2, ring: 3, streak: 4, shade: 5, star: 6, blast: 7,
-  ship: 8, crown: 9, stag: 10, bear: 11, dragon: 12, owl: 13, bow: 14, wolf: 15, anvil: 16, fox: 17, unicorn: 18, raven: 19, shield: 20, sheaf: 21, feather: 22, whale: 23, swan: 24, harp: 25,
-};
+/** Das Bild textures/kaw/particle/sky.png (tools/kaw/events.py): acht Spalten zu 128 Punkten; ab 8 die Sterne der Sternbilder, ab 26 ihre Linien. */
+export const CELLS = { halo: 0, moon: 1, corona: 2, ring: 3, streak: 4, shade: 5, star: 6, blast: 7, beam: 44, circle: 45, pennant: 46, spark: 47 };
 const WHITE = { red: 1, green: 1, blue: 1 };
 const NORTH = { x: 0, y: 0, z: -1 };
 
@@ -29,7 +26,7 @@ const NORTH = { x: 0, y: 0, z: -1 };
  */
 export function showAt(where, at, { image, right = { x: 1, y: 0, z: 0 }, size = 1, color = WHITE, alpha = 1, glow = true, life = 0.5, move }) {
   const [width, height] = Array.isArray(size) ? size : [size, size];
-  const speed = move ? len(move) : 0, cell = CELLS[image];
+  const speed = move ? len(move) : 0, cell = CELLS[image] ?? image;
   const map = new MolangVariableMap();
   map.setVector3("variable.right", right);
   map.setVector3("variable.move", speed < 0.01 ? { x: 0, y: 1, z: 0 } : mul(move, 1 / speed));

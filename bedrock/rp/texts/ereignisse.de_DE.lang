@@ -1,2 +1,7 @@
 # Himmel, Jahreszeiten, Wetter, Vampire (was es schon in der Java-Mod gibt, kommt über ereignisse.keys)
 entity.kingdomsatwar:meteorite.name=Meteorit
+kaw.events.effect.jump_boost=Sprungkraft
+kaw.events.effect.dolphins_grace=Gunst des Delfins
+kaw.events.effect.hero_of_the_village=Held des Dorfes
+kaw.events.effect.luck=Glück
+kaw.events.effect.unluck=Pech

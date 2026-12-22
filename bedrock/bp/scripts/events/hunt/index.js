@@ -1,0 +1,104 @@
+// Die Wilde Jagd (wie WildHunt in der Java-Mod): In Gewitternächten reitet der Wilde Jäger mit Geisterreitern und Meute über den Himmel – alle zehn
+// Sekunden mit zwölf Prozent über jedem, der unter freiem Himmel steht, höchstens einmal je Nacht und Spieler, nie zwei nah beieinander. Ein Horn
+// kündigt sie an: Wer sich duckt oder unter ein Dach geht, den übersieht sie.
+import { Difficulty, system, world } from "@minecraft/server";
+import { emit } from "../../core/bus.js";
+import { afterDamage } from "../../core/damage.js";
+import { sound } from "../../core/fx.js";
+import { kind } from "../../core/kinds.js";
+import { actionbar, t } from "../../core/text.js";
+import { every, guard, later, report } from "../../core/time.js";
+import { chance, dist, rand } from "../../core/vec.js";
+import { day } from "../clock.js";
+import { fighters, memory, overworldPlayers, remember } from "../frame.js";
+import { isLoaded, underSky } from "../land.js";
+import { ground, Spirit, vanish } from "../spirit.js";
+import { HOUND, Hunt, LORD, RIDER, storm, stormNight } from "./hunt.js";
+
+const REACH = 56, HEIGHT = 20, CHANCE = 0.12;
+/** Kennung des Jägers -> Jagd */
+const hunts = new Map();
+export const allHunts = () => [...hunts.values()];
+export const huntNear = (at, radius) => allHunts().some(hunt => hunt.lord.valid && dist(hunt.lord.at, at) < radius);
+/** Spieler -> Nacht, in der sie ihn zuletzt gejagt hat */
+const hunted = () => memory("wild_hunt", { nights: {} }).nights;
+
+let clock;
+function add(hunt) {
+  hunts.set(hunt.lord.entity.id, hunt);
+  clock ??= system.runInterval(guard("Wilde Jagd", () => {
+    for (const [id, one] of hunts) {
+      let on = false;
+      try {
+        on = one.tick();
+      } catch (error) {
+        report("Wilde Jagd", error);
+        one.remove();
+      }
+      if (!on) hunts.delete(id);
+    }
+    if (!hunts.size) {
+      system.clearRun(clock);
+      clock = undefined;
+      emit("wild_hunt", { phase: "end" });
+    }
+  }), 1);
+  return hunt;
+}
+
+/** Eine Jagd zieht über diesen Spieler hinweg. */
+export function startHunt(player) {
+  const { dimension, location } = player, a = rand(0, Math.PI * 2), dir = { x: Math.cos(a), z: Math.sin(a) }, aside = rand(-5, 5);
+  const over = { x: location.x - dir.z * aside, z: location.z + dir.x * aside };
+  const y = Math.min(Math.max(location.y, ground(dimension, over.x, over.z)) + HEIGHT, dimension.heightRange.max - 8);
+  // so weit weg, wie die Welt noch läuft (dahinter braucht das Gefolge Platz)
+  for (const reach of [REACH, 44, 32, 20]) {
+    if (!isLoaded(dimension, over.x - dir.x * (reach + 18), over.z - dir.z * (reach + 18))) continue;
+    const from = { x: over.x - dir.x * reach, y, z: over.z - dir.z * reach }, to = { x: over.x + dir.x * reach, y, z: over.z + dir.z * reach };
+    let lord;
+    try {
+      lord = dimension.spawnEntity(LORD, from);
+    } catch {
+      continue;
+    }
+    const hunt = add(new Hunt(dimension, new Spirit(lord)));
+    hunt.ride(from, to);
+    for (const near of overworldPlayers()) {
+      if (dist(near.location, location) > 96) continue;
+      hunted()[near.id] = day();
+      actionbar(near, "§b", t("message.kingdomsatwar.wild_hunt.horn"));
+      sound(dimension, "entity.wild_hunt.horn", { x: near.location.x - dir.x * 30, y: near.location.y + 16, z: near.location.z - dir.z * 30 }, { volume: 4, pitch: 0.95 });
+    }
+    remember();
+    emit("wild_hunt", { phase: "start", player });
+    return hunt;
+  }
+  return undefined;
+}
+every(200, () => {
+  if (storm.forced !== undefined || world.getDifficulty() === Difficulty.Peaceful || !stormNight()) return;
+  for (const player of fighters()) {
+    if (!underSky(player) || hunted()[player.id] === day() || huntNear(player.location, 160) || !chance(CHANCE)) continue;
+    startHunt(player);
+    return;
+  }
+}, "Wilde Jagd");
+
+kind(LORD, {
+  // aus dem Ei: Er schwebt an seinem Platz, bis ihm jemand nahe kommt
+  spawn(entity) {
+    if (!hunts.has(entity.id)) add(new Hunt(entity.dimension, new Spirit(entity)));
+  },
+  // die Jagd von damals ist vorbei
+  load: entity => hunts.has(entity.id) || entity.remove(),
+  die(entity, { damageSource }) {
+    hunts.get(entity.id)?.fallen({ ...entity.location }, damageSource.damagingEntity);
+  },
+});
+// Reiter und Hunde ohne Jäger verwehen
+const owned = id => allHunts().some(hunt => [...hunt.riders, ...hunt.hounds].some(spirit => spirit.entity.id === id));
+kind([RIDER, HOUND], {
+  load: entity => owned(entity.id) || entity.remove(),
+  spawn: entity => later(20, () => owned(entity.id) || vanish(entity), "Geist ohne Jäger"),
+});
+afterDamage("Wilde Jagd", hit => hunts.get(hit.target.id)?.struck(hit.attacker));
