@@ -186,6 +186,13 @@ final class CivicDesigns {
         int spire = b.roofs();
         b.set(4, spire + 1, -4, s(Blocks.DARK_OAK_FENCE));
         b.set(4, spire + 2, -4, Blocks.BANNER.red().defaultBlockState());
+        // ein Balkenkranz auf den Pfosten: ohne ihn klaffte unter der Traufe ein Schlitz
+        b.fill(2, 17, -6, 6, 17, -6, logX(Blocks.DARK_OAK_LOG));
+        b.fill(2, 17, -2, 6, 17, -2, logX(Blocks.DARK_OAK_LOG));
+        for (int x : new int[] {2, 6}) {
+            b.fill(x, 17, -5, x, 17, -3, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,
+                    Direction.Axis.Z));
+        }
         b.fill(3, 17, -4, 5, 17, -4, logX(Blocks.DARK_OAK_LOG));
         b.hangingLantern(4, 16, -4, steel);
         b.fill(5, 1, -5, 5, 13, -5, ladder(Direction.WEST));
@@ -508,6 +515,7 @@ final class CivicDesigns {
             }
             b.roof(RoofShape.HIP, x0, -12, x0 + 2, -10, 16, 2, 2, roof, stone());
             int spire = b.roofs();
+            b.fill(x0 + 1, 16, -11, x0 + 1, spire - 1, -11, stone()); // kein dunkler Hohlraum im Helm
             b.set(x0 + 1, spire + 1, -11, s(Blocks.LIGHTNING_ROD.waxed().unaffected()));
         }
         // das Portal: Vordach auf vier Säulen, drei Türflügel
@@ -548,6 +556,7 @@ final class CivicDesigns {
                 net.minecraft.world.level.block.state.properties.BellAttachType.CEILING));
         b.roof(RoofShape.HIP, -1, -1, 1, 1, ridge + 3, 2, 2, roof, s(Blocks.DARK_OAK_PLANKS));
         int bell = b.roofs();
+        b.fill(0, ridge + 4, 0, 0, bell - 1, 0, s(Blocks.DARK_OAK_PLANKS));
         b.set(0, bell + 1, 0, s(Blocks.LIGHTNING_ROD.waxed().unaffected()));
         // Säulen, Bögen zu den Wänden und der Dachstuhl: Zugbalken mit Kopfbändern
         for (int z = -8; z <= 8; z += 4) {
@@ -682,7 +691,7 @@ final class CivicDesigns {
         b.set(-5, 1, -4, barrel(Direction.UP));
         b.set(-4, 1, -4, barrel(Direction.UP));
         b.set(-5, 2, -4, s(Blocks.LIGHTNING_ROD.weathering().unaffected()));
-        b.set(-3, 1, 0, s(Blocks.BOOKSHELF));
+        b.set(-5, 1, -1, s(Blocks.BOOKSHELF));
         b.fill(-5, 5, -2, -3, 5, -2, logX(Blocks.DARK_OAK_LOG));
         b.hangingLantern(-4, 4, -2, steel);
         // die drei Zellen unter dem Schleppdach
@@ -698,7 +707,8 @@ final class CivicDesigns {
             b.fill(x, 5, 3, x, 5, 4, s(Blocks.DARK_OAK_PLANKS));
         }
         for (int cx : new int[] {-4, 0, 4}) {
-            b.door(cx, 1, 2, Blocks.IRON_DOOR, Direction.SOUTH);
+            // die linke Zelle liegt hinter der Wachstube: ihre Tür geht dorthin auf
+            b.door(cx < 0 ? -3 : cx, 1, 2, Blocks.IRON_DOOR, Direction.SOUTH);
             b.set(cx - 1, 1, 4, seat(Jails.PRISON_BUNK.get(), Direction.NORTH));
             b.set(cx + 1, 1, 4, s(Blocks.CAULDRON));
             b.fill(cx + 1, 3, 3, cx + 1, 4, 3, Blocks.IRON_CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Y));
@@ -721,8 +731,12 @@ final class CivicDesigns {
             b.fill(x, 5, 3, x, 5, 4, wall);
             b.set(x, 6, 4, wall);
         }
+        // in die linke Zelle fällt kein Licht aus dem Hof (die Wachstube steht davor): eine eigene Laterne
+        b.hangingLantern(-4, 4, 3, steel);
         // die Mauer hinter der Wachstube reicht bis unter das Schleppdach
         b.fill(-6, 4, 1, -2, 4, 1, beam(Direction.Axis.X));
+        b.air(-3, 1, 1, -3, 2, 1);
+        b.set(-3, 3, 1, beam(Direction.Axis.X));
         b.hangingLantern(-1, 3, 1, steel);
         b.hangingLantern(3, 3, 1, steel);
         b.set(-1, 4, 1, logX(Blocks.DARK_OAK_LOG));
@@ -829,8 +843,9 @@ final class CivicDesigns {
             b.hangingLantern(x, 7, -1, Blocks.LANTERN);
             b.set(x, 8, -1, beam(Direction.Axis.Z));
         }
-        for (int x : new int[] {-3, 1, 5}) {
-            flowerBox(b, x, 4, -2, 1, Direction.EAST, Direction.NORTH, x < 0 ? Blocks.POPPY : x < 4 ? ModBlocks.GARDEN_ROSE.get() : Blocks.CORNFLOWER);
+        // Blumenkästen am Gang – nicht über der Außentreppe (dort stieße man sich den Kopf)
+        for (int x : new int[] {1, 5}) {
+            flowerBox(b, x, 4, -2, 1, Direction.EAST, Direction.NORTH, x < 4 ? ModBlocks.GARDEN_ROSE.get() : Blocks.POPPY);
         }
         // die Außentreppe: vom Hof an der Front entlang nach links hinauf auf den Gang
         b.flight(-2, 0, -3, Direction.WEST, 5, Blocks.SPRUCE_STAIRS);

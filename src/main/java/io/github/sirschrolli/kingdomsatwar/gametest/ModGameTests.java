@@ -398,6 +398,7 @@ public final class ModGameTests {
         AuditGameTests.init();     // Bauprüfung aller Gebäude (Betten, Türen, Halt)
         PlanDumpGameTests.init();  // Werkzeug: Baupläne als Text für tools/plan_preview.py
         TownDesignGameTests.init(); // alte Entwürfe der Siedlung unverändert, neue im Angebot (1.0 Beta 17)
+        VillageSiteGameTests.init(); // Dörfer im echten Gelände planen und bauen (1.0 Beta 17)
         DragonAttackGameTests.init(); // die großen eigenen Angriffe der Drachen-Bosse
     }
 
@@ -513,6 +514,7 @@ public final class ModGameTests {
         AuditGameTests.register(event, environment);
         PlanDumpGameTests.register(event, environment);
         TownDesignGameTests.register(event, environment);
+        VillageSiteGameTests.register(event, environment);
         DragonAttackGameTests.register(event, environment);
         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg
         RaidGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("raids")));

@@ -1,60 +1,56 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.village;
 
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
  * Das Gelände, wie es der Generator vor allen Bäumen und Bauten formt – Höhen und Biome werden beim Planen des Dorfs
- * abgefragt (mit Zwischenspeicher), damit alle Teile in jedem Chunk gleich gebaut werden.
+ * abgefragt (mit Zwischenspeicher), damit alle Teile in jedem Chunk gleich gebaut werden. Die Höhen kommen seit 1.0 Beta 17
+ * chunkweise aus dem {@link VillageRelief}.
  */
 final class VillageTerrain implements VillageGround {
+    private static final byte UNKNOWN = -1;
+    /** Fremdes Land, Land des Dorfs, Fluss (nur für Brücken). */
+    private static final byte FOREIGN = 0;
+    private static final byte OWN = 1;
+    private static final byte RIVER = 2;
+
     private final Structure.GenerationContext context;
-    private final Long2ObjectOpenHashMap<int[]> cache = new Long2ObjectOpenHashMap<>();
-    private final it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap biomes = new it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap();
+    private final VillageRelief relief;
+    private final Long2ByteOpenHashMap biomes = new Long2ByteOpenHashMap();
 
     VillageTerrain(Structure.GenerationContext context) {
         this.context = context;
-    }
-
-    private int[] column(int x, int z) {
-        long key = BlockPos.asLong(x, 0, z);
-        int[] c = this.cache.get(key);
-        if (c == null) {
-            // seit 1.0 Beta 16: beide Höhen aus einer Säule statt aus zwei (die ganze Säule wird ohnehin berechnet)
-            c = io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteTerrain.heights(this.context.chunkGenerator(), x, z,
-                    this.context.heightAccessor(), this.context.randomState());
-            this.cache.put(key, c);
-        }
-        return c;
+        this.relief = new VillageRelief(context);
+        this.biomes.defaultReturnValue(UNKNOWN);
     }
 
     /** Oberster fester Block (y). */
     @Override
     public int ground(int x, int z) {
-        return this.column(x, z)[0] - 1;
+        return this.relief.floor(x, z) - 1;
     }
 
     /** Erste freie Höhe (über Wasser die Wasseroberfläche + 1). */
     @Override
     public int surface(int x, int z) {
-        return this.column(x, z)[1];
+        return this.relief.surface(x, z);
     }
 
     @Override
     public boolean water(int x, int z) {
-        int[] c = this.column(x, z);
-        return c[1] > c[0];
+        return this.relief.surface(x, z) > this.relief.floor(x, z);
     }
 
     /** Wassertiefe (0 = trocken). */
     @Override
     public int waterDepth(int x, int z) {
-        int[] c = this.column(x, z);
-        return Math.max(0, c[1] - c[0]);
+        return Math.max(0, this.relief.surface(x, z) - this.relief.floor(x, z));
     }
 
     @Override
@@ -62,40 +58,35 @@ final class VillageTerrain implements VillageGround {
         return this.context.chunkGenerator().getSeaLevel();
     }
 
-    /** 1: Biom des Dorfs, 2: Fluss (nur für Brücken), 0: fremdes Land. */
-    private int biomeClass(int x, int z) {
+    private byte biomeClass(int x, int z) {
         long key = BlockPos.asLong(x >> 2, 0, z >> 2);
-        if (!this.biomes.containsKey(key)) {
-            if (this.rivers.contains(key)) {
-                return 2;
+        byte known = this.biomes.get(key);
+        if (known == UNKNOWN) {
+            if (this.relief.beyond(x, z)) {
+                known = FOREIGN;        // so hoch im Gebirge baut niemand
+            } else {
+                Holder<Biome> biome = this.biome(x, z);
+                known = this.context.validBiome().test(biome) ? OWN : biome.is(BiomeTags.IS_RIVER) ? RIVER : FOREIGN;
             }
-            int y = Math.max(this.ground(x, z), this.surface(x, z) - 1) + 1;
-            Holder<Biome> biome = this.context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
-            boolean own = this.context.validBiome().test(biome);
-            this.biomes.put(key, own);
-            if (!own && biome.is(net.minecraft.tags.BiomeTags.IS_RIVER)) {
-                this.rivers.add(key);
-                return 2;
-            }
-            return own ? 1 : 0;
+            this.biomes.put(key, known);
         }
-        if (this.rivers.contains(key)) {
-            return 2;
-        }
-        return this.biomes.get(key) ? 1 : 0;
+        return known;
     }
 
-    private final it.unimi.dsi.fastutil.longs.LongOpenHashSet rivers = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+    private Holder<Biome> biome(int x, int z) {
+        int y = Math.max(this.ground(x, z), this.surface(x, z) - 1) + 1;
+        return this.context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+    }
 
     /** Darf hier ein Weg verlaufen (Biom des Dorfs oder ein Fluss, über den eine Brücke führt)? */
     @Override
     public boolean allowed(int x, int z) {
-        return this.biomeClass(x, z) > 0;
+        return this.biomeClass(x, z) != FOREIGN;
     }
 
     /** Darf hier ein Gebäude stehen (nur im Biom des Dorfs)? */
     @Override
     public boolean buildable(int x, int z) {
-        return this.biomeClass(x, z) == 1;
+        return this.biomeClass(x, z) == OWN;
     }
 }

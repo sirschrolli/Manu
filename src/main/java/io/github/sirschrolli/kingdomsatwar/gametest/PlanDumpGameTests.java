@@ -35,7 +35,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * Dörfer nacheinander auf die Testfläche und schreibt, was dann wirklich dasteht (mit allen Verbindungen und Ecken), als Text in den
  * Ordner. {@code tools/plan_preview.py} macht daraus Bilder, ohne das Spiel zu starten.
  *
- * <p>Was: {@code -Dkingdomsatwar.dump.what=town,town:house,town:house:4,village:timber,village:timber:1:cottage} (mit Kommas).
+ * <p>Was: {@code -Dkingdomsatwar.dump.what=town,town:house,town:house:4,village:timber,village:timber:1:cottage} (mit Kommas); ganze
+ * Dörfer im echten Gelände: {@code dorf:timber:1}, {@code dorf:clay:2:angerdorf} (siehe {@link VillageSiteGameTests}).
  */
 final class PlanDumpGameTests {
     private static final Identifier TOWN = KingdomsAtWar.id("test_town");
@@ -63,6 +64,8 @@ final class PlanDumpGameTests {
                         town(helper, dir, part);
                     } else if (part[0].equals("village")) {
                         village(helper, dir, part);
+                    } else if (part[0].equals("dorf")) {
+                        VillageSiteGameTests.dump(helper, dir, part);
                     }
                 }
             } catch (IOException e) {

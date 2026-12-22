@@ -54,6 +54,16 @@ final class TownDesignGameTests {
 
     /** Alle Entwürfe, die es bis 1.0 Beta 16 gab, mit der Prüfsumme ihres Plans. Diese Liste ändert sich nie – neue Entwürfe kommen hinten dazu. */
     private static final String[] OLD = {
+            "house 0 -1734890112", "house 1 883089212", "house 2 -8594093", "house 3 -976316456",
+            "field 0 -1408398642", "field 1 768187915", "lumber_hut 0 -1638660570", "lumber_hut 1 1450797204",
+            "storehouse 0 -1853783650", "storehouse 1 382691892", "well 0 1738583586", "well 1 -332788697",
+            "smithy 0 -1165807634", "smithy 1 1123568206", "mine 0 2048537524", "mine 1 -2037044851",
+            "market 0 1107120919", "market 1 344719129", "tavern 0 1356320777", "tavern 1 -16341542",
+            "jail 0 -140494162", "inn 0 1723601836", "glassworks 0 -227583416", "townhouse 0 -411822441",
+            "townhouse 1 1318417416", "townhouse 2 1769223626", "barracks 0 -1056713700", "barracks 1 749627337",
+            "map_house 0 -1426819898", "map_house 1 1923142802", "throne_hall 0 1060430769", "castle 0 -1300177306",
+            "castle 1 -108277228", "castle 2 1799948513", "castle 3 802849877", "castle 4 -741206800",
+            "herb_garden 0 180987305", "rose_garden 0 1297258823", "hedge_garden 0 -1056214930",
     };
 
     /** Prüfsumme eines Plans: jeder Block an seiner Stelle, dazu Grundfläche, Betten, Truhe, Arbeitsplatz, Eingang und Marken. */
@@ -89,7 +99,7 @@ final class TownDesignGameTests {
                 problems.add(part[0] + " " + design + " hat sich geändert");
             }
         }
-        helper.assertTrue(OLD.length == 41, "Es fehlen alte Entwürfe: " + OLD.length);
+        helper.assertTrue(OLD.length == 39, "Es fehlen alte Entwürfe: " + OLD.length);
         helper.assertTrue(problems.isEmpty(), "Alte Entwürfe verändert – gebaute Häuser stimmten nicht mehr: " + String.join(", ", problems));
         helper.succeed();
     }

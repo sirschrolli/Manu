@@ -66,6 +66,17 @@ public class KingdomVillageStructure extends Structure {
         return VillagePlanner.plan(style, cx, cz, seed, VillageGround.flat(y, y - 8, false), layout, vampire);
     }
 
+    /**
+     * Für Tests und Vorführungen: ein Dorf im echten Gelände planen, am Ort und mit dem Zufall von {@code context} – genau wie beim Erzeugen der
+     * Welt; {@code layout}: vorgegebener Grundriss ({@code null}: nach Zufall und Bauweise). Leer, wenn der Ort nicht taugt.
+     */
+    public static List<KingdomVillagePiece> planIn(Structure.GenerationContext context, VillageStyle style,
+            @org.jspecify.annotations.Nullable VillageLayout layout, boolean vampire) {
+        ChunkPos chunk = context.chunkPos();
+        return VillagePlanner.plan(style, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), context.random().nextLong(), new VillageTerrain(context),
+                layout, vampire);
+    }
+
     @Override
     public StructureType<?> type() {
         return ModStructures.VILLAGE.get();

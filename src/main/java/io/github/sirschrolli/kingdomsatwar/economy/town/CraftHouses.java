@@ -986,6 +986,7 @@ final class CraftHouses {
                 net.minecraft.world.level.block.state.properties.BellAttachType.CEILING));
         b.roof(RoofShape.HIP, -1, -1, 1, 1, top + 3, 2, 2, ModBlocks.DARK_SLATE_SHINGLES, planks());
         int spire = b.roofs();
+        b.fill(0, top + 4, 0, 0, spire - 1, 0, planks()); // kein dunkler Hohlraum im Helm
         b.set(0, spire + 1, 0, s(Blocks.LIGHTNING_ROD.weathering().unaffected()));
         // Stände: links Gemüse, rechts Stoffe; dahinter Truhe, Fässer, Säcke
         for (int side = -1; side <= 1; side += 2) {
