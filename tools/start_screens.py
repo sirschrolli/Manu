@@ -43,9 +43,9 @@ class Canvas:
         self.c = np.zeros((h, w, 3))
         self.y, self.x = np.mgrid[0:h, 0:w].astype(float)
 
-    def gradient(self, stops: list[tuple[float, str]], steps: int = 26) -> None:
-        """Senkrechter Verlauf in {steps} Stufen, dazwischen gerastert."""
-        t = self.y / (self.h - 1) * steps + bayer(self.w, self.h) - 0.5
+    def gradient(self, stops: list[tuple[float, str]], steps: int = 34) -> None:
+        """Senkrechter Verlauf in {steps} Stufen, dazwischen sacht gerastert."""
+        t = self.y / (self.h - 1) * steps + (bayer(self.w, self.h) - 0.5) * 0.8
         t = np.clip(np.round(t), 0, steps) / steps
         at = [s for s, _ in stops]
         colors = np.array([rgb(c) for _, c in stops])
@@ -56,7 +56,8 @@ class Canvas:
         """Ein Lichtschein, in Stufen gerastert, addiert."""
         d = np.sqrt(((self.x - cx) / rx) ** 2 + ((self.y - cy) / ry) ** 2)
         k = np.clip(1.0 - d, 0.0, 1.0) ** 1.5
-        k = np.clip(np.floor(k * steps + bayer(self.w, self.h)), 0, steps) / steps
+        steps = steps * 2
+        k = np.clip(np.floor(k * steps + 0.5 + (bayer(self.w, self.h) - 0.5) * 0.8), 0, steps) / steps
         if mask is not None:
             k = k * mask
         self.c += rgb(color) * (k * strength)[..., None]
@@ -93,22 +94,40 @@ def noise(n: int, seed: int, scale: float, octaves: int = 4) -> np.ndarray:
     return out / total
 
 
+def patches(w: int, h: int, seed: int, sx: float, sy: float) -> np.ndarray:
+    """Zweidimensionales Rauschen (0 bis 1) aus weichen Flecken – für Hänge und Wiesen, ruhiger als einzelne Punkte."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((h, w))
+    total = 0.0
+    for amp in (1.0, 0.55):
+        knots = rng.random((int(h / sy) + 3, int(w / sx) + 3))
+        py, px = np.arange(h) / sy, np.arange(w) / sx
+        iy, ix = py.astype(int), px.astype(int)
+        fy, fx = (py - iy)[:, None], (px - ix)[None, :]
+        fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+        a, b = knots[np.ix_(iy, ix)], knots[np.ix_(iy, ix + 1)]
+        c, d = knots[np.ix_(iy + 1, ix)], knots[np.ix_(iy + 1, ix + 1)]
+        out += amp * ((a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy)
+        total += amp
+        sx, sy = max(1.6, sx / 2.3), max(1.4, sy / 2.3)
+    return out / total
+
+
 def mountains(cv: Canvas, base: float, amp: float, seed: int, scale: float, dark: str, light: str, sun: int, snow: str | None = None) -> np.ndarray:
-    """Ein Bergkamm; die der Sonne ({sun}: −1 links, 1 rechts) zugewandten Hänge heller. Gibt seine Höhe je Spalte zurück."""
+    """Ein Bergkamm in vier Tönen; die der Sonne ({sun}: −1 links, 1 rechts) zugewandten Hänge heller. Gibt seine Höhe je Spalte zurück."""
     top = base - amp * (0.5 + 0.5 * noise(cv.w, seed, scale))
     d, l = rgb(dark), rgb(light)
-    slope = np.gradient(top)
+    slope = np.gradient(np.convolve(np.pad(top, 2, mode="edge"), np.ones(5) / 5, mode="valid"))
     b = bayer(cv.w, cv.h)
+    rock = patches(cv.w, cv.h, seed + 100, 7.0, 4.0)
     for x in range(cv.w):
         for y in range(max(0, int(round(top[x]))), cv.h):
             deep = (y - top[x]) / max(1.0, cv.h - top[x])
-            # Falten im Hang: Licht und Schatten wechseln mit einer schrägen Struktur
-            fold = math.sin((x * 0.9 + (y - top[x]) * 1.3 * (1 if slope[x] * sun > 0 else -1)) * 0.45 + seed)
-            lit = 0.55 + 0.45 * np.clip(slope[x] * sun * 1.6, -1, 1) + 0.22 * fold - 0.7 * deep
-            k = 1.0 if lit > b[y, x] else 0.0
+            lit = 0.52 + 0.42 * np.clip(slope[x] * sun * 1.8, -1, 1) + 0.75 * (rock[y, x] - 0.5) - 0.65 * deep
+            k = np.clip(math.floor(lit * 4 + (b[y, x] - 0.5) * 0.7 + 0.5), 0, 4) / 4
             cv.c[y, x] = d * (1 - k) + l * k
-            if snow and y - top[x] < 2.2 + 1.5 * fold and top[x] < base - amp * 0.62:
-                cv.c[y, x] = rgb(snow)
+            if snow and y - top[x] < 1.4 + 3.2 * rock[y, x] and top[x] < base - amp * 0.62:
+                cv.c[y, x] = rgb(snow) * (1.0 if slope[x] * sun > -0.1 else 0.86)
     return top
 
 
@@ -256,8 +275,10 @@ def banner(cv: Canvas, x: int, ground: int, tall: int, cloth: str, trim: str, li
                 continue
             shade = 1.12 if i * light > 0 else 0.8
             cv.put(x + i, ground - tall + 1 + j, (t if abs(i) == 3 or j == 0 else c) * shade)
-    for dx, dy in ((0, 3), (-1, 4), (0, 4), (1, 4), (0, 5)):               # eine goldene Raute
-        cv.put(x + dx, ground - tall + dy, t * 1.15)
+    for dy, row in enumerate(("o.o.o", "ooooo", ".ooo.")):                 # eine kleine goldene Krone
+        for dx, ch in enumerate(row):
+            if ch == "o":
+                cv.put(x - 2 + dx, ground - tall + 4 + dy, t * 1.12)
 
 
 def ground(cv: Canvas, top: np.ndarray, dark: str, mid: str, light: str, seed: int, fire: tuple[float, float] | None, reach: float = 70.0) -> np.ndarray:
@@ -267,12 +288,15 @@ def ground(cv: Canvas, top: np.ndarray, dark: str, mid: str, light: str, seed: i
     mask = np.zeros((cv.h, cv.w))
     b = bayer(cv.w, cv.h)
     grain = rng.random((cv.h, cv.w))
+    turf = patches(cv.w, cv.h, seed + 200, 11.0, 3.2)
     for x in range(cv.w):
         for y in range(max(0, int(round(top[x]))), cv.h):
             mask[y, x] = 1.0
             deep = y - top[x]
-            k = 0.46 - deep * 0.018 + (grain[y, x] - 0.5) * 0.55
-            c = m if k > b[y, x] * 0.8 else d
+            k = np.clip(math.floor((0.95 - deep * 0.022 + (turf[y, x] - 0.5) * 1.3) * 3 + (b[y, x] - 0.5) * 0.5), 0, 3) / 3
+            c = d * (1 - k) + m * k
+            if grain[y, x] > 0.975:                                        # hier und da ein heller Halm
+                c = m * 0.45 + l * 0.55
             if deep < 1.0:
                 c = l
             cv.c[y, x] = c
@@ -282,7 +306,7 @@ def ground(cv: Canvas, top: np.ndarray, dark: str, mid: str, light: str, seed: i
     if fire:
         d2 = np.sqrt(((cv.x - fire[0]) / reach) ** 2 + ((cv.y - fire[1]) / (reach * 0.42)) ** 2)
         k = np.clip(1.0 - d2, 0, 1) ** 1.25
-        k = np.clip(np.floor(k * 9 + b), 0, 9) / 9 * mask
+        k = np.clip(np.floor(k * 14 + 0.5 + (b - 0.5) * 0.8), 0, 14) / 14 * mask
         warm = rgb("#ffa24a")
         cv.c = cv.c * (1 + 0.9 * k[..., None]) + warm * (0.33 * k)[..., None]
     return mask
@@ -316,17 +340,20 @@ def alone() -> Image.Image:
     k = np.clip(1 - dist / 96, 0, 1) * rays
     k = np.floor(k * 5 + bayer(168, 78)) / 5
     cv.c += rgb("#ffcf8a") * (k * 0.16)[..., None]
-    for x, y, w in ((4, 15, 30), (70, 9, 40), (118, 20, 34), (20, 26, 18), (96, 28, 26)):
+    for x, y, w in ((60, 7, 34), (124, 22, 34), (4, 29, 22), (142, 11, 22)):
         cloud(cv, x, y, w, "#ffd9b0", "#d58fa0")
     mountains(cv, 58, 20, 11, 30, "#7d6a9e", "#c99aac", -1, "#ffe6cc")
     top = mountains(cv, 64, 15, 5, 24, "#51487e", "#8b6c98", -1)
     # die Burg auf ihrem Felsen vor der Sonne
-    for x in range(60, 104):
+    rock = patches(168, 78, 41, 6.0, 3.0)
+    for x in range(58, 106):
         h = 14 - abs(x - 82) * 0.55 + 1.6 * math.sin(x * 1.7)
         for y in range(int(56 - max(0, h) * 0.7), 72):
-            cv.put(x, y, "#3c3460" if (x + y) % 5 else "#5d4a78")
+            lit = rock[y, x] + (82 - x) * 0.012                            # links scheint die Sonne darauf
+            cv.put(x, y, "#7a5f86" if lit > 0.72 else "#544672" if lit > 0.5 else "#3c3460")
     castle(cv, 82, 48, "#3a3058", "#c98f86", "#ffe08a", 1, 4)
-    stamp(cv, DRAGON, 14, 6, "#4a2f5c")
+    stamp(cv, DRAGON, 13, 7, "#2c1c40")
+    stamp(cv, DRAGON.replace("ooo", "oo.", 40), 13, 6, "#ffb98a", 0.28)
     # Hügel im Mittelgrund mit dem Weg
     rng = np.random.default_rng(8)
     hill = 66 + 3.0 * np.sin(np.arange(168) * 0.045 + 0.6) + noise(168, 4, 14) * 1.5
@@ -359,10 +386,11 @@ def camp(w: int, h: int, fire: tuple[int, int], base: float, wide: bool) -> Imag
     mountains(cv, base - 7, 26 if wide else 20, 14, 40 if wide else 28, "#2c2050", "#5a3e74", 1, "#a890c8")
     mountains(cv, base - 2, 16 if wide else 12, 31, 26, "#20183c", "#40305c", 1)
     if wide:
+        rock = patches(w, h, 43, 6.0, 3.0)
         for x in range(76, 142):                                           # der Burgfels
             hgt = 20 - abs(x - 109) * 0.6 + 1.8 * math.sin(x * 1.3)
             for y in range(int(base - 3 - max(0, hgt) * 0.62), int(base) + 4):
-                cv.put(x, y, "#1a1330" if (x * 3 + y) % 7 else "#33264e")
+                cv.put(x, y, "#3a2c56" if rock[y, x] > 0.6 else "#1f1738")
         cv.glow(109, base - 24, 52, 34, "#d87a3a", 0.20, 6)
         castle(cv, 109, int(base) - 14, "#1c1532", "#54406e", "#ffc860", 1, 6)
     else:

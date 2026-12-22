@@ -75,6 +75,7 @@ final class LobbyFigure {
             state.walkAnimationSpeed = 0.0f;
             state.isCrouching = false;
             state.isPassenger = false;
+            state.isSpectator = false;
             state.showHat = true;
             state.showJacket = true;
             state.showLeftPants = true;

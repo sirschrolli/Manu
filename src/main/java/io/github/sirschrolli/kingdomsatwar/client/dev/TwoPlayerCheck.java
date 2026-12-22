@@ -5,35 +5,58 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.client.group.ComboHud;
 import io.github.sirschrolli.kingdomsatwar.client.group.GroupClient;
+import io.github.sirschrolli.kingdomsatwar.client.group.LobbyClient;
+import io.github.sirschrolli.kingdomsatwar.client.group.LobbyScreen;
+import io.github.sirschrolli.kingdomsatwar.client.group.StartChoiceScreen;
 import io.github.sirschrolli.kingdomsatwar.client.intro.IntroScreen;
 import io.github.sirschrolli.kingdomsatwar.client.story.ChapterCardOverlay;
 import io.github.sirschrolli.kingdomsatwar.network.GroupActionPayload;
 import io.github.sirschrolli.kingdomsatwar.network.GroupActionPayload.Action;
+import io.github.sirschrolli.kingdomsatwar.network.LobbyActionPayload;
+import io.github.sirschrolli.kingdomsatwar.network.LobbyPayload;
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.util.FileUtil;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.slf4j.Logger;
 
 /**
  * Die Probe mit zwei echten Spielern an einem Server ({@code -Dkingdomsatwar.zuzweit=a} und {@code =b}): Zwei Spiele laufen nebeneinander
- * und spielen ein kleines Drehbuch. Beide sehen das Intro und die erste Kapitelkarte; a lädt b in seine Gruppe ein, sie schreiben sich,
- * können einander nicht verletzen, fallen beide einmal und helfen sich auf, bauen gegen einen Zombie eine Kombo auf und trennen sich.
+ * und spielen ein kleines Drehbuch. Wer zuerst kommt, wartet auf den anderen; im Warteraum geschieht ihnen nichts, sie schreiben sich, einer
+ * ist bereit, der Gastgeber startet – und das Intro läuft auf beiden zugleich los (jeder schreibt ins Protokoll, wann seine Uhr begann).
+ * Danach sehen beide die erste Kapitelkarte; a lädt b in seine Gruppe ein, sie schreiben sich, können einander nicht verletzen, fallen
+ * beide einmal und helfen sich auf, bauen gegen einen Zombie eine Kombo auf und trennen sich.
+ *
+ * <p>Mit {@code =lan-a} und {@code =lan-b} (seit 1.0 Beta 18) gibt es keinen eigenen Server: a legt sich selbst eine Welt an, spielt erst
+ * allein, betritt sie noch einmal und wählt „Gemeinsam“ – b kommt übers Netz dazu, sobald a den Port ins Protokoll geschrieben hat.
  *
  * <p>Verabredet wird sich über die Erfahrungsstufe des anderen ({@code /xp set}): Wer eine Stelle erreicht hat, setzt sie beim anderen.
  */
@@ -46,11 +69,43 @@ public final class TwoPlayerCheck {
     private static int stepTicks;
     private static int problems;
     private static boolean guest;
+    /** Hat dieser Spieler den Warteraum geführt? */
+    private static boolean host;
+    /** Nur im Heimnetz: der Ordner der eigenen Welt, und wie oft der Titelbildschirm schon da war. */
+    private static String folder = "";
+    private static int titles;
 
     private TwoPlayerCheck() {}
 
+    private static String mode() {
+        return System.getProperty("kingdomsatwar.zuzweit", "");
+    }
+
     private static boolean enabled() {
-        return !System.getProperty("kingdomsatwar.zuzweit", "").isBlank();
+        return !mode().isBlank();
+    }
+
+    /** Im Heimnetz legt sich der Gastgeber beim ersten Mal selbst eine flache Welt an und öffnet sie beim zweiten Mal wieder. */
+    @SubscribeEvent
+    static void onScreenInit(ScreenEvent.Init.Post event) {
+        if (!mode().equals("lan-a") || !(event.getScreen() instanceof TitleScreen title)) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        titles++;
+        try {
+            if (titles == 1) {
+                folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "ZuZweit", "");
+                LevelSettings settings = new LevelSettings("Unser Reich", GameType.SURVIVAL,
+                        new LevelSettings.DifficultySettings(Difficulty.HARD, false, false), true, WorldDataConfiguration.DEFAULT);
+                minecraft.createWorldOpenFlows().createFreshLevel(folder, settings, new WorldOptions(20261222L, false, false),
+                        WorldPresets::createTestWorldDimensions, title);
+            } else if (titles == 2) {
+                minecraft.execute(() -> minecraft.createWorldOpenFlows().openWorld(folder, () -> problem("Die Welt geht nicht wieder auf")));
+            }
+        } catch (IOException e) {
+            problem("Die Welt ließ sich nicht anlegen: " + e);
+        }
     }
 
     @SubscribeEvent
@@ -71,8 +126,12 @@ public final class TwoPlayerCheck {
         }
         if (!planned) {
             planned = true;
-            guest = System.getProperty("kingdomsatwar.zuzweit", "").equals("b");
-            plan();
+            guest = mode().endsWith("b");
+            if (mode().startsWith("lan")) {
+                planHome();
+            } else {
+                plan();
+            }
             LOGGER.info("[ZZ] {} ist da, {} Schritte", minecraft.player.getName().getString(), STEPS.size());
         }
         Step step = STEPS.peek();
@@ -175,16 +234,161 @@ public final class TwoPlayerCheck {
     }
 
     // =====================================================================================
+    // Allein oder gemeinsam (seit 1.0 Beta 18)
+    // =====================================================================================
+
+    /** Diesen Schritt nur, wenn man gerade gefragt wird (wer als Zweiter kommt, landet gleich im Warteraum). */
+    private static Step ifAsked(Step step) {
+        return (minecraft, ticks) -> !(minecraft.gui.screen() instanceof StartChoiceScreen) || step.run(minecraft, ticks);
+    }
+
+    private static void question(String picture, boolean together) {
+        STEPS.add(waitFor("Die Frage oder der Warteraum", minecraft -> minecraft.gui.screen() instanceof StartChoiceScreen
+                || minecraft.gui.screen() instanceof LobbyScreen, 6000));
+        STEPS.add(ifAsked(pause(30)));
+        STEPS.add(ifAsked(Step.screenshot(picture)));
+        STEPS.add(ifAsked(Step.once(minecraft -> {
+            LOGGER.info("[ZZ] gefragt – {}", together ? "gemeinsam" : "allein");
+            ((StartChoiceScreen) minecraft.gui.screen()).choose(together);
+        })));
+    }
+
+    /** Beide am Feuer: nichts geschieht einem, der Chat geht, einer ist bereit, der Gastgeber startet, das Intro beginnt auf beiden zugleich. */
+    private static void lobby(String name) {
+        STEPS.add(waitFor("Beide sind im Warteraum", minecraft -> minecraft.gui.screen() instanceof LobbyScreen
+                && LobbyClient.lobby().players().size() == 2, 12000));
+        STEPS.add(pause(40));
+        double[] before = new double[5];
+        STEPS.add(Step.once(minecraft -> {
+            host = LobbyClient.hosts();
+            LOGGER.info("[ZZ] {}", host ? "Gastgeber" : "zu Gast");
+            before[0] = minecraft.player.getX();
+            before[1] = minecraft.player.getY();
+            before[2] = minecraft.player.getZ();
+            before[3] = minecraft.player.getHealth();
+            before[4] = minecraft.level.getOverworldClockTime();
+        }));
+        only(false, Step.command("effect give @a minecraft:levitation 4 5 true"));
+        only(false, Step.command("damage Dev 5 minecraft:cactus"));
+        only(false, Step.command("damage Gast 5 minecraft:cactus"));
+        STEPS.add(pause(60));
+        STEPS.add(Step.once(minecraft -> {
+            double moved = minecraft.player.position().distanceTo(new Vec3(before[0], before[1], before[2]));
+            check("Man bleibt stehen (bewegt um %.3f)".formatted(moved), moved < 0.05);
+            check("Niemand wird verletzt: " + minecraft.player.getHealth(), minecraft.player.getHealth() >= before[3]);
+            long passed = minecraft.level.getOverworldClockTime() - (long) before[4];
+            check("Die Uhr der Welt steht (" + passed + " Ticks vergangen)", Math.abs(passed) <= 1);
+        }));
+        only(false, Step.command("effect clear @a"));
+        STEPS.add(Step.once(minecraft -> {
+            if (host) {
+                minecraft.player.connection.sendChat("Hallo am Feuer");
+            }
+        }));
+        STEPS.add(waitFor("Die Nachricht steht im Warteraum", minecraft -> HEARD.stream().anyMatch(text -> text.contains("Hallo am Feuer")), 1200));
+        STEPS.add(pause(10));
+        STEPS.add(Step.screenshot(name + "1_warteraum"));
+
+        // „Freunde einladen“ führt ins Pausenmenü – und von selbst zurück
+        STEPS.add(Step.once(minecraft -> minecraft.gui.setScreen(new PauseScreen(true))));
+        STEPS.add(pause(10));
+        STEPS.add(Step.once(minecraft -> {
+            check("Das Pausenmenü bleibt offen", minecraft.gui.screen() instanceof PauseScreen);
+            minecraft.gui.setScreen(null);
+        }));
+        STEPS.add(waitFor("Zurück im Warteraum", minecraft -> minecraft.gui.screen() instanceof LobbyScreen, 100));
+
+        STEPS.add(Step.once(minecraft -> {
+            if (!host) {
+                LobbyClient.send(LobbyActionPayload.Action.READY, true);
+            }
+        }));
+        STEPS.add(waitFor("Alle sind bereit", minecraft -> LobbyClient.lobby().players().size() == 2
+                && LobbyClient.lobby().players().stream().allMatch(LobbyPayload.Entry::ready), 2400));
+        STEPS.add(pause(20));
+        STEPS.add(Step.screenshot(name + "2_bereit"));
+        STEPS.add(pause(40));
+        STEPS.add(Step.once(minecraft -> {
+            if (host && minecraft.gui.screen() instanceof LobbyScreen screen) {
+                screen.pressStart();
+            }
+        }));
+        STEPS.add(waitFor("Es zählt herunter", minecraft -> LobbyClient.countdown() >= 0.0f, 2400));
+        STEPS.add(waitFor("Das Intro beginnt", minecraft -> minecraft.gui.screen() instanceof IntroScreen, 1200));
+        for (int i = 1; i <= 2; i++) {
+            int number = i;
+            STEPS.add((minecraft, ticks) -> {
+                if (minecraft.gui.screen() instanceof IntroScreen intro && intro.elapsed() >= 2.0 * number) {
+                    // beide Spiele laufen auf demselben Rechner: Der Beginn ihrer Uhren lässt sich vergleichen
+                    LOGGER.info("[ZZ] INTROUHR {} {}", number, System.currentTimeMillis() - Math.round(intro.elapsed() * 1000.0));
+                    return true;
+                }
+                if (ticks > 400) {
+                    problem("Das Intro läuft nicht");
+                    return true;
+                }
+                return false;
+            });
+        }
+        STEPS.add(Step.screenshot(name + "3_intro"));
+        STEPS.add(pause(20));
+        STEPS.add(Step.screen(minecraft -> null));
+        STEPS.add(waitFor("Beide gehören von selbst zu einer Gruppe", minecraft -> GroupClient.group().members().size() == 2, 1200));
+        STEPS.add(Step.once(minecraft -> check("Der Gastgeber führt sie an", GroupClient.leads() == host)));
+        STEPS.add(Step.once(minecraft -> check("Der Warteraum ist zu", LobbyClient.lobby().phase() == LobbyPayload.Phase.NONE)));
+    }
+
+    /** Ohne eigenen Server: die Welt des einen, der andere kommt übers Netz dazu. */
+    private static void planHome() {
+        String name = guest ? "zz_lan_b_" : "zz_lan_a_";
+        if (!guest) {
+            // beim ersten Mal allein: Solange die Frage offen ist, steht das Spiel; danach kommt das Intro
+            question(name + "0_frage", false);
+            STEPS.add(waitFor("Allein: das Intro beginnt", minecraft -> minecraft.gui.screen() instanceof IntroScreen, 1200));
+            STEPS.add(pause(30));
+            STEPS.add(Step.screen(minecraft -> null));
+            STEPS.add(pause(20));
+            STEPS.add(Step.once(minecraft -> {
+                check("Allein ist die Welt nicht offen", !minecraft.getSingleplayerServer().isPublished());
+                check("Danach ist kein Fenster mehr offen", minecraft.gui.screen() == null);
+                minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
+            }));
+            // beim zweiten Mal gemeinsam
+            STEPS.add(waitFor("Die Frage kommt wieder", minecraft -> minecraft.gui.screen() instanceof StartChoiceScreen, 6000));
+            STEPS.add(pause(20));
+            long[] time = new long[1];
+            STEPS.add(Step.once(minecraft -> {
+                check("Das Spiel steht", minecraft.isPaused());
+                time[0] = minecraft.getSingleplayerServer().overworld().getGameTime();
+                minecraft.getSingleplayerServer().setUsesAuthentication(false);   // der Gast hat hier kein Konto
+            }));
+            STEPS.add(pause(40));
+            STEPS.add(Step.once(minecraft -> check("Vor der Frage vergeht keine Zeit",
+                    minecraft.getSingleplayerServer().overworld().getGameTime() == time[0])));
+            question(name + "0_frage_2", true);
+            STEPS.add(waitFor("Der Warteraum ist offen", minecraft -> minecraft.gui.screen() instanceof LobbyScreen, 1200));
+            STEPS.add(waitFor("Die Welt ist offen", minecraft -> LobbyClient.lobby().port() > 0, 1200));
+            STEPS.add(Step.once(minecraft -> LOGGER.info("[ZZ] PORT {}", LobbyClient.lobby().port())));
+        }
+        lobby(name);
+        STEPS.add(pause(40));
+        STEPS.add(Step.screenshot(name + "4_danach"));
+        STEPS.add(Step.once(minecraft -> LOGGER.info("[ZZ] FERTIG – Probleme: {}", problems)));
+        STEPS.add(pause(guest ? 20 : 160));
+        STEPS.add(Step.once(Minecraft::stop));
+    }
+
+    // =====================================================================================
     // Das Drehbuch
     // =====================================================================================
 
     private static void plan() {
         String name = guest ? "zz_b_" : "zz_a_";
-        STEPS.add(waitFor("Beide Spieler sind da", minecraft -> minecraft.getConnection().getOnlinePlayers().size() == 2, 6000));
-        STEPS.add(waitFor("Das Intro beginnt", minecraft -> minecraft.gui.screen() instanceof IntroScreen, 2400));
-        STEPS.add(pause(60));
-        STEPS.add(Step.screenshot(name + "1_intro"));
-        STEPS.add(Step.screen(minecraft -> null));
+        question(name + "0_frage", true);
+        lobby(name);
+        // die Gruppe wieder auflösen: Gleich geht es darum, einander selbst einzuladen
+        only(true, Step.once(minecraft -> ClientPacketDistributor.sendToServer(new GroupActionPayload(Action.LEAVE, minecraft.player.getUUID()))));
+        STEPS.add(waitFor("Die Gruppe des Starts ist aufgelöst", minecraft -> GroupClient.group().members().isEmpty(), 1200));
         STEPS.add(waitFor("Die erste Kapitelkarte", minecraft -> ChapterCardOverlay.showsChapter(), 600));
         STEPS.add(pause(30));
         STEPS.add(Step.screenshot(name + "2_kapitel"));

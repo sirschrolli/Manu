@@ -255,6 +255,7 @@ public final class ModGameTests {
         StoryGameTests.init();    // seit 1.0 Beta 17: die Geschichte von vorn bis hinten, ihre Texte und das Intro
         SpacingGameTests.init();  // seit 1.0 Beta 17: Bauwerke halten Abstand voneinander
         GroupGameTests.init();    // seit 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
+        LobbyGameTests.init();    // seit 1.0 Beta 18: allein oder gemeinsam, der Warteraum
         AcousticsGameTests.init();   // seit 1.0 Beta 17: der Raumklang
         MagicGameTests.init();    // und die der Magie
         MageGameTests.init();     // Erzmagier und ihre Türme
@@ -471,6 +472,7 @@ public final class ModGameTests {
         StoryGameTests.register(event, environment);
         SpacingGameTests.register(event, environment);
         GroupGameTests.register(event, environment);
+        LobbyGameTests.register(event, environment);
         AcousticsGameTests.register(event, environment);
         MagicGameTests.register(event, environment);
         MageGameTests.register(event, environment);
