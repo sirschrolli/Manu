@@ -241,8 +241,10 @@ final class GhostGameTests {
         }
         ServerPlayer player = player(helper, Vec3.atBottomCenterOf(o.offset(0, 0, -2)));
         BellBlock block = (BellBlock) Blocks.BELL;
-        // (die Wesen eben geladener Chunks zeigen sich erst nach einer Weile)
-        helper.startSequence().thenIdle(40).thenExecute(() -> {
+        // (die Wesen eben geladener Chunks zeigen sich erst nach einer Weile – auf einem vollen Rechner auch einmal später)
+        AABB around = new AABB(bell).inflate(12.0);
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(level.getEntitiesOfClass(VillageGhost.class, around).size() == VillageGhost.ROLES
+                && !level.getEntitiesOfClass(ServerPlayer.class, around).isEmpty(), "die Geister sind noch nicht da")).thenIdle(20).thenExecute(() -> {
             // zu früh: Niemand hat alle gehört – die Geister bleiben
             helper.assertTrue(block.attemptToRing(player, level, bell, Direction.NORTH), "die Glocke läutet nicht");
             helper.assertTrue(ghosts.stream().allMatch(g -> g.isAlive() && g.farewellTicks() < 0), "die Geister gehen, obwohl niemand sie alle gehört hat");
