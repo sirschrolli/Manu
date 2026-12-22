@@ -210,11 +210,11 @@ final class IslandMonastery {
             }
         }
 
-        /** Der Klostergarten im Hof: Wege im Kreuz, der Brunnen in der Mitte, vier Beete. */
+        /** Der Klostergarten im Hof: ein Weg hindurch, der Brunnen in der Mitte, vier Beete (seit 1.0 Beta 18 kein Wegkreuz mehr). */
         private void garden() {
             for (int x = -3; x <= 3; x++) {
                 for (int z = -3; z <= 3; z++) {
-                    boolean path = x == 0 || z == 0;
+                    boolean path = x == 0 || z == 0 && Math.abs(x) == 1;
                     this.b.set(x, -1, z, path ? Kit.s(ShadowBlocks.SHADOW_PATH.get()) : Kit.s(ShadowBlocks.SHADOW_GRASS.get()));
                     for (int y = 0; y <= 6; y++) {
                         this.b.set(x, y, z, Kit.s(Blocks.AIR));

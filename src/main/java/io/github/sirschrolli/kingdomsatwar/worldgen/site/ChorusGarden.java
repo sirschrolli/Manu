@@ -119,12 +119,11 @@ final class ChorusGarden {
             }
         }
 
-        /** Wege aus Purpur: ein Kreuz vom Tor zum Pavillon und ein Ring um ihn, eingefasst mit Stufen. */
+        /** Wege aus Purpur: gerade vom einen Tor zum anderen und ein Ring um den Pavillon (seit 1.0 Beta 18 ohne die Querarme, es war ein Kreuz). */
         private void paths() {
             for (int i = -WALL + 1; i <= WALL - 1; i++) {
                 for (int w = -1; w <= 1; w++) {
                     this.b.set(w, -1, i, Kit.s(Blocks.PURPUR_BLOCK));
-                    this.b.set(i, -1, w, Kit.s(Blocks.PURPUR_BLOCK));
                 }
             }
             for (int x = -5; x <= 5; x++) {

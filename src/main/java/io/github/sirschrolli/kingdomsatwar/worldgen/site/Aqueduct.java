@@ -584,8 +584,9 @@ final class Aqueduct {
                 this.b.set(0, 6, a, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
                 this.b.set(a, 6, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
             }
-            // Licht: Meereslaternen unter Wasser (ein Kreuz), über der Mitte eine Laterne an langer Kette
-            for (int[] c : new int[][] {{0, 0}, {0, -3}, {0, 3}, {-3, 0}, {3, 0}}) {
+            // Licht: Meereslaternen unter Wasser (seit 1.0 Beta 18 ein Kranz von acht um die Mitte, vorher sah es wie ein Kreuz aus), über der
+            // Mitte eine Laterne an langer Kette
+            for (int[] c : new int[][] {{0, 0}, {0, -3}, {0, 3}, {-3, 0}, {3, 0}, {2, 2}, {2, -2}, {-2, 2}, {-2, -2}}) {
                 this.b.set(c[0], -3, c[1], Blocks.SEA_LANTERN);
             }
             this.b.set(0, 8, 0, Blocks.IRON_CHAIN);
