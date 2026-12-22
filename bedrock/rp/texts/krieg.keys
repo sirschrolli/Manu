@@ -10,6 +10,8 @@ gui.kingdomsatwar.soldier.*
 soldier.kingdomsatwar.*
 camp.kingdomsatwar.*
 item.kingdomsatwar.command_baton
+group.kingdomsatwar.troops.*
+group.kingdomsatwar.refused.no_troops
 entity.kingdomsatwar.swordsman.name = entity.kingdomsatwar.swordsman
 entity.kingdomsatwar.archer.name = entity.kingdomsatwar.archer
 entity.kingdomsatwar.knight.name = entity.kingdomsatwar.knight
@@ -21,3 +23,31 @@ entity.kingdomsatwar.man_at_arms.name = entity.kingdomsatwar.man_at_arms
 entity.kingdomsatwar.lancer.name = entity.kingdomsatwar.lancer
 entity.kingdomsatwar.engineer.name = entity.kingdomsatwar.engineer
 entity.kingdomsatwar.field_surgeon.name = entity.kingdomsatwar.field_surgeon
+realm.kingdomsatwar.*
+diplomacy.kingdomsatwar.*
+raid.kingdomsatwar.*
+border.kingdomsatwar.*
+message.kingdomsatwar.disguise.*
+gui.kingdomsatwar.envoy.*
+item.kingdomsatwar.parole.*
+entity.kingdomsatwar.realm_footman.name = entity.kingdomsatwar.realm_footman
+entity.kingdomsatwar.realm_archer.name = entity.kingdomsatwar.realm_archer
+entity.kingdomsatwar.realm_crossbowman.name = entity.kingdomsatwar.realm_crossbowman
+entity.kingdomsatwar.realm_knight.name = entity.kingdomsatwar.realm_knight
+entity.kingdomsatwar.realm_captain.name = entity.kingdomsatwar.realm_captain
+entity.kingdomsatwar.realm_lord.name = entity.kingdomsatwar.realm_lord
+entity.kingdomsatwar.realm_envoy.name = entity.kingdomsatwar.realm_envoy
+reign.kingdomsatwar.spy.*
+reign.kingdomsatwar.levy
+reign.kingdomsatwar.levy_home
+reign.kingdomsatwar.compass.*
+reign.kingdomsatwar.refused.*
+lords.kingdomsatwar.*
+gui.kingdomsatwar.town.realms.*
+gui.kingdomsatwar.town.reign.levy.*
+gui.kingdomsatwar.town.reign.levy
+gui.kingdomsatwar.town.reign.spies.*
+gui.kingdomsatwar.town.reign.spies
+gui.kingdomsatwar.town.reign.mission.*
+gui.kingdomsatwar.town.reign.fiefs
+gui.kingdomsatwar.town.reign.fiefs.hint

@@ -2,16 +2,16 @@
 // steht, welche es gibt. Ein Soldat, der zu einem Zelt unterwegs ist, hält es sich frei, bis er darin liegt.
 import { system, world } from "@minecraft/server";
 import { block } from "../../core/components.js";
-import { emit } from "../../core/bus.js";
-import { particle, sound } from "../../core/fx.js";
+import { ask, emit } from "../../core/bus.js";
+import { setShare } from "../fighter.js";
+import { particle } from "../../core/fx.js";
 import { actionbar, t } from "../../core/text.js";
 import { isNight } from "../../core/sky.js";
-import { everyFighter, setShare, stats } from "../fighter.js";
-import { ask } from "../../core/bus.js";
-import { go, halt } from "../march.js";
+import { go, halt, pace } from "../march.js";
 import { duty } from "../army/brain.js";
-import { hands, lordOf, note, rest, salute } from "../army/men.js";
-import { FOLLOW, PATROL, pace } from "../army/types.js";
+import { lordOf, note, salute } from "../army/men.js";
+import { hands, rest } from "../blows.js";
+import { FOLLOW, PATROL } from "../army/types.js";
 import { kitchensNear } from "./kitchen.js";
 
 export const RANGE = 24;
@@ -165,4 +165,3 @@ import { bedDown } from "./bed.js";
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
   for (const tent of tents.values()) if (tent.sleeper?.id === removedEntityId) tent.sleeper = undefined, stands(tent) && occupy(tent, false);
 });
-export { everyFighter, sound, stats };

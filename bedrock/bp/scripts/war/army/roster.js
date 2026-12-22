@@ -6,7 +6,7 @@
 //          w, s (Waffe und Schild vom Spieler: { id, name, ench, dmg }), st (Kennung des Rosses), sw (bekommt ein Ross), lv (Heerbann bis), hm (warm gegessen am),
 //          lent: { o: der eigentliche Herr, until } }
 import { world } from "@minecraft/server";
-import { answer, ask } from "../../core/bus.js";
+import { answer } from "../../core/bus.js";
 import { book } from "../../core/store.js";
 import { ARMY_LIMIT, PER_BARRACKS } from "./types.js";
 import { barracks } from "../links.js";
@@ -50,4 +50,3 @@ answer("army", ({ player }) => armySize(player.id));
 
 /** Der wievielte Tag seit Weltbeginn ist? */
 export const today = () => Math.floor(world.getAbsoluteTime() / 24000);
-export { ask };

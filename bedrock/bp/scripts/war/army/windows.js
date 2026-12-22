@@ -1,5 +1,5 @@
 // Fenster des Heers: ein Soldat, die Heerschau, der Feldherrentisch, die Söldnertafel.
-import { ItemStack, world } from "@minecraft/server";
+import { ItemStack } from "@minecraft/server";
 import { block } from "../../core/components.js";
 import { canAfford, count, hand, pay, price, take, total as purse } from "../../core/coins.js";
 import { menuEntry } from "../../core/hub.js";
@@ -8,7 +8,7 @@ import { emit } from "../../core/bus.js";
 import { particle, sound } from "../../core/fx.js";
 import { actionbar, itemName, join, lines, t, tell } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
-import { fullLife, life, mend, rethink, setShare, stats } from "../fighter.js";
+import { fighterOf, fullLife, life, mend, rethink, setShare, stats } from "../fighter.js";
 import { townOf } from "../links.js";
 import { nutrition } from "../food.js";
 import { consume, touch } from "../touch.js";
@@ -21,7 +21,8 @@ import { extras, openBaton, tapped, BATON } from "./orders.js";
 import { feed, missing, supply } from "./provisions.js";
 import { armyLimit, armySize, menOf, room, save } from "./roster.js";
 import { needsSteed, provideSteed } from "./steed.js";
-import { BANDAGE, CAMP, FOLLOW, HOLD, MAX_RANK, MAX_RATIONS, PATROL, PROMOTIONS, SOLDIERS, TABLE, TYPES, TYPE_IDS, faceFor, healCost, hirePrice, promotions, rankCost, rankName, typeName } from "./types.js";
+import { bandage, hearts } from "./surgeon.js";
+import { BANDAGE, CAMP, FOLLOW, HOLD, MAX_RANK, PATROL, PROMOTIONS, SOLDIERS, TABLE, TYPES, TYPE_IDS, faceFor, healCost, hirePrice, promotions, rankCost, rankName, typeName } from "./types.js";
 import { MAX_LEVEL, minLevel, progress, total } from "./veterancy.js";
 
 const K = "textures/kaw/item/", V = "textures/items/";
@@ -101,7 +102,7 @@ function giveBack(player, f) {
 }
 
 touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
-  const f = rethinkIfNeeded(entity), id = item?.typeId;
+  const f = fighterOf(entity) ?? rethink(entity), id = item?.typeId;
   if (!f) return undefined;
   const { me } = f;
   tapped(player);
@@ -131,17 +132,6 @@ touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
   if (slot) return equip(player, f, item, slot);
   return openSoldier(player, f);
 });
-const rethinkIfNeeded = entity => rethinkMan(entity);
-import { fighterOf } from "../fighter.js";
-const rethinkMan = entity => fighterOf(entity) ?? rethink(entity);
-
-const hearts = f => particle(f.entity.dimension, "heart", { ...f.entity.location, y: f.entity.location.y + 2.1 }, { count: 2, spread: 0.25 });
-/** Verbunden: Leben, Herzen und das Rascheln von Leinen. */
-export function bandage(f, amount) {
-  mend(f, amount);
-  hearts(f);
-  sound(f.entity.dimension, "armor.equip_leather", f.entity.location, { volume: 0.7, pitch: 1.2 + Math.random() * 0.2 });
-}
 function equip(player, f, item, slot) {
   const { me } = f;
   if (me.lent) return void actionbar(player, "§7", t("group.kingdomsatwar.troops.keeps_gear", nameOf(me)));
@@ -351,4 +341,3 @@ export function openArmy(player, back) {
 }
 extras.push({ text: t("kaw.war.army"), icon: `${V}book_writable`, run: player => openArmy(player, () => openBaton(player)) });
 menuEntry({ order: 40, text: t("kaw.war.army"), icon: `${K}command_baton`, show: player => menOf(player.id).length > 0, run: player => openArmy(player) });
-export { MAX_RATIONS, world };

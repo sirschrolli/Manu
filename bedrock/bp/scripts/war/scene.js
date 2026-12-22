@@ -2,7 +2,7 @@
 // gefragt, für alle, die darin stehen. Ein Eintrag: { e (Wesen), id, p (Ort beim letzten Blick), kind, side } – `kind` und `side` siehe sides.js.
 import { system } from "@minecraft/server";
 import { alive } from "../core/combat.js";
-import { kindOf, sideOf } from "./sides.js";
+import { keyOf, kindOf, sideOf } from "./sides.js";
 
 const CELL = 32, REACH = 58, FRESH = 10;
 const SKIP = ["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand", "minecraft:painting", "minecraft:falling_block", "minecraft:thrown_trident", "minecraft:snowball"];
@@ -18,11 +18,10 @@ function side(entity, now) {
 /** Nach einem Wechsel des Herrn (angeworben, verliehen, entlassen) sofort neu ansehen. */
 export const reside = id => void sides.delete(id);
 
-/** Alle Lebewesen rings um diese Stelle (mindestens 32 Blöcke weit). */
-export function scene(dimension, at) {
+function pictureOf(dimension, at) {
   const now = system.currentTick, cx = Math.floor(at.x / CELL), cz = Math.floor(at.z / CELL), key = `${dimension.id}|${cx}|${cz}`;
   let picture = pictures.get(key);
-  if (picture && now - picture.t < FRESH) return picture.list;
+  if (picture && now - picture.t < FRESH) return picture;
   const list = [];
   for (const e of dimension.getEntities({ location: { x: (cx + 0.5) * CELL, y: at.y, z: (cz + 0.5) * CELL }, maxDistance: REACH, excludeTypes: SKIP })) {
     if (!e.isValid) continue;
@@ -30,11 +29,20 @@ export function scene(dimension, at) {
     if (kind.inanimate || !kind.player && !e.hasComponent("minecraft:health")) continue;
     list.push({ e, id: e.id, p: e.location, kind, side: side(e, now) });
   }
-  picture = { t: now, list };
+  picture = { t: now, list, foes: new Map() };
   pictures.set(key, picture);
   if (pictures.size > 64) for (const [k, p] of pictures) if (now - p.t > 100) pictures.delete(k);
   if (sides.size > 2000) sides.clear();
-  return list;
+  return picture;
+}
+/** Alle Lebewesen rings um diese Stelle (mindestens 32 Blöcke weit). */
+export const scene = (dimension, at) => pictureOf(dimension, at).list;
+/** Wen eine Seite hier als Feind ansieht – einmal für den ganzen Trupp gefragt: `hostile(seite, eintrag)`. */
+export function foesOf(side, dimension, at, hostile) {
+  const picture = pictureOf(dimension, at), key = keyOf(side);
+  let foes = picture.foes.get(key);
+  if (!foes) picture.foes.set(key, (foes = picture.list.filter(seen => seen.e.isValid && hostile(side, seen))));
+  return foes;
 }
 
 const near2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;

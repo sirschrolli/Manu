@@ -3,19 +3,20 @@
 import { system, world } from "@minecraft/server";
 import { look } from "../../core/body.js";
 import { emit, answer } from "../../core/bus.js";
-import { particle, sound } from "../../core/fx.js";
+import { everyone } from "../../core/everyone.js";
+import { particle } from "../../core/fx.js";
 import { read, write } from "../../core/store.js";
-import { join, t, tell } from "../../core/text.js";
+import { actionbar, join, t, tell } from "../../core/text.js";
 import { ATTACK } from "../../data/war.js";
-import { gesture } from "../blows.js";
-import { everyFighter, fighterOf, fighters, fullLife, life, rethink, setShare, share } from "../fighter.js";
+import { arm, gesture, hands, rest } from "../blows.js";
+import { everyFighter, fighterOf, fighters, fullLife, life, rethink, setShare, share, wake } from "../fighter.js";
 import { place } from "../march.js";
 import { reside } from "../scene.js";
 import { randomName } from "./names.js";
 import { enlist, manOf, save, strike, today } from "./roster.js";
-import { think } from "./brain.js";
+import { mind, think } from "./brain.js";
 import { fallen, hurt, guard as shielding, blocked } from "./wounds.js";
-import { FOLLOW, HOLD, PATROL, SOLDIERS, START_RATIONS, TYPES, isWoman, typeName } from "./types.js";
+import { FOLLOW, SOLDIERS, START_RATIONS, TYPES, isWoman, typeName } from "./types.js";
 import { levelFor, minLevel, strength, total } from "./veterancy.js";
 import { standNear } from "../../core/walk.js";
 import { station } from "./garrison.js";
@@ -27,13 +28,13 @@ export const levelOf = me => levelFor(me.x);
 /** „Ritter Konrad ★★“ für Nachrichten; am Wesen selbst steht nur „Konrad ★★“ (die Art sieht man, und jeder liest sie in seiner Sprache). */
 export const nameOf = me => (me.r ? t("soldier.kingdomsatwar.name.ranked", typeName(me.t), me.name, "★".repeat(me.r)) : t("soldier.kingdomsatwar.name", typeName(me.t), me.name));
 const tag = me => me.name + (me.r ? ` ${"★".repeat(me.r)}` : "");
-export const lordOf = me => world.getAllPlayers().find(player => player.id === me.o);
+export const lordOf = me => everyone().find(player => player.id === me.o);
 /** Sagt es dem Herrn über der Schnellleiste (`far`: höchstens so weit weg) oder im Chat. */
 export function report(me, at, text, { chat = false, range = Infinity } = {}) {
   const lord = lordOf(me);
   if (!lord || Math.hypot(lord.location.x - at.x, lord.location.z - at.z) > range) return;
-  if (chat) tell(lord, text);
-  else lord.onScreenDisplay.setActionBar(join(text));
+  if (chat) tell(lord, ...[text].flat());
+  else actionbar(lord, ...[text].flat());
 }
 export const bodyOfMan = me => {
   const f = me.e && fighterOf(world.getEntity(me.e));
@@ -58,6 +59,7 @@ export function troops(lord, dimension, at, range) {
 export const weaponAttack = weapon => (ATTACK[weapon.id] ?? 0) + (weapon.ench?.sharpness ? 0.5 * weapon.ench.sharpness + 0.5 : 0);
 const stats = f => {
   const { me, type } = f, own = strength(type, me.r, levelOf(me));
+  f.shot = { bow: 4 + me.r * 0.5, bolt: 8 + me.r * 0.5 };
   return { ...own, attack: own.attack + (type.ranged ? 0 : weaponAttack(me.w ?? { id: type.main })), tough: type.tough };
 };
 
@@ -71,20 +73,8 @@ export function dress(f) {
 }
 export function hold(f) {
   const { me, type, entity } = f;
-  entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${me.w?.id ?? type.main}`);
-  if (type.off || me.s) entity.runCommand(`replaceitem entity @s slot.weapon.offhand 0 ${me.s?.id ?? type.off}`);
-}
-/** Was die Hände tun: 0 nichts, 1 Schild erhoben, 2 Bogen gespannt, 3 Armbrust spannen, 4 Armbrust im Anschlag, 5 Lanze eingelegt (rp/animations/krieg). */
-export function hands(f, n) {
-  if (f.hands === n) return;
-  f.hands = n;
-  f.entity.setProperty("kingdomsatwar:hands", n);
-}
-/** 0 steht, 1 liegt, 2 sitzt. */
-export function rest(f, n) {
-  if (f.resting === n) return;
-  f.resting = n;
-  f.entity.setProperty("kingdomsatwar:rest", n);
+  arm(entity, "main", me.w?.id ?? type.main);
+  if (type.off || me.s) arm(entity, "off", me.s?.id ?? type.off);
 }
 export const salute = f => gesture(f.entity, "salute", 0.2);
 export const cheer = f => gesture(f.entity, "cheer", 0.2);
@@ -116,7 +106,7 @@ function adopt(entity) {
   }
   return body(entity, me, type, { guard: me.guard ?? "-" });
 }
-const body = (entity, me, type, side) => ({ me, type, side, saved: system.currentTick, hands: -1, resting: -1, orders: undefined });
+const body = (entity, me, type, side) => ({ me, type, side, mind, hands: -1, resting: -1 });
 
 /** Ein neuer Mensch dieser Art: Gesicht und Name. */
 export function person(type, rank = 0) {
@@ -222,7 +212,7 @@ export function order(f, mode, post) {
     me.p = [Math.floor(p.x), Math.floor(p.y), Math.floor(p.z)];
   }
   f.target = undefined;
-  f.orders = undefined;
+  wake(f);
   if (me.n) save();
   else write(f.entity, OWN, me);
 }
@@ -237,4 +227,3 @@ answer("owner", ({ entity }) => {
   const f = fighterOf(entity);
   return f?.side.lord ?? f?.side.escort;
 });
-export { FOLLOW, HOLD, PATROL, sound };

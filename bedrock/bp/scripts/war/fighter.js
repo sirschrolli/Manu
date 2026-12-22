@@ -1,9 +1,9 @@
 // Das Grundgerüst aller Kämpfer dieses Themas – eigene Soldaten, Krieger der Reiche, Banden. Ein Kämpfer ist ein Objekt mit seinem Wesen, seinen Werten,
-// seinem Ziel und seinem Zustand; alle vier Ticks denkt er (versetzt), dazwischen läuft er (march.js).
+// seinem Ziel und seinem Zustand; im Kampf denkt er alle zehn Ticks, in Ruhe alle zwanzig (versetzt), dazwischen läuft er (march.js).
 //
 //   fighters(["kingdomsatwar:knight", …], {
 //     adopt: entity => ({ type, side, … }),        // sein Kopf; undefined: um dieses Wesen kümmert sich niemand
-//     think(f, now),                               // alle vier Ticks
+//     think(f, now),                               // gibt, wenn es darauf ankommt, die Ticks bis zum nächsten Mal zurück (Anritt: 3)
 //     stats: f => ({ health, armor, tough, attack, stand }),   // seine Werte (gemerkt, bis `f.fresh = false`)
 //     hurt(f, hit), die(f, event), gone(f),        // wurde getroffen, ist gefallen, ist nicht mehr geladen
 //   });
@@ -11,17 +11,21 @@
 // Leben: Das Spiel kennt je Wesensart nur eine feste Zahl. Wer mehr aushält (Rang, Stufe, wehrhaftes Reich), nimmt entsprechend weniger Schaden;
 // `life(f)`, `fullLife(f)` und `mend(f, n)` rechnen in seinen wirklichen Lebenspunkten.
 import { system, world } from "@minecraft/server";
-import { alive, health } from "../core/combat.js";
+import { health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { guard, report } from "../core/time.js";
 import { halt } from "./march.js";
 import { known } from "./sides.js";
 
-const THINK = 4;
+/** So oft denkt ein Kämpfer im Kampf und in Ruhe. */
+export const FIGHT = 10, REST = 20;
+/** So viele Kämpfer sollen höchstens zugleich in einer Gegend stehen – mehr schafft ein Handy nicht (`roomFor`). */
+export const CROWD = 40;
 const handlers = new Map();
 /** Kennung des Wesens -> Kämpfer */
 const all = new Map();
 known.side = entity => all.get(entity.id)?.side;
+let turnOf = 0;
 
 export function fighters(ids, handler) {
   for (const id of [ids].flat()) handlers.set(id, handler);
@@ -35,7 +39,7 @@ function meet(entity) {
   try {
     const fields = handler.adopt(entity);
     if (!fields) return undefined;
-    const f = { entity, id: entity.id, handler, at: Math.floor(Math.random() * THINK), born: system.currentTick, lastHurt: -1000, cool: 0, target: undefined, ...fields };
+    const f = { entity, id: entity.id, handler, next: system.currentTick + 1 + turnOf++ % FIGHT, born: system.currentTick, lastHurt: -1000, cool: 0, target: undefined, ...fields };
     all.set(entity.id, f);
     handler.start?.(f);
     return f;
@@ -79,28 +83,60 @@ world.afterEvents.entityDie.subscribe(guard("Kämpfer fällt", event => {
   forget(f.id);
 }));
 
-/** Was das Denken aller Kämpfer kostet (für Proben): { ticks, ms, most }. */
-export const load = { ticks: 0, ms: 0, most: 0 };
+/** Was das Denken aller Kämpfer kostet (für Proben): { ticks, ms, most, thinks }. */
+export const load = { ticks: 0, ms: 0, most: 0, thinks: 0 };
+const due = [];
 system.runInterval(() => {
   if (!all.size) return;
   const now = system.currentTick, clock = Date.now();
-  for (const f of all.values()) {
-    if ((now + f.at) % THINK) continue;
+  due.length = 0;
+  for (const f of all.values()) if (f.next <= now) due.push(f);
+  // nie alle auf einmal: Wer keinen Platz mehr hat, ist im nächsten Tick dran (die am längsten warten, zuerst)
+  const most = Math.max(3, Math.ceil(all.size / FIGHT) + 1);
+  if (due.length > most) due.sort((a, b) => a.next - b.next).length = most;
+  for (const f of due) {
     if (!f.entity.isValid) {
       forget(f.id);
       continue;
     }
+    f.next = now + REST;
     try {
-      f.handler.think(f, now);
+      const again = f.handler.think(f, now);
+      f.next = Math.min(f.next, now + (again ?? (f.target ? FIGHT : REST)));
     } catch (error) {
       if (f.entity.isValid) report(`Kämpfer ${f.entity.typeId}`, error);
     }
   }
   const spent = Date.now() - clock;
   load.ticks++;
+  load.thinks += due.length;
   load.ms += spent;
   load.most = Math.max(load.most, spent);
 }, 1);
+/** Er soll gleich wieder denken (ein Befehl, ein Treffer). */
+export const wake = f => void (f.next = Math.min(f.next, system.currentTick + 1));
+
+/** Für wie viele Kämpfer ist in dieser Gegend noch Platz? Große Heere kommen darum in Wellen. */
+export function roomFor(dimension, at, radius = 72) {
+  let n = 0;
+  for (const f of all.values()) {
+    if (!f.entity.isValid || f.entity.dimension.id !== dimension.id) continue;
+    const p = f.entity.location;
+    if (Math.hypot(p.x - at.x, p.z - at.z) <= radius) n++;
+  }
+  return Math.max(0, CROWD - n);
+}
+
+/** Wie viele Kämpfer gerade auf wen losgehen (Kennung -> Zahl), alle zehn Ticks neu gezählt: So stürzen sich nicht alle auf denselben. */
+let hunts = new Map(), counted = -100;
+export function hunters(id, now = system.currentTick) {
+  if (now - counted >= 10) {
+    counted = now;
+    hunts = new Map();
+    for (const { target } of all.values()) if (target?.isValid) hunts.set(target.id, (hunts.get(target.id) ?? 0) + 1);
+  }
+  return hunts.get(id) ?? 0;
+}
 
 // ------------------------------------------------------------------------------------------------ Werte und Leben
 export const stats = f => (f.fresh ? f.values : (f.fresh = true, f.values = f.handler.stats(f)));
@@ -146,6 +182,7 @@ onDamage("Kämpfer: Rüstung", 100, hit => {
   if (f.brave > hit.now) hit.amount *= 0.8;                              // der Hauptmann steht dabei
   f.handler.guard?.(f, hit);
   hit.amount *= native(f) / full;
+  if (!hit.cancel && hit.amount >= hit.health) f.handler.last?.(f, hit);   // der letzte Hieb: Vielleicht ergibt er sich
 });
 afterDamage("Kämpfer getroffen", hit => {
   const f = all.get(hit.target.id);
@@ -155,4 +192,3 @@ afterDamage("Kämpfer getroffen", hit => {
   f.handler.hurt?.(f, hit);
 });
 export const fighting = (f, now = system.currentTick) => !!f.target || now - f.lastHurt < 200;
-export { alive };

@@ -9,4 +9,6 @@ import "./army/orders.js";
 import "./army/windows.js";
 import "./army/mercenaries.js";
 import "./army/follow.js";
+import "./army/surgeon.js";
+import "./army/loans.js";
 import "./camp/camp.js";

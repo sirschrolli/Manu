@@ -1,13 +1,13 @@
 // Im Gefolge: Wer dem Herrn folgt, hat seinen Platz in der Ordnung hinter ihm – die Schweren vorn, die Schützen dahinter, die Reiter an den Flanken.
 // Wer zu weit zurückbleibt, ist wieder da; wer mit seiner Gegend entladen wurde, bekommt beim Herrn einen neuen Körper.
-import { world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
+import { everyone } from "../../core/everyone.js";
 import { every } from "../../core/time.js";
 import { standNear } from "../../core/walk.js";
 import { place } from "../march.js";
 import { bodyOfMan, embody, troops } from "./men.js";
 import { menOf } from "./roster.js";
-import { FOLLOW, TYPES } from "./types.js";
+import { FOLLOW } from "./types.js";
 
 const ROW = { knight: 0, man_at_arms: 0, shieldbearer: 0, swordsman: 1, spearman: 1, captain: 1, engineer: 3, archer: 2, crossbowman: 2, field_surgeon: 3, lancer: 4 };
 const WIDTH = 6, SPACE = 1.7, BEHIND = 2.6;
@@ -24,9 +24,13 @@ function columnOf(lord, now) {
     let foot = 0, horse = 0;
     for (const f of list) column.order.set(f.id, f.type.mounted && f.mount ? { horse: horse++ } : { foot: foot++ });
   }
+  if (column.tick !== now) {
+    column.tick = now;
+    column.here = lord.location;                                          // einmal je Tick für alle, die ihm folgen
+  }
   if (now >= column.looked) {
     column.looked = now + 8;
-    const p = lord.location, dx = p.x - column.at.x, dz = p.z - column.at.z, step = Math.hypot(dx, dz);
+    const p = column.here, dx = p.x - column.at.x, dz = p.z - column.at.z, step = Math.hypot(dx, dz);
     column.still = step < 0.35;
     if (step > 0.5) {
       const yaw = Math.atan2(-dx, dz) * 180 / Math.PI, by = ((yaw - column.yaw + 540) % 360 + 360) % 360 - 180;
@@ -39,7 +43,7 @@ function columnOf(lord, now) {
 
 /** Wo er im Gefolge steht: { x, y, z, still }. */
 export function slotOf(f, lord, now) {
-  const column = columnOf(lord, now), slot = column.order.get(f.id) ?? { foot: 0 }, a = column.yaw * Math.PI / 180, p = lord.location;
+  const column = columnOf(lord, now), slot = column.order.get(f.id) ?? { foot: 0 }, a = column.yaw * Math.PI / 180, p = column.here;
   let side, back;
   if (slot.horse !== undefined) {
     side = (slot.horse % 2 ? -1 : 1) * (WIDTH / 2 * SPACE + 1.5 + Math.floor(slot.horse / 4) * 2.4);
@@ -66,7 +70,7 @@ function behind(lord) {
 
 // Wer auf dem Schlachtzug mit seiner Gegend entladen wurde, holt den Herrn ein (höchstens zwei alle zwei Sekunden)
 every(40, () => {
-  for (const lord of world.getAllPlayers()) {
+  for (const lord of everyone()) {
     if (!alive(lord) || !lord.isOnGround || lord.isGliding) continue;
     let left = 2;
     for (const me of menOf(lord.id)) {
@@ -77,4 +81,3 @@ every(40, () => {
     }
   }
 }, "Gefolge holt auf");
-export { TYPES };

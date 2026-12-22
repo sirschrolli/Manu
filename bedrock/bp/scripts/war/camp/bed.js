@@ -2,6 +2,7 @@
 // Zelt oder im Bett), und lässt es Morgen werden. Wie beim Bett: Wer hier lag, wacht nach einem Tod auch hier wieder auf.
 import { InputPermissionCategory, system, world } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
+import { everyone } from "../../core/everyone.js";
 import { isNight, thundering } from "../../core/sky.js";
 import { actionbar, t } from "../../core/text.js";
 import { every } from "../../core/time.js";
@@ -48,7 +49,7 @@ every(10, () => {
     if (!player.isValid) sleepers.delete(player.id);
     else if (player.isSneaking && system.currentTick - since > 20 || !isNight(player) && !thundering()) wakeUp(player);
   }
-  const there = world.getAllPlayers().filter(p => p.dimension.id === "minecraft:overworld" && p.getGameMode() !== "Spectator"), need = Math.ceil(there.length * Math.min(100, world.gameRules.playersSleepingPercentage) / 100);
+  const there = everyone().filter(p => p.dimension.id === "minecraft:overworld" && p.getGameMode() !== "Spectator"), need = Math.ceil(there.length * Math.min(100, world.gameRules.playersSleepingPercentage) / 100);
   const lying = there.filter(p => p.isSleeping || sleepers.has(p.id) && system.currentTick - sleepers.get(p.id).since >= LONG);
   if (!lying.length || lying.length < Math.max(1, need) || ![...sleepers.values()].some(s => system.currentTick - s.since >= LONG)) return;
   world.setAbsoluteTime((Math.floor(world.getAbsoluteTime() / DAY) + 1) * DAY);

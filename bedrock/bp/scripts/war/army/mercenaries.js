@@ -1,6 +1,5 @@
 // Söldner: An der Tafel im Söldnerhaus jedes Dorfs warten jeden Morgen bis zu drei Kämpfer auf einen Herrn, fast immer ein Ritter darunter. Die Tafel
 // (ein Block mit eigenem Takt) sieht nach, ob ein neuer Tag begonnen hat.
-import { system } from "@minecraft/server";
 import { block } from "../../core/components.js";
 import { particle } from "../../core/fx.js";
 import { book } from "../../core/store.js";
@@ -73,4 +72,3 @@ block("kingdomsatwar:war_board", {
     boards.touch();
   },
 });
-export { system };

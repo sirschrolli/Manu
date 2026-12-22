@@ -5,16 +5,13 @@ import { look } from "../../core/body.js";
 import { alive, push } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
-import { standNear } from "../../core/walk.js";
 import { fighterOf } from "../fighter.js";
-import { go, halt, turnTo } from "../march.js";
-import { gap } from "../blows.js";
-import { sideOf, allied, kindOf } from "../sides.js";
+import { go, halt, pace } from "../march.js";
+import { gap, hands } from "../blows.js";
+import { sideOf, allied } from "../sides.js";
 import { giveUp } from "./brain.js";
-import { strike } from "./fight.js";
-import { hands } from "./men.js";
+import { riding, strike } from "../fight.js";
 import { save } from "./roster.js";
-import { pace } from "./types.js";
 
 export const HORSE = "kingdomsatwar:warhorse";
 const RIDER = "kaw:rider", WALK = 0.34;
@@ -113,8 +110,8 @@ export function charge(f, now) {
     hands(f, far < 20 ? 5 : 0);
     if (far <= NEAR && far > 4) Object.assign(r, { phase: "charge", until: now + 60, goal: { x: q.x + dx / far * 7, y: q.y, z: q.z + dz / far * 7 }, struck: false });
     else if (far <= 4) flee(r, p, q, now);
-    else if (go(f, q, { speed: CANTER, reach: NEAR - 1 }) === "stuck") giveUp(f);
-    return;
+    else if (go(f, target, { speed: CANTER, reach: NEAR - 1 }) === "stuck") giveUp(f);
+    return far > NEAR + 6 ? 8 : 3;
   }
   if (r.phase === "charge") {
     hands(f, 5);
@@ -126,11 +123,13 @@ export function charge(f, now) {
       lance(f, target, Math.max(speed, 5));
     }
     if (state !== "going" || now > r.until) flee(r, p, q, now);
-    return;
+    return 3;                                                              // so schnell, dass er sonst vorbeireitet
   }
   hands(f, 0);
   if (go(f, r.goal, { speed: CANTER, reach: 1.8 }) !== "going" || now > r.until) r.phase = "far";
+  return 8;
 }
+riding.charge = charge;
 function flee(r, p, q, now) {
   const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, a = (Math.random() - 0.5) * 1.2, ux = dx / d * Math.cos(a) - dz / d * Math.sin(a), uz = dx / d * Math.sin(a) + dz / d * Math.cos(a);
   Object.assign(r, { phase: "away", until: now + TURN, goal: { x: q.x + ux * AWAY, y: p.y, z: q.z + uz * AWAY } });
@@ -156,4 +155,3 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   const f = fighterOf(deadEntity);
   if (f?.mount?.isValid) f.mount.triggerEvent("kaw:free");
 });
-export { kindOf, standNear, turnTo };

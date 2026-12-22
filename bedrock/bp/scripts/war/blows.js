@@ -3,6 +3,7 @@ import { system, world } from "@minecraft/server";
 import { hurt } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { sound } from "../core/fx.js";
+import { report } from "../core/time.js";
 import { stats } from "./fighter.js";
 import { turnTo } from "./march.js";
 import { scene } from "./scene.js";
@@ -59,6 +60,32 @@ export function gesture(entity, clip, blend = 0.1) {
   } catch {
     // niemand in der Nähe
   }
+}
+
+/**
+ * Gibt ihm etwas in die Hand ("main" oder "off"; ohne Gegenstand: leer). Wesen haben in Bedrock keine Ausrüstung, die ein Script setzen könnte, darum per
+ * Befehl. Gibt es den Gegenstand nicht (ein anderes Thema fehlt noch), bleibt die Hand leer – der Kämpfer selbst ist deshalb nicht verloren.
+ */
+export function arm(entity, side, id = "air") {
+  try {
+    entity.runCommand(`replaceitem entity @s slot.weapon.${side}hand 0 ${id}`);
+    return true;
+  } catch (error) {
+    if (entity.isValid) report(`Ausrüstung ${id}`, error);
+    return false;
+  }
+}
+/** Was die Hände tun: 0 nichts, 1 Schild erhoben, 2 Bogen gespannt, 3 Armbrust spannen, 4 Armbrust im Anschlag, 5 Lanze eingelegt (rp/animations/krieg). */
+export function hands(f, n) {
+  if (f.hands === n) return;
+  f.hands = n;
+  f.entity.setProperty("kingdomsatwar:hands", n);
+}
+/** 0 steht, 1 liegt, 2 sitzt. */
+export function rest(f, n) {
+  if (f.resting === n) return;
+  f.resting = n;
+  f.entity.setProperty("kingdomsatwar:rest", n);
 }
 
 // ------------------------------------------------------------------------------------------------ Geschosse

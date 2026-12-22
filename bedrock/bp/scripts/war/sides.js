@@ -2,7 +2,7 @@
 // Banditen, zu den Monstern oder zu niemandem. Andere Dateien melden Regeln an:
 //
 //   allyRule((herrA, herrB) => true)           zwei Spieler stehen auf derselben Seite (Mitregenten, Bündnis, Gruppe)
-//   foeRule((kämpfer, eintrag) => true|false)  ist dieses Wesen gerade ein Feind? (Krieg, Fehde, Aufstand); undefined: weiß nicht
+//   foeRule((seite, eintrag) => true|false)    sieht diese Seite das Wesen gerade als Feind an? (Krieg, Fehde, Aufstand); undefined: weiß nicht
 import { world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { report } from "../core/time.js";
@@ -53,6 +53,9 @@ export function sideOf(entity) {
   return lord ? { lord } : {};
 }
 
+/** Ein kurzer Name für eine Seite (Schlüssel zum Merken). */
+export const keyOf = side => side.lord ?? (side.realm ? `r:${side.realm}` : side.bandit ? "bandit" : side.guard ? `g:${side.guard}` : side.escort ? `e:${side.escort}` : side.monster ? "monster" : "-");
+
 const allyRules = [], foeRules = [];
 export const allyRule = fn => void allyRules.push(fn);
 export const foeRule = fn => void foeRules.push(fn);
@@ -68,12 +71,20 @@ const asked = (rules, name, ...args) => {
   return undefined;
 };
 
-/** Stehen zwei Spieler (Kennungen) auf derselben Seite? */
+/** Stehen zwei Spieler (Kennungen) auf derselben Seite? Zwei Sekunden lang gemerkt: In einer Schlacht wird das sehr oft gefragt (die Uhr des Rechners fragt sich billiger als das Spiel). */
+const pairs = new Map();
 export function lordsAllied(a, b) {
   if (a === b) return true;
-  if (asked(allyRules, "Verbündete", a, b)) return true;
-  const player = world.getEntity(a), other = world.getEntity(b);
-  return !!player && !!other && ask("friends", { player, other }, false);
+  const key = a < b ? `${a}|${b}` : `${b}|${a}`, known = pairs.get(key), now = Date.now();
+  if (known && known.until > now) return known.value;
+  let value = !!asked(allyRules, "Verbündete", a, b);
+  if (!value) {
+    const player = world.getEntity(a), other = world.getEntity(b);
+    value = !!player && !!other && !!ask("friends", { player, other }, false);
+  }
+  if (pairs.size > 200) pairs.clear();
+  pairs.set(key, { value, until: now + 2000 });
+  return value;
 }
 /** Stehen zwei Seiten zusammen? */
 export function allied(a, b) {
@@ -87,6 +98,6 @@ export function allied(a, b) {
 export const alliedEntities = (a, b) => a.id === b.id || allied(sideOf(a), sideOf(b));
 
 /** Fragt die angemeldeten Regeln: true, false oder undefined. */
-export const foeByRule = (fighter, seen) => asked(foeRules, "Feinde", fighter, seen);
+export const foeByRule = (side, seen) => asked(foeRules, "Feinde", side, seen);
 /** Spieler, die niemand angreift. */
 export const outOfPlay = player => player.typeId === "minecraft:player" && ["Creative", "Spectator"].includes(player.getGameMode());

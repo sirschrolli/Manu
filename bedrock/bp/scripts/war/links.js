@@ -2,6 +2,8 @@
 // Alles vorsichtig: Fehlt eines davon, läuft der Krieg trotzdem – ohne Siedlung folgt das Heer eben seinem Herrn.
 import { awake, buildings, contains, countItem, dimensionOf, eat, garrison, ownTown, pantry, radius, ruled, rules, rulersOnline, save, spotIn, storeAll, takeItem, tier, townAt, towns } from "../town/api.js";
 import { addReputation, discount, reputation } from "../town/api.js";
+import { reignEntries } from "../town/windows.js";
+import { chests, containerAt, stirred } from "../town/storage.js";
 import { defend, enemyRule } from "../companions/dragon/war.js";
 
 const works = fn => typeof fn === "function";
@@ -28,6 +30,24 @@ export const townEat = safe(eat, 0);
 export const townStore = safe(storeAll, undefined);
 export const townCount = safe(countItem, 0);
 export const townTake = safe(takeItem, 0);
+/** Plünderer: Von jedem Stapel im Lager ist ein Teil fort. Gibt zurück, wie viele Stücke es waren. */
+export function townPlunder(town, share) {
+  if (!works(chests)) return 0;
+  let taken = 0;
+  for (const { at } of chests(town, true)) {
+    const container = containerAt(dimensionOf(town), at);
+    for (let i = 0; container && i < container.size; i++) {
+      const slot = container.getSlot(i);
+      if (!slot.hasItem()) continue;
+      const n = Math.ceil(slot.amount * share);
+      taken += n;
+      if (n >= slot.amount) slot.setItem(undefined);
+      else slot.amount -= n;
+    }
+  }
+  stirred(town);
+  return taken;
+}
 export const hasTowns = works(ruled);
 /** Zahl der Kasernen in der Siedlung eines Herrn. */
 export const barracks = playerId => {
@@ -40,6 +60,9 @@ export function offerGarrison(count, answerAlarm) {
   garrison.count = count;
   garrison.defend = answerAlarm;
 }
+
+/** Knöpfe im Fenster „Herrschaft“ der Siedlung: `make(player, town)` gibt einen Eintrag. */
+export const reignButtons = make => void (Array.isArray(reignEntries) && reignEntries.push(make));
 
 export const giveReputation = safe(addReputation);
 export const reputationOf = safe(reputation, 0);

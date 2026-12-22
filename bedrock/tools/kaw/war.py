@@ -1,5 +1,16 @@
-"""Krieg und Reiche: was sich aus der Java-Mod umwandeln lässt – Angriffswerte der Waffen in der Hand eines Soldaten."""
+"""Krieg und Reiche: was sich aus der Java-Mod umwandeln oder rechnen lässt.
+
+  scripts/data/war.js                Angriffswerte der Waffen in der Hand eines Kämpfers; die Wappen und ihre Zeichen
+  items, attachables, Bilder         Schilde mit den Wappen aller Reiche und des eigenen Heers (nur für Kämpfer, nicht im Kreativmenü)
+  textures/kaw/gui/arms, glyph_E7    die Wappen für Menüs und als Zeichen im Text
+  entity/<soldat>                    Haltungen der Hände, liegen, sitzen, reiten (rp/animations/krieg.animation.json) und die Rangabzeichen"""
 import json
+
+import numpy as np
+from PIL import Image
+
+from . import heraldry
+from .mcstructure import Structure
 
 STEP = 53
 
@@ -7,6 +18,15 @@ STEP = 53
 VANILLA = {"wooden_sword": 3, "golden_sword": 3, "stone_sword": 4, "copper_sword": 4, "iron_sword": 5, "diamond_sword": 6, "netherite_sword": 7,
            "wooden_axe": 6, "golden_axe": 6, "stone_axe": 8, "copper_axe": 8, "iron_axe": 8, "diamond_axe": 8, "netherite_axe": 9, "mace": 5, "trident": 8,
            "wooden_spear": 0, "golden_spear": 0, "stone_spear": 1, "copper_spear": 1, "iron_spear": 2, "diamond_spear": 3, "netherite_spear": 4}
+SOLDIERS = ["swordsman", "archer", "knight", "captain", "spearman", "crossbowman", "shieldbearer", "man_at_arms", "lancer", "engineer", "field_surgeon"]
+#: Die großen Reiche zuerst, dann die Entwürfe der kleinen: So stehen ihre Wappen auf der Zeichenseite
+ARMS = ["army", "eisenmark", "rabenstein", "dornfels", "silberau", *(f"r{n}" for n in range(16))]
+
+
+def rewrite(ctx, file, value) -> None:
+    """Ändert eine Datei, die ein früherer Schritt geschrieben hat."""
+    ctx._make_room(file)
+    file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def attack(ctx) -> dict:
@@ -18,8 +38,279 @@ def attack(ctx) -> dict:
     return out
 
 
+def save(ctx, path: str, pixels) -> str:
+    file = ctx.rp / (path + ".png")
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.unlink(missing_ok=True)                                          # auf einem Grundpaket ist es nur ein Verweis dorthin
+    ctx.from_base.discard(file)
+    (pixels if isinstance(pixels, Image.Image) else Image.fromarray(pixels, "RGBA")).save(file, optimize=True)
+    return path
+
+
+# ------------------------------------------------------------------------------------------------ Schilde
+W, H = 28, 42                                                             # Vorderseite in Bildpunkten; zwei je Einheit des Modells
+
+
+def shield_geometry(rows: list) -> dict:
+    """Ein Dreieckschild aus Streifen, so breit wie sein Bild: vorn das Wappen, hinten Holz und Riemen, an den Kanten Metall."""
+    cubes, y = [], 0
+    while y < H:
+        n = 1
+        while y + n < H and rows[y + n] == rows[y] and n < 40:
+            n += 1
+        half = rows[y]
+        edge = {"uv": [2, 46], "uv_size": [2, 2]}
+        cubes.append({"origin": [8 - half / 2, 9 - (y + n) / 2, -7], "size": [half, n / 2, 1], "uv": {
+            "south": {"uv": [W // 2 - half, y], "uv_size": [half * 2, n]}, "north": {"uv": [32 + W // 2 - half, y], "uv_size": [half * 2, n]},
+            "east": edge, "west": edge, "up": edge, "down": edge}})
+        y += n
+    cubes.append({"origin": [7, -3, -8.5], "size": [2, 5, 1.5], "uv": {side: {"uv": [10, 46], "uv_size": [3, 6]} for side in ("north", "east", "west", "up", "down")}})
+    return {"format_version": "1.16.0", "minecraft:geometry": [{"description": {
+        "identifier": "geometry.kaw.item.shield_arms", "texture_width": 64, "texture_height": 64, "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1, 0]},
+        "bones": [{"name": "item", "pivot": [0, 24, 0], "binding": "q.item_slot_to_bone_name(c.item_slot)", "cubes": cubes}]}]}
+
+
+def shield_back(rows: list) -> np.ndarray:
+    """Die Rückseite: Bretter, darüber zwei Lederriemen."""
+    out = np.zeros((H, W, 4), np.uint8)
+    noise = np.random.default_rng(11).normal(0, 5, (H, W))
+    for y in range(H):
+        for x in range(W // 2 - rows[y], W // 2 + rows[y]):
+            wood = np.array([122, 88, 54], float) * (0.8 if x % 7 == 0 else 1.0) + noise[y, x]
+            if y in (9, 10, 11, 24, 25, 26):
+                wood = np.array([74, 46, 30], float) * (1.15 if y in (9, 24) else 1)
+            if x in (W // 2 - rows[y], W // 2 + rows[y] - 1) or y == 0:
+                wood = wood * 0.6
+            out[y, x] = (*np.clip(wood, 0, 255), 255)
+    return out
+
+
+def shields(ctx, emblems, coats: dict) -> None:
+    rows = heraldry.outline(W, H, 0.42)
+    # die Stufen des Bogens zu Streifen von zwei Bildpunkten zusammengefasst: weniger Quader
+    rows = [rows[min(H - 1, y // 2 * 2 + 1)] for y in range(H)]
+    ctx.write("rp", "models/entity/item/shield_arms.geo.json", shield_geometry(rows))
+    back = shield_back(rows)
+    hold = "animation.kaw.hold.steel_buckler"
+    for name in ARMS:
+        sheet = np.zeros((64, 64, 4), np.uint8)
+        sheet[:H, :W] = heraldry.shield(emblems, coats[name], W, H, rows, 2, (W / 2, H * 0.40), (19, 22))
+        sheet[:H, 32:32 + W] = back
+        sheet[44:52, 0:8] = (*np.clip(heraldry.rgb(coats[name]["border"] or "steel") * 0.86, 0, 255).astype(np.uint8), 255)
+        sheet[44:54, 8:16] = (74, 46, 30, 255)
+        texture = save(ctx, f"textures/kaw/item/shield/{name}", sheet)
+        icon = save(ctx, f"textures/kaw/gui/arms/{name}", arms_icon(emblems, coats[name]))
+        item = f"kingdomsatwar:shield_{name}"
+        ctx.write("bp", f"items/shield_{name}.json", {"format_version": "1.26.70", "minecraft:item": {
+            "description": {"identifier": item, "menu_category": {"category": "none"}},
+            "components": {"minecraft:display_name": {"value": "item.minecraft.shield"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(f"shield_{name}", icon)}},
+                           "minecraft:max_stack_size": 1, "minecraft:allow_off_hand": True}}})
+        up = "q.property('kingdomsatwar:hands') == 1"
+        ctx.write("rp", f"attachables/shield_{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": {
+            "identifier": item, "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"},
+            "textures": {"default": texture, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": "geometry.kaw.item.shield_arms"},
+            "animations": {"first": f"{hold}.first", "first_off": f"{hold}.first_off", "third": f"{hold}.third", "third_off": "animation.kaw.war.shield_rest", "raised": f"{hold}_block.third_off"},
+            "scripts": {"animate": [{"first": "c.is_first_person && c.item_slot == 'main_hand'"}, {"first_off": "c.is_first_person && c.item_slot == 'off_hand'"},
+                                    {"third": "!c.is_first_person && c.item_slot == 'main_hand'"}, {"third_off": f"!c.is_first_person && c.item_slot == 'off_hand' && !({up})"},
+                                    {"raised": f"!c.is_first_person && c.item_slot == 'off_hand' && {up}"}]},
+            "render_controllers": ["controller.render.item_default"]}}})
+
+
+def arms_icon(emblems, coat) -> np.ndarray:
+    out = np.zeros((32, 32, 4), np.uint8)
+    out[1:31, 3:29] = heraldry.shield(emblems, coat, 26, 30, heraldry.outline(26, 30, 0.4), 2, (13, 12.5), (17, 17))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ Zeichenseite E7
+def glyphs(ctx, emblems, coats: dict) -> dict:
+    """Die Wappen als Zeichen (E700 …), 32 Bildpunkte je Feld."""
+    sheet = Image.new("RGBA", (512, 512))
+    for i, name in enumerate(ARMS):
+        sheet.paste(Image.fromarray(arms_icon(emblems, coats[name]), "RGBA"), (i % 16 * 32, i // 16 * 32))
+    save(ctx, "font/glyph_E7", sheet)
+    return {name: chr(0xE700 + i) for i, name in enumerate(ARMS)}
+
+
+# ------------------------------------------------------------------------------------------------ Waffenröcke
+#: Was statt des Kreuzes auf den Waffenröcken steht: die Krone des eigenen Heers, eine Raute bei den kleinen Reichen
+SIGNS = {"crown": ["........", "........", ".#.##.#.", ".######.", ".######.", ".======.", "........"],
+         "lozenge": ["........", "...##...", "..####..", ".######.", ".=####=.", "..=##=..", "...==..."]}
+
+
+def tabard(image: Image.Image, sign: str) -> Image.Image:
+    """Malt ein Kreuz auf Brust und Rücken um (der Auftrag will keine); andere Zeichen bleiben, wie sie sind."""
+    far = lambda a, b: sum(abs(i - j) for i, j in zip(a[:3], b[:3]))
+    for x0 in (20, 32):
+        for y0 in (20, 36):
+            at = lambda x, y: image.getpixel((x0 + x, y0 + y))
+            field, bar = at(1, 1), at(3, 2)
+            if not bar[3] or far(field, bar) < 120 or far(at(1, 3), bar) > 90 or far(at(4, 5), bar) > 90 or far(at(6, 3), bar) > 90 or far(at(6, 1), field) > 90:
+                continue
+            for y in range(7):
+                for x in range(1, 7):
+                    if far(at(x, y), bar) < far(at(x, y), field):
+                        image.putpixel((x0 + x, y0 + y), field)
+                    mark = SIGNS[sign][y][x]
+                    if mark != ".":
+                        image.putpixel((x0 + x, y0 + y), bar if mark == "#" else (*(int(c * 0.78) for c in bar[:3]), 255))
+    return image
+
+
+def tabards(ctx) -> None:
+    for name, faces in (("swordsman", 4), ("knight", 2), ("shieldbearer", 3)):
+        for face in range(faces):
+            image = Image.open(ctx.source(f"assets/kingdomsatwar/textures/entity/soldier/{name}_{face + 1}.png")).convert("RGBA")
+            save(ctx, f"textures/kaw/entity/{name}/{face}", tabard(image, "crown"))
+    gold, dark, blue = (224, 180, 68, 255), (177, 133, 31, 255), (47, 80, 166, 255)
+    for name, left, top, erase in (("knight", 5, 10, [(6, 11), (9, 11)]), ("shieldbearer", 9, 10, [(11, 9), (8, 11), (14, 11), (11, 13), (11, 14)])):
+        egg = Image.open(ctx.source(f"assets/kingdomsatwar/textures/item/{name}_spawn_egg.png")).convert("RGBA")
+        for spot in erase:
+            egg.putpixel(spot, blue)
+        for y, row in enumerate(["#.##.#", "######", "======"] if name == "knight" else ["#.#.#", "#####", "====="]):
+            for x, mark in enumerate(row):
+                egg.putpixel((left + x, top + y), {"#": gold, "=": dark, ".": blue}[mark])
+        save(ctx, f"textures/kaw/item/{name}_spawn_egg", egg)
+
+
+# ------------------------------------------------------------------------------------------------ Soldaten
+#: Ein grünes Blatt (Heilkraut) statt des roten Kreuzes, das der Feldscher in Java auf der Schürze trägt
+LEAF = ["..gG", ".gGG", "gGGg", "sgg."]
+LEAF_TONES = {"g": (63, 138, 58, 255), "G": (108, 190, 84, 255), "s": (92, 74, 44, 255)}
+
+
+def surgeon(ctx) -> None:
+    for face in range(3):
+        image = Image.open(ctx.source(f"assets/kingdomsatwar/textures/entity/soldier/field_surgeon_{face + 1}.png")).convert("RGBA")
+        for top in (22, 38):
+            for y in range(4):
+                for x in range(4):
+                    image.putpixel((22 + x, top + y), LEAF_TONES.get(LEAF[y][x], (222, 218, 205, 255)))
+        save(ctx, f"textures/kaw/entity/field_surgeon/{face}", image)
+    egg = Image.open(ctx.source("assets/kingdomsatwar/textures/item/field_surgeon_spawn_egg.png")).convert("RGBA")
+    for y in range(11, 14):
+        for x in range(6, 10):
+            egg.putpixel((x, y), {"g": (47, 122, 46, 255), "G": (92, 176, 72, 255), "s": (92, 74, 44, 255)}.get(["..gG", ".gGg", "sGg."][y - 11][x - 6], (243, 239, 231, 255)))
+    save(ctx, "textures/kaw/item/field_surgeon_spawn_egg", egg)
+
+
+RANKS = ["veteran", "elite", "meister", "legende"]
+#: Was die Hände tun (Eigenschaft kingdomsatwar:hands, scripts/war/army/men.js) und wie jemand ruht (kingdomsatwar:rest)
+HANDS = ["none", "shield", "bow", "charge", "aim", "lance", "surrender", "bound"]
+
+
+def controllers(ctx) -> None:
+    """Wechselt zwischen den Haltungen – das Spiel blendet dabei weich über."""
+    def machine(states: dict) -> dict:
+        return {"initial_state": next(iter(states)), "states": {name: {
+            **({"animations": [clip]} if clip else {}), "transitions": [{other: when} for other, (_, when) in states.items() if other != name], "blend_transition": 0.15}
+            for name, (clip, _) in states.items()}}
+    hands = {pose: (f"war_{pose}" if i else None, f"query.property('kingdomsatwar:hands') == {i}") for i, pose in enumerate(HANDS)}
+    lying, rest = "query.property('kingdomsatwar:rest')", {}
+    rest["stand"] = (None, f"{lying} == 0 && !query.is_riding")
+    rest["lie"] = ("war_lie", f"{lying} == 1 && !query.is_riding")
+    rest["sit"] = ("war_sit", f"{lying} == 2 && !query.is_riding")
+    rest["ride"] = ("war_ride", "query.is_riding")
+    ctx.write("rp", "animation_controllers/krieg.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {
+        "controller.animation.kaw.war.hands": machine(hands), "controller.animation.kaw.war.rest": machine(rest)}})
+
+
+def looks(ctx, names: list, layered=True) -> None:
+    """Trägt bei diesen Wesen die Haltungen des Heers ein und zeigt den Rang nach seiner Eigenschaft statt nach der Gestalt."""
+    for name in names:
+        file = ctx.rp / f"entity/{name}.entity.json"
+        if not file.exists():
+            ctx.warn(f"Kein Aussehen für {name}")
+            continue
+        client = json.loads(file.read_text(encoding="utf-8"))
+        d = client["minecraft:client_entity"]["description"]
+        d["animations"].update({"war_hands": "controller.animation.kaw.war.hands", "war_rest": "controller.animation.kaw.war.rest", **{
+            f"war_{pose}": f"animation.kaw.war.hold_{pose}" for pose in HANDS[1:]},
+            "war_lie": "animation.kaw.war.lie", "war_sit": "animation.kaw.war.sit", "war_ride": "animation.kaw.war.ride"})
+        animate = [a for a in d["scripts"]["animate"] if a not in ("war_hands", "war_rest")]
+        d["scripts"]["animate"] = [*animate, "war_rest", "war_hands"]
+        if layered and "s1" in d["geometry"]:
+            for i, rank in enumerate(RANKS):
+                d["textures"][f"rank{i + 1}"] = f"textures/kaw/entity/soldier_rank/{rank}"
+            base = f"controller.render.kaw.{name}"
+            d["render_controllers"] = [base, {"controller.render.kaw.war_rank": "query.property('kingdomsatwar:rank') > 0"}]
+        rewrite(ctx, file, client)
+
+
+def ranks(ctx) -> None:
+    for rank in RANKS:
+        save(ctx, f"textures/kaw/entity/soldier_rank/{rank}", Image.open(ctx.source(f"assets/kingdomsatwar/textures/entity/soldier/rank/{rank}.png")).convert("RGBA"))
+    ctx.write("rp", "render_controllers/krieg_rang.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.kaw.war_rank": {
+        "arrays": {"textures": {"Array.rank": ["Texture.rank1", "Texture.rank1", "Texture.rank2", "Texture.rank3", "Texture.rank4"]}},
+        "geometry": "Geometry.s1", "materials": [{"*": "Material.s1"}], "textures": ["Array.rank[query.property('kingdomsatwar:rank')]"],
+        "part_visibility": [{"*": True}, {"plume": False}, {"left_shin": False}, {"left_thigh": False}, {"right_shin": False}, {"right_thigh": False}, {"quiver": False}, {"cape": False}]}}})
+
+
+# ------------------------------------------------------------------------------------------------ Krieger der Reiche
+#: Waffenröcke: erst die großen Reiche, dann die Farben der kleinen (dieselbe Reihenfolge in scripts/war/realm/warriors.js)
+LIVERIES = ["eisenmark", "rabenstein", "dornfels", "silberau", "black", "blue", "green", "purple", "red", "white", "yellow"]
+ROLES = {"footman": 3, "archer": 3, "crossbowman": 2, "knight": 2, "captain": 1, "lord": 2, "envoy": 1}
+
+
+def realm_looks(ctx) -> None:
+    """Jeder Krieger trägt die Farben seines Reichs: Eigenschaft kingdomsatwar:livery = Waffenrock · 3 + Gesicht."""
+    controllers, livery = {}, "query.property('kingdomsatwar:livery')"
+    for role, faces in ROLES.items():
+        name = f"realm_{role}"
+        file = ctx.rp / f"entity/{name}.entity.json"
+        if not file.exists():
+            ctx.warn(f"Kein Aussehen für {name}")
+            continue
+        order, paths = [], {}
+        for n, coat in enumerate(LIVERIES):
+            folder = coat if n < 4 else f"lesser/{coat}"
+            for face in range(3):
+                for wanted in (face % faces, 0):
+                    source = ctx.source(f"assets/kingdomsatwar/textures/entity/realm/{folder}/{role if role == 'envoy' else f'{role}_{wanted + 1}'}.png")
+                    if source:
+                        break
+                key = f"c{n}_{wanted}"
+                if key not in paths:
+                    paths[key] = save(ctx, f"textures/kaw/entity/realm/{coat}/{role}_{wanted}", tabard(Image.open(source).convert("RGBA"), "lozenge"))
+                order.append(key)
+        client = json.loads(file.read_text(encoding="utf-8"))
+        d = client["minecraft:client_entity"]["description"]
+        d["textures"] = {"default": next(iter(paths.values())), **paths}
+        base = json.loads((ctx.rp / f"render_controllers/{name}.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"][f"controller.render.kaw.{name}"]
+        controllers[f"controller.render.kaw.war_{role}"] = {
+            "geometry": base["geometry"], "materials": base["materials"], "textures": [f"Array.coat[{livery}]"], "arrays": {"textures": {"Array.coat": [f"Texture.{key}" for key in order]}},
+            **({"part_visibility": [{"*": True}, {"plume": f"math.mod({livery}, 3) == 1"}]} if role == "knight" else {})}
+        d["render_controllers"] = [f"controller.render.kaw.war_{role}"]
+        rewrite(ctx, file, client)
+    ctx.write("rp", "render_controllers/krieg_reiche.render_controllers.json", {"format_version": "1.10.0", "render_controllers": controllers})
+    looks(ctx, [f"realm_{role}" for role in ROLES], layered=False)
+
+
+def banners(ctx) -> None:
+    """Banner im Wappen der Spieler (blau, goldene Raute und goldener Rand) als kleine Bauteile: Farbe und Muster kann ein Script nicht setzen."""
+    blue, gold = 4, 11
+    data = {"id": "Banner", "Base": blue, "Type": 0, "Patterns": [{"Color": gold, "Pattern": "mr"}, {"Color": blue, "Pattern": "mc"}, {"Color": gold, "Pattern": "bo"}]}
+    for kind, name, state, turns in (("wall", "minecraft:wall_banner", "facing_direction", range(2, 6)), ("pole", "minecraft:standing_banner", "ground_sign_direction", range(16))):
+        for turn in turns:
+            file = ctx.bp / f"structures/kaw/war/banner_{kind}_{turn}.mcstructure"
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.unlink(missing_ok=True)
+            Structure(np.zeros((1, 1, 1), np.int32), [(name, ((state, turn),))], block_entities={(0, 0, 0): data}).write(file)
+
+
 def run(ctx):
     values = attack(ctx)
-    ctx.write("bp", "scripts/data/war.js", "// Erzeugt von tools/kaw/war.py: was eine Waffe einem Kämpfer an Angriff gibt.\n"
-              f"export const ATTACK = {json.dumps(values, separators=(',', ':'))};\n")
-    ctx.report(f"{len(values)} Waffen")
+    emblems, coats = heraldry.Emblems(ctx), heraldry.coats(ctx)
+    shields(ctx, emblems, coats)
+    signs = glyphs(ctx, emblems, coats)
+    surgeon(ctx)
+    tabards(ctx)
+    ranks(ctx)
+    controllers(ctx)
+    looks(ctx, SOLDIERS)
+    realm_looks(ctx)
+    banners(ctx)
+    ctx.write("bp", "scripts/data/war.js", "// Erzeugt von tools/kaw/war.py: was eine Waffe einem Kämpfer an Angriff gibt; die Zeichen der Wappen (rp/font/glyph_E7.png).\n"
+              f"export const ATTACK = {json.dumps(values, separators=(',', ':'))};\n"
+              f"export const ARMS = {json.dumps(signs, separators=(',', ':'), ensure_ascii=False)};\n")
+    ctx.report(f"{len(values)} Waffen, {len(coats)} Wappen, {len(SOLDIERS)} Arten von Soldaten")

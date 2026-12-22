@@ -1,6 +1,7 @@
 {
-  "recruitment_table": { "minecraft:block": { "components": { "kingdomsatwar:recruitment_table": {} } } },
-  "mercenary_board": { "minecraft:block": { "components": { "kingdomsatwar:mercenary_board": {}, "kingdomsatwar:war_board": {}, "minecraft:tick": { "interval_range": [90, 130], "looping": true } } } },
-  "tent": { "minecraft:block": { "components": { "kingdomsatwar:tent": {}, "minecraft:tick": { "interval_range": [40, 80], "looping": true } } } },
-  "field_kitchen": { "minecraft:block": { "components": { "kingdomsatwar:field_kitchen": {}, "minecraft:tick": { "interval_range": [8, 16], "looping": true } } } }
+  "recruitment_table": {"minecraft:block": {"components": {"kingdomsatwar:recruitment_table": {}}}},
+  "mercenary_board": {"minecraft:block": {"components": {"kingdomsatwar:mercenary_board": {}, "kingdomsatwar:war_board": {}, "minecraft:tick": {"interval_range": [90, 130], "looping": true}}}},
+  "tent": {"minecraft:block": {"components": {"kingdomsatwar:tent": {}, "minecraft:tick": {"interval_range": [40, 80], "looping": true}}}},
+  "field_kitchen": {"minecraft:block": {"components": {"kingdomsatwar:field_kitchen": {}, "minecraft:tick": {"interval_range": [8, 16], "looping": true}}}},
+  "border_stone": {"minecraft:block": {"components": {"kingdomsatwar:border_stone": {}}}}
 }

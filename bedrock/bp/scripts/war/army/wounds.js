@@ -8,12 +8,12 @@ import { chance, dist } from "../../core/vec.js";
 import { everyFighter, fighterOf, setShare, share } from "../fighter.js";
 import { allied, alliedEntities, kindOf, sideOf } from "../sides.js";
 import { grudge, setTarget } from "./brain.js";
-import { cheer, dress, keep, levelOf, nameOf, report } from "./men.js";
+import { cheer, keep, levelOf, nameOf, report } from "./men.js";
 import { isWomanName } from "./names.js";
 import { strike } from "./roster.js";
-import { raise } from "./fight.js";
+import { raise } from "../fight.js";
 import { HUNGRY_DAMAGE } from "./types.js";
-import { BOSS, LEGEND, LEGEND_RANGE, MAX_LEVEL, PER_DAMAGE, SECOND_WIND, SHARE, SHARE_RANGE, killXp, levelFor, minLevel, total } from "./veterancy.js";
+import { LEGEND, MAX_LEVEL, PER_DAMAGE, SECOND_WIND, SHARE, SHARE_RANGE, killXp, levelFor, minLevel, total } from "./veterancy.js";
 
 // ------------------------------------------------------------------------------------------------ Treffer
 // Verbündete verletzen einander nicht – auch der Herr trifft seine Leute nicht aus Versehen; wer hungert, schlägt schwächer zu
@@ -31,6 +31,7 @@ export function guard(f, hit) {
 export function blocked(f) {
   sound(f.entity.dimension, "item.shield.block", f.entity.location, { volume: 1, pitch: 0.8 + Math.random() * 0.4 });
 }
+const alarms = new Map();
 export function hurt(f, hit) {
   const { entity, me, type } = f, foe = hit.attacker;
   voice(f, "hurt");
@@ -39,7 +40,10 @@ export function hurt(f, hit) {
   if (!foe?.isValid || foe.id === f.id || alliedEntities(foe, entity)) return;
   if (f.side.lord) grudge(f.side.lord, foe, 300);
   if (!f.target || foe.id !== f.target.id && chance(0.35) && f.ordered !== f.target.id) setTarget(f, foe);
-  // die Kameraden daneben stehen ihm bei
+  // die Kameraden daneben stehen ihm bei (zu demselben Angreifer höchstens zweimal in der Sekunde gerufen)
+  if ((alarms.get(foe.id) ?? -100) > hit.now - 10) return;
+  if (alarms.size > 100) alarms.clear();
+  alarms.set(foe.id, hit.now);
   for (const mate of everyFighter()) {
     if (!mate.me || mate === f || mate.target || !mate.entity.isValid || !allied(f.side, mate.side) || dist(mate.entity.location, entity.location) > 16) continue;
     setTarget(mate, foe);
@@ -47,7 +51,7 @@ export function hurt(f, hit) {
 }
 /** Eigene Stimmen: Soldaten grunzen und stöhnen, Soldatinnen haben die Frauenstimme; gesprochen wird nicht. */
 function voice(f, what) {
-  const id = isWomanName(f.me.name) ? `entity.human.${what}_female` : `entity.soldier.${what}`;
+  const id = isWomanName(f.me.name) ? `entity.human_female.${what}` : `entity.soldier.${what}`;
   sound(f.entity.dimension, `kingdomsatwar:${id}`, f.entity.location, { pitch: 0.92 + (f.me.name.length * 37 % 16) / 100 });
 }
 function secondWind(f) {
@@ -85,7 +89,7 @@ function worthy(f, target) {
 export function award(f, amount) {
   const { me } = f;
   if (!(amount > 0) || !me || me.x >= total(MAX_LEVEL)) return;
-  if (me.r < 4 && [...everyFighter()].some(l => l.me?.r === 4 && l !== f && l.entity.isValid && allied(f.side, l.side) && dist(l.entity.location, f.entity.location) <= LEGEND_RANGE)) amount *= LEGEND;
+  if (me.r < 4 && f.taught > system.currentTick) amount *= LEGEND;         // eine Legende steht dabei (brain.js)
   f.learned = (f.learned ?? 0) + amount;
   const whole = Math.floor(f.learned);
   if (whole <= 0) return;
@@ -124,4 +128,3 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   const lord = f.side.lord && world.getEntity(f.side.lord);
   if (lord) emit("soldier_kill", { player: lord, entity: f.entity, victim: deadEntity });
 });
-export { BOSS, dress };

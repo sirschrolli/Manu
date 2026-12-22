@@ -1,0 +1,219 @@
+// Heerhaufen: Liegt ein Spieler mit einem Reich im Krieg, schickt es alle paar Tage Krieger gegen seine Siedlung – aber nur, wenn er selbst dort ist. Sie
+// sammeln sich auf der Seite, auf der ihre Burg liegt, stoßen ins Horn und ziehen zum Stadtbanner. Sind sie geschlagen, liegt ihre Kriegskasse im Lager; bewacht
+// das Banner niemand mehr, plündern sie es und ziehen ab. Jeder Heerhaufen eines Reichs ist größer als der vorige; große kommen in Wellen (Handys!).
+import { ItemStack, world } from "@minecraft/server";
+import { emit } from "../../core/bus.js";
+import { alive } from "../../core/combat.js";
+import { gameTime } from "../../core/clock.js";
+import { everyone } from "../../core/everyone.js";
+import { sound, soundTo } from "../../core/fx.js";
+import { book } from "../../core/store.js";
+import { join, t, tell, title } from "../../core/text.js";
+import { every } from "../../core/time.js";
+import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
+import { everyFighter, fighterOf, roomFor } from "../fighter.js";
+import { enemies } from "./lords.js";
+import { has, raidFactor, realmOf, shortName } from "./realms.js";
+import { atWar, isConquered, wars } from "./state.js";
+import { falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
+
+const DAY = 24000, INTERVAL = 4 * DAY, PRESENT = 96, MUSTER = 44, PLUNDER = 10, DEFEND = 18, QUIET = 300, GIVE_UP = 14400, RETREAT = 1000, SIGHT = 160;
+export const MAX_BAND = 14, WAVE = 9;
+/** feuds: { "Reich|Spieler": { last, count } }, raids: [{ id, realm, player, town, banner, muster, started, number, total, dead, waiting: [Rollen], quiet, home }] */
+const store = book("kaw:raids", () => ({ feuds: {}, raids: [], next: 1 }));
+export const raids = () => store.data.raids;
+export const raidOn = town => raids().find(raid => raid.town === town.id);
+
+/** Wer mitzieht: immer ein Hauptmann; dazu Fußknechte und Schützen, ab dem zweiten Mal auch Ritter. */
+export function band(realm, number, tier, roll = () => Math.floor(Math.random() * 100)) {
+  const bonus = ({ keep: -2, castle: -1 }[realm.seat] ?? 0) + (has(realm, "host") ? 3 : 0), most = MAX_BAND + (has(realm, "host") ? 3 : 0), cavalry = has(realm, "cavalry");
+  const n = Math.max(5, Math.min(most, 5 + number + tier + bonus)), knights = cavalry ? 24 : 12, archers = has(realm, "marksmen") ? 28 : has(realm, "poor_aim") ? 10 : 18, out = ["captain"];
+  while (out.length < n) {
+    const r = roll();
+    out.push((number >= 2 || cavalry) && r < knights ? "knight" : r < knights + archers ? "archer" : r < knights + archers + 14 ? "crossbowman" : "footman");
+  }
+  return out;
+}
+/** Fester, trockener Boden in dieser Spalte – oder nichts. */
+function ground(dimension, x, z) {
+  try {
+    const top = dimension.getTopmostBlock({ x, z });
+    if (!top || top.isLiquid) return undefined;
+    let block = top;
+    for (let i = 0; i < 12 && block && /leaves|log|grass$|fern|flower|bush|snow_layer|mushroom/.test(block.typeId) && !/grass_block/.test(block.typeId); i++) block = block.below();
+    return block && !block.isLiquid && !block.isAir ? { x: block.location.x + 0.5, y: block.location.y + 1, z: block.location.z + 0.5 } : undefined;
+  } catch {
+    return undefined;                                                     // nicht geladen
+  }
+}
+/** Der Sammelplatz: auf der Seite, auf der die Burg liegt. */
+export function musterPoint(dimension, realm, [bx, , bz]) {
+  const base = Math.atan2(realm.z - bz, realm.x - bx);
+  for (const off of [0, 0.35, -0.35, 0.7, -0.7, 1.2, -1.2, 1.8, -1.8, Math.PI]) {
+    for (const far of [MUSTER, MUSTER * 0.75, MUSTER * 1.2]) {
+      const at = ground(dimension, Math.round(bx + Math.cos(base + off) * far), Math.round(bz + Math.sin(base + off) * far));
+      if (at) return at;
+    }
+  }
+  return undefined;
+}
+
+/** Ein Heerhaufen zieht los. `town`: { id, banner, dim, name } */
+export function march(realm, player, town, { roles } = {}) {
+  const dimension = world.getDimension(town.dim), at = musterPoint(dimension, realm, town.banner);
+  if (!at) return undefined;
+  const id = `${realm.id}|${player.id}`, feud = (store.data.feuds[id] ??= { last: 0, count: 0 });
+  feud.count++;
+  feud.last = gameTime();
+  const list = roles ?? band(realm, feud.count, townTier(town) ?? 0);
+  const raid = { id: `raid${store.data.next++}`, realm: realm.id, player: player.id, town: town.id, name: town.name, dim: town.dim, banner: town.banner, muster: [Math.floor(at.x), Math.floor(at.y), Math.floor(at.z)], started: gameTime(), number: feud.count,
+    total: list.length, dead: 0, waiting: list, quiet: 0 };
+  raids().push(raid);
+  wave(raid);
+  store.touch();
+  announce(raid, realm);
+  dragonsDefend(dimension, player.id, { x: town.banner[0], y: town.banner[1], z: town.banner[2] }, GIVE_UP);
+  return raid;
+}
+/** Schickt so viele los, wie die Gegend verträgt; die anderen kommen nach, sobald Platz ist. */
+function wave(raid) {
+  const dimension = world.getDimension(raid.dim), realm = realmOf(raid.realm), [x, y, z] = raid.muster;
+  if (!dimension.isChunkLoaded({ x, y, z })) return;
+  const n = Math.min(raid.waiting.length, WAVE, roomFor(dimension, { x, y, z }));
+  for (let i = 0; i < n; i++) {
+    const spot = ground(dimension, x + Math.floor(Math.random() * 7) - 3, z + Math.floor(Math.random() * 7) - 3) ?? { x: x + 0.5, y, z: z + 0.5 }, yaw = Math.atan2(spot.x - raid.banner[0], raid.banner[2] - spot.z) * 180 / Math.PI;
+    muster(dimension, raid.waiting.shift(), realm, spot, { raid: raid.id, goal: raid.banner }, yaw);
+  }
+  if (n) store.touch();
+}
+function announce(raid, realm) {
+  const [x, y, z] = raid.muster, [bx, , bz] = raid.banner;
+  for (const player of everyone()) {
+    if (player.id !== raid.player && (player.dimension.id !== raid.dim || Math.hypot(player.location.x - bx, player.location.z - bz) > SIGHT)) continue;
+    title(player, ["§4§l", t("raid.kingdomsatwar.title")], ["§6", t("raid.kingdomsatwar.subtitle", shortName(realm), raid.total)], { stay: 60 });
+    tell(player, "§c", t("raid.kingdomsatwar.start", shortName(realm), raid.name, raid.total));
+    tell(player, "§e", t("raid.kingdomsatwar.hint"));
+    soundTo(player, "event.raid.horn", { at: { x, y, z }, volume: 12, pitch: 0.9 });
+  }
+  emit("raid", { phase: "start", players: everyone().filter(p => p.id === raid.player) });
+}
+
+const present = raid => warriorsOf(raid.realm, f => f.w.raid === raid.id && !f.yields);
+const near = raid => everyone().filter(p => p.dimension.id === raid.dim && Math.hypot(p.location.x - raid.banner[0], p.location.z - raid.banner[2]) < SIGHT);
+const say = (raid, ...parts) => near(raid).forEach(p => tell(p, ...parts));
+falls.push(f => {
+  const raid = f.w.raid && raids().find(r => r.id === f.w.raid);
+  if (!raid) return;
+  raid.dead++;
+  store.touch();
+});
+/** Verteidigt jemand das Banner: der Spieler, seine Leute? */
+function defended(raid) {
+  const [x, y, z] = raid.banner, close = p => Math.hypot(p.x - x, p.y - y, p.z - z) < DEFEND;
+  return everyone().some(p => p.dimension.id === raid.dim && alive(p) && p.getGameMode() !== "Spectator" && close(p.location) && atWar(raid.realm, p.id))
+    || [...everyFighter()].some(f => f.me && f.side.lord && f.entity.isValid && f.entity.dimension.id === raid.dim && close(f.entity.location) && atWar(raid.realm, f.side.lord));
+}
+function bar(raid, left) {
+  const realm = realmOf(raid.realm), part = raid.total ? left / raid.total : 0, n = Math.round(part * 12);
+  for (const player of near(raid)) {
+    emit("hud_line", { player, source: raid.id, order: 5, content: [realm.sign, " §c", t(raid.home ? "raid.kingdomsatwar.bar.retreat" : "raid.kingdomsatwar.bar", shortName(realm), left, raid.total), " ", join("§4", "▌".repeat(n), "§8", "▌".repeat(12 - n))] });
+  }
+}
+function end(raid, how) {
+  store.data.raids = raids().filter(r => r !== raid);
+  store.touch();
+  for (const player of everyone()) emit("hud_line", { player, source: raid.id });
+  emit("raid", { phase: "end", won: how === "won", players: near(raid) });
+}
+function victory(raid, town) {
+  const silver = 2 + raid.number * 2, goods = [["kingdomsatwar:silver_coin", Math.min(64, silver)], ["minecraft:iron_ingot", 2 + raid.number], ["minecraft:arrow", 8 + 4 * raid.number]], [x, y, z] = raid.banner;
+  const left = town ? townStore(town, goods, { x, y, z }) ?? goods : goods, dimension = world.getDimension(raid.dim);
+  for (const [id, n] of left) dimension.spawnItem(new ItemStack(id, n), { x: x + 0.5, y: y + 1, z: z + 0.5 });
+  say(raid, "§a", t("raid.kingdomsatwar.victory", shortName(realmOf(raid.realm)), silver));
+  for (const player of near(raid)) emit("feat", { player, id: "war/warband" });
+  sound(dimension, "ui.toast.challenge_complete", { x, y, z });
+  end(raid, "won");
+}
+function retreat(raid) {
+  raid.home = gameTime();
+  raid.waiting = [];
+  store.touch();
+  for (const f of present(raid)) {
+    f.w.goal = raid.muster;
+    f.target = undefined;
+    keep(f);
+  }
+  say(raid, "§6", t("raid.kingdomsatwar.retreat", shortName(realmOf(raid.realm))));
+}
+
+every(20, () => {
+  if (!raids().length) return;
+  const now = gameTime();
+  for (const raid of [...raids()]) {
+    const realm = realmOf(raid.realm), town = allTowns().find(one => one.id === raid.town), here = present(raid), left = raid.total - raid.dead, [x, y, z] = raid.banner, awake = world.getDimension(raid.dim).isChunkLoaded({ x, y, z });
+    if (!realm) {
+      end(raid);
+      continue;
+    }
+    if (left <= 0) {
+      victory(raid, town);
+      continue;
+    }
+    if (!awake) {
+      if (now - raid.started > GIVE_UP) end(raid);                        // niemand mehr da: Der Haufen zieht weiter
+      continue;
+    }
+    bar(raid, left);
+    if (!raid.home) {
+      if (raid.waiting.length && here.length < Math.max(3, WAVE / 2)) wave(raid);
+      if (now - raid.started > GIVE_UP || town && !town.up) retreat(raid);
+      else if (here.some(f => Math.hypot(f.entity.location.x - x, f.entity.location.z - z) < PLUNDER) && !defended(raid)) {
+        raid.quiet += 20;
+        if (raid.quiet >= QUIET) {
+          const taken = town ? townPlunder(town, 0.3) : 0;
+          say(raid, "§4", t("raid.kingdomsatwar.plunder", shortName(realm), raid.name, taken));
+          sound(world.getDimension(raid.dim), "entity.pillager.celebrate", { x, y, z }, { volume: 2, pitch: 0.8 });
+          retreat(raid);
+        }
+      } else raid.quiet = 0;
+      if (town) emit("town_alarm", { town });
+      continue;
+    }
+    // Abzug: Wer am Sammelplatz ist (oder wenn die Zeit um ist), verschwindet
+    const over = now - raid.home > RETREAT;
+    for (const f of here) {
+      const p = f.entity.location;
+      if (!over && Math.hypot(p.x - raid.muster[0], p.z - raid.muster[2]) > 6) continue;
+      raid.dead++;
+      vanish(f);
+    }
+    if (over || raid.dead >= raid.total) {
+      say(raid, "§7", t("raid.kingdomsatwar.gone", shortName(realm)));
+      end(raid);
+    }
+  }
+}, "Heerhaufen");
+
+// Ist es Zeit? Für jeden, der in seiner Siedlung ist und mit einem Reich im Krieg liegt
+every(100, () => {
+  for (const player of everyone()) {
+    const town = ownTownOf(player.id);
+    if (!town?.up || town.dim !== "minecraft:overworld" || player.dimension.id !== town.dim || raidOn(town) || Math.hypot(player.location.x - town.banner[0], player.location.z - town.banner[2]) > PRESENT) continue;
+    const now = gameTime();
+    let due;
+    for (const id of wars(player.id)) {
+      const realm = realmOf(id);
+      if (!realm || isConquered(id)) continue;
+      const feud = (store.data.feuds[`${id}|${player.id}`] ??= { last: now, count: 0 });      // der erste kommt frühestens nach einer vollen Frist
+      if (now - feud.last >= INTERVAL * raidFactor(realm) && (!due || feud.last < due.last)) due = { realm, last: feud.last };
+    }
+    if (due && march(due.realm, player, town)) return;
+  }
+}, "Fehden");
+
+// Die eigenen Drachen kämpfen gegen Krieger eines Reichs im Krieg und gegen das Heer eines Feindes
+dragonFoes((owner, entity) => {
+  const f = fighterOf(entity);
+  if (!f) return false;
+  return f.w ? !f.w.lord && atWar(f.w.r, owner) : !!f.side.lord && enemies(owner, f.side.lord);
+});
