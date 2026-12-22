@@ -64,9 +64,13 @@ def main():
                 print(f"{step:12s} (gibt es noch nicht)")
             continue
         start = time.time()
+        ctx.step = step
         module.run(ctx)
         print(f"{step:12s} {time.time() - start:6.1f} s  {ctx.take_report()}")
+    ctx.step = "Abschluss"
     ctx.finish()
+    if ctx.amended:
+        print("ergänzt:", ", ".join(f"{first or '?'} durch {later}: {n}" for (first, later), n in ctx.amended.most_common()))
     print("fertig:", ctx.summary())
     if a.packen:
         ctx.pack(a.packen)

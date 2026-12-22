@@ -8,6 +8,7 @@ import shutil
 import tarfile
 import tempfile
 import zipfile
+from collections import Counter
 from collections.abc import Mapping
 from functools import cached_property
 from pathlib import Path
@@ -77,6 +78,8 @@ class Context:
         self.lang = {"de_DE": {}, "en_US": {}}
         self.warnings, self._report = [], []
         self.from_base = set()
+        # Welcher Schritt eine Datei schrieb, und wie oft ein späterer sie ergänzte: (erster, späterer) -> Anzahl
+        self.step, self._author, self.amended = "", {}, Counter()
 
     # ---------------------------------------------------------------- Auf einem fertigen Paket weiterbauen
     def start_from(self, base: Path) -> None:
@@ -184,20 +187,24 @@ class Context:
 
     # ---------------------------------------------------------------- Ziel
     def write(self, pack: str, path: str, value) -> None:
-        """Schreibt JSON (oder Text) nach bp/… oder rp/…; zweimal dieselbe Datei ist ein Fehler im Umwandler."""
+        """Schreibt JSON (oder Text) nach bp/… oder rp/…. Ein späterer Schritt darf ergänzen, was ein früherer schrieb (er liest es, ändert es und
+        schreibt es neu); schreibt derselbe Schritt eine Datei zweimal, ist das ein Fehler im Umwandler."""
         file = (self.bp if pack == "bp" else self.rp) / path
         self._make_room(file)
         if file.exists():
-            raise FileExistsError(f"{pack}/{path} wird zweimal geschrieben")
+            first = self._author.get(file)
+            if first == self.step:
+                raise FileExistsError(f"{pack}/{path} wird zweimal geschrieben")
+            self.amended[first, self.step] += 1
+            file.unlink()
+        self._author[file] = self.step
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     def rewrite(self, pack: str, path: str, value) -> None:
-        """Ändert, was ein früherer Schritt (oder das Grundpaket) schon geschrieben hat."""
+        """Wie `write`, aber auch der eigene Schritt darf seine Datei noch einmal schreiben."""
         file = (self.bp if pack == "bp" else self.rp) / path
-        if file.exists():
-            file.unlink()
-            self.from_base.discard(file)
+        self._author.pop(file, None)
         self.write(pack, path, value)
 
     def copy_texture(self, java: str, bedrock: str) -> str | None:
