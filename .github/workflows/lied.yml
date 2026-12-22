@@ -76,11 +76,20 @@ jobs:
           date; (time ./build/ace-synth --models $M --request /tmp/lied/lied0.json) 2>&1 | tail -60 \
             || (time ./build/ace-synth --embedding $M/Qwen3-Embedding-0.6B-Q8_0.gguf --dit $M/acestep-v15-${{ matrix.job.dit }}-Q8_0.gguf --vae $M/vae-BF16.gguf --wav --request /tmp/lied/lied0.json) 2>&1 | tail -60
           date; ls -la /tmp/lied; rm -rf models
+          F=$(find /tmp/lied -name '*.wav' -o -name '*.mp3' | sort | head -1); echo "Lied: $F"
+          ffmpeg -y -loglevel error -i "$F" -ar 48000 -ac 2 -c:a pcm_s16le /tmp/lied_mix.wav
+          mkdir -p roh; ffmpeg -y -loglevel error -i /tmp/lied_mix.wav -c:a flac roh/lied_${{ matrix.job.id }}.flac
+          ffmpeg -y -loglevel error -i /tmp/lied_mix.wav -c:a libmp3lame -b:a 192k roh/lied_${{ matrix.job.id }}.mp3
+          cp /tmp/lied/lied0.json roh/anfrage_${{ matrix.job.id }}.json
+      - name: Rohfassung sichern
+        uses: actions/upload-artifact@v7
+        with:
+          name: roh-${{ matrix.job.id }}
+          path: roh
+          retention-days: 14
       - name: Messen
         run: |
           set -eo pipefail
-          F=$(ls /tmp/lied/*.wav /tmp/lied/*.mp3 2>/dev/null | head -1); echo "$F"
-          ffmpeg -y -loglevel error -i "$F" -ar 48000 -ac 2 -c:a pcm_s16le /tmp/lied_mix.wav
           python -m venv /tmp/mess
           /tmp/mess/bin/pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
           /tmp/mess/bin/pip install -q faster-whisper demucs librosa soundfile pyloudnorm audiobox_aesthetics torchcodec 2>&1 | tail -2 || true

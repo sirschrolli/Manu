@@ -16,8 +16,7 @@
     { "id": "de05", "sprache": "de", "stimme": "barde", "dit": "xl-turbo", "seed": 1202 },
     { "id": "de06", "sprache": "de", "stimme": "chor", "dit": "xl-turbo", "seed": 1301 },
     { "id": "de07", "sprache": "de", "stimme": "chor", "dit": "xl-turbo", "seed": 1302 },
-    { "id": "de08", "sprache": "de", "stimme": "saengerin", "dit": "xl-sft", "seed": 1104 },
-    { "id": "en01", "sprache": "en", "stimme": "saengerin", "dit": "xl-turbo", "seed": 2101 },
-    { "id": "en02", "sprache": "en", "stimme": "chor", "dit": "xl-turbo", "seed": 2301 }
+    { "id": "de09", "sprache": "de", "stimme": "saengerin", "dit": "xl-turbo", "seed": 1105 },
+    { "id": "en01", "sprache": "en", "stimme": "saengerin", "dit": "xl-turbo", "seed": 2101 }
   ]
 }
