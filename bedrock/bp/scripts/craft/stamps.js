@@ -33,7 +33,7 @@ export function redeem(stack) {
 }
 
 world.afterEvents.playerInventoryItemChange.subscribe(({ player, itemStack, slot }) => {
-  if (!itemStack) return;
+  if (!itemStack || !player.isValid) return;
   try {
     const place = player.getComponent("minecraft:inventory").container.getSlot(slot);
     if (!place.hasItem() || place.typeId !== itemStack.typeId) return;

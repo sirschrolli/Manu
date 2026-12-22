@@ -25,7 +25,7 @@ loreLines("Rune", 20, stack => {
 });
 
 /** So viele Stufen kostet es (Runenkunde macht es billiger). */
-export const runeCost = player => Math.max(MIN_COST, COST - Math.round(stat(player, "rune_levels")));
+export const runeCost = player => Math.max(MIN_COST, COST - Math.round(stat(player, "rune_lore")));
 export const fits = (stack, id) => (RUNES[id].kind === "weapon" ? isWeapon(stack) : isArmor(stack));
 
 export function inscribe(stack, id) {

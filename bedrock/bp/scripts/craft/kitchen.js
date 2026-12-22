@@ -3,7 +3,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { DISHES } from "../data/recipes_kitchen.js";
 import { G } from "../data/craft_glyphs.js";
-import { emit } from "../core/bus.js";
+import { answer, emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
 import { stat } from "../core/stats.js";
@@ -35,6 +35,7 @@ export function learn(id) {
   learned.touch();
   return true;
 }
+answer("meter", ({ id }) => (id === "recipes" ? DISHES.filter(d => knows(d.id)).length : undefined));      // die ganze Welt kennt sie gemeinsam
 /** Nur für Proben. */
 export const forgetRecipes = () => ((learned.data.known = []), learned.touch());
 
@@ -145,7 +146,7 @@ every(10, () => {
 
 // ------------------------------------------------------------------------------------------- Kochen
 /** Wie viel gnädiger die Spiele durch Kochkunst werden. */
-const ease = player => 1 + stat(player, "cooking");
+const ease = player => 1 + stat(player, "cooking_leeway");
 
 export async function cook(player, block, d, choice = []) {
   const at = block.location, dimension = block.dimension;

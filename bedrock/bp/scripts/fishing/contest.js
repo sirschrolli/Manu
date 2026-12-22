@@ -1,7 +1,7 @@
 // Der Angelwettbewerb: am siebten Tag jeder Jahreszeit (acht Tage lang), vom Morgen bis zum Sonnenuntergang, in jedem Dorf mit einem Fischer. Wer am
 // Wasser des Dorfs den größten Fisch fängt, gewinnt den goldenen Pokal; der Fischer und zwei Nachbarn angeln mit. Regeln: Java fishing/FishingContest.
 import { ItemStack, world } from "@minecraft/server";
-import { on, emit } from "../core/bus.js";
+import { ask, emit, on } from "../core/bus.js";
 import { give as coins, hand } from "../core/coins.js";
 import { playing } from "../craft/play.js";
 import { biomeOf, cold, desert, badlands, jungle, savanna, swamp } from "../craft/biomes.js";
@@ -64,8 +64,8 @@ export function openContest(dimension, at, fisher, near = []) {
       }),
     };
   });
-  const contest = { x: Math.round(at.x), y: Math.round(at.y), z: Math.round(at.z), name: "", rivals, anglers: {}, leader: "" };
-  emit("village_name", { dimension, at, found: name => (contest.name = String(name)) });          // die Siedlung kennt den Namen
+  const name = String(ask("village_name", { dimension, at }, ""));                                  // die Siedlung kennt ihn
+  const contest = { x: Math.round(at.x), y: Math.round(at.y), z: Math.round(at.z), name, rivals, anglers: {}, leader: "" };
   state.data.contests.push(contest);
   state.touch();
   return contest;

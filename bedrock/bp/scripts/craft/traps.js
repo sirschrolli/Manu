@@ -4,6 +4,7 @@ import { ItemStack, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
+import { thundering } from "../core/sky.js";
 import { actionbar, t } from "../core/text.js";
 import { randInt } from "../core/vec.js";
 import { badlands, biomeOf, desert, savanna, snowy, taiga } from "./biomes.js";
@@ -46,7 +47,7 @@ function torches(dimension, at) {
 }
 const dark = () => {
   const time = world.getTimeOfDay();
-  return time > 13000 && time < 23000;
+  return (time > 13000 && time < 23000) || thundering();
 };
 export const lucky = (random = Math.random) => random() < 1 / (dark() ? 5 : 10);
 

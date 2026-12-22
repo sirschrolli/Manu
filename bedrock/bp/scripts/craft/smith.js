@@ -91,7 +91,7 @@ async function forge(player, block) {
   const at = block.location, dimension = block.dimension, top = { x: at.x + 0.5, y: at.y + 1.05, z: at.z + 0.5 };
   sound(dimension, "smithing_table.use", top, { volume: 0.7, pitch: 0.9 });
   const hits = await play(player, rhythm({
-    ease: 1 + stat(player, "smithing"),
+    ease: 1 + stat(player, "smith_zone"),
     holds: () => mainhand(player)?.typeId === id,                      // wer das Stück aus der Hand gibt, bricht ab
     struck(hit) {
       sound(dimension, "random.anvil_use", top, { volume: hit ? 0.6 : 0.35, pitch: [0.7, 1.05, 1.35][hit] });

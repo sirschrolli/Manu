@@ -7,6 +7,7 @@ import { alive } from "../core/combat.js";
 import { luck as heroLuck } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
+import { raining, thundering } from "../core/sky.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, report, soon } from "../core/time.js";
@@ -142,7 +143,7 @@ function settle(cast, medium, y, deep = false) {
 /** Wie lange es dauert, bis der nächste Fisch kommt. */
 function wait(cast) {
   const { player, dimension } = cast, rod = rodOf(player), spot = spotOf(dimension, cast.at, cast.medium, cast.deep), bait = baitSlot(player);
-  const lure = vanilla(rod?.stack, "lure"), own = rodPower(cast.rod, placeOf(cast, spot)), rain = raining(dimension, spot);
+  const lure = vanilla(rod?.stack, "lure"), own = rodPower(cast.rod, placeOf(cast, spot)), rain = wetAt(cast);
   const short = haste(bait ? BAITS[bait.typeId].haste : 0, own.haste, 0.06 * lure, clamp(stat(player, "fishing_haste"), 0, 0.75));
   let ticks = Math.max(20, (randInt(100, 600) - 100 * lure) * (1 - short));
   if (cast.medium === "W" && !cast.deep) ticks *= (rain ? 0.8 : 1) * (spot.sky ? 1 : 1.5);
@@ -154,7 +155,8 @@ const dayTime = () => {
   return time < 12700 || time > 23200;
 };
 const placeOf = (cast, spot) => ({ medium: cast.medium, dark: cast.medium === "V" || (cast.medium === "W" && (!dayTime() || !spot.sky)), end: spot.realm === "end" || cast.medium === "V", sea: cast.medium === "W" && (cast.deep || spot.realm === "urmeer") });
-const raining = (dimension, spot) => spot.realm === "overworld" && spot.sky && !!dimension.getWeather && dimension.getWeather() !== "Clear";
+/** Regnet es auf den Schwimmer? */
+const wetAt = cast => cast.medium === "W" && !cast.deep && raining({ dimension: cast.dimension, location: cast.at });
 
 const SPLASH = { W: ["minecraft:water_splash_particle_manual", "entity.generic.splash"], L: ["minecraft:lava_particle", "bucket.empty_lava"], V: ["minecraft:endrod", "chime.amethyst_block"] };
 function splash(cast, count) {
@@ -218,8 +220,8 @@ function line(cast) {
 
 // ------------------------------------------------------------------------------------------- der Drill
 async function fight(cast) {
-  const { player, dimension, spot, medium } = cast, rod = rodOf(player), power = rodPower(cast.rod, placeOf(cast, spot)), bait = baitSlot(player), rain = raining(dimension, spot);
-  const luck = Math.max(0, vanilla(rod?.stack, "luck_of_the_sea") + Math.round(heroLuck(player) + stat(player, "luck") + stat(player, "fishing_luck")) + power.luck);
+  const { player, dimension, spot, medium } = cast, rod = rodOf(player), power = rodPower(cast.rod, placeOf(cast, spot)), bait = baitSlot(player), rain = wetAt(cast);
+  const luck = Math.max(0, vanilla(rod?.stack, "luck_of_the_sea") + Math.round(heroLuck(player) + stat(player, "fishing_luck")) + power.luck);
   cast.state = "fight";
   cast.hook.setProperty("kingdomsatwar:state", 3);
   // Kram: nur im Wasser, rund jeder zehnte Fang – mit Glück und Köder seltener
@@ -227,7 +229,7 @@ async function fight(cast) {
     land({ cast, junk: true, luck });
     return reelIn(cast, true);
   }
-  const sky = { day: dayTime(), fixed: spot.realm !== "overworld", rain, thunder: rain && dimension.getWeather() === "Thunder" };
+  const sky = { day: dayTime(), fixed: spot.realm !== "overworld", rain, thunder: rain && thundering() };
   const fish = next.species ?? pickFish(spot, sky, luck, bait?.typeId);
   next.species = undefined;
   if (!fish) {

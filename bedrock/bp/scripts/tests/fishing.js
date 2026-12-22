@@ -1,5 +1,6 @@
 // Angeln: Artenliste, Gewichte, Drill – und einmal ganz: auswerfen, warten, Biss, drillen, Fang im Beutel, Buch, essen, Wettbewerb. Dazu Lava und Leere.
 import { ItemStack, world } from "@minecraft/server";
+import { ask, on } from "../core/bus.js";
 import { answers, probe } from "./lib/probe.js";
 import { bot } from "./lib/bot.js";
 import { playing } from "../craft/play.js";
@@ -37,7 +38,8 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.runCommand("fill 3 117 -5 13 119 5 stone");
   dimension.runCommand("fill 4 118 -4 12 119 4 water");
   dimension.runCommand("fill 3 116 -5 13 116 5 stone");
-  const { me, act } = await player();
+  const { me, act } = await player(), feats = [];
+  on("feat", ({ id }) => feats.push(id));
   const bag = me.getComponent("minecraft:inventory").container;
   bag.setItem(0, new ItemStack("kingdomsatwar:iron_fishing_rod"));
   bag.setItem(1, new ItemStack(BAG));
@@ -124,4 +126,7 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   force(false);
   world.setTimeOfDay(1000);
   answers(me, []);
+  const meter = id => ask("meter", { player: me, id });
+  equal([meter("fish_species"), meter("fish_total"), meter("fish_chapter/rivers"), meter("fish_habitat/fresh"), meter("fish_rarity/legendary")], [2, 2, 2, 2, 0], "Zahlen für die Fortschritte");
+  ok(meter("fish_best") >= 10 && feats.includes("adventure/fishing_contest"), `größter Fang ${meter("fish_best")}, Erfolge ${feats}`);
 }, { seconds: 110 });

@@ -1,6 +1,6 @@
 // Fallenstellen, Lagerfeuer und Sagen.
 import { world } from "@minecraft/server";
-import { on } from "../core/bus.js";
+import { answer, on } from "../core/bus.js";
 import { answers, probe } from "./lib/probe.js";
 import { countOf, give } from "../craft/bag.js";
 import { biomeOf, realmOf } from "../craft/biomes.js";
@@ -13,6 +13,8 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([foxFor("minecraft:snowy_taiga"), foxFor("minecraft:desert"), foxFor("minecraft:taiga", () => 0.05), foxFor("minecraft:forest", () => 0.05)], ["arctic_fox", "desert_fox", "silver_fox", "red_fox"], "Füchse nach Biom");
   equal(loot("field_hare", 2, 10, () => 0), [["minecraft:rabbit", 2], ["minecraft:rabbit_hide", 1], ["minecraft:rabbit_foot", 1]], "Beute");
   equal(realmOf(dimension), "overworld", "Welt");
+  const feats = new Set();
+  on("feat", ({ id }) => feats.add(id));
   ok(/^minecraft:/.test(biomeOf(dimension, at)), `Biom ${biomeOf(dimension, at)}`);
   const nights = Array.from({ length: 3000 }, (_, i) => night("-4294967295", i)).filter(Boolean).length;
   ok(nights > 850 && nights < 1150, `jede dritte Nacht: ${nights} von 3000`);
@@ -69,7 +71,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   const wanderer = camp(dimension, { x: -8, y: 120, z: -8 });
   await wait(25);
   equal([[0, 0], [-1, 2], [-2, 0]].map(([dx, dz]) => dimension.getBlock({ x: -8 + dx, y: 120, z: -8 + dz }).typeId), ["minecraft:campfire", "minecraft:stripped_spruce_log", "minecraft:brown_carpet"], "Feuer, Stämme, Decke");
-  on("find_site", ({ id, found }) => id !== "seal" && found({ x: 600, y: 64, z: -800 }));
+  answer("locate", ({ id, from, dimension: where }) => (from && where === "minecraft:overworld" && /^[a-z_]+$/.test(id) ? { x: 600, y: 64, z: -800, dimension: where } : undefined));
   me.teleport({ x: -6.5, y: 120, z: -9.5 });
   await act("lookAtEntity", wanderer.id);
   await act("interactEntity", wanderer.id);
@@ -82,7 +84,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(legendsOf(me).length, 1, "nur eine Sage je Wanderer");
   answers(me, ["kaw.saga.menu", "place.kingdomsatwar"]);
   await openHub(me);
-  tellSaga(me, "Probe", me.location);
+  await tellSaga(me, "Probe", me.location);
   equal(legendsOf(me).length, 2, "die nächste von einem anderen Ort");
   const target = legendsOf(me)[0];
   Object.assign(target, { x: Math.round(me.location.x) + 5, z: Math.round(me.location.z) });
@@ -91,4 +93,5 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   packUp(wanderer);
   equal(dimension.getBlock({ x: -8, y: 120, z: -8 }).typeId, "minecraft:air", "zusammengepackt");
   world.setTimeOfDay(1000);
+  equal(["adventure/trapper", "adventure/silver_fox", "adventure/campfire_tale", "adventure/legend_true"].filter(id => !feats.has(id)), [], "gemeldete Erfolge");
 }, { seconds: 80 });

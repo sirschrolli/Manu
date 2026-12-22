@@ -17,7 +17,6 @@ import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, s
 import { ask } from "./bus.js";
 import { alive, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
-import { addLuck } from "./effects.js";
 import { belongs } from "./owner.js";
 import { setStats, stat } from "./stats.js";
 import { every, guard, later } from "./time.js";
@@ -129,7 +128,7 @@ world.afterEvents.playerSwingStart.subscribe(guard("Reichweite", ({ player, swin
   found.entity.applyDamage(damage, { cause: Cause.entityAttack, damagingEntity: player });
 }));
 
-// ------------------------------------------------------------------------------------------------ Heilung und Glück
+// ------------------------------------------------------------------------------------------------ Heilung (das Glück rechnet core/effects.js)
 healFactor(target => (isPlayer(target) ? Math.max(0, 1 + stat(target, "heal")) : 1));
 world.beforeEvents.entityHeal.subscribe(guard("Heilung", event => {
   const player = event.healedEntity;
@@ -138,7 +137,6 @@ world.beforeEvents.entityHeal.subscribe(guard("Heilung", event => {
   if (event.healSource.cause === EntityHealCause.SelfHeal) factor *= Math.max(0, 1 + stat(player, "natural_heal"));
   if (factor !== 1) event.healing *= factor;
 }));
-addLuck(player => stat(player, "luck"));
 
 // ------------------------------------------------------------------------------------------------ Umgebung: Werkzeug, Wasser, Boden, Feuer, Licht
 const SPEEDS = [["golden", 12], ["netherite", 9], ["diamond", 8], ["iron", 6], ["copper", 5], ["stone", 4], ["wooden", 2]];
@@ -241,7 +239,7 @@ every(2, () => world.getAllPlayers().forEach(guard("Tritt", climb)), "Tritt");
 /** Was jemand gerade selbst weggeworfen hat, bleibt erst einmal liegen: Gegenstand -> Tick */
 const thrown = new Map();
 world.afterEvents.entityItemDrop.subscribe(guard("Weggeworfen", ({ entity, items }) => {
-  if (isPlayer(entity)) for (const item of items) thrown.set(item.id, system.currentTick + 60);
+  if (isPlayer(entity)) for (const item of items ?? []) thrown.set(item.id, system.currentTick + 60);
 }));
 function pull(player) {
   const radius = stat(player, "magnet") + stat(player, "build");

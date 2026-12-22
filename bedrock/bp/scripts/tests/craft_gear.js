@@ -5,7 +5,7 @@ import { bot } from "./lib/bot.js";
 import { countOf, give } from "../craft/bag.js";
 import { choices, curse, liftPrice } from "../craft/curses.js";
 import { enchant, joined, MAGIC, refused, tableGift, tome } from "../craft/enchant.js";
-import { armorShare, outfit, spellShare, strikeBonus } from "../craft/gear.js";
+import { outfit, outfitStats, spellShare, strikeBonus } from "../craft/gear.js";
 import { windowOf, windowStack } from "../craft/glass.js";
 import { curseOf, forgeOf, isArmor, isWeapon, magicOf, materials, runeOf } from "../craft/pieces.js";
 import { inscribe } from "../craft/runes.js";
@@ -13,6 +13,8 @@ import { gradeOf, setGrade } from "../craft/smith.js";
 import { redeem, stamp } from "../craft/stamps.js";
 import { dishOnCard } from "../craft/kitchen.js";
 import { stat } from "../core/stats.js";
+import { ask, on } from "../core/bus.js";
+import { armorOf } from "../core/attributes.js";
 import { total } from "../core/coins.js";
 
 const lore = stack => JSON.stringify(stack.getRawLore());
@@ -20,8 +22,12 @@ const lore = stack => JSON.stringify(stack.getRawLore());
 probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   // Rechnen
   equal([3, 4, 6, 8, 10].map(gradeOf), [0, 1, 2, 3, 4], "Güte aus Schlägen");
-  equal([armorShare(15, 5), spellShare(0)].map(v => Math.round(v * 1000)), [500, 0], "fünf Rüstungspunkte mehr halbieren, was bei 15 noch durchkommt");
-  const s = id => new ItemStack(id);
+  const s = id => new ItemStack(id), feats = [];
+  on("feat", ({ id }) => feats.push(id.replace(/^\w+\//, "")));
+  equal([spellShare(0), Math.round(spellShare(16) * 1000)], [0, 267], "Schutzzauber wirken 1,15-mal so stark");
+  equal(outfitStats([curse(inscribe(setGrade(s("minecraft:iron_helmet"), 3), "berkano"), "binding"), enchant(inscribe(s("minecraft:iron_boots"), "laguz"), "leaping", 2)], undefined).values,
+    { armor: 4.5, toughness: 2, oxygen: 1, swim: 0.15, jump: 0.8, safe_fall: 2, ench_leaping: 2 }, "was Güte, Fluch, Runen und Verzauberungen geben");
+  equal(outfitStats([], setGrade(s("minecraft:iron_pickaxe"), 4)).values, { efficiency: 6 }, "legendäre Spitzhacke");
   equal([isWeapon(s("minecraft:iron_sword")), isWeapon(s("minecraft:iron_pickaxe")), isArmor(s("kingdomsatwar:steel_helmet")), isArmor(s("minecraft:elytra"))], [true, false, true, false], "Arten");
   equal([materials(s("minecraft:iron_axe")), materials(s("kingdomsatwar:steel_sword")), materials(s("minecraft:stick")) ?? null], [["minecraft:iron_ingot"], ["kingdomsatwar:steel_ingot"], null], "Material");
   equal([joined(1, 1, 3), joined(0, 2, 3), joined(3, 3, 3)], [2, 2, 3], "Stufen zusammenlegen");
@@ -58,41 +64,42 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(countOf(me, x => x.typeId === "minecraft:iron_ingot"), 1, "ein Barren verbraucht");
   ok(lore(sword).includes("tooltip.kingdomsatwar.forge_quality"), "Güte steht am Schwert");
 
-  // Schaden: derselbe Hieb mit und ohne
-  const pig = dimension.spawnEntity("minecraft:ravager", { x: at.x - 2, y: at.y, z: at.z });
+  // Schaden: derselbe Hieb mit und ohne (an einem Kamel: Es hält still und schlägt nicht zurück)
+  const camel = dimension.spawnEntity("minecraft:camel", { x: at.x - 2, y: at.y, z: at.z });
   let last = 0;
-  const watch = world.afterEvents.entityHurt.subscribe(e => e.hurtEntity.id === pig.id && (last = e.damage));
+  const watch = world.afterEvents.entityHurt.subscribe(e => e.hurtEntity.id === camel.id && (last = e.damage));
   const hit = async stack => {
     bag.setItem(0, stack);
     me.selectedSlotIndex = 0;
-    me.teleport({ x: at.x - 0.2, y: at.y, z: at.z + 0.5 }, { facingLocation: pig.location });
-    pig.addEffect("weakness", 200, { amplifier: 10 });
-    pig.addEffect("slowness", 200, { amplifier: 10 });
+    me.teleport({ x: at.x - 0.2, y: at.y, z: at.z + 0.5 }, { facingLocation: camel.location });
+    camel.getComponent("minecraft:health").resetToMaxValue();
+    camel.addEffect("slowness", 200, { amplifier: 10 });
     await wait(14);
     last = 0;
-    await act("attack", pig.id);
+    await act("attack", camel.id);
     await wait(3);
     return last;
   };
   const plain = await hit(s("minecraft:iron_sword"));
   const strong = await hit(inscribe(setGrade(s("minecraft:iron_sword"), 4), "thurisaz"));
   ok(plain > 0 && Math.abs(strong - plain - 4) < 0.6, `legendär mit Thurisaz: ${plain} -> ${strong}`);
-  equal(strikeBonus(curse(s("minecraft:iron_sword"), "hunger"), pig), 3, "verflucht: +3");
+  equal(strikeBonus(curse(s("minecraft:iron_sword"), "hunger"), camel), 3, "verflucht: +3");
   await hit(inscribe(s("minecraft:iron_sword"), "isa"));
-  ok(pig.getEffect("slowness"), "Isa bremst");
+  ok(camel.getEffect("slowness"), "Isa bremst");
   const health = me.getComponent("minecraft:health");
   health.setCurrentValue(20);
   await hit(curse(s("minecraft:iron_sword"), "blood"));
   ok(health.currentValue <= 19.5, `Blutzoll: ${health.currentValue}`);
   world.afterEvents.entityHurt.unsubscribe(watch);
-  pig.remove();
+  camel.remove();
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
 
   // Rüstung: Werte
   worn.setEquipment("Chest", enchant(inscribe(setGrade(s("minecraft:iron_chestplate"), 4), "uruz"), "vitality", 2));
   worn.setEquipment("Feet", inscribe(enchant(s("minecraft:iron_boots"), "windstride", 2), "ehwaz"));
   await wait(12);
   equal([stat(me, "health"), Math.round(stat(me, "speed") * 100), stat(me, "ench_vitality")], [5, 16, 2], "Lebenskraft, Uruz, Windschritt, Ehwaz");
-  ok(stat(me, "protection_melee") > 0.05 && outfit(me), `mehr Schutz: ${stat(me, "protection_melee")}`);
+  equal([armorOf(me).worn, armorOf(me).armor, armorOf(me).toughness, stat(me, "knockback"), !!outfit(me)], [8, 10, 1.5, 0.1, true], "legendärer Harnisch: zwei Punkte Rüstung, anderthalb Härte, fester Stand");
   worn.setEquipment("Chest", undefined);
   worn.setEquipment("Feet", undefined);
   bag.clearAll();
@@ -187,5 +194,8 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(20);
   const drop = [...dimension.getEntities({ type: "minecraft:item" })].map(e => e.getComponent("minecraft:item").itemStack), left = countOf(me, x => x.typeId === "kingdomsatwar:window_dragon");
   ok(left === 4 || drop.some(x => windowOf(x)?.figure === "white"), `Fenster kommt zurück (${left}, ${drop.map(x => x.typeId)})`);
-  ok(MAGIC.volley.max === 1, "");
+  ok(MAGIC.volley.max === 1, "Pfeilhagel hat eine Stufe");
+  equal(ask("enchantments", { item: enchant(s("minecraft:bow"), "volley", 1) }), ["volley"], "Antwort für die Fortschritte");
+  const wanted = ["forge", "runes", "cursed_item", "curse_lifted", "tailor", "coat_of_arms", "glassblower"], lacking = wanted.filter(id => !feats.includes(id));
+  equal(lacking, [], `gemeldete Erfolge (${[...new Set(feats)]})`);
 }, { seconds: 110 });

@@ -13,3 +13,4 @@ import "./tailor.js";
 import "./glass.js";
 import "./traps.js";
 import "./campfire.js";
+import "./deeds.js";

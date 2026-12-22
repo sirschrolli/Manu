@@ -14,14 +14,15 @@ import { station } from "./station.js";
 export const GARMENTS = ["kingdomsatwar:hood", "kingdomsatwar:tabard", "kingdomsatwar:cloak"];
 loreLines("Kleidung", 50, stack => {
   const color = GARMENTS.includes(stack.typeId) ? stack.getDynamicProperty("kaw:color") : undefined;
-  return color ? [join("§7", t("kaw.tailor.color", colorName(color)))] : [];
+  return color ? [join("§7", t(stack.getDynamicProperty("kaw:arms") ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color)))] : [];
 });
 
-/** Färbt ein Kleidungsstück. */
-export function dye(stack, color) {
+/** Färbt ein Kleidungsstück; `banner`: nach der Vorlage eines Banners (wer die Farben eines Reichs trägt, soll es daran erkennen können). */
+export function dye(stack, color, banner = false) {
   const cloth = stack.getComponent("minecraft:dyeable");
   if (cloth) cloth.color = rgb(color);
   stack.setDynamicProperty("kaw:color", color);
+  if (banner || stack.getDynamicProperty("kaw:arms")) stack.setDynamicProperty("kaw:arms", banner || undefined);
   return relore(stack);
 }
 
@@ -47,16 +48,17 @@ function choose(player, block, slot) {
         text: colorName(color), info: t(banners.has(color) ? "kaw.tailor.banner" : "kaw.tailor.dye"),
         run: () => {
           if (!slot.hasItem() || !GARMENTS.includes(slot.typeId)) return;
-          if (!banners.has(color) && !creative(player)) {
+          const banner = banners.has(color);
+          if (!banner && !creative(player)) {
             const takes = plan(player, [{ items: [dyeItem(color)], count: 1 }]);
             if (!takes) return;
             consume(player, takes);
           }
-          const stack = dye(slot.getItem(), color);
+          const stack = dye(slot.getItem(), color, banner);
           slot.setItem(stack);
           sound(block.dimension, "block.loom.use", block.center());
           actionbar(player, "§a", t("kaw.tailor.done", nameOf(stack.typeId), colorName(color)));
-          emit("tailored", { player, id: stack.typeId, color });
+          emit("tailored", { player, id: stack.typeId, color, banner });
         },
       })),
       { text: t("kaw.menu.back"), run: () => open(player, block) },

@@ -156,6 +156,7 @@ function addIngredient(player, block, kettle, id, count) {
   sound(block.dimension, "random.splash", block.center(), { volume: 0.4, pitch: 1.4 });
   keep(block, kettle);
   setState(block, "kaw:liquid", colorOf(kettle));
+  emit("brew_started", { player, id });
 }
 
 /** Tauscht ein Gefäß in der Hand gegen seinen Inhalt. */

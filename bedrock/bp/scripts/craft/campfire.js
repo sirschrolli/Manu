@@ -2,11 +2,10 @@
 // den es wirklich gibt: Richtung und Entfernung stehen danach in der Chronik, und ein Pfeil über der Schnellleiste führt auf Wunsch hin. Am Morgen
 // packt der Wanderer zusammen. Regeln: Java campfire/*.
 //
-// Wo ein Ort liegt, wissen die Bauwerke: emit("find_site", { id, dimension, at, reach, found(spot) }) – antwortet niemand, erzählt der Wanderer vom
-// Drachensiegel.
+// Wo ein Ort liegt, wissen die Bauwerke (`ask("locate", …)`) – antwortet niemand, erzählt der Wanderer vom Drachensiegel.
 import { BlockPermutation, world } from "@minecraft/server";
 import { DIAL } from "../data/craft_glyphs.js";
-import { emit } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { all, kind } from "../core/kinds.js";
@@ -20,8 +19,11 @@ import { talk } from "./talk.js";
 
 const WANDERER = "kingdomsatwar:wanderer", CAMP = "kaw:camp";
 const FROM = 13000, UNTIL = 18000, NEAR = 16, FAR = 28, CROWD = 96, GREET = 10, DAWN = 23000, DUSK = 12000;
-export const SITES = ["sternensturz", "hexenbaum", "trollhoehle", "zwergenhalle", "gruft", "schlangentempel", "verschuettetes_kloster", "stille_kathedrale", "labyrinth", "frostgrotte",
-  "versunkener_tempel", "seedrachengebeine", "geisterdorf", "basiliskenbrunnen", "raubritterburg", "schatzinsel", "totenacker"];
+/** Worüber es Sagen gibt: Name in den Texten -> Kennung des Bauwerks. */
+const PLACES = { sternensturz: "fallen_star", hexenbaum: "witch_tree", trollhoehle: "troll_den", zwergenhalle: "dwarf_hall", gruft: "crypt", schlangentempel: "serpent_temple",
+  verschuettetes_kloster: "buried_abbey", stille_kathedrale: "silent_cathedral", labyrinth: "labyrinth", frostgrotte: "frost_grotto", versunkener_tempel: "sunken_temple",
+  seedrachengebeine: "sea_dragon", geisterdorf: "ghost_village", basiliskenbrunnen: "basilisk_well", raubritterburg: "robber_castle", schatzinsel: "treasure_isle", totenacker: "graveyard" };
+export const SITES = Object.keys(PLACES);
 const REACH = 2500, FOUND = 48, KEEPER = 7;
 const NAMES = ["Alrik", "Bertram", "Ekkehard", "Falk", "Gerold", "Hagen", "Isenbart", "Konrad", "Lothar", "Ruprecht", "Thorwald", "Wendel", "Yorick", "Adelheid", "Gerlind", "Hiltrud", "Mechthild", "Roswitha"];
 
@@ -152,21 +154,21 @@ const WINDS = ["north", "northeast", "east", "southeast", "south", "southwest", 
 export const wind = (from, to) => Math.round((Math.atan2(to.x - from.x, from.z - to.z) / (Math.PI / 4)) + 8) % 8;
 export const steps = (from, to) => Math.round(flat(from, to) / 50) * 50;
 
-/** Sucht einen Ort in der Nähe; die Bauwerke antworten (sofort oder gar nicht). */
-function find(id, dimension, at) {
-  let spot_;
-  emit("find_site", { id, dimension, at, reach: REACH, found: place => (spot_ ??= place) });
-  return spot_ && flat(spot_, at) <= REACH ? spot_ : undefined;
+/** Das nächste Bauwerk dieser Sage, wenn es nicht zu weit ist. */
+async function find(site, dimension, from) {
+  const place = await ask("locate", { id: PLACES[site], from, dimension: dimension.id });
+  return place && flat(place, from) <= REACH ? place : undefined;
 }
 
 /** Der Wanderer erzählt; gibt die Sage zurück (oder `undefined`: die vom Siegel). */
-export function tellSaga(player, teller, from) {
+export async function tellSaga(player, teller, from) {
   const known = legends.of(player), open = SITES.filter(site => !known.some(l => l.site === site)).sort(() => Math.random() - 0.5);
   tell(player, "§3", t("legend.kingdomsatwar.intro", teller));
   sound(player.dimension, "item.book.page_turn", player.location, { volume: 0.8, pitch: 0.9 });
   let legend;
   for (const site of open.slice(0, 4)) {
-    const place = find(site, player.dimension, from);
+    const place = await find(site, player.dimension, from);
+    if (!player.isValid) return undefined;
     if (!place) continue;
     legend = { site, x: Math.round(place.x), z: Math.round(place.z), found: false };
     break;

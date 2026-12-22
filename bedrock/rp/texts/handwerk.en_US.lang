@@ -57,6 +57,7 @@ kaw.tailor.how=A banner is only the pattern and stays yours. Without one it cost
 kaw.tailor.banner=after your banner
 kaw.tailor.dye=one dye
 kaw.tailor.color=Colour: %s
+kaw.tailor.arms=Colours of a banner: %s
 kaw.tailor.done=%s dyed: %s
 kaw.glass.how=Which window? Four panes and two dyes make four windows.
 kaw.glass.panes=Glass panes: %s
