@@ -11,7 +11,9 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 
 > **1.0 Beta 17.1 – Truhen und Burgen.** Liegen die Baustoffe für eine Baustelle in einer Truhe, die zu weit vom Banner steht und darum
 > nicht zum Lager gehört, sagt der Baumeister jetzt, in welcher. In den Burgen der Reiche ist die Kaserne wieder begehbar, die
-> Vorratstruhe im Bergfried lässt sich öffnen, und die Leiter hält bis ganz nach oben. Alle **1347 Spieltests** bestanden.
+> Vorratstruhe im Bergfried lässt sich öffnen, und die Leiter hält bis ganz nach oben. Raubritterburg, Karawanserei und Hexenbaum sind
+> leichter zu finden: Bisher lag die nächste Raubritterburg im Mittel 17.000 Blöcke weit weg, jetzt etwa 5.000. Alle **1347 Spieltests**
+> bestanden.
 >
 > **1.0 Beta 17 – Eine Geschichte, die man zusammen erlebt.** Gewünscht: „Überarbeite auch das Intro und mach die Stimmen besser …
 > mach alles logischer.“ Beim Betreten deiner Welt fragt die Mod jetzt, ob du **allein oder gemeinsam** spielen willst: Freunde kommen

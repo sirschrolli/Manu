@@ -358,9 +358,12 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.ISLES)
                 .add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.KELP_FOREST)
                 .add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS);
-        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CARAVANSERAI)).add(net.minecraft.world.level.biome.Biomes.DESERT);
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.CARAVANSERAI)).add(net.minecraft.world.level.biome.Biomes.DESERT)
+                .add(net.minecraft.world.level.biome.Biomes.SAVANNA);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.SERPENT_TEMPLE)).addTag(BiomeTags.IS_JUNGLE);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.WITCH_TREE)).add(net.minecraft.world.level.biome.Biomes.SWAMP)
+                .add(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN)
                 .add(OverworldBiomes.MIST_MOOR);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.FROST_GROTTO)).add(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)
                 .add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA).add(net.minecraft.world.level.biome.Biomes.SNOWY_SLOPES)
@@ -420,7 +423,11 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.FOREST).add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST)
                 .add(OverworldBiomes.ROYAL_MEADOWS);
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.ROBBER_CASTLE)).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
-                .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN);
+                .add(net.minecraft.world.level.biome.Biomes.PALE_GARDEN)
+                // seit 1.0 Beta 17.1 in jedem Wald: Nur in dunklen Wäldern lag die nächste im Mittel 17 000 Blöcke weit fort
+                .add(net.minecraft.world.level.biome.Biomes.FOREST).add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_BIRCH_FOREST).add(net.minecraft.world.level.biome.Biomes.TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA);
         // der alte Spiegel (3.2.2): auf Lichtungen in Wäldern und auf stillen Wiesen
         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.MIRROR)).add(net.minecraft.world.level.biome.Biomes.FOREST)
                 .add(net.minecraft.world.level.biome.Biomes.FLOWER_FOREST).add(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST)

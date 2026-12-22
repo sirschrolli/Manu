@@ -449,6 +449,39 @@ public final class StructureSpacing {
         return sites;
     }
 
+    /** Wie oft eine Art mit Raster wirklich vorkommt: ihr Raster (Chunks), Felder gezählt, davon mit passendem Grund, davon auch ohne Nachbarn. */
+    public record Census(String id, int spacing, int fields, int ground, int free) {
+        /** So weit (Blöcke) ist es im Mittel bis zum nächsten – oder −1, wenn es keins gab. */
+        public int distance() {
+            return this.free == 0 ? -1 : (int) (0.5 * this.spacing * 16 / Math.sqrt((double) this.free / this.fields));
+        }
+    }
+
+    /** Zählt jede Art mit Raster auf {@code (2 · fields + 1)²} Feldern um den Ursprung. */
+    public static List<Census> census(ChunkGeneratorStructureState state, int fields) {
+        StructureSpacing world = of(state);
+        List<Census> list = new ArrayList<>();
+        for (Kind kind : world.kinds) {
+            if (kind.grid == null || kind.set == null) {
+                continue;
+            }
+            int spacing = kind.grid.spacing();
+            int ground = 0;
+            int free = 0;
+            for (int gx = -fields; gx <= fields; gx++) {
+                for (int gz = -fields; gz <= fields; gz++) {
+                    ChunkPos spot = kind.grid.getPotentialStructureChunk(state.getLevelSeed(), gx * spacing, gz * spacing);
+                    if (world.stands(state, kind, spot.x(), spot.z())) {
+                        ground++;
+                        free += kind.placement.isStructureChunk(state, spot.x(), spot.z()) ? 1 : 0;
+                    }
+                }
+            }
+            list.add(new Census(kind.id, spacing, (2 * fields + 1) * (2 * fields + 1), ground, free));
+        }
+        return list;
+    }
+
     /** Was die Platzsuche gekostet hat, die teuersten Arten zuerst: „Art: Plätze, Millisekunden je Platz“. */
     public static List<String> costs(ChunkGeneratorStructureState state) {
         return of(state).kinds.stream().filter(kind -> !kind.stands.isEmpty())

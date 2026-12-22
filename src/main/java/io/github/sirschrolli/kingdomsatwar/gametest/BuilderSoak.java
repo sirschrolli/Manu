@@ -74,7 +74,22 @@ public final class BuilderSoak {
 
     private BuilderSoak() {}
 
+    /** Zählung der Bauwerke ({@code -Dkingdomsatwar.census=FELDER}): Wie weit ist es im Mittel bis zum nächsten jeder Art? */
+    private static void census(MinecraftServer server) {
+        int fields = Integer.getInteger("kingdomsatwar.census", 0);
+        for (ServerLevel world : server.getAllLevels()) {
+            for (var c : io.github.sirschrolli.kingdomsatwar.worldgen.StructureSpacing.census(world.getChunkSource().getGeneratorState(), fields)) {
+                KingdomsAtWar.LOGGER.info("[Zählung] {} {}: Raster {}, {} Felder, {} mit Grund, {} frei -> im Mittel {} Blöcke", world.dimension().identifier().getPath(),
+                        c.id(), c.spacing(), c.fields(), c.ground(), c.free(), c.distance());
+            }
+        }
+        KingdomsAtWar.LOGGER.info("[Zählung] FERTIG");
+    }
+
     public static void init() {
+        if (Integer.getInteger("kingdomsatwar.census", 0) > 0) {
+            NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.server.ServerStartedEvent.class, event -> census(event.getServer()));
+        }
         if (DAYS > 0) {
             NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> tick(event.getServer()));
         }
