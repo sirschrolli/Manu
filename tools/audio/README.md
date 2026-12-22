@@ -1,49 +1,37 @@
-# Audio-Werkzeuge (Erzählerstimme, Intro-Musik, Soldaten-Stimmen)
+# Audio-Werkzeuge (Erzählerstimme, Musik, Soldaten-Stimmen)
 
-Alle Audiodateien der Mod werden aus Text und Noten erzeugt – es gibt keine fremden Aufnahmen
-und keine echten Sprecher. Ergebnis:
+Alle Audiodateien der Mod entstehen aus Text und Noten – es gibt keine fremden Stücke und keine eigens aufgenommenen Sprecher.
+Ergebnis:
 
 | Was | Datei(en) |
 |---|---|
-| Erzählerstimme des Intros, Deutsch / Englisch (11 Zeilen) | `src/main/resources/assets/kingdomsatwar/sounds/intro/narration_de_01.ogg` … `narration_en_11.ogg` |
-| Erzähler zu den Kapiteln der Geschichte (19 Zeilen, DE/EN) | `…/sounds/story/<id>_<de\|en>.ogg`, Sprechdauern in `…/story/narration.json` |
+| Erzähler des Intros, Deutsch / Englisch (10 Zeilen) | `src/main/resources/assets/kingdomsatwar/sounds/intro/narration_de_01.ogg` … `narration_en_10.ogg` |
+| Erzähler zu Kapiteln, Augenblicken und Bossen (117 Zeilen, DE/EN) | `…/sounds/story/<id>_<de\|en>.ogg`, Sprechdauern in `…/story/narration.json` |
+| Vorgelesene Seiten der Chronik (11 Seiten, DE/EN) | `…/sounds/story/page_<id>_<de\|en>.ogg` |
 | Intro-Musik (gestreamt) | `…/sounds/intro/intro_music.ogg` |
 | Soldaten-Sprachzeilen (6 Arten, je 3 Sätze × 2 Stimmen, DE und EN) | `…/sounds/voice/soldier/<art>_<sprache>_<nr><variante>.ogg` |
 | Zeitplan des Intros | `…/assets/kingdomsatwar/intro/intro.json` |
 | Sound-Ereignisse | `…/assets/kingdomsatwar/sounds.json` |
 
-## Die Erzählerstimme (Qwen3-TTS)
+## Die Erzählerstimme (seit 1.0 Beta 17: ZONOS3-Mini)
 
-Der Erzähler des Intros ist eine **eigens entworfene, künstliche Stimme**: ein älterer Mann mit tiefer, rauer
-Stimme, der wie ein alter König eine Heldensage am Feuer erzählt. Sie entsteht mit dem freien Sprachmodell
-[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0) in drei Schritten, die Skripte liegen in `narrator/`:
+Der Nutzer hat sie aus mehreren Hörproben gewählt: die künstliche Stimme „Wolfgang“ (Deutsch, im Englischen „Rupert“), die zum freien
+Sprachmodell [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) von Zyphra (Apache-2.0) gehört. Drei Schritte, die Skripte liegen in
+`narrator/`:
 
-1. `design_voice.py` – die Stimme wird nur **in Worten beschrieben** (VoiceDesign-Modell) und spricht eine kurze
-   Hörprobe. Das Ergebnis liegt bei: `narrator/narrator_reference.mp3` (Zufallswert 11).
-2. `narrate.py` – das Base-Modell übernimmt die Stimme aus dieser Hörprobe und spricht alle Zeilen (Intro und Kapitel) auf
-   Deutsch und Englisch, je drei Takes (ohne Grafikkarte etwa 1,5 Stunden).
-3. `pick_takes.py` – Whisper hört alle Takes ab und wählt je Zeile den, der am deutlichsten zu verstehen ist.
+1. `sprechen.py sprechen` – der Server des Modells spricht jede Zeile fünfmal: erzählend statt vorlesend (`delivery.conversational`),
+   dazu ein wenig Stimmung aus der Regieanweisung der Zeile (`style` in `lines.py`). Einstellungen: `sprechen.json`.
+2. `sprechen.py messen` – Whisper hört alles ab, und Praat misst Tonhöhe, Umfang, Jitter und Rauheit; am besten ist, was fehlerfrei zu
+   verstehen ist und den Messwerten echter Sprecher am nächsten kommt. `waehlen.py` legt die besten Aufnahmen zurecht.
+3. `finish.py` – die fertigen Dateien. Die Aufnahmen bleiben **fast unbearbeitet** (`tts.natur_narrator_chain`): Verdichter, Zischlaut-Filter
+   und Hall hatten vorher wie „Autotune“ geklungen. Dazu kommt, was der Maschine fehlt: vor längeren Sätzen ein leiser, echter **Atemzug**
+   (`atem.npz`, 14 Atemzüge aus gemeinfreien LibriVox-Lesungen des Sprechers „Karlsson“) und die Stille eines kleinen Raums.
 
-Auf GitHub erledigt das der Workflow **Erzählerstimme** (`.github/workflows/narrator.yml`): Er startet, wenn
-`narrator/request.txt` geändert wird, verteilt das Sprechen auf acht Rechner, wählt die Takes, bearbeitet sie mit
-`narrator/finish.py` nach (fertige `.ogg`-Dateien, `narrator/narration_timing.json`, `story/narration.json`) und legt das
-Ergebnis als Commit auf den Branch. Musik und Zeitplan entstehen danach lokal:
-`build_audio.py --only music --work <ordner>` mit einer Kopie von `narration_timing.json` in `<ordner>`.
+Ohne Grafikkarte dauert das Sprechen etwa zwölfmal so lang wie die Aufnahme; verteilt auf 18 Rechner von GitHub waren alle 306 Aufnahmen
+in 45 Minuten fertig. Musik und Zeitplan entstehen danach lokal: `build_audio.py --only music --work <ordner>` mit einer Kopie von
+`narrator/narration_timing.json` in `<ordner>`.
 
-Danach baut `build_audio.py` daraus die fertigen Dateien – mit **leichter** Nachbearbeitung (`--narration-style
-natural`: sanfter EQ, behutsame Kompression, ein Hauch Raum), denn die Stimme klingt schon von sich aus
-natürlich – und berechnet den Zeitplan und die Musik passend zu den neuen Zeilen:
-
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install qwen-tts soundfile numpy faster-whisper jiwer
-python3 tools/audio/narrator/narrate.py                      # -> build/narrator/takes
-python3 tools/audio/narrator/pick_takes.py                   # -> build/narrator/lines
-python3 tools/audio/build_audio.py --models /pfad/zu/den/modellen --only narration,music \
-        --narration-source build/narrator/lines --narration-style natural
-```
-
-Ohne `--narration-source` spricht `build_audio.py` den Erzähler wie früher mit Piper (siehe unten).
+Ohne vorab gesprochene Zeilen spricht `build_audio.py` den Erzähler als Ersatz mit Piper (siehe unten).
 
 ## Benötigt
 
@@ -52,9 +40,11 @@ Ohne `--narration-source` spricht `build_audio.py` den Erzähler wie früher mit
 * `ffmpeg` mit libvorbis
 * Ein Ordner mit den Modellen (werden **nicht** im Repository gespeichert):
   * `de_DE-thorsten_emotional-medium.onnx` + `.onnx.json` – deutsche Soldaten (Emotionen „neutral“ und „angry“)
-  * `en_US-libritts_r-medium.onnx` + `.onnx.json` – englische Soldaten (und Piper-Erzähler, falls ohne Qwen)
-  * `de_DE-thorsten-high.onnx` + `.onnx.json` – nur für den Piper-Erzähler (falls ohne Qwen)
-  * `FluidR3_GM.sf2` – Soundfont für die Musik
+  * `en_US-libritts_r-medium.onnx` + `.onnx.json` – englische Soldaten (und der Piper-Ersatz für den Erzähler)
+  * `de_DE-thorsten-high.onnx` + `.onnx.json` – nur für den Piper-Ersatz des Erzählers
+  * `FluidR3_GM.sf2` – Soundfont für die Musik (Chor, Celesta, Orgel, Flächen, Klavier)
+* Das Filmorchester (`KAW_ORCHESTER`): [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) und
+  [VCSL](https://github.com/sgossner/VCSL) von Versilian Studios (CC0), mit `orchester_packen.py` verkleinert
 
   Die Stimmen gibt es unter <https://huggingface.co/rhasspy/piper-voices> (Ordner `de/de_DE/thorsten/high`,
   `de/de_DE/thorsten_emotional/medium`, `en/en_US/libritts_r/medium`), den Soundfont z. B. im
@@ -75,42 +65,37 @@ Optionen:
 * `--work /pfad` – Ordner für Zwischendateien (Standard: `build/audio-work`): MIDI-Datei der Musik,
   einzelne Instrumentenspuren, Spektrogramme, Messbericht `report.json`, Zeitplan `timeline.json`.
 
-Die Sprachsynthese enthält Zufall – jede Neuerzeugung klingt minimal anders. Darum wird jede
-Erzählerzeile in drei „Takes“ erzeugt und der beste genommen, und der Zeitplan in `intro.json` wird
-immer zu den neuen Dateien passend berechnet.
+Die Sprachsynthese enthält Zufall – jede Neuerzeugung klingt minimal anders. Darum wird der Zeitplan in `intro.json`
+immer passend zu den neuen Dateien berechnet.
 
 ## Wie es funktioniert
 
 * **Texte:** `lines.py` (Erzähler und Soldaten). Angezeigter Text und gesprochener Text können sich
   unterscheiden (Schlüssel `de_tts` / `en_tts`), falls ein Wort falsch ausgesprochen wird.
-* **Stimmen:** `tts.py` – Nachbearbeitung aller Stimmen: Stille abschneiden, sanfter EQ (mehr Wärme,
-  weichere Höhen), leichte Kompression, dezenter Raumhall, Lautheit **-16 LUFS** (Erzähler) bzw.
-  **-15 LUFS** (Soldaten), True Peak unter -1,5 dBTP, Mono-OGG mit 44,1 kHz. Die Soldaten spricht
-  Piper, mit eigenen Pausen an Doppelpunkt, Gedankenstrich und Satzende.
-* **Piper-Erzähler (Ersatz ohne Qwen):** Deutsch Thorsten, Englisch LibriTTS-R-Sprecher **680**
-  (ausgewählt mit `select_speaker.py` aus über 220 gemessenen Sprechern: tiefe Männerstimme,
-  ruhiges Erzähltempo, hohe Klarheit).
-* **Musik:** `music.py` komponiert ein eigenes Stück in d-Moll (72 BPM) passend zum Zeitplan:
-  leiser Beginn (tiefe Streicher, Harfe), Thema in der Flöte, Steigerung mit Tremolo-Streichern,
-  Posaunen, Chor und Pauken, wenn die Drachen erwachen, geheimnisvolle Harfe und Celesta bei Eiern
-  und Erzen, Hörner mit dem Hauptthema und Marschtrommel bei den Rittern, und die Auflösung nach
-  **D-Dur** genau auf der letzten Zeile. Jede Instrumentenspur wird einzeln mit tinysoundfont gespielt,
-  dann gemischt (Panorama, Hall-Anteil je Instrument, Konzertsaal-Hall). Während gesprochen wird,
-  bleibt die Musik automatisch leiser (höchstens -21 LUFS momentan), in Pausen und im Nachspiel darf
-  sie aufblühen (bis -15,5 LUFS). Gesamt-Lautheit dadurch etwa -22 LUFS.
+* **Soldaten:** Piper, mit eigenen Pausen an Doppelpunkt, Gedankenstrich und Satzende; dazu sanfter EQ, leichte Kompression und ein
+  Hauch Raum (`tts.soldier_chain`), Lautheit **-15 LUFS**, True Peak unter -1,5 dBTP. Der Erzähler liegt bei **-16 LUFS**.
+* **Piper-Erzähler (Ersatz):** Deutsch Thorsten, Englisch LibriTTS-R-Sprecher **680** (ausgewählt mit `select_speaker.py` aus über 220
+  gemessenen Sprechern).
+* **Musik des Intros:** `intro_musik.py` – Filmmusik in d-Moll, 72 Schläge in der Minute, deren Strophe und Refrain in jedem Abschnitt
+  anders wiederkehren; nach dem letzten Wort vier Takte volles Orchester zu den Schlussbildern, dann der Titel in **D-Dur**. Gesungen wird
+  nicht. Es spielt das **Filmorchester** (`filmorchester.py`: echte, freie Orchester-Aufnahmen, dazu tiefe Schläge, dunkle Rufe und
+  anschwellende Becken), gemischt im Raum (`raumklang.py`: jedes Instrument an seinem Platz, gefiltert wie an einem echten Kopf). Während
+  gesprochen wird, bleibt die Musik im Hintergrund (höchstens -24,5 LUFS), in den Pausen darf sie aufblühen.
 * **Zeitplan:** Jede Zeile beginnt auf einem Schlag der Musik, jeder neue Abschnitt und die letzte
   Zeile auf einem Taktanfang. Deutsch und Englisch verwenden dieselben Startzeiten (jeweils genug
   Platz für die längere der beiden Fassungen), so passt eine einzige Musik zu beiden Sprachen.
 
 ## Lizenzen und Danksagung (für die README)
 
-> **Erzählerstimme:** erzeugt mit dem freien Sprachmodell [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)
-> (Apache-2.0) – eine eigens beschriebene, künstliche Stimme, keine echte Person.
+> **Erzählerstimme:** erzeugt mit dem freien Sprachmodell [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) von Zyphra (Apache-2.0)
+> und seinen Stimmen „Wolfgang“ und „Rupert“; die Atemzüge stammen aus gemeinfreien LibriVox-Lesungen des Sprechers „Karlsson“.
 > **Soldatenstimmen:** erzeugt mit der freien Sprachsynthese [Piper](https://github.com/rhasspy/piper).
 > Deutsche Stimmen: [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) von Thorsten Müller (CC0).
 > Englische Stimmen: Piper-Stimme „libritts_r“, trainiert auf [LibriTTS-R](https://www.openslr.org/141/)
 > (CC BY 4.0, Y. Koizumi u. a.; Sprecher 680, 248 und 788).
-> **Musik:** eigene Komposition, gespielt mit dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
+> **Musik:** eigene Kompositionen, gespielt mit den Orchester-Aufnahmen „VSCO 2 Community Edition“ und „Versilian Community Sample
+> Library“ von Versilian Studios (CC0) und dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
+> **Raumklang der Musik:** Messungen am Kunstkopf KEMAR von Bill Gardner und Keith Martin (MIT Media Lab, 1994).
 
 ## Umgebungsklänge der Biome (`ambience.py`)
 
@@ -344,7 +329,7 @@ der Dungeons (`dungeon_voices.py`).
 ## Musik der Welten (`world_music.py`, seit 4.0.10)
 
 Neun Stücke, je etwa zwei Minuten, für die Oberwelt (Tag und Nacht), den Nether, das End und die fünf Welten der Mod – im Code
-komponiert wie die Musik des Intros (`music.py`) und der Schöpfung (`creator_music.py`) und mit FluidR3_GM gespielt:
+komponiert wie die Musik des Intros (`intro_musik.py`) und der Schöpfung (`creator_music.py`), seit 1.0 Beta 17 vom Filmorchester gespielt:
 
 ```bash
 python3 tools/audio/world_music.py --sf2 /usr/share/sounds/sf2/FluidR3_GM.sf2 [--only nether end …] [--pruefen]
