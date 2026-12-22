@@ -2,11 +2,13 @@
 // zweiten Woche, angekündigt erst kurz vor Sonnenuntergang. Mehr und stärkere Monster, niemand findet Schlaf, Vampire nährt er. Wer ein Monster
 // des Blutmonds besiegt, findet selten einen Splitter.
 import { ItemStack, system, world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
+import { apply } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { t, tell } from "../core/text.js";
-import { every, guard } from "../core/time.js";
+import { every, guard, later } from "../core/time.js";
 import { bloodMoonDay, day, sunDirection, time } from "./clock.js";
 import { defineEvent, feat, fighters, memory, once, overworldPlayers, remember, running, tellAll, titleAll } from "./frame.js";
 import { isMonster, summonAround } from "./monsters.js";
@@ -47,7 +49,9 @@ defineEvent("blood_moon", {
   },
   second(data, seconds) {
     if (seconds % 5) return;
-    for (const player of fighters()) for (const mob of summonAround(player, { count: 2, crowd: CROWD })) empower(mob);
+    // er nährt die Vampire
+    for (const player of overworldPlayers()) if (ask("vampire", { player })) apply(player, "strength", 140);
+    for (const player of fighters()) summonAround(player, { count: 2, crowd: CROWD });
   },
   end() {
     for (const player of overworldPlayers()) {
@@ -100,8 +104,8 @@ export function empower(mob) {
   mob.addTag(TAG);
   const health = mob.getComponent("minecraft:health");
   if (!health) return;
-  // die Wirkung „Extraenergie“ schenkt je Stufe vier Punkte
-  const steps = Math.max(1, Math.round((health.effectiveMax * 0.4) / 4));
+  // die Wirkung „Extraenergie“ schenkt je Stufe vier Punkte; was die Härte der Monster (mobs/hardness.js) schon gab, zählt mit
+  const given = (mob.getEffect("health_boost")?.amplifier ?? -1) + 1, steps = given + Math.max(1, Math.round((health.effectiveMax * 0.4) / 4));
   mob.addEffect("health_boost", 20000000, { amplifier: Math.min(steps, 250) - 1, showParticles: false });
   system.run(() => {
     if (mob.isValid && alive(mob)) mob.getComponent("minecraft:health").resetToMaxValue();
@@ -110,7 +114,8 @@ export function empower(mob) {
 
 world.afterEvents.entitySpawn.subscribe(guard("Blutmond", ({ entity, cause }) => {
   if (!isBloodMoon() || cause !== "Spawned" || !entity.isValid || !entity.dimension.id.endsWith("overworld")) return;
-  if (isMonster(entity) && !entity.getComponent("minecraft:type_family").hasTypeFamily("kaw_boss")) empower(entity);
+  // erst wenn alle anderen ihm gegeben haben, was ihm zusteht
+  if (isMonster(entity) && !entity.getComponent("minecraft:type_family").hasTypeFamily("kaw_boss")) later(3, () => empower(entity), "Blutmond");
 }));
 
 onDamage("Blutmond", 30, hit => {

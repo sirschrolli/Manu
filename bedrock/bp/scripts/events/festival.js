@@ -9,7 +9,7 @@
 import { ItemStack } from "@minecraft/server";
 import { FESTIVALS } from "../data/events.js";
 import { answer, ask, emit } from "../core/bus.js";
-import { pay } from "../core/coins.js";
+import { hand, pay, price as priceText } from "../core/coins.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { list } from "../core/menu.js";
@@ -203,11 +203,10 @@ export function openTreat(player, id) {
     title: nameOf(id),
     body: t("kaw.events.festival.treat"),
     entries: [{
-      text: join(amount > 1 ? `${amount}× ` : "", name), info: t("kaw.events.festival.price", price), icon: `textures/kaw/item/${TREATS[id][0]}`,
+      text: join(amount > 1 ? `${amount}× ` : "", name), info: priceText(price), icon: `textures/kaw/item/${TREATS[id][0]}`,
       run() {
         if (!pay(player, price)) return tell(player, "§7", t("kaw.events.festival.poor"));
-        const rest = player.getComponent("minecraft:inventory").container.addItem(new ItemStack(item, amount));
-        if (rest) player.dimension.spawnItem(rest, player.location);
+        hand(player, new ItemStack(item, amount));
         sound(player.dimension, "ITEM_PICKUP", player.location, { volume: 0.6, pitch: 1.2 });
         return openTreat(player, id);
       },

@@ -231,6 +231,18 @@ def tarot_cards(ctx):
     return cards
 
 
+def vampire_icons(ctx):
+    """Zeichen des Vampirs für Knöpfe (32 Punkte): aus den Bildern der Java-Mod, der Lebensraub als Herz gezeichnet."""
+    sprite = lambda name: Image.open(ctx.source(f"assets/{MOD}/textures/gui/sprites/vampire/{name}.png")).convert("RGBA")
+    twice = lambda image: image.resize((image.width * 2, image.height * 2), Image.NEAREST)
+    heart = ["..##...##..", ".#oo#.#oo#.", "#oWooooooo#", "#ooooooooo#", "#ooooooooo#", ".#ooooooo#.", "..#ooooo#..", "...#ooo#...", "....#o#....", ".....#....."]
+    tones = {"#": (58, 6, 14, 255), "o": (200, 26, 40, 255), "W": (255, 150, 150, 255), ".": (0, 0, 0, 0)}
+    drawn = Image.fromarray(np.array([[tones[c] for c in row] for row in heart], np.uint8), "RGBA")
+    wings = sprite("emblem")
+    for name, image in {"emblem": wings, "bat": wings, "shadow_wings": wings, "bloodthirst": sprite("drop_full"), "sunskin": sprite("sun"), "night_hunter": sprite("moon"), "life_drain": drawn}.items():
+        save(ctx, f"gui/vampire/{name}", squared(twice(image), 34))
+
+
 def season_icons(ctx):
     """Zeichen der vier Jahreszeiten (Blüte, Sonne, Blatt, Flocke), 32 Punkte, in Pixeln gezeichnet."""
     size = 32
@@ -271,6 +283,7 @@ def run(ctx):
     veils(ctx)
     cards = tarot_cards(ctx)
     season_icons(ctx)
+    vampire_icons(ctx)
     feasts = festival.build(ctx)
     ctx.write("bp", "scripts/data/events.js", "// Erzeugt von tools/kaw/events.py – nicht von Hand ändern.\n"
               f"/** Die Sternbilder in der Reihenfolge der Java-Mod: hour/tilt (Grad), Farbe, Segen. */\nexport const CONSTELLATIONS = {json.dumps([{k: v for k, v in s.items() if k not in ('stars', 'lines')} for s in stars])};\n"

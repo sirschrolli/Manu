@@ -31,7 +31,7 @@ export const fresh = async (dimension, id, at, wait) => {
   for (let i = 0; i < 4; i++) {
     const entity = dimension.spawnEntity(id, at);
     entity.addEffect("slowness", 600, { amplifier: 10, showParticles: false });
-    await wait(4);
+    await wait(7);
     if (entity.isValid) return entity;
     console.warn(`[KAW] ${id} ist gleich wieder fort`);
   }
@@ -79,7 +79,7 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   const crowd = summonAround(me, { count: 3, near: 6, far: 14, tries: 60 });
   world.gameRules.doMobSpawning = false;
   equal(crowd.length, 3, "Monster erscheinen");
-  await wait(3);
+  await wait(6);
   ok(crowd.every(mob => mob.isValid && mob.hasTag(TAG)), `auch sie sind gestärkt: ${crowd.map(m => m.isValid && m.typeId)}`);
   crowd.forEach(mob => mob.isValid && mob.remove());
   // niemand schläft

@@ -1,0 +1,205 @@
+// Der Vampir-Modus: Verwandlung, Blut, Sonne, Blutpfad, Fledermaus, Sarg, der Vampir selbst.
+import { ItemStack, world } from "@minecraft/server";
+import { ask, emit } from "../core/bus.js";
+import { gameTime } from "../core/clock.js";
+import { count, total as coins } from "../core/coins.js";
+import { stat } from "../core/stats.js";
+import { DAY } from "../events/clock.js";
+import { isBat, revert, transform } from "../events/vampire/bat.js";
+import { bloodDamage, cure, feed, garlicSick, turn } from "../events/vampire/blood.js";
+import { lieDown, occupiedBy, partsOf, resting } from "../events/vampire/coffin.js";
+import { behind, lay, shadowStep, VAMPIRE, wake } from "../events/vampire/mob.js";
+import { canLearn, learn, openPath } from "../events/vampire/path.js";
+import { bloodOf, isVampire, levelFor, of, phase, setVampireMode, total, vampireMode } from "../events/vampire/state.js";
+import { openTrade, wandererOffers } from "../events/vampire/trade.js";
+import { listen } from "./ereignisse_himmel.js";
+import { answers, probe } from "./lib/probe.js";
+
+const life = entity => entity.getComponent("minecraft:health");
+const clock = async (t, wait) => {
+  world.setAbsoluteTime(Math.floor(world.getAbsoluteTime() / DAY) * DAY + t);
+  await wait(3);
+};
+
+probe("Vampir: Blut", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player();
+  const before = world.getAbsoluteTime(), heard = listen("feat"), mode = vampireMode();
+  emit("world_ready", { mode: "vampire", hardcore: false, vampire: true });
+  ok(vampireMode(), "Modus der Welt");
+  equal([total(5), total(10), total(15), levelFor(24), levelFor(25)], [350, 2325, 7175, 1, 2], "Blutstufen");
+  await clock(18000, wait);
+  // vom Vampir getötet: Er kehrt als einer von ihnen zurück
+  const killer = dimension.spawnEntity(VAMPIRE, { x: at.x + 8.5, y: at.y, z: at.z + 0.5 });
+  await wait(2);
+  killer.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
+  me.applyDamage(500, { cause: "entityAttack", damagingEntity: killer });
+  await wait(5);
+  if (life(me).currentValue <= 0) await act("respawn");
+  await wait(45);
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+  equal([isVampire(me), me.hasTag("kaw_vampire"), of(me).fresh, heard.includes("hero/vampire")], [true, true, false, true], "verwandelt");
+  equal([ask("vampire", { player: me }), ask("no_hero_xp", { player: me }), ask("shunned", { player: me })], [true, true, true], "was andere fragen");
+  killer.remove();
+  // Nacht: stark; jedes Opfer gibt Blut
+  await wait(22);
+  ok(stat(me, "speed") > 0.119, `nachts schneller: ${stat(me, "speed")}`);
+  ok((me.getEffect("night_vision")?.duration ?? 0) > 100, "sieht im Dunkeln");
+  const slay = async (id, much = 1) => {
+    const prey = dimension.spawnEntity(id, { x: at.x + 5.5, y: at.y, z: at.z + 5.5 });
+    await wait(2);
+    const had = bloodOf(me);
+    prey.applyDamage(5000, { cause: "entityAttack", damagingEntity: me });
+    await wait(2);
+    equal(bloodOf(me) - had, much, `Blut von ${id}`);
+  };
+  await slay("minecraft:cow");
+  await slay("kingdomsatwar:villager", 2);
+  equal([Math.round(stat(me, "attack") * 1000), Math.round(stat(me, "lifesteal") * 100)], [Math.round(bloodDamage(3) * 1000), 6], "drei Punkte Blut");
+  // Tag: schwach, und die Sonne brennt – im Schatten nicht
+  const target = dimension.spawnEntity("minecraft:iron_golem", { x: at.x - 6.5, y: at.y, z: at.z - 6.5 });
+  const hit = async () => {
+    life(target).resetToMaxValue();
+    await wait(12);
+    const full = life(target).currentValue;
+    target.applyDamage(8, { cause: "entityAttack", damagingEntity: me });
+    await wait(1);
+    return full - life(target).currentValue;
+  };
+  of(me).blood = [];
+  await wait(21);
+  const night = await hit();
+  await clock(6000, wait);
+  await wait(21);
+  const day = await hit();
+  ok(Math.abs(night / day - 1.25 / 0.75) < 0.02, `Tag und Nacht: ${night} zu ${day}`);
+  target.remove();
+  life(me).resetToMaxValue();
+  const hp = life(me).currentValue;
+  await wait(21);
+  equal([phase(me), hp - life(me).currentValue], ["day", 1], "die Sonne brennt");
+  dimension.setBlockType({ x: at.x, y: at.y + 4, z: at.z }, "minecraft:stone");
+  life(me).resetToMaxValue();
+  await wait(22);
+  equal(life(me).currentValue, life(me).effectiveMax, "Schatten schützt");
+  // der Blutpfad
+  feed(me, 20);
+  equal([bloodOf(me), heard.includes("hero/bloodlust")], [20, true], "Blutrausch");
+  feed(me, 5);
+  equal([levelFor(of(me).essence), canLearn(me, "sunskin"), canLearn(me, "life_drain")], [2, true, false], "Blutstufe zwei");
+  answers(me, [1, 0, undefined]);
+  await openPath(me);
+  equal([of(me).ranks.sunskin, heard.includes("hero/blood_skill")], [1, true], "Sonnenhaut gelernt");
+  ok(learn(me, "bloodthirst") && !learn(me, "bloodthirst"), "zwei Punkte, nicht drei");
+  // Knoblauch
+  garlicSick(me);
+  ok(me.getEffect("nausea") && me.getEffect("weakness"), "Knoblauch");
+  for (const id of ["nausea", "weakness", "hunger"]) me.removeEffect(id);
+  dimension.setBlockType({ x: at.x, y: at.y + 4, z: at.z }, "minecraft:air");
+  // Phiole
+  of(me).blood = [];
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:blood_vial"));
+  await act("use", 0);
+  await wait(45);
+  equal(bloodOf(me), 3, "Blutphiole");
+  cure(me);
+  equal([isVampire(me), stat(me, "speed")], [false, 0], "wieder ein Mensch");
+  setVampireMode(mode);
+  world.setAbsoluteTime(before);
+}, { seconds: 40 });
+
+probe("Vampir: Gestalt", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player();
+  const before = world.getAbsoluteTime(), heard = listen("feat");
+  turn(me);
+  await clock(18000, wait);
+  ok(!transform(me), "ohne Blut keine Fledermaus");
+  feed(me, 3);
+  ok(transform(me), "verwandelt sich nicht");
+  await wait(20);
+  const bat = me.getComponent("minecraft:riding")?.entityRidingOn;
+  equal([isBat(me), bat?.typeId, bloodOf(me), heard.includes("hero/bat")], [true, "kingdomsatwar:vampire_bat", 2, true], "Fledermaus");
+  ok(me.getHeadLocation().y - bat.location.y < 1, `der Kopf ist ${(me.getHeadLocation().y - bat.location.y).toFixed(2)} über der Fledermaus`);
+  // wehrlos, und das Fliegen kostet Blut
+  const cow = dimension.spawnEntity("minecraft:cow", { x: at.x + 1.5, y: at.y, z: at.z + 1.5 });
+  await wait(2);
+  await act("attack", cow.id);
+  await wait(3);
+  equal(life(cow).currentValue, life(cow).effectiveMax, "eine Fledermaus schlägt nicht");
+  of(me).bat.drain = gameTime();
+  await wait(8);
+  equal(bloodOf(me), 1, "nächster Tropfen");
+  // ein Treffer zählt doppelt und holt sie zurück
+  life(me).resetToMaxValue();
+  me.applyDamage(2, { cause: "magic" });
+  await wait(6);
+  equal([life(me).effectiveMax - life(me).currentValue, isBat(me), dimension.getEntities({ type: "kingdomsatwar:vampire_bat" }).length], [4, false, 0], "Treffer");
+  ok(!transform(me), "die Gestalt sammelt sich noch");
+  await wait(42);
+  ok(transform(me), "zweites Mal");
+  await wait(20);
+  await clock(6000, wait);
+  await wait(12);
+  ok(!isBat(me), "die Sonne zwingt ihn zurück");
+  revert(me, "gone");
+  // der Sarg: Am Tag schläft er, dann bricht die Nacht herein
+  const spot = { x: at.x + 3, y: at.y, z: at.z + 3 };
+  me.teleport({ x: at.x + 2.5, y: at.y, z: at.z + 1.5 });
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:coffin"));
+  await act("useOnBlock", 0, { ...spot, y: at.y - 1 }, "Up");
+  await wait(4);
+  const half = dimension.getBlock(spot);
+  if (!ok(half.typeId === "kingdomsatwar:coffin", `Sarg gesetzt: ${half.typeId}`)) return;
+  const parts = partsOf(half);
+  equal([dimension.getBlock(parts.head)?.typeId, dimension.getBlock(parts.foot)?.typeId], ["kingdomsatwar:coffin", "kingdomsatwar:coffin"], "Kopf- und Fußteil");
+  ok(lieDown(me, half), "legt sich nicht hinein");
+  equal(dimension.getBlock(parts.head).permutation.getState("kaw:occupied"), true, "der Deckel schließt sich");
+  for (let i = 0; i < 14 && resting(me); i++) await wait(10);
+  equal([resting(me), Math.floor(world.getTimeOfDay() / 100), heard.includes("hero/coffin"), dimension.getBlock(parts.head).permutation.getState("kaw:occupied")], [false, 130, true, false], "die Nacht bricht herein");
+  ok(!lieDown(me, dimension.getBlock(spot)), "nachts keine Ruhe");
+  // ein Vampir schläft darin, bis man auf den Sarg schlägt
+  const guest = dimension.spawnEntity(VAMPIRE, { x: at.x + 6.5, y: at.y, z: at.z + 6.5 });
+  guest.nameTag = "Vlad";
+  await wait(2);
+  const key = `${parts.head.x},${parts.head.y},${parts.head.z}`;
+  lay(guest, { coffin: key });
+  equal([guest.isValid, occupiedBy.get(key)], [false, "Vlad"], "der Vampir schläft");
+  const woken = wake(key, me);
+  await wait(3);
+  equal([woken?.nameTag, occupiedBy.has(key)], ["Vlad", false], "geweckt");
+  woken?.remove();
+  cure(me);
+  world.setAbsoluteTime(before);
+}, { seconds: 45 });
+
+probe("Vampir: Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  const before = world.getAbsoluteTime();
+  await clock(18000, wait);
+  const vampire = dimension.spawnEntity(VAMPIRE, { x: at.x + 9.5, y: at.y, z: at.z + 0.5 });
+  await wait(3);
+  ok(behind(me), "kein Platz hinter ihm");
+  life(vampire).setCurrentValue(10);
+  life(me).resetToMaxValue();
+  ok(shadowStep(vampire, me), "kein Schattenschritt");
+  await wait(18);
+  const far = Math.hypot(vampire.location.x - me.location.x, vampire.location.z - me.location.z);
+  ok(far < 3.5, `steht ${far.toFixed(1)} Blöcke entfernt`);
+  ok(life(me).currentValue < life(me).effectiveMax && life(vampire).currentValue > 10, `Biss: ${life(me).currentValue}, er hat ${life(vampire).currentValue}`);
+  // Er lässt seinesgleichen in Ruhe
+  turn(me);
+  life(me).resetToMaxValue();
+  await wait(20);
+  life(me).resetToMaxValue();
+  const hp = life(me).currentValue;
+  await wait(50);
+  equal(life(me).currentValue, hp, "greift einen Vampir an");
+  // Handel
+  equal(wandererOffers(3)[0], { item: "kingdomsatwar:blood_vial", amount: 1, price: 32 }, "Angebot");
+  me.getComponent("minecraft:inventory").container.addItem(new ItemStack("kingdomsatwar:silver_coin", 4));
+  answers(me, [0]);
+  await openTrade(me, vampire, "Vlad");
+  equal([count(me, "kingdomsatwar:blood_vial"), coins(me)], [1, 4], "Blutphiole gekauft");
+  vampire.remove();
+  cure(me);
+  world.setAbsoluteTime(before);
+}, { seconds: 25 });
