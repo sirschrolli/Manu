@@ -3,8 +3,9 @@
 //   gearItem("morning_star", {
 //     bonus(hit, ctx) { hit.amount *= 1.5; },     vor dem Treffer: mehr Schaden (nur bei echten Hieben, nicht bei Fähigkeiten)
 //     hit(ctx) { … },                             nach jedem Treffer, der ankam: ctx.target, ctx.amount, ctx.falling (Sprungschlag)
-//     kill(ctx) { … },                            wenn der Hieb es niederstreckte
+//     kill(ctx) { … },                            wenn ein Hieb (oder die Fähigkeit) es niederstreckte
 //     use(ctx) { …; return 160; },                Antippen; die Zahl ist die Abklingzeit in Ticks (nichts: keine)
+//     on(ctx, { block, face }) { … },             Antippen eines Blocks; `false`: damit ist nichts zu machen, dann gilt `use`
 //     hold: { ready: 16, tick(ctx, held), release(ctx, held) },     Halten und loslassen; `release` gibt wie `use` die Abklingzeit zurück
 //     held(player, stack, slot) { … },            zehnmal in fünf Sekunden, solange er es in einer Hand hält
 //   });
@@ -74,10 +75,15 @@ world.afterEvents.itemUse.subscribe(guard("Antippen", ({ source, itemStack }) =>
 const TALKS = /chest|barrel|shulker|door|gate|button|lever|table|furnace|smoker|anvil|enchant|brewing|beacon|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|bed$|bell|jukebox|noteblock|repeater|comparator|daylight|sign|cauldron|composter|pot$|campfire|anchor|crafter|bookshelf|frame|cake|dragon_egg/;
 const PLAIN = /stone|brick|plank|log$|wood$|leaves|slab|stairs|wall$|_ore|sand|dirt|grass|moss|tile|shale|block$|pillar|glass/;
 const talks = id => (id.startsWith("kingdomsatwar:") ? !PLAIN.test(id) || TALKS.test(id) : TALKS.test(id));
-world.afterEvents.playerInteractWithBlock.subscribe(guard("Antippen am Block", ({ player, itemStack, block, isFirstEvent }) => {
+world.afterEvents.playerInteractWithBlock.subscribe(guard("Antippen am Block", ({ player, itemStack, block, blockFace: face, isFirstEvent }) => {
   const definition = definitionOf(itemStack);
-  if (!definition?.use || isFirstEvent === false || !player.isSneaking && talks(block.typeId)) return;
-  later(1, () => use(player, itemStack), "Antippen am Block");
+  if (!definition?.use && !definition?.on || isFirstEvent === false || !player.isSneaking && talks(block.typeId)) return;
+  if (!definition.on) return void later(1, () => use(player, itemStack), "Antippen am Block");
+  if (!alive(player) || spectator(player) || system.currentTick - (last.get(player.id) ?? -10) < 4 || cooling(player, itemStack) > 0) return;
+  const result = run(itemStack.typeId, "on", definition.on, context(player, itemStack), { block, face });
+  if (result === false) return void (definition.use && later(1, () => use(player, itemStack), "Antippen am Block"));
+  last.set(player.id, system.currentTick);
+  if (typeof result === "number") cool(player, itemStack, result);
 }));
 
 // ------------------------------------------------------------------------------------------- Halten und loslassen
@@ -180,9 +186,9 @@ function knock(player, target, points) {
   }
 }
 
-on("enemy_killed", ({ player, entity, weapon }) => {
+on("enemy_killed", ({ player, entity, weapon, cause }) => {
   const definition = definitionOf(weapon);
-  if (definition?.kill) run(weapon.typeId, "kill", definition.kill, context(player, weapon, { target: entity }));
+  if (definition?.kill && cause === "entityAttack") run(weapon.typeId, "kill", definition.kill, context(player, weapon, { target: entity }));
 });
 
 // ------------------------------------------------------------------------------------------- In der Hand

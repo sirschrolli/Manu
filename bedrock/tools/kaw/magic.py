@@ -1,0 +1,250 @@
+"""Schritt „magic“: was die Künste der Waffen (bp/scripts/gear) und die Magie (bp/scripts/magic) an Tabellen und Bildern brauchen.
+
+  scripts/data/magic.js          Schlagkraft und Pause jeder Waffe wie in Java, was die Glutspitzhacke schmilzt, Erfahrung aus Erzen
+  aetherit_staff_<rang>          die fünf höheren Stufen des Stabs: In Bedrock kann ein Gegenstand sein Aussehen nicht nach gespeicherten Werten
+                                 wählen, darum ist jede Stufe ein eigener Gegenstand (im Katalog steht nur der erste)
+  attachables                    der Stab in der Hand (leuchtender Kristall) und ausgeholte Waffen: Kriegshammer, Sturmdreizack, Frostspeer, Stab
+  textures/kaw/gui/magic/…       Bilder der Zauber für Menüs; font/glyph_E8.png dieselben als Zeichen im Text"""
+import json
+import re
+
+from PIL import Image, ImageDraw, ImageFilter
+
+from . import attach
+from .common import MOD
+from .equipment import RIGHT, SPOTS, Equipment, display, pulled
+from .itemmodel import save, tint
+from .itemrender import flat
+
+STEP = 73
+RANKS = ["apprentice", "adept", "mage", "magister", "archmage", "aetherlord"]
+#: Der Aether-Ton (Spell.AETHER_COLOR), in dem der Kristall des Stabs glüht
+AETHER = (0xC7, 0x9B, 0xFF)
+SPELLS = ["aether_bolt", "fire", "ice", "lightning", "nature", "earth", "water"]
+#: Schwere Waffen mit einer eigenen Fähigkeit: Ihre Abklingzeit am Gegenstand gehört der Fähigkeit, die Pause zwischen den Hieben rechnet das Script
+SLOW = ["morning_star", "tuning_fork", "phase_blade", "keeper_maul", "soul_scythe", "sea_witch_staff", "shepherd_crook", "draconium_warhammer", "storm_trident", "tide_anchor",
+        "minute_hand"]
+#: Womit man ausholt wie mit einem Dreizack (gedrückt halten, loslassen)
+RAISED = ["draconium_warhammer", "storm_trident", "frost_spear"]
+#: Was die Glutspitzhacke von Minecrafts Erzen schmilzt (nur Rohstoffe und Erze, nie Stein)
+VANILLA_SMELT = {
+    "raw_iron": "iron_ingot", "raw_gold": "gold_ingot", "raw_copper": "copper_ingot", "ancient_debris": "netherite_scrap", "iron_ore": "iron_ingot", "gold_ore": "gold_ingot",
+    "copper_ore": "copper_ingot", "coal_ore": "coal", "diamond_ore": "diamond", "emerald_ore": "emerald", "lapis_ore": "lapis_lazuli", "redstone_ore": "redstone", "quartz_ore": "quartz",
+    "nether_gold_ore": "gold_ingot"}
+#: Erfahrung beim Abbau von Minecrafts Erzen (von, bis)
+VANILLA_XP = {"coal_ore": (0, 2), "diamond_ore": (3, 7), "emerald_ore": (3, 7), "lapis_ore": (2, 5), "redstone_ore": (1, 5), "quartz_ore": (2, 5), "nether_gold_ore": (0, 1)}
+
+
+#: Die Zeichenseite der Magie (glyph_E8.png): die sieben Zauber, dann die Zeichen, die durch Wände leuchten (weiß, das Script färbt sie)
+GLYPHS = [*SPELLS, "foe", "ore", "echo", "trap", "tablet", "rune", "mana", "lock"]
+CELL = 32
+
+
+def glyphs(ctx) -> dict:
+    """Zeichnet die Zeichenseite und gibt zurück, welches Zeichen was ist."""
+    sheet = Image.new("RGBA", (16 * CELL, 16 * CELL))
+    white, big = (255, 255, 255, 255), 4
+
+    def drawn(paint) -> Image.Image:
+        """Viermal so groß gemalt und verkleinert (weiche Kanten), mit einem Hauch Schein."""
+        image = Image.new("RGBA", (CELL * big, CELL * big), (255, 255, 255, 0))
+        paint(ImageDraw.Draw(image), big)
+        halo = image.filter(ImageFilter.GaussianBlur(big * 2.2))
+        halo.putalpha(halo.getchannel("A").point(lambda a: int(a * 0.55)))
+        return Image.alpha_composite(halo, image).resize((CELL, CELL), Image.LANCZOS)
+
+    def foe(pen, k):          # eine Raute aus vier Ecken, in der Mitte ein Punkt
+        for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+            tip = (16 + dx * 12, 16 + dy * 12)
+            for side in (-1, 1):
+                end = (tip[0] - dx * 5 + dy * 5 * side, tip[1] - dy * 5 + dx * 5 * side)
+                pen.line([(tip[0] * k, tip[1] * k), (end[0] * k, end[1] * k)], fill=white, width=int(2.6 * k))
+            pen.ellipse([(tip[0] - 1.3) * k, (tip[1] - 1.3) * k, (tip[0] + 1.3) * k, (tip[1] + 1.3) * k], fill=white)
+        pen.ellipse([13.6 * k, 13.6 * k, 18.4 * k, 18.4 * k], fill=white)
+
+    def ore(pen, k):          # ein Kristall in einem Rahmen
+        pen.polygon([(16 * k, 5 * k), (23 * k, 13 * k), (16 * k, 27 * k), (9 * k, 13 * k)], fill=(255, 255, 255, 215))
+        pen.line([(9 * k, 13 * k), (23 * k, 13 * k)], fill=(150, 150, 160, 255), width=int(1.2 * k))
+        pen.line([(16 * k, 5 * k), (13 * k, 13 * k), (16 * k, 27 * k), (19 * k, 13 * k), (16 * k, 5 * k)], fill=(150, 150, 160, 255), width=k)
+        for x, y, dx, dy in ((2, 2, 1, 1), (30, 2, -1, 1), (2, 30, 1, -1), (30, 30, -1, -1)):
+            pen.line([((x + dx * 6) * k, y * k), (x * k, y * k), (x * k, (y + dy * 6) * k)], fill=white, width=2 * k)
+
+    def echo(pen, k):
+        for r, a in ((13, 120), (8.5, 190), (4, 255)):
+            pen.ellipse([(16 - r) * k, (16 - r) * k, (16 + r) * k, (16 + r) * k], outline=(255, 255, 255, a), width=int(2.2 * k))
+
+    def trap(pen, k):
+        pen.polygon([(16 * k, 4 * k), (29 * k, 27 * k), (3 * k, 27 * k)], outline=white, width=int(2.6 * k))
+        pen.rectangle([14.6 * k, 12 * k, 17.4 * k, 19.5 * k], fill=white)
+        pen.rectangle([14.6 * k, 21.4 * k, 17.4 * k, 24 * k], fill=white)
+
+    def lock(pen, k):
+        pen.arc([10 * k, 5 * k, 22 * k, 19 * k], 180, 360, fill=white, width=int(2.6 * k))
+        pen.line([(11.2 * k, 12 * k), (11.2 * k, 16 * k)], fill=white, width=int(2.6 * k))
+        pen.line([(20.8 * k, 12 * k), (20.8 * k, 16 * k)], fill=white, width=int(2.6 * k))
+        pen.rounded_rectangle([7 * k, 15 * k, 25 * k, 27 * k], radius=2 * k, fill=white)
+        pen.ellipse([14.2 * k, 18.6 * k, 17.8 * k, 22.2 * k], fill=(60, 60, 70, 255))
+
+    def icon(path) -> Image.Image:
+        image = Image.open(ctx.source(f"assets/{MOD}/textures/{path}.png")).convert("RGBA")
+        image = image.crop((0, 0, image.width, image.width))
+        k = max(1, CELL // image.width)
+        return image.resize((image.width * k, image.height * k), Image.NEAREST)
+
+    pictures = {**{spell: icon(f"gui/sprites/spell/{spell}") for spell in SPELLS}, "foe": drawn(foe), "ore": drawn(ore), "echo": drawn(echo), "trap": drawn(trap), "lock": drawn(lock),
+                "tablet": icon("item/fire_spell_tablet"), "rune": icon("item/fire_rune"), "mana": icon("item/mana_crystal")}
+    for i, name in enumerate(GLYPHS):
+        image = pictures[name]
+        sheet.alpha_composite(image, (i % 16 * CELL + (CELL - image.width) // 2, i // 16 * CELL + (CELL - image.height) // 2))
+    save(sheet, ctx.rp / "font/glyph_E8.png")
+    return {name: chr(0xE800 + i) for i, name in enumerate(GLYPHS)}
+
+
+def weapons(ctx) -> tuple:
+    """Schlagkraft mit der Faust und Ticks zwischen zwei Hieben, wie Java sie anzeigt; dazu, wer erhobene Schilde zerschlägt."""
+    found, breaks = {}, {}
+    for full, item in ctx.items.items():
+        if seconds := item["components"].get("minecraft:weapon", {}).get("disable_blocking_for_seconds"):
+            breaks[full.split(":")[1]] = round(seconds * 20)
+        values = {m["type"].split(":")[1]: m["amount"] for m in item["components"].get("minecraft:attribute_modifiers", []) if m.get("slot") in ("mainhand", "hand")}
+        if "attack_damage" in values and full.startswith(MOD):
+            found[full.split(":")[1]] = [round(values["attack_damage"] + 1, 2), round(20 / (4 + values.get("attack_speed", 0)), 2)]
+    return found, {name: found[name][1] for name in SLOW}, breaks
+
+
+def tag(ctx, space: str, kind: str, name: str) -> set:
+    """Alle Einträge eines Merkmals, Verweise aufgelöst: tag(ctx, "c", "item", "ores")."""
+    file, out = ctx.source(f"data/{space}/tags/{kind}/{name}.json"), set()
+    for value in json.loads(file.read_text(encoding="utf-8"))["values"] if file else ():
+        value = value["id"] if isinstance(value, dict) else value
+        if value.startswith("#"):
+            out |= tag(ctx, value[1:].split(":")[0], kind, value.split(":")[1])
+        else:
+            out.add(value)
+    return out
+
+
+def smelting(ctx) -> dict:
+    """Rohstoff oder Erz -> Barren oder Stein."""
+    ores = tag(ctx, "c", "item", "raw_materials") | tag(ctx, "c", "item", "ores")
+    out = {f"minecraft:{k}": f"minecraft:{v}" for k, v in VANILLA_SMELT.items()}
+    out |= {f"minecraft:deepslate_{k}": f"minecraft:{v}" for k, v in VANILLA_SMELT.items() if k.endswith("_ore") and k not in ("quartz_ore", "nether_gold_ore")}
+    for recipe in ctx.data("recipe").values():
+        if recipe.get("type") != "minecraft:smelting":
+            continue
+        wanted = recipe["ingredient"]
+        for item in [wanted] if isinstance(wanted, str) else wanted:
+            if item in ores:
+                out[item] = recipe["result"]["id"]
+    return out
+
+
+def ore_experience(ctx) -> dict:
+    """Erz -> Erfahrung (von, bis), aus dem Quelltext der Blöcke der Mod und für die Erze von Minecraft."""
+    out = {f"minecraft:{k}": list(v) for k, v in VANILLA_XP.items()}
+    out |= {f"minecraft:deepslate_{k}": list(v) for k, v in VANILLA_XP.items() if k not in ("quartz_ore", "nether_gold_ore")}
+    for file in sorted((ctx.main.parents[1] / "main/java/io/github/sirschrolli/kingdomsatwar/registry").glob("*.java")):
+        text = file.read_text(encoding="utf-8")
+        found = re.findall(r'"(\w+_ore)"\s*,\s*p -> new [\w.]*DropExperienceBlock\([\w.]*UniformInt\.of\((\d+), (\d+)\)', text)
+        found += re.findall(r'\b\w*[oO]re\("(\w+_ore)"(?:, (?:true|false))?, (\d+), (\d+)', text)
+        if fixed := re.search(r"static DeferredBlock<DropExperienceBlock> ore\(String name, boolean deep\).*?UniformInt\.of\((\d+), (\d+)\)", text, re.S):
+            found += [(name, *fixed.groups()) for name in re.findall(r'= ore\("(\w+_ore)", (?:true|false)\)', text)]
+        out |= {f"{MOD}:{name}": [int(low), int(high)] for name, low, high in found}
+    return out
+
+
+class Staffs:
+    """Der Stab und die ausgeholten Waffen in der Hand. Die Lagen kommen in eine eigene Datei, damit dieser Schritt allein laufen kann."""
+
+    def __init__(self, ctx):
+        self.ctx, self.equipment = ctx, Equipment(ctx)
+        self.models = self.equipment.models
+
+    HELD = ["variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : -1.0;",
+            "variable.power = math.clamp(variable.held / 10.0, 0.0, 1.0);"]
+
+    def layered(self, ref: str) -> dict:
+        """Ein flaches Bild aus zwei Schichten: der Schaft und der glühende Kristall darüber."""
+        model = dict(self.models.model(ref))
+        elements = flat(self.models.texture(model["textures"]["layer0"]))
+        for e in flat(self.models.texture(model["textures"]["layer1"])):
+            faces = {k: {**f, "texture": "#layer1", "tintindex": 1} for k, f in e["faces"].items()}
+            # ein Hauch dicker als der Schaft, damit nichts flimmert
+            elements.append({"from": [e["from"][0], e["from"][1], 7.46], "to": [e["to"][0], e["to"][1], 8.54], "faces": faces, "light_emission": 15})
+        model["elements"] = elements
+        return model
+
+    def staff(self, rank: str, level: int) -> None:
+        eq, name = self.equipment, "aetherit_staff" + (f"_{rank}" if level else "")
+        model = self.layered(f"{MOD}:item/aetherit_staff_{rank}")
+        casting = self.models.model(f"{MOD}:item/aetherit_staff_{rank}_casting")
+        path, plain, geometry, _ = eq.dress(name, model, {1: AETHER})
+        d = {"identifier": f"{MOD}:{name}", "materials": {"default": "entity_emissive_alpha", "enchanted": "entity_alphatest_glint"},
+             "textures": {"default": path, "plain": plain, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": geometry},
+             "animations": {}, "scripts": {"pre_animation": self.HELD, "animate": []}, "render_controllers": ["controller.render.kaw.item"]}
+        for spot, (when, side) in SPOTS.items():
+            first = spot.startswith("first")
+            shown = display(model, first, side)
+            d["animations"][spot] = eq.holds.add(attach.as_bone(attach.first(shown, side) if first else attach.third(shown, side)), f"aetherit_staff.{spot}")
+            d["scripts"]["animate"].append({spot: when})
+        self.raise_up(d, casting, "aetherit_staff")
+        self.ctx.write("rp", f"attachables/{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": d}})
+        layers = [self.models.texture(model["textures"]["layer0"]), tint(self.models.texture(model["textures"]["layer1"]), AETHER)]
+        layers[0].alpha_composite(layers[1])
+        icon = f"textures/kaw/item/aetherit_staff_{rank}_icon"
+        save(layers[0], self.ctx.rp / (icon + ".png"))
+        if level:
+            base = json.loads((self.ctx.bp / "items/aetherit_staff.json").read_text(encoding="utf-8"))
+            description = base["minecraft:item"]["description"]
+            description["identifier"], description["menu_category"] = f"{MOD}:{name}", {"category": "none"}
+            base["minecraft:item"]["components"]["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(name, icon)}}
+            self.ctx.write("bp", f"items/{name}.json", base)
+
+    def raise_up(self, d: dict, model: dict, label: str) -> None:
+        """Ausgeholt wie mit einem Dreizack, solange er gehalten wird (Equipment.thrown für den Wurfspeer)."""
+        eq = self.equipment
+        shown = display(model, True, RIGHT)
+        lay = [attach.as_bone(attach.first(shown, extra=attach.use_trident(p))) for p in (0.0, 1.0)]
+        eq.replace(d, "first", "variable.held >= 0.0", "first_raise", eq.holds.add(pulled(*lay, "variable.power"), f"{label}_raise.first"))
+        eq.replace(d, "third", "variable.held >= 0.0", "third_raise", eq.holds.add(attach.as_bone(attach.third(display(model, False, RIGHT))), f"{label}_raise.third"))
+
+    def raised(self, name: str) -> None:
+        file = self.ctx.rp / f"attachables/{name}.json"
+        if not file.is_file():
+            self.ctx.warn(f"magic: {name} hat kein Modell für die Hand")
+            return
+        value = json.loads(file.read_text(encoding="utf-8"))
+        d = value["minecraft:attachable"]["description"]
+        if "first_raise" in d["animations"]:
+            return
+        d["scripts"]["pre_animation"] = d["scripts"].get("pre_animation", []) + self.HELD
+        ref, _ = self.models.pick(self.models.definition(name), "firstperson_righthand", True)[0]
+        self.raise_up(d, self.models.model(ref), name)
+        self.ctx._make_room(file)
+        file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    def finish(self) -> None:
+        self.ctx.write("rp", "animations/kaw_magic.animation.json", {"format_version": "1.8.0", "animations": self.equipment.holds.animations})
+
+
+def run(ctx) -> None:
+    table, slow, breaks = weapons(ctx)
+    smelt, experience = smelting(ctx), ore_experience(ctx)
+    line = lambda name, value, note: f"/** {note} */\nexport const {name} = {json.dumps(value, separators=(',', ':'))};\n"
+    ctx.write("bp", "scripts/data/magic.js", "// Erzeugt von tools/kaw/magic.py aus den Werten der Java-Mod, nicht von Hand ändern.\n"
+              + line("WEAPONS", table, "Waffe -> [Schaden mit der Faust, Ticks zwischen zwei Hieben], wie Java sie anzeigt.")
+              + line("SLOW", slow, "Schwere Waffen, deren Pause zwischen den Hieben das Script rechnet (die Abklingzeit am Gegenstand zeigt ihre Fähigkeit).")
+              + line("BREAKS", breaks, "Waffen, die einen erhobenen Schild beiseiteschlagen -> so viele Ticks ist er dann unbrauchbar.")
+              + line("SMELT", smelt, "Was die Glutspitzhacke schmilzt: Rohstoff oder Erz -> Ergebnis.")
+              + line("ORE_XP", experience, "Erfahrungskugeln beim Abbau: Erz -> [von, bis].")
+              + line("GLYPHS", glyphs(ctx), "Eigene Zeichen (rp/font/glyph_E8.png): Zauber und Zeichen, die durch Wände leuchten."))
+    for spell in SPELLS:
+        ctx.copy_texture(f"gui/sprites/spell/{spell}", f"gui/magic/{spell}")
+    staffs = Staffs(ctx)
+    if (ctx.bp / "items/aetherit_staff.json").is_file():
+        for level, rank in enumerate(RANKS):
+            staffs.staff(rank, level)
+        for name in RAISED:
+            staffs.raised(name)
+    staffs.finish()
+    ctx.report(f"{len(table)} Waffen, {len(smelt)} Schmelzrezepte, {len(experience)} Erze mit Erfahrung, {len(RANKS)} Stufen des Stabs")

@@ -1,0 +1,10 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": { "identifier": "kingdomsatwar:clear_lava" },
+    "distance": {
+      "lava": { "fog_start": 0.0, "fog_end": 26.0, "fog_color": "#8A2400", "render_distance_type": "fixed" },
+      "lava_resistance": { "fog_start": 0.0, "fog_end": 26.0, "fog_color": "#8A2400", "render_distance_type": "fixed" }
+    }
+  }
+}

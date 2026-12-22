@@ -1,0 +1,94 @@
+// Sternenbogen, Reifbogen, Meteorarmbrust: Spannen und Zielen macht das Spiel, hier bekommt der Pfeil, was ihn besonders macht. Der Pfeil
+// erscheint, bevor der Schuss gemeldet wird, und kennt schon seinen Schützen – daran erkennen wir, aus welcher Waffe er kam.
+import { world } from "@minecraft/server";
+import { onDamage } from "../core/damage.js";
+import { guard, later } from "../core/time.js";
+import { chill } from "../items/shots.js";
+import { blast, meteorMark } from "./blades.js";
+import { burn, enchantment, eyes, fx, inHand, isPlayer, short, shove, snd } from "./lib.js";
+import { adopt } from "./shots.js";
+import { cool, cooling } from "./use.js";
+
+const ARROWS = new Set(["minecraft:arrow", "kingdomsatwar:steel_arrow_shot", "kingdomsatwar:silver_arrow_shot", "kingdomsatwar:barbed_arrow_shot", "kingdomsatwar:fire_arrow_shot"]);
+/** Kennung des Sternenpfeils -> { power, punch, flame, crit } vom Bogen, der ihn schoss */
+const stars = new Map();
+
+/** Der Sternenbogen tauscht den Pfeil gegen einen aus Sternenlicht: schwerelos, ein Drittel schneller; im Schleichen voll gespannt ein Netzpfeil. */
+function starArrow(player, bow, arrow) {
+  const { dimension } = player, at = arrow.location, v = arrow.getVelocity(), speed = Math.hypot(v.x, v.y, v.z), full = speed > 2.8;
+  let star;
+  try {
+    star = dimension.spawnEntity("kingdomsatwar:star_arrow", at);
+  } catch {
+    // Fehlt das Wesen, fliegt der gewöhnliche Pfeil eben schwerelos
+    const flight = arrow.getComponent("minecraft:projectile");
+    flight.gravity = 0;
+    flight.shoot({ x: v.x * 1.3, y: v.y * 1.3, z: v.z * 1.3 });
+    return;
+  }
+  arrow.remove();
+  const web = full && player.isSneaking && cooling(player, bow) <= 0;
+  if (web) {
+    star.setProperty("kingdomsatwar:look", 1);
+    cool(player, bow, 160);
+    snd(dimension, "AMETHYST_BLOCK_RESONATE", player.location, 1, 1.4);
+  }
+  const flight = star.getComponent("minecraft:projectile");
+  flight.owner = player;
+  flight.shoot({ x: v.x * 1.3, y: v.y * 1.3, z: v.z * 1.3 });
+  stars.set(star.id, { power: enchantment(bow, "power"), punch: enchantment(bow, "punch"), flame: enchantment(bow, "flame"), crit: full, dir: { x: v.x / speed, z: v.z / speed } });
+  snd(dimension, "AMETHYST_BLOCK_CHIME", player.location, 0.8, 1.6);
+}
+
+world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity: arrow }) => {
+  if (!arrow?.isValid || !ARROWS.has(arrow.typeId)) return;
+  const player = arrow.getComponent("minecraft:projectile")?.owner;
+  if (!isPlayer(player)) return;
+  const bow = inHand(player), { dimension } = player;
+  switch (short(bow?.typeId)) {
+    case "star_bow":
+      starArrow(player, bow, arrow);
+      break;
+    case "rime_bow":
+      snd(dimension, "POWDER_SNOW_BREAK", player.location, 0.8, 1.4);
+      fx(dimension, "SNOWFLAKE", { ...eyes(player), y: eyes(player).y - 0.2 }, 6, 0.2, 0.02);
+      adopt(arrow, player, { stays: true, trail: at => fx(dimension, "SNOWFLAKE", at, 1, 0.05), strike: victim => typeof chill === "function" && chill(victim) });
+      break;
+    case "meteor_crossbow": {
+      const v = arrow.getVelocity();
+      arrow.getComponent("minecraft:projectile").shoot({ x: v.x * 1.2, y: v.y * 1.2, z: v.z * 1.2 });
+      const land = (at, victim) => {
+        blast(player, at, { damage: 2, radius: 2, push: 0.45, spare: victim });
+        meteorMark(dimension, at, true);
+      };
+      adopt(arrow, player, {
+        stays: true, trail: at => fx(dimension, "SMALL_FLAME", at, 2, 0.05, 0.01),
+        strike(victim) {
+          burn(victim, 5);
+          land({ ...victim.location }, victim);
+        },
+        ground: at => land(at),
+      });
+      break;
+    }
+    default:
+  }
+}));
+
+// Stärke, Schlag und Flamme des Bogens und der volle Zug gelten auch für den Sternenpfeil
+onDamage("Sternenpfeil", 5, hit => {
+  if (hit.projectile?.typeId !== "kingdomsatwar:star_arrow") return;
+  const from = stars.get(hit.projectile.id);
+  if (!from) return;
+  if (from.power) hit.amount *= 1 + (0.5 * from.power + 0.5) / 2;
+  if (from.crit) hit.amount += Math.random() * (hit.amount / 2 + 1);
+});
+world.afterEvents.projectileHitEntity.subscribe(guard("Sternenpfeil", event => {
+  const from = stars.get(event.projectile?.id), victim = from && event.getEntityHit()?.entity;
+  if (!victim?.isValid) return;
+  if (from.punch) shove(victim, from.dir.x * 0.6 * from.punch, 0.1, from.dir.z * 0.6 * from.punch);
+  if (from.flame) burn(victim, 5);
+}));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId: id }) => {
+  if (stars.has(id)) later(2, () => stars.delete(id), "Sternenpfeil");          // der Treffer wird erst danach gemeldet
+});

@@ -39,6 +39,9 @@
 //   reputation         player, amount, reason                         wer Ansehen vergibt; die Siedlung schreibt es gut
 //   bred, rode         player, entity, id                             Begleiter (gezüchtet, aufgesessen)
 //   group_changed      players                                        Gruppe
+//   blocked, parried   player, attacker, amount, shield               Ausrüstung (mit einem Schild der Mod abgewehrt, im richtigen Augenblick pariert)
+//   survey             player, dimension, min, max                    Ausrüstung (Vermessungsstab: daraus zeichnet die Siedlung einen Bauplan)
+//   reveal_traps       player, ticks, radius                          Ausrüstung (Seelenklang: im Dungeon leuchten die Fallen auf)
 //   blood_moon, eclipse, meteor, sandstorm …  { phase: "start"|"end" }   Ereignisse
 //   raid, eruption, wild_hunt, wildfire  { phase, players }          Reiche, Ereignisse (der Erzähler sagt etwas dazu; ohne players: alle in der Oberwelt)
 //   moment             player, id, again                              wer den Erzähler etwas sagen lassen will (Sätze: story/moments.js)
@@ -57,6 +60,12 @@
 //   no_hero_xp         player, reason               ja, wenn er gerade gar keine bekommt (Vampir)               Vampir
 //   staff_level        player                       Stufe des besten Stabs in den Händen (mehr Mana)            Magie
 //   no_mana_regen      player                       ja, solange sein Mana nicht wiederkehrt (ein Fluch)         Magie
+//   wings              player                       seine Schwingen, auch im Gleitflug („fae_elytra“, „minecraft:elytra“)      Ausrüstung
+//   ban_factor         player                       Anteil, den ein Flugbann bei ihm hält (gute Schwingen: kürzer)      Ausrüstung
+//   trap_factor        player                       Anteil des Schadens von Fallen, der bei ihm ankommt (0: keiner)     Ausrüstung
+//   use_gate           player, key, block, face     ja, wenn sich dort ein Tor öffnete (Feenstaub, Herz der Schatten, Rissschlüssel)   Bauwerke
+//   defeated_here      id, at, dimension            liegt der Boss dieses Horts besiegt am Boden?                       Bosse
+//   recall_boss        player, id, at, dimension    ja, wenn er für eine Gabe wiederkommt                               Bosse
 //   locate             id, from, dimension          { x, y, z, dimension } des nächsten Bauwerks oder nichts    Bauwerke
 //   town               player                       { tier 1–5, residents, beds, buildings, crowned, center … }  Siedlung
 //   crown              player                       [Nyxar, Stadt, Ansehen, Thronsaal, Krone] – was zur Krönung schon da ist  Siedlung

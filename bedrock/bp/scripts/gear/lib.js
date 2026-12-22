@@ -8,6 +8,7 @@ import { particle, sound } from "../core/fx.js";
 import { soundId } from "../core/sounds.js";
 import { guard } from "../core/time.js";
 import { dot, norm } from "../core/vec.js";
+import { ARENAS } from "../data/arenas.js";
 import { WEAPONS } from "../data/magic.js";
 
 export const PLAYER = "minecraft:player";
@@ -254,6 +255,16 @@ export function wear(player, amount = 1, slot = EquipmentSlot.Mainhand) {
   return true;
 }
 
+/** Nimmt ein Stück aus einer Hand (im Kreativmodus bleibt es). */
+export function consume(player, slot = EquipmentSlot.Mainhand) {
+  if (creative(player)) return;
+  const place = gear(player), stack = place.getEquipment(slot);
+  if (!stack) return;
+  if (stack.amount === 1) return void place.setEquipment(slot, undefined);
+  stack.amount -= 1;
+  place.setEquipment(slot, stack);
+}
+
 /** Merkt sich eine Zahl am Gegenstand in der Hand (Seelen der Grabsichel, Feder des Aufziehschlüssels). */
 export function note(player, key, value, slot = EquipmentSlot.Mainhand) {
   const place = gear(player)?.getEquipmentSlot(slot);
@@ -320,9 +331,14 @@ export function wet(entity) {
     return true;
   }
 }
-/** Nacht (Monster wachen)? Nur, wo es Tag und Nacht gibt. */
+/** Die Welt, in der jemand ist („nether“, „the_end“, „the_void“ …). Eine Kampfwelt zählt als die, deren Hort sie nachbildet (BossArenaKind.counts). */
+export const realm = dimension => short(ARENAS[short(dimension.id)]?.home ?? dimension.id);
+export const inWorld = (entity, ...names) => names.includes(realm(entity.dimension));
+/** Nacht (Monster wachen)? Nur, wo es Tag und Nacht gibt; im Feenreich ist immer Dämmerung, in der Schattenwelt immer Nacht. */
 export function night(dimension) {
-  if (dimension.id === "minecraft:nether" || dimension.id === "minecraft:the_end") return false;
+  const where = realm(dimension);
+  if (where === "shadow_world") return true;
+  if (where !== "overworld") return false;
   const time = world.getTimeOfDay();
   return time >= 13000 && time < 23000;
 }

@@ -3,7 +3,7 @@
 // Fehlt jenes Thema in einem Teilbau, sieht man nichts, aber es läuft alles.
 //
 // Größen in Blöcken, Zeiten in Ticks, Farben als 0xRRGGBB wie in Java.
-import { arc as drawArc, bolt, burst, circle as drawCircle, flat, line, pillar as drawPillar, ring, spray, stand, wave as drawWave } from "../boss/core/fx.js";
+import { arc as drawArc, bolt, burst, circle as drawCircle, column, disc, flat, helix, line, pillar as drawPillar, ring, shake as drawShake, spray, stand, wave as drawWave } from "../boss/core/fx.js";
 import { report } from "../core/time.js";
 
 const draw = (fn, ...args) => {
@@ -70,6 +70,16 @@ export const bubble = (dimension, at, color = 0x7fe0ff) => {
 };
 export const thunder = (dimension, at) => draw(bolt, dimension, at);
 export const burstOf = (dimension, sprite, at, options) => draw(burst, dimension, sprite, at, options);
+/** Formen aus Funken mit einem Aufruf: Ring, Scheibe, Säule, Schraube, Strecke, Strahl (Bilder: flame, frost, spark, dust, water, shadow, smoke, glow, star …). */
+export const ringOf = (dimension, sprite, at, radius, options) => draw(ring, dimension, sprite, at, radius, options);
+export const discOf = (dimension, sprite, at, radius, options) => draw(disc, dimension, sprite, at, radius, options);
+export const columnOf = (dimension, sprite, at, radius, height, options) => draw(column, dimension, sprite, at, radius, height, options);
+export const helixOf = (dimension, sprite, at, options) => draw(helix, dimension, sprite, at, options);
+export const lineOf = (dimension, sprite, from, to, options) => draw(line, dimension, sprite, from, to, options);
+export const sprayOf = (dimension, sprite, at, dir, options) => draw(spray, dimension, sprite, at, dir, options);
+/** Liegendes Bild am Boden: ring, fill, glow, swirl, wave, cracks, circle, disk. */
+export const flatOf = (dimension, shape, at, r0, r1, ticks, options) => draw(flat, dimension, shape, at, r0, r1, ticks, options);
+export const shake = (dimension, at, radius, strength, ticks) => draw(drawShake, dimension, at, radius, strength, ticks);
 
 /** Farben der sechs Elemente (DragonType) und des Aethers. */
 export const AETHER = 0xc79bff;

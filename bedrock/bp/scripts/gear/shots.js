@@ -110,6 +110,5 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Geschoss trifft Block", ev
   flying.delete(key);
   const hit = event.getBlockHit();
   call(state, "ground", event.location, hit?.block, hit?.face, state.shot);
-  if (!options(state).stays) gone(state.shot);
+  if (!state.options.stays) gone(state.shot);
 }));
-const options = state => state.options;
