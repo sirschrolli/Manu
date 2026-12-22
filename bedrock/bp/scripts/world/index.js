@@ -1,0 +1,3 @@
+// Bauwerke und Welten: Verzeichnis der Orte, Bauhof, Reiche auf der Karte.
+import "./places.js";
+import "./plan.js";

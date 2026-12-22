@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from .common import BEDROCK, MOD
+from . import siterules
 from .mcstructure import BLOCK_VERSION, Structure, byte, short
 from .vanillastates import Block, entity, parse, translate
 
@@ -126,6 +127,20 @@ class Sample:
             self.parts.append((part["name"], part["info"], (x0, y0, z0), cells.reshape(shape).transpose(0, 2, 1)))
             first, done = last, done + size
         self.frames()
+        self.parts = [(n, i, o, None if c is None else repair(self.data["palette"], self.sea(o, c))) for n, i, o, c in self.parts]
+
+    def sea(self, origin, cells) -> np.ndarray:
+        """Meerwasser bleibt, wie es ist (−1): Wasser zu setzen ist auf Bedrock teuer – jeder Block kommt in eine Warteschlange, und die wird mit
+        ihrer Länge immer langsamer (eine Kachel voll Wasser hielt den Server vier Sekunden an)."""
+        depth = self.data.get("depth") or (38 if self.ground == "seabed" else 24)
+        low, high = {"seabed": (0, depth), "water": (-depth, 0), "coast": (-6, 0), "lava": (-6, 0)}.get(self.ground, (0, 0))
+        wet = [i for i, state in enumerate(self.data["palette"]) if state in ("minecraft:water[level=0]", "minecraft:lava[level=0]")]
+        a, b = max(0, low - origin[1]), min(cells.shape[1], high - origin[1])
+        if a >= b or not wet:
+            return cells
+        out = cells.copy()
+        out[:, a:b][np.isin(out[:, a:b], wet)] = -1
+        return out
 
     def frames(self):
         """Rahmen sind in Java Wesen, in Bedrock Blöcke: Sie kommen als „minecraft:frame[facing=…]“ samt Inhalt ins Feld."""
@@ -277,6 +292,94 @@ def person(entry: dict) -> list:
 
 
 # ---------------------------------------------------------------------------------------------------------------- Kacheln
+#: Was keinen Halt gibt (weder für fallenden Sand noch für etwas, das an einer Wand hängt)
+LOOSE = re.compile(r"^minecraft:(?:(?:cave_|void_)?air|water|lava|fire|soul_fire|bubble_column|cobweb|ladder|vine|glow_lichen|snow|lever|tripwire|scaffolding|"
+                   r"\w*(?:torch|lantern|flower|grass|fern|seagrass|kelp|kelp_plant|bush|sapling|tulip|orchid|bluet|daisy|poppy|dandelion|rose|lilac|peony|"
+                   r"roots|sprouts|fungus|_mushroom|vines|vines_plant|carpet|button|pressure_plate|sign|banner|rail|candle|chain|door|gate|skull|head|coral|coral_fan|"
+                   r"wall_fan|pot|bars|pane|rod|dripleaf|dripleaf_stem|bell|amethyst_bud|cluster|wire|hook|pickle|egg|litter|petals|wildflowers|crop|wheat|"
+                   r"carrots|potatoes|beetroots|cane|bamboo|cactus))(?:\[|$)")
+#: Woraus ein Block wird, der auf Bedrock sofort herabfiele (in Java schwebt er, bis ihn jemand anstößt)
+STEADY = {"sand": "minecraft:sandstone", "red_sand": "minecraft:red_sandstone", "gravel": "minecraft:andesite"}
+#: Suchrichtungen: Seite -> Schritt
+SIDES = {"north": (0, 0, -1), "east": (1, 0, 0), "south": (0, 0, 1), "west": (-1, 0, 0)}
+BACK = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+def repair(java: list, cells: np.ndarray) -> np.ndarray:
+    """Was Java stehen lässt, Bedrock aber abwirft, bekommt Halt: schwebender Sand und Kies, Schleifsteine ohne Wand, Töpfe ohne Boden."""
+    def number(state: str) -> int:
+        if state not in java:
+            java.append(state)
+        return java.index(state)
+
+    def firm(x, y, z) -> bool:
+        if not (0 <= x < cells.shape[0] and 0 <= y < cells.shape[1] and 0 <= z < cells.shape[2]) or cells[x, y, z] < 0:
+            return True         # (das Gelände)
+        return not LOOSE.match(java[cells[x, y, z]])
+
+    def where(pattern: str):
+        wanted = [i for i, state in enumerate(java) if re.match(pattern, state)]
+        return np.argwhere(np.isin(cells, wanted)) if wanted else ()
+
+    changed = cells
+    for x, y, z in where(r"minecraft:(suspicious_)?(sand|red_sand|gravel)(\[|$)"):
+        if y and not firm(x, y - 1, z):
+            name = java[cells[x, y, z]].partition("[")[0].removeprefix("minecraft:")
+            changed = cells.copy() if changed is cells else changed
+            if name.startswith("suspicious_"):
+                changed[x, y - 1, z] = number(STEADY[name.removeprefix("suspicious_")])
+            else:
+                changed[x, y, z] = number(STEADY[name])
+    for x, y, z in where(r"minecraft:grindstone\[.*face=wall"):
+        facing = parse(java[cells[x, y, z]])[1]["facing"]
+        turns = [facing, *(f for f in SIDES if f != facing)]
+        held = next((f for f in turns if firm(*(a + b for a, b in zip((x, y, z), SIDES[BACK[f]])))), None)
+        if held != facing:
+            changed = cells.copy() if changed is cells else changed
+            changed[x, y, z] = number(f"minecraft:grindstone[face={'wall' if held else 'floor'},facing={held or facing}]")
+    for x, y, z in where(r"minecraft:(flower_pot|potted_\w+)$"):
+        if y and (not firm(x, y - 1, z) or java[cells[x, y - 1, z]].startswith(("minecraft:chest", "minecraft:trapped_chest", "minecraft:lectern"))):
+            changed = cells.copy() if changed is cells else changed
+            changed[x, y, z] = number("minecraft:air")
+    return changed
+
+
+CORNERS = ("straight", "inner_left", "inner_right", "outer_left", "outer_right")
+LEFT = {"north": "west", "west": "south", "south": "east", "east": "north"}
+
+
+def corners(java: list, origin, cells) -> list:
+    """Treppen, deren Ecke der Baumeister von Hand gelegt hat (Kegeldächer, Türme): Beim Setzen einer Kachel rechnet das Spiel jede Ecke nach
+    ihren Nachbarn neu – was davon abweicht, setzt build.js danach zurecht. `[x, y, z, Ecke, …]`, Ecke = Stelle in CORNERS."""
+    stairs = {}
+    for i, state in enumerate(java):
+        if "_stairs[" in state:
+            props = parse(state)[1]
+            stairs[i] = (props["facing"], props["half"], props["shape"])
+    if not stairs:
+        return []
+    out = []
+
+    def at(x, y, z, side):
+        dx, _, dz = SIDES[side]
+        x, z = x + dx, z + dz
+        return stairs.get(int(cells[x, y, z])) if 0 <= x < cells.shape[0] and 0 <= z < cells.shape[2] else None
+
+    for x, y, z in np.argwhere(np.isin(cells, list(stairs))):
+        facing, half, shape = stairs[int(cells[x, y, z])]
+        across = ("north", "south") if facing in ("east", "west") else ("east", "west")
+        found = "straight"
+        for other, kind, turn in ((at(x, y, z, facing), "outer", BACK), (at(x, y, z, BACK[facing]), "inner", None)):
+            if other and other[1] == half and other[0] in across:
+                beside = at(x, y, z, turn[other[0]] if turn else other[0])
+                if not beside or beside[0] != facing or beside[1] != half:
+                    found = f"{kind}_{'left' if other[0] == LEFT[facing] else 'right'}"
+                    break
+        if found != shape:
+            out += [int(x) + origin[0], int(y) + origin[1], int(z) + origin[2], CORNERS.index(shape)]
+    return out
+
+
 class Mason:
     """Übersetzt die Palette eines Musters und schneidet fertige Felder in Kacheln."""
 
@@ -414,7 +517,7 @@ class Builder:
     def details(self, entry, sample, mason, origin, cells, part=None):
         signs, books, marks = mason.marks(origin, cells)
         people = [person(e) for e in sample.data["entities"] if (part is None or e["part"] == part) and e["id"] not in NOT_PEOPLE]
-        for key, value in (("signs", signs), ("books", books), ("marks", marks), ("people", people)):
+        for key, value in (("signs", signs), ("books", books), ("marks", marks), ("people", people), ("corners", corners(mason.java, origin, cells))):
             if value:
                 entry[key] = value
         info = sample.info
@@ -431,6 +534,8 @@ class Builder:
                 continue
             what = info.get("kind", "building")
             entry = {"kind": info.get("building", what), "box": [*origin, *(o + s - 1 for o, s in zip(origin, cells.shape))]}
+            if i != len(parts):
+                entry["n"] = i          # (Nummer der Kacheln, wenn vorher ein leeres Bauteil übersprungen wurde)
             if what == "building":
                 entry["floor"] = info["origin"][1]
             entry["tiles"] = self.tiles(f"{name}/{i}", origin, mason.structure(origin, cells))
@@ -445,6 +550,57 @@ class Builder:
 NOT_PEOPLE = {"minecraft:item_frame", "minecraft:glow_item_frame", "minecraft:painting"}
 
 
+#: Uferbauten und alles an Kanten: in Java nur nach Süden gebaut, hier viermal gedreht (die Seeseite muss zum Gelände passen)
+FACING = ("coast", "edge")
+#: Bauwerke, die in Java Merkmale der Landschaft sind (im Archiv der Gewächse): Muster -> Art
+GROWN = {"feature/fae/mondhain": "mondhain", "feature/fae/mystik_stage": "mystik_stage", "feature/fae/moonstone_quarry": "moonstone_quarry"}
+_TURN = {"north": "east", "east": "south", "south": "west", "west": "north"}
+
+
+def turn_state(state: str) -> str:
+    """Dreht einen Java-Blockzustand um eine Vierteldrehung im Uhrzeigersinn."""
+    name, props = parse(state)
+    if not props:
+        return state
+    out = {}
+    for key, value in props.items():
+        if key in _TURN:                                                    # Verbindungen (Zäune, Mauern, Ranken)
+            key = _TURN[key]
+        elif value in _TURN:
+            value = _TURN[value]
+        elif key == "axis":
+            value = {"x": "z", "z": "x"}.get(value, value)
+        elif key == "rotation":
+            value = str((int(value) + 4) % 16)
+        elif key == "shape" and ("_south" in value or "_west" in value or "_east" in value or "_north" in value):      # Schienen
+            value = {"north_south": "east_west", "east_west": "north_south"}.get(value) or "_".join(_TURN.get(w, w) for w in value.split("_"))
+            value = {"west_south": "south_west", "east_south": "south_east", "west_north": "north_west", "east_north": "north_east"}.get(value, value)
+        out[key] = value
+    return f"{name}[{','.join(f'{k}={out[k]}' for k in sorted(out))}]"
+
+
+def turned(sample: Sample, quarters: int) -> Sample:
+    """Dasselbe Muster, um den Ursprung gedreht (90 Grad im Uhrzeigersinn je Schritt)."""
+    for _ in range(quarters):
+        other = Sample.__new__(Sample)
+        other.name, other.info, other.ground, other.world = sample.name, sample.info, sample.ground, sample.world
+        spin = lambda p: [-p[2], p[1], p[0]]  # noqa: E731
+        other.data = {**sample.data, "palette": [turn_state(s) for s in sample.data["palette"]],
+                      "block_entities": [{**e, "pos": spin(e["pos"])} for e in sample.data["block_entities"]],
+                      # (Wesen stehen auf Bruchteilen von Blöcken: die Mitte des Blocks dreht um die Mitte des Ursprungsblocks)
+                      "entities": [{**e, "pos": [round(1 - e["pos"][2], 2), e["pos"][1], e["pos"][0]], "yaw": e.get("yaw", 0) + 90, "nbt": {
+                          k: v for k, v in e.get("nbt", {}).items() if k in ("Profession", "Variant", "LootTable", "Post")}} for e in sample.data["entities"]]}
+        other.parts = []
+        for name, info, origin, cells in sample.parts:
+            if cells is None:
+                other.parts.append((name, info, origin, cells))
+                continue
+            x0, y0, z0 = origin
+            other.parts.append((name, info, (-(z0 + cells.shape[2] - 1), y0, x0), np.flip(cells, axis=2).transpose(2, 1, 0)))
+        sample = other
+    return sample
+
+
 def run(ctx) -> None:
     source = Source()
     if not source.files:
@@ -452,19 +608,34 @@ def run(ctx) -> None:
         return
     builder = Builder(ctx)
     sites = {}
+
+    def add(sites, kind, sample, built=None):
+        entry = sites.setdefault(kind, {"world": sample.world, "ground": sample.ground, "variants": []})
+        name = slug(sample.name)
+        if built:
+            built = [built]
+        elif sample.ground in FACING:
+            quarter = len(entry["variants"])
+            quarters = [quarter] if quarter < 2 else [2, 3]         # (drei Muster, vier Richtungen: das letzte steht zweimal)
+            built = [{**builder.single(f"{name}_{q}", turned(sample, q)), "turn": q} for q in quarters]
+        else:
+            built = [builder.single(name, sample)]
+        for b in built:
+            b["info"] = {k: v for k, v in sample.info.items() if k not in ("kind", "anchors", "posts", "tag", "feature")}
+        entry["variants"] += built
+
     for name in source.names():
         sample = source.sample(name)
         kind = sample.info["kind"]
         group, _, rest = name.partition("/")
         if group == "arena" or name.endswith("/zone"):
             continue        # die Kampfwelten und die Landschaft der Nester kommen eigens
-        entry = sites.setdefault(kind, {"world": sample.world, "ground": sample.ground, "variants": []})
-        if group == "village" and "umbrer" not in name:
-            entry["variants"].append(builder.village(slug(name), sample))
-        else:
-            entry["variants"].append(builder.single(slug(name), sample))
-        info = {k: v for k, v in sample.info.items() if k not in ("kind", "anchors", "posts", "tag")}
-        entry["variants"][-1]["info"] = info
+        add(sites, kind, sample, builder.village(slug(name), sample) if group == "village" and "umbrer" not in name else None)
+    grown = Source(GROWTH)
+    for name in grown.names():
+        if name.rpartition("_")[0] in GROWN:
+            add(sites, GROWN[name.rpartition("_")[0]], grown.sample(name))
+    siterules.write(ctx, sites)
     text = json.dumps(sites, ensure_ascii=False, separators=(",", ":"))
     ctx.write("bp", "scripts/world/generated/sites.js", "// Umgewandelt aus der Java-Mod (tools/kaw/structures.py) – nicht von Hand ändern.\n"
               f"export const SITES = {text};\n")

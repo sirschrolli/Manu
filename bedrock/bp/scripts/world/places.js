@@ -1,0 +1,281 @@
+// Das Verzeichnis aller Bauwerke der Welt: was wo steht, wer schon dort war, wo Truhen, Tore und Bosse auf jemanden warten.
+//
+//   import { placeAt, placesNear, nearest, whenPlaced } from "../world/places.js";
+//   placeAt(player.dimension, player.location)?.kind                       // „crypt“, wenn der Spieler gerade darin steht
+//   placesNear(player.dimension, player.location, 500, "realm_castle")     // alle, die schon stehen, nächstes zuerst
+//   const p = await nearest("volcano", player.dimension, player.location)  // das nächste – auch eins, das noch niemand gesehen hat
+//   p.anchor("throne"), p.marks("keeper_stone"), p.dimension, p.x, p.y, p.z, p.box, p.info
+//   p.data.besiegt = true; p.save();                                       // was ein Thema sich zu diesem Ort merken will
+//
+// Nachrichten (core/bus.js): place_entered { player, id, first, place }, person_placed { entity, place, occasion, details }, place_built { place }.
+import { system, world } from "@minecraft/server";
+import { emit } from "../core/bus.js";
+import { read, write } from "../core/store.js";
+import { every, report } from "../core/time.js";
+import { variants } from "./build.js";
+import { SITES } from "./generated/sites.js";
+
+export const CELL = 256;
+/** So viele Felder je Seite liegen in einem Blatt des Verzeichnisses */
+const LEAF = 16;
+/** Name der Welt bei den Bauwerken -> Dimension */
+export const WORLDS = { overworld: "minecraft:overworld", nether: "minecraft:nether", end: "minecraft:the_end", shadow: "kingdomsatwar:shadow_world",
+  fae: "kingdomsatwar:fae_realm", void: "kingdomsatwar:the_void", abyss: "kingdomsatwar:the_abyss", urmeer: "kingdomsatwar:urmeer" };
+const NAMES = Object.fromEntries(Object.entries(WORLDS).map(([name, id]) => [id, name]));
+export const worldOf = dimension => NAMES[typeof dimension === "string" ? dimension : dimension.id];
+
+const leaves = new Map();
+const dirty = new Set();
+
+function leaf(worldName, cx, cz) {
+  const key = `kaw:orte/${worldName}/${Math.floor(cx / LEAF)},${Math.floor(cz / LEAF)}`;
+  let found = leaves.get(key);
+  if (!found) {
+    // seen: je Feld ein Zeichen (0 = noch nie angesehen, 1 = erledigt); places: die Bauwerke darin
+    found = read(world, key, undefined) ?? { seen: "0".repeat(LEAF * LEAF), places: {} };
+    found.key = key;
+    leaves.set(key, found);
+  }
+  return found;
+}
+const slot = (cx, cz) => (((cx % LEAF) + LEAF) % LEAF) * LEAF + (((cz % LEAF) + LEAF) % LEAF);
+
+export const isSettled = (worldName, cx, cz) => leaf(worldName, cx, cz).seen[slot(cx, cz)] === "1";
+
+export function settle(worldName, cx, cz) {
+  const l = leaf(worldName, cx, cz), i = slot(cx, cz);
+  l.seen = l.seen.slice(0, i) + "1" + l.seen.slice(i + 1);
+  dirty.add(l);
+}
+
+/** Zustände eines Eintrags: 0 = vorgemerkt (steht noch nicht), 1 = wird gebaut, 2 = steht, 3 = die Bewohner sind da */
+export const PLANNED = 0, BUILDING = 1, STANDING = 2, PEOPLED = 3;
+
+/** Ein Bauwerk der Welt. */
+export class Place {
+  constructor(worldName, key, entry) {
+    this.world = worldName;
+    this.key = key;
+    this.entry = entry;
+  }
+  get id() {
+    return `${this.world}/${this.key}`;
+  }
+  get kind() {
+    return this.entry.k;
+  }
+  /** Die Spielart: Kasten, Kacheln, Bewohner, Anker, Angaben aus Java */
+  get spec() {
+    return variants(this.entry.k)[this.entry.v ?? 0];
+  }
+  get info() {
+    return this.spec?.info ?? {};
+  }
+  get x() {
+    return this.entry.p[0];
+  }
+  get y() {
+    return this.entry.p[1];
+  }
+  get z() {
+    return this.entry.p[2];
+  }
+  get dimension() {
+    return world.getDimension(WORLDS[this.world]);
+  }
+  get standing() {
+    return this.entry.s >= STANDING;
+  }
+  /** Was sich andere Themen zu diesem Ort merken (danach `save()`). */
+  get data() {
+    return (this.entry.d ??= {});
+  }
+  save() {
+    const [cx, cz] = this.key.split("/")[0].split(",").map(Number);
+    dirty.add(leaf(this.world, cx, cz));
+  }
+  /** Der ganze Kasten in Weltkoordinaten: { x0, y0, z0, x1, y1, z1 } */
+  get box() {
+    const parts = this.spec.parts ?? [this.spec], lifts = this.entry.h ?? [];
+    const low = i => Math.min(...parts.map((p, n) => p.box[i] + (i === 1 ? lifts[n] ?? 0 : 0)));
+    const high = i => Math.max(...parts.map((p, n) => p.box[i] + (i === 4 ? lifts[n] ?? 0 : 0)));
+    return { x0: this.x + low(0), y0: this.y + low(1), z0: this.z + low(2), x1: this.x + high(3), y1: this.y + high(4), z1: this.z + high(5) };
+  }
+  at([a, b, c], lift = 0) {
+    return { x: this.x + a, y: this.y + b + lift, z: this.z + c };
+  }
+  /** Ein benannter Anker aus Java („throne“, „treasury“ …). */
+  anchor(name) {
+    const found = this.spec.anchors?.[name];
+    return found && this.at(found);
+  }
+  /** Alle Stellen, an denen ein bestimmter Block der Mod steht („keeper_stone“, „dungeon_gate“ …); ohne Namen: alle samt Namen. */
+  marks(name) {
+    const out = [];
+    (this.spec.parts ?? [this.spec]).forEach((part, i) => {
+      for (const [block, a, b, c] of part.marks ?? []) if (!name || block === name) out.push({ block, ...this.at([a, b, c], this.entry.h?.[i]) });
+    });
+    return out;
+  }
+  /** Um wie viel das Haus höher steht, zu dem eine Stelle des Musters gehört. */
+  lift([a, , c]) {
+    const lifts = this.entry.h;
+    if (!lifts) return 0;
+    const i = this.spec.parts.findIndex((p, n) => p.floor !== undefined && a >= p.box[0] - 1 && a <= p.box[3] + 1 && c >= p.box[2] - 1 && c <= p.box[5] + 1);
+    return i < 0 ? 0 : lifts[i];
+  }
+  /** Alle Bewohner mit Ort in der Welt: { id, x, y, z, occasion, details } – Orte in den Einzelheiten (Bett, Arbeit, Tür) ebenso. */
+  people() {
+    const out = [];
+    (this.spec.parts ?? [this.spec]).forEach((part, i) => {
+      const lift = this.entry.h?.[i] ?? 0;
+      for (const [id, a, b, c, occasion, details] of part.people ?? []) {
+        const moved = {};
+        for (const [k, v] of Object.entries(details ?? {})) moved[k] = Array.isArray(v) && v.length === 3 && v.every(n => typeof n === "number") ? this.at(v, this.lift(v)) : v;
+        out.push({ id, ...this.at([a, b, c], lift), occasion, details: moved });
+      }
+    });
+    return out;
+  }
+  distance(location) {
+    return Math.hypot(this.x - location.x, this.z - location.z);
+  }
+}
+
+const cellOf = v => Math.floor(v / CELL);
+
+/** Trägt ein Bauwerk ein; `extra`: ein zweites im selben Feld („t“ = tief im Fels, „w“ = Wachturm). */
+export function enter(worldName, cx, cz, entry, extra = "") {
+  const l = leaf(worldName, cx, cz), key = `${cx},${cz}${extra && "/" + extra}`;
+  l.places[key] = entry;
+  dirty.add(l);
+  return new Place(worldName, key, entry);
+}
+export function strike(worldName, cx, cz, extra = "") {
+  const l = leaf(worldName, cx, cz);
+  delete l.places[`${cx},${cz}${extra && "/" + extra}`];
+  dirty.add(l);
+}
+export function entryAt(worldName, cx, cz, extra = "") {
+  const key = `${cx},${cz}${extra && "/" + extra}`, entry = leaf(worldName, cx, cz).places[key];
+  return entry && new Place(worldName, key, entry);
+}
+function* cellPlaces(worldName, cx, cz) {
+  for (const extra of ["", "t", "w"]) {
+    const found = entryAt(worldName, cx, cz, extra);
+    if (found) yield found;
+  }
+}
+
+/** Das Bauwerk, in dem dieser Ort liegt (mit etwas Rand). */
+export function placeAt(dimension, { x, y, z }, margin = 4) {
+  const name = worldOf(dimension);
+  if (!name) return undefined;
+  // Wachtürme stehen auf den Ecken der Felder, darum auch die Nachbarn
+  for (const cx of new Set([cellOf(x - 24), cellOf(x + 24)])) {
+    for (const cz of new Set([cellOf(z - 24), cellOf(z + 24)])) {
+      for (const place of cellPlaces(name, cx, cz)) {
+        if (!place.standing) continue;
+        const b = place.box;
+        if (x >= b.x0 - margin && x <= b.x1 + 1 + margin && z >= b.z0 - margin && z <= b.z1 + 1 + margin && y >= b.y0 - margin && y <= b.y1 + 1 + margin) return place;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Alle Bauwerke (einer Art), die im Umkreis schon stehen – das nächste zuerst. `planned`: auch vorgemerkte. */
+export function placesNear(dimension, location, radius = 1000, kind, planned = false) {
+  const name = worldOf(dimension), out = [];
+  if (!name) return out;
+  for (let cx = cellOf(location.x - radius); cx <= cellOf(location.x + radius); cx++) {
+    for (let cz = cellOf(location.z - radius); cz <= cellOf(location.z + radius); cz++) {
+      for (const place of cellPlaces(name, cx, cz)) {
+        if ((planned || place.standing) && (!kind || place.kind === kind) && place.distance(location) <= radius) out.push(place);
+      }
+    }
+  }
+  return out.sort((a, b) => a.distance(location) - b.distance(location));
+}
+
+/** Ein Ort nach seiner Kennung (`place.id`). */
+export function placeById(id) {
+  const [worldName, cell, extra] = id.split("/"), [cx, cz] = cell.split(",").map(Number);
+  return entryAt(worldName, cx, cz, extra);
+}
+
+// ------------------------------------------------------------------------------------------------ Betreten und Bewohner
+const inside = new Map();
+
+/** Setzt die Bewohner eines Bauwerks (einmal; was in ungeladenen Chunks steht, kommt beim nächsten Mal). */
+function populate(place) {
+  const people = place.people(), done = place.entry.n ?? 0;
+  let i = done;
+  for (; i < people.length; i++) {
+    const { id, x, y, z, occasion, details } = people[i];
+    try {
+      const entity = place.dimension.spawnEntity(id, { x, y: y + 0.05, z }, { initialPersistence: true, initialRotation: details.yaw ?? 0 });
+      entity.setDynamicProperty("kaw:place", place.id);
+      emit("person_placed", { entity, place, occasion, details });
+    } catch (error) {
+      if (String(error).includes("Unloaded") || String(error).includes("unloaded")) break;
+      report(`Bewohner ${id}`, error);
+    }
+  }
+  if (i === done && i < people.length) return;
+  place.entry.n = i;
+  if (i >= people.length) {
+    place.entry.s = PEOPLED;
+    delete place.entry.n;
+  }
+  place.save();
+}
+
+export function watch() {
+  for (const player of world.getAllPlayers()) {
+    const name = worldOf(player.dimension);
+    if (!name) continue;
+    const { x, y, z } = player.location;
+    for (let cx = cellOf(x - 72); cx <= cellOf(x + 72); cx++) {
+      for (let cz = cellOf(z - 72); cz <= cellOf(z + 72); cz++) {
+        for (const place of cellPlaces(name, cx, cz)) {
+          if (place.entry.s !== STANDING) continue;
+          const b = place.box;
+          if (Math.max(b.x0 - x, x - b.x1, b.z0 - z, z - b.z1) < 48) populate(place);
+        }
+      }
+    }
+    const here = placeAt(player.dimension, { x, y, z }), before = inside.get(player.id);
+    if (here?.id === before) continue;
+    if (!here) {
+      inside.delete(player.id);
+      continue;
+    }
+    inside.set(player.id, here.id);
+    const visitors = (here.entry.w ??= []), first = !visitors.includes(player.name);
+    if (first) {
+      visitors.push(player.name);
+      here.save();
+    }
+    emit("place_entered", { player, id: here.kind, first, place: here });
+  }
+}
+/** Das Bauwerk, in dem ein Spieler gerade ist. */
+export const placeOf = player => {
+  const id = inside.get(player.id);
+  return id && placeById(id);
+};
+
+world.afterEvents.worldLoad.subscribe(() => every(20, watch, "Orte"));
+world.afterEvents.playerLeave.subscribe(event => inside.delete(event.playerId));
+
+function saveAll() {
+  for (const l of dirty) {
+    const { key, ...value } = l;
+    write(world, key, value);
+  }
+  dirty.clear();
+}
+every(100, saveAll, "Orte sichern");
+system.beforeEvents.shutdown.subscribe(saveAll);
+export { saveAll, SITES };
