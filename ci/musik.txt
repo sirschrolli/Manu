@@ -1,4 +1,4 @@
-# Lauf 1: alle Stücke
+# Lauf 2: alle Stücke mit mehr Höhen und geführten Spitzen (3a4323e0)
 overworld_day overworld_night nether end shadow_world void fae_realm urmeer abyss
 battle_dragon_1 battle_dragon_2 battle_magic_1 battle_magic_2 battle_beast_1 battle_beast_2
 battle_dark_1 battle_dark_2 battle_warrior_1 battle_warrior_2 victory
