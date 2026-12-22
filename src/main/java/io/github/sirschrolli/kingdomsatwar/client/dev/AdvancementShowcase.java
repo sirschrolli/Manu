@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.dev;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue;
 import io.github.sirschrolli.kingdomsatwar.advancement.Collector;
@@ -8,13 +9,16 @@ import java.util.Deque;
 import java.util.List;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Die eigenen Fortschritte ({@code fortschritte}, 2.0): Ein Held hat schon einiges erreicht; das Fenster der Fortschritte zeigt nur die
  * eigenen Reiter, jeder auf seinem Hintergrund – die sechs gewachsenen (Königreiche, Held, Abenteuer, Welten, Bosse, Drachen) und seit
- * 1.0 Beta 19 die acht großen, dazu ein Eintrag unter dem Mauszeiger und die kleinen Hinweise oben rechts. {@code fortschritte_streifen}
+ * 1.0 Beta 17 die acht großen, dazu ein Eintrag unter dem Mauszeiger und die kleinen Hinweise oben rechts. {@code fortschritte_streifen}
  * blättert die großen Reiter ganz durch, Seite für Seite (zum Nachsehen aller Symbole).
  */
 final class AdvancementShowcase {
@@ -87,6 +91,18 @@ final class AdvancementShowcase {
         });
     }
 
+    /** Klickt auf den Reiter an dieser Stelle (acht liegen oben am Fenster, die übrigen unten). */
+    private static Step click(int place) {
+        return Step.once(minecraft -> {
+            Screen screen = minecraft.gui.screen();
+            if (screen != null) {
+                double x = (screen.width - 252) / 2.0 + 32.0 * (place % 8) + 14.0;
+                double y = (screen.height - 140) / 2.0 + (place < 8 ? -12.0 : 150.0);
+                screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+            }
+        });
+    }
+
     /** Die Maus auf das Symbol in dieser Spalte und Reihe (oben im Reiter; über jeder Gruppe liegt eine halbe Reihe für ihren Namen). */
     private static Step hover(int column, double row) {
         return Step.once(minecraft -> {
@@ -148,6 +164,19 @@ final class AdvancementShowcase {
             steps.add(Step.waitTicks(4));
             steps.add(Step.screenshot("adv_" + tab.id() + "_2"));
         }
+        // wie von Hand: schließen, wieder öffnen, Reiter anklicken (einen davon zweimal), blättern – und bei offenem Fenster etwas erreichen
+        steps.add(Step.screen(minecraft -> null));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.screen(minecraft -> new AdvancementsScreen(minecraft.player.connection.getAdvancements())));
+        int clicks = 0;
+        for (int place : new int[] {6, 10, 1, 13, 6}) {
+            steps.add(click(place));
+            steps.add(Step.waitTicks(4));
+            steps.add(scroll(16 * 6));
+            steps.add(Step.waitTicks(4));
+            steps.add(Step.screenshot("adv_klick_" + ++clicks));
+        }
+        toast(steps, "adv_klick_neu", 1, 22);
         // unter dem Mauszeiger: ein Eintrag und der Kopf einer Gruppe mit seinem Balken
         steps.add(Step.screen(minecraft -> new AdvancementsScreen(minecraft.player.connection.getAdvancements())));
         for (String tab : List.of("bestiary", "armoury", "kitchen")) {

@@ -8,7 +8,7 @@ import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Strichliste eines Spielers (seit 1.0 Beta 19): wie oft er etwas getan hat, das Minecraft nicht zählt – geschmiedet, gebraut, einem
+ * Strichliste eines Spielers (seit 1.0 Beta 17): wie oft er etwas getan hat, das Minecraft nicht zählt – geschmiedet, gebraut, einem
  * Freund aufgeholfen. Gezählt wird nur, wofür es im {@link Catalogue} auch etwas zu erreichen gibt. Überlebt den Tod.
  */
 public final class Tally {

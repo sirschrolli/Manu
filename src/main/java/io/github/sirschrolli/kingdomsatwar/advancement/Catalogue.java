@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Das große Verzeichnis der Fortschritte (seit 1.0 Beta 19): acht Reiter, jeder mit Gruppen und ihren Einträgen – jedes Wesen, jeder Ort,
+ * Das große Verzeichnis der Fortschritte (seit 1.0 Beta 17): acht Reiter, jeder mit Gruppen und ihren Einträgen – jedes Wesen, jeder Ort,
  * jede Landschaft, jeder besondere Gegenstand, jedes Gericht. Die Datengenerierung macht daraus die Fortschritte und ihre Texte
  * ({@code MoreAdvancements}), im Spiel weiß der {@link Collector} daraus, was zählt, und {@link AdvancementLayout}, wo alles steht.
  *

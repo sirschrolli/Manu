@@ -70,7 +70,7 @@ public final class SharedQuests {
         if (!Quests.take(player, offer.quest())) {
             return Groups.Result.no("quest_full", Quests.MAX_ACTIVE);
         }
-        // seit 1.0 Beta 19: „Geteilte Arbeit“ für beide
+        // seit 1.0 Beta 17: „Geteilte Arbeit“ für beide
         io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(player, "settlement/group_quest");
         ServerPlayer host = player.level().getServer().getPlayerList().getPlayer(from);
         if (host != null) {

@@ -44,7 +44,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 
-/** Kunststücke: auf besondere Weise gesiegt, tief gefallen, weit gereist – was keine Statistik zählt (seit 1.0 Beta 19). */
+/** Kunststücke: auf besondere Weise gesiegt, tief gefallen, weit gereist – was keine Statistik zählt (seit 1.0 Beta 17). */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Feats {
     public static final double LONG_SHOT = 40.0;

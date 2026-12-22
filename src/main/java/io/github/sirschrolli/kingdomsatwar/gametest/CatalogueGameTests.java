@@ -100,7 +100,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Das große Verzeichnis der Fortschritte (seit 1.0 Beta 19): Alles darin gibt es wirklich – Eltern, Symbole, Texte in beiden Sprachen,
+ * Das große Verzeichnis der Fortschritte (seit 1.0 Beta 17): Alles darin gibt es wirklich – Eltern, Symbole, Texte in beiden Sprachen,
  * Bauwerke und Landschaften –, alles lässt sich erreichen, und jede Art, etwas zu erreichen, löst auch aus. Dazu: wie viel der Server beim
  * Betreten schickt, wie viel Zeit das Umsehen kostet, und dass ein Spieler einer älteren Welt still nachholt, was er schon geschafft hat.
  */

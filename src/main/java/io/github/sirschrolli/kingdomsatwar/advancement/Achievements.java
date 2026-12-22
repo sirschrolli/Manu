@@ -25,7 +25,7 @@ public final class Achievements {
 
     /**
      * Verleiht {@code kingdomsatwar:<path>} ganz (wenn es ihn gibt und er noch fehlt). Jeder Ruf zählt außerdem auf der Strichliste, wenn
-     * es dort etwas zu erreichen gibt (seit 1.0 Beta 19, {@link Tally}).
+     * es dort etwas zu erreichen gibt (seit 1.0 Beta 17, {@link Tally}).
      */
     public static void grant(ServerPlayer player, String path) {
         Tally.add(player, path);

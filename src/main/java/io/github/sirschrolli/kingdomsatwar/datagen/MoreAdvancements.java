@@ -17,7 +17,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.world.item.ItemStackTemplate;
 
 /**
- * Die Fortschritte des {@link Catalogue} (seit 1.0 Beta 19): acht Reiter mit Gruppen. Die Bedingungen der meisten treten nie von selbst
+ * Die Fortschritte des {@link Catalogue} (seit 1.0 Beta 17): acht Reiter mit Gruppen. Die Bedingungen der meisten treten nie von selbst
  * ein – der {@code Collector} vergibt sie; nur Zähmen, Züchten und Reiten meldet Minecraft. Im Chat meldet sich keiner von selbst.
  */
 final class MoreAdvancements {

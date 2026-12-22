@@ -353,7 +353,7 @@ public final class ModGameTests {
         WalkGameTests.init();      // seit 2.0.1: Begehbarkeit der Bauwerke
         CompanionGameTests.init(); // seit 2.0: zähmbare Begleiter
         AdvancementGameTests.init(); // seit 2.0: nur noch eigene Fortschritte
-        CatalogueGameTests.init(); // seit 1.0 Beta 19: das große Verzeichnis der Fortschritte
+        CatalogueGameTests.init(); // seit 1.0 Beta 17: das große Verzeichnis der Fortschritte
         OutlawGameTests.init();    // die übrigen eigenen Monster
         WaterGameTests.init();     // die eigenen Wassertiere
         ArmyGameTests.init();      // Ausbildung, Söldnertafel und Söldnerhaus

@@ -22,7 +22,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Was das Fenster der Fortschritte für die großen Reiter mehr kann (seit 1.0 Beta 19; eingehängt mit Mixins): Die Reiter stehen immer in
+ * Was das Fenster der Fortschritte für die großen Reiter mehr kann (seit 1.0 Beta 17; eingehängt mit Mixins): Die Reiter stehen immer in
  * derselben Reihenfolge, über jeder Gruppe steht ihr Name mit dem Stand („Wald und Flur 5/12“), und was außerhalb des Fensters liegt,
  * wird gar nicht erst gezeichnet – bei fast fünfhundert Symbolen in einem Reiter macht das den Unterschied.
  */

@@ -630,7 +630,7 @@ public final class RealmRaids {
             }
         }
         message(level, raid, Component.translatable("raid.kingdomsatwar.victory", raid.realm.shortName(), silver).withStyle(ChatFormatting.GREEN));
-        // seit 1.0 Beta 19 ein Strich für jeden, der in der Nähe des Banners stand (Fortschritt „Nicht mit mir“)
+        // seit 1.0 Beta 17 ein Strich für jeden, der in der Nähe des Banners stand (Fortschritt „Nicht mit mir“)
         for (ServerPlayer defender : level.players()) {
             if (defender.distanceToSqr(Vec3.atCenterOf(raid.banner)) < BAR_RANGE * BAR_RANGE) {
                 io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(defender, "war/warband");

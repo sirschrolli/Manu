@@ -164,7 +164,7 @@ public class GriffinEntity extends SoaringBird {
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(2, new StrikeGoal());
         this.goalSelector.addGoal(3, new OnGround(new MeleeAttackGoal(this, 1.25, true)));
-        this.goalSelector.addGoal(4, new OnGround(new BreedGoal(this, 0.9)));   // fehlte bis 1.0 Beta 19: Gefüttert fanden sie nie zueinander
+        this.goalSelector.addGoal(4, new OnGround(new BreedGoal(this, 0.9)));   // fehlte bis 1.0 Beta 17: Gefüttert fanden sie nie zueinander
         this.goalSelector.addGoal(4, new EatGoal());
         this.goalSelector.addGoal(5, new SettleGoal());
         this.goalSelector.addGoal(5, new LandGoal());

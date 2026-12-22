@@ -70,7 +70,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Sammelt für jeden Spieler ein, was er im {@link Catalogue} erreicht hat (seit 1.0 Beta 19): Er sieht nach, welche Wesen vor ihm stehen,
+ * Sammelt für jeden Spieler ein, was er im {@link Catalogue} erreicht hat (seit 1.0 Beta 17): Er sieht nach, welche Wesen vor ihm stehen,
  * wo er ist, was er bei sich trägt, und hört auf die Statistik von Minecraft. Damit das nichts kostet, sieht er nur alle zwei Sekunden
  * nach (die Spieler reihum) und fragt nie nach etwas, das schon erreicht ist.
  *

@@ -98,7 +98,7 @@ final class MilestoneTab {
         branch(tree, HeroSkill.Branch.FORTUNE, "rabbit_foot", "Fortune Favours the Bold", "Das Glück ist mit den Mutigen");
         branch(tree, HeroSkill.Branch.ALCHEMIST, "brewing_stand", "The Perfect Mixture", "Die perfekte Mischung");
         branch(tree, HeroSkill.Branch.ENCHANTER, "enchanting_table", "A Way with Words", "Magie des Wortes");
-        branch(tree, HeroSkill.Branch.SMITH, "anvil", "Forged in Fire", "Im Feuer geschmiedet");
+        branch(tree, HeroSkill.Branch.SMITH, "anvil", "Hammer and Anvil", "Hammer und Amboss");
         branch(tree, HeroSkill.Branch.MINER, "iron_pickaxe", "Heart of the Mountain", "Herz des Berges");
         branch(tree, HeroSkill.Branch.WOODCUTTER, "iron_axe", "Rings of a Tree", "Jahresringe");
         branch(tree, HeroSkill.Branch.COOK, "smoker", "Salt of the Earth", "Das Salz in der Suppe");

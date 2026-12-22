@@ -28,7 +28,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ToastAddEvent;
 
 /**
- * Der kleine Hinweis für die vielen Einträge zum Sammeln (seit 1.0 Beta 19): Kommen mehrere auf einmal, teilen sie sich ein Kärtchen, das
+ * Der kleine Hinweis für die vielen Einträge zum Sammeln (seit 1.0 Beta 17): Kommen mehrere auf einmal, teilen sie sich ein Kärtchen, das
  * einen nach dem anderen zeigt – statt den halben Bildschirm mit Meldungen zu füllen. Sind es viele, nennt es zum Schluss nur noch ihre
  * Zahl. Ganze Gruppen, Stufen und Kunststücke behalten die große Meldung von Minecraft.
  */

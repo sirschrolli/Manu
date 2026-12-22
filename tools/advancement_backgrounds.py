@@ -9,7 +9,7 @@ Hintergründe der eigenen Fortschritts-Reiter (2.0): je eine nahtlose Kachel 16�
   crimson  – Bezwinger: schwarzrote Steine mit Glutfugen
   moss     – Abenteuer: moosiger Waldboden
 
-Seit 1.0 Beta 19 die acht großen Reiter:
+Seit 1.0 Beta 17 die acht großen Reiter:
 
   parchment – Bestiarium: gealtertes Pergament        iron   – Waffenkammer: genietete Eisenplatten
   hide      – Die Jagd: Leder mit einer Naht          tiles  – Küche: Kacheln, jede zweite mit einer Raute
@@ -172,7 +172,7 @@ def moss() -> Image.Image:
 
 
 # ---------------------------------------------------------------------------------------------
-# Die acht großen Reiter (1.0 Beta 19)
+# Die acht großen Reiter (1.0 Beta 17)
 # ---------------------------------------------------------------------------------------------
 
 def parchment() -> Image.Image:

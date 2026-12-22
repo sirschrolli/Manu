@@ -90,7 +90,7 @@ public final class FishLog {
         return entry == null ? 0 : entry.best();
     }
 
-    /** Geht das ganze Buch durch (für die Fortschritte, seit 1.0 Beta 19). */
+    /** Geht das ganze Buch durch (für die Fortschritte, seit 1.0 Beta 17). */
     public void forEach(java.util.function.BiConsumer<FishSpecies, Entry> reader) {
         this.entries.forEach(reader);
     }
