@@ -5,8 +5,9 @@
     "K": "minecraft:calcite"
   },
   "pattern": [
-    "KK",
-    "KK"
+    " K ",
+    "K K",
+    " K "
   ],
   "result": {
     "count": 4,

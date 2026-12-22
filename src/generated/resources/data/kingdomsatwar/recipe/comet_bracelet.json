@@ -6,8 +6,8 @@
     "G": "kingdomsatwar:void_shard"
   },
   "pattern": [
-    "BGB",
-    "B B"
+    "B B",
+    "BGB"
   ],
   "result": {
     "id": "kingdomsatwar:comet_bracelet"

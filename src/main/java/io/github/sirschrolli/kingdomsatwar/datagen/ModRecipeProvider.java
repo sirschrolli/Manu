@@ -1050,7 +1050,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output, key("clock_bronze"));
         shaped(RecipeCategory.BUILDING_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.ClockTower.CLOCKWORK.get(), 4).pattern(" B ").pattern("BCB")
                 .pattern(" B ").define('B', clockBronze).define('C', chronit).unlockedBy(getHasName(chronit), has(chronit)).save(output, key("clockwork"));
-        shaped(RecipeCategory.BUILDING_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.ClockTower.CLOCK_FACE.get(), 4).pattern("KK").pattern("KK")
+        shaped(RecipeCategory.BUILDING_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.ClockTower.CLOCK_FACE.get(), 4).pattern(" K ").pattern("K K")
+                .pattern(" K ")   // (vier im Quadrat wären polierter Kalzit)
                 .define('K', net.minecraft.world.item.Items.CALCITE)
                 .unlockedBy(getHasName(net.minecraft.world.item.Items.CALCITE), has(net.minecraft.world.item.Items.CALCITE))
                 .save(output, key("clock_face"));
@@ -1915,11 +1916,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('H', Items.GOAT_HORN)
                 .unlockedBy("has_dragon_scale", has(ModTags.Items.DRAGON_SCALES))
                 .save(output, key("dragon_horn"));
-        // Vermessungsstab (Dragon Architect): zwei Stöcke mit Messingspitze
+        // Vermessungsstab (Dragon Architect): zwei Stöcke mit Messingring in der Mitte (schräg gelegt wäre es der Kupferspeer von Minecraft)
         shaped(RecipeCategory.TOOLS, ModItems.SURVEYORS_ROD.get())
-                .pattern("  C")
-                .pattern(" S ")
-                .pattern("S  ")
+                .pattern("S")
+                .pattern("C")
+                .pattern("S")
                 .define('C', Items.COPPER_INGOT)
                 .define('S', Items.STICK)
                 .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT))
@@ -2976,7 +2977,14 @@ public class ModRecipeProvider extends RecipeProvider {
         // Leere
         ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.SKY_IRON_RING), voidShard, skyIron);
         amulet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.VOID_AMULET), voidShard, skyIron);
-        bracelet(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.COMET_BRACELET), voidShard, skyIron, null);
+        // (der Stein sitzt unten: andersherum wäre es der Helm der Sternwandler)
+        shaped(RecipeCategory.TOOLS, of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.COMET_BRACELET))
+                .pattern("B B")
+                .pattern("BGB")
+                .define('G', voidShard)
+                .define('B', skyIron)
+                .unlockedBy(getHasName(voidShard), has(voidShard))
+                .save(output, key("comet_bracelet"));
         belt(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.ORBIT_BELT), voidShard, skyIron, leather);
         // Abgrund
         ring(of.apply(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.CHAOS_RING), chronit, chaosIron);
