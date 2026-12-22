@@ -529,7 +529,8 @@ def main() -> None:
     ap.add_argument("--spalten", type=int, default=3)
     ap.add_argument("--zeilen", type=int, default=3)
     ap.add_argument("--breite", type=int, default=640)
-    ap.add_argument("--blick", default="-38,30;142,30", help="Blickrichtungen yaw,pitch mit ; getrennt")
+    ap.add_argument("--blick", default="-34,14;146,16;-50,38", help="Blickrichtungen yaw,pitch mit ; getrennt")
+    ap.add_argument("--kamera", default="", help="weitere Innenansichten: x,y,z,x,y,z (Auge, Blickziel) mit ; getrennt")
     ap.add_argument("--jar", type=Path, default=JAR)
     args = ap.parse_args()
     out = args.out or args.ordner / "bilder"
@@ -540,7 +541,8 @@ def main() -> None:
     files = sorted(f for f in args.ordner.glob("*.txt") if any(fnmatch.fnmatch(f.stem, p) for p in args.only.split(",")))
     for file in files:
         scene = Scene(file, assets, lib)
-        views = [scene.around(*(float(v) for v in b.split(",")), w, h) for b in args.blick.split(";")]
+        views = [scene.around(*(float(v) for v in b.split(",")), w, h) for b in args.blick.split(";") if b]
+        views += [scene.inside([float(v) for v in c.split(",")], w, h) for c in args.kamera.split(";") if c]
         if args.innen:
             views += [scene.inside(c, w, h) for c in scene.cams]
         img = Image.new("RGB", (w * len(views), h))

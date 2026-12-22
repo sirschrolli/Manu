@@ -46,6 +46,8 @@ public final class Blueprint {
     private final List<Entry> blocks;
     private final BoundingBox bounds;
     private final List<BlockPos> footprint;
+    /** Garten und Hof (seit 1.0 Beta 17): Darunter wird mit Erde aufgefüllt, nicht mit Stein – das kostet nichts. */
+    private final List<BlockPos> yard;
     private final BlockState foundation;
     private final List<BlockPos> beds;
     private final @Nullable BlockPos chest;
@@ -62,16 +64,16 @@ public final class Blueprint {
      */
     public static Blueprint custom(Map<BlockPos, BlockState> plan, Map<BlockPos, net.minecraft.nbt.CompoundTag> data, List<BlockPos> footprint,
             BlockState foundation, List<BlockPos> beds, BlockPos entrance, BoundingBox bounds) {
-        return new Blueprint(plan, footprint, foundation, beds, null, null, entrance, List.of(), Map.of(), data, bounds);
+        return new Blueprint(plan, footprint, List.of(), foundation, beds, null, null, entrance, List.of(), Map.of(), data, bounds);
     }
 
-    Blueprint(Map<BlockPos, BlockState> plan, List<BlockPos> footprint, BlockState foundation, List<BlockPos> beds, @Nullable BlockPos chest,
-            @Nullable BlockPos workSpot, BlockPos entrance, List<BlockPos> marks, Map<String, BlockPos> anchors) {
-        this(plan, footprint, foundation, beds, chest, workSpot, entrance, marks, anchors, Map.of(), null);
+    Blueprint(Map<BlockPos, BlockState> plan, List<BlockPos> footprint, List<BlockPos> yard, BlockState foundation, List<BlockPos> beds,
+            @Nullable BlockPos chest, @Nullable BlockPos workSpot, BlockPos entrance, List<BlockPos> marks, Map<String, BlockPos> anchors) {
+        this(plan, footprint, yard, foundation, beds, chest, workSpot, entrance, marks, anchors, Map.of(), null);
     }
 
-    private Blueprint(Map<BlockPos, BlockState> plan, List<BlockPos> footprint, BlockState foundation, List<BlockPos> beds, @Nullable BlockPos chest,
-            @Nullable BlockPos workSpot, BlockPos entrance, List<BlockPos> marks, Map<String, BlockPos> anchors,
+    private Blueprint(Map<BlockPos, BlockState> plan, List<BlockPos> footprint, List<BlockPos> yard, BlockState foundation, List<BlockPos> beds,
+            @Nullable BlockPos chest, @Nullable BlockPos workSpot, BlockPos entrance, List<BlockPos> marks, Map<String, BlockPos> anchors,
             Map<BlockPos, net.minecraft.nbt.CompoundTag> data, @Nullable BoundingBox fixedBounds) {
         List<Entry> solid = new ArrayList<>();
         List<Entry> attached = new ArrayList<>();
@@ -116,6 +118,7 @@ public final class Blueprint {
                 : plan.isEmpty() ? new BoundingBox(0, 0, 0, 0, 0, 0) : new BoundingBox(minX, Math.min(minY, 0), minZ, maxX, maxY, maxZ);
         this.data = Map.copyOf(data);
         this.footprint = List.copyOf(sweep(new ArrayList<>(footprint), p -> p, corner));
+        this.yard = List.copyOf(sweep(new ArrayList<>(yard), p -> p, corner));
         this.foundation = foundation;
         this.beds = List.copyOf(beds);
         this.chest = chest;
@@ -311,6 +314,11 @@ public final class Blueprint {
         return this.footprint;
     }
 
+    /** Garten und Hof: Spalten, unter denen mit Erde aufgefüllt wird. */
+    public List<BlockPos> yard() {
+        return this.yard;
+    }
+
     public List<BlockPos> beds() {
         return this.beds;
     }
@@ -381,6 +389,9 @@ public final class Blueprint {
         }
         for (BlockPos column : this.footprint) {
             steps.add(new Step(world(origin, rotation, column.below()), this.foundation, true));
+        }
+        for (BlockPos column : this.yard) {
+            steps.add(new Step(world(origin, rotation, column.below()), Blocks.DIRT.defaultBlockState(), true));
         }
         for (Entry e : this.blocks) {
             steps.add(new Step(world(origin, rotation, e.pos()), world(e.state(), rotation), false, this.data.get(e.pos())));

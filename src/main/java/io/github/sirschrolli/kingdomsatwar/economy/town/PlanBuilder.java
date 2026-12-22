@@ -33,11 +33,14 @@ import org.jspecify.annotations.Nullable;
 final class PlanBuilder {
     private final Map<BlockPos, BlockState> plan = new LinkedHashMap<>();
     private final List<BlockPos> footprint = new ArrayList<>();
+    private final List<BlockPos> yard = new ArrayList<>();
     private final List<BlockPos> beds = new ArrayList<>();
     private final List<BlockPos> marks = new ArrayList<>();
     private final Map<String, BlockPos> anchors = new LinkedHashMap<>();
     private final List<RoofPart> roofParts = new ArrayList<>();
     private final Map<Long, Integer> roofTops = new HashMap<>();
+    /** Was erst kommt, wenn die Dächer stehen (die Fenster der Gauben). */
+    private final List<Runnable> afterRoofs = new ArrayList<>();
     private BlockState foundation = Blocks.COBBLESTONE.defaultBlockState();
     private @Nullable BlockPos chest;
     private @Nullable BlockPos work;
@@ -104,6 +107,36 @@ final class PlanBuilder {
                 if (!this.footprint.contains(p)) {
                     this.footprint.add(p);
                 }
+            }
+        }
+        return this;
+    }
+
+    /** Garten oder Hof (seit 1.0 Beta 17): Rasen, unter dem mit Erde bis zum Gelände aufgefüllt wird. */
+    PlanBuilder yard(int x0, int z0, int x1, int z1) {
+        for (int z = z0; z <= z1; z++) {
+            for (int x = x0; x <= x1; x++) {
+                this.earth(x, z);
+                this.set(x, -1, z, Blocks.GRASS_BLOCK);
+            }
+        }
+        return this;
+    }
+
+    private void earth(int x, int z) {
+        BlockPos p = new BlockPos(x, 0, z);
+        if (!this.yard.contains(p)) {
+            this.yard.add(p);
+        }
+    }
+
+    /** Fundament nur unter den Außenmauern (seit 1.0 Beta 17); darinnen liegt der Fußboden auf aufgeschütteter Erde. */
+    PlanBuilder footing(int x0, int z0, int x1, int z1, BlockState material) {
+        this.foundation(x0, z0, x1, z0, material).foundation(x0, z1, x1, z1, material);
+        this.foundation(x0, z0, x0, z1, material).foundation(x1, z0, x1, z1, material);
+        for (int z = z0 + 1; z < z1; z++) {
+            for (int x = x0 + 1; x < x1; x++) {
+                this.earth(x, z);
             }
         }
         return this;
@@ -363,9 +396,47 @@ final class PlanBuilder {
      * abgewalmt.
      */
     record RoofPart(RoofShape shape, int x0, int z0, int x1, int z1, int y, int pitch, int hipAt, Block stairs, BlockState ridge,
-            @Nullable BlockState gable) {
-        boolean covers(int x, int z) {
-            return x >= this.x0 - 1 && x <= this.x1 + 1 && z >= this.z0 - 1 && z <= this.z1 + 1;
+            @Nullable BlockState gable, @Nullable Trim trim, @Nullable Direction dormer) {
+        /** Liegen links und rechts Traufen (sonst Giebel)? */
+        private boolean eavesX() {
+            return this.shape != RoofShape.GABLE_X && this.shape != RoofShape.HALF_HIP_X;
+        }
+
+        /** Liegen vorn und hinten Traufen (sonst Giebel)? */
+        private boolean eavesZ() {
+            return this.shape != RoofShape.GABLE_Z && this.shape != RoofShape.HALF_HIP_Z;
+        }
+
+        /** Wie weit das Dach auf dieser Seite übersteht (eine Gaube hinten, im großen Dach, gar nicht). */
+        private int over(boolean eaves, Direction side) {
+            return this.dormer == side.getOpposite() ? 0
+                    : this.trim == null ? 1 : eaves ? this.trim.kick() != null ? 2 : 1 : this.trim.over();
+        }
+
+        int minX() {
+            return this.x0 - this.over(this.eavesX(), Direction.WEST);
+        }
+
+        int maxX() {
+            return this.x1 + this.over(this.eavesX(), Direction.EAST);
+        }
+
+        int minZ() {
+            return this.z0 - this.over(this.eavesZ(), Direction.NORTH);
+        }
+
+        int maxZ() {
+            return this.z1 + this.over(this.eavesZ(), Direction.SOUTH);
+        }
+
+        /** Der Ortgang: die äußerste Reihe über einem Giebel. */
+        boolean edge(int x, int z) {
+            return !this.eavesZ() && (z == this.minZ() && this.dormer != Direction.SOUTH || z == this.maxZ() && this.dormer != Direction.NORTH)
+                    || !this.eavesX() && (x == this.minX() && this.dormer != Direction.EAST || x == this.maxX() && this.dormer != Direction.WEST);
+        }
+
+        boolean inside(int x, int z) {
+            return x >= this.x0 && x <= this.x1 && z >= this.z0 && z <= this.z1;
         }
 
         boolean onWall(int x, int z) {
@@ -408,11 +479,19 @@ final class PlanBuilder {
         }
 
         int height(int x, int z) {
-            return this.y + this.pitch * this.slope(x, z).distance();
+            int distance = this.slope(x, z).distance();
+            return distance < 0 ? this.y - 1 : this.y + this.pitch * distance;
         }
     }
 
     record Slope(int distance, @Nullable Direction up) {}
+
+    /**
+     * Schmuck eines Dachs (seit 1.0 Beta 17): Ortgang und First aus einem anderen Stoff ({@code stairs}, {@code ridge}) mit einer zweiten
+     * Lage darunter, an der Traufe eine flache Reihe Platten ({@code kick}; {@code null}: ohne), mit der das Dach sanft ausläuft, und wie
+     * weit es an den Giebeln übersteht ({@code over}).
+     */
+    record Trim(Block stairs, BlockState ridge, @Nullable Block kick, int over) {}
 
     /** Ein Dachkörper (Material aus einem Dachziegel-Satz), noch nicht gesetzt – siehe {@link #roofs()}. */
     PlanBuilder roof(RoofShape shape, int x0, int z0, int x1, int z1, int y, BuildingSet set, @Nullable BlockState gable) {
@@ -420,8 +499,37 @@ final class PlanBuilder {
     }
 
     PlanBuilder roof(RoofShape shape, int x0, int z0, int x1, int z1, int y, int pitch, int hipAt, BuildingSet set, @Nullable BlockState gable) {
+        return this.roof(shape, x0, z0, x1, z1, y, pitch, hipAt, set, gable, null);
+    }
+
+    /** Ein Dachkörper mit Ortgang, sanft auslaufender Traufe und Überstand (siehe {@link Trim}). */
+    PlanBuilder roof(RoofShape shape, int x0, int z0, int x1, int z1, int y, BuildingSet set, @Nullable BlockState gable, @Nullable Trim trim) {
+        return this.roof(shape, x0, z0, x1, z1, y, 1, 2, set, gable, trim);
+    }
+
+    PlanBuilder roof(RoofShape shape, int x0, int z0, int x1, int z1, int y, int pitch, int hipAt, BuildingSet set, @Nullable BlockState gable,
+            @Nullable Trim trim) {
         this.roofParts.add(new RoofPart(shape, Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), y, pitch, hipAt,
-                set.stairs().get(), set.base().get().defaultBlockState(), gable));
+                set.stairs().get(), set.base().get().defaultBlockState(), gable, trim, null));
+        return this;
+    }
+
+    /**
+     * Eine Gaube (seit 1.0 Beta 17): ein kleiner Giebel, der aus der Dachfläche steigt. Sie schaut nach {@code out}, ihre Vorderwand steht
+     * bei {@code plane} (x oder z), ihre Mitte bei {@code center}, sie ist 2 · {@code half} + 1 breit und reicht {@code depth} Blöcke tief
+     * in das Dach; ihre Traufe liegt auf Höhe {@code y}. Wände und Giebel sind aus {@code wall}, vorn sitzt unter dem Giebel ein Fenster.
+     */
+    PlanBuilder dormer(Direction out, int center, int half, int plane, int depth, int y, BuildingSet set, BlockState wall, BlockState glass,
+            @Nullable Trim trim) {
+        boolean alongZ = out.getAxis() == Direction.Axis.Z;
+        int far = plane - (alongZ ? out.getStepZ() : out.getStepX()) * depth;
+        int x0 = alongZ ? center - half : Math.min(plane, far);
+        int x1 = alongZ ? center + half : Math.max(plane, far);
+        int z0 = alongZ ? Math.min(plane, far) : center - half;
+        int z1 = alongZ ? Math.max(plane, far) : center + half;
+        this.roofParts.add(new RoofPart(alongZ ? RoofShape.GABLE_Z : RoofShape.GABLE_X, x0, z0, x1, z1, y, 1, 2, set.stairs().get(),
+                set.base().get().defaultBlockState(), wall, trim, out));
+        this.afterRoofs.add(() -> this.set(alongZ ? center : plane, y - 1, alongZ ? plane : center, glass));
         return this;
     }
 
@@ -433,49 +541,127 @@ final class PlanBuilder {
     int roofs() {
         Map<Long, RoofPart> owner = new HashMap<>();
         Map<Long, Integer> top = new HashMap<>();
+        Map<Long, RoofPart> dormers = new HashMap<>();
         for (RoofPart part : this.roofParts) {
-            for (int x = part.x0 - 1; x <= part.x1 + 1; x++) {
-                for (int z = part.z0 - 1; z <= part.z1 + 1; z++) {
-                    long key = BlockPos.asLong(x, 0, z);
-                    int h = part.height(x, z);
-                    Integer old = top.get(key);
-                    if (old == null || h > old) {
-                        top.put(key, h);
-                        owner.put(key, part);
-                    }
-                }
+            if (part.dormer == null) {
+                this.claim(part, owner, top);
+            }
+        }
+        Map<Long, Integer> dormerTop = new HashMap<>(top);
+        for (RoofPart part : this.roofParts) {
+            if (part.dormer != null) {
+                this.claim(part, dormers, dormerTop);
             }
         }
         int max = Integer.MIN_VALUE;
         for (Map.Entry<Long, RoofPart> e : owner.entrySet()) {
-            long key = e.getKey();
-            RoofPart part = e.getValue();
-            int x = BlockPos.getX(key);
-            int z = BlockPos.getZ(key);
-            int h = top.get(key);
-            Slope slope = part.slope(x, z);
-            int fillTo = h - 1;
-            if (slope.up() == null) {
-                this.set(x, h, z, part.ridge);
-            } else {
-                this.set(x, h, z, stairs(part.stairs, slope.up(), Half.BOTTOM));
-            }
-            if (part.pitch > 1 && slope.distance() > 0) {
-                for (int y = h - part.pitch + 1; y < h; y++) {
-                    this.set(x, y, z, part.ridge);
+            int x = BlockPos.getX(e.getKey());
+            int z = BlockPos.getZ(e.getKey());
+            RoofPart above = dormers.get(e.getKey());
+            if (above != null && above.inside(x, z)) {
+                // hier ist die Dachfläche für die Gaube offen; der Kranz über der Wand bleibt
+                RoofPart below = e.getValue();
+                if (below.gable != null && below.onWall(x, z)) {
+                    for (int y = below.y; y < top.get(e.getKey()); y++) {
+                        this.set(x, y, z, below.gable);
+                    }
                 }
-                fillTo = h - part.pitch;
+                continue;
             }
-            if (part.gable != null && part.onWall(x, z)) {
-                for (int y = part.y; y <= fillTo; y++) {
+            this.roofCell(e.getValue(), x, z);
+            this.roofTops.put(e.getKey(), top.get(e.getKey()));
+            max = Math.max(max, top.get(e.getKey()));
+        }
+        for (Map.Entry<Long, RoofPart> e : dormers.entrySet()) {
+            int x = BlockPos.getX(e.getKey());
+            int z = BlockPos.getZ(e.getKey());
+            RoofPart part = e.getValue();
+            this.roofCell(part, x, z);
+            Integer base = top.get(e.getKey());
+            if (base != null && part.onWall(x, z)) {
+                for (int y = base; y < part.y; y++) {
                     this.set(x, y, z, part.gable);
                 }
             }
-            this.roofTops.put(key, h);
-            max = Math.max(max, h);
+            this.roofTops.put(e.getKey(), dormerTop.get(e.getKey()));
+            max = Math.max(max, dormerTop.get(e.getKey()));
         }
         this.roofParts.clear();
+        this.afterRoofs.forEach(Runnable::run);
+        this.afterRoofs.clear();
         return max;
+    }
+
+    /** Beansprucht für einen Dachkörper alle Spalten, in denen er höher ist als die bisherigen. */
+    private void claim(RoofPart part, Map<Long, RoofPart> owner, Map<Long, Integer> top) {
+        for (int x = part.minX(); x <= part.maxX(); x++) {
+            for (int z = part.minZ(); z <= part.maxZ(); z++) {
+                long key = BlockPos.asLong(x, 0, z);
+                int h = part.height(x, z);
+                Integer old = top.get(key);
+                if (old == null || h > old) {
+                    top.put(key, h);
+                    owner.put(key, part);
+                }
+            }
+        }
+    }
+
+    /** Eine Spalte eines Dachkörpers: Dachstufe oder First, bei steilen Dächern die Füllung darunter, Giebel und Kranz über der Wand. */
+    private void roofCell(RoofPart part, int x, int z) {
+        int h = part.height(x, z);
+        Slope slope = part.slope(x, z);
+        if (slope.distance() < 0) {
+            this.set(x, h, z, slab(part.trim.kick(), SlabType.TOP));
+            return;
+        }
+        boolean edge = part.trim != null && part.edge(x, z);
+        BlockState ridge = edge ? part.trim.ridge() : part.ridge;
+        int fillTo = h - 1;
+        if (slope.up() == null) {
+            this.set(x, h, z, ridge);
+        } else {
+            this.set(x, h, z, stairs(edge ? part.trim.stairs() : part.stairs, slope.up(), Half.BOTTOM));
+        }
+        if (part.pitch > 1 && slope.distance() > 0) {
+            for (int y = h - part.pitch + 1; y < h; y++) {
+                this.set(x, y, z, ridge);
+            }
+            fillTo = h - part.pitch;
+        } else if (edge && slope.distance() > 0 && this.get(x, h - 1, z) == null) {
+            // die zweite Lage unter dem Ortgang: umgedrehte Stufen, die mit dem Dach ansteigen
+            this.set(x, h - 1, z, slope.up() == null ? ridge : stairs(part.trim.stairs(), slope.up().getOpposite(), Half.TOP));
+        }
+        if (part.gable != null && part.onWall(x, z)) {
+            for (int y = part.y; y <= fillTo; y++) {
+                this.set(x, y, z, part.gable);
+            }
+        }
+    }
+
+    /** Füllt Spalten von y0 bis unter das Dach (nach {@link #roofs()}): Trennwände und die Wand hinter einer Laube. */
+    PlanBuilder upToRoof(int x0, int z0, int x1, int z1, int y0, BlockState state) {
+        for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
+            for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
+                for (int y = y0; y < this.roofTop(x, z); y++) {
+                    if (this.get(x, y, z) == null) {
+                        this.set(x, y, z, state);
+                    }
+                }
+            }
+        }
+        return this;
+    }
+
+    /** Eine Treppe aus {@code steps} Stufen ab (x, y, z) in Richtung {@code up}, darüber drei Blöcke Luft. */
+    PlanBuilder flight(int x, int y, int z, Direction up, int steps, Block stairs) {
+        for (int i = 0; i < steps; i++) {
+            int px = x + up.getStepX() * i;
+            int pz = z + up.getStepZ() * i;
+            this.air(px, y + i + 1, pz, px, y + i + 3, pz);
+            this.set(px, y + i, pz, stairs(stairs, up, Half.BOTTOM));
+        }
+        return this;
     }
 
     /** Höhe des Dachs über einer Spalte (nach {@link #roofs()}), sonst {@link Integer#MIN_VALUE}. */
@@ -487,7 +673,8 @@ final class PlanBuilder {
         if (!this.roofParts.isEmpty()) {
             this.roofs();
         }
-        return new Blueprint(this.plan, this.footprint, this.foundation, this.beds, this.chest, this.work, this.entrance, this.marks,
+        this.yard.removeAll(this.footprint);
+        return new Blueprint(this.plan, this.footprint, this.yard, this.foundation, this.beds, this.chest, this.work, this.entrance, this.marks,
                 this.anchors);
     }
 }

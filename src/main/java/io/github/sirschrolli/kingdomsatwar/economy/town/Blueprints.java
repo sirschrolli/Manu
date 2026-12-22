@@ -33,14 +33,15 @@ final class Blueprints {
      */
     static Blueprint[] createAll(BuildingType type) {
         List<Consumer<PlanBuilder>> designs = switch (type) {
-            case HOUSE -> List.of(Blueprints::house, HouseDesigns::cottage, HouseDesigns::gabledHouse, HouseDesigns::twoStoreyHouse);
+            case HOUSE -> List.of(Blueprints::house, HouseDesigns::cottage, HouseDesigns::gabledHouse, HouseDesigns::twoStoreyHouse,
+                    CountryHouses::oriel, CountryHouses::veranda, CountryHouses::balcony, CountryHouses::turret, CountryHouses::logCabin);
             case FIELD -> List.of(Blueprints::field, WorkDesigns::kitchenGarden);
-            case LUMBER_HUT -> List.of(Blueprints::lumberHut, WorkDesigns::sawHut);
-            case STOREHOUSE -> List.of(Blueprints::storehouse, WorkDesigns::barn);
-            case WELL -> List.of(Blueprints::well, WorkDesigns::drawWell);
-            case SMITHY -> List.of(Blueprints::smithy, WorkDesigns::stoneForge);
+            case LUMBER_HUT -> List.of(Blueprints::lumberHut, WorkDesigns::sawHut, CraftHouses::sawmillYard, CraftHouses::forester);
+            case STOREHOUSE -> List.of(Blueprints::storehouse, WorkDesigns::barn, CraftHouses::craneStore, CraftHouses::greatBarn);
+            case WELL -> List.of(Blueprints::well, WorkDesigns::drawWell, CraftHouses::villageWell, CraftHouses::fountain);
+            case SMITHY -> List.of(Blueprints::smithy, WorkDesigns::stoneForge, CraftHouses::forgeCourt, CraftHouses::armourer);
             case MINE -> List.of(Blueprints::mine, WorkDesigns::headframeMine);
-            case MARKET -> List.of(Blueprints::market, WorkDesigns::marketHall);
+            case MARKET -> List.of(Blueprints::market, WorkDesigns::marketHall, CraftHouses::marketSquare, CraftHouses::arcadeHall);
             case TAVERN -> List.of(Blueprints::tavern, HouseDesigns::coachingInn);
             case TOWNHOUSE -> List.of(Blueprints::townhouse, HouseDesigns::stoneTownhouse, HouseDesigns::merchantHouse);
             case BARRACKS -> List.of(Blueprints::barracks, WorkDesigns::guardTower);
