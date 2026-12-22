@@ -14,7 +14,6 @@ import java.util.function.Supplier;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.item.Item;
 
 /** Meilensteine: der Heldenweg, die Geschichte, Zauberei, Ruf und Aufträge – und was ein langes Leben sonst hinterlässt. */
 final class MilestoneTab {
@@ -78,9 +77,9 @@ final class MilestoneTab {
                 "Kribbeln in den Fingern", 20, "Inner Light", "Inneres Licht", 50, "Bottomless Well", "Unerschöpfliche Quelle");
     }
 
-    private static void branch(Group group, HeroSkill.Branch branch, String en, String de) {
-        Item icon = branch.icon().getItem();
-        group.add("branch_" + branch.getSerializedName(), () -> icon, AdvancementType.GOAL, Words.of(en, de),
+    /** Die Symbole sind die der Äste im Talentbaum (dort hängen sie an einem Stapel, den es bei der Datengenerierung noch nicht gibt). */
+    private static void branch(Group group, HeroSkill.Branch branch, String icon, String en, String de) {
+        group.add("branch_" + branch.getSerializedName(), icon(icon), AdvancementType.GOAL, Words.of(en, de),
                 Words.pattern("branch.description", (Supplier<Component>) () -> Component.translatable(branch.translationKey())),
                 new Goal.Reach(Meters.branch(branch), 1));
     }
@@ -88,26 +87,26 @@ final class MilestoneTab {
     private static void branches(Tab tab) {
         Group tree = tab.group("branches", icon("oak_sapling"), "Every Branch of the Tree", "Jeder Ast des Baums", "Complete every branch of the talent tree",
                 "Vollende jeden Ast des Talentbaums");
-        branch(tree, HeroSkill.Branch.WARRIOR, "Born to Fight", "Zum Kämpfen geboren");
-        branch(tree, HeroSkill.Branch.GUARDIAN, "The Wall", "Der Fels in der Brandung");
-        branch(tree, HeroSkill.Branch.RANGER, "One with the Woods", "Eins mit dem Wald");
-        branch(tree, HeroSkill.Branch.RUNEKNIGHT, "Steel and Signs", "Stahl und Zeichen");
-        branch(tree, HeroSkill.Branch.STORMCALLER, "Eye of the Storm", "Auge des Sturms");
-        branch(tree, HeroSkill.Branch.MYSTIC, "Beyond the Veil", "Hinter dem Schleier");
-        branch(tree, HeroSkill.Branch.STARGAZER, "Written in the Stars", "Es steht in den Sternen");
-        branch(tree, HeroSkill.Branch.FORTUNE, "Fortune Favours the Bold", "Das Glück ist mit den Mutigen");
-        branch(tree, HeroSkill.Branch.ALCHEMIST, "The Perfect Mixture", "Die perfekte Mischung");
-        branch(tree, HeroSkill.Branch.ENCHANTER, "A Way with Words", "Magie des Wortes");
-        branch(tree, HeroSkill.Branch.SMITH, "Forged in Fire", "Im Feuer geschmiedet");
-        branch(tree, HeroSkill.Branch.MINER, "Heart of the Mountain", "Herz des Berges");
-        branch(tree, HeroSkill.Branch.WOODCUTTER, "Rings of a Tree", "Jahresringe");
-        branch(tree, HeroSkill.Branch.COOK, "Salt of the Earth", "Das Salz in der Suppe");
-        branch(tree, HeroSkill.Branch.HERDSMAN, "Shepherd's Crook", "Hüter der Herde");
-        branch(tree, HeroSkill.Branch.FARMER, "Golden Harvest", "Goldene Ernte");
-        branch(tree, HeroSkill.Branch.DRUID, "Whisper of the Leaves", "Flüstern der Blätter");
-        branch(tree, HeroSkill.Branch.ANGLER, "Patience Is Everything", "Geduld ist alles");
-        branch(tree, HeroSkill.Branch.TAMER, "Speaks with Beasts", "Spricht mit den Tieren");
-        branch(tree, HeroSkill.Branch.HUNTER, "Never Loses a Trail", "Verliert keine Fährte");
+        branch(tree, HeroSkill.Branch.WARRIOR, "iron_sword", "Born to Fight", "Zum Kämpfen geboren");
+        branch(tree, HeroSkill.Branch.GUARDIAN, "shield", "The Wall", "Der Fels in der Brandung");
+        branch(tree, HeroSkill.Branch.RANGER, "bow", "One with the Woods", "Eins mit dem Wald");
+        branch(tree, HeroSkill.Branch.RUNEKNIGHT, "chainmail_helmet", "Steel and Signs", "Stahl und Zeichen");
+        branch(tree, HeroSkill.Branch.STORMCALLER, "lightning_rod", "Eye of the Storm", "Auge des Sturms");
+        branch(tree, HeroSkill.Branch.MYSTIC, "mana_crystal", "Beyond the Veil", "Hinter dem Schleier");
+        branch(tree, HeroSkill.Branch.STARGAZER, "spyglass", "Written in the Stars", "Es steht in den Sternen");
+        branch(tree, HeroSkill.Branch.FORTUNE, "rabbit_foot", "Fortune Favours the Bold", "Das Glück ist mit den Mutigen");
+        branch(tree, HeroSkill.Branch.ALCHEMIST, "brewing_stand", "The Perfect Mixture", "Die perfekte Mischung");
+        branch(tree, HeroSkill.Branch.ENCHANTER, "enchanting_table", "A Way with Words", "Magie des Wortes");
+        branch(tree, HeroSkill.Branch.SMITH, "anvil", "Forged in Fire", "Im Feuer geschmiedet");
+        branch(tree, HeroSkill.Branch.MINER, "iron_pickaxe", "Heart of the Mountain", "Herz des Berges");
+        branch(tree, HeroSkill.Branch.WOODCUTTER, "iron_axe", "Rings of a Tree", "Jahresringe");
+        branch(tree, HeroSkill.Branch.COOK, "smoker", "Salt of the Earth", "Das Salz in der Suppe");
+        branch(tree, HeroSkill.Branch.HERDSMAN, "lead", "Shepherd's Crook", "Hüter der Herde");
+        branch(tree, HeroSkill.Branch.FARMER, "iron_hoe", "Golden Harvest", "Goldene Ernte");
+        branch(tree, HeroSkill.Branch.DRUID, "oak_sapling", "Whisper of the Leaves", "Flüstern der Blätter");
+        branch(tree, HeroSkill.Branch.ANGLER, "fishing_rod", "Patience Is Everything", "Geduld ist alles");
+        branch(tree, HeroSkill.Branch.TAMER, "bone", "Speaks with Beasts", "Spricht mit den Tieren");
+        branch(tree, HeroSkill.Branch.HUNTER, "crossbow", "Never Loses a Trail", "Verliert keine Fährte");
     }
 
     // =====================================================================================

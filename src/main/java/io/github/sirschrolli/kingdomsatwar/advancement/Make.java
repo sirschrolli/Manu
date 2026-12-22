@@ -100,8 +100,9 @@ final class Make {
         return type::getDescription;
     }
 
+    /** Der Name eines Gegenstands (nicht über einen Stapel: Bei der Datengenerierung haben Gegenstände noch keine Eigenschaften). */
     static Supplier<Component> name(Item item) {
-        return () -> item.getName(item.getDefaultInstance());
+        return () -> Component.translatable(item.getDescriptionId());
     }
 
     /** „zombie“ – der Name ohne Namensraum für die Kennung. */

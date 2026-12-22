@@ -313,8 +313,7 @@ public final class Meters {
                     }
                 }
             }
-            types.add(ModEntities.NYXAR.get());
-            types.add(ModEntities.SCHROLLI.get());
+            types.add(ModEntities.SCHROLLI.get());   // ihn verschweigt das Bestiarium
             return List.copyOf(types);
         }
 
