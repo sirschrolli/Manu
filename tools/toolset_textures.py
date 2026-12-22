@@ -379,19 +379,31 @@ def _labrys(name: str, m: Mat) -> tuple[Image.Image, Image.Image]:
     edge = m.edge or m.head
 
     def blade(x, y, w, h):
+        # seit 1.0 Beta 17 geschmiedet statt glatt: Schliff an der Schneide, eine Zierrille im Bogen der Schneide mit Bronze-Punzen
+        # dahinter, Hammerspuren bis zur Tülle, oben Licht und unten Schatten
         u = x / max(1, w - 1)
+        v = 2 * y / max(1, h - 1) - 1
         if u < 0.1:
             return _lv(edge, 6)
-        if abs(u - 0.34) < 0.05:
-            return _lv(m.head, 3)                                          # wo die Schneide angeschliffen ist
-        level = 5 if u < 0.3 else 4 if u < 0.7 else 3
-        if h01(x, y, 113) < 0.05:
-            level -= 1
-        return _lv(m.head, level)
+        if u < 0.3:
+            return _lv(m.head, 5 if (x + 2 * y) % 7 else 4)
+        if u < 0.38:
+            return _lv(m.head, 2)                                          # wo die Schneide angeschliffen ist
+        groove = u - 0.52 - 0.1 * v * v
+        if abs(groove) < 0.04:
+            return _lv(m.head, 1)
+        if 0.04 <= groove < 0.11:
+            return _lv(m.head, 5)
+        if 0.16 < groove < 0.24 and y % 4 == 2 and 1 < y < h - 2:
+            return _lv(m.fitting, 5)
+        if y in (0, h - 1):
+            return _lv(m.head, 5 if y == 0 else 1)
+        dent = h01((x + (y // 2) % 2) // 2, y // 2, 113)
+        return _lv(m.head, (4 if u < 0.7 else 3) + (-1 if dent < 0.32 else 1 if dent > 0.8 else 0))
     paint(img, R["blade"], blade)
     paint(img, R["blade_side"], at.metal(m.head, 3.5))
-    paint(img, R["edge"], lambda x, y, w, h: _lv(edge, 6 if x == 0 else 5))
-    paint(img, R["edge_side"], lambda x, y, w, h: _lv(edge, 5))
+    paint(img, R["edge"], lambda x, y, w, h: _lv(edge, 6 if x == 0 else 4 if h01(x, y // 2, 57) < 0.25 else 5))
+    paint(img, R["edge_side"], lambda x, y, w, h: _lv(edge, 5 if h01(x, y, 59) > 0.2 else 4))
 
     def collar(x, y, w, h):
         # Bronze mit zwei Zierlinien und Punzen dazwischen

@@ -615,11 +615,14 @@ def steel_double_axe() -> Shape:
     s.box(7.3, -2.8, 7.3, 8.7, 2.2, 8.7, "wrap", cap="steel_top")
     s.box(7.1, 10.2, 7.1, 8.9, 16.0, 8.9, "steel", cap="steel_top")
     frame = (1.4, 8.2, 14.6, 18.0)
-    for (x0, x1, y0, y1) in ((5.6, 7.1, 11.0, 15.2), (4.2, 5.6, 10.2, 16.0), (3.0, 4.2, 9.3, 16.9), (2.2, 3.0, 8.7, 17.5)):
-        plate(s, x0, y0, x1, y1, 7.75, 8.25, "blade", frame, side="blade_side", cap="blade_side")
-        plate(s, 16.0 - x1, y0, 16.0 - x0, y1, 7.75, 8.25, "blade", frame, side="blade_side", cap="blade_side")
-    plate(s, 1.6, 8.6, 2.2, 17.6, 7.82, 8.18, "edge", frame, side="edge", cap="edge")
-    plate(s, 13.8, 8.6, 14.4, 17.6, 7.82, 8.18, "edge", frame, side="edge", cap="edge")
+    # seit 1.0 Beta 17 runde Blätter: sieben Scheiben, zur Schneide hin höher und dünner, die Spitzen der Schneide ragen zurück
+    for (x0, x1, h, d) in ((6.4, 7.1, 1.7, 0.42), (5.7, 6.4, 1.85, 0.38), (5.0, 5.7, 2.15, 0.34), (4.3, 5.0, 2.6, 0.3),
+                           (3.6, 4.3, 3.2, 0.27), (2.9, 3.6, 3.85, 0.24), (2.2, 2.9, 4.4, 0.21)):
+        plate(s, x0, 13.1 - h, x1, 13.1 + h, 8 - d, 8 + d, "blade", frame, side="blade_side", cap="blade_side")
+        plate(s, 16.0 - x1, 13.1 - h, 16.0 - x0, 13.1 + h, 8 - d, 8 + d, "blade", frame, side="blade_side", cap="blade_side")
+    for (x0, x1, y0, y1) in ((1.6, 2.2, 8.4, 17.8), (1.95, 2.6, 17.8, 18.4), (1.95, 2.6, 7.8, 8.4)):
+        s.box(x0, y0, 7.85, x1, y1, 8.15, "edge", side="edge", cap="edge")
+        s.box(16.0 - x1, y0, 7.85, 16.0 - x0, y1, 8.15, "edge", side="edge", cap="edge")
     s.chain(8.0, 16.0, 0, 0, [1.2, 1.0, 0.7], (-0.8, -0.08), (0.8, 0.08), (0.6, 0.2), "spike", "spike_edge")
     return s
 

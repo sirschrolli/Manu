@@ -710,13 +710,26 @@ def steel_double_axe_atlas():
 
     def blades(x, y, w, h):
         # beide Blätter als ein Bild: außen die Schneiden hell, innen dunkler, in der Mitte (am Stiel) eine Fassung
+        # seit 1.0 Beta 17 geschmiedet: Schliff, eine Kante, wo er endet, eine Zierrille im Bogen, dahinter Hammerspuren und zwei Nieten
         u = x / (w - 1)
         d = min(u, 1.0 - u)
-        level = 6 if d < 0.05 else 5 if d < 0.13 else 4 if d < 0.32 else 3
-        if 0.2 < d < 0.36 and y in (h // 2 - 3, h // 2 + 3):
-            level -= 1
-        if (x, y) in ((w // 2 - 4, h // 2), (w // 2 + 3, h // 2)):
+        v = 2 * y / (h - 1) - 1
+        groove = d - 0.235 - 0.03 * v * v
+        if d < 0.05:
             level = 6
+        elif d < 0.13:
+            level = 5 if (min(x, w - 1 - x) + 2 * y) % 7 else 4
+        elif d < 0.16:
+            level = 2
+        elif abs(groove) < 0.014:
+            level = 1
+        elif 0.014 <= groove < 0.045:
+            level = 5
+        elif 0.31 < d < 0.345 and abs(abs(v) - 0.2) < 0.05:
+            level = 6
+        else:
+            dent = h01((x + (y // 2) % 2) // 2, y // 2, 29)
+            level = (4 if d < 0.34 else 3) + (-1 if dent < 0.32 else 1 if dent > 0.8 else 0)
         return _lv(STEEL, level)
     paint(img, R["blade"], blades)
     paint(img, R["blade_side"], lambda x, y, w, h: _lv(STEEL, 3 if x else 4))
@@ -745,16 +758,33 @@ def miner_hammer_atlas():
             return _lv(STEEL, 5)
         cx = (w - 1) / 2
         if abs(x - cx) <= 3.5 and y in (3, 5, 7):
-            return _lv(STEEL, 2)
-        return _lv(STEEL, 4 if (x + y * 3) % 7 else 3)
+            return _lv(STEEL, 1)
+        if abs(x - cx) <= 3.5 and y in (4, 6, 8):
+            return _lv(STEEL, 5)                                            # die Rillen fangen unten Licht
+        # seit 1.0 Beta 17: zwei Bänder mit Messingnieten, dazwischen Hammerspuren statt einer glatten Fläche
+        if x in (2, w - 3):
+            return _lv(BRASS, 5) if y % 3 == 2 else _lv(STEEL, 2)
+        if x in (3, w - 4):
+            return _lv(STEEL, 5)
+        dent = h01((x + (y // 2) % 2) // 2, y // 2, 61)
+        return _lv(STEEL, 3 if dent < 0.35 else 5 if dent > 0.82 else 4)
     paint(img, R["head"], head)
-    paint(img, R["head_top"], top(STEEL))
+
+    def crown(x, y, w, h):
+        level = 5 if x == 0 or y == 0 else 2 if x == w - 1 or y == h - 1 else 4
+        if level == 4:
+            dent = h01((x + (y // 2) % 2) // 2, y // 2, 67)
+            level = 3 if dent < 0.35 else 5 if dent > 0.82 else 4
+        return _lv(STEEL, level)
+    paint(img, R["head_top"], crown)
 
     def face(x, y, w, h):
         if x == 0 or y == 0:
             return _lv(STEEL, 6)
         if x == w - 1 or y == h - 1:
             return _lv(STEEL, 2)
+        if h01(x // 2, y // 2, 71) < 0.16:
+            return _lv(STEEL, 2)                                            # Scharten vom Gestein
         return _lv(STEEL, 5 if (x + y) % 2 else 4)                          # aufgeraute Schlagfläche
     paint(img, R["face"], face)
     paint(img, R["pick"], strand(STEEL, 6.0, 3.0, True, 35))

@@ -278,12 +278,18 @@ def labrys() -> Shape:
     s.box(6.9, 12.2, 6.9, 9.1, 16.2, 9.1, "collar", cap="collar_top")                    # die Tülle
     s.box(7.2, 16.2, 7.2, 8.8, 16.8, 8.8, "metal", cap="metal_top")
     s.chain(8.0, 16.6, 0, 0, [1.2, 1.0], (-0.5, -0.12), (0.5, 0.12), (0.7, 0.2), "spike", "spike_edge")
-    for x0, x1, y0, y1, z0, z1, part in ((4.9, 6.9, 12.8, 15.6, 7.6, 8.4, "blade"), (3.3, 4.9, 11.7, 16.7, 7.65, 8.35, "blade"),
-                                         (2.3, 3.3, 10.6, 17.8, 7.7, 8.3, "edge")):
-        side = part + "_side"
-        u0, v0, u1, v1 = s.r(part)
-        s.box(x0, y0, z0, x1, y1, z1, part, side=side, cap=side)                         # links
-        s.box(16.0 - x1, y0, z0, 16.0 - x0, y1, z1, (u1, v0, u0, v1), side=side, cap=side)   # rechts (Bild gespiegelt)
+    # die Halbmonde (seit 1.0 Beta 17 rund statt in zwei groben Stufen): fünf Scheiben, die zur Schneide hin höher und dünner werden;
+    # jede bekommt ihr Stück aus dem Bild des Blatts, davor die Schneide mit zurückgebogenen Spitzen
+    mitte, aussen, innen, hoch = 14.2, 3.1, 6.9, 3.8
+    u0, v0, u1, v1 = s.r("blade")
+    for x0, x1, h, d in ((6.1, 6.9, 1.35, 0.5), (5.3, 6.1, 1.6, 0.44), (4.5, 5.3, 2.05, 0.38), (3.8, 4.5, 2.75, 0.32), (3.1, 3.8, 3.6, 0.26)):
+        a, b = u0 + (u1 - u0) * (x0 - aussen) / (innen - aussen), u0 + (u1 - u0) * (x1 - aussen) / (innen - aussen)
+        o, u = v0 + (v1 - v0) * (hoch - h) / (2 * hoch), v0 + (v1 - v0) * (hoch + h) / (2 * hoch)
+        s.box(x0, mitte - h, 8 - d, x1, mitte + h, 8 + d, (a, o, b, u), side="blade_side", cap="blade_side")                  # links
+        s.box(16 - x1, mitte - h, 8 - d, 16 - x0, mitte + h, 8 + d, (b, o, a, u), side="blade_side", cap="blade_side")        # rechts
+    for x0, x1, y0, y1 in ((2.4, 3.1, -4.1, 4.1), (2.75, 3.4, 4.1, 4.75), (2.75, 3.4, -4.75, -4.1), (3.2, 3.75, 4.75, 5.2), (3.2, 3.75, -5.2, -4.75)):
+        s.box(x0, mitte + y0, 7.8, x1, mitte + y1, 8.2, "edge", side="edge_side", cap="edge_side")
+        s.box(16 - x1, mitte + y0, 7.8, 16 - x0, mitte + y1, 8.2, "edge", side="edge_side", cap="edge_side")
     return s
 
 
