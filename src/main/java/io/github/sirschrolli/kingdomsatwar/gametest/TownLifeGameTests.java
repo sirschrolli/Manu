@@ -92,8 +92,7 @@ final class TownLifeGameTests {
         test("town_life_mood", 800, TownLifeGameTests::mood);
         test("town_life_smith", 4000, TownLifeGameTests::smith);
         test("town_life_needs", 4000, TownLifeGameTests::needs);
-        test("town_life_worried_builder", 3000, TownLifeGameTests::worriedBuilder);
-        test("town_life_miner", 4000, TownLifeGameTests::miner);
+        test("town_life_worried_builder", 3000, TownLifeGameTests::worriedBuilder);        test("town_life_miner", 4000, TownLifeGameTests::miner);
         test("town_life_advice_path", 200, TownLifeGameTests::advicePath);
         test("town_life_pause", 1200, TownLifeGameTests::pause);
         test("town_life_banner", 600, TownLifeGameTests::banner);
@@ -946,9 +945,9 @@ final class TownLifeGameTests {
         TownManager.buildInstantly(level, town, BuildingType.SMITHY, banner.offset(-14, 0, 9), Rotation.CLOCKWISE_90);
         chest(helper, new ItemStack(Items.OAK_LOG, 5), new ItemStack(Items.COBBLESTONE, 20), new ItemStack(Items.BREAD, 9));
         CitizenEntity builder = spawn(helper, town, Profession.BUILDER);
-        CitizenEntity farmer = spawn(helper, town, Profession.FARMER);
-        for (Profession p : List.of(Profession.LUMBERJACK, Profession.SMITH, Profession.MERCHANT)) {
-            spawn(helper, town, p);
+        // die anderen stehen still: Wer an ihm vorbeiläuft, schubst ihn sonst zufällig in Reichweite der Truhe (so ging es manchmal doch gut)
+        for (Profession p : List.of(Profession.FARMER, Profession.LUMBERJACK, Profession.SMITH, Profession.MERCHANT)) {
+            spawn(helper, town, p).setNoAi(true);
         }
         Reign.setTax(s.owner(), town, ReignState.Tax.HIGH.ordinal());
         Reign.rule(s.server(), town.id()).setMood(43);
@@ -972,7 +971,14 @@ final class TownLifeGameTests {
         }
         helper.assertTrue(town.hasBanner() && old != null && Vec3.atBottomCenterOf(old).distanceTo(Vec3.atCenterOf(box)) > 2.6,
                 "Die Szene stimmt nicht: Banner " + town.hasBanner() + ", alter Platz " + old);
-        builder.teleportTo(old.getX() + 0.5, old.getY(), old.getZ() + 0.5);
+        // dort hält ihn der Test fest, bis er seine Arbeit begonnen hat (in den ersten Augenblicken schlendert er noch und käme sonst zufällig an
+        // der Truhe vorbei). Gemessen mit dem alten Code in der ganzen Szene: In zwei von drei Läufen stand er hier 1500 Ticks lang
+        BlockPos stand = old;
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 40) {
+                builder.teleportTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+            }
+        });
         Town.Project house = town.projects().getFirst();
         long start = helper.getTick();
         int[] before = {0};
@@ -984,7 +990,6 @@ final class TownLifeGameTests {
                         && TownView.of(s.owner(), town).projects().getFirst().lack().any(), "Das Fenster sagt nicht, was fehlt: " + builder(s, builder)))
                 .thenExecute(() -> {
                     // jetzt liegt alles da – aber zu essen gibt es nichts mehr, und sein Bett ist fort
-                    farmer.setNoAi(true);
                     TownStorage.supply(level, helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
                     builder.setFedDay(TownLife.day(level) - 1);
                     builder.mealTick(level);
