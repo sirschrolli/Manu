@@ -110,6 +110,7 @@ final class TownDesignGameTests {
         // was die Entwürfe seit je enthalten, obwohl es mehr wert ist als der Baustoff, den es kostet
         java.util.Set<net.minecraft.world.item.Item> allowed = java.util.Set.of(net.minecraft.world.item.Items.CAULDRON,
                 net.minecraft.world.item.Items.ANVIL, net.minecraft.world.item.Items.BLAST_FURNACE, net.minecraft.world.item.Items.BELL,
+                net.minecraft.world.item.Items.BREWING_STAND,
                 io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.THRONE.get().asItem());
         for (BuildingType type : BuildingType.standard()) {
             int first = type.firstOffered();
@@ -136,7 +137,7 @@ final class TownDesignGameTests {
                 }
             }
             // nichts Kostbares, das ein paar Steine kostet und beim Abreißen Barren oder Honigwaben einbringt (seit je dabei: Kessel, Amboss,
-            // Hochofen, Glocke, Thron und die Erze an der Wand der Mine)
+            // Hochofen, Glocke, der Braustand der alten Taverne, der Thron und die Erze an der Wand der Mine)
             for (int design = first; design < type.designs(); design++) {
                 java.util.Set<String> gifts = new java.util.TreeSet<>();
                 for (var entry : type.blueprint(design).blocks()) {

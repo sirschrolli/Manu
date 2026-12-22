@@ -69,7 +69,12 @@ final class VillageRoads {
                         post(b, p, x, y - 1, z);
                     }
                     if (edge) {
-                        b.setWorld(pos.set(x, y + 1, z), p.fence());
+                        // rückt die Brücke gleich davor oder dahinter zu dieser Seite, läuft dort die Spur weiter: kein Geländer (vor 1.0 Beta 17
+                        // waren alle Brücken gerade)
+                        int before = piece.shift(Math.max(0, t - 1)) - shift;
+                        int after = piece.shift(Math.min(length, t + 1)) - shift;
+                        boolean lane = w < 0 ? Math.min(before, after) < 0 : Math.max(before, after) > 0;
+                        b.setWorld(pos.set(x, y + 1, z), lane ? Blocks.AIR.defaultBlockState() : p.fence());
                     }
                 } else {
                     fillBelow(b, p, x, y - 1, z, 6);
