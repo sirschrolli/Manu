@@ -317,6 +317,9 @@ final class NetworkGameTests {
             if (c == Vec3.class) {
                 return new Vec3(n + 0.5, 64.0, -n);
             }
+            if (c == Identifier.class) {
+                return Identifier.fromNamespaceAndPath("kingdomsatwar", "probe_" + n);
+            }
             if (c.isEnum()) {
                 Object[] values = c.getEnumConstants();
                 return values[n % values.length];

@@ -373,7 +373,10 @@ final class KoboldGameTests {
         }
         helper.setBlock(new BlockPos(3, 1, 4), Blocks.TORCH);
         ServerPlayer player = player(helper, "test-kobold-emerge", helper.absoluteVec(new Vec3(1.5, 1, 4.5)), 90.0f);
-        helper.startSequence().thenIdle(20).thenExecute(() -> {
+        // das Himmelslicht rechnet das Spiel nebenher nach: erst wenn es im Gang dunkel ist, gilt er als unter Tage
+        BlockPos dark = helper.absolutePos(new BlockPos(6, 1, 4));
+        helper.startSequence().thenIdle(20).thenWaitUntil(() -> helper.assertTrue(
+                level.getBrightness(net.minecraft.world.level.LightLayer.SKY, dark) == 0, "Im Gang ist es noch hell")).thenExecute(() -> {
             BlockPos column = helper.absolutePos(new BlockPos(6, 1, 4));
             BlockPos spot = io.github.sirschrolli.kingdomsatwar.entity.creature.kobold.KoboldBurrows.floor(level, column);
             helper.assertTrue(column.equals(spot), "Im Gang findet sich kein Fleck: " + spot + " statt " + column);

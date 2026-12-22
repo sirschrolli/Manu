@@ -50,12 +50,24 @@ final class NarrationTexts {
                 "Fly, dragon, fly through the night!",
                 "Flieg, Drache, flieg durch die Nacht!");
         out.text("intro.kingdomsatwar.song2",
-                "Six stones are guarding the light.",
+                "The final morning is bright.",
                 "Sechs Steine halten die Wacht.");
         out.text("intro.kingdomsatwar.song3",
                 "And when the seal breaks apart,",
                 "Und wenn das Siegel zerbricht,");
         out.text("intro.kingdomsatwar.song4",
+                "bring the fire in your heart!",
+                "dann trägst du das Licht!");
+        out.text("intro.kingdomsatwar.song5",
+                "Fly, dragon, fly through the night!",
+                "Flieg, Drache, flieg durch die Nacht!");
+        out.text("intro.kingdomsatwar.song6",
+                "Six stones are guarding the light.",
+                "Der letzte Morgen erwacht.");
+        out.text("intro.kingdomsatwar.song7",
+                "And when the seal breaks apart,",
+                "Und wenn das Siegel zerbricht,");
+        out.text("intro.kingdomsatwar.song8",
                 "bring the fire in your heart!",
                 "dann trägst du das Licht!");
         out.text("story.kingdomsatwar.narration.kingdom",

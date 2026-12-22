@@ -170,10 +170,15 @@ STORY = [
             "The next story … is yours to write."),
 ]
 
-# Der Refrain des Liedes, mit dem das Intro endet (seit 1.0 Beta 17); jede Zeile dauert zwei Takte
+# Der doppelte Refrain des Liedes, mit dem das Intro endet (seit 1.0 Beta 17). Deutsch singt ein Barde alle acht Zeilen, Englisch eine
+# Sängerin die ersten vier im halben Tempo (lied_refrain.py)
 SONG = [
     dict(de="Flieg, Drache, flieg durch die Nacht!", en="Fly, dragon, fly through the night!"),
-    dict(de="Sechs Steine halten die Wacht.", en="Six stones are guarding the light."),
+    dict(de="Sechs Steine halten die Wacht.", en="The final morning is bright."),
+    dict(de="Und wenn das Siegel zerbricht,", en="And when the seal breaks apart,"),
+    dict(de="dann trägst du das Licht!", en="bring the fire in your heart!"),
+    dict(de="Flieg, Drache, flieg durch die Nacht!", en="Fly, dragon, fly through the night!"),
+    dict(de="Der letzte Morgen erwacht.", en="Six stones are guarding the light."),
     dict(de="Und wenn das Siegel zerbricht,", en="And when the seal breaks apart,"),
     dict(de="dann trägst du das Licht!", en="bring the fire in your heart!"),
 ]

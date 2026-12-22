@@ -51,6 +51,7 @@ public class IntroScreen extends Screen {
     private final IntroScript script;
     private final List<IntroScript.Line> lines;
     private final List<IntroScript.Verse> verses;
+    private final List<IntroScript.Scene> scenes;
     private final Music music;
     private final boolean[] spoken;
     private final List<SoundInstance> voices = new ArrayList<>();
@@ -71,6 +72,7 @@ public class IntroScreen extends Screen {
         this.script = script;
         this.lines = script.linesFor(language);
         this.verses = script.versesFor(language);
+        this.scenes = script.scenesFor(language);
         this.spoken = new boolean[this.lines.size()];
         this.music = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(script.musicFor(language))), 0, 0, true);
     }
@@ -87,7 +89,7 @@ public class IntroScreen extends Screen {
             return;
         }
         LocalPlayer player = this.minecraft.player;
-        this.flight = new IntroFlight(this.minecraft.level, player.position(), player.getYRot(), this.script, this.lines, this::elapsed,
+        this.flight = new IntroFlight(this.minecraft.level, player.position(), player.getYRot(), this.script, this.lines, this.scenes, this::elapsed,
                 (sound, volume, pitch) -> this.play(sound.location(), SoundSource.AMBIENT, volume, pitch));
         this.flight.tick(0.0);
         this.lastYaw = player.getYRot();

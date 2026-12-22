@@ -37,45 +37,124 @@
       "de_de": [
         {
           "key": "intro.kingdomsatwar.song1",
-          "start": 90.0,
-          "end": 96.367
+          "start": 88.88,
+          "end": 91.92
         },
         {
           "key": "intro.kingdomsatwar.song2",
-          "start": 96.667,
-          "end": 103.033
+          "start": 91.96,
+          "end": 95.12
         },
         {
           "key": "intro.kingdomsatwar.song3",
-          "start": 103.333,
-          "end": 109.7
+          "start": 95.3,
+          "end": 98.6
         },
         {
           "key": "intro.kingdomsatwar.song4",
-          "start": 110.0,
-          "end": 116.367
+          "start": 98.62,
+          "end": 101.82
+        },
+        {
+          "key": "intro.kingdomsatwar.song5",
+          "start": 102.12,
+          "end": 105.22
+        },
+        {
+          "key": "intro.kingdomsatwar.song6",
+          "start": 105.26,
+          "end": 108.57
+        },
+        {
+          "key": "intro.kingdomsatwar.song7",
+          "start": 108.62,
+          "end": 111.92
+        },
+        {
+          "key": "intro.kingdomsatwar.song8",
+          "start": 111.96,
+          "end": 116.32
         }
       ],
       "en_us": [
         {
           "key": "intro.kingdomsatwar.song1",
-          "start": 90.0,
-          "end": 96.367
+          "start": 89.18,
+          "end": 94.92
         },
         {
           "key": "intro.kingdomsatwar.song2",
-          "start": 96.667,
-          "end": 103.033
+          "start": 95.7,
+          "end": 101.72
         },
         {
           "key": "intro.kingdomsatwar.song3",
-          "start": 103.333,
-          "end": 109.7
+          "start": 102.48,
+          "end": 107.42
         },
         {
           "key": "intro.kingdomsatwar.song4",
-          "start": 110.0,
-          "end": 116.367
+          "start": 107.58,
+          "end": 116.32
+        }
+      ]
+    },
+    "scenes": {
+      "de_de": [
+        {
+          "scene": "ride",
+          "bar": -0.34
+        },
+        {
+          "scene": "watch",
+          "bar": 0.5
+        },
+        {
+          "scene": "break",
+          "bar": 1.5,
+          "hit": 2.0
+        },
+        {
+          "scene": "light",
+          "bar": 2.52,
+          "hit": 3.22
+        },
+        {
+          "scene": "charge",
+          "bar": 3.5
+        },
+        {
+          "scene": "dawn",
+          "bar": 4.5
+        },
+        {
+          "scene": "morning",
+          "bar": 5.5,
+          "hit": 7.22
+        }
+      ],
+      "en_us": [
+        {
+          "scene": "ride",
+          "bar": -0.25
+        },
+        {
+          "scene": "watch",
+          "bar": 1.7
+        },
+        {
+          "scene": "break",
+          "bar": 3.7,
+          "hit": 4.7
+        },
+        {
+          "scene": "light",
+          "bar": 5.3,
+          "hit": 6.98
+        },
+        {
+          "scene": "morning",
+          "bar": 7.08
         }
       ]
     }

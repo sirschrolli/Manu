@@ -50,7 +50,7 @@ ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "kingdomsatwar"
 SOUNDS = ASSETS / "sounds"
 INTRO_DIR = ASSETS / "intro"
 STORY_DIR = ASSETS / "story"
-SUNG = Path(__file__).resolve().parent / "gesang.json"      # wann im Refrain gesungen wird: {"de": [[Beginn, Ende], …], "en": …}
+SUNG = Path(__file__).resolve().parent / "gesang.json"      # wann im Refrain was gesungen wird und was dazu zu sehen ist (lied_refrain.py)
 SR = tts.OUT_SR
 NS = "kingdomsatwar"
 
@@ -345,13 +345,13 @@ def write_intro_json(plan: dict) -> None:
         langs[code] = {"lines": [
             {"key": f"intro.{NS}.line{ln['index']}", "sound": f"{NS}:intro.narration.{lang}.{ln['index']}",
              "start": ln["start"], "duration": ln["duration"][lang]} for ln in plan["lines"]]}
-    # Das Lied: jede Zeile dauert zwei Takte; wann genau gesungen wird, misst man an der Aufnahme (gesang.json, Sekunden ab dem Refrain)
-    song = {"start": plan["refrain"], "bar": round(BAR, 4), "verses": {}}
-    measured = json.loads(SUNG.read_text(encoding="utf-8")) if SUNG.exists() else {}
+    # Das Lied: wann was gesungen wird und welches Bild dazu kommt, steht in gesang.json (lied_refrain.py; Sekunden und Takte ab dem Refrain)
+    song = {"start": plan["refrain"], "bar": round(BAR, 4), "verses": {}, "scenes": {}}
+    sung = json.loads(SUNG.read_text(encoding="utf-8"))
     for lang, code in (("de", "de_de"), ("en", "en_us")):
-        times = measured.get(lang) or [[2 * BAR * i, 2 * BAR * (i + 1) - 0.3] for i in range(len(SONG))]
         song["verses"][code] = [{"key": f"intro.{NS}.song{i}", "start": round(plan["refrain"] + a, 3), "end": round(plan["refrain"] + b, 3)}
-                                for i, (a, b) in enumerate(times, start=1)]
+                                for i, (a, b) in enumerate(sung[lang]["verses"], start=1)]
+        song["scenes"][code] = sung[lang]["scenes"]
     if (SOUNDS / "intro" / "intro_music_de.ogg").exists():
         song["music"] = {"de_de": f"{NS}:intro.music_de"}
     data = {
