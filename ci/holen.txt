@@ -1,2 +1,2 @@
-run=50962550177
-pattern=atem
+run=50963149274
+pattern=zonos-w*
