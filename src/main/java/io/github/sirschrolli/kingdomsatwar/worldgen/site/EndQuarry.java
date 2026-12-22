@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 
+import io.github.sirschrolli.kingdomsatwar.registry.EndBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.PhaseGear;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
@@ -77,6 +78,8 @@ final class EndQuarry {
             this.stacks();
             this.rails();
             this.shed();
+            this.head();
+            this.surroundings();
             this.workers();
         }
 
@@ -121,8 +124,9 @@ final class EndQuarry {
                     for (int y = -16; y < floor; y++) {
                         this.b.set(x, y, z, this.rock(x, y, z));
                     }
-                    // die Schnittflächen der Stufen: glatt gesägt, hier und da Splitt
-                    this.b.set(x, floor, z, this.b.chance(x, 31, z, 0.15f) ? Kit.s(Blocks.GRAVEL) : Kit.s(Blocks.END_STONE));
+                    // die Schnittflächen der Stufen: glatt gesägt, in Flecken schon zu Ziegeln angerissen, dazwischen Splitt
+                    float f = Zier.fleck(this.b, x, floor, z, 3.0, 197);
+                    this.b.set(x, floor, z, Kit.s(f < 0.16f ? Blocks.GRAVEL : f > 0.72f ? Blocks.END_STONE_BRICKS : Blocks.END_STONE));
                     for (int y = floor + 1; y <= 10; y++) {
                         this.b.set(x, y, z, Kit.s(Blocks.AIR));
                     }
@@ -164,30 +168,134 @@ final class EndQuarry {
             return Blocks.PURPUR_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
         }
 
-        /** Der Kran am Westrand: ein Mast aus Purpur, ein Ausleger über die Grube, Gegengewicht aus Obsidian, die Last an der Kette. */
+        /**
+         * Der Kran am Westrand: Seit 1.0 Beta 18 steht der Mast auf einem gemauerten Sockel zwischen vier schrägen Stützen aus Enderholz; oben trägt
+         * er den Ausleger, der schräg über die Grube steigt, hinten das Gegengewicht aus Obsidian. Ein großes Tretrad zieht die Kette, an der
+         * eine Platte aus Endsteinziegeln hängt.
+         */
         private void crane() {
             int mx = -HX - 3;
-            for (int y = -1; y <= 10; y++) {
-                this.b.set(mx, y, 0, this.pillar(Direction.Axis.Y));
+            Zier.Stoff holz = Zier.rein(EndBlocks.STRIPPED_ENDERWOOD_WOOD.get());
+            for (int x = mx - 1; x <= mx + 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    this.b.column(x, z, Kit.s(Blocks.END_STONE_BRICKS), 0);
+                    this.b.set(x, 0, z, x == mx && z == 0 ? this.pillar(Direction.Axis.Y) : x != mx && z != 0 ? Kit.s(Blocks.END_STONE_BRICKS)
+                            : VillageBuilder.stairs(Blocks.PURPUR_STAIRS, dir(mx - x, -z), Half.BOTTOM));
+                }
             }
-            this.b.column(mx, 0, Kit.s(Blocks.END_STONE_BRICKS), 0);
-            for (int[] f : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                this.b.set(mx + f[0], 0, f[1], VillageBuilder.stairs(Blocks.PURPUR_STAIRS, dir(-f[0], -f[1]), Half.BOTTOM));
+            for (int y = -1; y <= 13; y++) {
+                this.b.set(mx, y, 0, y == 6 || y == 12 ? Kit.s(Blocks.PURPUR_BLOCK) : this.pillar(Direction.Axis.Y));
             }
-            for (int x = mx - 3; x <= -2; x++) {
-                this.b.set(x, 11, 0, this.pillar(Direction.Axis.X));
+            for (int s = -1; s <= 1; s += 2) {
+                Zier.ast(this.b, mx - 3, -1, s * 3, mx, 7, s, 0.5, 0.5, holz);
+                Zier.ast(this.b, mx + 1, 0, s * 3, mx, 7, s, 0.5, 0.5, holz);
+                this.b.set(mx, 8, s, VillageBuilder.stairs(Blocks.PURPUR_STAIRS, dir(0, -s), Half.TOP));
             }
-            this.b.set(mx, 12, 0, Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP));
-            // das Gegengewicht hinten am Ausleger, eine Strebe am Mast
-            this.b.set(mx - 3, 10, 0, Kit.s(Blocks.IRON_CHAIN));
-            this.b.set(mx - 3, 9, 0, Kit.s(Blocks.OBSIDIAN));
-            this.b.set(mx - 3, 8, 0, Kit.s(Blocks.OBSIDIAN));
-            this.b.set(mx + 1, 10, 0, VillageBuilder.stairs(Blocks.PURPUR_STAIRS, Direction.WEST, Half.TOP));
-            // die Last: an der Kette über der Grube ein Block Endsteinziegel
-            for (int y = 10; y >= -1; y--) {
+            this.b.set(mx, 14, 0, Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP));
+            // der Ausleger: hinten tief, über der Grube hoch; darunter eine Strebe zum Mast
+            Zier.Stoff purpur = Zier.rein(Blocks.PURPUR_BLOCK);
+            Zier.ast(this.b, mx - 4, 8.6, 0, -2, 13, 0, 0.5, 0.5, purpur);
+            Zier.ast(this.b, mx, 6, 0, mx + 5, 10, 0, 0.5, 0.5, holz);
+            // das Gegengewicht
+            this.b.set(mx - 4, 7, 0, Kit.s(Blocks.IRON_CHAIN));
+            for (int y = 5; y <= 6; y++) {
+                for (int z = 0; z <= 1; z++) {
+                    this.b.set(mx - 4, y, z, Kit.s(Blocks.OBSIDIAN));
+                    this.b.set(mx - 5, y, z, Kit.s(z == 0 && y == 5 ? Blocks.CRYING_OBSIDIAN : Blocks.OBSIDIAN));
+                }
+            }
+            // das Tretrad neben dem Sockel
+            int cy = 4;
+            int cz = 5;
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dy = -4; dy <= 4; dy++) {
+                    double r = Math.sqrt(dx * dx + dy * dy);
+                    double a = Math.atan2(dy, dx) / (Math.PI / 3.0);
+                    if (r >= 2.7 && r < 3.7) {
+                        this.b.set(mx + dx, cy + dy, cz, Kit.s(EndBlocks.ENDERWOOD_PLANKS.base().get()));
+                    } else if (r > 0.5 && r < 2.7 && Math.abs(a - Math.round(a)) < 0.27) {
+                        this.b.set(mx + dx, cy + dy, cz, Kit.s(EndBlocks.ENDERWOOD_FENCE.get()));
+                    }
+                }
+            }
+            for (int z = 1; z <= cz + 1; z++) {
+                this.b.set(mx, cy, z, EndBlocks.STRIPPED_ENDERWOOD_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+            }
+            Zier.fuss(this.b, mx, -1, cz + 1, 8, Zier.rein(Blocks.END_STONE_BRICKS));
+            for (int y = 0; y < cy; y++) {
+                this.b.set(mx, y, cz + 1, EndBlocks.ENDERWOOD_LOG.get().defaultBlockState());
+            }
+            // die Last: an der Kette über der Grube eine Platte aus Endsteinziegeln
+            for (int y = 12; y >= -1; y--) {
                 this.b.set(-2, y, 0, Kit.s(Blocks.IRON_CHAIN));
             }
-            this.b.set(-2, -2, 0, Kit.s(Blocks.END_STONE_BRICKS));
+            for (int x = -3; x <= -1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    this.b.set(x, -2, z, Kit.s(Blocks.END_STONE_BRICKS));
+                }
+            }
+        }
+
+        /**
+         * Das halbfertige Werkstück am Nordwestrand (seit 1.0 Beta 18, das Wahrzeichen): ein Enderkopf, so groß wie eine Hütte, aus einem einzigen Block
+         * gehauen – das Gesicht ist fertig und die Augen leuchten schon, hinten ist er noch roher Fels; an einer Seite steht das Gerüst.
+         */
+        private void head() {
+            int x0 = -17;
+            int z0 = -17;
+            int n = 7;
+            Zier.Stoff roh = Zier.mischung(191, Blocks.END_STONE, Zier.teil(Blocks.END_STONE_BRICKS, 0.16f));
+            for (int dx = 0; dx < n; dx++) {
+                for (int dz = 0; dz < n; dz++) {
+                    int x = x0 + dx;
+                    int z = z0 + dz;
+                    if (!this.b.here(x, 0, z)) {
+                        continue;
+                    }
+                    Zier.fuss(this.b, x, -1, z, 9, roh);
+                    for (int y = 0; y < n; y++) {
+                        boolean vorn = dz >= n - 3;
+                        boolean kante = !vorn && (dx == 0 || dx == n - 1 || dz == 0) && y >= 2;
+                        if (kante && Zier.fleck(this.b, x, y, z, 2.2, 193) < 0.2f + y * 0.05f) {
+                            continue;
+                        }
+                        this.b.set(x, y, z, vorn ? Kit.s(Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.BLACK)) : roh.at(this.b, x, y, z));
+                    }
+                }
+            }
+            int zf = z0 + n - 1;
+            for (int s = 0; s <= 1; s++) {
+                int ex = s == 0 ? x0 : x0 + n - 3;
+                this.b.set(ex + (s == 0 ? 0 : 2), 3, zf, Kit.s(Blocks.PEARLESCENT_FROGLIGHT));
+                this.b.set(ex + 1, 3, zf, Kit.s(Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.MAGENTA)));
+                this.b.set(ex + (s == 0 ? 2 : 0), 3, zf, Kit.s(Blocks.PEARLESCENT_FROGLIGHT));
+            }
+            // das Gerüst an der Ostseite
+            for (int z = z0 + 2; z <= z0 + 5; z += 3) {
+                Zier.fuss(this.b, x0 + n, -1, z, 6, Zier.rein(Blocks.END_STONE_BRICKS));
+                for (int y = 0; y <= 5; y++) {
+                    this.b.set(x0 + n + 1, y, z, EndBlocks.ENDERWOOD_FENCE.get().defaultBlockState());
+                }
+                Zier.fuss(this.b, x0 + n + 1, -1, z, 6, Zier.rein(Blocks.END_STONE_BRICKS));
+            }
+            for (int z = z0 + 1; z <= z0 + 6; z++) {
+                for (int y : new int[] {2, 5}) {
+                    this.b.set(x0 + n, y, z, VillageBuilder.slab(EndBlocks.ENDERWOOD_PLANKS.slab().get(), SlabType.TOP));
+                    this.b.set(x0 + n + 1, y, z, VillageBuilder.slab(EndBlocks.ENDERWOOD_PLANKS.slab().get(), SlabType.TOP));
+                }
+            }
+        }
+
+        /** Ringsum (seit 1.0 Beta 18): Halden aus Bruch, Chorusranken, ein Weg zur Hütte. */
+        private void surroundings() {
+            Zier.Stoff bruch = Zier.mischung(195, Blocks.END_STONE, Zier.teil(Blocks.END_STONE_BRICKS, 0.2f), Zier.teil(Blocks.GRAVEL, 0.16f), Zier.teil(Blocks.OBSIDIAN, 0.05f));
+            for (int[] h : new int[][] {{3, 14, 32, 30}, {-10, 14, 24, 18}, {17, 10, 28, 26}, {8, -14, 26, 20}, {-18, 10, 26, 24}}) {
+                Zier.geroell(this.b, h[0], h[1], h[2] / 10.0, h[3] / 10.0, bruch, Blocks.END_STONE_BRICK_STAIRS, Blocks.END_STONE_BRICK_SLAB);
+            }
+            int i = 0;
+            for (int[] c : new int[][] {{-21, -4}, {21, 3}, {2, 20}, {-7, -20}, {20, -14}, {-18, 17}, {10, 19}}) {
+                Zier.chorus(this.b, c[0], c[1], 10 + i++);
+            }
         }
 
         private static Direction dir(int dx, int dz) {
@@ -267,15 +375,23 @@ final class EndQuarry {
                     }
                 }
             }
-            // ein flaches Dach aus Purpur mit Überstand, auf den Ecken Endstäbe
-            for (int x = x0 - 1; x <= x1 + 1; x++) {
-                for (int z = z0 - 1; z <= z1 + 1; z++) {
-                    boolean over = x < x0 || x > x1 || z < z0 || z > z1;
-                    this.b.set(x, 4, z, over ? VillageBuilder.slab(Blocks.PURPUR_SLAB, SlabType.TOP) : Kit.s(Blocks.PURPUR_BLOCK));
+            // das Dach: seit 1.0 Beta 18 ein Satteldach aus Purpur mit Kanten aus Enderholz (vorher eine flache Platte), Balken darunter, am First Endstäbe
+            for (int z : new int[] {z0, z1}) {
+                for (int x = x0; x <= x1; x++) {
+                    this.b.set(x, 4, z, EndBlocks.ENDERWOOD_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
                 }
             }
-            for (int[] c : new int[][] {{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
-                this.b.set(c[0], 5, c[1], Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP));
+            for (int x : new int[] {x0, 15, x1}) {
+                for (int z = z0; z <= z1; z++) {
+                    this.b.set(x, 4, z, EndBlocks.ENDERWOOD_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+                }
+            }
+            Zier.Dach dach = new Zier.Dach(Blocks.PURPUR_STAIRS, Blocks.PURPUR_SLAB, Blocks.PURPUR_BLOCK, Blocks.END_STONE_BRICK_STAIRS, Blocks.END_STONE_BRICK_SLAB,
+                    Blocks.END_STONE_BRICKS, 0.12f, EndBlocks.ENDERWOOD_PLANKS.stairs().get(), EndBlocks.ENDERWOOD_PLANKS.slab().get(),
+                    EndBlocks.ENDERWOOD_PLANKS.base().get());
+            int first = Zier.sattel(this.b, false, z0, z1, x0, x1, 4, dach, 1, Zier.rein(EndBlocks.ENDERWOOD_PLANKS.base().get()));
+            for (int x : new int[] {x0 - 1, x1 + 1}) {
+                this.b.set(x, first + 1, -7, Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP));
             }
             Kit.facing(this.b, x0 + 1, 0, z0 + 1, Blocks.STONECUTTER, Direction.SOUTH);
             Kit.facing(this.b, x0 + 2, 0, z0 + 1, Blocks.STONECUTTER, Direction.SOUTH);

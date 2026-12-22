@@ -49,7 +49,7 @@ final class PurpurWatchtower {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) PAD + 5;
-        return new SitePiece(SiteKind.PURPUR_WATCHTOWER, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -6, -r, r, TOP + 8, r));
+        return new SitePiece(SiteKind.PURPUR_WATCHTOWER, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -6, -r, r, TOP + 17, r));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -69,6 +69,8 @@ final class PurpurWatchtower {
             this.shaft();
             this.stair();
             this.top();
+            this.crown();
+            this.surroundings();
             this.guards();
         }
 
@@ -156,18 +158,82 @@ final class PurpurWatchtower {
             for (int y : new int[] {10, 21}) {
                 Kit.window(this.b, 0, y, 3, 2, glass);
             }
-            // Gesimse aus Endsteinziegeln rings um den Turm auf der Höhe der Bänder, unter der Plattform Konsolen aus Purpur
+            // Gesimse aus Endsteinziegeln rings um den Turm auf der Höhe der Bänder, unter der Plattform Konsolen aus Purpur; dazwischen
+            // (seit 1.0 Beta 18) acht Rippen aus Purpursäulen, in deren Mitte die Fenster zurückliegen
             for (int x = -4; x <= 4; x++) {
                 for (int z = -4; z <= 4; z++) {
                     if (inside(x, z) || !touches(x, z)) {
                         continue;
                     }
-                    for (int y = 8; y < TOP; y += 8) {
-                        this.b.set(x, y, z, VillageBuilder.slab(Blocks.END_STONE_BRICK_SLAB, SlabType.BOTTOM));
+                    boolean rippe = Math.abs(x) == 4 && Math.abs(z) == 2 || Math.abs(z) == 4 && Math.abs(x) == 2;
+                    for (int y = 4; rippe && y < TOP - 1; y++) {
+                        this.b.set(x, y, z, this.pillar());
                     }
-                    if (Math.floorMod(x + z, 2) == 0) {
+                    for (int y = 8; y < TOP; y += 8) {
+                        this.b.set(x, y, z, Kit.s(Blocks.END_STONE_BRICKS));
+                        this.b.set(x, y + 1, z, rippe ? this.pillar() : VillageBuilder.stairs(Blocks.END_STONE_BRICK_STAIRS, inward(x, z), Half.BOTTOM));
+                        if (!rippe) {
+                            this.b.set(x, y - 1, z, VillageBuilder.stairs(Blocks.PURPUR_STAIRS, inward(x, z), Half.TOP));
+                        }
+                    }
+                    if (rippe) {
+                        this.b.set(x, TOP - 1, z, Kit.s(Blocks.PURPUR_BLOCK));
+                    } else if (Math.floorMod(x + z, 2) == 0 || Math.abs(x) + Math.abs(z) >= 6) {
                         this.b.set(x, TOP - 1, z, VillageBuilder.stairs(Blocks.PURPUR_STAIRS, inward(x, z), Half.TOP));
                     }
+                }
+            }
+            this.oriel();
+            this.arches();
+        }
+
+        /** Ein Erker auf der Ostseite, auf halber Höhe: ein gläserner Kasten auf Konsolen mit einem spitzen Hut aus grünem Kupfer, darin ein Licht. */
+        private void oriel() {
+            int y0 = 11;
+            for (int x = 4; x <= 6; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    boolean ecke = x == 6 && z != 0;
+                    this.b.set(x, y0 - 1, z, Kit.s(Blocks.PURPUR_BLOCK));
+                    if (x <= 5 && z == 0 || x == 4) {
+                        this.b.set(x, y0 - 2, z, VillageBuilder.stairs(Blocks.PURPUR_STAIRS, Direction.WEST, Half.TOP));
+                    }
+                    for (int y = y0; y <= y0 + 2; y++) {
+                        boolean innen = x == 5 && z == 0 || x == 4 && z == 0;
+                        this.b.set(x, y, z, innen ? Kit.s(Blocks.AIR) : ecke || x == 4 ? this.pillar() : Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.MAGENTA)));
+                    }
+                    this.b.set(x, y0 + 3, z, Kit.s(Blocks.CUT_COPPER.waxed().oxidized()));
+                }
+            }
+            this.b.set(5, y0, 0, this.rod(Direction.UP));
+            for (int z = -2; z <= 2; z++) {
+                this.b.set(7, y0 + 3, z, VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), Direction.WEST, Half.BOTTOM));
+            }
+            for (int x = 5; x <= 6; x++) {
+                this.b.set(x, y0 + 3, -2, VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), Direction.SOUTH, Half.BOTTOM));
+                this.b.set(x, y0 + 3, 2, VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), Direction.NORTH, Half.BOTTOM));
+            }
+            for (int z = -1; z <= 1; z++) {
+                this.b.set(6, y0 + 4, z, VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), Direction.WEST, Half.BOTTOM));
+                this.b.set(5, y0 + 4, z, z == 0 ? Kit.s(Blocks.CUT_COPPER.waxed().oxidized())
+                        : VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), z < 0 ? Direction.SOUTH : Direction.NORTH, Half.BOTTOM));
+            }
+            this.b.set(5, y0 + 5, 0, this.rod(Direction.UP));
+        }
+
+        /** Vier Schwibbögen stützen den Fuß: von kurzen Pfeilern an den Ecken schwingen sie sich an den Schaft. */
+        private void arches() {
+            Zier.Stoff bogen = Zier.mischung(127, Blocks.PURPUR_BLOCK, Zier.teil(Blocks.END_STONE_BRICKS, 0.2f));
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    int px = sx * 6;
+                    int pz = sz * 6;
+                    Zier.fuss(this.b, px, -1, pz, 8, Zier.rein(Blocks.END_STONE_BRICKS));
+                    for (int y = 0; y <= 4; y++) {
+                        this.b.set(px, y, pz, y == 4 ? Kit.s(Blocks.PURPUR_BLOCK) : Kit.s(Blocks.END_STONE_BRICKS));
+                    }
+                    this.b.set(px, 5, pz, this.rod(Direction.UP));
+                    Zier.ast(this.b, sx * 5.4, 4, sz * 5.4, sx * 4.2, 6.4, sz * 4.2, 0.5, 0.5, bogen);
+                    Zier.ast(this.b, sx * 4.2, 6.4, sz * 4.2, sx * 3.0, 7.0, sz * 3.0, 0.5, 0.5, bogen);
                 }
             }
         }
@@ -254,6 +320,67 @@ final class PurpurWatchtower {
             Kit.chest(this.b, CHEST.getX(), CHEST.getY(), CHEST.getZ(), Direction.SOUTH, Kit.loot("purpur_watchtower"));
             Kit.barrel(this.b, -2, TOP + 1, -3, Direction.UP);
             Kit.candles(this.b, -3, TOP + 1, -2, Blocks.DYED_CANDLE.pick(DyeColor.PURPLE), 3, true);
+        }
+
+        /**
+         * Die Haube über der Plattform (seit 1.0 Beta 18, das Wahrzeichen): Acht Purpursäulen tragen eine Kuppel aus grün angelaufenem Kupfer, so
+         * grün wie Enderperlen; unter ihr hängt das Signallicht, obenauf ragt eine lange Spitze. Zwischen den Säulen wehen Banner nach
+         * außen.
+         */
+        private void crown() {
+            Zier.Stoff kupfer = Zier.mischung(129, Blocks.CUT_COPPER.waxed().oxidized(), Zier.teil(Blocks.CUT_COPPER.waxed().weathered(), 0.3f));
+            int y0 = TOP + 6;
+            for (int x = -4; x <= 4; x++) {
+                for (int z = -4; z <= 4; z++) {
+                    if (Math.abs(x) + Math.abs(z) != 7) {
+                        continue;
+                    }
+                    for (int y = TOP + 1; y < y0; y++) {
+                        this.b.set(x, y, z, y == TOP + 1 || y == y0 - 1 ? Kit.s(Blocks.PURPUR_BLOCK) : this.pillar());
+                    }
+                }
+            }
+            // der Kranz, auf dem die Kuppel ruht
+            for (int x = -5; x <= 5; x++) {
+                for (int z = -5; z <= 5; z++) {
+                    double d = Math.sqrt(x * x + z * z);
+                    if (d <= 5.6 && d > 3.6) {
+                        this.b.set(x, y0, z, d > 4.9 ? VillageBuilder.stairs(Blocks.PURPUR_STAIRS, inward(x, z), Half.TOP) : Kit.s(Blocks.PURPUR_BLOCK));
+                    }
+                }
+            }
+            int top = Zier.kuppel(this.b, 0, y0 + 1, 0, 5.2, 5, kupfer, Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), null);
+            this.b.set(0, top + 1, 0, Kit.s(Blocks.PURPUR_BLOCK));
+            this.b.set(0, top + 2, 0, this.pillar());
+            this.b.set(0, top + 3, 0, this.rod(Direction.UP));
+            this.b.set(0, top + 4, 0, this.rod(Direction.UP));
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                this.b.set(d.getStepX(), top + 1, d.getStepZ(), VillageBuilder.stairs(Blocks.PURPUR_STAIRS, d.getOpposite(), Half.BOTTOM));
+                // Banner hängen außen am Kranz
+                this.b.set(d.getStepX() * 5, TOP - 1, d.getStepZ() * 5, Blocks.WALL_BANNER.pick(DyeColor.CYAN).defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.WallBannerBlock.FACING, d));
+            }
+            // das Signallicht an der Kette
+            for (int y = top - 1; y >= y0 + 1; y--) {
+                this.b.set(0, y, 0, Kit.s(Blocks.IRON_CHAIN));
+            }
+            this.b.set(0, y0, 0, Kit.s(Blocks.PEARLESCENT_FROGLIGHT));
+            this.b.set(0, y0 - 1, 0, Kit.s(Blocks.STAINED_GLASS.pick(DyeColor.PURPLE)));
+        }
+
+        /** Rund um den Fuß: Brocken von Endstein, ein Weg aus Ziegeln, Chorusranken. */
+        private void surroundings() {
+            Zier.Stoff brocken = Zier.mischung(131, Blocks.END_STONE, Zier.teil(Blocks.END_STONE_BRICKS, 0.15f));
+            Zier.weg(this.b, 2.4, Zier.mischung(133, Blocks.END_STONE_BRICKS, Zier.teil(Blocks.PURPUR_BLOCK, 0.2f), Zier.teil(Blocks.END_STONE, 0.3f)),
+                    0, 6, 0, 10, 1, 13);
+            Zier.findling(this.b, -9, 4, 2.2, 2.2, brocken);
+            Zier.findling(this.b, 9, -6, 2.6, 2.8, brocken);
+            Zier.findling(this.b, 8, 9, 1.7, 1.4, brocken);
+            Zier.geroell(this.b, -6, -9, 2.4, 1.4, brocken, Blocks.END_STONE_BRICK_STAIRS, Blocks.END_STONE_BRICK_SLAB);
+            Zier.chorus(this.b, -10, -2, 1);
+            Zier.chorus(this.b, 10, 3, 2);
+            Zier.chorus(this.b, -5, 11, 3);
+            Zier.chorus(this.b, 3, -11, 4);
         }
 
         /** Schreinlinge wachen auf der Plattform und am Sockel. */

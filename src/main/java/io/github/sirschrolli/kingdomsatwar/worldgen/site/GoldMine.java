@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -78,6 +79,7 @@ final class GoldMine {
             this.crane();
             this.rails();
             this.shed();
+            this.surroundings();
             this.workers();
         }
 
@@ -190,6 +192,26 @@ final class GoldMine {
                 }
             }
             this.b.ladder(px, 0, 7, pz + 2, Direction.SOUTH);
+            // seit 1.0 Beta 18 ein richtiger Kran: ein Dach über der Bühne, Streben unter dem Ausleger und ein großes Tretrad an der Seite
+            for (int[] p : new int[][] {{px, pz - 1}, {px, pz + 1}, {px - 2, pz - 1}, {px - 2, pz + 1}}) {
+                for (int y = 8; y <= 9; y++) {
+                    this.b.set(p[0], y, p[1], this.crimson.fence().defaultBlockState());
+                }
+            }
+            Zier.Dach dach = new Zier.Dach(Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_BRICK_SLAB, Blocks.NETHER_BRICKS, Blocks.RED_NETHER_BRICK_STAIRS,
+                    Blocks.RED_NETHER_BRICK_SLAB, Blocks.RED_NETHER_BRICKS, 0.25f, this.crimson.stairs(), this.crimson.slab(), this.crimson.planks());
+            Zier.sattel(this.b, false, pz - 1, pz + 1, px - 2, px, 10, dach, 1, Zier.rein(this.crimson.planks()));
+            for (int x = px - 2; x <= px; x++) {
+                for (int z = pz - 1; z <= pz + 1; z++) {
+                    this.b.set(x, 10, z, z == pz ? Blocks.STRIPPED_CRIMSON_STEM.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X) : Kit.s(this.crimson.planks()));
+                }
+            }
+            Zier.Stoff balken = Zier.rein(Blocks.STRIPPED_CRIMSON_HYPHAE);
+            Zier.ast(this.b, px, 3, pz, px + 4, 6, pz, 0.5, 0.5, balken);
+            for (int z : new int[] {pz - 1, pz + 1}) {
+                Zier.ast(this.b, px, 1, z, px - 2, 5, z, 0.5, 0.5, balken);
+            }
+            this.treadwheel(px - 1, 4, pz - 3);
             // der Ausleger: ein Balken über die Grube, darunter die Kette mit dem Kessel
             for (int x = px + 1; x <= -2; x++) {
                 this.b.set(x, 7, pz, Blocks.STRIPPED_CRIMSON_STEM.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
@@ -201,6 +223,48 @@ final class GoldMine {
             this.b.set(-2, 1, pz, Kit.s(Blocks.CAULDRON));
             this.b.set(px - 1, 4, pz, Kit.s(Blocks.CRIMSON_FENCE));
             this.b.set(px - 1, 5, pz, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+        }
+
+        /** Das Tretrad, mit dem die Borstlinge den Kran ziehen: ein Reifen mit sechs Speichen, hochkant neben dem Gerüst, die Achse auf einem Bock. */
+        private void treadwheel(int cx, int cy, int cz) {
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dy = -4; dy <= 4; dy++) {
+                    double r = Math.sqrt(dx * dx + dy * dy);
+                    double a = Math.atan2(dy, dx) / (Math.PI / 3.0);
+                    if (r >= 2.7 && r < 3.7) {
+                        this.b.set(cx + dx, cy + dy, cz, Kit.s(this.crimson.planks()));
+                    } else if (r > 0.5 && r < 2.7 && Math.abs(a - Math.round(a)) < 0.27) {
+                        this.b.set(cx + dx, cy + dy, cz, this.crimson.fence().defaultBlockState());
+                    }
+                }
+            }
+            for (int z = cz - 1; z <= cz + 1; z++) {
+                this.b.set(cx, cy, z, Blocks.STRIPPED_CRIMSON_STEM.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+            }
+            Zier.fuss(this.b, cx, -1, cz - 1, 6, Zier.rein(Blocks.BLACKSTONE));
+            for (int y = 0; y < cy; y++) {
+                this.b.set(cx, y, cz - 1, this.crimson.logY());
+            }
+        }
+
+        /** Ringsum (seit 1.0 Beta 18): Abraumhalden, in denen noch Gold blinkt, das Zelt der Schürfer mit Feuer, Karren, Nylium und Pilze. */
+        private void surroundings() {
+            Zier.Stoff abraum = Zier.mischung(181, Blocks.NETHERRACK, Zier.teil(Blocks.BLACKSTONE, 0.36f), Zier.teil(Blocks.NETHER_GOLD_ORE, 0.08f),
+                    Zier.teil(Blocks.GRAVEL, 0.14f));
+            Zier.geroell(this.b, -7, 10, 3.6, 4.2, abraum, Blocks.BLACKSTONE_STAIRS, Blocks.BLACKSTONE_SLAB);
+            Zier.geroell(this.b, -11, 8, 2.6, 2.6, abraum, Blocks.BLACKSTONE_STAIRS, Blocks.BLACKSTONE_SLAB);
+            Zier.geroell(this.b, -5, -11, 3.2, 3.2, abraum, Blocks.BLACKSTONE_STAIRS, Blocks.BLACKSTONE_SLAB);
+            Zier.geroell(this.b, 12, 6, 2.4, 2.0, abraum, Blocks.BLACKSTONE_STAIRS, Blocks.BLACKSTONE_SLAB);
+            Lager.zelt(this.b, 4, 0, 9, 12, 2, net.minecraft.world.item.DyeColor.ORANGE, net.minecraft.world.item.DyeColor.YELLOW, this.crimson, 0.06f);
+            Kit.campfire(this.b, 1, 0, 13, Blocks.CAMPFIRE, true);
+            this.b.set(-1, 0, 13, this.crimson.log(Direction.Axis.Z));
+            this.b.set(1, 0, 15, this.crimson.log(Direction.Axis.X));
+            Lager.karren(this.b, 5, 0, -11, Direction.EAST, this.crimson);
+            this.b.set(5, 2, -11, Kit.s(Blocks.RAW_GOLD_BLOCK));
+            this.b.set(6, 2, -10, Kit.s(Blocks.NETHER_GOLD_ORE));
+            BiPredicate<Integer, Integer> frei = (x, z) -> x >= 8 && x <= 15 && z >= -11 && z <= 1 || this.dist(x, z) < 9.0;
+            Zier.flecken(this.b, 9.0, 18.0, 0.34f, 183, frei, Zier.rein(Blocks.CRIMSON_NYLIUM));
+            Zier.kraut(this.b, 9.0, 18.0, 0.34f, 185, frei, Blocks.CRIMSON_ROOTS, Blocks.CRIMSON_FUNGUS, Blocks.CRIMSON_ROOTS);
         }
 
         /** Schienen am Ostrand vom Grubenrand zur Hütte, darauf eine Lore voller Erz. */
@@ -239,24 +303,55 @@ final class GoldMine {
                     }
                 }
             }
+            // seit 1.0 Beta 18: Ständer aus Karmesinholz auf Steinsockeln, ein Satteldach (vorher ein flaches Pultdach), dahinter der Schmelzofen
             for (int[] p : new int[][] {{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
+                Zier.fuss(this.b, p[0], -2, p[1], 6, Zier.rein(Blocks.POLISHED_BLACKSTONE_BRICKS));
                 for (int y = 0; y <= 3; y++) {
-                    this.b.set(p[0], y, p[1], Kit.s(Blocks.NETHER_BRICKS));
+                    this.b.set(p[0], y, p[1], y == 0 ? Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS) : this.crimson.logY());
                 }
             }
-            for (int x = x0 - 1; x <= x1 + 1; x++) {
-                for (int z = z0 - 1; z <= z1 + 1; z++) {
-                    boolean back = z <= z0;
-                    this.b.set(x, back ? 5 : 4, z, back ? VillageBuilder.slab(Blocks.NETHER_BRICK_SLAB, SlabType.BOTTOM)
-                            : z == z0 + 1 ? VillageBuilder.stairs(Blocks.NETHER_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM)
-                            : VillageBuilder.slab(Blocks.NETHER_BRICK_SLAB, SlabType.TOP));
+            for (int x : new int[] {x0, x1}) {
+                this.b.set(x, 3, z1 - 1, this.crimson.stair(Direction.SOUTH, Half.TOP));
+                for (int z = z0; z <= z1; z++) {
+                    this.b.set(x, 4, z, this.crimson.log(Direction.Axis.Z));
                 }
             }
-            // die Rückwand aus Ziegeln mit den Hochöfen
+            Zier.Dach dach = new Zier.Dach(Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_BRICK_SLAB, Blocks.NETHER_BRICKS, Blocks.RED_NETHER_BRICK_STAIRS,
+                    Blocks.RED_NETHER_BRICK_SLAB, Blocks.RED_NETHER_BRICKS, 0.25f, this.crimson.stairs(), this.crimson.slab(), this.crimson.planks());
+            Zier.sattel(this.b, false, z0, z1, x0, x1, 4, dach, 1, Zier.rein(this.crimson.planks()));
+            for (int x = x0; x <= x1; x++) {
+                this.b.set(x, 4, -5, this.crimson.log(Direction.Axis.X));
+            }
+            // die Rückwand aus Ziegeln mit den Hochöfen, dahinter der große Ofen mit seinem Schlot
+            Zier.Stoff ziegel = Zier.mischung(187, Blocks.NETHER_BRICKS, Zier.teil(Blocks.CRACKED_NETHER_BRICKS, 0.2f), Zier.teil(Blocks.RED_NETHER_BRICKS, 0.24f));
             for (int x = x0 + 1; x < x1; x++) {
                 for (int y = 0; y <= 4; y++) {
-                    this.b.set(x, y, z0, Kit.s(Blocks.NETHER_BRICKS));
+                    Zier.set(this.b, x, y, z0, ziegel);
                 }
+            }
+            for (int x = 10; x <= 13; x++) {
+                for (int z = -11; z <= -8; z++) {
+                    boolean ecke = (x == 10 || x == 13) && (z == -11 || z == -8);
+                    Zier.fuss(this.b, x, -1, z, 8, ziegel);
+                    for (int y = 0; y <= 5; y++) {
+                        this.b.set(x, y, z, ecke ? Kit.s(Blocks.POLISHED_BASALT) : y == 2 && z == -11 ? Kit.s(Blocks.MAGMA_BLOCK) : ziegel.at(this.b, x, y, z));
+                    }
+                    boolean innen = x >= 11 && x <= 12 && z >= -10 && z <= -9;
+                    this.b.set(x, 6, z, innen ? ziegel.at(this.b, x, 6, z) : ecke ? Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL)
+                            : VillageBuilder.stairs(Blocks.NETHER_BRICK_STAIRS, x == 10 ? Direction.EAST : x == 13 ? Direction.WEST : z == -11 ? Direction.SOUTH
+                                    : Direction.NORTH, Half.BOTTOM));
+                    for (int y = 7; innen && y <= 11; y++) {
+                        this.b.set(x, y, z, y == 9 ? Kit.s(Blocks.CHISELED_NETHER_BRICKS) : ziegel.at(this.b, x, y, z));
+                    }
+                }
+            }
+            Kit.campfire(this.b, 11, 12, -10, Blocks.CAMPFIRE, true);
+            this.b.set(12, 12, -10, Kit.s(Blocks.NETHER_BRICK_SLAB));
+            this.b.set(11, 12, -9, Kit.s(Blocks.NETHER_BRICK_SLAB));
+            this.b.set(12, 12, -9, Kit.s(Blocks.NETHER_BRICK_SLAB));
+            for (int y = 0; y <= 1; y++) {
+                this.b.set(12, y, -8, Kit.s(Blocks.SHROOMLIGHT));
+                this.b.set(12, y, z0, Kit.s(Blocks.IRON_BARS));
             }
             for (int x : new int[] {10, 11}) {
                 this.b.set(x, 0, z0 + 1, Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.SOUTH)
@@ -270,7 +365,6 @@ final class GoldMine {
             Kit.lootBarrel(this.b, 14, 0, -4, Kit.loot("gold_mine_cart"));
             Kit.barrel(this.b, 14, 1, -4, Direction.UP);
             this.b.set(12, 3, -5, Kit.s(Blocks.SHROOMLIGHT));
-            this.b.set(12, 4, -5, Kit.s(Blocks.NETHER_BRICKS));
             // Laternen auf Pfosten am Rand der Grube
             for (int[] p : new int[][] {{-6, 7}, {6, 7}, {6, -7}, {-6, -7}, {9, 3}}) {
                 this.b.set(p[0], 0, p[1], Kit.s(Blocks.NETHER_BRICK_FENCE));

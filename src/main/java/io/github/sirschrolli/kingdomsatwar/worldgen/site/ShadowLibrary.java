@@ -7,6 +7,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -54,7 +55,8 @@ final class ShadowLibrary {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) PAD + 5;
-        return new SitePiece(SiteKind.SHADOW_LIBRARY, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -6, -r, r, WALL + 12, r));
+        // (seit 1.0 Beta 18 höher: über dem Auge der Kuppel steht eine Laterne)
+        return new SitePiece(SiteKind.SHADOW_LIBRARY, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -6, -r, r, WALL + 24, r));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -77,8 +79,10 @@ final class ShadowLibrary {
             this.windows();
             this.dome();
             this.atrium();
+            this.relief();
             this.portal();
             this.decay();
+            this.surroundings();
             Kit.mob(this.b, ModEntities.SHADE_STALKER.get(), -6, GALLERY + 1, 4, Direction.EAST);
             Kit.mob(this.b, ModEntities.GLIMMER_MOTH.get(), 2, 4, -2, Direction.SOUTH);
             Kit.mob(this.b, ModEntities.GLIMMER_MOTH.get(), -3, 7, 2, Direction.NORTH);
@@ -90,8 +94,13 @@ final class ShadowLibrary {
             return Math.abs(x) <= r && Math.abs(z) <= r && Math.abs(x) + Math.abs(z) <= r * 3 / 2;
         }
 
+        private final Zier.Stoff mauer = Zier.verlauf(Zier.mischung(161, ShadowBlocks.SHADOW_STONE_BRICKS.base().get(),
+                Zier.teil(ShadowBlocks.COBBLED_SHADOW_STONE.base().get(), 0.26f), Zier.teil(ShadowBlocks.CRACKED_SHADOW_STONE_BRICKS.get(), 0.14f)),
+                Zier.mischung(163, ShadowBlocks.SHADOW_STONE_BRICKS.base().get(), Zier.teil(ShadowBlocks.CRACKED_SHADOW_STONE_BRICKS.get(), 0.14f),
+                        Zier.teil(ShadowBlocks.POLISHED_SHADOW_STONE.base().get(), 0.12f)), 0, 6);
+
         private BlockState bricks(int x, int y, int z) {
-            return this.b.chance(x, y, z, 0.1f) ? Kit.s(ShadowBlocks.CRACKED_SHADOW_STONE_BRICKS.get()) : Kit.s(ShadowBlocks.SHADOW_STONE_BRICKS.base().get());
+            return this.mauer.at(this.b, x, y, z);
         }
 
         private BlockState polished() {
@@ -223,6 +232,142 @@ final class ShadowLibrary {
             }
         }
 
+        /**
+         * Das Äußere (seit 1.0 Beta 18): Sockel und Gesimse laufen um das ganze Achteck, an seinen acht Ecken stehen Strebepfeiler, die über der
+         * Traufe in Fialen mit Mondlaternen enden; die Fenster liegen zurück zwischen Pilastern unter spitzen Bögen.
+         */
+        private void relief() {
+            Block treppe = ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get();
+            for (int x = -R - 1; x <= R + 1; x++) {
+                for (int z = -R - 1; z <= R + 1; z++) {
+                    if (!in(x, z, R + 1) || in(x, z, R) || z > R && Math.abs(x) <= 3) {
+                        continue;
+                    }
+                    Direction innen = outward(x, z).getOpposite();
+                    Zier.fuss(this.b, x, -1, z, 8, this.mauer);
+                    this.b.set(x, 0, z, VillageBuilder.stairs(treppe, innen, Half.BOTTOM));
+                    this.b.set(x, GALLERY, z, VillageBuilder.stairs(treppe, innen, Half.TOP));
+                    this.b.set(x, WALL, z, VillageBuilder.stairs(treppe, innen, Half.TOP));
+                }
+            }
+            for (int s = -1; s <= 1; s += 2) {
+                for (int t = -1; t <= 1; t += 2) {
+                    this.buttress(s * R, t * 4, s < 0 ? Direction.WEST : Direction.EAST);
+                    this.buttress(s * 4, t * R, t < 0 ? Direction.NORTH : Direction.SOUTH);
+                }
+            }
+            // Pilaster und Bögen um die Fenster (Osten, Westen, Norden)
+            for (Direction d : new Direction[] {Direction.EAST, Direction.WEST, Direction.NORTH}) {
+                Direction quer = d.getClockWise();
+                int cx = d.getStepX() * (R + 1);
+                int cz = d.getStepZ() * (R + 1);
+                for (int s = -1; s <= 1; s += 2) {
+                    int x = cx + quer.getStepX() * 2 * s;
+                    int z = cz + quer.getStepZ() * 2 * s;
+                    for (int y = 0; y <= WALL; y++) {
+                        this.b.set(x, y, z, y == 0 || y == GALLERY || y == WALL ? Kit.s(ShadowBlocks.CHISELED_SHADOW_STONE.get()) : this.pillar());
+                    }
+                    for (int y : new int[] {4, WALL - 1}) {
+                        this.b.set(cx + quer.getStepX() * s, y, cz + quer.getStepZ() * s, VillageBuilder.stairs(treppe, s < 0 ? quer.getOpposite() : quer, Half.TOP));
+                    }
+                }
+                this.b.set(cx, WALL - 1, cz, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, true));
+            }
+        }
+
+        private void buttress(int x, int z, Direction aus) {
+            Block treppe = ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get();
+            Zier.strebeGross(this.b, x, z, aus, 0, 6, WALL, this.mauer, treppe);
+            int px = x + aus.getStepX();
+            int pz = z + aus.getStepZ();
+            for (int y = WALL; y <= WALL + 3; y++) {
+                this.b.set(px, y, pz, y == WALL || y == WALL + 3 ? Kit.s(ShadowBlocks.CHISELED_SHADOW_STONE.get()) : this.pillar());
+            }
+            this.b.set(px, WALL + 4, pz, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, false));
+        }
+
+        /**
+         * Die Laterne über dem Auge der Kuppel (seit 1.0 Beta 18, das Wahrzeichen): acht Säulen um einen Kern aus Nachtkristall, der bei Nacht weithin
+         * leuchtet, darüber eine spitze Haube.
+         */
+        private void beacon(int top) {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    int a = Math.max(Math.abs(x), Math.abs(z));
+                    int summe = Math.abs(x) + Math.abs(z);
+                    if (a == 2 && summe <= 3) {
+                        this.b.set(x, top + 1, z, this.polished());
+                        for (int y = top + 2; y <= top + 5; y++) {
+                            this.b.set(x, y, z, summe == 3 ? this.pillar() : Kit.s(Blocks.AIR));
+                        }
+                        this.b.set(x, top + 6, z, this.polished());
+                    } else if (a <= 1) {
+                        for (int y = top + 2; y <= top + 5; y++) {
+                            this.b.set(x, y, z, x == 0 && z == 0 || (y == top + 3 || y == top + 4) ? Kit.s(ShadowBlocks.NIGHT_CRYSTAL.get()) : Kit.s(Blocks.AIR));
+                        }
+                        this.b.set(x, top + 6, z, this.polished());
+                    }
+                    if (summe <= 4 && (a == 3 || summe == 4)) {
+                        this.b.set(x, top + 6, z, VillageBuilder.stairs(ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get(), outward(x, z).getOpposite(), Half.TOP));
+                    }
+                }
+            }
+            int peak = this.b.cone(0, 0, top + 7, 3.0, Kit.s(Blocks.DEEPSLATE_TILES), Blocks.DEEPSLATE_TILE_STAIRS);
+            this.b.set(0, peak + 1, 0, Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()));
+            this.b.set(0, peak + 2, 0, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, false));
+        }
+
+        /** Vor dem Haus (seit 1.0 Beta 18): der Weg, zwei Stapel steinerner Bücher, groß wie Hütten, alte Schattenbäume, Farne und Sternblüten. */
+        private void surroundings() {
+            this.tome(8, 0, 12, 6, 4, DyeColor.PURPLE);
+            this.tome(9, 3, 12, 5, 4, DyeColor.BLUE);
+            this.b.set(11, 6, 14, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, false));
+            this.tome(-13, 0, 11, 5, 4, DyeColor.CYAN);
+            BlockState belag = this.polished();
+            Zier.weg(this.b, 3.0, Zier.mischung(165, ShadowBlocks.SHADOW_STONE_BRICKS.base().get(), Zier.teil(ShadowBlocks.COBBLED_SHADOW_STONE.base().get(), 0.35f),
+                    new Zier.Teil(belag, 0.2f)), 0, 14, 0, 19);
+            Zier.Stoff holz = Zier.rein(ShadowBlocks.SHADOW_WOOD.get());
+            Zier.Stoff laub = Zier.rein(Zier.laub(ShadowBlocks.SHADOW_LEAVES.get()));
+            Zier.altbaum(this.b, -15, 0, -4, 8, 4.4, holz, laub, null, 167);
+            Zier.altbaum(this.b, 14, 0, -8, 7, 4.2, holz, laub, null, 169);
+            Zier.flecken(this.b, 11.0, 19.5, 0.3f, 171, (x, z) -> Math.abs(x) <= 2 && z > 0, Zier.rein(ShadowBlocks.GLIMMER_MOSS.get()));
+            for (int x = -19; x <= 19; x++) {
+                for (int z = -19; z <= 19; z++) {
+                    if (in(x, z, R + 2) || Math.abs(x) <= 3 && z > 0 || !this.b.here(x, 0, z) || !this.b.chance(x, 173, z, 0.26f)) {
+                        continue;
+                    }
+                    int y = Kit.groundAt(this.b, x, z, 6);
+                    if (y == Integer.MIN_VALUE || !this.b.get(x, y, z).isAir()) {
+                        continue;
+                    }
+                    float p = Zier.fleck(this.b, x, 0, z, 3.6, 175);
+                    BlockState plant = Kit.s(p < 0.25f ? ShadowBlocks.STAR_BLOSSOM.get() : p < 0.5f ? ShadowBlocks.PALE_GRASS.get() : ShadowBlocks.SHADOW_SPROUTS.get());
+                    if (plant.canSurvive(this.b.level, this.b.world(x, y, z))) {
+                        this.b.set(x, y, z, plant);
+                    }
+                }
+            }
+        }
+
+        /** Ein liegendes steinernes Buch (drei hoch): Deckel in {@code farbe}, dazwischen die Seiten, der Rücken vorn bei z + tief - 1. */
+        private void tome(int x0, int y0, int z0, int breit, int tief, DyeColor farbe) {
+            Block deckel = Blocks.CONCRETE.pick(farbe);
+            for (int x = x0; x < x0 + breit; x++) {
+                for (int z = z0; z < z0 + tief; z++) {
+                    if (y0 == 0) {
+                        Zier.fuss(this.b, x, -1, z, 9, this.mauer);
+                    }
+                    boolean ruecken = z == z0 + tief - 1;
+                    boolean band = ruecken && (x == x0 + 1 || x == x0 + breit - 2);
+                    this.b.set(x, y0, z, Kit.s(deckel));
+                    this.b.set(x, y0 + 1, z, band ? Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()) : ruecken ? Kit.s(deckel)
+                            : x == x0 || x == x0 + breit - 1 || z == z0 ? Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS,
+                                    z == z0 ? Direction.Axis.X : Direction.Axis.Z) : Kit.s(Blocks.SMOOTH_QUARTZ));
+                    this.b.set(x, y0 + 2, z, Kit.s(deckel));
+                }
+            }
+        }
+
         /** Die Kuppel: Ring um Ring aus Schieferziegeln nach innen gestuft, oben das Auge aus violettem Glas. */
         private void dome() {
             int top = WALL + 1;
@@ -235,21 +380,20 @@ final class ShadowLibrary {
                             continue;
                         }
                         this.b.set(x, y, z, r <= 2 ? Kit.s(Blocks.DEEPSLATE_TILES)
-                                : VillageBuilder.stairs(Blocks.DEEPSLATE_TILE_STAIRS, outward(x, z).getOpposite(), Half.BOTTOM));
+                                : VillageBuilder.stairs(Zier.fleck(this.b, x, y, z, 2.6, 177) < 0.2f ? Blocks.COBBLED_DEEPSLATE_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS,
+                                        outward(x, z).getOpposite(), Half.BOTTOM));
                     }
                 }
                 top = y;
             }
-            // das Auge
+            // das Auge: drei mal drei Scheiben (früher fehlten die Ecken – von unten sah es wie ein Kreuz aus)
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
-                    if (in(x, z, 1)) {
-                        this.b.set(x, top, z, Kit.s(Blocks.STAINED_GLASS.pick(DyeColor.PURPLE)));
-                    }
+                    this.b.set(x, top, z, Kit.s(Blocks.STAINED_GLASS.pick(DyeColor.PURPLE)));
+                    this.b.set(x, top + 1, z, Kit.s(Blocks.AIR));
                 }
             }
-            this.b.set(0, top + 1, 0, Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()));
-            this.b.set(0, top + 2, 0, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, false));
+            this.beacon(top);
             // der große Leuchter an langer Kette
             this.b.hang(0, WALL - 1, 0, ShadowBlocks.MOON_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, true));
         }

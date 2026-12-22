@@ -1292,6 +1292,20 @@ final class Zier {
     }
 
     /**
+     * Eine Chorusranke auf dem gewachsenen Endstein, wie sie im End wächst. Sie bleibt ganz in ihrem Chunk (sonst schnitte der Nachbar, der
+     * später baut, sie ab): Liegt die Stelle zu nah an der Grenze, wächst dort nichts.
+     */
+    static void chorus(VillageBuilder b, int x, int z, int salz) {
+        int y = Kit.groundAt(b, x, z, 9);
+        if (y == Integer.MIN_VALUE || !b.here(x - 3, y, z - 3) || !b.here(x + 3, y, z + 3) || !b.get(x, y, z).isAir()
+                || !b.get(x, y - 1, z).is(Blocks.END_STONE)) {
+            return;
+        }
+        net.minecraft.world.level.block.ChorusFlowerBlock.generatePlant(b.level, b.world(x, y, z),
+                net.minecraft.util.RandomSource.create((long) (b.noise(x, 137 + salz, z) * 1.0e9)), 3);
+    }
+
+    /**
      * Ein alter, knorriger Laubbaum auf dem Platz bei y = {@code base}: ein krummer Stamm mit Wurzelanlauf, fünf Äste, an ihren Enden
      * Laubwolken; darunter hängen Bärte aus {@code bart} (oder nichts).
      */

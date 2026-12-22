@@ -4,23 +4,26 @@ import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
  * Der Alchemistenturm (seit 2.0): Im Sumpf oder im dunklen Wald steht ein runder Turm aus Bruch- und Ziegelstein, der sich
- * Stockwerk für Stockwerk ein wenig zur Seite neigt; Ranken klettern an ihm hinauf, das Kegeldach ist zur Hälfte
- * eingestürzt. Unten das Labor mit Braustand, Kesseln über Feuer und Glut, Zauberkreis und Fässern voller Zutaten; darüber
- * die Bibliothek; ganz oben die Stube der Alchemistin mit ihrem Fernrohr und ihrer Truhe. Draußen ein Kräutergarten. Sie
- * selbst ist noch da.
+ * Stockwerk für Stockwerk ein wenig zur Seite neigt; Ranken klettern an ihm hinauf. Unten das Labor mit Braustand, Kesseln über
+ * Feuer und Glut, Zauberkreis und Fässern voller Zutaten; darüber die Bibliothek; ganz oben die Stube der Alchemistin mit ihrem
+ * Fernrohr und ihrer Truhe. Draußen ein Kräutergarten. Sie selbst ist noch da.
+ *
+ * <p>Seit 1.0 Beta 18 ist das Dach ein Hexenhut mit breiter Krempe und umgeknickter Spitze, an der eine Laterne baumelt; das oberste Stockwerk ist
+ * Fachwerk, über der Tür hängt ein Erker mit bunten Scheiben, an der Rückseite lehnt der Schlot, und der Garten liegt unter Glas.
  *
  * <p>Eigene Koordinaten: Mitte des Turmfußes bei (0, 0, 0), y = 0 ist der Fußboden; vorn (+z) die Tür. Jedes Stockwerk
  * (sechs Blöcke) steht einen Block weiter in +x.
@@ -82,15 +85,31 @@ final class AlchemistTower {
             this.study();
             this.garden();
             this.vines();
+            this.yard();
             Kit.mob(this.b, ModEntities.WITCH.get(), 1, 0, 1, Direction.SOUTH);
         }
 
-        private BlockState stone(int x, int y, int z) {
+        private final Zier.Stoff unten = Zier.altstein(139, 7);
+        private final Zier.Stoff mitte = Zier.mischung(141, Blocks.STONE_BRICKS, Zier.teil(Blocks.BRICKS, 0.3f), Zier.teil(Blocks.CRACKED_STONE_BRICKS, 0.12f),
+                Zier.teil(Blocks.ANDESITE, 0.12f));
+        private final Zier.Stoff putz = Zier.mischung(143, ModBlocks.WHITE_PLASTER.base().get(), Zier.teil(ModBlocks.CLAY_PLASTER.base().get(), 0.24f));
+
+        /** Die Mauer an der Stelle (dx, dz) um die Mitte: unten alter Stein, in der Mitte mit Ziegeln geflickt, oben (seit 1.0 Beta 18) Fachwerk. */
+        private BlockState stone(int dx, int x, int y, int z) {
             if (y % 6 == 5) {
                 return Kit.s(Blocks.DEEPSLATE_BRICKS);
             }
-            return Kit.weathered(this.b, x, y, z, Kit.s(Blocks.STONE_BRICKS), Kit.s(Blocks.MOSSY_STONE_BRICKS), 0.3f, Kit.s(Blocks.CRACKED_STONE_BRICKS),
-                    0.15f);
+            if (y < 6) {
+                return this.unten.at(this.b, x, y, z);
+            }
+            if (y < 12) {
+                return this.mitte.at(this.b, x, y, z);
+            }
+            double achtel = Math.atan2(z, dx) / (Math.PI / 4.0);
+            if (y == 12 || y == 16) {
+                return this.dark.log(Math.abs(z) > Math.abs(dx) ? Direction.Axis.X : Direction.Axis.Z);
+            }
+            return Math.abs(achtel - Math.round(achtel)) > 0.36 ? this.dark.logY() : this.putz.at(this.b, x, y, z);
         }
 
         /** Der Sockel: ein Kranz aus Bruchstein, der den schiefen Turm trägt. */
@@ -113,9 +132,12 @@ final class AlchemistTower {
                     for (int dz = -5; dz <= 5; dz++) {
                         double d = Math.sqrt(dx * dx + dz * dz);
                         if (d <= OUT && d > IN) {
-                            this.b.set(cx + dx, y, dz, this.stone(cx + dx, y, dz));
+                            this.b.set(cx + dx, y, dz, this.stone(dx, cx + dx, y, dz));
                         } else if (d <= IN) {
                             this.b.set(cx + dx, y, dz, Kit.s(Blocks.AIR));
+                        } else if (y % 6 == 5 && d <= OUT + 1.0) {
+                            // Kragsteine unter jedem Stockwerk (das nächste steht einen Block weiter in +x)
+                            this.b.set(cx + dx, y, dz, VillageBuilder.ringStair(Blocks.DEEPSLATE_BRICK_STAIRS, Half.TOP, dx, dz, OUT + 1.0));
                         }
                     }
                 }
@@ -129,6 +151,55 @@ final class AlchemistTower {
                     BlockState pane = this.b.chance(cx + w[0], y, w[1], 0.35f) ? Kit.s(Blocks.AIR) : Kit.s(Blocks.GLASS_PANE);
                     this.b.set(cx + w[0], y, w[1], pane);
                     this.b.set(cx + w[0], y + 1, w[1], Kit.s(Blocks.GLASS_PANE));
+                    Direction aus = w[0] > 0 ? Direction.EAST : w[0] < 0 ? Direction.WEST : Direction.NORTH;
+                    Direction entlang = w[0] != 0 ? Direction.SOUTH : Direction.EAST;
+                    Zier.laeden(this.b, cx + w[0], y, w[1], 2, aus, entlang, 1, Blocks.DARK_OAK_TRAPDOOR);
+                }
+            }
+            this.bay();
+            // der Schlot des Labors an der Rückseite: Er lehnt sich mit dem Turm und raucht über der Hutkrempe
+            for (int y = -1; y <= ROOF + 3; y++) {
+                int cx = lean(Math.min(y, ROOF));
+                for (int dx = -1; dx <= (y < 3 ? 1 : 0); dx++) {
+                    this.b.set(cx + dx - 2, y, -5, this.mitte.at(this.b, cx + dx - 2, y, -5));
+                }
+                if (y < 4) {
+                    this.b.set(cx - 2, y, -6, this.unten.at(this.b, cx - 2, y, -6));
+                }
+            }
+            for (int x = -3; x <= -1; x++) {
+                Zier.fuss(this.b, x, -2, -5, 8, this.unten);
+            }
+            Zier.fuss(this.b, -2, -2, -6, 8, this.unten);
+            this.b.set(-2, 4, -6, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM));
+            Kit.campfire(this.b, lean(ROOF) - 3, ROOF + 4, -5, Blocks.CAMPFIRE, true);
+            this.b.set(lean(ROOF) - 2, ROOF + 4, -5, Kit.s(Blocks.STONE_BRICK_SLAB));
+        }
+
+        /** Der Erker der Bibliothek über der Tür: ein hölzerner Kasten auf Bügen, bunte Scheiben, ein kleines Schieferdach. */
+        private void bay() {
+            int cx = lean(6);
+            BlockState[] glas = {Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.PURPLE)), Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.MAGENTA)),
+                    Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.LIME))};
+            for (int x = cx - 1; x <= cx + 1; x++) {
+                this.b.set(x, 5, 5, this.dark.log(Direction.Axis.Z));
+                this.b.set(x, 6, 5, Kit.s(this.dark.planks()));
+                this.b.set(x, 5, 6, VillageBuilder.stairs(this.dark.stairs(), Direction.NORTH, Half.TOP));
+                this.b.set(x, 6, 6, Kit.s(this.dark.planks()));
+                for (int y = 7; y <= 8; y++) {
+                    this.b.set(x, y, 5, x == cx ? Kit.s(Blocks.AIR) : glas[2]);
+                    this.b.set(x, y, 6, x == cx ? glas[y == 7 ? 0 : 1] : this.dark.logY());
+                }
+                this.b.set(x, 9, 5, Kit.s(this.dark.planks()));
+                this.b.set(x, 9, 6, Kit.s(this.dark.planks()));
+                this.b.set(x, 9, 7, VillageBuilder.stairs(ModBlocks.DARK_SLATE_SHINGLES.stairs().get(), Direction.NORTH, Half.BOTTOM));
+                this.b.set(x, 10, 6, VillageBuilder.stairs(ModBlocks.DARK_SLATE_SHINGLES.stairs().get(), Direction.NORTH, Half.BOTTOM));
+                this.b.set(x, 10, 5, Kit.s(ModBlocks.DARK_SLATE_SHINGLES.base().get()));
+            }
+            this.b.set(cx, 7, 5, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, false));
+            for (int s = -1; s <= 1; s += 2) {
+                for (int z = 5; z <= 6; z++) {
+                    this.b.set(cx + 2 * s, 9, z, VillageBuilder.stairs(ModBlocks.DARK_SLATE_SHINGLES.stairs().get(), s < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
                 }
             }
         }
@@ -193,7 +264,20 @@ final class AlchemistTower {
                 this.b.set(cx + 4 - i, ROOF + 2 + i, -1, this.dark.log(Direction.Axis.X));
             }
             this.b.set(cx + 3, ROOF + 3, -2, this.dark.fence());
-            this.b.set(cx, peak + 1, 0, Kit.s(Blocks.LIGHTNING_ROD.waxed().exposed()));
+            // seit 1.0 Beta 18 ein richtiger Hexenhut: eine breite Krempe, und die Spitze ist umgeknickt – an ihr baumelt eine Laterne
+            Zier.Stoff schiefer = Zier.rein(ModBlocks.DARK_SLATE_SHINGLES.base().get());
+            for (int dx = -8; dx <= 8; dx++) {
+                for (int dz = -8; dz <= 8; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    if (d > 5.5 && d <= 7.4 && this.b.get(cx + dx, ROOF, dz).isAir()) {
+                        this.b.set(cx + dx, ROOF, dz, VillageBuilder.slab(ModBlocks.DARK_SLATE_SHINGLES.slab().get(), d > 6.5 ? SlabType.BOTTOM : SlabType.TOP));
+                    }
+                }
+            }
+            Zier.ast(this.b, cx, peak - 2, 0, cx - 1.6, peak + 2.2, 0.6, 1.2, 0.8, schiefer);
+            Zier.ast(this.b, cx - 1.6, peak + 2.2, 0.6, cx - 4.2, peak + 3.0, 1.2, 0.8, 0.5, schiefer);
+            this.b.set(cx - 4, peak + 2, 1, Blocks.IRON_CHAIN.defaultBlockState());
+            this.b.set(cx - 4, peak + 1, 1, Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
             // der Boden unter dem Dach
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 4; dz++) {
@@ -217,9 +301,11 @@ final class AlchemistTower {
             Kit.barrel(this.b, -1, 0, 3, Direction.UP);
             Kit.lootBarrel(this.b, -2, 0, 2, Kit.loot("alchemist_tower"));
             this.b.set(3, 0, -1, Kit.s(Blocks.CRAFTING_TABLE));
-            // der Zauberkreis in der Mitte des Bodens
-            for (int[] c : new int[][] {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                this.b.set(c[0], -1, c[1], c[0] == 0 && c[1] == 0 ? Kit.s(Blocks.AMETHYST_BLOCK) : Kit.s(Blocks.CHISELED_STONE_BRICKS));
+            // der Zauberkreis in der Mitte des Bodens: ein voller Ring aus acht Steinen (die fünf Steine von früher sahen wie ein Kreuz aus)
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    this.b.set(x, -1, z, x == 0 && z == 0 ? Kit.s(Blocks.AMETHYST_BLOCK) : Kit.s(Blocks.CHISELED_STONE_BRICKS));
+                }
             }
             this.b.set(1, 0, -1, Kit.s(Blocks.SMALL_AMETHYST_BUD));
             this.b.set(-1, 0, 1, Kit.s(Blocks.POTTED_RED_MUSHROOM));
@@ -329,18 +415,46 @@ final class AlchemistTower {
             this.b.set(cx - 1, 12, -2, Kit.s(Blocks.POTTED_FERN));
         }
 
-        /** Der Kräutergarten im Osten: Pilze auf Podsol, Beeren, Netherwarzen auf Seelensand, ein Zaun. */
+        /**
+         * Der Kräutergarten im Osten: Pilze auf Podsol, Beeren, Netherwarzen auf Seelensand. Seit 1.0 Beta 18 steht ein gläsernes Gewächshaus
+         * darüber (vorher nur ein Zaun): Mauersockel, Rahmen aus Schwarzeiche, ein Satteldach aus Glas, eine Scheibe fehlt.
+         */
         private void garden() {
             int x0 = 6;
             int x1 = 11;
             int z0 = -2;
             int z1 = 6;
+            for (int z = z0; z <= z1; z++) {
+                for (int i = 0; i <= 2; i++) {
+                    boolean rahmen = z == z0 || z == z1 || z == 2;
+                    BlockState dach = rahmen ? this.dark.log(Direction.Axis.X) : this.b.chance(x0 + i, 46, z, 0.08f) ? Kit.s(Blocks.AIR)
+                            : Kit.s(this.b.chance(x0 + i, 47, z, 0.2f) ? Blocks.STAINED_GLASS.pick(DyeColor.LIME) : Blocks.GLASS);
+                    this.b.set(x0 + i, 3 + i, z, dach);
+                    this.b.set(x1 - i, 3 + i, z, dach);
+                }
+                this.b.set(x0 + 2, 6, z, this.dark.slab(SlabType.BOTTOM));
+                this.b.set(x1 - 2, 6, z, this.dark.slab(SlabType.BOTTOM));
+            }
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
                     boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
                     if (edge) {
-                        if (!(x == x0 && z == 2)) {
-                            this.b.set(x, 0, z, this.dark.fence());
+                        boolean pfosten = (x == x0 || x == x1) && (z == z0 || z == z1 || z == 2);
+                        Zier.fuss(this.b, x, -1, z, 6, this.unten);
+                        if (x == x0 && Math.abs(z - 2) <= 0) {
+                            // die Tür zum Turm hin: offen, darüber der Rahmen
+                            this.b.set(x, 2, z, this.dark.log(Direction.Axis.Z));
+                            continue;
+                        }
+                        this.b.set(x, 0, z, pfosten ? this.dark.logY() : this.unten.at(this.b, x, 0, z));
+                        for (int y = 1; y <= 2; y++) {
+                            this.b.set(x, y, z, pfosten ? this.dark.logY() : Kit.s(Blocks.GLASS_PANE));
+                        }
+                        if (z == z0 || z == z1) {
+                            // die gläsernen Giebel
+                            for (int y = 3; y < 3 + Math.min(x - x0, x1 - x); y++) {
+                                this.b.set(x, y, z, Kit.s(Blocks.GLASS_PANE));
+                            }
                         }
                         continue;
                     }
@@ -362,28 +476,28 @@ final class AlchemistTower {
             }
         }
 
-        /** Ranken an der Mauer, von unten bis zur Mitte des Turms. */
+        /** Ranken an der Mauer, unten dicht, nach oben dünner. */
         private void vines() {
-            for (int y = 1; y < 14; y++) {
-                int cx = lean(y);
-                for (int[] w : new int[][] {{5, 1, 0}, {5, -1, 0}, {-5, 2, 1}, {1, 5, 2}, {-2, -5, 3}}) {
-                    if (!this.b.chance(w[0], y, w[1], 0.55f - y * 0.03f)) {
-                        continue;
-                    }
-                    int x = cx + w[0];
-                    int z = w[1];
-                    if (!this.b.get(x, y, z).isAir()) {
-                        continue;
-                    }
-                    BlockState vine = switch (w[2]) {
-                        case 0 -> Blocks.VINE.defaultBlockState().setValue(VineBlock.WEST, true);
-                        case 1 -> Blocks.VINE.defaultBlockState().setValue(VineBlock.EAST, true);
-                        case 2 -> Blocks.VINE.defaultBlockState().setValue(VineBlock.NORTH, true);
-                        default -> Blocks.VINE.defaultBlockState().setValue(VineBlock.SOUTH, true);
-                    };
-                    this.b.set(x, y, z, vine);
-                }
-            }
+            Zier.efeu(this.b, -6, 1, -6, 8, 4, 6, 0.3f, 145);
+            Zier.efeu(this.b, -6, 6, -6, 8, 10, 6, 0.16f, 145);
+        }
+
+        /** Vor dem Turm (seit 1.0 Beta 18): der gepflasterte Weg, der große Kessel über dem Feuer, Laternen, Kürbisse, ein kahler Baum, Pilze im Gras. */
+        private void yard() {
+            BiPredicate<Integer, Integer> frei = (x, z) -> Math.abs(x) <= 1 && z > 0 || x >= 5 && x <= 12 && z >= -3 && z <= 7;
+            Zier.weg(this.b, 2.4, Zier.steinweg(), 0, 5, 0, 9, 1, 15);
+            Zier.weg(this.b, 1.6, Zier.steinweg(), 1, 8, 5, 5, 5, 2);
+            Kit.campfire(this.b, -6, 0, 5, Blocks.SOUL_CAMPFIRE, true);
+            Lager.kochstelle(this.b, -6, 0, 5, Direction.EAST, this.dark, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+            Zier.laternenpfahl(this.b, -3, 9, this.dark, Direction.EAST, Blocks.SOUL_LANTERN);
+            Zier.laternenpfahl(this.b, 3, 12, this.dark, Direction.WEST, Blocks.SOUL_LANTERN);
+            Zier.totbaum(this.b, -11, 0, -3, 7, Zier.rein(Blocks.DARK_OAK_WOOD), 147);
+            Zier.findling(this.b, 7, -9, 1.9, 1.8, Zier.bruchstein(149));
+            this.b.set(-3, 0, 6, Kit.s(Blocks.PUMPKIN));
+            this.b.set(-4, 0, 7, Blocks.JACK_O_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+            this.b.set(3, 0, 6, Kit.s(Blocks.PUMPKIN));
+            Zier.flecken(this.b, 6.5, 15.5, 0.36f, 151, frei, Zier.mischung(153, Blocks.PODZOL, Zier.teil(Blocks.MOSS_BLOCK, 0.4f)));
+            Zier.kraut(this.b, 6.0, 15.5, 0.26f, 155, frei, Blocks.FERN, Blocks.SHORT_GRASS, Blocks.BROWN_MUSHROOM, Blocks.SHORT_GRASS, Blocks.RED_MUSHROOM);
         }
     }
 }
