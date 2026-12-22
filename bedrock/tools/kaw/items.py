@@ -1,0 +1,411 @@
+"""Alle Gegenstände, die keine Blöcke sind: bp/items, Bild, Name und Beschreibung, Platz im Kreativ-Inventar, dazu die Fische und die Tabellen
+für die Scripts (data/gear.js: was Waffen und Rüstungen über das JSON hinaus können).
+
+Nicht hier: Gegenstände, die so heißen wie ihr Block (macht der Block-Umwandler), und Spawn-Eier (macht der Wesen-Umwandler)."""
+import json
+import re
+
+from . import tabs, vanilla
+from .common import BEDROCK, MOD
+from .fish import RARITIES, VANILLA as VANILLA_FISH, Fish
+from .itemmodel import ItemModels
+from .itemtext import Texts
+
+FORMAT = "1.26.70"
+#: Reiter der Java-Mod -> Kategorie in Bedrock und Name der Gruppen (Schlüssel, Bild, Muster der Klasse oder Kennung, deutsch, englisch)
+GROUPS = [
+    # Kategorie, Reiter, Schlüssel, Bild, Muster, deutsch, englisch – die erste passende Zeile zählt
+    ("equipment", "equipment", "weapons", "draconium_sword", r"tool:sword|spear|bow|crossbow|weapon", "Waffen", "Weapons"),
+    ("equipment", "equipment", "tools", "steel_pickaxe", r"tool:\w+", "Werkzeuge", "Tools"),
+    ("equipment", "equipment", "armor", "steel_chestplate", r"armor", "Rüstungen und Schwingen", "Armour and Wings"),
+    ("equipment", "equipment", "shields", "dragon_shield", r"shield", "Schilde", "Shields"),
+    ("equipment", "equipment", "projectiles", "steel_arrow", r"arrow|throwing", "Pfeile und Wurfwaffen", "Arrows and Throwing Weapons"),
+    ("equipment", "equipment", "accessories", "strength_ring", r"accessory", "Zubehör", "Accessories"),
+    ("equipment", "equipment", "magic", "aetherit_staff", r"magic", "Magie und Runen", "Magic and Runes"),
+    ("equipment", "equipment", "equipment", "waystone_compass", r".*", "Ausrüstung", "Equipment"),
+    ("equipment", "relics", "relics", "totem_creator", r".*", "Totems und Äpfel", "Totems and Apples"),
+    ("items", "resources", "resources", "draconium", r".*", "Rohstoffe", "Resources"),
+    ("items", "dragons", "dragons", "fire_dragon_scale", r".*", "Drachen", "Dragons"),
+    ("items", "kingdom", "kingdom", "command_baton", r".*", "Königreich und Armee", "Kingdom and Army"),
+    ("items", "farming", "farming", "tomato", r".*", "Nahrung", "Food"),
+    ("items", "kitchen", "kitchen", "royal_fish_feast", r".*", "Küche", "Kitchen"),
+    ("items", "fishing", "fish", "fish_goldfish", r"fish", "Fische", "Fish"),
+    ("items", "fishing", "fishing", "dragon_fishing_rod", r".*", "Angeln", "Fishing"),
+    ("items", "shadow_world", "shadow_world", "shadow_essence", r".*", "Schattenwelt", "Shadow World"),
+    ("items", "the_void", "the_void", "sky_iron_ingot", r".*", "Die Leere", "The Void"),
+    ("items", "the_abyss", "the_abyss", "chronit", r".*", "Der Abgrund", "The Abyss"),
+    ("items", "the_sea", "the_sea", "pearl", r".*", "Das Meer", "The Sea"),
+    ("items", "the_fae_realm", "the_fae_realm", "fae_dust", r".*", "Das Feenreich", "The Fae Realm"),
+    ("items", "legends", "legends", "molten_glob", r".*", "Legenden", "Legends"),
+    ("items", "creation", "creation", "creator_spark", r".*", "Die Schöpfung", "Creation"),
+]
+SLOTS = {"head": ("slot.armor.head", "armor_head"), "chest": ("slot.armor.chest", "armor_torso"), "legs": ("slot.armor.legs", "armor_legs"),
+         "feet": ("slot.armor.feet", "armor_feet"), "body": ("slot.armor.body", None)}
+TOOLS = {"pickaxe": "pickaxe", "axe": "hatchet", "shovel": "shovel", "hoe": "hoe"}
+COMPOST = {"low": 30, "low_medium": 50, "medium": 65, "medium_high": 85, "always_add_one": 100}
+FUEL = {"minecraft:cooking/time_coal": 80, "minecraft:cooking/time_blaze_rod": 120, "minecraft:cooking/time_wood_blocks": 15}
+#: Klassen der Java-Mod, deren Gegenstände man benutzt (auf dem Handy zeigt das Spiel dafür einen Knopf)
+USABLE = re.compile(r"\.(CoinItem|CrystalItem|DragonHornItem|TideHornItem|SoulChimeItem|DragonCompassItem|WaystoneCompassItem|DepthCompassItem|ChronicleItem|ReturnScrollItem"
+                    r"|MasterDieItem|StarChartItem|RiddleMapItem|ExpeditionNoteItem|WantedPosterItem|RecipeCardItem|TarotCardItem|ShadowHeartItem|RiftKeyItem|FaeDustItem|BlueprintItem"
+                    r"|SurveyorsRodItem|CommandBatonItem|SiegeKitItem|AetheritStaffItem|BackpackItem|FishBagItem|AccessoryItem|BasiliskEyeItem|GarmentItem|QuintainItem|SealShardItem"
+                    r"|ParoleItem|RoomKeyItem|VolcanicAshItem|\w+(Staff|Blade|Maul|Fork|Star|Whip|Hammer|Sickle|Scythe|Fang|Hand|Anchor|Deck|Scepter|Crook|Seeker|Trident|Net)Item)$")
+
+
+def kind(name: str, item: dict) -> str:
+    """Eine Art für die Gruppen im Kreativ-Inventar und die Auswahl der Bausteine."""
+    c, chain = item["components"], " ".join(item["class"])
+    if "minecraft:tool" in c:
+        rules = " ".join(str(r["blocks"]) for r in c["minecraft:tool"]["rules"])
+        for tool in TOOLS:
+            if f"mineable/{tool}" in rules:
+                return f"tool:{tool}"
+        return "tool:sword"
+    for word, result in (("AccessoryItem", "accessory"), ("FishItem", "fish"), ("ShieldItem", "shield"), ("CrossbowItem", "crossbow"), ("BowItem", "bow"),
+                         ("ArrowItem", "arrow"), ("ThrowingWeaponItem", "throwing"), ("magic.", "magic"), ("RuneStoneItem", "magic"), ("FishingRodItem", "rod")):
+        if word in chain:
+            return result
+    if "minecraft:kinetic_weapon" in c:
+        return "spear"
+    if "minecraft:weapon" in c:
+        return "weapon"
+    if "minecraft:equippable" in c or name in ("hood", "cloak", "tabard"):
+        return "armor"
+    return ""
+
+
+class Items:
+    def __init__(self, ctx):
+        self.ctx, self.models, self.texts = ctx, ItemModels(ctx), Texts(ctx)
+        self.known = known_components()
+        self.gear, self.missing = {}, set()
+        self.tag_files = {name: [v if isinstance(v, str) else v["id"] for v in tag["values"]] for name, tag in java_tags(ctx).items()}
+        self.tags_of = {}
+        for tag in self.tag_files:
+            if RECIPE_TAGS.search(tag):
+                for member in self.members(tag):
+                    self.tags_of.setdefault(member, []).append(tag)
+
+    # ---------------------------------------------------------------- Merkmale (Tags)
+    def members(self, tag: str) -> list:
+        """Alle Gegenstände eines Java-Merkmals der Mod, Verweise aufgelöst (fremde Merkmale bleiben als „#…“ stehen)."""
+        out = {}
+        for value in self.tag_files.get(tag, [f"#{tag}"]):
+            for found in (self.members(value[1:]) if value.startswith("#") and value[1:] in self.tag_files else [value]):
+                out[found] = True
+        return list(out)
+
+    def descriptors(self, ref: str) -> list:
+        """Ein Zutaten-Verweis von Java („#kingdomsatwar:steel_tool_materials“) als Gegenstände für minecraft:repairable."""
+        if not ref.startswith("#"):
+            return [vanilla.name(ref)]
+        tag = ref[1:]
+        if tag in vanilla.TAGS:
+            known = vanilla.TAGS[tag]
+            return [{"tags": f"q.any_tag('{known}')"}] if isinstance(known, str) else known
+        return [d for member in self.members(tag) if member != ref for d in self.descriptors(member)]
+
+    # ---------------------------------------------------------------- Bausteine
+    def behavior(self, out: dict, component: str, values: dict) -> None:
+        """Ein eigener Baustein – nur wenn ein Script ihn anmeldet (sonst meldet das Spiel bei jedem Start einen Fehler)."""
+        if component in self.known:
+            out[f"{MOD}:{component}"] = values
+        else:
+            self.missing.add(component)
+
+    def components(self, name: str, item: dict) -> dict:
+        c = {k.split(":")[1]: v for k, v in item["components"].items()}
+        art = kind(name, item)
+        chain = " ".join(item["class"])
+        out = {"minecraft:display_name": {"value": self.texts.add(name, item)}}
+        icon = self.models.icon(name)
+        out["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(name, icon or "")}}
+        stack = c.get("max_stack_size", 64)
+        out["minecraft:max_stack_size"] = stack
+        if c.get("rarity", "common") != "common":
+            out["minecraft:rarity"] = c["rarity"]
+        if "is_fire" in str(c.get("damage_resistant")):
+            out["minecraft:fire_resistant"] = {"value": True}
+        if c.get("enchantment_glint_override"):
+            out["minecraft:glint"] = True
+        if fuel := c.get("cooking_fuel"):
+            out["minecraft:fuel"] = {"duration": FUEL[fuel["burn_time"]]}
+        if compost := c.get("compostable"):
+            out["minecraft:compostable"] = {"composting_chance": COMPOST[compost["layers"].split("/")[1]]}
+        if block := item.get("block"):
+            out["minecraft:block_placer"] = {"block": block}
+        self.food(out, c, chain)
+        self.durability(out, name, c, art)
+        self.combat(out, name, c, art)
+        self.worn(out, name, c)
+        self.shooting(out, name, art)
+        labels = self.labels(name, art, c)
+        if labels:
+            out["minecraft:tags"] = {"tags": labels}
+        if art in ("shield", "arrow") or "TotemItem" in chain or name == "crab_claw":
+            out["minecraft:allow_off_hand"] = True
+        if any(USABLE.search(k) for k in item["class"]) and "minecraft:food" not in out:
+            out["minecraft:interact_button"] = True
+        return out
+
+    def food(self, out, c, chain) -> None:
+        eaten = c.get("consumable")
+        if eaten is None:
+            return
+        food = c.get("food", {"nutrition": 0, "saturation": 0, "can_always_eat": True})
+        entry = {"nutrition": food["nutrition"], "saturation_modifier": round(food["saturation"] / max(1, food["nutrition"]) / 2, 3)}
+        if food.get("can_always_eat"):
+            entry["can_always_eat"] = True
+        if rest := c.get("use_remainder"):
+            entry["using_converts_to"] = rest["id"]
+        out["minecraft:food"] = entry
+        out["minecraft:use_animation"] = "drink" if eaten.get("animation") == "drink" else "eat"
+        out["minecraft:use_modifiers"] = {"use_duration": round(eaten.get("consume_seconds", 1.6), 2), "movement_modifier": 0.35}
+        effects = [[e["id"].split(":")[1], e["duration"], e.get("amplifier", 0)] for effect in eaten.get("on_consume_effects", [])
+                   for e in effect.get("effects", []) if effect["type"] == "minecraft:apply_effects"]
+        values = {"effects": effects} if effects else {}
+        if "DishItem" in chain:
+            values["dish"] = True
+        if values:
+            self.behavior(out, "eat", values)
+
+    def durability(self, out, name, c, art) -> None:
+        if "max_damage" in c and "unbreakable" not in c:
+            worn = "equippable" in c and art != "shield"
+            out["minecraft:durability"] = {"max_durability": c["max_damage"], "damage_chance": {"min": 60 if worn else 0, "max": 100}}
+        if repair := c.get("repairable"):
+            items = self.descriptors(repair["items"])
+            out["minecraft:repairable"] = {"repair_items": [
+                {"items": [f"{MOD}:{name}"], "repair_amount": "context.other->q.remaining_durability + 0.12 * q.max_durability"},
+                {"items": items, "repair_amount": "q.max_durability * 0.25"}]}
+        if value := c.get("enchantable"):
+            slot = {"tool:sword": "sword", "tool:axe": "axe", "tool:pickaxe": "pickaxe", "tool:shovel": "shovel", "tool:hoe": "hoe", "bow": "bow", "crossbow": "crossbow",
+                    "spear": "melee_spear", "rod": "fishing_rod", "weapon": "sword", "shield": "shield"}.get(art)
+            if art == "armor" and "equippable" in c:
+                slot = SLOTS[c["equippable"]["slot"]][1]
+            if slot:
+                out["minecraft:enchantable"] = {"slot": slot, "value": value["value"]}
+
+    def combat(self, out, name, c, art) -> None:
+        values = {m["type"].split(":")[1]: m["amount"] for m in c.get("attribute_modifiers", []) if m.get("slot") in ("mainhand", "hand")}
+        if art.startswith("tool:") or art in ("spear", "weapon", "bow", "crossbow", "rod", "shield", "throwing") or "attack_damage" in values:
+            out["minecraft:hand_equipped"] = True
+        if tool := c.get("tool"):
+            out["minecraft:digger"] = digger(tool, art)
+            out["minecraft:can_destroy_in_creative"] = art != "tool:sword"
+        if "attack_damage" not in values:
+            return
+        amount, interval = values["attack_damage"], 1 / (4 + values.get("attack_speed", 0))
+        stab = "stab" == c.get("attack_animation", {}).get("type")
+        # Bedrock kennt kein Ausholen: Schnelle Waffen schlagen dort einen Punkt härter zu als in Java (wie das Schwert von Minecraft), schwere bekommen
+        # ihre Pause als Abklingzeit – dafür zählt ihr voller Java-Schaden.
+        plain = art in ("tool:pickaxe", "tool:shovel", "tool:hoe") or name in ("steel_axe", "mithril_axe", "nightsteel_axe", "abyssite_axe", "draconium_axe")
+        if name.endswith("_axe") and plain:
+            amount, interval = amount - 3, 0.5          # die gewöhnlichen Äxte: wie bei Minecraft einen Punkt unter dem Schwert ihrer Art
+        heavy = interval > 0.7 and not plain
+        exact = amount + (0 if heavy and art != "spear" or art == "tool:shovel" else 1)
+        out["minecraft:damage"] = {"value": max(1, int(exact + 0.5))}
+        gear = {}
+        if abs(exact - int(exact + 0.5)) > 0.05:
+            gear["fix"] = round(exact - int(exact + 0.5), 2)
+        if heavy or art == "spear":
+            out["minecraft:cooldown"] = {"category": "kaw_spear" if art == "spear" else "kaw_heavy", "duration": round(interval, 2), "type": "attack"}
+            out["minecraft:swing_duration"] = {"value": round(interval if art == "spear" else min(interval, 0.6), 2)}
+        reach = values.get("entity_interaction_range", 0) + 3
+        if (span := c.get("attack_range")) or reach > 3:
+            span = span or {"max_reach": reach, "max_creative_reach": reach + 2, "hitbox_margin": 0.1}
+            out["minecraft:piercing_weapon"] = {"reach": {"min": span.get("min_reach", 0), "max": span["max_reach"]},
+                                                "creative_reach": {"min": span.get("min_creative_reach", 0), "max": span["max_creative_reach"]}, "hitbox_margin": span["hitbox_margin"]}
+        if kinetic := c.get("kinetic_weapon"):
+            conditions = {}
+            for key in ("damage", "knockback", "dismount"):
+                rule = kinetic[f"{key}_conditions"]
+                conditions[f"{key}_conditions"] = {"max_duration": rule["max_duration_ticks"], **{k: rule[k] for k in ("min_speed", "min_relative_speed") if k in rule}}
+            out["minecraft:kinetic_weapon"] = {"delay": kinetic["delay_ticks"], **{k: out["minecraft:piercing_weapon"][k] for k in ("reach", "creative_reach", "hitbox_margin")},
+                                               "damage_multiplier": kinetic["damage_multiplier"], **conditions}
+            out["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 1.0, "emit_vibrations": False, "start_sound": "item.iron_spear.use"}
+            out["minecraft:swing_sounds"] = {"attack_miss": "item.iron_spear.attack_miss", "attack_hit": "item.iron_spear.attack_hit"}
+        elif stab:
+            out["minecraft:swing_sounds"] = {"attack_miss": "item.iron_spear.attack_miss", "attack_hit": "item.iron_spear.attack_hit"}
+        if "attack_knockback" in values:
+            gear["knockback"] = values["attack_knockback"]
+        if gear:
+            self.gear.setdefault(name, {}).update(gear)
+
+    def worn(self, out, name, c) -> None:
+        worn = c.get("equippable")
+        if worn is None or worn["slot"] == "offhand":
+            return
+        slot = worn["slot"]
+        values = {}
+        for m in c.get("attribute_modifiers", []):
+            values[m["type"].split(":")[1]] = round(m["amount"], 3)
+        out["minecraft:wearable"] = {"slot": SLOTS[slot][0], "protection": int(values.pop("armor", 0))}
+        rest = {k: v for k, v in values.items() if v}
+        entry = {"slot": slot, "set": worn.get("asset_id", "").split(":")[-1] or name, **rest}
+        if "glider" in c:
+            entry["glider"] = True
+        self.gear.setdefault(name, {}).update(entry)
+
+    def shooting(self, out, name, art) -> None:
+        if art in ("bow", "crossbow"):
+            ammunition = [{"item": i, "use_offhand": True, "search_inventory": True, "use_in_creative": i == "minecraft:arrow"}
+                          for i in (f"{MOD}:steel_arrow", f"{MOD}:silver_arrow", f"{MOD}:barbed_arrow", f"{MOD}:fire_arrow", "minecraft:arrow")]
+            out["minecraft:shooter"] = {"ammunition": ammunition, "max_draw_duration": 1.0 if art == "bow" else 1.25, "scale_power_by_draw_duration": art == "bow",
+                                        "charge_on_draw": art == "crossbow"}
+            out["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 0.2}
+            out["minecraft:use_animation"] = art
+        if projectile := PROJECTILES.get(name):
+            entity, throw = projectile
+            out["minecraft:projectile"] = {"projectile_entity": f"{MOD}:{entity}"}
+            if throw:
+                cooldown, draw = throw
+                out["minecraft:throwable"] = {"do_swing_animation": draw is None} if draw is None else {
+                    "scale_power_by_draw_duration": True, "min_draw_duration": draw[0], "max_draw_duration": draw[1]}
+                if draw:
+                    out["minecraft:use_animation"] = "spear"
+                    out["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 0.35}
+                if cooldown:
+                    out["minecraft:cooldown"] = {"category": f"kaw_{name}", "duration": cooldown, "type": "use"}
+
+    def labels(self, name, art, c) -> list:
+        """Die Merkmale (minecraft:tags): die von Bedrock für Werkzeug und Rüstung, dazu die der Mod, die Rezepte brauchen."""
+        found = []
+        if art.startswith("tool:"):
+            found.append("minecraft:is_" + art[5:])
+            rules = str(c["tool"]["rules"])
+            tier = next((t for t in ("iron", "diamond", "netherite") if f"incorrect_for_{t}_tool" in rules), None)
+            found += ["minecraft:is_tool"] + ([f"minecraft:{tier}_tier"] if tier else [])
+        elif art == "spear":
+            found.append("minecraft:is_spear")
+        elif art == "arrow":
+            found.append("minecraft:arrow")
+        elif "equippable" in c and art == "armor" and c["equippable"]["slot"] in ("head", "chest", "legs", "feet"):
+            found.append("minecraft:is_armor")
+        if "food" in c:
+            found.append("minecraft:is_food")
+        for tag in self.tags_of.get(f"{MOD}:{name}", []):
+            found.append(tag if tag.startswith(MOD) else f"{MOD}:{tag.split(':')[1]}")
+        return found
+
+
+#: Merkmale der Java-Mod, die Rezepte und Scripts brauchen
+RECIPE_TAGS = re.compile(r"^kingdomsatwar:(?!repairs_|.*_tool_materials|unfit_food|fish$)|^c:(drinks|crops|foods)")
+#: Gegenstand -> (Geschoss, (Abklingzeit in s, Ausholen von–bis in s) oder None, wenn nur ein Bogen es verschießt)
+PROJECTILES = {
+    "steel_arrow": ("steel_arrow_shot", None), "silver_arrow": ("silver_arrow_shot", None), "barbed_arrow": ("barbed_arrow_shot", None), "fire_arrow": ("fire_arrow_shot", None),
+    "throwing_knife": ("thrown_knife", (0.4, None)), "throwing_axe": ("thrown_axe", (1.1, None)), "javelin": ("thrown_javelin", (0.3, (0.5, 1.0))),
+    "bola": ("thrown_bola", (1.0, None)), "ice_chunk": ("ice_chunk", (0.4, None)), "gladiator_net": ("gladiator_net", (1.5, None)),
+}
+
+
+def digger(tool: dict, art: str) -> dict:
+    """Abbautempo: ganze Zahlen; was für das Werkzeug zu hart ist, baut es wie die bloße Hand ab (und bekommt nichts)."""
+    if art == "tool:sword":
+        return {"use_efficiency": False, "destroy_speeds": [{"block": "minecraft:web", "speed": 15}, {"block": "minecraft:bamboo", "speed": 30},
+                                                            {"block": {"tags": "q.any_tag('minecraft:is_sword_item_destructible')"}, "speed": 2}]}
+    kind_ = art[5:]
+    rules = str(tool["rules"])
+    speed = next(r["speed"] for r in tool["rules"] if "mineable" in str(r["blocks"]))
+    query = f"q.any_tag('minecraft:is_{TOOLS[kind_]}_item_destructible')"
+    if "incorrect_for_iron_tool" in rules:
+        query += " && !q.any_tag('minecraft:diamond_tier_destructible', 'minecraft:netherite_tier_destructible')"
+    elif "incorrect_for_diamond_tool" in rules:
+        query += " && !q.any_tag('minecraft:netherite_tier_destructible')"
+    return {"use_efficiency": True, "destroy_speeds": [{"block": {"tags": query}, "speed": int(speed + 0.5)}]}
+
+
+def java_tags(ctx) -> dict:
+    """Alle Gegenstands-Merkmale, die die Java-Mod füllt (eigene, „c:“ und „minecraft:“)."""
+    found = {}
+    for folder in sorted((ctx.generated / "data").iterdir()):
+        for file in sorted((folder / "tags/item").rglob("*.json")):
+            found[f"{folder.name}:{file.relative_to(folder / 'tags/item').with_suffix('').as_posix()}"] = json.loads(file.read_text(encoding="utf-8"))
+    return found
+
+
+def known_components() -> set:
+    """Welche Bausteine für Gegenstände die Scripts anmelden (core/components.js: item("kingdomsatwar:…", …))."""
+    found = set()
+    for file in (BEDROCK / "bp/scripts").rglob("*.js"):
+        found |= set(re.findall(r'\bitem\(\s*"kingdomsatwar:(\w+)"', file.read_text(encoding="utf-8")))
+    return found
+
+
+def mine(ctx) -> list:
+    """Die Gegenstände dieses Umwandlers (Kennung ohne Namensraum)."""
+    return [full.split(":")[1] for full, item in ctx.items.items()
+            if item.get("block") != full and not any("SpawnEggItem" in c or "FishItem" in c for c in item["class"])]
+
+
+def write(ctx, name: str, components: dict, category: str | None) -> None:
+    description = {"identifier": f"{MOD}:{name}"}
+    if category:                    # dieselbe wie im Katalog, sonst meldet das Spiel jeden Gegenstand einzeln
+        description["menu_category"] = {"category": category}
+    ctx.write("bp", f"items/{name}.json", {"format_version": FORMAT, "minecraft:item": {"description": description, "components": components}})
+
+
+def fishes(ctx, items: Items, fish: Fish, places: dict) -> None:
+    """Die Gegenstände der Fische."""
+    for full, group in fish.groups.items():
+        name = full.split(":")[1]
+        de, en = fish.names(group)
+        ctx.text(f"item.{full}", de, en)
+        texture = ctx.item_texture(name, ctx.copy_texture(f"item/fish/{group['picture']}", f"item/fish/{group['picture']}"))
+        first = group["species"][0]
+        level = RARITIES.index(first.rarity) if not first.biome else 0
+        components = {
+            "minecraft:display_name": {"value": f"item.{full}"}, "minecraft:icon": {"textures": {"default": texture}}, "minecraft:max_stack_size": 64,
+            "minecraft:food": {"nutrition": first.nutrition if not first.biome else 2, "saturation_modifier": first.saturation, "can_always_eat": True},
+            "minecraft:use_animation": "eat", "minecraft:use_modifiers": {"use_duration": 1.6, "movement_modifier": 0.35},
+            "minecraft:tags": {"tags": ["minecraft:is_food", "minecraft:is_fish", f"{MOD}:fish"]},
+        }
+        if group["legendary"]:
+            components["minecraft:rarity"], components["minecraft:glint"] = "epic", True
+        elif level:
+            components["minecraft:rarity"] = ["common", "uncommon", "rare", "epic"][level]
+        if all(s.chapter == "NETHER" for s in group["species"]):
+            components["minecraft:fire_resistant"] = {"value": True}
+        items.behavior(components, "fish", {})
+        write(ctx, name, components, places.get(name))
+    for s in fish.species:
+        ctx.text(f"fish.{MOD}.{s.id}", s.de, s.en)
+    ctx.write("bp", "scripts/fishing/species.js", fish.script())
+
+
+def catalog(ctx, kinds: dict, fish: Fish) -> dict:
+    """Die Gruppen im Kreativ-Inventar (und im Rezeptbuch) nach den Reitern der Java-Mod. Gibt je Gegenstand seine Kategorie zurück."""
+    groups = {row[2]: [] for row in GROUPS}
+    placed = {}
+    for tab, names in tabs.read(ctx).items():
+        if tab == "fishing":
+            names = [n for n in names if n in kinds] + [full.split(":")[1] for full in fish.groups]
+        for name in names:
+            if name in placed or name not in kinds and tab != "fishing":
+                continue
+            row = next((r for r in GROUPS if r[1] == tab and re.fullmatch(r[4], kinds.get(name, "fish"))), None)
+            if row:
+                groups[row[2]].append(f"{MOD}:{name}")
+                placed[name] = row[0]
+    for category in ("equipment", "items"):
+        entries = []
+        for cat, _, key, icon, _, de, en in GROUPS:
+            if cat == category and groups[key]:
+                ctx.text(f"{MOD}:group.{key}", f"Kingdoms at War: {de}", f"Kingdoms at War: {en}")
+                entries.append({"group_identifier": {"icon": f"{MOD}:{icon}", "name": f"{MOD}:group.{key}"}, "items": groups[key]})
+        ctx.catalog.append({"category_name": category, "groups": entries})
+    ctx.report(f"{len(placed)} in {sum(1 for g in groups.values() if g)} Gruppen")
+    return placed
+
+
+def run(ctx) -> None:
+    items, fish = Items(ctx), Fish(ctx)
+    kinds = {name: kind(name, ctx.items[f"{MOD}:{name}"]) for name in mine(ctx)}
+    places = catalog(ctx, kinds, fish)
+    for name in kinds:
+        write(ctx, name, items.components(name, ctx.items[f"{MOD}:{name}"]), places.get(name))
+    fishes(ctx, items, fish, places)
+    ctx.write("bp", "scripts/data/gear.js", "// Was Waffen und Rüstungen über ihr JSON hinaus können – erzeugt von tools/kaw/items.py, nicht von Hand ändern.\n"
+              "export const GEAR = " + json.dumps(items.gear, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + ";\n")
+    ctx.report(f"{len(kinds)} Gegenstände, {len(fish.groups)} Fische für {len(fish.species)} Arten")
+    if items.missing:
+        ctx.warn("Bausteine ohne Script: " + ", ".join(sorted(items.missing)))
