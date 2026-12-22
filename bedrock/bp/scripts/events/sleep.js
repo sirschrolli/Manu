@@ -1,6 +1,7 @@
 // Wann niemand schläft: unter dem Blutmond, in der Sonnenfinsternis, und wer selbst Vampir ist, nie im Bett. Ein Thema meldet seinen Grund an:
 //   noSleep(player => text oder nichts)
 import { world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
 import { actionbar } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
 
@@ -25,7 +26,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Schlaf", event => {
 
 // Wer trotzdem liegt (schon eingeschlafen war, ein Bett aus einem anderen Paket benutzt), steht wieder auf.
 every(10, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (!player.isSleeping) continue;
     const text = sleepless(player);
     if (!text) continue;

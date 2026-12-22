@@ -236,6 +236,18 @@ export function strikeAt(dimension, top, spark = true) {
   return top;
 }
 
+/** Vom Spielleiter gerufen: Der Blitz fährt in einen Baum in der Nähe, und es brennt. Falsch, wo keiner steht, der brennen kann. */
+export function callWildfire(near) {
+  const dimension = overworld();
+  for (let i = 0; i < 60; i++) {
+    const angle = rand(0, Math.PI * 2), reach = rand(12, 48), top = crown(dimension, near.x + Math.cos(angle) * reach, near.z + Math.sin(angle) * reach);
+    if (!top || isPlant(top.typeId) || !fuel(dimension, top.location, top)) continue;
+    strikeAt(dimension, top.location);
+    return true;
+  }
+  return false;
+}
+
 // ------------------------------------------------------------------------------------------- Hitzetage und Hitzegewitter
 export const heatDay = d => seasonOf(d) === "summer" && heatRoll(d);
 /** Ruft gleich ein Hitzegewitter herbei, eine Minute lang, zu jeder Jahreszeit. */

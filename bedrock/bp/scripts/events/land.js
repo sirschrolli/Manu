@@ -1,5 +1,6 @@
 // Das Land: Welche Biome die Jahreszeiten spüren, wo Sand- und Schneestürme toben, was gewachsen ist und was gebaut, wie hoch der Boden liegt.
 import { world } from "@minecraft/server";
+import { openSky, underSky } from "../core/sky.js";
 import { t } from "../core/text.js";
 
 // ------------------------------------------------------------------------------------------- Biome
@@ -60,24 +61,34 @@ const PLANTS = new Set(["short_grass", "tall_grass", "fern", "large_fern", "dead
 const LOG = /^(oak|birch|spruce|jungle|acacia|dark_oak|mangrove|cherry|pale_oak)_(log|wood)$/;
 const LEAVES = /(_leaves|_leaves_flowered)$/;
 
+/** Fragt nach jeder Kennung nur einmal: Es gibt gut zweitausend Blöcke, aber Millionen Nachfragen. */
+function known(test) {
+  const answers = new Map();
+  return id => {
+    let found = answers.get(id);
+    if (found === undefined) answers.set(id, (found = test(id)));
+    return found;
+  };
+}
 export const isAir = id => id === "minecraft:air";
-export const isLeaves = id => LEAVES.test(id);
-export const isPlant = id => PLANTS.has(plain(id));
-export const isLog = id => id.startsWith("minecraft:") && LOG.test(plain(id));
+export const isLeaves = known(id => LEAVES.test(id));
+export const isPlant = known(id => PLANTS.has(plain(id)));
+export const isLog = known(id => id.startsWith("minecraft:") && LOG.test(plain(id)));
 export const isWater = id => id === "minecraft:water" || id === "minecraft:flowing_water";
 export const isLava = id => id === "minecraft:lava" || id === "minecraft:flowing_lava";
-export const isEarth = id => EARTH.has(plain(id));
+export const isEarth = known(id => EARTH.has(plain(id)));
 /** Natürlicher, fester Boden (nichts Gebautes): Erde, Gestein, Sand, Kies, Ton, Asche, Schnee. */
-export function isGround(id) {
+export const isGround = known(id => {
   const name = plain(id);
   return id.startsWith("minecraft:") ? EARTH.has(name) || STONE.has(name) || TERRACOTTA.test(name) : OWN_GROUND.has(name);
-}
+});
 /** Was ein Meteorit umpflügen darf: natürlicher Boden, Luft und Pflanzen – kein Laub, kein Holz, nichts Gebautes, kein Wasser. */
 export const isNatural = id => isAir(id) || isGround(id) || isPlant(id);
 
 /** Trägt dieser Block etwas (kein Gras, kein Feuer, keine Fackel, kein Wasser)? Bedrock verrät es Scripts nicht, darum nach dem Namen. */
 const FLIMSY = /fire$|torch$|_carpet$|sapling$|rail$|_crop$|^snow_layer$|_sign$|_button$|pressure_plate$|^lever$|^web$|^ladder$|^reeds$|_coral|^vine$|^frame$|wire$|^(wheat|carrots|potatoes|beetroot|melon_stem|pumpkin_stem|waterlily)$/;
-export const isFirm = block => !!block && !block.isAir && !block.isLiquid && !isPlant(block.typeId) && !FLIMSY.test(plain(block.typeId));
+const flimsy = known(id => isPlant(id) || FLIMSY.test(plain(id)));
+export const isFirm = block => !!block && !block.isAir && !block.isLiquid && !flimsy(block.typeId);
 
 /** Gewachsenes Laub (gesetztes hält eine Hecke, keinen Wald). */
 export function wildLeaves(block) {
@@ -90,14 +101,14 @@ const BUILT_ONE = new Set(["bed", "chest", "trapped_chest", "barrel", "crafting_
   "soul_lantern", "hay_block", "ladder", "bell", "composter", "loom", "cartography_table", "fletching_table", "smithing_table", "stonecutter_block", "grindstone", "farmland", "grass_path", "campfire",
   "soul_campfire", "frame", "flower_pot", "wheat", "carrots", "potatoes", "beetroot"]);
 const NOT_BUILT = new Set(["moss_carpet", "pale_moss_carpet"]);
-export function isBuilt(id) {
+export const isBuilt = known(id => {
   const name = plain(id);
-  if (NOT_BUILT.has(name)) return false;
-  return BUILT_ONE.has(name) || BUILT.test(name);
-}
+  return !NOT_BUILT.has(name) && (BUILT_ONE.has(name) || BUILT.test(name));
+});
 
 // ------------------------------------------------------------------------------------------- Höhe und Himmel
-export const overworld = () => world.getDimension("overworld");
+let above;
+export const overworld = () => (above ??= world.getDimension("overworld"));
 
 export function blockAt(dimension, at) {
   try {
@@ -108,6 +119,8 @@ export function blockAt(dimension, at) {
 }
 export const idAt = (dimension, at) => blockAt(dimension, at)?.typeId ?? "";
 
+/** Was zu einem Baum gehört – samt der Luft zwischen Ästen und Boden. */
+const isWood = known(id => isLog(id) || isLeaves(id) || isAir(id) || isPlant(id));
 /**
  * Die Oberfläche an dieser Stelle: { y: erste freie Höhe über dem Boden, ground: Kennung des Bodens, on: was darauf steht (Luft, Pflanze,
  * Schnee; bei Seen Wasser oder Lava – dann ist y die Höhe über dem Spiegel), block: der Boden } – oder nichts, wo nichts geladen ist.
@@ -117,11 +130,12 @@ export function surface(dimension, x, z) {
   let block;
   try {
     block = dimension.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) });
-    while (block && isLog(block.typeId)) block = dimension.getBlockBelow(block.location);
+    // durch Bäume hindurch bis zum Boden (höchstens so tief, wie Bäume hoch sind)
+    for (let i = 0; block && i < 48 && isWood(block.typeId); i++) block = block.below();
   } catch {
     return undefined;
   }
-  if (!block) return undefined;
+  if (!block || isWood(block.typeId)) return undefined;
   const above = block.above();
   let on = above?.typeId ?? "minecraft:air";
   if (isWater(on) || isLava(on)) {
@@ -136,33 +150,17 @@ export function surface(dimension, x, z) {
   return { y: block.y + 1, ground: block.typeId, on, block };
 }
 
-/** Was an dieser Stelle ganz oben ist – auch Laub, Pflanzen und Wasser. */
-export function crown(dimension, x, z) {
+const TOP = 319, EVERYTHING = { includePassableBlocks: true, includeLiquidBlocks: true };
+/** Was an dieser Stelle ganz oben ist – auch Laub, Pflanzen und Wasser. `from`: Höhe, ab der gesucht wird (wo sicher nichts höher ragt, geht es schneller). */
+export function crown(dimension, x, z, from = TOP) {
   try {
-    return dimension.getBlockBelow({ x: Math.floor(x), y: dimension.heightRange.max - 1, z: Math.floor(z) }, { includePassableBlocks: true, includeLiquidBlocks: true });
+    return dimension.getBlockBelow({ x: Math.floor(x), y: Math.min(TOP, Math.floor(from)), z: Math.floor(z) }, EVERYTHING);
   } catch {
     return undefined;
   }
 }
 
-const CLEAR = /glass/;
-/** Liegt über dieser Stelle nur Himmel (oder Glas)? Das Himmelslicht taugt dafür nicht: Es wird nachts und bei Regen schwächer. */
-export function openSky(dimension, at) {
-  let from = at;
-  try {
-    for (let i = 0; i < 8; i++) {
-      const block = dimension.getBlockAbove(from, { includeLiquidBlocks: true, includePassableBlocks: false, maxSteps: 400 });
-      if (!block) return true;
-      if (!CLEAR.test(block.typeId)) return false;
-      from = { x: at.x, y: block.y + 1, z: at.z };
-    }
-  } catch {
-    // nicht geladen
-  }
-  return false;
-}
-/** Steht dieses Wesen unter freiem Himmel? */
-export const underSky = entity => openSky(entity.dimension, entity.getHeadLocation());
+export { openSky, underSky };
 
 /** Wie weit im Freien ist ein Wesen: 1 unter offenem Himmel, 0 tief in Haus oder Höhle. (Das Himmelslicht wird mit der Nacht schwächer.) */
 export function openness(entity) {

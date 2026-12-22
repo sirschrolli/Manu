@@ -102,6 +102,7 @@ onSky("Blutmond", (player, tick) => {
 export function empower(mob) {
   if (!mob.isValid || mob.hasTag(TAG)) return;
   mob.addTag(TAG);
+  steaming = true;
   const health = mob.getComponent("minecraft:health");
   if (!health) return;
   // die Wirkung „Extraenergie“ schenkt je Stufe vier Punkte; was die Härte der Monster (mobs/hardness.js) schon gab, zählt mit
@@ -122,7 +123,10 @@ onDamage("Blutmond", 30, hit => {
   if (hit.attacker?.hasTag(TAG)) hit.amount *= 1.25;
 });
 
+/** Ging beim letzten Nachsehen noch einer um? (Auch nach der Nacht dampfen sie weiter; nach dem Neuladen einmal nachsehen.) */
+let steaming = true;
 every(12, () => {
+  if (!steaming && !isBloodMoon()) return;
   const seen = new Set();
   for (const player of overworldPlayers()) {
     for (const mob of player.dimension.getEntities({ location: player.location, maxDistance: 32, tags: [TAG] })) {
@@ -134,6 +138,7 @@ every(12, () => {
       });
     }
   }
+  if (overworldPlayers().length) steaming = seen.size > 0;
 }, "Blutmond: Dunst");
 
 world.afterEvents.entityDie.subscribe(guard("Blutmond", ({ deadEntity, damageSource }) => {

@@ -11,12 +11,13 @@ import { system, world } from "@minecraft/server";
 import { emit, on } from "../../core/bus.js";
 import { alive, hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
+import { everyone } from "../../core/everyone.js";
 import { sound } from "../../core/fx.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, soon } from "../../core/time.js";
 import { fighter } from "../frame.js";
 import { VAMPIRE, sees } from "./mob.js";
-import { isVampire, shunned, TAG } from "./state.js";
+import { isVampire, shunned, TAG, vampireMode } from "./state.js";
 
 export const GUARD = "kaw_village_guard", OWN_GOLEM = "kaw_own_golem";
 const VILLAGER = "kingdomsatwar:villager", GOLEM = "minecraft:iron_golem";
@@ -75,8 +76,9 @@ const unwanted = (villager, player) => (villager.hasTag(TAG) ? fighter(player) &
 every(20, () => {
   const now = system.currentTick;
   for (const [id, until] of cried) if (until < now) cried.delete(id);
-  for (const player of world.getAllPlayers()) {
-    if (!fighter(player)) continue;
+  for (const player of everyone()) {
+    // Vampirdörfer gibt es nur im Vampir-Modus
+    if (!isVampire(player) && !vampireMode() || !fighter(player)) continue;
     const here = { location: player.location, maxDistance: SIGHT, families: ["villager"] };
     const villager = player.dimension.getEntities(isVampire(player) ? here : { ...here, tags: [TAG] })
       .find(v => FOLK.has(v.typeId) && !cried.has(v.id) && unwanted(v, player) && !v.isSleeping && sees(v, player));

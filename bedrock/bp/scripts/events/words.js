@@ -1,4 +1,5 @@
 // Wörter und Farben für die Texte der Ereignisse.
+import { NAMES } from "../data/events.js";
 import { t } from "../core/text.js";
 
 /** Die Farbzeichen von Bedrock, die sich zum Lesen eignen. */
@@ -31,3 +32,6 @@ export const bar = (share, full, empty = "§8", length = 12) => {
   const on = Math.round(Math.max(0, Math.min(1, share)) * length);
   return `${full}${"|".repeat(on)}${empty}${"|".repeat(length - on)}`;
 };
+
+/** Ein Name in der Sprache dieses Spielers (deutsch oder englisch) – für das, was über Köpfen und an Gegenständen steht: Das übersetzt das Spiel nicht. */
+export const spoken = (key, player) => NAMES[key]?.[(player?.clientSystemInfo?.locale ?? "de").startsWith("de") ? 0 : 1] ?? "";

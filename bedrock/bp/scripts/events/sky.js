@@ -74,14 +74,14 @@ export function hidden(player, dir) {
 every(10, () => {
   if (!painters.length) return;
   for (const player of overworldPlayers()) {
+    const pictures = painters.flatMap(({ fn }) => fn(player, system.currentTick) ?? []);
+    if (!pictures.length) continue;
     const view = player.getViewDirection();
-    for (const { fn } of painters) {
-      for (const picture of fn(player, system.currentTick) ?? []) {
-        // was weit hinter dem Rücken steht, braucht niemand
-        const { dir } = picture;
-        if (view.x * dir.x + view.y * dir.y + view.z * dir.z < -0.35) continue;
-        if (dir.y > 0.02 && !hidden(player, dir)) showSky(player, picture);
-      }
+    for (const picture of pictures) {
+      // was weit hinter dem Rücken steht, braucht niemand
+      const { dir } = picture;
+      if (view.x * dir.x + view.y * dir.y + view.z * dir.z < -0.35) continue;
+      if (dir.y > 0.02 && !hidden(player, dir)) showSky(player, picture);
     }
   }
 }, "Himmel");

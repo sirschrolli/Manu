@@ -276,6 +276,109 @@ def season_icons(ctx):
         save(ctx, f"gui/season/{name}", image)
 
 
+# ------------------------------------------------------------------------------------------------ Bewohner der Vampirdörfer, Geister des Geisterdorfs
+def load(ctx, path):
+    file = ctx.rp / path
+    if not file.is_file():
+        ctx.warn(f"events: {path} fehlt (Schritt entities nicht gebaut?)")
+        return None
+    return json.loads(file.read_text(encoding="utf-8"))
+
+
+def look(value=None):
+    return "query.property('kingdomsatwar:look')" + ("" if value is None else f" == {value}")
+
+
+def vampire_villagers(ctx):
+    """Wer im Vampirdorf wohnt: dieselbe Gestalt, aber bleich, in dunkler Tracht und mit roten Augen, die von selbst leuchten. Die Eigenschaft
+    `kingdomsatwar:vampire` (events/vampire/villages.js) wählt den zweiten Zeichner."""
+    client, drawing = load(ctx, "entity/villager.entity.json"), load(ctx, "render_controllers/villager.render_controllers.json")
+    if not client or not drawing:
+        return
+    looks = json.loads(re.search(r"export const LOOKS = (\{.*\});", (ctx.bp / "scripts/data/looks.js").read_text(encoding="utf-8"))[1])["villager"]
+    body = client["minecraft:client_entity"]["description"]
+    names = {}
+    for i, (key, *_) in enumerate(looks):
+        trade, variant = key.split("/")
+        name = f"{trade}_{min(int(variant), 2) + 1}"
+        source = ctx.source(f"assets/{MOD}/textures/entity/villager/vampire/{name}.png")
+        eyes = ctx.source(f"assets/{MOD}/textures/entity/villager/vampire/{name}_glow.png")
+        if source is None:
+            name = names[0]
+        elif name not in names.values():
+            skin, light = (np.asarray(Image.open(f).convert("RGBA")).copy() for f in (source, eyes or source))
+            if eyes:
+                # „entity_emissive_alpha“: je durchsichtiger eine Bildstelle, desto heller leuchtet sie von selbst (null hieße: ein Loch)
+                skin[light[..., 3] > 127] = [*light[light[..., 3] > 127][0][:3], 8]
+            save(ctx, f"entity/villager/vampire/{name}", Image.fromarray(skin, "RGBA"))
+        names[i] = name
+        body["textures"][f"vampire{i}"] = f"textures/kaw/entity/villager/vampire/{name}"
+    body["materials"]["vampire"] = "entity_emissive_alpha"
+    night = "query.property('kingdomsatwar:vampire')"
+    body["render_controllers"] = [{"controller.render.kaw.villager": f"!{night}"}, {"controller.render.kaw.villager_vampire": night}]
+    plain = drawing["render_controllers"]["controller.render.kaw.villager"]
+    ctx.write("rp", "entity/villager.entity.json", client)
+    ctx.write("rp", "render_controllers/villager_vampire.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.kaw.villager_vampire": {
+        **{k: v for k, v in plain.items() if k not in ("materials", "textures", "arrays")}, "materials": [{"*": "Material.vampire"}],
+        "arrays": {"textures": {"Array.vampire": [f"Texture.vampire{i}" for i in range(len(looks))]}}, "textures": [f"Array.vampire[{look()}]"]}}})
+
+
+#: Die Geister von Nebelgrund (Reihenfolge wie in VillageGhost.java) und was jeder trägt
+GHOSTS = {"mayor": "cap feather pouch", "baker": "tall_hat flap_front flap_back long_hair", "smith": "flap_front", "child": "hood", "priest": "flap_front flap_back"}
+PIECES = "feather cap tall_hat long_hair brim crown satchel flap_front pouch flap_back scroll hood".split()
+
+
+def village_ghosts(ctx):
+    """Fünf Gestalten statt einer: bleich, halb durchsichtig, von innen leuchtend; sie schweben eine Handbreit über dem Boden, das Kind ist kleiner. Bei Tag
+    zeichnet sie niemand; beim Abschied verblassen sie."""
+    client = load(ctx, "entity/village_ghost.entity.json")
+    if not client:
+        return
+    body = client["minecraft:client_entity"]["description"]
+    for name in GHOSTS:
+        skin = np.asarray(Image.open(ctx.source(f"assets/{MOD}/textures/entity/ghost/village_ghost_{name}.png")).convert("RGBA"), float) * [230 / 255, 244 / 255, 1, 170 / 255]
+        save(ctx, f"entity/ghost/village_ghost_{name}", Image.fromarray(skin.round().astype(np.uint8), "RGBA"))
+    body["textures"] = {"default": "textures/kaw/entity/ghost/village_ghost_mayor", **{f"look{i}": f"textures/kaw/entity/ghost/village_ghost_{name}" for i, name in enumerate(GHOSTS)}}
+    body["geometry"] = {"default": "geometry.kaw.villager"}
+    body["animations"] = {"idle": body["animations"]["idle"], "look": body["animations"]["look"], "hover": "animation.kaw.village_ghost.hover"}
+    body["scripts"] = {"initialize": ["variable.fade = 1.0;"],
+                       "pre_animation": ["variable.fade = math.clamp(variable.fade + (query.property('kingdomsatwar:farewell') ? -query.delta_time / 3.5 : query.delta_time), 0, 1);"],
+                       "animate": ["idle", "look", "hover"]}
+    body["render_controllers"] = [{"controller.render.kaw.village_ghost": "query.property('kingdomsatwar:shown')"}]
+    ctx.write("rp", "entity/village_ghost.entity.json", client)
+    ctx.write("rp", "animations/village_ghost_hover.animation.json", {"format_version": "1.8.0", "animations": {"animation.kaw.village_ghost.hover": {"loop": True, "bones": {"root": {
+        # verkleinert wird um den Hals (Höhe 24), darum rückt das Kind so weit herunter, dass seine Füße wieder unten sind
+        "position": [0, f"2.9 + math.sin(query.life_time * 80.0) * 0.96 - ({look(3)} ? 9.12 : 0.0)", 0], "scale": f"{look(3)} ? 0.62 : 1.0"}}}}})
+    worn = {piece: [i for i, wear in enumerate(GHOSTS.values()) if piece in wear.split()] for piece in PIECES}
+    ctx.write("rp", "render_controllers/village_ghost.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.kaw.village_ghost": {
+        "arrays": {"textures": {"Array.look": [f"Texture.look{i}" for i in range(len(GHOSTS))]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
+        "textures": [f"Array.look[{look()}]"], "ignore_lighting": True, "color": {"r": 1.0, "g": 1.0, "b": 1.0, "a": "variable.fade"},
+        "part_visibility": [{"*": True}, *({piece: " || ".join(f"({look(i)})" for i in who) or False} for piece, who in worn.items())]}}})
+
+
+#: Lichter von Minecraft, an denen der Schnee schmilzt
+LIGHTS = """beacon campfire soul_campfire torch soul_torch copper_torch redstone_torch underwater_torch lantern soul_lantern copper_lantern exposed_copper_lantern weathered_copper_lantern
+oxidized_copper_lantern waxed_copper_lantern waxed_exposed_copper_lantern waxed_weathered_copper_lantern waxed_oxidized_copper_lantern end_rod fire soul_fire lava flowing_lava magma glowstone
+shroomlight sea_lantern lit_blast_furnace lit_furnace lit_smoker lit_pumpkin lit_redstone_lamp ochre_froglight pearlescent_froglight verdant_froglight""".split()
+
+
+def lights(ctx):
+    """Kennungen aller Lichter: die von Minecraft und die eigenen Blöcke, die hell genug leuchten."""
+    own = []
+    for file in sorted((ctx.bp / "blocks").glob("*.json")):
+        block = json.loads(file.read_text(encoding="utf-8")).get("minecraft:block", {})
+        values = [part.get("components", {}).get("minecraft:light_emission", 0) for part in (block, *block.get("permutations", []))]
+        if max((v for v in values if isinstance(v, (int, float))), default=0) >= 12:
+            own.append(f"{MOD}:{file.stem}")
+    return [*(f"minecraft:{name}" for name in LIGHTS), *own]
+
+
+def names(ctx):
+    """Namen, die über Köpfen oder an Gegenständen stehen: Das Spiel übersetzt sie nicht, darum bekommt jedes Script beide Fassungen (deutsch, englisch)."""
+    keys = [f"entity.{MOD}.village_ghost.{name}" for name in GHOSTS] + [f"item.{MOD}.map.expedition.{n}" for n in (2, 3, 4)] + [f"book.{MOD}.expedition.{n}.title" for n in (1, 2, 3, 4)]
+    return {key: [ctx.name(key), ctx.name(key, "en_US")] for key in keys}
+
+
 def run(ctx):
     stars = constellations()
     sky_atlas(ctx, stars)
@@ -284,10 +387,14 @@ def run(ctx):
     cards = tarot_cards(ctx)
     season_icons(ctx)
     vampire_icons(ctx)
+    vampire_villagers(ctx)
+    village_ghosts(ctx)
     feasts = festival.build(ctx)
     ctx.write("bp", "scripts/data/events.js", "// Erzeugt von tools/kaw/events.py – nicht von Hand ändern.\n"
               f"/** Die Sternbilder in der Reihenfolge der Java-Mod: hour/tilt (Grad), Farbe, Segen. */\nexport const CONSTELLATIONS = {json.dumps([{k: v for k, v in s.items() if k not in ('stars', 'lines')} for s in stars])};\n"
               f"/** So viele Grad reicht das Bild eines Sternbilds von der Mitte bis zum Rand. */\nexport const REACH = {REACH};\n"
               f"/** Die Karten der Wahrsagerin. */\nexport const TAROT = {json.dumps(cards)};\n"
-              f"/** Die vier Feste: Jahreszeit, Farben der Wimpel. */\nexport const FESTIVALS = {json.dumps([{k: v for k, v in f.items() if k != 'string'} for f in feasts])};\n")
+              f"/** Die vier Feste: Jahreszeit, Farben der Wimpel. */\nexport const FESTIVALS = {json.dumps([{k: v for k, v in f.items() if k != 'string'} for f in feasts])};\n"
+              f"/** Blöcke, an denen der Schnee schmilzt. */\nexport const LIGHTS = {json.dumps(lights(ctx))};\n"
+              f"/** Namen für Köpfe und Gegenstände, deutsch und englisch (siehe spoken in events/words.js). */\nexport const NAMES = {json.dumps(names(ctx), ensure_ascii=False)};\n")
     ctx.report(f"{len(stars)} Sternbilder, {len(cards)} Karten")

@@ -6,7 +6,7 @@ import { alive, effect, heal, hurt, push } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { actionbar, t as text } from "../../core/text.js";
 import { chance, dist, facing, flat, mul, norm, pick, randInt } from "../../core/vec.js";
-import { isNight } from "../clock.js";
+import { between } from "../clock.js";
 import { feat, fighters, overworldPlayers } from "../frame.js";
 import { underSky } from "../land.js";
 import { beam, toward } from "../signs.js";
@@ -20,7 +20,8 @@ export const LORD = "kingdomsatwar:wild_huntsman", RIDER = "kingdomsatwar:ghost_
 const COVER = 200, NOTICE = 26;
 /** Für Proben: tut so, als wäre es eine Gewitternacht (true) oder keine (false). */
 export const storm = { forced: undefined };
-export const stormNight = () => storm.forced ?? (thundering() && isNight());
+const night = () => between(13000, 23000);
+export const stormNight = () => storm.forced ?? (thundering() && night());
 
 const say = (player, code, key, ...args) => actionbar(player, code, text(`message.kingdomsatwar.wild_hunt.${key}`, ...args));
 const lyingLow = player => player.isSneaking || player.isSwimming;
@@ -89,7 +90,7 @@ export class Hunt {
     if (this.melee > 0) this.melee--;
     if (this.haste > 0) this.haste--;
     if (this.storm && age % 20 === 0 && !stormNight()) {
-      this.leave(isNight() ? "calm" : "dawn");
+      this.leave(night() ? "calm" : "dawn");
       return true;
     }
     if (this.phase === "ride") this.tickRide(age);

@@ -1,7 +1,7 @@
 // Sandstürme und Schneestürme (wie Sandstorm und Snowstorm in der Java-Mod): Regnet es anderswo, weht in Wüste und Tafelbergen der Sand und auf den
 // Gipfeln der Schnee. Die Sicht reicht in den Böen keine zehn Blöcke weit, Körner schießen mit dem Wind vorbei, der Wind schiebt, und Tiere wie
 // Monster verirren sich. Jeder Spieler hat seinen eigenen Sturm: am Rand der Wüste dünner, unter Dach und Fels fast still.
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
 import { every } from "../core/time.js";
@@ -23,11 +23,15 @@ export function gust(kind, t = clock()) {
   return clamp(0.5 + wave, 0, 1);
 }
 const isSnowy = (biome, y) => peaks(biome) && temperatureAt(biome, y) < FROSTY;
+/** Vom Spielleiter gerufen: tobt eine Weile überall, gleich in welcher Landschaft und bei welchem Wetter. */
+let called;
+export const callStorm = (kind, ticks = 2400) => void (called = kind && { kind, until: system.currentTick + ticks });
+const forced = () => (called && called.until > system.currentTick ? called.kind : (called = undefined));
 /** Tobt hier ein Sturm? „sand“, „snow“ oder nichts. */
 export function stormAt(dimension, at) {
-  if (!raining() || dimension.id !== overworld().id) return undefined;
+  if ((!raining() && !forced()) || dimension.id !== overworld().id) return undefined;
   const biome = biomeAt(dimension, at);
-  const kind = sandy(biome) ? "sand" : isSnowy(biome, at.y) ? "snow" : undefined;
+  const kind = forced() ?? (sandy(biome) ? "sand" : isSnowy(biome, at.y) ? "snow" : undefined);
   return kind && at.y >= ground(dimension, at.x, at.z) - 3 ? kind : undefined;
 }
 
@@ -39,10 +43,11 @@ export const stormOf = player => views.get(player.id) ?? { sand: 0, snow: 0, red
 /** Wie stark er um diesen Spieler toben müsste. */
 function wanted(player) {
   const found = { sand: 0, snow: 0, red: 0 };
-  if (!raining()) return found;
+  if (!raining() && !forced()) return found;
   const { dimension } = player, eye = player.getHeadLocation();
+  if (forced()) found[forced()] = 1;
   let red = 0;
-  for (let dx = -12; dx <= 12; dx += 12) {
+  for (let dx = -12; dx <= 12 && !forced(); dx += 12) {
     for (let dz = -12; dz <= 12; dz += 12) {
       const biome = biomeAt(dimension, { x: eye.x + dx, y: eye.y, z: eye.z + dz });
       if (sandy(biome)) {

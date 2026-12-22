@@ -18,7 +18,6 @@ export const day = () => Math.floor(clock() / DAY);
 export const time = () => ((clock() % DAY) + DAY) % DAY;
 /** Liegt die Tageszeit zwischen `from` und `to`? */
 export const between = (from, to, t = time()) => t >= from && t < to;
-export const isNight = (t = time()) => t >= 13000 && t < 23000;
 
 // ------------------------------------------------------------------------------------------- Der Zufall der Welt, wie in Java gerechnet
 const u64 = x => BigInt.asUintN(64, x);

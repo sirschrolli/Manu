@@ -3,12 +3,12 @@ import { ItemStack, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
 import { count, total } from "../core/coins.js";
 import { season, seasonOf } from "../events/calendar.js";
-import { firework, openTreat, ring } from "../events/festival.js";
+import { firework, ring } from "../events/festival.js";
 import { running } from "../events/frame.js";
 import { pretend } from "../events/land.js";
 import { settle, tend, thaw } from "../events/seasons.js";
 import { raining, realWeather, setSnowfall, snowfall } from "../events/weather.js";
-import { jump, listen } from "./ereignisse_himmel.js";
+import { jump, listen, tap } from "./ereignisse_himmel.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -85,12 +85,11 @@ probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
   // die Leckerei am Mast
   me.getComponent("minecraft:inventory").container.addItem(new ItemStack("kingdomsatwar:bronze_coin", 10));
   answers(me, [0]);
-  await act("interactEntity", here("pole")[0].id);
+  const pole = here("pole")[0];
+  me.teleport({ x: pole.location.x + 1.5, y: pole.location.y, z: pole.location.z });
+  await wait(3);
+  await tap(act, pole);
   await wait(4);
-  if (total(me) === 10) {
-    answers(me, [0]);
-    await openTreat(me, "may");
-  }
   equal([total(me), count(me, "kingdomsatwar:may_punch")], [4, 1], "Maibowle für sechs Bronze");
   await jump(35, 15000, wait, 30);
   firework(dimension, { x: at.x, y: at.y + 5, z: at.z }, [0xff5a4a, 0xffc640]);

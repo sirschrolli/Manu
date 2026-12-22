@@ -1,7 +1,6 @@
 // Stürme und wandernde Dünen, Vulkan und Asche, Waldbrand.
-import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack } from "@minecraft/server";
 import { fertilize, sprinkle } from "../events/ash.js";
-import { DAY } from "../events/clock.js";
 import { afterStorm, odds as dunes } from "../events/dunes.js";
 import { pretend } from "../events/land.js";
 import { lose, stormOf } from "../events/storms.js";

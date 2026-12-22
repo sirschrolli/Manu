@@ -5,7 +5,8 @@
 // Schneefall: Flocken um jeden Spieler, dazu Schnee und Eis, die nach und nach liegen bleiben. Für alle Ereignisse zählt er als Regen (weather.js).
 // Auch die Farbe des Laubs kann ein Addon zur Laufzeit nicht ändern – dafür fallen im Herbst rote, orange und goldene Blätter von den Bäumen, im
 // Frühling Blüten.
-import { BlockPermutation, BlockTypes, BlockVolume, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, world } from "@minecraft/server";
+import { LIGHTS } from "../data/events.js";
 import { emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
 import { playerBook } from "../core/store.js";
@@ -14,7 +15,7 @@ import { every, guard, job, later } from "../core/time.js";
 import { chance, rand, randInt } from "../core/vec.js";
 import { DAYS, dayInSeason, season, SEASON_COLOR, seasonOf, SEASONS } from "./calendar.js";
 import { DAY, day, time, wind } from "./clock.js";
-import { cropIds, growth, setGrowth } from "./crops.js";
+import { CROPS, growth, setGrowth } from "./crops.js";
 import { feat, memory, overworldPlayers, remember, titleAll } from "./frame.js";
 import { biomeAt, crown, FROSTY, idAt, isAir, isFirm, isLeaves, isLoaded, isWater, openness, openSky, overworld, seasonal, temperatureAt } from "./land.js";
 import { raining, realWeather, setSnowfall, snowfall } from "./weather.js";
@@ -33,8 +34,10 @@ const freezes = (biome, y, now) => temperature(biome, y, now) < FROSTY;
 
 // ------------------------------------------------------------------------------------------- Der Lauf des Jahres
 const seen = playerBook("kaw:seasons", () => ({ seen: [] }));
+/** Die Jahreszeit, jede Sekunde neu gerechnet – für alles, was öfter nachsieht. */
+let current = "spring";
 every(20, () => {
-  const now = season();
+  const now = (current = season());
   if (own().last !== now) {
     const first = !own().last;
     own().last = now;
@@ -90,7 +93,7 @@ every(20, () => {
   const snow = snowfall();
   if (!snow) {
     // Regen, der schon vor dem Winter begann
-    if (season() === "winter" && realWeather() !== "Clear") startSnow(randInt(6000, 12000), realWeather() === "Thunder");
+    if (current === "winter" && realWeather() !== "Clear") startSnow(randInt(6000, 12000), realWeather() === "Thunder");
     return;
   }
   snow.left -= 20;
@@ -121,12 +124,10 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => snowy.delete(playerId)
 const BARE = /_slab|stairs|_fence|_wall|farmland|grass_path|glass|door|chest|bed$|lantern|anvil|campfire|ice$|cactus|hopper|cauldron|composter|lectern|skull|head$|_pot|^kingdomsatwar:/;
 const OWN = new Set(["kingdomsatwar:frozen_soil", "kingdomsatwar:rime_stone", "kingdomsatwar:burnt_soil", "kingdomsatwar:peat"]);
 /** Brennt hier in der Nähe ein Licht, an dem Schnee schmilzt? (Am Tag verrät das Spiel das Licht der Fackeln nicht, darum nach den Blöcken.) */
-const WARM = /torch$|lantern$|campfire$|glowstone|shroomlight|^minecraft:lit_|lava$|:fire$|soul_fire$|beacon$|end_rod$|froglight$|:magma$|jack_o|brazier|_lamp$/;
-let lights;
+const warmth = { includeTypes: LIGHTS };
 function warm(dimension, { x, y, z }) {
-  lights ??= BlockTypes.getAll().map(type => type.id).filter(id => WARM.test(id));
   try {
-    return dimension.containsBlock(new BlockVolume({ x: x - 3, y: y - 2, z: z - 3 }, { x: x + 3, y: y + 3, z: z + 3 }), { includeTypes: lights }, true);
+    return dimension.containsBlock(new BlockVolume({ x: x - 3, y: y - 2, z: z - 3 }, { x: x + 3, y: y + 3, z: z + 3 }), warmth, true);
   } catch {
     return true;
   }
@@ -165,31 +166,38 @@ export function thaw(dimension, x, z, { now = season(), biome } = {}) {
   }
   return snow ? "snow" : "ice";
 }
-const around = (player, reach) => [Math.floor(player.location.x) + randInt(-reach, reach), Math.floor(player.location.z) + randInt(-reach, reach)];
-every(2, () => {
-  const now = season(), winter = now === "winter", fall = raining();
-  if (!winter && !(fall && now === "autumn")) return;
+/** Sieht rings um jeden Spieler an ein paar zufälligen Stellen nach (`reaches`: je Stelle, wie weit weg); sagt, ob es irgendwo etwas zu tun gab. */
+function sprinkle(reaches, work) {
   const dimension = overworld();
+  let found = false;
   for (const player of overworldPlayers()) {
-    // nah beim Spieler etwas dichter: Dort sieht man es liegen bleiben
-    for (const reach of [72, 72, 72, 20]) {
-      const [x, z] = around(player, reach);
-      if (isLoaded(dimension, x, z)) settle(dimension, x, z, { fall, now });
+    const at = player.location;
+    for (const reach of reaches) {
+      const x = Math.floor(at.x) + randInt(-reach, reach), z = Math.floor(at.z) + randInt(-reach, reach);
+      if (isLoaded(dimension, x, z) && work(dimension, x, z)) found = true;
     }
   }
-}, "Schnee und Eis");
-every(10, () => {
-  const now = season();
-  if (now === "winter") return;
-  const dimension = overworld();
-  for (const player of overworldPlayers()) {
-    if (player.getGameMode() === "Spectator") continue;
-    for (let i = 0; i < 8; i++) {
-      const [x, z] = around(player, 80);
-      if (isLoaded(dimension, x, z)) thaw(dimension, x, z, { now });
-    }
-  }
-}, "Tauwetter");
+  return found;
+}
+/** Arbeitet mit vollem Eifer, solange es etwas zu tun gibt; nach `patience` vergeblichen Malen kommt nur noch jedes `rest`-te dran. */
+function eager(patience, rest, work) {
+  let idle = 0, turn = 0;
+  return () => {
+    if (idle >= patience && ++turn % rest) return;
+    const worked = work();
+    if (worked !== undefined) idle = worked ? 0 : idle + 1;
+  };
+}
+// Nah beim Spieler etwas dichter: Dort sieht man es liegen bleiben
+every(4, eager(50, 6, () => {
+  const now = current, fall = raining();
+  if (now !== "winter" && !(fall && now === "autumn")) return undefined;
+  return sprinkle([64, 64, 24], (dimension, x, z) => settle(dimension, x, z, { fall, now }));
+}), "Schnee und Eis");
+every(10, eager(8, 10, () => {
+  const now = current;
+  return now === "winter" ? undefined : sprinkle([72, 72, 72, 72, 72, 32, 32, 32], (dimension, x, z) => thaw(dimension, x, z, { now }));
+}), "Tauwetter");
 
 // ------------------------------------------------------------------------------------------- Die Felder
 /** Reife beim letzten Nachsehen: „x,y,z“ -> Stufe */
@@ -223,14 +231,14 @@ export function* tend(dimension, places, now) {
 }
 function cropsIn(dimension, from, to) {
   try {
-    const found = dimension.getBlocks(new BlockVolume(from, to), { includeTypes: cropIds() }, true);
+    const found = dimension.getBlocks(new BlockVolume(from, to), { includeTypes: CROPS }, true);
     return [...found.getBlockLocationIterator()].map(at => dimension.getBlock(at)).filter(Boolean);
   } catch {
     return [];
   }
 }
 every(600, () => {
-  const now = season();
+  const now = current;
   if (now === "winter" || now === "spring") job(tend(overworld(), overworldPlayers().map(player => player.location), now), "Felder");
   else ripeness.clear();
 }, "Felder");
@@ -239,24 +247,24 @@ every(600, () => {
 /** Herbstlaub: je Landschaft rot, orange oder golden; Birken immer golden. */
 const AUTUMN = [0xd8401e, 0xeb7f1f, 0xe5b12a], BIRCH = 0xf0c030;
 const hue = biome => [...biome].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) | 0, 7);
-every(8, () => {
-  const now = season(), turn = dayInSeason(day());
-  if (now === "summer" || (now === "winter" && turn > 2) || raining()) return;
+every(12, () => {
+  const now = current;
+  if (now === "summer" || (now === "winter" && dayInSeason(day()) > 2) || raining()) return;
   const dimension = overworld();
   for (const player of overworldPlayers()) {
     if (openness(player) < 0.3) continue;
-    const look = player.getViewDirection();
-    for (let i = 0; i < 3; i++) {
-      const x = Math.floor(player.location.x + look.x * 7 + rand(-9, 9)), z = Math.floor(player.location.z + look.z * 7 + rand(-9, 9));
-      const top = crown(dimension, x, z);
+    const look = player.getViewDirection(), at = player.location;
+    for (let i = 0; i < 2; i++) {
+      const x = Math.floor(at.x + look.x * 7 + rand(-9, 9)), z = Math.floor(at.z + look.z * 7 + rand(-9, 9));
+      const top = crown(dimension, x, z, at.y + 40);
       if (!top || !isLeaves(top.typeId) || /spruce|jungle|mangrove|_cherry|cherry_/.test(top.typeId) || !seasonal(biomeAt(dimension, top.location))) continue;
       // unter die Krone
       let y = top.y;
       while (y > top.y - 6 && isLeaves(idAt(dimension, { x, y: y - 1, z }))) y--;
       if (now === "spring") {
-        if (chance(0.35)) particle(player, "cherry_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) });
+        if (chance(0.6)) particle(player, "cherry_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) });
       } else particle(player, "tinted_leaves", { x: x + rand(0, 1), y: y - 0.1, z: z + rand(0, 1) },
-        { count: now === "autumn" ? 2 : 1, spread: 0.3, color: now === "winter" ? 0x8a6a48 : /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3] });
+        { count: now === "autumn" ? 4 : 2, spread: { x: 1.4, y: 0.2, z: 1.4 }, color: now === "winter" ? 0x8a6a48 : /birch/.test(top.typeId) ? BIRCH : AUTUMN[Math.abs(hue(biomeAt(dimension, top.location))) % 3] });
     }
   }
 }, "Laub");

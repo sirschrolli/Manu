@@ -3,7 +3,7 @@ import { world } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { marked } from "../core/screen.js";
 import { bloodMoonDay, clock, clockAhead, DAY, day, eclipseDay, time } from "../events/clock.js";
-import { bloodMoonKills, isBloodMoon, odds, TAG } from "../events/bloodmoon.js";
+import { bloodMoonKills, empower, isBloodMoon, odds, TAG } from "../events/bloodmoon.js";
 import { coverage, isEclipse } from "../events/eclipse.js";
 import { findSite, isSite, meteorNight, strike } from "../events/meteors.js";
 import { launch } from "../events/flight.js";
@@ -37,6 +37,11 @@ export const fresh = async (dimension, id, at, wait) => {
   }
   throw new Error(`${id} bleibt nicht`);
 };
+/** Er schaut das Wesen an und tippt es an (ohne hinzusehen, trifft ein simulierter Spieler es nicht). */
+export const tap = async (act, entity) => {
+  await act("lookAtEntity", entity.id);
+  await act("interactEntity", entity.id);
+};
 const life = entity => entity.getComponent("minecraft:health");
 
 probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -47,8 +52,16 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(d >= 8 && d % 8 === 0, `Blutmond an Tag ${d}`);
   await jump(d, 11150, wait);
   ok(!isBloodMoon(), "scheint schon am Nachmittag");
+  // (jeder Wiedergänger hat etwas mehr oder weniger Leben als der nächste: darum derselbe vorher und nachher)
   const plain = await fresh(dimension, "minecraft:zombie", { x: at.x + 6.5, y: at.y, z: at.z + 0.5 }, wait), usual = life(plain).effectiveMax;
+  empower(plain);
+  await wait(3);
+  const more = life(plain).effectiveMax;
+  ok(Math.abs(more - usual * 1.4) <= 2 && life(plain).currentValue === more, `40 % mehr Leben: ${usual} -> ${life(plain).currentValue}/${more}`);
   plain.remove();
+  // ihm selbst soll in dieser Nacht nichts zustoßen
+  const shield = on => (on ? me.addEffect("resistance", 6000, { amplifier: 4, showParticles: false }) : me.removeEffect("resistance"));
+  shield(true);
   await jump(d, 11210, wait);
   ok(!once("blood_moon:warn", d), "keine Warnung vor Sonnenuntergang");
   await jump(d, 12610, wait);
@@ -58,17 +71,19 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   // stärkere Monster
   const zombie = await fresh(dimension, "minecraft:zombie", { x: at.x + 6.5, y: at.y, z: at.z + 0.5 }, wait);
   ok(zombie.hasTag(TAG), "Monster ist nicht gestärkt");
-  ok(Math.abs(life(zombie).effectiveMax / usual - 1.4) < 0.08 && life(zombie).currentValue === life(zombie).effectiveMax, `40 % mehr Leben: ${usual} -> ${life(zombie).currentValue}/${life(zombie).effectiveMax}`);
   const bite = async () => {
     life(me).resetToMaxValue();
     me.applyDamage(4, { cause: "entityAttack", damagingEntity: zombie });
     await wait(1);
     return life(me).effectiveMax - life(me).currentValue;
   };
+  shield(false);
   const strong = await bite();
   zombie.removeTag(TAG);
   await wait(12);
-  equal(strong / (await bite()), 1.25, "ein Viertel mehr Schaden");
+  const share = strong / (await bite());
+  ok(Math.abs(share - 1.25) < 0.01, `ein Viertel mehr Schaden: ${share}`);
+  shield(true);
   zombie.addTag(TAG);
   // Nachschub im Dunkeln, nicht unter der Fackel
   await jump(d, 15000, wait, 5);

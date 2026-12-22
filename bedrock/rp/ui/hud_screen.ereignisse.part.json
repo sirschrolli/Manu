@@ -1,3 +1,3 @@
 {
-  "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"kaw_schleier@kaw_ereignisse.schleier": {}}]}]}
+  "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"kaw_schleier@kaw_ereignisse.schleier": {}}, {"kaw_tarotkarte@kaw_ereignisse.karte": {}}]}]}
 }

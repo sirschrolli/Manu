@@ -33,5 +33,19 @@
         "kingdomsatwar:coffin": {}
       }
     }
+  },
+  "crystal_ball": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:crystal_ball": {},
+        "minecraft:tick": {
+          "interval_range": [
+            24,
+            48
+          ],
+          "looping": true
+        }
+      }
+    }
   }
 }

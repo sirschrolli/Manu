@@ -290,5 +290,197 @@
         }
       }
     }
+  },
+  "villager": {
+    "minecraft:entity": {
+      "description": {
+        "properties": {
+          "kingdomsatwar:vampire": {
+            "type": "int",
+            "range": [
+              0,
+              1
+            ],
+            "default": 0,
+            "client_sync": true
+          }
+        }
+      }
+    }
+  },
+  "village_ghost": {
+    "minecraft:entity": {
+      "description": {
+        "properties": {
+          "kingdomsatwar:look": {
+            "type": "int",
+            "range": [
+              0,
+              4
+            ],
+            "default": 0,
+            "client_sync": true
+          },
+          "kingdomsatwar:shown": {
+            "type": "int",
+            "range": [
+              0,
+              1
+            ],
+            "default": 0,
+            "client_sync": true
+          },
+          "kingdomsatwar:farewell": {
+            "type": "int",
+            "range": [
+              0,
+              1
+            ],
+            "default": 0,
+            "client_sync": true
+          }
+        }
+      },
+      "components": {
+        "minecraft:type_family": {
+          "family": [
+            "kaw",
+            "village_ghost",
+            "kaw_spirit",
+            "inanimate"
+          ]
+        },
+        "minecraft:physics": {
+          "has_gravity": false,
+          "has_collision": false
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "all",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:collision_box": {
+          "width": 0.6,
+          "height": 1.95
+        },
+        "minecraft:pushable_by_entity": null,
+        "minecraft:pushable_by_block": null,
+        "minecraft:leashable": null,
+        "minecraft:navigation.walk": null,
+        "minecraft:movement.basic": null,
+        "minecraft:jump.static": null,
+        "minecraft:ambient_sound_interval": null,
+        "minecraft:loot": null,
+        "minecraft:nameable": {
+          "always_show": true,
+          "allow_name_tag_renaming": false
+        }
+      },
+      "component_groups": {
+        "kaw:nacht": {
+          "minecraft:interact": {
+            "interactions": [
+              {
+                "on_interact": {
+                  "filters": {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  }
+                },
+                "interact_text": "action.kaw.talk"
+              }
+            ]
+          }
+        },
+        "kaw:tag": {
+          "minecraft:custom_hit_test": {
+            "hitboxes": [
+              {
+                "pivot": [
+                  0,
+                  -100,
+                  0
+                ],
+                "width": 0,
+                "height": 0
+              }
+            ]
+          }
+        }
+      },
+      "events": {
+        "minecraft:entity_spawned": {
+          "add": {
+            "component_groups": [
+              "kaw:tag"
+            ]
+          }
+        },
+        "kaw:nacht": {
+          "remove": {
+            "component_groups": [
+              "kaw:tag"
+            ]
+          },
+          "add": {
+            "component_groups": [
+              "kaw:nacht"
+            ]
+          }
+        },
+        "kaw:tag": {
+          "remove": {
+            "component_groups": [
+              "kaw:nacht"
+            ]
+          },
+          "add": {
+            "component_groups": [
+              "kaw:tag"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "fortune_teller": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "all",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:pushable_by_entity": null,
+        "minecraft:pushable_by_block": null,
+        "minecraft:leashable": null,
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.0625,
+          "controlled_value": 1.0625,
+          "jump_prevented_value": 1.0625
+        },
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                }
+              },
+              "interact_text": "action.kaw.tarot"
+            }
+          ]
+        }
+      }
+    }
   }
 }

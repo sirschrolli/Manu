@@ -28,6 +28,14 @@ hud.kingdomsatwar.vampire.*
 gui.kingdomsatwar.blood_path.*
 block.kingdomsatwar.coffin.*
 entity.kingdomsatwar.vampire.*
+message.kingdomsatwar.villager.vampire
+message.kingdomsatwar.villager.human
+message.kingdomsatwar.villager.alarm_vampire
+message.kingdomsatwar.villager.alarm_human
+message.kingdomsatwar.herald.vampire
+message.kingdomsatwar.merchant.vampire
+message.kingdomsatwar.priest.vampire
+message.kingdomsatwar.dungeon_trader.vampire
 ghost.kingdomsatwar.*
 entity.kingdomsatwar.village_ghost.*
 entity.kingdomsatwar.fortune_teller.*
@@ -40,3 +48,8 @@ bounty.kingdomsatwar.direction
 miniboss.kingdomsatwar.*
 bounty.kingdomsatwar.compass.*
 death.attack.kingdomsatwar.sunlight
+item.kingdomsatwar.expedition_note.leg.*
+item.kingdomsatwar.map.expedition.*
+book.kingdomsatwar.expedition.*
+book.kingdomsatwar.tarot.*
+sign.kingdomsatwar.expedition.*

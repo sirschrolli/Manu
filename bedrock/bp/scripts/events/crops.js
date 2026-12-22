@@ -1,12 +1,11 @@
 // Feldfrüchte: wie weit sie sind, sie wachsen lassen oder aufhalten (Jahreszeiten, Asche, Dünger).
-import { BlockTypes } from "@minecraft/server";
 
-/** Zustand, in dem Minecraft die Reife zählt, und ihr höchster Wert. */
-const VANILLA = { wheat: 7, carrots: 7, potatoes: 7, beetroot: 7, melon_stem: 7, pumpkin_stem: 7, torchflower_crop: 7 };
-export const isCrop = id => (id.startsWith("minecraft:") ? id.slice(10) in VANILLA : /^kingdomsatwar:.*_crop$/.test(id));
-let kinds;
-/** Kennungen aller Feldfrüchte (für die Suche nach ihnen). */
-export const cropIds = () => (kinds ??= BlockTypes.getAll().map(type => type.id).filter(isCrop));
+const names = (space, list) => list.split(" ").map(name => `${space}:${name}`);
+/** Kennungen aller Feldfrüchte: Sie reifen in acht Stufen (0–7), bei Minecraft und bei uns. */
+export const CROPS = [...names("minecraft", "wheat carrots potatoes beetroot melon_stem pumpkin_stem torchflower_crop"),
+  ...names("kingdomsatwar", "tomatoes cabbages onions barley hops grapes garlic_crop duskgrain shadow_tubers rice")];
+const all = new Set(CROPS);
+export const isCrop = id => all.has(id);
 
 const STATE = id => (id.startsWith("minecraft:") ? "growth" : "kaw:age");
 export const growth = block => (isCrop(block.typeId) ? block.permutation.getState(STATE(block.typeId)) : undefined);

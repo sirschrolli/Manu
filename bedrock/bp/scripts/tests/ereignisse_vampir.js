@@ -1,8 +1,9 @@
 // Der Vampir-Modus: Verwandlung, Blut, Sonne, Blutpfad, Fledermaus, Sarg, der Vampir selbst.
 import { ItemStack, world } from "@minecraft/server";
-import { ask, emit } from "../core/bus.js";
+import { ask, emit, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { count, total as coins } from "../core/coins.js";
+import { kind } from "../core/kinds.js";
 import { stat } from "../core/stats.js";
 import { DAY } from "../events/clock.js";
 import { isBat, revert, transform } from "../events/vampire/bat.js";
@@ -11,8 +12,9 @@ import { lieDown, occupiedBy, partsOf, resting } from "../events/vampire/coffin.
 import { behind, lay, shadowStep, VAMPIRE, wake } from "../events/vampire/mob.js";
 import { canLearn, learn, openPath } from "../events/vampire/path.js";
 import { bloodOf, isVampire, levelFor, of, phase, setVampireMode, total, vampireMode } from "../events/vampire/state.js";
-import { openTrade, wandererOffers } from "../events/vampire/trade.js";
-import { listen } from "./ereignisse_himmel.js";
+import { wandererOffers } from "../events/vampire/trade.js";
+import { GUARD, refusal } from "../events/vampire/villages.js";
+import { listen, tap } from "./ereignisse_himmel.js";
 import { answers, probe } from "./lib/probe.js";
 
 const life = entity => entity.getComponent("minecraft:health");
@@ -172,7 +174,7 @@ probe("Vampir: Gestalt", async ({ ok, equal, player, dimension, at, wait }) => {
 }, { seconds: 45 });
 
 probe("Vampir: Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player();
+  const { me, act } = await player();
   const before = world.getAbsoluteTime();
   await clock(18000, wait);
   const vampire = dimension.spawnEntity(VAMPIRE, { x: at.x + 9.5, y: at.y, z: at.z + 0.5 });
@@ -197,9 +199,71 @@ probe("Vampir: Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(wandererOffers(3)[0], { item: "kingdomsatwar:blood_vial", amount: 1, price: 32 }, "Angebot");
   me.getComponent("minecraft:inventory").container.addItem(new ItemStack("kingdomsatwar:silver_coin", 4));
   answers(me, [0]);
-  await openTrade(me, vampire, "Vlad");
+  vampire.teleport({ x: at.x + 2.5, y: at.y, z: at.z + 0.5 });
+  await wait(2);
+  await tap(act, vampire);
+  await wait(5);
   equal([count(me, "kingdomsatwar:blood_vial"), coins(me)], [1, 4], "Blutphiole gekauft");
   vampire.remove();
   cure(me);
   world.setAbsoluteTime(before);
 }, { seconds: 25 });
+
+const talks = [];
+kind("kingdomsatwar:priest", { interact: () => talks.push("spricht") });
+probe("Vampir: Dörfer", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player();
+  const before = world.getAbsoluteTime(), mode = vampireMode(), alarms = [];
+  on("village_alarm", alarm => alarms.push(alarm.vampires ? "Vampirdorf" : "Dorf"));
+  setVampireMode(true);
+  await clock(18000, wait);
+  me.addEffect("resistance", 1200, { amplifier: 3 });
+  // aufgestellt wie von den Bauwerken
+  const folk = (id, dx, dz, village, occasion) => {
+    const entity = dimension.spawnEntity(id, { x: at.x + dx + 0.5, y: at.y, z: at.z + dz + 0.5 });
+    emit("person_placed", { entity, place: { kind: village, dimension }, occasion, details: {} });
+    return entity;
+  };
+  const baker = folk("kingdomsatwar:villager", 5, 0, "village_timber", "beruf:baker"), guardian = folk("kingdomsatwar:swordsman", 9, 4, "village_timber", "wache");
+  await wait(30);
+  equal([alarms, guardian.hasTag(GUARD), baker.hasTag("kaw_vampire"), refusal(baker, me)], [[], true, false, undefined], "ein Mensch im Dorf");
+  const priest = dimension.spawnEntity("kingdomsatwar:priest", { x: at.x + 2.5, y: at.y, z: at.z + 0.5 });
+  await wait(3);
+  await tap(act, priest);
+  await wait(3);
+  equal(talks, ["spricht"], "der Priester spricht mit ihm");
+  turn(me);
+  life(me).resetToMaxValue();
+  for (let i = 0; i < 12 && !alarms.length; i++) await wait(5);
+  equal([alarms[0], refusal(baker, me)], ["Dorf", "message.kingdomsatwar.villager.vampire"], "ein Vampir im Dorf");
+  ok(life(guardian).currentValue > life(guardian).effectiveMax - 0.1, `der Stups tut der Wache weh: ${life(guardian).currentValue}`);
+  await tap(act, priest);
+  await wait(3);
+  equal([talks, refusal(priest, me)], [["spricht"], "message.kingdomsatwar.priest.vampire"], "mit einem Vampir spricht er nicht");
+  priest.remove();
+  const hurtBy = async who => {
+    life(me).resetToMaxValue();
+    const full = life(me).currentValue;
+    for (let i = 0; i < 24 && life(me).currentValue >= full; i++) await wait(5);
+    return ok(life(me).currentValue < full, `${who} greift nicht an`);
+  };
+  await hurtBy("die Wache");
+  guardian.remove();
+  baker.remove();
+  // der Eisengolem des Dorfs
+  const farmer = folk("kingdomsatwar:villager", 5, 0, "village_clay", "beruf:farmer"), golem = dimension.spawnEntity("minecraft:iron_golem", { x: at.x - 7.5, y: at.y, z: at.z + 0.5 });
+  await wait(30);
+  await hurtBy("der Eisengolem");
+  golem.remove();
+  farmer.remove();
+  // im Vampirdorf ist es umgekehrt
+  alarms.length = 0;
+  const count = folk("kingdomsatwar:villager", 4, 0, "village_vampire", "beruf:mason");
+  await wait(30);
+  equal([alarms, count.hasTag("kaw_vampire"), count.getProperty("kingdomsatwar:vampire"), refusal(count, me)], [[], true, 1, undefined], "ein Vampir im Vampirdorf");
+  cure(me);
+  for (let i = 0; i < 12 && !alarms.length; i++) await wait(5);
+  equal([alarms[0], refusal(count, me)], ["Vampirdorf", "message.kingdomsatwar.villager.human"], "ein Mensch im Vampirdorf");
+  setVampireMode(mode);
+  world.setAbsoluteTime(before);
+}, { seconds: 45 });

@@ -36,7 +36,9 @@ function* findDunes(dimension, found) {
     const top = surface(dimension, x + 8, z + 8)?.y;
     if (top === undefined || !sandy(biomeAt(dimension, { x: x + 8, y: top, z: z + 8 }))) continue;
     const list = dimension.getBlocks(new BlockVolume({ x, y: top - 16, z }, { x: x + 15, y: top + 14, z: z + 15 }), { includeTypes: [DRIFT] }, true);
+    let n = 0;
     for (const at of list.getBlockLocationIterator()) {
+      if (++n % 60 === 0) yield;
       let dune = found.find(d => Math.abs(d.x / d.n - at.x) < 20 && Math.abs(d.z / d.n - at.z) < 20);
       if (!dune) found.push((dune = { x: 0, z: 0, n: 0, y: at.y, blocks: [] }));
       dune.x += at.x;

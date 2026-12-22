@@ -15,13 +15,13 @@
 //   once("eclipse:warn", tag)        wahr genau beim ersten Mal an diesem Tag
 //
 // Auf dem Bus: emit("blood_moon", { phase: "start" | "end", resumed, …Angaben }).
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { everyoneIn } from "../core/everyone.js";
 import { book } from "../core/store.js";
 import { join, tell, title } from "../core/text.js";
 import { every, guard } from "../core/time.js";
-import { overworld } from "./land.js";
 
 const events = new Map();
 /** running: Name -> Angaben; memory: Name -> …; told: Schlüssel -> Tag */
@@ -103,7 +103,16 @@ every(10, () => {
   }
 }, "Ereignisse: Spieler");
 
-export const overworldPlayers = () => overworld().getPlayers();
+let asked = -1, above = [];
+/** Alle Spieler der Oberwelt; gefragt wird nur einmal je Tick (die Liste gehört allen, nicht verändern). */
+export function overworldPlayers() {
+  const now = system.currentTick;
+  if (now !== asked) {
+    asked = now;
+    above = everyoneIn("minecraft:overworld");
+  }
+  return above;
+}
 /** Spieler, die mitspielen (nicht im Kreativ- oder Zuschauermodus) und leben. */
 export const fighters = () => overworldPlayers().filter(fighter);
 export const fighter = player => {

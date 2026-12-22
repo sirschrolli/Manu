@@ -1,7 +1,7 @@
 // Die Zeile des Vampirs über der Schnellleiste: Blut, was gerade gilt (Sonne, Tag, Nacht), der Blutpfad – als Fledermaus, wie lange ihn das Blut noch trägt.
-import { world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
+import { everyone } from "../../core/everyone.js";
 import { t } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { batTicks, isBat } from "./bat.js";
@@ -24,7 +24,7 @@ export function remaining(player, now = gameTime()) {
 }
 const shown = new Set();
 every(20, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (!isVampire(player)) {
       if (shown.delete(player.id)) emit("hud_line", { player, source: "vampir" });
       continue;
