@@ -25,7 +25,7 @@ for _ in range(180):
         k = json.loads(ruf("/v2/capabilities")[0]); break
     except Exception as e:  # noqa: BLE001
         if srv.poll() is not None:
-            print(open(aus.parent / f"server_{name}.log").read()[-3000:]); sys.exit("Server beendet")
+            print(open(aus.parent / f"server_{name}.log").read()[-3000:]); sys.exit(f"Server beendet mit {srv.returncode}")
         time.sleep(2)
 print({a: k.get(a) for a in ("decoders", "speaker_modes", "steer_release", "start_token", "pause_tokens")}, flush=True)
 stimmen = json.loads(ruf("/v2/speakers")[0])["speakers"]

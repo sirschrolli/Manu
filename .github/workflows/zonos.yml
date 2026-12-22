@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: zonos
+  group: zonos-2
   cancel-in-progress: true
 env:
   HF_HUB_DISABLE_PROGRESS_BARS: '1'
@@ -26,7 +26,7 @@ jobs:
         run: echo "ids=$(python3 -c 'import json;print(json.dumps([v["id"] for v in json.load(open("labor/wolfgang.json"))["varianten"]]))')" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v5
         id: fertig
-        with: { path: zonos, key: zonos-server-1 }
+        with: { path: zonos, key: zonos-server-2 }
       - name: Server bauen, Netze laden
         if: steps.fertig.outputs.cache-hit != 'true'
         run: |
@@ -34,7 +34,8 @@ jobs:
           GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/Zyphra/ZONOS3-Mini /tmp/z; cd /tmp/z; git log --oneline -1
           git submodule update --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm 2>&1 | tail -2
           cd servers/ggml; cargo --version; cmake --version | head -1
-          cmake -B build -DCMAKE_BUILD_TYPE=Release 2>&1 | tail -5
+          # nicht auf den Prozessor dieses einen Rechners zuschneiden: Die anderen haben andere (sonst: „illegal instruction“)
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_SSE42=ON -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON 2>&1 | tail -5
           cmake --build build -j4 2>&1 | tail -5
           ls -la build | head -40
           pip install -q huggingface_hub hf_xet 2>&1 | tail -1 || pip install -q --break-system-packages huggingface_hub hf_xet
@@ -62,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache/restore@v5
-        with: { path: zonos, key: zonos-server-1, fail-on-cache-miss: true }
+        with: { path: zonos, key: zonos-server-2, fail-on-cache-miss: true }
       - name: Sprechen (${{ matrix.v }})
         env:
           ZONOS_BIN: ${{ github.workspace }}/zonos/zonos3-server
