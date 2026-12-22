@@ -1,4 +1,5 @@
 // Probe des Schaukastens (nur mit --schau --proben): jede Seite einmal aufschlagen.
+import { ask } from "../core/bus.js";
 import { openHub } from "../core/hub.js";
 import { answers, probe } from "../tests/lib/probe.js";
 import { groups } from "./index.js";
@@ -30,4 +31,10 @@ probe("Schaukasten", async ({ ok, player, dimension, at, wait }) => {
   answers(me, ["Schaukasten", "Waffen", 1]);
   await openHub(me);
   ok(me.getComponent("minecraft:inventory").container.getItem(3), "Waffen in der Leiste");
+  for (const [row, page] of [["Umhang", 0], ["Umhang", 1], ["Umhang", 3], ["Umhang", 4], ["Umhang", 5], ["Teilchen"], ["Heldenleiste"], ["Tag oder Nacht"], ["Tag oder Nacht"]]) {
+    answers(me, ["Schaukasten", row, page].filter(x => x !== undefined));
+    await openHub(me);
+    await wait(10);
+  }
+  ok(ask("hero_level", { player: me }, 0) > 0, `Heldenstufe ${ask("hero_level", { player: me }, 0)}`);
 }, { seconds: 120 });

@@ -8,6 +8,8 @@ import { entityName, itemName, tell } from "../core/text.js";
 import { CLIPS, LOOKS, POSES } from "../data/looks.js";
 import { KINDS } from "../data/kinds.js";
 import { job } from "../core/time.js";
+import { emit } from "../core/bus.js";
+import { particle } from "../core/fx.js";
 
 const TAG = "kaw_schau";
 const VANILLA = ["zombie", "zombie_villager_v2", "husk", "drowned", "skeleton", "stray", "bogged", "wither_skeleton", "creeper", "spider", "cave_spider", "witch", "enderman", "slime", "magma_cube", "blaze", "ghast",
@@ -132,6 +134,44 @@ function hands(player) {
   }, () => open(player));
 }
 
+/** Kleidung am Leib: ein eigenes Teil in einem Platz, den das Spiel sonst nicht zeigt – ob es zu sehen ist, weiß nur ein echtes Gerät. */
+function clothes(player) {
+  const put = data => () => {
+    player.runCommand(`replaceitem entity @s slot.armor.body 0 kingdomsatwar:outfit 1 ${data}`);
+    tell(player, "§7Schau dich jetzt von hinten an (Ansicht wechseln).");
+  };
+  const wings = data => () => {
+    player.getComponent("minecraft:equippable").setEquipment("Chest", new ItemStack("minecraft:elytra"));
+    put(data)();
+    tell(player, "§7Flieg hoch, lass dich fallen und spring in der Luft: So gleitest du.");
+  };
+  return list(player, {
+    title: "Umhang, Rucksack, Schwingen", entries: [
+      { text: "Kapuze, Wappenrock und Umhang", run: put(343) }, { text: "Rucksack", run: put(7452) }, { text: "Großer Rucksack", run: put(14904) },
+      { text: "Feenschwingen (gleiten)", run: wings(5832) }, { text: "Schwingen des Schöpfers (gleiten)", run: wings(7128) },
+      { text: "Alles ablegen", run: () => {
+        const worn = player.getComponent("minecraft:equippable");
+        for (const slot of ["Head", "Chest", "Legs", "Feet", "Offhand"]) worn.setEquipment(slot);
+        player.runCommand("replaceitem entity @s slot.armor.body 0 air");
+      } },
+      { text: "Zurück", run: () => open(player) },
+    ],
+  });
+}
+
+function effects(player) {
+  const at = front(player, 4);
+  at.y += 1.2;
+  const names = ["boss_flame", "boss_frost", "boss_spark", "boss_spore", "boss_shadow", "boss_water", "fae_spark", "divine_spark", "divine_feather", "necro_flame", "confetti", "glitch_pixel", "sea_glow", "totem_of_undying", "end_rod", "soul"];
+  tell(player, "§7Schau nach vorn: sechzehn Arten nacheinander.");
+  job((function* () {
+    for (const name of names) {
+      particle(player.dimension, name, at, { count: 20, spread: 0.5, speed: 0.03 });
+      for (let i = 0; i < 30; i++) yield;
+    }
+  })());
+}
+
 function open(player) {
   return list(player, {
     title: "Schaukasten", body: "Nur in dieser Probefassung. Am besten im Kreativmodus in einer flachen Welt.",
@@ -140,7 +180,11 @@ function open(player) {
       { text: "Bewegungen des nächsten Wesens", run: () => moves(player) },
       { text: "Blöcke auslegen", run: () => pages(player, "Blöcke", BlockTypes.getAll().map(type => type.id).filter(id => id.startsWith("kingdomsatwar:")).sort(), 100, ids => blocks(player, ids), () => open(player)) },
       { text: "Rüstung anlegen", run: () => armor(player) },
+      { text: "Umhang, Rucksack, Schwingen", run: () => clothes(player) },
       { text: "Waffen in die Hand", run: () => hands(player) },
+      { text: "Teilchen ansehen", run: () => effects(player) },
+      { text: "Heldenleiste: Erfahrung bekommen", run: () => void emit("hero_xp", { player, amount: 4000, reason: "schau" }) },
+      { text: "Tag oder Nacht (zum Leuchten)", run: () => void player.dimension.runCommand(world.getTimeOfDay() < 12000 ? "time set midnight" : "time set noon") },
       { text: "Alle Wesen wegräumen", run: () => clear(player) },
     ],
   });
