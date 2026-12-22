@@ -53,9 +53,16 @@ def regler(z: dict, staerke: float) -> dict:
     return {a: round(min(max(b, GRENZE.get(a, (-9, 9))[0]), GRENZE.get(a, (-9, 9))[1]), 2) for a, b in summe.items() if abs(b) > 0.04}
 
 
+AUF, ZU = "\ue000", "\ue001"          # dazwischen steht ein Wort in Lautschrift (docs/guide.md von ZONOS3: Pronunciation input)
+LAUTE = {s: {w: l for w, l in woerter.items()} for s, woerter in A.get("aussprache", {}).items()}
+
+
 def text(z: dict, sprache: str) -> str:
-    """Was gesprochen wird: Aussprachehilfen und echte Pausen, wo der Satz innehält."""
+    """Was gesprochen wird: Lautschrift für Wörter, die das Netz sonst falsch ausspricht, und echte Pausen, wo der Satz innehält."""
     t = z.get(f"{sprache}_tts", z[sprache])
+    kennt = LAUTE.get(sprache, {})
+    if kennt:
+        t = re.sub(r"[^\W\d_]+", lambda m: AUF + kennt[m[0]] + ZU if m[0] in kennt else m[0], t)
     if A.get("pausen", True):
         t = re.sub(r"\s*…\s*", "… " + PAUSE[1] + " ", t)
         t = re.sub(r"\s+–\s+", " – " + PAUSE[0] + " ", t)
@@ -64,12 +71,12 @@ def text(z: dict, sprache: str) -> str:
 
 def sprechen(teil: int, teile: int, mod: Path, aus: Path) -> None:
     aus.mkdir(parents=True, exist_ok=True)
-    alle = [(z, s) for z in zeilen(mod) for s in A["sprachen"]]
+    alle = [(z, s) for z in zeilen(mod) for s in A["sprachen"] if not A.get("nur_aussprache") or AUF in text(z, s)]
     # lange und kurze Zeilen gerecht verteilen
     alle.sort(key=lambda p: -len(p[0][p[1]]))
     meine = [p for i, p in enumerate(alle) if (i % (2 * teile) if i % (2 * teile) < teile else 2 * teile - 1 - i % (2 * teile)) == teil]
     G = Path(os.environ["ZONOS_GGUF"])
-    backbone = next(p for p in (G / "backbone-f16.gguf", G / "backbone-ptq.gguf") if p.exists())
+    backbone = next(p for p in (G / "backbone-ptq-edit.gguf", G / "backbone-f16.gguf", G / "backbone-ptq.gguf") if p.exists())
     log = open("server.log", "w")
     srv = subprocess.Popen([os.environ["ZONOS_BIN"], str(backbone), "--tts-default-voices-dir", os.environ["ZONOS_STIMMEN"], "--port", "1919"],
                            stdout=log, stderr=subprocess.STDOUT)
@@ -86,6 +93,14 @@ def sprechen(teil: int, teile: int, mod: Path, aus: Path) -> None:
             if srv.poll() is not None:
                 sys.exit(f"Server beendet mit {srv.returncode}: " + open("server.log").read()[-2000:])
             time.sleep(2)
+    laute = (json.loads(ruf("/v2/capabilities")).get("phoneme_tokens") or {}).get("symbols", [])
+    print(backbone.name, "Lautschrift:", "".join(laute) or "keine", flush=True)
+    for s, woerter in LAUTE.items():
+        for w, l in list(woerter.items()):
+            fremd = {c for c in l if c not in laute}
+            if fremd:
+                woerter[w] = "".join(c for c in l if c in laute)
+                print("unbekannte Zeichen", fremd, "in", w, l, "->", woerter[w], flush=True)
     wer = {s.get("name", s["id"]): s["id"] for s in json.loads(ruf("/v2/speakers"))["speakers"]}
     kennung = {s: next(i for a, i in wer.items() if n.lower() in a.lower()) for s, n in A["stimme"].items()}
     print(len(meine), "Zeilen,", len(A["aufnahmen"]), "Aufnahmen je Zeile", flush=True)

@@ -1,8 +1,9 @@
 {
-  "lauf": 2,
-  "teile": 10,
-  "nur": "intro_.*",
-  "sprachen": ["de", "en"],
+  "lauf": 3,
+  "teile": 16,
+  "nur": ".*",
+  "nur_aussprache": true,
+  "sprachen": ["de"],
   "stimme": { "de": "default_ec650ef042ed1f14", "en": "default_3765f0d1140c05c0" },
   "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8, "condition_values": { "speaking_rate": 13.0 } },
   "regler": { "delivery.conversational": 2.0 },
@@ -11,16 +12,28 @@
     { "regie": 0.4 },
     { "regie": 0.4 },
     { "regie": 0.2 },
-    { "regie": 0.2 },
-    { "regie": 0.4, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.0 } } },
-    { "regie": 0.4, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.0 } } },
-    { "regie": 0.2, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.0 } } },
-    { "regie": 0.2, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.0 } } },
-    { "regie": 0.3, "werte": { "temperature": 0.6, "condition_values": { "speaking_rate": 12.0 } } },
-    { "regie": 0.3, "werte": { "temperature": 0.6, "condition_values": { "speaking_rate": 12.0 } } },
-    { "regie": 0.0, "werte": { "temperature": 0.6, "condition_values": { "speaking_rate": 11.5 } } },
-    { "regie": 0.0, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 11.5 } } }
+    { "regie": 0.2, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.5 } } },
+    { "regie": 0.3, "werte": { "temperature": 0.7, "condition_values": { "speaking_rate": 12.5 } } }
   ],
   "namen": ["Nyxar", "Pyrrhon", "Glaciara", "Voltarion", "Verdantis", "Terragon", "Thalassa", "Umbrer", "Umbran", "Schrolli", "Ignatius", "Isolde", "Fulgor", "Sylvana", "Gorvan", "Marena", "Karkinos", "Malleus", "Ignara", "Asteria", "Phasmor", "Sordin", "Ventor", "Quetzara", "Noctua", "Miss Mystik", "Anni", "Manuel", "Minotaurus", "Malachor", "Morvan", "Grumbold", "Gorrak", "Schattenwelt", "Weltenfresser", "Feenreich", "Urmeer", "Nether"],
+  "aussprache": {
+    "de": {
+      "König": "ˈkøːnɪç", "Könige": "ˈkøːnɪɡə", "Königin": "ˈkøːnɪɡɪn", "Königreich": "ˈkøːnɪkʁaɪç", "Königskrone": "ˈkøːnɪkskʁoːnə",
+      "Aschenkönig": "ˈaʃənˌkøːnɪç", "Dornenkönigin": "ˈdɔʁnənˌkøːnɪɡɪn", "Frostkönigin": "ˈfʁɔstˌkøːnɪɡɪn", "Gruftkönig": "ˈɡʁʊftˌkøːnɪç",
+      "Mottenkönigin": "ˈmɔtənˌkøːnɪɡɪn", "Spinnenkönigin": "ˈʃpɪnənˌkøːnɪɡɪn",
+      "Schöpfer": "ˈʃœpfɐ", "Schöpfers": "ˈʃœpfɐs", "Schöpferfunke": "ˈʃœpfɐˌfʊŋkə",
+      "Vögel": "ˈføːɡəl", "Hörner": "ˈhœʁnɐ", "Hörst": "høːɐst", "hörst": "høːɐst", "hört": "høːɐt", "Hör": "høːɐ", "hör": "høːɐ", "hören": "ˈhøːʁən", "Hören": "ˈhøːʁən",
+      "gehört": "ɡəˈhøːɐt", "gehören": "ɡəˈhøːʁən", "töten": "ˈtøːtən", "Töten": "ˈtøːtən", "erlöst": "ɛɐˈløːst",
+      "öffnet": "ˈœfnət", "öffnen": "ˈœfnən", "Öffne": "ˈœfnə", "öffne": "ˈœfnə", "öffnest": "ˈœfnəst", "gekrönten": "ɡəˈkʁøːntən",
+      "Dörfern": "ˈdœʁfɐn", "Völker": "ˈfœlkɐ", "Zwölf": "tsvœlf", "zwölf": "tsvœlf",
+      "wurde": "ˈvʊʁdə", "wurden": "ˈvʊʁdən", "Wurzeln": "ˈvʊʁtsəln", "Burg": "bʊʁk", "Sturm": "ʃtʊʁm", "Sturmbringer": "ˈʃtʊʁmˌbʁɪŋɐ",
+      "Urmeer": "ˈuːɐmeːɐ", "Durch": "dʊʁç", "durch": "dʊʁç", "hindurch": "hɪnˈdʊʁç",
+      "See": "zeː", "Lavasee": "ˈlaːvaˌzeː", "Ignatius": "ɪˈɡnaːtsiʊs", "Manuel": "ˈmaːnuɛl", "Isolde": "iˈzɔldə",
+      "Hundert": "ˈhʊndɐt", "hundert": "ˈhʊndɐt", "solchen": "ˈzɔlçən", "Mondsilber": "ˈmoːntˌzɪlbɐ",
+      "Siegel": "ˈziːɡəl", "Siegels": "ˈziːɡəls", "Schlüssel": "ˈʃlʏsəl", "Rissschlüssel": "ˈʁɪsˌʃlʏsəl",
+      "Gründe": "ˈɡʁʏndə", "gründe": "ˈɡʁʏndə", "Sechs": "zɛks", "sechs": "zɛks", "Also": "ˈalzo", "also": "ˈalzo",
+      "Myzelmutter": "myˈtseːlˌmʊtɐ", "Grumbold": "ˈɡʁʊmbɔlt", "Sordin": "zɔʁˈdiːn", "Pharao": "ˈfaːʁao", "Man": "man", "Arena": "aˈʁeːna"
+    }
+  },
   "zeilen": {}
 }

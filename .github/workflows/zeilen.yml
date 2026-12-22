@@ -46,6 +46,15 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/cache/restore@v5
         with: { path: zonos, key: zonos-server-2, fail-on-cache-miss: true }
+      - name: Netz mit Lautschrift holen
+        run: |
+          pip install -q huggingface_hub hf_xet 2>&1 | tail -1
+          python - <<'EOF'
+          from huggingface_hub import hf_hub_download
+          import shutil
+          shutil.move(hf_hub_download("Zyphra/ZONOS3-Mini", "gguf/backbone-ptq-edit.gguf", local_dir="/tmp/hf"), "zonos/gguf/backbone-ptq-edit.gguf")
+          EOF
+          ls -la zonos/gguf
       - name: Sprechen
         env:
           ZONOS_BIN: ${{ github.workspace }}/zonos/zonos3-server

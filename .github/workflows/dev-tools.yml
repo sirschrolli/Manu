@@ -1,0 +1,49 @@
+name: Hörprobe (vorübergehend)
+# Lässt zwei vortrainierte Netze (AST/AudioSet und CLAP) die Klänge in ci/klang abhören und legt das Ergebnis als JSON auf
+# den Branch ci/probe-output (tools/audio/hoerprobe.py im Hauptzweig). Nur zur Prüfung – nichts davon kommt in die Mod.
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+permissions:
+  contents: write
+concurrency:
+  group: hoerprobe
+  cancel-in-progress: true
+jobs:
+  hoeren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Zwischenspeicher (Pakete und Netze)
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/v
+            ~/.cache/huggingface
+          key: hoerprobe-v1
+      - name: Werkzeuge
+        run: |
+          set -o pipefail
+          if [ ! -x /tmp/v/bin/python ]; then
+            python -m venv /tmp/v
+            /tmp/v/bin/pip install -q --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
+            /tmp/v/bin/pip install -q --no-cache-dir "transformers==4.46.3" soundfile scipy numpy 2>&1 | tail -2
+          fi
+      - name: Vergleichsaufnahmen (nur zum Vergleich, sie landen nirgends im Repo)
+        run: if [ -f ci/klang/vergleich_an ]; then /tmp/v/bin/python ci/vergleich.py ci/vergleich.json ci/klang merkmale.json; fi
+      - name: Hören
+        env:
+          HF_HUB_DISABLE_PROGRESS_BARS: '1'
+        run: /tmp/v/bin/python ci/hoerprobe.py ci/klang ergebnis.json 2>&1 | grep -v "it/s\]" | tail -60
+      - name: Zurückgeben
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir out && cp ergebnis.json out/ && (cp merkmale.json out/ || true) && cd out
+          git init -q && git checkout -q -b ci/probe-output && git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "hoerprobe ${{ github.run_id }}"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/probe-output
