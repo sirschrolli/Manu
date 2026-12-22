@@ -24,9 +24,14 @@ export function hurt(target, amount, source, cause = EntityDamageCause.entityAtt
   }
 }
 
-export function heal(target, amount) {
+let stronger = () => 1;
+/** Wie viel stärker Heilung auf jemanden wirkt (core/attributes.js trägt sich hier ein). */
+export const healFactor = fn => void (stronger = fn);
+
+/** Heilt; `plain`: genau so viel, ohne Zuschläge für Heilung. */
+export function heal(target, amount, { plain = false } = {}) {
   const h = health(target);
-  if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amount));
+  if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + (plain ? amount : amount * stronger(target))));
 }
 
 /** Stößt `target` von `from` weg: waagerecht `strength`, nach oben `lift`. */

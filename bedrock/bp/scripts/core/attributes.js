@@ -1,0 +1,261 @@
+// Werte, die Bedrock für Spieler nicht kennt (in Java sind es Attribute). Wer sie gibt, meldet sie wie alle anderen über core/stats.js an:
+// `setStats(player, "zubehoer", { knockback: 0.3, reach: 1 })`. Positiv ist immer gut.
+//
+//   armor, toughness     Rüstung und Härte zum Getragenen dazu      armor_share  Anteil auf alle Rüstung zusammen (0.1 = +10 %)
+//   knockback            so viel weniger Rückstoß (0.3 = 30 %)      blast  dasselbe nur bei Explosionen      push  eigene Hiebe stoßen weiter
+//   reach                so viele Blöcke weiter trifft ein Hieb      build  so viele Blöcke weiter reicht die Hand (hebt Liegendes von dort auf)
+//   sweep                Anteil des Schadens, den ein Schwerthieb auch denen daneben tut      thorns  Anteil, den ein Angreifer zurückbekommt
+//   burn                 so viel kürzer brennt man                  safe_fall  so viele Blöcke tiefer fällt man ohne Schaden
+//   step                 so viel höher steigt der Fuß (ab 0.4 ganze Blöcke, ohne zu springen)      surefoot  Seelensand und Honig bremsen weniger
+//   efficiency           wie Effizienz an jedem Werkzeug             submerged  unter Wasser abbauen (0.8 = wie an Land)
+//   oxygen               so viel länger reicht der Atem (1 = doppelt so lang)      swim  schneller im Wasser (0.5 = halb so schnell wie an Land dazu)
+//   night_vision         Nachtsicht      magnet  Umkreis, aus dem Liegendes heranfliegt      heal  Heilung wirkt stärker
+//   natural_heal         Anteil auf die natürliche Erholung (−0.5 = halb so viel)
+//
+// Rüstung rechnet Bedrock seit 1.26 wie Java, samt Härte (gemessen); darum lässt sich genau ausrechnen, was mehr davon ausmacht.
+import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, system, world } from "@minecraft/server";
+import { ask } from "./bus.js";
+import { alive, healFactor } from "./combat.js";
+import { afterDamage, onDamage, quietly } from "./damage.js";
+import { addLuck } from "./effects.js";
+import { belongs } from "./owner.js";
+import { setStats, stat } from "./stats.js";
+import { every, guard, later } from "./time.js";
+import { clamp, norm, sub } from "./vec.js";
+
+const isPlayer = entity => entity?.typeId === "minecraft:player";
+const plays = player => alive(player) && player.getGameMode() !== GameMode.Spectator;
+
+/** Was sich diese Datei je Spieler merkt. */
+const states = new Map();
+const state = player => {
+  let found = states.get(player.id);
+  if (!found) states.set(player.id, (found = { hit: -1, fire: 0, breath: 0, sees: false, swims: false }));
+  return found;
+};
+world.afterEvents.playerLeave.subscribe(event => states.delete(event.playerId));
+
+// ------------------------------------------------------------------------------------------------ Rüstung und Härte
+/** Dagegen hilft Rüstung (wie in Java; Sturz, Zauber, Ertrinken, Hunger, Brennen am Leib nicht). */
+const ARMORED = new Set([Cause.entityAttack, Cause.projectile, Cause.entityExplosion, Cause.blockExplosion, Cause.contact, Cause.lava, Cause.fire, Cause.magma, Cause.campfire, Cause.soulCampfire,
+  Cause.thorns, Cause.lightning, Cause.anvil, Cause.fallingBlock, Cause.stalactite, Cause.ramAttack, Cause.maceSmash, Cause.fireworks]);
+
+/** Welcher Anteil von `damage` durch die Rüstung kommt. */
+export const through = (damage, armor, toughness) => 1 - Math.min(20, Math.max(armor / 5, armor - 4 * damage / (toughness + 8))) / 25;
+
+/** Wie viel es vor der Rüstung war, wenn `after` durchgekommen ist. */
+export function unarmored(after, armor, toughness) {
+  if (armor <= 0 || after <= 0) return after;
+  const free = 1 - armor / 25, k = 4 / (toughness + 8) / 25;
+  const damage = (Math.sqrt(free * free + 4 * k * after) - free) / (2 * k);
+  const points = armor - 25 * k * damage;
+  return points > 20 ? after / 0.2 : points < armor / 5 ? after / (1 - armor / 125) : damage;
+}
+
+/** Rüstung und Härte, wie sie wirklich zählen: { armor, toughness } mit allem, { worn, hard } nur vom Getragenen. Höchstens 30 und 20, wie in Java. */
+export function armorOf(player) {
+  const gear = player.getComponent("minecraft:equippable");
+  const worn = gear?.totalArmor ?? 0, hard = gear?.totalToughness ?? 0;
+  return { worn, hard, armor: clamp((worn + stat(player, "armor")) * (1 + stat(player, "armor_share")), 0, 30), toughness: clamp(hard + stat(player, "toughness"), 0, 20) };
+}
+
+onDamage("Rüstung dazu", 100, hit => {
+  if (!isPlayer(hit.target) || hit.amount <= 0 || !ARMORED.has(hit.cause)) return;
+  const own = armorOf(hit.target);
+  if (own.armor === own.worn && own.toughness === own.hard) return;
+  const full = unarmored(hit.amount, own.worn, own.hard);
+  hit.amount = full * through(full, own.armor, own.toughness);
+});
+
+onDamage("Sicherer Fall", 110, hit => {
+  if (hit.cause !== Cause.fall || !isPlayer(hit.target)) return;
+  hit.amount -= stat(hit.target, "safe_fall");
+  if (hit.amount <= 0.01) hit.cancel = true;
+});
+
+// ------------------------------------------------------------------------------------------------ Rückstoß, Dornen, Rundschlag
+const BLAST = new Set([Cause.entityExplosion, Cause.blockExplosion]);
+afterDamage("Standfest", ({ target, attacker, cause }) => {
+  if (!isPlayer(target)) return;
+  const blast = BLAST.has(cause);
+  const share = clamp(stat(target, "knockback") + (blast ? stat(target, "blast") : 0), 0, 1);
+  if (share <= 0 || !attacker && !blast) return;
+  const away = attacker && norm({ ...sub(target.location, attacker.location), y: 0 });
+  // Das Spiel stößt erst im übernächsten Tick; dann nehmen wir zurück, was zu viel ist
+  later(2, () => {
+    if (!alive(target)) return;
+    const v = target.getVelocity(), dir = away ?? norm({ x: v.x, y: 0, z: v.z });
+    const along = Math.max(0, v.x * dir.x + v.z * dir.z) * share;
+    target.applyImpulse({ x: -dir.x * along, y: v.y > 0 ? -v.y * share : 0, z: -dir.z * along });
+  }, "Standfest");
+});
+afterDamage("Stoß", ({ target, attacker, melee, quiet }) => {
+  if (quiet || !melee || !isPlayer(attacker)) return;
+  const more = stat(attacker, "push");
+  if (more <= 0) return;
+  const away = norm({ ...sub(target.location, attacker.location), y: 0 });
+  later(2, () => alive(target) && target.applyImpulse({ x: away.x * more * 0.5, y: 0.1 * more, z: away.z * more * 0.5 }), "Stoß");
+});
+afterDamage("Dornen", ({ target, attacker, melee, amount, quiet }) => {
+  if (quiet || !melee || !isPlayer(target) || attacker.id === target.id || !alive(attacker)) return;
+  const share = stat(target, "thorns");
+  if (share > 0) quietly(() => attacker.applyDamage(Math.max(1, amount * share), { cause: Cause.thorns, damagingEntity: target }));
+});
+
+/** Darf ein Rundschlag dieses Wesen treffen? Nie Spieler, nie die Eigenen, keine Rüstungsständer. */
+const near = (player, entity) => alive(entity) && !isPlayer(entity) && entity.getComponent("minecraft:health") && entity.typeId !== "minecraft:armor_stand" && !belongs(entity, player);
+afterDamage("Rundschlag", hit => {
+  const { attacker: player, target, melee, amount, quiet } = hit;
+  if (quiet || !melee || !isPlayer(player)) return;
+  const share = stat(player, "sweep");
+  if (share <= 0 || player.isSprinting || !player.isOnGround || !hit.weapon?.hasTag("minecraft:is_sword")) return;
+  const others = player.dimension.getEntities({ location: target.location, maxDistance: 1.8 }).filter(e => e.id !== target.id && near(player, e));
+  for (const other of others.slice(0, 6)) quietly(() => other.applyDamage(1 + share * amount, { cause: Cause.entityAttack, damagingEntity: player }));
+});
+
+// ------------------------------------------------------------------------------------------------ Reichweite
+/** Aus so vielen Blöcken trifft das Spiel selbst (im Kreativmodus weiter). */
+const REACH = 3;
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: player }) => {
+  if (isPlayer(player)) state(player).hit = system.currentTick;
+});
+world.afterEvents.playerSwingStart.subscribe(guard("Reichweite", ({ player, swingSource, heldItemStack }) => {
+  const more = stat(player, "reach");
+  if (more <= 0 || swingSource !== "Attack" || state(player).hit === system.currentTick || !plays(player)) return;
+  // Der Hieb ging ins Leere: Steht dort, wo er hinschaut, jemand gerade außer Reichweite?
+  const [found] = player.getEntitiesFromViewDirection({ maxDistance: REACH + more + 0.5 }).filter(({ entity }) => near(player, entity));
+  if (!found) return;
+  const damage = ask("weapon_damage", { player, stack: heldItemStack }, 1);
+  found.entity.applyDamage(damage, { cause: Cause.entityAttack, damagingEntity: player });
+}));
+
+// ------------------------------------------------------------------------------------------------ Heilung und Glück
+healFactor(target => (isPlayer(target) ? Math.max(0, 1 + stat(target, "heal")) : 1));
+world.beforeEvents.entityHeal.subscribe(guard("Heilung", event => {
+  const player = event.healedEntity;
+  if (!isPlayer(player)) return;
+  let factor = Math.max(0, 1 + stat(player, "heal"));
+  if (event.healSource.cause === EntityHealCause.SelfHeal) factor *= Math.max(0, 1 + stat(player, "natural_heal"));
+  if (factor !== 1) event.healing *= factor;
+}));
+addLuck(player => stat(player, "luck"));
+
+// ------------------------------------------------------------------------------------------------ Umgebung: Werkzeug, Wasser, Boden, Feuer, Licht
+const SPEEDS = [["golden", 12], ["netherite", 9], ["diamond", 8], ["iron", 6], ["copper", 5], ["stone", 4], ["wooden", 2]];
+const TOOLS = ["pickaxe", "axe", "shovel", "hoe"];
+/** Wie schnell dieses Werkzeug abbaut (0: kein Werkzeug). */
+export function toolSpeed(stack) {
+  if (!stack || !TOOLS.some(tool => stack.hasTag(`minecraft:is_${tool}`))) return 0;
+  return SPEEDS.find(([tier]) => stack.hasTag(`minecraft:${tier}_tier`))?.[1] ?? 6;
+}
+/** Boden, der bremst: welcher Anteil des Tempos bleibt. */
+const SLOW = { "minecraft:soul_sand": 0.4, "minecraft:honey_block": 0.4, "minecraft:powder_snow": 0.5, "minecraft:mud": 0.8 };
+const FLAMES = new Set(["minecraft:fire", "minecraft:soul_fire", "minecraft:lava", "minecraft:flowing_lava", "minecraft:campfire", "minecraft:soul_campfire"]);
+const wet = block => !!block && (block.typeId === "minecraft:water" || block.typeId === "minecraft:flowing_water" || block.isWaterlogged);
+const quiet = { showParticles: false };
+const LONG = 20 * 60 * 60 * 10;
+
+function mining(player, own) {
+  const hand = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+  const speed = toolSpeed(hand), base = stat(player, "mining") - (own.around?.mining ?? 0);
+  let factor = 1;
+  if (speed && stat(player, "efficiency") > 0) factor *= 1 + stat(player, "efficiency") / speed;
+  if (own.under && stat(player, "submerged") > 0) factor *= Math.min(1, 0.2 + stat(player, "submerged")) / 0.2;
+  // andere Themen (Talente) wissen, was gerade mit diesem Werkzeug schneller geht
+  const more = ask("tool_speed", { player, stack: hand }, 0);
+  return factor === 1 && !more ? 0 : (1 + base + more) * factor - 1 - base;
+}
+
+function around(player, turn) {
+  const own = state(player), { dimension } = player;
+  const water = player.isInWater;
+  own.under = water && wet(dimension.getBlock(player.getHeadLocation()));
+  // Atem: Er reicht so viel länger, wie `oxygen` sagt; wer auftaucht, holt wieder Luft
+  const air = 300 * stat(player, "oxygen");
+  if (own.under && air > 0) {
+    own.breath += 5;
+    if (own.breath < air) player.addEffect("water_breathing", Math.min(40, air - own.breath + 5), quiet);
+  } else if (own.breath) own.breath = Math.max(0, own.breath - 40);
+  // Schwimmen
+  const swim = stat(player, "swim");
+  if (swim > 0 || own.swims) {
+    const movement = player.getComponent("minecraft:underwater_movement");
+    const value = 0.02 + 0.04 * Math.min(1.5, swim);
+    if (movement && Math.abs(movement.currentValue - value) > 0.0005) movement.setCurrentValue(value);
+    own.swims = swim > 0;
+  }
+  // was vom Werkzeug, vom Wasser und vom Boden abhängt
+  const values = {}, faster = mining(player, own);
+  if (Math.abs(faster) > 0.01) values.mining = Math.round(faster * 100) / 100;
+  if (stat(player, "surefoot") > 0) {
+    const slow = SLOW[player.getBlockStandingOn()?.typeId] ?? SLOW[dimension.getBlock(player.location)?.typeId];
+    if (slow) values.speed = Math.round(((slow + (1 - slow) * Math.min(1, stat(player, "surefoot"))) / slow - 1) * 100) / 100;
+  }
+  own.around = values;
+  setStats(player, "umgebung", values);
+  // Feuer: brennt kürzer (solange er nicht mehr darin steht)
+  const less = stat(player, "burn"), fire = player.getComponent("minecraft:onfire")?.onFireTicksRemaining ?? 0;
+  if (less > 0 && fire > own.fire + 5 && !FLAMES.has(dimension.getBlock(player.location)?.typeId)) {
+    const seconds = Math.round((fire * Math.max(0, 1 - less)) / 20);
+    player.extinguishFire(false);
+    if (seconds > 0) player.setOnFire(seconds, false);
+    own.fire = seconds * 20;
+  } else own.fire = less > 0 ? Math.max(0, fire) : 0;
+  // Nachtsicht
+  if (turn % 4) return;
+  const sees = stat(player, "night_vision") > 0;
+  if (sees) {
+    const now = player.getEffect("night_vision");
+    if (!now || now.duration < 1200) player.addEffect("night_vision", LONG, quiet);
+  } else if (own.sees) {
+    const now = player.getEffect("night_vision");
+    if (now && now.duration > 20 * 60 * 60) player.removeEffect("night_vision");
+  }
+  own.sees = sees;
+}
+let turn = 0;
+every(5, () => {
+  turn++;
+  for (const player of world.getAllPlayers()) if (plays(player)) guard("Werte: Umgebung", around)(player, turn);
+}, "Werte: Umgebung");
+
+// ------------------------------------------------------------------------------------------------ Tritt: steigt von selbst auf ganze Blöcke
+const solid = block => !!block && !block.isAir && !block.isLiquid && block.typeId !== "minecraft:snow_layer" && !block.hasTag("plant");
+function climb(player) {
+  if (stat(player, "step") < 0.4 || !player.isOnGround || player.isSneaking || !plays(player)) return;
+  const move = player.inputInfo.getMovementVector();
+  const size = Math.hypot(move.x, move.y);
+  if (size < 0.3) return;
+  const yaw = (player.getRotation().y * Math.PI) / 180;
+  const dir = { x: (-Math.sin(yaw) * move.y + Math.cos(yaw) * move.x) / size, z: (Math.cos(yaw) * move.y + Math.sin(yaw) * move.x) / size };
+  const v = player.getVelocity();
+  if (v.x * dir.x + v.z * dir.z > 0.08) return;                          // er kommt voran
+  const { x, y, z } = player.location, ahead = { x: x + dir.x * 0.6, y: y + 0.1, z: z + dir.z * 0.6 };
+  const at = up => player.dimension.getBlock({ ...ahead, y: ahead.y + up });
+  if (!solid(at(0)) || solid(at(1)) || solid(at(2)) || solid(player.dimension.getBlock({ x, y: y + 2.1, z }))) return;
+  player.applyImpulse({ x: dir.x * 0.1, y: 0.42, z: dir.z * 0.1 });
+}
+every(2, () => world.getAllPlayers().forEach(guard("Tritt", climb)), "Tritt");
+
+// ------------------------------------------------------------------------------------------------ Magnet und lange Hand
+/** Was jemand gerade selbst weggeworfen hat, bleibt erst einmal liegen: Gegenstand -> Tick */
+const thrown = new Map();
+world.afterEvents.entityItemDrop.subscribe(guard("Weggeworfen", ({ entity, items }) => {
+  if (isPlayer(entity)) for (const item of items) thrown.set(item.id, system.currentTick + 60);
+}));
+function pull(player) {
+  const radius = stat(player, "magnet") + stat(player, "build");
+  if (radius <= 0 || player.isSneaking || !plays(player)) return;
+  const target = { x: player.location.x, y: player.location.y + 0.7, z: player.location.z };
+  for (const item of player.dimension.getEntities({ type: "minecraft:item", location: target, maxDistance: radius + (stat(player, "magnet") > 0 ? 0 : 1) })) {
+    if ((thrown.get(item.id) ?? 0) > system.currentTick) continue;
+    const way = sub(target, item.location), far = Math.hypot(way.x, way.y, way.z);
+    if (far < 0.25) continue;
+    const near = Math.max(0, 1 - far / radius), force = 0.12 + near * near * 0.3, v = item.getVelocity();
+    item.applyImpulse({ x: (way.x / far) * force - v.x * 0.5, y: (way.y / far) * force - v.y * 0.3 + 0.03, z: (way.z / far) * force - v.z * 0.5 });
+  }
+}
+every(3, () => world.getAllPlayers().forEach(guard("Magnet", pull)), "Magnet");
+every(200, () => {
+  for (const [id, until] of thrown) if (until < system.currentTick) thrown.delete(id);
+}, "Weggeworfen");

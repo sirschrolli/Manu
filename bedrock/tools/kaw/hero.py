@@ -417,7 +417,26 @@ def accessories(ctx) -> str:
     ))
 
 
+#: Schaden eines Hiebs mit den Waffen und Werkzeugen von Minecraft (Bedrock: ein Punkt der Faust ist dabei; gemessen am Eisenschwert)
+TIERS = ("wooden", "golden", "stone", "copper", "iron", "diamond", "netherite")
+VANILLA = {"sword": (5, 5, 6, 6, 7, 8, 9), "axe": (4, 4, 5, 5, 6, 7, 8), "pickaxe": (3, 3, 4, 4, 5, 6, 7), "shovel": (2, 2, 3, 3, 4, 5, 6), "hoe": (3, 3, 4, 4, 5, 6, 7)}
+
+
+def weapons(ctx) -> str:
+    """Schaden je Waffe: Bedrock verrät ihn einem Script nicht. Die Waffen der Mod stehen mit ihrem Wert im fertigen Gegenstand (Schritt „items“)."""
+    out = {f"minecraft:{tier}_{tool}": damage for tool, row in VANILLA.items() for tier, damage in zip(TIERS, row)}
+    out |= {"minecraft:trident": 9, "minecraft:mace": 6}
+    for file in sorted((ctx.bp / "items").glob("*.json")):
+        item = json.loads(file.read_text(encoding="utf-8"))["minecraft:item"]
+        damage = item["components"].get("minecraft:damage")
+        if damage is not None:
+            out[item["description"]["identifier"]] = (damage["value"] if isinstance(damage, dict) else damage) + 1
+    return ("// Erzeugt von tools/kaw/hero.py: Schaden eines Hiebs je Waffe (ohne Verzauberung und Zuschläge); was hier fehlt, schlägt zu wie eine Faust (1).\n"
+            + "export const WEAPONS = " + json.dumps(out, separators=(",", ":")) + ";\n")
+
+
 def run(ctx) -> None:
+    ctx.write("bp", "scripts/data/weapons.js", weapons(ctx))
     ctx.write("bp", "scripts/data/hero.js", tree(ctx))
     ctx.write("bp", "scripts/data/foes.js", foes(ctx))
     ctx.write("bp", "scripts/data/accessories.js", accessories(ctx))

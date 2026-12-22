@@ -47,11 +47,22 @@ function name(kind, amplifier, ticks) {
   return [kinds.get(kind)?.harmful ? "§c" : "§a", t(`effect.kingdomsatwar.${kind}`), amplifier > 0 ? ` ${["", "II", "III", "IV", "V"][amplifier] ?? amplifier + 1}` : "", time];
 }
 
+const shields = [];
+/** Ein Thema (Talente) kann eine schädliche eigene Wirkung abwehren: `ward((wesen, name) => true)`. */
+export const ward = fn => void shields.push(fn);
+
+/** Leidet dieses Wesen gerade unter irgendetwas Schädlichem (von Minecraft oder eigenem)? */
+export function afflicted(entity) {
+  for (const kind of holders.get(entity.id)?.effects.keys() ?? []) if (kinds.get(kind)?.harmful) return true;
+  return entity.getEffects().some(effect => HARMFUL.includes(effect.typeId.replace("minecraft:", "")));
+}
+
 /** Gibt eine eigene Wirkung. Eine stärkere, die länger hält, bleibt. `quiet`: ohne Zeile über der Schnellleiste. */
 export function give(entity, id, ticks, amplifier = 0, { quiet = false } = {}) {
   const kind = plain(id);
   const definition = kinds.get(kind);
   if (!definition || !alive(entity)) return false;
+  if (definition.harmful && shields.some(fn => fn(entity, kind))) return false;
   let holder = holders.get(entity.id);
   if (!holder) holders.set(entity.id, (holder = { entity, effects: new Map() }));
   holder.entity = entity;

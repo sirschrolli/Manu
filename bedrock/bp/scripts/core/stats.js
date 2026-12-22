@@ -7,13 +7,14 @@
 //
 // Nichts davon wird gespeichert: Jede Quelle meldet sich neu, wenn ein Spieler die Welt betritt (`onJoin` unten) oder sich etwas ändert.
 //
-//   health      Lebenspunkte über 20 (auch einzelne halbe Herzen, auch negativ)
+//   health      Lebenspunkte über 20 (auch einzelne halbe Herzen, auch negativ)      health_share  Anteil auf alle zusammen (0.1 = +10 %)
 //   melee, bow, magic, damage      Zuschlag auf Nahkampf-, Fern-, Zauber- und allen Schaden (0.1 = +10 %)
 //   attack      feste Punkte auf jeden Nahkampftreffer
 //   protection, protection_melee, _projectile, _magic, _fire, _fall, _explosion     weniger Schaden (0.1 = −10 %, höchstens −80 %)
-//   speed       Lauftempo (0.1 = +10 %)        mining  Abbautempo (0.2 = eine Stufe Eile)      jump  Stufen Sprungkraft
+//   speed       Lauftempo (0.1 = +10 %), sneak dazu beim Schleichen     mining  Abbautempo (0.2 = eine Stufe Eile)     jump  Stufen Sprungkraft
 //   regen       Lebenspunkte je Minute         crit    Aussicht auf doppelten Schaden (0.05 = 5 %)      lifesteal  Anteil des Nahkampfschadens
 //   luck, mana, mana_regen, cooldown, xp, coins, fishing, taming …   rechnet das jeweilige Thema mit `stat(player, …)` selbst ein
+//   Rüstung, Härte, Rückstoß, Reichweite, Rundschlag, Brenndauer, Atem, Schwimmen, Magnet …   siehe core/attributes.js
 import { EntityDamageCause, world } from "@minecraft/server";
 import { afterDamage, onDamage } from "./damage.js";
 import { alive, heal } from "./combat.js";
@@ -67,7 +68,7 @@ function keep(player, id, level) {
 
 // Herzen gibt es im Spiel nur paarweise (die Wirkung „Extraenergie“ schenkt je Stufe vier Punkte). Was dazwischen liegt, rechnen wir als
 // etwas kleineren oder größeren Schaden: Wer 23 Punkte haben soll und 20 sieht, nimmt 20/23 des Schadens.
-const wanted = player => Math.max(2, 20 + stat(player, "health"));
+const wanted = player => Math.max(2, (20 + stat(player, "health")) * (1 + stat(player, "health_share")));
 const shown = player => player.getComponent("minecraft:health").effectiveMax;
 
 function apply(player) {
@@ -79,17 +80,17 @@ function apply(player) {
     soon(() => {
       if (!player.isValid || !alive(player)) return;
       const more = shown(player) - before;
-      if (more > 0) heal(player, more);                                   // ein neues Herz kommt gefüllt
+      if (more > 0) heal(player, more, { plain: true });                  // ein neues Herz kommt gefüllt
     });
   }
   keep(player, "haste", Math.floor(stat(player, "mining") / 0.2 + 1e-6) - 1);
-  keep(player, "jump_boost", Math.floor(stat(player, "jump") + 1e-6) - 1);
+  keep(player, "jump_boost", Math.floor(stat(player, "jump") + 0.6 + 1e-6) - 1);             // ab 0,4 zählt die Stufe ganz
 }
 
 // Tempo: Das Spiel setzt den Wert bei jedem Losrennen und jedem Trank zurück, darum schauen wir viermal in der Sekunde nach.
 const BASE = 0.1;
 function pace(player) {
-  const bonus = stat(player, "speed");
+  const bonus = stat(player, "speed") + (player.isSneaking ? stat(player, "sneak") : 0);
   const own = sheets.get(player.id);
   if (!bonus && !own?.paced) return;
   const movement = player.getComponent("minecraft:movement");
@@ -147,13 +148,13 @@ onDamage("Werte des Ziels", 120, hit => {
 });
 
 onDamage("Herzen dazwischen", 290, hit => {
-  if (!isPlayer(hit.target) || !stat(hit.target, "health")) return;
+  if (!isPlayer(hit.target) || !stat(hit.target, "health") && !stat(hit.target, "health_share")) return;
   hit.amount *= shown(hit.target) / wanted(hit.target);
 });
 
 afterDamage("Lebensraub", hit => {
   if (hit.melee && isPlayer(hit.attacker)) {
     const share = stat(hit.attacker, "lifesteal");
-    if (share > 0) heal(hit.attacker, hit.amount * share);
+    if (share > 0) heal(hit.attacker, Math.min(2, hit.amount * share), { plain: true });      // höchstens ein Herz je Treffer, wie in Java
   }
 });

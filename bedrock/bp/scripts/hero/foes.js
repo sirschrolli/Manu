@@ -1,7 +1,7 @@
-// Wer ist was? Feind, Boss, Drache, untot, Tier … (FOES aus der Java-Mod, bei Wesen von Minecraft ergänzt durch ihre Familien) – und wem gehört es.
+// Wer ist was? Feind, Boss, Drache, untot, Tier … (FOES aus der Java-Mod, bei Wesen von Minecraft ergänzt durch ihre Familien).
 import { world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { belongs, owner } from "../core/owner.js";
 import { FOES, HARD } from "../data/foes.js";
 import { LEVEL } from "../data/hero.js";
 
@@ -33,23 +33,9 @@ export const isEnemy = entity => is(entity, "E") && !owner(entity);
 export const isBoss = entity => is(entity, "B");
 /** Boss oder Drache (für den Drachentöter, den Glückstreffer …). */
 export const isMighty = entity => is(entity, "B") || is(entity, "D");
+export { belongs, owner };
 export const isPlayer = entity => entity?.typeId === "minecraft:player";
 
-/**
- * Kennung des Besitzers: gezähmt (ein zahmes Wesen verliert „tameable“ und trägt dafür „is_tamed“), die Eigenschaft „kaw:owner“ (Gefährten der
- * Mod) oder was ein anderes Thema dazu weiß (`answer("owner", ({ entity }) => Kennung)`, Soldaten, Bürger).
- */
-export function ownerId(entity) {
-  return entity.getComponent("minecraft:is_tamed")?.tamedToPlayerId ?? entity.getComponent("minecraft:tameable")?.tamedToPlayerId
-    ?? entity.getDynamicProperty("kaw:owner") ?? ask("owner", { entity });
-}
-export function owner(entity) {
-  const id = ownerId(entity);
-  if (!id) return undefined;
-  const found = world.getEntity(id);
-  return found?.isValid && isPlayer(found) ? found : undefined;
-}
-export const belongs = (entity, player) => ownerId(entity) === player.id;
 
 /** Heldenerfahrung für einen Sieg: die Hälfte der Lebenspunkte (mit der Härte der Mod), Bosse doppelt, höchstens 500. */
 export function killXp(entity) {
