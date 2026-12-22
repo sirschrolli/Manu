@@ -8,7 +8,7 @@
 import { BlockTypes, system, world } from "@minecraft/server";
 import { report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
-import { clearTrees, fill, isWater, level, Relief } from "./ground.js";
+import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief } from "./ground.js";
 import { trace } from "./load.js";
 
 /** Führt einen Generator über mehrere Ticks aus und meldet, wenn er fertig ist. */
@@ -98,9 +98,11 @@ async function prepare(relief, rows, x, z, floor, { margin = 7, clear = 6, fluid
 }
 
 /** Ein Bauwerk aus einem Stück. */
-async function single(site, spec, { dimension, x, y, z, relief, level: flat }) {
+async function single(site, spec, { dimension, x, y, z, relief, level: flat, spread }) {
+  // je schräger das Land, desto weiter der Übergang
+  const margin = 7 + Math.min(9, Math.round(spread / 3));
   if (flat && (site.ground === "land" || site.ground === "coast" || site.ground === "edge" || site.ground === "rock")) {
-    await prepare(relief, spec.rows, x, z, y - 1 + (site.ground === "rock" ? 31 : 0), { sea: site.world === "overworld" ? 62 : undefined });
+    await prepare(relief, spec.rows, x, z, y - 1 + (site.ground === "rock" ? 31 : 0), { margin, sea: site.world === "overworld" ? 62 : undefined });
   } else if (flat && site.ground === "seabed") {
     await prepare(relief, spec.rows, x, z, y - 1, { fluid: "minecraft:water", clear: 0, margin: 6 });
   }
@@ -110,24 +112,51 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat }) {
   return undefined;
 }
 
-/** Legt eine Straße Säule für Säule auf das Gelände: Die Kachel sagt, was wo liegt, das Land, wie hoch. */
-function* drape(name, part, { dimension, x, z }, height) {
+/** Legt eine Straße (oder eine Landschaft) Säule für Säule auf das Gelände: Die Kachel sagt, was wo liegt, das Land, wie hoch. `clean`: Gras und
+ *  Blumen, die im Weg wären, verschwinden vorher, statt herunterzufallen. */
+function* drape(name, part, { dimension, x, z }, height, clean = false) {
   for (let i = 0; i < part.tiles.length; i++) {
     const tile = world.structureManager.get(`kaw:${name}_${i}`), [a, b, c] = part.tiles[i];
     if (!tile) continue;
     const { x: sx, y: sy, z: sz } = tile.size;
     for (let tx = 0; tx < sx; tx++) {
       for (let tz = 0; tz < sz; tz++) {
-        const px = x + a + tx, pz = z + c + tz, top = height(px, pz);
-        if (top === undefined) continue;
+        const blocks = [];
         for (let ty = 0; ty < sy; ty++) {
           const block = tile.getBlockPermutation({ x: tx, y: ty, z: tz });
-          if (block) dimension.setBlockPermutation({ x: px, y: top + 1 + b + ty, z: pz }, block);
+          if (block) blocks.push([b + ty, block]);
         }
-        if ((tx * sz + tz) % 12 === 0) yield;
+        if ((tx * sz + tz) % 16 === 0) yield;
+        if (!blocks.length) continue;
+        const px = x + a + tx, pz = z + c + tz, top = height(px, pz);
+        if (top === undefined) continue;
+        if (clean) {
+          const above = dimension.getBlock({ x: px, y: top + 1, z: pz });
+          if (above && !above.isAir && !above.isLiquid && isSoft(above.typeId)) {
+            if (isSoft(above.above()?.typeId ?? "") && !above.above().isAir) dimension.setBlockType({ x: px, y: top + 2, z: pz }, "minecraft:air");
+            dimension.setBlockType({ x: px, y: top + 1, z: pz }, "minecraft:air");
+          }
+        }
+        for (const [dy, block] of blocks) dimension.setBlockPermutation({ x: px, y: top + 1 + dy, z: pz }, block);
       }
     }
   }
+}
+
+/**
+ * Die Landschaft um ein Drachennest: Asche, Schnee, Sturmstein … auf dem Land, wie es ist; Bäume, die dort nicht wüchsen, verschwinden.
+ * Sie reicht viel weiter als das Nest – `SITES[kind].zone.box` sagt, was dafür geladen sein muss.
+ */
+export async function landscape(kind, { dimension, x, y, z }) {
+  const site = SITES[kind], zone = site.zone;
+  if (!zone) return;
+  const relief = new Relief(dimension), sea = site.ground === "seabed", [x0, , z0, x1, , z1] = zone.box;
+  if (!sea && !zone.name.includes("nature")) await work(clearTrees(dimension, x + x0, y - 12, z + z0, x + x1, y + 30, z + z1, exists), "Roden");
+  const height = (px, pz) => {
+    const g = relief.at(px, pz);
+    return g && isNatural(g.id) && Boolean(g.water) === sea ? g.y : undefined;
+  };
+  await work(drape(zone.name, zone, { dimension, x, z }, height, !sea), "Landschaft");
 }
 
 /** Ein Dorf: Jedes Haus bekommt seine eigene Höhe, die Wege folgen dem Land. Gibt die Höhen der Bauteile zurück (0 = wie im Muster). */
@@ -185,10 +214,10 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
  * Setzt ein Bauwerk. `kind`: Art wie in Java („crypt“, „village_timber“), `variant`: Nummer der Spielart; x, y, z: Ursprung.
  * Gibt { variant, lifts } zurück (`lifts`: um wie viel jedes Haus eines Dorfs höher steht als im Muster).
  */
-export async function raise(kind, { dimension, x, y, z, variant = 0, relief = new Relief(dimension), level: flat = true }) {
+export async function raise(kind, { dimension, x, y, z, variant = 0, relief = new Relief(dimension), level: flat = true, spread = 0 }) {
   const site = SITES[kind], spec = site?.variants[variant % site.variants.length];
   if (!spec) throw new Error(`kein Bauwerk „${kind}“`);
-  const place = { dimension, x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), relief, level: flat };
+  const place = { dimension, x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), relief, level: flat, spread };
   const lifts = await (spec.parts ? village : single)(site, spec, place);
   return { variant: variant % site.variants.length, lifts };
 }

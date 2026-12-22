@@ -514,6 +514,14 @@ class Builder:
         self.details(entry, sample, mason, origin, cells)
         return entry
 
+    def zone(self, name: str, sample: Sample) -> dict:
+        """Die Landschaft um ein Drachennest: legt sich auf Bedrock Säule für Säule aufs Gelände (nur die obersten Schichten des Bodens)."""
+        mason = Mason(self.ctx, sample)
+        origin, cells = sample.merged()
+        cells = cells.copy()
+        cells[:, :max(0, -3 - origin[1]), :] = -1
+        return {"name": name, "box": [*origin, *(o + s - 1 for o, s in zip(origin, cells.shape))], "tiles": self.tiles(name, origin, mason.structure(origin, cells))}
+
     def details(self, entry, sample, mason, origin, cells, part=None):
         signs, books, marks = mason.marks(origin, cells)
         people = [person(e) for e in sample.data["entities"] if (part is None or e["part"] == part) and e["id"] not in NOT_PEOPLE]
@@ -607,7 +615,7 @@ def run(ctx) -> None:
         ctx.warn("Bauwerke: kein Export (bedrock/export/bauwerke.tar.xz)")
         return
     builder = Builder(ctx)
-    sites = {}
+    sites, zones = {}, {}
 
     def add(sites, kind, sample, built=None):
         entry = sites.setdefault(kind, {"world": sample.world, "ground": sample.ground, "variants": []})
@@ -628,13 +636,18 @@ def run(ctx) -> None:
         sample = source.sample(name)
         kind = sample.info["kind"]
         group, _, rest = name.partition("/")
-        if group == "arena" or name.endswith("/zone"):
-            continue        # die Kampfwelten und die Landschaft der Nester kommen eigens
+        if group == "arena":
+            continue        # die Kampfwelten kommen eigens
+        if name.endswith("/zone"):
+            zones[kind] = builder.zone(slug(name), sample)
+            continue
         add(sites, kind, sample, builder.village(slug(name), sample) if group == "village" and "umbrer" not in name else None)
     grown = Source(GROWTH)
     for name in grown.names():
         if name.rpartition("_")[0] in GROWN:
             add(sites, GROWN[name.rpartition("_")[0]], grown.sample(name))
+    for kind, zone in zones.items():
+        sites[kind]["zone"] = zone
     siterules.write(ctx, sites)
     text = json.dumps(sites, ensure_ascii=False, separators=(",", ":"))
     ctx.write("bp", "scripts/world/generated/sites.js", "// Umgewandelt aus der Java-Mod (tools/kaw/structures.py) – nicht von Hand ändern.\n"

@@ -62,7 +62,7 @@ export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = fa
       yield;
       if (!found) continue;
       const cost = found.cost + Math.hypot(px - x, pz - z) / 40;
-      if (!best || cost < best.cost) best = { x: px, z: pz, y: found.y, variant: v, cost };
+      if (!best || cost < best.cost) best = { x: px, z: pz, y: found.y, variant: v, cost, spread: found.spread ?? 0 };
       if (best.cost < 2.5) return best;
     }
   }
@@ -80,7 +80,7 @@ function land({ kind, site, spec, size, relief, x, z, must }) {
   if (!s.n || s.none > s.n * (must ? 0.5 : 0.05)) return undefined;
   if (s.water > (must ? 0.6 : 0.12) || s.built > (must ? 0.2 : 0.03) || s.spread > limit(kind, size, must)) return undefined;
   const floor = Math.max(s.middle, SEA[site.world] ?? -64);
-  return { y: floor + 1 - (site.ground === "rock" ? 31 : 0), cost: s.spread + s.water * 12 + s.built * 60 };
+  return { y: floor + 1 - (site.ground === "rock" ? 31 : 0), cost: s.spread + s.water * 12 + s.built * 60, spread: s.spread };
 }
 
 function seabed({ kind, site, spec, size, relief, x, z, must }) {
@@ -88,7 +88,9 @@ function seabed({ kind, site, spec, size, relief, x, z, must }) {
   if (!s.n || s.none) return undefined;
   const [least, most] = DEPTH[kind] ?? [Math.min(spec.box[4] + 2, 24), 90], depth = SEA[site.world] - s.middle;
   if (depth < least * (must ? 0.6 : 1) || depth > most || s.water < (must ? 0.6 : 0.98) || s.spread > (must ? 26 : 9)) return undefined;
-  return { y: s.middle + 1, cost: s.spread + Math.max(0, least - depth) };
+  // was höher ist als das Wasser tief, sinkt ein Stück in den Grund, statt aus dem Meer zu ragen
+  const y = Math.max(s.middle - 9, Math.min(s.middle + 1, SEA[site.world] - spec.box[4] - 1));
+  return { y, cost: s.spread + Math.max(0, least - depth) };
 }
 
 function water({ kind, site, spec, size, relief, x, z, must }) {

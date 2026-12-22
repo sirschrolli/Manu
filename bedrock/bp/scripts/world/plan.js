@@ -3,7 +3,7 @@
 import { BiomeTypes, system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { every, report } from "../core/time.js";
-import { raise, variants, work } from "./build.js";
+import { landscape, raise, variants, work } from "./build.js";
 import { RULES } from "./generated/rules.js";
 import { SITES } from "./generated/sites.js";
 import { Relief } from "./ground.js";
@@ -30,15 +30,22 @@ const inner = (cx, cz) => ({ x0: cx * CELL + EDGE, z0: cz * CELL + EDGE, x1: (cx
 /** Drachennester, Siegelkreis, Atoll: jedes in seinem Sechstel, so weit draußen wie in Java. Beim ersten Mal gesucht und vorgemerkt. */
 const SECTORS = ["fire", "ice", "lightning", "nature", "earth", "water"].map(e => `${e}_dragon_lair`);
 
-function closest(dimension, kind, x, z, size = 1024) {
+/** Die nächste Stelle eines Bioms im Umkreis, ohne etwas zu laden (4 ms, wenn es nah ist; das Spiel verlangt mindestens 128 Blöcke Höhe). */
+function biomeNear(dimension, biome, x, z, radius) {
+  if (!BiomeTypes.get(biome)) return undefined;
+  try {
+    return dimension.calculateClosestBiomeFromSeed({ x, y: 64, z }, biome, { boundingSize: { x: radius * 2, y: 128, z: radius * 2 } });
+  } catch (error) {
+    report(`Biomsuche ${biome}`, error);
+    return undefined;
+  }
+}
+
+function closest(dimension, kind, x, z, radius) {
   let best;
   for (const biome of RULES.homes[kind] ?? []) {
-    if (!BiomeTypes.get(biome)) continue;
-    try {
-      const at = dimension.calculateClosestBiomeFromSeed({ x, y: 64, z }, biome, { boundingSize: { x: size, y: 64, z: size } });
-      const d = at && Math.hypot(at.x - x, at.z - z);
-      if (at && (!best || d < best.d)) best = { x: at.x, z: at.z, d };
-    } catch { /* dieses Biom gibt es hier nicht */ }
+    const at = biomeNear(dimension, biome, x, z, radius), d = at && Math.hypot(at.x - x, at.z - z);
+    if (at && (!best || d < best.d)) best = { x: at.x, z: at.z, d };
   }
   return best;
 }
@@ -58,15 +65,16 @@ function* findUnique() {
   const wanted = [...SECTORS.map((kind, i) => [kind, base + (i * Math.PI) / 3, 0.5]), ["seal_circle", dice.next() * Math.PI * 2, Math.PI], ["sunken_atoll", dice.next() * Math.PI * 2, Math.PI]];
   for (const [kind, angle, wide] of wanted) {
     if (!SITES[kind] || placesNear(dimension, { x: 0, z: 0 }, 6000, kind, true).length) continue;
-    const [low, high] = RULES.alone[kind];
+    const [low, high] = RULES.alone[kind], middle = (low + high) / 2;
     let best;
-    for (let i = 0; i < 14 && !best; i++) {
-      const a = angle + (dice.next() - 0.5) * 2 * wide, r = dice.range(low, low + ((high - low) * (i + 3)) / 16);
-      const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r), found = closest(dimension, kind, x, z, 512);
+    // erst im eigenen Sechstel, dann ringsum: Wo liegt das passende Biom in der richtigen Entfernung?
+    for (let i = 0; i < 18 && !best; i++) {
+      const a = angle + (i < 6 ? (dice.next() - 0.5) * 2 * wide : ((i - 6) * Math.PI) / 6), r = i % 2 ? middle : dice.range(low, high);
+      const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r), found = closest(dimension, kind, x, z, i < 6 ? 640 : 1024);
       yield;
       if (!found) continue;
       // ein Stück weiter hinein ins Biom, nicht genau auf die Grenze
-      const push = found.d > 1 ? 48 / found.d : 0, px = found.x + (found.x - x) * push, pz = found.z + (found.z - z) * push, far = Math.hypot(px, pz);
+      const push = found.d > 1 ? 56 / found.d : 0, px = found.x + (found.x - x) * push, pz = found.z + (found.z - z) * push, far = Math.hypot(px, pz);
       if (far > low * 0.8 && far < high * 1.2 && free("overworld", px, pz)) best = [px, pz];
     }
     // findet sich kein passendes Biom, dann eben irgendwo in der richtigen Entfernung
@@ -75,6 +83,7 @@ function* findUnique() {
       if (free("overworld", x, z)) best = [x, z];
     }
     if (best) reserve("overworld", kind, ...best);
+    trace("einmalig", kind, best?.map(Math.round), best ? "" : "ohne Platz");
     yield;
   }
   for (const seat of greatSeats()) {
@@ -103,7 +112,7 @@ async function construct(name, dimension, cx, cz, kind, spot, relief, extra, mor
   trace("baue", kind, spot.variant, spot.x, spot.y, spot.z);
   const entry = { k: kind, v: spot.variant, p: [spot.x, spot.y, spot.z], s: BUILDING, ...more };
   enter(name, cx, cz, entry, extra);
-  const { lifts } = await raise(kind, { dimension, x: spot.x, y: spot.y, z: spot.z, variant: spot.variant, relief });
+  const { lifts } = await raise(kind, { dimension, x: spot.x, y: spot.y, z: spot.z, variant: spot.variant, relief, spread: spot.spread ?? 0 });
   if (lifts) entry.h = lifts;
   entry.s = STANDING;
   emit("place_built", { place: enter(name, cx, cz, entry, extra) });
@@ -138,7 +147,7 @@ async function develop(name, cx, cz) {
   const shore = sure ? undefined : await work(findShore(dimension, rules.shore, x, z, area, dice), "Ufersuche");
   if (shore) kinds = [shore.kind, ...kinds];
   if (kinds.length || deep) {
-    const r = Math.min(120, Math.max(...kinds.slice(0, 4).map(reach), deep ? reach(deep) : 0) + 40);
+    const r = Math.min(124, Math.max(...kinds.slice(0, 4).map(reach), deep ? reach(deep) : 0) + 40);
     const mid = shore ?? { x, z };
     const box = { x0: Math.max(area.x0 - 16, mid.x - r), z0: Math.max(area.z0 - 16, mid.z - r), x1: Math.min(area.x1 + 16, mid.x + r), z1: Math.min(area.z1 + 16, mid.z + r) };
     const within = { x0: Math.max(area.x0, box.x0 + 8), z0: Math.max(area.z0, box.z0 + 8), x1: Math.min(area.x1, box.x1 - 8), z1: Math.min(area.z1, box.z1 - 8) };
@@ -155,7 +164,12 @@ async function develop(name, cx, cz) {
       if (name === "overworld") await watchtower(dimension, cx, cz, dice, relief, box);
     });
   }
-  const left = entryAt(name, cx, cz);
+  const left = entryAt(name, cx, cz), zone = left?.standing && SITES[left.kind].zone;
+  // die Landschaft um ein Nest reicht über das Feld hinaus: eigens laden
+  if (zone) {
+    const [x0, , z0, x1, , z1] = zone.box;
+    await withLoaded(dimension, { x0: left.x + x0, z0: left.z + z0, x1: left.x + x1, z1: left.z + z1 }, () => landscape(left.kind, { dimension, x: left.x, y: left.y, z: left.z }));
+  }
   if (left && left.entry.s < STANDING) {
     // versprochen, aber hier ging es nicht: ein Reich ohne Burg gibt es nicht; alles andere sucht sich das Nachbarfeld
     strike(name, cx, cz);
@@ -182,11 +196,7 @@ function move(name, entry, cx, cz) {
 function* findShore(dimension, lots, x, z, area, dice) {
   if (!lots) return undefined;
   for (const [biome, [chance, list]] of Object.entries(lots)) {
-    if (!BiomeTypes.get(biome)) continue;
-    let at;
-    try {
-      at = dimension.calculateClosestBiomeFromSeed({ x, y: 64, z }, biome, { boundingSize: { x: 192, y: 64, z: 192 } });
-    } catch { /* gibt es hier nicht */ }
+    const at = biomeNear(dimension, biome, x, z, 128);
     yield;
     if (!at || at.x < area.x0 + 24 || at.x > area.x1 - 24 || at.z < area.z0 + 24 || at.z > area.z1 - 24) continue;
     if (dice.next() < chance) return { kind: dice.order(list)[0], x: Math.round(at.x), z: Math.round(at.z) };
@@ -281,18 +291,15 @@ export async function settleCell(name, cx, cz) {
  * Das nächste Bauwerk einer Art: eins, das schon steht oder vorgemerkt ist – sonst wird im nächsten passenden Biom eins vorgemerkt, das genau dort
  * entsteht, sobald jemand hinkommt. So führt eine Karte oder ein Auftrag nie ins Leere. Gibt einen Place zurück (oder undefined).
  */
-export async function nearest(kind, dimension, location, { within = 1500, reach: far = 4096 } = {}) {
+export async function nearest(kind, dimension, location, { within = 1500, reach: far = 3200 } = {}) {
   const name = worldOf(dimension), known = placesNear(dimension, location, within, kind, true)[0];
   if (known || !name || !SITES[kind] || RULES.alone[kind]) return known ?? placesNear(dimension, location, 20000, kind, true)[0];
   return work((function* () {
     for (const size of [768, 1536, far]) {
       const found = [];
       for (const biome of RULES.homes[kind] ?? []) {
-        if (!BiomeTypes.get(biome)) continue;
-        try {
-          const at = dimension.calculateClosestBiomeFromSeed({ x: location.x, y: 64, z: location.z }, biome, { boundingSize: { x: size, y: 64, z: size } });
-          if (at) found.push(at);
-        } catch { /* gibt es hier nicht */ }
+        const at = biomeNear(dimension, biome, location.x, location.z, size);
+        if (at) found.push(at);
         yield;
       }
       found.sort((a, b) => Math.hypot(a.x - location.x, a.z - location.z) - Math.hypot(b.x - location.x, b.z - location.z));

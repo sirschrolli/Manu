@@ -49,6 +49,8 @@ ALONE = {"dragon_lairs", "realm_castles", "realm_towers", "seal_circle", "sunken
          *(f"{e}_dragon_lair" for e in ("fire", "ice", "lightning", "nature", "earth", "water"))}
 
 
+#: Was in Java an die Stelle von Bauwerken Minecrafts tritt (deren Raster überschreibt die Mod): Art -> Lose je Feld
+INSTEAD = {"starwatch": 256 / 30 ** 2, "ash_forge": 256 / 40 ** 2 * 0.4, "hortfeste": 256 / 40 ** 2 * 0.6, "lost_gate": 256 / 40 ** 2, "giant_bones": 0.6}
 #: Lichtungen des Feenreichs: Abstand ihres Rasters in Chunks
 CLEARINGS = {"mondhain": 32, "mystik_stage": 36, "moonstone_quarry": 32}
 
@@ -96,6 +98,9 @@ class Rules:
                 here = [(k, w) for k, w, list_ in kinds if biome in list_]
                 total = sum(w for _, w in here)
                 out += [(k, biome, each * w / total * RARE.get(k, 1)) for k, w in here]
+        for kind, each in INSTEAD.items():
+            if kind in self.sites:
+                out += [(kind, biome, each) for biome in self.biomes(self.structures[kind]["biomes"])]
         # die großen Lichtungen des Feenreichs sind in Java Merkmale der Landschaft mit eigenem Raster
         for kind, spacing in CLEARINGS.items():
             if kind in self.sites:
