@@ -1,12 +1,14 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 
 import io.github.sirschrolli.kingdomsatwar.registry.Cuisine;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -141,8 +143,10 @@ final class SennHut {
                             }
                             continue;
                         }
-                        BlockState state = y <= 1 ? this.stone(x, y, z) : edgeX && edgeZ ? this.spruce.logY()
-                                : this.spruce.log(edgeZ ? Direction.Axis.X : Direction.Axis.Z);
+                        // (seit 1.0 Beta 18 abwechselnd eine Lage mit und eine ohne Rinde: So sieht man die einzelnen Balken)
+                        Direction.Axis lang = edgeZ ? Direction.Axis.X : Direction.Axis.Z;
+                        BlockState state = y <= 1 ? this.stone(x, y, z) : edgeX && edgeZ ? this.spruce.logY() : y % 2 == 0 ? this.spruce.log(lang)
+                                : Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, lang);
                         this.b.set(x, y, z, state);
                     }
                 }
@@ -179,32 +183,58 @@ final class SennHut {
             Kit.window(this.b, 2, 2, Z0, 2, Kit.s(Blocks.GLASS_PANE));
         }
 
-        /** Das Dach: flach (ein halber Block je Block), First entlang z, vorn und hinten zwei Blöcke Überstand. */
+        /**
+         * Das Dach: flach (ein halber Block je Block), First entlang z, vorn und hinten zwei Blöcke Überstand. Seit 1.0 Beta 18 liegt es glatt aus
+         * Stufen (vorher standen die Zacken der Treppen hoch): Holzschindeln, wie auf der Alm mit Latten und Steinen beschwert, in Flecken
+         * bemoost; der Ortgang ist ein starkes Brett, unter der Traufe stehen Kragbalken vor.
+         */
         private void roof() {
             int zf = Z0 - 2;
             int zb = Z1 + 2;
+            Block schindel = ModBlocks.WOODEN_SHINGLES.slab().get();
             for (int i = 0; i <= 6; i++) {
                 int y = 6 + i / 2;
-                Half half = i % 2 == 0 ? Half.BOTTOM : Half.TOP;
+                boolean oben = i % 2 == 1;
                 int xl = X0 - 1 + i;
                 int xr = X1 + 1 - i;
                 for (int z = zf; z <= zb; z++) {
-                    if (xl == xr) {
-                        this.b.set(xl, y - 1, z, Kit.s(Blocks.DARK_OAK_PLANKS));
-                        this.b.set(xl, y, z, Kit.s(Blocks.MOSSY_COBBLESTONE_SLAB));
-                    } else {
-                        this.b.set(xl, y, z, VillageBuilder.stairs(this.dark.stairs(), Direction.EAST, half));
-                        this.b.set(xr, y, z, VillageBuilder.stairs(this.dark.stairs(), Direction.WEST, half));
+                    boolean rand = z == zf || z == zb;
+                    for (int x : new int[] {xl, xr}) {
+                        Block deckung = rand ? this.dark.slab() : Zier.fleck(this.b, x, 0, z, 2.6, 107) < 0.2f ? Blocks.MOSSY_COBBLESTONE_SLAB : schindel;
+                        if (xl == xr) {
+                            this.b.set(x, y - 1, z, Kit.s(this.dark.planks()));
+                            this.b.set(x, y, z, VillageBuilder.slab(rand ? this.dark.slab() : Blocks.COBBLESTONE_SLAB, SlabType.BOTTOM));
+                            continue;
+                        }
+                        this.b.set(x, y, z, VillageBuilder.slab(deckung, oben ? SlabType.TOP : SlabType.BOTTOM));
+                        if (!oben && i > 0) {
+                            // unter der unteren Hälfte schließt die Lage darunter die Fuge
+                            this.b.set(x, y - 1, z, VillageBuilder.slab(rand ? this.dark.slab() : schindel, SlabType.TOP));
+                        }
+                        if (rand && i > 0 && (oben || i > 1)) {
+                            this.b.set(x, y - (oben ? 0 : 1), z, Kit.s(this.dark.planks()));
+                        }
+                        // Steine auf den Latten
+                        if (oben && !rand && Math.floorMod(z, 3) == 1) {
+                            this.b.set(x, y + 1, z, Kit.s(this.b.chance(x, 44, z, 0.5f) ? Blocks.STONE_BUTTON : Blocks.POLISHED_BLACKSTONE_BUTTON)
+                                    .setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+                        }
                     }
                 }
                 // die Giebel vorn und hinten: senkrechte Bretter bis unter das Dach
                 for (int x = xl + 1; x < xr; x++) {
                     for (int z : new int[] {Z0, Z1}) {
-                        for (int yy = 6; yy <= y - (half == Half.BOTTOM ? 1 : 0) && yy < 9; yy++) {
-                            this.b.set(x, yy, z, Kit.s(Blocks.STRIPPED_SPRUCE_LOG));
+                        for (int yy = 6; yy <= y - (oben ? 0 : 1) && yy < 9; yy++) {
+                            this.b.set(x, yy, z, Kit.s(Math.floorMod(x, 2) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS));
                         }
                     }
                 }
+            }
+            // Pfettenköpfe unter dem Überstand, vorn und hinten
+            for (int x : new int[] {X0, 0, X1}) {
+                int y = x == 0 ? 8 : 5;
+                this.b.set(x, y, Z0 - 1, this.spruce.log(Direction.Axis.Z));
+                this.b.set(x, y, Z1 + 1, this.spruce.log(Direction.Axis.Z));
             }
             // der Kamin aus Feldstein, oben raucht es
             for (int y = 0; y <= 9; y++) {
@@ -213,7 +243,15 @@ final class SennHut {
             }
             this.b.set(X0 - 1, 10, -2, Kit.s(Blocks.CAMPFIRE));
             this.b.set(X0, 10, -2, Kit.s(Blocks.COBBLESTONE_SLAB));
+            for (int y = 0; y <= 2; y++) {
+                this.b.set(X0 - 1, y, -3, y == 2 ? VillageBuilder.stairs(Blocks.COBBLESTONE_STAIRS, Direction.SOUTH, Half.BOTTOM) : this.stone(X0 - 1, y, -3));
+                this.b.set(X0 - 1, y, -1, y == 2 ? VillageBuilder.stairs(Blocks.COBBLESTONE_STAIRS, Direction.NORTH, Half.BOTTOM) : this.stone(X0 - 1, y, -1));
+            }
             Kit.window(this.b, 0, 6, Z0, 2, Kit.s(Blocks.GLASS_PANE));
+            for (int y = 6; y <= 7; y++) {
+                Kit.shutter(this.b, -1, y, Z0 - 1, Blocks.SPRUCE_TRAPDOOR, Direction.NORTH);
+                Kit.shutter(this.b, 1, y, Z0 - 1, Blocks.SPRUCE_TRAPDOOR, Direction.NORTH);
+            }
         }
 
         /** Die Stube: Käseküche im Westen (Kessel über dem Feuer, Butterfass), Tisch und Bank, Bett, Regal, Räucherofen; oben Heu. */
@@ -334,12 +372,40 @@ final class SennHut {
                 this.b.set(-9, 0, z, this.spruce.log(Direction.Axis.Z));
             }
             this.b.set(-9, 1, 5, this.spruce.log(Direction.Axis.Z));
-            for (int[] f : new int[][] {{-6, 6}, {-9, 8}, {5, 8}, {-7, 10}, {3, 10}, {-11, 0}, {6, 6}, {-4, 9}, {11, 7}, {-12, -6}}) {
-                Kit.plant(this.b, f[0], 0, f[1], Kit.s(this.b.chance(f[0], 2, f[1], 0.5f) ? Blocks.CORNFLOWER : Blocks.OXEYE_DAISY));
+            this.b.set(-9, 1, 4, this.spruce.log(Direction.Axis.Z));
+            this.b.set(-8, 1, 2, Blocks.LEVER.defaultBlockState().setValue(net.minecraft.world.level.block.LeverBlock.FACE,
+                    net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+            // seit 1.0 Beta 18: das Gestell mit den Käseformen neben der Tür, der Trog, in den eine Rinne aus dem Fels läuft, Felsen und Fichten
+            for (int z : new int[] {5, 7}) {
+                for (int y = 0; y <= 1; y++) {
+                    this.b.set(6, y, z, this.spruce.fence());
+                }
             }
-            for (int[] f : new int[][] {{-11, 5}, {-5, 12}, {8, 9}, {4, 12}, {-12, -2}}) {
-                Kit.plant(this.b, f[0], 0, f[1], Kit.s(Blocks.WILDFLOWERS));
+            for (int z = 5; z <= 7; z++) {
+                this.b.set(6, 2, z, this.spruce.slab(SlabType.BOTTOM));
+                if (z != 6) {
+                    continue;
+                }
+                this.b.set(6, 0, z, Kit.s(Blocks.BARREL));
+                this.b.set(6, 1, z, this.wheel(6, 1));
             }
+            Zier.Stoff fels = Zier.mischung(109, Blocks.STONE, Zier.teil(Blocks.ANDESITE, 0.3f), Zier.teil(Blocks.MOSSY_COBBLESTONE, 0.2f));
+            Zier.Stoff moos = Zier.mischung(111, Blocks.GRASS_BLOCK, Zier.teil(Blocks.STONE, 0.3f), Zier.teil(Blocks.MOSSY_COBBLESTONE, 0.2f));
+            Zier.fels(this.b, 0, fels, moos, 53, new Zier.Nase(-12, -8, 3.6, 3.0, 6.0), new Zier.Nase(-9.5, -10.5, 2.8, 2.4, 3.6),
+                    new Zier.Nase(-14.5, -5.5, 2.2, 2.4, 3.0));
+            for (int x = -10; x <= -8; x++) {
+                this.b.set(x, 0, -7, Blocks.CAULDRON.defaultBlockState());
+            }
+            this.b.set(-8, 0, -7, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+            this.b.set(-9, 0, -7, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+            this.b.set(-10, 0, -7, this.spruce.log(Direction.Axis.X));
+            this.b.set(-10, 1, -7, this.spruce.log(Direction.Axis.X));
+            Zier.tanne(this.b, -13, 0, 8, 7, Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES);
+            Zier.tanne(this.b, 13, 0, 10, 6, Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES);
+            Zier.tanne(this.b, 5, 0, -12, 8, Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES);
+            Zier.findling(this.b, 12, 12, 1.8, 1.6, fels);
+            Zier.kraut(this.b, 6.0, 17.5, 0.24f, 113, (x, z) -> Math.abs(x) <= 1 && z > 0 || x >= 7 && x <= 11 && z >= -7 && z <= 3, Blocks.SHORT_GRASS,
+                    Blocks.CORNFLOWER, Blocks.WILDFLOWERS, Blocks.SHORT_GRASS, Blocks.OXEYE_DAISY, Blocks.DANDELION);
         }
     }
 }

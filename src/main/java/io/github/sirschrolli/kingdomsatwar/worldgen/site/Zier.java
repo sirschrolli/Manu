@@ -725,6 +725,36 @@ final class Zier {
     }
 
     /**
+     * Flecken im gewachsenen Boden: Im Ring zwischen {@code innen} und {@code aussen} wird die oberste Erde auf {@code anteil} der Fläche durch
+     * {@code belag} ersetzt (Moos, Podsol, Nylium, Kies …); was darauf nicht bestehen kann, verschwindet.
+     */
+    static void flecken(VillageBuilder b, double innen, double aussen, float anteil, int salz, @Nullable BiPredicate<Integer, Integer> frei, Stoff belag) {
+        int R = (int) Math.ceil(aussen);
+        for (int x = -R; x <= R; x++) {
+            for (int z = -R; z <= R; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d < innen || d > aussen || !b.here(x, 0, z) || frei != null && frei.test(x, z)) {
+                    continue;
+                }
+                // zum Rand hin werden die Flecken kleiner, damit kein Kreis zu sehen ist
+                double rest = Math.min(1.0, (aussen - d) / 3.0);
+                if (fleck(b, x, 0, z, 3.8, salz) >= anteil * rest) {
+                    continue;
+                }
+                int y = Kit.groundAt(b, x, z, 9);
+                if (y == Integer.MIN_VALUE || !erde(b.get(x, y - 1, z)) || b.get(x, y - 1, z).is(Blocks.DIRT_PATH)) {
+                    continue;
+                }
+                b.set(x, y - 1, z, belag.at(b, x, y - 1, z));
+                BlockState above = b.get(x, y, z);
+                if (!above.isAir() && !above.canSurvive(b.level, b.world(x, y, z))) {
+                    b.set(x, y, z, Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /**
      * Ein kleiner Nadelbaum (Stamm {@code hoch}, Fuß bei {@code base}), die Zweige in Stockwerken nach oben schmaler. Er steht auf dem
      * ebenen Platz des Bauwerks: Wie hoch der gewachsene Boden am Stamm liegt, wüsste nur der Chunk, in dem der Stamm steht.
      */
