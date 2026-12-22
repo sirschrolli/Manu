@@ -1,0 +1,32 @@
+// Spiegelbilder: Jedes trägt die Rüstung des Spielers, den es spiegelt, und führt einen Gegenstand aus seinem Inventar – in der anderen Hand, und
+// sein Name steht in Spiegelschrift. Alles sind nur Abschriften: Beim Zerspringen fällt nichts davon („minecraft:equipment“ in bp/entities/dungeon.patch.json).
+// Seine Gestalt ist eine schlichte Figur (rp/entity/mirror_image.entity.json) – die Haut eines Spielers bekommt in Bedrock kein anderes Wesen zu sehen.
+import { EquipmentSlot } from "@minecraft/server";
+
+const WORN = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
+const SLOTS = { Head: "slot.armor.head", Chest: "slot.armor.chest", Legs: "slot.armor.legs", Feet: "slot.armor.feet", Mainhand: "slot.weapon.mainhand" };
+/** Womit es kämpft: Davon hängt ab, wie es die Arme hält (Eigenschaft kingdomsatwar:weapon) und ob es schießt. */
+export const WEAPON = { MELEE: 0, BOW: 1, CROSSBOW: 2, TRIDENT: 3 };
+
+export const weaponOf = item => (/crossbow$/.test(item?.typeId) ? WEAPON.CROSSBOW : /(^|[:_])bow$/.test(item?.typeId) ? WEAPON.BOW : /trident$/.test(item?.typeId) ? WEAPON.TRIDENT : WEAPON.MELEE);
+
+/** Ein Name in Spiegelschrift. */
+export const mirrorWriting = name => [...name].reverse().join("");
+
+function wear(image, slot, item) {
+  const equippable = image.getComponent("minecraft:equippable");
+  if (equippable) return void equippable.setEquipment(slot, item);
+  // (das Spiegelbild hat diese Schnittstelle heute nicht, auf dem Server gemessen: Der Befehl bringt Art und Haltbarkeit, Verzauberungen und Farbe fehlen)
+  const damage = item?.getComponent("minecraft:durability")?.damage ?? 0;
+  image.runCommand(`replaceitem entity @s ${SLOTS[slot]} 0 ${item?.typeId ?? "air"} 1 ${damage}`);
+}
+
+/** Zieht einem Spiegelbild die Rüstung des Spielers an und gibt ihm diesen einen Gegenstand in die Hand (ohne: leere Hände). */
+export function dress(image, player, item) {
+  const worn = player.getComponent("minecraft:equippable");
+  for (const slot of WORN) wear(image, slot, worn.getEquipment(slot)?.clone());
+  let held = item?.clone();
+  if (held) held.amount = 1;
+  wear(image, EquipmentSlot.Mainhand, held);
+  image.setProperty("kingdomsatwar:weapon", weaponOf(held));
+}

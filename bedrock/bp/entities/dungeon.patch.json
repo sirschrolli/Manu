@@ -1,0 +1,21 @@
+{
+  "mirror_image": {
+    "minecraft:entity": {
+      "description": {
+        "properties": { "kingdomsatwar:weapon": { "type": "int", "range": [0, 3], "default": 0, "client_sync": true } }
+      },
+      "components": {
+        "minecraft:equipment": {
+          "slot_drop_chance": [
+            { "slot": "slot.weapon.mainhand", "drop_chance": 0 },
+            { "slot": "slot.weapon.offhand", "drop_chance": 0 },
+            { "slot": "slot.armor.head", "drop_chance": 0 },
+            { "slot": "slot.armor.chest", "drop_chance": 0 },
+            { "slot": "slot.armor.legs", "drop_chance": 0 },
+            { "slot": "slot.armor.feet", "drop_chance": 0 }
+          ]
+        }
+      }
+    }
+  }
+}

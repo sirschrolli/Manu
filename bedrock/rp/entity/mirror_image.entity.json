@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:mirror_image",
+      "min_engine_version": "1.26.0",
+      "materials": { "default": "entity_alphablend" },
+      "textures": { "default": "textures/entity/steve" },
+      "geometry": { "default": "geometry.kaw.mirror_image" },
+      "animations": {
+        "idle": "animation.kaw.citizen.idle",
+        "walk": "animation.kaw.citizen.walk",
+        "look": "animation.kaw.citizen.look",
+        "hold": "animation.kaw.mirror_image.hold",
+        "swing": "animation.kaw.mirror_image.swing",
+        "bow": "animation.kaw.mirror_image.bow",
+        "crossbow": "animation.kaw.mirror_image.crossbow",
+        "trident": "animation.kaw.mirror_image.trident"
+      },
+      "scripts": {
+        "initialize": ["variable.aim = 0;"],
+        "pre_animation": [
+          "variable.weapon = query.property('kingdomsatwar:weapon');",
+          "variable.aim = math.clamp(variable.aim + (variable.weapon > 0 && query.has_target ? query.delta_time : -query.delta_time) * 4, 0, 1);"
+        ],
+        "scale": "0.9375",
+        "animate": [
+          "idle",
+          { "walk": "math.min(query.modified_move_speed, 1)" },
+          "look",
+          { "hold": "query.is_item_equipped('main_hand') * (1 - variable.aim)" },
+          { "bow": "variable.weapon == 1 ? variable.aim : 0" },
+          { "crossbow": "variable.weapon == 2 ? variable.aim : 0" },
+          { "trident": "variable.weapon == 3 ? variable.aim : 0" },
+          { "swing": "variable.attack_time > 0" }
+        ]
+      },
+      "render_controllers": ["controller.render.kaw.mirror_image"],
+      "enable_attachables": true
+    }
+  }
+}
