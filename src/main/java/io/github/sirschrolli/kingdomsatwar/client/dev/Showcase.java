@@ -234,6 +234,7 @@ final class Showcase {
                 case "uicheck" -> UiCheckShowcase.all(steps);
                 case "party" -> PartyShowcase.fight(steps);
                 case "gruppe" -> GroupShowcase.together(steps);
+                case "klang" -> SoundShowcase.rooms(steps);              // seit 1.0 Beta 17: Hörprüfung des Raumklangs
                 case "waystone" -> WaystoneShowcase.waystones(steps);
                 case "audit" -> AuditShowcase.audit(steps);
                 case "veterans" -> VeteranShowcase.veterans(steps);
