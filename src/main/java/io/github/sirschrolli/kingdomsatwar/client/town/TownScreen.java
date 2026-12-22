@@ -711,20 +711,16 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.tierTooltip(g, tier, mouseX, mouseY);
         }
         y += 5;
-        // Betten, Zuzug, Stimmung (wer hier nicht regiert, sieht statt der Stimmung den Herrn)
-        long homeless = v.residents().stream().filter(r -> !r.bed()).count();
+        // Betten, Zuzug, Stimmung (wer hier nicht regiert, sieht statt der Stimmung den Herrn). Seit 1.0 Beta 18 zählen die Plätze am
+        // Lagerfeuer nur im Lager der ersten Tage mit – danach die richtigen Betten und wer keins hat
+        int homeless = this.homeless();
         boolean crowded = homeless > 0 && tier != TownTier.CAMP;
         this.itemScaled(g, new ItemStack(Items.BED.red()), x, y - 3, 0.75f);
-        this.fitted(g, Component.translatable("gui.kingdomsatwar.town.beds", residents, v.capacity()), x + 15, y, 125, crowded ? 0xFF8A6A10 : TEXT);
+        this.fitted(g, tier == TownTier.CAMP ? Component.translatable("gui.kingdomsatwar.town.beds.places", residents, v.capacity())
+                : crowded ? Component.translatable("gui.kingdomsatwar.town.beds.without", homeless, residents)
+                : Component.translatable("gui.kingdomsatwar.town.beds", residents, this.houseBeds()), x + 15, y, 125, crowded ? 0xFF8A6A10 : TEXT);
         if (this.inside(mouseX, mouseY, x, y - 3, 140, 12)) {
-            // seit 1.0 Beta 18: wie sich das zusammensetzt – und wer ohne Bett auskommen muss
-            List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable("gui.kingdomsatwar.town.beds.hint",
-                    Math.max(0, v.capacity() - Town.CAMP_BEDS), Town.CAMP_BEDS), 220));
-            if (homeless > 0) {
-                tip.addAll(this.font.split(Component.translatable(crowded ? "gui.kingdomsatwar.town.beds.homeless" : "gui.kingdomsatwar.town.beds.camp",
-                        homeless).withStyle(crowded ? ChatFormatting.GOLD : ChatFormatting.GRAY), 220));
-            }
-            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+            g.setTooltipForNextFrame(this.font, this.bedTip(), mouseX, mouseY);
         }
         y += 13;
         this.drawSettlers(g, x, y, mouseX, mouseY);
@@ -794,9 +790,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         int rx = x0 + 158;
         int ry = y0 + 4;
         g.fill(rx - 7, y0 + 2, rx - 6, y0 + CONTENT_H - 4, 0x40765A34);
-        g.text(this.font, Component.translatable("gui.kingdomsatwar.town.projects").withStyle(ChatFormatting.BOLD), rx, ry, TEXT, false);
-        Component builders = Component.translatable("gui.kingdomsatwar.town.builders", this.count(Profession.BUILDER));
-        g.text(this.font, builders, rx + 140 - this.font.width(builders), ry, MUTED, false);
+        Component heading = Component.translatable("gui.kingdomsatwar.town.projects").withStyle(ChatFormatting.BOLD);
+        g.text(this.font, heading, rx, ry, TEXT, false);
         ry += 13;
         if (v.projects().isEmpty()) {
             for (FormattedCharSequence line : this.font.split(Component.translatable("gui.kingdomsatwar.town.no_projects"), 138)) {
@@ -809,8 +804,12 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 : 6 + 10 * this.font.split(Component.translatable("gui.kingdomsatwar.town.storage.none"), 140).size());
         for (int i = 0; i < v.projects().size(); i++) {
             TownView.ProjectView p = v.projects().get(i);
-            // seit 1.0 Beta 13: fehlt für den Rest des Baus etwas, bekommt die Karte eine dritte Zeile „Fehlt: …“
-            int cardH = p.lack().any() ? 41 : 30;
+            // seit 1.0 Beta 13: fehlt für den Rest des Baus etwas, bekommt die Karte eine dritte Zeile „Fehlt: …“; steht darüber noch,
+            // warum gerade niemand arbeitet (seit 1.0 Beta 18; fehlen nur Baustoffe, sagt das schon diese Zeile), rückt sie etwas tiefer
+            TownView.Pause pause = p.pauseValue();
+            boolean rests = pause != TownView.Pause.NONE && pause != TownView.Pause.MATERIAL;
+            int lackY = rests ? 36 : 29;
+            int cardH = p.lack().any() ? lackY + 12 : 30;
             if (ry + cardH > storageY - 4) {
                 Component more = Component.translatable("gui.kingdomsatwar.town.more_projects", v.projects().size() - i);
                 g.text(this.font, more, rx, ry, MUTED, false);
@@ -842,7 +841,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             g.text(this.font, pct, rx + 136 - this.font.width(pct), ry + 4, MUTED, false);
             if (p.lack().any()) {
                 // seit 1.0 Beta 13: was fehlt, mit Bild und Menge (vorher nur „wartet auf …“, abgeschnitten); rot, wenn er wartet
-                this.drawLack(g, p, rx, ry + 29, mouseX, mouseY);
+                this.drawLack(g, p, rx, ry + lackY, mouseX, mouseY);
             }
             if (p.stalled() && p.site().isEmpty()) {
                 // er wartet: der Balken rot, darüber beim Darüberfahren der Hinweis
@@ -874,9 +873,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                     }
                 }
             }
-            // seit 1.0 Beta 18: warum hier gerade niemand arbeitet (fehlen Baustoffe, sagt das schon die Zeile „Fehlt:“)
-            TownView.Pause pause = p.pauseValue();
-            if (pause != TownView.Pause.NONE && pause != TownView.Pause.MATERIAL) {
+            // seit 1.0 Beta 18: warum hier gerade niemand arbeitet
+            if (rests) {
                 boolean calm = pause == TownView.Pause.NEXT || pause == TownView.Pause.OFF;
                 this.small(g, Component.translatable(pause.key() + (pause == TownView.Pause.NEXT && i > 1 ? ".later" : "")), rx + 24, ry + 23, barW + 2,
                         calm ? MUTED : BAD);
@@ -924,8 +922,36 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             }
             ry += cardH + 3;
         }
-        this.drawAdvice(g, rx, ry + (v.projects().isEmpty() ? 4 : 1), storageY - 5, y0 + 4, mouseX, mouseY);
+        // „Baustellen“, dahinter – wenn für den Rat kein Platz mehr ist – ein „!“, rechts die Zahl der Baumeister
+        int mark = rx + this.font.width(heading) + 3;
+        boolean marked = this.drawAdvice(g, rx, ry + (v.projects().isEmpty() ? 4 : 1), storageY - 5, mark, y0 + 4, mouseX, mouseY);
+        Component builders = Component.translatable("gui.kingdomsatwar.town.builders", this.count(Profession.BUILDER));
+        int room = rx + 140 - mark - (marked ? 12 : 3);
+        this.fitted(g, builders, rx + 140 - Math.min(room, this.font.width(builders)), y0 + 4, room, MUTED);
         this.drawStorage(g, rx, storageY, mouseX, mouseY);
+    }
+
+    /** Bürger ohne Bett. */
+    private int homeless() {
+        return (int) this.view.residents().stream().filter(r -> !r.bed()).count();
+    }
+
+    /** Betten in den Häusern (ohne die Plätze am Lagerfeuer beim Banner). */
+    private int houseBeds() {
+        return Math.max(0, this.view.capacity() - Town.CAMP_BEDS);
+    }
+
+    /** Seit 1.0 Beta 18: wie viele Betten es gibt, wer am Banner lagern kann – und wer ohne Bett auskommen muss. */
+    private List<FormattedCharSequence> bedTip() {
+        int homeless = this.homeless();
+        List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable("gui.kingdomsatwar.town.beds.hint", this.houseBeds(),
+                Town.CAMP_BEDS), 220));
+        if (homeless > 0) {
+            boolean camp = this.view.tierValue() == TownTier.CAMP;
+            tip.addAll(this.font.split(Component.translatable(camp ? "gui.kingdomsatwar.town.beds.camp" : "gui.kingdomsatwar.town.beds.homeless", homeless)
+                    .withStyle(camp ? ChatFormatting.GRAY : ChatFormatting.GOLD), 220));
+        }
+        return tip;
     }
 
     /** Der Name eines Gebäudes im Fenster: der des eigenen Plans, der Burgbaustein (als Übersetzungsschlüssel) oder die Gebäudeart. */
@@ -993,12 +1019,13 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
 
     /**
      * Seit 1.0 Beta 18: was der Siedlung am meisten fehlt und was hilft (vom Server, das Wichtigste zuerst) – so viel, wie zwischen
-     * Baustellen und Lager hineinpasst; der Rest steht beim Darüberfahren. Ist gar kein Platz, weist ein „!“ neben der Überschrift darauf hin.
+     * Baustellen und Lager hineinpasst; der Rest steht beim Darüberfahren. Ist gar kein Platz, weist ein „!“ neben „Baustellen“ (an der Stelle
+     * {@code markX}, {@code markY}) darauf hin – dann {@code true}.
      */
-    private void drawAdvice(GuiGraphicsExtractor g, int x, int y, int bottom, int headY, int mouseX, int mouseY) {
+    private boolean drawAdvice(GuiGraphicsExtractor g, int x, int y, int bottom, int markX, int markY, int mouseX, int mouseY) {
         List<Component> advice = this.view.care().advice();
         if (advice.isEmpty()) {
-            return;
+            return false;
         }
         Component heading = Component.translatable("gui.kingdomsatwar.town.advice").withStyle(ChatFormatting.BOLD);
         List<List<FormattedCharSequence>> lines = new ArrayList<>();
@@ -1007,7 +1034,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         }
         int cy = y;
         int shown = 0;
-        if (y + 12 + 10 * lines.getFirst().size() <= bottom) {
+        if (y + 14 + 10 * lines.getFirst().size() <= bottom) {
             g.fill(x - 2, y, x + 142, y + 1, 0x40765A34);
             g.text(this.font, heading, x, y + 4, TEXT, false);
             cy = y + 15;
@@ -1032,10 +1059,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         boolean hover;
         if (shown == 0) {
             // kein Platz: das „!“ neben „Baustellen“
-            int bx = x + this.font.width(Component.translatable("gui.kingdomsatwar.town.projects").withStyle(ChatFormatting.BOLD)) + 4;
-            g.fill(bx, headY - 1, bx + 9, headY + 9, 0xFFB0453A);
-            g.text(this.font, "!", bx + 4, headY, 0xFFF3E6C4, false);
-            hover = this.inside(mouseX, mouseY, bx - 1, headY - 2, 11, 12);
+            g.fill(markX, markY - 1, markX + 7, markY + 9, 0xFFB0453A);
+            g.text(this.font, "!", markX + 3, markY, 0xFFF3E6C4, false);
+            hover = this.inside(mouseX, mouseY, markX - 1, markY - 2, 9, 12);
         } else {
             hover = this.inside(mouseX, mouseY, x, y, 140, cy - y);
         }
@@ -1047,6 +1073,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             }
             g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
         }
+        return shown == 0;
     }
 
     /**
@@ -1149,12 +1176,27 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         Component purseText = Component.translatable("gui.kingdomsatwar.town.purse");
         g.text(this.font, purseText, x0 + 5, y0 + 3, MUTED, false);
         this.price(g, x0 + 9 + this.font.width(purseText), y0 + 2, purse, TEXT);
-        Component beds = Component.translatable("gui.kingdomsatwar.town.free_beds", Math.max(0, v.capacity() - v.residents().size()));
-        g.text(this.font, beds, x0 + CONTENT_W - 5 - this.font.width(beds), y0 + 3, MUTED, false);
+        // wie viele noch unterkommen: im Lager der ersten Tage am Feuer, danach (seit 1.0 Beta 18) nur in richtigen Betten – sind die voll,
+        // können zwar noch zwei am Banner lagern, aber das drückt auf die Stimmung (steht beim Darüberfahren)
+        boolean camp = v.tierValue() == TownTier.CAMP;
+        int places = Math.max(0, v.capacity() - v.residents().size());
+        int free = camp ? places : Math.max(0, this.houseBeds() - (v.residents().size() - this.homeless()));
+        Component beds = Component.translatable(camp ? "gui.kingdomsatwar.town.free_places" : "gui.kingdomsatwar.town.free_beds", free);
+        int bedsX = x0 + CONTENT_W - 5 - this.font.width(beds);
+        g.text(this.font, beds, bedsX, y0 + 3, free > 0 ? MUTED : 0xFF8A6A10, false);
+        if (this.inside(mouseX, mouseY, bedsX - 2, y0 + 1, this.font.width(beds) + 4, 12)) {
+            List<FormattedCharSequence> tip = new ArrayList<>(this.bedTip());
+            if (free <= 0) {
+                tip.addAll(this.font.split((places > 0 ? Component.translatable("gui.kingdomsatwar.town.free_beds.only_camp", places)
+                        : Component.translatable("gui.kingdomsatwar.town.hire.no_bed")).withStyle(ChatFormatting.YELLOW), 220));
+            }
+            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+        }
         // seit 1.0 Beta 18: Wer noch jemanden anheuert, muss ihn auch satt bekommen
         if (!v.residents().isEmpty() && v.foodDays() < 2) {
-            Component food = Component.translatable(v.foodDays() == 1 ? "gui.kingdomsatwar.town.food.day" : "gui.kingdomsatwar.town.food.days", v.foodDays());
-            g.text(this.font, food, x0 + CONTENT_W - 5 - this.font.width(beds) - 10 - this.font.width(food), y0 + 3, v.foodDays() < 1 ? BAD : 0xFF8A6A10, false);
+            int foodX = x0 + 9 + this.font.width(purseText) + this.priceWidth(purse) + 8;
+            this.centeredFit(g, Component.translatable(v.foodDays() == 1 ? "gui.kingdomsatwar.town.food.day" : "gui.kingdomsatwar.town.food.days",
+                    v.foodDays()), (foodX + bedsX - 8) / 2, y0 + 3, bedsX - 8 - foodX, v.foodDays() < 1 ? BAD : 0xFF8A6A10);
         }
         int cw = 148;
         // seit 3.2.14 neun Berufe: fünf Reihen passen nur, wenn die Karten etwas flacher werden
@@ -1174,7 +1216,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.card(g, x, y, cw, ch, hover);
             this.face(g, x + 4, y + 4, 16, p, 0);
             this.itemScaled(g, new ItemStack(p.tool()), x + 13, y + 15, 0.5f);
-            g.text(this.font, Component.translatable(p.translationKey()).withStyle(ChatFormatting.BOLD), x + 25, y + textY, TEXT, false);
+            this.fitted(g, Component.translatable(p.translationKey()).withStyle(ChatFormatting.BOLD), x + 25, y + textY, cw - 25 - 51, TEXT);
             if (h.price() <= 0) {
                 g.text(this.font, Component.translatable("gui.kingdomsatwar.town.free"), x + 25, y + priceY + 1, GOOD, false);
             } else {
@@ -1257,7 +1299,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.face(g, x + 2, ry + 2, 12, p, r.variant());
             g.text(this.font, this.ellipsize(r.name(), r.health() < 60 ? 68 : 78), x + 18, ry + 4, TEXT, false);
             this.itemScaled(g, new ItemStack(p.tool()), x + 100, ry + 2, 0.625f);
-            g.text(this.font, this.ellipsize(Component.translatable(p.translationKey()).getString(), 56), x + 113, ry + 4, TEXT, false);
+            this.fitted(g, Component.translatable(p.translationKey()), x + 113, ry + 4, 56, TEXT);
             int stateColor = switch (r.state()) {
                 case 1 -> GOOD;
                 case 2 -> 0xFF3F5A8A;
@@ -1266,8 +1308,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 case 7 -> 0xFF8A6A10;
                 default -> TEXT;
             };
-            g.text(this.font, this.ellipsize(Component.translatable("gui.kingdomsatwar.town.state." + r.state()).getString(), 52), x + 172,
-                    ry + 4, stateColor, false);
+            this.fitted(g, Component.translatable("gui.kingdomsatwar.town.state." + r.state()), x + 172, ry + 4, 54, stateColor);
             // wer verletzt ist: ein kleines Herz hinter dem Namen
             if (r.health() < 60) {
                 g.text(this.font, "❤", x + 21 + this.font.width(this.ellipsize(r.name(), 68)), ry + 4, BAD, false);
@@ -2183,8 +2224,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         this.choice(g, x0 + 2, y0 + 1, w1, 13, settlement, buildPage == 0, mouseX, mouseY, () -> buildPage = 0);
         this.choice(g, x0 + 4 + w1, y0 + 1, w2, 13, castle, buildPage == 1, mouseX, mouseY, () -> buildPage = 1);
         this.choice(g, x0 + 6 + w1 + w2, y0 + 1, w3, 13, buildings, buildPage == BUILDINGS_PAGE, mouseX, mouseY, () -> buildPage = BUILDINGS_PAGE);
-        if (v.care().buildings().stream().anyMatch(TownView.BuildingView::damaged)) {
-            // ein rotes „!“, wenn etwas beschädigt ist
+        if (v.care().buildings().stream().anyMatch(b -> b.damaged() && b.busy() != 1)) {
+            // ein rotes „!“, wenn etwas beschädigt ist (und noch niemand den Auftrag hat, es auszubessern)
             g.fill(x0 + 3 + w1 + w2 + w3, y0, x0 + 9 + w1 + w2 + w3, y0 + 9, 0xFFB0453A);
             g.text(this.font, "!", x0 + 5 + w1 + w2 + w3, y0 + 1, 0xFFF3E6C4, false);
         }

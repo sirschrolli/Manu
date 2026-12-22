@@ -390,7 +390,7 @@ final class EconomyLang {
         t.add("gui.kingdomsatwar.town.residents.no_bed", "No bed yet – sleeps at the banner", "Noch kein Bett – schläft am Banner");
         t.add("gui.kingdomsatwar.town.residents.work", "Workplace: %s", "Arbeitsplatz: %s");
         t.add("gui.kingdomsatwar.town.residents.no_work", "No workplace yet (%s)", "Noch kein Arbeitsplatz (%s)");
-        t.add("gui.kingdomsatwar.town.state.0", "out and about", "unterwegs");
+        t.add("gui.kingdomsatwar.town.state.0", "on the way", "unterwegs");
         t.add("gui.kingdomsatwar.town.state.1", "working", "arbeitet");
         t.add("gui.kingdomsatwar.town.state.2", "asleep", "schläft");
         t.add("gui.kingdomsatwar.town.state.3", "far away", "weit weg");

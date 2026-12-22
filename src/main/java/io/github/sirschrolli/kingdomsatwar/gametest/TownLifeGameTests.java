@@ -79,6 +79,8 @@ final class TownLifeGameTests {
     private record Entry(DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test, String name, int ticks) {}
 
     private static final List<Entry> TESTS = new ArrayList<>();
+    /** So viele Tage lebt das Dorf in {@code town_days} vor sich hin (nur mit {@code -Dkingdomsatwar.days=N}, sonst gibt es den Test nicht). */
+    private static final int DAYS = Integer.getInteger("kingdomsatwar.days", 0);
 
     static {
         test("town_life_old_save", 200, TownLifeGameTests::oldSave);
@@ -98,6 +100,9 @@ final class TownLifeGameTests {
         test("town_life_two_towns", 400, TownLifeGameTests::twoTowns);
         test("town_life_catch_up", 1200, TownLifeGameTests::catchUp);
         test("town_life_texts", 100, TownLifeGameTests::texts);
+        if (DAYS > 0) {
+            test("town_days", DAYS * 24000 + 400, TownLifeGameTests::days);
+        }
     }
 
     private TownLifeGameTests() {}
@@ -1217,6 +1222,127 @@ final class TownLifeGameTests {
         helper.assertValueEqual(count(s.level(), s.town(), Items.BREAD), 4, "Das letzte Brot bleibt für heute");
         s.end(helper);
         helper.succeed();
+    }
+
+    // =====================================================================================
+    // Tage im Dorf (nur zum Zusehen)
+    // =====================================================================================
+
+    /** Der nächste freie Bauplatz rund um das Banner (Mitte des Grundrisses auf einem Raster von vier Blöcken): der Ursprung des Plans. */
+    private static BlockPos spot(Setup s, BuildingType type, Rotation rotation) {
+        for (int r = 12; r <= 44; r += 4) {
+            for (int dx = -r; dx <= r; dx += 4) {
+                for (int dz = -r; dz <= r; dz += 4) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    BoundingBox local = type.blueprint().worldBounds(BlockPos.ZERO, rotation);
+                    BlockPos origin = s.town().banner().offset(dx - (local.minX() + local.maxX()) / 2, 0, dz - (local.minZ() + local.maxZ()) / 2);
+                    BoundingBox box = type.blueprint().worldBounds(origin, rotation);
+                    if (!s.town().overlaps(box.inflatedBy(2)) && !box.inflatedBy(4).isInside(s.town().banner())) {
+                        return origin;
+                    }
+                }
+            }
+        }
+        throw new IllegalStateException("Kein Platz für " + type.id());
+    }
+
+    /**
+     * Ein ganzes Dorf lebt {@link #DAYS} Tage vor sich hin – zum Nachsehen, wer irgendwo hängen bleibt oder ohne Grund herumsteht: Feld,
+     * Hütte, Mine, Schmiede, Taverne, Markt und Wohnhäuser, eine Baustelle nach der anderen, Bäume ringsum, der Herr steht am Banner. Alle
+     * hundert Ticks steht im Protokoll, was jeder tut („[Tage] …“), dazu, was die Siedlung hat.
+     */
+    private static void days(GameTestHelper helper) {
+        Setup s = setup(helper);
+        ServerLevel level = s.level();
+        BlockPos banner = s.town().banner();
+        // ringsum ebenes Land, größer als das Testgelände
+        BlockState floor = level.getBlockState(banner.below());
+        for (BlockPos p : BlockPos.betweenClosed(banner.offset(-60, -3, -60), banner.offset(60, 22, 60))) {
+            boolean own = Math.abs(p.getX() - banner.getX()) < 23 && Math.abs(p.getZ() - banner.getZ()) < 23;
+            BlockState want = p.getY() < banner.getY() ? floor : Blocks.AIR.defaultBlockState();
+            if (!own && level.getBlockState(p) != want) {
+                level.setBlock(p, want, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        BuildingType[] types = {BuildingType.FIELD, BuildingType.LUMBER_HUT, BuildingType.SMITHY, BuildingType.HOUSE, BuildingType.HOUSE, BuildingType.TAVERN,
+                BuildingType.MARKET, BuildingType.HOUSE, BuildingType.MINE, BuildingType.WELL};
+        for (int i = 0; i < types.length; i++) {
+            Rotation rotation = Rotation.values()[i % 4];
+            BlockPos origin = spot(s, types[i], rotation);
+            TownManager.buildInstantly(level, s.town(), types[i], origin, rotation);
+            KingdomsAtWar.LOGGER.info("[Tage] {} {} bei {} {}", types[i].id(), rotation, origin.getX() - banner.getX(), origin.getZ() - banner.getZ());
+        }
+        for (int i = 0; i < 40; i++) {
+            double a = i * 2.399963;
+            BlockPos at = banner.offset((int) (Math.cos(a) * (42 + i % 3 * 6)), 0, (int) (Math.sin(a) * (42 + i % 3 * 6)));
+            if (s.town().overlaps(new BoundingBox(at).inflatedBy(3))) {
+                continue;
+            }
+            level.setBlock(at.below(), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(at, Blocks.OAK_SAPLING.defaultBlockState().setValue(net.minecraft.world.level.block.SaplingBlock.STAGE, 1), Block.UPDATE_ALL);
+            if (level.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.SaplingBlock sapling) {
+                sapling.advanceTree(level, at, level.getBlockState(at), level.getRandom());
+            }
+        }
+        BlockPos store = helper.absolutePos(CENTER.offset(3, 0, 0));
+        TownStorage.supply(level, store, BuildingType.HOUSE.costs());
+        chestFood(helper, s);
+        for (Profession p : new Profession[] {Profession.BUILDER, Profession.FARMER, Profession.LUMBERJACK, Profession.SMITH, Profession.INNKEEPER,
+                Profession.MERCHANT, Profession.MINER, Profession.BUILDER, Profession.FARMER, Profession.MERCHANT}) {
+            spawn(helper, s.town(), p);
+        }
+        BuildingType[] plans = {BuildingType.HOUSE, BuildingType.STOREHOUSE, BuildingType.FIELD, BuildingType.HERB_GARDEN, BuildingType.HOUSE};
+        int[] next = {0};
+        java.util.Map<UUID, Vec3> last = new java.util.HashMap<>();
+        helper.onEachTick(() -> {
+            long tick = helper.getTick();
+            if (tick % 100 != 0) {
+                return;
+            }
+            // immer etwas zu bauen (die Baustoffe müssen sie selbst heranschaffen)
+            if (s.town().projects().isEmpty() && next[0] < plans.length) {
+                BuildingType type = plans[next[0]++];
+                Rotation rotation = Rotation.values()[next[0] % 4];
+                BlockPos origin = spot(s, type, rotation);
+                TownManager.startProject(level, s.town(), type, origin, rotation);
+                KingdomsAtWar.LOGGER.info("[Tage] neue Baustelle {} {} bei {} {}", type.id(), rotation, origin.getX() - banner.getX(), origin.getZ() - banner.getZ());
+            }
+            long time = level.getOverworldClockTime();
+            StringBuilder line = new StringBuilder();
+            for (Town.Resident r : s.town().residents()) {
+                CitizenEntity c = TownManager.citizen(level, r.entity());
+                if (c == null) {
+                    line.append("\n  ").append(r.profession().id()).append(" FORT");
+                    continue;
+                }
+                Vec3 before = last.put(r.entity(), c.position());
+                String goals = c.goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning)
+                        .map(g -> g.getGoal().getClass().getSimpleName()).reduce((a, b) -> a + "+" + b).orElse("-");
+                StringBuilder bag = new StringBuilder();
+                for (int i = 0; i < c.carried().getContainerSize(); i++) {
+                    if (!c.carried().getItem(i).isEmpty()) {
+                        bag.append(c.carried().getItem(i).getCount()).append('x').append(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .getKey(c.carried().getItem(i).getItem()).getPath()).append(' ');
+                    }
+                }
+                line.append(String.format(java.util.Locale.ROOT, "%n  %s|%s|%d,%d,%d|%.1f|%s|%s|%s|%s|%s|%.0f", r.profession().id(), r.name(),
+                        c.blockPosition().getX() - banner.getX(), c.blockPosition().getY() - banner.getY(), c.blockPosition().getZ() - banner.getZ(),
+                        before == null ? 0.0 : before.distanceTo(c.position()), c.isSleeping() ? "schläft" : c.isWorking() ? "arbeitet" : "-", c.idle(), c.woe(),
+                        goals, bag.toString().strip(), c.getHealth()));
+            }
+            int[] stock = TownStorage.counts(level, s.town());
+            Town.Project project = s.town().projects().isEmpty() ? null : s.town().projects().getFirst();
+            KingdomsAtWar.LOGGER.info("[Tage] Tag {} Uhr {} | Holz {} Stein {} Metall {} Essen {} | Bau {} {} wartet {} | Alarm {} | Rat {}{}", time / 24000,
+                    time % 24000, stock[0], stock[1], stock[2], TownFood.pantry(level, s.town()), project == null ? "-" : project.type.id(),
+                    project == null ? 0 : Math.round(project.fraction() * 100), project == null ? "-" : project.waiting, TownLife.alarm(level, s.town()),
+                    advice(level, s.town()), line);
+        });
+        helper.runAfterDelay(DAYS * 24000L, () -> {
+            s.end(helper);
+            helper.succeed();
+        });
     }
 
     // =====================================================================================

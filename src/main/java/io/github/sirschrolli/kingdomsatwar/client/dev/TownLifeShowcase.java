@@ -42,6 +42,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * Hinweisen und draußen mit den Bildern über den Köpfen –, zuletzt ein Dorf, in dem alles gut läuft.
  */
 final class TownLifeShowcase {
+    /** Die Zeilen der Übersicht (Höhe im Fenster), solange die Zeile unter der Stufe nicht umbricht. */
+    private static final int BEDS = 96;
+    private static final int SETTLERS = 109;
+    private static final int MOOD = 122;
+    private static final int FOOD = 135;
+
     private TownLifeShowcase() {}
 
     static void scene(Deque<Step> steps) {
@@ -115,20 +121,21 @@ final class TownLifeShowcase {
                 smith.setHealth(smith.getMaxHealth() * 0.4f);
             }
         }));
-        steps.add(Step.waitTicks(600));
+        steps.add(Step.waitTicks(900));
         open(steps, ox, oz, g);
         shot(steps, "life_worries_overview", -1, -1);
         shot(steps, "life_worries_tip_tier", 60, 62);
-        shot(steps, "life_worries_tip_beds", 60, 104);
-        shot(steps, "life_worries_tip_settlers", 60, 117);
-        shot(steps, "life_worries_tip_mood", 60, 130);
-        shot(steps, "life_worries_tip_food", 60, 143);
+        shot(steps, "life_worries_tip_beds", 60, BEDS);
+        shot(steps, "life_worries_tip_settlers", 60, SETTLERS);
+        shot(steps, "life_worries_tip_mood", 60, MOOD);
+        shot(steps, "life_worries_tip_food", 60, FOOD);
         shot(steps, "life_worries_tip_site", 200, 88);
         shot(steps, "life_worries_tip_lack", 200, 101);
         shot(steps, "life_worries_tip_second", 200, 133);
-        shot(steps, "life_worries_tip_advice", 200, 165);
+        shot(steps, "life_worries_tip_advice", 235, 60);
         tab(steps, 1);
         shot(steps, "life_worries_hire", -1, -1);
+        shot(steps, "life_worries_hire_beds", 280, 59);
         shot(steps, "life_worries_hire_smith", 9 + 2 + 60, 52 + 15 + 2 * 26 + 12);
         tab(steps, 2);
         shot(steps, "life_worries_residents", -1, -1);
@@ -146,8 +153,8 @@ final class TownLifeShowcase {
         language(steps, "en_us");
         tab(steps, 0);
         shot(steps, "life_en_overview", -1, -1);
-        shot(steps, "life_en_tip_settlers", 60, 117);
-        shot(steps, "life_en_tip_food", 60, 143);
+        shot(steps, "life_en_tip_settlers", 60, SETTLERS);
+        shot(steps, "life_en_tip_food", 60, FOOD);
         tab(steps, 1);
         shot(steps, "life_en_hire", -1, -1);
         tab(steps, 2);
@@ -184,6 +191,14 @@ final class TownLifeShowcase {
         steps.add(Step.waitTicks(90));
         steps.add(Step.waitForChunks(300));
         steps.add(Step.screenshot("life_worries_icons"));
+        // auch der Baumeister hat nichts bekommen: Die Baustelle ruht – und das Fenster sagt, warum
+        steps.add(Step.server(level -> {
+            if (level.getEntity(who[0]) instanceof CitizenEntity c) {
+                c.setFedDay(TownLife.day(level) - 1);
+                c.mealTick(level);
+            }
+        }));
+        steps.add(Step.waitTicks(10));
         open(steps, ox, oz, g);
         shot(steps, "life_worries_hungry", -1, -1);
         shot(steps, "life_worries_hungry_tip_site", 200, 88);
@@ -210,8 +225,18 @@ final class TownLifeShowcase {
             TownManager.buildInstantly(level, town, BuildingType.TAVERN, new BlockPos(ox + 15, y, oz + 8), Rotation.COUNTERCLOCKWISE_90);
             TownManager.buildInstantly(level, town, BuildingType.WELL, new BlockPos(ox + 1, y, oz + 9), Rotation.NONE);
             TownManager.buildInstantly(level, town, BuildingType.HERB_GARDEN, new BlockPos(ox + 1, y, oz + 19), Rotation.NONE);
-            for (Profession p : new Profession[] {Profession.BUILDER, Profession.FARMER, Profession.LUMBERJACK, Profession.INNKEEPER, Profession.BUILDER,
-                    Profession.BUILDER, Profession.BUILDER}) {
+            TownManager.buildInstantly(level, town, BuildingType.SMITHY, new BlockPos(ox - 14, y, oz + 23), Rotation.CLOCKWISE_90);
+            TownManager.buildInstantly(level, town, BuildingType.MARKET, new BlockPos(ox + 17, y, oz + 23), Rotation.COUNTERCLOCKWISE_90);
+            // ein paar Bäume hinter der Hütte: Der Holzfäller hat zu tun
+            for (int i = 0; i < 7; i++) {
+                BlockPos at = new BlockPos(ox - 18 + i * 6, y, oz - 27 + i % 2 * 2);
+                level.setBlock(at, Blocks.OAK_SAPLING.defaultBlockState().setValue(net.minecraft.world.level.block.SaplingBlock.STAGE, 1), Block.UPDATE_ALL);
+                if (level.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.SaplingBlock sapling) {
+                    sapling.advanceTree(level, at, level.getBlockState(at), level.getRandom());
+                }
+            }
+            for (Profession p : new Profession[] {Profession.BUILDER, Profession.FARMER, Profession.LUMBERJACK, Profession.INNKEEPER, Profession.SMITH,
+                    Profession.MERCHANT, Profession.MERCHANT, Profession.BUILDER}) {
                 TownManager.spawnCitizen(level, town, p);
             }
             BlockPos chest = new BlockPos(ox + 3, y, oz);
@@ -231,10 +256,10 @@ final class TownLifeShowcase {
         steps.add(Step.screenshot("life_happy_village"));
         open(steps, ox, oz, g);
         shot(steps, "life_happy_overview", -1, -1);
-        shot(steps, "life_happy_tip_mood", 60, 130);
-        shot(steps, "life_happy_tip_settlers", 60, 117);
-        shot(steps, "life_happy_tip_food", 60, 143);
-        shot(steps, "life_happy_tip_advice", 200, 105);
+        shot(steps, "life_happy_tip_mood", 60, MOOD);
+        shot(steps, "life_happy_tip_settlers", 60, SETTLERS);
+        shot(steps, "life_happy_tip_food", 60, FOOD);
+        shot(steps, "life_happy_tip_advice", 200, 125);
         tab(steps, 2);
         shot(steps, "life_happy_residents", -1, -1);
         close(steps);

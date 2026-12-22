@@ -289,8 +289,14 @@ final class TownLifeLang {
                 "Soldaten, die hier Wache stehen, essen mit.");
         t.add("gui.kingdomsatwar.town.food.yesterday", "Yesterday the farmers brought %s meals to the storage, %s were eaten.",
                 "Gestern brachten die Bauern %s Mahlzeiten ins Lager, %s wurden gegessen.");
+        t.add("gui.kingdomsatwar.town.beds.places", "Sleeping places: %s of %s", "Schlafplätze: %s von %s");
+        t.add("gui.kingdomsatwar.town.beds.without", "Without a bed: %s of %s", "Ohne Bett: %s von %s");
         t.add("gui.kingdomsatwar.town.beds.hint", "%s beds in houses. %s more can camp at the banner until there are enough houses.",
                 "%s Betten in den Häusern. Dazu können %s am Banner lagern, bis es genug Häuser gibt.");
+        t.add("gui.kingdomsatwar.town.free_places", "Free places: %s", "Freie Plätze: %s");
+        t.add("gui.kingdomsatwar.town.free_beds.only_camp", "All beds are taken. You can still hire %s, but they will have to camp at the banner – and grumble. "
+                + "Better build a house first.", "Alle Betten sind belegt. Du kannst zwar noch %s anheuern, aber die müssten am Banner lagern – und murren. "
+                + "Bau lieber erst ein Haus.");
         t.add("gui.kingdomsatwar.town.beds.homeless", "Without a bed: %s – that weighs on the mood. Build houses.",
                 "Ohne Bett: %s – das drückt auf die Stimmung. Bau Häuser.");
         t.add("gui.kingdomsatwar.town.beds.camp", "Without a bed: %s – nobody minds that in a camp.", "Ohne Bett: %s – in einem Lager stört das noch niemanden.");
