@@ -1,0 +1,75 @@
+// Der Lohn: Beute, Erfahrung und der Sieg in der Zählung jedes Mitstreiters. Wer den Boss zuletzt traf, findet seine Beute am Boden; jeder andere
+// würfelt seine eigene und bekommt sie gleich ins Inventar. Beim ersten eigenen Sieg kommt die sichere Zugabe dazu (loot_tables/entities/<name>.first).
+import { world } from "@minecraft/server";
+import { FIRST_KILLS } from "../../data/loot.js";
+import { emit } from "../../core/bus.js";
+import { hand } from "../../core/coins.js";
+import { playerBook } from "../../core/store.js";
+import { t, tell } from "../../core/text.js";
+import { report } from "../../core/time.js";
+import { near, owner } from "./party.js";
+import { groundY } from "./space.js";
+
+const FIRST = new Set(FIRST_KILLS);
+const wins = playerBook("kaw:boss_wins", () => ({}));
+/** Wie oft dieser Spieler diesen Boss schon besiegt hat. */
+export const victories = (player, id) => wins.of(player)[id] ?? 0;
+
+/** Würfelt eine Beutetabelle („entities/fire_mage“). */
+export function roll(path) {
+  try {
+    const manager = world.getLootTableManager();
+    const table = manager.getLootTable(path);
+    return (table && manager.generateLootFromTable(table)) ?? [];
+  } catch (error) {
+    report(`Beute ${path}`, error);
+    return [];
+  }
+}
+
+/** Ein sicherer Platz für Beute: fester Boden unter dem Boss, sonst beim nächsten Mitstreiter. */
+export function refuge(boss, players = near(boss)) {
+  if (boss.def.lootAt) return boss.def.lootAt(boss);
+  const y = groundY(boss.dimension, boss.pos, 4, 40);
+  if (y !== undefined) {
+    const below = boss.dimension.getBlock({ x: boss.pos.x, y, z: boss.pos.z });
+    if (!below?.isLiquid) return { x: boss.pos.x, y: y + 0.3, z: boss.pos.z };
+  }
+  return players[0]?.location ?? boss.home ?? boss.pos;
+}
+
+function drop(dimension, stack, at) {
+  const a = Math.random() * Math.PI * 2, r = Math.random() * 1.2;
+  try {
+    dimension.spawnItem(stack, { x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r }).clearVelocity();
+  } catch (error) {
+    report("Beute ablegen", error);
+  }
+}
+
+/** Gibt allen ihren Lohn und nennt die Spieler, die gewonnen haben. */
+export function reward(boss) {
+  const { def, dimension, name } = boss;
+  const players = near(boss);
+  const victor = owner(boss.killer) ?? players[0];
+  const at = refuge(boss, players);
+  const path = def.loot === undefined ? `entities/${name}` : def.loot;
+  const xp = def.xp ?? boss.body.xp ?? 0;
+  if (!players.length && path) for (const stack of roll(path)) drop(dimension, stack, at);
+  for (const player of players) {
+    const book = wins.of(player);
+    const count = (book[boss.id] = (book[boss.id] ?? 0) + 1);
+    wins.touch(player);
+    const stacks = path ? roll(path) : [];
+    if (count === 1 && FIRST.has(name)) stacks.push(...roll(`entities/${name}.first`));
+    if (def.extra) stacks.push(...(def.extra(boss, player, count) ?? []));
+    if (player.id === victor?.id) stacks.forEach(stack => drop(dimension, stack, at));
+    else {
+      stacks.forEach(stack => hand(player, stack));
+      tell(player, "§6", t(stacks.length ? "message.kingdomsatwar.party.loot" : "message.kingdomsatwar.party.victory", boss.title));
+    }
+    emit("enemy_killed", { player, entity: boss.entity, id: boss.id, weapon: player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"), boss: true, first: count === 1 });
+  }
+  for (let i = 0; xp && i < 8; i++) dimension.spawnXp({ x: at.x, y: at.y + 1, z: at.z }, Math.ceil(xp / 8));
+  return players;
+}

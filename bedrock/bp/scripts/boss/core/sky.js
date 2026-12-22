@@ -1,0 +1,175 @@
+// Die Himmelswacht: Wer im Kampf zu lange gleitet, den nimmt der Boss ins Visier. Landet er nicht, löst sich ein Bannpfeil, jagt ihm nach und holt
+// ihn herunter – Schaden, Ende des Gleitens, Flugbann. Zahlen wie in Java (SkyWard, SkyBoltEntity, SkyTheme).
+//
+//   sky: { tier: 1, color: 0xff7a2a, sprite: "flame", rider(victim, boss) { … } }
+
+import { alive } from "../../core/combat.js";
+import { give as banish, level } from "../../core/effects.js";
+import { actionbar, t } from "../../core/text.js";
+import { clamp } from "../../core/vec.js";
+import { AFFLICT, fighter, give } from "./foes.js";
+import { burst, chatColor, flat, line, sound } from "./fx.js";
+import { unit } from "./space.js";
+
+const RANGE = 64, HEIGHT = 96;
+/** Gute Schwingen verkürzen den Bann. */
+const WINGS = { "kingdomsatwar:creator_wings": 0.4, "kingdomsatwar:glitch_wings": 0.6, "kingdomsatwar:star_wings": 0.7, "kingdomsatwar:fae_elytra": 0.85 };
+/** Zugaben des Treffers für die Elemente. */
+export const RIDERS = {
+  fire: e => AFFLICT.burn(e, 5), ice: e => give(e, "slowness", 100, 1), lightning: e => give(e, "weakness", 120, 0) && give(e, "glowing", 120, 0), nature: e => give(e, "poison", 100, 1),
+  earth: e => give(e, "slowness", 80, 2), water: e => (e.extinguishFire(false), give(e, "slowness", 120, 0)), shadow: e => give(e, "darkness", 100, 0),
+};
+/** Die Himmelswacht eines Elements (Drachen und Erzmagier). */
+export const skyOf = (element, more = {}) => ({
+  tier: 1, color: { fire: 0xff7a2a, ice: 0x9fe8ff, lightning: 0xffe94a, nature: 0x7fe05a, earth: 0xd0a468, water: 0x4fd0f0, shadow: 0x9a6cff }[element], sprite: element, rider: RIDERS[element], ...more,
+});
+
+export class SkyWard {
+  constructor(boss, theme) {
+    this.boss = boss;
+    this.theme = theme;
+    this.air = new Map();
+    this.cooldown = 0;
+    this.bolt = undefined;
+  }
+
+  tick() {
+    const { boss, theme } = this;
+    if (this.cooldown > 0) this.cooldown--;
+    if (this.bolt) this.fly();
+    if (!boss.fighting) {
+      this.air.clear();
+      return;
+    }
+    if (boss.age % 2) return;
+    let worst, most = 0;
+    const low = boss.share < 0.5;
+    const near = new Set();
+    for (const player of boss.dimension.getPlayers({ location: boss.pos, maxDistance: RANGE + HEIGHT })) {
+      if (!this.flying(player)) continue;
+      near.add(player.id);
+      const time = (this.air.get(player.id) ?? 0) + 2;
+      this.air.set(player.id, time);
+      if (time > most) [worst, most] = [player, time];
+    }
+    for (const [id, time] of this.air) if (!near.has(id)) time > 4 ? this.air.set(id, time - 4) : this.air.delete(id);
+    if (worst && !this.bolt && this.cooldown <= 0 && most >= (low ? 25 : 40)) {
+      const charge = low ? 22 : 30;
+      this.bolt = { target: worst, state: "charge", t: 0, charge, lost: 0, last: worst.location, v: { x: 0, y: 0, z: 0 } };
+      this.cooldown = 80 + charge;
+      this.air.delete(worst.id);
+      actionbar(worst, chatColor(theme.color), t("message.kingdomsatwar.sky_ward.marked", boss.title));
+      sound(boss.dimension, "kingdomsatwar:boss.sky_ward.mark", worst.location, 1.2, 1);
+      sound(boss.dimension, "kingdomsatwar:boss.sky_ward.charge", this.anchor(), 4, 30 / Math.max(18, charge));
+    }
+  }
+
+  flying(player) {
+    if (!alive(player) || !player.isGliding || !fighter(player) || level(player, "flight_ban")) return false;
+    const { pos } = this.boss, l = player.location;
+    return Math.hypot(l.x - pos.x, l.z - pos.z) <= RANGE && Math.abs(l.y - pos.y) <= HEIGHT;
+  }
+  /** Das Siegel schwebt ein Stück über dem Kopf. */
+  anchor() {
+    const { pos, body } = this.boss;
+    return { x: pos.x, y: pos.y + body.height + 1.5 + Math.min(2.5, body.width * 0.25), z: pos.z };
+  }
+
+  fly() {
+    const { boss, theme, bolt } = this, { target } = bolt;
+    if (!alive(target) || target.dimension.id !== boss.dimension.id) return void (this.bolt = undefined);
+    bolt.t++;
+    const at = target.location;
+    const step = { x: at.x - bolt.last.x, y: at.y - bolt.last.y, z: at.z - bolt.last.z };
+    if (Math.hypot(step.x, step.y, step.z) < 6) for (const a of ["x", "y", "z"]) bolt.v[a] = bolt.v[a] * 0.4 + step[a] * 0.6;
+    bolt.last = at;
+    bolt.lost = target.isGliding ? 0 : bolt.lost + 1;
+    const { dimension } = boss;
+    if (bolt.state === "charge") {
+      const from = this.anchor();
+      if (bolt.lost >= 10 || !boss.fighting) {                       // gelandet: das Siegel erlischt
+        this.cooldown = Math.min(this.cooldown, 30);
+        this.end(from);
+        return;
+      }
+      if (bolt.t % 5 === 1) {
+        flat(dimension, "circle", from, 1.4, 1.4 + bolt.t / bolt.charge, 7, { color: theme.color, spin: 200 });
+        line(dimension, "glow", from, at, { n: 30, color: theme.color, size: 0.12, ticks: 6 });
+        burst(dimension, theme.sprite, from, { n: 5, radius: 1.5, speed: -3, ticks: 8 });
+      }
+      if (bolt.t < bolt.charge) return;
+      bolt.state = "hunt";
+      bolt.t = 0;
+      bolt.at = from;
+      bolt.speed = 0.9;
+      bolt.dir = unit({ x: at.x - from.x, y: at.y - from.y, z: at.z - from.z });
+      sound(dimension, "kingdomsatwar:boss.sky_ward.launch", from, 4, 1);
+      return;
+    }
+    const top = 1.7 + theme.tier * 0.2;
+    bolt.speed = Math.min(top, bolt.speed + 0.12);
+    if (bolt.state === "hunt" && bolt.lost >= 8) {
+      bolt.state = "free";
+      bolt.t = 106;
+    }
+    if (bolt.t > 120) return this.end(bolt.at);
+    if (bolt.state === "hunt") {
+      const lead = clamp(Math.hypot(at.x - bolt.at.x, at.y - bolt.at.y, at.z - bolt.at.z) / Math.max(bolt.speed, top * 0.9), 0, 30);
+      const want = unit({ x: at.x + bolt.v.x * lead - bolt.at.x, y: at.y + 0.6 + bolt.v.y * lead - bolt.at.y, z: at.z + bolt.v.z * lead - bolt.at.z });
+      bolt.dir = steer(bolt.dir, want, (4.5 + theme.tier) * Math.PI / 180);
+    }
+    const next = { x: bolt.at.x + bolt.dir.x * bolt.speed, y: bolt.at.y + bolt.dir.y * bolt.speed, z: bolt.at.z + bolt.dir.z * bolt.speed };
+    line(dimension, "glow", bolt.at, next, { n: 7, color: theme.color, size: 0.3, ticks: 9, spread: 0.05 });
+    if (bolt.t % 3 === 0) burst(dimension, theme.sprite, next, { n: 2, radius: 0.1, speed: 0.5 });
+    if (bolt.t % Math.max(2, Math.round(Math.hypot(at.x - next.x, at.y - next.y, at.z - next.z) / 6)) === 0) sound(dimension, "kingdomsatwar:boss.sky_ward.ping", at, 0.7, 1);
+    const near = Math.hypot(at.x - next.x, at.y + 0.6 - next.y, at.z - next.z);
+    if (bolt.state === "hunt" && target.isGliding && near < 1.3 + bolt.speed * 0.5) return this.strike(target);
+    const wall = dimension.getBlock(next);
+    if (wall && !wall.isAir && !wall.isLiquid) return this.end(next);
+    bolt.at = next;
+  }
+
+  end(at) {
+    burst(this.boss.dimension, this.theme.sprite, at, { n: 10, speed: 2 });
+    sound(this.boss.dimension, "kingdomsatwar:boss.sky_ward.fizzle", at, 1.5, 1);
+    this.bolt = undefined;
+  }
+
+  strike(victim) {
+    const { boss, theme } = this;
+    const seconds = banish_(victim, 120 + theme.tier * 40);
+    boss.hurt(victim, 6 + theme.tier * 2, "entityExplosion");
+    victim.clearVelocity();
+    try {
+      victim.applyImpulse({ x: this.bolt.dir.x * 0.3, y: theme.heavy ? -1 : -0.55, z: this.bolt.dir.z * 0.3 });
+    } catch {
+      // reitet gerade
+    }
+    theme.rider?.(victim, boss);
+    sound(boss.dimension, "kingdomsatwar:boss.sky_ward.hit", victim.location, 2.5, 1);
+    burst(boss.dimension, theme.sprite, victim.location, { n: 22, speed: 5 });
+    burst(boss.dimension, "star", victim.location, { n: 14, speed: 6, color: theme.color });
+    actionbar(victim, chatColor(theme.color), t("message.kingdomsatwar.sky_ward.banned", seconds));
+    this.bolt = undefined;
+  }
+}
+
+/** Verhängt den Flugbann: Die Schwingen fallen aus, bis er endet (Bedrock kennt kein Abschalten des Gleitens, darum hält ein Ruck nach unten). */
+function banish_(victim, ticks) {
+  const worn = victim.getComponent("minecraft:equippable")?.getEquipment("Chest")?.typeId;
+  const actual = Math.max(20, Math.round(ticks * (WINGS[worn] ?? 1)));
+  banish(victim, "flight_ban", actual, 0, { quiet: true });
+  return Math.ceil(actual / 20);
+}
+
+/** Dreht eine Richtung höchstens um `max` (Bogenmaß) auf eine andere zu. */
+export function steer(dir, want, max) {
+  const dot = clamp(dir.x * want.x + dir.y * want.y + dir.z * want.z, -1, 1), angle = Math.acos(dot);
+  if (angle <= max || angle < 1e-4) return want;
+  const s = Math.sin(angle);
+  if (s < 1e-4) return unit({ x: dir.x + dir.z * 0.3, y: dir.y, z: dir.z - dir.x * 0.3 });
+  const f = max / angle, a = Math.sin((1 - f) * angle) / s, b = Math.sin(f * angle) / s;
+  return unit({ x: dir.x * a + want.x * b, y: dir.y * a + want.y * b, z: dir.z * a + want.z * b });
+}
+
+
