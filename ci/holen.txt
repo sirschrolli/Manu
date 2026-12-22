@@ -1,2 +1,2 @@
 run=50920695669
-pattern=probe-weiser
+pattern=takes-3
