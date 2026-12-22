@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import io.github.sirschrolli.kingdomsatwar.network.EclipsePayload;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
+import io.github.sirschrolli.kingdomsatwar.story.Moments;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -312,6 +313,7 @@ public final class Eclipse {
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.eclipse.subtitle")
                     .withStyle(ChatFormatting.GRAY)));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.AMBIENT, 1.4f, 0.5f);
+            Moments.always(player, "eclipse");
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1.0f, 0.7f);
             if (!player.isSpectator() && !player.isCreative()) {
                 awaken(level, player, 3);

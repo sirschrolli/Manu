@@ -136,7 +136,7 @@ final class PlaceLang {
         // Schattenwelt
         map.put("zitadelle", new String[] {"Shadow Citadel", "Schattenzitadelle"});
         map.put("seelenpferch", new String[] {"Soul Pen", "Seelenpferch"});
-        map.put("umbrerdorf", new String[] {"Umbrer Village", "Dorf der Umbrer"});
+        map.put("umbrerdorf", new String[] {"Umbran Village", "Dorf der Umbrer"});
         map.put("mondtempel", new String[] {"Moon Temple", "Mondtempel"});
         map.put("kristallmine", new String[] {"Crystal Mine", "Kristallmine"});
         map.put("leuchtturm", new String[] {"Lighthouse", "Leuchtturm"});

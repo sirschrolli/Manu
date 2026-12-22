@@ -26,6 +26,12 @@ public final class ModServerConfig {
      * ersten Start einer Welt, danach hält die Welt ihren Modus fest.
      */
     public static final ModConfigSpec.BooleanValue VAMPIRE_MODE_FOR_NEW_WORLDS;
+    /** Öffnet sich jeder Abschnitt der Geschichte erst, wenn der davor geschafft ist (seit 1.0 Beta 17)? */
+    public static final ModConfigSpec.BooleanValue STORY_IN_ORDER;
+    /** So viele Chunks freies Land liegen mindestens zwischen zwei Bauwerken (seit 1.0 Beta 17); 0: keine Rücksicht aufeinander. */
+    public static final ModConfigSpec.IntValue STRUCTURE_GAP;
+    /** Mehrspieler: Wer fällt, liegt erst am Boden, und ein Mitspieler kann ihm aufhelfen (seit 1.0 Beta 18). */
+    public static final ModConfigSpec.BooleanValue HELP_UP;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -61,6 +67,20 @@ public final class ModServerConfig {
                 .comment("Neue Welten im Vampir-Modus: nachts jagen Vampire, und wen sie töten, der wird selbst einer. Gilt nur beim ersten Start einer Welt.")
                 .translation("kingdomsatwar.configuration.vampireModeForNewWorlds")
                 .define("vampireModeForNewWorlds", false);
+        STORY_IN_ORDER = builder
+                .comment("Die Geschichte geht der Reihe nach: Drachen erwachen erst, wenn der Siegelkreis gefunden ist, gekrönt wird erst nach Nyxars Fall,",
+                        "die Leere öffnet sich erst nach der Krönung, und der Schöpfer kommt erst, wenn der Weltenfresser besiegt ist.")
+                .translation("kingdomsatwar.configuration.storyInOrder")
+                .define("storyInOrder", true);
+        STRUCTURE_GAP = builder
+                .comment("So viele Chunks freies Land liegen mindestens zwischen den Rändern zweier Bauwerke (1 Chunk = 16 Blöcke). 0: Bauwerke nehmen",
+                        "keine Rücksicht aufeinander, wie in Minecraft. Gilt für Gegenden, die noch niemand betreten hat.")
+                .translation("kingdomsatwar.configuration.structureGap")
+                .defineInRange("structureGap", 5, 0, 16);
+        HELP_UP = builder
+                .comment("Mehrspieler: Wer fällt, während ein Mitspieler in der Nähe ist, liegt erst eine halbe Minute am Boden; der andere kann ihm aufhelfen.")
+                .translation("kingdomsatwar.configuration.helpUp")
+                .define("helpUp", true);
         SPEC = builder.build();
     }
 

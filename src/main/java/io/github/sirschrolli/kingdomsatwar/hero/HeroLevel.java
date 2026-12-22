@@ -1536,6 +1536,12 @@ public final class HeroLevel {
      */
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
     static void onPlayerDeath(LivingDeathEvent event) {
+        immortality(event);
+        // hilft auch das nicht, kann vielleicht noch ein Mitspieler aufhelfen (seit 1.0 Beta 18)
+        io.github.sirschrolli.kingdomsatwar.group.Downed.tryFall(event);
+    }
+
+    private static void immortality(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator() || player.isCreative()) {
             return;
         }

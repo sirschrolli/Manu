@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.story.StoryGate;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -96,6 +97,10 @@ public class CreatorAltarBlockEntity extends BlockEntity implements BossLair {
         if (this.state != State.EMPTY || this.replica) {
             return false;
         }
+        // der Reihe nach: Erst wenn der Weltenfresser gefallen ist, will der Schöpfer sehen, wer seine Welten rettet
+        if (!StoryGate.pass(player, StoryGate.Step.CREATOR)) {
+            return false;
+        }
         this.setState(level, State.ARMED);
         Vec3 c = Vec3.atCenterOf(this.worldPosition).add(0.0, 0.8, 0.0);
         DivineFx.flash(level, c, DivineFx.GOLD);
@@ -122,6 +127,9 @@ public class CreatorAltarBlockEntity extends BlockEntity implements BossLair {
                 }
                 if (player.isCreative() || player.isSpectator()) {
                     player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.creator_altar.creative").withColor(0xC8C8C8));
+                    return;
+                }
+                if (!StoryGate.pass(player, StoryGate.Step.CREATOR)) {
                     return;
                 }
                 this.charge = 0;

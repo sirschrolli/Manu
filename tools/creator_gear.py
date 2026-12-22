@@ -2,8 +2,8 @@
 """Die getragene Ausrüstung des Schöpfers (seit 0.78): Schwingen aus Federn, Heiligenschein und die Räder voller Augen.
 
 Schreibt die Textur der 3D-Teile (Modelllage 128×64, gemalt in vierfacher Auflösung 512×256) mit ihrer Leuchtebene und die
-Bilder der Gegenstände (16×16): Heiligenschein, Räder, Schwingen und den Speer des Schöpfers, dazu den Atlas des Speers in
-der Hand (32×32).
+Bilder der Gegenstände (16×16): Heiligenschein, Räder, Schwingen und den Speer des Schöpfers (sein 3D-Modell in der Hand
+baut tools/boss_spears.py).
 
 Lage (Einheiten der Modelllage; siehe client/creator/CreatorGearLayer):
   Federn, jede einzeln (Vorderseite = Unterseite des Flügels, Rückseite = Oberseite gespiegelt daneben; Aufbau des Flügels in
@@ -343,47 +343,6 @@ def spear_item():
     return img
 
 
-def spear_model():
-    """Atlas (32×32) des Speers in der Hand (seit 0.78 neu geordnet): Gold (0–8 oben), Griff (0–8 unten), Weiß (8–12),
-    Licht der Klinge (12–16), leuchtendes Gold (16–20), der Ring (20–24), blauer Stein (24–32)."""
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    glow = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    px = img.load()
-    gx = glow.load()
-    shaft = [2, 3, 4, 5, 5, 4, 3, 2]
-    for y in range(32):
-        for x in range(32):
-            lit = False
-            if x < 8 and y < 16:
-                c = GOLD[min(6, shaft[x] + (1 if (y + x) % 7 == 0 else 0))]
-            elif x < 8:
-                band = ((x + y) // 2) % 3
-                c = (GOLD[2], GOLD[3], GOLD[4])[band] if band else GOLD[1]
-                if band == 2 and (x + y) % 2 == 0:
-                    c = GOLD[5]
-            elif x < 12:
-                c = (WHITE[4], WHITE[6], WHITE[6], WHITE[5])[x - 8]
-            elif x < 16:
-                c = ((255, 236, 176), (255, 252, 236), (255, 255, 255), (255, 244, 206))[x - 12]
-                lit = True
-            elif x < 20:
-                c = (GOLD[5], GOLD[6], GOLD[6], GOLD[5])[x - 16] if (x + y) % 5 else LIGHT[2]
-                lit = True
-            elif x < 24:
-                c = ((196, 236, 255), (236, 250, 255), (255, 255, 255), (214, 242, 255))[x - 20]
-                lit = True
-            else:
-                f = abs((x - 28) + 0.5) + abs(((y % 16) - 8) + 0.5) * 0.5
-                c = EYE[3] if f < 1.5 else EYE[2] if f < 3.0 else EYE[1]
-                if (x + y) % 6 == 0:
-                    c = (255, 255, 255)
-                lit = True
-            px[x, y] = c + (255,)
-            if lit:
-                gx[x, y] = c + (255,)
-    return img, glow
-
-
 def main():
     gear, glow = gear_texture()
     out = os.path.join(TEX, "entity/equipment_parts")
@@ -394,10 +353,7 @@ def main():
     halo_item().save(os.path.join(items, "creator_halo.png"))
     rings_item().save(os.path.join(items, "creator_rings.png"))
     wings_item().save(os.path.join(items, "creator_wings.png"))
-    spear_item().save(os.path.join(items, "creator_scepter.png"))
-    model, model_glow = spear_model()
-    model.save(os.path.join(items, "creator_scepter_model.png"))
-    model_glow.save(os.path.join(items, "creator_scepter_model_glow.png"))
+    spear_item().save(os.path.join(items, "creator_scepter.png"))     # das 3D-Modell baut tools/boss_spears.py
     print("Ausrüstung des Schöpfers geschrieben")
 
 

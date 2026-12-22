@@ -220,7 +220,7 @@ final class FishingLang {
         text.add("fishing.kingdomsatwar.note.blind_pike", "It has unlearned light and hunts by heartbeat. Eat it and you briefly see what it sees: nothing.",
                 "Hat das Licht verlernt und jagt nach dem Herzschlag. Wer ihn isst, sieht kurz, was er sieht: nichts.");
         text.add("item.kingdomsatwar.fish_shadow_eel", "Shadow Eel", "Schattenaal");
-        text.add("fishing.kingdomsatwar.note.shadow_eel", "The Umbrer smoke it over soul fire. Whoever eats of it walks unseen.",
+        text.add("fishing.kingdomsatwar.note.shadow_eel", "The Umbrans smoke it over soul fire. Whoever eats of it walks unseen.",
                 "Die Umbrer räuchern ihn über Seelenfeuer. Wer davon isst, geht ungesehen.");
         text.add("item.kingdomsatwar.fish_soulfish", "Soulfish", "Seelenfisch");
         text.add("fishing.kingdomsatwar.note.soulfish", "Translucent and still. They say it carries off what torments you.",

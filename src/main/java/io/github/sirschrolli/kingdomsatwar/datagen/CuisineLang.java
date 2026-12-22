@@ -80,7 +80,7 @@ final class CuisineLang {
         lore(text, "shadow_tuber", "Grows even in darkness. Plant on farmland", "Wächst auch im Dunkeln. Auf Ackerland pflanzen");
         item(text, "roasted_shadow_tuber", "Roasted Shadow Tuber", "Geröstete Schattenknolle");
         item(text, "shadow_tuber_stew", "Tuber Stew", "Knolleneintopf");
-        lore(text, "shadow_tuber_stew", "Makes you tough as the Umbrer", "Macht zäh wie die Umbrer");
+        lore(text, "shadow_tuber_stew", "Makes you as tough as an Umbran", "Macht zäh wie die Umbrer");
         text.add("block.kingdomsatwar.starfruit_bush", "Starfruit Bush", "Sternfruchtstrauch");
         item(text, "starfruit", "Starfruit", "Sternfrucht");
         lore(text, "starfruit", "Glows from within. Plant on void moss or stardust", "Leuchtet von innen. Auf Leerenmoos oder Sternenstaub pflanzen");

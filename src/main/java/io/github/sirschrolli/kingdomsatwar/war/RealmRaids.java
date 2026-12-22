@@ -13,6 +13,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.story.Moments;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -468,6 +469,7 @@ public final class RealmRaids {
                 player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
                 player.sendSystemMessage(message);
                 player.sendSystemMessage(hint);
+                Moments.always(player, "raid");
             }
         }
         // das Horn ist weit zu hören – aus der Richtung, aus der der Haufen kommt

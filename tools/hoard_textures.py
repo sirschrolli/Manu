@@ -2,7 +2,7 @@
 """
 Texturen zum Schlund der Welten (0.73), im Vanilla-Stil (siehe tools/item_style.py):
 
-  * der Weltenspeer: Bild im Inventar (schräg, wie die Speere von Minecraft) und der Atlas für das 3D-Modell in der Hand –
+  * der Weltenspeer: Bild im Inventar (schräg, wie die Speere von Minecraft; sein 3D-Modell baut tools/boss_spears.py) –
     goldener Knauf mit einem violetten Kronensplitter, Griff aus Chaosgestein mit Goldbändern, das Kreuz aus vier
     Bruchstücken der verschlungenen Welten (Wiese, Netherrack, Endstein, Eis), der Schaft aus Chaosgestein, durch den eine
     Weltennaht glüht, ein Goldkragen mit Kronenzacken und die Klinge: der Fangzahn des Weltenfressers (elfenbeinweiß, in der
@@ -88,88 +88,6 @@ def world_spear_icon() -> Image.Image:
     return render(art, ramps, prefer=("C", "A", "D", "E", "F", "G", "B"))
 
 
-def world_spear_model() -> tuple[Image.Image, Image.Image]:
-    """
-    Atlas für das 3D-Modell (16x16): (0..2, 0..16) Schaft aus Chaosgestein, (2..4, 0..16) Griff mit Goldbändern, (4..6, 0..8)
-    Gold, (4..6, 8..16) violetter Kronenkristall, (6..10, 0..12) Elfenbein des Fangzahns (zur Schneide dunkler),
-    (10..12, 0..12) weißglühende Naht, (12..14, 0..4) Wiese, (14..16, 0..4) Netherrack, (12..14, 4..8) Endstein,
-    (14..16, 4..8) Eis, (12..16, 8..12) Glut der Nahtringe, (6..16, 12..16) die Naht im Schaft (nur Leuchten, sonst klar).
-    Dazu die Leuchtmaske (nur die leuchtenden Teile).
-    """
-    img = Image.new("RGBA", (16, 16), CLEAR)
-    glow = Image.new("RGBA", (16, 16), CLEAR)
-    px, gp = img.load(), glow.load()
-
-    def put(x: int, y: int, c, lit: bool = False) -> None:
-        px[x, y] = c
-        if lit:
-            gp[x, y] = c
-
-    for y in range(16):
-        # Schaft: Chaosgestein mit hellen Splittern fremder Welten
-        for x in range(2):
-            n = (x * 7 + y * 13) % 11
-            c = CHAOS[3 if x == 0 else 2]
-            if n == 0:
-                c = CHAOS[4]
-            elif n == 5:
-                c = EMBER[1]
-            put(x, y, c)
-        # Griff: Chaosgestein, alle vier Pixel ein Goldband
-        for x in range(2, 4):
-            if y % 4 == 0:
-                put(x, y, GOLD[5 if x == 2 else 3])
-            else:
-                put(x, y, CHAOS[2 if (x + y) % 2 else 3])
-    for y in range(8):
-        for x in range(4, 6):
-            put(x, y, GOLD[5 if x == 4 and y % 3 != 2 else 3])
-    for y in range(8, 16):
-        for x in range(4, 6):
-            put(x, y, CROWN[5 if (x + y) % 3 else 3] if y > 8 else CROWN[6], lit=True)
-    # Elfenbein des Fangzahns: oben hell, zu den Rändern dunkler, feine Wachstumslinien
-    for y in range(12):
-        for x in range(6, 10):
-            edge = x in (6, 9)
-            level = 4 if edge else 5
-            if y % 4 == 3:
-                level -= 1
-            if y < 2 and not edge:
-                level = 6
-            put(x, y, BONE[level])
-        for x in range(10, 12):
-            col = EMBER[6] if (x + y) % 3 else st.hexc("#ffffff")
-            if y > 9:
-                col = EMBER[5]
-            put(x, y, col, lit=True)
-    # vier Welten
-    for y in range(4):
-        for x in range(12, 14):
-            put(x, y, GRASS[5 if y == 0 else 4] if y < 1 else st.hexc("#6a4a32") if (x + y) % 2 else st.hexc("#7a5a3a"))
-        for x in range(14, 16):
-            put(x, y, st.hexc("#7a2826") if (x + y) % 2 else st.hexc("#9a3430"))
-    for y in range(4, 8):
-        for x in range(12, 14):
-            put(x, y, st.hexc("#d8d29a") if (x + y) % 2 else st.hexc("#ece6b0"))
-        for x in range(14, 16):
-            put(x, y, ICE[5] if (x + y) % 2 else ICE[4])
-    # Glut der Nahtringe
-    for y in range(8, 12):
-        for x in range(12, 16):
-            put(x, y, EMBER[5] if (x + y) % 2 else EMBER[4], lit=True)
-    # die Naht im Schaft: eine zackige, weißglühende Linie, sonst durchsichtig
-    for y in range(12, 16):
-        for x in range(6, 16):
-            px[x, y] = CLEAR
-    for x in range(6, 16):
-        y = 12 + [1, 2, 2, 1, 0, 1, 2, 3, 2, 1][x - 6]
-        put(x, y, EMBER[6], lit=True)
-        if x % 3 == 0:
-            yy = min(15, y + 1)
-            put(x, yy, EMBER[4], lit=True)
-    return img, glow
-
-
 # =============================================================================
 # Die Kronensplitter (der schwebende Kristall über der Druse)
 # =============================================================================
@@ -229,10 +147,7 @@ def soft_glow(size: int = 64) -> Image.Image:
 def build(put: Callable[[str, Image.Image], None]) -> None:
     put("entity/seal_crystal", seal_crystal())
     put("entity/soft_glow", soft_glow())
-    put("item/world_spear", world_spear_icon())
-    model, model_glow = world_spear_model()
-    put("item/world_spear_model", model)
-    put("item/world_spear_model_glow", model_glow)
+    put("item/world_spear", world_spear_icon())     # das 3D-Modell baut tools/boss_spears.py
 
 
 if __name__ == "__main__":

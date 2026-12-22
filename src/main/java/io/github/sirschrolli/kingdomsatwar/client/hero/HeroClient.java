@@ -28,6 +28,11 @@ public final class HeroClient {
     }
 
     @SubscribeEvent
+    static void onLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        HeroLevelUpOverlay.clear();
+    }
+
+    @SubscribeEvent
     static void onTooltip(ItemTooltipEvent event) {
         Player player = event.getEntity();
         if (player == null || !(event.getItemStack().getItem() instanceof CrystalItem crystal)) {

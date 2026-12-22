@@ -93,6 +93,7 @@ final class Showcase {
                 case "samples" -> samples(steps);
                 case "intro" -> intro(steps);
                 case "cards" -> cards(steps);
+                case "chronik" -> chronicle(steps);
                 case "items" -> items(steps);
                 case "dragons" -> dragons(steps);
                 case "soldiers" -> soldiers(steps);
@@ -232,6 +233,7 @@ final class Showcase {
                 case "leveln" -> HeroShowcase.leveln(steps);
                 case "uicheck" -> UiCheckShowcase.all(steps);
                 case "party" -> PartyShowcase.fight(steps);
+                case "gruppe" -> GroupShowcase.together(steps);
                 case "waystone" -> WaystoneShowcase.waystones(steps);
                 case "audit" -> AuditShowcase.audit(steps);
                 case "veterans" -> VeteranShowcase.veterans(steps);
@@ -835,9 +837,9 @@ final class Showcase {
         steps.add(Step.once(minecraft -> IntroController.request()));
         steps.add(Step.until(() -> Minecraft.getInstance().gui.screen() instanceof IntroScreen, 200));
         double[][] marks = {
-                {0, -1.2}, {0, 2.5}, {0, 5.0}, {1, 2.5}, {2, 1.5}, {3, -0.6}, {3, 2.0}, {3, 4.2}, {3, 6.4}, {4, 0.8}, {4, 2.2},
-                {4, 5.6}, {5, 1.5}, {6, 0.6}, {6, 2.6}, {6, 4.6}, {6, 6.6}, {6, 8.6}, {6, 10.6}, {7, 1.5}, {8, 2.0}, {9, 1.5},
-                {10, 4.0}};
+                {0, 0.5}, {0, 3.0}, {1, 1.2}, {1, 3.6}, {1, 7.0}, {2, 1.5}, {2, 4.5}, {2, 8.0}, {3, 0.4}, {3, 1.9}, {3, 3.6}, {3, 6.0},
+                {4, 1.6}, {4, 4.6}, {4, 7.0}, {4, 8.4}, {4, 9.4}, {4, 10.4}, {5, 0.8}, {5, 2.8}, {5, 4.1}, {5, 4.4}, {5, 4.8}, {6, 1.6}, {6, 4.4},
+                {6, 6.6}, {6, 8.4}, {7, 0.6}, {7, 3.0}, {7, 6.0}, {8, 0.6}, {8, 2.0}, {9, 0.0}, {9, 1.0}, {9, 1.7}, {9, 5.0}};
         double[] at = new double[marks.length];
         for (int i = 0; i < marks.length; i++) {
             int index = i;
@@ -887,6 +889,75 @@ final class Showcase {
                 "crowned"))));
         steps.add(Step.waitTicks(70));
         steps.add(Step.screenshot("card_crowned"));
+    }
+
+    /** Die Chronik in jedem Kapitel (mit erdachtem Stand) und die Titelkarten der Kapitel, die seit 1.0 Beta 17 dazugehören. */
+    private static void chronicle(Deque<Step> steps) {
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.hud(true));
+        steps.add(Step.once(minecraft -> minecraft.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN)));
+        steps.add(Step.waitTicks(40));
+        var all = io.github.sirschrolli.kingdomsatwar.story.Chapter.values();
+        for (var chapter : all) {
+            if (chapter.isDragon() && chapter.dragonIndex() != 0 && chapter.dragonIndex() != 2) {
+                continue;
+            }
+            steps.add(Step.screen(minecraft -> new io.github.sirschrolli.kingdomsatwar.client.story.ChronicleScreen(chronicleAt(chapter))));
+            steps.add(Step.once(Showcase::parkMouse));
+            steps.add(Step.waitTicks(15));
+            steps.add(Step.screenshot("chronik_%02d_%s".formatted(chapter.ordinal(), chapter.id())));
+        }
+        steps.add(Step.screen(minecraft -> null));
+        steps.add(Step.waitTicks(10));
+        for (var chapter : List.of(io.github.sirschrolli.kingdomsatwar.story.Chapter.KINGDOM, io.github.sirschrolli.kingdomsatwar.story.Chapter.CHRONICLE,
+                io.github.sirschrolli.kingdomsatwar.story.Chapter.NYXAR, io.github.sirschrolli.kingdomsatwar.story.Chapter.VOID,
+                io.github.sirschrolli.kingdomsatwar.story.Chapter.CREATOR, io.github.sirschrolli.kingdomsatwar.story.Chapter.END)) {
+            steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.story.ChapterCardOverlay.clear()));
+            steps.add(Step.waitTicks(25));
+            steps.add(Step.server(level -> level.players().forEach(player -> io.github.sirschrolli.kingdomsatwar.story.Story.sendCard(player, chapter, -1))));
+            steps.add(Step.waitTicks(90));
+            steps.add(Step.screenshot("karte_" + chapter.id()));
+        }
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.story.ChapterCardOverlay.clear()));
+    }
+
+    /** Ein erdachter Stand der Geschichte für die Bilder der Chronik. */
+    private static io.github.sirschrolli.kingdomsatwar.story.ChronicleData chronicleAt(io.github.sirschrolli.kingdomsatwar.story.Chapter chapter) {
+        var flags = java.util.EnumSet.of(io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.CHRONICLE_READ,
+                io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.TOWN_FOUNDED);
+        int at = chapter.ordinal();
+        java.util.function.BiConsumer<io.github.sirschrolli.kingdomsatwar.story.Chapter, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag> reached =
+                (from, flag) -> {
+                    if (at >= from.ordinal()) {
+                        flags.add(flag);
+                    }
+                };
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.CHRONICLE, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.RECRUITED);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.DRAGON_1, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.FOUND_CIRCLE);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.NYXAR, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.ENTERED_SHADOW);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.CROWN, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.NYXAR_DEFEATED);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.VOID, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.CROWNED);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.VOID, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.ENTERED_VOID);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.ABYSS, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.KING_DEFEATED);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.CREATOR, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.EATER_DEFEATED);
+        reached.accept(io.github.sirschrolli.kingdomsatwar.story.Chapter.END, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.CREATOR_DEFEATED);
+        int bits = 0;
+        for (var flag : flags) {
+            bits |= 1 << flag.ordinal();
+        }
+        int defeated = chapter.isDragon() ? chapter.dragonIndex() : at > io.github.sirschrolli.kingdomsatwar.story.Chapter.DRAGON_6.ordinal() ? 6 : 0;
+        List<io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Dragon> dragons = new java.util.ArrayList<>();
+        for (DragonType type : io.github.sirschrolli.kingdomsatwar.item.DragonCompassItem.ORDER) {
+            int i = dragons.size();
+            boolean free = i < defeated;
+            dragons.add(new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Dragon(type, free ? 2 : i == defeated ? 1 : 0, i <= defeated,
+                    free && i < defeated - (chapter.isDragon() ? 1 : 0), new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Place((i * 3 + 1) % 8,
+                            420 + i * 310)));
+        }
+        return new io.github.sirschrolli.kingdomsatwar.story.ChronicleData(at, bits, defeated, defeated == 6 && !chapter.isDragon(),
+                new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Place(1, 260), new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Place(5, 840),
+                at >= io.github.sirschrolli.kingdomsatwar.story.Chapter.CROWN.ordinal() ? 7 : 2, List.copyOf(dragons));
     }
 
     /** Drachen-Boss Pyrrhon: Erwachen aus dem Lavasee, Kampf gegen Soldaten (Odem, Flug, Meteorregen), Tod und Ei. */

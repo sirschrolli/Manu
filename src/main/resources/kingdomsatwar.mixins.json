@@ -9,6 +9,7 @@
     "CraftingMenuMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
+    "EntityGroupMixin",
     "EnvironmentAttributeSystemMixin",
     "FishingHookMixin",
     "GameTestInfoMixin",
@@ -18,6 +19,8 @@
     "ServerPlayerMixin",
     "ServerPlayerShoulderAccess",
     "SpongeBlockMixin",
+    "SpreadingPlacementAccess",
+    "StructureSpacingMixin",
     "TheEndBiomeSourceMixin",
     "WebBlockMixin"
   ],
@@ -30,6 +33,7 @@
     "client.HudTitleMixin",
     "client.LevelExtractorWatchMixin",
     "client.LivingEntityRendererInvoker",
+    "client.MinecraftMusicMixin",
     "client.SkullBlockRendererMixin"
   ],
   "injectors": {

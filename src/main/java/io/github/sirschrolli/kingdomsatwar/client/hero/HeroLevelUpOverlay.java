@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.hero;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.gui.CenterStage;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroSkill;
 import io.github.sirschrolli.kingdomsatwar.network.HeroLevelUpPayload;
@@ -51,18 +52,29 @@ public final class HeroLevelUpOverlay {
     /** Steht das nächste Ziel unter den Zeilen? (Nicht, wenn der Platz bis zur Heldenleiste fehlt.) */
     private static boolean showGoal = true;
     private static final List<Spark> SPARKS = new ArrayList<>();
+    /** Ein Aufstieg, der noch wartet, bis die Bildmitte frei ist ({@link CenterStage}); −1: keiner. */
+    private static int waitingFrom = -1;
+    private static int waitingTo = -1;
 
     private record Spark(float angle, float speed, float life, float size, float spin, boolean white) {}
 
     private HeroLevelUpOverlay() {}
 
     static void onPayload(HeroLevelUpPayload payload, IPayloadContext context) {
-        start(payload.from(), payload.to());
+        waitingFrom = waitingTo < 0 ? payload.from() : waitingFrom;     // noch nicht gezeigt: beide Aufstiege in einem Zug
+        waitingTo = Math.max(waitingTo, payload.to());
+    }
+
+    /** Beim Verlassen der Welt: nichts wartet mehr. */
+    static void clear() {
+        start = -1L;
+        waitingFrom = -1;
+        waitingTo = -1;
     }
 
     /** Startet die Szene (auch für Vorführungen). */
     public static void start(int fromLevel, int toLevel) {
-        from = Math.max(1, fromLevel);
+        from = Math.max(0, fromLevel);
         to = Math.max(from, toLevel);
         milestone = to / 100 > from / 100;
         duration = milestone || !opened().isEmpty() ? DURATION : DURATION_SHORT;
@@ -100,6 +112,12 @@ public final class HeroLevelUpOverlay {
     }
 
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+        if (waitingTo >= 0 && !CenterStage.holdsLevelUp()) {
+            int first = waitingFrom;
+            int last = waitingTo;
+            clear();
+            start(first, last);
+        }
         if (start < 0L) {
             return;
         }

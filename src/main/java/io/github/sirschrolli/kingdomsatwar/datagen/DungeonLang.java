@@ -258,8 +258,8 @@ final class DungeonLang {
         bane(text, "life_bond", "Life Bond", "Lebensband", "When one of you heals, nearby companions heal by half.",
                 "Heilt sich einer, heilen die Gefährten in der Nähe zur Hälfte mit.");
         bane(text, "comrades_aid", "Comrade's Aid", "Kameradenhilfe",
-                "Whoever falls lies down for half a minute first – a companion can pick them up with a right-click.",
-                "Wer fällt, liegt erst eine halbe Minute am Boden – ein Gefährte kann ihn mit Rechtsklick aufheben.");
+                "Whoever falls has a full minute instead of half – and a companion helps them up in a second, with half their health.",
+                "Wer fällt, hat eine ganze Minute statt einer halben – und ein Gefährte hilft ihm in einer Sekunde auf, mit halbem Leben.");
         bane(text, "shining_companions", "Shining Companions", "Leuchtende Gefährten", "You see each other through walls.", "Ihr seht einander durch die Wände.");
         bane(text, "loot_for_all", "Loot for All", "Beute für jeden", "Every chest holds its own loot for each of you.",
                 "Jede Truhe hat für jeden ihre eigene Beute.");
@@ -373,10 +373,6 @@ final class DungeonLang {
         text.add(m + "peter_left", "Curse mark: %s seconds left – strike someone!", "Fluchmal: noch %s Sekunden – schlag jemanden!");
         text.add(m + "peter_struck", "The curse mark strikes %s!", "Das Fluchmal trifft %s!");
         text.add(m + "shared_fate", "%s has fallen – their fate is yours.", "%s ist gefallen – sein Schicksal ist eures.");
-        text.add(m + "downed", "You are down – %s seconds until help comes too late.", "Du liegst am Boden – noch %s Sekunden, bis Hilfe zu spät kommt.");
-        text.add(m + "fallen", "%s has fallen! Right-click them within %s seconds to pick them up.",
-                "%s ist gefallen! Ein Rechtsklick auf ihn in den nächsten %s Sekunden hebt ihn auf.");
-        text.add(m + "revived", "%s picks %s up again.", "%s hebt %s wieder auf.");
         // die übrigen Flüche und Segen (Ende 3.2.5)
         text.add(m + "thief", "A goblin snatched your %s – catch it!", "Ein Kobold hat dir %s gestohlen – fang ihn!");
         text.add(m + "thief_gone", "The goblin got away with your %s.", "Der Kobold ist mit %s entkommen.");

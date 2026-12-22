@@ -470,6 +470,14 @@ final class SchrolliGameTests {
         }
         altar.touch(level, player);
         helper.assertTrue(altar.state() == CreatorAltarBlockEntity.State.EMPTY, "Ohne Funken ruft der Altar");
+        // der Reihe nach (seit 1.0 Beta 17): erst der Weltenfresser, dann der Schöpfer
+        var eater = io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.EATER_DEFEATED;
+        // (in anderen Spieltests derselben Welt könnte der Schöpfer schon gefallen sein – dann ist der Altar für alle offen)
+        if (!io.github.sirschrolli.kingdomsatwar.story.StoryGate.open(player, io.github.sirschrolli.kingdomsatwar.story.StoryGate.Step.CREATOR)) {
+            helper.assertFalse(altar.insertSpark(level, player), "Der Altar nimmt den Funken, obwohl der Weltenfresser noch lebt");
+            helper.assertTrue(altar.state() == CreatorAltarBlockEntity.State.EMPTY, "Der Altar ist trotzdem erwacht");
+            io.github.sirschrolli.kingdomsatwar.story.Story.progress(player).set(eater);
+        }
         helper.assertTrue(altar.insertSpark(level, player), "Der Funke passt nicht in den Altar");
         helper.assertTrue(level.getBlockState(altarPos).getValue(CreatorAltarBlock.PHASE) == CreatorAltarBlock.Phase.ARMED, "Der Altar leuchtet nicht");
         altar.touch(level, player);

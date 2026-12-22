@@ -212,6 +212,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.LordBonds::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.LordBonds.CODEC.fieldOf("bonds")).build());
 
+    /** Die Gruppen der Spieler und ihre verliehenen Truppen (seit 1.0 Beta 18, {@code Groups}). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.group.Groups>> GROUPS = ATTACHMENTS.register("groups",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.group.Groups::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.group.Groups.CODEC.fieldOf("groups")).build());
+
     /** Wie jede Siedlung regiert wird: Steuern, Stimmung, Stadtkasse, Erlass, Aufstand, Heerbann, Spione (seit 3.0.4, {@code Reign}). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.ReignState>> REIGN = ATTACHMENTS.register("reign",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.ReignState::new)

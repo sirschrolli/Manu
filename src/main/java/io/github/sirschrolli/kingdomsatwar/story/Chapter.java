@@ -2,8 +2,13 @@ package io.github.sirschrolli.kingdomsatwar.story;
 
 /**
  * Die Kapitel der Geschichte „Das Siegel“. Die Kapitel III bis VIII sind die sechs Drachen (in beliebiger
- * Reihenfolge): Kapitel III beginnt, wenn der Siegelkreis gefunden ist, mit jedem besiegten Drachen folgt das nächste.
+ * Reihenfolge): Kapitel III beginnt, wenn der Siegelkreis gefunden ist, mit jedem befreiten Drachen folgt das nächste.
  * In der Chronik stehen sie gemeinsam als „Die sechs Drachen“.
+ *
+ * <p>Seit 1.0 Beta 17 geht die Geschichte bis zum Ende: Hinter dem Tor (IX) liegt die Schattenwelt mit Nyxar (X), danach kommt die
+ * Krone (XI), und das Herz der Schatten führt weiter in die Leere zum Zerbrochenen König (XII), in den Abgrund zum Weltenfresser (XIII)
+ * und zum Schöpfer (XIV). Die Reihenfolge ist zugleich die Nummer, die ein Spieler als zuletzt gesehenes Kapitel speichert – Neues also
+ * nur hinten anfügen (die zehnte Stelle war früher „Die Krone“ und begann ebenfalls beim Betreten der Schattenwelt).
  */
 public enum Chapter {
     PROLOG("prolog", "Prolog"),
@@ -16,7 +21,12 @@ public enum Chapter {
     DRAGON_5("dragon_5", "VII"),
     DRAGON_6("dragon_6", "VIII"),
     SEAL("seal", "IX"),
-    CROWN("crown", "Epilog");
+    NYXAR("nyxar", "X"),
+    CROWN("crown", "XI"),
+    VOID("void", "XII"),
+    ABYSS("abyss", "XIII"),
+    CREATOR("creator", "XIV"),
+    END("end", "Epilog");
 
     private final String id;
     private final String numeral;

@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlockEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.story.StoryGate;
 import io.github.sirschrolli.kingdomsatwar.world.LairRecords;
 import java.util.HashMap;
 import java.util.Map;
@@ -68,6 +69,8 @@ public class DragonLairCoreBlockEntity extends BlockEntity {
     private int missingBoss;
     private boolean registered;
     private final Map<UUID, Long> warned = new HashMap<>();
+    /** Wem wann zuletzt gesagt wurde, dass der Drache noch nicht zu wecken ist ({@link StoryGate}). */
+    private final Map<UUID, Long> asleep = new HashMap<>();
 
     public DragonLairCoreBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DRAGON_LAIR_CORE.get(), pos, state);
@@ -118,8 +121,17 @@ public class DragonLairCoreBlockEntity extends BlockEntity {
                 continue;
             }
             if (wakes(this.element, c, player.getX(), player.getY(), player.getZ())) {
-                this.awaken(level);
-                return;
+                // der Reihe nach: Erst wer den Siegelkreis kennt, kann einen Drachen aus seinem Schlaf holen
+                if (StoryGate.open(player, StoryGate.Step.DRAGONS)) {
+                    this.awaken(level);
+                    return;
+                }
+                Long told = this.asleep.get(player.getUUID());
+                if (told == null || level.getGameTime() - told > 600) {
+                    this.asleep.put(player.getUUID(), level.getGameTime());
+                    StoryGate.pass(player, StoryGate.Step.DRAGONS);
+                }
+                continue;
             }
             double dx = player.getX() - (c.getX() + 0.5);
             double dz = player.getZ() - (c.getZ() + 0.5);

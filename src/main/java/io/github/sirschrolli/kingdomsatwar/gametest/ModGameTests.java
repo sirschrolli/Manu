@@ -251,6 +251,9 @@ public final class ModGameTests {
         TownGameTests.init();     // und die der eigenen Siedlung
         PerfGameTests.init();     // seit 1.0 Beta 16: Leistungsmessung (nur mit -Dkingdomsatwar.perf=true)
         SessionGameTests.init();  // seit 1.0 Beta 16: beim Wechsel der Welt bleibt nichts zurück
+        StoryGameTests.init();    // seit 1.0 Beta 17: die Geschichte von vorn bis hinten, ihre Texte und das Intro
+        SpacingGameTests.init();  // seit 1.0 Beta 17: Bauwerke halten Abstand voneinander
+        GroupGameTests.init();    // seit 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
         MagicGameTests.init();    // und die der Magie
         MageGameTests.init();     // Erzmagier und ihre Türme
         OverworldGameTests.init(); // die eigenen Oberwelt-Biome
@@ -458,6 +461,9 @@ public final class ModGameTests {
         TownGameTests.register(event, environment);
         PerfGameTests.register(event);
         SessionGameTests.register(event, environment);
+        StoryGameTests.register(event, environment);
+        SpacingGameTests.register(event, environment);
+        GroupGameTests.register(event, environment);
         MagicGameTests.register(event, environment);
         MageGameTests.register(event, environment);
         OverworldGameTests.register(event, environment);
@@ -1526,7 +1532,8 @@ public final class ModGameTests {
                 && !progressBack.has(io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.FOUND_CIRCLE)
                 && progressBack.hasDiscovered(DragonType.WATER) && progressBack.lastCard() == 3, "Fortschritt falsch gespeichert: " + progressTag);
         var data = new io.github.sirschrolli.kingdomsatwar.story.ChronicleData(4, progress.flagBits(), 1, false,
-                new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Place(2, 340), List.of(
+                new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Place(2, 340),
+                io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Place.NONE, 0, List.of(
                         new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Dragon(fire, 2, true, true,
                                 new io.github.sirschrolli.kingdomsatwar.story.ChronicleData.Place(
                                         io.github.sirschrolli.kingdomsatwar.story.ChronicleData.HERE, 10)),

@@ -492,11 +492,11 @@ final class EconomyLang {
     private static void crown(Text t) {
         t.add("gui.kingdomsatwar.town.crown.title", "The Coronation", "Die Krönung");
         t.add("gui.kingdomsatwar.town.crown.text",
-                "Whoever has broken the seal, rules a city and enjoys the highest fame takes a seat on the throne of his own throne hall"
+                "Whoever has defeated Nyxar, rules a city and enjoys the highest fame takes a seat on the throne of their own throne hall"
                         + " – wearing the Royal Crown – and is crowned.",
-                "Wer das Siegel gebrochen hat, eine Stadt regiert und das höchste Ansehen genießt, setzt sich mit der Königskrone auf"
+                "Wer Nyxar besiegt hat, eine Stadt regiert und das höchste Ansehen genießt, setzt sich mit der Königskrone auf"
                         + " den Thron im eigenen Thronsaal – und wird gekrönt.");
-        t.add("gui.kingdomsatwar.town.crown.0", "The seal is broken", "Das Siegel ist gebrochen");
+        t.add("gui.kingdomsatwar.town.crown.0", "Nyxar is defeated", "Nyxar ist besiegt");
         t.add("gui.kingdomsatwar.town.crown.1", "Your settlement is a city", "Deine Siedlung ist eine Stadt");
         t.add("gui.kingdomsatwar.town.crown.2", "Your fame is legendary", "Dein Ansehen ist legendär");
         t.add("gui.kingdomsatwar.town.crown.3", "A throne hall stands in your city", "In deiner Stadt steht ein Thronsaal");

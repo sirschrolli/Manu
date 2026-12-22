@@ -21,15 +21,21 @@ import net.minecraft.world.level.levelgen.placement.PlacementFilter;
  * Platzierung mit Abstand für kleine Bauwerke (z. B. Burgruinen): Die Welt ist in Felder von {@code spacing}×
  * {@code spacing} Chunks eingeteilt, und in jedem Feld kommt nur ein fester Chunk in Frage (wie bei Vanilla-Bauwerken).
  * So liegen zwei Bauwerke mindestens {@code separation} Chunks auseinander. Außerdem bleibt um jedes Drachennest ein
- * Umkreis von {@code nest_distance} Blöcken frei.
+ * Umkreis von {@code nest_distance} Blöcken frei. {@code shy} (seit 1.0 Beta 17): Es weicht auch jedem Bauwerk aus, siehe
+ * {@link StructureSpacing} – die großen Lichtungen des Feenreichs tun das nicht, ihnen weichen die anderen.
  */
-public record SpacedPlacement(int spacing, int separation, int salt, int nestDistance) implements PlacementFilter {
+public record SpacedPlacement(int spacing, int separation, int salt, int nestDistance, boolean shy) implements PlacementFilter {
     public static final MapCodec<SpacedPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.intRange(2, 256).fieldOf("spacing").forGetter(SpacedPlacement::spacing),
             Codec.intRange(0, 255).fieldOf("separation").forGetter(SpacedPlacement::separation),
             Codec.INT.fieldOf("salt").forGetter(SpacedPlacement::salt),
-            Codec.intRange(0, 4096).optionalFieldOf("nest_distance", 0).forGetter(SpacedPlacement::nestDistance)
+            Codec.intRange(0, 4096).optionalFieldOf("nest_distance", 0).forGetter(SpacedPlacement::nestDistance),
+            Codec.BOOL.optionalFieldOf("shy", false).forGetter(SpacedPlacement::shy)
     ).apply(instance, SpacedPlacement::new));
+
+    public SpacedPlacement(int spacing, int separation, int salt, int nestDistance) {
+        this(spacing, separation, salt, nestDistance, nestDistance > 0);
+    }
 
     @Override
     public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos origin) {
@@ -37,6 +43,9 @@ public record SpacedPlacement(int spacing, int separation, int salt, int nestDis
         int chunkX = SectionPos.blockToSectionCoord(origin.getX());
         int chunkZ = SectionPos.blockToSectionCoord(origin.getZ());
         if (!isGridChunk(level.getSeed(), this.salt, chunkX, chunkZ, this.spacing, this.separation)) {
+            return false;
+        }
+        if (this.shy && StructureSpacing.nearAny(level.getLevel().getChunkSource().getGeneratorState(), chunkX, chunkZ, 1)) {
             return false;
         }
         return this.nestDistance <= 0 || farFromNests(level.getLevel(), origin.getX(), origin.getZ(), this.nestDistance);

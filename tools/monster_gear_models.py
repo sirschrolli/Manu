@@ -412,10 +412,11 @@ def render(shape: Shape, atlas, glow_atlas, view: tuple[float, float], size: int
             if not m.any():
                 continue
             depth = a[2] + s * (b[2] - a[2]) + t * (d[2] - a[2])
-            uu = (u0 + s * (u1 - u0)) * 2
-            vv = (v0 + t * (v1 - v0)) * 2
-            ui = np.clip(np.floor(np.minimum(uu, np.maximum(u0, u1) * 2 - 1e-3)).astype(int), 0, src.shape[1] - 1)
-            vi = np.clip(np.floor(np.minimum(vv, np.maximum(v0, v1) * 2 - 1e-3)).astype(int), 0, src.shape[0] - 1)
+            per = src.shape[1] / 16.0                      # Pixel je UV-Einheit (Atlas 32×32: zwei)
+            uu = (u0 + s * (u1 - u0)) * per
+            vv = (v0 + t * (v1 - v0)) * per
+            ui = np.clip(np.floor(np.minimum(uu, np.maximum(u0, u1) * per - 1e-3)).astype(int), 0, src.shape[1] - 1)
+            vi = np.clip(np.floor(np.minimum(vv, np.maximum(v0, v1) * per - 1e-3)).astype(int), 0, src.shape[0] - 1)
             col = src[vi, ui]
             sub = (slice(by0, by1 + 1), slice(bx0, bx1 + 1))
             ok = m & (col[..., 3] > 8) & (depth > zbuf[sub])

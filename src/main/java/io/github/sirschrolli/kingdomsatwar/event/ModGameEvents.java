@@ -81,6 +81,7 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmWar.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
+                .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())
                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())
                 .then(bloodMoonCommand())
                 .then(eclipseCommand())
@@ -365,7 +366,8 @@ public final class ModGameEvents {
                     context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.story.reset"), false);
                     return 1;
                 }))
-                .then(Commands.literal("card").then(Commands.argument("chapter", IntegerArgumentType.integer(0, 10)).executes(context -> {
+                .then(Commands.literal("card").then(Commands.argument("chapter", IntegerArgumentType.integer(0,
+                        io.github.sirschrolli.kingdomsatwar.story.Chapter.values().length - 1)).executes(context -> {
                     io.github.sirschrolli.kingdomsatwar.story.Story.sendCard(context.getSource().getPlayerOrException(),
                             io.github.sirschrolli.kingdomsatwar.story.Chapter.byIndex(IntegerArgumentType.getInteger(context, "chapter")), -1);
                     return 1;

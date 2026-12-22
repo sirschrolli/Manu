@@ -1,7 +1,10 @@
 package io.github.sirschrolli.kingdomsatwar.client.story;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.gui.CenterStage;
+import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.network.ChapterCardPayload;
 import io.github.sirschrolli.kingdomsatwar.story.Chapter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -41,9 +44,16 @@ public final class ChapterCardOverlay {
     /** Pause zwischen zwei Zeilen des Erzählers (Ticks). */
     private static final int GAP = 10;
 
-    /** Eine Karte (oder nur der Erzähler, wenn {@code chapter} fehlt) mit den Zeilen des Erzählers. */
-    private record Card(@Nullable Chapter chapter, @Nullable DragonType fallen, List<String> lines) {}
+    /** So lange (Ticks) wartet ein besonderer Augenblick auf eine freie Anzeige, bevor er verfällt … */
+    private static final int MOMENT_PATIENCE = 900;
+    /** … und so lange die Ankündigung eines Bosses (danach ist der Kampf längst im Gang). */
+    private static final int BOSS_PATIENCE = 160;
 
+    /** Eine Karte (oder nur der Erzähler, wenn {@code chapter} fehlt) mit den Zeilen des Erzählers; {@code expires}: wann sie verfällt. */
+    private record Card(@Nullable Chapter chapter, @Nullable DragonType fallen, List<String> lines, long expires) {}
+
+    /** Ticks, seit das Spiel läuft. */
+    private static long clock;
     private static final Deque<Card> QUEUE = new ArrayDeque<>();
     private static @Nullable Card current;
     private static int age;
@@ -60,10 +70,18 @@ public final class ChapterCardOverlay {
     public static void queue(int chapter, int fallen, String narration) {
         DragonType element = fallen >= 0 && fallen < DragonType.values().length ? DragonType.values()[fallen] : null;
         List<String> lines = narration == null || narration.isBlank() ? List.of() : List.of(narration.split(","));
-        if (chapter < 0 && lines.isEmpty()) {
+        boolean moment = chapter == ChapterCardPayload.MOMENT;
+        if (chapter < 0 && lines.isEmpty() || moment && !ModClientConfig.NARRATOR_MOMENTS.get()) {
             return;
         }
-        QUEUE.add(new Card(chapter < 0 ? null : Chapter.byIndex(chapter), element, lines));
+        QUEUE.add(new Card(chapter < 0 ? null : Chapter.byIndex(chapter), element, lines, moment ? clock + MOMENT_PATIENCE : Long.MAX_VALUE));
+    }
+
+    /** Ein Boss erscheint: Der Erzähler sagt seinen Satz zu ihm – vor allem anderen, was noch wartet, oder gar nicht. */
+    public static void boss(String line) {
+        if (ModClientConfig.NARRATOR_MOMENTS.get()) {
+            QUEUE.addFirst(new Card(null, null, List.of(line), clock + BOSS_PATIENCE));
+        }
     }
 
     /** Alle wartenden Karten verwerfen (für die Screenshot-Automatik). */
@@ -73,8 +91,20 @@ public final class ChapterCardOverlay {
         stopVoices();
     }
 
+    /** Der Erzähler bricht ab, was er gerade sagt (er soll nun etwas anderes vorlesen); was noch wartet, kommt danach. */
+    public static void hush() {
+        current = null;
+        settle = SETTLE;
+        stopVoices();
+    }
+
     public static boolean isShowing() {
         return current != null;
+    }
+
+    /** Steht gerade die Titelkarte eines Kapitels im Bild (nicht nur der Erzähler mit seinem Untertitel)? */
+    public static boolean showsChapter() {
+        return current != null && current.chapter() != null;
     }
 
     private static void stopVoices() {
@@ -110,9 +140,13 @@ public final class ChapterCardOverlay {
             stopVoices();
             return;
         }
+        clock++;
+        QUEUE.removeIf(card -> card.expires() < clock);
         boolean blocked = mc.gui.screen() != null || mc.gui.hud.isHidden();
         if (current == null) {
-            if (blocked) {
+            Card next = QUEUE.peek();
+            // die Bildmitte gehört erst dem großen Titel (ein Boss, ein Reich) oder der Aufstiegs-Szene, falls einer davon gerade läuft
+            if (blocked || next != null && next.chapter() != null && CenterStage.holdsChapter()) {
                 settle = SETTLE;
                 return;
             }
@@ -206,7 +240,11 @@ public final class ChapterCardOverlay {
         }
         List<FormattedCharSequence> rows = font.split(line.copy().withStyle(ChatFormatting.ITALIC), Math.min(360, w - 40));
         int count = Math.min(5, rows.size());
-        int bottom = cy + 26 + count * 11;
+        // seit 1.0 Beta 17 sagt die Karte auch, was als Nächstes zu tun ist (das Ende der Chronik hat kein Ziel mehr)
+        List<FormattedCharSequence> goal = card.chapter() == Chapter.END || card.chapter() == Chapter.PROLOG ? List.of()
+                : font.split(Component.translatable("chapter.kingdomsatwar.goal", Component.translatable(card.chapter().titleKey() + ".goal",
+                        Component.keybind("key.kingdomsatwar.chronicle"))), Math.min(360, w - 40));
+        int bottom = cy + 26 + count * 11 + (goal.isEmpty() ? 0 : 6 + goal.size() * 10);
         // dunkles Band
         int band = (int) (alpha * 150);
         g.fillGradient(0, cy - 30, w, cy - 6, ARGB.color(0, 6, 4, 10), ARGB.color(band, 6, 4, 10));
@@ -236,6 +274,10 @@ public final class ChapterCardOverlay {
                 FormattedCharSequence seq = rows.get(i);
                 g.text(font, seq, w / 2 - font.width(seq) / 2, cy + 22 + i * 11, ARGB.color(textAlpha, 0xD8, 0xCC, 0xB8), true);
             }
+        }
+        for (int i = 0; i < goal.size(); i++) {
+            FormattedCharSequence seq = goal.get(i);
+            g.text(font, seq, w / 2 - font.width(seq) / 2, cy + 28 + count * 11 + i * 10, gold, true);
         }
     }
 
@@ -275,7 +317,7 @@ public final class ChapterCardOverlay {
     /** „KAPITEL III“, „PROLOG“ oder „EPILOG“ – in gesperrten Großbuchstaben. */
     public static Component label(Chapter chapter) {
         String text;
-        if (chapter == Chapter.PROLOG || chapter == Chapter.CROWN) {
+        if (chapter == Chapter.PROLOG || chapter == Chapter.END) {
             text = Component.translatable(chapter == Chapter.PROLOG ? "chapter.kingdomsatwar.label.prolog" : "chapter.kingdomsatwar.label.epilog").getString();
         } else {
             text = Component.translatable("chapter.kingdomsatwar.label", chapter.numeral()).getString();

@@ -109,10 +109,12 @@ final class CampfireLang {
                 "Auf einem Feld wächst nichts als Grabsteine. In Neumondnächten stehen die auf, die dort liegen, und suchen nach ihren Namen. "
                         + "Es liegt im %1$s, gute %2$s Schritte von hier.");
         legend(text, "seal", "The Tale of the Dragon Seal", "Die Sage vom Drachensiegel",
-                "Long ago six elemental dragons sealed the Shadow World – each carries a sixth of the seal in its heart. Whoever defeats them "
-                        + "all breaks the seal. Whether that is a blessing, no one knows – not even the dragons.",
-                "Vor langer Zeit verschlossen sechs Elementardrachen die Schattenwelt – jeder trägt ein Sechstel des Siegels in seinem Herzen. "
-                        + "Wer sie alle bezwingt, bricht das Siegel. Ob das ein Segen ist, weiß niemand – nicht einmal die Drachen.");
+                "Long ago six dragons locked Nyxar, the Shadow Dragon, behind a seal, and each of them carries a shard of it in its heart. But "
+                        + "the darkness seeps through: the guardians have become beasts, and the seal is crumbling. Whoever frees all six "
+                        + "opens the gate – and had better be ready for what waits behind it.",
+                "Vor langer Zeit sperrten sechs Drachen Nyxar, den Schattendrachen, hinter ein Siegel, und jeder trägt einen Splitter davon im "
+                        + "Herzen. Doch die Dunkelheit sickert hindurch: Aus den Hütern sind Bestien geworden, und das Siegel zerfällt. Wer "
+                        + "alle sechs befreit, öffnet das Tor – und sollte bereit sein für das, was dahinter wartet.");
     }
 
     private static void legend(HeroLang.Text text, String site, String titleEn, String titleDe, String en, String de) {

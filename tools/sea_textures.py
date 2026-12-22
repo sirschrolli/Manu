@@ -460,43 +460,6 @@ def tide_spear_icon() -> Image.Image:
                   prefer=("C", "B", "A", "D", "E"))
 
 
-def tide_spear_model() -> tuple[Image.Image, Image.Image]:
-    """
-    Atlas für das 3D-Modell in der Hand: (0..2, 0..16) Treibholz längs gemasert, (2..4, 0..16) Griffwicklung in Bändern,
-    (4..6, 0..8) Gold, (6..10, 0..10) Klinge (Aquamarin, Verlauf), (10..12, 0..10) leuchtende Ader, (12..14, 0..2) Perle.
-    Dazu die Leuchtmaske (Ader und Klinge schwach).
-    """
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    px, gp = img.load(), glow.load()
-    import random as _r
-    rnd = _r.Random(62801)
-    for y in range(16):
-        for x in range(2):
-            v = 3 + (1 if x == 0 else 0) - (1 if rnd.random() < 0.25 else 0)
-            px[x, y] = SPEAR_WOOD[v]
-        for x in range(2, 4):
-            px[x, y] = SPEAR_GRIP[3 if y % 2 == 0 else 2] if x == 2 else SPEAR_GRIP[2 if y % 2 == 0 else 1]
-    for y in range(8):
-        for x in range(4, 6):
-            px[x, y] = SPEAR_GOLD[5 if x == 4 and y % 3 != 2 else 3]
-    for y in range(10):
-        for x in range(6, 10):
-            v = 2 + (x - 6) // 2 + (1 if y < 3 else 0)
-            col = SPEAR_BLADE[min(6, v)]
-            px[x, y] = col
-            gp[x, y] = (int(col[0] * 0.45), int(col[1] * 0.45), int(col[2] * 0.45), 255)
-        for x in range(10, 12):
-            col = SPEAR_BLADE[6] if (y + x) % 3 else st.hexc("#ffffff")
-            px[x, y] = col
-            gp[x, y] = col
-    for y in range(2):
-        for x in range(12, 14):
-            px[x, y] = PEARL[6 if (x + y) % 2 == 0 else 4]
-            gp[x, y] = PEARL[4]
-    return img, glow
-
-
 def tide_horn_icon() -> Image.Image:
     """Das Gezeitenhorn: eine große Wellhornschnecke mit Spiralbändern, links das goldene Mundstück, rechts die rosige Öffnung."""
     rows = [["."] * 16 for _ in range(16)]
@@ -601,13 +564,7 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/tube_worms", render(st.Spr.art(TUBE_WORMS_ITEM), {"A": TUBE, "C": PLUME}, prefer=("C", "A")))
     put("item/glow_algae", render(st.Spr.art(ALGAE_ITEM), {"A": ALGAE, "B": ALGAE, "D": ALGAE_GLOW}, prefer=("D", "B")))
     put("item/giant_kelp", render(st.Spr.art(KELP_ITEM), {"A": KELP, "B": KELP_STIPE, "D": KELP}, prefer=("A", "D", "B")))
-    put("item/tide_spear", tide_spear_icon())
-    spear_model, spear_glow = tide_spear_model()
-    put("item/tide_spear_model", spear_model)
-    put("item/tide_spear_model_glow", spear_glow)
-    # derselbe Speer, im Hügel steckend (Blockmodelle sehen nur den Block-Atlas)
-    put("block/embedded_tide_spear", spear_model)
-    put("block/embedded_tide_spear_glow", spear_glow)
+    put("item/tide_spear", tide_spear_icon())     # das 3D-Modell baut tools/boss_spears.py
     put("item/tide_horn", tide_horn_icon())
     block, block_glow = lantern_block()
     put("block/deep_sea_lantern", block)

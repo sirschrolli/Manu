@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Foes;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.sky.WildHunt;
+import io.github.sirschrolli.kingdomsatwar.story.Moments;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -304,6 +305,7 @@ public class WildHuntsmanEntity extends SpectralRider implements MiniBoss {
         if (prey instanceof ServerPlayer player) {
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.wild_hunt.noticed").withStyle(ChatFormatting.AQUA,
                     ChatFormatting.BOLD));
+            Moments.once(player, "wild_hunt");
         }
         if (!this.isAwake()) {
             this.core.wake(level, prey);

@@ -68,6 +68,17 @@ final class WarLang {
         text.add("kingdomsatwar.configuration.soldierVoices.tooltip",
                 "Your troops speak when recruited, commanded, attacking and victorious. Off since 0.79: they salute and fight in silence.",
                 "Deine Truppen sprechen beim Anwerben, bei Befehlen, im Angriff und nach dem Sieg. Seit 0.79 aus: Sie salutieren und kämpfen stumm.");
+        text.add("kingdomsatwar.configuration.storyInOrder", "Story in order", "Geschichte der Reihe nach");
+        text.add("kingdomsatwar.configuration.storyInOrder.tooltip",
+                "Each part of the story opens only once the one before is done: Seal Circle, dragons, Nyxar, crown, Void, Abyss, Creator.",
+                "Jeder Abschnitt der Geschichte öffnet sich erst, wenn der davor geschafft ist: Siegelkreis, Drachen, Nyxar, Krone, Leere, Abgrund, "
+                        + "Schöpfer.");
+        text.add("kingdomsatwar.configuration.structureGap", "Space between structures", "Abstand der Bauwerke");
+        text.add("kingdomsatwar.configuration.structureGap.tooltip",
+                "At least this many chunks (16 blocks each) of open land lie between two structures. 0 turns the rule off. Only affects land nobody "
+                        + "has explored yet.",
+                "So viele Chunks (je 16 Blöcke) freies Land liegen mindestens zwischen zwei Bauwerken. 0 schaltet die Regel ab. Gilt nur für "
+                        + "Gegenden, die noch niemand betreten hat.");
         text.add("kingdomsatwar.configuration.realmRaids", "War bands of the realms", "Heerhaufen der Reiche");
         text.add("kingdomsatwar.configuration.realmRaids.tooltip",
                 "Realms you are at war with send war bands against your town (only while you are there).",

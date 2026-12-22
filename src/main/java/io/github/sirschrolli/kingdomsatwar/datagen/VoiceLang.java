@@ -86,7 +86,7 @@ final class VoiceLang {
             {"wailing_spirit", "Wailing Spirit", "Klagegeist", "Wailing Spirit moans", "Klagegeist klagt", "", ""},
             {"ghost_captain", "Captain Blacktide", "Kapitän Schwarzflut", "Captain Blacktide gurgles", "Kapitän Schwarzflut gurgelt",
                     "Wet boots stomp", "Nasse Stiefel stapfen"},
-            {"umbrer", "Umbrer", "Umbrer", "Umbrer whispers", "Umbrer flüstert", "", ""},
+            {"umbrer", "Umbran", "Umbrer", "Umbran whispers", "Umbrer flüstert", "", ""},
             {"goblin", "Goblin", "Goblin", "Goblin chatters", "Goblin schnattert", "", ""},
             // seit 4.0.5: die Drachen nach ihrem Element (Schritt und Schwingen bleiben die gemeinsamen)
             {"fire_dragon", "Fire Dragon", "Feuerdrache", "Fire Dragon growls", "Feuerdrache knurrt", "", ""},
@@ -125,7 +125,7 @@ final class VoiceLang {
     private static final String[][] HAENDLER = {
             {"human_male", "Man", "Mann"},
             {"human_female", "Woman", "Frau"},
-            {"umbrer", "Umbrer", "Umbrer"},
+            {"umbrer", "Umbran", "Umbrer"},
             {"goblin", "Goblin", "Goblin"},
     };
 

@@ -785,6 +785,18 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         }
     }
 
+    /**
+     * Hört ab jetzt auf diesen Spieler, auch wenn der gerade nicht da ist (seit 1.0 Beta 18): So wechseln verliehene Truppen den Befehl und
+     * kehren wieder heim.
+     */
+    public void serve(UUID lord) {
+        this.entityData.set(DATA_OWNER, Optional.of(EntityReference.<LivingEntity>of(lord)));
+        this.setTarget(null);
+        if (this.level() instanceof ServerLevel level) {
+            io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.enlist(level.getServer(), lord, this.getUUID());
+        }
+    }
+
     public @Nullable UUID getOwnerId() {
         EntityReference<LivingEntity> owner = this.getOwnerReference();
         return owner == null ? null : owner.getUUID();
@@ -1354,6 +1366,9 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if ((this.tickCount + this.getId()) % 100 == 0) {
             this.rationTick(level);
         }
+        if ((this.tickCount + this.getId()) % 20 == 0) {
+            io.github.sirschrolli.kingdomsatwar.group.TroopLoans.check(level, this);   // seit 1.0 Beta 18: verliehen und zurückgerufen?
+        }
         // seit 3.0.4: Der Heerbann geht nach seinem Tag heim ins Dorf
         if (this.levyUntil > 0L && (this.tickCount + this.getId()) % 20 == 0 && level.getGameTime() >= this.levyUntil && this.getTarget() == null) {
             this.goHome(level);
@@ -1537,6 +1552,12 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
 
     /** Tauscht die Waffe: Der Soldat nimmt den Gegenstand und gibt seine bisherige (eigene) Ausrüstung zurück. */
     private void swapGear(Player player, InteractionHand hand, EquipmentSlot slot) {
+        if (this.level() instanceof ServerLevel level
+                && io.github.sirschrolli.kingdomsatwar.group.TroopLoans.loan(level.getServer(), this.getUUID()) != null) {
+            // ein Geliehener behält das Rüstzeug seines Herrn
+            player.sendOverlayMessage(Component.translatable("group.kingdomsatwar.troops.keeps_gear", this.getDisplayName()).withStyle(ChatFormatting.GRAY));
+            return;
+        }
         ItemStack given = player.getItemInHand(hand).split(1);
         ItemStack old = this.getItemBySlot(slot);
         boolean oldWasPlayers = this.getDropChances().byEquipment(slot) > 1.0f;
@@ -1755,6 +1776,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         super.die(source);
         if (this.level() instanceof ServerLevel level) {
             io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), this.getUUID());
+            io.github.sirschrolli.kingdomsatwar.group.TroopLoans.ended(level.getServer(), this.getUUID());
         }
     }
 
@@ -1762,6 +1784,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     public void remove(RemovalReason reason) {
         if (reason.shouldDestroy() && this.level() instanceof ServerLevel level) {
             io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), this.getUUID());
+            io.github.sirschrolli.kingdomsatwar.group.TroopLoans.ended(level.getServer(), this.getUUID());
         }
         super.remove(reason);
     }

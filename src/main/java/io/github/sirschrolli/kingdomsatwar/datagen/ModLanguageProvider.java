@@ -87,6 +87,7 @@ public class ModLanguageProvider extends LanguageProvider {
         BountyLang.register(this::text);
         RiddleLang.register(this::text);
         BorderLang.register(this::text);
+        GroupLang.register(this::text);          // seit 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
         EnvoyLang.register(this::text);
         LordLang.register(this::text);
         ReignLang.register(this::text);
@@ -362,68 +363,8 @@ public class ModLanguageProvider extends LanguageProvider {
         subtitle("voice.soldier.victory", "Soldier cheers", "Soldat jubelt");
         subtitle("voice.soldier.idle", "Soldier mutters", "Soldat murmelt");
 
-        // --- Erzähl-Intro „Das Siegel“ (Texte wie in tools/audio/lines.py) ---
-        text("intro.kingdomsatwar.line1", "There was a time when a darkness rose from the depths of this world and swallowed every light.",
-                "Es gab eine Zeit, da stieg aus der Tiefe dieser Welt eine Dunkelheit empor, die alles Licht verschlang.");
-        text("intro.kingdomsatwar.line2", "Forests withered, rivers turned black, and the people fled before the shadows.",
-                "Wälder verdorrten, Flüsse wurden schwarz, und die Menschen flohen vor den Schatten.");
-        text("intro.kingdomsatwar.line3", "Then six dragons rose up – born of fire, ice, lightning, nature, earth and water.",
-                "Da erhoben sich sechs Drachen – geboren aus Feuer, Eis, Blitz, Natur, Erde und Wasser.");
-        text("intro.kingdomsatwar.line4", "Together they forged a Seal and banished the darkness deep beneath the earth.",
-                "Gemeinsam schmiedeten sie ein Siegel und verbannten die Dunkelheit tief unter die Erde.");
-        text("intro.kingdomsatwar.line5", "Ever since, each of them has carried a shard of that Seal in its heart.",
-                "Jeder von ihnen trägt seitdem einen Splitter dieses Siegels in seinem Herzen.");
-        text("intro.kingdomsatwar.line6", "But the centuries passed, and the burden of the Seal drove them wild.",
-                "Doch die Jahrhunderte vergingen, und die Last des Siegels machte sie wild.");
-        text("intro.kingdomsatwar.line7", "They guard their nests – in ash and ice, on stormy peaks, in ancient groves, deep within the rock and at the bottom of the sea – and suffer no one to come near.",
-                "Sie hüten ihre Nester – in Asche und Eis, auf Sturmgipfeln, in uralten Hainen, tief im Fels und am Grund des Meeres – und dulden niemanden in ihrer Nähe.");
-        text("intro.kingdomsatwar.line8", "Now your time has come. Found a kingdom, gather knights around you and raise an army.",
-                "Nun ist deine Zeit gekommen. Gründe ein Königreich, sammle Ritter um dich und stelle ein Heer auf.");
-        text("intro.kingdomsatwar.line9", "Defeat the six dragons and bring their shards back to the ring of stones.",
-                "Bezwinge die sechs Drachen und bring ihre Splitter zurück in den Kreis der Steine.");
-        text("intro.kingdomsatwar.line10", "But beware: what the Seal holds back is only waiting for it to break.",
-                "Doch hüte dich: Was das Siegel verschließt, wartet nur darauf, dass es bricht.");
-        text("intro.kingdomsatwar.line11", "This is your kingdom.",
-                "Dies ist dein Königreich.");
-        // --- Der Erzähler zu den Kapiteln (Texte wie in tools/audio/lines.py) ---
-        text("story.kingdomsatwar.narration.kingdom", "Every kingdom begins with a single step. Find a piece of land, plant your banner there – and win the first who will entrust you with his sword.",
-                "Jedes Königreich beginnt mit einem einzigen Schritt. Such dir ein Stück Land, pflanze dort dein Banner – und gewinne den Ersten, der dir sein Schwert anvertraut.");
-        text("story.kingdomsatwar.narration.chronicle", "Now the first of the faithful follow you. Open the Chronicle: it tells of a ring of six stones where the Seal rests. That is where your true path begins.",
-                "Nun folgen dir die ersten Getreuen. Schlag die Chronik auf: Sie erzählt von einem Kreis aus sechs Steinen, in dem das Siegel ruht. Dort beginnt dein eigentlicher Weg.");
-        text("story.kingdomsatwar.narration.dragon_1", "Six stones, six empty niches. Each dragon carries its shard in its heart – and not one of them will give it up willingly. The dragon compass will show you the way.",
-                "Sechs Steine, sechs leere Nischen. Jeder Drache trägt seinen Splitter im Herzen – und keiner von ihnen wird ihn freiwillig hergeben. Der Drachenkompass weist dir den Weg.");
-        text("story.kingdomsatwar.narration.fallen_fire", "Pyrrhon, the Ash Lord, has fallen. His embers have died, but his shard still burns.",
-                "Pyrrhon, der Aschenfürst, ist gefallen. Seine Glut ist erloschen, doch sein Splitter brennt noch.");
-        text("story.kingdomsatwar.narration.fallen_ice", "Glaciara, the Frost Queen, has fallen. The eternal ice has fallen silent.",
-                "Glaciara, die Frostkönigin, ist gefallen. Das ewige Eis ist verstummt.");
-        text("story.kingdomsatwar.narration.fallen_lightning", "Voltarion, the Stormbringer, has fallen. Above the peaks, the storm is passing.",
-                "Voltarion, der Sturmbringer, ist gefallen. Über den Gipfeln verzieht sich das Gewitter.");
-        text("story.kingdomsatwar.narration.fallen_nature", "Verdantis, Guardian of the Grove, has fallen. The ancient forest has grown still.",
-                "Verdantis, die Hüterin des Hains, ist gefallen. Im uralten Wald ist es still geworden.");
-        text("story.kingdomsatwar.narration.fallen_earth", "Terragon, the Mountainbreaker, has fallen. The earth has stopped trembling.",
-                "Terragon, der Bergbrecher, ist gefallen. Die Erde hat aufgehört zu beben.");
-        text("story.kingdomsatwar.narration.fallen_water", "Thalassa, Mistress of the Deep, has fallen. The sea lies calm.",
-                "Thalassa, die Herrin der Tiefe, ist gefallen. Das Meer liegt ruhig.");
-        text("story.kingdomsatwar.narration.remaining_5", "Five dragons still guard the Seal. Bring the shard to its stone in the circle.",
-                "Noch fünf Drachen bewachen das Siegel. Bring den Splitter zu seinem Stein im Kreis.");
-        text("story.kingdomsatwar.narration.remaining_4", "Four dragons remain. With every shard the Seal grows weaker – and the darkness beneath grows restless.",
-                "Noch vier Drachen. Mit jedem Splitter wird das Siegel schwächer – und das Dunkel darunter unruhiger.");
-        text("story.kingdomsatwar.narration.remaining_3", "Half the task is done. Three dragons remain – and a whisper rises from the deep.",
-                "Die Hälfte ist vollbracht. Noch drei Drachen – und aus der Tiefe dringt ein Flüstern.");
-        text("story.kingdomsatwar.narration.remaining_2", "Two dragons remain. Whoever listens at the seal circle by night hears something knocking beneath the stones.",
-                "Noch zwei Drachen. Wer nachts am Siegelkreis lauscht, hört es unter den Steinen pochen.");
-        text("story.kingdomsatwar.narration.remaining_1", "Only one dragon still guards the Seal. Once its shard, too, rests in the circle, the Seal will break. Be ready for what waits beneath.",
-                "Nur noch ein Drache bewacht das Siegel. Ruht auch sein Splitter im Kreis, wird es brechen. Sei bereit für das, was darunter wartet.");
-        text("story.kingdomsatwar.narration.all_fallen", "The last dragon has fallen. Six shards, six stones – the Seal is waiting for you.",
-                "Der letzte Drache ist gefallen. Sechs Splitter, sechs Steine – das Siegel wartet auf dich.");
-        text("story.kingdomsatwar.narration.seal", "The Seal is broken. What the dragons kept locked away for so long has awoken. The gate stands open – and beyond it lies the Shadow World.",
-                "Das Siegel ist gebrochen. Was die Drachen so lange verschlossen hielten, ist erwacht. Das Tor steht offen – und dahinter wartet die Schattenwelt.");
-        text("story.kingdomsatwar.narration.crown", "The Shadow World. For centuries the Umbran folk have lived here, and somewhere in the darkness, Nyxar waits. But do not forget: back home, a realm awaits its crown.",
-                "Die Schattenwelt. Seit Jahrhunderten lebt hier das Volk der Umbrer, und irgendwo in der Dunkelheit wartet Nyxar. Doch vergiss nicht: Daheim wartet ein Reich auf seine Krone.");
-        text("story.kingdomsatwar.narration.nyxar", "Nyxar, the Shadow Dragon, has fallen. The shadows recede – but they do not forget.",
-                "Nyxar, der Schattendrache, ist gefallen. Die Schatten weichen zurück – doch sie vergessen nicht.");
-        text("story.kingdomsatwar.narration.crowned", "And so ends the Chronicle of the Seal. A kingdom, born of a single step, has found its crown. Long live the crown!",
-                "Und so endet die Chronik des Siegels. Ein Königreich, geboren aus einem einzigen Schritt, hat seine Krone gefunden. Lang lebe die Krone!");
+        // --- Die Geschichte: Intro, Erzähler, Kapitel und Chronik (seit 1.0 Beta 17 gesammelt in StoryTexts) ---
+        StoryTexts.add(this::text);
         text("intro.kingdomsatwar.title", "Kingdoms at War – Intro", "Kingdoms at War – Intro");
         text("intro.kingdomsatwar.skip", "Space: skip", "Leertaste: überspringen");
         text("kingdomsatwar.intro.intro_music", "Kingdoms at War – The Seal", "Kingdoms at War – Das Siegel");
@@ -465,6 +406,10 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.configuration.narratorVoice.tooltip",
                 "The narrator speaks at the start of every chapter of the story (otherwise only his words appear).",
                 "Der Erzähler spricht zu Beginn jedes Kapitels der Geschichte (sonst erscheinen nur seine Worte).");
+        text("kingdomsatwar.configuration.narratorMoments", "Narrator speaks up along the way", "Erzähler meldet sich unterwegs");
+        text("kingdomsatwar.configuration.narratorMoments.tooltip",
+                "Besides the story, the narrator also comments on special moments: awakening bosses, your first steps in another world, your growing settlement and more.",
+                "Neben der Geschichte sagt der Erzähler auch etwas zu besonderen Augenblicken: wenn ein Boss erwacht, zum ersten Mal in einer anderen Welt, wenn deine Siedlung wächst und mehr.");
         // seit 4.0.10: die Musik der Welten
         String worldMusicEn = "Every world has its own piece of music (the Overworld one for the day and one for the night). It plays"
                 + " between Minecraft's pieces: in the mod's worlds every second piece, in the Overworld, the Nether and the End every third.";
@@ -2004,7 +1949,7 @@ public class ModLanguageProvider extends LanguageProvider {
         item(ShadowItems.DUSKGRAIN_SEEDS, "Duskgrain Seeds", "Dämmerkorn-Saat");
         item(ShadowItems.DUSKGRAIN, "Duskgrain", "Dämmerkorn");
         item(ShadowItems.DUSK_BREAD, "Dusk Bread", "Dämmerbrot");
-        lore("dusk_bread", "The bread of the Umbrer – dark, hearty and filling", "Das Brot der Umbrer – dunkel, kräftig und sättigend");
+        lore("dusk_bread", "The bread of the Umbrans – dark, hearty and filling", "Das Brot der Umbrer – dunkel, kräftig und sättigend");
 
         // Kreaturen
         creature(ModEntities.SHADE_STALKER, ShadowItems.SHADE_STALKER_SPAWN_EGG, "Shade Stalker", "Schattenpirscher", "Schattenpirscher");
@@ -2015,41 +1960,41 @@ public class ModLanguageProvider extends LanguageProvider {
         item(ShadowItems.SHADOW_ESSENCE, "Shadow Essence", "Schattenessenz");
 
         // Die Umbrer
-        creature(ModEntities.UMBRER, ShadowItems.UMBRER_SPAWN_EGG, "Umbrer", "Umbrer", "Umbrer");
-        creature(ModEntities.UMBRER_GUARD, ShadowItems.UMBRER_GUARD_SPAWN_EGG, "Umbrer Guard", "Umbrer-Wächter", "Umbrer-Wächter");
+        creature(ModEntities.UMBRER, ShadowItems.UMBRER_SPAWN_EGG, "Umbran", "Umbrer", "Umbrer");
+        creature(ModEntities.UMBRER_GUARD, ShadowItems.UMBRER_GUARD_SPAWN_EGG, "Umbran Guard", "Umbrer-Wächter", "Umbrer-Wächter");
         text("entity.kingdomsatwar.umbrer.moonsmith", "Moonsmith", "Mondschmied");
         text("entity.kingdomsatwar.umbrer.herbalist", "Herbalist", "Kräuterkundige");
         text("entity.kingdomsatwar.umbrer.crystal_cutter", "Crystal Cutter", "Kristallschleifer");
         text("entity.kingdomsatwar.umbrer.seer", "Seer", "Seher");
         text("entity.kingdomsatwar.umbrer.farmer", "Dusk Farmer", "Dämmerbauer");
-        text("entity.kingdomsatwar.umbrer.guard", "Umbrer Guard", "Umbrer-Wächter");
+        text("entity.kingdomsatwar.umbrer.guard", "Umbran Guard", "Umbrer-Wächter");
         text("entity.kingdomsatwar.umbrer_guard.greeting1", "Welcome, wanderer from the light.", "Willkommen, Wanderer aus dem Licht.");
         text("entity.kingdomsatwar.umbrer_guard.greeting2", "The lanterns keep the shadows away. Stay in their glow.",
                 "Die Laternen halten die Schatten fern. Bleib in ihrem Schein.");
-        text("entity.kingdomsatwar.umbrer_guard.greeting3", "We have kept watch ever since the seal was closed.",
-                "Wir halten Wache, seit das Siegel geschlossen wurde.");
+        text("entity.kingdomsatwar.umbrer_guard.greeting3", "The seal locked us in with Nyxar. We have kept watch ever since.",
+                "Das Siegel sperrte uns mit Nyxar ein. Seitdem halten wir Wache.");
         text("entity.kingdomsatwar.umbrer_guard.greeting4", "Beware the stalkers. Look them in the eye – never look away.",
                 "Hüte dich vor den Pirschern. Sieh ihnen in die Augen – schau nie weg.");
         text("entity.kingdomsatwar.umbrer_guard.greeting5", "Moonsilver opens every door in this village.",
                 "Mondsilber öffnet dir jede Tür in diesem Dorf.");
         // Die Chronik der Umbrer (beim Seher zu haben)
-        text("book.kingdomsatwar.umbrer_chronicle.title", "Chronicle of the Umbrer", "Chronik der Umbrer");
+        text("book.kingdomsatwar.umbrer_chronicle.title", "Chronicle of the Umbrans", "Chronik der Umbrer");
         text("book.kingdomsatwar.umbrer_chronicle.page1",
-                "THE CHRONICLE OF THE UMBRER\n\nwritten down by Ilvaren, seer of the Glimmer Meadows\n\nfor those who come from the light",
+                "THE CHRONICLE OF THE UMBRANS\n\nwritten down by Ilvaren, seer of the Glimmer Meadows\n\nfor those who come from the light",
                 "DIE CHRONIK DER UMBRER\n\naufgeschrieben von Ilvaren, Seher der Glimmerweiten\n\nfür jene, die aus dem Licht kommen");
         text("book.kingdomsatwar.umbrer_chronicle.page2",
-                "Before the seal, the world was one. We Umbrer lived in the valleys between light and dark – until Nyxar awoke, the dragon who devours light.",
+                "Before the seal, the world was one. We Umbrans lived in the valleys between light and dark – until Nyxar awoke, the dragon who devours light.",
                 "Vor dem Siegel war die Welt eins. Wir Umbrer lebten in den Tälern zwischen Licht und Dunkel – bis Nyxar erwachte, der Drache, der das Licht frisst.");
         text("book.kingdomsatwar.umbrer_chronicle.page3",
-                "Six dragons stood against him. They could not slay him, but they locked him away – and with him this whole land – behind a seal. We stayed to guard him.",
-                "Sechs Drachen stellten sich ihm entgegen. Töten konnten sie ihn nicht, doch sie verschlossen ihn – und mit ihm dieses ganze Land – hinter einem Siegel. Wir blieben, um ihn zu bewachen.");
+                "Six dragons stood against him. They could not slay him, so they locked him away behind a seal – and with him this whole land. No one asked whether we were still in it.",
+                "Sechs Drachen stellten sich ihm entgegen. Töten konnten sie ihn nicht, also sperrten sie ihn hinter ein Siegel – und mit ihm dieses ganze Land. Ob wir noch darin waren, hat niemand gefragt.");
         text("book.kingdomsatwar.umbrer_chronicle.page4",
                 "For centuries we have lived in eternal twilight. We build towers of shadow stone, grow duskgrain and trade in moonsilver. The shades that stalk between the trees are Nyxar's brood.",
                 "Seit Jahrhunderten leben wir im ewigen Zwielicht. Wir bauen Türme aus Schattenstein, ziehen Dämmerkorn und tauschen in Mondsilber. Die Schatten, die zwischen den Bäumen pirschen, sind Nyxars Brut.");
         text("book.kingdomsatwar.umbrer_chronicle.page5",
-                "Now the seal is broken. Nyxar sleeps in his citadel, but he will wake. Wanderer from the light: gather nightsteel and abyssite. And never look away when a shadow looks at you.",
-                "Nun ist das Siegel gebrochen. Nyxar schläft in seiner Zitadelle, doch er wird erwachen. Wanderer aus dem Licht: Sammle Nachtstahl und Abyssit. Und schau nie weg, wenn dich ein Schatten ansieht.");
-        lore("shadow_essence", "What remains of a shade – sought after by the Umbrer", "Was von einem Schatten bleibt – begehrt bei den Umbrern");
+                "Now the gate stands open. Nyxar still sleeps on the throne of his citadel. Wanderer from the light: gather nightsteel and abyssite before you wake him. And never look away when a shadow looks at you.",
+                "Nun steht das Tor offen. Noch schläft Nyxar auf dem Thron seiner Zitadelle. Wanderer aus dem Licht: Sammle Nachtstahl und Abyssit, bevor du ihn weckst. Und schau nie weg, wenn dich ein Schatten ansieht.");
+        lore("shadow_essence", "What remains of a shade – sought after by the Umbrans", "Was von einem Schatten bleibt – begehrt bei den Umbrern");
 
         // Erze und Speicherblöcke
         block(ShadowBlocks.MOONSILVER_ORE, "Moonsilver Ore", "Mondsilbererz");
@@ -2156,10 +2101,10 @@ public class ModLanguageProvider extends LanguageProvider {
         text(ModItems.loreKey("shadow_heart", 2), "A single soul still glimmers inside", "In ihm glimmt noch eine einzige Seele");
         text("message.kingdomsatwar.story.nyxar_fallen", "%s has fallen! Light returns to the Shadow World.",
                 "%s ist gefallen! Das Licht kehrt in die Schattenwelt zurück.");
-        text("message.kingdomsatwar.story.ending_title", "The Seal is Avenged", "Das Siegel ist gerächt");
-        text("message.kingdomsatwar.story.ending_subtitle", "Nyxar is no more", "Nyxar ist nicht mehr");
+        text("message.kingdomsatwar.story.ending_title", "Nyxar Has Fallen", "Nyxar ist gefallen");
+        text("message.kingdomsatwar.story.ending_subtitle", "The Umbrans are free", "Die Umbrer sind frei");
         text("message.kingdomsatwar.story.ending",
-                "The devourer of light is gone. Where his shadow lay, the Umbrer will light lanterns again – and your name will be in their chronicle.",
+                "The devourer of light is gone. Where his shadow lay, the Umbrans will light lanterns again – and your name will be in their chronicle.",
                 "Der Lichtverschlinger ist fort. Wo sein Schatten lag, werden die Umbrer wieder Laternen entzünden – und dein Name steht in ihrer Chronik.");
         text("item.kingdomsatwar.dragon_compass.citadel", "Nyxar's Shadow Citadel", "Nyxars Schattenzitadelle");
         add(ModEntities.BOSS_PROJECTILE.get(), pick("Dragon Projectile", "Drachengeschoss"));
@@ -2280,92 +2225,9 @@ public class ModLanguageProvider extends LanguageProvider {
         item(ModItems.CHRONICLE, "Chronicle of the Seal", "Chronik des Siegels");
         lore("chronicle", "The story of the seal – chapter by chapter (also opens with the chronicle key)",
                 "Die Geschichte des Siegels – Kapitel für Kapitel (öffnet sich auch mit der Taste der Chronik)");
-        text("gui.kingdomsatwar.chronicle.title", "Chronicle of the Seal", "Chronik des Siegels");
-        text("chapter.kingdomsatwar.label", "Chapter %s", "Kapitel %s");
-        text("chapter.kingdomsatwar.label.prolog", "Prologue", "Prolog");
-        text("chapter.kingdomsatwar.label.epilog", "Epilogue", "Epilog");
-        text("chapter.kingdomsatwar.prolog", "The Seal", "Das Siegel");
-        text("chapter.kingdomsatwar.kingdom", "A New Kingdom", "Ein neues Königreich");
-        text("chapter.kingdomsatwar.chronicle", "The Chronicle of the Seal", "Die Chronik des Siegels");
-        String[][] ordinals = {{"First", "erste"}, {"Second", "zweite"}, {"Third", "dritte"}, {"Fourth", "vierte"}, {"Fifth", "fünfte"},
-                {"Sixth", "sechste"}};
-        for (int i = 0; i < 6; i++) {
-            text("chapter.kingdomsatwar.dragon_" + (i + 1), "The " + ordinals[i][0] + " Dragon", "Der " + ordinals[i][1] + " Drache");
-        }
-        text("chapter.kingdomsatwar.dragons", "The Six Dragons", "Die sechs Drachen");
-        text("chapter.kingdomsatwar.seal", "The Seal Breaks", "Das Siegel bricht");
-        text("chapter.kingdomsatwar.crown", "The Crown", "Die Krone");
-        text("chapter.kingdomsatwar.prolog.card", "Long ago, six dragons sealed away the darkness.",
-                "Vor langer Zeit verschlossen sechs Drachen die Dunkelheit.");
-        text("chapter.kingdomsatwar.kingdom.card", "Every kingdom begins with a single step.", "Jedes Königreich beginnt mit einem einzigen Schritt.");
-        text("chapter.kingdomsatwar.chronicle.card", "The chronicle tells of a circle of six stones…",
-                "Die Chronik erzählt von einem Kreis aus sechs Steinen …");
-        text("chapter.kingdomsatwar.dragon_1.card", "Six dragons. Six shards. One seal.", "Sechs Drachen. Sechs Splitter. Ein Siegel.");
-        String[][] remaining = {{"Five", "fünf"}, {"Four", "vier"}, {"Three", "drei"}, {"Two", "zwei"}};
-        for (int i = 0; i < 4; i++) {
-            text("chapter.kingdomsatwar.dragon_" + (i + 2) + ".card", remaining[i][0] + " dragons still guard the seal.",
-                    "Noch " + remaining[i][1] + " Drachen bewachen das Siegel.");
-        }
-        text("chapter.kingdomsatwar.dragon_6.card", "Only one dragon still guards the seal.", "Nur noch ein Drache bewacht das Siegel.");
-        text("chapter.kingdomsatwar.seal.card", "The seal is broken. The gate stands open.", "Das Siegel ist gebrochen. Das Tor steht offen.");
-        text("chapter.kingdomsatwar.crown.card", "A realm awaits its ruler.", "Ein Reich wartet auf seinen Herrscher.");
-        text("chapter.kingdomsatwar.card.fallen", "%s has fallen. A monolith awaits its shard.", "%s ist gefallen. Ein Monolith wartet auf seinen Splitter.");
-
-        text("chronicle.kingdomsatwar.prolog.text",
-                "When the world was young, the Shadow World broke forth from the depths. Six elemental dragons – fire, ice, lightning, "
-                        + "nature, earth and water – stood against it and locked it away behind a seal. Ever since, each of them has carried "
-                        + "a sixth of that seal in its heart.\n\nBut the burden changed them. Over the centuries the guardians themselves "
-                        + "grew wild, and today they suffer no one near their lairs.",
-                "Als die Welt noch jung war, brach die Schattenwelt aus der Tiefe hervor. Sechs Elementardrachen – Feuer, Eis, Blitz, "
-                        + "Natur, Erde und Wasser – stellten sich ihr entgegen und verschlossen sie mit einem Siegel. Seitdem trägt jeder "
-                        + "von ihnen ein Sechstel dieses Siegels in seinem Herzen.\n\nDoch die Last hat sie verändert. Über die "
-                        + "Jahrhunderte wurden die Hüter selbst wild, und heute dulden sie niemanden mehr in der Nähe ihrer Nester.");
-        text("chronicle.kingdomsatwar.kingdom.text",
-                "You have arrived in a foreign land with little more than the clothes on your back. Yet this land is waiting for "
-                        + "someone to unite it.\n\nPlant a town banner to found your settlement. Coins buy you a builder, farmers and "
-                        + "craftsmen – and every army begins with the knights and mercenaries of the villages.",
-                "Du bist in einem fremden Land angekommen, mit kaum mehr als dem, was du am Leib trägst. Doch dieses Land wartet auf "
-                        + "jemanden, der es eint.\n\nSetze ein Stadtbanner und gründe deine Siedlung. Mit Münzen heuerst du einen "
-                        + "Baumeister, Bauern und Handwerker an – und jedes Heer beginnt mit den Rittern und Söldnern der Dörfer.");
-        text("chronicle.kingdomsatwar.chronicle.text",
-                "This chronicle was written by the keepers of the seal, generation after generation. It tells of a circle of six "
-                        + "monoliths not far from the heart of the world: the Seal Circle. It was there that the seal was once forged."
-                        + "\n\nSeek out the circle. The pages themselves will show you the way.",
-                "Diese Chronik wurde von den Hütern des Siegels geschrieben, Generation um Generation. Sie erzählt von einem Kreis "
-                        + "aus sechs Monolithen, nicht weit vom Herzen der Welt: dem Siegelkreis. Dort wurde das Siegel einst geschmiedet."
-                        + "\n\nSuche den Kreis. Die Seiten selbst weisen dir den Weg.");
-        text("chronicle.kingdomsatwar.dragons.text",
-                "At the Seal Circle, a monolith awaits the shard of each dragon. The dragons slumber in their lairs, each in its own "
-                        + "land. None of them can be defeated alone – bring your army. The dragon compass will show you the way.\n\n"
-                        + "When a dragon falls, its egg and its seal shard remain. Bring the shard to its monolith.",
-                "Im Siegelkreis wartet zu jedem Drachen ein Monolith auf seinen Splitter. Die Drachen schlafen in ihren Nestern, "
-                        + "jeder in seinem eigenen Land. Keiner von ihnen lässt sich allein bezwingen – nimm dein Heer mit. Der "
-                        + "Drachenkompass weist dir den Weg.\n\nIst ein Drache gefallen, bleiben sein Ei und sein Siegelsplitter zurück. "
-                        + "Bring den Splitter zu seinem Monolithen.");
-        text("chronicle.kingdomsatwar.seal.text",
-                "When the last shard came to rest in its monolith, the seal shattered. What the dragons kept locked away for an age "
-                        + "now lies open: at the heart of the circle yawns the gate to the Shadow World.\n\nNo one knows what awaits you "
-                        + "on the other side.",
-                "Als der letzte Splitter in seinem Monolithen ruhte, zerbrach das Siegel. Was die Drachen ein Zeitalter lang "
-                        + "verschlossen hielten, liegt nun offen: Im Herzen des Kreises klafft das Tor in die Schattenwelt.\n\nNiemand "
-                        + "weiß, was dich auf der anderen Seite erwartet.");
-        text("chronicle.kingdomsatwar.crown.text",
-                "The land has seen a hero who defeated dragons and passed through the gate of shadows. Only one thing remains: the "
-                        + "crown.\n\nReturn home to your kingdom. Your people are waiting for you.",
-                "Das Land hat einen Helden gesehen, der Drachen bezwang und das Tor der Schatten durchschritt. Nun fehlt nur noch "
-                        + "eines: die Krone.\n\nKehre heim in dein Königreich. Dein Volk wartet auf dich.");
-        text("chronicle.kingdomsatwar.goals", "Goals", "Ziele");
-        text("chronicle.kingdomsatwar.goal.town", "Found your settlement with a town banner", "Gründe deine Siedlung mit einem Stadtbanner");
-        text("chronicle.kingdomsatwar.goal.recruit", "Hire your first citizen or soldier", "Heuere deinen ersten Bürger oder Soldaten an");
-        text("chronicle.kingdomsatwar.goal.read", "Read the chronicle (key %s)", "Lies die Chronik (Taste %s)");
         text("message.kingdomsatwar.story.chronicle_key", "Press %s to open the Chronicle of the Seal – it tells the story and shows your goals.",
                 "Drücke %s, um die Chronik des Siegels aufzuschlagen – sie erzählt die Geschichte und nennt deine Ziele.");
-        text("chronicle.kingdomsatwar.goal.find_circle", "Find the Seal Circle", "Finde den Siegelkreis");
-        text("chronicle.kingdomsatwar.goal.defeat", "Defeat the six dragons (%s/6)", "Besiege die sechs Drachen (%s/6)");
-        text("chronicle.kingdomsatwar.goal.insert", "Place the seal shards in their monoliths (%s/6)",
-                "Setze die Siegelsplitter in ihre Monolithen (%s/6)");
-        text("chronicle.kingdomsatwar.goal.enter_shadow", "Step through the Shadow Gate", "Schreite durch das Schattentor");
-        text("chronicle.kingdomsatwar.goal.crown", "Be crowned in your throne room", "Lass dich in deinem Thronsaal krönen");
+        // (Kapitel, Ziele und Erzählung: StoryTexts)
         text("chronicle.kingdomsatwar.circle.here", "You are standing in the Seal Circle.", "Du stehst im Siegelkreis.");
         text("chronicle.kingdomsatwar.circle.unknown", "Only in the Overworld can the chronicle show you the way to the Seal Circle.",
                 "Nur in der Oberwelt kann dir die Chronik den Weg zum Siegelkreis zeigen.");
@@ -2376,9 +2238,9 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Das Schattentor liegt im Herzen des Siegelkreises.");
         text("chronicle.kingdomsatwar.gate.distance", "The Shadow Gate lies about %s blocks to the %s, in the heart of the Seal Circle.",
                 "Das Schattentor liegt etwa %s Blöcke im %s, im Herzen des Siegelkreises.");
-        text("chronicle.kingdomsatwar.dragon.inserted", "Defeated – its shard rests in the monolith.", "Besiegt – sein Splitter ruht im Monolithen.");
-        text("chronicle.kingdomsatwar.dragon.defeated", "Defeated – its shard belongs in the Seal Circle.",
-                "Besiegt – sein Splitter gehört in den Siegelkreis.");
+        text("chronicle.kingdomsatwar.dragon.inserted", "Free – its shard rests in the monolith.", "Befreit – sein Splitter ruht im Monolithen.");
+        text("chronicle.kingdomsatwar.dragon.defeated", "Free – its shard belongs in the Seal Circle.",
+                "Befreit – sein Splitter gehört in den Siegelkreis.");
         text("chronicle.kingdomsatwar.dragon.awake", "Has awakened!", "Ist erwacht!");
         text("chronicle.kingdomsatwar.dragon.sleeps", "Sleeps in %s, %s.", "Schläft in %s, %s.");
         text("chronicle.kingdomsatwar.dragon.rumor", "It %s, %s.", "Er %s, %s.");
@@ -2400,8 +2262,8 @@ public class ModLanguageProvider extends LanguageProvider {
         text("message.kingdomsatwar.story.discovered", "New entry in the chronicle: %s", "Neuer Eintrag in der Chronik: %s");
         text("message.kingdomsatwar.story.found_circle", "You have found the Seal Circle. Six monoliths stand silent around the ancient seal.",
                 "Du hast den Siegelkreis gefunden. Sechs Monolithen stehen stumm um das uralte Siegel.");
-        text("message.kingdomsatwar.story.dragon_fallen", "%s has fallen! Its seal shard belongs in the Seal Circle.",
-                "%s ist gefallen! Sein Siegelsplitter gehört in den Siegelkreis.");
+        text("message.kingdomsatwar.story.dragon_fallen", "%s is free of its burden! Take its seal shard to the Seal Circle.",
+                "%s ist von der Last befreit! Bring den Siegelsplitter in den Siegelkreis.");
 
         // Bosskämpfe mit mehreren Spielern (seit 1.11.6)
         text("message.kingdomsatwar.party.grows", "%1$s faces %2$s challengers – and grows stronger",

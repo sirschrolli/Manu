@@ -1760,9 +1760,9 @@ final class TownGameTests {
     // =====================================================================================
 
     /**
-     * Die Krönung: erst wenn das Siegel gebrochen ist, die Siedlung eine Stadt ist, das Ansehen legendär, ein Thronsaal
-     * steht und der Spieler die Königskrone trägt, beginnt sie auf dem Thron – danach ist bei den eigenen Bürgern alles
-     * umsonst.
+     * Die Krönung: erst wenn Nyxar besiegt ist (das gebrochene Siegel allein genügt seit 1.0 Beta 17 nicht mehr), die Siedlung eine Stadt
+     * ist, das Ansehen legendär, ein Thronsaal steht und der Spieler die Königskrone trägt, beginnt sie auf dem Thron – danach ist bei den
+     * eigenen Bürgern alles umsonst.
      */
     private static void townCrown(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1772,9 +1772,11 @@ final class TownGameTests {
         boolean sealBefore = seal.isBroken();
         ServerPlayer owner = player(helper, new BlockPos(40, 1, 44));
         Town town = found(helper, owner, new BlockPos(44, 1, 44));
-        seal.setBroken(false);
+        // hat ein anderer Spieltest Nyxar schon in dieser Welt besiegt, gilt das für alle
+        boolean nyxar = seal.won(io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.NYXAR_DEFEATED);
+        seal.setBroken(true);
         seal.save(server.overworld());
-        helper.assertValueEqual(Coronation.requirements(owner, town), 0, "Am Anfang ist nichts erfüllt");
+        helper.assertValueEqual(Coronation.requirements(owner, town), nyxar ? TownView.CROWN_SEAL : 0, "Am Anfang ist nichts erfüllt");
         // Stadt: 22 Bewohner
         for (int i = 0; i < TownTier.CITY.residents(); i++) {
             helper.assertTrue(TownManager.spawnCitizen(level, town, Profession.BUILDER) != null, "Bürger Nr. " + (i + 1));
@@ -1785,8 +1787,8 @@ final class TownGameTests {
         TownManager.buildInstantly(level, town, BuildingType.THRONE_HALL, hall, Rotation.NONE);
         owner.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GEMSTONE_CROWN.get()));
         int bits = Coronation.requirements(owner, town);
-        helper.assertValueEqual(bits, Coronation.ALL & ~TownView.CROWN_SEAL, "Alles außer dem Siegel");
-        // der Thron: ohne gebrochenes Siegel keine Krönung
+        helper.assertValueEqual(bits, nyxar ? Coronation.ALL : Coronation.ALL & ~TownView.CROWN_SEAL, "Alles außer Nyxar");
+        // der Thron: solange Nyxar herrscht, keine Krönung
         BlockPos throne = Blueprint.world(hall, Rotation.NONE, BuildingType.THRONE_HALL.blueprint().marks().getFirst());
         helper.assertTrue(level.getBlockState(throne).is(ModBlocks.THRONE.get()), "Thron steht nicht an seinem Platz");
         BlockState throneState = level.getBlockState(throne);
@@ -1794,8 +1796,8 @@ final class TownGameTests {
                 throneState.getValue(io.github.sirschrolli.kingdomsatwar.block.SeatBlock.FACING), owner), "Auf den Thron setzen");
         helper.assertTrue(owner.getVehicle() instanceof SeatEntity, "Spieler sitzt nicht");
         Coronation.onSit(owner, throne);
-        seal.setBroken(true);
-        seal.save(server.overworld());
+        io.github.sirschrolli.kingdomsatwar.story.Story.progress(owner)
+                .set(io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.NYXAR_DEFEATED);
         helper.assertValueEqual(Coronation.requirements(owner, town), Coronation.ALL, "Alle Voraussetzungen");
         // jetzt beginnt die Zeremonie
         Coronation.onSit(owner, throne);

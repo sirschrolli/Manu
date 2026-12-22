@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.sky.StageSky;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
@@ -24,24 +25,29 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Das Erzähl-Intro „Das Siegel“ als Bilderfolge in der eigenen Welt – alles nur auf dem eigenen Bildschirm:
+ * Das Erzähl-Intro „Das Siegel“ als Bilderfolge in der eigenen Welt – alles nur auf dem eigenen Bildschirm (seit 1.0 Beta 17 mit neuer
+ * Geschichte und in zehn Zeilen):
  * <ol>
- *     <li><b>Die Dunkelheit:</b> Vor dem Spieler steigt eine Säule aus Schatten aus der Erde, in ihr erhebt sich der
- *     Schattendrache; Schwaden kriechen über das Land, das Bild wird dunkel.</li>
+ *     <li><b>Licht und Schatten:</b> Ein ruhiger Morgen über dem Land. Dann bricht eine Säule aus Schatten aus der Erde, in ihr erhebt sich
+ *     Nyxar; Schwaden kriechen über das Land, das Bild wird dunkel.</li>
  *     <li><b>Die sechs Drachen:</b> Pyrrhon, Voltarion, Verdantis, Glaciara und Thalassa fliegen aus allen Richtungen
  *     heran, Terragon bricht aus dem Boden. Sie bilden ein Sechseck um die Dunkelheit, aus ihren Herzen laufen Strahlen in
- *     ihren Farben zum Schattendrachen; eine Lichtkugel umschließt ihn und drückt ihn mitsamt der Säule unter die Erde.
+ *     ihren Farben zu Nyxar; eine Lichtkugel umschließt ihn und drückt ihn mitsamt der Säule unter die Erde.
  *     Blitz, Druckwelle – und am Boden leuchtet das Siegel. Sechs Splitter fliegen in die Herzen der Drachen.</li>
- *     <li><b>Die Last des Siegels:</b> Die Drachen werden wild und ziehen davon; in schnellen Schnitten jeder in seinem
- *     Element (Asche, Eis, Sturm, Hain, Fels, Meer).</li>
- *     <li><b>Der Auftrag:</b> Eine Abteilung Soldaten salutiert, am Horizont stehen sechs Lichtsäulen über den Nestern.</li>
- *     <li><b>Die Warnung:</b> Unter der Erde pocht es – die Dunkelheit wartet. Dann der Titel.</li>
+ *     <li><b>Hüter werden Bestien:</b> Das Leuchten in ihren Herzen wird violett, Schatten quellen aus ihrer Brust. Sie brüllen auf und ziehen
+ *     davon, in schnellen Schnitten jeder in seinem Element. Das Siegel am Boden bekommt Risse, es pocht darunter – und für einen
+ *     Augenblick sieht man, was geschieht, wenn es bricht: Nyxar schießt aus der Erde auf den Betrachter zu, alles wird schwarz.</li>
+ *     <li><b>Der Weg:</b> Am Horizont stehen sechs Lichtsäulen über den Nestern. Sechs Lichter fliegen von dort in den Kreis zurück, das
+ *     Siegel leuchtet golden auf, und in seiner Mitte öffnet sich das Tor. Dann das Heer: Soldaten, die salutieren.</li>
+ *     <li><b>Der Titel:</b> Die Kamera steigt über das Land, ein Drache rauscht über sie hinweg.</li>
  * </ol>
  * Die Zeitpunkte richten sich nach den Zeilen des Erzählers in der gewählten Sprache. Die Flughöhen passen sich dem
  * Gelände an.
@@ -50,7 +56,9 @@ final class IntroFlight {
     /** Die Drachen im Sechseck (wie im Siegelkreis: Gegensätze liegen sich gegenüber). */
     static final DragonType[] RING = {DragonType.FIRE, DragonType.LIGHTNING, DragonType.NATURE, DragonType.ICE, DragonType.WATER,
             DragonType.EARTH};
-    /** Reihenfolge der Schnitte in Zeile sieben: Asche, Eis, Sturmgipfel, Hain, Fels, Meer. */
+    /** So viele Zeilen spricht der Erzähler. */
+    private static final int LINES = 10;
+    /** Reihenfolge der schnellen Schnitte und der Lichtsäulen am Horizont: Asche, Eis, Sturmgipfel, Hain, Fels, Meer. */
     static final DragonType[] MONTAGE = {DragonType.FIRE, DragonType.ICE, DragonType.LIGHTNING, DragonType.NATURE, DragonType.EARTH,
             DragonType.WATER};
     static final int HEARTBEATS = 4;
@@ -82,8 +90,8 @@ final class IntroFlight {
     private final double hover;
     private final double baseAngle;
     private final double length;
-    private final double[] lineStart = new double[11];
-    private final double[] lineEnd = new double[11];
+    private final double[] lineStart = new double[LINES];
+    private final double[] lineEnd = new double[LINES];
 
     // Zeitmarken (Sekunden)
     private final double riseStart;
@@ -96,14 +104,26 @@ final class IntroFlight {
     private final double seal;
     private final double shardStart;
     private final double shardEnd;
+    /** Die Dunkelheit sickert in die Herzen … */
+    private final double corruptStart;
+    /** … und die Drachen werden wild. */
     private final double scatter;
     private final double montageStart;
     private final double montageEnd;
+    /** Das Siegel zerfällt (Risse, Pochen) … */
+    private final double warnStart;
+    /** … und so sähe es aus, wenn es bräche: Nyxar stößt hervor, dann Schwärze bis {@link #hopeStart}. */
+    private final double swallowStart;
+    private final double swallowEnd;
+    /** Der Weg: Lichtsäulen, die Lichter kehren in den Kreis zurück, das Tor öffnet sich. */
+    private final double hopeStart;
+    private final double returnStart;
+    private final double gateStart;
     private final double homeStart;
     private final double salute;
-    private final double pillarsStart;
-    private final double warnStart;
     private final double finalStart;
+    /** Der Drache rauscht über die Kamera hinweg. */
+    private final double flyover;
     private final double[] cuts;
 
     private final DragonBossEntity[] dragons = new DragonBossEntity[6];
@@ -111,8 +131,9 @@ final class IntroFlight {
     private @Nullable DragonBossEntity nyxar;
     private @Nullable IntroVisionEntity vision;
     private final List<SoldierEntity> soldiers = new ArrayList<>();
+    private final List<LightningBolt> bolts = new ArrayList<>();
     private Vec3 soldierCenter;
-    private final boolean[] done = new boolean[48];
+    private final boolean[] done = new boolean[56];
     private double cameraLift;
     private int lastSegment = -1;
 
@@ -129,7 +150,7 @@ final class IntroFlight {
         this.baseAngle = Math.atan2(this.forward.z, this.forward.x);
         // Mitte der Vision: vor dem Spieler, auf dem Boden
         Vec3 c = home.add(this.forward.scale(AHEAD));
-        int ground = this.ground(c.x, c.z, (int) home.y);
+        int ground = this.canopy(c.x, c.z, 15, this.ground(c.x, c.z, (int) home.y));
         this.center = new Vec3(Math.floor(c.x) + 0.5, ground, Math.floor(c.z) + 0.5);
         int highest = ground;
         for (int dx = -40; dx <= 40; dx += 8) {
@@ -150,10 +171,9 @@ final class IntroFlight {
         double wonder = script.section("wonder", 33.0);
         double knights = script.section("knights", 47.0);
         double finale = script.section("finale", 60.0);
-        double[] guess = {world, world + (dragonsAt - world) * 0.5, dragonsAt, dragonsAt + (wonder - dragonsAt) * 0.33,
-                dragonsAt + (wonder - dragonsAt) * 0.66, wonder, wonder + (knights - wonder) * 0.4, knights,
-                knights + (finale - knights) * 0.5, finale, finale + 4.0};
-        for (int i = 0; i < 11; i++) {
+        double[] guess = {world, world + (dragonsAt - world) * 0.4, dragonsAt, dragonsAt + (wonder - dragonsAt) * 0.55,
+                wonder, wonder + (knights - wonder) * 0.6, knights, knights + (finale - knights) * 0.6, finale, finale + 3.5};
+        for (int i = 0; i < LINES; i++) {
             if (i < lines.size()) {
                 this.lineStart[i] = lines.get(i).start();
                 this.lineEnd[i] = lines.get(i).end();
@@ -164,29 +184,44 @@ final class IntroFlight {
         }
         double[] l = this.lineStart;
         double[] e = this.lineEnd;
-        this.riseStart = Math.max(0.8, l[0] - 2.5);
-        this.riseEnd = l[1];
-        this.spreadStart = l[1] - 0.2;
+        // 1 „… gab es das Licht … und den Schatten“ – beim letzten Wort bebt die Erde; 2 Nyxar bricht hervor, Wälder verdorren
+        this.riseStart = Math.max(0.8, e[0] - 1.1);
+        this.riseEnd = l[1] + Math.max(2.5, (e[1] - l[1]) * 0.42);
+        this.spreadStart = l[1] + (e[1] - l[1]) * 0.42;
+        // 3 Sechs Drachen – sie kommen, während ihre Elemente genannt werden; „Also sperrten sie ihn ein“
         this.arriveStart = l[2] - 1.4;
-        this.arriveEnd = Math.max(l[3] - 0.3, this.arriveStart + 5.0);
-        this.beamStart = Math.max(l[3] + 0.2, this.arriveEnd);
-        this.sinkStart = this.beamStart + 1.6;
-        this.seal = Math.max(e[3] + 0.3, this.sinkStart + 2.6);
-        this.shardStart = Math.max(l[4] + 0.1, this.seal + 0.9);
-        this.shardEnd = Math.max(e[4] + 0.2, this.shardStart + 3.0);
-        this.scatter = Math.max(l[5] + 0.2, this.shardEnd);
-        this.montageStart = Math.max(l[6] - 0.15, this.scatter + 2.5);
-        this.homeStart = Math.max(Math.min(e[6] + 0.45, l[7] - 0.8), this.montageStart + 6.0);
-        this.montageEnd = this.homeStart;
-        this.salute = l[7] + 1.0;
-        this.pillarsStart = l[8] - 0.4;
-        this.warnStart = l[9] - 0.3;
-        this.finalStart = l[10] - 0.5;
+        this.arriveEnd = Math.max(l[2] + (e[2] - l[2]) * 0.72, this.arriveStart + 5.0);
+        this.beamStart = Math.max(e[2] - 1.9, this.arriveEnd);
+        this.sinkStart = this.beamStart + 1.5;
+        // 4 Sie schmieden das Siegel und teilen es in sechs Splitter
+        this.seal = Math.max(l[3] + 1.2, this.sinkStart + 2.4);
+        this.shardStart = this.seal + 1.2;
+        this.shardEnd = Math.max(e[3] + 0.2, this.shardStart + 3.2);
+        // 5 Schatten sickern in ihre Herzen; „… machte aus Hütern Bestien“ – dann (ohne Worte) die schnellen Schnitte
+        this.corruptStart = Math.max(l[4] + 0.8, this.shardEnd);
+        this.scatter = Math.max(e[4] - 1.8, this.corruptStart + 2.0);
+        this.montageStart = Math.max(e[4] + 0.2, this.scatter + 1.6);
+        this.montageEnd = Math.max(l[5] - 0.2, this.montageStart + 2.7);
+        // 6 Das Siegel zerfällt; „… verschlingt die Schattenwelt alles“
+        this.warnStart = this.montageEnd;
+        this.swallowStart = Math.max(l[5] + (e[5] - l[5]) * 0.58, this.warnStart + 2.5);
+        this.swallowEnd = this.swallowStart + 2.3;
+        // 7 Der Weg: Befreie die Drachen – bring die Splitter in den Kreis – öffne das Tor (der Morgen graut schon vor den Worten)
+        this.hopeStart = Math.max(Math.min(l[6] - 0.3, this.swallowEnd + 1.1), this.swallowEnd + 0.4);
+        double way = Math.max(6.0, e[6] - l[6]);
+        this.returnStart = l[6] + way * 0.32;
+        this.gateStart = Math.max(l[6] + way * 0.62, this.returnStart + 2.6);
+        // 8 Das Königreich und sein Heer
+        this.homeStart = Math.max(l[7] - 0.4, this.gateStart + 2.0);
+        this.salute = this.homeStart + Math.max(2.0, (e[7] - this.homeStart) * 0.62);
+        // 9 „Dies ist dein Königreich“ und 10 „Und dies ist dein Krieg“
+        this.finalStart = l[8] - 0.4;
+        this.flyover = l[9] + 0.2;
         double shot = (this.montageEnd - this.montageStart) / 6.0;
         // erst sieht man von oben alle sechs Splitter aus dem Siegel aufsteigen, dann Pyrrhon aus der Nähe
-        double closeUp = Math.min(Math.max(this.shardStart + 3.6, e[4] - 0.4), this.scatter - 1.5);
+        double closeUp = Math.min(Math.max(this.shardStart + 2.8, e[3] - 1.4), this.corruptStart - 0.2);
         this.cuts = new double[] {closeUp, this.montageStart, this.montageStart + shot, this.montageStart + 2 * shot,
-                this.montageStart + 3 * shot, this.montageStart + 4 * shot, this.montageStart + 5 * shot, this.homeStart};
+                this.montageStart + 3 * shot, this.montageStart + 4 * shot, this.montageStart + 5 * shot, this.warnStart, this.homeStart};
         active = this;
     }
 
@@ -234,23 +269,41 @@ final class IntroFlight {
     }
 
     /**
+     * Die Höhe, in der das Siegel liegt: knapp über den Baumkronen im Umkreis (einzelne Spitzen ragen hindurch), damit man es auch im Wald
+     * und am Hang ganz sieht.
+     */
+    private int canopy(double x, double z, int radius, int fallback) {
+        List<Integer> heights = new ArrayList<>();
+        for (int dx = -radius; dx <= radius; dx += 3) {
+            for (int dz = -radius; dz <= radius; dz += 3) {
+                if (dx * dx + dz * dz <= radius * radius) {
+                    heights.add(this.ground(x + dx, z + dz, fallback));
+                }
+            }
+        }
+        heights.sort(null);
+        return Math.max(fallback, heights.get(heights.size() * 9 / 10));
+    }
+
+    /**
      * Ein freier Platz für die Soldaten nahe der gewünschten Stelle: möglichst ohne Laub darüber, nicht im Wasser und
      * eben (im Wald stünden sie sonst unsichtbar unter den Bäumen).
      */
     private Vec3 clearing(Vec3 wanted) {
         Vec3 best = wanted;
         double bestScore = Double.NEGATIVE_INFINITY;
-        for (int dx = -18; dx <= 18; dx += 3) {
-            for (int dz = -18; dz <= 18; dz += 3) {
+        for (int dx = -54; dx <= 54; dx += 3) {
+            for (int dz = -54; dz <= 54; dz += 3) {
                 double x = wanted.x + dx;
                 double z = wanted.z + dz;
                 int free = 0;
                 int min = Integer.MAX_VALUE;
                 int max = Integer.MIN_VALUE;
-                for (int ox = -3; ox <= 3; ox += 2) {
-                    for (int oz = -4; oz <= 2; oz += 2) {
-                        int bx = Mth.floor(x + ox);
-                        int bz = Mth.floor(z + oz);
+                // Platz für die Reihen und davor (zum Spieler hin) für die Kamera, die ihnen ins Gesicht sieht
+                for (int side = -4; side <= 4; side += 2) {
+                    for (int ahead = -4; ahead <= 14; ahead += 2) {
+                        int bx = Mth.floor(x + this.right.x * side - this.forward.x * ahead);
+                        int bz = Mth.floor(z + this.right.z * side - this.forward.z * ahead);
                         int open = this.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
                         int top = this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
                         boolean water = !this.level.getFluidState(new BlockPos(bx, open - 1, bz)).isEmpty();
@@ -261,7 +314,13 @@ final class IntroFlight {
                         max = Math.max(max, open);
                     }
                 }
-                double score = free * 3.0 - (max - min) * 2.0 - Math.sqrt(dx * dx + dz * dz) * 0.15;
+                // auch wo die Kamera zum Schluss aufsteigt, soll frei sein
+                Vec3 behind = new Vec3(x, 0.0, z).subtract(this.forward.scale(14.0));
+                int lookout = this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(behind.x), Mth.floor(behind.z));
+                if (min <= this.level.getMinY() + 1) {
+                    continue;     // hier ist noch nichts geladen
+                }
+                double score = free * 1.5 - (max - min) * 3.0 -Math.max(0, lookout - max - 4) * 0.6 - Math.sqrt(dx * dx + dz * dz) * 0.12;
                 if (score > bestScore) {
                     bestScore = score;
                     best = new Vec3(Math.floor(x) + 0.5, wanted.y, Math.floor(z) + 0.5);
@@ -308,10 +367,10 @@ final class IntroFlight {
 
     /** Töne und einmalige Ereignisse. */
     private void events(double t) {
-        if (this.once(0, t, this.riseStart + 0.3)) {
+        if (this.once(0, t, this.riseStart)) {
             this.sounds.play(SoundEvents.WARDEN_EMERGE, 0.9f, 0.6f);
         }
-        if (this.once(1, t, this.lineStart[0] + 3.0) && this.nyxar != null) {
+        if (this.once(1, t, this.riseEnd - 0.6) && this.nyxar != null) {
             this.nyxar.cinematicAnim(BossAnims.ROAR);
             // seit 4.0.5 brüllt jeder Drache mit der Stimme seines Elements
             this.sounds.play(ModSounds.SHADOW_DRAGON.roar(), 0.9f, 0.9f);
@@ -365,7 +424,7 @@ final class IntroFlight {
                 soldier.handleEntityEvent(soldier.getSoldierType() == SoldierType.CAPTAIN ? SoldierEntity.EVENT_CHEER : SoldierEntity.EVENT_SALUTE);
             }
         }
-        if (this.once(26, t, this.pillarsStart)) {
+        if (this.once(26, t, this.hopeStart + 0.4)) {
             this.sounds.play(SoundEvents.BEACON_AMBIENT, 1.0f, 0.8f);
         }
         for (int k = 0; k < HEARTBEATS; k++) {
@@ -374,10 +433,46 @@ final class IntroFlight {
                 if (k == 0) {
                     this.sounds.play(SoundEvents.WARDEN_EMERGE, 0.35f, 0.5f);
                 }
+                this.sounds.play(SoundEvents.DEEPSLATE_BREAK, 0.8f, 0.5f + k * 0.05f);   // wieder ein Riss
             }
         }
-        if (this.once(31, t, this.finalStart + 1.5)) {
-            this.sounds.play(ModSounds.dragon(DragonType.FIRE).roar(), 0.35f, 1.0f);
+        // so sähe es aus, wenn das Siegel von selbst bräche
+        if (this.once(31, t, this.swallowStart)) {
+            this.sounds.play(SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 0.5f);
+            this.sounds.play(SoundEvents.WARDEN_EMERGE, 1.0f, 0.55f);
+        }
+        if (this.once(38, t, this.swallowStart + 0.25) && this.nyxar != null) {
+            this.nyxar.cinematicAnim(BossAnims.ROAR);
+            this.sounds.play(ModSounds.SHADOW_DRAGON.roar(), 1.0f, 0.95f);
+        }
+        // Blitze zerreißen die Finsternis: wo er hervorbricht, und dann ringsum
+        double[] strikes = {this.riseEnd - 0.7, this.spreadStart + 1.3, this.spreadStart + 3.1, this.arriveStart - 0.7, this.swallowStart + 0.05};
+        for (int n = 0; n < strikes.length; n++) {
+            if (this.once(50 + n, t, strikes[n])) {
+                this.bolt(n, this.baseAngle + new double[] {0.35, -0.75, 0.95, -0.3, 0.55}[n], 44.0 + 9.0 * (n % 3));
+            }
+        }
+        // die Lichter kehren in den Kreis zurück, das Tor öffnet sich
+        for (int i = 0; i < 6; i++) {
+            if (this.once(41 + i, t, this.returnArrival(i))) {
+                this.sounds.play(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 0.75f + i * 0.09f);
+            }
+        }
+        if (this.once(47, t, this.gateStart)) {
+            this.sounds.play(SoundEvents.END_PORTAL_SPAWN, 0.55f, 0.8f);
+            this.sounds.play(SoundEvents.BEACON_POWER_SELECT, 0.9f, 0.7f);
+        }
+        if (this.once(48, t, this.flyover - 0.5)) {
+            DragonBossEntity fire = this.dragons[FIRE];
+            if (fire != null) {
+                fire.cinematicAnim(BossAnims.ROAR);
+            }
+            this.sounds.play(ModSounds.dragon(DragonType.FIRE).roar(), 0.8f, 1.0f);
+        }
+        if (this.once(49, t, this.lineStart[9] + 0.3)) {
+            for (SoldierEntity soldier : this.soldiers) {
+                soldier.handleEntityEvent(SoldierEntity.EVENT_CHEER);
+            }
         }
     }
 
@@ -399,6 +494,12 @@ final class IntroFlight {
     private Vec3 nyxarPosition(double t) {
         double top = this.hover + 8.0;
         double y;
+        if (t >= this.warnStart) {
+            // die Vision: Er schießt aus dem zerbrochenen Siegel empor, dem Betrachter entgegen
+            double k = easeOut((t - this.swallowStart) / 1.2);
+            return this.center.subtract(this.forward.scale(6.0 * k)).with(net.minecraft.core.Direction.Axis.Y,
+                    Mth.lerp(k, this.center.y - 24.0, this.center.y + 9.0));
+        }
         if (t < this.sinkStart) {
             double k = ease((t - this.riseStart - 0.6) / Math.max(1.0, this.riseEnd - 0.5 - this.riseStart - 0.6));
             y = Mth.lerp(k, this.center.y - 24.0, top) + Math.sin(t * 0.9) * 0.8 * k;
@@ -411,7 +512,7 @@ final class IntroFlight {
     }
 
     private void updateNyxar(double t) {
-        boolean visible = t >= this.riseStart && t < this.seal + 0.05;
+        boolean visible = t >= this.riseStart && t < this.seal + 0.05 || t >= this.swallowStart && t < this.hopeStart;
         if (!visible) {
             if (this.nyxar != null) {
                 this.level.removeEntity(this.nyxar.getId(), Entity.RemovalReason.DISCARDED);
@@ -424,8 +525,11 @@ final class IntroFlight {
             this.nyxar = this.spawnBoss(ModEntities.NYXAR.get(), 10, pos, DragonBossEntity.MoveMode.AIR, 1);
         }
         if (this.nyxar != null) {
-            // blickt dem Betrachter entgegen
-            this.move(this.nyxar, pos, (float) Math.toDegrees(Math.atan2(this.forward.x, -this.forward.z)), 0.0f);
+            // In der Vision stürzt er dem Betrachter entgegen. Aus der Säule steigt er dagegen halb abgewandt und wendet sich langsam um:
+            // Kopf, Hals und Schwingen zeichnen sich dann einzeln ab (von vorn gesehen war er nur ein steifes Kreuz vor der Säule).
+            double turn = t >= this.warnStart ? 0.0
+                    : Mth.lerp(smooth((t - this.riseStart) / Math.max(3.0, this.arriveStart - this.riseStart)), 62.0, 34.0) + Math.sin(t * 0.7) * 6.0;
+            this.move(this.nyxar, pos, (float) (Math.toDegrees(Math.atan2(this.forward.x, -this.forward.z)) + turn), 0.0f);
         }
     }
 
@@ -456,7 +560,17 @@ final class IntroFlight {
                 this.hover + low + Math.sin(t * 0.8 + i * 1.1) * 0.7);
     }
 
+    /** Zum Schluss rauscht Pyrrhon von hinten über die Kamera und das Heer hinweg zum Horizont. */
+    private Vec3 flyoverPosition(double t) {
+        double u = t - this.flyover;
+        return this.soldierCenter.add(this.forward.scale(-12.0 + 27.0 * u)).add(this.right.scale(5.0 - 3.0 * u))
+                .with(net.minecraft.core.Direction.Axis.Y, Math.max(this.soldierCenter.y + 24.0, this.hover - 4.0) + u * u * 0.9);
+    }
+
     private @Nullable Vec3 dragonPosition(int i, double t) {
+        if (t >= this.finalStart) {
+            return i == FIRE && t >= this.flyover - 2.2 && t < this.flyover + 4.2 ? this.flyoverPosition(t) : null;
+        }
         if (i == EARTH) {
             return this.earthPosition(t);
         }
@@ -504,7 +618,7 @@ final class IntroFlight {
 
     private void updateDragon(int i, double t) {
         Vec3 pos = this.dragonPosition(i, t);
-        boolean gone = pos == null || t >= this.homeStart;
+        boolean gone = pos == null || t >= this.warnStart && t < this.finalStart;
         if (gone) {
             if (this.dragons[i] != null) {
                 this.level.removeEntity(this.dragons[i].getId(), Entity.RemovalReason.DISCARDED);
@@ -524,8 +638,8 @@ final class IntroFlight {
                 return;
             }
         }
-        if (this.once(32 + i, t, this.scatterStart(i))) {
-            // die Last des Siegels: wild und wütend
+        if (t < this.warnStart && this.once(32 + i, t, this.scatterStart(i))) {
+            // aus Hütern werden Bestien: wild und wütend
             dragon.cinematic(i == EARTH ? DragonBossEntity.MoveMode.GROUND : i == WATER ? DragonBossEntity.MoveMode.WATER
                     : DragonBossEntity.MoveMode.AIR, 3);
             dragon.setHealth(dragon.getMaxHealth() * 0.2f);
@@ -617,7 +731,7 @@ final class IntroFlight {
     }
 
     private void spawnSoldiers() {
-        Vec3 facing = this.forward;
+        Vec3 facing = this.forward.scale(-1.0);     // sie sehen die Kamera an, hinter ihnen stehen die Lichtsäulen am Horizont
         float yaw = yawOf(facing);
         SoldierType[][] rows = {
                 {SoldierType.CAPTAIN},
@@ -659,6 +773,23 @@ final class IntroFlight {
             this.soldierCenter = this.soldierCenter.with(net.minecraft.core.Direction.Axis.Y,
                     this.ground(this.soldierCenter.x, this.soldierCenter.z, (int) this.home.y));
         }
+    }
+
+    /** Ein Blitz am Horizont (nur im Bild: ohne Feuer und Schaden) mit fernem Donner. */
+    private void bolt(int n, double angle, double distance) {
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(this.level, EntitySpawnReason.LOAD);
+        if (bolt == null) {
+            return;
+        }
+        double x = this.center.x + Math.cos(angle) * distance;
+        double z = this.center.z + Math.sin(angle) * distance;
+        bolt.setId(FIRST_ID - 3000 - n);
+        bolt.setVisualOnly(true);
+        bolt.setSilent(true);
+        bolt.snapTo(x, this.ground(x, z, (int) this.center.y), z);
+        this.level.addEntity(bolt);
+        this.bolts.add(bolt);
+        this.sounds.play(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.55f, 0.7f + 0.08f * n);
     }
 
     // =====================================================================================
@@ -729,7 +860,7 @@ final class IntroFlight {
             }
             boolean arriving = t < this.arrivalEnd(i) + 0.5;
             boolean starring = this.montageIndex(t) >= 0 && MONTAGE[this.montageIndex(t)] == RING[i];
-            if (!arriving && !starring) {
+            if (!arriving && !starring && t < this.finalStart) {
                 continue;
             }
             // die Spur zieht hinter dem Drachen her (nicht vor seinem Kopf – sonst verdeckte sie ihn in der Nahaufnahme)
@@ -768,6 +899,49 @@ final class IntroFlight {
             Vec3 p = k >= 0.0 ? this.shardPosition(i, k, 1.0f) : null;
             if (p != null) {
                 this.add(ParticleTypes.END_ROD, p.x, p.y, p.z, 0.0, 0.0, 0.0);
+            }
+        }
+        // die Dunkelheit sickert in ihre Herzen: Schatten quellen aus der Brust jedes Drachen, immer dichter
+        double corrupt = this.corruption(t);
+        if (corrupt > 0.05 && t < this.warnStart) {
+            for (int i = 0; i < 6; i++) {
+                Vec3 chest = this.chest(i, 1.0f);
+                if (chest == null) {
+                    continue;
+                }
+                int count = 1 + (int) (corrupt * 3.0);
+                for (int k = 0; k < count; k++) {
+                    double a = this.random.nextDouble() * Mth.TWO_PI;
+                    double r = 0.5 + this.random.nextDouble() * (1.5 + 2.5 * corrupt);
+                    this.add(ModParticles.BOSS_SHADOW.get(), chest.x + Math.cos(a) * r, chest.y + (this.random.nextDouble() - 0.5) * 3.0,
+                            chest.z + Math.sin(a) * r, Math.cos(a) * 0.04, 0.05 + this.random.nextDouble() * 0.08, Math.sin(a) * 0.04);
+                }
+            }
+        }
+        // die Vision: eine Fontäne aus Schatten und Brocken, wo Nyxar das Siegel sprengt
+        if (t >= this.swallowStart && t < this.hopeStart) {
+            for (int k = 0; k < 40; k++) {
+                double a = this.random.nextDouble() * Mth.TWO_PI;
+                double out = 0.25 + this.random.nextDouble() * 0.9;
+                this.add(k % 5 == 0 ? new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()) : ModParticles.BOSS_SHADOW.get(),
+                        this.center.x + Math.cos(a) * 3.0, this.center.y + 1.0 + this.random.nextDouble() * 4.0, this.center.z + Math.sin(a) * 3.0,
+                        Math.cos(a) * out, 0.3 + this.random.nextDouble() * 0.5, Math.sin(a) * out);
+            }
+        }
+        // der Weg: Die sechs Lichter ziehen auf ihrem Heimweg eine Spur; aus dem offenen Tor steigen Funken
+        for (int i = 0; i < 6; i++) {
+            double k = this.homecoming(i, t);
+            if (k >= 0.0) {
+                Vec3 p = this.homecomingPosition(i, k);
+                this.add(ParticleTypes.END_ROD, p.x, p.y, p.z, 0.0, 0.0, 0.0);
+            }
+        }
+        if (this.gate(t) > 0.1) {
+            for (int k = 0; k < 6; k++) {
+                double a = this.random.nextDouble() * Mth.TWO_PI;
+                double r = this.random.nextDouble() * 4.0;
+                this.add(k % 2 == 0 ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.END_ROD, this.center.x + Math.cos(a) * r, this.center.y + 0.5,
+                        this.center.z + Math.sin(a) * r, 0.0, 0.15 + this.random.nextDouble() * 0.25, 0.0);
             }
         }
         // Warnung: Schatten sickern aus dem Boden, wo die Druckwellen vorbeiziehen
@@ -813,6 +987,9 @@ final class IntroFlight {
     // =====================================================================================
 
     float columnHeight(double t) {
+        if (t >= this.swallowStart && t < this.hopeStart) {
+            return (float) (8.0 + 60.0 * easeOut((t - this.swallowStart) / 1.2));
+        }
         if (t < this.riseStart || t >= this.seal + 0.4) {
             return 0.0f;
         }
@@ -820,6 +997,9 @@ final class IntroFlight {
     }
 
     float columnRadius(double t) {
+        if (t >= this.warnStart) {
+            return (float) (2.0 + 7.0 * easeOut((t - this.swallowStart) / 1.4));
+        }
         double grow = smooth((t - this.riseStart) / 3.0);
         double shrink = 1.0 - smooth((t - this.sinkStart) / Math.max(0.5, this.seal - this.sinkStart)) * 0.85;
         return (float) (4.2 * grow * shrink);
@@ -827,7 +1007,10 @@ final class IntroFlight {
 
     /** Wie tief die Säule schon unter die Erde gedrückt ist. */
     float columnSink(double t) {
-        double k = Mth.clamp((t - this.sinkStart) / Math.max(0.5, this.seal - this.sinkStart), 0.0, 1.0);
+        if (t >= this.warnStart) {
+            return 0.0f;
+        }
+        double k =Mth.clamp((t - this.sinkStart) / Math.max(0.5, this.seal - this.sinkStart), 0.0, 1.0);
         return (float) (k * k * 72.0);
     }
 
@@ -858,12 +1041,70 @@ final class IntroFlight {
         return age < 0.0 || age > 3.5 ? -1.0 : age * 36.0;
     }
 
-    /** Helligkeit des Siegels am Boden. */
+    /** Helligkeit des Siegels am Boden: beim Schmieden; später flackernd, während es zerfällt; und noch einmal, wenn die Splitter zurückkehren. */
     double glyph(double t) {
         if (t < this.seal - 0.1) {
             return 0.0;
         }
-        return smooth((t - this.seal + 0.1) / 0.6) * (1.0 - smooth((t - this.shardEnd - 0.8) / 1.6));
+        if (t < this.warnStart) {
+            return smooth((t - this.seal + 0.1) / 0.6) * (1.0 - smooth((t - this.shardEnd - 0.8) / 1.6));
+        }
+        if (t < this.hopeStart) {
+            double flicker = 0.62 + 0.26 * Math.sin(t * 11.0) * Math.sin(t * 6.3 + 1.0) - 0.3 * this.pulse(t);
+            return Mth.clamp(flicker, 0.12, 1.0) * (1.0 - smooth((t - this.swallowStart) / 0.6));
+        }
+        if (t < this.homeStart) {
+            double lit = 0.0;
+            for (int i = 0; i < 6; i++) {
+                lit += smooth((t - this.returnArrival(i)) / 0.4) / 6.0;
+            }
+            return smooth((t - this.returnStart) / 0.8) * (0.25 + 0.75 * lit);
+        }
+        return 0.0;
+    }
+
+    /** Wie zerbrochen das Siegel ist (0: heil und golden, 1: voller Risse und violett). */
+    double cracks(double t) {
+        return t < this.warnStart || t >= this.hopeStart ? 0.0 : 0.25 + 0.75 * smooth((t - this.warnStart) / Math.max(1.0, this.swallowStart - this.warnStart));
+    }
+
+    /** Wie weit die Dunkelheit schon in die Herzen der Drachen gesickert ist (0..1). */
+    double corruption(double t) {
+        return smooth((t - this.corruptStart) / Math.max(1.0, this.scatter - this.corruptStart));
+    }
+
+    // Die Lichter kehren von den Nestern in den Kreis zurück (das, was der Spieler tun soll)
+
+    private double returnLaunch(int i) {
+        return this.returnStart + 0.16 * i;
+    }
+
+    private double returnArrival(int i) {
+        return this.returnLaunch(i) + 2.0;
+    }
+
+    /** Fortschritt des Lichts zu Platz i im Kreis (0..1; −1: nicht unterwegs). */
+    double homecoming(int i, double t) {
+        double k = (t - this.returnLaunch(i)) / (this.returnArrival(i) - this.returnLaunch(i));
+        return k < 0.0 || k >= 1.0 ? -1.0 : k;
+    }
+
+    Vec3 homecomingPosition(int i, double k) {
+        int pillar = 0;
+        for (int j = 0; j < 6; j++) {
+            if (MONTAGE[j] == RING[i]) {
+                pillar = j;
+            }
+        }
+        Vec3 from = this.pillar(pillar).with(net.minecraft.core.Direction.Axis.Y, this.hover + 10.0);
+        Vec3 to = this.center.add(this.dir(i).scale(15.3)).add(0.0, 0.6, 0.0);
+        double e = ease(k);
+        return from.lerp(to, e).add(0.0, Math.sin(e * Math.PI) * 14.0, 0.0);
+    }
+
+    /** Wie weit das Tor in der Mitte des Kreises offen steht (0..1). */
+    double gate(double t) {
+        return t < this.gateStart || t >= this.homeStart ? 0.0 : easeOut((t - this.gateStart) / 1.6);
     }
 
     private double shardLaunch(int i) {
@@ -903,10 +1144,10 @@ final class IntroFlight {
     }
 
     double pillars(double t) {
-        if (t < this.pillarsStart) {
+        if (t < this.hopeStart) {
             return 0.0;
         }
-        return smooth((t - this.pillarsStart) / 2.4) * (1.0 - smooth((t - (this.length - 1.6)) / 1.5));
+        return smooth((t - this.hopeStart) / 2.4) * (1.0 - smooth((t - (this.length - 1.6)) / 1.5));
     }
 
     /** Fuß der Lichtsäule über dem fernen Nest j (fächerförmig am Horizont vor den Soldaten). */
@@ -918,8 +1159,11 @@ final class IntroFlight {
         return new Vec3(at.x, this.home.y - 12.0, at.z);
     }
 
+    /** Es pocht unter dem Siegel, immer schneller, bis es bricht. */
     private double heartbeat(int k) {
-        return this.warnStart + 0.5 + k * 0.85;
+        double span = Math.max(2.0, this.swallowStart - this.warnStart - 0.5);
+        double[] at = {0.0, 0.36, 0.64, 0.86};
+        return this.warnStart + 0.35 + at[k % at.length] * span;
     }
 
     /** Sekunden seit dem k-ten Herzschlag unter der Erde (−1: noch nicht). */
@@ -930,10 +1174,27 @@ final class IntroFlight {
 
     /** Wie dunkel das Bild ist (0..1). */
     double darkness(double t) {
-        double up = smooth((t - this.riseStart) / Math.max(1.0, this.riseEnd - this.riseStart)) * 0.36
+        if (t >= this.warnStart) {
+            // das zerfallende Siegel liegt im Zwielicht; einen Augenblick lang steht Nyxar im violetten Licht, dann verschlingt es alles
+            return t >= this.hopeStart ? 0.0 : 0.25 + 0.75 * smooth((t - this.swallowStart - 1.35) / 0.8);
+        }
+        double up =smooth((t - this.riseStart) / Math.max(1.0, this.riseEnd - this.riseStart)) * 0.36
                 + smooth((t - this.spreadStart) / Math.max(1.0, this.arriveStart - this.spreadStart)) * 0.22;
         double gone = smooth((t - this.seal) / 0.7);
         return up * (1.0 - gone);
+    }
+
+    /** Wie stark hinter Nyxar das violette Licht glüht, vor dem er sich dunkel abhebt (0..1). */
+    double menace(double t) {
+        if (t >= this.warnStart) {
+            return t >= this.hopeStart ? 0.0 : easeOut((t - this.swallowStart) / 0.3);
+        }
+        return smooth((t - this.riseEnd + 1.6) / 1.8) * (1.0 - smooth((t - this.sinkStart) / 1.2));
+    }
+
+    /** Wo Nyxar gerade ist (fließend zwischen den Ticks; {@code null}: nicht zu sehen). */
+    @Nullable Vec3 nyxarAt(float partial) {
+        return this.nyxar == null ? null : this.nyxar.getPosition(partial);
     }
 
     /** Weißer Blitz über das ganze Bild (0..1). */
@@ -945,9 +1206,39 @@ final class IntroFlight {
         return age < 0.08 ? age / 0.08 : Math.max(0.0, 1.0 - (age - 0.08) / 1.1);
     }
 
-    /** Kurzes Abblenden bei harten Schnitten (0..1). */
+    // Der Himmel erzählt mit (Farben von Himmel, Dunst, Wolken und Glut am Horizont, Sonnenstand, Sterne, Farbe und Stärke des Lichts)
+    private static final StageSky.Look DAWN = new StageSky.Look(0x7FA3DA, 0xF0BE94, 0xD8FFD4B4, 0xC8FF9A4A, 273.0f, 0.03f, 0xFFDDB6, 0.82f);
+    private static final StageSky.Look GLOOM = new StageSky.Look(0x1C1036, 0x4A2B72, 0xC03A2658, 0x00000000, 182.0f, 0.10f, 0xA48FE0, 0.60f);
+    private static final StageSky.Look CLEAR = new StageSky.Look(0x78A7FF, 0xC0D8FF, 0xDCFFFFFF, 0x00FFC070, 325.0f, 0.0f, 0xFFFFFF, 1.0f);
+    private static final StageSky.Look DUSK = new StageSky.Look(0x5B4B8C, 0xB97860, 0xD0B2808A, 0xD8FF6630, 84.0f, 0.06f, 0xEAB59C, 0.74f);
+    private static final StageSky.Look NIGHT = new StageSky.Look(0x100822, 0x2C174C, 0xB0281A40, 0x00000000, 180.0f, 0.35f, 0x9480D8, 0.52f);
+    private static final StageSky.Look BURST = new StageSky.Look(0x32135E, 0x8440D6, 0xA04A2580, 0x00000000, 180.0f, 0.0f, 0xCDAEFF, 0.90f);
+    private static final StageSky.Look SUNRISE = new StageSky.Look(0x6E98E4, 0xFBC58C, 0xE0FFDCB8, 0xE0FF9A40, 276.0f, 0.0f, 0xFFDFB2, 0.92f);
+    private static final StageSky.Look MORNING = new StageSky.Look(0x7FAEFF, 0xDCDCD6, 0xE6FFF4E2, 0x50FFC080, 296.0f, 0.0f, 0xFFF2DA, 1.0f);
+
+    /** Himmel und Licht zu dieser Zeit: Morgenrot, Finsternis, klarer Tag nach dem Siegel, ein böser Abend, Nacht und wieder ein Morgen. */
+    StageSky.Look mood(double t) {
+        if (t >= this.hopeStart - 0.1) {
+            return SUNRISE.toward(MORNING, smooth((t - this.homeStart + 1.0) / 6.0));
+        }
+        if (t >= this.warnStart) {
+            return NIGHT.toward(BURST, smooth((t - this.swallowStart) / 0.25));
+        }
+        StageSky.Look look = DAWN.toward(GLOOM, smooth((t - this.riseStart) / 3.4)).toward(CLEAR, smooth((t - this.seal + 0.05) / 0.5));
+        return look.toward(DUSK, smooth((t - this.corruptStart) / Math.max(2.0, this.scatter - this.corruptStart)));
+    }
+
+    /** Warmes Morgenlicht über dem Land, solange noch Frieden ist (0..1) – und noch einmal zum Schluss über dem eigenen Reich. */
+    double dawn(double t) {
+        double first = smooth(t / 2.0) * (1.0 - smooth((t - this.riseStart + 0.2) / 1.2));
+        double last = smooth((t - this.homeStart) / 1.5) * 0.7;
+        return Math.max(first, last);
+    }
+
+    /** Kurzes Abblenden bei harten Schnitten, Schwärze nach der Vision (0..1). */
     double dip(double t) {
-        double dip = 0.0;
+        double dip = t >= this.swallowEnd - 0.35 && t < this.hopeStart + 0.7
+                ? Math.min(smooth((t - this.swallowEnd + 0.35) / 0.35), 1.0 - smooth((t - this.hopeStart) / 0.7)) : 0.0;
         for (double cut : this.cuts) {
             double d = Math.abs(t - cut);
             if (d < 0.16) {
@@ -991,7 +1282,7 @@ final class IntroFlight {
         View view;
         if (t < this.arriveStart + 0.6) {
             segment = 0;
-            view = this.darkShot(t);
+            view = blend(this.dawnShot(t), this.darkShot(t), smooth((t - this.riseStart + 0.6) / 3.0));
         } else if (t < this.beamStart) {
             segment = 1;
             view = blend(this.darkShot(t), this.wideShot(t), smooth((t - this.arriveStart - 0.6) / 3.2));
@@ -1011,21 +1302,24 @@ final class IntroFlight {
             int j = this.montageIndex(t);
             segment = 5 + j;
             view = this.montageShot(j, t);
-        } else if (t < this.warnStart) {
+        } else if (t < this.hopeStart) {
             segment = 11;
-            view = this.homeShot(t);
-        } else if (t < this.finalStart) {
+            view = this.crackShot(t);
+        } else if (t < this.homeStart) {
             segment = 12;
-            view = blend(this.homeShot(t), this.warnShot(t), smooth((t - this.warnStart) / 2.0));
-        } else {
+            view = blend(this.horizonShot(t), this.gateShot(t), smooth((t - this.returnStart + 0.2) / 2.4));
+        } else if (t < this.finalStart) {
             segment = 13;
-            view = blend(this.warnShot(t), this.finalShot(t), smooth((t - this.finalStart) / 2.6));
+            view = this.homeShot(t);
+        } else {
+            segment = 14;
+            view = this.finalShot(t);
         }
-        boolean cut = segment != this.lastSegment && (segment == 3 || segment >= 5 && segment <= 11);
+        boolean cut = segment != this.lastSegment && (segment == 3 || segment >= 5 && segment <= 13);
         this.lastSegment = segment;
-        // nicht im Gelände oder in Baumkronen stecken
+        // nicht im Gelände oder in Baumkronen stecken (vor dem Heer ist ein freier Platz: dort genügt, dass nichts im Weg ist)
         Vec3 pos = view.position();
-        double ground = this.clearance(pos) + 2.5;
+        double ground = segment >= 13 ? this.above(pos) : this.clearance(pos) + 2.5;
         double needed = Math.max(0.0, ground - pos.y);
         this.cameraLift = cut ? needed : this.cameraLift + (needed - this.cameraLift) * 0.3;
         return new Shot(pos.add(0.0, this.cameraLift, 0.0), view.target(), cut);
@@ -1041,13 +1335,54 @@ final class IntroFlight {
         return new View(a.position().lerp(b.position(), k), a.target().lerp(b.target(), k));
     }
 
-    /** Die Dunkelheit steigt: langsam auf die Säule zu. */
-    private View darkShot(double t) {
-        double k = smooth(t / Math.max(1.0, this.arriveStart + 0.6));
+    /** Ein ruhiger Morgen: hoch über dem Land, der Blick wandert vom Horizont langsam herab. */
+    private View dawnShot(double t) {
+        double k = smooth(t / Math.max(3.0, this.riseStart + 1.0));
         double rise = this.hover - this.center.y;
-        Vec3 pos = this.center.subtract(this.forward.scale(Mth.lerp(k, 74.0, 60.0))).add(this.right.scale(Mth.lerp(k, -6.0, 12.0)))
-                .add(0.0, Mth.lerp(k, 9.0, 16.0), 0.0);
-        Vec3 target = this.center.add(0.0, Mth.lerp(smooth((t - this.riseStart) / 6.0), 8.0, rise * 0.75), 0.0);
+        Vec3 pos = this.center.subtract(this.forward.scale(Mth.lerp(k, 96.0, 78.0))).add(this.right.scale(Mth.lerp(k, -26.0, -10.0)))
+                .add(0.0, Mth.lerp(k, rise + 14.0, rise * 0.7 + 4.0), 0.0);
+        Vec3 target = this.center.add(this.forward.scale(Mth.lerp(k, 120.0, 0.0))).add(0.0, Mth.lerp(k, rise * 1.1, 5.0), 0.0);
+        return new View(pos, target);
+    }
+
+    /** Das zerfallende Siegel: tief um den Kreis herum, immer näher – bis Nyxar daraus hervorbricht. */
+    private View crackShot(double t) {
+        double k = smooth((t - this.warnStart) / Math.max(1.0, this.swallowStart - this.warnStart));
+        double angle = Math.atan2(-this.forward.z, -this.forward.x) + Math.toRadians(Mth.lerp(k, 28.0, 0.0));
+        // bricht er hervor, weicht der Blick jäh zurück – sonst füllte sein Leib das Bild, und der Kopf wäre nicht zu sehen
+        double recoil = smooth((t - this.swallowStart) / 0.7);
+        double radius = Mth.lerp(k, 31.0, 25.0) + 21.0 * recoil;
+        double shake = t >= this.swallowStart ? 0.45 : 0.25 * this.pulse(t);
+        Vec3 pos = new Vec3(this.center.x + Math.cos(angle) * radius, this.center.y + Mth.lerp(k, 20.0, 13.0) + 3.0 * recoil,
+                this.center.z + Math.sin(angle) * radius);
+        double up = Mth.lerp(recoil, 0.5, 19.0);
+        return new View(pos.add(Math.sin(t * 47.0) * shake, Math.sin(t * 61.0) * shake, 0.0), this.center.add(0.0, up, 0.0));
+    }
+
+    /** Hoffnung: aus der Höhe zum Horizont, wo über jedem Nest eine Lichtsäule steht. */
+    private View horizonShot(double t) {
+        double rise = this.hover - this.center.y;
+        double drift = (t - this.hopeStart) * 1.2;
+        Vec3 pos = this.soldierCenter.subtract(this.forward.scale(26.0 - drift)).with(net.minecraft.core.Direction.Axis.Y, this.hover + 6.0);
+        return new View(pos, this.soldierCenter.add(this.forward.scale(90.0)).with(net.minecraft.core.Direction.Axis.Y, this.center.y + rise * 0.9));
+    }
+
+    /** Die Lichter sammeln sich im Kreis, das Tor öffnet sich: schräg von oben hinab und darauf zu. */
+    private View gateShot(double t) {
+        double rise = this.hover - this.center.y;
+        double k = smooth((t - this.returnStart) / Math.max(2.0, this.homeStart - this.returnStart));
+        Vec3 pos = this.center.subtract(this.forward.scale(Mth.lerp(k, 48.0, 26.0))).add(this.right.scale(Mth.lerp(k, 8.0, 0.0)))
+                .add(0.0, Mth.lerp(k, rise + 16.0, 17.0), 0.0);
+        return new View(pos, this.center.add(0.0, Mth.lerp(k, 6.0, 3.0), 0.0));
+    }
+
+    /** Die Dunkelheit steigt: auf die Säule zu, bis Nyxar das Bild beherrscht. */
+    private View darkShot(double t) {
+        double k = smooth((t - this.riseStart) / Math.max(3.0, this.arriveStart + 0.6 - this.riseStart));
+        double rise = this.hover - this.center.y;
+        Vec3 pos = this.center.subtract(this.forward.scale(Mth.lerp(k, 74.0, 33.0))).add(this.right.scale(Mth.lerp(k, -6.0, 9.0)))
+                .add(0.0, Mth.lerp(k, 9.0, 13.0), 0.0);
+        Vec3 target = this.center.add(0.0, Mth.lerp(smooth((t - this.riseStart) / Math.max(2.5, this.riseEnd - this.riseStart)), 8.0, rise * 0.95), 0.0);
         return new View(pos, target);
     }
 
@@ -1127,35 +1462,31 @@ final class IntroFlight {
         return this.chaseShot(i, t, sideSign, 20.0 - push, 4.0 + (j % 3));
     }
 
-    /** Der Auftrag: über die salutierenden Soldaten hinweg, der Blick zum Horizont. */
+    /** Das Heer: auf Augenhöhe an seinen Gesichtern entlang, hinter ihm am Horizont die Lichtsäulen; dann salutiert es. */
     private View homeShot(double t) {
-        double k = smooth((t - this.homeStart) / Math.max(2.0, this.warnStart - this.homeStart));
+        double k = smooth((t - this.homeStart) / Math.max(2.5, this.finalStart - this.homeStart));
         Vec3 s = this.soldierCenter;
-        Vec3 a = s.subtract(this.forward.scale(20.0)).add(this.right.scale(6.0)).add(0.0, 16.0, 0.0);
-        Vec3 b = s.subtract(this.forward.scale(7.0)).add(this.right.scale(2.0)).add(0.0, 8.0, 0.0);
-        Vec3 c = s.add(this.forward.scale(3.0)).add(this.right.scale(-2.0)).add(0.0, 10.0, 0.0);
-        Vec3 pos = bezier(a, b, c, k);
-        Vec3 near = s.add(0.0, 1.2, 0.0);
-        Vec3 far = s.add(this.forward.scale(90.0)).add(0.0, 26.0, 0.0);
-        Vec3 target = near.lerp(far, smooth((k - 0.35) / 0.55));
-        return new View(pos, target);
+        Vec3 pos = s.subtract(this.forward.scale(Mth.lerp(k, 7.4, 9.6))).add(this.right.scale(Mth.lerp(k, -2.8, 1.6))).add(0.0, Mth.lerp(k, 2.3, 3.0), 0.0);
+        return new View(pos, s.subtract(this.forward.scale(1.0)).add(0.0, Mth.lerp(k, 1.4, 2.2), 0.0));
     }
 
-    /** Die Warnung: tief über dem Boden vor den Soldaten, der Blick dorthin, wo das Siegel liegt. */
-    private View warnShot(double t) {
-        Vec3 s = this.soldierCenter;
-        double k = smooth((t - this.warnStart) / 4.0);
-        Vec3 pos = s.add(this.forward.scale(Mth.lerp(k, 7.0, 4.0))).add(this.right.scale(-2.0)).add(0.0, Mth.lerp(k, 8.0, 3.2), 0.0);
-        return new View(pos, this.center.add(0.0, Mth.lerp(k, 12.0, 1.5), 0.0));
-    }
-
-    /** Zum Schluss: die Kamera steigt über das Land, Lichtsäulen am Horizont, dann der Titel. */
+    /** Zum Schluss: Die Kamera steigt über das Heer auf, der Blick geht über das Land zu den Lichtsäulen; dann der Titel. */
     private View finalShot(double t) {
         Vec3 s = this.soldierCenter;
-        double rise = (t - this.finalStart) * 1.4;
-        Vec3 pos = s.subtract(this.forward.scale(9.0 + rise * 0.6)).add(0.0, 9.0 + rise, 0.0);
-        Vec3 target = s.add(this.forward.scale(90.0)).add(0.0, 22.0 + rise * 0.4, 0.0);
+        double u = t - this.finalStart;
+        Vec3 pos = s.subtract(this.forward.scale(9.6 + u * 0.9)).add(this.right.scale(1.6)).add(0.0, 3.0 + u * u * 0.42 + u * 0.9, 0.0);
+        Vec3 target = s.add(0.0, 2.2, 0.0).lerp(s.add(this.forward.scale(90.0)).add(0.0, 26.0, 0.0), smooth(u / 3.8));
         return new View(pos, target);
+    }
+
+    /** Hebt die Kamera aus Blumen, Büschen und Laub heraus (höchstens ein paar Blöcke). */
+    private double above(Vec3 pos) {
+        double y = this.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(pos.x), Mth.floor(pos.z)) + 1.4;
+        y = Math.max(y, pos.y);
+        for (int i = 0; i < 12 && !this.level.getBlockState(BlockPos.containing(pos.x, y, pos.z)).isAir(); i++) {
+            y = Math.floor(y) + 1.4;
+        }
+        return y;
     }
 
     // =====================================================================================
@@ -1163,6 +1494,12 @@ final class IntroFlight {
     // =====================================================================================
 
     void removeAll() {
+        for (LightningBolt bolt : this.bolts) {
+            if (!bolt.isRemoved()) {
+                this.level.removeEntity(bolt.getId(), Entity.RemovalReason.DISCARDED);
+            }
+        }
+        this.bolts.clear();
         for (int i = 0; i < this.dragons.length; i++) {
             if (this.dragons[i] != null) {
                 this.level.removeEntity(this.dragons[i].getId(), Entity.RemovalReason.DISCARDED);

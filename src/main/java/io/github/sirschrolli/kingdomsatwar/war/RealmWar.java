@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import io.github.sirschrolli.kingdomsatwar.story.Moments;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastle;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
@@ -627,6 +628,7 @@ public final class RealmWar {
         }
         player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.conquer.trophy", realm.shortName()).withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.conquer.tribute").withStyle(ChatFormatting.YELLOW));
+        Moments.once(player, "castle_taken");
         KingdomsAtWar.LOGGER.info("{} hat {} erobert ({} Banner im neuen Wappen)", player.getName().getString(), realm.id(), banners);
     }
 

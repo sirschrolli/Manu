@@ -12,6 +12,8 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue SHOW_INTRO;
     /** Die Stimme des Erzählers zu den Kapiteln der Geschichte abspielen. */
     public static final ModConfigSpec.BooleanValue NARRATOR_VOICE;
+    /** Der Erzähler meldet sich auch abseits der Geschichte: besondere Augenblicke und Bosse (seit 1.0 Beta 17). */
+    public static final ModConfigSpec.BooleanValue NARRATOR_MOMENTS;
     /** Wie Spinnen aussehen: detailliert, klassisch (Minecraft) oder – im Arachnophobie-Modus – als Mooslinge. */
     public static final ModConfigSpec.EnumValue<SpiderLook> SPIDER_LOOK;
     /** Die Klangwelten der Biome (Wind, Laub, Vögel, Brandung …) abspielen. */
@@ -50,6 +52,11 @@ public final class ModClientConfig {
                 .comment("Der Erzähler spricht zu jedem Kapitel der Geschichte (sonst erscheint nur der Text).")
                 .translation("kingdomsatwar.configuration.narratorVoice")
                 .define("narratorVoice", true);
+        NARRATOR_MOMENTS = builder
+                .comment("Der Erzähler meldet sich auch abseits der Kapitel: beim Erwachen der Bosse, zum ersten Mal in einer anderen Welt,"
+                        + " wenn die eigene Siedlung wächst … (aus: nur die Kapitel der Geschichte).")
+                .translation("kingdomsatwar.configuration.narratorMoments")
+                .define("narratorMoments", true);
         SPIDER_LOOK = builder
                 .comment("Aussehen der Spinnen: DETAILED (eigenes Modell), CLASSIC (Standard von Minecraft; besondere Spinnen behalten"
                         + " ihr Aussehen) oder MOOSLING (Arachnophobie-Modus: alle Spinnen – auch Eisspinne, Spinnennest und"

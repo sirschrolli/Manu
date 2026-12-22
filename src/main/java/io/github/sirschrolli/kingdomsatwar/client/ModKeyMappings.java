@@ -62,6 +62,10 @@ public final class ModKeyMappings {
     public static final KeyMapping BAT_FORM = new KeyMapping("key.kingdomsatwar.bat_form", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_N, HERO);
 
+    /** Das Gruppenfenster: Freunde einladen, Truppen verleihen (seit 1.0 Beta 18, Standard: O). */
+    public static final KeyMapping GROUP = new KeyMapping("key.kingdomsatwar.group", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_O, HERO);
+
     private ModKeyMappings() {}
 
     @SubscribeEvent
@@ -79,11 +83,17 @@ public final class ModKeyMappings {
         event.register(ACCESSORIES);
         event.register(BACKPACK);
         event.register(BAT_FORM);
+        event.register(GROUP);
     }
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        while (GROUP.consumeClick()) {
+            if (minecraft.player != null && minecraft.gui.screen() == null) {
+                minecraft.gui.setScreen(new io.github.sirschrolli.kingdomsatwar.client.group.GroupScreen());
+            }
+        }
         while (CHARACTER.consumeClick()) {
             if (minecraft.player != null && minecraft.gui.screen() == null) {
                 // seit 3.9.1 nur noch der Talentbaum – für alle; unten darin führen Knöpfe zum Charakterfenster und, für Vampire, zum

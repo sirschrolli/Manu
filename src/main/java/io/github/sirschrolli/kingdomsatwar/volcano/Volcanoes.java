@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import io.github.sirschrolli.kingdomsatwar.network.VolcanoShakePayload;
 import io.github.sirschrolli.kingdomsatwar.registry.Volcanic;
+import io.github.sirschrolli.kingdomsatwar.story.Moments;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind;
 import io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece;
@@ -249,6 +250,7 @@ public final class Volcanoes {
             if (TOLD.add(key + ":rumble")) {
                 for (ServerPlayer player : near) {
                     player.sendSystemMessage(Component.translatable("message.kingdomsatwar.volcano.rumble").withStyle(ChatFormatting.GOLD));
+                    Moments.always(player, "eruption");
                 }
             }
             if (phase % 40 < 2) {

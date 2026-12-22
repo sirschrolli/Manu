@@ -2,9 +2,8 @@
 """
 Texturen zu Asteria, der Sternenreiterin (0.65), im Vanilla-Stil (siehe tools/item_style.py):
 
-  * die Sternenlanze: Bild im Inventar (schräg, wie die Speere von Minecraft) und der Atlas für das 3D-Modell in der Hand
-    (silberner Schaft mit goldener Wendel, violette Griffwicklung, Brechscheibe, Goldkragen, ein Wimpel mit dem Stern des
-    Ordens und die Spitze aus einem leuchtenden, vierzackigen Sternkristall);
+  * die Sternenlanze: Bild im Inventar (schräg, wie die Speere von Minecraft); das 3D-Modell in der Hand baut
+    tools/boss_spears.py;
   * die Sternenschwingen: Bild im Inventar (heil und zerrissen) und die getragenen Schwingen – Rochenflügel aus
     Nachthimmel mit Sternen und Sternbildern, violette Vorderkante;
   * der Sternsplitter: ein vierzackiger Kristallsplitter, innen weiß, außen eisblau;
@@ -74,55 +73,6 @@ def star_lance_icon() -> Image.Image:
         return [(w, "l" if off < 0 else "j")]
     art = _diagonal_art(profile)
     return render(st.Spr.art(art), {"A": SILVER, "B": GOLD, "C": CRYSTAL, "D": VIOLET}, prefer=("C", "B", "A", "D"))
-
-
-def star_lance_model() -> tuple[Image.Image, Image.Image]:
-    """
-    Atlas für das 3D-Modell: (0..2, 0..16) silberner Schaft mit goldener Wendel, (2..4, 0..16) violette Griffwicklung,
-    (4..6, 0..8) Gold, (6..10, 0..12) Sternkristall (eisblau, zur Mitte weiß), (10..12, 0..12) weißglühender Kern,
-    (12..14, 0..4) Edelstein, (14..16, 0..8) Silber der Brechscheibe mit Goldsaum, (12..16, 8..12) der Wimpel (nachtblau,
-    Goldsaum, weißer Stern). Dazu die Leuchtmaske.
-    """
-    img = Image.new("RGBA", (16, 16), CLEAR)
-    glow = Image.new("RGBA", (16, 16), CLEAR)
-    px, gp = img.load(), glow.load()
-    for y in range(16):
-        for x in range(2):
-            px[x, y] = GOLD[4 if x == 0 else 3] if (y + x * 2) % 5 == 0 else SILVER[5 if x == 0 else 3]
-        for x in range(2, 4):
-            px[x, y] = VIOLET[2] if y % 3 == 0 else VIOLET[4 if x == 2 else 3]
-    for y in range(8):
-        for x in range(4, 6):
-            px[x, y] = GOLD[5 if x == 4 and y % 3 != 2 else 3]
-    for y in range(12):
-        for x in range(6, 10):
-            edge = x in (6, 9)
-            col = CRYSTAL[3 if edge else 5] if y > 1 else CRYSTAL[4 if edge else 6]
-            px[x, y] = col
-            gp[x, y] = col if not edge else (int(col[0] * 0.75), int(col[1] * 0.75), int(col[2] * 0.75), 255)
-        for x in range(10, 12):
-            col = CRYSTAL[6] if (x + y) % 3 else st.hexc("#ffffff")
-            px[x, y] = col
-            gp[x, y] = col
-    for y in range(4):
-        for x in range(12, 14):
-            col = CRYSTAL[5 if (x + y) % 2 == 0 else 3]
-            px[x, y] = col
-            gp[x, y] = col
-    for y in range(8):
-        for x in range(14, 16):
-            px[x, y] = GOLD[4] if y in (0, 7) else SILVER[5 if x == 14 else 3]
-    # der Wimpel: nachtblau, oben und unten Goldsaum, in der Mitte der weiße Stern
-    for y in range(8, 12):
-        for x in range(12, 16):
-            if y in (8, 11):
-                px[x, y] = GOLD[4]
-            else:
-                px[x, y] = NIGHT[3 if (x + y) % 2 else 2]
-    for x, y in ((13, 9), (14, 9), (13, 10), (14, 10)):
-        px[x, y] = STARLIGHT[6]
-        gp[x, y] = STARLIGHT[6]
-    return img, glow
 
 
 # =============================================================================
@@ -389,9 +339,6 @@ def starfall_halo() -> Image.Image:
 
 def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/star_lance", star_lance_icon())
-    model, model_glow = star_lance_model()
-    put("item/star_lance_model", model)
-    put("item/star_lance_model_glow", model_glow)
     put("item/star_wings", star_wings_item(False))
     put("item/star_wings_broken", star_wings_item(True))
     put("entity/equipment/wings/star_wings", star_wings())

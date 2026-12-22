@@ -2,9 +2,8 @@
 """
 Texturen zu Malleus, dem Glutschmied (0.64), im Vanilla-Stil (siehe tools/item_style.py):
 
-  * der Glutspeer: Bild im Inventar (schräg, wie die Speere von Minecraft) und der Atlas für das 3D-Modell in der Hand
-    (Schaft aus geschwärztem Eisenholz mit Glutadern, Lederwicklung, goldene Ringe, Parierstück mit Widderhörnern und
-    einem Glutstein, eine breite, blattförmige Klinge aus rotglühendem Metall mit weißglühender Mittelader);
+  * der Glutspeer: Bild im Inventar (schräg, wie die Speere von Minecraft); das 3D-Modell in der Hand baut
+    tools/boss_spears.py;
   * der Glutklumpen: ein Klecks geschmolzenen Metalls mit Schlackenkruste und Tropfen;
   * der Glutamboss: geschwärztes, geschmiedetes Eisen mit Nieten und glühenden Nähten (heiß und erkaltet), dazu je eine
     Leuchtmaske für die glühenden Stellen.
@@ -70,53 +69,6 @@ def glut_spear_icon() -> Image.Image:
     art = _diagonal_art(profile)
     return render(st.Spr.art(art), {"A": SHAFT, "B": GOLD, "C": BLADE, "D": GRIP, "E": EMBER},
                   prefer=("C", "B", "E", "A", "D"))
-
-
-def glut_spear_model() -> tuple[Image.Image, Image.Image]:
-    """
-    Atlas für das 3D-Modell: (0..2, 0..16) Schaft (geschwärztes Eisenholz, feine Glutfäden), (2..4, 0..16)
-    Lederwicklung, (4..6, 0..8) Gold, (6..10, 0..12) Klinge (rotglühend, zum Rand dunkler), (10..12, 0..12) weißglühende
-    Ader, (12..14, 0..4) Glutstein, (14..16, 0..8) geschwärztes Eisen (Parierstück). Dazu die Leuchtmaske.
-    """
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    px, gp = img.load(), glow.load()
-    rnd = st.seeded(64001)
-    for y in range(16):
-        for x in range(2):
-            v = 2 + (1 if x == 0 else 0) - (1 if rnd.random() < 0.3 else 0)
-            px[x, y] = SHAFT[v]
-        if y % 5 == 2:
-            px[0, y] = EMBER[4]
-            gp[0, y] = EMBER[4]
-        for x in range(2, 4):
-            band = y % 3 == 0
-            px[x, y] = GRIP[1] if band else GRIP[3 if x == 2 else 2]
-    for y in range(8):
-        for x in range(4, 6):
-            px[x, y] = GOLD[5 if x == 4 and y % 3 != 2 else 3]
-    for y in range(12):
-        for x in range(6, 10):
-            edge = x in (6, 9)
-            v = 3 if edge else 5
-            if y < 2:
-                v += 1
-            col = BLADE[min(6, v)]
-            px[x, y] = col
-            gp[x, y] = col if not edge else (int(col[0] * 0.7), int(col[1] * 0.7), int(col[2] * 0.7), 255)
-        for x in range(10, 12):
-            col = BLADE[6] if (x + y) % 3 else st.hexc("#fff8e0")
-            px[x, y] = col
-            gp[x, y] = col
-    for y in range(4):
-        for x in range(12, 14):
-            col = EMBER[6 if (x + y) % 2 == 0 else 4]
-            px[x, y] = col
-            gp[x, y] = col
-    for y in range(8):
-        for x in range(14, 16):
-            px[x, y] = SHAFT[3 if x == 14 else 1] if y % 4 != 3 else GOLD[4]
-    return img, glow
 
 
 # =============================================================================
@@ -218,12 +170,6 @@ def _anvil(top: bool, hot: bool) -> tuple[Image.Image, Image.Image]:
 
 def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/glut_spear", glut_spear_icon())
-    model, model_glow = glut_spear_model()
-    put("item/glut_spear_model", model)
-    put("item/glut_spear_model_glow", model_glow)
-    # der Speer auf dem Amboss (Blockmodelle sehen nur den Block-Atlas)
-    put("block/glut_anvil_spear", model)
-    put("block/glut_anvil_spear_glow", model_glow)
     put("item/molten_glob", molten_glob_icon())
     for top in (False, True):
         name = "block/glut_anvil" + ("_top" if top else "")

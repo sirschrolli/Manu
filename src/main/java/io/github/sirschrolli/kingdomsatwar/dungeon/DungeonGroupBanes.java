@@ -1,15 +1,14 @@
 package io.github.sirschrolli.kingdomsatwar.dungeon;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.group.Downed;
 import io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -33,7 +32,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.inventory.ChestMenu;
@@ -73,10 +71,6 @@ public final class DungeonGroupBanes {
 
     /** Damit geteilter Schaden und geteilte Heilung nicht wieder geteilt werden. */
     private static boolean sharing;
-    /** Wer gerade wirklich stirbt (nach der halben Minute am Boden) – nicht noch einmal auffangen. */
-    private static final Set<UUID> FINISHING = new HashSet<>();
-    /** Kameradenhilfe: wer am Boden liegt, seit wann. */
-    private static final Map<UUID, Long> DOWNED = new HashMap<>();
     /** Gemeinsamer Hunger: der Hunger jedes Spielers beim letzten Takt. */
     private static final Map<UUID, Integer> FOOD = new HashMap<>();
     /** Die Zielscheibe: je Dungeon wer gezeichnet ist und seit wann. */
@@ -91,7 +85,6 @@ public final class DungeonGroupBanes {
     /** Woran man die Verstärkung der Heerschar erkennt (sie ruft keine weitere). */
     static final String EXTRA_TAG = "kaw_dungeon_extra";
 
-    static final int DOWNED_TICKS = 600;
     static final int MARK_TICKS = 2400;
     static final int PETER_TICKS = 1200;
     static final int SWAP_TICKS = 3600;
@@ -145,10 +138,6 @@ public final class DungeonGroupBanes {
     /** Beim Hinausgehen (oder Sterben): was nur im Dungeon galt, vergessen. */
     static void forget(ServerPlayer player) {
         FOOD.remove(player.getUUID());
-        if (DOWNED.remove(player.getUUID()) != null) {
-            player.setForcedPose(null);
-            player.removeEffect(MobEffects.SLOWNESS);
-        }
     }
 
     private static void tell(List<ServerPlayer> players, Component message) {
@@ -164,11 +153,7 @@ public final class DungeonGroupBanes {
     static void tick(ServerLevel realm, DungeonWorlds worlds, DungeonWorlds.Dungeon dungeon, DungeonBane bane, List<ServerPlayer> party) {
         long now = realm.getGameTime();
         if (party.size() < 2) {
-            // allein ruht der Gruppenfluch – nur wer am Boden liegt, braucht noch Hilfe, die nicht kommt
-            if (bane == DungeonBane.COMRADES_AID) {
-                downedTick(realm, party, now);
-            }
-            return;
+            return;   // allein ruht der Gruppenfluch
         }
         switch (bane) {
             case INVISIBLE_CHAIN -> chain(realm, party, now);
@@ -186,7 +171,6 @@ public final class DungeonGroupBanes {
                     }
                 }
             }
-            case COMRADES_AID -> downedTick(realm, party, now);
             default -> { }
         }
     }
@@ -395,59 +379,9 @@ public final class DungeonGroupBanes {
     // Kameradenhilfe
     // =====================================================================================
 
+    /** Seit 1.0 Beta 18 fallen Freunde überall erst einmal zu Boden ({@link Downed}); der Segen gibt dazu mehr Zeit und schnellere Hilfe. */
     static boolean downed(Entity entity) {
-        return DOWNED.containsKey(entity.getUUID());
-    }
-
-    /** Wer am Boden liegt: die Uhr läuft; kommt keine Hilfe (oder ist niemand mehr auf den Beinen), stirbt er. */
-    private static void downedTick(ServerLevel realm, List<ServerPlayer> party, long now) {
-        boolean anyStanding = false;
-        for (ServerPlayer player : party) {
-            if (!downed(player)) {
-                anyStanding = true;
-                break;
-            }
-        }
-        for (ServerPlayer player : List.copyOf(party)) {
-            Long since = DOWNED.get(player.getUUID());
-            if (since == null) {
-                continue;
-            }
-            long left = DOWNED_TICKS - (now - since);
-            if (left <= 0 || !anyStanding) {
-                finish(realm, player);
-                continue;
-            }
-            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dungeon.downed", Math.max(1, left / 20)).withStyle(ChatFormatting.RED));
-            realm.sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY(0.3), player.getZ(), 1, 0.3, 0.1, 0.3, 0.0);
-            for (Mob mob : realm.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32.0), m -> m.getTarget() == player)) {
-                mob.setTarget(null);
-            }
-        }
-    }
-
-    /** Die halbe Minute ist um: er stirbt wirklich. */
-    private static void finish(ServerLevel realm, ServerPlayer player) {
-        DOWNED.remove(player.getUUID());
-        player.setForcedPose(null);
-        FINISHING.add(player.getUUID());
-        try {
-            player.hurtServer(realm, player.damageSources().genericKill(), Float.MAX_VALUE);
-        } finally {
-            FINISHING.remove(player.getUUID());
-        }
-    }
-
-    /** Ein Gefährte hebt ihn auf. */
-    private static void revive(ServerLevel realm, ServerPlayer player, ServerPlayer helper, List<ServerPlayer> party) {
-        DOWNED.remove(player.getUUID());
-        player.setForcedPose(null);
-        player.removeEffect(MobEffects.SLOWNESS);
-        player.setHealth(Math.min(player.getMaxHealth(), 6.0f));
-        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0));
-        realm.sendParticles(ParticleTypes.HEART, player.getX(), player.getY(1.0), player.getZ(), 6, 0.4, 0.4, 0.4, 0.0);
-        realm.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5f, 1.4f);
-        tell(party, Component.translatable("message.kingdomsatwar.dungeon.revived", helper.getName(), player.getName()).withStyle(ChatFormatting.GREEN));
+        return Downed.is(entity);
     }
 
     // =====================================================================================
@@ -457,8 +391,7 @@ public final class DungeonGroupBanes {
     /** Kameradenhilfe: wer fällt, liegt erst am Boden – wenn noch ein Gefährte auf den Beinen ist. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onDeathFirst(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || FINISHING.contains(player.getUUID()) || downed(player)
-                || event.getSource().is(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.DUNGEON_COLLAPSE)) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !Downed.catchable(player, event.getSource())) {
             // (unter einem Einsturz liegt niemand nur am Boden – seit 3.2.13)
             return;
         }
@@ -477,14 +410,7 @@ public final class DungeonGroupBanes {
             return;
         }
         event.setCanceled(true);
-        player.setHealth(1.0f);
-        player.clearFire();
-        DOWNED.put(player.getUUID(), group.realm().getGameTime());
-        player.setForcedPose(Pose.SWIMMING);
-        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DOWNED_TICKS + 40, 5, false, false, false));
-        group.realm().playSound(null, player.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1.0f, 0.6f);
-        tell(group.party(), Component.translatable("message.kingdomsatwar.dungeon.fallen", player.getName(), DOWNED_TICKS / 20)
-                .withStyle(ChatFormatting.RED));
+        Downed.fall(player, event.getSource(), true);
     }
 
     /** Schicksalsgemeinschaft, gefallene Schatten, der Verräter erbt die Beute; Heerschar: Nachschub. */
@@ -621,11 +547,7 @@ public final class DungeonGroupBanes {
         if (!(event.getEntity() instanceof ServerPlayer attacker)) {
             return;
         }
-        if (downed(attacker)) {
-            event.setCanceled(true);
-            return;
-        }
-        if (!(event.getTarget() instanceof ServerPlayer target)) {
+        if (downed(attacker) || !(event.getTarget() instanceof ServerPlayer target)) {
             return;
         }
         Group group = group(attacker);
@@ -656,15 +578,10 @@ public final class DungeonGroupBanes {
         }
     }
 
-    /** Bruderzwist (wo man sich ohnehin treffen kann): doppelter Schaden; am Boden ist man unverwundbar; Heerschar: zähere Gegner. */
+    /** Bruderzwist (wo man sich ohnehin treffen kann): doppelter Schaden; Heerschar: zähere Gegner. */
     @SubscribeEvent
     static void onIncoming(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        if (downed(victim) && !FINISHING.contains(victim.getUUID())
-                && !event.getSource().is(io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes.DUNGEON_COLLAPSE)) {
-            event.setCanceled(true);
-            return;
-        }
         Group group = group(victim);
         if (group == null) {
             return;
@@ -704,11 +621,7 @@ public final class DungeonGroupBanes {
     @SubscribeEvent
     static void onTarget(LivingChangeTargetEvent event) {
         LivingEntity next = event.getNewAboutToBeSetTarget();
-        if (next == null) {
-            return;
-        }
-        if (downed(next)) {
-            event.setCanceled(true);
+        if (next == null || downed(next)) {
             return;
         }
         if (!(event.getEntity() instanceof Mob mob) || !(next instanceof ServerPlayer) || !hunter(mob)) {
@@ -744,35 +657,6 @@ public final class DungeonGroupBanes {
         event.setDroppedExperience(0);
         for (ServerPlayer player : group.party()) {
             player.giveExperiencePoints(each);
-        }
-    }
-
-    /** Kameradenhilfe: ein Rechtsklick auf den, der am Boden liegt, hebt ihn auf. */
-    @SubscribeEvent
-    static void onInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getEntity() instanceof ServerPlayer helper)) {
-            return;
-        }
-        if (downed(helper)) {
-            event.setCanceled(true);
-            return;
-        }
-        if (!(event.getTarget() instanceof ServerPlayer player) || !downed(player)) {
-            return;
-        }
-        Group group = group(player);
-        if (group == null || !group.party().contains(helper)) {
-            return;
-        }
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        revive(group.realm(), player, helper, group.party());
-    }
-
-    @SubscribeEvent
-    static void onUseItem(PlayerInteractEvent.RightClickItem event) {
-        if (downed(event.getEntity())) {
-            event.setCanceled(true);
         }
     }
 

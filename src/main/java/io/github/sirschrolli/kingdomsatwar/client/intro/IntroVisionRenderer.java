@@ -27,8 +27,9 @@ import org.joml.Vector3f;
 /**
  * Die Lichteffekte des Erzähl-Intros ({@link IntroFlight}): die Säule der Dunkelheit, die Strahlen aus den Herzen der
  * sechs Drachen, die Lichtkugel um den Schattendrachen, der Blitz beim Schmieden des Siegels mit Druckwelle, das Siegel
- * als leuchtendes Hexagramm am Boden, die Splitter, die in die Herzen der Drachen zurückfliegen, die sechs Lichtsäulen
- * über den fernen Nestern und das dunkle Pochen unter der Erde am Schluss.
+ * als leuchtendes Sechseck am Boden, die Splitter, die in die Herzen der Drachen fliegen – und (seit 1.0 Beta 17) wie ihre Herzen sich
+ * verfinstern, das Siegel Risse bekommt und darunter pocht, die sechs Lichtsäulen über den fernen Nestern, die Lichter, die von dort in
+ * den Kreis zurückkehren, und das Tor, das sich in seiner Mitte öffnet.
  */
 public class IntroVisionRenderer extends EntityRenderer<IntroVisionEntity, IntroVisionRenderer.State> {
     private static final Identifier GLOW = KingdomsAtWar.id("textures/entity/seal_glow.png");
@@ -36,6 +37,7 @@ public class IntroVisionRenderer extends EntityRenderer<IntroVisionEntity, Intro
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0) / 2.0);
     private static final int SHADOW = 0xFF2A1046;
     private static final int GOLD = 0xFFF2CF7A;
+    private static final int VIOLET = 0xFF9A4DFF;
 
     public static class State extends EntityRenderState {
         float partial;
@@ -75,13 +77,73 @@ public class IntroVisionRenderer extends EntityRenderer<IntroVisionEntity, Intro
         double t = flight.now();
         float ticks = (float) (t * 20.0);
         Vec3 origin = flight.center();
+        this.menace(poseStack, collector, camera, flight, t, ticks, origin, state.partial);
         this.column(poseStack, collector, flight, t, ticks);
         this.sealing(poseStack, collector, camera, flight, t, ticks, origin, state.partial);
-        this.glyph(poseStack, collector, flight, flight.glyph(t), (float) (t * 0.08));
+        this.glyph(poseStack, collector, flight, flight.glyph(t), (float) (t * 0.08), (float) flight.cracks(t));
         this.shards(poseStack, collector, camera, flight, t, origin, state.partial);
         this.pillars(poseStack, collector, flight, t, ticks, origin);
         this.pulses(poseStack, collector, camera, flight, t);
+        this.homecoming(poseStack, collector, camera, flight, t, origin);
+        this.gate(poseStack, collector, camera, flight, t, ticks);
         super.submit(state, poseStack, collector, camera);
+    }
+
+    /** Violettes Glühen hinter Nyxar (von der Kamera aus gesehen): Der schwarze Drache hebt sich als Schattenriss davor ab. */
+    private void menace(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, IntroFlight flight, double t, float ticks,
+            Vec3 origin, float partial) {
+        float strength = (float) flight.menace(t);
+        Vec3 nyxar = flight.nyxarAt(partial);
+        if (strength <= 0.01f || nyxar == null) {
+            return;
+        }
+        Vec3 away = nyxar.add(0.0, 3.0, 0.0).subtract(camera.pos);
+        double distance = away.length();
+        if (distance < 1.0) {
+            return;
+        }
+        Vector3f at = local(nyxar.add(0.0, 3.0, 0.0).add(away.scale(20.0 / distance)), origin);
+        float breath = 1.0f + 0.06f * Mth.sin(ticks * 0.11f);
+        this.glow(poseStack, collector, camera, at, 92.0f * breath, ARGB.colorFromFloat(0.55f * strength, 0.55f, 0.20f, 0.95f));
+        this.glow(poseStack, collector, camera, at, 46.0f * breath, ARGB.colorFromFloat(0.50f * strength, 0.78f, 0.45f, 1.0f));
+    }
+
+    // =====================================================================================
+    // Der Weg: Die Lichter kehren in den Kreis zurück, das Tor öffnet sich
+    // =====================================================================================
+
+    private void homecoming(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, IntroFlight flight, double t, Vec3 origin) {
+        for (int i = 0; i < IntroFlight.RING.length; i++) {
+            double k = flight.homecoming(i, t);
+            if (k < 0.0) {
+                continue;
+            }
+            Vector3f p = local(flight.homecomingPosition(i, k), origin);
+            float fade = (float) Math.min(1.0, Math.min(k / 0.12, (1.0 - k) / 0.06));
+            this.glow(poseStack, collector, camera, p, 4.4f, ARGB.color(Math.round(fade * 220), IntroFlight.RING[i].color()));
+            this.glow(poseStack, collector, camera, p, 1.7f, ARGB.colorFromFloat(fade, 1.0f, 1.0f, 1.0f));
+        }
+    }
+
+    private void gate(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, IntroFlight flight, double t, float ticks) {
+        float open = (float) flight.gate(t);
+        if (open <= 0.02f) {
+            return;
+        }
+        // ein Brunnen aus violettem Licht, der aus der Mitte des Siegels aufsteigt
+        poseStack.pushPose();
+        poseStack.translate(-0.5f, 0.0f, -0.5f);
+        BeaconRenderer.submitBeaconBeam(poseStack, collector, BeaconRenderer.BEAM_LOCATION, 1.0f, ticks * 1.4f, 0, Math.max(1, Math.round(90.0f * open)),
+                VIOLET, 1.1f * open, 3.4f * open);
+        poseStack.popPose();
+        float beat = 1.0f + 0.08f * Mth.sin(ticks * 0.6f);
+        this.glow(poseStack, collector, camera, new Vector3f(0.0f, 2.0f, 0.0f), 17.0f * open * beat, ARGB.colorFromFloat(0.55f * open, 0.62f, 0.32f, 1.0f));
+        this.glow(poseStack, collector, camera, new Vector3f(0.0f, 2.0f, 0.0f), 7.0f * open * beat, ARGB.colorFromFloat(0.8f * open, 1.0f, 0.93f, 1.0f));
+        poseStack.pushPose();
+        poseStack.translate(0.0f, 1.5f, 0.0f);
+        poseStack.scale(0.35f, 0.35f, 0.35f);
+        rays(poseStack, collector, 0.25f + 0.35f * open, ARGB.colorFromFloat(0.7f * open, 1.0f, 0.95f, 1.0f), 0x009A4DFF);
+        poseStack.popPose();
     }
 
     // =====================================================================================
@@ -163,17 +225,18 @@ public class IntroVisionRenderer extends EntityRenderer<IntroVisionEntity, Intro
     }
 
     // =====================================================================================
-    // Das Siegel am Boden: Kreise und Hexagramm, an den Spitzen die Farben der Elemente
+    // Das Siegel am Boden: Kreise und ein Sechseck, an den Ecken die Farben der Elemente; {@code cracks} 0..1 lässt es zerfallen
     // =====================================================================================
 
-    private void glyph(PoseStack poseStack, SubmitNodeCollector collector, IntroFlight flight, double alpha, float spin) {
+    private void glyph(PoseStack poseStack, SubmitNodeCollector collector, IntroFlight flight, double alpha, float spin, float cracks) {
         if (alpha <= 0.01) {
             return;
         }
         float a = (float) alpha;
         float r = 13.0f;
-        int gold = ARGB.color(Math.round(a * 255), GOLD);
-        int clear = ARGB.color(0, GOLD);
+        int tone = ARGB.srgbLerp(cracks * 0.7f, GOLD, VIOLET);
+        int gold = ARGB.color(Math.round(a * 255), tone);
+        int clear = ARGB.color(0, tone);
         poseStack.pushPose();
         poseStack.translate(0.0f, 0.12f, 0.0f);
         collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
@@ -188,16 +251,42 @@ public class IntroVisionRenderer extends EntityRenderer<IntroVisionEntity, Intro
                 zs[i] = (float) (Math.sin(angle) * r);
             }
             for (int i = 0; i < 6; i++) {
-                int j = (i + 2) % 6;     // zwei Dreiecke: 0-2-4 und 1-3-5
+                int j = (i + 1) % 6;     // das Sechseck, und von jeder Ecke ein Strahl zum inneren Kreis
                 line(buffer, pose, xs[i], zs[i], xs[j], zs[j], 0.32f, gold, clear);
+                line(buffer, pose, xs[i], zs[i], xs[i] * 0.42f, zs[i] * 0.42f, 0.26f, gold, clear);
             }
             for (int i = 0; i < 6; i++) {
-                int color = ARGB.color(Math.round(a * 255), IntroFlight.RING[i].color());
+                int color = ARGB.color(Math.round(a * 255 * (1.0f - 0.6f * cracks)), IntroFlight.RING[i].color());
                 int none = ARGB.color(0, IntroFlight.RING[i].color());
                 ring(buffer, pose, xs[i] * 1.18f, zs[i] * 1.18f, 2.1f, 0.45f, color, none);
             }
+            if (cracks > 0.0f) {
+                cracks(buffer, pose, r * 1.35f, cracks, a);
+            }
         });
         poseStack.popPose();
+    }
+
+    /** Risse, die von der Mitte aus im Zickzack durch das Siegel laufen, violett glühend; {@code amount} 0..1: wie weit sie schon sind. */
+    private static void cracks(VertexConsumer buffer, PoseStack.Pose pose, float reach, float amount, float alpha) {
+        RandomSource random = RandomSource.createThreadLocalInstance(991L);
+        int bright = ARGB.color(Math.round(Math.min(1.0f, alpha * 1.6f) * 255), 0xFFC58CFF);
+        int clear = ARGB.color(0, 0xFF6A1FD0);
+        for (int c = 0; c < 9; c++) {
+            float angle = c * Mth.TWO_PI / 9.0f + random.nextFloat() * 0.5f;
+            float length = reach * (0.65f + random.nextFloat() * 0.35f) * amount;
+            float x = 0.0f;
+            float z = 0.0f;
+            int steps = 7;
+            for (int s = 0; s < steps; s++) {
+                angle += (random.nextFloat() - 0.5f) * 0.95f;
+                float nx = x + Mth.cos(angle) * length / steps;
+                float nz = z + Mth.sin(angle) * length / steps;
+                line(buffer, pose, x, z, nx, nz, 0.42f * (1.0f - s / (float) steps * 0.6f), bright, clear);
+                x = nx;
+                z = nz;
+            }
+        }
     }
 
     // =====================================================================================
@@ -216,9 +305,12 @@ public class IntroVisionRenderer extends EntityRenderer<IntroVisionEntity, Intro
                 double away = toCamera.length();
                 Vec3 front = away > 3.0 ? chest.add(toCamera.scale(2.4 / away)) : chest;
                 Vector3f c = local(front, origin);
-                int color = IntroFlight.RING[i].color();
-                this.glow(poseStack, collector, camera, c, (float) (2.6 + heart * 2.2), ARGB.color((int) Math.min(255, heart * 190), color));
-                this.glow(poseStack, collector, camera, c, (float) (0.9 + heart * 0.6), ARGB.colorFromFloat((float) Math.min(1.0, heart), 1.0f, 1.0f, 1.0f));
+                // die Dunkelheit färbt das Leuchten violett, bis nur noch ein finsterer Rest glimmt
+                float dark = (float) flight.corruption(t);
+                int color = ARGB.srgbLerp(dark, ARGB.opaque(IntroFlight.RING[i].color()), VIOLET);
+                this.glow(poseStack, collector, camera, c, (float) (2.6 + heart * 2.2 + dark * 1.6), ARGB.color((int) Math.min(255, heart * 190), color));
+                this.glow(poseStack, collector, camera, c, (float) (0.9 + heart * 0.6), ARGB.colorFromFloat((float) Math.min(1.0, heart),
+                        1.0f - 0.45f * dark, 1.0f - 0.8f * dark, 1.0f - 0.1f * dark));
             }
             double k = flight.shard(i, t);
             if (k < 0.0) {

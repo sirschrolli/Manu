@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import io.github.sirschrolli.kingdomsatwar.network.BloodMoonPayload;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import io.github.sirschrolli.kingdomsatwar.registry.Sky;
+import io.github.sirschrolli.kingdomsatwar.story.Moments;
 import io.github.sirschrolli.kingdomsatwar.vampire.Vampirism;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -225,6 +226,7 @@ public final class BloodMoon {
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.blood_moon.subtitle")
                     .withStyle(ChatFormatting.RED)));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.AMBIENT, 1.6f, 0.55f);
+            Moments.always(player, "blood_moon");
         }
         KingdomsAtWar.LOGGER.info("[Blutmond] Der Blutmond geht auf (Tag {})", Math.floorDiv(clock(level), 24000L));
     }

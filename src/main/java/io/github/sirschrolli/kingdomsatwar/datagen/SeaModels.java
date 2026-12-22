@@ -144,7 +144,7 @@ final class SeaModels {
             ModModelProvider.flat(items, egg.get());
         }
         seafloor(blocks);
-        atoll(blocks, items);
+        atoll(blocks);
         seaWoods(blocks);
         // Aquamarin (0.97): Erz im Gezeitenstein, Block im Treppenschliff, der Edelstein, die Taucherrüstung
         ModModelProvider.ore(blocks, io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE_ORE, SeaBlocks.TIDE_STONE.base().get(), "aquamarine");
@@ -171,101 +171,11 @@ final class SeaModels {
     }
 
     // =====================================================================================
-    // Der Gezeiten-Speer und das Atoll
+    // Das Atoll
     // =====================================================================================
 
-    static final TextureSlot SPEAR = TextureSlot.create("spear");
-    static final TextureSlot SPEAR_GLOW = TextureSlot.create("spear_glow");
-
-    /** Teile des Speers längs der Y-Achse (Mitte x = z = 8): {von x, y, z, bis x, y, z, Bereich der Textur u0, v0, u1, v1, leuchtet}. */
-    private static final float[][] SPEAR_PARTS = {
-            {7.3f, -3.6f, 7.3f, 8.7f, -2.2f, 8.7f, 4, 0, 5.4f, 1.4f, 0},          // goldene Kappe
-            {7.4f, -2.2f, 7.4f, 8.6f, 2.0f, 8.6f, 2, 0, 3.2f, 4.2f, 0},           // Griffwicklung
-            {7.5f, 2.0f, 7.5f, 8.5f, 13.6f, 8.5f, 0, 0, 1, 11.6f, 0},             // Schaft aus Treibholz
-            {7.35f, 6.0f, 7.35f, 8.65f, 6.7f, 8.65f, 4, 2, 5.3f, 2.7f, 0},        // Goldringe
-            {7.35f, 9.6f, 7.35f, 8.65f, 10.3f, 8.65f, 4, 2, 5.3f, 2.7f, 0},
-            {6.3f, 13.6f, 7.2f, 9.7f, 14.8f, 8.8f, 4, 3, 6, 4.2f, 0},             // Kragen
-            {7.4f, 13.7f, 6.9f, 8.6f, 14.7f, 7.2f, 12, 0, 14, 2, 1},              // Perle vorn
-            {7.4f, 13.7f, 8.8f, 8.6f, 14.7f, 9.1f, 12, 0, 14, 2, 1},              // Perle hinten
-            {5.6f, 14.2f, 7.6f, 6.6f, 16.8f, 8.4f, 6, 0, 7, 2.6f, 0},             // Widerhaken
-            {9.4f, 14.2f, 7.6f, 10.4f, 16.8f, 8.4f, 6, 0, 7, 2.6f, 0},
-            {6.8f, 14.8f, 7.6f, 9.2f, 17.4f, 8.4f, 6, 6, 10, 10, 0},              // Klinge in vier Stufen
-            {7.1f, 17.4f, 7.62f, 8.9f, 19.4f, 8.38f, 6.5f, 3, 9.5f, 6, 0},
-            {7.4f, 19.4f, 7.65f, 8.6f, 20.8f, 8.35f, 7, 1, 9, 3, 0},
-            {7.7f, 20.8f, 7.7f, 8.3f, 21.8f, 8.3f, 7.5f, 0, 8.5f, 1, 0},
-            {7.8f, 15.0f, 7.55f, 8.2f, 20.6f, 8.45f, 10, 0, 12, 10, 2},           // leuchtende Ader
-    };
-
-    /**
-     * Der Speer als 3D-Modell: alle Teile gemeinsam um {@code origin} gedreht ({@code angles} wie im Spiel: x, y, z), um
-     * {@code lift} angehoben. In der Hand liegt er diagonal wie die Speere von Minecraft – die Spitze oben <em>links</em>
-     * (Drehung +45° um Z), denn dafür sind deren Griffhaltungen gemacht: Bis 0.78 zeigte die Spitze nach oben rechts (wie
-     * bei einem Schwert), und der Speer stand beim Tragen senkrecht und lag beim Ansturm quer. Im Hügel steckt er schräg.
-     */
-    private static ExtendedModelTemplateBuilder spearElements(ExtendedModelTemplateBuilder b, float lift, float[] origin, float[] angles) {
-        for (float[] p : SPEAR_PARTS) {
-            boolean glow = p[10] > 0;
-            boolean core = p[10] > 1;
-            b.element(e -> {
-                e.from(p[0], p[1] + lift, p[2]).to(p[3], p[4] + lift, p[5]);
-                e.allFaces((direction, face) -> {
-                    face.texture(core ? SPEAR_GLOW : SPEAR);
-                    if (direction.getAxis() == Direction.Axis.Y) {
-                        face.uvs(p[6], p[7], Math.min(p[8], p[6] + 1.5f), Math.min(p[9], p[7] + 1.5f));
-                    } else {
-                        face.uvs(p[6], p[7], p[8], p[9]);
-                    }
-                });
-                if (glow) {
-                    e.lightEmission(15);
-                }
-                e.rotation(r -> r.origin(origin[0], origin[1], origin[2]).eulerXYZ(angles[0], angles[1], angles[2]));
-            });
-        }
-        return b;
-    }
-
-    private static void atoll(BlockModelGenerators blocks, ItemModelGenerators items) {
-        // Gezeiten-Speer: im Inventar das Bild, in der Hand das 3D-Modell (wie die Speere von Minecraft gehalten)
-        net.minecraft.world.item.Item spear = SeaBlocks.TIDE_SPEAR.get();
-        TextureMapping spearTextures = new TextureMapping()
-                .put(SPEAR, new net.minecraft.client.resources.model.sprite.Material(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("item/tide_spear_model")))
-                .put(SPEAR_GLOW, new net.minecraft.client.resources.model.sprite.Material(
-                        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("item/tide_spear_model_glow")))
-                .put(TextureSlot.PARTICLE, new net.minecraft.client.resources.model.sprite.Material(
-                        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("item/tide_spear")));
-        // gehalten wie die Speere von Minecraft: auf die Mitte gesetzt und auf ihre Länge gebracht (SpearHold)
-        ExtendedModelTemplateBuilder hand = SpearHold.hold(ExtendedModelTemplateBuilder.builder()
-                .requiredTextureSlot(SPEAR).requiredTextureSlot(SPEAR_GLOW).requiredTextureSlot(TextureSlot.PARTICLE)
-                .guiLight(net.minecraft.client.resources.model.UnbakedModel.GuiLight.FRONT), SPEAR_PARTS);
-        spearElements(hand, SpearHold.lift(SPEAR_PARTS), new float[] {8, 8, 8}, new float[] {0, 0, 45});
-        Identifier inHand = hand.build().create(net.minecraft.client.data.models.model.ModelLocationUtils.getModelLocation(spear, "_in_hand"),
-                spearTextures, items.modelOutput);
-        net.minecraft.client.renderer.item.ItemModel.Unbaked flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
-                items.createFlatItemModel(spear, net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM));
-        items.itemModelOutput.accept(spear, ItemModelGenerators.createFlatModelDispatch(flat,
-                net.minecraft.client.data.models.model.ItemModelUtils.plainModel(inHand)),
-                new net.minecraft.client.renderer.item.ClientItem.Properties(true, false, 1.95f));
-
-        // der Speer im Hügel: schräg nach hinten geneigt, die Spitze leuchtet
-        Block embedded = SeaBlocks.EMBEDDED_TIDE_SPEAR.get();
-        ExtendedModelTemplateBuilder stuck = ExtendedModelTemplateBuilder.builder()
-                .parent(Identifier.withDefaultNamespace("block/block"))
-                .requiredTextureSlot(SPEAR).requiredTextureSlot(SPEAR_GLOW).requiredTextureSlot(TextureSlot.PARTICLE)
-                .ambientOcclusion(false);
-        spearElements(stuck, 2.0f, new float[] {8, 0, 8}, new float[] {-22, 30, 12});
-        // Blockmodelle sehen nur den Block-Atlas: dort liegt eine Kopie der Textur des Speers
-        TextureMapping stuckTextures = new TextureMapping()
-                .put(SPEAR, new net.minecraft.client.resources.model.sprite.Material(
-                        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/embedded_tide_spear")))
-                .put(SPEAR_GLOW, new net.minecraft.client.resources.model.sprite.Material(
-                        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/embedded_tide_spear_glow")))
-                .put(TextureSlot.PARTICLE, new net.minecraft.client.resources.model.sprite.Material(
-                        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/embedded_tide_spear")));
-        Identifier stuckModel = stuck.build().create(embedded, stuckTextures, blocks.modelOutput);
-        blocks.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(embedded, BlockModelGenerators.plainVariant(stuckModel)));
-
-        // Herz des Atolls: verborgen unter dem Sand, wie dunkles Prismarin
+    private static void atoll(BlockModelGenerators blocks) {
+        // (der Gezeitenspeer in der Hand und im Hügel steht bei BossSpears) Herz des Atolls: verborgen unter dem Sand, wie dunkles Prismarin
         Block core = SeaBlocks.ATOLL_CORE.get();
         Identifier coreModel = net.minecraft.client.data.models.model.ModelTemplates.CUBE_ALL.create(core,
                 TextureMapping.cube(new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("block/dark_prismarine"))),

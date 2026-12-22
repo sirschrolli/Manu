@@ -515,20 +515,24 @@ def seal_emblem() -> tuple[Image.Image, Image.Image]:
             continue
         for r in (31.0, 32.0, 33.0):
             plot(c + math.cos(a) * r, c + math.sin(a) * r, GOLD[1] if r != 32.0 else GOLD[2])
-    # Hexagramm aus zwei Dreiecken
-    pts = []
-    for k in range(6):
+    # Sechseck mit Speichen und einem gedrehten kleineren darin (seit 1.0 Beta 17, wie das Zeichen im Intro): sechs Hüter um ein Dunkel
+    def line(ax: float, ay: float, bx: float, by: float) -> None:
+        steps = max(1, int(math.hypot(bx - ax, by - ay) * 2))
+        for s in range(steps + 1):
+            t = s / steps
+            plot(ax + (bx - ax) * t, ay + (by - ay) * t + 1, GOLD[1])
+        for s in range(steps + 1):
+            t = s / steps
+            plot(ax + (bx - ax) * t, ay + (by - ay) * t, GOLD[3])
+
+    def corner(k: float, radius: float) -> tuple[float, float]:
         a = math.radians(-90 + 60 * k)
-        pts.append((c + math.cos(a) * 28.0, c + math.sin(a) * 28.0))
-    for tri in ((0, 2, 4), (1, 3, 5)):
-        for i in range(3):
-            ax, ay = pts[tri[i]]
-            bx, by = pts[tri[(i + 1) % 3]]
-            steps = int(math.hypot(bx - ax, by - ay) * 2)
-            for s in range(steps + 1):
-                t = s / steps
-                plot(ax + (bx - ax) * t, ay + (by - ay) * t, GOLD[3])
-                plot(ax + (bx - ax) * t, ay + (by - ay) * t + 1, GOLD[1])
+        return c + math.cos(a) * radius, c + math.sin(a) * radius
+
+    for k in range(6):
+        line(*corner(k, 28.0), *corner(k + 1, 28.0))
+        line(*corner(k + 0.5, 17.5), *corner(k + 1.5, 17.5))
+        line(*corner(k, 28.0), *corner(k, 16.0))
     # sechs Edelsteine an den Spitzen – gleiche Reihenfolge wie die Monolithen (Norden = Feuer, im Uhrzeigersinn)
     order = ["fire", "lightning", "nature", "ice", "water", "earth"]
     for k, element in enumerate(order):
@@ -860,6 +864,30 @@ bwGGwwwwb
 bwwGwwwwb
 bbbbbbbbb
 """, {**box, **green})
+    # Vorlesen (seit 1.0 Beta 17): der Lautsprecher und das Zeichen zum Aufhören
+    voice = {"n": hexc("#6a4a2a"), "N": hexc("#94600e"), "w": hexc("#b8893a")}
+    _icon(img, 372, 0, """
+....n....w.
+...nN..w..w
+.nnNN...w.w
+.nNNN.w.w.w
+.nNNN.w.w.w
+.nNNN.w.w.w
+.nnNN...w.w
+...nN..w..w
+....n....w.
+""", voice)
+    _icon(img, 385, 0, """
+...........
+..rrrrrrr..
+..rRRRRRr..
+..rRRRRRr..
+..rRRRRRr..
+..rRRRRRr..
+..rRRRRRr..
+..rrrrrrr..
+...........
+""", red)
     # Zeichen der Elemente (12×12): leuchtend und gedämpft – Reihenfolge wie DragonType (Feuer, Eis, Blitz, Natur, Erde, Wasser)
     for i, element in enumerate(ELEMENTS):
         for lit, y0 in ((True, 12), (False, 25)):

@@ -85,7 +85,7 @@ public final class BattleMusic {
 
     /** Der Kampf, den der Spieler gerade führt: die erste Leiste eines Bosses der Mod mit Kampfthema. */
     static @Nullable Fight fight(Minecraft minecraft) {
-        Map<UUID, LerpingBossEvent> bars = bars(minecraft.gui.hud.getBossOverlay());
+        Map<UUID, LerpingBossEvent> bars = bars(minecraft);
         if (bars == null) {
             return null;
         }
@@ -98,8 +98,14 @@ public final class BattleMusic {
         return null;
     }
 
-    private static @Nullable String key(Component name) {
+    /** Der Übersetzungsschlüssel einer Leiste ({@code null}: ein fester Name). */
+    public static @Nullable String key(Component name) {
         return name.getContents() instanceof TranslatableContents translatable ? translatable.getKey() : null;
+    }
+
+    /** Alle Bossleisten, die gerade zu sehen sind ({@code null}: nicht lesbar). */
+    public static @Nullable Map<UUID, LerpingBossEvent> bars(Minecraft minecraft) {
+        return bars(minecraft.gui.hud.getBossOverlay());
     }
 
     /** Die Leisten der Anzeige (Minecraft hält sie privat; ohne Zugriff gibt es keine Kampfmusik, sonst ändert sich nichts). */

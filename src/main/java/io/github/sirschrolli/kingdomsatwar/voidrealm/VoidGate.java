@@ -85,6 +85,11 @@ public final class VoidGate {
             player.sendOverlayMessage(Component.translatable("item.kingdomsatwar.shadow_heart.cannot").withStyle(ChatFormatting.DARK_PURPLE));
             return false;
         }
+        // der Reihe nach: Das Herz gehorcht nur einem gekrönten Haupt (hindurchgehen darf dann jeder)
+        if (!io.github.sirschrolli.kingdomsatwar.story.StoryGate.pass(player, io.github.sirschrolli.kingdomsatwar.story.StoryGate.Step.VOID)) {
+            level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2f, 0.5f);
+            return false;
+        }
         Direction facing = player.getDirection();
         Direction.Axis axis = facing.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
         // der Riss steht zwei Blöcke vor dem angeklickten Boden, quer zur Blickrichtung

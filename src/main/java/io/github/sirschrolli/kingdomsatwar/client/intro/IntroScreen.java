@@ -2,6 +2,8 @@ package io.github.sirschrolli.kingdomsatwar.client.intro;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
+import io.github.sirschrolli.kingdomsatwar.sky.StageSky;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,10 +29,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Das Erzähl-Intro „Das Siegel“ beim ersten Betreten einer Welt: eine Bilderfolge in der eigenen Welt
- * ({@link IntroFlight}) – die Dunkelheit steigt auf, sechs Drachen schmieden das Siegel, werden wild und ziehen davon,
- * ein Heer salutiert, unter der Erde pocht es –, schwarze Kinobalken, der Erzähler spricht elf Zeilen (Text erscheint
- * dazu), Musik läuft, am Ende die Titelkarte. Der Spieler selbst ist währenddessen nicht zu sehen. Leertaste, Enter
- * oder Esc überspringen.
+ * ({@link IntroFlight}) – ein Morgen über dem Land, dann steigt die Dunkelheit auf, sechs Drachen schmieden das Siegel, die Schatten
+ * machen Bestien aus ihnen, das Siegel zerfällt; doch es gibt einen Weg, und ein Heer salutiert –, schwarze Kinobalken, der Erzähler
+ * spricht zehn Zeilen (Text erscheint dazu), Musik läuft, am Ende die Titelkarte. Der Spieler selbst ist währenddessen nicht zu sehen.
+ * Leertaste, Enter oder Esc überspringen.
  *
  * <p>Die Drachen, die Soldaten, die Lichteffekte und die Kamera gibt es nur auf dem eigenen Bildschirm (nicht auf dem
  * Server).
@@ -43,6 +45,7 @@ public class IntroScreen extends Screen {
     private static final int DW_W = 565;
     private static final int DW_H = 103;
     private static final int TEXT_COLOR = 0xF3E7C8;
+    private static final int LINE_HEIGHT = 11;
 
     private final IntroScript script;
     private final List<IntroScript.Line> lines;
@@ -57,6 +60,9 @@ public class IntroScreen extends Screen {
     private float lastPitch;
     private boolean hudWasHidden;
     private boolean cleanedUp;
+    /** Für welche Fensterbreite der untere Balken berechnet ist und wie viele Zeilen er fasst. */
+    private int barWidth = -1;
+    private int barRows;
 
     public IntroScreen(IntroScript script, String language) {
         super(Component.translatable("intro.kingdomsatwar.title"));
@@ -103,12 +109,18 @@ public class IntroScreen extends Screen {
             for (int i = 0; i < this.lines.size(); i++) {
                 if (!this.spoken[i] && t >= this.lines.get(i).start()) {
                     this.spoken[i] = true;
-                    this.voices.add(this.play(this.lines.get(i).sound(), SoundSource.VOICE, 1.0f, 1.0f));
+                    Identifier voice = this.lines.get(i).sound();
+                    // ohne Erzähler (abgeschaltet oder keine Aufnahme) erzählt der Text allein
+                    if (ModClientConfig.NARRATOR_VOICE.get() && this.minecraft.getSoundManager().getSoundEvent(voice) != null) {
+                        this.voices.add(this.play(voice, SoundSource.VOICE, 1.0f, 1.0f));
+                    }
                 }
             }
         }
         if (this.flight != null) {
             this.flight.tick(t);
+            // der Himmel erzählt mit; ganz zum Schluss (das Bild ist schon schwarz) kehrt der wirkliche zurück
+            StageSky.show(this.flight.mood(t), 1.0 - smooth((t - (this.script.length() - 0.4)) / 0.4));
         }
         this.updateCamera(t, false);
         if (t > this.script.length() + 0.3) {
@@ -179,10 +191,13 @@ public class IntroScreen extends Screen {
         if (title > 0.0) {
             graphics.fill(0, 0, w, h, ARGB.black((float) (0.55 * title)));
         }
-        int bar = (int) Math.round(h * 0.12 * (this.startNanos < 0 ? 1.0 : 0.35 + 0.65 * smooth(t / 1.5)));
+        // Kinobalken: oben schmal, unten so hoch, dass die Worte des Erzählers darin Platz haben und das Bild frei bleibt
+        double open = this.startNanos < 0 ? 1.0 : 0.35 + 0.65 * smooth(t / 1.5);
+        int bar = (int) Math.round(h * 0.10 * open);
+        int lower = (int) Math.round(this.lowerBar(w, h) * open);
         graphics.fill(0, 0, w, bar, 0xFF000000);
-        graphics.fill(0, h - bar, w, h, 0xFF000000);
-        this.drawLine(graphics, t, w, h, bar);
+        graphics.fill(0, h - lower, w, h, 0xFF000000);
+        this.drawLine(graphics, t, w, h, this.lowerBar(w, h));
         if (title > 0.0) {
             this.drawTitle(graphics, t, w, h, (float) title);
         }
@@ -192,7 +207,28 @@ public class IntroScreen extends Screen {
             graphics.fill(0, 0, w, h, ARGB.black((float) black));
         }
         Component skip = Component.translatable("intro.kingdomsatwar.skip");
-        graphics.text(this.font, skip, w - this.font.width(skip) - 8, h - Math.max(12, bar / 2 + 4), 0xFF8C8577, false);
+        graphics.text(this.font, skip, w - this.font.width(skip) - 8, Math.max(3, bar / 2 - 4), 0xFF6E685C, false);
+    }
+
+    /** Größe der Schrift des Erzählers. */
+    private static float textScale(int w) {
+        return Mth.clamp(w / 480.0f, 1.0f, 3.0f);
+    }
+
+    private List<FormattedCharSequence> rows(IntroScript.Line line, int w) {
+        return this.font.split(Component.translatable(line.key()), (int) (w * 0.86f / textScale(w)));
+    }
+
+    /** Höhe des unteren Balkens: Platz für die längste Zeile (alle gleich hoch, damit nichts springt), höchstens ein Viertel des Bildes. */
+    private int lowerBar(int w, int h) {
+        if (this.barWidth != w) {
+            this.barWidth = w;
+            this.barRows = 2;
+            for (IntroScript.Line line : this.lines) {
+                this.barRows = Math.max(this.barRows, this.rows(line, w).size());
+            }
+        }
+        return Mth.clamp(Math.round(this.barRows * LINE_HEIGHT * textScale(w) + 14.0f), Math.round(h * 0.12f), Math.round(h * 0.25f));
     }
 
     /**
@@ -201,9 +237,15 @@ public class IntroScreen extends Screen {
      */
     private void drawMood(GuiGraphicsExtractor graphics, double t, int w, int h) {
         IntroFlight flight = this.flight;
+        double dawn = flight.dawn(t);
+        if (dawn > 0.01) {
+            // ein Hauch warmes Licht (den Himmel selbst färbt StageSky)
+            graphics.fillGradient(0, 0, w, h, ARGB.color((int) (dawn * 26), 0xFF, 0xC8, 0x7A), ARGB.color((int) (dawn * 8), 0xFF, 0xA8, 0x5A));
+        }
         double dark = flight.darkness(t);
         if (dark > 0.005) {
-            graphics.fillGradient(0, 0, w, h, ARGB.color((int) (dark * 120), 0x0A, 0x04, 0x12), ARGB.color((int) (dark * 205), 0x16, 0x06, 0x22));
+            double deep = dark * dark;     // erst ganz zum Schluss verschlingt sie alles; vorher macht der Himmel dunkel
+            graphics.fillGradient(0, 0, w, h, ARGB.color((int) (deep * 95), 0x0A, 0x04, 0x12), ARGB.color((int) (deep * 170), 0x16, 0x06, 0x22));
             int edge = Math.max(8, w / 6);
             int shade = ARGB.color((int) (dark * 170), 0x05, 0x02, 0x0A);
             graphics.fillGradient(0, 0, w, h / 5, shade, ARGB.color(0, 0x05, 0x02, 0x0A));
@@ -241,7 +283,7 @@ public class IntroScreen extends Screen {
         graphics.pose().popMatrix();
     }
 
-    /** Aktuelle Erzählzeile mittig über dem unteren Balken, weich ein- und ausgeblendet. */
+    /** Aktuelle Erzählzeile mitten im unteren Balken, weich ein- und ausgeblendet. */
     private void drawLine(GuiGraphicsExtractor graphics, double t, int w, int h, int bar) {
         IntroScript.Line current = null;
         double fade = 0.0;
@@ -257,23 +299,16 @@ public class IntroScreen extends Screen {
         if (current == null || fade < 0.03) {
             return;
         }
-        float scale = Mth.clamp(w / 380.0f, 1.0f, 1.6f);
-        List<FormattedCharSequence> rows = this.font.split(Component.translatable(current.key()), (int) (w * 0.72 / scale));
-        int lineHeight = 11;
-        float top = h - bar - 12 - rows.size() * lineHeight * scale;
-        int widest = 0;
-        for (FormattedCharSequence row : rows) {
-            widest = Math.max(widest, this.font.width(row));
-        }
-        int half = (int) (widest * scale / 2) + 12;
-        graphics.fill(w / 2 - half, (int) top - 6, w / 2 + half, (int) (top + rows.size() * lineHeight * scale) + 4,
-                ARGB.black((float) (0.38 * fade)));
+        List<FormattedCharSequence> rows = this.rows(current, w);
+        // passt der Text in kleinen Fenstern nicht in den Balken, wird er kleiner statt größer als der Balken
+        float scale = Math.min(textScale(w), (bar - 6.0f) / (rows.size() * LINE_HEIGHT));
+        float top = h - bar / 2.0f - (rows.size() * LINE_HEIGHT - 2.0f) * scale / 2.0f;
         graphics.pose().pushMatrix();
         graphics.pose().translate(w / 2.0f, top);
         graphics.pose().scale(scale, scale);
         int color = ARGB.color((float) fade, TEXT_COLOR);
         for (int i = 0; i < rows.size(); i++) {
-            graphics.centeredText(this.font, rows.get(i), 0, i * lineHeight, color);
+            graphics.centeredText(this.font, rows.get(i), 0, i * LINE_HEIGHT, color);
         }
         graphics.pose().popMatrix();
     }
@@ -332,6 +367,7 @@ public class IntroScreen extends Screen {
             return;
         }
         this.cleanedUp = true;
+        StageSky.clear();
         for (SoundInstance voice : this.voices) {
             this.minecraft.getSoundManager().stop(voice);
         }

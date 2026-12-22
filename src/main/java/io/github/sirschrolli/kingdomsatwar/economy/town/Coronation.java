@@ -1,10 +1,13 @@
 package io.github.sirschrolli.kingdomsatwar.economy.town;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.config.ModServerConfig;
 import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import io.github.sirschrolli.kingdomsatwar.story.Story;
+import io.github.sirschrolli.kingdomsatwar.story.StoryProgress;
 import io.github.sirschrolli.kingdomsatwar.world.SealState;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
@@ -38,7 +41,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Die Krönung: Wer das Siegel gebrochen hat, eine Stadt regiert, das höchste Ansehen genießt und die Königskrone trägt,
+ * Die Krönung: Wer Nyxar besiegt hat (seit 1.0 Beta 17 – vorher genügte das gebrochene Siegel), eine Stadt regiert, das höchste Ansehen genießt und die Königskrone trägt,
  * setzt sich im eigenen Thronsaal auf den Thron. Glocken läuten, goldenes Licht steigt um den Thron auf, die Bürger
  * eilen herbei, Feuerwerk erhellt den Himmel – und der Spieler wird König (oder Königin). Danach geben die eigenen
  * Bürger alles umsonst.
@@ -56,8 +59,9 @@ public final class Coronation {
     /** Welche Voraussetzungen erfüllt sind (Bits aus {@link TownView}). */
     public static int requirements(ServerPlayer player, Town town) {
         int bits = 0;
-        MinecraftServer server = player.level().getServer();
-        if (SealState.of(server.overworld()).isBroken()) {
+        // der Reihe nach: erst Nyxar, dann die Krone (ohne feste Reihenfolge genügt wie früher das gebrochene Siegel)
+        if (Story.has(player, StoryProgress.Flag.NYXAR_DEFEATED)
+                || !ModServerConfig.STORY_IN_ORDER.get() && SealState.of(player.level()).isBroken()) {
             bits |= TownView.CROWN_SEAL;
         }
         if (town.tier() == TownTier.CITY) {

@@ -263,7 +263,7 @@ final class KitchenLang {
         dish(text, "moon_squash_soup", "Moon Squash Soup", "Mondkürbissuppe", "Pale and creamy as moonlight", "Bleich und cremig wie Mondlicht");
         dish(text, "stuffed_moon_squash", "Stuffed Moon Squash", "Gefüllter Mondkürbis", "Filled with rice, tuber and mutton",
                 "Gefüllt mit Reis, Knolle und Hammel");
-        dish(text, "umbrer_stew", "Umbrer Stew", "Umbrer-Eintopf", "The hearty stew of the Umbrer villages", "Der kräftige Eintopf der Umbrer-Dörfer");
+        dish(text, "umbrer_stew", "Umbran Stew", "Umbrer-Eintopf", "The hearty stew of the Umbran villages", "Der kräftige Eintopf der Umbrer-Dörfer");
         dish(text, "duskgrain_flatbread", "Duskgrain Flatbread", "Dämmerkorn-Fladen", "Flat, dark and baked on hot stone",
                 "Flach, dunkel und auf heißem Stein gebacken");
         dish(text, "shadow_plum_dumplings", "Shadow Plum Dumplings", "Schattenpflaumenknödel", "A whole plum in every dumpling, rolled in crumbs",
