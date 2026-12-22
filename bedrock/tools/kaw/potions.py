@@ -1,0 +1,155 @@
+"""Die sieben eigenen Tränke (je normal, lang und stark; zum Trinken, Werfen und Verweilen). Bedrock kennt keine eigenen Trankarten, darum ist
+jeder ein eigener Gegenstand; was er bewirkt, steht in bp/scripts/items/potions.js und core/effects.js."""
+import json
+import re
+
+from PIL import Image
+
+from .common import MOD, ROOT
+
+JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar/registry"
+SHAPES = ("potion", "splash_potion", "lingering_potion")
+#: Zutat aus den Welten -> Trank (aus dem seltsamen Trank)
+REAGENTS = {"glow_jelly": "deep_breath", "salt": "stone_skin", "chaos_beans": "chaos_frenzy", "starfruit": "star_stride", "fae_dust": "fae_fortune",
+            "ember_pepper": "ember_skin", "rose_quartz": "purification"}
+# Eigene kleine Fläschchen: # Rand, g Glas, G Glanz, 1–4 Flüssigkeit von dunkel nach hell, k/K Korken, w/W Wölkchen
+PICTURES = {
+    "potion": """
+................
+......kkk.......
+......KkK.......
+.....#ggg#......
+......#G#.......
+......#g#.......
+.....#gGg#......
+....#23334#.....
+...#2333344#....
+..#223333G44#...
+..#122333344#...
+..#112233334#...
+..#111223333#...
+...#1111223#....
+....#######.....
+................""",
+    "splash_potion": """
+................
+.....#####......
+....#gGGgg#.....
+.....#gGg#......
+......#g#.......
+.....#gGg#......
+...##23334##....
+..#2233333GG#...
+.#22333333GG4#..
+.#12233333334#..
+.#11223333333#..
+.#11122333333#..
+..#111122333#...
+...##11112##....
+.....#####......
+................""",
+    "lingering_potion": """
+..........ww....
+....###..wWWw...
+...#gGg#.wWWWw..
+...#g#g#..www...
+....#.#g#.......
+.....#gG#.......
+....#gGg#.......
+...#23334#......
+..#2333344#.....
+.#223333G44#....
+.#122333344#....
+.#112233334#....
+.#111223333#....
+..#1111223#.....
+...#######......
+................""",
+}
+
+
+def kinds() -> list:
+    """(Kennung, Grundname, Dauer in Ticks, Stufe) aus ModPotions.java."""
+    text = (JAVA / "ModPotions.java").read_text(encoding="utf-8")
+    return [(a, b, int(c), int(d)) for a, b, c, d in re.findall(r'potion\("(\w+)", "(\w+)", ModEffects\.\w+, (\d+), (\d+)\)', text)]
+
+
+def colors() -> dict:
+    """Die Farben aller eigenen Wirkungen aus ModEffects.java."""
+    text = (JAVA / "ModEffects.java").read_text(encoding="utf-8")
+    return {name: int(color, 16) for name, color in re.findall(r'register\("(\w+)",\s*\(\) -> new [\w.]+\((?:MobEffectCategory\.\w+, )?0x(\w+)\)', text)}
+
+
+def shade(color: int, light: float) -> tuple:
+    rgb = [(color >> s) & 255 for s in (16, 8, 0)]
+    return tuple(int(c * light) if light <= 1 else int(c + (255 - c) * (light - 1)) for c in rgb) + (255,)
+
+
+def picture(shape: str, color: int) -> Image.Image:
+    palette = {".": (0, 0, 0, 0), "#": (38, 44, 58, 255), "g": (176, 198, 214, 190), "G": (244, 250, 255, 235), "k": (150, 104, 62, 255), "K": (112, 74, 42, 255),
+               "1": shade(color, 0.55), "2": shade(color, 0.78), "3": shade(color, 1.0), "4": shade(color, 1.35), "w": shade(color, 1.3)[:3] + (150,),
+               "W": shade(color, 1.65)[:3] + (225,)}
+    rows = PICTURES[shape].strip("\n").split("\n")
+    image = Image.new("RGBA", (16, 16))
+    image.putdata([palette[c] for row in rows for c in row])
+    return image
+
+
+def clock(ticks: int) -> str:
+    return f"{ticks // 1200}:{ticks // 20 % 60:02d}"
+
+
+def run(ctx, write) -> list:
+    """Schreibt die Gegenstände; gibt ihre Namen zurück (für die Gruppe im Kreativ-Inventar)."""
+    names, tint = [], colors()
+    for shape in SHAPES:
+        for name, base, ticks, level in kinds():
+            item = f"{shape}_{name}"
+            key = f"item.minecraft.{shape}.effect.{MOD}.{base}"
+            path = f"textures/kaw/item/potion/{shape}_{base}"
+            file = ctx.rp / (path + ".png")
+            if not file.exists():
+                file.parent.mkdir(parents=True, exist_ok=True)
+                picture(shape, tint[base]).save(file, optimize=True)
+            texts = []
+            for code in ("de_DE", "en_US"):
+                effect = ctx.name(f"effect.{MOD}.{base}", code) + (" II" if level else "")
+                texts.append(f"{ctx.name(key, code)}\\n§9{effect} ({clock(ticks // 4 if shape == 'lingering_potion' else ticks)})\\n§7{ctx.name(f'effect.{MOD}.{base}.description', code)}")
+            ctx.text(f"tip.{MOD}:{item}", *texts)
+            ctx.text(f"item.{MOD}:{item}", ctx.name(key), ctx.name(key, "en_US"))
+            components = {
+                "minecraft:display_name": {"value": f"tip.{MOD}:{item}"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(f"{shape}_{base}", path)}},
+                "minecraft:max_stack_size": 1, "minecraft:tags": {"tags": [f"{MOD}:potions"]}}
+            values = {"effect": base, "ticks": ticks, "level": level}
+            if shape == "potion":
+                components |= {"minecraft:food": {"nutrition": 0, "saturation_modifier": 0, "can_always_eat": True, "using_converts_to": "minecraft:glass_bottle"},
+                               "minecraft:use_animation": "drink", "minecraft:use_modifiers": {"use_duration": 1.6, "movement_modifier": 0.35}}
+            else:
+                components["minecraft:interact_button"] = True
+                values["lingering"] = shape == "lingering_potion"
+            write(item, components, "potion" if shape == "potion" else "throw_potion", values)
+            names.append(item)
+    return names
+
+
+def recipes(ctx):
+    """Braurezepte: (Name, Inhalt, Art). Aus dem seltsamen Trank entsteht der Trank zum Trinken; Schwarzpulver und Drachenatem machen daraus Wurf- und
+    Verweiltrank (Bedrock unterscheidet beim seltsamen Trank nicht, in welcher Flasche er steckt)."""
+    def mix(name, start, reagent, end):
+        return f"brew_{name}", {"input": start, "reagent": reagent, "output": end}, "recipe_brewing_mix"
+
+    known = {name for name, *_ in kinds()}
+    for reagent, base in REAGENTS.items():
+        yield mix(base, "minecraft:potion_type:awkward", f"{MOD}:{reagent}", f"{MOD}:potion_{base}")
+        for shape in SHAPES:
+            for prefix, dust in (("long", "minecraft:redstone"), ("strong", "minecraft:glowstone_dust")):
+                yield mix(f"{shape}_{prefix}_{base}", f"{MOD}:{shape}_{base}", dust, f"{MOD}:{shape}_{prefix}_{base}")
+    for name in sorted(known):
+        yield mix(f"thrown_{name}", f"{MOD}:potion_{name}", "minecraft:gunpowder", f"{MOD}:splash_potion_{name}")
+        yield mix(f"lingering_{name}", f"{MOD}:splash_potion_{name}", "minecraft:dragon_breath", f"{MOD}:lingering_potion_{name}")
+
+
+def script(ctx) -> str:
+    """Farben der eigenen Wirkungen für Partikel."""
+    return "// Erzeugt von tools/kaw/potions.py: Farben der eigenen Wirkungen (rot, grün, blau von 0 bis 1).\nexport const COLORS = " + json.dumps(
+        {name: [round((c >> s & 255) / 255, 3) for s in (16, 8, 0)] for name, c in colors().items()}, separators=(",", ":")) + ";\n"

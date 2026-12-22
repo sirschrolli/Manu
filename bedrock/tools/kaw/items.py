@@ -5,7 +5,7 @@ Nicht hier: Gegenstände, die so heißen wie ihr Block (macht der Block-Umwandle
 import json
 import re
 
-from . import tabs, vanilla
+from . import potions, tabs, vanilla
 from .common import BEDROCK, MOD
 from .fish import RARITIES, VANILLA as VANILLA_FISH, Fish
 from .itemmodel import ItemModels
@@ -29,6 +29,7 @@ GROUPS = [
     ("items", "kingdom", "kingdom", "command_baton", r".*", "Königreich und Armee", "Kingdom and Army"),
     ("items", "farming", "farming", "tomato", r".*", "Nahrung", "Food"),
     ("items", "kitchen", "kitchen", "royal_fish_feast", r".*", "Küche", "Kitchen"),
+    ("items", "potions", "potions", "potion_star_stride", r".*", "Tränke", "Potions"),
     ("items", "fishing", "fish", "fish_goldfish", r"fish", "Fische", "Fish"),
     ("items", "fishing", "fishing", "dragon_fishing_rod", r".*", "Angeln", "Fishing"),
     ("items", "shadow_world", "shadow_world", "shadow_essence", r".*", "Schattenwelt", "Shadow World"),
@@ -84,6 +85,16 @@ class Items:
             if RECIPE_TAGS.search(tag):
                 for member in self.members(tag):
                     self.tags_of.setdefault(member, []).append(tag)
+        # Was am Schmiedetisch liegen darf und was sich im Kessel färben lässt, sagen die Rezepte
+        self.dyed = set()
+        for recipe in ctx.data("recipe").values():
+            if recipe["type"] == "minecraft:smithing_transform":
+                for place, tag in (("template", "transform_templates"), ("base", "transformable_items"), ("addition", "transform_materials")):
+                    labels = self.tags_of.setdefault(recipe[place], [])
+                    if f"minecraft:{tag}" not in labels:
+                        labels.append(f"minecraft:{tag}")
+            elif recipe["type"] == "minecraft:crafting_dye":
+                self.dyed.add(recipe["target"])
 
     # ---------------------------------------------------------------- Merkmale (Tags)
     def members(self, tag: str) -> list:
@@ -133,6 +144,8 @@ class Items:
             out["minecraft:compostable"] = {"composting_chance": COMPOST[compost["layers"].split("/")[1]]}
         if block := item.get("block"):
             out["minecraft:block_placer"] = {"block": block}
+        if f"{MOD}:{name}" in self.dyed:
+            out["minecraft:dyeable"] = {}
         self.food(out, c, chain)
         self.durability(out, name, c, art)
         self.combat(out, name, c, art)
@@ -172,6 +185,8 @@ class Items:
         if "max_damage" in c and "unbreakable" not in c:
             worn = "equippable" in c and art != "shield"
             out["minecraft:durability"] = {"max_durability": c["max_damage"], "damage_chance": {"min": 60 if worn else 0, "max": 100}}
+        elif name == "backpack":            # der Schmiedetisch nimmt nur an, was sich abnutzen kann (der Balken erscheint nie)
+            out["minecraft:durability"] = {"max_durability": 1000}
         if repair := c.get("repairable"):
             items = self.descriptors(repair["items"])
             out["minecraft:repairable"] = {"repair_items": [
@@ -284,7 +299,7 @@ class Items:
         if "food" in c:
             found.append("minecraft:is_food")
         for tag in self.tags_of.get(f"{MOD}:{name}", []):
-            found.append(tag if tag.startswith(MOD) else f"{MOD}:{tag.split(':')[1]}")
+            found.append(tag if tag.startswith((MOD, "minecraft:")) else f"{MOD}:{tag.split(':')[1]}")
         return found
 
 
@@ -372,15 +387,15 @@ def fishes(ctx, items: Items, fish: Fish, places: dict) -> None:
     ctx.write("bp", "scripts/fishing/species.js", fish.script())
 
 
-def catalog(ctx, kinds: dict, fish: Fish) -> dict:
+def catalog(ctx, kinds: dict, fish: Fish, brews: list) -> dict:
     """Die Gruppen im Kreativ-Inventar (und im Rezeptbuch) nach den Reitern der Java-Mod. Gibt je Gegenstand seine Kategorie zurück."""
     groups = {row[2]: [] for row in GROUPS}
     placed = {}
-    for tab, names in tabs.read(ctx).items():
+    for tab, names in [*tabs.read(ctx).items(), ("potions", brews)]:
         if tab == "fishing":
             names = [n for n in names if n in kinds] + [full.split(":")[1] for full in fish.groups]
         for name in names:
-            if name in placed or name not in kinds and tab != "fishing":
+            if name in placed or name not in kinds and tab not in ("fishing", "potions"):
                 continue
             row = next((r for r in GROUPS if r[1] == tab and re.fullmatch(r[4], kinds.get(name, "fish"))), None)
             if row:
@@ -400,10 +415,18 @@ def catalog(ctx, kinds: dict, fish: Fish) -> dict:
 def run(ctx) -> None:
     items, fish = Items(ctx), Fish(ctx)
     kinds = {name: kind(name, ctx.items[f"{MOD}:{name}"]) for name in mine(ctx)}
-    places = catalog(ctx, kinds, fish)
+    brews = [f"{shape}_{brew[0]}" for shape in potions.SHAPES for brew in potions.kinds()]
+    places = catalog(ctx, kinds, fish, brews)
     for name in kinds:
         write(ctx, name, items.components(name, ctx.items[f"{MOD}:{name}"]), places.get(name))
     fishes(ctx, items, fish, places)
+
+    def brew(name, components, behavior, values):
+        items.behavior(components, behavior, values)
+        write(ctx, name, components, places[name])
+
+    potions.run(ctx, brew)
+    ctx.write("bp", "scripts/data/effects.js", potions.script(ctx))
     ctx.write("bp", "scripts/data/gear.js", "// Was Waffen und Rüstungen über ihr JSON hinaus können – erzeugt von tools/kaw/items.py, nicht von Hand ändern.\n"
               "export const GEAR = " + json.dumps(items.gear, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + ";\n")
     ctx.report(f"{len(kinds)} Gegenstände, {len(fish.groups)} Fische für {len(fish.species)} Arten")

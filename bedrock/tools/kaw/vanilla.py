@@ -19,11 +19,12 @@ TAGS = {
     "minecraft:planks": "minecraft:planks", "minecraft:logs": "minecraft:logs", "minecraft:wool": "minecraft:wool", "minecraft:coals": "minecraft:coals",
     "minecraft:eggs": "minecraft:egg", "minecraft:wooden_slabs": "minecraft:wooden_slabs", "minecraft:banners": "minecraft:banner",
     "minecraft:dyes": [f"minecraft:{c}_dye" for c in COLORS],
-    "minecraft:leaves": [f"minecraft:{w}_leaves" for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak")]
+    "minecraft:leaves": [f"minecraft:{w}_leaves" for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak", "orange_poplar", "red_poplar",
+                                                       "yellow_poplar")]
     + ["minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered"],
     "minecraft:small_flowers": [f"minecraft:{f}" for f in ("dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip",
                                                          "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley", "torchflower")],
-    "minecraft:wooden_fences": [f"minecraft:{w}_fence" for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak", "bamboo",
+    "minecraft:wooden_fences": [f"minecraft:{w}_fence" for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak", "poplar", "bamboo",
                                                                 "crimson", "warped")],
     "minecraft:diamond_tool_materials": ["minecraft:diamond"], "minecraft:repairs_diamond_armor": ["minecraft:diamond"],
     "minecraft:iron_tool_materials": ["minecraft:iron_ingot"], "c:ingots/gold": ["minecraft:gold_ingot"],
