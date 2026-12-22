@@ -24,13 +24,10 @@ import random
 import sys
 from pathlib import Path
 
-import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dsp  # noqa: E402
 import music  # noqa: E402
-import raumklang  # noqa: E402
 from music import CHORDS, Score, bass_note, n, voice_chord  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -180,10 +177,12 @@ def compose_battle(level: int, seed: int = 11) -> Score:
     sections = [("intro", intro), ("a", part_a), ("b", part_b), ("a2", part_a), ("bridge", bridge)]
     bar = 0
     prev = None
+    sc.raster = []          # (von, bis, Akkord) in Schlägen, für die tiefen Rufe und den Puls der Filmmischung
     for name, prog in sections:
         for i, raw in enumerate(prog):
             chord = transpose_chord(raw, semis)
             b = bar * 4.0
+            sc.raster.append((b, b + 4.0, CHORDS[chord][0]))
             voices = voice_chord(chord, prev, 55, 74, 4)
             prev = voices
             root = bass_note(chord, 36)
@@ -291,14 +290,27 @@ SENDS = {"choir": 0.45, "voices": 0.45, "organ": 0.4, "strings": 0.3, "lowstr": 
          "flute": 0.4}
 
 
+# seit 1.0 Beta 17: Pegel für das Filmorchester, mit einer echten Orgel hinten auf der Empore
+FILM = {**LEVELS, "choir": -8.0, "voices": -7.5, "organ": -11.5, "strings": -11.0, "lowstr": -12.0, "horns": -6.5, "trumpets": -9.5, "brass": -9.5,
+        "timpani": -9.0, "bells": -15.0, "drums": -7.5, "bass": -11.0}
+
+
 def render(sc: Score, sf2: Path, name: str, target_lufs: float, rt60: float) -> None:
-    stems = music.render_stems(sc, sf2, SR, tail_seconds=3.0)
-    total = int(sc.seconds(sc.length_beats) * SR) + int(2.5 * SR)
-    # seit 1.0 Beta 17 im Raum gemischt (raumklang.py); warm statt grell: die Höhen sanft zurück, unten etwas mehr Fülle
-    spuren = {t.name: (t.program, t.bank, t.drums) for t in sc.tracks.values()}
-    pegel = {name: LEVELS.get(name, -10.0) for name in stems}
-    mix = raumklang.mischen(stems, spuren, pegel, SENDS, total, rt60, hall=1.15)
-    master = raumklang.master(mix, target_lufs, -3.0, 1.0, fade_in=0.4, fade_out=2.4, oben=12500.0)
+    """Seit 1.0 Beta 17 spielt das Filmorchester (filmorchester.py), gemischt im Saal rund um den Kopf (raumklang.py)."""
+    import filmorchester
+    if name == "creation":
+        kino = filmorchester.Kino(schnitte=[64.0], tief=-19.0, schwellen=-21.0)
+        mix = filmorchester.filmmusik(sc, sf2, LEVELS, SENDS, kino, [], 2.5, rt60, 1.25)
+        master = filmorchester.kino_master(mix, target_lufs, 0.4, 2.4, tiefen=0.5, hoehen=0.5, druck=0.3)
+    else:
+        stufe = ("creation_battle", "creation_true", "creation_almighty").index(name)
+        # 4 Takte Einleitung, dann Teile zu 16, 16, 16 und 8 Takten; alle 8 Takte ein Einschnitt
+        schnitte = [float(b * 4) for b in range(4, 60, 8)]
+        dazwischen = [float(b * 4) for b in range(6, 60, 2) if (b - 4) % 8]
+        kino = filmorchester.Kino(schnitte=[0.0, *schnitte] if stufe else schnitte, dazwischen=dazwischen, tief=-10.5 + 0.4 * stufe,
+                                  rufe=-9.5 + 0.5 * stufe, schwellen=-13.0, puls=(16.0, 240.0), pulspegel=-16.0 + stufe)
+        mix = filmorchester.filmmusik(sc, sf2, FILM, SENDS, kino, sc.raster, 2.5, rt60, 1.15)
+        master = filmorchester.kino_master(mix, target_lufs, 0.02 if stufe else 0.3, 2.4, tiefen=1.0, hoehen=1.0)
     OUT.mkdir(parents=True, exist_ok=True)
     dsp.write_ogg(master, SR, OUT / f"{name}.ogg", quality=5)
     print(f"  {name}: {len(master) / SR:.1f} s")
@@ -310,10 +322,10 @@ def main() -> None:
     ap.add_argument("--only", nargs="*")
     args = ap.parse_args()
     todo = {
-        "creation": lambda: render(compose_creation(), args.sf2, "creation", -23.0, 3.6),
-        "creation_battle": lambda: render(compose_battle(0), args.sf2, "creation_battle", -20.5, 2.6),
-        "creation_true": lambda: render(compose_battle(1), args.sf2, "creation_true", -20.0, 2.4),
-        "creation_almighty": lambda: render(compose_battle(2), args.sf2, "creation_almighty", -19.5, 2.3),
+        "creation": lambda: render(compose_creation(), args.sf2, "creation", -20.5, 3.6),
+        "creation_battle": lambda: render(compose_battle(0), args.sf2, "creation_battle", -15.5, 2.8),
+        "creation_true": lambda: render(compose_battle(1), args.sf2, "creation_true", -15.0, 2.6),
+        "creation_almighty": lambda: render(compose_battle(2), args.sf2, "creation_almighty", -14.5, 2.5),
     }
     for key, fn in todo.items():
         if not args.only or key in args.only:

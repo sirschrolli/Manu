@@ -17,6 +17,7 @@ import os
 import re
 import sys
 from collections import OrderedDict, defaultdict
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -332,8 +333,8 @@ def puls(dauer: float, bpm: float, toene: list[tuple[float, float, int]], staerk
 # Eine Partitur spielen
 # =====================================================================================
 
-# aus dem Soundfont bleiben: Klavier, Celesta, Spieluhr, Vibraphon, Orgel, Chor, Flächen, gestrichenes Glas
-SOUNDFONT = {0, 8, 10, 11, 19, 52, 53, 54, 88, 89, 90, 91, 92, 94}
+# aus dem Soundfont bleiben: Klavier, Celesta, Spieluhr, Vibraphon, Chor, Flächen, gestrichenes Glas
+SOUNDFONT = {0, 8, 10, 11, 52, 53, 54, 88, 89, 90, 91, 92, 94}
 
 STREICHER = {"violins": Platz(abstand=5.5, ring=[(26, 2), (48, 5), (74, 8)]), "violas": Platz(abstand=5.5, ring=[(-14, 2), (-40, 5)]),
              "celli": Platz(abstand=5.5, ring=[(-42, 0), (-66, 3)]), "bass": Platz(az=-86, el=-4, abstand=6.5, breite=26)}
@@ -345,6 +346,8 @@ PLATZ = {
     "tubular": Platz(az=-150, el=52, abstand=10.0, breite=12, hall=1.4), "glock": Platz(az=-60, el=50, abstand=5.5, breite=16, kreis=-31.0, hall=1.2),
     "taiko": Platz(az=0, el=-8, abstand=6.5, breite=110, hall=1.25), "kit": Platz(az=0, el=-2, abstand=6.5, breite=84, hall=1.15),
     "becken": Platz(az=0, el=30, abstand=7.0, breite=150, hall=1.2), "tief": Platz(az=0, el=-20, abstand=4.0),
+    # die Orgel steht wie in einer Kathedrale hinten auf der Empore
+    "organ": Platz(abstand=11.0, ring=[(150, 28), (-150, 28), (180, 40)], hall=1.5),
     "braam": Platz(abstand=6.5, ring=[(60, 2), (-60, 2), (140, 8), (-140, 8)], hall=1.2), "puls": Platz(abstand=5.0, ring=[(35, -5), (-35, -5), (120, 0), (-120, 0)], hall=0.6),
     "anschwellen": Platz(abstand=6.0, ring=[(50, 20), (-50, 20), (130, 30), (-130, 30)], hall=1.1),
 }
@@ -420,6 +423,8 @@ def besetzung(programm: int, ton: int, dauer: float) -> list[tuple[str, str, flo
         return [("tubular", "hit", 1.0)]
     if programm == 9:
         return [("glock", "hit", 1.0)]
+    if programm == 19:
+        return [("organ", "sus", 1.0)]
     return []
 
 
@@ -447,8 +452,10 @@ def spielen(sc: music.Score, sf2: Path, n: int, seed: int = 3):
                 elif ton == 55:
                     y = anschwellen(sp, max(1.0, dauer), 0.7 * v / 127.0)
                     _legen(becken, y, von + dauer - len(y) / SR)
-                else:
-                    _legen(aus, sp.schlag(r"^TomL_HitM_v4|^TomH_HitM_v4", [("tom1", "hit"), ("tom2", "hit")], 0.6 * v / 127.0, 1.0, 2.0), von)
+                elif ton in (41, 43, 45, 47, 48, 50):
+                    _legen(aus, sp.schlag(r"^TomL_HitM_v4" if ton < 47 else r"^TomH_HitM_v4", [("tom1", "hit"), ("tom2", "hit")], 0.75 * v / 127.0,
+                                          2 ** ((ton - 45.5) / 22.0), 2.0), von)
+                # Hi-Hats (42, 44, 46) spielt ein Orchester nicht: Die Bewegung kommt aus den Streichern und Trommeln
             huelle = lautstaerke(sc, spur, n)
             yield spur.name, [(teil if huelle is None else teil * huelle[:, None], PLATZ[ort])
                               for teil, ort in ((aus, "taiko" if not spur.drums else "kit"), (becken, "becken")) if np.abs(teil).max() > 1e-4]
@@ -484,17 +491,93 @@ def aufstellen(pult: raumklang.Mischpult, teile: list[tuple[np.ndarray, Platz]],
         pult.dazu(x * g, ort, hall)
 
 
+# das gestrichene Glas des Soundfonts klirrt oben
+REGLER = {"glass": [("lowpass", 7000, 0.707, 0)]}
+
+
 def auffuehren(sc: music.Score, sf2: Path, pegel: dict[str, float], hall: dict[str, float], extras: list[tuple[str, np.ndarray, Platz]] = (),
                total: int | None = None, rt60: float = 2.4, saalhall: float = 1.05, seed: int = 3) -> np.ndarray:
     """Spielt und mischt die ganze Partitur; ``extras``: weitere Spuren (tiefe Schläge, Rufe …) mit Namen, Aufnahme und Platz."""
     total = total or int((sc.seconds(sc.length_beats) + 4.0) * SR)
     pult = raumklang.Mischpult(total, seed=seed)
     for name, teile in spielen(sc, sf2, total, seed):
+        if name in REGLER:
+            teile = [(dsp.eq(x, SR, REGLER[name]).astype(np.float32), ort) for x, ort in teile]
         aufstellen(pult, teile, pegel.get(name, -12.0), hall.get(name, 0.35))
         del teile
     for name, x, ort in extras:
         aufstellen(pult, [(x, ort)], pegel.get(name, -12.0), hall.get(name, 0.3))
     return pult.fertig(rt60, saalhall)
+
+
+# =====================================================================================
+# Filmmusik aus einer Partitur
+# =====================================================================================
+
+@dataclass
+class Kino:
+    """Was über die Partitur hinaus dazukommt (Zeiten in Schlägen, Pegel in dB wie bei den Spuren; None: ohne)."""
+    schnitte: list[float] = field(default_factory=list)       # hier beginnt etwas Neues: tiefer Schlag, dunkler Ruf, davor schwillt es an
+    dazwischen: list[float] = field(default_factory=list)     # kleine tiefe Schläge, die den Gang halten
+    puls: tuple[float, float] | None = None                   # von, bis: ein tiefer Puls in Achteln treibt
+    tief: float | None = None
+    rufe: float | None = None
+    schwellen: float | None = None
+    pulspegel: float = -15.0
+
+
+def _grundton(raster: list[tuple[float, float, str]], schlag: float) -> int:
+    """Tonklasse des Basstons unter diesem Schlag."""
+    name = next((g[2] for g in raster if g[0] <= schlag + 1e-6 < g[1]), raster[-1][2] if raster else "D")
+    name = name.split("/")[-1]
+    return music.NOTE[name[:2] if len(name) > 1 and name[1] in "#b" else name[0]]
+
+
+def kino_spuren(sc: music.Score, kino: Kino, raster: list[tuple[float, float, str]], n: int, seed: int):
+    """Die Zutaten des Kinos als weitere Spuren, eine nach der anderen."""
+    sp = Spieler(seed + 100)
+    sek = sc.seconds
+    if kino.tief is not None and (kino.schnitte or kino.dazwischen):
+        x = np.zeros((n, 2), np.float32)
+        for b in kino.schnitte:
+            _legen(x, tiefschlag(1.0), sek(b))
+        for b in kino.dazwischen:
+            _legen(x, tiefschlag(0.5, dauer=1.6), sek(b))
+        yield "kino_tief", x, PLATZ["tief"]
+    if kino.rufe is not None and kino.schnitte:
+        x = np.zeros((n, 2), np.float32)
+        for b in kino.schnitte:
+            ton = 38 + (_grundton(raster, b) - 38) % 12
+            _legen(x, braam(sp, ton if ton <= 45 else ton - 12, 2.6), sek(b))
+        yield "kino_rufe", x, PLATZ["braam"]
+    if kino.schwellen is not None and kino.schnitte:
+        x = np.zeros((n, 2), np.float32)
+        davor = 0.0
+        for b in kino.schnitte:
+            d = min(3.4, sek(b) - davor - 0.1)
+            if d > 1.0:
+                _legen(x, anschwellen(sp, d), sek(b) - d)
+            davor = sek(b)
+        yield "kino_schwellen", x, PLATZ["anschwellen"]
+    if kino.puls is not None:
+        toene = []
+        for a, e, _ in raster:
+            a, e = max(a, kino.puls[0]), min(e, kino.puls[1])
+            if e > a:
+                ton = 26 + (_grundton(raster, a) - 26) % 12
+                toene.append((sek(a), sek(e), ton + 12 if ton < 29 else ton))
+        yield "kino_puls", puls(n / SR, sc.bpm, toene), PLATZ["puls"]
+
+
+KINO_HALL = {"kino_tief": 0.12, "kino_rufe": 0.35, "kino_schwellen": 0.4, "kino_puls": 0.12}
+
+
+def filmmusik(sc: music.Score, sf2: Path, pegel: dict[str, float], hall: dict[str, float], kino: Kino, raster: list[tuple[float, float, str]],
+              nachklang: float, rt60: float, saalhall: float, seed: int = 3) -> np.ndarray:
+    """Eine Partitur mit dem Filmorchester spielen, mit den Zutaten des Kinos, im Saal rund um den Kopf gemischt."""
+    n = int(sc.seconds(sc.length_beats) * SR) + int(nachklang * SR)
+    alle = {**pegel, "kino_tief": kino.tief, "kino_rufe": kino.rufe, "kino_schwellen": kino.schwellen, "kino_puls": kino.pulspegel}
+    return auffuehren(sc, sf2, alle, {**hall, **KINO_HALL}, kino_spuren(sc, kino, raster, n, seed), n, rt60, saalhall, seed)
 
 
 # =====================================================================================

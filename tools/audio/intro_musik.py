@@ -14,7 +14,6 @@ Die Partitur richtet sich nach dem Zeitplan der Erzählung (build_audio.plan_tim
 """
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
@@ -22,7 +21,6 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import dsp  # noqa: E402
 import filmorchester as film  # noqa: E402
 import raumklang  # noqa: E402
 from music import CHORDS, Score, chord_pcs, n, root_pc, voice_chord  # noqa: E402

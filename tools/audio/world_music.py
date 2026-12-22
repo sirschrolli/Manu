@@ -32,19 +32,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import random
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dsp  # noqa: E402
 import music  # noqa: E402
-import raumklang  # noqa: E402
 from music import Score, n  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -154,6 +150,7 @@ class Stueck:
         self._offen: dict[tuple[str, int], int] = {}      # (Spur, Ton) -> Index des noch offenen Note-off
         self._lage: dict[str, list[int]] = {}             # Spur -> zuletzt gesetzte Akkordlage
         self._anschlag: dict[str, float] = {}
+        self.abschnitte: list[tuple[float, int]] = []     # (Beginn in Schlägen, Takte) jedes Abschnitts, für die Filmmischung
 
     # ------------------------------------------------------------------ Spuren und Töne
     def spur(self, name: str, program: int, bank: int = 0, pan: int = 64, melodie: bool = False, schlag: bool = False,
@@ -211,6 +208,7 @@ class Stueck:
         return float(self.bar * self.meter)
 
     def weiter(self, bars: int) -> None:
+        self.abschnitte.append((self.beat, bars))
         self.bar += bars
 
     # ------------------------------------------------------------------ Akkorde und Melodien
@@ -1065,14 +1063,6 @@ LEVELS = {
     "voices": -10.0, "bells": -18.0, "bell": -17.0, "drone": -13.0, "musicbox": -10.0, "himmel": -13.5, "vibes": -9.0,
     "pizz": -13.0, "dunkel": -14.0, "trombone": -9.0, "tuba": -16.0, "trem": -15.0,
 }
-# Klangregelung einzelner Spuren: kein Tiefbass-Dröhnen von Trommeln, Bass und Tuba
-STEM_EQ = {
-    "taiko": [("highpass", 48, 0.707, 0), ("lowshelf", 110, 0.707, -2.0)],
-    "timpani": [("highpass", 38, 0.707, 0)],
-    "bass": [("highpass", 34, 0.707, 0)],
-    "tuba": [("highpass", 38, 0.707, 0)],
-    "glass": [("lowpass", 7000, 0.707, 0)],
-}
 SENDS = {
     "piano": 0.32, "piano_lh": 0.32, "flute": 0.4, "violins": 0.4, "violin": 0.42, "cello": 0.35, "strings": 0.42,
     "bass": 0.15, "harp": 0.4, "celesta": 0.55, "glock": 0.55, "pad": 0.45, "lowstr": 0.25, "taiko": 0.3, "timpani": 0.35,
@@ -1080,29 +1070,30 @@ SENDS = {
     "bell": 0.6, "drone": 0.3, "musicbox": 0.5, "himmel": 0.5, "vibes": 0.45, "pizz": 0.3, "dunkel": 0.45, "trombone": 0.38,
     "tuba": 0.2, "trem": 0.35,
 }
-# je Stück: Lautheit (LUFS integriert), Nachhall (Sekunden), Höhen (dB über 6 kHz), Tiefen (dB unter 150 Hz),
-# Abweichungen der Pegel
+# je Stück: Lautheit (LUFS integriert), Nachhall (Sekunden), Höhen (dB über 5,5 kHz), Tiefen (dB unter 95 Hz), Abweichungen der Pegel
+# und die Zutaten des Kinos (tiefer Schlag, dunkler Ruf, Anschwellen; None: ohne) an den Übergängen – im Frieden zart, in den
+# dunklen Welten bedrohlich
 MISCHUNG = {
-    "overworld_day": (-20.5, 2.6, -1.5, 0.5, {}),
-    "overworld_night": (-21.0, 3.2, -1.5, 0.5, {"piano": -8.0}),
-    "nether": (-20.0, 2.4, -2.5, -2.0, {}),
-    "end": (-21.0, 4.2, -2.5, 0.5, {}),
-    "shadow_world": (-21.0, 3.6, -2.5, 0.0, {}),
-    "void": (-21.0, 4.8, -2.0, 0.5, {"glass": -21.0}),
-    "fae_realm": (-20.5, 2.8, -1.5, 0.5, {}),
-    "urmeer": (-20.5, 3.6, -2.0, 0.0, {}),
-    "abyss": (-20.0, 3.4, -2.5, -2.5, {}),
+    "overworld_day": (-19.0, 2.6, 1.0, 0.5, {}, (-21.0, None, -21.0)),
+    "overworld_night": (-20.0, 3.2, 0.5, 0.5, {"piano": -8.0}, (None, None, -24.0)),
+    "nether": (-18.0, 2.4, 0.5, 1.0, {"taiko": -9.5, "trombones": -11.5}, (-12.0, -13.0, -15.5)),
+    "end": (-19.5, 4.2, 0.0, 0.5, {}, (-17.0, None, -19.0)),
+    "shadow_world": (-19.0, 3.6, 0.0, 1.0, {}, (-15.0, -17.5, -17.0)),
+    "void": (-19.5, 4.8, 0.5, 1.0, {"glass": -21.0}, (-15.0, None, -18.0)),
+    "fae_realm": (-19.0, 2.8, 1.0, 0.5, {}, (None, None, -21.0)),
+    "urmeer": (-18.5, 3.6, 0.5, 1.0, {}, (-14.5, None, -15.5)),
+    "abyss": (-18.0, 3.4, 0.0, 1.0, {"taiko": -9.0, "trombones": -12.0}, (-11.5, -12.5, -15.5)),
 }
 
 
 def render(st: Stueck, sf2: Path, out_dir: Path, quality: float = 4.0, wav: Path | None = None) -> dict:
-    lufs_ziel, rt60, hoehen, tiefen, extra = MISCHUNG[st.key]
-    stems = music.render_stems(st.sc, sf2, SR, tail_seconds=6.0)
-    total = int(st.sc.seconds(st.sc.length_beats) * SR) + int(5.0 * SR)
-    # seit 1.0 Beta 17 im Raum gemischt: jedes Instrument an seinem Platz rund um den Kopf (raumklang.py)
-    spuren = {t.name: (t.program, t.bank, t.drums) for t in st.sc.tracks.values()}
-    mix = raumklang.mischen(stems, spuren, {**LEVELS, **extra}, SENDS, total, rt60, STEM_EQ, hall=1.25)
-    master = raumklang.master(mix, lufs_ziel, hoehen + 0.5, tiefen, fade_in=0.3, fade_out=3.5)
+    """Seit 1.0 Beta 17 spielt das Filmorchester (filmorchester.py), gemischt im Saal rund um den Kopf (raumklang.py)."""
+    import filmorchester
+    lufs_ziel, rt60, hoehen, tiefen, extra, (tief, rufe, schwellen) = MISCHUNG[st.key]
+    schnitte = [b for b, takte in st.abschnitte if b > 0 and takte >= 4]
+    kino = filmorchester.Kino(schnitte=schnitte, tief=tief, rufe=rufe, schwellen=schwellen)
+    mix = filmorchester.filmmusik(st.sc, sf2, {**LEVELS, **extra}, SENDS, kino, st.grid, 5.0, rt60, 1.25)
+    master = filmorchester.kino_master(mix, lufs_ziel, 0.3, 3.5, tiefen=tiefen, hoehen=hoehen, druck=0.3)
     out_dir.mkdir(parents=True, exist_ok=True)
     dsp.write_ogg(master, SR, out_dir / f"{st.key}.ogg", quality=quality)
     if wav is not None:

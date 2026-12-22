@@ -25,17 +25,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
-
-import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dsp  # noqa: E402
-import music  # noqa: E402
-import raumklang  # noqa: E402
 import world_music as wm  # noqa: E402
 from music import n  # noqa: E402
 from world_music import Stueck, ab, chord  # noqa: E402
@@ -680,23 +675,37 @@ LEVELS.update({
 })
 SENDS = dict(wm.SENDS)
 SENDS.update({"ost": 0.22, "trumpets": 0.3, "drums": 0.2, "choirpad": 0.45, "lowbrass": 0.25, "bells": 0.5, "pizz": 0.25})
-STEM_EQ = dict(wm.STEM_EQ)
-STEM_EQ.update({"lowbrass": [("highpass", 40, 0.707, 0)], "drums": [("highpass", 40, 0.707, 0)]})
-# je Stück: Lautheit, Nachhall, Höhen, Tiefen
-MISCHUNG = {"victory": (-18.5, 2.4, -1.5, 0.0)}
-for _k in STUECKE:
-    # Drachen und Ungeheuer mit viel Trommeln und tiefem Blech: unten etwas zurück (sonst grollt es wie ein Motor)
-    MISCHUNG.setdefault(_k, (-19.0, 1.9, -1.5, -2.5 if "dragon" in _k or "beast" in _k else -1.0))
+# seit 1.0 Beta 17: Pegel für das Filmorchester – die großen Trommeln, die Hörner und das tiefe Blech vorn
+FILM = {**LEVELS, "ost": -11.5, "lowstr": -12.5, "horns": -7.0, "trumpets": -10.0, "trombones": -9.5, "trombone": -8.0, "lowbrass": -9.0,
+        "tuba": -11.5, "choir": -9.5, "choirmel": -9.5, "bass": -11.0, "timpani": -10.0, "taiko": -7.0, "drums": -9.5, "trem": -13.0,
+        "violins": -8.0, "strings": -10.5}
+# je Thema: tiefer Schlag, dunkler Ruf, Anschwellen, Puls (dB; None: ohne) – der Totentanz im Dreivierteltakt braucht keinen Puls
+ZUTATEN = {"dragon": (-10.5, -9.5, -13.0, -15.0), "magic": (-12.5, -13.0, -13.5, None), "beast": (-10.0, -8.5, -13.0, -15.5),
+           "dark": (-10.5, -10.0, -12.5, -16.0), "warrior": (-11.0, -11.5, -13.0, -16.5)}
 
 
 def render(st: Stueck, sf2: Path, out_dir: Path, quality: float = 4.0, wav: Path | None = None) -> dict:
-    lufs_ziel, rt60, hoehen, tiefen = MISCHUNG[st.key]
-    stems = music.render_stems(st.sc, sf2, SR, tail_seconds=3.0)
-    total = int(st.sc.seconds(st.sc.length_beats) * SR) + int(2.5 * SR)
-    # seit 1.0 Beta 17 im Raum gemischt (raumklang.py): die Schlacht tobt ringsum
-    spuren = {t.name: (t.program, t.bank, t.drums) for t in st.sc.tracks.values()}
-    mix = raumklang.mischen(stems, spuren, LEVELS, SENDS, total, rt60, STEM_EQ, hall=0.95)
-    master = raumklang.master(mix, lufs_ziel, hoehen + 0.5, tiefen, fade_in=0.05, fade_out=1.5)
+    """Seit 1.0 Beta 17 spielt das Filmorchester (filmorchester.py); die Schlacht tobt ringsum (raumklang.py)."""
+    import filmorchester
+    if st.key == "victory":
+        kino = filmorchester.Kino(schnitte=[8.0], tief=-12.0, schwellen=-14.0)
+        mix = filmorchester.filmmusik(st.sc, sf2, {**FILM, "horns": -7.5, "trumpets": -9.0}, SENDS, kino, st.grid, 3.5, 2.6, 1.2)
+        master = filmorchester.kino_master(mix, -16.5, 0.02, 2.5, tiefen=1.0, hoehen=1.5, druck=0.35)
+    else:
+        thema, stufe = st.key.split("_")[1], int(st.key[-1])
+        tief, rufe, schwellen, puls = ZUTATEN[thema]
+        lauter = 1.0 if stufe == 2 else 0.0
+        schnitte = [b for b, _ in st.abschnitte if b > 0]
+        if stufe == 2:
+            schnitte = [0.0, *schnitte]     # die zweite Stufe schlägt ein, wenn der Boss die Hälfte seines Lebens verliert
+        ende = float(st.sc.length_beats)
+        dazwischen = [b for a, takte in st.abschnitte if takte >= 4 and a > 0
+                      for b in (a + k * st.meter for k in range(2, takte, 4 if st.meter == 3 else 2))]
+        kino = filmorchester.Kino(schnitte=schnitte, dazwischen=dazwischen, tief=tief + lauter * 0.5, rufe=rufe + lauter, schwellen=schwellen,
+                                  puls=None if puls is None else (next(b for b, _ in st.abschnitte if b > 0), ende),
+                                  pulspegel=(puls or -15.0) + lauter)
+        mix = filmorchester.filmmusik(st.sc, sf2, FILM, SENDS, kino, st.grid, 2.5, 2.2, 1.05)
+        master = filmorchester.kino_master(mix, -15.5 if stufe == 1 else -15.0, 0.02, 1.5, tiefen=1.0, hoehen=1.5)
     out_dir.mkdir(parents=True, exist_ok=True)
     dsp.write_ogg(master, SR, out_dir / f"{st.key}.ogg", quality=quality)
     if wav is not None:
