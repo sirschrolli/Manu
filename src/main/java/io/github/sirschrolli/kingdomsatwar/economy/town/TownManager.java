@@ -408,14 +408,93 @@ public final class TownManager {
         }
     }
 
+    /** So weit um seine Stelle im Bauplan wird ein umgestelltes Bett gesucht (Blöcke). */
+    private static final int MOVED_BED = 7;
+
+    /** Steht hier das Kopfende eines Betts? */
+    private static boolean bedStands(ServerLevel level, BlockPos pos) {
+        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof net.minecraft.world.level.block.BedBlock && state.getValue(net.minecraft.world.level.block.BedBlock.PART)
+                == net.minecraft.world.level.block.state.properties.BedPart.HEAD;
+    }
+
+    /**
+     * Die Betten eines Gebäudes, die wirklich stehen (seit 1.0 Beta 18): die aus dem Bauplan – und für jedes, das dort fehlt, ein anderes
+     * in seiner Nähe im selben Haus (der Spieler hat umgeräumt). Mehr als im Plan werden es nie; was nicht geladen ist, gilt als da.
+     */
+    static List<BlockPos> standingBeds(ServerLevel level, Town.Building building) {
+        List<BlockPos> planned = new ArrayList<>();
+        for (BlockPos local : building.bedsLocal()) {
+            planned.add(building.world(local));
+        }
+        List<BlockPos> beds = new ArrayList<>();
+        List<BlockPos> missing = new ArrayList<>();
+        for (BlockPos bed : planned) {
+            (!level.isLoaded(bed) || bedStands(level, bed) ? beds : missing).add(bed);
+        }
+        if (missing.isEmpty()) {
+            return beds;
+        }
+        BoundingBox house = building.bounds();
+        for (BlockPos gone : missing) {
+            for (BlockPos p : BlockPos.withinBoxByManhattanDistance(gone, MOVED_BED, 4, MOVED_BED)) {
+                if (house.isInside(p) && level.isLoaded(p) && bedStands(level, p) && !planned.contains(p) && !beds.contains(p)) {
+                    beds.add(p.immutable());
+                    break;
+                }
+            }
+        }
+        return beds;
+    }
+
+    /** Alle Betten der Siedlung, die wirklich stehen (ohne die Gästebetten der Herberge). */
+    private static List<BlockPos> standingBeds(ServerLevel level, Town town) {
+        List<BlockPos> beds = new ArrayList<>();
+        for (Town.Building b : town.buildings()) {
+            if (b.type() != BuildingType.INN) {
+                beds.addAll(standingBeds(level, b));
+            }
+        }
+        return beds;
+    }
+
+    /**
+     * Alle paar Sekunden: Stehen die Betten noch? Hat jemand eines weggenommen, umgestellt oder zurückgebracht – oder ist eines frei,
+     * während einer keins hat –, werden die Schlafplätze neu verteilt.
+     */
+    static void checkBeds(ServerLevel level, Town town) {
+        List<BlockPos> beds = standingBeds(level, town);
+        boolean changed = !beds.equals(town.beds());
+        if (!changed) {
+            town.setStandingBeds(beds);
+            boolean free = TownLife.homeless(town) > 0 && beds.stream().anyMatch(b -> !town.bedTaken(b));
+            for (Town.Resident r : town.residents()) {
+                changed |= r.bed().isEmpty() ? free : level.isLoaded(r.bed().get()) && !bedStands(level, r.bed().get());
+            }
+        }
+        if (changed) {
+            assignHomes(level, town);
+            Towns.of(level.getServer()).save(level.getServer());
+        }
+    }
+
     /**
      * Werkstätten und Betten verteilen (und den Bürgern mitteilen). Seit 1.0 Beta 18 mit Verstand: Wer in einer Werkstatt mit eigenem Bett
      * arbeitet (Schmied, Wirt, Holzfäller …), wohnt dort; alle anderen bekommen das freie Bett, das ihrer Arbeit am nächsten steht, und
      * die Betten einer Werkstatt bleiben nach Möglichkeit für deren Leute. Wer schon wohnt, zieht nur um, wenn in seiner eigenen
-     * Werkstatt ein Bett frei ist.
+     * Werkstatt ein Bett frei ist – oder wenn sein Bett nicht mehr steht.
      */
     public static void assignHomes(ServerLevel level, Town town) {
+        town.setStandingBeds(level.dimension().equals(town.dimension()) ? standingBeds(level, town) : null);
         for (Town.Resident r : town.residents()) {
+            if (r.work().isPresent() && town.building(r.work().get()) == null) {
+                r = r.withWork(null);   // die Werkstatt gibt es nicht mehr
+                town.updateResident(r);
+            }
+            if (r.bed().isPresent() && level.isLoaded(r.bed().get()) && !bedStands(level, r.bed().get())) {
+                r = r.withBed(null);
+                town.updateResident(r);
+            }
             if (r.work().isEmpty() && r.profession().workplace() != null) {
                 Town.Building work = freeWorkplace(town, r.profession());
                 if (work != null) {
@@ -429,8 +508,7 @@ public final class TownManager {
             if (b.type() == BuildingType.INN) {
                 continue;
             }
-            for (BlockPos local : b.bedsLocal()) {
-                BlockPos bed = b.world(local);
+            for (BlockPos bed : standingBeds(level, b)) {
                 if (b.type().jobs() > 0) {
                     shop.put(bed, b.origin());
                 }
@@ -819,8 +897,7 @@ public final class TownManager {
             return;
         }
         touchUp(level, project);
-        town.addBuilding(new Town.Building(project.type, project.origin, project.rotation, project.design,
-                java.util.Optional.ofNullable(project.custom)));
+        town.addBuilding(project.building());
         assignHomes(level, town);
         Towns.of(level.getServer()).save(level.getServer());
         BlockPos door = Blueprint.world(project.origin, project.rotation, project.entranceLocal());
@@ -934,7 +1011,7 @@ public final class TownManager {
     /** Baut einen Entwurf sofort. */
     public static void buildInstantly(ServerLevel level, Town town, BuildingType type, int design, BlockPos origin, Rotation rotation) {
         type.blueprint(design).placeAll(level, origin, rotation);
-        town.addBuilding(new Town.Building(type, origin, rotation, design));
+        town.addBuilding(new Town.Building(type, origin, rotation, design).withPrint(Upkeep.print(type, design)));
         assignHomes(level, town);
         Towns.of(level.getServer()).save(level.getServer());
     }

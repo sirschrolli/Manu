@@ -99,9 +99,46 @@ public final class Upkeep {
         return missing(step.state(), level.getBlockState(step.pos()));
     }
 
-    /** Steht hier noch ein Block des Gebäudes (den der Baumeister abreißt)? */
-    public static boolean standing(ServerLevel level, Blueprint.Step step) {
-        return !step.state().isAir() && level.getBlockState(step.pos()).getBlock() == step.state().getBlock();
+    /**
+     * Steht hier noch etwas vom Gebäude (das der Baumeister abreißt)? Bei einem fertigen Haus alles, was an der Stelle eines Blocks aus
+     * dem Bauplan steht – auch, was der Spieler dort ausgetauscht hat; bei einem abgebrochenen Neubau ({@code strict}) nur, was der
+     * Baumeister selbst gesetzt hat (der Hügel, den er noch nicht abgetragen hatte, bleibt).
+     */
+    public static boolean standing(ServerLevel level, Blueprint.Step step, boolean strict) {
+        if (step.state().isAir()) {
+            return false;
+        }
+        BlockState now = level.getBlockState(step.pos());
+        return now.getBlock() == step.state().getBlock() || !strict && !empty(now) && now.getDestroySpeed(level, step.pos()) >= 0.0f;
+    }
+
+    /** Die Fingerabdrücke der Baupläne (für jede Welt dieselben). */
+    private static final Map<BuildingType, int[]> PRINTS = new java.util.EnumMap<>(BuildingType.class);
+
+    /**
+     * Der Fingerabdruck eines Entwurfs: welcher Block an welcher Stelle. Er steht beim fertigen Gebäude; so merkt eine spätere Version,
+     * dass das Haus nach einem anderen Plan gebaut wurde als dem, den es dort heute gibt (nie 0).
+     */
+    static int print(BuildingType type, int design) {
+        if (type.custom()) {
+            return 0;
+        }
+        synchronized (PRINTS) {
+            int[] prints = PRINTS.computeIfAbsent(type, t -> new int[t.designs()]);
+            int d = Math.floorMod(design, prints.length);
+            if (prints[d] == 0) {
+                int hash = 17;
+                for (Blueprint.Entry e : type.blueprint(d).blocks()) {
+                    // (Pflanzen und Luft zählen nicht: Sie sagen nichts darüber, ob das Haus noch dasselbe ist)
+                    if (!e.state().isAir() && !(e.state().getBlock() instanceof VegetationBlock)) {
+                        hash += (e.pos().getX() * 31 + e.pos().getY()) * 31 * 31 + e.pos().getZ()
+                                ^ net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.state().getBlock()).toString().hashCode();
+                    }
+                }
+                prints[d] = hash == 0 ? 1 : hash;
+            }
+            return prints[d];
+        }
     }
 
     /** Ist der Plan zu groß, um ihn nachzuzählen, auszubessern oder abzureißen? */
@@ -133,20 +170,39 @@ public final class Upkeep {
             return old != null ? old : State.UNKNOWN;
         }
         int missing = 0;
+        int other = 0;
         int total = 0;
         for (Blueprint.Entry e : building.plan().blocks()) {
             if (e.state().isAir() || e.state().getBlock() instanceof VegetationBlock) {
                 continue;
             }
             total++;
-            if (missing(e.state(), level.getBlockState(building.world(e.pos())))) {
+            BlockState there = level.getBlockState(building.world(e.pos()));
+            if (missing(e.state(), there)) {
                 missing++;
+            } else if (there.getBlock() != e.state().getBlock()) {
+                other++;
+            }
+        }
+        // Steht das Haus nach dem heutigen Plan da? Bei Gebäuden aus älteren Versionen (ohne Fingerabdruck) sieht man es ihm an: Stehen
+        // an vielen Stellen andere Blöcke, sah der Entwurf damals anders aus (oder jemand hat umgebaut) – dann fehlt ihm nichts, und
+        // niemand flickt den neuen Entwurf in das alte Haus. Stimmt fast alles, wird der Fingerabdruck nachgetragen.
+        if (building.custom().isEmpty()) {
+            int print = print(building.type(), building.design());
+            if (building.print() != print && (building.print() != 0 || other * 100 >= total * OTHER_PLAN)) {
+                missing = 0;
+            } else if (building.print() == 0 && missing * 100 < total * 2 && other * 100 < total * 3) {
+                town.replaceBuilding(building, building.withPrint(print));
+                Towns.of(level.getServer()).save(level.getServer());
             }
         }
         State state = new State(missing, total, now);
         STATES.put(key, state);
         return state;
     }
+
+    /** Stehen an so vielen Stellen (Prozent) andere Blöcke, wurde nach einem anderen Plan gebaut. */
+    private static final int OTHER_PLAN = 8;
 
     /** Beim nächsten Mal neu zählen. */
     static void forget(Town town, BlockPos origin) {
@@ -305,11 +361,21 @@ public final class Upkeep {
         if (loud) {
             level.levelEvent(2001, pos, Block.getId(now));
         }
+        boolean own = now.getBlock() == step.state().getBlock();
+        if (!own) {
+            // hier hat der Spieler etwas anderes hingesetzt: Das gehört ihm und kommt im Ganzen ins Lager
+            for (ItemStack drop : Block.getDrops(now, level, pos, level.getBlockEntity(pos))) {
+                ItemStack rest = TownStorage.storeElsewhere(level, town, drop, pos);
+                if (!rest.isEmpty()) {
+                    Block.popResource(level, pos, rest);
+                }
+            }
+        }
         // (ohne dass die Nachbarn es merken: Sonst fielen Türen, Laternen und Fackeln als Gegenstände herunter, bevor er sie abbaut)
         boolean below = pos.getY() < project.origin.getY();
         level.setBlock(pos, below ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(),
                 Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        if (!project.type.costsMaterials()) {
+        if (!own || !project.type.costsMaterials()) {
             return null;
         }
         Item precious = project.custom == null ? null : BuildRules.precious(step.state(), true);

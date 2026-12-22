@@ -8,11 +8,9 @@ import io.github.sirschrolli.kingdomsatwar.war.Reign;
 import io.github.sirschrolli.kingdomsatwar.war.ReignState.Rule;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -92,6 +90,7 @@ public final class TownLife {
             }
             if (now % 100 == 0) {
                 Upkeep.check(level, town);
+                TownManager.checkBeds(level, town);
                 settlers(level, town);
             }
         }
@@ -193,33 +192,22 @@ public final class TownLife {
         return (users + 3) / 4;
     }
 
-    /** Der Schmied macht das Werkzeug für heute (aus rohem Eisen oder Barren im Lager, nie aus Stahl); {@code false}: zu wenig Eisen. */
-    public static boolean makeTools(ServerLevel level, Town town) {
-        int need = toolIron(town);
-        if (need > 0) {
-            int raw = TownStorage.count(level, town, net.minecraft.world.item.Items.RAW_IRON);
-            if (raw + TownStorage.count(level, town, net.minecraft.world.item.Items.IRON_INGOT) < need) {
-                return false;
-            }
-            int fromRaw = Math.min(raw, need);
-            if (fromRaw > 0) {
-                TownStorage.takeItem(level, town, net.minecraft.world.item.Items.RAW_IRON, fromRaw);
-            }
-            if (need > fromRaw) {
-                TownStorage.takeItem(level, town, net.minecraft.world.item.Items.IRON_INGOT, need - fromRaw);
-            }
-        }
+    /** Der Schmied hat das Werkzeug für heute fertig (aus rohem Eisen oder Barren, die er sich im Lager geholt hat). */
+    public static void toolsMade(ServerLevel level, Town town) {
         town.life().toolsDay = day(level);
         Towns.of(level.getServer()).save(level.getServer());
-        return true;
     }
 
     /** Wie schnell den Leuten eines Berufs die Arbeit von der Hand geht (1: wie immer). */
     public static float pace(ServerLevel level, Town town, Profession profession) {
-        float pace = usesTools(profession) && tooled(level, town) ? TOOLS : 1.0f;
+        return (usesTools(profession) && tooled(level, town) ? TOOLS : 1.0f) * spirit(level, town);
+    }
+
+    /** Was die Stimmung mit der Arbeit macht: In einer fröhlichen Siedlung geht sie leichter von der Hand, in einer verdrossenen schwerer. */
+    public static float spirit(ServerLevel level, Town town) {
         Rule rule = Reign.ruleIfPresent(level.getServer(), town.id());
         int mood = rule == null ? Reign.START_MOOD : rule.mood();
-        return pace * (mood >= MERRY ? 1.1f : mood < Reign.UNREST ? 0.8f : mood < GLUM ? 0.9f : 1.0f);
+        return mood >= MERRY ? 1.1f : mood < Reign.UNREST ? 0.8f : mood < GLUM ? 0.9f : 1.0f;
     }
 
     /** Kocht in der Siedlung ein Wirt für alle? */
@@ -269,7 +257,7 @@ public final class TownLife {
     }
 
     /** Beim nächsten Mal neu rechnen (eine Baustelle kam dazu, wurde vorgezogen oder abgebrochen). */
-    static void forgetNeeds(Town town) {
+    public static void forgetNeeds(Town town) {
         NEEDS.remove(town.id());
     }
 
@@ -294,13 +282,15 @@ public final class TownLife {
     }
 
     /**
-     * Ein Bürger wurde angegriffen: Die anderen laufen heim, die Garnison greift ein, und die Herren erfahren, wo es brennt. (Den eigenen
-     * Herrn, seine Mitregenten und einen Aufstand geht das nichts an.)
+     * Ein Bürger wurde angegriffen: Die anderen laufen heim, die Garnison greift ein, und die Herren erfahren, wo es brennt. (Herr und
+     * Mitregenten, ihre Soldaten und Tiere, ein Aufstand und die Ziege, die nur ihren Rammbock übt, sind kein Grund für Alarm.)
      */
     public static void raiseAlarm(ServerLevel level, CitizenEntity citizen, @Nullable LivingEntity attacker) {
         Town town = citizen.town();
         if (town == null || attacker == null || !town.dimension().equals(level.dimension()) || citizen.rebelState() != 0
-                || attacker instanceof ServerPlayer player && town.mayManage(player.getUUID()) || attacker instanceof CitizenEntity) {
+                || attacker instanceof CitizenEntity || Reign.byRulers(citizen, attacker)
+                || !(attacker instanceof net.minecraft.world.entity.monster.Enemy || attacker instanceof net.minecraft.world.entity.player.Player
+                        || attacker instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() != null)) {
             return;
         }
         long now = level.getGameTime();
@@ -456,16 +446,5 @@ public final class TownLife {
         ALARMS.remove(town.id());
         WARNED.remove(town.id());
         NEEDS.remove(town.id());
-    }
-
-    /** Die Betten einer Siedlung, die wirklich noch stehen (nur geladene; fehlt eines, schläft sein Besitzer am Banner). */
-    public static Set<BlockPos> standingBeds(ServerLevel level, Town town) {
-        Set<BlockPos> beds = new HashSet<>();
-        for (BlockPos bed : town.beds()) {
-            if (!level.isLoaded(bed) || level.getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.BedBlock) {
-                beds.add(bed);
-            }
-        }
-        return beds;
     }
 }

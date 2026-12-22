@@ -29,7 +29,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
@@ -37,7 +36,6 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,6 +65,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
      * nichts) – schwebt über seinem Kopf, darunter „Fehlt: …“.
      */
     private static final EntityDataAccessor<ItemStack> DATA_LACKING = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** Seit 1.0 Beta 18: was ihm fehlt ({@link Idle#icon}) – für das Bild über seinem Kopf. */
+    private static final EntityDataAccessor<Byte> DATA_WOE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
     /** So lange bleibt das Bild über dem Kopf stehen, wenn er nicht mehr nachfragt (er fragt alle fünf Sekunden). */
     private static final int LACKING_TICKS = 160;
     private int lackingTicks;
@@ -96,8 +96,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     private final int[] stock = new int[Material.values().length];
     /** Der Tag (seit Weltbeginn), an dem der Bürger zuletzt abends ins Lager gebracht hat. */
     private long deliveredDay = -1;
-    /** Der Tag (seit Weltbeginn), an dem der Bürger zuletzt gegessen hat ({@code -1}: neu, kommt satt an). */
-    /** Tag der letzten Mahlzeit ({@link Long#MIN_VALUE}: noch nie – dann kommt er satt an). */
+    /** Tag (seit Weltbeginn) der letzten Mahlzeit ({@link Long#MIN_VALUE}: noch nie – dann kommt er satt an). */
     private long fedDay = Long.MIN_VALUE;
     private @Nullable UUID townId;
     private @Nullable BlockPos bed;
@@ -154,12 +153,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
                 return CitizenEntity.this.rebelState() == 0 && super.canUse();
             }
         });
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Monster.class, 10.0f, 1.0, 1.3) {
-            @Override
-            public boolean canUse() {
-                return CitizenEntity.this.rebelState() == 0 && super.canUse();
-            }
-        });
+        this.goalSelector.addGoal(1, new CitizenGoals.Flee(this));
         this.goalSelector.addGoal(2, new CitizenGoals.Sleep(this));
         // seit 1.0 Beta 18: bei Alarm heim in Sicherheit
         this.goalSelector.addGoal(2, new CitizenGoals.Hide(this));
@@ -191,6 +185,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         builder.define(DATA_HUNGRY, false);
         builder.define(DATA_REBEL, (byte) 0);
         builder.define(DATA_LACKING, ItemStack.EMPTY);
+        builder.define(DATA_WOE, (byte) 0);
     }
 
     @Override
@@ -441,6 +436,21 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         }
     }
 
+    /**
+     * Wer verletzt ist, kommt wieder zu Kräften (seit 1.0 Beta 18 – vorher blieb ein Bürger, den ein Zombie erwischt hatte, für immer
+     * angeschlagen und starb beim nächsten): im Bett schnell, sonst langsam, solange er satt ist und keine Gefahr droht. Alle fünf Sekunden.
+     */
+    private void recover() {
+        if (this.getHealth() >= this.getMaxHealth() || this.rebelState() != 0) {
+            return;
+        }
+        if (this.isSleeping()) {
+            this.heal(1.0f);
+        } else if (!this.isHungry() && this.tickCount - this.getLastHurtByMobTimestamp() > 200) {
+            this.heal(0.25f);
+        }
+    }
+
     /** Für Tests: so tun, als hätte der Bürger am Tag {@code day} zuletzt gegessen. */
     public void setFedDay(long day) {
         this.fedDay = day;
@@ -480,7 +490,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             return Idle.HUNGRY;
         }
         if (!CitizenGoals.workHours(this)) {
-            return Idle.OFF;
+            return this.bed == null && CitizenGoals.bedtime(this) ? Idle.NO_BED : Idle.OFF;
         }
         if (this.work == null && this.getProfession().workplace() != null) {
             return Idle.NO_WORKPLACE;
@@ -489,6 +499,16 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             return Idle.NO_PROJECT;
         }
         return this.idle;
+    }
+
+    /** Was ihm fehlt – für das Bild über seinem Kopf (auch der hungrige Bauer, der trotzdem erntet, zeigt seinen Hunger). */
+    public Idle woe() {
+        return Idle.values()[Mth.clamp(this.entityData.get(DATA_WOE), 0, Idle.values().length - 1)];
+    }
+
+    private void updateWoe() {
+        Idle woe = this.isSleeping() || this.rebelState() != 0 ? Idle.NONE : this.isHungry() ? Idle.HUNGRY : this.idle();
+        this.entityData.set(DATA_WOE, (byte) (woe.icon().isEmpty() ? 0 : woe.ordinal()));
     }
 
     /** Ist er an seinem Arbeitsplatz (Händler, Wirt und Kartograf stehen hinter der Theke, ohne Werkzeug in der Hand)? */
@@ -622,8 +642,10 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.level() instanceof ServerLevel mealLevel && (this.tickCount + this.getId()) % 100 == 0) {
+        // (wer gerade stirbt, isst nicht mehr und trägt sich vor allem nicht wieder ein – sonst bliebe er für immer in den Büchern)
+        if (this.level() instanceof ServerLevel mealLevel && (this.tickCount + this.getId()) % 100 == 0 && this.isAlive()) {
             this.mealTick(mealLevel);
+            this.recover();
             Town town = this.town();
             if (town != null) {
                 TownManager.settleIn(mealLevel, town, this, this.saved);
@@ -636,6 +658,9 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             // fragt der Baumeister nicht mehr nach dem fehlenden Baustoff (anderer Auftrag, Baustelle fort), verschwindet das Bild
             if (this.lackingTicks > 0 && --this.lackingTicks == 0) {
                 this.clearLacking();
+            }
+            if ((this.tickCount + this.getId()) % 40 == 0) {
+                this.updateWoe();
             }
             // seit 1.0 Beta 13: nicht an Kanten hängen bleiben
             this.unstuck.tick(this, this.onJob);

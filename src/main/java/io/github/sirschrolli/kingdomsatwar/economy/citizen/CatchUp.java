@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Blueprint;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Material;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownFood;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownLife;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage;
@@ -45,7 +46,8 @@ import org.jspecify.annotations.Nullable;
  * <li>der Baumeister baut an der ältesten Baustelle weiter – Schritt für Schritt nach dem Plan, mit den Baustoffen, die er bei
  * sich hat, und denen aus dem Lager (fehlt etwas, wartet die Baustelle darauf wie sonst auch); Großbaustellen wachsen nur,
  * solange jemand da ist;</li>
- * <li>Bauer, Holzfäller und Bergmann legen ihre Ausbeute in die Truhe ihrer Werkstatt (ist die voll, ins Lager).</li>
+ * <li>Bauer, Holzfäller und Bergmann legen ihre Ausbeute in die Truhe ihrer Werkstatt (ist die voll, ins Lager) – seit 1.0 Beta 18
+ * gleich ins Lager, was dort dringend fehlt (Baustoffe der Baustelle, Essen); der Schmied schmilzt Erz.</li>
  * </ul>
  * Gezählt wird nur die Arbeitszeit (der Baumeister bis zum Abend, die anderen bis zum Nachmittag), höchstens zwei Arbeitstage,
  * und etwas langsamer als vor Ort. Solange das Spiel aus ist, vergeht keine Zeit (wie in Minecraft) – dafür wird nichts
@@ -203,22 +205,39 @@ public final class CatchUp {
                 present.add(citizen);
             }
         }
-        List<CitizenEntity> builders = present.stream().filter(c -> c.getProfession() == Profession.BUILDER).toList();
-        int built = builders.isEmpty() ? 0 : build(level, town, builders,
-                Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.BUILDER_UNTIL) * BUILD_RATE * builders.size()));
-        long gather = workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.WORK_UNTIL);
+        // seit 1.0 Beta 18 wie vor Ort: Wer hungert, hat nichts geschafft (nur der Bauer), mit guter Laune geht es schneller; und erst kommt,
+        // was gesammelt wurde – was die Baustelle braucht, gleich ins Lager –, dann baut der Baumeister damit weiter
+        float spirit = TownLife.spirit(level, town);
+        long gather = Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.WORK_UNTIL) * spirit);
         int harvest = 0;
         int wood = 0;
         int ore = 0;
         for (CitizenEntity citizen : present) {
+            if (citizen.getProfession() == Profession.FARMER) {
+                harvest += farm(level, town, citizen, gather);
+            }
+        }
+        for (CitizenEntity citizen : present) {
+            if (citizen.isHungry()) {
+                continue;
+            }
             switch (citizen.getProfession()) {
-                case FARMER -> harvest += farm(level, town, citizen, gather);
                 case LUMBERJACK -> wood += fell(level, town, citizen, gather);
                 case MINER -> ore += mine(level, town, citizen, gather);
                 default -> {
                 }
             }
         }
+        TownLife.forgetNeeds(town);
+        for (CitizenEntity citizen : present) {
+            if (citizen.getProfession() == Profession.SMITH && citizen.getWork() != null && !citizen.isHungry()) {
+                smelt(level, town, gather);
+            }
+        }
+        List<CitizenEntity> builders = present.stream().filter(c -> c.getProfession() == Profession.BUILDER && !c.isHungry()).toList();
+        int built = builders.isEmpty() ? 0 : build(level, town, builders,
+                Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.BUILDER_UNTIL) * spirit * BUILD_RATE * builders.size()));
+        TownLife.forgetNeeds(town);
         Result result = new Result(built, harvest, wood, ore);
         if (result.any()) {
             runs++;
@@ -378,7 +397,29 @@ public final class CatchUp {
                 }
             }
         }
-        return deliver(level, town, field, yield);
+        // reicht das Essen im Lager keinen Tag, bringt er die Ernte gleich hin
+        boolean hungry = TownFood.pantry(level, town) < TownLife.meal(town) * TownLife.eaters(level, town);
+        return deliver(level, town, field, yield, stack -> hungry && TownFood.nutrition(stack) > 0);
+    }
+
+    /** Der Schmied schmilzt Erz aus dem Lager (halb so schnell wie vor Ort) – außer Eisen und Kupfer, solange die Baustelle Metall braucht. */
+    static int smelt(ServerLevel level, Town town, long ticks) {
+        int left = (int) (ticks / (2L * Jobs.ShopJob.SMELT));
+        int done = 0;
+        for (Item[] melt : Jobs.ShopJob.MELTS) {
+            int n = !Jobs.ShopJob.spare(level, town, melt[0]) ? 0 : Math.min(left, TownStorage.count(level, town, melt[0]));
+            if (n <= 0) {
+                continue;
+            }
+            int fuel = TownStorage.takeItem(level, town, Items.COAL, (n + Jobs.ShopJob.PER_COAL - 1) / Jobs.ShopJob.PER_COAL).getCount();
+            ItemStack raw = TownStorage.takeItem(level, town, melt[0], Math.min(n, fuel * Jobs.ShopJob.PER_COAL));
+            if (!raw.isEmpty()) {
+                TownStorage.store(level, town, new ItemStack(melt[1], raw.getCount()), town.banner());
+                left -= raw.getCount();
+                done += raw.getCount();
+            }
+        }
+        return done;
     }
 
     /** Der Holzfäller fällt Bäume (Holz von der Art, die rund um seine Hütte wächst). */
@@ -397,7 +438,14 @@ public final class CatchUp {
         for (int i = 0; i < trees; i++) {
             yield.add(new ItemStack(log, 4 + random.nextInt(3)));
         }
-        return deliver(level, town, hut, yield);
+        int[] needs = TownLife.needs(level, town);
+        return deliver(level, town, hut, yield, stack -> needed(needs, stack));
+    }
+
+    /** Fehlt der Baustelle, was in diesem Stapel steckt? Dann bringt er es gleich ins Lager. */
+    private static boolean needed(int[] needs, ItemStack stack) {
+        Material material = Material.of(stack);
+        return material != null && needs[material.ordinal()] > 0;
     }
 
     /** Der Bergmann hackt an der Erzwand. */
@@ -411,7 +459,7 @@ public final class CatchUp {
         for (long i = 0; i < ticks / MINE_TICKS; i++) {
             yield.add(Jobs.MinerJob.find(miner.getRandom(), needs));
         }
-        return deliver(level, town, mine, yield);
+        return deliver(level, town, mine, yield, stack -> needed(needs, stack));
     }
 
     private static Town.@Nullable Building workplace(Town town, CitizenEntity citizen) {
@@ -432,16 +480,24 @@ public final class CatchUp {
         return Items.OAK_LOG;
     }
 
-    /** In die Truhe der Werkstatt (ist die voll oder fehlt sie, ins Lager); gibt zurück, wie viele Gegenstände untergekommen sind. */
-    private static int deliver(ServerLevel level, Town town, Town.Building work, List<ItemStack> stacks) {
+    /**
+     * In die Truhe der Werkstatt (ist die voll oder fehlt sie, ins Lager; was dort dringend fehlt – {@code urgent} –, gleich dorthin);
+     * gibt zurück, wie viele Gegenstände untergekommen sind.
+     */
+    private static int deliver(ServerLevel level, Town town, Town.Building work, List<ItemStack> stacks,
+            java.util.function.Predicate<ItemStack> urgent) {
         BlockPos chestLocal = work.plan().chest();
         Container chest = chestLocal != null && level.getBlockEntity(work.world(chestLocal)) instanceof Container c ? c : null;
         BlockPos near = chestLocal != null ? work.world(chestLocal) : work.origin();
         int stored = 0;
         for (ItemStack stack : stacks) {
             int count = stack.getCount();
-            ItemStack rest = chest == null ? stack : TownStorage.insert(chest, stack);
-            if (!rest.isEmpty()) {
+            boolean first = urgent.test(stack);
+            ItemStack rest = first ? TownStorage.store(level, town, stack, near) : stack;
+            if (!rest.isEmpty() && chest != null) {
+                rest = TownStorage.insert(chest, rest);
+            }
+            if (!rest.isEmpty() && !first) {
                 rest = TownStorage.store(level, town, rest, near);
             }
             stored += count - rest.getCount();

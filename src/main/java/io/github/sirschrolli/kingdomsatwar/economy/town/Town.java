@@ -57,23 +57,31 @@ public final class Town {
 
     /**
      * Ein fertiges Gebäude (Entwurf, Ursprung und Drehung des Bauplans in der Welt); bei einem eigenen Bauplan (Dragon
-     * Architect) dessen Kennung.
+     * Architect) dessen Kennung. {@code print} (seit 1.0 Beta 18): der Fingerabdruck des Bauplans, nach dem es gebaut wurde ({@link
+     * Upkeep#print}; 0: unbekannt, aus einer älteren Version) – ändert eine spätere Version den Entwurf, hält niemand das alte Haus für
+     * beschädigt, und niemand „bessert“ es nach dem neuen Plan aus.
      */
-    public record Building(BuildingType type, BlockPos origin, Rotation rotation, int design, Optional<String> custom) {
+    public record Building(BuildingType type, BlockPos origin, Rotation rotation, int design, Optional<String> custom, int print) {
         public static final Codec<Building> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BuildingType.CODEC.fieldOf("type").forGetter(Building::type),
                 BlockPos.CODEC.fieldOf("origin").forGetter(Building::origin),
                 Rotation.CODEC.fieldOf("rotation").forGetter(Building::rotation),
                 Codec.INT.optionalFieldOf("design", 0).forGetter(Building::design),
-                Codec.STRING.optionalFieldOf("plan").forGetter(Building::custom)
+                Codec.STRING.optionalFieldOf("plan").forGetter(Building::custom),
+                Codec.INT.optionalFieldOf("print", 0).forGetter(Building::print)
         ).apply(i, Building::new));
 
         public Building(BuildingType type, BlockPos origin, Rotation rotation) {
-            this(type, origin, rotation, 0, Optional.empty());
+            this(type, origin, rotation, 0, Optional.empty(), 0);
         }
 
         public Building(BuildingType type, BlockPos origin, Rotation rotation, int design) {
-            this(type, origin, rotation, design, Optional.empty());
+            this(type, origin, rotation, design, Optional.empty(), 0);
+        }
+
+        /** Dasselbe Gebäude mit dem Fingerabdruck seines Bauplans. */
+        Building withPrint(int print) {
+            return new Building(this.type, this.origin, this.rotation, this.design, this.custom, print);
         }
 
         /** Der Bauplan dieses Gebäudes (sein Entwurf oder der eigene Plan). */
@@ -238,7 +246,9 @@ public final class Town {
 
         /** Das Gebäude, an dem gearbeitet wird (bei einem Neubau: das hier entsteht). */
         Building building() {
-            return new Building(this.type, this.origin, this.rotation, this.design, Optional.ofNullable(this.custom));
+            // (nur ein Neubau steht sicher nach dem heutigen Plan da – ein älteres Haus, dessen Abriss abgebrochen wurde, vielleicht nicht)
+            return new Building(this.type, this.origin, this.rotation, this.design, Optional.ofNullable(this.custom),
+                    this.custom != null || this.kind != Kind.BUILD ? 0 : Upkeep.print(this.type, this.design));
         }
 
         /** Der Bauplan dieser Baustelle (ihr Entwurf oder der eigene Plan). */
@@ -276,7 +286,7 @@ public final class Town {
             return switch (this.kind) {
                 case BUILD -> Blueprint.needsWork(level, step);
                 case REPAIR -> Upkeep.missing(level, step);
-                case DEMOLISH, CLEAR -> Upkeep.standing(level, step);
+                case DEMOLISH, CLEAR -> Upkeep.standing(level, step, this.kind == Kind.CLEAR);
             };
         }
 
@@ -750,8 +760,22 @@ public final class Town {
         }
     }
 
+    /**
+     * Seit 1.0 Beta 18: die Betten, die in den Häusern wirklich stehen – wer eines wegnimmt, nimmt jemandem den Schlafplatz (vorher zählte
+     * es weiter), wer es im Haus umstellt, nicht. Nicht gespeichert; {@code null}: noch nicht nachgesehen, dann gilt der Bauplan.
+     */
+    private @Nullable List<BlockPos> standingBeds;
+
+    void setStandingBeds(@Nullable List<BlockPos> beds) {
+        this.standingBeds = beds == null ? null : List.copyOf(beds);
+    }
+
     /** Alle Betten der Siedlung (in fertigen Gebäuden), in der Welt – ohne die Gästebetten der Herberge (seit 3.2.6). */
     public List<BlockPos> beds() {
+        return this.standingBeds != null ? this.standingBeds : this.plannedBeds();
+    }
+
+    private List<BlockPos> plannedBeds() {
         List<BlockPos> beds = new ArrayList<>();
         for (Building building : this.buildings) {
             if (building.type() == BuildingType.INN) {
@@ -839,8 +863,10 @@ public final class Town {
         return false;
     }
 
-    void addBuilding(Building building) {
+    /** Ein Gebäude gehört jetzt zur Siedlung (gebaut wird über {@link TownManager}; direkt nur für Tests). */
+    public void addBuilding(Building building) {
         this.buildings.add(building);
+        this.standingBeds = null;
     }
 
     /**
@@ -851,13 +877,15 @@ public final class Town {
         if (!this.buildings.remove(building)) {
             return;
         }
+        this.standingBeds = null;
         java.util.Set<BlockPos> beds = new java.util.HashSet<>();
         for (BlockPos bed : building.bedsLocal()) {
             beds.add(building.world(bed));
         }
+        BoundingBox house = building.bounds();
         for (Resident r : this.residents()) {
             Resident updated = r;
-            if (r.bed().isPresent() && beds.contains(r.bed().get())) {
+            if (r.bed().isPresent() && (beds.contains(r.bed().get()) || house.isInside(r.bed().get()))) {
                 updated = updated.withBed(null);
             }
             if (r.work().isPresent() && r.work().get().equals(building.origin())) {
@@ -866,6 +894,14 @@ public final class Town {
             if (updated != r) {
                 this.updateResident(updated);
             }
+        }
+    }
+
+    /** Dasselbe Gebäude, neu aufgeschrieben (mit dem Fingerabdruck seines Bauplans). */
+    void replaceBuilding(Building old, Building building) {
+        int i = this.buildings.indexOf(old);
+        if (i >= 0) {
+            this.buildings.set(i, building);
         }
     }
 
@@ -886,6 +922,7 @@ public final class Town {
         }
         this.projects.remove(project);
         this.projects.addFirst(project);
+        TownLife.forgetNeeds(this);
         return true;
     }
 
@@ -895,10 +932,12 @@ public final class Town {
 
     void addProject(Project project) {
         this.projects.add(project);
+        TownLife.forgetNeeds(this);
     }
 
     void removeProject(Project project) {
         this.projects.remove(project);
+        TownLife.forgetNeeds(this);
     }
 
     /** Überschneidet sich ein Bereich mit einem Gebäude, einer Baustelle oder dem Banner? */

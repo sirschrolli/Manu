@@ -338,6 +338,37 @@ final class CitizenGoals {
                 .map(BlockPos::containing).orElse(null);
     }
 
+    /** Ist er daheim unter Dach (ein paar Schritte vom eigenen Bett)? */
+    static boolean atHome(CitizenEntity citizen) {
+        BlockPos bed = citizen.getBed();
+        return bed != null && citizen.position().distanceToSqr(Vec3.atBottomCenterOf(bed)) < 5.0 * 5.0 && !citizen.level().canSeeSky(citizen.blockPosition());
+    }
+
+    /**
+     * Vor Monstern läuft er davon – aber nicht aus dem Haus (seit 1.0 Beta 18): Sah ein Schlafender durchs Fenster einen Zombie, stand er
+     * auf und lief hinaus in die Nacht. Wer im Bett liegt oder nachts und bei Alarm daheim ist, bleibt jetzt drinnen; erst wenn das Monster
+     * im Haus steht, sucht er das Weite.
+     */
+    static final class Flee extends net.minecraft.world.entity.ai.goal.AvoidEntityGoal<net.minecraft.world.entity.monster.Monster> {
+        private static final double IN_THE_HOUSE = 3.5;
+        private final CitizenEntity citizen;
+
+        Flee(CitizenEntity citizen) {
+            super(citizen, net.minecraft.world.entity.monster.Monster.class, 10.0f, 1.0, 1.3);
+            this.citizen = citizen;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.citizen.rebelState() != 0 || this.citizen.isSleeping() || !super.canUse()) {
+                return false;
+            }
+            boolean stay = atHome(this.citizen) && (bedtime(this.citizen) || this.citizen.level() instanceof net.minecraft.server.level.ServerLevel level
+                    && this.citizen.town() instanceof Town town && TownLife.alarm(level, town));
+            return !stay || this.toAvoid != null && this.toAvoid.distanceToSqr(this.citizen) < IN_THE_HOUSE * IN_THE_HOUSE;
+        }
+    }
+
     /**
      * Alarm (siehe {@link TownLife#alarm}): Alle lassen die Arbeit liegen und laufen heim an ihr Bett – wer keins hat, zum Banner. Dort
      * bleiben sie, bis die Luft rein ist. Der Bergmann bleibt unten in seiner Mine, dort ist er sicher.

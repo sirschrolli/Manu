@@ -1,10 +1,13 @@
 package io.github.sirschrolli.kingdomsatwar.economy.citizen;
 
 import java.util.Locale;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Warum ein Bürger gerade nicht arbeitet (seit 1.0 Beta 18). Das Stadtfenster (Reiter „Bewohner“) und ein Rechtsklick auf den Bürger
- * sagen es – und was hilft (Texte {@code citizen.kingdomsatwar.idle.<id>}).
+ * sagen es – und was hilft (Texte {@code citizen.kingdomsatwar.idle.<id>}). Was ihm wirklich fehlt, schwebt auch als Bild über seinem Kopf
+ * ({@link #icon}).
  */
 public enum Idle {
     /** Er arbeitet (oder es gibt keinen besonderen Grund). */
@@ -24,7 +27,9 @@ public enum Idle {
     /** Der Holzfäller findet keinen Baum. */
     NO_TREE,
     /** Truhe und Lager sind voll. */
-    FULL;
+    FULL,
+    /** Es ist Nacht, und er hat kein Bett. */
+    NO_BED;
 
     /** Steht er deshalb wartend herum (statt frei zu haben oder sich zu verstecken)? */
     public boolean waits() {
@@ -33,5 +38,17 @@ public enum Idle {
 
     public String key() {
         return "citizen.kingdomsatwar.idle." + this.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Das Bild über seinem Kopf (leer: keins – der Baumeister zeigt ohnehin den Baustoff, auf den er wartet). */
+    public ItemStack icon() {
+        return switch (this) {
+            case HUNGRY -> new ItemStack(Items.BREAD);
+            case NO_WORKPLACE -> new ItemStack(Items.CRAFTING_TABLE);
+            case NO_TREE -> new ItemStack(Items.OAK_SAPLING);
+            case FULL -> new ItemStack(Items.CHEST);
+            case NO_BED -> new ItemStack(Items.BED.red());
+            default -> ItemStack.EMPTY;
+        };
     }
 }

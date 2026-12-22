@@ -2242,8 +2242,10 @@ final class Jobs {
                 int x = hut.origin().getX() + (int) Math.round(Math.cos(angle) * r);
                 int z = hut.origin().getZ() + (int) Math.round(Math.sin(angle) * r);
                 BlockPos pos = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                // (nicht auf dem Platz am Banner und nicht unter einem Dach des Spielers)
                 if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.below()).is(BlockTags.DIRT) || insideBuilding(town, pos)
-                        || Math.abs(pos.getY() - hut.origin().getY()) > 8) {
+                        || Math.abs(pos.getY() - hut.origin().getY()) > 8 || town.hasBanner() && pos.distSqr(town.banner()) < 10 * 10
+                        || !level.canSeeSky(pos)) {
                     continue;
                 }
                 // Abstand zu anderen Setzlingen, Stämmen, Mauern und Zäunen
@@ -2545,56 +2547,252 @@ final class Jobs {
         /** So viele Ticks am Amboss braucht der Schmied, um ein Stück Erz zu schmelzen. */
         static final int SMELT = 160;
         /** So viele Stücke schmilzt er mit einer Kohle. */
-        private static final int PER_COAL = 8;
+        static final int PER_COAL = 8;
+        /** So viele Stücke Erz holt er auf einmal aus dem Lager. */
+        private static final int LOAD = 16;
+        /** So oft (Ticks) sieht er nach, ob es im Lager etwas für ihn zu tun gibt. */
+        private static final int LOOK_AGAIN = 200;
         private int work;
         /** Glut in der Esse: für so viele Stücke reicht die letzte Kohle noch. */
         private int glow;
+        /** Unterwegs ins Lager (seit 1.0 Beta 18): der Schmied mit Barren hin und mit Erz zurück, der Wirt morgens nach Zutaten. */
+        private boolean errand;
+        private @Nullable BlockPos store;
+        private int lookAgain;
+        /** Der Tag, an dem der Wirt zuletzt Zutaten geholt hat. */
+        private long cookedDay = Long.MIN_VALUE;
 
         ShopJob(CitizenEntity citizen) {
             super(citizen);
         }
 
-        /**
-         * Seit 1.0 Beta 18 hat die ganze Siedlung etwas vom Schmied: Morgens macht er aus Eisen im Lager gutes Werkzeug für alle, die
-         * welches brauchen ({@link TownLife#toolIron}; sie arbeiten dann den Tag über schneller). Danach schmilzt er das rohe Eisen,
-         * Kupfer und Gold, das der Bergmann ins Lager bringt, zu Barren – eine Kohle für acht Stück.
-         */
-        private void forge(Town town) {
+        @Override
+        void stop() {
+            super.stop();
+            this.errand = false;
+            this.store = null;
+        }
+
+        /** Kurz vor dem Feierabend: Dann bringt der Schmied nur noch weg, was er hat, und fängt nichts Neues an. */
+        private boolean late() {
+            return CitizenGoals.time(this.citizen) >= CitizenGoals.workUntil(this.citizen) - EVENING_BEFORE;
+        }
+
+        /** Gibt es einen Grund, ins Lager zu gehen? */
+        private boolean reason(Town town) {
+            long day = TownLife.day(this.level());
+            if (this.profession() == Profession.INNKEEPER) {
+                // der Wirt kocht für alle ({@link TownLife#cooks}): Morgens holt er die Zutaten
+                return this.cookedDay != day && !this.late() && TownFood.pantry(this.level(), town) > 0;
+            }
+            if (this.profession() != Profession.SMITH) {
+                return false;
+            }
+            if (this.late()) {
+                return this.carriesAnything();
+            }
+            // erst arbeitet er auf, was er bei sich hat – dann bringt er es weg und holt das Nächste
+            return !this.forgeable(town) && (this.carriesAnything() || this.wanted(town));
+        }
+
+        /** Unterwegs ins Lager? {@code true}, solange er dafür nicht an seinem Platz ist. */
+        private boolean errands(Town town) {
+            if (!this.errand) {
+                if (--this.lookAgain > 0) {
+                    return false;
+                }
+                this.lookAgain = LOOK_AGAIN;
+                if (!this.reason(town)) {
+                    return false;
+                }
+                this.store = TownStorage.nearest(this.level(), town, this.citizen.blockPosition());
+                if (this.store == null) {
+                    return false;
+                }
+                this.errand = true;
+            }
+            BlockPos store = this.store;
+            if (store == null) {
+                this.errand = false;
+                return false;
+            }
+            this.citizen.setWorking(false);
+            if (!this.walkTo(store, 2.4, 0.7)) {
+                return true;
+            }
+            this.lookAt(store);
+            if (this.profession() == Profession.SMITH) {
+                SimpleContainer carried = this.citizen.carried();
+                for (int i = 0; i < carried.getContainerSize(); i++) {
+                    if (!carried.getItem(i).isEmpty()) {
+                        carried.setItem(i, TownStorage.store(this.level(), town, carried.getItem(i), store));
+                    }
+                }
+                if (this.carriesAnything()) {
+                    // kein Platz für seine Barren: Er wartet damit – bis dahin kein neues Erz
+                    this.citizen.setIdle(Idle.FULL);
+                    this.lookAgain = 1200;
+                } else {
+                    this.citizen.setIdle(Idle.NONE);
+                    if (!this.late()) {
+                        this.load(town);
+                    }
+                }
+            } else {
+                this.cookedDay = TownLife.day(this.level());
+            }
+            openLid(this.level(), store);
+            this.citizen.swingArm();
+            this.errand = false;
+            this.store = null;
+            return true;
+        }
+
+        // ---- der Schmied (seit 1.0 Beta 18) ----
+
+        /** Was der Schmied schmilzt und was daraus wird, das Wichtigste zuerst. */
+        static final net.minecraft.world.item.Item[][] MELTS = {
+            {Items.RAW_IRON, Items.IRON_INGOT}, {Items.RAW_COPPER, Items.COPPER_INGOT}, {Items.RAW_GOLD, Items.GOLD_INGOT}
+        };
+
+        /** Wartet die Baustelle auf Metall? Dann nimmt der Schmied kein Eisen und kein Kupfer aus dem Lager. */
+        static boolean spare(ServerLevel level, Town town, net.minecraft.world.item.Item item) {
+            return Material.METAL.units(new ItemStack(item)) <= 0 || TownLife.needs(level, town)[Material.METAL.ordinal()] <= 0;
+        }
+
+        /** Liegt im Lager etwas für ihn: Eisen für das Werkzeug des Tages oder Erz und Kohle? */
+        private boolean wanted(Town town) {
             ServerLevel level = this.level();
-            if (!TownLife.tooled(level, town) && TownLife.makeTools(level, town)) {
-                level.playSound(null, this.citizen.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8f, 1.0f);
-                return;
+            int iron = TownLife.toolIron(town);
+            if (iron > 0 && !TownLife.tooled(level, town) && spare(level, town, Items.RAW_IRON) && TownStorage.count(level, town, Items.RAW_IRON)
+                    + TownStorage.count(level, town, Items.IRON_INGOT) >= iron) {
+                return true;
+            }
+            if (TownStorage.count(level, town, Items.COAL) + TownStorage.count(level, town, Items.CHARCOAL) <= 0) {
+                return false;
             }
             for (net.minecraft.world.item.Item[] melt : MELTS) {
-                if (TownStorage.count(level, town, melt[0]) <= 0) {
+                if (spare(level, town, melt[0]) && TownStorage.count(level, town, melt[0]) > 0) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Holt aus dem Lager: erst das Eisen für das Werkzeug des Tages, dann Erz und die Kohle dafür. */
+        private void load(Town town) {
+            ServerLevel level = this.level();
+            int iron = TownLife.tooled(level, town) || !spare(level, town, Items.RAW_IRON) ? 0 : TownLife.toolIron(town);
+            if (iron > 0 && TownStorage.count(level, town, Items.RAW_IRON) + TownStorage.count(level, town, Items.IRON_INGOT) >= iron) {
+                ItemStack raw = TownStorage.takeItem(level, town, Items.RAW_IRON, iron);
+                int left = iron - raw.getCount();
+                this.carry(raw);
+                if (left > 0) {
+                    this.carry(TownStorage.takeItem(level, town, Items.IRON_INGOT, left));
+                }
+            }
+            int room = LOAD;
+            int heat = this.glow; // für so viele Stücke reicht die Glut mit der Kohle, die er schon hat
+            for (net.minecraft.world.item.Item[] melt : MELTS) {
+                int n = room <= 0 || !spare(level, town, melt[0]) ? 0 : Math.min(room, TownStorage.count(level, town, melt[0]));
+                if (n <= 0) {
                     continue;
                 }
-                if (this.glow <= 0) {
-                    if (TownStorage.takeItem(level, town, Items.COAL, 1).isEmpty() && TownStorage.takeItem(level, town, Items.CHARCOAL, 1).isEmpty()) {
-                        return; // keine Kohle
+                if (n > heat) {
+                    int coal = (n - heat + PER_COAL - 1) / PER_COAL;
+                    ItemStack fuel = TownStorage.takeItem(level, town, Items.COAL, coal);
+                    if (fuel.isEmpty()) {
+                        fuel = TownStorage.takeItem(level, town, Items.CHARCOAL, coal);
                     }
-                    this.glow = PER_COAL;
+                    heat += fuel.getCount() * PER_COAL;
+                    this.carry(fuel);
+                    n = Math.min(n, heat);
                 }
-                ItemStack raw = TownStorage.takeItem(level, town, melt[0], 1);
-                if (raw.isEmpty()) {
-                    continue;
+                if (n > 0) {
+                    this.carry(TownStorage.takeItem(level, town, melt[0], n));
+                    room -= n;
+                    heat -= n;
                 }
-                this.glow--;
-                ItemStack rest = TownStorage.store(level, town, new ItemStack(melt[1]), this.citizen.blockPosition());
-                if (!rest.isEmpty()) {
-                    TownStorage.store(level, town, raw, this.citizen.blockPosition()); // kein Platz für den Barren: lieber roh lassen
-                    return;
-                }
-                level.sendParticles(ParticleTypes.FLAME, this.citizen.getX(), this.citizen.getY() + 1.1, this.citizen.getZ(), 6, 0.3, 0.2, 0.3, 0.01);
-                level.playSound(null, this.citizen.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25f, 1.6f);
-                return;
             }
         }
 
-        /** Was der Schmied schmilzt und was daraus wird, das Wichtigste zuerst. */
-        private static final net.minecraft.world.item.Item[][] MELTS = {
-            {Items.RAW_IRON, Items.IRON_INGOT}, {Items.RAW_COPPER, Items.COPPER_INGOT}, {Items.RAW_GOLD, Items.GOLD_INGOT}
-        };
+        /** Wie viele Stück eines Gegenstands er bei sich hat. */
+        private int has(net.minecraft.world.item.Item item) {
+            int n = 0;
+            SimpleContainer carried = this.citizen.carried();
+            for (int i = 0; i < carried.getContainerSize(); i++) {
+                n += carried.getItem(i).is(item) ? carried.getItem(i).getCount() : 0;
+            }
+            return n;
+        }
+
+        private void use(net.minecraft.world.item.Item item, int count) {
+            SimpleContainer carried = this.citizen.carried();
+            for (int i = 0; i < carried.getContainerSize() && count > 0; i++) {
+                if (carried.getItem(i).is(item)) {
+                    int n = Math.min(count, carried.getItem(i).getCount());
+                    carried.getItem(i).shrink(n);
+                    count -= n;
+                }
+            }
+            carried.setChanged();
+        }
+
+        private boolean fire() {
+            return this.glow > 0 || this.has(Items.COAL) + this.has(Items.CHARCOAL) > 0;
+        }
+
+        /** Hat er bei sich, womit er am Amboss etwas anfangen kann? */
+        private boolean forgeable(Town town) {
+            int iron = TownLife.toolIron(town);
+            if (iron > 0 && !TownLife.tooled(this.level(), town) && this.has(Items.RAW_IRON) + this.has(Items.IRON_INGOT) >= iron) {
+                return true;
+            }
+            for (net.minecraft.world.item.Item[] melt : MELTS) {
+                if (this.has(melt[0]) > 0 && this.fire()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * Seit 1.0 Beta 18 hat die ganze Siedlung etwas vom Schmied: Morgens macht er aus Eisen gutes Werkzeug für alle, die welches
+         * brauchen ({@link TownLife#toolIron}; sie arbeiten dann den Tag über schneller). Danach schmilzt er das rohe Eisen, Kupfer und
+         * Gold, das der Bergmann ins Lager gebracht hat, zu Barren – eine Kohle für acht Stück. Eisen, Erz und Kohle holt er selbst aus
+         * dem Lager, die Barren bringt er wieder hin.
+         */
+        private void forge(Town town) {
+            ServerLevel level = this.level();
+            int iron = TownLife.toolIron(town);
+            if (!TownLife.tooled(level, town) && iron > 0 && this.has(Items.RAW_IRON) + this.has(Items.IRON_INGOT) >= iron) {
+                int raw = Math.min(iron, this.has(Items.RAW_IRON));
+                this.use(Items.RAW_IRON, raw);
+                this.use(Items.IRON_INGOT, iron - raw);
+                TownLife.toolsMade(level, town);
+                level.playSound(null, this.citizen.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8f, 1.0f);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.citizen.getX(), this.citizen.getY() + 1.4, this.citizen.getZ(), 6, 0.4, 0.3, 0.4, 0.0);
+                return;
+            }
+            for (net.minecraft.world.item.Item[] melt : MELTS) {
+                if (this.has(melt[0]) <= 0 || !this.fire()) {
+                    continue;
+                }
+                if (this.glow <= 0) {
+                    this.use(this.has(Items.COAL) > 0 ? Items.COAL : Items.CHARCOAL, 1);
+                    this.glow = PER_COAL;
+                }
+                this.glow--;
+                this.use(melt[0], 1);
+                this.carry(new ItemStack(melt[1]));
+                level.sendParticles(ParticleTypes.FLAME, this.citizen.getX(), this.citizen.getY() + 1.1, this.citizen.getZ(), 6, 0.3, 0.2, 0.3, 0.01);
+                level.playSound(null, this.citizen.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25f, 1.6f);
+                if (!this.forgeable(town)) {
+                    this.lookAgain = 0; // alles aufgearbeitet: gleich damit ins Lager
+                }
+                return;
+            }
+        }
 
         private @Nullable BlockPos spot() {
             Town.Building shop = this.workplace();
@@ -2632,6 +2830,9 @@ final class Jobs {
 
         @Override
         void tick() {
+            if (this.town() instanceof Town home && this.errands(home)) {
+                return;
+            }
             BlockPos spot = this.spot();
             if (spot == null || !this.walkTo(spot, 1.3, 0.6)) {
                 this.citizen.setWorking(false);

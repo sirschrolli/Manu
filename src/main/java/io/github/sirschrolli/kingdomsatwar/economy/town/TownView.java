@@ -136,9 +136,9 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 people = town.workers(b.origin());
                 places = b.type().jobs();
             } else if (b.type() != BuildingType.INN) {
-                for (net.minecraft.core.BlockPos bed : b.bedsLocal()) {
+                for (net.minecraft.core.BlockPos bed : TownManager.standingBeds(level, b)) {
                     places++;
-                    if (town.bedTaken(b.world(bed))) {
+                    if (town.bedTaken(bed)) {
                         people++;
                     }
                 }
@@ -332,11 +332,11 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
     /**
      * Eine Baustelle: was gebaut wird (bei eigenen Plänen mit Namen), wie weit (Promille), auf welchen Baustoff sie wartet
      * (−1: auf keinen) oder auf welchen kostbaren Block (leer: keinen), und ob abschnittsweise gebaut wird. Seit 1.0 Beta 18 auch wo sie
-     * liegt (damit ein Knopf immer die richtige trifft, auch wenn sich die Liste inzwischen geändert hat) und ob neu gebaut, ausgebessert
-     * oder abgerissen wird ({@link Town.Kind}).
+     * liegt (damit ein Knopf immer die richtige trifft, auch wenn sich die Liste inzwischen geändert hat), ob neu gebaut, ausgebessert
+     * oder abgerissen wird ({@link Town.Kind}) und warum die Arbeit gerade ruht ({@link Pause}).
      */
     public record ProjectView(int type, String name, int permille, int waiting, net.minecraft.world.item.ItemStack waitingItem, boolean fast,
-            java.util.Optional<SiteView> site, Lack lack, net.minecraft.core.BlockPos origin, int kind) {
+            java.util.Optional<SiteView> site, Lack lack, net.minecraft.core.BlockPos origin, int kind, int pause) {
         static final StreamCodec<RegistryFriendlyByteBuf, ProjectView> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, ProjectView::type,
                 ByteBufCodecs.STRING_UTF8, ProjectView::name,
@@ -348,7 +348,13 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 Lack.STREAM_CODEC, ProjectView::lack,
                 net.minecraft.core.BlockPos.STREAM_CODEC, ProjectView::origin,
                 ByteBufCodecs.VAR_INT, ProjectView::kind,
+                ByteBufCodecs.VAR_INT, ProjectView::pause,
                 ProjectView::new);
+
+        /** Warum hier gerade niemand arbeitet ({@link Pause#NONE}: Es geht voran). */
+        public Pause pauseValue() {
+            return Pause.values()[Math.max(0, Math.min(Pause.values().length - 1, this.pause))];
+        }
 
         /** Neubau, Reparatur oder Abriss? */
         public Town.Kind kindValue() {
@@ -358,6 +364,45 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         /** Wartet der Baumeister dieser Baustelle gerade auf einen Baustoff oder einen kostbaren Block? */
         public boolean stalled() {
             return this.waiting >= 0 || !this.waitingItem.isEmpty();
+        }
+    }
+
+    /**
+     * Warum die Arbeit an einer Baustelle gerade ruht (seit 1.0 Beta 18; Texte {@code gui.kingdomsatwar.town.pause.<id>}, mit {@code .help}
+     * dazu, was hilft). Vorher sah man nur, wenn Baustoffe fehlten – nicht, dass der Baumeister hungert oder längst im Bett liegt.
+     */
+    public enum Pause {
+        NONE, NEXT, NO_BUILDER, AWAY, UPRISING, ALARM, HUNGRY, OFF, MATERIAL;
+
+        public String key() {
+            return "gui.kingdomsatwar.town.pause." + this.name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        static Pause of(@Nullable ServerLevel level, Town town, Town.Project project) {
+            if (town.count(Profession.BUILDER) == 0) {
+                return NO_BUILDER;
+            }
+            if (!town.projects().isEmpty() && town.projects().getFirst() != project) {
+                return NEXT;
+            }
+            Pause pause = AWAY;
+            for (Town.Resident r : town.residents()) {
+                if (r.profession() != Profession.BUILDER || level == null || !(level.getEntity(r.entity()) instanceof CitizenEntity builder)) {
+                    continue;
+                }
+                Pause his = builder.rebelState() != 0 ? UPRISING : switch (builder.idle()) {
+                    case ALARM -> ALARM;
+                    case HUNGRY -> HUNGRY;
+                    case OFF, NO_BED -> OFF;
+                    case MATERIAL -> MATERIAL;
+                    default -> NONE;
+                };
+                if (his == NONE) {
+                    return NONE; // einer arbeitet: Es geht voran
+                }
+                pause = pause == AWAY ? his : pause;
+            }
+            return pause;
         }
     }
 
@@ -652,7 +697,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             projects.add(new ProjectView(p.type.ordinal(), name, Math.round(p.fraction() * 1000),
                     p.waiting == null ? -1 : p.waiting.ordinal(),
                     p.waitingItem == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(p.waitingItem), p.fast,
-                    siteView, supply == null ? Lack.NONE : lack(level, p, supply), p.origin, p.kind().ordinal()));
+                    siteView, supply == null ? Lack.NONE : lack(level, p, supply), p.origin, p.kind().ordinal(), Pause.of(level, town, p).ordinal()));
         }
         boolean storage = level != null && TownStorage.exists(level, town);
         int food = level == null ? 0 : TownFood.pantry(level, town);

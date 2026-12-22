@@ -28,6 +28,8 @@ import net.minecraft.world.item.ItemStack;
 public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenRenderState, CitizenModel> {
     /** Bis zu dieser Entfernung (Blöcke, zum Quadrat) zeigt ein wartender Baumeister, was ihm fehlt. */
     private static final double LACKING_RANGE_SQ = 32.0 * 32.0;
+    /** … und bis zu dieser jeder andere, was ihm fehlt. */
+    private static final double WOE_RANGE_SQ = 16.0 * 16.0;
     /** Das Bild über dem Kopf leuchtet aus sich heraus (auch nachts zu lesen). */
     private static final int FULL_BRIGHT = 0xF000F0;
 
@@ -76,11 +78,17 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
         state.rebel = Anim.follow(citizen, 1, citizen.isRebel() ? 1.0f : 0.0f, state.ageInTicks, 4.0f);
         state.yielded = Anim.follow(citizen, 2, citizen.hasSurrendered() ? 1.0f : 0.0f, state.ageInTicks, 3.0f);
         // seit 1.0 Beta 13: wartet der Baumeister auf einen Baustoff, schwebt der über seinem Kopf, darunter „Fehlt: …“
+        // – und seit 1.0 Beta 18 über jedem, dem etwas anderes fehlt (Essen, ein Bett, ein Arbeitsplatz, Platz im Lager, ein Baum)
         ItemStack lacking = citizen.lacking();
+        io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle woe = citizen.woe();
         if (!lacking.isEmpty() && !state.isInvisible && state.distanceToCameraSq < LACKING_RANGE_SQ) {
             this.items.updateForNonLiving(state.lacking, lacking, ItemDisplayContext.GUI, citizen);
             state.lackingText = Component.translatable("entity.kingdomsatwar.citizen.lacking",
                     lackingName(lacking).copy().withStyle(ChatFormatting.YELLOW));
+        } else if (!woe.icon().isEmpty() && !state.isInvisible && state.distanceToCameraSq < WOE_RANGE_SQ) {
+            this.items.updateForNonLiving(state.lacking, woe.icon(), ItemDisplayContext.GUI, citizen);
+            state.lackingText = Component.translatable("entity.kingdomsatwar.citizen.woe." + woe.name().toLowerCase(java.util.Locale.ROOT))
+                    .withStyle(ChatFormatting.YELLOW);
         } else {
             state.lacking.clear();
             state.lackingText = null;
