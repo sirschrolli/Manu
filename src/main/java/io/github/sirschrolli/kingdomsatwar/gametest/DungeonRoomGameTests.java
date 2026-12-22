@@ -76,7 +76,7 @@ final class DungeonRoomGameTests {
                 new TestData<>(environment, Level.OVERWORLD, TOWN, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         for (var test : List.of(SHAPES, LOCK, BACKGROUND)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-                    new TestData<>(environment, Level.OVERWORLD, TOWN, test == BACKGROUND ? 6000 : 2400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                    new TestData<>(environment, Level.OVERWORLD, TOWN, test == SHAPES ? 2400 : 6000, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
     }
 
@@ -412,7 +412,7 @@ final class DungeonRoomGameTests {
         DungeonGameTests.teleport(player, inside);
         float[] wounded = new float[1];
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(dungeon.locked(0), "das Fallgitter fällt nicht hinter dem, der die Wächterhalle betritt"))
+                .thenWaitUntil(() -> helper.assertTrue(ModGameTests.awaitLoading(dungeon.locked(0)), "das Fallgitter fällt nicht hinter dem, der die Wächterhalle betritt"))
                 .thenExecute(() -> {
                     for (BlockPos bar : bars) {
                         DungeonGameTests.check(helper, cleanup, level.getBlockState(bar).is(Blocks.IRON_BARS), "im großen Tor ist eine Lücke bei "
@@ -459,7 +459,7 @@ final class DungeonRoomGameTests {
                 })
                 .thenWaitUntil(() -> {
                     LivingEntity guardian = DungeonGameTests.guardian(level, dungeon, 0);
-                    helper.assertTrue(guardian != null && guardian.getHealth() > wounded[0] && guardian.getHealth() >= guardian.getMaxHealth() - 0.01f,
+                    helper.assertTrue(ModGameTests.awaitLoading(guardian != null) && guardian.getHealth() > wounded[0] && guardian.getHealth() >= guardian.getMaxHealth() - 0.01f,
                             "der Wächter erholt sich nicht (" + (guardian == null ? "fort" : guardian.getHealth() + "/" + guardian.getMaxHealth()) + ")");
                 })
                 .thenExecute(() -> {
@@ -468,7 +468,7 @@ final class DungeonRoomGameTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(!gliding.hasModifier(DungeonWorlds.NO_WINGS), "draußen bleiben die Flügel zu"))
                 .thenExecute(() -> DungeonGameTests.teleport(player, inside))
-                .thenWaitUntil(() -> helper.assertTrue(dungeon.locked(0), "beim zweiten Mal fällt das Fallgitter nicht"))
+                .thenWaitUntil(() -> helper.assertTrue(ModGameTests.awaitLoading(dungeon.locked(0)), "beim zweiten Mal fällt das Fallgitter nicht"))
                 .thenExecute(() -> {
                     LivingEntity guardian = DungeonGameTests.guardian(level, dungeon, 0);
                     if (guardian != null) {

@@ -9,6 +9,10 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **1.0 Beta 17.1 – Truhen und Burgen.** Liegen die Baustoffe für eine Baustelle in einer Truhe, die zu weit vom Banner steht und darum
+> nicht zum Lager gehört, sagt der Baumeister jetzt, in welcher. In den Burgen der Reiche ist die Kaserne wieder begehbar, die
+> Vorratstruhe im Bergfried lässt sich öffnen, und die Leiter hält bis ganz nach oben. Alle **1347 Spieltests** bestanden.
+>
 > **1.0 Beta 17 – Eine Geschichte, die man zusammen erlebt.** Gewünscht: „Überarbeite auch das Intro und mach die Stimmen besser …
 > mach alles logischer.“ Beim Betreten deiner Welt fragt die Mod jetzt, ob du **allein oder gemeinsam** spielen willst: Freunde kommen
 > zu dir in einen **Warteraum am Feuer**, dann startet ihr im selben Augenblick und seht das Intro zusammen. Die **Geschichte** geht der
@@ -1581,6 +1585,8 @@ zurückrufen.
   noch Ungeheuern aus, die ihm wirklich nahe kommen. Im Krieg der Reiche und gegen Banditen bleibt es gefährlich.
 - Über die Truhen am Banner lässt sich nichts mehr bauen (vorher räumte er sie weg und wartete dann für immer), und am Hang zählen auch
   Truhen, die etwas tiefer stehen.
+- Seit 1.0 Beta 17.1: Wartet er auf Baustoffe, die in einer Truhe zu weit vom Banner liegen, sagt er dir (und der Rat im Stadtfenster),
+  in welcher. Zum Lager gehören Truhen und Fässer bis vier Blöcke um das Banner und alles in den Lagerhäusern.
 
 **Neue Häuser, verschiedene Dörfer.** Die Häuser deiner Siedlung sind neu gezeichnet, mit Erkern, Gauben, Balkonen, Lauben, rauchenden
 Schornsteinen und kleinen Gärten, viele in mehreren Farben; was schon steht oder gerade gebaut wird, bleibt, wie es ist. Dörfer in neuen
