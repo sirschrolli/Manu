@@ -355,7 +355,11 @@ final class VillageGameTests {
         for (BlockPos part : List.of(bed, foot)) {
             for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
                 BlockPos n = part.relative(side);
-                if (!n.equals(bed) && !n.equals(foot) && level.getBlockState(n).getCollisionShape(level, n).isEmpty()) {
+                if (n.equals(bed) || n.equals(foot)) {
+                    continue;
+                }
+                // auch neben einem zweiten Bett ist Platz (ein Doppelbett in der Nische; dass man aufstehen kann, ist schon geprüft)
+                if (level.getBlockState(n).getCollisionShape(level, n).isEmpty() || level.getBlockState(n).getBlock() instanceof AbstractBedBlock) {
                     return true;
                 }
             }

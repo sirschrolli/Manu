@@ -171,7 +171,7 @@ final class CountryHouses {
     /**
      * Kate mit Laube: ein niedriges Haus aus ockerfarbenem Lehmputz unter einem tief heruntergezogenen, abgewalmten Schindeldach. Das Dach
      * reicht vorn über eine Laube mit Geländer, Bank und Laterne; links steigt der Kamin aus Feldstein auf, rechts liegt ein kleiner
-     * Gemüsegarten mit Bienenstock.
+     * Gemüsegarten mit Komposthaufen.
      */
     static void veranda(PlanBuilder b) {
         BuildingSet roof = ModBlocks.WOODEN_SHINGLES;
@@ -227,12 +227,12 @@ final class CountryHouses {
         Ornaments.rug(b, 0, 1, 0, 2, 0, Blocks.CARPET.green());
         b.fill(-3, 4, 1, 3, 4, 1, beam(Direction.Axis.X));
         b.hangingLantern(0, 3, 1, Blocks.LANTERN);
-        // Gemüsegarten rechts: Zaun, Kürbisse, Kräuter, Bienenstock
+        // Gemüsegarten rechts: Zaun, Kürbisse, Kräuter, Kompost
         b.yard(5, -5, 9, 1);
         Ornaments.fence(b, 6, -5, 9, 1, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_FENCE_GATE, 7, -5, Direction.NORTH);
         b.set(8, 0, -3, s(Blocks.PUMPKIN));
         b.set(8, 0, -2, s(Blocks.MELON));
-        b.set(7, 0, 0, facing(Blocks.BEEHIVE, Direction.NORTH));
+        b.set(7, 0, 0, s(Blocks.COMPOSTER));
         b.set(8, 0, 0, ModBlocks.LAVENDER.get());
         b.set(8, 0, -1, ModBlocks.LAVENDER.get());
         b.set(8, 0, -4, Blocks.CORNFLOWER);

@@ -107,6 +107,10 @@ final class TownDesignGameTests {
     private static void offer(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
         RandomSource random = RandomSource.create(17);
+        // was die Entwürfe seit je enthalten, obwohl es mehr wert ist als der Baustoff, den es kostet
+        java.util.Set<net.minecraft.world.item.Item> allowed = java.util.Set.of(net.minecraft.world.item.Items.CAULDRON,
+                net.minecraft.world.item.Items.ANVIL, net.minecraft.world.item.Items.BLAST_FURNACE, net.minecraft.world.item.Items.BELL,
+                io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.THRONE.get().asItem());
         for (BuildingType type : BuildingType.standard()) {
             int first = type.firstOffered();
             if (type.offered() < 1 || first < 0) {
@@ -129,6 +133,21 @@ final class TownDesignGameTests {
                 ItemStack stack = BlueprintItem.of(type, design);
                 if (BlueprintItem.design(stack) != design) {
                     problems.add(type.id() + ": der alte Bauplan " + design + " zeigt jetzt Entwurf " + BlueprintItem.design(stack));
+                }
+            }
+            // nichts Kostbares, das ein paar Steine kostet und beim Abreißen Barren oder Honigwaben einbringt (seit je dabei: Kessel, Amboss,
+            // Hochofen, Glocke, Thron und die Erze an der Wand der Mine)
+            for (int design = first; design < type.designs(); design++) {
+                java.util.Set<String> gifts = new java.util.TreeSet<>();
+                for (var entry : type.blueprint(design).blocks()) {
+                    net.minecraft.world.item.Item item = io.github.sirschrolli.kingdomsatwar.architect.BuildRules.precious(entry.state(), true);
+                    boolean ore = type == BuildingType.MINE && entry.state().is(net.neoforged.neoforge.common.Tags.Blocks.ORES);
+                    if (item != null && !ore && !allowed.contains(item)) {
+                        gifts.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath());
+                    }
+                }
+                if (!gifts.isEmpty()) {
+                    problems.add(type.id() + "/" + design + ": kostbare Blöcke " + gifts);
                 }
             }
             // die Anzeige nennt nur, was heute zur Wahl steht

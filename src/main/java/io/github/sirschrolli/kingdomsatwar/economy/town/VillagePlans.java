@@ -65,7 +65,7 @@ public final class VillagePlans {
         add("turret", VillageBuilding.HOUSE, 2, CountryHouses::turret, wooden);
         // Stadthäuser wohlhabender Leute
         add("stone_house", VillageBuilding.HOUSE_LARGE, 2, HouseDesigns::stoneTownhouse, tiled);
-        add("merchant", VillageBuilding.HOUSE_LARGE, 2, HouseDesigns::merchantHouse, tiled);
+        // (das Kaufmannshaus der Siedlung nicht: Zu einem seiner Betten finden die Dorfbewohner zu Fuß nicht hinauf)
         add("arcade", VillageBuilding.HOUSE_LARGE, 3, StatelyHouses::arcade, tiled);
         add("corner_turret", VillageBuilding.HOUSE_LARGE, 3, StatelyHouses::cornerTurret, wooden);
         add("tall_house", VillageBuilding.HOUSE_LARGE, 3, StatelyHouses::tallHouse, wooden);

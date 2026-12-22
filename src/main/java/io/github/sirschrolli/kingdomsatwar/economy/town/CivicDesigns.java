@@ -437,7 +437,7 @@ final class CivicDesigns {
     /**
      * Königshalle (Ort der Krönung): zwei schlanke Türme mit spitzen Helmen flankieren den Giebel mit der großen Fensterrose, davor ein Portal
      * auf Säulen. An den Seiten tragen abgestufte Strebepfeiler die Halle, dazwischen stehen hohe Buntglasfenster mit den Wappen des Reichs;
-     * auf dem First sitzt ein Glockentürmchen. Innen führt der rote Teppich zwischen Säulen unter dem offenen Dachstuhl zum Thron, über dem
+     * auf dem First sitzt ein Laternentürmchen. Innen führt der rote Teppich zwischen Säulen unter dem offenen Dachstuhl zum Thron, über dem
      * ein Baldachin hängt.
      */
     static void royalHall(PlanBuilder b) {
@@ -545,15 +545,14 @@ final class CivicDesigns {
         }
         b.set(0, 4, -11, stone());
         b.hangingLantern(0, 3, -11, ModBlocks.STEEL_LANTERN.get());
-        // Glockentürmchen auf dem First
+        // Laternentürmchen auf dem First
         for (int x : new int[] {-1, 1}) {
             for (int z : new int[] {-1, 1}) {
                 b.fill(x, b.roofTop(x, z) + 1, z, x, ridge + 2, z, logY(Blocks.STRIPPED_DARK_OAK_LOG));
             }
         }
         b.fill(-1, ridge + 3, -1, 1, ridge + 3, 1, s(Blocks.DARK_OAK_PLANKS));
-        b.set(0, ridge + 2, 0, Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT,
-                net.minecraft.world.level.block.state.properties.BellAttachType.CEILING));
+        b.hangingLantern(0, ridge + 2, 0, ModBlocks.STEEL_LANTERN.get());
         b.roof(RoofShape.HIP, -1, -1, 1, 1, ridge + 3, 2, 2, roof, s(Blocks.DARK_OAK_PLANKS));
         int bell = b.roofs();
         b.fill(0, ridge + 4, 0, 0, bell - 1, 0, s(Blocks.DARK_OAK_PLANKS));
@@ -600,7 +599,7 @@ final class CivicDesigns {
             b.set(x, 2, 7, PlanBuilder.stairs(Blocks.POLISHED_DIORITE_STAIRS, Direction.SOUTH, Half.BOTTOM));
             b.fill(x, 2, 8, x, 2, 9, s(Blocks.POLISHED_DIORITE));
         }
-        b.fill(-1, 3, 8, 1, 3, 9, s(Blocks.GOLD_BLOCK));
+        b.fill(-1, 3, 8, 1, 3, 9, s(ModBlocks.GOLD_LEAF_BLOCK.get())); // nur Blattgold: sechs Goldblöcke wären ein Geschenk
         b.set(0, 4, 8, seat(ModBlocks.THRONE.get(), Direction.NORTH));
         for (int x = -1; x <= 1; x++) {
             b.set(x, 3, 7, Blocks.CARPET.red());
@@ -1149,8 +1148,8 @@ final class CivicDesigns {
         b.set(4, 1, 4, s(Blocks.CRAFTING_TABLE));
         b.set(4, 1, 3, barrel(Direction.UP));
         b.set(4, 1, 2, s(Blocks.GRINDSTONE));
-        b.fill(2, 1, 4, 3, 1, 4, s(Blocks.RAW_IRON_BLOCK));
-        b.set(2, 1, 4, s(Blocks.COAL_BLOCK));
+        b.set(3, 1, 4, s(Ornaments.IRON_LUMPS));
+        b.set(2, 1, 4, s(Ornaments.COAL));
         for (int x : new int[] {-3, 4}) {
             b.fill(x, 1, -1, x, 3, -1, timber);
         }
@@ -1174,8 +1173,9 @@ final class CivicDesigns {
         b.set(3, 0, -8, s(Blocks.SPRUCE_FENCE));
         CraftHouses.cart(b, -5, 0, -6);
         for (int[] heap : new int[][] {{5, 0, -5}, {6, 0, -5}, {5, 0, -6}, {6, 0, -6}, {5, 1, -5}, {7, 0, -5}, {5, 0, -7}}) {
-            b.set(heap[0], heap[1], heap[2], s(Math.floorMod(heap[0] + heap[2], 3) == 0 ? Blocks.COAL_ORE : Math.floorMod(heap[0], 2) == 0 ? Blocks.COBBLESTONE
-                    : Blocks.IRON_ORE));
+            // taubes Gestein: Erz auf der Halde könnte man abbauen und das Haus für ein paar Steine neu bauen lassen
+            b.set(heap[0], heap[1], heap[2], s(Math.floorMod(heap[0] + heap[2], 3) == 0 ? Blocks.TUFF : Math.floorMod(heap[0], 2) == 0 ? Blocks.COBBLESTONE
+                    : Blocks.GRANITE));
         }
         b.set(-6, 0, -4, bush(Blocks.SPRUCE_LEAVES));
         lanternPost(b, -3, 0, -8, 2, Blocks.LANTERN);
@@ -1212,7 +1212,8 @@ final class CivicDesigns {
         // die Erzwand und ein paar Adern an den Seiten
         int[][] ore = {{-2, 0, -8, 0}, {-1, 1, -8, 1}, {0, 2, -8, 0}, {1, 0, -8, 1}, {2, 1, -8, 2}, {3, 2, -8, 0}, {3, 0, -8, 1}, {-4, 1, -5, 0}, {-4, 1, -6, 0},
                 {5, 0, -5, 1}, {5, 1, -6, 2}, {-4, 2, -2, 2}, {0, 0, -8, 3}, {5, 2, -3, 0}};
-        Block[] kinds = {Blocks.COAL_ORE, Blocks.IRON_ORE, Blocks.COPPER_ORE, Blocks.GOLD_ORE};
+        // (dieselben Erze wie in der alten Mine, kein Gold)
+        Block[] kinds = {Blocks.COAL_ORE, Blocks.IRON_ORE, Blocks.COPPER_ORE, Blocks.COPPER_ORE};
         for (int[] o : ore) {
             b.set(o[0], bottom + o[1], o[2], s(kinds[o[3]]));
         }

@@ -65,6 +65,13 @@ final class Ornaments {
     static final Mix PAVING = new Mix(s(Blocks.COBBLESTONE), s(Blocks.COBBLESTONE), s(Blocks.STONE_BRICKS), s(Blocks.ANDESITE),
             of(ModBlocks.ROUGH_FIELDSTONE), s(Blocks.GRAVEL));
 
+    /**
+     * Was wie ein Haufen Kohle und wie rohes Eisen aussieht. Echte Kohle- und Eisenblöcke kosteten die Siedlung je einen Stein – wer das Haus
+     * abrisse, hätte neun Klumpen je Block gewonnen.
+     */
+    static final Block COAL = Blocks.CONCRETE_POWDER.black();
+    static final Block IRON_LUMPS = Blocks.DRIPSTONE_BLOCK;
+
     /** Dachschmuck in Fichte (für rote und braune Ziegel, Schiefer) oder dunkler Eiche: Ortgang, sanfte Traufe, ein Block Überstand. */
     static PlanBuilder.Trim spruceTrim() {
         return new PlanBuilder.Trim(Blocks.SPRUCE_STAIRS, s(Blocks.SPRUCE_PLANKS), Blocks.SPRUCE_SLAB, 1);

@@ -1485,13 +1485,26 @@ final class VillagePlanner {
                 for (int attempt = 0; attempt < 2; attempt++) {
                     int si = (first + attempt) & 1;
                     BlockPos p = road.at(t).relative(si == 0 ? road.side() : road.side().getOpposite(), 2);
-                    if (this.free(p.getX(), p.getZ()) && !road.used[si][t]) {
+                    if (this.free(p.getX(), p.getZ()) && !road.used[si][t] && !bends(road, t, si == 0 ? 1 : -1)) {
                         road.flags[t] |= si == 0 ? KingdomVillagePiece.LAMP_RIGHT : KingdomVillagePiece.LAMP_LEFT;
                         break;
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Macht der Weg gleich davor oder dahinter einen Bogen zu dieser Seite ({@code side}: 1 rechts, −1 links)? Dann stünde eine Laterne beim
+     * Schritt {@code t} mitten in der Spur, und eine Treppe endete an ihrem Pfahl.
+     */
+    private static boolean bends(VillageRoad road, int t, int side) {
+        for (int k = Math.max(0, t - 3); k <= Math.min(road.length(), t + 3); k++) {
+            if ((road.shift[k] - road.shift[t]) * side > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Steht hier nichts im Weg (kein Gebäude samt Rand, kein anderer Weg, nicht der Platz)? */

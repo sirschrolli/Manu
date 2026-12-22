@@ -577,9 +577,10 @@ final class CraftHouses {
             step(b, x, -5, Direction.SOUTH, ModBlocks.MEDIEVAL_STONE.stairs().get());
         }
         cart(b, 3, 0, -7);
-        b.set(-4, 0, -5, s(Blocks.COAL_BLOCK));
-        b.set(-3, 0, -5, s(Blocks.RAW_IRON_BLOCK));
-        b.set(-4, 0, -6, s(Blocks.COAL_BLOCK));
+        // (nur dem Aussehen nach Kohle und Roheisen: Ein Haus kostet Stein, abgerissen darf es keine neun Barren je Block einbringen)
+        b.set(-4, 0, -5, s(Ornaments.COAL));
+        b.set(-3, 0, -5, s(Ornaments.IRON_LUMPS));
+        b.set(-4, 0, -6, s(Ornaments.COAL));
         b.anchor("anvil", 0, 1, -2);
         b.workAt(0, 1, -3);
         b.entranceAt(0, 0, -9);
