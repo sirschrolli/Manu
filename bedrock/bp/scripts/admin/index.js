@@ -9,7 +9,7 @@ import { STORY } from "../data/story.js";
 import { placeName } from "../story/places.js";
 import { nearest } from "../world/plan.js";
 import { SITES, WORLDS } from "../world/places.js";
-import { landing } from "./landing.js";
+import { bring } from "./landing.js";
 
 const back = { text: t("kaw.admin.back"), run: openAdmin };
 
@@ -23,8 +23,7 @@ async function travel(player, id, at) {
     return tell(player, t("kaw.admin.no_world"));
   }
   tell(player, t("kaw.admin.travel"));
-  const spot = await landing(dimension, at ?? player.location, player);
-  player.teleport(spot, { dimension });
+  await bring(player, dimension, at);
 }
 adminEntry({ order: 10, text: t("kaw.admin.worlds"), icon: "textures/kaw/item/rift_key", run: player => list(player, {
   title: t("kaw.admin.worlds"), entries: [...Object.entries(WORLDS).map(([name, id]) => ({ text: t(`kaw.admin.world.${NAMES[name] ?? name}`), run: () => travel(player, id) })), back],
