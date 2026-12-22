@@ -1,7 +1,7 @@
 {
-  "lauf": 2,
+  "lauf": 3,
   "takes": 4,
-  "stimme": { "de": "Wolfgang", "en": "Rupert" },
+  "stimme": { "de": "default_ec650ef042ed1f14", "en": "default_3765f0d1140c05c0" },
   "alle": { "condition_values": { "speaking_rate": 13.0 } },
   "saetze": [
     { "id": "s1", "text": "Bevor es Könige gab, gab es das Licht … und den Schatten.", "regler": { "delivery.whisper": 0.6, "delivery.tempo": -0.3 } },
