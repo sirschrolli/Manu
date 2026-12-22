@@ -1,0 +1,124 @@
+name: Erzählerstimme – mehr Zeilen (VoxCPM2)
+
+# Spricht die Zeilen aus tools/audio/lines_mehr.py (besondere Augenblicke, die Bosse, die Seiten der Chronik) mit der schon
+# gewählten Stimme (tools/audio/narrator/erzaehler_stimme.flac), je Zeile drei Takes; danach wie in stimmen.yml: den besten wählen,
+# nachbearbeiten, als Artefakt stimmen-mehr bereitlegen. Nichts wird eingecheckt. Läuft nur, wenn mehr_request.txt geändert wird.
+
+on:
+  push:
+    branches: [ 'phase-1-grundprojekt' ]
+    paths: [ 'tools/audio/narrator/mehr_request.txt' ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stimmen-mehr
+  cancel-in-progress: true
+
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 ]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: VoxCPM2 installieren
+        run: bash tools/audio/narrator/installieren.sh sprechen
+      - name: Sprechen (Teil ${{ matrix.shard }} von 16)
+        run: |
+          ffmpeg -y -loglevel error -i tools/audio/narrator/erzaehler_stimme.flac -ac 1 -ar 48000 -c:a pcm_s16le stimme.wav
+          /tmp/vox/bin/python tools/audio/narrator/stimme_sprechen.py --ref stimme.wav --out out --takes 3 --only mehr --shard ${{ matrix.shard }}/16 --minutes 200
+      - uses: actions/upload-artifact@v7
+        with:
+          name: takes-${{ matrix.shard }}
+          path: out/takes
+          retention-days: 5
+          if-no-files-found: error
+
+  choose:
+    needs: speak
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 0, 1, 2, 3, 4, 5 ]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: takes-*
+          path: out/takes
+          merge-multiple: true
+      - name: Messwerkzeuge installieren
+        run: bash tools/audio/narrator/installieren.sh messen
+      - name: Beste Takes wählen
+        run: |
+          ls out/takes | wc -l
+          /tmp/mess/bin/python tools/audio/narrator/stimme_waehlen.py out --mehr --shard ${{ matrix.shard }}/6
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lines-${{ matrix.shard }}
+          path: |
+            out/lines
+            out/takes_report_*.json
+          retention-days: 5
+          if-no-files-found: error
+
+  finish:
+    needs: choose
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: lines-*
+          path: out
+          merge-multiple: true
+      - name: Nachbearbeiten
+        run: |
+          set -o pipefail
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q sox libsox-fmt-all ffmpeg > /dev/null
+          pip install --no-cache-dir numpy scipy soundfile pyloudnorm mido 2>&1 | tail -1
+          pip install --no-cache-dir --no-deps tinysoundfont 2>&1 | tail -1
+          ls out/lines | wc -l
+          rm -rf src/main/resources/assets/kingdomsatwar/sounds/story src/main/resources/assets/kingdomsatwar/story/narration.json
+          python tools/audio/narrator/finish.py out studio mehr
+          mkdir -p fertig/sounds fertig/story
+          cp -r src/main/resources/assets/kingdomsatwar/sounds/story fertig/sounds/
+          cp src/main/resources/assets/kingdomsatwar/story/narration.json fertig/story/
+          cp out/takes_report_*.json fertig/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stimmen-mehr
+          path: fertig
+          retention-days: 30
+          if-no-files-found: error

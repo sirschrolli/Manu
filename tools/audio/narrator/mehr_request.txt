@@ -1,0 +1,5 @@
+Ändert sich diese Datei, spricht GitHub die Zeilen aus lines_mehr.py (Augenblicke, Bosse, Seiten der Chronik) neu
+(siehe .github/workflows/stimmen-mehr.yml).
+
+Lauf: 1
+Grund: mehr vom Erzähler für 1.0 Beta 17 – gewählte Stimme: Nr. 1, der alte Weiser (erzaehler_stimme.flac)

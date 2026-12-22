@@ -8,7 +8,9 @@ Takes; stimme_waehlen.py nimmt danach den besten. Zuerst entsteht von jeder Zeil
 die Zeit ab (--minutes), fehlen höchstens Wiederholungen.
 
     python3 tools/audio/narrator/stimme_sprechen.py --ref chosen.wav [--out ordner] [--takes 4] [--shard i/n]
-                                                   [--only intro|story|sample] [--minutes 240]
+                                                   [--only intro|story|sample|mehr] [--minutes 240]
+
+Ohne --only entstehen Intro und Kapitel; "mehr" sind die Zeilen aus lines_mehr.py (Augenblicke, Bosse, Seiten der Chronik).
 
 Ergebnis: <ordner>/takes/<de|en>_<NN>_<k>.wav (Intro) und <ordner>/takes/story_<id>_<de|en>_<k>.wav (Kapitel).
 """
@@ -22,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from lines import NARRATION, STORY  # noqa: E402
+from lines import EXTRA, NARRATION, STORY, paragraphs  # noqa: E402
 
 # Diese Zeilen reichen für eine Hörprobe (--only sample)
 SAMPLE = ("de_01", "de_02", "de_07", "story_nyxar_de")
@@ -38,6 +40,9 @@ def tasks(only: str | None) -> list[tuple[str, str, str]]:
         if only in (None, "story", "sample"):
             for line in STORY:
                 out.append((f"story_{line['id']}_{lang}", line.get(f"{lang}_tts", line[lang]), line.get("style", "")))
+        if only == "mehr":
+            for line in EXTRA + paragraphs():
+                out.append((f"story_{line['id']}_{lang}", line.get(f"{lang}_tts", line[lang]), line.get("style", "")))
     return [t for t in out if only != "sample" or t[0] in SAMPLE]
 
 
@@ -47,7 +52,7 @@ def main() -> None:
     ap.add_argument("--out", default="build/narrator")
     ap.add_argument("--takes", type=int, default=4)
     ap.add_argument("--shard", default="0/1")
-    ap.add_argument("--only", choices=["intro", "story", "sample"], default=None)
+    ap.add_argument("--only", choices=["intro", "story", "sample", "mehr"], default=None)
     ap.add_argument("--minutes", type=float, default=240.0)
     ap.add_argument("--steps", type=int, default=12)
     args = ap.parse_args()

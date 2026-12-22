@@ -102,8 +102,9 @@ final class SessionGameTests {
                     }
                     field.setAccessible(true);
                     Object value = field.get(null);
-                    if (value != null && mutable(value)) {
-                        missing.add(id + " (" + value.getClass().getSimpleName() + ")");
+                    // was noch leer ist, füllt sich vielleicht später (sonst hinge das Ergebnis davon ab, welcher Test vorher lief)
+                    if (value == null || mutable(value)) {
+                        missing.add(id + " (" + (value == null ? "noch leer" : value.getClass().getSimpleName()) + ")");
                     }
                 }
             } catch (ReflectiveOperationException | LinkageError e) {

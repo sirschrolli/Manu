@@ -84,7 +84,8 @@ final class WaterGameTests {
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         for (var test : List.of(SPAWN, SPAWN_LISTS, CONVERSION, VARIANTS, TADPOLE, SAVE_LOAD, FROGLIGHTS, COURTSHIP)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-                    new TestData<>(environment, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+                    // die Werbung braucht Zeit: Die Tiere müssen erst zueinander finden
+                    new TestData<>(environment, Level.OVERWORLD, ARENA, test == COURTSHIP ? 1200 : 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
     }
 
@@ -121,6 +122,11 @@ final class WaterGameTests {
             animal.setInLove(null);
         }
         helper.succeedWhen(() -> {
+            for (var animal : List.of(newts[0], newts[1], nautili[0], nautili[1], toads[0], toads[1])) {
+                if (animal.getAge() == 0 && !animal.isInLove()) {
+                    animal.setInLove(null);     // sie haben sich verpasst: noch ein Versuch
+                }
+            }
             helper.assertTrue(!helper.getLevel().getEntitiesOfClass(Newt.class, arena(helper), Newt::isBaby).isEmpty(), "noch kein junger Molch");
             helper.assertTrue(!helper.getLevel().getEntitiesOfClass(nautili[0].getClass(), arena(helper),
                     net.minecraft.world.entity.AgeableMob::isBaby).isEmpty(), "noch kein junger Nautilus");

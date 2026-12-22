@@ -7,10 +7,13 @@ abgeschnittene, gedehnte oder deutlich zu tiefe/hohe Aufnahmen verlieren. Die Ge
 <ordner>/lines/narration_raw_<de|en>_<NN>.wav und <ordner>/lines/story_raw_<id>_<de|en>.wav (für finish.py), der Bericht als
 <ordner>/takes_report.json.
 
-    python3 tools/audio/narrator/stimme_waehlen.py [ordner] [--shard i/n]
+    python3 tools/audio/narrator/stimme_waehlen.py [ordner] [--shard i/n] [--mehr]
+
+--mehr wählt statt Intro und Kapiteln die Zeilen aus lines_mehr.py (Augenblicke, Bosse, Seiten der Chronik).
 """
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import statistics
@@ -20,14 +23,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-from lines import NARRATION, STORY  # noqa: E402
+from lines import EXTRA, NARRATION, STORY, paragraphs  # noqa: E402
 from stimme_messen import measure  # noqa: E402
 
 
-def jobs() -> list[tuple[str, str, str, str]]:
+def jobs(more: bool) -> list[tuple[str, str, str, str]]:
     """(Dateiname ohne Take, Sprache, Text, Zieldatei)"""
     out = []
     for lang in ("de", "en"):
+        if more:
+            for line in EXTRA + paragraphs():
+                out.append((f"story_{line['id']}_{lang}", lang, line.get(f"{lang}_tts", line[lang]), f"story_raw_{line['id']}_{lang}.wav"))
+            continue
         for i, line in enumerate(NARRATION, start=1):
             out.append((f"{lang}_{i:02d}", lang, line[lang], f"narration_raw_{lang}_{i:02d}.wav"))
         for line in STORY:
@@ -36,17 +43,17 @@ def jobs() -> list[tuple[str, str, str, str]]:
 
 
 def main() -> None:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    folder = Path(args[0]) if args else Path("build/narrator")
-    shard, shards = 0, 1
-    if "--shard" in sys.argv:
-        shard, shards = (int(v) for v in sys.argv[sys.argv.index("--shard") + 1].split("/"))
-        args = [a for a in args if a != sys.argv[sys.argv.index("--shard") + 1]]
-        folder = Path(args[0]) if args else Path("build/narrator")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("folder", nargs="?", default="build/narrator")
+    ap.add_argument("--shard", default="0/1")
+    ap.add_argument("--mehr", action="store_true")
+    args = ap.parse_args()
+    folder = Path(args.folder)
+    shard, shards = (int(v) for v in args.shard.split("/"))
     takes = folder / "takes"
     lines_out = folder / "lines"
     lines_out.mkdir(parents=True, exist_ok=True)
-    everything = jobs()
+    everything = jobs(args.mehr)
     # Tonhöhe der Stimme über alle Takes: eine Aufnahme, die plötzlich höher oder tiefer klingt, passt nicht dazu
     report, missing = {}, []
     measured = {}

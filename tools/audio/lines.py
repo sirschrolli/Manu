@@ -5,8 +5,8 @@ Jede Zeile hat den angezeigten Text ("de"/"en") und – nur wo nötig – eine a
 Sprachsynthese ("de_tts"/"en_tts"), z. B. um die Aussprache zu verbessern. "style" beschreibt dem Sprachmodell, wie der
 Erzähler die Zeile spricht (Englisch, seit 1.0 Beta 17).
 
-Dieselben Texte stehen in src/main/java/.../datagen/ModLanguageProvider.java (Untertitel) – ob beide übereinstimmen, prüft
-tools/audio/check_texts.py.
+Dieselben Texte stehen in src/main/java/.../datagen/NarrationTexts.java (Untertitel, erzeugt mit write_texts.py) – ob beide
+übereinstimmen, prüft tools/audio/check_texts.py.
 
 Die Geschichte (seit 1.0 Beta 17 mit einem Grund, die Drachen zu bezwingen): Sechs Drachen haben Nyxar, den Schattendrachen,
 eingesperrt und das Siegel in ihren Herzen getragen. Doch die Dunkelheit sickerte hindurch, machte aus den Hütern Bestien und
@@ -42,7 +42,8 @@ NARRATION = [
          de="Sie schmiedeten ein Siegel und teilten es in sechs Splitter. Jeder von ihnen trägt seitdem einen davon in seinem "
             "Herzen.",
          en="They forged a Seal and split it into six shards. Ever since, each of them has carried one in its heart."),
-    dict(section="wonder", pause=0.9, style="sorrowful, hushed and uneasy, as if revealing a terrible truth",
+    # (lange Pause: Hier zeigt das Intro ohne Worte, wie die Drachen wild davonziehen)
+    dict(section="wonder", pause=3.1, style="sorrowful, hushed and uneasy, as if revealing a terrible truth",
          de="Doch Schatten sind geduldig. Jahrhundertelang sickerte die Dunkelheit durch das Siegel in ihre Herzen – und machte "
             "aus Hütern Bestien.",
          en="But shadows are patient. For centuries the darkness seeped through the Seal into their hearts – and turned "
@@ -168,6 +169,10 @@ STORY = [
          en="And so the Chronicle ends. A wanderer who began with nothing freed dragons, drove back the shadows and saved worlds. "
             "The next story … is yours to write."),
 ]
+
+# Mehr vom Erzähler: besondere Augenblicke, die Bosse und die Seiten der Chronik zum Vorlesen (eigene Datei, eigener Lauf)
+from lines_mehr import BOSSES, MOMENTS, PAGES, paragraphs  # noqa: E402,F401
+EXTRA = MOMENTS + BOSSES
 
 # ---------------------------------------------------------------------------
 # Soldaten-Sprachzeilen. Pro Kategorie mehrere Sätze; jeder Satz wird in zwei

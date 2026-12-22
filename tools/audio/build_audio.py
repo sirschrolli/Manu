@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dsp  # noqa: E402
 import music  # noqa: E402
 import tts  # noqa: E402
-from lines import NARRATION, SOLDIER, STORY, SUBTITLES  # noqa: E402
+from lines import EXTRA, NARRATION, PAGES, SOLDIER, STORY, SUBTITLES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "kingdomsatwar"
@@ -155,24 +155,62 @@ def load_narration(source: Path, work: Path, style: str = "epic") -> dict:
     return info
 
 
-def load_story(source: Path, work: Path, style: str = "natural") -> dict:
+def load_story(source: Path, work: Path, style: str = "natural", lines: list[dict] | None = None, quality: float = 5) -> dict:
     """Die Zeilen des Erzählers zu den Kapiteln übernehmen und nachbearbeiten (wie die Intro-Zeilen); schreibt
     sounds/story/<id>_<de|en>.ogg und story/narration.json (Sprechdauer je Zeile, für die Titelkarten)."""
     durations = {}
-    for line in STORY:
+    for line in STORY if lines is None else lines:
         for lang in ("de", "en"):
             raw, sr = dsp.read_wav(source / f"story_raw_{line['id']}_{lang}.wav")
             y = tts.epic_narrator_chain(raw, sr, target_lufs=-16.0, style=style)
             path = SOUNDS / "story" / f"{line['id']}_{lang}.ogg"
-            dsp.write_ogg(y, SR, path, quality=5)
+            dsp.write_ogg(y, SR, path, quality=quality)
             dsp.write_wav(y, SR, work / "story" / f"{line['id']}_{lang}.wav")
             durations.setdefault(line["id"], {})[lang] = round(speech_length(y, SR), 3)
             print(f"  Kapitel {line['id']} {lang}: {durations[line['id']][lang]:.2f} s", flush=True)
-    STORY_DIR.mkdir(parents=True, exist_ok=True)
-    with open(STORY_DIR / "narration.json", "w", encoding="utf-8") as f:
-        json.dump({"lines": durations}, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    write_narration_json(durations, {})
     return durations
+
+
+PAGE_PAUSE = 0.85    # Sekunden Stille zwischen zwei Absätzen einer vorgelesenen Seite
+
+
+def load_pages(source: Path, work: Path, style: str = "studio", quality: float = 4) -> None:
+    """Die Seiten der Chronik: jeder Absatz einzeln gesprochen und bearbeitet, dann mit Pausen zu einer Aufnahme gefügt; schreibt
+    sounds/story/page_<id>_<de|en>.ogg sowie Dauer und Beginn jedes Absatzes nach story/narration.json (das Buch hebt ihn hervor)."""
+    durations, marks = {}, {}
+    for page in PAGES:
+        name = f"page_{page['id']}"
+        for lang in ("de", "en"):
+            parts, starts, t = [], [], 0.0
+            for n in range(1, len(page[lang]) + 1):
+                raw, sr = dsp.read_wav(source / f"story_raw_{name}_{n}_{lang}.wav")
+                y = tts.epic_narrator_chain(raw, sr, target_lufs=-16.0, style=style)
+                parts.append((t, y))
+                starts.append(round(t, 3))
+                t += speech_length(y, SR) + PAGE_PAUSE
+            total = np.zeros(max(int(round(s * SR)) + len(y) for s, y in parts), dtype=np.float64)
+            for s, y in parts:
+                at = int(round(s * SR))
+                total[at:at + len(y)] += y          # der Hall eines Absatzes klingt in die Pause hinein
+            dsp.write_ogg(np.clip(total, -1.0, 1.0), SR, SOUNDS / "story" / f"{name}_{lang}.ogg", quality=quality)
+            durations.setdefault(name, {})[lang] = round(speech_length(total, SR), 3)
+            marks.setdefault(name, {})[lang] = starts
+            print(f"  Seite {page['id']} {lang}: {durations[name][lang]:.2f} s", flush=True)
+    write_narration_json(durations, marks)
+
+
+def write_narration_json(durations: dict, marks: dict) -> None:
+    """Trägt neue Zeilen in story/narration.json ein; Zeilen, die es nicht mehr gibt, fallen weg."""
+    path = STORY_DIR / "narration.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    known = {line["id"] for line in STORY + EXTRA} | {f"page_{page['id']}" for page in PAGES}
+    lines = {k: v for k, v in {**data.get("lines", {}), **durations}.items() if k in known}
+    paragraphs = {k: v for k, v in {**data.get("marks", {}), **marks}.items() if k in known}
+    STORY_DIR.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"lines": dict(sorted(lines.items())), "marks": dict(sorted(paragraphs.items()))}, f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
 
 def plan_timeline(narr: dict) -> dict:
@@ -386,17 +424,28 @@ def write_sounds_json(voice_files: dict | None) -> None:
     data = {}
     if path.exists():
         data = json.load(open(path, encoding="utf-8"))
-    data[f"intro.music"] = {"sounds": [{"name": f"{NS}:intro/intro_music", "stream": True}],
+    # Zeilen, die es nicht mehr gibt (das Intro wurde kürzer, eine Kapitelzeile heißt anders), fallen weg
+    known = {f"intro.narration.{lang}.{i}" for lang in ("de", "en") for i in range(1, len(NARRATION) + 1)}
+    spoken = [line["id"] for line in STORY + EXTRA]
+    pages = [f"page_{page['id']}" for page in PAGES]
+    known |= {f"story.{name}.{lang}" for name in spoken + pages for lang in ("de", "en")}
+    data ={k: v for k, v in data.items() if not k.startswith(("intro.narration.", "story.")) or k in known}
+    data[f"intro.music"] ={"sounds": [{"name": f"{NS}:intro/intro_music", "stream": True}],
                             "subtitle": "subtitles.kingdomsatwar.intro.music"}
     for lang in ("de", "en"):
         for i in range(1, len(NARRATION) + 1):
-            data[f"intro.narration.{lang}.{i}"] = {"sounds": [f"{NS}:intro/narration_{lang}_{i:02d}"],
-                                                   "subtitle": "subtitles.kingdomsatwar.intro.narration"}
-    for line in STORY:
+            data.pop(f"intro.narration.{lang}.{i}", None)
+            if (SOUNDS / "intro" / f"narration_{lang}_{i:02d}.ogg").exists():     # ohne Aufnahme zeigt das Intro nur den Text
+                data[f"intro.narration.{lang}.{i}"] = {"sounds": [f"{NS}:intro/narration_{lang}_{i:02d}"],
+                                                       "subtitle": "subtitles.kingdomsatwar.intro.narration"}
+    for name in spoken + pages:
         for lang in ("de", "en"):
-            if (SOUNDS / "story" / f"{line['id']}_{lang}.ogg").exists():
-                data[f"story.{line['id']}.{lang}"] = {"sounds": [f"{NS}:story/{line['id']}_{lang}"],
-                                                       "subtitle": "subtitles.kingdomsatwar.story.narration"}
+            data.pop(f"story.{name}.{lang}", None)
+            if (SOUNDS / "story" / f"{name}_{lang}.ogg").exists():
+                file = f"{NS}:story/{name}_{lang}"
+                # die vorgelesenen Seiten sind lang: das Spiel lädt sie Stück für Stück
+                data[f"story.{name}.{lang}"] = {"sounds": [{"name": file, "stream": True} if name in pages else file],
+                                                "subtitle": "subtitles.kingdomsatwar.story.narration"}
     if voice_files:
         for key, files in voice_files.items():
             cat = key.split(".")[2]
@@ -413,7 +462,7 @@ def write_sounds_json(voice_files: dict | None) -> None:
 
 def report(work: Path) -> None:
     rows = []
-    for p in sorted(SOUNDS.rglob("*.ogg")):
+    for p in sorted([*(SOUNDS / "intro").glob("*.ogg"), *(SOUNDS / "story").glob("*.ogg")]):
         m = dsp.measure_file(p)
         rows.append(dict(file=str(p.relative_to(SOUNDS)), **m))
     with open(work / "report.json", "w") as f:
@@ -467,6 +516,7 @@ def main() -> None:
     ap.add_argument("--work", default=os.environ.get("KAW_AUDIO_WORK", str(ROOT / "build" / "audio-work")))
     ap.add_argument("--narration-source", default=None)
     ap.add_argument("--narration-style", default="epic", choices=["epic", "natural"])
+    ap.add_argument("--spectrograms", action="store_true", help="Bilder der Spektren (braucht librosa und matplotlib)")
     args = ap.parse_args()
     if not args.models:
         sys.exit("Bitte --models oder KAW_AUDIO_MODELS angeben (Ordner mit den Piper-Stimmen und FluidR3_GM.sf2).")
@@ -504,7 +554,8 @@ def main() -> None:
     write_sounds_json(voice_files)
 
     report(work)
-    spectrograms(work)
+    if args.spectrograms:
+        spectrograms(work)
     print("Untertitel-Schlüssel:", ", ".join(SUBTITLES))
     print("Fertig. Zwischendateien:", work)
 

@@ -131,8 +131,11 @@ public final class SessionState {
             "worldgen.lair.LairDesigns#DESIGNS", "worldgen.overworld.OverworldFeatures#ENTRIES", "worldgen.overworld.StandardBiomes#TOUCHES",
             "worldgen.overworld.StandardBiomes#PARTICLES", "worldgen.overworld.StandardBiomes#COLORS", "worldgen.realm.CastleDesign#CACHE",
             "worldgen.site.Wonders#ALL", "world.SessionState#FIELDS", "entity.creature.farm.FarmAnimalConversion$Originals#MAP",
+            // Tabellen, die erst beim ersten Nachschlagen entstehen (vorher leer)
+            "brewing.Drinks#table", "event.ModLogStripping#stripped", "registry.Pantry#SMOKED", "trade.MarketPrices#ITEMS",
+            "trade.MarketPrices#CATEGORIES",
             // werden beim ersten Zugriff bzw. beim Start in der neuen Welt neu gebaut
-            "war.RealmBorders#doneSet", "season.Seasons#feels");
+            "war.RealmBorders#doneSet", "war.RealmBorders#doneList", "season.Seasons#feels");
 
     /** Einzelne Werte, die beim Wechsel der Welt auf ihren Anfang zurückgehen. */
     private record Start(String owner, String field, Object value) {}
