@@ -13,7 +13,8 @@ from .entity_looks import CUTOUT, GLASSY, LOOK, any_of, euler
 #: Bilder, die es nur in Minecraft gibt: dort heißen sie so (benutzt wird nur ihr Name, das Bild bleibt im Spiel)
 VANILLA_TEXTURES = {"block/cobblestone": "textures/blocks/cobblestone", "block/end_stone": "textures/blocks/end_stone", "block/stone": "textures/blocks/stone",
                     "block/magma": "textures/blocks/magma", "block/mossy_cobblestone": "textures/blocks/cobblestone_mossy", "block/packed_ice": "textures/blocks/ice_packed",
-                    "block/netherrack": "textures/blocks/netherrack", "block/purpur_block": "textures/blocks/purpur_block", "block/obsidian": "textures/blocks/obsidian"}
+                    "block/netherrack": "textures/blocks/netherrack", "block/purpur_block": "textures/blocks/purpur_block", "block/obsidian": "textures/blocks/obsidian",
+                    "block/end_stone_bricks": "textures/blocks/end_bricks"}
 
 
 def corners(node):

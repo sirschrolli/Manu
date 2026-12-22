@@ -36,6 +36,14 @@ def cube(raw, pivot, size):
         spread = v[:, :3].max(0) - v[:, :3].min(0)
         axis = int(np.argmin(spread))
         side = v[0, axis] < (lo[axis] + hi[axis]) / 2
+        if hi[axis] - lo[axis] < EPS and "n" in f:
+            # Flache Quader (Flughäute, Flossen, Haare): Vorder- und Rückseite liegen in derselben Ebene, nur die Normale unterscheidet sie
+            normal = np.array(f["n"], float)
+            if abs(normal[axis]) < 0.5:
+                axis = int(np.argmax(np.abs(normal)))
+                side = v[0, axis] < (lo[axis] + hi[axis]) / 2
+            else:
+                side = normal[axis] < 0
         name = [("x-", "x+"), ("y-", "y+"), ("z-", "z+")][axis][0 if side else 1]
         faces[name] = v
     if not faces:
@@ -88,6 +96,8 @@ def cube(raw, pivot, size):
                                   ("x-", "east", dict(z=1, y=0), dict(z=0, y=1)), ("x+", "west", dict(z=0, y=0), dict(z=1, y=1)),
                                   ("y-", "up", dict(x=0, z=1), dict(x=1, z=0)), ("y+", "down", dict(x=0, z=0), dict(x=1, z=1))):
         if name in faces:
+            if np.sort(faces[name][:, :3].max(0) - faces[name][:, :3].min(0))[1] < EPS:
+                continue                      # (nur eine Linie: die schmale Seite eines flachen Quaders)
             (us, vs), (ue, ve) = at(name, **start), at(name, **end)
             uv[bed] = {"uv": vec(us, vs), "uv_size": vec(ue - us, ve - vs)}
     out["uv"] = uv
