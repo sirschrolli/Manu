@@ -1,2 +1,2 @@
-run=51052953217
-pattern=zeilen-*
+run=51060380371
+pattern=aussprache-*
