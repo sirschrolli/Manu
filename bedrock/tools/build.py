@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaw.common import Context  # noqa: E402
 
 # Reihenfolge zählt: Wer Bilder, Texte oder Kennungen anmeldet, kommt vor „finish“
-STEPS = ["items", "equipment", "blocks", "worldgen", "recipes", "loot", "entities", "spawns", "structures", "sounds", "texts"]
+STEPS = ["items", "equipment", "blocks", "worldgen", "recipes", "loot", "entities", "spawns", "structures", "town", "sounds", "texts"]
 
 
 def main():

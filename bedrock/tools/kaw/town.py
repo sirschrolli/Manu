@@ -1,0 +1,344 @@
+"""Die Siedlung: Aus dem Export der Java-Mod (`export/bauplaene.tar.xz`, geschrieben von `gametest/BedrockTown.java`) werden Tabellen für die Scripts.
+
+  scripts/data/ground.js       was jeder eigene Block für einen Fußgänger ist (frei, begehbar, Mauer, Tür …) – für core/walk.js
+  scripts/data/town_plans.js   alle Entwürfe aller Gebäude: Blöcke in Baureihenfolge, Baustoffe, Betten, Truhe, Arbeitsplatz, Eingang
+  scripts/data/town_trades.js  die Angebote aller Händler
+  scripts/data/town_goods.js   was ein Gegenstand als Baustoff, als Essen und auf dem Markt wert ist, und sein Bild
+  structures/kaw/town/*.mcstructure   Blöcke, deren Farbe oder Inhalt kein Script setzen kann (Betten, Banner, Töpfe), je Drehung
+
+Baupläne stehen in Bauplankoordinaten wie in Java: x nach rechts, y nach oben (0 = Fußboden, eine Lage über dem Gelände), z nach hinten; die Tür
+zeigt nach −z. Gedreht wird im Script; die Zustände der Blöcke gibt es in allen vier Drehungen fertig."""
+from __future__ import annotations
+
+import io
+import json
+import re
+import tarfile
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+from . import vanilla
+from .common import BEDROCK, MOD
+from .mcstructure import Structure, byte
+from .vanillastates import parse, translate
+
+ARCHIVE = BEDROCK / "export/bauplaene.tar.xz"
+ICONS = Path(__file__).with_name("vanilla_icons.json")
+#: So viele der ersten Entwürfe werden nicht mehr gebaut (die schlichten Häuser von einst, siehe Blueprints.retired); alte Welten gibt es hier nicht
+RETIRED = {"house": 4, **dict.fromkeys(("lumber_hut", "storehouse", "well", "smithy", "mine", "market", "tavern", "townhouse", "barracks", "map_house", "throne_hall", "jail", "inn",
+                                        "glassworks"), 1)}
+#: Ziffern für die langen Reihen: druckbare Zeichen ohne Anführungszeichen und Rückstrich
+DIGITS = "".join(chr(c) for c in range(35, 127) if c != 92)
+BASE = len(DIGITS)
+
+
+def digits(value: int, width: int) -> str:
+    out = ""
+    for _ in range(width):
+        out = DIGITS[value % BASE] + out
+        value //= BASE
+    if value:
+        raise ValueError("zu groß für so wenige Ziffern")
+    return out
+
+
+def js(value) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+# ---------------------------------------------------------------------------------------------------------------- Boden
+#: Was core/walk.js unterscheidet (dieselben Nummern stehen dort)
+FREE, FULL, WALL, DOOR, GATE, BAD, WATER, SLAB, LOW, CLIMB = range(10)
+
+
+def ground(ctx) -> dict:
+    """Jeder eigene Block, der nicht einfach ein voller Block ist: Kennung ohne Namensraum -> Art."""
+    found = {}
+    for file in sorted((ctx.bp / "blocks").glob("*.json")):
+        block = json.loads(file.read_text(encoding="utf-8"))["minecraft:block"]
+        name = block["description"]["identifier"].split(":")[1]
+        parts = [block.get("components", {})] + [p.get("components", {}) for p in block.get("permutations", [])]
+        boxes = [p["minecraft:collision_box"] for p in parts if "minecraft:collision_box" in p]
+        if re.search(r"(?<!trap)door$", name):
+            found[name] = DOOR
+        elif name.endswith("_fence_gate"):
+            found[name] = GATE
+        elif name.endswith("_slab"):
+            found[name] = SLAB
+        elif not boxes or name.endswith("_stairs"):
+            continue                                       # ein voller Block – oder eine Treppe, über die man wie über Blöcke geht
+        elif name in ("dungeon_spikes", "thorn_hedge", "bramble", "abyss_rift", "void_rift"):
+            found[name] = BAD
+        else:
+            kind = []
+            for box in boxes:
+                if box is False or box == []:
+                    kind.append(FREE)
+                    continue
+                if box is True:
+                    kind.append(FULL)
+                    continue
+                shapes = box if isinstance(box, list) else [{"min": [box["origin"][0] + 8, box["origin"][1], box["origin"][2] + 8],
+                                                             "max": [box["origin"][0] + 8 + box["size"][0], box["origin"][1] + box["size"][1], box["origin"][2] + 8 + box["size"][2]]}]
+                top = max(s["max"][1] for s in shapes)
+                middle = [s for s in shapes if s["min"][0] <= 6 and s["max"][0] >= 10 and s["min"][2] <= 6 and s["max"][2] >= 10]
+                floor = max((s["max"][1] for s in middle), default=0)
+                wide = any(s["max"][0] - s["min"][0] >= 13 and s["max"][2] - s["min"][2] >= 13 and s["max"][1] >= 14 for s in shapes)
+                kind.append(FREE if top <= 3 else FULL if wide and top <= 16 else LOW if 6 <= floor <= 9 and top <= 9 else WALL)
+            worst = next(k for k in (WALL, LOW, FULL, FREE) if k in kind)
+            if worst != FULL:
+                found[name] = worst
+    return found
+
+
+# ---------------------------------------------------------------------------------------------------------------- Baupläne
+class Plans:
+    def __init__(self, ctx):
+        self.ctx, self.names, self.states, self.palette, self.keys = ctx, [], [], [], {}
+        self.specials = 0
+
+    def number(self, table: list, value) -> int:
+        if value not in table:
+            table.append(value)
+        return table.index(value)
+
+    def state(self, block) -> str:
+        """Die Zustände eines Blocks als „0=north,3=true“ (vorn die Nummer des Namens)."""
+        return ",".join(f"{self.number(self.states, k)}={str(v).lower() if isinstance(v, bool) else v}" for k, v in sorted(block.states.items()))
+
+    def special(self, four, props) -> str | None:
+        """Blöcke mit Daten, die kein Script setzen kann, liegen als kleine Bauwerke bei (Nummer der Drehung am Ende)."""
+        kind = (four[0].entity or {}).get("id")
+        if kind not in ("Bed", "Banner", "FlowerPot"):
+            return None
+        data = four[0].entity
+        if kind == "FlowerPot" and "PlantBlock" not in data:
+            return None
+        plant = data.get("PlantBlock")
+        what = {"Bed": lambda: f"bed_{data['color'][1]}_{props['part']}_{props['facing']}",
+                "Banner": lambda: f"{four[0].name.split(':')[1]}_{data['Base']}_{props.get('facing', props.get('rotation'))}",
+                "FlowerPot": lambda: f"pot_{plant.name.split(':')[1]}"}[kind]()
+        for turn, block in enumerate(four):
+            file = self.ctx.bp / f"structures/kaw/town/{what}_{turn}.mcstructure"
+            if file.exists():
+                continue
+            entity = ({"id": "Bed", "color": byte(data["color"][1]), "isMovable": byte(1)} if kind == "Bed" else
+                      {k: v for k, v in data.items()} if kind == "Banner" else
+                      {"id": "FlowerPot", "PlantBlock": {"name": plant.name, "states": {k: byte(v) if isinstance(v, bool) else v for k, v in plant.states.items()},
+                                                         "version": (1 << 24) | (26 << 16) | (70 << 8)}})
+            Structure(np.zeros((1, 1, 1), np.int32), [block.key], None, {(0, 0, 0): entity}).write(file)
+            self.specials += 1
+        return what
+
+    @staticmethod
+    def mates(name: str, props: dict) -> list:
+        """Wo die anderen Teile eines mehrteiligen Blocks stehen (in Bauplankoordinaten)."""
+        if name.endswith("_bed") and "part" in props:
+            x, z = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[props["facing"]]
+            return [[x, 0, z]] if props["part"] == "foot" else [[-x, 0, -z]]
+        if props.get("half") in ("lower", "upper"):
+            return [[0, 1, 0]] if props["half"] == "lower" else [[0, -1, 0]]
+        if props.get("part") in ("lower", "middle", "upper"):
+            own = ("lower", "middle", "upper").index(props["part"])
+            return [[0, k - own, 0] for k in range(3) if k != own]
+        return []
+
+    def entry(self, java: dict) -> int:
+        key = json.dumps(java, sort_keys=True)
+        if key not in self.keys:
+            four = [translate(self.ctx, s) for s in java["states"]]
+            name, props = parse(java["states"][0])
+            states = [self.state(b) for b in four]
+            if len(set(states)) == 1:
+                states = states[:1]
+            flags = ("a" if java.get("air") or four[0].name == "minecraft:air" else "") + ("p" if java.get("plant") else "") + ("t" if java.get("traps") else "") + \
+                    ("w" if any(b.water for b in four) else "")
+            item = [self.number(self.names, four[0].name), java["material"], flags, *states]
+            extra = {}
+            if mates := self.mates(name, props):
+                extra["m"] = mates
+            if special := self.special(four, props):
+                extra["s"] = special
+            if name.endswith(("wheat", "carrots", "potatoes", "beetroots", ":barley", ":cabbages", ":onions", ":garlic", ":tomatoes", ":hops", ":grapes")) and "age" in props:
+                extra["c"] = 1
+            if extra:
+                item.append(extra)
+            self.keys[key] = len(self.palette)
+            self.palette.append(item)
+        return self.keys[key]
+
+    def plan(self, data: dict) -> dict:
+        x0, y0, z0, x1, y1, z1 = data["bounds"]
+        table = [self.entry(e) for e in data["palette"]]
+        cells = np.array(data["blocks"], np.int64).reshape(-1, 4)
+        x0, y0, z0 = min(x0, int(cells[:, 0].min())), min(y0, int(cells[:, 1].min())), min(z0, int(cells[:, 2].min()))
+        sx, sz = x1 - x0 + 1, z1 - z0 + 1
+        blocks = "".join(digits(((y - y0) * sz + (z - z0)) * sx + (x - x0), 3) + digits(table[p], 2) for x, y, z, p in cells.tolist())
+        columns = lambda list_: "".join(digits((z - z0) * sx + (x - x0), 2) for x, _, z in list_)  # noqa: E731
+        for name in ("footprint", "yard"):
+            if any(c[1] != 0 for c in data[name]):
+                raise ValueError(f"{data['type']} {data['design']}: {name} nicht auf Höhe 0")
+        base = translate(self.ctx, data["foundation"])
+        out = {"n": data["design"], "box": [x0, y0, z0, x1, y1, z1], "cost": data["costs"], "b": blocks, "f": columns(data["footprint"]), "y": columns(data["yard"]),
+               "base": base.name + ("|" + self.state(base) if base.states else ""), "beds": data["beds"], "chest": data.get("chest"), "work": data.get("work"), "door": data["entrance"]}
+        if data["marks"]:
+            out["marks"] = data["marks"]
+        if data["anchors"]:
+            out["at"] = data["anchors"]
+        # der Fingerabdruck: Ändert eine spätere Fassung den Entwurf, erkennt sie Häuser, die nach dem alten stehen
+        out["print"] = zlib.crc32((blocks + js([self.palette[i] for i in table])).encode()) or 1
+        return out
+
+
+# ---------------------------------------------------------------------------------------------------------------- Waren
+class Goods:
+    COLORS = vanilla.COLORS
+
+    def __init__(self, ctx):
+        self.ctx, self.special = ctx, {}
+        self.known = {json.loads(f.read_text(encoding="utf-8"))["minecraft:item"]["description"]["identifier"] for f in (ctx.bp / "items").rglob("*.json")}
+        self.blocks = {f"{MOD}:{f.stem}" for f in (ctx.bp / "blocks").glob("*.json")}
+        self.icons = json.loads(ICONS.read_text(encoding="utf-8"))
+        self.used = set()
+
+    def loot(self, name: str, entry: dict) -> str:
+        """Gegenstände, die ein Script nicht selbst machen kann (Farbe eines Betts, Pfeile mit Trank), kommen aus einer kleinen Beutetabelle."""
+        if name not in self.special:
+            self.special[name] = True
+            self.ctx.write("bp", f"loot_tables/{MOD}/trade/{name}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "weight": 1, **entry}]}]})
+        return name
+
+    #: Trankpfeile: die Nummer der Wirkung in Bedrock (Trank + 1)
+    ARROWS = {"night_vision": 6, "long_night_vision": 7, "invisibility": 8, "long_invisibility": 9, "leaping": 10, "fire_resistance": 13, "swiftness": 15, "slowness": 18, "water_breathing": 20,
+              "healing": 22, "strong_healing": 23, "harming": 24, "strong_harming": 25, "poison": 26, "regeneration": 29, "strength": 32, "weakness": 35, "slow_falling": 41}
+
+    def stack(self, java: dict | None):
+        """Ein Stapel als [Kennung, Anzahl, Besonderes]; None für nichts."""
+        if not java:
+            return None
+        name, count, parts = java["id"], java.get("count", 1), java.get("components", {})
+        plain, more = name.split(":")[1], {}
+        for color in self.COLORS:
+            for kind in ("banner", "bed"):
+                if name == f"minecraft:{color}_{kind}":
+                    number = self.COLORS.index(color)
+                    more["l"] = self.loot(f"{color}_{kind}", {"name": f"minecraft:{kind}", "functions": [{"function": "set_data", "data": 15 - number if kind == "banner" else number}]})
+                    self.used.add(plain)
+                    return [f"minecraft:{kind}", count, {**more, "i": plain}]
+        if name == "minecraft:tipped_arrow":
+            potion = parts["minecraft:potion_contents"]["potion"].split(":")[1]
+            more["l"] = self.loot(f"arrow_{potion}", {"name": "minecraft:arrow", "functions": [{"function": "set_data", "data": self.ARROWS[potion]}]})
+            return ["minecraft:arrow", count, {**more, "p": potion}]
+        if name in ("minecraft:potion", "minecraft:splash_potion"):
+            potion = parts["minecraft:potion_contents"]["potion"].split(":")[1]
+            more["l"] = self.loot(f"{plain}_{potion}", {"name": name, "functions": [{"function": "set_potion", "id": {"night_vision": "nightvision", "long_night_vision": "long_nightvision"}.get(potion, potion)}]})
+            self.used.add("potion")
+            return [name, count, {**more, "p": potion}]
+        if name == "minecraft:filled_map":
+            self.used.add("filled_map")
+            return ["minecraft:filled_map", count, {"n": parts["minecraft:item_name"]["translate"]}]
+        if name == "minecraft:written_book":
+            return ["minecraft:written_book", count, {"n": parts["minecraft:item_name"]["translate"]}]
+        if name == f"{MOD}:recipe_card":
+            return [name, count, {"dish": parts[f"{MOD}:dish"]}]
+        if name == f"{MOD}:stained_window":
+            state = parts.get("minecraft:block_state", {})
+            state["pattern"] = {"cross": "star"}.get(state.get("pattern"), state.get("pattern"))      # keine Kreuze
+            more["window"] = [state.get("pattern"), state.get("ground"), state.get("figure")]
+        for key in ("minecraft:enchantments", "minecraft:stored_enchantments"):
+            if key in parts:
+                more["e"] = {k.split(":")[1]: v for k, v in parts[key].items()}
+        if "minecraft:dyed_color" in parts:
+            more["c"] = parts["minecraft:dyed_color"]
+        if f"{MOD}:fish_bag" in parts:
+            more["bag"] = parts[f"{MOD}:fish_bag"]["level"]
+        known = vanilla.name(name)
+        if known.startswith(MOD) and known not in self.known and known not in self.blocks:
+            self.ctx.warn(f"Handel: {known} gibt es (noch) nicht")
+        if known.startswith("minecraft:"):
+            self.used.add(known.split(":")[1])
+        return [known, count, more] if more else [known, count]
+
+    def offer(self, java: dict) -> list:
+        """[gibt, Münzen, bekommt, Münzen, Besonderes]"""
+        out = [self.stack(java.get("give")), java["giveCoins"], self.stack(java.get("get")), java["getCoins"]]
+        return out + [java["special"]] if "special" in java else out
+
+    def swap(self, java: dict) -> list:
+        """Tausch der Umbrer: [Preis, zweiter Preis, Ware, wie oft]"""
+        return [self.stack(java.get("a")), self.stack(java.get("b")), self.stack(java.get("get")), java["uses"]]
+
+
+def trades(goods: Goods, offers: dict) -> dict:
+    """Alle Angebote; gleiche stehen nur einmal da, jede Spielart nennt ihre Nummern."""
+    table, numbers = [], {}
+
+    def number(offer):
+        key = js(offer)
+        if key not in numbers:
+            numbers[key] = len(table)
+            table.append(offer)
+        return numbers[key]
+
+    lists = lambda variants, make: [[number(make(o)) for o in v] for v in variants]  # noqa: E731
+    kinds = {}
+    for name, offers_ in offers["citizen"].items():
+        kinds["citizen/" + name] = lists([offers_], goods.offer)
+    for group in ("villager", "traveler", "mermaid"):
+        for name, variants in offers[group].items():
+            if any(variants):
+                kinds[f"{group}/{name}"] = lists(variants, goods.offer)
+    kinds["wanderer"] = lists(offers["wanderer"], goods.offer)
+    for name in ("dungeon_trader", "archaeologist"):
+        kinds[name] = lists([offers[name]], goods.offer)
+    for name, variants in offers["umbrer"].items():
+        if any(variants):
+            kinds["umbrer/" + name] = lists(variants, goods.swap)
+    return {"offers": table, "kinds": {k: v if any(a != v[0] for a in v) else v[:1] for k, v in kinds.items()}}
+
+
+def worth(goods: Goods, java: dict) -> dict:
+    """Baustoffe, Nährwerte und Marktposten nach der Kennung in Bedrock (Fische erkennt das Script am Namen)."""
+    out = {"material": {}, "food": {}, "market": {}}
+    for name, value in java.items():
+        known = vanilla.name(name)
+        if ":fish_" in name or known.startswith(MOD) and known not in goods.known and known not in goods.blocks:
+            continue
+        for key in out:
+            if key in value:
+                out[key][known] = value[key]
+        if known.startswith("minecraft:"):
+            goods.used.add(known.split(":")[1])
+    return out
+
+
+def run(ctx) -> None:
+    ctx.write("bp", "scripts/data/ground.js", "// Erzeugt von tools/kaw/town.py: was eigene Blöcke für einen Fußgänger sind (Nummern siehe core/walk.js); alle anderen sind volle Blöcke.\n"
+              f"export const GROUND = {js(ground(ctx))};\n")
+    if not ARCHIVE.is_file():
+        ctx.warn("Siedlung: kein Export (bedrock/export/bauplaene.tar.xz)")
+        return
+    with tarfile.open(ARCHIVE) as tar:
+        files = {m.name: json.load(io.TextIOWrapper(tar.extractfile(m), "utf-8")) for m in tar if m.isfile()}
+    plans, all_ = Plans(ctx), {}
+    for name in sorted((n for n in files if n.startswith("plans/")), key=lambda n: (files[n]["type"], files[n]["design"])):
+        data = files[name]
+        if data["design"] >= RETIRED.get(data["type"], 0):
+            all_.setdefault(data["type"], []).append(plans.plan(data))
+    ctx.write("bp", "scripts/data/town_plans.js", "// Erzeugt von tools/kaw/town.py aus den Bauplänen der Java-Mod – nicht von Hand ändern. Aufbau: scripts/town/plans.js\n"
+              f"export const DIGITS = {js(DIGITS)};\nexport const NAMES = {js(plans.names)};\nexport const STATES = {js(plans.states)};\nexport const PALETTE = {js(plans.palette)};\n"
+              f"export const PLANS = {js(all_)};\n")
+    goods = Goods(ctx)
+    table = trades(goods, files["offers.json"])
+    ctx.write("bp", "scripts/data/town_trades.js", "// Erzeugt von tools/kaw/town.py: [gibt, Münzen, bekommt, Münzen, Besonderes]; bei Umbrern [Preis, zweiter Preis, Ware, wie oft]\n"
+              f"export const OFFERS = {js(table['offers'])};\nexport const TRADERS = {js(table['kinds'])};\n")
+    values = worth(goods, files["goods.json"])
+    icons = {k: goods.icons[k].removeprefix("textures/") for k in sorted(goods.used) if k in goods.icons}
+    missing = [k for k in goods.used if k not in goods.icons]
+    if missing:
+        ctx.warn(f"ohne Bild im Handel: {missing[:20]}")
+    ctx.write("bp", "scripts/data/town_goods.js", "// Erzeugt von tools/kaw/town.py: Baustoff [Art, Einheiten], Nährwert, Marktposten [Stück, Bronze, Warengruppe], Bilder der Gegenstände von Minecraft\n"
+              f"export const MATERIAL = {js(values['material'])};\nexport const FOOD = {js(values['food'])};\nexport const MARKET = {js(values['market'])};\nexport const ICONS = {js(icons)};\n")
+    ctx.report(f"{sum(len(v) for v in all_.values())} Entwürfe, {len(plans.palette)} Zustände, {plans.specials} kleine Bauwerke, {len(table['offers'])} Angebote")
