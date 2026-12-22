@@ -1,0 +1,127 @@
+// Getroffen werden, fallen, lernen: Schild und Panzer, der zweite Atem der Legende, Kampferfahrung und Aufstieg.
+import { system, world } from "@minecraft/server";
+import { afterDamage, onDamage } from "../../core/damage.js";
+import { particle, sound } from "../../core/fx.js";
+import { emit } from "../../core/bus.js";
+import { t } from "../../core/text.js";
+import { chance, dist } from "../../core/vec.js";
+import { everyFighter, fighterOf, setShare, share } from "../fighter.js";
+import { allied, alliedEntities, kindOf, sideOf } from "../sides.js";
+import { grudge, setTarget } from "./brain.js";
+import { cheer, dress, keep, levelOf, nameOf, report } from "./men.js";
+import { isWomanName } from "./names.js";
+import { strike } from "./roster.js";
+import { raise } from "./fight.js";
+import { HUNGRY_DAMAGE } from "./types.js";
+import { BOSS, LEGEND, LEGEND_RANGE, MAX_LEVEL, PER_DAMAGE, SECOND_WIND, SHARE, SHARE_RANGE, killXp, levelFor, minLevel, total } from "./veterancy.js";
+
+// ------------------------------------------------------------------------------------------------ Treffer
+// Verbündete verletzen einander nicht – auch der Herr trifft seine Leute nicht aus Versehen; wer hungert, schlägt schwächer zu
+onDamage("Heer: Freund und Feind", 5, hit => {
+  const by = fighterOf(hit.attacker), to = fighterOf(hit.target);
+  if (!by && !to || !hit.attacker || hit.attacker.id === hit.target.id) return;
+  if (alliedEntities(hit.attacker, hit.target)) hit.cancel = true;
+  else if (by?.me?.hu) hit.amount *= HUNGRY_DAMAGE;
+});
+
+/** Vor dem Treffer (nach Schild und Rüstung): Am Plattenpanzer gleiten viele Pfeile ab. */
+export function guard(f, hit) {
+  if (f.type.id === "man_at_arms" && (hit.projectile || hit.cause === "projectile")) hit.amount *= 0.7;
+}
+export function blocked(f) {
+  sound(f.entity.dimension, "item.shield.block", f.entity.location, { volume: 1, pitch: 0.8 + Math.random() * 0.4 });
+}
+export function hurt(f, hit) {
+  const { entity, me, type } = f, foe = hit.attacker;
+  voice(f, "hurt");
+  if (me.r >= 4 && share(f) < 0.25 && system.currentTick - (f.wind ?? -SECOND_WIND) >= SECOND_WIND) secondWind(f);
+  if (hit.projectile && type.shielded && !(f.shield > hit.now) && hit.now >= (f.unshield ?? 0)) raise(f, hit.now, 30);
+  if (!foe?.isValid || foe.id === f.id || alliedEntities(foe, entity)) return;
+  if (f.side.lord) grudge(f.side.lord, foe, 300);
+  if (!f.target || foe.id !== f.target.id && chance(0.35) && f.ordered !== f.target.id) setTarget(f, foe);
+  // die Kameraden daneben stehen ihm bei
+  for (const mate of everyFighter()) {
+    if (!mate.me || mate === f || mate.target || !mate.entity.isValid || !allied(f.side, mate.side) || dist(mate.entity.location, entity.location) > 16) continue;
+    setTarget(mate, foe);
+  }
+}
+/** Eigene Stimmen: Soldaten grunzen und stöhnen, Soldatinnen haben die Frauenstimme; gesprochen wird nicht. */
+function voice(f, what) {
+  const id = isWomanName(f.me.name) ? `entity.human.${what}_female` : `entity.soldier.${what}`;
+  sound(f.entity.dimension, `kingdomsatwar:${id}`, f.entity.location, { pitch: 0.92 + (f.me.name.length * 37 % 16) / 100 });
+}
+function secondWind(f) {
+  const { entity, me } = f, at = entity.location;
+  f.wind = system.currentTick;
+  setShare(f, 0.5);
+  particle(entity.dimension, "totem_of_undying", { ...at, y: at.y + 1 }, { count: 40, spread: { x: 0.4, y: 0.7, z: 0.4 }, speed: 0.4 });
+  sound(entity.dimension, "random.totem", at, { volume: 0.5, pitch: 1.15 });
+  report(me, at, ["§6", t("message.kingdomsatwar.soldier.second_wind", nameOf(me))]);
+}
+
+/** Andere Regeln, ehe jemand fällt (Gefangenschaft): `fn(soldat, ereignis)` gibt wahr zurück, wenn er nicht einfach tot ist. */
+export const lastRites = [];
+export function fallen(f, event) {
+  const { me, entity } = f, at = entity.location;
+  voice(f, "death");
+  for (const fn of lastRites) if (fn(f, event)) break;
+  // was ihm sein Herr gegeben hat, fällt zu Boden
+  for (const gear of [me.w, me.s]) if (gear) dropGear(entity.dimension, at, gear);
+  strike(me);
+}
+import { gearStack } from "./gear.js";
+function dropGear(dimension, at, gear) {
+  const stack = gearStack(gear);
+  if (stack) dimension.spawnItem(stack, { ...at, y: at.y + 0.5 });
+}
+
+// ------------------------------------------------------------------------------------------------ Lernen
+/** Lohnt dieser Kampf? Monster, Banditen, Krieger, fremde Soldaten, Bosse – nie Freunde, Vieh oder Dorfbewohner. */
+function worthy(f, target) {
+  const kind = kindOf(target);
+  if (target.id === f.id || allied(f.side, sideOf(target))) return false;
+  return kind.monster || kind.bandit || kind.realm || kind.soldier || kind.boss || target.id === f.target?.id && kind.player;
+}
+export function award(f, amount) {
+  const { me } = f;
+  if (!(amount > 0) || !me || me.x >= total(MAX_LEVEL)) return;
+  if (me.r < 4 && [...everyFighter()].some(l => l.me?.r === 4 && l !== f && l.entity.isValid && allied(f.side, l.side) && dist(l.entity.location, f.entity.location) <= LEGEND_RANGE)) amount *= LEGEND;
+  f.learned = (f.learned ?? 0) + amount;
+  const whole = Math.floor(f.learned);
+  if (whole <= 0) return;
+  f.learned -= whole;
+  const before = levelOf(me), missing = 1 - share(f);
+  me.x = Math.min(total(MAX_LEVEL), me.x + whole);
+  const after = levelFor(me.x);
+  keep(f);
+  if (after <= before) return;
+  f.fresh = false;
+  setShare(f, 1 - missing);
+  celebrate(f, before, after);
+}
+function celebrate(f, from, to) {
+  const { entity, me } = f, at = entity.location;
+  particle(entity.dimension, "totem_of_undying", { ...at, y: at.y + 1 }, { count: 26, spread: { x: 0.35, y: 0.6, z: 0.35 }, speed: 0.25 });
+  sound(entity.dimension, "random.levelup", at, { volume: 0.55, pitch: 1.25 });
+  report(me, at, ["§6", t("message.kingdomsatwar.soldier.level_up", nameOf(me), to)]);
+  const need = minLevel(me.r + 1);
+  if (me.r < 4 && from < need && to >= need) report(me, at, ["§e", t("message.kingdomsatwar.soldier.rank_ready", nameOf(me), t(`soldier.kingdomsatwar.rank.${me.r + 1}`))], { chat: true });
+}
+afterDamage("Kampferfahrung", ({ attacker, target, amount }) => {
+  const f = attacker && fighterOf(attacker);
+  if (!f?.me || !(amount > 0) || !worthy(f, target)) return;
+  award(f, Math.min(amount, target.getComponent("minecraft:health")?.effectiveMax ?? amount) * PER_DAMAGE);
+});
+world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
+  const f = fighterOf(damageSource.damagingEntity);
+  if (!f?.me || !f.entity.isValid || !deadEntity?.isValid || !worthy(f, deadEntity)) return;
+  const xp = killXp(deadEntity.getComponent("minecraft:health")?.effectiveMax ?? 20, kindOf(deadEntity).boss);
+  award(f, xp);
+  for (const mate of everyFighter()) {
+    if (mate !== f && mate.me && mate.entity.isValid && allied(f.side, mate.side) && dist(mate.entity.location, f.entity.location) <= SHARE_RANGE) award(mate, xp * SHARE);
+  }
+  if (chance(0.5)) cheer(f);
+  const lord = f.side.lord && world.getEntity(f.side.lord);
+  if (lord) emit("soldier_kill", { player: lord, entity: f.entity, victim: deadEntity });
+});
+export { BOSS, dress };

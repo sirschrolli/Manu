@@ -1,0 +1,23 @@
+# Texte der Java-Mod, die das Heer übernimmt
+message.kingdomsatwar.command.*
+message.kingdomsatwar.garrison.*
+message.kingdomsatwar.recruit.*
+message.kingdomsatwar.soldier.*
+message.kingdomsatwar.soldier_*
+gui.kingdomsatwar.mercenaries.*
+gui.kingdomsatwar.recruitment.*
+gui.kingdomsatwar.soldier.*
+soldier.kingdomsatwar.*
+camp.kingdomsatwar.*
+item.kingdomsatwar.command_baton
+entity.kingdomsatwar.swordsman.name = entity.kingdomsatwar.swordsman
+entity.kingdomsatwar.archer.name = entity.kingdomsatwar.archer
+entity.kingdomsatwar.knight.name = entity.kingdomsatwar.knight
+entity.kingdomsatwar.captain.name = entity.kingdomsatwar.captain
+entity.kingdomsatwar.spearman.name = entity.kingdomsatwar.spearman
+entity.kingdomsatwar.crossbowman.name = entity.kingdomsatwar.crossbowman
+entity.kingdomsatwar.shieldbearer.name = entity.kingdomsatwar.shieldbearer
+entity.kingdomsatwar.man_at_arms.name = entity.kingdomsatwar.man_at_arms
+entity.kingdomsatwar.lancer.name = entity.kingdomsatwar.lancer
+entity.kingdomsatwar.engineer.name = entity.kingdomsatwar.engineer
+entity.kingdomsatwar.field_surgeon.name = entity.kingdomsatwar.field_surgeon

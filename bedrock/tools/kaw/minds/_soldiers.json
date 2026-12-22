@@ -1,0 +1,34 @@
+{
+  "names": ["swordsman", "archer", "knight", "captain", "spearman", "crossbowman", "shieldbearer", "man_at_arms", "lancer", "engineer", "field_surgeon"],
+  "properties": {
+    "kingdomsatwar:hands": {"type": "int", "range": [0, 9], "default": 0, "client_sync": true},
+    "kingdomsatwar:rest": {"type": "int", "range": [0, 2], "default": 0, "client_sync": true},
+    "kingdomsatwar:rank": {"type": "int", "range": [0, 4], "default": 0, "client_sync": true}
+  },
+  "components": {
+    "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625},
+    "minecraft:behavior.melee_box_attack": null,
+    "minecraft:behavior.ranged_attack": null,
+    "minecraft:behavior.nearest_attackable_target": null,
+    "minecraft:behavior.hurt_by_target": null,
+    "minecraft:behavior.open_door": null,
+    "minecraft:annotation.open_door": null,
+    "minecraft:damage_sensor": null,
+    "minecraft:leashable": null,
+    "minecraft:shooter": null,
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}]},
+            "event": "kaw:touch",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.soldier",
+          "swing": true
+        }
+      ]
+    }
+  },
+  "events": {"kaw:touch": {}}
+}
