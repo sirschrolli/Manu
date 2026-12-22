@@ -28,6 +28,9 @@ HUMAN = {"head": ((-4, -8, -4), (8, 8, 8), (0, 0), False), "body": ((-4, 0, -2),
 #: Zustände der Schöpfer-Ausrüstung: Ruhe, Laufen, Schleichen, Gleitflug
 STATES = [{"wide": 0, "tuck": 0, "walk": 0, "life_time": 0}, {"wide": 0, "tuck": 0, "walk": .8, "life_time": 1.3, "modified_distance_moved": 2.0},
           {"wide": 0, "tuck": 1, "walk": 0, "life_time": 2.2}, {"wide": 1, "tuck": 0, "walk": 0, "life_time": 3.1}]
+#: Kleider: Kapuze, Wappenrock, Umhang, Rucksäcke, mit und ohne Brustpanzer
+OUTFITS = [{"armor_damage_slot": h + 18 * (t + 18 * (b + 23 * p)), "has_armor_slot": float(a)}
+           for h, t, b, p, a in ((1, 1, 1, 0, 0), (1, 13, 1, 0, 1), (0, 0, 13, 0, 0), (12, 0, 0, 1, 0), (0, 16, 0, 2, 1), (0, 0, 17, 0, 1))]
 COLORS = {"head": (196, 146, 112), "body": (96, 104, 124), "right_arm": (196, 146, 112), "left_arm": (196, 146, 112), "right_leg": (70, 70, 96), "left_leg": (70, 70, 96)}
 
 
@@ -82,6 +85,9 @@ class Fitting:
         self.armor.parts = {p.name: p for p in root.parts}
         self.sets = armor.java_table("armor/ArmorPartsLayer.java", "SETS")
         self.images = {}
+        self.geometries = {g["description"]["identifier"]: g for folder in ("armor", "outfit") for f in (self.rp / f"models/entity/{folder}").glob("*.json")
+                           for g in json.loads(f.read_text(encoding="utf-8"))["minecraft:geometry"]}
+        self.controllers = json.loads((self.rp / "render_controllers/kaw_items.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"]
         self.animations = json.loads((self.rp / "animations/kaw_hold.animation.json").read_text(encoding="utf-8"))["animations"]
 
     def image(self, path: str) -> tuple:
@@ -98,6 +104,8 @@ class Fitting:
         k = image.width / size[0]
         out = []
         for corners, uv in faces:
+            if np.linalg.norm(np.cross(corners[1] - corners[0], corners[3] - corners[0])) < 1e-6:          # auf nichts geschrumpft: nicht zu sehen
+                continue
             uv = uv * k
             (x0, y0), (x1, y1) = np.floor(uv.min(0)).astype(int), np.ceil(uv.max(0)).astype(int)
             out.append((corners, uv, image, bool(bright[max(0, y0):max(y1, y0 + 1), max(0, x0):max(x1, x0 + 1)].any())))
@@ -108,9 +116,7 @@ class Fitting:
         return json.loads((self.rp / f"attachables/{name}.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
 
     def geometry(self, identifier: str) -> dict | None:
-        folder, _, name = identifier.removeprefix("geometry.kaw.").partition(".")
-        file = self.rp / f"models/entity/{folder}/{name}.geo.json"
-        return json.loads(file.read_text(encoding="utf-8"))["minecraft:geometry"][0] if file.exists() else None
+        return self.geometries.get(identifier)
 
     def bedrock(self, name: str, pose: dict, state=None) -> list:
         d, out = self.attachable(name), []
@@ -122,7 +128,10 @@ class Fitting:
                 if variable.removeprefix("variable.") not in env:
                     env[variable.removeprefix("variable.")] = haltung.molang(value, env)
             for bone, channels in self.animations[moves]["bones"].items():
-                bones[bone] = tuple(np.array([haltung.molang(v, env) for v in channels.get(k, rest)]) for k, rest in (("rotation", [0] * 3), ("position", [0] * 3), ("scale", [1] * 3)))
+                each = lambda v: v if isinstance(v, list) else [v] * 3  # noqa: E731
+                bones[bone] = tuple(np.array([haltung.molang(v, env) for v in each(channels.get(k, rest))]) for k, rest in (("rotation", 0), ("position", 0), ("scale", 1)))
+            if name == "outfit":
+                return self.layers(d, bones, env)
         for key, texture in (("default", "default"), ("parts", "parts")):
             g = self.geometry(d["geometry"].get(key, ""))
             if g:
@@ -130,9 +139,30 @@ class Fitting:
                 out += self.painted(vorschau.quads(g, bones), d["textures"][texture], size)
         return out
 
+    def layers(self, d: dict, bones: dict, env: dict) -> list:
+        """Mehrere Steuerungen mit Bedingungen und Auswahl aus Reihen."""
+        out = []
+        for entry in d["render_controllers"]:
+            (name, when), = entry.items()
+            if not haltung.molang(when, env):
+                continue
+            c = self.controllers[name]
+
+            def pick(text, kind):
+                if text.startswith("Array."):
+                    array, _, index = text.rstrip("]").partition("[")
+                    text = c["arrays"][kind][array][int(haltung.molang(index, env))]
+                return d["textures" if kind == "textures" else "geometry"][text.split(".")[1]]
+            g = self.geometry(pick(c["geometry"], "geometries"))
+            size = g["description"]["texture_width"], g["description"]["texture_height"]
+            out += self.painted(vorschau.quads(g, bones), pick(c["textures"][0], "textures"), size)
+        return out
+
     # ---- Java
     def java(self, name: str, slot: str, asset: str, pose: dict, state=None) -> list:
         d = self.attachable(name)
+        if name == "outfit":
+            return self.outfit(pose, state)
         if name.startswith("creator_"):
             return self.painted(getattr(self, name)(pose, state or {}), d["textures"]["default"], (128, 64))
         if name == "shattered_crown":
@@ -152,6 +182,39 @@ class Fitting:
         else:
             return []
         return self.painted([f for where, part in parts.items() for f in java_part(part, joint(where, pose))], d["textures"]["parts"], size) if parts else []
+
+    def outfit(self, pose, state) -> list:
+        """GarmentLayer und BackpackLayer, Zeile für Zeile (ruhig stehend)."""
+        d, out = self.attachable("outfit"), []
+        armored, code = state.get("has_armor_slot", 0), int(state["armor_damage_slot"])
+        hood, tabard, back, pack = code % 18, code // 18 % 18, code // 324 % 23, code // 7452
+        body, head = joint("body", pose), joint("head", pose)
+        flag = lambda m, size: java_box(m @ render.scaled(*size), 0, 0, (-10, 0, -.5), np.array([20, 40, 1]), np.zeros(3), False)  # noqa: E731
+        color = lambda i, plain: d["textures"][f"cloth_{plain if i == 1 else i - 1}"]  # noqa: E731
+        if 0 < back < 18 and not pack:
+            z = (3.15 if armored else 2.1) + (.9 if tabard else 0)
+            m = body @ render.move(0, -.48 if armored else 0, z) @ render.turn("x", 6)          # das Tuch ist vorn und hinten gleich, die halbe Drehung entfällt
+            out += self.painted(flag(m, (.5, .5, .6)), color(back, "cloak"), (64, 64))
+        if tabard:
+            away = 2.45 + (.95 if armored else 0)
+            out += self.painted(flag(body @ render.move(0, 0, -away), (.4, .475, .5)) + flag(body @ render.move(0, 0, away), (.4, .475, .5)), color(tabard, "tabard"), (64, 64))
+        if hood:
+            faces = java_box(head, 0, 0, (-4, -8, -4), np.array([8, 8, 8]), np.ones(3) * .7, False)
+            faces += java_box(head @ java_turn((0, -8.2, 3.6), (-.95, 0, 0)), 32, 0, (-1.5, 0, 0), np.array([3, 2, 5]), np.zeros(3), False)
+            if not armored:
+                faces += java_box(body, 0, 16, (-4.5, -.4, -2.6), np.array([9, 3, 5.2]), np.ones(3) * .55, False)
+            out += self.painted(faces, d["textures"][f"hood_{hood - 1}"], (64, 32))
+        if pack:
+            m = body @ (render.move(0, -1, 0) @ render.scaled(1, 1, 1.34) if armored else np.eye(4))
+            for x in (-3.5, 1.5):
+                straps = java_box(m, 0, 0, (x, 0, -3), np.array([2, 8, 1]), np.zeros(3), False) + java_box(m, 0, 9, (x, -1, -3), np.array([2, 1, 6]), np.zeros(3), False)
+                out += self.painted(straps, d["textures"]["straps"], (32, 16))
+            large = pack == 2
+            m = (body @ render.scaled(16) @ render.move(0, .36 if large else .34, .125 + (.0625 if armored else 0) + .01) @ render.turn("z", 180) @ render.scaled(.6 if large else .66)
+                 @ render.move(0, -((9 if large else 7.75) - 8) / 16, -((2 if large else 3) - 8) / 16) @ render.move(-.5, -.5, -.5) @ render.scaled(1 / 16))
+            model = haltung.MODELS.model(haltung.MODELS.pick(haltung.MODELS.definition("large_backpack" if large else "backpack"), "none")[0][0])
+            out += render.quads(haltung.MODELS, model, m)
+        return out
 
     @staticmethod
     def creator_halo(pose, state) -> list:
@@ -266,6 +329,11 @@ def main() -> None:
                 count += len(one)
                 assert len(one) == len(two), f"{name}: {len(one)} Flächen in Java, {len(two)} in Bedrock"
                 worst.append((*(round(x, 3) for x in haltung.far(match(one, two), two)), name) if one else (0, 0, name))
+        for state in OUTFITS:
+            one, two = fitting.java("outfit", "body", "", POSE, state), fitting.bedrock("outfit", POSE, state)
+            count += len(one)
+            assert len(one) == len(two), f"Kleider: {len(one)} Flächen in Java, {len(two)} in Bedrock"
+            worst.append((*(round(x, 3) for x in haltung.far(match(one, two), two)), f"outfit {state}"))
         worst.sort(reverse=True)
         print(f"{len(worst)} Teile, {count} Flächen; größte Abweichung in Bildpunkten:", worst[0], "Ecken mit falscher Farbe:", sum(w[1] for w in worst), [w for w in worst if w[1]][:5])
         return
@@ -273,10 +341,12 @@ def main() -> None:
     rows = []
     for text in a.teile.split(","):
         text, _, number = text.partition("@")
-        state = STATES[int(number or 0)]
-        found = pieces(fitting, text)
+        state = (OUTFITS if text == "outfit" else STATES)[int(number or 0)]
+        found = [("outfit", "body", "")] if text == "outfit" else pieces(fitting, text)
         assert found, text
-        base = fitting.human(pose) + [f for name, slot, _ in found for f in fitting.plain(name, slot, pose)]
+        base = fitting.human(pose) + [f for name, slot, _ in found if slot in armor.SLOTS for f in fitting.plain(name, slot, pose)]
+        if state.get("has_armor_slot"):
+            base += fitting.plain("steel_chestplate", "chest", pose)
         java = base + [f for name, slot, asset in found for f in fitting.java(name, slot, asset, pose, state)]
         bedrock = base + [f for name, _, _ in found for f in fitting.bedrock(name, pose, state)]
         size = (190, 230)

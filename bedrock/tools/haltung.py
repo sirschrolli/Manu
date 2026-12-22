@@ -67,9 +67,9 @@ def molang(text, env) -> float:
                 take(",")
         space, _, name = word.partition(".")
         if space != "math":
-            return env.get(name, 0.0)
+            return env.get(name, 0.0)          # Abfragen mit Angaben (query.has_armor_slot(1)) stehen unter ihrem Namen
         return {"sin": lambda d: math.sin(math.radians(d)), "cos": lambda d: math.cos(math.radians(d)), "clamp": lambda v, lo, hi: max(lo, min(hi, v)), "pow": pow, "max": max, "min": min,
-                "abs": abs, "lerp": lambda one, two, t: one + (two - one) * t}[name](*values)
+                "abs": abs, "lerp": lambda one, two, t: one + (two - one) * t, "mod": math.fmod, "floor": math.floor, "asin": lambda v: math.degrees(math.asin(v))}[name](*values)
 
     def binary(level):
         steps = [("||",), ("&&",), ("==", "!=", "<", ">", "<=", ">="), ("+", "-"), ("*", "/")]

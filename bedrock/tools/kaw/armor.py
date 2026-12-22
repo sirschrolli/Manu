@@ -10,6 +10,7 @@ import math
 import re
 
 import numpy as np
+from PIL import Image
 
 from . import attach
 from .common import MOD, ROOT
@@ -188,6 +189,64 @@ def creator_rings() -> tuple:
     return root, moves
 
 
+# ------------------------------------------------------------------------------------------------ Kleider und Rucksack (Java: GarmentLayer, BackpackLayer)
+#: Farben der Kleider: erst ungefärbt (je Stück eine andere), dann die 16 von Minecraft in ihrer gewohnten Reihenfolge
+UNDYED = {"hood": 0x6E4F33, "tabard": 0xE8E0CC, "cloak": 0x8A2B2B}
+DYES = {"white": 0xF9FFFE, "orange": 0xF9801D, "magenta": 0xC74EBD, "light_blue": 0x3AB3DA, "yellow": 0xFED83D, "lime": 0x80C71F, "pink": 0xF38BAA, "gray": 0x474F52,
+        "light_gray": 0x9D9D97, "cyan": 0x169C9C, "purple": 0x8932B8, "blue": 0x3C44AA, "brown": 0x835432, "green": 0x5E7C16, "red": 0xB02E26, "black": 0x1D1D21}
+#: Schwingen, die im Gleitflug an die Stelle der Elytren treten (Reihenfolge = Nummer)
+WINGS = ("fae_elytra", "glitch_wings", "star_wings", "wyvernit_glider", "creator_wings")
+PACKS = {"backpack": (.66, 7.75, 3.0, .34), "large_backpack": (.6, 9.0, 2.0, .36)}          # Größe, Mitte der Höhe, Rückwand, wie tief am Rücken
+#: Was jemand trägt, steht als eine Zahl im Schadenswert des unsichtbaren Kleider-Teils (siehe bp/scripts/items/outfit.js):
+#: Kapuze + 18 · (Wappenrock + 18 · (Umhang oder Schwinge + 23 · Rucksack)); 0 = nichts, 1 = ungefärbt, 2 bis 17 = Farben
+CODE = ["variable.code = query.armor_damage_slot(4);", "variable.hood = math.mod(variable.code, 18.0);", "variable.tabard = math.mod(math.floor(variable.code / 18.0), 18.0);",
+        "variable.back = math.mod(math.floor(variable.code / 324.0), 23.0);", "variable.pack = math.floor(variable.code / 7452.0);"]
+CODES = 18 * 18 * 23 * 3
+ARMORED = "variable.armored"
+CAPE = "query.cape_flap_amount"
+FLAG = (0, 0, -10, 0, -.5, 20, 40, 1)               # das Tuch, groß wie das eines Banners
+
+
+def outfit_parts() -> dict:
+    """Die Schnitte: Name -> (Teile am Körper, Bildgröße, Maßstab)."""
+    head, body = Part("head"), Part("body")
+    head.box(0, 0, -4, -8, -4, 8, 8, 8, .7).add("tip", (0, -8.2, 3.6), (-.95, 0, 0)).box(32, 0, -1.5, 0, 0, 3, 2, 5)
+    body.add("kaw_collar").box(0, 16, -4.5, -.4, -2.6, 9, 3, 5.2, .55)
+    rock, back, straps = Part("body"), Part("body"), Part("body")
+    size = np.array([.4, .475, .5])
+    rock.add("kaw_front", np.array([0, 0, -2.45]) / size).box(*FLAG)
+    rock.add("kaw_behind", np.array([0, 0, 2.45]) / size).box(*FLAG)
+    long = np.array([.5, .5, .6])
+    back.add("kaw_cloak", np.array([0, 0, 2.1]) / long).box(*FLAG)
+    holder = straps.add("kaw_straps")
+    for x in (-3.5, 1.5):
+        holder.box(0, 0, x, 0, -3, 2, 8, 1).box(0, 9, x, -1, -3, 2, 1, 6)
+    return {"hood": ({"head": head, "body": body}, (64, 32), 1.0), "tabard": ({"body": rock}, (64, 64), size), "cloak": ({"body": back}, (64, 64), long),
+            "straps": ({"body": straps}, (32, 16), 1.0)}
+
+
+def on_back(pack: str) -> np.ndarray:
+    """Gegenstandswürfel (Datei) -> am Rücken des ruhenden Körpers (Datei), ohne Brustpanzer."""
+    size, middle, wall, low = PACKS[pack]
+    java = move(0, low, .125 + .01) @ turn("z", 180) @ scaled(size) @ move(0, -(middle - 8) / 16, -(wall - 8) / 16) @ move(-.5, -.5, -.5) @ scaled(1 / 16)
+    return attach.FROM_ENTITY @ java @ attach.TO_JAVA
+
+
+def cloth() -> np.ndarray:
+    """Selbst gemalter Stoff für das Tuch, grau (wird gefärbt): Leinen mit weichen Falten, Saum und Naht."""
+    rng = np.random.default_rng(11)
+    y, x = np.mgrid[0:64, 0:64].astype(float)
+    folds = np.cos((x - 11 + np.sin(y / 9) * .8) / 20 * 2 * np.pi * 2.5) * (6 + y / 41 * 12)          # nach unten tiefer
+    a = 226 + folds + ((x + y) % 2) * 5 - 2.5 + rng.normal(0, 3, (64, 64)) - np.clip(y - 30, 0, 12) * .8
+    a[39:41] -= 38
+    a[38] -= 12
+    a[1:3] += 8
+    out = np.zeros((64, 64, 4), np.uint8)
+    out[..., :3] = a.clip(0, 255)[..., None]
+    out[:41, :42, 3] = 255
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ nach Bedrock
 def cube(box, pivot, scale=1.0, turn=None) -> dict:
     """Ein Quader in den Achsen der Datei, sein Teil liegt bei `pivot` (Java). Wo Größe und Wuchs glatt sind, genügt die Ecke der Abwicklung, sonst steht
@@ -196,7 +255,7 @@ def cube(box, pivot, scale=1.0, turn=None) -> dict:
     at, real, grow = at * scale, size * scale, grow * scale
     lo = np.array([pivot[0] + at[0], 24 - pivot[1] - at[1] - real[1], pivot[2] + at[2]])
     w, h, d = size
-    if scale == 1 and grow.max() - grow.min() < 1e-6 and all(x == round(x) for x in size) and min(size) > 0:
+    if np.all(scale == np.ones(3)) and grow.max() - grow.min() < 1e-6 and all(x == round(x) for x in size) and min(size) > 0:
         out = {"origin": attach.vec(lo), "size": attach.vec(size), "uv": [int(u), int(v)]}
         if abs(grow[0]) > 1e-6:
             out["inflate"] = attach.number(grow[0])
@@ -427,6 +486,92 @@ class Armor:
         self.write(name, d)
 
 
+    def elytra(self) -> None:
+        """Gleiten kann man in Bedrock nur mit den Elytren von Minecraft. Wer mit unseren Schwingen in die Luft geht, trägt sie darum für den Flug als
+        Elytren (bp/scripts/items/wings.js); welche es sind, steht im Kleider-Teil, und hier bekommen sie ihr Aussehen. Ohne Eintrag bleibt alles
+        wie im Spiel (nur beim Namen genannt)."""
+        flat = [w for w in WINGS if w != "creator_wings"]
+        lit, _, _ = self.sheet("equipment_parts", "creator_gear")
+        moves = {k: f"animation.elytra.{k}" for k in ("default", "gliding", "sneaking", "sleeping", "swimming")}
+        self.controllers["controller.render.kaw.elytra"] = {
+            "arrays": {"textures": {"Array.wings": ["Texture.default", *(f"Texture.{w}" for w in flat)]}}, "geometry": "Geometry.default",
+            "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}],
+            "textures": ["Array.wings[variable.back >= 18.0 ? variable.back - 17.0 : 0.0]", "Texture.enchanted"]}
+        self.controllers["controller.render.kaw.creator_glide"] = {"geometry": "Geometry.creator", "materials": [{"*": "Material.creator"}], "textures": ["Texture.creator"]}
+        creator = f"variable.back == {18 + WINGS.index('creator_wings')}.0"
+        self.write("minecraft/elytra", {
+            "identifier": "minecraft:elytra", "materials": {"default": "elytra", "enchanted": "elytra_glint", "creator": GLOWING + "_one_sided"},
+            "textures": {"default": "textures/models/armor/elytra", "enchanted": SPARKLE, "creator": lit, **{w: self.picture("wings", w) for w in flat}},
+            "geometry": {"default": "geometry.elytra", "creator": "geometry.kaw.armor.creator_wings"},
+            "animations": {"default_controller": "controller.animation.elytra.default", **moves, "worn": "animation.kaw.worn.creator_wings"},
+            "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "initialize": ["variable.spread = 0.0;", "variable.tuck = 0.0;"],
+                        "pre_animation": [CODE[0], CODE[3], *WING_STATE], "animate": ["default_controller", {"worn": creator}]},
+            "render_controllers": [{"controller.render.kaw.elytra": "!(" + creator + ")"}, {"controller.render.kaw.creator_glide": creator}]})
+
+    # ---- Kleider: ein unsichtbar getragenes Teil zeigt, was im Zubehör steckt
+    def dye(self, name: str, gray: np.ndarray, color: int) -> str:
+        rgb = np.array([color >> 16, color >> 8 & 255, color & 255]) / 255
+        out = gray.astype(float).copy()
+        out[..., :3] *= rgb
+        path = f"textures/kaw/outfit/{name}"
+        file = self.ctx.rp / (path + ".png")
+        file.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(out.round().clip(0, 255).astype(np.uint8), "RGBA").save(file, optimize=True)
+        return path
+
+    def outfit(self) -> None:
+        name = "outfit"
+        self.ctx.text(f"item.{MOD}:{name}", "Kleidung", "Clothes")
+        self.ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": f"{MOD}:{name}"}, "components": {
+            "minecraft:display_name": {"value": f"item.{MOD}:{name}"}, "minecraft:icon": {"textures": {"default": "kaw.cloak"}}, "minecraft:max_stack_size": 1,
+            "minecraft:wearable": {"slot": "slot.armor.body", "protection": 0}, "minecraft:durability": {"max_durability": CODES, "damage_chance": {"min": 0, "max": 0}}}}})
+        parts = outfit_parts()
+        hood, linen = np.asarray(self.pictures.load(f"{MOD}:textures/entity/garment/hood.png")), cloth()
+        textures = {f"hood_{i}": self.dye(f"hood_{i}", hood, c) for i, c in enumerate((UNDYED["hood"], *DYES.values()))}
+        textures |= {f"cloth_{i}": self.dye(f"cloth_{i}", linen, c) for i, c in enumerate(DYES.values(), 1)}
+        textures |= {f"cloth_{k}": self.dye(f"cloth_{k}", linen, UNDYED[k]) for k in ("tabard", "cloak")}
+        textures["straps"] = self.ctx.copy_texture("entity/backpack_straps", "outfit/straps")
+        geometry, files, moves = {}, [], {}
+        for key, (where, size, scale) in parts.items():
+            geometry[key] = f"geometry.kaw.outfit.{key}"
+            files.append(worn(geometry[key], where, size, scale=scale))
+        for key in PACKS:
+            _, model, colors = self.equipment.variant(key, context="none")
+            sheet = attach.Sheet(self.equipment.models, model, colors)
+            geometry[key], textures[key] = f"geometry.kaw.outfit.{key}", self.ctx.copy_texture(sheet.single, sheet.single)
+            files.append(attach.geometry(geometry[key], [*skeleton(()), {"name": f"kaw_{key}", "parent": "body", "pivot": [0, 24, 0], "cubes": attach.cubes(model, sheet)}],
+                                         (sheet.width, sheet.height)))
+            still = {k: attach.vec(v) for k, v in attach.as_bone(on_back(key)).items()}
+            still["position"][2] = f"{still['position'][2]} + {ARMORED}"
+            moves[f"kaw_{key}"] = still
+        moves |= {"kaw_cloak": {"position": [0, f"{ARMORED} * 0.48", f"{ARMORED} * 1.05 + (variable.tabard > 0.0) * 0.9"], "rotation": [f"6.0 + {CAPE} * 110.0", 0, 0]},
+                  "kaw_front": {"position": [0, 0, f"{ARMORED} * -0.95"], "rotation": ["-1.0 * variable.sway", 0, 0]},
+                  "kaw_behind": {"position": [0, 0, f"{ARMORED} * 0.95"], "rotation": ["variable.sway", 0, 0]},
+                  "kaw_straps": {"position": [0, ARMORED, 0], "scale": [1, 1, f"1.0 + {ARMORED} * 0.34"]}, "kaw_collar": {"scale": f"1.0 - {ARMORED}"}}
+        self.ctx.write("rp", f"models/entity/outfit/{name}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": files})
+        self.animations[f"animation.kaw.worn.{name}"] = {"loop": True, "bones": moves}
+        colors = [f"Texture.cloth_{i}" for i in range(1, 17)]
+        layers = {"hood": ("Geometry.hood", ["Texture.hood_0", *(f"Texture.hood_{i}" for i in range(1, 17))], "variable.hood - 1.0", "variable.hood > 0.0 && !query.has_head_gear"),
+                  "tabard": ("Geometry.tabard", ["Texture.cloth_tabard", *colors], "variable.tabard - 1.0", "variable.tabard > 0.0"),
+                  "cloak": ("Geometry.cloak", ["Texture.cloth_cloak", *colors], "variable.back - 1.0",
+                            "variable.back > 0.0 && variable.back < 18.0 && variable.pack < 1.0 && !query.is_item_name_any('slot.armor.chest', "
+                            + ", ".join(f"'{n}'" for n in ("minecraft:elytra", *(f"{MOD}:{w}" for w in WINGS))) + ")"),
+                  "straps": ("Geometry.straps", ["Texture.straps"], None, "variable.pack > 0.0"), "pack": (None, [f"Texture.{k}" for k in PACKS], "variable.pack - 1.0", "variable.pack > 0.0")}
+        shown = []
+        for key, (shape, pictures, index, when) in layers.items():
+            controller = {"geometry": shape or f"Array.shapes[{index}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.pictures[{index}]" if index else pictures[0]]}
+            if index:
+                controller["arrays"] = {"textures": {"Array.pictures": pictures}}
+                if shape is None:
+                    controller["arrays"]["geometries"] = {"Array.shapes": [f"Geometry.{k}" for k in PACKS]}
+            self.controllers[f"controller.render.kaw.outfit_{key}"] = controller
+            shown.append({f"controller.render.kaw.outfit_{key}": when})
+        self.write(name, {
+            "identifier": f"{MOD}:{name}", "materials": {"default": CUTOUT}, "textures": textures, "geometry": geometry, "animations": {"worn": f"animation.kaw.worn.{name}"},
+            "scripts": {"pre_animation": [*CODE, f"{ARMORED} = query.has_armor_slot(1);", "variable.leg = math.abs(math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed * 80.2);",
+                                          "variable.sway = variable.leg > 1.1 ? math.min(24.0, math.asin(math.min(1.0, (7.0 * math.sin(math.min(variable.leg, 68.7)) + 0.6) / 19.0))) : 0.0;"],
+                        "animate": ["worn"]}, "render_controllers": shown})
+
     def vanilla(self) -> None:
         """Auch die Rüstungen von Minecraft bekommen am Spieler ihre 3D-Teile: dieselbe Fassung wie im Spiel (nur beim Namen genannt), darüber unsere
         Schicht. Wesen und Rüstungsständer behalten die flache."""
@@ -463,6 +608,8 @@ def run(ctx, equipment) -> None:
         elif slot == "head" and not asset:
             armor.hat(name)
     armor.creator()
+    armor.outfit()
+    armor.elytra()
     armor.vanilla()
     ctx.report(f"{len(armor.done)} Teile zum Anziehen")
 
