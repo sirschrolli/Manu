@@ -19,9 +19,11 @@ export const probe = (name, run, { seconds = 60 } = {}) => probes.push({ name, r
 const HOME = { x: 0, y: 120, z: 0 };
 let spawned = 0;
 
-async function loaded(dimension, at) {
+/** Wartet, bis der ganze Platz geladen ist: Fehlt nur eine Ecke, schlägt `fill` fehl, und alle fallen ins Leere. */
+async function loaded(dimension, { x, y, z }) {
+  const corners = [[0, 0], [-16, -16], [-16, 16], [16, -16], [16, 16]];
   for (let i = 0; i < 80; i++) {
-    if (dimension.getBlock(at)) return;
+    if (corners.every(([east, south]) => dimension.getBlock({ x: x + east, y, z: z + south }))) return;
     await system.waitTicks(10);
   }
   throw new Error("Das Gebiet wird nicht geladen");

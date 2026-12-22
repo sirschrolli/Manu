@@ -18,7 +18,7 @@ const flying = new Map();
 const slow = (v, ticks, stage) => effect(v, "slowness", ticks, stage);
 /** Gestalt (Nummer der Eigenschaft look, siehe rp/render_controllers/monster_shot), Schwere, Farbe des Aufpralls, Klang, Wirkung auf Opfer und Ort. */
 export const SHOTS = {
-  MUD: { look: 0, color: 0x4a3a2a, sound: ["kaw.entity.mire_shambler.splat", 1, 1], hit: v => (slow(v, 70, 1), effect(v, "blindness", 24)) },
+  MUD: { look: 0, color: 0x4a3a2a, sound: ["kingdomsatwar:entity.mire_shambler.splat", 1, 1], hit: v => (slow(v, 70, 1), effect(v, "blindness", 24)) },
   MAGMA: { look: 1, color: 0xff7a1a, glow: true, sound: ["item.firecharge.use", 1, 0.9], hit: v => v.setOnFire(5, true), ground: (at, dimension) => ignite(at, dimension) },
   SOUL: { look: 20, gravity: 0, color: 0x4ad8e0, glow: true, sound: ["particle.soul_escape", 1.4, 0.8], hit: v => (v.setOnFire(3, true), slow(v, 50), effect(v, "weakness", 80)) },
   CHORUS: { look: 3, color: 0xb070ff, glow: true, sound: ["mob.endermen.portal", 0.8, 1.3] },
@@ -80,6 +80,18 @@ export function shoot(mob, kind, from, velocity, damage, more = {}) {
   return shot;
 }
 
+/**
+ * Ein Fächer: `angles` sind die Grade neben der Richtung `velocity`. Die Geschosse starten nebeneinander (`gap` Blöcke auseinander) – sonst
+ * träfen sie gleich einander.
+ */
+export function fan(mob, kind, from, velocity, angles, damage, more = {}, gap = 0.5) {
+  const flat = Math.hypot(velocity.x, velocity.z) || 1, side = { x: -velocity.z / flat, z: velocity.x / flat };
+  return angles.map((angle, i) => {
+    const off = (i - (angles.length - 1) / 2) * gap;
+    return shoot(mob, kind, { x: from.x + side.x * off, y: from.y, z: from.z + side.z * off }, turned(velocity, angle), damage, more);
+  });
+}
+
 const burst = (dimension, at, form) => (form.glow ? sparks : dust)(dimension, at, form.color, { count: 18, wide: 0.2, high: 0.2, speed: 2, rise: -2, size: 1.3 });
 
 function finish(entry, at, dimension, victim) {
@@ -137,6 +149,8 @@ export function arrow(mob, from, velocity, damage, hit) {
   later(200, () => arrows.delete(shot.id), "Pfeile");
   return shot;
 }
+/** Ist das ein Pfeil aus einer Kunst (und nicht der gewöhnliche Schuss)? */
+export const isArtArrow = id => arrows.has(id);
 /** Sein eigener Schaden wird abgefangen und gleich danach mit unserer Zahl neu gerechnet. */
 onDamage("Pfeile der Monster", 1, hit => {
   const known = hit.projectile && arrows.get(hit.projectile.id);

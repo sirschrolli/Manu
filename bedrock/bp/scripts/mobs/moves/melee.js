@@ -36,7 +36,7 @@ arts({
     },
     act(f, t) {
       if (t === 0) {
-        f.leapTo(Math.min(1.25, leap(Math.max(0.5, flat(f.mob.location, f.target.location) - 0.8), 12)), 0.46);
+        f.leapTo(Math.min(1.25, leap(Math.max(0.5, flat(f.mob.location, f.target.location) - 0.8), 12, f.mob.isOnGround)), 0.46);
         snd(f.mob, "mob.breeze.jump", 0.6, 1.2);
         groundDust(f.dimension, f.mob.location, 14, 0.4, 2);
         return true;
@@ -298,7 +298,7 @@ arts({
     act(f, t) {
       const hot = f.mob.typeId === "minecraft:magma_cube", color = hot ? 0xff6a00 : 0x7acc5a;
       if (t === 0) {
-        f.leapTo(Math.min(1, leap(Math.max(0, flat(f.mob.location, f.target.location) - 0.5), 22)), 0.92);
+        f.leapTo(Math.min(1, leap(Math.max(0, flat(f.mob.location, f.target.location) - 0.5), 22, f.mob.isOnGround)), 0.92);
         snd(f.mob, hot ? "mob.magmacube.jump" : "mob.slime.jump", 1.2, 0.6);
         return true;
       }

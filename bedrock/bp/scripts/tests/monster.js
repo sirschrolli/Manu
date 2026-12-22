@@ -1,82 +1,191 @@
 // Proben für die Monster: Jede Kunst wird einmal ausgelöst – sie muss treffen, wenn man stehen bleibt, und danebengehen, wenn man ausweicht.
 import { world } from "@minecraft/server";
-import { ENEMIES } from "../data/combat.js";
-import { afterDamage } from "../core/damage.js";
+import { afterDamage, onDamage } from "../core/damage.js";
 import { ARTS, fightOf } from "../mobs/fight.js";
+import { isArtArrow } from "../mobs/shots.js";
+import { dealing, might } from "../mobs/strike.js";
 import { probe } from "./lib/probe.js";
 
 const HARD = 1.5;
-/** Kunst -> [Wesen, Abstand, erwarteter Schaden vor Härte (Vielfaches des eigenen Angriffs oder feste Zahl in „fest“), ausweichbar durch Weggehen?] */
+const DIFFICULTY = 1.5;
+/**
+ * Kunst -> [Wesen, Abstand, Schaden vor Härte (Vielfaches des eigenen Hiebs, feste Zahl als { fix }, { from, to } bei Zufall, 0: keiner),
+ * { step: so weit weicht man zurück, side: oder zur Seite, jump: oder man springt, when: Tick der Ausführung, ab dem man geht (sonst am Ende der Vorwarnung; 999: nie) }]
+ */
 const CASES = {
-  LUNGE: ["minecraft:zombie", 5, 1.15], SLAM: ["minecraft:zombie", 2, 1.35], GRAB: ["minecraft:zombie", 1.6, "fest", 3], THROW: ["minecraft:zombie", 7, "fest", 4], ROAR: ["minecraft:vindicator", 6, 0],
-  TRIP: ["minecraft:zombie", 2, 0.7], LEECH: ["minecraft:zombie", 1.8, 1], DISARM: ["minecraft:zombie", 1.8, 0.8], SWEEP: ["minecraft:vindicator", 2, 0.95], CHARGE: ["minecraft:vindicator", 8, 1.4],
-  SUNDER: ["minecraft:vindicator", 2, 1.25], BACKHAND: ["minecraft:vindicator", 2, 1], GUARD: ["minecraft:vindicator", 2.5, 0], VOLLEY: ["minecraft:skeleton", 9, "fest", 4], AIMED: ["minecraft:skeleton", 10, "fest", 12],
-  BACKSTEP: ["minecraft:skeleton", 3, "fest", 4], BASH: ["minecraft:skeleton", 1.8, 0.8], SPEAR: ["minecraft:skeleton", 9, "fest", 5.58], SPIT: ["minecraft:spider", 7, "fest", 2], BITE: ["minecraft:spider", 1.9, 1],
-  SKITTER: ["minecraft:spider", 3.5, 0.9], FEINT: ["minecraft:creeper", 4, 0], SPORES: ["minecraft:creeper", 3, 1], BARRAGE: ["minecraft:witch", 7, "fest", 0], CURSE: ["minecraft:witch", 7, "fest", 3],
-  BLINK: ["minecraft:witch", 4, 0], LIGHTNING: ["minecraft:witch", 8, "fest", 4.5], NET: ["minecraft:pillager", 7, "fest", 2], FANGS: ["minecraft:evocation_illager", 7, "fest", 6], SHARDS: ["minecraft:enderman", 7, "fest", 2.5],
-  AMBUSH: ["minecraft:enderman", 8, 1.25], HEADBUTT: ["minecraft:hoglin", 4, 1.1], QUAKE: ["minecraft:hoglin", 6, 1], FIRE_RING: ["minecraft:blaze", 4, "fest", 4], PILLAR: ["minecraft:blaze", 7, "fest", 5],
-  SCREECH: ["minecraft:phantom", 6, 0], SMOKE: ["minecraft:ghast", 9, 0], BURST: ["minecraft:slime", 5, 1.25], CIRCLE: ["kingdomsatwar:werewolf", 4, 1.05], FROST_BREATH: ["kingdomsatwar:crystal_crawler", 4, "fest", 2],
+  LUNGE: ["zombie", 5, 1.15], SLAM: ["zombie", 2, 1.35], GRAB: ["zombie", 1.6, { fix: 1.5 }], THROW: ["zombie", 7, { fix: 4 }, { when: 1 }], ROAR: ["vindicator", 6, 0], TRIP: ["zombie", 2, 0.7],
+  LEECH: ["zombie", 1.8, 1], DISARM: ["zombie", 1.8, 0.8], SWEEP: ["vindicator", 2, 0.95], CHARGE: ["vindicator", 8, 1.4, { side: -2, when: 8 }], SUNDER: ["vindicator", 2, 1.25], BACKHAND: ["vindicator", 2, 1],
+  GUARD: ["vindicator", 2.5, 0], VOLLEY: ["skeleton", 9, { fix: 4 }, { when: 999 }], AIMED: ["skeleton", 10, { from: 12, to: 19 }, { side: -2 }], BACKSTEP: ["skeleton", 3, { fix: 4 }, { when: 999 }], BASH: ["skeleton", 1.8, 0.8],
+  SPEAR: ["skeleton", 15, { fix: 5.58 }, { side: -2, when: 0 }], SPIT: ["spider", 7, { fix: 2 }, { when: 1 }], BITE: ["spider", 1.9, 1], SKITTER: ["spider", 1.8, 0.9, { when: 5 }], FEINT: ["creeper", 4, 0],
+  SPORES: ["creeper", 3, 1, { step: 8 }], BARRAGE: ["witch", 7, 0], CURSE: ["witch", 7, { fix: 3 }, { when: 4 }], BLINK: ["witch", 4, 0], LIGHTNING: ["witch", 8, { fix: 4.5 }, { when: 16 }],
+  NET: ["pillager", 7, { fix: 2 }, { when: 1 }], FANGS: ["evocation_illager", 7, { fix: 6 }], SHARDS: ["enderman", 7, { fix: 2.5 }, { when: 1 }], AMBUSH: ["enderman", 6, 1.25, { step: -4, when: 1 }], HEADBUTT: ["hoglin", 4, 1.1],
+  QUAKE: ["hoglin", 6, 1], FIRE_RING: ["blaze", 4, { fix: 4 }, { jump: true, when: 3 }], PILLAR: ["blaze", 7, { fix: 5 }, { when: 4 }], SCREECH: ["phantom", 6, 0], SMOKE: ["ghast", 7, 0], BURST: ["slime", 5, 1.25, { when: 14 }],
+  CIRCLE: ["kingdomsatwar:werewolf", 4, 1.05, { when: 999 }], FROST_BREATH: ["kingdomsatwar:crystal_crawler", 4, { fix: 2 }, { step: 8 }],
 };
-const SPOTS = [[-11, -11], [11, -11], [-11, 11], [11, 11], [-11, 0], [11, 0]];
+const LANES = 5;
 
 let log = [];
-afterDamage("Probe Monster", hit => log.push({ from: hit.attacker?.id, to: hit.target.id, amount: hit.amount, cause: hit.cause }));
+let calm = false;
+/** In der Probe zählen nur die Künste: gewöhnliche Hiebe und Schüsse fallen weg. */
+onDamage("Probe Monster: nur Künste", 0, hit => {
+  if (calm && hit.attacker && hit.target.typeId === "minecraft:player" && !dealing() && hit.attacker.typeId !== "minecraft:evocation_fang" && !isArtArrow(hit.projectile?.id)) hit.cancel = true;
+});
+afterDamage("Probe Monster", hit => log.push({ to: hit.target.id, amount: hit.amount, cause: hit.cause, by: hit.attacker?.id, kind: hit.attacker?.typeId }));
+const round = v => Math.round(v * 100) / 100;
 
 probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
-  const queue = Object.entries(CASES);
-  const base = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
-  const results = [];
-  async function lane([x, z], index) {
-    const spot = { x: base.x + x, y: base.y, z: base.z + z };
-    const { me } = await player({ name: `Kampf${index}`, at: spot });
+  const queue = Object.entries(CASES), lines = [];
+  // Fünf Bahnen von 32 × 6 Blöcken, durch Wände getrennt
+  for (let i = 1; i < LANES; i++) dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 17 + i * 7} ${at.x + 16} ${at.y + 6} ${at.z - 17 + i * 7} glass`);
+  calm = true;
+  const time = world.getTimeOfDay();
+  world.setTimeOfDay(18000);          // sonst brennen die Untoten und stecken einen an
+  async function lane(i) {
+    const spot = { x: at.x - 8.5, y: at.y, z: at.z - 12.5 + i * 7 - (i ? 0.5 : 0) };
+    const { me, act } = await player({ name: `Kampf${i}`, at: spot });
     me.addEffect("health_boost", 100000, { amplifier: 60, showParticles: false });
     await wait(2);
     const life = me.getComponent("minecraft:health");
     while (queue.length) {
-      const [name, [id, far, factor, fixed]] = queue.shift();
-      for (const dodge of [false, true]) {
-        if (dodge && factor === 0) continue;
+      const [name, [short, far, damage, { step = 5, side = 0, jump = false, when = -1 } = {}]] = queue.shift(), id = short.includes(":") ? short : `minecraft:${short}`;
+      for (const dodge of damage === 0 || when === 999 ? [false] : [false, true]) {
+        for (const e of me.getEffects()) if (!e.typeId.endsWith("health_boost")) me.removeEffect(e.typeId);
         life.resetToMaxValue();
-        me.teleport(spot, { rotation: { x: 0, y: x < 0 ? -90 : 90 } });
-        for (const e of me.getEffects()) if (e.typeId !== "health_boost") me.removeEffect(e.typeId);
         me.extinguishFire(false);
-        const mob = dimension.spawnEntity(id, { x: spot.x + (x < 0 ? far : -far), y: spot.y, z: spot.z });
-        await wait(6);
-        const fight = fightOf(mob);
-        if (!fight) {
-          ok(false, `${name}: ${id} hat keinen Kampf`);
-          mob.remove();
-          break;
+        me.teleport(spot, { rotation: { x: 0, y: -90 } });
+        let mob = dimension.spawnEntity(id, { x: spot.x + far, y: spot.y, z: spot.z });
+        for (let n = 0; n < 12 && (mob.getComponent("minecraft:variant")?.value ?? 2) < 2 && short === "slime"; n++) {
+          mob.remove();          // Schleime kommen in zufälliger Größe; die kleinen haben keine Künste
+          mob = dimension.spawnEntity(id, { x: spot.x + far, y: spot.y, z: spot.z });
         }
+        await wait(8);
+        const fight = fightOf(mob);
         fight.setStyle({ temper: "UNGESTUEM", move: null, tempo: 1 });
-        mob.setRotation({ x: 0, y: x < 0 ? 90 : -90 });
+        mob.teleport({ x: spot.x + far, y: spot.y, z: spot.z }, { rotation: { x: 0, y: 90 } });
         log = log.filter(h => h.to !== me.id);
-        const before = life.currentValue;
+        const before = life.currentValue, power = might(mob), own = mob.id;
         fight.start(ARTS[name], me);
         let ticks = 0, aside = false;
-        while (mob.isValid && fight.phase !== "idle" && ticks < 160) {
+        while (mob.isValid && fight.phase !== "idle" && ticks < 170) {
           await wait(1);
           ticks++;
-          if (dodge && !aside && (fight.phase === "act" || fight.windup - fight.t <= 1)) {
-            // im letzten Augenblick fünf Blöcke zur Seite
-            aside = true;
-            me.teleport({ x: spot.x, y: spot.y, z: spot.z + (z > 0 ? -5 : 5) });
+          if (dodge && !aside && (when < 0 ? fight.phase === "act" || fight.windup - fight.t <= 1 : fight.phase === "recover" || (fight.phase === "act" && fight.t > when))) {
+            aside = true;       // im letzten Augenblick weg
+            if (jump) act("jump");
+            else me.teleport(side ? { ...spot, z: spot.z + side } : { x: spot.x - Math.min(step, 7), y: spot.y + (step > 7 ? 4 : 0), z: spot.z });
           }
         }
-        await wait(/BARRAGE|SPIT|THROW|NET|SHARDS|VOLLEY|AIMED|SPEAR|FANGS/.test(name) ? 26 : 4);
-        const hits = log.filter(h => h.to === me.id && h.from !== undefined || h.to === me.id && h.cause === "magic");
-        const total = Math.round((before - life.currentValue) * 100) / 100;
-        const wanted = fixed ?? (ENEMIES[id]?.[1] ?? 0) * factor;
-        const first = Math.round((hits[0]?.amount ?? 0) * 100) / 100;
-        results.push(`${name}${dodge ? " (ausgewichen)" : ""} ${id.split(":")[1]}: ${ticks} T, erster Treffer ${first} (Java ${Math.round(wanted * HARD * HARD * 100) / 100}), zusammen ${total}, ${hits.length} Treffer, Wirkungen ${me.getEffects().filter(e => e.typeId !== "health_boost").map(e => e.typeId).join(" ")}`);
-        ok(ticks < 160, `${name} endet nicht`);
+        const end = mob.isValid ? round(Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z)) : "fort";
+        await wait(/BARRAGE|SPIT|THROW|NET|SHARDS|VOLLEY|AIMED|SPEAR|FANGS|SMOKE/.test(name) ? 24 : 3);
+        const hits = log.filter(h => h.to === me.id && (h.by === own || h.kind === "minecraft:evocation_fang")), first = hits[0]?.amount ?? 0, more = HARD * DIFFICULTY;
+        const low = Math.max(0, (typeof damage === "number" ? damage * power : damage.fix ?? damage.from) * more), high = (damage.to ?? low / more) * more;
+        lines.push(`${name}${dodge ? " (ausgewichen)" : ""} ${short}: ${ticks} T, Treffer ${hits.map(h => `${round(h.amount)}${h.cause === "entityAttack" ? "" : ` ${h.cause}`}`).join(", ")} (Java ${round(low)}${high > low ? `–${round(high)}` : ""}), zusammen ${round(before - life.currentValue)}, am Ende ${end} entfernt, `
+          + me.getEffects().filter(e => !e.typeId.endsWith("health_boost")).map(e => `${e.typeId.slice(10)} ${e.amplifier + 1}/${e.duration}`).join(", "));
+        ok(ticks < 170, `${name} endet nicht`);
+        if (damage !== 0) ok(dodge ? first === 0 : first >= low * 0.95 && first <= high * 1.05, `${name}${dodge ? " ausgewichen" : ""}: ${first}`);
         if (mob.isValid) mob.remove();
-        for (const e of dimension.getEntities({ type: "kingdomsatwar:monster_shot" })) if (Math.abs(e.location.z - spot.z) < 5) e.remove();
-        await wait(4);
+        for (const type of ["kingdomsatwar:monster_shot", "minecraft:arrow"]) {
+          for (const e of dimension.getEntities({ location: spot, maxDistance: 24, type })) if (Math.abs(e.location.z - spot.z) < 2.6) e.remove();
+        }
+        await wait(3);
       }
     }
   }
-  await Promise.all(SPOTS.map((spot, i) => lane(spot, i)));
-  for (const line of results) console.warn(`[KAW] KUNST ${line}`);
-  ok(world.getAllPlayers().length >= SPOTS.length, "Spieler da");
+  await Promise.all(Array.from({ length: LANES }, (_, i) => lane(i)));
+  calm = false;
+  world.setTimeOfDay(time);
+  for (const line of lines) console.warn(`[KAW] KUNST ${line}`);
 }, { seconds: 160 });
+
+probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
+  const time = world.getTimeOfDay();
+  world.setTimeOfDay(18000);
+  const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  const { me, act } = await player({ at: spot });
+  me.addEffect("health_boost", 100000, { amplifier: 60, showParticles: false });
+  await wait(2);
+  const life = me.getComponent("minecraft:health");
+  life.resetToMaxValue();
+  calm = true;
+  const bring = async (id, x, z, style) => {
+    const mob = dimension.spawnEntity(id, { x: spot.x + x, y: spot.y, z: spot.z + z });
+    await wait(4);
+    const fight = fightOf(mob);
+    fight.setStyle({ temper: "UNGESTUEM", move: null, tempo: 1, ...style });
+    return { mob, fight, health: mob.getComponent("minecraft:health"), speed: () => mob.getComponent("minecraft:movement").currentValue };
+  };
+  // Härte: doppeltes Leben; ein Verwundeter heilt erst nach fünf Sekunden Ruhe
+  const hurt = await bring("minecraft:zombie", 12, 12, {});
+  hurt.mob.getComponent("minecraft:movement").setCurrentValue(0);
+  ok(hurt.health.effectiveMax === 40 || hurt.health.effectiveMax === 52, `Leben eines Wiedergängers: ${hurt.health.effectiveMax}`);
+  hurt.mob.applyDamage(10);
+  await wait(4);
+  const wounded = hurt.health.currentValue;
+  // Raserei unter halber Kraft
+  const mad = await bring("minecraft:zombie", -12, 12, { temper: "RASEND" });
+  const walk = mad.speed();
+  mad.mob.applyDamage(mad.health.currentValue * 0.6);
+  await wait(3);
+  ok(mad.fight.frenzied && Math.abs(mad.speed() / walk - 1.3) < 0.02 && Math.abs(mad.fight.power - 1.35) < 0.01, `Raserei: ${mad.fight.frenzied}, Tempo ×${round(mad.speed() / walk)}, Kraft ${mad.fight.power}`);
+  mad.mob.remove();
+  // Kampfschrei: Artgenossen werden schneller und stärker
+  const crier = await bring("minecraft:vindicator", 8, 0, { temper: "ANFUEHRER" });
+  const mate = await bring("minecraft:vindicator", 9, 3, {});
+  crier.fight.start(ARTS.ROAR, me);
+  await wait(20);
+  ok(!!mate.mob.getEffect("strength") && !!mate.mob.getEffect("speed") && !!crier.mob.getEffect("resistance"), "Kampfschrei treibt Artgenossen an");
+  mate.mob.remove();
+  // Deckung: von vorn prallt der Hieb ab und es schlägt zurück, von hinten bricht sie
+  crier.mob.teleport({ x: spot.x + 2, y: spot.y, z: spot.z }, { rotation: { x: 0, y: 90 } });
+  for (const [way, x, parried] of [["vorn", 0, true], ["hinten", 4, false]]) {
+    crier.health.resetToMaxValue();
+    me.teleport({ x: spot.x + x, y: spot.y, z: spot.z }, { facingLocation: { x: spot.x + 2, y: spot.y + 1, z: spot.z } });
+    crier.fight.start(ARTS.GUARD, me);
+    crier.fight.steer = () => {};
+    await wait(8);
+    crier.fight.yaw = 90;              // blickt nach Westen, zu dem, der bei 0 steht
+    const before = life.currentValue, whole = crier.health.currentValue;
+    crier.mob.applyDamage(10, { cause: "entityAttack", damagingEntity: me });
+    await wait(5);
+    const lost = round(whole - crier.health.currentValue);
+    ok(parried ? lost < 3 && life.currentValue < before : lost > 7 && life.currentValue >= before, `Deckung von ${way}: Schaden ${lost}, Gegenschlag ${round(before - life.currentValue)}`);
+    crier.fight.stop(true);
+    await wait(12);
+  }
+  delete crier.fight.steer;
+  crier.mob.remove();
+  me.teleport(spot);
+  // Umklammern: Wer kräftig zuschlägt, kommt frei
+  const holder = await bring("minecraft:zombie", 1.6, 0, {});
+  holder.fight.start(ARTS.GRAB, me);
+  await wait(16);
+  const held = !!me.getEffect("slowness");
+  holder.mob.applyDamage(8);
+  await wait(4);
+  ok(held && holder.fight.phase !== "act", `Umklammern: gehalten ${held}, danach ${holder.fight.phase}`);
+  holder.mob.remove();
+  // Lauernde weichen Geschossen aus (in zwei von drei Fällen)
+  const sly = await bring("minecraft:zombie", 9, 0, { temper: "LAUERND" });
+  let dodged = 0;
+  for (let i = 0; i < 6 && !dodged; i++) {
+    sly.fight.lastFoe = me.id;
+    sly.fight.dodgeAt = 0;
+    sly.fight.global = Infinity;       // mitten in einer Kunst weicht niemand aus
+    sly.mob.teleport({ x: spot.x + 11, y: spot.y, z: spot.z });
+    await wait(4);
+    const from = sly.mob.location, shot = dimension.spawnEntity("minecraft:arrow", { x: from.x - 8, y: from.y + 1.2, z: from.z });
+    shot.getComponent("minecraft:projectile").owner = me;
+    shot.getComponent("minecraft:projectile").shoot({ x: 1.2, y: 0.08, z: 0 });
+    for (let t = 0; t < 12; t++) {
+      await wait(1);
+      if (Math.abs(sly.mob.getVelocity().z) > 0.25 || sly.fight.dodgeAt > 0 && Math.abs(sly.mob.location.z - from.z) > 0.8) dodged++;
+    }
+    if (shot.isValid) shot.remove();
+  }
+  ok(dodged > 0, "Lauernde springen vor Pfeilen zur Seite");
+  sly.mob.remove();
+  for (let i = 0; i < 16 && hurt.health.currentValue <= wounded; i++) await wait(10);
+  ok(hurt.health.currentValue > wounded, `Heilung nach Ruhe: ${wounded} -> ${hurt.health.currentValue}`);
+  calm = false;
+  world.setTimeOfDay(time);
+}, { seconds: 60 });

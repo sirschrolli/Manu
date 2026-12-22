@@ -1,5 +1,5 @@
 // Hiebe, Stöße und Sprünge. Alle Monster schlagen hier zu, damit Härte, Temperament und Wirkungen überall gleich zählen.
-import { EntityDamageCause } from "@minecraft/server";
+import { EntityDamageCause, world } from "@minecraft/server";
 import { ENEMIES } from "../data/combat.js";
 import { onDamage } from "../core/damage.js";
 import { effect } from "../core/combat.js";
@@ -13,6 +13,9 @@ onDamage("Kampfstile: getroffen?", 299, hit => {
   if (current && !hit.cancel && hit.amount > 0 && hit.target.id === current.victim.id) current.done = true;
 });
 
+/** Was die Schwierigkeit aus dem Schaden eines Geschosses macht (bei Hieben und Zaubern rechnet das Spiel sie selbst dazu). */
+export const difficulty = amount => ({ Peaceful: 0, Easy: Math.min(amount, amount / 2 + 1), Hard: amount * 1.5 })[world.getDifficulty()] ?? amount;
+
 /**
  * Fügt Schaden zu (Rüstung, Schild und die zehn Ticks nach einem Treffer rechnet das Spiel) und sagt, ob er ankam.
  * `shot`: kommt von einem Geschoss; `cause`: "magic" geht durch die Rüstung.
@@ -23,15 +26,22 @@ export function deal(mob, victim, amount, { cause = EntityDamageCause.entityAtta
   current = { mob, victim, shot, done: false };
   try {
     const source = mob?.isValid ? { damagingEntity: mob } : {};
-    victim.applyDamage(amount, shot?.isValid ? { ...source, damagingProjectile: shot } : { ...source, cause });
+    const byShot = shot?.isValid;
+    victim.applyDamage(byShot && victim.typeId === "minecraft:player" ? difficulty(amount) : amount, byShot ? { ...source, damagingProjectile: shot } : { ...source, cause });
     return current.done;
   } finally {
     current = before;
   }
 }
 
-/** Grundschaden eines Monsters wie in Java, ohne Härte (die kommt in hardness.js dazu). */
-export const might = mob => ENEMIES[mob.typeId]?.[1] ?? 2;
+/** Diese Werte setzt die Java-Fassung erst beim Erscheinen (im Export stehen noch die der Gattung). */
+const MIGHT = { "minecraft:wither_skeleton": 8, "minecraft:phantom": 6 };
+/** Grundschaden eines Monsters mit seiner Waffe wie in Java, ohne Härte (die kommt in hardness.js dazu). Schleime schlagen nach ihrer Größe zu. */
+export function might(mob) {
+  const size = /^minecraft:(slime|magma_cube)$/.test(mob.typeId) ? mob.getComponent("minecraft:variant")?.value ?? 1 : 0;
+  if (size) return mob.typeId === "minecraft:slime" ? size : size + 2;
+  return MIGHT[mob.typeId] ?? ENEMIES[mob.typeId]?.[1] ?? 2;
+}
 
 const width = entity => {
   try {

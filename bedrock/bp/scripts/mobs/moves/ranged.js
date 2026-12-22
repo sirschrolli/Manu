@@ -5,9 +5,9 @@ import { particle } from "../../core/fx.js";
 import { clamp, dist, norm, sub, yawTo } from "../../core/vec.js";
 import { arts } from "../fight.js";
 import { sees } from "../foes.js";
-import { dust, groundDust, slash, snd, sparks, voice } from "../fx.js";
+import { dust, groundDust, slash, snd, sparks, topOf, voice } from "../fx.js";
 import { deal, middle, propel } from "../strike.js";
-import { aimed, arrow, gravity, lead, lob, shoot, SHOTS, snare, turned } from "../shots.js";
+import { aimed, arrow, fan, gravity, lead, lob, shoot, SHOTS, snare, turned } from "../shots.js";
 
 /** Vor dem Gesicht. */
 export function mouth(f) {
@@ -37,7 +37,7 @@ export function teleport(mob, at) {
     try {
       const hit = mob.dimension.getBlockFromRay({ x, y: at.y + 2, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 7, includePassableBlocks: false, includeLiquidBlocks: true });
       if (!hit || hit.block.isLiquid) continue;
-      if (mob.tryTeleport({ x, y: hit.block.y + hit.faceLocation.y, z }, { checkForBlocks: true, keepVelocity: false })) return true;
+      if (mob.tryTeleport({ x, y: topOf(hit), z }, { checkForBlocks: true, keepVelocity: false })) return true;
     } catch {
       return false;
     }
@@ -81,20 +81,18 @@ arts({
       const { mob, target } = f;
       if (f.familyName === "GLUTGEIST") {
         const from = middle(mob, 0.7), way = norm(sub(middle(target), from));
-        for (const off of [-16, -8, 0, 8, 16]) shoot(mob, "FIRE", from, turned({ x: way.x * 0.9, y: way.y * 0.9, z: way.z * 0.9 }, off), 5, { inertia: 1 });
+        fan(mob, "FIRE", from, { x: way.x * 0.9, y: way.y * 0.9, z: way.z * 0.9 }, [-16, -8, 0, 8, 16], 5, { inertia: 1 });
         snd(mob, "mob.blaze.shoot", 1.4, 0.8);
         return false;
       }
       if (f.familyName === "QUALLE") {
         const at = middle(mob), look = mob.getViewDirection(), from = { x: at.x + look.x * 3, y: at.y + 0.5, z: at.z + look.z * 3 }, way = norm(sub(middle(target), from));
-        for (const off of [-14, 0, 14]) {
-          shoot(mob, "FIRE", from, turned({ x: way.x * 0.95, y: way.y * 0.95, z: way.z * 0.95 }, off), 6, {
-            look: 17, inertia: 1, ground: () => {},
-            end: spot => {
-              if (mob.isValid) mob.dimension.createExplosion(spot, 1, { source: mob, breaksBlocks: world.gameRules.mobGriefing, causesFire: world.gameRules.mobGriefing });
-            },
-          });
-        }
+        fan(mob, "FIRE", from, { x: way.x * 0.95, y: way.y * 0.95, z: way.z * 0.95 }, [-14, 0, 14], 6, {
+          look: 17, inertia: 1, ground: () => {},
+          end: spot => {
+            if (mob.isValid) mob.dimension.createExplosion(spot, 1, { source: mob, breaksBlocks: world.gameRules.mobGriefing, causesFire: world.gameRules.mobGriefing });
+          },
+        }, 1.2);
         snd(mob, "mob.ghast.fireball", 3, 0.9);
         return false;
       }
@@ -307,7 +305,7 @@ arts({
       const { COUNT, SPREAD, SPEED, DAMAGE } = f.art.num, kind = fanOf(f), from = f.beside(0, 0.35, 0.6);
       const ticks = clamp(Math.round(dist(from, middle(f.target)) / SPEED), 3, 30), to = lead(f.target, ticks * 0.6, 0.5);
       const way = lob(from, { ...to, y: middle(f.target).y }, ticks, gravity(kind));
-      for (let i = 0; i < COUNT; i++) shoot(f.mob, kind, from, turned(way, (i - (COUNT - 1) / 2) * SPREAD), DAMAGE);
+      fan(f.mob, kind, from, way, Array.from({ length: COUNT }, (_, i) => (i - (COUNT - 1) / 2) * SPREAD), DAMAGE);
       sparks(f.dimension, from, SHOTS[kind].color, { count: 10, wide: 0.2, high: 0.2, speed: 1.4 });
       snd(f.mob, ...(FAN_LOOSE[kind] ?? ["mob.witch.throw", 1, 1.2]));
       return false;

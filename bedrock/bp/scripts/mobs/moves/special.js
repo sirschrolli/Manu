@@ -1,12 +1,11 @@
 // Die besonderen Künste der Monster (Java: entity/combat/moves/SpecialMoves): Schreie, Kreise, Risse, Atem und die Kniffe der Kriecher.
 import { system } from "@minecraft/server";
-import { MEMBERS } from "../../data/combat.js";
+import { MEMBERS, MOVES } from "../../data/combat.js";
 import { effect } from "../../core/combat.js";
-import { onDamage } from "../../core/damage.js";
 import { later } from "../../core/time.js";
 import { dist, facing, flat, norm, rand, sub, yawTo } from "../../core/vec.js";
 import { arts } from "../fight.js";
-import { isEnemy, isMonster, remember, sees } from "../foes.js";
+import { isEnemy, remember, sees } from "../foes.js";
 import { bolt, cloud, crack, dust, ground, groundDust, groundOr, javaName, shock, slash, snd, sparks, spike, voice, warnRing } from "../fx.js";
 import { chill } from "../frost.js";
 import { fling, halfWidth, leap, middle, propel } from "../strike.js";
@@ -22,10 +21,10 @@ export function swell(f, on) {
 }
 
 /** Ruft der Schrei andere? Artgenossen im Umkreis. */
-const allies = f => f.dimension.getEntities({ location: f.mob.location, maxDistance: f.art.num.RANGE }).filter(m => m.id !== f.id && MEMBERS[m.typeId] === f.familyName && isEnemy(m) && Math.abs(m.location.y - f.mob.location.y) < 7);
+const allies = f => f.dimension.getEntities({ location: f.mob.location, maxDistance: MOVES.ROAR.num.RANGE }).filter(m => m.id !== f.id && MEMBERS[m.typeId] === f.familyName && isEnemy(m) && Math.abs(m.location.y - f.mob.location.y) < 7);
 const ROARS = { husk: ["mob.husk.ambient", 0.5], drowned: ["mob.drowned.say", 0.5], zombified_piglin: ["mob.zombiepig.zpigangry", 0.5], vindicator: ["mob.vindicator.celebrate", 0.8], ravager: ["mob.ravager.roar", 1],
   piglin: ["mob.piglin.angry", 0.8], piglin_brute: ["mob.piglin_brute.angry", 0.8], hoglin: ["mob.hoglin.angry", 0.8], zoglin: ["mob.zoglin.angry", 0.8], zombie: ["mob.zombie.say", 0.5], zombie_villager: ["mob.zombie_villager.say", 0.5],
-  bandit: ["kaw.entity.bandit.ambient", 0.95], bandit_archer: ["kaw.entity.bandit.ambient", 0.95], pirate: ["kaw.entity.bandit.ambient", 0.9] };
+  bandit: ["kingdomsatwar:entity.bandit.ambient", 0.95], bandit_archer: ["kingdomsatwar:entity.bandit.ambient", 0.95], pirate: ["kingdomsatwar:entity.bandit.ambient", 0.9] };
 
 /** Alle in einem Kreis am Boden, die nicht darüber oder darunter sind. */
 const circle = (f, at, radius, up = 3) => f.victims(at, radius + 1).filter(v => flat(v.location, at) <= radius + halfWidth(v) && v.location.y - at.y < up && v.location.y - at.y > -1.5);
@@ -84,7 +83,7 @@ arts({
     act(f, t) {
       const { mob } = f;
       if (t === 0) {
-        f.leapTo(Math.min(1.15, leap(Math.max(0.5, flat(mob.location, f.target.location) - 1), 12)), 0.48);
+        f.leapTo(Math.min(1.15, leap(Math.max(0.5, flat(mob.location, f.target.location) - 1), 12, mob.isOnGround)), 0.48);
         swell(f, true);
         snd(mob, "random.fuse", 1, 1);
         groundDust(f.dimension, mob.location, 12, 0.4, 1.6);
@@ -465,7 +464,7 @@ arts({
 
 const quakeColor = f => (f.familyName === "SPLITTERWAECHTER" ? 0xc08aff : 0xff8a3a);
 
-/** Fangzähne -> Beschwörer: Sie sind die von Minecraft; ihr Biss zählt als Treffer dessen, der sie rief. */
+/** Fangzähne -> Beschwörer: Es sind die von Minecraft; wie hart sie zubeißen, steht in hardness.js. */
 const fangs = new Map();
 function fang(f, at) {
   const g = groundOr(f.dimension, at);
@@ -479,9 +478,5 @@ function fang(f, at) {
     // nicht geladen
   }
 }
-onDamage("Fangzähne", 2, hit => {
-  const owner = hit.attacker?.typeId === "minecraft:evocation_fang" ? fangs.get(hit.attacker.id) : undefined;
-  if (!owner) return;
-  if (isMonster(hit.target)) hit.cancel = true;
-  else if (owner.isValid) hit.amount *= 1.5;
-});
+/** Wem dieser Fangzahn gehört (die gewöhnlichen der Beschwörer kennt niemand). */
+export const fangOwner = id => fangs.get(id);

@@ -1,16 +1,8 @@
 // Warnzeichen, Einschläge und Laute der Monster. Je Aufruf ein einziges Teilchen-Bündel: Wie viele Körner darin stecken, sagt ihm eine Zahl –
 // so geht für einen Warnkreis nur eine Nachricht an die Spieler statt zwanzig. Die Teilchen stehen in rp/particles/combat.
-import { particle, sound } from "../core/fx.js";
+import { particle, rgb, sound } from "../core/fx.js";
 import { short } from "../core/body.js";
 import { JAVA } from "../data/combat.js";
-
-const colors = new Map();
-/** Farbe wie in Java: 0xFF8A3A -> { red, green, blue }. */
-export function rgb(hex) {
-  let found = colors.get(hex);
-  if (!found) colors.set(hex, (found = { red: ((hex >> 16) & 255) / 255, green: ((hex >> 8) & 255) / 255, blue: (hex & 255) / 255 }));
-  return found;
-}
 
 const vars = (color, values) => {
   const out = { "variable.color": rgb(color) };
@@ -47,11 +39,14 @@ export const cloud = (dimension, at, radius, ticks, color, density = 1) => parti
 
 export const crit = (dimension, at, count = 8, color = 0xfff2c8) => sparks(dimension, at, color, { count, wide: 0.25, high: 0.25, speed: 2.4, rise: -4, life: 0.5, size: 0.7 });
 
+/** Die Höhe, in der ein Strahl von oben einen Block traf: Gemeldet wird nur der Bruchteil, auf einem vollen Block also 0. */
+export const topOf = hit => hit.block.y + (hit.faceLocation.y > 0.001 ? hit.faceLocation.y : 1);
+
 /** Fester Boden unter einem Ort: der genaue Punkt darauf oder undefined. */
 export function ground(dimension, at, depth = 6) {
   try {
     const hit = dimension.getBlockFromRay(add(at, 1), { x: 0, y: -1, z: 0 }, { maxDistance: depth + 1, includePassableBlocks: false, includeLiquidBlocks: false });
-    return hit ? { x: at.x, y: hit.block.y + hit.faceLocation.y, z: at.z } : undefined;
+    return hit ? { x: at.x, y: topOf(hit), z: at.z } : undefined;
   } catch {
     return undefined;
   }
@@ -74,8 +69,8 @@ export function groundDust(dimension, at, count, wide = 0.4, speed = 1.5) {
 
 // ------------------------------------------------------------------------------------------- Laute
 export const snd = (mob, id, volume = 1, pitch = 1) => sound(mob.dimension, id, mob.location, { volume, pitch });
-/** Laut eines eigenen Wesens, etwa own(wolf, "howl") -> kaw.entity.werewolf.howl. */
-export const own = (mob, what, volume = 1, pitch = 1, name = short(mob)) => sound(mob.dimension, `kaw.entity.${name}.${what}`, mob.location, { volume, pitch });
+/** Laut eines eigenen Wesens, etwa own(wolf, "howl") -> entity.werewolf.howl der Java-Mod. */
+export const own = (mob, what, volume = 1, pitch = 0.95 + Math.random() * 0.1, name = short(mob)) => sound(mob.dimension, `kingdomsatwar:entity.${name}.${what}`, mob.location, { volume, pitch });
 
 /** Ruf der Wesen von Minecraft (sie behalten ihre Stimme); alle anderen rufen mit ihrem eigenen Laut. */
 const VOICES = {

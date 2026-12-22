@@ -25,6 +25,8 @@
       "minecraft:conditional_bandwidth_optimization": {},
       "minecraft:projectile": {
         "on_hit": {},
+        "ignored_entities": ["kingdomsatwar:monster_shot", "minecraft:arrow", "minecraft:xp_orb", "minecraft:item"],
+        "shoot_target": false,
         "power": 1.6,
         "gravity": 0.04,
         "inertia": 0.99,

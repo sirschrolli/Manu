@@ -15,6 +15,7 @@ import { foeOf, forget, isEnemy, nearestDistance, sees, valid } from "./foes.js"
 import { dust, javaName, snd, sparks, voice } from "./fx.js";
 import { toughen } from "./hardness.js";
 import { forgetPace, keepPace, pace } from "./pace.js";
+import { isArtArrow } from "./shots.js";
 import { deal, dealing, height, knock, might, propel, touch, victims } from "./strike.js";
 
 const STYLE = "kaw:style";
@@ -133,6 +134,11 @@ export class Fight {
     return !!this.art?.control && !(this.overlay && !this.art.own);
   }
 
+  /** Hält gerade eine Kunst seine Bewegung und seinen Hieb fest? */
+  get busy() {
+    return this.phase !== "idle" && this.controlled;
+  }
+
   /** Waagerechte Richtung, die das Wesen bei dieser Kunst einhält. */
   get forward() {
     return facing(this.yaw);
@@ -230,7 +236,7 @@ export class Fight {
     if (this.phase === "windup") {
       if (target && !valid(target)) return this.stop(true);
       this.face(art.lock === undefined || this.t < this.windup - art.lock);
-      if (this.step("warn", this.t) === false) return this.stop(true);
+      if (this.step("warn", this.t) === "stop") return this.stop(true);
       if (++this.t >= this.windup) [this.phase, this.t] = ["act", 0];
     } else if (this.phase === "act") {
       const go = this.step("act", this.t++);
@@ -322,9 +328,17 @@ export class Fight {
     return { x: at.x + way.x * far, y: at.y + (this.tall ??= height(this.mob)) * share, z: at.z + way.z * far };
   }
 
+  /** Springt in seine Richtung ab. Manche Wesen hüpfen von selbst und nähmen den Schwung gleich wieder fort: Dann noch einmal. */
   leapTo(speed, up) {
-    const way = this.forward;
-    propel(this.mob, way.x * speed, up, way.z * speed);
+    const way = this.forward, { mob } = this;
+    propel(mob, way.x * speed, up, way.z * speed);
+    for (const ticks of [1, 2]) {
+      later(ticks, () => {
+        if (!mob.isValid || this.phase !== "act") return;
+        const v = mob.getVelocity();
+        if (v.x * way.x + v.z * way.z < speed * 0.25) propel(mob, way.x * speed, Math.max(v.y, up - 0.1 * ticks), way.z * speed);
+      }, "Absprung");
+    }
   }
 
   /** Läuft geradeaus: so viele Blöcke in diesem Tick; sagt, ob es gegen etwas stößt. */
@@ -397,6 +411,10 @@ world.afterEvents.entityRemove.subscribe(guard("Kampf Ende", event => {
 
 // ------------------------------------------------------------------------------------------- Treffer
 const TOUGH = 0.888;      // vier Punkte Rüstung mehr
+/** Solange eine Kunst läuft, ruht der gewöhnliche Hieb. */
+onDamage("Kampfstile: Ruhe", 3, hit => {
+  if (hit.melee && !dealing() && fights.get(hit.attacker.id)?.busy) hit.cancel = true;
+});
 onDamage("Kampfstile: Angreifer", 25, hit => {
   const fight = fights.get(hit.attacker?.id);
   if (fight && hit.melee && !fight.flat && !dealing()?.shot) hit.amount *= fight.power;
@@ -438,8 +456,14 @@ Fight.prototype.lurk = function (victim) {
 
 // Lauernde sehen Geschosse kommen: Sobald eines losfliegt, wird einmal gerechnet, an wem es vorbeikommt.
 const SHOTS = /arrow|trident|snowball|egg|bolt|fireball|charge|thrown|javelin|shot|missile/;
-world.afterEvents.entitySpawn.subscribe(guard("Ausweichen", ({ entity }) => {
-  if (!entity.isValid || !SHOTS.test(entity.typeId) || ![...fights.values()].some(f => f.style.temper === "LAUERND" && f.lastFoe)) return;
+world.afterEvents.entitySpawn.subscribe(guard("Geschosse sehen", ({ entity }) => {
+  if (!entity.isValid || !SHOTS.test(entity.typeId)) return;
+  if (entity.typeId === "minecraft:arrow" && active.size && !isArtArrow(entity.id)) {
+    // Der gewöhnliche Schuss ruht, solange eine Kunst läuft
+    const shooter = entity.getComponent("minecraft:projectile")?.owner;
+    if (shooter && fights.get(shooter.id)?.busy) return void entity.remove();
+  }
+  if (![...fights.values()].some(f => f.style.temper === "LAUERND" && f.lastFoe)) return;
   later(1, () => {
     if (!entity.isValid) return;
     const from = entity.location, v = entity.getVelocity(), speed = Math.hypot(v.x, v.y, v.z);

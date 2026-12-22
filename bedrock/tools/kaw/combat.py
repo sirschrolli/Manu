@@ -239,6 +239,57 @@ def tempers(source):
     return {k: [w, tempo[k]] for k, w in weights.items()}, {**{k: fight[k] for k in ("FRENZY_AT", "FRENZY_SPEED_BONUS", "FRENZY_DAMAGE_BONUS", "FIRST_DELAY")}, **{k: combat[k] for k in ("GUARD_BLOCK", "GUARD_ANGLE")}}
 
 
+#: Was eine Waffe von Minecraft in der Hand eines Monsters dazugibt (Java-Fassung)
+WEAPONS = {"wooden_sword": 3, "stone_sword": 4, "golden_sword": 3, "iron_sword": 5, "diamond_sword": 6, "stone_axe": 8, "iron_axe": 8, "golden_axe": 6, "mace": 5, "iron_spear": 2, "trident": 8}
+
+
+def weapon(ctx, v):
+    """Angriffsschaden der Waffe, die ein Wesen trägt."""
+    item = v.get("equipment", {}).get("mainhand", "")
+    if item.startswith("minecraft:"):
+        return WEAPONS.get(item.split(":")[1], 0)
+    for change in ctx.items.get(item, {}).get("components", {}).get("minecraft:attribute_modifiers", []):
+        if "attack_damage" in str(change.get("type", change.get("attribute", ""))):
+            return change.get("amount", 0)
+    return 0
+
+
+#: Dieselben Waffen in Bedrock (dort zählt der Schaden der Waffe anders)
+BEDROCK_WEAPONS = {"iron_axe": 5, "iron_sword": 6, "stone_sword": 5, "golden_sword": 4, "golden_axe": 3, "mace": 6}
+
+
+def bodies(ctx, enemies):
+    """Ergänzt das Verhalten der eigenen Monster: Sie wittern doppelt so weit wie ihr Grundwert (höchstens 48 Blöcke), und der gewöhnliche Hieb mit
+    Waffe richtet so viel an wie in Java. Beides wird aus den Java-Werten gerechnet – ein zweiter Lauf über dasselbe Paket ändert nichts."""
+    count = 0
+    for full, v in ctx.entities.items():
+        name = full.split(":")[1]
+        file = ctx.bp / f"entities/{name}.json"
+        if full not in enemies or not file.exists():
+            continue
+        entity = json.loads(file.read_text(encoding="utf-8"))
+        parts = entity["minecraft:entity"]["components"]
+        base = v["attributes"].get("minecraft:follow_range", 16)
+        far = max(16, min(48, base * 2)) if base < 48 else base
+        parts["minecraft:follow_range"] = {"value": far, "max": far}
+        search = parts.get("minecraft:behavior.nearest_attackable_target")
+        if search:
+            search["within_radius"] = far
+            for entry in search["entity_types"]:
+                entry["max_dist"] = far
+        held = v.get("equipment", {}).get("mainhand", "")
+        if held and "minecraft:attack" in parts:
+            item = ctx.bp / f"items/{held.split(':')[1]}.json"
+            extra = BEDROCK_WEAPONS.get(held.split(":")[1], 0) if held.startswith("minecraft:") else \
+                json.loads(item.read_text(encoding="utf-8"))["minecraft:item"]["components"].get("minecraft:damage", {}).get("value", 0) if item.exists() else 0
+            parts["minecraft:attack"]["damage"] = max(0, enemies[full][1] - extra)
+        file.unlink()
+        ctx.from_base.discard(file)
+        ctx.write("bp", f"entities/{name}.json", entity)
+        count += 1
+    return count
+
+
 def simple(chain):
     return [c.split(".")[-1] for c in chain]
 
@@ -293,7 +344,7 @@ def run(ctx):
         stats = {k.split(":")[1]: x for k, x in v["attributes"].items()}
         boss = name in BOSSES or name in marked or {"MiniBoss", "ElementalBoss"} & {*faces, *chain}
         if "Enemy" in faces and not boss:
-            enemies[bedrock(name)] = [stats.get("max_health", 20), stats.get("attack_damage", 0)]
+            enemies[bedrock(name)] = [stats.get("max_health", 20), round(stats.get("attack_damage", 0) + weapon(ctx, v), 2)]
         for classes, family in order:
             if set(classes) & {*chain, *faces}:
                 if family and "Enemy" in faces:
@@ -309,13 +360,14 @@ def run(ctx):
     pools = [(java.get(b) or b.split(":")[1], f, dict.fromkeys(table[f]["pool"] + table[f].get("ranged", []))) for b, f in member.items()]
     armed, odd = combat_poses.build(ctx, pools, kinds)
     combat_fx.build(ctx)
+    ctx.report(f"{bodies(ctx, enemies)} eigene Monster wittern weiter")
     data = {
         "FAMILIES": table, "MEMBERS": member, "ARCHERS": archers, "STEADY": steady, "MOVES": kinds, "TEMPERS": temper, "RULES": rules,
         "ENEMIES": enemies, "DUNGEON": dungeon, "ARMED": armed, "ODD": odd, "JAVA": {k: v for k, v in java.items() if k in enemies}}
     about = {"FAMILIES": "Familien: Farbe, Art, Künste zur Auswahl", "MEMBERS": "Wesen -> Familie", "ARCHERS": "Familien, die immer aus der Ferne kämpfen",
              "STEADY": "Wesen mit eigenem Tempo (Temperament und Raserei ändern es nicht)",
              "MOVES": "Künste: Vorwarnung, Erholung, Wartezeit [fest, dazu bis zu], Reichweite, Hieb [Stärke, Stoß, Ersatzschaden], Konstanten der Klasse",
-             "TEMPERS": "Temperamente: [Gewicht, Tempo]", "RULES": "Zahlen aus Fight und Combat", "ENEMIES": "alle Monster außer Bossen: [Leben, Schaden] ohne Härte",
+             "TEMPERS": "Temperamente: [Gewicht, Tempo]", "RULES": "Zahlen aus Fight und Combat", "ENEMIES": "alle Monster außer Bossen: [Leben, Schaden mit Waffe] ohne Härte",
              "DUNGEON": "Künste der Verlies-Monster", "ARMED": "Wesen mit eigenen Haltungen (animation.kaw.<name>.c_<kunst>); die übrigen teilen sich animation.kaw.combat.<kunst>_<vorwarnung>",
              "ODD": "Wesen, deren Körper anders aufgehängt ist: Ihre Haltung trägt den Namen am Ende", "JAVA": "Bedrock-Kennung -> Name in der Java-Mod"}
     text = "// Erzeugt von tools/kaw/combat.py aus dem Quelltext der Java-Mod (entity/combat, entity/dungeon/monster).\n"
