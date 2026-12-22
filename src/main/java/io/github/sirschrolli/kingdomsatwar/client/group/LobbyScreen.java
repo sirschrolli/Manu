@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -76,6 +77,8 @@ public final class LobbyScreen extends Screen {
     private List<FormattedCharSequence> chat = List.of();
     private int chatVersion = -1;
     private int chatScroll;
+    /** Ticks bis zum nächsten Knistern des Feuers. */
+    private int crackle = 10;
 
     public LobbyScreen() {
         super(Component.translatable("gui.kingdomsatwar.lobby.title"));
@@ -198,6 +201,12 @@ public final class LobbyScreen extends Screen {
     @Override
     public void tick() {
         this.refresh();
+        // das Feuer knistert leise vor sich hin
+        if (--this.crackle <= 0 && this.minecraft.player != null) {
+            RandomSource random = this.minecraft.player.getRandom();
+            this.crackle = Mth.randomBetweenInclusive(random, 25, 60);
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.CAMPFIRE_CRACKLE, 0.7f + random.nextFloat() * 0.5f, 0.35f));
+        }
     }
 
     private void start() {

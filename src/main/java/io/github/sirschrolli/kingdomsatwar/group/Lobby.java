@@ -610,10 +610,23 @@ public final class Lobby {
     // =====================================================================================
 
     private static void hold(ServerPlayer player) {
+        WAITING.putIfAbsent(player.getUUID(), meal(player));
+        calm(player);
+    }
+
+    /** Wie satt er gerade ist. */
+    private static CompoundTag meal(ServerPlayer player) {
         TagValueOutput meal = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
         player.getFoodData().addAdditionalSaveData(meal);
-        WAITING.putIfAbsent(player.getUUID(), meal.buildResult());
-        calm(player);
+        return meal.buildResult();
+    }
+
+    /** Wer tot hereinkam und erst hier wieder aufsteht, soll nicht so hungrig bleiben, wie er gestorben ist. */
+    @SubscribeEvent
+    static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            WAITING.computeIfPresent(player.getUUID(), (id, before) -> meal(player));
+        }
     }
 
     /** Wieder so satt wie am Anfang. */
