@@ -1,2 +1,2 @@
-run=50963149274
-pattern=zonos-ERGEBNIS
+run=50959791515
+pattern=probe-*
