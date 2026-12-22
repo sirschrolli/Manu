@@ -1,0 +1,166 @@
+// Die ganze Geschichte an einem Stück: Alles, was sonst Tage dauert, wird nachgestellt – Kapitel, Schranken, Siegelkreis, Erzähler, Chronik.
+import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { ask, emit, on } from "../core/bus.js";
+import { openHub } from "../core/hub.js";
+import { openChronicle } from "../story/chronicle.js";
+import { mayEnter, mayFight } from "../story/gate.js";
+import { aim, pointer, target } from "../story/guide.js";
+import { showing, silence, waiting } from "../story/narrator.js";
+import { BREAK_TICKS, insert, plates, RING, SHATTER, socketOf } from "../story/seal.js";
+import { current, defeated, has, lair, own, reach, resetPlayer, resetWorld, seal } from "../story/state.js";
+import { skipQuiet, update } from "../story/track.js";
+import { answers, probe } from "./lib/probe.js";
+
+const BOOK = "kingdomsatwar:chronicle";
+const holds = (player, id) => {
+  const { container } = player.getComponent("minecraft:inventory");
+  for (let i = 0; i < container.size; i++) if (container.getItem(i)?.typeId === id) return i;
+  return -1;
+};
+
+probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
+  resetWorld();
+  const chapters = [];
+  on("story", ({ player, chapter }) => player.name === "Erzaehlprobe" && chapters.push(chapter));
+  const { me, act } = await player({ name: "Erzaehlprobe", at: { x: at.x + 0.5, y: at.y, z: at.z + 9.5 } });
+  const now = () => current(me).id;
+  const step = async (ticks = 2) => {
+    skipQuiet(me);
+    update(me);
+    await wait(ticks);
+  };
+
+  // --- Beginn: Die Chronik liegt im Inventar, das erste Kapitel schlägt sich auf, und die Karte steht
+  await wait(30);
+  ok(holds(me, BOOK) >= 0, "Chronik im Inventar");
+  ok(me.getComponent("minecraft:inventory").container.getItem(holds(me, BOOK))?.keepOnDeath, "Chronik bleibt nach dem Tod");
+  await step(20);
+  equal(now(), "kingdom", "erstes Kapitel");
+  await wait(40);
+  equal(showing(me)?.chapter, "kingdom", "Titelkarte steht");
+  await wait(30);
+  equal(showing(me)?.line, "kingdom", "der Erzähler spricht");
+
+  // --- Zu früh am Siegelkreis: Die Steine schweigen, aber die Chronik merkt es sich
+  const center = { x: at.x, y: at.y - 1, z: at.z };
+  const put = (place, id, states) => dimension.setBlockPermutation(place, BlockPermutation.resolve(`kingdomsatwar:${id}`, states));
+  for (const element of RING) put(socketOf(center, element), "seal_socket", { "kaw:element": element, "kaw:filled": false });
+  for (const [i, place] of plates(center).entries()) put(place, "seal_plate", { "kaw:x": i % 5, "kaw:z": Math.floor(i / 5) });
+  put({ x: center.x, y: center.y, z: center.z - 8 }, "seal_inlay", { "kaw:element": "fire", "kaw:lit": false });
+  emit("place_entered", { player: me, id: "seal_circle", first: true, center });
+  ok(has(me, "saw_circle") && !has(me, "found_circle"), "zu früh am Kreis");
+  equal(now(), "kingdom", "noch immer Kapitel I");
+  ok(!mayFight(me, "kingdomsatwar:fire_dragon_boss"), "Drache noch verschlossen");
+  ok(!ask("may_enter", { player: me, id: "the_void" }, true) && mayEnter(me, "the_void", { through: true }), "Riss nur durch einen fremden");
+
+  // --- Kapitel I: Siedlung und erster Getreuer; der Kreis fällt einem dann von selbst ein
+  emit("town_founded", { player: me, town: {} });
+  equal(now(), "kingdom", "nur die Siedlung genügt nicht");
+  emit("recruited", { player: me, id: "soldier" });
+  await step();
+  equal(now(), "dragon_1", "erinnert sich an den Kreis");
+  ok(mayFight(me, "fire_dragon_boss"), "Drachen lassen sich wecken");
+  ok(!mayFight(me, "shadow_dragon_boss", { quiet: true }), "Nyxar noch nicht");
+
+  // --- Kapitel III bis VIII: sechs Drachen, sechs Splitter
+  for (const [i, element] of RING.entries()) {
+    emit("boss_started", { id: `kingdomsatwar:${element}_dragon_boss`, players: [me] });
+    equal(lair(element).phase, 1, `${element} ist wach`);
+    emit("boss_defeated", { id: `kingdomsatwar:${element}_dragon_boss`, players: [me] });
+    equal(defeated(), i + 1, `${element} ist frei`);
+    equal(now(), `dragon_${Math.min(6, i + 2)}`, `Kapitel nach Drache ${i + 1}`);
+    if (i === 0) {
+      // den ersten Splitter setzt der Spieler selbst ein – erst den falschen, dann den richtigen
+      const socket = socketOf(center, element);
+      me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 8.5 });
+      const { container } = me.getComponent("minecraft:inventory");
+      me.selectedSlotIndex = 0;
+      container.setItem(0, new ItemStack("kingdomsatwar:ice_seal_shard"));
+      await act("interactBlock", socket);
+      equal(seal.data.inserted.length, 0, "falscher Splitter");
+      container.setItem(0, new ItemStack("kingdomsatwar:fire_seal_shard"));
+      await wait(6);
+      await act("interactBlock", socket);
+      await wait(4);
+      equal(seal.data.inserted, ["fire"], "Splitter eingesetzt");
+      ok(!container.getItem(0), "Splitter ist verbraucht");
+      ok(dimension.getBlock(socket).permutation.getState("kaw:filled"), "Sockel leuchtet");
+      ok(dimension.getBlock({ x: center.x, y: center.y, z: center.z - 8 }).permutation.getState("kaw:lit"), "Bodenzeichen leuchtet");
+      equal(seal.data.center, center, "Mitte des Kreises");
+    } else insert(socketOf(center, element), element, me);
+  }
+  await step();
+  equal(now(), "dragon_6", "alle frei, Siegel noch ganz");
+
+  // --- Der Siegelbruch
+  equal(seal.data.breaking >= 0, true, "das Siegel beginnt zu brechen");
+  seal.data.breaking = SHATTER - 6;
+  await wait(12);
+  equal(dimension.getBlock(center)?.typeId, "kingdomsatwar:shadow_portal", "das Tor steht offen");
+  seal.data.breaking = BREAK_TICKS - 4;
+  await wait(10);
+  ok(seal.data.broken, "gebrochen");
+  equal(now(), "seal", "Kapitel IX");
+  ok(mayFight(me, "shadow_dragon_boss") && mayEnter(me, "shadow_world"), "Schattenwelt offen");
+
+  // --- Hinter dem Tor
+  reach(me, "entered_shadow");
+  await step();
+  equal(now(), "nyxar", "Kapitel X");
+  emit("boss_defeated", { id: "kingdomsatwar:shadow_dragon_boss", players: [me] });
+  equal(now(), "crown", "Kapitel XI");
+  await step();
+  ok(!mayEnter(me, "kingdomsatwar:the_void"), "erst die Krone");
+  emit("crowned", { player: me, town: {} });
+  await step();
+  equal(now(), "void", "Kapitel XII");
+  ok(mayEnter(me, "the_void") && mayFight(me, "shattered_king") && !mayFight(me, "world_eater", { quiet: true }), "die Leere ist offen");
+  reach(me, "entered_void");
+  emit("boss_defeated", { id: "kingdomsatwar:shattered_king", players: [me] });
+  await step();
+  equal(now(), "abyss", "Kapitel XIII");
+  ok(mayFight(me, "world_eater") && !mayFight(me, "schrolli", { quiet: true }), "der Weltenfresser lässt sich wecken");
+  reach(me, "entered_abyss");
+  emit("boss_defeated", { id: "kingdomsatwar:world_eater", players: [me] });
+  await step();
+  equal(now(), "creator", "Kapitel XIV");
+  ok(mayFight(me, "schrolli"), "der Altar hört");
+  emit("boss_defeated", { id: "kingdomsatwar:schrolli", players: [me] });
+  await step();
+  equal(now(), "end", "Epilog");
+  equal(chapters, ["kingdom", "dragon_1", "dragon_2", "dragon_3", "dragon_4", "dragon_5", "dragon_6", "seal", "nyxar", "crown", "void", "abyss", "creator", "end"], "jedes Kapitel genau einmal");
+  ok(waiting(me) > 5, `Karten warten der Reihe nach (${waiting(me)})`);
+  silence(me);
+
+  // --- Die Chronik: jede Seite einmal aufschlagen
+  own.of(me).places.push(["crypt", 100, -240, "overworld"], ["void_throne", 5, 5, "the_void"]);
+  for (const way of [["kaw.story.read", "kaw.story.back", 0], ["kaw.story.chapters", "chapter.kingdomsatwar.dragons.short", "kaw.story.back"], ["kaw.story.places"], ["kaw.story.bosses", "kaw.story.bosses.great"],
+    ["kaw.story.settings", "kaw.story.settings.narrator", [true, true]], ["kaw.story.guide", "place.kingdomsatwar.gruft"]]) {
+    answers(me, way);
+    await openChronicle(me);
+  }
+  answers(me, ["kaw.story.menu", "kaw.story.read"]);
+  await openHub(me);
+  equal(target(me)?.place, { x: 100, y: me.location.y, z: -240, dimension: "minecraft:overworld" }, "Wegweiser zeigt zum gewählten Ort");
+  ok(JSON.stringify(pointer(me)).includes("kaw.story.guide.blocks"), "Pfeil und Entfernung");
+  await wait(45);
+  equal(me.locatorBar.count, 1, "Stern auf der Ortungsleiste");
+  aim(me, "off");
+  equal(me.locatorBar.count, 0, "Stern wieder weg");
+  ok(!mayFight(me, "fire_dragon_boss") === false, "nichts schließt sich wieder");
+
+  // --- Verlorene Chronik: eine Werkbank benutzen – oder der Befehl
+  me.getComponent("minecraft:inventory").container.clearAll();
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("minecraft:stick"));
+  dimension.setBlockType({ x: at.x + 2, y: at.y, z: at.z - 8 }, "minecraft:crafting_table");
+  await act("useOnBlock", 0, { x: at.x + 2, y: at.y, z: at.z - 8 }, "West");
+  await wait(4);
+  ok(holds(me, BOOK) >= 0, "Werkbank gibt die Chronik zurück");
+  me.getComponent("minecraft:inventory").container.clearAll();
+  ok(me.runCommand("kingdomsatwar:chronik").successCount > 0, "Befehl");
+  await wait(4);
+  ok(holds(me, BOOK) >= 0, "Befehl gibt die Chronik zurück");
+  resetPlayer(me);
+  resetWorld();
+  equal(now(), "kingdom", "zurück auf Anfang");
+}, { seconds: 90 });

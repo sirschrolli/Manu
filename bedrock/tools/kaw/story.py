@@ -4,13 +4,14 @@
 - Aufträge (`quest/QuestTemplate.java`, `QuestTarget.java`) und Questreihen (`QuestChain.java`)
 - Zeitplan des Intros (`intro/intro.json`)
 - Totems und Äpfel der Macht (`relic/TotemKind.java`, `PowerApple.java`)
-- welcher Ort welches Bauwerk ist (`command/KawPlaces.java`)"""
+- welcher Ort welches Bauwerk ist (`command/KawPlaces.java`)
+- die Bilder dazu (storyart.py)"""
 from __future__ import annotations
 
 import json
 import re
 
-from . import vanilla
+from . import storyart, vanilla
 from .common import BEDROCK, MOD
 from .javatable import Call, Java, Lambda, Name
 
@@ -282,6 +283,7 @@ VANILLA_TEXTS: dict = {}
 
 
 def run(ctx) -> None:
+    storyart.run(ctx)
     groups, lines = bosses(ctx)
     story = {"chapters": chapters(ctx), "lines": narration(ctx), "bosses": groups, "bossLines": lines, "places": places(ctx), "quests": quests(ctx), "jewels": jewels(ctx),
              "relics": relics(ctx), "intro": intro(ctx)}

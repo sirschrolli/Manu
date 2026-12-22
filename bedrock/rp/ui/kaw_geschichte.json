@@ -1,0 +1,265 @@
+{
+  "namespace": "kaw_geschichte",
+
+  "leser": {
+    "type": "panel",
+    "size": [ 0, 0 ],
+    "$kennung|default": "kaw:karteA",
+    "property_bag": { "#preserved_text": "" },
+    "bindings": [
+      { "binding_name": "#hud_title_text_string", "binding_type": "global" },
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#preserved_text",
+        "binding_type": "global",
+        "binding_condition": "visibility_changed"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#hud_title_text_string = #preserved_text) and not ((#hud_title_text_string - $kennung) = #hud_title_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  "zeile": {
+    "type": "label",
+    "size": [ "86%", "default" ],
+    "text": "#text",
+    "text_alignment": "center",
+    "localize": false,
+    "shadow": true,
+    "$schrift|default": "normal",
+    "font_size": "$schrift",
+    "$farbe|default": [ 1.0, 1.0, 1.0 ],
+    "color": "$farbe",
+    "layer": 3,
+    "controls": [
+      { "leser@kaw_geschichte.leser": {} }
+    ],
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "leser",
+        "source_property_name": "(#preserved_text - $kennung)",
+        "target_property_name": "#text"
+      }
+    ]
+  },
+
+  "gezeigt": {
+    "type": "image",
+    "keep_ratio": false,
+    "$leser|default": "wann",
+    "$kennung|default": "kaw:karteA",
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "$leser",
+        "resolve_sibling_scope": true,
+        "source_property_name": "(not ((#preserved_text - $kennung) = ''))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  "karte": {
+    "type": "panel",
+    "size": [ "100%", "100%cm" ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [ 0, "11%" ],
+    "layer": 20,
+    "controls": [
+      { "wann@kaw_geschichte.leser": { "$kennung": "kaw:karteA" } },
+      {
+        "band@kaw_geschichte.gezeigt": {
+          "$kennung": "kaw:karteA",
+          "texture": "textures/kaw/gui/story_band",
+          "size": [ "100%", "100%sm + 34px" ],
+          "layer": 1
+        }
+      },
+      {
+        "zeilen": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "size": [ "100%", "100%c" ],
+          "layer": 2,
+          "controls": [
+            { "kapitel@kaw_geschichte.zeile": { "$kennung": "kaw:karteA", "$farbe": [ 0.91, 0.76, 0.42 ], "anchor_from": "center", "anchor_to": "center" } },
+            { "luft1": { "type": "panel", "size": [ "100%", 2 ] } },
+            { "titel@kaw_geschichte.zeile": { "$kennung": "kaw:karteB", "$schrift": "large", "$farbe": [ 0.97, 0.93, 0.83 ], "anchor_from": "center", "anchor_to": "center" } },
+            {
+              "strich": {
+                "type": "panel",
+                "size": [ "100%", 11 ],
+                "controls": [
+                  { "wann@kaw_geschichte.leser": { "$kennung": "kaw:karteA" } },
+                  {
+                    "linie@kaw_geschichte.gezeigt": {
+                      "$kennung": "kaw:karteA",
+                      "texture": "textures/kaw/gui/story_line",
+                      "size": [ 220, 9 ],
+                      "layer": 2
+                    }
+                  }
+                ]
+              }
+            },
+            { "ziel@kaw_geschichte.zeile": { "$kennung": "kaw:karteC", "$farbe": [ 1.0, 0.9, 0.55 ], "anchor_from": "center", "anchor_to": "center" } }
+          ]
+        }
+      }
+    ]
+  },
+
+  "meldung": {
+    "type": "panel",
+    "size": [ 160, 32 ],
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [ -34, 38 ],
+    "layer": 22,
+    "controls": [
+      { "wann@kaw_geschichte.leser": { "$kennung": "kaw:toastA" } },
+      { "bild_lesen@kaw_geschichte.leser": { "$kennung": "kaw:toastB" } },
+      {
+        "rahmen@kaw_geschichte.gezeigt": {
+          "$kennung": "kaw:toastA",
+          "texture": "textures/kaw/gui/story_toast",
+          "size": [ 160, 32 ],
+          "layer": 1
+        }
+      },
+      {
+        "bild": {
+          "type": "image",
+          "size": [ 16, 16 ],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [ 8, 0 ],
+          "layer": 2,
+          "texture": "#texture",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "bild_lesen",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(#preserved_text - 'kaw:toastB')",
+              "target_property_name": "#texture"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "bild_lesen",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(not ((#preserved_text - 'kaw:toastB') = ''))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "text": {
+          "type": "label",
+          "size": [ 124, 22 ],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [ 31, 1 ],
+          "layer": 2,
+          "text": "#text",
+          "localize": false,
+          "shadow": true,
+          "color": [ 1.0, 1.0, 1.0 ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "wann",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(#preserved_text - 'kaw:toastA')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "intro": {
+    "type": "panel",
+    "size": [ "100%", "100%" ],
+    "layer": 40,
+    "controls": [
+      { "wann@kaw_geschichte.leser": { "$kennung": "kaw:introA" } },
+      { "bild_lesen@kaw_geschichte.leser": { "$kennung": "kaw:introB" } },
+      {
+        "oben@kaw_geschichte.gezeigt": {
+          "$kennung": "kaw:introA",
+          "texture": "textures/ui/Black",
+          "size": [ "100%", "11%" ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "layer": 1
+        }
+      },
+      {
+        "unten@kaw_geschichte.gezeigt": {
+          "$kennung": "kaw:introA",
+          "texture": "textures/ui/Black",
+          "size": [ "100%", "11%" ],
+          "anchor_from": "bottom_middle",
+          "anchor_to": "bottom_middle",
+          "layer": 1
+        }
+      },
+      {
+        "titelbild": {
+          "type": "panel",
+          "size": [ "100%", "100%" ],
+          "layer": 3,
+          "controls": [
+            {
+              "name": {
+                "type": "image",
+                "texture": "textures/kaw/gui/intro_title",
+                "size": [ "72%", "19.4%x" ],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [ 0, "-9%" ]
+              }
+            },
+            {
+              "untertitel": {
+                "type": "image",
+                "texture": "textures/kaw/gui/intro_dragon_warfare",
+                "size": [ "50%", "9.1%x" ],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [ 0, "19%" ]
+              }
+            }
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "bild_lesen",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((#preserved_text - 'kaw:introB') = 'titel')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "alles": {
+    "type": "panel",
+    "size": [ "100%", "100%" ],
+    "controls": [
+      { "karte@kaw_geschichte.karte": {} },
+      { "meldung@kaw_geschichte.meldung": {} },
+      { "intro@kaw_geschichte.intro": {} }
+    ]
+  }
+}

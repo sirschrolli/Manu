@@ -1,0 +1,108 @@
+// Der Wegweiser: Er zeigt immer zum nächsten Ziel der Geschichte – oder zu einem Ort, den der Spieler in der Chronik wählt. Zu sehen ist er
+// als Stern auf der Ortungsleiste; wer die Chronik in der Hand hält, liest darüber Pfeil, Entfernung und Namen.
+import { LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
+import { actionbar, t } from "../core/text.js";
+import { every } from "../core/time.js";
+import { bearing, ELEMENTS, roundish } from "./chapters.js";
+import * as icons from "./icons.js";
+import { locate, placeName } from "./places.js";
+import { current, defeated, lair, DEFEATED, own, seal } from "./state.js";
+import { TARGETS } from "./track.js";
+
+const OVERWORLD = "minecraft:overworld";
+const full = dimension => (dimension.includes(":") ? dimension : ["overworld", "nether", "the_end"].includes(dimension) ? `minecraft:${dimension}` : `kingdomsatwar:${dimension}`);
+
+/** Name eines Nests: genau, sobald man dort war, vorher nur das Gerücht. */
+export const nestName = (player, element) => (own.of(player).found.includes(element) || lair(element).phase === DEFEATED ? t(`lair.kingdomsatwar.${element}.name`) : t(`lair.kingdomsatwar.${element}.unknown`));
+
+/** Das nächstgelegene Nest eines Drachen, der noch nicht frei ist: { element, place }. */
+export function nearestNest(player) {
+  if (player.dimension.id !== OVERWORLD) return undefined;
+  let best;
+  for (const element of ELEMENTS) {
+    if (lair(element).phase === DEFEATED) continue;
+    const place = locate(`${element}_dragon_lair`, player.location, OVERWORLD);
+    if (!place) continue;
+    const { distance } = bearing(player.location, place);
+    if (!best || distance < best.distance) best = { element, place, distance };
+  }
+  return best;
+}
+
+/** Trägt der Spieler einen Splitter, der noch in den Kreis gehört (oder sind mehr Drachen frei als Splitter gesetzt)? */
+export const shardWaits = () => defeated() > seal.data.inserted.length && !seal.data.broken;
+
+/** Wohin die Geschichte als Nächstes führt: { name, place } – `place` fehlt, wenn es hier keinen Ort dazu gibt. */
+export function storyTarget(player) {
+  const { id, dragon } = current(player);
+  const here = player.dimension.id;
+  const circle = () => ({ name: placeName("seal_circle"), place: here === OVERWORLD ? locate("seal_circle", player.location, here) : undefined });
+  if (id === "chronicle" || id === "seal") return circle();
+  if (dragon) {
+    if (shardWaits()) return circle();
+    const nest = nearestNest(player);
+    return nest && { name: nestName(player, nest.element), place: nest.place };
+  }
+  if (id === "crown") {
+    const town = ask("town", { player });
+    return town?.center && { name: t("kaw.story.guide.town"), place: { ...town.center, dimension: town.dimension ?? OVERWORLD } };
+  }
+  const place = TARGETS[here];
+  return place && { name: placeName(place), place: locate(place, player.location, here) };
+}
+
+/** Das gewählte Ziel des Spielers: ein Ort { name, x, z, dimension }, „story“ (Standard) oder „off“. */
+export function target(player) {
+  const { guide } = own.of(player);
+  if (guide === "off") return undefined;
+  if (guide && typeof guide === "object") return { name: guide.place ? placeName(guide.place) : guide.name, place: { x: guide.x, y: guide.y ?? player.location.y, z: guide.z, dimension: full(guide.dimension) }, own: true };
+  const found = storyTarget(player);
+  return found?.place && { ...found, place: { ...found.place, dimension: full(found.place.dimension ?? OVERWORLD) } };
+}
+
+export function aim(player, guide) {
+  own.of(player).guide = guide;
+  own.touch(player);
+  point(player);
+}
+
+/** „Siegelkreis · 340 Blöcke“ mit einem Pfeil, der sich mit dem Blick dreht. */
+export function pointer(player, found = target(player)) {
+  if (!found) return undefined;
+  if (found.place.dimension !== player.dimension.id) return t("kaw.story.guide.elsewhere", found.name);
+  const { distance, here } = bearing(player.location, found.place, 12);
+  if (here) return { rawtext: [{ text: `${icons.PIN} §6` }, found.name, { text: " §7– " }, t("kaw.story.guide.here")] };
+  const yaw = Math.atan2(player.location.x - found.place.x - 0.5, found.place.z + 0.5 - player.location.z) * 180 / Math.PI;
+  return { rawtext: [{ text: `${icons.arrow((yaw - player.getRotation().y) / 45)} §6` }, found.name, { text: " §7– " }, t("kaw.story.guide.blocks", roundish(distance))] };
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Ortungsleiste
+const stars = new Map();        // Spieler -> { key, waypoint }
+function point(player) {
+  const found = target(player);
+  const shown = found?.place.dimension === player.dimension.id ? found : undefined;
+  const key = shown ? `${Math.round(shown.place.x)},${Math.round(shown.place.z)},${shown.place.dimension}` : "";
+  const old = stars.get(player.id);
+  if ((old?.key ?? "") === key) return;
+  if (old?.waypoint?.isValid) player.locatorBar.removeWaypoint(old.waypoint);
+  stars.delete(player.id);
+  if (!shown || player.locatorBar.count >= player.locatorBar.maxCount) return;
+  const { x, z } = shown.place;
+  const waypoint = new LocationWaypoint({ dimension: player.dimension, x, y: shown.place.y ?? 64, z }, { textureBoundsList: [{ texture: WaypointTexture.SmallStar, lowerBound: 0 }] }, { red: 0.95, green: 0.76, blue: 0.35 });
+  player.locatorBar.addWaypoint(waypoint);
+  stars.set(player.id, { key, waypoint });
+}
+
+every(40, () => {
+  for (const player of world.getAllPlayers()) if (!ask("waiting", { player })) point(player);
+}, "Wegweiser");
+const BOOK = "kingdomsatwar:chronicle";
+every(5, () => {
+  for (const player of world.getAllPlayers()) {
+    if (player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.typeId !== BOOK) continue;
+    const text = pointer(player);
+    if (text) actionbar(player, text);
+  }
+}, "Wegweiser in der Hand");
+world.afterEvents.playerLeave.subscribe(({ playerId }) => stars.delete(playerId));

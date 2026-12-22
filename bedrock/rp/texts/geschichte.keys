@@ -1,0 +1,20 @@
+# Geschichte und Chronik
+gui.kingdomsatwar.chronicle.title
+chapter.kingdomsatwar.*
+chronicle.kingdomsatwar.*
+lair.kingdomsatwar.*
+direction.kingdomsatwar.*
+message.kingdomsatwar.story.*
+message.kingdomsatwar.seal.*
+block.kingdomsatwar.seal_socket.*
+gui.kingdomsatwar.town.crown.*
+place.kingdomsatwar.*
+boss.kingdomsatwar.*
+# Namen der Welten
+kaw.story.world.overworld = dimension.minecraft.overworld
+kaw.story.world.nether = dimension.minecraft.the_nether
+kaw.story.world.the_end = dimension.minecraft.the_end
+kaw.story.world.fae_realm = dimension.kingdomsatwar.fae_realm
+kaw.story.world.the_void = dimension.kingdomsatwar.the_void
+kaw.story.world.the_abyss = dimension.kingdomsatwar.the_abyss
+kaw.story.world.urmeer = dimension.kingdomsatwar.urmeer
