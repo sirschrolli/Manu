@@ -590,8 +590,12 @@ final class DesignedCastle extends CastleKit {
         this.b.set(inner, 1, r.z1() - 1, Blocks.BARREL);
         int table = west ? r.x0() + 4 : r.x1() - 4;
         if (table != door) {
-            this.b.set(table, 1, mid, this.s.fence());
-            this.b.set(table, 2, mid, VillageBuilder.slab(this.s.woodSlab(), SlabType.BOTTOM));
+            // in einer schmalen Kaserne stünde er gleich hinter der Tür, und niemand käme hinein: dann an die Seite
+            int at = Math.abs(table - door) <= 1 ? r.z1() - 2 : mid;
+            if (at != mid || Math.abs(table - door) > 1) {
+                this.b.set(table, 1, at, this.s.fence());
+                this.b.set(table, 2, at, VillageBuilder.slab(this.s.woodSlab(), SlabType.BOTTOM));
+            }
         }
         this.b.hangingLantern((r.x0() + r.x1()) / 2, 4, mid, Blocks.LANTERN);
         for (int z : new int[] {r.z0() + 2, r.z1() - 2}) {

@@ -381,7 +381,8 @@ abstract class CastleKit {
         this.chest(c + h - 1, 1, k.zn() + 1, Direction.SOUTH, this.armory);
         this.b.set(c - h + 1, 1, k.zn() + 2, Blocks.BARREL);
         this.b.set(c - h + 2, 1, k.zn() + 1, Blocks.BARREL);
-        this.b.set(c - h + 1, 2, k.zn() + 1, Blocks.BARREL);
+        // (auf dem Fass, nicht auf der Truhe: die ließe sich sonst nicht öffnen)
+        this.b.set(c - h + 1, 2, k.zn() + 2, Blocks.BARREL);
         this.b.set(c + h - 2, 1, k.zn() + 1, Blocks.GRINDSTONE);
         this.b.set(c - h + 1, 1, k.mid() + 2, Blocks.HAY_BLOCK);
         this.b.set(c - h + 1, 1, k.mid() + 3, Blocks.HAY_BLOCK);
@@ -462,6 +463,8 @@ abstract class CastleKit {
                 this.b.set(c + x, roof, z, VillageBuilder.slab(this.s.wallSlab(), net.minecraft.world.level.block.state.properties.SlabType.TOP));
             }
         }
+        // hinter der obersten Sprosse der Leiter ein ganzer Stein: An einer halben Stufe hielte sie nicht
+        this.b.set(c + h - 1, roof, k.zs(), this.s.trim());
         switch (k.top()) {
             case HIP -> {
                 int peak = this.b.hipRoof(c - h + 2, k.zn() + 2, c + h - 2, k.zs() - 2, roof + 1, this.s.roofStairs(),
