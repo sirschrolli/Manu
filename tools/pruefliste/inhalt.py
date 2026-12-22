@@ -171,6 +171,10 @@ BEREICHE = [
          "Banditen bekämpfen", "3.2.4"),
     ]),
     ("Siedlung und Dorf", [
+        ("Verletzte Bürger retten sich",
+         "Ein Ungeheuer oder ein Sturz tötet keinen Bürger mehr: Schwer verletzt rettet er sich an sein Bett (ohne Bett: ans Banner), erholt "
+         "sich eine Minute und arbeitet weiter. Im Krieg der Reiche fällt er wie bisher.",
+         "Einen Zombie an die Baustelle setzen", "1.0 Beta 17"),
         ("Siedlung gründen",
          "Stadtbanner setzen gründet die Siedlung; Bürger ziehen ein, Ansehen wächst bis zur Krönung.",
          "Stadtbanner herstellen und setzen", ""),

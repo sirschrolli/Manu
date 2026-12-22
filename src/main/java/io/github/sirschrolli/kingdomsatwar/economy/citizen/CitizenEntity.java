@@ -825,7 +825,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         Town town = this.town();
         BlockPos bedside = CitizenGoals.bedside(this);
         net.minecraft.world.phys.Vec3 home = bedside != null ? net.minecraft.world.phys.Vec3.atBottomCenterOf(bedside)
-                : town != null && town.hasBanner() && level.isLoaded(town.banner()) ? TownManager.besideBanner(level, town) : null;
+                : town != null && town.hasBanner() && town.dimension().equals(level.dimension()) && level.isLoaded(town.banner())
+                        ? TownManager.besideBanner(level, town) : null;
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 0.8, this.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
         if (home != null) {
             this.teleportTo(home.x, home.y, home.z);

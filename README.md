@@ -3,11 +3,22 @@
 ![Kingdoms at War](src/main/resources/kingdomsatwar_banner.png)
 
 Eine eigene, mittelalterliche Minecraft-Mod für **Minecraft Java 26.3** mit **NeoForge**.
-Vor langer Zeit verschlossen sechs Elementardrachen die **Schattenwelt** – jeder trägt ein Sechstel des Siegels in
-seinem Herzen. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Burg, spüre die riesigen Nester der
-Drachen auf und bezwinge sie. Aus jedem besiegten Drachen bleibt ein Ei, aus dem dein eigener Drache schlüpft – und
-ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
+Vor langer Zeit sperrten sechs Elementardrachen den Schattendrachen **Nyxar** in die **Schattenwelt**; jeder von ihnen trägt
+seitdem einen Splitter des Siegels in seinem Herzen. Doch die Dunkelheit sickert hindurch, macht aus Hütern Bestien – und das Siegel
+zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Burg, spüre die riesigen Nester der Drachen auf und bezwinge
+sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
+das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **1.0 Beta 17 – Eine Geschichte, die man zusammen erlebt.** Gewünscht: „Überarbeite auch das Intro und mach die Stimmen besser …
+> mach alles logischer.“ Beim Betreten deiner Welt fragt die Mod jetzt, ob du **allein oder gemeinsam** spielen willst: Freunde kommen
+> zu dir in einen **Warteraum am Feuer**, dann startet ihr im selben Augenblick und seht das Intro zusammen. Die **Geschichte** geht der
+> Reihe nach – jeder Abschnitt öffnet sich erst, wenn der vorige geschafft ist. Das **Intro** ist neu gedreht, mit Filmmusik und
+> Untertiteln; auch jedes Kapitel und jeder Boss hat seinen Text. Musik und Geräusche
+> klingen im **3D-Klang** aus ihrer Richtung und hallen in Höhlen nach. In einer **Gruppe** (Taste **O**) helft ihr einander auf, teilt
+> Aufträge, schlagt gemeinsam zu und leiht euch Truppen. Die **Siedlung** zeigt, woran es fehlt, und denkt mit; **Dörfer** entstehen in
+> neun verschiedenen Anlagen, über vierzig **Bauwerke** der Welt sind neu gestaltet, und keines steht mehr zu dicht am nächsten. Dazu
+> über **2.300 Fortschritte** in 14 Reitern. Alle **1346 Spieltests** bestanden.
+>
 > **1.0 Beta 16 – Schneller und ohne Altlasten.** Gewünscht: „Passe die Performance an. Überprüfe alles auf Fehler!“ Gefunden und
 > behoben: Wer im Einzelspieler **von einer Welt in eine andere** wechselte, nahm Reste der alten mit – Abklingzeiten, die dort nie
 > abliefen, gesperrte Dungeons, sogar Verweise auf die alte Welt, die das Spiel einfrieren konnten. Jetzt beginnt jede Welt sauber,
@@ -1514,6 +1525,87 @@ auf derselben Höhe ein, gleich wer den ersten gesetzt hat.
 ---
 
 ## Inhalte
+
+### Neu in 1.0 Beta 17: Eine Geschichte, die man zusammen erlebt
+
+**Gewünscht:** „Überarbeite auch das Intro und mach die Stimmen besser. Zudem soll die Story besser werden. Mache alles besser, passe
+alles mehr an und mache alles logischer.“ – „Zudem möchte ich, dass man, wenn man das Spiel startet, auswählen muss, ob man im
+Multiplayer spielen will oder nicht. Dann kann man gemeinsam starten.“
+
+**Allein oder gemeinsam.** Betrittst du deine Welt, fragt die Mod: „Wie möchtest du spielen?“ Wählst du **Gemeinsam spielen**, öffnet
+sich die Welt für dein Heimnetz, und ihr trefft euch in einem **Warteraum am Lagerfeuer**: Dort seht ihr, wer schon da und wer bereit
+ist, könnt euch schreiben und die Adresse kopieren. Solange passiert euch nichts, und die Zeit steht still. Mit „Gemeinsam starten“
+zählt es herunter, ihr seid eine Gruppe, und das Intro läuft bei allen im selben Augenblick. „Freunde einladen“ öffnet das
+Pausenmenü; mit der Mod Essential kannst du dort Freunde übers Internet einladen. Die Antwort lässt sich je Welt merken und im Gruppenfenster (Taste
+**O**) wieder ändern. Auf einem eigenen Server wird nur der erste Spieler einer frischen Welt gefragt (`askFirstPlayer`).
+
+**Die Geschichte geht der Reihe nach.** Jeder Abschnitt öffnet sich erst, wenn der vorige geschafft ist – ein Boss, dessen Zeit noch
+nicht gekommen ist, bleibt verschlossen, und die Mod sagt dir, was vorher zu tun ist. Chronik, Kapitelkarten und Hinweise sind neu
+geschrieben und erzählen eine Geschichte vom ersten Lager bis zum Schöpfer.
+
+**Neues Intro.** Das Intro ist neu gedreht: Schatten und Licht, sechs Drachen, die das Siegel schmieden, und wie aus Hütern Bestien
+werden – mit eigenem Himmel, neuen Kamerafahrten, Filmmusik und Untertiteln. Gesprochen wird nicht mehr: Eine künstliche Stimme sprach
+immer wieder einzelne Wörter falsch aus, darum erzählen jetzt nur Musik und Text. Auch jedes Kapitel, jeder Boss und besondere
+Augenblicke haben ihren Satz; ist gerade ein Fenster offen, wartet der Text, bis du ihn lesen kannst.
+
+**Musik und Klang.** Die Musik der Welten, der Kämpfe und des Schöpfers ist neu eingespielt, mit tiefen Schlägen, Hörnern und echter
+Orgel. Geräusche kommen aus ihrer **Richtung** – auch von hinten und oben –, hallen in Höhlen und Hallen passend nach und klingen
+hinter Wänden dumpf. Am schönsten mit Kopfhörern; abschaltbar unter „3D-Klang“ in den Klang-Einstellungen.
+
+**Gruppe (Taste O).** Bis zu acht Spieler sehen Leben und Richtung der anderen, verletzen einander nicht und teilen Heldenerfahrung
+und Jagden. Wer fällt, liegt erst eine halbe Minute **am Boden**, und ein Mitspieler kann ihm **aufhelfen**. **Aufträge** nehmt ihr
+gemeinsam an, jeder mit voller Belohnung. Trefft ihr abwechselnd denselben Gegner, wächst eine **Kombo**; der achte Treffer
+entlädt sie in einen wuchtigen Kombo-Schlag, der auch die Umstehenden trifft. Und du kannst einem Freund **Truppen leihen** und wieder
+zurückrufen.
+
+**Die Siedlung denkt mit.**
+- Das Stadtfenster sagt dir unter „Was jetzt hilft“, was deiner Siedlung fehlt, und führt dich vom ersten Lager bis zur Stadt.
+- Fehlt einem Bürger Essen, ein Bett oder Arbeit, schwebt das passende Bild über seinem Kopf.
+- Jede Baustelle zeigt, warum sie gerade ruht, und du bestimmst, welche zuerst drankommt.
+- Beschädigte Häuser lässt du auf Knopfdruck ausbessern, alte abreißen.
+- Die Berufe helfen einander: Der Schmied macht Werkzeug, der Wirt kocht für alle, Holzfäller und Bergmann bringen der Baustelle
+  sofort, was fehlt.
+- Brunnen, Garten und Wirt heben die Stimmung; fehlende Betten, kaputte Häuser und Trauer drücken sie. Geht es allen gut, ziehen von
+  selbst neue Bürger zu.
+- Bei Gefahr läutet die Glocke, die Bürger laufen heim, und deine Wachen greifen ein. Verletzte werden wieder gesund.
+
+**Der Baumeister arbeitet zuverlässig.** Beim Testen gemeldet: „Die Bauarbeiter arbeiten noch nicht zuverlässig.“
+- Kam er an einen Block nicht heran (im Brunnenschacht, in der Mine, im Keller), wartete er vor jedem einzelnen 20 Sekunden; ein Brunnen
+  dauerte Tage. Jetzt stellt er sich an den Rand und baut zügig weiter.
+- Er steht nicht mehr untätig neben der Truhe, trägt bis zu vier Stapel je Baustoff, geht flotter und baut auch hungrig weiter, nur
+  langsamer. Der Bergmann bringt seine Funde schon tagsüber aus dem Schacht herauf.
+- Kommt eine Baustelle 20 Sekunden lang nicht voran, obwohl Baumeister und Baustoffe da sind, wächst sie trotzdem weiter. Fehlt etwas,
+  ist Nacht oder Alarm, wartet sie wie immer.
+- **Ungeheuer töten deine Bürger nicht mehr:** Vorher war der Baumeister nach einer Begegnung mit einem Wiedergänger fort, und niemand
+  baute weiter. Jetzt rettet er sich schwer verletzt an sein Bett, erholt sich eine Minute und macht weiter. Bei der Arbeit weicht er nur
+  noch Ungeheuern aus, die ihm wirklich nahe kommen. Im Krieg der Reiche und gegen Banditen bleibt es gefährlich.
+- Über die Truhen am Banner lässt sich nichts mehr bauen (vorher räumte er sie weg und wartete dann für immer), und am Hang zählen auch
+  Truhen, die etwas tiefer stehen.
+
+**Neue Häuser, verschiedene Dörfer.** Die Häuser deiner Siedlung sind neu gezeichnet, mit Erkern, Gauben, Balkonen, Lauben, rauchenden
+Schornsteinen und kleinen Gärten, viele in mehreren Farben; was schon steht oder gerade gebaut wird, bleibt, wie es ist. Dörfer in neuen
+Gegenden sehen nicht mehr alle gleich aus: Es gibt **neun Anlagen** – Haufendörfer, Straßendörfer, Rundlinge, Dörfer um einen Anger,
+Uferdörfer mit Stegen, Hangdörfer mit Stützmauern, Marktflecken mit Stadtmauer, Türmen und Toren, Klosterdörfer und stille Weiler.
+Manche leben von Bergbau, Holz, Wein, Fischfang oder Schafen, und das sieht man an ihren Gebäuden. Im Norden stehen Langhäuser mit
+Drachenköpfen, Häuser unter Gras und hohe Stabhallen. Wege folgen dem Gelände, am Rand steht der Name des Dorfs, und jedes hat seine
+eigenen Farben.
+
+**Schönere Bauwerke.** Über vierzig Bauwerke in allen Welten sind neu gestaltet, vom Räuberlager bis zur Kettenfeste: verwittertes
+Mauerwerk statt glatter Wände, Strebepfeiler, Erker und steile Dächer, dazu Wege, Trümmer, alte Bäume und Pflanzen, die zur Landschaft
+passen. Fast jedes hat nun ein Wahrzeichen – ein riesiges Fernrohr, einen zersprungenen Steinring oder Ketten mit mannshohen Gliedern.
+Truhen, Gegner und Rätsel sind geblieben. Bauwerke, Dörfer und Nester halten jetzt **Abstand** voneinander (`structureGap`). Was in
+deiner Welt schon steht, bleibt, wie es ist.
+
+**Über 2.300 Fortschritte** in 14 Reitern (vorher 325). Neu sind Bestiarium, Jagd, Entdecker, Waffenkammer, Küche, Angeln, Siedlung und
+Meilensteine. Dort sind alle Einträge von Anfang an sichtbar und sagen, was zu tun ist; in alten Welten zählt mit, was du schon
+besitzt oder geschafft hast (Orte musst du noch einmal besuchen).
+
+**Speere, Werkzeuge und Kleinigkeiten.** Die Speere der Bosse, der Wurfspeer und der Frostspeer sind neu gebaut statt aus einem flachen
+Bild geprägt; ein geworfener Frostspeer fliegt auch als Frostspeer. Äxte, Schaufeln, Hacken und Spitzhacken aus Stahl, Mithril,
+Nachtstahl, Abyssit und Draconium zeigen geschmiedetes Metall mit Hammerspuren und Zierrillen statt glatter Flächen; die Labrys des
+Minotaurus und die Doppelaxt aus Stahl haben runde Halbmonde statt grober Stufen. Die Schilder an Brunnen, Friedhof, Geisterdorf,
+Wahrsagerzelt, Zyklopeninsel und Expeditionslager tragen jetzt auch in echten Welten ihre Schrift (bisher blieben sie leer). Ein Banner
+im Nether macht deine Siedlung nicht mehr unbrauchbar, und ein Lager ohne Häuser kann mit seinen Leuten umziehen.
 
 ### Neu in 1.0 Beta 16: Schneller und ohne Altlasten
 
@@ -10812,8 +10904,9 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
   Deutsche Stimmen: [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) von Thorsten Müller (CC0).
   Englische Stimmen: Piper-Stimme „libritts_r“, trainiert auf [LibriTTS-R](https://www.openslr.org/141/)
   (CC BY 4.0, Y. Koizumi u. a.; Sprecher 248 und 788).
-- **Musik:** eigene Kompositionen, gespielt mit den Orchester-Aufnahmen „VSCO 2 Community Edition“ und „Versilian Community Sample
-  Library“ von Versilian Studios (CC0) und dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
+- **Musik:** eigene Kompositionen, gespielt mit den Orchester-Aufnahmen
+  [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) und [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
+  von Versilian Studios (CC0) und dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
 - **Raumklang der Musik:** Messungen am Kunstkopf KEMAR von Bill Gardner und Keith Martin (MIT Media Lab, 1994).
 - **Geräusche der Lebewesen:** nutzen die Original-Geräusche von Minecraft mit veränderter Tonhöhe;
   es werden keine Minecraft-Dateien mitgeliefert (siehe `tools/sound_events.py`).

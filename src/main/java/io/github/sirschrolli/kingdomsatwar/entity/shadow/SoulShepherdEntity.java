@@ -755,6 +755,8 @@ public class SoulShepherdEntity extends Monster implements io.github.sirschrolli
 
     /** Wohin der Nebelgang führt, der Reihe nach (Grad um das Ziel, 0 = genau hinter ihm). */
     private static final float[] FOG_TURNS = {0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f, 180.0f};
+    /** So viel höher darf er dort stehen (Schlamm, Stufen, ein Block). */
+    private static final double[] FOG_STEPS = {0.0, 0.15, 0.55, 1.05};
 
     /** Nebelgang: Er zerfließt zu Sumpfnebel und steht im nächsten Augenblick hinter seinem Ziel – und schlägt zu. */
     private void tickFog(ServerLevel level, LivingEntity target) {
@@ -771,12 +773,15 @@ public class SoulShepherdEntity extends Monster implements io.github.sirschrolli
             Vec3 behind = look.lengthSqr() < 1.0e-4 ? this.toward(target) : look.normalize();
             // hinter das Ziel – steht es mit dem Rücken zur Wand, schräg dahinter, daneben, zuletzt vor ihm (bis 1.12.0 blieb
             // er dann einfach, wo er war, und der Schlag ging ins Leere)
+            // (und wer im Schlamm eingesunken ist, steht ein wenig tiefer als der Boden ringsum: dann eben eine Handbreit höher)
+            fog:
             for (float turn : FOG_TURNS) {
                 Vec3 at = target.position().subtract(behind.yRot(turn * Mth.DEG_TO_RAD).scale(2.4));
-                AABB box = this.getDimensions(this.getPose()).makeBoundingBox(at);
-                if (level.noCollision(this, box)) {
-                    this.teleportTo(at.x, at.y, at.z);
-                    break;
+                for (double up : FOG_STEPS) {
+                    if (level.noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(at.add(0.0, up, 0.0)))) {
+                        this.teleportTo(at.x, at.y + up, at.z);
+                        break fog;
+                    }
                 }
             }
             this.fog(level, this.position(), 60);
