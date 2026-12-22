@@ -57,11 +57,11 @@ public class StormTridentRenderer extends EntityRenderer<StormTridentEntity, Sto
         // die Spitze zeigt in Flugrichtung (Gier wie bei Pfeilen, die Neigung nach oben positiv)
         poseStack.rotate(Axis.YP.rotationDegrees(state.yRot));
         poseStack.rotate(Axis.XP.rotationDegrees(-state.xRot));
-        poseStack.rotate(Axis.XP.rotationDegrees(-90.0f));
+        poseStack.rotate(Axis.XP.rotationDegrees(90.0f));   // (die Zinken liegen im Modell bei −y)
         poseStack.scale(-VentorRenderer.SCALE, -VentorRenderer.SCALE, VentorRenderer.SCALE);
         this.trident.resetPose();
         this.trident.x = 0.0f;
-        this.trident.y = -CENTER;
+        this.trident.y = CENTER;
         this.trident.z = 0.0f;
         this.trident.xRot = 0.0f;
         this.trident.yRot = 0.0f;
