@@ -26,7 +26,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 - **Kennungen** wie in der Java-Mod: `kingdomsatwar:<name>`. Modelle `geometry.kaw.<name>`, Animationen `animation.kaw.<wesen>.<bewegung>`,
   Steuerungen `controller.animation.kaw.…`, `controller.render.kaw.…`, Partikel `kingdomsatwar:<name>`, Bilder unter `textures/kaw/…`.
 - **Umgewandeltes nicht von Hand ändern** und nicht ins Repository legen – der Umwandler wird verbessert. Sonderfälle stehen in `bp/` und `rp/`.
-- **Texte** immer über Sprachdateien (`de_DE`, `en_US`), in Scripts als `{ translate: … }`. Deutsch und Englisch sind Pflicht.
+- **Texte** immer über Sprachdateien (`rp/texts/<thema>.de_DE.lang`, `<thema>.en_US.lang`; aus der Java-Mod Übernommenes nennt `<thema>.keys`), in Scripts
+  als `t("…")`, mehrzeilig als `para("…")`. Deutsch und Englisch sind Pflicht.
 - **Kommentare** auf Deutsch, wie im Rest des Projekts.
 - **Keine Dateien von Minecraft** ins Paket (auch keine Bilder oder Klänge von dort); wo die Java-Mod Klänge von Minecraft nutzt, verweist das
   Addon auf die gleichnamigen Klänge des Bedrock-Spiels.
@@ -43,6 +44,7 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/time.js` | `every(ticks, fn)`, `later(ticks, fn)`, `job(generator)` – Fehler landen mit Namen im Protokoll statt alles anzuhalten |
 | `core/store.js` | dauerhafte Daten als JSON: `world`, je Spieler, je Wesen; große Daten werden auf mehrere Eigenschaften verteilt |
 | `core/text.js` | `t(key, ...args)`, `tell(player, …)`, `actionbar`, `title` |
+| `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an |
 | `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist |
 | `core/kinds.js` | `kind(id, { tick, spawn, hurt, die, interact })` – Verhalten je Wesensart; kennt alle geladenen Wesen ohne ständiges Suchen |
 | `core/components.js` | eigene Bausteine für Gegenstände und Blöcke (`item("kingdomsatwar:…", {...})`, `block(...)`) |

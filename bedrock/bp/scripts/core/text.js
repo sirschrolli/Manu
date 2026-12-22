@@ -1,4 +1,5 @@
 // Texte: Der Server kennt die Sprache der Spieler nicht, darum geht alles als Schlüssel hinaus, und jedes Spiel übersetzt selbst.
+import { LINES } from "../data/lines.js";
 
 /** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. */
 export function t(key, ...args) {
@@ -12,6 +13,13 @@ export function raw(value) {
 
 /** Mehrere Stücke hintereinander. */
 export const join = (...parts) => ({ rawtext: parts.map(raw) });
+
+/** Ein mehrzeiliger Text der Sprachdatei (dort in Zeilen zerlegt, siehe data/lines.js); Argumente gelten für jede Zeile. */
+export function para(key, ...args) {
+  const n = LINES[key];
+  if (!n) return t(key, ...args);
+  return lines(...Array.from({ length: n }, (_, i) => t(`${key}.${i + 1}`, ...args)));
+}
 
 export const lines = (...parts) => join(...parts.flatMap((part, i) => (i ? ["\n", part] : [part])));
 

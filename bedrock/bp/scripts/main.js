@@ -6,6 +6,7 @@ import "./core/kinds.js";
 import "./core/bus.js";
 import "./core/damage.js";
 import "./core/components.js";
+import "./core/hub.js";
 import "./themes.js";
 
 world.afterEvents.worldLoad.subscribe(() => console.warn("[KAW] FERTIG"));

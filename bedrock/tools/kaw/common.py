@@ -235,11 +235,14 @@ class Context:
                 relative = file.relative_to(base)
                 if not file.is_file() or relative.parts[:2] == ("scripts", "tests") and not self.tests:
                     continue
-                if file.suffix == ".lang":
+                if file.suffix == ".lang":          # „de_DE.lang“ oder je Thema „held.de_DE.lang“
                     for line in file.read_text(encoding="utf-8").splitlines():
                         if "=" in line and not line.startswith("#"):
                             key, value = line.split("=", 1)
-                            self.lang[file.stem][key] = value
+                            self.lang[file.stem.split(".")[-1]][key.strip()] = value
+                    continue
+                if file.suffix == ".keys":
+                    self.borrow_texts(file)
                     continue
                 self._make_room(target / relative)
                 (target / relative).parent.mkdir(parents=True, exist_ok=True)
@@ -251,6 +254,7 @@ class Context:
             text = main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
             main.unlink()
             main.write_text(text, encoding="utf-8")
+        self.split_lines()
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
             if missing:
@@ -258,6 +262,43 @@ class Context:
             self.write("rp", f"texts/{code}.lang", "".join(f"{k}={v}\n" for k, v in sorted(texts.items())).replace("\r", ""))
         self.write("rp", "texts/languages.json", ["en_US", "de_DE"])
         (self.out / "hinweise.txt").write_text("\n".join(self.warnings) + "\n", encoding="utf-8")
+
+    def borrow_texts(self, file: Path) -> None:
+        """Übernimmt Texte der Java-Mod: je Zeile „präfix.*“, ein einzelner Schlüssel oder „neuer.name = java.schlüssel“ (auch mit * am Ende)."""
+        for line in file.read_text(encoding="utf-8").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            new, _, old = (x.strip() for x in line.partition("="))
+            old = old or new
+            if old.endswith("*"):
+                found = [k for k in self.java_lang["de_DE"] if k.startswith(old[:-1])]
+                if not found:
+                    self.warn(f"{file.name}: nichts beginnt mit {old}")
+                for key in found:
+                    self.text_from(new[:-1] + key[len(old) - 1:], key)
+            else:
+                self.text_from(new, old)
+
+    def split_lines(self) -> None:
+        """Sprachdateien kennen keinen Zeilenumbruch: Mehrzeilige Texte werden zu schlüssel.1, schlüssel.2 …; core/text.js setzt sie mit
+        para(schlüssel) wieder zusammen (die Anzahl steht in scripts/data/lines.js)."""
+        counts = {}
+        for texts in self.lang.values():
+            for key, value in texts.items():
+                if "\n" in value:
+                    counts[key] = max(counts.get(key, 1), value.count("\n") + 1)
+        for texts in self.lang.values():
+            for key, n in counts.items():
+                if key in texts:
+                    parts = texts[key].split("\n") + [""] * n
+                    for i in range(n):
+                        texts[f"{key}.{i + 1}"] = parts[i]
+                    texts[key] = " ".join(p.strip() for p in parts if p.strip())
+        old = self.bp / "scripts/data/lines.js"
+        if old in self.from_base:
+            counts = {**json.loads(old.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";")), **counts}
+        self.write("bp", "scripts/data/lines.js", "// Erzeugt: so viele Zeilen haben mehrzeilige Texte.\nexport const LINES = " + json.dumps(counts, separators=(",", ":"), ensure_ascii=False) + ";\n")
 
     def summary(self) -> str:
         parts = []
