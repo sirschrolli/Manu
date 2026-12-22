@@ -55,6 +55,17 @@ class Unpacked(Mapping):
         return len(self.names)
 
 
+def merge_screen(into: dict, part: dict) -> None:
+    """Mischt ein Stück Oberfläche hinein: Gruppen werden zusammengelegt, Listen (modifications, bindings, controls) aneinandergehängt."""
+    for key, value in part.items():
+        if isinstance(value, dict) and isinstance(into.get(key), dict):
+            merge_screen(into[key], value)
+        elif isinstance(value, list) and isinstance(into.get(key), list):
+            into[key] = into[key] + value
+        else:
+            into[key] = value
+
+
 class Context:
     def __init__(self, out: Path, sound=True, tests=False, show=False):
         self.out, self.bp, self.rp = out, out / "bp", out / "rp"
@@ -230,6 +241,8 @@ class Context:
         if self.catalog:
             self.write("bp", "item_catalog/crafting_item_catalog.json", {"format_version": "1.26.50", "minecraft:crafting_items_catalog": {"categories": self.catalog}})
         # von Hand Geschriebenes zuletzt; Sprachdateien werden ergänzt statt ersetzt
+        patches = []
+        screens = {}
         for pack, target in (("bp", self.bp), ("rp", rp)):
             base = BEDROCK / pack
             for file in sorted(base.rglob("*")):
@@ -245,9 +258,25 @@ class Context:
                 if file.suffix == ".keys":
                     self.borrow_texts(file)
                     continue
+                if file.name.endswith(".patch.json"):
+                    patches.append((target / relative.parent, file))
+                    continue
+                if file.name.endswith(".part.json"):       # „ui/hud_screen.held.part.json“: mehrere Themen bauen an derselben Oberfläche
+                    screens.setdefault(relative.parent / (file.name.split(".")[0] + ".json"), []).append(json.loads(file.read_text(encoding="utf-8")))
+                    continue
                 self._make_room(target / relative)
                 (target / relative).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(file, target / relative)
+        for folder, file in patches:
+            self.patch(folder, file)
+        for path, parts in screens.items():
+            screen = {}
+            for part in parts:
+                merge_screen(screen, part)
+            self.write("rp", str(path), screen)
+        own = sorted(f"ui/{f.name}" for f in (self.rp / "ui").glob("kaw_*.json"))
+        if own:
+            self.write("rp", "ui/_ui_defs.json", {"ui_defs": own})
         if self.show:
             main = self.bp / "scripts/main.js"
             text = main.read_text(encoding="utf-8") + 'import "./schau/index.js";\n'
@@ -269,6 +298,30 @@ class Context:
             self.write("rp", f"texts/{code}.lang", "".join(f"{k}={v}\n" for k, v in sorted(texts.items())).replace("\r", ""))
         self.write("rp", "texts/languages.json", ["en_US", "de_DE"])
         (self.out / "hinweise.txt").write_text("\n".join(self.warnings) + "\n", encoding="utf-8")
+
+    def patch(self, folder: Path, file: Path) -> None:
+        """Ergänzt umgewandelte Dateien, ohne sie zu ersetzen: „bp/blocks/handwerk.patch.json“ enthält {"smokehouse still": {…}} – je Eintrag die
+        Namen der Dateien im selben Ordner (mit Leerzeichen getrennt) und was hineingemischt wird. Objekte werden vereint, `null` löscht, alles
+        andere ersetzt."""
+        def merge(into: dict, more: dict) -> None:
+            for key, value in more.items():
+                if value is None:
+                    into.pop(key, None)
+                elif isinstance(value, dict) and isinstance(into.get(key), dict):
+                    merge(into[key], value)
+                else:
+                    into[key] = value
+
+        for names, more in json.loads(file.read_text(encoding="utf-8")).items():
+            for name in names.split():
+                target = folder / f"{name}.json"
+                if not target.is_file():
+                    self.warn(f"{file.name}: {folder.name}/{name}.json gibt es nicht")
+                    continue
+                value = json.loads(target.read_text(encoding="utf-8"))
+                merge(value, more)
+                self._make_room(target)
+                target.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     def fill_gaps(self) -> None:
         """Wer nur einzelne Themen baut (--nur), dem fehlen die Tabellen der anderen: Sie sind dann leer, damit die Scripts trotzdem laden."""

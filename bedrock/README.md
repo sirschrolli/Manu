@@ -28,6 +28,12 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 - **Umgewandeltes nicht von Hand ändern** und nicht ins Repository legen – der Umwandler wird verbessert. Sonderfälle stehen in `bp/` und `rp/`.
 - **Texte** immer über Sprachdateien (`rp/texts/<thema>.de_DE.lang`, `<thema>.en_US.lang`; aus der Java-Mod Übernommenes nennt `<thema>.keys`), in Scripts
   als `t("…")`, mehrzeilig als `para("…")`. Deutsch und Englisch sind Pflicht.
+- **Oberfläche** (JSON-UI): Jedes Thema schreibt seine Fenster in eine eigene Datei `rp/ui/kaw_<thema>.json` (Namensraum `kaw_<thema>`; der Bau trägt sie in
+  `_ui_defs.json` ein) und hängt sie über `rp/ui/<bildschirm>.<thema>.part.json` in den Bildschirm von Minecraft ein (nur `modifications` und eigene
+  Steuerelemente, nie ein ganzer Bildschirm) – der Bau mischt alle Stücke zu einer Datei.
+- **Eigene Zeichen** (`rp/font/glyph_XX.png`): E0 und E1 gehören Minecraft. Frei: E2 Handwerk, E3 Held, E4 Bosse, E5 Geschichte, E6 Siedlung, E7 Krieg, E8 Magie,
+  E9 Ereignisse, EA Dungeons, EB Klänge/Umgebung.
+- **Umgewandelte Dateien ergänzen**, ohne den Umwandler anzufassen: `bp/<ordner>/<thema>.patch.json` mit `{"datei andere_datei": { … }}` – Objekte werden vereint, `null` löscht.
 - **Kommentare** auf Deutsch, wie im Rest des Projekts.
 - **Keine Dateien von Minecraft** ins Paket (auch keine Bilder oder Klänge von dort); wo die Java-Mod Klänge von Minecraft nutzt, verweist das
   Addon auf die gleichnamigen Klänge des Bedrock-Spiels.
