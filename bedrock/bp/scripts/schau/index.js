@@ -10,6 +10,11 @@ import { KINDS } from "../data/kinds.js";
 import { job } from "../core/time.js";
 import { emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
+import { block, item } from "../core/components.js";
+import { STUBS } from "../data/stubs.js";
+
+for (const id of STUBS.item) item(id, {});
+for (const id of STUBS.block) block(id, {});
 
 const TAG = "kaw_schau";
 const VANILLA = ["zombie", "zombie_villager_v2", "husk", "drowned", "skeleton", "stray", "bogged", "wither_skeleton", "creeper", "spider", "cave_spider", "witch", "enderman", "slime", "magma_cube", "blaze", "ghast",

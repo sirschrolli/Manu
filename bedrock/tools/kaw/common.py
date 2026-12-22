@@ -276,6 +276,7 @@ class Context:
         themes = sorted(f.parent.name for f in (self.bp / "scripts").glob("*/index.js") if f.parent.name not in ("schau", "tests", "core", "data"))
         if self.show:                                  # die Probefassung zeigt nur das Aussehen: keine halbfertigen Themen
             themes = [name for name in themes if name in ("hero",)]
+            self.stubs(themes)
         self.write("bp", "scripts/themes.js", "// Erzeugt: alle Themen (Ordner mit index.js).\n" + "".join(f'import "./{name}/index.js";\n' for name in themes))
         for path, parts in screens.items():
             screen = {}
@@ -343,6 +344,17 @@ class Context:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("// Leer: dieses Thema wurde nicht mitgebaut.\n" + "".join(f"export const {n} = [];\n" for n in sorted(names)), encoding="utf-8")
             self.warn(f"nicht mitgebaut: {target.name}")
+
+    def stubs(self, themes) -> None:
+        """Für die Probefassung: Bausteine an Gegenständen und Blöcken, deren Script nicht dabei ist, meldet der Schaukasten leer an."""
+        code = "".join(f.read_text(encoding="utf-8") for name in themes for f in (self.bp / "scripts" / name).rglob("*.js"))
+        found = {}
+        for kind, folder in (("item", "items"), ("block", "blocks")):
+            ids = set()
+            for file in (self.bp / folder).rglob("*.json"):
+                ids.update(re.findall(r'"(kingdomsatwar:[a-z_]+)":(?=[{\[])', file.read_text(encoding="utf-8")))
+            found[kind] = sorted(i for i in ids if f'{kind}("{i}"' not in code)
+        self.write("bp", "scripts/data/stubs.js", f"// Erzeugt (nur Probefassung).\nexport const STUBS = {json.dumps(found)};\n")
 
     def borrow_texts(self, file: Path) -> None:
         """Übernimmt Texte der Java-Mod: je Zeile „präfix.*“, ein einzelner Schlüssel oder „neuer.name = java.schlüssel“ (auch mit * am Ende)."""
