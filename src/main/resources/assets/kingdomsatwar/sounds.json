@@ -17621,6 +17621,126 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.intro.music"
   },
+  "intro.narration.de.1": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_01"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.10": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_10"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.2": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_02"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.3": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_03"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.4": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_04"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.5": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_05"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.6": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_06"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.7": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_07"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.8": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_08"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.de.9": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_de_09"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.1": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_01"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.10": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_10"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.2": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_02"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.3": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_03"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.4": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_04"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.5": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_05"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.6": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_06"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.7": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_07"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.8": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_08"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
+  "intro.narration.en.9": {
+    "sounds": [
+      "kingdomsatwar:intro/narration_en_09"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.intro.narration"
+  },
   "item.bannhammer.ban": {
     "sounds": [
       {
@@ -18142,6 +18262,1608 @@
         "stream": true
       }
     ]
+  },
+  "story.abyss.de": {
+    "sounds": [
+      "kingdomsatwar:story/abyss_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.abyss.en": {
+    "sounds": [
+      "kingdomsatwar:story/abyss_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.all_fallen.de": {
+    "sounds": [
+      "kingdomsatwar:story/all_fallen_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.all_fallen.en": {
+    "sounds": [
+      "kingdomsatwar:story/all_fallen_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.blood_moon.de": {
+    "sounds": [
+      "kingdomsatwar:story/blood_moon_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.blood_moon.en": {
+    "sounds": [
+      "kingdomsatwar:story/blood_moon_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_anni.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_anni_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_anni.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_anni_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_brass_sentinel.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_brass_sentinel_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_brass_sentinel.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_brass_sentinel_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_brood_mother.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_brood_mother_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_brood_mother.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_brood_mother_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_chain_lord.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_chain_lord_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_chain_lord.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_chain_lord_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_chorus_warden.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_chorus_warden_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_chorus_warden.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_chorus_warden_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_clockmaker.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_clockmaker_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_clockmaker.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_clockmaker_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_crypt_king.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_crypt_king_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_crypt_king.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_crypt_king_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_cyclops.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_cyclops_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_cyclops.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_cyclops_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_dungeon_master.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_dungeon_master_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_dungeon_master.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_dungeon_master_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_earth.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_earth_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_earth.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_earth_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ender_dragon.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ender_dragon_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ender_dragon.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ender_dragon_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_fire.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_fire_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_fire.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_fire_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_forge.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_forge_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_forge.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_forge_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_fungal_colossus.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_fungal_colossus_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_fungal_colossus.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_fungal_colossus_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ghost_captain.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ghost_captain_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ghost_captain.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ghost_captain_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_gorrak.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_gorrak_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_gorrak.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_gorrak_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_hour_warden.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_hour_warden_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_hour_warden.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_hour_warden_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ice.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ice_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ice.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ice_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ignara.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ignara_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ignara.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ignara_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_jackal_warden.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_jackal_warden_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_jackal_warden.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_jackal_warden_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_keeper.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_keeper_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_keeper.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_keeper_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_kraken.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_kraken_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_kraken.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_kraken_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_lightning.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_lightning_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_lightning.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_lightning_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_earth.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_earth_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_earth.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_earth_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_fire.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_fire_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_fire.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_fire_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_ice.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_ice_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_ice.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_ice_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_lightning.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_lightning_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_lightning.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_lightning_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_nature.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_nature_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_nature.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_nature_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_water.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_water_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mage_water.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mage_water_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_minotaur.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_minotaur_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_minotaur.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_minotaur_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_moth.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_moth_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_moth.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_moth_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mycelium_mother.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mycelium_mother_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mycelium_mother.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mycelium_mother_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mystic.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mystic_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_mystic.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_mystic_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_nature.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_nature_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_nature.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_nature_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_necromancer.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_necromancer_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_necromancer.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_necromancer_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_phasmor.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_phasmor_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_phasmor.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_phasmor_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_quetzara.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_quetzara_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_quetzara.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_quetzara_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_realm_lord.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_realm_lord_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_realm_lord.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_realm_lord_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_reef.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_reef_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_reef.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_reef_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_robber_knight.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_robber_knight_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_robber_knight.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_robber_knight_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_rune_warden.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_rune_warden_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_rune_warden.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_rune_warden_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_sand_pharaoh.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_sand_pharaoh_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_sand_pharaoh.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_sand_pharaoh_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_schrolli.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_schrolli_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_schrolli.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_schrolli_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_schrolli_almighty.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_schrolli_almighty_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_schrolli_almighty.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_schrolli_almighty_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_schrolli_true.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_schrolli_true_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_schrolli_true.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_schrolli_true_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_sea_witch.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_sea_witch_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_sea_witch.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_sea_witch_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_shadow.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_shadow_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_shadow.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_shadow_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_shadow_archivist.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_shadow_archivist_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_shadow_archivist.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_shadow_archivist_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_sordin.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_sordin_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_sordin.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_sordin_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_soul_shepherd.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_soul_shepherd_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_soul_shepherd.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_soul_shepherd_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_spider_knight.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_spider_knight_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_spider_knight.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_spider_knight_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_spider_queen.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_spider_queen_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_spider_queen.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_spider_queen_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_star.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_star_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_star.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_star_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_star_weaver.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_star_weaver_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_star_weaver.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_star_weaver_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_thorn_queen.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_thorn_queen_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_thorn_queen.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_thorn_queen_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_troll_father.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_troll_father_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_troll_father.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_troll_father_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ventor.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ventor_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_ventor.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_ventor_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_void.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_void_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_void.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_void_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_void_keeper.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_void_keeper_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_void_keeper.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_void_keeper_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_water.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_water_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_water.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_water_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_wild_huntsman.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_wild_huntsman_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_wild_huntsman.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_wild_huntsman_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_wither.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_wither_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_wither.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_wither_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_world_eater.de": {
+    "sounds": [
+      "kingdomsatwar:story/boss_world_eater_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.boss_world_eater.en": {
+    "sounds": [
+      "kingdomsatwar:story/boss_world_eater_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.castle_taken.de": {
+    "sounds": [
+      "kingdomsatwar:story/castle_taken_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.castle_taken.en": {
+    "sounds": [
+      "kingdomsatwar:story/castle_taken_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.chronicle.de": {
+    "sounds": [
+      "kingdomsatwar:story/chronicle_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.chronicle.en": {
+    "sounds": [
+      "kingdomsatwar:story/chronicle_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.circle_early.de": {
+    "sounds": [
+      "kingdomsatwar:story/circle_early_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.circle_early.en": {
+    "sounds": [
+      "kingdomsatwar:story/circle_early_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.creator.de": {
+    "sounds": [
+      "kingdomsatwar:story/creator_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.creator.en": {
+    "sounds": [
+      "kingdomsatwar:story/creator_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.crown.de": {
+    "sounds": [
+      "kingdomsatwar:story/crown_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.crown.en": {
+    "sounds": [
+      "kingdomsatwar:story/crown_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.crowned.de": {
+    "sounds": [
+      "kingdomsatwar:story/crowned_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.crowned.en": {
+    "sounds": [
+      "kingdomsatwar:story/crowned_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.dragon_1.de": {
+    "sounds": [
+      "kingdomsatwar:story/dragon_1_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.dragon_1.en": {
+    "sounds": [
+      "kingdomsatwar:story/dragon_1_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.dungeon.de": {
+    "sounds": [
+      "kingdomsatwar:story/dungeon_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.dungeon.en": {
+    "sounds": [
+      "kingdomsatwar:story/dungeon_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.eater_fallen.de": {
+    "sounds": [
+      "kingdomsatwar:story/eater_fallen_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.eater_fallen.en": {
+    "sounds": [
+      "kingdomsatwar:story/eater_fallen_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.eclipse.de": {
+    "sounds": [
+      "kingdomsatwar:story/eclipse_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.eclipse.en": {
+    "sounds": [
+      "kingdomsatwar:story/eclipse_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.end.de": {
+    "sounds": [
+      "kingdomsatwar:story/end_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.end.en": {
+    "sounds": [
+      "kingdomsatwar:story/end_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.eruption.de": {
+    "sounds": [
+      "kingdomsatwar:story/eruption_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.eruption.en": {
+    "sounds": [
+      "kingdomsatwar:story/eruption_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_earth.de": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_earth_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_earth.en": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_earth_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_fire.de": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_fire_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_fire.en": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_fire_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_ice.de": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_ice_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_ice.en": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_ice_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_lightning.de": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_lightning_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_lightning.en": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_lightning_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_nature.de": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_nature_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_nature.en": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_nature_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_water.de": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_water_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.fallen_water.en": {
+    "sounds": [
+      "kingdomsatwar:story/fallen_water_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.first_death.de": {
+    "sounds": [
+      "kingdomsatwar:story/first_death_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.first_death.en": {
+    "sounds": [
+      "kingdomsatwar:story/first_death_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.first_flight.de": {
+    "sounds": [
+      "kingdomsatwar:story/first_flight_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.first_flight.en": {
+    "sounds": [
+      "kingdomsatwar:story/first_flight_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.first_shard.de": {
+    "sounds": [
+      "kingdomsatwar:story/first_shard_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.first_shard.en": {
+    "sounds": [
+      "kingdomsatwar:story/first_shard_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.gate_creator.de": {
+    "sounds": [
+      "kingdomsatwar:story/gate_creator_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.gate_creator.en": {
+    "sounds": [
+      "kingdomsatwar:story/gate_creator_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.gate_dragons.de": {
+    "sounds": [
+      "kingdomsatwar:story/gate_dragons_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.gate_dragons.en": {
+    "sounds": [
+      "kingdomsatwar:story/gate_dragons_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.gate_void.de": {
+    "sounds": [
+      "kingdomsatwar:story/gate_void_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.gate_void.en": {
+    "sounds": [
+      "kingdomsatwar:story/gate_void_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hatched.de": {
+    "sounds": [
+      "kingdomsatwar:story/hatched_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hatched.en": {
+    "sounds": [
+      "kingdomsatwar:story/hatched_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hero_100.de": {
+    "sounds": [
+      "kingdomsatwar:story/hero_100_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hero_100.en": {
+    "sounds": [
+      "kingdomsatwar:story/hero_100_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hero_1000.de": {
+    "sounds": [
+      "kingdomsatwar:story/hero_1000_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hero_1000.en": {
+    "sounds": [
+      "kingdomsatwar:story/hero_1000_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hero_500.de": {
+    "sounds": [
+      "kingdomsatwar:story/hero_500_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.hero_500.en": {
+    "sounds": [
+      "kingdomsatwar:story/hero_500_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.king_fallen.de": {
+    "sounds": [
+      "kingdomsatwar:story/king_fallen_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.king_fallen.en": {
+    "sounds": [
+      "kingdomsatwar:story/king_fallen_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.kingdom.de": {
+    "sounds": [
+      "kingdomsatwar:story/kingdom_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.kingdom.en": {
+    "sounds": [
+      "kingdomsatwar:story/kingdom_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.nyxar.de": {
+    "sounds": [
+      "kingdomsatwar:story/nyxar_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.nyxar.en": {
+    "sounds": [
+      "kingdomsatwar:story/nyxar_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_abyss.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_abyss_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_abyss.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_abyss_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_chronicle.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_chronicle_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_chronicle.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_chronicle_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_creator.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_creator_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_creator.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_creator_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_crown.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_crown_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_crown.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_crown_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_dragons.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_dragons_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_dragons.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_dragons_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_end.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_end_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_end.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_end_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_kingdom.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_kingdom_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_kingdom.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_kingdom_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_nyxar.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_nyxar_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_nyxar.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_nyxar_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_prolog.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_prolog_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_prolog.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_prolog_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_seal.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_seal_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_seal.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_seal_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_void.de": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_void_de",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.page_void.en": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:story/page_void_en",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.raid.de": {
+    "sounds": [
+      "kingdomsatwar:story/raid_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.raid.en": {
+    "sounds": [
+      "kingdomsatwar:story/raid_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_1.de": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_1_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_1.en": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_1_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_2.de": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_2_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_2.en": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_2_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_3.de": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_3_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_3.en": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_3_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_4.de": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_4_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_4.en": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_4_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_5.de": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_5_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.remaining_5.en": {
+    "sounds": [
+      "kingdomsatwar:story/remaining_5_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.seal.de": {
+    "sounds": [
+      "kingdomsatwar:story/seal_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.seal.en": {
+    "sounds": [
+      "kingdomsatwar:story/seal_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.shadow.de": {
+    "sounds": [
+      "kingdomsatwar:story/shadow_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.shadow.en": {
+    "sounds": [
+      "kingdomsatwar:story/shadow_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_city.de": {
+    "sounds": [
+      "kingdomsatwar:story/town_city_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_city.en": {
+    "sounds": [
+      "kingdomsatwar:story/town_city_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_founded.de": {
+    "sounds": [
+      "kingdomsatwar:story/town_founded_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_founded.en": {
+    "sounds": [
+      "kingdomsatwar:story/town_founded_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_market.de": {
+    "sounds": [
+      "kingdomsatwar:story/town_market_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_market.en": {
+    "sounds": [
+      "kingdomsatwar:story/town_market_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_village.de": {
+    "sounds": [
+      "kingdomsatwar:story/town_village_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.town_village.en": {
+    "sounds": [
+      "kingdomsatwar:story/town_village_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.vampire.de": {
+    "sounds": [
+      "kingdomsatwar:story/vampire_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.vampire.en": {
+    "sounds": [
+      "kingdomsatwar:story/vampire_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.void.de": {
+    "sounds": [
+      "kingdomsatwar:story/void_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.void.en": {
+    "sounds": [
+      "kingdomsatwar:story/void_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.wild_hunt.de": {
+    "sounds": [
+      "kingdomsatwar:story/wild_hunt_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.wild_hunt.en": {
+    "sounds": [
+      "kingdomsatwar:story/wild_hunt_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_end.de": {
+    "sounds": [
+      "kingdomsatwar:story/world_end_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_end.en": {
+    "sounds": [
+      "kingdomsatwar:story/world_end_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_fae.de": {
+    "sounds": [
+      "kingdomsatwar:story/world_fae_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_fae.en": {
+    "sounds": [
+      "kingdomsatwar:story/world_fae_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_mirror.de": {
+    "sounds": [
+      "kingdomsatwar:story/world_mirror_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_mirror.en": {
+    "sounds": [
+      "kingdomsatwar:story/world_mirror_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_nether.de": {
+    "sounds": [
+      "kingdomsatwar:story/world_nether_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_nether.en": {
+    "sounds": [
+      "kingdomsatwar:story/world_nether_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_urmeer.de": {
+    "sounds": [
+      "kingdomsatwar:story/world_urmeer_de"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
+  },
+  "story.world_urmeer.en": {
+    "sounds": [
+      "kingdomsatwar:story/world_urmeer_en"
+    ],
+    "subtitle": "subtitles.kingdomsatwar.story.narration"
   },
   "voice.soldier.attack.de": {
     "sounds": [
