@@ -6,6 +6,8 @@ import io.github.sirschrolli.kingdomsatwar.abyss.AbyssDimension;
 import io.github.sirschrolli.kingdomsatwar.abyss.AbyssGate;
 import io.github.sirschrolli.kingdomsatwar.abyss.AbyssTerrain;
 import io.github.sirschrolli.kingdomsatwar.abyss.GravityField;
+import io.github.sirschrolli.kingdomsatwar.entity.creator.TimeFreeze;
+import io.github.sirschrolli.kingdomsatwar.group.Lobby;
 import io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -27,6 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -54,6 +57,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -69,6 +73,8 @@ final class AbyssGameTests {
             ModGameTests.TEST_FUNCTIONS.register("abyss_gravity", () -> AbyssGameTests::abyssGravity);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ABYSS_KEY_AND_THRONE =
             ModGameTests.TEST_FUNCTIONS.register("abyss_key_and_throne", () -> AbyssGameTests::abyssKeyAndThrone);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AIR_PASS =
+            ModGameTests.TEST_FUNCTIONS.register("air_pass", () -> AbyssGameTests::airPass);
 
     private AbyssGameTests() {}
 
@@ -76,7 +82,7 @@ final class AbyssGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(ABYSS_WORLD, ABYSS_RIFT_TRAVEL, ABYSS_GRAVITY)) {
+        for (var test : List.of(ABYSS_WORLD, ABYSS_RIFT_TRAVEL, ABYSS_GRAVITY, AIR_PASS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -324,6 +330,63 @@ final class AbyssGameTests {
             voidLevel.setChunkForced(ground.getX() >> 4, ground.getZ() >> 4, false);
             helper.succeed();
         });
+    }
+
+    /**
+     * Auf einem eigenen Server ohne {@code allow-flight}: Wen die Mod in der Luft hält (Hebesäule, Zeitstopp, Stoß, Warteraum), den zählt
+     * er nicht als Flieger – auch nicht in dem Augenblick, in dem die Schwerkraft wiederkehrt. Wer einfach so schwebt, wird weiter gezählt.
+     */
+    private static void airPass(GameTestHelper helper) {
+        var players = helper.getLevel().getServer().getPlayerList();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            lift(helper, player);
+            helper.assertValueEqual(floating(player, 30, false), 30, "Wer einfach so schwebt (sonst prüft der Test nichts)");
+            helper.assertTrue(floating(player, 30, true) <= 1, "Eben gestoßen – und der Server zählt mit");
+
+            GravityField.apply(player, GravityField.LIFT_FACTOR, helper.getLevel().getServer().getTickCount(), true);
+            helper.assertTrue(floating(player, 120, false) <= 1, "In der Hebesäule zählt der Server mit");
+            player.getAttribute(Attributes.GRAVITY).removeModifiers();
+            helper.assertValueEqual(floating(player, 30, false), 30, "Nach der Hebesäule");
+
+            TimeFreeze.freeze(player, 200);
+            helper.assertTrue(floating(player, 120, false) <= 1, "Im Zeitstopp zählt der Server mit");
+            TimeFreeze.unfreeze(player);
+            helper.assertValueEqual(floating(player, 30, false), 30, "Nach dem Zeitstopp");
+        } finally {
+            TimeFreeze.unfreeze(player);
+            players.remove(player);
+        }
+        Lobby.trial(Lobby.Ask.WORLD, () -> {
+            ServerPlayer guest = helper.makeMockServerPlayerInLevel();
+            try {
+                lift(helper, guest);
+                helper.assertTrue(Lobby.waits(guest), "Er wartet nicht – der Test prüft nichts");
+                helper.assertTrue(floating(guest, 120, false) <= 1, "Vor der Frage und im Warteraum zählt der Server mit");
+            } finally {
+                players.remove(guest);
+            }
+        });
+        helper.succeed();
+    }
+
+    /** Mitten in die Luft, ohne Flugrecht. */
+    private static void lift(GameTestHelper helper, ServerPlayer player) {
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos at = helper.absolutePos(new BlockPos(4, 6, 4));
+        player.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
+    }
+
+    /** So viele Ticks in der Luft hat der Server am Ende gezählt, wenn das Programm des Spielers die ganze Zeit meldet, dass er schwebt. */
+    private static int floating(ServerPlayer player, int ticks, boolean pushed) {
+        player.connection.resetFlyingTicks();
+        for (int i = 0; i < ticks; i++) {
+            ObfuscationReflectionHelper.setPrivateValue(ServerGamePacketListenerImpl.class, player.connection, true, "clientIsFloating");
+            player.needsSync = pushed;
+            player.connection.tick();
+        }
+        Integer counted = ObfuscationReflectionHelper.getPrivateValue(ServerGamePacketListenerImpl.class, player.connection, "aboveGroundTickCount");
+        return counted == null ? -1 : counted;
     }
 
     private static void load(ServerLevel level, BlockPos pos, int radius) {
