@@ -81,7 +81,7 @@ def ceil_to(t: float, step: float) -> float:
 
 def speech_length(x: np.ndarray, sr: int) -> float:
     """Dauer bis zum letzten deutlich hörbaren Sample (ohne Hallfahne)."""
-    env = np.abs(x)
+    env = np.abs(x) if x.ndim == 1 else np.abs(x).mean(axis=1)
     win = int(0.02 * sr)
     env = np.convolve(env, np.ones(win) / win, mode="same")
     idx = np.where(env > env.max() * dsp.undb(-38))[0]
@@ -189,7 +189,7 @@ def load_pages(source: Path, work: Path, style: str = "studio", quality: float =
                 parts.append((t, y))
                 starts.append(round(t, 3))
                 t += speech_length(y, SR) + PAGE_PAUSE
-            total = np.zeros(max(int(round(s * SR)) + len(y) for s, y in parts), dtype=np.float64)
+            total = np.zeros((max(int(round(s * SR)) + len(y) for s, y in parts), *parts[0][1].shape[1:]), dtype=np.float64)
             for s, y in parts:
                 at = int(round(s * SR))
                 total[at:at + len(y)] += y          # der Hall eines Absatzes klingt in die Pause hinein

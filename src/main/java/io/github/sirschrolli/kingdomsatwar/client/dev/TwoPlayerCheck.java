@@ -195,6 +195,11 @@ public final class TwoPlayerCheck {
         only(false, Step.command("time set noon"));
         only(false, Step.command("weather clear"));
         only(false, Step.command("kill @e[type=!player]"));
+        only(false, pause(30));
+        only(false, Step.command("kill @e[type=!player]"));   // aus erschlagenen Schleimen werden kleine
+        only(false, pause(30));
+        only(false, Step.command("kill @e[type=!player]"));
+        only(false, Step.command("effect give @a minecraft:instant_health 1 5 true"));
         only(false, Step.command("tp Dev 0.5 -60 0.5 0 30"));
         only(true, Step.command("tp Gast 0.5 -60 2.6 180 30"));
         STEPS.add(pause(40));
@@ -286,7 +291,8 @@ public final class TwoPlayerCheck {
         only(guestFalls, Step.screenshot(picture + "ich_liege"));
         only(!guestFalls, waitFor("Ich sehe ihn am Boden", minecraft -> other(minecraft) != null
                 && GroupClient.down(other(minecraft).getUUID()) != null, 1200));
-        only(!guestFalls, Step.command(guestFalls ? "tp Dev 0.5 -60 0.9 facing 0.5 -59.8 2.4" : "tp Gast 0.5 -60 2.2 facing 0.5 -59.8 0.6"));
+        // davor stellen und auf ihn hinabsehen
+        only(!guestFalls, Step.command(guestFalls ? "tp Dev 0.5 -60 1.0 0 44" : "tp Gast 0.5 -60 2.1 180 44"));
         only(!guestFalls, pause(15));
         only(!guestFalls, Step.once(minecraft -> minecraft.options.keyUse.setDown(true)));
         only(!guestFalls, pause(35));

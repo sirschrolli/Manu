@@ -26,6 +26,7 @@
   ],
   "client": [
     "client.CameraAccess",
+    "client.ChannelAccess",
     "client.EnchantmentScreenMixin",
     "client.FirstPersonHandsAccess",
     "client.FishingHookRendererMixin",

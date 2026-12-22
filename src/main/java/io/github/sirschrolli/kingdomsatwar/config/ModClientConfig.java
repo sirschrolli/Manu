@@ -26,6 +26,10 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue WORLD_MUSIC;
     /** Kampfmusik bei den Bossen der Mod, mit Siegesklang (seit 4.0.11). */
     public static final ModConfigSpec.BooleanValue BATTLE_MUSIC;
+    /** Raumklang: Geräusche aus ihrer Richtung, Nachhall je Raum, dumpf hinter Wänden und unter Wasser (seit 1.0 Beta 17). */
+    public static final ModConfigSpec.BooleanValue SPATIAL_SOUND;
+    /** Ob die Mod den Raumklang schon einmal eingeschaltet hat (danach entscheidet nur noch der Spieler). */
+    public static final ModConfigSpec.BooleanValue SPATIAL_SOUND_SET;
 
     /** Aussehen der Spinnen. */
     public enum SpiderLook implements net.neoforged.neoforge.common.TranslatableEnum {
@@ -88,6 +92,16 @@ public final class ModClientConfig {
                         + " wenn er fällt, ein Siegesklang.")
                 .translation("kingdomsatwar.configuration.battleMusic")
                 .define("battleMusic", true);
+        SPATIAL_SOUND = builder
+                .comment("Raumklang, am besten mit Kopfhörern: Geräusche kommen aus ihrer Richtung (auch von hinten und oben), hallen in Höhlen"
+                        + " und Hallen nach und klingen hinter Wänden und unter Wasser dumpf. Derselbe Schalter steht in den Musik- und"
+                        + " Toneinstellungen von Minecraft.")
+                .translation("kingdomsatwar.configuration.spatialSound")
+                .define("spatialSound", true);
+        SPATIAL_SOUND_SET = builder
+                .comment("Merkt sich, dass die Mod den Raumklang schon einmal eingeschaltet hat (nicht ändern).")
+                .translation("kingdomsatwar.configuration.spatialSoundSet")
+                .define("spatialSoundSet", false);
         SPEC = builder.build();
     }
 

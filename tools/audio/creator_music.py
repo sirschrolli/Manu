@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dsp  # noqa: E402
 import music  # noqa: E402
+import raumklang  # noqa: E402
 from music import CHORDS, Score, bass_note, n, voice_chord  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -293,26 +294,11 @@ SENDS = {"choir": 0.45, "voices": 0.45, "organ": 0.4, "strings": 0.3, "lowstr": 
 def render(sc: Score, sf2: Path, name: str, target_lufs: float, rt60: float) -> None:
     stems = music.render_stems(sc, sf2, SR, tail_seconds=3.0)
     total = int(sc.seconds(sc.length_beats) * SR) + int(2.5 * SR)
-    mix = np.zeros((total, 2), np.float32)
-    send = np.zeros_like(mix)
-    for stem, st in stems.items():
-        st = st[:total]
-        loud = dsp.lufs(st, SR)
-        if not math.isfinite(loud):
-            continue
-        g = dsp.undb(LEVELS.get(stem, -10.0) - 23.0 - loud)
-        st = st * g
-        mix[:len(st)] += st
-        send[:len(st)] += st * SENDS.get(stem, 0.3)
-    hall = dsp.impulse_response(SR, rt60=rt60, predelay=0.03, stereo=True, damping_hz=5000, seed=31, early=12)
-    wet = dsp.reverb(send, hall, wet=1.0)[:len(mix)] - send
-    master = mix + 0.85 * wet
-    # warm statt grell: die Höhen sanft zurück, unten etwas mehr Fülle
-    master = dsp.eq(master, SR, [("highpass", 30, 0.707, 0), ("lowshelf", 140, 0.707, 1.0), ("highshelf", 5000, 0.707, -4.0),
-                                 ("lowpass", 11000, 0.707, 0)])
-    master = dsp.fade(master, SR, fade_in=0.4, fade_out=2.4)
-    master = dsp.normalize(master, SR, target_lufs, ceiling_db=-1.5)
-    master = dsp.limiter(master, SR, -1.0)
+    # seit 1.0 Beta 17 im Raum gemischt (raumklang.py); warm statt grell: die Höhen sanft zurück, unten etwas mehr Fülle
+    spuren = {t.name: (t.program, t.bank, t.drums) for t in sc.tracks.values()}
+    pegel = {name: LEVELS.get(name, -10.0) for name in stems}
+    mix = raumklang.mischen(stems, spuren, pegel, SENDS, total, rt60, hall=1.15)
+    master = raumklang.master(mix, target_lufs, -3.0, 1.0, fade_in=0.4, fade_out=2.4, oben=12500.0)
     OUT.mkdir(parents=True, exist_ok=True)
     dsp.write_ogg(master, SR, OUT / f"{name}.ogg", quality=5)
     print(f"  {name}: {len(master) / SR:.1f} s")

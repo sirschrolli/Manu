@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dsp  # noqa: E402
 import music  # noqa: E402
+import raumklang  # noqa: E402
 import world_music as wm  # noqa: E402
 from music import n  # noqa: E402
 from world_music import Stueck, ab, chord  # noqa: E402
@@ -692,27 +693,10 @@ def render(st: Stueck, sf2: Path, out_dir: Path, quality: float = 4.0, wav: Path
     lufs_ziel, rt60, hoehen, tiefen = MISCHUNG[st.key]
     stems = music.render_stems(st.sc, sf2, SR, tail_seconds=3.0)
     total = int(st.sc.seconds(st.sc.length_beats) * SR) + int(2.5 * SR)
-    mix = np.zeros((total, 2), np.float32)
-    send = np.zeros_like(mix)
-    for stem, x in stems.items():
-        x = x[:total]
-        if stem in STEM_EQ:
-            x = dsp.eq(x, SR, STEM_EQ[stem]).astype(np.float32)
-        loud = dsp.lufs(x, SR)
-        if not math.isfinite(loud):
-            continue
-        g = dsp.undb(LEVELS.get(stem, -12.0) - 23.0 - loud)
-        x = x * g
-        mix[:len(x)] += x
-        send[:len(x)] += x * SENDS.get(stem, 0.3)
-    hall = dsp.impulse_response(SR, rt60=rt60, predelay=0.025, stereo=True, damping_hz=5200, seed=43, early=12)
-    wet = dsp.reverb(send, hall, wet=1.0)[:len(mix)] - send
-    master = mix + 0.85 * wet
-    master = dsp.eq(master, SR, [("highpass", 36, 0.707, 0), ("lowshelf", 150, 0.707, tiefen), ("highshelf", 6000, 0.707, hoehen),
-                                 ("lowpass", 14000, 0.707, 0)])
-    master = dsp.fade(master, SR, fade_in=0.05, fade_out=1.5)
-    master = dsp.normalize(master, SR, lufs_ziel, ceiling_db=-1.5)
-    master = dsp.limiter(master, SR, -1.0)
+    # seit 1.0 Beta 17 im Raum gemischt (raumklang.py): die Schlacht tobt ringsum
+    spuren = {t.name: (t.program, t.bank, t.drums) for t in st.sc.tracks.values()}
+    mix = raumklang.mischen(stems, spuren, LEVELS, SENDS, total, rt60, STEM_EQ, hall=0.95)
+    master = raumklang.master(mix, lufs_ziel, hoehen + 0.5, tiefen, fade_in=0.05, fade_out=1.5)
     out_dir.mkdir(parents=True, exist_ok=True)
     dsp.write_ogg(master, SR, out_dir / f"{st.key}.ogg", quality=quality)
     if wav is not None:

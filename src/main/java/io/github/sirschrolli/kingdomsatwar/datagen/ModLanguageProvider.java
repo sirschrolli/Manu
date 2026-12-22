@@ -442,6 +442,18 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.configuration.battleMusic.tooltip", battleMusicEn, battleMusicDe);
         text("kingdomsatwar.options.battleMusic", "Battle music", "Musik der Kämpfe");
         text("kingdomsatwar.options.battleMusic.tooltip", battleMusicEn, battleMusicDe);
+        // seit 1.0 Beta 17: der Raumklang
+        String spatialEn = "Best with headphones: sounds come from where they are, even behind and above you, echo in caves and halls, and sound"
+                + " muffled behind walls and under water.";
+        String spatialDe = "Am besten mit Kopfhörern: Geräusche kommen von dort, wo sie sind, auch von hinten und oben, hallen in Höhlen und Hallen"
+                + " nach und klingen hinter Wänden und unter Wasser dumpf.";
+        text("kingdomsatwar.configuration.spatialSound", "3D sound", "3D-Klang");
+        text("kingdomsatwar.configuration.spatialSound.tooltip", spatialEn, spatialDe);
+        text("kingdomsatwar.options.spatialSound", "3D sound", "3D-Klang");
+        text("kingdomsatwar.options.spatialSound.tooltip", spatialEn, spatialDe);
+        text("kingdomsatwar.configuration.spatialSoundSet", "3D sound was set up", "3D-Klang wurde eingerichtet");
+        text("kingdomsatwar.configuration.spatialSoundSet.tooltip", "The mod remembers here that it has switched on 3D sound once.",
+                "Hier merkt sich die Mod, dass sie den 3D-Klang schon einmal eingeschaltet hat.");
         String[][] battles = {{"dragon", "Dragon Battle", "Drachenkampf"}, {"magic", "Duel of Magic", "Duell der Magie"},
                 {"beast", "Monsters", "Ungeheuer"}, {"dark", "Powers of Darkness", "Mächte der Finsternis"},
                 {"warrior", "Sword and Shield", "Schwert und Schild"}};

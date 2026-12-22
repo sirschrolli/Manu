@@ -43,6 +43,13 @@ public final class SoundSettings {
                     storeMusic(ModClientConfig.BATTLE_MUSIC, value);
                 }
             });
+    /** Raumklang (seit 1.0 Beta 17): schaltet auch „Richtungsabhängiger Ton“ von Minecraft mit um. */
+    private static final OptionInstance<Boolean> SPATIAL = OptionInstance.createBoolean("kingdomsatwar.options.spatialSound",
+            OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.spatialSound.tooltip")), true, value -> {
+                if (!loading) {
+                    io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound.set(value);
+                }
+            });
 
     private SoundSettings() {}
 
@@ -58,10 +65,12 @@ public final class SoundSettings {
                     BIOME_VOLUME.set(current());
                     WORLD_MUSIC.set(currentMusic(ModClientConfig.WORLD_MUSIC));
                     BATTLE_MUSIC.set(currentMusic(ModClientConfig.BATTLE_MUSIC));
+                    SPATIAL.set(currentMusic(ModClientConfig.SPATIAL_SOUND));
                 } finally {
                     loading = false;
                 }
                 list.addHeader(Component.translatable("kingdomsatwar.options.sounds"));
+                list.addBig(SPATIAL);
                 list.addBig(BIOME_VOLUME);
                 list.addSmall(WORLD_MUSIC, BATTLE_MUSIC);
                 return;

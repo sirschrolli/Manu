@@ -123,7 +123,10 @@ def compressor(x: np.ndarray, sr: int, threshold_db: float = -20.0, ratio: float
         t = gr[i]
         cur = a_att * cur + (1 - a_att) * t if t > cur else a_rel * cur + (1 - a_rel) * t
         g[i] = cur
-    gain = 10 ** (-np.repeat(g, block)[:len(y)] / 20)
+    # weich von Block zu Block: Springt der Pegel in Stufen (1378-mal je Sekunde), legt sich ein Schnarren über Stimmen, das wie
+    # „Autotune“ klingt (so war es bis 1.0 Beta 16)
+    stelle = (np.arange(n) + 0.5) * block
+    gain = 10 ** (-np.interp(np.arange(len(y)), stelle, g) / 20)
     out = y * gain[:, None]
     return out if x.ndim == 2 else out[:, 0]
 
@@ -142,19 +145,24 @@ def limiter(x: np.ndarray, sr: int, ceiling_db: float = -1.5, lookahead: float =
         up = np.pad(up, (0, 4 * len(y) - len(up)))
     peak = up.reshape(len(y), 4).max(axis=1)
     need = np.minimum(1.0, ceil / np.maximum(peak, 1e-12))
-    la = max(1, int(lookahead * sr))
+    la = max(16, int(lookahead * sr))
     # Minimum über das Look-ahead-Fenster (Gain sinkt rechtzeitig vor der Spitze)
-    from scipy.ndimage import minimum_filter1d
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
     need = minimum_filter1d(need, size=2 * la + 1, origin=0)
-    # weiches Erholen
-    a_rel = math.exp(-1 / (release * sr))
-    g = np.empty_like(need)
+    # weiches Erholen, in kleinen Blöcken gerechnet
+    block = 16
+    n = (len(need) + block - 1) // block
+    stufen = np.pad(need, (0, n * block - len(need)), constant_values=1.0).reshape(n, block).min(axis=1)
+    a_rel = math.exp(-block / (release * sr))
+    g = np.empty(n)
     cur = 1.0
-    for i in range(len(need)):
-        t = need[i]
+    for i in range(n):
+        t = stufen[i]
         cur = t if t < cur else a_rel * cur + (1 - a_rel) * t
         g[i] = cur
-    out = (y * g[:, None]).astype(np.float32)
+    # auch das Absenken weich (sonst tickt es vor jeder Spitze); im Fenster von ±la steht überall schon der nötige Wert
+    glatt = uniform_filter1d(np.minimum(np.repeat(g, block)[:len(need)], need), size=la, mode="nearest")
+    out = (y * glatt[:, None]).astype(np.float32)
     return out if x.ndim == 2 else out[:, 0]
 
 

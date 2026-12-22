@@ -8,10 +8,10 @@ Letzter Schritt – die gewählten Takes zu fertigen Dateien der Mod machen (lei
   * mit "mehr" stattdessen die Zeilen aus lines_mehr.py: Augenblicke und Bosse (sounds/story/<id>_<de|en>.ogg) und die
     vorgelesenen Seiten der Chronik (sounds/story/page_<id>_<de|en>.ogg); narration.json wird ergänzt
 
-    python3 tools/audio/narrator/finish.py [ordner] [studio|natural|epic] [mehr]
+    python3 tools/audio/narrator/finish.py [ordner] [natur|studio|natural|epic] [mehr]
 
-Standard-Ordner: build/narrator (darin lines/ aus stimme_waehlen.py). Klangkette: „studio“ für VoxCPM2 (seit 1.0 Beta 17),
-„natural“ für die früheren Aufnahmen mit Qwen3-TTS. Benötigt sox und ffmpeg.
+Standard-Ordner: build/narrator (darin lines/ aus stimme_c.py). Klangkette: „natur“ (seit 1.0 Beta 17: fast unbearbeitet, so hat
+der Nutzer die Stimme gewählt); die übrigen gehören zu früheren Aufnahmen und brauchen sox. Benötigt ffmpeg.
 """
 import json
 import shutil
@@ -26,7 +26,7 @@ from lines import EXTRA  # noqa: E402
 
 def main() -> None:
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/narrator")
-    style = sys.argv[2] if len(sys.argv) > 2 else "studio"
+    style = sys.argv[2] if len(sys.argv) > 2 else "natur"
     work = folder / "work"
     work.mkdir(parents=True, exist_ok=True)
     if "mehr" in sys.argv[3:]:

@@ -136,8 +136,40 @@ STUDIO_SOX = ["gain", "-3", "highpass", "45", "equalizer", "140", "0.9q", "+1.5"
 NARRATOR_CHAINS = {"epic": EPIC_SOX, "natural": NATURAL_SOX, "studio": STUDIO_SOX}
 
 
+_NATUR_RAUM: list | None = None
+
+
+def natur_narrator_chain(x: np.ndarray, sr: int, target_lufs: float = -16.0) -> np.ndarray:
+    """Der Erzähler, wie ihn der Nutzer gewählt hat („Stimme C“, 1.0 Beta 17): fast unbearbeitet, damit er nach einem Menschen klingt.
+    Nur Rumpeln weg, eine Spur Wärme und ein kleiner, holzgetäfelter Raum mit leisen, dumpfen Echos – kein Verdichten, kein Zähmen
+    der Zischlaute, kein Hall. Genau das hatte vorher wie „Autotune“ geklungen. Braucht kein sox; das Ergebnis ist Stereo."""
+    global _NATUR_RAUM
+    from scipy import signal
+    y = dsp.resample(np.asarray(x, np.float32), sr, OUT_SR)
+    y = y if y.ndim == 1 else y[:, 0]
+    y = dsp.trim_silence(y, OUT_SR, -45, 0.04).reshape(-1)
+    y = dsp.eq(y, OUT_SR, [("highpass", 40, 0.707, 0), ("lowshelf", 150, 0.707, 1.5), ("highshelf", 9000, 0.707, -1.0)]).reshape(-1)
+    y = np.concatenate([np.zeros(int(0.03 * OUT_SR), np.float32), dsp.fade(y, OUT_SR, 0.008, 0.02), np.zeros(int(0.7 * OUT_SR), np.float32)])
+    if _NATUR_RAUM is None:
+        rng = np.random.default_rng(2)
+        n = int(0.32 * OUT_SR)
+        _NATUR_RAUM = []
+        for _ in range(2):
+            echo = np.zeros(n)
+            for _ in range(26):
+                t = int(rng.uniform(0.007, 0.28) * OUT_SR)
+                echo[t] += rng.choice([-1, 1]) * np.exp(-t / OUT_SR * 17) * rng.uniform(0.5, 1.0)
+            _NATUR_RAUM.append(signal.sosfilt(signal.butter(1, 3800, "low", fs=OUT_SR, output="sos"), echo))
+    aus = np.stack([y + 0.10 * signal.oaconvolve(y, echo)[:len(y)] for echo in _NATUR_RAUM], axis=1)
+    aus = dsp.fade(aus.astype(np.float32), OUT_SR, 0.0, 0.25)
+    aus = aus * dsp.undb(target_lufs - dsp.lufs(aus, OUT_SR))
+    return dsp.limiter(aus, OUT_SR, -1.2)
+
+
 def epic_narrator_chain(x: np.ndarray, sr: int, target_lufs: float = -16.0, style: str = "epic") -> np.ndarray:
-    """Nachbearbeitung der vorab erzeugten Erzählerzeilen (benötigt sox); style = "epic", "natural" oder "studio"."""
+    """Nachbearbeitung der vorab erzeugten Erzählerzeilen (benötigt sox); style = "epic", "natural", "studio" oder "natur" (ohne sox)."""
+    if style == "natur":
+        return natur_narrator_chain(x, sr, target_lufs)
     if shutil.which("sox") is None:
         raise RuntimeError("Für die epische Erzählerstimme wird 'sox' benötigt (z. B. apt install sox).")
     y = dsp.resample(x, sr, OUT_SR)

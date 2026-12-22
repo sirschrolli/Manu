@@ -199,6 +199,9 @@ public final class ChapterCardOverlay {
         if (card == null || mc.gui.hud.isHidden()) {
             return;
         }
+        if (mc.player != null && io.github.sirschrolli.kingdomsatwar.client.group.GroupClient.down(mc.player.getUUID()) != null) {
+            return;   // wer am Boden liegt, liest jetzt keine Geschichte (der Erzähler spricht weiter)
+        }
         float t = age + delta.getGameTimeDeltaPartialTick(false);
         float alpha;
         if (t < FADE_IN) {
@@ -216,9 +219,15 @@ public final class ChapterCardOverlay {
             renderSubtitle(g, mc.font, card, t, alpha);
             return;
         }
-        Font font = mc.font;
-        int w = g.guiWidth();
-        int cy = g.guiHeight() / 4 + 4;
+        // in kleinen Fenstern wird die Karte kleiner, damit sie über dem Fadenkreuz bleibt
+        float scale = Mth.clamp(g.guiHeight() / 300.0f, 0.7f, 1.0f);
+        g.pose().pushMatrix();
+        g.pose().scale(scale, scale);
+        renderCard(g, mc.font, card, t, alpha, Math.round(g.guiWidth() / scale), Math.round(g.guiHeight() / scale));
+        g.pose().popMatrix();
+    }
+
+    private static void renderCard(GuiGraphicsExtractor g, Font font, Card card, float t, float alpha, int w, int h) {
         int a = (int) (alpha * 255);
         // Text unter dem Titel: die Worte des Erzählers (Zeile für Zeile, weich überblendet) oder die kurze Zeile
         int shown = shownLine(t);
@@ -244,7 +253,10 @@ public final class ChapterCardOverlay {
         List<FormattedCharSequence> goal = card.chapter() == Chapter.END || card.chapter() == Chapter.PROLOG ? List.of()
                 : font.split(Component.translatable("chapter.kingdomsatwar.goal", Component.translatable(card.chapter().titleKey() + ".goal",
                         Component.keybind("key.kingdomsatwar.chronicle"))), Math.min(360, w - 40));
-        int bottom = cy + 26 + count * 11 + (goal.isEmpty() ? 0 : 6 + goal.size() * 10);
+        int content = 26 + count * 11 + (goal.isEmpty() ? 0 : 6 + goal.size() * 10);
+        // im oberen Viertel – bei langen Texten höher, damit das Fadenkreuz frei bleibt
+        int cy = Mth.clamp(h / 2 - 14 - content, 30, h / 4 + 4);
+        int bottom = cy + content;
         // dunkles Band
         int band = (int) (alpha * 150);
         g.fillGradient(0, cy - 30, w, cy - 6, ARGB.color(0, 6, 4, 10), ARGB.color(band, 6, 4, 10));
