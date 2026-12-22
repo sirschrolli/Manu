@@ -112,6 +112,8 @@ Der Anbieter muss NeoForge 26.3.0.98 mit Java 25 und eigene Mods
 erlauben. Lade die JAR aus dem Ordner mods dort in den Ordner mods
 hoch und übernimm die Werte aus server.properties. start.bat und
 start.sh brauchst du dort nicht.
+Spielt der Anbieter selbst Mods ein (zum Beispiel Spark), nimm sie
+heraus: Mit fremden Mods startet der Server nicht.
 
 
 WENN ES HAKT
