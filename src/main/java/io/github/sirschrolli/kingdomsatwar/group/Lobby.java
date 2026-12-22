@@ -79,8 +79,8 @@ import org.jspecify.annotations.Nullable;
 public final class Lobby {
     /** So lange (Ticks) zählt es herunter: drei, zwei, eins. */
     public static final int COUNTDOWN = 60;
-    /** So lange (Ticks) ist man beim gemeinsamen Intro höchstens geschützt – es dauert gut zwei Minuten. */
-    private static final int WATCH_LIMIT = 3600;
+    /** So lange (Ticks) ist man beim gemeinsamen Intro höchstens geschützt, falls sein Spiel nie meldet, dass es vorbei ist: zehn Minuten (mit Lied). */
+    private static final int WATCH_LIMIT = 12000;
     /** So oft wird versucht, die Welt zu öffnen, bevor es heißt, es gehe nicht. */
     private static final int TRIES = 5;
     /** Was sich eine Welt merken kann. */
