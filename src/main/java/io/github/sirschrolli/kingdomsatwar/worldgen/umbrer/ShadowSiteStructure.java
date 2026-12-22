@@ -102,6 +102,10 @@ public class ShadowSiteStructure extends Structure {
             if (near(villages, x, z, keepAway)) {
                 continue;
             }
+            // erst das Biom der Säule (billig), dann das Gelände
+            if (!context.couldValidBiomeExistInTerrainColumn(x, z)) {
+                continue;
+            }
             int[] plan = this.plan(terrain, x, z, seed);
             if (plan == null) {
                 continue;

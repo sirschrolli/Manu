@@ -28,8 +28,26 @@ public class SiteStructure extends Structure {
         return this.kind;
     }
 
+    /**
+     * Erst das Biom, dann das Gelände (seit 1.0 Beta 17.2): Das Gelände ringsum zu berechnen, dauert je Platz bis zu 100 Millisekunden, das Biom
+     * einer Säule einen Bruchteil davon – und an den meisten Plätzen passt schon das Biom nicht. Die Säule ist genau die, in der die Mitte des
+     * Bauwerks läge; das Ergebnis bleibt also dasselbe, nur suchen Karten, {@code /locate} und der Abstandswächter viel schneller. Wer seinen
+     * Platz erst rund um den Chunk sucht, wird hier nicht vorab geprüft.
+     */
+    private boolean mayStand(Structure.GenerationContext context) {
+        return switch (this.kind) {
+            case ASH_FORGE, HORTFESTE, FLAME_SANCTUARY, GIANT_BONES, LOST_GATE, SKY_STAIRS, VOID_ANGLER, VOID_BEACON -> true;
+            case TIDE_SHRINE -> context.couldValidBiomeExistInTerrainColumn(context.chunkPos().getBlockX(TideShrine.CENTER),
+                    context.chunkPos().getBlockZ(TideShrine.CENTER));
+            default -> context.couldValidBiomeExistOnTopOfChunkCenter();
+        };
+    }
+
     @Override
     protected Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext context) {
+        if (!this.mayStand(context)) {
+            return Optional.empty();
+        }
         SiteTerrain terrain = new SiteTerrain(context);
         long seed = context.random().nextLong();
         return switch (this.kind) {

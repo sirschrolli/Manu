@@ -58,6 +58,9 @@ public class MageTowerStructure extends Structure {
                 z += dir[1] * dist;
             }
             // erst das Biom (billig), dann das Gelände (teuer) – so bleibt auch /locate flink
+            if (!context.couldValidBiomeExistInTerrainColumn(x, z)) {
+                continue;
+            }
             int ground = terrain.ground(x, z);
             if (!context.validBiome().test(context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(ground + 1),
                     QuartPos.fromBlock(z)))) {

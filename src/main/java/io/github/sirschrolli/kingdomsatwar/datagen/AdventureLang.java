@@ -35,6 +35,7 @@ final class AdventureLang {
         text.add("item.kingdomsatwar.cutlass", "Cutlass", "Entermesser");
         text.add("lore.kingdomsatwar.cutlass.1", "Short, broad and quick – the saber of pirates", "Kurz, breit und schnell – der Säbel der Piraten");
         text.add("item.kingdomsatwar.pirate_treasure_map", "Pirate Treasure Map", "Schatzkarte der Piraten");
+        text.add("item.kingdomsatwar.tide_chart", "Sea Chart to the Tide Shrine", "Seekarte zum Gezeitenschrein");
         String[][] names = {{"Captain Redbeard", "Kapitän Rotbart"}, {"Captain One-Eye", "Kapitän Einauge"},
                 {"Captain Sharktooth", "Kapitän Haifischzahn"}, {"Captain Powderkeg", "Kapitän Pulverfass"},
                 {"Captain Saltbeard", "Kapitän Salzbart"}, {"Captain Keelhauler", "Kapitän Kielholer"},

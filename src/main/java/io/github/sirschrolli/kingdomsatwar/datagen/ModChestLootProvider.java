@@ -332,8 +332,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.4f))));
         // Seedrache: die verschluckte Fracht eines Schiffs (Seekarte, Vorräte, Schatz)
-        this.output.accept(ModLootTables.SITE_SEA_DRAGON_MAP, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.SHIPWRECK_MAP),
-                1, 5, 0, 1, 0.0f)
+        this.output.accept(ModLootTables.SITE_SEA_DRAGON_MAP, coins(this.captainsDesk(), 1, 5, 0, 1, 0.0f)
                 .withPool(riddleMap(0.25f)));
         this.output.accept(ModLootTables.SITE_SEA_DRAGON_CARGO, coins(vanilla(net.minecraft.world.level.storage.loot.BuiltInLootTables.SHIPWRECK_SUPPLY),
                 1, 4, 0, 0, 0.0f)
@@ -748,7 +747,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25f)))
-                .withPool(this.pirateMap(0.5f)));
+                .withPool(this.pirateMap(0.28f)));
         this.output.accept(ModLootTables.SITE_PIRATE_BAY, coins(LootTable.lootTable().withPool(crystals(3, 3)), 1, 6, 0, 1, 0.0f)
                 .withPool(pool(2, 4, item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 5, 1, 3), item(Items.COOKED_COD, 3, 1, 3),
                         item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.HARDTACK.get(), 3, 1, 3), item(Items.BREAD, 2, 1, 2),
@@ -756,7 +755,7 @@ public class ModChestLootProvider implements LootTableSubProvider {
         this.output.accept(ModLootTables.SITE_PIRATE_BAY_CAPTAIN, coins(LootTable.lootTable().withPool(crystals(6, 5)), 3, 8, 1, 2, 0.1f)
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 3, 1, 2), item(ModItems.GEMSTONE.get(), 2, 1, 1), item(Items.EMERALD, 3, 1, 3),
                         item(Items.SPYGLASS, 1, 1, 1), item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1), item(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 2, 1, 2)))
-                .withPool(this.pirateMap(0.35f)));
+                .withPool(this.pirateMap(0.2f)));
         this.output.accept(ModLootTables.SITE_TREASURE_ISLE, coins(LootTable.lootTable().withPool(crystals(16, 10)), 6, 14, 3, 6, 0.6f)
                 .withPool(pool(3, 6, item(Items.GOLD_INGOT, 5, 2, 5), item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EMERALD, 4, 2, 5),
                         item(Items.DIAMOND, 2, 1, 2), item(Items.GOLDEN_APPLE, 1, 1, 1), item(Items.HEART_OF_THE_SEA, 1, 1, 1),
@@ -768,27 +767,54 @@ public class ModChestLootProvider implements LootTableSubProvider {
 
     /**
      * Mit der Wahrscheinlichkeit {@code chance} eine Schatzkarte der Piraten (3.1.3): eine Karte mit rotem X, die zur nächsten
-     * Schatzinsel führt (findet sich keine, fällt sie weg).
+     * Schatzinsel führt (findet sich keine, fällt sie weg). Seit 1.0 Beta 17.2 nimmt die Kargheit der Truhen keine Schatzkarten mehr;
+     * die Wahrscheinlichkeiten sind dafür kleiner – im Ergebnis so selten wie zuvor.
      */
     private LootPool.Builder pirateMap(float chance) {
         return pirateMap(this.output.lookup(net.minecraft.core.registries.Registries.STRUCTURE), chance);
     }
 
     static LootPool.Builder pirateMap(HolderGetter<net.minecraft.world.level.levelgen.structure.Structure> structures, float chance) {
+        return chart(structures, io.github.sirschrolli.kingdomsatwar.registry.ModTags.Structures.ON_PIRATE_MAPS, "item.kingdomsatwar.pirate_treasure_map", 50)
+                .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
+    }
+
+    /** Eine Karte mit rotem X zum nächsten Bauwerk mit diesem Tag, gesucht auf so vielen Chunks (oder Feldern) ringsum; findet sich keins, fällt sie weg. */
+    private static LootPool.Builder chart(HolderGetter<net.minecraft.world.level.levelgen.structure.Structure> structures,
+            net.minecraft.tags.TagKey<net.minecraft.world.level.levelgen.structure.Structure> goal, String name, int radius) {
         return LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(Items.BURIED_TREASURE_MAP)
                         .apply(net.minecraft.world.level.storage.loot.functions.SetNameFunction.setName(
-                                net.minecraft.network.chat.Component.translatable("item.kingdomsatwar.pirate_treasure_map"),
+                                net.minecraft.network.chat.Component.translatable(name),
                                 net.minecraft.world.level.storage.loot.functions.SetNameFunction.Target.ITEM_NAME))
-                        .apply(net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction.makeExplorationMap(
-                                        structures.getOrThrow(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Structures.ON_PIRATE_MAPS))
+                        .apply(net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction.makeExplorationMap(structures.getOrThrow(goal))
                                 .setMapDecoration(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_X)
                                 .setZoom((byte) 1)
+                                .setSearchRadius(radius)
                                 .setSkipKnownStructures(false))
                         .apply(net.minecraft.world.level.storage.loot.functions.FilteredFunction.filtered(
                                         net.minecraft.world.item.trading.VillagerTrades.anyValidMap().build())
-                                .onFail(net.minecraft.world.level.storage.loot.functions.DiscardItem.discardItem().build())))
-                .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(chance));
+                                .onFail(net.minecraft.world.level.storage.loot.functions.DiscardItem.discardItem().build())));
+    }
+
+    /**
+     * Was der Seedrache vom Schreibtisch des Kapitäns verschluckt hat (bis 1.0 Beta 17.1 die Kartentruhe der Schiffswracks von Minecraft): die
+     * Seekarte zum nächsten Gezeitenschrein – gesucht wird weiter als in Minecraft, denn mancher Drache liegt fern der Küste –, Papier, Federn
+     * und Bücher, dazu der Wegkompass statt des Kompasses, den es in dieser Mod nicht mehr gibt.
+     */
+    private LootTable.Builder captainsDesk() {
+        return LootTable.lootTable()
+                .withPool(chart(this.output.lookup(Registries.STRUCTURE), net.minecraft.tags.StructureTags.ON_TREASURE_MAPS, "item.kingdomsatwar.tide_chart",
+                        75))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(3))
+                        .add(item(Items.PAPER, 20, 1, 10)).add(item(Items.FEATHER, 10, 1, 5)).add(item(Items.BOOK, 5, 1, 5))
+                        .add(item(Items.MAP, 1, 1, 1)).add(item(Items.CLOCK, 1, 1, 1)).add(item(ModItems.WAYSTONE_COMPASS.get(), 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(item(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 2, 2)).add(EmptyLootItem.emptyItem().setWeight(5)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(item(Items.COPPER_NAUTILUS_ARMOR, 20, 1, 1)).add(item(Items.IRON_NAUTILUS_ARMOR, 10, 1, 1))
+                        .add(item(Items.GOLDEN_NAUTILUS_ARMOR, 5, 1, 1)).add(item(Items.DIAMOND_NAUTILUS_ARMOR, 2, 1, 1))
+                        .add(EmptyLootItem.emptyItem().setWeight(148)));
     }
 
     /**

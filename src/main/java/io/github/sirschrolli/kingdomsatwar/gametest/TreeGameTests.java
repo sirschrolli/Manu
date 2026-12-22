@@ -266,6 +266,20 @@ final class TreeGameTests {
             helper.assertTrue(shrine.getRandomItems(params).stream().anyMatch(s -> s.is(Items.HEART_OF_THE_SEA)),
                     "das Herz des Meeres fehlt im Gezeitenschrein");
         }
+        // seit 1.0 Beta 17.2: die Schatzkarten bleiben liegen (die Seekarte führt zum Schrein), und nirgends liegt noch der Kompass von Minecraft
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.loot.LeanLootModifier.needed(new ItemStack(Items.BURIED_TREASURE_MAP)),
+                "die Kargheit nimmt Schatzkarten");
+        boolean ours = false;
+        for (var key : List.of(ModLootTables.SITE_SEA_DRAGON_MAP, ModLootTables.SITE_CATHEDRAL)) {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
+            for (int k = 0; k < 400; k++) {
+                for (ItemStack s : table.getRandomItems(params)) {
+                    helper.assertTrue(!s.is(Items.COMPASS), "der Kompass von Minecraft liegt in " + key.identifier());
+                    ours |= s.is(io.github.sirschrolli.kingdomsatwar.registry.ModItems.WAYSTONE_COMPASS.get());
+                }
+            }
+        }
+        helper.assertTrue(ours, "kein Wegkompass an Stelle des Kompasses");
         helper.succeed();
     }
 }

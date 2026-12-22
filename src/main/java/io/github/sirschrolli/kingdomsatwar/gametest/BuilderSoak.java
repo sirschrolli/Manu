@@ -79,11 +79,41 @@ public final class BuilderSoak {
         int fields = Integer.getInteger("kingdomsatwar.census", 0);
         for (ServerLevel world : server.getAllLevels()) {
             for (var c : io.github.sirschrolli.kingdomsatwar.worldgen.StructureSpacing.census(world.getChunkSource().getGeneratorState(), fields)) {
-                KingdomsAtWar.LOGGER.info("[Zählung] {} {}: Raster {}, {} Felder, {} mit Grund, {} frei -> im Mittel {} Blöcke", world.dimension().identifier().getPath(),
-                        c.id(), c.spacing(), c.fields(), c.ground(), c.free(), c.distance());
+                KingdomsAtWar.LOGGER.info("[Zählung] {} {}: Raster {}, {} Felder, {} mit Grund, {} frei -> im Mittel {} Blöcke, Abdruck {}", world.dimension().identifier().getPath(),
+                        c.id(), c.spacing(), c.fields(), c.ground(), c.free(), c.distance(), Long.toHexString(c.print()));
             }
         }
+        for (ServerLevel world : server.getAllLevels()) {
+            KingdomsAtWar.LOGGER.info("[Zählung] Kosten {}: {}", world.dimension().identifier().getPath(),
+                    io.github.sirschrolli.kingdomsatwar.worldgen.StructureSpacing.costs(world.getChunkSource().getGeneratorState()));
+        }
+        maps(server.overworld(), "kingdomsatwar:sea_dragon", net.minecraft.tags.StructureTags.ON_TREASURE_MAPS, "kingdomsatwar:tide_shrine", 75, fields);
+        maps(server.overworld(), "kingdomsatwar:pirate_ship", io.github.sirschrolli.kingdomsatwar.registry.ModTags.Structures.ON_PIRATE_MAPS, "", 50, fields);
         KingdomsAtWar.LOGGER.info("[Zählung] FERTIG");
+    }
+
+    /** Wie oft führt eine Karte, die man in diesen Bauwerken findet, wirklich zu einem Ziel – und wie lange sucht sie danach? */
+    private static void maps(ServerLevel world, String from, net.minecraft.tags.TagKey<net.minecraft.world.level.levelgen.structure.Structure> goal, String kind,
+                             int rings, int fields) {
+        var state = world.getChunkSource().getGeneratorState();
+        int asked = 0;
+        int found = 0;
+        long longest = 0;
+        for (net.minecraft.world.level.ChunkPos spot : io.github.sirschrolli.kingdomsatwar.worldgen.StructureSpacing.spots(state, from, fields)) {
+            if (++asked > 16) {
+                break;
+            }
+            long start = System.nanoTime();
+            BlockPos at = spot.getMiddleBlockPosition(60);
+            BlockPos hit = world.findNearestMapStructure(goal, at, rings, false);
+            long took = (System.nanoTime() - start) / 1_000_000L;
+            longest = Math.max(longest, took);
+            found += hit != null ? 1 : 0;
+            double share = kind.isEmpty() ? 0.0 : io.github.sirschrolli.kingdomsatwar.worldgen.StructureSpacing.share(state, kind, spot, rings, 5);
+            KingdomsAtWar.LOGGER.info("[Zählung] Karte aus {} bei {}: {} nach {} ms; Platz auf {} % der Chunks", from, at.toShortString(),
+                    hit == null ? "kein Ziel" : "Ziel " + Math.round(Math.sqrt(hit.distSqr(at))) + " Blöcke weit", took, Math.round(share * 1000.0) / 10.0);
+        }
+        KingdomsAtWar.LOGGER.info("[Zählung] Karten aus {}: {} von {} führen zu einem Ziel, längste Suche {} ms", from, found, Math.min(asked, 16), longest);
     }
 
     public static void init() {

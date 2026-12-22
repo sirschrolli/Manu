@@ -9,6 +9,12 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **1.0 Beta 17.2 – Der Weg zum Gezeitenschrein.** In den Gebeinen eines Seedrachen liegt die Seekarte zum **Gezeitenschrein**, unter
+> dessen Altar das **Herz des Meeres** wartet. Nur gab es an den Stränden fast keinen Schrein, und vier von fünf Truhen blieben ohne
+> Karte. Jetzt führt die Karte ans Ziel (nachgezählt: 11 von 11). **Karten und die Befehle zum Suchen** finden Bauwerke bis zu
+> vierzigmal schneller: Wo die Suche nach einem Fallentempel das Spiel 22 Sekunden anhielt, dauert sie jetzt eine halbe. In keiner Truhe
+> liegt mehr der abgeschaffte Kompass von Minecraft, sondern der Wegkompass. Alle **1347 Spieltests** bestanden.
+>
 > **1.0 Beta 17.1 – Truhen und Burgen.** Liegen die Baustoffe für eine Baustelle in einer Truhe, die zu weit vom Banner steht und darum
 > nicht zum Lager gehört, sagt der Baumeister jetzt, in welcher. In den Burgen der Reiche ist die Kaserne wieder begehbar, die
 > Vorratstruhe im Bergfried lässt sich öffnen, und die Leiter hält bis ganz nach oben. Raubritterburg, Karawanserei und Hexenbaum sind
@@ -6474,9 +6480,9 @@ Funde und Münzen – aber karg (siehe unten).
 | **Wasserstollen der Alten** | Mine | tief unter der Erde | gewölbte Kanäle mit Wasserrinnen, Säulenzisternen, Treppen; manchmal führt ein Brunnenhaus an der Oberfläche hinab |
 | **Gezeitenschrein** | vergrabener Schatz | Strände und Korallenküste | ein Schrein mit Säulen und einem Dreizack aus Prismarin, unter dem Altar das **Herz des Meeres** |
 | **Gebeine eines Seedrachen** | Schiffswrack | im Meer und an Stränden | ein riesiges Drachenskelett, im Brustkorb die verschluckte Fracht (Karten, Ladung, Schatz) |
-| **Karawanserei** | Wüstentempel | Wüste | eine verfallene Herberge mit Arkadenhof und Brunnen; darunter der Schatzkeller – mit Falle |
+| **Karawanserei** | Wüstentempel | Wüste und Savanne | eine verfallene Herberge mit Arkadenhof und Brunnen; darunter der Schatzkeller – mit Falle |
 | **Schlangentempel** | Dschungeltempel | Dschungel | ein steinerner Schlangenkopf auf einer Lichtung, eine Pfeilfalle im Schlund, darunter (seit 1.10) die **Schlangengrube**: Empore, Säulen mit steinernen Schlangen, Wassergraben um eine Insel mit dem **Schlangenaltar** – dort schläft **Quetzara** |
-| **Hexenbaum** | Sumpfhütte | Sumpf und Nebelmoor | ein hohler, abgestorbener Riesenbaum, unten die Höhle der Hexe, oben eine Plattform in der Krone |
+| **Hexenbaum** | Sumpfhütte | Sumpf, Mangrovensumpf, Nebelmoor und dunkler Wald | ein hohler, abgestorbener Riesenbaum, unten die Höhle der Hexe, oben eine Plattform in der Krone |
 | **Frostgrotte** | Iglu | verschneite Ebenen, Taiga und Hänge | die Felsgrotte eines Einsiedlers mit Holzvorbau, unter dem Teppich eine Luke zum Keller |
 | **Räuberlager** | Plünderer-Außenposten | Ebenen, Savanne, Taiga, Wüste … | eine Palisade mit Wachturm und Zelten, ein Gefangener im Käfig, Wegelagerer mit Armbrüsten |
 | **Köhlerei** | verlassenes Lager | Wälder und Taiga | ein rauchender Meiler auf einer Lichtung, Holzstapel, Unterstand, ein vergrabenes Versteck |
@@ -6486,7 +6492,7 @@ Funde und Münzen – aber karg (siehe unten).
 | **Verschüttetes Kloster** | Pfadruinen | Taiga, Urwald, Dschungel | nur der Glockenturm schaut aus dem Waldboden; unten Kreuzgang, Skriptorium, Kapelle – und Funde im Kies für den Pinsel |
 | **Stille Kathedrale** | antike Stadt | tief im Reich des Sculk | eine Kathedrale aus Tiefenschiefer in einer riesigen Höhle: Türme, Fensterrose, Strebebögen, eine Kupferorgel, an der **Sordin, der Kantor der Stille**, spielt (seit 1.7) – und Kreischer, die den Wärter rufen |
 | **Arena der Prüfungen** | Prüfungskammern | tief unter der Erde | ein Kolosseum aus Sandstein in einer Höhle; sechs Käfige mit **Prüfungsspawnern**, der Spawner der Böen in der Mitte, **Tresore** (einer unheilvoll) auf der Ehrentribüne; auf dem Podest das **Arenasiegel** – sind alle Käfige bezwungen, steigt **Ventor, der Gladiator der Winde**, aus dem Spawner der Böen (seit 1.9) |
-| **Raubritterburg** | Waldanwesen | dunkler Wald, Blasser Garten | eine Burg auf einem Hügel mit Graben und Brücke, Ringmauer, Rundtürme, Bergfried mit Verlies (gefangene Hellegeister), Palas – und die Leute des Raubritters (Diener, **Hexer**, Armbrustschützen); vor dem Bergfried das Rabenbanner, unter dem **Kuno von Rabenfels, der Raubritter**, zu Ross Hof hält (seit 1.8); im Palas links vom Kamin ein Fackelhalter, der eine Tür zu einem Versteck öffnet (seit 3.2.3) |
+| **Raubritterburg** | Waldanwesen | Wälder und Taiga | eine Burg auf einem Hügel mit Graben und Brücke, Ringmauer, Rundtürme, Bergfried mit Verlies (gefangene Hellegeister), Palas – und die Leute des Raubritters (Diener, **Hexer**, Armbrustschützen); vor dem Bergfried das Rabenbanner, unter dem **Kuno von Rabenfels, der Raubritter**, zu Ross Hof hält (seit 1.8); im Palas links vom Kamin ein Fackelhalter, der eine Tür zu einem Versteck öffnet (seit 3.2.3) |
 
 - Enderaugen finden den Sternensturz; Schatzkarten, Ozean-Entdeckerkarten, Waldkarten, Prüfungskarten und die
   übrigen Karten der Kartografen zeigen auf die neuen Bauwerke.
@@ -7107,7 +7113,7 @@ Farben, Partikel und Geräusche hat.
 
 **Nester finden**
 
-- Der **Drachenkompass** (Wegkompass oder ein alter Kompass, Draconium, 2 Edelsteine, Aetherit) zeigt zum nächsten Nest; Schleichen +
+- Der **Drachenkompass** (Wegkompass, Draconium, 2 Edelsteine, Aetherit) zeigt zum nächsten Nest; Schleichen +
   Rechtsklick wählt das nächste.
 - Die **Chronik** kennt Gerüchte über jedes Nest („weit im eisigen Norden …“), nach der Entdeckung die genaue
   Entfernung.

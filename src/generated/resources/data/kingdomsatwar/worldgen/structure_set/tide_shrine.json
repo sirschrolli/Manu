@@ -5,7 +5,7 @@
       "chunk_count": 10,
       "other_set": "kingdomsatwar:realm_castles"
     },
-    "frequency": 0.003,
+    "frequency": 0.05,
     "frequency_reduction_method": "legacy_type_2",
     "locate_offset": [
       9,

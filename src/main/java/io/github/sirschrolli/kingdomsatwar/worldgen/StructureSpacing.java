@@ -279,6 +279,11 @@ public final class StructureSpacing {
         if (known != null) {
             return known;
         }
+        // Arten ohne Raster würfeln in jedem Chunk: Findet das Bauwerk hier ohnehin keinen Platz, muss niemand die Nachbarn fragen
+        if (kind.grid == null && !this.stands(state, kind, x, z)) {
+            kind.verdicts.put(key, false);
+            return false;
+        }
         boolean free = true;
         for (int j = 0; j < i && free; j++) {
             Kind other = this.kinds.get(j);
@@ -449,8 +454,11 @@ public final class StructureSpacing {
         return sites;
     }
 
-    /** Wie oft eine Art mit Raster wirklich vorkommt: ihr Raster (Chunks), Felder gezählt, davon mit passendem Grund, davon auch ohne Nachbarn. */
-    public record Census(String id, int spacing, int fields, int ground, int free) {
+    /**
+     * Wie oft eine Art mit Raster wirklich vorkommt: ihr Raster (Chunks), Felder gezählt, davon mit passendem Grund, davon auch ohne Nachbarn;
+     * {@code print} ist der Abdruck aller Plätze – ändert er sich nicht, erzeugt eine neue Fassung dieselbe Welt.
+     */
+    public record Census(String id, int spacing, int fields, int ground, int free, long print) {
         /** So weit (Blöcke) ist es im Mittel bis zum nächsten – oder −1, wenn es keins gab. */
         public int distance() {
             return this.free == 0 ? -1 : (int) (0.5 * this.spacing * 16 / Math.sqrt((double) this.free / this.fields));
@@ -468,18 +476,59 @@ public final class StructureSpacing {
             int spacing = kind.grid.spacing();
             int ground = 0;
             int free = 0;
+            long print = 0L;
             for (int gx = -fields; gx <= fields; gx++) {
                 for (int gz = -fields; gz <= fields; gz++) {
                     ChunkPos spot = kind.grid.getPotentialStructureChunk(state.getLevelSeed(), gx * spacing, gz * spacing);
                     if (world.stands(state, kind, spot.x(), spot.z())) {
+                        boolean stays = kind.placement.isStructureChunk(state, spot.x(), spot.z());
                         ground++;
-                        free += kind.placement.isStructureChunk(state, spot.x(), spot.z()) ? 1 : 0;
+                        free += stays ? 1 : 0;
+                        print = print * 31L + lot(state.getLevelSeed(), spot.x(), spot.z()) + (stays ? 1L : 0L);
                     }
                 }
             }
-            list.add(new Census(kind.id, spacing, (2 * fields + 1) * (2 * fields + 1), ground, free));
+            list.add(new Census(kind.id, spacing, (2 * fields + 1) * (2 * fields + 1), ground, free, print));
         }
         return list;
+    }
+
+    /** Die Startchunks einer Art mit Raster, die auf {@code (2 · fields + 1)²} Feldern um den Ursprung wirklich entsteht. */
+    public static List<ChunkPos> spots(ChunkGeneratorStructureState state, String id, int fields) {
+        StructureSpacing world = of(state);
+        List<ChunkPos> spots = new ArrayList<>();
+        for (Kind kind : world.kinds) {
+            if (!kind.id.equals(id) || kind.grid == null) {
+                continue;
+            }
+            for (int gx = -fields; gx <= fields; gx++) {
+                for (int gz = -fields; gz <= fields; gz++) {
+                    ChunkPos spot = kind.grid.getPotentialStructureChunk(state.getLevelSeed(), gx * kind.grid.spacing(), gz * kind.grid.spacing());
+                    if (world.stands(state, kind, spot.x(), spot.z()) && kind.placement.isStructureChunk(state, spot.x(), spot.z())) {
+                        spots.add(spot);
+                    }
+                }
+            }
+        }
+        return spots;
+    }
+
+    /** Auf welchem Anteil der Chunks ringsum hätte diese Art Platz (jeder {@code step}-te Chunk gefragt)? */
+    public static double share(ChunkGeneratorStructureState state, String id, ChunkPos from, int rings, int step) {
+        StructureSpacing world = of(state);
+        int asked = 0;
+        int stands = 0;
+        for (Kind kind : world.kinds) {
+            if (kind.id.equals(id)) {
+                for (int x = -rings; x <= rings; x += step) {
+                    for (int z = -rings; z <= rings; z += step) {
+                        asked++;
+                        stands += world.stands(state, kind, from.x() + x, from.z() + z) ? 1 : 0;
+                    }
+                }
+            }
+        }
+        return asked == 0 ? 0.0 : (double) stands / asked;
     }
 
     /** Was die Platzsuche gekostet hat, die teuersten Arten zuerst: „Art: Plätze, Millisekunden je Platz“. */

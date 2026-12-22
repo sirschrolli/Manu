@@ -194,7 +194,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(rare(ModItems.GOLD_COIN.get(), 0.25f, 0.05f))
                 .withPool(chance(io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RUM.get(), 0.5f))
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.2f, 0.03f))
-                .withPool(ModChestLootProvider.pirateMap(this.output.lookup(net.minecraft.core.registries.Registries.STRUCTURE), 0.35f)));
+                .withPool(ModChestLootProvider.pirateMap(this.output.lookup(net.minecraft.core.registries.Registries.STRUCTURE), 0.23f)));
 
         // Eigene Hof- und Weidetiere: dieselbe Beute wie die Vanilla-Tiere (Wolle nach Farbe, Braten im Feuer …)
         this.add(ModEntities.CATTLE.get(), vanillaLoot(net.minecraft.world.entity.EntityTypes.COW));

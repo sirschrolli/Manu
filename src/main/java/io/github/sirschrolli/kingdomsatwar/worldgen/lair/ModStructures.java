@@ -464,6 +464,13 @@ public final class ModStructures {
     }
 
     /**
+     * Der Anteil der Chunks, in denen ein Gezeitenschrein entstünde, wenn dort ebener Strand liegt. Bis 1.0 Beta 17.1 waren es 0,3 Prozent –
+     * auf nicht einmal jeder fünften Seekarte aus den Gebeinen eines Seedrachen gab es dann ein Ziel (50 Chunks ringsum), die übrigen Truhen
+     * blieben ohne Karte.
+     */
+    private static final float TIDE_SHRINE_CHANCE = 0.05f;
+
+    /**
      * Die Verteilung der eigenen Bauwerke der Oberwelt – eher seltener als die der Bauwerke, deren Rolle sie übernehmen,
      * damit jedes ein Fund bleibt: der Sternensturz in Ringen um den Weltursprung (wie die Festungen, Enderaugen finden ihn
      * so), Wasserstollen und Gezeitenschreine selten in vielen Chunks, sonst Felder von 28 bis 56 Chunks mit weitem
@@ -486,7 +493,7 @@ public final class ModStructures {
                 case TIDE_SHRINE -> new net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement(
                         new net.minecraft.core.Vec3i(9, 0, 9),
                         net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement.FrequencyReductionMethod.LEGACY_TYPE_2,
-                        0.003f, 50_918_377, castles, 1, 0,
+                        TIDE_SHRINE_CHANCE, 50_918_377, castles, 1, 0,
                         net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR);
                 case SEA_DRAGON -> spread(32, 8, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 165_745_311, castles);
                 case CARAVANSERAI -> spread(40, 12, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 14_357_631, castles);

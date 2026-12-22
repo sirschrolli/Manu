@@ -30,16 +30,19 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 final class TideShrine {
     private static final int[][] PILLARS = {{4, 0}, {3, 3}, {0, 4}, {-3, 3}, {-4, 0}, {-3, -3}, {0, -4}, {3, -3}};
 
+    /** Wo im Chunk die Mitte liegt (dorthin zeigt auch das rote Kreuz der Seekarte). */
+    static final int CENTER = 9;
+
     private TideShrine() {}
 
     static Optional<Structure.GenerationStub> plan(Structure.GenerationContext context, SiteTerrain terrain, long seed) {
         ChunkPos chunk = context.chunkPos();
-        int x = chunk.getBlockX(9);
-        int z = chunk.getBlockZ(9);
+        int x = chunk.getBlockX(CENTER);
+        int z = chunk.getBlockZ(CENTER);
         int ground = terrain.ground(x, z);
         int[] span = terrain.span(x, z, 4, 4);
         // nur auf trockenem, ebenem Strand knapp über dem Meer
-        if (terrain.water(x, z) || ground < terrain.seaLevel() - 1 || ground > terrain.seaLevel() + 5 || span[1] - span[0] > 2) {
+        if (terrain.water(x, z) || ground < terrain.seaLevel() - 1 || ground > terrain.seaLevel() + 5 || span[1] - span[0] > 3) {
             return Optional.empty();
         }
         BlockPos center = new BlockPos(x, ground, z);
