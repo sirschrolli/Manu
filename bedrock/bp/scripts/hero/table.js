@@ -5,6 +5,7 @@ import { ask } from "../core/bus.js";
 import { heal, nearestPlayer } from "../core/combat.js";
 import { hand } from "../core/coins.js";
 import { HARMFUL } from "../core/effects.js";
+import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
@@ -63,12 +64,16 @@ world.afterEvents.itemCompleteUse.subscribe(guard("Essen und Trinken", ({ source
 // ------------------------------------------------------------------------------------------------ Belesenheit, Weisheit der Alten
 /** Spieler -> Erfahrung beim letzten Hinsehen */
 const seen = new Map();
-every(5, () => {
-  for (const player of world.getAllPlayers()) {
+every(10, () => {
+  for (const player of everyone()) {
+    const share = PER.ORB_BONUS_SHARE * rank(player, "orb_bonus") + (has(player, "ancient_wisdom") ? 1 : 0);
+    if (share <= 0) {
+      seen.delete(player.id);
+      continue;
+    }
     const total = player.getTotalXp(), before = seen.get(player.id) ?? total;
     seen.set(player.id, total);
-    const share = PER.ORB_BONUS_SHARE * rank(player, "orb_bonus") + (has(player, "ancient_wisdom") ? 1 : 0);
-    if (total <= before || share <= 0) continue;
+    if (total <= before) continue;
     const more = Math.floor((total - before) * share + Math.random());
     if (more > 0) player.addExperience(more);
     seen.set(player.id, player.getTotalXp());

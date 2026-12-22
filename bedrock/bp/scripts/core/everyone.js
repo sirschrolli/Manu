@@ -2,15 +2,14 @@
 // Die Liste gehört allen: nicht verändern (sortieren nur eine Kopie).
 import { system, world } from "@minecraft/server";
 
-let asked = -1;
-let players = [];
+let players;
+// Auch „welcher Tick ist es?“ ist eine Frage ans Spiel (gemessen: zusammen so teuer wie alles andere hier) – darum vergisst die Liste sich selbst
+const forget = () => void (players = undefined);
+system.runInterval(forget, 1);
+for (const event of ["playerJoin", "playerSpawn", "playerLeave"]) world.afterEvents[event].subscribe(forget);
 
 export function everyone() {
-  const now = system.currentTick;
-  if (now !== asked) {
-    asked = now;
-    players = world.getAllPlayers();
-  }
+  players ??= world.getAllPlayers();
   return players;
 }
 /** Dieselben in einer Welt („minecraft:overworld“, „kingdomsatwar:the_void“ …). */

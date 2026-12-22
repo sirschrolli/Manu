@@ -5,6 +5,7 @@ import { ask } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { alive, heal, health, hurt } from "../core/combat.js";
 import { apply, clear, HARMFUL } from "../core/effects.js";
+import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
@@ -180,7 +181,7 @@ export function land(player) {
   sound(dimension, "item.mace.smash_ground_heavy", at, { volume: 1.4, pitch: 0.8 });
 }
 every(2, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (lasts(player, "skyfall") && !lasts(player, "leaping") && (player.isOnGround || player.isInWater)) guard("Himmelssturz", land)(player);
     if (lasts(player, "last_stand") && system.currentTick % 4 < 2) dust(player.dimension, body(player, 0.55), ABILITIES.last_stand.color, 3, { x: 0.35, y: 0.6, z: 0.35 }, 1);
   }

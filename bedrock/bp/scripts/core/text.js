@@ -32,7 +32,13 @@ const held = new Map();
 export function hold(player, ticks, what = "bar") {
   held.set(`${player.id}|${what}`, system.currentTick + ticks);
 }
-export const free = (player, what = "bar") => (held.get(`${player.id}|${what}`) ?? 0) <= system.currentTick;
+export function free(player, what = "bar") {
+  const key = `${player.id}|${what}`, until = held.get(key);
+  if (until === undefined) return true;
+  if (until > system.currentTick) return false;
+  held.delete(key);
+  return true;
+}
 
 export const actionbar = (player, ...parts) => void (free(player) && player.onScreenDisplay.setActionBar(join(...parts)));
 

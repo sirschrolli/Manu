@@ -5,6 +5,7 @@
 import { EnchantmentTypes, GameMode, world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import * as effects from "../core/effects.js";
+import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
 import { every, guard } from "../core/time.js";
@@ -142,8 +143,8 @@ world.afterEvents.playerBreakBlock.subscribe(guard("Erz", ({ player, brokenBlock
 /** Name eines Bioms: die der Mod wie in Java, die von Minecraft aus unseren Texten. */
 export const biomeName = id => t(`biome.${id.replace(":", ".")}`);
 
-every(40, () => {
-  for (const player of world.getAllPlayers()) {
+every(60, () => {
+  for (const player of everyone()) {
     if (player.getGameMode() === GameMode.Spectator) continue;
     let id;
     try {

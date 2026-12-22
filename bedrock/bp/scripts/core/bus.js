@@ -56,7 +56,8 @@
 //   kill_xp            entity                       Heldenerfahrung für dieses Wesen                            Held
 //   owner              entity                       Kennung des Spielers, dem es gehört (wo „gezähmt“ nicht reicht)  Heer, Siedlung, Begleiter
 //   weapon_damage      player, stack                Schaden eines Hiebs mit dieser Waffe, ohne Zuschläge            Magie, sonst der Held
-//   tool_speed         player, stack                Anteil, um den er mit diesem Werkzeug schneller abbaut      Held
+//   tool_speed         player, stack                Anteil, um den er mit diesem Werkzeug schneller abbaut (oft gefragt: `stack` erst ansehen, wenn
+//                                                   es darauf ankommt)                                          Held
 //   may_break          player, block                darf er hier abbauen (für Blöcke, die eine Kraft mitnimmt)?  Dungeons, Siedlung
 //   hero_xp_factor     player, reason               Faktor auf jede Heldenerfahrung (im Dungeon je Stufe mehr)  Dungeons
 //   no_hero_xp         player, reason               ja, wenn er gerade gar keine bekommt (Vampir)               Vampir

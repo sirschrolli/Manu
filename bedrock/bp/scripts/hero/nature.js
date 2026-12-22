@@ -1,6 +1,6 @@
 // Was dem Helden die Natur gibt, still und nebenbei: Wachstum (Druide), Selbstheilung, Wurzelkraft, Nachtauge, Kind des Meeres, Rudelführer.
-import { world } from "@minecraft/server";
 import { alive, heal, health } from "../core/combat.js";
+import { everyone } from "../core/everyone.js";
 import { isNight, underSky } from "../core/sky.js";
 import { setStats } from "../core/stats.js";
 import { every, guard } from "../core/time.js";
@@ -32,17 +32,25 @@ function sight(player) {
 }
 
 function second(player) {
-  const sea = has(player, "sea_child"), under = player.isInWater && wet(player.dimension.getBlock(player.getHeadLocation()));
+  const sea = has(player, "sea_child"), under = sea && player.isInWater && wet(player.dimension.getBlock(player.getHeadLocation()));
   if (has(player, "starsight") && (isNight(player) || player.location.y < SEA_LEVEL && !underSky(player)) || sea && under) sight(player);
   if (sea && player.isInWater) player.addEffect("water_breathing", 300, { showParticles: false });
   setStats(player, "meer", sea && player.isInWater ? { swim: 0.8 } : undefined);
 }
 
+/** Wer davon nichts hat, wird gar nicht erst angesehen. */
+const GIFTS = ["sea_child", "starsight", "mending_flesh", "root_power", "growth", "pack_leader"];
+const wasNatural = new Set();
 let turn = 0;
 every(20, () => {
   turn++;
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
+    if (!GIFTS.some(name => has(player, name))) {
+      if (wasNatural.delete(player.id)) setStats(player, "meer");
+      continue;
+    }
     if (!alive(player)) continue;
+    wasNatural.add(player.id);
     guard("Natur", second)(player);
     const mending = turn % 5 === 0 ? rank(player, "mending_flesh") : 0;
     if (mending && hurtNow(player)) heal(player, PER.MENDING_HEAL * mending);

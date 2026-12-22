@@ -1,7 +1,9 @@
 // Der Name über dem Kopf: „[47] Dev“, die Zahl golden. Andere Themen hängen Titel an (Weltenretter, Gottestöter):
 //   nameTitle(player, "geschichte", t("title.kingdomsatwar.saviour"))      und wieder weg: nameTitle(player, "geschichte")
 // Das Namensschild kennt nur festen Text, darum bekommt es Titel schon übersetzt (deutsch, wie der Auftraggeber spielt, wenn nichts anderes geht).
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
+import { every } from "../core/time.js";
 import { levelOf } from "./state.js";
 
 const titles = new Map();
@@ -24,4 +26,4 @@ export function publish(player) {
 
 world.afterEvents.playerLeave.subscribe(event => titles.delete(event.playerId));
 // Jemand anderes (ein Befehl, ein Umhang, der den Namen verbirgt) kann das Schild ändern: ab und zu nachsehen
-system.runInterval(() => world.getAllPlayers().forEach(player => player.nameTag && publish(player)), 200);
+every(200, () => everyone().forEach(player => player.nameTag && publish(player)), "Namensschild");

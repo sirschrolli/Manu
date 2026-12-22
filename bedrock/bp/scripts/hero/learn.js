@@ -3,6 +3,7 @@
 import { world } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
 import { pay } from "../core/coins.js";
+import { everyone } from "../core/everyone.js";
 import { join, t, tell } from "../core/text.js";
 import { ABILITIES, BRANCHES, NODES } from "../data/hero.js";
 import { burst, cloud, dust, body, ripple, sound, sparks, spiral } from "./light.js";
@@ -16,7 +17,7 @@ import { branchFull, CROWNS, isCrown, isJewel, LEGEND, NAMES, points, resetCost,
 const GOLD = 0xF2C14E;
 const branchName = id => t(`hero.kingdomsatwar.branch.${id}`);
 const skillName = id => t(`hero.kingdomsatwar.skill.${id}`);
-const others = (player, ...parts) => world.getAllPlayers().filter(p => p.id !== player.id).forEach(p => tell(p, ...parts));
+const others = (player, ...parts) => everyone().filter(p => p.id !== player.id).forEach(p => tell(p, ...parts));
 
 /** Licht um den Helden: ein doppelter Ring in der Farbe und in Gold, eine Spirale, Totem-Funken – für eine Krone ein Feuerwerk über dem Kopf. */
 function shine(player, tint, fireworks) {

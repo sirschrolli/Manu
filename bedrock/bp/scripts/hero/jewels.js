@@ -3,6 +3,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { alive, health } from "../core/combat.js";
 import { apply, HARMFUL } from "../core/effects.js";
+import { everyone } from "../core/everyone.js";
 import { addMana } from "../core/mana.js";
 import { isNight } from "../core/sky.js";
 import { setStats } from "../core/stats.js";
@@ -396,13 +397,16 @@ function ride(player) {
 /** Das Reittier eines Helden mit dem Sturmritt fällt sanft. */
 export const softLanding = mount => !!mount.getComponent("minecraft:rideable")?.getRiders().some(rider => isPlayer(rider) && has(rider, "trample"));
 
-every(2, () => world.getAllPlayers().forEach(guard("Sturmritt", ride)), "Sturmritt");
+every(2, () => everyone().forEach(guard("Sturmritt", ride)), "Sturmritt");
+const circle = guard("Sternenkranz", wreath);
 every(4, () => {
-  for (const player of world.getAllPlayers()) {
-    if (!alive(player)) continue;
-    guard("Sternenkranz", wreath)(player);
-    if (left(player, "steady") > 0) ripple(player.dimension, player.location, 0xB8C4D0, 0.9, 0.35);
-    if (feverStacks(player) > 0 && system.currentTick % 8 < 4) dust(player.dimension, body(player, 0.4), 0xFF4A2A, 2, 0.3, 0.9);
+  for (const player of everyone()) {
+    const steady = left(player, "steady") > 0, feverish = feverStacks(player) > 0;
+    if (has(player, "star_wreath") && alive(player)) circle(player);
+    else if (wreaths.size) wreaths.delete(player.id);
+    if (!steady && !feverish || !alive(player)) continue;
+    if (steady) ripple(player.dimension, player.location, 0xB8C4D0, 0.9, 0.35);
+    if (feverish && system.currentTick % 8 < 4) dust(player.dimension, body(player, 0.4), 0xFF4A2A, 2, 0.3, 0.9);
   }
 }, "Kleinode");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => [fevers, hits, wreaths, mounts].forEach(map => map.delete(playerId)));

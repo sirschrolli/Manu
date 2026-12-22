@@ -12,6 +12,7 @@
 //   Glück         luck (Truhen, Beute; nachts mehr)      xp  Heldenerfahrung
 import { world } from "@minecraft/server";
 import { answer, on } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { onJoin, setStats } from "../core/stats.js";
 import { isNight } from "../core/sky.js";
 import { every } from "../core/time.js";
@@ -102,6 +103,8 @@ export function sheetOf(data) {
 
 /** Spieler -> Lage -> Zuschlag (nur, was er gelernt hat) */
 const situations = new Map();
+/** Spieler -> { pick, axe }: so viel schneller mit der Spitzhacke und der Axt */
+const tools = new Map();
 export const situationsOf = player => situations.get(player.id) ?? {};
 
 /** Rechnet alles neu: nach jedem Punkt, nach dem Zurücksetzen, beim Betreten der Welt. */
@@ -114,24 +117,26 @@ export function refresh(player) {
     if (points) own[name] = points * SITUATIONS[name].per;
   }
   situations.set(player.id, own);
+  tools.set(player.id, { pick: talentValue(data, "mining") / 100, axe: talentValue(data, "woodcutting") / 100 });
 }
 onJoin(refresh);
 on("talent_learned", ({ player }) => refresh(player));
-world.afterEvents.playerLeave.subscribe(event => situations.delete(event.playerId));
+world.afterEvents.playerLeave.subscribe(event => [situations, tools].forEach(map => map.delete(event.playerId)));
 
 // Sternenglück: nur, solange es Nacht ist
-every(40, () => {
-  for (const player of world.getAllPlayers()) {
+every(100, () => {
+  for (const player of everyone()) {
     const points = hero(player).skills.star_luck ?? 0;
     setStats(player, "sterne", points && isNight(player) ? { luck: PER.STAR_LUCK_LUCK * points } : undefined);
   }
 }, "Sternenglück");
 
 // ------------------------------------------------------------------------------------------------ Werkzeug und Waffe
-answer("tool_speed", ({ player, stack }) => {
-  if (stack?.hasTag("minecraft:is_pickaxe")) return talentValue(hero(player), "mining") / 100;
-  if (stack?.hasTag("minecraft:is_axe")) return talentValue(hero(player), "woodcutting") / 100;
-  return undefined;
+answer("tool_speed", asked => {
+  const own = tools.get(asked.player.id);
+  if (!own?.pick && !own?.axe) return undefined;
+  const { stack } = asked;
+  return stack?.hasTag("minecraft:is_pickaxe") ? own.pick : stack?.hasTag("minecraft:is_axe") ? own.axe : undefined;
 });
 
 /** Schaden eines Hiebs mit dieser Waffe samt Schärfe – die Zuschläge des Helden kommen beim Treffen dazu (core/stats.js). */

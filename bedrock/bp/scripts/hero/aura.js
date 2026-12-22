@@ -1,7 +1,8 @@
 // Die Aura der Kronen: ein kreisender Ring aus Licht zu den Füßen, je Krone in der Farbe ihres Asts, bei einem vollen Ast golden durchsetzt; dazu
 // steigen Funken in denselben Farben am Helden auf. Abschaltbar in seinen Einstellungen.
-import { GameMode, system, world } from "@minecraft/server";
+import { GameMode, system } from "@minecraft/server";
 import { alive } from "../core/combat.js";
+import { everyone } from "../core/everyone.js";
 import { every, guard } from "../core/time.js";
 import { BRANCHES, NODES } from "../data/hero.js";
 import { cloud, dot } from "./light.js";
@@ -13,9 +14,9 @@ const GOLD = 0xF2C14E;
 const OUTER = Object.keys(BRANCHES).filter(name => !name.startsWith("trunk"));
 
 function glow(player) {
-  if (!alive(player) || !setting(player, "aura") || player.getGameMode() === GameMode.Spectator || player.getEffect("invisibility")) return;
-  const colors = CROWNS.filter(name => has(player, name)).map(name => BRANCHES[NODES[name].b].color);
-  if (!colors.length) return;
+  const crowns = CROWNS.filter(name => has(player, name));
+  if (!crowns.length || !setting(player, "aura") || !alive(player) || player.getGameMode() === GameMode.Spectator || player.getEffect("invisibility")) return;
+  const colors = crowns.map(name => BRANCHES[NODES[name].b].color);
   const { dimension, location: at } = player, time = system.currentTick;
   for (let k = 0; k < 3; k++) {
     const a = time * 0.12 + (k * Math.PI * 2) / 3;
@@ -28,4 +29,4 @@ function glow(player) {
     dot(dimension, { x: at.x - Math.cos(a) * 0.8, y: at.y + 0.1, z: at.z - Math.sin(a) * 0.8 }, GOLD, 0.09);
   }
 }
-every(4, () => world.getAllPlayers().forEach(guard("Aura", glow)), "Aura");
+every(4, () => everyone().forEach(guard("Aura", glow)), "Aura");

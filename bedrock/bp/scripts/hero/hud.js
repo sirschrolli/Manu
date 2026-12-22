@@ -8,9 +8,10 @@ import { HudElement, HudVisibility, system, world } from "@minecraft/server";
 import { armorOf } from "../core/attributes.js";
 import { on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
-import { mana, maxMana } from "../core/mana.js";
+import { everyone } from "../core/everyone.js";
+import { manaSeen } from "../core/mana.js";
 import { mark, refresh } from "../core/screen.js";
-import { stat } from "../core/stats.js";
+import { onStats, stat } from "../core/stats.js";
 import { actionbar, join, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { NODES } from "../data/hero.js";
@@ -29,11 +30,11 @@ const NEAR = 3;
 const step = share => String(Math.round(Math.max(0, Math.min(1, share)) * STEPS)).padStart(2, "0");
 const two = n => String(n).padStart(2, "0");
 
-/** Spieler -> { gained, until, lines: Map(quelle -> { content, order }), hidden } */
+/** Spieler -> { gained, until, lines: Map(quelle -> { content, order }), hidden, stale: neu zeichnen, wanted: Manaleiste zu sehen, compact: Herzen in Schichten } */
 const views = new Map();
 const view = player => {
   let found = views.get(player.id);
-  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), hidden: "" }));
+  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), hidden: "", stale: true, wanted: false, compact: false }));
   return found;
 };
 
@@ -42,12 +43,16 @@ export function gain(player, amount) {
   const own = view(player), now = system.currentTick;
   own.gained = (now < own.until ? own.gained : 0) + amount;
   own.until = now + FRESH;
+  own.stale = true;
 }
 
 export function hudLine(player, source, content, order = 100) {
-  const own = view(player);
-  if (content === undefined || content === null || content === "") own.lines.delete(source);
-  else own.lines.set(source, { content: Array.isArray(content) ? join(...content) : content, order });
+  const { lines } = view(player), none = content === undefined || content === null || content === "";
+  const next = none ? undefined : { content: Array.isArray(content) ? join(...content) : content, order };
+  if (JSON.stringify(lines.get(source)) === JSON.stringify(next)) return;            // manche melden sich jeden Takt
+  if (next) lines.set(source, next);
+  else lines.delete(source);
+  view(player).stale = true;
 }
 on("hud_line", ({ player, source, content, order }) => hudLine(player, source, content, order));
 
@@ -74,7 +79,7 @@ const HEARTS = ["§c", "§6", "§d", "§u", "§9", "§b", "§a", "§f"], PLATES 
 
 function hearts(player, own) {
   const { now, max, armor } = body(player);
-  const compact = setting(player, "hearts") && (max > 40 || armor > 20);
+  const compact = (own.compact = setting(player, "hearts") && (max > 40 || armor > 20));
   const hide = compact ? "ja" : "nein";
   if (own.hidden !== hide) {
     player.onScreenDisplay.setHudVisibility(compact ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
@@ -104,12 +109,26 @@ function hint(player, data, level, own) {
   return ["§7", t("hud.kingdomsatwar.hero.to_next", number(total(level + 1) - data.xp))];
 }
 
-function draw(player) {
-  const data = hero(player), own = view(player), mode = setting(player, "hud");
+/** Mana und Fähigkeit: ändern sich schnell, darum jeden Takt – aber nur, wenn ihre Leiste zu sehen ist. */
+function power(player, own, ability) {
+  const { now, max } = manaSeen(player), whole = Math.floor(now), top = Math.round(max);
+  if (!own.wanted) return whole < top;
+  mark(player, "kaw:hudM", step(top ? whole / top : 0));
+  mark(player, "kaw:hudN", `§b${whole}§7/${top}`);
+  mark(player, "kaw:hudA", ability ? `${ability.id}${ability.left > 0 ? "_rest" : ""}` : "none");
+  mark(player, "kaw:hudR", ability?.left > 0 ? `§e${Math.ceil(ability.left / 20)}` : "");
+  return whole < top;
+}
+
+/** Alles, was sich nur ab und zu ändert: einmal je Sekunde, und sofort, wenn etwas geschah (`stale`). */
+function draw(player, own) {
+  const data = hero(player), mode = setting(player, "hud");
+  own.stale = false;
   mark(player, "kaw:hudS", mode === "bar" ? "1" : "0");
   hearts(player, own);
   const lines = [...own.lines.values()].sort((a, b) => a.order - b.order).flatMap(({ content }, i) => (i ? ["\n§r", content] : ["§r", content]));
   mark(player, "kaw:hudT", lines);
+  own.wanted = false;
   if (mode !== "bar") {
     mark(player, "kaw:hudW", "0");
     return;
@@ -119,26 +138,34 @@ function draw(player) {
   mark(player, "kaw:hudX", step(progress(data.xp)));
   mark(player, "kaw:hudP", hint(player, data, level, own));
   mark(player, "kaw:hudD", data.deaths ? `§7${G.skull} ${data.deaths}` : "");
-  const ability = abilityView(player), now = Math.floor(mana(player)), max = Math.round(maxMana(player));
-  const wanted = !!ability || now < max || MANA_NODES.some(name => rank(player, name) > 0);
-  mark(player, "kaw:hudW", wanted ? "1" : "0");
-  if (!wanted) return;
-  mark(player, "kaw:hudM", step(max ? now / max : 0));
-  mark(player, "kaw:hudN", `§b${now}§7/${max}`);
-  mark(player, "kaw:hudA", ability ? `${ability.id}${ability.left > 0 ? "_rest" : ""}` : "none");
-  mark(player, "kaw:hudR", ability?.left > 0 ? `§e${Math.ceil(ability.left / 20)}` : "");
+  const ability = abilityView(player);
+  own.wanted = !!ability || power(player, own, ability) || MANA_NODES.some(name => rank(player, name) > 0);
+  mark(player, "kaw:hudW", own.wanted ? "1" : "0");
+  if (own.wanted) power(player, own, ability);
 }
 
+const paint = guard("Heldenleiste", (player, all) => {
+  const own = view(player);
+  if (own.stale || all) return void (alive(player) && draw(player, own));
+  if (own.compact) hearts(player, own);
+  if (own.wanted) power(player, own, abilityView(player));
+  else if (setting(player, "hud") === "bar" && power(player, own)) draw(player, own);          // er hat gerade Mana ausgegeben: Leiste zeigen
+});
+let beat = 0;
 every(5, () => {
-  for (const player of world.getAllPlayers()) if (alive(player)) guard("Heldenleiste", draw)(player);
+  beat++;
+  for (const player of everyone()) paint(player, beat % 4 === 0);
 }, "Heldenleiste");
+const stale = ({ player }) => player && void (view(player).stale = true);
+for (const name of ["talent_learned", "level_up", "level_down"]) on(name, stale);
+onStats(player => stale({ player }));
 
 // Ersatz für alle, die lieber eine Textzeile haben (oder deren Bildschirm andere Pakete umgebaut haben)
 every(40, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (setting(player, "hud") !== "line" || !alive(player)) continue;
-    const data = hero(player), level = levelFor(data.xp), max = maxMana(player), ability = abilityView(player);
-    actionbar(player, `${G.badge}§e${level} `, glyphBar(progress(data.xp), 8), mana(player) < max - 0.5 ? ` ${G.mana}§b${Math.floor(mana(player))}` : "",
+    const data = hero(player), level = levelFor(data.xp), { now, max } = manaSeen(player), ability = abilityView(player);
+    actionbar(player, `${G.badge}§e${level} `, glyphBar(progress(data.xp), 8), now < max - 0.5 ? ` ${G.mana}§b${Math.floor(now)}` : "",
       ability ? ["", " §f", t(`hero.kingdomsatwar.ability.${ability.id}`), ability.left > 0 ? ` §e${Math.ceil(ability.left / 20)}` : ""].reduce((a, b) => join(a, b)) : "",
       data.deaths ? ` §7${G.skull}${data.deaths}` : "");
   }
@@ -147,7 +174,7 @@ every(40, () => {
 world.afterEvents.playerLeave.subscribe(event => views.delete(event.playerId));
 world.afterEvents.playerDimensionChange.subscribe(guard("Heldenleiste", ({ player }) => refresh(player)));
 world.afterEvents.playerSpawn.subscribe(guard("Heldenleiste", ({ player }) => {
-  view(player).hidden = "";
+  Object.assign(view(player), { hidden: "", stale: true });
 }));
 /** Namen der Knoten, für andere Dateien dieses Themas. */
 export const nodeName = name => t(NODES[name].t && !NODES[name].tier ? `hero.kingdomsatwar.talent.${NODES[name].t}` : `hero.kingdomsatwar.skill.${name}`);

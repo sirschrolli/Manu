@@ -17,6 +17,7 @@ import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, s
 import { ask } from "./bus.js";
 import { alive, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
+import { everyone } from "./everyone.js";
 import { belongs } from "./owner.js";
 import { several } from "./several.js";
 import { setStats, stat } from "./stats.js";
@@ -154,23 +155,31 @@ const wet = block => !!block && (block.typeId === "minecraft:water" || block.typ
 const quiet = { showParticles: false };
 const LONG = 20 * 60 * 60 * 10;
 
-function mining(player, own) {
-  const hand = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-  const speed = toolSpeed(hand), base = stat(player, "mining") - (own.around?.mining ?? 0);
+/** Was er in der Hand hält – erst nachgesehen, wenn es jemand wissen will. */
+const holding = player => ({
+  player,
+  get stack() {
+    const stack = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+    Object.defineProperty(this, "stack", { value: stack });
+    return stack;
+  },
+});
+
+/** `more`: was andere Themen (Talente) mit diesem Werkzeug schneller machen. */
+function mining(player, own, hand, more) {
+  const efficiency = stat(player, "efficiency");
+  const speed = efficiency > 0 ? toolSpeed(hand.stack) : 0, base = stat(player, "mining") - (own.around?.mining ?? 0);
   let factor = 1;
-  if (speed && stat(player, "efficiency") > 0) factor *= 1 + stat(player, "efficiency") / speed;
+  if (speed) factor *= 1 + efficiency / speed;
   if (own.under && stat(player, "submerged") > 0) factor *= Math.min(1, 0.2 + stat(player, "submerged")) / 0.2;
-  // andere Themen (Talente) wissen, was gerade mit diesem Werkzeug schneller geht
-  const more = ask("tool_speed", { player, stack: hand }, 0);
   return factor === 1 && !more ? 0 : (1 + base + more) * factor - 1 - base;
 }
 
-function around(player, turn) {
+function around(player, turn, hand, more) {
   const own = state(player), { dimension } = player;
-  const water = player.isInWater;
-  own.under = water && wet(dimension.getBlock(player.getHeadLocation()));
   // Atem: Er reicht so viel länger, wie `oxygen` sagt; wer auftaucht, holt wieder Luft
   const air = 300 * stat(player, "oxygen");
+  own.under = (air > 0 || stat(player, "submerged") > 0) && player.isInWater && wet(dimension.getBlock(player.getHeadLocation()));
   if (own.under && air > 0) {
     own.breath += 5;
     if (own.breath < air) player.addEffect("water_breathing", Math.min(40, air - own.breath + 5), quiet);
@@ -184,16 +193,16 @@ function around(player, turn) {
     own.swims = swim > 0;
   }
   // was vom Werkzeug, vom Wasser und vom Boden abhängt
-  const values = {}, faster = mining(player, own);
+  const values = {}, faster = mining(player, own, hand, more);
   if (Math.abs(faster) > 0.01) values.mining = Math.round(faster * 100) / 100;
   if (stat(player, "surefoot") > 0) {
     const slow = SLOW[player.getBlockStandingOn()?.typeId] ?? SLOW[dimension.getBlock(player.location)?.typeId];
     if (slow) values.speed = Math.round(((slow + (1 - slow) * Math.min(1, stat(player, "surefoot"))) / slow - 1) * 100) / 100;
   }
-  own.around = values;
-  setStats(player, "umgebung", values);
+  if (own.around || Object.keys(values).length) setStats(player, "umgebung", values);
+  own.around = Object.keys(values).length ? values : undefined;
   // Feuer: brennt kürzer (solange er nicht mehr darin steht)
-  const less = stat(player, "burn"), fire = player.getComponent("minecraft:onfire")?.onFireTicksRemaining ?? 0;
+  const less = stat(player, "burn"), fire = less > 0 ? player.getComponent("minecraft:onfire")?.onFireTicksRemaining ?? 0 : 0;
   if (less > 0 && fire > own.fire + 5 && !FLAMES.has(dimension.getBlock(player.location)?.typeId)) {
     const seconds = Math.round((fire * Math.max(0, 1 - less)) / 20);
     player.extinguishFire(false);
@@ -212,10 +221,20 @@ function around(player, turn) {
   }
   own.sees = sees;
 }
+/** Nur wer einen dieser Werte hat oder eben noch hatte, wird nachgesehen – alle anderen kosten nichts. */
+const NEEDS = ["oxygen", "swim", "efficiency", "submerged", "surefoot", "burn", "night_vision"];
+function cares(player) {
+  const own = states.get(player.id);
+  return !!own && (own.around || own.breath || own.swims || own.sees) || NEEDS.some(name => stat(player, name) > 0);
+}
+const look = guard("Werte: Umgebung", around);
 let turn = 0;
 every(5, () => {
   turn++;
-  for (const player of world.getAllPlayers()) if (plays(player)) guard("Werte: Umgebung", around)(player, turn);
+  for (const player of everyone()) {
+    const hand = holding(player), more = ask("tool_speed", hand, 0);
+    if ((more || cares(player)) && plays(player)) look(player, turn, hand, more);
+  }
 }, "Werte: Umgebung");
 
 // ------------------------------------------------------------------------------------------------ Tritt: steigt von selbst auf ganze Blöcke
@@ -234,7 +253,7 @@ function climb(player) {
   if (!solid(at(0)) || solid(at(1)) || solid(at(2)) || solid(player.dimension.getBlock({ x, y: y + 2.1, z }))) return;
   player.applyImpulse({ x: dir.x * 0.1, y: 0.42, z: dir.z * 0.1 });
 }
-every(2, () => world.getAllPlayers().forEach(guard("Tritt", climb)), "Tritt");
+every(2, () => everyone().forEach(guard("Tritt", climb)), "Tritt");
 
 // ------------------------------------------------------------------------------------------------ Magnet und lange Hand
 /** Was jemand gerade selbst weggeworfen hat, bleibt erst einmal liegen: Gegenstand -> Tick */
@@ -254,7 +273,7 @@ function pull(player) {
     item.applyImpulse({ x: (way.x / far) * force - v.x * 0.5, y: (way.y / far) * force - v.y * 0.3 + 0.03, z: (way.z / far) * force - v.z * 0.5 });
   }
 }
-every(3, () => world.getAllPlayers().forEach(guard("Magnet", pull)), "Magnet");
+every(3, () => everyone().forEach(guard("Magnet", pull)), "Magnet");
 every(200, () => {
   for (const [id, until] of thrown) if (until < system.currentTick) thrown.delete(id);
 }, "Weggeworfen");

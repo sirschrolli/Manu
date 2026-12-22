@@ -18,6 +18,7 @@
 import { EntityDamageCause, world } from "@minecraft/server";
 import { afterDamage, onDamage } from "./damage.js";
 import { alive, heal } from "./combat.js";
+import { everyone } from "./everyone.js";
 import { every, guard, soon } from "./time.js";
 
 /** Spieler-Kennung -> { sources: Map(quelle -> werte), sum: {}, raw } */
@@ -90,9 +91,11 @@ function apply(player) {
 // Tempo: Das Spiel setzt den Wert bei jedem Losrennen und jedem Trank zurück, darum schauen wir viermal in der Sekunde nach.
 const BASE = 0.1;
 function pace(player) {
-  const bonus = stat(player, "speed") + (player.isSneaking ? stat(player, "sneak") : 0);
   const own = sheets.get(player.id);
-  if (!bonus && !own?.paced) return;
+  if (!own) return;
+  const { speed = 0, sneak = 0 } = own.sum;
+  const bonus = speed + (sneak && player.isSneaking ? sneak : 0);
+  if (!bonus && !own.paced) return;                                        // die meisten: nichts zu tun, keine Frage ans Spiel
   const movement = player.getComponent("minecraft:movement");
   let value = BASE * (player.isSprinting ? 1.3 : 1);
   const fast = player.getEffect("speed");
@@ -103,10 +106,10 @@ function pace(player) {
   if (Math.abs(movement.currentValue - value) > 0.0005) movement.setCurrentValue(value);
   own.paced = !!bonus;
 }
-every(5, () => world.getAllPlayers().forEach(guard("Tempo", pace)), "Tempo");
+every(5, () => everyone().forEach(guard("Tempo", pace)), "Tempo");
 every(40, () => {
-  for (const player of world.getAllPlayers()) {
-    if (!sheets.has(player.id) || !alive(player)) continue;
+  for (const player of everyone()) {
+    if (!sheets.get(player.id)?.sources.size || !alive(player)) continue;
     apply(player);                                                       // Milch oder der Tod nehmen Wirkungen fort
     const regen = stat(player, "regen");
     if (regen > 0) heal(player, regen / 30);
