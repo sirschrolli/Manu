@@ -252,8 +252,8 @@ def plan_timeline(narr: dict) -> dict:
 # =============================================================================================
 
 MUSIC_LUFS = -14.0      # die Musik für sich allein
-SPEECH_CAP = -22.0      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 bis -18 LUFS) …
-FREE_CAP = -9.5         # … und in den Sprechpausen, beim Lied und zum Schluss
+SPEECH_CAP = -24.5      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 LUFS): Sie bleibt im Hintergrund …
+FREE_CAP = -9.5         # … und in den Sprechpausen und zum Schluss
 
 
 def voice_aware_leveling(x: np.ndarray, plan: dict) -> np.ndarray:
