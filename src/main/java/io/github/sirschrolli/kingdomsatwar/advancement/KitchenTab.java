@@ -29,7 +29,7 @@ final class KitchenTab {
         dishes(tab);
         plain(tab);
         drinks(tab);
-        harvest(tab);
+        crops(tab);
         mastery(tab);
     }
 
@@ -137,7 +137,7 @@ final class KitchenTab {
         }
     }
 
-    private static void harvest(Tab tab) {
+    private static void crops(Tab tab) {
         Group garden = tab.group("garden", icon("tomato"), "Green Thumb", "Grüner Daumen", "Harvest every crop of the Overworld",
                 "Ernte jede Feldfrucht der Oberwelt");
         harvests(garden, Where.FIELD, "wheat carrot potato beetroot pumpkin melon tomato onion garlic cabbage barley hops grapes rice strawberries mint "

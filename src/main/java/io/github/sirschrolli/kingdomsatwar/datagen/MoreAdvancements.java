@@ -10,10 +10,10 @@ import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Words;
 import io.github.sirschrolli.kingdomsatwar.advancement.Where;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.world.item.ItemStackTemplate;
 
 /**
@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 final class MoreAdvancements {
     private MoreAdvancements() {}
 
-    static void generate(ModAdvancements source, Consumer<AdvancementHolder> output) {
+    static void generate(ModAdvancements source, BootstrapContext<Advancement> output) {
         for (Tab tab : Catalogue.tabs()) {
             Entry first = tab.root();
             AdvancementHolder root = Advancement.Builder.advancement()

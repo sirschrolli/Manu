@@ -9,6 +9,13 @@ Hintergründe der eigenen Fortschritts-Reiter (2.0): je eine nahtlose Kachel 16�
   crimson  – Bezwinger: schwarzrote Steine mit Glutfugen
   moss     – Abenteuer: moosiger Waldboden
 
+Seit 1.0 Beta 19 die acht großen Reiter:
+
+  parchment – Bestiarium: gealtertes Pergament        iron   – Waffenkammer: genietete Eisenplatten
+  hide      – Die Jagd: Leder mit einer Naht          tiles  – Küche: Kacheln, jede zweite mit einer Blüte
+  map       – Entdecker: Seekarte mit Kurs und Insel  waves  – Angler: Wellenbögen
+  planks    – Siedlung: Bretter mit Nägeln            marble – Meilensteine: dunkelgrüner Marmor
+
 Aufruf (aus dem Projektordner):  python3 tools/advancement_backgrounds.py [vorschau.png]
 """
 from __future__ import annotations
@@ -349,21 +356,21 @@ def marble() -> Image.Image:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    tiles_ = {"castle": castle(), "scales": scales(), "gold": gold(), "stars": stars(), "crimson": crimson(), "moss": moss(),
-              "parchment": parchment(), "hide": hide(), "map": chart(), "iron": iron(), "tiles": tiles(), "waves": waves(),
-              "planks": planks(), "marble": marble()}
-    for name, img in tiles.items():
+    made = {"castle": castle(), "scales": scales(), "gold": gold(), "stars": stars(), "crimson": crimson(), "moss": moss(),
+            "parchment": parchment(), "hide": hide(), "map": chart(), "iron": iron(), "tiles": tiles(), "waves": waves(),
+            "planks": planks(), "marble": marble()}
+    for name, img in made.items():
         img.save(OUT / f"{name}.png")
     if len(sys.argv) > 1:
-        sheet = Image.new("RGB", (len(tiles) * (N * 3 * 6 + 8), N * 3 * 6), (30, 30, 30))
-        for i, img in enumerate(tiles.values()):
+        sheet = Image.new("RGB", (len(made) * (N * 3 * 6 + 8), N * 3 * 6), (30, 30, 30))
+        for i, img in enumerate(made.values()):
             big = Image.new("RGB", (N * 3, N * 3))
             for ty in range(3):
                 for tx in range(3):
                     big.paste(img, (tx * N, ty * N))
             sheet.paste(big.resize((N * 3 * 6, N * 3 * 6), Image.NEAREST), (i * (N * 3 * 6 + 8), 0))
         sheet.save(sys.argv[1])
-    print(f"{len(tiles)} Hintergründe geschrieben")
+    print(f"{len(made)} Hintergründe geschrieben")
 
 
 if __name__ == "__main__":

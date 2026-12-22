@@ -298,7 +298,7 @@ public final class Meters {
         static final List<Block> STONE = tagged(Set.of(BlockTags.BASE_STONE_OVERWORLD, BlockTags.BASE_STONE_NETHER), List.of(Blocks.END_STONE, Blocks.SANDSTONE,
                 Blocks.RED_SANDSTONE, Blocks.BASALT, Blocks.CALCITE, Blocks.DRIPSTONE_BLOCK, Blocks.COBBLESTONE, Blocks.TERRACOTTA));
         static final List<Block> WOOD = tagged(Set.of(BlockTags.LOGS), List.of());
-        static final List<Block> DIAMONDS = tagged(Set.of(BlockTags.DIAMOND_ORES), List.of());
+        static final List<Block> DIAMONDS = tagged(Set.of(net.neoforged.neoforge.common.Tags.Blocks.ORES_DIAMOND), List.of());
         static final List<Item> BREAKABLE = breakable();
 
         private static List<EntityType<?>> bosses() {
