@@ -9,12 +9,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.BaseCoralWallFanBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -25,10 +23,10 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Das Muschelfeld: Auf dem Meeresgrund liegen riesige Muscheln, halb geöffnet – außen gerippte Schalen, innen
- * perlmuttfarben, in der Mitte eine leuchtende Perle. In manchen liegt eine Truhe mit dem, was das Meer hineingespült hat
- * (darunter Schatzkarten); ringsum im Sand (in kalten Meeren im Kies) stecken alte Scherben, die man freipinseln kann. In
- * warmen Meeren wachsen Korallen zwischen den Muscheln, in kalten Seetang.
+ * Das Muschelfeld: Auf dem Meeresgrund liegen riesige Muscheln, halb geöffnet – außen gerippte Schalen mit gewelltem Rand, innen
+ * perlmuttfarben mit einem bunten Mantelsaum, in der Mitte eine leuchtende Perle. In manchen liegt eine Truhe mit dem, was das Meer
+ * hineingespült hat (darunter Schatzkarten); ringsum im Sand (in kalten Meeren im Kies) stecken alte Scherben, die man freipinseln kann. In
+ * warmen Meeren wächst ein Korallengarten zwischen den Muscheln, in kalten Seetang.
  *
  * <p>Eigene Koordinaten: Mitte des Felds bei (0, 0, 0), y = 0 ist die Höhe des Meeresgrunds dort.
  */
@@ -59,12 +57,13 @@ final class ClamField {
         int count = 3 + (int) (b.noise(0, 0, 1) * 3);
         for (int i = 0; i < count; i++) {
             double a = i * Math.PI * 2 / count + b.noise(i, 1, 0) * 1.2;
-            double d = i == 0 ? 0 : 6 + b.noise(i, 2, 0) * 7;
+            double d = i == 0 ? 0 : 9.5 + b.noise(i, 2, 0) * 3;
             int cx = (int) Math.round(Math.cos(a) * d);
             int cz = (int) Math.round(Math.sin(a) * d);
-            double r = i == 0 ? 4.2 : 2.6 + b.noise(i, 3, 0) * 1.4;
-            double facing = b.noise(i, 4, 0) * Math.PI * 2;
-            new Clam(b, piece, cx, cz, r, facing, warm, i == 0 || b.chance(i, 5, 0, 0.35f)).build();
+            double r = i == 0 ? 4.7 : 2.8 + b.noise(i, 3, 0) * 1.1;
+            // nach einer der vier Himmelsrichtungen offen: schräg gedreht würden die Wellen der Schalen zerfransen
+            int facing = (int) (b.noise(i, 4, 0) * 4) & 3;
+            new Clam(b, cx, cz, r, facing, warm, i == 0 || b.chance(i, 5, 0, 0.35f)).build();
         }
         // verdächtiger Sand (oder Kies) mit alten Scherben, verstreut im Feld
         for (int i = 0; i < 7; i++) {
@@ -75,6 +74,12 @@ final class ClamField {
                 continue;
             }
             brushable(b, x, y, z, warm);
+        }
+        // der Garten dazwischen
+        if (warm) {
+            Zier.korallenbeet(b, 5.2, 16.0, 0.34f, 131);
+        } else {
+            Zier.tangbeet(b, 5.2, 16.0, 0.2f, 131);
         }
     }
 
@@ -106,20 +111,21 @@ final class ClamField {
         }
     }
 
-    /** Eine Riesenmuschel: unten die Schale als flache Mulde, oben der Deckel, um ein Scharnier hinten aufgeklappt. */
+    /**
+     * Eine Riesenmuschel: unten die Schale als Mulde, oben der gewölbte Deckel, um ein Scharnier hinten (v = −r) aufgeklappt. Jeder Block
+     * wird einzeln geprüft (liegt er in der Schale oder im gedrehten Deckel?) – so bleiben die Flächen glatt und die Falten sauber.
+     */
     private static final class Clam {
         private final VillageBuilder b;
-        private final SitePiece piece;
         private final int cx;
         private final int cz;
         private final double r;
-        private final double facing;
+        private final int facing;
         private final boolean warm;
         private final boolean chest;
 
-        Clam(VillageBuilder b, SitePiece piece, int cx, int cz, double r, double facing, boolean warm, boolean chest) {
+        Clam(VillageBuilder b, int cx, int cz, double r, int facing, boolean warm, boolean chest) {
             this.b = b;
-            this.piece = piece;
             this.cx = cx;
             this.cz = cz;
             this.r = r;
@@ -128,119 +134,138 @@ final class ClamField {
             this.chest = chest;
         }
 
-        /** Rippen der Schale: helle und graue Streifen, die vom Scharnier ausstrahlen. */
+        /** Die Wellen der Schale (−1 bis 1), wie sie vom Scharnier hinten ausstrahlen: fünf Falten, der Rand folgt ihnen. */
+        double wave(double u, double v) {
+            return Math.cos((this.r > 4 ? 10.0 : 7.0) * Math.atan2(u, v + this.r * 1.02));
+        }
+
+        /** Wie weit draußen die Stelle liegt: 0 in der Mitte, 1 am gewellten Rand. */
+        double reach(double u, double v) {
+            return Math.sqrt(u * u * 0.86 + v * v) / (this.r * (1.0 + 0.07 * this.wave(u, v)));
+        }
+
+        /** Außen: helle Rippen, dazwischen Furchen; zum Scharnier hin alt und dunkler. */
         BlockState shell(double u, double v) {
-            double angle = Math.atan2(v + this.r, u);
-            int rib = (int) Math.floor(angle * 9 / Math.PI);
-            return Math.floorMod(rib, 2) == 0 ? Blocks.CALCITE.defaultBlockState()
-                    : Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE).defaultBlockState();
-        }
-
-        BlockState inner() {
-            return this.warm ? Blocks.DYED_TERRACOTTA.pick(DyeColor.PINK).defaultBlockState()
-                    : Blocks.DYED_TERRACOTTA.pick(DyeColor.LIGHT_BLUE).defaultBlockState();
-        }
-
-        /** Unter der Schale bis zum Grund Sand (die Muschel liegt nicht in der Luft, wenn der Grund abfällt). */
-        void fillBelow(double u, double y, double v) {
-            double cos = Math.cos(this.facing);
-            double sin = Math.sin(this.facing);
-            int x = this.cx + (int) Math.round(u * cos - v * sin);
-            int z = this.cz + (int) Math.round(u * sin + v * cos);
-            for (int d = (int) Math.round(y); d >= -4; d--) {
-                if (this.b.get(x, d, z).isSolidRender()) {
-                    return;
-                }
-                this.b.set(x, d, z, this.warm ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+            boolean rippe = this.wave(u, v) > -0.25;
+            double alt = v + this.r;
+            if (alt < this.r * 0.35) {
+                return (rippe ? Blocks.CALCITE : Blocks.DYED_TERRACOTTA.pick(DyeColor.LIGHT_GRAY)).defaultBlockState();
             }
+            return (rippe ? Blocks.CALCITE : Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE)).defaultBlockState();
         }
 
-        /** Setzt einen Block der Muschel (gedreht nach der Blickrichtung der Muschel). */
-        void put(double u, double y, double v, BlockState state) {
-            double cos = Math.cos(this.facing);
-            double sin = Math.sin(this.facing);
-            int x = this.cx + (int) Math.round(u * cos - v * sin);
-            int z = this.cz + (int) Math.round(u * sin + v * cos);
-            BlockState s = state.hasProperty(BlockStateProperties.WATERLOGGED) ? state.setValue(BlockStateProperties.WATERLOGGED, true) : state;
-            this.b.set(x, (int) Math.round(y), z, s);
+        /** Innen: Perlmutt, zum Rand hin das Fleisch der Muschel und der bunt leuchtende Mantelsaum. */
+        BlockState inner(double u, double v, boolean lid) {
+            double d = this.reach(u, v);
+            if (d > 0.86) {
+                return Blocks.SMOOTH_QUARTZ.defaultBlockState();
+            }
+            if (lid) {
+                return Blocks.CONCRETE.pick(d > 0.5 ? DyeColor.WHITE : this.warm ? DyeColor.PINK : DyeColor.LIGHT_BLUE).defaultBlockState();
+            }
+            boolean crest = this.wave(u, v) > 0.0;
+            if (d > 0.6) {
+                return Blocks.CONCRETE.pick(this.warm ? crest ? DyeColor.PURPLE : DyeColor.MAGENTA : crest ? DyeColor.BLUE : DyeColor.CYAN).defaultBlockState();
+            }
+            return Blocks.CONCRETE.pick(d > 0.42 ? this.warm ? DyeColor.CYAN : DyeColor.LIGHT_BLUE : DyeColor.PINK).defaultBlockState();
+        }
+
+        /** Von der Muschel (u quer, v nach vorn) zur Welt. */
+        int x(int u, int v) {
+            return this.cx + switch (this.facing) {
+                case 0 -> u;
+                case 1 -> v;
+                case 2 -> -u;
+                default -> -v;
+            };
+        }
+
+        int z(int u, int v) {
+            return this.cz + switch (this.facing) {
+                case 0 -> v;
+                case 1 -> -u;
+                case 2 -> -v;
+                default -> u;
+            };
         }
 
         void build() {
-            int floor = 0;
-            double step = 0.5;
-            // die untere Schale: eine Mulde, außen Rippen, innen Perlmutt
-            for (double u = -this.r; u <= this.r; u += step) {
-                for (double v = -this.r; v <= this.r; v += step) {
-                    double d = Math.sqrt(u * u + v * v);
-                    if (d > this.r) {
+            int R = (int) Math.ceil(this.r * 1.12);
+            double open = Math.toRadians(this.r > 4 ? 46 : 52);
+            double sin = Math.sin(open);
+            double cos = Math.cos(open);
+            double hinge = 1.0 + 0.42 * this.r;
+            for (int u = -R; u <= R; u++) {
+                for (int v = -R - 3; v <= R; v++) {
+                    int x = this.x(u, v);
+                    int z = this.z(u, v);
+                    if (!this.b.here(x, 0, z)) {
                         continue;
                     }
-                    double y = floor + 1 + (d / this.r) * (d / this.r) * 1.6;
-                    this.put(u, y, v, d > this.r - 0.9 ? this.shell(u, v) : this.inner());
-                    this.put(u, y - 1, v, this.shell(u, v));
-                    this.fillBelow(u, y - 2, v);
-                }
-            }
-            // der Deckel: eine flache Kuppel, um das Scharnier (hinten, v = −r) um 55° aufgeklappt
-            double open = Math.toRadians(55);
-            for (double u = -this.r; u <= this.r; u += step) {
-                for (double v = -this.r; v <= this.r; v += step) {
-                    double d = Math.sqrt(u * u + v * v);
-                    if (d > this.r) {
-                        continue;
+                    double d = this.reach(u, v);
+                    int unten = Integer.MAX_VALUE;
+                    // die untere Schale
+                    if (d <= 1.0) {
+                        double top = 1.0 + 0.42 * this.r * Math.pow(d, 2.6) + 0.55 * Math.pow(d, 5) * this.wave(u, v);
+                        int t = (int) Math.round(top);
+                        this.b.set(x, t, z, this.inner(u, v, false));
+                        int fuss = (int) Math.floor(top - 2.0 * d);
+                        for (int y = t - 1; y >= Math.min(fuss, t - 1); y--) {
+                            this.b.set(x, y, z, this.shell(u, v));
+                            unten = y;
+                        }
                     }
-                    double h = 1.3 * (1 - (d / this.r) * (d / this.r));
-                    double along = v + this.r;
-                    double ly = floor + 2.6 + along * Math.sin(open) + h * Math.cos(open);
-                    double lv = -this.r + along * Math.cos(open) - h * Math.sin(open);
-                    this.put(u, ly, lv, d > this.r - 0.9 ? this.shell(u, v) : this.inner());
+                    if (unten != Integer.MAX_VALUE) {
+                        // darunter Sand bis zum Grund (die Muschel liegt nicht in der Luft, wenn der Grund abfällt)
+                        for (int y = unten - 1; y >= -4 && !this.b.get(x, y, z).isSolidRender(); y--) {
+                            this.b.set(x, y, z, this.warm ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+                        }
+                    }
+                    // der Deckel: eine gewölbte Kuppel mit denselben Wellen, aufgeklappt
+                    for (int y = 1; y <= 10; y++) {
+                        double pv = v + this.r;
+                        double py = y - hinge;
+                        double along = pv * cos + py * sin;
+                        double h = py * cos - pv * sin;
+                        double lv = along - this.r;
+                        double e = this.reach(u, lv);
+                        if (along < -0.4 || e > 1.0) {
+                            continue;
+                        }
+                        double bogen = 0.36 * this.r * (1.0 - Math.pow(e, 2.4)) + 0.55 * Math.pow(e, 5) * this.wave(u, lv);
+                        if (h >= bogen - 0.75 && h <= bogen + 1.35) {
+                            this.b.set(x, y, z, h < bogen + 0.3 ? this.inner(u, lv, true) : this.shell(u, lv));
+                        }
+                    }
                 }
             }
+            this.growth(R);
             // die Perle und vielleicht eine Truhe
-            this.put(0, floor + 2, 0.5, Blocks.SEA_LANTERN.defaultBlockState());
+            this.b.set(this.x(0, 0), 2, this.z(0, 0), Blocks.SEA_LANTERN.defaultBlockState());
             if (this.chest) {
-                double cos = Math.cos(this.facing);
-                double sin = Math.sin(this.facing);
-                int x = this.cx + (int) Math.round(1.6 * cos);
-                int z = this.cz + (int) Math.round(1.6 * sin);
-                this.b.chest(x, floor + 2, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)
+                this.b.chest(this.x(2, 0), 2, this.z(2, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)
                         .setValue(BlockStateProperties.WATERLOGGED, true), this.r > 4 ? ModLootTables.SITE_CLAM_BIG : ModLootTables.SITE_CLAM_SMALL);
             }
-            // ringsum Korallen (warm) oder Seegurken
-            for (int i = 0; i < 6; i++) {
-                double a = i * Math.PI / 3 + this.facing;
-                int x = this.cx + (int) Math.round(Math.cos(a) * (this.r + 1.5));
-                int z = this.cz + (int) Math.round(Math.sin(a) * (this.r + 1.5));
-                int y = surface(this.b, x, z);
-                if (y == Integer.MIN_VALUE || !this.b.get(x, y + 1, z).is(Blocks.WATER)) {
-                    continue;
-                }
-                if (this.warm) {
-                    Block[] corals = {Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK,
-                            Blocks.HORN_CORAL_BLOCK};
-                    Block[] fans = {Blocks.TUBE_CORAL_WALL_FAN, Blocks.BRAIN_CORAL_WALL_FAN, Blocks.BUBBLE_CORAL_WALL_FAN, Blocks.FIRE_CORAL_WALL_FAN,
-                            Blocks.HORN_CORAL_WALL_FAN};
-                    int c = Math.floorMod(i + (int) (this.piece.seed() & 7), corals.length);
-                    this.b.set(x, y + 1, z, corals[c].defaultBlockState());
-                    for (Direction dir : Direction.Plane.HORIZONTAL) {
-                        if (this.b.chance(x + dir.getStepX(), y + 1, z + dir.getStepZ(), 0.4f)
-                                && this.b.get(x + dir.getStepX(), y + 1, z + dir.getStepZ()).is(Blocks.WATER)) {
-                            this.b.set(x + dir.getStepX(), y + 1, z + dir.getStepZ(), fans[c].defaultBlockState()
-                                    .setValue(BaseCoralWallFanBlock.FACING, dir).setValue(BlockStateProperties.WATERLOGGED, true));
-                        }
+        }
+
+        /** Auf dem alten Deckel sitzen Fächer, Seegurken und Seepocken – immer auf dem obersten Block der Säule. */
+        void growth(int R) {
+            Block[] fans = this.warm ? new Block[] {Blocks.FIRE_CORAL_FAN, Blocks.TUBE_CORAL_FAN, Blocks.HORN_CORAL_FAN, Blocks.BRAIN_CORAL_FAN}
+                    : new Block[] {Blocks.SEA_PICKLE, Blocks.SEAGRASS};
+            for (int u = -R; u <= R; u++) {
+                for (int v = -R - 3; v <= -1; v++) {
+                    int x = this.x(u, v);
+                    int z = this.z(u, v);
+                    if (this.b.noise(x, 31, z) > 0.2f || !this.b.here(x, 0, z)) {
+                        continue;
                     }
-                } else if (i % 3 == 0) {
-                    this.b.set(x, y + 1, z, Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES, 2 + (i % 3))
-                            .setValue(BlockStateProperties.WATERLOGGED, true));
-                } else {
-                    // Seetang, zwei bis sechs Blöcke hoch
-                    int height = 2 + (int) (this.b.noise(x, 8, z) * 5);
-                    for (int h = 1; h <= height; h++) {
-                        if (!this.b.get(x, y + h + 1, z).is(Blocks.WATER) || h == height) {
-                            this.b.set(x, y + h, z, Blocks.KELP.defaultBlockState());
+                    for (int y = 10; y >= 4; y--) {
+                        if (this.b.get(x, y, z).isSolidRender()) {
+                            if (this.b.get(x, y + 1, z).is(Blocks.WATER)) {
+                                this.b.set(x, y + 1, z, Kit.wet(fans[(int) (this.b.noise(x, 32, z) * fans.length)].defaultBlockState()));
+                            }
                             break;
                         }
-                        this.b.set(x, y + h, z, Blocks.KELP_PLANT.defaultBlockState());
                     }
                 }
             }

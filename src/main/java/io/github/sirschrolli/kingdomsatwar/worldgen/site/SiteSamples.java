@@ -87,7 +87,7 @@ public final class SiteSamples {
     /** Ein Hexenbaum mit der Mitte des Stamms bei {@code origin} (y = Boden der Hütte), die Tür im Süden. */
     public static SitePiece witchTree(BlockPos origin) {
         return new SitePiece(SiteKind.WITCH_TREE, 0, origin, Rotation.NONE, 0xEC5L, new int[0],
-                new BoundingBox(origin.getX() - 12, origin.getY() - 4, origin.getZ() - 12, origin.getX() + 12, origin.getY() + 22, origin.getZ() + 12));
+                new BoundingBox(origin.getX() - 12, origin.getY() - 4, origin.getZ() - 12, origin.getX() + 12, origin.getY() + 28, origin.getZ() + 12));
     }
 
     /** Eine Frostgrotte mit der Mitte der Stube bei {@code origin} (y = Boden), der Eingang im Süden. */

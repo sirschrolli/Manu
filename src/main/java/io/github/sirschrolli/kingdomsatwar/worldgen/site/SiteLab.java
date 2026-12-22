@@ -36,7 +36,7 @@ public final class SiteLab {
         one(list, "tide_shrine", SiteKind.TIDE_SHRINE, Wonders.Ground.LAND, true, o -> SiteSamples.tideShrine(o.below()));
         one(list, "sea_dragon", SiteKind.SEA_DRAGON, Wonders.Ground.SEABED, o -> SiteSamples.seaDragon(o, Rotation.NONE, true, o.getY() + 30));
         one(list, "caravanserai", SiteKind.CARAVANSERAI, Wonders.Ground.LAND, true, SiteSamples::caravanserai);
-        one(list, "serpent_temple", SiteKind.SERPENT_TEMPLE, Wonders.Ground.LAND, SiteSamples::serpentTemple);
+        one(list, "serpent_temple", SiteKind.SERPENT_TEMPLE, Wonders.Ground.LAND, o -> SiteSamples.serpentTemple(o.below()));
         one(list, "witch_tree", SiteKind.WITCH_TREE, Wonders.Ground.LAND, SiteSamples::witchTree);
         one(list, "frost_grotto", SiteKind.FROST_GROTTO, Wonders.Ground.LAND, SiteSamples::frostGrotto);
         one(list, "bandit_camp", SiteKind.BANDIT_CAMP, Wonders.Ground.LAND, SiteSamples::banditCamp);

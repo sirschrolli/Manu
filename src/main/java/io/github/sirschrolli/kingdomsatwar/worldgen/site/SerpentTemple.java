@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChestBlock;
@@ -127,26 +128,246 @@ final class SerpentTemple {
             return n < 0.55f ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState();
         }
 
+        // =================================================================================
+        // Die Stufenpyramide und das Federkleid (seit 1.0 Beta 18)
+        // =================================================================================
+
+        /** Mitte der Pyramide (z), halbe Breite unten; vier Absätze, jeder drei hoch und drei zurückgesetzt. */
+        private static final int PYRAMID_Z = 32;
+        private static final int PYRAMID_R = 15;
+
+        private final Zier.Stoff wall = Zier.mischung(11, Blocks.STONE_BRICKS, Zier.teil(Blocks.MOSSY_STONE_BRICKS, 0.42f),
+                Zier.teil(Blocks.MOSSY_COBBLESTONE, 0.2f), Zier.teil(Blocks.CRACKED_STONE_BRICKS, 0.12f));
+
+        /** Die Haut der Schlange: grün angelaufenes Kupfer in Rauten, hier und da abgeblättert bis auf den bemoosten Stein. */
+        BlockState skin(int x, int y, int z) {
+            if (Zier.fleck(this.b, x, y, z, 2.8, 23) < 0.13f) {
+                return Kit.s(this.b.chance(x, y, z, 0.5f) ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSSY_STONE_BRICKS);
+            }
+            int ax = Math.abs(x);
+            if (Math.floorMod(ax + y + z, 4) == 0 || Math.floorMod(ax - y + z, 4) == 0) {
+                return Kit.s(Blocks.COPPER_BLOCK.waxed().oxidized());
+            }
+            return Kit.s(this.b.chance(x, y + 9, z, 0.22f) ? Blocks.CUT_COPPER.waxed().weathered() : Blocks.CUT_COPPER.waxed().oxidized());
+        }
+
         void build() {
             this.glade();
+            this.pyramid();
+            this.stairways();
+            this.shrine();
+            this.collar();
             this.coils();
             this.head();
             this.mouth();
             this.throat();
             this.pit();
             this.vines();
+            this.approach();
+        }
+
+        /** Die vier Absätze: ein Sockel, ein zurückgesetztes Band mit Schriftzeichen, ein vorkragendes Gesims; oben die Plattform (y = 12). */
+        private void pyramid() {
+            Zier.Stoff fill = Zier.rein(Blocks.COBBLESTONE);
+            for (int x = -PYRAMID_R - 1; x <= PYRAMID_R + 1; x++) {
+                for (int z = PYRAMID_Z - PYRAMID_R - 1; z <= PYRAMID_Z + PYRAMID_R + 1; z++) {
+                    if (!this.b.here(x, 0, z)) {
+                        continue;
+                    }
+                    int d = Math.max(Math.abs(x), Math.abs(z - PYRAMID_Z));
+                    Zier.fuss(this.b, x, 0, z, 9, this.wall);
+                    this.b.set(x, 0, z, this.wall.at(this.b, x, 0, z));
+                    if (d > PYRAMID_R) {
+                        continue;
+                    }
+                    int top = 3 * (Math.min(3, (PYRAMID_R - d) / 3) + 1);
+                    for (int y = 1; y <= top; y++) {
+                        int level = (y - 1) / 3;
+                        boolean face = d == PYRAMID_R - 3 * level;
+                        int t = Math.abs(x) == d ? z - PYRAMID_Z : x;
+                        BlockState state = !face ? (y == top ? this.wall : fill).at(this.b, x, y, z)
+                                : (y - 1) % 3 != 1 || Math.abs(t) == d ? this.wall.at(this.b, x, y, z)
+                                : Kit.s(Math.floorMod(t, 4) == 0 ? Blocks.CHISELED_TUFF_BRICKS : Math.floorMod(t, 4) == 2
+                                ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED) : Blocks.TUFF_BRICKS);
+                        this.b.set(x, y, z, state);
+                    }
+                    // auf den Absätzen wächst der Dschungel: Moos, Farn, Büsche
+                    if (d < PYRAMID_R && d > 6 && (PYRAMID_R - d) % 3 == 1 && Math.min(Math.abs(x), Math.abs(z - PYRAMID_Z)) > 4) {
+                        float n = Zier.fleck(this.b, x, 0, z, 3.0, 31);
+                        if (n < 0.3f) {
+                            this.b.set(x, top, z, Kit.s(Blocks.MOSS_BLOCK));
+                            this.b.set(x, top + 1, z, this.b.chance(x, 3, z, 0.4f) ? Zier.laub(Blocks.JUNGLE_LEAVES)
+                                    : Kit.s(this.b.chance(x, 5, z, 0.5f) ? Blocks.FERN : Blocks.SHORT_GRASS));
+                        }
+                    }
+                }
+            }
+            for (int level = 0; level < 4; level++) {
+                int r = PYRAMID_R - 3 * level + 1;
+                java.util.function.BiPredicate<Integer, Integer> free = (x, z) -> Math.abs(x) <= 3 || Math.abs(z - PYRAMID_Z) <= 3
+                        || this.b.chance(x, 61, z, 0.06f);
+                Zier.ring(this.b, -r, PYRAMID_Z - r, r, PYRAMID_Z + r, 1 + 3 * level, Blocks.MOSSY_COBBLESTONE_STAIRS, Half.BOTTOM, free);
+                Zier.ring(this.b, -r, PYRAMID_Z - r, r, PYRAMID_Z + r, 3 + 3 * level, Blocks.STONE_BRICK_STAIRS, Half.TOP, free);
+                // an den Ecken jedes Absatzes eine Feuerschale
+                int c = PYRAMID_R - 3 * level;
+                for (int sx : new int[] {-c, c}) {
+                    for (int sz : new int[] {PYRAMID_Z - c, PYRAMID_Z + c}) {
+                        this.b.set(sx, 4 + 3 * level, sz, Kit.s(Blocks.CHISELED_STONE_BRICKS));
+                        this.b.set(sx, 5 + 3 * level, sz, level % 2 == 0 ? Kit.s(Blocks.CAMPFIRE) : Zier.laub(Blocks.JUNGLE_LEAVES));
+                    }
+                }
+            }
+        }
+
+        /** Vier Freitreppen bis auf die Plattform, zu beiden Seiten Schlangenleiber als Geländer, deren Köpfe unten auf der Erde liegen. */
+        private void stairways() {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                Direction across = side.getClockWise();
+                for (int d = 18; d >= 7; d--) {
+                    if (side == Direction.NORTH && d > 12) {
+                        continue;       // vorn beginnt die Treppe erst hinter dem Federkragen
+                    }
+                    int y = 19 - d;
+                    for (int t = -3; t <= 3; t++) {
+                        int x = side.getStepX() * d + across.getStepX() * t;
+                        int z = PYRAMID_Z + side.getStepZ() * d + across.getStepZ() * t;
+                        if (!this.b.here(x, 0, z)) {
+                            continue;
+                        }
+                        Zier.fuss(this.b, x, 0, z, 9, this.wall);
+                        for (int k = 0; k < y; k++) {
+                            this.b.set(x, k, z, this.wall.at(this.b, x, k, z));
+                        }
+                        if (Math.abs(t) == 3) {
+                            this.b.set(x, y, z, this.skin(t, y, d));
+                            this.b.set(x, y + 1, z, d == 18 ? this.skin(t, y + 1, d) : VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(),
+                                    side.getOpposite(), Half.BOTTOM));
+                        } else {
+                            this.b.set(x, y, z, VillageBuilder.stairs(Zier.wahl(this.b, x, y, z, 17, 0.4f, Blocks.STONE_BRICK_STAIRS,
+                                    Blocks.MOSSY_STONE_BRICK_STAIRS), side.getOpposite(), Half.BOTTOM));
+                            for (int k = 1; k <= 3; k++) {
+                                this.b.set(x, y + k, z, Kit.s(Blocks.AIR));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Das Tempelhaus auf der Plattform: vier Eckpfeiler, offen nach allen Seiten, darin das Opferfeuer; auf dem Dach ein hoher Kamm. */
+        private void shrine() {
+            int y0 = 13;
+            for (int x = -4; x <= 4; x++) {
+                for (int z = -4; z <= 4; z++) {
+                    int wz = PYRAMID_Z + z;
+                    boolean edge = Math.abs(x) == 4 || Math.abs(z) == 4;
+                    boolean pier = edge && (Math.abs(x) == 4 ? Math.abs(z) >= 2 : Math.abs(x) >= 2);
+                    this.b.set(x, y0 - 1, wz, Kit.s((x + z) % 2 == 0 ? Blocks.POLISHED_ANDESITE : Blocks.TUFF_BRICKS));
+                    for (int y = y0; y <= y0 + 2; y++) {
+                        this.b.set(x, y, wz, pier ? this.wall.at(this.b, x, y, wz) : Kit.s(Blocks.AIR));
+                    }
+                    this.b.set(x, y0 + 3, wz, !edge ? Kit.s(Blocks.AIR) : Kit.s(Math.abs(x) == 4 && Math.abs(z) == 4 || (x + z) % 2 == 0
+                            ? Blocks.CHISELED_TUFF_BRICKS : Blocks.DYED_TERRACOTTA.pick(DyeColor.RED)));
+                    this.b.set(x, y0 + 4, wz, this.wall.at(this.b, x, y0 + 4, wz));
+                    if (!edge) {
+                        this.b.set(x, y0 + 5, wz, this.wall.at(this.b, x, y0 + 5, wz));
+                    }
+                }
+            }
+            Zier.ring(this.b, -5, PYRAMID_Z - 5, 5, PYRAMID_Z + 5, y0 + 4, Blocks.STONE_BRICK_STAIRS, Half.TOP, null);
+            Zier.ring(this.b, -4, PYRAMID_Z - 4, 4, PYRAMID_Z + 4, y0 + 5, Blocks.MOSSY_STONE_BRICK_STAIRS, Half.BOTTOM, null);
+            for (int t : new int[] {-2, 2}) {
+                for (int s : new int[] {-4, 4}) {
+                    this.b.set(t, y0 + 2, PYRAMID_Z + s, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, t < 0 ? Direction.WEST : Direction.EAST, Half.TOP));
+                    this.b.set(s, y0 + 2, PYRAMID_Z + t, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, t < 0 ? Direction.NORTH : Direction.SOUTH, Half.TOP));
+                }
+            }
+            // der Dachkamm: durchbrochen, mit Federn aus grünem Kupfer, in der Mitte das Auge der Schlange
+            for (int x = -3; x <= 3; x++) {
+                int h = 5 - Math.abs(x) / 2 - (Math.abs(x) == 3 ? 1 : 0);
+                for (int k = 0; k < h; k++) {
+                    boolean gap = k == 1 && Math.abs(x) % 2 == 1 || k == 3 && x % 2 == 0 && x != 0;
+                    this.b.set(x, y0 + 6 + k, PYRAMID_Z, gap ? Kit.s(Blocks.COPPER_GRATE.waxed().oxidized())
+                            : k == h - 1 ? Kit.s(Blocks.CUT_COPPER.waxed().oxidized()) : this.wall.at(this.b, x, y0 + 6 + k, PYRAMID_Z));
+                }
+                this.b.set(x, y0 + 6 + h, PYRAMID_Z, VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(),
+                        x <= 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+            }
+            this.b.set(0, y0 + 8, PYRAMID_Z, Kit.s(Blocks.CHISELED_COPPER.waxed().unaffected()));
+            // innen: das Feuer auf dem Altarstein, Krüge in den Ecken
+            this.b.set(0, y0, PYRAMID_Z, Kit.s(Blocks.CHISELED_TUFF_BRICKS));
+            this.b.set(0, y0 + 1, PYRAMID_Z, Kit.s(Blocks.CAMPFIRE));
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                this.b.set(d.getStepX(), y0, PYRAMID_Z + d.getStepZ(), VillageBuilder.stairs(Blocks.TUFF_BRICK_STAIRS, d.getOpposite(), Half.BOTTOM));
+            }
+            for (int[] c : new int[][] {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
+                this.b.set(c[0], y0, PYRAMID_Z + c[1], Kit.s(Blocks.DECORATED_POT));
+            }
+        }
+
+        /** Der Federkragen hinter dem Kopf: ein Fächer aus roten, grünen und gelben Federn; ein paar fehlen. */
+        private void collar() {
+            int feathers = 13;
+            for (int x = -11; x <= 11; x++) {
+                for (int y = 1; y <= 15; y++) {
+                    double dx = x;
+                    double dy = y - 3.0;
+                    double r = Math.sqrt(dx * dx + dy * dy);
+                    double angle = Math.atan2(dy, dx);
+                    if (r > 11.4 || angle < -0.25 && angle > -Math.PI + 0.25) {
+                        continue;
+                    }
+                    double f = (angle < -1.0 ? angle + 2 * Math.PI : angle) + 0.25;
+                    double slot = f / ((Math.PI + 0.5) / feathers);
+                    int index = (int) Math.floor(slot);
+                    double off = Math.abs(slot - index - 0.5);
+                    double tip = 11.2 - off * 5.0 - (index % 2) * 1.2;
+                    if (r > tip || r > 8.0 && this.b.chance(index, 71, 3, 0.12f)) {
+                        continue;
+                    }
+                    Block feather = r < 7.4 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED) : r < 8.4 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW)
+                            : r > tip - 1.1 ? Blocks.CONCRETE.pick(DyeColor.LIME) : index % 2 == 0 ? Blocks.COPPER_BLOCK.waxed().oxidized()
+                            : Blocks.CUT_COPPER.waxed().oxidized();
+                    this.b.set(x, y, r > 8.4 && y > 4 ? 17 : 16, Kit.s(feather));
+                    if (y <= 4) {
+                        this.b.set(x, y, 17, this.wall.at(this.b, x, y, 17));
+                    }
+                }
+            }
+        }
+
+        /** Vor dem Maul: die gespaltene Zunge, ein alter Steinweg, Stelen mit Feuerschalen, Bewuchs. */
+        private void approach() {
+            Zier.weg(this.b, 3.4, Zier.steinweg(), 0, -1, 0, -7, 1, -13);
+            for (int[] t : new int[][] {{0, -1}, {0, -2}, {0, -3}, {0, -4}, {-1, -5}, {1, -5}, {-2, -6}, {2, -6}}) {
+                int y = Kit.groundAt(this.b, t[0], t[1], 6);
+                if (y != Integer.MIN_VALUE && this.b.get(t[0], y, t[1]).canBeReplaced()) {
+                    this.b.set(t[0], y, t[1], Kit.s(Blocks.CARPET.pick(DyeColor.RED)));
+                }
+            }
+            for (int[] p : new int[][] {{-5, -4}, {5, -4}, {-5, -10}, {5, -10}}) {
+                int y = Kit.groundAt(this.b, p[0], p[1], 6);
+                if (y == Integer.MIN_VALUE) {
+                    continue;
+                }
+                this.b.set(p[0], y, p[1], this.wall.at(this.b, p[0], y, p[1]));
+                this.b.set(p[0], y + 1, p[1], Kit.s(Blocks.CHISELED_TUFF));
+                this.b.set(p[0], y + 2, p[1], Kit.s(Blocks.CHISELED_TUFF_BRICKS));
+                this.b.set(p[0], y + 3, p[1], p[1] == -4 ? Kit.s(Blocks.CAMPFIRE) : Zier.laub(Blocks.JUNGLE_LEAVES));
+            }
+            Zier.efeu(this.b, -17, 1, 15, 17, 16, 50, 0.2f, 9);
         }
 
         /**
-         * Eine Lichtung um den Kopf: Der Tempel entsteht nach den Bäumen des Dschungels; Stämme, Laub und Ranken in seiner
-         * Nähe weichen (abgetrenntes Laub weiter draußen welkt von selbst), damit man den Kopf von weitem sieht.
+         * Eine Lichtung um Kopf und Pyramide: Der Tempel entsteht nach den Bäumen des Dschungels; Stämme, Laub und Ranken in seiner
+         * Nähe weichen (abgetrenntes Laub weiter draußen welkt von selbst), damit man ihn von weitem sieht.
          */
         void glade() {
-            for (int x = -16; x <= 16; x++) {
-                for (int z = -12; z <= 30; z++) {
-                    double dx = x / 16.0;
-                    double dz = (z - 9) / 21.0;
-                    if (dx * dx + dz * dz > 1.0) {
+            for (int x = -18; x <= 18; x++) {
+                for (int z = -12; z <= 52; z++) {
+                    double dx = x / 19.0;
+                    double dz = (z - 20) / 33.0;
+                    if (Math.pow(Math.abs(dx), 3.0) + Math.pow(Math.abs(dz), 3.0) > 1.0) {
                         continue;
                     }
                     for (int y = 0; y <= 32; y++) {
@@ -176,7 +397,7 @@ final class SerpentTemple {
                             double ring = Math.sqrt((z - zc) * (z - zc) + y * y) - radius;
                             double d = Math.sqrt((x - xc) * (x - xc) + ring * ring);
                             if (d <= thick) {
-                                this.b.set(x, y, z, this.scale(x, y, z + 120));
+                                this.b.set(x, y, z, this.skin(x, y, z));
                             }
                         }
                     }
@@ -208,7 +429,7 @@ final class SerpentTemple {
                         }
                         boolean shell = !this.inside(x + 1, y, z) || !this.inside(x - 1, y, z) || !this.inside(x, y + 1, z)
                                 || !this.inside(x, y, z + 1) || !this.inside(x, y, z - 1) || y == 0;
-                        this.b.set(x, y, z, shell ? this.scale(x, y, z) : Blocks.AIR.defaultBlockState());
+                        this.b.set(x, y, z, !shell ? Blocks.AIR.defaultBlockState() : y == 0 ? this.wall.at(this.b, x, y, z) : this.skin(x, y, z));
                     }
                 }
             }
@@ -251,7 +472,7 @@ final class SerpentTemple {
                 }
             }
             for (int x = -3; x <= 3; x++) {
-                this.b.set(x, 4, 0, this.scale(x, 4, 0));
+                this.b.set(x, 4, 0, this.skin(x, 4, 0));
                 this.b.set(x, 0, 0, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
             }
             for (int x : new int[] {-3, 3}) {

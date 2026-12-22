@@ -83,6 +83,19 @@ public final class VillageBuilder {
         this.random = RandomSource.create(seed);
     }
 
+    /** Bauplätze mit versetztem Ursprung (siehe {@link #shifted}); sie werden mit diesem zusammen abgeschlossen. */
+    private final List<VillageBuilder> parts = new ArrayList<>();
+
+    /**
+     * Derselbe Bauplatz mit versetztem Ursprung (in eigenen Koordinaten) – für Teile eines Bauwerks, die auf einer anderen Höhe oder um eine
+     * andere Mitte stehen (das Mausoleum über einer Gruft). {@link #finish} schließt ihn mit ab.
+     */
+    public VillageBuilder shifted(int x, int y, int z) {
+        VillageBuilder part = new VillageBuilder(this.level, this.chunkBox, this.world(x, y, z), this.rotation, this.seed);
+        this.parts.add(part);
+        return part;
+    }
+
     /** Weltposition eines Punktes in Gebäude-Koordinaten. */
     public BlockPos world(int x, int y, int z) {
         BlockPos local = new BlockPos(x, y, z).rotate(this.rotation);
@@ -649,6 +662,8 @@ public final class VillageBuilder {
      * stehen (die Nachbarn dort werden mit angepasst; später gebaute Chunks passen sich selbst an).
      */
     public void finish() {
+        this.parts.forEach(VillageBuilder::finish);
+        this.parts.clear();
         BlockPos.MutableBlockPos neighbour = new BlockPos.MutableBlockPos();
         for (BlockPos pos : this.shaped) {
             this.reshape(pos);

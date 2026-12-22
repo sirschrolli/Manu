@@ -80,6 +80,8 @@ public final class TrapTemple {
     private static final BlockState BLUE = Blocks.LAPIS_BLOCK.defaultBlockState();
     private static final BlockState DEEP_BLUE = Blocks.LAPIS_BLOCK.defaultBlockState();
     private static final BlockState YELLOW = Blocks.DYED_TERRACOTTA.pick(DyeColor.YELLOW).defaultBlockState();
+    /** Seit 1.0 Beta 18: das Türkis der bemalten Bänder und Säulen (draußen; Lapis bleibt den Malereien drinnen). */
+    private static final BlockState TURQUOISE = Blocks.CONCRETE.pick(DyeColor.CYAN).defaultBlockState();
     private static final BlockState GOLD = Blocks.GOLD_BLOCK.defaultBlockState();
 
     private TrapTemple() {}
@@ -183,6 +185,23 @@ public final class TrapTemple {
         // Die Pyramide
         // =================================================================================
 
+        private final Zier.Stoff stein = Zier.mischung(13, Blocks.CUT_SANDSTONE, Zier.teil(Blocks.SANDSTONE, 0.26f), Zier.teil(Blocks.SMOOTH_SANDSTONE, 0.14f),
+                Zier.teil(io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.HEWN_SANDSTONE.base().get(), 0.16f));
+        private final Zier.Stoff boden = Zier.mischung(14, Blocks.SMOOTH_SANDSTONE, Zier.teil(Blocks.SANDSTONE, 0.24f), Zier.teil(Blocks.CUT_SANDSTONE, 0.14f));
+
+        /** Das bemalte Band in der Mitte jeder Stufe: Schriftzeichen, rote und türkise Felder; wo der Wind nagte, nur noch Stein. */
+        private BlockState band(int t, int x, int y, int z) {
+            if (Zier.fleck(this.b, x, y, z, 3.4, 19) < 0.24f) {
+                return STONE;
+            }
+            return switch (Math.floorMod(t, 8)) {
+                case 0 -> CHISELED;
+                case 2, 6 -> RED;
+                case 4 -> TURQUOISE;
+                default -> CUT;
+            };
+        }
+
         private void pyramid() {
             for (int t = 0; t < 4; t++) {
                 int h = 15 - 3 * t;
@@ -193,55 +212,127 @@ public final class TrapTemple {
                             boolean edge = Math.abs(x) == h || Math.abs(z) == h;
                             BlockState state;
                             if (y == y0 + 2) {
-                                state = SMOOTH;
+                                state = edge ? SMOOTH : this.boden.at(this.b, x, y, z);
                             } else if (!edge) {
                                 state = STONE;
-                            } else if (y == y0 + 1 && Math.floorMod(x + z, 4) == 0) {
-                                state = CHISELED;
+                            } else if (y == y0 + 1) {
+                                state = this.band(Math.abs(x) == h ? z : x, x, y, z);
                             } else {
-                                state = CUT;
+                                state = this.stein.at(this.b, x, y, z);
                             }
                             this.b.set(x, y, z, state);
                         }
                     }
                 }
             }
-            // die Plattform und der Schrein: vier Pfeiler, ein Dach aus Platten, die goldene Spitze, darunter das ewige Feuer
+            // Sockel und vorkragende Gesimse geben jeder Stufe einen Schatten (wo die Treppen liegen, bleibt frei)
+            for (int t = 0; t < 4; t++) {
+                int r = 16 - 3 * t;
+                java.util.function.BiPredicate<Integer, Integer> free = (x, z) -> Math.abs(x) <= 3 && z < 0 || Math.abs(z) <= 3 && x < 0
+                        || this.b.chance(x, 61, z, 0.07f);
+                Zier.ring(this.b, -r, -r, r, r, 3 * t, Blocks.SANDSTONE_STAIRS, Half.BOTTOM, free);
+                Zier.ring(this.b, -r, -r, r, r, 3 * t + 2, Blocks.SMOOTH_SANDSTONE_STAIRS, Half.TOP, free);
+            }
+            this.stairway(Direction.NORTH, 15);
+            this.stairway(Direction.WEST, 18);
+            // die Plattform und der Schrein: vier Pfeiler, ein Gebälk mit Gesims, darauf eine kleine Pyramide mit goldener Spitze
             this.b.fill(-3, 12, -3, 3, 12, 3, SMOOTH);
             for (int[] c : new int[][] {{-3, -3}, {-3, 3}, {3, -3}, {3, 3}}) {
                 this.b.set(c[0], 13, c[1], CHISELED);
                 this.b.set(c[0], 14, c[1], CUT);
-                this.b.set(c[0], 15, c[1], CHISELED);
+                this.b.set(c[0], 15, c[1], RED_CHISELED);
             }
-            this.b.fill(-3, 16, -3, 3, 16, 3, VillageBuilder.slab(Blocks.SMOOTH_SANDSTONE_SLAB, SlabType.BOTTOM));
-            this.b.fill(-1, 16, -1, 1, 16, 1, SMOOTH);
-            this.b.set(0, 17, 0, GOLD);
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    boolean edge = Math.abs(x) == 3 || Math.abs(z) == 3;
+                    this.b.set(x, 16, z, edge ? (x + z) % 2 == 0 ? RED : CUT : SMOOTH);
+                    this.b.set(x, 17, z, SMOOTH);
+                }
+            }
+            Zier.ring(this.b, -4, -4, 4, 4, 17, Blocks.SMOOTH_SANDSTONE_STAIRS, Half.TOP, null);
+            this.b.hipRoof(-2, -2, 2, 2, 18, Blocks.RED_SANDSTONE_STAIRS, GOLD);
             this.b.set(0, 13, 0, RED_CHISELED);
             Kit.campfire(this.b, 0, 14, 0, Blocks.CAMPFIRE, true);
         }
 
-        /** Der Torbau vor der Nordseite: zwei Türme, dazwischen das Tor, darüber die geflügelte Sonne. */
-        private void portal() {
-            for (int x = -5; x <= 5; x++) {
-                for (int z = -19; z <= -16; z++) {
-                    int top = Math.abs(x) >= 2 ? 9 : 8;
-                    for (int y = 0; y <= top; y++) {
-                        BlockState state = CUT;
-                        if (y == top) {
-                            state = SMOOTH;
-                        } else if (y == top - 1 && z == -19) {
-                            state = CHISELED;
-                        } else if (z > -19 && Math.abs(x) < 5) {
-                            state = STONE;
-                        }
-                        this.b.set(x, y, z, state);
+        /** Eine Freitreppe die Stufen hinauf (vom Abstand {@code from} bis zur Plattform), zu beiden Seiten Wangen aus rotem Sandstein. */
+        private void stairway(Direction side, int from) {
+            Direction across = side.getClockWise();
+            for (int d = from; d >= 7; d--) {
+                int y = 18 - d;
+                for (int t = -3; t <= 3; t++) {
+                    int x = side.getStepX() * d + across.getStepX() * t;
+                    int z = side.getStepZ() * d + across.getStepZ() * t;
+                    for (int k = Math.max(0, y - 3); k < y; k++) {
+                        this.b.set(x, k, z, STONE);
+                    }
+                    if (Math.abs(t) == 3) {
+                        this.b.set(x, y, z, d % 3 == 0 ? RED_CHISELED : RED);
+                        this.b.set(x, y + 1, z, VillageBuilder.stairs(Blocks.SMOOTH_RED_SANDSTONE_STAIRS, side.getOpposite(), Half.BOTTOM));
+                    } else {
+                        this.b.set(x, y, z, VillageBuilder.stairs(Zier.wahl(this.b, x, y, z, 17, 0.3f, Blocks.SMOOTH_SANDSTONE_STAIRS,
+                                Blocks.SANDSTONE_STAIRS), side.getOpposite(), Half.BOTTOM));
+                        this.b.set(x, y + 1, z, AIR);
+                        this.b.set(x, y + 2, z, AIR);
                     }
                 }
             }
-            // die Türme verjüngen sich oben ein wenig
-            for (int x : new int[] {-5, 5}) {
-                this.b.set(x, 9, -19, AIR);
-                this.b.set(x, 9, -16, AIR);
+        }
+
+        /**
+         * Der Torbau vor der Nordseite (seit 1.0 Beta 18 doppelt so groß): zwei wuchtige Türme mit geneigter Front, bemalt mit Lotosblüten,
+         * oben ein weit ausladendes Gesims, davor Masten mit Fahnen; dazwischen das Tor, darüber die geflügelte Sonne.
+         */
+        private void portal() {
+            for (int s : new int[] {-1, 1}) {
+                for (int a = 2; a <= 10; a++) {
+                    for (int z = -20; z <= -16; z++) {
+                        boolean foot = a == 10 || z == -20;
+                        for (int y = 0; y <= (foot ? 4 : 11); y++) {
+                            boolean band = !foot && (y == 5 || y == 10) || foot && y == 0;
+                            this.b.set(s * a, y, z, band ? SMOOTH : this.stein.at(this.b, s * a, y, z));
+                        }
+                    }
+                    if (a < 10) {
+                        this.b.set(s * a, 5, -20, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.SOUTH, Half.BOTTOM));
+                    }
+                }
+                for (int z = -20; z <= -16; z++) {
+                    this.b.set(s * 10, 5, z, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, s < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+                }
+                int x0 = s < 0 ? -9 : 2;
+                int x1 = s < 0 ? -2 : 9;
+                Zier.ring(this.b, x0 - 1, -20, x1 + 1, -15, 11, Blocks.SMOOTH_SANDSTONE_STAIRS, Half.TOP, null);
+                for (int x = x0 - 1; x <= x1 + 1; x++) {
+                    for (int z = -20; z <= -15; z++) {
+                        this.b.set(x, 12, z, (x + z) % 2 == 0 && (x == x0 - 1 || x == x1 + 1 || z == -20 || z == -15) ? RED : SMOOTH);
+                    }
+                }
+                // die Malerei: eine Lotosblüte in Türkis und Orange
+                String[] lotus = {"O.T.O", ".OTO.", "..O..", "..T.."};
+                for (int row = 0; row < lotus.length; row++) {
+                    for (int i = 0; i < 5; i++) {
+                        char c = lotus[row].charAt(i);
+                        if (c != '.') {
+                            this.b.set(s * (4 + i), 9 - row, -19, c == 'O' ? ORANGE : TURQUOISE);
+                        }
+                    }
+                }
+                // die Fahnenmasten
+                for (int a : new int[] {4, 8}) {
+                    for (int y = 0; y <= 14; y++) {
+                        this.b.set(s * a, y, -21, y == 0 ? CHISELED : Kit.s(Blocks.ACACIA_FENCE));
+                    }
+                    this.b.set(s * a, 15, -21, Blocks.BANNER.pick(a == 4 ? DyeColor.ORANGE : DyeColor.CYAN).defaultBlockState());
+                }
+            }
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -19; z <= -16; z++) {
+                    for (int y = 4; y <= 8; y++) {
+                        this.b.set(x, y, z, y == 8 ? SMOOTH : z == -19 && y == 7 ? CHISELED : CUT);
+                    }
+                }
+                this.b.set(x, 8, -20, VillageBuilder.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, Direction.SOUTH, Half.TOP));
             }
             // das Tor
             this.b.air(-1, 0, -19, 1, 3, -15);
@@ -275,13 +366,25 @@ public final class TrapTemple {
                 this.sphinx(-6, z, 1);
                 this.sphinx(6, z, -1);
             }
-            for (int x : new int[] {-4, 4}) {
-                this.b.set(x, 0, -32, CHISELED);
-                for (int y = 1; y <= 5; y++) {
-                    this.b.set(x, y, -32, y == 3 ? CHISELED : CUT);
+            // die Obelisken: ein gestufter Sockel, ein hoher Schaft mit Schriftzeichen, eine goldene Spitze
+            for (int x : new int[] {-5, 5}) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        Zier.fuss(this.b, x + dx, -1, -32 + dz, 6, this.stein);
+                        this.b.set(x + dx, 0, -32 + dz, SMOOTH);
+                    }
                 }
-                this.b.set(x, 6, -32, GOLD);
+                Zier.ring(this.b, x - 1, -33, x + 1, -31, 1, Blocks.SMOOTH_SANDSTONE_STAIRS, Half.BOTTOM, null);
+                for (int y = 1; y <= 9; y++) {
+                    this.b.set(x, y, -32, y % 3 == 0 ? RED_CHISELED : y % 3 == 1 ? CHISELED : CUT);
+                }
+                this.b.set(x, 10, -32, GOLD);
             }
+            // Palmen säumen den Weg
+            Kit.palm(this.b, -10, 0, -27, Direction.WEST, 6);
+            Kit.palm(this.b, 10, 0, -28, Direction.EAST, 7);
+            Kit.palm(this.b, 9, 0, -33, Direction.SOUTH, 5);
+            Kit.palm(this.b, -9, 0, -34, Direction.WEST, 7);
         }
 
         /** Eine Sphinx auf ihrem Sockel bei (cx, cz), den Kopf nach +x ({@code dir} 1) oder −x (−1). */
@@ -738,7 +841,8 @@ public final class TrapTemple {
                     if (d < 0.0 || d > 12.0) {
                         continue;
                     }
-                    int h = (int) Math.round(4.6 - d * 0.42 + (this.b.noise(x, 33, z) - 0.5) * 2.4);
+                    // sanfte Rücken statt einzelner Säulen: das Rauschen ändert sich nur langsam
+                    int h = (int) Math.round(5.0 - d * 0.44 + (Kit.smooth(this.b, x, z, 6.0, 33) - 0.5) * 4.6);
                     for (int y = 0; y < h; y++) {
                         if (this.b.get(x, y, z).isAir()) {
                             this.b.set(x, y, z, SAND);

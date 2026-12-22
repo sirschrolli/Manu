@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HangingMossBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -106,9 +107,20 @@ final class Zier {
 
     /** Alter Steinziegel: bemoost (unten mehr), rissig, hier und da Bruchstein. */
     static Stoff altstein(int salz) {
+        return altstein(salz, 6);
+    }
+
+    /** Wie {@link #altstein(int)}; ab der Höhe {@code trocken} kaum noch Moos. */
+    static Stoff altstein(int salz, int trocken) {
         return verlauf(mischung(salz, Blocks.STONE_BRICKS, teil(Blocks.MOSSY_STONE_BRICKS, 0.38f), teil(Blocks.MOSSY_COBBLESTONE, 0.14f),
                 teil(Blocks.CRACKED_STONE_BRICKS, 0.12f)), mischung(salz + 1, Blocks.STONE_BRICKS, teil(Blocks.CRACKED_STONE_BRICKS, 0.16f),
-                teil(Blocks.MOSSY_STONE_BRICKS, 0.1f), teil(Blocks.ANDESITE, 0.08f)), 0, 6);
+                teil(Blocks.MOSSY_STONE_BRICKS, 0.1f), teil(Blocks.ANDESITE, 0.08f)), 0, trocken);
+    }
+
+    /** Tiefenschiefer: Ziegel mit Fliesen und Rissen – für dunkle Sockel, Ecken und Gesimse. */
+    static Stoff dunkelstein(int salz) {
+        return mischung(salz, Blocks.DEEPSLATE_BRICKS, teil(Blocks.CRACKED_DEEPSLATE_BRICKS, 0.16f), teil(Blocks.DEEPSLATE_TILES, 0.16f),
+                teil(Blocks.COBBLED_DEEPSLATE, 0.1f));
     }
 
     /** Bruchstein, unten bemoost, oben mit Andesit und Stein gemischt. */
@@ -325,6 +337,54 @@ final class Zier {
                         set(b, laengsZ ? u : v, h, laengsZ ? v : u, giebel);
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Ein steiles Dach (doppelt so hoch wie {@link #sattel}) – für Kapellen, Türme und alles, was spitz und gotisch wirken soll. Gleiche
+     * Angaben; {@code y} ist die erste Höhe über den Mauern. Gibt die Höhe des Firsts zurück.
+     */
+    static int steildach(VillageBuilder b, boolean laengsZ, int u0, int u1, int v0, int v1, int y, Dach d, int vor, Stoff giebel) {
+        Direction plus = laengsZ ? Direction.EAST : Direction.SOUTH;
+        Direction minus = plus.getOpposite();
+        for (int i = 0;; i++) {
+            int left = u0 - 1 + i;
+            int right = u1 + 1 - i;
+            if (left > right) {
+                return y + 2 * i - 2;
+            }
+            for (int v = v0 - vor; v <= v1 + vor; v++) {
+                boolean rand = v == v0 - vor || v == v1 + vor;
+                for (int side = 0; side < 2; side++) {
+                    int u = side == 0 ? left : right;
+                    int x = laengsZ ? u : v;
+                    int z = laengsZ ? v : u;
+                    if (i > 0) {
+                        b.set(x, y + 2 * i - 1, z, (rand ? d.randFull : d.voll(b, x, y + 2 * i - 1, z)).defaultBlockState());
+                        if (rand && i > 1 || i == 1) {
+                            // die Dachkante bleibt auch von unten geschlossen; über der Mauerkrone keine Lücke
+                            b.set(x, y + 2 * i - 2, z, (rand ? d.randFull : d.voll(b, x, y + 2 * i - 2, z)).defaultBlockState());
+                        }
+                    }
+                    if (left == right) {
+                        b.set(x, y + 2 * i, z, VillageBuilder.slab(rand ? d.randSlab : d.stufe(b, x, y + 2 * i, z), SlabType.BOTTOM));
+                    } else {
+                        b.set(x, y + 2 * i, z, VillageBuilder.stairs(rand ? d.randStairs : d.treppe(b, x, y + 2 * i, z), side == 0 ? plus : minus, Half.BOTTOM));
+                    }
+                }
+            }
+            if (i >= 1) {
+                for (int u = left; u <= right; u++) {
+                    for (int v : new int[] {v0, v1}) {
+                        for (int k = 2 * i - 2; k <= (u == left || u == right ? 2 * i - 2 : 2 * i - 1); k++) {
+                            set(b, laengsZ ? u : v, y + k, laengsZ ? v : u, giebel);
+                        }
+                    }
+                }
+            }
+            if (left == right) {
+                return y + 2 * i;
             }
         }
     }
@@ -649,6 +709,366 @@ final class Zier {
         }
         for (int y = 0; y < hoch; y++) {
             b.set(x, base + y, z, log.defaultBlockState());
+        }
+    }
+
+    // =====================================================================================
+    // Gewachsenes: Äste, Laub, Moos, Pilze
+    // =====================================================================================
+
+    /** Ein Ast, eine Wurzel, ein Tau: von Punkt zu Punkt, Halbmesser von {@code r0} nach {@code r1}; alle Blöcke hängen mit Flächen zusammen. */
+    static void ast(VillageBuilder b, double x0, double y0, double z0, double x1, double y1, double z1, double r0, double r1, Stoff stoff) {
+        double len = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
+        int steps = Math.max(1, (int) Math.ceil(len * 2.5));
+        int px = 0;
+        int py = 0;
+        int pz = 0;
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps;
+            double cx = x0 + (x1 - x0) * t;
+            double cy = y0 + (y1 - y0) * t;
+            double cz = z0 + (z1 - z0) * t;
+            double r = r0 + (r1 - r0) * t;
+            int bx = (int) Math.round(cx);
+            int by = (int) Math.round(cy);
+            int bz = (int) Math.round(cz);
+            if (r >= 0.8) {
+                int R = (int) Math.ceil(r);
+                for (int dx = -R; dx <= R; dx++) {
+                    for (int dz = -R; dz <= R; dz++) {
+                        for (int dy = -R; dy <= R; dy++) {
+                            double ex = bx + dx - cx;
+                            double ey = by + dy - cy;
+                            double ez = bz + dz - cz;
+                            if (ex * ex + ey * ey + ez * ez <= r * r) {
+                                set(b, bx + dx, by + dy, bz + dz, stoff);
+                            }
+                        }
+                    }
+                }
+            }
+            set(b, bx, by, bz, stoff);
+            if (i > 0) {
+                // schräge Schritte auffüllen, damit nichts nur über eine Kante hängt
+                if (bx != px && (by != py || bz != pz)) {
+                    set(b, bx, py, pz, stoff);
+                }
+                if (by != py && bz != pz) {
+                    set(b, bx, by, pz, stoff);
+                }
+            }
+            px = bx;
+            py = by;
+            pz = bz;
+        }
+    }
+
+    /**
+     * Eine Laubwolke (Halbmesser {@code r}, Höhe {@code h}, unten flacher), der Rand zerfranst; nur in der Luft. Mit Anteil {@code moos} hängen
+     * darunter Bärte aus {@code bart} (Moosfäden) herab.
+     */
+    static void laubwolke(VillageBuilder b, double cx, double cy, double cz, double r, double h, Stoff laub, @Nullable Block bart, float moos) {
+        for (int x = (int) Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+            for (int z = (int) Math.floor(cz - r); z <= Math.ceil(cz + r); z++) {
+                if (!b.here(x, 0, z)) {
+                    continue;
+                }
+                int unten = Integer.MAX_VALUE;
+                for (int y = (int) Math.floor(cy - h); y <= Math.ceil(cy + h); y++) {
+                    double ey = (y - cy) / (y < cy ? h * 0.6 : h);
+                    double d = (x - cx) * (x - cx) / (r * r) + (z - cz) * (z - cz) / (r * r) + ey * ey;
+                    if (d + (b.noise(x, y + 61, z) - 0.5) * 0.55 >= 1.0) {
+                        continue;
+                    }
+                    if (b.get(x, y, z).isAir()) {
+                        set(b, x, y, z, laub);
+                        unten = Math.min(unten, y);
+                    }
+                }
+                if (bart != null && unten != Integer.MAX_VALUE && b.noise(x * 3, 67, z * 5) < moos) {
+                    bart(b, x, unten - 1, z, 1 + (int) (b.noise(x, 71, z) * 4), bart);
+                }
+            }
+        }
+    }
+
+    /** Ein Moosbart: {@code lang} Glieder von (x, y, z) nach unten, solange Luft ist. */
+    static void bart(VillageBuilder b, int x, int y, int z, int lang, Block bart) {
+        BlockState state = bart.defaultBlockState();
+        boolean spitze = state.hasProperty(HangingMossBlock.TIP);
+        int n = 0;
+        while (n < lang && b.here(x, y - n, z) && b.get(x, y - n, z).isAir()) {
+            n++;
+        }
+        for (int k = 0; k < n; k++) {
+            b.set(x, y - k, z, spitze ? state.setValue(HangingMossBlock.TIP, k == n - 1) : state);
+        }
+    }
+
+    /** Ein Baumpilz an der Rinde: eine halbe Scheibe aus {@code hut}; (x, y, z) ist die Stelle vor der Rinde, {@code aus} zeigt weg. */
+    static void baumpilz(VillageBuilder b, int x, int y, int z, Direction aus, int r, Block hut) {
+        Direction s = aus.getClockWise();
+        for (int k = 0; k <= r; k++) {
+            int w = (int) Math.round(Math.sqrt(r * r + 0.6 - k * k));
+            for (int i = -w; i <= w; i++) {
+                Kit.plant(b, x + aus.getStepX() * k + s.getStepX() * i, y, z + aus.getStepZ() * k + s.getStepZ() * i, hut.defaultBlockState());
+            }
+        }
+    }
+
+    /**
+     * Ein Riesenpilz mit gewölbtem Hut auf dem gewachsenen Boden bei y = {@code base}: Stiel {@code hoch}, Hut mit Halbmesser {@code r}, außen eine
+     * Lage tiefer; in der Mitte des Stiels ein Knick nach {@code neigung}. Unter dem Hut leuchtet {@code licht} (oder nichts).
+     */
+    static void riesenpilz(VillageBuilder b, int x, int base, int z, int hoch, double r, Direction neigung, Block hut, @Nullable Block licht) {
+        int cx = x;
+        int cz = z;
+        for (int y = 0; y < hoch; y++) {
+            if (y == hoch / 2 && hoch >= 4) {
+                b.set(cx, base + y, cz, Blocks.MUSHROOM_STEM);
+                cx += neigung.getStepX();
+                cz += neigung.getStepZ();
+            }
+            b.set(cx, base + y, cz, Blocks.MUSHROOM_STEM);
+        }
+        int R = (int) Math.ceil(r);
+        for (int dx = -R; dx <= R; dx++) {
+            for (int dz = -R; dz <= R; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > r) {
+                    continue;
+                }
+                int top = d > r - 1.0 ? -1 : d > r * 0.45 ? 0 : 1;
+                b.set(cx + dx, base + hoch + top, cz + dz, hut);
+                if (d > r - 1.0) {
+                    if (b.chance(cx + dx, 73, cz + dz, 0.45f)) {
+                        Kit.plant(b, cx + dx, base + hoch - 2, cz + dz, hut.defaultBlockState());
+                    }
+                } else if (top == 1) {
+                    b.set(cx + dx, base + hoch, cz + dz, dx == 0 && dz == 0 || licht == null ? Blocks.MUSHROOM_STEM : licht);
+                }
+            }
+        }
+    }
+
+    /** Der oberste feste Block einer Säule unter Wasser (eigene Höhe), MIN_VALUE außerhalb des Chunks oder wenn darüber kein Wasser steht. */
+    private static int meeresgrund(VillageBuilder b, int x, int z) {
+        int y = Kit.groundAt(b, x, z, 9);
+        return y == Integer.MIN_VALUE || !b.get(x, y, z).is(Blocks.WATER) ? Integer.MIN_VALUE : y - 1;
+    }
+
+    /** Gewachsener Meeresboden (Sand, Kies, Ton, Erde) – kein Mauerwerk und nichts zum Freipinseln. */
+    private static boolean seeboden(BlockState state) {
+        return state.is(Blocks.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.RED_SAND) || state.is(BlockTags.DIRT)
+                || state.is(Blocks.STONE) || state.is(BlockTags.CORAL_BLOCKS);
+    }
+
+    /**
+     * Ein Korallengarten im Ring zwischen {@code innen} und {@code aussen}: Flecken gleicher Art, in ihrer Mitte höher, oben Fächer und Zweige;
+     * dazwischen Seegras, Seegurken, Seeanemonen und Muschelschalen. Jede Säule steht auf ihrem eigenen Grund.
+     */
+    static void korallenbeet(VillageBuilder b, double innen, double aussen, float dicht, int salz) {
+        Block[][] arten = {{Blocks.TUBE_CORAL_BLOCK, Blocks.TUBE_CORAL_FAN, Blocks.TUBE_CORAL}, {Blocks.BRAIN_CORAL_BLOCK, Blocks.BRAIN_CORAL_FAN,
+                Blocks.BRAIN_CORAL}, {Blocks.BUBBLE_CORAL_BLOCK, Blocks.BUBBLE_CORAL_FAN, Blocks.BUBBLE_CORAL}, {Blocks.FIRE_CORAL_BLOCK,
+                Blocks.FIRE_CORAL_FAN, Blocks.FIRE_CORAL}, {Blocks.HORN_CORAL_BLOCK, Blocks.HORN_CORAL_FAN, Blocks.HORN_CORAL}};
+        Block[] klein = {Blocks.SEAGRASS, Blocks.SEAGRASS, Blocks.SEA_PICKLE, Kit.mod("purple_sea_anemone", Blocks.SEAGRASS), Kit.mod("orange_sea_anemone",
+                Blocks.SEAGRASS), Kit.mod("scallop_shells", Blocks.SEAGRASS), Blocks.SEAGRASS};
+        int R = (int) Math.ceil(aussen);
+        for (int x = -R; x <= R; x++) {
+            for (int z = -R; z <= R; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d < innen || d > aussen || !b.here(x, 0, z)) {
+                    continue;
+                }
+                int y = meeresgrund(b, x, z);
+                if (y == Integer.MIN_VALUE || !seeboden(b.get(x, y, z))) {
+                    continue;
+                }
+                float f = fleck(b, x, 0, z, 3.4, salz);
+                if (f >= dicht) {
+                    if (b.noise(x, 79 + salz, z) < 0.16f) {
+                        b.set(x, y + 1, z, Kit.wet(klein[(int) (b.noise(x, 80 + salz, z) * klein.length)].defaultBlockState()));
+                    }
+                    continue;
+                }
+                Block[] art = arten[Math.min(4, (int) (fleck(b, x, 9, z, 5.0, salz + 2) * 5))];
+                int hoch = 1 + (int) (b.noise(x, 81 + salz, z) * (1.2 + 3.2 * (1.0 - f / dicht)));
+                int top = y;
+                while (top < y + hoch && b.get(x, top + 1, z).is(Blocks.WATER) && b.get(x, top + 2, z).is(Blocks.WATER)) {
+                    b.set(x, ++top, z, art[0]);
+                }
+                if (top > y && b.get(x, top + 1, z).is(Blocks.WATER) && b.noise(x, 82 + salz, z) < 0.6f) {
+                    b.set(x, top + 1, z, Kit.wet(art[b.noise(x, 83 + salz, z) < 0.5f ? 1 : 2].defaultBlockState()));
+                }
+            }
+        }
+    }
+
+    /** In kalten Meeren statt der Korallen: Seetang in Büscheln, Seegras, Seegurken, bemooste Steine. */
+    static void tangbeet(VillageBuilder b, double innen, double aussen, float dicht, int salz) {
+        int R = (int) Math.ceil(aussen);
+        for (int x = -R; x <= R; x++) {
+            for (int z = -R; z <= R; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d < innen || d > aussen || !b.here(x, 0, z)) {
+                    continue;
+                }
+                int y = meeresgrund(b, x, z);
+                if (y == Integer.MIN_VALUE || !seeboden(b.get(x, y, z))) {
+                    continue;
+                }
+                float f = fleck(b, x, 0, z, 3.0, salz);
+                float n = b.noise(x, 79 + salz, z);
+                if (f < dicht && n < 0.55f) {
+                    int hoch = 2 + (int) (b.noise(x, 80 + salz, z) * 6);
+                    for (int h = 1; h <= hoch && b.get(x, y + h, z).is(Blocks.WATER); h++) {
+                        boolean spitze = h == hoch || !b.get(x, y + h + 1, z).is(Blocks.WATER);
+                        b.set(x, y + h, z, spitze ? Blocks.KELP.defaultBlockState() : Blocks.KELP_PLANT.defaultBlockState());
+                        if (spitze) {
+                            break;
+                        }
+                    }
+                } else if (f > 0.86f) {
+                    b.set(x, y + 1, z, n < 0.5f ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
+                } else if (n < 0.2f) {
+                    b.set(x, y + 1, z, Kit.wet((n < 0.15f ? Blocks.SEAGRASS : n < 0.18f ? Blocks.SEA_PICKLE : Kit.mod("cockle_shells", Blocks.SEAGRASS))
+                            .defaultBlockState()));
+                }
+            }
+        }
+    }
+
+    /**
+     * Der Zugang vor einer Tür: von (x, z) an {@code lang} Schritte in Richtung {@code aus}, {@code halb} Blöcke zu beiden Seiten. Höchstens ein Block
+     * Höhenunterschied je Schritt: Hänge werden angeschnitten (mit Stufen {@code treppe}), über Wasser und Senken führt ein Steg aus Brettern auf
+     * Pfosten. Jede Säule kennt nur ihr eigenes Gelände und die Entfernung zur Tür – so passt es über Chunkgrenzen zusammen.
+     */
+    static void zugang(VillageBuilder b, int x, int z, Direction aus, int halb, int lang, Stoff belag, Kit.Wood steg, Block treppe) {
+        Direction s = aus.getClockWise();
+        for (int k = 0; k < lang; k++) {
+            for (int i = -halb; i <= halb; i++) {
+                int px = x + aus.getStepX() * k + s.getStepX() * i;
+                int pz = z + aus.getStepZ() * k + s.getStepZ() * i;
+                int grund = Kit.groundAt(b, px, pz, 12);
+                if (grund == Integer.MIN_VALUE) {
+                    continue;
+                }
+                int offen = grund;
+                while (offen < grund + 12 && !b.get(px, offen, pz).getFluidState().isEmpty()) {
+                    offen++;
+                }
+                int ziel = Math.clamp(offen, -k, k);
+                for (int y = ziel; y <= ziel + 3; y++) {
+                    if (!b.get(px, y, pz).isAir()) {
+                        b.set(px, y, pz, Blocks.AIR.defaultBlockState());
+                    }
+                }
+                boolean hinab = k > 0 && offen <= -k;
+                boolean hinauf = k > 0 && offen >= k;
+                Block stufen = grund >= ziel ? treppe : steg.stairs();
+                if (grund >= ziel && !hinauf) {
+                    set(b, px, ziel - 1, pz, belag);
+                } else if (!hinauf) {
+                    b.set(px, ziel - 1, pz, steg.planks().defaultBlockState());
+                    if (Math.abs(i) == halb && k % 3 == 0) {
+                        fuss(b, px, ziel - 2, pz, 12, (bb, a, c, d) -> steg.logY());
+                    }
+                }
+                if (hinab) {
+                    b.set(px, ziel, pz, VillageBuilder.stairs(stufen, aus.getOpposite(), Half.BOTTOM));
+                } else if (hinauf) {
+                    b.set(px, ziel - 1, pz, VillageBuilder.stairs(treppe, aus, Half.BOTTOM));
+                }
+            }
+        }
+    }
+
+    /**
+     * Ein toter, kahler Baum auf dem Platz bei y = {@code base}: ein krummer Stamm ({@code hoch} Blöcke), vier Äste, die sich gabeln; darunter
+     * Wurzeln bis in den Grund.
+     */
+    static void totbaum(VillageBuilder b, int x, int base, int z, int hoch, Stoff holz, int salz) {
+        double kx = (b.noise(salz, 1, 85) - 0.5) * 2.2;
+        double kz = (b.noise(salz, 2, 85) - 0.5) * 2.2;
+        fuss(b, x, base - 1, z, 8, holz);
+        ast(b, x, base - 1, z, x + kx * 0.5, base + hoch * 0.5, z + kz * 0.5, 0.95, 0.6, holz);
+        ast(b, x + kx * 0.5, base + hoch * 0.5, z + kz * 0.5, x + kx, base + hoch, z + kz, 0.6, 0.5, holz);
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (b.noise(salz, d.ordinal(), 86) < 0.75f) {
+                set(b, x + d.getStepX(), base, z + d.getStepZ(), holz);
+                fuss(b, x + d.getStepX(), base - 1, z + d.getStepZ(), 8, holz);
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            double a = i * Math.PI / 2 + b.noise(salz, i, 87) * 1.3;
+            double t = 0.45 + i * 0.16;
+            double sx = x + kx * t;
+            double sy = base + hoch * t;
+            double sz = z + kz * t;
+            double lang = hoch * (0.5 - i * 0.07);
+            double ex = sx + Math.cos(a) * lang;
+            double ez = sz + Math.sin(a) * lang;
+            double ey = sy + 1.0 + b.noise(salz, i, 88) * 1.5;
+            ast(b, sx, sy, sz, ex, ey, ez, 0.5, 0.5, holz);
+            ast(b, ex, ey, ez, ex + Math.cos(a - 0.7) * 1.6, ey + 1.6, ez + Math.sin(a - 0.7) * 1.6, 0.5, 0.5, holz);
+            ast(b, (sx + ex) / 2, (sy + ey) / 2, (sz + ez) / 2, (sx + ex) / 2 + Math.cos(a + 1.0) * 1.8, (sy + ey) / 2 + 1.4,
+                    (sz + ez) / 2 + Math.sin(a + 1.0) * 1.8, 0.5, 0.5, holz);
+        }
+    }
+
+    /** Ein Käfig aus Eisengittern (3 × 3, zwei hoch) an einer Kette; (x, y, z) ist die Mitte seines Bodens, die Kette reicht bis {@code oben}. */
+    static void kaefig(VillageBuilder b, int x, int y, int z, int oben, @Nullable BlockState insasse) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                boolean rand = dx != 0 || dz != 0;
+                b.set(x + dx, y, z + dz, VillageBuilder.slab(Blocks.DARK_OAK_SLAB, SlabType.TOP));
+                if (rand) {
+                    b.set(x + dx, y + 1, z + dz, Blocks.IRON_BARS.defaultBlockState());
+                    b.set(x + dx, y + 2, z + dz, Blocks.IRON_BARS.defaultBlockState());
+                }
+                b.set(x + dx, y + 3, z + dz, rand ? VillageBuilder.slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM) : Blocks.DARK_OAK_PLANKS.defaultBlockState());
+            }
+        }
+        for (int k = y + 4; k <= oben; k++) {
+            b.set(x, k, z, Blocks.IRON_CHAIN);
+        }
+        if (insasse != null) {
+            b.set(x, y + 1, z, insasse);
+        }
+    }
+
+    /**
+     * Ein Zaun rings um ein Rechteck auf dem gewachsenen Boden: niedrige Mauer, darauf Eisengitter, alle vier Blöcke ein Pfeiler; in Flecken
+     * zerfallen. {@code frei} lässt das Tor offen. Jede Säule steht auf ihrem eigenen Grund.
+     */
+    static void friedhofszaun(VillageBuilder b, int x0, int z0, int x1, int z1, Stoff mauer, Block pfosten, float zerfall, int salz, BiPredicate<Integer, Integer> frei) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                boolean rand = x == x0 || x == x1 || z == z0 || z == z1;
+                if (!rand || frei.test(x, z) || !b.here(x, 0, z)) {
+                    continue;
+                }
+                int y = Kit.groundAt(b, x, z, 8);
+                if (y == Integer.MIN_VALUE || !b.get(x, y, z).getFluidState().isEmpty()) {
+                    continue;
+                }
+                float f = fleck(b, x, 0, z, 3.0, salz);
+                boolean ecke = (x == x0 || x == x1) && (z == z0 || z == z1);
+                boolean pfeiler = ecke || (x == x0 || x == x1 ? Math.floorMod(z - z0, 4) == 0 : Math.floorMod(x - x0, 4) == 0);
+                fuss(b, x, y - 1, z, 3, mauer);
+                if (f < zerfall * 0.5f) {
+                    continue;
+                }
+                set(b, x, y, z, mauer);
+                if (pfeiler) {
+                    set(b, x, y + 1, z, mauer);
+                    if (f > zerfall) {
+                        b.set(x, y + 2, z, pfosten);
+                    }
+                } else if (f > zerfall) {
+                    b.set(x, y + 1, z, Blocks.IRON_BARS.defaultBlockState());
+                }
+            }
         }
     }
 
