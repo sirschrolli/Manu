@@ -926,9 +926,15 @@ final class TownLifeGameTests {
         ServerLevel level = s.level();
         Town town = s.town();
         BlockPos banner = town.banner();
+        // Auf dem Testgelände schweben Banner und Truhe ein paar Blöcke über dem Boden – dort kam der Baumeister nur mit einem Sprung an die
+        // Truhe, und der Fehler fiel in keinem Test auf. Hier steht alles auf der Erde, wie im Spiel
+        for (BlockPos p : BlockPos.betweenClosed(banner.offset(-23, -5, -23), banner.offset(23, -1, 23))) {
+            level.setBlock(p, p.getY() == banner.getY() - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
-                if (dx * dx + dz * dz <= 22) {
+                // (nicht unter dem Banner selbst: Auf Trampelpfad steht es nicht)
+                if (dx * dx + dz * dz <= 22 && (dx != 0 || dz != 0)) {
                     level.setBlock(banner.offset(dx, -1, dz), Blocks.DIRT_PATH.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
@@ -964,7 +970,8 @@ final class TownLifeGameTests {
                 }
             }
         }
-        helper.assertTrue(old != null && Vec3.atBottomCenterOf(old).distanceTo(Vec3.atCenterOf(box)) > 2.6, "Die Szene stimmt nicht: alter Platz " + old);
+        helper.assertTrue(town.hasBanner() && old != null && Vec3.atBottomCenterOf(old).distanceTo(Vec3.atCenterOf(box)) > 2.6,
+                "Die Szene stimmt nicht: Banner " + town.hasBanner() + ", alter Platz " + old);
         builder.teleportTo(old.getX() + 0.5, old.getY(), old.getZ() + 0.5);
         Town.Project house = town.projects().getFirst();
         long start = helper.getTick();
