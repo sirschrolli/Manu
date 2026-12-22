@@ -1449,7 +1449,7 @@ Sobald es ein Release gibt, liegt die JAR auch dauerhaft unter **Releases**.
    Burgruinen entstehen nur in neu erzeugten Gebieten.
 
 Beim ersten Betreten einer Welt läuft das **Intro „Das Siegel“**: Vor deinen Augen schmieden die sechs Drachen das
-Siegel gegen die Dunkelheit – mit eigener Musik und Erzähler. Überspringen mit Leertaste, Enter oder Esc, wieder
+Siegel gegen die Dunkelheit – mit eigener Musik und Untertiteln. Überspringen mit Leertaste, Enter oder Esc, wieder
 ansehen mit `/kaw intro`.
 
 ![Das neue Intro: „Das Siegel“](docs/bilder/intro_siegel.jpg)
