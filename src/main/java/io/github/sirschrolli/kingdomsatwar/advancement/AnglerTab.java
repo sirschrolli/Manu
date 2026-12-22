@@ -112,9 +112,9 @@ final class AnglerTab {
                 "Treasure on the Hook", "Schatz am Haken", 100, "Richer Than a Pirate", "Reicher als ein Pirat");
         reach(fish, "size", "spyglass", Meters.FISH_BEST, "Catch a fish of at least %s cm", "Fang einen Fisch von mindestens %s cm", 100, "This Big!",
                 "So groß war der!", 250, "Bigger Than Me", "Größer als ich", 500, "Monster from the Deep", "Ungeheuer aus der Tiefe");
-        rarity(fish, Rarity.RARE, "prismarine_crystals", 1, 40);
-        rarity(fish, Rarity.EPIC, "amethyst_shard", 1, 25);
-        rarity(fish, Rarity.LEGENDARY, "nether_star", 3, 10);
+        rarity(fish, Rarity.RARE, "prismarine_crystals", 1, "Rare Guest", "Seltener Gast", 40, "Collector of Rarities", "Raritätensammler");
+        rarity(fish, Rarity.EPIC, "amethyst_shard", 1, "The Stuff of Myths", "Stoff für Mythen", 25, "Myth Hunter", "Mythenjäger");
+        rarity(fish, Rarity.LEGENDARY, "nether_star", 3, "Nobody Will Believe This", "Das glaubt dir keiner", 10, "Legend at the Water", "Legende am Wasser");
         once(fish, "perfect_1", "heart_of_the_sea", Meter.tally("fishing/perfect"), "Flawless", "Makellos", "Land a fish without a single slip",
                 "Lande einen Fisch ohne einen einzigen Patzer");
         reach(fish, "perfect", "heart_of_the_sea", Meter.tally("fishing/perfect"), "Land %s fish without a single slip", "Lande %s Fische ohne einen einzigen Patzer",
@@ -123,14 +123,15 @@ final class AnglerTab {
                 "Local Champion", "Lokalmatador", 10, "Undefeated at the Pond", "Ungeschlagen am Teich");
     }
 
-    private static void rarity(Group group, Rarity rarity, String icon, int few, int many) {
+    /** Eine Seltenheit: ein paar Arten davon, dann viele – beide mit eigenem Namen. */
+    private static void rarity(Group group, Rarity rarity, String icon, int few, String fewEn, String fewDe, int many, String manyEn, String manyDe) {
         Supplier<Component> name = () -> Component.translatable(rarity.key());
         String id = rarity.name().toLowerCase(java.util.Locale.ROOT);
-        group.add("rarity_" + id + "_" + few, icon(icon), AdvancementType.TASK, Words.pattern("fish.rarity1.title", name),
+        group.add("rarity_" + id + "_" + few, icon(icon), AdvancementType.TASK, Words.of(fewEn, fewDe),
                 few == 1 ? Words.pattern("fish.rarity.first", name) : Words.pattern("fish.rarity.description", few, name),
                 new Goal.Reach(Meters.fish(rarity), few));
         group.add("rarity_" + id + "_" + many, icon(icon), rarity == Rarity.LEGENDARY ? AdvancementType.CHALLENGE : AdvancementType.GOAL,
-                Words.pattern("fish.rarity2.title", name), Words.pattern("fish.rarity.description", many, name), new Goal.Reach(Meters.fish(rarity), many));
+                Words.of(manyEn, manyDe), Words.pattern("fish.rarity.description", many, name), new Goal.Reach(Meters.fish(rarity), many));
     }
 
     private static void tackle(Tab tab) {

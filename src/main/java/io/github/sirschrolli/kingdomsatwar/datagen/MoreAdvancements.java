@@ -126,6 +126,8 @@ final class MoreAdvancements {
         // Entdecker
         pattern(text, "land.title", "Travelled: %s", "Bereist: %s");
         pattern(text, "land.description", "Set foot in this landscape", "Betritt diese Landschaft");
+        pattern(text, "land.lies", "Set foot in this landscape. It lies %s", "Betritt diese Landschaft. Sie liegt %s");
+        pattern(text, "land.dungeon", "Step through the maw of a dungeon into this place", "Tritt durch den Schlund eines Dungeons an diesen Ort");
         pattern(text, "place.title", "Discovered: %s", "Entdeckt: %s");
         pattern(text, "place.description", "Find this place. It lies %s", "Finde diesen Ort. Er liegt %s");
         // Waffenkammer
@@ -172,8 +174,6 @@ final class MoreAdvancements {
         pattern(text, "fish.chapter.first", "Catch a fish from this chapter of the fish book: %s", "Fang einen Fisch aus diesem Kapitel des Fischbuchs: %s");
         pattern(text, "fish.chapter.description", "Catch %s different kinds of fish from this chapter of the fish book: %s",
                 "Fang %s verschiedene Fischarten aus diesem Kapitel des Fischbuchs: %s");
-        pattern(text, "fish.rarity1.title", "Rare Guest: %s", "Seltener Gast: %s");
-        pattern(text, "fish.rarity2.title", "Whole Shoal: %s", "Ein ganzer Schwarm: %s");
         pattern(text, "fish.rarity.first", "Catch a fish of this rarity: %s", "Fang einen Fisch dieser Seltenheit: %s");
         pattern(text, "fish.rarity.description", "Catch %s different kinds of fish of this rarity: %s", "Fang %s verschiedene Fischarten dieser Seltenheit: %s");
         // Siedlung

@@ -92,6 +92,8 @@ public enum Where {
     TOWERS("in the towers of the archmages", "in den Türmen der Erzmagier"),
     LAIR("in its lair, the dragon compass knows the way", "in seinem Nest, der Drachenkompass kennt den Weg"),
     HOARD("in the hoards of the great dragons", "in den Schätzen der großen Drachen"),
+    MIRROR("behind the old mirrors", "hinter den alten Spiegeln"),
+    CREATION("at the end of all paths", "am Ende aller Wege"),
     ENCHANTING("at the enchanting table", "am Zaubertisch"),
     // ---- Die anderen Welten
     NETHER("in the Nether", "im Nether"),

@@ -70,6 +70,11 @@ final class SettlementTab {
                 new Goal.Reach(Meters.building(type), 1));
     }
 
+    /** Was im Bauverzeichnis „Plan“ heißt, bekommt einen eigenen Satz. */
+    private static void building(Group group, BuildingType type, String icon, String en, String de, String enDesc, String deDesc) {
+        group.task("build_" + type.id(), icon(icon), new Goal.Reach(Meters.building(type), 1), en, de, enDesc, deDesc);
+    }
+
     private static void buildings(Tab tab) {
         Group built = tab.group("buildings", icon("surveyors_rod"), "Stone by Stone", "Stein auf Stein", "Have every kind of building in your settlement",
                 "Hab jede Art von Gebäude in deiner Siedlung");
@@ -87,13 +92,15 @@ final class SettlementTab {
         building(built, BuildingType.JAIL, "iron_bars", "Bread and Water", "Bei Wasser und Brot");
         building(built, BuildingType.GLASSWORKS, "orange_stained_glass", "Hot Sand", "Heißer Sand");
         building(built, BuildingType.ROSE_GARDEN, "rose_bush", "Thorns Included", "Dornen inbegriffen");
-        building(built, BuildingType.CASTLE, "stone_bricks", "Walls Around Everything", "Mauern ringsum");
+        building(built, BuildingType.CASTLE, "stone_bricks", "Walls Around Everything", "Mauern ringsum", "Have a castle in your settlement",
+                "Hab eine Burg in deiner Siedlung");
         building(built, BuildingType.TOWNHOUSE, "white_glazed_terracotta", "Three Floors Up", "Drei Stockwerke hoch");
         building(built, BuildingType.BARRACKS, "iron_helmet", "Lights Out!", "Zapfenstreich");
         building(built, BuildingType.MAP_HOUSE, "filled_map", "The World on a Table", "Die Welt auf einem Tisch");
         building(built, BuildingType.HEDGE_GARDEN, "azalea_leaves", "Neatly Trimmed", "Akkurat gestutzt");
         building(built, BuildingType.THRONE_HALL, "golden_helmet", "Take a Seat", "Nimm Platz");
-        building(built, BuildingType.CUSTOM, "surveyors_rod", "My Own Design", "Selbst entworfen");
+        building(built, BuildingType.CUSTOM, "surveyors_rod", "My Own Design", "Selbst entworfen", "Have a building made from your own blueprint in your settlement",
+                "Hab in deiner Siedlung einen Bau nach deinem eigenen Bauplan");
     }
 
     private static void citizen(Group group, Profession profession, String icon, String en, String de) {
@@ -158,7 +165,7 @@ final class SettlementTab {
                 "Gewinne jede Art von Streit");
         once(war, "castles_1", "stone_bricks", Meters.CASTLES, "The Gate Falls", "Das Tor fällt", "Conquer a castle of the realms", "Erobere eine Burg der Reiche");
         reach(war, "castles", "stone_bricks", Meters.CASTLES, "Hold %s conquered castles of the realms", "Halte %s eroberte Burgen der Reiche", 3, "Conqueror",
-                "Eroberer", 6, "Ruler of the Realms", "Herr über alle Reiche");
+                "Eroberer", 6, "Lord of Many Realms", "Herr vieler Reiche");
         reach(war, "bounties", "wanted_poster", Meter.tally("kingdoms/bounty"), "Collect the reward for %s wanted criminals",
                 "Kassiere das Kopfgeld für %s Gesuchte", 5, "Bounty Collector", "Steckbriefsammler", 25, "Terror of the Outlaws", "Schrecken der Gesetzlosen");
         reach(war, "prisoners", "shackles", Meter.tally("kingdoms/jailer"), "Put %s bandits behind bars", "Bring %s Banditen hinter Gitter", 5, "Full Cells",
@@ -179,7 +186,7 @@ final class SettlementTab {
     private static void trade(Tab tab) {
         Group trade = tab.group("trade", icon("gold_coin"), "Good Business", "Gute Geschäfte", "Become the richest merchant of the kingdoms",
                 "Werde der reichste Händler der Königreiche");
-        reach(trade, "trades", "emerald", Meters.TRADES, "Trade %s times", "Handle %s Mal", 5, "Deal!", "Abgemacht!", 50, "Regular Customer", "Stammkunde", 250,
+        reach(trade, "trades", "emerald", Meters.TRADES, "Trade %s times", "Treib %s Mal Handel", 5, "Deal!", "Abgemacht!", 50, "Regular Customer", "Stammkunde", 250,
                 "Shrewd Trader", "Gewiefter Händler", 1_000, "Merchant Prince", "Handelsfürst");
         reach(trade, "market", "barrel", Meter.tally("kingdoms/market_day"), "Sell something at your market stall %s times",
                 "Verkaufe %s Mal etwas an deinem Marktstand", 10, "Come Closer, Come Closer!", "Nur hereinspaziert!", 100, "Best Stall on the Square",

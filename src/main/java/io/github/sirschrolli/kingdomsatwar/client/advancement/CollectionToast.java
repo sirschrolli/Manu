@@ -114,7 +114,7 @@ public final class CollectionToast implements Toast {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long visibleFor) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, this.width(), this.height());
-        if (this.page >= SINGLE) {
+        if (this.page >= SINGLE && this.lines.size() > SINGLE + 1) {   // bleibt nur einer übrig, zeigt es auch ihn
             graphics.fakeItem(new ItemStack(Items.KNOWLEDGE_BOOK), 8, 8);
             line(graphics, font, Component.translatable("toast.kingdomsatwar.advancements.more", this.lines.size() - SINGLE), 7, TEXT_WIDTH, GOLD);
             line(graphics, font, Component.translatable("toast.kingdomsatwar.advancements.more.hint", Component.keybind("key.advancements")), 18, TEXT_WIDTH,

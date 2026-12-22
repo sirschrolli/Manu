@@ -70,6 +70,7 @@ final class HuntTab {
         kill(legends, "yeti", Where.PEAKS, "snowball");
         kill(legends, "kobold", Where.CAVES, "gold_nugget");
         kill(legends, "mimic", Where.CHEST, "chest");
+        kill(legends, "mirror_image", Where.MIRROR, "mirror_shard");
 
         Group outlaws = tab.group("lawless", icon("shackles"), "Law and Order", "Recht und Ordnung", "Defeat every kind of outlaw",
                 "Besiege jede Art von Gesetzlosen");
@@ -121,6 +122,7 @@ final class HuntTab {
         kill(beyond, "void_maw", Where.VOID, "void_shard");
         kill(beyond, "shard_warden", Where.ABYSS, "abyssite_shard");
         kill(beyond, "distortling", Where.ABYSS, "abyssite_shard");
+        kill(beyond, "seraphling", Where.CREATION, "feather");
 
         Group deep = tab.group("dungeon_foes", icon("iron_door"), "Dungeon Delver", "Kerkerkriecher", "Defeat the monsters of all eight kinds of dungeons",
                 "Besiege die Ungeheuer aller acht Arten von Dungeons");

@@ -182,18 +182,26 @@ final class ExplorerTab {
     // Landschaften
     // =====================================================================================
 
-    private static void land(Group group, String biome, String icon) {
+    private static void land(Group group, String biome, String icon, Words description) {
         Identifier id = biome.startsWith("*") ? KingdomsAtWar.id(biome.substring(1)) : Identifier.withDefaultNamespace(biome);
         group.add("land_" + id.getPath(), icon(icon), AdvancementType.TASK,
-                Words.pattern("land.title", (Supplier<Component>) () -> Component.translatable(id.toLanguageKey("biome"))),
-                Words.pattern("land.description"), new Goal.Land(ResourceKey.create(Registries.BIOME, id)));
+                Words.pattern("land.title", (Supplier<Component>) () -> Component.translatable(id.toLanguageKey("biome"))), description,
+                new Goal.Land(ResourceKey.create(Registries.BIOME, id)));
     }
 
     /** {@code rows}: Landschaft, Symbol, Landschaft, Symbol … (mit Stern: eine der Mod). */
-    private static void lands(Group group, String... rows) {
+    private static void lands(Group group, Words description, String... rows) {
         for (int i = 0; i < rows.length; i += 2) {
-            land(group, rows[i], rows[i + 1]);
+            land(group, rows[i], rows[i + 1], description);
         }
+    }
+
+    private static void lands(Group group, String... rows) {
+        lands(group, Words.pattern("land.description"), rows);
+    }
+
+    private static void lands(Group group, Where where, String... rows) {
+        lands(group, Words.pattern("land.lies", (Supplier<Component>) where::text), rows);
     }
 
     private static void lands(Tab tab) {
@@ -215,34 +223,39 @@ final class ExplorerTab {
                 "river", "sugar_cane", "frozen_river", "ice", "beach", "sand", "snowy_beach", "snowball", "ocean", "kelp", "deep_ocean", "prismarine",
                 "warm_ocean", "brain_coral", "lukewarm_ocean", "seagrass", "deep_lukewarm_ocean", "sea_pickle", "cold_ocean", "cod", "deep_cold_ocean",
                 "salmon", "frozen_ocean", "blue_ice", "deep_frozen_ocean", "packed_ice");
-        lands(tab.group("own_lands", icon("filled_map"), "Lands of the Kingdoms", "Länder der Königreiche", "See the lands that exist nowhere else",
-                "Sieh die Länder, die es nirgends sonst gibt"),
-                "*royal_meadows", "crown_lily", "*primeval_forest", "moss_block", "*mist_moor", "fern", "*rock_gorges", "cobblestone", "*storm_coast",
-                "lightning_rod", "*coral_coast", "fire_coral", "*frost_peaks", "ice_chunk", "*ash_fields", "volcanic_ash", "*ashlands", "magma_block",
-                "*frostbasin", "blue_ice", "*storm_cliffs", "lightning_dragon_scale", "*ancient_grove", "oak_log", "*rugged_wilds", "pointed_dripstone",
-                "*abyssal_grotto", "sea_lantern");
-        lands(tab.group("under_lands", icon("pointed_dripstone"), "Under the Earth", "Unter der Erde", "Climb down into every world of caves",
-                "Steig hinab in jede Höhlenwelt"),
-                "lush_caves", "glow_berries", "dripstone_caves", "dripstone_block", "sulfur_caves", "gunpowder", "deep_dark", "sculk",
-                "*dungeon_crypt", "skeleton_skull", "*dungeon_forge", "anvil", "*dungeon_ice", "ice", "*dungeon_sunken", "prismarine_bricks",
-                "*dungeon_tomb", "sandstone", "*dungeon_nest", "cobweb", "*dungeon_fungal", "brown_mushroom_block", "*dungeon_clockwork", "clock");
-        lands(tab.group("far_lands", icon("ender_eye"), "Fire and Emptiness", "Feuer und Leere", "Cross every land of the Nether, the End, the Void and the Abyss",
-                "Durchquere jede Landschaft des Nethers, des Ends, der Leere und des Abgrunds"),
-                "nether_wastes", "netherrack", "crimson_forest", "crimson_fungus", "warped_forest", "warped_fungus", "soul_sand_valley", "soul_sand",
-                "basalt_deltas", "basalt", "the_end", "end_stone", "end_highlands", "chorus_flower", "end_midlands", "chorus_fruit", "end_barrens",
-                "end_stone_bricks", "small_end_islands", "ender_pearl", "*ender_forest", "ender_eye", "*pearl_grove", "pearl", "*chorus_thicket",
-                "popped_chorus_fruit", "*star_quartz_rifts", "quartz", "*ender_mushroom_woods", "purple_dye", "*void_expanse", "black_concrete",
-                "*void_ruins", "chiseled_deepslate", "*void_crystal_forest", "amethyst_cluster", "*void_shard_cliffs", "void_shard",
-                "*void_stardust_fields", "star_shard", "*void_world_remnants", "dirt", "*abyss_seam", "string", "*abyss_ember_falls", "lava_bucket",
-                "*abyss_fractured_lands", "cracked_stone_bricks", "*abyss_shadow_chasm", "shadow_essence", "*abyss_star_wreck", "raw_sky_iron");
-        lands(tab.group("dream_lands", icon("glow_berries"), "Dream Countries", "Traumländer", "Walk through every land of the Shadow World, the Fae Realm and "
-                + "the Primordial Sea", "Durchwandere jede Landschaft der Schattenwelt, des Feenreichs und des Urmeers"),
-                "*shadow_forest", "shadow_plums", "*pale_wastes", "bone_meal", "*crystal_chasms", "night_crystal_shard", "*soul_marsh", "soul_berries",
-                "*shadow_peaks", "raw_nightsteel", "*glimmer_meadows", "glowstone_dust", "*abyssal_sea", "abyss_pearl", "*floating_isles", "feather",
-                "*shadow_depths", "deepslate", "*glimmerwood", "fae_berries", "*fae_meadows", "pink_petals", "*fae_mushroom_grove", "red_mushroom_block",
-                "*moonlit_lakes", "moonstone", "*thornwild", "rose_bush", "*urmeer_isles", "sand", "*urmeer_reef", "tube_coral",
-                "*urmeer_deep", "aquamarine", "*urmeer_trench", "angler_lure", "*urmeer_kelp_forest", "kelp", "*urmeer_glow_depths", "glow_jelly",
-                "*urmeer_coral_garden", "horn_coral", "*urmeer_pearl_grounds", "pearl");
+        Group own = tab.group("own_lands", icon("filled_map"), "Lands of the Kingdoms", "Länder der Königreiche", "See the lands that exist nowhere else",
+                "Sieh die Länder, die es nirgends sonst gibt");
+        lands(own, "*royal_meadows", "crown_lily", "*primeval_forest", "moss_block", "*mist_moor", "fern", "*rock_gorges", "cobblestone", "*storm_coast",
+                "lightning_rod", "*coral_coast", "fire_coral", "*frost_peaks", "ice_chunk", "*ash_fields", "volcanic_ash");
+        // diese sechs gibt es nur rings um die Nester der Drachen
+        lands(own, Where.COMPASS, "*ashlands", "magma_block", "*frostbasin", "blue_ice", "*storm_cliffs", "lightning_dragon_scale", "*ancient_grove", "oak_log",
+                "*rugged_wilds", "pointed_dripstone", "*abyssal_grotto", "sea_lantern");
+        Group under = tab.group("under_lands", icon("pointed_dripstone"), "Under the Earth", "Unter der Erde", "Climb down into every world of caves",
+                "Steig hinab in jede Höhlenwelt");
+        lands(under, Where.UNDERGROUND, "lush_caves", "glow_berries", "dripstone_caves", "dripstone_block", "sulfur_caves", "gunpowder", "deep_dark", "sculk");
+        lands(under, Words.pattern("land.dungeon"), "*dungeon_crypt", "skeleton_skull", "*dungeon_forge", "anvil", "*dungeon_ice", "ice", "*dungeon_sunken",
+                "prismarine_bricks", "*dungeon_tomb", "sandstone", "*dungeon_nest", "cobweb", "*dungeon_fungal", "brown_mushroom_block", "*dungeon_clockwork",
+                "clock");
+        Group far = tab.group("far_lands", icon("ender_eye"), "Fire and Emptiness", "Feuer und Leere", "Cross every land of the Nether, the End, the Void and "
+                + "the Abyss", "Durchquere jede Landschaft des Nethers, des Ends, der Leere und des Abgrunds");
+        lands(far, Where.NETHER, "nether_wastes", "netherrack", "crimson_forest", "crimson_fungus", "warped_forest", "warped_fungus", "soul_sand_valley",
+                "soul_sand", "basalt_deltas", "basalt");
+        lands(far, Where.END, "the_end", "end_stone", "end_highlands", "chorus_flower", "end_midlands", "chorus_fruit", "end_barrens", "end_stone_bricks",
+                "small_end_islands", "ender_pearl", "*ender_forest", "ender_eye", "*pearl_grove", "pearl", "*chorus_thicket", "popped_chorus_fruit",
+                "*star_quartz_rifts", "quartz", "*ender_mushroom_woods", "purple_dye");
+        lands(far, Where.VOID, "*void_expanse", "black_concrete", "*void_ruins", "chiseled_deepslate", "*void_crystal_forest", "amethyst_cluster",
+                "*void_shard_cliffs", "void_shard", "*void_stardust_fields", "star_shard", "*void_world_remnants", "dirt");
+        lands(far, Where.ABYSS, "*abyss_seam", "string", "*abyss_ember_falls", "lava_bucket", "*abyss_fractured_lands", "cracked_stone_bricks",
+                "*abyss_shadow_chasm", "shadow_essence", "*abyss_star_wreck", "raw_sky_iron");
+        Group dream = tab.group("dream_lands", icon("glow_berries"), "Dream Countries", "Traumländer", "Walk through every land of the Shadow World, the Fae "
+                + "Realm and the Primordial Sea", "Durchwandere jede Landschaft der Schattenwelt, des Feenreichs und des Urmeers");
+        lands(dream, Where.SHADOW, "*shadow_forest", "shadow_plums", "*pale_wastes", "bone_meal", "*crystal_chasms", "night_crystal_shard", "*soul_marsh",
+                "soul_berries", "*shadow_peaks", "raw_nightsteel", "*glimmer_meadows", "glowstone_dust", "*abyssal_sea", "abyss_pearl", "*floating_isles",
+                "feather", "*shadow_depths", "deepslate");
+        lands(dream, Where.FAE, "*glimmerwood", "fae_berries", "*fae_meadows", "pink_petals", "*fae_mushroom_grove", "red_mushroom_block", "*moonlit_lakes",
+                "moonstone", "*thornwild", "rose_bush");
+        lands(dream, Where.URMEER, "*urmeer_isles", "sand", "*urmeer_reef", "tube_coral", "*urmeer_deep", "aquamarine", "*urmeer_trench", "angler_lure",
+                "*urmeer_kelp_forest", "kelp", "*urmeer_glow_depths", "glow_jelly", "*urmeer_coral_garden", "horn_coral", "*urmeer_pearl_grounds", "pearl");
     }
 
     // =====================================================================================
@@ -266,6 +279,7 @@ final class ExplorerTab {
         arena(arenas, "throne_realm", "shattered_crown", "Kneel before no king", "Knie vor keinem König");
         arena(arenas, "world_maw", "world_spear", "Be swallowed by the World Eater", "Lass dich vom Weltenfresser verschlingen");
         arena(arenas, "creation", "creator_spark", "Stand before the Creator", "Steh vor dem Schöpfer");
+        land(arenas, "*mirror_realm", "mirror_shard", Words.of("Meet yourself on the other side of an old mirror", "Triff dich selbst auf der anderen Seite eines alten Spiegels"));
     }
 
     // =====================================================================================

@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.advancement;
 
+import io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot;
 import io.github.sirschrolli.kingdomsatwar.accessory.Worn;
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Entry;
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Goal;
@@ -55,8 +56,11 @@ public final class Meters {
     // =====================================================================================
 
     public static final Meter WALKED = Meter.blocks("walked", Stats.WALK_ONE_CM, Stats.SPRINT_ONE_CM, Stats.CROUCH_ONE_CM);
-    public static final Meter RIDDEN = Meter.blocks("ridden", Stats.HORSE_ONE_CM, Stats.PIG_ONE_CM, Stats.STRIDER_ONE_CM, Stats.HAPPY_GHAST_ONE_CM,
+    /** Auf der Strichliste: Blöcke auf Tieren, deren Wege Minecraft nicht zählt (Drachen, Greife, Sternenrochen) – gemessen vom {@link Collector}. */
+    static final String WINGED = "ride/winged";
+    private static final Meter BY_HOOF = Meter.blocks("by_hoof", Stats.HORSE_ONE_CM, Stats.PIG_ONE_CM, Stats.STRIDER_ONE_CM, Stats.HAPPY_GHAST_ONE_CM,
             Stats.NAUTILUS_ONE_CM);
+    public static final Meter RIDDEN = new Meter("tally/" + WINGED, player -> BY_HOOF.read(player) + Tally.of(player, WINGED));
     public static final Meter SWUM = Meter.blocks("swum", Stats.SWIM_ONE_CM, Stats.WALK_UNDER_WATER_ONE_CM, Stats.WALK_ON_WATER_ONE_CM);
     /** Wie viele Landschaften und Orte schon entdeckt sind. */
     public static final Meter LANDS = done("lands", entry -> entry.goal() instanceof Goal.Land);
@@ -66,7 +70,7 @@ public final class Meters {
     // Kampf
     // =====================================================================================
 
-    /** Alle Bosse, deren Namen das Bestiarium kennt, und die beiden, die es verschweigt. */
+    /** Alle Bosse, die das Bestiarium kennt. */
     public static final Meter BOSSES = new Meter("bosses", player -> Meter.sum(player, Stats.ENTITY_KILLED, Lists.BOSSES));
 
     // =====================================================================================
@@ -83,14 +87,19 @@ public final class Meters {
     // Schmuck
     // =====================================================================================
 
-    public static final Meter JEWELS_WORN = new Meter("jewels_worn", player -> {
-        Worn worn = player.getData(ModAttachments.ACCESSORIES);
+    public static final Meter JEWELS_WORN = new Meter("jewels_worn", player -> jewels(player.getData(ModAttachments.ACCESSORIES)));
+
+    /** Schmuck am Leib: Amulette, Ringe, Armreife und Gürtel, höchstens sieben. Rucksack, Kapuze, Wappenrock und Umhang sind kein Schmuck. */
+    static int jewels(Worn worn) {
         int count = 0;
-        for (ItemStack stack : worn.stacks()) {
-            count += stack.isEmpty() ? 0 : 1;
+        for (AccessorySlot slot : List.of(AccessorySlot.NECKLACE, AccessorySlot.RING, AccessorySlot.BRACELET, AccessorySlot.BELT)) {
+            for (int i = slot.first(); i < slot.first() + slot.count(); i++) {
+                count += worn.get(i).isEmpty() ? 0 : 1;
+            }
         }
         return count;
-    });
+    }
+
     public static final Meter JEWELS = done("jewels", entry -> entry.name().startsWith("jewel_"));
 
     // =====================================================================================
@@ -312,7 +321,6 @@ public final class Meters {
                     }
                 }
             }
-            types.add(ModEntities.SCHROLLI.get());   // ihn verschweigt das Bestiarium
             return List.copyOf(types);
         }
 

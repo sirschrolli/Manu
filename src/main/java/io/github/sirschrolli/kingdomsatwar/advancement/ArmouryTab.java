@@ -294,7 +294,7 @@ final class ArmouryTab {
                 "Meistere die Kunst, Schmuck zu tragen");
         once(worn, "jewels_1", "gold_nugget", Meters.JEWELS_WORN, "A Touch of Gold", "Ein Hauch von Gold", "Wear a piece of jewellery", "Trage ein Schmuckstück");
         reach(worn, "jewels", "gold_nugget", Meters.JEWELS_WORN, "Wear %s pieces of jewellery at the same time", "Trage %s Schmuckstücke zugleich", 4, "Glittering",
-                "Glitzernd", 8, "Jingling with Every Step", "Es klimpert bei jedem Schritt");
+                "Glitzernd", 7, "Jingling with Every Step", "Es klimpert bei jedem Schritt");
         reach(worn, "jewels_found", "jade_ring", Meters.JEWELS, "Collect %s different pieces of jewellery", "Sammle %s verschiedene Schmuckstücke", 10,
                 "Magpie", "Diebische Elster", 40, "Jeweller", "Juwelier", 80, "Treasure Chamber", "Schatzkammer");
     }

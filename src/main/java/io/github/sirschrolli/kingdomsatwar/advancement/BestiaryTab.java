@@ -199,6 +199,7 @@ final class BestiaryTab {
         seen(legends, "yeti", Where.PEAKS, "snowball");
         seen(legends, "kobold", Where.CAVES, "gold_nugget");
         seen(legends, "mimic", Where.CHEST, "chest");
+        seen(legends, "mirror_image", Where.MIRROR, "mirror_shard");
         seen(legends, "will_o_wisp", Where.SWAMP, "wisp_dust");
         seen(legends, "zombie_nautilus", Where.SEA, "nautilus_shell");
         seen(legends, "ghost_hound", Where.HUNT, "bone");
@@ -271,6 +272,7 @@ final class BestiaryTab {
         seen(beyond, "star_spiderling", Where.WEAVER, "string");
         seen(beyond, "shard_warden", Where.ABYSS, "abyssite_shard");
         seen(beyond, "distortling", Where.ABYSS, "abyssite_shard");
+        seen(beyond, "seraphling", Where.CREATION, "feather");
     }
 
     private static void dungeons(Tab tab) {
@@ -357,6 +359,7 @@ final class BestiaryTab {
         faced(great, "shattered_king", "thron", "shattered_crown");
         faced(great, "hour_warden", "uhrturm", "minute_hand");
         faced(great, "world_eater", "schlund_der_welten", "world_spear");
+        faced(great, "schrolli", Where.CREATION, "creator_spark");
 
         Group keepers = tab.group("keepers", icon("chain_belt"), "Keepers of the Wonders", "Hüter der Wunder", "Stand before every mini boss",
                 "Steh vor jedem Mini-Boss");

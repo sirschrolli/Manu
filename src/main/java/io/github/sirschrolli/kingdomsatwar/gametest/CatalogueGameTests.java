@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.accessory.Accessory;
 import io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot;
@@ -13,10 +14,12 @@ import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Group;
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Tab;
 import io.github.sirschrolli.kingdomsatwar.advancement.Collector;
 import io.github.sirschrolli.kingdomsatwar.advancement.Feats;
+import io.github.sirschrolli.kingdomsatwar.advancement.Meters;
 import io.github.sirschrolli.kingdomsatwar.advancement.Tally;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.fae.Mondhain;
 import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
+import io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
@@ -57,6 +60,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,6 +88,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -356,11 +361,20 @@ final class CatalogueGameTests {
         var server = helper.getLevel().getServer();
         List<String> wrong = new ArrayList<>();
         Set<ResourceKey<Biome>> biomes = new HashSet<>();
-        for (ServerLevel level : server.getAllLevels()) {
-            level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes().forEach(biome -> biome.unwrapKey().ifPresent(biomes::add));
+        // die Testwelt ist flach und hat nur die Welten von Minecraft: gefragt wird, was eine gewöhnliche Welt hätte, dazu die Welten der Mod
+        List<LevelStem> worlds = new ArrayList<>(server.registryAccess().lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value()
+                .createWorldDimensions().dimensions().values());
+        var ops = RegistryOps.create(JsonOps.INSTANCE, server.registryAccess());
+        server.getResourceManager().listResources("dimension", id -> id.getPath().endsWith(".json")).forEach((id, file) -> {
+            try (var reader = file.openAsReader()) {
+                worlds.add(LevelStem.CODEC.parse(ops, JsonParser.parseReader(reader)).getOrThrow());
+            } catch (IOException e) {
+                wrong.add("Welt nicht lesbar: " + id + " " + e);
+            }
+        });
+        for (LevelStem world : worlds) {
+            world.generator().getBiomeSource().possibleBiomes().forEach(biome -> biome.unwrapKey().ifPresent(biomes::add));
         }
-        WorldPresets.getNormalOverworld(server.registryAccess()).generator().getBiomeSource().possibleBiomes()
-                .forEach(biome -> biome.unwrapKey().ifPresent(biomes::add));
         // die Länder der Drachennester malt erst das Nest in die Landschaft
         server.registryAccess().lookupOrThrow(Registries.BIOME).listElements().filter(ModBiomes::isNestBiome).forEach(biome -> biomes.add(biome.key()));
         Set<ResourceKey<Structure>> built = new HashSet<>();
@@ -483,6 +497,13 @@ final class CatalogueGameTests {
     // Jede Art, etwas zu erreichen
     // =====================================================================================
 
+    /** Er schaut in diese Richtung (auch mit dem Kopf). */
+    private static void turn(ServerPlayer player, float yaw) {
+        player.snapTo(player.getX(), player.getY(), player.getZ(), yaw, 0.0f);
+        player.setYHeadRot(yaw);
+        player.yHeadRotO = yaw;
+    }
+
     /** Gesehen ist, was nah, vor den Augen und nicht hinter einer Wand ist. */
     private static void sight(GameTestHelper helper) {
         ServerPlayer player = player(helper, "fortschritt-auge");
@@ -492,11 +513,11 @@ final class CatalogueGameTests {
             Collector.look(player);
             has(helper, player, "bestiary/seen_wolf", "steht vor ihm");
             // hinter ihm
-            player.snapTo(player.getX(), player.getY(), player.getZ(), 180.0f, 0.0f);
+            turn(player, 180.0f);
             mobs.add(still(helper, ModEntities.FOX.get(), 4.5, 6.5));
             Collector.look(player);
             lacks(helper, player, "bestiary/seen_fox", "steht hinter ihm");
-            player.snapTo(player.getX(), player.getY(), player.getZ(), 0.0f, 0.0f);
+            turn(player, 0.0f);
             // hinter einer Wand
             for (int x = 2; x <= 7; x++) {
                 for (int y = 1; y <= 4; y++) {
@@ -761,6 +782,19 @@ final class CatalogueGameTests {
             helper.assertTrue(player.startRiding(horse, true, true), "Er kommt nicht aufs Pferd");
             has(helper, player, "bestiary/ride_horse", "aufgesessen");
             player.stopRiding();
+            // den Weg auf einem Greif zählt Minecraft nicht: Er wird von Blick zu Blick gemessen
+            TamableAnimal griffin = (TamableAnimal) (Mob) still(helper, BiomeBeasts.GRIFFIN.get(), 6.5, 4.5);
+            mobs.add(griffin);
+            griffin.tame(player);
+            helper.assertTrue(player.startRiding(griffin, true, true), "Er kommt nicht auf den Greif");
+            Collector.look(player);
+            griffin.setPos(griffin.getX() + 12.0, griffin.getY(), griffin.getZ());
+            player.setPos(player.getX() + 12.0, player.getY(), player.getZ());
+            Collector.look(player);
+            long ridden = Meters.RIDDEN.read(player);
+            helper.assertTrue(ridden == 12, "Auf dem Greif zurückgelegt: " + ridden + " statt 12 Blöcke");
+            has(helper, player, "bestiary/ride_griffin", "auf dem Greif");
+            player.stopRiding();
             Animal cow = (Animal) (Mob) still(helper, ModEntities.CATTLE.get(), 3.5, 8.5);
             Animal bull = (Animal) (Mob) still(helper, ModEntities.CATTLE.get(), 5.5, 8.5);
             mobs.add(cow);
@@ -843,11 +877,16 @@ final class CatalogueGameTests {
                 if (!courts(parent)) {
                     wrong.add(entry.id() + " sucht nie einen Partner");
                 }
-                AgeableMob child = parent.getBreedOffspring(level, other);
-                if (child == null) {
-                    childless.add(entry.name());
-                } else {
-                    child.discard();
+                try {
+                    AgeableMob child = parent.getBreedOffspring(level, other);
+                    if (child == null) {
+                        childless.add(entry.name());
+                    } else {
+                        child.discard();
+                    }
+                } catch (RuntimeException e) {
+                    KingdomsAtWar.LOGGER.error("[Fortschritte] {}", entry.id(), e);
+                    wrong.add(entry.id() + ": " + e);
                 }
                 parent.discard();
                 other.discard();

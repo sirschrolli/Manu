@@ -43,6 +43,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -84,6 +89,8 @@ public final class Collector {
     private static final double SEARCH = 40.0;
     /** So oft prüft er je Blick höchstens, ob eine Wand dazwischen steht. */
     private static final int MAX_LOOKS = 8;
+    /** Der weiteste Ritt zwischen zwei Blicken (Blöcke). */
+    private static final double LONGEST_RIDE = 200.0;
     /** Zwischen zwei Meldungen im Chat aller Spieler liegt mindestens so viel Zeit (Ticks). */
     private static final int ANNOUNCE_GAP = 100;
     /** Ab so vielen nachgeholten Fortschritten sagt er beim Betreten Bescheid. */
@@ -97,6 +104,9 @@ public final class Collector {
         boolean quiet;
         int caughtUp;
         int announcedAt = -ANNOUNCE_GAP;
+        /** Das Reittier beim letzten Blick (Kennung, -1 = keines) und wo es war – für Wege, die Minecraft nicht zählt. */
+        int mount = -1;
+        Vec3 mountAt = Vec3.ZERO;
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -311,6 +321,25 @@ public final class Collector {
                 give(player, state, ride);
             }
         }
+        ride(player, state);
+    }
+
+    /** Misst den Weg auf Drachen, Greifen und Sternenrochen (von Blick zu Blick, geradeaus): Minecraft zählt nur Pferde und Ähnliches. */
+    private static void ride(ServerPlayer player, State state) {
+        Entity mount = player.getVehicle();
+        if (!(mount instanceof LivingEntity) || mount instanceof AbstractHorse || mount instanceof Pig || mount instanceof Strider
+                || mount instanceof HappyGhast || mount instanceof AbstractNautilus) {
+            state.mount = -1;
+            return;
+        }
+        if (state.mount == mount.getId()) {
+            double way = state.mountAt.distanceTo(player.position());
+            if (way < LONGEST_RIDE) {   // weiter kommt keiner in zwei Sekunden: Dann hat ihn etwas versetzt
+                Tally.add(player, Meters.WINGED, (int) Math.round(way));
+            }
+        }
+        state.mount = mount.getId();
+        state.mountAt = player.position();
     }
 
     private static boolean owned(OwnableEntity entity, ServerPlayer player) {
@@ -394,11 +423,9 @@ public final class Collector {
                 armor += slot == EquipmentSlot.OFFHAND ? 0 : 1;
             }
         }
-        int jewels = 0;
         for (ItemStack stack : worn.stacks()) {
             if (!stack.isEmpty()) {
                 dressed.add(stack.getItem());
-                jewels++;
             }
         }
         if (dressed.isEmpty()) {
@@ -409,7 +436,7 @@ public final class Collector {
                 give(player, state, entry);
             }
         }
-        if (armor == 4 && jewels >= 4 && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && player.getMainHandItem().has(DataComponents.WEAPON)) {
+        if (armor == 4 && Meters.jewels(worn) >= 4 && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && player.getMainHandItem().has(DataComponents.WEAPON)) {
             give(player, "armoury/full_kit");
         }
     }
