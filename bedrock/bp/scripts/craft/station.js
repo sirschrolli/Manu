@@ -3,7 +3,8 @@
 //
 //   station("brew_kettle", {
 //     use({ block, player, at, dimension, item, face }) { … }        angetippt (item: was der Spieler in der Hand hat)
-//     place({ block, … }), gone({ block, permutation, at, … })       gesetzt; fort (abgebaut, gesprengt)
+//     place({ block, … }), gone({ block, permutation, at, … })       gesetzt; fort (abgebaut, gesprengt, durch Befehl)
+//     broken({ player, permutation, at, … })                         von einem Spieler abgebaut (kommt vor `gone`)
 //     tick({ block, … })                                             dafür „kingdomsatwar:station_tick“ und „minecraft:tick“ am Block
 //   })
 import { world } from "@minecraft/server";
@@ -34,6 +35,9 @@ component("kingdomsatwar:station", {
   },
   onPlace({ block, previousBlock }, { params }) {
     if (previousBlock.type.id !== block.typeId) call("place", params.name, { block });
+  },
+  onPlayerBreak({ block, player, brokenBlockPermutation }, { params }) {
+    if (player?.isValid) call("broken", params.name, { block, player, permutation: brokenBlockPermutation });
   },
   onBreak({ block, brokenBlockPermutation }, { params }) {
     if (block.typeId !== brokenBlockPermutation.type.id) call("gone", params.name, { block, permutation: brokenBlockPermutation });

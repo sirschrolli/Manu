@@ -1,0 +1,19 @@
+// Spielt die Minispiele für die Proben: liest den Stand des Spiels statt des Bilds und drückt, was ein Mensch drücken würde.
+import { hands, playing, session } from "../../craft/play.js";
+
+export async function bot(me, wait, { until = 1400 } = {}) {
+  for (let i = 0; i < until && playing(me); i++) {
+    const s = session(me), game = s.game, state = game.state?.() ?? {}, lag = s.lag ?? 2;
+    if (!s.running) hands(me, { tap: s.wait > 8, held: false, x: 0, y: 0 });
+    else if (game.target !== undefined) hands(me, { x: Math.sin(game.target), y: Math.cos(game.target) });
+    else if (game.middle) hands(me, { held: state.level + state.speed * 0.3 < game.middle(s.me.t / 20) });
+    else if (state.fish !== undefined) hands(me, { held: state.zone + state.speed * 0.28 + state.size / 2 < state.fish });
+    else if (state.done !== undefined) hands(me, { tap: !state.flying && state.done >= state.zone + 0.03 });
+    else if (state.place !== undefined) hands(me, { tap: !state.rest && state.zone !== undefined && Math.abs((state.place - state.zone) * state.way / state.pace - lag) <= 0.55 });
+    else if (state.knife !== undefined) {
+      if (state.seasoning) hands(me, { held: !state.over && state.salt < state.goal });
+      else hands(me, { held: false, tap: state.mark !== undefined && Math.abs((state.knife - state.mark) * state.way / state.pace - lag) <= 0.6 });
+    }
+    await wait(1);
+  }
+}

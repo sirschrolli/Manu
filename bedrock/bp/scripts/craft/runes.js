@@ -1,0 +1,94 @@
+// Runenschmiede: setzt einen Runenstein in eine Nahkampfwaffe oder ein Rüstungsteil. Eine Rune je Stück, eine neue ersetzt die alte; auf
+// Verfluchtem hält keine. Was die Runen bewirken, steht in gear.js. Regeln: Java rune/*.
+import { COST, MIN_COST, RUNES } from "../data/recipes_rune.js";
+import { RUNES as SIGNS } from "../data/craft_glyphs.js";
+import { emit } from "../core/bus.js";
+import { particle, sound } from "../core/fx.js";
+import { loreLines, relore } from "../core/lore.js";
+import { list } from "../core/menu.js";
+import { stat } from "../core/stats.js";
+import { actionbar, join, lines, t } from "../core/text.js";
+import { soon } from "../core/time.js";
+import { rand } from "../core/vec.js";
+import { creative, nameOf, slots } from "./bag.js";
+import { refit } from "./gear.js";
+import { isArmor, isCursed, isWeapon, runeOf, WORN } from "./pieces.js";
+import { station } from "./station.js";
+
+/** Die Farbe einer Rune als nächstes Farbzeichen. */
+const TINT = { thurisaz: "§f", kenaz: "§6", isa: "§b", ansuz: "§d", berkano: "§a", uruz: "§c", ehwaz: "§e", laguz: "§9" };
+export const runeTitle = id => join(TINT[id], SIGNS[id], " ", t(`rune.kingdomsatwar.${id}`), " – ", t(`rune.kingdomsatwar.${id}.meaning`));
+
+loreLines("Rune", 20, stack => {
+  const id = runeOf(stack);
+  return RUNES[id] ? [runeTitle(id), join("§9  ", t(`rune.kingdomsatwar.${id}.effect`))] : [];
+});
+
+/** So viele Stufen kostet es (Runenkunde macht es billiger). */
+export const runeCost = player => Math.max(MIN_COST, COST - Math.round(stat(player, "rune_levels")));
+export const fits = (stack, id) => (RUNES[id].kind === "weapon" ? isWeapon(stack) : isArmor(stack));
+
+export function inscribe(stack, id) {
+  stack.setDynamicProperty("kaw:rune", id);
+  return relore(stack);
+}
+
+/** Alles, was sich beschriften lässt: Inventar, zweite Hand und was er trägt. */
+export function pieces(player, test) {
+  const worn = player.getComponent("minecraft:equippable");
+  return [...Object.values(WORN).map(name => worn.getEquipmentSlot(name)), ...slots(player)].filter(slot => slot.hasItem() && test(slot.getItem()));
+}
+
+function setRune(player, block, slot, stone) {
+  const stack = slot.getItem(), id = stone.getItem()?.typeId.replace(/^kingdomsatwar:|_rune_stone$/g, ""), cost = runeCost(player);
+  if (!RUNES[id] || !stack || !fits(stack, id)) return;
+  if (!creative(player) && player.level < cost) return actionbar(player, "§c", t("gui.kingdomsatwar.rune_forge.cost", cost));
+  slot.setItem(inscribe(stack, id));
+  if (!creative(player)) {
+    player.addLevels(-cost);
+    if (stone.amount > 1) stone.amount -= 1;
+    else stone.setItem(undefined);
+  }
+  refit(player);
+  const at = block.bottomCenter(), dimension = block.dimension, spot = high => ({ x: at.x + rand(-0.4, 0.4), y: at.y + high + rand(0, 0.5), z: at.z + rand(-0.4, 0.4) });
+  sound(dimension, "random.anvil_use", at, { volume: 0.6, pitch: 1.3 });
+  sound(dimension, "chime.amethyst_block", at, { volume: 1.2, pitch: 0.8 });
+  sound(dimension, "block.enchanting_table.use", at, { volume: 0.8, pitch: 1.1 });
+  const color = RUNES[id].color, tint = { "variable.color": { red: (color >> 16) / 255, green: (color >> 8 & 255) / 255, blue: (color & 255) / 255 } };
+  for (let i = 0; i < 12; i++) particle(dimension, "minecraft:enchanting_table_particle", spot(1.1));
+  for (let i = 0; i < 10; i++) particle(dimension, "kingdomsatwar:effect", spot(1), tint);
+  actionbar(player, runeTitle(id));
+  emit("rune_set", { player, rune: id, id: stack.typeId });
+}
+
+/** Erst der Stein, dann das Stück. */
+function open(player, block) {
+  const stones = pieces(player, stack => /_rune_stone$/.test(stack.typeId) && RUNES[stack.typeId.replace(/^kingdomsatwar:|_rune_stone$/g, "")]);
+  return list(player, {
+    title: t("container.kingdomsatwar.rune_forge"),
+    body: lines(t(stones.length ? "kaw.rune.which" : "kaw.rune.none"), "", join("§7", t("gui.kingdomsatwar.rune_forge.cost", runeCost(player)))),
+    entries: stones.map(stone => {
+      const id = stone.getItem().typeId.replace(/^kingdomsatwar:|_rune_stone$/g, "");
+      return { text: join(t(`rune.kingdomsatwar.${id}`), " – ", t(`rune.kingdomsatwar.${id}.meaning`)), info: t(`rune.kingdomsatwar.${id}.effect`), icon: `textures/kaw/item/${id}_rune_stone`, run: () => choose(player, block, stone, id) };
+    }),
+  });
+}
+
+function choose(player, block, stone, id) {
+  const found = pieces(player, stack => fits(stack, id));
+  return list(player, {
+    title: t(`rune.kingdomsatwar.${id}`),
+    body: lines(t(`rune.kingdomsatwar.${id}.effect`), join("§7", t(`rune.kingdomsatwar.for_${RUNES[id].kind === "weapon" ? "weapons" : "armor"}`)), "", t(found.length ? "kaw.rune.piece" : "kaw.rune.no_piece")),
+    entries: [
+      ...found.map(slot => {
+        const stack = slot.getItem(), old = runeOf(stack);
+        const problem = isCursed(stack) ? "cursed" : old === id ? "same" : undefined;
+        const info = problem ? join("§c", t(`gui.kingdomsatwar.rune_forge.${problem}`)) : old ? t("gui.kingdomsatwar.rune_forge.replaces", t(`rune.kingdomsatwar.${old}`)) : undefined;
+        return { text: nameOf(stack.typeId), info, run: () => (problem ? actionbar(player, "§c", t(`gui.kingdomsatwar.rune_forge.${problem}`)) : setRune(player, block, slot, stone)) };
+      }),
+      { text: t("kaw.menu.back"), run: () => open(player, block) },
+    ],
+  });
+}
+
+station("rune_forge", { use: ({ player, block }) => soon(() => open(player, block), "Runenschmiede") });

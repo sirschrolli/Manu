@@ -1,0 +1,6 @@
+{
+  "iron_fishing_rod gold_fishing_rod dragon_fishing_rod shadow_fishing_rod glut_fishing_rod star_fishing_rod kraken_fishing_rod": {
+    "minecraft:item": { "components": { "minecraft:interact_button": "action.kaw.cast" } }
+  },
+  "bait_worm bait_glow": { "minecraft:item": { "components": { "minecraft:allow_off_hand": true } } }
+}

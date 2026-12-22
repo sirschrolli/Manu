@@ -3,7 +3,7 @@
 //
 //   const points = await play(player, game, { at, block, reach });      // undefined: aufgehört, weggegangen, gestorben
 //
-//   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), step(input, me), draw(me), scene(me) }
+//   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), now: true (beginnt sofort), step(input, me), draw(me), scene(me) }
 //     input: { tap, held, released, x, y, lag }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach
 //     step gibt etwas zurück, sobald das Spiel aus ist; me.t zählt die Ticks, me.say(text, farbe) zeigt kurz ein Urteil, me.sound(…) klingt
 //     draw gibt Zeilen zurück, jede eine Liste von Textstücken
@@ -129,7 +129,7 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
   sessions.get(player.id)?.finish(undefined);
   return new Promise(resolve => {
     const s = {
-      player, game, at, reach, dimension: player.dimension, block: block?.typeId, opened: system.currentTick, running: false, wait: 0,
+      player, game, at, reach, dimension: player.dimension, block: block?.typeId, opened: system.currentTick, running: !!game.now, wait: 0,
       taps: 0, uses: 0, lastUse: -99, held: true, fake: {}, locks: [], quit: undefined, unlocked: false,
       me: {
         player, t: 0, said: undefined,

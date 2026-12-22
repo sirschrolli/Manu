@@ -1,9 +1,11 @@
 """Schritt „craft“: Handwerk und Angeln. Zeichnet die Zeichenseite E2 (Balken der Minispiele, Symbole) aus den Bildern der Java-Mod und schreibt
 dazu scripts/data/craft_glyphs.js – dort steht, welches Zeichen was ist, damit Bild und Script nie auseinanderlaufen."""
 import json
+import re
 
 from PIL import Image, ImageDraw
 
+from . import worldbiomes
 from .common import MOD
 
 PAGE = 0xE200
@@ -218,6 +220,110 @@ def musts(ctx) -> None:
     ctx.report(f"{len(MUST)} Sude")
 
 
+#: enchantable-Platz -> Art des Stücks in den Scripts
+KINDS = {"armor_head": "head", "armor_torso": "chest", "armor_legs": "legs", "armor_feet": "feet", "melee_spear": "spear", "cosmetic_head": "head"}
+WORN = {"slot.armor.head": "head", "slot.armor.chest": "chest", "slot.armor.legs": "legs", "slot.armor.feet": "feet"}
+
+
+def pieces(ctx) -> None:
+    """Art und Stärke jedes eigenen Stücks (Schaden der Waffe, Rüstungspunkte) – aus dem fertigen Paket gelesen."""
+    table = {}
+    for file in sorted((ctx.bp / "items").glob("*.json")):
+        text = file.read_text(encoding="utf-8")
+        if '"minecraft:durability"' not in text:
+            continue
+        item = json.loads(text)["minecraft:item"]
+        c = item["components"]
+        slot = c.get("minecraft:enchantable", {}).get("slot")
+        worn = WORN.get(c.get("minecraft:wearable", {}).get("slot"))
+        kind = worn or KINDS.get(slot, slot)
+        if not kind or not item["description"]["identifier"].startswith(MOD):
+            continue
+        damage = c.get("minecraft:damage", 0)
+        table[item["description"]["identifier"].split(":")[1]] = [kind, c["minecraft:wearable"].get("protection", 0) if worn else damage.get("value", 0) if isinstance(damage, dict) else damage]
+    rows = ",\n".join(f"{json.dumps(name)}:{json.dumps(value, separators=(',', ':'))}" for name, value in table.items())
+    ctx.write("bp", "scripts/data/craft_pieces.js", "// Eigene Waffen, Werkzeuge und Rüstungen: Art, dazu Schaden oder Rüstungspunkte – erzeugt von tools/kaw/craft.py, nicht von Hand ändern.\n"
+              f"export const PIECES = {{\n{rows}\n}};\n")
+    ctx.report(f"{len(table)} Stücke")
+
+
+#: Spielarten, die Bedrock als eigene Biome führt und Java nicht (mehr) kennt
+VARIANTS = {
+    "bamboo_jungle_hills": "bamboo_jungle", "birch_forest_hills": "birch_forest", "birch_forest_hills_mutated": "old_growth_birch_forest", "cold_taiga_hills": "snowy_taiga",
+    "cold_taiga_mutated": "snowy_taiga", "deep_warm_ocean": "deep_lukewarm_ocean", "desert_hills": "desert", "desert_mutated": "desert", "extreme_hills_edge": "windswept_hills",
+    "extreme_hills_plus_trees_mutated": "windswept_forest", "forest_hills": "forest", "ice_mountains": "snowy_plains", "jungle_edge_mutated": "sparse_jungle", "jungle_hills": "jungle",
+    "jungle_mutated": "jungle", "legacy_frozen_ocean": "frozen_ocean", "mega_taiga_hills": "old_growth_pine_taiga", "mesa_plateau": "badlands", "mesa_plateau_mutated": "badlands",
+    "mesa_plateau_stone_mutated": "wooded_badlands", "mushroom_island_shore": "mushroom_fields", "redwood_taiga_hills_mutated": "old_growth_spruce_taiga", "roofed_forest_mutated": "dark_forest",
+    "savanna_plateau_mutated": "windswept_savanna", "swampland_mutated": "swamp", "taiga_hills": "taiga", "taiga_mutated": "taiga", "ice_caves": "frozen_peaks",
+}
+
+
+def biomes(ctx) -> None:
+    """Welches Biom der Java-Fassung ein Biom von Bedrock ist – für Fische, Fallen und alles, was dort nach Biomen geht."""
+    table = {new: old for old, new in worldbiomes.NAMES.items() if new != "the_end"} | VARIANTS
+    ctx.write("bp", "scripts/data/craft_biomes.js", "// Biom von Bedrock -> sein Name in der Java-Fassung (nur, wo sie sich unterscheiden) – erzeugt von tools/kaw/craft.py, nicht von Hand ändern.\n"
+              f"export const JAVA_BIOMES = {json.dumps(table)};\n")
+
+
+def float_(ctx) -> None:
+    """Der Schwimmer mit seiner Schnur: Die Schnur ist ein Balken von einem Block Länge, den die Bewegung zur Rutenspitze dreht und streckt."""
+    image = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(image)
+    for y in range(8):                                              # oben Rot, unten Weiß, dazwischen ein dunkler Ring
+        shade = ((238, 92, 72), (222, 62, 50), (206, 48, 42), (60, 34, 36), (244, 244, 246), (232, 232, 238), (212, 214, 224), (186, 190, 204))[y]
+        d.line((0, y, 7, y), fill=shade + (255,))
+    d.line((1, 0, 1, 2), fill=(255, 170, 150, 255))
+    d.rectangle((8, 0, 9, 7), fill=(44, 38, 40, 255))               # Antenne und Öse
+    d.rectangle((0, 8, 15, 11), fill=(232, 234, 240, 255))          # Schnur
+    d.rectangle((8, 12, 9, 15), fill=(150, 154, 166, 255))          # Haken
+    target = ctx.rp / "textures/kaw/entity/bobber.png"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    ctx._make_room(target)
+    image.save(target, optimize=True)
+
+
+def notes(ctx) -> None:
+    """Was das Fischbuch über jede Art erzählt. Die 8.369 Notizen der Java-Mod sind aus rund 1.150 Sätzen gebaut – hier stehen die Sätze einmal
+    und je Art ihre Nummern."""
+    keys = [line.split(",", 1)[0] for line in (ctx.bp / "scripts/fishing/species.js").read_text(encoding="utf-8").split("`")[1].split("\n")]
+    split = lambda text: re.split(r"(?<=[.!?…]) (?=[A-ZÄÖÜ„“\"'])", text)
+    numbers, rows, missing = {}, [], 0
+    for key in keys:
+        de, en = ctx.name(f"fishing.{MOD}.note.{key}"), ctx.name(f"fishing.{MOD}.note.{key}", "en_US")
+        if not de or not en:
+            missing += 1
+            rows.append("")
+            continue
+        a, b = split(de), split(en)
+        if len(a) != len(b):
+            a, b = [de], [en]
+        row = []
+        for pair in zip(a, b):
+            if pair not in numbers:
+                numbers[pair] = len(numbers)
+                ctx.text(f"angeln.note.{numbers[pair]}", *pair)
+            row.append(_base36(numbers[pair]))
+        rows.append(".".join(row))
+    if missing:
+        ctx.warn(f"craft: {missing} Fische ohne Notiz")
+    ctx.write("bp", "scripts/fishing/notes.js", "// Notizen des Fischbuchs: je Art (Reihenfolge wie species.js) die Nummern ihrer Sätze (angeln.note.<n>, zur Basis 36) – erzeugt von\n"
+              f"// tools/kaw/craft.py, nicht von Hand ändern.\nexport const NOTES = `{chr(10).join(rows)}`;\n")
+    ctx.report(f"{len(numbers)} Sätze fürs Fischbuch")
+
+
+def _base36(n: int) -> str:
+    out = ""
+    while True:
+        n, r = divmod(n, 36)
+        out = "0123456789abcdefghijklmnopqrstuvwxyz"[r] + out
+        if not n:
+            return out
+
+
 def run(ctx) -> None:
     glyphs(ctx)
+    float_(ctx)
+    notes(ctx)
+    biomes(ctx)
     musts(ctx)
+    pieces(ctx)

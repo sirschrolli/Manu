@@ -1,0 +1,191 @@
+// Schmiede, Runen, Verzauberungen, Flüche und Priester, Beutestempel, Schneider, Glasbläser.
+import { ItemStack, world } from "@minecraft/server";
+import { answers, probe } from "./lib/probe.js";
+import { bot } from "./lib/bot.js";
+import { countOf, give } from "../craft/bag.js";
+import { choices, curse, liftPrice } from "../craft/curses.js";
+import { enchant, joined, MAGIC, refused, tableGift, tome } from "../craft/enchant.js";
+import { armorShare, outfit, spellShare, strikeBonus } from "../craft/gear.js";
+import { windowOf, windowStack } from "../craft/glass.js";
+import { curseOf, forgeOf, isArmor, isWeapon, magicOf, materials, runeOf } from "../craft/pieces.js";
+import { inscribe } from "../craft/runes.js";
+import { gradeOf, setGrade } from "../craft/smith.js";
+import { redeem, stamp } from "../craft/stamps.js";
+import { dishOnCard } from "../craft/kitchen.js";
+import { stat } from "../core/stats.js";
+import { total } from "../core/coins.js";
+
+const lore = stack => JSON.stringify(stack.getRawLore());
+
+probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
+  // Rechnen
+  equal([3, 4, 6, 8, 10].map(gradeOf), [0, 1, 2, 3, 4], "Güte aus Schlägen");
+  equal([armorShare(15, 5), spellShare(0)].map(v => Math.round(v * 1000)), [500, 0], "fünf Rüstungspunkte mehr halbieren, was bei 15 noch durchkommt");
+  const s = id => new ItemStack(id);
+  equal([isWeapon(s("minecraft:iron_sword")), isWeapon(s("minecraft:iron_pickaxe")), isArmor(s("kingdomsatwar:steel_helmet")), isArmor(s("minecraft:elytra"))], [true, false, true, false], "Arten");
+  equal([materials(s("minecraft:iron_axe")), materials(s("kingdomsatwar:steel_sword")), materials(s("minecraft:stick")) ?? null], [["minecraft:iron_ingot"], ["kingdomsatwar:steel_ingot"], null], "Material");
+  equal([joined(1, 1, 3), joined(0, 2, 3), joined(3, 3, 3)], [2, 2, 3], "Stufen zusammenlegen");
+  equal([refused(s("minecraft:iron_sword"), "volley", 1) ?? null, refused(enchant(s("minecraft:iron_sword"), "venom", 1), "frostbite", 1) ?? null, refused(s("minecraft:bow"), "volley", 1) ?? null], ["kind", "exclusive", null], "was worauf passt");
+  equal(choices(s("minecraft:iron_sword")), ["blood", "hunger", "restless", "darkness"], "Flüche einer Waffe");
+  equal([liftPrice(s("minecraft:iron_sword")), liftPrice(s("minecraft:diamond_sword")), liftPrice(s("minecraft:netherite_axe"))], [81, 162, 243], "Preis des Priesters");
+  let gifts = 0;
+  for (let i = 0; i < 2000; i++) if (tableGift("chest", { protection: 3 }, 0.8)) gifts++;
+  ok(gifts > 240 && gifts < 520, `Zaubertisch: ${gifts} von 2000`);
+
+  const { me, act } = await player();
+  const bag = me.getComponent("minecraft:inventory").container, worn = me.getComponent("minecraft:equippable");
+  const tap = async (block, slot) => {
+    me.selectedSlotIndex = slot;
+    await act("lookAt", block.center());
+    await act("interactBlock", block.location, "West");
+    await wait(4);
+  };
+  const place = (dx, id) => {
+    const block = dimension.getBlock({ x: at.x + dx, y: at.y, z: at.z });
+    block.setType(id);
+    return block;
+  };
+
+  // Schmiede
+  const anvil = place(2, "kingdomsatwar:smithing_anvil");
+  bag.setItem(0, s("minecraft:iron_sword"));
+  give(me, "minecraft:iron_ingot", 2);
+  await tap(anvil, 0);
+  await bot(me, wait);
+  await wait(4);
+  const sword = bag.getItem(0);
+  ok(forgeOf(sword) >= 2, `geschmiedet: Güte ${forgeOf(sword)}`);
+  equal(countOf(me, x => x.typeId === "minecraft:iron_ingot"), 1, "ein Barren verbraucht");
+  ok(lore(sword).includes("tooltip.kingdomsatwar.forge_quality"), "Güte steht am Schwert");
+
+  // Schaden: derselbe Hieb mit und ohne
+  const pig = dimension.spawnEntity("minecraft:ravager", { x: at.x - 2, y: at.y, z: at.z });
+  let last = 0;
+  const watch = world.afterEvents.entityHurt.subscribe(e => e.hurtEntity.id === pig.id && (last = e.damage));
+  const hit = async stack => {
+    bag.setItem(0, stack);
+    me.selectedSlotIndex = 0;
+    me.teleport({ x: at.x - 0.2, y: at.y, z: at.z + 0.5 }, { facingLocation: pig.location });
+    pig.addEffect("weakness", 200, { amplifier: 10 });
+    pig.addEffect("slowness", 200, { amplifier: 10 });
+    await wait(14);
+    last = 0;
+    await act("attack", pig.id);
+    await wait(3);
+    return last;
+  };
+  const plain = await hit(s("minecraft:iron_sword"));
+  const strong = await hit(inscribe(setGrade(s("minecraft:iron_sword"), 4), "thurisaz"));
+  ok(plain > 0 && Math.abs(strong - plain - 4) < 0.6, `legendär mit Thurisaz: ${plain} -> ${strong}`);
+  equal(strikeBonus(curse(s("minecraft:iron_sword"), "hunger"), pig), 3, "verflucht: +3");
+  await hit(inscribe(s("minecraft:iron_sword"), "isa"));
+  ok(pig.getEffect("slowness"), "Isa bremst");
+  const health = me.getComponent("minecraft:health");
+  health.setCurrentValue(20);
+  await hit(curse(s("minecraft:iron_sword"), "blood"));
+  ok(health.currentValue <= 19.5, `Blutzoll: ${health.currentValue}`);
+  world.afterEvents.entityHurt.unsubscribe(watch);
+  pig.remove();
+
+  // Rüstung: Werte
+  worn.setEquipment("Chest", enchant(inscribe(setGrade(s("minecraft:iron_chestplate"), 4), "uruz"), "vitality", 2));
+  worn.setEquipment("Feet", inscribe(enchant(s("minecraft:iron_boots"), "windstride", 2), "ehwaz"));
+  await wait(12);
+  equal([stat(me, "health"), Math.round(stat(me, "speed") * 100), stat(me, "ench_vitality")], [5, 16, 2], "Lebenskraft, Uruz, Windschritt, Ehwaz");
+  ok(stat(me, "protection_melee") > 0.05 && outfit(me), `mehr Schutz: ${stat(me, "protection_melee")}`);
+  worn.setEquipment("Chest", undefined);
+  worn.setEquipment("Feet", undefined);
+  bag.clearAll();
+
+  // Runenschmiede
+  const forge = place(3, "kingdomsatwar:rune_forge");
+  bag.setItem(0, s("minecraft:iron_axe"));
+  give(me, "kingdomsatwar:kenaz_rune_stone", 2);
+  me.addLevels(9);
+  answers(me, ["kenaz", "iron_axe"]);
+  await tap(forge, 8);
+  await wait(4);
+  equal([runeOf(bag.getItem(0)), me.level, countOf(me, x => x.typeId === "kingdomsatwar:kenaz_rune_stone")], ["kenaz", 4, 1], "Kenaz eingesetzt, fünf Stufen");
+
+  // Buch am Amboss
+  bag.setItem(1, tome("lifesteal", 2));
+  me.addLevels(20);
+  const before = me.level;
+  answers(me, ["iron_axe"]);
+  await tap(anvil, 1);
+  await wait(4);
+  equal([magicOf(bag.getItem(0)), bag.getItem(1) ?? null], [{ lifesteal: 2 }, null], "Lebensraub aufgetragen");
+  ok(me.level < before, `kostet ${before - me.level} Stufen`);
+  ok(runeOf(bag.getItem(0)) === "kenaz" && lore(bag.getItem(0)).includes("enchantment.kingdomsatwar.lifesteal"), "Rune bleibt, Zeile steht daran");
+  bag.clearAll();
+
+  // Beutestempel
+  equal(dishOnCard(redeem(Object.assign(s("kingdomsatwar:recipe_card"), {})) ?? s("minecraft:stick")) ?? null, null, "ohne Stempel nichts");
+  const stamped = (id, text) => {
+    const stack = s(id);
+    stack.setLore([stamp(text)]);
+    return stack;
+  };
+  bag.addItem(stamped("kingdomsatwar:recipe_card", "card:nether"));
+  bag.addItem(stamped("kingdomsatwar:enchanted_tome", "ench:realm"));
+  bag.addItem(stamped("minecraft:diamond_sword", "curse"));
+  await wait(6);
+  ok(dishOnCard(bag.getItem(0)), "Karte hat ein Rezept");
+  ok(Object.keys(magicOf(bag.getItem(1))).every(id => ["lifesteal", "armor_breaker", "volley", "windstride"].includes(id)) && Object.keys(magicOf(bag.getItem(1))).length === 1, `Buch: ${bag.getItem(1)?.getDynamicProperty("kaw:ench")}`);
+  ok(curseOf(bag.getItem(2)), "Schwert verflucht");
+
+  // Priester
+  const priest = dimension.spawnEntity("kingdomsatwar:priest", { x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
+  bag.setItem(3, new ItemStack("kingdomsatwar:gold_coin", 3));
+  bag.swapItems(2, 0, bag);
+  me.selectedSlotIndex = 0;
+  await wait(5);
+  await act("lookAtEntity", priest.id);
+  await act("interactEntity", priest.id);
+  await wait(6);
+  equal([curseOf(bag.getItem(0))?.lifted, total(me)], [true, 81], "geläutert für zwei Gold (Diamant)");
+  priest.remove();
+  bag.clearAll();
+
+  // Schneider
+  const table = place(4, "kingdomsatwar:tailor_table");
+  bag.setItem(0, s("kingdomsatwar:hood"));
+  bag.setItem(1, s("minecraft:red_dye"));
+  answers(me, ["hood", "kaw.color.red"]);
+  await tap(table, 8);
+  await wait(4);
+  const hood = bag.getItem(0);
+  ok(hood?.getComponent("minecraft:dyeable")?.color?.red > 0.6 && lore(hood).includes("kaw.color.red") && !bag.getItem(1), `rote Kapuze ${JSON.stringify(hood?.getComponent("minecraft:dyeable")?.color ?? null)}`);
+  await act("chat", "x");
+  me.runCommand("give @s banner 1 4");
+  await wait(3);
+  answers(me, ["hood", "kaw.color.blue"]);
+  await tap(table, 8);
+  await wait(4);
+  ok(lore(bag.getItem(0)).includes("kaw.color.blue") && countOf(me, x => x.typeId === "minecraft:banner") === 1, "Banner als Vorlage");
+  bag.clearAll();
+
+  // Glas
+  const bench = place(5, "kingdomsatwar:glass_bench");
+  give(me, "minecraft:glass_pane", 6);
+  give(me, "minecraft:green_dye", 1);
+  give(me, "minecraft:white_dye", 1);
+  answers(me, ["window.dragon", "color.green", "color.white"]);
+  await tap(bench, 8);
+  await wait(4);
+  equal([countOf(me, x => x.typeId === "kingdomsatwar:window_dragon"), countOf(me, x => x.typeId === "minecraft:glass_pane"), countOf(me, x => /_dye$/.test(x.typeId))], [4, 2, 0], "vier Drachenfenster");
+  equal(windowOf(windowStack("sun", "red", "black")), { pattern: "sun", ground: "red", figure: "black" }, "Farben stehen am Fenster");
+  const slot = Array.from({ length: 36 }, (_, i) => i).find(i => bag.getItem(i)?.typeId === "kingdomsatwar:window_dragon");
+  bag.swapItems(slot, 0, bag);
+  me.selectedSlotIndex = 0;
+  await act("lookAt", { x: at.x + 0.5, y: at.y - 0.1, z: at.z - 1.5 });
+  await act("useOnBlock", 0, { x: at.x, y: at.y - 1, z: at.z - 2 }, "Up");
+  await wait(5);
+  const window = dimension.getBlock({ x: at.x, y: at.y, z: at.z - 2 });
+  equal([window.typeId, ...["pattern", "ground", "figure", "axis"].map(name => window.permutation.getState(`kaw:${name}`))], ["kingdomsatwar:stained_window", "dragon", "green", "white", "x"], "gesetzt in seinen Farben");
+  await act("breakBlock", window.location, "Up");
+  await wait(20);
+  const drop = [...dimension.getEntities({ type: "minecraft:item" })].map(e => e.getComponent("minecraft:item").itemStack), left = countOf(me, x => x.typeId === "kingdomsatwar:window_dragon");
+  ok(left === 4 || drop.some(x => windowOf(x)?.figure === "white"), `Fenster kommt zurück (${left}, ${drop.map(x => x.typeId)})`);
+  ok(MAGIC.volley.max === 1, "");
+}, { seconds: 110 });

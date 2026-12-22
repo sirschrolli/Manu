@@ -1,0 +1,26 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:bobber",
+      "min_engine_version": "1.26.0",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/kaw/entity/bobber" },
+      "geometry": { "default": "geometry.kaw.bobber" },
+      "animations": { "line": "animation.kaw.bobber.line", "float": "animation.kaw.bobber.float" },
+      "scripts": {
+        "initialize": ["variable.line_yaw = query.property('kingdomsatwar:line_yaw');", "variable.line_pitch = 0;", "variable.line_len = 0;", "variable.dip = 0;"],
+        "pre_animation": [
+          "variable.state = query.property('kingdomsatwar:state');",
+          "variable.quick = math.min(1, query.delta_time * 14);",
+          "variable.line_yaw = variable.line_yaw + math.min_angle(query.property('kingdomsatwar:line_yaw') - query.body_y_rotation - variable.line_yaw) * variable.quick;",
+          "variable.line_pitch = math.lerp(variable.line_pitch, query.property('kingdomsatwar:line_pitch'), variable.quick);",
+          "variable.line_len = math.lerp(variable.line_len, query.property('kingdomsatwar:line_len'), variable.quick);",
+          "variable.dip = math.lerp(variable.dip, variable.state == 2 ? 1 : (variable.state == 3 ? 0.55 : 0), math.min(1, query.delta_time * 10));"
+        ],
+        "animate": ["line", "float"]
+      },
+      "render_controllers": ["controller.render.kaw.bobber"]
+    }
+  }
+}

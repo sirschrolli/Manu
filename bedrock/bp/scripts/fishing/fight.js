@@ -1,0 +1,194 @@
+// Der Drill: Halten (Sprungtaste) zieht die Fangzone nach rechts, Loslassen lässt sie zurückgleiten – bleibt der Fisch darin, kommt er näher.
+// Dieselbe Rechnung wie in der Java-Mod (fishing/FishFight), 120 Schritte in der Sekunde. Weil das Bild auf dem Weg vom Server zum Spieler nachhinkt,
+// läuft das Schwimmen hier in Zeitlupe und die Zone ist etwas größer – wie lange ein Fang dauert, bleibt gleich.
+import { FISH, G } from "../data/craft_glyphs.js";
+import { t } from "../core/text.js";
+import { clamp } from "../core/vec.js";
+import { bar, gauge, WIDTH } from "../craft/bar.js";
+
+const STEP = 1 / 120, START = 0.3, LIFT = 2.5, GRAVITY = 2.1, MAX = 1.5, KICK = 0.45, GRACE = 0.6, EDGE = 0.012, CHEST = 1.7, TIMEOUT = 20 * 150;
+/** Ausgleich fürs Nachhinken: so viel breiter ist die Zone, so viel langsamer reißt sich der Fisch los, so schnell läuft die Zeit im Wasser. */
+const SOFT = 1.16, PATIENT = 1.15;
+export const PACE = 0.6;
+const AGILITY = [0, 0.3, 0.55, 0.8, 1];
+export const catchSeconds = d => 3.4 + 3.2 * d;
+export const loseSeconds = d => (6.6 - 3.2 * d) * PATIENT;
+export const zoneSize = (d, bonus) => clamp((0.38 - 0.19 * d) * (1 + bonus) * SOFT, 0.18, 0.56);
+
+export class Fight {
+  constructor({ behavior, difficulty, rarity = 0 }, bonus = 0, chest = false, random = Math.random) {
+    this.random = random;
+    this.between = (a, b) => a + random() * (b - a);
+    Object.assign(this, { base: behavior, behavior: behavior === "mixed" ? "steady" : behavior, d: difficulty, agile: AGILITY[rarity], size: zoneSize(difficulty, bonus), hasChest: chest });
+    Object.assign(this, { zone: 0, speed: 0, fishSpeed: 0, progress: START, perfect: true, inside: true, reeling: false, time: 0, result: 0, dashing: false, centerTime: 0, bursting: 0 });
+    this.fish = this.target = this.size / 2;                          // er beginnt in der Zone: Wer gleich mithält, kann perfekt fangen
+    this.center = this.between(0.3, 0.7);
+    this.retarget = 0.45;
+    this.moodTime = this.between(2.5, 4.5);
+    this.burstIn = this.between(1.6, 3);
+    this.chestAt = this.between(1.6, 4.2);
+    Object.assign(this, { chest: -1, chestProgress: 0, chestTaken: false });
+  }
+
+  kick() {
+    this.speed = Math.min(MAX, Math.max(this.speed, 0) + KICK);
+  }
+
+  step(held) {
+    if (this.result) return;
+    this.time += STEP;
+    this.speed = clamp(this.speed + (held ? LIFT : -GRAVITY) * STEP, -MAX, MAX);
+    this.zone += this.speed * STEP;
+    const top = 1 - this.size;
+    if (this.zone < 0) {
+      this.zone = 0;
+      this.speed = this.speed < -0.3 ? -this.speed * 0.42 : 0;
+    } else if (this.zone > top) {
+      this.zone = top;
+      this.speed = 0;
+    }
+    this.swim();
+    this.inside = this.fish >= this.zone - EDGE && this.fish <= this.zone + this.size + EDGE;
+    // liegt die Zone ungehalten am Anfang, hängt die Schnur durch – so fängt niemand, der nichts tut
+    this.reeling = this.inside && (held || this.zone > 0.004 || this.speed > 0);
+    if (this.inside) {
+      if (this.reeling) this.progress += STEP / PACE / catchSeconds(this.d);
+    } else {
+      if (this.time > 0.6) this.perfect = false;
+      if (this.time > GRACE) this.progress -= STEP / PACE / loseSeconds(this.d);
+    }
+    if (this.hasChest && !this.chestTaken) {
+      if (this.chest < 0 && this.time >= this.chestAt) this.chest = this.fish > 0.5 ? this.between(0.08, 0.38) : this.between(0.62, 0.92);
+      if (this.chest >= 0) {
+        const covered = this.chest >= this.zone && this.chest <= this.zone + this.size;
+        this.chestProgress = clamp(this.chestProgress + ((covered ? STEP / CHEST : -STEP / (CHEST * 3)) / PACE), 0, 1);
+        if (this.chestProgress >= 1) this.chestTaken = true;
+      }
+    }
+    if (this.progress >= 1) this.result = 1;
+    else if (this.progress <= 0) this.result = -1;
+  }
+
+  /** Wie der Fisch schwimmt: ruhig, stetig, oben, unten, zappelnd, in Schüssen oder launisch – seltene lebhafter, mit Ausbrüchen. */
+  swim() {
+    const { d, between, random } = this, a = this.agile * (1 - 0.5 * d) * (this.base === "mixed" ? 0.6 : 1), pace = (1.25 - 0.6 * d) * (1 - 0.3 * a), range = 1 + 0.55 * a;
+    this.retarget -= STEP;
+    this.moodTime -= STEP;
+    if (this.base === "mixed" && this.moodTime <= 0) {
+      this.behavior = ["steady", "floater", "sinker", "jitter", "darter"][Math.floor(random() * 5)];
+      this.moodTime = between(3, 5);
+      this.retarget = 0;
+      this.dashing = false;
+      this.center = this.fish;
+    }
+    const wander = (low, high, edge) => {
+      const step = between(low, high) * range * (random() < 0.5 ? 1 : -1), next = this.fish + step;
+      this.target = next < edge || next > 1 - edge ? this.fish - step : next;
+    };
+    let stiff = (9 + 9 * d) * (1 + 0.4 * a), fast = (0.35 + 0.55 * d) * (1 + 0.4 * a);
+    const due = this.retarget <= 0;
+    switch (this.behavior) {
+      case "calm":
+        if (due) {
+          wander(0.1, 0.3, 0.04);
+          this.retarget = between(1.4, 2.8) * pace;
+        }
+        stiff = (6 + 6 * d) * (1 + 0.5 * a);
+        fast = (0.22 + 0.35 * d) * (1 + 0.5 * a);
+        break;
+      case "floater":
+      case "sinker":
+        if (due) {
+          const usual = random() < 0.78 - 0.18 * a, up = this.behavior === "floater";
+          this.target = usual === up ? between(0.5, up ? 0.96 : 0.88) : between(up ? 0.12 : 0.04, 0.5);
+          this.retarget = between(0.9, 1.8) * pace;
+        }
+        break;
+      case "jitter":
+        this.centerTime -= STEP;
+        if (this.centerTime <= 0) {
+          this.center = between(0.14, 0.86);
+          this.centerTime = between(1.8, 3.4) * pace;
+        }
+        if (due) {
+          this.target = this.center + between(-1, 1) * Math.min((0.05 + 0.05 * d) * range, this.size * (0.33 + 0.1 * a));
+          this.retarget = between(0.14, 0.3);
+        }
+        stiff = 38 + 30 * d;
+        fast = (0.45 + 0.6 * d) * (1 + 0.4 * a);
+        break;
+      case "darter":
+        if (due && this.dashing) {
+          this.dashing = false;
+          this.retarget = random() < 0.3 * d + 0.1 * a ? 0.1 : between(1, 1.9) * (1.1 - 0.1 * d) * (1 - 0.15 * a);
+        } else if (due) {
+          this.dashing = true;
+          const far = between(0.22, 0.26 + 0.22 * d) + 0.04 * a, up = this.fish + far > 0.95 ? false : this.fish - far < 0.05 ? true : random() < 0.5;
+          this.target = this.fish + (up ? far : -far);
+          this.retarget = between(0.45, 0.7);
+        }
+        stiff = this.dashing ? 30 + 30 * d : 18;
+        fast = this.dashing ? (0.7 + 0.6 * d) * (1 + 0.15 * a) : 0.12 + 0.06 * a;
+        break;
+      default:
+        if (due) {
+          wander(0.15, 0.45, 0.05);
+          this.retarget = between(1, 2) * pace;
+        }
+    }
+    if (a >= 0.4 && this.behavior !== "darter") {
+      this.burstIn -= STEP;
+      if (this.bursting > 0) {
+        this.bursting -= STEP;
+        stiff = Math.max(stiff, 34 + 20 * a);
+        fast = Math.max(fast, 0.75 + 0.45 * a);
+      } else if (this.burstIn <= 0) {
+        this.burstIn = between(2.4, 4.2) * (1.45 - 0.6 * a);
+        const far = between(0.18, 0.26) + 0.08 * a, up = this.fish + far <= 0.95 && (this.fish - far < 0.05 || random() < 0.5);
+        this.target = this.fish + (up ? far : -far);
+        this.retarget = Math.max(this.retarget, between(0.5, 0.8));
+        this.bursting = 0.42;
+      }
+    }
+    this.target = clamp(this.target, 0.03, 0.97);
+    this.fishSpeed = clamp(this.fishSpeed + ((this.target - this.fish) * stiff - this.fishSpeed * 1.8 * Math.sqrt(stiff)) * STEP, -fast, fast);
+    this.fish += this.fishSpeed * STEP;
+    if (this.fish < 0.02 || this.fish > 0.98) {
+      this.fish = clamp(this.fish, 0.02, 0.98);
+      this.fishSpeed = 0;
+    }
+  }
+}
+
+/** Der Drill als Minispiel (craft/play.js). Ergebnis: { success, perfect, chest }. `name`: Text, `known`: Kennt das Buch die Art schon? */
+export function drill(fish, { bonus = 0, chest = false, name, scene } = {}) {
+  const fight = new Fight(fish, bonus, chest);
+  let late = 0, rest = 0;
+  return {
+    icon: FISH[fish.rarity], title: name, how: [], now: true, fight, scene,
+    state: () => ({ fish: fight.fish, zone: fight.zone, size: fight.size, speed: fight.speed }),
+    step(input, me) {
+      if (input.tap) fight.kick();
+      const before = fight.chestTaken;
+      for (rest += 6 * PACE; rest >= 1 && !fight.result; rest--) fight.step(input.held);
+      if (!before && fight.chestTaken) {
+        me.say(t("kaw.fish.chest"), "§6");
+        me.sound("random.chestopen", 1.2, 0.8);
+      }
+      if (fight.reeling && me.t % 6 === 0) me.sound("random.click", 1.5 + fight.progress * 0.5, 0.12);
+      if (fight.result && !late) late = me.t;
+      if (!fight.result && me.t < TIMEOUT) return undefined;
+      return me.t - late >= 4 || me.t >= TIMEOUT ? { success: fight.result === 1, perfect: fight.perfect, chest: fight.chestTaken } : undefined;
+    },
+    draw(me) {
+      const { zone, size, progress, inside } = fight, box = fight.chest >= 0 && !fight.chestTaken ? Math.floor(fight.chest * WIDTH) : -1;
+      let line = bar(place => (place >= zone && place <= zone + size ? (inside ? "good" : "fair") : "empty"), fight.fish);
+      if (box >= 0 && Math.floor(fight.fish * WIDTH) !== box) line = line.slice(0, box) + (fight.chestProgress > 0 ? G.chest_open : G.chest) + line.slice(box + 1);
+      return [
+        [FISH[fish.rarity], " ", ...(me.said ? [me.said.color, me.said.text] : ["§f", name]), "§r  ", gauge(progress, 12, progress > 0.8 ? "best" : progress < 0.15 ? "bad" : "fill"), fight.perfect ? ` ${G.star}` : ""],
+        line,
+        ...(me.t < 60 ? [[G.jump, " §7", t("kaw.fish.how")]] : []),
+      ];
+    },
+  };
+}
