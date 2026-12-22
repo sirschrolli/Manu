@@ -1,6 +1,8 @@
 """Rechnet die Klangdateien der Java-Mod klein (Vorbis bleibt Vorbis): Aus rund 100 MB werden höchstens 45. Braucht ffmpeg mit libvorbis und numpy, kein Netz.
 
-Musik: stereo, 44,1 kHz, rund 70 kbit/s. Klangteppiche: stereo, 24 kHz, auf den Abtastwert genau so lang wie eine ganze Runde (sie laufen als Schleife).
+Musik: stereo, 32 kHz, rund 60 kbit/s – über 16 kHz haben die Stücke nichts Hörbares, und nach einem Gehörmodell (Störung gegen Mithörschwelle) misst es
+sich wie 44,1 kHz bei gleicher Güte. Mono sparte gut zwei MB mehr, nähme den breit gemischten Stücken aber den Raum. Klangteppiche: stereo, 24 kHz, auf den
+Abtastwert genau so lang wie eine ganze Runde (sie laufen als Schleife).
 Geräusche: mono; 24 kHz reichen den meisten, nur wo über 11 kHz wirklich etwas zu hören ist, werden es 32. Stimmen der Bosse bekommen mehr Güte,
 Schritte und andere Kleinigkeiten weniger. Was am Ende eines Geräuschs unter der Hörbarkeit liegt, fällt weg. Zum Schluss packt vorbis.py jede Datei
 verlustlos enger.
@@ -34,7 +36,7 @@ def settings(path: str) -> dict:
     limit (Dezibel unter dem Ganzen, nach dem Ohr bewertet)."""
     name = path.rsplit("/", 1)[-1]
     if path.startswith(("music/", "intro/")):
-        return {"kind": "music", "rate": 44100, "quality": 1.5}
+        return {"kind": "music", "rate": 32000, "quality": 1.0}
     if path.startswith("ambient/bed/"):
         return {"kind": "loop", "rate": 24000, "quality": 1.0}
     if any(word in name for word in SMALL):

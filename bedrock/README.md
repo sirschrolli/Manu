@@ -16,6 +16,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `tools/check.py` | Prüft das fertige Paket ohne Spiel: Verweise (Bilder, Modelle, Animationen, Kennungen, Texte) und die JSON-Schemata von Mojang. |
 | `tools/haltung.py`, `anprobe.py`, `flugprobe.py` | Zeichnen, wie ein Gegenstand in der Hand, am Leib oder im Flug sitzt – nach Java und nach dem gebauten Paket nebeneinander; `--pruefen` nennt die größte Abweichung. |
 | `tools/pruefe_gegenstaende.py` | Prüft Rezepte, Beute und Attachables auf Kennungen, die es nicht gibt. Was Gegenstände anderen Themen anbieten: `docs/OFFEN_GEGENSTAENDE.md`. |
+| `tools/pruefe_klaenge.py` | Prüft Klänge, Stimmen, Musik, Teilchen, Nebel und Biomfarben auf Kennungen, die es nicht gibt (das Spiel schweigt dazu nur); mit `--ton` jede umgerechnete Tondatei gegen ihr Original. |
+| `tools/teilchen.py` | Zeichnet unsere Teilchen ohne Spiel und rechnet dabei jede Formel wirklich aus. |
 | `tools/bds.sh` | Startet den Bedrock-Server von Mojang mit den Paketen und meldet, was im Protokoll steht (läuft nur in der Cloud). |
 
     python3 bedrock/tools/build.py ZIEL [--ohne-ton] [--nur items,blocks]   # -> ZIEL/bp, ZIEL/rp (und mit --packen das .mcaddon)
@@ -63,7 +65,9 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/effects.js` | Wirkungen, die Bedrock nicht kennt (Steinhaut, Blutung, Versteinerung …): `apply`, `give`, `level`, `clear`, `luck` |
 | `core/temporary.js` | `placeForAWhile(dimension, ort, block, ticks)` – Blöcke auf Zeit, die auch nach einem Neustart wieder verschwinden |
 | `core/body.js` | Gesten, Haltungen und Gestalten der Wesen (`play`, `pose`, `look`) |
-| `core/vec.js`, `core/fx.js`, `core/combat.js` | Rechnen mit Orten, Partikel und Klänge, Schaden und Stöße |
+| `core/vec.js`, `core/combat.js` | Rechnen mit Orten, Schaden und Stöße |
+| `core/fx.js` | Klänge und Teilchen mit den Namen aus Java: `sound(dimension, "entity.fire_dragon.roar", ort)`, `soundTo(player, …)`, `particle(dimension, "flame", ort, { count: 20, spread: 0.4 })`. Teilchen achten den Wunsch jedes Spielers (viele, wenige, keine) und einen Vorrat je Tick; was man sehen muss, bekommt `sign: true`. Wer sie selbst setzt, fragt `particleShare(dimension, ort)`. |
+| `core/sounds.js` | `soundId("minecraft:block.anvil.land")` für JSON und eigene Aufrufe |
 | `data/*.js` | erzeugt: `looks.js` (Gestalten, Haltungen, Gesten), `kinds.js` (alle Kennungen) |
 
 **Proben** (`bp/scripts/tests/*.js`, nur mit `--proben` im Paket) laufen auf Mojangs Server nacheinander ab, mit einem echten simulierten
@@ -81,6 +85,18 @@ ab): immer durch `several(…)` aus `core/several.js` schicken. Eigene Geschosse
 Tick). Richtwerte: je Thema höchstens 0,15 ms in Ruhe, kein einzelner Schritt über 10 ms; große Arbeit verteilt `job`. Zeitgeber nur so oft wie nötig (`every(10…40)`,
 jeder Tick nur, wo man es sieht), Spieler über `everyone()` (`core/everyone.js`) statt `world.getAllPlayers()`, Wesen über `kind(…)`/`all(…)` statt
 `getEntities()`. Bewegte Blockbilder laufen immer alle und kosten auch ungesehen: nur, wo es nicht ohne geht.
+
+## Klänge, Musik, Himmel
+
+`tools/kaw/sounds.py` legt alle 1.118 Klänge der Java-Mod als `kaw.<Name aus Java>` an (Dateien rechnet `audio.py` klein, `vorbis.py` packt sie verlustlos nach),
+`voices.py` die Stimmen der Wesen, `music.py`, `ambience.py` und `skies.py` die Tabellen für Musik, Biome und Himmel.
+
+- **Klänge von Minecraft** nur per Kennung; welche zu einem Java-Namen gehört, steht in `vanillasounds.py`. `play(wesen, "howl")` in `core/body.js` bringt den Klang der
+  Geste mit, Treffer im Nahkampf klingen von selbst (`ambience/voices.js`).
+- **Musik**: `ambience/music.js` legt sie auf, je Spieler. Kampfmusik folgt nur der Nachricht `fight_music`; ein Intro spielt `playPiece(player, "intro.music")`.
+- **Umgebung**: `ambience/biomes.js` (Klänge der Biome, Teilchen in der Luft), alle zwei Sekunden je Spieler.
+- **Neues Biom?** `bp/biomes/<name>.json` genügt: Heißt es wie eines der Java-Mod, bekommt es Nebel, Farben, Klänge und Teilchen von selbst.
+- **Größe**: zusammen höchstens 45 MB (jetzt 41,7). Musik läuft mit 32 kHz stereo; mehr Sparen hört man, siehe `audio.py`.
 
 ## Wesen
 

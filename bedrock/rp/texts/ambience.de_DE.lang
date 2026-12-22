@@ -1,1 +1,5 @@
-kaw.ambience.menu=Klänge und Musik
+kaw.ambience.menu=Klänge und Teilchen
+kaw.ambience.particles=Teilchen
+kaw.ambience.particles.many=Viele
+kaw.ambience.particles.few=Wenige
+kaw.ambience.particles.none=Keine (nur Warnzeichen)

@@ -1,19 +1,24 @@
-// Klänge der Biome: Laub rauscht, ein Kuckuck ruft, Eis knackt, in der Leere summt es. Jeder hört nur, was zu seinem Ort gehört; einmal je Sekunde wird
-// nachgesehen, wo er steht. Welche Klänge ein Biom hat, steht in data/ambience.js (aus AmbienceProfiles.java).
+// Klänge der Biome: Laub rauscht, ein Kuckuck ruft, Eis knackt, in der Leere summt es. Jeder hört nur, was zu seinem Ort gehört; alle zwei Sekunden
+// wird nachgesehen, wo er steht. Welche Klänge ein Biom hat, steht in data/ambience.js (aus AmbienceProfiles.java).
 //
 // – Teppiche (Wind, Wasser, Glut) sind leise Schleifen. Sie kommen und gehen: eine Weile da, dann wieder still.
 // – Einzelklänge (Vögel, Knarren, ferne Drachen) erklingen ab und zu an einem Ort ringsum, der erste gleich nach dem Betreten eines Bioms.
+// – In manchen Biomen schwebt etwas in der Luft (Feenfunken, Sporen, Glühwürmchen; data/air.js): alle zwei Sekunden eine kleine Wolke, nur für den, der dort ist.
 // – Unter einem Dach oder Fels (Laub zählt nicht) wird es fast still, und nichts kommt von oben: Was draußen klingt, hört man gedämpft von der Seite.
 //
-//   stormWind(player, 0.8)      Sturm (0 bis 1): Der Wind heult, solange das mindestens alle drei Sekunden gerufen wird
+//   stormWind(player, 0.8)      Sturm (0 bis 1): Der Wind heult, solange das mindestens alle vier Sekunden gerufen wird
 import { system, world } from "@minecraft/server";
 import { BIOMES, DRY, FALLBACKS, LIGHT, PROFILES } from "../data/ambience.js";
-import { soundTo } from "../core/fx.js";
+import { AIR } from "../data/air.js";
+import { everyone } from "../core/everyone.js";
+import { particle, soundTo } from "../core/fx.js";
 import { soundReach } from "../core/sounds.js";
 import { read } from "../core/store.js";
 import { every, guard } from "../core/time.js";
 import { setting } from "./settings.js";
 
+/** So oft (Ticks) kommt jeder Spieler dran. */
+const STEP = 40;
 /** Grundlautstärke der Teppiche; darunter ist einer nicht mehr zu hören. */
 const GAIN = 0.7;
 const FAINT = 0.006;
@@ -28,7 +33,7 @@ const EAR = 14;
 
 const UP = { x: 0, y: 1, z: 0 };
 const SOLID = { maxDistance: 64, includeLiquidBlocks: false, includePassableBlocks: false };
-/** Rings um den Kopf: Ist dort offener Himmel? Ein enger und ein weiter Ring, jede Sekunde einer. */
+/** Rings um den Kopf: Ist dort offener Himmel? Ein enger und ein weiter Ring, abwechselnd. */
 const RINGS = [[[2, 0], [-2, 0], [0, 2], [0, -2]], [[5, 0], [-5, 0], [0, 5], [0, -5]]];
 
 const dry = new Set(DRY);
@@ -96,6 +101,14 @@ function top(dimension, x, z) {
   }
 }
 
+function submerged(player, head) {
+  try {
+    return !!player.isInWater && !!player.dimension.getBlock(head)?.isLiquid;
+  } catch {
+    return false;
+  }
+}
+
 /** Tageslicht 0 bis 1 mit Dämmerung. */
 const daylight = time => (time < 11800 ? 1 : time < 13600 ? (13600 - time) / 1800 : time < 22400 ? 0 : time < 23900 ? (time - 22400) / 1500 : 1);
 
@@ -108,24 +121,23 @@ function sense(player, s, first) {
   // unter dem Dach höchstens ein Viertel (und nur, wenn gleich daneben Himmel ist), draußen mindestens die Hälfte
   const near = (s.rings[0] + s.rings[1]) / 2;
   let open = s.roofed ? 0.25 * near : 0.5 + 0.5 * near;
-  let under = 0;
   try {
     if (overworld) {
       const sky = dimension.getSkyLightLevel(head);
       if (sky < 4) open = Math.min(open, sky / 16);
     }
-    if (player.isInWater && dimension.getBlock(head)?.isLiquid) under = 1;
   } catch {
     // Kopf über oder unter der Welt
   }
+  const under = submerged(player, head) ? 1 : 0;
   const surface = top(dimension, head.x, head.z);
   const towards = (name, value, rate) => void (s[name] += (value - s[name]) * (first ? 1 : rate));
-  towards("outdoor", open, 0.64);
-  towards("buried", surface === undefined ? 0 : clamp((surface - head.y - 4) / 12), 0.64);
-  towards("day", LIGHT[dimension.id] ?? daylight(world.getTimeOfDay()), 0.33);
-  towards("rain", wet && overworld && !dry.has(s.biome) ? 1 : 0, 0.33);
-  towards("altitude", clamp((head.y - 100) / 80), 0.46);
-  towards("under", under, 0.95);
+  towards("outdoor", open, 0.87);
+  towards("buried", surface === undefined ? 0 : clamp((surface - head.y - 4) / 12), 0.87);
+  towards("day", LIGHT[dimension.id] ?? daylight(world.getTimeOfDay()), 0.55);
+  towards("rain", wet && overworld && !dry.has(s.biome) ? 1 : 0, 0.55);
+  towards("altitude", clamp((head.y - 100) / 80), 0.7);
+  towards("under", under, 1);
 }
 
 /** Zeit eines Klangs: immer, tags, nachts, in der Dämmerung und nachts. */
@@ -212,7 +224,7 @@ function choose(s) {
     }
     return best;
   }
-  let pick = Math.random() * 60;                                     // je Minute im Schnitt so viele, wie die Zahlen zusammen sagen
+  let pick = Math.random() * 1200 / STEP;                            // je Minute im Schnitt so viele, wie die Zahlen zusammen sagen
   return spots.find(spot => (pick -= fits(s, spot)) < 0);
 }
 
@@ -247,10 +259,21 @@ function spots(player, s, now, volume) {
   s.next = now + between(GAP);
 }
 
-// ------------------------------------------------------------------------------------------------------------------ jede Sekunde
+// ------------------------------------------------------------------------------------------------------------------ alle zwei Sekunden
+/** Was in der Luft schwebt, ein Stück vor ihm in Blickrichtung. Im Wasser treibt nur, was ins Wasser gehört; in der Oberwelt nichts unter einem Dach. */
+function air(player, rows) {
+  const head = player.getHeadLocation(), view = player.getViewDirection();
+  const at = { x: head.x + view.x * 6, y: head.y + 0.5, z: head.z + view.z * 6 };
+  let wet;
+  for (const [name, count] of rows) {
+    if (name === "underwater" && !(wet ??= submerged(player, head))) continue;
+    if (name !== "underwater" && player.dimension.id === "minecraft:overworld" && roofedAt(player.dimension, head.x, head.y, head.z)) return;
+    particle(player, name, at, { count, spread: { x: 6, y: 2.5, z: 6 } });
+  }
+}
+
 export function listen(player, now) {
   const s = state(player), volume = setting(player, "biomes") / 100;
-  if (volume <= 0) return hush(player);
   const { dimension } = player;
   let first = false;
   if (dimension.id !== s.dimension) {
@@ -265,15 +288,22 @@ export function listen(player, now) {
     return;                                                          // außerhalb der Welt oder noch nicht geladen
   }
   let fresh = false;
-  if (biome.id !== s.biome) {                                        // erst, wenn er dort bleibt: An einer Grenze soll nichts flackern
+  if (biome.id !== s.biome && !first) {                              // erst, wenn er dort bleibt: An einer Grenze soll nichts flackern
     s.biome = biome.id;
   } else {
+    s.biome = biome.id;
     const profile = profileOf(biome);
     if (profile !== s.profile) {
       s.profile = profile;
       fresh = s.welcome = profile !== undefined;
       s.next = Math.min(s.next, now);
     }
+  }
+  const rows = AIR[biome.id];
+  if (rows) air(player, rows);
+  if (volume <= 0) {                                                 // Regler auf null: still, und beim Aufdrehen beginnt alles von vorn
+    s.profile = undefined;
+    return hush(player);
   }
   sense(player, s, first);
   beds(player, s, now, volume, fresh);
@@ -283,13 +313,17 @@ export function listen(player, now) {
 export function stormWind(player, strength) {
   const s = state(player);
   s.storm = clamp(strength);
-  s.stormUntil = system.currentTick + 70;
+  s.stormUntil = system.currentTick + 100;
 }
 
 /** Was dieser Spieler gerade um sich hat (für Proben). */
 export const surroundings = player => states.get(player.id);
 
-every(20, () => {
-  for (const player of world.getAllPlayers()) listen(player, system.currentTick);
+// Vier Gruppen, alle zehn Ticks eine: So trifft nie alles auf denselben Tick.
+let group = 0;
+every(STEP / 4, () => {
+  group = (group + 1) % 4;
+  const players = everyone();
+  for (let i = group; i < players.length; i += 4) listen(players[i], system.currentTick);
 }, "Biom-Klänge");
 world.afterEvents.playerLeave.subscribe(event => states.delete(event.playerId));

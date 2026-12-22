@@ -5,8 +5,9 @@ import { listen, roofedAt, surroundings } from "../ambience/biomes.js";
 import { battlePieces, conduct, playBossMusic, playing, playPiece, stopBossMusic, stopPiece } from "../ambience/music.js";
 import { openSounds, setting } from "../ambience/settings.js";
 import { play, voice } from "../core/body.js";
+import { summonBoss } from "../boss/core/index.js";
 import { emit } from "../core/bus.js";
-import { blockColor, particle, particleId, sound, soundTo } from "../core/fx.js";
+import { blockColor, particle, particleId, particleShare, particleWish, sound, soundTo } from "../core/fx.js";
 import { soundId, soundReach, soundVolume } from "../core/sounds.js";
 import { PARTICLES } from "../data/particles.js";
 import { OWN, VANILLA } from "../data/sounds.js";
@@ -88,10 +89,41 @@ probe("Teilchen", async ({ ok, equal, dimension, at, wait }) => {
   equal(seen.seen.length, Object.keys(PARTICLES).length * 3 + 3, "Zahl der Teilchen");
   const stone = blockColor(dimension.getBlock({ x: 0, y: at.y - 1, z: 0 }));
   ok(stone.red > 0.4 && stone.red < 0.6, `Stein ist grau (${stone.red})`);
-  await wait(2);
-  const before = seen.seen.length;
-  for (let i = 0; i < 400; i++) particle(seen, "flame", spot);
-  ok(seen.seen.length - before <= 160, "höchstens 160 je Tick");
+  await wait(20);
+  let before = seen.seen.length;
+  for (let i = 0; i < 1000; i++) particle(seen, "flame", spot);
+  ok(seen.seen.length - before <= 330, `höchstens so viele, wie der Vorrat hergibt: ${seen.seen.length - before}`);
+}, { seconds: 30 });
+
+probe("Teilchen nach Wunsch", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  const { me: other } = await player({ at: { x: at.x + 5.5, y: at.y, z: at.z + 0.5 } });
+  const spot = { x: at.x + 2, y: at.y + 1, z: at.z };
+  /** Zählt mit, was beim Boden der Welt und was bei jedem Spieler einzeln ankommt. */
+  const count = async fn => {
+    const seen = witness(dimension);
+    Object.defineProperty(seen, "id", { value: dimension.id });
+    await wait(12);                                                  // Vorrat auffüllen
+    fn(seen);
+    return seen.seen.length;
+  };
+  const many = (seen, options) => { for (let i = 0; i < 100; i++) particle(seen, "crit", spot, options); };
+  equal(await count(seen => many(seen)), 100, "alle wollen viele: eine Wolke für die ganze Welt");
+  equal(particleShare(dimension, spot), 1, "Anteil: alle");
+  particleWish(me, 0.35);
+  particleWish(other, 0.35);
+  const few = await count(seen => many(seen));
+  ok(few > 15 && few < 60, `alle wollen wenige: ${few} von 100`);
+  particleWish(me, 0);
+  equal(await count(seen => many(seen)), 0, "verschiedene Wünsche: nichts mehr für die ganze Welt, nur einzeln");
+  equal(particleShare(dimension, spot), 0, "Anteil: der sparsamste in der Nähe");
+  equal(particleShare(dimension, { ...spot, x: spot.x + 500 }), 1, "weit weg gilt er nicht");
+  particleWish(other, 0);
+  equal(await count(seen => many(seen)), 0, "keiner will welche");
+  equal(await count(seen => many(seen, { sign: true })), 100, "Warnzeichen kommen trotzdem");
+  particleWish(me, 1);
+  particleWish(other, 1);
+  equal(await count(seen => many(seen)), 100, "wieder alle");
 }, { seconds: 30 });
 
 // ------------------------------------------------------------------------------------------------------------------ Musik
@@ -144,54 +176,155 @@ probe("Musik der Welten", async ({ ok, equal, player, dimension }) => {
   equal(battlePieces("kingdomsatwar:gorrak"), ["music.battle_warrior_1", "music.battle_warrior_2"], "Mini-Boss");
   equal(battlePieces("music.creation_battle"), ["music.creation_battle", "music.creation_battle"], "ein einzelnes Stück");
   equal(battlePieces("schrolli"), undefined, "Schrolli bringt seine eigene mit");
-  answers(me, [[40, false, true]]);
+  answers(me, [[40, false, true, 1]]);
   await openSounds(me);
-  equal([setting(me, "biomes"), setting(me, "world"), setting(me, "battle")], [40, false, true], "Einstellungen gelten je Spieler");
-  answers(me, [[70, true, true]]);
+  equal([setting(me, "biomes"), setting(me, "world"), setting(me, "battle"), setting(me, "particles")], [40, false, true, "few"], "Einstellungen gelten je Spieler");
+  answers(me, [[70, true, true, 0]]);
   await openSounds(me);
   void dimension;
 }, { seconds: 40 });
 
 probe("Musik der Kämpfe", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
-  const boss = dimension.spawnEntity("kingdomsatwar:gorrak", { ...at, x: at.x + 8 });
-  await wait(5);
-  emit("boss_started", { boss, id: "gorrak", players: [me] });
-  await wait(25);
+  // so sagen es die Bosse an (boss/core/music.js)
+  const say = (theme, stage, won) => emit("fight_music", { player: me, theme, stage, won });
+  say("warrior", 1);
   equal(playing(me), "music.battle_warrior_1", "der Kampf beginnt");
-  const health = boss.getComponent("minecraft:health");
-  health.setCurrentValue(health.effectiveMax * 0.4);
-  await wait(25);
+  say("warrior", 2);
   equal(playing(me), "music.battle_warrior_2", "unter der Hälfte die zweite Stufe");
-  health.setCurrentValue(health.effectiveMax * 0.9);
-  await wait(25);
-  equal(playing(me), "music.battle_warrior_2", "sie bleibt, auch wenn er sich erholt");
-  me.teleport({ x: at.x, y: at.y + 150, z: at.z });
-  await wait(25);
+  say(undefined, undefined, false);
   equal(playing(me), "", "wer weit weg ist, hört sie nicht mehr");
-  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
-  await wait(25);
-  equal(playing(me), "music.battle_warrior_2", "wer zurückkommt, hört die zweite Stufe");
-  emit("boss_defeated", { boss, id: "gorrak", players: [me] });
-  boss.remove();
-  await wait(25);
+  say("dragon", 2);
+  equal(playing(me), "music.battle_dragon_2", "wer zurückkommt, hört die zweite Stufe");
+  say(undefined, undefined, true);
   equal(playing(me), "music.victory", "am Ende der Siegesklang");
-  ok(playBossMusic([me], "dragon"), "von Hand");
-  equal(playing(me), "music.battle_dragon_1", "von Hand: das Thema");
-  await wait(25);
-  equal(playing(me), "music.battle_dragon_1", "von Hand: es bleibt");
-  stopBossMusic([me]);
-  equal(playing(me), "", "von Hand: Ende ohne Sieg");
+  say("creation_battle", 1);
+  equal(playing(me), "music.creation_battle", "Schrolli bringt sein eigenes Stück mit");
+  say(undefined, undefined, false);
+  answers(me, [[70, true, false, 0]]);
+  await openSounds(me);
+  say("beast", 1);
+  equal(playing(me), "", "ohne „Musik der Kämpfe“ bleibt es still");
+  answers(me, [[70, true, true, 0]]);
+  await openSounds(me);
+  await wait(45);
+  equal(playing(me), "music.battle_beast_1", "wieder eingeschaltet, mitten im Kampf");
   playPiece(me, "intro.music");
-  emit("boss_started", { boss: dimension.spawnEntity("kingdomsatwar:gorrak", { ...at, x: at.x + 8 }), id: "gorrak", players: [me] });
-  await wait(25);
+  say("beast", 2);
+  await wait(45);
   equal(playing(me), "", "während des Intros schweigt der Kampf");
   stopPiece(me);
-  await wait(25);
-  equal(playing(me), "music.battle_warrior_1", "danach spielt er");
-  dimension.getEntities({ type: "kingdomsatwar:gorrak" }).forEach(e => e.remove());
-  await wait(150);
-  equal(playing(me), "", "ein Boss, der verschwindet, nimmt seine Musik mit");
+  await wait(45);
+  equal(playing(me), "music.battle_beast_2", "danach spielt er");
+  stopBossMusic([me]);
+  equal(playing(me), "", "von Hand: Ende ohne Sieg");
+  ok(playBossMusic([me], "gorrak"), "von Hand");
+  equal(playing(me), "music.battle_warrior_1", "von Hand: das Thema des Bosses");
+  await wait(45);
+  equal(playing(me), "music.battle_warrior_1", "von Hand: es bleibt");
+  stopBossMusic([me], { victory: true });
+  equal(playing(me), "music.victory", "von Hand: Ende mit Sieg");
+  // ein wirklicher Boss
+  const boss = summonBoss("kingdomsatwar:fire_dragon_boss", dimension, { ...at, x: at.x + 10 });
+  for (let i = 0; i < 40 && !playing(me).startsWith("music.battle_dragon_"); i++) await wait(10);
+  ok(playing(me).startsWith("music.battle_dragon_"), `Pyrrhon bringt das Drachenthema mit: ${playing(me)}`);
+  boss?.entity?.remove();
+  dimension.getEntities({ families: ["kaw_boss"] }).forEach(e => e.remove());
+  for (let i = 0; i < 12 && playing(me); i++) await wait(10);
+  equal(playing(me), "", "ist er fort, endet sie");
+}, { seconds: 60 });
+
+// ------------------------------------------------------------------------------------------------------------------ Umgebung
+/** Ein Spieler auf dem Papier in der wirklichen Welt: Er merkt sich, was er hört. */
+function ears(dimension, at, settings = {}) {
+  const heard = [], beds = new Map();
+  const saved = { "kaw:sounds": JSON.stringify(settings) };
+  return {
+    id: `papier${++papers}`, name: "Papier", isValid: true, isInWater: false, dimension, location: at, heard, beds, getDynamicProperty: key => saved[key],
+    setDynamicProperty: (key, value) => void (saved[key] = value), getHeadLocation: () => ({ x: at.x, y: at.y + 1.6, z: at.z }),
+    getViewDirection: () => ({ x: 1, y: 0, z: 0 }), drifting: [], spawnParticle(id) { this.drifting.push(id); },
+    playSound(id, { volume, location, pitch, loopCount }) {
+      if (loopCount !== -1) return void heard.push({ id, volume, location, pitch });
+      const bed = { volume, fade: (_, target) => void (bed.volume = target), stop: () => void beds.delete(id) };
+      beds.set(id, bed);
+      return bed;
+    },
+  };
+}
+const minutes = (player, from, n) => {
+  for (let now = from; now < from + n * 1200; now += 40) listen(player, now);
+  return from + n * 1200;
+};
+
+probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
+  const time = world.getTimeOfDay(), here = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  world.setTimeOfDay(6000);
+  const biome = biomeId => ({ id: biomeId, getTags: () => [] });
+  /** Die wirkliche Welt, nur in einem anderen Biom. */
+  const place = (biomeId, id = dimension.id) => ({
+    id, getBiome: () => biome(biomeId), getBlockFromRay: (...a) => dimension.getBlockFromRay(...a), getTopmostBlock: (...a) => dimension.getTopmostBlock(...a),
+    getBlock: p => dimension.getBlock(p), getSkyLightLevel: p => dimension.getSkyLightLevel(p),
+  });
+  // unter freiem Himmel im Urhain
+  const outside = ears(place("kingdomsatwar:primeval_forest"), here);
+  listen(outside, 0);
+  equal(outside.heard.map(h => h.id), ["kaw.ambient.spot.leaves_rustle"], "der Gruß: das Laub rauscht");
+  equal([...outside.beds.keys()], ["kaw.ambient.bed.wind_breeze"], "der Wind setzt ein");
+  outside.dimension = place("minecraft:desert");
+  listen(outside, 40);
+  equal(outside.beds.has("kaw.ambient.bed.wind_dry"), false, "an der Grenze noch nichts");
+  outside.dimension = place("kingdomsatwar:primeval_forest");
+  let now = 80, loud = 0, silent = 0;
+  for (let i = 0; i < 900; i++, now += 40) {
+    listen(outside, now);
+    outside.beds.size ? loud++ : silent++;
+  }
+  ok(loud > 300 && silent > 150, `der Wind kommt und geht: ${loud * 2} s da, ${silent * 2} s still`);
+  const rate = outside.heard.length / 30;
+  ok(rate > 1.5 && rate < 5.5, `Einzelklänge: ${rate.toFixed(1)} je Minute`);
+  const kinds = new Set(outside.heard.map(h => h.id.split(".").pop()));
+  ok(kinds.has("bird_blackbird") && !kinds.has("bird_owl") && !kinds.has("wolf_howl"), `tags singen Amseln, keine Eulen: ${[...kinds]}`);
+  ok(outside.heard.every(h => h.volume > 0 && h.volume <= 0.75 && h.pitch > 0.9 && h.pitch < 1.1), "leise");
+  ok(outside.heard.every(h => Math.hypot(h.location.x - here.x, h.location.y - here.y - 1.6, h.location.z - here.z) < 14.1), "nah genug, dass das Spiel sie abspielt");
+  world.setTimeOfDay(18000);
+  outside.heard.length = 0;
+  now = minutes(outside, now, 30);
+  const night = new Set(outside.heard.map(h => h.id.split(".").pop()));
+  ok(night.has("bird_owl") && !night.has("bird_blackbird"), `nachts Eulen, keine Amseln: ${[...night]}`);
+  world.setTimeOfDay(6000);
+  // in einem Haus: rundum zu
+  dimension.runCommand(`fill ${at.x - 7} ${at.y} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} stone hollow`);
+  const inside = ears(place("kingdomsatwar:primeval_forest"), here);
+  ok(roofedAt(dimension, here.x, here.y + 1.6, here.z), "das Dach wird erkannt");
+  now = minutes(inside, 0, 60);
+  ok(surroundings(inside).outdoor < 0.1, `drinnen: ${surroundings(inside).outdoor}`);
+  ok(inside.heard.length < outside.heard.length / 2, `drinnen viel seltener: ${inside.heard.length} in einer Stunde`);
+  ok(inside.heard.every(h => h.location.y <= here.y + 1.6 + 1.01), "nichts kommt von oben");
+  equal(inside.drifting.length, 0, "im Haus schweben keine Sporen");
+  ok(new Set(outside.drifting).has("kingdomsatwar:firefly") && new Set(outside.drifting).has("kingdomsatwar:spore_blossom_air"), "im Urhain schweben Sporen und Glühwürmchen");
+  // unter einem Laubdach ist man draußen
+  dimension.runCommand(`fill ${at.x - 7} ${at.y} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} air`);
+  dimension.runCommand(`fill ${at.x - 7} ${at.y + 4} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} oak_leaves`);
+  ok(!roofedAt(dimension, here.x, here.y + 1.6, here.z), "Laub ist kein Dach");
+  dimension.runCommand(`fill ${at.x - 7} ${at.y + 4} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} air`);
+  // Weltwechsel, Regler auf null, Nether
+  outside.dimension = place("kingdomsatwar:void_expanse", "kingdomsatwar:the_void");
+  outside.heard.length = 0;
+  now = minutes(outside, now, 0.1);
+  equal([...outside.beds.keys()].sort(), ["kaw.ambient.bed.void_hum", "kaw.ambient.bed.void_wind"], "in der Leere summt es");
+  ok(/void|star_song|sparkle|rock_grind|deep_moan/.test(outside.heard[0]?.id), `Gruß der Leere: ${outside.heard[0]?.id}`);
+  const off = ears(place("kingdomsatwar:fae_meadows", "kingdomsatwar:fae_realm"), here, { biomes: 0 });
+  await wait(15);                                                    // der Teilchenvorrat füllt sich in wirklichen Ticks
+  minutes(off, 0, 1);
+  equal(off.heard.length + off.beds.size, 0, "Regler auf null: Stille");
+  equal([off.drifting.length, off.drifting[0]], [30, "kingdomsatwar:fae_spark"], "die Feenfunken schweben trotzdem, alle zwei Sekunden");
+  const hell = ears({ ...place("minecraft:hell", "minecraft:nether"), getBiome: () => ({ id: "minecraft:hell", getTags: () => ["nether"] }) }, here);
+  minutes(hell, 0, 10);
+  equal(hell.heard.length + hell.beds.size, 0, "der Nether klingt von selbst");
+  const strange = ears({ ...place("minecraft:desert_hills") }, here);
+  minutes(strange, 0, 0.1);
+  equal([...strange.beds.keys()], ["kaw.ambient.bed.wind_dry"], "unbekanntes Biom: nach dem Namen");
+  world.setTimeOfDay(time);
 }, { seconds: 40 });
 
 // ------------------------------------------------------------------------------------------------------------------ Umgebung

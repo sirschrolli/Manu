@@ -1,6 +1,7 @@
 // Was man sieht und hört. Orte außerhalb geladener Gebiete stören nicht: Dann geschieht einfach nichts.
 import { MolangVariableMap, system } from "@minecraft/server";
 import { BLOCK_COLORS, PARTICLES } from "../data/particles.js";
+import { everyone, everyoneIn } from "./everyone.js";
 import { soundId, soundVolume } from "./sounds.js";
 import { report } from "./time.js";
 
@@ -27,10 +28,80 @@ export function particleId(name) {
   return PARTICLES[plain] ? `kingdomsatwar:${PARTICLES[plain]}` : name;
 }
 
-// Ein Handy verträgt nur so viel: Was in einem Tick darüber hinausgeht, fällt weg.
-const PER_TICK = 160;
-let tick = 0;
-let spent = 0;
+// Wie viele Teilchen jemand sehen will (Hauptmenü, „Klänge und Teilchen“; ambience/settings.js trägt es hier ein): 1 alle, 0.35 wenige, 0 keine. Hier steht
+// nur, wer nicht alle will.
+const wishes = new Map();
+export const particleWish = (player, share) => void (share >= 1 ? wishes.delete(player.id) : wishes.set(player.id, share));
+
+const SEEN = 64;
+let counted = -1;
+const crowds = new Map();
+/** Die Spieler einer Welt mit Ort und Wunsch, einmal je Tick gefragt. */
+function crowd(id) {
+  if (counted !== system.currentTick) {
+    counted = system.currentTick;
+    crowds.clear();
+  }
+  let found = crowds.get(id);
+  if (!found) crowds.set(id, (found = everyoneIn(id).map(player => ({ player, at: player.location, share: wishes.get(player.id) ?? 1 }))));
+  return found;
+}
+const watchers = (id, at) => crowd(id).filter(w => Math.abs(w.at.x - at.x) < SEEN && Math.abs(w.at.z - at.z) < SEEN && Math.abs(w.at.y - at.y) < SEEN);
+
+/**
+ * Der sparsamste Wunsch in der Nähe dieses Orts (0 bis 1) – für alles, was seine Teilchen selbst setzt: `n = Math.round(n * particleShare(dimension, at))`,
+ * bei 0 gar nichts. Warnzeichen (Kreise, in die gleich etwas einschlägt) bleiben immer.
+ */
+export function particleShare(dimension, at) {
+  if (!wishes.size) return 1;
+  let least = 1;
+  for (const { share } of watchers(dimension.id, at)) if (share < least) least = share;
+  return least;
+}
+
+// Ein Handy verträgt nur so viel: ein Vorrat an Teilchen, der sich mit jedem Tick (und je Spieler) auffüllt. Ist er leer, fällt weg, was noch käme.
+const FILL = 30;
+const STORE = 300;
+let filled = 0;
+let store = STORE;
+function afford(count) {
+  const now = system.currentTick;
+  if (now !== filled) {
+    store = Math.min(STORE, store + (now - filled) * FILL * Math.max(1, everyone().length));
+    filled = now;
+  }
+  if (store < count) return false;
+  store -= count;
+  return true;
+}
+
+function variables(options, at, count) {
+  const map = new MolangVariableMap();
+  for (const [key, value] of Object.entries(options)) {
+    if (value === undefined || key === "ticks" || key === "sign") continue;
+    const variable = key.startsWith("variable.") ? key : `variable.${key}`;
+    if (key === "block") map.setColorRGB("variable.color", blockColor(value));
+    else if (key === "to") {
+      const ticks = options.ticks ?? 10;
+      map.setFloat("variable.life", ticks / 20);
+      map.setVector3("variable.motion", { x: (value.x - at.x) / ticks, y: (value.y - at.y) / ticks, z: (value.z - at.z) / ticks });
+    } else if (key === "color") map.setColorRGB(variable, rgb(value));
+    else if (key === "spread" && typeof value === "number") map.setVector3(variable, { x: value, y: value, z: value });
+    else if (key === "count") map.setFloat(variable, count);
+    else if (typeof value === "number") map.setFloat(variable, value);
+    else if ("red" in value) map.setColorRGB(variable, value);
+    else map.setVector3(variable, value);
+  }
+  return map;
+}
+
+/** Setzt sie für `where` (eine Welt oder ein Spieler), auf den Anteil gekürzt; von einzelnen kommt nur jedes zweite oder dritte. */
+function show(where, name, at, options, share) {
+  const count = options?.count ?? 1, kept = share >= 1 ? count : count > 1 ? Math.max(1, Math.round(count * share)) : Math.random() < share ? 1 : 0;
+  if (!kept || !afford(Math.min(kept, 60))) return;
+  if (options) where.spawnParticle(name, at, variables(options, at, kept));
+  else where.spawnParticle(name, at);
+}
 
 /**
  * Teilchen wie `ServerLevel.sendParticles` in Java – ein Aufruf für die ganze Wolke, nicht einer je Teilchen:
@@ -40,33 +111,20 @@ let spent = 0;
  *   particle(dimension, "dust", at, { color: 0xffd35a, size: 1.2 })                  Farbe und Größe (DustParticleOptions)
  *   particle(dimension, "block", at, { block: "minecraft:sand", count: 12, spread: 0.3 })
  *   particle(dimension, "trail", eyes, { to: target, ticks: 9, color: 0x80ff60 })    fliegt in so vielen Ticks dorthin
+ *   particle(player, …)                                                              nur dieser Spieler sieht sie
  *
- * Dazu `life` (Vielfaches der Dauer). Schlüssel, die mit „variable.“ anfangen, gehen unverändert an Teilchen mit eigenen Variablen.
+ * Dazu `life` (Vielfaches der Dauer) und `sign: true` für Zeichen, die man sehen muss (sie kommen auch, wenn jemand keine Teilchen will). Schlüssel, die mit
+ * „variable.“ anfangen, gehen unverändert an Teilchen mit eigenen Variablen.
  */
 export function particle(dimension, name, at, options) {
-  if (system.currentTick !== tick) {
-    tick = system.currentTick;
-    spent = 0;
-  }
-  if (++spent > PER_TICK) return;
   try {
-    if (!options) return void dimension.spawnParticle(particleId(name), at);
-    const map = new MolangVariableMap();
-    for (const [key, value] of Object.entries(options)) {
-      if (value === undefined || key === "ticks") continue;
-      const variable = key.startsWith("variable.") ? key : `variable.${key}`;
-      if (key === "block") map.setColorRGB("variable.color", blockColor(value));
-      else if (key === "to") {
-        const ticks = options.ticks ?? 10;
-        map.setFloat("variable.life", ticks / 20);
-        map.setVector3("variable.motion", { x: (value.x - at.x) / ticks, y: (value.y - at.y) / ticks, z: (value.z - at.z) / ticks });
-      } else if (key === "color") map.setColorRGB(variable, rgb(value));
-      else if (key === "spread" && typeof value === "number") map.setVector3(variable, { x: value, y: value, z: value });
-      else if (typeof value === "number") map.setFloat(variable, value);
-      else if ("red" in value) map.setColorRGB(variable, value);
-      else map.setVector3(variable, value);
-    }
-    dimension.spawnParticle(particleId(name), at, map);
+    const id = particleId(name);
+    if (!wishes.size || options?.sign) return show(dimension, id, at, options, 1);
+    if (dimension.typeId === "minecraft:player") return show(dimension, id, at, options, wishes.get(dimension.id) ?? 1);
+    const near = watchers(dimension.id, at), least = Math.min(1, ...near.map(w => w.share));
+    if (near.every(w => w.share === least)) return show(dimension, id, at, options, least);
+    // verschiedene Wünsche: jedem seine eigene Wolke
+    for (const { player, share } of near) if (share > 0) show(player, id, at, options, share);
   } catch (error) {
     if (!/unloaded|LocationInUnloaded/i.test(String(error))) report("Teilchen", `${name}: ${error}`);
   }
