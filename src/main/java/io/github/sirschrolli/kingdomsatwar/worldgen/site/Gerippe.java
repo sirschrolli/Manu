@@ -165,13 +165,15 @@ final class Gerippe {
                 double y = a[1] + (c[1] - a[1]) * s;
                 double z = a[2] + (c[2] - a[2]) * s;
                 Direction.Axis axis = achse(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
-                this.knauf(x, y, z, r + 0.15, axis);
+                // dünne Wirbel am Schwanzende bleiben einfache Knöpfe: halb im Grund versunken sähen sie mit Fortsätzen wie Kreuze aus
+                boolean gross = r > 0.95;
+                this.knauf(x, y, z, gross ? r + 0.15 : 0.75, axis);
                 // Querfortsätze: quer zur Laufrichtung in der Ebene
                 double qx = c[2] - a[2];
                 double qz = a[0] - c[0];
                 double ql = Math.max(0.001, Math.sqrt(qx * qx + qz * qz));
                 double quer = r + 1.1;
-                if (r > 0.75) {
+                if (gross) {
                     this.knochen(new double[] {x - qx / ql * quer, y, z - qz / ql * quer}, new double[] {x + qx / ql * quer, y, z + qz / ql * quer}, 0.5, 0.5);
                 }
                 int h = (int) Math.round(verlauf(new double[] {dorn[0], dorn[1], dorn[2]}, t));

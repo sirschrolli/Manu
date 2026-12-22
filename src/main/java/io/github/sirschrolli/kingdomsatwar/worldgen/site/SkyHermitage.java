@@ -238,9 +238,10 @@ final class SkyHermitage {
                     }
                 }
             }
-            this.b.set(cx - 2, 2, cz + 2, Kit.s(Blocks.AIR));
-            this.b.set(cx - 2, 1, cz + 3, VillageBuilder.stairs(ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(), Direction.NORTH, Half.BOTTOM));
-            this.b.set(cx - 2, 0, cz + 4, VillageBuilder.stairs(ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(), Direction.NORTH, Half.BOTTOM));
+            // (seit 1.0 Beta 18 in der Mitte statt an der Ecke: Dort stieße man sich an den Kragsteinen des Dachs den Kopf)
+            this.b.set(cx, 2, cz + 2, Kit.s(Blocks.AIR));
+            this.b.set(cx, 1, cz + 3, VillageBuilder.stairs(ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(), Direction.NORTH, Half.BOTTOM));
+            this.b.set(cx, 0, cz + 4, VillageBuilder.stairs(ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(), Direction.NORTH, Half.BOTTOM));
             // das Fernrohr: ein Dreibein, ein Rohr aus Holz, das Okular aus Kupfer
             this.b.set(cx, 2, cz, this.shadow.fence().defaultBlockState());
             this.b.set(cx, 3, cz, this.shadow.fence().defaultBlockState());

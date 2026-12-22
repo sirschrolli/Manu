@@ -24,8 +24,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Bruchs erstarrt, in der Mitte klafft eine Lücke, um die Trümmer kreisen. Unter den Bögen hängen Ketten und Ranken, auf
  * den Brüstungen brennen noch Laternen. Skelette bewachen die Tore.
  *
- * <p>Seit 1.0 Beta 18 hat sie ein Wahrzeichen: Durch die Lücke steht ein gewaltiger steinerner Ring, in sechs Stücke zersprungen, an den
- * Bruchkanten glüht die Weltnaht. Die Tore sind hohe Türme mit steilen Hauben aus grünem Kupfer – dem östlichen hat das Chaos den Kopf
+ * <p>Seit 1.0 Beta 18 hat sie ein Wahrzeichen: In der Lücke steht ein gewaltiger steinerner Ring, innen mit grünem Kupfer beschlagen und in sechs
+ * Stücke zersprungen, an den Bruchkanten glüht die Weltnaht. Die Tore sind hohe Türme mit steilen Hauben aus grünem Kupfer – dem östlichen hat das Chaos den Kopf
  * abgerissen, er schwebt samt Dach über seinem Stumpf. Im westlichen Turm führt eine Leiter in die Stube des Zöllners.
  *
  * <p>Eigene Koordinaten: y = 0 ist die Fahrbahn an den Toren (Fußboden y = -1); die Brücke läuft längs x.
@@ -41,8 +41,8 @@ final class TornBridge {
     private static final int GAP = -PYLON + 7 + 3 * SEG;
     private static final int RING_Y = 2;
     /** Die sechs Stücke des Rings: von, bis (Grad, 0 = oben), wie weit nach außen gerissen, wie weit längs der Brücke versetzt. */
-    private static final double[][] STUECKE = {{-31, 31, 2.6, 0}, {44, 92, 1.5, -1}, {104, 143, 2.4, 1}, {156, 204, 1.2, 0}, {217, 262, 2.6, 1},
-            {273, 318, 1.0, -1}};
+    private static final double[][] STUECKE = {{-33, 33, 1.6, 0}, {42, 94, 0.9, 0}, {103, 145, 1.5, 1}, {154, 206, 0.8, 0}, {215, 264, 1.6, -1},
+            {271, 318, 0.7, 0}};
 
     private TornBridge() {}
 
@@ -389,7 +389,10 @@ final class TornBridge {
                             BlockState state;
                             if (rand < 6.0 && this.b.chance(cx + dx, y + 395, z, 0.5f)) {
                                 state = Kit.s(AbyssBlocks.WORLD_SEAM.get());
-                            } else if (r < 7.6 || r > 9.3) {
+                            } else if (r < 8.2) {
+                                // die Leibung ist mit grünem Kupfer beschlagen: So liest man die Stücke noch als einen Ring
+                                state = Kit.s(this.b.chance(cx + dx, y + 397, z, 0.2f) ? Blocks.CUT_COPPER.waxed().weathered() : Blocks.CUT_COPPER.waxed().oxidized());
+                            } else if (r > 9.3) {
                                 state = this.glatt.at(this.b, cx + dx, y, z);
                             } else if (rx != 0 && Math.floorMod((int) Math.round(grad), 15) <= 2 && r > 8.0 && r < 9.0) {
                                 state = Kit.s(AbyssBlocks.CHISELED_CHAOS_STONE.get());

@@ -349,7 +349,7 @@ final class ShadowLibrary {
             }
         }
 
-        /** Ein liegendes steinernes Buch (drei hoch): Deckel in {@code farbe}, dazwischen die Seiten, der Rücken vorn bei z + tief - 1. */
+        /** Ein liegendes steinernes Buch (drei hoch): Deckel in {@code farbe}, dazwischen eingerückt die Seiten, der Rücken hinten bei z0. */
         private void tome(int x0, int y0, int z0, int breit, int tief, DyeColor farbe) {
             Block deckel = Blocks.CONCRETE.pick(farbe);
             for (int x = x0; x < x0 + breit; x++) {
@@ -357,12 +357,14 @@ final class ShadowLibrary {
                     if (y0 == 0) {
                         Zier.fuss(this.b, x, -1, z, 9, this.mauer);
                     }
-                    boolean ruecken = z == z0 + tief - 1;
+                    boolean ruecken = z == z0;
                     boolean band = ruecken && (x == x0 + 1 || x == x0 + breit - 2);
+                    boolean ueberstand = !ruecken && (x == x0 || x == x0 + breit - 1 || z == z0 + tief - 1);
                     this.b.set(x, y0, z, Kit.s(deckel));
-                    this.b.set(x, y0 + 1, z, band ? Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()) : ruecken ? Kit.s(deckel)
-                            : x == x0 || x == x0 + breit - 1 || z == z0 ? Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS,
-                                    z == z0 ? Direction.Axis.X : Direction.Axis.Z) : Kit.s(Blocks.SMOOTH_QUARTZ));
+                    if (!ueberstand) {
+                        this.b.set(x, y0 + 1, z, band ? Kit.s(ShadowBlocks.MOONSILVER_BLOCK.get()) : ruecken ? Kit.s(deckel)
+                                : Blocks.QUARTZ_PILLAR.defaultBlockState().setValue(RotatedPillarBlock.AXIS, z == z0 + tief - 2 ? Direction.Axis.X : Direction.Axis.Z));
+                    }
                     this.b.set(x, y0 + 2, z, Kit.s(deckel));
                 }
             }
