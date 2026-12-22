@@ -22,7 +22,8 @@ FIXED = {
     "griffin": {"ambient": "entity.griffin.growl", "ambient.in.air": "entity.griffin.screech"}, "goose": {"ambient": "entity.goose.ambient", "ambient.aggressive": "entity.goose.hiss"},
     "wild_boar": {"ambient": "entity.wild_boar.ambient", "ambient.aggressive": "entity.wild_boar.angry"},
     "snow_leopard": {"ambient": "entity.snow_leopard.ambient", "ambient.aggressive": "entity.snow_leopard.hiss", "sleep": "entity.snow_leopard.purr"},
-    "bloodhound": {"ambient": "minecraft:entity.wolf_big.ambient", "step": "minecraft:entity.wolf.step"}, "rime_wolf": {"ambient": "minecraft:entity.wolf_big.ambient", "step": "minecraft:entity.wolf.step"},
+    "bloodhound": {"ambient": "minecraft:entity.wolf_big.ambient", "ambient.worried": "minecraft:entity.wolf_big.whine", "step": "minecraft:entity.wolf.step"},
+    "rime_wolf": {"ambient": "minecraft:entity.wolf_big.ambient", "ambient.aggressive": "minecraft:entity.wolf_big.growl", "step": "minecraft:entity.wolf.step"},
     "truffle_pig": {"step": "minecraft:entity.pig.step"}, "warhorse": {}, "bear": {"step": "minecraft:entity.polar_bear.step"},
     **{n: {"ambient": f"entity.{n}.ambient"} for n in ("brass_sentinel", "brood_mother", "chain_lord", "chorus_warden", "crypt_king", "dungeon_master", "fungal_colossus", "ghost_captain", "gorrak",
                                                       "jackal_warden", "mycelium_mother", "necromancer", "rune_warden", "sand_pharaoh", "shadow_archivist", "spider_knight", "spider_queen")},
@@ -67,6 +68,19 @@ GESTURES = {
 #: Klang beim Treffer (doHurtTarget), wo ihn schon eine Geste mitbringt oder ein Boss ihn selbst spielt
 NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw"}
 ARMED = ("swordsman", "knight", "captain", "spearman", "shieldbearer", "man_at_arms", "lancer")
+
+
+#: Wann ein Wesen anders ruft als sonst: [(Bedingung, Ereignis)], die erste gilt. „@name“ steht für seine Haltung dieses Namens – dieselbe, nach der sich sein
+#: Aussehen richtet. Hat es zu dem Ereignis keinen Laut, schweigt es. Wer eine Haltung „awake“ oder „wake“ hat, schläft ohne sie: Das ergänzt moods().
+MOODS = {
+    "goose": [("query.has_target", "ambient.aggressive")], "wild_boar": [("query.has_target", "ambient.aggressive")], "rime_wolf": [("query.has_target", "ambient.aggressive")],
+    "griffin": [("!query.is_on_ground && !query.is_in_water", "ambient.in.air")], "snow_leopard": [("query.is_tamed && @lie", "sleep"), ("query.has_target", "ambient.aggressive")],
+    "bloodhound": [("query.is_tamed && query.health < query.max_health * 0.4", "ambient.worried")], "cyclops": [("@sit", "sleep")], "mimic": [("!@legs", "sleep")],
+    "shard_warden": [("!@open", "sleep")], "kobold": [("@prowl", "sleep")], "mushroomling": [("@hide", "sleep")], "mire_shambler": [("@sunk", "sleep")], "giant_turtle": [("query.is_baby", "sleep")],
+    **{f"{e}_dragon": [("query.is_baby", "ambient.baby")] for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
+}
+#: Nach der Pause (getAmbientSoundInterval) kommt der Ruf in Java mit jedem Tick wahrscheinlicher: im Mittel nach zwei Sekunden, höchstens vier
+AFTER = 4.0
 
 
 def rounded(value):
@@ -166,6 +180,34 @@ class Voices:
             out[VANILLA_IDS.get(name, f"{MOD}:{name}").removeprefix("minecraft:")] = entry
         return out
 
+    def moods(self) -> int:
+        """Rufabstand und Stimmung in den Wesen selbst (minecraft:ambient_sound_interval)."""
+        looks = self.ctx.bp / "scripts/data/looks.js"
+        found = re.search(r"export const POSES = (\{.*?\});\n", looks.read_text(encoding="utf-8"), re.S) if looks.exists() else None
+        poses, count = json.loads(found.group(1)) if found else {}, 0
+        for file in sorted((self.ctx.bp / "entities").glob("*.json")):
+            data = json.loads(file.read_text(encoding="utf-8"))
+            parts = data["minecraft:entity"].get("components", {})
+            name = data["minecraft:entity"]["description"]["identifier"].split(":")[1]
+            interval = (self.ctx.entities.get(f"{MOD}:{name}") or {}).get("ambient_interval")
+            if "minecraft:ambient_sound_interval" not in parts or not interval:
+                continue
+            own = poses.get(name, {})
+            rules = MOODS.get(name) or [(f"!@{p}", "sleep") for p in ("awake", "wake") if p in own][:1]
+            missing = [p for condition, _ in rules for p in re.findall(r"@(\w+)", condition) if p not in own]
+            if missing:
+                self.ctx.warn(f"Stimme: {name} hat keine Haltung {', '.join(missing)}")
+                rules = []
+            bit = lambda m: f"math.mod(math.floor(query.property('{MOD}:poses') / {2 ** own[m.group(1)]}), 2)"      # noqa: E731
+            wanted = {"event_name": "ambient", "value": round(interval / 20, 1), "range": AFTER}
+            if rules:
+                wanted["event_names"] = [{"condition": re.sub(r"@(\w+)", bit, condition), "event_name": event} for condition, event in rules]
+            if parts["minecraft:ambient_sound_interval"] != wanted:
+                parts["minecraft:ambient_sound_interval"] = wanted
+                self.ctx.write("bp", f"entities/{file.name}", data)
+                count += 1
+        return count
+
     # ------------------------------------------------------------------------------------------ voices.js
     def spec(self, name: str, text: str):
         """[Klang, Lautstärke, tief, hoch] zu einer Zeile aus GESTURES."""
@@ -222,8 +264,9 @@ def run(ctx, java, ranges):
         if key in entities:
             entities[key]["events"].pop("step", None)
     ctx.write("rp", "sounds.json", {"entity_sounds": {"entities": entities}, "interactive_sounds": {"entity_sounds": {"entities": hooves}}})
+    changed = voices.moods()
     gestures, hits = voices.gestures(), voices.hits()
     line = lambda d: json.dumps(d, separators=(",", ":"))
     ctx.write("bp", "scripts/data/voices.js", "// Erzeugt von tools/kaw/voices.py: je Wesen der Klang zu einer Geste und der eines Treffers im Nahkampf – [Klang, Lautstärke, tiefste, höchste Stimmlage].\n"
               f"export const VOICES = {line(gestures)};\nexport const HITS = {line(hits)};\n")
-    ctx.report(f"{len(entities)} Wesen mit Stimme, {len(hits)} Trefferklänge")
+    ctx.report(f"{len(entities)} Wesen mit Stimme ({changed} Rufabstände angepasst), {len(hits)} Trefferklänge")
