@@ -68,7 +68,8 @@ export function memory(block) {
       }
     },
     set(key, value) {
-      store?.set(key, value === undefined ? undefined : JSON.stringify(value));
+      if (value !== undefined) store?.set(key, JSON.stringify(value));
+      else if (store?.get(key) !== undefined) store.set(key, undefined);
     },
   };
 }

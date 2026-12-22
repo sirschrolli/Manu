@@ -15,6 +15,7 @@ import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
 import { dish, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
 import { GAMES } from "./games.js";
+import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
 import { busy, play } from "./play.js";
 import { front, loaded, setState, station } from "./station.js";
@@ -44,7 +45,7 @@ export function pickRecipe(realm) {
   return pick(fresh.length ? fresh : all.length ? all : DISHES.filter(d => !d.known)).id;
 }
 
-const CARD = "kingdomsatwar:recipe_card", ON_CARD = /item\.kingdomsatwar:(\w+)/;
+const CARD = "kingdomsatwar:recipe_card", ON_CARD = /^item\.kingdomsatwar:(\w+)$/;
 /** Die Rezeptkarte für ein Gericht. */
 export function recipeCard(id, count = 1) {
   const stack = new ItemStack(CARD, count), d = dish.get(id);
@@ -57,8 +58,8 @@ export function recipeCard(id, count = 1) {
 }
 /** Welches Gericht auf einer Karte steht (oder `undefined`). */
 export const dishOnCard = stack => {
-  const found = stack?.typeId === CARD ? ON_CARD.exec(JSON.stringify(stack.getRawLore())) : undefined;
-  return found && dish.has(found[1]) ? found[1] : undefined;
+  const id = stack?.typeId === CARD ? mark(stack, ON_CARD)?.found[1] : undefined;
+  return dish.has(id) ? id : undefined;
 };
 
 world.afterEvents.itemUse.subscribe(guard("Rezeptkarte", ({ source: player, itemStack }) => {

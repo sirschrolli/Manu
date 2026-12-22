@@ -190,5 +190,34 @@ def glyphs(ctx) -> None:
     ctx.report(f"{len(names) + len(fish) + len(runes)} Symbole, {len(cells) * len(POINTS)} Balkenfelder")
 
 
+#: Der Sud: in Java ein Gegenstand, dessen Farbe und Name an der Flasche hängen – in Bedrock je Sorte einer
+MUST = {"ale": 0xD9A23A, "wheat_beer": 0xEFD27A, "dark_beer": 0x5A3218, "mead": 0xF0B640, "wine": 0x8E1530, "cider": 0xE0A040, "berry_wine": 0xC0204A, "cane_wine": 0xC8D07A,
+        "spoiled": 0x5E5A2C}
+
+
+def musts(ctx) -> None:
+    bottle, liquid = (Image.open(ctx.source(f"assets/{MOD}/textures/item/{n}.png")).convert("RGBA") for n in ("brew_must", "brew_must_overlay"))
+    for name, color in MUST.items():
+        tinted = Image.new("RGBA", liquid.size)
+        for y in range(liquid.height):
+            for x in range(liquid.width):
+                *rgb, a = liquid.getpixel((x, y))
+                tinted.putpixel((x, y), tuple(v * (color >> shift & 255) // 255 for v, shift in zip(rgb, (16, 8, 0))) + (a,))
+        image = bottle.copy()
+        image.alpha_composite(tinted)
+        path = f"textures/kaw/item/brew_must_{name}"
+        target = ctx.rp / f"{path}.png"
+        ctx._make_room(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image.save(target, optimize=True)
+        ctx.write("bp", f"items/brew_must_{name}.json", {"format_version": "1.26.70", "minecraft:item": {
+            "description": {"identifier": f"{MOD}:brew_must_{name}", "menu_category": {"category": "none"}},
+            "components": {"minecraft:display_name": {"value": f"item.{MOD}:brew_must_{name}"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(f"brew_must_{name}", path)}},
+                           "minecraft:max_stack_size": 16}}})
+        ctx.text_from(f"item.{MOD}:brew_must_{name}", f"item.{MOD}.brew_must.{name}")
+    ctx.report(f"{len(MUST)} Sude")
+
+
 def run(ctx) -> None:
     glyphs(ctx)
+    musts(ctx)

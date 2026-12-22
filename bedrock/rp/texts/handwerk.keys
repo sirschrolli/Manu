@@ -4,3 +4,7 @@ item.kingdomsatwar.recipe_card.*
 message.kingdomsatwar.recipe.*
 message.kingdomsatwar.tipsy.*
 effect.kingdomsatwar.*
+block.kingdomsatwar.brew_kettle
+block.kingdomsatwar.brew_kettle.*
+block.kingdomsatwar.still.*
+tooltip.kingdomsatwar.brew.*

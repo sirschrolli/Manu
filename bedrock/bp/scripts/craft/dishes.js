@@ -12,6 +12,7 @@ import { playerBook } from "../core/store.js";
 import { actionbar, join, t } from "../core/text.js";
 import { guard, later } from "../core/time.js";
 import { pick } from "../core/vec.js";
+import { mark } from "./marks.js";
 
 export const dish = new Map(DISHES.map(d => [d.id, d]));
 
@@ -31,13 +32,12 @@ export const qualityOf = score => (score >= 90 ? 3 : score >= 70 ? 2 : score >= 
 export const scoreOf = (games, rarity) => (games.length ? Math.round(games.reduce((a, b) => a + Math.max(0, Math.min(100, b)), 0) / games.length) : 0) + (rarity === undefined ? 0 : FISH_BONUS[rarity]);
 
 export const qualityName = quality => t(`kitchen.kingdomsatwar.quality.${QUALITY[quality].key}`);
-const MARK = /kitchen\.kingdomsatwar\.quality\.(\w+)/;
-const loreText = stack => JSON.stringify(stack.getRawLore());
+const MARK = /^kitchen\.kingdomsatwar\.quality\.(\w+)$/;
 
 /** Die Güte eines Gerichts (0 bis 3) steht in seiner Beschreibung. */
 export function dishQuality(stack) {
-  const found = MARK.exec(loreText(stack));
-  return found ? Math.max(0, QUALITY.findIndex(q => q.key === found[1])) : 0;
+  const found = mark(stack, MARK)?.found[1];
+  return found ? Math.max(0, QUALITY.findIndex(q => q.key === found)) : 0;
 }
 
 /** Die Wirkungen eines Gerichts in dieser Güte: [Kennung, Ticks, Stufe]. */
@@ -67,10 +67,10 @@ export function feed(player, nutrition, saturation) {
 }
 
 // ------------------------------------------------------------------------------------------- Sterne der Getränke
-const STARS = /kaw\.brew\.stars\.(\d)/;
+const STARS = /^kaw\.brew\.stars\.(\d)$/;
 /** So lange wirkt ein Getränk mit ein bis fünf Sternen (fünf wirken dazu eine Stufe stärker); ohne Angabe sind es drei. */
 export const STAR_TIME = [0, 0.5, 0.75, 1, 1.5, 2];
-export const starsOf = stack => Number(STARS.exec(loreText(stack))?.[1] ?? 3);
+export const starsOf = stack => Number(mark(stack, STARS)?.found[1] ?? 3);
 export const drinkEffects = (id, stars) => (DRINKS[id]?.effects ?? []).map(([effect, ticks, amplifier], i) => [effect, Math.round(ticks * STAR_TIME[stars]), amplifier + (stars === 5 && i === 0 ? 1 : 0)]);
 export const starLine = stars => join("§6", G.star.repeat(stars), G.star_empty.repeat(5 - stars), "§r§7 ", t(`kaw.brew.stars.${stars}`));
 

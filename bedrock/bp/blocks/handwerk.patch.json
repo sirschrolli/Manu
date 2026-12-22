@@ -1,5 +1,11 @@
 {
-  "kitchen_stove": { "minecraft:block": { "components": { "kingdomsatwar:station": { "name": "kitchen_stove" }, "kingdomsatwar:station_tick": { "name": "kitchen_stove" }, "minecraft:tick": { "interval_range": [200, 200], "looping": true } } } },
-  "bake_oven": { "minecraft:block": { "components": { "kingdomsatwar:station": { "name": "bake_oven" }, "kingdomsatwar:station_tick": { "name": "bake_oven" }, "minecraft:tick": { "interval_range": [200, 200], "looping": true } } } },
-  "cutting_board": { "minecraft:block": { "components": { "kingdomsatwar:station": { "name": "cutting_board" } } } }
+  "kitchen_stove": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "kitchen_stove"}, "kingdomsatwar:station_tick": {"name": "kitchen_stove"}, "minecraft:tick": {"interval_range": [200, 200], "looping": true}}}},
+  "bake_oven": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "bake_oven"}, "kingdomsatwar:station_tick": {"name": "bake_oven"}, "minecraft:tick": {"interval_range": [200, 200], "looping": true}}}},
+  "cutting_board": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "cutting_board"}}}},
+  "brew_kettle": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "brew_kettle"}, "kingdomsatwar:station_tick": {"name": "brew_kettle"}, "minecraft:tick": {"interval_range": [20, 20], "looping": true}, "minecraft:block_entity": {"dynamic_properties": true}}}},
+  "still": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "still"}, "kingdomsatwar:station_tick": {"name": "still"}, "minecraft:tick": {"interval_range": [20, 20], "looping": true}, "minecraft:block_entity": {"dynamic_properties": true}}}},
+  "fermenting_barrel": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "fermenting_barrel"}, "kingdomsatwar:station_tick": {"name": "fermenting_barrel"}, "minecraft:tick": {"interval_range": [20, 20], "looping": true}, "minecraft:block_entity": {"dynamic_properties": true, "container": {"slot_count": 9, "title": "tile.kingdomsatwar:fermenting_barrel.name"}}}}},
+  "smokehouse": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "smokehouse"}, "kingdomsatwar:station_tick": {"name": "smokehouse"}, "minecraft:tick": {"interval_range": [20, 20], "looping": true}, "minecraft:block_entity": {"dynamic_properties": true, "container": {"slot_count": 9, "title": "tile.kingdomsatwar:smokehouse.name"}}}}},
+  "cheese_wheel": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "cheese_wheel"}}}},
+  "feast": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "feast"}}}}
 }

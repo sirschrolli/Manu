@@ -3,6 +3,7 @@
 import { world } from "@minecraft/server";
 import { BEHAVIORS, BIOMES, CHAPTERS, EFFECTS, HABITATS, ITEMS, RARITIES, ROWS, SPECIALS, TIMES, WEATHERS } from "./species.js";
 import { job } from "../core/time.js";
+import { mark } from "../craft/marks.js";
 
 export { BEHAVIORS, BIOMES, CHAPTERS, HABITATS, RARITIES };
 const rows = typeof ROWS === "string" ? ROWS.split("\n") : [];
@@ -65,7 +66,7 @@ export const ofBiome = biome => (ready(), byBiome.get(BIOMES.indexOf(biome)) ?? 
 export const wide = () => (ready(), byHabitat);
 
 const VANILLA = { "minecraft:cod": "cod", "minecraft:salmon": "salmon", "minecraft:tropical_fish": "tropical_fish", "minecraft:pufferfish": "pufferfish" };
-const KEY = /fish\.kingdomsatwar\.([a-z0-9_]+)/;
+const KEY = /^fish\.kingdomsatwar\.([a-z0-9_]+)$/;
 const FISH = new Set(ITEMS);
 /** Ist das ein roher Fisch? */
 export const isFish = id => FISH.has(id);
@@ -75,10 +76,8 @@ export function speciesOf(stack) {
   if (!stack || !FISH.has(stack.typeId)) return undefined;
   const vanilla = VANILLA[stack.typeId];
   if (vanilla) return find(vanilla);
-  for (const line of stack.getRawLore()) {
-    const found = KEY.exec(JSON.stringify(line));
-    if (found) return find(found[1]);
-  }
+  const known = find(mark(stack, KEY)?.found[1]);
+  if (known) return known;
   ready();
   return species(byItem.get(ITEMS.indexOf(stack.typeId)));
 }
