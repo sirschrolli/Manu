@@ -50,7 +50,7 @@ final class StriderRanch {
     }
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
-        return new SitePiece(SiteKind.STRIDER_RANCH, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -16, -26, -16, 16, 12, 16));
+        return new SitePiece(SiteKind.STRIDER_RANCH, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -17, -26, -17, 18, 14, 16));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -58,6 +58,8 @@ final class StriderRanch {
     }
 
     private static final class Ranch {
+        private static final Zier.Dach DACH = new Zier.Dach(Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_BRICK_SLAB, Blocks.NETHER_BRICKS, Blocks.RED_NETHER_BRICK_STAIRS,
+                Blocks.RED_NETHER_BRICK_SLAB, Blocks.RED_NETHER_BRICKS, 0.3f, Blocks.CRIMSON_STAIRS, Blocks.CRIMSON_SLAB, Blocks.CRIMSON_PLANKS);
         private final VillageBuilder b;
         private final Kit.Wood crimson = Kit.Wood.vanilla("crimson", true);
 
@@ -67,10 +69,12 @@ final class StriderRanch {
 
         void build() {
             this.island();
+            this.statue();
             this.house();
             this.stable();
             this.gardens();
             this.corrals();
+            this.gateway();
             this.lights();
         }
 
@@ -96,6 +100,24 @@ final class StriderRanch {
                     // hier und da ein Basaltbrocken am Ufer
                     if (rim && this.b.chance(x, 7, z, 0.18f)) {
                         this.b.set(x, 1, z, this.basalt());
+                    }
+                }
+            }
+            // seit 1.0 Beta 18: vor dem Ufer Basaltsäulen in Bündeln, hinten hoch wie Orgelpfeifen
+            for (int x = -16; x <= 16; x++) {
+                for (int z = -16; z <= 5; z++) {
+                    double d = Math.sqrt(x * x * 0.6 + (z + 4) * (z + 4) * 1.1) + (this.b.noise(x, 5, z) - 0.5) * 1.8;
+                    if (d <= ISLAND || d > ISLAND + 2.6 || Math.abs(x) <= 2 && z > 0 || !this.b.here(x, 0, z)) {
+                        continue;
+                    }
+                    float n = Zier.fleck(this.b, x, 0, z, 2.2, 271);
+                    if (n < 0.45f) {
+                        continue;
+                    }
+                    int hoch = (int) Math.round((n - 0.45f) * 5.0 + (z < -8 ? 3.5 * n : 0.0) + this.b.noise(x, 273, z) * 1.6 - 1.4);
+                    this.b.column(x, z, this.basalt(), 0);
+                    for (int y = -1; y <= hoch; y++) {
+                        this.b.set(x, y, z, y == hoch ? Kit.s(Blocks.SMOOTH_BASALT) : this.basalt());
                     }
                 }
             }
@@ -132,8 +154,22 @@ final class StriderRanch {
                     }
                 }
             }
-            this.b.gableAlongX(x0, x1, z0, z1, 5, Blocks.NETHER_BRICK_STAIRS, Kit.s(Blocks.NETHER_BRICKS), Kit.s(Blocks.NETHER_BRICK_SLAB),
-                    Kit.s(Blocks.CRIMSON_PLANKS));
+            // (seit 1.0 Beta 18) Ständer in den Wänden, ein Sockel aus Schwarzstein, das Dach mit Überstand und Kanten aus Karmesinholz
+            for (int x = x0; x <= x1; x++) {
+                for (int z = z0; z <= z1; z++) {
+                    boolean edgeX = x == x0 || x == x1;
+                    boolean edgeZ = z == z0 || z == z1;
+                    if ((edgeX || edgeZ) && !(edgeX && edgeZ)) {
+                        this.b.set(x, 1, z, Kit.s(this.b.chance(x, 275, z, 0.3f) ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS));
+                        if (edgeZ && (x == -6 || x == -4)) {
+                            for (int y = 2; y <= 3; y++) {
+                                this.b.set(x, y, z, Kit.s(Blocks.CRIMSON_STEM));
+                            }
+                        }
+                    }
+                }
+            }
+            Zier.sattel(this.b, false, z0, z1, x0, x1, 5, DACH, 1, Zier.rein(Blocks.CRIMSON_PLANKS));
             // Tür nach vorn, Fenster mit Läden
             this.b.door(-5, 1, z1, Blocks.CRIMSON_DOOR, Direction.NORTH);
             this.b.set(-5, 0, z1 + 1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.NORTH, Half.BOTTOM));
@@ -174,16 +210,17 @@ final class StriderRanch {
                     this.b.set(p[0], y, p[1], Kit.s(Blocks.STRIPPED_CRIMSON_STEM));
                 }
             }
-            // das Pultdach: hinten höher (y 5), vorn tiefer
-            for (int x = x0 - 1; x <= x1 + 1; x++) {
-                for (int z = z0 - 1; z <= z1 + 1; z++) {
-                    int y = z <= -8 ? 5 : 4;
-                    BlockState roof = z == -8 ? VillageBuilder.stairs(Blocks.NETHER_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM)
-                            : z < -8 ? VillageBuilder.slab(Blocks.NETHER_BRICK_SLAB, SlabType.BOTTOM)
-                            : VillageBuilder.slab(Blocks.NETHER_BRICK_SLAB, SlabType.TOP);
-                    this.b.set(x, y, z, roof);
+            // das Dach: seit 1.0 Beta 18 ein Satteldach, das sich etwas tiefer an das Wohnhaus anschließt (vorher ein flaches Pultdach); darunter
+            // Balken und Kopfbänder
+            for (int x = x0; x <= x1; x++) {
+                for (int z : new int[] {z0, -7, z1}) {
+                    this.b.set(x, 4, z, Blocks.STRIPPED_CRIMSON_STEM.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
                 }
             }
+            for (int x : new int[] {1, 3, 5, 6}) {
+                this.b.set(x, 3, z1, this.crimson.stair(x == 1 || x == 5 ? Direction.WEST : Direction.EAST, Half.TOP));
+            }
+            Zier.sattel(this.b, false, z0, z1, x0 + 1, x1, 4, DACH, 1, Zier.rein(Blocks.CRIMSON_PLANKS));
             // die Rückwand und die Seiten halb offen
             for (int x = x0 + 1; x < x1; x++) {
                 for (int y = 1; y <= 4; y++) {
@@ -208,6 +245,88 @@ final class StriderRanch {
             this.b.set(6, 1, -7, Kit.s(Blocks.POTTED_WARPED_FUNGUS));
             this.b.set(1, 4, -7, Kit.s(Blocks.SHROOMLIGHT));
             this.b.set(5, 4, -7, Kit.s(Blocks.SHROOMLIGHT));
+        }
+
+        /**
+         * Der steinerne Schreiter (seit 1.0 Beta 18, das Wahrzeichen): ein Lavastelzer, hoch wie ein Turm, aus Warzenblöcken und roten Ziegeln, der
+         * neben der Insel auf zwei Beinen in der Lava steht – mit Borsten, Sattel und einem mürrischen Gesicht nach Süden.
+         */
+        private void statue() {
+            int x0 = 10;
+            int z0 = -9;
+            for (int lx : new int[] {x0 + 1, x0 + 4}) {
+                for (int lz = z0 + 2; lz <= z0 + 3; lz++) {
+                    this.b.column(lx, lz, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS), 0);
+                    for (int y = -1; y <= 5; y++) {
+                        this.b.set(lx, y, lz, Kit.s(y <= 0 ? Blocks.POLISHED_BLACKSTONE_BRICKS : y == 3 ? Blocks.CHISELED_NETHER_BRICKS : Blocks.RED_NETHER_BRICKS));
+                    }
+                }
+                this.b.set(lx, 0, z0 + 4, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM));
+            }
+            Zier.Stoff fell = Zier.mischung(277, Blocks.NETHER_WART_BLOCK, Zier.teil(Blocks.RED_NETHER_BRICKS, 0.3f), Zier.teil(Blocks.CRIMSON_HYPHAE, 0.1f));
+            for (int x = x0; x <= x0 + 5; x++) {
+                for (int z = z0; z <= z0 + 5; z++) {
+                    for (int y = 6; y <= 11; y++) {
+                        boolean kante = (x == x0 || x == x0 + 5) && (z == z0 || z == z0 + 5);
+                        if (kante && (y == 6 || y == 11)) {
+                            continue;
+                        }
+                        this.b.set(x, y, z, y == 6 ? Kit.s(Blocks.RED_NETHER_BRICKS) : fell.at(this.b, x, y, z));
+                    }
+                }
+            }
+            // das Gesicht: weit auseinanderstehende Augen, ein herabgezogener Mund
+            int zf = z0 + 5;
+            for (int s = 0; s <= 1; s++) {
+                int ex = s == 0 ? x0 + 1 : x0 + 4;
+                this.b.set(ex, 9, zf, Kit.s(Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.WHITE)));
+                this.b.set(ex, 9, zf + 1, Blocks.STONE_BUTTON.defaultBlockState().setValue(net.minecraft.world.level.block.ButtonBlock.FACE,
+                        net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(net.minecraft.world.level.block.ButtonBlock.FACING, Direction.SOUTH));
+                this.b.set(ex, 7, zf, Kit.s(Blocks.CRIMSON_PLANKS));
+            }
+            this.b.set(x0 + 2, 8, zf, Kit.s(Blocks.CRIMSON_PLANKS));
+            this.b.set(x0 + 3, 8, zf, Kit.s(Blocks.CRIMSON_PLANKS));
+            // Borsten an beiden Seiten, oben der Sattel
+            for (int k = 0; k <= 2; k++) {
+                for (int s = 0; s <= 1; s++) {
+                    int bx = s == 0 ? x0 - 1 : x0 + 6;
+                    int bz = z0 + 1 + k * 2 - (k == 2 ? 1 : 0);
+                    this.b.set(bx, 10 - k % 2, bz, this.crimson.fence().defaultBlockState());
+                    this.b.set(bx + (s == 0 ? -1 : 1), 10 - k % 2, bz, this.crimson.fence().defaultBlockState());
+                    this.b.set(bx + (s == 0 ? -1 : 1), 9 - k % 2, bz, this.crimson.fence().defaultBlockState());
+                }
+            }
+            for (int x = x0 + 1; x <= x0 + 4; x++) {
+                for (int z = z0 + 1; z <= z0 + 3; z++) {
+                    this.b.set(x, 12, z, z == z0 + 1 ? VillageBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM)
+                            : VillageBuilder.slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM));
+                }
+            }
+            this.b.set(x0 + 2, 12, z0 + 4, Blocks.SOUL_LANTERN.defaultBlockState());
+        }
+
+        /** Das Tor am Steg: zwei Pfosten, ein Balken mit Schädel und Laternen; am Ufer Wurzeln, Pilze, ein Karren mit Futter. */
+        private void gateway() {
+            for (int x : new int[] {-2, 2}) {
+                for (int y = 1; y <= 4; y++) {
+                    this.b.set(x, y, 5, y == 1 ? Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS) : Kit.s(Blocks.CRIMSON_STEM));
+                }
+                this.b.column(x, 5, this.basalt(), 0);
+                this.b.set(x, 0, 5, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS));
+                this.b.set(x - Integer.signum(x), 4, 5, this.crimson.stair(x < 0 ? Direction.WEST : Direction.EAST, Half.TOP));
+            }
+            for (int x = -3; x <= 3; x++) {
+                this.b.set(x, 5, 5, Blocks.STRIPPED_CRIMSON_STEM.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            }
+            for (int x = -1; x <= 1; x++) {
+                this.b.set(x, 6, 5, VillageBuilder.slab(Blocks.NETHER_BRICK_SLAB, SlabType.BOTTOM));
+            }
+            for (int x : new int[] {-3, 3}) {
+                this.b.set(x, 4, 5, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            }
+            Lager.karren(this.b, 8, 1, -2, Direction.SOUTH, this.crimson);
+            this.b.set(8, 3, -2, Kit.s(Blocks.WARPED_WART_BLOCK));
+            this.b.set(7, 3, -3, Kit.s(Blocks.NETHER_WART_BLOCK));
         }
 
         /** Beete mit Glutschoten auf Seelenerde (eingefasst) und ein kleiner Garten aus Wirrpilzen auf Wirrnyzel. */

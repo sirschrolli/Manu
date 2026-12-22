@@ -156,7 +156,7 @@ public final class ExpeditionCamp {
             this.trailOrigin = trailOrigin(piece);
             this.trailSeed = trailSeed(piece);
             this.seed = piece.seed();
-            BlockState ground = b.get(0, -1, 0);
+            BlockState ground = Zier.boden(b, 24);
             Block block = ground.getBlock();
             boolean natural = ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.PODZOL) || ground.is(Blocks.MYCELIUM) || ground.is(Blocks.COARSE_DIRT)
                     || ground.is(Blocks.DIRT) || ground.is(Blocks.ROOTED_DIRT) || ground.is(Blocks.SAND) || ground.is(Blocks.RED_SAND)

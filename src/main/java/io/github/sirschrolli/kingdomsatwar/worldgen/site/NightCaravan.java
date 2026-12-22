@@ -60,7 +60,7 @@ final class NightCaravan {
 
         void build() {
             // der Boden des Lagers: wie die Gegend (fahler Sand in der Öde, sonst Schattengras)
-            BlockState ground = this.b.get(0, -1, 0);
+            BlockState ground = Zier.boden(this.b, 24);
             BlockState surface = ground.is(ShadowBlocks.SHADOW_SAND.get()) ? ground : Kit.s(ShadowBlocks.SHADOW_GRASS.get());
             BlockState fill = ground.is(ShadowBlocks.SHADOW_SAND.get()) ? ground : Kit.s(ShadowBlocks.SHADOW_SOIL.get());
             Kit.pad(this.b, PAD, surface, fill, 8);

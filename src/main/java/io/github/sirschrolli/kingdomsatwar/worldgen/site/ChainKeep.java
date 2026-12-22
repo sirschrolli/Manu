@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -54,7 +55,7 @@ final class ChainKeep {
     }
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
-        return new SitePiece(SiteKind.CHAIN_KEEP, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -18, -24, -18, 18, 36, 18));
+        return new SitePiece(SiteKind.CHAIN_KEEP, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -18, -32, -18, 18, 38, 18));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -98,8 +99,12 @@ final class ChainKeep {
             DeepLair.boss(this.b, ModEntities.CHAIN_LORD.get(), THRONE.getX(), THRONE.getY(), THRONE.getZ(), 0.0, Direction.SOUTH);
         }
 
+        private final Zier.Stoff mauer = Zier.mischung(361, AbyssBlocks.CHAOS_STONE_BRICKS.base().get(), Zier.teil(AbyssBlocks.CRACKED_CHAOS_STONE_BRICKS.get(), 0.18f),
+                Zier.teil(AbyssBlocks.CHAOS_STONE.base().get(), 0.12f), Zier.teil(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.14f));
+
         private BlockState bricks(int x, int y, int z) {
-            return this.b.chance(x, y, z, 0.15f) ? Kit.s(AbyssBlocks.CRACKED_CHAOS_STONE_BRICKS.get()) : Kit.s(AbyssBlocks.CHAOS_STONE_BRICKS.base().get());
+            // hier und da reißt eine Weltnaht das Mauerwerk auf
+            return this.b.noise(x * 3, y * 5 + 363, z * 7) < 0.012f ? Kit.s(AbyssBlocks.WORLD_SEAM.get()) : this.mauer.at(this.b, x, y, z);
         }
 
         private BlockState polished() {
@@ -148,13 +153,30 @@ final class ChainKeep {
             }
             // vier Türme
             for (int[] t : new int[][] {{7, 7}, {-7, 7}, {7, -7}, {-7, -7}}) {
-                Kit.roundWall(this.b, t[0], t[1], 2.2, 0, 8, this.bricks(t[0], 0, t[1]));
                 Kit.disc(this.b, t[0], t[1], 1.5, -1, this.polished());
-                Kit.disc(this.b, t[0], t[1], 2.2, 9, this.polished());
-                for (int[] c : new int[][] {{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
-                    this.b.set(t[0] + c[0], 10, t[1] + c[1], this.bricks(t[0], 10, t[1]));
+                // seit 1.0 Beta 18: gemischtes Mauerwerk, ein Kranz aus Kragsteinen, glühende Scharten und ein spitzes Dach aus roten Ziegeln
+                for (int dx = -4; dx <= 4; dx++) {
+                    for (int dz = -4; dz <= 4; dz++) {
+                        double d = Math.sqrt(dx * dx + dz * dz);
+                        int x = t[0] + dx;
+                        int z = t[1] + dz;
+                        if (d <= 2.7 && d > 1.7) {
+                            for (int y = 0; y <= 9; y++) {
+                                boolean scharte = y >= 6 && y <= 7 && (dx == 0 || dz == 0);
+                                this.b.set(x, y, z, scharte ? Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE)) : this.bricks(x, y, z));
+                            }
+                        } else if (d <= 1.7) {
+                            this.b.set(x, 5, z, this.polished());
+                            this.b.set(x, 9, z, this.polished());
+                            if (d < 0.5) {
+                                this.b.set(x, 6, z, Kit.s(Blocks.SHROOMLIGHT));
+                            }
+                        } else if (d <= 3.7 && Math.sqrt(x * x + z * z) > 7.5) {
+                            this.b.set(x, 9, z, VillageBuilder.ringStair(AbyssBlocks.CHAOS_STONE_BRICKS.stairs().get(), Half.TOP, dx, dz, 3.7));
+                        }
+                    }
                 }
-                this.b.set(t[0], 10, t[1], Blocks.SOUL_LANTERN.defaultBlockState());
+                this.b.cone(t[0], t[1], 10, 3.4, Kit.s(Blocks.RED_NETHER_BRICKS), Blocks.RED_NETHER_BRICK_STAIRS);
                 // ein Durchgang auf Hofhöhe
                 int dx = -Integer.signum(t[0]) * 2;
                 int dz = -Integer.signum(t[1]) * 2;
@@ -207,10 +229,55 @@ final class ChainKeep {
             this.b.ladder(-3, FLOORS[2] + 1, ROOF, -3, Direction.SOUTH);
             this.b.set(-3, ROOF, -3, Kit.s(Blocks.AIR));
             this.b.ladder(-3, ROOF, ROOF, -3, Direction.SOUTH);
-            // ein Banner der Feste über dem Tor
-            this.b.set(0, 4, K + 1, Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.WallBannerBlock.FACING, Direction.SOUTH));
+            // Banner der Feste über dem Tor
+            for (int x : new int[] {-2, 0, 2}) {
+                this.b.set(x, x == 0 ? 6 : 8, K + 1, Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.WallBannerBlock.FACING, Direction.SOUTH));
+            }
+            this.crown();
             this.b.hangingLantern(0, FLOORS[1] - 1, 0, Blocks.SOUL_LANTERN);
+        }
+
+        /**
+         * Der Kopf des Bergfrieds (seit 1.0 Beta 18): Sockel und Gesimse, an den Ecken Erkertürmchen auf Kragsteinen mit spitzen roten Hauben, auf dem
+         * Dach eine Feuerschale.
+         */
+        private void crown() {
+            Block treppe = AbyssBlocks.CHAOS_STONE_BRICKS.stairs().get();
+            Zier.ring(this.b, -K - 1, -K - 1, K + 1, K + 1, 0, treppe, Half.BOTTOM, (x, z) -> z > K && Math.abs(x) <= 1);
+            Zier.ring(this.b, -K - 1, -K - 1, K + 1, K + 1, FLOORS[1], treppe, Half.TOP, null);
+            Zier.ring(this.b, -K - 1, -K - 1, K + 1, K + 1, ROOF, treppe, Half.TOP, null);
+            for (int s = -1; s <= 1; s += 2) {
+                for (int t = -1; t <= 1; t += 2) {
+                    int cx = s * K;
+                    int cz = t * K;
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dz = -1; dz <= 1; dz++) {
+                            int x = cx + dx;
+                            int z = cz + dz;
+                            boolean aussen = dx == s || dz == t;
+                            for (int y = 11; y <= ROOF + 3; y++) {
+                                if (aussen || dx == 0 && dz == 0 || y > ROOF) {
+                                    this.b.set(x, y, z, y == ROOF + 2 && (dx == 0 || dz == 0) && !(dx == 0 && dz == 0) ? Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE))
+                                            : y == ROOF + 2 && dx == 0 && dz == 0 ? Kit.s(Blocks.SHROOMLIGHT) : this.bricks(x, y, z));
+                                }
+                            }
+                            if (aussen) {
+                                this.b.set(x, 10, z, VillageBuilder.stairs(treppe, dx == s ? (s > 0 ? Direction.WEST : Direction.EAST)
+                                        : (t > 0 ? Direction.NORTH : Direction.SOUTH), Half.TOP));
+                            }
+                        }
+                    }
+                    this.b.cone(cx, cz, ROOF + 4, 2.4, Kit.s(Blocks.RED_NETHER_BRICKS), Blocks.RED_NETHER_BRICK_STAIRS);
+                }
+            }
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    this.b.set(x + 1, ROOF + 1, z + 1, x == 0 && z == 0 ? Kit.s(Blocks.SHROOMLIGHT) : VillageBuilder.slab(AbyssBlocks.CHAOS_STONE_BRICKS.slab().get(),
+                            SlabType.BOTTOM));
+                }
+            }
+            Kit.campfire(this.b, 1, ROOF + 2, 1, Blocks.SOUL_CAMPFIRE, true);
         }
 
         /** Unten die Rüstkammer: Amboss, Schleifstein, Fässer mit Pfeilen, die Truhe der Feste. */
@@ -296,10 +363,18 @@ final class ChainKeep {
             for (int[] t : new int[][] {{7, 7}, {-7, 7}, {7, -7}, {-7, -7}}) {
                 int ax = t[0] + Integer.signum(t[0]) * 2;
                 int az = t[1] + Integer.signum(t[1]) * 2;
-                int anchor = 30;
+                int anchor = 34;
                 this.anchor(ax, anchor, az);
-                for (int y = 11; y < anchor - 2; y++) {
-                    this.b.set(t[0], y, t[1], Kit.s(Blocks.IRON_CHAIN));
+                // seit 1.0 Beta 18 Glieder so groß wie Türen, aus rostigem Kupfer (vorher dünne Eisenketten, die man kaum sah)
+                Zier.riesenkette(this.b, t[0], 17, anchor - 1, t[1], Zier.mischung(365, Blocks.CUT_COPPER.waxed().exposed(), Zier.teil(Blocks.CUT_COPPER.waxed().weathered(), 0.3f)));
+            }
+            Zier.unterseite(this.b, 11.0, -22, 0.05f, 0.0f, Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 367);
+            // an der Ringmauer hängen Ketten herab
+            for (int[] k : new int[][] {{11, 3}, {11, -3}, {-11, 3}, {-11, -3}, {3, -11}, {-3, -11}}) {
+                this.b.set(k[0], 3, k[1], VillageBuilder.stairs(AbyssBlocks.CHAOS_STONE_BRICKS.stairs().get(), Math.abs(k[0]) == 11 ? (k[0] > 0 ? Direction.WEST : Direction.EAST)
+                        : Direction.SOUTH, Half.TOP));
+                for (int y = 0; y <= 2; y++) {
+                    this.b.set(k[0], y, k[1], Kit.s(Blocks.IRON_CHAIN));
                 }
             }
         }

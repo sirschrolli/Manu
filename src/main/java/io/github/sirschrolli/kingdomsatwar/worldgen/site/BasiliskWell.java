@@ -84,7 +84,7 @@ public final class BasiliskWell {
 
         Well(VillageBuilder b) {
             this.b = b;
-            BlockState ground = b.get(0, -1, 0);
+            BlockState ground = Zier.boden(b, 24);
             this.sandy = ground.is(Blocks.SAND) || ground.is(Blocks.RED_SAND) || ground.is(Blocks.TERRACOTTA) || ground.is(Blocks.RED_SANDSTONE)
                     || ground.is(Blocks.SANDSTONE);
             boolean natural = ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.DIRT) || ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.PODZOL)

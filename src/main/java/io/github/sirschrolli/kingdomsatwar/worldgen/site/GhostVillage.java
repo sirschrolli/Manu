@@ -84,7 +84,7 @@ public final class GhostVillage {
 
         Village(VillageBuilder b) {
             this.b = b;
-            BlockState ground = b.get(0, -1, 0);
+            BlockState ground = Zier.boden(b, 32);
             boolean natural = ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.PODZOL) || ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.DIRT)
                     || ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.MUD) || ground.is(Blocks.SNOW_BLOCK) || ground.is(Blocks.PALE_MOSS_BLOCK);
             this.top = natural ? ground.getBlock().defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();

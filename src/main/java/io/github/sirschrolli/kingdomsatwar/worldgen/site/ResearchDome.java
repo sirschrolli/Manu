@@ -108,16 +108,87 @@ final class ResearchDome {
                             state = Kit.s(Blocks.AIR);
                         } else if (y <= 2) {
                             state = y == 2 && (x == 0 || z == 0) ? Kit.s(SeaBlocks.CHISELED_TIDE_STONE.get()) : this.bricks(x, y, z);
-                        } else if (x == 0 || z == 0 || Math.abs(x) == Math.abs(z)) {
-                            state = Kit.s(Blocks.CUT_COPPER.waxed().oxidized());
+                        } else if (y == 3 || y >= 8 || x == 0 || z == 0 || Math.abs(x) == Math.abs(z)) {
+                            // die Rippen enden oben in einer geschlossenen Kappe, unten in einem Reif (seit 1.0 Beta 18: klares Glas dazwischen,
+                            // vorher lag oben noch ein Ring aus blauem Glas, der die Kuppel fleckig machte)
+                            state = this.kupfer(x, y, z);
                         } else {
-                            state = Kit.s(y >= 7 ? Blocks.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE) : Blocks.GLASS);
+                            state = Kit.s(Blocks.GLASS);
                         }
                         this.b.set(x, y, z, state);
                     }
                 }
             }
             this.b.set(0, (int) Math.floor(R), 0, Kit.s(Blocks.CHISELED_COPPER.waxed().oxidized()));
+            // vier gebogene Beine aus Kupfer, die Füße sind Laternenpfosten; auf der Kappe ein Leuchtmast
+            Zier.Stoff bein = (bb, x, y, z) -> this.kupfer(x, y, z);
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    Zier.ast(this.b, sx * 5.4, 5.2, sz * 5.4, sx * 7.6, 3.6, sz * 7.6, 0.5, 0.5, bein);
+                    Zier.ast(this.b, sx * 7.6, 3.6, sz * 7.6, sx * 9, 0, sz * 9, 0.5, 0.5, bein);
+                }
+            }
+            for (int y = 9; y <= 13; y++) {
+                this.b.set(0, y, 0, y == 12 ? Kit.s(Blocks.SEA_LANTERN) : y == 13 ? Kit.wet(Blocks.LIGHTNING_ROD.waxed().oxidized().defaultBlockState())
+                        : this.kupfer(0, y, 0));
+            }
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                this.b.set(d.getStepX(), 9, d.getStepZ(), Kit.wet(VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), d.getOpposite(),
+                        net.minecraft.world.level.block.state.properties.Half.BOTTOM)));
+            }
+        }
+
+        private BlockState kupfer(int x, int y, int z) {
+            return Kit.s(Zier.fleck(this.b, x, y, z, 2.6, 211) < 0.26f ? Blocks.CUT_COPPER.waxed().weathered() : Blocks.CUT_COPPER.waxed().oxidized());
+        }
+
+        /**
+         * Das Tauchboot der Forscherin (seit 1.0 Beta 18): ein bauchiger Rumpf aus Kupfer auf Kufen, vorn eine Kanzel aus Glas, in der noch Licht brennt,
+         * oben der Turm mit Luke und Sehrohr, hinten der Schraubenring. Innen ist es verschüttet, also ohne Luft.
+         */
+        private void boat(int cx, int cy, int cz) {
+            for (int dx = -5; dx <= 5; dx++) {
+                for (int dy = -2; dy <= 2; dy++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        double d = dx * dx / 19.0 + dy * dy / 4.4 + dz * dz / 4.4;
+                        if (d > 1.0) {
+                            continue;
+                        }
+                        boolean kanzel = dx >= 2;
+                        boolean kern = d < 0.35;
+                        this.b.set(cx + dx, cy + dy, cz + dz, kanzel ? kern || dy == -2 ? Kit.s(Blocks.SEA_LANTERN) : Kit.s(Blocks.GLASS)
+                                : Kit.s(dx == 1 || dx == -2 ? Blocks.CUT_COPPER.waxed().unaffected() : Zier.fleck(this.b, dx, dy, dz, 2.2, 213) < 0.3f
+                                        ? Blocks.COPPER_BLOCK.waxed().weathered() : Blocks.COPPER_BLOCK.waxed().exposed()));
+                    }
+                }
+            }
+            for (int dx = -1; dx <= 0; dx++) {
+                this.b.set(cx + dx, cy + 3, cz, Kit.s(Blocks.CUT_COPPER.waxed().exposed()));
+            }
+            this.b.set(cx - 1, cy + 4, cz, Kit.wet(Blocks.COPPER_TRAPDOOR.waxed().exposed().defaultBlockState()));
+            this.b.set(cx, cy + 4, cz, Kit.wet(Blocks.LIGHTNING_ROD.waxed().exposed().defaultBlockState()));
+            this.b.set(cx, cy + 5, cz, Kit.wet(Blocks.LIGHTNING_ROD.waxed().exposed().defaultBlockState()));
+            // der Schraubenring am Heck, ein Ruder darüber
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dy != 0 || dz != 0) {
+                        this.b.set(cx - 6, cy + dy, cz + dz, Kit.s(Blocks.CUT_COPPER.waxed().exposed()));
+                    }
+                }
+            }
+            this.b.set(cx - 5, cy, cz, Kit.s(Blocks.COPPER_BLOCK.waxed().exposed()));
+            this.b.set(cx - 5, cy + 1, cz, Kit.wet(VillageBuilder.stairs(Blocks.CUT_COPPER_STAIRS.waxed().exposed(), Direction.EAST,
+                    net.minecraft.world.level.block.state.properties.Half.BOTTOM)));
+            // die Kufen
+            for (int s = -1; s <= 1; s += 2) {
+                for (int dx = -3; dx <= 3; dx++) {
+                    this.b.set(cx + dx, cy - 3, cz + s * 2, Kit.wet(VillageBuilder.slab(Blocks.CUT_COPPER_SLAB.waxed().exposed(), SlabType.BOTTOM)));
+                }
+                for (int dx = -2; dx <= 1; dx += 3) {
+                    this.b.set(cx + dx, cy - 2, cz + s * 2, Kit.s(Blocks.CUT_COPPER.waxed().exposed()));
+                    Zier.fuss(this.b, cx + dx, cy - 4, cz + s * 2, 5, Zier.rein(SeaBlocks.TIDE_STONE_BRICKS.base().get()));
+                }
+            }
         }
 
         /** Der Gang im Süden: kurz, mit Glasdach und einer Eisentür nach draußen (Knöpfe innen und außen). */
@@ -204,13 +275,29 @@ final class ResearchDome {
 
         /** Draußen: Laternen auf Steinpfosten, das Versuchsfeld mit Meertrauben im Osten, Seegras und Korallen ringsum. */
         private void outside() {
-            for (int[] p : new int[][] {{7, 7}, {-7, 7}, {7, -7}, {-7, -7}, {3, 13}, {-3, 13}}) {
+            // Korallen und Tang wachsen in Gruppen (vorher einzelne Pflanzen, wahllos verstreut); Tür, Feld und Tauchboot bleiben frei
+            Zier.korallenbeet(this.b, 10.5, 15.5, 8, 215);
+            Zier.tangbeet(this.b, 10.0, 15.5, 0.24f, 217);
+            for (int x = -4; x <= 14; x++) {
+                for (int z = -5; z <= 17; z++) {
+                    boolean feld = x >= 10 && z <= 5;
+                    boolean weg = Math.abs(x) <= 3 && z >= 12;
+                    for (int y = -1; (feld || weg) && y <= 9; y++) {
+                        BlockState old = this.b.get(x, y, z);
+                        if (!old.is(Blocks.WATER) && !old.getFluidState().isEmpty() && !old.isSolidRender() || old.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS)) {
+                            this.b.set(x, y, z, Kit.s(Blocks.WATER));
+                        }
+                    }
+                }
+            }
+            for (int[] p : new int[][] {{9, 9}, {-9, 9}, {9, -9}, {-9, -9}, {3, 13}, {-3, 13}}) {
                 int g = this.ground(p[0], p[1]);
                 for (int y = g; y <= g + 1; y++) {
                     this.b.set(p[0], y, p[1], Kit.s(SeaBlocks.TIDE_STONE_BRICKS.base().get()));
                 }
                 this.b.set(p[0], g + 2, p[1], Kit.wet(SeaBlocks.DEEP_SEA_LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, false)));
             }
+            this.boat(-10, 4, 1);
             for (int x = 11; x <= 13; x++) {
                 for (int z = -4; z <= 4; z++) {
                     int g = this.ground(x, z);
@@ -224,21 +311,6 @@ final class ResearchDome {
                 for (int x = 10; x <= 14; x++) {
                     int g = this.ground(x, z);
                     this.b.set(x, g, z, Kit.wet(SeaBlocks.TIDE_STONE_BRICKS.slab().get().defaultBlockState()));
-                }
-            }
-            for (int x = -14; x <= 14; x++) {
-                for (int z = -14; z <= 16; z++) {
-                    double d = Math.sqrt(x * x + z * z);
-                    if (d < 9.8 || x >= 10 && Math.abs(z) <= 5 || Math.abs(x) <= 3 && z >= 6 && z <= 12 || !this.b.chance(x, 60, z, 0.12f)) {
-                        continue;
-                    }
-                    int g = this.ground(x, z);
-                    if (!this.b.get(x, g, z).is(Blocks.WATER)) {
-                        continue;
-                    }
-                    float n = this.b.noise(x, 61, z);
-                    this.b.set(x, g, z, n < 0.5f ? Kit.s(Blocks.SEAGRASS) : n < 0.7f ? Kit.s(Blocks.BRAIN_CORAL_FAN) : n < 0.85f
-                            ? Kit.s(SeaBlocks.TUBE_WORMS.get()) : Blocks.SEA_PICKLE.defaultBlockState().setValue(net.minecraft.world.level.block.SeaPickleBlock.PICKLES, 2));
                 }
             }
         }

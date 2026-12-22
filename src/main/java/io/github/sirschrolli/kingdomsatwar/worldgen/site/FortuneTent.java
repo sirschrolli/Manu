@@ -123,7 +123,7 @@ public final class FortuneTent {
 
         Tent(VillageBuilder b) {
             this.b = b;
-            BlockState ground = b.get(0, -1, 0);
+            BlockState ground = Zier.boden(b, 24);
             boolean natural = ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.PODZOL) || ground.is(Blocks.DIRT) || ground.is(Blocks.COARSE_DIRT);
             this.top = natural ? ground.getBlock().defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
         }

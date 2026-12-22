@@ -10,7 +10,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -28,7 +27,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * Seedrachen, der einst Schiffe verschlang. Der Schädel mit offenem Maul und leuchtenden Augenhöhlen, ein geschwungener
  * Hals, darüber die Rippenbögen des Brustkorbs mit einem Kamm aus Wirbeldornen, dahinter der Schwanz, der im Sand
  * versinkt. Im Brustkorb liegt, was er verschluckt hat: Truhen eines Schiffs (mit der Seekarte des Kapitäns), Fässer,
- * ein gebrochener Mast, Planken und die Schiffsglocke.
+ * ein gebrochener Mast, Planken und die Schiffsglocke. Seit 1.0 Beta 18 mit dem Knochenbaukasten {@link Gerippe}: ein geformter Schädel mit
+ * Hörnern, freistehende Rippenbögen, zwei Flossen mit langen Fingern und eine Schwanzflosse.
  *
  * <p>Eigene Koordinaten: z entlang des Körpers (der Schädel vorn bei z &lt; 0), x quer dazu, y = 0 ist die Höhe direkt über
  * dem Grund.
@@ -97,6 +97,7 @@ final class SeaDragon {
         private final int sea;
         private final int baseY;
         private final double phase;
+        private final Gerippe g;
 
         Bones(VillageBuilder b, SitePiece piece) {
             this.b = b;
@@ -104,6 +105,7 @@ final class SeaDragon {
             this.sea = piece.data(1);
             this.baseY = piece.origin().getY();
             this.phase = (piece.seed() & 0xFF) / 255.0 * Math.PI;
+            this.g = new Gerippe(b, 205, (bb, x, y, z) -> (this.wet(x, y, z) ? Blocks.WATER : Blocks.AIR).defaultBlockState());
         }
 
         // ---- Form --------------------------------------------------------------------------------
@@ -129,7 +131,7 @@ final class SeaDragon {
         /** Halbe Spannweite der Rippen bei z (in der Mitte am weitesten). */
         double ribSpan(double z) {
             double t = (z - RIBS_FROM) / (double) (RIBS_TO - RIBS_FROM);
-            return 4.0 + Math.sin(t * Math.PI) * 3.0;
+            return 4.4 + Math.sin(t * Math.PI) * 2.4;
         }
 
         // ---- Setzen ------------------------------------------------------------------------------
@@ -148,173 +150,81 @@ final class SeaDragon {
             this.b.set(x, y, z, state);
         }
 
-        BlockState bone(Direction.Axis axis) {
-            return Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
-        }
-
-        /** Ein Knochen; was darunter frei ist (Wasser, Luft), wird bis zum Grund mit Sand gefüllt, wenn er tief liegt. */
-        void boneAt(int x, int y, int z, Direction.Axis axis) {
-            this.put(x, y, z, this.bone(axis));
+        private double[] rueckgrat(double z) {
+            return new double[] {this.spineX(z), this.spineY(z), z};
         }
 
         void build() {
             this.skull();
             this.spine();
             this.ribs();
+            this.fins();
             this.cargo();
             this.sand();
+            this.growth();
         }
 
-        // ---- Schädel -----------------------------------------------------------------------------
+        // ---- Gerippe ------------------------------------------------------------------------------
 
         /**
-         * Der Schädel liegt vorn (z von −11 bis 0), das Maul weit offen: unten der Unterkiefer mit Zähnen (Kerzen) am
-         * Boden, darüber der Oberkiefer mit zwei Fangzähnen; hinten der Hirnschädel mit leuchtenden Augenhöhlen und zwei
-         * nach hinten geschwungenen Hörnern.
+         * Der Schädel liegt vorn (z von −9 bis 3), das Maul weit offen, in den Augenhöhlen leuchtet es (bei (±2, 4, −2)), vier nach hinten
+         * geschwungene Hörner.
          */
         void skull() {
-            int sx = (int) Math.round(this.spineX(0));
-            // Unterkiefer: zwei Äste, die vorn zusammenlaufen
-            for (int z = -10; z <= -1; z++) {
-                double half = 1.0 + (z + 10) * 0.28;
-                for (int side : new int[] {-1, 1}) {
-                    int x = sx + side * (int) Math.round(half);
-                    this.boneAt(x, 0, z, Direction.Axis.Z);
-                    if (z % 2 == 0 && z < -2) {
-                        this.put(x, 1, z, Blocks.DYED_CANDLE.pick(DyeColor.WHITE).defaultBlockState().setValue(CandleBlock.CANDLES,
-                                1 + (int) (this.b.noise(x, 1, z) * 2)));
-                    }
-                }
-                if (z <= -9) {
-                    for (int x = sx - 1; x <= sx + 1; x++) {
-                        this.boneAt(x, 0, z, Direction.Axis.X);
-                    }
-                }
-            }
-            // Oberkiefer: die Schnauze, leicht angehoben
-            for (int z = -11; z <= -4; z++) {
-                double half = 1.2 + (z + 11) * 0.25;
-                int y = 3 + (z >= -6 ? 1 : 0);
-                for (int x = sx - (int) Math.round(half); x <= sx + (int) Math.round(half); x++) {
-                    this.put(x, y, z, Math.abs(x - sx) == (int) Math.round(half) ? this.bone(Direction.Axis.Z) : Blocks.CALCITE.defaultBlockState());
-                    if (z <= -8 || Math.abs(x - sx) < (int) Math.round(half)) {
-                        this.boneAt(x, y + 1, z, Direction.Axis.Z);
-                    }
-                }
-                if (z == -10 || z == -7) {
-                    for (int side : new int[] {-1, 1}) {
-                        int x = sx + side * (int) Math.round(half);
-                        this.boneAt(x, y - 1, z, Direction.Axis.Y);
-                    }
-                }
-            }
-            // Hirnschädel mit Augenhöhlen
-            for (int z = -3; z <= 0; z++) {
-                for (int x = sx - 3; x <= sx + 3; x++) {
-                    for (int y = 2; y <= 6; y++) {
-                        boolean shell = Math.abs(x - sx) == 3 || y == 2 || y == 6 || z == -3 || z == 0;
-                        boolean corner = Math.abs(x - sx) == 3 && (y == 2 || y == 6 || z == -3) || y == 6 && z == -3;
-                        if (corner) {
-                            continue;
-                        }
-                        if (shell) {
-                            this.put(x, y, z, this.b.chance(x, y, z, 0.7f) ? this.bone(Direction.Axis.Y) : Blocks.CALCITE.defaultBlockState());
-                        } else {
-                            this.put(x, y, z, this.wet(x, y, z) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
-                        }
-                    }
-                }
-            }
-            for (int side : new int[] {-1, 1}) {
-                // Augenhöhle: ein Loch in der Seite, dahinter ein Licht, darüber ein Brauenwulst
-                this.put(sx + side * 3, 4, -2, this.wet(sx + side * 3, 4, -2) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
-                this.put(sx + side * 2, 4, -2, Blocks.SEA_LANTERN.defaultBlockState());
-                this.boneAt(sx + side * 3, 5, -3, Direction.Axis.Z);
-                this.boneAt(sx + side * 2, 5, -4, Direction.Axis.Z);
-                // Nüstern vorn an der Schnauze
-                this.put(sx + side, 4, -10, this.wet(sx + side, 4, -10) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
-                // Hörner: nach hinten und oben geschwungen, an der Spitze wieder abwärts
-                double hx = sx + side * 2;
-                double hy = 6;
-                double hz = 0;
-                for (int i = 0; i < 9; i++) {
-                    this.boneAt((int) Math.round(hx), (int) Math.round(hy), (int) Math.round(hz), i < 3 ? Direction.Axis.Y : Direction.Axis.Z);
-                    hx += side * 0.3;
-                    hy += i < 3 ? 0.8 : i < 6 ? 0.25 : -0.3;
-                    hz += 0.85;
-                }
-            }
+            this.g.schaedel(0, 0, 2.4, Direction.NORTH, 0.85, 1.6, Blocks.SEA_LANTERN.defaultBlockState(), null, null, 2);
         }
 
-        // ---- Wirbelsäule und Rippen ----------------------------------------------------------------
-
+        /** Die Wirbelsäule mit einem Kamm aus Dornen; wo der Schwanz im Grund versinkt, häuft sich Sand darunter. */
         void spine() {
-            for (int z = 0; z <= LENGTH; z++) {
+            double[][] stuetzen = new double[14][];
+            for (int i = 0; i < stuetzen.length; i++) {
+                stuetzen[i] = this.rueckgrat(2.0 + i * (LENGTH - 2.0) / (stuetzen.length - 1));
+            }
+            this.g.wirbel(Gerippe.kurve(4, stuetzen), 2.7, new double[] {1.0, 1.2, 1.3, 1.1, 0.8, 0.45}, new int[] {1, 4, 0});
+            for (int z = RIBS_TO; z <= LENGTH; z++) {
                 int x = (int) Math.round(this.spineX(z));
                 int y = (int) Math.round(this.spineY(z));
-                boolean tail = z > RIBS_TO;
-                if (tail && this.b.chance(x, y, z, 0.12f)) {
-                    continue;   // verlorene Wirbel
-                }
-                this.boneAt(x, y, z, Direction.Axis.Z);
-                if (!tail && z % 2 == 0) {
-                    // Wirbeldornen, über dem Brustkorb hoch
-                    int h = z >= RIBS_FROM ? 2 + (z % 4 == 0 ? 1 : 0) : 1;
-                    for (int d = 1; d <= h; d++) {
-                        this.boneAt(x, y + d, z, Direction.Axis.Y);
+                for (int d = y - 1; y <= 1 && d >= -3; d--) {
+                    if (this.b.get(x, d, z).isSolidRender()) {
+                        break;
                     }
+                    this.put(x, d, z, Blocks.SAND.defaultBlockState());
                 }
-                if (tail && z % 3 == 0 && y >= 1) {
-                    this.boneAt(x, y + 1, z, Direction.Axis.Y);
+            }
+        }
+
+        /** Rippenbögen, alle drei Blöcke ein Paar, unten wieder nach innen gekrümmt; einige gebrochen, die übrigen stecken im Grund. */
+        void ribs() {
+            for (int z = RIBS_FROM + 1; z <= RIBS_TO; z += 3) {
+                double[] stand = new double[2];
+                for (int i = 0; i < 2; i++) {
+                    int side = i == 0 ? -1 : 1;
+                    stand[i] = this.b.chance(side, 0, z, 0.2f) ? 0.35 + this.b.noise(side, 1, z) * 0.3 : 1.0;
                 }
-                // was unter einem tief liegenden Wirbel frei ist, füllt Sand
-                if (y <= 1) {
-                    for (int d = y - 1; d >= -3; d--) {
-                        if (this.b.get(x, d, z).isSolidRender()) {
-                            break;
-                        }
-                        this.put(x, d, z, Blocks.SAND.defaultBlockState());
+                double x = this.spineX(z);
+                double y = this.spineY(z);
+                double weit = this.ribSpan(z);
+                this.g.rippen(x, y, z, weit, y + 0.7, 0.8, 0.8, stand[0], stand[1]);
+                for (int i = 0; i < 2; i++) {
+                    if (stand[i] == 1.0) {
+                        int fx = (int) Math.round(x + (i == 0 ? -1 : 1) * (0.6 + weit * Math.sin(2.45)));
+                        Zier.fuss(this.b, fx, -1, (int) Math.round(z + 0.8 * 2.45), 5, Zier.rein(Blocks.BONE_BLOCK));
                     }
                 }
             }
         }
 
-        /** Rippenbögen: von der Wirbelsäule nach außen und unten bis in den Grund; einige gebrochen. */
-        void ribs() {
-            for (int z = RIBS_FROM; z <= RIBS_TO; z += 2) {
-                double xc = this.spineX(z);
-                double yc = this.spineY(z);
-                double span = this.ribSpan(z);
-                for (int side : new int[] {-1, 1}) {
-                    double broken = this.b.chance(side, 0, z, 0.22f) ? 0.9 + this.b.noise(side, 1, z) * 0.5 : 9;
-                    int lastX = Integer.MIN_VALUE;
-                    int lastY = Integer.MIN_VALUE;
-                    for (double t = 0.15; t <= 1.85; t += 0.05) {
-                        if (t > broken) {
-                            break;
-                        }
-                        int x = (int) Math.round(xc + side * span * Math.sin(t));
-                        int y = (int) Math.round(yc * Math.cos(t * 0.92) - 0.4);
-                        // die Rippen streichen nach hinten, je tiefer, desto weiter
-                        int rz = z + (int) Math.round(t * t * 0.6);
-                        if (x == lastX && y == lastY) {
-                            continue;
-                        }
-                        lastX = x;
-                        lastY = y;
-                        this.boneAt(x, y, rz, t < 0.6 ? Direction.Axis.X : Direction.Axis.Y);
-                        if (y <= 0) {
-                            // die Spitze steckt im Grund
-                            for (int d = y - 1; d >= y - 3; d--) {
-                                if (this.b.get(x, d, rz).isSolidRender()) {
-                                    break;
-                                }
-                                this.boneAt(x, d, rz, Direction.Axis.Y);
-                            }
-                            break;
-                        }
-                    }
-                }
+        /** Zwei Flossen hinter dem Hals, die langen Finger auf dem Grund gefächert, und die Schwanzflosse. */
+        void fins() {
+            double x = this.spineX(9);
+            for (int s = -1; s <= 1; s += 2) {
+                this.g.schwinge(new double[] {x + s * 2.5, 6, 9}, new double[] {x + s * 7.4, 2.4, 7.4}, new double[] {x + s * 9.4, 0.8, 5.6},
+                        new double[][] {{s * 13.5, 0, -1.5}, {s * 15, 0, 2.5}, {s * 15, 0, 6.5}, {s * 13, 0, 10}}, 0.9, 0.5, 0.0f, DyeColor.BLACK);
+            }
+            double[] ende = this.rueckgrat(LENGTH - 3);
+            for (int s = -1; s <= 1; s += 2) {
+                this.g.kette(0.6, 0.45, 0, Gerippe.kurve(3, ende, new double[] {ende[0] + s * 3, 0.6, LENGTH - 1}, new double[] {ende[0] + s * 6.5, 0, LENGTH + 0.5}));
+                this.g.kette(0.6, 0.45, 0, Gerippe.kurve(3, ende, new double[] {ende[0] + s * 2, 0.6, LENGTH}, new double[] {ende[0] + s * 3.4, 0, LENGTH + 2}));
             }
         }
 
@@ -411,6 +321,16 @@ final class SeaDragon {
                         this.put(x, 0, z, Blocks.SAND.defaultBlockState());
                     }
                 }
+            }
+        }
+
+        /** Am Meeresgrund wächst Tang zwischen den Knochen, am Strand trockenes Gras (seit 1.0 Beta 18). */
+        void growth() {
+            VillageBuilder mitte = this.b.shifted(0, 0, 15);
+            if (this.sunken) {
+                Zier.tangbeet(mitte, 7.0, 16.0, 0.2f, 207);
+            } else {
+                Zier.kraut(mitte, 6.0, 16.0, 0.1f, 209, null, Blocks.SHORT_DRY_GRASS, Blocks.DEAD_BUSH, Blocks.SHORT_DRY_GRASS);
             }
         }
     }

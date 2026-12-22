@@ -221,7 +221,7 @@ final class AirshipWreck {
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dy = -4; dy <= 4; dy++) {
                     double r = Math.sqrt(dx * dx + dy * dy);
-                    if (r >= 2.9 && r < 3.9 && !(dx > 1 && dy > 0 && this.b.chance(dx, 5, dy, 0.6f))) {
+                    if (r >= 2.6 && r < 3.7 && !(dx > 1 && dy > 0 && this.b.chance(dx, 5, dy, 0.5f))) {
                         this.b.set(dx, hub + dy, z, Kit.s(BAND));
                     }
                 }

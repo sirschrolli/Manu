@@ -46,7 +46,7 @@ final class SkyHermitage {
     }
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
-        return new SitePiece(SiteKind.SKY_HERMITAGE, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -18, -24, -18, 18, 14, 18));
+        return new SitePiece(SiteKind.SKY_HERMITAGE, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -18, -24, -18, 18, 17, 18));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -76,7 +76,9 @@ final class SkyHermitage {
                     Kit.s(ShadowBlocks.SHADOW_STONE.base().get()), Kit.s(ShadowBlocks.NIGHT_CRYSTAL.get()), 0.03f);
             this.underside();
             this.cell();
+            this.surroundings();
             this.observatory();
+            this.telescope();
             this.garden();
             this.bridge();
             Kit.mob(this.b, ModEntities.UMBRER.get(), 5, 2, -6, Direction.NORTH);
@@ -136,7 +138,24 @@ final class SkyHermitage {
                     }
                 }
             }
-            Kit.cone(this.b, cx, cz, 4.6, 4, 5, Kit.s(Blocks.DEEPSLATE_TILES), ShadowBlocks.MOON_LANTERN.get().defaultBlockState());
+            // seit 1.0 Beta 18: Säulen aus Tiefschattenstein in der Rundmauer, Kragsteine unter der Traufe und ein steiler, glatter Kegel als Dach
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    double achtel = Math.atan2(dz, dx) / (Math.PI / 4.0);
+                    if (d <= 3.7 && d > 2.6 && Math.abs(achtel - Math.round(achtel)) > 0.3) {
+                        for (int y = 0; y <= 3; y++) {
+                            if (!this.b.get(cx + dx, y, cz + dz).isAir()) {
+                                this.b.set(cx + dx, y, cz + dz, ShadowBlocks.DEEP_SHADOW_STONE.get().defaultBlockState());
+                            }
+                        }
+                    } else if (d > 3.7 && d <= 4.5) {
+                        this.b.set(cx + dx, 3, cz + dz, VillageBuilder.ringStair(ShadowBlocks.SHADOW_STONE_BRICKS.stairs().get(), Half.TOP, dx, dz, 4.5));
+                    }
+                }
+            }
+            int spitze = this.b.cone(cx, cz, 4, 4.4, Kit.s(Blocks.DEEPSLATE_TILES), Blocks.DEEPSLATE_TILE_STAIRS);
+            this.b.set(cx, spitze + 1, cz, ShadowBlocks.MOON_LANTERN.get().defaultBlockState());
             // Tür nach Süden, Fenster
             this.b.door(cx, 0, cz + 3, this.shadow.door(), Direction.NORTH);
             BlockState glass = Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.PURPLE));
@@ -152,11 +171,56 @@ final class SkyHermitage {
             Kit.candles(this.b, cx + 1, 1, cz - 2, Blocks.DYED_CANDLE.pick(DyeColor.BLUE), 2, true);
             this.b.hangingLantern(cx, 3, cz, ShadowBlocks.MOON_LANTERN.get());
             // ein Ofenrohr durchs Dach
-            for (int y = 0; y <= 9; y++) {
+            for (int y = 0; y <= 11; y++) {
                 this.b.set(cx - 2, y, cz - 2, y == 0 ? Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING,
                         Direction.EAST) : Kit.s(ShadowBlocks.COBBLED_SHADOW_STONE.base().get()));
             }
-            Kit.campfire(this.b, cx - 2, 10, cz - 2, Blocks.SOUL_CAMPFIRE, true);
+            Kit.campfire(this.b, cx - 2, 12, cz - 2, Blocks.SOUL_CAMPFIRE, true);
+        }
+
+        /**
+         * Das große Fernrohr (seit 1.0 Beta 18, das Wahrzeichen): ein Rohr aus Kupfer, länger als die Klause hoch ist, schräg zum Himmel gerichtet, auf
+         * einem Bock am Rand der Sternwarte; vorn die Linse aus blauem Glas, seitlich zwei Sucher.
+         */
+        private void telescope() {
+            Zier.Stoff rohr = (bb, x, y, z) -> Kit.s(y % 4 == 0 ? Blocks.GOLD_BLOCK : Zier.fleck(bb, x, y, z, 2.2, 341) < 0.3f ? Blocks.CUT_COPPER.waxed().exposed()
+                    : Blocks.CUT_COPPER.waxed().unaffected());
+            Zier.ast(this.b, 7, 0, -6, 7, 5, -7, 0.9, 0.8, Zier.rein(ShadowBlocks.POLISHED_SHADOW_STONE.base().get()));
+            Zier.ast(this.b, 5, 4.4, -5, 7, 6.4, -7, 0.5, 0.9, rohr);
+            Zier.ast(this.b, 7, 6.4, -7, 11.4, 12.4, -11, 0.95, 1.3, rohr);
+            for (int[] p : new int[][] {{12, 13, -11}, {12, 13, -12}, {11, 13, -12}, {12, 14, -12}, {11, 14, -11}, {11, 13, -11}}) {
+                this.b.set(p[0], p[1], p[2], Kit.s(p[1] == 14 || p[0] == 12 && p[2] == -12 ? Blocks.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE) : Blocks.SEA_LANTERN));
+            }
+        }
+
+        /** Ringsum (seit 1.0 Beta 18): ein krummer Schattenbaum am Rand, kleine Felsen, die um die Einsiedelei schweben, ein Pfad zur Brücke. */
+        private void surroundings() {
+            Zier.altbaum(this.b, -6, 0, -7, 6, 4.0, Zier.rein(ShadowBlocks.SHADOW_WOOD.get()), Zier.rein(Zier.laub(ShadowBlocks.SHADOW_LEAVES.get())), null, 343);
+            int[][] felsen = {{13, 5, 8, 22}, {-14, -5, -10, 24}, {-11, 7, 12, 17}, {10, -9, 13, 20}};
+            for (int i = 0; i < felsen.length; i++) {
+                int[] f = felsen[i];
+                VillageBuilder teil = this.b.shifted(f[0], f[1], f[2]);
+                double r = f[3] / 10.0;
+                for (int dx = -3; dx <= 3; dx++) {
+                    for (int dz = -3; dz <= 3; dz++) {
+                        double d = Math.sqrt(dx * dx + dz * dz) + (teil.noise(dx, 345, dz) - 0.5) * 0.8;
+                        if (d > r) {
+                            continue;
+                        }
+                        int tief = 1 + (int) Math.round((r - d) * 1.5);
+                        for (int y = 0; y >= -tief; y--) {
+                            teil.set(dx, y, dz, Kit.s(y == 0 ? ShadowBlocks.SHADOW_GRASS.get() : ShadowBlocks.SHADOW_STONE.base().get()));
+                        }
+                        if (dx == 0 && dz == 0) {
+                            teil.set(dx, 1, dz, i % 2 == 0 ? ShadowBlocks.MOON_LANTERN.get().defaultBlockState() : Kit.s(ShadowBlocks.STAR_BLOSSOM.get()));
+                        } else if (teil.noise(dx, 347, dz) < 0.35f) {
+                            teil.set(dx, 1, dz, Kit.s(ShadowBlocks.SHADOW_SPROUTS.get()));
+                        }
+                    }
+                }
+            }
+            Zier.weg(this.b, 1.8, Zier.rein(ShadowBlocks.SHADOW_PATH.get()), -8, 0, -4, 3, -1, 3);
+            Zier.weg(this.b, 1.6, Zier.rein(ShadowBlocks.SHADOW_PATH.get()), -1, 3, 1, 0, 3, -1);
         }
 
         /** Die Sternwarte: eine Plattform am Ostrand, drei Stufen hinauf, darauf das Fernrohr und eine Sternkarte. */

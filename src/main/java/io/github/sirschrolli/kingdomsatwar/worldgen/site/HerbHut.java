@@ -47,7 +47,7 @@ final class HerbHut {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) PAD + 5;
-        return new SitePiece(SiteKind.HERB_HUT, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -6, -r, r, 14, r));
+        return new SitePiece(SiteKind.HERB_HUT, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, -6, -r, r, 25, r));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -70,6 +70,7 @@ final class HerbHut {
             this.inside();
             this.veranda();
             this.garden();
+            this.wood();
             Kit.mob(this.b, ModEntities.GLIMMER_MOTH.get(), -7, 2, 1, Direction.EAST);
             Kit.mob(this.b, ModEntities.GLIMMER_MOTH.get(), 7, 2, -6, Direction.WEST);
             Kit.mob(this.b, ModEntities.UMBRER.get(), 1, FLOOR + 1, 3, Direction.SOUTH);
@@ -158,21 +159,15 @@ final class HerbHut {
                     }
                 }
             }
-            this.b.gableAlongX(x0, x1, z0, z1, FLOOR + 4, this.shadow.stairs(), this.planks(), VillageBuilder.slab(ShadowBlocks.SHADOW_PLANKS.slab().get(),
-                    net.minecraft.world.level.block.state.properties.SlabType.BOTTOM), this.planks());
-            // Moos auf dem Dach
-            for (int x = x0 - 1; x <= x1 + 1; x++) {
-                for (int z = z0 - 1; z <= z1 + 1; z++) {
-                    for (int y = FLOOR + 9; y >= FLOOR + 4; y--) {
-                        BlockState state = this.b.get(x, y, z);
-                        if (!state.isAir()) {
-                            if (state.is(this.shadow.stairs()) && this.b.chance(x, y, z, 0.3f)) {
-                                this.b.set(x, y, z, VillageBuilder.stairs(Blocks.MOSSY_COBBLESTONE_STAIRS, state.getValue(
-                                        net.minecraft.world.level.block.StairBlock.FACING), Half.BOTTOM));
-                            }
-                            break;
-                        }
-                    }
+            // das Dach: seit 1.0 Beta 18 steil wie ein Hexenhut, in Flecken bemoost, mit einer Gaube über der Veranda
+            Zier.Dach dach = new Zier.Dach(this.shadow.stairs(), this.shadow.slab(), this.shadow.planks(), Blocks.MOSSY_COBBLESTONE_STAIRS,
+                    Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE, 0.3f, ShadowBlocks.POLISHED_SHADOW_STONE.stairs().get(),
+                    ShadowBlocks.POLISHED_SHADOW_STONE.slab().get(), ShadowBlocks.POLISHED_SHADOW_STONE.base().get());
+            Zier.steildach(this.b, false, z0, z1, x0, x1, FLOOR + 5, dach, 1, (bb, x, y, z) -> (y & 1) == 0 ? this.planks() : Kit.s(ShadowBlocks.STRIPPED_SHADOW_WOOD.get()));
+            for (int x : new int[] {x0, x1}) {
+                for (int z = -2; z <= -1; z++) {
+                    this.b.set(x, FLOOR + 7, z, Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.PURPLE)));
+                    this.b.set(x, FLOOR + 8, z, Kit.s(Blocks.STAINED_GLASS_PANE.pick(DyeColor.MAGENTA)));
                 }
             }
             this.b.door(0, FLOOR + 1, z1, this.shadow.door(), Direction.NORTH);
@@ -183,11 +178,17 @@ final class HerbHut {
             Kit.window(this.b, x1, FLOOR + 2, -2, 1, glass);
             Kit.shutter(this.b, -3, FLOOR + 2, z1 + 1, this.shadow.trapdoor(), Direction.SOUTH);
             Kit.shutter(this.b, 3, FLOOR + 2, z1 + 1, this.shadow.trapdoor(), Direction.SOUTH);
-            // ein Ofenrohr aus Stein hinten
-            for (int y = FLOOR + 1; y <= FLOOR + 9; y++) {
+            // ein Ofenrohr aus Stein hinten, unten breiter; es reicht bis über den First
+            for (int y = 0; y <= FLOOR + 12; y++) {
                 this.b.set(2, y, z0 - 1, Kit.s(ShadowBlocks.COBBLED_SHADOW_STONE.base().get()));
+                if (y <= FLOOR + 3) {
+                    this.b.set(1, y, z0 - 1, Kit.s(ShadowBlocks.COBBLED_SHADOW_STONE.base().get()));
+                }
             }
-            Kit.campfire(this.b, 2, FLOOR + 10, z0 - 1, Blocks.SOUL_CAMPFIRE, true);
+            this.b.set(1, FLOOR + 4, z0 - 1, VillageBuilder.stairs(ShadowBlocks.COBBLED_SHADOW_STONE.stairs().get(), Direction.EAST, Half.BOTTOM));
+            Zier.fuss(this.b, 1, -1, z0 - 1, 6, Zier.rein(ShadowBlocks.COBBLED_SHADOW_STONE.base().get()));
+            Zier.fuss(this.b, 2, -1, z0 - 1, 6, Zier.rein(ShadowBlocks.COBBLED_SHADOW_STONE.base().get()));
+            Kit.campfire(this.b, 2, FLOOR + 13, z0 - 1, Blocks.SOUL_CAMPFIRE, true);
             // Glimmerranken unter der Traufe
             for (int x = x0 - 1; x <= x1 + 1; x += 2) {
                 if (x != 0) {
@@ -260,6 +261,50 @@ final class HerbHut {
                 this.b.set(0, FLOOR - i, 5 + i, VillageBuilder.stairs(this.shadow.stairs(), Direction.NORTH, Half.BOTTOM));
                 for (int y = FLOOR - i + 1; y <= FLOOR + 3; y++) {
                     this.b.set(0, y, 5 + i, Kit.s(Blocks.AIR));
+                }
+            }
+        }
+
+        /**
+         * Der alte Schattenbaum hinter der Hütte (seit 1.0 Beta 18, das Wahrzeichen): Seine Krone breitet sich über das Dach, von den Ästen hängen
+         * Glimmerranken bis über die Veranda. Ringsum leuchtende Pilze, Moos und ein Pfad zur Treppe.
+         */
+        private void wood() {
+            Zier.riesenbaum(this.b, -5, 0, -8, 15, 2.3, 6.4, Zier.rein(ShadowBlocks.SHADOW_WOOD.get()), Zier.rein(Zier.laub(ShadowBlocks.SHADOW_LEAVES.get())), null, 301);
+            for (int x = -15; x <= 8; x++) {
+                for (int z = -16; z <= 5; z++) {
+                    if (!this.b.here(x, 0, z) || this.b.noise(x, 303, z) > 0.1f) {
+                        continue;
+                    }
+                    for (int y = 11; y <= 24; y++) {
+                        if (this.b.get(x, y, z).is(ShadowBlocks.SHADOW_LEAVES.get()) && this.b.get(x, y - 1, z).isAir()) {
+                            this.vine(x, y - 1, z, 2 + (int) (this.b.noise(x, 305, z) * 4));
+                            break;
+                        }
+                    }
+                }
+            }
+            Zier.riesenpilz(this.b, -13, 0, 3, 5, 2.4, Direction.WEST, Blocks.WARPED_WART_BLOCK, Blocks.SHROOMLIGHT);
+            Zier.riesenpilz(this.b, -12, 0, -4, 3, 1.6, Direction.SOUTH, Blocks.WARPED_WART_BLOCK, Blocks.SHROOMLIGHT);
+            Zier.riesenpilz(this.b, 12, 0, -7, 6, 2.6, Direction.EAST, Blocks.WARPED_WART_BLOCK, Blocks.SHROOMLIGHT);
+            Zier.weg(this.b, 2.0, Zier.rein(ShadowBlocks.SHADOW_PATH.get()), 0, 8, 0, 11, 1, 16);
+            Zier.weg(this.b, 1.6, Zier.rein(ShadowBlocks.SHADOW_PATH.get()), 0, 9, 3, 4, 4, 1);
+            Zier.flecken(this.b, 6.0, 16.0, 0.3f, 307, (x, z) -> x >= 5 && x <= 9 && z >= -5 && z <= 4 || Math.abs(x) <= 1 && z > 0, Zier.rein(ShadowBlocks.GLIMMER_MOSS.get()));
+            for (int x = -16; x <= 16; x++) {
+                for (int z = -16; z <= 16; z++) {
+                    if (!this.b.here(x, 0, z) || !this.b.chance(x, 309, z, 0.24f) || Math.abs(x) <= 1 && z > 0 || x >= 5 && x <= 9 && z >= -5 && z <= 4) {
+                        continue;
+                    }
+                    int y = Kit.groundAt(this.b, x, z, 6);
+                    if (y == Integer.MIN_VALUE || !this.b.get(x, y, z).isAir()) {
+                        continue;
+                    }
+                    float p = Zier.fleck(this.b, x, 0, z, 3.4, 311);
+                    BlockState plant = Kit.s(p < 0.2f ? ShadowBlocks.STAR_BLOSSOM.get() : p < 0.4f ? ShadowBlocks.GHOSTCAP.get() : p < 0.6f ? ShadowBlocks.PALE_GRASS.get()
+                            : ShadowBlocks.SHADOW_SPROUTS.get());
+                    if (plant.canSurvive(this.b.level, this.b.world(x, y, z))) {
+                        this.b.set(x, y, z, plant);
+                    }
                 }
             }
         }

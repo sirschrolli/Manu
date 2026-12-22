@@ -1233,8 +1233,8 @@ final class DeepDungeon {
             // die Trümmer der Ringmauer, Weg, Bäume, Kraut
             Zier.mauerrest(this.b, -11, -10, 11, 11, 3, this.masonry, stairs, Blocks.STONE_BRICK_SLAB, 83, (x, z) -> z == 11 && Math.abs(x) <= 2);
             Zier.weg(this.b, 3.0, Zier.steinweg(), 0, 7, 0, 14);
-            Zier.totbaum(this.b, -9, 0, 7, 9, Zier.mischung(85, Blocks.DARK_OAK_WOOD, Zier.teil(Blocks.STRIPPED_DARK_OAK_WOOD, 0.12f)), 85);
-            Zier.totbaum(this.b, 9, 0, -7, 7, Zier.mischung(87, Blocks.DARK_OAK_WOOD, Zier.teil(Blocks.STRIPPED_DARK_OAK_WOOD, 0.12f)), 87);
+            Zier.totbaum(this.b, -12, 0, -8, 7, Zier.mischung(85, Blocks.DARK_OAK_WOOD, Zier.teil(Blocks.STRIPPED_DARK_OAK_WOOD, 0.12f)), 85);
+            Zier.totbaum(this.b, 12, 0, -5, 6, Zier.mischung(87, Blocks.DARK_OAK_WOOD, Zier.teil(Blocks.STRIPPED_DARK_OAK_WOOD, 0.12f)), 87);
             Zier.geroell(this.b, 5, -5, 2.6, 2.0, this.masonry, stairs, Blocks.STONE_BRICK_SLAB);
             Zier.efeu(this.b, -5, 0, -5, 5, 14, 5, 0.2f, 89);
             Zier.kraut(this.b, 6.0, 13.0, 0.3f, 91, (x, z) -> Math.abs(x) <= 2 && z > 0, Blocks.SHORT_GRASS, Blocks.FERN, Blocks.DEAD_BUSH, Blocks.SHORT_GRASS, Blocks.BUSH);
@@ -1243,7 +1243,7 @@ final class DeepDungeon {
         /** Wie hoch die verfallene Mauer des Turms an dieser Stelle noch steht: im Nordwesten fast in voller Höhe, nach Südosten schräg abgebrochen. */
         int ruin(int x, int z) {
             float n = this.b.noise(x * 3 + 11, 444, z * 3 + 5);
-            return (int) Math.round(12.6 - (x + z) * 0.85 + (n - 0.5) * 2.6);
+            return (int) Math.round(15.0 - (x + z) * 0.72 + (n - 0.5) * 2.2);
         }
     }
 }

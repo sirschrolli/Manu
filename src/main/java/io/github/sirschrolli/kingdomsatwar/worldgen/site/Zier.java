@@ -725,6 +725,29 @@ final class Zier {
     }
 
     /**
+     * Woraus der gewachsene Boden unter dem Bauwerk besteht: der oberste Block der Säule, die der Mitte am nächsten liegt – aber im eigenen
+     * Chunk (Luft, wenn es keine gibt). Vorher sahen manche Bauwerke nur unter der Mitte nach: Die bekam in allen übrigen Chunks Luft zurück,
+     * und der eingeebnete Platz wechselte an der Chunkgrenze von Stein zu Gras.
+     */
+    static BlockState boden(VillageBuilder b, int r) {
+        for (int d = 0; d <= r; d++) {
+            for (int x = -d; x <= d; x++) {
+                for (int z = -d; z <= d; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != d || !b.here(x, 0, z)) {
+                        continue;
+                    }
+                    int y = Kit.groundAt(b, x, z, 9);
+                    BlockState state = y == Integer.MIN_VALUE ? Blocks.AIR.defaultBlockState() : b.get(x, y - 1, z);
+                    if (VillageBuilder.isSolidGround(state) && !state.is(BlockTags.LOGS)) {
+                        return state;
+                    }
+                }
+            }
+        }
+        return Blocks.AIR.defaultBlockState();
+    }
+
+    /**
      * Flecken im gewachsenen Boden: Im Ring zwischen {@code innen} und {@code aussen} wird die oberste Erde auf {@code anteil} der Fläche durch
      * {@code belag} ersetzt (Moos, Podsol, Nylium, Kies …); was darauf nicht bestehen kann, verschwindet.
      */
@@ -1201,6 +1224,53 @@ final class Zier {
         }
     }
 
+    /**
+     * Eine gewaltige Kette, senkrecht von {@code y0} bis {@code y1}: Glieder aus Blöcken, jedes drei breit und fünf hoch, abwechselnd um eine
+     * Vierteldrehung versetzt und ineinandergehakt.
+     */
+    static void riesenkette(VillageBuilder b, int x, int y0, int y1, int z, Stoff stoff) {
+        for (int i = 0; y0 + 3 * i + 4 <= y1; i++) {
+            int unten = y0 + 3 * i;
+            for (int s = -1; s <= 1; s++) {
+                for (int k = 0; k <= 4; k++) {
+                    if (s != 0 || k == 0 || k == 4) {
+                        set(b, x + (i % 2 == 0 ? s : 0), unten + k, z + (i % 2 == 0 ? 0 : s), stoff);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Was unter einem schwebenden Felsen hängt: Jede Säule sucht ihren eigenen untersten Block zwischen {@code tief} und −2; an einem kleinen Teil
+     * hängen Ketten (am Ende {@code laterne} oder nichts), an anderen Wurzeln.
+     */
+    static void unterseite(VillageBuilder b, double r, int tief, float ketten, float wurzeln, @Nullable BlockState laterne, int salz) {
+        int R = (int) Math.ceil(r);
+        for (int x = -R; x <= R; x++) {
+            for (int z = -R; z <= R; z++) {
+                float n = b.noise(x, 353 + salz, z);
+                if (n > ketten + wurzeln || x * x + z * z > r * r || !b.here(x, 0, z)) {
+                    continue;
+                }
+                for (int y = tief; y <= -2; y++) {
+                    if (b.get(x, y, z).isAir()) {
+                        continue;
+                    }
+                    if (n < ketten) {
+                        int lang = 3 + (int) (b.noise(x, 355 + salz, z) * 5);
+                        for (int k = 1; k <= lang; k++) {
+                            b.set(x, y - k, z, k == lang && laterne != null ? laterne : Blocks.IRON_CHAIN.defaultBlockState());
+                        }
+                    } else {
+                        b.set(x, y - 1, z, Blocks.HANGING_ROOTS);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
     /** Ein Käfig aus Eisengittern (3 × 3, zwei hoch) an einer Kette; (x, y, z) ist die Mitte seines Bodens, die Kette reicht bis {@code oben}. */
     static void kaefig(VillageBuilder b, int x, int y, int z, int oben, @Nullable BlockState insasse) {
         for (int dx = -1; dx <= 1; dx++) {
@@ -1310,20 +1380,26 @@ final class Zier {
      * Laubwolken; darunter hängen Bärte aus {@code bart} (oder nichts).
      */
     static void altbaum(VillageBuilder b, int x, int base, int z, int hoch, double krone, Stoff holz, Stoff laub, @Nullable Block bart, int salz) {
+        riesenbaum(b, x, base, z, hoch, 1.35, krone, holz, laub, bart, salz);
+    }
+
+    /** Wie {@link #altbaum}, mit einem Stamm vom Halbmesser {@code r}; Wurzeln und Äste wachsen mit. */
+    static void riesenbaum(VillageBuilder b, int x, int base, int z, int hoch, double r, double krone, Stoff holz, Stoff laub, @Nullable Block bart, int salz) {
         double kx = (b.noise(salz, 1, 91) - 0.5) * 2.6;
         double kz = (b.noise(salz, 2, 91) - 0.5) * 2.6;
+        double dick = Math.max(0.6, r * 0.45);
         fuss(b, x, base - 1, z, 8, holz);
-        ast(b, x, base - 1, z, x + kx * 0.4, base + hoch * 0.5, z + kz * 0.4, 1.35, 0.95, holz);
-        ast(b, x + kx * 0.4, base + hoch * 0.5, z + kz * 0.4, x + kx, base + hoch, z + kz, 0.95, 0.6, holz);
+        ast(b, x, base - 1, z, x + kx * 0.4, base + hoch * 0.5, z + kz * 0.4, r, r * 0.7, holz);
+        ast(b, x + kx * 0.4, base + hoch * 0.5, z + kz * 0.4, x + kx, base + hoch, z + kz, r * 0.7, dick, holz);
         for (int i = 0; i < 5; i++) {
             double a = i * Math.PI * 2 / 5 + b.noise(salz, i, 92) * 0.8;
-            ast(b, x, base + 0.6, z, x + Math.cos(a) * 2.3, base - 1.0, z + Math.sin(a) * 2.3, 0.6, 0.5, holz);
+            ast(b, x, base + r * 0.45, z, x + Math.cos(a) * (r + 0.95), base - 1.0, z + Math.sin(a) * (r + 0.95), dick, 0.5, holz);
             double t = 0.5 + i * 0.11;
             double lang = krone * (0.95 - 0.08 * i);
             double ex = x + kx * t + Math.cos(a + 0.6) * lang;
             double ez = z + kz * t + Math.sin(a + 0.6) * lang;
             double ey = base + hoch * t + 1.6 + b.noise(salz, i, 93);
-            ast(b, x + kx * t, base + hoch * t, z + kz * t, ex, ey, ez, 0.6, 0.5, holz);
+            ast(b, x + kx * t, base + hoch * t, z + kz * t, ex, ey, ez, dick, 0.5, holz);
             laubwolke(b, ex, ey + 0.8, ez, krone * 0.68, krone * 0.46, laub, bart, 0.1f);
         }
         laubwolke(b, x + kx, base + hoch + 1.0, z + kz, krone * 0.85, krone * 0.55, laub, bart, 0.06f);

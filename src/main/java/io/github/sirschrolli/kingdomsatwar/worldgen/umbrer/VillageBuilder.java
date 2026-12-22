@@ -81,7 +81,13 @@ public final class VillageBuilder {
         this.rotation = rotation;
         this.seed = seed;
         this.random = RandomSource.create(seed);
+        net.minecraft.world.level.dimension.DimensionType type = level.dimensionType();
+        int top = type.hasCeiling() ? level.getMinY() + type.logicalHeight() - 5 : Integer.MAX_VALUE;
+        this.ceiling = origin.getY() < top ? top : Integer.MAX_VALUE;
     }
+
+    /** Unter einer Decke aus Grundgestein (Nether): Ab hier wird nichts mehr gesetzt – ein hoher Turm risse sonst ein Loch in die Decke (seit 1.0 Beta 18). */
+    private final int ceiling;
 
     /** Bauplätze mit versetztem Ursprung (siehe {@link #shifted}); sie werden mit diesem zusammen abgeschlossen. */
     private final List<VillageBuilder> parts = new ArrayList<>();
@@ -108,7 +114,7 @@ public final class VillageBuilder {
     }
 
     public boolean inside(BlockPos pos) {
-        return this.chunkBox.isInside(pos) && pos.getY() > this.level.getMinY() && pos.getY() < this.level.getMaxY();
+        return this.chunkBox.isInside(pos) && pos.getY() > this.level.getMinY() && pos.getY() < this.level.getMaxY() && pos.getY() < this.ceiling;
     }
 
     /** Liegt der Punkt (in Gebäude-Koordinaten) im aktuellen Chunk? */

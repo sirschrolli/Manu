@@ -60,7 +60,7 @@ final class StrandedCamp {
         }
 
         void build() {
-            BlockState ground = this.b.get(0, -1, 0);
+            BlockState ground = Zier.boden(this.b, 24);
             BlockState surface = ground.isAir() || !VillageBuilder.isSolidGround(ground) ? Kit.s(Blocks.GRASS_BLOCK) : ground;
             Kit.pad(this.b, PAD, surface, Kit.s(Blocks.DIRT), 8);
             this.fire();

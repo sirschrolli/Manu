@@ -3,12 +3,14 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -61,7 +63,7 @@ final class EmberDungeon {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) PAD + 5;
-        return new SitePiece(SiteKind.EMBER_DUNGEON, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, DEEP - 2, -r, r, 13, r));
+        return new SitePiece(SiteKind.EMBER_DUNGEON, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, DEEP - 2, -r, r, 17, r));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -82,6 +84,7 @@ final class EmberDungeon {
             this.ring();
             this.gate();
             this.keep();
+            this.brazier();
             this.stair();
             this.cells();
             this.hall();
@@ -89,12 +92,15 @@ final class EmberDungeon {
             DeepLair.boss(this.b, ModEntities.GORRAK.get(), MASTER.getX(), MASTER.getY(), MASTER.getZ(), 0.0, Direction.NORTH);
         }
 
-        /** Mauerwerk: polierte Schwarzsteinziegel, manche rissig, selten vergoldet. */
+        /** Mauerwerk: polierte Schwarzsteinziegel mit Flecken aus Rissen, rohem Schwarzstein und roten Netherziegeln, selten vergoldet. */
+        private final Zier.Stoff mauerwerk = Zier.mischung(253, Blocks.POLISHED_BLACKSTONE_BRICKS, Zier.teil(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, 0.2f),
+                Zier.teil(Blocks.RED_NETHER_BRICKS, 0.13f), Zier.teil(Blocks.BLACKSTONE, 0.12f));
+
         private BlockState brick(int x, int y, int z) {
             if (this.b.chance(x, y + 300, z, 0.02f)) {
                 return Kit.s(Blocks.GILDED_BLACKSTONE);
             }
-            return this.b.chance(x, y, z, 0.22f) ? Kit.s(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS) : Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS);
+            return this.mauerwerk.at(this.b, x, y, z);
         }
 
         private BlockState pillar() {
@@ -174,11 +180,15 @@ final class EmberDungeon {
                     }
                     // nach unten bis zum Grund verlängern (die Mauer steht, auch wo der Boden abfällt)
                     this.b.column(x, z, this.brick(x, -2, z), 0);
-                    if ((x + z) % 2 == 0) {
-                        this.b.set(x, 6, z, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+                    // die Zinnen: zwei Blöcke breit, mit Deckplatten, dazwischen Lücken auf halber Höhe (seit 1.0 Beta 18)
+                    boolean zinne = Math.floorMod(x + z, 4) < 2;
+                    this.b.set(x, 6, z, zinne ? this.brick(x, 6, z) : VillageBuilder.slab(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, SlabType.BOTTOM));
+                    if (zinne) {
+                        this.b.set(x, 7, z, VillageBuilder.slab(Blocks.RED_NETHER_BRICK_SLAB, SlabType.BOTTOM));
                     }
                 }
             }
+            this.relief();
             Kit.crumble(this.b, -RING + 2, -RING, RING - 2, -RING, 5, 6, 0.18f);
             Kit.crumble(this.b, -RING, -RING + 2, -RING, RING - 2, 5, 6, 0.18f);
             Kit.crumble(this.b, RING, -RING + 2, RING, RING - 2, 5, 6, 0.18f);
@@ -188,23 +198,95 @@ final class EmberDungeon {
                 for (int sz : new int[] {-1, 1}) {
                     int cx = sx * RING;
                     int cz = sz * RING;
-                    for (int x = cx - 1; x <= cx + 1; x++) {
-                        for (int z = cz - 1; z <= cz + 1; z++) {
-                            boolean corner = x != cx && z != cz;
-                            for (int y = -1; y <= 8; y++) {
-                                this.b.set(x, y, z, corner ? this.pillar() : this.brick(x, y, z));
-                            }
-                            this.b.column(x, z, this.brick(x, -2, z), 0);
-                            if (corner) {
-                                this.b.set(x, 9, z, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+                    // seit 1.0 Beta 18 rund und stärker, mit Kragsteinen und einem spitzen Dach aus Netherziegeln
+                    for (int dx = -4; dx <= 4; dx++) {
+                        for (int dz = -4; dz <= 4; dz++) {
+                            double d = Math.sqrt(dx * dx + dz * dz);
+                            int x = cx + dx;
+                            int z = cz + dz;
+                            if (d <= 2.4) {
+                                for (int y = -1; y <= 8; y++) {
+                                    boolean licht = y == 6 && d > 1.5;
+                                    this.b.set(x, y, z, licht ? Kit.s(Blocks.IRON_BARS) : y == 6 ? Kit.s(Blocks.SHROOMLIGHT) : y == 3 ? Kit.s(Blocks.CHISELED_POLISHED_BLACKSTONE)
+                                            : this.brick(x, y, z));
+                                }
+                                this.b.column(x, z, this.brick(x, -2, z), 0);
+                            } else if (d <= 3.4) {
+                                boolean innen = Math.abs(x) < RING && Math.abs(z) < RING;
+                                if (!innen) {
+                                    this.b.set(x, 8, z, VillageBuilder.ringStair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Half.TOP, dx, dz, 3.4));
+                                }
                             }
                         }
                     }
-                    // die Seelenlaterne steht zwischen den vier Zinnen auf dem Turm (auf einer halben Stufe schwebte sie)
-                    this.b.set(cx, 9, cz, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-                    // Schießscharten nach außen
-                    this.b.set(cx + sx * 1, 5, cz, Kit.s(Blocks.IRON_BARS));
-                    this.b.set(cx, 5, cz + sz * 1, Kit.s(Blocks.IRON_BARS));
+                    int peak = this.b.cone(cx, cz, 9, 3.2, Kit.s(Blocks.RED_NETHER_BRICKS), Blocks.RED_NETHER_BRICK_STAIRS);
+                    this.b.set(cx, peak + 1, cz, Kit.s(Blocks.NETHER_BRICK_FENCE));
+                }
+            }
+        }
+
+        /** Das Äußere der Ringmauer (seit 1.0 Beta 18): Sockel, Gesims, Strebepfeiler, Käfige an Kragarmen, davor glühende Risse im Boden. */
+        private void relief() {
+            Block treppe = Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS;
+            BiPredicate<Integer, Integer> frei = (x, z) -> z == RING + 1 && Math.abs(x) <= 4 || Math.abs(x) >= RING - 1 && Math.abs(z) >= RING - 1;
+            Zier.Stoff mauer = (bb, x, y, z) -> this.brick(x, y, z);
+            Zier.sockel(this.b, -RING, -RING, RING, RING, 0, treppe, mauer, frei);
+            Zier.ring(this.b, -RING - 1, -RING - 1, RING + 1, RING + 1, 5, treppe, Half.TOP, frei);
+            for (int k : new int[] {-7, -2, 3, 7}) {
+                Zier.strebe(this.b, k, -RING, Direction.NORTH, 0, 4, Zier.rein(Blocks.POLISHED_BASALT), treppe);
+                Zier.strebe(this.b, -RING, k, Direction.WEST, 0, 4, Zier.rein(Blocks.POLISHED_BASALT), treppe);
+                Zier.strebe(this.b, RING, k, Direction.EAST, 0, 4, Zier.rein(Blocks.POLISHED_BASALT), treppe);
+            }
+            for (int s = -1; s <= 1; s += 2) {
+                Zier.strebe(this.b, s * 7, RING, Direction.SOUTH, 0, 4, Zier.rein(Blocks.POLISHED_BASALT), treppe);
+                // ein Käfig hängt neben dem Tor
+                for (int z = RING; z <= RING + 3; z++) {
+                    this.b.set(s * 6, 8, z, Blocks.STRIPPED_CRIMSON_STEM.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+                }
+                this.b.set(s * 6, 7, RING, this.brick(s * 6, 7, RING));
+                this.b.set(s * 6, 7, RING + 1, VillageBuilder.stairs(Blocks.CRIMSON_STAIRS, Direction.NORTH, Half.TOP));
+                Zier.kaefig(this.b, s * 6, 2, RING + 3, 7, s < 0 ? Kit.s(Blocks.WITHER_SKELETON_SKULL) : Kit.s(Blocks.SKELETON_SKULL));
+            }
+            Zier.flecken(this.b, 13.0, 18.0, 0.3f, 247, (x, z) -> Math.abs(x) <= 2 && z > 0, Zier.mischung(249, Blocks.BLACKSTONE, Zier.teil(Blocks.MAGMA_BLOCK, 0.4f)));
+        }
+
+        /**
+         * Die Glutschale auf dem Wachturm (seit 1.0 Beta 18, das Wahrzeichen): ein gedrungener Aufsatz aus Basalt und Netherziegeln, der eine weite,
+         * steinerne Schale voll Glut trägt; vier Ketten halten sie an den Ecken des Wachturms.
+         */
+        private void brazier() {
+            int cz = (KZ0 + KZ1) / 2;
+            for (int dx = -5; dx <= 5; dx++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    int x = dx;
+                    int z = cz + dz;
+                    if (d <= 2.4) {
+                        for (int y = 9; y <= 10; y++) {
+                            this.b.set(x, y, z, d > 1.5 && Math.abs(dx) == Math.abs(dz) ? this.pillar() : Kit.s(Blocks.RED_NETHER_BRICKS));
+                        }
+                    }
+                    if (d <= 3.4) {
+                        this.b.set(x, 11, z, d > 2.4 ? VillageBuilder.ringStair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Half.TOP, dx, dz, 3.4)
+                                : Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS));
+                    }
+                    if (d <= 4.3) {
+                        boolean rand = d > 3.3;
+                        this.b.set(x, 12, z, rand ? VillageBuilder.ringStair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Half.TOP, dx, dz, 4.3)
+                                : Kit.s(Zier.fleck(this.b, dx, 0, dz, 1.8, 251) < 0.45f ? Blocks.SHROOMLIGHT : Blocks.MAGMA_BLOCK));
+                        if (rand && Math.floorMod(dx + dz, 2) == 0) {
+                            this.b.set(x, 13, z, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+                        } else if (!rand && d < 2.3 && (dx + dz & 1) == 0) {
+                            Kit.campfire(this.b, x, 13, z, Blocks.CAMPFIRE, true);
+                        }
+                    }
+                }
+            }
+            for (int s = -1; s <= 1; s += 2) {
+                for (int z : new int[] {KZ0, KZ1}) {
+                    for (int y = 9; y <= 11; y++) {
+                        this.b.set(s * KX, y, z, y == 11 ? Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL) : this.pillar());
+                    }
                 }
             }
         }

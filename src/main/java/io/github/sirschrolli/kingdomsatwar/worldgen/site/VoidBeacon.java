@@ -65,7 +65,7 @@ final class VoidBeacon {
         }
 
         void build() {
-            BlockState ground = this.b.get(0, -1, 0);
+            BlockState ground = Zier.boden(this.b, 24);
             BlockState surface = ground.isAir() ? Kit.s(VoidBlocks.VOID_MOSS.get()) : ground;
             Kit.rect(this.b, -6, -13, 6, 3, surface, Kit.s(VoidBlocks.VOID_STONE.base().get()), 10);
             this.tower();

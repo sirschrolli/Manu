@@ -50,7 +50,7 @@ final class SoulChapel {
 
     static SitePiece piece(BlockPos origin, Rotation rotation, long seed) {
         int r = (int) PAD + 5;
-        return new SitePiece(SiteKind.SOUL_CHAPEL, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, CRYPT - 2, -r, r, 22, r));
+        return new SitePiece(SiteKind.SOUL_CHAPEL, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -r, CRYPT - 2, -r, r, 28, r + 4));
     }
 
     static void build(VillageBuilder b, SitePiece piece) {
@@ -73,8 +73,15 @@ final class SoulChapel {
             this.graveyard();
         }
 
+        private final Zier.Stoff mauer = Zier.mischung(261, Blocks.POLISHED_BLACKSTONE_BRICKS, Zier.teil(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, 0.2f),
+                Zier.teil(Blocks.BLACKSTONE, 0.12f), Zier.teil(Blocks.DEEPSLATE_BRICKS, 0.12f));
+        /** Die Deckung der Dächer (seit 1.0 Beta 18): Wirrholz, türkis wie die Fenster, die Kanten aus Schwarzstein. */
+        private static final Zier.Dach DACH = new Zier.Dach(Blocks.WARPED_STAIRS, Blocks.WARPED_SLAB, Blocks.WARPED_PLANKS, Blocks.DARK_PRISMARINE_STAIRS,
+                Blocks.DARK_PRISMARINE_SLAB, Blocks.DARK_PRISMARINE, 0.2f, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB,
+                Blocks.POLISHED_BLACKSTONE_BRICKS);
+
         private BlockState brick(int x, int y, int z) {
-            return this.b.chance(x, y, z, 0.15f) ? Kit.s(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS) : Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS);
+            return this.mauer.at(this.b, x, y, z);
         }
 
         private BlockState basalt() {
@@ -148,6 +155,12 @@ final class SoulChapel {
                         this.b.set(x, y, z, this.basalt());
                     }
                     this.b.set(x, 6, z, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+                    // davor eine zweite, niedrigere Stufe; dazwischen läuft der Sockel (seit 1.0 Beta 18)
+                    Zier.strebe(this.b, x, z, side < 0 ? Direction.WEST : Direction.EAST, 0, 3, this.mauer, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
+                    for (int k = 1; k <= 2 && z + k <= NZ1; k++) {
+                        Zier.fuss(this.b, x, -1, z + k, 6, this.mauer);
+                        this.b.set(x, 0, z + k, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+                    }
                 }
             }
             // hohe, schmale Fenster aus türkisem Glas
@@ -156,14 +169,20 @@ final class SoulChapel {
                 Kit.window(this.b, -NX, 2, z, 3, glass);
                 Kit.window(this.b, NX, 2, z, 3, glass);
             }
-            // das Rundfenster hinten über dem Altar
-            for (int[] w : new int[][] {{-1, 3}, {0, 3}, {1, 3}, {-1, 4}, {1, 4}, {-1, 5}, {0, 5}, {1, 5}, {0, 4}}) {
-                this.b.set(w[0], w[1], NZ0, Kit.s(w[0] == 0 && w[1] == 4 ? Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE)
-                        : Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.CYAN)));
+            // das Rundfenster hinten über dem Altar: drei Ringe aus Glas, um den Rand ein Kranz aus Basalt
+            for (int x = -3; x <= 3; x++) {
+                for (int y = 1; y <= 7; y++) {
+                    double d = Math.sqrt(x * x + (y - 4) * (y - 4));
+                    if (d < 2.4) {
+                        this.b.set(x, y, NZ0, Kit.s(Blocks.STAINED_GLASS.pick(d < 0.5 ? net.minecraft.world.item.DyeColor.WHITE : d < 1.5
+                                ? net.minecraft.world.item.DyeColor.LIGHT_BLUE : net.minecraft.world.item.DyeColor.CYAN)));
+                    } else if (d < 3.3) {
+                        this.b.set(x, y, NZ0 - 1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.SOUTH, y >= 4 ? Half.TOP : Half.BOTTOM));
+                    }
+                }
             }
-            // das steile Dach (First entlang z) mit Giebeln aus Schwarzstein
-            this.b.gableAlongZ(-NX, NX, NZ0, NZ1, 6, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS),
-                    Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB), Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS));
+            // das Dach (First entlang z) mit Überstand, die Giebel aus Schwarzstein
+            Zier.sattel(this.b, true, -NX, NX, NZ0, NZ1, 6, DACH, 1, this.mauer);
             for (int x = -NX + 1; x <= NX - 1; x++) {
                 for (int z = NZ0 + 1; z <= NZ1 - 1; z++) {
                     this.b.set(x, 7, z, Kit.s(Blocks.AIR));
@@ -195,13 +214,28 @@ final class SoulChapel {
                     }
                 }
             }
-            this.b.hipRoof(-3, TZ0 - 1, 3, TZ1 + 1, top + 3, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB));
-            int peak = top + 6;
-            for (int y = top + 4; y <= peak; y++) {
-                this.b.set(0, y, 7, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS));
+            // der Helm: seit 1.0 Beta 18 steil und spitz aus Wirrholz, darunter ein Kranz aus Kragsteinen, an den Ecken Fialen
+            Zier.ring(this.b, -3, TZ0 - 1, 3, TZ1 + 1, top + 3, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Half.TOP, null);
+            Zier.ring(this.b, -3, TZ0 - 1, 3, TZ1 + 1, 9, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Half.TOP, (x, z) -> z < TZ0);
+            for (int x = -3; x <= 3; x += 6) {
+                for (int z = TZ0 - 1; z <= TZ1 + 1; z += TZ1 - TZ0 + 2) {
+                    this.b.set(x, top + 4, z, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+                    this.b.set(x, top + 5, z, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+                }
             }
+            int peak = this.b.spire(-2, TZ0, 2, TZ1, top + 4, Kit.s(Blocks.WARPED_PLANKS), Blocks.WARPED_STAIRS);
             this.b.set(0, peak + 1, 7, Kit.s(Blocks.POLISHED_BLACKSTONE_WALL));
             this.b.set(0, peak + 2, 7, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+            // Strebepfeiler an den vorderen Ecken, ein breites Fenster über dem Portal
+            for (int s = -1; s <= 1; s += 2) {
+                Direction aus = s < 0 ? Direction.WEST : Direction.EAST;
+                Zier.strebeGross(this.b, s * 2, TZ1, aus, 0, 4, 8, this.mauer, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
+                Zier.strebeGross(this.b, s * 2, TZ1, Direction.SOUTH, 0, 4, 8, this.mauer, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
+                for (int y = 5; y <= 7; y++) {
+                    this.b.set(s, y, TZ1, Kit.s(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.CYAN)));
+                    this.b.set(0, y, TZ1, Kit.s(Blocks.STAINED_GLASS_PANE.pick(y == 6 ? net.minecraft.world.item.DyeColor.WHITE : net.minecraft.world.item.DyeColor.LIGHT_BLUE)));
+                }
+            }
             // die Glocke unter dem Helm
             this.b.set(0, top + 3, 7, Kit.s(Blocks.POLISHED_BLACKSTONE_BRICKS));
             this.b.set(0, top + 2, 7, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING)
@@ -215,6 +249,12 @@ final class SoulChapel {
             this.b.set(-1, 2, TZ1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.EAST, Half.TOP));
             this.b.set(1, 2, TZ1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.WEST, Half.TOP));
             this.b.set(0, -1, TZ1 + 1, VillageBuilder.stairs(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.NORTH, Half.BOTTOM));
+            // über dem Eingang ein Schädel unter einem kleinen Giebel
+            this.b.set(0, 3, TZ1 + 1, Blocks.WITHER_SKELETON_WALL_SKULL.defaultBlockState().setValue(net.minecraft.world.level.block.WallSkullBlock.FACING, Direction.SOUTH));
+            this.b.set(-1, 4, TZ1 + 1, VillageBuilder.stairs(Blocks.WARPED_STAIRS, Direction.EAST, Half.BOTTOM));
+            this.b.set(1, 4, TZ1 + 1, VillageBuilder.stairs(Blocks.WARPED_STAIRS, Direction.WEST, Half.BOTTOM));
+            this.b.set(0, 4, TZ1 + 1, Kit.s(Blocks.WARPED_PLANKS));
+            this.b.set(0, 5, TZ1 + 1, VillageBuilder.slab(Blocks.WARPED_SLAB, SlabType.BOTTOM));
             // die Leiter zur Glockenstube, an der Westwand (nicht an der Vorderwand: dort sitzt neben ihr der Bogen des Eingangs,
             // eine Treppenstufe, an der keine Leiter hält)
             this.b.ladder(-1, 0, top - 1, TZ1 - 1, Direction.EAST);
@@ -292,6 +332,18 @@ final class SoulChapel {
             for (int[] bone : new int[][] {{-11, -1}, {11, 4}, {-5, 9}}) {
                 this.b.set(bone[0], -1, bone[1], Kit.s(Blocks.BONE_BLOCK));
             }
+            // seit 1.0 Beta 18: Der Weg zum Portal führt unter dem Brustkorb eines Riesen hindurch, der hier im Seelensand liegt
+            Gerippe riese = new Gerippe(this.b, 263);
+            riese.wirbel(Gerippe.kurve(4, new double[] {0, 6.4, 11.5}, new double[] {0.3, 7.6, 13.5}, new double[] {-0.2, 7.2, 16}, new double[] {-1.4, 4.6, 18.4},
+                    new double[] {-3.4, 0, 20}), 2.5, new double[] {0.9, 1.1, 0.6}, new int[] {1, 2, 0});
+            riese.rippen(0.2, 6.8, 12, 4.2, 7.0, 0.3, 0.75, 1.0, 1.0);
+            riese.rippen(0.1, 7.4, 14.6, 4.6, 7.8, 0.3, 0.75, 0.5, 1.0);
+            riese.rippen(-0.6, 6.4, 17.2, 3.8, 6.8, 0.3, 0.7, 1.0, 0.6);
+            Zier.weg(this.b, 2.6, Zier.mischung(265, Blocks.SOUL_SAND, Zier.teil(Blocks.BLACKSTONE, 0.4f), Zier.teil(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.24f)),
+                    0, 10, 0, 17);
+            Zier.friedhofszaun(this.b, -12, -12, 12, 10, this.mauer, Blocks.POLISHED_BLACKSTONE_BRICK_WALL, 0.42f, 267, (x, z) -> z == 10 && Math.abs(x) <= 3);
+            Zier.geroell(this.b, -10, -10, 2.4, 1.8, Zier.mischung(269, Blocks.SOUL_SOIL, Zier.teil(Blocks.BASALT, 0.4f), Zier.teil(Blocks.BONE_BLOCK, 0.14f)),
+                    Blocks.BLACKSTONE_STAIRS, Blocks.BLACKSTONE_SLAB);
             Kit.mob(this.b, ModEntities.SKELETON.get(), -6, 0, 9, Direction.SOUTH);
             Kit.mob(this.b, ModEntities.SKELETON.get(), 7, 0, -4, Direction.EAST);
         }

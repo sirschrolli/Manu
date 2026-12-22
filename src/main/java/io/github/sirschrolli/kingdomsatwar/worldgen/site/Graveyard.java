@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -97,7 +98,7 @@ public final class Graveyard {
 
     public static SitePiece piece(BlockPos origin, long seed) {
         Rotation rotation = Kit.rotation(seed);
-        return new SitePiece(SiteKind.GRAVEYARD, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -27, -10, -27, 27, 14, 27));
+        return new SitePiece(SiteKind.GRAVEYARD, 0, origin, rotation, seed, new int[0], SitePiece.box(origin, rotation, -27, -10, -27, 27, 21, 27));
     }
 
     /** Was der Totenacker einnimmt (Weltkoordinaten). */
@@ -117,7 +118,7 @@ public final class Graveyard {
         Yard(VillageBuilder b, SitePiece piece) {
             this.b = b;
             this.piece = piece;
-            BlockState ground = b.get(0, -1, 0);
+            BlockState ground = Zier.boden(b, 24);
             boolean natural = ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.PODZOL) || ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.DIRT)
                     || ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.PALE_MOSS_BLOCK);
             this.top = natural ? ground.getBlock().defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
@@ -133,11 +134,14 @@ public final class Graveyard {
                 this.grave(GRAVES[i][0], GRAVES[i][1], i);
             }
             this.lamps();
-            this.deadTree(-11, 10, 0);
-            this.deadTree(10, -14, 1);
-            this.deadTree(12, 9, 2);
+            Zier.Stoff holz = Zier.mischung(223, Blocks.DARK_OAK_WOOD, Zier.teil(Blocks.STRIPPED_DARK_OAK_WOOD, 0.1f));
+            Zier.totbaum(this.b, -15, 0, 14, 8, holz, 225);
+            Zier.totbaum(this.b, 11, 0, -14, 7, holz, 227);
+            Zier.totbaum(this.b, 16, 0, 6, 6, holz, 229);
+            Zier.totbaum(this.b, -16, 0, -9, 7, holz, 231);
             this.circle();
             this.mausoleum();
+            this.outside();
             this.signpost();
             this.boss();
         }
@@ -166,51 +170,55 @@ public final class Graveyard {
             }
         }
 
-        private BlockState stone(int x, int y, int z) {
-            return Kit.weathered(this.b, x, y, z, Blocks.COBBLESTONE_WALL.defaultBlockState(), Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState(), 0.45f,
-                    Blocks.COBBLESTONE_WALL.defaultBlockState(), 0.0f);
-        }
-
-        /** Die Mauer: niedrig, aus Bruchstein, mit Pfeilern alle vier Blöcke; hier und da ist sie eingefallen. */
+        /** Die Mauer: niedrig, aus altem Stein, mit Pfeilern alle vier Blöcke und Eisengittern darauf; in Flecken ist sie eingefallen. */
         private void wall() {
-            for (int x = X0; x <= X1; x++) {
-                for (int z = Z0; z <= Z1; z++) {
-                    boolean edge = x == X0 || x == X1 || z == Z0 || z == Z1;
-                    if (!edge || z == Z1 && Math.abs(x) <= 2) {
-                        continue;
-                    }
-                    boolean pillar = (x - X0) % 4 == 0 && (z == Z0 || z == Z1) || (z - Z0) % 4 == 0 && (x == X0 || x == X1);
-                    this.b.set(x, -1, z, Blocks.COBBLESTONE.defaultBlockState());
-                    if (pillar) {
-                        BlockState brick = Kit.weathered(this.b, x, 0, z, Blocks.STONE_BRICKS.defaultBlockState(),
-                                Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 0.4f, Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), 0.2f);
-                        int h = this.b.noise(x, 221, z) < 0.2f ? 1 : 2;
-                        for (int y = 0; y < h; y++) {
-                            this.b.set(x, y, z, brick);
-                        }
-                        this.b.set(x, h, z, VillageBuilder.slab(Blocks.STONE_BRICK_SLAB, SlabType.BOTTOM));
-                    } else if (this.b.noise(x, 223, z) > 0.14f) {
-                        this.b.set(x, 0, z, this.stone(x, 0, z));
-                    }
-                }
-            }
+            Zier.friedhofszaun(this.b, X0, Z0, X1, Z1, Zier.altstein(221, 3), Blocks.STONE_BRICK_WALL, 0.3f, 233,
+                    (x, z) -> z == Z1 && Math.abs(x) <= 3 || z == Z0 && Math.abs(x) <= 6);
         }
 
-        /** Das Tor im Süden: zwei hohe Pfeiler mit Seelenlaternen, darüber ein Bogen aus Eisengittern. */
+        /** Das Tor im Süden: zwei starke Pfeiler mit Gesims und Seelenlaternen, dazwischen ein geschwungener Bogen aus Eisen, an dem eine Laterne hängt. */
         private void gate() {
-            for (int x : new int[] {-2, 2}) {
-                for (int y = 0; y <= 2; y++) {
-                    this.b.set(x, y, Z1, y == 2 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+            Zier.Stoff stein = Zier.altstein(235, 3);
+            for (int s = -1; s <= 1; s += 2) {
+                for (int ax = 2; ax <= 3; ax++) {
+                    for (int z = Z1; z <= Z1 + 1; z++) {
+                        Zier.fuss(this.b, s * ax, -1, z, 6, stein);
+                        for (int y = 0; y <= 3; y++) {
+                            Zier.set(this.b, s * ax, y, z, stein);
+                        }
+                        this.b.set(s * ax, 4, z, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+                    }
                 }
-                this.b.set(x, 3, Z1, Blocks.SOUL_LANTERN.defaultBlockState());
+                this.b.set(s * 4, 4, Z1, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, s < 0 ? Direction.EAST : Direction.WEST, Half.TOP));
+                this.b.set(s * 4, 4, Z1 + 1, VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, s < 0 ? Direction.EAST : Direction.WEST, Half.TOP));
+                this.b.set(s * 2, 5, Z1, VillageBuilder.slab(Blocks.STONE_BRICK_SLAB, SlabType.BOTTOM));
+                this.b.set(s * 2, 5, Z1 + 1, VillageBuilder.slab(Blocks.STONE_BRICK_SLAB, SlabType.BOTTOM));
+                this.b.set(s * 3, 5, Z1 + 1, Blocks.SOUL_LANTERN.defaultBlockState());
+                this.b.set(s * 3, 5, Z1, VillageBuilder.slab(Blocks.STONE_BRICK_SLAB, SlabType.BOTTOM));
+                // die Torflügel stehen offen
+                for (int y = 0; y <= 2; y++) {
+                    this.b.set(s * 2, y, Z1 + 2, Blocks.IRON_BARS.defaultBlockState());
+                }
             }
             for (int x = -1; x <= 1; x++) {
                 this.b.set(x, -1, Z1, Blocks.GRAVEL.defaultBlockState());
-                this.b.set(x, 2, Z1, Blocks.IRON_BARS.defaultBlockState());
-                for (int y = 0; y <= 1; y++) {
+                this.b.set(x, x == 0 ? 5 : 4, Z1, Blocks.IRON_BARS.defaultBlockState());
+                if (x != 0) {
+                    this.b.set(x, 5, Z1, Blocks.IRON_BARS.defaultBlockState());
+                }
+                for (int y = 0; y <= 2; y++) {
                     this.b.set(x, y, Z1, Blocks.AIR.defaultBlockState());
                 }
             }
+            this.b.set(0, 4, Z1, Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+        }
+
+        /** Vor der Mauer: Podsol und grobe Erde in Flecken, Farn, trockenes Gras, Glühwürmchen. */
+        private void outside() {
+            BiPredicate<Integer, Integer> frei = (x, z) -> x >= X0 - 1 && x <= X1 + 1 && z >= Z0 - 2 && z <= Z1 + 1 || Math.abs(x) <= 3 && z > 0;
+            Zier.weg(this.b, 2.8, Zier.steinweg(), 0, Z1 + 2, 0, Z1 + 6, 1, Z1 + 11);
+            Zier.flecken(this.b, 14.0, 24.0, 0.42f, 237, frei, Zier.mischung(239, Blocks.PODZOL, Zier.teil(Blocks.COARSE_DIRT, 0.45f)));
+            Zier.kraut(this.b, 14.0, 24.0, 0.3f, 241, frei, Blocks.FERN, Blocks.SHORT_GRASS, Blocks.DEAD_BUSH, Blocks.SHORT_GRASS, Blocks.FIREFLY_BUSH);
         }
 
         /** Der Weg vom Tor bis zum Ritualkreis: Kies, grobe Erde, ein paar alte Pflastersteine. */
@@ -237,8 +245,9 @@ public final class Graveyard {
         // ---------------------------------------------------------------- die Gräber
 
         /**
-         * Ein Grab: der Grabstein bei (x, z) – eine Steinsäule, ein schräger Stein, ein hoher Stein mit Deckplatte oder ein Holzkreuz –,
-         * davor (südlich) der Grabhügel aus Erde; manche mit Kerzen, einem Schädel, Blumen oder einem toten Busch.
+         * Ein Grab: der Grabstein bei (x, z) – eine Steinsäule, ein schräger Stein, eine breite Tafel, ein Obelisk, eine zerbrochene Säule, eine Urne
+         * auf ihrem Sockel oder ein hölzernes Totenbrett mit kleinem Dach (seit 1.0 Beta 18, vorher ein Holzkreuz) –, davor (südlich) der
+         * Grabhügel aus Erde; manche mit Kerzen, einem Schädel, Blumen oder einem toten Busch.
          */
         private void grave(int x, int z, int i) {
             float n = this.b.noise(x, 241, z);
@@ -256,23 +265,39 @@ public final class Graveyard {
                 }
             }
             // der Grabstein
-            if (n < 0.28f) {
+            if (n < 0.14f) {
                 this.b.set(x, 0, z, (m < 0.5f ? Blocks.MOSSY_STONE_BRICK_WALL : Blocks.STONE_BRICK_WALL).defaultBlockState());
-            } else if (n < 0.5f) {
+            } else if (n < 0.28f) {
                 this.b.set(x, 0, z, VillageBuilder.stairs(m < 0.5f ? Blocks.MOSSY_STONE_BRICK_STAIRS : Blocks.STONE_BRICK_STAIRS, Direction.NORTH,
                         Half.BOTTOM));
-            } else if (n < 0.66f) {
+            } else if (n < 0.44f) {
+                // eine breite Tafel mit abgeschrägten Schultern
+                for (int s = -1; s <= 1; s++) {
+                    this.b.set(x + s, 0, z, (m < 0.5f ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState());
+                    this.b.set(x + s, 1, z, s == 0 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState()
+                            : VillageBuilder.stairs(Blocks.STONE_BRICK_STAIRS, s < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+                }
+                this.b.set(x, 2, z, VillageBuilder.slab(Blocks.STONE_BRICK_SLAB, SlabType.BOTTOM));
+            } else if (n < 0.58f) {
+                // ein Obelisk
+                this.b.set(x, 0, z, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+                this.b.set(x, 1, z, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                this.b.set(x, 2, z, Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState());
+            } else if (n < 0.7f) {
+                // eine Säule, oben abgebrochen, das Kapitell liegt daneben
                 this.b.set(x, 0, z, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-                this.b.set(x, 1, z, VillageBuilder.slab(Blocks.STONE_BRICK_SLAB, SlabType.BOTTOM));
+                this.b.set(x, 1, z, Blocks.POLISHED_ANDESITE.defaultBlockState());
+                this.b.set(x, 2, z, VillageBuilder.stairs(Blocks.POLISHED_ANDESITE_STAIRS, m < 0.5f ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+                this.b.set(x + (m < 0.5f ? 1 : -1), 0, z, VillageBuilder.slab(Blocks.POLISHED_ANDESITE_SLAB, SlabType.BOTTOM));
             } else if (n < 0.84f) {
-                this.b.set(x, 0, z, (m < 0.5f ? Blocks.COBBLESTONE_WALL : Blocks.ANDESITE_WALL).defaultBlockState());
+                // eine Urne auf ihrem Sockel
+                this.b.set(x, 0, z, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+                this.b.set(x, 1, z, Blocks.DECORATED_POT.defaultBlockState());
             } else {
-                // ein Holzkreuz: ein Pfosten, quer darüber ein Balken
-                this.b.set(x, 0, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
-                this.b.set(x, 1, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
-                this.b.set(x, 2, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
-                this.b.set(x - 1, 1, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
-                this.b.set(x + 1, 1, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
+                // ein Totenbrett: zwei Bohlen hoch, darüber ein kleines Dach
+                this.b.set(x, 0, z, Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState());
+                this.b.set(x, 1, z, Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState());
+                this.b.set(x, 2, z, VillageBuilder.slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM));
             }
             // was darauf liegt
             BlockState stone = this.b.get(x, 0, z);
@@ -303,29 +328,6 @@ public final class Graveyard {
             }
         }
 
-        /** Ein toter Baum: ein kahler Stamm, oben abgebrochen, zwei dürre Äste (liegende Stämme, darauf Zweige aus Zäunen). */
-        private void deadTree(int tx, int tz, int kind) {
-            BlockState log = Blocks.DARK_OAK_LOG.defaultBlockState();
-            BlockState twig = Blocks.DARK_OAK_FENCE.defaultBlockState();
-            int h = 4 + kind % 2;
-            for (int y = 0; y <= h; y++) {
-                this.b.set(tx, y, tz, log);
-            }
-            this.b.set(tx, h + 1, tz, twig);
-            int sx = kind == 1 ? 1 : -1;
-            // ein Ast zur Seite, an seinem Ende ein Zweig hinauf
-            this.b.set(tx + sx, h - 1, tz, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.b.set(tx + 2 * sx, h - 1, tz, twig);
-            this.b.set(tx + 2 * sx, h, tz, twig);
-            // ein Ast nach vorn oder hinten, tiefer
-            int sz = kind == 2 ? -1 : 1;
-            this.b.set(tx, h - 2, tz + sz, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
-            this.b.set(tx, h - 2, tz + 2 * sz, twig);
-            this.b.set(tx, h - 1, tz + 2 * sz, twig);
-            // ein kurzer Zweig zur anderen Seite
-            this.b.set(tx - sx, h, tz, twig);
-        }
-
         // ---------------------------------------------------------------- der Ritualkreis und die Gruft
 
         /** Der Ritualkreis vor der Gruft: Seelenerde, ein Ring aus schwarzen Ziegeln, sechs grüne Kerzen. */
@@ -338,8 +340,9 @@ public final class Graveyard {
                     if (r > 2.9) {
                         continue;
                     }
+                    // zwei Ringe um die Seelenerde (die Speichen dazwischen sahen von oben wie ein Kreuz aus)
                     BlockState state = r > 2.1 ? Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
-                            : (x == 0 || z == 0) && r > 0.5 ? Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState() : Blocks.SOUL_SOIL.defaultBlockState();
+                            : r > 0.5 && r < 1.5 ? Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState() : Blocks.SOUL_SOIL.defaultBlockState();
                     this.b.set(cx + x, -1, cz + z, state);
                     this.b.set(cx + x, 0, cz + z, Blocks.AIR.defaultBlockState());
                 }
@@ -397,10 +400,65 @@ public final class Graveyard {
             for (int x = -1; x <= 1; x++) {
                 this.b.set(x, -1, z1 + 1, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
             }
-            // das Giebeldach (First von vorn nach hinten), vorn ein Schädel im Giebel
-            this.b.gableAlongZ(x0, x1, z0, z1, 5, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES.defaultBlockState(),
-                    VillageBuilder.slab(Blocks.DEEPSLATE_TILE_SLAB, SlabType.BOTTOM), Blocks.DEEPSLATE_BRICKS.defaultBlockState());
-            this.b.set(0, 6, z1 + 1, Blocks.SKELETON_WALL_SKULL.defaultBlockState().setValue(WallSkullBlock.FACING, Direction.SOUTH));
+            // das Dach: seit 1.0 Beta 18 steil und spitz wie an einer alten Kapelle, der Ortgang aus poliertem Tiefenschiefer; im Giebel eine runde
+            // Rose aus grünem Glas, dahinter Licht, darüber der Schädel
+            Zier.Stoff mauer = Zier.dunkelstein(243);
+            Zier.Dach dach = new Zier.Dach(Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, Blocks.DEEPSLATE_TILES, Blocks.COBBLED_DEEPSLATE_STAIRS,
+                    Blocks.COBBLED_DEEPSLATE_SLAB, Blocks.COBBLED_DEEPSLATE, 0.2f, Blocks.POLISHED_DEEPSLATE_STAIRS, Blocks.POLISHED_DEEPSLATE_SLAB,
+                    Blocks.POLISHED_DEEPSLATE);
+            int first = Zier.steildach(this.b, true, x0, x1, z0, z1, 5, dach, 1, mauer);
+            BlockState gruen = Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.GREEN).defaultBlockState();
+            BlockState hell = Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.LIME).defaultBlockState();
+            for (int x = -2; x <= 2; x++) {
+                for (int y = 6; y <= 10; y++) {
+                    double d = Math.sqrt(x * x + (y - 8) * (y - 8));
+                    if (d < 2.4) {
+                        this.b.set(x, y, z1, d < 0.5 ? hell : gruen);
+                        this.b.set(x, y, z1 - 1, d < 1.6 ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+                    }
+                }
+            }
+            this.b.set(0, 12, z1 + 1, Blocks.SKELETON_WALL_SKULL.defaultBlockState().setValue(WallSkullBlock.FACING, Direction.SOUTH));
+            for (int z : new int[] {z0 - 1, z1 + 1}) {
+                this.b.set(0, first + 1, z, Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState());
+                this.b.set(0, first + 2, z, Blocks.SOUL_LANTERN.defaultBlockState());
+            }
+            // Strebepfeiler, an den Ecken mit Fialen; Sockel und Gesims; schmale Fenster in den Seiten
+            for (int s = -1; s <= 1; s += 2) {
+                Direction aus = s < 0 ? Direction.WEST : Direction.EAST;
+                for (int z = z0; z <= z1; z += 3) {
+                    Zier.strebe(this.b, s * 5, z, aus, 0, 4, mauer, Blocks.DEEPSLATE_BRICK_STAIRS);
+                    if (z == z0 || z == z1) {
+                        for (int y = 4; y <= 6; y++) {
+                            this.b.set(s * 6, y, z, y == 6 ? Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                        }
+                        this.b.set(s * 6, 7, z, Blocks.SOUL_LANTERN.defaultBlockState());
+                    }
+                }
+                for (int z : new int[] {-14, -13, -11, -10}) {
+                    this.b.set(s * 6, 0, z, VillageBuilder.stairs(Blocks.DEEPSLATE_BRICK_STAIRS, aus.getOpposite(), Half.BOTTOM));
+                    this.b.set(s * 6, 4, z, VillageBuilder.stairs(Blocks.DEEPSLATE_BRICK_STAIRS, aus.getOpposite(), Half.TOP));
+                    for (int y = 1; y <= 3; y++) {
+                        this.b.set(s * 5, y, z, Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.GREEN).defaultBlockState());
+                    }
+                }
+                // das Portal: Säulen auf Sockeln, davon ein Vordach
+                this.b.set(s * 2, 0, z1 + 1, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+                this.b.set(s * 2, 1, z1 + 1, Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState());
+                this.b.set(s * 2, 2, z1 + 1, Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState());
+                this.b.set(s * 2, 3, z1 + 1, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                this.b.set(s, 3, z1 + 1, VillageBuilder.stairs(Blocks.POLISHED_DEEPSLATE_STAIRS, s < 0 ? Direction.WEST : Direction.EAST, Half.TOP));
+                this.b.set(s, 4, z1 + 1, VillageBuilder.stairs(Blocks.DEEPSLATE_TILE_STAIRS, s < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+                this.b.set(s * 2, 4, z1 + 1, VillageBuilder.slab(Blocks.DEEPSLATE_TILE_SLAB, SlabType.BOTTOM));
+            }
+            this.b.set(0, 4, z1 + 1, Blocks.DEEPSLATE_TILES.defaultBlockState());
+            this.b.set(0, 5, z1 + 1, VillageBuilder.slab(Blocks.DEEPSLATE_TILE_SLAB, SlabType.BOTTOM));
+            for (int x = -4; x <= 4; x++) {
+                Zier.fuss(this.b, x, -1, z0 - 1, 6, mauer);
+                this.b.set(x, 0, z0 - 1, VillageBuilder.stairs(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM));
+                this.b.set(x, 4, z0 - 1, VillageBuilder.stairs(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.SOUTH, Half.TOP));
+            }
+            Zier.efeu(this.b, -7, 0, -17, 7, 6, -8, 0.16f, 245);
             // innen: der Sarkophag (ein Steinsarg mit Deckel, darauf ein Schädel und Kerzen), Urnen, Kerzen in den Ecken, Knochen,
             // zwei Seelenlaternen, Spinnweben, die Truhe
             for (int x = -1; x <= 1; x++) {

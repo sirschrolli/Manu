@@ -60,7 +60,7 @@ final class StarFountain {
         }
 
         void build() {
-            BlockState ground = this.b.get(0, -1, 0);
+            BlockState ground = Zier.boden(this.b, 24);
             BlockState surface = ground.isAir() ? Kit.s(VoidBlocks.VOID_MOSS.get()) : ground;
             Kit.pad(this.b, PAD, surface, Kit.s(VoidBlocks.VOID_STONE.base().get()), 10);
             this.plaza();
