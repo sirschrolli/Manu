@@ -1074,15 +1074,15 @@ SENDS = {
 # und die Zutaten des Kinos (tiefer Schlag, dunkler Ruf, Anschwellen; None: ohne) an den Übergängen – im Frieden zart, in den
 # dunklen Welten bedrohlich
 MISCHUNG = {
-    "overworld_day": (-19.0, 2.6, 1.0, 0.5, {}, (-21.0, None, -21.0)),
-    "overworld_night": (-20.0, 3.2, 0.5, 0.5, {"piano": -8.0}, (None, None, -24.0)),
-    "nether": (-18.0, 2.4, 0.5, 1.0, {"taiko": -9.5, "trombones": -11.5}, (-12.0, -13.0, -15.5)),
-    "end": (-19.5, 4.2, 0.0, 0.5, {}, (-17.0, None, -19.0)),
-    "shadow_world": (-19.0, 3.6, 0.0, 1.0, {}, (-15.0, -17.5, -17.0)),
-    "void": (-19.5, 4.8, 0.5, 1.0, {"glass": -21.0}, (-15.0, None, -18.0)),
-    "fae_realm": (-19.0, 2.8, 1.0, 0.5, {}, (None, None, -21.0)),
-    "urmeer": (-18.5, 3.6, 0.5, 1.0, {}, (-14.5, None, -15.5)),
-    "abyss": (-18.0, 3.4, 0.0, 1.0, {"taiko": -9.0, "trombones": -12.0}, (-11.5, -12.5, -15.5)),
+    "overworld_day": (-19.0, 2.6, 3.5, 0.5, {}, (-21.0, None, -21.0)),
+    "overworld_night": (-20.0, 3.2, 2.0, 0.5, {"piano": -8.0}, (None, None, -24.0)),
+    "nether": (-18.0, 2.4, 5.5, 1.0, {"taiko": -9.5, "trombones": -11.5}, (-12.0, -13.0, -15.5)),
+    "end": (-19.5, 4.2, 3.5, 0.5, {}, (-17.0, None, -19.0)),
+    "shadow_world": (-19.0, 3.6, 4.5, 1.0, {}, (-15.0, -17.5, -17.0)),
+    "void": (-19.5, 4.8, 3.0, 1.0, {"glass": -21.0}, (-15.0, None, -18.0)),
+    "fae_realm": (-19.0, 2.8, 3.5, 0.5, {}, (None, None, -21.0)),
+    "urmeer": (-18.5, 3.6, 5.0, 1.0, {}, (-14.5, None, -15.5)),
+    "abyss": (-18.0, 3.4, 6.0, 1.0, {"taiko": -9.0, "trombones": -12.0}, (-11.5, -12.5, -15.5)),
 }
 
 

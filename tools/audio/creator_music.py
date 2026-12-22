@@ -301,7 +301,7 @@ def render(sc: Score, sf2: Path, name: str, target_lufs: float, rt60: float) -> 
     if name == "creation":
         kino = filmorchester.Kino(schnitte=[64.0], tief=-19.0, schwellen=-21.0)
         mix = filmorchester.filmmusik(sc, sf2, LEVELS, SENDS, kino, [], 2.5, rt60, 1.25)
-        master = filmorchester.kino_master(mix, target_lufs, 0.4, 2.4, tiefen=0.5, hoehen=0.5, druck=0.3)
+        master = filmorchester.kino_master(mix, target_lufs, 0.4, 2.4, tiefen=0.5, hoehen=5.0, druck=0.3)
     else:
         stufe = ("creation_battle", "creation_true", "creation_almighty").index(name)
         # 4 Takte Einleitung, dann Teile zu 16, 16, 16 und 8 Takten; alle 8 Takte ein Einschnitt
@@ -310,7 +310,7 @@ def render(sc: Score, sf2: Path, name: str, target_lufs: float, rt60: float) -> 
         kino = filmorchester.Kino(schnitte=[0.0, *schnitte] if stufe else schnitte, dazwischen=dazwischen, tief=-10.5 + 0.4 * stufe,
                                   rufe=-9.5 + 0.5 * stufe, schwellen=-13.0, puls=(16.0, 240.0), pulspegel=-16.0 + stufe)
         mix = filmorchester.filmmusik(sc, sf2, FILM, SENDS, kino, sc.raster, 2.5, rt60, 1.15)
-        master = filmorchester.kino_master(mix, target_lufs, 0.02 if stufe else 0.3, 2.4, tiefen=1.0, hoehen=1.0)
+        master = filmorchester.kino_master(mix, target_lufs, 0.02 if stufe else 0.3, 2.4, tiefen=1.0, hoehen=3.5)
     OUT.mkdir(parents=True, exist_ok=True)
     dsp.write_ogg(master, SR, OUT / f"{name}.ogg", quality=5)
     print(f"  {name}: {len(master) / SR:.1f} s")

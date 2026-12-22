@@ -594,6 +594,8 @@ def kino_master(mix: np.ndarray, lufs_ziel: float, fade_in: float, fade_out: flo
     m = m + druck * dicht
     m = dsp.fade(m, SR, fade_in=fade_in, fade_out=fade_out)
     m = m * dsp.undb(lufs_ziel + 1.0 - dsp.lufs(m, SR))
+    # ein Anschwellen oder ein großer Schlag darf herausragen, aber nicht erschrecken
+    m = dsp.pegelfahrt(m, SR, lufs_ziel + 5.0)
     grenze = 0.72
     ueber = np.abs(m) > grenze
     m[ueber] = np.sign(m[ueber]) * (grenze + (1 - grenze) * np.tanh((np.abs(m[ueber]) - grenze) / (1 - grenze)))

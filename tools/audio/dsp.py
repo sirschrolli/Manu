@@ -186,6 +186,23 @@ def normalize(x: np.ndarray, sr: int, target_lufs: float, ceiling_db: float = -1
     return y
 
 
+def pegelfahrt(x: np.ndarray, sr: int, hoechstens: float) -> np.ndarray:
+    """Eine ruhige Hand am Regler: Wo es für einen Augenblick lauter als ``hoechstens`` (LUFS, 0,4 s) würde, geht der Pegel sanft zurück –
+    schon kurz davor und langsam wieder hinauf. Ein Klangbild ohne Pumpen, anders als ein Begrenzer."""
+    zeiten, laut = momentary_loudness(x, sr)
+    weg = np.minimum(0.0, hoechstens - laut)
+    schritt = float(zeiten[1] - zeiten[0]) if len(zeiten) > 1 else 0.1
+    ab, auf = math.exp(-schritt / 0.12), math.exp(-schritt / 0.6)
+    for richtung in (1, -1):
+        g, stand = weg[::richtung].copy(), 0.0
+        for i, ziel in enumerate(g):
+            stand = ab * stand + (1 - ab) * ziel if ziel < stand else auf * stand + (1 - auf) * ziel
+            g[i] = stand
+        weg = g[::richtung]
+    kurve = 10 ** (np.interp(np.arange(len(x)) / sr, zeiten, weg) / 20)
+    return (as_2d(x) * kurve[:, None]).astype(np.float32) if x.ndim == 2 else (x * kurve).astype(np.float32)
+
+
 # ---------------------------------------------------------------------------
 # Hall (Faltung mit synthetischer Impulsantwort)
 # ---------------------------------------------------------------------------

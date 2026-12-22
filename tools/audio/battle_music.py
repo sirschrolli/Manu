@@ -705,7 +705,9 @@ def render(st: Stueck, sf2: Path, out_dir: Path, quality: float = 4.0, wav: Path
                                   puls=None if puls is None else (next(b for b, _ in st.abschnitte if b > 0), ende),
                                   pulspegel=(puls or -15.0) + lauter)
         mix = filmorchester.filmmusik(st.sc, sf2, FILM, SENDS, kino, st.grid, 2.5, 2.2, 1.05)
-        master = filmorchester.kino_master(mix, -15.5 if stufe == 1 else -15.0, 0.02, 1.5, tiefen=1.0, hoehen=1.5)
+        # Blech, Trommeln und Chor klingen dunkel; damit es funkelt und nicht nur grollt, dürfen die Höhen vor
+        hoehen = {"beast": 6.0, "dark": 6.5, "dragon": 4.5}.get(thema, 3.5)
+        master = filmorchester.kino_master(mix, -15.5 if stufe == 1 else -15.0, 0.02, 1.5, tiefen=1.0, hoehen=hoehen)
     out_dir.mkdir(parents=True, exist_ok=True)
     dsp.write_ogg(master, SR, out_dir / f"{st.key}.ogg", quality=quality)
     if wav is not None:
