@@ -1,0 +1,101 @@
+name: Lied fürs Intro (vorübergehend)
+# Lässt das Lied der Mod von ACE-Step 1.5 (MIT-Lizenz) singen – Text und Vorgaben stehen in lied/ – und misst jede Fassung.
+# Ergebnis je Fassung: Hörprobe und Messwerte (Artefakt probe-ID), das ganze Lied mit seinen Spuren (Artefakt voll-ID).
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'lied/auftrag.json' ]
+permissions:
+  contents: read
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.lesen.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lesen
+        run: echo "jobs=$(python3 -c 'import json;print(json.dumps([{"id":j["id"],"dit":j["dit"]} for j in json.load(open("lied/auftrag.json"))["jobs"]]))')" >> "$GITHUB_OUTPUT"
+  singen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1; lscpu | grep -E "Model name|^CPU\(s\)"; free -g | head -2
+      - name: acestep.cpp bauen
+        run: |
+          set -eo pipefail
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenblas-dev ffmpeg pkg-config > /dev/null
+          git clone -q --depth 1 --recurse-submodules --shallow-submodules https://github.com/ServeurpersoCom/acestep.cpp.git /tmp/ace
+          cd /tmp/ace; git log --oneline -1; cat buildcpu.sh
+          (bash ./buildcpu.sh > /tmp/bau.log 2>&1) || (tail -40 /tmp/bau.log; exit 1)
+          find build -maxdepth 2 -type f -perm -u+x | head -20
+          (./build/ace-lm --help 2>&1 || true) | head -60
+          (./build/ace-synth --help 2>&1 || true) | head -60
+          sed -n '/AceRequest/,/## /p' docs/ARCHITECTURE.md | head -200
+      - name: Netze laden
+        run: |
+          set -eo pipefail
+          pip install -q huggingface_hub hf_xet
+          python - <<'EOF'
+          from huggingface_hub import hf_hub_download
+          dit = "${{ matrix.job.dit }}"
+          for name in ("acestep-5Hz-lm-4B-Q8_0.gguf", f"acestep-v15-{dit}-Q8_0.gguf", "Qwen3-Embedding-0.6B-Q8_0.gguf", "vae-BF16.gguf"):
+              print(hf_hub_download("Serveurperso/ACE-Step-1.5-GGUF", name, local_dir="/tmp/ace/models"))
+          EOF
+          ls -la /tmp/ace/models; df -h / | tail -1
+      - name: Komponieren und singen
+        run: |
+          set -eo pipefail
+          mkdir -p /tmp/lied; python lied/anfrage.py ${{ matrix.job.id }} /tmp/lied/lied.json
+          cd /tmp/ace
+          M=models
+          date; (time ./build/ace-lm --models $M --request /tmp/lied/lied.json) 2>&1 | tail -40 \
+            || (time ./build/ace-lm --lm $M/acestep-5Hz-lm-4B-Q8_0.gguf --request /tmp/lied/lied.json) 2>&1 | tail -40
+          ls -la /tmp/lied
+          test -f /tmp/lied/lied0.json
+          rm -f $M/acestep-5Hz-lm-4B-Q8_0.gguf
+          date; (time ./build/ace-synth --models $M --request /tmp/lied/lied0.json) 2>&1 | tail -60 \
+            || (time ./build/ace-synth --embedding $M/Qwen3-Embedding-0.6B-Q8_0.gguf --dit $M/acestep-v15-${{ matrix.job.dit }}-Q8_0.gguf --vae $M/vae-BF16.gguf --wav --request /tmp/lied/lied0.json) 2>&1 | tail -60
+          date; ls -la /tmp/lied; rm -rf models
+      - name: Messen
+        run: |
+          set -eo pipefail
+          F=$(ls /tmp/lied/*.wav /tmp/lied/*.mp3 2>/dev/null | head -1); echo "$F"
+          ffmpeg -y -loglevel error -i "$F" -ar 48000 -ac 2 -c:a pcm_s16le /tmp/lied_mix.wav
+          python -m venv /tmp/mess
+          /tmp/mess/bin/pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
+          /tmp/mess/bin/pip install -q faster-whisper demucs librosa soundfile pyloudnorm audiobox_aesthetics torchcodec 2>&1 | tail -2 || true
+          /tmp/mess/bin/pip install -q faster-whisper demucs librosa soundfile pyloudnorm 2>&1 | tail -2
+          /tmp/mess/bin/python lied/bewerten.py ${{ matrix.job.id }} /tmp/lied_mix.wav out
+          cp /tmp/lied/lied0.json out/anfrage_${{ matrix.job.id }}.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: probe-${{ matrix.job.id }}
+          path: |
+            out/*.json
+            out/*.mp3
+          retention-days: 10
+      - uses: actions/upload-artifact@v7
+        with:
+          name: voll-${{ matrix.job.id }}
+          path: out/voll
+          retention-days: 10

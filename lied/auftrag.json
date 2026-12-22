@@ -1,0 +1,23 @@
+{
+  "bpm": 72,
+  "keyscale": "D minor",
+  "timesignature": "4",
+  "duration": 200,
+  "stimmen": {
+    "saengerin": "Epic cinematic medieval fantasy ballad. It begins intimate: a solo female singer with a clear, warm, storytelling folk voice over celtic harp and soft low strings. It builds step by step with cello, wooden flute, French horns and a large mixed choir. The chorus is grand and heroic: full symphonic orchestra, war drums, soaring strings, brass fanfares and a powerful choir carrying a memorable anthem melody. A dark, mysterious middle part with low male choir, then a triumphant final chorus and a quiet harp ending. Film soundtrack production, wide hall reverb, rich dynamics, noble, wintry, mythical, emotional.",
+    "barde": "Epic cinematic medieval fantasy ballad. It begins intimate: a solo male bard with a deep, warm, weathered baritone voice over lute, harp and soft low strings. It builds step by step with cello, French horns, hurdy-gurdy and a large mixed choir. The chorus is grand and heroic: full symphonic orchestra, war drums, soaring strings, brass fanfares and a powerful choir carrying a memorable anthem melody. A dark, mysterious middle part with low male choir, then a triumphant final chorus and a quiet harp ending. Film soundtrack production, wide hall reverb, rich dynamics, noble, wintry, mythical, emotional.",
+    "chor": "Majestic orchestral choral anthem for a dragon saga. A pure, ethereal solo soprano opens almost alone in a great stone hall, answered by a low male choir. Then the full mixed choir and symphonic orchestra rise with French horns, trombones, timpani, taiko and shimmering strings. Heroic, sacred and cold like a winter night over mountains, with a simple singable melody that everyone remembers. Film score production, huge natural reverb, rich dynamics, goosebumps."
+  },
+  "jobs": [
+    { "id": "de01", "sprache": "de", "stimme": "saengerin", "dit": "xl-turbo", "seed": 1101 },
+    { "id": "de02", "sprache": "de", "stimme": "saengerin", "dit": "xl-turbo", "seed": 1102 },
+    { "id": "de03", "sprache": "de", "stimme": "saengerin", "dit": "xl-turbo", "seed": 1103 },
+    { "id": "de04", "sprache": "de", "stimme": "barde", "dit": "xl-turbo", "seed": 1201 },
+    { "id": "de05", "sprache": "de", "stimme": "barde", "dit": "xl-turbo", "seed": 1202 },
+    { "id": "de06", "sprache": "de", "stimme": "chor", "dit": "xl-turbo", "seed": 1301 },
+    { "id": "de07", "sprache": "de", "stimme": "chor", "dit": "xl-turbo", "seed": 1302 },
+    { "id": "de08", "sprache": "de", "stimme": "saengerin", "dit": "xl-sft", "seed": 1104 },
+    { "id": "en01", "sprache": "en", "stimme": "saengerin", "dit": "xl-turbo", "seed": 2101 },
+    { "id": "en02", "sprache": "en", "stimme": "chor", "dit": "xl-turbo", "seed": 2301 }
+  ]
+}

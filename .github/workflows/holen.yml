@@ -4,6 +4,7 @@ name: Aufnahmen holen (vorübergehend)
 on:
   push:
     branches: [ 'ci/dev-tools' ]
+    paths: [ 'ci/holen.txt' ]
 permissions:
   contents: write
   actions: read
