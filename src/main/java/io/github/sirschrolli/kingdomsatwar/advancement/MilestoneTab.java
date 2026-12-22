@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.advancement;
 
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.icon;
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.once;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.reach;
 
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Goal;
@@ -169,21 +170,18 @@ final class MilestoneTab {
 
     private static void life(Tab tab) {
         Group life = tab.group("life", icon("clock"), "A Long Life", "Ein langes Leben", "Leave traces that last", "Hinterlass Spuren, die bleiben");
-        reach(life, "hours", "clock", Meters.HOURS, "Spend %s hours in this world", "Verbring %s Stunden in dieser Welt", 1, "Just One More Minute",
-                "Nur noch fünf Minuten", 10, "At Home Here", "Hier zu Hause", 50, "Local", "Alteingesessen", 100, "A Hundred Hours", "Hundert Stunden", 250,
-                "Part of the Landscape", "Gehört zur Landschaft");
+        once(life, "hours_1", "clock", Meters.HOURS, "Just Five More Minutes", "Nur noch fünf Minuten", "Spend an hour in this world",
+                "Verbring eine Stunde in dieser Welt");
+        reach(life, "hours", "clock", Meters.HOURS, "Spend %s hours in this world", "Verbring %s Stunden in dieser Welt", 10, "At Home Here", "Hier zu Hause", 50,
+                "Local", "Alteingesessen", 100, "A Hundred Hours", "Hundert Stunden", 250, "Part of the Landscape", "Gehört zur Landschaft");
         reach(life, "alive", "golden_apple", Meters.DAYS_ALIVE, "Survive %s days in a row", "Überlebe %s Tage am Stück", 10, "Careful", "Umsichtig", 50, "Survivor",
                 "Überlebenskünstler", 100, "Death Can Wait", "Der Tod kann warten");
-        reach(life, "nights", "red_bed", Meters.NIGHTS, "Sleep in a bed %s times", "Schlaf %s Mal in einem Bett", 1, "Sweet Dreams, Hero", "Träum süß, Held", 25,
-                "Eight Hours, Please", "Acht Stunden, bitte", 100, "Hibernation", "Winterschlaf");
-        reach(life, "deaths", "bone", Meters.DEATHS, "Die %s times", "Stirb %s Mal", 1, "That Went Wrong", "Das ging schief", 10, "Once More from the Top",
-                "Noch mal von vorn", 50, "Too Stubborn to Stay Down", "Zu stur zum Liegenbleiben");
-        reach(life, "damage", "iron_sword", Meters.DAMAGE, "Deal %s damage in total", "Richte insgesamt %s Schaden an", 1_000, "Warmed Up", "Aufgewärmt", 25_000,
-                "Force of Nature", "Naturgewalt", 250_000, "Walking Catastrophe", "Wandelnde Katastrophe");
-        reach(life, "hurt", "red_dye", Meters.HURT, "Take %s damage in total", "Steck insgesamt %s Schaden ein", 1_000, "Tough as Leather", "Zäh wie Leder", 10_000,
-                "Made of Iron", "Aus Eisen gemacht");
-        reach(life, "blocked", "shield", Meters.BLOCKED, "Block %s damage with a shield", "Fang mit dem Schild %s Schaden ab", 100, "Behind the Shield",
-                "Hinter dem Schild", 2_500, "Human Wall", "Lebende Mauer");
+        once(life, "nights_1", "red_bed", Meters.NIGHTS, "Sweet Dreams, Hero", "Träum süß, Held", "Sleep in a bed", "Schlaf in einem Bett");
+        reach(life, "nights", "red_bed", Meters.NIGHTS, "Sleep in a bed %s times", "Schlaf %s Mal in einem Bett", 25, "Eight Hours, Please", "Acht Stunden, bitte",
+                100, "Hibernation", "Winterschlaf");
+        once(life, "deaths_1", "bone", Meters.DEATHS, "That Went Wrong", "Das ging schief", "Die for the first time", "Stirb zum ersten Mal");
+        reach(life, "deaths", "bone", Meters.DEATHS, "Die %s times", "Stirb %s Mal", 10, "Once More from the Top", "Noch mal von vorn", 50,
+                "Too Stubborn to Stay Down", "Zu stur zum Liegenbleiben");
         reach(life, "chests", "chest", Meter.stat(Stats.OPEN_CHEST), "Open %s chests", "Öffne %s Truhen", 100, "What's Inside?", "Was ist wohl drin?", 1_000,
                 "Where Did I Put It?", "Wo hab ich das nur hin?");
         reach(life, "bred", "wheat", Meter.stat(Stats.ANIMALS_BRED), "Raise %s young animals", "Zieh %s Jungtiere auf", 10, "Full Barn", "Voller Stall", 100,
@@ -219,7 +217,7 @@ final class MilestoneTab {
                 "Benutze ein Leuchtfeuer");
         first(work, "use_lectern", "lectern", Stats.INTERACT_WITH_LECTERN, "Story Time", "Vorlesestunde", "Use a lectern", "Benutze ein Lesepult");
         first(work, "use_shulker_box", "shulker_box", Stats.OPEN_SHULKER_BOX, "Bigger on the Inside", "Innen größer als außen", "Open a shulker box",
-                "Öffne eine Shulkerkiste");
+                "Öffne eine Shulker-Kiste");
         first(work, "use_ender_chest", "ender_chest", Stats.OPEN_ENDERCHEST, "One Chest, Many Places", "Eine Truhe, viele Orte", "Open an ender chest",
                 "Öffne eine Endertruhe");
     }
@@ -235,7 +233,8 @@ final class MilestoneTab {
         first(fun, "target", "target", Stats.TARGET_HIT, "On Target", "Volltreffer", "Hit a target block", "Triff einen Zielblock");
         first(fun, "banner", "white_banner", Stats.CLEAN_BANNER, "Fresh Colours", "Frisch gewaschen", "Wash a banner in a cauldron",
                 "Wasch ein Banner in einem Kessel");
-        first(fun, "trapped_chest", "trapped_chest", Stats.TRIGGER_TRAPPED_CHEST, "It's a Trap", "Reingefallen", "Open a trapped chest", "Öffne eine Redstonetruhe");
+        first(fun, "trapped_chest", "trapped_chest", Stats.TRIGGER_TRAPPED_CHEST, "It's a Trap", "Reingefallen", "Open a trapped chest",
+                "Öffne eine Redstone-Truhe");
         first(fun, "straw_bed", "hay_block", Stats.SLEEP_IN_STRAW_BED, "Bed of Straw", "Auf Stroh gebettet", "Sleep in a straw bed",
                 "Schlaf in einem Strohbett");
         reach(fun, "bells", "bell", Meter.stat(Stats.BELL_RING), "Ring bells %s times", "Läute %s Mal eine Glocke", 100, "The Neighbours Love You",
@@ -259,7 +258,8 @@ final class MilestoneTab {
                 "Sammle mehr Fortschritte als jeder andere");
         reach(all, "advancements", "nether_star", Meters.ADVANCEMENTS, "Earn %s advancements of the kingdoms", "Verdiene %s Fortschritte der Königreiche", 25,
                 "Getting Started", "Es geht los", 100, "Collector", "Sammler", 250, "Ambitious", "Ehrgeizig", 500, "Halfway to Madness", "Halb verrückt", 750,
-                "Unstoppable", "Nicht aufzuhalten", 1_000, "The Thousand", "Die Tausend", 1_250, "Almost Everything", "Fast alles");
+                "Unstoppable", "Nicht aufzuhalten", 1_000, "The Thousand", "Die Tausend", 1_500, "Beyond All Reason", "Jenseits aller Vernunft", 2_000,
+                "Almost Everything", "Fast alles");
         reach(all, "branches_done", "oak_sapling", Meters.BRANCHES, "Complete %s branches of the talent tree", "Vollende %s Äste des Talentbaums", 3, "Many Talents",
                 "Viele Talente", 10, "Good at Everything", "Kann einfach alles");
     }

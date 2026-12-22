@@ -43,8 +43,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
@@ -59,7 +61,6 @@ import net.neoforged.neoforge.event.StatAwardEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -77,8 +78,10 @@ public final class Collector {
     public static final int EVERY = 40;
     public static final int GAUGE_EVERY = 120;
     /** So nah muss man einem Wesen sein (dazu kommt, wie groß es ist) – und es ansehen. */
-    public static final double SIGHT = 20.0;
+    public static final double SIGHT = 16.0;
     private static final double SIGHT_ANGLE = 0.35;
+    /** So weit reicht der Suchkasten: Sichtweite und das größte Wesen; die eigenen Soldaten stehen oft etwas weiter weg. */
+    private static final double SEARCH = 40.0;
     /** So oft prüft er je Blick höchstens, ob eine Wand dazwischen steht. */
     private static final int MAX_LOOKS = 8;
     /** Zwischen zwei Meldungen im Chat aller Spieler liegt mindestens so viel Zeit (Ticks). */
@@ -267,8 +270,8 @@ public final class Collector {
         Index index = Catalogue.index();
         Vec3 eye = player.getEyePosition();
         Vec3 view = player.getViewVector(1.0f);
-        int looks = 0;
-        for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(40.0, 32.0, 40.0), Entity::isAlive)) {
+        List<Entity> ahead = new ArrayList<>();
+        for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(SEARCH, 32.0, SEARCH), Entity::isAlive)) {
             if (entity instanceof OwnableEntity ownable && owned(ownable, player)) {
                 Entry tame = index.tames.get(entity.getType());
                 if (tame != null) {
@@ -286,21 +289,21 @@ public final class Collector {
                 continue;
             }
             double reach = SIGHT + 2.0 * entity.getBbWidth();
-            if (entity.distanceToSqr(player) > reach * reach) {
-                continue;
+            if (entity == player.getVehicle()) {
+                give(player, state, entry);
+            } else if (entity.distanceToSqr(player) <= reach * reach
+                    && entity.getBoundingBox().getCenter().subtract(eye).normalize().dot(view) >= SIGHT_ANGLE) {
+                ahead.add(entity);
             }
-            if (entity != player.getVehicle()) {
-                if (entity.getBoundingBox().getCenter().subtract(eye).normalize().dot(view) < SIGHT_ANGLE) {
-                    continue;
-                }
-                if (looks++ >= MAX_LOOKS) {
-                    break;
-                }
-                if (!player.hasLineOfSight(entity)) {
-                    continue;
-                }
+        }
+        // die Sichtlinie kostet am meisten: höchstens acht je Blick, bei mehr Wesen jedes Mal andere (sonst käme eines hinter der Wand nie dran)
+        int first = ahead.size() > MAX_LOOKS ? player.getRandom().nextInt(ahead.size()) : 0;
+        for (int i = 0; i < Math.min(MAX_LOOKS, ahead.size()); i++) {
+            Entity entity = ahead.get((first + i) % ahead.size());
+            Entry entry = index.seen.get(entity.getType());
+            if (entry != null && !state.done.contains(entry) && player.hasLineOfSight(entity)) {
+                give(player, state, entry);
             }
-            give(player, state, entry);
         }
         if (player.getVehicle() != null) {
             Entry ride = index.rides.get(player.getVehicle().getType());
@@ -457,16 +460,8 @@ public final class Collector {
         } else if (type == Stats.ENTITY_KILLED_BY && stat.getValue() instanceof EntityType<?> foe) {
             known(player, state, foe);
         } else if (type == Stats.ITEM_USED && stat.getValue() instanceof Item item) {
-            used(player, state, item, player.getStats().getValue(stat) + event.getValue());
-        } else if (type == Stats.ITEM_CRAFTED && stat.getValue() instanceof Item item) {
-            List<Entry> entries = index.crafts.get(item);
-            if (entries != null) {
-                for (Entry entry : entries) {
-                    if (entry.goal() instanceof Goal.Crafts crafts && !state.done.contains(entry)
-                            && Meter.sum(player, Stats.ITEM_CRAFTED, crafts.items()) + event.getValue() >= crafts.count()) {
-                        give(player, state, entry);
-                    }
-                }
+            if (eatenOnly(item)) {
+                used(player, state, item, player.getStats().getValue(stat) + event.getValue());
             }
         } else if (type == Stats.BLOCK_MINED && stat.getValue() instanceof Block block) {
             List<Entry> entries = index.mines.get(block);
@@ -478,9 +473,14 @@ public final class Collector {
                     }
                 }
             }
-        } else if (type == Stats.ITEM_PICKED_UP && stat.getValue() instanceof Item item) {
-            all(player, state, index.holds.get(item));
+        } else if ((type == Stats.ITEM_PICKED_UP || type == Stats.ITEM_CRAFTED) && stat.getValue() instanceof Item item) {
+            all(player, state, index.holds.get(item));   // auch, was er gleich wieder weglegt
         }
+    }
+
+    /** Beeren und Knollen kann man auch pflanzen; die Statistik „benutzt“ sagt dann nicht, ob er sie gegessen hat. */
+    private static boolean eatenOnly(Item item) {
+        return !(item instanceof BlockItem);
     }
 
     private static void known(ServerPlayer player, State state, EntityType<?> type) {
@@ -535,14 +535,30 @@ public final class Collector {
             heal(player, state);
             history(player, state);
             for (ItemStack stack : player.getEnderChestInventory()) {
-                hold(player, state, stack);
+                unpack(player, state, stack);
             }
+            for (ItemStack stack : player.getInventory()) {
+                unpack(player, state, stack);
+            }
+            for (ItemStack stack : player.getData(ModAttachments.ACCESSORIES).stacks()) {
+                unpack(player, state, stack);   // auch der Rucksack auf dem Rücken
+            }
+            witnesses(player);
             pockets(player);
             gauge(player);
         } finally {
             state.quiet = false;
         }
         return state.caughtUp;
+    }
+
+    /** Ein Gegenstand – und, wenn es ein Rucksack oder eine Kiste ist, was darin steckt. */
+    private static void unpack(ServerPlayer player, State state, ItemStack stack) {
+        hold(player, state, stack);
+        ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
+        if (contents != null) {
+            contents.nonEmptyItemCopyStream().forEach(inside -> hold(player, state, inside));
+        }
     }
 
     /** Köpfe und Reiter, denen ein Schritt fehlt, der längst getan ist (etwa nach einem Befehl). */
@@ -575,9 +591,10 @@ public final class Collector {
             }
             boolean reached = switch (entry.goal()) {
                 case Goal.Kills kills -> Meter.sum(player, Stats.ENTITY_KILLED, kills.types()) >= kills.count();
-                case Goal.Uses uses -> player.getStats().getValue(Stats.ITEM_USED, uses.item()) >= uses.count();
-                case Goal.Crafts crafts -> Meter.sum(player, Stats.ITEM_CRAFTED, crafts.items()) >= crafts.count();
+                case Goal.Uses uses -> eatenOnly(uses.item()) && player.getStats().getValue(Stats.ITEM_USED, uses.item()) >= uses.count();
                 case Goal.Mines mines -> Meter.sum(player, Stats.BLOCK_MINED, mines.blocks()) >= mines.count();
+                case Goal.Holds holds -> Meter.sum(player, Stats.ITEM_CRAFTED, holds.items()) + Meter.sum(player, Stats.ITEM_PICKED_UP, holds.items())
+                        + Meter.sum(player, Stats.ITEM_USED, holds.items()) > 0;
                 default -> false;
             };
             if (reached) {
@@ -592,6 +609,36 @@ public final class Collector {
         }
     }
 
+    /** Gezähmtes und Geschlüpftes steht in keiner Statistik – dafür bürgen die Fortschritte, die es schon vorher gab. */
+    private static void witnesses(ServerPlayer player) {
+        for (String creature : List.of("griffin", "raven", "owl", "fox", "mammoth", "giant_turtle", "truffle_pig", "bloodhound", "carrier_pigeon")) {
+            for (String ignored : achieved(player, "adventure/" + creature)) {
+                give(player, "bestiary/tame_" + creature);
+            }
+        }
+        for (String pack : List.of("adventure/companion", "adventure/companions_all", "adventure/wild_companions")) {
+            for (String creature : achieved(player, pack)) {
+                give(player, "bestiary/tame_" + creature);
+            }
+        }
+        for (String ignored : achieved(player, "adventure/mimic_tame")) {
+            give(player, "bestiary/tame_mimic");
+        }
+        for (String element : achieved(player, "dragons/keeper")) {
+            give(player, "bestiary/seen_" + element + "_dragon");
+        }
+    }
+
+    /** Die Bedingungen eines Fortschritts, die der Spieler schon erfüllt hat. */
+    private static List<String> achieved(ServerPlayer player, String id) {
+        AdvancementHolder holder = player.level().getServer().getAdvancements().get(KingdomsAtWar.id(id));
+        List<String> criteria = new ArrayList<>();
+        if (holder != null) {
+            player.getAdvancements().getOrStartProgress(holder).getCompletedCriteria().forEach(criteria::add);
+        }
+        return criteria;
+    }
+
     @SubscribeEvent
     static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         STATES.remove(event.getEntity().getUUID());
@@ -604,12 +651,5 @@ public final class Collector {
         if (event.getPlayer() == null) {
             STATES.clear();
         }
-    }
-
-    @SubscribeEvent
-    static void onServerStopped(ServerStoppedEvent event) {
-        STATES.clear();
-        Feats.forget();
-        Meters.forget();
     }
 }

@@ -1,8 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.advancement;
 
-import static io.github.sirschrolli.kingdomsatwar.advancement.Make.crafts;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.icon;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.items;
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.once;
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.owns;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.reach;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.trophy;
 
@@ -76,7 +77,8 @@ final class AnglerTab {
         Supplier<Component> name = () -> Component.translatable(chapter.key());
         String id = chapter.name().toLowerCase(java.util.Locale.ROOT);
         group.add("chapter_" + id + "_" + few, icon(icon), AdvancementType.TASK, Words.pattern("fish.chapter1.title", name),
-                Words.pattern("fish.chapter.description", few, name), new Goal.Reach(Meters.fish(chapter), few));
+                few == 1 ? Words.pattern("fish.chapter.first", name) : Words.pattern("fish.chapter.description", few, name),
+                new Goal.Reach(Meters.fish(chapter), few));
         group.add("chapter_" + id + "_" + many, icon(icon), AdvancementType.GOAL, Words.pattern("fish.chapter2.title", name),
                 Words.pattern("fish.chapter.description", many, name), new Goal.Reach(Meters.fish(chapter), many));
     }
@@ -104,15 +106,19 @@ final class AnglerTab {
                 "A Thousand Scales", "Tausend Schuppen");
         reach(fish, "total", "cod", Meters.FISH_TOTAL, "Catch %s fish", "Fang %s Fische", 25, "Something's Biting", "Es beißt was an", 100, "Full Net",
                 "Volles Netz", 500, "Feeds the Village", "Ernährt das ganze Dorf", 2_500, "The Sea Is Almost Empty", "Das Meer ist fast leer");
-        reach(fish, "treasures", "chest", Meters.FISH_TREASURES, "Haul %s treasure chests from the water", "Hol %s Schatzkisten aus dem Wasser", 1,
-                "What's This?", "Was ist das denn?", 25, "Treasure on the Hook", "Schatz am Haken", 100, "Richer Than a Pirate", "Reicher als ein Pirat");
+        once(fish, "treasures_1", "chest", Meters.FISH_TREASURES, "What's This?", "Was ist das denn?", "Haul a treasure chest from the water",
+                "Hol eine Schatzkiste aus dem Wasser");
+        reach(fish, "treasures", "chest", Meters.FISH_TREASURES, "Haul %s treasure chests from the water", "Hol %s Schatzkisten aus dem Wasser", 25,
+                "Treasure on the Hook", "Schatz am Haken", 100, "Richer Than a Pirate", "Reicher als ein Pirat");
         reach(fish, "size", "spyglass", Meters.FISH_BEST, "Catch a fish of at least %s cm", "Fang einen Fisch von mindestens %s cm", 100, "This Big!",
                 "So groß war der!", 250, "Bigger Than Me", "Größer als ich", 500, "Monster from the Deep", "Ungeheuer aus der Tiefe");
         rarity(fish, Rarity.RARE, "prismarine_crystals", 1, 40);
         rarity(fish, Rarity.EPIC, "amethyst_shard", 1, 25);
         rarity(fish, Rarity.LEGENDARY, "nether_star", 3, 10);
+        once(fish, "perfect_1", "heart_of_the_sea", Meter.tally("fishing/perfect"), "Flawless", "Makellos", "Land a fish without a single slip",
+                "Lande einen Fisch ohne einen einzigen Patzer");
         reach(fish, "perfect", "heart_of_the_sea", Meter.tally("fishing/perfect"), "Land %s fish without a single slip", "Lande %s Fische ohne einen einzigen Patzer",
-                1, "Flawless", "Makellos", 25, "Iron Wrist", "Ruhiges Handgelenk", 100, "One with the Line", "Eins mit der Schnur");
+                25, "Iron Wrist", "Ruhiges Handgelenk", 100, "One with the Line", "Eins mit der Schnur");
         reach(fish, "contests", "gold_angler_trophy", Meter.tally("adventure/fishing_contest"), "Win %s fishing contests", "Gewinne %s Angelwettbewerbe", 3,
                 "Local Champion", "Lokalmatador", 10, "Undefeated at the Pond", "Ungeschlagen am Teich");
     }
@@ -121,7 +127,8 @@ final class AnglerTab {
         Supplier<Component> name = () -> Component.translatable(rarity.key());
         String id = rarity.name().toLowerCase(java.util.Locale.ROOT);
         group.add("rarity_" + id + "_" + few, icon(icon), AdvancementType.TASK, Words.pattern("fish.rarity1.title", name),
-                Words.pattern("fish.rarity.description", few, name), new Goal.Reach(Meters.fish(rarity), few));
+                few == 1 ? Words.pattern("fish.rarity.first", name) : Words.pattern("fish.rarity.description", few, name),
+                new Goal.Reach(Meters.fish(rarity), few));
         group.add("rarity_" + id + "_" + many, icon(icon), rarity == Rarity.LEGENDARY ? AdvancementType.CHALLENGE : AdvancementType.GOAL,
                 Words.pattern("fish.rarity2.title", name), Words.pattern("fish.rarity.description", many, name), new Goal.Reach(Meters.fish(rarity), many));
     }
@@ -129,7 +136,7 @@ final class AnglerTab {
     private static void tackle(Tab tab) {
         Group rods = tab.group("tackle", icon("dragon_fishing_rod"), "Good Tackle", "Gutes Angelzeug", "Own every rod and everything an angler needs",
                 "Besitze jede Angel und alles, was ein Angler braucht");
-        crafts(rods, "fishing_rod iron_fishing_rod gold_fishing_rod dragon_fishing_rod shadow_fishing_rod glut_fishing_rod star_fishing_rod bait_worm bait_glow "
+        owns(rods, "gear", "fishing_rod iron_fishing_rod gold_fishing_rod dragon_fishing_rod shadow_fishing_rod glut_fishing_rod star_fishing_rod bait_worm bait_glow "
                 + "fish_bag");
         trophy(rods, "kraken_fishing_rod", "kraken");
         rods.task("bronze_trophy", icon("bronze_angler_trophy"), new Goal.Holds(items("bronze_angler_trophy")), "On the Podium", "Auf dem Treppchen",

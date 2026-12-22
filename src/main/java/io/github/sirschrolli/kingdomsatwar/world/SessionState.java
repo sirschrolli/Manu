@@ -80,6 +80,9 @@ public final class SessionState {
             "rules.DeathCounter: PENDING",
             "rules.HardCombat: BREAKING",
             "vampire.Vampirism: REWEIGH",
+            // Fortschritte
+            "advancement.Collector: STATES",
+            "advancement.Feats: MOVES",
             // Handwerk, Kochen, Angeln
             "fishing.Fishing: SESSIONS",
             "fishing.FishingContest: CONTESTS",

@@ -43,6 +43,12 @@ final class ExplorerTab {
                 Words.pattern("place.description", (Supplier<Component>) where::text), new Goal.Place(place.structure()));
     }
 
+    /** Eine Lichtung des Feenreichs: kein Bauwerk, ihre Lage folgt aus dem Startwert der Welt ({@code Feats#travel} schaut nach). */
+    private static void glade(Group group, String site, String icon, Where where) {
+        group.add("place_" + site, icon(icon), AdvancementType.TASK, Words.pattern("place.title", (Supplier<Component>) Make.site(site)::name),
+                Words.pattern("place.description", (Supplier<Component>) where::text), GRANTED);
+    }
+
     private static void places(Tab tab) {
         Group roads = tab.group("roadside", icon("oak_door"), "By the Wayside", "Am Wegesrand", "Find every small place of the Overworld",
                 "Finde jeden kleinen Ort der Oberwelt");
@@ -51,8 +57,9 @@ final class ExplorerTab {
         place(roads, "koehlerei", "charcoal", Where.FOREST);
         place(roads, "karawanserei", "red_carpet", Where.DESERT);
         place(roads, "raeuberlager", "campfire", Where.OVERWORLD);
+        place(roads, "wachturm", "white_banner", Where.BORDERS);
         place(roads, "schmugglerhoehle", "barrel", Where.COAST);
-        place(roads, "huenengrab", "mossy_cobblestone", Where.MEADOW);
+        place(roads, "huenengrab", "mossy_cobblestone", Where.WOODS);
         place(roads, "duenenruine", "chiseled_sandstone", Where.DESERT);
         place(roads, "frostgrotte", "blue_ice", Where.SNOW);
         place(roads, "wasserstollen", "water_bucket", Where.UNDERGROUND);
@@ -69,31 +76,31 @@ final class ExplorerTab {
         Group secrets = tab.group("secrets", icon("chronicle"), "Places of Legend", "Sagenhafte Orte", "Find the places the chronicle speaks of",
                 "Finde die Orte, von denen die Chronik erzählt");
         place(secrets, "siegelkreis", "lodestone", Where.OVERWORLD);
-        place(secrets, "vulkankrater", "fire_dragon_scale", Where.OVERWORLD);
-        place(secrets, "gletscherkessel", "ice_dragon_scale", Where.OVERWORLD);
-        place(secrets, "sturmgipfel", "lightning_dragon_scale", Where.OVERWORLD);
-        place(secrets, "uralter_hain", "nature_dragon_scale", Where.OVERWORLD);
-        place(secrets, "felsschlucht", "earth_dragon_scale", Where.OVERWORLD);
-        place(secrets, "versunkene_grotte", "water_dragon_scale", Where.OVERWORLD);
-        place(secrets, "spiegel", "mirror_shard", Where.OVERWORLD);
+        place(secrets, "vulkankrater", "fire_dragon_scale", Where.COMPASS);
+        place(secrets, "gletscherkessel", "ice_dragon_scale", Where.COMPASS);
+        place(secrets, "sturmgipfel", "lightning_dragon_scale", Where.COMPASS);
+        place(secrets, "uralter_hain", "nature_dragon_scale", Where.COMPASS);
+        place(secrets, "felsschlucht", "earth_dragon_scale", Where.COMPASS);
+        place(secrets, "versunkene_grotte", "water_dragon_scale", Where.COMPASS);
+        place(secrets, "spiegel", "mirror_shard", Where.WOODS);
         place(secrets, "fehlerzone", "glitch_shard", Where.OVERWORLD);
         place(secrets, "stille_kathedrale", "tuning_fork", Where.DEEP_DARK);
 
         Group towers = tab.group("towers", icon("aetherit_staff"), "Six Towers", "Sechs Türme", "Find the towers of all six archmages",
                 "Finde die Türme aller sechs Erzmagier");
-        place(towers, "magierturm_feuer", "fire_spell_tablet", Where.OVERWORLD);
-        place(towers, "magierturm_eis", "ice_spell_tablet", Where.OVERWORLD);
-        place(towers, "magierturm_blitz", "lightning_spell_tablet", Where.OVERWORLD);
-        place(towers, "magierturm_natur", "nature_spell_tablet", Where.OVERWORLD);
-        place(towers, "magierturm_erde", "earth_spell_tablet", Where.OVERWORLD);
-        place(towers, "magierturm_wasser", "water_spell_tablet", Where.OVERWORLD);
+        place(towers, "magierturm_feuer", "fire_spell_tablet", Where.HOT);
+        place(towers, "magierturm_eis", "ice_spell_tablet", Where.SNOW);
+        place(towers, "magierturm_blitz", "lightning_spell_tablet", Where.WINDY);
+        place(towers, "magierturm_natur", "nature_spell_tablet", Where.FOREST);
+        place(towers, "magierturm_erde", "earth_spell_tablet", Where.STEPPES);
+        place(towers, "magierturm_wasser", "water_spell_tablet", Where.WETLANDS);
 
         Group sea = tab.group("seabed", icon("prismarine"), "What the Sea Keeps", "Was das Meer behält", "Find every place beneath and upon the seas",
                 "Finde jeden Ort in und auf den Meeren");
-        place(sea, "gezeitenschrein", "sea_lantern", Where.SEA);
+        place(sea, "gezeitenschrein", "sea_lantern", Where.COAST);
         place(sea, "seedrachengebeine", "bone_block", Where.SEA);
-        place(sea, "muschelfeld", "pearl", Where.WARM_SEA);
-        place(sea, "korallenpalast", "brain_coral_block", Where.WARM_SEA);
+        place(sea, "muschelfeld", "pearl", Where.SEA);
+        place(sea, "korallenpalast", "brain_coral_block", Where.DEEP_SEA);
         place(sea, "atoll", "tide_horn", Where.SEA);
         place(sea, "krakenschlund", "kraken_fishing_rod", Where.URMEER);
         place(sea, "hexengrotte", "sea_witch_staff", Where.URMEER);
@@ -148,6 +155,9 @@ final class ExplorerTab {
         place(fae, "seepavillon", "lily_pad", Where.FAE);
         place(fae, "lebkuchenhaus", "gingerbread", Where.FAE);
         place(fae, "kuerbiskutsche", "carved_pumpkin", Where.FAE);
+        glade(fae, "mondhain", "fae_berries", Where.FAE);
+        glade(fae, "mondsteinbruch", "moonstone", Where.FAE);
+        glade(fae, "zauberbuehne", "mystic_top_hat", Where.FAE);
 
         Group nowhere = tab.group("nowhere", icon("star_shard"), "In the Middle of Nowhere", "Mitten im Nichts",
                 "Find every place of the Void and the Abyss", "Finde jeden Ort der Leere und des Abgrunds");
@@ -265,7 +275,7 @@ final class ExplorerTab {
     private static void journeys(Tab tab) {
         Group ways = tab.group("journeys", icon("leather_boots"), "Many Miles", "Viele Meilen", "Master every kind of journey", "Meistere jede Art zu reisen");
         reach(ways, "walk", "leather_boots", Meters.WALKED, "Travel %s blocks on foot", "Leg %s Blöcke zu Fuß zurück", 10_000, "Rambler", "Spaziergänger",
-                100_000, "Pilgrim", "Pilger", 1_000_000, "To the End of the World", "Bis ans Ende der Welt");
+                100_000, "Pilgrim", "Pilger", 500_000, "To the End of the World", "Bis ans Ende der Welt");
         reach(ways, "ride", "saddle", Meters.RIDDEN, "Ride %s blocks", "Reite %s Blöcke", 1_000, "Giddy-up!", "Hüa!", 10_000, "Rider", "Reitersmann", 100_000,
                 "Born in the Saddle", "Im Sattel geboren");
         reach(ways, "fly", "elytra", Meter.blocks("aviate", Stats.AVIATE_ONE_CM), "Glide %s blocks", "Gleite %s Blöcke weit", 1_000, "Take-Off", "Abgehoben",
@@ -284,17 +294,18 @@ final class ExplorerTab {
                 "Gravity Works", "Die Schwerkraft wirkt", 10_000, "Still Alive", "Immer noch am Leben");
         reach(ways, "jump", "rabbit_foot", Meter.stat(Stats.JUMP), "Jump %s times", "Spring %s Mal", 1_000, "Hop, Skip and Jump", "Hüpfer", 25_000,
                 "Spring in Your Step", "Sprungfedern unter den Füßen");
-        ways.goal("height", icon("white_wool"), GRANTED, "Head in the Clouds", "Kopf in den Wolken", "Stand higher than 250 blocks in the Overworld",
-                "Steh in der Oberwelt höher als 250 Blöcke");
+        ways.goal("height", icon("white_wool"), GRANTED, "Head in the Clouds", "Kopf in den Wolken", "Be higher than 250 blocks up in the Overworld",
+                "Sei in der Oberwelt auf mehr als 250 Blöcken Höhe");
         ways.goal("bottom", icon("bedrock"), GRANTED, "Rock Bottom", "Ganz unten", "Reach the lowest layer of the Overworld",
                 "Erreiche die unterste Schicht der Oberwelt");
-        ways.goal("far_out", icon("compass"), GRANTED, "Far from Home", "Weit weg von zu Hause", "Travel 10,000 blocks away from the spawn point",
-                "Reise 10.000 Blöcke weit weg vom Startpunkt");
+        ways.goal("far_out", icon("compass"), GRANTED, "Far from Home", "Fern der Heimat", "Travel 10,000 blocks away from the spawn point",
+                "Entfern dich 10.000 Blöcke vom Startpunkt der Welt");
         ways.challenge("very_far", icon("recovery_compass"), GRANTED, "Edge of the Map", "Am Rand der Karte", "Travel 50,000 blocks away from the spawn point",
-                "Reise 50.000 Blöcke weit weg vom Startpunkt");
-        ways.goal("free_fall", icon("slime_block"), GRANTED, "Leap of Faith", "Sprung ins Ungewisse", "Survive a fall of 60 blocks", "Überlebe einen Sturz aus 60 Blöcken");
-        ways.goal("deep_dive", icon("prismarine_crystals"), GRANTED, "Down to the Seabed", "Bis auf den Meeresgrund", "Dive 40 blocks below the surface of the sea",
-                "Tauch 40 Blöcke tief unter den Meeresspiegel");
+                "Entfern dich 50.000 Blöcke vom Startpunkt der Welt");
+        ways.goal("free_fall", icon("slime_block"), GRANTED, "Leap of Faith", "Sprung ins Ungewisse", "Survive a fall of 60 blocks",
+                "Überlebe einen Sturz aus 60 Blöcken Höhe");
+        ways.goal("deep_dive", icon("prismarine_crystals"), GRANTED, "Down to the Seabed", "Bis auf den Meeresgrund", "Dive 25 blocks below the surface of the sea",
+                "Tauch 25 Blöcke unter den Meeresspiegel");
         reach(ways, "biomes", "filled_map", Meters.LANDS, "Discover %s different landscapes", "Entdecke %s verschiedene Landschaften", 10, "Curious", "Neugierig", 40,
                 "Globetrotter", "Weltenbummler", 90, "Cartographer of the Worlds", "Kartograf der Welten");
         reach(ways, "places", "lodestone", Meters.PLACES, "Discover %s different places", "Entdecke %s verschiedene Orte", 10, "Off the Road", "Abseits der Straße",

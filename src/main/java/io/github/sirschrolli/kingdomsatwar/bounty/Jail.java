@@ -90,6 +90,7 @@ public final class Jail {
             level.playSound(null, ledger, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0f, 0.8f);
             level.playSound(null, ledger, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0f, 0.9f);
             Achievements.grant(player, "kingdoms/jailer");
+            io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(player, "kingdoms/jailer", jailed - 1);   // jeder zählt, nicht jede Lieferung
         }
         return jailed;
     }

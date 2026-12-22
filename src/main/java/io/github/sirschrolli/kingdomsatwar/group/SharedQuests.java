@@ -77,7 +77,7 @@ public final class SharedQuests {
             io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(host, "settlement/group_quest");
         }
         QuestTemplate template = offer.quest().kind();
-        return Groups.Result.ok("quest.joined",template == null ? Component.empty() : Component.translatable(template.titleKey()));
+        return Groups.Result.ok("quest.joined", template == null ? Component.empty() : Component.translatable(template.titleKey()));
     }
 
     /** Ein Freund in der Nähe hat das Wesen erlegt: Die eigenen Jagden zählen es mit. */

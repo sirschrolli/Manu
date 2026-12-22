@@ -2,7 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.advancement;
 
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.drink;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.eat;
-import static io.github.sirschrolli.kingdomsatwar.advancement.Make.harvest;
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.harvests;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.icon;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.item;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.name;
@@ -128,31 +128,29 @@ final class KitchenTab {
     }
 
     // =====================================================================================
-    // Ernte
+    // Ernte (woher die Pflanzen kommen, steht in den Biomen: wilde Felder, Bäume und Sträucher)
     // =====================================================================================
-
-    private static void harvests(Group group, Where where, String items) {
-        for (String it : items.trim().split("\\s+")) {
-            harvest(group, it, where);
-        }
-    }
 
     private static void crops(Tab tab) {
         Group garden = tab.group("garden", icon("tomato"), "Green Thumb", "Grüner Daumen", "Harvest every crop of the Overworld",
                 "Ernte jede Feldfrucht der Oberwelt");
-        harvests(garden, Where.FIELD, "wheat carrot potato beetroot pumpkin melon tomato onion garlic cabbage barley hops grapes rice strawberries mint "
-                + "sugar_cane cocoa_beans");
+        harvests(garden, Where.FIELD, "wheat carrot potato beetroot pumpkin tomato onion garlic cabbage barley hops grapes");
+        harvests(garden, Where.SHALLOWS, "rice");
+        harvests(garden, Where.BANKS, "sugar_cane");
+        harvests(garden, Where.JUNGLE, "melon cocoa_beans");
+        harvests(garden, Where.WILD, "strawberries mint");
         harvests(garden, Where.FOREST, "sweet_berries truffle red_mushroom brown_mushroom");
+        harvests(garden, Where.SWAMP, "bog_root");
         harvests(garden, Where.UNDERGROUND, "salt");
         Group strange = tab.group("strange_fruit", icon("starfruit"), "Forbidden Fruit", "Verbotene Früchte", "Harvest the plants of the other worlds",
                 "Ernte die Pflanzen der anderen Welten");
         harvests(strange, Where.NETHER, "nether_wart ash_leek ember_pepper fire_figs");
-        harvests(strange, Where.END, "chorus_fruit float_berries starfruit star_anise");
-        harvests(strange, Where.SHADOW, "shadow_tuber shadow_plums soul_berries duskgrain");
-        harvests(strange, Where.FAE, "fae_berries fae_almonds moon_squash sugar_caps");
-        harvests(strange, Where.URMEER, "sea_lettuce sea_asparagus sea_grapes pearl_onions");
+        harvests(strange, Where.END, "chorus_fruit float_berries pearl_onions");
+        harvests(strange, Where.SHADOW, "shadow_tuber shadow_plums soul_berries duskgrain moon_squash");
+        harvests(strange, Where.FAE, "fae_berries fae_almonds sugar_caps");
+        harvests(strange, Where.URMEER, "sea_lettuce sea_asparagus sea_grapes");
+        harvests(strange, Where.VOID, "starfruit star_anise");
         harvests(strange, Where.ABYSS, "tangleroot glow_pears chaos_beans");
-        harvests(strange, Where.SWAMP, "bog_root");
     }
 
     // =====================================================================================

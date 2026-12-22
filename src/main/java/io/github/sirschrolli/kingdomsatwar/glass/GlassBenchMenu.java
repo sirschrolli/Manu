@@ -158,6 +158,7 @@ public class GlassBenchMenu extends AbstractContainerMenu {
         this.access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 0.8f, 1.4f));
         if (player instanceof ServerPlayer server) {
             Achievements.grant(server, "kingdoms/glassblower");
+            io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(server, "kingdoms/glassblower", windows - 1);   // jedes Fenster zählt
         }
     }
 

@@ -384,7 +384,7 @@ public final class Fishing {
         if (perfect) {
             io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(player, "fishing/perfect");
         }
-        ModNetwork.send(player, new FishingCatchPayload(session.id,species.ordinal(), cm, news, chest, bagged[0]));
+        ModNetwork.send(player, new FishingCatchPayload(session.id, species.ordinal(), cm, news, chest, bagged[0]));
         // seit 3.7.8: am Wasser eines Dorfs zählt der Fang im Angelwettbewerb
         FishingContest.caught(player, species, cm, hook.position());
         if (bagged[0]) {

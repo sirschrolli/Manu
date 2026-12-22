@@ -60,7 +60,7 @@ public final class Meters {
     public static final Meter SWUM = Meter.blocks("swum", Stats.SWIM_ONE_CM, Stats.WALK_UNDER_WATER_ONE_CM, Stats.WALK_ON_WATER_ONE_CM);
     /** Wie viele Landschaften und Orte schon entdeckt sind. */
     public static final Meter LANDS = done("lands", entry -> entry.goal() instanceof Goal.Land);
-    public static final Meter PLACES = done("places", entry -> entry.goal() instanceof Goal.Place);
+    public static final Meter PLACES = done("places", entry -> entry.name().startsWith("place_"));
 
     // =====================================================================================
     // Kampf
@@ -105,7 +105,10 @@ public final class Meters {
     // Angeln
     // =====================================================================================
 
-    /** Was im Fischbuch steht, nach Gewässer, Kapitel und Seltenheit – einmal gezählt, solange sich das Buch nicht ändert. */
+    /**
+     * Was im Fischbuch steht, nach Gewässer, Kapitel und Seltenheit. Mit jedem Fang entsteht ein neues Buch ({@link FishLog#copy}); solange
+     * es dasselbe ist, stimmt also auch die Zählung – sie wird für das zuletzt gelesene Buch gemerkt.
+     */
     private static final class Catch {
         final int species;
         final int total;
@@ -142,11 +145,6 @@ public final class Meters {
             }
             return counted;
         }
-
-        static void forget() {
-            last = null;
-            lastLog = null;
-        }
     }
 
     public static final Meter FISH_SPECIES = new Meter("fish_species", player -> Catch.of(player).species);
@@ -155,7 +153,7 @@ public final class Meters {
     public static final Meter FISH_BEST = new Meter("fish_best", player -> Catch.of(player).best);
 
     public static Meter fish(Habitat habitat) {
-        return new Meter("fish_habitat/" + habitat.name(),player -> Catch.of(player).habitats[habitat.ordinal()]);
+        return new Meter("fish_habitat/" + habitat.name(), player -> Catch.of(player).habitats[habitat.ordinal()]);
     }
 
     public static Meter fish(FishSpecies.Chapter chapter) {
@@ -307,7 +305,8 @@ public final class Meters {
                 Group bosses = Catalogue.index().group("bestiary/" + group);
                 if (bosses != null) {
                     for (Entry entry : bosses.entries()) {
-                        if (entry.goal() instanceof Goal.Seen seen) {
+                        // der Rankling begleitet Verdantis nur
+                        if (entry.goal() instanceof Goal.Seen seen && seen.type() != ModEntities.VINELING.get()) {
                             types.add(seen.type());
                         }
                     }
@@ -354,10 +353,5 @@ public final class Meters {
     static boolean isDone(ServerPlayer player, Entry entry) {
         AdvancementHolder holder = player.level().getServer().getAdvancements().get(entry.identifier());
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
-    }
-
-    /** Eine Welt endet: Nichts von ihr bleibt. */
-    static void forget() {
-        Catch.forget();
     }
 }

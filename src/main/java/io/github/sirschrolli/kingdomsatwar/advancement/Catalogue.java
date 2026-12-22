@@ -63,7 +63,8 @@ public final class Catalogue {
         /** Zähmen, züchten, reiten – das meldet Minecraft selbst. */
         record Tame(EntityType<?> type) implements Goal {}
 
-        record Breed(EntityType<?> type) implements Goal {}
+        /** {@code treat} ist das Futter, das der Text nennt; der Spieltest prüft, ob das Tier es wirklich mag. */
+        record Breed(EntityType<?> type, Item treat) implements Goal {}
 
         record Ride(EntityType<?> type) implements Goal {}
 
@@ -78,9 +79,6 @@ public final class Catalogue {
 
         /** So oft benutzen (essen, trinken, werfen …). */
         record Uses(Item item, int count) implements Goal {}
-
-        /** So viele davon herstellen (alle Sorten zusammen). */
-        record Crafts(List<Item> items, int count) implements Goal {}
 
         /** So viele davon abbauen (alle Sorten zusammen). */
         record Mines(List<Block> blocks, int count) implements Goal {}
@@ -120,6 +118,7 @@ public final class Catalogue {
         private final Tab tab;
         private final Entry head;
         private final List<Entry> entries = new ArrayList<>();
+        private boolean optional;
 
         private Group(Tab tab, Entry head) {
             this.tab = tab;
@@ -136,6 +135,16 @@ public final class Catalogue {
 
         public Tab tab() {
             return this.tab;
+        }
+
+        /** Was man nur mit anderen Spielern schafft, zählt nicht für den ganzen Reiter – sonst bliebe er allein für immer offen. */
+        public Group withOthers() {
+            this.optional = true;
+            return this;
+        }
+
+        public boolean optional() {
+            return this.optional;
         }
 
         public Group add(String name, Supplier<? extends ItemLike> icon, AdvancementType type, Words title, Words description, Goal goal) {
@@ -227,7 +236,6 @@ public final class Catalogue {
         final List<Entry> wears = new ArrayList<>();
         final Map<ResourceKey<net.minecraft.world.item.enchantment.Enchantment>, Entry> enchanted = new HashMap<>();
         final Map<Item, List<Mark>> uses = new IdentityHashMap<>();
-        final Map<Item, List<Entry>> crafts = new IdentityHashMap<>();
         final Map<Block, List<Entry>> mines = new IdentityHashMap<>();
         final Map<ResourceKey<Structure>, List<Entry>> places = new HashMap<>();
         final Map<ResourceKey<Biome>, List<Entry>> lands = new HashMap<>();
@@ -269,7 +277,6 @@ public final class Catalogue {
                 case Goal.Wears wears -> this.wears.add(entry);
                 case Goal.Enchanted enchanted -> this.enchanted.put(enchanted.enchantment, entry);
                 case Goal.Uses uses -> this.uses.computeIfAbsent(uses.item, k -> new ArrayList<>()).add(new Mark(uses.count, entry));
-                case Goal.Crafts crafts -> crafts.items.forEach(item -> this.crafts.computeIfAbsent(item, k -> new ArrayList<>()).add(entry));
                 case Goal.Mines mines -> mines.blocks.forEach(block -> this.mines.computeIfAbsent(block, k -> new ArrayList<>()).add(entry));
                 case Goal.Place place -> this.places.computeIfAbsent(place.structure, k -> new ArrayList<>()).add(entry);
                 case Goal.Land land -> this.lands.computeIfAbsent(land.biome, k -> new ArrayList<>()).add(entry);

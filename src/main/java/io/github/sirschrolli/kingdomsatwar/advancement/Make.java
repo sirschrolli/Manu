@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Goal;
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Group;
 import io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.Words;
+import io.github.sirschrolli.kingdomsatwar.command.KawPlaces;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -16,7 +17,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
 
 /**
  * Handgriffe für die Tabellen des {@link Catalogue}. Namen stehen dort ohne Namensraum: Gemeint ist die Mod, und wenn sie nichts so
@@ -64,16 +64,8 @@ final class Make {
         return List.copyOf(items);
     }
 
-    static Block block(String name) {
+    static net.minecraft.world.level.block.Block block(String name) {
         return BuiltInRegistries.BLOCK.getValue(id(BuiltInRegistries.BLOCK, name));
-    }
-
-    static List<Block> blocks(String names) {
-        List<Block> blocks = new ArrayList<>();
-        for (String name : names.trim().split("\\s+")) {
-            blocks.add(block(name));
-        }
-        return List.copyOf(blocks);
     }
 
     static List<EntityType<?>> entities(String names) {
@@ -92,7 +84,7 @@ final class Make {
 
     /** Das Symbol eines Wesens: sein Ei – oder was angegeben ist. */
     static Supplier<ItemLike> egg(String creature, String fallback) {
-        Identifier own = KingdomsAtWar.id(creature.replace("minecraft:", "") + "_spawn_egg");
+        Identifier own = KingdomsAtWar.id(tail(creature) + "_spawn_egg");
         return BuiltInRegistries.ITEM.containsKey(own) ? icon(own.toString()) : icon(fallback);
     }
 
@@ -105,6 +97,15 @@ final class Make {
         return () -> Component.translatable(item.getDescriptionId());
     }
 
+    /** Der Name eines Orts, wie ihn auch der Befehl {@code /kaw} kennt. */
+    static KawPlaces.Site site(String id) {
+        KawPlaces.Site site = KawPlaces.site(id);
+        if (site == null) {
+            throw new IllegalArgumentException("Kein Ort: " + id);
+        }
+        return site;
+    }
+
     /** „zombie“ – der Name ohne Namensraum für die Kennung. */
     static String tail(String name) {
         return name.substring(name.indexOf(':') + 1).toLowerCase(Locale.ROOT);
@@ -114,34 +115,55 @@ final class Make {
     // Muster: ein Satz, viele Namen
     // =====================================================================================
 
+    private static void spot(Group group, String creature, String icon, String pattern, Supplier<Component> place) {
+        EntityType<?> type = entity(creature);
+        group.add("seen_" + tail(creature), egg(creature, icon), AdvancementType.TASK, Words.pattern(pattern + ".title", name(type)),
+                Words.pattern(pattern + ".description", place), new Goal.Seen(type));
+    }
+
+    /** Ein Wesen aus der Nähe sehen. */
     static void seen(Group group, String creature, Where where, String icon) {
-        EntityType<?> type = entity(creature);
-        group.add("seen_" + tail(creature), egg(creature, icon), AdvancementType.TASK, Words.pattern("seen.title", name(type)),
-                Words.pattern("seen.description", (Supplier<Component>) where::text), new Goal.Seen(type));
+        spot(group, creature, icon, "seen", where::text);
     }
 
-    /** Einem Boss gegenüberstehen. */
+    /** Jemandem begegnen: Leute beobachtet man nicht. */
+    static void met(Group group, String person, Where where, String icon) {
+        spot(group, person, icon, "met", where::text);
+    }
+
+    /** Einem Boss gegenüberstehen, der sich nicht an einen Ort binden lässt. */
     static void faced(Group group, String boss, Where where, String icon) {
-        EntityType<?> type = entity(boss);
-        group.add("seen_" + tail(boss), egg(boss, icon), AdvancementType.TASK, Words.pattern("faced.title", name(type)),
-                Words.pattern("faced.description", (Supplier<Component>) where::text), new Goal.Seen(type));
+        spot(group, boss, icon, "faced", where::text);
     }
 
-    static void tame(Group group, String creature, String icon) {
-        EntityType<?> type = entity(creature);
-        group.add("tame_" + tail(creature), icon(icon), AdvancementType.TASK, Words.pattern("tame.title", name(type)),
-                Words.pattern("tame.description"), new Goal.Tame(type));
+    /** Einem Boss gegenüberstehen – an dem Ort, an dem er wartet. */
+    static void faced(Group group, String boss, String site, String icon) {
+        spot(group, boss, icon, "awaits", site(site)::name);
     }
 
-    static void breed(Group group, String creature, String icon) {
+    /** Zähmen mit etwas, das es mag. */
+    static void tame(Group group, String creature, String treat) {
         EntityType<?> type = entity(creature);
-        group.add("breed_" + tail(creature), icon(icon), AdvancementType.TASK, Words.pattern("breed.title", name(type)),
-                Words.pattern("breed.description", name(item(icon))), new Goal.Breed(type));
+        group.add("tame_" + tail(creature), egg(creature, treat), AdvancementType.TASK, Words.pattern("tame.title", name(type)),
+                Words.pattern("tame.description", name(item(treat))), new Goal.Tame(type));
+    }
+
+    /** Zähmen wie ein Pferd: aufsteigen und oben bleiben. */
+    static void breakIn(Group group, String creature, String icon) {
+        EntityType<?> type = entity(creature);
+        group.add("tame_" + tail(creature), egg(creature, icon), AdvancementType.TASK, Words.pattern("tame.title", name(type)),
+                Words.pattern("tame.break_in"), new Goal.Tame(type));
+    }
+
+    static void breed(Group group, String creature, String treat) {
+        EntityType<?> type = entity(creature);
+        group.add("breed_" + tail(creature), egg(creature, treat), AdvancementType.TASK, Words.pattern("breed.title", name(type)),
+                Words.pattern("breed.description", name(item(treat))), new Goal.Breed(type, item(treat)));
     }
 
     static void ride(Group group, String creature, String icon) {
         EntityType<?> type = entity(creature);
-        group.add("ride_" + tail(creature), icon(icon), AdvancementType.TASK, Words.pattern("ride.title", name(type)),
+        group.add("ride_" + tail(creature), egg(creature, icon), AdvancementType.TASK, Words.pattern("ride.title", name(type)),
                 Words.pattern("ride.description"), new Goal.Ride(type));
     }
 
@@ -162,27 +184,20 @@ final class Make {
         }
     }
 
-    static void craft(Group group, String item) {
-        Item it = item(item);
-        group.add("item_" + tail(item), icon(item), AdvancementType.TASK, Words.pattern("craft.title", name(it)), Words.pattern("craft.description"),
-                new Goal.Holds(List.of(it)));
-    }
-
-    static void crafts(Group group, String items) {
+    /** Etwas besitzen; {@code how} nennt den Satz dazu („own.weapon“, „own.tool“ …). */
+    static void owns(Group group, String how, String items) {
         for (String item : items.trim().split("\\s+")) {
-            craft(group, item);
+            Item it = item(item);
+            group.add("item_" + tail(item), icon(item), AdvancementType.TASK, Words.pattern("own.title", name(it)), Words.pattern("own." + how),
+                    new Goal.Holds(List.of(it)));
         }
-    }
-
-    static void find(Group group, String item, Where where) {
-        Item it = item(item);
-        group.add("item_" + tail(item), icon(item), AdvancementType.TASK, Words.pattern("find.title", name(it)),
-                Words.pattern("find.description", (Supplier<Component>) where::text), new Goal.Holds(List.of(it)));
     }
 
     static void finds(Group group, Where where, String items) {
         for (String item : items.trim().split("\\s+")) {
-            find(group, item, where);
+            Item it = item(item);
+            group.add("item_" + tail(item), icon(item), AdvancementType.TASK, Words.pattern("find.title", name(it)),
+                    Words.pattern("find.description", (Supplier<Component>) where::text), new Goal.Holds(List.of(it)));
         }
     }
 
@@ -197,7 +212,7 @@ final class Make {
     static void suit(Group group, String set, String pieces, String en, String de) {
         List<Item> items = items(pieces);
         Item icon = items.size() > 1 ? items.get(1) : items.getFirst();
-        group.add("suit_" + set, () -> icon, AdvancementType.GOAL, Words.of(en, de), Words.pattern("suit.description"), new Goal.Wears(items));
+        group.add("suit_" + set, () -> icon, AdvancementType.GOAL, Words.of(en, de), Words.pattern("suit.description", name(icon)), new Goal.Wears(items));
     }
 
     static void eat(Group group, String item) {
@@ -212,17 +227,18 @@ final class Make {
                 new Goal.Uses(it, 1));
     }
 
-    /** Eine Pflanze oder Zutat zum ersten Mal in Händen. */
-    static void harvest(Group group, String item, Where where) {
-        Item it = item(item);
-        group.add("harvest_" + tail(item), icon(item), AdvancementType.TASK, Words.pattern("harvest.title", name(it)),
-                Words.pattern("harvest.description", (Supplier<Component>) where::text), new Goal.Holds(List.of(it)));
+    /** Pflanzen und Zutaten zum ersten Mal in Händen. */
+    static void harvests(Group group, Where where, String items) {
+        for (String item : items.trim().split("\\s+")) {
+            Item it = item(item);
+            group.add("harvest_" + tail(item), icon(item), AdvancementType.TASK, Words.pattern("harvest.title", name(it)),
+                    Words.pattern("harvest.description", (Supplier<Component>) where::text), new Goal.Holds(List.of(it)));
+        }
     }
 
-    static void mine(Group group, String block, Where where) {
-        Block it = block(block);
-        group.add("mine_" + tail(block), icon(block), AdvancementType.TASK, Words.pattern("mine.title", (Supplier<Component>) it::getName),
-                Words.pattern("mine.description", (Supplier<Component>) where::text), new Goal.Mines(List.of(it), 1));
+    /** Etwas zum ersten Mal (die Zahl eins – mit einem Satz, der ohne Zahl auskommt). */
+    static void once(Group group, String name, String icon, Meter meter, String en, String de, String enDesc, String deDesc) {
+        group.task(name, icon(icon), new Goal.Reach(meter, 1), en, de, enDesc, deDesc);
     }
 
     /** Eine Reihe von Zahlen, jede mit eigenem Namen: {@code rows} ist je Zeile „Zahl, englisch, deutsch“. */

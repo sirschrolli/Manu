@@ -1,9 +1,10 @@
 package io.github.sirschrolli.kingdomsatwar.advancement;
 
-import static io.github.sirschrolli.kingdomsatwar.advancement.Make.crafts;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.finds;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.icon;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.name;
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.once;
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.owns;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.reach;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.suit;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.trophy;
@@ -83,16 +84,16 @@ final class ArmouryTab {
         ore(ores, "mithril_ore", Where.UNDERGROUND);
         ore(ores, "gemstone_ore", Where.UNDERGROUND);
         ore(ores, "aetherit_ore", Where.UNDERGROUND);
-        ore(ores, "konterit_ore", Where.UNDERGROUND);
+        ore(ores, "konterit_ore", Where.HILLS);
+        ore(ores, "wyvernit_ore", Where.HILLS);
         ore(ores, "draconium_ore", Where.UNDERGROUND);
         ore(ores, "echo_crystal_ore", Where.DEEP_DARK);
         ore(ores, "nether_quartz_ore", Where.NETHER);
         ore(ores, "nether_gold_ore", Where.NETHER);
         ore(ores, "ancient_debris", Where.NETHER);
-        ore(ores, "abyssite_ore", Where.NETHER);
         ore(ores, "fire_opal_ore", Where.NETHER);
-        ore(ores, "wyvernit_ore", Where.END);
         ore(ores, "phasit_ore", Where.END);
+        ore(ores, "abyssite_ore", Where.SHADOW);
         ore(ores, "nightsteel_ore", Where.SHADOW);
         ore(ores, "moonsilver_ore", Where.SHADOW);
         ore(ores, "soul_crystal_ore", Where.SHADOW);
@@ -105,7 +106,7 @@ final class ArmouryTab {
         ore(ores, "chronit_ore", Where.ABYSS);
         ore(ores, "chaos_iron_ore", Where.ABYSS);
         reach(ores, "stone", "iron_pickaxe", Meters.STONE, "Mine %s blocks of rock", "Baue %s Blöcke Gestein ab", 1_000, "Rock Breaker", "Steinbrecher", 10_000,
-                "Mole", "Maulwurf", 100_000, "Mover of Mountains", "Bergeversetzer");
+                "Mole", "Maulwurf", 50_000, "Mover of Mountains", "Bergeversetzer");
         reach(ores, "diamonds", "diamond", Meters.DIAMONDS, "Mine %s diamond ores", "Baue %s Diamanterze ab", 10, "Sparkling Eyes", "Funkelnde Augen", 100,
                 "Diamond Baron", "Diamantenbaron");
         reach(ores, "wood", "iron_axe", Meters.WOOD, "Chop %s logs", "Schlage %s Stämme", 500, "Timber!", "Baum fällt!", 5_000, "Lord of the Sawdust",
@@ -113,21 +114,14 @@ final class ArmouryTab {
     }
 
     private static void materials(Tab tab) {
-        Group metals = tab.group("metals", icon("steel_ingot"), "Smelted and Refined", "Geschmolzen und veredelt", "Hold every metal in your hands",
-                "Halte jedes Metall in Händen");
-        crafts(metals, "steel_blend steel_ingot mithril_ingot abyssite_ingot nightsteel_ingot moonsilver_ingot sea_silver_ingot sky_iron_ingot "
+        // die Edelsteine aus den Erzen stehen schon unter den Erzen; hier folgt, was man schmilzt, fertigt oder anders findet
+        Group metals = tab.group("metals", icon("steel_ingot"), "Smelted and Refined", "Geschmolzen und veredelt", "Hold every precious material in your hands",
+                "Halte jeden edlen Stoff in Händen");
+        owns(metals, "metal", "steel_blend steel_ingot mithril_ingot abyssite_ingot nightsteel_ingot moonsilver_ingot sea_silver_ingot sky_iron_ingot "
                 + "chaos_iron_ingot meteoric_iron_ingot netherite_ingot reinforced_leather reinforced_handle aether_core");
-        Group gems = tab.group("gems", icon("gemstone"), "All That Glitters", "Alles, was glänzt", "Hold every gem and crystal in your hands",
-                "Halte jeden Edelstein und Kristall in Händen");
-        finds(gems, Where.UNDERGROUND, "gemstone aetherit konterit draconium");
-        finds(gems, Where.DEEP_DARK, "echo_crystal");
-        finds(gems, Where.NETHER, "abyssite_shard fire_opal");
-        finds(gems, Where.END, "wyvernit phasit");
-        finds(gems, Where.SHADOW, "night_crystal_shard soul_crystal dusk_quartz");
-        finds(gems, Where.FAE, "moonstone rose_quartz");
-        finds(gems, Where.URMEER, "aquamarine pearl");
-        finds(gems, Where.VOID, "void_shard");
-        finds(gems, Where.ABYSS, "chronit");
+        finds(metals, Where.SHELLS, "pearl");
+        finds(metals, Where.SHADOW, "night_crystal_shard");
+        finds(metals, Where.VOID, "void_shard");
 
         Group trophies = tab.group("trophies", icon("werewolf_claw"), "Trophy Wall", "Trophäenwand", "Collect the trophies of the monsters",
                 "Sammle die Trophäen der Ungeheuer");
@@ -145,8 +139,8 @@ final class ArmouryTab {
         trophy(trophies, "glow_jelly", "glow_jellyfish");
         trophy(trophies, "angler_lure", "anglerfish");
         trophy(trophies, "wisp_dust", "will_o_wisp");
-        trophy(trophies, "soul_ash", "village_ghost");
-        trophy(trophies, "blood_moon_shard", "vampire");
+        trophy(trophies, "soul_ash", "ash_wraith");
+        finds(trophies, Where.BLOOD_MOON, "blood_moon_shard");
         trophy(trophies, "fire_dragon_scale", "fire_dragon_boss");
         trophy(trophies, "ice_dragon_scale", "ice_dragon_boss");
         trophy(trophies, "lightning_dragon_scale", "lightning_dragon_boss");
@@ -164,15 +158,15 @@ final class ArmouryTab {
     private static void weapons(Tab tab) {
         Group blades = tab.group("blades", icon("abyssite_greatsword"), "Forest of Blades", "Klingenwald", "Own every sword and every dagger",
                 "Besitze jedes Schwert und jeden Dolch");
-        crafts(blades, "steel_sword mithril_sword abyssite_sword abyssite_greatsword draconium_sword nightsteel_sword nightsteel_dagger moonsilver_blade "
+        owns(blades, "weapon", "steel_sword mithril_sword abyssite_sword abyssite_greatsword draconium_sword nightsteel_sword nightsteel_dagger moonsilver_blade "
                 + "cutlass claw_blade ember_fang_blade meteor_blade");
         Group heavy = tab.group("heavy", icon("draconium_warhammer"), "Heavy Metal", "Schweres Gerät", "Own every axe, hammer and club",
                 "Besitze jede Axt, jeden Hammer und jede Keule");
-        crafts(heavy, "steel_axe steel_double_axe mithril_axe abyssite_axe draconium_axe nightsteel_axe draconium_warhammer bog_club miner_hammer");
+        owns(heavy, "weapon", "steel_axe steel_double_axe mithril_axe abyssite_axe draconium_axe nightsteel_axe draconium_warhammer bog_club miner_hammer");
         Group reach = tab.group("polearms", icon("steel_halberd"), "Keep Your Distance", "Auf Abstand", "Own every polearm, bow and thrown weapon",
                 "Besitze jede Stangenwaffe, jeden Bogen und jede Wurfwaffe");
-        crafts(reach, "steel_halberd knight_lance soul_scythe javelin throwing_axe throwing_knife bola meteor_crossbow steel_arrow silver_arrow fire_arrow "
-                + "barbed_arrow");
+        owns(reach, "weapon", "steel_halberd knight_lance soul_scythe javelin throwing_axe throwing_knife bola meteor_crossbow");
+        owns(reach, "gear", "steel_arrow silver_arrow fire_arrow barbed_arrow");
         Group boss = tab.group("legendary", icon("star_lance"), "Legends in Steel", "Legenden aus Stahl", "Win the weapon of every boss",
                 "Erringe die Waffe jedes Bosses");
         trophy(boss, "tide_spear", "reef_colossus");
@@ -243,7 +237,7 @@ final class ArmouryTab {
 
         Group gear = tab.group("shields_and_wings", icon("dragon_shield"), "Shields and Wings", "Schilde und Schwingen",
                 "Own every shield, every pair of wings and every barding", "Besitze jeden Schild, jedes Paar Schwingen und jeden Rossharnisch");
-        crafts(gear, "shield steel_buckler tower_shield dragon_shield mirror_shield wyvernit_glider chain_barding steel_barding mithril_barding steel_dragon_armor "
+        owns(gear, "gear", "shield steel_buckler tower_shield dragon_shield mirror_shield wyvernit_glider chain_barding steel_barding mithril_barding steel_dragon_armor "
                 + "draconium_dragon_armor hood tabard cloak");
         trophy(gear, "fae_elytra", "moth_queen");
         trophy(gear, "star_wings", "asteria");
@@ -298,8 +292,9 @@ final class ArmouryTab {
                 AccessorySlot.BELT);
         Group worn = tab.group("adorned", icon("golden_helmet"), "Finely Adorned", "Fein herausgeputzt", "Master the art of wearing jewels",
                 "Meistere die Kunst, Schmuck zu tragen");
-        reach(worn, "jewels", "gold_nugget", Meters.JEWELS_WORN, "Wear %s pieces of jewellery at the same time", "Trage %s Schmuckstücke zugleich", 1, "A Touch of Gold",
-                "Ein Hauch von Gold", 4, "Glittering", "Glitzernd", 8, "Jingling with Every Step", "Es klimpert bei jedem Schritt");
+        once(worn, "jewels_1", "gold_nugget", Meters.JEWELS_WORN, "A Touch of Gold", "Ein Hauch von Gold", "Wear a piece of jewellery", "Trage ein Schmuckstück");
+        reach(worn, "jewels", "gold_nugget", Meters.JEWELS_WORN, "Wear %s pieces of jewellery at the same time", "Trage %s Schmuckstücke zugleich", 4, "Glittering",
+                "Glitzernd", 8, "Jingling with Every Step", "Es klimpert bei jedem Schritt");
         reach(worn, "jewels_found", "jade_ring", Meters.JEWELS, "Collect %s different pieces of jewellery", "Sammle %s verschiedene Schmuckstücke", 10,
                 "Magpie", "Diebische Elster", 40, "Jeweller", "Juwelier", 80, "Treasure Chamber", "Schatzkammer");
     }
@@ -308,41 +303,44 @@ final class ArmouryTab {
     // Magie
     // =====================================================================================
 
-    private static void enchanted(Group group, String enchantment, String icon) {
+    private static void enchanted(Group group, String enchantment, String icon, Where where) {
         ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key = ResourceKey.create(Registries.ENCHANTMENT, KingdomsAtWar.id(enchantment));
         group.add("enchanted_" + enchantment, icon(icon), AdvancementType.TASK,
                 Words.pattern("enchanted.title", (Supplier<Component>) () -> Component.translatable("enchantment.kingdomsatwar." + enchantment)),
-                Words.pattern("enchanted.description"), new Goal.Enchanted(key));
+                Words.pattern("enchanted.description", (Supplier<Component>) where::text), new Goal.Enchanted(key));
     }
 
     private static void magic(Tab tab) {
         Group runes = tab.group("runes", icon("ansuz_rune_stone"), "Signs of Power", "Zeichen der Macht", "Collect every rune and every spell tablet",
                 "Sammle jede Rune und jede Zaubertafel");
-        crafts(runes, "aetherit_staff blank_rune_stone thurisaz_rune_stone kenaz_rune_stone isa_rune_stone ansuz_rune_stone berkano_rune_stone uruz_rune_stone "
+        owns(runes, "gear", "aetherit_staff");
+        owns(runes, "rune", "blank_rune_stone thurisaz_rune_stone kenaz_rune_stone isa_rune_stone ansuz_rune_stone berkano_rune_stone uruz_rune_stone "
                 + "ehwaz_rune_stone laguz_rune_stone");
         finds(runes, Where.TOWERS, "fire_spell_tablet ice_spell_tablet lightning_spell_tablet nature_spell_tablet earth_spell_tablet water_spell_tablet");
         Group spells = tab.group("enchantments", icon("enchanted_book"), "Old Words", "Alte Worte", "Hold every enchantment of the kingdoms in your hands",
                 "Halte jede Verzauberung der Königreiche in Händen");
-        enchanted(spells, "dragonslayer", "draconium_sword");
-        enchanted(spells, "dragonscale", "fire_dragon_scale");
-        enchanted(spells, "lifesteal", "blood_vial");
-        enchanted(spells, "frostbite", "ice_chunk");
-        enchanted(spells, "thunderstrike", "lightning_rod");
-        enchanted(spells, "venom", "spider_eye");
-        enchanted(spells, "armor_breaker", "iron_axe");
-        enchanted(spells, "volley", "arrow");
-        enchanted(spells, "vitality", "golden_apple");
-        enchanted(spells, "steadfast", "iron_boots");
-        enchanted(spells, "leaping", "rabbit_foot");
-        enchanted(spells, "windstride", "feather");
-        enchanted(spells, "owl_eye", "ender_eye");
-        enchanted(spells, "angler", "fishing_rod");
-        enchanted(spells, "trap_sense", "tripwire_hook");
-        enchanted(spells, "guardian_bane", "prismarine_shard");
-        enchanted(spells, "mirror_strike", "mirror_shard");
-        enchanted(spells, "grave_rest", "soul_lantern");
-        reach(spells, "enchanting", "enchanting_table", Meter.stat(Stats.ENCHANT_ITEM), "Enchant %s items", "Verzaubere %s Gegenstände", 1, "A Little Magic",
-                "Ein bisschen Magie", 25, "Runic Scholar", "Schriftgelehrter", 100, "Archmage's Apprentice", "Lehrling der Erzmagier");
+        enchanted(spells, "thunderstrike", "lightning_rod", Where.ENCHANTING);
+        enchanted(spells, "venom", "spider_eye", Where.ENCHANTING);
+        enchanted(spells, "vitality", "golden_apple", Where.ENCHANTING);
+        enchanted(spells, "steadfast", "iron_boots", Where.ENCHANTING);
+        enchanted(spells, "leaping", "rabbit_foot", Where.ENCHANTING);
+        enchanted(spells, "owl_eye", "ender_eye", Where.ENCHANTING);
+        enchanted(spells, "angler", "fishing_rod", Where.ENCHANTING);
+        enchanted(spells, "armor_breaker", "iron_axe", Where.CASTLES);
+        enchanted(spells, "volley", "arrow", Where.CASTLES);
+        enchanted(spells, "lifesteal", "blood_vial", Where.CASTLES);
+        enchanted(spells, "windstride", "feather", Where.TOWERS);
+        enchanted(spells, "frostbite", "ice_chunk", Where.TOWERS);
+        enchanted(spells, "dragonslayer", "draconium_sword", Where.HOARD);
+        enchanted(spells, "dragonscale", "fire_dragon_scale", Where.HOARD);
+        enchanted(spells, "trap_sense", "tripwire_hook", Where.DUNGEONS);
+        enchanted(spells, "guardian_bane", "prismarine_shard", Where.DUNGEONS);
+        enchanted(spells, "mirror_strike", "mirror_shard", Where.DUNGEONS);
+        enchanted(spells, "grave_rest", "soul_lantern", Where.DUNGEONS);
+        once(spells, "enchanting_1", "enchanting_table", Meter.stat(Stats.ENCHANT_ITEM), "A Little Magic", "Ein bisschen Magie", "Enchant an item",
+                "Verzaubere einen Gegenstand");
+        reach(spells, "enchanting", "enchanting_table", Meter.stat(Stats.ENCHANT_ITEM), "Enchant %s items", "Verzaubere %s Gegenstände", 25, "Scholar of Signs",
+                "Schriftgelehrter", 100, "Archmage's Apprentice", "Lehrling der Erzmagier");
     }
 
     // =====================================================================================
@@ -352,11 +350,11 @@ final class ArmouryTab {
     private static void treasures(Tab tab) {
         Group relics = tab.group("relics", icon("totem_ember"), "Relics and Wonders", "Relikte und Wunder", "Own every totem and every apple of power",
                 "Besitze jedes Totem und jeden Apfel der Macht");
-        crafts(relics, "totem_ember totem_frost totem_storm totem_stone totem_grove totem_tide totem_shadow totem_void totem_creator dragon_apple star_apple "
+        owns(relics, "relic", "totem_ember totem_frost totem_storm totem_stone totem_grove totem_tide totem_shadow totem_void totem_creator dragon_apple star_apple "
                 + "shadow_apple immortal_apple");
         Group crowns = tab.group("crowns", icon("gemstone_crown"), "Heavy Is the Head", "Schwer ist das Haupt", "Collect crowns, keys and the treasures of old kings",
                 "Sammle Kronen, Schlüssel und die Schätze alter Könige");
-        crafts(crowns, "gemstone_crown");
+        finds(crowns, Where.CASTLES, "gemstone_crown");
         trophy(crowns, "shattered_crown", "shattered_king");
         trophy(crowns, "rift_key", "shattered_king");
         trophy(crowns, "quetzal_feather", "quetzara");
@@ -367,7 +365,7 @@ final class ArmouryTab {
         finds(crowns, Where.OVERWORLD, "riddle_map mirror_shard glitch_shard");
         Group instruments = tab.group("instruments", icon("dragon_horn"), "Tools of a Traveller", "Werkzeug für unterwegs", "Own everything a traveller needs",
                 "Besitze alles, was ein Reisender braucht");
-        crafts(instruments, "dragon_compass waystone_compass dragon_horn star_chart backpack large_backpack bandage shackles quintain surveyors_rod command_baton "
+        owns(instruments, "travel", "dragon_compass waystone_compass dragon_horn star_chart backpack large_backpack bandage shackles quintain surveyors_rod command_baton "
                 + "glass_pipe");
         finds(instruments, Where.SEA, "tide_horn");
         finds(instruments, Where.DUNGEONS, "depth_compass");
@@ -379,10 +377,10 @@ final class ArmouryTab {
 
     private static void craft(Tab tab) {
         Group tools = tab.group("tools", icon("mithril_pickaxe"), "The Right Tool", "Das richtige Werkzeug", "Own every tool", "Besitze jedes Werkzeug");
-        crafts(tools, "steel_pickaxe steel_shovel steel_hoe mithril_pickaxe mithril_shovel mithril_hoe abyssite_pickaxe abyssite_shovel abyssite_hoe "
+        owns(tools, "tool", "steel_pickaxe steel_shovel steel_hoe mithril_pickaxe mithril_shovel mithril_hoe abyssite_pickaxe abyssite_shovel abyssite_hoe "
                 + "nightsteel_pickaxe nightsteel_shovel nightsteel_hoe ember_pickaxe vein_breaker ore_seeker");
         Group siege = tab.group("siege", icon("trebuchet"), "Engines of War", "Kriegsmaschinen", "Build every siege engine", "Baue jede Belagerungsmaschine");
-        crafts(siege, "battering_ram ballista ballista_bolt catapult trebuchet siege_stone siege_tower wagon");
+        owns(siege, "engine", "battering_ram ballista ballista_bolt catapult trebuchet siege_stone siege_tower wagon");
         Group smith = tab.group("masterhand", icon("anvil"), "Master Hands", "Meisterhand", "Become a master of every craft", "Werde Meister in jedem Handwerk");
         reach(smith, "forged", "iron_sword", Meter.tally("kingdoms/forge"), "Forge %s pieces at the smithing anvil", "Schmiede %s Stücke am Schmiedeamboss", 5,
                 "Striker", "Zuschläger", 25, "Journeyman Smith", "Schmiedegeselle", 100, "Master Smith", "Schmiedemeister");

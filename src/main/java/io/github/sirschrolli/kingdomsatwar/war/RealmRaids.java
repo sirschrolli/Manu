@@ -630,6 +630,12 @@ public final class RealmRaids {
             }
         }
         message(level, raid, Component.translatable("raid.kingdomsatwar.victory", raid.realm.shortName(), silver).withStyle(ChatFormatting.GREEN));
+        // seit 1.0 Beta 19 ein Strich für jeden, der in der Nähe des Banners stand (Fortschritt „Nicht mit mir“)
+        for (ServerPlayer defender : level.players()) {
+            if (defender.distanceToSqr(Vec3.atCenterOf(raid.banner)) < BAR_RANGE * BAR_RANGE) {
+                io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(defender, "war/warband");
+            }
+        }
         level.playSound(null, raid.banner, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
         KingdomsAtWar.LOGGER.info("Heerhaufen Nr. {} von {} geschlagen", raid.number, raid.realm.id());
     }

@@ -444,7 +444,7 @@ public final class Trading {
         citizen.recordTrade(limit(), pauseMillis());
         Reputation.add(player, Reputation.TRADE);
         io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(player, "trade");
-        citizen.level().playSound(null, citizen.getX(),citizen.getY(), citizen.getZ(), citizen.agreeSound(), SoundSource.NEUTRAL, 0.6f,
+        citizen.level().playSound(null, citizen.getX(), citizen.getY(), citizen.getZ(), citizen.agreeSound(), SoundSource.NEUTRAL, 0.6f,
                 citizen.getVoicePitch());
         citizen.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.5f, 1.7f);
         if (citizen.isClosed()) {

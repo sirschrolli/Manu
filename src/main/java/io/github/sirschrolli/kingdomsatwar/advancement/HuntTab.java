@@ -47,13 +47,13 @@ final class HuntTab {
                 "Besiege alles, was kriecht und schleicht");
         kill(crawling, "creeper", Where.NIGHT, "gunpowder");
         kill(crawling, "spider", Where.NIGHT, "string");
-        kill(crawling, "cave_spider", Where.CAVES, "spider_eye");
-        kill(crawling, "silverfish", Where.UNDERGROUND, "stone");
+        kill(crawling, "cave_spider", Where.SULFUR, "spider_eye");
+        kill(crawling, "silverfish", Where.INFESTED, "stone");
         kill(crawling, "slime", Where.SWAMP, "slime_ball");
         kill(crawling, "sulfur_cube", Where.SULFUR, "gunpowder");
         kill(crawling, "witch", Where.SWAMP, "glass_bottle");
-        kill(crawling, "guardian", Where.MONUMENT, "prismarine_shard");
-        kill(crawling, "breeze", Where.CHAMBERS, "breeze_rod");
+        kill(crawling, "guardian", Where.GUARDED, "prismarine_shard");
+        kill(crawling, "breeze", Where.ARENA, "breeze_rod");
         kill(crawling, "mire_shambler", Where.SWAMP, "bog_heart");
         kill(crawling, "mire_snapper", Where.SWAMP, "venom_fang");
         kill(crawling, "shark", Where.WARM_SEA, "shark_tooth");
@@ -78,11 +78,10 @@ final class HuntTab {
         kill(outlaws, "bandit_captain", Where.BANDITS, "captain_ring");
         kill(outlaws, "pirate", Where.PIRATES, "cutlass");
         kill(outlaws, "pirate_captain", Where.PIRATES, "pirate_treasure_map");
-        kill(outlaws, "pillager", Where.RAIDS, "crossbow");
-        kill(outlaws, "vindicator", Where.RAIDS, "iron_axe");
-        kill(outlaws, "evoker", Where.RAIDS, "totem_of_undying");
-        kill(outlaws, "vex", Where.RAIDS, "iron_sword");
-        kill(outlaws, "ravager", Where.RAIDS, "saddle");
+        kill(outlaws, "pillager", Where.PATROLS, "crossbow");
+        kill(outlaws, "vindicator", Where.RAVENROCK, "iron_axe");
+        kill(outlaws, "evoker", Where.RAVENROCK, "totem_of_undying");
+        kill(outlaws, "vex", Where.RAVENROCK, "iron_sword");
 
         Group war = tab.group("war", icon("white_banner"), "War of the Banners", "Krieg der Banner", "Defeat warriors of every rank of the hostile realms",
                 "Besiege Krieger jeden Ranges der feindlichen Reiche");
@@ -96,10 +95,10 @@ final class HuntTab {
         Group nether = tab.group("embers", icon("blaze_powder"), "Playing with Fire", "Spiel mit dem Feuer", "Defeat every monster of the Nether",
                 "Besiege jedes Ungeheuer des Nethers");
         kill(nether, "piglin", Where.NETHER, "gold_ingot");
-        kill(nether, "piglin_brute", Where.NETHER, "golden_axe");
+        kill(nether, "piglin_brute", Where.NETHER_GOLD, "golden_axe");
         kill(nether, "zombified_piglin", Where.NETHER, "gold_nugget");
         kill(nether, "hoglin", Where.NETHER, "porkchop");
-        kill(nether, "zoglin", Where.NETHER, "rotten_flesh");
+        kill(nether, "zoglin", Where.ASTRAY, "rotten_flesh");
         kill(nether, "ghast", Where.NETHER, "ghast_tear");
         kill(nether, "blaze", Where.NETHER_FORT, "blaze_rod");
         kill(nether, "magma_cube", Where.NETHER, "magma_cream");
@@ -202,7 +201,7 @@ final class HuntTab {
         Group all = tab.group("tally", icon("netherite_sword"), "The Long Tally", "Die lange Strichliste", "Fill the whole tally", "Fülle die ganze Strichliste");
         reach(all, "kills", "iron_sword", Meter.stat(Stats.MOB_KILLS), "Defeat %s creatures in total", "Besiege insgesamt %s Wesen",
                 50, "Blooded", "Feuertaufe", 250, "Seasoned Fighter", "Kampferprobt", 1_000, "Veteran", "Veteran", 2_500, "Terror of the Night",
-                "Schrecken der Nacht", 5_000, "One-Person Army", "Ein Heer für sich", 10_000, "Living Storm", "Lebender Sturm", 25_000, "The Last One Standing",
+                "Schrecken der Nacht", 5_000, "One-Person Army", "Ein Heer für sich", 10_000, "Living Storm", "Lebender Sturm", 15_000, "The Last One Standing",
                 "Wer am Ende steht");
         reach(all, "bosses", "dragon_shield", Meters.BOSSES, "Defeat %s bosses", "Besiege %s Bosse", 5, "Giant Slayer", "Riesenbezwinger", 25,
                 "Collector of Crowns", "Kronensammler", 100, "Nobody Left to Fear", "Niemand mehr zu fürchten");
@@ -265,13 +264,13 @@ final class HuntTab {
                 "Lass einen deiner Soldaten ein Ungeheuer besiegen");
         feats.challenge("naked_boss", icon("leather_boots"), GRANTED, "The Emperor's New Clothes", "Des Kaisers neue Kleider", "Defeat a boss without wearing armour",
                 "Besiege einen Boss, ohne eine Rüstung zu tragen");
-        feats.challenge("untouched_boss", icon("diamond_chestplate"), GRANTED, "Not a Scratch", "Kein Kratzer", "Strike the final blow against a boss at full health",
-                "Versetze einem Boss den letzten Hieb, während dein Leben voll ist");
-        reach(feats, "damage", "blaze_powder", new Meter("damage_dealt", player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DAMAGE_DEALT)) / 10),
-                "Deal %s damage in total", "Richte insgesamt %s Schaden an", 10_000, "Hard Hitter", "Harter Schläger", 100_000, "Wrecking Ball", "Abrissbirne",
-                1_000_000, "Force of Nature", "Naturgewalt");
-        reach(feats, "blocked", "shield", new Meter("damage_blocked", player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DAMAGE_BLOCKED_BY_SHIELD)) / 10),
-                "Block %s damage with a shield", "Fange %s Schaden mit dem Schild ab", 500, "Shield Up", "Schild hoch", 5_000, "Living Wall", "Lebende Mauer",
-                25_000, "Unbreakable", "Unbeugsam");
+        feats.challenge("untouched_boss", icon("diamond_chestplate"), GRANTED, "Not a Scratch", "Kein Kratzer",
+                "Defeat a boss without being hit by it even once", "Besiege einen Boss, ohne ein einziges Mal von ihm getroffen zu werden");
+        reach(feats, "damage", "blaze_powder", Meters.DAMAGE, "Deal %s damage in total", "Richte insgesamt %s Schaden an", 5_000, "Hard Hitter",
+                "Harter Schläger", 50_000, "Wrecking Ball", "Abrissbirne", 250_000, "Force of Nature", "Naturgewalt");
+        reach(feats, "blocked", "shield", Meters.BLOCKED, "Block %s damage with a shield", "Fang mit dem Schild %s Schaden ab", 100, "Shield Up", "Schild hoch",
+                2_500, "Living Wall", "Lebende Mauer", 10_000, "Unbreakable", "Unbeugsam");
+        reach(feats, "hurt", "red_dye", Meters.HURT, "Take %s damage in total", "Steck insgesamt %s Schaden ein", 1_000, "Tough as Leather", "Zäh wie Leder",
+                10_000, "Made of Iron", "Aus Eisen gemacht");
     }
 }

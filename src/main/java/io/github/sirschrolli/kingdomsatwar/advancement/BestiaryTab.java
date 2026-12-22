@@ -1,8 +1,10 @@
 package io.github.sirschrolli.kingdomsatwar.advancement;
 
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.breakIn;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.breed;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.faced;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.icon;
+import static io.github.sirschrolli.kingdomsatwar.advancement.Make.met;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.ride;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.seen;
 import static io.github.sirschrolli.kingdomsatwar.advancement.Make.tame;
@@ -39,7 +41,7 @@ final class BestiaryTab {
         seen(farm, "hare", Where.MEADOW, "carrot");
         seen(farm, "horse", Where.MEADOW, "saddle");
         seen(farm, "donkey", Where.MEADOW, "chest");
-        seen(farm, "mule", Where.FARM, "chest");
+        seen(farm, "mule", Where.CROSSBREED, "chest");
         seen(farm, "llama", Where.HILLS, "hay_block");
         seen(farm, "camel", Where.DESERT, "cactus");
         seen(farm, "cat", Where.VILLAGE, "cod");
@@ -62,7 +64,7 @@ final class BestiaryTab {
         Group far = tab.group("far", icon("spyglass"), "Off the Beaten Track", "Abseits der Wege", "Meet the rare animals of distant lands",
                 "Begegne den seltenen Tieren ferner Gegenden");
         seen(far, "armadillo", Where.SAVANNA, "armadillo_scute");
-        seen(far, "sniffer", Where.LUSH, "torchflower_seeds");
+        seen(far, "sniffer", Where.SNIFFER_EGG, "torchflower_seeds");
         seen(far, "snow_leopard", Where.PEAKS, "mutton");
         seen(far, "mammoth", Where.SNOW, "leather");
         seen(far, "centaur", Where.SAVANNA, "bow");
@@ -80,7 +82,16 @@ final class BestiaryTab {
         seen(wings, "bee", Where.FLOWERS, "honeycomb");
         seen(wings, "butterfly", Where.FLOWERS, "dandelion");
         seen(wings, "griffin", Where.GORGES, "rabbit");
-        seen(wings, "happy_ghast", Where.NETHER, "ghast_tear");
+        seen(wings, "happy_ghast", Where.DRIED_GHAST, "ghast_tear");
+
+        Group brood = tab.group("dragon_brood", icon("fire_dragon_egg"), "Wings of the Elements", "Schwingen der Elemente",
+                "See a tame dragon of every element", "Sieh einen zahmen Drachen jedes Elements");
+        seen(brood, "fire_dragon", Where.DRAGON_EGG, "fire_dragon_egg");
+        seen(brood, "ice_dragon", Where.DRAGON_EGG, "ice_dragon_egg");
+        seen(brood, "lightning_dragon", Where.DRAGON_EGG, "lightning_dragon_egg");
+        seen(brood, "nature_dragon", Where.DRAGON_EGG, "nature_dragon_egg");
+        seen(brood, "earth_dragon", Where.DRAGON_EGG, "earth_dragon_egg");
+        seen(brood, "water_dragon", Where.DRAGON_EGG, "water_dragon_egg");
     }
 
     // =====================================================================================
@@ -94,7 +105,7 @@ final class BestiaryTab {
         seen(water, "salmon", Where.RIVER, "salmon");
         seen(water, "pufferfish", Where.WARM_SEA, "pufferfish");
         seen(water, "tropical_fish", Where.WARM_SEA, "tropical_fish");
-        seen(water, "axolotl", Where.LUSH, "axolotl_bucket");
+        seen(water, "axolotl", Where.CAVES, "axolotl_bucket");
         seen(water, "turtle", Where.COAST, "turtle_scute");
         seen(water, "squid", Where.SEA, "ink_sac");
         seen(water, "glow_squid", Where.DEEP_SEA, "glow_ink_sac");
@@ -117,29 +128,30 @@ final class BestiaryTab {
     private static void folk(Tab tab) {
         Group folk = tab.group("folk", icon("emerald"), "People You Meet", "Leute von unterwegs", "Get to know the folk of these worlds",
                 "Lerne die Leute dieser Welten kennen");
-        seen(folk, "villager", Where.VILLAGE, "bread");
-        seen(folk, "wandering_trader", Where.ROADS, "emerald");
-        seen(folk, "trader_llama", Where.ROADS, "lead");
-        seen(folk, "guild_herald", Where.VILLAGE, "chronicle");
-        seen(folk, "priest", Where.VILLAGE, "candle");
-        seen(folk, "traveler", Where.INN, "cloak");
-        seen(folk, "caravan_leader", Where.ROADS, "chest");
-        seen(folk, "wanderer", Where.CAMPFIRE, "campfire");
-        seen(folk, "archaeologist", Where.DIG, "brush");
-        seen(folk, "fortune_teller", Where.TENT, "tarot_star");
-        seen(folk, "tourney_knight", Where.TOURNEY, "knight_lance");
-        seen(folk, "realm_envoy", Where.COURT, "charter");
-        seen(folk, "goblin_trader", Where.FAE, "gold_coin");
-        seen(folk, "dungeon_trader", Where.DUNGEON, "vault_key");
-        seen(folk, "umbrer", Where.SHADOW, "night_crystal_shard");
-        seen(folk, "umbrer_guard", Where.SHADOW, "nightsteel_sword");
-        seen(folk, "allay", Where.RAIDS, "amethyst_shard");
-        seen(folk, "village_ghost", Where.GHOSTS, "soul_lantern");
+        met(folk, "villager", Where.VILLAGE, "bread");
+        met(folk, "citizen", Where.SETTLEMENT, "bell");
+        met(folk, "wandering_trader", Where.ROADS, "emerald");
+        met(folk, "trader_llama", Where.ROADS, "lead");
+        met(folk, "guild_herald", Where.VILLAGE, "chronicle");
+        met(folk, "priest", Where.VILLAGE, "candle");
+        met(folk, "traveler", Where.INN, "cloak");
+        met(folk, "caravan_leader", Where.ROADS, "chest");
+        met(folk, "wanderer", Where.CAMPFIRE, "campfire");
+        met(folk, "archaeologist", Where.DIG, "brush");
+        met(folk, "fortune_teller", Where.TENT, "tarot_star");
+        met(folk, "tourney_knight", Where.TOURNEY, "knight_lance");
+        met(folk, "realm_envoy", Where.COURT, "charter");
+        met(folk, "goblin_trader", Where.DUNGEON_ROOMS, "gold_coin");
+        met(folk, "dungeon_trader", Where.VILLAGE_EDGE, "vault_key");
+        met(folk, "umbrer", Where.SHADOW, "night_crystal_shard");
+        met(folk, "umbrer_guard", Where.SHADOW, "nightsteel_sword");
+        met(folk, "allay", Where.CAPTIVE, "amethyst_shard");
+        met(folk, "village_ghost", Where.GHOSTS, "soul_lantern");
 
         Group golems = tab.group("golems", icon("iron_block"), "Built by Hand", "Von Hand gebaut", "Bring every golem to life", "Erwecke jeden Golem zum Leben");
         seen(golems, "iron_golem", Where.VILLAGE, "iron_block");
-        seen(golems, "snow_golem", Where.TOWN, "snow_block");
-        seen(golems, "copper_golem", Where.TOWN, "copper_block");
+        seen(golems, "snow_golem", Where.HANDMADE, "snow_block");
+        seen(golems, "copper_golem", Where.HANDMADE, "copper_block");
     }
 
     // =====================================================================================
@@ -166,13 +178,13 @@ final class BestiaryTab {
                 "Begegne allem, was im Dunkeln kriecht");
         seen(creeping, "creeper", Where.NIGHT, "gunpowder");
         seen(creeping, "spider", Where.NIGHT, "string");
-        seen(creeping, "cave_spider", Where.CAVES, "spider_eye");
-        seen(creeping, "silverfish", Where.UNDERGROUND, "stone");
+        seen(creeping, "cave_spider", Where.SULFUR, "spider_eye");
+        seen(creeping, "silverfish", Where.INFESTED, "stone");
         seen(creeping, "slime", Where.SWAMP, "slime_ball");
         seen(creeping, "sulfur_cube", Where.SULFUR, "gunpowder");
         seen(creeping, "witch", Where.SWAMP, "glass_bottle");
-        seen(creeping, "guardian", Where.MONUMENT, "prismarine_shard");
-        seen(creeping, "breeze", Where.CHAMBERS, "breeze_rod");
+        seen(creeping, "guardian", Where.GUARDED, "prismarine_shard");
+        seen(creeping, "breeze", Where.ARENA, "breeze_rod");
         seen(creeping, "creaking", Where.PALE, "resin_clump");
         seen(creeping, "mire_shambler", Where.SWAMP, "bog_heart");
         seen(creeping, "mire_snapper", Where.SWAMP, "venom_fang");
@@ -192,24 +204,24 @@ final class BestiaryTab {
         seen(legends, "ghost_hound", Where.HUNT, "bone");
         seen(legends, "ghost_rider", Where.HUNT, "iron_sword");
 
-        Group outlaws = tab.group("outlaws", icon("iron_sword"), "Swords for Hire", "Raues Volk", "Meet bandits, pirates, marauders and the realms' warriors",
+        Group outlaws = tab.group("outlaws", icon("iron_sword"), "Rough Company", "Raues Volk", "Meet bandits, pirates, marauders and the realms' warriors",
                 "Begegne Banditen, Piraten, Wegelagerern und den Kriegern der Reiche");
         seen(outlaws, "bandit", Where.BANDITS, "iron_sword");
         seen(outlaws, "bandit_archer", Where.BANDITS, "bow");
         seen(outlaws, "bandit_captain", Where.BANDITS, "captain_ring");
         seen(outlaws, "pirate", Where.PIRATES, "cutlass");
         seen(outlaws, "pirate_captain", Where.PIRATES, "pirate_treasure_map");
-        seen(outlaws, "pillager", Where.RAIDS, "crossbow");
-        seen(outlaws, "vindicator", Where.RAIDS, "iron_axe");
-        seen(outlaws, "evoker", Where.RAIDS, "totem_of_undying");
-        seen(outlaws, "vex", Where.RAIDS, "iron_sword");
-        seen(outlaws, "ravager", Where.RAIDS, "saddle");
+        seen(outlaws, "pillager", Where.PATROLS, "crossbow");
+        seen(outlaws, "vindicator", Where.RAVENROCK, "iron_axe");
+        seen(outlaws, "evoker", Where.RAVENROCK, "totem_of_undying");
+        seen(outlaws, "vex", Where.RAVENROCK, "iron_sword");
         seen(outlaws, "realm_footman", Where.CASTLES, "steel_sword");
         seen(outlaws, "realm_archer", Where.CASTLES, "bow");
         seen(outlaws, "realm_crossbowman", Where.CASTLES, "crossbow");
         seen(outlaws, "realm_knight", Where.CASTLES, "steel_helmet");
         seen(outlaws, "realm_captain", Where.CASTLES, "steel_halberd");
         seen(outlaws, "realm_lord", Where.CASTLES, "gemstone_crown");
+        seen(outlaws, "warhorse", Where.TOURNEY, "steel_barding");
     }
 
     // =====================================================================================
@@ -220,10 +232,10 @@ final class BestiaryTab {
         Group nether = tab.group("nether", icon("netherrack"), "Children of the Fire", "Kinder des Feuers", "Meet every creature of the Nether",
                 "Begegne jedem Wesen des Nethers");
         seen(nether, "piglin", Where.NETHER, "gold_ingot");
-        seen(nether, "piglin_brute", Where.NETHER, "golden_axe");
+        seen(nether, "piglin_brute", Where.NETHER_GOLD, "golden_axe");
         seen(nether, "zombified_piglin", Where.NETHER, "gold_nugget");
         seen(nether, "hoglin", Where.NETHER, "porkchop");
-        seen(nether, "zoglin", Where.NETHER, "rotten_flesh");
+        seen(nether, "zoglin", Where.ASTRAY, "rotten_flesh");
         seen(nether, "strider", Where.NETHER_LAVA, "warped_fungus");
         seen(nether, "ghast", Where.NETHER, "ghast_tear");
         seen(nether, "blaze", Where.NETHER_FORT, "blaze_rod");
@@ -245,7 +257,7 @@ final class BestiaryTab {
         seen(dusk, "fae_wisp", Where.FAE, "wisp_dust");
         seen(dusk, "mushroomling", Where.FAE, "red_mushroom");
         seen(dusk, "thorn_wight", Where.FAE, "sweet_berries");
-        seen(dusk, "moon_moth", Where.FAE, "fae_dust");
+        seen(dusk, "moon_moth", Where.MOTHS, "fae_dust");
 
         Group beyond = tab.group("beyond", icon("ender_eye"), "From Beyond", "Von jenseits", "Meet the creatures of the End, the Void and the Abyss",
                 "Begegne den Wesen des Ends, der Leere und des Abgrunds");
@@ -256,6 +268,7 @@ final class BestiaryTab {
         seen(beyond, "rift_hound", Where.END, "bone");
         seen(beyond, "void_maw", Where.VOID, "void_shard");
         seen(beyond, "star_ray", Where.VOID, "star_shard");
+        seen(beyond, "star_spiderling", Where.WEAVER, "string");
         seen(beyond, "shard_warden", Where.ABYSS, "abyssite_shard");
         seen(beyond, "distortling", Where.ABYSS, "abyssite_shard");
     }
@@ -296,67 +309,68 @@ final class BestiaryTab {
     private static void bosses(Tab tab) {
         Group dragons = tab.group("dragons", icon("dragon_compass"), "Before the Dragons", "Vor den Drachen", "Stand before every elemental dragon and Nyxar",
                 "Steh vor jedem Elementardrachen und vor Nyxar");
-        faced(dragons, "fire_dragon_boss", Where.LAIR, "fire_dragon_scale");
-        faced(dragons, "ice_dragon_boss", Where.LAIR, "ice_dragon_scale");
-        faced(dragons, "lightning_dragon_boss", Where.LAIR, "lightning_dragon_scale");
-        faced(dragons, "nature_dragon_boss", Where.LAIR, "nature_dragon_scale");
-        faced(dragons, "earth_dragon_boss", Where.LAIR, "earth_dragon_scale");
-        faced(dragons, "water_dragon_boss", Where.LAIR, "water_dragon_scale");
-        faced(dragons, "shadow_dragon_boss", Where.SHADOW, "shadow_heart");
+        faced(dragons, "fire_dragon_boss", "vulkankrater", "fire_dragon_scale");
+        faced(dragons, "ice_dragon_boss", "gletscherkessel", "ice_dragon_scale");
+        faced(dragons, "lightning_dragon_boss", "sturmgipfel", "lightning_dragon_scale");
+        faced(dragons, "nature_dragon_boss", "uralter_hain", "nature_dragon_scale");
+        faced(dragons, "earth_dragon_boss", "felsschlucht", "earth_dragon_scale");
+        faced(dragons, "water_dragon_boss", "versunkene_grotte", "water_dragon_scale");
+        faced(dragons, "shadow_dragon_boss", "zitadelle", "shadow_heart");
+        seen(dragons, "vineling", Where.VERDANTIS, "vine");
 
         Group mages = tab.group("mages", icon("aetherit_staff"), "The Circle of Archmages", "Der Kreis der Erzmagier", "Stand before all six archmages",
                 "Steh vor allen sechs Erzmagiern");
-        faced(mages, "fire_mage", Where.TOWER, "fire_spell_tablet");
-        faced(mages, "ice_mage", Where.TOWER, "ice_spell_tablet");
-        faced(mages, "lightning_mage", Where.TOWER, "lightning_spell_tablet");
-        faced(mages, "nature_mage", Where.TOWER, "nature_spell_tablet");
-        faced(mages, "earth_mage", Where.TOWER, "earth_spell_tablet");
-        faced(mages, "water_mage", Where.TOWER, "water_spell_tablet");
+        faced(mages, "fire_mage", "magierturm_feuer", "fire_spell_tablet");
+        faced(mages, "ice_mage", "magierturm_eis", "ice_spell_tablet");
+        faced(mages, "lightning_mage", "magierturm_blitz", "lightning_spell_tablet");
+        faced(mages, "nature_mage", "magierturm_natur", "nature_spell_tablet");
+        faced(mages, "earth_mage", "magierturm_erde", "earth_spell_tablet");
+        faced(mages, "water_mage", "magierturm_wasser", "water_spell_tablet");
 
         Group great = tab.group("great", icon("netherite_sword"), "Eye to Eye", "Auge in Auge", "Stand before the great bosses of all worlds",
                 "Steh vor den großen Bossen aller Welten");
-        faced(great, "robber_knight", Where.OVERWORLD, "morning_star");
-        faced(great, "quetzara", Where.JUNGLE, "quetzal_feather");
-        faced(great, "minotaur", Where.OVERWORLD, "labrys");
-        faced(great, "cyclops", Where.SEA, "bone");
-        faced(great, "necromancer", Where.OVERWORLD, "soul_scythe");
+        faced(great, "robber_knight", "raubritterburg", "morning_star");
+        faced(great, "quetzara", "schlangentempel", "quetzal_feather");
+        faced(great, "minotaur", "labyrinth", "labrys");
+        faced(great, "cyclops", "zyklopeninsel", "bone");
+        faced(great, "necromancer", "totenacker", "soul_scythe");
         faced(great, "wild_huntsman", Where.HUNT, "bow");
-        faced(great, "ventor", Where.UNDERGROUND, "storm_trident");
-        faced(great, "sordin", Where.DEEP_DARK, "tuning_fork");
+        faced(great, "ventor", "pruefungsarena", "storm_trident");
+        faced(great, "sordin", "stille_kathedrale", "tuning_fork");
         faced(great, "warden", Where.DEEP_DARK, "sculk_shrieker");
-        faced(great, "elder_guardian", Where.MONUMENT, "prismarine_shard");
-        faced(great, "reef_colossus", Where.SEA, "tide_spear");
-        faced(great, "anni_troll", Where.OVERWORLD, "glitch_shard");
-        faced(great, "glutschmied", Where.NETHER, "glut_spear");
-        faced(great, "ignara", Where.NETHER, "flame_whip");
-        faced(great, "wither", Where.NETHER, "nether_star");
+        faced(great, "elder_guardian", "korallenpalast", "prismarine_shard");
+        faced(great, "reef_colossus", "atoll", "tide_spear");
+        faced(great, "anni_troll", "fehlerzone", "glitch_shard");
+        faced(great, "glutschmied", "aschenesse", "glut_spear");
+        faced(great, "ignara", "flammenheiligtum", "flame_whip");
+        faced(great, "wither", Where.SUMMONED, "nether_star");
         faced(great, "minecraft:ender_dragon", Where.END, "dragon_egg");
-        faced(great, "asteria", Where.END, "star_lance");
-        faced(great, "phasmor", Where.END, "phase_blade");
-        faced(great, "moth_queen", Where.FAE, "fae_elytra");
-        faced(great, "miss_mystik", Where.FAE, "mystic_top_hat");
-        faced(great, "stone_keeper", Where.FAE, "keeper_maul");
-        faced(great, "soul_shepherd", Where.SHADOW, "shepherd_crook");
-        faced(great, "kraken", Where.URMEER, "kraken_fishing_rod");
-        faced(great, "sea_witch", Where.URMEER, "sea_witch_staff");
-        faced(great, "star_weaver", Where.VOID, "star_bow");
-        faced(great, "shattered_king", Where.VOID, "shattered_crown");
-        faced(great, "hour_warden", Where.ABYSS, "minute_hand");
-        faced(great, "world_eater", Where.ABYSS, "world_spear");
+        faced(great, "asteria", "sternwarte", "star_lance");
+        faced(great, "phasmor", "phasenheiligtum", "phase_blade");
+        faced(great, "moth_queen", "mondhain", "fae_elytra");
+        faced(great, "miss_mystik", "zauberbuehne", "mystic_top_hat");
+        faced(great, "stone_keeper", "mondsteinbruch", "keeper_maul");
+        faced(great, "soul_shepherd", "seelenpferch", "shepherd_crook");
+        faced(great, "kraken", "krakenschlund", "kraken_fishing_rod");
+        faced(great, "sea_witch", "hexengrotte", "sea_witch_staff");
+        faced(great, "star_weaver", "sternennetz", "star_bow");
+        faced(great, "shattered_king", "thron", "shattered_crown");
+        faced(great, "hour_warden", "uhrturm", "minute_hand");
+        faced(great, "world_eater", "schlund_der_welten", "world_spear");
 
         Group keepers = tab.group("keepers", icon("chain_belt"), "Keepers of the Wonders", "Hüter der Wunder", "Stand before every mini boss",
                 "Steh vor jedem Mini-Boss");
-        faced(keepers, "crypt_king", Where.UNDERGROUND, "bone");
-        faced(keepers, "brood_mother", Where.UNDERGROUND, "cobweb");
-        faced(keepers, "rune_warden", Where.UNDERGROUND, "blank_rune_stone");
-        faced(keepers, "troll_father", Where.UNDERGROUND, "troll_club");
-        faced(keepers, "gorrak", Where.NETHER, "jailer_bracelet");
-        faced(keepers, "chorus_warden", Where.END, "chorus_ring");
-        faced(keepers, "shadow_archivist", Where.SHADOW, "archivist_amulet");
-        faced(keepers, "void_keeper", Where.VOID, "beacon_ring");
-        faced(keepers, "chain_lord", Where.ABYSS, "chain_belt");
-        faced(keepers, "ghost_captain", Where.URMEER, "captain_amulet");
-        faced(keepers, "thorn_queen", Where.FAE, "rose_bracelet");
+        faced(keepers, "crypt_king", "gruft", "bone");
+        faced(keepers, "brood_mother", "brutgrotte", "cobweb");
+        faced(keepers, "rune_warden", "zwergenhalle", "blank_rune_stone");
+        faced(keepers, "troll_father", "trollhoehle", "troll_club");
+        faced(keepers, "gorrak", "glutkerker", "jailer_bracelet");
+        faced(keepers, "chorus_warden", "chorusgarten", "chorus_ring");
+        faced(keepers, "shadow_archivist", "schattenbibliothek", "archivist_amulet");
+        faced(keepers, "void_keeper", "leuchtfeuer", "beacon_ring");
+        faced(keepers, "chain_lord", "kettenfeste", "chain_belt");
+        faced(keepers, "ghost_captain", "galeone", "captain_amulet");
+        faced(keepers, "thorn_queen", "dornenschloss", "rose_bracelet");
         faced(keepers, "jackal_warden", Where.TOMB, "khopesh");
         faced(keepers, "sand_pharaoh", Where.TOMB, "scarab_amulet");
         faced(keepers, "spider_knight", Where.NEST, "serpent_fang");
@@ -378,21 +392,25 @@ final class BestiaryTab {
         tame(tame, "wolf", "bone");
         tame(tame, "cat", "cod");
         tame(tame, "parrot", "wheat_seeds");
-        tame(tame, "horse", "saddle");
-        tame(tame, "donkey", "chest");
-        tame(tame, "mule", "golden_carrot");
-        tame(tame, "llama", "hay_block");
+        breakIn(tame, "horse", "saddle");
+        breakIn(tame, "donkey", "saddle");
+        breakIn(tame, "mule", "saddle");
+        breakIn(tame, "llama", "lead");
         tame(tame, "fox", "chicken");
         tame(tame, "raven", "gold_nugget");
         tame(tame, "owl", "rabbit");
-        tame(tame, "carrier_pigeon", "beetroot_seeds");
-        tame(tame, "griffin", "rabbit_foot");
+        tame(tame, "carrier_pigeon", "wheat_seeds");
+        tame(tame, "griffin", "rabbit");
+        breakIn(tame, "primeval_elk", "saddle");
+        breakIn(tame, "mammoth", "saddle");
         tame(tame, "snow_leopard", "mutton");
         tame(tame, "ember_salamander", "magma_cream");
         tame(tame, "mushroomling", "red_mushroom");
         tame(tame, "bloodhound", "beef");
-        tame(tame, "truffle_pig", "truffle");
+        tame(tame, "truffle_pig", "brown_mushroom");
+        tame(tame, "nautilus", "pufferfish");
         tame(tame, "giant_turtle", "seagrass");
+        tame(tame, "star_ray", "void_bloom");
         tame(tame, "mimic", "gold_ingot");
 
         Group young = tab.group("offspring", icon("egg"), "Pitter-Patter", "Trippelschritte", "Raise young of every kind",
@@ -409,6 +427,7 @@ final class BestiaryTab {
         breed(young, "camel", "cactus");
         breed(young, "wolf", "beef");
         breed(young, "cat", "salmon");
+        breed(young, "wildcat", "cod");
         breed(young, "fox", "sweet_berries");
         breed(young, "bee", "dandelion");
         breed(young, "panda", "bamboo");
@@ -420,10 +439,14 @@ final class BestiaryTab {
         breed(young, "strider", "warped_fungus");
         breed(young, "hoglin", "crimson_fungus");
         breed(young, "deer", "apple");
-        breed(young, "primeval_elk", "glow_berries");
+        breed(young, "primeval_elk", "golden_carrot");
+        breed(young, "mammoth", "golden_carrot");
         breed(young, "goose", "beetroot_seeds");
         breed(young, "wild_boar", "potato");
+        breed(young, "truffle_pig", "brown_mushroom");
         breed(young, "giant_crab", "kelp");
+        breed(young, "nautilus", "pufferfish");
+        breed(young, "giant_turtle", "seagrass");
         breed(young, "moon_stag", "soul_berries");
         breed(young, "snow_leopard", "mutton");
         breed(young, "ember_salamander", "magma_cream");
@@ -436,14 +459,17 @@ final class BestiaryTab {
         ride(saddle, "donkey", "saddle");
         ride(saddle, "mule", "saddle");
         ride(saddle, "pig", "carrot_on_a_stick");
-        ride(saddle, "camel", "cactus");
+        ride(saddle, "camel", "saddle");
         ride(saddle, "strider", "warped_fungus_on_a_stick");
-        ride(saddle, "skeleton_horse", "bone");
-        ride(saddle, "zombie_horse", "rotten_flesh");
-        ride(saddle, "nautilus", "nautilus_shell");
+        ride(saddle, "skeleton_horse", "saddle");
+        ride(saddle, "zombie_horse", "saddle");
+        ride(saddle, "primeval_elk", "saddle");
+        ride(saddle, "mammoth", "saddle");
+        ride(saddle, "griffin", "saddle");
+        ride(saddle, "nautilus", "saddle");
+        ride(saddle, "giant_turtle", "saddle");
         ride(saddle, "happy_ghast", "white_harness");
-        ride(saddle, "mammoth", "chest");
-        ride(saddle, "giant_turtle", "turtle_scute");
+        ride(saddle, "star_ray", "star_shard");
         saddle.challenge("ride_far", icon("golden_horse_armor"), new Catalogue.Goal.Reach(Meters.RIDDEN, 50_000), "Horse Whisperer", "Pferdeflüsterer",
                 "Travel 50,000 blocks on the back of animals", "Leg auf dem Rücken von Tieren 50.000 Blöcke zurück");
     }

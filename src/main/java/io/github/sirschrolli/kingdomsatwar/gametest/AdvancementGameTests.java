@@ -19,14 +19,15 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests der eigenen Fortschritte (2.0): Es gibt nur noch die sechs Reiter der Mod (jeder mit Wurzel, Bild und Hintergrund,
- * keiner leer) und keinen Fortschritt von Minecraft mehr außer den unsichtbaren Rezepten; seit dem großen Talentbaum (3.8.0) auch
- * keine Ränge und Titel des Heldenwegs mehr.
+ * Tests der eigenen Fortschritte (2.0): Es gibt nur noch die Reiter der Mod (sechs gewachsene und seit 1.0 Beta 19 acht große; jeder mit
+ * Wurzel, Bild und Hintergrund, keiner leer) und keinen Fortschritt von Minecraft mehr außer den unsichtbaren Rezepten; seit dem großen
+ * Talentbaum (3.8.0) auch keine Ränge und Titel des Heldenwegs mehr. Das Verzeichnis der großen Reiter prüfen {@link CatalogueGameTests}.
  */
 final class AdvancementGameTests {
     private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> TESTS = new ArrayList<>();
-    private static final List<String> TABS = List.of("kingdoms", "dragons", "hero", "worlds", "bosses", "adventure");
+    private static final List<String> TABS = List.of("kingdoms", "dragons", "hero", "worlds", "bosses", "adventure", "bestiary", "hunt", "explorer", "armoury",
+            "kitchen", "angler", "settlement", "milestones");
 
     static {
         TESTS.add(ModGameTests.TEST_FUNCTIONS.register("advancements_tabs", () -> AdvancementGameTests::tabs));

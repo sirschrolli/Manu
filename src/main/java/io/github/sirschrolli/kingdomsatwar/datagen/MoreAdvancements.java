@@ -33,7 +33,9 @@ final class MoreAdvancements {
                     .save(output, first.identifier().toString());
             Advancement.Builder complete = builder(tab.complete(), root);
             for (Group group : tab.groups()) {
-                complete.addCriterion(group.head().name(), ModAdvancements.granted());
+                if (!group.optional()) {
+                    complete.addCriterion(group.head().name(), ModAdvancements.granted());
+                }
                 Advancement.Builder head = builder(group.head(), root);
                 for (Entry entry : group.entries()) {
                     head.addCriterion(entry.name(), ModAdvancements.granted());
@@ -101,12 +103,17 @@ final class MoreAdvancements {
         // Bestiarium
         pattern(text, "seen.title", "Spotted: %s", "Gesichtet: %s");
         pattern(text, "seen.description", "See this creature up close. Where to find it: %s", "Sieh dieses Wesen aus der Nähe. Zu finden: %s");
+        pattern(text, "met.title", "Met: %s", "Begegnet: %s");
+        pattern(text, "met.description", "Make their acquaintance. Where to find them: %s", "Mach ihre Bekanntschaft. Zu finden: %s");
         pattern(text, "faced.title", "Face to Face: %s", "Auge in Auge: %s");
         pattern(text, "faced.description", "Stand before this boss. Where to find it: %s", "Steh diesem Boss gegenüber. Zu finden: %s");
+        pattern(text, "awaits.title", "Face to Face: %s", "Auge in Auge: %s");
+        pattern(text, "awaits.description", "Stand before this boss. It waits here: %s", "Steh diesem Boss gegenüber. Er wartet hier: %s");
         pattern(text, "tame.title", "Tamed: %s", "Gezähmt: %s");
-        pattern(text, "tame.description", "Win this animal's trust", "Gewinne das Vertrauen dieses Tiers");
+        pattern(text, "tame.description", "Win its trust. It likes: %s", "Gewinne sein Vertrauen. Es mag: %s");
+        pattern(text, "tame.break_in", "Climb on and stay on until it stops throwing you off", "Steig auf und bleib oben, bis es dich nicht mehr abwirft");
         pattern(text, "breed.title", "Offspring: %s", "Nachwuchs: %s");
-        pattern(text, "breed.description", "Raise young of this animal. It likes: %s", "Sorg bei diesem Tier für Nachwuchs. Es mag: %s");
+        pattern(text, "breed.description", "Raise young of these animals. They like: %s", "Sorg für Nachwuchs. Diese Tiere mögen: %s");
         pattern(text, "ride.title", "In the Saddle: %s", "Aufgesessen: %s");
         pattern(text, "ride.description", "Ride this animal", "Reite auf diesem Tier");
         // Die Jagd
@@ -122,13 +129,21 @@ final class MoreAdvancements {
         pattern(text, "place.title", "Discovered: %s", "Entdeckt: %s");
         pattern(text, "place.description", "Find this place. It lies %s", "Finde diesen Ort. Er liegt %s");
         // Waffenkammer
-        pattern(text, "craft.title", "Owned: %s", "Im Besitz: %s");
-        pattern(text, "craft.description", "Craft it or find it", "Stell es her oder finde es");
+        pattern(text, "own.title", "Owned: %s", "Im Besitz: %s");
+        pattern(text, "own.metal", "Smelt it, refine it or craft it", "Schmilz es, veredle es oder stell es her");
+        pattern(text, "own.weapon", "Forge this weapon or win it", "Schmiede diese Waffe oder erbeute sie");
+        pattern(text, "own.gear", "Craft it or find it on your journeys", "Stell es her oder finde es auf deinen Reisen");
+        pattern(text, "own.rune", "Carve it yourself or find it in the halls of the dwarves", "Ritz ihn selbst oder finde ihn in den Hallen der Zwerge");
+        pattern(text, "own.relic", "Craft it from the rarest treasures of all worlds", "Fertige es aus den seltensten Schätzen aller Welten");
+        pattern(text, "own.travel", "Craft it, buy it or find it along the way", "Stell es her, kauf es oder finde es unterwegs");
+        pattern(text, "own.tool", "Craft this tool or find it", "Stell dieses Werkzeug her oder finde es");
+        pattern(text, "own.engine", "Build it for your army", "Bau es für dein Heer");
         pattern(text, "find.title", "Found: %s", "Gefunden: %s");
         pattern(text, "find.description", "Find it %s", "Zu finden %s");
         pattern(text, "trophy.title", "Trophy: %s", "Trophäe: %s");
         pattern(text, "trophy.description", "Dropped by: %s", "Beute von: %s");
-        pattern(text, "suit.description", "Wear all pieces of this armour at the same time", "Trage alle Teile dieser Rüstung zugleich");
+        pattern(text, "suit.description", "Wear all four pieces of this armour at the same time. One of them: %s",
+                "Trage alle vier Teile dieser Rüstung zugleich. Dazu gehört: %s");
         pattern(text, "mine.title", "Mined: %s", "Abgebaut: %s");
         pattern(text, "mine.description", "Mine this ore. It lies %s", "Bau dieses Erz ab. Es liegt %s");
         pattern(text, "jewel.title", "Jewel: %s", "Schmuckstück: %s");
@@ -140,8 +155,8 @@ final class MoreAdvancements {
         pattern(text, "jewel.boss", "One of the bosses guards it", "Einer der Bosse hütet es");
         pattern(text, "jewel.merchant", "Travelling merchants sell it", "Reisende Händler verkaufen es");
         pattern(text, "enchanted.title", "Enchantment: %s", "Verzauberung: %s");
-        pattern(text, "enchanted.description", "Hold an item or a book with this enchantment in your hands",
-                "Halte einen Gegenstand oder ein Buch mit dieser Verzauberung in Händen");
+        pattern(text, "enchanted.description", "Own something with this enchantment, a book is enough. Where to find it: %s",
+                "Besitze etwas mit dieser Verzauberung, ein Buch genügt. Zu finden: %s");
         // Küche
         pattern(text, "eat.title", "Tasted: %s", "Gekostet: %s");
         pattern(text, "eat.description", "Eat it", "Iss es");
@@ -154,10 +169,12 @@ final class MoreAdvancements {
         pattern(text, "fish.water", "Catch a fish that lives here: %s", "Fang einen Fisch, der hier lebt: %s");
         pattern(text, "fish.chapter1.title", "Opened Chapter: %s", "Aufgeschlagen: %s");
         pattern(text, "fish.chapter2.title", "Well-Read: %s", "Belesen: %s");
+        pattern(text, "fish.chapter.first", "Catch a fish from this chapter of the fish book: %s", "Fang einen Fisch aus diesem Kapitel des Fischbuchs: %s");
         pattern(text, "fish.chapter.description", "Catch %s different kinds of fish from this chapter of the fish book: %s",
                 "Fang %s verschiedene Fischarten aus diesem Kapitel des Fischbuchs: %s");
         pattern(text, "fish.rarity1.title", "Rare Guest: %s", "Seltener Gast: %s");
         pattern(text, "fish.rarity2.title", "Whole Shoal: %s", "Ein ganzer Schwarm: %s");
+        pattern(text, "fish.rarity.first", "Catch a fish of this rarity: %s", "Fang einen Fisch dieser Seltenheit: %s");
         pattern(text, "fish.rarity.description", "Catch %s different kinds of fish of this rarity: %s", "Fang %s verschiedene Fischarten dieser Seltenheit: %s");
         // Siedlung
         pattern(text, "build.description", "Have this building in your settlement: %s", "Hab diesen Bau in deiner Siedlung: %s");

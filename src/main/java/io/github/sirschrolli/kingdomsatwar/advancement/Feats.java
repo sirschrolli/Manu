@@ -5,17 +5,22 @@ import io.github.sirschrolli.kingdomsatwar.entity.arena.StormTridentEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty;
 import io.github.sirschrolli.kingdomsatwar.entity.monster.WerewolfEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.fae.FaeGate;
+import io.github.sirschrolli.kingdomsatwar.fae.Mondhain;
+import io.github.sirschrolli.kingdomsatwar.fae.Mondsteinbruch;
+import io.github.sirschrolli.kingdomsatwar.fae.MystikStage;
 import io.github.sirschrolli.kingdomsatwar.knight.ThrownWeaponEntity;
+import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellProjectile;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,11 +50,14 @@ public final class Feats {
     public static final double LONG_SHOT = 40.0;
     public static final double SNIPER_SHOT = 80.0;
     public static final double GREAT_FALL = 60.0;
+    /** So tief unter dem Meeresspiegel (Blöcke): fast bis auf den Grund der Tiefsee. */
+    public static final int DEEP_DIVE = 25;
     public static final float BIG_HIT = 50.0f;
     public static final float HUGE_HIT = 150.0f;
     /** So viele Ticks nach einem Sturz muss man noch leben. */
     private static final int LANDED = 20;
-    private static final int REMEMBERED_BOSSES = 32;
+    /** Unter diesem Namen merkt sich ein Boss, wer gegen ihn kämpft – so gilt es auch nach dem Neuladen noch. */
+    private static final String DUELS = "kaw_duels";
 
     /** Was ein Spieler in den letzten Augenblicken getan hat. */
     private static final class Moves {
@@ -57,8 +65,6 @@ public final class Feats {
         final long[] kills = new long[10];
         int next;
         int fellAt = -1;
-        /** Bosse, die ihn getroffen haben. */
-        final Set<UUID> hurtBy = new LinkedHashSet<>();
 
         Moves() {
             Arrays.fill(this.kills, Long.MIN_VALUE / 2);
@@ -75,10 +81,6 @@ public final class Feats {
 
     static void forget(UUID player) {
         MOVES.remove(player);
-    }
-
-    static void forget() {
-        MOVES.clear();
     }
 
     private static boolean monster(LivingEntity entity) {
@@ -110,6 +112,11 @@ public final class Feats {
         } else if (source.is(DamageTypeTags.IS_FALL) && victim.getKillCredit() instanceof ServerPlayer player) {
             Collector.give(player, "hunt/fall");
         }
+        // Verbrennt, ertrinkt oder stürzt es nach seinem Hieb, schreibt Minecraft den Sieg nicht der Art zu (nur „Monster getötet“) – hier
+        // zählt er. Bei Bossen sorgt BossParty#honour dafür.
+        if (!BossParty.isBoss(victim) && victim.getKillCredit() instanceof ServerPlayer slayer && slayer != blow) {
+            slayer.awardStat(Stats.ENTITY_KILLED.get(victim.getType()));
+        }
         List<UUID> party = BossParty.isBoss(victim) ? BossParty.members(victim) : List.of();
         if (party.size() >= 2) {
             for (UUID id : party) {
@@ -139,7 +146,7 @@ public final class Feats {
             if (victim instanceof AbstractSkeleton) {
                 Collector.give(player, "hunt/own_medicine");
             }
-        } else if (direct == player && source.is(DamageTypes.INDIRECT_MAGIC)) {
+        } else if (direct instanceof SpellProjectile || direct == player && source.is(DamageTypes.INDIRECT_MAGIC)) {
             Collector.give(player, "hunt/spell");
         } else if (direct == player && player.getMainHandItem().isEmpty() && source.is(DamageTypes.PLAYER_ATTACK)) {
             Collector.give(player, "hunt/fist");
@@ -147,7 +154,7 @@ public final class Feats {
         if (victim.isOnFire()) {
             Collector.give(player, "hunt/fire");
         }
-        if (player.isPassenger()) {
+        if (player.getVehicle() instanceof LivingEntity) {
             Collector.give(player, "hunt/saddle");
         }
         if (player.isFallFlying()) {
@@ -174,7 +181,7 @@ public final class Feats {
             Collector.give(player, "hunt/rampage");
         }
         if (boss(victim)) {
-            if (!moves.hurtBy.contains(victim.getUUID())) {
+            if (!victim.getPersistentData().getCompoundOrEmpty(DUELS).getCompoundOrEmpty(player.getStringUUID()).getBooleanOr("hurt", false)) {
                 Collector.give(player, "hunt/untouched_boss");
             }
             boolean naked = true;
@@ -192,17 +199,37 @@ public final class Feats {
         return moves.kills[Math.floorMod(moves.next - n, moves.kills.length)];
     }
 
+    /**
+     * Ein Schlagabtausch zwischen Spieler und Boss, vermerkt im Boss: Ob der Boss ihn in diesem Kampf schon getroffen hat. Nach einer langen
+     * Pause (wie bei {@link BossParty}) beginnt ein neuer Kampf, und der alte Treffer ist vergessen.
+     */
+    private static void duel(LivingEntity boss, ServerPlayer player, boolean hurt) {
+        long now = boss.level().getGameTime();
+        CompoundTag duels = boss.getPersistentData().getCompoundOrEmpty(DUELS);
+        CompoundTag duel = duels.getCompoundOrEmpty(player.getStringUUID());
+        boolean before = duel.getBooleanOr("hurt", false) && now - duel.getLongOr("last", 0L) <= BossParty.FORGET_TICKS;
+        duel.putBoolean("hurt", hurt || before);
+        duel.putLong("last", now);
+        duels.put(player.getStringUUID(), duel);
+        boss.getPersistentData().put(DUELS, duels);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onDamage(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
+        if (event.getInflictedDamage() <= 0.0f) {
+            return;
+        }
         if (event.getEntity() instanceof ServerPlayer player) {
-            if (event.getInflictedDamage() > 0.0f && source.getEntity() instanceof LivingEntity foe && boss(foe)) {
-                Set<UUID> hurtBy = moves(player).hurtBy;
-                if (hurtBy.add(foe.getUUID()) && hurtBy.size() > REMEMBERED_BOSSES) {
-                    hurtBy.remove(hurtBy.iterator().next());
-                }
+            if (source.getEntity() instanceof LivingEntity foe && boss(foe)) {
+                duel(foe, player, true);
             }
-        } else if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && !source.is(DamageTypes.INDIRECT_MAGIC)) {
+            return;
+        }
+        if (source.getEntity() instanceof ServerPlayer player && boss(event.getEntity())) {
+            duel(event.getEntity(), player, false);
+        }
+        if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && !source.is(DamageTypes.INDIRECT_MAGIC)) {
             float dealt = event.getInflictedDamage();
             if (dealt >= BIG_HIT) {
                 Collector.give(player, "hunt/big_hit");
@@ -241,20 +268,23 @@ public final class Feats {
         }
     }
 
-    /** Die Enden der Oberwelt: ganz oben, ganz unten, weit weg. */
+    /** Die Enden der Oberwelt: ganz oben, ganz unten, weit weg. Und die Lichtungen des Feenreichs, die keine Bauwerke sind. */
     static void travel(ServerPlayer player) {
         ServerLevel level = player.level();
+        BlockPos pos = player.blockPosition();
+        if (level.dimension() == FaeGate.FAE_REALM) {
+            glades(player, level.getSeed(), pos.getX(), pos.getZ());
+        }
         if (level.dimension() != Level.OVERWORLD) {
             return;
         }
-        BlockPos pos = player.blockPosition();
         if (pos.getY() > 250) {
             Collector.give(player, "explorer/height");
         }
         if (pos.getY() <= level.getMinY() + 5) {
             Collector.give(player, "explorer/bottom");
         }
-        if (player.isUnderWater() && pos.getY() <= level.getSeaLevel() - 40 && level.canSeeSkyFromBelowWater(pos)) {
+        if (player.isUnderWater() && pos.getY() <= level.getSeaLevel() - DEEP_DIVE && level.canSeeSkyFromBelowWater(pos)) {
             Collector.give(player, "explorer/deep_dive");
         }
         BlockPos spawn = level.getRespawnData().pos();
@@ -266,6 +296,19 @@ public final class Feats {
         }
         if (far >= 50_000.0) {
             Collector.give(player, "explorer/very_far");
+        }
+    }
+
+    /** Mondhain, Mondsteinbruch und Zauberbühne: Wo sie liegen, folgt aus dem Startwert der Welt. */
+    public static void glades(ServerPlayer player, long seed, int x, int z) {
+        if (!Collector.has(player, "explorer/place_mondhain") && Mondhain.near(seed, x, z, Mondhain.CLEARING)) {
+            Collector.give(player, "explorer/place_mondhain");
+        }
+        if (!Collector.has(player, "explorer/place_mondsteinbruch") && Mondsteinbruch.near(seed, x, z, Mondsteinbruch.CLEARING)) {
+            Collector.give(player, "explorer/place_mondsteinbruch");
+        }
+        if (!Collector.has(player, "explorer/place_zauberbuehne") && MystikStage.near(seed, x, z, MystikStage.CLEARING)) {
+            Collector.give(player, "explorer/place_zauberbuehne");
         }
     }
 }

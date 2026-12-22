@@ -26,6 +26,11 @@
     "WebBlockMixin"
   ],
   "client": [
+    "client.AdvancementTabMixin",
+    "client.AdvancementToastAccess",
+    "client.AdvancementWidgetAccess",
+    "client.AdvancementWidgetMixin",
+    "client.AdvancementsScreenMixin",
     "client.CameraAccess",
     "client.ChannelAccess",
     "client.EnchantmentScreenMixin",

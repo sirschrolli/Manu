@@ -243,6 +243,9 @@ public class StarRayEntity extends PathfinderMob {
                     this.fleeTicks = 0;
                     level.sendParticles(ParticleTypes.HEART, this.getX(), this.getY(1.0), this.getZ(), 7, 0.8, 0.3, 0.8, 0.0);
                     this.playSound(ModSounds.STAR_RAY_AMBIENT.get(), 1.2f, 1.3f);
+                    if (player instanceof net.minecraft.server.level.ServerPlayer tamer) {
+                        io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(tamer, "bestiary/tame_star_ray");
+                    }
                 } else {
                     level.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY(1.0), this.getZ(), 7, 0.6, 0.3, 0.6, 0.02);
                 }
