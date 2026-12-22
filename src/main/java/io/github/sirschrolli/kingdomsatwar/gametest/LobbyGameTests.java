@@ -54,6 +54,7 @@ final class LobbyGameTests {
         test("lobby_shelter", LobbyGameTests::shelter);
         test("lobby_start", LobbyGameTests::start);
         test("lobby_host_leaves", LobbyGameTests::hostLeaves);
+        test("lobby_operator", LobbyGameTests::operator);
         test("lobby_late", LobbyGameTests::late);
         test("lobby_groups", LobbyGameTests::groups);
         test("lobby_clock", LobbyGameTests::clock);
@@ -248,14 +249,15 @@ final class LobbyGameTests {
         helper.succeed();
     }
 
-    /** Ein eigener Server: Kommt ein Zweiter, während der Erste noch überlegt, ist der Warteraum offen; geht der Gastgeber, übernimmt der Nächste. */
+    /** Ein eigener Server: Der Erste landet ohne Frage im Warteraum, wer dazukommt, auch; geht der Gastgeber, übernimmt der Nächste. */
     private static void hostLeaves(GameTestHelper helper) {
         Lobby.trial(Ask.SERVER, () -> {
             ServerPlayer a = arrive(helper, "server-a");
             ServerPlayer b = null;
             ServerPlayer c = null;
             try {
-                helper.assertValueEqual(phase(a), Phase.ASK_SERVER, "Frage an den Ersten");
+                helper.assertTrue(phase(a) == Phase.ROOM && Lobby.waits(a) && Lobby.view(a).host().equals(a.getUUID()),
+                        "Der Erste öffnet den Warteraum nicht: " + phase(a));
                 b = arrive(helper, "server-b");
                 c = arrive(helper, "server-c");
                 helper.assertTrue(phase(a) == Phase.ROOM && phase(b) == Phase.ROOM && Lobby.view(b).host().equals(a.getUUID()),
@@ -279,7 +281,6 @@ final class LobbyGameTests {
             }
             // hier darf auch ein Gast schon loslegen, wenn ihm das Warten zu lang wird; geht der Letzte, ist auch der Raum zu
             ServerPlayer d = arrive(helper, "server-d");
-            act(d, Action.TOGETHER, false);
             ServerPlayer e = arrive(helper, "server-e");
             act(e, Action.ALONE, false);
             helper.assertTrue(Lobby.isOpen() && phase(d) == Phase.ROOM && phase(e) == Phase.NONE && !Lobby.waits(e), "e kommt nicht aus dem Warteraum");
@@ -287,6 +288,43 @@ final class LobbyGameTests {
             remove(helper, d);
             helper.assertFalse(Lobby.isOpen(), "Der leere Raum bleibt offen");
             remove(helper, e);
+        });
+        helper.succeed();
+    }
+
+    /** Wer den eigenen Server verwaltet, führt auch den Warteraum, wenn andere vor ihm da waren – aber kein Verwalter verdrängt den anderen. */
+    private static void operator(GameTestHelper helper) {
+        ServerPlayer[] players = new ServerPlayer[5];
+        Lobby.trial(Ask.SERVER, () -> {
+            try {
+                players[0] = arrive(helper, "betreiber-a");
+                players[1] = arrive(helper, "betreiber-b");
+                helper.assertTrue(Lobby.view(players[1]).host().equals(players[0].getUUID()), "Der Erste führt den Raum nicht");
+                server(helper).getPlayerList().op(players[1].nameAndId());
+                players[2] = arrive(helper, "betreiber-c");
+                LobbyPayload view = Lobby.view(players[2]);
+                helper.assertTrue(view.host().equals(players[1].getUUID()), "Der Betreiber führt den Warteraum nicht: " + view);
+                helper.assertTrue(view.players().get(1).ready() && !view.players().get(0).ready() && !view.players().get(2).ready(),
+                        "Bereit ist nur, wer führt: " + view);
+                server(helper).getPlayerList().op(players[2].nameAndId());
+                players[3] = arrive(helper, "betreiber-d");
+                helper.assertTrue(Lobby.view(players[3]).host().equals(players[1].getUUID()), "Der zweite Verwalter verdrängt den ersten");
+                remove(helper, players[1]);
+                helper.assertTrue(Lobby.view(players[3]).host().equals(players[2].getUUID()), "Nach dem Betreiber übernimmt nicht der andere Verwalter");
+                // läuft der Countdown schon, bleibt es, wie es ist
+                act(players[2], Action.START, true);
+                server(helper).getPlayerList().deop(players[2].nameAndId());
+                server(helper).getPlayerList().op(players[0].nameAndId());
+                players[4] = arrive(helper, "betreiber-e");
+                helper.assertTrue(Lobby.view(players[0]).host().equals(players[2].getUUID()), "Im Countdown wechselt der Gastgeber");
+            } finally {
+                for (ServerPlayer player : players) {
+                    if (player != null) {
+                        server(helper).getPlayerList().deop(player.nameAndId());
+                    }
+                }
+                remove(helper, players);
+            }
         });
         helper.succeed();
     }

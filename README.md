@@ -9,6 +9,11 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **1.0 Beta 17.3 – Der eigene Server.** Gewünscht: „Ich würde gerne das Ganze als Server-Mod einmal haben.“ Es gibt jetzt ein fertiges
+> **Server-Paket**: entpacken, starten, Freunde einladen (siehe „Eigener Server“). Auf einem Server fragt niemand mehr, wie du spielen
+> willst – in einer frischen Welt treffen sich alle gleich im **Warteraum am Feuer** und starten gemeinsam. Der Warteraum gehört dem,
+> der zuerst da war; wer den Server verwaltet (`op`), übernimmt ihn. Alle **1348 Spieltests** bestanden.
+>
 > **1.0 Beta 17.2 – Der Weg zum Gezeitenschrein.** In den Gebeinen eines Seedrachen liegt die Seekarte zum **Gezeitenschrein**, unter
 > dessen Altar das **Herz des Meeres** wartet. Nur gab es an den Stränden fast keinen Schrein, und vier von fünf Truhen blieben ohne
 > Karte. Jetzt führt die Karte ans Ziel (nachgezählt: 11 von 11). **Karten und die Befehle zum Suchen** finden Bauwerke bis zu
@@ -1483,8 +1488,20 @@ Kingdoms at War läuft nur mit freigegebenen Mods (siehe „Regeln“) – dazu 
 3. Jeder Mitspieler braucht genau dasselbe: NeoForge 26.3, **dieselbe Version** von Kingdoms at War und Essential.
 
 Dein Spiel ist dabei der Server – solange du spielst, können die anderen in deine Welt. Statt Essential geht auch
-**„Im LAN öffnen“** oder ein eigener NeoForge-Server mit `kingdomsatwar-3.2.0.jar` im Ordner `mods`. Jeder hat seinen
-eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
+**„Im LAN öffnen“** oder ein eigener Server.
+
+**Eigener Server (seit 1.0 Beta 17.3):** Dafür gibt es das **Server-Paket** (`KingdomsAtWar-Server-….zip`, Vorlage im Ordner
+[`server/`](server/)). Es braucht nur Java 25:
+
+1. Das Paket auf dem Rechner entpacken, der den Server stellt, und `start.bat` (Windows) oder `start.sh` (Linux, Mac) öffnen. Beim
+   ersten Mal lädt es den offiziellen NeoForge-Server und fragt, ob du der EULA von Minecraft zustimmst.
+2. Freunde wählen im Hauptmenü **Mehrspieler** und verbinden sich mit deiner Adresse (Port 25565).
+3. Jeder Spieler braucht NeoForge 26.3 und **dieselbe Version** der Mod wie der Server.
+
+In einer frischen Welt landen alle zuerst im Warteraum und starten gemeinsam; wer später dazukommt, spielt einfach mit. Auf einem
+gemieteten Server genügt es, NeoForge 26.3 zu wählen, die Mod in den Ordner `mods` zu legen und `allow-flight` einzuschalten.
+
+Ob über Essential oder auf einem Server: Jeder hat seinen eigenen Helden, sein eigenes Heer, seine eigenen Siedlungen, sein Fangbuch und sein Intro; die Geschichte der Welt (die
 Chronik), die Bosse und die fremden Reiche erlebt ihr gemeinsam. Tipp: Mit `/gamerule pvp false` können Spieler einander
 nicht verletzen – und ihre Heere verschonen einander dann auch.
 
@@ -1551,7 +1568,9 @@ sich die Welt für dein Heimnetz, und ihr trefft euch in einem **Warteraum am La
 ist, könnt euch schreiben und die Adresse kopieren. Solange passiert euch nichts, und die Zeit steht still. Mit „Gemeinsam starten“
 zählt es herunter, ihr seid eine Gruppe, und das Intro läuft bei allen im selben Augenblick. „Freunde einladen“ öffnet das
 Pausenmenü; mit der Mod Essential kannst du dort Freunde übers Internet einladen. Die Antwort lässt sich je Welt merken und im Gruppenfenster (Taste
-**O**) wieder ändern. Auf einem eigenen Server wird nur der erste Spieler einer frischen Welt gefragt (`askFirstPlayer`).
+**O**) wieder ändern. Auf einem eigenen Server fragt niemand: Wer eine frische Welt betritt, steht gleich im Warteraum, und alle, die
+kommen, treffen sich dort (seit 1.0 Beta 17.3; abschalten mit `askFirstPlayer = false`). Gastgeber ist, wer zuerst da war, oder wer den
+Server verwaltet (`op`).
 
 **Die Geschichte geht der Reihe nach.** Jeder Abschnitt öffnet sich erst, wenn der vorige geschafft ist – ein Boss, dessen Zeit noch
 nicht gekommen ist, bleibt verschlossen, und die Mod sagt dir, was vorher zu tun ist. Chronik, Kapitelkarten und Hinweise sind neu

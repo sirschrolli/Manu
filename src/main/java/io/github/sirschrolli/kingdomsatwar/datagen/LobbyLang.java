@@ -77,9 +77,9 @@ final class LobbyLang {
         text.add(g + "together", "At the start: together", "Beim Start: gemeinsam");
         text.add(g + "hint", "What happens when you enter this world. Click to change it.", "Was geschieht, wenn du diese Welt betrittst. Ein Klick ändert es.");
 
-        text.add("kingdomsatwar.configuration.askFirstPlayer", "Ask the first player", "Ersten Spieler fragen");
+        text.add("kingdomsatwar.configuration.askFirstPlayer", "Meet in the waiting room", "Erst im Warteraum treffen");
         text.add("kingdomsatwar.configuration.askFirstPlayer.tooltip",
-                "Dedicated server: the first player of a fresh world chooses whether to start right away or wait for friends in the waiting room.",
-                "Eigener Server: Der erste Spieler einer frischen Welt wählt, ob er sofort loslegt oder im Warteraum auf Freunde wartet.");
+                "Dedicated server: in a fresh world everyone meets in the waiting room first and you start together. Off: everyone starts right away.",
+                "Eigener Server: In einer frischen Welt treffen sich alle zuerst im Warteraum und starten gemeinsam. Aus: Alle legen gleich los.");
     }
 }

@@ -84,8 +84,8 @@ public final class ModServerConfig {
                 .translation("kingdomsatwar.configuration.helpUp")
                 .define("helpUp", true);
         ASK_FIRST_PLAYER = builder
-                .comment("Eigener Server: Der erste Spieler einer frischen Welt wird gefragt, ob er sofort loslegt oder im Warteraum auf Freunde wartet.",
-                        "Aus: Alle legen gleich los, wenn sie kommen.")
+                .comment("Eigener Server: In einer frischen Welt treffen sich alle zuerst im Warteraum und starten gemeinsam. Gastgeber ist, wer zuerst",
+                        "da war, oder wer den Server verwaltet (op). Aus: Alle legen gleich los, wenn sie kommen.")
                 .translation("kingdomsatwar.configuration.askFirstPlayer")
                 .define("askFirstPlayer", true);
         SPEC = builder.build();

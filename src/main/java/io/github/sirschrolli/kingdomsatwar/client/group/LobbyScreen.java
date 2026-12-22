@@ -141,20 +141,27 @@ public final class LobbyScreen extends Screen {
             intro.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.lobby.intro.host")));
         }
         this.addRenderableWidget(intro);
+        boolean server = lobby.world().isEmpty();
         if (hosts) {
-            HeroButton invite = HeroButton.small(x, y + 38, RIGHT_W, 16, Component.translatable("gui.kingdomsatwar.lobby.invite"), button -> this.menu());
-            invite.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.lobby.invite.hint")));
+            // auf einem eigenen Server kommen Freunde über die Adresse – dort gibt es nichts einzuladen
+            HeroButton invite = HeroButton.small(x, y + 38, RIGHT_W, 16,
+                    Component.translatable(server ? "gui.kingdomsatwar.lobby.menu" : "gui.kingdomsatwar.lobby.invite"), button -> this.menu());
+            if (!server) {
+                invite.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.lobby.invite.hint")));
+            }
             invite.active = calm;
             this.addRenderableWidget(invite);
             boolean company = lobby.players().size() > 1;
-            HeroButton alone = HeroButton.small(x, y + 56, RIGHT_W, 16, Component.translatable("gui.kingdomsatwar.lobby.alone"),
+            HeroButton alone = HeroButton.small(x, y + 56, RIGHT_W, 16,
+                    Component.translatable(server ? "gui.kingdomsatwar.lobby.go" : "gui.kingdomsatwar.lobby.alone"),
                     button -> LobbyClient.send(Action.ALONE, false));
-            alone.setTooltip(Tooltip.create(Component.translatable(company ? "gui.kingdomsatwar.lobby.alone.company" : "gui.kingdomsatwar.lobby.alone.hint")));
+            alone.setTooltip(Tooltip.create(Component.translatable(company ? "gui.kingdomsatwar.lobby.alone.company"
+                    : server ? "gui.kingdomsatwar.lobby.go.hint" : "gui.kingdomsatwar.lobby.alone.hint")));
             alone.active = calm && !company;
             this.addRenderableWidget(alone);
         } else {
             this.addRenderableWidget(HeroButton.small(x, y + 38, RIGHT_W, 16, Component.translatable("gui.kingdomsatwar.lobby.menu"), button -> this.menu()));
-            if (lobby.world().isEmpty()) {
+            if (server) {
                 // auf einem eigenen Server hängt man nicht an einem Gastgeber, der gerade Kaffee kocht
                 HeroButton go = HeroButton.small(x, y + 56, RIGHT_W, 16, Component.translatable("gui.kingdomsatwar.lobby.go"),
                         button -> LobbyClient.send(Action.ALONE, false));

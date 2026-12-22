@@ -72,8 +72,10 @@ import org.jspecify.annotations.Nullable;
  * an, und solange nicht schon jemand anders spielt, steht auch die Uhr der Welt still. Alles, was einen sonst beim Betreten begrüßt, wartet
  * bis zum Start ({@link #greet}). Dass man dabei stehen bleibt, wo man ist, besorgt das eigene Spiel ({@code LobbyClient}).
  *
- * <p>Auf einem eigenen Server fragt das Spiel nur den allerersten Spieler einer frischen Welt (Einstellung {@code askFirstPlayer}). Wer
- * später dazukommt, wenn kein Warteraum offen ist, spielt einfach mit.
+ * <p>Auf einem eigenen Server fragt niemand (seit 1.0 Beta 17.3): Dort spielt man nie allein, also öffnet der allererste Spieler einer
+ * frischen Welt gleich den Warteraum, und alle, die kommen, treffen sich dort (Einstellung {@code askFirstPlayer}). Gastgeber ist, wer
+ * zuerst da war – kommt jemand mit Verwaltungsrechten dazu, übernimmt er. Wer später dazukommt, wenn kein Warteraum offen ist, spielt
+ * einfach mit.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Lobby {
@@ -255,9 +257,12 @@ public final class Lobby {
         }
         Ask ask = whom(server, player);
         String choice = memory(server).choice();
-        if (ask == Ask.WORLD && TOGETHER.equals(choice)) {
+        if (ask == Ask.SERVER) {
+            remember(server, memory(server).reach(Memory.ASKED));
             open(server, player);
-        } else if (ask == Ask.SERVER || ask == Ask.WORLD && !ALONE.equals(choice)) {
+        } else if (ask == Ask.WORLD && TOGETHER.equals(choice)) {
+            open(server, player);
+        } else if (ask == Ask.WORLD && !ALONE.equals(choice)) {
             remember(server, memory(server).reach(Memory.ASKED));
             ask(player, ask);
         } else if (owns(server, player)) {
@@ -320,7 +325,37 @@ public final class Lobby {
         hold(player);
         // der Gastgeber ist immer bereit: Er drückt auf Start
         room.players.put(player.getUUID(), player.getUUID().equals(room.host));
+        operatorLeads(server, room);
         tell(server);
+    }
+
+    /** Eigener Server: Wer ihn verwaltet ({@code op}), führt auch den Warteraum – selbst wenn andere vor ihm da waren. */
+    private static boolean operatorLeads(MinecraftServer server, Room room) {
+        if (!ownServer(server) || room.countdown >= 0) {
+            return false;
+        }
+        ServerPlayer host = server.getPlayerList().getPlayer(room.host);
+        if (host != null && room.players.containsKey(room.host) && runsServer(server, host)) {
+            return false;
+        }
+        Optional<ServerPlayer> operator = here(server, room).stream().filter(player -> runsServer(server, player)).findFirst();
+        operator.ifPresent(player -> {
+            room.players.replace(room.host, false);
+            lead(server, room, player);
+        });
+        return operator.isPresent();
+    }
+
+    private static boolean runsServer(MinecraftServer server, ServerPlayer player) {
+        return server.getPlayerList().isOp(player.nameAndId());
+    }
+
+    /** Von jetzt an führt er den Warteraum, und alle dort erfahren es. */
+    private static void lead(MinecraftServer server, Room room, ServerPlayer next) {
+        room.host = next.getUUID();
+        room.players.put(room.host, true);
+        Component message = Component.translatable("lobby.kingdomsatwar.new_host", next.getName()).withStyle(ChatFormatting.GOLD);
+        here(server, room).forEach(other -> other.sendSystemMessage(message));
     }
 
     /** Die im Raum, die wirklich da sind. */
@@ -463,14 +498,10 @@ public final class Lobby {
             if (room.players.isEmpty()) {
                 room = null;
             } else {
-                if (room.host.equals(id)) {
+                if (room.host.equals(id) && !operatorLeads(server, room)) {
                     room.host = room.players.keySet().iterator().next();
                     room.players.put(room.host, true);
-                    ServerPlayer next = server.getPlayerList().getPlayer(room.host);
-                    if (next != null) {
-                        Component message = Component.translatable("lobby.kingdomsatwar.new_host", next.getName()).withStyle(ChatFormatting.GOLD);
-                        here(server, room).forEach(other -> other.sendSystemMessage(message));
-                    }
+                    here(server, room).stream().findFirst().ifPresent(next -> lead(server, room, next));
                 }
                 tell(server);
             }
@@ -517,6 +548,9 @@ public final class Lobby {
         Room current = room;
         if (current == null) {
             return;
+        }
+        if (now % 20 == 0 && operatorLeads(server, current)) {
+            tell(server);   // er hat die Rechte eben erst bekommen
         }
         if (current.toOpen) {
             openWorld(server, current);
