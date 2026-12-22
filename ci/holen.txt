@@ -1,2 +1,2 @@
 run=51057581569
-pattern=zeilenroh-*
+pattern=zeilen-*
