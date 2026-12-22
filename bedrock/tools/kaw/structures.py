@@ -43,12 +43,20 @@ ENTITY_IDS = {"chest": "Chest", "trapped_chest": "Chest", "barrel": "Barrel", "d
               "decorated_pot": "DecoratedPot"}
 
 
+#: Beutetabellen von Minecraft, die in Bedrock anders heißen
+VANILLA_LOOT = {"chests/jungle_temple_dispenser": "chests/dispenser_trap", "archaeology/ocean_ruin_warm": "entities/warm_ocean_ruins_brushable_block",
+                "archaeology/ocean_ruin_cold": "entities/cold_ocean_ruins_brushable_block", "archaeology/desert_pyramid":
+                "entities/desert_pyramid_brushable_block", "archaeology/desert_well": "entities/desert_well_brushable_block",
+                "archaeology/trail_ruins_common": "entities/trail_ruins_brushable_block_common",
+                "archaeology/trail_ruins_rare": "entities/trail_ruins_brushable_block_rare"}
+
+
 def loot_path(java: str) -> str:
-    """„kingdomsatwar:chests/crypt“ -> der Pfad der Beutetabelle im Paket."""
+    """„kingdomsatwar:chests/crypt“ -> `loot_tables/chests/crypt.json`: Die Tabellen heißen wie in Java (Absprache mit den Gegenständen)."""
     space, _, path = java.partition(":")
-    if space != MOD:
-        return {"chests/jungle_temple_dispenser": "loot_tables/chests/dispenser_trap.json"}.get(path, f"loot_tables/{path}.json")
-    return f"loot_tables/{MOD}/{path}.json"
+    if space == "minecraft":
+        path = VANILLA_LOOT.get(path, path)
+    return f"loot_tables/{path}.json"
 
 
 # ---------------------------------------------------------------------------------------------------------------- Lesen
