@@ -21,6 +21,11 @@ from .mcstructure import BLOCK_VERSION, Structure, byte, short
 from .vanillastates import Block, entity, parse, translate
 
 ARCHIVE = BEDROCK / "export/bauwerke.tar.xz"
+#: Gewächse und Felsen der Weltgenerierung, je Datei unter worldgen/feature sechs Spielarten: `feature/<Pfad>_<n>`. Der Anker `origin` ist die
+#: erste freie Schicht über dem Boden; was tiefer liegt, steckt darin. Eine fertige Kachel daraus:
+#:     sample = Source(GROWTH).sample("feature/overworld/royal_meadows/grand_oaks_0"); corner, cells = sample.merged()
+#:     Mason(ctx, sample).structure(corner, cells).write(ctx.bp / "structures/kaw/feature/grand_oak_0.mcstructure")
+GROWTH = BEDROCK / "export/gewaechse.tar.xz"
 #: Kantenlänge der Kacheln: So groß, dass es wenige Dateien bleiben, so klein, dass das Setzen ein Handy nicht anhält
 TILE, TILE_HEIGHT = 32, 48
 #: Wo der Exporter gebaut hat (Weltkoordinaten in den Daten der Wesen und Blockentitäten)
@@ -61,16 +66,16 @@ def loot_path(java: str) -> str:
 
 # ---------------------------------------------------------------------------------------------------------------- Lesen
 class Source:
-    """Die Muster des Exports: aus dem Archiv, zum Entwickeln aus einem Ordner (KAW_BAUWERKE)."""
+    """Die Muster des Exports: aus dem Archiv (Bauwerke oder GROWTH, die Gewächse und Felsen) oder aus einem Ordner; zum Entwickeln nennt
+    KAW_BAUWERKE einen Ordner für die Bauwerke."""
 
-    def __init__(self):
-        folder = os.environ.get("KAW_BAUWERKE")
+    def __init__(self, where: Path | None = None):
+        where = Path(where or os.environ.get("KAW_BAUWERKE") or ARCHIVE)
         self.files = {}
-        if folder:
-            base = Path(folder)
-            self.files = {f.relative_to(base).as_posix(): f.read_bytes for f in sorted(base.rglob("*")) if f.suffix in (".json", ".bin")}
-        elif ARCHIVE.is_file():
-            with tarfile.open(ARCHIVE) as tar:
+        if where.is_dir():
+            self.files = {f.relative_to(where).as_posix(): f.read_bytes for f in sorted(where.rglob("*")) if f.suffix in (".json", ".bin")}
+        elif where.is_file():
+            with tarfile.open(where) as tar:
                 for member in tar:
                     if member.isfile():
                         data = tar.extractfile(member).read()

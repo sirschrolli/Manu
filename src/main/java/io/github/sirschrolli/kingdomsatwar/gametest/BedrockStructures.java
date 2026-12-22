@@ -11,6 +11,8 @@ import io.github.sirschrolli.kingdomsatwar.abyss.hoard.HoardPiece;
 import io.github.sirschrolli.kingdomsatwar.arena.CreatorArena;
 import io.github.sirschrolli.kingdomsatwar.arena.CreatorStages;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.fae.feature.MondsteinbruchFeature;
+import io.github.sirschrolli.kingdomsatwar.fae.feature.MystikStageFeature;
 import io.github.sirschrolli.kingdomsatwar.mirror.MirrorHall;
 import io.github.sirschrolli.kingdomsatwar.war.CastleStyle;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
@@ -23,6 +25,7 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.lair.LairContext;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.LairDesign;
 import io.github.sirschrolli.kingdomsatwar.worldgen.lair.LairDesigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.merfolk.SeaVillagePiece;
+import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.SeaLevel;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmTowerPiece;
@@ -61,6 +64,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -73,14 +77,17 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
@@ -91,7 +98,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -107,7 +117,9 @@ import org.jspecify.annotations.Nullable;
  * angefasst hat, steht darin (auch Luft, die er freiräumt); alles Übrige ist Gelände und bleibt auf Bedrock, wie es ist.
  *
  * <p>{@code -Dkingdomsatwar.bauten=a+b}: nur Muster, deren Name so beginnt (leer: alle). Gelesen wird das von
- * {@code bedrock/tools/kaw/structures.py}.
+ * {@code bedrock/tools/kaw/structures.py}. Muster, die mit {@code feature/} beginnen, sind die Gewächse und Felsen der Weltgenerierung
+ * (Bäume, Findlinge, Nadeln, Tümpel …): {@code feature/PFAD_n}, sechs je Datei unter {@code worldgen/feature}; ihr Anker {@code origin}
+ * ist die Stelle, an die das Feature gesetzt wurde (alles mit kleinerem y steckt im Boden).
  *
  * <p>Format der Blöcke, je Bauteil im eigenen Kasten: Paare aus (Nummer der Palette + 1, Anzahl) als Zahlen veränderlicher Länge, Reihenfolge
  * x, darin z, darin y; 0 heißt „nicht angefasst“.
@@ -122,13 +134,42 @@ final class BedrockStructures {
      * Worauf ein Muster steht; {@code depth}: Wassertiefe bei WATER und SEABED (0: wie üblich); {@code height}: auf LAND der oberste Block je
      * Säule ({@code null}: eben), was darin unter {@code sea} liegt, steht unter Wasser.
      */
-    private record Site(Wonders.Ground ground, SiteKind.World world, boolean sand, int depth, @Nullable IntBinaryOperator height, int sea) {
+    private record Site(Wonders.Ground ground, SiteKind.World world, boolean sand, int depth, @Nullable IntBinaryOperator height, int sea,
+            @Nullable Cover cover) {
+        Site(Wonders.Ground ground, SiteKind.World world, boolean sand, int depth, @Nullable IntBinaryOperator height, int sea) {
+            this(ground, world, sand, depth, height, sea, null);
+        }
+
         Site(Wonders.Ground ground, SiteKind.World world, boolean sand, int depth) {
             this(ground, world, sand, depth, null, 0);
         }
 
+        Site covered(@Nullable Cover other) {
+            return new Site(this.ground, this.world, this.sand, this.depth, this.height, this.sea, other);
+        }
+
         static Site of(Wonders.Ground ground, SiteKind.World world) {
             return new Site(ground, world, false, 0);
+        }
+    }
+
+    /** Ein anderer Boden als der übliche der Welt: oberster Block, darunter Erde, darunter Fels. */
+    private enum Cover {
+        ASH("kingdomsatwar:ash_block", "kingdomsatwar:cinder_soil", "kingdomsatwar:volcanic_rock"),
+        SNOW("minecraft:snow_block", "minecraft:snow_block", "minecraft:stone"),
+        SAND("minecraft:sand", "minecraft:sandstone", "minecraft:stone"),
+        RED_SAND("minecraft:red_sand", "minecraft:red_sandstone", "minecraft:terracotta"),
+        GRASS("minecraft:grass_block", "minecraft:dirt", "minecraft:stone"),
+        STARDUST("kingdomsatwar:stardust", "kingdomsatwar:stardust", "kingdomsatwar:void_stone");
+
+        final String top;
+        final String soil;
+        final String rock;
+
+        Cover(String top, String soil, String rock) {
+            this.top = top;
+            this.soil = soil;
+            this.rock = rock;
         }
     }
 
@@ -287,6 +328,13 @@ final class BedrockStructures {
         @Override
         public @Nullable Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             switch (method.getName()) {
+                case "getHeight", "getHeightmapPos" -> {
+                    // die Höhenkarten der Weltgenerierung stehen in fertigen Chunks still – gemeint ist das Gelände, wie es jetzt ist
+                    if (args != null && args.length > 1 && args[0] instanceof Heightmap.Types type) {
+                        args[0] = type == Heightmap.Types.WORLD_SURFACE_WG ? Heightmap.Types.WORLD_SURFACE
+                                : type == Heightmap.Types.OCEAN_FLOOR_WG ? Heightmap.Types.OCEAN_FLOOR : type;
+                    }
+                }
                 case "setBlock", "setBlockAndUpdate", "removeBlock", "destroyBlock" -> this.touched.put(((BlockPos) args[0]).asLong(), this.part);
                 case "addFreshEntity" -> {
                     this.entity((Entity) args[0]);
@@ -349,6 +397,9 @@ final class BedrockStructures {
         root.addProperty("sand", sample.site().sand());
         root.addProperty("depth", sample.site().depth());
         root.addProperty("shaped", sample.site().height() != null);
+        if (sample.site().cover() != null) {
+            root.addProperty("cover", sample.site().cover().top);
+        }
         root.add("info", sample.info());
         Map<BlockState, Integer> palette = new LinkedHashMap<>();
         int[][] boxes = new int[parts.size()][];
@@ -466,12 +517,18 @@ final class BedrockStructures {
         return BuiltInRegistries.BLOCK.getOptional(KingdomsAtWar.id(name)).orElse(fallback).defaultBlockState();
     }
 
+    private static BlockState block(String name) {
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(name)).orElseThrow(() -> new IllegalStateException("kein Block " + name))
+                .defaultBlockState();
+    }
+
     /** Der Grund der Muster: wie in der Werkstatt der Bauwerke ({@code WonderGround}), nur bis ganz hinunter fest. */
     private static void prepare(ServerLevel level, Site site, BlockPos o, BoundingBox area) {
         BlockState air = Blocks.AIR.defaultBlockState();
         BlockState water = Blocks.WATER.defaultBlockState();
         BlockState lava = Blocks.LAVA.defaultBlockState();
-        BlockState top = site.sand() ? Blocks.SAND.defaultBlockState() : switch (site.world()) {
+        Cover cover = site.cover();
+        BlockState top = cover != null ? block(cover.top) : site.sand() ? Blocks.SAND.defaultBlockState() : switch (site.world()) {
             case NETHER -> Blocks.NETHERRACK.defaultBlockState();
             case END -> Blocks.END_STONE.defaultBlockState();
             case SHADOW -> mod("shadow_grass", Blocks.GRASS_BLOCK);
@@ -481,7 +538,7 @@ final class BedrockStructures {
             case URMEER -> Blocks.SAND.defaultBlockState();
             default -> Blocks.GRASS_BLOCK.defaultBlockState();
         };
-        BlockState soil = site.sand() ? Blocks.SANDSTONE.defaultBlockState() : switch (site.world()) {
+        BlockState soil = cover != null ? block(cover.soil) : site.sand() ? Blocks.SANDSTONE.defaultBlockState() : switch (site.world()) {
             case NETHER -> Blocks.NETHERRACK.defaultBlockState();
             case END -> Blocks.END_STONE.defaultBlockState();
             case SHADOW -> mod("shadow_soil", Blocks.DIRT);
@@ -491,7 +548,7 @@ final class BedrockStructures {
             case URMEER -> Blocks.SANDSTONE.defaultBlockState();
             default -> Blocks.DIRT.defaultBlockState();
         };
-        BlockState rock = switch (site.world()) {
+        BlockState rock = cover != null ? block(cover.rock) : switch (site.world()) {
             case NETHER -> Blocks.NETHERRACK.defaultBlockState();
             case END -> Blocks.END_STONE.defaultBlockState();
             case SHADOW -> mod("shadow_stone", Blocks.STONE);
@@ -579,6 +636,7 @@ final class BedrockStructures {
         villages(list);
         worlds(list);
         arenas(list);
+        features(list);
         return list;
     }
 
@@ -905,5 +963,108 @@ final class BedrockStructures {
             MirrorHall.build(b, 0x313L);
             b.finish();
         })), info("kind", "mirror_realm")));
+    }
+
+    // =====================================================================================
+    // Gewächse und Felsen der Weltgenerierung
+    // =====================================================================================
+
+    /** Wo ein Feature wächst, in wie vielen Spielarten es aufgezeichnet wird, und wie hoch über der ersten freien Schicht es ansetzt. */
+    private record Bed(Site site, int variants, int up) {}
+
+    /**
+     * Der Boden, auf dem ein Feature in der Java-Mod wächst; {@code null}: Es lässt sich nicht für sich aufzeichnen (Erze, einzelne Pflanzen,
+     * alles, was an Höhlenwänden, Decken oder Ufern hängt).
+     */
+    private static @Nullable Bed bed(String path, String type) {
+        SiteKind.World world = path.equals("abyss/shadow_trees") || path.startsWith("shadow/") ? SiteKind.World.SHADOW
+                : path.startsWith("fae/") ? SiteKind.World.FAE : path.startsWith("end/") ? SiteKind.World.END
+                : path.startsWith("void/") ? SiteKind.World.VOID : path.startsWith("abyss/") ? SiteKind.World.ABYSS
+                : path.startsWith("overworld/urmeer/") ? SiteKind.World.URMEER : SiteKind.World.OVERWORLD;
+        Cover cover = path.startsWith("overworld/ash_fields/") ? Cover.ASH
+                : path.startsWith("overworld/frost_peaks/") || path.startsWith("overworld/standard/peaks/") ? Cover.SNOW
+                : path.startsWith("overworld/coral_coast/") || path.startsWith("overworld/standard/desert/") ? Cover.SAND
+                : path.startsWith("overworld/standard/badlands/") ? Cover.RED_SAND
+                : type.equals("void_stardust_crater") ? Cover.STARDUST : null;
+        Site land = Site.of(Wonders.Ground.LAND, world).covered(cover);
+        return switch (type) {
+            case "boulder", "spire", "fallen_trunk", "ice_spike", "charred_tree", "windswept_tree", "moor_tree", "grand_oak", "ancient_tree", "palm",
+                    "fissure", "vent", "bog_pool", "oasis", "quicksand", "ender_tree", "huge_ender_mushroom", "star_quartz_spire", "shadow_tree",
+                    "fae_glimmer_tree", "fae_giant_mushroom", "fae_thorn_tree", "void_crystal_tree", "tree" -> new Bed(land, 6, 0);
+            case "sea_tree", "vent_field", "sea_stack", "glow_field", "kelp_forest", "anemone_garden" ->
+                    new Bed(new Site(Wonders.Ground.SEABED, world, false, 20), 6, 0);
+            case "reef", "shell_bed" -> new Bed(new Site(Wonders.Ground.SEABED, world, false, 6), 6, 0);
+            // für die eigenen Welten
+            case "rock_spire", "bone_arch", "fae_fairy_ring", "void_stardust_crater", "void_floating_debris", "abyss_seam_vein", "dune", "castle_ruin",
+                    "end_ground_cover" -> new Bed(land, 6, 0);
+            case "void_shard_spire" -> path.endsWith("_hanging") ? new Bed(Site.of(Wonders.Ground.CEILING, world), 6, 25) : new Bed(land, 6, 0);
+            case "void_hanging_growth" -> new Bed(Site.of(Wonders.Ground.CEILING, world), 9, 25);
+            case "fae_ruin" -> new Bed(land, 12, 0);
+            case "void_ruin" -> path.endsWith("_rare") ? null : new Bed(land, 15, 0);
+            case "void_world_remnant" -> new Bed(land, 12, 0);
+            case "fae_mondhain", "fae_mystik_stage", "fae_moonstone_quarry" -> new Bed(land, 2, 0);
+            case "abyss_world_shard" -> new Bed(Site.of(Wonders.Ground.AIR, world), 10, 0);
+            default -> null;
+        };
+    }
+
+    private static void features(List<Sample> list) {
+        overworld().registryAccess().lookupOrThrow(Registries.FEATURE).listElements()
+                .filter(h -> h.key().identifier().getNamespace().equals(KingdomsAtWar.MODID))
+                .sorted(Comparator.comparing(h -> h.key().identifier().getPath())).forEach(h -> {
+                    String path = h.key().identifier().getPath();
+                    Identifier kind = BuiltInRegistries.FEATURE_TYPE.getKey(h.value().codec());
+                    String type = kind == null ? "" : kind.getPath();
+                    Bed bed = bed(path, type);
+                    if (bed == null) {
+                        return;
+                    }
+                    for (int v = 0; v < bed.variants(); v++) {
+                        // Weltreste stehen auf Gras, Sand oder Schnee
+                        Site site = type.equals("void_world_remnant") ? bed.site().covered(List.of(Cover.GRASS, Cover.SAND, Cover.SNOW).get(v % 3)) : bed.site();
+                        grown(list, "feature/" + path + "_" + v, path, type, h.value(), site, bed.up(), path.hashCode() * 31L + v * 104_729L);
+                    }
+                    if (type.equals("sea_tree")) {
+                        // im tiefen Wasser des Urmeers werden Tang- und Korallenbäume höher
+                        for (int v = 0; v < 3; v++) {
+                            grown(list, "feature/" + path + "_deep_" + v, path, type, h.value(), new Site(Wonders.Ground.SEABED, bed.site().world(), false, 40),
+                                    0, path.hashCode() * 31L + (v + 50) * 104_729L);
+                        }
+                    }
+                });
+    }
+
+    private static void grown(List<Sample> list, String id, String path, String type, Feature feature, Site site, int up, long seed) {
+        JsonObject anchors = new JsonObject();
+        anchors.add("origin", numbers(0, up, 0));
+        list.add(new Sample(id, site, false, o -> {
+            BlockPos origin = o.above(up);
+            return List.of(new Part("main", new JsonObject(), new BoundingBox(o.getX() - 24, o.getY() - 26, o.getZ() - 24, o.getX() + 24, o.getY() + 48,
+                    o.getZ() + 24), world -> {
+                ServerLevel level = overworld();
+                ChunkGenerator generator = level.getChunkSource().getGenerator();
+                SeaLevel.override(site.ground() == Wonders.Ground.SEABED ? o.getY() + site.depth() : null);
+                try {
+                    // nicht jeder Wurf gelingt (zu schief, zu eng): der nächste Samen
+                    for (int attempt = 0; attempt < 40; attempt++) {
+                        RandomSource random = RandomSource.create(seed + attempt * 7919L);
+                        boolean placed = switch (type) {
+                            case "fae_mystik_stage" -> MystikStageFeature.build(world, generator, random, o.getX(), o.getZ());
+                            case "fae_moonstone_quarry" -> {
+                                MondsteinbruchFeature.build(world, random, o.getX(), o.getZ());
+                                yield true;
+                            }
+                            default -> feature.place(world, generator, random, origin);
+                        };
+                        if (placed) {
+                            return;
+                        }
+                    }
+                    KingdomsAtWar.LOGGER.warn("[Bauwerke] {} fand keinen Platz", id);
+                } finally {
+                    SeaLevel.override(null);
+                }
+            }));
+        }, info("kind", type, "feature", path, "anchors", anchors)));
     }
 }
