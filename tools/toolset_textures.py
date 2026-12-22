@@ -208,36 +208,105 @@ def _tool(name: str, m: Mat) -> tuple[Image.Image, Image.Image]:
     paint(img, R["metal"], at.metal(m.fitting))
     paint(img, R["metal_top"], at.top(m.fitting))
 
+    seed = 71 + len(name)
+
+    def forged(x, y) -> int:
+        """Hammerspuren (seit 1.0 Beta 17, vorher war das Eisen spiegelglatt): unregelmäßige Dellen, hell und dunkel."""
+        dent = h01((x + (y // 2) % 2) // 2, y // 2, seed)
+        return -1 if dent < 0.3 else 1 if dent > 0.8 else 0
+
     def head(x, y, w, h):
         u = x / max(1, w - 1)
         v = y / max(1, h - 1)
         if kind == "axe":
-            # die Schneide links; zum Auge hin dunkler, zwei Nieten am Auge
+            # links die geschliffene Schneide, dahinter die Kante des Schliffs, dann geschmiedetes Eisen mit einer Zierrille, die der
+            # Schneide folgt; am Auge zwei Nieten
             if (x, y) in ((w - 2, 2), (w - 2, h - 3)):
                 return _lv(m.fitting, 6)
-            level = 6 if u < 0.08 else 5 if u < 0.24 else 4 if u < 0.62 else 3
+            if (x, y) in ((w - 2, 3), (w - 2, h - 2)):
+                return _lv(m.head, 1)
+            groove = u - 0.56 - 0.14 * (2 * v - 1) ** 2
+            if u < 0.08:
+                return _lv(edge, 6)
+            if u < 0.27:
+                level = 5 if (x + 2 * y) % 7 else 4
+            elif u < 0.34:
+                level = 2
+            elif abs(groove) < 0.035:
+                level = 1
+            elif 0.035 <= groove < 0.1:
+                level = 6
+            else:
+                level = (4 if u < 0.62 else 3) + forged(x, y)
+            if u >= 0.27 and y in (0, h - 1):
+                level = 5 if y == 0 else 2                                 # Rand: oben Licht, unten Schatten
         elif kind == "shovel":
-            # gewölbtes Blatt: oben die Schneide hell, in der Mitte ein Glanz, unten zur Tülle hin dunkler
-            level = 6 if v < 0.08 else 5 if v < 0.3 and abs(u - 0.4) < 0.3 else 4 if v < 0.75 else 3
-            if abs(u - 0.5) < 0.08 and v > 0.25:
-                level -= 1                                                 # der Grat in der Mitte
+            # gewölbtes Blatt: oben die blank gestoßene Schneide, ein umgebördelter Rand, in der Mitte der Grat
+            if v < 0.08:
+                return _lv(edge, 6)
+            if v < 0.2:
+                level = 5 if (x + y) % 6 else 4
+            elif abs(u - 0.5) < 0.05:
+                level = 2
+            elif abs(u - 0.5) < 0.12:
+                level = 5 if u < 0.5 else 3
+            elif x == 0 or x == w - 1:
+                level = 5 if x == 0 else 2
+            elif x == 1 or x == w - 2:
+                level = 2 if x == 1 else 4
+            else:
+                level = (4 if v < 0.7 else 3) + (forged(x, y) if h01(x // 2, y // 2, seed + 9) < 0.55 else 0)
         elif kind == "hoe":
-            # das Blatt: unten die Schneide hell, oben zum Arm hin dunkler
-            level = 6 if v > 0.9 else 5 if v > 0.7 else 4 if v > 0.3 else 3
-            if u < 0.15:
-                level += 1
+            # das Blatt: unten die Schneide hell, darüber die Kante des Schliffs, oben zum Arm hin dunkler
+            if v > 0.9:
+                return _lv(edge, 6)
+            if v > 0.7:
+                level = 5 if (x + y) % 6 else 4
+            elif v > 0.6:
+                level = 2
+            else:
+                level = (4 if v > 0.3 else 3) + (forged(x, y) if h01(x // 2, y // 2, seed + 9) < 0.55 else 0)
+            if x == 0:
+                level = 5
+            elif y == 0:
+                level = 5
         else:
-            level = 4
-        if h01(x, y, 71 + len(name)) < 0.05 and level < 6:
-            level -= 1
+            level = 3 if h01(x, y, seed) < 0.05 else 4
         return _lv(m.head, level)
+
+    def pick(x, y, w, h):
+        # die Arme der Spitzhacke: blanke Spitzen, dahinter ein Schmiedegrat und Hammerspuren
+        t = y / max(1, h - 1)
+        if t < 0.16:
+            return _lv(edge, 6 if x else 5)
+        if t < 0.22:
+            return _lv(m.head, 2)
+        middle = (w - 1) / 2
+        level = 4.4 - 1.2 * t + (1 if x == 0 else -1 if x == w - 1 else 0)
+        if abs(x - middle) < 0.6:
+            level += 1
+        elif 0 < x < w - 1:
+            level += forged(x, y)
+        return _lv(m.head, level)
+
+    plain = kind in ("baton", "rod", "club")
     paint(img, R["head"], head)
     paint(img, R["head_side"], at.metal(m.head, 3.5))
-    paint(img, R["edge"], lambda x, y, w, h: _lv(edge, 6 if x == 0 else 5))
+    paint(img, R["edge"], lambda x, y, w, h: _lv(edge, 6 if x == 0 else 5 if plain or y % 5 else 4))
     paint(img, R["edge_side"], lambda x, y, w, h: _lv(edge, 4))
-    paint(img, R["pick"], at.strand(m.head, 6.0, 3.0, True, 31 + len(name)))
+    paint(img, R["pick"], at.strand(m.head, 6.0, 3.0, True, 31 + len(name)) if plain else pick)
     paint(img, R["pick_edge"], at.strand(m.head, 4.5, 2.5, False))
-    paint(img, R["socket"], at.metal(m.fitting if kind in ("baton", "rod") else m.head, 3.5))
+
+    def socket(x, y, w, h):
+        # das Auge: ein Ring oben und unten, dazwischen eine Kerbe
+        level = at_level(y, h)
+        if 0 < y < h - 1:
+            level += forged(x + 5, y)
+        return _lv(m.head, level)
+
+    def at_level(y, h) -> int:
+        return 5 if y == 0 else 2 if y == 1 else 1 if y == h - 1 else 5 if y == h - 2 else 4
+    paint(img, R["socket"], at.metal(m.fitting if plain else m.head, 3.5) if plain else socket)
     paint(img, R["socket_top"], at.top(m.head))
     paint(img, R["spike"], at.strand(m.fitting, 6.0, 2.5, True, 41))
     paint(img, R["spike_edge"], at.strand(m.fitting, 4.5, 2.0, False))
