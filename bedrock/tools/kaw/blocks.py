@@ -340,6 +340,7 @@ class Maker:
             # Bei Würfeln mit einer zweiten Bildschicht (Erze) lässt der Block ein wenig Licht herein, sonst bliebe die Schicht dunkel
             part["minecraft:light_dampening"] = (1 if look.layered else 15) if whole else 1 if "LeavesBlock" in spec.classes else 0
             part["minecraft:redstone_conductivity"] = {"redstone_conductor": bool(whole), "allows_wire_to_step_down": True}
+            part["minecraft:loot"] = spec.loot(props)
             part.update(spec.per_state(props, state))
         spec.kinds = kinds
         base = spec.components(self, seen[0], states[0])
@@ -497,5 +498,4 @@ def run(ctx):
     for full, block in ctx.blocks.items():
         maker.block(full.split(":")[1], block)
     maker.finish()
-    blockrules.finish(ctx)
     ctx.report(f"{len(ctx.blocks)} Blöcke, {sum(layout(ctx, name).count for name in ctx.blocks)} Zustände, {len(maker.shapes._names)} Formen")

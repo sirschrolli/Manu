@@ -7,6 +7,11 @@ import re
 from .blockstates import CARDINAL, FACE, HALF, PART
 from .common import MOD
 
+try:
+    from .loot import block_tables      # welche Beutetabelle in welchem Zustand gilt
+except ImportError:
+    block_tables = None
+
 # ==================================================================================================================== Klang
 #: Klangart in Java (block.<art>.break) -> Klangart in Bedrock
 SOUNDS = {
@@ -75,6 +80,11 @@ OFFSET_XZ = set("""void_crystal_cluster void_bloom moonbell fae_rose starlace la
     bramble amber_cluster storm_crystal reeds lavender garden_rose fire_lily frost_flower moonflower grove_bell fireweed""".split())
 OFFSET_XYZ = {"fae_sprouts", "ender_fern", "shadow_sprouts", "pale_grass"}
 
+#: Gibt nichts: die leere Tabelle von Minecraft
+NOTHING = "loot_tables/empty.json"
+#: Was diese Blöcke hergeben, weiß nur ein Script (die Farben des Fensters)
+BY_SCRIPT = {"stained_window"}
+
 TOOLS = {"pickaxe": "minecraft:is_pickaxe", "axe": "minecraft:is_axe", "shovel": "minecraft:is_shovel", "hoe": "minecraft:is_hoe"}
 #: Diese Blöcke muss mindestens so gutes Werkzeug abbauen -> Merkmal und was dafür nicht reicht
 TIERS = {"needs_stone_tool": ("stone", ("wooden", "golden")), "needs_iron_tool": ("iron", ("wooden", "golden", "stone", "copper")),
@@ -123,9 +133,20 @@ class Spec:
             pass
         return out
 
+    def loot(self, props: dict) -> str:
+        """Die Beutetabelle in diesem Java-Zustand (reife Pflanzen, doppelte Stufen, untere Hälften geben etwas anderes)."""
+        if self.name in BY_SCRIPT:
+            return NOTHING
+        if block_tables is None:      # ohne den Umwandler der Beute: wenigstens die Grundtabelle nennen
+            return f"loot_tables/blocks/{self.name}.json" if self.ctx.source(f"data/{MOD}/loot_table/blocks/{self.name}.json") else NOTHING
+        tables = block_tables(self.ctx).get(self.name)
+        if tables is None:
+            return NOTHING
+        return next((path for wanted, path in tables if all(props.get(k) == v for k, v in wanted.items())), f"loot_tables/blocks/{self.name}.json")
+
     # ------------------------------------------------------------------------------------------------ Eigenschaften
     def tagged(self, tag: str) -> bool:
-        return f"{MOD}:{self.name}" in _java_tag(self.ctx, tag)
+        return f"{MOD}:{self.name}" in java_tag(self.ctx, tag)
 
     def digging(self) -> dict:
         """Härte, Werkzeug, Sprengkraft. Java: mit dem richtigen Werkzeug h·1,5 s durch dessen Tempo, sonst h·5 s; Bedrock rechnet immer mit h·1,5 –
@@ -177,8 +198,8 @@ class Spec:
             found.append("wood")
         if self.tagged("minecraft:base_stone_overworld"):
             found.append("stone")
-        for tag in _java_tags(self.ctx):      # die Merkmale der Mod gibt es unter demselben Namen
-            if tag.startswith(MOD + ":") and f"{MOD}:{self.name}" in _java_tag(self.ctx, tag):
+        for tag in java_tags(self.ctx):      # die Merkmale der Mod gibt es unter demselben Namen
+            if tag.startswith(MOD + ":") and f"{MOD}:{self.name}" in java_tag(self.ctx, tag):
                 found.append(tag)
         return found
 
@@ -199,8 +220,6 @@ class Spec:
         tags = list(dict.fromkeys(tags + self.tags()))
         if tags:
             out["minecraft:tags"] = tags
-        out["minecraft:loot"] = f"loot_tables/blocks/{self.name}.json" if self.ctx.source(f"data/{MOD}/loot_table/blocks/{self.name}.json") \
-            else "loot_tables/blocks/_nichts.json"
         out["minecraft:map_color"] = d["map_color"]
         friction = round(1 - d["friction"], 3)
         if friction != 0.4:
@@ -277,26 +296,27 @@ def _num(v: float):
 _CACHE = {}
 
 
-def _java_tags(ctx) -> dict:
-    if "tags" not in _CACHE:
+def java_tags(ctx, kind="block") -> dict:
+    """Alle Merkmale (Tags), die die Java-Mod füllt – eigene, „c:“ und „minecraft:“ –, unaufgelöst; `kind`: block oder item."""
+    if kind not in _CACHE:
         found = {}
         for base in (ctx.main, ctx.generated):
             for space in sorted((base / "data").iterdir()):
-                for file in sorted((space / "tags/block").rglob("*.json")):
-                    found[f"{space.name}:{file.relative_to(space / 'tags/block').with_suffix('').as_posix()}"] = json.loads(file.read_text(encoding="utf-8"))["values"]
-        _CACHE["tags"] = found
-    return _CACHE["tags"]
+                folder = space / "tags" / kind
+                for file in sorted(folder.rglob("*.json")):
+                    values = json.loads(file.read_text(encoding="utf-8"))["values"]
+                    found[f"{space.name}:{file.relative_to(folder).with_suffix('').as_posix()}"] = [v if isinstance(v, str) else v["id"] for v in values]
+        _CACHE[kind] = found
+    return _CACHE[kind]
 
 
-def _java_tag(ctx, tag: str) -> set:
-    """Alle Blöcke eines Java-Merkmals, Verweise aufgelöst."""
-    key = "tag " + tag
+def java_tag(ctx, tag: str, kind="block") -> set:
+    """Alles, was ein Java-Merkmal trägt, Verweise aufgelöst."""
+    key = f"{kind} {tag}"
     if key not in _CACHE:
-        out = set()
-        for value in _java_tags(ctx).get(tag, ()):
-            value = value if isinstance(value, str) else value["id"]
-            out |= _java_tag(ctx, value[1:]) if value.startswith("#") else {value}
-        _CACHE[key] = out
+        _CACHE[key] = set()      # falls sich zwei Merkmale gegenseitig nennen
+        for value in java_tags(ctx, kind).get(tag, ()):
+            _CACHE[key] = _CACHE[key] | (java_tag(ctx, value[1:], kind) if value.startswith("#") else {value})
     return _CACHE[key]
 
 
@@ -304,7 +324,3 @@ def _flammable(ctx) -> dict:
     if "fire" not in _CACHE:
         _CACHE["fire"] = json.loads(ctx.source("data/neoforge/data_maps/block/flammable.json").read_text(encoding="utf-8"))["values"]
     return _CACHE["fire"]
-
-
-def finish(ctx) -> None:
-    ctx.write("bp", "loot_tables/blocks/_nichts.json", {"pools": []})

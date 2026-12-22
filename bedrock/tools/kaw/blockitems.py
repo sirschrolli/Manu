@@ -12,6 +12,7 @@ from PIL import Image
 
 from . import blockart
 from .blockmodels import Element, corners
+from .blockrules import java_tag, java_tags
 from .common import MOD
 
 try:
@@ -66,11 +67,12 @@ COMPOST = {"low": 30, "low_medium": 50, "medium": 65, "medium_high": 85, "always
 #: Gegenstände, die man nur auf Wasser setzt
 ON_WATER = {"moon_lily"}
 #: Fenstermuster -> Farben, in denen das Fenster im Kreativ-Inventar liegt (Grund, Motiv); „rose“ ist der Gegenstand des Blocks selbst
-WINDOWS = {"rose": ("blue", "red"), "lily": ("blue", "yellow"), "cross": ("red", "white"), "shield": ("light_blue", "red"), "star": ("purple", "yellow"),
+WINDOWS = {"rose": ("blue", "red"), "lily": ("blue", "yellow"), "shield": ("light_blue", "red"), "star": ("purple", "yellow"),
            "sun": ("light_blue", "orange"), "moon": ("blue", "white"), "crown": ("purple", "red"), "dragon": ("green", "red"), "sword": ("red", "brown"),
            "lozenge": ("light_blue", "blue"), "frame": ("white", "blue")}
-#: Fenster, die hier anders heißen als in Java, weil ihr Bild ein anderes ist
-WINDOW_NAMES = {"cross": ("Turm", "Tower")}
+#: Merkmale (Tags) der Gegenstände, nach denen Rezepte fragen – die von Minecraft; die der Mod kommen alle mit
+ITEM_TAGS = {"minecraft:planks", "minecraft:logs", "minecraft:logs_that_burn", "minecraft:wooden_slabs", "minecraft:stone_tool_materials",
+             "minecraft:stone_crafting_materials"}
 
 
 class BlockItems:
@@ -216,6 +218,10 @@ class BlockItems:
             out["minecraft:wearable"] = {"slot": "slot.armor.head", "protection": 0}
         if name in ON_WATER:
             out["minecraft:liquid_clipped"] = True
+        labels = sorted(t for t in java_tags(ctx, "item") if (t in ITEM_TAGS or t.startswith(MOD + ":") and not t.startswith(f"{MOD}:repairs_"))
+                        and full in java_tag(ctx, t, "item"))
+        if labels:
+            out["minecraft:tags"] = {"tags": labels}
         category = self.placed.get(name)
         if not out and shown == f"item.{full}":
             return category, own
@@ -244,7 +250,7 @@ class BlockItems:
         ctx = self.ctx
         names = {code: ctx.name(item["name"], code) for code in ("de_DE", "en_US")}
         for pattern in WINDOWS:
-            de, en = WINDOW_NAMES.get(pattern) or (ctx.name(f"window_pattern.{MOD}.{pattern}"), ctx.name(f"window_pattern.{MOD}.{pattern}", "en_US"))
+            de, en = ctx.name(f"window_pattern.{MOD}.{pattern}"), ctx.name(f"window_pattern.{MOD}.{pattern}", "en_US")
             ctx.text(f"window.{MOD}.{pattern}", de, en)
             if pattern == "rose":
                 continue

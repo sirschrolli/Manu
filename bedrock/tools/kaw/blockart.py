@@ -6,8 +6,8 @@ import random
 import numpy as np
 
 # ==================================================================================================================== Buntglas
-#: Drei Fenstermuster neu gezeichnet: Die Rosette ist hier eine Blüte, aus dem Kreuz wurde ein Turm, und der Wappenschild trägt einen goldenen
-#: Schrägbalken. Zeichen wie im Werkzeug der Java-Mod: # Blei, . Grundglas, o Motivglas, y Goldglas, w Klarglas.
+#: Zwei Fenstermuster ohne Kreuz neu gezeichnet: Die Rosette ist hier eine Blüte, der Wappenschild trägt einen goldenen Schrägbalken.
+#: (Das Kreuzfenster der Java-Mod gibt es nicht.) Zeichen: # Blei, . Grundglas, o Motivglas, y Goldglas, w Klarglas.
 WINDOWS = {
     "rose": ["################",
              "#..............#",
@@ -25,22 +25,6 @@ WINDOWS = {
              "#.....####.....#",
              "#..............#",
              "################"],
-    "cross": ["################",
-              "#..##..##..##..#",
-              "#.#oo##oo##oo#.#",
-              "#.#oo##oo##oo#.#",
-              "#.#oooooooooo#.#",
-              "#..##########..#",
-              "#...#oooooo#...#",
-              "#...#oo##oo#...#",
-              "#...#o#yy#o#...#",
-              "#...#o#yy#o#...#",
-              "#...#oo##oo#...#",
-              "#...#oooooo#...#",
-              "#..##o#ww#o##..#",
-              "#.#ooo#ww#ooo#.#",
-              "#.############.#",
-              "################"],
     "shield": ["################",
                "#..............#",
                "#..##########..#",

@@ -22,6 +22,8 @@ CARDINAL, FACE, HALF, CORNER, PART = ("minecraft:cardinal_direction", "minecraft
 LOOK_ALONG = {"DoorBlock", "FenceGateBlock", "StairBlock", "AbstractBedBlock", "PeltRugBlock", "BoulderTrapBlock"}
 #: Eigenschaften nur für die Technik von Java und der Wert, für den ihr Aussehen gilt
 DROPPED = {"waterlogged": "false", "powered": "false", "distance": "7"}
+#: Werte, die es hier nicht gibt, und was an ihrer Stelle steht: Das Kreuzfenster der Java-Mod fällt weg (keine Kreuze)
+LEFT_OUT = {("stained_window", "pattern"): {"cross": "star"}}
 #: Ranken und Tang: Java zählt 26 Alter, hier reichen acht (danach wächst die Spitze nicht weiter)
 VINE_AGES = 8
 
@@ -97,9 +99,9 @@ def _first(values, default):
     return [default] + [v for v in values if v != default]
 
 
-def _direct(prop: str, values: list, default: str, state: str | None = None) -> Rule:
-    state = state or "kaw:" + prop
-    return Rule({state: _first([_plain(v) for v in values], _plain(default))}, lambda p: {state: _plain(p[prop])},
+def _direct(prop: str, values: list, default: str, state: str | None = None, instead: dict | None = None) -> Rule:
+    state, instead = state or "kaw:" + prop, instead or {}
+    return Rule({state: _first([_plain(v) for v in values if v not in instead], _plain(default))}, lambda p: {state: _plain(instead.get(p[prop], p[prop]))},
                 lambda s: {prop: str(s[state]).lower() if isinstance(s[state], bool) else str(s[state])})
 
 
@@ -200,7 +202,7 @@ def _rules(name: str, block: dict):
         yield Rule({"kaw:age": list(range(VINE_AGES))}, lambda p: {"kaw:age": int(p["age"]) * VINE_AGES // 26},
                    lambda s: {"age": str(s["kaw:age"] * 26 // VINE_AGES)})
     for prop, values in props.items():
-        yield _direct(prop, values, default[prop])
+        yield _direct(prop, values, default[prop], instead=LEFT_OUT.get((name.split(":")[-1], prop)))
 
 
 def _parts(prop: str, order: list, direction: str) -> Rule:
