@@ -101,6 +101,22 @@ public final class ModGameTests {
         }
     }
 
+    private static @org.jspecify.annotations.Nullable BlockPos anchor;
+
+    /**
+     * Der feste Punkt, von dem aus Tests ihre Felder weit draußen abstecken (die Felder einer Klasse unterscheiden sich durch ihre Nummer). Bis
+     * 1.0 Beta 17.2 ging jeder Test von seiner eigenen Stelle aus: Lagen zwei Tests ungünstig zueinander, überdeckten sich ihre Felder, und wer
+     * zuerst fertig war, gab die Chunks des anderen frei – ein Drache blieb dann mitten im Angriff in der Luft stehen.
+     */
+    static BlockPos anchor(GameTestHelper helper) {
+        BlockPos known = anchor;
+        if (known == null) {
+            known = helper.absolutePos(BlockPos.ZERO);
+            anchor = known;
+        }
+        return known;
+    }
+
     /**
      * Der eigene Bereich eines Tests (sein Bauwerk, nach oben um {@code up} Blöcke verlängert) – für Aufräumen und Suchen. Die
      * Tests stehen dicht an dicht: Wer über sein Bauwerk hinaus aufräumt, nimmt den Nachbartests ihre Ritter und Bosse weg.

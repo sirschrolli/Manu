@@ -170,7 +170,7 @@ final class TroopGameTests {
 
     private static Field field(GameTestHelper helper, int slot, int half) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos base = ModGameTests.anchor(helper);
         BlockPos origin = new BlockPos(base.getX() + 15000 + slot * 320, 150, base.getZ() + 15000);
         List<long[]> chunks = new ArrayList<>();
         for (int cx = (origin.getX() - half - 4) >> 4; cx <= (origin.getX() + half + 4) >> 4; cx++) {

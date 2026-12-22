@@ -112,7 +112,7 @@ final class AnniGameTests {
 
     private static Field field(GameTestHelper helper, int slot, int half) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos base = ModGameTests.anchor(helper);
         BlockPos origin = new BlockPos(base.getX() + 15000 + slot * 400, 150, base.getZ() - 16000);
         List<long[]> chunks = new java.util.ArrayList<>();
         int reach = 48;

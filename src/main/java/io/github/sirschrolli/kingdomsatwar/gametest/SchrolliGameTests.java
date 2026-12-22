@@ -108,7 +108,7 @@ final class SchrolliGameTests {
 
     static Field field(GameTestHelper helper, int slot, int half) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos base = ModGameTests.anchor(helper);
         BlockPos origin = new BlockPos(base.getX() - 24_000 + slot * 500, 230, base.getZ() + 18_000);
         List<long[]> chunks = new ArrayList<>();
         int reach = 64;

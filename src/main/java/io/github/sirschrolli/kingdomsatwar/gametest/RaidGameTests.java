@@ -139,7 +139,7 @@ final class RaidGameTests {
 
     private static Site site(GameTestHelper helper, int slot, Vec3 ownerOffset) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos base = ModGameTests.anchor(helper);
         int x = base.getX() + 12000 + slot * 400;
         int z = base.getZ() + 12000;
         // der Sammelplatz liegt bis zu 62 Blöcke weit weg, die Krieger stehen darum herum: so weit bleiben alle Chunks geladen

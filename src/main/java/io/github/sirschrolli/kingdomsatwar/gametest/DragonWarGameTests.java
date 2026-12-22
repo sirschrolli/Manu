@@ -158,7 +158,7 @@ final class DragonWarGameTests {
 
     private static Field field(GameTestHelper helper, int slot, int half) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos base = ModGameTests.anchor(helper);
         BlockPos origin = new BlockPos(base.getX() + 21000 + slot * 320, 120, base.getZ() + 21000);
         List<long[]> chunks = new ArrayList<>();
         // Der Drache holt weit aus (Sturzflug, Steigflug, Wende): Verließe er die geladenen Chunks, bliebe er dort stehen.

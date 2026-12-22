@@ -122,7 +122,7 @@ final class FaeGameTests {
      */
     private static BlockPos meadow(GameTestHelper helper, int slot, int radius) {
         ServerLevel level = featureLevel(helper);
-        BlockPos test = helper.absolutePos(BlockPos.ZERO);
+        BlockPos test = ModGameTests.anchor(helper);
         BlockPos center = new BlockPos(Math.floorMod(test.getX(), 1024) + 6000 + slot * 160, 110, Math.floorMod(test.getZ(), 1024) + 6000);
         BlockState grass = FaeBlocks.FAE_GRASS.get().defaultBlockState();
         BlockState soil = FaeBlocks.FAE_SOIL.get().defaultBlockState();

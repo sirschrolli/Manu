@@ -326,7 +326,7 @@ final class SiegeGameTests {
 
     private static Range range(GameTestHelper helper, int slot, int halfWidth, int back, int length) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos base = ModGameTests.anchor(helper);
         BlockPos origin = new BlockPos(base.getX() + 9000 + slot * 320, 150, base.getZ() + 9000);
         List<long[]> chunks = new ArrayList<>();
         for (int cx = (origin.getX() - halfWidth - 4) >> 4; cx <= (origin.getX() + halfWidth + 4) >> 4; cx++) {

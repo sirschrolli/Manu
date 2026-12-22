@@ -128,7 +128,7 @@ final class DragonCombatGameTests {
 
     static Field field(GameTestHelper helper, int slot, int half) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+        BlockPos base = ModGameTests.anchor(helper);
         BlockPos origin = new BlockPos(base.getX() + 26000 + slot * 360, 120, base.getZ() - 26000);
         List<long[]> chunks = new ArrayList<>();
         for (int cx = (origin.getX() - half - 8) >> 4; cx <= (origin.getX() + half + 8) >> 4; cx++) {
