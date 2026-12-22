@@ -13,9 +13,12 @@ const HOUR = 72000, DAY = 24000;
 
 /** Wie viele Einträge einer Sorte schon erreicht sind. */
 const reached = (player, test) => {
-  const mine = done(player);
+  const { byMark } = catalogue();
   let n = 0;
-  for (const entry of catalogue().all) if (test(entry) && mine.has(entry.mark)) n++;
+  for (const mark of done(player)) {
+    const entry = byMark.get(mark);
+    if (entry && test(entry)) n++;
+  }
   return n;
 };
 const town = (player, read) => {
@@ -45,6 +48,11 @@ const METERS = {
   crowned: player => town(player, found => (found.crowned ? 1 : 0)),
   co_rulers: player => town(player, found => found.coRulers),
 };
+
+/** Zahlen, die andere Themen führen (siehe oben) – die eigenen Zähler melden sich von selbst. */
+const ASKED = new Set(["quests", "group", "vassals", "castles", "hearts", "mana", "staff", "recipes", "jewels_worn", "fish_best", "fish_species", "fish_total", "fish_treasures"]);
+/** Muss man diese Zahl ab und zu erfragen? */
+export const asked = name => !!METERS[name] || ASKED.has(name) || (name.includes("/") && !name.startsWith("#"));
 
 /** Der Stand einer Zahl. */
 export function value(player, name) {

@@ -1,12 +1,13 @@
 // Zuschauen: Was ein Spieler sieht, trägt, isst, abbaut, betritt und wie weit er läuft (wie `Collector` in Java). Das meiste melden
-// Ereignisse; nur Umsehen (alle zwei Sekunden) und Wege (alle halbe Sekunde) muss man selbst nachmessen.
+// Ereignisse; nur Umsehen (alle drei Sekunden) und Wege (jede Sekunde) muss man selbst nachmessen.
 import { EntityInitializationCause, EquipmentSlot, InputButton, ButtonState, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { afterDamage } from "../core/damage.js";
+import { everyone } from "../core/everyone.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, dot, flat, norm, sub } from "../core/vec.js";
 import { catalogue, waiting } from "./catalogue.js";
-import { begin, counted, gauge, give, grant, happened } from "./engine.js";
+import { begin, counted, gauge, gaugeAll, give, grant, happened, survey } from "./engine.js";
 import { add, has, set } from "./store.js";
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
@@ -95,19 +96,21 @@ export function pockets(player) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Wege und Zeiten
-const spots = new Map();      // Spieler -> { at, dimension, sleeping }
+const STRIDE = 20;
+const spots = new Map();      // Spieler -> { at, dimension, sleeping, peak: höchster Punkt, seit er den Boden verlassen hat }
 const BOATS = /boat|raft/, CARTS = /minecart/;
 
 function travel(player) {
   const old = spots.get(player.id);
-  const now = { at: player.location, dimension: player.dimension.id, sleeping: player.isSleeping };
+  const now = { at: player.location, dimension: player.dimension.id, sleeping: player.isSleeping, peak: undefined };
   spots.set(player.id, now);
-  add(player, "played", 10);
-  add(player, "alive", 10);
+  add(player, "played", STRIDE);
+  add(player, "alive", STRIDE);
   if (!old || old.dimension !== now.dimension) return;
   if (now.sleeping && !old.sleeping) add(player, "nights");
   const way = dist(old.at, now.at);
-  if (way < 0.05 || way > 40) return;        // weiter kommt keiner in einer halben Sekunde: Dann hat ihn etwas versetzt
+  if (way > 4 * STRIDE) return;              // weiter kommt keiner in dieser Zeit: Dann hat ihn etwas versetzt
+  if (way < 0.05 && old.peak === undefined) return;
   const mount = view(player);
   if (mount?.isValid) return void add(player, BOATS.test(mount.typeId) ? "boat" : CARTS.test(mount.typeId) ? "minecart" : "ridden", way);
   if (player.isGliding) return void add(player, "aviate", way);
@@ -115,25 +118,29 @@ function travel(player) {
   const drop = old.at.y - now.at.y;
   if (player.isClimbing) return void add(player, "climb", Math.abs(drop));
   if (player.isSwimming || player.isInWater) return void add(player, "swum", way);
-  if (drop > 2 && !player.isOnGround || drop > 3) add(player, "fall", drop);
+  const landed = player.isOnGround;
+  if (drop > 2 && !landed || drop > 3) add(player, "fall", drop);
+  if (!landed) now.peak = Math.max(old.peak ?? -Infinity, old.at.y, now.at.y);
+  else if (old.peak - now.at.y >= DEEP) later(20, () => player.isValid && (player.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && grant(player, "explorer/free_fall", { amount: 0 }), "Sturz");
   const ground = flat(old.at, now.at);
   if (ground < 0.05) return;
   add(player, "walked", ground);
   if (player.isSneaking) add(player, "sneak", ground);
 }
+/** Wer so tief fällt und es überlebt, hat etwas zu erzählen. */
+const DEEP = 60;
 
-every(10, () => world.getAllPlayers().forEach(player => !ask("waiting", { player }) && travel(player)), "Wege");
 let beat = 0;
-every(20, () => {
+every(STRIDE, () => {
   beat++;
-  for (const [i, player] of world.getAllPlayers().entries()) {
+  for (const [i, player] of everyone().entries()) {
     if (ask("waiting", { player })) continue;
+    travel(player);
+    survey(player, beat + i);
     const turn = (beat + i) % 6;
-    if (turn % 2 === 0) {
-      look(player);
-      place(player);
-    } else dress(player);
-    if (turn === 1) gauge(player);
+    if (turn % 3 === 0) look(player);
+    else if (turn % 3 === 1) place(player);
+    else if (turn === 2) dress(player);
   }
 }, "Umsehen");
 
@@ -247,8 +254,8 @@ on("dimension_entered", ({ player, id }) => happened(player, "l", DIMENSION(id))
 on("feat", ({ player, id, amount, step }) => grant(player, id, { amount: amount ?? 1, step }));
 on("crafted", ({ player, id }) => happened(player, "h", id));
 on("level_up", ({ player }) => gauge(player, "level"));
-on("town_building", ({ player }) => player && gauge(player));
-on("story", ({ player }) => gauge(player));
+on("town_building", ({ player }) => player && gaugeAll(player, name => name.startsWith("building/") || ["buildings", "beds", "residents", "town_tier"].includes(name)));
+on("story", ({ player }) => gaugeAll(player, name => name.startsWith("chapter/")));
 
 afterDamage("Fortschritte", hit => {
   if (isPlayer(hit.attacker) && hit.target !== hit.attacker) add(hit.attacker, "damage", hit.amount);

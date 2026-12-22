@@ -2,6 +2,7 @@
 // teilen sie sich ein Kärtchen; sind es viele, nennt es zum Schluss nur noch ihre Zahl (wie `CollectionToast` in Java).
 import { system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { windowOpen } from "../core/menu.js";
 import { mark } from "../core/screen.js";
 import { raw, t } from "../core/text.js";
@@ -54,7 +55,7 @@ function next(player, mine) {
 
 every(4, () => {
   if (!cards.size) return;
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const mine = cards.get(player.id);
     if (mine) next(player, mine);
   }

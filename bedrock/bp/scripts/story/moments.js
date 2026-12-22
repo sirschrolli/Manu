@@ -2,6 +2,7 @@
 // Satz dazu, die meisten nur ein einziges Mal. Andere Themen melden einen Augenblick mit `emit("moment", { player, id })`; `again: true`: jedes Mal.
 import { world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { every, guard } from "../core/time.js";
 import { moment } from "./narrator.js";
 import { tellOnce } from "./state.js";
@@ -32,7 +33,7 @@ on("achievement", ({ player, id }) => {
 });
 on("castle_taken", ({ player }) => player && once(player, "castle_taken"));
 // Ereignisse für alle: Wer sie ansagt, nennt die Spieler, die es angeht – sonst sind es alle in der Oberwelt
-const crowd = players => players ?? world.getAllPlayers().filter(player => player.dimension.id === "minecraft:overworld");
+const crowd = players => players ?? everyone().filter(player => player.dimension.id === "minecraft:overworld");
 for (const [event, name] of [["raid", "raid"], ["blood_moon", "blood_moon"], ["eclipse", "eclipse"], ["eruption", "eruption"]]) {
   on(event, ({ phase = "start", players }) => void (phase === "start" && crowd(players).forEach(player => always(player, name))));
 }
@@ -44,7 +45,7 @@ world.afterEvents.playerSpawn.subscribe(guard("Augenblicke", ({ player }) => voi
 
 /** Alle zwei Sekunden: eine neue Welt, eine gewachsene Siedlung, eine große Heldenstufe? */
 every(40, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (ask("waiting", { player })) continue;
     const found = [WORLDS.get(player.dimension.id), byTier(ask("town", { player })?.tier), byHeroLevel(ask("hero_level", { player }, 0))];
     for (const name of found) if (name) once(player, name);

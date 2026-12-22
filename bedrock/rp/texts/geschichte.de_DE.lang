@@ -60,3 +60,12 @@ kaw.quest.gone=Das geht gerade nicht – bleib beim Herold stehen und versuch es
 kaw.quest.hours=%s Stunden
 kaw.quest.abandon.sure=Wirklich aufgeben? Was du dafür schon getan hast, ist dann verloren.
 kaw.quest.captain=%s %s
+## Für Spielleiter
+kaw.story.admin.chapter=Kapitel setzen
+kaw.story.admin.chapter.body=Du bist gerade hier: %s. Welches Kapitel soll beginnen?
+kaw.story.admin.chapter.sure=Drachen, Siegel und große Siege werden für die ganze Welt passend gesetzt. Deine eigenen Ziele der Geschichte ebenso.
+kaw.story.admin.chapter.yes=Kapitel beginnen
+kaw.story.admin.chapter.done=%s beginnt.
+kaw.story.admin.places=Alle Orte aufdecken
+kaw.story.admin.places.search=Ich sehe mich in dieser Welt um. Das dauert ein wenig …
+kaw.story.admin.places.done=%s neue Orte stehen jetzt in deiner Chronik. Dort kannst du auch den Wegweiser auf sie richten.

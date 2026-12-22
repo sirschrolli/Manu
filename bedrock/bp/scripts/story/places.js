@@ -1,4 +1,4 @@
-// Orte: wo ein Bauwerk steht und welche ein Spieler schon gefunden hat (Seite „Orte“ der Chronik). Wo etwas liegt, wissen die Bauwerke
+// Orte: wo ein Bauwerk steht und welche ein Spieler schon gefunden hat (Seite „Orte“ der Chronik). Wo etwas liegt, weiß locate.js
 // (`ask("locate", { id, from, dimension })`); was ein Spieler einmal betreten hat, merkt sich die Geschichte selbst.
 import { ask, on } from "../core/bus.js";
 import { t } from "../core/text.js";
@@ -22,14 +22,22 @@ const visits = [];
 /** `visited((player, id, first, where) => …)` läuft, wenn ein Spieler ein Bauwerk betritt. */
 export const visited = fn => visits.push(fn);
 
-on("place_entered", ({ player, id, center }) => {
-  const place = String(id).replace(/^.*:/, "");
+/** Mitte eines Bauwerks, wie es `place_entered` nennt. */
+export const middle = ({ place, center }) => center ?? (place && { x: place.x, y: place.y, z: place.z });
+
+/** Trägt ein Bauwerk in die Chronik eines Spielers ein (jede Art einmal); wahr, wenn es neu ist. */
+export function enlist(player, place, { x, z }) {
   const mine = own.of(player);
-  const old = mine.places.find(entry => entry[0] === place);
-  const where = center ?? player.location;
-  if (!old) {
-    mine.places.push([place, Math.round(where.x), Math.round(where.z), player.dimension.id.replace("minecraft:", "").replace("kingdomsatwar:", "")]);
-    own.touch(player);
-  }
-  for (const fn of visits) fn(player, place, !old, where, FIXED.has(place));
+  if (mine.places.some(entry => entry[0] === place)) return false;
+  mine.places.push([place, Math.round(x), Math.round(z), player.dimension.id.replace("minecraft:", "").replace("kingdomsatwar:", "")]);
+  own.touch(player);
+  return true;
+}
+
+on("place_entered", data => {
+  const { player, id } = data;
+  const place = String(id).replace(/^.*:/, "");
+  const where = middle(data) ?? player.location;
+  const fresh = enlist(player, place, where);
+  for (const fn of visits) fn(player, place, fresh, where, FIXED.has(place));
 });

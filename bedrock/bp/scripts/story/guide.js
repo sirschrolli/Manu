@@ -2,6 +2,7 @@
 // als Stern auf der Ortungsleiste; wer die Chronik in der Hand hält, liest darüber Pfeil, Entfernung und Namen.
 import { LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { actionbar, t } from "../core/text.js";
 import { every } from "../core/time.js";
 import { bearing, ELEMENTS, roundish } from "./chapters.js";
@@ -95,11 +96,11 @@ function point(player) {
 }
 
 every(40, () => {
-  for (const player of world.getAllPlayers()) if (!ask("waiting", { player })) point(player);
+  for (const player of everyone()) if (!ask("waiting", { player })) point(player);
 }, "Wegweiser");
 const BOOK = "kingdomsatwar:chronicle";
-every(5, () => {
-  for (const player of world.getAllPlayers()) {
+every(8, () => {
+  for (const player of everyone()) {
     if (player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.typeId !== BOOK) continue;
     const text = pointer(player);
     if (text) actionbar(player, text);

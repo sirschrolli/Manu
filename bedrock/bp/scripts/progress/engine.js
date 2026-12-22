@@ -3,8 +3,8 @@ import { world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { t } from "../core/text.js";
 import { catalogue, find, tabOf, title, waiting } from "./catalogue.js";
-import { value } from "./meters.js";
-import { add, clearSteps, count, done, has, mark, step, steps } from "./store.js";
+import { asked, value } from "./meters.js";
+import { add, clearSteps, count, done, has, mark, onCount, step, steps } from "./store.js";
 import { toast } from "./toast.js";
 
 const ANNOUNCE_GAP = 100;
@@ -71,18 +71,40 @@ export function grant(player, id, { amount = 1, step: name } = {}) {
   if (name !== undefined) return void part(player, entry, name);
   if (amount > 0) add(player, `#${id}`, amount);
   give(player, entry);
-  gauge(player, `#${id}`);
 }
 
-/** Vergleicht eine Zahl (oder alle) mit den Fortschritten, die auf sie warten. */
-export function gauge(player, only) {
-  const { meters } = catalogue();
-  for (const [name, entries] of only ? [[only, meters.get(only) ?? []]] : meters) {
-    const open = entries.filter(entry => !has(player, entry));
-    if (!open.length) continue;
-    const now = value(player, name);
-    for (const entry of open) if (now >= entry.amount) give(player, entry);
-  }
+/** Vergleicht eine Zahl mit den Fortschritten, die auf sie warten. */
+export function gauge(player, name) {
+  const open = (catalogue().meters.get(name) ?? []).filter(entry => !has(player, entry));
+  if (!open.length) return;
+  const now = value(player, name);
+  for (const entry of open) if (now >= entry.amount) give(player, entry);
+}
+/** Dasselbe mit allen Zahlen, zu denen `test(name)` passt. */
+export const gaugeAll = (player, test = () => true) => [...catalogue().meters.keys()].filter(test).forEach(name => gauge(player, name));
+
+// Eigene Zähler: Jeder kennt seine nächste Marke; erst wenn er sie erreicht, wird nachgesehen
+const marks = new Map();       // Spieler -> Map(Zähler -> nächste Marke)
+onCount((player, name, now) => {
+  if (name === undefined) return void marks.delete(player.id);
+  const entries = catalogue().meters.get(name);
+  if (!entries) return;
+  let mine = marks.get(player.id);
+  if (!mine) marks.set(player.id, (mine = new Map()));
+  let next = mine.get(name);
+  if (next === undefined) mine.set(name, (next = entries.reduce((low, entry) => (has(player, entry) ? low : Math.min(low, entry.amount)), Infinity)));
+  if (now < next) return;
+  mine.delete(name);
+  gauge(player, name);
+});
+world.afterEvents.playerLeave.subscribe(({ playerId }) => marks.delete(playerId));
+
+// Was andere Themen führen, wird reihum erfragt: bei jedem Aufruf ein Stück, nach `ROUND` Aufrufen war alles einmal dran
+const ROUND = 12;
+let names;
+export function survey(player, turn) {
+  names ??= [...catalogue().meters.keys()].filter(asked);
+  for (let i = turn % ROUND; i < names.length; i += ROUND) gauge(player, names[i]);
 }
 
 /** Wie weit ein Fortschritt ist: { now, of } – oder nichts, wenn es nur ganz oder gar nicht gibt. */

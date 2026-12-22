@@ -16,6 +16,7 @@ import * as chains from "./chains.js";
 import * as icons from "./icons.js";
 import { ground } from "./ambush.js";
 import { thingName } from "./names.js";
+import { middle } from "./places.js";
 import { accept, abandon, log, MAX_ACTIVE, progressOf, questName, ready, refresh, template, turnIn, untilTomorrow } from "./quests.js";
 
 const HERALD = "kingdomsatwar:guild_herald";
@@ -153,7 +154,8 @@ menuEntry({ order: 5, text: t("kaw.quest.book"), icon: ITEM("wanted_poster"), ru
 
 // In jedem Dorf steht ein Herold. Bringen ihn die Bewohner des Dorfs nicht selbst mit, kommt er, sobald jemand das Dorf betritt
 const seen = book("kaw:heralds", () => ({ villages: [] }));
-on("place_entered", ({ player, id, center }) => {
+on("place_entered", data => {
+  const { player, id } = data, center = middle(data);
   if (!/village_(clay|nordic|stilt|timber)$/.test(id) || !center) return;
   const key = `${Math.round(center.x / 32)},${Math.round(center.z / 32)}`;
   if (seen.data.villages.includes(key)) return;

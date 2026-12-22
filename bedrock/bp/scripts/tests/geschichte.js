@@ -1,5 +1,6 @@
 // Die ganze Geschichte an einem Stück: Alles, was sonst Tage dauert, wird nachgestellt – Kapitel, Schranken, Siegelkreis, Erzähler, Chronik.
 import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { openAdmin } from "../core/admin.js";
 import { ask, emit, on } from "../core/bus.js";
 import { openHub } from "../core/hub.js";
 import { openChronicle } from "../story/chronicle.js";
@@ -162,6 +163,14 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(me.runCommand("kingdomsatwar:chronik").successCount > 0, "Befehl");
   await wait(4);
   ok(holds(me, BOOK) >= 0, "Befehl gibt die Chronik zurück");
+  // --- Spielleiter: jedes Kapitel lässt sich aufschlagen, vorwärts und zurück
+  for (const id of ["void", "dragon_4", "seal", "end", "kingdom", "creator", "crown", "abyss", "nyxar", "dragon_1"]) {
+    answers(me, ["kaw.story.admin.chapter", `chapter.kingdomsatwar.${id}"`, true]);
+    await openAdmin(me);
+    equal(now(), id, `Kapitel gesetzt: ${id}`);
+  }
+  equal([seal.data.broken, defeated(), dimension.getBlock(center)?.typeId], [false, 0, "kingdomsatwar:seal_plate"], "das Siegel ist wieder ganz");
+  silence(me);
   resetPlayer(me);
   resetWorld();
   equal(now(), "kingdom", "zurück auf Anfang");

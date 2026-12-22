@@ -3,6 +3,7 @@
 import { ItemStack, world } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
+import { everyone } from "../core/everyone.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every, guard } from "../core/time.js";
@@ -176,7 +177,7 @@ export function check(player) {
 /** Der Hauptmann fällt – durch wen auch immer: Bei ihm liegt das Diebesgut, und das Kapitel ist geschafft. */
 function captainFell(captain) {
   const id = captain.getDynamicProperty("kaw:gang_of");
-  const player = world.getAllPlayers().find(other => other.id === id);
+  const player = everyone().find(other => other.id === id);
   const step = player && stepOf(player);
   if (step?.kind !== "gang" || log(player).gang?.captain !== captain.id) return;
   const chain = chainOf(player);
@@ -204,7 +205,7 @@ world.afterEvents.entityDie.subscribe(guard("Questreihen", ({ deadEntity: victim
     if (step?.kind === "slay" && step.foe === victim.typeId && dist(player.location, victim.location) <= SLAY_REACH) complete(player, chainOf(player), step);
   }
 }));
-every(20, () => world.getAllPlayers().forEach(check), "Questreihen");
+every(20, () => everyone().forEach(check), "Questreihen");
 
 /** Nur für Proben. */
 export function resetChains(player) {

@@ -4,6 +4,7 @@ import { ItemStack, world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { count as countItem, give as giveCoins, hand, take as takeItem } from "../core/coins.js";
+import { everyone } from "../core/everyone.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { pick, randInt } from "../core/vec.js";
@@ -180,7 +181,7 @@ export function hunted(player, victim) {
 }
 
 /** Wer an einer Jagd teilhat: der Jäger und seine Gefährten in der Nähe. */
-export const hunters = (player, victim) => [player, ...world.getAllPlayers().filter(other => other.id !== player.id && other.dimension.id === player.dimension.id
+export const hunters = (player, victim) => [player, ...everyone().filter(other => other.id !== player.id && other.dimension.id === player.dimension.id
   && ask("friends", { player, other }) && Math.hypot(other.location.x - victim.location.x, other.location.y - victim.location.y, other.location.z - victim.location.z) <= 64)];
 on("enemy_killed", ({ player, entity }) => hunters(player, entity).forEach(hunter => hunted(hunter, entity)));
 

@@ -1,7 +1,10 @@
-// Das Verzeichnis der Fortschritte: liest die kompakten Zeilen aus data/progress.js (Aufbau: tools/kaw/progress.py) – erst, wenn zum ersten
-// Mal jemand danach fragt – und ordnet sie so, dass jedes Ereignis sofort weiß, wen es angeht.
-import { PROGRESS } from "../data/progress.js";
+// Das Verzeichnis der Fortschritte: liest die kompakten Zeilen aus data/progress.js (Aufbau: tools/kaw/progress.py) und ordnet sie so, dass
+// jedes Ereignis sofort weiß, wen es angeht. Das dauert auf dem Handy eine Zehntelsekunde – darum geschieht es gleich nach dem Start in
+// kleinen Stücken; fragt vorher schon jemand, wird der Rest auf einmal fertig.
+import { world } from "@minecraft/server";
 import { t } from "../core/text.js";
+import { job } from "../core/time.js";
+import { PROGRESS } from "../data/progress.js";
 import { creatureName, thingName } from "../story/names.js";
 
 const full = id => (id.startsWith("~") ? `minecraft:${id.slice(1)}` : `kingdomsatwar:${id}`);
@@ -33,7 +36,7 @@ function entry(tab, row) {
   return found;
 }
 
-function build() {
+function* build() {
   const index = { all: [], byId: new Map(), byMark: new Map(), tabs: [], on: new Map(), meters: new Map(), wears: [] };
   // „s minecraft:zombie“ -> alle Fortschritte, die das angeht
   const listen = (key, found) => {
@@ -60,6 +63,7 @@ function build() {
         for (const found of entries) found.group = group;
         tab.groups.push(group);
       }
+      yield;
     }
     tab.root = tab.entries.find(found => found.name === "root");
     tab.complete = tab.entries.find(found => found.kind === "c");
@@ -68,8 +72,21 @@ function build() {
   return index;
 }
 
-let built;
-export const catalogue = () => (built ??= build());
+let built, work;
+function step() {
+  const { done, value } = (work ??= build()).next();
+  if (done) built ??= value;
+}
+export function catalogue() {
+  while (!built) step();
+  return built;
+}
+world.afterEvents.worldLoad.subscribe(() => void job((function* () {
+  while (!built) {
+    step();
+    yield;
+  }
+})(), "Verzeichnis der Fortschritte"));
 export const find = id => catalogue().byId.get(id);
 /** Alle Fortschritte, die auf dieses Ereignis warten: `waiting("s", "minecraft:zombie")`. */
 export const waiting = (kind, value) => catalogue().on.get(`${kind} ${value}`) ?? [];

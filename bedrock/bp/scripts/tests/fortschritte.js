@@ -3,8 +3,9 @@ import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { answer, emit, on } from "../core/bus.js";
 import { PROGRESS } from "../data/progress.js";
 import { catalogue, description, find, title } from "../progress/catalogue.js";
-import { gauge, grant, progress } from "../progress/engine.js";
+import { gaugeAll, grant, progress, survey } from "../progress/engine.js";
 import { almost, openProgress } from "../progress/menu.js";
+import { asked } from "../progress/meters.js";
 import { add, count, done, has, reset } from "../progress/store.js";
 import { answers, probe } from "./lib/probe.js";
 
@@ -26,6 +27,9 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(PROGRESS.tabs.length, 14, "vierzehn Reiter");
   ok(all.every(entry => JSON.stringify(title(entry)).length > 10 && JSON.stringify(description(entry)).length > 10), "jeder hat Name und Beschreibung");
   // jedes Ziel, das einen Gegenstand nennt, nennt einen, den es gibt
+  // jede Zahl führt entweder jemand anders (dann wird sie erfragt), oder watch.js zählt sie selbst
+  const OWN = /^(#|interact_with_|open_)|^(walked|sneak|swum|climb|fall|aviate|ridden|boat|minecart|jump|stone|wood|diamonds|broken|damage|hurt|blocked|mob_kills|animals_bred|deaths|nights|enchant_item|eat_cake_slice|trigger_trapped_chest|tune_noteblock|bell_ring|target_hit|play_record|pot_flower|clean_banner|sleep_in_straw_bed)$/;
+  equal([...catalogue().meters.keys()].filter(name => !asked(name) && !OWN.test(name)), [], "jede Zahl hat jemanden, der sie führt");
   const missing = [...new Set(all.filter(entry => "hHwuU".includes(entry.kind)).flatMap(entry => entry.list))].filter(id => !known(id));
   equal(missing, [], "alle Gegenstände gibt es");
 
@@ -105,10 +109,10 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   // --- anziehen: der ganze Satz zählt, drei Teile nicht
   const gear = me.getComponent("minecraft:equippable");
   for (const [slot, piece] of [[EquipmentSlot.Head, "helmet"], [EquipmentSlot.Chest, "chestplate"], [EquipmentSlot.Legs, "leggings"]]) gear.setEquipment(slot, new ItemStack(`minecraft:iron_${piece}`));
-  await wait(60);
+  await wait(125);
   ok(!has(me, find("armoury/suit_iron")), "ohne Stiefel kein Satz");
   gear.setEquipment(EquipmentSlot.Feet, new ItemStack("minecraft:iron_boots"));
-  await wait(60);
+  await wait(125);
   ok(has(me, find("armoury/suit_iron")), "Eisenrüstung vollständig");
 
   // --- laufen, springen, betreten, melden
@@ -119,6 +123,12 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(50);
   await act("stop");
   if (!ok(count(me, "walked") - before > 3, `gelaufen: ${count(me, "walked") - before}`)) console.warn(`[KAW] Ort ${JSON.stringify(me.location)} fliegt ${me.isFlying} Boden ${me.isOnGround} schläft ${me.isSleeping} Modus ${me.getGameMode()}`);
+  // --- tief fallen und überleben
+  ok(!has(me, find("explorer/free_fall")), "noch nie tief gefallen");
+  me.teleport({ x: at.x + 0.5, y: at.y + 72, z: at.z + 0.5 });
+  for (let i = 0; i < 20 && !(me.isOnGround && me.location.y < at.y + 2); i++) await wait(10);
+  await wait(50);
+  if (!ok(has(me, find("explorer/free_fall")), "tief gefallen und überlebt")) console.warn(`[KAW] Sturz: ${JSON.stringify(me.location)}, Leben ${me.getComponent("minecraft:health").currentValue}`);
   emit("place_entered", { player: me, id: "crypt" });
   ok(has(me, find("adventure/crypt")), "Gruft betreten");
   emit("place_entered", { player: me, id: "apiary" });
@@ -134,7 +144,7 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   let level = 0;
   answer("meter", ({ id }) => (id === "level" && level ? level : undefined));
   level = 60;
-  gauge(me);
+  for (let i = 0; i < 12; i++) survey(me, i);
   ok(has(me, find("milestones/level_50")) && !has(me, find("milestones/level_100")), "Heldenstufe 50");
   level = 0;
 
@@ -154,9 +164,12 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
     await openProgress(me);
   }
   const start = Date.now();
-  for (let i = 0; i < 20; i++) gauge(me);
-  ok((Date.now() - start) / 20 < 12, `Zahlen ablesen: ${(Date.now() - start) / 20} ms`);
-  console.warn(`[KAW] Fortschritte: Verzeichnis ${cost} ms, Zahlen ${(Date.now() - start) / 20} ms, Stand ${done(me).size}`);
+  for (let i = 0; i < 20; i++) gaugeAll(me);
+  const full = (Date.now() - start) / 20, again = Date.now();
+  for (let i = 0; i < 120; i++) survey(me, i);
+  const slice = (Date.now() - again) / 120;
+  ok(full < 12 && slice < 1.5, `Zahlen ablesen: ${full} ms, reihum ${slice} ms`);
+  console.warn(`[KAW] Fortschritte: Verzeichnis ${cost} ms, alle Zahlen ${full} ms, reihum ${slice.toFixed(2)} ms, Stand ${done(me).size}`);
   world.getDimension("overworld").runCommand("weather clear");
   reset(me);
-}, { seconds: 90 });
+}, { seconds: 110 });

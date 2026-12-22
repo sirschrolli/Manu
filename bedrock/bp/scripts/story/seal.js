@@ -3,6 +3,7 @@
 import { CameraShakeType, EntityComponentTypes, EquipmentSlot, GameMode, WeatherType, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { block } from "../core/components.js";
+import { everyone } from "../core/everyone.js";
 import { line, particle, sound } from "../core/fx.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every } from "../core/time.js";
@@ -238,14 +239,14 @@ export function finishBreak() {
   seal.touch();
   if (seal.data.center) openGate(seal.data.center);
   emit("seal_broken", { center: seal.data.center });
-  for (const player of world.getAllPlayers()) update(player);
+  for (const player of everyone()) update(player);
 }
 
 // Brach das Siegel, während niemand dort war, öffnet sich das Tor, wenn jemand in die Nähe kommt
 every(60, () => {
   const { broken, center } = seal.data;
   if (!broken || !center) return;
-  if (!world.getAllPlayers().some(player => player.dimension.id === "minecraft:overworld" && flat(player.location, center) < 64)) return;
+  if (!everyone().some(player => player.dimension.id === "minecraft:overworld" && flat(player.location, center) < 64)) return;
   const found = at(overworld(), center);
   if (found && found.typeId !== PORTAL) openGate(center);
 }, "Schattentor");

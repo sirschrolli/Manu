@@ -23,12 +23,17 @@ export function mark(player, entry) {
 }
 export const last = player => book.of(player).last;
 
+let tellCount = () => {};
+/** `fn(player, zähler, stand)` läuft nach jedem Zählen (engine.js wartet dort auf die nächste Marke); ohne Zähler: Alles beginnt von vorn. */
+export const onCount = fn => void (tellCount = fn);
+
 export const count = (player, key) => book.of(player).count[key] ?? 0;
 export function add(player, key, amount = 1) {
   const counts = book.of(player).count;
-  counts[key] = Math.round(((counts[key] ?? 0) + amount) * 10) / 10;
+  const now = (counts[key] = Math.round(((counts[key] ?? 0) + amount) * 10) / 10);
   book.touch(player);
-  return counts[key];
+  tellCount(player, key, now);
+  return now;
 }
 export function set(player, key, value) {
   book.of(player).count[key] = value;
@@ -54,5 +59,6 @@ export function reset(player) {
   Object.assign(book.of(player), { done: "", count: {}, steps: {}, last: [] });
   sets.delete(player.id);
   book.touch(player);
+  tellCount(player);
 }
 world.afterEvents.playerLeave.subscribe(({ playerId }) => sets.delete(playerId));

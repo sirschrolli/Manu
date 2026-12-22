@@ -2,6 +2,7 @@
 // Sekunde wird nachgesehen, ob ein Spieler ein neues Kapitel erreicht hat – dann erscheint die Titelkarte, und der Erzähler spricht.
 import { GameMode, system, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { t, tell } from "../core/text.js";
 import { every } from "../core/time.js";
 import { flat } from "../core/vec.js";
@@ -143,7 +144,7 @@ on("boss_defeated", ({ id }) => {
   const victory = VICTORIES[id];
   if (victory) {
     win(victory[0]);
-    for (const player of world.getAllPlayers()) hush(player, victory[1]);
+    for (const player of everyone()) hush(player, victory[1]);
   }
 });
 
@@ -151,7 +152,7 @@ on("boss_defeated", ({ id }) => {
 export function dragonDefeated(element) {
   if (lair(element).phase === DEFEATED) return;       // ein zweites Mal beschworen: Die Geschichte ist dort schon weiter
   setLair(element, { phase: DEFEATED });
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     tell(player, "§6", t("message.kingdomsatwar.story.dragon_fallen", dragonName(element)));
     const now = chapterOf(stateOf(player));
     if (now.index > own.of(player).card) turnPage(player, now, element);
@@ -164,7 +165,7 @@ export function dragonDefeated(element) {
 export const TARGETS = { "kingdomsatwar:shadow_world": "shadow_citadel", "kingdomsatwar:the_void": "void_throne", "kingdomsatwar:the_abyss": "world_eater_hoard" };
 
 every(20, () => {
-  for (const player of world.getAllPlayers()) update(player);
+  for (const player of everyone()) update(player);
 }, "Geschichte");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => quiet.delete(playerId));
 

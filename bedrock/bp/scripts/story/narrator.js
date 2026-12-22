@@ -3,6 +3,7 @@
 // er – niemand soll etwas verpassen.
 import { system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { windowOpen } from "../core/menu.js";
 import { mark } from "../core/screen.js";
 import { free, hold, para, t, tell } from "../core/text.js";
@@ -142,7 +143,7 @@ function run(player, mine) {
 
 every(STEP, () => {
   if (!stages.size) return;
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const mine = stages.get(player.id);
     if (mine) run(player, mine);
   }

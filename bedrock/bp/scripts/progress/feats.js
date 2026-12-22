@@ -2,6 +2,7 @@
 import { EntityDamageCause, EquipmentSlot, MoonPhase, system, world } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { afterDamage } from "../core/damage.js";
+import { everyone } from "../core/everyone.js";
 import { owner } from "../core/owner.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
@@ -101,22 +102,10 @@ const blow = player => {
 world.afterEvents.entityHitEntity.subscribe(guard("Schild", ({ hitEntity }) => blow(hitEntity)));
 world.afterEvents.projectileHitEntity.subscribe(guard("Schild", event => blow(event.getEntityHit()?.entity)));
 
-// ------------------------------------------------------------------------------------------------------------------ Stürze und die Enden der Welt
-const peaks = new Map();       // Spieler -> höchster Punkt, seit er den Boden verlassen hat
-every(4, () => {
-  for (const player of world.getAllPlayers()) {
-    if (player.isOnGround) {
-      const drop = (peaks.get(player.id) ?? -Infinity) - player.location.y;
-      peaks.delete(player.id);
-      if (drop >= 60) later(20, () => player.isValid && (player.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && give(player, "explorer/free_fall"), "Sturz");
-    } else if (player.isInWater || player.isFlying || player.isGliding || player.isClimbing || mountOf(player)) peaks.delete(player.id);
-    else peaks.set(player.id, Math.max(peaks.get(player.id) ?? -Infinity, player.location.y));
-  }
-}, "Stürze");
-
-every(80, () => {
+// ------------------------------------------------------------------------------------------------------------------ Die Enden der Welt
+every(100, () => {
   const spawn = world.getDefaultSpawnLocation();
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (player.dimension.id !== "minecraft:overworld") continue;
     const { x, y, z } = player.location;
     if (y > 250) give(player, "explorer/height");
@@ -127,12 +116,12 @@ every(80, () => {
     if (far >= 50000) give(player, "explorer/very_far");
   }
 }, "Enden der Welt");
-world.afterEvents.playerLeave.subscribe(({ playerId }) => [kills, hurtAt, peaks].forEach(map => map.delete(playerId)));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [kills, hurtAt].forEach(map => map.delete(playerId)));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => [struck, duels].forEach(map => map.delete(removedEntityId)));
 
 // ------------------------------------------------------------------------------------------------------------------ Was andere Themen ohnehin ansagen
 const started = ({ phase = "start" }) => phase === "start";
-const near = players => players ?? world.getAllPlayers().filter(player => player.dimension.id === "minecraft:overworld");
+const near = players => players ?? everyone().filter(player => player.dimension.id === "minecraft:overworld");
 for (const event of ["eclipse", "eruption", "wild_hunt", "wildfire", "meteor_shower"]) on(event, data => void (started(data) && near(data.players).forEach(player => give(player, `adventure/${event}`))));
 on("blood_moon", data => void (data.phase === "end" && near(data.players).forEach(player => give(player, "adventure/blood_moon"))));
 on("dungeon_entered", ({ player }) => player && give(player, "adventure/dungeon"));

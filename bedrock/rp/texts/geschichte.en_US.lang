@@ -60,3 +60,12 @@ kaw.quest.gone=That does not work right now – stay with the herald and try aga
 kaw.quest.hours=%s hours
 kaw.quest.abandon.sure=Really give up? What you have done for it so far will be lost.
 kaw.quest.captain=%s %s
+## For game masters
+kaw.story.admin.chapter=Set the chapter
+kaw.story.admin.chapter.body=You are here right now: %s. Which chapter should begin?
+kaw.story.admin.chapter.sure=Dragons, the seal and the great victories are set to match for the whole world, and so are your own story goals.
+kaw.story.admin.chapter.yes=Begin this chapter
+kaw.story.admin.chapter.done=%s begins.
+kaw.story.admin.places=Reveal all places
+kaw.story.admin.places.search=Looking around this world. This takes a little while …
+kaw.story.admin.places.done=%s new places are in your chronicle now. You can also point the guide at them there.
