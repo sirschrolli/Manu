@@ -23,8 +23,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class Achievements {
     private Achievements() {}
 
-    /** Verleiht {@code kingdomsatwar:<path>} ganz (wenn es ihn gibt und er noch fehlt). */
+    /**
+     * Verleiht {@code kingdomsatwar:<path>} ganz (wenn es ihn gibt und er noch fehlt). Jeder Ruf zählt außerdem auf der Strichliste, wenn
+     * es dort etwas zu erreichen gibt (seit 1.0 Beta 19, {@link Tally}).
+     */
     public static void grant(ServerPlayer player, String path) {
+        Tally.add(player, path);
         AdvancementHolder holder = player.level().getServer().getAdvancements().get(KingdomsAtWar.id(path));
         if (holder == null) {
             return;

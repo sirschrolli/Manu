@@ -128,6 +128,7 @@ final class ModAdvancements extends AdvancementSubProvider {
             }
             made.put(def.id(), builder.save(this.output, KingdomsAtWar.MODID + ":" + def.id()));
         }
+        MoreAdvancements.generate(this, this.output);
     }
 
     /** Die Übersetzungen aller Fortschritte. */
@@ -136,6 +137,7 @@ final class ModAdvancements extends AdvancementSubProvider {
             text.add(def.key() + ".title", def.en(), def.de());
             text.add(def.key() + ".description", def.enDesc(), def.deDesc());
         }
+        MoreAdvancements.lang(text);
     }
 
     // =====================================================================================
@@ -169,6 +171,12 @@ final class ModAdvancements extends AdvancementSubProvider {
 
     Criterion<?> tamed(EntityType<?> type) {
         return TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().of(this.entities, type));
+    }
+
+    /** Die Eltern zählen, nicht das Junge: Schildkröten und Frösche legen Eier. */
+    Criterion<?> bred(EntityType<?> type) {
+        return net.minecraft.advancements.triggers.BredAnimalsTrigger.TriggerInstance.bredAnimals(
+                java.util.Optional.of(EntityPredicate.Builder.entity().of(this.entities, type).build()), java.util.Optional.empty(), java.util.Optional.empty());
     }
 
     Criterion<?> rides(EntityType<?> type) {

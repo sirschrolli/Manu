@@ -1037,9 +1037,11 @@ public final class HeroLevel {
     @SubscribeEvent
     static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
         // die Wurzeln der Reiter (die jeder sofort hat) bringen nichts – und auch nicht die Fortschritte, die die Mod selbst
-        // verleiht (Aufträge, Vampir …): Sie feiern, was schon Erfahrung gebracht hat
+        // verleiht (Aufträge, Vampir …): Sie feiern, was schon Erfahrung gebracht hat. Die große Sammlung (seit 1.0 Beta 19)
+        // ist nur zum Sammeln da: Mit über tausend Einträgen würde sie sonst jeden Helden zur Legende machen.
         net.minecraft.advancements.Advancement advancement = event.getAdvancement().value();
-        if (event.getEntity() instanceof ServerPlayer player && advancement.parent().isPresent() && !granted(advancement)) {
+        if (event.getEntity() instanceof ServerPlayer player && advancement.parent().isPresent() && !granted(advancement)
+                && !io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.contains(event.getAdvancement().id())) {
             advancement.display().ifPresent(display -> award(player, advancementExperience(display)));
         }
     }

@@ -243,6 +243,8 @@ public final class Downed {
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY(0.4), player.getZ(), 24, 0.4, 0.5, 0.4, 0.25);
         level.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5f, 1.4f);
         if (helper != null) {
+            io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(helper, "group/helped");
+            io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(player, "settlement/rescued");
             Component message = Component.translatable("group.kingdomsatwar.downed.revived", helper.getName(), player.getName())
                     .withStyle(ChatFormatting.GREEN);
             for (ServerPlayer other : level.players()) {

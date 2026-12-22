@@ -70,8 +70,14 @@ public final class SharedQuests {
         if (!Quests.take(player, offer.quest())) {
             return Groups.Result.no("quest_full", Quests.MAX_ACTIVE);
         }
+        // seit 1.0 Beta 19: „Geteilte Arbeit“ für beide
+        io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(player, "settlement/group_quest");
+        ServerPlayer host = player.level().getServer().getPlayerList().getPlayer(from);
+        if (host != null) {
+            io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(host, "settlement/group_quest");
+        }
         QuestTemplate template = offer.quest().kind();
-        return Groups.Result.ok("quest.joined", template == null ? Component.empty() : Component.translatable(template.titleKey()));
+        return Groups.Result.ok("quest.joined",template == null ? Component.empty() : Component.translatable(template.titleKey()));
     }
 
     /** Ein Freund in der Nähe hat das Wesen erlegt: Die eigenen Jagden zählen es mit. */

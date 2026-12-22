@@ -497,5 +497,14 @@ public final class ModAttachments {
                             .fieldOf("burnt"))
                     .copyOnDeath().build());
 
+    /**
+     * Die Strichliste für die Fortschritte (seit 1.0 Beta 19): wie oft der Spieler etwas getan hat, das Minecraft nicht zählt
+     * ({@link io.github.sirschrolli.kingdomsatwar.advancement.Tally}). Bleibt nach dem Tod.
+     */
+    public static final Supplier<AttachmentType<java.util.Map<String, Integer>>> TALLY = ATTACHMENTS.register("tally",
+            () -> AttachmentType.<java.util.Map<String, Integer>>builder(() -> java.util.Map.of())
+                    .serialize(Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("tally"), tally -> !tally.isEmpty())
+                    .copyOnDeath().build());
+
     private ModAttachments() {}
 }

@@ -111,6 +111,9 @@ public final class Combos {
             ServerPlayer fighter = level.getServer().getPlayerList().getPlayer(id);
             if (fighter != null && fighter.level() == level) {
                 ModNetwork.send(fighter, new ComboPayload(victim.getId(), chain.count, burst));
+                if (burst) {
+                    io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(fighter, "group/combo");
+                }
             }
         }
         if (burst) {

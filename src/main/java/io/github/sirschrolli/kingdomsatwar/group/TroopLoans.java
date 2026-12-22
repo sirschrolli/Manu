@@ -82,7 +82,8 @@ public final class TroopLoans {
             return Groups.Result.no("no_troops");
         }
         groups.save(server);
-        borrower.sendSystemMessage(Component.translatable("group.kingdomsatwar.troops.received", lender.getName(), given).withStyle(ChatFormatting.GOLD));
+        io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(lender, "settlement/lent_troops");
+        borrower.sendSystemMessage(Component.translatable("group.kingdomsatwar.troops.received",lender.getName(), given).withStyle(ChatFormatting.GOLD));
         GroupEvents.send(lender);
         GroupEvents.send(borrower);
         return Groups.Result.ok("troops.lent", given, borrower.getName());

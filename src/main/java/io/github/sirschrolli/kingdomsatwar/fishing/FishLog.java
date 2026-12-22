@@ -90,6 +90,11 @@ public final class FishLog {
         return entry == null ? 0 : entry.best();
     }
 
+    /** Geht das ganze Buch durch (für die Fortschritte, seit 1.0 Beta 19). */
+    public void forEach(java.util.function.BiConsumer<FishSpecies, Entry> reader) {
+        this.entries.forEach(reader);
+    }
+
     /** Wie viele Arten schon im Buch stehen. */
     public int speciesCaught() {
         return this.entries.size();
