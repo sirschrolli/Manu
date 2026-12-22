@@ -32,6 +32,7 @@ BPM = 72.0
 TAKT = 4 * 60.0 / BPM
 REFRAIN_TAKTE = 8
 SCHLUSS_TAKTE = 3
+VORLAUF = 1.5           # so viele Sekunden vor dem ersten Schlag des Refrains beginnt die Aufnahme des gesungenen Liedes
 
 # Das Lied: (Schlag, Dauer, Ton); die Strophe beginnt mit einem Auftakt
 STROPHE = [(-1, 1, "A4"), (0, 1.5, "D5"), (1.5, 0.5, "E5"), (2, 1, "F5"), (3, 1, "E5"), (4, 2, "D5"), (6, 1, "A4"), (7, 1, "A4"),
@@ -126,7 +127,7 @@ def zeitplan(plan: dict) -> dict:
     return ab
 
 
-def komponieren(plan: dict) -> tuple[Score, dict]:
+def komponieren(plan: dict, lied: bool = False) -> tuple[Score, dict]:
     sc = Score(BPM, 23)
     for name, kanal, prog in (("flaeche", 0, 49), ("treiben", 1, 48), ("zittern", 2, 44), ("celli", 3, 42), ("bass", 4, 43), ("harfe", 5, 46),
                               ("celesta", 6, 8), ("floete", 7, 73), ("geige", 8, 40), ("hoerner", 10, 60), ("posaunen", 11, 57), ("trompeten", 12, 56),
@@ -294,9 +295,9 @@ def komponieren(plan: dict) -> tuple[Score, dict]:
         sc.note("trommeln", b0 + k * 0.25, 0.25, 38 if k % 4 == 0 else 57, 58 + k * 4)
     fx["schwellen"].append((sc.seconds(b0 + 4), 3.2, 1.0))
 
-    # ---------------------------------------------------------------- Der Refrain, volles Orchester mit Chor
+    # ---------------------------------------------------------------- Der Refrain, volles Orchester mit Chor (das gesungene Lied bringt sein eigenes mit)
     b0, takte = ab["refrain"]
-    for i, name in enumerate(REFRAIN_AKKORDE):
+    for i, name in enumerate([] if lied else REFRAIN_AKKORDE):
         b = b0 + i * 4
         _spiccato(sc, "treiben", b, name, 104, dicht=True)
         vor = _akkord(sc, "flaeche", b, 4, name, 60, 81, 5, 100)
@@ -317,14 +318,17 @@ def komponieren(plan: dict) -> tuple[Score, dict]:
         if i % 4 == 0:
             fx["tief"].append((sc.seconds(b), 1.0))
             sc.note("glocken", b, 4, n("D5") if i == 0 else n("G4"), 104)
-    _melodie(sc, "chor", b0, REFRAIN, 118, 0)
-    _melodie(sc, "chor", b0, REFRAIN, 110, -12)
-    _melodie(sc, "trompeten", b0, REFRAIN, 112, 0)
-    _melodie(sc, "hoerner", b0, REFRAIN, 116, -12)
-    _melodie(sc, "geige", b0, REFRAIN, 100, 12, von=16)
-    fx["schwellen"].append((sc.seconds(b0 + 16), 3.0, 0.7))
-    fx["rufe"].append((sc.seconds(b0), n("D2"), 2.4, 0.7))
-    _wirbel(sc, "pauken", b0 + 26, 6 - 0.5, 45, 70, 126)
+    if lied:
+        fx["tief"] += [(sc.seconds(b0), 1.0), (sc.seconds(b0 + 16), 0.8)]
+    else:
+        _melodie(sc, "chor", b0, REFRAIN, 118, 0)
+        _melodie(sc, "chor", b0, REFRAIN, 110, -12)
+        _melodie(sc, "trompeten", b0, REFRAIN, 112, 0)
+        _melodie(sc, "hoerner", b0, REFRAIN, 116, -12)
+        _melodie(sc, "geige", b0, REFRAIN, 100, 12, von=16)
+        fx["schwellen"].append((sc.seconds(b0 + 16), 3.0, 0.7))
+        fx["rufe"].append((sc.seconds(b0), n("D2"), 2.4, 0.7))
+        _wirbel(sc, "pauken", b0 + 26, 6 - 0.5, 45, 70, 126)
 
     # ---------------------------------------------------------------- Schluss in D-Dur
     b0, takte = ab["schluss"]
@@ -369,9 +373,27 @@ def wind(sekunden: float, bis: float) -> np.ndarray:
     return aus.astype(np.float32)
 
 
-def rendern(plan: dict, sf2: Path) -> np.ndarray:
-    """Die fertig gemischte Musik (noch ohne Rücksicht auf die Stimme), Länge = Ende des Schlusses."""
-    sc, fx = komponieren(plan)
+def mit_lied(mix: np.ndarray, plan: dict, datei: Path) -> np.ndarray:
+    """Setzt den gesungenen Refrain ein. Die Aufnahme beginnt ``VORLAUF`` Sekunden vor dem ersten Schlag (Auftakt), hat ihre Blenden schon und
+    klingt so laut wie der Schlussakkord des Orchesters, in den sie mündet."""
+    import dsp
+    import soundfile
+    lied, sr = soundfile.read(datei, dtype="float32", always_2d=True)
+    assert sr == SR, f"{datei}: {sr} Hz statt {SR}"
+    lied = np.repeat(lied, 2, axis=1) if lied.shape[1] == 1 else lied
+    titel = int(plan["title"] * SR)
+    ziel = dsp.lufs(mix[titel:titel + int(2 * TAKT * SR)], SR)
+    kern = lied[int(VORLAUF * SR):int((VORLAUF + REFRAIN_TAKTE * TAKT) * SR)]
+    aus = mix.copy()
+    a = int((plan["refrain"] - VORLAUF) * SR)
+    k = min(len(lied), len(aus) - a)
+    aus[a:a + k] += lied[:k] * dsp.undb(ziel - dsp.lufs(kern, SR))
+    return aus
+
+
+def rendern(plan: dict, sf2: Path, lied: bool = False) -> np.ndarray:
+    """Die fertig gemischte Musik (noch ohne Rücksicht auf die Stimme), Länge = Ende des Schlusses. Mit ``lied`` bleibt der Refrain frei."""
+    sc, fx = komponieren(plan, lied)
     total = int((sc.seconds(sc.length_beats) + 4.0) * SR)
     sp = film.Spieler(31)
     leer = lambda: np.zeros((total, 2), np.float32)  # noqa: E731

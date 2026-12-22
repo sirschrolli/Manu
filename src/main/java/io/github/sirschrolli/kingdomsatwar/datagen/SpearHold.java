@@ -61,4 +61,23 @@ final class SpearHold {
                 .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
                         t -> t.rotation(5, -270, 40).translation(0, 2, 2).scale(third, third, third * 0.5f));
     }
+
+    /**
+     * Beim Ausholen zum Wurf: über der Schulter, die Spitze nach vorn – aus eigener Sicht genau wie der Dreizack von Minecraft (dieselbe
+     * Lage der Spitze), in fremder Hand im hoch erhobenen Arm, die Spitze voraus.
+     */
+    static ExtendedModelTemplateBuilder throwing(ExtendedModelTemplateBuilder builder, float[][] parts) {
+        float f = factor(parts);
+        float first = 1.36f * f;
+        float third = 1.7f * f;
+        return builder
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                        t -> t.rotation(0, -90, -20).translation(5.0f, -1.77f, 0.93f).scale(first, first, first * 0.5f))
+                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+                        t -> t.rotation(0, 90, 20).translation(5.0f, -1.77f, 0.93f).scale(first, first, first * 0.5f))
+                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        t -> t.rotation(-170, 90, -45).translation(0, -6.13f, 1.27f).scale(third, third, third * 0.5f))
+                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
+                        t -> t.rotation(-170, -90, 45).translation(0, -6.13f, 1.27f).scale(third, third, third * 0.5f));
+    }
 }

@@ -3,9 +3,12 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
 import io.github.sirschrolli.kingdomsatwar.registry.ForgeBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.Knights;
 import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.StarBlocks;
+import java.util.List;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.model.ItemModelUtils;
@@ -14,6 +17,7 @@ import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.renderer.item.ClientItem;
+import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
@@ -27,7 +31,7 @@ import org.joml.Vector3d;
 
 /**
  * Die Speere der großen Gegner (seit 1.0 Beta 17 neu gebaut, vorher glatte, einfarbige Stufen): der Speer des Schöpfers, Glutspeer,
- * Gezeitenspeer, Sternenlanze und Weltenspeer. Im Inventar das Bild, in der Hand das 3D-Modell aus {@link SpearShapes} (erzeugt von
+ * Gezeitenspeer, Sternenlanze und Weltenspeer, dazu die beiden Wurfspeere. Im Inventar das Bild, in der Hand das 3D-Modell aus {@link SpearShapes} (erzeugt von
  * tools/boss_spears.py). Gehalten werden sie wie bisher: die vier Speere wie die von Minecraft ({@link SpearHold}: die Spitze oben links,
  * also um +45° um Z gelegt), der Speer des Schöpfers in fremder Hand aufrecht wie ein Wanderstab.
  */
@@ -45,6 +49,32 @@ final class BossSpears {
         spear(items, AbyssBlocks.WORLD_SPEAR.get(), "world_spear", SpearShapes.WORLD_SPEAR);
         scepter(items);
         embedded(blocks);
+        thrown(items, Knights.JAVELIN.get(), "javelin", SpearShapes.JAVELIN);
+        thrown(items, DungeonSpoils.FROST_SPEAR.get(), "frost_spear", SpearShapes.FROST_SPEAR);
+    }
+
+    /**
+     * Die Wurfspeere: in der Hand wie die anderen Speere, beim Ausholen über der Schulter wie der Dreizack ({@link SpearHold#throwing}); im
+     * Flug, am Boden, im Rahmen und im Regal liegt das Modell schräg wie sein Bild (die Spitze oben rechts).
+     */
+    private static void thrown(ItemModelGenerators items, Item item, String name, float[][] parts) {
+        float lift = SpearHold.lift(parts);
+        TextureMapping textures = textures("item/" + name + "_model", "item/" + name);
+        ExtendedModelTemplateBuilder hand = SpearHold.hold(builder().guiLight(UnbakedModel.GuiLight.FRONT), parts);
+        addParts(hand, parts, lift, MIDDLE, TILT);
+        ExtendedModelTemplateBuilder throwing = SpearHold.throwing(builder().guiLight(UnbakedModel.GuiLight.FRONT), parts);
+        addParts(throwing, parts, lift, MIDDLE, TILT);
+        ExtendedModelTemplateBuilder lying = builder().parent(Identifier.withDefaultNamespace("item/handheld")).guiLight(UnbakedModel.GuiLight.FRONT);
+        addParts(lying, parts, lift, MIDDLE, new float[] {-TILT[0], -TILT[1], -TILT[2]});
+        var held = ItemModelUtils.conditional(ItemModelUtils.isUsingItem(),
+                ItemModelUtils.plainModel(throwing.build().create(ModelLocationUtils.getModelLocation(item, "_throwing"), textures, items.modelOutput)),
+                ItemModelUtils.plainModel(hand.build().create(ModelLocationUtils.getModelLocation(item, "_in_hand"), textures, items.modelOutput)));
+        var solid = ItemModelUtils.plainModel(lying.build().create(ModelLocationUtils.getModelLocation(item, "_solid"), textures, items.modelOutput));
+        var flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        items.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), held,
+                ItemModelUtils.when(List.of(ItemDisplayContext.GUI), flat),
+                ItemModelUtils.when(List.of(ItemDisplayContext.NONE, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF,
+                        ItemDisplayContext.HEAD), solid)), new ClientItem.Properties(true, false, 1.95f));
     }
 
     private static Material tex(String path) {

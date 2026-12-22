@@ -12,7 +12,7 @@
       {
         "model": {
           "type": "minecraft:model",
-          "model": "kingdomsatwar:item/relief/javelin"
+          "model": "kingdomsatwar:item/javelin_solid"
         },
         "when": [
           "none",
@@ -27,11 +27,11 @@
       "type": "minecraft:condition",
       "on_false": {
         "type": "minecraft:model",
-        "model": "kingdomsatwar:item/relief/javelin_in_hand"
+        "model": "kingdomsatwar:item/javelin_in_hand"
       },
       "on_true": {
         "type": "minecraft:model",
-        "model": "kingdomsatwar:item/relief/javelin_throwing"
+        "model": "kingdomsatwar:item/javelin_throwing"
       },
       "property": "minecraft:using_item"
     },

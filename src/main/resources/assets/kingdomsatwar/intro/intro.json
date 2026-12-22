@@ -1,7 +1,7 @@
 {
   "music": "kingdomsatwar:intro.music",
-  "length": 106.389,
-  "title_card_start": 102.189,
+  "length": 127.667,
+  "title_card_start": 116.667,
   "fallback_language": "en_us",
   "sections": [
     {
@@ -14,22 +14,72 @@
     },
     {
       "name": "dragons",
-      "start": 26.667
+      "start": 23.333
     },
     {
       "name": "wonder",
-      "start": 50.0
+      "start": 40.0
     },
     {
       "name": "knights",
-      "start": 73.333
+      "start": 56.667
     },
     {
       "name": "finale",
-      "start": 96.667
+      "start": 80.0
     }
   ],
-  "final_chord": 100.0,
+  "final_chord": 86.667,
+  "song": {
+    "start": 90.0,
+    "bar": 3.3333,
+    "verses": {
+      "de_de": [
+        {
+          "key": "intro.kingdomsatwar.song1",
+          "start": 90.0,
+          "end": 96.367
+        },
+        {
+          "key": "intro.kingdomsatwar.song2",
+          "start": 96.667,
+          "end": 103.033
+        },
+        {
+          "key": "intro.kingdomsatwar.song3",
+          "start": 103.333,
+          "end": 109.7
+        },
+        {
+          "key": "intro.kingdomsatwar.song4",
+          "start": 110.0,
+          "end": 116.367
+        }
+      ],
+      "en_us": [
+        {
+          "key": "intro.kingdomsatwar.song1",
+          "start": 90.0,
+          "end": 96.367
+        },
+        {
+          "key": "intro.kingdomsatwar.song2",
+          "start": 96.667,
+          "end": 103.033
+        },
+        {
+          "key": "intro.kingdomsatwar.song3",
+          "start": 103.333,
+          "end": 109.7
+        },
+        {
+          "key": "intro.kingdomsatwar.song4",
+          "start": 110.0,
+          "end": 116.367
+        }
+      ]
+    }
+  },
   "languages": {
     "de_de": {
       "lines": [
@@ -37,61 +87,61 @@
           "key": "intro.kingdomsatwar.line1",
           "sound": "kingdomsatwar:intro.narration.de.1",
           "start": 6.667,
-          "duration": 4.485
+          "duration": 6.096
         },
         {
           "key": "intro.kingdomsatwar.line2",
           "sound": "kingdomsatwar:intro.narration.de.2",
-          "start": 12.5,
-          "duration": 10.37
+          "start": 14.167,
+          "duration": 5.516
         },
         {
           "key": "intro.kingdomsatwar.line3",
           "sound": "kingdomsatwar:intro.narration.de.3",
-          "start": 26.667,
-          "duration": 11.373
+          "start": 23.333,
+          "duration": 7.789
         },
         {
           "key": "intro.kingdomsatwar.line4",
           "sound": "kingdomsatwar:intro.narration.de.4",
-          "start": 39.167,
-          "duration": 7.956
+          "start": 32.5,
+          "duration": 5.976
         },
         {
           "key": "intro.kingdomsatwar.line5",
           "sound": "kingdomsatwar:intro.narration.de.5",
-          "start": 50.0,
-          "duration": 8.993
+          "start": 40.0,
+          "duration": 5.252
         },
         {
           "key": "intro.kingdomsatwar.line6",
           "sound": "kingdomsatwar:intro.narration.de.6",
-          "start": 62.5,
-          "duration": 7.365
+          "start": 49.167,
+          "duration": 5.003
         },
         {
           "key": "intro.kingdomsatwar.line7",
           "sound": "kingdomsatwar:intro.narration.de.7",
-          "start": 73.333,
-          "duration": 11.782
+          "start": 56.667,
+          "duration": 11.83
         },
         {
           "key": "intro.kingdomsatwar.line8",
           "sound": "kingdomsatwar:intro.narration.de.8",
-          "start": 86.667,
-          "duration": 8.235
+          "start": 70.0,
+          "duration": 6.7
         },
         {
           "key": "intro.kingdomsatwar.line9",
           "sound": "kingdomsatwar:intro.narration.de.9",
-          "start": 96.667,
-          "duration": 1.791
+          "start": 80.0,
+          "duration": 5.224
         },
         {
           "key": "intro.kingdomsatwar.line10",
           "sound": "kingdomsatwar:intro.narration.de.10",
-          "start": 100.0,
-          "duration": 1.789
+          "start": 86.667,
+          "duration": 5.301
         }
       ]
     },
@@ -101,61 +151,61 @@
           "key": "intro.kingdomsatwar.line1",
           "sound": "kingdomsatwar:intro.narration.en.1",
           "start": 6.667,
-          "duration": 4.762
+          "duration": 5.966
         },
         {
           "key": "intro.kingdomsatwar.line2",
           "sound": "kingdomsatwar:intro.narration.en.2",
-          "start": 12.5,
-          "duration": 9.334
+          "start": 14.167,
+          "duration": 5.371
         },
         {
           "key": "intro.kingdomsatwar.line3",
           "sound": "kingdomsatwar:intro.narration.en.3",
-          "start": 26.667,
-          "duration": 9.952
+          "start": 23.333,
+          "duration": 7.598
         },
         {
           "key": "intro.kingdomsatwar.line4",
           "sound": "kingdomsatwar:intro.narration.en.4",
-          "start": 39.167,
-          "duration": 6.862
+          "start": 32.5,
+          "duration": 5.374
         },
         {
           "key": "intro.kingdomsatwar.line5",
           "sound": "kingdomsatwar:intro.narration.en.5",
-          "start": 50.0,
-          "duration": 8.373
+          "start": 40.0,
+          "duration": 5.356
         },
         {
           "key": "intro.kingdomsatwar.line6",
           "sound": "kingdomsatwar:intro.narration.en.6",
-          "start": 62.5,
-          "duration": 7.4
+          "start": 49.167,
+          "duration": 4.922
         },
         {
           "key": "intro.kingdomsatwar.line7",
           "sound": "kingdomsatwar:intro.narration.en.7",
-          "start": 73.333,
-          "duration": 10.895
+          "start": 56.667,
+          "duration": 11.432
         },
         {
           "key": "intro.kingdomsatwar.line8",
           "sound": "kingdomsatwar:intro.narration.en.8",
-          "start": 86.667,
-          "duration": 7.212
+          "start": 70.0,
+          "duration": 6.599
         },
         {
           "key": "intro.kingdomsatwar.line9",
           "sound": "kingdomsatwar:intro.narration.en.9",
-          "start": 96.667,
-          "duration": 1.487
+          "start": 80.0,
+          "duration": 5.117
         },
         {
           "key": "intro.kingdomsatwar.line10",
           "sound": "kingdomsatwar:intro.narration.en.10",
-          "start": 100.0,
-          "duration": 1.539
+          "start": 86.667,
+          "duration": 5.387
         }
       ]
     }

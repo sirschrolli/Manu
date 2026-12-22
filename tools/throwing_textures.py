@@ -141,64 +141,6 @@ def javelin():
     return img
 
 
-def javelin_in_hand():
-    """Der Wurfspeer in der Hand (32 x 32): die Spitze links oben, der Schaft schräg nach rechts unten, die Wicklung dort, wo die
-    Speere von Minecraft ihren Griff haben (so sitzt er in deren Haltung richtig in der Faust).
-
-    Entlang der Diagonale zählt s = x + y (2: die Spitze, 60: das Ende), quer dazu d = x - y (der Schaft liegt bei d = 0 und 1:
-    ein Pixel je Schrägreihe, wie bei Minecraft)."""
-    img = blank(32)
-
-    def half(s):
-        """Halbe Breite (in d) an der Stelle s – die Spitze blattförmig, dann die Tülle, der Schaft, am Ende ein Schuh."""
-        if s <= 3:
-            return 0.5
-        if s <= 13:
-            return 0.5 + min(2.0, (s - 3) * 0.45)
-        if s <= 16:
-            return 1.5
-        if s <= 19:
-            return 1.5 if s % 2 else 0.5
-        if s >= 57:
-            return 1.5 if s % 2 == 0 else 0.5
-        return 0.5
-
-    for s in range(2, 61):
-        hw = half(s)
-        for x in range(32):
-            y = s - x
-            if not 0 <= y < 32:
-                continue
-            d = x - y
-            off = d - 0.5
-            if abs(off) > hw:
-                continue
-            lit = off > 0
-            edge = abs(off) > hw - 1.0
-            if s <= 16:
-                # die Spitze: hell geschliffene Schneiden, dunkler Grat
-                if s <= 3:
-                    c = STEEL[0]
-                elif edge:
-                    c = STEEL[0] if lit else STEEL[2]
-                else:
-                    c = STEEL[1] if lit else STEEL[3]
-            elif s <= 19:
-                c = IRON[1] if lit else IRON[2]
-            elif s >= 57:
-                c = IRON[1] if lit else IRON[3]
-            elif 33 <= s <= 45:
-                # die Lederwicklung: Windungen
-                c = LEATHER[0] if (s // 2) % 2 == 0 else LEATHER[1]
-                if not lit:
-                    c = LEATHER[2] if (s // 2) % 2 == 0 else LEATHER[3]
-            else:
-                c = WOOD[0] if lit else (WOOD[2] if s % 9 == 0 else WOOD[1])
-            put(img, x, y, c)
-    outline(img)
-    return img
-
-
 # -----------------------------------------------------------------------------
 # Bola: drei mit Leder umschlagene Gewichte an Schnüren, die sich in einem Knoten treffen
 # -----------------------------------------------------------------------------
@@ -233,7 +175,6 @@ def main():
         "item/throwing_knife.png": knife(),
         "item/throwing_axe.png": axe(),
         "item/javelin.png": javelin(),
-        "item/javelin_in_hand.png": javelin_in_hand(),
         "item/bola.png": bola(),
     }
     if "--preview" in sys.argv:

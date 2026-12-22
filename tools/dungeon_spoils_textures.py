@@ -3,7 +3,7 @@
 Texturen der Dungeonbeute (3.2.5) im Vanilla-Stil (siehe tools/item_style.py):
 
   * die Waffen im Inventar (schräg wie die Schwerter): Gruftklinge, Frostspeer, Gezeitenanker – in der Hand werden sie plastisch
-    (tools/relief_models.py); der Frostspeer dazu in doppelter Auflösung wie der Wurfspeer (frost_spear_in_hand, 32 x 32);
+    (tools/relief_models.py); der Frostspeer ist dort ganz aus Quadern (tools/boss_spears.py);
   * die Wächterrüstung: Bilder im Inventar und die getragene Rüstung (wie tools/armor_art.py);
   * das Zubehör der Dungeons: Fallenfinder-Amulett, Ring der Spiegelbilder, Talisman der Wahrheit;
   * Schriftrolle der Heimkehr, Gewölbeschlüssel, Seelenglocke;
@@ -150,64 +150,6 @@ def frost_spear() -> Image.Image:
         return ("E", 5 if lit else 3)
     spr = diagonal(fn)
     return render(spr, {"A": FROST_SHAFT, "B": SILVER, "C": FROST_WRAP, "E": ICE}, prefer=("E", "B", "A", "C"))
-
-
-def frost_spear_in_hand() -> Image.Image:
-    """Der Frostspeer in der Hand (32 x 32, wie der Wurfspeer): die Spitze links oben – ein Eiskristall mit hellem Grat –, ein
-    silberner Kragen, der blaue Schaft, die frostblaue Wicklung dort, wo die Speere von Minecraft ihren Griff haben, unten ein
-    silberner Schuh."""
-    img = throw.blank(32)
-
-    def col(ramp: st.Ramp, level: int) -> tuple:
-        return ramp[max(0, min(6, level))]
-
-    def half(s: int) -> float:
-        if s <= 3:
-            return 0.5
-        if s <= 14:
-            return 0.5 + min(2.2, (s - 3) * 0.5)
-        if s <= 16:
-            return 1.7
-        if s <= 19:
-            return 1.5 if s % 2 else 0.5
-        if s >= 57:
-            return 1.5 if s % 2 == 0 else 0.5
-        return 0.5
-
-    for s in range(2, 61):
-        hw = half(s)
-        for x in range(32):
-            y = s - x
-            if not 0 <= y < 32:
-                continue
-            off = (x - y) - 0.5
-            if abs(off) > hw:
-                continue
-            lit = off > 0
-            edge = abs(off) > hw - 1.0
-            if s <= 16:
-                if s <= 3 or abs(off) < 0.6:
-                    c = col(ICE, 6)
-                elif edge:
-                    c = col(ICE, 5 if lit else 3)
-                else:
-                    c = col(ICE, 4 if lit else 2)
-                # Zacken: hier und da ein Splitter Reif
-                if edge and s in (7, 11, 14):
-                    c = col(WHITE, 6)
-            elif s <= 19:
-                c = col(SILVER, 5 if lit else 3)
-            elif s >= 57:
-                c = col(SILVER, 4 if lit else 2)
-            elif 33 <= s <= 45:
-                c = col(FROST_WRAP, (5 if (s // 2) % 2 == 0 else 4) if lit else (3 if (s // 2) % 2 == 0 else 2))
-            elif s in (24, 29, 50):
-                c = col(SILVER, 4 if lit else 2)
-            else:
-                c = col(FROST_SHAFT, 4 if lit else 2)
-            throw.put(img, x, y, c)
-    throw.outline(img)
-    return img
 
 
 def supersampled(fn: Callable[[float, float], str | None], n: int = 6, cover: float = 0.42,
@@ -1546,7 +1488,6 @@ def clockmaker_trophy() -> Image.Image:
 def build(put: Callable[[str, Image.Image], None]) -> None:
     put("item/crypt_blade", crypt_blade())
     put("item/frost_spear", frost_spear())
-    put("item/frost_spear_in_hand", frost_spear_in_hand())
     put("item/tide_anchor", tide_anchor())
     put("item/return_scroll", return_scroll())
     put("item/vault_key", vault_key())

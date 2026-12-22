@@ -3,11 +3,14 @@ package io.github.sirschrolli.kingdomsatwar.client.dev;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound;
+import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +35,11 @@ final class SoundShowcase {
             // eine dicke Mauer rechts vom Spieler auf dem Feld (nur für die vierte Prüfung wichtig)
             Showcase.fill(level, new BlockPos(14, g, OZ - 8), new BlockPos(16, g + 7, OZ + 8), Blocks.STONE_BRICKS.defaultBlockState());
         }));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0);
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT).set(0.0);
+            ModClientConfig.BIOME_AMBIENCE.set(false);
+        }));
         steps.add(Step.command("gamemode creative"));
         steps.add(Step.command("time set 6000"));
         steps.add(Step.command("weather clear"));
@@ -42,6 +50,11 @@ final class SoundShowcase {
         // rechts hinter der Mauer
         place(steps, "mauer", 10.5, OZ + 0.5, 9.0, false);
         steps.add(Step.waitTicks(40));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(1.0);
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT).set(1.0);
+            ModClientConfig.BIOME_AMBIENCE.set(true);
+        }));
     }
 
     /** An einem Ort: still werden lassen, dann der Schlag aus vier Richtungen (Blick nach Norden: Osten ist rechts). */
@@ -63,9 +76,9 @@ final class SoundShowcase {
             Vec3 at = ear.add(offset);
             KingdomsAtWar.LOGGER.info("[KLANG] {} {} Raum {} Richtungen {}", place, way, SpatialSound.room(),
                     Minecraft.getInstance().options.directionalAudio().get());
-            if (minecraft.level != null) {
-                minecraft.level.playLocalSound(at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_SNARE.value(), SoundSource.BLOCKS, 1.0f, 1.0f, false);
-            }
+            // ein eigener, kurzer, harter Laut (die Klänge von Minecraft fehlen in der Entwicklungsumgebung), immer dieselbe Aufnahme
+            minecraft.getSoundManager().play(new SimpleSoundInstance(KingdomsAtWar.id("entity.giant_crab.step"), SoundSource.BLOCKS, 1.0f, 1.0f,
+                    RandomSource.create(5L), false, 0, SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false));
         }));
         steps.add(Step.waitTicks(80));
     }

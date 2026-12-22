@@ -4,7 +4,7 @@ Erzeugt ALLE Audiodateien der Mod mit einem Befehl:
 
   * Erzählerstimme für das Intro: entweder vorab erzeugte Zeilen (--narration-source, z. B. die Qwen3-TTS-Stimme
     aus tools/audio/narrator) oder Piper (Deutsch: Thorsten, Englisch: LibriTTS-R 680)
-  * eigene Intro-Musik (komponiert in music.py, gespielt mit FluidR3_GM)
+  * eigene Filmmusik für das Intro (intro_musik.py, gespielt vom Filmorchester; --song: mit dem gesungenen Refrain)
   * Zeitplan des Intros (assets/kingdomsatwar/intro/intro.json)
   * Soldaten-Sprachzeilen (Deutsch/Englisch, je zwei Stimmfärbungen)
   * assets/kingdomsatwar/sounds.json
@@ -40,15 +40,17 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dsp  # noqa: E402
-import music  # noqa: E402
+import filmorchester  # noqa: E402
+import intro_musik  # noqa: E402
 import tts  # noqa: E402
-from lines import EXTRA, NARRATION, PAGES, SOLDIER, STORY, SUBTITLES  # noqa: E402
+from lines import EXTRA, NARRATION, PAGES, SOLDIER, SONG, STORY, SUBTITLES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "kingdomsatwar"
 SOUNDS = ASSETS / "sounds"
 INTRO_DIR = ASSETS / "intro"
 STORY_DIR = ASSETS / "story"
+SUNG = Path(__file__).resolve().parent / "gesang.json"      # wann im Refrain gesungen wird: {"de": [[Beginn, Ende], …], "en": …}
 SR = tts.OUT_SR
 NS = "kingdomsatwar"
 
@@ -72,7 +74,8 @@ BPM = 72.0
 BEAT = 60.0 / BPM
 BAR = 4 * BEAT
 LEAD_BARS = 2                   # zwei Takte leises Vorspiel vor der ersten Zeile
-OUTRO_AFTER_LAST = 4.6          # Sekunden Musik nach der letzten Zeile (Titelbild)
+SONG_BARS = 8                   # so viele Takte hat der Refrain des Liedes (seit 1.0 Beta 17) …
+TITLE_BARS = 3                  # … und der Schluss, über dem der Titel steht
 
 
 def ceil_to(t: float, step: float) -> float:
@@ -225,7 +228,10 @@ def plan_timeline(narr: dict) -> dict:
                           duration={"de": round(d_de, 3), "en": round(d_en, 3)}))
         t = t + max(d_de, d_en) + line["pause"]
     last = lines[-1]
-    total = last["start"] + max(last["duration"].values()) + OUTRO_AFTER_LAST
+    # die letzte Zeile füllt einen Takt, dann kommen der Refrain (acht Takte) und der Schlussakkord mit dem Titel (drei Takte)
+    refrain = last["start"] + BAR
+    title = refrain + SONG_BARS * BAR
+    total = title + TITLE_BARS * BAR + 1.0
     # Musikabschnitte (in Takten)
     starts = {}
     for ln in lines:
@@ -236,8 +242,7 @@ def plan_timeline(narr: dict) -> dict:
         a = starts[sec]
         b = starts[order[k + 1]] if k + 1 < len(order) else last["start"]
         sections.append((sec, int(round((b - a) / BAR))))
-    tail_bars = math.ceil((total - last["start"]) / BAR)
-    return dict(lines=lines, total=round(total, 3), sections=sections, tail_bars=tail_bars,
+    return dict(lines=lines, total=round(total, 3), sections=sections, refrain=round(refrain, 3), title=round(title, 3),
                 section_starts={k: round(v, 3) for k, v in starts.items()}, final_chord=round(last["start"], 3))
 
 
@@ -245,49 +250,9 @@ def plan_timeline(narr: dict) -> dict:
 # 2. Musik
 # =============================================================================================
 
-STEM_LEVEL = {  # relative Lautheit der Spuren in LU (Mischungs-Ziel)
-    "str_pad": 0.0, "str_trem": 1.0, "str_ost": -3.0, "cello": -7.0, "bass": -7.0, "harp": -2.5, "celesta": -8.0,
-    "flute": -3.0, "oboe": -4.5, "horns": 1.0, "trombones": -2.5, "tuba": -5.5, "timpani": -2.5, "choir": -3.5,
-    "bells": -7.0, "perc": -7.0,
-}
-REVERB_SEND = {
-    "str_pad": 0.32, "str_trem": 0.3, "str_ost": 0.22, "cello": 0.22, "bass": 0.15, "harp": 0.3, "celesta": 0.38,
-    "flute": 0.3, "oboe": 0.28, "horns": 0.3, "trombones": 0.26, "tuba": 0.18, "timpani": 0.25, "choir": 0.4,
-    "bells": 0.42, "perc": 0.22,
-}
-
-
-def _smooth_steps(points: list[tuple[float, float]], n: int) -> np.ndarray:
-    """Lineare Hüllkurve in dB aus (Zeit, dB)-Punkten -> Faktor je Sample."""
-    t = np.arange(n) / SR
-    xs = [p[0] for p in points]
-    ys = [p[1] for p in points]
-    return 10 ** (np.interp(t, xs, ys) / 20)
-
-
-def macro_envelope(plan: dict, n: int) -> np.ndarray:
-    """Großer Spannungsbogen (leiser Anfang, Steigerung zu den Drachen, geheimnisvoll leise,
-    kräftige Ritter, Höhepunkt auf der letzten Zeile) und Absenken der Musik, während gesprochen wird."""
-    st = plan["section_starts"]
-    end = plan["total"]
-    arc = [(0.0, -9.0), (st["world"], -5.5), (st["dragons"] - 0.1, -4.0), (st["dragons"], -4.0),
-           (st["wonder"] - 0.4, 0.0), (st["wonder"] + 0.6, -4.5), (st["knights"] - 0.2, -4.0), (st["knights"], -1.5),
-           (st["finale"], -1.5), (plan["final_chord"] - 0.1, -0.5), (plan["final_chord"] + 0.2, 1.0), (end, 1.0)]
-    env = _smooth_steps(arc, n)
-    # Ducking: -3.5 dB während der Erzählung (beide Sprachen haben dieselben Startzeiten)
-    duck_db = np.zeros(n)
-    t = np.arange(n) / SR
-    for ln in plan["lines"]:
-        a = ln["start"] - 0.15
-        b = ln["start"] + max(ln["duration"].values()) + 0.1
-        ramp = 0.25
-        x = np.clip(np.minimum((t - a) / ramp, (b + ramp - t) / ramp), 0, 1)
-        duck_db = np.minimum(duck_db, -3.5 * x)
-    return env * 10 ** (duck_db / 20)
-
-
-SPEECH_CAP = -21.0      # max. momentane Lautheit der Musik, während gesprochen wird (Stimme: -16 LUFS)
-FREE_CAP = -15.5        # max. momentane Lautheit in Sprechpausen, Vor- und Nachspiel
+MUSIC_LUFS = -14.0      # die Musik für sich allein
+SPEECH_CAP = -22.0      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 bis -18 LUFS) …
+FREE_CAP = -9.5         # … und in den Sprechpausen, beim Lied und zum Schluss
 
 
 def voice_aware_leveling(x: np.ndarray, plan: dict) -> np.ndarray:
@@ -320,47 +285,23 @@ def voice_aware_leveling(x: np.ndarray, plan: dict) -> np.ndarray:
     return (x * gain_lin[:, None]).astype(np.float32)
 
 
-def build_music(models: Path, work: Path, plan: dict) -> Path:
-    sections = plan["sections"]
-    sc = music.compose(sections, bpm=BPM, outro_bars=max(1, plan["tail_bars"] - 1))
+def build_music(models: Path, work: Path, plan: dict, song: Path | None = None) -> list[Path]:
+    """Die Filmmusik (intro_musik.py), passend zum Zeitplan der Erzählung. Liegt im Ordner ``song`` der Refrain des gesungenen Liedes
+    (refrain_de.wav, refrain_en.wav; siehe intro_musik.mit_lied), erklingt er statt des Refrains für Orchester – je Sprache eine Datei."""
     (work / "music").mkdir(parents=True, exist_ok=True)
-    sc.to_midi(work / "music" / "intro_music.mid")
-    stems = music.render_stems(sc, models / "FluidR3_GM.sf2", SR, tail_seconds=4.0)
-    total_n = int(plan["total"] * SR)
-    mix = np.zeros((total_n + int(4.0 * SR), 2), np.float32)
-    send = np.zeros_like(mix)
-    report = {}
-    for name, st in stems.items():
-        st = st[:len(mix)]
-        loud = dsp.lufs(st, SR)
-        if not math.isfinite(loud):
-            continue
-        g = dsp.undb(STEM_LEVEL.get(name, -6.0) - 23.0 - loud)   # Bezug: 0 LU = -23 LUFS je Spur
-        st = st * g
-        mix[:len(st)] += st
-        send[:len(st)] += st * REVERB_SEND.get(name, 0.25)
-        report[name] = round(loud, 1)
-        dsp.write_wav(st, SR, work / "music" / "stems" / f"{name}.wav")
-    hall = dsp.impulse_response(SR, rt60=2.3, predelay=0.028, stereo=True, damping_hz=4500, seed=21, early=12)
-    wet = dsp.reverb(send, hall, wet=1.0)[:len(mix)] - send          # nur die Hallfahne
-    master = mix + 0.9 * wet
-    master = dsp.eq(master, SR, [
-        ("highpass", 32, 0.707, 0),
-        ("lowshelf", 130, 0.707, -2.0),  # weniger Bass-Teppich unter der Männerstimme
-        ("peak", 2300, 0.8, -2.5),      # Platz für die Stimme
-        ("highshelf", 7000, 0.707, 2.0),  # etwas mehr "Luft" (oberhalb der Sprachverständlichkeit)
-    ])
-    master = master[:total_n]
-    master = master * macro_envelope(plan, len(master))[:, None]
-    master = dsp.fade(master, SR, fade_in=0.35, fade_out=4.2)
-    master = dsp.normalize(master, SR, -20.0, ceiling_db=-1.5)
-    master = voice_aware_leveling(master, plan)
-    master = dsp.limiter(master, SR, -1.5)
-    path = SOUNDS / "intro" / "intro_music.ogg"
-    dsp.write_ogg(master, SR, path, quality=6)
-    dsp.write_wav(master, SR, work / "music" / "intro_music.wav")
-    json.dump(report, open(work / "music" / "stem_loudness.json", "w"), indent=1)
-    return path
+    sung = {lang: song / f"refrain_{lang}.wav" for lang in ("en", "de") if song and (song / f"refrain_{lang}.wav").exists()}
+    mix = intro_musik.rendern(plan, models / "FluidR3_GM.sf2", lied=bool(sung))
+    paths = []
+    # Deutsch bekommt nur mit Gesang eine eigene Datei; alle anderen Sprachen hören die englische Fassung
+    for lang, name in (("en", "intro_music"), ("de", "intro_music_de"))[:2 if len(sung) == 2 else 1]:
+        source = sung.get(lang) or next(iter(sung.values()), None)
+        master = filmorchester.kino_master(intro_musik.mit_lied(mix, plan, source) if source else mix, MUSIC_LUFS, 0.2, 4.0, tiefen=1.0, hoehen=3.0)
+        master = dsp.limiter(voice_aware_leveling(master, plan), SR, -1.0)[:int(plan["total"] * SR)]
+        path = SOUNDS / "intro" / f"{name}.ogg"
+        dsp.write_ogg(master, SR, path, quality=6)
+        dsp.write_wav(master, SR, work / "music" / f"{name}.wav")
+        paths.append(path)
+    return paths
 
 
 # =============================================================================================
@@ -404,14 +345,24 @@ def write_intro_json(plan: dict) -> None:
         langs[code] = {"lines": [
             {"key": f"intro.{NS}.line{ln['index']}", "sound": f"{NS}:intro.narration.{lang}.{ln['index']}",
              "start": ln["start"], "duration": ln["duration"][lang]} for ln in plan["lines"]]}
+    # Das Lied: jede Zeile dauert zwei Takte; wann genau gesungen wird, misst man an der Aufnahme (gesang.json, Sekunden ab dem Refrain)
+    song = {"start": plan["refrain"], "bar": round(BAR, 4), "verses": {}}
+    measured = json.loads(SUNG.read_text(encoding="utf-8")) if SUNG.exists() else {}
+    for lang, code in (("de", "de_de"), ("en", "en_us")):
+        times = measured.get(lang) or [[2 * BAR * i, 2 * BAR * (i + 1) - 0.3] for i in range(len(SONG))]
+        song["verses"][code] = [{"key": f"intro.{NS}.song{i}", "start": round(plan["refrain"] + a, 3), "end": round(plan["refrain"] + b, 3)}
+                                for i, (a, b) in enumerate(times, start=1)]
+    if (SOUNDS / "intro" / "intro_music_de.ogg").exists():
+        song["music"] = {"de_de": f"{NS}:intro.music_de"}
     data = {
         "music": f"{NS}:intro.music",
         "length": plan["total"],
-        "title_card_start": round(plan["lines"][-1]["start"] + max(plan["lines"][-1]["duration"].values()) + 0.4, 3),
+        "title_card_start": plan["title"],
         "fallback_language": "en_us",
         "sections": [{"name": "intro", "start": 0.0}] + [
             {"name": k, "start": v} for k, v in sorted(plan["section_starts"].items(), key=lambda kv: kv[1])],
         "final_chord": plan["final_chord"],
+        "song": song,
         "languages": langs,
     }
     with open(INTRO_DIR / "intro.json", "w", encoding="utf-8") as f:
@@ -430,8 +381,10 @@ def write_sounds_json(voice_files: dict | None) -> None:
     pages = [f"page_{page['id']}" for page in PAGES]
     known |= {f"story.{name}.{lang}" for name in spoken + pages for lang in ("de", "en")}
     data ={k: v for k, v in data.items() if not k.startswith(("intro.narration.", "story.")) or k in known}
-    data[f"intro.music"] ={"sounds": [{"name": f"{NS}:intro/intro_music", "stream": True}],
-                            "subtitle": "subtitles.kingdomsatwar.intro.music"}
+    for event, name in (("intro.music", "intro_music"), ("intro.music_de", "intro_music_de")):
+        data.pop(event, None)
+        if (SOUNDS / "intro" / f"{name}.ogg").exists():
+            data[event] = {"sounds": [{"name": f"{NS}:intro/{name}", "stream": True}], "subtitle": "subtitles.kingdomsatwar.intro.music"}
     for lang in ("de", "en"):
         for i in range(1, len(NARRATION) + 1):
             data.pop(f"intro.narration.{lang}.{i}", None)
@@ -516,6 +469,7 @@ def main() -> None:
     ap.add_argument("--work", default=os.environ.get("KAW_AUDIO_WORK", str(ROOT / "build" / "audio-work")))
     ap.add_argument("--narration-source", default=None)
     ap.add_argument("--narration-style", default="epic", choices=["epic", "natural"])
+    ap.add_argument("--song", default=None, help="Ordner mit dem gesungenen Refrain (refrain_de.wav, refrain_en.wav)")
     ap.add_argument("--spectrograms", action="store_true", help="Bilder der Spektren (braucht librosa und matplotlib)")
     args = ap.parse_args()
     if not args.models:
@@ -538,11 +492,11 @@ def main() -> None:
     plan = plan_timeline(narr)
     json.dump(plan, open(work / "timeline.json", "w"), indent=1)
     print("Zeitplan:", plan["sections"], "Gesamt", plan["total"], "s")
-    write_intro_json(plan)
 
     if "music" in parts:
         print("Musik ...")
-        build_music(models, work, plan)
+        build_music(models, work, plan, Path(args.song) if args.song else None)
+    write_intro_json(plan)
 
     voice_files = None
     if "voices" in parts:

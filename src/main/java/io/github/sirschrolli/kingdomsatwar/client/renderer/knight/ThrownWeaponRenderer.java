@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.knight.ThrowingWeaponItem;
 import io.github.sirschrolli.kingdomsatwar.knight.ThrownWeaponEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.DungeonSpoils;
 import io.github.sirschrolli.kingdomsatwar.registry.Knights;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -54,6 +55,7 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeaponEntity, Thr
     private final ItemModelResolver itemModelResolver;
     /** Je Art die Waffe, wie sie gezeichnet wird (der Spieler kennt den Gegenstand des Geschosses nicht, nur die Art). */
     private final ItemStack[] stacks = new ItemStack[ThrowingWeaponItem.Kind.values().length];
+    private final ItemStack frostSpear = new ItemStack(DungeonSpoils.FROST_SPEAR.get());
 
     public ThrownWeaponRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -85,7 +87,7 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeaponEntity, Thr
         super.extractRenderState(entity, state, partialTicks);
         ThrowingWeaponItem.Kind kind = entity.kind();
         state.kind = kind;
-        this.itemModelResolver.updateForNonLiving(state.item, this.stack(kind), ItemDisplayContext.NONE, entity);
+        this.itemModelResolver.updateForNonLiving(state.item, entity.frost() ? this.frostSpear : this.stack(kind), ItemDisplayContext.NONE, entity);
         state.xRot = entity.getXRot(partialTicks);
         state.yRot = entity.getYRot(partialTicks);
         state.stuck = entity.stuck();

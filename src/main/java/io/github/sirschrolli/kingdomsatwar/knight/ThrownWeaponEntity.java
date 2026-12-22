@@ -41,6 +41,8 @@ public class ThrownWeaponEntity extends AbstractArrow {
     private static final EntityDataAccessor<Byte> DATA_KIND = SynchedEntityData.defineId(ThrownWeaponEntity.class, EntityDataSerializers.BYTE);
     /** Um wen sich die Bola gewickelt hat (Nummer des Wesens, sonst -1). */
     private static final EntityDataAccessor<Integer> DATA_WRAPPED = SynchedEntityData.defineId(ThrownWeaponEntity.class, EntityDataSerializers.INT);
+    /** Der Frostspeer (sonst sähe ihn der Client als hölzernen Wurfspeer fliegen: er kennt nur die Art, nicht den Gegenstand). */
+    private static final EntityDataAccessor<Boolean> DATA_FROST = SynchedEntityData.defineId(ThrownWeaponEntity.class, EntityDataSerializers.BOOLEAN);
     /** So lange hält die Bola fest (Ticks). */
     public static final int BOLA_TICKS = 80;
     /** Aus so großer Entfernung (Blöcke) ist ein Treffer mit dem Wurfmesser „ins Schwarze“. */
@@ -58,6 +60,7 @@ public class ThrownWeaponEntity extends AbstractArrow {
     public ThrownWeaponEntity(Level level, LivingEntity owner, ItemStack stack, ThrowingWeaponItem.Kind kind, float power) {
         super(Knights.THROWN_WEAPON.get(), owner, level, stack, null);
         this.entityData.set(DATA_KIND, (byte) kind.ordinal());
+        this.entityData.set(DATA_FROST, this.weapon().getItem() instanceof io.github.sirschrolli.kingdomsatwar.dungeon.spoils.FrostSpearItem);
         this.power = power;
         this.thrownFrom = owner.position();
     }
@@ -67,6 +70,7 @@ public class ThrownWeaponEntity extends AbstractArrow {
         super.defineSynchedData(builder);
         builder.define(DATA_KIND, (byte) 0);
         builder.define(DATA_WRAPPED, -1);
+        builder.define(DATA_FROST, false);
     }
 
     /** Steckt sie (in einem Block)? */
@@ -108,9 +112,9 @@ public class ThrownWeaponEntity extends AbstractArrow {
         return stack.isEmpty() ? this.getDefaultPickupItem() : stack;
     }
 
-    /** Ist es der Frostspeer aus den Dungeons? */
-    private boolean frost() {
-        return this.weapon().getItem() instanceof io.github.sirschrolli.kingdomsatwar.dungeon.spoils.FrostSpearItem;
+    /** Ist es der Frostspeer aus den Dungeons? (Auch der Client weiß es und zeichnet ihn im Flug – nicht den hölzernen Wurfspeer.) */
+    public boolean frost() {
+        return this.entityData.get(DATA_FROST);
     }
 
     @Override
@@ -287,6 +291,7 @@ public class ThrownWeaponEntity extends AbstractArrow {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         this.entityData.set(DATA_KIND, (byte) input.getIntOr("Kind", 0));
+        this.entityData.set(DATA_FROST, this.weapon().getItem() instanceof io.github.sirschrolli.kingdomsatwar.dungeon.spoils.FrostSpearItem);
         this.power = input.getFloatOr("Power", 1.0f);
         this.dealtDamage = input.getBooleanOr("DealtDamage", false);
     }

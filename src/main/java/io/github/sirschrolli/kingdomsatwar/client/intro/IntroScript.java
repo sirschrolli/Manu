@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * Die Datei erzeugt {@code tools/audio/build_audio.py} passend zu den Tonaufnahmen.
  */
 public record IntroScript(Identifier music, double length, double titleCardStart, Map<String, Double> sections,
-        Map<String, List<Line>> languages, String fallbackLanguage) {
+        Map<String, List<Line>> languages, String fallbackLanguage, @Nullable Song song) {
 
     public static final Identifier LOCATION = KingdomsAtWar.id("intro/intro.json");
 
@@ -31,23 +31,63 @@ public record IntroScript(Identifier music, double length, double titleCardStart
         }
     }
 
+    /** Eine gesungene Zeile: Übersetzungsschlüssel, Beginn und Ende in Sekunden. */
+    public record Verse(String key, double start, double end) {}
+
+    /**
+     * Das Lied zum Schluss (seit 1.0 Beta 17): wann der Refrain einsetzt, wie lang ein Takt ist (die Bilder wechseln auf den Schlag) und je
+     * Sprache, was gesungen wird. Eine Sprache darf ihre eigene Aufnahme der Musik haben.
+     */
+    public record Song(double start, double bar, Map<String, List<Verse>> verses, Map<String, Identifier> music) {}
+
     /** Zeilen in der Sprache des Spielers (z. B. "de_de"), sonst in der Ersatzsprache. */
     public List<Line> linesFor(String language) {
+        return this.pick(this.languages, language, List.of());
+    }
+
+    /** Was im Refrain gesungen wird. */
+    public List<Verse> versesFor(String language) {
+        return this.song == null ? List.of() : this.pick(this.song.verses(), language, List.of());
+    }
+
+    /** Die Musik in der Sprache des Spielers. */
+    public Identifier musicFor(String language) {
+        return this.song == null ? this.music : this.pick(this.song.music(), language, this.music);
+    }
+
+    private <T> T pick(Map<String, T> byLanguage, String language, T otherwise) {
         String lang = language.toLowerCase(Locale.ROOT);
-        if (this.languages.containsKey(lang)) {
-            return this.languages.get(lang);
+        if (byLanguage.containsKey(lang)) {
+            return byLanguage.get(lang);
         }
         // "de_at", "de_ch" ... bekommen die deutsche Stimme
-        for (Map.Entry<String, List<Line>> entry : this.languages.entrySet()) {
+        for (Map.Entry<String, T> entry : byLanguage.entrySet()) {
             if (entry.getKey().regionMatches(0, lang, 0, 2)) {
                 return entry.getValue();
             }
         }
-        return this.languages.getOrDefault(this.fallbackLanguage, List.of());
+        return byLanguage.getOrDefault(this.fallbackLanguage, otherwise);
     }
 
     public double section(String name, double fallback) {
         return this.sections.getOrDefault(name, fallback);
+    }
+
+    private static Song song(JsonObject json) {
+        Map<String, List<Verse>> verses = new HashMap<>();
+        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("verses").entrySet()) {
+            List<Verse> lines = new ArrayList<>();
+            for (JsonElement element : entry.getValue().getAsJsonArray()) {
+                JsonObject verse = element.getAsJsonObject();
+                lines.add(new Verse(verse.get("key").getAsString(), verse.get("start").getAsDouble(), verse.get("end").getAsDouble()));
+            }
+            verses.put(entry.getKey(), List.copyOf(lines));
+        }
+        Map<String, Identifier> music = new HashMap<>();
+        if (json.has("music")) {
+            json.getAsJsonObject("music").asMap().forEach((language, sound) -> music.put(language, Identifier.parse(sound.getAsString())));
+        }
+        return new Song(json.get("start").getAsDouble(), json.get("bar").getAsDouble(), Map.copyOf(verses), Map.copyOf(music));
     }
 
     public static @Nullable IntroScript load(ResourceManager resources) {
@@ -70,7 +110,8 @@ public record IntroScript(Identifier music, double length, double titleCardStart
             }
             return new IntroScript(Identifier.parse(root.get("music").getAsString()), root.get("length").getAsDouble(),
                     root.get("title_card_start").getAsDouble(), Map.copyOf(sections), Map.copyOf(languages),
-                    root.has("fallback_language") ? root.get("fallback_language").getAsString() : "en_us");
+                    root.has("fallback_language") ? root.get("fallback_language").getAsString() : "en_us",
+                    root.has("song") ? song(root.getAsJsonObject("song")) : null);
         } catch (Exception e) {
             KingdomsAtWar.LOGGER.error("Intro konnte nicht geladen werden ({})", LOCATION, e);
             return null;

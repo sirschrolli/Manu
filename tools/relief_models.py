@@ -52,20 +52,16 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "star_bow_pulling_0": ("minecraft:item/bow", 0.75, 0.5),
     "star_bow_pulling_1": ("minecraft:item/bow", 0.75, 0.5),
     "star_bow_pulling_2": ("minecraft:item/bow", 0.75, 0.5),
-    # die Wurfwaffen (2.5.0): gehalten wie Werkzeug, flach wie eine Klinge; die Bola wie ein Gegenstand. Den Wurfspeer hält man
-    # wie die Speere von Minecraft – lang, nach einem eigenen Bild (32 x 32); beim Ausholen wie den Dreizack (javelin_throwing)
+    # die Wurfwaffen (2.5.0): gehalten wie Werkzeug, flach wie eine Klinge; die Bola wie ein Gegenstand. (Wurf- und Frostspeer sind seit
+    # 1.0 Beta 17 ganz aus Quadern: tools/boss_spears.py)
     "throwing_knife": ("minecraft:item/handheld", 0.75, 0.5),
     "throwing_axe": ("minecraft:item/handheld", 1.0, 0.5),
-    "javelin": ("minecraft:item/handheld", 0.75, 0.5),
-    "javelin_in_hand": ("minecraft:item/spear_in_hand", 0.75, 0.5),
     "bola": ("minecraft:item/generated", 1.5, 0.75),
     # die Stechpuppe (2.5.2): in der Hand wie ein Rüstungsständer, nur plastisch
     "quintain": ("minecraft:item/generated", 1.25, 0.5),
-    # die Waffen der Dungeons (3.2.5): Gruftklinge und Gezeitenanker wie Schwerter, der Frostspeer wie der Wurfspeer
+    # die Waffen der Dungeons (3.2.5): Gruftklinge und Gezeitenanker wie Schwerter
     "crypt_blade": ("minecraft:item/handheld", 0.75, 0.5),
     "tide_anchor": ("minecraft:item/handheld", 1.0, 0.5),
-    "frost_spear": ("minecraft:item/handheld", 0.75, 0.5),
-    "frost_spear_in_hand": ("minecraft:item/spear_in_hand", 0.75, 0.5),
     # die Waffen der Dungeonarten (3.2.7): Sichel, Hammer und Dolch wie Schwerter, der Raureifbogen wie der Sternenbogen
     "grave_sickle": ("minecraft:item/handheld", 0.75, 0.5),
     "ember_hammer": ("minecraft:item/handheld", 1.25, 0.5),
@@ -91,8 +87,8 @@ ITEMS: dict[str, tuple[str, float, float]] = {
     "wind_key": ("minecraft:item/handheld", 0.75, 0.5),
 }
 # Gegenstände mit eigener Haltung (siehe unten), die nicht wie Götzenbild oder Apfel in fremder Hand liegen
-OWN_HOLD = {"throwing_knife", "throwing_axe", "javelin", "javelin_in_hand", "bola", "crypt_blade", "tide_anchor", "frost_spear",
-            "frost_spear_in_hand", "grave_sickle", "ember_hammer", "tide_dagger", "khopesh", "venom_fang", "spore_club", "wind_key"}
+OWN_HOLD = {"throwing_knife", "throwing_axe", "bola", "crypt_blade", "tide_anchor", "grave_sickle", "ember_hammer", "tide_dagger", "khopesh",
+            "venom_fang", "spore_club", "wind_key"}
 
 # Seit 0.88: die übrigen Gegenstände, die man in die Hand nimmt – Barren, Steine, Schuppen, Monsterteile, Runen, Münzen,
 # Essen und Trinken, Hörner, Kronen, Laternen … (nicht: Fische, Spawn-Eier, Pflanzen, Saatgut, Bausätze, Pläne und Papier).
@@ -301,19 +297,6 @@ DISPLAY["throwing_axe"] = {**hands("firstperson", (0, -90, 25), (1.13, 2.72, 0.9
 # aus eigener Sicht zeigt sie sich schräg von vorn, unten rechts im Bild.
 DISPLAY["bola"] = {**hands("thirdperson", (-90, 0, 180), (0.27, 1.0, -3.03), 0.55, mirror=True),
                    **hands("firstperson", (0, -38, 10), (0.3, 4.0, -0.5), 0.5, mirror=True)}
-# Beim Ausholen (javelin_throwing, erbt das Modell von javelin_in_hand): über der Schulter, die Spitze nach vorn – aus eigener Sicht
-# genau wie der Dreizack von Minecraft (dieselbe Lage der Spitze), in fremder Hand im hoch erhobenen Arm, die Spitze voraus.
-THROWING = {
-    "javelin_throwing": ("kingdomsatwar:item/relief/javelin_in_hand", {
-        **hands("firstperson", (0, -90, -20), (5.0, -1.77, 0.93), (1.36, 1.36, 0.68)),
-        **hands("thirdperson", (-170, 90, -45), (0, -6.13, 1.27), (1.7, 1.7, 0.85)),
-    }),
-    # der Frostspeer (3.2.5) wird ausgeholt wie der Wurfspeer
-    "frost_spear_throwing": ("kingdomsatwar:item/relief/frost_spear_in_hand", {
-        **hands("firstperson", (0, -90, -20), (5.0, -1.77, 0.93), (1.36, 1.36, 0.68)),
-        **hands("thirdperson", (-170, 90, -45), (0, -6.13, 1.27), (1.7, 1.7, 0.85)),
-    }),
-}
 
 # Schmuck ist klein: in fremder Hand wie ein Apfel (aufrecht, etwas kleiner), aus eigener Sicht kleiner und höher – ganz im Bild
 for _name in ACCESSORIES:
@@ -449,11 +432,6 @@ def main() -> None:
     for name, data in models.items():
         with open(os.path.join(MODELS, name + ".json"), "w", encoding="utf-8") as f:
             json.dump(data, f, separators=(",", ":"))
-            f.write("\n")
-    # Haltungen, die nur die Lage ändern (die Gestalt erben sie)
-    for name, (parent, display) in THROWING.items():
-        with open(os.path.join(MODELS, name + ".json"), "w", encoding="utf-8") as f:
-            json.dump({"parent": parent, "display": display}, f, separators=(",", ":"))
             f.write("\n")
 
 

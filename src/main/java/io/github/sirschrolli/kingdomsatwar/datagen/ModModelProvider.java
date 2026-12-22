@@ -466,7 +466,6 @@ public class ModModelProvider extends ModelProvider {
                 io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_AXE, io.github.sirschrolli.kingdomsatwar.registry.Knights.BOLA)) {
             flat(items, weapon.get());
         }
-        javelin(items, io.github.sirschrolli.kingdomsatwar.registry.Knights.JAVELIN.get());
         // die Rossharnische (2.5.1): gefärbt mit der Schabracke in der Farbe darüber
         for (var barding : io.github.sirschrolli.kingdomsatwar.registry.Knights.bardings()) {
             barding(items, barding.get());
@@ -1107,34 +1106,6 @@ public class ModModelProvider extends ModelProvider {
         items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
                 new net.minecraft.client.renderer.item.properties.select.DisplayContext(), relief,
                 net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat)));
-    }
-
-    /**
-     * Der Wurfspeer (2.5.0): im Inventar das flache Bild, am Boden, im Rahmen und im Flug das plastische Bild; in der Hand lang wie
-     * die Speere von Minecraft ({@code relief/javelin_in_hand}, eigenes Bild in doppelter Auflösung), beim Ausholen über der
-     * Schulter wie der Dreizack ({@code relief/javelin_throwing}).
-     */
-    static void javelin(ItemModelGenerators items, Item item) {
-        spear(items, item, "javelin");
-    }
-
-    /** Wie der Wurfspeer – auch für den Frostspeer aus den Dungeons (3.2.5): Bilder {@code <name>}, {@code relief/<name>_in_hand} usw. */
-    static void spear(ItemModelGenerators items, Item item, String name) {
-        net.minecraft.client.renderer.item.ItemModel.Unbaked flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
-                items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
-        net.minecraft.client.renderer.item.ItemModel.Unbaked relief = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
-                KingdomsAtWar.id("item/relief/" + name));
-        net.minecraft.client.renderer.item.ItemModel.Unbaked held = net.minecraft.client.data.models.model.ItemModelUtils.conditional(
-                net.minecraft.client.data.models.model.ItemModelUtils.isUsingItem(),
-                net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/relief/" + name + "_throwing")),
-                net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/relief/" + name + "_in_hand")));
-        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
-                new net.minecraft.client.renderer.item.properties.select.DisplayContext(), held,
-                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat),
-                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.NONE,
-                        net.minecraft.world.item.ItemDisplayContext.GROUND, net.minecraft.world.item.ItemDisplayContext.FIXED,
-                        net.minecraft.world.item.ItemDisplayContext.ON_SHELF, net.minecraft.world.item.ItemDisplayContext.HEAD), relief)),
-                new net.minecraft.client.renderer.item.ClientItem.Properties(true, false, 1.95f));
     }
 
     /**

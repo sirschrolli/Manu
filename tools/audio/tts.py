@@ -137,19 +137,65 @@ NARRATOR_CHAINS = {"epic": EPIC_SOX, "natural": NATURAL_SOX, "studio": STUDIO_SO
 
 
 _NATUR_RAUM: list | None = None
+_ATEM: list | None = None
+
+
+def luft_holen(y: np.ndarray, seed: int) -> np.ndarray:
+    """Der künstliche Sprecher holt nie Luft, und seine Pausen sind vollkommen still – ein Mensch atmet. Vor längeren Sätzen kommt darum ein
+    echter, leiser Atemzug in die Pause (atem.npz: aus gemeinfreien Lesungen); sie wird dafür so lang, wie er braucht."""
+    global _ATEM
+    if _ATEM is None:
+        with np.load(Path(__file__).with_name("atem.npz")) as d:
+            _ATEM = [d[k].astype(np.float32) / 4096.0 for k in sorted(d.files)]     # an der lautesten Stelle ist der Effektivwert 1
+    rng = np.random.default_rng(seed)
+    h = int(0.01 * OUT_SR)
+    n = len(y) // h
+    e = 20 * np.log10(np.sqrt((y[:n * h].reshape(n, h) ** 2).mean(axis=1)) + 1e-7)
+    laut = float(np.percentile(e, 90))
+    # Sätze und Satzteile: gesprochen wird, wo es nicht mehr als 26 dB leiser ist; kurze Lücken gehören dazu
+    teile: list[list[int]] = []
+    for i in np.where(e > laut - 26)[0]:
+        if teile and i - teile[-1][1] <= 20:
+            teile[-1][1] = int(i) + 1
+        else:
+            teile.append([int(i), int(i) + 1])
+    stuecke, zuege, bis, dazu, seit, letzter = [], [], 0, 0, 9.0, -1
+    for k, (a, b) in enumerate(teile):
+        pause = (a - teile[k - 1][1]) * 0.01 if k else 9.0
+        dauer = (b - a) * 0.01
+        if dauer >= 1.1 and seit >= 1.8 and pause >= 0.27:
+            letzter = int(rng.choice([i for i in range(len(_ATEM)) if i != letzter]))
+            zug = _ATEM[letzter] * dsp.undb(laut - rng.uniform(24.0, 28.0) - (2.0 if k == 0 else 0.0))
+            vor, nach = rng.uniform(0.08, 0.14), rng.uniform(0.045, 0.085)
+            # am Anfang kommt der Atemzug davor; sonst wird die Pause an ihrer stillsten Stelle so weit gedehnt, dass er hineinpasst
+            fehlt = int(max(0.0, len(zug) / OUT_SR + nach + (vor - pause if k else 0.0)) * OUT_SR)
+            naht = (teile[k - 1][1] + int(np.argmin(e[teile[k - 1][1]:a]))) * h if k else 0
+            stuecke += [y[bis:naht], np.zeros(fehlt, np.float32)]
+            bis, dazu, seit = naht, dazu + fehlt, 0.0
+            zuege.append((a * h + dazu - int(nach * OUT_SR) - len(zug), zug))
+        seit += dauer
+    y = np.concatenate([*stuecke, y[bis:]]).astype(np.float32)
+    for ab, zug in zuege:
+        ab = max(0, ab)
+        y[ab:ab + len(zug)] += zug
+    # die Luft im Raum: ganz leises, dumpfes Rauschen statt vollkommener Stille zwischen den Wörtern
+    from scipy import signal
+    luft = signal.sosfilt(signal.butter(1, [90, 2600], "band", fs=OUT_SR, output="sos"), rng.standard_normal(len(y)))
+    return y + (luft / luft.std() * dsp.undb(laut - 54.0)).astype(np.float32)
 
 
 def natur_narrator_chain(x: np.ndarray, sr: int, target_lufs: float = -16.0) -> np.ndarray:
-    """Der Erzähler, wie ihn der Nutzer gewählt hat („Stimme C“, 1.0 Beta 17): fast unbearbeitet, damit er nach einem Menschen klingt.
-    Nur Rumpeln weg, eine Spur Wärme und ein kleiner, holzgetäfelter Raum mit leisen, dumpfen Echos – kein Verdichten, kein Zähmen
-    der Zischlaute, kein Hall. Genau das hatte vorher wie „Autotune“ geklungen. Braucht kein sox; das Ergebnis ist Stereo."""
+    """Der Erzähler (seit 1.0 Beta 17 „Wolfgang“ aus ZONOS3-Mini): fast unbearbeitet, damit er nach einem Menschen klingt. Er holt Luft
+    (:func:`luft_holen`), Rumpeln kommt weg, eine Spur Wärme und ein kleiner, holzgetäfelter Raum mit leisen, dumpfen Echos dazu – kein
+    Verdichten, kein Zähmen der Zischlaute, kein Hall. Genau das hatte vorher wie „Autotune“ geklungen. Das Ergebnis ist Stereo."""
     global _NATUR_RAUM
     from scipy import signal
     y = dsp.resample(np.asarray(x, np.float32), sr, OUT_SR)
     y = y if y.ndim == 1 else y[:, 0]
     y = dsp.trim_silence(y, OUT_SR, -45, 0.04).reshape(-1)
+    y = luft_holen(dsp.fade(y, OUT_SR, 0.008, 0.02).reshape(-1), len(y))
     y = dsp.eq(y, OUT_SR, [("highpass", 40, 0.707, 0), ("lowshelf", 150, 0.707, 1.5), ("highshelf", 9000, 0.707, -1.0)]).reshape(-1)
-    y = np.concatenate([np.zeros(int(0.03 * OUT_SR), np.float32), dsp.fade(y, OUT_SR, 0.008, 0.02), np.zeros(int(0.7 * OUT_SR), np.float32)])
+    y = np.concatenate([np.zeros(int(0.03 * OUT_SR), np.float32), dsp.fade(y, OUT_SR, 0.03, 0.02), np.zeros(int(0.7 * OUT_SR), np.float32)])
     if _NATUR_RAUM is None:
         rng = np.random.default_rng(2)
         n = int(0.32 * OUT_SR)

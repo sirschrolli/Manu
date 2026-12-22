@@ -23,7 +23,7 @@ from typing import Callable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import item_style as st  # noqa: E402
 import monster_gear_models as mg  # noqa: E402
-from armory_textures import GOLD, LEATHER, STEEL, h01  # noqa: E402
+from armory_textures import ASHWOOD, GOLD, IVORY, LEATHER, OAK, STEEL, TASSEL, h01  # noqa: E402
 from monster_gear_models import Shape, _sub  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -59,6 +59,11 @@ CHAOS = st.ramp("#3a2a48", dark=0.09, light=0.62, cool=290)
 CHAOS_GLOW = st.fixed("#5a1a0a", "#a8380e", "#ea6214", "#ff9430", "#ffc060", "#ffe6a8", "#fffbe8")
 BONE = st.ramp("#d8cbae", dark=0.3, light=0.98, warm=80, chroma_light=0.5)
 AMETHYST = st.fixed("#3a1a6a", "#5c30a0", "#8250d0", "#a878f0", "#c8a4ff", "#e6d2ff", "#ffffff")
+FROSTWOOD = st.ramp("#4a5f86", dark=0.12, light=0.82, cool=250)
+SILVER = st.ramp("#b9c4d4", dark=0.26, light=0.99, cool=250, chroma_dark=1.3)
+SNOW = st.fixed("#8fb0d0", "#b4cfe6", "#cfe2f2", "#e2eff9", "#f0f8fd", "#fafdff", "#ffffff")
+ICE = st.fixed("#1f5a92", "#3a86c4", "#5fb0e2", "#8fd2f4", "#bce8fb", "#e2f8ff", "#ffffff")
+ICE_GLOW = st.fixed("#1668a8", "#2c96da", "#54c0f6", "#8adcff", "#b8eeff", "#e0faff", "#ffffff")
 
 
 def lv(ramp, level: float) -> Px:
@@ -827,7 +832,163 @@ def world() -> tuple[Shape, Atlas]:
 # Ausgabe
 # =============================================================================
 
+def polished(ramp, blade: Blade, w: int, h: int, seed: int) -> Painter:
+    """Geschmiedeter, geschliffener Stahl: heller Schliff am Rand, eine dunkle Fuge, dahinter die Dellen des Hammers und ein Mittelgrat."""
+    def f(d, side, t, x, y):
+        if d == 0:
+            return lv(ramp, 1)
+        if d == 1:
+            return lv(ramp, 6 if side < 0 or t > 0.8 else 4.6)
+        if d == 2:
+            return lv(ramp, 1.8 if side > 0 else 2.6)
+        if abs(side) < 0.14:
+            return lv(ramp, 6 if t < 0.92 else 4)
+        level = 4.4 if side < 0 else 2.8
+        level += 1.0 if h01(x // 2, y // 2, seed) < 0.3 else (-1.0 if h01(x // 2, y // 2, seed + 1) < 0.25 else 0)
+        return lv(ramp, level)
+    return blade.painter(f, w, h)
+
+
+# =============================================================================
+# Die Wurfspeere: der einfache und der Frostspeer aus den Dungeons
+# =============================================================================
+
+def javelin() -> tuple[Shape, Atlas]:
+    """Ein leichter Speer für die Hand eines Jägers: Eschenholz mit Astlöchern, ein Griff aus Lederriemen mit der Wurfschlinge, rote Kordel,
+    zwei Federn unter der eisernen Tülle und ein schmales, geschliffenes Blatt."""
+    a = Atlas({
+        "shaft": (0, 0, 3, 36), "shaft_side": (3, 0, 6, 36), "wrap": (6, 0, 11, 14), "cord": (6, 14, 11, 19), "cord_top": (6, 19, 11, 24),
+        "iron": (11, 0, 19, 6), "iron_top": (11, 6, 16, 11), "strap": (11, 11, 14, 25), "strap_edge": (14, 11, 15, 25),
+        "feather": (16, 6, 21, 20), "feather_edge": (21, 6, 22, 20), "blade": (24, 0, 36, 32), "blade_edge": (36, 0, 38, 32),
+    })
+    s = Shape(a.uv())
+    # der Schuh am Fuß
+    s.box(7.72, -3.6, 7.72, 8.28, -2.7, 8.28, "iron", cap="iron_top")
+    ring(s, -2.8, 1.0, 0.62, "iron", "iron_top")
+    s.box(7.46, -1.8, 7.46, 8.54, 13.0, 8.54, "shaft", side="shaft_side", cap="iron_top")
+    # der Griff: Riemen, oben und unten mit Kordel gebunden; daran die Wurfschlinge
+    s.box(7.3, 4.6, 7.3, 8.7, 9.4, 8.7, "wrap", cap="cord_top")
+    for y in (4.2, 9.3):
+        ring(s, y, 0.6, 0.82, "cord", "cord_top")
+    s.chain(8.7, 9.0, -128, [0, -30, -42, -40], [1.0, 1.0, 0.9, 0.8], (-0.16, -0.16), (0.16, 0.16), (0.5, 0.5), "strap", "strap_edge")
+    # Tülle und Federn
+    ring(s, 12.2, 0.55, 0.8, "cord", "cord_top")
+    s.chain(7.2, 12.5, 160, [0, 10, 8], [1.2, 1.1, 0.9], (-0.5, -0.2), (0.5, 0.2), (0.22, 0.16), "feather", "feather_edge", z=8.35)
+    s.chain(8.8, 12.5, -158, [0, -12, -8], [1.1, 1.0, 0.8], (-0.5, -0.2), (0.5, 0.2), (0.22, 0.16), "feather", "feather_edge", z=7.7)
+    s.box(7.34, 12.7, 7.34, 8.66, 14.2, 8.66, "iron", cap="iron_top")
+    s.box(7.5, 14.1, 7.42, 8.5, 15.0, 8.58, "iron", cap="iron_top")
+    blade = Blade([(14.7, 15.3, 0.55, 0), (15.3, 15.9, 0.95, 0), (15.9, 16.7, 1.22, 0), (16.7, 17.5, 1.14, 0), (17.5, 18.2, 0.94, 0), (18.2, 18.8, 0.7, 0),
+                   (18.8, 19.3, 0.46, 0), (19.3, 19.7, 0.24, 0)])
+    blade.plates(s, "blade", 7.72, 8.28, "blade_edge")
+
+    a.paint("shaft", grain(ASHWOOD, 41, 3))
+    a.paint("shaft_side", grain(ASHWOOD, 47, 2))
+    a.paint("wrap", leather(LEATHER))
+    a.paint("cord", lambda x, y, w, h: lv(TASSEL, 5.2 - y * 0.7 - (1.8 if (x + y) % 3 == 0 else 0)))
+    a.paint("cord_top", lid(TASSEL, 3.6))
+    a.paint("iron", bevel(STEEL, 3.8, lambda x, y, w, h: lv(STEEL, 1.6) if h01(x, y, 53) < 0.24 else None))
+    a.paint("iron_top", lid(STEEL, 3.6))
+    a.paint("strap", lambda x, y, w, h: lv(LEATHER, (5.0, 4.0, 2.6)[x] - (1.4 if y % 4 == 3 else 0)))
+    a.paint("strap_edge", lambda x, y, w, h: lv(LEATHER, 2.4 - (1.0 if y % 4 == 3 else 0)))
+
+    def feather(x, y, w, h):
+        # der Kiel hell, die Fahne braun gebändert, die Spitze dunkel
+        if x == w // 2:
+            return lv(IVORY, 6)
+        band = (y + abs(x - w // 2)) % 5 < 2
+        return lv(OAK if band or y < 3 else IVORY, (3.0 if y < 3 else 4.4) - (0.8 if x > w // 2 else 0))
+    a.paint("feather", feather)
+    a.paint("feather_edge", lambda x, y, w, h: lv(OAK, 2.6))
+    a.paint("blade", polished(STEEL, blade, 12, 32, 59))
+    a.paint("blade_edge", lambda x, y, w, h: lv(STEEL, 5.4 - x * 2.0 - (y % 5 == 0)))
+    return s, a
+
+
+def frost() -> tuple[Shape, Atlas]:
+    """Der Frostspeer: ein Schaft aus dunklem, bereiftem Holz mit Silberringen, der Griff in weißes Fell gewickelt – und als Spitze ein
+    Kristall aus Eis, das nie schmilzt. Kleinere Kristalle wachsen aus dem Kragen, in den Rissen schimmert kaltes Licht."""
+    a = Atlas({
+        "shaft": (0, 0, 3, 36), "shaft_side": (3, 0, 6, 36), "rime": (0, 36, 3, 64), "wrap": (6, 0, 11, 13), "silver": (11, 0, 19, 6),
+        "silver_top": (11, 6, 17, 12), "gem": (17, 6, 22, 11), "ice": (6, 13, 11, 29), "ice_edge": (11, 13, 13, 29), "snow": (13, 12, 21, 16),
+        "blade": (24, 0, 42, 40), "blade_edge": (42, 0, 44, 40), "core": (44, 0, 62, 40), "core_edge": (62, 0, 64, 40),
+    })
+    s = Shape(a.uv())
+    s.chain(8.0, -2.9, 180, 0, [0.9, 0.7], (-0.42, -0.16), (0.42, 0.16), (0.8, 0.3), "ice", "ice_edge")
+    ring(s, -3.0, 0.9, 0.8, "silver", "silver_top")
+    s.box(7.42, -2.1, 7.42, 8.58, 12.4, 8.58, "shaft", side="shaft_side", cap="silver_top")
+    s.box(7.39, -1.9, 7.39, 8.61, 12.3, 8.61, "rime", glow=True)
+    # der Griff sitzt in der Mitte, wo die Hand den Speer hält
+    s.box(7.24, 5.4, 7.24, 8.76, 10.0, 8.76, "wrap", cap="silver_top")
+    for y in (1.6, 5.0, 9.8):
+        ring(s, y, 0.7, 0.86, "silver", "silver_top")
+    # der Kragen: Silber, darauf Schnee, vorn und hinten ein Stein
+    s.box(6.3, 11.9, 7.05, 9.7, 13.4, 8.95, "silver", cap="silver_top")
+    s.box(6.15, 13.2, 6.95, 9.85, 13.7, 9.05, "snow", cap="snow")
+    for z0, z1 in ((6.8, 7.1), (8.9, 9.2)):
+        s.box(7.4, 12.05, z0, 8.6, 13.25, z1, "gem", glow=True)
+    # Kristalle, die aus dem Kragen wachsen
+    s.chain(6.5, 12.9, 52, [0, -8, -6], [1.3, 1.2, 1.0], (-0.55, -0.16), (0.55, 0.16), (1.0, 0.3), "ice", "ice_edge")
+    s.chain(9.5, 12.9, -50, [0, 8, 6], [1.2, 1.1, 0.9], (-0.5, -0.16), (0.5, 0.16), (0.9, 0.3), "ice", "ice_edge")
+    s.chain(6.9, 13.4, 24, [0, -4], [1.3, 1.0], (-0.36, -0.14), (0.36, 0.14), (0.7, 0.3), "ice", "ice_edge", z=7.6)
+    s.chain(9.2, 13.4, -22, [0, 5], [1.5, 1.1], (-0.38, -0.14), (0.38, 0.14), (0.7, 0.3), "ice", "ice_edge", z=8.4)
+    blade = Blade([(13.6, 14.5, 1.05, 0), (14.5, 15.5, 1.55, -0.08), (15.5, 16.6, 1.8, 0.05), (16.6, 17.6, 1.62, 0.12), (17.6, 18.5, 1.3, 0.02),
+                   (18.5, 19.3, 0.96, -0.06), (19.3, 20.0, 0.64, 0), (20.0, 20.6, 0.36, 0.03), (20.6, 21.0, 0.17, 0)])
+    blade.plates(s, "blade", 7.56, 8.44, "blade_edge")
+    blade.plates(s, "core", 7.52, 8.48, "core_edge", glow=True, grow=0.03)
+
+    a.paint("shaft", grain(FROSTWOOD, 61, 2))
+    a.paint("shaft_side", grain(FROSTWOOD, 67, 2))
+    # Reif: funkelnde Punkte und feine Eisblumen, nach oben dichter
+    a.paint("rime", lambda x, y, w, h: lv(ICE_GLOW, 5.4 if h01(x, y, 5) < 0.12 else 3.4) if h01(x, y, 71) < 0.08 + 0.3 * (1 - y / h) ** 2 else None, glow=True)
+    a.paint("wrap", leather(WHITE_LEATHER, STEEL))
+    a.paint("silver", bevel(SILVER, 4.2, lambda x, y, w, h: lv(SILVER, 1.4) if (x + (y % 2) * 2) % 4 == 0 else None))
+    a.paint("silver_top", lid(SILVER, 4.0))
+    a.paint("gem", facets(ICE_GLOW, 3.8), glow=True)
+    a.paint("snow", lambda x, y, w, h: lv(SNOW, 6 if y == 0 else 5 - (y + (x % 3 == 0)) * 0.8))
+
+    def shard(x, y, w, h):
+        # drei Facetten: links hell, die Kante weiß, rechts dunkel; unten trüb vom Reif
+        level = (4.6, 6.0, 3.6, 2.4, 1.6)[min(4, int(x * 5 / w))]
+        return lv(ICE, level + (0.8 if y < 3 else 0) - (1.0 if (x + y * 2) % 7 == 0 else 0))
+    a.paint("ice", shard)
+    a.paint("ice_edge", lambda x, y, w, h: lv(ICE, 3.6 - x + (1.4 if y < 3 else 0)))
+
+    # die Spitze: große, schräg geschnittene Facetten, die am Mittelgrat aufeinandertreffen
+    def cut(d, side, t, x, y):
+        if d == 0:
+            return lv(ICE, 2)
+        if d == 1:
+            return lv(ICE, 6 if side < 0.2 or t > 0.7 else 4)
+        band = int(t * 7 + abs(side) * 1.6)
+        level = (4.6 if side < 0 else 2.6) + (0.9 if band % 2 == 0 else -0.7)
+        if abs(side) < 0.12:
+            level = 6
+        if h01(x, y, 83) < 0.08:
+            level += 1.4
+        return lv(ICE, level)
+    a.paint("blade", blade.painter(cut, 18, 40))
+    a.paint("blade_edge", lambda x, y, w, h: lv(ICE, 4.4 - x * 1.6 + (1.0 if y % 6 == 0 else 0)))
+
+    def core(d, side, t, x, y):
+        if d == 0:
+            return None
+        # Sprünge im Eis, von der Mitte schräg nach oben, und der leuchtende Kern
+        if d >= 3 and abs(side) < 0.16 and 0.1 < t < 0.8:
+            return lv(ICE_GLOW, 5.6 - abs(t - 0.4) * 4)
+        branch = (y + int(abs(side) * 9)) % 9
+        if d >= 2 and 0.12 < t < 0.75 and branch == 0 and abs(side) < 0.7:
+            return lv(ICE_GLOW, 4.0 - abs(side) * 2)
+        if d == 1 and side < 0 and h01(x, y, 89) < 0.35:
+            return lv(ICE_GLOW, 5.4)
+        return None
+    a.paint("core", blade.painter(core, 18, 40), glow=True)
+    a.paint("core_edge", lambda x, y, w, h: lv(ICE_GLOW, 4.4) if y % 9 == 0 or y < 3 else None, glow=True)
+    return s, a
+
+
 SPEARS = {
+    "FROST_SPEAR": ("frost_spear", frost, "Der Frostspeer"),
+    "JAVELIN": ("javelin", javelin, "Der Wurfspeer"),
     "CREATOR_SCEPTER": ("creator_scepter", creator, "Der Speer des Schöpfers"),
     "GLUT_SPEAR": ("glut_spear", glut, "Der Glutspeer"),
     "TIDE_SPEAR": ("tide_spear", tide, "Der Gezeitenspeer"),

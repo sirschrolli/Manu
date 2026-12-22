@@ -47,7 +47,10 @@ import org.jspecify.annotations.Nullable;
  *     Augenblick sieht man, was geschieht, wenn es bricht: Nyxar schießt aus der Erde auf den Betrachter zu, alles wird schwarz.</li>
  *     <li><b>Der Weg:</b> Am Horizont stehen sechs Lichtsäulen über den Nestern. Sechs Lichter fliegen von dort in den Kreis zurück, das
  *     Siegel leuchtet golden auf, und in seiner Mitte öffnet sich das Tor. Dann das Heer: Soldaten, die salutieren.</li>
- *     <li><b>Der Titel:</b> Die Kamera steigt über das Land, ein Drache rauscht über sie hinweg.</li>
+ *     <li><b>Das Lied:</b> Ein Drache rauscht über das Heer hinweg, der Refrain setzt ein, und auf seinen Schlag wechseln die Bilder: der Flug
+ *     durch die Mondnacht, die sechs Drachen auf Wacht um das goldene Siegel, Nyxar, der es zerbricht, das Licht, das ihn bannt – und aus dem
+ *     Weiß heraus der Morgen über dem Heer.</li>
+ *     <li><b>Der Titel:</b> Die Kamera steigt über das Land, drei Drachen ziehen über sie hinweg.</li>
  * </ol>
  * Die Zeitpunkte richten sich nach den Zeilen des Erzählers in der gewählten Sprache. Die Flughöhen passen sich dem
  * Gelände an.
@@ -71,6 +74,20 @@ final class IntroFlight {
     private static final int EARTH = indexOf(DragonType.EARTH);
     private static final int WATER = indexOf(DragonType.WATER);
     private static final int FIRE = indexOf(DragonType.FIRE);
+    private static final int LIGHTNING = indexOf(DragonType.LIGHTNING);
+    private static final int ICE = indexOf(DragonType.ICE);
+
+    // Die Bilder des Refrains (acht Takte, je Zeile zwei): der Flug durch die Nacht, die Wacht, das Siegel zerbricht, das Licht – und mit
+    // dem letzten Wort der Morgen, der bis zum Titel bleibt
+    private static final int RIDE = 0;
+    private static final int WATCH = 1;
+    private static final int BREAK = 2;
+    private static final int LIGHT = 3;
+    private static final int MORNING_SONG = 4;
+    /** So viele Takte hat der Refrain. */
+    private static final double SONG_BARS = 8.0;
+    /** Auf diesem Takt („Licht!“) schlägt der Blitz ein. */
+    private static final double BLAZE = 7.0;
 
     private static @Nullable IntroFlight active;
 
@@ -125,6 +142,10 @@ final class IntroFlight {
     /** Der Drache rauscht über die Kamera hinweg. */
     private final double flyover;
     private final double[] cuts;
+    /** Wann der Refrain des Liedes einsetzt (−1: kein Lied) und wie lang einer seiner Takte ist. */
+    private final double songStart;
+    private final double songBar;
+    private int lastVerse = -1;
 
     private final DragonBossEntity[] dragons = new DragonBossEntity[6];
     private final Vec3[] groundSpot = new Vec3[6];
@@ -133,9 +154,11 @@ final class IntroFlight {
     private final List<SoldierEntity> soldiers = new ArrayList<>();
     private final List<LightningBolt> bolts = new ArrayList<>();
     private Vec3 soldierCenter;
-    private final boolean[] done = new boolean[56];
+    private final boolean[] done = new boolean[64];
     private double cameraLift;
     private int lastSegment = -1;
+    /** Wo die Kamera zuletzt stand. */
+    private Vec3 eye = Vec3.ZERO;
 
     IntroFlight(ClientLevel level, Vec3 home, float playerYaw, IntroScript script, List<IntroScript.Line> lines, DoubleSupplier clock,
             Sounds sounds) {
@@ -222,6 +245,9 @@ final class IntroFlight {
         double closeUp = Math.min(Math.max(this.shardStart + 2.8, e[3] - 1.4), this.corruptStart - 0.2);
         this.cuts = new double[] {closeUp, this.montageStart, this.montageStart + shot, this.montageStart + 2 * shot,
                 this.montageStart + 3 * shot, this.montageStart + 4 * shot, this.montageStart + 5 * shot, this.warnStart, this.homeStart};
+        IntroScript.Song song = script.song();
+        this.songStart = song == null ? -1.0 : song.start();
+        this.songBar = song == null ? 1.0 : song.bar();
         active = this;
     }
 
@@ -229,9 +255,122 @@ final class IntroFlight {
         return active;
     }
 
-    /** Sekunden seit Beginn (fließend, für die Lichteffekte). */
+    /** Die Zeit der Geschichte für die Lichteffekte (fließend): im Lied kehren frühere Augenblicke wieder, siehe {@link #story}. */
     double now() {
-        return this.clock.getAsDouble();
+        return this.story(this.clock.getAsDouble());
+    }
+
+    // =====================================================================================
+    // Das Lied
+    // =====================================================================================
+
+    /** Der Takt des Refrains, in dem man gerade ist (0 am Anfang; −1: noch nicht so weit). */
+    private double songBar(double t) {
+        return this.songStart < 0.0 || t < this.songStart ? -1.0 : (t - this.songStart) / this.songBar;
+    }
+
+    /** Welches Bild des Liedes zu sehen ist (−1: noch keines). */
+    private int verse(double t) {
+        double bar = this.songBar(t);
+        return bar < 0.0 ? -1 : bar < 2.0 ? RIDE : bar < 4.0 ? WATCH : bar < 6.0 ? BREAK : bar < BLAZE + 0.06 ? LIGHT : MORNING_SONG;
+    }
+
+    /**
+     * Welche Stelle der Geschichte man gerade sieht. Meist die, die eben erzählt wird; während des Refrains kehren drei Augenblicke wieder:
+     * die Drachen um das frisch geschmiedete Siegel, das Siegel, das zerbricht, und das Licht, das Nyxar bannt. Alle Bilder (Drachen, Säule,
+     * Strahlen, Siegel) hängen nur von dieser Zeit ab.
+     */
+    double story(double t) {
+        double bar = this.songBar(t);
+        return switch (this.verse(t)) {
+            case WATCH -> this.shardEnd - 0.5 + 0.25 * (bar - 2.0);
+            case BREAK -> bar < 5.0 ? Mth.lerp(bar - 4.0, this.warnStart, this.swallowStart) : this.swallowStart + (bar - 5.0) * this.songBar * 0.75;
+            case LIGHT -> bar < BLAZE ? Mth.lerp(bar - 6.0, this.beamStart + 0.7, this.seal) : this.seal + (bar - BLAZE) * this.songBar;
+            default -> t;
+        };
+    }
+
+    /** Beginn des Schlussakkords mit dem Titel. */
+    private double songEnd() {
+        return this.songStart + SONG_BARS * this.songBar;
+    }
+
+    /** Der Flug durch die Mondnacht: Pyrrhon in weitem Bogen um die Mitte, hinter ihm links und rechts Voltarion und Glaciara. */
+    private @Nullable Vec3 ridePosition(int i, double t) {
+        if (i != FIRE && i != LIGHTNING && i != ICE) {
+            return null;
+        }
+        double behind = i == FIRE ? 0.0 : 0.42;
+        double radius = i == FIRE ? 45.0 : i == LIGHTNING ? 57.0 : 34.0;
+        double angle = this.baseAngle - 1.9 + 0.34 * (t - this.songStart) - behind;
+        double height = this.hover + (i == FIRE ? 3.0 : 8.0) + 1.6 * Math.sin(t * 0.9 + i);
+        return new Vec3(this.center.x + Math.cos(angle) * radius, height, this.center.z + Math.sin(angle) * radius);
+    }
+
+    /**
+     * Unter dem Titel ziehen drei Drachen über die Kamera und das Heer hinweg zum Horizont: Pyrrhon in der Mitte, Voltarion und Glaciara
+     * weit links und rechts – neben der Titelkarte bleiben sie zu sehen, bis das Bild verlischt.
+     */
+    private @Nullable Vec3 paradePosition(int i, double t) {
+        double u = t - this.songEnd() - (i == FIRE ? 0.5 : i == LIGHTNING ? 0.9 : 1.5);
+        if (i != FIRE && i != LIGHTNING && i != ICE || u < -2.4) {
+            return null;
+        }
+        double way = -22.0 + 23.0 * u - 0.55 * u * u;
+        double side = i == FIRE ? 3.0 : (i == LIGHTNING ? 1.0 : -1.0) * (24.0 + 9.5 * Math.max(0.0, u));
+        double height = i == FIRE ? 34.0 : i == LIGHTNING ? 26.0 : 31.0;
+        return this.soldierCenter.add(this.forward.scale(way)).add(this.right.scale(side))
+                .with(net.minecraft.core.Direction.Axis.Y, this.soldierCenter.y + height + 0.9 * u + 1.4 * Math.sin(u * 0.8 + i));
+    }
+
+    /** Beim Bildwechsel treten alle neu auf – sonst glitten sie sichtbar von ihrem alten an den neuen Platz. */
+    private void changeCast(double t) {
+        int verse = this.verse(t);
+        if (verse == this.lastVerse) {
+            return;
+        }
+        this.lastVerse = verse;
+        // Rauch und Funken des vorigen Bildes hingen sonst noch in der Luft
+        net.minecraft.client.Minecraft.getInstance().particleEngine.clearParticles();
+        for (int i = 0; i < 6; i++) {
+            if (this.dragons[i] != null) {
+                this.level.removeEntity(this.dragons[i].getId(), Entity.RemovalReason.DISCARDED);
+                this.dragons[i] = null;
+            }
+        }
+        if (this.nyxar != null) {
+            this.level.removeEntity(this.nyxar.getId(), Entity.RemovalReason.DISCARDED);
+            this.nyxar = null;
+        }
+    }
+
+    /** Rufe und Jubel im Lied; die Musik hat hier das Sagen, darum leise. */
+    private void songEvents(double t) {
+        if (this.songStart < 0.0) {
+            return;
+        }
+        if (this.once(56, t, this.songStart + 0.3)) {
+            this.sounds.play(ModSounds.dragon(DragonType.FIRE).roar(), 0.45f, 1.0f);
+        }
+        if (this.once(57, t, this.songStart + 5.0 * this.songBar)) {
+            this.sounds.play(ModSounds.SHADOW_DRAGON.roar(), 0.6f, 0.95f);
+            this.sounds.play(SoundEvents.GENERIC_EXPLODE.value(), 0.4f, 0.5f);
+        }
+        if (this.once(58, t, this.songStart + 5.0 * this.songBar + 0.1) && this.nyxar != null) {
+            this.nyxar.cinematicAnim(BossAnims.ROAR);
+        }
+        if (this.once(59, t, this.songStart + BLAZE * this.songBar)) {
+            this.sounds.play(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.45f, 0.8f);
+            this.burst();
+        }
+        if (this.once(60, t, this.songStart + (BLAZE + 0.25) * this.songBar) || this.once(61, t, this.songEnd() + 0.3)) {
+            for (SoldierEntity soldier : this.soldiers) {
+                soldier.handleEntityEvent(SoldierEntity.EVENT_CHEER);
+            }
+        }
+        if (this.once(62, t, this.songEnd() + 0.2)) {
+            this.sounds.play(ModSounds.dragon(DragonType.FIRE).roar(), 0.4f, 1.05f);
+        }
     }
 
     Vec3 center() {
@@ -348,13 +487,16 @@ final class IntroFlight {
                 this.level.addEntity(this.vision);
             }
         }
-        this.updateNyxar(t);
+        this.changeCast(t);
+        double scene = this.story(t);
+        this.updateNyxar(scene);
         for (int i = 0; i < 6; i++) {
-            this.updateDragon(i, t);
+            this.updateDragon(i, scene);
         }
         this.updateSoldiers(t);
-        this.particles(t);
+        this.particles(scene);
         this.events(t);
+        this.songEvents(t);
     }
 
     private boolean once(int id, double t, double at) {
@@ -569,6 +711,13 @@ final class IntroFlight {
 
     private @Nullable Vec3 dragonPosition(int i, double t) {
         if (t >= this.finalStart) {
+            int verse = this.verse(t);
+            if (verse == RIDE) {
+                return this.ridePosition(i, t);
+            }
+            if (verse == MORNING_SONG) {
+                return this.paradePosition(i, t);
+            }
             return i == FIRE && t >= this.flyover - 2.2 && t < this.flyover + 4.2 ? this.flyoverPosition(t) : null;
         }
         if (i == EARTH) {
@@ -873,6 +1022,9 @@ final class IntroFlight {
                 double x = dragon.getX() + behind.x * off + (this.random.nextDouble() - 0.5) * 4.0;
                 double y = dragon.getY() + this.random.nextDouble() * dragon.getBbHeight() * 0.7 + behind.y * off;
                 double z = dragon.getZ() + behind.z * off + (this.random.nextDouble() - 0.5) * 4.0;
+                if (this.eye.distanceToSqr(x, y, z) < 20.0 * 20.0) {
+                    continue;       // dicht vor der Kamera würden Funken zu Klötzen
+                }
                 this.add(trail(RING[i]), x, y, z, (this.random.nextDouble() - 0.5) * 0.06, this.random.nextDouble() * 0.04,
                         (this.random.nextDouble() - 0.5) * 0.06);
             }
@@ -1144,8 +1296,8 @@ final class IntroFlight {
     }
 
     double pillars(double t) {
-        if (t < this.hopeStart) {
-            return 0.0;
+        if (t < this.hopeStart || this.verse(t) == RIDE) {
+            return 0.0;     // der Flug durch die Nacht gehört dem Mond
         }
         return smooth((t - this.hopeStart) / 2.4) * (1.0 - smooth((t - (this.length - 1.6)) / 1.5));
     }
@@ -1199,10 +1351,11 @@ final class IntroFlight {
 
     /** Weißer Blitz über das ganze Bild (0..1). */
     double screenFlash(double t) {
-        if (t < this.seal) {
+        // im Lied schlägt das Licht auf „Licht!“ ein; hinter dem Weiß wechselt das Bild zum Morgen
+        double age = this.verse(t) >= LIGHT ? t - (this.songStart + BLAZE * this.songBar) : t - this.seal;
+        if (age < 0.0) {
             return 0.0;
         }
-        double age = t - this.seal;
         return age < 0.08 ? age / 0.08 : Math.max(0.0, 1.0 - (age - 0.08) / 1.1);
     }
 
@@ -1215,9 +1368,24 @@ final class IntroFlight {
     private static final StageSky.Look BURST = new StageSky.Look(0x32135E, 0x8440D6, 0xA04A2580, 0x00000000, 180.0f, 0.0f, 0xCDAEFF, 0.90f);
     private static final StageSky.Look SUNRISE = new StageSky.Look(0x6E98E4, 0xFBC58C, 0xE0FFDCB8, 0xE0FF9A40, 276.0f, 0.0f, 0xFFDFB2, 0.92f);
     private static final StageSky.Look MORNING = new StageSky.Look(0x7FAEFF, 0xDCDCD6, 0xE6FFF4E2, 0x50FFC080, 296.0f, 0.0f, 0xFFF2DA, 1.0f);
+    // im Lied: eine klare Mondnacht (der Mond steht tief über dem Horizont) und die Nacht der Wacht, warm vom Gold des Siegels
+    private static final StageSky.Look MOONLIT = new StageSky.Look(0x101C44, 0x2E4A80, 0xB8506A9C, 0x00000000, 118.0f, 0.95f, 0xA9C2FF, 0.70f);
+    private static final StageSky.Look VIGIL = new StageSky.Look(0x141A3E, 0x5C4668, 0xB06A5270, 0x50FFB060, 128.0f, 0.75f, 0xEBD2A6, 0.76f);
 
     /** Himmel und Licht zu dieser Zeit: Morgenrot, Finsternis, klarer Tag nach dem Siegel, ein böser Abend, Nacht und wieder ein Morgen. */
     StageSky.Look mood(double t) {
+        switch (this.verse(t)) {
+            case RIDE -> {
+                return MOONLIT;
+            }
+            case WATCH -> {
+                return VIGIL;
+            }
+            case MORNING_SONG -> {
+                return SUNRISE.toward(MORNING, smooth((this.songBar(t) - BLAZE - 0.6) / 2.6));
+            }
+            default -> t = this.story(t);
+        }
         if (t >= this.hopeStart - 0.1) {
             return SUNRISE.toward(MORNING, smooth((t - this.homeStart + 1.0) / 6.0));
         }
@@ -1230,6 +1398,10 @@ final class IntroFlight {
 
     /** Warmes Morgenlicht über dem Land, solange noch Frieden ist (0..1) – und noch einmal zum Schluss über dem eigenen Reich. */
     double dawn(double t) {
+        int verse = this.verse(t);
+        if (verse >= RIDE && verse <= LIGHT) {
+            return 0.0;
+        }
         double first = smooth(t / 2.0) * (1.0 - smooth((t - this.riseStart + 0.2) / 1.2));
         double last = smooth((t - this.homeStart) / 1.5) * 0.7;
         return Math.max(first, last);
@@ -1237,6 +1409,11 @@ final class IntroFlight {
 
     /** Kurzes Abblenden bei harten Schnitten, Schwärze nach der Vision (0..1). */
     double dip(double t) {
+        int verse = this.verse(t);
+        if (verse >= 0) {
+            // im Lied wechseln die Bilder hart auf den Schlag; nur nach Nyxars Ausbruch wird es kurz schwarz
+            return verse == BREAK ? smooth((this.story(t) - this.swallowEnd + 0.35) / 0.35) : 0.0;
+        }
         double dip = t >= this.swallowEnd - 0.35 && t < this.hopeStart + 0.7
                 ? Math.min(smooth((t - this.swallowEnd + 0.35) / 0.35), 1.0 - smooth((t - this.hopeStart) / 0.7)) : 0.0;
         for (double cut : this.cuts) {
@@ -1280,7 +1457,17 @@ final class IntroFlight {
     Shot camera(double t) {
         int segment;
         View view;
-        if (t < this.arriveStart + 0.6) {
+        int verse = this.verse(t);
+        if (verse >= 0) {
+            segment = 20 + verse;
+            view = switch (verse) {
+                case RIDE -> this.rideShot(t);
+                case WATCH -> this.watchShot(t);
+                case BREAK -> this.crackShot(this.story(t));
+                case LIGHT -> this.orbitShot(this.story(t));
+                default -> this.morningShot(t);
+            };
+        } else if (t < this.arriveStart + 0.6) {
             segment = 0;
             view = blend(this.dawnShot(t), this.darkShot(t), smooth((t - this.riseStart + 0.6) / 3.0));
         } else if (t < this.beamStart) {
@@ -1315,14 +1502,15 @@ final class IntroFlight {
             segment = 14;
             view = this.finalShot(t);
         }
-        boolean cut = segment != this.lastSegment && (segment == 3 || segment >= 5 && segment <= 13);
+        boolean cut = segment != this.lastSegment && (segment == 3 || segment >= 5 && segment != 14);
         this.lastSegment = segment;
         // nicht im Gelände oder in Baumkronen stecken (vor dem Heer ist ein freier Platz: dort genügt, dass nichts im Weg ist)
         Vec3 pos = view.position();
-        double ground = segment >= 13 ? this.above(pos) : this.clearance(pos) + 2.5;
+        double ground = segment == 13 || segment == 14 || segment == 20 + MORNING_SONG ? this.above(pos) : this.clearance(pos) + 2.5;
         double needed = Math.max(0.0, ground - pos.y);
         this.cameraLift = cut ? needed : this.cameraLift + (needed - this.cameraLift) * 0.3;
-        return new Shot(pos.add(0.0, this.cameraLift, 0.0), view.target(), cut);
+        this.eye = pos.add(0.0, this.cameraLift, 0.0);
+        return new Shot(this.eye, view.target(), cut);
     }
 
     private static View blend(View a, View b, double k) {
@@ -1476,6 +1664,45 @@ final class IntroFlight {
         double u = t - this.finalStart;
         Vec3 pos = s.subtract(this.forward.scale(9.6 + u * 0.9)).add(this.right.scale(1.6)).add(0.0, 3.0 + u * u * 0.42 + u * 0.9, 0.0);
         Vec3 target = s.add(0.0, 2.2, 0.0).lerp(s.add(this.forward.scale(90.0)).add(0.0, 26.0, 0.0), smooth(u / 3.8));
+        return new View(pos, target);
+    }
+
+    // Die Bilder des Liedes
+
+    /** „Flieg, Drache, flieg durch die Nacht!“ – dicht hinter Pyrrhon her, dann an seiner Seite entlang nach vorn, bis man ihm ins Gesicht sieht. */
+    private View rideShot(double t) {
+        Vec3 pos = this.ridePosition(FIRE, t);
+        Vec3 ahead = this.ridePosition(FIRE, t + 0.3);
+        if (pos == null || ahead == null) {
+            return this.finalShot(t);
+        }
+        Vec3 fwd = new Vec3(ahead.x - pos.x, 0.0, ahead.z - pos.z).normalize();
+        Vec3 out = new Vec3(pos.x - this.center.x, 0.0, pos.z - this.center.z).normalize();
+        double k = smooth((this.songBar(t) - 0.35) / 1.65);
+        Vec3 cam = pos.subtract(fwd.scale(Mth.lerp(k, 23.0, -15.0))).add(out.scale(Mth.lerp(k, 5.0, 17.0) + 5.0 * Math.sin(k * Math.PI)))
+                .add(0.0, Mth.lerp(k, 7.0, -1.5), 0.0);
+        return new View(cam, pos.add(fwd.scale(Mth.lerp(k, 9.0, 0.0))).add(0.0, Mth.lerp(k, 3.0, 4.0), 0.0));
+    }
+
+    /** „Sechs Steine halten die Wacht.“ – über dem goldenen Siegel, die sechs Drachen im Kreis darum; die Kamera senkt sich und zieht herum. */
+    private View watchShot(double t) {
+        double k = smooth((this.songBar(t) - 2.0) / 2.0);
+        double rise = this.hover - this.center.y;
+        double angle = Math.atan2(-this.forward.z, -this.forward.x) - Math.toRadians(Mth.lerp(k, 34.0, 4.0));
+        double radius = Mth.lerp(k, 74.0, 56.0);
+        Vec3 pos = new Vec3(this.center.x + Math.cos(angle) * radius, this.center.y + Mth.lerp(k, rise + 30.0, rise + 9.0),
+                this.center.z + Math.sin(angle) * radius);
+        return new View(pos, this.center.add(0.0, rise * Mth.lerp(k, 0.45, 0.62), 0.0));
+    }
+
+    /** „… dann trägst du das Licht!“ – aus dem Weiß heraus das jubelnde Heer im Morgenlicht; die Kamera steigt weit über das Land, der Titel. */
+    private View morningShot(double t) {
+        Vec3 s = this.soldierCenter;
+        double u = t - (this.songStart + BLAZE * this.songBar);
+        double up = smooth((u - 0.8) / 10.0);
+        Vec3 pos = s.subtract(this.forward.scale(8.0 + 20.0 * up + 0.4 * u)).add(this.right.scale(Mth.lerp(up, -2.6, 3.0)))
+                .add(0.0, 1.9 + 27.0 * up + 0.12 * u, 0.0);
+        Vec3 target = s.add(0.0, 2.2, 0.0).lerp(s.add(this.forward.scale(90.0)).add(0.0, 26.0, 0.0), smooth((u - 1.4) / 6.5));
         return new View(pos, target);
     }
 

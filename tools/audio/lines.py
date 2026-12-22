@@ -170,6 +170,14 @@ STORY = [
             "The next story … is yours to write."),
 ]
 
+# Der Refrain des Liedes, mit dem das Intro endet (seit 1.0 Beta 17); jede Zeile dauert zwei Takte
+SONG = [
+    dict(de="Flieg, Drache, flieg durch die Nacht!", en="Fly, dragon, fly through the night!"),
+    dict(de="Sechs Steine halten die Wacht.", en="Six stones are guarding the light."),
+    dict(de="Und wenn das Siegel zerbricht,", en="And when the seal breaks apart,"),
+    dict(de="dann trägst du das Licht!", en="bring the fire in your heart!"),
+]
+
 # Mehr vom Erzähler: besondere Augenblicke, die Bosse und die Seiten der Chronik zum Vorlesen (eigene Datei, eigener Lauf)
 from lines_mehr import BOSSES, MOMENTS, PAGES, paragraphs  # noqa: E402,F401
 EXTRA = MOMENTS + BOSSES

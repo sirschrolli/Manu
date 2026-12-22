@@ -47,7 +47,6 @@ final class DungeonSpoilsModels {
     static void items(ItemModelGenerators items) {
         ModModelProvider.flat(items, DungeonSpoils.CRYPT_BLADE.get());
         ModModelProvider.flat(items, DungeonSpoils.TIDE_ANCHOR.get());
-        ModModelProvider.spear(items, DungeonSpoils.FROST_SPEAR.get(), "frost_spear");
         ModModelProvider.armor(items, DungeonSpoils.WARDEN_HELMET.get(), DungeonSpoils.WARDEN_CHESTPLATE.get(), DungeonSpoils.WARDEN_LEGGINGS.get(),
                 DungeonSpoils.WARDEN_BOOTS.get());
         ModModelProvider.flat(items, DungeonSpoils.RETURN_SCROLL.get());
