@@ -35,7 +35,7 @@ merker = {}
 
 def laute(wort: str, s: str) -> list[int]:
     if (wort, s) not in merker:
-        p = sprecher[s].phonemize([wort], separator=Separator(phone=" ", word=" ", syllable=""), strip=True)[0].split()
+        p = sprecher[s].phonemize([wort], separator=Separator(phone=" ", word="|", syllable=""), strip=True)[0].replace("|", " ").split()
         ids = []
         for l in p:
             if l in vokabeln:
