@@ -1,0 +1,19 @@
+{
+  "citizen villager traveler caravan_leader": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": { "base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625 },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.melee_box_attack": null,
+        "minecraft:behavior.nearest_attackable_target": null,
+        "minecraft:behavior.hurt_by_target": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null
+      }
+    }
+  }
+}
