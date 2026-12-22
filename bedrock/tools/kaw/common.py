@@ -250,6 +250,8 @@ class Context:
                 relative = file.relative_to(base)
                 if not file.is_file() or relative.parts[:2] == ("scripts", "tests") and not self.tests or relative.parts[:2] == ("scripts", "schau") and not self.show:
                     continue
+                if relative.parts == ("scripts", "themes.js"):      # die Liste schreibt der Bau selbst (unten)
+                    continue
                 if file.suffix == ".lang":          # „de_DE.lang“ oder je Thema „held.de_DE.lang“
                     for line in file.read_text(encoding="utf-8").splitlines():
                         if "=" in line and not line.startswith("#"):
