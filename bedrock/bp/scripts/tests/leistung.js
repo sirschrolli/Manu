@@ -25,7 +25,10 @@ async function scene(name, seconds, wait) {
   const rate = ((system.currentTick - tick) / (Date.now() - from)) * 1000;
   console.warn("[KAW] PROFIL AUS");
   await wait(60);
-  console.warn(`[KAW] LEISTUNG ${name}: ${rate.toFixed(1)} Ticks je Sekunde, ${world.getDimension("overworld").getEntities().length} Wesen`);
+  const count = {};
+  for (const { typeId } of world.getDimension("overworld").getEntities()) count[typeId] = (count[typeId] ?? 0) + 1;
+  const most = Object.entries(count).sort((a, b) => b[1] - a[1]);
+  console.warn(`[KAW] LEISTUNG ${name}: ${rate.toFixed(1)} Ticks je Sekunde, ${most.reduce((n, [, c]) => n + c, 0)} Wesen: ${most.slice(0, 12).map(([id, c]) => `${c} ${id.replace(/^.*:/, "")}`).join(", ")}`);
   return rate;
 }
 

@@ -25,7 +25,9 @@ probe("Spielleiter", async ({ ok, equal, player, wait }) => {
   equal(me.dimension.getEntities({ type: "kingdomsatwar:fire_mage" }).length, foes + 1, "Boss gerufen");
   me.dimension.getEntities({ type: "kingdomsatwar:fire_mage" }).forEach(e => e.remove());
 
-  answers(me, ["kaw.admin.places", "huenengrab", "kaw.admin.back", "kaw.admin.back"]);
+  answers(me, ["kaw.admin.places", "huenengrab", "kaw.admin.go"]);
+  const before = me.location;
   await openAdmin(me);
-  ok(true, "Bauwerk gesucht");
+  await wait(10);
+  ok(Math.hypot(me.location.x - before.x, me.location.z - before.z) > 30, "Bauwerk gesucht und hingereist");
 }, { seconds: 200 });
