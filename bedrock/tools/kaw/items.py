@@ -5,6 +5,8 @@ Nicht hier: Gegenstände, die so heißen wie ihr Block (macht der Block-Umwandle
 import json
 import re
 
+from PIL import Image
+
 from . import potions, tabs, vanilla
 from .common import BEDROCK, MOD
 from .fish import RARITIES, VANILLA as VANILLA_FISH, Fish
@@ -128,8 +130,8 @@ class Items:
         art = kind(name, item)
         chain = " ".join(item["class"])
         out = {"minecraft:display_name": {"value": self.texts.add(name, item)}}
-        icon = self.models.icon(name)
-        out["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(name, icon or "")}}
+        icon = self.tome() if name == "enchanted_tome" else self.models.icon(item.get("model", name))
+        out["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(item.get("model", name), icon or "")}}
         stack = c.get("max_stack_size", 64)
         out["minecraft:max_stack_size"] = stack
         if c.get("rarity", "common") != "common":
@@ -159,6 +161,14 @@ class Items:
         if any(USABLE.search(k) for k in item["class"]) and "minecraft:food" not in out:
             out["minecraft:interact_button"] = True
         return out
+
+    def tome(self) -> str:
+        path = "textures/kaw/item/enchanted_tome"
+        image = Image.new("RGBA", (16, 16))
+        image.putdata([TOME_COLORS[c] for row in TOME.strip("\n").split("\n") for c in row])
+        (self.ctx.rp / path).parent.mkdir(parents=True, exist_ok=True)
+        image.save(self.ctx.rp / (path + ".png"), optimize=True)
+        return path
 
     def food(self, out, c, chain) -> None:
         eaten = c.get("consumable")
@@ -346,6 +356,42 @@ def known_components() -> set:
     return found
 
 
+#: Ein verschlossenes Buch mit goldener Schließe (selbst gezeichnet)
+TOME = """
+................
+...#########....
+..#vvvvvvvvv#...
+..#vVVVVVVVv#...
+..#vVyyyyyVv#...
+..#vVyVwVyVvgg..
+..#vVywWwyVvgG#.
+..#vVywwwyVvgG#.
+..#vVybwwyVvgg#.
+..#vVyVbVyVv#p#.
+..#vVyyyyyVv#p#.
+..#vVVVVVVVv#p#.
+..#vvvvvvvvv#p#.
+...##########p#.
+....ppppppppp#..
+.....########..."""
+TOME_COLORS = {".": (0, 0, 0, 0), "#": (30, 16, 44, 255), "v": (74, 34, 108, 255), "V": (102, 52, 146, 255), "y": (214, 166, 64, 255), "g": (190, 140, 48, 255),
+               "G": (250, 214, 116, 255), "b": (84, 150, 226, 255), "w": (150, 220, 255, 255), "W": (240, 252, 255, 255), "p": (226, 214, 184, 255)}
+
+
+def extras(ctx) -> dict:
+    """Gegenstände, die in Java nur durch Angaben am Stapel entstehen: die sechs Tontafeln und das Buch mit einer Verzauberung der Mod.
+    Name -> (Beschreibung wie im Export, Gegenstand, hinter dem er im Kreativ-Inventar steht)"""
+    found = {}
+    tablet = ctx.items[f"{MOD}:clay_tablet"]
+    for n in range(1, 7):
+        lines = [k for k in (f"lore.{MOD}.clay_tablet.{n}.{i}" for i in range(1, 9)) if ctx.name(k)]
+        found[f"clay_tablet_{n}"] = ({**tablet, "name": f"item.{MOD}.clay_tablet.{n}", "model": "clay_tablet", "tooltip": [
+            {"translate": f"lore.{MOD}.clay_tablet.number", "with": [n, 6], "color": "gray"}, *({"translate": k, "color": "#D2BE96"} for k in lines)]}, "clay_tablet")
+    found["enchanted_tome"] = ({"class": ["kaw.magic.EnchantedTome"], "name": "", "names": ("Verzaubertes Buch", "Enchanted Book"), "tooltip": [], "components": {
+        "minecraft:max_stack_size": 1, "minecraft:rarity": "rare", "minecraft:enchantment_glint_override": True}}, "aetherit_staff")
+    return found
+
+
 def mine(ctx) -> list:
     """Die Gegenstände dieses Umwandlers (Kennung ohne Namensraum)."""
     return [full.split(":")[1] for full, item in ctx.items.items()
@@ -387,11 +433,12 @@ def fishes(ctx, items: Items, fish: Fish, places: dict) -> None:
     ctx.write("bp", "scripts/fishing/species.js", fish.script())
 
 
-def catalog(ctx, kinds: dict, fish: Fish, brews: list) -> dict:
+def catalog(ctx, kinds: dict, fish: Fish, brews: list, after: dict) -> dict:
     """Die Gruppen im Kreativ-Inventar (und im Rezeptbuch) nach den Reitern der Java-Mod. Gibt je Gegenstand seine Kategorie zurück."""
     groups = {row[2]: [] for row in GROUPS}
     placed = {}
     for tab, names in [*tabs.read(ctx).items(), ("potions", brews)]:
+        names = [n for name in names for n in (name, *after.get(name, []))]
         if tab == "fishing":
             names = [n for n in names if n in kinds] + [full.split(":")[1] for full in fish.groups]
         for name in names:
@@ -413,12 +460,16 @@ def catalog(ctx, kinds: dict, fish: Fish, brews: list) -> dict:
 
 
 def run(ctx) -> None:
-    items, fish = Items(ctx), Fish(ctx)
-    kinds = {name: kind(name, ctx.items[f"{MOD}:{name}"]) for name in mine(ctx)}
+    items, fish, more = Items(ctx), Fish(ctx), extras(ctx)
+    source = {name: ctx.items[f"{MOD}:{name}"] for name in mine(ctx)} | {name: item for name, (item, _) in more.items()}
+    kinds = {name: kind(name, item) for name, item in source.items()}
+    after = {}
+    for name, (_, place) in more.items():
+        after.setdefault(place, []).append(name)
     brews = [f"{shape}_{brew[0]}" for shape in potions.SHAPES for brew in potions.kinds()]
-    places = catalog(ctx, kinds, fish, brews)
-    for name in kinds:
-        write(ctx, name, items.components(name, ctx.items[f"{MOD}:{name}"]), places.get(name))
+    places = catalog(ctx, kinds, fish, brews, after)
+    for name, item in source.items():
+        write(ctx, name, items.components(name, item), places.get(name))
     fishes(ctx, items, fish, places)
 
     def brew(name, components, behavior, values):
@@ -429,6 +480,6 @@ def run(ctx) -> None:
     ctx.write("bp", "scripts/data/effects.js", potions.script(ctx))
     ctx.write("bp", "scripts/data/gear.js", "// Was Waffen und Rüstungen über ihr JSON hinaus können – erzeugt von tools/kaw/items.py, nicht von Hand ändern.\n"
               "export const GEAR = " + json.dumps(items.gear, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + ";\n")
-    ctx.report(f"{len(kinds)} Gegenstände, {len(fish.groups)} Fische für {len(fish.species)} Arten")
+    ctx.report(f"{len(source)} Gegenstände, {len(fish.groups)} Fische für {len(fish.species)} Arten")
     if items.missing:
         ctx.warn("Bausteine ohne Script: " + ", ".join(sorted(items.missing)))

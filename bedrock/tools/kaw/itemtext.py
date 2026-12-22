@@ -119,7 +119,7 @@ class Texts:
         short, long = f"item.kingdomsatwar:{name}", f"tip.kingdomsatwar:{name}"
         names, tips = {}, {}
         for i, code in enumerate(("de_DE", "en_US")):
-            names[code] = self._key(item["name"], code)
+            names[code] = item["names"][i] if "names" in item else self._key(item["name"], code)
             lines = self.lines(item, code) + [line[i] for line in extra]
             tips[code] = "\\n".join([names[code]] + [line if line.startswith("§") else "§7" + line for line in lines])
         self.ctx.text(short, names["de_DE"], names["en_US"])
