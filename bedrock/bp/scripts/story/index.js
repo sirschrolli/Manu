@@ -7,6 +7,7 @@ import { world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { every } from "../core/time.js";
 import { welcome } from "./chronicle.js";
+import "./board.js";
 import "./gate.js";
 import "./guide.js";
 import "./moments.js";

@@ -5,13 +5,14 @@ import { ask } from "../core/bus.js";
 import { command } from "../core/components.js";
 import { hubBody, menuEntry, openHub } from "../core/hub.js";
 import { form, list } from "../core/menu.js";
-import { actionbar, entityName, join, lines, para, t, tell } from "../core/text.js";
+import { actionbar, join, lines, para, t, tell } from "../core/text.js";
 import { guard, later, soon } from "../core/time.js";
 import { STORY } from "../data/story.js";
 import { bearing, ELEMENTS, partOf, PARTS, roundish } from "./chapters.js";
 import { aim, nearestNest, nestName, pointer, shardWaits, storyTarget, target } from "./guide.js";
 import * as icons from "./icons.js";
 import { chapterGoal, chapterLabel, chapterName } from "./narrator.js";
+import { creatureName } from "./names.js";
 import { locate, placeName } from "./places.js";
 import { AWAKE, current, defeated, DEFEATED, has, lair, own, reach, seal } from "./state.js";
 import { COLORS, TARGETS, update } from "./track.js";
@@ -123,9 +124,9 @@ export function openChronicle(player) {
     body,
     entries: [
       { text: t("kaw.story.read"), icon: ICON("chronicle"), run: p => openChapter(p, part) },
-      { text: t("kaw.story.guide"), info: found ? pointer(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.none"), icon: ICON("dragon_compass"), run: openGuide },
+      { text: t("kaw.story.guide"), info: found ? pointer(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.none"), icon: ICON("dragon_compass_icon"), run: openGuide },
       { text: t("kaw.story.chapters"), icon: ICON("fire_seal_shard"), run: openChapters },
-      { text: t("kaw.story.places"), icon: ICON("waystone_compass"), run: openPlaces },
+      { text: t("kaw.story.places"), icon: ICON("waystone_compass_16"), run: openPlaces },
       { text: t("kaw.story.bosses"), icon: ICON("shattered_crown"), run: openBosses },
       { text: t("kaw.story.settings"), icon: ICON("totem_ember"), run: openSettings },
     ],
@@ -204,10 +205,9 @@ export function openPlaces(player) {
     for (const { place, found } of list) body.push(join(`${icons.PIN} `, placeName(place), ...(found ? [" §7– ", said("where.exact", roundish(found.distance), direction(found)), "§r"] : [])));
   }
   if (!places.length) body.push("", join("§7", t("kaw.story.places.none"), "§r"));
-  return list(player, { title: t("kaw.story.places"), body: lines(...body), entries: [{ text: t("kaw.story.guide"), icon: ICON("dragon_compass"), run: openGuide }, { text: t("kaw.story.back"), run: openChronicle }] });
+  return list(player, { title: t("kaw.story.places"), body: lines(...body), entries: [{ text: t("kaw.story.guide"), icon: ICON("dragon_compass_icon"), run: openGuide }, { text: t("kaw.story.back"), run: openChronicle }] });
 }
 
-const creature = id => (id.startsWith("minecraft:") ? t(`entity.${id.slice(10)}.name`) : entityName(id));
 export function openBosses(player) {
   const groups = STORY.bosses ?? {};
   const won = id => seal.data.bosses[id] ?? 0;
@@ -220,7 +220,7 @@ export function openBosses(player) {
         run: p => list(p, {
           title: t(`kaw.story.bosses.${group}`),
           body: lines(...ids.flatMap(id => [
-            join(won(id) ? `${icons.SKULL} §6` : "§f", creature(id), won(id) > 1 ? ` §7×${won(id)}` : "", "§r"),
+            join(won(id) ? `${icons.SKULL} §6` : "§f", creatureName(id), won(id) > 1 ? ` §7×${won(id)}` : "", "§r"),
             join("   §7", t("kaw.story.bosses.where", t(`kaw.boss.${id.replace(/^.*:/, "")}.where`)), "§r")])),
           entries: [{ text: t("kaw.story.back"), run: openBosses }],
         }),

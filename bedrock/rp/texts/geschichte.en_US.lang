@@ -48,3 +48,15 @@ kaw.story.guide.blocks=about %s blocks
 kaw.story.guide.elsewhere=%s lies in another world
 kaw.story.world.shadow_world=The Shadow World
 kaw.story.world.mirror_realm=The Mirror World
+## Quests
+kaw.quest.book=Quests
+kaw.quest.talk=Talk
+kaw.quest.where=The guild heralds in the villages have new quests. That is also where you hand in what is done.
+kaw.quest.none=You have no quest right now. Visit a guild herald in a village.
+kaw.quest.none.here=No quests yet – pick one above.
+kaw.quest.ready=Done! Take it to a guild herald.
+kaw.quest.ready.here=Done! You can hand it in now.
+kaw.quest.gone=That does not work right now – stay with the herald and try again.
+kaw.quest.hours=%s hours
+kaw.quest.abandon.sure=Really give up? What you have done for it so far will be lost.
+kaw.quest.captain=%s %s

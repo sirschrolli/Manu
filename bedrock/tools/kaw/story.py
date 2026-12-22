@@ -14,6 +14,7 @@ import re
 from . import storyart, vanilla
 from .common import BEDROCK, MOD
 from .javatable import Call, Java, Lambda, Name
+from .pictures import Pictures
 
 PACKAGE = "src/main/java/io/github/sirschrolli/kingdomsatwar"
 VANILLA_ENTITIES = json.loads((BEDROCK / "tools/kaw/vanilla_ids.json").read_text(encoding="utf-8"))
@@ -185,6 +186,11 @@ def places(ctx) -> dict:
 TAGS = {"ItemTags.LOGS": "minecraft:logs", "ItemTags.WOOL": "minecraft:wool"}
 
 
+def kinds_in(criterion: dict) -> list:
+    """Alle Wesen, die eine Bedingung nennt."""
+    return re.findall(r'"minecraft:entity_type": "([\w:]+)"', json.dumps(criterion))
+
+
 def quests(ctx) -> dict:
     targets = {}
     for entry in java(ctx, "quest/QuestTarget.java").enum("QuestTarget"):
@@ -218,8 +224,18 @@ def quests(ctx) -> dict:
     source = java(ctx, "quest/Quests.java").text
     numbers = {name: [float(x.rstrip("f")) if "." in x else int(x) for x in re.findall(r"[\d.]+f?", re.search(rf"{name} = \{{([^}}]*)\}}", source)[1])]
                for name in ("COINS", "EXPERIENCE", "REPUTATION", "BONUS_CHANCE")}
-    return {"targets": {v[0]: v[1:] for v in targets.values()}, "templates": templates, "chains": chains, "coins": numbers["COINS"], "xp": numbers["EXPERIENCE"],
+    # die Mini-Bosse nennt der Fortschritt, der sie alle verlangt
+    keepers = [entity_id(name) for criterion in ctx.data("advancement/bosses")["miniboss_all"]["criteria"].values() for name in kinds_in(criterion)]
+    return {"minibosses": keepers, "targets": {v[0]: v[1:] for v in targets.values()}, "templates": templates, "chains": chains, "coins": numbers["COINS"], "xp": numbers["EXPERIENCE"],
             "reputation": numbers["REPUTATION"], "bonus": numbers["BONUS_CHANCE"]}
+
+
+def quest_icons(ctx, quests: dict) -> dict:
+    """Ware oder Beute -> Bild für die Auftragstafel."""
+    pictures = Pictures(ctx)
+    found = {item: item for item in (t[2] for t in quests["templates"]) if item}
+    found |= {name: icon for name, (_, icon) in quests["targets"].items()} | {"minecraft:logs": "minecraft:oak_log", "minecraft:wool": "minecraft:white_wool"}
+    return {name: "textures/" + pictures.path(icon) for name, icon in found.items()}
 
 
 def jewels(ctx) -> list:
@@ -287,7 +303,8 @@ VANILLA_TEXTS: dict = {}
 def run(ctx) -> None:
     storyart.run(ctx)
     groups, lines = bosses(ctx)
-    story = {"chapters": chapters(ctx), "lines": narration(ctx), "bosses": groups, "bossLines": lines, "places": places(ctx), "quests": quests(ctx), "jewels": jewels(ctx),
+    given = quests(ctx)
+    story = {"chapters": chapters(ctx), "lines": narration(ctx), "bosses": groups, "bossLines": lines, "places": places(ctx), "quests": given, "questIcons": quest_icons(ctx, given), "jewels": jewels(ctx),
              "relics": relics(ctx), "intro": intro(ctx)}
     ctx.write("bp", "scripts/data/story.js", "// Umgewandelt aus der Java-Mod (tools/kaw/story.py) – nicht von Hand ändern.\nexport const STORY = "
               + json.dumps(story, ensure_ascii=False, separators=(",", ":")) + ";\n")

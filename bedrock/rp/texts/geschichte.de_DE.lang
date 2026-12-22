@@ -48,3 +48,15 @@ kaw.story.guide.blocks=etwa %s Blöcke
 kaw.story.guide.elsewhere=%s liegt in einer anderen Welt
 kaw.story.world.shadow_world=Die Schattenwelt
 kaw.story.world.mirror_realm=Die Spiegelwelt
+## Aufträge
+kaw.quest.book=Aufträge
+kaw.quest.talk=Ansprechen
+kaw.quest.where=Neue Aufträge gibt es bei den Gildenherolden in den Dörfern. Dort gibst du auch ab, was fertig ist.
+kaw.quest.none=Du hast gerade keinen Auftrag. Besuch einen Gildenherold in einem Dorf.
+kaw.quest.none.here=Noch keine Aufträge – such dir oben einen aus.
+kaw.quest.ready=Fertig! Bring ihn zu einem Gildenherold.
+kaw.quest.ready.here=Fertig! Du kannst ihn jetzt abgeben.
+kaw.quest.gone=Das geht gerade nicht – bleib beim Herold stehen und versuch es noch einmal.
+kaw.quest.hours=%s Stunden
+kaw.quest.abandon.sure=Wirklich aufgeben? Was du dafür schon getan hast, ist dann verloren.
+kaw.quest.captain=%s %s

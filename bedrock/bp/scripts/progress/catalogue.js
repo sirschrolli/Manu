@@ -1,8 +1,8 @@
 // Das Verzeichnis der Fortschritte: liest die kompakten Zeilen aus data/progress.js (Aufbau: tools/kaw/progress.py) – erst, wenn zum ersten
 // Mal jemand danach fragt – und ordnet sie so, dass jedes Ereignis sofort weiß, wen es angeht.
-import { BlockTypes, ItemTypes } from "@minecraft/server";
 import { PROGRESS } from "../data/progress.js";
-import { entityName, itemName, t } from "../core/text.js";
+import { t } from "../core/text.js";
+import { creatureName, thingName } from "../story/names.js";
 
 const full = id => (id.startsWith("~") ? `minecraft:${id.slice(1)}` : `kingdomsatwar:${id}`);
 
@@ -76,14 +76,6 @@ export const waiting = (kind, value) => catalogue().on.get(`${kind} ${value}`) ?
 export const tabOf = id => catalogue().tabs.find(tab => tab.id === id);
 
 // ------------------------------------------------------------------------------------------------------------------ Texte
-/** Gegenstände von Minecraft übersetzt das Spiel selbst, wir kennen nur ihren Schlüssel. */
-export function thingName(id) {
-  if (!id.startsWith("minecraft:")) return itemName(id);
-  const key = ItemTypes.get(id)?.localizationKey ?? BlockTypes.get(id)?.localizationKey;
-  return key ? t(key) : id.slice(10);
-}
-export const creatureName = id => (id.startsWith("minecraft:") ? t(`entity.${id.slice(10)}.name`) : entityName(id));
-
 const argument = text => {
   const value = text.slice(2);
   switch (text[1] === ":" ? text[0] : "") {

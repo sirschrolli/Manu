@@ -18,3 +18,9 @@ kaw.story.world.fae_realm = dimension.kingdomsatwar.fae_realm
 kaw.story.world.the_void = dimension.kingdomsatwar.the_void
 kaw.story.world.the_abyss = dimension.kingdomsatwar.the_abyss
 kaw.story.world.urmeer = dimension.kingdomsatwar.urmeer
+# Aufträge
+quest.kingdomsatwar.*
+gui.kingdomsatwar.quests.*
+gui.kingdomsatwar.chains.*
+bounty.kingdomsatwar.epithet.*
+message.kingdomsatwar.herald.vampire

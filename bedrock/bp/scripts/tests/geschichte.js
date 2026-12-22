@@ -12,6 +12,8 @@ import { skipQuiet, update } from "../story/track.js";
 import { answers, probe } from "./lib/probe.js";
 
 const BOOK = "kingdomsatwar:chronicle";
+/** Ein Boss, den es nicht mehr gibt (nur seine Kennung zählt). */
+const fake = id => ({ id: "probe", typeId: id, isValid: false });
 const holds = (player, id) => {
   const { container } = player.getComponent("minecraft:inventory");
   for (let i = 0; i < container.size; i++) if (container.getItem(i)?.typeId === id) return i;
@@ -64,9 +66,9 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
 
   // --- Kapitel III bis VIII: sechs Drachen, sechs Splitter
   for (const [i, element] of RING.entries()) {
-    emit("boss_started", { id: `kingdomsatwar:${element}_dragon_boss`, players: [me] });
+    emit("boss_started", { boss: fake(`kingdomsatwar:${element}_dragon_boss`), id: `kingdomsatwar:${element}_dragon_boss`, players: [me] });
     equal(lair(element).phase, 1, `${element} ist wach`);
-    emit("boss_defeated", { id: `kingdomsatwar:${element}_dragon_boss`, players: [me] });
+    emit("boss_defeated", { boss: fake(`kingdomsatwar:${element}_dragon_boss`), id: `kingdomsatwar:${element}_dragon_boss`, players: [me] });
     equal(defeated(), i + 1, `${element} ist frei`);
     equal(now(), `dragon_${Math.min(6, i + 2)}`, `Kapitel nach Drache ${i + 1}`);
     if (i === 0) {
@@ -107,7 +109,7 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   reach(me, "entered_shadow");
   await step();
   equal(now(), "nyxar", "Kapitel X");
-  emit("boss_defeated", { id: "kingdomsatwar:shadow_dragon_boss", players: [me] });
+  emit("boss_defeated", { boss: fake("kingdomsatwar:shadow_dragon_boss"), id: "kingdomsatwar:shadow_dragon_boss", players: [me] });
   equal(now(), "crown", "Kapitel XI");
   await step();
   ok(!mayEnter(me, "kingdomsatwar:the_void"), "erst die Krone");
@@ -116,16 +118,16 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(now(), "void", "Kapitel XII");
   ok(mayEnter(me, "the_void") && mayFight(me, "shattered_king") && !mayFight(me, "world_eater", { quiet: true }), "die Leere ist offen");
   reach(me, "entered_void");
-  emit("boss_defeated", { id: "kingdomsatwar:shattered_king", players: [me] });
+  emit("boss_defeated", { boss: fake("kingdomsatwar:shattered_king"), id: "kingdomsatwar:shattered_king", players: [me] });
   await step();
   equal(now(), "abyss", "Kapitel XIII");
   ok(mayFight(me, "world_eater") && !mayFight(me, "schrolli", { quiet: true }), "der Weltenfresser lässt sich wecken");
   reach(me, "entered_abyss");
-  emit("boss_defeated", { id: "kingdomsatwar:world_eater", players: [me] });
+  emit("boss_defeated", { boss: fake("kingdomsatwar:world_eater"), id: "kingdomsatwar:world_eater", players: [me] });
   await step();
   equal(now(), "creator", "Kapitel XIV");
   ok(mayFight(me, "schrolli"), "der Altar hört");
-  emit("boss_defeated", { id: "kingdomsatwar:schrolli", players: [me] });
+  emit("boss_defeated", { boss: fake("kingdomsatwar:schrolli"), id: "kingdomsatwar:schrolli", players: [me] });
   await step();
   equal(now(), "end", "Epilog");
   equal(chapters, ["kingdom", "dragon_1", "dragon_2", "dragon_3", "dragon_4", "dragon_5", "dragon_6", "seal", "nyxar", "crown", "void", "abyss", "creator", "end"], "jedes Kapitel genau einmal");

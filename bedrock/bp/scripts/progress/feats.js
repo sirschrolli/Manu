@@ -1,7 +1,8 @@
 // Kunststücke (wie `Feats` in Java): nicht dass, sondern wie jemand ein Ungeheuer besiegt – und die Enden der Welt.
 import { EntityDamageCause, EquipmentSlot, MoonPhase, system, world } from "@minecraft/server";
-import { ask, on } from "../core/bus.js";
+import { on } from "../core/bus.js";
 import { afterDamage } from "../core/damage.js";
+import { owner } from "../core/owner.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
 import { STORY } from "../data/story.js";
@@ -23,12 +24,6 @@ const under = entity => {
   }
 };
 const armor = player => [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet].filter(slot => player.getComponent("minecraft:equippable").getEquipment(slot));
-
-/** Wem ein zahmes Tier oder ein Soldat gehört. */
-function ownerOf(entity) {
-  const id = ask("owner", { entity }) ?? entity.getComponent("minecraft:tameable")?.tamedToPlayerId;
-  return id && world.getAllPlayers().find(player => player.id === id);
-}
 
 const kills = new Map();       // Spieler -> Ticks der letzten zehn Siege
 const struck = new Map();      // Wesen -> { player, at }: wer es zuletzt getroffen hat (fünf Sekunden lang)
@@ -68,8 +63,8 @@ world.afterEvents.entityDie.subscribe(guard("Kunststücke", ({ deadEntity: victi
   const killer = source.damagingEntity;
   if (isPlayer(killer)) strike(killer, victim, source);
   else if (killer?.isValid) {
-    const owner = ownerOf(killer);
-    if (owner) give(owner, family(killer, "kaw_soldier") ? "hunt/soldier" : "hunt/companion");
+    const lord = owner(killer);
+    if (lord) give(lord, family(killer, "kaw_soldier") ? "hunt/soldier" : "hunt/companion");
   } else if (source.cause === EntityDamageCause.fall) {
     const last = struck.get(victim.id);
     if (last?.player.isValid && system.currentTick - last.at <= 100) give(last.player, "hunt/fall");

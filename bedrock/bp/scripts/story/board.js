@@ -1,0 +1,169 @@
+// Die Auftragstafel beim Gildenherold und das Auftragsbuch im Hauptmenü: dieselben Seiten, nur annehmen und abgeben kann man allein beim
+// Herold. Der Herold steht in den Dörfern; antippen genügt.
+import { system, world } from "@minecraft/server";
+import { ask, on } from "../core/bus.js";
+import { price } from "../core/coins.js";
+import { nearestPlayer } from "../core/combat.js";
+import { menuEntry } from "../core/hub.js";
+import { kind } from "../core/kinds.js";
+import { confirm, list } from "../core/menu.js";
+import { book } from "../core/store.js";
+import { join, lines, t, tell } from "../core/text.js";
+import { guard, later } from "../core/time.js";
+import { dist, flat } from "../core/vec.js";
+import { STORY } from "../data/story.js";
+import * as chains from "./chains.js";
+import * as icons from "./icons.js";
+import { ground } from "./ambush.js";
+import { thingName } from "./names.js";
+import { accept, abandon, log, MAX_ACTIVE, progressOf, questName, ready, refresh, template, turnIn, untilTomorrow } from "./quests.js";
+
+const HERALD = "kingdomsatwar:guild_herald";
+const REACH = 8;
+const ITEM = name => `textures/kaw/item/${name}`;
+/** Das Bild eines Auftrags: die Ware oder die Beute. */
+const ICONS = STORY.questIcons ?? {};
+const icon = quest => ICONS[template(quest)?.item ?? template(quest)?.target ?? template(quest)?.tag] ?? ITEM("wanted_poster");
+
+/** „Bringe 12 × Eisenbarren“ oder „Erlege 20 Untote“. */
+export function questGoal(quest) {
+  const { item, tag, target } = template(quest);
+  if (target) return t("gui.kingdomsatwar.quests.hunt", quest.amount, t(`quest.kingdomsatwar.target.${target}`));
+  return t("gui.kingdomsatwar.quests.collect", quest.amount, tag ? t(`quest.kingdomsatwar.group.${tag === "minecraft:logs" ? "timber" : "wool"}`) : thingName(item));
+}
+const rewardLine = ({ coins, xp, reputation, bonus }) => join(coins ? price(coins) : "", xp ? join(coins ? " · " : "", t("gui.kingdomsatwar.quests.reward_xp", xp)) : "",
+  reputation ? join(" · ", t("gui.kingdomsatwar.quests.reward_reputation", reputation)) : "", bonus ? join("\n§d", t("gui.kingdomsatwar.quests.reward_bonus", t(`item.${bonus}`)), "§r") : "");
+const near = (player, herald) => herald?.isValid && herald.dimension.id === player.dimension.id && dist(player.location, herald.location) <= REACH;
+const back = herald => ({ text: t("kaw.story.back"), run: player => openBoard(player, herald) });
+const hours = ticks => Math.max(1, Math.round(ticks / 1000));
+
+/** Die Tafel (mit Herold) oder das Auftragsbuch (ohne). */
+export function openBoard(player, herald) {
+  const mine = herald ? refresh(player) : log(player);
+  const chain = chains.chainOf(player), step = chains.stepOf(player);
+  const entries = [];
+  if (herald) {
+    entries.push({ header: t("gui.kingdomsatwar.quests.offers") });
+    for (const quest of mine.offers) entries.push({ text: questName(quest), info: questGoal(quest), icon: icon(quest), run: p => openOffer(p, herald, quest) });
+    if (!mine.offers.length) entries.push({ text: join("§7", t("gui.kingdomsatwar.quests.no_offers")) });
+  }
+  entries.push({ header: t("gui.kingdomsatwar.quests.active", mine.active.length, MAX_ACTIVE) });
+  for (const quest of mine.active) {
+    const now = progressOf(player, quest);
+    entries.push({ text: join(ready(player, quest) ? `${icons.CHECK} ` : "", questName(quest)), info: join(questGoal(quest), `  ${now}/${quest.amount}`), icon: icon(quest), run: p => openQuest(p, herald, quest) });
+  }
+  if (!mine.active.length) entries.push({ text: join("§7", t(herald ? "kaw.quest.none.here" : "kaw.quest.none")) });
+  entries.push({ header: t("gui.kingdomsatwar.chains.title") });
+  for (const entry of chains.CHAINS) {
+    const state = chains.stateOf(player, entry);
+    const info = state === "active" ? t("gui.kingdomsatwar.chains.chapter_of", chains.log(player).chapter + 1, entry.steps.length) : state === "locked" ? t("gui.kingdomsatwar.chains.locked", [0, 0, 30, 80][entry.tier])
+      : state === "done" ? t("gui.kingdomsatwar.chains.done") : t("gui.kingdomsatwar.chains.chapters", entry.steps.length);
+    entries.push({ text: join(state === "locked" ? `${icons.LOCK} ` : state === "done" ? `${icons.CHECK} ` : state === "active" ? `${icons.HERE} ` : "", chains.chainName(entry)), info, run: p => openChain(p, herald, entry) });
+  }
+  const body = [];
+  if (herald) body.push(join("§7", t("gui.kingdomsatwar.quests.fresh", t("kaw.quest.hours", hours(untilTomorrow()))), "§r"));
+  else body.push(join("§7", t("kaw.quest.where"), "§r"));
+  if (chain) body.push("", join("§6", chains.stepName(chain, step), "§r"), chains.goalOf(player, chain, step));
+  return list(player, { title: herald ? t("gui.kingdomsatwar.quests.title") : t("kaw.quest.book"), body: lines(...body), entries });
+}
+
+function openOffer(player, herald, quest) {
+  const full = log(player).active.length >= MAX_ACTIVE;
+  return list(player, {
+    title: questName(quest),
+    body: lines(questGoal(quest), "", join("§7", t("gui.kingdomsatwar.quests.tier", template(quest).tier), "§r"), join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), ...(full ? ["", join("§c", t("gui.kingdomsatwar.quests.full"), "§r")] : [])),
+    entries: [
+      !full && { text: t("gui.kingdomsatwar.quests.accept"), icon: ITEM("silver_coin"), run: p => {
+        if (!near(p, herald) || !accept(p, quest)) return tell(p, "§7", t("kaw.quest.gone"));
+        return openBoard(p, herald);
+      } },
+      back(herald),
+    ],
+  });
+}
+
+function openQuest(player, herald, quest) {
+  const can = ready(player, quest);
+  return list(player, {
+    title: questName(quest),
+    body: lines(questGoal(quest), join("§e", t("gui.kingdomsatwar.quests.count", progressOf(player, quest), quest.amount), "§r"), "", join("§6", t("gui.kingdomsatwar.quests.reward"), "§r"), rewardLine(quest), "",
+      join("§7", t(can ? (herald ? "kaw.quest.ready.here" : "kaw.quest.ready") : "gui.kingdomsatwar.quests.not_ready"), "§r")),
+    entries: [
+      can && herald && { text: t("gui.kingdomsatwar.quests.turn_in"), icon: ITEM("gold_coin"), run: p => {
+        if (!near(p, herald) || !turnIn(p, quest)) return tell(p, "§7", t("kaw.quest.gone"));
+        return openBoard(p, herald);
+      } },
+      { text: t("gui.kingdomsatwar.quests.abandon"), run: async p => {
+        if (await confirm(p, { title: questName(quest), body: t("kaw.quest.abandon.sure"), yes: t("gui.kingdomsatwar.quests.abandon"), no: t("kaw.story.back") })) abandon(p, quest);
+        return openBoard(p, herald);
+      } },
+      back(herald),
+    ],
+  });
+}
+
+function openChain(player, herald, chain) {
+  const state = chains.stateOf(player, chain), mine = chains.log(player);
+  const step = state === "active" ? chain.steps[mine.chapter] : undefined;
+  const chapters = chain.steps.map((entry, i) => {
+    const past = state === "done" || (step && i < mine.chapter);
+    const text = past || entry === step ? chains.stepName(chain, entry) : t("gui.kingdomsatwar.chains.future");
+    return join(past ? `${icons.CHECK} §a` : entry === step ? `${icons.HERE} §e` : `${icons.OPEN} §7`, `${i + 1}. `, text, "§r");
+  });
+  const body = [t(`quest.kingdomsatwar.chain.${chain.id}.intro`), "", ...chapters];
+  if (step) {
+    const where = chains.whereOf(player);
+    body.push("", chains.stepText(player, chain, step), "", join("§e", chains.goalOf(player, chain, step), step.amount > 1 ? ` (${chains.progressOf(player, step)}/${step.amount})` : "", "§r"));
+    if (mine.target) body.push(join("§d", where ? t("gui.kingdomsatwar.chains.where", where) : t("chronicle.kingdomsatwar.where.unknown"), "§r"));
+    else if (step.kind === "slay") body.push(join("§d", t("gui.kingdomsatwar.chains.where_unknown"), "§r"));
+    if (!chains.atHerald(step)) body.push(join("§7", t("gui.kingdomsatwar.chains.outside"), "§r"));
+  }
+  if (state === "locked") body.push("", join("§c", t("gui.kingdomsatwar.chains.locked", [0, 0, 30, 80][chain.tier]), "§r"));
+  if (state === "busy") body.push("", join("§c", t("gui.kingdomsatwar.chains.busy"), "§r"));
+  if (state !== "done") body.push("", join("§6", t("gui.kingdomsatwar.chains.reward"), "§r"), rewardLine(chain), ...(chain.bonus ? [join("§d", t("gui.kingdomsatwar.chains.reward_bonus"), "§r")] : []));
+  const enough = step && (step.kind !== "bring" || chains.progressOf(player, step) >= step.amount);
+  return list(player, {
+    title: chains.chainName(chain),
+    body: lines(...body),
+    entries: [
+      state === "open" && herald && { text: t("gui.kingdomsatwar.chains.start"), icon: ITEM("wanted_poster"), run: p => near(p, herald) && void chains.start(p, chain) },
+      step && chains.atHerald(step) && herald && enough && { text: t("gui.kingdomsatwar.chains.turn_in"), icon: ITEM("gold_coin"), run: p => near(p, herald) && void chains.turnIn(p) },
+      state === "active" && { text: t("gui.kingdomsatwar.chains.abandon"), run: async p => {
+        if (await confirm(p, { title: chains.chainName(chain), body: t("kaw.quest.abandon.sure"), yes: t("gui.kingdomsatwar.chains.abandon"), no: t("kaw.story.back") })) chains.abandon(p);
+        return openBoard(p, herald);
+      } },
+      back(herald),
+    ],
+  });
+}
+
+function speak(herald, player) {
+  if (!player || system.currentTick - (spoken.get(player.id) ?? -20) < 10) return undefined;      // gedrückt halten zählt einmal
+  spoken.set(player.id, system.currentTick);
+  if (ask("vampire", { player })) return tell(player, "§7", t("message.kingdomsatwar.herald.vampire", herald.nameTag || t(`entity.${HERALD}.name`)));
+  return openBoard(player, herald);
+}
+const spoken = new Map();
+kind(HERALD, { interact: speak });
+// Der Knopf „Ansprechen“ auf dem Handy löst dieses Ereignis aus (bp/entities/geschichte.patch.json) – simulierte Spieler kommen nur so an
+world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("Gildenherold", ({ entity, eventId }) => {
+  if (eventId === "kaw:talk" && entity.isValid && entity.typeId === HERALD) speak(entity, nearestPlayer(entity.dimension, entity.location, REACH));
+}));
+menuEntry({ order: 5, text: t("kaw.quest.book"), icon: ITEM("wanted_poster"), run: player => openBoard(player) });
+
+// In jedem Dorf steht ein Herold. Bringen ihn die Bewohner des Dorfs nicht selbst mit, kommt er, sobald jemand das Dorf betritt
+const seen = book("kaw:heralds", () => ({ villages: [] }));
+on("place_entered", ({ player, id, center }) => {
+  if (!/village_(clay|nordic|stilt|timber)$/.test(id) || !center) return;
+  const key = `${Math.round(center.x / 32)},${Math.round(center.z / 32)}`;
+  if (seen.data.villages.includes(key)) return;
+  later(100, () => {
+    if (!player.isValid || seen.data.villages.includes(key) || flat(player.location, center) > 96) return;
+    const { dimension } = player;
+    if (dimension.getEntities({ type: HERALD, location: center, maxDistance: 96 }).length) return;
+    const place = ground(dimension, center.x + 3, center.z + 3) ?? player.location;
+    dimension.spawnEntity(HERALD, { x: place.x + 0.5, y: place.y, z: place.z + 0.5 });
+    seen.data.villages.push(key);
+    seen.touch();
+  }, "Gildenherold");
+});

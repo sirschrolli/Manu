@@ -1,0 +1,213 @@
+// Questreihen (wie `QuestChains` in Java): lange Aufträge in Kapiteln – die verschwundene Karawane, die Unruhe der Toten, der Ruf der Meister.
+// Jeder verfolgt eine Reihe zugleich. Ein Kapitel erfüllt sich draußen (eine Spur, eine Bande, eine Jagd, ein Gegner) oder am Herold.
+import { ItemStack, world } from "@minecraft/server";
+import { emit, on } from "../core/bus.js";
+import { price } from "../core/coins.js";
+import { playerBook } from "../core/store.js";
+import { actionbar, t, tell } from "../core/text.js";
+import { every, guard } from "../core/time.js";
+import { dist, flat, pick, randInt } from "../core/vec.js";
+import { STORY } from "../data/story.js";
+import { buildCamp, buildWagon } from "./ambush.js";
+import { bearing, roundish } from "./chapters.js";
+import { creatureName, thingName } from "./names.js";
+import { locate } from "./places.js";
+import { have, hand_over, heroLevel, hunters, LEVELS, matches, reward } from "./quests.js";
+
+export const CHAINS = STORY.quests?.chains ?? [];
+const OVERWORLD = "minecraft:overworld";
+const TRAIL = [300, 500], GANG = [150, 300];
+const FOUND = 10, APPROACH = 80, SLAY_REACH = 48;
+const FIRST = ["Ulf", "Jorg", "Hagen", "Bertram", "Konrad", "Lutz", "Wido", "Arno", "Gero", "Kunz", "Heinz", "Ebbo", "Rutger", "Volker", "Gunther", "Ortwin", "Diether", "Wolfram", "Siegbert", "Hartmut"];
+const EPITHETS = 14;
+
+// target: { x, z, y?, built } im Kapitel „Spur“ und „Bande“, das Bauwerk des Gegners bei „Gegner“; gang: { first, epithet, captain (Wesen) }
+const book = playerBook("kaw:chains", () => ({ v: 1, active: "", chapter: 0, progress: 0, target: null, gang: null, done: [] }));
+export const log = player => book.of(player);
+const save = player => book.touch(player);
+
+export const chainOf = player => CHAINS.find(chain => chain.id === log(player).active);
+export const stepOf = player => chainOf(player)?.steps[log(player).chapter];
+export const atHerald = step => step.kind === "bring" || step.kind === "report";
+
+/** locked, open, active, busy (er verfolgt eine andere) oder done. */
+export function stateOf(player, chain) {
+  const mine = log(player);
+  if (mine.done.includes(chain.id)) return "done";
+  if (mine.active === chain.id) return "active";
+  if (heroLevel(player) < LEVELS[chain.tier]) return "locked";
+  return mine.active ? "busy" : "open";
+}
+
+const key = (chain, step, part) => `quest.kingdomsatwar.chain.${chain.id}${step ? `.${step.id}` : ""}.${part}`;
+export const chainName = chain => t(key(chain, undefined, "title"));
+export const stepName = (chain, step) => t(key(chain, step, "title"));
+export const stepText = (player, chain, step) => t(key(chain, step, "text"), foe(player, step));
+
+/** Der Gegner des Kapitels: der Hauptmann der Bande oder die Art des Gegners. */
+export function foe(player, step) {
+  const { gang } = log(player);
+  if (step.kind === "gang" && gang) return t("kaw.quest.captain", gang.first, t(`bounty.kingdomsatwar.epithet.${gang.epithet}`));
+  return step.foe ? creatureName(step.foe) : "";
+}
+/** Was ein Kapitel verlangt, in einer Zeile. */
+export function goalOf(player, chain, step) {
+  switch (step.kind) {
+    case "gang": return t("quest.kingdomsatwar.chain.goal.gang", foe(player, step));
+    case "bring": return t("quest.kingdomsatwar.chain.goal.bring", step.amount, thingName(step.item));
+    case "hunt": return t("quest.kingdomsatwar.chain.goal.hunt", step.amount, t(`quest.kingdomsatwar.target.${step.target}`));
+    case "report": return t("quest.kingdomsatwar.chain.goal.report");
+    default: return t(key(chain, step, "goal"));
+  }
+}
+/** „etwa 340 Blöcke im Norden“ – oder nichts, wenn niemand weiß, wo. */
+export function whereOf(player) {
+  const { target } = log(player);
+  if (!target || player.dimension.id !== OVERWORLD) return undefined;
+  const found = bearing(player.location, target, 16);
+  return found.here ? t("chronicle.kingdomsatwar.where.here") : t("chronicle.kingdomsatwar.where.exact", roundish(found.distance), t(`direction.kingdomsatwar.${found.direction}`));
+}
+export const progressOf = (player, step) => (step.kind === "bring" ? Math.min(step.amount, have(player, step)) : log(player).progress);
+
+// ------------------------------------------------------------------------------------------------------------------ Am Herold
+export function start(player, chain) {
+  if (stateOf(player, chain) !== "open") return false;
+  Object.assign(log(player), { active: chain.id, chapter: 0, progress: 0, target: null, gang: null });
+  player.playSound("item.book.page_turn", { pitch: 0.9 });
+  begin(player, chain, player.location);
+  return true;
+}
+
+export function turnIn(player) {
+  const chain = chainOf(player), step = stepOf(player);
+  if (!step || !atHerald(step)) return false;
+  if (step.kind === "bring") {
+    if (have(player, step) < step.amount) return false;
+    hand_over(player, step, step.amount);
+  }
+  complete(player, chain, step);
+  return true;
+}
+
+/** Die Reihe aufgeben: ohne Strafe, man kann sie neu beginnen. */
+export function abandon(player) {
+  if (!chainOf(player)) return false;
+  Object.assign(log(player), { active: "", chapter: 0, progress: 0, target: null, gang: null });
+  save(player);
+  return true;
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Die Kapitel
+const around = (from, [min, max]) => {
+  const angle = Math.random() * Math.PI * 2, far = randInt(min, max);
+  return { x: Math.floor(from.x + Math.cos(angle) * far), z: Math.floor(from.z + Math.sin(angle) * far), built: false };
+};
+
+/** Ein Kapitel beginnt: das Ziel bestimmen – von `from` aus, dem Herold oder dem Ziel des vorigen Kapitels – und erzählen. */
+function begin(player, chain, from) {
+  const mine = log(player), step = chain.steps[mine.chapter];
+  if (step.kind === "site") mine.target = around(from, TRAIL);
+  else if (step.kind === "gang") {
+    mine.target = around(from, GANG);
+    mine.gang = { first: pick(FIRST), epithet: randInt(0, EPITHETS - 1) };
+  } else if (step.kind === "slay") {
+    const lair = locate(step.lair, from, OVERWORLD);
+    mine.target = lair ? { x: Math.floor(lair.x), z: Math.floor(lair.z) } : null;
+  }
+  save(player);
+  narrate(player, chain, step);
+}
+
+/** Erzählt ein Kapitel im Chat: Reihe und Kapitel, die Geschichte, das Ziel (und wohin). */
+export function narrate(player, chain, step) {
+  tell(player, "§6§l", t("quest.kingdomsatwar.chain.chapter_header", chainName(chain), log(player).chapter + 1, stepName(chain, step)));
+  tell(player, "§7", stepText(player, chain, step));
+  const where = whereOf(player);
+  tell(player, "§e", t("quest.kingdomsatwar.chain.goal_line", goalOf(player, chain, step)), ...(where ? [" ", t("quest.kingdomsatwar.chain.where", where)] : []));
+}
+
+/** Das Kapitel ist erfüllt: sein Lohn, dann das nächste – oder, war es das letzte, der Lohn der Reihe. */
+function complete(player, chain, step) {
+  const mine = log(player);
+  reward(player, step);
+  tell(player, "§a", t("quest.kingdomsatwar.chain.chapter_done", stepName(chain, step)));
+  tell(player, "§7§o", t(key(chain, step, "done")));
+  if (mine.chapter >= chain.steps.length - 1) return finish(player, chain);
+  player.playSound("note.bell", { volume: 0.8, pitch: 1.2 });
+  const from = mine.target ?? player.location;
+  Object.assign(mine, { chapter: mine.chapter + 1, progress: 0, target: null, gang: null });
+  return begin(player, chain, from);
+}
+
+function finish(player, chain) {
+  const mine = log(player);
+  const bonus = chain.bonus && STORY.jewels?.length ? pick(STORY.jewels) : undefined;
+  reward(player, { ...chain, bonus });
+  Object.assign(mine, { active: "", chapter: 0, progress: 0, target: null, gang: null, done: [...mine.done, chain.id] });
+  save(player);
+  player.playSound("random.levelup", { volume: 0.8, pitch: 0.8 });
+  tell(player, "§6§l", t("quest.kingdomsatwar.chain.finished", chainName(chain), price(chain.coins), chain.xp, chain.reputation));
+  if (bonus) tell(player, "§d", t("quest.kingdomsatwar.chain.bonus", t(`item.${bonus}`)));
+  emit("feat", { player, id: "kingdoms/quest_chain" });
+  if (CHAINS.every(other => mine.done.includes(other.id))) emit("feat", { player, id: "kingdoms/quest_chains" });
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Draußen
+/** Kommt er näher, entsteht der Ort; steht er davor, ist die Spur gefunden. */
+export function check(player) {
+  const chain = chainOf(player), step = stepOf(player), mine = log(player);
+  if (!step || !mine.target || player.dimension.id !== OVERWORLD || (step.kind !== "site" && step.kind !== "gang")) return;
+  const { target } = mine;
+  const far = flat(player.location, target);
+  if (!target.built) {
+    if (far > APPROACH) return;
+    const made = step.kind === "site" ? buildWagon(player.dimension, target.x, target.z) : buildCamp(player.dimension, target.x, target.z, `§c${mine.gang?.first ?? "?"}`);
+    const center = made?.center ?? made;
+    if (!center) return;          // noch nicht ganz geladen
+    mine.target = { x: center.x, y: center.y, z: center.z, built: true };
+    if (made.captain) {
+      mine.gang.captain = made.captain.id;
+      made.captain.setDynamicProperty("kaw:gang_of", player.id);
+    }
+    save(player);
+  } else if (step.kind === "site" && far <= FOUND) complete(player, chain, step);
+}
+
+/** Der Hauptmann fällt – durch wen auch immer: Bei ihm liegt das Diebesgut, und das Kapitel ist geschafft. */
+function captainFell(captain) {
+  const id = captain.getDynamicProperty("kaw:gang_of");
+  const player = world.getAllPlayers().find(other => other.id === id);
+  const step = player && stepOf(player);
+  if (step?.kind !== "gang" || log(player).gang?.captain !== captain.id) return;
+  const chain = chainOf(player);
+  const next = chain.steps[log(player).chapter + 1];
+  if (next?.kind === "bring") captain.dimension.spawnItem(new ItemStack(next.item, next.amount), captain.location);
+  complete(player, chain, step);
+}
+
+function huntFor(player, victim) {
+  const chain = chainOf(player), step = stepOf(player), mine = log(player);
+  if (step?.kind !== "hunt" || !matches(step.target, victim)) return;
+  mine.progress++;
+  save(player);
+  if (mine.progress >= step.amount) complete(player, chain, step);
+  else actionbar(player, "§e", t("quest.kingdomsatwar.progress", stepName(chain, step), mine.progress, step.amount));
+}
+
+on("enemy_killed", ({ player, entity }) => hunters(player, entity).forEach(hunter => huntFor(hunter, entity)));
+world.afterEvents.entityDie.subscribe(guard("Questreihen", ({ deadEntity: victim }) => {
+  if (!victim.isValid || victim.typeId === "minecraft:player") return;
+  if (victim.typeId === "kingdomsatwar:bandit_captain") captainFell(victim);
+  if (!CHAINS.some(chain => chain.steps.some(step => step.foe === victim.typeId))) return;
+  for (const player of victim.dimension.getPlayers()) {
+    const step = stepOf(player);
+    if (step?.kind === "slay" && step.foe === victim.typeId && dist(player.location, victim.location) <= SLAY_REACH) complete(player, chainOf(player), step);
+  }
+}));
+every(20, () => world.getAllPlayers().forEach(check), "Questreihen");
+
+/** Nur für Proben. */
+export function resetChains(player) {
+  Object.assign(log(player), { active: "", chapter: 0, progress: 0, target: null, gang: null, done: [] });
+  save(player);
+}
