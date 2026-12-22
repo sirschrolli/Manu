@@ -1,0 +1,22 @@
+name: Bedrock
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'bedrock/**' ]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Probe
+        shell: bash
+        run: |
+          NAME=$(cat bedrock/lauf/JETZT); mkdir -p /tmp/paket && tar -xf bedrock/lauf/$NAME.tar.xz -C /tmp/paket
+          source /tmp/paket/umgebung 2>/dev/null || true
+          RP=""; [ -d /tmp/paket/rp ] && RP=/tmp/paket/rp
+          echo "PROBE BEGINNT $NAME"
+          bash bedrock/bds.sh /tmp/paket/bp "$RP" "${ZEIT:-120}"
+          echo "PROBE ENDET"
