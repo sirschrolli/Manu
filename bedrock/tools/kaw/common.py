@@ -279,7 +279,7 @@ class Context:
             self.write("rp", "ui/_ui_defs.json", {"ui_defs": own})
         if self.show:
             main = self.bp / "scripts/main.js"
-            text = main.read_text(encoding="utf-8") + 'import "./schau/index.js";\n'
+            text = main.read_text(encoding="utf-8") + 'import "./schau/index.js";\n' + ('import "./schau/probe.js";\n' if self.tests else "")
             main.unlink()
             main.write_text(text, encoding="utf-8")
         if self.tests:
@@ -380,7 +380,23 @@ class Context:
             parts.append(f"{pack.name} {len(files)} Dateien, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB")
         return "; ".join(parts) + f"; {len(self.warnings)} Hinweise (hinweise.txt)"
 
+    def number(self, version: str) -> None:
+        """Trägt die Fassung in beide Manifeste ein (Minecraft ersetzt ein Paket nur durch eines mit höherer Nummer)."""
+        digits = [int(x) for x in version.split("-")[0].split(".")]
+        digits += [0] * (3 - len(digits))
+        for pack in (self.bp, self.rp):
+            file = pack / "manifest.json"
+            manifest = json.loads(file.read_text(encoding="utf-8"))
+            manifest["header"]["version"] = digits
+            if self.show:
+                manifest["header"]["name"] += " (Probefassung)"
+            for part in manifest["modules"] + [d for d in manifest["dependencies"] if "uuid" in d]:
+                part["version"] = digits
+            self._make_room(file)
+            file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     def pack(self, version: str) -> None:
+        self.number(version)
         target = self.out / f"KingdomsAtWar-Bedrock-{version}.mcaddon"
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
             for pack, name in ((self.bp, "KingdomsAtWar_BP"), (self.rp, "KingdomsAtWar_RP")):

@@ -5,6 +5,8 @@
 #   BETA=1   Welt mit Beta-Schnittstellen und dem Hilfspaket „spieler“ daneben: Proben können simulierte Spieler herbeiholen (das Addon selbst
 #            benutzt weiter nur stabile Schnittstellen)
 #   SAMEN=7  Weltsamen
+#   FLACH=1  flache Welt im Kreativmodus; WELT_RAUS=1 schreibt sie danach (ohne Pakete) als base64 ins Protokoll – daraus wird die fertige Welt
+#            einer Probefassung (tools/welt.py)
 set -uo pipefail
 HIER=$(cd "$(dirname "$0")" && pwd)
 BP=$(realpath "$1"); RP=${2:-}; [ -n "$RP" ] && RP=$(realpath "$RP"); ZEIT=${3:-120}
@@ -23,7 +25,8 @@ lauf() { # lauf SEKUNDEN MUSTER – startet, wartet auf das Muster, beendet
 }
 cat > server.properties <<EOP
 server-name=KaW Probe
-gamemode=survival
+gamemode=$([ -n "${FLACH:-}" ] && echo creative || echo survival)
+$([ -n "${FLACH:-}" ] && echo level-type=FLAT)
 difficulty=hard
 allow-cheats=true
 max-players=20
@@ -59,3 +62,6 @@ PY
 MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] && MUSTER="\[KAW\] PROBEN ENDE"
 lauf "$ZEIT" "$MUSTER"
 grep -v "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt
+if [ -n "${WELT_RAUS:-}" ]; then
+  echo "WELT BEGINNT"; tar -C "worlds/$WELT" -cJf - . | base64 -w 160; echo "WELT ENDET"
+fi

@@ -51,16 +51,21 @@ def write(t, v):
     return struct.pack("<i", len(v)) + b"".join(struct.pack("<" + f, x) for x in v)
 
 
-path, names = sys.argv[1], sys.argv[2:]
-raw = open(path, "rb").read()
-version = struct.unpack_from("<i", raw)[0]
-r = Reader(raw[8:])
-kind, name = r.take("b"), r.text()
-root = r.value(kind)
-experiments = root.setdefault(b"experiments", (COMPOUND, {}))[1]
-for n in list(names) + ["experiments_ever_used", "saved_with_toggled_experiments"]:
-    experiments[n.encode()] = (BYTE, 1)
-root[b"cheatsEnabled"] = (BYTE, 1)
-body = struct.pack("<b", kind) + struct.pack("<H", len(name)) + name + write(COMPOUND, root)
-open(path, "wb").write(struct.pack("<ii", version, len(body)) + body)
-print("Experimente:", ", ".join(names))
+def main():
+    path, names = sys.argv[1], sys.argv[2:]
+    raw = open(path, "rb").read()
+    version = struct.unpack_from("<i", raw)[0]
+    r = Reader(raw[8:])
+    kind, name = r.take("b"), r.text()
+    root = r.value(kind)
+    experiments = root.setdefault(b"experiments", (COMPOUND, {}))[1]
+    for n in list(names) + ["experiments_ever_used", "saved_with_toggled_experiments"]:
+        experiments[n.encode()] = (BYTE, 1)
+    root[b"cheatsEnabled"] = (BYTE, 1)
+    body = struct.pack("<b", kind) + struct.pack("<H", len(name)) + name + write(COMPOUND, root)
+    open(path, "wb").write(struct.pack("<ii", version, len(body)) + body)
+    print("Experimente:", ", ".join(names))
+
+
+if __name__ == "__main__":
+    main()
