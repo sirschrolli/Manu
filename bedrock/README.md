@@ -72,7 +72,8 @@ kann, steht in `tools/spieler/scripts/main.js`. Fenster beantwortet man mit `ans
 Schaden in `core/damage.js` ist schon nach der Rüstung gerechnet; das Lauftempo setzt das Spiel bei jedem Losrennen zurück (darum `core/stats.js`).
 **Falle:** Im Ereignis vor dem Schaden (`onDamage`) hat das Spiel ihn vom Leben des Ziels schon abgezogen. Wer dort „wäre das tödlich?“, „unter einem
 Drittel?“ oder „volles Leben?“ wissen will, nimmt `hit.health` (das Leben vor dem Treffer; tödlich ist `hit.amount >= hit.health`). `applyKnockback` gibt
-waagerecht nur das 0,4-Fache weiter. Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
+waagerecht nur das 0,4-Fache weiter. Listen in Ereignissen (`entityItemPickup.items`, `entityItemDrop.items`) lassen sich nicht durchlaufen (`for … of` bricht
+ab): immer durch `several(…)` aus `core/several.js` schicken. Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
 `minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab).
 
 **Sparsam sein.** Das Spiel läuft auf Handys: Dort rechnet ein Kern Welt und Skripte zugleich, drei- bis fünfmal langsamer als der Server in der Cloud. Die Probe

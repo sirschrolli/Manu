@@ -1,6 +1,7 @@
 // Beute, die liegen bleibt: Bedrock lässt Gegenstände nach fünf Minuten verschwinden. Was hier abgelegt wird, wird vorher erneuert, bis es jemand
 // aufhebt – und Kostbares (`precious`: Siegelsplitter, das Herz der Schatten) liegt wieder da, wenn Lava oder eine Explosion es verschlang.
 import { system, world } from "@minecraft/server";
+import { several } from "../../core/several.js";
 import { every, guard, report } from "../../core/time.js";
 
 const KEY = "kaw:keep", ITEM = "minecraft:item", RENEW = 4800;
@@ -51,7 +52,7 @@ world.afterEvents.entityLoad.subscribe(guard("Beute geladen", ({ entity }) => {
   if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, since: system.currentTick });
 }));
 world.afterEvents.entityItemPickup.subscribe(({ items }) => {
-  for (const stack of items ?? []) if (stack) picked.set(stack.typeId, system.currentTick);
+  for (const stack of several(items)) if (stack) picked.set(stack.typeId, system.currentTick);
 });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId, typeId }) => {
   const item = typeId === ITEM ? kept.get(removedEntityId) : undefined;

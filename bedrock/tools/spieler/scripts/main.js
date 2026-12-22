@@ -30,6 +30,7 @@ const actions = {
   glide: (p, on) => (on ? p.glide() : p.stopGliding()),
   chat: (p, text) => p.chat(text),
   respawn: p => p.respawn(),
+  drop: p => p.dropSelectedItem(),
   leave: p => p.disconnect(),
 };
 

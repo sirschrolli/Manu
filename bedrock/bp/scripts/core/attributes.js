@@ -18,6 +18,7 @@ import { ask } from "./bus.js";
 import { alive, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { belongs } from "./owner.js";
+import { several } from "./several.js";
 import { setStats, stat } from "./stats.js";
 import { every, guard, later } from "./time.js";
 import { clamp, norm, sub } from "./vec.js";
@@ -239,7 +240,7 @@ every(2, () => world.getAllPlayers().forEach(guard("Tritt", climb)), "Tritt");
 /** Was jemand gerade selbst weggeworfen hat, bleibt erst einmal liegen: Gegenstand -> Tick */
 const thrown = new Map();
 world.afterEvents.entityItemDrop.subscribe(guard("Weggeworfen", ({ entity, items }) => {
-  if (isPlayer(entity)) for (const item of items ?? []) thrown.set(item.id, system.currentTick + 60);
+  if (isPlayer(entity)) for (const item of several(items)) thrown.set(item.id, system.currentTick + 60);
 }));
 function pull(player) {
   const radius = stat(player, "magnet") + stat(player, "build");
