@@ -171,6 +171,16 @@ export function under(dimension, at) {
 // ------------------------------------------------------------------------------------------- Treffen
 /** Schaden durch eine Fähigkeit: „playerAttack“ in Java heißt hier entityAttack, „indirectMagic“ magic. Gibt zurück, ob er ankam. */
 export const strike = (entity, amount, player, cause = "entityAttack") => hurt(entity, amount, player, cause);
+/** Schaden durch ein Geschoss dieses Spielers (in Java „thrown“ oder „mobProjectile“). Das Spiel nimmt das nur mit dem Geschoss selbst an. */
+export function pierce(entity, amount, player, shot) {
+  if (!alive(entity)) return false;
+  try {
+    if (shot?.isValid) return entity.applyDamage(amount, { damagingEntity: player, damagingProjectile: shot });
+  } catch {
+    // schon fort: Dann zählt es als Hieb
+  }
+  return hurt(entity, amount, player);
+}
 /** Ein Stoß in Blöcken je Tick, wie `push` in Java. Wer reitet oder festsitzt, bleibt. */
 export function shove(entity, x, y, z) {
   try {

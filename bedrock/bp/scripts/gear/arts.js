@@ -7,7 +7,7 @@ import { actionbar, t } from "../core/text.js";
 import { later } from "../core/time.js";
 import { beam, burstOf, crystal, flatOf, lineOf, ringOf, shake, shock } from "../magic/fx.js";
 import { guardFor } from "./guard.js";
-import { baseDamage, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, near, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
+import { baseDamage, ahead, aimed, away, body, boss, burn, cone, count, eyes, foe, fx, ground, hostile, inflict, leap, near, pierce, prolong, roll, sees, shove, sight, snd, strike, target, through, under, wet } from "./lib.js";
 import { stall } from "./time.js";
 import { shoot } from "./shots.js";
 import { gearItem } from "./use.js";
@@ -124,7 +124,7 @@ gearItem("keeper_maul", {
       for (const other of near(dimension, up(floor, 1), 1.3, 1.8, e => !seen.has(e.id) && foe(player, e))) {
         seen.add(other.id);
         if (!strike(other, damage, player)) continue;
-        shove(other, dir.x * 0.25, 0.62, dir.z * 0.25);
+        shove(other, dir.x * 0.25, 0.22, dir.z * 0.25);          // mit dem Rückstoß des Treffers so hoch wie in Java (0,62)
         inflict(other, "slowness", 40, 1);
       }
       at = { x: floor.x + dir.x * 1.5, y: floor.y, z: floor.z + dir.z * 1.5 };
@@ -367,7 +367,7 @@ function card(player, from, dir, damage) {
     life: 70, gravity: 0, inertia: 1, look: Math.floor(Math.random() * 4),
     trail: (at, shot) => fx(shot.dimension, "kingdomsatwar:fae_spark", up(at, 0.1)),
     strike(victim, shot, at) {
-      if (strike(victim, damage, player, "projectile")) shove(victim, dir.x * 0.25, 0.08, dir.z * 0.25);
+      if (pierce(victim, damage, player, shot)) shove(victim, dir.x * 0.25, 0.08, dir.z * 0.25);
       snd(victim.dimension, "kingdomsatwar:entity.miss_mystik.card_hit", at, 0.9, roll(1, 0.3));
       poof(at, victim.dimension);
     },

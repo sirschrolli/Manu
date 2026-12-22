@@ -93,7 +93,8 @@ export const holdingSince = player => holding.get(player.id)?.since;
 
 world.afterEvents.itemStartUse.subscribe(guard("Halten", ({ source: player, itemStack: stack }) => {
   const definition = definitionOf(stack);
-  if (!definition?.hold || cooling(player, stack) > 0) return;
+  // Beim Ausholen startet das Spiel die Abklingzeit aus dem JSON selbst (zwei Ticks); eine von uns ließe das Ausholen gar nicht erst zu
+  if (!definition?.hold || cooling(player, stack) > 3) return;
   holding.set(player.id, { player, stack, since: system.currentTick, definition });
   if (definition.hold.start) run(stack.typeId, "start", definition.hold.start, context(player, stack));
 }));

@@ -4,7 +4,7 @@ import { alive } from "../core/combat.js";
 import { later } from "../core/time.js";
 import { LOOKS } from "../data/looks.js";
 import { burstOf, flatOf, ringOf, sprayOf } from "../magic/fx.js";
-import { ability, away, body, burn, burning, count, foe, fx, inflict, inWorld, near, night, roll, sight, snd, strike, underSky, wet } from "./lib.js";
+import { ability, away, body, burn, burning, count, foe, fx, inflict, inWorld, near, pierce, night, roll, sight, snd, strike, underSky, wet } from "./lib.js";
 import { shoot } from "./shots.js";
 import { gearItem } from "./use.js";
 
@@ -111,21 +111,21 @@ function fallingChunk(player, victim, kind, damage) {
   const from = { x: mark.x + dir.x * room, y: mark.y + dir.y * room, z: mark.z + dir.z * room };
   fx(dimension, "REVERSE_PORTAL", from, 30, 0.6, 0.08);
   snd(dimension, "kingdomsatwar:entity.world_eater.rift", from, 1, 1.4);
-  const land = at => {
+  const land = (at, chunk) => {
     fx(dimension, "BLOCK", up(at, 0.3), 50, { x: 0.8, y: 0.4, z: 0.8 }, 0.2, { block: ROCK[kind] });
     fx(dimension, "EXPLOSION", up(at, 0.3));
     ringOf(dimension, "glow", up(at, 0.2), 2.4, { n: 24, color: GLOW[kind], ticks: 14, size: 0.3 });
     snd(dimension, "kingdomsatwar:entity.world_eater.chunk", at, 2.5, [0.9, 1.25, 1.1, 0.9][kind]);
     for (const other of near(dimension, at, 3.2, 3.2, e => foe(player, e))) {
       const c = body(other), d = Math.hypot(c.x - at.x, c.y - at.y, c.z - at.z);
-      if (d > 3.2 || !strike(other, damage * (1 - d / 6.4), player, "projectile") || !alive(other)) continue;
+      if (d > 3.2 || !pierce(other, damage * (1 - d / 6.4), player, chunk) || !alive(other)) continue;
       BLOWS[kind](other);
     }
   };
   const look = Math.max(0, LOOKS.world_chunk?.findIndex(names => names.some(n => n.startsWith(KINDS[kind]))) ?? kind);
   const shot = shoot("kingdomsatwar:world_chunk", player, from, { x: -dir.x * 1.25, y: -dir.y * 1.25, z: -dir.z * 1.25 }, {
     life: 40, gravity: 0, inertia: 1, look, trail: at => fx(dimension, SPARKS[kind], at, 3, 0.3, 0.02),
-    strike: (entity, chunk, at) => land(at), ground: at => land(at), end: at => land(at),
+    strike: (entity, chunk, at) => land(at, chunk), ground: (at, block, face, chunk) => land(at, chunk), end: (at, chunk) => land(at, chunk),
   });
   if (!shot) land(mark);
 }
