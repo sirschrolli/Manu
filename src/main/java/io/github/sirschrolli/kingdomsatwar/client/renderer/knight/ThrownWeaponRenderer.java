@@ -53,9 +53,12 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeaponEntity, Thr
     private static final float AXE_STUCK = -120.0f;
 
     private final ItemModelResolver itemModelResolver;
-    /** Je Art die Waffe, wie sie gezeichnet wird (der Spieler kennt den Gegenstand des Geschosses nicht, nur die Art). */
-    private final ItemStack[] stacks = new ItemStack[ThrowingWeaponItem.Kind.values().length];
-    private final ItemStack frostSpear = new ItemStack(DungeonSpoils.FROST_SPEAR.get());
+    /**
+     * Je Art die Waffe, wie sie gezeichnet wird (der Spieler kennt den Gegenstand des Geschosses nicht, nur die Art), zuletzt der Frostspeer.
+     * Erst beim Zeichnen angelegt: Wenn das Spiel startet und diese Klasse entsteht, gibt es noch keine Gegenstände – ein Stapel im
+     * Konstruktor ließe das Laden aller Ressourcen scheitern.
+     */
+    private final ItemStack[] stacks = new ItemStack[ThrowingWeaponItem.Kind.values().length + 1];
 
     public ThrownWeaponRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -73,13 +76,12 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeaponEntity, Thr
         return new State();
     }
 
-    private ItemStack stack(ThrowingWeaponItem.Kind kind) {
-        ItemStack stack = this.stacks[kind.ordinal()];
-        if (stack == null) {
-            stack = new ItemStack(Knights.weapon(kind).get());
-            this.stacks[kind.ordinal()] = stack;
+    private ItemStack stack(ThrowingWeaponItem.Kind kind, boolean frost) {
+        int index = frost ? this.stacks.length - 1 : kind.ordinal();
+        if (this.stacks[index] == null) {
+            this.stacks[index] = new ItemStack(frost ? DungeonSpoils.FROST_SPEAR.get() : Knights.weapon(kind).get());
         }
-        return stack;
+        return this.stacks[index];
     }
 
     @Override
@@ -87,7 +89,7 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeaponEntity, Thr
         super.extractRenderState(entity, state, partialTicks);
         ThrowingWeaponItem.Kind kind = entity.kind();
         state.kind = kind;
-        this.itemModelResolver.updateForNonLiving(state.item, entity.frost() ? this.frostSpear : this.stack(kind), ItemDisplayContext.NONE, entity);
+        this.itemModelResolver.updateForNonLiving(state.item, this.stack(kind, entity.frost()), ItemDisplayContext.NONE, entity);
         state.xRot = entity.getXRot(partialTicks);
         state.yRot = entity.getYRot(partialTicks);
         state.stuck = entity.stuck();
