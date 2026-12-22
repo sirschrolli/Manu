@@ -75,6 +75,12 @@ Drittel?“ oder „volles Leben?“ wissen will, nimmt `hit.health` (das Leben 
 waagerecht nur das 0,4-Fache weiter. Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
 `minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab).
 
+**Sparsam sein.** Das Spiel läuft auf Handys: Dort rechnet ein Kern Welt und Skripte zugleich, drei- bis fünfmal langsamer als der Server in der Cloud. Die Probe
+`leistung` misst, was die Skripte kosten (`TESTS=leistung probe.sh NAME 300`; die Zeilen `[PROFIL]` nennen Themen, Zeitgeber und Funktionen in Millisekunden je
+Tick). Richtwerte: je Thema höchstens 0,15 ms in Ruhe, kein einzelner Schritt über 10 ms; große Arbeit verteilt `job`. Zeitgeber nur so oft wie nötig (`every(10…40)`,
+jeder Tick nur, wo man es sieht), Spieler über `everyone()` (`core/everyone.js`) statt `world.getAllPlayers()`, Wesen über `kind(…)`/`all(…)` statt
+`getEntities()`. Bewegte Blockbilder laufen immer alle und kosten auch ungesehen: nur, wo es nicht ohne geht.
+
 ## Wesen
 
 `tools/kaw/entities.py` legt alle Wesen an: Aussehen (`entity_looks.py`), Verhalten (`entity_minds.py`).
