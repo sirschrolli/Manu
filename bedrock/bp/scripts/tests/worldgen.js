@@ -1,0 +1,113 @@
+// Probe: Entstehen Erze, Blumen, Feldfrüchte, Kristalle und die eigenen Biome wirklich? Zählt in frisch erzeugten Chunks nach.
+import { BlockVolume, system, world } from "@minecraft/server";
+import { probe } from "./lib/probe.js";
+
+const MOD = "kingdomsatwar:";
+const BIOMES = ["ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows", "mist_moor"].map(n => MOD + n);
+const SIZE = 80; // Kantenlänge der gezählten Fläche: fünf Chunks
+const short = id => id.replace("minecraft:", "").replace(MOD, "");
+const list = counts => [...counts].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${short(k)} ${n}`).join(", ");
+
+/** Lädt eine Fläche rund um eine Stelle, zählt und gibt sie wieder frei. */
+async function area(dimension, name, x, z, run) {
+  const from = { x: Math.floor(x / 16) * 16 - 32, y: 0, z: Math.floor(z / 16) * 16 - 32 };
+  const to = { x: from.x + SIZE - 1, y: 0, z: from.z + SIZE - 1 };
+  await world.tickingAreaManager.createTickingArea(name, { dimension, from, to });
+  await system.waitTicks(20);
+  try {
+    return await run(from, to);
+  } finally {
+    world.tickingAreaManager.removeTickingArea(name);
+  }
+}
+
+/** Zählt alle Blöcke der Mod in einer Fläche, Scheibe für Scheibe. */
+async function count(dimension, from, low, high, types, by) {
+  for (let y = low; y < high; y += 16) {
+    for (let x = 0; x < SIZE; x += 16) {
+      for (let z = 0; z < SIZE; z += 16) {
+        const a = { x: from.x + x, y, z: from.z + z };
+        const found = dimension.getBlocks(new BlockVolume(a, { x: a.x + 15, y: Math.min(high, y + 16) - 1, z: a.z + 15 }), { includeTypes: types }, true);
+        if (!found.getCapacity()) continue;
+        for (const at of found.getBlockLocationIterator()) {
+          const id = dimension.getBlock(at)?.typeId;
+          if (id) by.set(id, (by.get(id) ?? 0) + 1);
+        }
+      }
+    }
+    await system.waitTicks(1);
+  }
+  return by;
+}
+
+probe("Biome", async ({ ok, dimension }) => {
+  for (const id of BIOMES) {
+    const at = dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, id);
+    if (!ok(at, `${id} nicht gefunden`)) continue;
+    await area(dimension, "kaw_" + short(id), at.x, at.z, async (from, to) => {
+      const top = new Map(), below = new Map(), biomes = new Map();
+      for (let x = from.x; x <= to.x; x += 4) {
+        for (let z = from.z; z <= to.z; z += 4) {
+          const block = dimension.getTopmostBlock({ x, z });
+          if (!block) continue;
+          const biome = dimension.getBiome(block.location).id;
+          biomes.set(biome, (biomes.get(biome) ?? 0) + 1);
+          if (biome !== id) continue;
+          top.set(block.typeId, (top.get(block.typeId) ?? 0) + 1);
+          for (let k = 1; k <= 12; k++) {
+            const b = block.below(k);
+            if (b && !b.isAir) below.set(b.typeId, (below.get(b.typeId) ?? 0) + 1);
+          }
+        }
+      }
+      console.warn(`[KAW] BIOM ${short(id)} bei ${Math.round(at.x)} ${Math.round(at.z)}: Biome [${list(biomes)}] oben [${list(top)}] darunter [${list(below)}]`);
+      ok(biomes.get(id) > 20, `${id}: kaum Fläche`);
+    });
+  }
+}, { seconds: 240 });
+
+const ORES = ["carbon", "gemstone", "konterit", "aetherit", "draconium", "mithril", "rock_salt"].flatMap(n => [`${MOD}${n}_ore`, `${MOD}deepslate_${n}_ore`]);
+const PLANTS = ["lavender", "garden_rose", "fire_lily", "frost_flower", "moonflower", "rice", "strawberry_bush", "mint_bush", "heart_crystal_formation", "mana_crystal_formation"].map(n => MOD + n);
+
+probe("Erze", async ({ ok, dimension }) => {
+  const all = new Map(), open = new Map();
+  let chunks = 0;
+  for (const [i, [x, z]] of [[600, 600], [-900, 500], [1500, -1200], [-2000, -1500]].entries()) {
+    await area(dimension, "kaw_erz" + i, x, z, async from => {
+      await count(dimension, from, -64, 112, [...ORES, `${MOD}wyvernit_ore`, `${MOD}echo_crystal_ore`], all);
+      await count(dimension, from, -64, 160, PLANTS, all);
+      chunks += (SIZE / 16) ** 2;
+      // wie viele liegen offen an einer Höhle?
+      for (const ore of ["gemstone", "draconium", "mithril", "carbon"]) {
+        for (const at of dimension.getBlocks(new BlockVolume({ x: from.x, y: -64, z: from.z }, { x: from.x + 47, y: 15, z: from.z + 47 }), { includeTypes: [`${MOD}${ore}_ore`, `${MOD}deepslate_${ore}_ore`] }, true).getBlockLocationIterator()) {
+          const b = dimension.getBlock(at);
+          const free = [b.above(), b.below(), b.north(), b.south(), b.west(), b.east()].some(n => n && (n.isAir || n.isLiquid));
+          const [n, m] = open.get(ore) ?? [0, 0];
+          open.set(ore, [n + 1, m + (free ? 1 : 0)]);
+        }
+      }
+    });
+  }
+  console.warn(`[KAW] ERZE je Chunk (${chunks} Chunks): ${[...all].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${short(k)} ${(n / chunks).toFixed(2)}`).join(", ")}`);
+  console.warn(`[KAW] OFFEN: ${[...open].map(([k, [n, m]]) => `${k} ${m} von ${n}`).join(", ")}`);
+  for (const n of ["carbon", "gemstone", "aetherit", "draconium", "mithril", "rock_salt"]) ok((all.get(`${MOD}${n}_ore`) ?? 0) + (all.get(`${MOD}deepslate_${n}_ore`) ?? 0) > 0, `kein ${n}`);
+}, { seconds: 240 });
+
+probe("Unterwelt und Ende", async ({ ok }) => {
+  for (const [world_, x, z, low, high, types] of [
+    ["nether", 200, 200, 0, 128, ["fire_opal_ore", "blackstone_fire_opal_ore", "ember_peppers", "fire_fig_bush", "ash_leek_bush"]],
+    ["the_end", 1300, 1300, 0, 112, ["phasit_ore", "float_berry_bush", "pearl_onion_bush"]],
+    ["the_end", 0, 0, 0, 112, ["phasit_ore", "float_berry_bush", "pearl_onion_bush"]]]) {
+    const dimension = world.getDimension(world_), found = new Map(), biomes = new Map();
+    await area(dimension, `kaw_${world_}_${x}`, x, z, async (from, to) => {
+      await count(dimension, from, low, high, types.map(n => MOD + n), found);
+      for (let a = from.x; a <= to.x; a += 8) for (let b = from.z; b <= to.z; b += 8) {
+        const id = dimension.getBiome({ x: a, y: 64, z: b }).id;
+        biomes.set(id, (biomes.get(id) ?? 0) + 1);
+      }
+    });
+    console.warn(`[KAW] ${world_} bei ${x} ${z} (25 Chunks): ${list(found) || "nichts"} – Biome ${list(biomes)}`);
+    if (world_ === "nether") ok(found.size > 0, "nichts im Nether");
+    else ok(x === 0 ? !found.size : (found.get(MOD + "phasit_ore") ?? 0) > 0, x === 0 ? "Phasit auf der Hauptinsel" : "kein Phasit auf den äußeren Inseln");
+  }
+}, { seconds: 200 });
