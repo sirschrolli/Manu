@@ -1,0 +1,229 @@
+"""Die Stimmen der Wesen: rp/sounds.json (Ruf, Schmerz, Tod, Schritt – das spielt das Spiel von selbst) und scripts/data/voices.js (Klänge zu Gesten
+und Treffern – das spielen core/body.js und ambience/voices.js).
+
+Welcher Laut zu wem gehört, sagt der Export (`sounds`, `ambient_interval`); Lautstärke, Stimmlage und Schritte stehen im Java-Quelltext
+(getSoundVolume, getVoicePitch, playStepSound) und werden dort gelesen. Was davon abweicht, steht hier in den Tabellen."""
+import json
+import re
+
+from . import vanillasounds
+from .common import MOD
+from .javacode import split_choice
+
+VANILLA_IDS = json.loads((__import__("pathlib").Path(__file__).parent / "vanilla_ids.json").read_text(encoding="utf-8"))
+#: Stimmlage, wenn Java nichts anderes sagt (dort 1 ± 0,2, die Mitte am häufigsten)
+PITCH = (0.86, 1.14)
+
+#: Was der Export nicht wissen konnte, weil es vom Zustand abhängt (ein schlafender Boss schweigt oder schnarcht, ein Schlüpfling zirpt)
+FIXED = {
+    "cyclops": {"ambient": "entity.cyclops.ambient", "sleep": "entity.cyclops.snore"}, "minotaur": {"ambient": "entity.minotaur.ambient", "sleep": "entity.minotaur.snore"},
+    "troll_father": {"ambient": "entity.cave_troll.ambient", "sleep": "entity.cave_troll.snore"}, "clockmaker": {"ambient": "entity.hour_warden.ambient"},
+    "shard_warden": {"ambient": "entity.shard_warden.ambient"}, "mimic": {"ambient": "entity.mimic.ambient"}, "village_ghost": {"ambient": "entity.village_ghost.ambient"},
+    "griffin": {"ambient": "entity.griffin.growl", "ambient.in.air": "entity.griffin.screech"}, "goose": {"ambient": "entity.goose.ambient", "ambient.aggressive": "entity.goose.hiss"},
+    "wild_boar": {"ambient": "entity.wild_boar.ambient", "ambient.aggressive": "entity.wild_boar.angry"},
+    "snow_leopard": {"ambient": "entity.snow_leopard.ambient", "ambient.aggressive": "entity.snow_leopard.hiss", "sleep": "entity.snow_leopard.purr"},
+    "bloodhound": {"ambient": "minecraft:entity.wolf_big.ambient", "step": "minecraft:entity.wolf.step"}, "rime_wolf": {"ambient": "minecraft:entity.wolf_big.ambient", "step": "minecraft:entity.wolf.step"},
+    "truffle_pig": {"step": "minecraft:entity.pig.step"}, "warhorse": {}, "bear": {"step": "minecraft:entity.polar_bear.step"},
+    **{n: {"ambient": f"entity.{n}.ambient"} for n in ("brass_sentinel", "brood_mother", "chain_lord", "chorus_warden", "crypt_king", "dungeon_master", "fungal_colossus", "ghost_captain", "gorrak",
+                                                      "jackal_warden", "mycelium_mother", "necromancer", "rune_warden", "sand_pharaoh", "shadow_archivist", "spider_knight", "spider_queen")},
+    **{f"{e}_dragon": {"ambient": f"entity.{e}_dragon.ambient", "ambient.baby": "entity.dragon.baby_ambient"} for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
+}
+#: Lautstärke und Stimmlage, wo der Quelltext mehr rechnet als eine Zahl: (Lautstärke, (tief, hoch)). Drachen: ausgewachsen.
+LEVELS = {**{f"{e}_dragon": (1.4, (0.85, 1.0)) for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
+          **{n: (None, (0.85, 1.13)) for n in ("bandit", "bandit_archer", "bandit_captain", "pirate", "pirate_captain")},
+          **{n: (None, (0.92, 1.08)) for n in ("swordsman", "archer", "knight", "captain", "spearman", "crossbowman", "shieldbearer", "man_at_arms", "lancer", "engineer", "field_surgeon",
+                                              "realm_footman", "realm_archer", "realm_crossbowman", "realm_knight", "realm_captain", "realm_lord", "tourney_knight")}}
+#: Schritte, die sich nicht ablesen lassen: (Klang, Lautstärke, (tief, hoch)); None: das Spiel nimmt den Klang des Bodens. Wer schwer gerüstet ist, klirrt.
+STEPS = {
+    "crypt_king": ("entity.crypt_king.step", 0.6, (1, 1)), "chain_lord": ("entity.chain_lord.step", 0.7, (1, 1)), "ghost_captain": ("entity.ghost_captain.step", 0.5, (1, 1)),
+    "rime_wolf": ("minecraft:entity.wolf.step", 0.2, (0.9, 0.9)), "bloodhound": ("minecraft:entity.wolf.step", 0.15, (1, 1)), "truffle_pig": ("minecraft:entity.pig.step", 0.15, (1, 1)),
+    **{f"{e}_dragon": ("entity.dragon.step", 0.55, (0.85, 1.0)) for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
+    **{n: ("entity.soldier.armor", 0.45, (1.25, 1.5)) for n in ("knight", "captain", "shieldbearer", "lancer", "realm_knight", "realm_captain", "realm_lord", "tourney_knight")},
+    "man_at_arms": ("entity.soldier.armor", 0.55, (1.05, 1.3)), "vampire": None, "bear": ("minecraft:entity.polar_bear.step", 0.15, (1, 1)),
+    **{n: None for n in ("swordsman", "archer", "spearman", "crossbowman", "engineer", "field_surgeon")},
+}
+#: Wer auf Hufen geht
+HOOVES = ("warhorse", "centaur", "robber_knight")
+
+#: Geste -> Methode im Java-Quelltext, deren Klang dazugehört („@“), oder „Klang Lautstärke tief hoch“. Bosse stehen nicht hier: Ihre Angriffe spielen
+#: ihre Klänge selbst zum richtigen Zeitpunkt. `_air` am Ende eines Namens (dieselbe Geste im Flug) sucht core/body.js von selbst.
+GESTURES = {
+    "ash_wraith": {"bolt": "@tickBolt", "cloud": "@startCloud"}, "bloodhound": {"sniff": "@takeScent", "bay": "@endTrail"}, "centaur": {"kick": "@kick"},
+    "carrier_pigeon": {"call": "entity.carrier_pigeon.coo 1.3 0.9 1.1"}, "raven": {"call": "entity.raven.caw 1.3 0.9 1.1"}, "owl": {"call": "entity.owl.hoot 1.3 0.95 1.05"},
+    "chorus_maw": {"lash_left": "@lash", "lash_right": "@lash", "bite": "@bite", "spit": "@spit"}, "ember_wyrm": {"spit": "@spit", "bite": "@bite"},
+    "flamingo": {"call": "entity.flamingo.call 1 0.95 1.15"}, "griffin": {"screech": "@screech", "eat": "@eatFromHand"}, "kobold": {"snatch": "@snatch"},
+    "mammoth": {"trumpet": "@trumpet", "stomp": "@stomp"}, "mire_shambler": {"throwing": "entity.mire_shambler.throw 1.4 0.9 1.1", "grasp": "@startGrasp", "rise": "@rise"},
+    "mire_snapper": {"snap": "@snap", "hiss": "entity.mire_snapper.hiss 1 0.9 1.1"}, "night_ram": {"stomp": "@stomp"}, "primeval_elk": {"bugle": "@bugle"},
+    "rift_hound": {"howl": "@startHowl"}, "shard_warden": {"slam": "@slamImpact", "volley": "entity.shard_warden.shoot 1.4 0.9 1.1", "awaken": "@awaken"},
+    "snow_leopard": {"pounce": "entity.snow_leopard.hiss 1 0.9 1.1", "eat": "entity.snow_leopard.eat 0.8 1 1"}, "soul_heron": {"stab": "@strike", "buffet": "@buffet"},
+    "storm_gull": {"call": "entity.storm_gull.call 1 1 1.2", "snatch": "entity.storm_gull.call 1.2 1.1 1.1"}, "thorn_wight": {"volley": "@volley"}, "thorn_queen": {"volley": "@volley"},
+    "triton": {"toss": "minecraft:entity.drowned.shoot 1 0.8 1"}, "truffle_pig": {"sniff": "entity.truffle_pig.sniff 0.9 0.85 1", "found": "entity.truffle_pig.find 1 0.85 1"},
+    "vampire": {"vanish": "minecraft:entity.illusioner.prepare_mirror 1 0.7 0.7", "appear": "minecraft:entity.bat.takeoff 1 0.75 0.75"}, "void_maw": {"attack": "@bite"},
+    "werewolf": {"howl": "@customServerAiStep", "pounce": "@pounceAt"}, "yeti": {"roar": "entity.yeti.roar 3 0.85 0.95", "grab": "@rip", "hurl": "entity.yeti.throw 1.6 0.85 0.95"},
+    "basilisk": {"attack": "@rear"},
+    **{f"{e}_dragon": {"breath": f"entity.dragon.breath.{e} 2 0.9 1", "roar": f"entity.{e}_dragon.roar 2.5 0.9 1"} for e in ("fire", "ice", "lightning", "nature", "earth", "water")},
+    **{f"{e}_dragon_boss": {"roar": f"entity.{e}_dragon.roar 6 0.92 1.05"} for e in ("fire", "ice", "lightning", "nature", "earth", "water", "shadow")},
+}
+#: Klang beim Treffer (doHurtTarget), wo ihn schon eine Geste mitbringt oder ein Boss ihn selbst spielt
+NO_HIT = {"chorus_maw", "ember_wyrm", "void_maw"}
+ARMED = ("swordsman", "knight", "captain", "spearman", "shieldbearer", "man_at_arms", "lancer")
+
+
+def rounded(value):
+    return [round(value[0], 3), round(value[1], 3)] if value[1] - value[0] > 1e-6 else round(value[0], 3)
+
+
+class Voices:
+    def __init__(self, ctx, java, ranges):
+        self.ctx, self.java, self.ranges = ctx, java, ranges
+
+    def name(self, sound: str) -> str | None:
+        """Kennung in Bedrock; None, wenn es den Klang nicht gibt."""
+        plain = sound.split(":", 1)[-1]
+        if sound.startswith("minecraft:"):
+            return vanillasounds.bedrock(plain)
+        if plain not in self.ranges:
+            self.ctx.warn(f"Stimme: Klang {plain} gibt es nicht")
+            return None
+        return "kaw." + plain
+
+    def loud(self, sound: str, volume: float) -> float:
+        reach = self.ranges.get(sound.split(":", 1)[-1], 16) if not sound.startswith("minecraft:") else 16
+        return round(max(volume, reach / 16), 2) if volume >= 1 else round(volume, 3)
+
+    # ------------------------------------------------------------------------------------------ sounds.json
+    def entry(self, name: str, value: dict) -> dict:
+        chain = value["class"]
+        from .javacode import span
+        volume = span(self.java.returned(chain, "getSoundVolume") or "1.0")
+        pitch = span(self.java.returned(chain, "getVoicePitch") or "")
+        volume, pitch = (volume or (1.0, 1.0))[1], pitch or PITCH
+        fixed = LEVELS.get(name)
+        if fixed:
+            volume, pitch = fixed[0] or volume, fixed[1]
+        events = {}
+        sounds = {k: v for k, v in (value.get("sounds") or {}).items()}
+        for event, sound in {**sounds, **{k: v if ":" in v else f"{MOD}:{v}" for k, v in FIXED.get(name, {}).items() if k != "step"}}.items():
+            found = self.name(sound) if sound else ""
+            if not found:
+                events[event] = ""
+                continue
+            events[event] = {"sound": found, "volume": self.loud(sound, volume), "pitch": rounded(pitch)}
+        step = self.step(name, chain)
+        if step is not None:
+            events["step"] = step
+        return {"volume": 1.0, "pitch": 1.0, "events": events}
+
+    def step(self, name: str, chain):
+        if name in STEPS:
+            found = STEPS[name]
+            if found is None:
+                return None
+            sound, volume, pitch = found
+        else:
+            body = self.java.method(chain, "playStepSound")
+            if body is None:
+                return None
+            played = self.java.played(body)
+            if not played:
+                return "" if not body.strip() else None
+            sound, volume, pitch = played[0]
+            volume, pitch = (volume or (0.3, 0.3))[1], pitch or (1, 1)
+        found = self.name(sound)
+        return {"sound": found, "volume": round(volume, 3), "pitch": rounded(pitch)} if found else None
+
+    def women(self, name: str) -> str | None:
+        """Molang-Bedingung für die Gestalten mit Frauenstimme: In Java ist es je Beruf oder Rang das letzte Gesicht."""
+        file = self.ctx.bp / "scripts/data/looks.js"
+        if not file.exists():
+            return None
+        found = re.search(r"export const LOOKS = (\{.*?\});\n", file.read_text(encoding="utf-8"), re.S)
+        looks = json.loads(found.group(1)).get(name) if found else None
+        if not looks or not all(len(k) == 1 and re.fullmatch(r"\w+/\d+", k[0]) for k in looks):
+            return None
+        faces = [int(k[0].split("/")[1]) for k in looks]
+        n = max(faces) + 1
+        if faces != [i % n for i in range(len(faces))]:
+            return None
+        return f"math.mod(query.property('{MOD}:look'), {n}) == {n - 1}"
+
+    def entities(self) -> dict:
+        out = {}
+        for key, value in self.ctx.entities.items():
+            name = key.split(":")[1]
+            if "sounds" not in value:
+                continue
+            own = any((s or "").startswith(MOD) for s in value["sounds"].values())
+            if name in VANILLA_IDS and not own:
+                continue                                 # klingt wie bei Minecraft, und das Wesen hat dessen Kennung
+            entry = self.entry(name, value)
+            soldier = any(s and s.endswith(("soldier.hurt", "human_male.hurt")) for s in value["sounds"].values())
+            women = self.women(name) if soldier else None
+            if women:
+                other = json.loads(json.dumps(entry).replace("entity.human_male.", "entity.human_female.").replace("entity.soldier.hurt", "entity.human_female.hurt")
+                                   .replace("entity.soldier.death", "entity.human_female.death"))
+                entry = {**entry, "variants": {"key": f"{women} ? 'woman' : 'man'", "map": {"woman": other, "man": {k: v for k, v in entry.items()}}}}
+            out[VANILLA_IDS.get(name, f"{MOD}:{name}").removeprefix("minecraft:")] = entry
+        return out
+
+    # ------------------------------------------------------------------------------------------ voices.js
+    def spec(self, name: str, text: str):
+        """[Klang, Lautstärke, tief, hoch] zu einer Zeile aus GESTURES."""
+        if text.startswith("@"):
+            chain = self.ctx.entities[f"{MOD}:{name}"]["class"]
+            played = self.java.played(self.java.method(chain, text[1:]) or "")
+            if not played:
+                self.ctx.warn(f"Geste: {name} hat in {text[1:]} keinen Klang")
+                return None
+            sound, volume, pitch = played[0]
+            volume, pitch = (volume or (1, 1))[1], pitch or PITCH
+        else:
+            sound, volume, low, high = text.split()
+            volume, pitch = float(volume), (float(low), float(high))
+        if self.name(sound) is None:
+            return None
+        return [sound.removeprefix(MOD + ":"), round(volume, 2), round(pitch[0], 2), round(pitch[1], 2)]
+
+    def gestures(self) -> dict:
+        out = {}
+        for name, table in GESTURES.items():
+            found = {gesture: s for gesture, text in table.items() if (s := self.spec(name, text))}
+            if found:
+                out[name] = found
+        return out
+
+    def hits(self) -> dict:
+        """Was man hört, wenn ein Wesen im Nahkampf trifft (doHurtTarget)."""
+        out = {}
+        for key, value in self.ctx.entities.items():
+            name = key.split(":")[1]
+            if name in NO_HIT or "sounds" not in value:
+                continue
+            if name in ARMED:
+                out[name] = ["minecraft:entity.player.attack.strong", 0.7, 0.9, 1.1]
+                continue
+            body = self.java.method(value["class"], "doHurtTarget")
+            played = self.java.played(body) if body else []
+            if played:
+                sound, volume, pitch = played[0]
+                if self.name(sound):
+                    pitch = pitch or (LEVELS[name][1] if name in LEVELS else PITCH)
+                    out[name] = [sound.removeprefix(MOD + ":"), round((volume or (1, 1))[1], 2), round(pitch[0], 2), round(pitch[1], 2)]
+        return out
+
+
+def run(ctx, java, ranges):
+    assert split_choice("a ? b : c") == ("a", "b", "c")
+    voices = Voices(ctx, java, ranges)
+    entities = voices.entities()
+    hooves = {f"{MOD}:{n}": {"events": {"gallop": {"default": "mob.horse.gallop"}, "heavy.step": {"default": "mob.horse.wood"}, "step": {"default": "mob.horse.soft", "wood": "mob.horse.wood"}},
+                             "pitch": [0.9, 1.1], "volume": 0.45} for n in HOOVES}
+    for key in hooves:
+        if key in entities:
+            entities[key]["events"].pop("step", None)
+    ctx.write("rp", "sounds.json", {"entity_sounds": {"entities": entities}, "interactive_sounds": {"entity_sounds": {"entities": hooves}}})
+    gestures, hits = voices.gestures(), voices.hits()
+    line = lambda d: json.dumps(d, separators=(",", ":"))
+    ctx.write("bp", "scripts/data/voices.js", "// Erzeugt von tools/kaw/voices.py: je Wesen der Klang zu einer Geste und der eines Treffers im Nahkampf – [Klang, Lautstärke, tiefste, höchste Stimmlage].\n"
+              f"export const VOICES = {line(gestures)};\nexport const HITS = {line(hits)};\n")
+    ctx.report(f"{len(entities)} Wesen mit Stimme, {len(hits)} Trefferklänge")

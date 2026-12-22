@@ -1,6 +1,8 @@
 // Der Körper eines Wesens: Gesten abspielen, Haltungen ein- und ausschalten, Gestalt wählen. Welche es gibt, steht in data/looks.js
 // (erzeugt aus den Bewegungen der Java-Mod).
 import { CLIPS, LOOKS, POSES } from "../data/looks.js";
+import { VOICES } from "../data/voices.js";
+import { sound } from "./fx.js";
 import { report } from "./time.js";
 
 /** Kurzer Name eines Wesens: „kingdomsatwar:cave_troll“ -> „cave_troll“. */
@@ -11,9 +13,10 @@ export const clipTicks = (name, clip) => CLIPS[name]?.[clip] ?? 0;
 
 /**
  * Spielt eine Geste für alle in der Nähe: `play(boss, "attack_3")`, `play(dragon, "roar")`. Gibt die Dauer in Ticks zurück.
- * `blend`: Sekunden, in denen sie ausklingt; `stop`: Molang-Bedingung, die sie vorzeitig beendet.
+ * `blend`: Sekunden, in denen sie ausklingt; `stop`: Molang-Bedingung, die sie vorzeitig beendet. Gehört ein Klang dazu (Brüllen, Schnappen …,
+ * data/voices.js), erklingt er mit – außer mit `quiet: true`.
  */
-export function play(entity, clip, { blend = 0.25, stop } = {}) {
+export function play(entity, clip, { blend = 0.25, stop, quiet = false } = {}) {
   const name = short(entity);
   const ticks = clipTicks(name, clip);
   if (!ticks) {
@@ -21,7 +24,16 @@ export function play(entity, clip, { blend = 0.25, stop } = {}) {
     return 0;
   }
   entity.playAnimation(`animation.kaw.${name}.${clip}`, { blendOutTime: blend, controller: `kaw_${clip}`, ...(stop ? { stopExpression: stop } : {}) });
+  if (!quiet) voice(entity, clip);
   return ticks;
+}
+
+/** Der Klang einer Geste allein („roar“, „howl“ …); falsch, wenn keiner dazugehört. */
+export function voice(entity, clip) {
+  const [id, volume, low, high] = VOICES[short(entity)]?.[clip.replace(/_air$/, "")] ?? [];
+  if (!id) return false;
+  sound(entity.dimension, id, entity.location, { volume, pitch: low + Math.random() * (high - low) });
+  return true;
 }
 
 /** Schaltet eine dauernde Haltung: `pose(soldier, "salute", true)`. Mehrere zugleich sind möglich. */
