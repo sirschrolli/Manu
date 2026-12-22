@@ -396,6 +396,7 @@ public final class ModGameTests {
         WildCompanionGameTests.init(); // die neuen Begleiter (2.5.4): Rabe, Eule und Fuchs
         RiddleGameTests.init();       // die Rätsel-Schatzsuche (2.6.0)
         AuditGameTests.init();     // Bauprüfung aller Gebäude (Betten, Türen, Halt)
+        PlanDumpGameTests.init();  // Werkzeug: Baupläne als Text für tools/plan_preview.py
         DragonAttackGameTests.init(); // die großen eigenen Angriffe der Drachen-Bosse
     }
 
@@ -509,6 +510,7 @@ public final class ModGameTests {
         WildCompanionGameTests.register(event, environment);
         RiddleGameTests.register(event, environment);
         AuditGameTests.register(event, environment);
+        PlanDumpGameTests.register(event, environment);
         DragonAttackGameTests.register(event, environment);
         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg
         RaidGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("raids")));
