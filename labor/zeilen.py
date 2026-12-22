@@ -57,10 +57,13 @@ AUF, ZU = "\ue000", "\ue001"          # dazwischen steht ein Wort in Lautschrift
 LAUTE = {s: {w: l for w, l in woerter.items()} for s, woerter in A.get("aussprache", {}).items()}
 
 
-def text(z: dict, sprache: str) -> str:
-    """Was gesprochen wird: Lautschrift für Wörter, die das Netz sonst falsch ausspricht, und echte Pausen, wo der Satz innehält."""
+def text(z: dict, sprache: str, tausch: dict | None = None) -> str:
+    """Was gesprochen wird: Lautschrift für Wörter, die das Netz sonst falsch ausspricht, und echte Pausen, wo der Satz innehält.
+    TAUSCH ersetzt Laute nur in dieser Aufnahme (ö offener, wenn es sonst wie ü klingt)."""
     t = z.get(f"{sprache}_tts", z[sprache])
-    kennt = LAUTE.get(sprache, {})
+    kennt = dict(LAUTE.get(sprache, {}))
+    for von, nach in (tausch or {}).items():
+        kennt = {w: l.replace(von, nach) for w, l in kennt.items()}
     if kennt:
         t = re.sub(r"[^\W\d_]+", lambda m: AUF + kennt[m[0]] + ZU if m[0] in kennt else m[0], t)
     if A.get("pausen", True):
@@ -106,7 +109,7 @@ def sprechen(teil: int, teile: int, mod: Path, aus: Path) -> None:
     print(len(meine), "Zeilen,", len(A["aufnahmen"]), "Aufnahmen je Zeile", flush=True)
     for t, art in enumerate(A["aufnahmen"]):
         for z, s in meine:
-            d = {"stream": False, "format": "wav", "speaker_mode": "reference", "topk": 80, **A["werte"], **art.get("werte", {}), "text": text(z, s),
+            d = {"stream": False, "format": "wav", "speaker_mode": "reference", "topk": 80, **A["werte"], **art.get("werte", {}), "text": text(z, s, art.get("laute")),
                  "language": {"de": "de", "en": "en_gb"}[s], "speaker_embedding_id": kennung[s], "seed": zlib.crc32(f"{z['id']}{s}{A.get('lauf', 0)}".encode()) % 1000000 + 7919 * t}
             if z.get("slow"):
                 d["condition_values"] = {**d.get("condition_values", {}), "speaking_rate": round(d.get("condition_values", {}).get("speaking_rate", 13.0) / z["slow"], 2)}
