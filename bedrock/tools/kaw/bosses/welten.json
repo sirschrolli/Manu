@@ -1,4 +1,6 @@
 {
   "_": "Körper der Bosse der Welten (Felder siehe bosse.json).",
-  "reef_colossus": { "hud": 72, "mouth": [0, 1.5, 2.6] }
+  "reef_colossus": { "hud": 72, "mouth": [0, 1.5, 2.6] },
+  "moth_queen": { "hud": 72, "mouth": [0, 1.4, 2.0], "ghostly": true },
+  "glutschmied": { "hud": 64, "mouth": [0, 2.3, 0.9] }
 }

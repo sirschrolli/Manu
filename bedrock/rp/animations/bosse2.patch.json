@@ -1,0 +1,8 @@
+{
+  "glutschmied.animation": {
+    "animations": {
+      "animation.kaw.glutschmied.attack_1": { "bones": { "spear": { "scale": 0 } } },
+      "animation.kaw.glutschmied.attack_2": { "bones": { "spear": { "scale": { "0.0": [0, 0, 0], "1.65": [0, 0, 0], "1.7": [1, 1, 1] } } } }
+    }
+  }
+}

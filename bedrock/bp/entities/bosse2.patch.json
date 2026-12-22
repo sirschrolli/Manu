@@ -1,0 +1,5 @@
+{
+  "moon_moth": {
+    "minecraft:entity": {"components": {"minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}, {"cause": "fly_into_wall", "deals_damage": "no"}]}}}
+  }
+}

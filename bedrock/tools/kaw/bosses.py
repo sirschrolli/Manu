@@ -91,7 +91,9 @@ class Boss:
         c["minecraft:damage_sensor"] = {"triggers": [{"cause": cause, "deals_damage": "no"} for cause in ("fall", "suffocation", "drowning", "fly_into_wall")]}
         still = {"has_gravity": False} if not c.get("minecraft:physics", {}).get("has_gravity", True) else {}
         c["minecraft:physics"] = still
-        for name, physics in (("boden", {}), ("luft", {"has_gravity": False}), ("geist", {"has_gravity": False, "has_collision": False})):
+        # „ghostly“: Im Flug gleitet er durch Laub, Äste und Wände (Bosse, die immer schweben)
+        air = {"has_gravity": False, **({"has_collision": False} if self.entry.get("ghostly") else {})}
+        for name, physics in (("boden", {}), ("luft", air), ("geist", {"has_gravity": False, "has_collision": False})):
             groups[f"kaw:{name}"] = {"minecraft:physics": physics}
             events[f"kaw:{name}"] = {"remove": {"component_groups": [f"kaw:{n}" for n in ("boden", "luft", "geist") if n != name]}, "add": {"component_groups": [f"kaw:{name}"]}}
         # Das Spiel zeigt als Namen der Leiste den Namen des Wesens; ihn setzt boss/core/bar.js samt unsichtbarem Kennzeichen

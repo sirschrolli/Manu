@@ -55,6 +55,23 @@ export function crash(boss, at, radius, damage, { away = 0.8, up = 0.6, least = 
   return n;
 }
 
+/** Gibt einem Wesen genau diese Geschwindigkeit (Blöcke je Tick) – ziehen, festhalten, heranreißen. `y` ohne Angabe: sein Fall bleibt. */
+export function drag(victim, { x, y, z }) {
+  if (!alive(victim)) return;
+  const v = victim.getVelocity();
+  try {
+    victim.applyImpulse({ x: x - v.x, y: y === undefined ? 0 : y - v.y, z: z - v.z });
+  } catch {
+    // reitet gerade
+  }
+}
+
+/** Schleudert ihn im Bogen, damit er in `ticks` Ticks bei `to` ist. */
+export const toss = (victim, to, ticks = 16) => {
+  const l = victim.location;
+  drag(victim, { x: (to.x - l.x) / ticks * 1.15, y: (to.y - l.y) / ticks + 0.04 * ticks, z: (to.z - l.z) / ticks * 1.15 });
+};
+
 /** Hetzt einen gerufenen Diener auf seinen Gegner: Ein Nadelstich in dessen Namen, und er wehrt sich. */
 export function rouse(mob, target) {
   if (!alive(mob) || !alive(target)) return;
