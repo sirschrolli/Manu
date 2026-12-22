@@ -96,6 +96,7 @@
     },
     "kaw:halt": null,
     "kaw:go": null,
+    "kaw:be_busy": null,
     "kaw:touch_mail": {}
   }
 }

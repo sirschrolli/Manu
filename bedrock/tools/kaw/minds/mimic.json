@@ -116,6 +116,7 @@
     "kaw:be_kept": {"add": {"component_groups": ["kaw:kept"]}},
     "kaw:halt": null,
     "kaw:go": null,
+    "kaw:be_busy": null,
     "kaw:touch_open": {},
     "kaw:touch_stranger": {},
     "kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}},

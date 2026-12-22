@@ -2,6 +2,7 @@
 // sie trägt. Feuer: Feuerresistenz · Eis: Schnelligkeit · Blitz: große Schnelligkeit · Natur: Regeneration · Erde: Resistenz · Wasser: Atem und Gunst
 // des Meeres. Jedes Teil aus Eisschuppen schützt vor Frost.
 import { world } from "@minecraft/server";
+import { everyone } from "../../core/everyone.js";
 import { onDamage } from "../../core/damage.js";
 import { every } from "../../core/time.js";
 
@@ -38,7 +39,7 @@ export function refresh(player) {
     if (!now || now.amplifier < level || now.amplifier === level && now.duration < SOON) player.addEffect(id, LONG, { amplifier: level, showParticles: false });
   }
 }
-every(20, () => world.getAllPlayers().forEach(refresh), "Drachenschuppen");
+every(20, () => everyone().forEach(refresh), "Drachenschuppen");
 world.afterEvents.playerLeave.subscribe(event => given.delete(event.playerId));
 
 onDamage("Eisschuppen", 110, hit => {

@@ -77,15 +77,34 @@ function push(entity, mind, v) {
   }
 }
 
+/**
+ * Rechnet `fn` nur jedes `times`-te Mal neu und merkt sich dazwischen das Ergebnis (je Merkzettel und Name). Jede Frage ans Spiel kostet, und auf
+ * einem Handy vier- bis fünfmal so viel wie auf einem Server – was sich von Tick zu Tick kaum ändert, fragen wir seltener.
+ */
+export function seldom(mind, name, times, fn) {
+  const cache = (mind.seldom ??= {}), old = cache[name];
+  if (old && --old.left > 0) return old.value;
+  const value = fn();
+  cache[name] = { value, left: times };
+  return value;
+}
+/** Höhe über dem Boden: hoch oben nur ab und zu gemessen, kurz vor dem Aufsetzen jedes Mal. */
+export function altitude(entity, mind, at = entity.location) {
+  const cache = (mind.seldom ??= {}), old = cache.floor;
+  if (old && --old.left > 0) return at.y - old.value;
+  const value = groundAt(entity.dimension, at), high = at.y - value;
+  cache.floor = { value, left: high > 12 ? 8 : high > 4 ? 3 : 1 };
+  return high;
+}
 /** Steht er auf festem Boden (oder dicht darüber)? Das Spiel weiß es bei Wesen ohne Schwerkraft nicht. */
-export function onFloor(entity, gap = 0.25) {
-  if (entity.isOnGround) return true;
-  return entity.getVelocity().y <= 0.05 && entity.location.y - groundAt(entity.dimension, entity.location) < gap;
+export function onFloor(entity, gap = 0.25, mind = {}) {
+  if (altitude(entity, mind) < gap) return entity.getVelocity().y <= 0.05;
+  return entity.isOnGround;
 }
 
 /** Vergisst Schwung und Richtung (nach Versetzen oder Landen). */
 export function forgetFlight(mind) {
-  mind.v = mind.yaw = mind.last = undefined;
+  mind.v = mind.yaw = mind.last = mind.seldom = undefined;
   mind.blocked = 0;
 }
 export { wrap };

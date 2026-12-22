@@ -87,7 +87,7 @@ function begin(entity) {
     kind.refuse?.(entity, rider);
     return;
   }
-  const mount = { entity, kind, rider, air: false, pace: 0, flight: 0, touch: 0, drop: 0, id: entity.id };
+  const mount = { entity, kind, rider, air: false, pace: 0, down: 0, flight: 0, touch: 0, drop: 0, id: entity.id };
   mounts.set(entity.id, mount);
   kind.on?.(entity, rider);
   // Er sitzt auf, während das Tier schon in der Luft ist: gleich weiterfliegen
@@ -144,11 +144,11 @@ function dust(entity, size) {
 }
 
 // ------------------------------------------------------------------------------------------- Der Takt
-/** Wie schnell er gerade fliegen will: Schwung baut sich in zwei Sekunden auf, hinab schneller, steil hinauf langsamer. */
+/** Wie schnell er gerade fliegen will: Schwung baut sich in zwei Sekunden auf, hinab schneller, steil hinauf langsamer. (Jeden zweiten Tick.) */
 function pace(mount, key) {
   const { entity, kind, rider } = mount;
   const moving = key.forward > 0.1 || len(entity.getVelocity()) > 0.35;      // (simulierte Spieler melden keine Laufrichtung)
-  mount.pace = clamp(mount.pace + (moving ? 0.025 : -0.05), 0, 1);
+  mount.pace = clamp(mount.pace + (moving ? 0.05 : -0.1), 0, 1);
   const down = Math.sin(clamp(rider.getRotation().x, -80, 80) * Math.PI / 180);
   const wanted = kind.speed(entity) * (0.6 + 0.4 * mount.pace) * (down > 0 ? 1 + 0.55 * down * mount.pace : 1 + 0.25 * down);
   if (Math.abs(wanted - (mount.speed ?? 0)) > 0.0015) {
@@ -164,9 +164,10 @@ function pace(mount, key) {
 function airTick(mount, key) {
   const { entity, kind, rider } = mount;
   mount.flight++;
-  const down = pace(mount, key);
+  if (mount.flight % 2) mount.down = pace(mount, key);
+  const { down } = mount;
   kind.lage(entity, key.sneak ? "ridden_sinking" : "ridden_air");
-  if (!key.jump && mount.flight > 15 && onFloor(entity, 0.1)) {
+  if (!key.jump && mount.flight > 15 && onFloor(entity, 0.1, mount)) {
     if (++mount.touch > 3) return setDown(mount);
   } else mount.touch = 0;
   if (mount.flight % 3 === 0) {
@@ -195,10 +196,14 @@ function groundTick(mount, key) {
 every(1, () => {
   for (const mount of [...mounts.values()]) {
     try {
-      const riders = passengers(mount.entity);
-      if (!mount.rider.isValid || !riders.some(r => r.id === mount.rider.id)) {
-        end(mount);
-        continue;
+      // Wer absteigt, meldet sich (kaw:rider_off); alle fünf Ticks schauen wir selbst nach, ob noch jemand oben sitzt
+      mount.age = (mount.age ?? 0) + 1;
+      if (mount.left || mount.age % 5 === 0 || !mount.rider.isValid) {
+        mount.left = false;
+        if (!mount.rider.isValid || !passengers(mount.entity).some(r => r.id === mount.rider.id)) {
+          end(mount);
+          continue;
+        }
       }
       const key = keys(mount.rider);
       if (mount.air) airTick(mount, key);
@@ -217,6 +222,7 @@ onPress((player, button) => {
 
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (eventId === "kaw:rider_on" && entity.isValid && kinds.has(entity.typeId)) guard("Aufsitzen", begin)(entity);
+  else if (eventId === "kaw:rider_off" && mounts.has(entity.id)) mounts.get(entity.id).left = true;
 });
 /** Nach dem Laden: Sitzt noch jemand im Sattel? */
 export const resume = entity => begin(entity);

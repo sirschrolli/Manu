@@ -4,6 +4,7 @@
 //   in den Himmel, oder geduckt Rückkehr
 // Für das Thema „war“: `attack`, `strike`, `recallAll`, `defend(dimension, besitzer, ort, ticks)`; `enemyRule(fn)` sagt, welche Krieger Feinde sind.
 import { world } from "@minecraft/server";
+import { everyone } from "../../core/everyone.js";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { actionbar, t, tell } from "../../core/text.js";
@@ -90,7 +91,7 @@ export function defend(dimension, owner, at, ticks = STRIKE_TICKS) {
   const states = warDragons(dimension, owner, at);
   strike(states, at, undefined, DEFEND_RADIUS, ticks);
   states.forEach(roar);
-  const player = world.getAllPlayers().find(p => p.id === owner);
+  const player = everyone().find(p => p.id === owner);
   if (states.length && player) tell(player, "§6", t("message.kingdomsatwar.dragon_defend", states.length));
   return states.length;
 }

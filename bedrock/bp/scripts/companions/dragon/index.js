@@ -346,15 +346,15 @@ world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => dropState(remo
 
 // Jeder Tick, aber nur für die, die gerade fliegen, kämpfen oder speien
 every(1, () => {
-  for (const state of [...allStates()]) {
+  for (const state of allStates()) {
+    // mit Reiter lenkt companions/ride.js; dann bleibt hier nur der Odem
+    if (state.fresh || !state.breath && !state.cooldown && !state.foe && !state.order && (!flies(state) || ridden(state))) continue;
     const { dragon } = state;
-    if (!dragon.isValid || state.fresh) continue;
-    if (!state.breath && !state.cooldown && !state.foe && !state.order && !flies(state)) continue;
     try {
       if (!alive(dragon)) continue;
       const mount = mountOf(dragon);
       if (!mount) act(state);
-      tickBreath(state, mount?.rider, state.foe);
+      if (state.breath || state.cooldown) tickBreath(state, mount?.rider, state.foe);
     } catch (error) {
       report("Drache", error);
       state.foe = state.order = undefined;

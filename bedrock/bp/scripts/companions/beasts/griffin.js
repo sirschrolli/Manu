@@ -17,7 +17,7 @@ import { FOLLOW, isYoung, modeOf, pet, petOf } from "../pets.js";
 import { flyingMount, mountOf, mountUp, passengers, resume as resumeRide } from "../ride.js";
 import { onFight } from "../targets.js";
 import { consume } from "../touch.js";
-import { forgetFlight, groundAt, steer } from "../wings.js";
+import { forgetFlight, groundAt, seldom, steer } from "../wings.js";
 
 const GRIFFIN = "kingdomsatwar:griffin", HUNGER = "kaw:hungry_at";
 /** Nach einer Beute jagt er so lange nicht; so hoch klettert er vor dem Stoß; so lange braucht er danach. */
@@ -80,7 +80,7 @@ function strike(state) {
   if (s.phase === "climb") {
     s.a += 0.07;
     const x = to.x + Math.cos(s.a) * 5, z = to.z + Math.sin(s.a) * 5;
-    steer(griffin, state, { x, y: Math.max(to.y + CLIMB, groundAt(griffin.dimension, { x, y: at.y, z }) + 4), z }, 0.6, { turn: 10, slow: 3 });
+    steer(griffin, state, { x, y: Math.max(to.y + CLIMB, seldom(state, "climb", 5, () => groundAt(griffin.dimension, { x, y: at.y, z })) + 4), z }, 0.6, { turn: 10, slow: 3 });
     if (s.ticks > 30 && at.y - to.y > 5) {
       phase("dive");
       play(griffin, "screech");
@@ -221,11 +221,11 @@ pet(GRIFFIN, {
 /** Im Sturzflug: Die Fänge treffen, was unter ihm ist – Ungeheuer, Beute und wer den Reiter angegriffen hat. */
 function diving(griffin, rider, mount) {
   const v = griffin.getVelocity(), speed = len(v);
-  if (v.y > -0.45 || speed < 0.75 || now() < (mount.talons ?? 0)) return;
+  if (v.y > -0.45 || speed < 0.75 || mount.flight < (mount.talons ?? 0)) return;
   const at = griffin.location, foe = griffin.dimension.getEntities({ location: { x: at.x + v.x, y: at.y + v.y, z: at.z + v.z }, maxDistance: 3 })
     .find(e => e.id !== griffin.id && e.id !== rider.id && alive(e) && (isFoe(e) || isPrey(e) || mount.enemy === e.id) && mayFight(griffin, e));
   if (!foe) return;
-  mount.talons = now() + 16;
+  mount.talons = mount.flight + 16;
   talons(griffin, foe, CLAWS * WEIGHT * clamp(speed / 0.75, 1, 1.6));
   emit("feat", { player: rider, id: "adventure/griffin_dive" });
 }

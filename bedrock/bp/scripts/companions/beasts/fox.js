@@ -1,6 +1,6 @@
 // Der Fuchs (WildFox): vier Rassen nach der Gegend, schläft bei Tag, beschleicht Hühner und Hasen. Mit rohem Huhn und geduckt gewonnen, folgt er seinem
 // Herrn, kämpft für ihn – und spürt: Alle fünf bis zehn Minuten gräbt er etwas aus und bringt es ihm.
-import { EquipmentSlot, ItemStack } from "@minecraft/server";
+import { ItemStack } from "@minecraft/server";
 import { gameTime } from "../../core/clock.js";
 import { particle, sound } from "../../core/fx.js";
 import { actionbar, t } from "../../core/text.js";
@@ -33,13 +33,8 @@ export function dig(state) {
   digging.set(fox.id, { state, ticks: DIG, find: undefined });
   sound(fox.dimension, "mob.fox.sniff", fox.location, { volume: 1 });
 }
-const hold = (fox, item) => {
-  try {
-    fox.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, item);
-  } catch {
-    // zeigt es eben nicht im Maul
-  }
-};
+/** Etwas ins Maul nehmen (ohne Kennung: loslassen). Mobs haben für Scripts keine Ausrüstung – der Befehl kann es. */
+const hold = (fox, id) => fox.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${id ? `${id} 1 0` : "air"}`);
 function end(task) {
   const { state, find } = task;
   digging.delete(state.id);
@@ -63,7 +58,7 @@ function step(task) {
     if (task.ticks % 12 === 0) sound(fox.dimension, "dig.grass", nose, { volume: 0.6, pitch: 0.9 });
     if (task.ticks > 0) return;
     Object.assign(task, { find: rollFind(), ticks: 400 });
-    hold(fox, new ItemStack(task.find));
+    hold(fox, task.find);
     sound(fox.dimension, "mob.fox.sniff", fox.location, { volume: 1, pitch: 1.3 });
     return;
   }

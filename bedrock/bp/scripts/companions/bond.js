@@ -1,11 +1,13 @@
 // Wer zu wem gehört. Jedes gezähmte Wesen – eigene, Drachen und die Tiere mit Vanilla-Kennung – trägt die Kennung seines Herrn in der
-// Eigenschaft „kaw:owner“ (für andere Themen: `ownerId(wesen)`). Das Buch der Gefährten merkt sich, wo jedes zuletzt war: So findet der
+// Eigenschaft „kaw:owner“ (andere Themen fragen core/owner.js: `ownerId(wesen)`). Das Buch der Gefährten merkt sich, wo jedes zuletzt war: So findet der
 // Herr es im Hauptmenü wieder und kann es rufen, auch wenn seine Gegend gerade nicht geladen ist.
 import { world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { everyone } from "../core/everyone.js";
 import { menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
+import { ownerId } from "../core/owner.js";
 import { book } from "../core/store.js";
 import { actionbar, join, t, tell } from "../core/text.js";
 import { every, later, now, report, wait } from "../core/time.js";
@@ -15,14 +17,16 @@ import { particle } from "../core/fx.js";
 const OWNER = "kaw:owner", OWNER_NAME = "kaw:owner_name";
 const companions = book("kaw:companions", () => ({}));                       // Herr -> { Wesen -> { t, n, d, at, m } }
 
-export const ownerId = entity => (entity?.isValid ? entity.getDynamicProperty(OWNER) : undefined);
+export { ownerId };
+/** Was am Wesen selbst steht (für die Antwort an andere – `ownerId` fragt am Ende auch hier nach). */
+const written = entity => (entity?.isValid ? entity.getDynamicProperty(OWNER) : undefined);
 export const ownerName = entity => entity.getDynamicProperty(OWNER_NAME) ?? "?";
 export const owns = (player, entity) => ownerId(entity) === player.id;
 export const isTame = entity => ownerId(entity) !== undefined;
 /** Der Herr, wenn er im Spiel ist (gleich wo). */
 export const ownerOf = entity => {
   const id = ownerId(entity);
-  return id === undefined ? undefined : world.getAllPlayers().find(player => player.id === id);
+  return id === undefined ? undefined : everyone().find(player => player.id === id);
 };
 /** Der Herr, wenn er da ist: lebt, in derselben Welt, kein Zuschauer. */
 export const presentOwner = entity => {
@@ -34,9 +38,9 @@ export const presentOwner = entity => {
 export const nameOf = entity => entity.nameTag || { translate: entity.localizationKey };
 
 // ------------------------------------------------------------------------------------------- Freund und Feind
-answer("owner", ({ entity }) => ownerId(entity));
+answer("owner", ({ entity }) => written(entity));
 /** Wem gehört das Wesen – auch Soldaten und Bürger, die andere Themen verwalten? Ein Spieler gehört sich selbst. */
-const lordOf = entity => (entity.typeId === "minecraft:player" ? entity.id : ask("owner", { entity }));
+const lordOf = entity => (entity.typeId === "minecraft:player" ? entity.id : ownerId(entity));
 
 /** Gehört `target` zur Seite von `entity` (sein Herr, dessen Tiere, Soldaten und Gruppe)? */
 export function isAlly(entity, target) {
@@ -45,7 +49,7 @@ export function isAlly(entity, target) {
   const lord = lordOf(target);
   if (lord === undefined) return false;
   if (lord === owner) return true;
-  const player = ownerOf(entity), other = world.getAllPlayers().find(p => p.id === lord);
+  const player = ownerOf(entity), other = everyone().find(p => p.id === lord);
   return !!player && !!other && ask("friends", { player, other }, false);
 }
 
@@ -58,7 +62,7 @@ export const isMonster = entity => entity.typeId !== "minecraft:player" && has(e
 export const isFoe = entity => isMonster(entity) && !has(entity, "creeper");
 /** Wen ein Begleiter für seinen Herrn angreift – wie ein Wolf: keine Creeper, keine Rüstungsständer, keine zahmen Tiere, keine Mitspieler. */
 export const mayFight = (entity, target) => target.typeId !== "minecraft:player" && target.typeId !== "minecraft:armor_stand" && !has(target, "creeper") && !has(target, "inanimate")
-  && ownerId(target) === undefined && !target.hasComponent("minecraft:is_tamed") && !isAlly(entity, target);
+  && written(target) === undefined && !target.hasComponent("minecraft:is_tamed") && !isAlly(entity, target);
 
 // ------------------------------------------------------------------------------------------- Das Buch
 const place = ({ x, y, z }) => [Math.round(x), Math.round(y), Math.round(z)];
@@ -105,7 +109,18 @@ export function welcome(player, entity, hint) {
 
 // Tiere, die das Spiel selbst zähmt (Wolf, Katze, Papagei, Pferd …) und unsere, deren Verhalten es ihm überlässt
 on("tamed", ({ player, entity }) => {
-  if (ownerId(entity) === undefined) bond(entity, player);
+  if (written(entity) === undefined) bond(entity, player);
+});
+
+// Wer durch Aufsitzen zahm wird (Pferd, Esel, Mammut …), den meldet das Spiel nicht immer: Dann gehört er dem, der gerade oben sitzt oder daneben steht
+world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
+  if (eventId !== "minecraft:on_tame" || !entity.isValid) return;
+  const rider = entity.getComponent("minecraft:rideable")?.getRiders().find(r => r.typeId === "minecraft:player");
+  later(3, () => {
+    if (!entity.isValid || written(entity) !== undefined) return;
+    const player = ownerOf(entity) ?? (rider?.isValid ? rider : undefined) ?? entity.dimension.getPlayers({ location: entity.location, maxDistance: 6, closest: 1 })[0];
+    if (player) emit("tamed", { player, entity, id: entity.typeId });
+  }, "zahm geworden");
 });
 
 // Wer durch Aufsitzen zahm wird (Pferd, Esel, Mammut …), den meldet das Spiel nicht immer: Dann gehört er dem, der gerade oben sitzt oder daneben steht
@@ -120,7 +135,7 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
 });
 
 every(100, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     for (const [id] of companionsOf(player)) {
       const entity = world.getEntity(id);
       if (entity?.isValid) note(entity);

@@ -6,7 +6,7 @@ import { sound } from "../../core/fx.js";
 import { chance, clamp, dist, dot, facing, flat, norm, rand, sub } from "../../core/vec.js";
 import { later } from "../../core/time.js";
 import { isAlly, isFoe, mayFight, presentOwner } from "../bond.js";
-import { forgetFlight, groundAt, onFloor, settle, steer } from "../wings.js";
+import { forgetFlight, groundAt, onFloor, seldom, settle, steer } from "../wings.js";
 import { ROAM, SIT, FOLLOW, flies, keepDistance, maxTurn, ridden, setLage, stageOf, toOrders } from "./data.js";
 import { middleOf, mouthOf, startBreath } from "./breath.js";
 import { IDLE_TICKS, RETREAT_HEALTH, canWar, nearestEnemy, retreat } from "./war.js";
@@ -38,7 +38,7 @@ export function land(state) {
 /** Berührt er den Boden, legt er nach ein paar Ticks die Flügel an. */
 function touchDown(state) {
   state.flight++;
-  if (state.flight > 20 && onFloor(state.dragon)) {
+  if (state.flight > 20 && onFloor(state.dragon, 0.25, state)) {
     if (++state.ground > 5) land(state);
   } else state.ground = 0;
 }
@@ -149,9 +149,9 @@ const grounded = owner => owner.isOnGround || owner.isInWater || owner.location.
 
 function follow(state, owner) {
   const { dragon } = state, at = dragon.location, to = owner.location, level = flat(at, to), keep = keepDistance(state);
-  const still = grounded(owner);
+  const still = seldom(state, "still", 4, () => grounded(owner));
   const close = level < keep + 4;
-  if (still && close && level > keep * 0.5 && onFloor(dragon)) return land(state);
+  if (still && close && level > keep * 0.5 && onFloor(dragon, 0.25, state)) return land(state);
   const up = level > 12 ? 3 : still && level < 10 + keep ? -0.5 : 1.5;
   // neben dem Herrn landen, nicht auf ihm: mit Abstand (der Hals reicht weit nach vorn)
   const away = level > 1 ? norm({ x: at.x - to.x, y: 0, z: at.z - to.z }) : facing(dragon.getRotation().y + 90);
@@ -189,7 +189,7 @@ function warFlight(state) {
     order.orbit += 0.045;
     order.phase = "approach";
     order.ticks = 0;
-    return steer(dragon, state, { x: c.x + Math.cos(order.orbit) * r, y: groundAt(dragon.dimension, c) + 15, z: c.z + Math.sin(order.orbit) * r }, 0.6, { turn: maxTurn(state) });
+    return steer(dragon, state, { x: c.x + Math.cos(order.orbit) * r, y: seldom(state, "place", 20, () => groundAt(dragon.dimension, c)) + 15, z: c.z + Math.sin(order.orbit) * r }, 0.6, { turn: maxTurn(state) });
   }
   const t = foe.location, level = Math.max(0.1, flat(at, t)), away = { x: (at.x - t.x) / level, z: (at.z - t.z) / level };
   const phase = name => Object.assign(order, { phase: name, ticks: 0 });
@@ -280,9 +280,9 @@ export function act(state) {
   if (!flies(state)) return;
   touchDown(state);
   if (!flies(state)) return;
-  const owner = state.saved.mode === FOLLOW ? presentOwner(state.dragon) : undefined;
+  const owner = state.saved.mode === FOLLOW ? seldom(state, "owner", 10, () => presentOwner(state.dragon)) : undefined;
   if (state.saved.mode === ROAM) roam(state);
-  else if (owner && flat(owner.location, state.dragon.location) < 96) follow(state, owner);
+  else if (owner?.isValid && flat(owner.location, state.dragon.location) < 96) follow(state, owner);
   else settle(state.dragon, state);
 }
 

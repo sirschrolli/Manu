@@ -18,7 +18,7 @@ import { creatureOf, intruder } from "./creatures.js";
 import { FOLLOW, SIT, isYoung, modeOf } from "./pets.js";
 import { mountOf, passengers, ridingOn } from "./ride.js";
 import { onFight } from "./targets.js";
-import { forgetFlight, groundAt, onFloor, settle, steer } from "./wings.js";
+import { forgetFlight, groundAt, onFloor, seldom, settle, steer } from "./wings.js";
 
 const kinds = new Map();
 /** Wer gerade in der Luft ist: nur sie rechnen jeden Tick. */
@@ -83,13 +83,14 @@ export function wake(state) {
 }
 /** Für `order`: Befehl eines Herrn – in der Luft landet er dafür erst. */
 export function birdOrder(state, mode) {
+  if (state.seldom) state.seldom.owner = state.seldom.tame = undefined;
   if (state.air) state.pet.setProperty("kingdomsatwar:mode", mode);
   else goGround(state, mode);
 }
 
 /** Setzt er auf? Er zählt ein paar Ticks, damit ein Streifen über den Boden noch keine Landung ist. */
 function touches(state, gap = 0.2) {
-  state.touch = onFloor(state.pet, gap) || state.pet.isInWater && kindOf(state).water ? (state.touch ?? 0) + 1 : 0;
+  state.touch = onFloor(state.pet, gap, state) || state.pet.isInWater && kindOf(state).water ? (state.touch ?? 0) + 1 : 0;
   return state.touch > 1;
 }
 const go = (state, target, factor, more) => {
@@ -159,12 +160,12 @@ export function comeTo(state, owner) {
   if (!state.air) takeOff(state, 0.1);
 }
 function accompany(state, owner) {
-  const { pet } = state, k = kindOf(state), up = aloft(owner), far = dist(pet.location, owner.location), to = owner.location;
+  const { pet } = state, k = kindOf(state), up = seldom(state, "aloft", 5, () => aloft(owner)), far = dist(pet.location, owner.location), to = owner.location;
   if (far > 48) return comeTo(state, owner);
   state.around ??= Math.atan2(pet.location.z - to.z, pet.location.x - to.x);
   if (!up && far < k.flight * 0.65) {                                        // neben ihm landen
     const x = to.x + Math.cos(state.around) * k.landing, z = to.z + Math.sin(state.around) * k.landing;
-    go(state, { x, y: groundAt(pet.dimension, { x, y: to.y + 1, z }) - 0.1, z }, 0.6, { slow: 2, lowest: 0.35 });
+    go(state, { x, y: seldom(state, "beside", 4, () => groundAt(pet.dimension, { x, y: to.y + 1, z })) - 0.1, z }, 0.6, { slow: 2, lowest: 0.35 });
     if (state.airTicks > 12 && touches(state)) {
       state.around = undefined;
       land(state);
@@ -173,11 +174,11 @@ function accompany(state, owner) {
   }
   state.around += 0.18 / Math.max(1, k.circle);
   const r = k.circle * (up ? 1.5 : 1), x = to.x + Math.cos(state.around) * r, z = to.z + Math.sin(state.around) * r;
-  return go(state, { x, y: Math.max(to.y + (up ? 1 : r + 1), groundAt(pet.dimension, { x, y: to.y + 3, z }) + 2), z }, far > 16 ? 1.8 : 1.1);
+  return go(state, { x, y: Math.max(to.y + (up ? 1 : r + 1), seldom(state, "round", 5, () => groundAt(pet.dimension, { x, y: to.y + 3, z })) + 2), z }, far > 16 ? 1.8 : 1.1);
 }
 function comeDown(state) {
   const { pet } = state;
-  go(state, { ...pet.location, y: groundAt(pet.dimension, pet.location) - 0.1 }, 0.5);
+  go(state, { ...pet.location, y: seldom(state, "below", 5, () => groundAt(pet.dimension, pet.location)) - 0.1 }, 0.5);
   if (touches(state) || state.airTicks > 900) land(state);
 }
 
@@ -251,13 +252,13 @@ function flight(state) {
     if (k.water) return void land(state);
     return go(state, { ...pet.location, y: pet.location.y + 4 }, 1);
   }
-  if (isTame(pet)) {
+  if (seldom(state, "tame", 20, () => isTame(pet))) {
     if (state.foe) {
       if (alive(state.foe) && state.foe.dimension.id === pet.dimension.id && dist(state.foe.location, pet.location) < 32) return harass(state);
       state.foe = undefined;
     }
-    const owner = modeOf(pet) === FOLLOW ? presentOwner(pet) : undefined;
-    if (owner) return accompany(state, owner);
+    const owner = seldom(state, "owner", 8, () => (modeOf(pet) === FOLLOW ? presentOwner(pet) : undefined));
+    if (owner?.isValid) return accompany(state, owner);
     return comeDown(state);
   }
   if (state.spot) return glideDown(state);

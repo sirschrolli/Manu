@@ -1,5 +1,6 @@
 // Was andere Themen über Tiere wissen wollen – für alle Arten, auch die von Minecraft: wer aufsitzt („rode“) und was zur Welt kommt („bred“).
 import { world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
 import { emit } from "../core/bus.js";
 import { every, guard } from "../core/time.js";
 import { dist } from "../core/vec.js";
@@ -7,7 +8,7 @@ import { ridingOn } from "./ride.js";
 
 const saddles = new Map();                                                   // Spieler -> worauf er sitzt
 every(10, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const mount = ridingOn(player), before = saddles.get(player.id);
     if (mount?.id === before) continue;
     if (!mount) saddles.delete(player.id);

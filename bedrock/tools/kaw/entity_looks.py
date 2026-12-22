@@ -41,11 +41,32 @@ class Pictures:
                 self.ctx.warn(f"Bild fehlt: {identifier}")
         return self.cache[identifier]
 
+    @staticmethod
+    def worn(name, x, y, z, size, axis):
+        """Welche Stellen eines Kastens Leder sind (x, y von oben, z von hinten: 0 bis 1): Sitz und Blätter, darunter der Gurt; am Kopf nur Riemen.
+        Das Sattelbild von Minecraft bedeckt den ganzen Leib, ist aber fast überall durchsichtig – ohne diese Regel ritte man ein Tier aus Leder."""
+        w, h, d = size
+        if np.prod(np.maximum(size, 0.5)) < 60:
+            return np.ones_like(x, bool)
+        along = np.abs(z - 0.5) * d
+        if "reins" in name:
+            return y > 0.86
+        if any(part in name for part in ("bridle", "head", "mouth")):
+            strap = np.abs(y - 0.55) * h < 0.9
+            cheek = np.abs(z - 0.2) * d < 1.0
+            return strap | cheek if axis != 1 else cheek
+        half = min(5.6, d * 0.46)
+        if axis == 1:
+            return np.where(y < 0.5, along < half, along < 1.1)
+        if axis == 0:
+            return (y * h < min(8, h * 0.66)) & (along < half - 1) | (along < 1.1)
+        return (y * h < 2) & (d <= 12)
+
     def leather(self, identifier, parts):
         """Sattel und Zaumzeug: Das Bild von Minecraft nehmen wir nicht mit – hier malt der Umwandler ein eigenes in Leder und Messing."""
         size = None
-        faces = [(c, f) for p in parts for c in p["cubes"] for f in c["faces"]]
-        for cube, face in faces:
+        faces = [(p["name"], c, f) for p in parts for c in p["cubes"] for f in c["faces"]]
+        for _, cube, face in faces:
             v = np.array(face["v"], float)
             spread = v[:, :3].max(0) - v[:, :3].min(0)
             du, dv = v[:, 3].max() - v[:, 3].min(), v[:, 4].max() - v[:, 4].min()
@@ -58,27 +79,36 @@ class Pictures:
             size = (64, 64)
         rng = np.random.default_rng(7)
         picture = np.zeros((size[1], size[0], 4), np.uint8)
-        for cube, face in faces:
+        for name, cube, face in faces:
             v = np.array(face["v"], float)
             x0, x1 = sorted((round(v[:, 3].min() * size[0]), round(v[:, 3].max() * size[0])))
             y0, y1 = sorted((round(v[:, 4].min() * size[1]), round(v[:, 4].max() * size[1])))
             if x1 <= x0 or y1 <= y0:
                 continue
-            dims = np.array(cube["max"], float) - np.array(cube["min"], float)
+            low, dims = np.array(cube["min"], float), np.array(cube["max"], float) - np.array(cube["min"], float)
             small = np.prod(np.maximum(dims, 0.5)) < 14
             base = np.array([176, 146, 74] if small else [122, 74, 38], float)
-            shade = {1: 1.0, 0: 0.86, 2: 0.93}[int(np.argmin(v[:, :3].max(0) - v[:, :3].min(0)))]
+            axis = int(np.argmin(v[:, :3].max(0) - v[:, :3].min(0)))
+            shade = {1: 1.0, 0: 0.86, 2: 0.93}[axis]
             h, w = y1 - y0, x1 - x0
+            # wo am Tier jeder Bildpunkt sitzt (die Fläche ist ein Rechteck: drei Ecken genügen)
+            a = np.linalg.lstsq(np.c_[v[:, 3:5], np.ones(len(v))], v[:, :3], rcond=None)[0][:2]
+            origin = v[0, :3] - v[0, 3] * a[0] - v[0, 4] * a[1]
+            us, vs = np.meshgrid((np.arange(x0, x1) + 0.5) / size[0], (np.arange(y0, y1) + 0.5) / size[1])
+            where = (origin + us[..., None] * a[0] + vs[..., None] * a[1] - low) / np.maximum(dims, 1e-3)
+            mask = self.worn(name, where[..., 0], where[..., 1], where[..., 2], dims, axis)
             tone = base * shade * (1 + rng.uniform(-0.07, 0.07, (h, w, 1)))
+            # dunkler Rand, eine helle Naht
+            full = np.pad(mask, 1)
+            inner = full[:-2, 1:-1] & full[2:, 1:-1] & full[1:-1, :-2] & full[1:-1, 2:]
+            tone = np.where((mask & ~inner)[..., None], tone * 0.72, tone)
             if h > 3 and w > 3:
-                edge = np.zeros((h, w, 1), bool)
-                edge[[0, -1], :] = edge[:, [0, -1]] = True
-                tone = np.where(edge, tone * 0.72, tone)
-                seam = np.zeros((h, w, 1), bool)
-                seam[1, 1:-1:2] = seam[-2, 1:-1:2] = True
-                tone = np.where(seam, np.array([196, 158, 104.0]), tone)
-            picture[y0:y1, x0:x1, :3] = np.clip(tone, 0, 255)
-            picture[y0:y1, x0:x1, 3] = 255
+                again = np.pad(inner, 1)
+                seam = inner & ~(again[:-2, 1:-1] & again[2:, 1:-1] & again[1:-1, :-2] & again[1:-1, 2:]) & ((np.indices(mask.shape).sum(0) % 2) == 0)
+                tone = np.where(seam[..., None], np.array([196, 158, 104.0]), tone)
+            region = picture[y0:y1, x0:x1]
+            region[mask, :3] = np.clip(tone, 0, 255)[mask]
+            region[mask, 3] = 255
         self.cache[identifier] = Image.fromarray(picture, "RGBA")
 
     @staticmethod
@@ -451,7 +481,7 @@ class Look:
                 per_look.append(same[key[2] - 1] if len(same) >= key[2] else None)
             self.layer(f"s{number}", per_look, None)
 
-    def layer(self, label, per_look, condition):
+    def layer(self, label, per_look, condition, bare=()):
         per_look = [n if n and self.pictures.load(n["tex"]) is not None else None for n in per_look]
         nodes = [n for n in per_look if n]
         if not nodes:
@@ -463,6 +493,9 @@ class Look:
             if image is not None:
                 self.size.setdefault(model, image.size)
         self.geometries[label] = self.geometries["default"] if model == self.main else self.geometry_of(model, "_" + label)
+        for b in self.files["geo"][self.geometries[label]]["bones"] if bare else ():     # Knochen bleibt, Kästen weg
+            if b["name"] in {bone(p) for p in bare}:
+                b.pop("cubes", None)
         glow = kind in ("eyes", "kingdomsatwar_glow", "energy_swirl", "entity_translucent_emissive", "breeze_wind") or nodes[0].get("bright")
         glass = kind not in ("entity_cutout", "armor_cutout_no_cull", "entity_cutout_cull") or self.pictures.glassy(nodes[0]["tex"])
         self.materials[label] = GLASSY if glass else CUTOUT
@@ -530,9 +563,12 @@ class Look:
             if not more:
                 continue
             if slot == "saddle":
+                parts = self.shot["models"][more[0]["m"]]["geometry"]
+                tack = [p for p in parts if re.search("saddle|bridle|reins", p["name"])] or [p for p in parts if p["name"] in ("shell", "body") and p["cubes"]][-1:]
                 if self.pictures.load(more[0]["tex"]) is None:
-                    self.pictures.leather(more[0]["tex"], self.shot["models"][more[0]["m"]]["geometry"])
-                self.layer("sattel", [more[0]] * len(self.look_keys), "query.is_saddled")
+                    self.pictures.leather(more[0]["tex"], tack)
+                # der Leib des Tiers steckt noch einmal im Sattelmodell: weg damit
+                self.layer("sattel", [more[0]] * len(self.look_keys), "query.is_saddled", {p["name"] for p in parts if p["cubes"] and p not in tack})
             elif slot == "body":
                 armor.append((item, more))
         for label, spec in self.table.get("layers", {}).items():
@@ -542,6 +578,8 @@ class Look:
             self.vanilla_armor(armor[0][1][0]["m"], self.table["armor_paths"], condition)
         elif armor and condition:
             self.armor([(i, m) for i, m in armor if all(n["tex"].startswith("kingdomsatwar:") for n in m)], condition)
+        if armor and self.table.get("own_armor"):          # unsere Harnische an einem Tier, das auch die von Minecraft trägt
+            self.armor([(i, m) for i, m in armor if all(n["tex"].startswith("kingdomsatwar:") for n in m)], self.table["own_armor"], "harnisch")
 
     def own_layer(self, label, spec):
         """Eine Schicht, die der Export nicht mitgezeichnet hat (Sattel des Greifen, die Truhe um die Mimik): Kästen je Knochen, wie in Java
@@ -580,14 +618,14 @@ class Look:
         self.controllers.append((".panzer", {"geometry": "Geometry.panzer", "materials": [{"*": "Material.panzer"}], "arrays": {"textures": {"Array.panzer": names}},
                                              "textures": [f"Array.panzer[{index} - 1]"]}, f"{index} > 0"))
 
-    def armor(self, armor, index):
+    def armor(self, armor, index, name="panzer"):
         """Panzer: ein Bild je Gegenstand; `index` ist die Formel für die Nummer (0 = keiner)."""
         if not armor:
             return
         layers = max(len(m) for _, m in armor)
         for j in range(layers):
             nodes = [m[j] if len(m) > j else None for _, m in armor]
-            label = f"panzer{j + 1}" if layers > 1 else "panzer"
+            label = f"{name}{j + 1}" if layers > 1 else name
             first = next(n for n in nodes if n)
             image = self.pictures.load(first["tex"])
             if image is None:

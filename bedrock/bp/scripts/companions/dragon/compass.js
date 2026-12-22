@@ -2,6 +2,7 @@
 // Richtung und Entfernung. Antippen nennt sie ausführlich, geduckt antippen wählt das nächste Nest. In der Leere, im Abgrund und in der
 // Schattenwelt kennt er nur ein Ziel. (Eine drehende Nadel gibt es in Bedrock nur beim Kompass von Minecraft – hier zeigt ein Pfeil.)
 import { world } from "@minecraft/server";
+import { everyone } from "../../core/everyone.js";
 import { ask, on } from "../../core/bus.js";
 import { sound } from "../../core/fx.js";
 import { book } from "../../core/store.js";
@@ -84,7 +85,7 @@ world.afterEvents.itemUse.subscribe(guard("Drachenkompass", ({ source, itemStack
 }));
 
 every(10, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const slot = player.getComponent("minecraft:equippable")?.getEquipmentSlot("Mainhand");
     if (!slot?.hasItem() || slot.typeId !== COMPASS) continue;
     const left = shown.get(player.id) ?? 0;

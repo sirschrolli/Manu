@@ -78,6 +78,7 @@
       "set_property": {"kingdomsatwar:mode": 1}
     },
     "kaw:halt": null,
-    "kaw:go": null
+    "kaw:go": null,
+    "kaw:be_busy": null
   }
 }

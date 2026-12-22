@@ -87,6 +87,8 @@
     "kaw:be_follow": null,
     "kaw:be_sit": null,
     "kaw:be_busy": null,
+    "kaw:halt": null,
+    "kaw:go": null,
     "kaw:be_still": {"remove": {"component_groups": ["kaw:walk"]}, "add": {"component_groups": ["kaw:still"]}},
     "kaw:be_free": {"remove": {"component_groups": ["kaw:still", "kaw:ride_water", "kaw:ride_land"]}, "add": {"component_groups": ["kaw:walk", "kaw:free"]}},
     "kaw:be_ridden_water": {"remove": {"component_groups": ["kaw:walk", "kaw:still", "kaw:ride_land", "kaw:free"]}, "add": {"component_groups": ["kaw:ride_water"]}},

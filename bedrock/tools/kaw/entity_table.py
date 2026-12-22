@@ -103,9 +103,13 @@ TABLE = {
                        "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}, "seconds": {"jump_completion": 0.12}},
     # Farbe 0 weiß, 1 creme, 2 Fuchs, 3 braun, 4 schwarz, 5 grau, 6 dunkelbraun; Abzeichen 2 und 3 sind gescheckt
     "horse": {"look_variable": "variable.look",
+              # Harnische der Mod: Sie liegen im Rüstungsplatz des Pferdes (scripts/companions/beasts/horse.js)
+              "own_armor": "variable.harnisch",
               "pre_animation": ["variable.look = (query.mark_variant == 2 || query.mark_variant == 3) ? 4 : (query.mark_variant == 4 ? 8 : (query.variant == 2 ? 0 : "
                                 "(query.variant == 3 ? 1 : (query.variant == 4 ? 2 : (query.variant == 0 || query.variant == 5 ? 3 : (query.variant == 6 ? 6 : "
-                                "(query.mark_variant == 1 ? 5 : 7)))))));"],
+                                "(query.mark_variant == 1 ? 5 : 7)))))));",
+                                "variable.harnisch = query.is_item_name_any('slot.armor.body', 'kingdomsatwar:steel_barding') ? 2 : (query.is_item_name_any('slot.armor.body', 'kingdomsatwar:chain_barding') "
+                                "? 1 : (query.is_item_name_any('slot.armor.body', 'kingdomsatwar:mithril_barding') ? 3 : 0));"],
               "armor": "query.armor_texture_slot(4)",
               "poses": {"has_chest": "", "mule": "", "armored": "", "ridden": "", "animate_tail": "", "eat": "query.is_grazing", "stand": "query.is_standing", "feeding": ""}},
     "warhorse": {"armor": "query.property('kingdomsatwar:armor')",

@@ -16,6 +16,7 @@ import "./beasts/vanilla.js";
 // Reittiere
 import "./news.js";
 import "./mounts.js";
+import "./beasts/horse.js";
 import "./beasts/mammoth.js";
 import "./beasts/primeval_elk.js";
 import "./beasts/giant_turtle.js";

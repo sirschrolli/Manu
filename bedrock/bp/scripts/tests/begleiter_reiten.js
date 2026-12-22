@@ -8,6 +8,7 @@ import { companionsOf, ownerId } from "../companions/bond.js";
 import { pretend, press } from "../companions/inputs.js";
 import { FOLLOW, petOf, tame } from "../companions/pets.js";
 import { mountOf, ridingOn } from "../companions/ride.js";
+import { harness } from "../companions/beasts/horse.js";
 import { stampede } from "../companions/beasts/mammoth.js";
 
 const say = (...x) => console.warn("[KAW] Reiten:", ...x.map(v => (typeof v === "string" ? v : JSON.stringify(v, (k, n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n)))));
@@ -36,7 +37,7 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(5);
   };
   // ---- Am Boden
-  for (const [id, hp, packs, seats] of [["minecraft:donkey", [15, 30], true, 1], ["minecraft:mule", [15, 30], true, 1], ["kingdomsatwar:warhorse", [40, 40], false, 1], ["kingdomsatwar:primeval_elk", [40, 56], true, 1], ["kingdomsatwar:mammoth", [64, 76], true, 2]]) {
+  for (const [id, hp, packs, seats] of [["minecraft:donkey", [15, 30], true, 1], ["minecraft:mule", [15, 30], true, 1], ["kingdomsatwar:primeval_elk", [40, 56], true, 1], ["kingdomsatwar:mammoth", [64, 76], true, 2]]) {
     const name = id.split(":")[1];
     me.teleport({ x: 0.5, y: at.y, z: -14.5 }, { rotation: { x: 0, y: 0 } });
     const beast = dimension.spawnEntity(id, { x: 0.5, y: at.y, z: -11.5 }, { initialRotation: 0 });
@@ -91,7 +92,7 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
       for (const f of foes) f.addEffect("slowness", 200, { amplifier: 6 });
       await wait(12);                                                        // (die Härte der Welt macht sie erst zäher)
       const front = beast.location.z + 5;
-      foes.forEach((f, i) => f.teleport({ x: -1.5 + i * 2, y: at.y, z: front }));
+      foes.forEach((f, i) => f.teleport({ x: -0.9 + i * 1.4, y: at.y, z: front }));
       beast.teleport(beast.location, { rotation: { x: 0, y: 0 } });
       const lives = foes.map(f => health(f).currentValue);
       stampede(beast, me, true);
@@ -105,6 +106,38 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(1);
     for (const e of dimension.getEntities({ location: at, maxDistance: 30, type: "minecraft:item" })) e.remove();
   }
+  // ---- Pferd im Stahlharnisch; das Schlachtross eines gefallenen Lanzenreiters
+  me.teleport({ x: 0.5, y: at.y, z: -14.5 }, { rotation: { x: 0, y: 0 } });
+  const horse = dimension.spawnEntity("minecraft:horse", { x: 0.5, y: at.y, z: -12 });
+  horse.triggerEvent("minecraft:ageable_grow_up");
+  await wait(3);
+  horse.getComponent("minecraft:tamemount").tameToPlayer(true, me);
+  await wait(4);
+  hold("kingdomsatwar:steel_barding");
+  ok(harness(horse, me) && !bag.getItem(0) && horse.getComponent("minecraft:inventory").container.getItem(1)?.typeId === "kingdomsatwar:steel_barding", "Pferd: der Harnisch sitzt nicht");
+  hold("kingdomsatwar:mithril_barding");
+  ok(harness(horse, me) && bag.getItem(0)?.typeId === "kingdomsatwar:steel_barding", "Pferd: der alte Harnisch kommt nicht zurück");
+  const bare = health(horse).currentValue;
+  horse.applyDamage(8, { cause: "entityAttack", damagingEntity: me });
+  await wait(1);
+  ok(bare - health(horse).currentValue < 5.5, `Pferd: Mithril hält nur ${8 - bare + health(horse).currentValue} von 8 ab`);
+  horse.remove();
+  hold();
+  const steed = dimension.spawnEntity("kingdomsatwar:warhorse", { x: 0.5, y: at.y, z: -12 }, { initialRotation: 0 });
+  steed.triggerEvent("kaw:saddle");
+  steed.triggerEvent("kaw:free");
+  await wait(3);
+  steed.getComponent("minecraft:rideable").addRider(me);
+  await wait(3);
+  const gate = { ...steed.location };
+  me.setRotation({ x: 0, y: 0 });
+  await act("walk", 0, 1, 1);
+  await wait(30);
+  ok(flat(gate, steed.location) > 9, `Schlachtross: trägt seinen Herrn nur ${flat(gate, steed.location).toFixed(1)} Blöcke weit`);
+  await act("stop");
+  steed.getComponent("minecraft:rideable").ejectRiders();
+  await wait(2);
+  steed.remove();
   // ---- Die Herde hilft
   me.teleport({ x: 14.5, y: at.y, z: 14.5 });
   const herd = [-4, 4].map(x => dimension.spawnEntity("kingdomsatwar:mammoth", { x, y: at.y, z: -6 }));
