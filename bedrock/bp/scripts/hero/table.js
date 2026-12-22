@@ -2,7 +2,7 @@
 // Zimmermann und Hirte.
 import { GameMode, ItemStack, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
-import { heal } from "../core/combat.js";
+import { heal, nearestPlayer } from "../core/combat.js";
 import { hand } from "../core/coins.js";
 import { HARMFUL } from "../core/effects.js";
 import { stat } from "../core/stats.js";
@@ -16,12 +16,18 @@ import { has, rank } from "./state.js";
 
 const FEAST = ["strength", "speed", "regeneration", "resistance", "haste", "jump_boost", "fire_resistance"];
 
-function eat(player, food) {
-  const cooking = PER.COOKING_SATURATION * rank(player, "cooking");
-  if (cooking > 0) {
-    const full = player.getComponent("minecraft:player.saturation"), hunger = player.getComponent("minecraft:player.hunger");
-    full.setCurrentValue(Math.min(hunger.currentValue, full.currentValue + food.nutrition * food.saturationModifier * 2 * cooking));
-  }
+/** Spieler -> Sättigung, als er zu essen anfing. Was ein Essen wert ist, verrät Bedrock den Scripts nur bei manchen – darum zählt, was dazukam. */
+const started = new Map();
+const saturation = player => player.getComponent("minecraft:player.saturation");
+world.afterEvents.itemStartUse.subscribe(guard("Essen", ({ source: player, itemStack }) => {
+  if (itemStack?.hasTag("minecraft:is_food")) started.set(player.id, saturation(player).currentValue);
+}));
+
+function eat(player) {
+  const cooking = PER.COOKING_SATURATION * rank(player, "cooking"), full = saturation(player);
+  const gained = full.currentValue - (started.get(player.id) ?? full.currentValue);
+  started.delete(player.id);
+  if (cooking > 0 && gained > 0) full.setCurrentValue(Math.min(player.getComponent("minecraft:player.hunger").currentValue, full.currentValue + gained * cooking));
   const gourmet = rank(player, "gourmet");
   if (gourmet) heal(player, PER.GOURMET_HEAL * gourmet);
   if (!has(player, "feast")) return;
@@ -49,8 +55,8 @@ function drink(player, potion, stack) {
 }
 
 world.afterEvents.itemCompleteUse.subscribe(guard("Essen und Trinken", ({ source: player, itemStack }) => {
-  const food = itemStack.getComponent("minecraft:food"), potion = itemStack.getComponent("minecraft:potion");
-  if (food) eat(player, food);
+  const potion = itemStack.getComponent("minecraft:potion");
+  if (itemStack.hasTag("minecraft:is_food")) later(1, () => player.isValid && eat(player), "Essen");
   if (potion) later(1, () => player.isValid && drink(player, potion, itemStack), "Trank");
 }));
 
@@ -68,7 +74,7 @@ every(5, () => {
     seen.set(player.id, player.getTotalXp());
   }
 }, "Belesenheit");
-world.afterEvents.playerLeave.subscribe(event => seen.delete(event.playerId));
+world.afterEvents.playerLeave.subscribe(event => [seen, started].forEach(map => map.delete(event.playerId)));
 
 // ------------------------------------------------------------------------------------------------ Zimmermann
 world.afterEvents.playerCraftRecipe.subscribe(guard("Zimmermann", ({ player, itemStack }) => {
@@ -89,7 +95,8 @@ world.afterEvents.entitySpawn.subscribe(guard("Hirte", ({ entity: baby, cause })
   const now = system.currentTick;
   const parent = baby.dimension.getEntities({ type: baby.typeId, location: baby.location, maxDistance: 6 })
     .filter(e => e.id !== baby.id && now - (fed.get(e.id)?.tick ?? -1e9) < 1200).sort((a, b) => dist(a.location, baby.location) - dist(b.location, baby.location))[0];
-  const player = parent && fed.get(parent.id).player;
+  // sonst (etwa an einem Handy, das nichts meldet) der Nächste, der danebensteht
+  const player = parent ? fed.get(parent.id).player : nearestPlayer(baby.dimension, baby.location, 8);
   if (!player?.isValid || !isPlayer(player)) return;
   const young = [baby];
   if (Math.random() < stat(player, "herder")) {
