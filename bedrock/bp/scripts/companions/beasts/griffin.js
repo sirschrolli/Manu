@@ -137,7 +137,7 @@ function dropSaddle(state) {
   sound(griffin.dimension, "mob.sheep.shear", griffin.location, { volume: 1, pitch: 0.9 });
 }
 pet(GRIFFIN, {
-  food: ["minecraft:rabbit", "minecraft:chicken"], chance: 6, heal: 6, hint: "kaw.begleiter.griffin.hint", every: 10,
+  food: ["minecraft:rabbit", "minecraft:chicken"], chance: 6, heal: 6, rest: "rest", hint: "kaw.begleiter.griffin.hint", every: 10,
   order: (state, mode) => {
     if (passengers(state.pet).length) return;
     state.prey = undefined;
@@ -257,7 +257,6 @@ flyingMount(GRIFFIN, {
     griffin.setProperty("kingdomsatwar:mode", FOLLOW);
     note(griffin, FOLLOW);
     actionbar(player, t("kaw.begleiter.griffin.ride_hint"));
-    emit("rode", { player, entity: griffin, id: GRIFFIN });
   },
   off(griffin, player, air) {
     const state = petOf(griffin);

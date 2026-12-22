@@ -1,0 +1,137 @@
+{
+  "remove": ["minecraft:offspring", "minecraft:rideable"],
+  "components": {
+    "minecraft:health": {"value": {"range_min": 15, "range_max": 30}, "max": null},
+    "minecraft:movement": {"value": {"range_min": 0.175, "range_max": 0.175}, "max": null},
+    "minecraft:horse.jump_strength": {"value": {"range_min": 0.5, "range_max": 0.5}, "max": null},
+    "minecraft:healable": {
+      "items": [
+        {"item": "minecraft:wheat", "heal_amount": 2},
+        {"item": "minecraft:sugar", "heal_amount": 1},
+        {"item": "minecraft:hay_block", "heal_amount": 20},
+        {"item": "minecraft:apple", "heal_amount": 3},
+        {"item": "minecraft:carrot", "heal_amount": 3},
+        {"item": "minecraft:golden_carrot", "heal_amount": 4},
+        {"item": "minecraft:golden_apple", "heal_amount": 10},
+        {"item": "minecraft:enchanted_golden_apple", "heal_amount": 10}
+      ]
+    },
+    "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625}
+  },
+  "component_groups": {
+    "kaw:adult": {"minecraft:breedable": null},
+    "kaw:baby": {
+      "minecraft:ageable": {
+        "duration": 1200,
+        "feed_items": [
+          "minecraft:wheat",
+          "minecraft:sugar",
+          "minecraft:hay_block",
+          "minecraft:apple",
+          "minecraft:carrot",
+          "minecraft:golden_carrot",
+          "minecraft:golden_apple",
+          "minecraft:enchanted_golden_apple"
+        ],
+        "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}
+      },
+      "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.5}
+    },
+    "kaw:wild": {
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": ["player"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.mount",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [{"position": [0, 1.01, -0.2], "min_rider_count": 0, "max_rider_count": 1, "third_person_camera_radius": 5}]
+      },
+      "minecraft:tamemount": {
+        "min_temper": 0,
+        "max_temper": 100,
+        "attempt_temper_mod": 5,
+        "feed_text": "action.interact.feed",
+        "ride_text": "action.interact.mount",
+        "feed_items": [
+          {"item": "minecraft:wheat", "temper_mod": 3},
+          {"item": "minecraft:sugar", "temper_mod": 3},
+          {"item": "minecraft:hay_block", "temper_mod": 0},
+          {"item": "minecraft:apple", "temper_mod": 3},
+          {"item": "minecraft:carrot", "temper_mod": 3},
+          {"item": "minecraft:golden_carrot", "temper_mod": 5},
+          {"item": "minecraft:golden_apple", "temper_mod": 10},
+          {"item": "minecraft:enchanted_golden_apple", "temper_mod": 10}
+        ],
+        "auto_reject_items": [{"item": "minecraft:saddle"}, {"item": "minecraft:chest"}],
+        "tame_event": {"event": "minecraft:on_tame", "target": "self"}
+      },
+      "minecraft:behavior.run_around_like_crazy": {"priority": 1, "speed_multiplier": 1.2}
+    },
+    "kaw:tame": {
+      "minecraft:is_tamed": {},
+      "minecraft:persistent": {},
+      "minecraft:behavior.player_ride_tamed": {"priority": 0},
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": ["player"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.ride.horse",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [{"position": [0, 1.01, -0.2], "min_rider_count": 0, "max_rider_count": 1, "third_person_camera_radius": 5}]
+      },
+      "minecraft:inventory": {"container_type": "horse", "inventory_size": 16, "restrict_to_owner": false},
+      "minecraft:equippable": {
+        "slots": [{"slot": 0, "item": "minecraft:saddle", "accepted_items": ["minecraft:saddle"], "on_equip": {"event": "kaw:saddle_on"}, "on_unequip": {"event": "kaw:saddle_off"}}]
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "self", "domain": "inventory", "operator": "not", "value": "minecraft:saddle"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "is_sneak_held", "subject": "other", "value": false}]}, "target": "self"},
+            "equip_item_slot": "0",
+            "interact_text": "action.interact.saddle",
+            "play_sounds": ["saddle"]
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "rider_count", "subject": "self", "operator": "equals", "value": 0}, {"test": "has_equipment", "subject": "self", "domain": "inventory", "operator": "==", "value": "minecraft:saddle"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "is_sneak_held", "subject": "other", "value": false}]}},
+            "hurt_item": 1,
+            "drop_item_slot": "0",
+            "drop_item_y_offset": 1.1,
+            "interact_text": "action.interact.removesaddle",
+            "play_sounds": ["unsaddle"]
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chest"}, {"test": "has_component", "subject": "self", "value": "minecraft:is_chested", "operator": "!="}, {"test": "is_sneak_held", "subject": "other", "value": false}]}, "event": "kaw:packed", "target": "self"},
+            "use_item": true,
+            "interact_text": "action.interact.attachchest",
+            "play_sounds": ["armor.equip_generic"]
+          }
+        ]
+      }
+    },
+    "kaw:saddled": {"minecraft:is_saddled": {}, "minecraft:input_ground_controlled": {}, "minecraft:can_power_jump": {}},
+    "kaw:chested": {"minecraft:is_chested": {}}
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"randomize": [{"weight": 75, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 25, "set_property": {"kingdomsatwar:look": 1}}]},
+        {"randomize": [{"weight": 80, "add": {"component_groups": ["kaw:adult", "kaw:wild"]}}, {"weight": 20, "add": {"component_groups": ["kaw:baby"]}}]}
+      ]
+    },
+    "minecraft:entity_born": {
+      "randomize": [{"weight": 75, "add": {"component_groups": ["kaw:baby"]}}, {"weight": 25, "add": {"component_groups": ["kaw:baby"]}, "set_property": {"kingdomsatwar:look": 1}}]
+    },
+    "minecraft:ageable_grow_up": {"remove": {"component_groups": ["kaw:baby"]}, "add": {"component_groups": ["kaw:adult", "kaw:wild"]}},
+    "minecraft:on_tame": {"remove": {"component_groups": ["kaw:wild"]}, "add": {"component_groups": ["kaw:tame"]}},
+    "kaw:saddle_on": {"add": {"component_groups": ["kaw:saddled"]}},
+    "kaw:saddle_off": {"remove": {"component_groups": ["kaw:saddled"]}},
+    "kaw:packed": {"add": {"component_groups": ["kaw:chested"]}},
+    "kaw:rider_on": {},
+    "kaw:rider_off": {},
+    "kaw:stabled": {"remove": {"component_groups": ["kaw:wild", "kaw:baby"]}, "add": {"component_groups": ["kaw:adult", "kaw:tame", "kaw:saddled"]}}
+  }
+}

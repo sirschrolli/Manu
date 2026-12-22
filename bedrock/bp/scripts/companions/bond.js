@@ -2,13 +2,13 @@
 // Eigenschaft „kaw:owner“ (für andere Themen: `ownerId(wesen)`). Das Buch der Gefährten merkt sich, wo jedes zuletzt war: So findet der
 // Herr es im Hauptmenü wieder und kann es rufen, auch wenn seine Gegend gerade nicht geladen ist.
 import { world } from "@minecraft/server";
-import { answer, ask, on } from "../core/bus.js";
+import { answer, ask, emit, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
 import { book } from "../core/store.js";
 import { actionbar, join, t, tell } from "../core/text.js";
-import { every, now, report, wait } from "../core/time.js";
+import { every, later, now, report, wait } from "../core/time.js";
 import { flat } from "../core/vec.js";
 import { particle } from "../core/fx.js";
 
@@ -106,6 +106,17 @@ export function welcome(player, entity, hint) {
 // Tiere, die das Spiel selbst zähmt (Wolf, Katze, Papagei, Pferd …) und unsere, deren Verhalten es ihm überlässt
 on("tamed", ({ player, entity }) => {
   if (ownerId(entity) === undefined) bond(entity, player);
+});
+
+// Wer durch Aufsitzen zahm wird (Pferd, Esel, Mammut …), den meldet das Spiel nicht immer: Dann gehört er dem, der gerade oben sitzt oder daneben steht
+world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
+  if (eventId !== "minecraft:on_tame" || !entity.isValid) return;
+  const rider = entity.getComponent("minecraft:rideable")?.getRiders().find(r => r.typeId === "minecraft:player");
+  later(3, () => {
+    if (!entity.isValid || ownerId(entity) !== undefined) return;
+    const player = rider?.isValid ? rider : entity.dimension.getPlayers({ location: entity.location, maxDistance: 6, closest: 1 })[0];
+    if (player) emit("tamed", { player, entity, id: entity.typeId });
+  }, "zahm geworden");
 });
 
 every(100, () => {

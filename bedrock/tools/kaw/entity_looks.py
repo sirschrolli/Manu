@@ -535,11 +535,37 @@ class Look:
                 self.layer("sattel", [more[0]] * len(self.look_keys), "query.is_saddled")
             elif slot == "body":
                 armor.append((item, more))
+        for label, spec in self.table.get("layers", {}).items():
+            self.own_layer(label, spec)
         condition = self.table.get("armor")
         if armor and self.table.get("armor_paths"):
             self.vanilla_armor(armor[0][1][0]["m"], self.table["armor_paths"], condition)
         elif armor and condition:
             self.armor([(i, m) for i, m in armor if all(n["tex"].startswith("kingdomsatwar:") for n in m)], condition)
+
+    def own_layer(self, label, spec):
+        """Eine Schicht, die der Export nicht mitgezeichnet hat (Sattel des Greifen, die Truhe um die Mimik): Kästen je Knochen, wie in Java
+        (u, v, x, y, z, Breite, Höhe, Tiefe[, Zugabe]). `texture` ist ein Bild der Mod oder, mit „textures/…“, eins von Minecraft (nur der Name)."""
+        main = self.files["geo"].get(self.geometries["default"])
+        path, size = spec["texture"], spec.get("size")
+        if not path.startswith("textures/"):
+            texture = f"kingdomsatwar:textures/entity/{path}.png"
+            image = self.pictures.load(texture)
+            if image is None:
+                self.warnings.append(f"Schicht {label}: Bild fehlt")
+                return
+            path, size = self.pictures.plain(f"{self.name}_{label}", texture, None), image.size
+        extra = []
+        for name, cubes in spec["cubes"].items():
+            holder = next(b for b in main["bones"] if b["name"] == bone(name))
+            px, py, pz = holder["pivot"]
+            extra.append({"name": f"{label}_{name}", "parent": holder["name"], "pivot": holder["pivot"], "cubes": [
+                {"origin": rig.vec(px + x, py - y - h, pz + z), "size": [w, h, d], "uv": [u, v], **({"inflate": more[0]} if more else {})} for u, v, x, y, z, w, h, d, *more in cubes]})
+        identifier = f"geometry.kaw.{self.name}_{label}"
+        bones = [{k: v for k, v in b.items() if k in ("name", "parent", "pivot", "rotation")} for b in main["bones"]]
+        self.files["geo"][identifier] = {"description": {**main["description"], "identifier": identifier, "texture_width": size[0], "texture_height": size[1]}, "bones": bones + extra}
+        self.geometries[label], self.materials[label], self.textures[label] = identifier, CUTOUT, path
+        self.controllers.append(("." + label, {"geometry": f"Geometry.{label}", "materials": [{"*": f"Material.{label}"}], "textures": [f"Texture.{label}"]}, spec.get("when")))
 
     def vanilla_armor(self, model, paths, index):
         """Panzer und Decken von Minecraft: nur beim Namen genannt, das Spiel hat die Bilder selbst."""

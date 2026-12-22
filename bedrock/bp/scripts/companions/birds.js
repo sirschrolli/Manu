@@ -142,7 +142,7 @@ function seek(state) {
 function glideDown(state) {
   const { pet, spot } = state, far = flat(spot, pet.location);
   if (far > 3) go(state, { x: spot.x, y: spot.y + Math.min(8, 2 + far * 0.4), z: spot.z }, 0.9);
-  else go(state, { x: spot.x, y: spot.y - 0.1, z: spot.z }, 0.45);
+  else go(state, { x: spot.x, y: spot.y - 0.1, z: spot.z }, 0.45, { slow: 1.2, lowest: 0.4 });
   if (far < 3 && touches(state) || (state.airTicks > state.airBudget + 560)) land(state);
 }
 
@@ -164,7 +164,7 @@ function accompany(state, owner) {
   state.around ??= Math.atan2(pet.location.z - to.z, pet.location.x - to.x);
   if (!up && far < k.flight * 0.65) {                                        // neben ihm landen
     const x = to.x + Math.cos(state.around) * k.landing, z = to.z + Math.sin(state.around) * k.landing;
-    go(state, { x, y: groundAt(pet.dimension, { x, y: to.y + 1, z }) - 0.1, z }, 0.6);
+    go(state, { x, y: groundAt(pet.dimension, { x, y: to.y + 1, z }) - 0.1, z }, 0.6, { slow: 2, lowest: 0.35 });
     if (state.airTicks > 12 && touches(state)) {
       state.around = undefined;
       land(state);

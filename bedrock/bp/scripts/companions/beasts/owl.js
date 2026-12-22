@@ -33,7 +33,7 @@ export function keepWatch(state, owner, night = !isDay()) {
 
 pet(OWL, {
   food: ["minecraft:rabbit"], chance: 5, heal: 4, hint: "kaw.begleiter.owl.hint",
-  order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
+  rest: "sit", order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
   shy(state, player) {
     if (!takeOff(state)) return;
     cry(state);

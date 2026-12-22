@@ -12,3 +12,10 @@ import "./beasts/ember_salamander.js";
 import "./beasts/mushroomling.js";
 import "./beasts/mimic.js";
 import "./pigeon/index.js";
+import "./beasts/vanilla.js";
+// Reittiere
+import "./news.js";
+import "./mounts.js";
+import "./beasts/mammoth.js";
+import "./beasts/primeval_elk.js";
+import "./beasts/giant_turtle.js";

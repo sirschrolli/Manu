@@ -34,7 +34,7 @@ export function scout(state, owner) {
 
 pet(RAVEN, {
   food: ["minecraft:gold_nugget"], chance: 5, heal: 4, hint: "kaw.begleiter.raven.hint",
-  order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
+  rest: "sit", order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
   shy(state, player) {
     if (!takeOff(state)) return;
     cry(state);

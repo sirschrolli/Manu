@@ -15,7 +15,7 @@ bird(PIGEON, {
 });
 pet(PIGEON, {
   food: SEEDS, chance: 3, heal: 4, hint: "kaw.begleiter.carrier_pigeon.hint",
-  order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
+  rest: "sit", order: birdOrder, load: wake, eats: state => play(state.pet, "peck", { quiet: true }),
   shy(state, player) {
     if (!takeOff(state)) return;
     cry(state);

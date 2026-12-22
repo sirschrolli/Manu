@@ -266,7 +266,6 @@ flyingMount(DRAGONS, {
     keep(state);
     note(dragon, FOLLOW);
     actionbar(player, t("kaw.begleiter.dragon.ride_hint"));
-    emit("rode", { player, entity: dragon, id: dragon.typeId });
   },
   off(dragon, player, air) {
     const state = stateOf(dragon);

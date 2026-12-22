@@ -10,6 +10,7 @@ Felder je Wesen:
   held            Gesten, die am Ende stehen bleiben, solange die Bedingung gilt
   parts           Teil des Modells -> Bedingung, unter der es zu sehen ist
   armor           Formel für die Nummer des Panzers (0 = keiner)
+  layers          Schichten, die der Export nicht kennt: Name -> { texture, when, cubes } (siehe Look.own_layer)
   skip            Haltungen und Gesten, die Bedrock nicht braucht
   upright         die aufgezeichnete Lage (umgekippt, zitternd, versunken) nicht übernehmen
   rest_as         eine andere Aufzeichnung als Grundhaltung nehmen (etwa: Fische schwimmen)"""
@@ -57,13 +58,40 @@ HUMANOID_SKIP = ["is_crouching", "is_passenger", "is_fall_flying", "crouching", 
 WALKER = {"is_aggressive": "query.has_target", "aggressive": "query.has_target", "converting": "", "drowned": "", "shaking": "", "sheared": ""}
 TARGET = "query.has_target"
 
+SADDLED, CHESTED, TAMED = "query.is_saddled", "query.is_chested", "query.is_tamed"
+
+
+def when(condition, *parts):
+    """Teile des Modells, die alle unter derselben Bedingung zu sehen sind (ein verborgenes Teil verbirgt in Bedrock nicht, was an ihm hängt)."""
+    return {part: condition for part in parts}
+
+
+ANTLERS = [f"antler_{side}{part}" for side in "lr" for part in ("", "_tine1", "_tine2", "_crown")]
+WOOL = [f"wool_{part}" for part in ("head", "body", "front_left_leg", "front_right_leg", "hind_left_leg", "hind_right_leg")]
+
+
 TABLE = {
+    # ---- Geweih, Sattel, Packtaschen, Geschirr: im Export verborgen, im Spiel von einem Schalter abhängig
+    "primeval_elk": {"parts": {**when("query.property('kingdomsatwar:bull') && !query.is_baby", "antler_l", "antler_r", "antler_l_palm", "antler_r_palm"),
+                               **when(SADDLED, "saddle", "bridle"), **when(CHESTED, "chest_l", "chest_r")}},
+    "mammoth": {"parts": {"saddle": SADDLED, "bags": CHESTED}},
+    "giant_turtle": {"parts": {"saddle": SADDLED}},
+    "griffin": {"layers": {"sattel": {"texture": "griffin/griffin_saddle", "when": SADDLED, "cubes": {"body": [
+        # Decke, Sitz, Vorder- und Hinterzwiesel, Bauchgurt, zwei Satteltaschen
+        [0, 0, -4.5, -4.5, 0, 9, 5, 7, 0.3], [0, 12, -3.5, -6.25, 0.5, 7, 2, 6], [26, 12, -1.5, -7.5, -0.25, 3, 2, 2], [36, 12, -3, -7.75, 5, 6, 2, 2],
+        [0, 20, -4.5, -4.5, 3.5, 9, 9, 1, 0.45], [44, 0, 4.4, -3.5, 5, 2, 3, 3], [44, 0, -6.4, -3.5, 5, 2, 3, 3]]}}}},
+    "truffle_pig": {"parts": {"harness": TAMED}},
+    "bloodhound": {"parts": {"collar": TAMED}},
+    "carrier_pigeon": {"parts": {"ring": TAMED}},
+    "owl": {"parts": {"lids": "math.mod(query.property('kingdomsatwar:poses'), 2) == 1"}},
+    "deer": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},
+    "moon_stag": {"parts": when("1", *ANTLERS)},
     # ------------------------------------------------------------------ Hof und Weide
     "cattle": {"poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                          "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
-    "sheep": {"poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
+    "sheep": {"parts": when("!query.is_sheared", *WOOL), "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                         "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
-    "pig": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "", "left_horn": "",
+    "pig": {"parts": {"saddle": SADDLED}, "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "", "left_horn": "",
                       "right_horn": "", "sheared": "", "saddled": ""}},
     "chicken": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "!query.is_on_ground", "ramming_x_head_rot": "", "jump_completion": "",
                           "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
@@ -101,7 +129,11 @@ TABLE = {
                       "sitting": "query.is_sitting || query.property('kingdomsatwar:mode') == 1", "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
     # Mund der Mimik: 1 offen, 2 kaut; beißt sie zu, klappt der Deckel von selbst auf
     "mimic": {"poses": {"lid": "query.property('kingdomsatwar:mouth') == 1 || (query.property('kingdomsatwar:mouth') == 2 && math.sin(query.life_time * 1200) > 0) || variable.attack_time > 0"},
-              "seconds": {"lid": 0.12}},
+              "seconds": {"lid": 0.12},
+              # außen ist sie die Truhe von Minecraft (deren Bild, nur beim Namen genannt): Sie gleicht jeder anderen
+              "layers": {"truhe": {"texture": "textures/entity/chest/normal", "size": (64, 64), "cubes": {
+                  "body": [[0, 19, -7, 14, -7, 14, 10, 14]], "lid": [[0, 0, -7, -5, -14, 14, 5, 14], [0, 0, -1, -2, -15, 2, 4, 1]]}}},
+              "parts": {**when("variable.p_legs > 0.01", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg"), **when("variable.p_lid > 0.05", "tongue", "tongue_mid", "tongue_tip")}},
     "panda": {"look_variable": "query.variant", "poses": {"sit": "query.sit_amount > 0", "lie_on_back": "query.lie_amount > 0", "roll": "query.roll_counter > 0", "unhappy": "query.unhappy_counter > 0"}},
     # Bedrock: 0 weiß, 1 Smoking, 2 rot, 3 Siam, 4 britisch, 5 Glückskatze, 6 Perser, 7 Ragdoll, 8 getigert, 9 schwarz, 10 Jellie
     "cat": {"look_variable": "variable.look",
@@ -124,7 +156,7 @@ TABLE = {
               "skip": ["sit", "sit_up", "idle"]},
     "camel_husk": {**chosen(pick(60, 40)), "poses": {"ridden": "", "jump_cooldown": ""},
                    "triggers": {"sit_pose": "query.is_sitting", "dash": "query.has_dash_cooldown && !query.is_on_ground"}, "held": ["sit_pose"], "skip": ["sit", "sit_up", "idle"]},
-    "llama": {"look_variable": "query.variant", "poses": {"trader_llama": ""}, "armor": "query.armor_texture_slot(1)"},
+    "llama": {"parts": when(CHESTED, "left_chest", "right_chest"), "look_variable": "query.variant", "poses": {"trader_llama": ""}, "armor": "query.armor_texture_slot(1)"},
     "trader_llama": {"look_variable": "query.variant", "poses": {"trader_llama": ""}, "armor": "query.armor_texture_slot(1)"},
     # ------------------------------------------------------------------ Untote und Nachtwesen
     "zombie": {**chosen(pick(60, 25, 15)), "poses": WALKER, "skip": HUMANOID_SKIP},

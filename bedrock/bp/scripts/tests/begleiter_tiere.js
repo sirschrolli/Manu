@@ -73,10 +73,6 @@ probe("Tiere zähmen", async ({ ok, equal, player, dimension, at, wait }) => {
         beast.teleport(spot);
         state.airBudget = 0;
         state.spot = spot;
-        for (let i = 0; i < 6; i++) {
-          await wait(10);
-          say("landen", state.air, state.airTicks, state.airBudget, state.spot, beast.location, beast.getVelocity(), state.v, state.touch, state.pet === beast);
-        }
         ok(await until(() => !state.air, 120), `${name}: landet nicht`);
       }
     }
@@ -123,4 +119,165 @@ probe("Tiere zähmen", async ({ ok, equal, player, dimension, at, wait }) => {
   await until(() => herd.every(here), 260);
   for (const one of herd) ok(here(one), `${one.name}: folgt nicht (${one.beast.isValid ? flat(me.location, one.beast.location).toFixed(1) : "weg"}${one.state.air ? ", in der Luft" : ""})`);
   for (const { beast } of herd) if (beast.isValid) beast.remove();
+}, { seconds: 90 });
+
+probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player();
+  const bag = me.getComponent("minecraft:inventory").container;
+  const hold = (id, n = 1) => {
+    me.selectedSlotIndex = 0;
+    bag.setItem(0, id ? new ItemStack(id, n) : undefined);
+  };
+  const until = async (test, ticks, step = 5) => {
+    for (let i = 0; i < ticks; i += step) {
+      if (test()) return true;
+      await wait(step);
+    }
+    return !!test();
+  };
+  const mine = async (id, spot, mode = FOLLOW) => {
+    const beast = dimension.spawnEntity(id, spot);
+    beast.triggerEvent("minecraft:ageable_grow_up");
+    await wait(2);
+    tame(petOf(beast), me, mode);
+    await wait(2);
+    return { beast, state: petOf(beast) };
+  };
+  const count = id => {
+    let n = 0;
+    for (let i = 0; i < bag.size; i++) if (bag.getItem(i)?.typeId === id) n += bag.getItem(i).amount;
+    return n;
+  };
+  const block = (x, y, z, id) => dimension.setBlockType({ x, y: at.y + y, z }, `minecraft:${id}`);
+  me.teleport({ x: 0.5, y: at.y, z: 0.5 });
+  // ---- Rabe und Eule
+  const raven = await mine("kingdomsatwar:raven", { x: 2.5, y: at.y, z: 0.5 });
+  const zombie = dimension.spawnEntity("minecraft:zombie", { x: 10.5, y: at.y, z: 0.5 });
+  await wait(2);
+  equal(scout(raven.state, me), 1, "Rabe: zeigt den Zombie");
+  await wait(1);
+  ok(revealed(me, zombie), "Rabe: kein Leuchtzeichen");
+  const owl = await mine("kingdomsatwar:owl", { x: 2.5, y: at.y, z: 2.5 });
+  ok(keepWatch(owl.state, me, true) && (me.getEffect("night_vision")?.duration ?? 0) > 380, "Eule: keine Nachtsicht");
+  // beide helfen: wen ihr Herr schlägt, den fliegen sie an
+  zombie.teleport({ x: 0.5, y: at.y, z: 3 });
+  await act("lookAtEntity", zombie.id);
+  await act("attack", zombie.id);
+  ok(await until(() => raven.state.foe?.id === zombie.id && owl.state.foe?.id === zombie.id, 20, 2), "Vögel: helfen nicht im Kampf");
+  const life = health(zombie).currentValue;
+  zombie.addEffect("slowness", 400, { amplifier: 6 });
+  me.teleport({ x: -8.5, y: at.y, z: 0.5 });
+  await until(() => !alive(zombie) || health(zombie).currentValue <= life - 5, 120);
+  ok(!alive(zombie) || health(zombie).currentValue <= life - 5, `Vögel: hacken nicht (${alive(zombie) ? health(zombie).currentValue : 0} von ${life})`);
+  for (const e of [zombie, raven.beast, owl.beast]) if (e.isValid) e.remove();
+  // ---- Fuchs: gräbt etwas aus und bringt es
+  for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) block(x, -1, z, "grass_block");
+  me.teleport({ x: 3.5, y: at.y, z: 0.5 });
+  const fox = await mine("minecraft:fox", { x: -2.5, y: at.y, z: 0.5 });
+  bag.clearAll();
+  const items = () => dimension.getEntities({ location: at, maxDistance: 20, type: "minecraft:item" });
+  dig(fox.state);
+  ok(await until(() => items().length > 0 || [...Array(9).keys()].some(i => bag.getItem(i)), 200), "Fuchs: bringt nichts");
+  say("Fund des Fuchses", bag.getItem(0)?.typeId ?? items()[0]?.getComponent("minecraft:item").itemStack.typeId);
+  ok(rollFind().startsWith("minecraft:"), "Fuchs: Fundliste");
+  fox.beast.remove();
+  // ---- Trüffelschwein: am Fuß eines Baums
+  for (let y = 0; y < 4; y++) block(-2, y, 2, "oak_log");
+  block(-2, 4, 2, "oak_leaves");
+  const pig = await mine("kingdomsatwar:truffle_pig", { x: 1.5, y: at.y, z: 0.5 });
+  ok(!!findSpot(pig.beast), "Trüffelschwein: findet keinen Platz am Baum");
+  searchTruffle(pig.state);
+  const truffles = () => count("kingdomsatwar:truffle") + items().filter(e => e.getComponent("minecraft:item").itemStack.typeId === "kingdomsatwar:truffle").length;
+  ok(await until(() => truffles() > 0, 260), "Trüffelschwein: keine Trüffel");
+  ok(feats.includes("adventure/truffle_find"), "Trüffelschwein: Fortschritt fehlt");
+  ok([[-3, 2], [-1, 2], [-2, 1], [-2, 3]].some(([x, z]) => dimension.getBlock({ x, y: at.y - 1, z }).typeId === "minecraft:dirt_with_roots"), "Trüffelschwein: keine Wurzelerde");
+  pig.beast.remove();
+  for (let y = 0; y < 5; y++) block(-2, y, 2, "air");
+  // ---- Pilzling: heilt seinen verwundeten Herrn
+  const mush = await mine("kingdomsatwar:mushroomling", { x: 3.5, y: at.y, z: 2.5 });
+  health(me).setCurrentValue(7);
+  ok(mend(mush.state, me) && !!me.getEffect("regeneration"), "Pilzling: heilt nicht");
+  health(me).setCurrentValue(20);
+  mush.beast.remove();
+  // ---- Bluthund: vom Steckbrief zum Lager
+  const hound = await mine("kingdomsatwar:bloodhound", { x: -13.5, y: at.y, z: -11.5 });
+  me.teleport({ x: -13.5, y: at.y, z: -13.5 });
+  hold("kingdomsatwar:wanted_poster");
+  trail = { x: 14, z: 14, name: "Räuber Rolf", gang: 1 };
+  await wait(4);
+  await act("lookAtEntity", hound.beast.id);
+  await act("interactEntity", hound.beast.id);
+  await wait(3);
+  ok(hasPose(hound.beast, "trail") && feats.includes("adventure/bloodhound_trail"), "Bluthund: nimmt die Fährte nicht auf");
+  let far = 0;
+  for (let i = 0; i < 60 && hasPose(hound.beast, "trail"); i++) {
+    await wait(5);
+    far = Math.max(far, flat(hound.beast.location, { x: -13.5, z: -11.5 }));
+    if (flat(me.location, hound.beast.location) > 9) me.teleport({ x: hound.beast.location.x - 3, y: at.y, z: hound.beast.location.z - 3 });
+  }
+  ok(feats.includes("adventure/bloodhound_camp"), `Bluthund: findet das Lager nicht (lief ${far.toFixed(1)} Blöcke)`);
+  say("Bluthund lief", far);
+  hound.beast.remove();
+  hold();
+  // ---- Schneeleopard: beschleicht eine Ziege und springt; Glutsalamander: brennender Biss
+  me.teleport({ x: 14.5, y: at.y, z: -14.5 });
+  const leopard = dimension.spawnEntity("kingdomsatwar:snow_leopard", { x: -12.5, y: at.y, z: 0.5 });
+  leopard.triggerEvent("minecraft:ageable_grow_up");
+  const goat = dimension.spawnEntity("minecraft:goat", { x: -1.5, y: at.y, z: 0.5 });
+  goat.triggerEvent("minecraft:ageable_grow_up");
+  await wait(2);
+  leopard.setDynamicProperty("kaw:hungry_at", 0);
+  let crept = false, leapt = false;
+  for (let i = 0; i < 160 && alive(goat); i++) {
+    await wait(1);
+    crept ||= hasPose(leopard, "stalk");
+    leapt ||= leopard.getVelocity().y > 0.3;
+  }
+  ok(crept && leapt && !alive(goat), `Schneeleopard: geschlichen ${crept}, gesprungen ${leapt}, Ziege ${alive(goat) ? health(goat).currentValue : "tot"}`);
+  leopard.remove();
+  if (goat.isValid) goat.remove();
+  me.teleport({ x: 0.5, y: at.y, z: 0.5 });
+  const ember = await mine("kingdomsatwar:ember_salamander", { x: 2.5, y: at.y, z: 0.5 });
+  const husk = dimension.spawnEntity("minecraft:husk", { x: 0.5, y: at.y, z: 3 });
+  await wait(2);
+  await act("lookAtEntity", husk.id);
+  await act("attack", husk.id);
+  ok(await until(() => !!husk.getComponent("minecraft:onfire"), 100), "Glutsalamander: sein Biss brennt nicht");
+  ember.beast.remove();
+  husk.remove();
+  // ---- Mimik
+  const mimic = dimension.spawnEntity("kingdomsatwar:mimic", { x: 0.7, y: at.y, z: 3.3 });
+  await wait(4);
+  equal([mimic.getProperty("kingdomsatwar:awake"), mimic.location.x, mimic.location.z, Math.abs(mimic.getRotation().y) % 90], [0, 0.5, 3.5, 0], "Mimik: steht nicht wie eine Truhe");
+  me.teleport({ x: 0.5, y: at.y, z: 2.1 });
+  health(me).setCurrentValue(20);
+  ok(await until(() => mimic.getProperty("kingdomsatwar:awake") === 1 && health(me).currentValue < 20, 80), "Mimik: beißt nicht, wer neben ihr steht");
+  const biter = petOf(mimic);
+  hold("minecraft:gold_ingot", 60);
+  for (let i = 0; i < 40 && ownerId(mimic) === undefined; i++) {
+    health(me).setCurrentValue(20);
+    me.teleport({ x: mimic.location.x, y: at.y, z: mimic.location.z - 1.6 });
+    await act("lookAtEntity", mimic.id);
+    await act("interactEntity", mimic.id);
+    await wait(4);
+  }
+  ok(ownerId(mimic) === me.id && feats.includes("adventure/mimic_tame"), "Mimik: wird nicht zahm");
+  await wait(3);
+  equal(mimic.getComponent("minecraft:inventory")?.container?.size, 27, "Mimik: Platz in ihrem Bauch");
+  mimic.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack("minecraft:diamond", 3));
+  order(biter, SIT);
+  await wait(3);
+  equal(mimic.getProperty("kingdomsatwar:awake"), 0, "Mimik: wartet nicht als Truhe");
+  bag.clearAll();
+  mimic.kill();
+  await wait(25);
+  const left = items().filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:diamond").reduce((n, e) => n + e.getComponent("minecraft:item").itemStack.amount, 0) + count("minecraft:diamond");
+  equal(left, 3, "Mimik: gibt ihren Inhalt nicht heraus");
+  const cursed = rise(dimension, { x: 5, y: at.y, z: 5 }, { loot: "loot_tables/chests/simple_dungeon.json", victim: me });
+  await wait(2);
+  ok(cursed.getProperty("kingdomsatwar:awake") === 1, "Mimik: die verfluchte Truhe schläft");
+  for (const e of items()) e.remove();
+  cursed.kill();
+  await wait(25);
+  ok(items().length > 0, "Mimik: keine Beute aus der verfluchten Truhe");
 }, { seconds: 90 });

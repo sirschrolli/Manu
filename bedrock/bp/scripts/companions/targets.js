@@ -3,7 +3,8 @@
 import { world } from "@minecraft/server";
 import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
-import { later, report } from "../core/time.js";
+import { onJoin } from "../core/stats.js";
+import { every, later, now, report } from "../core/time.js";
 
 const listeners = new Map();
 const foes = new Map();
@@ -50,3 +51,23 @@ afterDamage("Gefährten helfen", ({ target, attacker }) => {
     }
   }
 });
+
+// ------------------------------------------------------------------------------------------- Die Herde hilft
+// Wer eines angreift, trägt für ein paar Sekunden das Zeichen „kaw_raider“ – im Verhalten der Herdentiere (minecraft:behavior.nearest_attackable_target)
+// steht, dass sie auf ihn losgehen.
+const RAIDER = "kaw_raider";
+const raiders = new Map();
+/** Alle Wilden dieser Art in der Nähe gehen jetzt auf ihn los. */
+export function outrage(foe, ticks = 200) {
+  if (!foe?.isValid || !alive(foe) || foe.typeId === "minecraft:player" && !["Survival", "Adventure"].includes(foe.getGameMode())) return;
+  raiders.set(foe.id, { foe, until: now() + ticks });
+  foe.addTag(RAIDER);
+}
+every(20, () => {
+  for (const [id, { foe, until }] of raiders) {
+    if (foe.isValid && now() < until && alive(foe)) continue;
+    raiders.delete(id);
+    if (foe.isValid) foe.removeTag(RAIDER);
+  }
+}, "Herde");
+onJoin(player => player.removeTag(RAIDER));
