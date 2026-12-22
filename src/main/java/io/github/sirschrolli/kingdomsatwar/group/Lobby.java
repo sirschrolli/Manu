@@ -224,6 +224,10 @@ public final class Lobby {
         return trial == Ask.WORLD || !server.isDedicatedServer() && server.isSingleplayerOwner(player.nameAndId());
     }
 
+    private static boolean ownServer(MinecraftServer server) {
+        return trial == Ask.SERVER || server.isDedicatedServer();
+    }
+
     // =====================================================================================
     // Betreten
     // =====================================================================================
@@ -355,6 +359,11 @@ public final class Lobby {
                     if (opened) {
                         server.unpublishServer();
                     }
+                } else if (room != null && !hosts && ownServer(server) && room.countdown < 0 && room.players.remove(id) != null) {
+                    // auf einem eigenen Server gehört die Welt allen: Wer nicht länger warten mag, zieht schon los
+                    remember(server, memory(server).reach(Memory.BEGUN));
+                    release(player);
+                    tell(server);
                 }
             }
             case TOGETHER -> {
@@ -516,7 +525,7 @@ public final class Lobby {
             int port = port(server);
             if (port != current.port) {
                 current.port = port;
-                current.failed = current.failed && port == 0;
+                current.failed = port == 0;
                 tell(server);
             }
         }

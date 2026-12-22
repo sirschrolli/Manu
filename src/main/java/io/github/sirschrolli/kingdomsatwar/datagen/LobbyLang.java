@@ -47,7 +47,10 @@ final class LobbyLang {
         text.add(w + "alone.hint", "Closes the waiting room, and you start on your own.", "Schließt den Warteraum, und du legst allein los.");
         text.add(w + "alone.company", "Friends are already here.", "Es sind schon Freunde da.");
         text.add(w + "menu", "Menu (Esc)", "Menü (Esc)");
+        text.add(w + "go", "Start on my own", "Schon loslegen");
+        text.add(w + "go.hint", "You leave the waiting room and start playing right away.", "Du verlässt den Warteraum und spielst sofort los.");
         text.add(w + "safe", "Nothing happens to you here, and time stands still.", "Hier passiert euch nichts, und die Zeit steht still.");
+        text.add(w + "safe.server", "Nothing happens to you here until you start.", "Hier passiert euch nichts, bis ihr startet.");
         text.add(w + "soon", "Here we go …", "Gleich geht es los …");
         text.add(w + "write", "Write a message …", "Nachricht schreiben …");
         text.add(w + "quiet", "Nobody has said anything yet.", "Noch hat niemand etwas gesagt.");

@@ -1,7 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.group;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
 import io.github.sirschrolli.kingdomsatwar.client.hero.HeroButton;
 import io.github.sirschrolli.kingdomsatwar.client.hero.HeroGui;
 import io.github.sirschrolli.kingdomsatwar.network.LobbyActionPayload.Action;
@@ -66,7 +65,6 @@ public final class LobbyScreen extends Screen {
     private int left;
     private int top;
     private float fit = 1.0f;
-    private long openedAt;
     private String structure = "";
     private final Map<UUID, LobbyFigure> figures = new HashMap<>();
     /** Seit wann jemand bereit ist (für den Hüpfer). */
@@ -111,9 +109,6 @@ public final class LobbyScreen extends Screen {
         this.fit = HeroGui.fit(WIDTH + 4, HEIGHT + 4);
         this.left = (Mth.floor(this.width / this.fit) - WIDTH) / 2;
         this.top = (Mth.floor(this.height / this.fit) - HEIGHT) / 2;
-        if (this.openedAt == 0L) {
-            this.openedAt = Util.getMillis();
-        }
         this.structure = this.structure();
         LobbyPayload lobby = lobby();
         boolean hosts = LobbyClient.hosts();
@@ -154,6 +149,14 @@ public final class LobbyScreen extends Screen {
             this.addRenderableWidget(alone);
         } else {
             this.addRenderableWidget(HeroButton.small(x, y + 38, RIGHT_W, 16, Component.translatable("gui.kingdomsatwar.lobby.menu"), button -> this.menu()));
+            if (lobby.world().isEmpty()) {
+                // auf einem eigenen Server hängt man nicht an einem Gastgeber, der gerade Kaffee kocht
+                HeroButton go = HeroButton.small(x, y + 56, RIGHT_W, 16, Component.translatable("gui.kingdomsatwar.lobby.go"),
+                        button -> LobbyClient.send(Action.ALONE, false));
+                go.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.lobby.go.hint")));
+                go.active = calm;
+                this.addRenderableWidget(go);
+            }
         }
         if (this.input == null) {
             this.input = new EditBox(this.font, 0, 0, LEFT_W - 12, 10, Component.translatable("gui.kingdomsatwar.lobby.write"));
@@ -307,8 +310,9 @@ public final class LobbyScreen extends Screen {
             this.player(g, players.get(i), i, shown, middle, sy, time);
         }
         g.disableScissor();
-        // im Nachthimmel: dass man hier in Ruhe warten kann
-        HeroGui.centered(g, this.font, Component.translatable("gui.kingdomsatwar.lobby.safe"), middle, sy + 4.0f, 0xFFAFA6C6, 0.65f);
+        // im Nachthimmel: dass man hier in Ruhe warten kann (auf einem eigenen Server läuft die Zeit weiter, sobald einer schon losgezogen ist)
+        HeroGui.centered(g, this.font, Component.translatable(lobby().world().isEmpty() ? "gui.kingdomsatwar.lobby.safe.server"
+                : "gui.kingdomsatwar.lobby.safe"), middle, sy + 4.0f, 0xFFAFA6C6, 0.65f);
         if (players.size() > SHOWN) {
             Component more = Component.translatable("gui.kingdomsatwar.lobby.more", players.size() - SHOWN);
             GroupHud.small(g, this.font, more, sx + STAGE_W - 5 - this.font.width(more) * 0.75f, sy + 4, 0.75f, HeroGui.GOLD);
@@ -555,9 +559,13 @@ public final class LobbyScreen extends Screen {
             this.say();
             return true;
         }
-        if (!typing && this.minecraft.options.keyChat.matches(event)) {
+        boolean command = !typing && this.minecraft.options.keyCommand.matches(event);
+        if (this.input != null && (command || !typing && this.minecraft.options.keyChat.matches(event))) {
             this.setFocused(this.input);
-            this.swallowUntil = Util.getMillis() + 90L;   // der Buchstabe der Taste selbst gehört nicht ins Feld
+            if (command) {
+                this.input.setValue("/");
+            }
+            this.swallowUntil = Util.getMillis() + 90L;   // das Zeichen der Taste selbst gehört nicht (noch einmal) ins Feld
             return true;
         }
         return super.keyPressed(event);

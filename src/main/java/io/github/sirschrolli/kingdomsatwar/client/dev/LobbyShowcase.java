@@ -10,6 +10,8 @@ import io.github.sirschrolli.kingdomsatwar.group.Groups;
 import io.github.sirschrolli.kingdomsatwar.group.Lobby;
 import io.github.sirschrolli.kingdomsatwar.network.LobbyActionPayload;
 import io.github.sirschrolli.kingdomsatwar.network.LobbyActionPayload.Action;
+import io.github.sirschrolli.kingdomsatwar.network.LobbyPayload;
+import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -124,6 +126,20 @@ final class LobbyShowcase {
         steps.add(Step.screenshot("gemeinsam_15_gruppenfenster"));
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
 
+        // so sieht ein Gast den Warteraum auf einem eigenen Server (nur fürs Bild – der Server hier weiß von keinem)
+        steps.add(Step.server(level -> {
+            List<LobbyPayload.Entry> players = new ArrayList<>();
+            for (ServerPlayer player : List.of(guests.get(0), first(level), guests.get(2), guests.get(3))) {
+                players.add(new LobbyPayload.Entry(player.getUUID(), player.getGameProfile().name(), player != first(level)));
+            }
+            ModNetwork.send(first(level), new LobbyPayload(LobbyPayload.Phase.ROOM, "", guests.get(0).getUUID(), players, true, -1, "", 0, false, false, ""));
+        }));
+        steps.add(Step.until(() -> screen() instanceof LobbyScreen, 200));
+        steps.add(Step.waitTicks(15));
+        steps.add(Step.screenshot("gemeinsam_16_warteraum_gast"));
+        steps.add(Step.server(level -> ModNetwork.send(first(level), LobbyPayload.none(true, ""))));
+        steps.add(Step.until(() -> screen() == null, 200));
+
         // dieselbe Frage auf einem eigenen Server
         steps.add(Step.server(level -> {
             for (ServerPlayer guest : guests) {
@@ -136,7 +152,7 @@ final class LobbyShowcase {
         steps.add(Step.until(() -> screen() instanceof StartChoiceScreen, 200));
         steps.add(focus(1));
         steps.add(Step.waitTicks(12));
-        steps.add(Step.screenshot("gemeinsam_16_frage_server"));
+        steps.add(Step.screenshot("gemeinsam_17_frage_server"));
         steps.add(Step.once(minecraft -> LobbyClient.send(Action.ALONE, false)));
         steps.add(Step.until(() -> screen() == null, 200));
         steps.add(Step.server(level -> Lobby.reset()));

@@ -277,12 +277,16 @@ final class LobbyGameTests {
             } finally {
                 remove(helper, a, b, c);
             }
-            // geht der Letzte, ist auch der Raum zu
+            // hier darf auch ein Gast schon loslegen, wenn ihm das Warten zu lang wird; geht der Letzte, ist auch der Raum zu
             ServerPlayer d = arrive(helper, "server-d");
             act(d, Action.TOGETHER, false);
-            helper.assertTrue(Lobby.isOpen(), "Der Raum ist nicht offen");
+            ServerPlayer e = arrive(helper, "server-e");
+            act(e, Action.ALONE, false);
+            helper.assertTrue(Lobby.isOpen() && phase(d) == Phase.ROOM && phase(e) == Phase.NONE && !Lobby.waits(e), "e kommt nicht aus dem Warteraum");
+            helper.assertTrue(e.getData(ModAttachments.INTRO_SEEN), "e bekommt kein Intro");
             remove(helper, d);
             helper.assertFalse(Lobby.isOpen(), "Der leere Raum bleibt offen");
+            remove(helper, e);
         });
         helper.succeed();
     }
