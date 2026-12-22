@@ -270,6 +270,36 @@ public final class Groups {
         return Result.ok("welcome", host.getName());
     }
 
+    /**
+     * Beim gemeinsamen Start ({@link Lobby}): Alle, die noch keine Gruppe haben, kommen in die des Gastgebers. Hat er selbst noch keine,
+     * entsteht sie jetzt, und er führt sie an; wer schon zu einer anderen gehört, bleibt dort. Gibt zurück, wie viele dazugekommen sind.
+     */
+    public static int gather(ServerPlayer host, List<ServerPlayer> players) {
+        MinecraftServer server = host.level().getServer();
+        Groups groups = of(server);
+        Party party = groups.party(host.getUUID());
+        List<Member> members = new ArrayList<>(party != null ? party.members() : List.of(new Member(host.getUUID(), host.getGameProfile().name())));
+        int before = members.size();
+        for (ServerPlayer player : players) {
+            if (player != host && members.size() < MAX && groups.party(player.getUUID()) == null) {
+                members.add(new Member(player.getUUID(), player.getGameProfile().name()));
+                INVITES.removeIf(invite -> invite.to().equals(player.getUUID()));
+            }
+        }
+        int joined = members.size() - before;
+        if (joined == 0) {
+            return 0;
+        }
+        Party next = new Party(party != null ? party.id() : UUID.randomUUID(), party != null ? party.leader() : host.getUUID(), members);
+        groups.parties.put(next.id(), next);
+        groups.save(server);
+        Member leader = next.member(next.leader());
+        tell(server, next, null, Component.translatable("group.kingdomsatwar.gathered", leader == null ? host.getName() : Component.literal(leader.name()))
+                .withStyle(ChatFormatting.GREEN));
+        sync(server, next);
+        return joined;
+    }
+
     public static Result decline(ServerPlayer player, UUID from) {
         MinecraftServer server = player.level().getServer();
         boolean had = INVITES.removeIf(invite -> invite.from().equals(from) && invite.to().equals(player.getUUID()));

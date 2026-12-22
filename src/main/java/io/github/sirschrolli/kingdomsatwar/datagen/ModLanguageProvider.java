@@ -88,6 +88,7 @@ public class ModLanguageProvider extends LanguageProvider {
         RiddleLang.register(this::text);
         BorderLang.register(this::text);
         GroupLang.register(this::text);          // seit 1.0 Beta 18: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
+        LobbyLang.register(this::text);          // seit 1.0 Beta 18: allein oder gemeinsam, der Warteraum
         EnvoyLang.register(this::text);
         LordLang.register(this::text);
         ReignLang.register(this::text);

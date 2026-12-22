@@ -32,6 +32,8 @@ public final class ModServerConfig {
     public static final ModConfigSpec.IntValue STRUCTURE_GAP;
     /** Mehrspieler: Wer fällt, liegt erst am Boden, und ein Mitspieler kann ihm aufhelfen (seit 1.0 Beta 18). */
     public static final ModConfigSpec.BooleanValue HELP_UP;
+    /** Eigener Server: Der erste Spieler einer frischen Welt darf wählen, ob er auf Freunde wartet (seit 1.0 Beta 18). */
+    public static final ModConfigSpec.BooleanValue ASK_FIRST_PLAYER;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -81,6 +83,11 @@ public final class ModServerConfig {
                 .comment("Mehrspieler: Wer fällt, während ein Mitspieler in der Nähe ist, liegt erst eine halbe Minute am Boden; der andere kann ihm aufhelfen.")
                 .translation("kingdomsatwar.configuration.helpUp")
                 .define("helpUp", true);
+        ASK_FIRST_PLAYER = builder
+                .comment("Eigener Server: Der erste Spieler einer frischen Welt wird gefragt, ob er sofort loslegt oder im Warteraum auf Freunde wartet.",
+                        "Aus: Alle legen gleich los, wenn sie kommen.")
+                .translation("kingdomsatwar.configuration.askFirstPlayer")
+                .define("askFirstPlayer", true);
         SPEC = builder.build();
     }
 

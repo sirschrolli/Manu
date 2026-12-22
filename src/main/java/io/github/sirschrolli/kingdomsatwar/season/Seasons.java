@@ -351,7 +351,13 @@ public final class Seasons {
     /** Wer sich anmeldet, erfährt, welche Jahreszeit ist. */
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && enabled(player.level().getServer())) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            io.github.sirschrolli.kingdomsatwar.group.Lobby.greet(player, Seasons::greet);
+        }
+    }
+
+    private static void greet(ServerPlayer player) {
+        if (enabled(player.level().getServer())) {
             long day = day(player.level());
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.season.day", Component.translatable("season.kingdomsatwar." + of(day).id()),
                     dayOf(day) + 1, DAYS).withStyle(color(of(day))));

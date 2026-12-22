@@ -79,7 +79,19 @@ public class IntroScreen extends Screen {
 
     /** Sekunden seit dem Start der Musik (0, solange sie noch nicht läuft). */
     public double elapsed() {
-        return this.startNanos < 0 ? 0.0 : (System.nanoTime() - this.startNanos) / 1.0e9;
+        return this.startNanos < 0 ? 0.0 : Math.max(0.0, (System.nanoTime() - this.startNanos) / 1.0e9);
+    }
+
+    /**
+     * Gemeinsam gestartet (seit 1.0 Beta 18): Die Uhr des Intros beginnt genau dann ({@link System#nanoTime}), statt auf die Musik zu warten –
+     * die braucht nicht bei jedem gleich lang und fehlt manchem ganz. Wer später dazukommt, hört die verpassten Zeilen nicht nach.
+     */
+    IntroScreen startAt(long nanos) {
+        this.startNanos = nanos;
+        for (int i = 0; i < this.spoken.length; i++) {
+            this.spoken[i] = this.lines.get(i).start() < this.elapsed() - 1.0;
+        }
+        return this;
     }
 
     @Override

@@ -137,6 +137,9 @@ public final class ModNetwork {
         toClient(registrar, GroupPayload.TYPE, GroupPayload.STREAM_CODEC);
         toClient(registrar, DownedPayload.TYPE, DownedPayload.STREAM_CODEC);
         toClient(registrar, ComboPayload.TYPE, ComboPayload.STREAM_CODEC);
+        // seit 1.0 Beta 18: allein oder gemeinsam, der Warteraum
+        toServer(registrar, LobbyActionPayload.TYPE, LobbyActionPayload.STREAM_CODEC, LobbyActionPayload::handle);
+        toClient(registrar, LobbyPayload.TYPE, LobbyPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

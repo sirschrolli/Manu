@@ -110,6 +110,7 @@ public final class SessionState {
             "group.Downed: FALLS FINISHING",
             "group.GroupEvents: SHOWN",
             "group.Groups: INVITES CHAT_ONLY",
+            "group.Lobby: WAITING WATCHING GREETINGS",
             "group.SharedQuests: OFFERS",
             "inn.Inn: SLEEPING",
             "siege.SiegeCrew: SELECTED",
@@ -151,7 +152,7 @@ public final class SessionState {
             "war.RealmBorders#doneSet", "war.RealmBorders#doneList", "season.Seasons#feels");
 
     /** Einzelne Werte, die beim Wechsel der Welt auf ihren Anfang zurückgehen. */
-    private record Start(String owner, String field, Object value) {}
+    private record Start(String owner, String field, @Nullable Object value) {}
 
     private static final List<Start> VALUES = List.of(
             new Start("abyss.SkyFlare", "flareAt", Long.MIN_VALUE / 2),
@@ -161,6 +162,9 @@ public final class SessionState {
             new Start("festival.Festivals", "forcedDay", -1L),
             new Start("festival.Festivals", "announcedDay", Long.MIN_VALUE),
             new Start("group.Groups", "side", java.util.Map.of()),
+            new Start("group.Lobby", "room", null),
+            new Start("group.Lobby", "question", null),
+            new Start("group.Lobby", "heldAt", -1L),
             new Start("war.RealmWar", "activeCache", List.of()),
             new Start("war.RealmWar", "activeTime", Long.MIN_VALUE));
 

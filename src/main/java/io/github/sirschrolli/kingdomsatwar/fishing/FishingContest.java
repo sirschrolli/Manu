@@ -661,7 +661,13 @@ public final class FishingContest {
 
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && open(player.level().getServer().overworld())) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            io.github.sirschrolli.kingdomsatwar.group.Lobby.greet(player, FishingContest::greet);
+        }
+    }
+
+    private static void greet(ServerPlayer player) {
+        if (open(player.level().getServer().overworld())) {
             announce(player);
         }
     }

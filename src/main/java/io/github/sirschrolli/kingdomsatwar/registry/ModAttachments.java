@@ -375,6 +375,15 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("mode"), mode -> !mode.isEmpty()).build());
 
     /**
+     * Allein oder gemeinsam (seit 1.0 Beta 18, siehe {@link io.github.sirschrolli.kingdomsatwar.group.Lobby}): was sich die Welt für ihren
+     * Start gemerkt hat. Hängt an der Oberwelt; ältere Welten haben es nicht und fragen beim nächsten Betreten.
+     */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.group.Lobby.Memory>> START_MEMORY = ATTACHMENTS.register(
+            "start_memory", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.group.Lobby.Memory.NONE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.group.Lobby.Memory.CODEC.fieldOf("start"),
+                            memory -> !memory.equals(io.github.sirschrolli.kingdomsatwar.group.Lobby.Memory.NONE)).build());
+
+    /**
      * Ob in dieser Welt der Schlaf-Anteil schon auf die Hälfte gestellt wurde (seit 1.0 Beta 11, siehe
      * {@link io.github.sirschrolli.kingdomsatwar.rules.SleepRule}) – einmal je Welt, danach darf man ihn umstellen. Hängt an der
      * Oberwelt.

@@ -258,10 +258,14 @@ public final class Festivals {
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            Festival festival = active(player.level().getServer().overworld());
-            if (festival != null) {
-                announce(player, festival);
-            }
+            io.github.sirschrolli.kingdomsatwar.group.Lobby.greet(player, Festivals::remind);
+        }
+    }
+
+    private static void remind(ServerPlayer player) {
+        Festival festival = active(player.level().getServer().overworld());
+        if (festival != null) {
+            announce(player, festival);
         }
     }
 }

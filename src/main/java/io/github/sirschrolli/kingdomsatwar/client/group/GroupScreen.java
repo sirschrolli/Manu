@@ -6,10 +6,12 @@ import io.github.sirschrolli.kingdomsatwar.client.hero.HeroGui;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.group.Groups;
+import io.github.sirschrolli.kingdomsatwar.group.Lobby;
 import io.github.sirschrolli.kingdomsatwar.group.TroopLoans;
 import io.github.sirschrolli.kingdomsatwar.network.GroupActionPayload;
 import io.github.sirschrolli.kingdomsatwar.network.GroupActionPayload.Action;
 import io.github.sirschrolli.kingdomsatwar.network.GroupPayload;
+import io.github.sirschrolli.kingdomsatwar.network.LobbyActionPayload;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -18,6 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -125,6 +128,19 @@ public final class GroupScreen extends Screen {
             }
         } else {
             this.giveButton = null;
+            if (LobbyClient.lobby().owner()) {
+                // in der eigenen Welt: ob sie beim Betreten fragt, wie man spielen will, oder es sich gemerkt hat
+                String remembered = LobbyClient.lobby().remembered();
+                String key = remembered.isEmpty() ? "ask" : remembered;
+                HeroButton begin = HeroButton.small(this.left + RIGHT_X, y, COLUMN, 18, Component.translatable("gui.kingdomsatwar.group.start." + key),
+                        button -> LobbyClient.send(switch (key) {
+                            case "ask" -> LobbyActionPayload.Action.REMEMBER_ALONE;
+                            case Lobby.ALONE -> LobbyActionPayload.Action.REMEMBER_TOGETHER;
+                            default -> LobbyActionPayload.Action.REMEMBER_NOTHING;
+                        }, false));
+                begin.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.group.start.hint")));
+                this.addRenderableWidget(begin);
+            }
         }
         // Einladungen an mich: ja oder nein
         if (!grouped) {
@@ -147,7 +163,7 @@ public final class GroupScreen extends Screen {
         StringBuilder text = new StringBuilder().append(group.leader()).append(group.chat()).append(this.selected);
         group.members().forEach(member -> text.append(member.id()).append(member.lent()));
         group.invitations().forEach(invitation -> text.append(invitation.from()));
-        return text.toString();
+        return text.append(LobbyClient.lobby().remembered()).toString();
     }
 
     /** Vom Server kam ein neuer Stand. */

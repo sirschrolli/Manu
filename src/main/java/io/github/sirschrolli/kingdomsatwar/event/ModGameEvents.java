@@ -38,10 +38,20 @@ public final class ModGameEvents {
 
     private ModGameEvents() {}
 
-    /** Beim ersten Betreten der Welt bekommt der Spieler das Erzähl-Intro zu sehen. */
+    /**
+     * Beim ersten Betreten der Welt bekommt der Spieler das Erzähl-Intro zu sehen – seit 1.0 Beta 18 erst, wenn er sich entschieden hat, ob er
+     * allein oder gemeinsam spielt ({@link io.github.sirschrolli.kingdomsatwar.group.Lobby}; beim gemeinsamen Start zeigt es der Warteraum
+     * allen zugleich, dann kennt er es hier schon).
+     */
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !player.getData(ModAttachments.INTRO_SEEN)) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            io.github.sirschrolli.kingdomsatwar.group.Lobby.greet(player, ModGameEvents::introduce);
+        }
+    }
+
+    private static void introduce(ServerPlayer player) {
+        if (!player.getData(ModAttachments.INTRO_SEEN)) {
             player.setData(ModAttachments.INTRO_SEEN, true);
             io.github.sirschrolli.kingdomsatwar.network.ModNetwork.send(player, new StartIntroPayload(false));
         }

@@ -156,13 +156,17 @@ public final class Story {
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            StoryProgress p = progress(player);
-            if (!p.has(Flag.CHRONICLE_GIVEN)) {
-                p.set(Flag.CHRONICLE_GIVEN);
-                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.story.chronicle_key",
-                        Component.keybind("key.kingdomsatwar.chronicle").withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.YELLOW));
-                save(player, p);
-            }
+            io.github.sirschrolli.kingdomsatwar.group.Lobby.greet(player, Story::welcome);
+        }
+    }
+
+    private static void welcome(ServerPlayer player) {
+        StoryProgress p = progress(player);
+        if (!p.has(Flag.CHRONICLE_GIVEN)) {
+            p.set(Flag.CHRONICLE_GIVEN);
+            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.story.chronicle_key",
+                    Component.keybind("key.kingdomsatwar.chronicle").withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.YELLOW));
+            save(player, p);
         }
     }
 
