@@ -192,6 +192,14 @@ class Context:
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+    def rewrite(self, pack: str, path: str, value) -> None:
+        """Ändert, was ein früherer Schritt (oder das Grundpaket) schon geschrieben hat."""
+        file = (self.bp if pack == "bp" else self.rp) / path
+        if file.exists():
+            file.unlink()
+            self.from_base.discard(file)
+        self.write(pack, path, value)
+
     def copy_texture(self, java: str, bedrock: str) -> str | None:
         """Kopiert ein Bild der Java-Mod („item/coin“) nach rp/textures/kaw/… und gibt den Pfad für Bedrock zurück (ohne Endung)."""
         source = self.source(f"assets/{MOD}/textures/{java}.png")

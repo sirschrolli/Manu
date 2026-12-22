@@ -283,9 +283,7 @@ def bodies(ctx, enemies):
             extra = BEDROCK_WEAPONS.get(held.split(":")[1], 0) if held.startswith("minecraft:") else \
                 json.loads(item.read_text(encoding="utf-8"))["minecraft:item"]["components"].get("minecraft:damage", {}).get("value", 0) if item.exists() else 0
             parts["minecraft:attack"]["damage"] = max(0, enemies[full][1] - extra)
-        file.unlink()
-        ctx.from_base.discard(file)
-        ctx.write("bp", f"entities/{name}.json", entity)
+        ctx.rewrite("bp", f"entities/{name}.json", entity)
         count += 1
     return count
 

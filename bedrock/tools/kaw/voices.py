@@ -204,7 +204,7 @@ class Voices:
                 wanted["event_names"] = [{"condition": re.sub(r"@(\w+)", bit, condition), "event_name": event} for condition, event in rules]
             if parts["minecraft:ambient_sound_interval"] != wanted:
                 parts["minecraft:ambient_sound_interval"] = wanted
-                self.ctx.write("bp", f"entities/{file.name}", data)
+                self.ctx.rewrite("bp", f"entities/{file.name}", data)
                 count += 1
         return count
 
