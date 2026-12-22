@@ -6,12 +6,25 @@ Zusammengestellt aus der Tabelle „Entwicklungsstand“ und den Abschnitten „
 
 BEREICHE = [
     ("Start und Held", [
+        ("Allein oder gemeinsam",
+         "Beim Betreten der eigenen Welt fragt die Mod „Wie möchtest du spielen?“. „Allein spielen“ legt sofort los; mit „Für diese Welt "
+         "merken“ kommt die Frage nicht wieder (ändern: Taste O, unten rechts).",
+         "Welt betreten", "1.0 Beta 17"),
         ("Erzähltes Intro „Das Siegel“",
-         "Beim ersten Betreten einer neuen Welt läuft das Intro mit Bildern, Stimme und Text.",
-         "Neue Welt erstellen · noch einmal: /kaw intro", ""),
+         "Neu gedreht, rund zwei Minuten: Musik im Hintergrund, der Erzähler, Untertitel – kein Gesang; am Ende vier Schlussbilder und der "
+         "Titel. Leertaste überspringt.",
+         "Neue Welt erstellen · noch einmal: /kaw intro", "1.0 Beta 17"),
         ("Kapitel und Erzähler",
-         "Zu jedem neuen Kapitel der Geschichte kommen Titelkarte und Erzählerstimme (Deutsch und Englisch).",
-         "Geschichte spielen · Titelkarte: /kaw story card <Kapitel>", ""),
+         "Zu jedem neuen Kapitel kommen Titelkarte und Erzähler (natürliche Stimme, Deutsch und Englisch); er meldet sich auch bei besonderen "
+         "Augenblicken und hat zu jedem Boss einen Satz.",
+         "Geschichte spielen · Titelkarte: /kaw story card <Kapitel>", "1.0 Beta 17"),
+        ("Die Geschichte der Reihe nach",
+         "Ein Abschnitt öffnet sich erst, wenn der vorige geschafft ist; sonst sagt die Mod, was vorher zu tun ist. Alte Spielstände behalten "
+         "ihren Fortschritt.",
+         "Einen späteren Boss zu früh wecken wollen", "1.0 Beta 17"),
+        ("Die Chronik vorlesen lassen",
+         "Der Erzähler liest die Seiten der Chronik vor; der gerade gelesene Absatz ist hervorgehoben.",
+         "Taste J, Knopf zum Vorlesen", "1.0 Beta 17"),
         ("Chronik des Siegels",
          "Taste J schlägt die Chronik auf; erreichte Kapitel stehen drin, Blättern klappt.",
          "Taste J · von vorn: /kaw story reset", "0.79"),
@@ -75,7 +88,8 @@ BEREICHE = [
          "Kristalle geben dauerhaft mehr Herzen oder Mana; zu finden in Höhlen, Schatztruhen, bei Drachen und Erzmagiern.",
          "Höhlen und Truhen durchsuchen, Bosse besiegen", "0.50"),
         ("Eigene Fortschritte",
-         "Sechs eigene Reiter mit über 150 Fortschritten statt denen von Minecraft; sie lösen richtig aus.",
+         "14 Reiter mit über 2.300 Fortschritten (neu: Bestiarium, Jagd, Entdecker, Waffenkammer, Küche, Angeln, Siedlung, Meilensteine); alle "
+         "von Anfang an zu sehen, sie lösen richtig aus, und in alten Welten zählt mit, was schon geschafft ist.",
          "Taste L", "2.0"),
         ("Weltmodi",
          "Beim Erstellen einer Welt: Standard, Hardcore, Kreativ und Vampir wählbar.",
@@ -216,6 +230,24 @@ BEREICHE = [
          "An fertigen Häusern fehlt nichts: Schilder, Fackeln, Kerzen und Knöpfe hängen, auch wenn sie während des Baus abgefallen "
          "sind – der Baumeister setzt sie zum Schluss nach.",
          "Ein Haus mit Schildern oder Fackeln (z. B. Schmiede, Herberge) bauen lassen", "1.0 Beta 16"),
+        ("Was jetzt hilft",
+         "Das Stadtfenster sagt, was der Siedlung fehlt (Essen, Betten, Arbeit, nächster Bau); über den Köpfen schwebt, was jemandem fehlt.",
+         "Stadtfenster, erster Reiter", "1.0 Beta 17"),
+        ("Baustellen ordnen, Häuser ausbessern",
+         "Jede Baustelle zeigt, warum sie ruht; welche zuerst drankommt, bestimmst du. Beschädigte Häuser ausbessern, alte abreißen.",
+         "Stadtfenster, Baustellen und Gebäude", "1.0 Beta 17"),
+        ("Zuzug und Stimmung",
+         "Sind Bett, Arbeit und Essen da und die Leute zufrieden, ziehen neue Bürger zu; Brunnen, Garten und Wirt heben die Stimmung.",
+         "Siedlung ein paar Tage gut versorgen", "1.0 Beta 17"),
+        ("Alarm",
+         "Greift etwas an, läutet die Glocke, die Bürger laufen heim, die Wachen greifen ein; Verletzte erholen sich.",
+         "Nachts Monster in die Siedlung locken", "1.0 Beta 17"),
+        ("Neue Häuser der Siedlung",
+         "Neue, schönere Entwürfe und Farbvarianten für neue Häuser; schon gebaute bleiben, wie sie sind.",
+         "Mehrere Häuser derselben Art bauen lassen", "1.0 Beta 17"),
+        ("Verschiedene Dörfer",
+         "Dörfer in neuen Gegenden haben neun verschiedene Anlagen, je nach Landschaft, mit neuen Häusern, Wegen, Mauern und Gewerben.",
+         "In unerforschtes Gebiet reisen", "1.0 Beta 17"),
         ("Zwei Welten nacheinander",
          "In eine zweite Welt wechseln, ohne das Spiel zu beenden: Dort ist alles frisch – keine Abklingzeiten, Sperren, Grenzen oder "
          "Kämpfe aus der ersten Welt; zurück in der ersten ist alles wie verlassen.",
@@ -490,6 +522,10 @@ BEREICHE = [
          "/kaw lagerfeuer (nachts)", "3.7.9"),
     ]),
     ("Dungeons und Bauwerke", [
+        ("Neu gestaltete Bauwerke",
+         "Über vierzig Bauwerke (z. B. Räuberlager, Friedhof, Glutkerker, Kettenfeste, Purpurwarte) sehen neu aus; Truhen, Gegner und Rätsel "
+         "sind geblieben. Nirgends stehen zwei Bauwerke zu dicht.",
+         "/kaw structure <Name> tp in neuem Gebiet", "1.0 Beta 17"),
         ("Dungeoneingang",
          "Steinernes Tor in einem Hügel, je nach Gegend eine andere Art; der Schlund führt in die Dungeonwelt.",
          "/kaw structure dungeon tp", "3.2.5"),
@@ -959,6 +995,10 @@ BEREICHE = [
         ("Musik der Kämpfe",
          "Im Bosskampf Kampfmusik, unter halber Kraft die zweite Stufe; nach dem Sieg ein Siegesklang.",
          "Beliebigen Boss wecken", "4.0.11"),
+        ("3D-Klang",
+         "Mit Kopfhörern: Geräusche kommen aus ihrer Richtung (auch von hinten und oben), hallen in Höhlen und Hallen und klingen hinter Wänden "
+         "dumpf. Abschalten klappt.",
+         "Optionen → Musik & Geräusche → 3D-Klang", "1.0 Beta 17"),
         ("Stimmen der Drachen",
          "Jeder Drache klingt nach seinem Element (Atem, Knurren, Gebrüll).",
          "Drachen-Boss wecken", "4.0.5"),
@@ -994,6 +1034,20 @@ BEREICHE = [
         ("LAN und Essential",
          "Welten mit Freunden über LAN oder Essential.",
          "Welt im LAN öffnen", "1.11.5"),
+        ("Gemeinsam starten",
+         "„Gemeinsam spielen“ öffnet die Welt fürs Heimnetz und einen Warteraum am Feuer (wer ist da, wer ist bereit, Chat). „Gemeinsam "
+         "starten“: 3-2-1, alle in einer Gruppe, das Intro läuft bei allen zugleich. Im Warteraum passiert niemandem etwas.",
+         "Zu zweit: Welt betreten → Gemeinsam spielen; der andere über Mehrspieler oder Essential", "1.0 Beta 17"),
+        ("Gruppe",
+         "Bis zu acht Spieler: Leben und Richtung der anderen im Bild, kein Schaden untereinander, gemeinsame Heldenerfahrung und Jagden, "
+         "Gruppenchat.",
+         "Taste O", "1.0 Beta 17"),
+        ("Aufhelfen",
+         "Wer in der Nähe eines Mitspielers fällt, liegt eine halbe Minute am Boden; drei Sekunden Benutzen-Taste hilft ihm auf.",
+         "Zu zweit: einer fällt", "1.0 Beta 17"),
+        ("Kombo-Schläge, geteilte Aufträge, geliehene Truppen",
+         "Abwechselnde Treffer steigern die Kombo, der achte trifft auch Umstehende; Aufträge mitmachen; Truppen verleihen und zurückrufen.",
+         "Zu zweit kämpfen · Taste O, Mitglied anklicken", "1.0 Beta 17"),
         ("Bosse gemeinsam",
          "Bosse werden je Mitstreiter stärker; Sieg, Heldenerfahrung und eigene Beute für jeden.",
          "Zu zweit einen Boss bekämpfen", "1.11.6"),

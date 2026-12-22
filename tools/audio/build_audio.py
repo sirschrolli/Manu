@@ -250,20 +250,31 @@ def plan_timeline(narr: dict) -> dict:
 # =============================================================================================
 
 MUSIC_LUFS = -14.0      # die Musik für sich allein
-SPEECH_CAP = -24.5      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 LUFS): Sie bleibt im Hintergrund …
-FREE_CAP = -9.5         # … und in den Sprechpausen und zum Schluss
+SPEECH_CAP = -28.0      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 LUFS): Sie bleibt im Hintergrund …
+SPEECH_DIP = 7.0        # … und macht der Stimme dabei auch noch Platz: so viel dB weniger, wo gesprochen wird (300 bis 4000 Hz)
+FREE_CAP = -9.5         # in den langen Sprechpausen und zum Schluss
+SHORT_PAUSE = 2.0       # in kürzeren Pausen (Sekunden) blüht sie nur ein wenig auf, sonst schwankte sie ständig
 
 
 def voice_aware_leveling(x: np.ndarray, plan: dict) -> np.ndarray:
-    """Hält die Musik unter der Stimme leise genug für gute Verständlichkeit, lässt sie aber in den
-    Pausen und im Nachspiel aufblühen (automatische "Fader-Fahrt")."""
+    """Hält die Musik unter der Stimme leise und lässt ihr das Sprachband frei, damit jedes Wort zu verstehen ist; in den
+    Pausen und im Nachspiel darf sie aufblühen (automatische "Fader-Fahrt")."""
+    from scipy import signal
     times, loud = dsp.momentary_loudness(x, SR)
-    cap = np.full_like(loud, FREE_CAP)
-    for ln in plan["lines"]:
+    speech = np.zeros_like(loud)        # 0 = nur Musik, 1 = es wird gesprochen
+    ends = [ln["start"] + max(ln["duration"].values()) + 0.25 for ln in plan["lines"]]
+    for i, ln in enumerate(plan["lines"]):
         a = ln["start"] - 0.65          # Absenkung ist schon vor dem ersten Wort vollständig
-        b = ln["start"] + max(ln["duration"].values()) + 0.25
-        w = np.clip(np.minimum((times - a) / 0.4, (b + 0.4 - times) / 0.4), 0, 1)
-        cap = np.minimum(cap, FREE_CAP + (SPEECH_CAP - FREE_CAP) * w)
+        w = np.clip(np.minimum((times - a) / 0.4, (ends[i] + 0.4 - times) / 0.4), 0, 1)
+        if i and a - ends[i - 1] < SHORT_PAUSE - 0.9:
+            w = np.maximum(w, np.where((times >= ends[i - 1]) & (times <= a + 0.4), 0.7, 0.0))
+        speech = np.maximum(speech, w)
+    # zuerst das Sprachband (phasenrein herausgelöst und unter der Stimme abgesenkt), dann die ganze Lautheit
+    t_samples = np.arange(len(x)) / SR
+    band = signal.sosfiltfilt(signal.butter(2, [300, 4000], "band", fs=SR, output="sos"), x, axis=0)
+    x = x + band * (10 ** (-SPEECH_DIP * np.interp(t_samples, times, speech) / 20) - 1.0)[:, None]
+    times, loud = dsp.momentary_loudness(x, SR)
+    cap = FREE_CAP + (SPEECH_CAP - FREE_CAP) * speech
     gain = np.minimum(0.0, cap - loud)
     # glätten: schnell absenken (0,2 s), langsam wieder freigeben (0,8 s)
     hop = times[1] - times[0] if len(times) > 1 else 0.1
@@ -279,7 +290,6 @@ def voice_aware_leveling(x: np.ndarray, plan: dict) -> np.ndarray:
     for i in range(len(g) - 1, -1, -1):
         cur = min(g[i], a_att * cur + (1 - a_att) * g[i])
         g2[i] = cur
-    t_samples = np.arange(len(x)) / SR
     gain_lin = 10 ** (np.interp(t_samples, times, g2) / 20)
     return (x * gain_lin[:, None]).astype(np.float32)
 
@@ -289,6 +299,7 @@ def build_music(models: Path, work: Path, plan: dict) -> Path:
     (work / "music").mkdir(parents=True, exist_ok=True)
     mix = intro_musik.rendern(plan, models / "FluidR3_GM.sf2")
     master = filmorchester.kino_master(mix, MUSIC_LUFS, 0.2, 4.0, tiefen=1.0, hoehen=3.0)
+    dsp.write_wav(master, SR, work / "music" / "intro_music_roh.wav")       # ohne Rücksicht auf die Stimme (zum Nachregeln)
     master = dsp.limiter(voice_aware_leveling(master, plan), SR, -1.0)[:int(plan["total"] * SR)]
     path = SOUNDS / "intro" / "intro_music.ogg"
     dsp.write_ogg(master, SR, path, quality=6)

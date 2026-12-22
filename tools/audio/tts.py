@@ -156,15 +156,34 @@ def luft_holen(y: np.ndarray, seed: int) -> np.ndarray:
     return y + (luft / luft.std() * dsp.undb(laut - 54.0)).astype(np.float32)
 
 
+def fuehren(y: np.ndarray) -> np.ndarray:
+    """Hebt leise Wörter und verklingende Satzenden sanft an (höchstens 5,5 dB), wie ein Tonmeister, der am Regler mitgeht: Gemessen wird über
+    ein Drittel einer Sekunde, also langsamer als jede Silbe – so klingt es nicht verdichtet."""
+    h = int(0.02 * OUT_SR)
+    n = len(y) // h
+    p = (y[:n * h].reshape(n, h) ** 2).mean(axis=1)
+    fenster = np.hanning(19)[1:-1]
+    lang = 10 * np.log10(np.convolve(p, fenster / fenster.sum(), "same") + 1e-12)
+    laut = float(np.percentile(10 * np.log10(p + 1e-12), 85))
+    spricht = np.where(lang > laut - 24.0)[0]
+    if len(spricht) < 5:
+        return y
+    hub = np.interp(np.arange(n), spricht, np.clip((laut - 2.0 - lang[spricht]) * 0.6, -1.5, 5.5))
+    glatt = np.hanning(15)[1:-1]
+    hub = np.convolve(np.pad(hub, 6, mode="edge"), glatt / glatt.sum(), "valid")
+    return (y * 10 ** (np.interp(np.arange(len(y)), (np.arange(n) + 0.5) * h, hub) / 20)).astype(np.float32)
+
+
 def natur_narrator_chain(x: np.ndarray, sr: int, target_lufs: float = -16.0) -> np.ndarray:
-    """Der Erzähler (seit 1.0 Beta 17 „Wolfgang“ aus ZONOS3-Mini): fast unbearbeitet, damit er nach einem Menschen klingt. Er holt Luft
-    (:func:`luft_holen`), Rumpeln kommt weg, eine Spur Wärme und ein kleiner, holzgetäfelter Raum mit leisen, dumpfen Echos dazu – kein
-    Verdichten, kein Zähmen der Zischlaute, kein Hall. Genau das hatte vorher wie „Autotune“ geklungen. Das Ergebnis ist Stereo."""
+    """Der Erzähler (seit 1.0 Beta 17 „Wolfgang“ aus ZONOS3-Mini): fast unbearbeitet, damit er nach einem Menschen klingt. Leise Wörter hebt
+    ein sanfter Regler (:func:`fuehren`), er holt Luft (:func:`luft_holen`), Rumpeln kommt weg, eine Spur Wärme und ein kleiner,
+    holzgetäfelter Raum mit leisen, dumpfen Echos dazu – kein Verdichten, kein Zähmen der Zischlaute, kein Hall. Genau das hatte vorher wie
+    „Autotune“ geklungen. Das Ergebnis ist Stereo."""
     global _NATUR_RAUM
     from scipy import signal
     y = dsp.resample(np.asarray(x, np.float32), sr, OUT_SR)
     y = y if y.ndim == 1 else y[:, 0]
-    y = dsp.trim_silence(y, OUT_SR, -45, 0.04).reshape(-1)
+    y = fuehren(dsp.trim_silence(y, OUT_SR, -45, 0.04).reshape(-1))
     y = luft_holen(dsp.fade(y, OUT_SR, 0.008, 0.02).reshape(-1), len(y))
     y = dsp.eq(y, OUT_SR, [("highpass", 40, 0.707, 0), ("lowshelf", 150, 0.707, 1.5), ("highshelf", 9000, 0.707, -1.0)]).reshape(-1)
     y = np.concatenate([np.zeros(int(0.03 * OUT_SR), np.float32), dsp.fade(y, OUT_SR, 0.03, 0.02), np.zeros(int(0.7 * OUT_SR), np.float32)])
