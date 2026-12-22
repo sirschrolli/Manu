@@ -3,13 +3,18 @@
 //   onDamage("fürst-siegel", 50, hit => { if (hit.attacker?.typeId === "minecraft:player") hit.amount *= 1.2; });
 //   afterDamage("dornen", hit => { … });
 //
-// `hit`: { target, attacker, projectile, cause, amount, cancel, weapon (Gegenstand in der Haupthand des Angreifers), melee, now (Tick) }.
+// `hit`: { target, attacker, projectile, cause, amount, cancel, weapon (Gegenstand in der Haupthand des Angreifers), melee, now (Tick),
+//          scripted (kam über `hurt` in core/combat.js: eine Fähigkeit oder ein Talent, kein Hieb des Spielers) }.
 // Reihenfolge: kleine Zahl zuerst. 0–99 Zuschläge des Angreifers, 100–199 Schutz des Ziels, 200–299 Obergrenzen, Unverwundbarkeit, Trefferfenster.
 import { system, world } from "@minecraft/server";
+import { isScripted } from "./combat.js";
 import { report } from "./time.js";
 
 const before = [];
 const after = [];
+/** Treffer dieses Ticks, die ein Script austeilte: Das Spiel meldet sie erst später als geschehen, dann ist der Vermerk aus core/combat.js schon weg. */
+let marks = [];
+const markOf = source => `${source.hurtEntity.id}|${source.damageSource.damagingEntity?.id}|${source.damageSource.cause}`;
 
 export function onDamage(name, order, fn) {
   before.push({ name, order, fn });
@@ -32,6 +37,7 @@ function hitOf(event) {
     amount: event.damage,
     cancel: false,
     melee: source.cause === "entityAttack" && !!attacker,
+    scripted: false,
     now: system.currentTick,
     get weapon() {
       weapon ??= attacker?.getComponent("minecraft:equippable")?.getEquipment("Mainhand") ?? null;
@@ -43,6 +49,7 @@ function hitOf(event) {
 world.beforeEvents.entityHurt.subscribe(event => {
   if (!before.length || !event.hurtEntity?.isValid) return;
   const hit = hitOf(event);
+  hit.scripted = isScripted();
   for (const { name, fn } of before) {
     try {
       fn(hit);
@@ -57,11 +64,23 @@ world.beforeEvents.entityHurt.subscribe(event => {
   // Nur Geändertes zurückschreiben: Kurz nach einem Treffer zählt nur, was darüber hinausgeht, und wer da den Wert auch nur bestätigt, verliert ihn ganz
   const amount = Math.max(0, hit.amount);
   if (amount !== event.damage) event.damage = amount;
+  if (hit.scripted) marks.push({ key: markOf(event), tick: hit.now });
 });
 
+function wasScripted(event) {
+  if (!marks.length) return false;
+  marks = marks.filter(mark => mark.tick >= system.currentTick - 2);
+  const key = markOf(event), i = marks.findIndex(mark => mark.key === key);
+  if (i >= 0) marks.splice(i, 1);
+  return i >= 0;
+}
+
 world.afterEvents.entityHurt.subscribe(event => {
-  if (!after.length || !event.hurtEntity?.isValid) return;
+  if (!event.hurtEntity?.isValid) return;
+  const scripted = wasScripted(event);
+  if (!after.length) return;
   const hit = hitOf(event);
+  hit.scripted = scripted;
   for (const { name, fn } of after) {
     try {
       fn(hit);

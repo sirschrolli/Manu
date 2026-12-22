@@ -10,9 +10,18 @@ export const alive = entity => {
 
 export const health = entity => entity.getComponent("minecraft:health");
 
+/** Kommt der Schaden, der gerade gerechnet wird, von einem Script (Fähigkeit, Talent) und nicht vom Hieb des Spiels? Siehe `hit.scripted`. */
+let scripted = 0;
+export const isScripted = () => scripted > 0;
+
 export function hurt(target, amount, source, cause = EntityDamageCause.entityAttack) {
   if (!alive(target)) return false;
-  return target.applyDamage(amount, source?.isValid ? { cause, damagingEntity: source } : { cause });
+  scripted++;
+  try {
+    return target.applyDamage(amount, source?.isValid ? { cause, damagingEntity: source } : { cause });
+  } finally {
+    scripted--;
+  }
 }
 
 export function heal(target, amount) {

@@ -5,7 +5,7 @@
 //   level_up, level_down   player, level, before                      Held
 //   talent_learned     player, id, points                             Held
 //   biome_found        player, id, count                              Held (jedes Biom einmal je Spieler)
-//   enemy_killed       player, entity, id, weapon                     core (unten)
+//   enemy_killed       player, entity, id, weapon, cause              core (unten; cause: EntityDamageCause des tödlichen Treffers)
 //   boss_started       boss, id, players                              Bosse
 //   boss_defeated      boss, id, players                              Bosse
 //   place_entered      player, id, first                              Bauwerke (Kennung wie in Java, „wizard_tower“)
@@ -100,7 +100,7 @@ world.afterEvents.entityDie.subscribe(guard("enemy_killed", event => {
   const killer = event.damageSource.damagingEntity;
   if (killer?.isValid && killer.typeId === "minecraft:player" && event.deadEntity.isValid) {
     const weapon = killer.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
-    emit("enemy_killed", { player: killer, entity: event.deadEntity, id: event.deadEntity.typeId, weapon });
+    emit("enemy_killed", { player: killer, entity: event.deadEntity, id: event.deadEntity.typeId, weapon, cause: event.damageSource.cause });
   }
 }));
 world.afterEvents.playerDimensionChange.subscribe(guard("dimension_entered", event => {
