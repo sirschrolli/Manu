@@ -609,6 +609,33 @@ def turned(sample: Sample, quarters: int) -> Sample:
     return sample
 
 
+#: Der Boden im Heiligtum der Magiertürme (Höhe im Muster) und der Kreis, auf dem in Java die Spitzen des Sterns liegen
+SANCTUM, STAR = 25, 5.6
+
+
+def blossom(sample: Sample) -> None:
+    """Im Heiligtum der Magiertürme liegt in Java ein Sechsstern im Ring (MageTowerBuilder.sanctum). Ein Stern aus zwei Dreiecken ist auch ein
+    religiöses Zeichen; hier wächst aus der Mitte eine Blüte mit sechs Blättern – aus denselben Steinen, ihre Spitzen tragen dieselben Lichter."""
+    for _, _, origin, cells in sample.parts:
+        if cells is None or not origin[1] <= SANCTUM < origin[1] + cells.shape[1]:
+            continue
+        x, z = np.meshgrid(np.arange(cells.shape[0]) + origin[0], np.arange(cells.shape[2]) + origin[2], indexing="ij")
+        d, layer = np.hypot(x, z), cells[:, SANCTUM - origin[1], :]
+        names = [s.partition("[")[0] for s in sample.data["palette"]]
+        lit = np.array([any(w in n for w in ("lamp", "lantern", "glow", "shroom", "light")) for n in names])
+        ring = layer[(np.abs(d - STAR - 0.4) < 0.5) & (layer >= 0)]
+        trim = int(np.bincount(ring[~lit[ring]]).argmax())
+        inner = (d > 1.6) & (d < STAR - 0.1) & (layer >= 0) & ~lit[layer] & np.array([bool(_FULL.search(s)) for s in sample.data["palette"]])[layer]
+        rest = layer[inner & (layer != trim)]
+        layer[inner & (layer == trim)] = int(np.bincount(rest).argmax())
+        petals = 3.75 + 1.75 * np.cos(6 * (np.arctan2(z, x) - np.radians(30)))
+        layer[inner & (np.abs(d - petals) < 0.62)] = trim
+
+
+#: Bodensteine ohne Zustand (Stufen, Löcher der Treppe und Luft bleiben liegen, wie sie sind)
+_FULL = re.compile(r"^(?!minecraft:(?:cave_|void_)?air)[a-z_]+:[a-z_0-9]+$")
+
+
 def run(ctx) -> None:
     source = Source()
     if not source.files:
@@ -638,6 +665,8 @@ def run(ctx) -> None:
         group, _, rest = name.partition("/")
         if group == "arena":
             continue        # die Kampfwelten kommen eigens
+        if group == "tower":
+            blossom(sample)
         if name.endswith("/zone"):
             zones[kind] = builder.zone(slug(name), sample)
             continue

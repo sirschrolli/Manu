@@ -1,0 +1,70 @@
+// Das Feenreich: sanfte Hügel im ewigen Abendlicht, Mondseen, Pilzhaine und darüber schwebende Eilande. Höhen und Gegenden wie in Java (fae/FaeTerrain,
+// FaeSurface); der Boden ist hier nur so dick, wie man gräbt.
+import { Noise, ramp } from "./noise.js";
+import { columns, COLUMNS, Layer, N, nearest, NONE, PATCHES, sample, steep, STEP, under } from "./piece.js";
+
+const n = (salt, first, ...strengths) => new Noise("fae", salt, first, strengths);
+const LAKES = n(1, -9, 1, 0.8, 0.4), ZONE = n(2, -9, 1, 0.5), VEGETATION = n(3, -9, 1, 0.6, 0.3), TEMPERATURE = n(4, -10, 1, 0.7, 0.3), HILLS = n(5, -8, 1, 0.55, 0.25);
+const RUGGED = n(6, -9, 1, 0.4), BUMPS = n(7, -6, 1, 0.5), MOUNDS = n(8, -6, 1, 0.3), ISLES = n(9, -6, 1, 1, 0.5), ISLE_MASK = n(10, -8, 1, 0.6), SURFACE = n(11, -5, 1, 1);
+
+const SEA = 62, BASE = 70, ISLE = 132;
+export const lands = ["fae_meadows", "glimmerwood", "fae_mushroom_grove", "moonlit_lakes", "thornwild"];
+const [MEADOWS, WOOD, GROVE, LAKE, THORN] = [0, 1, 2, 3, 4];
+const own = name => `kingdomsatwar:${name}`;
+const rock = { rock: own("faestone"), floor: "minecraft:bedrock" };
+export const skins = [
+  { top: own("fae_grass"), soil: own("fae_soil"), ...rock }, { top: own("fae_moss"), soil: own("fae_soil"), ...rock }, { top: own("fae_soil"), ...rock },
+  { top: "minecraft:sand", ...rock }, { top: "minecraft:clay", soil: own("fae_soil"), ...rock }, { top: own("faestone"), depth: 0, ...rock }, { top: "minecraft:calcite", depth: 0, ...rock },
+  // die schwebenden Eilande haben keinen Grund aus Grundgestein
+  { top: own("fae_grass"), soil: own("fae_soil"), rock: own("faestone") }, { top: own("fae_moss"), soil: own("fae_soil"), rock: own("faestone") },
+];
+const [GRASS, MOSS, SOIL, SAND, CLAY, STONE, CALCITE, ISLE_GRASS, ISLE_MOSS] = skins.keys();
+
+export function shape(X, Z) {
+  const lakes = sample(LAKES, X, Z, 16), zone = sample(ZONE, X, Z, 16), wet = sample(VEGETATION, X, Z, 16), warm = sample(TEMPERATURE, X, Z, 32), hills = sample(HILLS, X, Z, 16);
+  const rugged = sample(RUGGED, X, Z, 32), bumps = sample(BUMPS, X, Z), mounds = sample(MOUNDS, X, Z), mask = sample(ISLE_MASK, X, Z, 16);
+  const height = new Float32Array(N * N), land = new Uint8Array(N * N);
+  let isles = false;
+  for (let i = 0; i < N * N; i++) {
+    const m = ramp(mounds[i], 0.5, 0.78, 0, 1), basin = ramp(lakes[i], -0.46, -0.2, 9, 0);
+    height[i] = (hills[i] * ramp(rugged[i], -0.45, 0.5, 5, 17) + bumps[i] * 2.6) * ramp(lakes[i], -0.5, -0.22, 0.45, 1) + m * m * (3 - 2 * m) * 13 - basin + BASE;
+    land[i] = lakes[i] < -0.22 ? LAKE : zone[i] > 0.45 ? THORN : wet[i] > 0.15 ? WOOD : warm[i] < -0.2 ? GROVE : MEADOWS;
+    if (mask[i] > 0.35) isles = true;
+  }
+  const ground = new Layer(), exact = columns(height), surface = columns(sample(SURFACE, X, Z)), { top, skin } = ground;
+  for (let i = 0; i < COLUMNS; i++) top[i] = Math.floor(exact[i]);
+  for (let i = 0; i < COLUMNS; i++) {
+    const h = top[i], here = land[nearest(i)], s = surface[i], p = PATCHES[i];
+    if (h < SEA - 1) skin[i] = p > 0.75 ? CLAY : s > -0.2 && s < 0.25 ? SAND : SOIL;
+    else if (steep(top, i) > 3) skin[i] = p > 0.8 ? CALCITE : STONE;
+    else if (h <= SEA && here === LAKE) skin[i] = SAND;
+    else skin[i] = here === GROVE ? (s > -0.35 ? MOSS : GRASS) : here === WOOD ? (p > 0.75 ? MOSS : GRASS) : here === THORN ? (p > 0.35 ? SOIL : GRASS) : GRASS;
+  }
+  under(ground, 14);
+  const layers = [ground];
+  if (isles) {
+    const shapes = sample(ISLES, X, Z), v = new Float32Array(N * N);
+    let any = false;
+    for (let i = 0; i < N * N; i++) {
+      v[i] = shapes[i] * 1.4 + ramp(mask[i], 0.22, 0.55, -2, 0.35) - 0.25;
+      if (v[i] > 0) any = true;
+    }
+    if (any) layers.push(isle(columns(v)));
+  }
+  return { X, Z, layers, land, height, sea: SEA };
+}
+
+function isle(v) {
+  const layer = new Layer();
+  for (let i = 0; i < COLUMNS; i++) {
+    if (v[i] <= 0) continue;
+    layer.top[i] = Math.floor(ISLE + 5.4 * v[i]);
+    // unten in Stufen von zwei mal zwei Säulen, damit die Unterseite zapfig aussieht und wenige Quader braucht
+    const j = i & ~65;
+    layer.low[i] = Math.floor(ISLE - 11 * Math.max(0, v[j]) * (0.7 + 0.3 * PATCHES[j])) & ~1;
+    if (layer.low[i] > layer.top[i]) layer.low[i] = layer.top[i];
+    layer.skin[i] = PATCHES[i] > 0.5 ? ISLE_MOSS : ISLE_GRASS;
+  }
+  return layer;
+}
+export const world = { name: "fae", id: "kingdomsatwar:fae_realm", biomes: lands, skins, shape, sea: SEA, step: STEP, none: NONE };
