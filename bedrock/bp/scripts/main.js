@@ -1,0 +1,9 @@
+// Kingdoms at War für Bedrock: lädt den Kern und danach die Themen. Jedes Thema meldet sich beim Laden selbst an.
+import { world } from "@minecraft/server";
+import "./core/time.js";
+import "./core/store.js";
+import "./core/kinds.js";
+import "./core/components.js";
+import "./themes.js";
+
+world.afterEvents.worldLoad.subscribe(() => console.warn("[KAW] FERTIG"));

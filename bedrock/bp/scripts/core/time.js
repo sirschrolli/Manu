@@ -1,0 +1,45 @@
+// Zeit: wiederholen, verzögern, große Arbeit verteilen. Fehler halten nichts an, sondern landen mit Namen im Protokoll (jeder höchstens dreimal).
+import { system } from "@minecraft/server";
+
+const seen = new Map();
+
+/** Schreibt einen Fehler ins Protokoll. */
+export function report(name, error) {
+  const key = `${name}|${error}`;
+  const count = (seen.get(key) ?? 0) + 1;
+  seen.set(key, count);
+  if (count <= 3) console.error(`[KAW] Fehler in ${name}: ${error}\n${error?.stack ?? ""}`);
+}
+
+/** Dieselbe Funktion, nur dass ein Fehler darin gemeldet statt geworfen wird. */
+export function guard(name, fn) {
+  return (...args) => {
+    try {
+      const result = fn(...args);
+      if (result instanceof Promise) result.catch(error => report(name, error));
+      return result;
+    } catch (error) {
+      report(name, error);
+      return undefined;
+    }
+  };
+}
+
+/** Alle `ticks` Ticks; gibt die Nummer zurück, mit der `stop` es beendet. */
+export const every = (ticks, fn, name = fn.name || "every") => system.runInterval(guard(name, fn), ticks);
+export const later = (ticks, fn, name = fn.name || "later") => system.runTimeout(guard(name, fn), ticks);
+export const soon = (fn, name = fn.name || "soon") => system.run(guard(name, fn));
+export const stop = id => system.clearRun(id);
+export const now = () => system.currentTick;
+export const wait = ticks => system.waitTicks(ticks);
+
+/** Lässt einen Generator laufen, so viel je Tick, wie das Spiel verträgt. */
+export function job(generator, name = "job") {
+  return system.runJob((function* () {
+    try {
+      yield* generator;
+    } catch (error) {
+      report(name, error);
+    }
+  })());
+}

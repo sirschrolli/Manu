@@ -84,6 +84,9 @@ final class Showcase {
         steps.add(Step.waitTicks(20));
         for (String scene : scenes.split(",")) {
             switch (scene.trim()) {
+                case "bedrock" -> BedrockExport.export(steps, "");
+                case "bedrock_modelle" -> BedrockExport.export(steps, "modelle");
+                case "bedrock_werte" -> BedrockExport.export(steps, "werte");
                 case "blocks" -> blocks(steps);
                 case "ambience" -> AmbienceShowcase.listen(steps, "");
                 case "klang11" -> AmbienceShowcase.roofs(steps);

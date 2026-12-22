@@ -1,0 +1,50 @@
+// Schaden, Stöße, Wirkungen.
+import { EntityDamageCause } from "@minecraft/server";
+import { dist, norm, sub } from "./vec.js";
+
+export const alive = entity => {
+  if (!entity?.isValid) return false;
+  const health = entity.getComponent("minecraft:health");
+  return !health || health.currentValue > 0;
+};
+
+export const health = entity => entity.getComponent("minecraft:health");
+
+export function hurt(target, amount, source, cause = EntityDamageCause.entityAttack) {
+  if (!alive(target)) return false;
+  return target.applyDamage(amount, source?.isValid ? { cause, damagingEntity: source } : { cause });
+}
+
+export function heal(target, amount) {
+  const h = health(target);
+  if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amount));
+}
+
+/** Stößt `target` von `from` weg: waagerecht `strength`, nach oben `lift`. */
+export function push(target, from, strength, lift = 0.35) {
+  if (!alive(target)) return;
+  const d = norm({ ...sub(target.location, from), y: 0 });
+  try {
+    target.applyKnockback({ x: d.x * strength, z: d.z * strength }, lift);
+  } catch {
+    target.applyImpulse({ x: d.x * strength, y: lift, z: d.z * strength });
+  }
+}
+
+export function effect(target, id, ticks, amplifier = 0, showParticles = true) {
+  if (alive(target)) target.addEffect(id, ticks, { amplifier, showParticles });
+}
+
+/** Alle Lebewesen im Umkreis außer `except`. */
+export function around(dimension, at, radius, except, filter) {
+  return dimension.getEntities({ location: at, maxDistance: radius })
+    .filter(e => e.id !== except?.id && e.getComponent("minecraft:health") && alive(e) && (!filter || filter(e)));
+}
+
+export const players = (dimension, at, radius) => dimension.getPlayers({ location: at, maxDistance: radius }).filter(alive);
+
+export function nearestPlayer(dimension, at, radius) {
+  let best;
+  for (const player of players(dimension, at, radius)) if (!best || dist(player.location, at) < dist(best.location, at)) best = player;
+  return best;
+}
