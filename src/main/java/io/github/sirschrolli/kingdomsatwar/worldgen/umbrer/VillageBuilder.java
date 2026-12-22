@@ -730,17 +730,18 @@ public final class VillageBuilder {
         BoundingBox box = this.chunkBox;
         for (int y = this.lowest; y <= this.highest; y++) {
             for (int x = box.minX(); x <= box.maxX(); x++) {
-                this.join(x, y, box.minZ() - 1);
-                this.join(x, y, box.maxZ() + 1);
+                this.joinBorder(x, y, box.minZ() - 1);
+                this.joinBorder(x, y, box.maxZ() + 1);
             }
             for (int z = box.minZ(); z <= box.maxZ(); z++) {
-                this.join(box.minX() - 1, y, z);
-                this.join(box.maxX() + 1, y, z);
+                this.joinBorder(box.minX() - 1, y, z);
+                this.joinBorder(box.maxX() + 1, y, z);
             }
         }
     }
 
-    private void join(int x, int y, int z) {
+    /** (Weltkoordinaten, anders als {@link #join}) */
+    private void joinBorder(int x, int y, int z) {
         if (needsShape(this.level.getBlockState(this.cursor.set(x, y, z)))) {
             this.reshape(this.cursor.immutable());
         }

@@ -846,9 +846,9 @@ final class Showcase {
                 {0, 0.5}, {0, 3.0}, {1, 1.2}, {1, 3.6}, {1, 7.0}, {2, 1.5}, {2, 4.5}, {2, 8.0}, {3, 0.4}, {3, 1.9}, {3, 3.6}, {3, 6.0},
                 {4, 1.6}, {4, 4.6}, {4, 7.0}, {4, 8.4}, {4, 9.4}, {4, 10.4}, {5, 0.8}, {5, 2.8}, {5, 4.1}, {5, 4.4}, {5, 4.8}, {6, 1.6}, {6, 4.4},
                 {6, 6.6}, {6, 8.4}, {7, 0.6}, {7, 3.0}, {7, 6.0}, {8, 0.6}, {8, 2.0}, {9, 0.0}, {9, 1.0}, {9, 1.7}, {9, 2.7},
-                // das Lied (−1: Takte ab dem Refrain) und der Titel
-                {-1, 0.15}, {-1, 0.6}, {-1, 1.2}, {-1, 1.85}, {-1, 2.1}, {-1, 3.0}, {-1, 3.9}, {-1, 4.2}, {-1, 4.8}, {-1, 5.06}, {-1, 5.3}, {-1, 5.7},
-                {-1, 6.1}, {-1, 6.6}, {-1, 6.95}, {-1, 7.03}, {-1, 7.2}, {-1, 7.6}, {-1, 8.1}, {-1, 8.6}, {-1, 9.4}, {-1, 10.4}};
+                // die Schlussbilder (−1: Takte ab dem Einsatz des Orchesters) und der Titel
+                {-1, 0.1}, {-1, 0.35}, {-1, 0.6}, {-1, 0.9}, {-1, 1.2}, {-1, 1.55}, {-1, 1.75}, {-1, 1.95}, {-1, 2.2}, {-1, 2.5}, {-1, 2.72},
+                {-1, 2.9}, {-1, 3.1}, {-1, 3.4}, {-1, 3.8}, {-1, 4.2}, {-1, 4.6}, {-1, 5.4}, {-1, 6.4}};
         double[] at = new double[marks.length];
         for (int i = 0; i < marks.length; i++) {
             int index = i;
@@ -860,8 +860,8 @@ final class Showcase {
                     for (int k = 0; k < marks.length; k++) {
                         int line = (int) marks[k][0];
                         if (line < 0) {
-                            IntroScript.Song song = script == null ? null : script.song();
-                            at[k] = song == null ? 0.5 : song.start() + marks[k][1] * song.bar();
+                            IntroScript.Finale last = script == null ? null : script.finale();
+                            at[k] = last == null ? 0.5 : last.start() + marks[k][1] * last.bar();
                             continue;
                         }
                         double base = line < lines.size() ? lines.get(line).start() : 6.0 + line * 7.0;

@@ -1,3 +1,636 @@
 {
-  "lines": {}
+  "lines": {
+    "abyss": {
+      "de": 9.276,
+      "en": 7.627
+    },
+    "all_fallen": {
+      "de": 9.263,
+      "en": 7.873
+    },
+    "blood_moon": {
+      "de": 7.245,
+      "en": 6.883
+    },
+    "boss_anni": {
+      "de": 6.643,
+      "en": 6.456
+    },
+    "boss_brass_sentinel": {
+      "de": 5.536,
+      "en": 4.805
+    },
+    "boss_brood_mother": {
+      "de": 5.368,
+      "en": 6.105
+    },
+    "boss_chain_lord": {
+      "de": 4.712,
+      "en": 3.703
+    },
+    "boss_chorus_warden": {
+      "de": 3.477,
+      "en": 3.394
+    },
+    "boss_clockmaker": {
+      "de": 4.932,
+      "en": 4.753
+    },
+    "boss_crypt_king": {
+      "de": 7.056,
+      "en": 6.284
+    },
+    "boss_cyclops": {
+      "de": 3.482,
+      "en": 3.01
+    },
+    "boss_dungeon_master": {
+      "de": 7.134,
+      "en": 7.049
+    },
+    "boss_earth": {
+      "de": 2.314,
+      "en": 2.496
+    },
+    "boss_ender_dragon": {
+      "de": 4.83,
+      "en": 4.06
+    },
+    "boss_fire": {
+      "de": 2.293,
+      "en": 3.186
+    },
+    "boss_forge": {
+      "de": 6.282,
+      "en": 5.301
+    },
+    "boss_fungal_colossus": {
+      "de": 2.928,
+      "en": 3.481
+    },
+    "boss_ghost_captain": {
+      "de": 5.914,
+      "en": 4.119
+    },
+    "boss_gorrak": {
+      "de": 3.81,
+      "en": 3.222
+    },
+    "boss_hour_warden": {
+      "de": 4.344,
+      "en": 4.245
+    },
+    "boss_ice": {
+      "de": 4.299,
+      "en": 3.686
+    },
+    "boss_ignara": {
+      "de": 5.988,
+      "en": 6.031
+    },
+    "boss_jackal_warden": {
+      "de": 4.723,
+      "en": 4.149
+    },
+    "boss_keeper": {
+      "de": 4.783,
+      "en": 3.645
+    },
+    "boss_kraken": {
+      "de": 4.206,
+      "en": 4.939
+    },
+    "boss_lightning": {
+      "de": 3.597,
+      "en": 3.316
+    },
+    "boss_mage_earth": {
+      "de": 3.29,
+      "en": 2.782
+    },
+    "boss_mage_fire": {
+      "de": 5.985,
+      "en": 5.469
+    },
+    "boss_mage_ice": {
+      "de": 5.606,
+      "en": 5.801
+    },
+    "boss_mage_lightning": {
+      "de": 4.517,
+      "en": 4.618
+    },
+    "boss_mage_nature": {
+      "de": 4.403,
+      "en": 4.326
+    },
+    "boss_mage_water": {
+      "de": 4.968,
+      "en": 5.243
+    },
+    "boss_minotaur": {
+      "de": 5.774,
+      "en": 5.696
+    },
+    "boss_moth": {
+      "de": 5.489,
+      "en": 5.432
+    },
+    "boss_mycelium_mother": {
+      "de": 4.064,
+      "en": 4.781
+    },
+    "boss_mystic": {
+      "de": 5.911,
+      "en": 4.74
+    },
+    "boss_nature": {
+      "de": 2.929,
+      "en": 2.983
+    },
+    "boss_necromancer": {
+      "de": 4.557,
+      "en": 4.97
+    },
+    "boss_phasmor": {
+      "de": 5.265,
+      "en": 4.68
+    },
+    "boss_quetzara": {
+      "de": 6.685,
+      "en": 5.931
+    },
+    "boss_realm_lord": {
+      "de": 4.638,
+      "en": 4.712
+    },
+    "boss_reef": {
+      "de": 5.805,
+      "en": 5.942
+    },
+    "boss_robber_knight": {
+      "de": 4.705,
+      "en": 5.009
+    },
+    "boss_rune_warden": {
+      "de": 7.145,
+      "en": 5.259
+    },
+    "boss_sand_pharaoh": {
+      "de": 6.902,
+      "en": 5.574
+    },
+    "boss_schrolli": {
+      "de": 8.641,
+      "en": 8.513
+    },
+    "boss_schrolli_almighty": {
+      "de": 4.631,
+      "en": 3.91
+    },
+    "boss_schrolli_true": {
+      "de": 7.514,
+      "en": 5.462
+    },
+    "boss_sea_witch": {
+      "de": 3.876,
+      "en": 3.743
+    },
+    "boss_shadow": {
+      "de": 8.617,
+      "en": 7.434
+    },
+    "boss_shadow_archivist": {
+      "de": 5.908,
+      "en": 5.043
+    },
+    "boss_sordin": {
+      "de": 4.013,
+      "en": 4.318
+    },
+    "boss_soul_shepherd": {
+      "de": 4.804,
+      "en": 4.226
+    },
+    "boss_spider_knight": {
+      "de": 5.295,
+      "en": 5.092
+    },
+    "boss_spider_queen": {
+      "de": 5.223,
+      "en": 4.002
+    },
+    "boss_star": {
+      "de": 4.985,
+      "en": 4.462
+    },
+    "boss_star_weaver": {
+      "de": 6.487,
+      "en": 5.605
+    },
+    "boss_thorn_queen": {
+      "de": 5.457,
+      "en": 5.49
+    },
+    "boss_troll_father": {
+      "de": 6.97,
+      "en": 6.03
+    },
+    "boss_ventor": {
+      "de": 6.132,
+      "en": 5.752
+    },
+    "boss_void": {
+      "de": 7.31,
+      "en": 7.757
+    },
+    "boss_void_keeper": {
+      "de": 5.222,
+      "en": 4.533
+    },
+    "boss_water": {
+      "de": 4.177,
+      "en": 3.812
+    },
+    "boss_wild_huntsman": {
+      "de": 4.779,
+      "en": 5.299
+    },
+    "boss_wither": {
+      "de": 5.097,
+      "en": 4.908
+    },
+    "boss_world_eater": {
+      "de": 4.87,
+      "en": 4.427
+    },
+    "castle_taken": {
+      "de": 5.033,
+      "en": 5.216
+    },
+    "chronicle": {
+      "de": 14.999,
+      "en": 11.994
+    },
+    "circle_early": {
+      "de": 6.857,
+      "en": 6.788
+    },
+    "creator": {
+      "de": 8.171,
+      "en": 8.024
+    },
+    "crown": {
+      "de": 6.074,
+      "en": 4.545
+    },
+    "crowned": {
+      "de": 9.029,
+      "en": 9.043
+    },
+    "dragon_1": {
+      "de": 11.971,
+      "en": 10.248
+    },
+    "dungeon": {
+      "de": 4.435,
+      "en": 3.783
+    },
+    "eater_fallen": {
+      "de": 7.944,
+      "en": 7.78
+    },
+    "eclipse": {
+      "de": 4.419,
+      "en": 3.792
+    },
+    "end": {
+      "de": 12.646,
+      "en": 10.914
+    },
+    "eruption": {
+      "de": 4.901,
+      "en": 5.664
+    },
+    "fallen_earth": {
+      "de": 4.474,
+      "en": 4.554
+    },
+    "fallen_fire": {
+      "de": 8.045,
+      "en": 6.72
+    },
+    "fallen_ice": {
+      "de": 7.183,
+      "en": 7.231
+    },
+    "fallen_lightning": {
+      "de": 6.047,
+      "en": 5.921
+    },
+    "fallen_nature": {
+      "de": 5.979,
+      "en": 7.043
+    },
+    "fallen_water": {
+      "de": 6.042,
+      "en": 5.276
+    },
+    "first_death": {
+      "de": 3.844,
+      "en": 3.607
+    },
+    "first_flight": {
+      "de": 6.035,
+      "en": 4.934
+    },
+    "first_shard": {
+      "de": 6.276,
+      "en": 5.793
+    },
+    "gate_creator": {
+      "de": 8.525,
+      "en": 8.316
+    },
+    "gate_dragons": {
+      "de": 6.726,
+      "en": 6.421
+    },
+    "gate_void": {
+      "de": 5.451,
+      "en": 4.945
+    },
+    "hatched": {
+      "de": 5.436,
+      "en": 4.544
+    },
+    "hero_100": {
+      "de": 8.497,
+      "en": 6.729
+    },
+    "hero_1000": {
+      "de": 4.673,
+      "en": 4.936
+    },
+    "hero_500": {
+      "de": 4.636,
+      "en": 4.059
+    },
+    "king_fallen": {
+      "de": 9.833,
+      "en": 8.359
+    },
+    "kingdom": {
+      "de": 11.171,
+      "en": 9.862
+    },
+    "nyxar": {
+      "de": 8.656,
+      "en": 7.397
+    },
+    "page_abyss": {
+      "de": 27.59,
+      "en": 25.51
+    },
+    "page_chronicle": {
+      "de": 25.919,
+      "en": 25.948
+    },
+    "page_creator": {
+      "de": 27.427,
+      "en": 26.216
+    },
+    "page_crown": {
+      "de": 27.832,
+      "en": 25.37
+    },
+    "page_dragons": {
+      "de": 36.619,
+      "en": 32.241
+    },
+    "page_end": {
+      "de": 38.328,
+      "en": 33.531
+    },
+    "page_kingdom": {
+      "de": 27.877,
+      "en": 24.57
+    },
+    "page_nyxar": {
+      "de": 25.615,
+      "en": 25.352
+    },
+    "page_prolog": {
+      "de": 45.812,
+      "en": 41.855
+    },
+    "page_seal": {
+      "de": 24.5,
+      "en": 22.176
+    },
+    "page_void": {
+      "de": 29.659,
+      "en": 26.307
+    },
+    "raid": {
+      "de": 5.517,
+      "en": 5.495
+    },
+    "remaining_1": {
+      "de": 8.513,
+      "en": 8.544
+    },
+    "remaining_2": {
+      "de": 5.63,
+      "en": 5.329
+    },
+    "remaining_3": {
+      "de": 9.315,
+      "en": 7.985
+    },
+    "remaining_4": {
+      "de": 5.98,
+      "en": 6.692
+    },
+    "remaining_5": {
+      "de": 5.981,
+      "en": 5.625
+    },
+    "seal": {
+      "de": 10.616,
+      "en": 9.632
+    },
+    "shadow": {
+      "de": 10.651,
+      "en": 9.797
+    },
+    "town_city": {
+      "de": 6.668,
+      "en": 6.301
+    },
+    "town_founded": {
+      "de": 5.886,
+      "en": 5.363
+    },
+    "town_market": {
+      "de": 7.929,
+      "en": 7.505
+    },
+    "town_village": {
+      "de": 7.518,
+      "en": 6.58
+    },
+    "vampire": {
+      "de": 5.413,
+      "en": 4.397
+    },
+    "void": {
+      "de": 8.777,
+      "en": 8.503
+    },
+    "wild_hunt": {
+      "de": 7.229,
+      "en": 7.23
+    },
+    "world_end": {
+      "de": 8.459,
+      "en": 6.823
+    },
+    "world_fae": {
+      "de": 6.97,
+      "en": 6.307
+    },
+    "world_mirror": {
+      "de": 6.376,
+      "en": 6.036
+    },
+    "world_nether": {
+      "de": 6.623,
+      "en": 6.725
+    },
+    "world_urmeer": {
+      "de": 6.979,
+      "en": 6.386
+    }
+  },
+  "marks": {
+    "page_abyss": {
+      "de": [
+        0.0,
+        13.309
+      ],
+      "en": [
+        0.0,
+        11.689
+      ]
+    },
+    "page_chronicle": {
+      "de": [
+        0.0,
+        11.253
+      ],
+      "en": [
+        0.0,
+        11.647
+      ]
+    },
+    "page_creator": {
+      "de": [
+        0.0,
+        9.672
+      ],
+      "en": [
+        0.0,
+        9.091
+      ]
+    },
+    "page_crown": {
+      "de": [
+        0.0,
+        8.82,
+        18.75
+      ],
+      "en": [
+        0.0,
+        8.033,
+        18.268
+      ]
+    },
+    "page_dragons": {
+      "de": [
+        0.0,
+        7.119,
+        24.8
+      ],
+      "en": [
+        0.0,
+        6.053,
+        21.809
+      ]
+    },
+    "page_end": {
+      "de": [
+        0.0,
+        14.046,
+        35.896
+      ],
+      "en": [
+        0.0,
+        11.247,
+        31.628
+      ]
+    },
+    "page_kingdom": {
+      "de": [
+        0.0,
+        11.766
+      ],
+      "en": [
+        0.0,
+        11.26
+      ]
+    },
+    "page_nyxar": {
+      "de": [
+        0.0,
+        15.227
+      ],
+      "en": [
+        0.0,
+        15.068
+      ]
+    },
+    "page_prolog": {
+      "de": [
+        0.0,
+        12.144,
+        30.449
+      ],
+      "en": [
+        0.0,
+        11.197,
+        27.579
+      ]
+    },
+    "page_seal": {
+      "de": [
+        0.0,
+        17.124
+      ],
+      "en": [
+        0.0,
+        14.185
+      ]
+    },
+    "page_void": {
+      "de": [
+        0.0,
+        12.936
+      ],
+      "en": [
+        0.0,
+        11.763
+      ]
+    }
+  }
 }

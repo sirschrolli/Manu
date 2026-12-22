@@ -4,7 +4,7 @@ Erzeugt ALLE Audiodateien der Mod mit einem Befehl:
 
   * Erzählerstimme für das Intro: entweder vorab erzeugte Zeilen (--narration-source, z. B. die Qwen3-TTS-Stimme
     aus tools/audio/narrator) oder Piper (Deutsch: Thorsten, Englisch: LibriTTS-R 680)
-  * eigene Filmmusik für das Intro (intro_musik.py, gespielt vom Filmorchester; --song: mit dem gesungenen Refrain)
+  * eigene Filmmusik für das Intro (intro_musik.py, gespielt vom Filmorchester)
   * Zeitplan des Intros (assets/kingdomsatwar/intro/intro.json)
   * Soldaten-Sprachzeilen (Deutsch/Englisch, je zwei Stimmfärbungen)
   * assets/kingdomsatwar/sounds.json
@@ -43,14 +43,13 @@ import dsp  # noqa: E402
 import filmorchester  # noqa: E402
 import intro_musik  # noqa: E402
 import tts  # noqa: E402
-from lines import EXTRA, NARRATION, PAGES, SOLDIER, SONG, STORY, SUBTITLES  # noqa: E402
+from lines import EXTRA, NARRATION, PAGES, SOLDIER, STORY, SUBTITLES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "kingdomsatwar"
 SOUNDS = ASSETS / "sounds"
 INTRO_DIR = ASSETS / "intro"
 STORY_DIR = ASSETS / "story"
-SUNG = Path(__file__).resolve().parent / "gesang.json"      # wann im Refrain was gesungen wird und was dazu zu sehen ist (lied_refrain.py)
 SR = tts.OUT_SR
 NS = "kingdomsatwar"
 
@@ -74,8 +73,10 @@ BPM = 72.0
 BEAT = 60.0 / BPM
 BAR = 4 * BEAT
 LEAD_BARS = 2                   # zwei Takte leises Vorspiel vor der ersten Zeile
-SONG_BARS = 8                   # so viele Takte hat der Refrain des Liedes (seit 1.0 Beta 17) …
-TITLE_BARS = 3                  # … und der Schluss, über dem der Titel steht
+FINALE_BARS = intro_musik.REFRAIN_TAKTE     # so viele Takte spielt nach dem letzten Wort das Orchester allein (seit 1.0 Beta 17) …
+TITLE_BARS = 3                  # … und so viele der Schluss, über dem der Titel steht
+# Was dazu zu sehen ist (client.intro.IntroScript.Scene): ab welchem Takt welches Bild und auf welchen Schlag es hinausläuft
+FINALE_SCENES = [dict(scene="ride", bar=0.0), dict(scene="break", bar=1.0, hit=1.5), dict(scene="light", bar=2.0, hit=2.7), dict(scene="morning", bar=3.0)]
 
 
 def ceil_to(t: float, step: float) -> float:
@@ -228,9 +229,9 @@ def plan_timeline(narr: dict) -> dict:
                           duration={"de": round(d_de, 3), "en": round(d_en, 3)}))
         t = t + max(d_de, d_en) + line["pause"]
     last = lines[-1]
-    # die letzte Zeile füllt einen Takt, dann kommen der Refrain (acht Takte) und der Schlussakkord mit dem Titel (drei Takte)
+    # die letzte Zeile füllt einen Takt, dann kommen die Schlussbilder und der Schlussakkord mit dem Titel
     refrain = last["start"] + BAR
-    title = refrain + SONG_BARS * BAR
+    title = refrain + FINALE_BARS * BAR
     total = title + TITLE_BARS * BAR + 1.0
     # Musikabschnitte (in Takten)
     starts = {}
@@ -285,23 +286,16 @@ def voice_aware_leveling(x: np.ndarray, plan: dict) -> np.ndarray:
     return (x * gain_lin[:, None]).astype(np.float32)
 
 
-def build_music(models: Path, work: Path, plan: dict, song: Path | None = None) -> list[Path]:
-    """Die Filmmusik (intro_musik.py), passend zum Zeitplan der Erzählung. Liegt im Ordner ``song`` der Refrain des gesungenen Liedes
-    (refrain_de.wav, refrain_en.wav; siehe intro_musik.mit_lied), erklingt er statt des Refrains für Orchester – je Sprache eine Datei."""
+def build_music(models: Path, work: Path, plan: dict) -> Path:
+    """Die Filmmusik (intro_musik.py), passend zum Zeitplan der Erzählung; unter den Worten tritt sie zurück."""
     (work / "music").mkdir(parents=True, exist_ok=True)
-    sung = {lang: song / f"refrain_{lang}.wav" for lang in ("en", "de") if song and (song / f"refrain_{lang}.wav").exists()}
-    mix = intro_musik.rendern(plan, models / "FluidR3_GM.sf2", lied=bool(sung))
-    paths = []
-    # Deutsch bekommt nur mit Gesang eine eigene Datei; alle anderen Sprachen hören die englische Fassung
-    for lang, name in (("en", "intro_music"), ("de", "intro_music_de"))[:2 if len(sung) == 2 else 1]:
-        source = sung.get(lang) or next(iter(sung.values()), None)
-        master = filmorchester.kino_master(intro_musik.mit_lied(mix, plan, source) if source else mix, MUSIC_LUFS, 0.2, 4.0, tiefen=1.0, hoehen=3.0)
-        master = dsp.limiter(voice_aware_leveling(master, plan), SR, -1.0)[:int(plan["total"] * SR)]
-        path = SOUNDS / "intro" / f"{name}.ogg"
-        dsp.write_ogg(master, SR, path, quality=6)
-        dsp.write_wav(master, SR, work / "music" / f"{name}.wav")
-        paths.append(path)
-    return paths
+    mix = intro_musik.rendern(plan, models / "FluidR3_GM.sf2")
+    master = filmorchester.kino_master(mix, MUSIC_LUFS, 0.2, 4.0, tiefen=1.0, hoehen=3.0)
+    master = dsp.limiter(voice_aware_leveling(master, plan), SR, -1.0)[:int(plan["total"] * SR)]
+    path = SOUNDS / "intro" / "intro_music.ogg"
+    dsp.write_ogg(master, SR, path, quality=6)
+    dsp.write_wav(master, SR, work / "music" / "intro_music.wav")
+    return path
 
 
 # =============================================================================================
@@ -345,15 +339,6 @@ def write_intro_json(plan: dict) -> None:
         langs[code] = {"lines": [
             {"key": f"intro.{NS}.line{ln['index']}", "sound": f"{NS}:intro.narration.{lang}.{ln['index']}",
              "start": ln["start"], "duration": ln["duration"][lang]} for ln in plan["lines"]]}
-    # Das Lied: wann was gesungen wird und welches Bild dazu kommt, steht in gesang.json (lied_refrain.py; Sekunden und Takte ab dem Refrain)
-    song = {"start": plan["refrain"], "bar": round(BAR, 4), "verses": {}, "scenes": {}}
-    sung = json.loads(SUNG.read_text(encoding="utf-8"))
-    for lang, code in (("de", "de_de"), ("en", "en_us")):
-        song["verses"][code] = [{"key": f"intro.{NS}.song{i}", "start": round(plan["refrain"] + a, 3), "end": round(plan["refrain"] + b, 3)}
-                                for i, (a, b) in enumerate(sung[lang]["verses"], start=1)]
-        song["scenes"][code] = sung[lang]["scenes"]
-    if (SOUNDS / "intro" / "intro_music_de.ogg").exists():
-        song["music"] = {"de_de": f"{NS}:intro.music_de"}
     data = {
         "music": f"{NS}:intro.music",
         "length": plan["total"],
@@ -362,7 +347,7 @@ def write_intro_json(plan: dict) -> None:
         "sections": [{"name": "intro", "start": 0.0}] + [
             {"name": k, "start": v} for k, v in sorted(plan["section_starts"].items(), key=lambda kv: kv[1])],
         "final_chord": plan["final_chord"],
-        "song": song,
+        "finale": {"start": plan["refrain"], "bar": round(BAR, 4), "scenes": FINALE_SCENES},
         "languages": langs,
     }
     with open(INTRO_DIR / "intro.json", "w", encoding="utf-8") as f:
@@ -381,10 +366,9 @@ def write_sounds_json(voice_files: dict | None) -> None:
     pages = [f"page_{page['id']}" for page in PAGES]
     known |= {f"story.{name}.{lang}" for name in spoken + pages for lang in ("de", "en")}
     data ={k: v for k, v in data.items() if not k.startswith(("intro.narration.", "story.")) or k in known}
-    for event, name in (("intro.music", "intro_music"), ("intro.music_de", "intro_music_de")):
-        data.pop(event, None)
-        if (SOUNDS / "intro" / f"{name}.ogg").exists():
-            data[event] = {"sounds": [{"name": f"{NS}:intro/{name}", "stream": True}], "subtitle": "subtitles.kingdomsatwar.intro.music"}
+    data.pop("intro.music", None)
+    if (SOUNDS / "intro" / "intro_music.ogg").exists():
+        data["intro.music"] = {"sounds": [{"name": f"{NS}:intro/intro_music", "stream": True}], "subtitle": "subtitles.kingdomsatwar.intro.music"}
     for lang in ("de", "en"):
         for i in range(1, len(NARRATION) + 1):
             data.pop(f"intro.narration.{lang}.{i}", None)
@@ -469,7 +453,6 @@ def main() -> None:
     ap.add_argument("--work", default=os.environ.get("KAW_AUDIO_WORK", str(ROOT / "build" / "audio-work")))
     ap.add_argument("--narration-source", default=None)
     ap.add_argument("--narration-style", default="epic", choices=["epic", "natural"])
-    ap.add_argument("--song", default=None, help="Ordner mit dem gesungenen Refrain (refrain_de.wav, refrain_en.wav)")
     ap.add_argument("--spectrograms", action="store_true", help="Bilder der Spektren (braucht librosa und matplotlib)")
     args = ap.parse_args()
     if not args.models:
@@ -495,7 +478,7 @@ def main() -> None:
 
     if "music" in parts:
         print("Musik ...")
-        build_music(models, work, plan, Path(args.song) if args.song else None)
+        build_music(models, work, plan)
     write_intro_json(plan)
 
     voice_files = None

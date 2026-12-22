@@ -46,30 +46,6 @@ final class NarrationTexts {
         out.text("intro.kingdomsatwar.line10",
                 "And this is your war.",
                 "Und dies ist dein Krieg.");
-        out.text("intro.kingdomsatwar.song1",
-                "Fly, dragon, fly through the night!",
-                "Flieg, Drache, flieg durch die Nacht!");
-        out.text("intro.kingdomsatwar.song2",
-                "The final morning is bright.",
-                "Sechs Steine halten die Wacht.");
-        out.text("intro.kingdomsatwar.song3",
-                "And when the seal breaks apart,",
-                "Und wenn das Siegel zerbricht,");
-        out.text("intro.kingdomsatwar.song4",
-                "bring the fire in your heart!",
-                "dann trägst du das Licht!");
-        out.text("intro.kingdomsatwar.song5",
-                "Fly, dragon, fly through the night!",
-                "Flieg, Drache, flieg durch die Nacht!");
-        out.text("intro.kingdomsatwar.song6",
-                "Six stones are guarding the light.",
-                "Der letzte Morgen erwacht.");
-        out.text("intro.kingdomsatwar.song7",
-                "And when the seal breaks apart,",
-                "Und wenn das Siegel zerbricht,");
-        out.text("intro.kingdomsatwar.song8",
-                "bring the fire in your heart!",
-                "dann trägst du das Licht!");
         out.text("story.kingdomsatwar.narration.kingdom",
                 "No one defeats six dragons alone. Find a piece of land, plant your banner there – and win the first who will entrust you with his sword.",
                 "Niemand bezwingt sechs Drachen allein. Such dir ein Stück Land, pflanze dort dein Banner – und gewinne den Ersten, der dir sein Schwert anvertraut.");

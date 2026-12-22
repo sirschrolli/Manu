@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * Die Datei erzeugt {@code tools/audio/build_audio.py} passend zu den Tonaufnahmen.
  */
 public record IntroScript(Identifier music, double length, double titleCardStart, Map<String, Double> sections,
-        Map<String, List<Line>> languages, String fallbackLanguage, @Nullable Song song) {
+        Map<String, List<Line>> languages, String fallbackLanguage, @Nullable Finale finale) {
 
     public static final Identifier LOCATION = KingdomsAtWar.id("intro/intro.json");
 
@@ -32,16 +32,13 @@ public record IntroScript(Identifier music, double length, double titleCardStart
         }
     }
 
-    /** Eine gesungene Zeile: Übersetzungsschlüssel, Beginn und Ende in Sekunden. */
-    public record Verse(String key, double start, double end) {}
-
     /**
-     * Das Lied zum Schluss (seit 1.0 Beta 17): wann der Refrain einsetzt, wie lang ein Takt ist (die Bilder wechseln auf den Schlag) und je
-     * Sprache, was gesungen wird und was dazu zu sehen ist. Eine Sprache darf ihre eigene Aufnahme der Musik haben.
+     * Die Schlussbilder (seit 1.0 Beta 17): Nach dem letzten Wort des Erzählers spielt bis zum Titel nur noch das Orchester. Wann es
+     * einsetzt, wie lang ein Takt ist (die Bilder wechseln auf den Schlag) und was zu sehen ist.
      */
-    public record Song(double start, double bar, Map<String, List<Verse>> verses, Map<String, List<Scene>> scenes, Map<String, Identifier> music) {}
+    public record Finale(double start, double bar, List<Scene> scenes) {}
 
-    /** Ein Bild des Liedes: von wann bis wann (in Takten ab dem Refrain) und auf welchen Schlag es hinausläuft (−1: auf keinen). */
+    /** Ein Schlussbild: von wann bis wann (in Takten ab dem Einsatz) und auf welchen Schlag es hinausläuft (−1: auf keinen). */
     public record Scene(Kind kind, double from, double to, double hit) {
         /** Der Flug durch die Nacht, die Wacht der Sechs, das Siegel zerbricht, das Licht, der Anflug, das Heer im Morgenrot, der Morgen mit dem Titel. */
         public enum Kind { RIDE, WATCH, BREAK, LIGHT, CHARGE, DAWN, MORNING }
@@ -49,70 +46,33 @@ public record IntroScript(Identifier music, double length, double titleCardStart
 
     /** Zeilen in der Sprache des Spielers (z. B. "de_de"), sonst in der Ersatzsprache. */
     public List<Line> linesFor(String language) {
-        return this.pick(this.languages, language, List.of());
-    }
-
-    /** Was im Refrain gesungen wird. */
-    public List<Verse> versesFor(String language) {
-        return this.song == null ? List.of() : this.pick(this.song.verses(), language, List.of());
-    }
-
-    /** Was zum Refrain zu sehen ist. */
-    public List<Scene> scenesFor(String language) {
-        return this.song == null ? List.of() : this.pick(this.song.scenes(), language, List.of());
-    }
-
-    /** Die Musik in der Sprache des Spielers. */
-    public Identifier musicFor(String language) {
-        return this.song == null ? this.music : this.pick(this.song.music(), language, this.music);
-    }
-
-    private <T> T pick(Map<String, T> byLanguage, String language, T otherwise) {
         String lang = language.toLowerCase(Locale.ROOT);
-        if (byLanguage.containsKey(lang)) {
-            return byLanguage.get(lang);
+        if (this.languages.containsKey(lang)) {
+            return this.languages.get(lang);
         }
         // "de_at", "de_ch" ... bekommen die deutsche Stimme
-        for (Map.Entry<String, T> entry : byLanguage.entrySet()) {
+        for (Map.Entry<String, List<Line>> entry : this.languages.entrySet()) {
             if (entry.getKey().regionMatches(0, lang, 0, 2)) {
                 return entry.getValue();
             }
         }
-        return byLanguage.getOrDefault(this.fallbackLanguage, otherwise);
+        return this.languages.getOrDefault(this.fallbackLanguage, List.of());
     }
 
     public double section(String name, double fallback) {
         return this.sections.getOrDefault(name, fallback);
     }
 
-    private static Song song(JsonObject json) {
-        Map<String, List<Verse>> verses = new HashMap<>();
-        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("verses").entrySet()) {
-            List<Verse> lines = new ArrayList<>();
-            for (JsonElement element : entry.getValue().getAsJsonArray()) {
-                JsonObject verse = element.getAsJsonObject();
-                lines.add(new Verse(verse.get("key").getAsString(), verse.get("start").getAsDouble(), verse.get("end").getAsDouble()));
-            }
-            verses.put(entry.getKey(), List.copyOf(lines));
+    private static Finale finale(JsonObject json) {
+        JsonArray cuts = json.getAsJsonArray("scenes");
+        List<Scene> scenes = new ArrayList<>();
+        for (int i = 0; i < cuts.size(); i++) {
+            JsonObject cut = cuts.get(i).getAsJsonObject();
+            double to = i + 1 < cuts.size() ? cuts.get(i + 1).getAsJsonObject().get("bar").getAsDouble() : Double.MAX_VALUE;
+            scenes.add(new Scene(Scene.Kind.valueOf(cut.get("scene").getAsString().toUpperCase(Locale.ROOT)), cut.get("bar").getAsDouble(), to,
+                    cut.has("hit") ? cut.get("hit").getAsDouble() : -1.0));
         }
-        Map<String, List<Scene>> scenes = new HashMap<>();
-        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("scenes").entrySet()) {
-            JsonArray cuts = entry.getValue().getAsJsonArray();
-            List<Scene> list = new ArrayList<>();
-            for (int i = 0; i < cuts.size(); i++) {
-                JsonObject cut = cuts.get(i).getAsJsonObject();
-                double to = i + 1 < cuts.size() ? cuts.get(i + 1).getAsJsonObject().get("bar").getAsDouble() : Double.MAX_VALUE;
-                list.add(new Scene(Scene.Kind.valueOf(cut.get("scene").getAsString().toUpperCase(Locale.ROOT)), cut.get("bar").getAsDouble(), to,
-                        cut.has("hit") ? cut.get("hit").getAsDouble() : -1.0));
-            }
-            scenes.put(entry.getKey(), List.copyOf(list));
-        }
-        Map<String, Identifier> music = new HashMap<>();
-        if (json.has("music")) {
-            json.getAsJsonObject("music").asMap().forEach((language, sound) -> music.put(language, Identifier.parse(sound.getAsString())));
-        }
-        return new Song(json.get("start").getAsDouble(), json.get("bar").getAsDouble(), Map.copyOf(verses), Map.copyOf(scenes),
-                Map.copyOf(music));
+        return new Finale(json.get("start").getAsDouble(), json.get("bar").getAsDouble(), List.copyOf(scenes));
     }
 
     public static @Nullable IntroScript load(ResourceManager resources) {
@@ -136,7 +96,7 @@ public record IntroScript(Identifier music, double length, double titleCardStart
             return new IntroScript(Identifier.parse(root.get("music").getAsString()), root.get("length").getAsDouble(),
                     root.get("title_card_start").getAsDouble(), Map.copyOf(sections), Map.copyOf(languages),
                     root.has("fallback_language") ? root.get("fallback_language").getAsString() : "en_us",
-                    root.has("song") ? song(root.getAsJsonObject("song")) : null);
+                    root.has("finale") ? finale(root.getAsJsonObject("finale")) : null);
         } catch (Exception e) {
             KingdomsAtWar.LOGGER.error("Intro konnte nicht geladen werden ({})", LOCATION, e);
             return null;

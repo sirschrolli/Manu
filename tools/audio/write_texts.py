@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from lines import BOSSES, MOMENTS, NARRATION, PAGES, SONG, STORY  # noqa: E402
+from lines import BOSSES, MOMENTS, NARRATION, PAGES, STORY  # noqa: E402
 
 TARGET = HERE.parent.parent / "src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java"
 
@@ -45,8 +45,6 @@ def main() -> None:
            '    private static void story(StoryTexts.Sink out) {']
     for i, line in enumerate(NARRATION, start=1):
         add(out, f"intro.kingdomsatwar.line{i}", line["en"], line["de"])
-    for i, line in enumerate(SONG, start=1):
-        add(out, f"intro.kingdomsatwar.song{i}", line["en"], line["de"])
     for line in STORY:
         add(out, f"story.kingdomsatwar.narration.{line['id']}", line["en"], line["de"])
     out += ['    }', '', '    /** Besondere Augenblicke (siehe {@code story.Moments}). */', '    private static void moments(StoryTexts.Sink out) {']

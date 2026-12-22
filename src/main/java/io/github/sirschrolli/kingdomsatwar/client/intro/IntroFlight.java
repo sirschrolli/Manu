@@ -48,9 +48,9 @@ import org.jspecify.annotations.Nullable;
  *     Augenblick sieht man, was geschieht, wenn es bricht: Nyxar schießt aus der Erde auf den Betrachter zu, alles wird schwarz.</li>
  *     <li><b>Der Weg:</b> Am Horizont stehen sechs Lichtsäulen über den Nestern. Sechs Lichter fliegen von dort in den Kreis zurück, das
  *     Siegel leuchtet golden auf, und in seiner Mitte öffnet sich das Tor. Dann das Heer: Soldaten, die salutieren.</li>
- *     <li><b>Das Lied:</b> Ein Drache rauscht über das Heer hinweg, der Refrain setzt ein, und auf seinen Schlag wechseln die Bilder: der Flug
- *     durch die Mondnacht, die sechs Drachen auf Wacht um das goldene Siegel, Nyxar, der es zerbricht, das Licht, das ihn bannt – und aus dem
- *     Weiß heraus der Morgen über dem Heer.</li>
+ *     <li><b>Die Schlussbilder:</b> Ein Drache rauscht über das Heer hinweg, das volle Orchester setzt ein, und auf seinen Schlag wechseln
+ *     die Bilder: der Flug durch die Mondnacht, Nyxar, der das Siegel zerbricht, das Licht, das ihn bannt – und aus dem Weiß heraus der
+ *     Morgen über dem Heer (welche Bilder wann kommen, steht in {@code intro.json}).</li>
  *     <li><b>Der Titel:</b> Die Kamera steigt über das Land, drei Drachen ziehen über sie hinweg.</li>
  * </ol>
  * Die Zeitpunkte richten sich nach den Zeilen des Erzählers in der gewählten Sprache. Die Flughöhen passen sich dem
@@ -77,9 +77,6 @@ final class IntroFlight {
     private static final int FIRE = indexOf(DragonType.FIRE);
     private static final int LIGHTNING = indexOf(DragonType.LIGHTNING);
     private static final int ICE = indexOf(DragonType.ICE);
-
-    /** So viele Takte hat der Refrain, dann kommt der Titel. Welches Bild wann kommt, steht in {@code intro.json}. */
-    private static final double SONG_BARS = 8.0;
 
     private static @Nullable IntroFlight active;
 
@@ -134,11 +131,12 @@ final class IntroFlight {
     /** Der Drache rauscht über die Kamera hinweg. */
     private final double flyover;
     private final double[] cuts;
-    /** Wann der Refrain des Liedes einsetzt (−1: kein Lied) und wie lang einer seiner Takte ist. */
-    private final double songStart;
-    private final double songBar;
+    /** Die Schlussbilder nach dem letzten Wort: wann sie beginnen (−1: keine), wie lang ein Takt der Musik ist und nach wie vielen der Titel kommt. */
+    private final double finaleStart;
+    private final double finaleBar;
+    private final double finaleBars;
     private final List<IntroScript.Scene> scenes;
-    /** Wann im Lied das Licht einschlägt (weißer Blitz auf „Licht!“). */
+    /** Wann darin das Licht einschlägt (weißer Blitz auf den Schlag). */
     private final double[] flashes;
     private IntroScript.@Nullable Scene lastScene;
 
@@ -155,8 +153,8 @@ final class IntroFlight {
     /** Wo die Kamera zuletzt stand. */
     private Vec3 eye = Vec3.ZERO;
 
-    IntroFlight(ClientLevel level, Vec3 home, float playerYaw, IntroScript script, List<IntroScript.Line> lines, List<IntroScript.Scene> scenes,
-            DoubleSupplier clock, Sounds sounds) {
+    IntroFlight(ClientLevel level, Vec3 home, float playerYaw, IntroScript script, List<IntroScript.Line> lines, DoubleSupplier clock,
+            Sounds sounds) {
         this.level = level;
         this.clock = clock;
         this.sounds = sounds;
@@ -240,12 +238,13 @@ final class IntroFlight {
         double closeUp = Math.min(Math.max(this.shardStart + 2.8, e[3] - 1.4), this.corruptStart - 0.2);
         this.cuts = new double[] {closeUp, this.montageStart, this.montageStart + shot, this.montageStart + 2 * shot,
                 this.montageStart + 3 * shot, this.montageStart + 4 * shot, this.montageStart + 5 * shot, this.warnStart, this.homeStart};
-        IntroScript.Song song = script.song();
-        this.songStart = song == null ? -1.0 : song.start();
-        this.songBar = song == null ? 1.0 : song.bar();
-        this.scenes = song == null ? List.of() : scenes;
+        IntroScript.Finale last = script.finale();
+        this.finaleStart = last == null ? -1.0 : last.start();
+        this.finaleBar = last == null ? 1.0 : last.bar();
+        this.finaleBars = last == null ? 0.0 : (script.titleCardStart() - last.start()) / last.bar();
+        this.scenes = last == null ? List.of() : last.scenes();
         this.flashes = this.scenes.stream().filter(scene -> scene.hit() >= 0.0 && scene.kind() != Kind.BREAK)
-                .mapToDouble(scene -> this.songStart + scene.hit() * this.songBar).toArray();
+                .mapToDouble(scene -> this.finaleStart + scene.hit() * this.finaleBar).toArray();
         active = this;
     }
 
@@ -253,23 +252,23 @@ final class IntroFlight {
         return active;
     }
 
-    /** Die Zeit der Geschichte für die Lichteffekte (fließend): im Lied kehren frühere Augenblicke wieder, siehe {@link #story}. */
+    /** Die Zeit der Geschichte für die Lichteffekte (fließend): zum Schluss kehren frühere Augenblicke wieder, siehe {@link #story}. */
     double now() {
         return this.story(this.clock.getAsDouble());
     }
 
     // =====================================================================================
-    // Das Lied
+    // Die Schlussbilder
     // =====================================================================================
 
-    /** Der Takt des Refrains, in dem man gerade ist (0 am Anfang; davor negativ, denn das Lied beginnt mit einem Auftakt). */
-    private double songBar(double t) {
-        return this.songStart < 0.0 ? -999.0 : (t - this.songStart) / this.songBar;
+    /** Der Takt der Schlussmusik, in dem man gerade ist (0 am Anfang, davor negativ). */
+    private double bar(double t) {
+        return this.finaleStart < 0.0 ? -999.0 : (t - this.finaleStart) / this.finaleBar;
     }
 
-    /** Welches Bild des Liedes zu sehen ist (null: noch keines). */
+    /** Welches Schlussbild zu sehen ist (null: noch keines). */
     private IntroScript.@Nullable Scene scene(double t) {
-        double bar = this.songBar(t);
+        double bar = this.bar(t);
         IntroScript.Scene current = null;
         for (IntroScript.Scene scene : this.scenes) {
             if (bar >= scene.from()) {
@@ -287,11 +286,11 @@ final class IntroFlight {
     /** Wie weit das Bild ist (0 am Anfang, 1 am Ende; das letzte läuft bis zum Titel). */
     private double progress(double t) {
         IntroScript.Scene scene = this.scene(t);
-        return scene == null ? 0.0 : Mth.clamp((this.songBar(t) - scene.from()) / (Math.min(scene.to(), SONG_BARS) - scene.from()), 0.0, 1.0);
+        return scene == null ? 0.0 : Mth.clamp((this.bar(t) - scene.from()) / (Math.min(scene.to(), this.finaleBars) - scene.from()), 0.0, 1.0);
     }
 
     /**
-     * Welche Stelle der Geschichte man gerade sieht. Meist die, die eben erzählt wird; während des Refrains kehren drei Augenblicke wieder:
+     * Welche Stelle der Geschichte man gerade sieht. Meist die, die eben erzählt wird; zum Schluss können drei Augenblicke wiederkehren:
      * die Drachen um das frisch geschmiedete Siegel, das Siegel, das zerbricht, und das Licht, das Nyxar bannt. Alle Bilder (Drachen, Säule,
      * Strahlen, Siegel) hängen nur von dieser Zeit ab.
      */
@@ -300,20 +299,20 @@ final class IntroFlight {
         if (scene == null) {
             return t;
         }
-        double bar = this.songBar(t);
+        double bar = this.bar(t);
         double before = Mth.clamp((bar - scene.from()) / Math.max(0.1, scene.hit() - scene.from()), 0.0, 1.0);
         return switch (scene.kind()) {
             case WATCH -> this.shardEnd - 0.5 + 0.5 * this.progress(t);
             case BREAK -> bar < scene.hit() ? Mth.lerp(before, this.warnStart, this.swallowStart)
                     : this.swallowStart + 2.5 * (bar - scene.hit()) / Math.max(0.1, scene.to() - scene.hit());
-            case LIGHT -> bar < scene.hit() ? Mth.lerp(before, this.beamStart + 0.7, this.seal) : this.seal + (bar - scene.hit()) * this.songBar;
+            case LIGHT -> bar < scene.hit() ? Mth.lerp(before, this.beamStart + 0.7, this.seal) : this.seal + (bar - scene.hit()) * this.finaleBar;
             default -> t;
         };
     }
 
     /** Beginn des Schlussakkords mit dem Titel. */
-    private double songEnd() {
-        return this.songStart + SONG_BARS * this.songBar;
+    private double finaleEnd() {
+        return this.finaleStart + this.finaleBars * this.finaleBar;
     }
 
     /** Der Flug durch die Mondnacht: Pyrrhon in weitem Bogen um die Mitte, hinter ihm links und rechts Voltarion und Glaciara. */
@@ -323,7 +322,7 @@ final class IntroFlight {
         }
         double behind = i == FIRE ? 0.0 : 0.42;
         double radius = i == FIRE ? 45.0 : i == LIGHTNING ? 57.0 : 34.0;
-        double angle = this.baseAngle - 1.9 + 0.34 * (t - this.songStart) - behind;
+        double angle = this.baseAngle - 1.9 + 0.34 * (t - this.finaleStart) - behind;
         double height = this.hover + (i == FIRE ? 3.0 : 8.0) + 1.6 * Math.sin(t * 0.9 + i);
         return new Vec3(this.center.x + Math.cos(angle) * radius, height, this.center.z + Math.sin(angle) * radius);
     }
@@ -334,8 +333,8 @@ final class IntroFlight {
         if (scene == null || i != FIRE && i != LIGHTNING && i != ICE) {
             return null;
         }
-        double u = t - this.songStart - scene.from() * this.songBar;
-        double length = (Math.min(scene.to(), SONG_BARS) - scene.from()) * this.songBar;
+        double u = t - this.finaleStart - scene.from() * this.finaleBar;
+        double length = (Math.min(scene.to(), this.finaleBars) - scene.from()) * this.finaleBar;
         double away = Mth.lerp(u / length, 130.0, 9.0) + (i == FIRE ? 0.0 : i == LIGHTNING ? 15.0 : 21.0);
         double side = i == FIRE ? 1.5 : i == LIGHTNING ? 21.0 : -23.0;
         double height = (i == FIRE ? 1.0 : 7.0) + 1.8 * Math.sin(u * 1.7 + i) - 9.0 * Math.sin(Mth.clamp(u / length, 0.0, 1.0) * Math.PI);
@@ -351,7 +350,7 @@ final class IntroFlight {
      * weit links und rechts – neben der Titelkarte bleiben sie zu sehen, bis das Bild verlischt.
      */
     private @Nullable Vec3 paradePosition(int i, double t) {
-        double u = t - this.songEnd() - (i == FIRE ? 0.5 : i == LIGHTNING ? 0.9 : 1.5);
+        double u = t - this.finaleEnd() - (i == FIRE ? 0.5 : i == LIGHTNING ? 0.9 : 1.5);
         if (i != FIRE && i != LIGHTNING && i != ICE || u < -2.4) {
             return null;
         }
@@ -383,16 +382,16 @@ final class IntroFlight {
         }
     }
 
-    /** Rufe und Jubel im Lied; die Musik hat hier das Sagen, darum leise. */
-    private void songEvents(double t) {
-        if (this.songStart < 0.0) {
+    /** Rufe und Jubel zu den Schlussbildern; die Musik hat hier das Sagen, darum leise. */
+    private void finaleEvents(double t) {
+        if (this.finaleStart < 0.0) {
             return;
         }
-        if (this.once(56, t, this.songStart + 0.3)) {
+        if (this.once(56, t, this.finaleStart + 0.3)) {
             this.sounds.play(ModSounds.dragon(DragonType.FIRE).roar(), 0.45f, 1.0f);
         }
         for (IntroScript.Scene scene : this.scenes) {
-            double hit = this.songStart + scene.hit() * this.songBar;
+            double hit = this.finaleStart + scene.hit() * this.finaleBar;
             if (scene.kind() == Kind.BREAK) {
                 if (this.once(57, t, hit)) {
                     this.sounds.play(ModSounds.SHADOW_DRAGON.roar(), 0.6f, 0.95f);
@@ -404,17 +403,17 @@ final class IntroFlight {
             } else if (scene.kind() == Kind.LIGHT && this.once(59, t, hit)) {
                 this.sounds.play(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.45f, 0.8f);
                 this.burst();
-            } else if (scene.kind() == Kind.CHARGE && this.once(63, t, this.songStart + (scene.from() + 0.55) * this.songBar)) {
+            } else if (scene.kind() == Kind.CHARGE && this.once(63, t, this.finaleStart + (scene.from() + 0.55) * this.finaleBar)) {
                 this.sounds.play(ModSounds.dragon(DragonType.LIGHTNING).roar(), 0.45f, 1.0f);
             } else if ((scene.kind() == Kind.DAWN || scene.kind() == Kind.MORNING)
-                    && this.once(scene.kind() == Kind.DAWN ? 60 : 55, t, this.songStart + (scene.from() + 0.5) * this.songBar)) {
+                    && this.once(scene.kind() == Kind.DAWN ? 60 : 55, t, this.finaleStart + (scene.from() + 0.5) * this.finaleBar)) {
                 this.cheer();
             }
         }
-        if (this.once(61, t, this.songEnd() + 0.3)) {
+        if (this.once(61, t, this.finaleEnd() + 0.3)) {
             this.cheer();
         }
-        if (this.once(62, t, this.songEnd() + 0.2)) {
+        if (this.once(62, t, this.finaleEnd() + 0.2)) {
             this.sounds.play(ModSounds.dragon(DragonType.FIRE).roar(), 0.4f, 1.05f);
         }
     }
@@ -548,7 +547,7 @@ final class IntroFlight {
         this.updateSoldiers(t);
         this.particles(scene);
         this.events(t);
-        this.songEvents(t);
+        this.finaleEvents(t);
     }
 
     private boolean once(int id, double t, double at) {
@@ -1404,7 +1403,7 @@ final class IntroFlight {
 
     /** Weißer Blitz über das ganze Bild (0..1). */
     double screenFlash(double t) {
-        // im Lied schlägt das Licht jedes Mal auf „Licht!“ ein
+        // in den Schlussbildern schlägt das Licht noch einmal ein, genau auf den Schlag
         double flash = flashAt(t - this.seal);
         for (double at : this.flashes) {
             flash = Math.max(flash, flashAt(t - at));
@@ -1425,7 +1424,7 @@ final class IntroFlight {
     private static final StageSky.Look BURST = new StageSky.Look(0x32135E, 0x8440D6, 0xA04A2580, 0x00000000, 180.0f, 0.0f, 0xCDAEFF, 0.90f);
     private static final StageSky.Look SUNRISE = new StageSky.Look(0x6E98E4, 0xFBC58C, 0xE0FFDCB8, 0xE0FF9A40, 276.0f, 0.0f, 0xFFDFB2, 0.92f);
     private static final StageSky.Look MORNING = new StageSky.Look(0x7FAEFF, 0xDCDCD6, 0xE6FFF4E2, 0x50FFC080, 296.0f, 0.0f, 0xFFF2DA, 1.0f);
-    // im Lied: eine klare Mondnacht (der Mond steht tief über dem Horizont) und die Nacht der Wacht, warm vom Gold des Siegels
+    // in den Schlussbildern: eine klare Mondnacht (der Mond steht tief über dem Horizont) und die Nacht der Wacht, warm vom Gold des Siegels
     private static final StageSky.Look MOONLIT = new StageSky.Look(0x101C44, 0x2E4A80, 0xB8506A9C, 0x00000000, 118.0f, 0.95f, 0xA9C2FF, 0.70f);
     // … und das erste Licht: oben noch Nacht mit Sternen, am Horizont schon Glut
     private static final StageSky.Look FIRST_LIGHT = new StageSky.Look(0x22356C, 0xC98E6A, 0xC48A6E88, 0xC0FF9050, 271.0f, 0.45f, 0xE8C8B8, 0.78f);
@@ -1449,7 +1448,7 @@ final class IntroFlight {
                     return SUNRISE;
                 }
                 case MORNING -> {
-                    return SUNRISE.toward(MORNING, smooth((this.songBar(t) - scene.from() - 0.6) / 2.6));
+                    return SUNRISE.toward(MORNING, smooth((this.bar(t) - scene.from() - 0.6) / 2.6));
                 }
                 default -> t = this.story(t);
             }
@@ -1479,7 +1478,7 @@ final class IntroFlight {
     double dip(double t) {
         Kind kind = this.kind(t);
         if (kind != null) {
-            // im Lied wechseln die Bilder hart auf den Schlag; nur nach Nyxars Ausbruch wird es kurz schwarz
+            // die Schlussbilder wechseln hart auf den Schlag; nur nach Nyxars Ausbruch wird es kurz schwarz
             return kind == Kind.BREAK ? smooth((this.story(t) - this.swallowEnd + 0.35) / 0.35) : 0.0;
         }
         double dip = t >= this.swallowEnd - 0.35 && t < this.hopeStart + 0.7
@@ -1738,9 +1737,9 @@ final class IntroFlight {
         return new View(pos, target);
     }
 
-    // Die Bilder des Liedes
+    // Die Schlussbilder
 
-    /** „Flieg, Drache, flieg durch die Nacht!“ – dicht hinter Pyrrhon her, dann an seiner Seite entlang nach vorn, bis man ihm ins Gesicht sieht. */
+    /** Der Flug durch die Nacht: dicht hinter Pyrrhon her, dann an seiner Seite entlang nach vorn, bis man ihm ins Gesicht sieht. */
     private View rideShot(double t) {
         Vec3 pos = this.ridePosition(FIRE, t);
         Vec3 ahead = this.ridePosition(FIRE, t + 0.3);
@@ -1755,7 +1754,7 @@ final class IntroFlight {
         return new View(cam, pos.add(fwd.scale(Mth.lerp(k, 9.0, 0.0))).add(0.0, Mth.lerp(k, 3.0, 4.0), 0.0));
     }
 
-    /** „Sechs Steine halten die Wacht.“ – über dem goldenen Siegel, die sechs Drachen im Kreis darum; die Kamera senkt sich und zieht herum. */
+    /** Die Wacht: über dem goldenen Siegel, die sechs Drachen im Kreis darum; die Kamera senkt sich und zieht herum. */
     private View watchShot(double t) {
         double k = smooth(this.progress(t));
         double rise = this.hover - this.center.y;
@@ -1766,7 +1765,7 @@ final class IntroFlight {
         return new View(pos, this.center.add(0.0, rise * Mth.lerp(k, 0.45, 0.62), 0.0));
     }
 
-    /** „Der letzte Morgen erwacht.“ – dicht an den Gesichtern des Heeres entlang, dahinter das Land im ersten Sonnenlicht. */
+    /** Das Morgenrot: dicht an den Gesichtern des Heeres entlang, dahinter das Land im ersten Sonnenlicht. */
     private View facesShot(double t) {
         double k = this.progress(t);
         Vec3 s = this.soldierCenter;
@@ -1774,10 +1773,10 @@ final class IntroFlight {
         return new View(pos, s.add(this.right.scale(Mth.lerp(k, -1.5, 0.5))).add(0.0, 1.55, 0.0));
     }
 
-    /** „… dann trägst du das Licht!“ – hinter dem jubelnden Heer im Morgenlicht; die Kamera steigt weit über das Land, der Titel. */
+    /** Der Morgen: hinter dem jubelnden Heer im Morgenlicht; die Kamera steigt weit über das Land, der Titel. */
     private View morningShot(double t, IntroScript.Scene scene) {
         Vec3 s = this.soldierCenter;
-        double u = t - (this.songStart + scene.from() * this.songBar);
+        double u = t - (this.finaleStart + scene.from() * this.finaleBar);
         double up = smooth((u - 0.8) / 10.0);
         Vec3 pos = s.subtract(this.forward.scale(8.0 + 20.0 * up + 0.4 * u)).add(this.right.scale(Mth.lerp(up, -2.6, 3.0)))
                 .add(0.0, 1.9 + 27.0 * up + 0.12 * u, 0.0);

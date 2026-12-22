@@ -45,13 +45,10 @@ public class IntroScreen extends Screen {
     private static final int DW_W = 565;
     private static final int DW_H = 103;
     private static final int TEXT_COLOR = 0xF3E7C8;
-    private static final int SONG_COLOR = 0xFFD37A;
     private static final int LINE_HEIGHT = 11;
 
     private final IntroScript script;
     private final List<IntroScript.Line> lines;
-    private final List<IntroScript.Verse> verses;
-    private final List<IntroScript.Scene> scenes;
     private final Music music;
     private final boolean[] spoken;
     private final List<SoundInstance> voices = new ArrayList<>();
@@ -71,10 +68,8 @@ public class IntroScreen extends Screen {
         super(Component.translatable("intro.kingdomsatwar.title"));
         this.script = script;
         this.lines = script.linesFor(language);
-        this.verses = script.versesFor(language);
-        this.scenes = script.scenesFor(language);
         this.spoken = new boolean[this.lines.size()];
-        this.music = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(script.musicFor(language))), 0, 0, true);
+        this.music = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(script.music())), 0, 0, true);
     }
 
     /** Sekunden seit dem Start der Musik (0, solange sie noch nicht läuft). */
@@ -101,7 +96,7 @@ public class IntroScreen extends Screen {
             return;
         }
         LocalPlayer player = this.minecraft.player;
-        this.flight = new IntroFlight(this.minecraft.level, player.position(), player.getYRot(), this.script, this.lines, this.scenes, this::elapsed,
+        this.flight = new IntroFlight(this.minecraft.level, player.position(), player.getYRot(), this.script, this.lines, this::elapsed,
                 (sound, volume, pitch) -> this.play(sound.location(), SoundSource.AMBIENT, volume, pitch));
         this.flight.tick(0.0);
         this.lastYaw = player.getYRot();
@@ -215,7 +210,6 @@ public class IntroScreen extends Screen {
         graphics.fill(0, 0, w, bar, 0xFF000000);
         graphics.fill(0, h - lower, w, h, 0xFF000000);
         this.drawLine(graphics, t, w, h, this.lowerBar(w, h));
-        this.drawVerse(graphics, t, w, h, this.lowerBar(w, h));
         if (title > 0.0) {
             this.drawTitle(graphics, t, w, h, (float) title);
         }
@@ -260,7 +254,7 @@ public class IntroScreen extends Screen {
             // ein Hauch warmes Licht (den Himmel selbst färbt StageSky)
             graphics.fillGradient(0, 0, w, h, ARGB.color((int) (dawn * 26), 0xFF, 0xC8, 0x7A), ARGB.color((int) (dawn * 8), 0xFF, 0xA8, 0x5A));
         }
-        double scene = flight.story(t);     // im Lied kehren frühere Augenblicke wieder
+        double scene = flight.story(t);     // zum Schluss kehren frühere Augenblicke wieder
         double dark = flight.darkness(scene);
         if (dark > 0.005) {
             double deep = dark * dark;     // erst ganz zum Schluss verschlingt sie alles; vorher macht der Himmel dunkel
@@ -309,7 +303,7 @@ public class IntroScreen extends Screen {
         for (int i = 0; i < this.lines.size(); i++) {
             IntroScript.Line line = this.lines.get(i);
             double next = i + 1 < this.lines.size() ? this.lines.get(i + 1).start()
-                    : this.script.song() != null ? this.script.song().start() + 0.1 : this.script.titleCardStart();
+                    : this.script.finale() != null ? this.script.finale().start() + 0.7 : this.script.titleCardStart();
             double hideAt = Math.min(line.end() + 1.2, next - 0.25);
             if (t >= line.start() - 0.15 && t < hideAt) {
                 current = line;
@@ -331,23 +325,6 @@ public class IntroScreen extends Screen {
             graphics.centeredText(this.font, rows.get(i), 0, i * LINE_HEIGHT, color);
         }
         graphics.pose().popMatrix();
-    }
-
-    /** Was gerade gesungen wird, golden zwischen zwei Noten. */
-    private void drawVerse(GuiGraphicsExtractor graphics, double t, int w, int h, int bar) {
-        for (IntroScript.Verse verse : this.verses) {
-            double fade = Math.min(smooth((t - verse.start() + 0.12) / 0.25), smooth((verse.end() + 0.25 - t) / 0.35));
-            if (fade < 0.03) {
-                continue;
-            }
-            Component text = Component.literal("♪  ").append(Component.translatable(verse.key())).append("  ♪");
-            float scale = Math.min(textScale(w) * 1.15f, w * 0.92f / Math.max(1, this.font.width(text)));
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(w / 2.0f, h - bar / 2.0f - 4.0f * scale);
-            graphics.pose().scale(scale, scale);
-            graphics.centeredText(this.font, text, 0, 0, ARGB.color((float) fade, SONG_COLOR));
-            graphics.pose().popMatrix();
-        }
     }
 
     /** Titelkarte: Kingdoms-at-War-Banner, darunter der Dragon-Warfare-Schriftzug. */
