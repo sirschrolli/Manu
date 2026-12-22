@@ -1,2 +1,2 @@
-run=50932469063
-pattern=takes-5
+run=50920695669
+pattern=takes-*
