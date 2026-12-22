@@ -1,0 +1,149 @@
+// Kunststücke (wie `Feats` in Java): nicht dass, sondern wie jemand ein Ungeheuer besiegt – und die Enden der Welt.
+import { EntityDamageCause, EquipmentSlot, MoonPhase, system, world } from "@minecraft/server";
+import { ask, on } from "../core/bus.js";
+import { afterDamage } from "../core/damage.js";
+import { every, guard, later } from "../core/time.js";
+import { dist, flat } from "../core/vec.js";
+import { STORY } from "../data/story.js";
+import { grant } from "./engine.js";
+import { add } from "./store.js";
+
+const give = (player, id) => grant(player, id, { amount: 0 });
+const isPlayer = entity => entity?.isValid && entity.typeId === "minecraft:player";
+const family = (entity, name) => !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(name);
+let bosses;
+const boss = entity => (bosses ??= new Set(Object.values(STORY.bosses ?? {}).flat())).has(entity.typeId) || family(entity, "kaw_boss");
+const monster = entity => family(entity, "monster") || boss(entity);
+const mountOf = player => player.getComponent("minecraft:riding")?.entityRidingOn;
+const under = entity => {
+  try {
+    return entity.dimension.getBlock(entity.getHeadLocation())?.typeId === "minecraft:water";
+  } catch {
+    return false;
+  }
+};
+const armor = player => [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet].filter(slot => player.getComponent("minecraft:equippable").getEquipment(slot));
+
+/** Wem ein zahmes Tier oder ein Soldat gehört. */
+function ownerOf(entity) {
+  const id = ask("owner", { entity }) ?? entity.getComponent("minecraft:tameable")?.tamedToPlayerId;
+  return id && world.getAllPlayers().find(player => player.id === id);
+}
+
+const kills = new Map();       // Spieler -> Ticks der letzten zehn Siege
+const struck = new Map();      // Wesen -> { player, at }: wer es zuletzt getroffen hat (fünf Sekunden lang)
+const duels = new Map();       // Boss -> Spieler, die er in diesem Kampf schon getroffen hat
+
+function strike(player, victim, source) {
+  const shot = source.damagingProjectile?.typeId ?? "";
+  if (/javelin|spear|knife|trident|bola|thrown|hatchet/.test(shot)) give(player, "hunt/thrown");
+  else if (/arrow|bolt/.test(shot)) {
+    give(player, "hunt/arrow");
+    const range = dist(player.location, victim.location);
+    if (range >= 40) give(player, "hunt/long_shot");
+    if (range >= 80) give(player, "hunt/sniper");
+    if (family(victim, "skeleton")) give(player, "hunt/own_medicine");
+  } else if (shot || source.cause === EntityDamageCause.magic) give(player, "hunt/spell");
+  else if (source.cause === EntityDamageCause.entityAttack && !player.getComponent("minecraft:equippable").getEquipment(EquipmentSlot.Mainhand)) give(player, "hunt/fist");
+  if (victim.getComponent("minecraft:onfire")) give(player, "hunt/fire");
+  const mount = mountOf(player);
+  if (mount && !/boat|raft|minecart/.test(mount.typeId)) give(player, "hunt/saddle");
+  if (player.isGliding) give(player, "hunt/gliding");
+  if (under(player) && under(victim)) give(player, "hunt/diving");
+  if ((player.getComponent("minecraft:health")?.currentValue ?? 20) < 2) give(player, "hunt/last_heart");
+  const time = world.getTimeOfDay();
+  if (victim.typeId === "kingdomsatwar:werewolf" && time > 12500 && time < 23500 && world.getMoonPhase() === MoonPhase.FullMoon) give(player, "hunt/full_moon");
+  const mine = [system.currentTick, ...(kills.get(player.id) ?? [])].slice(0, 10);
+  kills.set(player.id, mine);
+  if (mine[0] - (mine[2] ?? -Infinity) <= 20) give(player, "hunt/triple");
+  if (mine[0] - (mine[9] ?? -Infinity) <= 200) give(player, "hunt/rampage");
+  if (boss(victim)) {
+    if (!duels.get(victim.id)?.has(player.id)) give(player, "hunt/untouched_boss");
+    if (!armor(player).length) give(player, "hunt/naked_boss");
+  }
+}
+
+world.afterEvents.entityDie.subscribe(guard("Kunststücke", ({ deadEntity: victim, damageSource: source }) => {
+  if (!victim.isValid || victim.typeId === "minecraft:player" || !monster(victim)) return;
+  const killer = source.damagingEntity;
+  if (isPlayer(killer)) strike(killer, victim, source);
+  else if (killer?.isValid) {
+    const owner = ownerOf(killer);
+    if (owner) give(owner, family(killer, "kaw_soldier") ? "hunt/soldier" : "hunt/companion");
+  } else if (source.cause === EntityDamageCause.fall) {
+    const last = struck.get(victim.id);
+    if (last?.player.isValid && system.currentTick - last.at <= 100) give(last.player, "hunt/fall");
+  }
+  struck.delete(victim.id);
+  duels.delete(victim.id);
+}));
+
+afterDamage("Kunststücke", hit => {
+  const { target, attacker, amount } = hit;
+  if (isPlayer(attacker)) {
+    struck.set(target.id, { player: attacker, at: system.currentTick });
+    if (hit.melee && !hit.projectile) {
+      if (amount >= 50) give(attacker, "hunt/big_hit");
+      if (amount >= 150) give(attacker, "hunt/huge_hit");
+    }
+  } else if (isPlayer(target) && attacker?.isValid && boss(attacker)) {
+    if (!duels.has(attacker.id)) duels.set(attacker.id, new Set());
+    duels.get(attacker.id).add(target.id);
+  }
+});
+on("boss_defeated", ({ players = [] }) => {
+  if (players.length >= 2) for (const player of players) if (player.isValid) give(player, "settlement/group_boss");
+});
+
+// Mit dem Schild abgefangen: Bedrock sagt nicht, wie viel – es zählt der Hieb, der keinen Schaden machte (fünf Punkte)
+const hurtAt = new Map();
+afterDamage("Schild", hit => void (isPlayer(hit.target) && hurtAt.set(hit.target.id, system.currentTick)));
+const shielded = player => player.isSneaking && [EquipmentSlot.Mainhand, EquipmentSlot.Offhand].some(slot => /shield|buckler/.test(player.getComponent("minecraft:equippable").getEquipment(slot)?.typeId ?? ""));
+const blow = player => {
+  if (!isPlayer(player) || !shielded(player)) return;
+  later(1, () => player.isValid && system.currentTick - (hurtAt.get(player.id) ?? -100) > 2 && add(player, "blocked", 5), "Schild");
+};
+world.afterEvents.entityHitEntity.subscribe(guard("Schild", ({ hitEntity }) => blow(hitEntity)));
+world.afterEvents.projectileHitEntity.subscribe(guard("Schild", event => blow(event.getEntityHit()?.entity)));
+
+// ------------------------------------------------------------------------------------------------------------------ Stürze und die Enden der Welt
+const peaks = new Map();       // Spieler -> höchster Punkt, seit er den Boden verlassen hat
+every(4, () => {
+  for (const player of world.getAllPlayers()) {
+    if (player.isOnGround) {
+      const drop = (peaks.get(player.id) ?? -Infinity) - player.location.y;
+      peaks.delete(player.id);
+      if (drop >= 60) later(20, () => player.isValid && (player.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && give(player, "explorer/free_fall"), "Sturz");
+    } else if (player.isInWater || player.isFlying || player.isGliding || player.isClimbing || mountOf(player)) peaks.delete(player.id);
+    else peaks.set(player.id, Math.max(peaks.get(player.id) ?? -Infinity, player.location.y));
+  }
+}, "Stürze");
+
+every(80, () => {
+  const spawn = world.getDefaultSpawnLocation();
+  for (const player of world.getAllPlayers()) {
+    if (player.dimension.id !== "minecraft:overworld") continue;
+    const { x, y, z } = player.location;
+    if (y > 250) give(player, "explorer/height");
+    if (y <= player.dimension.heightRange.min + 5) give(player, "explorer/bottom");
+    if (y <= 37 && under(player) && /ocean/.test(player.dimension.getBiome(player.location)?.id ?? "")) give(player, "explorer/deep_dive");
+    const far = flat({ x, z }, spawn);
+    if (far >= 10000) give(player, "explorer/far_out");
+    if (far >= 50000) give(player, "explorer/very_far");
+  }
+}, "Enden der Welt");
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [kills, hurtAt, peaks].forEach(map => map.delete(playerId)));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => [struck, duels].forEach(map => map.delete(removedEntityId)));
+
+// ------------------------------------------------------------------------------------------------------------------ Was andere Themen ohnehin ansagen
+const started = ({ phase = "start" }) => phase === "start";
+const near = players => players ?? world.getAllPlayers().filter(player => player.dimension.id === "minecraft:overworld");
+for (const event of ["eclipse", "eruption", "wild_hunt", "wildfire", "meteor_shower"]) on(event, data => void (started(data) && near(data.players).forEach(player => give(player, `adventure/${event}`))));
+on("blood_moon", data => void (data.phase === "end" && near(data.players).forEach(player => give(player, "adventure/blood_moon"))));
+on("dungeon_entered", ({ player }) => player && give(player, "adventure/dungeon"));
+on("dungeon_cleared", ({ players = [] }) => players.forEach(player => grant(player, "adventure/dungeon_boss")));
+on("cooked", ({ player, quality = 0 }) => {
+  grant(player, "kingdoms/first_dish");
+  if (quality >= 5) grant(player, "kingdoms/masterful_dish");
+});
+on("castle_taken", ({ player }) => player && give(player, "settlement/castles_1"));

@@ -40,6 +40,8 @@
 //   bred, rode         player, entity, id                             Begleiter (gezüchtet, aufgesessen)
 //   group_changed      players                                        Gruppe
 //   blood_moon, eclipse, meteor, sandstorm …  { phase: "start"|"end" }   Ereignisse
+//   raid, eruption, wild_hunt, wildfire  { phase, players }          Reiche, Ereignisse (der Erzähler sagt etwas dazu; ohne players: alle in der Oberwelt)
+//   moment             player, id, again                              wer den Erzähler etwas sagen lassen will (Sätze: story/moments.js)
 //
 // Fragen statt Nachrichten: Wer etwas weiß, bietet eine Antwort an (`answer("hero_level", ({ player }) => 12)`), wer es wissen will, fragt
 // (`ask("hero_level", { player }, 0)`) und bekommt den Ersatzwert, solange niemand antwortet. So läuft jedes Thema auch ohne die anderen.
@@ -56,7 +58,12 @@
 //   staff_level        player                       Stufe des besten Stabs in den Händen (mehr Mana)            Magie
 //   no_mana_regen      player                       ja, solange sein Mana nicht wiederkehrt (ein Fluch)         Magie
 //   locate             id, from, dimension          { x, y, z, dimension } des nächsten Bauwerks oder nichts    Bauwerke
-//   town               player                       { tier 1–5, residents, beds, buildings, crowned … }         Siedlung
+//   town               player                       { tier 1–5, residents, beds, buildings, crowned, center … }  Siedlung
+//   crown              player                       [Nyxar, Stadt, Ansehen, Thronsaal, Krone] – was zur Krönung schon da ist  Siedlung
+//   meter              player, id                   eine Zahl für die Fortschritte („building/house“, „fish_species“, „hearts“, „branch/miner“, „spell/fire“ …
+//                                                   alle Kennungen: progress/meters.js)                         wer sie führt
+//   enchantments       item                         eigene Verzauberungen auf einem Gegenstand, ["lifesteal", …]  Handwerk
+//   worn               player                       Kennungen des angelegten Schmucks                           Held
 //   reputation         player                       Punkte                                                      Siedlung
 //   army               player                       Zahl der Soldaten                                           Heer
 //   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
