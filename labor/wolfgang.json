@@ -1,0 +1,23 @@
+{
+  "takes": 4,
+  "stimme": { "de": "Wolfgang", "en": "Rupert" },
+  "alle": { "condition_values": { "speaking_rate": 13.0 } },
+  "saetze": [
+    { "id": "s1", "text": "Bevor es Könige gab, gab es das Licht … und den Schatten.", "regler": { "delivery.whisper": 0.6, "delivery.tempo": -0.3 } },
+    { "id": "s2", "text": "Er brach aus der Tiefe hervor, und mit ihm Nyxar, der Schattendrache. Wälder verdorrten. Flüsse wurden schwarz. Ganze Völker verschwanden.", "regler": { "mood.arousal": 1.5, "mood.valence": -1.0 } },
+    { "id": "s5", "text": "Doch Schatten sind geduldig. Jahrhundertelang sickerte die Dunkelheit durch das Siegel in ihre Herzen – und machte aus Hütern Bestien.", "regler": { "emotions.sad": 2.5, "delivery.whisper": 0.4 } },
+    { "id": "s8", "text": "Doch niemand bezwingt sechs Drachen allein. Gründe ein Königreich. Sammle Ritter um dich. Stell ein Heer auf.", "regler": { "mood.arousal": 1.8, "mood.valence": 1.0 } },
+    { "id": "s9", "text": "Dies ist dein Königreich. Und dies ist dein Krieg.", "regler": { "mood.arousal": 1.0, "delivery.tempo": -0.4 } }
+  ],
+  "varianten": [
+    { "id": "w0_wie_gehoert", "werte": {} },
+    { "id": "w1_voll", "werte": { "decoder": "full_mr" } },
+    { "id": "w2_freier", "werte": { "decoder": "full_mr", "temperature": 0.9, "top_p": 0.85 } },
+    { "id": "w3_erzaehlend", "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8 }, "regler": { "delivery.conversational": 2.0 } },
+    { "id": "w4_lebendig", "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8 }, "regler": { "delivery.conversational": 2.0, "expressive.expressive": 3.0 } },
+    { "id": "w5_regie", "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8 }, "regie": 1.0 },
+    { "id": "w6_regie_erzaehlend", "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8 }, "regler": { "delivery.conversational": 2.0 }, "regie": 1.0 },
+    { "id": "w7_regie_lebendig", "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8 }, "regler": { "delivery.conversational": 1.5, "expressive.expressive": 2.5, "disfluency.disfluent": 1.5 }, "regie": 1.0 },
+    { "id": "w8_ruhig", "werte": { "decoder": "full_mr", "temperature": 0.85, "top_p": 0.8, "condition_values": { "speaking_rate": 11.5 } }, "regler": { "delivery.conversational": 1.5, "expressive.expressive": 2.0 }, "regie": 0.7 }
+  ]
+}

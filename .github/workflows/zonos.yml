@@ -1,0 +1,98 @@
+name: Erzähler mit ZONOS3 (vorübergehend)
+# Der gewählte Erzähler („Stimme 3“ = Wolfgang aus ZONOS3-Mini, Apache-2.0): baut den Server (C++/ggml, CPU), spricht die Sätze aus
+# labor/wolfgang.json in mehreren Vortragsarten und misst sie. Ergebnis: Artefakt zonos-ERGEBNIS.
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'labor/wolfgang.json' ]
+permissions:
+  contents: read
+concurrency:
+  group: zonos
+  cancel-in-progress: true
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      ids: ${{ steps.lesen.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lesen
+        run: echo "ids=$(python3 -c 'import json;print(json.dumps([v["id"] for v in json.load(open("labor/wolfgang.json"))["varianten"]]))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        id: fertig
+        with: { path: zonos, key: zonos-server-1 }
+      - name: Server bauen, Netze laden
+        if: steps.fertig.outputs.cache-hit != 'true'
+        run: |
+          set -eo pipefail
+          GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/Zyphra/ZONOS3-Mini /tmp/z; cd /tmp/z; git log --oneline -1
+          git submodule update --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm 2>&1 | tail -2
+          cd servers/ggml; cargo --version; cmake --version | head -1
+          cmake -B build -DCMAKE_BUILD_TYPE=Release 2>&1 | tail -5
+          cmake --build build -j4 2>&1 | tail -5
+          ls -la build | head -40
+          pip install -q huggingface_hub hf_xet 2>&1 | tail -1 || pip install -q --break-system-packages huggingface_hub hf_xet
+          cd "$GITHUB_WORKSPACE"; mkdir -p zonos
+          cp /tmp/z/servers/ggml/build/zonos3-server zonos/; find /tmp/z/servers/ggml/build -name "*.so*" -exec cp -P {} zonos/ \; || true
+          cp -r /tmp/z/assets/default_voices zonos/stimmen
+          python3 - <<'EOF'
+          from huggingface_hub import HfApi, hf_hub_download
+          import shutil, os
+          da = {s.rfilename: s.size for s in HfApi().model_info("Zyphra/ZONOS3-Mini", files_metadata=True).siblings if s.rfilename.startswith("gguf/") and "voices" not in s.rfilename}
+          print(da); os.makedirs("zonos/gguf", exist_ok=True)
+          for n in ("backbone-f16.gguf", "backbone-ptq.gguf", "zac-keep2.gguf", "zac.gguf", "spk-encoder.gguf", "steer.gguf"):
+              if "gguf/" + n in da:
+                  p = hf_hub_download("Zyphra/ZONOS3-Mini", "gguf/" + n, local_dir="/tmp/hf"); shutil.move(p, "zonos/gguf/" + n)
+          EOF
+          du -sh zonos zonos/gguf/*
+  sprechen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ${{ fromJSON(needs.bauen.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v5
+        with: { path: zonos, key: zonos-server-1, fail-on-cache-miss: true }
+      - name: Sprechen (${{ matrix.v }})
+        env:
+          ZONOS_BIN: ${{ github.workspace }}/zonos/zonos3-server
+          ZONOS_GGUF: ${{ github.workspace }}/zonos/gguf
+          ZONOS_STIMMEN: ${{ github.workspace }}/zonos/stimmen
+          LD_LIBRARY_PATH: ${{ github.workspace }}/zonos
+        run: |
+          python3 labor/zonos_server.py labor/wolfgang.json ${{ matrix.v }} out || (tail -40 server_*.log; exit 1)
+          ls out | wc -l
+      - uses: actions/upload-artifact@v7
+        with: { name: "zonos-${{ matrix.v }}", path: out, retention-days: 10, if-no-files-found: error }
+  messen:
+    needs: sprechen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'zonos-w*', path: ergebnis, merge-multiple: true }
+      - name: Messwerkzeuge
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null || true
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
+          pip install -q faster-whisper jiwer librosa soundfile praat-parselmouth onnxruntime torchmetrics requests transformers 2>&1 | tail -1
+          GIT_LFS_SKIP_SMUDGE=1 pip install -q "git+https://github.com/sarulab-speech/UTMOSv2.git" 2>&1 | tail -2 || true
+      - run: |
+          cp labor/wolfgang.json labor/auftrag.json
+          mkdir -p leer; python labor/messen.py ergebnis leer ergebnis/bericht.json 2>&1 | grep -v "it/s\]" | tail -260
+      - uses: actions/upload-artifact@v7
+        with: { name: zonos-ERGEBNIS, path: ergebnis, retention-days: 14 }
