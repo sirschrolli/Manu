@@ -251,6 +251,7 @@ final class CountryHouses {
         b.set(-1, 5, -5, s(Blocks.POTTED_RED_TULIP));
         b.door(0, 5, -4, Blocks.SPRUCE_DOOR, Direction.SOUTH);
         b.door(0, 1, -3, Blocks.SPRUCE_DOOR, Direction.SOUTH);
+        b.fill(0, 4, -6, 0, 4, -5, PlanBuilder.log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
         b.hangingLantern(0, 3, -5, Blocks.LANTERN);
         flowerBox(b, -2, 5, -4, 1, Direction.EAST, Direction.NORTH, Blocks.POPPY);
         window(b, 4, 5, -2, 2, Direction.EAST, Direction.SOUTH, shutter);

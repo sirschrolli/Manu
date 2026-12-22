@@ -154,7 +154,7 @@ final class PlanBuilder {
         return this;
     }
 
-        PlanBuilder workAt(int x, int y, int z) {
+    PlanBuilder workAt(int x, int y, int z) {
         this.work = new BlockPos(x, y, z);
         return this;
     }
@@ -674,6 +674,13 @@ final class PlanBuilder {
             this.roofs();
         }
         this.yard.removeAll(this.footprint);
+        // ein festgetretener Weg hält nicht unter einem festen Block (er würde zu Erde): dort liegt grobe Erde
+        for (Map.Entry<BlockPos, BlockState> e : this.plan.entrySet()) {
+            BlockState above = e.getValue().is(Blocks.DIRT_PATH) ? this.plan.get(e.getKey().above()) : null;
+            if (above != null && above.isSolid() && !(above.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock)) {
+                e.setValue(Blocks.COARSE_DIRT.defaultBlockState());
+            }
+        }
         return new Blueprint(this.plan, this.footprint, this.yard, this.foundation, this.beds, this.chest, this.work, this.entrance, this.marks,
                 this.anchors);
     }

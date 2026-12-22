@@ -284,7 +284,6 @@ final class CraftHouses {
         b.fill(0, 1, 4, 0, 2, 4, barrel(Direction.NORTH));
         b.fill(1, 1, 4, 1, 3, 4, barrel(Direction.NORTH));
         b.fill(2, 1, 4, 2, 4, 4, planks());
-        b.set(-3, 1, 4, s(Blocks.HAY_BLOCK));
         for (int x : new int[] {-1, 1}) {
             b.fill(x, 1, 2, x, 4, 2, logY(Blocks.STRIPPED_SPRUCE_LOG));
         }
@@ -632,7 +631,8 @@ final class CraftHouses {
         b.set(-1, 1, 2, waterCauldron());
         b.set(1, 1, -1, s(Blocks.GRINDSTONE));
         b.set(3, 1, -2, s(Blocks.SMITHING_TABLE));
-        b.chestAt(3, 1, -1, Direction.WEST);
+        b.chestAt(0, 1, 3, Direction.NORTH);
+        b.set(-2, 1, 3, barrel(Direction.UP));
         b.hangingLantern(-1, 4, -1, ModBlocks.STEEL_LANTERN.get());
         b.hangingLantern(2, 4, 1, ModBlocks.STEEL_LANTERN.get());
         // Treppe rechts hinten hinauf
