@@ -8,8 +8,7 @@
 //
 // Kennzeichen: „kaw:hud…“ Held, „kaw:boss…“ Bosse, „kaw:toast…“ Meldungen. In JSON-UI nimmt man das Feld mit `(#titel - 'kaw:hudX')` heraus.
 import { system, world } from "@minecraft/server";
-import { join } from "./text.js";
-import * as words from "./text.js";
+import { free, join } from "./text.js";
 import { every } from "./time.js";
 
 /** Abstand zweier Nachrichten: So hat jedes Spiel sicher ein Bild dazwischen gezeichnet. */
@@ -42,13 +41,13 @@ export function unmark(player, name) {
   screens.get(player.id)?.fields.delete(name);
 }
 
+/** Was gerade in einem Feld steht (für Proben). */
+export const marked = (player, name) => screens.get(player.id)?.fields.get(name)?.content;
+
 /** Alles noch einmal schicken (nach dem Betreten, nach einem Wiederbeleben, nach einem echten Titel). */
 export function refresh(player) {
   for (const field of screens.get(player.id)?.fields.values() ?? []) field.dirty = true;
 }
-
-/** Darf gerade etwas hinaus? Solange ein echter Titel steht (core/text.js merkt es sich), nicht. */
-const quiet = player => (words.free ? words.free(player, "title") : true);
 
 function send(player, name, content) {
   player.onScreenDisplay.setTitle(join(name, ...[content].flat()), { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 });
@@ -58,7 +57,7 @@ every(STEP, () => {
   const now = system.currentTick;
   for (const player of world.getAllPlayers()) {
     const own = screens.get(player.id);
-    if (!own || !quiet(player)) continue;
+    if (!own || !free(player, "title")) continue;                     // ein echter Titel steht in der Bildmitte
     const next = own.queue.shift();
     if (next) {
       send(player, next.name, next.content);

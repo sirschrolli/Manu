@@ -2,8 +2,9 @@
 // andere kennen: `emit("boss_defeated", { boss, name, players })`, `on("boss_defeated", ({ players }) => …)`.
 //
 //   Name               Felder                                         sagt an
-//   level_up           player, level, before                          Held
-//   talent_learned     player, id                                     Held
+//   level_up, level_down   player, level, before                      Held
+//   talent_learned     player, id, points                             Held
+//   biome_found        player, id, count                              Held (jedes Biom einmal je Spieler)
 //   enemy_killed       player, entity, id, weapon                     core (unten)
 //   boss_started       boss, id, players                              Bosse
 //   boss_defeated      boss, id, players                              Bosse
@@ -26,6 +27,8 @@
 //                      aus Java (`Achievements.grant(player, "kingdoms/forge")`), `step` für einen einzelnen Teil (ein Sternbild von allen)
 //   achievement        player, id, frame                              Fortschritte (erreicht)
 //   hero_xp            player, amount, reason                         wer Heldenerfahrung vergibt; der Held schreibt sie gut
+//   hud_line           player, source, content, order                 wer eine Zeile über der Schnellleiste braucht (ohne content: weg)
+//   world_ready        mode, hardcore, vampire                        Held (die Art der Welt steht fest: bei jedem Laden und nach der Wahl)
 //   reputation         player, amount, reason                         wer Ansehen vergibt; die Siedlung schreibt es gut
 //   bred, rode         player, entity, id                             Begleiter (gezüchtet, aufgesessen)
 //   group_changed      players                                        Gruppe
@@ -37,6 +40,11 @@
 //   Frage              Felder                       Antwort                                                     beantwortet
 //   hero_level         player                       Zahl                                                        Held
 //   kill_xp            entity                       Heldenerfahrung für dieses Wesen                            Held
+//   owner              entity                       Kennung des Spielers, dem es gehört (wo „gezähmt“ nicht reicht)  Heer, Siedlung, Begleiter
+//   hero_xp_factor     player, reason               Faktor auf jede Heldenerfahrung (im Dungeon je Stufe mehr)  Dungeons
+//   no_hero_xp         player, reason               ja, wenn er gerade gar keine bekommt (Vampir)               Vampir
+//   staff_level        player                       Stufe des besten Stabs in den Händen (mehr Mana)            Magie
+//   no_mana_regen      player                       ja, solange sein Mana nicht wiederkehrt (ein Fluch)         Magie
 //   locate             id, from, dimension          { x, y, z, dimension } des nächsten Bauwerks oder nichts    Bauwerke
 //   town               player                       { tier 1–5, residents, beds, buildings, crowned … }         Siedlung
 //   reputation         player                       Punkte                                                      Siedlung
