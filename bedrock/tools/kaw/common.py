@@ -332,6 +332,8 @@ class Context:
                 self.warn(f"{code}: {len(missing)} Texte fehlen, etwa {missing[:3]}")
             self.write("rp", f"texts/{code}.lang", "".join(f"{k}={v}\n" for k, v in sorted(texts.items())).replace("\r", ""))
         self.write("rp", "texts/languages.json", ["en_US", "de_DE"])
+        # Verzeichnis aller Bilder: So muss das Spiel sie beim Laden nicht durch alle Pakete suchen
+        self.rewrite("rp", "textures/textures_list.json", sorted({str(f.relative_to(rp).with_suffix("")) for f in (rp / "textures").rglob("*") if f.suffix in (".png", ".tga")}))
         (self.out / "hinweise.txt").write_text("\n".join(self.warnings) + "\n", encoding="utf-8")
 
     def patch(self, folder: Path, file: Path) -> None:
