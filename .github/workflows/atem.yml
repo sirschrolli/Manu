@@ -14,7 +14,8 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: |
-          pip install -q huggingface_hub hf_xet pyarrow soundfile praat-parselmouth scipy numpy 2>&1 | tail -1
-          python labor/atem_suchen.py out $(cat ci/atem.txt)
+          sudo apt-get install -y -q ffmpeg > /dev/null || true
+          pip install -q soundfile praat-parselmouth scipy numpy 2>&1 | tail -1
+          python labor/atem_librivox.py out
       - uses: actions/upload-artifact@v7
         with: { name: atem, path: out, retention-days: 14 }
