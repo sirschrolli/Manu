@@ -14681,6 +14681,7 @@
   "gui.kingdomsatwar.tree.legend_won": "The legend awakens!",
   "gui.kingdomsatwar.tree.level_spent": "Hero level %s · %s of %s spent",
   "gui.kingdomsatwar.tree.locked": "Opens with %s points in %s (%s/%s)",
+  "gui.kingdomsatwar.tree.locked_one": "Opens with %s point in %s (%s/%s)",
   "gui.kingdomsatwar.tree.mastery": "Mastery",
   "gui.kingdomsatwar.tree.next": "Next point: %s",
   "gui.kingdomsatwar.tree.opens_hidden": "At %1$s points something hidden appears beyond it (%2$s/%1$s)",

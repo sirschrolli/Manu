@@ -243,6 +243,7 @@ final class TownGameTests {
                             box.clearContent();
                         }
                     }
+                    TownManager.unload(theBuilder); // auch was er noch bei sich trägt (bis zu vier Stapel je Baustoff)
                     helper.assertValueEqual(TownManager.placeProject(owner, BuildingType.HOUSE, secondOrigin, Rotation.NONE),
                             TownManager.PlaceResult.PLACED, "Zweite Baustelle");
                     mark[0] = level.getOverworldClockTime();

@@ -14681,6 +14681,7 @@
   "gui.kingdomsatwar.tree.legend_won": "Die Legende erwacht!",
   "gui.kingdomsatwar.tree.level_spent": "Heldenstufe %s · %s von %s verteilt",
   "gui.kingdomsatwar.tree.locked": "Öffnet sich mit %s Punkten in %s (%s/%s)",
+  "gui.kingdomsatwar.tree.locked_one": "Öffnet sich mit %s Punkt in %s (%s/%s)",
   "gui.kingdomsatwar.tree.mastery": "Meisterschaft",
   "gui.kingdomsatwar.tree.next": "Nächster Punkt: %s",
   "gui.kingdomsatwar.tree.opens_hidden": "Ab %1$s Punkten zeigt sich dahinter etwas Verborgenes (%2$s/%1$s)",

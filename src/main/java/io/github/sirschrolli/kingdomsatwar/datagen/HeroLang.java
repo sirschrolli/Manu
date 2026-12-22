@@ -323,6 +323,7 @@ final class HeroLang {
         text.add("gui.kingdomsatwar.tree.ability_effect", "rests %s s after use", "ruht %s s nach dem Einsatz");
         text.add("gui.kingdomsatwar.tree.next", "Next point: %s", "Nächster Punkt: %s");
         text.add("gui.kingdomsatwar.tree.locked", "Opens with %s points in %s (%s/%s)", "Öffnet sich mit %s Punkten in %s (%s/%s)");
+        text.add("gui.kingdomsatwar.tree.locked_one", "Opens with %s point in %s (%s/%s)", "Öffnet sich mit %s Punkt in %s (%s/%s)");
         text.add("gui.kingdomsatwar.tree.sealed", "Sealed – opens at hero level %s (you are level %s)",
                 "Versiegelt – öffnet sich ab Heldenstufe %s (du bist auf Stufe %s)");
         text.add("gui.kingdomsatwar.tree.from_level", "Lv %s", "ab %s");

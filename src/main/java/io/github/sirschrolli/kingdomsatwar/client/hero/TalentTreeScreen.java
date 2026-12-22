@@ -1766,7 +1766,7 @@ public class TalentTreeScreen extends Screen implements UiTheme.HeroStyle {
         }
         if (!hero.unlocked(skill)) {
             if (parent != null && !hero.reached(skill)) {
-                lines.add(Component.translatable("gui.kingdomsatwar.tree.locked", skill.need(), Component.translatable(parent.translationKey()),
+                lines.add(Component.translatable(skill.need() == 1 ? "gui.kingdomsatwar.tree.locked_one" : "gui.kingdomsatwar.tree.locked", skill.need(), Component.translatable(parent.translationKey()),
                         hero.rank(parent), skill.need()).withStyle(ChatFormatting.RED));
             } else if (hero.level() < skill.level()) {
                 // versiegelt: erst ab einer Heldenstufe
