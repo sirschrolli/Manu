@@ -68,7 +68,8 @@ def molang(text, env) -> float:
         space, _, name = word.partition(".")
         if space != "math":
             return env.get(name, 0.0)
-        return {"sin": lambda d: math.sin(math.radians(d)), "clamp": lambda v, lo, hi: max(lo, min(hi, v)), "pow": pow, "max": max, "min": min}[name](*values)
+        return {"sin": lambda d: math.sin(math.radians(d)), "cos": lambda d: math.cos(math.radians(d)), "clamp": lambda v, lo, hi: max(lo, min(hi, v)), "pow": pow, "max": max, "min": min,
+                "abs": abs, "lerp": lambda one, two, t: one + (two - one) * t}[name](*values)
 
     def binary(level):
         steps = [("||",), ("&&",), ("==", "!=", "<", ">", "<=", ">="), ("+", "-"), ("*", "/")]

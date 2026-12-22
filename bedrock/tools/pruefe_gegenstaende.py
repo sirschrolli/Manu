@@ -122,7 +122,10 @@ def main() -> int:
         if converted := c.get("minecraft:food", {}).get("using_converts_to"):
             item(name, converted)
         seen["Gegenstände"] += 1
-    geometry = {g["description"]["identifier"] for f in (rp / "models").rglob("*.json") for g in read(f).get("minecraft:geometry", [])} if (rp / "models").is_dir() else set()
+    geometry = {g["description"]["identifier"]: {b["name"].lower() for b in g["bones"]} for f in (rp / "models").rglob("*.json") for g in read(f).get("minecraft:geometry", [])
+                } if (rp / "models").is_dir() else {}
+    controllers = {k: json.dumps(v) for f in (rp / "render_controllers").glob("*.json") for k, v in read(f)["render_controllers"].items()} if (rp / "render_controllers").is_dir() else {}
+    animations = {k: v for f in (rp / "animations").glob("*.json") for k, v in read(f)["animations"].items()} if (rp / "animations").is_dir() else {}
     for d in attachables:
         seen["Attachables"] += 1
         if d["identifier"].split(".")[0] not in known and not d["identifier"].startswith("minecraft:"):
@@ -130,6 +133,24 @@ def main() -> int:
         for g in d.get("geometry", {}).values():
             if g.startswith("geometry.kaw") and g not in geometry:
                 wrong[f"Attachable {d['identifier']}: Modell {g} fehlt"] += 1
+        # Was die Steuerung nennt, muss das Attachable haben; was sich bewegt, muss es im Modell geben
+        for name in (n for c in d["render_controllers"] for n in ([c] if isinstance(c, str) else c)):
+            if name not in controllers:
+                if name.startswith("controller.render.kaw"):
+                    wrong[f"Attachable {d['identifier']}: Steuerung {name} fehlt"] += 1
+                continue
+            for kind, group in (("Material", "materials"), ("Texture", "textures"), ("Geometry", "geometry")):
+                for key in set(re.findall(rf"\b{kind}\.(\w+)", controllers[name])):
+                    if key not in d[group]:
+                        wrong[f"Attachable {d['identifier']}: {kind}.{key} fehlt für {name}"] += 1
+        bones = set().union(*(geometry.get(g, set()) for g in d.get("geometry", {}).values()))
+        for name in d.get("animations", {}).values():
+            if name.startswith("animation.kaw") and (name not in animations or not {b.lower() for b in animations[name]["bones"]} <= bones):
+                wrong[f"Attachable {d['identifier']}: Bewegung {name} fehlt oder bewegt fremde Knochen"] += 1
+        for entry in d.get("scripts", {}).get("animate", []):
+            for key in [entry] if isinstance(entry, str) else entry:
+                if key not in d.get("animations", {}):
+                    wrong[f"Attachable {d['identifier']}: Bewegung {key} ist nicht benannt"] += 1
     print(", ".join(f"{n} {k}" for k, n in seen.items()))
     for text, n in wrong.most_common(60):
         print(f"FEHLER {text}" + (f" (etwa in {places[text]})" if text in places else "") + (f", {n}×" if n > 1 else ""))

@@ -306,6 +306,8 @@ class Items:
             found.append("minecraft:arrow")
         elif "equippable" in c and art == "armor" and c["equippable"]["slot"] in ("head", "chest", "legs", "feet"):
             found.append("minecraft:is_armor")
+            if "trimmed_armor" in str(self.models.definition(name)):          # nimmt am Schmiedetisch Besatz an
+                found.append("minecraft:trimmable_armors")
         if "food" in c:
             found.append("minecraft:is_food")
         for tag in self.tags_of.get(f"{MOD}:{name}", []):

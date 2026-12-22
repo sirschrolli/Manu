@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from . import attach
+from . import armor, attach
 from .common import MOD
 from .itemmodel import ItemModels, color_of
 from .items import kind, mine
@@ -210,5 +210,6 @@ def run(ctx) -> None:
         art = kind(name, ctx.items[f"{MOD}:{name}"])
         if art in FACES3D or SHOWN.fullmatch(name):
             equipment.item(name, art)
+    armor.run(ctx, equipment)
     equipment.finish()
     ctx.report(f"{len(equipment.done)} Gegenstände in 3D, {len(equipment.holds.animations)} Haltungen")
