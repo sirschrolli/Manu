@@ -54,7 +54,9 @@ world.beforeEvents.entityHurt.subscribe(event => {
       return;
     }
   }
-  event.damage = Math.max(0, hit.amount);
+  // Nur Geändertes zurückschreiben: Kurz nach einem Treffer zählt nur, was darüber hinausgeht, und wer da den Wert auch nur bestätigt, verliert ihn ganz
+  const amount = Math.max(0, hit.amount);
+  if (amount !== event.damage) event.damage = amount;
 });
 
 world.afterEvents.entityHurt.subscribe(event => {
