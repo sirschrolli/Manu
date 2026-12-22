@@ -41,6 +41,7 @@ probe("outfit", async ({ ok, equal, player, wait }) => {
 probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player();
   const bag = me.getComponent("minecraft:inventory").container;
+  me.addEffect("resistance", 6000, { amplifier: 9, showParticles: false });          // die Wüstenzombies wehren sich, und ein Toter wirft nichts mehr
   const hurts = [];
   const seen = world.afterEvents.entityHurt.subscribe(e => { if (e.hurtEntity.typeId !== "minecraft:player") hurts.push(+e.damage.toFixed(2)); });
   // Bei eigenen Geschossen nennt das Spiel das Geschoss als Angreifer; in core/damage.js muss es der Werfer sein
@@ -116,16 +117,17 @@ probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(nets(), 0, "und löst sich wieder");
   clean(v);
 
-  v = await tries(() => hurts[0] >= 9, `${MOD}star_bow`, 30, { ammo: `${MOD}steel_arrow` });
+  // mit dem Reifbogen: Der Sternenbogen macht wie in Java aus jedem Pfeil einen aus Sternenlicht
+  v = await tries(() => hurts[0] >= 9, `${MOD}rime_bow`, 30, { ammo: `${MOD}steel_arrow` });
   ok(hurts[0] >= 9, `Stahlpfeil, voll gespannt: mindestens neun (${hurts})`);
   clean(v);
-  v = await tries(() => hurts[0] >= 6, `${MOD}star_bow`, 30, { ammo: `${MOD}barbed_arrow` });
+  v = await tries(() => hurts[0] >= 6, `${MOD}rime_bow`, 30, { ammo: `${MOD}barbed_arrow` });
   ok(hurts[0] >= 6 && level(v, "bleeding"), `Widerhaken: sechs und Blutung (${hurts})`);
   clean(v);
-  v = await tries(() => hurts[0] >= 10, `${MOD}star_bow`, 30, { ammo: `${MOD}silver_arrow`, mob: "minecraft:husk" });
+  v = await tries(() => hurts[0] >= 10, `${MOD}rime_bow`, 30, { ammo: `${MOD}silver_arrow`, mob: "minecraft:husk" });
   ok(hurts[0] >= 10 && level(v, "glowing"), `Silber trifft Untote doppelt, und sie leuchten auf (${hurts})`);
   clean(v);
-  v = await tries(husk => husk.getComponent("minecraft:onfire"), `${MOD}star_bow`, 30, { ammo: `${MOD}fire_arrow`, mob: "minecraft:husk" });
+  v = await tries(husk => husk.getComponent("minecraft:onfire"), `${MOD}rime_bow`, 30, { ammo: `${MOD}fire_arrow`, mob: "minecraft:husk" });
   ok(v.getComponent("minecraft:onfire"), "Brandpfeil: das Ziel brennt");
   clean(v);
 

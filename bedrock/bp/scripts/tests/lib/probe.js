@@ -29,9 +29,16 @@ async function loaded(dimension, { x, y, z }) {
   throw new Error("Das Gebiet wird nicht geladen");
 }
 
-function floor(dimension) {
-  dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y - 1} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y - 1} ${HOME.z + 16} stone`);
-  dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y + 12} ${HOME.z + 16} air`);
+/** Die Platte, auf der alles steht. Sind noch nicht alle Chunks da, füllt der Befehl nichts – dann noch einmal, bis alle vier Ecken stehen. */
+async function floor(dimension) {
+  const corners = [[-16, -16], [16, -16], [-16, 16], [16, 16]].map(([x, z]) => ({ x: HOME.x + x, y: HOME.y - 1, z: HOME.z + z }));
+  for (let i = 0; i < 80; i++) {
+    dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y - 1} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y - 1} ${HOME.z + 16} stone`);
+    dimension.runCommand(`fill ${HOME.x - 16} ${HOME.y} ${HOME.z - 16} ${HOME.x + 16} ${HOME.y + 12} ${HOME.z + 16} air`);
+    if (corners.every(at => dimension.getBlock(at)?.typeId === "minecraft:stone")) return;
+    await system.waitTicks(10);
+  }
+  throw new Error("Die Platte für die Proben lässt sich nicht legen");
 }
 
 /** Holt einen Spieler herbei. `mode`: Survival, Creative … */
@@ -60,7 +67,7 @@ async function runAll() {
   for (const [dx, dz] of [[0, 0], [-17, -17], [17, -17], [-17, 17], [17, 17]]) await loaded(dimension, { x: HOME.x + dx, y: HOME.y, z: HOME.z + dz });   // die ganze Platte, sonst scheitert „fill“
   const totals = [0, 0];
   for (const { name, run, seconds } of probes) {
-    floor(dimension);
+    await floor(dimension);
     let good = 0;
     const bad = [];
     const ok = (condition, text) => {

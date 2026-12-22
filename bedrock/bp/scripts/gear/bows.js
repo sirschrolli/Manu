@@ -14,16 +14,16 @@ const ARROWS = new Set(["minecraft:arrow", "kingdomsatwar:steel_arrow_shot", "ki
 const stars = new Map();
 
 /** Der Sternenbogen tauscht den Pfeil gegen einen aus Sternenlicht: schwerelos, ein Drittel schneller; im Schleichen voll gespannt ein Netzpfeil. */
-function starArrow(player, bow, arrow) {
-  const { dimension } = player, at = arrow.location, v = arrow.getVelocity(), speed = Math.hypot(v.x, v.y, v.z), full = speed > 2.8;
+function starArrow(player, bow, arrow, v) {
+  const { dimension } = player, speed = Math.hypot(v.x, v.y, v.z), full = speed > 2.8, faster = { x: v.x * 1.3, y: v.y * 1.3, z: v.z * 1.3 };
   let star;
   try {
-    star = dimension.spawnEntity("kingdomsatwar:star_arrow", at);
+    star = dimension.spawnEntity("kingdomsatwar:star_arrow", arrow.location);
   } catch {
     // Fehlt das Wesen, fliegt der gewöhnliche Pfeil eben schwerelos
     const flight = arrow.getComponent("minecraft:projectile");
     flight.gravity = 0;
-    flight.shoot({ x: v.x * 1.3, y: v.y * 1.3, z: v.z * 1.3 });
+    flight.shoot(faster);
     return;
   }
   arrow.remove();
@@ -35,44 +35,46 @@ function starArrow(player, bow, arrow) {
   }
   const flight = star.getComponent("minecraft:projectile");
   flight.owner = player;
-  flight.shoot({ x: v.x * 1.3, y: v.y * 1.3, z: v.z * 1.3 });
+  flight.shoot(faster);
   stars.set(star.id, { power: enchantment(bow, "power"), punch: enchantment(bow, "punch"), flame: enchantment(bow, "flame"), crit: full, dir: { x: v.x / speed, z: v.z / speed } });
   snd(dimension, "AMETHYST_BLOCK_CHIME", player.location, 0.8, 1.6);
 }
 
+const BOWS = {
+  star_bow: starArrow,
+  rime_bow(player, bow, arrow) {
+    const { dimension } = player;
+    snd(dimension, "POWDER_SNOW_BREAK", player.location, 0.8, 1.4);
+    fx(dimension, "SNOWFLAKE", { ...eyes(player), y: eyes(player).y - 0.2 }, 6, 0.2, 0.02);
+    adopt(arrow, player, { stays: true, trail: at => fx(dimension, "SNOWFLAKE", at, 1, 0.05), strike: victim => chill(victim) });
+  },
+  meteor_crossbow(player, bow, arrow, v) {
+    const { dimension } = player;
+    arrow.getComponent("minecraft:projectile").shoot({ x: v.x * 1.2, y: v.y * 1.2, z: v.z * 1.2 });
+    const land = (at, victim) => {
+      blast(player, at, { damage: 2, radius: 2, push: 0.45, spare: victim });
+      meteorMark(dimension, at, true);
+    };
+    adopt(arrow, player, {
+      stays: true, trail: at => fx(dimension, "SMALL_FLAME", at, 2, 0.05, 0.01),
+      strike(victim) {
+        burn(victim, 5);
+        land({ ...victim.location }, victim);
+      },
+      ground: at => land(at),
+    });
+  },
+};
 world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity: arrow }) => {
   if (!arrow?.isValid || !ARROWS.has(arrow.typeId)) return;
   const player = arrow.getComponent("minecraft:projectile")?.owner;
   if (!isPlayer(player)) return;
-  const bow = inHand(player), { dimension } = player;
-  switch (short(bow?.typeId)) {
-    case "star_bow":
-      starArrow(player, bow, arrow);
-      break;
-    case "rime_bow":
-      snd(dimension, "POWDER_SNOW_BREAK", player.location, 0.8, 1.4);
-      fx(dimension, "SNOWFLAKE", { ...eyes(player), y: eyes(player).y - 0.2 }, 6, 0.2, 0.02);
-      adopt(arrow, player, { stays: true, trail: at => fx(dimension, "SNOWFLAKE", at, 1, 0.05), strike: victim => typeof chill === "function" && chill(victim) });
-      break;
-    case "meteor_crossbow": {
-      const v = arrow.getVelocity();
-      arrow.getComponent("minecraft:projectile").shoot({ x: v.x * 1.2, y: v.y * 1.2, z: v.z * 1.2 });
-      const land = (at, victim) => {
-        blast(player, at, { damage: 2, radius: 2, push: 0.45, spare: victim });
-        meteorMark(dimension, at, true);
-      };
-      adopt(arrow, player, {
-        stays: true, trail: at => fx(dimension, "SMALL_FLAME", at, 2, 0.05, 0.01),
-        strike(victim) {
-          burn(victim, 5);
-          land({ ...victim.location }, victim);
-        },
-        ground: at => land(at),
-      });
-      break;
-    }
-    default:
-  }
+  const bow = inHand(player), make = BOWS[short(bow?.typeId)];
+  if (!make) return;
+  const v = arrow.getVelocity();
+  if (Math.hypot(v.x, v.y, v.z) > 0.05) return void make(player, bow, arrow, v);
+  // Unsere eigenen Pfeile bekommen ihren Schwung erst nach dem Erscheinen
+  later(1, () => arrow.isValid && player.isValid && make(player, bow, arrow, arrow.getVelocity()), "Pfeil");
 }));
 
 // Stärke, Schlag und Flamme des Bogens und der volle Zug gelten auch für den Sternenpfeil

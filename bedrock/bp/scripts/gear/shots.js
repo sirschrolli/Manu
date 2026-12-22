@@ -66,6 +66,7 @@ every(1, () => {
       continue;
     }
     state.at = { ...shot.location };
+    if (state.adopted) state.velocity = shot.getVelocity();
     if (options.life && t > options.life) {
       flying.delete(id);
       call(state, "end", state.at, shot);
