@@ -1,2 +1,2 @@
-run=51036728104
-pattern=worte-*
+run=50959791515
+pattern=voll-{de05,en01}
