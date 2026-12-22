@@ -1,0 +1,70 @@
+name: Alle Zeilen des Erzählers sprechen (vorübergehend)
+# Spricht jede Zeile des Erzählers (Texte: tools/audio auf phase-1-grundprojekt) mehrmals mit ZONOS3-Mini (Apache-2.0), verhört und vermisst sie
+# und behält die besten Aufnahmen. Auftrag: labor/zeilen.json. Ergebnis: Artefakte zeilen-0 … zeilen-N.
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'labor/zeilen.json' ]
+permissions:
+  contents: read
+concurrency:
+  group: zeilen
+  cancel-in-progress: true
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      teile: ${{ steps.lesen.outputs.teile }}
+      zahl: ${{ steps.lesen.outputs.zahl }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lesen
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          n = json.load(open("labor/zeilen.json"))["teile"]
+          print(f"teile={json.dumps(list(range(n)))}"); print(f"zahl={n}")
+          EOF
+  sprechen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ${{ fromJSON(needs.plan.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: auftrag }
+      - uses: actions/checkout@v7
+        with: { path: mod, ref: phase-1-grundprojekt, sparse-checkout: tools/audio }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/cache/restore@v5
+        with: { path: zonos, key: zonos-server-2, fail-on-cache-miss: true }
+      - name: Sprechen
+        env:
+          ZONOS_BIN: ${{ github.workspace }}/zonos/zonos3-server
+          ZONOS_GGUF: ${{ github.workspace }}/zonos/gguf
+          ZONOS_STIMMEN: ${{ github.workspace }}/zonos/stimmen
+          LD_LIBRARY_PATH: ${{ github.workspace }}/zonos
+        run: |
+          python3 auftrag/labor/zeilen.py sprechen ${{ matrix.teil }} ${{ needs.plan.outputs.zahl }} mod out || (tail -40 server.log; exit 1)
+          ls out | wc -l; du -sh out
+      - name: Roh sichern
+        uses: actions/upload-artifact@v7
+        with: { name: "zeilenroh-${{ matrix.teil }}", path: out, retention-days: 3, if-no-files-found: error }
+      - name: Verhören und messen
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null || true
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
+          pip install -q faster-whisper jiwer librosa soundfile praat-parselmouth 2>&1 | tail -1
+          GIT_LFS_SKIP_SMUDGE=1 pip install -q "git+https://github.com/sarulab-speech/UTMOSv2.git" 2>&1 | tail -2 || true
+          python auftrag/labor/zeilen.py messen mod out 3 2>&1 | grep -v "it/s\]\|Warning\|warn" | tail -400
+          du -sh out
+      - uses: actions/upload-artifact@v7
+        with: { name: "zeilen-${{ matrix.teil }}", path: out, retention-days: 14, if-no-files-found: error }
