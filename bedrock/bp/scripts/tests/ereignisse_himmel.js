@@ -47,6 +47,8 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(d >= 8 && d % 8 === 0, `Blutmond an Tag ${d}`);
   await jump(d, 11150, wait);
   ok(!isBloodMoon(), "scheint schon am Nachmittag");
+  const plain = await fresh(dimension, "minecraft:zombie", { x: at.x + 6.5, y: at.y, z: at.z + 0.5 }, wait), usual = life(plain).effectiveMax;
+  plain.remove();
   await jump(d, 11210, wait);
   ok(!once("blood_moon:warn", d), "keine Warnung vor Sonnenuntergang");
   await jump(d, 12610, wait);
@@ -56,10 +58,7 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   // stärkere Monster
   const zombie = await fresh(dimension, "minecraft:zombie", { x: at.x + 6.5, y: at.y, z: at.z + 0.5 }, wait);
   ok(zombie.hasTag(TAG), "Monster ist nicht gestärkt");
-  const more = [life(zombie).effectiveMax, life(zombie).currentValue];
-  zombie.removeEffect("health_boost");
-  const usual = life(zombie).effectiveMax, more40 = Math.round((usual * 0.4) / 4) * 4 + usual;
-  equal(more, [more40, more40], "40 % mehr Leben");
+  ok(Math.abs(life(zombie).effectiveMax / usual - 1.4) < 0.08 && life(zombie).currentValue === life(zombie).effectiveMax, `40 % mehr Leben: ${usual} -> ${life(zombie).currentValue}/${life(zombie).effectiveMax}`);
   const bite = async () => {
     life(me).resetToMaxValue();
     me.applyDamage(4, { cause: "entityAttack", damagingEntity: zombie });

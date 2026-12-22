@@ -7,6 +7,7 @@ import re
 import numpy as np
 from PIL import Image, ImageFilter
 
+from . import festival
 from .common import MOD, ROOT
 
 STEP = 78
@@ -270,8 +271,10 @@ def run(ctx):
     veils(ctx)
     cards = tarot_cards(ctx)
     season_icons(ctx)
+    feasts = festival.build(ctx)
     ctx.write("bp", "scripts/data/events.js", "// Erzeugt von tools/kaw/events.py – nicht von Hand ändern.\n"
               f"/** Die Sternbilder in der Reihenfolge der Java-Mod: hour/tilt (Grad), Farbe, Segen. */\nexport const CONSTELLATIONS = {json.dumps([{k: v for k, v in s.items() if k not in ('stars', 'lines')} for s in stars])};\n"
               f"/** So viele Grad reicht das Bild eines Sternbilds von der Mitte bis zum Rand. */\nexport const REACH = {REACH};\n"
-              f"/** Die Karten der Wahrsagerin. */\nexport const TAROT = {json.dumps(cards)};\n")
+              f"/** Die Karten der Wahrsagerin. */\nexport const TAROT = {json.dumps(cards)};\n"
+              f"/** Die vier Feste: Jahreszeit, Farben der Wimpel. */\nexport const FESTIVALS = {json.dumps([{k: v for k, v in f.items() if k != 'string'} for f in feasts])};\n")
     ctx.report(f"{len(stars)} Sternbilder, {len(cards)} Karten")

@@ -16,3 +16,5 @@ import "./dunes.js";
 import "./ash.js";
 import "./volcano.js";
 import "./wildfire.js";
+import "./seasons.js";
+import "./festival.js";

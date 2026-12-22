@@ -1,0 +1,102 @@
+// Jahreszeiten (Kalender, Schnee, Tauwetter, Felder) und Dorffeste.
+import { ItemStack, world } from "@minecraft/server";
+import { answer, ask } from "../core/bus.js";
+import { count, total } from "../core/coins.js";
+import { season, seasonOf } from "../events/calendar.js";
+import { firework, openTreat, ring } from "../events/festival.js";
+import { running } from "../events/frame.js";
+import { pretend } from "../events/land.js";
+import { settle, tend, thaw } from "../events/seasons.js";
+import { raining, realWeather, setSnowfall, snowfall } from "../events/weather.js";
+import { jump, listen } from "./ereignisse_himmel.js";
+import { answers, probe } from "./lib/probe.js";
+
+probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  const before = world.getAbsoluteTime();
+  const heard = listen("season", "feat");
+  equal([0, 7, 8, 16, 31, 32].map(seasonOf), ["spring", "spring", "summer", "autumn", "winter", "spring"], "Kalender");
+  pretend.biome = "plains";
+  await jump(23, 1000, wait);
+  await jump(24, 1000, wait);
+  equal([season(), heard.filter(h => h.startsWith("season")).length], ["winter", 2], "der Winter beginnt");
+  ok(snowfall()?.left > 20000 && raining(), `erster Schnee: ${JSON.stringify(snowfall())}`);
+  // Schnee bleibt liegen, Wasser gefriert – nicht unter der Fackel, nicht in der Wüste
+  const pool = { x: at.x + 8, y: at.y - 1, z: at.z + 8 };
+  dimension.setBlockType(pool, "minecraft:water");
+  equal([settle(dimension, at.x + 6, at.z + 2), settle(dimension, pool.x, pool.z), settle(dimension, at.x + 6, at.z + 2), settle(dimension, at.x + 5, at.z + 2, { biome: "desert" })], ["snow", "ice", undefined, undefined], "Schnee und Eis");
+  equal([dimension.getBlock({ x: at.x + 6, y: at.y, z: at.z + 2 }).typeId, dimension.getBlock(pool).typeId], ["minecraft:snow_layer", "minecraft:ice"], "was dort liegt");
+  dimension.setBlockType({ x: at.x - 8, y: at.y, z: at.z + 8 }, "minecraft:torch");
+  await wait(4);
+  equal(settle(dimension, at.x - 9, at.z + 8), undefined, "Schnee neben der Fackel");
+  // Regen wird zu Schnee
+  setSnowfall();
+  dimension.setWeather("Rain", 3000);
+  await wait(10);
+  equal([realWeather(), Math.ceil((snowfall()?.left ?? 0) / 100)], ["Clear", 30], "Schnee statt Regen");
+  // Felder: Im Winter wächst draußen nur die Hälfte
+  dimension.runCommand(`fill ${at.x - 12} ${at.y - 1} ${at.z - 12} ${at.x - 3} ${at.y - 1} ${at.z - 7} farmland`);
+  const sow = growth => dimension.runCommand(`fill ${at.x - 12} ${at.y} ${at.z - 12} ${at.x - 3} ${at.y} ${at.z - 7} wheat ["growth"=${growth}]`);
+  const field = () => {
+    let sum = 0;
+    for (let x = at.x - 12; x <= at.x - 3; x++) for (let z = at.z - 12; z <= at.z - 7; z++) sum += dimension.getBlock({ x, y: at.y, z }).permutation.getState("growth") ?? 0;
+    return sum;
+  };
+  const look = now => void [...tend(dimension, [me.location], now)];
+  sow(3);
+  look("winter");
+  equal(field(), 180, "Saat");
+  sow(4);
+  look("winter");
+  ok(field() > 190 && field() < 230, `von 60 Schritten bleiben ${field() - 180}`);
+  // Tauwetter
+  await jump(32, 1000, wait);
+  equal([season(), snowfall() ?? null, heard.includes("adventure/four_seasons")], ["spring", null, false], "Frühling");
+  equal([thaw(dimension, at.x + 6, at.z + 2), thaw(dimension, pool.x, pool.z), dimension.getBlock(pool).typeId], ["snow", "ice", "minecraft:water"], "es taut");
+  dimension.setBlockType(pool, "minecraft:stone");
+  await jump(40, 1000, wait);
+  await jump(48, 1000, wait);
+  ok(heard.includes("adventure/four_seasons"), "Ein ganzes Jahr");
+  dimension.setWeather("Clear");
+  await wait(3);
+  pretend.biome = undefined;
+  world.setAbsoluteTime(before);
+  await wait(25);
+}, { seconds: 30 });
+
+probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 2.5, y: at.y, z: at.z + 0.5 } });
+  const before = world.getAbsoluteTime();
+  const heard = listen("festival", "feat");
+  answer("festival_places", () => (running("festival") ? [{ x: at.x, y: at.y, z: at.z, name: "Probedorf" }] : []));
+  const plan = ring(dimension, at);
+  equal([plan.poles.length, plan.chains.length], [8, 8], "Ring auf freiem Platz");
+  dimension.runCommand(`fill ${at.x + 4} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 6} ${at.z + 16} stone`);
+  const tight = ring(dimension, at);
+  ok(tight && tight.poles.every(p => p.x < at.x + 4), "Mast in der Wand");
+  dimension.runCommand(`fill ${at.x + 4} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 6} ${at.z + 16} air`);
+  await jump(35, 2000, wait, 30);
+  equal([running("festival")?.id, heard[0], ask("festival")?.treat.item], ["may", "festival:start", "kingdomsatwar:may_punch"], "Maifest");
+  const here = type => dimension.getEntities({ type: `kingdomsatwar:festival_${type}` });
+  equal([here("pole").length, here("garland").length], [8, 8], "Schmuck");
+  const chain = here("garland")[0];
+  ok(chain.getProperty("kingdomsatwar:span") > 5 && chain.getProperty("kingdomsatwar:span") < 7.5, `Spannweite ${chain.getProperty("kingdomsatwar:span")}`);
+  ok(heard.includes("adventure/village_festival"), "Begrüßung");
+  // die Leckerei am Mast
+  me.getComponent("minecraft:inventory").container.addItem(new ItemStack("kingdomsatwar:bronze_coin", 10));
+  answers(me, [0]);
+  await act("interactEntity", here("pole")[0].id);
+  await wait(4);
+  if (total(me) === 10) {
+    answers(me, [0]);
+    await openTreat(me, "may");
+  }
+  equal([total(me), count(me, "kingdomsatwar:may_punch")], [4, 1], "Maibowle für sechs Bronze");
+  await jump(35, 15000, wait, 30);
+  firework(dimension, { x: at.x, y: at.y + 5, z: at.z }, [0xff5a4a, 0xffc640]);
+  await wait(30);
+  await jump(35, 17510, wait, 30);
+  equal([running("festival") ?? null, here("pole").length, here("garland").length, heard.at(-1)], [null, 0, 0, "festival:end"], "vorbei");
+  world.setAbsoluteTime(before);
+  await wait(25);
+}, { seconds: 25 });
