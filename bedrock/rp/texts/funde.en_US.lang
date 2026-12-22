@@ -1,0 +1,23 @@
+# Maps that lead to a place
+kaw.map.reading=You study the sheet …
+kaw.map.blurred=The drawing is too smudged to make out any place.
+kaw.map.blocks=about %s blocks
+kaw.map.here=it must be here
+kaw.map.here.long=You are there: this is the very spot on the map.
+kaw.map.elsewhere=This place lies in another world
+kaw.map.world=This place lies in another world: %s
+kaw.map.where=To the %s, about %s blocks from here
+kaw.map.hint=Hold the map in your hand: the arrow points the way, and a red dot on the bar below shows the direction.
+kaw.map.close=Roll it up
+kaw.map.about.dig_site=Drawn with a steady hand. The red X marks a dig in the remains of the old kingdoms.
+kaw.map.about.dungeon=Drawn in haste, soot on the edges. A dark archway – nobody has gone through this maw yet.
+kaw.map.about.village=Two roofs at the end of a road: people live there.
+kaw.map.about.mage_tower=A tower with a blue roof, beside it a scrawled warning: “He sees you coming.”
+kaw.map.about.nest=Wings above barren peaks. A dragon has its nest there.
+kaw.map.about.realm=Battlements and towers: the seat of a realm. Whoever knocks there should know what they want.
+kaw.map.about.seal_circle=A ring of stones, six colours around it. Here the seal was once closed.
+kaw.map.about.rumor=A traveller has sketched what they talked about at the bar.
+kaw.map.about.expedition=Aldric Whitethorn's handwriting: the way to the expedition's next camp.
+kaw.map.about.legend=The wanderer by the fire has drawn the place their tale speaks of.
+kaw.map.about.pirate_treasure=Salt stains, the ring of a mug – and a red X beneath a palm. Here lies the pirates' treasure.
+kaw.map.about.tide_shrine=A sea chart with soundings drawn by hand. On the coast stands a shrine the sea touches once a day.

@@ -7,7 +7,7 @@ import re
 
 from PIL import Image
 
-from . import potions, tabs, vanilla
+from . import maps, potions, tabs, vanilla
 from .common import BEDROCK, MOD
 from .fish import RARITIES, VANILLA as VANILLA_FISH, Fish
 from .itemmodel import ItemModels
@@ -51,7 +51,7 @@ FUEL = {"minecraft:cooking/time_coal": 80, "minecraft:cooking/time_blaze_rod": 1
 USABLE = re.compile(r"\.(CoinItem|CrystalItem|DragonHornItem|TideHornItem|SoulChimeItem|DragonCompassItem|WaystoneCompassItem|DepthCompassItem|ChronicleItem|ReturnScrollItem"
                     r"|MasterDieItem|StarChartItem|RiddleMapItem|ExpeditionNoteItem|WantedPosterItem|RecipeCardItem|TarotCardItem|ShadowHeartItem|RiftKeyItem|FaeDustItem|BlueprintItem"
                     r"|SurveyorsRodItem|CommandBatonItem|SiegeKitItem|AetheritStaffItem|BackpackItem|FishBagItem|AccessoryItem|BasiliskEyeItem|GarmentItem|QuintainItem|SealShardItem"
-                    r"|ParoleItem|RoomKeyItem|VolcanicAshItem|\w+(Staff|Blade|Maul|Fork|Star|Whip|Hammer|Sickle|Scythe|Fang|Hand|Anchor|Deck|Scepter|Crook|Seeker|Trident|Net)Item)$")
+                    r"|ParoleItem|RoomKeyItem|VolcanicAshItem|GoalMapItem|\w+(Staff|Blade|Maul|Fork|Star|Whip|Hammer|Sickle|Scythe|Fang|Hand|Anchor|Deck|Scepter|Crook|Seeker|Trident|Net)Item)$")
 
 
 def kind(name: str, item: dict) -> str:
@@ -130,7 +130,7 @@ class Items:
         art = kind(name, item)
         chain = " ".join(item["class"])
         out = {"minecraft:display_name": {"value": self.texts.add(name, item)}}
-        icon = self.tome() if name == "enchanted_tome" else self.models.icon(item.get("model", name))
+        icon = item.get("picture") or (self.tome() if name == "enchanted_tome" else self.models.icon(item.get("model", name)))
         out["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(item.get("model", name), icon or "")}}
         stack = c.get("max_stack_size", 64)
         out["minecraft:max_stack_size"] = stack
@@ -156,7 +156,7 @@ class Items:
         labels = self.labels(name, art, c)
         if labels:
             out["minecraft:tags"] = {"tags": labels}
-        if art in ("shield", "arrow") or "TotemItem" in chain or name == "crab_claw":
+        if art in ("shield", "arrow") or "TotemItem" in chain or "GoalMapItem" in chain or name == "crab_claw":
             out["minecraft:allow_off_hand"] = True
         if any(USABLE.search(k) for k in item["class"]) and "minecraft:food" not in out:
             out["minecraft:interact_button"] = True
@@ -382,7 +382,7 @@ TOME_COLORS = {".": (0, 0, 0, 0), "#": (30, 16, 44, 255), "v": (74, 34, 108, 255
 
 
 def extras(ctx) -> dict:
-    """Gegenstände, die in Java nur durch Angaben am Stapel entstehen: die sechs Tontafeln und das Buch mit einer Verzauberung der Mod.
+    """Gegenstände, die in Java nur durch Angaben am Stapel entstehen: die sechs Tontafeln, das Buch mit einer Verzauberung der Mod, die Karten (maps.py).
     Name -> (Beschreibung wie im Export, Gegenstand, hinter dem er im Kreativ-Inventar steht)"""
     found = {}
     tablet = ctx.items[f"{MOD}:clay_tablet"]
@@ -392,7 +392,7 @@ def extras(ctx) -> dict:
             {"translate": f"lore.{MOD}.clay_tablet.number", "with": [n, 6], "color": "gray"}, *({"translate": k, "color": "#D2BE96"} for k in lines)]}, "clay_tablet")
     found["enchanted_tome"] = ({"class": ["kaw.magic.EnchantedTome"], "name": "", "names": ("Verzaubertes Buch", "Enchanted Book"), "tooltip": [], "components": {
         "minecraft:max_stack_size": 1, "minecraft:rarity": "rare", "minecraft:enchantment_glint_override": True}}, "aetherit_staff")
-    return found
+    return found | maps.items(ctx)
 
 
 def mine(ctx) -> list:

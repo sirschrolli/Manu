@@ -1,0 +1,23 @@
+# Karten, die zu einem Ort führen
+kaw.map.reading=Du studierst das Blatt …
+kaw.map.blurred=Die Zeichnung ist so verwischt, dass sich kein Ort mehr erkennen lässt.
+kaw.map.blocks=etwa %s Blöcke
+kaw.map.here=hier muss es sein
+kaw.map.here.long=Du bist da: Genau hier ist die Stelle auf der Karte.
+kaw.map.elsewhere=Dieser Ort liegt in einer anderen Welt
+kaw.map.world=Dieser Ort liegt in einer anderen Welt: %s
+kaw.map.where=Im %s, etwa %s Blöcke von hier
+kaw.map.hint=Halte die Karte in der Hand: Der Pfeil weist den Weg, und auf der Leiste unten steht ein roter Punkt in der Richtung.
+kaw.map.close=Zusammenrollen
+kaw.map.about.dig_site=Mit sauberer Hand gezeichnet. Das rote X steht über einer Ausgrabung in den Resten der alten Königreiche.
+kaw.map.about.dungeon=Hastig gezeichnet, an den Rändern Ruß. Ein dunkler Torbogen – durch diesen Schlund ist noch niemand gegangen.
+kaw.map.about.village=Zwei Dächer am Ende eines Weges: Dort wohnen Menschen.
+kaw.map.about.mage_tower=Ein Turm mit blauem Dach, daneben eine Warnung in krakeliger Schrift: „Er sieht dich kommen.“
+kaw.map.about.nest=Schwingen über kargen Bergen. Dort hat ein Drache sein Nest.
+kaw.map.about.realm=Zinnen und Türme: der Sitz eines Reichs. Wer dort anklopft, sollte wissen, was er will.
+kaw.map.about.seal_circle=Ein Ring aus Steinen, sechs Farben ringsum. Hier wurde einst das Siegel geschlossen.
+kaw.map.about.rumor=Ein Reisender hat aufgemalt, wovon er am Tresen erzählte.
+kaw.map.about.expedition=Aldric Weißdorns Handschrift: der Weg zum nächsten Lager der Expedition.
+kaw.map.about.legend=Der Wanderer am Feuer hat den Ort gezeichnet, von dem seine Sage erzählt.
+kaw.map.about.pirate_treasure=Salzflecken, ein Ring vom Becher – und ein rotes X unter einer Palme. Hier liegt der Schatz der Piraten.
+kaw.map.about.tide_shrine=Eine Seekarte, von Hand gezogene Tiefenlinien. An der Küste steht ein Schrein, den das Meer einmal am Tag berührt.
