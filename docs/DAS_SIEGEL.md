@@ -19,26 +19,37 @@ zusammenhängenden Spiel mit Geschichte. Diese Datei beschreibt den Plan und hä
 
 ## 1. Die Geschichte: „Das Siegel“
 
-Vor langer Zeit verschlossen die sechs Elementardrachen die **Schattenwelt** unter der Erde. Jeder von ihnen
-trägt ein Sechstel des Siegels in seinem Herzen. Über die Jahrhunderte hat die Last des Siegels sie wild gemacht –
-sie hüten ihre Nester und dulden niemanden in ihrer Nähe.
+*(Stand 1.0 Beta 17: neu erzählt, jeder Abschnitt öffnet sich erst nach dem vorigen.)*
 
-Der Spieler gründet ein Königreich, gewinnt Verbündete, verdient Münzen, stellt ein Heer auf und bezwingt die sechs
-Drachen. Aus jedem besiegten Drachen bleiben ein **reines Drachenei** (sein wiedergeborener, friedlicher Geist) und
-ein **Siegelsplitter**. Am **Siegelkreis** – sechs Monolithen nahe dem Weltursprung – leuchtet nach jedem Sieg ein
-Monolith auf. **Der sechste Sieg bricht das Siegel**: Der Kreis wird zum Tor in die Schattenwelt
-(eigentliches Story-Ende). Danach: Krönung, Schattenwelt mit neuen Inhalten.
+Bevor es Könige gab, gab es das Licht – und den Schatten. Er brach aus der Tiefe hervor, und mit ihm **Nyxar**, der Schattendrache.
+Sechs Drachen, geboren aus Feuer, Eis, Blitz, Natur, Erde und Wasser, konnten ihn nicht töten; also sperrten sie ihn in die
+**Schattenwelt**, schmiedeten ein Siegel und teilten es in sechs Splitter. Jeder trägt seitdem einen davon in seinem Herzen.
+Jahrhundertelang sickerte die Dunkelheit durch das Siegel in ihre Herzen und machte aus Hütern Bestien. Nun zerfällt es. Bricht es von
+selbst, verschlingt die Schattenwelt alles – in einer einzigen Nacht.
 
-| Kapitel | Inhalt | Ziel |
+Es gibt nur einen Weg: die Drachen von ihrer Last befreien, ihre Splitter in den Kreis der Steine bringen, das Tor mit eigener Hand
+öffnen – und beenden, was sie begannen. Doch niemand bezwingt sechs Drachen allein. Darum gründet der Spieler ein Königreich, sammelt
+Ritter um sich und stellt ein Heer auf. Aus jedem besiegten Drachen bleiben ein **reines Drachenei** (sein wiedergeborener, friedlicher
+Geist) und ein **Siegelsplitter**.
+
+| Abschnitt | Inhalt | Was ihn öffnet |
 |---|---|---|
-| Prolog | Erzähltes Intro „Das Siegel“ (die sechs Drachen schmieden das Siegel, Stimme C) | – |
-| 1 Ein neues Königreich | Siedlung gründen, erste Bewohner mit Münzen anheuern | Rathaus/Stadtbanner setzen |
-| 2 Die Chronik des Siegels | Die Chronik erklärt Siegel und Drachen, der Drachenkompass zeigt den Weg | Siegelkreis finden |
-| 3–8 Die sechs Drachen | in beliebiger Reihenfolge | Boss besiegen → Ei + Siegelsplitter |
-| 9 Das Siegel bricht | Zwischensequenz, Monolithen brechen, das Tor öffnet sich | Schattenwelt betreten |
-| Epilog Die Krone | Krönung im eigenen Thronsaal | gekrönt werden |
+| Prolog | Erzähltes Intro „Das Siegel“, allein oder mit allen Freunden zugleich | – |
+| 1 Ein neues Königreich | Siedlung gründen, erste Getreue anheuern | – |
+| 2 Die Chronik des Siegels | Den Siegelkreis finden; der Drachenkompass zeigt den Weg zu den Nestern | das Königreich steht |
+| 3–8 Die sechs Drachen | in beliebiger Reihenfolge: Boss besiegen → Ei + Siegelsplitter | der Siegelkreis ist gefunden (vorher schlafen sie zu fest) |
+| 9 Das Tor | alle sechs Splitter einsetzen, das Tor mit eigener Hand öffnen | sechs Splitter |
+| 10 Die Schattenwelt | Nyxar stellen und besiegen | das Tor ist offen |
+| 11 Die Krone | Krönung im eigenen Thronsaal | Nyxar ist besiegt |
+| 12 Die Leere | Das Herz der Schatten öffnet einen Riss; der Zerbrochene König | die Krönung |
+| 13 Der Abgrund | Aus der Krone des Königs entsteht der Schlüssel; der Weltenfresser | der König ist besiegt |
+| 14 Der Schöpfer | Den Funken in seinen Altar legen | der Weltenfresser ist besiegt |
 
-Der Erzähler (Stimme C) spricht zu jedem Kapitel einige Sätze (Untertitel DE/EN).
+Wer zu früh kommt, erfährt, was vorher zu tun ist (`story/StoryGate`); wer in einem älteren Spielstand schon weiter ist, bleibt es. Ein
+Server kann die Reihenfolge abschalten (`storyInOrder`), im Kreativmodus gilt sie nicht.
+
+Der Erzähler spricht zu jedem Kapitel, zu besonderen Augenblicken und zu jedem Boss (Untertitel DE/EN) und liest die Seiten der Chronik
+vor. Alle seine Texte stehen in `tools/audio/lines.py` und `lines_mehr.py`; Stimme und Untertitel sind immer wörtlich gleich.
 
 ---
 
