@@ -10,7 +10,8 @@
 import { ButtonState, InputButton, InputPermissionCategory, system, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
-import { actionbar, t } from "../core/text.js";
+import { engage } from "../core/menu.js";
+import { actionbar, hold, join, t } from "../core/text.js";
 import { guard, report, soon } from "../core/time.js";
 import { clamp, dist } from "../core/vec.js";
 
@@ -144,11 +145,14 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
         if (sessions.get(player.id) !== s) return;
         sessions.delete(player.id);
         free(s);
+        engage(player, false);
+        hold(player, 0);                                               // die Zeile gehört wieder allen
         if (!sessions.size) stopLoop();
         resolve(result);
       },
     };
     sessions.set(player.id, s);
+    engage(player, true);
     lock(s);
     startLoop();
   });
@@ -160,7 +164,8 @@ export const quit = player => sessions.get(player.id)?.finish(undefined);
 const show = (s, rows) => {
   const parts = [];
   rows.forEach((row, i) => parts.push(...(i ? ["\n"] : []), ...[row].flat()));
-  actionbar(s.player, ...parts);
+  hold(s.player, 12);                                                  // solange gespielt wird, schreibt hier sonst niemand
+  s.player.onScreenDisplay.setActionBar(join(...parts));
 };
 
 function gone(s) {
@@ -174,8 +179,8 @@ function gone(s) {
 function tick(s) {
   const lost = gone(s);
   if (lost || s.quit) {
-    if (s.player.isValid) actionbar(s.player, "§7", t(lost === "away" ? "kaw.play.away" : "kaw.play.stopped"));
     s.finish(undefined);
+    if (s.player.isValid) actionbar(s.player, "§7", t(lost === "away" ? "kaw.play.away" : "kaw.play.stopped"));
     return;
   }
   const { game, me } = s;

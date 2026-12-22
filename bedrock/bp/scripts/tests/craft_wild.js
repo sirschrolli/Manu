@@ -22,6 +22,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
 
   const { me, act } = await player();
   const bag = me.getComponent("minecraft:inventory").container;
+  const FREE = 7;                                                      // eine leere Hand: Auf dem letzten Platz liegt die Chronik
   const tap = async (block, slot) => {
     me.selectedSlotIndex = slot;
     await act("lookAt", block.center());
@@ -35,7 +36,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(2);
   ok(!quiet(snare), "zu nah am Spieler");
   spring(snare, "field_hare");
-  await tap(snare, 8);
+  await tap(snare, FREE);
   equal([countOf(me, s => s.typeId === "minecraft:rabbit"), countOf(me, s => s.typeId === "minecraft:rabbit_hide")], [1, 1], "Hase aus der Schlinge");
   // ein echter Hase läuft hinein
   if (snare.typeId !== "kingdomsatwar:snare") snare.setType("kingdomsatwar:snare");
@@ -53,11 +54,11 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   await tap(trap, slot);
   equal([trap.permutation.getState("kaw:bait"), bag.getItem(slot)?.amount], ["berries", 1], "Köder liegt drin");
   spring(trap, "silver_fox");
-  await tap(trap, 8);
+  await tap(trap, FREE);
   equal([countOf(me, s => s.typeId === "kingdomsatwar:silver_fox_pelt"), trap.permutation.getState("kaw:prey"), trap.permutation.getState("kaw:bait")], [1, "none", "none"], "Silberfuchspelz");
   spring(trap, "red_fox");
   await act("sneak", true);
-  await tap(trap, 8);
+  await tap(trap, FREE);
   await act("sneak", false);
   ok(dimension.getEntities({ type: "minecraft:fox" }).length === 1, "geduckt: freigelassen");
   dimension.getEntities({ type: "minecraft:fox" }).forEach(e => e.remove());

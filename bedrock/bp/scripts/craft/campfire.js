@@ -6,6 +6,7 @@
 import { BlockPermutation, world } from "@minecraft/server";
 import { DIAL } from "../data/craft_glyphs.js";
 import { ask, emit } from "../core/bus.js";
+import { everyone, everyoneIn } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { all, kind } from "../core/kinds.js";
@@ -107,7 +108,7 @@ every(200, () => {
   const time = world.getTimeOfDay();
   if (time < FROM || time >= UNTIL) return;
   const day = world.getDay();
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (checked.get(player.id) === day || player.getGameMode() === "Spectator") continue;
     if (!night(player.id, day)) {
       checked.set(player.id, day);
@@ -213,8 +214,8 @@ export function arrive(player) {
 const guides = new Map();
 export const guide = (player, site) => (site ? guides.set(player.id, site) : guides.delete(player.id));
 every(10, () => {
-  for (const player of world.getAllPlayers()) {
-    if (player.dimension.id !== "minecraft:overworld") continue;
+  if (!guides.size) return;
+  for (const player of everyoneIn("minecraft:overworld")) {
     const site = guides.get(player.id);
     if (!site || playing(player)) continue;
     const legend = legends.of(player).find(l => l.site === site);
@@ -227,7 +228,7 @@ every(10, () => {
     actionbar(player, arrow, " §6", t(`place.kingdomsatwar.${site}`), "§7 · ", `${steps(player.location, legend) || "< 50"} m`);
   }
 }, "Sagenpfeil");
-every(40, () => world.getAllPlayers().forEach(guard("Sagen", player => player.dimension.id === "minecraft:overworld" && arrive(player))), "Sagen");
+every(40, () => everyone().forEach(guard("Sagen", player => legends.of(player).some(legend => !legend.found) && player.dimension.id === "minecraft:overworld" && arrive(player))), "Sagen");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => (guides.delete(playerId), checked.delete(playerId)));
 
 menuEntry({

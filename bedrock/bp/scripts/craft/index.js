@@ -14,3 +14,5 @@ import "./glass.js";
 import "./traps.js";
 import "./campfire.js";
 import "./deeds.js";
+import "./offers.js";
+import "./admin.js";

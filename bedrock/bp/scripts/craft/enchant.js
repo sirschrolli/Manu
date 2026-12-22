@@ -120,7 +120,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Amboss", event => {
     visits.set(player.id, { at: system.currentTick, what: "anvil" });
   } else if (id === "minecraft:enchanting_table") visits.set(player.id, { at: system.currentTick, what: "table", level: player.level });
 }));
-world.afterEvents.playerLeave.subscribe(({ playerId }) => visits.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => (visits.delete(playerId), fanned.delete(playerId)));
 
 // ------------------------------------------------------------------------------------------- Zaubertisch
 /** Gewicht aller Verzauberungen von Minecraft, die der Tisch auf so ein Stück legen kann – daran misst sich, wie oft eine der Mod dabei ist. */
@@ -142,10 +142,11 @@ export function tableGift(kind, taken, power, random = Math.random) {
 
 /** Zum ersten Mal in der Hand eines Spielers und verzaubert: Was der Tisch, ein Händler oder eine Truhe in Java dazugelegt hätte. */
 export function firstSight(player, slot, stack) {
+  if (stack.getDynamicProperty("kaw:seen")) return;
   const visit = visits.get(player.id), here = visit && system.currentTick - visit.at < 20 * 60 ? visit : undefined;
   const taken = stack.typeId === "minecraft:enchanted_book" ? undefined : vanillaAll(stack);
   if (taken) {
-    if (stack.getDynamicProperty("kaw:seen") || !Object.keys(taken).length) return;
+    if (!Object.keys(taken).length) return;
     stack.setDynamicProperty("kaw:seen", true);
     if (here?.what !== "anvil") {
       const top = Math.max(...Object.values(taken)), gift = tableGift(kindOf(stack), taken, Math.min(1, 0.35 + 0.16 * top));
@@ -182,12 +183,15 @@ function lapis(player, visit) {
 // ------------------------------------------------------------------------------------------- Pfeilhagel
 /** Der Bogen schießt drei Pfeile auf einmal, zwölf Grad auseinander. */
 const own = new Set();
+/** Spieler -> Tick des letzten Fächers: Was gleich darauf noch erscheint, sind Zugaben, auch die der Krone „Pfeilhagel“ – sonst riefe ein Fächer den nächsten. */
+const fanned = new Map();
 world.afterEvents.entitySpawn.subscribe(guard("Pfeilhagel", ({ entity }) => {
-  if (!entity.isValid || own.delete(entity.id)) return;
-  const shot = entity.getComponent("minecraft:projectile"), shooter = shot?.owner;
-  if (!shooter?.isValid || shooter.typeId !== "minecraft:player" || !/arrow/.test(entity.typeId)) return;
+  if (!entity.isValid || !/arrow/.test(entity.typeId) || own.delete(entity.id)) return;
+  const shooter = entity.getComponent("minecraft:projectile")?.owner;
+  if (!shooter?.isValid || shooter.typeId !== "minecraft:player" || Math.abs(system.currentTick - (fanned.get(shooter.id) ?? -99)) < 4) return;
   const bow = mainhand(shooter);
   if (kindOf(bow) !== "bow" || !magicOf(bow).volley) return;
+  fanned.set(shooter.id, system.currentTick);
   const speed = entity.getVelocity(), dimension = entity.dimension, at = entity.location;
   for (const angle of [-12, 12]) {
     const a = angle * Math.PI / 180, more = dimension.spawnEntity(entity.typeId, at);

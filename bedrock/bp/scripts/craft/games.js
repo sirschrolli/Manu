@@ -50,7 +50,7 @@ export function stir({ ease = 1 } = {}) {
       if (me.t > GRACE) {
         const seen = past[Math.min(past.length - 1, Math.round(input.lag))];
         const off = spoon === undefined ? 9 : Math.abs(turn(seen, spoon));
-        hit = off <= 0.66 * ease ? 1 : off <= 1.2 * ease ? 0.5 : 0;
+        hit = off <= 0.52 * ease ? 1 : off <= 1.0 * ease ? 0.5 : 0;
         credit += hit;
         counted++;
         if (hit === 1 && me.t % 7 === 0) me.sound("bubble.pop", rand(0.9, 1.4), 0.35);
@@ -75,16 +75,18 @@ export function stir({ ease = 1 } = {}) {
 // ------------------------------------------------------------------------------------------- Hitze halten
 /** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran. */
 export function heat({ ease = 1 } = {}) {
-  const TICKS = 200, HALF = 0.11 * ease;
+  const TICKS = 200;
   const phase = rand(0, TWO_PI);
-  let level = 0.25, speed = 0, gust = rand(1, 2), credit = 0;
+  // Wer weit weg vom Server spielt, sieht alles später: Ihm hilft beim Halten nur ein breiteres Feld (bis zwei Fünftel mehr)
+  let level = 0.25, speed = 0, gust = rand(1, 2), credit = 0, half = 0.11 * ease;
   const middle = time => wave(time, phase, 0.34, 0.7);
   return {
     icon: G.heat, title: t("kitchen.kingdomsatwar.game.heat"), how: [t("kaw.cook.how.heat.1"), t("kaw.cook.how.heat.2")], ticks: TICKS,
-    state: () => ({ level, speed, half: HALF }),
+    state: () => ({ level, speed, half }),
     middle,
     step(input, me) {
       const time = me.t / 20;
+      half = 0.11 * ease * (1 + clamp((input.lag - 2) * 0.1, 0, 0.4));
       if (time >= gust) {
         speed += (Math.random() < 0.5 ? 1 : -1) * rand(0.2, 0.38);
         gust += rand(1.4, 2.6);
@@ -96,17 +98,17 @@ export function heat({ ease = 1 } = {}) {
         speed = 0;
       }
       const off = Math.abs(level - middle(time));
-      credit += off <= HALF ? 1 : off <= HALF * 2 ? 0.4 : 0;
+      credit += off <= half ? 1 : off <= half * 2 ? 0.4 : 0;
       if (input.tap || (input.held && me.t % 9 === 0)) me.sound("mob.ghast.fireball", rand(1.5, 1.8), 0.12);
       if (me.t % 24 === 0) me.sound("block.campfire.crackle", 1, 0.6);
       return me.t >= TICKS ? points(credit / TICKS) : undefined;
     },
     draw(me) {
       const place = middle(me.t / 20), off = level - place, score = points(credit / Math.max(1, me.t));
-      const state = Math.abs(off) <= HALF ? ["§a", t("kitchen.kingdomsatwar.heat.right")] : off < 0 ? ["§b", t("kitchen.kingdomsatwar.heat.cold")] : ["§c", t("kitchen.kingdomsatwar.heat.hot")];
+      const state = Math.abs(off) <= half ? ["§a", t("kitchen.kingdomsatwar.heat.right")] : off < 0 ? ["§b", t("kitchen.kingdomsatwar.heat.cold")] : ["§c", t("kitchen.kingdomsatwar.heat.hot")];
       return [
         head(G.heat, t("kitchen.kingdomsatwar.game.heat"), "  ", seconds(TICKS - me.t), "  ", color(score), score, "  ", ...state),
-        bar(zone(place, 0, HALF, HALF * 2), level),
+        bar(zone(place, 0, half, half * 2), level),
       ];
     },
   };
@@ -196,8 +198,8 @@ export function chop({ ease = 1 } = {}) {
         if (input.tap) {
           const off = (knife - way * step * input.lag - marks[cuts.length]) * way;
           learnLag(me.player, off / step);
-          // je Schlag zählt die Zeit neben der Marke: anderthalb Ticks sind perfekt, drei gut, fünfeinhalb knapp
-          const score = grade(Math.abs(off) / step, 1.5, 3, 5.5);
+          // je Schlag zählt die Zeit neben der Marke: 1,3 Ticks sind perfekt, knapp drei gut, fünf knapp
+          const score = grade(Math.abs(off) / step, 1.3, 2.8, 5);
           cuts.push(score);
           rest = 4;
           me.say(t(`kitchen.kingdomsatwar.chop.${RATED[score][0]}`), RATED[score][1]);

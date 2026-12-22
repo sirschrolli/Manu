@@ -6,6 +6,7 @@ import { canAfford, pay, price as priceText } from "../core/coins.js";
 import { particle, sound } from "../core/fx.js";
 import { pose } from "../core/body.js";
 import { loreLines, relore } from "../core/lore.js";
+import { everyone } from "../core/everyone.js";
 import { actionbar, entityName, join, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { pick, rand } from "../core/vec.js";
@@ -70,9 +71,9 @@ export function weight(player, id) {
 const carries = (player, id) => stock(player).some(({ stack }) => isCursed(stack) && (!id || curseOf(stack).id === id)) || !!outfit(player)?.pieces.some(stack => isCursed(stack) && (!id || curseOf(stack).id === id));
 
 every(20, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const now = outfit(player);
-    if (!now || ![...now.pieces, now.main].some(isCursed)) continue;
+    if (!now?.cursed) continue;
     if (isWeapon(now.main) && isCursed(now.main)) {                      // ein violetter Hauch um die Waffe
       const view = player.getViewDirection(), head = player.getHeadLocation();
       for (let i = 0; i < 2; i++) particle(player.dimension, "kingdomsatwar:effect", { x: head.x + view.x * 0.7 - view.z * 0.35 + rand(-0.15, 0.15), y: head.y - 0.6 + rand(-0.2, 0.3), z: head.z + view.z * 0.7 + view.x * 0.35 + rand(-0.15, 0.15) }, { "variable.color": { red: 0.55, green: 0.25, blue: 0.75 } });

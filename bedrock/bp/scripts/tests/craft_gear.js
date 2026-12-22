@@ -5,7 +5,7 @@ import { bot } from "./lib/bot.js";
 import { countOf, give } from "../craft/bag.js";
 import { choices, curse, liftPrice } from "../craft/curses.js";
 import { enchant, joined, MAGIC, refused, tableGift, tome } from "../craft/enchant.js";
-import { outfit, outfitStats, spellShare, strikeBonus } from "../craft/gear.js";
+import { outfit, outfitStats, refit, spellShare, strikeBonus } from "../craft/gear.js";
 import { windowOf, windowStack } from "../craft/glass.js";
 import { curseOf, forgeOf, isArmor, isWeapon, magicOf, materials, runeOf } from "../craft/pieces.js";
 import { inscribe } from "../craft/runes.js";
@@ -24,7 +24,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([3, 4, 6, 8, 10].map(gradeOf), [0, 1, 2, 3, 4], "Güte aus Schlägen");
   const s = id => new ItemStack(id), feats = [];
   on("feat", ({ id }) => feats.push(id.replace(/^\w+\//, "")));
-  equal([spellShare(0), Math.round(spellShare(16) * 1000)], [0, 267], "Schutzzauber wirken 1,15-mal so stark");
+  equal([spellShare(0), Math.round(spellShare(16) * 1000), Math.round(spellShare(16, 0) * 1000)], [0, 267, -1778], "Schutzzauber wirken 1,15-mal so stark, unter toter Magie gar nicht");
   equal(outfitStats([curse(inscribe(setGrade(s("minecraft:iron_helmet"), 3), "berkano"), "binding"), enchant(inscribe(s("minecraft:iron_boots"), "laguz"), "leaping", 2)], undefined).values,
     { armor: 4.5, toughness: 2, oxygen: 1, swim: 0.15, jump: 0.8, safe_fall: 2, ench_leaping: 2 }, "was Güte, Fluch, Runen und Verzauberungen geben");
   equal(outfitStats([], setGrade(s("minecraft:iron_pickaxe"), 4)).values, { efficiency: 6 }, "legendäre Spitzhacke");
@@ -40,6 +40,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
 
   const { me, act } = await player();
   const bag = me.getComponent("minecraft:inventory").container, worn = me.getComponent("minecraft:equippable");
+  const FREE = 7;                                                      // eine leere Hand: Auf dem letzten Platz liegt die Chronik
   const tap = async (block, slot) => {
     me.selectedSlotIndex = slot;
     await act("lookAt", block.center());
@@ -97,7 +98,8 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   // Rüstung: Werte
   worn.setEquipment("Chest", enchant(inscribe(setGrade(s("minecraft:iron_chestplate"), 4), "uruz"), "vitality", 2));
   worn.setEquipment("Feet", inscribe(enchant(s("minecraft:iron_boots"), "windstride", 2), "ehwaz"));
-  await wait(12);
+  refit(me);                                                           // was ein Script anlegt, meldet das Spiel nicht
+  await wait(2);
   equal([stat(me, "health"), Math.round(stat(me, "speed") * 100), stat(me, "ench_vitality")], [5, 16, 2], "Lebenskraft, Uruz, Windschritt, Ehwaz");
   equal([armorOf(me).worn, armorOf(me).armor, armorOf(me).toughness, stat(me, "knockback"), !!outfit(me)], [8, 10, 1.5, 0.1, true], "legendärer Harnisch: zwei Punkte Rüstung, anderthalb Härte, fester Stand");
   worn.setEquipment("Chest", undefined);
@@ -110,7 +112,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   give(me, "kingdomsatwar:kenaz_rune_stone", 2);
   me.addLevels(9);
   answers(me, ["kenaz", "iron_axe"]);
-  await tap(forge, 8);
+  await tap(forge, FREE);
   await wait(4);
   equal([runeOf(bag.getItem(0)), me.level, countOf(me, x => x.typeId === "kingdomsatwar:kenaz_rune_stone")], ["kenaz", 4, 1], "Kenaz eingesetzt, fünf Stufen");
 
@@ -159,7 +161,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   bag.setItem(0, s("kingdomsatwar:hood"));
   bag.setItem(1, s("minecraft:red_dye"));
   answers(me, ["hood", "kaw.color.red"]);
-  await tap(table, 8);
+  await tap(table, FREE);
   await wait(4);
   const hood = bag.getItem(0);
   ok(hood?.getComponent("minecraft:dyeable")?.color?.red > 0.6 && lore(hood).includes("kaw.color.red") && !bag.getItem(1), `rote Kapuze ${JSON.stringify(hood?.getComponent("minecraft:dyeable")?.color ?? null)}`);
@@ -167,7 +169,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   me.runCommand("give @s banner 1 4");
   await wait(3);
   answers(me, ["hood", "kaw.color.blue"]);
-  await tap(table, 8);
+  await tap(table, FREE);
   await wait(4);
   ok(lore(bag.getItem(0)).includes("kaw.color.blue") && countOf(me, x => x.typeId === "minecraft:banner") === 1, "Banner als Vorlage");
   bag.clearAll();
@@ -178,7 +180,7 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   give(me, "minecraft:green_dye", 1);
   give(me, "minecraft:white_dye", 1);
   answers(me, ["window.dragon", "color.green", "color.white"]);
-  await tap(bench, 8);
+  await tap(bench, FREE);
   await wait(4);
   equal([countOf(me, x => x.typeId === "kingdomsatwar:window_dragon"), countOf(me, x => x.typeId === "minecraft:glass_pane"), countOf(me, x => /_dye$/.test(x.typeId))], [4, 2, 0], "vier Drachenfenster");
   equal(windowOf(windowStack("sun", "red", "black")), { pattern: "sun", ground: "red", figure: "black" }, "Farben stehen am Fenster");

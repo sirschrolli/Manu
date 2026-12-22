@@ -5,6 +5,7 @@ import { DISHES } from "../data/recipes_kitchen.js";
 import { G } from "../data/craft_glyphs.js";
 import { answer, emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
+import { menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
 import { stat } from "../core/stats.js";
 import { book } from "../core/store.js";
@@ -187,7 +188,7 @@ function celebrate(player, dimension, at, d, quality, score) {
 // ------------------------------------------------------------------------------------------- Fenster
 const amount = (have, need) => `${have >= need ? "§a" : "§c"}${have}/${need}§r`;
 
-/** Ein Gericht: was hineinkommt, was es tut, welcher Fisch. */
+/** Ein Gericht: was hineinkommt, was es tut, welcher Fisch. Ohne `block` nur zum Nachschlagen (Kochbuch). */
 async function showDish(player, block, d, choice = []) {
   const ready = maker(player, d) && planDish(player, d, choice);
   let n = 0;
@@ -213,6 +214,7 @@ async function showDish(player, block, d, choice = []) {
   return list(player, {
     title: dishName(d.id),
     body: lines(
+      ...(block ? [] : [join("§e", t("item.kingdomsatwar.recipe_card.where", t(`kitchen.kingdomsatwar.station.${d.station}`), t(`kitchen.kingdomsatwar.world.${d.world}`)))]),
       join("§7", t(`kitchen.kingdomsatwar.world.${d.world}`), " · ", commas(d.games.map(game => t(`kitchen.kingdomsatwar.game.${game}`)))),
       "", ...needs, "",
       ...(d.effects.length ? [join("§b", commas(d.effects.map(effectText)))] : []),
@@ -221,9 +223,9 @@ async function showDish(player, block, d, choice = []) {
       ...(ready ? [] : ["", join("§c", t(maker(player, d) ? "kitchen.kingdomsatwar.missing" : "kitchen.kingdomsatwar.recipe_missing"))]),
     ),
     entries: [
-      ready && { text: join("§l", t("kitchen.kingdomsatwar.cook")), icon: icon(d.id), run: () => void cook(player, block, d, choice) },
+      ready && block && { text: join("§l", t("kitchen.kingdomsatwar.cook")), icon: icon(d.id), run: () => void cook(player, block, d, choice) },
       ...fishes.filter(f => f.found.length > 1).map(f => ({ text: join(t("kaw.cook.other_fish"), ": ", t(`fish.kingdomsatwar.${f.chosen.id}`)), run: () => choose(f) })),
-      { text: t("kaw.menu.back"), run: () => open(player, block) },
+      { text: t("kaw.menu.back"), run: () => (block ? open(player, block) : cookbook(player, d.world)) },
     ],
   });
 }
@@ -257,6 +259,25 @@ export function open(player, block) {
     ],
   });
 }
+
+/** Das Kochbuch im Hauptmenü: unterwegs nachsehen, was man kochen kann, was hineinkommt und was davon schon da ist. */
+export function cookbook(player, realm) {
+  const known = DISHES.filter(d => maker(player, d) && (!realm || d.world === realm));
+  if (realm) {
+    return list(player, {
+      title: t(`kitchen.kingdomsatwar.world.${realm}`), body: "",
+      entries: [...known.map(d => entry(player, undefined, d, t(`kitchen.kingdomsatwar.station.${d.station}`))), { text: t("kaw.menu.back"), run: () => cookbook(player) }],
+    });
+  }
+  return list(player, {
+    title: t("kaw.cook.book"), body: t("kaw.cook.book.body", known.length, DISHES.length),
+    entries: WORLDS.map(name => {
+      const mine = known.filter(d => d.world === name).length;
+      return mine > 0 && { text: t("kaw.cook.world", t(`kitchen.kingdomsatwar.world.${name}`), mine, DISHES.filter(d => d.world === name).length), run: () => cookbook(player, name) };
+    }),
+  });
+}
+menuEntry({ order: 61, text: t("kaw.cook.book"), icon: icon("recipe_card"), run: player => cookbook(player) });
 
 station(Object.keys(STATIONS), {
   use: ({ player, block }) => soon(() => open(player, block), "Küche"),

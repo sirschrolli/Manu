@@ -1,5 +1,8 @@
 // Küche: Rechenregeln, Rezeptkarten, ein ganzes Gericht am Herd (alle vier Minispiele), Essen mit Güte.
 import { InputPermissionCategory, ItemStack } from "@minecraft/server";
+import { openHub } from "../core/hub.js";
+import { windowOpen } from "../core/menu.js";
+import { free } from "../core/text.js";
 import { answers, probe } from "./lib/probe.js";
 import { bot } from "./lib/bot.js";
 import { play, playing } from "../craft/play.js";
@@ -37,6 +40,10 @@ probe("kueche", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(knows(id), "Rezept gelernt");
   equal(countOf(me, s => s.typeId === "kingdomsatwar:recipe_card"), 0, "Karte verbraucht");
 
+  // Kochbuch im Hauptmenü
+  answers(me, ["kaw.cook.book", "kitchen.kingdomsatwar.world.overworld", "goulash"]);
+  await openHub(me);
+
   // ein ganzes Gericht
   const block = dimension.getBlock({ x: at.x + 2, y: at.y, z: at.z });
   block.setType(`kingdomsatwar:${{ stove: "kitchen_stove", oven: "bake_oven", board: "cutting_board" }[d.station]}`);
@@ -51,8 +58,10 @@ probe("kueche", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(playing(me), "Minispiel läuft");
   ok(block.permutation.getState("kaw:lit") === (d.station !== "board"), "das Feuer brennt");
   ok(!me.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.LateralMovement), "beim Spielen steht er still");
+  ok(windowOpen(me) && !free(me), "der Erzähler wartet, die Zeile gehört dem Spiel");
   await bot(me, wait);
   await wait(5);
+  ok(!windowOpen(me), "danach darf der Erzähler wieder sprechen");
   const made = countOf(me, s => s.typeId === `kingdomsatwar:${id}`);
   equal(made, d.portions, "Portionen");
   equal(d.needs.map(n => countOf(me, s => n.items.includes(s.typeId))), d.needs.map(n => (n.items[0] === d.vessel ? 0 : 0)), "Zutaten verbraucht");

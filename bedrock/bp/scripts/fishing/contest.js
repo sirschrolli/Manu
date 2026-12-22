@@ -5,6 +5,7 @@ import { ask, emit, on } from "../core/bus.js";
 import { give as coins, hand } from "../core/coins.js";
 import { playing } from "../craft/play.js";
 import { biomeOf, cold, desert, badlands, jungle, savanna, swamp } from "../craft/biomes.js";
+import { everyone, everyoneIn } from "../core/everyone.js";
 import { book } from "../core/store.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
 import { every } from "../core/time.js";
@@ -26,7 +27,7 @@ const POOLS = {
 /** Alles über den laufenden Tag: { day, told, contests: [{ x, y, z, name, rivals: [{ name, catches: [[Art, cm, Uhrzeit]] }], anglers: { Name: [Art, cm, Uhrzeit] } }] } */
 const state = book("kaw:contest", () => ({ day: -1, told: false, contests: [] }));
 let forced = false;
-/** Nur für Proben und Vorführungen: Heute ist Wettbewerb. */
+/** Nur für Proben und Spielleiter: Heute ist Wettbewerb. */
 export const force = on_ => (forced = on_);
 export const contestDay = day => forced || day % SEASON === DAY;
 export const openAt = (day, time) => contestDay(day) && time >= FROM && time < UNTIL;
@@ -71,6 +72,17 @@ export function openContest(dimension, at, fisher, near = []) {
   return contest;
 }
 
+/** Eröffnet hier und jetzt einen Wettbewerb, auch ohne Fischer; `false`, wenn der Tag dafür zu spät ist. */
+export function holdNow(player) {
+  const day = world.getDay(), today = state.data;
+  if (world.getTimeOfDay() < FROM || world.getTimeOfDay() >= UNTIL) return false;
+  force(true);
+  if (today.day !== day) Object.assign(today, { day, contests: [] });
+  today.told = true;
+  if (!today.contests.some(c => flat(c, player.location) < RADIUS)) openContest(player.dimension, player.location);
+  return true;
+}
+
 // ------------------------------------------------------------------------------------------- der Fang
 export function enter(contest, player, id, cm, time) {
   const before = contest.anglers[player.name];
@@ -90,7 +102,7 @@ export function enter(contest, player, id, cm, time) {
   if (place === 1) contest.leader = player.name;
   return undefined;
 }
-const audience = contest => world.getAllPlayers().filter(p => p.dimension.id === "minecraft:overworld" && flat(p.location, contest) <= RADIUS);
+const audience = contest => everyoneIn("minecraft:overworld").filter(p => flat(p.location, contest) <= RADIUS);
 on("fish_caught", ({ player, id, length, at, dimension }) => {
   if (dimension.id !== "minecraft:overworld" || !openAt(world.getDay(), world.getTimeOfDay())) return;
   invite(player);
@@ -111,7 +123,7 @@ export function finish(contest) {
     tell(player, "§b", t("message.kingdomsatwar.fishing_contest.over", where(contest)));
     list.slice(0, 5).forEach((e, i) => tell(player, ["§6", "§f", "§e"][i] ?? "§7", t("message.kingdomsatwar.fishing_contest.rank", i + 1, e[0], fishName(e[1]), e[2])));
   }
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const place = list.findIndex(e => e[4] && e[0] === player.name);
     if (place < 0) continue;
     const entry = list[place];
@@ -134,13 +146,14 @@ every(100, () => {
     today.contests.forEach(finish);
     today.contests = [];
     state.touch();
+    force(false);
   }
   if (!openAt(day, time)) return;
   if (today.day !== day) {
     Object.assign(today, { day, told: false, contests: [] });
     state.touch();
   }
-  const players = world.getAllPlayers().filter(p => p.dimension.id === "minecraft:overworld");
+  const players = everyoneIn("minecraft:overworld");
   if (!today.told && players.length) {
     today.told = true;
     state.touch();

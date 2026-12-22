@@ -19,8 +19,19 @@
 //   dimension_entered  player, id, from                               core (unten)
 //   dungeon_entered    player, theme, tier   dungeon_cleared  players, theme, tier, floors    Dungeons
 //   crafted            player, id, count                              Handwerk (auch Werkbank)
-//   cooked             player, id, quality                            Küche
-//   fish_caught        player, id, rarity, length, first              Angeln
+//   cooked             player, id, quality, world                     Küche (Güte 0 gewöhnlich, 1 gut, 2 köstlich, 3 meisterhaft; `world`: Welt des Rezepts)
+//   recipe_learned     player, id                                     Küche (aus einer Rezeptkarte; ab jetzt kann es die ganze Welt)
+//   eaten              player, id, quality                            Küche (Gericht, Getränk oder Kost der Mod; `quality` nur bei Gerichten)
+//   brew_started       player, id    brewed  player, id, stars    distilled  player, id    hangover  player      Brauerei
+//   forged             player, id, grade                              Schmiede (Güte 1 solide … 4 legendär; 0: misslungen)
+//   rune_set           player, rune, id     enchanted  player, id, magic, level     curse_lifted  player, id     Runen, Verzauberungen, Flüche
+//   outfit_changed     player, cursed, runes                          Handwerk (führt oder trägt jetzt Verfluchtes; Runen an allen Teilen und der Waffe)
+//   tailored           player, id, color, banner    glass_blown  player, pattern, count      Schneider, Glasbläser
+//   trapped            player, prey                                   Fallensteller (Beute genommen oder freigelassen)
+//   saga_heard         player, site, count     saga_true  player, site      Lagerfeuer (eine Sage gehört, ihren Ort gefunden)
+//   potion_drunk       player, effect                                 Tränke der Mod
+//   fish_caught        player, id, rarity, length, first, perfect, chest, at, dimension      Angeln (Seltenheit 0 gewöhnlich … 4 legendär)
+//   fish_junk          player     contest_placed  player, place, id, length      Angeln (nur Kram am Haken; Platz im Wettbewerb)
 //   tamed              player, entity, id                             core (unten)
 //   coins              player, amount, reason                         Münzen (amount kann negativ sein)
 //   town_founded       player, town          town_building  town, player, id, level          Siedlung
@@ -72,6 +83,10 @@
 //   locate             id, from, dimension          { x, y, z, dimension } des nächsten Bauwerks oder nichts    Bauwerke
 //   town               player                       { tier 1–5, residents, beds, buildings, crowned, center … }  Siedlung
 //   crown              player                       [Nyxar, Stadt, Ansehen, Thronsaal, Krone] – was zur Krönung schon da ist  Siedlung
+//   enchant_power      player                       wie stark Verzauberungen gerade bei ihm wirken (1 ganz, 0.5 halb, 0 gar nicht)  Dungeons
+//   recipe_card, tome, curse_item, forge_item, dish, drink, fish       fertige Gegenstände für Händler und Beute; fish_bag, upgrade_fish_bag, take_fish: der
+//                      Beutel des Anglers für den Fischer (alles mit Beispielen: craft/offers.js)              Handwerk
+//   village_name       dimension, at                Name des Dorfs an dieser Stelle (Text)                      Siedlung
 //   meter              player, id                   eine Zahl für die Fortschritte („building/house“, „fish_species“, „hearts“, „branch/miner“, „spell/fire“ …
 //                                                   alle Kennungen: progress/meters.js)                         wer sie führt
 //   enchantments       item                         eigene Verzauberungen auf einem Gegenstand, ["lifesteal", …]  Handwerk

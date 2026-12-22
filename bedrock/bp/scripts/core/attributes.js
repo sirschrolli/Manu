@@ -82,13 +82,17 @@ afterDamage("Standfest", ({ target, attacker, cause }) => {
   const share = clamp(stat(target, "knockback") + (blast ? stat(target, "blast") : 0), 0, 1);
   if (share <= 0 || !attacker && !blast) return;
   const away = attacker && norm({ ...sub(target.location, attacker.location), y: 0 });
-  // Das Spiel stößt erst im übernächsten Tick; dann nehmen wir zurück, was zu viel ist
-  later(2, () => {
+  // Gemessen: Einen Tick nach dem Treffer fliegt er schon 0,4 Blöcke weit, davon bleibt nach der Reibung am Boden gut die Hälfte (in der Luft neun
+  // Zehntel). Den Rest kürzen wir so, dass er landet, wo er in Java landet – kommt der Stoß erst später an, dann eben einen Tick später.
+  const kept = target.isOnGround ? 0.546 : 0.91;
+  const hold = again => {
     if (!alive(target)) return;
-    const v = target.getVelocity(), dir = away ?? norm({ x: v.x, y: 0, z: v.z });
-    const along = Math.max(0, v.x * dir.x + v.z * dir.z) * share;
-    target.applyImpulse({ x: -dir.x * along, y: v.y > 0 ? -v.y * share : 0, z: -dir.z * along });
-  }, "Standfest");
+    const v = target.getVelocity(), dir = away ?? norm({ x: v.x, y: 0, z: v.z }), along = v.x * dir.x + v.z * dir.z;
+    if (along < 0.05) return void (again && later(1, () => hold(false), "Standfest"));
+    const back = along * kept * Math.min(1.1, 1.3 * share);
+    target.applyImpulse({ x: -dir.x * back, y: v.y > 0 ? -v.y * 0.78 * share : 0, z: -dir.z * back });
+  };
+  later(1, () => hold(true), "Standfest");
 });
 afterDamage("Stoß", ({ target, attacker, melee, scripted }) => {
   if (scripted || !melee || !isPlayer(attacker)) return;

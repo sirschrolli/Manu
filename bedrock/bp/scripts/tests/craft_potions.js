@@ -4,6 +4,7 @@ import { level, left } from "../core/effects.js";
 import { probe } from "./lib/probe.js";
 import { inscribe } from "../craft/runes.js";
 import { enchant } from "../craft/enchant.js";
+import { refit } from "../craft/gear.js";
 
 probe("traenke", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player();
@@ -34,7 +35,8 @@ probe("traenke", async ({ ok, equal, player, dimension, at, wait }) => {
     me.clearVelocity?.();
     me.teleport({ x: 0.5, y: 120, z: 0.5 });
     me.getComponent("minecraft:equippable").setEquipment("Chest", gear);
-    const foe = dimension.spawnEntity("minecraft:ravager", { x: 0.5, y: 120, z: 3.2 });
+    refit(me);                                                         // was ein Script anlegt, meldet das Spiel nicht
+    const foe = dimension.spawnEntity("minecraft:cow", { x: 0.5, y: 120, z: 3.2 });
     me.addEffect("resistance", 200, { amplifier: 3 });
     await wait(15);
     const from = { ...me.location };
@@ -47,5 +49,5 @@ probe("traenke", async ({ ok, equal, player, dimension, at, wait }) => {
   };
   const free = await thrown(undefined), held = await thrown(enchant(inscribe(new ItemStack("minecraft:iron_chestplate"), "uruz"), "steadfast", 3));
   console.warn(`[KAW] RÜCKSTOSS ohne ${free.toFixed(2)}, mit 55 % ${held.toFixed(2)}`);
-  ok(free > 0.1 ? held < free * 0.85 : true, `Standfest: ${free} -> ${held}`);
+  ok(free > 1.9 && Math.abs(held - 0.8) < 0.2, `Standfest: ${free} -> ${held} (in Java 2,1 -> 0,8)`);
 }, { seconds: 60 });

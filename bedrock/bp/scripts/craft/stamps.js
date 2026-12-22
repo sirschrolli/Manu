@@ -32,8 +32,10 @@ export function redeem(stack) {
   return stack;
 }
 
-world.afterEvents.playerInventoryItemChange.subscribe(({ player, itemStack, slot }) => {
-  if (!itemStack || !player.isValid) return;
+const CARD = "kingdomsatwar:recipe_card";
+world.afterEvents.playerInventoryItemChange.subscribe(({ player, itemStack, beforeItemStack, slot }) => {
+  // Stempel und Verzaubertes gibt es nur an Einzelstücken und Rezeptkarten; wechselt nur die Abnutzung, war das Stück schon dran
+  if (!itemStack || (itemStack.typeId !== CARD && (!single(itemStack) || beforeItemStack?.typeId === itemStack.typeId)) || !player.isValid) return;
   try {
     const place = player.getComponent("minecraft:inventory").container.getSlot(slot);
     if (!place.hasItem() || place.typeId !== itemStack.typeId) return;

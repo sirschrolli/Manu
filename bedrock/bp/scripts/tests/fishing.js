@@ -83,6 +83,8 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(countOf(me, s => speciesOf(s)?.id === "carp"), 1, "Karpfen im Inventar");
 
   // Lava und Leere
+  dimension.runCommand("fill 4 118 -4 12 119 4 air");                  // erst leeren: Lava neben Wasser wird zu Obsidian
+  await wait(5);
   dimension.runCommand("fill 4 118 -4 12 119 4 lava");
   await act("stopUse");
   bag.setItem(0, new ItemStack("kingdomsatwar:glut_fishing_rod"));
@@ -94,7 +96,7 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
     useRod(me);
     for (let i = 0; i < 40 && castOf(me)?.state === "fly"; i++) await wait(2);
   }
-  equal(castOf(me)?.medium, "L", "treibt auf Lava");
+  equal(castOf(me)?.medium, "L", `treibt auf Lava (${castOf(me)?.state}, dort ${dimension.getBlock({ x: 7, y: 119, z: 0 })?.typeId})`);
   await wait(20);
   ok(castOf(me)?.hook.isValid, "verbrennt nicht");
   useRod(me);

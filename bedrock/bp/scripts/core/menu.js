@@ -10,9 +10,11 @@ const prepared = new Map();
 export const answers = (player, list) => void prepared.set(player.id, [...list]);
 export const clearAnswers = () => prepared.clear();
 
-/** Wer gerade eines unserer Fenster offen hat (der Erzähler wartet solange). */
-const open = new Set();
-export const windowOpen = player => open.has(player.id);
+/** Wer gerade eines unserer Fenster offen hat oder in ein Minispiel vertieft ist (der Erzähler wartet solange). */
+const open = new Set(), engaged = new Set();
+export const windowOpen = player => open.has(player.id) || engaged.has(player.id);
+/** Ein Minispiel beginnt oder endet: Es braucht die Zeile über der Schnellleiste und die ganze Aufmerksamkeit. */
+export const engage = (player, on) => void (on ? engaged.add(player.id) : engaged.delete(player.id));
 
 async function show(form, player) {
   open.add(player.id);

@@ -58,7 +58,7 @@ function blow(player, block, pattern, ground, figure) {
     consume(player, takes);
   }
   give(player, windowStack(pattern, ground, figure, count));
-  sound(block.dimension, "use.glass", block.center(), { volume: 0.8, pitch: 1.4 });
+  sound(block.dimension, "block.glass.place", block.center(), { volume: 0.8, pitch: 1.4 });
   actionbar(player, "§a", t("kaw.glass.done", count, windowName(pattern)));
   emit("glass_blown", { player, pattern, count });
   return undefined;

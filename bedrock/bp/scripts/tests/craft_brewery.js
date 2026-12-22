@@ -23,6 +23,7 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player();
   const bag = me.getComponent("minecraft:inventory").container;
   const put = (slot, id, n = 1) => bag.setItem(slot, typeof id === "string" ? new ItemStack(id, n) : id);
+  const FREE = 7;                                                      // eine leere Hand: Auf dem letzten Platz liegt die Chronik
   const tap = async (block, slot) => {
     me.selectedSlotIndex = slot;
     await act("lookAt", block.center());
@@ -52,12 +53,13 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   await tap(brew, 0);
   equal([memory(brew).get("kettle").ing, bag.getItem(0)?.amount], [{ "kingdomsatwar:barley": 1 }, 4], "eine Zutat aus der Hand");
   answers(me, ["pour_out"]);
-  await tap(brew, 8);
+  await tap(brew, FREE);
   equal(brew.permutation.getState("kaw:level"), 0, "ausgekippt");
   put(2, "minecraft:water_bucket");
   await tap(brew, 2);
+  put(8, "minecraft:stick");
   answers(me, ["brew_must_ale"]);
-  await tap(brew, 8);
+  await tap(brew, 8);                                                  // auch mit etwas in der Hand, das nicht hineingehört
   equal([memory(brew).get("kettle").ing, brew.permutation.getState("kaw:liquid")], [ale, "ale"], "alles auf einmal aus dem Rezeptfenster");
   await wait(45);
   const cooked = memory(brew).get("kettle").cook;
@@ -126,9 +128,9 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   const cheese = place(-2, 0, "kingdomsatwar:cheese_wheel");
   const hunger = me.getComponent("minecraft:player.hunger");
   hunger.setCurrentValue(5);
-  await tap(cheese, 8);
+  await tap(cheese, FREE);
   equal([hunger.currentValue, cheese.permutation.getState("kaw:servings_eaten")], [8, 1], "ein Stück Käse");
-  for (let i = 0; i < 3; i++) await tap(cheese, 8);
+  for (let i = 0; i < 3; i++) await tap(cheese, FREE);
   equal(cheese.typeId, "minecraft:air", "aufgegessen");
 
   // Rausch

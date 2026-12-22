@@ -1,11 +1,13 @@
 // Was Schmiedegüte, Runen, eigene Verzauberungen und Flüche an einem Stück bewirken. Waffen rechnen beim Treffer, Rüstungen und alles, was der
-// Spieler an sich trägt, laufen über die Werte (core/stats.js): Zweimal in der Sekunde wird nachgesehen, ob sich etwas geändert hat.
+// Spieler an sich trägt, laufen über die Werte (core/stats.js): Nachgesehen wird, sobald das Spiel eine Änderung im Inventar oder in der Hand meldet.
 import { system, world } from "@minecraft/server";
 import { GRADES } from "../data/recipes_forge.js";
-import { answer, emit } from "../core/bus.js";
+import { armorLets, armorPoints } from "../core/armor.js";
+import { answer, ask, emit } from "../core/bus.js";
 import { alive, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { apply } from "../core/effects.js";
+import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { setStats } from "../core/stats.js";
 import { every, guard, later } from "../core/time.js";
@@ -22,31 +24,32 @@ export const boss = entity => ["minecraft:ender_dragon", "minecraft:wither", "mi
 const arthropod = entity => family(entity, "arthropod");
 const aquatic = entity => family(entity, "aquatic", "fish", "squid", "guardian");
 
+/** Wie stark Verzauberungen bei diesem Spieler gerade wirken: 1 ganz, 0 gar nicht („Tote Magie“ in einem Dungeon). */
+const powerFor = player => ask("enchant_power", { player }, 1);
+/** Die Verzauberungen der Mod an einem Stück, so weit sie gerade wirken. */
+const active = (stack, power) => {
+  const all = magicOf(stack);
+  return power >= 1 ? all : Object.fromEntries(Object.entries(all).map(([id, level]) => [id, Math.floor(level * power)]).filter(([, level]) => level));
+};
+
 // ------------------------------------------------------------------------------------------- Waffen
 /** Fester Zuschlag eines Stücks auf jeden Hieb gegen `target` (Schmiedegüte, Runen, Fluch, Verzauberungen). */
-export function strikeBonus(weapon, target) {
+export function strikeBonus(weapon, target, power = 1) {
   const kind = kindOf(weapon);
   if (!kind || WORN[kind]) return 0;
   let bonus = GRADES[forgeOf(weapon)].damage;
-  const melee = isWeapon(weapon), rune = melee ? runeOf(weapon) : undefined, magic = magicOf(weapon), book = vanillaAll(weapon);
+  const melee = isWeapon(weapon), rune = melee ? runeOf(weapon) : undefined, magic = active(weapon, power), book = vanillaAll(weapon);
   if (rune === "thurisaz") bonus += 1.5;
   if (rune === "kenaz" && undead(target)) bonus += 2;
   if (melee && curseOf(weapon)) bonus += 3;                          // auch geläutert behält es seine Kraft
   if (magic.dragonslayer && dragon(target)) bonus += 3 * magic.dragonslayer;
   if (magic.guardian_bane && boss(target)) bonus += 2.5 * magic.guardian_bane;
   // Bann, Nemesis und Harpune sind in der Mod stärker als gewohnt (Schärfe ist es in Bedrock schon); starke Waffen heben sie mit
-  let extra = 0;
-  if (book.smite && undead(target)) extra += 0.5 * book.smite;
-  if (book.bane_of_arthropods && arthropod(target)) extra += 0.5 * book.bane_of_arthropods;
-  if (book.impaling && aquatic(target)) extra += 0.5 * book.impaling;
-  return bonus + extra * Math.max(1, powerOf(weapon) / 7);
+  const slayer = (book.smite && undead(target) ? book.smite : 0) + (book.bane_of_arthropods && arthropod(target) ? book.bane_of_arthropods : 0) + (book.impaling && aquatic(target) ? book.impaling : 0);
+  // was das Spiel selbst schon gerechnet hat, geht unter schwacher Magie wieder ab (Schärfe 1,25 je Stufe, die anderen 2,5)
+  const lost = power < 1 ? (1 - power) * (1.25 * (book.sharpness ?? 0) + 2.5 * slayer) : 0;
+  return bonus - lost + 0.5 * power * slayer * Math.max(1, powerOf(weapon) / 7);
 }
-
-/** Rüstungspunkte, die ein Wesen angelegt hat. */
-const armorOf = entity => {
-  const worn = entity.getComponent("minecraft:equippable");
-  return worn ? Object.values(WORN).reduce((sum, slot) => sum + powerOf(worn.getEquipment(slot)), 0) : 0;
-};
 
 onDamage("Waffen des Handwerks", 15, hit => {
   if (!isPlayer(hit.attacker) || !hit.weapon) return;
@@ -56,12 +59,10 @@ onDamage("Waffen des Handwerks", 15, hit => {
     return;
   }
   if (!hit.melee || hit.scripted) return;                               // eine Fähigkeit ist kein Hieb mit der Klinge
-  hit.amount += strikeBonus(hit.weapon, hit.target);
-  const magic = magicOf(hit.weapon);
-  if (magic.armor_breaker) {
-    const armor = Math.min(20, armorOf(hit.target)) * 0.04;
-    if (armor > 0) hit.amount *= (1 - armor * (1 - 0.12 * magic.armor_breaker)) / (1 - armor);
-  }
+  const power = powerFor(hit.attacker), bonus = strikeBonus(hit.weapon, hit.target, power), magic = active(hit.weapon, power);
+  const points = bonus || magic.armor_breaker ? armorPoints(hit.target) : 0;
+  hit.amount = Math.max(0, hit.amount + bonus * armorLets(points));       // auch der Zuschlag geht durch die Rüstung
+  if (magic.armor_breaker && points) hit.amount *= armorLets(points * (1 - 0.12 * magic.armor_breaker)) / armorLets(points);
   if (magic.thunderstrike && Math.random() < 0.08 + 0.07 * magic.thunderstrike) {
     hit.amount += 1 + 1.5 * magic.thunderstrike;
     const { target } = hit;
@@ -82,7 +83,7 @@ afterDamage("Waffen des Handwerks", hit => {
   if (!hit.melee || hit.scripted || !isPlayer(attacker) || hit.amount <= 0) return;
   wear(attacker, "Mainhand");
   if (!weapon || !isWeapon(weapon)) return;
-  const rune = runeOf(weapon), magic = magicOf(weapon), curse = curseOf(weapon);
+  const rune = runeOf(weapon), magic = active(weapon, powerFor(attacker)), curse = curseOf(weapon);
   if (alive(target)) {
     if (rune === "kenaz") target.setOnFire(3, true);
     else if (rune === "isa") apply(target, "slowness", 40, 1);
@@ -151,22 +152,20 @@ afterDamage("Haltbarkeit der Rüstung", hit => {
 });
 
 // ------------------------------------------------------------------------------------------- was man am Körper trägt
-/** Spieler -> { sign, pieces, main, totals } */
+/** Spieler -> { pieces, main, totals, cursed, runes } */
 const looks = new Map();
 export const outfit = player => looks.get(player.id);
 /** Stufe einer Verzauberung der Mod an dem, was er trägt (Summe aller Teile) – auch für andere Themen: `stat(player, "ench_trap_sense")`. */
 export const wornMagic = (player, id) => looks.get(player.id)?.totals[id] ?? 0;
 
-const sign = stack => (stack ? `${stack.typeId}/${forgeOf(stack)}/${runeOf(stack) ?? ""}/${stack.getDynamicProperty("kaw:curse") ?? ""}${stack.getDynamicProperty("kaw:lifted") ? "+" : ""}/${stack.getDynamicProperty("kaw:ench") ?? ""}` : "-");
-
-/** Der Schutzzauber wirkt in der Mod 1,15-mal so stark: `points` sind seine Schutzpunkte (höchstens 20, je 4 %). */
-export const spellShare = points => {
+/** Der Schutzzauber wirkt in der Mod 1,15-mal so stark: `points` sind seine Schutzpunkte (höchstens 20, je 4 %); unter schwacher Magie weniger. */
+export const spellShare = (points, power = 1) => {
   const p = Math.min(20, points);
-  return p ? (Math.min(20, p * 1.15) - p) * 0.04 / (1 - 0.04 * p) : 0;
+  return p ? (Math.min(20, points * 1.15 * power) - p) * 0.04 / (1 - 0.04 * p) : 0;
 };
 
 /** Alles, was Rüstung und Stück in der Hand an Werten geben (ohne die Waffe selbst); was sie bedeuten, steht in core/stats.js und core/attributes.js. */
-export function outfitStats(pieces, main) {
+export function outfitStats(pieces, main, power = 1) {
   const values = {}, totals = {};
   const add = (name, amount) => amount && (values[name] = Math.round(((values[name] ?? 0) + amount) * 1e4) / 1e4);
   const spell = { protection: 0, fire_protection: 0, blast_protection: 0, projectile_protection: 0, feather_falling: 0 };
@@ -188,12 +187,12 @@ export function outfitStats(pieces, main) {
       add("oxygen", 1);
       add("swim", 0.15);
     }
-    for (const [id, level] of Object.entries(magicOf(stack))) totals[id] = (totals[id] ?? 0) + level;
+    for (const [id, level] of Object.entries(active(stack, power))) totals[id] = (totals[id] ?? 0) + level;
     for (const [id, level] of Object.entries(vanillaAll(stack))) if (id in spell) spell[id] += level;
   }
-  add("protection", spellShare(spell.protection));
+  add("protection", spellShare(spell.protection, power));
   for (const [id, name, weight] of [["fire_protection", "protection_fire", 2], ["blast_protection", "protection_explosion", 2], ["projectile_protection", "protection_projectile", 2], ["feather_falling", "protection_fall", 3]]) {
-    if (spell[id]) add(name, spellShare(spell[id] * weight + spell.protection) - spellShare(spell.protection));
+    if (spell[id]) add(name, spellShare(spell[id] * weight + spell.protection, power) - spellShare(spell.protection, power));
   }
   add("health", 2 * (totals.vitality ?? 0));
   add("speed", 0.06 * (totals.windstride ?? 0) - 0.05 * (totals.weight_curse ?? 0));
@@ -204,7 +203,7 @@ export function outfitStats(pieces, main) {
   for (const [id, level] of Object.entries(totals)) add(`ench_${id}`, level);
   if (main && isTool(main)) {
     add("efficiency", GRADES[forgeOf(main)].mining);
-    add("mining", 0.06 * (vanillaAll(main).efficiency ?? 0));            // Effizienz gräbt in der Mod je Stufe sechs Hundertstel schneller
+    add("mining", 0.06 * power * (vanillaAll(main).efficiency ?? 0));            // Effizienz gräbt in der Mod je Stufe sechs Hundertstel schneller
   }
   return { values, totals };
 }
@@ -213,26 +212,31 @@ function look(player) {
   const worn_ = player.getComponent("minecraft:equippable");
   if (!worn_) return;
   const pieces = Object.values(WORN).map(slot => worn_.getEquipment(slot)), main = worn_.getEquipment("Mainhand");
-  const before = looks.get(player.id);
-  // Verzauberungen von Minecraft ändern sich nur mit dem Stück – alle zehn Sekunden sehen wir trotzdem ganz nach
-  const now = `${[...pieces, main].map(sign).join("|")}|${Math.floor(system.currentTick / 200)}`;
-  if (before?.sign === now) return;
-  const { values, totals } = outfitStats(pieces, main);
+  const before = looks.get(player.id), { values, totals } = outfitStats(pieces, main, powerFor(player));
   const cursed = isWeapon(main) && isCursed(main) || pieces.some(isCursed), runes = isWeapon(main) && !!runeOf(main) && pieces.every(stack => isArmor(stack) && runeOf(stack));
-  looks.set(player.id, { sign: now, pieces, main, totals, cursed, runes });
+  looks.set(player.id, { pieces, main, totals, cursed, runes });
   setStats(player, "handwerk", values);
   if (cursed && !before?.cursed || runes && !before?.runes) emit("outfit_changed", { player, cursed, runes });
 }
-every(10, () => world.getAllPlayers().forEach(guard("Ausrüstung", look)), "Ausrüstung");
+/** Bei wem sich etwas geändert haben kann. Was ein Script oder Befehl anlegt, meldet das Spiel nicht: Darum ist jeder alle fünf Sekunden an der Reihe. */
+const changed = new Set();
+world.afterEvents.playerInventoryItemChange.subscribe(({ player, itemStack, beforeItemStack }) => {
+  if (itemStack?.typeId !== beforeItemStack?.typeId) changed.add(player.id);          // nur abgenutzt oder einer weniger: dasselbe Stück
+});
+for (const name of ["playerHotbarSelectedSlotChange", "playerSpawn"]) world.afterEvents[name].subscribe(({ player }) => changed.add(player.id));
+const check = guard("Ausrüstung", look);
+let beat = 0;
+every(10, () => {
+  beat++;
+  for (const [i, player] of everyone().entries()) if (changed.delete(player.id) || (beat + i) % 10 === 0) check(player);
+}, "Ausrüstung");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   looks.delete(playerId);
+  changed.delete(playerId);
   for (const slot of [...Object.values(WORN), "Mainhand"]) worn.delete(`${playerId}|${slot}`);
 });
 /** Sofort neu rechnen (nach einer Änderung an einem Stück). */
-export const refit = player => {
-  looks.delete(player.id);
-  look(player);
-};
+export const refit = check;
 
 // Drachenschuppe schützt vor allem, was von Drachen kommt (je Stufe zweieinhalb Schutzpunkte)
 onDamage("Drachenschuppe", 125, hit => {

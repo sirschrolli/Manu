@@ -166,6 +166,7 @@ function swap(player, filled) {
   give(player, filled);
 }
 
+const VESSELS = new Set(["minecraft:bucket", "minecraft:water_bucket", "minecraft:glass_bottle"]);
 function useKettle({ player, block, item }) {
   const kettle = kettleOf(block), level = water(block), id = item?.typeId;
   const clink = (name, pitch = 1) => sound(block.dimension, name, block.center(), { pitch });
@@ -193,11 +194,11 @@ function useKettle({ player, block, item }) {
     if (!level || kettle.stars >= 0) return actionbar(player, "§7", t(`block.kingdomsatwar.brew_kettle.${level ? "bottling" : "no_water"}`));
     addIngredient(player, block, kettle, id, 1);
     actionbar(player, kettleStatus(block, kettle));
-  } else if (!id || !level) soon(() => openKettle(player, block), "Braukessel");
-  else actionbar(player, kettleStatus(block, kettle));
+  } else if (VESSELS.has(id)) actionbar(player, kettleStatus(block, kettle));
+  else soon(() => openKettle(player, block), "Braukessel");
 }
 
-/** Mit leerer Hand: was darin ist, alle Rezepte (fehlende Zutaten rot), auskippen. */
+/** Mit leerer Hand oder irgendetwas, das nicht hineingehört: was darin ist, alle Rezepte (fehlende Zutaten rot), auskippen. */
 function openKettle(player, block) {
   const kettle = kettleOf(block), level = water(block);
   const have = id => countOf(player, stack => stack.typeId === id);

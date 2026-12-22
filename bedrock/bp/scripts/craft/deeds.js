@@ -2,11 +2,19 @@
 // erste Gericht vergibt progress/feats.js selbst; die Zahlen aus dem Fischbuch beantwortet fishing/log.js, die der Rezepte kitchen.js.
 import { world } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
+import { culprit } from "../core/combat.js";
+import { guard } from "../core/time.js";
 import { won } from "../fishing/log.js";
+import { isBane } from "../items/shots.js";
 
 const feat = (player, id, more) => void (player?.isValid && emit("feat", { player, id, ...more }));
 /** Die Jahreszeit als Zahl: Frühling 0 … Winter 3, je acht Tage. */
 const season = () => Math.floor(world.getDay() / 8) % 4;
+
+// Was an der Werkbank entsteht, meldet das Spiel; wir sagen es weiter
+world.afterEvents.playerCraftRecipe.subscribe(({ player, itemStack }) => {
+  if (itemStack && player.isValid) emit("crafted", { player, id: itemStack.typeId, count: itemStack.amount });
+});
 
 on("cooked", ({ player, id, quality, world: realm }) => {
   if (realm !== "legend") feat(player, "kingdoms/world_kitchen", { step: realm });
@@ -34,6 +42,13 @@ on("outfit_changed", ({ player, cursed, runes }) => {
   if (runes) feat(player, "kingdoms/rune_warrior", { amount: 0 });
 });
 on("curse_lifted", ({ player }) => feat(player, "adventure/curse_lifted"));
+
+// Mit dem Silberpfeil erlegt, was Silber fürchtet
+world.afterEvents.entityDie.subscribe(guard("Silberjagd", ({ deadEntity, damageSource }) => {
+  if (damageSource.damagingProjectile?.typeId !== "kingdomsatwar:silver_arrow_shot" || !deadEntity.isValid || !isBane(deadEntity)) return;
+  const hunter = culprit(damageSource);
+  if (hunter?.typeId === "minecraft:player") feat(hunter, "kingdoms/silver_hunt");
+}));
 
 on("trapped", ({ player, prey }) => {
   feat(player, "adventure/trapper");
