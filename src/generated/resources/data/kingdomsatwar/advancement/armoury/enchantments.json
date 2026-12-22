@@ -1,0 +1,147 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "enchanted_angler": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_armor_breaker": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_dragonscale": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_dragonslayer": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_frostbite": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_grave_rest": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_guardian_bane": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_lifesteal": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_mirror_strike": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_owl_eye": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_steadfast": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_thunderstrike": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_trap_sense": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_venom": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_vitality": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_volley": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanted_windstride": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanting_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanting_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "enchanting_25": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.enchantments.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.enchantments.title"
+    }
+  },
+  "requirements": [
+    [
+      "enchanted_thunderstrike"
+    ],
+    [
+      "enchanted_venom"
+    ],
+    [
+      "enchanted_vitality"
+    ],
+    [
+      "enchanted_steadfast"
+    ],
+    [
+      "enchanted_leaping"
+    ],
+    [
+      "enchanted_owl_eye"
+    ],
+    [
+      "enchanted_angler"
+    ],
+    [
+      "enchanted_armor_breaker"
+    ],
+    [
+      "enchanted_volley"
+    ],
+    [
+      "enchanted_lifesteal"
+    ],
+    [
+      "enchanted_windstride"
+    ],
+    [
+      "enchanted_frostbite"
+    ],
+    [
+      "enchanted_dragonslayer"
+    ],
+    [
+      "enchanted_dragonscale"
+    ],
+    [
+      "enchanted_trap_sense"
+    ],
+    [
+      "enchanted_guardian_bane"
+    ],
+    [
+      "enchanted_mirror_strike"
+    ],
+    [
+      "enchanted_grave_rest"
+    ],
+    [
+      "enchanting_1"
+    ],
+    [
+      "enchanting_25"
+    ],
+    [
+      "enchanting_100"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

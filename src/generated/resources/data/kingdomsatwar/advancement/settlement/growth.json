@@ -1,0 +1,111 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "beds_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "beds_40": {
+      "trigger": "minecraft:impossible"
+    },
+    "buildings_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "buildings_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "buildings_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "crowned": {
+      "trigger": "minecraft:impossible"
+    },
+    "residents_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "residents_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "residents_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "residents_40": {
+      "trigger": "minecraft:impossible"
+    },
+    "tier_camp": {
+      "trigger": "minecraft:impossible"
+    },
+    "tier_city": {
+      "trigger": "minecraft:impossible"
+    },
+    "tier_hamlet": {
+      "trigger": "minecraft:impossible"
+    },
+    "tier_market_town": {
+      "trigger": "minecraft:impossible"
+    },
+    "tier_village": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.growth.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:oak_sapling"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.growth.title"
+    }
+  },
+  "requirements": [
+    [
+      "tier_camp"
+    ],
+    [
+      "tier_hamlet"
+    ],
+    [
+      "tier_village"
+    ],
+    [
+      "tier_market_town"
+    ],
+    [
+      "tier_city"
+    ],
+    [
+      "residents_1"
+    ],
+    [
+      "residents_10"
+    ],
+    [
+      "residents_25"
+    ],
+    [
+      "residents_40"
+    ],
+    [
+      "beds_10"
+    ],
+    [
+      "beds_40"
+    ],
+    [
+      "buildings_3"
+    ],
+    [
+      "buildings_10"
+    ],
+    [
+      "buildings_25"
+    ],
+    [
+      "crowned"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

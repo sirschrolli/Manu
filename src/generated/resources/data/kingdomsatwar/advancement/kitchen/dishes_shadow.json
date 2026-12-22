@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "dish_duskgrain_flatbread": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_moon_squash_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_shadow_fish_carpaccio": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_shadow_fish_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_shadow_plum_cake": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_shadow_plum_dumplings": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_shadow_tea": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_soul_berry_pancakes": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_stuffed_moon_squash": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_tuber_gratin": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_umbrer_stew": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_shadow.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:shadow_plum_cake"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_shadow.title"
+    }
+  },
+  "requirements": [
+    [
+      "dish_shadow_fish_stew"
+    ],
+    [
+      "dish_soul_berry_pancakes"
+    ],
+    [
+      "dish_tuber_gratin"
+    ],
+    [
+      "dish_shadow_fish_carpaccio"
+    ],
+    [
+      "dish_moon_squash_soup"
+    ],
+    [
+      "dish_stuffed_moon_squash"
+    ],
+    [
+      "dish_umbrer_stew"
+    ],
+    [
+      "dish_duskgrain_flatbread"
+    ],
+    [
+      "dish_shadow_plum_dumplings"
+    ],
+    [
+      "dish_shadow_plum_cake"
+    ],
+    [
+      "dish_shadow_tea"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

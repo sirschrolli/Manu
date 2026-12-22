@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "dish_ash_leek_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_blaze_caramels": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_ember_bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_ember_fish_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fig_punch": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fire_fig_tart": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fire_fish_tartare": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_grilled_lava_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_hoglin_roast_figs": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_inferno_skewer": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_nether_fungus_pan": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_nether_wart_risotto": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_nether.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:ember_chili"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_nether.title"
+    }
+  },
+  "requirements": [
+    [
+      "dish_ember_fish_stew"
+    ],
+    [
+      "dish_grilled_lava_fish"
+    ],
+    [
+      "dish_nether_fungus_pan"
+    ],
+    [
+      "dish_ember_bread"
+    ],
+    [
+      "dish_fire_fish_tartare"
+    ],
+    [
+      "dish_hoglin_roast_figs"
+    ],
+    [
+      "dish_ash_leek_soup"
+    ],
+    [
+      "dish_inferno_skewer"
+    ],
+    [
+      "dish_nether_wart_risotto"
+    ],
+    [
+      "dish_fire_fig_tart"
+    ],
+    [
+      "dish_fig_punch"
+    ],
+    [
+      "dish_blaze_caramels"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "dish_chorus_gratin": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_chorus_lemonade": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_ender_shroom_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_float_berry_compote": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_glazed_pearl_onions": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_pearl_onion_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_star_anise_chicken": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_star_anise_cookies": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_star_punch": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_star_sushi": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_starfruit_salad": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_void_fish_curry": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_void_fish_pan": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_end.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:chorus_gratin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_end.title"
+    }
+  },
+  "requirements": [
+    [
+      "dish_star_sushi"
+    ],
+    [
+      "dish_chorus_gratin"
+    ],
+    [
+      "dish_float_berry_compote"
+    ],
+    [
+      "dish_starfruit_salad"
+    ],
+    [
+      "dish_void_fish_pan"
+    ],
+    [
+      "dish_ender_shroom_soup"
+    ],
+    [
+      "dish_pearl_onion_stew"
+    ],
+    [
+      "dish_glazed_pearl_onions"
+    ],
+    [
+      "dish_star_anise_chicken"
+    ],
+    [
+      "dish_void_fish_curry"
+    ],
+    [
+      "dish_star_anise_cookies"
+    ],
+    [
+      "dish_chorus_lemonade"
+    ],
+    [
+      "dish_star_punch"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

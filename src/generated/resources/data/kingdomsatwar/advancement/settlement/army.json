@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "rank_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "rank_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "rank_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "rank_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "size_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "size_12": {
+      "trigger": "minecraft:impossible"
+    },
+    "size_24": {
+      "trigger": "minecraft:impossible"
+    },
+    "size_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_archer": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_captain": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_crossbowman": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_engineer": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_field_surgeon": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_knight": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_lancer": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_man_at_arms": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_shieldbearer": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_spearman": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier_swordsman": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.army.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.army.title"
+    }
+  },
+  "requirements": [
+    [
+      "soldier_swordsman"
+    ],
+    [
+      "soldier_archer"
+    ],
+    [
+      "soldier_spearman"
+    ],
+    [
+      "soldier_crossbowman"
+    ],
+    [
+      "soldier_shieldbearer"
+    ],
+    [
+      "soldier_knight"
+    ],
+    [
+      "soldier_man_at_arms"
+    ],
+    [
+      "soldier_lancer"
+    ],
+    [
+      "soldier_captain"
+    ],
+    [
+      "soldier_engineer"
+    ],
+    [
+      "soldier_field_surgeon"
+    ],
+    [
+      "rank_1"
+    ],
+    [
+      "rank_2"
+    ],
+    [
+      "rank_3"
+    ],
+    [
+      "rank_4"
+    ],
+    [
+      "size_1"
+    ],
+    [
+      "size_5"
+    ],
+    [
+      "size_12"
+    ],
+    [
+      "size_24"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

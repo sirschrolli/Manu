@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:angler/root",
+  "criteria": {
+    "water_blossom": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_cave": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_dark": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_dry": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_fresh": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_fresh_cold": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_fresh_warm": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_mountain": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_mushroom": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_sculk": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_swamp": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.sweet_water.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:salmon"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.sweet_water.title"
+    }
+  },
+  "requirements": [
+    [
+      "water_fresh"
+    ],
+    [
+      "water_fresh_cold"
+    ],
+    [
+      "water_fresh_warm"
+    ],
+    [
+      "water_mountain"
+    ],
+    [
+      "water_swamp"
+    ],
+    [
+      "water_dry"
+    ],
+    [
+      "water_blossom"
+    ],
+    [
+      "water_dark"
+    ],
+    [
+      "water_mushroom"
+    ],
+    [
+      "water_cave"
+    ],
+    [
+      "water_sculk"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

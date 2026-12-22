@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:milestones/collection",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.advancements_1000.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.advancements_1000.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

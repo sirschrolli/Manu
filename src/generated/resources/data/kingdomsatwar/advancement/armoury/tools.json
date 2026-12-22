@@ -1,0 +1,111 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_abyssite_hoe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_abyssite_pickaxe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_abyssite_shovel": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ember_pickaxe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mithril_hoe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mithril_pickaxe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mithril_shovel": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nightsteel_hoe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nightsteel_pickaxe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nightsteel_shovel": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ore_seeker": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_hoe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_pickaxe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_shovel": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_vein_breaker": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.tools.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:mithril_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.tools.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_steel_pickaxe"
+    ],
+    [
+      "item_steel_shovel"
+    ],
+    [
+      "item_steel_hoe"
+    ],
+    [
+      "item_mithril_pickaxe"
+    ],
+    [
+      "item_mithril_shovel"
+    ],
+    [
+      "item_mithril_hoe"
+    ],
+    [
+      "item_abyssite_pickaxe"
+    ],
+    [
+      "item_abyssite_shovel"
+    ],
+    [
+      "item_abyssite_hoe"
+    ],
+    [
+      "item_nightsteel_pickaxe"
+    ],
+    [
+      "item_nightsteel_shovel"
+    ],
+    [
+      "item_nightsteel_hoe"
+    ],
+    [
+      "item_ember_pickaxe"
+    ],
+    [
+      "item_vein_breaker"
+    ],
+    [
+      "item_ore_seeker"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

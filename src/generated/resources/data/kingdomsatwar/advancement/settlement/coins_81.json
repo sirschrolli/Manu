@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:settlement/trade",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.coins_81.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:gold_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.coins_81.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

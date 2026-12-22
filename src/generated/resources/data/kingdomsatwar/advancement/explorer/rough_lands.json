@@ -1,0 +1,123 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "land_badlands": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_desert": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_eroded_badlands": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_grove": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_ice_spikes": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_jagged_peaks": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_old_growth_pine_taiga": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_old_growth_spruce_taiga": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_snowy_plains": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_snowy_slopes": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_snowy_taiga": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_stony_peaks": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_taiga": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_windswept_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_windswept_gravelly_hills": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_windswept_hills": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_wooded_badlands": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.rough_lands.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:snow_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.rough_lands.title"
+    }
+  },
+  "requirements": [
+    [
+      "land_taiga"
+    ],
+    [
+      "land_old_growth_pine_taiga"
+    ],
+    [
+      "land_old_growth_spruce_taiga"
+    ],
+    [
+      "land_snowy_taiga"
+    ],
+    [
+      "land_snowy_plains"
+    ],
+    [
+      "land_ice_spikes"
+    ],
+    [
+      "land_grove"
+    ],
+    [
+      "land_snowy_slopes"
+    ],
+    [
+      "land_jagged_peaks"
+    ],
+    [
+      "land_stony_peaks"
+    ],
+    [
+      "land_windswept_hills"
+    ],
+    [
+      "land_windswept_gravelly_hills"
+    ],
+    [
+      "land_windswept_forest"
+    ],
+    [
+      "land_desert"
+    ],
+    [
+      "land_badlands"
+    ],
+    [
+      "land_eroded_badlands"
+    ],
+    [
+      "land_wooded_badlands"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

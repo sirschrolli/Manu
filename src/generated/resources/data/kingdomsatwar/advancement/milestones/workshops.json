@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "use_anvil": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_beacon": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_blast_furnace": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_brewing_stand": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_cartography_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_ender_chest": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_grindstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_lectern": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_loom": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_shulker_box": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_smithing_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "use_stonecutter": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.workshops.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:crafting_table"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.workshops.title"
+    }
+  },
+  "requirements": [
+    [
+      "use_loom"
+    ],
+    [
+      "use_stonecutter"
+    ],
+    [
+      "use_grindstone"
+    ],
+    [
+      "use_cartography_table"
+    ],
+    [
+      "use_anvil"
+    ],
+    [
+      "use_blast_furnace"
+    ],
+    [
+      "use_smithing_table"
+    ],
+    [
+      "use_brewing_stand"
+    ],
+    [
+      "use_beacon"
+    ],
+    [
+      "use_lectern"
+    ],
+    [
+      "use_shulker_box"
+    ],
+    [
+      "use_ender_chest"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

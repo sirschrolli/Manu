@@ -97,7 +97,7 @@ public class IntroScreen extends Screen {
         }
         LocalPlayer player = this.minecraft.player;
         this.flight = new IntroFlight(this.minecraft.level, player.position(), player.getYRot(), this.script, this.lines, this::elapsed,
-                (sound, volume, pitch) -> this.play(sound.location(), SoundSource.AMBIENT, volume, pitch));
+                (sound, volume, pitch) -> this.play(sound.location(), SoundSource.AMBIENT, volume * this.room(), pitch));
         this.flight.tick(0.0);
         this.lastYaw = player.getYRot();
         this.camera = new Marker(EntityTypes.MARKER, this.minecraft.level);
@@ -138,6 +138,17 @@ public class IntroScreen extends Screen {
         if (t > this.script.length() + 0.3) {
             this.onClose();
         }
+    }
+
+    /** Wie laut Gebrüll und Donner sein dürfen: Solange (und kurz bevor) der Erzähler spricht, treten sie zurück – jedes Wort soll zu verstehen sein. */
+    private float room() {
+        double t = this.elapsed();
+        for (IntroScript.Line line : this.lines) {
+            if (t > line.start() - 1.2 && t < line.end() && ModClientConfig.NARRATOR_VOICE.get()) {
+                return 0.4f;
+            }
+        }
+        return 1.0f;
     }
 
     private SoundInstance play(Identifier sound, SoundSource source, float volume, float pitch) {

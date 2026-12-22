@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/shadow_places",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.place.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.shadow"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:shepherd_crook"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.place.title",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.seelenpferch"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/golems",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.seen.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.handmade"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:snow_golem_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.seen.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.snow_golem"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_chorus_maw": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_crystal_crawler": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_distortling": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_enderman": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_endermite": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_night_wing": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_rift_hound": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_seraphling": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_shade_stalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_shard_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_shulker": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_thorn_wight": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_void_maw": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.strangers.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:void_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.strangers.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_enderman"
+    ],
+    [
+      "kill_endermite"
+    ],
+    [
+      "kill_shulker"
+    ],
+    [
+      "kill_chorus_maw"
+    ],
+    [
+      "kill_rift_hound"
+    ],
+    [
+      "kill_shade_stalker"
+    ],
+    [
+      "kill_crystal_crawler"
+    ],
+    [
+      "kill_night_wing"
+    ],
+    [
+      "kill_thorn_wight"
+    ],
+    [
+      "kill_void_maw"
+    ],
+    [
+      "kill_shard_warden"
+    ],
+    [
+      "kill_distortling"
+    ],
+    [
+      "kill_seraphling"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/roadside",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.place.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.borders"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:white_banner"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.place.title",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.wachturm"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

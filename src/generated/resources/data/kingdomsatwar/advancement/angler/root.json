@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "kingdomsatwar:gui/advancements/backgrounds/waves",
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.root.description"
+    },
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

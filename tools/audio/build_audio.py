@@ -250,7 +250,7 @@ def plan_timeline(narr: dict) -> dict:
 # =============================================================================================
 
 MUSIC_LUFS = -14.0      # die Musik für sich allein
-SPEECH_CAP = -28.0      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 LUFS): Sie bleibt im Hintergrund …
+SPEECH_CAP = -30.0      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 LUFS): Sie bleibt im Hintergrund …
 SPEECH_DIP = 7.0        # … und macht der Stimme dabei auch noch Platz: so viel dB weniger, wo gesprochen wird (300 bis 4000 Hz)
 FREE_CAP = -9.5         # in den langen Sprechpausen und zum Schluss
 SHORT_PAUSE = 2.0       # in kürzeren Pausen (Sekunden) blüht sie nur ein wenig auf, sonst schwankte sie ständig

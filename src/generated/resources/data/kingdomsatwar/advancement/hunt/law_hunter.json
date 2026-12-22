@@ -1,0 +1,165 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "hunter1_bandit": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_cave_troll": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_pillager": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_pirate": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_realm_footman": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_vampire": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_vindicator": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_werewolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_bandit": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_cave_troll": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_pillager": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_pirate": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_realm_footman": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_vampire": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_vindicator": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_werewolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_bandit": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_cave_troll": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_pillager": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_pirate": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_realm_footman": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_vampire": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_vindicator": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_werewolf": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.law_hunter.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:wanted_poster"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.law_hunter.title"
+    }
+  },
+  "requirements": [
+    [
+      "hunter1_bandit"
+    ],
+    [
+      "hunter2_bandit"
+    ],
+    [
+      "hunter3_bandit"
+    ],
+    [
+      "hunter1_pirate"
+    ],
+    [
+      "hunter2_pirate"
+    ],
+    [
+      "hunter3_pirate"
+    ],
+    [
+      "hunter1_pillager"
+    ],
+    [
+      "hunter2_pillager"
+    ],
+    [
+      "hunter3_pillager"
+    ],
+    [
+      "hunter1_vindicator"
+    ],
+    [
+      "hunter2_vindicator"
+    ],
+    [
+      "hunter3_vindicator"
+    ],
+    [
+      "hunter1_realm_footman"
+    ],
+    [
+      "hunter2_realm_footman"
+    ],
+    [
+      "hunter3_realm_footman"
+    ],
+    [
+      "hunter1_werewolf"
+    ],
+    [
+      "hunter2_werewolf"
+    ],
+    [
+      "hunter3_werewolf"
+    ],
+    [
+      "hunter1_vampire"
+    ],
+    [
+      "hunter2_vampire"
+    ],
+    [
+      "hunter3_vampire"
+    ],
+    [
+      "hunter1_cave_troll"
+    ],
+    [
+      "hunter2_cave_troll"
+    ],
+    [
+      "hunter3_cave_troll"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

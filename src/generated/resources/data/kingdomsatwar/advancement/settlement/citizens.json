@@ -1,0 +1,75 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "citizen_builder": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_cartographer": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_farmer": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_glassblower": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_innkeeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_lumberjack": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_merchant": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_miner": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizen_smith": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.citizens.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bread"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.citizens.title"
+    }
+  },
+  "requirements": [
+    [
+      "citizen_builder"
+    ],
+    [
+      "citizen_farmer"
+    ],
+    [
+      "citizen_lumberjack"
+    ],
+    [
+      "citizen_miner"
+    ],
+    [
+      "citizen_smith"
+    ],
+    [
+      "citizen_merchant"
+    ],
+    [
+      "citizen_innkeeper"
+    ],
+    [
+      "citizen_cartographer"
+    ],
+    [
+      "citizen_glassblower"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_earth_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fire_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ice_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_lightning_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_nature_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_water_dragon": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.dragon_brood.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:fire_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.dragon_brood.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_fire_dragon"
+    ],
+    [
+      "seen_ice_dragon"
+    ],
+    [
+      "seen_lightning_dragon"
+    ],
+    [
+      "seen_nature_dragon"
+    ],
+    [
+      "seen_earth_dragon"
+    ],
+    [
+      "seen_water_dragon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

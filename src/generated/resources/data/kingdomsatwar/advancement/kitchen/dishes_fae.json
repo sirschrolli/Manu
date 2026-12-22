@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "dish_almond_crusted_fae_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_almond_milk": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_blossom_salad": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fae_berry_cold_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fae_fish_blossom_butter": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fae_fish_pie": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fae_garden_skewer": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_marzipan": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_moon_cake": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_sugar_cap_gugelhupf": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_sugar_cap_omelette": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_sugar_cap_soup": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_fae.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:fae_pancakes"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_fae.title"
+    }
+  },
+  "requirements": [
+    [
+      "dish_fae_fish_blossom_butter"
+    ],
+    [
+      "dish_fae_berry_cold_soup"
+    ],
+    [
+      "dish_moon_cake"
+    ],
+    [
+      "dish_blossom_salad"
+    ],
+    [
+      "dish_fae_fish_pie"
+    ],
+    [
+      "dish_almond_crusted_fae_fish"
+    ],
+    [
+      "dish_sugar_cap_omelette"
+    ],
+    [
+      "dish_fae_garden_skewer"
+    ],
+    [
+      "dish_sugar_cap_soup"
+    ],
+    [
+      "dish_marzipan"
+    ],
+    [
+      "dish_almond_milk"
+    ],
+    [
+      "dish_sugar_cap_gugelhupf"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

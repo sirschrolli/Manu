@@ -1,0 +1,159 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "beyond": {
+      "trigger": "minecraft:impossible"
+    },
+    "creeping": {
+      "trigger": "minecraft:impossible"
+    },
+    "dead": {
+      "trigger": "minecraft:impossible"
+    },
+    "dragon_brood": {
+      "trigger": "minecraft:impossible"
+    },
+    "dragons": {
+      "trigger": "minecraft:impossible"
+    },
+    "dungeon_dwellers": {
+      "trigger": "minecraft:impossible"
+    },
+    "dusk": {
+      "trigger": "minecraft:impossible"
+    },
+    "far": {
+      "trigger": "minecraft:impossible"
+    },
+    "farm": {
+      "trigger": "minecraft:impossible"
+    },
+    "folk": {
+      "trigger": "minecraft:impossible"
+    },
+    "forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "golems": {
+      "trigger": "minecraft:impossible"
+    },
+    "great": {
+      "trigger": "minecraft:impossible"
+    },
+    "keepers": {
+      "trigger": "minecraft:impossible"
+    },
+    "legends": {
+      "trigger": "minecraft:impossible"
+    },
+    "mages": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether": {
+      "trigger": "minecraft:impossible"
+    },
+    "offspring": {
+      "trigger": "minecraft:impossible"
+    },
+    "outlaws": {
+      "trigger": "minecraft:impossible"
+    },
+    "saddle": {
+      "trigger": "minecraft:impossible"
+    },
+    "tamed": {
+      "trigger": "minecraft:impossible"
+    },
+    "water": {
+      "trigger": "minecraft:impossible"
+    },
+    "wings": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "farm"
+    ],
+    [
+      "forest"
+    ],
+    [
+      "far"
+    ],
+    [
+      "wings"
+    ],
+    [
+      "dragon_brood"
+    ],
+    [
+      "water"
+    ],
+    [
+      "folk"
+    ],
+    [
+      "golems"
+    ],
+    [
+      "dead"
+    ],
+    [
+      "creeping"
+    ],
+    [
+      "legends"
+    ],
+    [
+      "outlaws"
+    ],
+    [
+      "nether"
+    ],
+    [
+      "dusk"
+    ],
+    [
+      "beyond"
+    ],
+    [
+      "dungeon_dwellers"
+    ],
+    [
+      "dragons"
+    ],
+    [
+      "mages"
+    ],
+    [
+      "great"
+    ],
+    [
+      "keepers"
+    ],
+    [
+      "tamed"
+    ],
+    [
+      "offspring"
+    ],
+    [
+      "saddle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

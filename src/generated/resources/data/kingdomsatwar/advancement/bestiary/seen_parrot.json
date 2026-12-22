@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/wings",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.seen.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.jungle"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:parrot_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.seen.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.parrot"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

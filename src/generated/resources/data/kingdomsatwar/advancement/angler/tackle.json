@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:angler/root",
+  "criteria": {
+    "bronze_trophy": {
+      "trigger": "minecraft:impossible"
+    },
+    "gold_trophy": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_bait_glow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_bait_worm": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_dragon_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fish_bag": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_glut_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_gold_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_iron_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_kraken_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shadow_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_star_fishing_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "silver_trophy": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.tackle.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:dragon_fishing_rod"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.tackle.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_fishing_rod"
+    ],
+    [
+      "item_iron_fishing_rod"
+    ],
+    [
+      "item_gold_fishing_rod"
+    ],
+    [
+      "item_dragon_fishing_rod"
+    ],
+    [
+      "item_shadow_fishing_rod"
+    ],
+    [
+      "item_glut_fishing_rod"
+    ],
+    [
+      "item_star_fishing_rod"
+    ],
+    [
+      "item_bait_worm"
+    ],
+    [
+      "item_bait_glow"
+    ],
+    [
+      "item_fish_bag"
+    ],
+    [
+      "item_kraken_fishing_rod"
+    ],
+    [
+      "bronze_trophy"
+    ],
+    [
+      "silver_trophy"
+    ],
+    [
+      "gold_trophy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/folk",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.met.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.roads"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.met.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.caravan_leader"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

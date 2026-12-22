@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/trophies",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.trophy.description",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.nature_dragon_boss"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:nature_dragon_scale"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.trophy.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.nature_dragon_scale"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

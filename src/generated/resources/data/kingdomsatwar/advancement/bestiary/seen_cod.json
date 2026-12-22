@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/water",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.seen.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.sea"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:cod_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.seen.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.cod"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

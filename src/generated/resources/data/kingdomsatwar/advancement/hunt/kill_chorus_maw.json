@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:hunt/strangers",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kill.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.end"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:chorus_maw_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kill.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.chorus_maw"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

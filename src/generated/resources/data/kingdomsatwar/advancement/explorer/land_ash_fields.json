@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:explorer/own_lands",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.land.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:volcanic_ash"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "biome.kingdomsatwar.ash_fields"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:explorer/green_lands",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.land.description"
+    },
+    "icon": {
+      "id": "minecraft:melon"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "biome.minecraft.sparse_jungle"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

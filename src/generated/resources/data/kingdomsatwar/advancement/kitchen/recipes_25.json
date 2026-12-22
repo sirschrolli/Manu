@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kitchen/chef",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.recipes_25.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:recipe_card"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.recipes_25.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

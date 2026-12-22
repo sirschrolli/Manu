@@ -1,0 +1,165 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "harvest_barley": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_beetroot": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_bog_root": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_brown_mushroom": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_cabbage": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_carrot": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_cocoa_beans": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_garlic": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_grapes": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_hops": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_melon": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_mint": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_onion": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_potato": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_pumpkin": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_red_mushroom": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_rice": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_salt": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_strawberries": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_sugar_cane": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_sweet_berries": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_tomato": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_truffle": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_wheat": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.garden.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:tomato"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.garden.title"
+    }
+  },
+  "requirements": [
+    [
+      "harvest_wheat"
+    ],
+    [
+      "harvest_carrot"
+    ],
+    [
+      "harvest_potato"
+    ],
+    [
+      "harvest_beetroot"
+    ],
+    [
+      "harvest_pumpkin"
+    ],
+    [
+      "harvest_tomato"
+    ],
+    [
+      "harvest_onion"
+    ],
+    [
+      "harvest_garlic"
+    ],
+    [
+      "harvest_cabbage"
+    ],
+    [
+      "harvest_barley"
+    ],
+    [
+      "harvest_hops"
+    ],
+    [
+      "harvest_grapes"
+    ],
+    [
+      "harvest_rice"
+    ],
+    [
+      "harvest_sugar_cane"
+    ],
+    [
+      "harvest_melon"
+    ],
+    [
+      "harvest_cocoa_beans"
+    ],
+    [
+      "harvest_strawberries"
+    ],
+    [
+      "harvest_mint"
+    ],
+    [
+      "harvest_sweet_berries"
+    ],
+    [
+      "harvest_truffle"
+    ],
+    [
+      "harvest_red_mushroom"
+    ],
+    [
+      "harvest_brown_mushroom"
+    ],
+    [
+      "harvest_bog_root"
+    ],
+    [
+      "harvest_salt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

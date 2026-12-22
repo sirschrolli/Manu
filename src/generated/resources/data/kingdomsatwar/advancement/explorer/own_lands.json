@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "land_abyssal_grotto": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_ancient_grove": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_ash_fields": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_ashlands": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_coral_coast": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_frost_peaks": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_frostbasin": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_mist_moor": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_primeval_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_rock_gorges": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_royal_meadows": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_rugged_wilds": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_storm_cliffs": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_storm_coast": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.own_lands.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.own_lands.title"
+    }
+  },
+  "requirements": [
+    [
+      "land_royal_meadows"
+    ],
+    [
+      "land_primeval_forest"
+    ],
+    [
+      "land_mist_moor"
+    ],
+    [
+      "land_rock_gorges"
+    ],
+    [
+      "land_storm_coast"
+    ],
+    [
+      "land_coral_coast"
+    ],
+    [
+      "land_frost_peaks"
+    ],
+    [
+      "land_ash_fields"
+    ],
+    [
+      "land_ashlands"
+    ],
+    [
+      "land_frostbasin"
+    ],
+    [
+      "land_storm_cliffs"
+    ],
+    [
+      "land_ancient_grove"
+    ],
+    [
+      "land_rugged_wilds"
+    ],
+    [
+      "land_abyssal_grotto"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

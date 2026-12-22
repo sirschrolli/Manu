@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/enchantments",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.enchanted.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.castles"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:blood_vial"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.enchanted.title",
+      "with": [
+        {
+          "translate": "enchantment.kingdomsatwar.lifesteal"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

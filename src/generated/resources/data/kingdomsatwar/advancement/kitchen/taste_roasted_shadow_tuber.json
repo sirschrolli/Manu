@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:kitchen/tavern_table",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.eat.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:roasted_shadow_tuber"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.eat.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.roasted_shadow_tuber"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

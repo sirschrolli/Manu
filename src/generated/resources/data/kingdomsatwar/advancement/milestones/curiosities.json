@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "banner": {
+      "trigger": "minecraft:impossible"
+    },
+    "bell": {
+      "trigger": "minecraft:impossible"
+    },
+    "bells_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "flower": {
+      "trigger": "minecraft:impossible"
+    },
+    "inn_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "noteblock": {
+      "trigger": "minecraft:impossible"
+    },
+    "record": {
+      "trigger": "minecraft:impossible"
+    },
+    "straw_bed": {
+      "trigger": "minecraft:impossible"
+    },
+    "target": {
+      "trigger": "minecraft:impossible"
+    },
+    "tarot_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "trapped_chest": {
+      "trigger": "minecraft:impossible"
+    },
+    "traps_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "truffles_10": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.curiosities.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:jukebox"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.curiosities.title"
+    }
+  },
+  "requirements": [
+    [
+      "record"
+    ],
+    [
+      "noteblock"
+    ],
+    [
+      "bell"
+    ],
+    [
+      "flower"
+    ],
+    [
+      "target"
+    ],
+    [
+      "banner"
+    ],
+    [
+      "trapped_chest"
+    ],
+    [
+      "straw_bed"
+    ],
+    [
+      "bells_100"
+    ],
+    [
+      "tarot_7"
+    ],
+    [
+      "inn_5"
+    ],
+    [
+      "traps_10"
+    ],
+    [
+      "truffles_10"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

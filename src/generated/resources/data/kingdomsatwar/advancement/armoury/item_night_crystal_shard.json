@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/metals",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.find.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.shadow"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:night_crystal_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.find.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.night_crystal_shard"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

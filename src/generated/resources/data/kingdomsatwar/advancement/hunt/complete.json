@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "dungeon_foes": {
+      "trigger": "minecraft:impossible"
+    },
+    "embers": {
+      "trigger": "minecraft:impossible"
+    },
+    "feats": {
+      "trigger": "minecraft:impossible"
+    },
+    "law_hunter": {
+      "trigger": "minecraft:impossible"
+    },
+    "lawless": {
+      "trigger": "minecraft:impossible"
+    },
+    "monsters": {
+      "trigger": "minecraft:impossible"
+    },
+    "night_hunter": {
+      "trigger": "minecraft:impossible"
+    },
+    "strangers": {
+      "trigger": "minecraft:impossible"
+    },
+    "tally": {
+      "trigger": "minecraft:impossible"
+    },
+    "undead": {
+      "trigger": "minecraft:impossible"
+    },
+    "vermin": {
+      "trigger": "minecraft:impossible"
+    },
+    "war": {
+      "trigger": "minecraft:impossible"
+    },
+    "world_hunter": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:crossbow"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "undead"
+    ],
+    [
+      "vermin"
+    ],
+    [
+      "monsters"
+    ],
+    [
+      "lawless"
+    ],
+    [
+      "war"
+    ],
+    [
+      "embers"
+    ],
+    [
+      "strangers"
+    ],
+    [
+      "dungeon_foes"
+    ],
+    [
+      "night_hunter"
+    ],
+    [
+      "law_hunter"
+    ],
+    [
+      "world_hunter"
+    ],
+    [
+      "tally"
+    ],
+    [
+      "feats"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

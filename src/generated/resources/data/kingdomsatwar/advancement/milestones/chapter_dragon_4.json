@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:milestones/story",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.story.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:nature_dragon_scale"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.story.title",
+      "with": [
+        {
+          "translate": "chapter.kingdomsatwar.dragon_4"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

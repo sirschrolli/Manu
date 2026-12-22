@@ -1,0 +1,201 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "taste_apple_pie": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_bread_roll": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_candy_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_chaos_bean_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cheese": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_chorus_jam": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cooked_crab_meat": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_dusk_bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_dusk_porridge": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_ember_chili": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_fae_pancakes": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_field_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_float_berry_tart": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_fungus_skewer": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_garlic_bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_gingerbread": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_glimmer_cupcake": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_hardtack": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_meat_pie": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_pilgrim_ration": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_pretzel": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_rice_pudding": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_roasted_shadow_tuber": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_shadow_tuber_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_soul_berry_pie": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_star_candy": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_sushi": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_truffle_ragout": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_upside_down_cake": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_vegetable_stew": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.tavern_table.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:meat_pie"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.tavern_table.title"
+    }
+  },
+  "requirements": [
+    [
+      "taste_bread_roll"
+    ],
+    [
+      "taste_garlic_bread"
+    ],
+    [
+      "taste_vegetable_stew"
+    ],
+    [
+      "taste_meat_pie"
+    ],
+    [
+      "taste_apple_pie"
+    ],
+    [
+      "taste_cheese"
+    ],
+    [
+      "taste_pretzel"
+    ],
+    [
+      "taste_gingerbread"
+    ],
+    [
+      "taste_rice_pudding"
+    ],
+    [
+      "taste_field_stew"
+    ],
+    [
+      "taste_sushi"
+    ],
+    [
+      "taste_truffle_ragout"
+    ],
+    [
+      "taste_cooked_crab_meat"
+    ],
+    [
+      "taste_fungus_skewer"
+    ],
+    [
+      "taste_shadow_tuber_stew"
+    ],
+    [
+      "taste_roasted_shadow_tuber"
+    ],
+    [
+      "taste_dusk_bread"
+    ],
+    [
+      "taste_dusk_porridge"
+    ],
+    [
+      "taste_soul_berry_pie"
+    ],
+    [
+      "taste_chaos_bean_stew"
+    ],
+    [
+      "taste_float_berry_tart"
+    ],
+    [
+      "taste_fae_pancakes"
+    ],
+    [
+      "taste_glimmer_cupcake"
+    ],
+    [
+      "taste_star_candy"
+    ],
+    [
+      "taste_candy_apple"
+    ],
+    [
+      "taste_upside_down_cake"
+    ],
+    [
+      "taste_chorus_jam"
+    ],
+    [
+      "taste_ember_chili"
+    ],
+    [
+      "taste_pilgrim_ration"
+    ],
+    [
+      "taste_hardtack"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

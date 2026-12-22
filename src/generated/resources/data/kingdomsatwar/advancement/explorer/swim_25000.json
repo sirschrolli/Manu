@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:explorer/journeys",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.swim_25000.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:turtle_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.swim_25000.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

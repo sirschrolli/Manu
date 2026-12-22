@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_ash_wraith": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_blaze": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ember_wyrm": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_hoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_magma_cube": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_piglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_piglin_brute": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_strider": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wither_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_zoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_zombified_piglin": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.nether.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.nether.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_piglin"
+    ],
+    [
+      "seen_piglin_brute"
+    ],
+    [
+      "seen_zombified_piglin"
+    ],
+    [
+      "seen_hoglin"
+    ],
+    [
+      "seen_zoglin"
+    ],
+    [
+      "seen_strider"
+    ],
+    [
+      "seen_ghast"
+    ],
+    [
+      "seen_blaze"
+    ],
+    [
+      "seen_magma_cube"
+    ],
+    [
+      "seen_wither_skeleton"
+    ],
+    [
+      "seen_ember_wyrm"
+    ],
+    [
+      "seen_ash_wraith"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,75 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "arena_arcane_sphere": {
+      "trigger": "minecraft:impossible"
+    },
+    "arena_creation": {
+      "trigger": "minecraft:impossible"
+    },
+    "arena_ember_forge": {
+      "trigger": "minecraft:impossible"
+    },
+    "arena_error_space": {
+      "trigger": "minecraft:impossible"
+    },
+    "arena_moon_stage": {
+      "trigger": "minecraft:impossible"
+    },
+    "arena_star_canopy": {
+      "trigger": "minecraft:impossible"
+    },
+    "arena_throne_realm": {
+      "trigger": "minecraft:impossible"
+    },
+    "arena_world_maw": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_mirror_realm": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.arenas.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:end_crystal"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.arenas.title"
+    }
+  },
+  "requirements": [
+    [
+      "arena_arcane_sphere"
+    ],
+    [
+      "arena_ember_forge"
+    ],
+    [
+      "arena_star_canopy"
+    ],
+    [
+      "arena_moon_stage"
+    ],
+    [
+      "arena_error_space"
+    ],
+    [
+      "arena_throne_realm"
+    ],
+    [
+      "arena_world_maw"
+    ],
+    [
+      "arena_creation"
+    ],
+    [
+      "land_mirror_realm"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

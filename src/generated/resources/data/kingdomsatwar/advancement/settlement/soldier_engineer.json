@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:settlement/army",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.soldier.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:ballista_bolt"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.soldier.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.engineer"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

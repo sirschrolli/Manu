@@ -1,0 +1,117 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "co_ruler": {
+      "trigger": "minecraft:impossible"
+    },
+    "combos_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "combos_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "combos_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "group": {
+      "trigger": "minecraft:impossible"
+    },
+    "group_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "group_full": {
+      "trigger": "minecraft:impossible"
+    },
+    "group_quest": {
+      "trigger": "minecraft:impossible"
+    },
+    "lent_troops": {
+      "trigger": "minecraft:impossible"
+    },
+    "letters_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "letters_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "rescued": {
+      "trigger": "minecraft:impossible"
+    },
+    "rescues_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "rescues_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "rescues_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "vassal": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.together.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.together.title"
+    }
+  },
+  "requirements": [
+    [
+      "group"
+    ],
+    [
+      "group_full"
+    ],
+    [
+      "group_quest"
+    ],
+    [
+      "rescued"
+    ],
+    [
+      "rescues_1"
+    ],
+    [
+      "rescues_10"
+    ],
+    [
+      "rescues_50"
+    ],
+    [
+      "combos_1"
+    ],
+    [
+      "combos_25"
+    ],
+    [
+      "combos_100"
+    ],
+    [
+      "lent_troops"
+    ],
+    [
+      "group_boss"
+    ],
+    [
+      "letters_5"
+    ],
+    [
+      "letters_25"
+    ],
+    [
+      "co_ruler"
+    ],
+    [
+      "vassal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

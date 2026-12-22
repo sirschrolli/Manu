@@ -1,0 +1,75 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "branches": {
+      "trigger": "minecraft:impossible"
+    },
+    "collection": {
+      "trigger": "minecraft:impossible"
+    },
+    "curiosities": {
+      "trigger": "minecraft:impossible"
+    },
+    "hero": {
+      "trigger": "minecraft:impossible"
+    },
+    "life": {
+      "trigger": "minecraft:impossible"
+    },
+    "renown": {
+      "trigger": "minecraft:impossible"
+    },
+    "sorcery": {
+      "trigger": "minecraft:impossible"
+    },
+    "story": {
+      "trigger": "minecraft:impossible"
+    },
+    "workshops": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "story"
+    ],
+    [
+      "hero"
+    ],
+    [
+      "branches"
+    ],
+    [
+      "sorcery"
+    ],
+    [
+      "renown"
+    ],
+    [
+      "life"
+    ],
+    [
+      "workshops"
+    ],
+    [
+      "curiosities"
+    ],
+    [
+      "collection"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

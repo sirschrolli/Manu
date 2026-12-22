@@ -1,0 +1,159 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "harvest_ash_leek": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_chaos_beans": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_chorus_fruit": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_duskgrain": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_ember_pepper": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_fae_almonds": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_fae_berries": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_fire_figs": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_float_berries": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_glow_pears": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_moon_squash": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_nether_wart": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_pearl_onions": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_sea_asparagus": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_sea_grapes": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_sea_lettuce": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_shadow_plums": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_shadow_tuber": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_soul_berries": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_star_anise": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_starfruit": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_sugar_caps": {
+      "trigger": "minecraft:impossible"
+    },
+    "harvest_tangleroot": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.strange_fruit.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:starfruit"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.strange_fruit.title"
+    }
+  },
+  "requirements": [
+    [
+      "harvest_nether_wart"
+    ],
+    [
+      "harvest_ash_leek"
+    ],
+    [
+      "harvest_ember_pepper"
+    ],
+    [
+      "harvest_fire_figs"
+    ],
+    [
+      "harvest_chorus_fruit"
+    ],
+    [
+      "harvest_float_berries"
+    ],
+    [
+      "harvest_pearl_onions"
+    ],
+    [
+      "harvest_shadow_tuber"
+    ],
+    [
+      "harvest_shadow_plums"
+    ],
+    [
+      "harvest_soul_berries"
+    ],
+    [
+      "harvest_duskgrain"
+    ],
+    [
+      "harvest_moon_squash"
+    ],
+    [
+      "harvest_fae_berries"
+    ],
+    [
+      "harvest_fae_almonds"
+    ],
+    [
+      "harvest_sugar_caps"
+    ],
+    [
+      "harvest_sea_lettuce"
+    ],
+    [
+      "harvest_sea_asparagus"
+    ],
+    [
+      "harvest_sea_grapes"
+    ],
+    [
+      "harvest_starfruit"
+    ],
+    [
+      "harvest_star_anise"
+    ],
+    [
+      "harvest_tangleroot"
+    ],
+    [
+      "harvest_glow_pears"
+    ],
+    [
+      "harvest_chaos_beans"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

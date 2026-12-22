@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:explorer/arenas",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.arena_throne_realm.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:shattered_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "dimension.kingdomsatwar.throne_realm"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

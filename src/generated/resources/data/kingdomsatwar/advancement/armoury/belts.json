@@ -1,0 +1,123 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "jewel_chain_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_chronit_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_crab_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_hour_warden_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_hover_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_leaper_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_merchant_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_nightsteel_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_orbit_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_pixie_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_pocket_watch": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_power_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_ranger_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_strider_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_swimmer_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_traveler_belt": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_vitality_belt": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.belts.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:power_belt"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.belts.title"
+    }
+  },
+  "requirements": [
+    [
+      "jewel_traveler_belt"
+    ],
+    [
+      "jewel_power_belt"
+    ],
+    [
+      "jewel_leaper_belt"
+    ],
+    [
+      "jewel_swimmer_belt"
+    ],
+    [
+      "jewel_vitality_belt"
+    ],
+    [
+      "jewel_chain_belt"
+    ],
+    [
+      "jewel_pocket_watch"
+    ],
+    [
+      "jewel_ranger_belt"
+    ],
+    [
+      "jewel_merchant_belt"
+    ],
+    [
+      "jewel_strider_belt"
+    ],
+    [
+      "jewel_hover_belt"
+    ],
+    [
+      "jewel_pixie_belt"
+    ],
+    [
+      "jewel_nightsteel_belt"
+    ],
+    [
+      "jewel_orbit_belt"
+    ],
+    [
+      "jewel_chronit_belt"
+    ],
+    [
+      "jewel_hour_warden_belt"
+    ],
+    [
+      "jewel_crab_belt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

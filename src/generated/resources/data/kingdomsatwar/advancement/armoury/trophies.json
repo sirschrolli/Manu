@@ -1,0 +1,165 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_angler_lure": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ash_veil": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_basilisk_eye": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_blood_moon_shard": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_blood_vial": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_bog_heart": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_crab_claw": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_earth_dragon_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ember_fang": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ember_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fire_dragon_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_glow_jelly": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ice_dragon_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_lightning_dragon_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nature_dragon_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shadow_heart": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shark_tooth": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_soul_ash": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_star_shard": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_troll_club": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_water_dragon_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_werewolf_claw": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_werewolf_pelt": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_wisp_dust": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.trophies.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:werewolf_claw"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.trophies.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_werewolf_claw"
+    ],
+    [
+      "item_werewolf_pelt"
+    ],
+    [
+      "item_blood_vial"
+    ],
+    [
+      "item_troll_club"
+    ],
+    [
+      "item_basilisk_eye"
+    ],
+    [
+      "item_bog_heart"
+    ],
+    [
+      "item_ember_fang"
+    ],
+    [
+      "item_ember_scale"
+    ],
+    [
+      "item_ash_veil"
+    ],
+    [
+      "item_shark_tooth"
+    ],
+    [
+      "item_crab_claw"
+    ],
+    [
+      "item_glow_jelly"
+    ],
+    [
+      "item_angler_lure"
+    ],
+    [
+      "item_wisp_dust"
+    ],
+    [
+      "item_soul_ash"
+    ],
+    [
+      "item_blood_moon_shard"
+    ],
+    [
+      "item_fire_dragon_scale"
+    ],
+    [
+      "item_ice_dragon_scale"
+    ],
+    [
+      "item_lightning_dragon_scale"
+    ],
+    [
+      "item_nature_dragon_scale"
+    ],
+    [
+      "item_earth_dragon_scale"
+    ],
+    [
+      "item_water_dragon_scale"
+    ],
+    [
+      "item_shadow_heart"
+    ],
+    [
+      "item_star_shard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

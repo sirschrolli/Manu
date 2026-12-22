@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_realm_archer": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_captain": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_crossbowman": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_footman": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_knight": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_lord": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.war.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:white_banner"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.war.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_realm_footman"
+    ],
+    [
+      "kill_realm_archer"
+    ],
+    [
+      "kill_realm_crossbowman"
+    ],
+    [
+      "kill_realm_knight"
+    ],
+    [
+      "kill_realm_captain"
+    ],
+    [
+      "kill_realm_lord"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

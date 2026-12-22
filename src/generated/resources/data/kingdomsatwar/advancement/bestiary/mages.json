@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_earth_mage": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fire_mage": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ice_mage": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_lightning_mage": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_nature_mage": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_water_mage": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.mages.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:aetherit_staff"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.mages.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_fire_mage"
+    ],
+    [
+      "seen_ice_mage"
+    ],
+    [
+      "seen_lightning_mage"
+    ],
+    [
+      "seen_nature_mage"
+    ],
+    [
+      "seen_earth_mage"
+    ],
+    [
+      "seen_water_mage"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

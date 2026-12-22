@@ -1,0 +1,231 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "jewel_abyss_eye_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_abyss_pearl": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_abyssite_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_amber_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_archivist_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_blood_moon_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_captain_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_chaos_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_elder_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_ember_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_ender_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_feather_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_fencer_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_forge_heart": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_frost_heart": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_ghast_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_heart_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_hourglass_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_knight_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_leviathan_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_meteor_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_moon_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_moth_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_mycel_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_nautilus_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_purpur_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_quartz_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_scarab_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_starlight_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_summit_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_tide_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_trap_finder_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_truth_talisman": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_umbra_amulet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_void_amulet": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.amulets.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:heart_amulet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.amulets.title"
+    }
+  },
+  "requirements": [
+    [
+      "jewel_ember_amulet"
+    ],
+    [
+      "jewel_tide_amulet"
+    ],
+    [
+      "jewel_moon_amulet"
+    ],
+    [
+      "jewel_heart_amulet"
+    ],
+    [
+      "jewel_summit_amulet"
+    ],
+    [
+      "jewel_feather_amulet"
+    ],
+    [
+      "jewel_chaos_amulet"
+    ],
+    [
+      "jewel_blood_moon_amulet"
+    ],
+    [
+      "jewel_archivist_amulet"
+    ],
+    [
+      "jewel_captain_amulet"
+    ],
+    [
+      "jewel_trap_finder_amulet"
+    ],
+    [
+      "jewel_truth_talisman"
+    ],
+    [
+      "jewel_forge_heart"
+    ],
+    [
+      "jewel_frost_heart"
+    ],
+    [
+      "jewel_abyss_pearl"
+    ],
+    [
+      "jewel_scarab_amulet"
+    ],
+    [
+      "jewel_mycel_amulet"
+    ],
+    [
+      "jewel_meteor_amulet"
+    ],
+    [
+      "jewel_fencer_amulet"
+    ],
+    [
+      "jewel_knight_amulet"
+    ],
+    [
+      "jewel_amber_amulet"
+    ],
+    [
+      "jewel_ghast_amulet"
+    ],
+    [
+      "jewel_quartz_amulet"
+    ],
+    [
+      "jewel_ender_amulet"
+    ],
+    [
+      "jewel_purpur_amulet"
+    ],
+    [
+      "jewel_moth_amulet"
+    ],
+    [
+      "jewel_elder_amulet"
+    ],
+    [
+      "jewel_umbra_amulet"
+    ],
+    [
+      "jewel_abyssite_amulet"
+    ],
+    [
+      "jewel_void_amulet"
+    ],
+    [
+      "jewel_starlight_amulet"
+    ],
+    [
+      "jewel_hourglass_amulet"
+    ],
+    [
+      "jewel_abyss_eye_amulet"
+    ],
+    [
+      "jewel_nautilus_amulet"
+    ],
+    [
+      "jewel_leviathan_amulet"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

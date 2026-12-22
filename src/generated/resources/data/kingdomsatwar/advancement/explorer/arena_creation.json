@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:explorer/arenas",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.arena_creation.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:creator_spark"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "dimension.kingdomsatwar.creation"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

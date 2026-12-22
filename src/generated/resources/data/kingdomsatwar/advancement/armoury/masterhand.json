@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "forged_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "forged_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "forged_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "full_kit": {
+      "trigger": "minecraft:impossible"
+    },
+    "masterworks_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "masterworks_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "runes_set_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "runes_set_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "tailored_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "tailored_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "tools_used_up_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "tools_used_up_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "windows_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "windows_50": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.masterhand.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:anvil"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.masterhand.title"
+    }
+  },
+  "requirements": [
+    [
+      "forged_5"
+    ],
+    [
+      "forged_25"
+    ],
+    [
+      "forged_100"
+    ],
+    [
+      "masterworks_5"
+    ],
+    [
+      "masterworks_25"
+    ],
+    [
+      "runes_set_5"
+    ],
+    [
+      "runes_set_25"
+    ],
+    [
+      "tailored_5"
+    ],
+    [
+      "tailored_25"
+    ],
+    [
+      "windows_10"
+    ],
+    [
+      "windows_50"
+    ],
+    [
+      "tools_used_up_10"
+    ],
+    [
+      "tools_used_up_100"
+    ],
+    [
+      "full_kit"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

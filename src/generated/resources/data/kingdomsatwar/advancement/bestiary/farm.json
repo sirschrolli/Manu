@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_camel": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_cat": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_cattle": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_chicken": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_donkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_goat": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_hare": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mule": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_sheep": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.farm.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.farm.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_cattle"
+    ],
+    [
+      "seen_pig"
+    ],
+    [
+      "seen_sheep"
+    ],
+    [
+      "seen_chicken"
+    ],
+    [
+      "seen_goat"
+    ],
+    [
+      "seen_hare"
+    ],
+    [
+      "seen_horse"
+    ],
+    [
+      "seen_donkey"
+    ],
+    [
+      "seen_mule"
+    ],
+    [
+      "seen_llama"
+    ],
+    [
+      "seen_camel"
+    ],
+    [
+      "seen_cat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

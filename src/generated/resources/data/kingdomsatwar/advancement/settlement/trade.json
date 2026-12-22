@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "caravans_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "caravans_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "coins_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "coins_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "coins_81": {
+      "trigger": "minecraft:impossible"
+    },
+    "market_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "market_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "trades_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "trades_250": {
+      "trigger": "minecraft:impossible"
+    },
+    "trades_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "trades_50": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.trade.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:gold_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.trade.title"
+    }
+  },
+  "requirements": [
+    [
+      "trades_5"
+    ],
+    [
+      "trades_50"
+    ],
+    [
+      "trades_250"
+    ],
+    [
+      "trades_1000"
+    ],
+    [
+      "market_10"
+    ],
+    [
+      "market_100"
+    ],
+    [
+      "caravans_5"
+    ],
+    [
+      "caravans_25"
+    ],
+    [
+      "coins_81"
+    ],
+    [
+      "coins_1000"
+    ],
+    [
+      "coins_10000"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

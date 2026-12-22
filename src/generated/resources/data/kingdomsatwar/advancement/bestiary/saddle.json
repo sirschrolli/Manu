@@ -1,0 +1,117 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "ride_camel": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_donkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_far": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_giant_turtle": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_griffin": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_happy_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_mammoth": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_mule": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_nautilus": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_primeval_elk": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_skeleton_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_star_ray": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_strider": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_zombie_horse": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.saddle.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.saddle.title"
+    }
+  },
+  "requirements": [
+    [
+      "ride_horse"
+    ],
+    [
+      "ride_donkey"
+    ],
+    [
+      "ride_mule"
+    ],
+    [
+      "ride_pig"
+    ],
+    [
+      "ride_camel"
+    ],
+    [
+      "ride_strider"
+    ],
+    [
+      "ride_skeleton_horse"
+    ],
+    [
+      "ride_zombie_horse"
+    ],
+    [
+      "ride_primeval_elk"
+    ],
+    [
+      "ride_mammoth"
+    ],
+    [
+      "ride_griffin"
+    ],
+    [
+      "ride_nautilus"
+    ],
+    [
+      "ride_giant_turtle"
+    ],
+    [
+      "ride_happy_ghast"
+    ],
+    [
+      "ride_star_ray"
+    ],
+    [
+      "ride_far"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

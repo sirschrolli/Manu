@@ -1,0 +1,117 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "taste_apple_sauce": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_cured_meat": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_pickled_beets": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_pickled_garlic": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_pickled_onions": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_preserved_berries": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_rollmops": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_salted_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_salted_potatoes": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_sauerkraut": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_sausage": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_smoked_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_smoked_ham": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_smoked_meat": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_smoked_salmon": {
+      "trigger": "minecraft:impossible"
+    },
+    "taste_smoked_sausage": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.pantry.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:smoked_ham"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.pantry.title"
+    }
+  },
+  "requirements": [
+    [
+      "taste_smoked_meat"
+    ],
+    [
+      "taste_smoked_ham"
+    ],
+    [
+      "taste_smoked_sausage"
+    ],
+    [
+      "taste_smoked_fish"
+    ],
+    [
+      "taste_smoked_salmon"
+    ],
+    [
+      "taste_sausage"
+    ],
+    [
+      "taste_cured_meat"
+    ],
+    [
+      "taste_salted_fish"
+    ],
+    [
+      "taste_rollmops"
+    ],
+    [
+      "taste_sauerkraut"
+    ],
+    [
+      "taste_pickled_beets"
+    ],
+    [
+      "taste_pickled_onions"
+    ],
+    [
+      "taste_pickled_garlic"
+    ],
+    [
+      "taste_salted_potatoes"
+    ],
+    [
+      "taste_preserved_berries"
+    ],
+    [
+      "taste_apple_sauce"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

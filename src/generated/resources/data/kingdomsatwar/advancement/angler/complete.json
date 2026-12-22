@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:angler/root",
+  "criteria": {
+    "catches": {
+      "trigger": "minecraft:impossible"
+    },
+    "fish_book": {
+      "trigger": "minecraft:impossible"
+    },
+    "salt_water": {
+      "trigger": "minecraft:impossible"
+    },
+    "strange_waters": {
+      "trigger": "minecraft:impossible"
+    },
+    "sweet_water": {
+      "trigger": "minecraft:impossible"
+    },
+    "tackle": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "sweet_water"
+    ],
+    [
+      "salt_water"
+    ],
+    [
+      "strange_waters"
+    ],
+    [
+      "fish_book"
+    ],
+    [
+      "catches"
+    ],
+    [
+      "tackle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

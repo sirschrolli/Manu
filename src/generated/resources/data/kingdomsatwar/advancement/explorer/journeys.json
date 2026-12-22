@@ -1,0 +1,243 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "biomes_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "biomes_40": {
+      "trigger": "minecraft:impossible"
+    },
+    "biomes_90": {
+      "trigger": "minecraft:impossible"
+    },
+    "boat_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "boat_100000": {
+      "trigger": "minecraft:impossible"
+    },
+    "boat_25000": {
+      "trigger": "minecraft:impossible"
+    },
+    "bottom": {
+      "trigger": "minecraft:impossible"
+    },
+    "climb_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "climb_5000": {
+      "trigger": "minecraft:impossible"
+    },
+    "deep_dive": {
+      "trigger": "minecraft:impossible"
+    },
+    "fall_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "fall_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "far_out": {
+      "trigger": "minecraft:impossible"
+    },
+    "fly_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "fly_25000": {
+      "trigger": "minecraft:impossible"
+    },
+    "fly_250000": {
+      "trigger": "minecraft:impossible"
+    },
+    "free_fall": {
+      "trigger": "minecraft:impossible"
+    },
+    "height": {
+      "trigger": "minecraft:impossible"
+    },
+    "jump_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "jump_25000": {
+      "trigger": "minecraft:impossible"
+    },
+    "minecart_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "minecart_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "places_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "places_40": {
+      "trigger": "minecraft:impossible"
+    },
+    "places_80": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "ride_100000": {
+      "trigger": "minecraft:impossible"
+    },
+    "sneak_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "sneak_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "swim_25000": {
+      "trigger": "minecraft:impossible"
+    },
+    "swim_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "swim_5000": {
+      "trigger": "minecraft:impossible"
+    },
+    "very_far": {
+      "trigger": "minecraft:impossible"
+    },
+    "walk_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "walk_100000": {
+      "trigger": "minecraft:impossible"
+    },
+    "walk_500000": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.journeys.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:leather_boots"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.journeys.title"
+    }
+  },
+  "requirements": [
+    [
+      "walk_10000"
+    ],
+    [
+      "walk_100000"
+    ],
+    [
+      "walk_500000"
+    ],
+    [
+      "ride_1000"
+    ],
+    [
+      "ride_10000"
+    ],
+    [
+      "ride_100000"
+    ],
+    [
+      "fly_1000"
+    ],
+    [
+      "fly_25000"
+    ],
+    [
+      "fly_250000"
+    ],
+    [
+      "swim_500"
+    ],
+    [
+      "swim_5000"
+    ],
+    [
+      "swim_25000"
+    ],
+    [
+      "boat_1000"
+    ],
+    [
+      "boat_25000"
+    ],
+    [
+      "boat_100000"
+    ],
+    [
+      "minecart_500"
+    ],
+    [
+      "minecart_10000"
+    ],
+    [
+      "climb_500"
+    ],
+    [
+      "climb_5000"
+    ],
+    [
+      "sneak_1000"
+    ],
+    [
+      "sneak_10000"
+    ],
+    [
+      "fall_1000"
+    ],
+    [
+      "fall_10000"
+    ],
+    [
+      "jump_1000"
+    ],
+    [
+      "jump_25000"
+    ],
+    [
+      "height"
+    ],
+    [
+      "bottom"
+    ],
+    [
+      "far_out"
+    ],
+    [
+      "very_far"
+    ],
+    [
+      "free_fall"
+    ],
+    [
+      "deep_dive"
+    ],
+    [
+      "biomes_10"
+    ],
+    [
+      "biomes_40"
+    ],
+    [
+      "biomes_90"
+    ],
+    [
+      "places_10"
+    ],
+    [
+      "places_40"
+    ],
+    [
+      "places_80"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,189 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "suit_abyssite": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_aquamarine": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_chainmail": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_dungeon_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_dusk": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_earth_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_ember_scale": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_emberwalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_fire_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_golden": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_ice_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_konterit": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_leather": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_lightning_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_listener": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_moonstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_nature_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_nightsteel": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_starwalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_steel": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_timewarden": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_voidwalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_water_dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "suit_werewolf_pelt": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.suits.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:steel_chestplate"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.suits.title"
+    }
+  },
+  "requirements": [
+    [
+      "suit_leather"
+    ],
+    [
+      "suit_copper"
+    ],
+    [
+      "suit_chainmail"
+    ],
+    [
+      "suit_iron"
+    ],
+    [
+      "suit_golden"
+    ],
+    [
+      "suit_steel"
+    ],
+    [
+      "suit_diamond"
+    ],
+    [
+      "suit_netherite"
+    ],
+    [
+      "suit_abyssite"
+    ],
+    [
+      "suit_konterit"
+    ],
+    [
+      "suit_nightsteel"
+    ],
+    [
+      "suit_werewolf_pelt"
+    ],
+    [
+      "suit_ember_scale"
+    ],
+    [
+      "suit_fire_dragon"
+    ],
+    [
+      "suit_ice_dragon"
+    ],
+    [
+      "suit_lightning_dragon"
+    ],
+    [
+      "suit_nature_dragon"
+    ],
+    [
+      "suit_earth_dragon"
+    ],
+    [
+      "suit_water_dragon"
+    ],
+    [
+      "suit_moonstone"
+    ],
+    [
+      "suit_aquamarine"
+    ],
+    [
+      "suit_dusk"
+    ],
+    [
+      "suit_emberwalker"
+    ],
+    [
+      "suit_voidwalker"
+    ],
+    [
+      "suit_starwalker"
+    ],
+    [
+      "suit_timewarden"
+    ],
+    [
+      "suit_listener"
+    ],
+    [
+      "suit_dungeon_warden"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

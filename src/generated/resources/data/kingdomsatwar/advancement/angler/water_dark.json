@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:angler/sweet_water",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.fish.water",
+      "with": [
+        {
+          "translate": "fishing.kingdomsatwar.habitat.dark"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:dark_oak_sapling"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.water_dark.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

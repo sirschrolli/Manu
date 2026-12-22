@@ -1,0 +1,63 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "army": {
+      "trigger": "minecraft:impossible"
+    },
+    "buildings": {
+      "trigger": "minecraft:impossible"
+    },
+    "citizens": {
+      "trigger": "minecraft:impossible"
+    },
+    "growth": {
+      "trigger": "minecraft:impossible"
+    },
+    "lists": {
+      "trigger": "minecraft:impossible"
+    },
+    "trade": {
+      "trigger": "minecraft:impossible"
+    },
+    "war_and_peace": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "growth"
+    ],
+    [
+      "buildings"
+    ],
+    [
+      "citizens"
+    ],
+    [
+      "army"
+    ],
+    [
+      "war_and_peace"
+    ],
+    [
+      "trade"
+    ],
+    [
+      "lists"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

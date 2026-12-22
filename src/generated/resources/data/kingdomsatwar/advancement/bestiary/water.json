@@ -1,0 +1,129 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_anglerfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_axolotl": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_cod": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_dolphin": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_giant_crab": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_giant_turtle": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_glow_jellyfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_glow_squid": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_manta_ray": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mermaid": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_nautilus": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_pufferfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_salmon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shark": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_squid": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_triton": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_tropical_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_turtle": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.water.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:heart_of_the_sea"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.water.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_cod"
+    ],
+    [
+      "seen_salmon"
+    ],
+    [
+      "seen_pufferfish"
+    ],
+    [
+      "seen_tropical_fish"
+    ],
+    [
+      "seen_axolotl"
+    ],
+    [
+      "seen_turtle"
+    ],
+    [
+      "seen_squid"
+    ],
+    [
+      "seen_glow_squid"
+    ],
+    [
+      "seen_dolphin"
+    ],
+    [
+      "seen_nautilus"
+    ],
+    [
+      "seen_giant_turtle"
+    ],
+    [
+      "seen_manta_ray"
+    ],
+    [
+      "seen_glow_jellyfish"
+    ],
+    [
+      "seen_giant_crab"
+    ],
+    [
+      "seen_shark"
+    ],
+    [
+      "seen_anglerfish"
+    ],
+    [
+      "seen_mermaid"
+    ],
+    [
+      "seen_triton"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

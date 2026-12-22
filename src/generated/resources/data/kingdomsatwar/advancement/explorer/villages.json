@@ -1,0 +1,51 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_fachwerkdorf": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_lehmdorf": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_nordisches_dorf": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_pfahldorf": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_umbrerdorf": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.villages.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.villages.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_fachwerkdorf"
+    ],
+    [
+      "place_nordisches_dorf"
+    ],
+    [
+      "place_lehmdorf"
+    ],
+    [
+      "place_pfahldorf"
+    ],
+    [
+      "place_umbrerdorf"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

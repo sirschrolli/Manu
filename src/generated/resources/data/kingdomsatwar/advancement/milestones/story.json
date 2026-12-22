@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "chapter_abyss": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_chronicle": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_creator": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_crown": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_dragon_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_dragon_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_dragon_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_dragon_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_dragon_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_dragon_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_end": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_nyxar": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_seal": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_void": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.story.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:chronicle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.story.title"
+    }
+  },
+  "requirements": [
+    [
+      "chapter_chronicle"
+    ],
+    [
+      "chapter_dragon_1"
+    ],
+    [
+      "chapter_dragon_2"
+    ],
+    [
+      "chapter_dragon_3"
+    ],
+    [
+      "chapter_dragon_4"
+    ],
+    [
+      "chapter_dragon_5"
+    ],
+    [
+      "chapter_dragon_6"
+    ],
+    [
+      "chapter_seal"
+    ],
+    [
+      "chapter_nyxar"
+    ],
+    [
+      "chapter_crown"
+    ],
+    [
+      "chapter_void"
+    ],
+    [
+      "chapter_abyss"
+    ],
+    [
+      "chapter_creator"
+    ],
+    [
+      "chapter_end"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

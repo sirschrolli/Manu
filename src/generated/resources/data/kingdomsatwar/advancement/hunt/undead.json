@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_bogged": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_drowned": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_ghost_hound": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_ghost_rider": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_husk": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_parched": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_phantom": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_stray": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_zombie": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_zombie_nautilus": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_zombie_villager": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.undead.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.undead.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_zombie"
+    ],
+    [
+      "kill_husk"
+    ],
+    [
+      "kill_drowned"
+    ],
+    [
+      "kill_zombie_villager"
+    ],
+    [
+      "kill_skeleton"
+    ],
+    [
+      "kill_stray"
+    ],
+    [
+      "kill_bogged"
+    ],
+    [
+      "kill_parched"
+    ],
+    [
+      "kill_phantom"
+    ],
+    [
+      "kill_zombie_nautilus"
+    ],
+    [
+      "kill_ghost_hound"
+    ],
+    [
+      "kill_ghost_rider"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,69 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_chorusgarten": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_drachengrab": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_endsteinbruch": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_leerenangler": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_luftschiffwrack": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_phasenheiligtum": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_purpurwarte": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_sternwarte": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.end_places.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:end_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.end_places.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_sternwarte"
+    ],
+    [
+      "place_phasenheiligtum"
+    ],
+    [
+      "place_luftschiffwrack"
+    ],
+    [
+      "place_chorusgarten"
+    ],
+    [
+      "place_purpurwarte"
+    ],
+    [
+      "place_leerenangler"
+    ],
+    [
+      "place_endsteinbruch"
+    ],
+    [
+      "place_drachengrab"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

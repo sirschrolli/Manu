@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/dream_lands",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.land.lies",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.shadow"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:deepslate"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "biome.kingdomsatwar.shadow_depths"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
