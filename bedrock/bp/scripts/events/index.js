@@ -1,0 +1,11 @@
+// Himmel, Jahreszeiten, Wetter und alles, was der ganzen Welt geschieht. frame.js ist das Gerüst (wann, für wen, nach dem Neuladen), jede andere
+// Datei ein Ereignis.
+import "./clock.js";
+import "./weather.js";
+import "./frame.js";
+import "./sky.js";
+import "./veil.js";
+import "./sleep.js";
+import "./bloodmoon.js";
+import "./eclipse.js";
+import "./meteors.js";
