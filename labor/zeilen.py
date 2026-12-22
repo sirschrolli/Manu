@@ -137,17 +137,13 @@ def messen(mod: Path, aus: Path, behalten: int) -> None:
                              f0=round(float(np.median(v)), 1) if len(v) else 0, umfang=round(float(np.percentile(st, 95) - np.percentile(st, 5)), 1),
                              hnr=round(float(np.mean(h[h > -100])), 1), spruenge=round(100 * float(np.mean(sprung > 1.0)), 1), stehend=round(100 * float(np.mean(sprung < 0.02)), 1),
                              jitter=round(100 * parselmouth.praat.call(pp, "Get jitter (local)", 0, 0, 0.0001, 0.02, 1.3), 2))
-    try:
-        import utmosv2
-        m = utmosv2.create_model(pretrained=True, device="cpu")
-        for n in werte:
-            werte[n]["utmos"] = round(float(m.predict(input_path=str(aus / n), device="cpu", num_workers=0, batch_size=1, num_repetitions=1, verbose=False)), 3)
-    except Exception as e:  # noqa: BLE001
-        print("UTMOSv2 geht nicht:", repr(e)[:400])
+    tief = {s: float(np.median([w["f0"] for w in werte.values() if w["sprache"] == s] or [110])) for s in ("de", "en")}
     for n, w in werte.items():
-        # verständlich zuerst, dann der Höreindruck, dann das Maß echter Sprecher (Sprünge und stehende Töne klingen nach Maschine)
-        w["note"] = round(w.get("utmos", 3.0) - 6.0 * w["wer"] - 0.05 * max(0, w["spruenge"] - 4) - 0.04 * max(0, w["stehend"] - 8)
-                          - 0.15 * max(0, w["jitter"] - 3.6) + 0.04 * min(w["umfang"], 14) + 0.3 * min(0, w["sicher"] + 0.35), 3)
+        # verständlich zuerst, dann so nah wie möglich an den Messwerten echter Sprecher (Thorsten: Jitter 2,7–3,6 %, HNR 8,7–11,4 dB, Umfang
+        # 11,6–14,4 Halbtöne); springende und stehende Töne klingen nach Maschine, eine höhere Lage passt nicht zum Erzähler
+        w["note"] = round(-10.0 * w["wer"] - 0.5 * abs(w["jitter"] - 3.15) / 0.4 - 0.4 * abs(w["hnr"] - 10.3) / 1.4 - 0.4 * abs(w["umfang"] - 13.0) / 2.0
+                          - 0.5 * max(0, w["f0"] - tief[w["sprache"]]) / 8.0 - 0.1 * max(0, w["spruenge"] - 4) - 0.04 * max(0, w["stehend"] - 8)
+                          + 2.0 * min(0, w["sicher"] + 0.35), 3)
         print(n, {k: v for k, v in w.items() if k not in ("id", "sprache")}, flush=True)
     gruppen = {}
     for n, w in werte.items():

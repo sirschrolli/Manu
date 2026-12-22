@@ -61,10 +61,9 @@ jobs:
       - name: Verhören und messen
         run: |
           sudo apt-get install -y -q ffmpeg > /dev/null || true
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
           pip install -q faster-whisper jiwer librosa soundfile praat-parselmouth 2>&1 | tail -1
-          GIT_LFS_SKIP_SMUDGE=1 pip install -q "git+https://github.com/sarulab-speech/UTMOSv2.git" 2>&1 | tail -2 || true
-          python auftrag/labor/zeilen.py messen mod out 3 2>&1 | grep -v "it/s\]\|Warning\|warn" | tail -400
+          set -o pipefail
+          python auftrag/labor/zeilen.py messen mod out 2 2>&1 | grep -v "it/s\]\|Warning\|warn" | tail -400
           du -sh out
       - uses: actions/upload-artifact@v7
         with: { name: "zeilen-${{ matrix.teil }}", path: out, retention-days: 14, if-no-files-found: error }
