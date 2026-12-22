@@ -38,10 +38,10 @@ class World:
         self.java = ctx.data("worldgen/feature")
 
     # ------------------------------------------------------------------------------------------------ Schreiben
-    def feature(self, name: str, kind: str, body: dict) -> str:
+    def feature(self, name: str, kind: str, body: dict, version=FORMAT) -> str:
         """Schreibt ein Feature und gibt seine Kennung zurück."""
         full = f"{MOD}:{name}"
-        self.ctx.write("bp", f"features/{name}.json", {"format_version": FORMAT, f"minecraft:{kind}": {"description": {"identifier": full}, **body}})
+        self.ctx.write("bp", f"features/{name}.json", {"format_version": version, f"minecraft:{kind}": {"description": {"identifier": full}, **body}})
         self.features += 1
         return full
 
@@ -64,7 +64,7 @@ class World:
     def patch(self, name: str, places: str, tries: int, spread: int, high: int = 2) -> str:
         """Ein Grüppchen rund um eine Stelle, zur Mitte hin dichter (wie OffsetPlacement.ofTriangle)."""
         return self.feature(name, "scatter_feature", {"places_feature": places, "distribution": {
-            "iterations": tries, "coordinate_eval_order": "xzy", "x": _triangle(-spread, spread), "z": _triangle(-spread, spread), "y": _triangle(-high, high)}})
+            "iterations": tries, "coordinate_eval_order": "xzy", "x": _triangle(-spread, spread), "z": _triangle(-spread, spread), "y": _triangle(-high, high) if high else 0}})
 
     # ------------------------------------------------------------------------------------------------ Erze
     def ore(self, name: str, biomes: list, only: str | None = None, step="underground_pass") -> None:
@@ -114,7 +114,7 @@ class World:
             p = self.placed[name]["placement"]
             one = self.block(name + "_block", f"{MOD}:{flower}", SOILS.get(flower, SOIL), ["minecraft:air", "minecraft:snow_layer"])
             self.rule(name + "_rule", self.patch(name, one, p[4]["count"], p[5]["x"]["max"]), where(self.biomes_of(name)), "after_surface_pass",
-                      {"iterations": 1, "scatter_chance": {"numerator": 1, "denominator": p[0]["chance"]}, "coordinate_eval_order": "xzy",
+                      {"iterations": 1, "scatter_chance": _one_in(p[0]["chance"]), "coordinate_eval_order": "xzy",
                        "x": _uniform(0, 16), "z": _uniform(0, 16), "y": SURFACE})
 
     def crops(self) -> None:
@@ -142,7 +142,7 @@ class World:
             one = self.block(name + "_block", blocks, SOILS.get(block, SOIL), ["minecraft:water"] if shallow else ["minecraft:air", "minecraft:snow_layer"],
                              above=["minecraft:air"] if shallow else None)
             group = self.patch(name, one, tries, spread, 1 if shallow else 2)
-            spots = {"scatter_chance": {"numerator": 1, "denominator": kinds["rarity_filter"]["chance"]}, "coordinate_eval_order": "xzy",
+            spots = {"scatter_chance": _one_in(kinds["rarity_filter"]["chance"]), "coordinate_eval_order": "xzy",
                      "x": _uniform(0, 16), "z": _uniform(0, 16)}
             if nether:      # auf jeder Ebene der Unterwelt: von mehreren Höhen aus nach dem Boden suchen
                 snap = self.feature(name + "_floor", "snap_to_surface_feature", {
@@ -165,13 +165,18 @@ class World:
                                                                    "allow_air_placement": True, "allow_underwater_placement": False})
             height = p["height_range"]["height"]
             self.rule(name + "_rule", snap, where("overworld"), "after_surface_pass", {
-                "iterations": 1, "scatter_chance": {"numerator": 1, "denominator": p["rarity_filter"]["chance"]}, "coordinate_eval_order": "xzy",
+                "iterations": 1, "scatter_chance": _one_in(p["rarity_filter"]["chance"]), "coordinate_eval_order": "xzy",
                 "x": _uniform(0, 16), "z": _uniform(0, 16), "y": _uniform(height["min_inclusive"]["absolute"], height["max_inclusive"]["absolute"])})
 
 
 #: Der erste freie Block über dem Gelände (über dem Wasser) – und über dem Grund (unter dem Wasser)
 SURFACE = "q.heightmap(v.worldx, v.worldz)"
 SEA_FLOOR = "q.above_top_solid(v.worldx, v.worldz)"
+
+
+def _one_in(n: int) -> float:
+    """Einmal in n Fällen, in Prozent. (Als Bruch geschrieben hängt der nächste Würfel daran: Bei „1 von 4“ käme aus vier Spielarten immer die erste.)"""
+    return round(100 / n, 3)
 
 
 def _uniform(low, high) -> dict:
@@ -189,4 +194,6 @@ def run(ctx) -> None:
     world.crops()
     world.crystals()
     worldbiomes.write(ctx)
+    from .landscape import Landscape
+    Landscape(world).run()
     ctx.report(f"{world.features} Features, {world.rules} Regeln")

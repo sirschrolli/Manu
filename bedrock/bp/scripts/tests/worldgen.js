@@ -4,6 +4,13 @@ import { probe } from "./lib/probe.js";
 
 const MOD = "kingdomsatwar:";
 const BIOMES = ["ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows", "mist_moor"].map(n => MOD + n);
+/** Was die Landschaft eines Biomes ausmacht: Mindestens eines davon muss in der gezählten Fläche stehen. */
+const SIGNS = {
+  ash_fields: ["charred_log", "ash_layer", "ember_vent", "glowing_volcanic_rock"], frost_peaks: ["frost_crystal", "glacier_ice", "frost_flower", "icicle"],
+  storm_coast: ["storm_crystal", "fulgurite", "charged_stormstone"], primeval_forest: ["ancient_log", "ancient_leaves", "gnarled_roots", "glowcap"],
+  rock_gorges: ["amber_cluster", "amber_crystal", "rubble"], coral_coast: ["nacre_block", "cockle_shells", "scallop_shells", "glow_coral"],
+  royal_meadows: ["lavender", "garden_rose"], mist_moor: ["reeds", "peat", "moonflower", "quagmire"],
+};
 const SIZE = 80; // Kantenlänge der gezählten Fläche: fünf Chunks
 const short = id => id.replace("minecraft:", "").replace(MOD, "");
 const list = counts => [...counts].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${short(k)} ${n}`).join(", ");
@@ -62,6 +69,9 @@ probe("Biome", async ({ ok, dimension }) => {
       }
       console.warn(`[KAW] BIOM ${short(id)} bei ${Math.round(at.x)} ${Math.round(at.z)}: Biome [${list(biomes)}] oben [${list(top)}] darunter [${list(below)}]`);
       ok(biomes.get(id) > 20, `${id}: kaum Fläche`);
+      const grown = await count(dimension, from, 40, 200, SIGNS[short(id)].map(n => MOD + n), new Map());
+      console.warn(`[KAW] LANDSCHAFT ${short(id)}: ${list(grown) || "nichts"}`);
+      ok(grown.size > 0, `${id}: nichts gewachsen`);
     });
   }
 }, { seconds: 240 });
@@ -110,4 +120,17 @@ probe("Unterwelt und Ende", async ({ ok }) => {
     if (world_ === "nether") ok(found.size > 0, "nichts im Nether");
     else ok(x === 0 ? !found.size : (found.get(MOD + "phasit_ore") ?? 0) > 0, x === 0 ? "Phasit auf der Hauptinsel" : "kein Phasit auf den äußeren Inseln");
   }
+}, { seconds: 200 });
+
+const REALMS = ["ender_moss", "enderwood_log", "chorus_moss", "star_quartz", "ender_mycelium", "ender_mushroom_stem", "ender_fern", "ender_bell"].map(n => MOD + n);
+
+probe("Gegenden im Ende", async ({ ok }) => {
+  const dimension = world.getDimension("the_end"), all = new Map();
+  for (const [i, [x, z]] of [[1300, 1300], [200, -1700], [3300, 2100], [-3600, 200]].entries()) {
+    const found = new Map();
+    await area(dimension, "kaw_ende" + i, x, z, from => count(dimension, from, 0, 112, REALMS, found));
+    for (const [k, n] of found) all.set(k, (all.get(k) ?? 0) + n);
+    console.warn(`[KAW] ENDE bei ${x} ${z}: ${list(found) || "nichts"}`);
+  }
+  for (const id of ["ender_moss", "chorus_moss", "star_quartz", "ender_mycelium"]) ok(all.has(MOD + id), `nirgends ${id}`);
 }, { seconds: 200 });

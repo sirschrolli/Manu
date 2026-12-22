@@ -41,9 +41,9 @@ def bedrock_biome(java: str) -> str:
 
 #: Woran man ein Biom von Minecraft in Bedrock erkennt. (Nach dem Namen darf eine feature_rule nicht fragen, nur nach Merkmalen; „!“ = hat es nicht.)
 MARKS = {
-    "plains": "plains !mutated", "sunflower_plains": "plains mutated", "forest": "oak_forest", "birch_forest": "birch !mutated", "birch_forest_mutated": "birch mutated",
+    "plains": "plains !mutated !kaw_royal_meadows", "sunflower_plains": "plains mutated", "forest": "oak_forest", "birch_forest": "birch !mutated", "birch_forest_mutated": "birch mutated",
     "roofed_forest": "roofed", "cold_beach": "beach cold", "ice_plains": "ice_plains !mutated", "ice_plains_spikes": "ice_plains mutated", "cold_taiga": "taiga cold",
-    "swampland": "swamp !kaw_mist_moor", "savanna": "savanna !plateau !mutated", "savanna_plateau": "savanna plateau", "savanna_mutated": "savanna mutated !plateau",
+    "swampland": "swamp !kaw_mist_moor", "savanna": "savanna !plateau !mutated !kaw_rock_gorges", "savanna_plateau": "savanna plateau", "savanna_mutated": "savanna mutated !plateau",
     "stony_peaks": "mountains !frozen !cold !meadow !cherry_grove !hills !mesa", "hell": "nether_wastes",
 }
 
@@ -101,7 +101,7 @@ def _strata() -> list:
 #: Name -> alles über das Biom. `replaces`: [(Biom in Java, Anteil)]; Farben: Himmel, Dunst, Wasser, Unterwasserdunst, Gras, Laub
 BIOMES = {
     "ash_fields": {
-        "climate": (2.0, 0.0), "replaces": [("desert", 0.38)], "scale": 0.6, "tags": ["desert_like"],
+        "climate": (2.0, 0.0), "replaces": [("desert", 0.38)], "scale": 0.6, "tags": ["kaw_wasteland"],
         "surface": {"top": _own("ash_block"), "mid": _own("cinder_soil"), "foundation": "minecraft:stone", "sea_floor": _own("cinder_soil")},
         "patches": [_patch(0.28, 1.0, 0.0625, top=_own("volcanic_rock"), mid=_own("volcanic_rock")), _patch(-0.06, 0.02, 0.0625, top=_own("cinder_soil")),
                     _patch(0.18, 0.28, 0.04, top=_own("cinder_soil"))],
@@ -111,7 +111,7 @@ BIOMES = {
         "climate": (-0.7, 0.9), "replaces": [("frozen_peaks", 1.0), ("snowy_slopes", 0.5)], "scale": 0.6, "tags": ["mountains", "frozen"],
         "surface": {"top": "minecraft:snow", "mid": "minecraft:snow", "foundation": "minecraft:stone", "sea_floor": _own("rime_stone")},
         "patches": [_patch(-0.5, 0.2, 0.0625, mid="minecraft:packed_ice"), _patch(0.0, 0.18, 0.0625, top="minecraft:packed_ice"),
-                    _patch(0.0, 0.03, 0.5, top=_own("glacier_ice")), _patch(0.3, 1.0, 0.05, top=_own("frozen_soil"), mid=_own("frozen_soil")),
+                    _patch(0.0, 0.03, 0.5, top=_own("glacier_ice")), _patch(0.45, 1.0, 0.05, top=_own("frozen_soil"), mid=_own("frozen_soil")),
                     _patch(0.45, 0.58, 0.2, top="minecraft:powder_snow")],
         "steep": _own("rime_stone"),
         "colors": (0xB4CCE8, 0xDAE6F4, 0x3A6EA5, 0x2A4A7A, 0x86B69C, 0x66A486), "music": "frozen_peaks"},
@@ -123,13 +123,13 @@ BIOMES = {
         "steep": _own("stormstone"),
         "colors": (0x7A8AA4, 0x9AA8BC, 0x3A5A7A, 0x1E3448, 0x6E8A70, 0x5E7A62), "music": "stony_peaks"},
     "primeval_forest": {
-        "climate": (0.7, 0.9), "replaces": [("forest", 0.25)], "scale": 0.6, "tags": ["animal", "forest_like"],
+        "climate": (0.7, 0.9), "replaces": [("forest", 0.25)], "scale": 0.6, "tags": ["animal", "kaw_woodland"],
         "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:mud"},
         "patches": [_patch(0.22, 1.0, 0.0625, top="minecraft:podzol", mid="minecraft:dirt_with_roots"), _patch(0.3, 1.0, 0.04, top="minecraft:moss_block"),
                     _patch(-0.31, -0.27, 0.0625, top="minecraft:coarse_dirt"), _patch(0.62, 1.0, 0.5, top=_own("glowing_moss"))],
         "colors": (0x86B4D2, 0xA6C6A8, 0x2E7A5A, 0x1E4A3A, 0x4E8E34, 0x3E7E2C), "music": "mega_taiga"},
     "rock_gorges": {
-        "climate": (1.6, 0.05), "replaces": [("savanna_plateau", 1.0), ("windswept_savanna", 1.0)], "scale": 0.6, "tags": ["animal", "savanna_like"],
+        "climate": (1.6, 0.05), "replaces": [("savanna_plateau", 1.0), ("windswept_savanna", 1.0)], "scale": 0.6, "tags": ["animal", "savanna"],
         "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:gravel"},
         "patches": [*_strata(), _patch(0.12, 0.3, 0.0625, top="minecraft:coarse_dirt"), _patch(0.3, 1.0, 0.0625, top=_own("rubble"), mid=_own("rubble"))],
         "steep": _own("shale"),
@@ -139,7 +139,7 @@ BIOMES = {
         "surface": {"top": "minecraft:sand", "mid": "minecraft:sand", "foundation": "minecraft:stone", "sea_floor": "minecraft:sand"},
         "patches": [], "colors": (0x7ACCF0, 0xC4ECF4, 0x2FD4C8, 0x0B5C66, 0x7ACC5A, 0x5ABC4A)},
     "royal_meadows": {
-        "climate": (0.8, 0.5), "replaces": [("plains", 0.3)], "scale": 0.6, "tags": ["animal", "bee_habitat"],
+        "climate": (0.8, 0.5), "replaces": [("plains", 0.3)], "scale": 0.6, "tags": ["animal", "plains", "bee_habitat"],
         "surface": {"top": "minecraft:grass_block", "mid": "minecraft:dirt", "foundation": "minecraft:stone", "sea_floor": "minecraft:gravel"},
         "patches": [], "colors": (0x82B4FA, 0xC4DAFF, 0x3F76E4, 0x050533, 0x79C85A, 0x5FB848), "music": "meadow"},
     "mist_moor": {
