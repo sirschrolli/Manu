@@ -49,20 +49,19 @@ def cube(raw, pivot, size):
     if not faces:
         return None
     grown = np.concatenate(list(faces.values()))
-    grow = [None, None, None]
+    grow = [None, None, None]          # Wuchs je Achse, nach außen positiv; Java verkleinert viele Quader (negativ), oft je Achse verschieden
     for axis in range(3):
         for sign, edge, pick in (("-", lo, np.min), ("+", hi, np.max)):
             if "xyz"[axis] + sign in faces or len(faces) >= 3:
-                grow[axis] = abs(pick(grown[:, axis]) - edge[axis])
+                shift = pick(grown[:, axis]) - edge[axis]
+                grow[axis] = shift if sign == "+" else -shift
                 break
     known = [g for g in grow if g is not None]
-    inflate = known[0] if known and max(known) - min(known) < 5e-3 else 0.0
-    if known and max(known) - min(known) >= 5e-3:
+    even = not known or max(known) - min(known) < 5e-3
+    inflate = known[0] if known and even else 0.0
+    if not even:
         g = np.array([x or 0.0 for x in grow])
         lo, hi = lo - g, hi + g
-    # (gewachsene kleinere Quader: negativer Wuchs)
-    if known and "x-" in faces and faces["x-"][:, 0].min() > lo[0] + 5e-3 and inflate:
-        inflate = -inflate
     out = {"origin": vec(pivot[0] + lo[0], 24 - (pivot[1] + hi[1]), pivot[2] + lo[2]), "size": vec(*(hi - lo))}
     if abs(inflate) > EPS:
         out["inflate"] = rnd(inflate)
@@ -76,7 +75,7 @@ def cube(raw, pivot, size):
         return v[0, 3], v[0, 4]
 
     whole = all(abs(x - round(x)) < EPS for x in (w, h, d))
-    if len(faces) == 6 and whole:
+    if len(faces) == 6 and whole and even:          # (bei krummen Maßen rundet Bedrock die Abwicklung ab – dann lieber jede Seite einzeln)
         (ul, vt), (ur, vb) = at("z-", x=0, y=0), at("z-", x=1, y=1)
         mirror = ul > ur + EPS
         u0, v0 = min(ul, ur) - d, vt - d
