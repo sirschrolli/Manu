@@ -49,6 +49,8 @@ public final class VillageBuilder {
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     /** Zäune, Scheiben, Mauern …: ihre Verbindungen werden am Ende aus den Nachbarn berechnet. */
     private final List<BlockPos> shaped = new ArrayList<>();
+    /** Treppen, deren Ecken sich wie im Spiel aus den Nachbarn ergeben ({@link #join}). */
+    private final List<BlockPos> joined = new ArrayList<>();
     /** Zierrat, der Halt braucht (Ranken, Flechten, Schnee, Seegurken, Korallenfächer, Pflanzen) – wird am Ende geprüft. */
     private final List<BlockPos> fragile = new ArrayList<>();
     /** Leitern: Fehlt am Ende die Wand dahinter (ein Fenster, eine Strebe), wird sie aus dem Stoff darunter ergänzt. */
@@ -99,6 +101,17 @@ public final class VillageBuilder {
     /** Liegt der Punkt (in Gebäude-Koordinaten) im aktuellen Chunk? */
     public boolean here(int x, int y, int z) {
         return this.inside(this.world(x, y, z));
+    }
+
+    /**
+     * Die Treppe an dieser Stelle formt am Ende ihre Ecken nach den Nachbarn, wie beim Bauen von Hand (seit 1.0 Beta 17, für die gezeichneten
+     * Häuser der Dörfer; Dächer, die der Bauhelfer selbst zieht, setzen ihre Ecken gleich richtig).
+     */
+    public void join(int x, int y, int z) {
+        BlockPos pos = this.world(x, y, z);
+        if (this.inside(pos)) {
+            this.joined.add(pos);
+        }
     }
 
     // =====================================================================================
@@ -647,6 +660,16 @@ public final class VillageBuilder {
             }
         }
         this.shaped.clear();
+        for (BlockPos pos : this.joined) {
+            this.reshape(pos);
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                neighbour.setWithOffset(pos, dir);
+                if (!this.chunkBox.isInside(neighbour) && this.level.getBlockState(neighbour).getBlock() instanceof StairBlock) {
+                    this.reshape(neighbour.immutable());
+                }
+            }
+        }
+        this.joined.clear();
         // Zierrat ohne Halt fiele im Spiel beim nächsten Anstoß ab (und läge als Gegenstand herum): gleich weg damit. Geprüft wird
         // nur, was ganz innerhalb dieses Chunks liegt – jenseits der Grenze steht der Halt vielleicht erst, wenn der Nachbar baut.
         for (BlockPos pos : this.fragile) {

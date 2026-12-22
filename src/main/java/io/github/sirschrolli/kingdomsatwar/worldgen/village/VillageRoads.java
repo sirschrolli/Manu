@@ -14,6 +14,9 @@ import net.minecraft.world.level.block.state.properties.Half;
  * Die Wege eines Dorfs: drei Blöcke breit, je nach Bauweise ein Trampelpfad mit Kies (Fachwerk), Kies und Kopfsteine
  * (nordisch), Sandsteinplatten (Lehm) oder ein Bohlensteg (Pfahlbau). Wo der Weg eine Stufe nimmt, liegen Steinstufen;
  * über Wasser und Senken führt eine Brücke mit Geländer, alle paar Blöcke steht ein Laternenpfahl am Rand.
+ *
+ * <p>Seit 1.0 Beta 17 laufen sie in Bögen, reichen mit einem Zugang bis vor jede Tür, führen am Dorfeingang durch ein Tor
+ * ({@link VillageGates}) und verlieren sich dahinter als Feldweg im Gras.
  */
 final class VillageRoads {
     private VillageRoads() {}
@@ -29,10 +32,15 @@ final class VillageRoads {
         int length = heights.length - 1;
         for (int t = piece.skip(); t <= length; t++) {
             int y = heights[t];
-            int cx = start.getX() + dir.getStepX() * t;
-            int cz = start.getZ() + dir.getStepZ() * t;
+            int shift = piece.shift(t);
+            int cx = start.getX() + dir.getStepX() * t + side.getStepX() * shift;
+            int cz = start.getZ() + dir.getStepZ() * t + side.getStepZ() * shift;
             boolean bridge = (flags[t] & KingdomVillagePiece.BRIDGE) != 0;
             boolean railings = bridge && (!stilt || overWater(b, cx, y, cz));
+            if ((flags[t] & KingdomVillagePiece.TRACK) != 0 && !bridge) {
+                track(b, p, t, y, cx, cz, side, length);
+                continue;
+            }
             // Stufe: der höhere Block bekommt eine Treppe zum niedrigeren Nachbarn hin (auf Brücken und Stegen aus Holz)
             int prev = t > 0 ? heights[t - 1] : y;
             int next = t < length ? heights[t + 1] : y;
@@ -42,19 +50,22 @@ final class VillageRoads {
             } else if (next == y - 1 && prev >= y) {
                 stairs = dir.getOpposite();
             }
-            int reach = railings ? 2 : 1;
-            for (int w = -reach; w <= reach; w++) {
+            int left = piece.wide(t, false);
+            int right = piece.wide(t, true);
+            int rail = railings ? 1 : 0;
+            for (int w = -left - rail; w <= right + rail; w++) {
                 int x = cx + side.getStepX() * w;
                 int z = cz + side.getStepZ() * w;
                 if (!b.chunkBox.isInside(x, y, z)) {
                     continue;
                 }
                 pos.set(x, y, z);
-                boolean edge = Math.abs(w) == 2;
+                boolean edge = w < -left || w > right;
+                boolean apron = Math.abs(w) > 1;
                 if (bridge || stilt) {
-                    b.setWorld(pos, edge ? p.trimPlanks() : stairs != null ? woodStairs(p, stairs) : p.planks());
+                    b.setWorld(pos, edge ? p.trimPlanks() : stairs != null && !apron ? woodStairs(p, stairs) : p.planks());
                     // Pfosten an den Rändern bis zum Grund
-                    if (Math.abs(w) == reach && t % (stilt ? 3 : 4) == 0 && (bridge || stilt && y > ground(b, x, y, z) + 1)) {
+                    if ((w == -left - rail || w == right + rail) && t % (stilt ? 3 : 4) == 0 && (bridge || stilt && y > ground(b, x, y, z) + 1)) {
                         post(b, p, x, y - 1, z);
                     }
                     if (edge) {
@@ -62,11 +73,20 @@ final class VillageRoads {
                     }
                 } else {
                     fillBelow(b, p, x, y - 1, z, 6);
-                    b.setWorld(pos.set(x, y, z), stairs != null ? stoneStairs(p, stairs) : surface(b, p, x, y, z, w));
+                    b.setWorld(pos.set(x, y, z), stairs != null && !apron ? stoneStairs(p, stairs) : surface(b, p, x, y, z, w));
                 }
                 if (!edge || !railings) {
                     clearAbove(b, x, y, z, 4);
                 }
+            }
+            if (p.fine() && !bridge && !stilt) {
+                // wo der Weg in den Hang schneidet, hält eine Trockenmauer die Erde
+                for (int w : new int[] {-left - 1, right + 1}) {
+                    VillageTerraces.face(b, p, cx + side.getStepX() * w, y, cz + side.getStepZ() * w);
+                }
+            }
+            if ((flags[t] & KingdomVillagePiece.GATE) != 0) {
+                VillageGates.build(b, p, piece.villageName(), new BlockPos(cx, y, cz), dir, piece.seed());
             }
             // Laternen
             if ((flags[t] & (KingdomVillagePiece.LAMP_LEFT | KingdomVillagePiece.LAMP_RIGHT)) != 0) {
@@ -76,8 +96,32 @@ final class VillageRoads {
         }
     }
 
+    /**
+     * Der Feldweg hinter dem Dorfeingang (seit 1.0 Beta 17): zwei ausgetretene Spuren im Gras, die nach und nach schmaler und lückiger werden.
+     * Er liegt auf dem Gelände, wie es ist – nur kleine Unebenheiten werden ausgeglichen.
+     */
+    private static void track(VillageBuilder b, VillagePalette p, int t, int y, int cx, int cz, Direction side, int length) {
+        for (int w = -1; w <= 1; w++) {
+            int x = cx + side.getStepX() * w;
+            int z = cz + side.getStepZ() * w;
+            if (!b.chunkBox.isInside(x, y, z)) {
+                continue;
+            }
+            float n = noise(b, x, z);
+            boolean worn = n < (w == 0 ? 0.35f : 0.35f + 0.09f * (length - t));
+            fillBelow(b, p, x, y - 1, z, 3);
+            BlockState turf = b.level.getBlockState(new BlockPos(x, y, z));
+            BlockState ground = p.style == VillageStyle.CLAY ? Blocks.SAND.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+            if (turf.is(net.minecraft.tags.BlockTags.DIRT) && !turf.is(Blocks.DIRT) || turf.is(net.minecraft.tags.BlockTags.SAND)) {
+                ground = turf;
+            }
+            b.setWorld(new BlockPos(x, y, z), worn ? n < 0.2f ? Blocks.COARSE_DIRT.defaultBlockState() : surface(b, p, x, y, z, w) : ground);
+            clearAbove(b, x, y, z, 4);
+        }
+    }
+
     /** Oberfläche des Wegs: ein Gemisch, damit er nicht wie gegossen aussieht. */
-    private static BlockState surface(VillageBuilder b, VillagePalette p, int x, int y, int z, int w) {
+    static BlockState surface(VillageBuilder b, VillagePalette p, int x, int y, int z, int w) {
         float n = noise(b, x, z);
         boolean middle = w == 0;
         return switch (p.style) {
@@ -92,7 +136,7 @@ final class VillageRoads {
         };
     }
 
-    private static float noise(VillageBuilder b, int x, int z) {
+    static float noise(VillageBuilder b, int x, int z) {
         // in Weltkoordinaten (die Wege kennen keine Drehung)
         long h = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ 0x5DEECE66DL;
         h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;

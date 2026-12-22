@@ -89,4 +89,10 @@ final class VillageTerrain implements VillageGround {
     public boolean buildable(int x, int z) {
         return this.biomeClass(x, z) == OWN;
     }
+
+    @Override
+    public boolean wood(int x, int z) {
+        Holder<Biome> biome = this.biome(x, z);
+        return biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA);
+    }
 }

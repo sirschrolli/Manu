@@ -240,7 +240,7 @@ final class VillageGreens {
         };
     }
 
-    private static BlockState path(VillageBuilder b, VillagePalette p, int x, int z) {
+    static BlockState path(VillageBuilder b, VillagePalette p, int x, int z) {
         return switch (p.style) {
             case CLAY -> Blocks.SMOOTH_SANDSTONE.defaultBlockState();
             case NORDIC -> b.noise(x, 1, z) < 0.5f ? Blocks.GRAVEL.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState();

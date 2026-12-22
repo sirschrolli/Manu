@@ -30,6 +30,25 @@ public final class VillagePalette {
     public final Block shutter;
     public final Block pane;
     public final Block lantern;
+    /** Der Farbklang des Dorfs (seit 1.0 Beta 17); {@code null}: ein Dorf aus einer älteren Fassung, das weiter aussieht wie damals. */
+    public final @org.jspecify.annotations.Nullable VillageTone tone;
+
+    /** Dieselben Baustoffe unter den Dächern des Farbklangs {@code tone}. */
+    VillagePalette(VillagePalette base, VillageTone tone) {
+        this.style = base.style;
+        this.variant = base.variant;
+        this.night = base.night;
+        this.stone = base.stone;
+        this.stoneAlt = base.stoneAlt;
+        this.wood = base.wood;
+        this.trim = base.trim;
+        this.roof = tone.main();
+        this.roofAlt = tone.accent();
+        this.shutter = base.shutter;
+        this.pane = base.pane;
+        this.lantern = base.lantern;
+        this.tone = tone;
+    }
 
     VillagePalette(VillageStyle style, int variant, BuildingSet stone, BuildingSet stoneAlt, VillageStyle.WoodSet wood,
             VillageStyle.WoodSet trim, BuildingSet roof, BuildingSet roofAlt, Block shutter, Block pane, Block lantern) {
@@ -50,6 +69,12 @@ public final class VillagePalette {
         this.shutter = shutter;
         this.pane = pane;
         this.lantern = lantern;
+        this.tone = null;
+    }
+
+    /** Das Aussehen seit 1.0 Beta 17 (reichere Wände, Dächer mit Ortgang, Tore, Mauern)? */
+    public boolean fine() {
+        return this.tone != null;
     }
 
     public BlockState stone() {

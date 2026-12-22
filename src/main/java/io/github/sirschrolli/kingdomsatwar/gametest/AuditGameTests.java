@@ -42,10 +42,15 @@ final class AuditGameTests {
 
     static {
         for (VillageStyle style : VillageStyle.values()) {
-            TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_" + style.id(), () -> helper -> villages(helper, style, false)));
+            TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_" + style.id(), () -> helper -> villages(helper, style, false, false)));
+            // seit 1.0 Beta 17: dieselben Gebäude im neuen Aussehen und alle gezeichneten Entwürfe
+            TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_new_" + style.id(), () -> helper -> villages(helper, style, false, true)));
+            TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_plans_" + style.id(), () -> helper -> plans(helper, style, false)));
         }
         // das Vampirdorf (2.1): Fachwerk in der Spielart der Nacht – Särge statt Betten, ein Friedhof
-        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_vampire", () -> helper -> villages(helper, VillageStyle.TIMBER, true)));
+        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_vampire", () -> helper -> villages(helper, VillageStyle.TIMBER, true, false)));
+        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_new_vampire", () -> helper -> villages(helper, VillageStyle.TIMBER, true, true)));
+        TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_village_plans_vampire", () -> helper -> plans(helper, VillageStyle.TIMBER, true)));
         for (Rotation rotation : Rotation.values()) {
             TESTS.add(ModGameTests.TEST_FUNCTIONS.register("audit_town_" + rotation.ordinal(), () -> helper -> town(helper, rotation)));
         }
@@ -67,12 +72,15 @@ final class AuditGameTests {
 
     /**
      * Jedes Dorfgebäude einer Bauweise in allen vier Drehungen (je Drehung eine andere Spielart und ein anderer Zufall);
-     * {@code night}: in den Spielarten des Vampirdorfs.
+     * {@code night}: in den Spielarten des Vampirdorfs, {@code fine}: im Aussehen seit 1.0 Beta 17 (je Drehung ein anderer Farbklang).
      */
-    private static void villages(GameTestHelper helper, VillageStyle style, boolean night) {
+    private static void villages(GameTestHelper helper, VillageStyle style, boolean night, boolean fine) {
         ServerLevel level = helper.getLevel();
         List<String> problems = new ArrayList<>();
         for (VillageBuilding kind : VillageBuilding.values()) {
+            if (kind.drawn()) {
+                continue;       // die gibt es nur als Entwürfe, siehe plans
+            }
             for (Rotation rotation : Rotation.values()) {
                 TownGameTests.clearArea(helper);
                 // wie im Dorf: der Fußboden in der Schicht des Wegs (der Weg vor der Tür gleich hoch); im Pfahldorf darüber
@@ -80,8 +88,11 @@ final class AuditGameTests {
                 int floor = style == VillageStyle.STILT ? ground + 2 : ground - 1;
                 BlockPos origin = centered(helper, new BlockPos(24, floor, 24), kind.width, kind.depth, rotation);
                 long seed = 31L * kind.ordinal() + style.ordinal() + 1000L * rotation.ordinal();
-                KingdomVillagePiece piece = KingdomVillagePiece.single(style, (night ? VillageStyle.NIGHT : 0) + rotation.ordinal() % 3, kind, origin,
-                        rotation, seed);
+                int variant = (night ? VillageStyle.NIGHT : 0) + rotation.ordinal() % 3;
+                // Dachfarben, Wandmischung und Wandart: je Drehung andere
+                int tone = rotation.ordinal() | rotation.ordinal() << 4 | rotation.ordinal() << 8;
+                KingdomVillagePiece piece = fine ? KingdomVillagePiece.single(style, variant, kind, origin, rotation, seed, "", tone, false)
+                        : KingdomVillagePiece.single(style, variant, kind, origin, rotation, seed);
                 BoundingBox box = piece.getBoundingBox();
                 BoundingBox all = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
                 piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
@@ -99,6 +110,54 @@ final class AuditGameTests {
         }
         TownGameTests.clearArea(helper);
         report(helper, "Dorf " + (night ? "vampire" : style.id()), problems);
+    }
+
+    /**
+     * Jeder gezeichnete Entwurf für die Dörfer einer Bauweise (seit 1.0 Beta 17), in allen vier Drehungen – jedes Mal in einer anderen Wandart,
+     * jedes zweite Mal gespiegelt. Außerdem: Jeder Entwurf hat ein Bett für jeden, der darin wohnt, und Plätze, die man von der Straße aus
+     * zu Fuß erreicht.
+     */
+    private static void plans(GameTestHelper helper, VillageStyle style, boolean night) {
+        ServerLevel level = helper.getLevel();
+        List<String> problems = new ArrayList<>();
+        int count = 0;
+        for (VillageBuilding kind : VillageBuilding.values()) {
+            for (var plan : io.github.sirschrolli.kingdomsatwar.economy.town.VillagePlans.of(style, night, kind)) {
+                count++;
+                for (Rotation rotation : Rotation.values()) {
+                    TownGameTests.clearArea(helper);
+                    int ground = TownGameTests.ground(helper);
+                    int floor = style == VillageStyle.STILT ? ground + 2 : ground - 1;
+                    int variant = (night ? VillageStyle.NIGHT : 0) + rotation.ordinal() % 3;
+                    int tone = rotation.ordinal() | rotation.ordinal() << 4 | rotation.ordinal() << 8;
+                    boolean mirrored = rotation.ordinal() % 2 == 1;
+                    KingdomVillagePiece probe = KingdomVillagePiece.single(style, variant, kind, BlockPos.ZERO, rotation, 1L, plan.id(), tone, mirrored);
+                    BlockPos origin = centered(helper, new BlockPos(24, floor, 24), probe.width(), probe.depth(), rotation);
+                    KingdomVillagePiece piece = KingdomVillagePiece.single(style, variant, kind, origin, rotation, 31L * count + rotation.ordinal(),
+                            plan.id(), tone, mirrored);
+                    BoundingBox box = piece.getBoundingBox();
+                    BoundingBox all = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
+                    piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
+                            ChunkPos.containing(origin), origin);
+                    if (style == VillageStyle.STILT) {
+                        stiltAccess(helper, level, origin, rotation, piece.width(), ground);
+                    }
+                    String name = (night ? "vampire" : style.id()) + "/" + kind.id() + "/" + plan.id() + " " + rotation.name().toLowerCase();
+                    BoundingBox scan = new BoundingBox(box.minX(), origin.getY() - 14, box.minZ(), box.maxX(), origin.getY() + piece.height() + 2, box.maxZ());
+                    for (String p : BuildAudit.check(level, scan, local(origin, rotation))) {
+                        problems.add(name + ": " + p);
+                    }
+                    for (String p : piece.problems()) {
+                        problems.add(name + ": " + p);
+                    }
+                    level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.AABB.of(box).inflate(4.0))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                }
+            }
+        }
+        TownGameTests.clearArea(helper);
+        KingdomsAtWar.LOGGER.info("[Test] {} Entwürfe für {} geprüft", count, night ? "Vampirdörfer" : style.id());
+        report(helper, "Entwürfe " + (night ? "vampire" : style.id()), problems);
     }
 
     /** Jeder Entwurf jedes Gebäudes der eigenen Siedlung in einer Drehung. */

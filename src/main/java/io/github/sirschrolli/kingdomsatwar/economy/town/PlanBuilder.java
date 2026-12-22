@@ -669,18 +669,18 @@ final class PlanBuilder {
         return this.roofTops.getOrDefault(BlockPos.asLong(x, 0, z), Integer.MIN_VALUE);
     }
 
-    private @Nullable Paint paint;
+    private final List<Paint> paints = new ArrayList<>();
     private boolean mirrored;
 
-    /** Ein anderer Anstrich für den fertigen Plan (siehe {@link Paint}). */
+    /** Ein anderer Anstrich für den fertigen Plan (siehe {@link Paint}); ein zweiter kommt über den ersten. */
     PlanBuilder paint(Paint paint) {
-        this.paint = paint;
+        this.paints.add(paint);
         return this;
     }
 
-    /** Spiegelt den fertigen Plan: Was links war, liegt rechts – samt Betten, Truhe, Arbeitsplatz und Eingang. */
+    /** Spiegelt den fertigen Plan: Was links war, liegt rechts – samt Betten, Truhe, Arbeitsplatz und Eingang. Zweimal hebt sich auf. */
     PlanBuilder mirrored() {
-        this.mirrored = true;
+        this.mirrored = !this.mirrored;
         return this;
     }
 
@@ -730,9 +730,9 @@ final class PlanBuilder {
         if (!this.roofParts.isEmpty()) {
             this.roofs();
         }
-        if (this.paint != null) {
-            this.plan.replaceAll((pos, state) -> this.paint.apply(state));
-            this.foundation = this.paint.apply(this.foundation);
+        for (Paint paint : this.paints) {
+            this.plan.replaceAll((pos, state) -> paint.apply(state));
+            this.foundation = paint.apply(this.foundation);
         }
         if (this.mirrored) {
             this.applyMirror();

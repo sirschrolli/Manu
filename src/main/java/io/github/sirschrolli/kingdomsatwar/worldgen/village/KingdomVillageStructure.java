@@ -44,7 +44,13 @@ public class KingdomVillageStructure extends Structure {
 
     /** Nur für die Entwicklung: Bericht über jede geplante Siedlung (welche Bauplätze warum abgelehnt wurden). */
     public static void debug(java.util.function.@org.jspecify.annotations.Nullable Consumer<String> consumer) {
+        debug(consumer, true);
+    }
+
+    /** Wie oben; ohne {@code maps} fehlen die Pläne von oben (sie sehen sich das ganze Land an, das dauert). */
+    public static void debug(java.util.function.@org.jspecify.annotations.Nullable Consumer<String> consumer, boolean maps) {
         VillagePlanner.debug = consumer;
+        VillagePlanner.debugMaps = maps;
     }
 
     public VillageStyle style() {
@@ -64,6 +70,15 @@ public class KingdomVillageStructure extends Structure {
     public static List<KingdomVillagePiece> planFlat(VillageStyle style, @org.jspecify.annotations.Nullable VillageLayout layout, int cx, int cz,
             int y, long seed, boolean vampire) {
         return VillagePlanner.plan(style, cx, cz, seed, VillageGround.flat(y, y - 8, false), layout, vampire);
+    }
+
+    /**
+     * Wie {@link #planFlat(VillageStyle, VillageLayout, int, int, int, long, boolean)}, aber in einer Landschaft nach Formel (seit 1.0 Beta 17,
+     * für einen Hang oder ein Ufer): {@code height} gibt den obersten Block, unter {@code sea} steht Wasser.
+     */
+    public static List<KingdomVillagePiece> planOn(VillageStyle style, @org.jspecify.annotations.Nullable VillageLayout layout, int cx, int cz, long seed,
+            java.util.function.IntBinaryOperator height, int sea, boolean vampire) {
+        return VillagePlanner.plan(style, cx, cz, seed, VillageGround.shaped(height, sea), layout, vampire);
     }
 
     /**

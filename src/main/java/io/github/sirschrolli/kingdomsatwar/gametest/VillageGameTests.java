@@ -64,6 +64,8 @@ final class VillageGameTests {
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGE_BUILDINGS =
             ModGameTests.TEST_FUNCTIONS.register("village_buildings", () -> VillageGameTests::buildings);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGE_PLANS =
+            ModGameTests.TEST_FUNCTIONS.register("village_plan_residents", () -> VillageGameTests::plans);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VILLAGER_SLEEPS =
             ModGameTests.TEST_FUNCTIONS.register("villager_sleeps", () -> VillageGameTests::sleeps);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VAMPIRE_SLEEPS =
@@ -85,6 +87,7 @@ final class VillageGameTests {
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
         add(event, environment, VILLAGE_BUILDINGS, 200);
+        add(event, environment, VILLAGE_PLANS, 400);
         add(event, environment, VILLAGER_SLEEPS, 1600);
         add(event, environment, VAMPIRE_SLEEPS, 1600);
         add(event, environment, VILLAGER_WORKS, 1200);
@@ -153,18 +156,12 @@ final class VillageGameTests {
         int residents = 0;
         for (VillageStyle style : VillageStyle.values()) {
             for (VillageBuilding kind : VillageBuilding.values()) {
-                if (kind == VillageBuilding.MARKET_STALL) {
+                if (kind == VillageBuilding.MARKET_STALL || kind.drawn()) {
                     continue;
                 }
                 clear(helper);
                 int floor = style == VillageStyle.STILT ? 2 : 0;
-                if (floor > 0) {
-                    // der Steg vor dem Pfahlbau (wie im Dorf auf Höhe des Fußbodens)
-                    for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(24 - kind.width / 2 - 3, floor, 9)),
-                            helper.absolutePos(new BlockPos(24 + kind.width / 2 + 3, floor, 13)))) {
-                        level.setBlock(pos, Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
-                    }
-                }
+                deck(helper, floor, kind.width / 2);
                 KingdomVillagePiece piece = build(helper, style, kind, new BlockPos(24 - kind.width / 2, floor, 14), Rotation.NONE);
                 String name = style.id() + "/" + kind.id();
                 int before = problems.size();
@@ -178,62 +175,7 @@ final class VillageGameTests {
                     problems.add(name + ": keine Bewohner");
                 }
                 residents += here.size();
-                // von der Straße vor dem Haus aus muss jeder Bewohner sein Bett und seinen Arbeitsplatz erreichen
-                BlockPos street = helper.absolutePos(new BlockPos(24, floor + 1, 11));
-                for (VillagerEntity v : here) {
-                    String who = name + " (" + v.getProfession().id() + ")";
-                    // ins Bett geht es vom Arbeitsplatz aus (oder von der Straße, wer keinen hat)
-                    BlockPos from = v.getWork() != null ? v.getWork() : street;
-                    v.teleportTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5);
-                    v.setOnGround(true);
-                    BlockPos bed = v.getBed();
-                    if (bed != null) {
-                        BlockState state = level.getBlockState(bed);
-                        if (!(state.getBlock() instanceof AbstractBedBlock)) {
-                            problems.add(who + ": Bett fehlt");
-                        } else if (state.getValue(BedBlock.PART) != BedPart.HEAD) {
-                            problems.add(who + ": Bett ist das Fußende");
-                        } else {
-                            var standUp = AbstractBedBlock.findStandUpPosition(v.getType(), level, bed, state.getValue(BedBlock.FACING), 0.0f);
-                            if (standUp.isEmpty()) {
-                                problems.add(who + ": kein Platz zum Aufstehen am Bett");
-                            } else if (!reachable(v, BlockPos.containing(standUp.get()))) {
-                                problems.add(who + ": kein Weg zum Bett " + helper.relativePos(bed));
-                            }
-                            if (!insideWalls(helper, bed)) {
-                                problems.add(who + ": Bett steckt in der Wand");
-                            }
-                        }
-                    }
-                    BlockPos work = v.getWork();
-                    v.teleportTo(street.getX() + 0.5, street.getY(), street.getZ() + 0.5);
-                    v.setOnGround(true);
-                    if (work != null) {
-                        // ein Teppich stört nicht, ein Stuhl, eine Bank oder ein Block schon
-                        if (level.getBlockState(work).getCollisionShape(level, work).max(net.minecraft.core.Direction.Axis.Y) > 0.2
-                                || !level.getBlockState(work.above()).getCollisionShape(level, work.above()).isEmpty()) {
-                            problems.add(who + ": Arbeitsplatz ist verbaut (" + level.getBlockState(work) + ")");
-                        } else if (!reachable(v, work)) {
-                            problems.add(who + ": kein Weg zum Arbeitsplatz " + helper.relativePos(work));
-                        }
-                    }
-                    // wer von weit her kommt, geht über den Platz vor der Haustür: der muss von der Straße aus erreichbar sein,
-                    // und von dort geht es hinein an den Arbeitsplatz (und von dem aus, wie oben geprüft, ins Bett)
-                    BlockPos door = v.getFrontDoor();
-                    if (door == null) {
-                        problems.add(who + ": keine Haustür");
-                        continue;
-                    }
-                    if (!reachable(v, door)) {
-                        problems.add(who + ": Platz vor der Haustür " + helper.relativePos(door) + " nicht erreichbar");
-                        continue;
-                    }
-                    v.teleportTo(door.getX() + 0.5, door.getY(), door.getZ() + 0.5);
-                    v.setOnGround(true);
-                    if (work != null && !reachable(v, work)) {
-                        problems.add(who + ": von der Haustür " + helper.relativePos(door) + " kein Weg zum Arbeitsplatz");
-                    }
-                }
+                atHome(helper, here, name, new BlockPos(24, floor + 1, 11), problems);
                 if (problems.size() > before && style == VillageStyle.TIMBER) {
                     dump(helper, piece, kind);
                 }
@@ -243,6 +185,118 @@ final class VillageGameTests {
         KingdomsAtWar.LOGGER.info("[Test] Dörfer: {} Bewohner in allen Gebäuden aller Bauweisen", residents);
         helper.assertTrue(problems.isEmpty(), "Gebäude: " + String.join("; ", problems));
         helper.succeed();
+    }
+
+    /** Im Pfahldorf: der Steg vor dem Haus (wie im Dorf auf Höhe des Fußbodens {@code floor}), {@code half} + 3 Blöcke zu jeder Seite. */
+    private static void deck(GameTestHelper helper, int floor, int half) {
+        if (floor > 0) {
+            for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(24 - half - 3, floor, 9)),
+                    helper.absolutePos(new BlockPos(24 + half + 3, floor, 13)))) {
+                helper.getLevel().setBlock(pos, Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    /**
+     * Jeder gezeichnete Entwurf für die Dörfer (seit 1.0 Beta 17): Wer darin wohnt, findet sein Bett und seinen Platz – zu Fuß, mit der
+     * Wegsuche der Bewohner.
+     */
+    private static void plans(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> problems = new ArrayList<>();
+        int residents = 0;
+        int plans = 0;
+        for (int i = 0; i <= VillageStyle.values().length; i++) {
+            boolean night = i == VillageStyle.values().length;
+            VillageStyle style = night ? VillageStyle.TIMBER : VillageStyle.values()[i];
+            for (VillageBuilding kind : VillageBuilding.values()) {
+                for (var plan : io.github.sirschrolli.kingdomsatwar.economy.town.VillagePlans.of(style, night, kind)) {
+                    clear(helper);
+                    int variant = night ? VillageStyle.NIGHT : 0;
+                    int floor = style == VillageStyle.STILT ? 2 : 0;
+                    int tone = plans % 6 | plans % 4 << 4 | plans % 4 << 8;
+                    boolean mirrored = ++plans % 2 == 0;
+                    KingdomVillagePiece probe = KingdomVillagePiece.single(style, variant, kind, BlockPos.ZERO, Rotation.NONE, 1L, plan.id(), tone, mirrored);
+                    deck(helper, floor, probe.width());
+                    BlockPos origin = helper.absolutePos(new BlockPos(24 - probe.door(), floor, 14));
+                    KingdomVillagePiece piece = KingdomVillagePiece.single(style, variant, kind, origin, Rotation.NONE, 17L * plans, plan.id(), tone, mirrored);
+                    BoundingBox box = piece.getBoundingBox();
+                    piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7),
+                            new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ()), ChunkPos.containing(origin),
+                            origin);
+                    List<VillagerEntity> here = villagers(helper);
+                    residents += here.size();
+                    atHome(helper, here, (night ? "vampire" : style.id()) + "/" + plan.id(), new BlockPos(24, floor + 1, 11), problems);
+                }
+            }
+        }
+        clear(helper);
+        KingdomsAtWar.LOGGER.info("[Test] Dörfer: {} Bewohner in {} gezeichneten Entwürfen", residents, plans);
+        for (String problem : problems) {
+            KingdomsAtWar.LOGGER.warn("[Bewohner] {}", problem);
+        }
+        helper.assertTrue(problems.isEmpty(), problems.size() + " Klagen: " + String.join("; ", problems.subList(0, Math.min(10, problems.size()))));
+        helper.succeed();
+    }
+
+    /** Von der Straße vor dem Haus ({@code road}, relativ) aus muss jeder Bewohner sein Bett und seinen Arbeitsplatz erreichen. */
+    private static void atHome(GameTestHelper helper, List<VillagerEntity> here, String name, BlockPos road, List<String> problems) {
+        ServerLevel level = helper.getLevel();
+        BlockPos street = helper.absolutePos(road);
+        for (VillagerEntity v : here) {
+            String who = name + " (" + v.getProfession().id() + ")";
+            // ins Bett geht es vom Arbeitsplatz aus (oder von der Straße, wer keinen hat)
+            BlockPos from = v.getWork() != null ? v.getWork() : street;
+            v.teleportTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5);
+            v.setOnGround(true);
+            BlockPos bed = v.getBed();
+            if (bed != null) {
+                BlockState state = level.getBlockState(bed);
+                if (!(state.getBlock() instanceof AbstractBedBlock)) {
+                    problems.add(who + ": Bett fehlt");
+                } else if (state.getValue(BedBlock.PART) != BedPart.HEAD) {
+                    problems.add(who + ": Bett ist das Fußende");
+                } else {
+                    var standUp = AbstractBedBlock.findStandUpPosition(v.getType(), level, bed, state.getValue(BedBlock.FACING), 0.0f);
+                    if (standUp.isEmpty()) {
+                        problems.add(who + ": kein Platz zum Aufstehen am Bett");
+                    } else if (!reachable(v, BlockPos.containing(standUp.get()))) {
+                        problems.add(who + ": kein Weg zum Bett " + helper.relativePos(bed));
+                    }
+                    if (!insideWalls(helper, bed)) {
+                        problems.add(who + ": Bett steckt in der Wand");
+                    }
+                }
+            }
+            BlockPos work = v.getWork();
+            v.teleportTo(street.getX() + 0.5, street.getY(), street.getZ() + 0.5);
+            v.setOnGround(true);
+            if (work != null) {
+                // ein Teppich stört nicht, ein Stuhl, eine Bank oder ein Block schon
+                if (level.getBlockState(work).getCollisionShape(level, work).max(net.minecraft.core.Direction.Axis.Y) > 0.2
+                        || !level.getBlockState(work.above()).getCollisionShape(level, work.above()).isEmpty()) {
+                    problems.add(who + ": Arbeitsplatz ist verbaut (" + level.getBlockState(work) + ")");
+                } else if (!reachable(v, work)) {
+                    problems.add(who + ": kein Weg zum Arbeitsplatz " + helper.relativePos(work));
+                }
+            }
+            // wer von weit her kommt, geht über den Platz vor der Haustür: der muss von der Straße aus erreichbar sein,
+            // und von dort geht es hinein an den Arbeitsplatz (und von dem aus, wie oben geprüft, ins Bett)
+            BlockPos door = v.getFrontDoor();
+            if (door == null) {
+                problems.add(who + ": keine Haustür");
+                continue;
+            }
+            if (!reachable(v, door)) {
+                problems.add(who + ": Platz vor der Haustür " + helper.relativePos(door) + " nicht erreichbar");
+                continue;
+            }
+            v.teleportTo(door.getX() + 0.5, door.getY(), door.getZ() + 0.5);
+            v.setOnGround(true);
+            if (work != null && !reachable(v, work)) {
+                problems.add(who + ": von der Haustür " + helper.relativePos(door) + " kein Weg zum Arbeitsplatz");
+            }
+        }
     }
 
     /** Nur zur Fehlersuche: die Geschosse eines Gebäudes als Buchstaben ins Protokoll (von vorn = unten). */

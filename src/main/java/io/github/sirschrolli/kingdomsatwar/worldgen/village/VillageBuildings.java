@@ -55,8 +55,12 @@ final class VillageBuildings {
             case FIELD -> VillageLandmarks.field(a, piece);
             case FISHING_HUT -> VillageLandmarks.fishingHut(a, piece);
             case GRAVEYARD -> VillageLandmarks.graveyard(a, piece);
-            case MARKET_STALL -> {
+            // der Marktstand gehört zum Platz; die übrigen gibt es nur als gezeichnete Entwürfe (VillageStamps)
+            default -> {
             }
+        }
+        if (a.p.fine() && a.style != VillageStyle.STILT && kind != VillageBuilding.FISHING_HUT) {
+            VillageTerraces.around(a.b, a.p, kind.width, kind.depth);
         }
     }
 

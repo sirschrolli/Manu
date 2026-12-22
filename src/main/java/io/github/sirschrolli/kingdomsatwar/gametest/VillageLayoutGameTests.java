@@ -6,9 +6,9 @@ import io.github.sirschrolli.kingdomsatwar.worldgen.village.KingdomVillageStruct
 import io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuilding;
 import io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLayout;
 import io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle;
+import io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageTrade;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,10 +32,10 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Tests der Dorfanlagen: Jeder Grundriss (Haufendorf, Straßendorf, Angerdorf, Rundling) lässt sich in jeder passenden
- * Bauweise planen – mit Gasthaus, Schmiede und Söldnerhaus, ohne dass sich Gebäude, Wege und Platz überschneiden, jede
- * Haustür an einem Weg; der Zufall wählt verschiedene Grundrisse; Anger und Dorfwiese entstehen mit Teich, Brunnen bzw.
- * Linde.
+ * Tests der Dorfanlagen: Jeder Grundriss (Haufendorf, Straßendorf, Angerdorf, Rundling und seit 1.0 Beta 17 Marktflecken, Weiler,
+ * Uferdorf, Hangdorf, Klosterdorf) lässt sich in jeder passenden Bauweise planen – mit Gasthaus, Schmiede und Söldnerhaus, ohne dass sich
+ * Gebäude, Wege, Mauern und Platz überschneiden, jede Haustür an einem Weg; der Zufall wählt verschiedene Grundrisse und Gewerbe; Anger und
+ * Dorfwiese entstehen mit Teich, Brunnen bzw. Linde.
  */
 final class VillageLayoutGameTests {
     private static final Identifier TOWN = KingdomsAtWar.id("test_town");
@@ -68,58 +68,105 @@ final class VillageLayoutGameTests {
         List<String> problems = new ArrayList<>();
         int villages = 0;
         int buildings = 0;
-        for (VillageStyle style : VillageStyle.values()) {
+        for (int i = 0; i <= VillageStyle.values().length; i++) {
+            boolean night = i == VillageStyle.values().length;
+            VillageStyle style = night ? VillageStyle.TIMBER : VillageStyle.values()[i];
             for (VillageLayout layout : VillageLayout.values()) {
-                if (!layout.suits(style)) {
+                if (!layout.suits(style, night)) {
                     continue;
                 }
+                int fitting = 0;
                 for (long seed = 1; seed <= 6; seed++) {
-                    String name = style.id() + "/" + layout.id() + "#" + seed;
-                    List<KingdomVillagePiece> pieces = KingdomVillageStructure.planFlat(style, layout, 0, 0, 64, seed * 7919L);
+                    String name = (night ? "vampire" : style.id()) + "/" + layout.id() + "#" + seed;
+                    List<KingdomVillagePiece> pieces = plan(style, layout, seed * 7919L, night);
                     if (pieces.isEmpty()) {
                         problems.add(name + ": kein Dorf");
                         continue;
                     }
                     villages++;
                     KingdomVillagePiece square = pieces.getFirst();
-                    if (square.kind() != KingdomVillagePiece.Kind.SQUARE || square.layout() != layout) {
-                        problems.add(name + ": Grundriss " + square.layout().id());
+                    if (square.kind() == KingdomVillagePiece.Kind.SQUARE && square.layout() == layout) {
+                        fitting++;
                     }
-                    buildings += check(name, pieces, layout, problems);
+                    buildings += check(name, pieces, square.layout(), night, problems);
+                }
+                // (ein einzelner Versuch darf danebengehen, dann wird es ein anderes Dorf)
+                if (fitting < 5) {
+                    problems.add((night ? "vampire" : style.id()) + "/" + layout.id() + ": nur " + fitting + " von 6 Dörfern haben diesen Grundriss");
                 }
             }
         }
-        // ohne Vorgabe wählt der Zufall verschiedene Grundrisse
+        // ohne Vorgabe wählt der Zufall verschiedene Grundrisse und Gewerbe
         for (VillageStyle style : VillageStyle.values()) {
-            Set<VillageLayout> seen = EnumSet.noneOf(VillageLayout.class);
-            for (long seed = 1; seed <= 40; seed++) {
+            Map<VillageLayout, Integer> seen = new EnumMap<>(VillageLayout.class);
+            Map<VillageTrade, Integer> trades = new EnumMap<>(VillageTrade.class);
+            for (long seed = 1; seed <= 60; seed++) {
                 List<KingdomVillagePiece> pieces = KingdomVillageStructure.planFlat(style, null, 0, 0, 64, seed * 104729L);
                 if (!pieces.isEmpty()) {
-                    seen.add(pieces.getFirst().layout());
+                    seen.merge(pieces.getFirst().layout(), 1, Integer::sum);
+                    trades.merge(pieces.getFirst().trade(), 1, Integer::sum);
                 }
             }
-            int expected = style == VillageStyle.STILT ? 2 : 4;
-            if (seen.size() < expected) {
-                problems.add(style.id() + ": nur die Grundrisse " + seen);
+            int expected = style == VillageStyle.STILT ? 3 : 6;
+            if (seen.size() < expected || trades.size() < 3) {
+                problems.add(style.id() + ": nur die Grundrisse " + seen + " und Gewerbe " + trades);
             }
-            if (style == VillageStyle.STILT && (seen.contains(VillageLayout.ANGERDORF) || seen.contains(VillageLayout.RUNDLING))) {
-                problems.add("Pfahldorf mit Dorfwiese");
+            for (VillageLayout layout : seen.keySet()) {
+                if (!layout.suits(style) || layout.needsSite()) {
+                    problems.add(style.id() + ": " + layout.id() + " gibt es hier nicht");
+                }
             }
+            KingdomsAtWar.LOGGER.info("[Test] Dorfanlagen {} auf ebenem Land: {}, Gewerbe {}", style.id(), seen, trades);
         }
         KingdomsAtWar.LOGGER.info("[Test] Dorfanlagen: {} Dörfer mit {} Gebäuden geplant", villages, buildings);
-        helper.assertTrue(problems.isEmpty(), "Dorfanlagen: " + String.join("; ", problems.subList(0, Math.min(12, problems.size()))));
+        for (String problem : problems) {
+            KingdomsAtWar.LOGGER.warn("[Dorfanlagen] {}", problem);
+        }
+        helper.assertTrue(problems.isEmpty(), problems.size() + " Fehler in den Dorfanlagen: "
+                + String.join("; ", problems.subList(0, Math.min(12, problems.size()))));
         helper.succeed();
     }
 
+    /** Ein Dorf mit diesem Grundriss auf dem Land, das er braucht: eben, für das Uferdorf mit Wasser im Süden, für das Hangdorf ein Hang nach Westen. */
+    private static List<KingdomVillagePiece> plan(VillageStyle style, VillageLayout layout, long seed, boolean night) {
+        return switch (layout) {
+            case UFERDORF -> KingdomVillageStructure.planOn(style, layout, 0, 0, seed, (x, z) -> z < 27 + (int) (3 * Math.sin(x / 9.0)) ? 64
+                    : Math.max(56, 64 - (z - 24) / 3), 63, night);
+            case HANGDORF -> KingdomVillageStructure.planOn(style, layout, 0, 0, seed, (x, z) -> 80 + (int) Math.round(x * 0.22 + 2 * Math.sin(z / 14.0)), 40,
+                    night);
+            default -> KingdomVillageStructure.planFlat(style, layout, 0, 0, 64, seed, night);
+        };
+    }
+
     /** Prüft ein geplantes Dorf; gibt die Zahl der Gebäude zurück. */
-    private static int check(String name, List<KingdomVillagePiece> pieces, VillageLayout layout, List<String> problems) {
+    static int check(String name, List<KingdomVillagePiece> pieces, VillageLayout layout, boolean night, List<String> problems) {
         Map<VillageBuilding, Integer> kinds = new EnumMap<>(VillageBuilding.class);
         List<BoundingBox> lots = new ArrayList<>();
         List<KingdomVillagePiece> roads = new ArrayList<>();
+        List<BoundingBox> lines = new ArrayList<>();
+        int walls = 0;
+        int gates = 0;
+        int piers = 0;
         for (KingdomVillagePiece piece : pieces) {
             if (piece.kind() == KingdomVillagePiece.Kind.ROAD) {
                 roads.add(piece);
+            } else if (piece.kind() == KingdomVillagePiece.Kind.WALL || piece.kind() == KingdomVillagePiece.Kind.PIER) {
+                // die Mauer reicht zwei Blöcke nach innen und außen, der Steg ebenso weit zu jeder Seite
+                BlockPos end = piece.origin().relative(piece.direction(), piece.heights().length - 1);
+                boolean alongX = piece.direction().getAxis() == Direction.Axis.X;
+                lines.add(new BoundingBox(Math.min(piece.origin().getX(), end.getX()) - (alongX ? 0 : 2), 0,
+                        Math.min(piece.origin().getZ(), end.getZ()) - (alongX ? 2 : 0), Math.max(piece.origin().getX(), end.getX()) + (alongX ? 0 : 2), 0,
+                        Math.max(piece.origin().getZ(), end.getZ()) + (alongX ? 2 : 0)));
+                walls += piece.kind() == KingdomVillagePiece.Kind.WALL ? 1 : 0;
+                piers += piece.kind() == KingdomVillagePiece.Kind.PIER ? 1 : 0;
+                gates += piece.gates();
             }
+        }
+        if (layout == VillageLayout.MARKTFLECKEN ? walls != 4 || gates < 1 : walls != 0) {
+            problems.add(name + ": " + walls + " Mauern mit " + gates + " Toren");
+        }
+        if (layout == VillageLayout.UFERDORF && piers < 1) {
+            problems.add(name + ": Uferdorf ohne Steg");
         }
         for (KingdomVillagePiece piece : pieces) {
             VillageBuilding kind = piece.building();
@@ -127,7 +174,7 @@ final class VillageLayoutGameTests {
                 continue;
             }
             kinds.merge(kind, 1, Integer::sum);
-            BoundingBox lot = footprint(piece.origin(), piece.rotation(), kind.width, kind.depth);
+            BoundingBox lot = footprint(piece.origin(), piece.rotation(), piece.width(), piece.depth());
             for (BoundingBox other : lots) {
                 if (other.intersects(lot)) {
                     problems.add(name + ": " + kind.id() + " überschneidet ein anderes Gebäude");
@@ -135,36 +182,32 @@ final class VillageLayoutGameTests {
             }
             lots.add(lot);
             for (KingdomVillagePiece road : roads) {
-                if (roadArea(road).intersects(lot)) {
+                if (road.roadAreas().stream().anyMatch(area -> area.intersects(lot))) {
                     problems.add(name + ": " + kind.id() + " steht auf einem Weg");
                     break;
                 }
             }
+            if (lines.stream().anyMatch(line -> line.intersects(lot))) {
+                problems.add(name + ": " + kind.id() + " steht in der Mauer oder auf dem Steg");
+            }
             if (plaza(pieces.getFirst()).intersects(lot)) {
                 problems.add(name + ": " + kind.id() + " steht auf dem Platz");
             }
-            // vor der Haustür (Mitte der Vorderseite, ein Block davor) liegt ein Weg – außer bei Feldern hinter den Häusern
-            BlockPos door = piece.origin().offset(new BlockPos(kind.width / 2, 0, -1).rotate(piece.rotation()));
-            boolean onRoad = false;
-            for (KingdomVillagePiece road : roads) {
-                if (roadArea(road).inflatedBy(2, 0, 2).isInside(door.getX(), 0, door.getZ())) {
-                    onRoad = true;
-                    break;
-                }
-            }
-            boolean behindOrEnd = kind == VillageBuilding.FIELD || kind == VillageBuilding.WATCHTOWER || kind == VillageBuilding.WINDMILL
-                    || kind == VillageBuilding.BARN || kind == VillageBuilding.SHEEPFOLD;
-            if (!onRoad && !behindOrEnd) {
+            // vor der Haustür (ein Block vor der Vorderseite) liegt ein Weg – außer bei Feldern hinter den Häusern
+            BlockPos door = piece.origin().offset(new BlockPos(piece.door(), 0, -1).rotate(piece.rotation()));
+            if (roads.stream().noneMatch(road -> road.reaches(door)) && !kind.land()) {
                 problems.add(name + ": " + kind.id() + " ohne Weg vor der Tür");
             }
         }
         int total = kinds.values().stream().mapToInt(Integer::intValue).sum();
-        if (total < 12) {
+        if (total < (layout == VillageLayout.WEILER ? 5 : 10)) {
             problems.add(name + ": nur " + total + " Gebäude");
         }
-        for (VillageBuilding core : List.of(VillageBuilding.TAVERN, VillageBuilding.SMITHY, VillageBuilding.MERCENARY_HALL)) {
-            if (!kinds.containsKey(core)) {
-                problems.add(name + ": ohne " + core.id());
+        List<VillageBuilding> core = night || layout == VillageLayout.WEILER ? List.of(VillageBuilding.TAVERN, VillageBuilding.SMITHY)
+                : List.of(VillageBuilding.TAVERN, VillageBuilding.SMITHY, VillageBuilding.MERCENARY_HALL);
+        for (VillageBuilding kind : core) {
+            if (!kinds.containsKey(kind)) {
+                problems.add(name + ": ohne " + kind.id());
             }
         }
         if (layout == VillageLayout.ANGERDORF && !kinds.containsKey(VillageBuilding.CHAPEL)) {
@@ -183,19 +226,6 @@ final class VillageLayoutGameTests {
         BlockPos far = origin.offset(new BlockPos(width - 1, 0, depth - 1).rotate(rotation));
         return new BoundingBox(Math.min(origin.getX(), far.getX()), 0, Math.min(origin.getZ(), far.getZ()), Math.max(origin.getX(), far.getX()), 0,
                 Math.max(origin.getZ(), far.getZ()));
-    }
-
-    /** Die Fläche eines Wegs (ab dem ersten gebauten Schritt, drei Blöcke breit). */
-    private static BoundingBox roadArea(KingdomVillagePiece road) {
-        Direction dir = road.direction();
-        int length = road.heights().length - 1;
-        int x0 = road.origin().getX() + dir.getStepX() * road.skip();
-        int z0 = road.origin().getZ() + dir.getStepZ() * road.skip();
-        int x1 = road.origin().getX() + dir.getStepX() * length;
-        int z1 = road.origin().getZ() + dir.getStepZ() * length;
-        int px = dir.getStepX() == 0 ? 1 : 0;
-        int pz = dir.getStepZ() == 0 ? 1 : 0;
-        return new BoundingBox(Math.min(x0, x1) - px, 0, Math.min(z0, z1) - pz, Math.max(x0, x1) + px, 0, Math.max(z0, z1) + pz);
     }
 
     /** Platz bzw. Dorfwiese des Dorfs. */

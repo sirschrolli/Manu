@@ -23,13 +23,20 @@ import org.jspecify.annotations.Nullable;
  * Drehung und Startwert (beim Weg die Höhen) – alles andere ergibt sich daraus, in jedem Chunk gleich.
  */
 public class KingdomVillagePiece extends StructurePiece {
-    public enum Kind { SQUARE, ROAD, BUILDING }
+    /** WALL: die Mauer eines Marktfleckens, PIER: ein Steg ins Wasser (beide seit 1.0 Beta 17). */
+    public enum Kind { SQUARE, ROAD, BUILDING, WALL, PIER }
 
     /** Weg: Brücke bzw. Steg an dieser Stelle. */
     public static final int BRIDGE = 1;
     /** Weg: Laternenpfahl links bzw. rechts (in Wegrichtung gesehen). */
     public static final int LAMP_LEFT = 2;
     public static final int LAMP_RIGHT = 4;
+    /** Weg: hier steht das Tor am Dorfeingang (seit 1.0 Beta 17). Mauer: hier führt ein Weg durch das Stadttor. */
+    public static final int GATE = 8;
+    /** Weg: der Feldweg hinter dem Dorfeingang – schmal, ohne Laternen, er verliert sich im Gras. */
+    public static final int TRACK = 16;
+    /** Mauer: hier steht ein Turm. */
+    public static final int TOWER = 32;
 
     private final Kind kind;
     private final VillageStyle style;
@@ -53,6 +60,23 @@ public class KingdomVillagePiece extends StructurePiece {
     private final int feature;
     /** Gebäude hinter einem anderen (ohne eigenen Weg vor der Tür): dort wohnt niemand, der heimfinden müsste. */
     static final int BEHIND = 1;
+    /**
+     * Das Aussehen seit 1.0 Beta 17: der Farbklang des Dorfs, der gezeichnete Entwurf (sonst {@code ""}: von Hand gebaut) und ob er
+     * gespiegelt ist. Dörfer, die ältere Fassungen geplant haben, tragen keinen Farbklang – ihre fehlenden Chunks entstehen so, wie ihre
+     * übrigen schon dastehen.
+     */
+    private Look look = Look.OLD;
+    /** Weg: wie weit die Mitte je Schritt zur Seite rückt (nach rechts), und wie weit der Weg nach links und rechts reicht (siehe {@link #wide}). */
+    private int[] shift = new int[0];
+    private int[] wide = new int[0];
+
+    record Look(@Nullable VillageTone tone, String plan, boolean mirrored) {
+        static final Look OLD = new Look(null, "", false);
+
+        static Look of(VillageTone tone) {
+            return new Look(tone, "", false);
+        }
+    }
 
     private KingdomVillagePiece(Kind kind, VillageStyle style, int variant, BlockPos origin, Rotation rotation, long seed, BlockPos center,
             String villageName, @Nullable VillageBuilding building, int step, Direction direction, int[] heights, int[] flags, int skip,
@@ -102,6 +126,12 @@ public class KingdomVillagePiece extends StructurePiece {
         this.skip = tag.getIntOr("Skip", 0);
         this.radius = tag.getIntOr("Radius", 7);
         this.feature = tag.getIntOr("Feature", 0);
+        int tone = tag.getIntOr("Tone", -1);
+        if (tone >= 0) {
+            this.look = new Look(VillageTone.unpack(this.style, this.night(), tone), tag.getStringOr("Plan", ""), tag.getBooleanOr("Mirror", false));
+        }
+        this.shift = tag.getIntArray("Shift").orElse(new int[0]);
+        this.wide = tag.getIntArray("Wide").orElse(new int[0]);
     }
 
     @Override
@@ -128,6 +158,77 @@ public class KingdomVillagePiece extends StructurePiece {
         tag.putInt("Skip", this.skip);
         tag.putInt("Radius", this.radius);
         tag.putInt("Feature", this.feature);
+        if (this.look.tone() != null) {
+            tag.putInt("Tone", this.look.tone().pack());
+        }
+        if (!this.look.plan().isEmpty()) {
+            tag.putString("Plan", this.look.plan());
+            tag.putBoolean("Mirror", this.look.mirrored());
+        }
+        if (this.shift.length > 0) {
+            tag.putIntArray("Shift", this.shift);
+        }
+        if (this.wide.length > 0) {
+            tag.putIntArray("Wide", this.wide);
+        }
+    }
+
+    // =====================================================================================
+    // Aussehen
+    // =====================================================================================
+
+    /** Gibt dem Bauteil das Aussehen seit 1.0 Beta 17 (nur beim Planen). */
+    KingdomVillagePiece look(Look look) {
+        this.look = look;
+        return this;
+    }
+
+    Look look() {
+        return this.look;
+    }
+
+    /** Der gezeichnete Entwurf dieses Gebäudes ({@code null}: von Hand gebaut oder unbekannt). */
+    @Nullable VillageStamp stamp() {
+        return this.look.tone() == null || this.look.plan().isEmpty() ? null
+                : VillageStamps.get(this.look.plan(), this.look.tone(), this.look.mirrored());
+    }
+
+    /** Baustoffe und Farben dieses Bauteils. */
+    VillagePalette palette() {
+        return this.look.tone() == null ? this.style.palette(this.variant) : this.style.palette(this.variant, this.look.tone());
+    }
+
+    /** Breite, Tiefe und Höhe des Grundstücks. */
+    public int width() {
+        VillageStamp stamp = this.stamp();
+        return stamp != null ? stamp.width : this.building == null ? 0 : this.building.width;
+    }
+
+    public int depth() {
+        VillageStamp stamp = this.stamp();
+        return stamp != null ? stamp.depth : this.building == null ? 0 : this.building.depth;
+    }
+
+    public int height() {
+        VillageStamp stamp = this.stamp();
+        return stamp != null ? stamp.height : this.building == null ? 0 : this.building.height;
+    }
+
+    /** Die Spalte (x) des Grundstücks, in der man von der Straße hereinkommt. */
+    public int door() {
+        VillageStamp stamp = this.stamp();
+        return stamp != null ? stamp.door : this.building == null ? 0 : this.building.width / 2;
+    }
+
+    /** Kennung des Entwurfs, für Protokolle und Prüfungen (leer: von Hand gebaut). */
+    public String plan() {
+        return this.look.plan();
+    }
+
+    /** Für den Spieltest: was am Entwurf dieses Gebäudes nicht stimmt (Betten und Truhen, die man von der Straße nicht erreicht …). */
+    public java.util.List<String> problems() {
+        VillageStamp stamp = this.stamp();
+        return stamp == null ? java.util.List.of("Entwurf fehlt") : stamp.problems(VillageStamps.residents(this.building));
     }
 
     // =====================================================================================
@@ -155,44 +256,85 @@ public class KingdomVillagePiece extends StructurePiece {
                 new int[] {halfLength}, new int[0], 0, halfWidth, feature, box);
     }
 
-    /** Grundriss des Dorfs, zu dem dieser Platz gehört. */
+    /** Grundriss des Dorfs, zu dem dieser Platz gehört (bis 1.0 Beta 16 zwei Bit, seither vier: ältere Dörfer lesen sich unverändert). */
     public VillageLayout layout() {
-        return VillageLayout.values()[Math.min((this.feature >> 6) & 3, VillageLayout.values().length - 1)];
+        return VillageLayout.values()[Math.min((this.feature >> 6) & 15, VillageLayout.values().length - 1)];
+    }
+
+    /** Wovon das Dorf lebt (seit 1.0 Beta 17; ältere Dörfer sind Bauerndörfer). */
+    public VillageTrade trade() {
+        return VillageTrade.values()[Math.min((this.feature >> 10) & 15, VillageTrade.values().length - 1)];
     }
 
     static KingdomVillagePiece road(VillageStyle style, int variant, BlockPos start, BlockPos center, String name, Direction direction,
             int[] heights, int[] flags, int skip, long seed) {
+        return road(style, variant, start, center, name, direction, heights, flags, skip, seed, new int[0], new int[0]);
+    }
+
+    /** Wie oben; {@code shift}: wie weit die Mitte des Wegs je Schritt nach rechts rückt, {@code wide}: wie breit er ist (siehe {@link #wide}). */
+    static KingdomVillagePiece road(VillageStyle style, int variant, BlockPos start, BlockPos center, String name, Direction direction,
+            int[] heights, int[] flags, int skip, long seed, int[] shift, int[] wide) {
         int length = heights.length - 1;
         int minY = Integer.MAX_VALUE;
         int maxY = Integer.MIN_VALUE;
+        int left = 3;
+        int right = 3;
         for (int t = skip; t <= length; t++) {
             minY = Math.min(minY, heights[t]);
             maxY = Math.max(maxY, heights[t]);
+            int s = t < shift.length ? shift[t] : 0;
+            int w = t < wide.length ? wide[t] : 0;
+            left = Math.max(left, 2 + (w & 15) - s);
+            right = Math.max(right, 2 + (w >> 4 & 15) + s);
         }
         if (minY > maxY) {
             minY = maxY = start.getY();
         }
-        int x0 = start.getX() + direction.getStepX() * skip;
-        int z0 = start.getZ() + direction.getStepZ() * skip;
-        int x1 = start.getX() + direction.getStepX() * length;
-        int z1 = start.getZ() + direction.getStepZ() * length;
-        BoundingBox box = new BoundingBox(Math.min(x0, x1) - 3, minY - 16, Math.min(z0, z1) - 3, Math.max(x0, x1) + 3, maxY + 6,
-                Math.max(z0, z1) + 3);
-        return new KingdomVillagePiece(Kind.ROAD, style, variant, start, Rotation.NONE, seed, center, name, null, 0, direction, heights, flags,
-                skip, 0, 0, box);
+        Direction side = direction.getClockWise();
+        BlockPos a = start.relative(direction, skip).relative(side, -left);
+        BlockPos b = start.relative(direction, length).relative(side, right);
+        int along = direction.getAxis() == Direction.Axis.X ? 3 : 0;
+        int across = direction.getAxis() == Direction.Axis.Z ? 3 : 0;
+        BoundingBox box = new BoundingBox(Math.min(a.getX(), b.getX()) - along, minY - 16, Math.min(a.getZ(), b.getZ()) - across,
+                Math.max(a.getX(), b.getX()) + along, maxY + 9, Math.max(a.getZ(), b.getZ()) + across);
+        KingdomVillagePiece piece = new KingdomVillagePiece(Kind.ROAD, style, variant, start, Rotation.NONE, seed, center, name, null, 0, direction,
+                heights, flags, skip, 0, 0, box);
+        piece.shift = shift;
+        piece.wide = wide;
+        return piece;
+    }
+
+    /**
+     * Ein Stück Mauer (WALL) oder ein Steg (PIER): eine gerade Linie ab {@code start} in {@code direction}, je Schritt eine Höhe und Merkmale;
+     * {@code half} Blöcke reicht das Bauwerk zu jeder Seite.
+     */
+    static KingdomVillagePiece line(Kind kind, VillageStyle style, int variant, BlockPos start, BlockPos center, String name, Direction direction,
+            int[] heights, int[] flags, int half, int feature, long seed) {
+        int minY = Integer.MAX_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        for (int y : heights) {
+            minY = Math.min(minY, y);
+            maxY = Math.max(maxY, y);
+        }
+        BlockPos end = start.relative(direction, heights.length - 1);
+        BoundingBox box = new BoundingBox(Math.min(start.getX(), end.getX()) - half, minY - 14, Math.min(start.getZ(), end.getZ()) - half,
+                Math.max(start.getX(), end.getX()) + half, maxY + 18, Math.max(start.getZ(), end.getZ()) + half);
+        return new KingdomVillagePiece(kind, style, variant, start, Rotation.NONE, seed, center, name, null, 0, direction, heights, flags, 0, 0, feature,
+                box);
     }
 
     static KingdomVillagePiece building(VillageStyle style, int variant, VillageBuilding kind, BlockPos origin, Rotation rotation, long seed,
             BlockPos center, String name, int step) {
-        return building(style, variant, kind, origin, rotation, seed, center, name, step, 0);
+        return building(style, variant, kind, origin, rotation, seed, center, name, step, 0, Look.OLD);
     }
 
     static KingdomVillagePiece building(VillageStyle style, int variant, VillageBuilding kind, BlockPos origin, Rotation rotation, long seed,
-            BlockPos center, String name, int step, int extras) {
-        BoundingBox box = footprint(origin, rotation, kind.width, kind.depth, origin.getY() - 20, origin.getY() + kind.height)
-                .inflatedBy(3, 0, 3);
+            BlockPos center, String name, int step, int extras, Look look) {
+        VillageStamp stamp = look.tone() == null || look.plan().isEmpty() ? null : VillageStamps.get(look.plan(), look.tone(), look.mirrored());
+        BoundingBox box = footprint(origin, rotation, stamp != null ? stamp.width : kind.width, stamp != null ? stamp.depth : kind.depth,
+                origin.getY() - 20, origin.getY() + (stamp != null ? stamp.height : kind.height)).inflatedBy(3, 0, 3);
         return new KingdomVillagePiece(Kind.BUILDING, style, variant, origin, rotation, seed, center, name, kind, step, Direction.NORTH,
-                new int[0], new int[0], 0, 0, extras, box);
+                new int[0], new int[0], 0, 0, extras, box).look(look);
     }
 
     /** Liegt das Gebäude hinter einem anderen (Feld hinter einem Haus)? */
@@ -203,6 +345,16 @@ public class KingdomVillagePiece extends StructurePiece {
     /** Für Tests und Bilder: ein einzelnes Gebäude ohne Dorf (Fußboden auf Höhe des Ursprungs, Weg davor gleich hoch). */
     public static KingdomVillagePiece single(VillageStyle style, int variant, VillageBuilding kind, BlockPos origin, Rotation rotation, long seed) {
         return building(style, variant, kind, origin, rotation, seed, origin, "Testdorf", 0);
+    }
+
+    /**
+     * Für Tests und Bilder: ein einzelnes Gebäude im Aussehen seit 1.0 Beta 17 – {@code plan}: Kennung des Entwurfs (leer: von Hand gebaut),
+     * {@code tone}: Dachfarben, Wandmischung und Wandart in einer Zahl (siehe {@link VillageTone#pack}).
+     */
+    public static KingdomVillagePiece single(VillageStyle style, int variant, VillageBuilding kind, BlockPos origin, Rotation rotation, long seed,
+            String plan, int tone, boolean mirrored) {
+        return building(style, variant, kind, origin, rotation, seed, origin, "Testdorf", 0, 0,
+                new Look(VillageTone.unpack(style, variant >= VillageStyle.NIGHT, tone), plan, mirrored));
     }
 
     /** Grundfläche eines gedrehten Rechtecks (Ursprung = vorne links). */
@@ -275,6 +427,64 @@ public class KingdomVillagePiece extends StructurePiece {
         return this.skip;
     }
 
+    /** Weg: wie weit seine Mitte beim Schritt {@code t} nach rechts gerückt ist (Dörfer vor 1.0 Beta 17: gerade Wege, immer 0). */
+    public int shift(int t) {
+        return t < this.shift.length ? this.shift[t] : 0;
+    }
+
+    /** Weg: wie viele Blöcke er beim Schritt {@code t} links bzw. rechts neben der Mitte breit ist (gewöhnlich einen, vor Türen mehr). */
+    public int wide(int t, boolean right) {
+        return 1 + (t < this.wide.length ? this.wide[t] >> (right ? 4 : 0) & 15 : 0);
+    }
+
+    /** Weg: Mitte beim Schritt {@code t} (ohne Höhe). */
+    public BlockPos roadAt(int t) {
+        return this.origin.relative(this.direction, t).relative(this.direction.getClockWise(), this.shift(t));
+    }
+
+    /** Weg: Grenzt er (samt den Zugängen zu den Türen) an diese Stelle – kommt man von ihm aus dorthin? Auch gleich hinter seinem Ende. */
+    public boolean reaches(BlockPos pos) {
+        int length = this.heights.length - 1;
+        Direction side = this.direction.getClockWise();
+        for (int t = this.skip; t <= length + 1; t++) {
+            BlockPos mid = this.roadAt(Math.min(t, length)).relative(this.direction, Math.max(0, t - length));
+            int along = (pos.getX() - mid.getX()) * this.direction.getStepX() + (pos.getZ() - mid.getZ()) * this.direction.getStepZ();
+            int across = (pos.getX() - mid.getX()) * side.getStepX() + (pos.getZ() - mid.getZ()) * side.getStepZ();
+            if (along == 0 && across >= -this.wide(Math.min(t, length), false) - 1 && across <= this.wide(Math.min(t, length), true) + 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Mauer: wie viele Tore sie hat. Weg: ob am Dorfeingang eins steht. */
+    public int gates() {
+        int gates = 0;
+        for (int flag : this.flags) {
+            gates += (flag & GATE) != 0 ? 1 : 0;
+        }
+        return gates;
+    }
+
+    /** Weg: die Flächen, die er bedeckt (drei Blöcke breit, ohne die Zugänge zu den Türen) – für jedes gerade Stück eine. */
+    public java.util.List<BoundingBox> roadAreas() {
+        java.util.List<BoundingBox> areas = new java.util.ArrayList<>();
+        Direction side = this.direction.getClockWise();
+        int length = this.heights.length - 1;
+        for (int from = this.skip; from <= length; ) {
+            int to = from;
+            while (to < length && this.shift(to + 1) == this.shift(from)) {
+                to++;
+            }
+            BlockPos a = this.roadAt(from).relative(side, -1);
+            BlockPos b = this.roadAt(to).relative(side, 1);
+            areas.add(new BoundingBox(Math.min(a.getX(), b.getX()), 0, Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), 0,
+                    Math.max(a.getZ(), b.getZ())));
+            from = to + 1;
+        }
+        return areas;
+    }
+
     public int radius() {
         return this.radius;
     }
@@ -295,12 +505,21 @@ public class KingdomVillagePiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource ignored,
             BoundingBox chunkBox, ChunkPos chunkPos, BlockPos referencePos) {
-        VillagePalette palette = this.style.palette(this.variant);
+        VillagePalette palette = this.palette();
         VillageBuilder b = new VillageBuilder(level, chunkBox, this.origin, this.rotation, this.seed);
         switch (this.kind) {
             case SQUARE -> VillageSquare.build(b, palette, this);
             case ROAD -> VillageRoads.build(b, palette, this);
-            case BUILDING -> VillageBuildings.build(new Arch(b, palette), this);
+            case BUILDING -> {
+                VillageStamp stamp = this.stamp();
+                if (stamp != null) {
+                    VillageStamps.build(new Arch(b, palette), this, stamp);
+                } else {
+                    VillageBuildings.build(new Arch(b, palette), this);
+                }
+            }
+            case WALL -> VillageWalls.build(b, palette, this);
+            case PIER -> VillagePiers.build(b, palette, this);
         }
         b.finish();
     }
@@ -317,9 +536,9 @@ public class KingdomVillagePiece extends StructurePiece {
         }
         // vor der Haustür: von dort aus findet jeder hinein (auch wenn der Weg ums Haus herum weit ist)
         BlockPos door = b.entrance != null ? b.world(b.entrance.getX(), b.entrance.getY(), b.entrance.getZ())
-                : this.building == null ? null : b.world(this.building.width / 2, 1, -1);
+                : this.building == null ? null : b.world(this.door(), 1, -1);
         BoundingBox house = this.building == null ? null
-                : footprint(this.origin, this.rotation, this.building.width, this.building.depth, this.origin.getY() - 2, this.origin.getY() + this.building.height);
+                : footprint(this.origin, this.rotation, this.width(), this.depth(), this.origin.getY() - 2, this.origin.getY() + this.height());
         VillageResidents.villager(b.level, pos, profession, bed == null ? null : b.world(bed.getX(), bed.getY(), bed.getZ()),
                 work == null ? null : b.world(work.getX(), work.getY(), work.getZ()), door, house, this.center, this.villageName, this.night(),
                 b.random);

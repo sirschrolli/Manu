@@ -82,6 +82,11 @@ public enum VillageStyle implements StringRepresentable {
         };
     }
 
+    /** Wie {@link #palette(int)}, im Farbklang eines Dorfs seit 1.0 Beta 17. */
+    VillagePalette palette(int variant, VillageTone tone) {
+        return new VillagePalette(this.palette(variant), tone);
+    }
+
     /** Eine Holzart mit allem, was ein Dorf daraus baut. */
     public enum WoodSet {
         SPRUCE,

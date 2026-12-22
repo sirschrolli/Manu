@@ -42,10 +42,29 @@ final class Paint {
         return this;
     }
 
+    /** Viele Blöcke durch denselben ersetzen. */
+    Paint all(Block to, Block... from) {
+        for (Block block : from) {
+            this.swap(block, to);
+        }
+        return this;
+    }
+
     /** Alle Gefache des hellen Fachwerks durch glatten Putz ersetzen (die Balken davor bleiben). */
     Paint plaster(BuildingSet plaster) {
-        Block to = plaster.base().get();
-        return this.swap(ModBlocks.TIMBER_FRAME.get(), to).swap(ModBlocks.TIMBER_FRAME_DIAGONAL.get(), to).swap(ModBlocks.TIMBER_FRAME_CROSS.get(), to);
+        return this.frames(plaster.base().get());
+    }
+
+    /** Alle Gefache des hellen Fachwerks durch einen anderen Stoff ersetzen (Putz, Bretter, Ziegel). */
+    Paint frames(Block to) {
+        return this.all(to, ModBlocks.TIMBER_FRAME.get(), ModBlocks.TIMBER_FRAME_DIAGONAL.get(), ModBlocks.TIMBER_FRAME_CROSS.get());
+    }
+
+    /** Alles aus Fichte in einer anderen Holzart. */
+    Paint spruceTo(Block planks, Block stairs, Block slab, Block log, Block fence, Block gate, Block door, Block trapdoor) {
+        return this.swap(Blocks.SPRUCE_PLANKS, planks).swap(Blocks.SPRUCE_STAIRS, stairs).swap(Blocks.SPRUCE_SLAB, slab)
+                .swap(Blocks.STRIPPED_SPRUCE_LOG, log).swap(Blocks.SPRUCE_FENCE, fence).swap(Blocks.SPRUCE_FENCE_GATE, gate)
+                .swap(Blocks.SPRUCE_DOOR, door).swap(Blocks.SPRUCE_TRAPDOOR, trapdoor);
     }
 
     /** Helles Fachwerk → aschgraues Fachwerk zwischen fast schwarzen Balken. */

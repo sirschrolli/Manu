@@ -34,7 +34,32 @@ public enum VillageBuilding {
     FISHING_HUT(7, 10, 10, true),
     MARKET_STALL(5, 4, 6, false),
     /** Friedhof eines Vampirdorfs (seit 2.1): Grabsteine, eine kleine Gruft, ein toter Baum, Seelenlaternen. */
-    GRAVEYARD(11, 13, 9, true);
+    GRAVEYARD(11, 13, 9, true),
+    // seit 1.0 Beta 17 – es gibt sie nur als gezeichnete Entwürfe und nicht in jeder Bauweise (siehe VillagePlans); die Maße sind ungefähre
+    /** Bauernhof: Wohnhaus, Stall und Hof hinter einem Tor. */
+    FARMSTEAD(17, 14, 15, true),
+    /** Obstwiese: Bäume in Reihen, Leitern, Körbe, Bienenstöcke. */
+    ORCHARD(13, 13, 8, true),
+    /** Weinberg: Reben an Spalieren, ein Fass, eine Kiepe. */
+    VINEYARD(13, 17, 7, true),
+    /** Gemähte Wiese mit Heuhaufen, manchmal mit Pferden. */
+    HAYFIELD(13, 11, 7, true),
+    /** Markthalle: offene Bögen, darunter die Stände der Händler. */
+    MARKET_HALL(15, 9, 20, false),
+    /** Speicher mit Ladekran. */
+    STOREHOUSE(11, 13, 16, false),
+    /** Stollen der Bergleute im Fels. */
+    MINE(15, 17, 14, true),
+    /** Sägewerk der Holzfäller. */
+    SAWMILL(13, 13, 12, true),
+    /** Winzerhaus mit Kelter und Keller. */
+    WINERY(15, 14, 15, false),
+    /** Räucherhaus der Fischer: Netze, Fässer, Fische im Rauch. */
+    SMOKEHOUSE(9, 9, 12, false),
+    /** Kloster: vier Flügel um einen Kreuzgang, darin ein Kräutergarten. */
+    CLOISTER(27, 25, 24, false),
+    /** Kleiner Garten für alle: Beete, Hecken, Bänke. */
+    GARDEN(13, 13, 5, false);
 
     public final int width;
     public final int depth;
@@ -50,5 +75,20 @@ public enum VillageBuilding {
 
     public String id() {
         return this.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Gibt es dieses Gebäude nur als gezeichneten Entwurf (seit 1.0 Beta 17), also nicht in jeder Bauweise? */
+    public boolean drawn() {
+        return this.ordinal() > GRAVEYARD.ordinal();
+    }
+
+    /** Arbeiten hier Leute, die anderswo wohnen (Markthalle)? */
+    public boolean market() {
+        return this == MARKET_HALL;
+    }
+
+    /** Flächen ohne Haus: Felder, Wiesen, Gärten – sie brauchen keinen Weg vor dem Tor. */
+    public boolean land() {
+        return this == FIELD || this == GRAVEYARD || this == ORCHARD || this == VINEYARD || this == HAYFIELD || this == GARDEN;
     }
 }

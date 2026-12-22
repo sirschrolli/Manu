@@ -319,6 +319,11 @@ public final class Blueprint {
         return this.yard;
     }
 
+    /** Woraus das Fundament unter {@link #footprint()} ist. */
+    public BlockState foundation() {
+        return this.foundation;
+    }
+
     public List<BlockPos> beds() {
         return this.beds;
     }

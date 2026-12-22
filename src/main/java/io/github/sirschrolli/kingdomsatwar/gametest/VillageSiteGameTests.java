@@ -196,18 +196,26 @@ final class VillageSiteGameTests {
         int wanted = Integer.getInteger("kingdomsatwar.survey", 10);
         Land land = new Land(helper.getLevel(), 20_261_222L);
         Map<String, Integer> reasons = new TreeMap<>();
+        Map<String, Integer> kinds = new TreeMap<>();
         KingdomVillageStructure.debug(line -> {
-            if (!line.startsWith("map ") && !line.startsWith("village ")) {
+            if (line.startsWith("village ")) {
+                for (String kind : line.substring(line.indexOf("kinds ") + 6, line.indexOf(" rejected ")).split(",")) {
+                    kinds.merge(kind, 1, Integer::sum);
+                }
+            } else {
                 reasons.merge(line.split(":")[0], 1, Integer::sum);
             }
-        });
+        }, false);
         StringBuilder out = new StringBuilder();
+        int bad = 0;
         try {
             for (int kind = 0; kind <= VillageStyle.values().length; kind++) {
                 boolean night = kind == VillageStyle.values().length;
                 VillageStyle style = night ? VillageStyle.TIMBER : VillageStyle.values()[kind];
                 Structure structure = land.structure(style, night);
                 Map<String, Integer> layouts = new TreeMap<>();
+                Map<String, Integer> trades = new TreeMap<>();
+                List<String> problems = new ArrayList<>();
                 int sites = 0;
                 int villages = 0;
                 int buildings = 0;
@@ -230,16 +238,25 @@ final class VillageSiteGameTests {
                     timeGood += time;
                     villages++;
                     layouts.merge(pieces.getFirst().layout().id(), 1, Integer::sum);
-                    buildings += (int) pieces.stream().filter(p -> p.building() != null).count();
+                    trades.merge(pieces.getFirst().trade().id(), 1, Integer::sum);
+                    buildings += VillageLayoutGameTests.check((night ? "vampire" : style.id()) + " bei " + chunk, pieces, pieces.getFirst().layout(), night,
+                            problems);
                 }
-                out.append(String.format(Locale.ROOT, "%n  %s: %d Orte, %d Dörfer, %.1f Gebäude je Dorf, %.1f ms je Dorf, %.1f ms je abgelehntem Ort, Anlagen %s",
+                out.append(String.format(Locale.ROOT, "%n  %s: %d Orte, %d Dörfer, %.1f Gebäude je Dorf, %.1f ms je Dorf, %.1f ms je abgelehntem Ort, Anlagen %s, Gewerbe %s",
                         night ? "vampire" : style.id(), sites, villages, buildings / (double) Math.max(1, villages), timeGood / 1e6 / Math.max(1, villages),
-                        timeBad / 1e6 / Math.max(1, sites - villages), layouts));
+                        timeBad / 1e6 / Math.max(1, sites - villages), layouts, trades));
+                for (String problem : problems) {
+                    out.append("\n    ").append(problem);
+                }
+                // im Gelände darf auch einmal die Schmiede oder das Söldnerhaus keinen Platz finden, aber nichts darf sich überschneiden
+                long overlaps = problems.stream().filter(p -> p.contains("über") || p.contains("steht")).count();
+                bad += (int) overlaps;
             }
         } finally {
             KingdomVillageStructure.debug(null);
         }
-        KingdomsAtWar.LOGGER.info("[Test] Dörfer im Gelände:{}\n  abgelehnt: {}", out, reasons);
+        KingdomsAtWar.LOGGER.info("[Test] Dörfer im Gelände:{}\n  abgelehnt: {}\n  Gebäude: {}", out, reasons, kinds);
+        helper.assertTrue(bad == 0, bad + "-mal überschneidet sich etwas (siehe Protokoll)");
         helper.succeed();
     }
 
