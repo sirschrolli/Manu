@@ -135,13 +135,14 @@ class Scope:
 
 class Translator:
     def __init__(self, sources: dict, skip: dict | None = None, only: dict | None = None, names: dict | None = None, replace: dict | None = None,
-                 constants: dict | None = None, entity=None):
+                 constants: dict | None = None, entity=None, steps=()):
         """`sources`: Klassenname -> Quelltext. `skip`/`only`: Klasse -> Methoden, die fehlen dürfen bzw. allein gebraucht werden. `names`: Feldname eines
         Verzeichnisses -> Kennung, wo beides auseinandergeht. `replace`: „Klasse.methode“ -> fertiges JavaScript. `constants`: „Klasse.NAME“ -> JavaScript für
-        feste Werte anderer Klassen. `entity`: Kennung eines Wesens der Mod -> Kennung in Bedrock."""
+        feste Werte anderer Klassen. `entity`: Kennung eines Wesens der Mod -> Kennung in Bedrock. `steps`: „Klasse.methode“, die zwischen ihren Anweisungen
+        abgeben soll (sie wird zum Generator; wer sie ruft, schreibt „yield*“)."""
         self.units = {name: javaparse.parse(text) for name, text in sources.items()}
         self.skip, self.only, self.block_names, self.replace = skip or {}, only or {}, names or {}, replace or {}
-        self.constants, self.entity = constants or {}, entity or (lambda name: name)
+        self.constants, self.entity, self.steps = constants or {}, entity or (lambda name: name), set(steps)
         self.classes, self.blocks, self.entities = {}, set(), set()
         for file, unit in self.units.items():
             for node in unit.types:
@@ -234,7 +235,7 @@ class Translator:
                 if n.name in COPPER:
                     return "block", "minecraft:" + self.copper(name, n.name, "")
                 if n.name == "pick" and n.args[0].k == "member" and dotted_type(n.args[0].target) == "DyeColor":
-                    return "block", f"minecraft:{n.args[0].name.lower()}_{name}"
+                    return "block", f"minecraft:{n.args[0].name.lower()}_{name.removeprefix('dyed_')}"
             if kind == "entity" and n.name == "get":
                 return "creature", self.entity(name)
             if kind == "waxed" and n.name in COPPER:
@@ -279,6 +280,37 @@ class Translator:
             self.cls = before
         return "\n".join(p for p in parts if p)
 
+    @staticmethod
+    def delegates(maker):
+        """Ruft dieser Baumeister nur einen anderen („this(…)“)?"""
+        body = maker.body.body
+        return len(body) == 1 and body[0].k == "expr" and body[0].value.k == "thiscall"
+
+    def maker_arguments(self, n, info, args) -> list:
+        """Die Angaben für den Baumeister, der wirklich baut – auch wenn der gemeinte ihn nur mit eigenen Zugaben ruft."""
+        self.called = info
+        if info.node.k == "record":
+            out = self.pack_arguments(n, info.node.components, args)
+            self.called = None
+            return out
+        makers = [m for m in info.node.methods if m.k == "constructor"]
+        if not makers:
+            self.called = None
+            return []
+        maker = next((m for m in makers if len(m.params) == len(args)), makers[0])
+        out = self.pack_arguments(n, maker.params, args)
+        self.called = None
+        while self.delegates(maker):
+            before, self.scope = self.scope, Scope()
+            for p, code in zip(maker.params, out):
+                self.scope.names[p.name] = (code, self.resolve_in(info, p.type))
+            inner = maker.body.body[0].value.args
+            maker = next(m for m in makers if len(m.params) == len(inner) and m is not maker)
+            self.called = info
+            out = self.pack_arguments(n, maker.params, inner)
+            self.called, self.scope = None, before
+        return out
+
     def wanted(self, info, name):
         if name in self.skip.get(info.js, ()):
             return False
@@ -313,9 +345,10 @@ class Translator:
                 groups.setdefault(len(m.params), []).append(m)
             if any(len(g) > 1 for g in groups.values()):
                 self.fail(node, "mehrere Baumeister mit gleich vielen Angaben")
-            if len(makers) > 1:
+            whole = [m for m in makers if not self.delegates(m)]
+            if len(whole) > 1:
                 self.fail(node, "mehrere Baumeister")
-            maker = makers[0] if makers else None
+            maker = whole[0] if whole else None
             self.scope, self.hoisted = Scope(), []
             args = [self.declare(p.name, self.resolve(p.type)) for p in maker.params] if maker else []
             body, start = [], []
@@ -353,7 +386,7 @@ class Translator:
         self.scope, self.hoisted = Scope(), []
         after = []
         for i, c in enumerate(node.constants):
-            args = self.pack_arguments(c, makers[0].params if makers else [], c.args)
+            args = self.maker_arguments(c, info, c.args)
             after.append(f"{info.js}.{c.name} = new {info.js}({', '.join([json.dumps(c.name), str(i), *args])});")
             if c.body:
                 self.fail(c, "Aufzählung mit eigenem Rumpf")
@@ -379,10 +412,25 @@ class Translator:
             return [static + given]
         self.returns = self.resolve(m.type)
         args = [("..." if p.many else "") + self.declare(p.name, self.resolve(p.type)) for p in m.params]
-        body = self.statements(m.body.body)
+        stepwise = f"{info.js}.{m.js}" in self.steps
+        body = self.stepwise(m.body.body) if stepwise else self.statements(m.body.body)
         if self.hoisted:
             body.insert(0, f"let {', '.join(self.hoisted)};")
-        return [f"{static}{m.js}({', '.join(args)}) {{", *("  " + x for x in body), "}"]
+        return [f"{static}{'*' if stepwise else ''}{m.js}({', '.join(args)}) {{", *("  " + x for x in body), "}"]
+
+    def stepwise(self, body) -> list:
+        """Der Rumpf einer Methode, die abgibt: nach jedem Durchgang ihrer äußeren Schleifen und nach jedem eigenen Aufruf. Was sie an anderen Methoden in
+        Schritten ruft, läuft ebenso in Schritten."""
+        out, self.stepping = [], True
+        for i, s in enumerate(body):
+            lines = self.statement(s)
+            if s.k in ("for", "foreach", "while"):
+                lines.insert(-1, "  yield;")
+            elif i + 1 < len(body) and s.k == "expr" and s.value.k == "call" and "yield*" not in lines[0]:
+                lines.append("yield;")
+            out += lines
+        self.stepping = False
+        return out
 
     def default(self, t: T) -> str:
         if t.dims or t.name not in NUMBERS | {"boolean"}:
@@ -946,12 +994,7 @@ class Translator:
             self.fail(n, "Klasse an Ort und Stelle")
         info = self.info(t)
         if info:
-            maker = next((m for m in info.node.methods if m.k == "constructor"), None)
-            params = info.node.components if info.node.k == "record" else maker.params if maker else []
-            before = self.cls
-            types = [self.resolve_in(info, p.type) for p in params]
-            self.cls = before
-            args = [self.wrap(*self.arg(a, types[i] if i < len(types) else None), 3) for i, a in enumerate(n.args)]
+            args = self.maker_arguments(n, info, n.args)
             return f"new {info.js}({', '.join(args)})", T(info.js), 20
         if t.name in LISTS:
             if n.args:
@@ -993,10 +1036,10 @@ class Translator:
     # ------------------------------------------------------------------------------------------------------------------ Aufrufe
     def pack_arguments(self, n, params, args):
         out = []
-        owner = self.cls
+        owner = getattr(self, "called", None) or self.cls          # (gleich merken: Aufrufe in den Angaben stellen es um)
         for i, a in enumerate(args):
             p = params[min(i, len(params) - 1)] if params else None
-            t = self.resolve_in(getattr(self, "called", owner) or owner, p.type) if p is not None else None
+            t = self.resolve_in(owner, p.type) if p is not None else None
             if p is not None and p.many and i >= len(params) - 1:
                 code, at, prec = self.typed(a, None if a.k in ("array",) else t.element())
                 if len(args) == len(params) and at and at.dims == t.dims:
@@ -1055,6 +1098,10 @@ class Translator:
         if m.generics and m.type.name in m.generics:
             t = self.typed(n.args[-1], None)[1] if n.args else None
         target = holder.js if "static" in m.mods else code
+        if f"{holder.js}.{m.js}" in self.steps:
+            if not getattr(self, "stepping", False):
+                self.fail(n, f"{holder.js}.{m.js} läuft in Schritten, dieser Aufruf nicht")
+            return f"yield* {target}.{m.js}({', '.join(args)})", t, 2
         return f"{target}.{m.js}({', '.join(args)})", t, 20
 
     def x_call(self, n, plain=False):
@@ -1125,11 +1172,28 @@ class Translator:
 
     def colored(self, n, code):
         """„Blocks.CARPET.pick(farbe)“ mit einer Farbe, die erst im Spiel feststeht: alle sechzehn kommen in die Tabelle."""
-        base = code.split(".", 1)[1]
-        self.blocks.discard("minecraft:" + base)
-        for color in COLORS:
+        base = code.split(".", 1)[1].removeprefix("dyed_")
+        self.blocks.discard("minecraft:" + code.split(".", 1)[1])
+        for color in self.colors_in(n.args[0]) or COLORS:
             self.blocks.add(f"minecraft:{color}_{base}")
         return f'B[{self.wrap(self.expr(n.args[0])[0], self.expr(n.args[0])[2], 15)} + "_{base}"]', T("Block"), 20
+
+    def colors_in(self, node, depth=0) -> set:
+        """Welche Farben kann dieser Ausdruck liefern? Sieht auch in die eigenen Methoden, die er aufruft."""
+        out = set()
+        if isinstance(node, N):
+            if node.k == "member" and dotted_type(node.target) == "DyeColor":
+                out.add(node.name.lower())
+            if node.k == "call" and depth < 3:
+                holder = self.own_method(self.cls, node.name)
+                for m in holder.methods[node.name] if holder else ():
+                    out |= self.colors_in(m.body, depth + 1)
+            for value in list(node.__dict__.values()):
+                out |= self.colors_in(value, depth)
+        elif isinstance(node, (list, tuple)):
+            for value in node:
+                out |= self.colors_in(value, depth)
+        return out
 
     def static_call(self, n, holder):
         name, short = n.name, holder.split(".")[-1]
@@ -1174,7 +1238,8 @@ class Translator:
                 return f"{codes[0]} - {self.wrap(given[1][0], given[1][2], 15)}", INT, 14
         if short == "List" and name == "of":
             t = self.common([t for _, t, _ in given])
-            if len(given) == 1 and given[0][1] and given[0][1].dims:
+            # (ein „int[]“ ist EIN Eintrag der Liste, nur ein Feld von Dingen sind mehrere)
+            if len(given) == 1 and given[0][1] and given[0][1].dims and (given[0][1].dims > 1 or given[0][1].name not in NUMBERS | {"boolean"}):
                 return f"[...{codes[0]}]", T("List", [t.element()]), 20
             return f"[{', '.join(codes)}]", T("List", [t] if t else ()), 20
         if short == "List" and name == "copyOf":
