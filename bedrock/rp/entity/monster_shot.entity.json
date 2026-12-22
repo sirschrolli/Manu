@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:monster_shot",
+      "min_engine_version": "1.26.0",
+      "materials": { "default": "entity_alphatest" },
+      "textures": {
+        "mud": "textures/kaw/entity/monster_shot",
+        "fireball": "textures/items/fireball",
+        "chorus_fruit": "textures/items/chorus_fruit",
+        "web": "textures/blocks/web",
+        "cobblestone": "textures/blocks/cobblestone",
+        "slimeball": "textures/items/slimeball",
+        "wither_skeleton": "textures/entity/skeleton/wither_skeleton",
+        "end_stone": "textures/blocks/end_stone",
+        "bone": "textures/items/bone",
+        "ice_packed": "textures/blocks/ice_packed",
+        "coral_plant_red": "textures/blocks/coral_plant_red",
+        "spear": "textures/kaw/particle/combat/spear",
+        "gladiator_net": "textures/kaw/item/gladiator_net",
+        "cactus_side": "textures/blocks/cactus_side",
+        "potion_bottle_splash": "textures/items/potion_bottle_splash",
+        "magma_cream": "textures/items/magma_cream"
+      },
+      "geometry": {
+        "g_mud": "geometry.kaw.monster_shot",
+        "g_flat": "geometry.kaw.shot.flat",
+        "g_cube": "geometry.kaw.shot.cube",
+        "g_skull": "geometry.kaw.shot.skull",
+        "g_spear": "geometry.kaw.shot.spear",
+        "g_none": "geometry.kaw.shot.none"
+      },
+      "particle_effects": { "trail": "kingdomsatwar:combat_shot_trail" },
+      "animations": {
+        "flug": "animation.kaw.monster_shot.flug",
+        "schweif": "controller.animation.kaw.monster_shot.schweif"
+      },
+      "scripts": {
+        "initialize": ["variable.look = 0;"],
+        "pre_animation": ["variable.look = query.property('kingdomsatwar:look');"],
+        "scale": "(query.any(variable.look, 18, 19) ? 1.9 : (variable.look == 17 ? 1.5 : (query.any(variable.look, 0, 14) ? 0.9 : (variable.look == 24 ? 0.8 : (variable.look == 7 ? 0.7 : (variable.look == 4 ? 0.65 : (query.any(variable.look, 3, 6, 9, 10, 11) ? 0.6 : (query.any(variable.look, 1, 16) ? 0.55 : (variable.look == 15 ? 0.45 : 1)))))))))",
+        "animate": ["flug", "schweif"]
+      },
+      "render_controllers": ["controller.render.kaw.monster_shot"]
+    }
+  }
+}
