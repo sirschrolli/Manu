@@ -67,14 +67,17 @@ async function runAll() {
       return !!condition;
     };
     const equal = (is, wanted, text) => ok(JSON.stringify(is) === JSON.stringify(wanted), `${text}: ${JSON.stringify(is)} statt ${JSON.stringify(wanted)}`);
+    let over = false;
+    const limit = async () => {
+      for (let i = 0; i < seconds && !over; i++) await system.waitTicks(20);
+      if (!over) bad.push(`dauert länger als ${seconds} s`);
+    };
     try {
-      await Promise.race([
-        run({ ok, equal, player, dimension, at: { ...HOME }, wait: ticks => system.waitTicks(ticks) }),
-        system.waitTicks(seconds * 20).then(() => Promise.reject(new Error(`dauert länger als ${seconds} s`))),
-      ]);
+      await Promise.race([run({ ok, equal, player, dimension, at: { ...HOME }, wait: ticks => system.waitTicks(ticks) }), limit()]);
     } catch (error) {
       bad.push(`${error}\n${error?.stack ?? ""}`);
     }
+    over = true;
     totals[0] += good;
     totals[1] += bad.length;
     console.warn(`[KAW] PROBE ${name}: ${good} gut, ${bad.length} schlecht`);
