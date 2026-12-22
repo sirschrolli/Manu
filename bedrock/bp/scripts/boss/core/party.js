@@ -19,7 +19,7 @@ export const owner = entity => (entity?.isValid && isPlayer(entity) ? entity : o
 export function rescale(boss, quiet = true) {
   const n = Math.max(1, boss.members.size);
   const more = boss.def.perAlly ?? PER_ALLY;
-  const designed = (boss.def.health ?? boss.body.health) * boss.hardness() * (1 + more * (Math.min(MAX_PARTY, n) - 1));
+  const designed = (boss.def.health ?? boss.body.health) * (boss.strength?.health ?? 1) * boss.hardness() * (1 + more * (Math.min(MAX_PARTY, n) - 1));
   boss.tough = Math.max(0.05, designed / boss.health.effectiveMax);
   boss.dirty = true;
   if (quiet || n < 2) return;

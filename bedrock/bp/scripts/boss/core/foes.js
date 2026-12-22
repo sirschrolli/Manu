@@ -4,7 +4,7 @@ import { GameMode, system } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { apply } from "../../core/effects.js";
 import { flat } from "../../core/vec.js";
-import { toward } from "./space.js";
+import { inBox, toward } from "./space.js";
 
 export const isPlayer = entity => entity?.typeId === "minecraft:player";
 const FREE = new Set([GameMode.Creative, GameMode.Spectator]);
@@ -41,6 +41,7 @@ export class Foes {
   /** Ist das ein Gegner? */
   is(entity) {
     if (!alive(entity) || entity.id === this.boss.entity.id || this.boss.minions.has(entity.id)) return false;
+    if (this.boss.room && !inBox(this.boss.room, entity.location)) return false;
     if (isPlayer(entity)) return fighter(entity);
     if (isBossEntity(entity)) return false;
     if (this.boss.threat.has(entity.id)) return true;

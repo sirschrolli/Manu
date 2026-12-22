@@ -6,10 +6,10 @@
 //   talent_learned     player, id, points                             Held
 //   biome_found        player, id, count                              Held (jedes Biom einmal je Spieler)
 //   enemy_killed       player, entity, id, weapon, cause              core (unten; cause: EntityDamageCause des tödlichen Treffers)
-//   boss_started       boss, id, players, home, music                 Bosse (er erwacht)
-//   boss_phase         boss, id, phase                                Bosse (die nächste Phase beginnt)
+//   boss_started       boss, id, players, home, lair, music           Bosse (er erwacht; `lair`: woran er gebunden ist – Hort, Schrein, Dungeonraum)
+//   boss_phase         boss, id, lair, phase                          Bosse (die nächste Phase beginnt)
 //   boss_defeated      boss, id, players, killer, home, lair, at      Bosse (`players`: alle, die mitkämpften, leben und in der Nähe sind)
-//   boss_left          boss, id                                       Bosse (niemand mehr da: er kehrt heim)
+//   boss_left          boss, id, lair                                 Bosse (niemand mehr da: er kehrt heim)
 //   boss_asleep        id, lair, home                                 Bosse (er schläft wieder – oder ist aus der Welt verschwunden)
 //   boss_transformed   from, to, id                                   Bosse (zweite Gestalt)
 //   fight_music        player, theme, stage, boss, won                Bosse (welche Kampfmusik er jetzt hören soll; ohne `theme`: vorbei)

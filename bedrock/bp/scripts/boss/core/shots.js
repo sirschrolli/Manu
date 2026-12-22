@@ -27,7 +27,7 @@ export const KINDS = {
   bubble: { size: 1.5, radius: 3.2, seconds: 4, trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
   soul_bolt: { size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },
 };
-/** Weitere Arten anmelden (eigenes Wesen über `entity`, eigene Folgen über `burst(shot, ort)`). */
+/** Weitere Arten anmelden (eigenes Wesen über `entity`, seine Gestalt als Nummer über `look`, eigene Folgen über `burst(shot, ort)`). */
 export const defineShot = (name, kind) => void (KINDS[name] = { size: 1, radius: 2.5, seconds: 0, trail: "glow", ...kind });
 
 const flying = new Map();
@@ -38,7 +38,7 @@ export function shoot(boss, name, from, dir, speed, damage, more = {}) {
   try {
     const entity = boss.dimension.spawnEntity(id, from);
     const looks = LOOKS[id.split(":")[1]];
-    const look = looks?.findIndex(keys => keys.includes(more.look ?? name)) ?? -1;
+    const look = typeof kind.look === "number" ? kind.look : looks?.findIndex(keys => keys.includes(more.look ?? name)) ?? -1;
     if (look > 0) entity.setProperty("kingdomsatwar:look", look);
     const shot = { entity, id: entity.id, boss, name, kind, damage: damage * boss.power, born: system.currentTick, at: from, v: { x: d.x * speed, y: d.y * speed, z: d.z * speed }, ...more };
     const flight = entity.getComponent("minecraft:projectile");

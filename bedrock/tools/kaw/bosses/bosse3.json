@@ -1,0 +1,17 @@
+{
+  "_": "Hüter, Mini-Bosse und Dungeonbosse (bp/scripts/boss/hueter). Felder wie in bosse.json; ihre Trefferkästen sind groß genug, darum ohne Zonen.",
+  "stone_keeper": { "hud": 64, "mouth": [0, 2.55, 0.9] },
+  "sea_witch": { "hud": 56, "mouth": [0.4, 2.9, 0.8], "swims": true },
+  "soul_shepherd": { "hud": 64, "mouth": [0.7, 3.1, 1.0] },
+  "star_weaver": { "hud": 64, "mouth": [0, 1.1, 1.9] },
+  "hour_warden": { "hud": 64, "mouth": [0, 2.7, 1.0] },
+  "robber_knight": { "hud": 64, "mouth": [0, 2.6, 1.6] },
+  "rune_warden": { "hud": 40, "mouth": [0, 2.85, 0.6] },
+  "necromancer": { "hud": 40, "mouth": [0.35, 1.5, 0.86] },
+  "brood_mother": { "hud": 40, "mouth": [0, 1.2, 1.8] },
+  "thorn_queen": { "hud": 40, "mouth": [0.4, 2.2, 0.7] },
+  "cyclops": { "hud": 40, "mouth": [0, 3.38, 0.8] },
+  "gorrak troll_father minotaur chain_lord ghost_captain chorus_warden void_keeper shadow_archivist crypt_king": { "hud": 40 },
+  "brass_sentinel sand_pharaoh jackal_warden spider_queen spider_knight fungal_colossus mycelium_mother clockmaker": { "hud": 40 },
+  "dungeon_master": { "hud": 64, "mouth": [0.4, 1.7, 0.6] }
+}

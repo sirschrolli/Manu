@@ -35,13 +35,18 @@ function tint(color) {
   return found;
 }
 
-function spawn(dimension, effect, at, color, values, dir) {
+/** Weitere Bilder: Name -> [Anfang der Teilchen, Feld]. `defineShapes("hueter", ["web", …])` nimmt kingdomsatwar:hueter_flat und …_stand (je 4 × 4 Felder). */
+const more = new Map();
+export const defineShapes = (set, names) => names.forEach((name, tile) => more.set(name, [set, tile]));
+const shapeOf = name => more.get(name) ?? ["boss", SHAPES.indexOf(name)];
+
+function spawn(dimension, effect, at, color, values, dir, set = "boss") {
   try {
     const map = new MolangVariableMap();
     map.setColorRGB("variable.color", tint(color));
     for (const name in values) map.setFloat(`variable.${name}`, values[name]);
     if (dir) map.setVector3("variable.dir", dir);
-    dimension.spawnParticle(`kingdomsatwar:boss_${effect}`, at, map);
+    dimension.spawnParticle(`kingdomsatwar:${set}_${effect}`, at, map);
   } catch {
     // nicht geladen
   }
@@ -97,7 +102,8 @@ export function line(dimension, sprite, from, to, { n, spread = 0.15, size = 0.2
 
 /** Liegendes Bild am Boden (SHAPES): Halbmesser von r0 nach r1. */
 export function flat(dimension, shape, at, r0, r1, ticks, { color = 0xffffff, alpha = 0.9, spin = 0, angle = 0, sink = 0.2, glow = true } = {}) {
-  spawn(dimension, glow ? "flat_glow" : "flat", { x: at.x, y: at.y + 0.07, z: at.z }, color, { tile: SHAPES.indexOf(shape), r0, r1, life: ticks / 20, alpha, spin, a0: angle, sink });
+  const [set, tile] = shapeOf(shape);
+  spawn(dimension, glow ? "flat_glow" : "flat", { x: at.x, y: at.y + 0.07, z: at.z }, color, { tile, r0, r1, life: ticks / 20, alpha, spin, a0: angle, sink }, undefined, set);
 }
 
 /** Warnkreis: Der Rand steht fest, die Füllung wächst bis zum Einschlag. */
@@ -118,7 +124,8 @@ export function wave(dimension, at, r0, r1, ticks, { color = 0xffffff, sprite = 
 
 /** Etwas, das aus dem Boden bricht und wieder versinkt (SHAPES: spike, crystal, vine, fist, coral, pillar, bolt). */
 export function stand(dimension, shape, at, { width = 2, height = 3, ticks = 20, rise = 0.12, sink = 0.25, color = 0xffffff, alpha = 1, glow = false } = {}) {
-  spawn(dimension, glow ? "stand_glow" : "stand", at, color, { tile: SHAPES.indexOf(shape), width, height, life: ticks / 20, rise, sink, alpha });
+  const [set, tile] = shapeOf(shape);
+  spawn(dimension, glow ? "stand_glow" : "stand", at, color, { tile, width, height, life: ticks / 20, rise, sink, alpha }, undefined, set);
 }
 
 /** Säule aus Licht, Feuer oder Wasser. */

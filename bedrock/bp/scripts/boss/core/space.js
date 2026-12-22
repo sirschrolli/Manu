@@ -73,6 +73,10 @@ export function segmentDistance(p, a, b) {
   const t = l < 1e-6 ? 0 : clamp(((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / l, 0, 1);
   return Math.hypot(p.x - a.x - x * t, p.y - a.y - y * t, p.z - a.z - z * t);
 }
+/** Liegt ein Punkt in einem Raum ({ min, max })? Etwas Spiel nach oben und unten: Wer springt oder auf einer Stufe steht, zählt mit. */
+export const inBox = ({ min, max }, p) => p.x >= min.x && p.x <= max.x && p.z >= min.z && p.z <= max.z && p.y >= min.y - 2 && p.y <= max.y + 1;
+/** Holt einen Punkt in den Raum zurück, `edge` Blöcke von der Wand. */
+export const clampBox = ({ min, max }, p, edge = 0) => ({ x: clamp(p.x, min.x + edge, max.x - edge), y: p.y, z: clamp(p.z, min.z + edge, max.z - edge) });
 /** Weicher Übergang 0..1. */
 export const smooth = x => {
   const t = clamp(x, 0, 1);

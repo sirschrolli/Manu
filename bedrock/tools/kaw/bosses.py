@@ -51,12 +51,13 @@ class Boss:
         self.ctx, self.name, self.entry = ctx, name, entry
         self.v = ctx.entities.get(f"kingdomsatwar:{name}")
         self.a = {k.split(":")[1]: x for k, x in (self.v or {}).get("attributes", {}).items()}
+        self.scale = self.a.get("scale", 1)         # (die Maße im Export sind die der Wesensart, die Größe des Wesens kommt in Java als Wert dazu)
 
     def body(self) -> dict:
         """Was das Script wissen muss."""
         v, a = self.v, self.a
         return {"health": rnd(a["max_health"]), "armor": rnd(a.get("armor", 0)), "toughness": rnd(a.get("armor_toughness", 0)), "speed": rnd(a.get("movement_speed", 0.25)),
-                "attack": rnd(a.get("attack_damage", 0)), "width": rnd(v["width"], 2), "height": rnd(v["height"], 2), "eye": rnd(v.get("eye", v["height"] * 0.85), 2),
+                "attack": rnd(a.get("attack_damage", 0)), "width": rnd(v["width"] * self.scale, 2), "height": rnd(v["height"] * self.scale, 2), "eye": rnd(v.get("eye", v["height"] * 0.85), 2),
                 "step": rnd(a.get("step_height", 0.6), 2), "follow": rnd(a.get("follow_range", 32)), **({"xp": v["xp"]} if v.get("xp") else {}),
                 **{k: self.entry[k] for k in ("mouth", "neck", "swims") if k in self.entry}, **({"zones": zones(self.entry)} if self.entry.get("zones") else {})}
 
@@ -82,6 +83,8 @@ class Boss:
             c.pop(key, None)                       # Beute und Erfahrung gibt das Script (boss/core/reward.js), wenn der Boss gefallen ist
         ambient = c.pop("minecraft:ambient_sound_interval", None)
         c["minecraft:persistent"] = {}
+        if self.scale != 1:
+            c["minecraft:collision_box"] = {"width": rnd(self.v["width"] * self.scale, 2), "height": rnd(self.v["height"] * self.scale, 2)}
         c["minecraft:knockback_resistance"] = {"value": 1}
         c["minecraft:body_rotation_always_follows_head"] = {}
         # Rüstung, Zonen und Obergrenzen rechnet boss/core/health.js; hier nur, was einem Boss nie schadet

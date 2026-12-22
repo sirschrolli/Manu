@@ -63,9 +63,10 @@ world.afterEvents.entityRemove.subscribe(event => running.delete(event.removedEn
 
 /**
  * Ruft einen Boss herbei. `home`: sein Platz, `lair`: woran er gebunden ist (kommt in den Ansagen zurück), `awaken`: gleich erwachen (sonst schläft er,
- * wenn er das kann), `yaw`: Blickrichtung.
+ * wenn er das kann), `yaw`: Blickrichtung. `strength`: { health, damage } – Faktoren nur für dieses Wesen, `room`: { min, max } – sein Raum (Ecken in der
+ * Welt): Nur wer darin steht, ist sein Gegner.
  */
-export function summonBoss(id, dimension, at, { home = at, lair, awaken = true, yaw = Math.random() * 360, target } = {}) {
+export function summonBoss(id, dimension, at, { home = at, lair, awaken = true, yaw = Math.random() * 360, target, strength, room } = {}) {
   let entity;
   try {
     entity = dimension.spawnEntity(id, at);
@@ -78,6 +79,8 @@ export function summonBoss(id, dimension, at, { home = at, lair, awaken = true, 
   boss.held = true;
   boss.home = { ...home };
   boss.lair = lair;
+  boss.strength = strength;
+  boss.room = room;
   boss.yaw = boss.head = yaw;
   if (awaken) boss.awaken(home);
   if (target) boss.target = target;
@@ -95,6 +98,8 @@ export function transform(boss, id, { at = boss.pos, share = 1, awaken = false }
   next.members = new Map(boss.members);
   next.threat = new Map(boss.threat);
   next.data.keep = boss.data.keep;
+  next.strength = boss.strength;
+  next.room = boss.room;
   next.killer = boss.killer;
   emit("boss_transformed", { from: boss.entity, to: next.entity, id });
   boss.leave();

@@ -12,7 +12,7 @@ export const HOMING = {
     this.target = undefined;
     this.lonely = 0;
     this.setState("returning");
-    emit("boss_left", { boss: this.entity, id: this.id });
+    emit("boss_left", { boss: this.entity, id: this.id, lair: this.lair });
   },
   returns() {
     if (!this.home) return this.setState("slumber");
@@ -43,8 +43,8 @@ export const HOMING = {
     hideBar(this);
     this.dismiss();
     this.call("slumber", "end");
+    emit("boss_asleep", { id: this.id, lair: this.lair, home: this.home });
     if (this.def.slumber?.vanish) {
-      emit("boss_asleep", { id: this.id, lair: this.lair, home: this.home });
       this.leave();
       return;
     }

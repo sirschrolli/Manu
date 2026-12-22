@@ -19,7 +19,7 @@ import { MOTION } from "./motion.js";
 import { rescale } from "./party.js";
 import { reward } from "./reward.js";
 import { SkyWard } from "./sky.js";
-import { bodyPoint, clear, forward, onGround, wrap, yawOf } from "./space.js";
+import { bodyPoint, clampBox, clear, forward, onGround, wrap, yawOf } from "./space.js";
 
 const KEY = "kaw:boss";
 const lerp = (f, a, b) => a + (b - a) * clamp(f, 0, 1);
@@ -52,6 +52,8 @@ export class Boss {
     this.members = new Map();
     this.minions = new Set();
     this.tough = 1;
+    /** Nur dieses Wesen: Faktor für Leben und Schaden ({ health, damage }), und der Raum, den er nicht verlässt ({ min, max }); siehe summonBoss. */
+    this.strength = this.room = undefined;
     this.foes = new Foes(this);
     this.attack = undefined;
     this.run = {};
@@ -109,7 +111,7 @@ export class Boss {
   /** Schaden aller Angriffe: bis zu 70 % mehr (samt Zorn). */
   get power() {
     const base = this.def.power ? this.def.power(this) : 1 + 0.55 * this.rage + (this.phase >= 3 ? 0.15 : 0);
-    return base * (this.fury?.enraged ? 1.12 : 1);
+    return base * (this.fury?.enraged ? 1.12 : 1) * (this.strength?.damage ?? 1);
   }
   /** Tempo neuer Angriffe. */
   get tempo() {
@@ -157,7 +159,8 @@ export class Boss {
   /** Hält einen Punkt im Kampfplatz. */
   inside(p, radius) {
     const c = this.arena, d = flat(p, c);
-    return d <= radius ? p : { x: c.x + (p.x - c.x) * radius / d, y: p.y, z: c.z + (p.z - c.z) * radius / d };
+    const near = d <= radius ? p : { x: c.x + (p.x - c.x) * radius / d, y: p.y, z: c.z + (p.z - c.z) * radius / d };
+    return this.room ? clampBox(this.room, near, this.body.width * 0.5 + 0.3) : near;
   }
   sees(entity) {
     return clear(this.dimension, { x: this.pos.x, y: this.pos.y + this.body.eye, z: this.pos.z }, middle(entity, 0.8));
@@ -290,7 +293,7 @@ export class Boss {
       title(player, join(code, this.title), this.def.title ? join("§7", t(this.def.title)) : undefined, { fadeIn: 20, stay: 70, fadeOut: 30 });
     }
     showBar(this);
-    emit("boss_started", { boss: this.entity, id: this.id, players: near, home: this.home, music: this.def.music });
+    emit("boss_started", { boss: this.entity, id: this.id, players: near, home: this.home, lair: this.lair, music: this.def.music });
     this.call("awaken", "start");
     if (!this.def.awaken?.ticks) this.begin();
   }
@@ -468,7 +471,7 @@ export class Boss {
     this.stage = phase;
     if (this.attack) this.endAttack();
     updateBar(this);
-    emit("boss_phase", { boss: this.entity, id: this.id, phase });
+    emit("boss_phase", { boss: this.entity, id: this.id, lair: this.lair, phase });
     this.def.onPhase?.(this, phase);
     const transition = this.def.transition;
     if (!transition) return;
@@ -670,7 +673,7 @@ export class Boss {
     if (!this.valid) return;
     this.dirty = false;
     write(this.entity, KEY, { state: this.state, ticks: this.state === "dying" ? this.stateTicks : 0, mode: this.mode, phase: this.phase, last: this.lastStand, home: this.home, lair: this.lair,
-      tough: Math.round(this.tough * 1e4) / 1e4, members: [...this.members], keep: this.data.keep });
+      tough: Math.round(this.tough * 1e4) / 1e4, members: [...this.members], keep: this.data.keep, strength: this.strength, room: this.room, minions: this.minions.size ? [...this.minions] : undefined });
   }
   /** Nach dem Laden geht ein unterbrochenes Erwachen oder Einschlafen als Kampf weiter. */
   load() {
@@ -684,6 +687,9 @@ export class Boss {
     this.tough = saved.tough ?? 1;
     this.members = new Map(saved.members ?? []);
     this.data.keep = saved.keep;
+    this.strength = saved.strength;
+    this.room = saved.room;
+    this.minions = new Set(saved.minions ?? []);
     const awake = saved.state !== "sleep";
     this.setState(saved.state === "dying" ? "dying" : awake ? (saved.state === "returning" ? "returning" : "fight") : "sleep");
     if (saved.state === "dying") this.stateTicks = saved.ticks ?? 0;
