@@ -62,7 +62,7 @@ def ausrichten(logp: np.ndarray, ziel: list[int]) -> list[tuple[int, int]]:
     j = z - 1 if d[-1, z - 1] >= d[-1, z - 2] else z - 2
     pfad = np.zeros(n, int)
     for t in range(n - 1, -1, -1):
-        pfad[t] = j; j -= w[t, j]
+        pfad[t] = j; j -= int(w[t, j])
     spannen = []
     for k in range(len(ziel)):
         wo = np.where(pfad == 2 * k + 1)[0]
