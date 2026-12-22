@@ -15,6 +15,7 @@ from . import blockrules, blockspecials
 from .blockimages import BLEND, CUTOUT, OPAQUE, Images
 from .blockmodels import CORNERS, NORMALS, Element, Models, corners, cube, digest, natural_uv, rotation, stacked, turned
 from .blockstates import bedrock_state, layout  # noqa: F401  (auch für andere Themen: bedrock_state(ctx, name, {java-Eigenschaften}))
+from .blockitems import BlockItems
 from .common import MOD
 
 FORMAT = "1.26.70"
@@ -143,6 +144,7 @@ class Maker:
         self.ctx = ctx
         self.models, self.images, self.shapes = Models(ctx), Images(ctx), Geometries(ctx)
         self._states = {}
+        self.items = BlockItems(self)
 
     # ------------------------------------------------------------------------------------------------ Zustandsdateien
     def blockstate(self, name: str) -> dict:
@@ -167,11 +169,13 @@ class Maker:
             e.faces = {side: replace(f, uv=self.images.square(f.layers[0].texture, f.uv)) for side, f in e.faces.items()}
         return out
 
-    def build(self, hint: str, groups: list, colors: dict, spec: "blockrules.Spec", display=None, shared=None, own=None, same=False) -> tuple:
+    def build(self, hint: str, groups: list, colors: dict, spec: "blockrules.Spec", display=None, shared=None, own=None, same=False, item=False) -> tuple:
         """`groups`: [(Knochen, [Element …])]. Gibt (Geometrie, Material) zurück; `shared` zwingt eine durchsichtige Art für alle Zustände,
         `own` nennt schon angemeldete Bilder, `same` verdeckt Seiten nur zwischen gleichen Blöcken."""
         slots, materials, kinds = {}, {}, [OPAQUE]
         bones, culls = [], []
+        if not item:
+            groups = _fitted(groups)
 
         def slot(face):
             picture = (own or {}).get(face.layers[0].texture)
@@ -190,7 +194,8 @@ class Maker:
                 c = cube(element, slot)
                 if not c["uv"]:
                     continue
-                culls += [(bone, len(cubes), side, face.cull) for side, face in element.faces.items() if face.cull and side in c["uv"]]
+                if not item:
+                    culls += [(bone, len(cubes), side, face.cull) for side, face in element.faces.items() if face.cull and side in c["uv"]]
                 cubes.append(c)
             if cubes:
                 bones.append((bone, cubes))
@@ -339,7 +344,11 @@ class Maker:
         spec.kinds = kinds
         base = spec.components(self, seen[0], states[0])
         base, cases = _fold(states, parts, names, domains, base, spec.default_values)
+        category, more = self.items.add(name, spec, seen[0])
+        base.update(more)
         description = {"identifier": f"{MOD}:{name}"}
+        if category:
+            description["menu_category"] = {"category": category}
         if plan.states:
             description["states"] = plan.states
         if plan.traits:
@@ -349,6 +358,10 @@ class Maker:
         spec.finish(self, seen[0])
 
     def finish(self) -> None:
+        self.items.finish()
+        self.culling()
+
+    def culling(self) -> None:
         """Verdecken bei Glas und Laub: Zwischen zwei gleichen Blöcken sieht man keine Wände."""
         all_sides = [("block", 0, side, side) for side in NORMALS]
         rules = {"glas": [{"geometry_part": {"bone": b, "cube": i, "face": s}, "direction": d, "condition": "same_block"} for b, i, s, d in all_sides],
@@ -357,6 +370,17 @@ class Maker:
         for key, value in rules.items():
             self.ctx.write("rp", f"block_culling/{key}.json", {"format_version": "1.21.80", "minecraft:block_culling_rules": {
                 "description": {"identifier": f"kaw:{key}"}, "rules": value}})
+
+
+def _fitted(groups: list) -> list:
+    """Bedrock zeichnet je Block höchstens 30 x 30 x 30 Pixel: Was ein wenig höher ist (Throne, Rabenbanner), wird gestaucht."""
+    points = np.concatenate([corners(e) for _, elements in groups for e in elements] or [np.zeros((1, 3))])
+    low, high = points[:, 1].min(), points[:, 1].max()
+    if high - low <= 30:
+        return groups
+    factor, base = 29.9 / (high - low), min(low, 0)
+    put = lambda p: (p[0], base + (p[1] - base) * factor, p[2])  # noqa: E731
+    return [(bone, [Element(put(e.lo), put(e.hi), e.faces, put(e.origin), e.turn) for e in elements]) for bone, elements in groups]
 
 
 def _layer(texture: str):

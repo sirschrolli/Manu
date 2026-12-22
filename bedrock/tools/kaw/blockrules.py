@@ -7,15 +7,6 @@ import re
 from .blockstates import CARDINAL, FACE, HALF, PART
 from .common import MOD
 
-try:
-    from .itemtext import Texts      # Name und Beschreibung wie bei den Gegenständen
-except ImportError:
-    Texts = None
-try:
-    from . import tabs
-except ImportError:
-    tabs = None
-
 # ==================================================================================================================== Klang
 #: Klangart in Java (block.<art>.break) -> Klangart in Bedrock
 SOUNDS = {
@@ -267,10 +258,9 @@ class Spec:
             return {"liquid_type": "water", "can_contain_liquid": False, "on_liquid_touches": "popped" if self.data["hardness"] >= 0 else "blocking"}
         return None
 
-    # ------------------------------------------------------------------------------------------------ Name, Gegenstand
+    # ------------------------------------------------------------------------------------------------ Klang
     def finish(self, maker, look) -> None:
         ctx, full = self.ctx, f"{MOD}:{self.name}"
-        ctx.text_from(f"tile.{full}.name", self.data["name"])
         ctx.blocks_json[full] = {"sound": self.sound()}
 
 

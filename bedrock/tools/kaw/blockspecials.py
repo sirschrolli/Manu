@@ -7,7 +7,7 @@ from . import blockart
 from .blockmodels import Element, Face, Layer, natural_uv
 
 
-def _tint(pixels: np.ndarray, value: int) -> np.ndarray:
+def tinted(pixels: np.ndarray, value: int) -> np.ndarray:
     out = pixels.astype(float)
     out[..., :3] *= np.array([value >> 16 & 255, value >> 8 & 255, value & 255]) / 255
     return np.rint(out).astype(np.uint8)
@@ -26,7 +26,7 @@ def _window_sheet(maker, pattern: str, layer: str, dyes: dict) -> str:
     layers = window_layers(maker.images, pattern)
     sheet = np.zeros((64, 64, 4), np.uint8)
     for i, value in enumerate(dyes.values()):
-        tile = _tint(layers[layer], value)
+        tile = tinted(layers[layer], value)
         if layer == "ground":
             lead = layers["lead"]
             tile = np.where(lead[..., 3:] > 0, lead, tile)
