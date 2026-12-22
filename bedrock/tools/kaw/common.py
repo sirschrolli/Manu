@@ -310,6 +310,8 @@ class Context:
             # Proben laden sich nach dem Spiel; das fertige Paket kennt sie nicht
             main = self.bp / "scripts/main.js"
             names = sorted(f.name for f in (BEDROCK / "bp/scripts/tests").glob("*.js"))
+            if isinstance(self.tests, str) and self.tests != "*":
+                names = [n for n in names if n[:-3] in self.tests.split(",")]
             text = main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
             main.unlink()
             main.write_text(text, encoding="utf-8")
