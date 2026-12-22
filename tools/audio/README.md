@@ -21,6 +21,9 @@ Sprachmodell [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) von Zyphra (Ap
 
 1. `sprechen.py sprechen` – der Server des Modells spricht jede Zeile fünfmal: erzählend statt vorlesend (`delivery.conversational`),
    dazu ein wenig Stimmung aus der Regieanweisung der Zeile (`style` in `lines.py`). Einstellungen: `sprechen.json`.
+   Wörter, die das Modell im Deutschen falsch ausspricht (langes ö klang wie ü, „See“ englisch), stehen dort unter `aussprache` in
+   Lautschrift; das versteht nur das Netz `gguf/backbone-ptq-edit.gguf`. Kontrolliert wird die Aussprache mit einem Lauterkenner
+   (`wav2vec2-lv-60-espeak-cv-ft`) gegen espeak-ng und mit den Formanten der ö-Laute.
 2. `sprechen.py messen` – Whisper hört alles ab, und Praat misst Tonhöhe, Umfang, Jitter und Rauheit; am besten ist, was fehlerfrei zu
    verstehen ist und den Messwerten echter Sprecher am nächsten kommt. `waehlen.py` legt die besten Aufnahmen zurecht.
 3. `finish.py` – die fertigen Dateien. Die Aufnahmen bleiben **fast unbearbeitet** (`tts.natur_narrator_chain`): Verdichter, Zischlaut-Filter

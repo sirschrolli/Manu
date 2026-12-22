@@ -14,5 +14,22 @@
     { "regie": 0.0 }
   ],
   "namen": ["Nyxar", "Pyrrhon", "Glaciara", "Voltarion", "Verdantis", "Terragon", "Thalassa", "Umbrer", "Umbran", "Schrolli", "Ignatius", "Isolde", "Fulgor", "Sylvana", "Gorvan", "Marena", "Karkinos", "Malleus", "Ignara", "Asteria", "Phasmor", "Sordin", "Ventor", "Quetzara", "Noctua", "Miss Mystik", "Anni", "Manuel", "Minotaurus", "Malachor", "Morvan", "Grumbold", "Gorrak", "Schattenwelt", "Weltenfresser", "Feenreich", "Urmeer", "Nether"],
+  "aussprache": {
+    "de": {
+      "König": "ˈkœːnɪç", "Könige": "ˈkœːnɪɡə", "Königin": "ˈkœːnɪɡɪn", "Königreich": "ˈkœːnɪkʁaɪç", "Königskrone": "ˈkœːnɪkskʁoːnə",
+      "Aschenkönig": "ˈaʃənˌkœːnɪç", "Dornenkönigin": "ˈdɔʁnənˌkœːnɪɡɪn", "Frostkönigin": "ˈfʁɔstˌkœːnɪɡɪn", "Gruftkönig": "ˈɡʁʊftˌkœːnɪç",
+      "Mottenkönigin": "ˈmɔtənˌkœːnɪɡɪn", "Spinnenkönigin": "ˈʃpɪnənˌkœːnɪɡɪn", "Schöpfer": "ˈʃøːpfɐ", "Schöpfers": "ˈʃøːpfɐs",
+      "Schöpferfunke": "ˈʃøːpfɐˌfʊŋkə", "Vögel": "ˈfœːɡəl", "Hörner": "ˈhœʁnɐ", "Hörst": "hœːɐst", "hörst": "hœːɐst", "hört": "hœːɐt", "Hör": "hœːɐ",
+      "hör": "hœːɐ", "hören": "ˈhœːʁən", "Hören": "ˈhœːʁən", "gehört": "ɡəˈhœːɐt", "gehören": "ɡəˈhœːʁən", "töten": "ˈtœːtən", "Töten": "ˈtœːtən",
+      "erlöst": "ɛɐˈlœːst", "öffnet": "ˈœfnət", "öffnen": "ˈœfnən", "Öffne": "ˈœfnə", "öffne": "ˈœfnə", "öffnest": "ˈœfnəst",
+      "gekrönten": "ɡəˈkʁœːntən", "Dörfern": "ˈdœʁfɐn", "Völker": "ˈfœlkɐ", "Zwölf": "tsvœlf", "zwölf": "tsvœlf", "wurde": "ˈvʊʁdə",
+      "wurden": "ˈvʊʁdən", "Wurzeln": "ˈvʊʁtsəln", "Burg": "bʊʁk", "Sturm": "ʃtʊʁm", "Sturmbringer": "ˈʃtʊʁmˌbʁɪŋɐ", "Urmeer": "ˈuːɐmeːɐ",
+      "Durch": "dʊʁç", "durch": "dʊʁç", "hindurch": "hɪnˈdʊʁç", "See": "zeː", "Lavasee": "ˈlaːvaˌzeː", "Ignatius": "ɪˈɡnaːtsiʊs",
+      "Manuel": "ˈmaːnuɛl", "Isolde": "iˈzɔldə", "Hundert": "ˈhʊndɐt", "hundert": "ˈhʊndɐt", "solchen": "ˈzɔlçən", "Mondsilber": "ˈmoːntˌzɪlbɐ",
+      "Siegel": "ˈziːɡəl", "Siegels": "ˈziːɡəls", "Schlüssel": "ˈʃlʏsəl", "Rissschlüssel": "ˈʁɪsˌʃlʏsəl", "Gründe": "ˈɡʁʏndə", "gründe": "ˈɡʁʏndə",
+      "Sechs": "zɛks", "sechs": "zɛks", "Also": "ˈalzo", "also": "ˈalzo", "Myzelmutter": "myˈtseːlˌmʊtɐ", "Grumbold": "ˈɡʁʊmbɔlt",
+      "Sordin": "zɔʁˈdiːn", "Pharao": "ˈfaːʁao", "Man": "man", "Arena": "aˈʁeːna"
+    }
+  },
   "zeilen": {}
 }

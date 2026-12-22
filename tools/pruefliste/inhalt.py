@@ -230,6 +230,14 @@ BEREICHE = [
          "An fertigen Häusern fehlt nichts: Schilder, Fackeln, Kerzen und Knöpfe hängen, auch wenn sie während des Baus abgefallen "
          "sind – der Baumeister setzt sie zum Schluss nach.",
          "Ein Haus mit Schildern oder Fackeln (z. B. Schmiede, Herberge) bauen lassen", "1.0 Beta 16"),
+        ("Der Baumeister kommt immer voran",
+         "Brunnen, Mine und Häuser mit Keller wachsen stetig: Nie steht er länger als ein paar Sekunden herum, solange Baustoffe im Lager "
+         "liegen (außer nachts und bei Alarm). Über die Truhen am Banner lässt sich kein Bauplan setzen („Hier stehen die Truhen deines "
+         "Lagers“).",
+         "Siedlung ab Stufe Weiler · Brunnen oder Mine aufstellen, Baustoffe in eine Truhe am Banner, am Vormittag zusehen", "1.0 Beta 17"),
+        ("Neue Dörfer",
+         "In unerforschtem Gebiet entstehen Dörfer ohne Absturz; am Tor und an der Mauer steht der Name des Dorfs auf einem Schild.",
+         "/kaw structure fachwerkdorf tp (auch nordisches_dorf, lehmdorf, pfahldorf)", "1.0 Beta 17"),
         ("Was jetzt hilft",
          "Das Stadtfenster sagt, was der Siedlung fehlt (Essen, Betten, Arbeit, nächster Bau); über den Köpfen schwebt, was jemandem fehlt.",
          "Stadtfenster, erster Reiter", "1.0 Beta 17"),
