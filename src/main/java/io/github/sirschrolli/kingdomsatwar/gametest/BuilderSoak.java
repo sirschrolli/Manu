@@ -74,6 +74,81 @@ public final class BuilderSoak {
 
     private BuilderSoak() {}
 
+    @FunctionalInterface
+    private interface Search {
+        @Nullable Object at(ServerLevel world, BlockPos from) throws Exception;
+    }
+
+    /** Ruft eine Suche der Mod auf, die nur ihr eigenes Paket kennt. */
+    private static @Nullable Object call(Class<?> type, String name, Object... args) throws Exception {
+        for (var method : type.getDeclaredMethods()) {
+            if (method.getName().equals(name) && method.getParameterCount() == args.length) {
+                boolean fits = true;
+                for (int i = 0; i < args.length; i++) {
+                    Class<?> want = method.getParameterTypes()[i];
+                    fits &= args[i] == null || want.isInstance(args[i]) || want == int.class && args[i] instanceof Integer || want == long.class && args[i] instanceof Long;
+                }
+                if (fits) {
+                    method.setAccessible(true);
+                    return method.invoke(null, args);
+                }
+            }
+        }
+        throw new NoSuchMethodException(type.getSimpleName() + "." + name);
+    }
+
+    /**
+     * Hängersuche ({@code -Dkingdomsatwar.stalls=true}): Wie lange hält jede Suche, die ein Spieler auslösen kann (Karte kaufen, Tafel öffnen,
+     * Rätsel beginnen …), das Spiel an? Jede läuft an sechs Stellen der Welt, beim ersten Mal und noch einmal.
+     */
+    private static void stalls(MinecraftServer server) {
+        ServerLevel world = server.overworld();
+        java.util.Map<String, Search> searches = new java.util.LinkedHashMap<>();
+        searches.put("Reiche (Lage der Stammburgen)", (w, p) -> io.github.sirschrolli.kingdomsatwar.war.RealmLocator.all(w));
+        searches.put("Nester aller Drachen", (w, p) -> io.github.sirschrolli.kingdomsatwar.worldgen.lair.NestLocator.all(w));
+        searches.put("Siegelkreis", (w, p) -> io.github.sirschrolli.kingdomsatwar.worldgen.seal.SealCircleLocator.approximateCenter(w));
+        searches.put("Atoll", (w, p) -> io.github.sirschrolli.kingdomsatwar.worldgen.atoll.AtollLocator.center(w));
+        searches.put("nächstes Dorf", (w, p) -> io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLocator.nearest(w, p, null, 3));
+        searches.put("Dörfer im Umkreis", (w, p) -> io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageLocator.within(w, p, 1500));
+        searches.put("Steckbrieftafel", (w, p) -> io.github.sirschrolli.kingdomsatwar.bounty.Bounties.offers(w, p));
+        searches.put("Karte: Magierturm", (w, p) -> call(Class.forName("io.github.sirschrolli.kingdomsatwar.economy.citizen.Maps"), "nearestMageTower", w, p));
+        searches.put("Karte: Reich", (w, p) -> call(Class.forName("io.github.sirschrolli.kingdomsatwar.economy.citizen.Maps"), "realmMap", w, p));
+        searches.put("Karte: Nest", (w, p) -> io.github.sirschrolli.kingdomsatwar.economy.citizen.Trading.nearestNest(w, p));
+        searches.put("Karte: Ausgrabung", (w, p) -> io.github.sirschrolli.kingdomsatwar.worldgen.site.DigSite.nearestOther(w, p));
+        searches.put("Karte: Dungeon", (w, p) -> io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMaps.create(w, p));
+        searches.put("Karte zeichnen", (w, p) -> io.github.sirschrolli.kingdomsatwar.economy.citizen.Maps.explorerMap(w, p.offset(3000, 0, 1000), "item.kingdomsatwar.map.nest"));
+        searches.put("Rätselkarte", (w, p) -> io.github.sirschrolli.kingdomsatwar.riddle.RiddleHunts.create(w, p, net.minecraft.util.RandomSource.create(p.asLong())));
+        searches.put("Expedition", (w, p) -> io.github.sirschrolli.kingdomsatwar.world.expedition.ExpeditionTrails.plan(w, p, p.asLong()));
+        searches.put("Reiche ringsum", (w, p) -> io.github.sirschrolli.kingdomsatwar.war.RealmMap.around(w, p, 2));
+        searches.put("Vulkan", (w, p) -> io.github.sirschrolli.kingdomsatwar.volcano.Volcanoes.nearest(w, p));
+        for (String id : List.of("crypt", "dwarf_hall", "brood_grotto")) {
+            searches.put("Auftrag: " + id, (w, p) -> w.getChunkSource().getGenerator().findNearestMapStructure(w, net.minecraft.core.HolderSet.direct(
+                    w.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getOrThrow(net.minecraft.resources.ResourceKey.create(
+                            net.minecraft.core.registries.Registries.STRUCTURE, KingdomsAtWar.id(id)))), p, 24, false));
+        }
+        searches.forEach((name, search) -> {
+            StringBuilder first = new StringBuilder();
+            long again = 0;
+            int none = 0;
+            for (int[] spot : new int[][] {{40, 60}, {3000, -2500}, {-6000, 1500}, {9000, 9000}, {-12000, -7000}, {500, 14000}}) {
+                BlockPos from = new BlockPos(spot[0], 70, spot[1]);
+                try {
+                    long start = System.nanoTime();
+                    Object hit = search.at(world, from);
+                    long middle = System.nanoTime();
+                    search.at(world, from);
+                    again = Math.max(again, (System.nanoTime() - middle) / 1_000_000L);
+                    none += hit == null ? 1 : 0;
+                    first.append(' ').append((middle - start) / 1_000_000L);
+                } catch (Exception e) {
+                    KingdomsAtWar.LOGGER.error("[Hänger] {} bei {}: {}", name, from.toShortString(), e.getCause() != null ? e.getCause().toString() : e.toString());
+                }
+            }
+            KingdomsAtWar.LOGGER.info("[Hänger] {}: beim ersten Mal{} ms, danach höchstens {} ms, ohne Fund {} von 6", name, first, again, none);
+        });
+        KingdomsAtWar.LOGGER.info("[Zählung] FERTIG");
+    }
+
     /** Zählung der Bauwerke ({@code -Dkingdomsatwar.census=FELDER}): Wie weit ist es im Mittel bis zum nächsten jeder Art? */
     private static void census(MinecraftServer server) {
         int fields = Integer.getInteger("kingdomsatwar.census", 0);
@@ -160,6 +235,9 @@ public final class BuilderSoak {
     }
 
     public static void init() {
+        if (Boolean.getBoolean("kingdomsatwar.stalls")) {
+            NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.server.ServerStartedEvent.class, event -> stalls(event.getServer()));
+        }
         if (Integer.getInteger("kingdomsatwar.census", 0) > 0) {
             NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.server.ServerStartedEvent.class, event -> census(event.getServer()));
         }
