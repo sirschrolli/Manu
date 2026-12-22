@@ -361,6 +361,11 @@ public final class TownManager {
         return HireResult.HIRED;
     }
 
+    /** Ein freier Platz gleich neben dem Banner. */
+    public static Vec3 besideBanner(ServerLevel level, Town town) {
+        return spotNear(level, town.banner());
+    }
+
     /** Lässt einen neuen Bürger am Banner erscheinen und trägt ihn in die Siedlung ein (mit Bett und Werkstatt). */
     public static @Nullable CitizenEntity spawnCitizen(ServerLevel level, Town town, Profession profession) {
         CitizenEntity citizen = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.MOB_SUMMONED);

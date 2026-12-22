@@ -120,6 +120,8 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         }
         // Wege durch Häuser mit Treppen und Obergeschoss brauchen mehr Suche als der Weg über eine Wiese
         this.navigation.setMaxVisitedNodesMultiplier(3.0f);
+        // Die Sichtweite ist bei jedem Wesen etwas anders: Wer schlecht sieht, fände sonst sein Bett im Obergeschoss nicht.
+        this.navigation.setRequiredPathLength(56.0f);
         this.setPersistenceRequired();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             this.setDropChance(slot, 0.0f);

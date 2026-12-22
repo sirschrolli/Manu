@@ -7,7 +7,6 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.network.ChapterCardPayload;
 import io.github.sirschrolli.kingdomsatwar.story.Chapter;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -17,7 +16,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -27,11 +25,11 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Titelkarte beim Beginn eines Kapitels: „KAPITEL III“, darunter groß der Titel und – während der Erzähler spricht –
- * seine Worte, auf einem dunklen Band mit Zierlinien. Blendet sich weich ein und aus und bleibt so lange stehen, wie der
- * Erzähler spricht. Ohne Kapitel (z. B. nach dem letzten Drachen oder bei der Krönung) spricht nur der Erzähler, sein
- * Text steht dann unten wie ein Untertitel. Die Karte wartet, bis kein Fenster (z. B. das Intro) mehr offen ist und die
- * Anzeige sichtbar ist; mehrere Karten kommen nacheinander.
+ * Titelkarte beim Beginn eines Kapitels: „KAPITEL III“, darunter groß der Titel und die Worte des Erzählers, auf einem
+ * dunklen Band mit Zierlinien. Blendet sich weich ein und aus und bleibt so lange stehen, bis man alles in Ruhe gelesen hat.
+ * Ohne Kapitel (z. B. nach dem letzten Drachen oder bei der Krönung) erscheinen nur die Worte des Erzählers, unten wie ein
+ * Untertitel. Die Karte wartet, bis kein Fenster (z. B. das Intro) mehr offen ist und die Anzeige sichtbar ist – auch mitten
+ * im Text; mehrere Karten kommen nacheinander.
  */
 public final class ChapterCardOverlay {
     public static final Identifier LAYER = KingdomsAtWar.id("chapter_card");
@@ -62,8 +60,6 @@ public final class ChapterCardOverlay {
     /** Beginn jeder Zeile des Erzählers (Ticks seit Beginn der Karte) und Ende der letzten. */
     private static int[] lineStart = new int[0];
     private static int[] lineEnd = new int[0];
-    private static int spoken;
-    private static final List<SoundInstance> VOICES = new ArrayList<>();
 
     private ChapterCardOverlay() {}
 
@@ -77,7 +73,7 @@ public final class ChapterCardOverlay {
         QUEUE.add(new Card(chapter < 0 ? null : Chapter.byIndex(chapter), element, lines, moment ? clock + MOMENT_PATIENCE : Long.MAX_VALUE));
     }
 
-    /** Ein Boss erscheint: Der Erzähler sagt seinen Satz zu ihm – vor allem anderen, was noch wartet, oder gar nicht. */
+    /** Ein Boss erscheint: der Satz des Erzählers zu ihm – vor allem anderen, was noch wartet, oder gar nicht. */
     public static void boss(String line) {
         if (ModClientConfig.NARRATOR_MOMENTS.get()) {
             QUEUE.addFirst(new Card(null, null, List.of(line), clock + BOSS_PATIENCE));
@@ -88,14 +84,6 @@ public final class ChapterCardOverlay {
     public static void clear() {
         QUEUE.clear();
         current = null;
-        stopVoices();
-    }
-
-    /** Der Erzähler bricht ab, was er gerade sagt (er soll nun etwas anderes vorlesen); was noch wartet, kommt danach. */
-    public static void hush() {
-        current = null;
-        settle = SETTLE;
-        stopVoices();
     }
 
     public static boolean isShowing() {
@@ -105,13 +93,6 @@ public final class ChapterCardOverlay {
     /** Steht gerade die Titelkarte eines Kapitels im Bild (nicht nur der Erzähler mit seinem Untertitel)? */
     public static boolean showsChapter() {
         return current != null && current.chapter() != null;
-    }
-
-    private static void stopVoices() {
-        for (SoundInstance voice : VOICES) {
-            Minecraft.getInstance().getSoundManager().stop(voice);
-        }
-        VOICES.clear();
     }
 
     /** Zeitplan der Karte: wann jede Zeile beginnt und endet, wie lange die Karte stehen bleibt. */
@@ -126,9 +107,8 @@ public final class ChapterCardOverlay {
             lineEnd[i] = t;
             t += GAP;
         }
-        int voiceEnd = n == 0 ? 0 : lineEnd[n - 1] + 30;
-        total = Math.max(card.chapter() == null ? 0 : FADE_IN + HOLD, voiceEnd) + FADE_OUT;
-        spoken = 0;
+        int textEnd = n == 0 ? 0 : lineEnd[n - 1] + 30;
+        total = Math.max(card.chapter() == null ? 0 : FADE_IN + HOLD, textEnd) + FADE_OUT;
     }
 
     /** Einmal pro Tick (vom Client-Takt). */
@@ -137,7 +117,6 @@ public final class ChapterCardOverlay {
         if (mc.player == null) {
             QUEUE.clear();
             current = null;
-            stopVoices();
             return;
         }
         clock++;
@@ -165,25 +144,17 @@ public final class ChapterCardOverlay {
             }
             return;
         }
-        // einmal begonnen, läuft der Erzähler weiter – auch wenn kurz ein Fenster offen ist
-        if (!blocked || age < FADE_IN || spoken > 0) {
+        // solange ein Fenster offen ist, wartet der Text: Niemand soll etwas verpassen
+        if (!blocked || age < FADE_IN) {
             age++;
-        }
-        while (spoken < lineStart.length && age >= lineStart[spoken]) {
-            SoundInstance voice = StoryNarration.play(current.lines().get(spoken));
-            if (voice != null) {
-                VOICES.add(voice);
-            }
-            spoken++;
         }
         if (age >= total) {
             current = null;
-            VOICES.clear();
             settle = 20;
         }
     }
 
-    /** Die Zeile des Erzählers, die gerade zu sehen ist (Index) – auch kurz vor und nach dem Sprechen. */
+    /** Die Zeile des Erzählers, die gerade zu sehen ist (Index). */
     private static int shownLine(float t) {
         for (int i = lineStart.length - 1; i >= 0; i--) {
             if (t >= lineStart[i] - 6) {
@@ -200,7 +171,7 @@ public final class ChapterCardOverlay {
             return;
         }
         if (mc.player != null && io.github.sirschrolli.kingdomsatwar.client.group.GroupClient.down(mc.player.getUUID()) != null) {
-            return;   // wer am Boden liegt, liest jetzt keine Geschichte (der Erzähler spricht weiter)
+            return;   // wer am Boden liegt, liest jetzt keine Geschichte
         }
         float t = age + delta.getGameTimeDeltaPartialTick(false);
         float alpha;

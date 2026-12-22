@@ -480,6 +480,8 @@ final class EconomyLang {
         t.add("message.kingdomsatwar.town.project_no_builder", "Building site set up: %s – hire a builder to build it",
                 "Baustelle eingerichtet: %s – heuere einen Baumeister an, damit gebaut wird");
         t.add("message.kingdomsatwar.town.project_done", "%s in %s is finished!", "%s in %s ist fertig!");
+        t.add("message.kingdomsatwar.town.citizen_wounded", "%s (%s) was badly wounded, got away and is back at work in a minute",
+                "%s (%s) wurde schwer verletzt, konnte sich retten und arbeitet in einer Minute weiter");
         t.add("message.kingdomsatwar.town.citizen_died", "%s, %s of %s, has died", "%s, %s von %s, ist gestorben");
         t.add("message.kingdomsatwar.citizen.sleeping", "%s is asleep", "%s schläft");
         t.add("message.kingdomsatwar.citizen.status", "%s, %s of %s – %s", "%s, %s von %s – %s");

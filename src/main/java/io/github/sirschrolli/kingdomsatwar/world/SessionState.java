@@ -101,7 +101,7 @@ public final class SessionState {
             "bounty.Bounties: MISSING",
             "camp.Camp: CLAIMS",
             "campfire.Campfires: CHECKED",
-            "economy.citizen.CatchUp: SEEN WAITING",
+            "economy.citizen.CatchUp: SEEN WAITING PACE",
             "economy.town.Coronation: RUNNING",
             "economy.town.TownLife: ALARMS WARNED NEEDS",
             "economy.town.Upkeep: STATES GONE",

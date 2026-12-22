@@ -196,9 +196,7 @@ SOLDIER = {
 
 # Untertitel (Schlüssel -> Deutsch/Englisch) für die Übersetzungsdateien
 SUBTITLES = {
-    "subtitles.kingdomsatwar.intro.narration": ("Erzähler spricht", "Narrator speaks"),
     "subtitles.kingdomsatwar.intro.music": ("Intro-Musik spielt", "Intro music plays"),
-    "subtitles.kingdomsatwar.story.narration": ("Erzähler spricht", "Narrator speaks"),
     "subtitles.kingdomsatwar.voice.soldier.recruit": ("Soldat meldet sich zum Dienst", "Soldier reports for duty"),
     "subtitles.kingdomsatwar.voice.soldier.follow": ("Soldat folgt", "Soldier follows"),
     "subtitles.kingdomsatwar.voice.soldier.hold": ("Soldat hält die Stellung", "Soldier holds position"),

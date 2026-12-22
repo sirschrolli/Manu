@@ -11,20 +11,17 @@ BEREICHE = [
          "merken“ kommt die Frage nicht wieder (ändern: Taste O, unten rechts).",
          "Welt betreten", "1.0 Beta 17"),
         ("Erzähltes Intro „Das Siegel“",
-         "Neu gedreht, rund zwei Minuten: Musik im Hintergrund, der Erzähler, Untertitel – kein Gesang; am Ende vier Schlussbilder und der "
-         "Titel. Leertaste überspringt.",
+         "Neu gedreht, rund zwei Minuten: Filmmusik und Untertitel, keine Stimme; am Ende vier Schlussbilder und der Titel. Leertaste "
+         "überspringt.",
          "Neue Welt erstellen · noch einmal: /kaw intro", "1.0 Beta 17"),
-        ("Kapitel und Erzähler",
-         "Zu jedem neuen Kapitel kommen Titelkarte und Erzähler (natürliche Stimme, Deutsch und Englisch); er meldet sich auch bei besonderen "
-         "Augenblicken und hat zu jedem Boss einen Satz.",
+        ("Kapitel und Texte der Geschichte",
+         "Zu jedem neuen Kapitel kommt eine Titelkarte mit Text und Ziel; auch zu besonderen Augenblicken und zu jedem Boss erscheint ein Satz. "
+         "Ist ein Fenster offen, wartet der Text.",
          "Geschichte spielen · Titelkarte: /kaw story card <Kapitel>", "1.0 Beta 17"),
         ("Die Geschichte der Reihe nach",
          "Ein Abschnitt öffnet sich erst, wenn der vorige geschafft ist; sonst sagt die Mod, was vorher zu tun ist. Alte Spielstände behalten "
          "ihren Fortschritt.",
          "Einen späteren Boss zu früh wecken wollen", "1.0 Beta 17"),
-        ("Die Chronik vorlesen lassen",
-         "Der Erzähler liest die Seiten der Chronik vor; der gerade gelesene Absatz ist hervorgehoben.",
-         "Taste J, Knopf zum Vorlesen", "1.0 Beta 17"),
         ("Chronik des Siegels",
          "Taste J schlägt die Chronik auf; erreichte Kapitel stehen drin, Blättern klappt.",
          "Taste J · von vorn: /kaw story reset", "0.79"),

@@ -18,7 +18,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -34,8 +33,7 @@ import org.jspecify.annotations.Nullable;
  * mit dem Mausrad blättern.
  *
  * <p>Seit 1.0 Beta 17 reicht das Verzeichnis bis zum Ende der Geschichte (elf Einträge, je eine Zeile), und jedes Kapitel sagt, was als
- * Nächstes zu tun ist und wo. Auf Wunsch liest der Erzähler die Seite vor (das Zeichen oben rechts): Der Absatz, bei dem er gerade ist, hebt
- * sich ab, und die Seite blättert mit.
+ * Nächstes zu tun ist und wo.
  */
 public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
     /** Wann das Fenster aufging (für das sanfte Aufgehen, siehe {@link UiMotion}). */
@@ -59,7 +57,6 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
     private static final int INK = 0xFF3A2414;
     private static final int MUTED = 0xFF7A6248;
     /** Die übrigen Absätze, während der Erzähler einen vorliest. */
-    private static final int FADED = 0xFFA08A6A;
     private static final int RED = 0xFF7A1E12;
     private static final int GOLD = 0xFF94600E;
     private static final int GREEN = 0xFF2E6B2E;
@@ -118,18 +115,8 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
         }
     }
 
-    /** Eine Zeile der rechten Seite ({@code paragraph}: der wievielte Absatz der Erzählung sie ist, −1 = keiner). */
-    private record Line(FormattedCharSequence text, int color, int indent, int icon, boolean iconLit, int gap, int paragraph) {
-        Line(FormattedCharSequence text, int color, int indent, int icon, boolean iconLit, int gap) {
-            this(text, color, indent, icon, iconLit, gap, -1);
-        }
-    }
-
-    /** Lage und Größe des Zeichens zum Vorlesen (oben rechts auf der rechten Seite). */
-    private static final int VOICE_X = RIGHT_X + PAGE_W - 11;
-    private static final int VOICE_Y = TOP - 1;
-    private static final int VOICE_W = 11;
-    private static final int VOICE_H = 9;
+    /** Eine Zeile der rechten Seite. */
+    private record Line(FormattedCharSequence text, int color, int indent, int icon, boolean iconLit, int gap) {}
 
     private final ChronicleData data;
     private Part selected;
@@ -138,13 +125,6 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
     private double scroll;
     private int left;
     private int top;
-    /** Der Erzähler liest die Seite vor (seit 1.0 Beta 17): seine Stimme, seit wann, und wann jeder Absatz beginnt. */
-    private @Nullable SoundInstance reading;
-    private long readingSince;
-    private double[] marks = new double[0];
-    /** Der Absatz, zu dem die Seite zuletzt mitgeblättert ist, und wohin sie gerade gleitet (−1: nirgendwohin). */
-    private int followed = -1;
-    private double glide = -1.0;
 
     public ChronicleScreen(ChronicleData data) {
         super(Component.translatable("gui.kingdomsatwar.chronicle.title"));
@@ -166,96 +146,9 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
     public void select(int index) {
         Part part = Part.values()[Math.max(0, Math.min(Part.values().length - 1, index))];
         if (this.unlocked(part)) {
-            this.stopReading();
             this.selected = part;
             this.buildPage();
         }
-    }
-
-    // =====================================================================================
-    // Vorlesen
-    // =====================================================================================
-
-    /** Die Aufnahme zur aufgeschlagenen Seite. */
-    private String recording() {
-        return "page_" + this.selected.id();
-    }
-
-    /** Der Erzähler liest die Seite vor – oder hört auf. */
-    public void toggleReading() {
-        if (this.reading != null) {
-            this.stopReading();
-            return;
-        }
-        ChapterCardOverlay.hush();
-        this.marks = StoryNarration.marks(this.recording());
-        this.reading = StoryNarration.play(this.recording());
-        this.readingSince = Util.getMillis();
-        this.followed = -1;
-    }
-
-    private void stopReading() {
-        if (this.reading != null) {
-            this.minecraft.getSoundManager().stop(this.reading);
-            this.reading = null;
-        }
-        this.glide = -1.0;
-    }
-
-    /** Der Absatz, bei dem der Vorleser gerade ist (−1: er liest nicht). */
-    private int readParagraph() {
-        if (this.reading == null) {
-            return -1;
-        }
-        double seconds = (Util.getMillis() - this.readingSince) / 1000.0;
-        int at = -1;
-        for (int i = 0; i < this.marks.length; i++) {
-            if (seconds >= this.marks[i] - 0.15) {
-                at = i;
-            }
-        }
-        return at;
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.reading != null && Util.getMillis() - this.readingSince > 1500L && !this.minecraft.getSoundManager().isActive(this.reading)) {
-            this.reading = null;     // die Seite ist zu Ende
-        }
-        int visible = BOTTOM - BODY_Y;
-        int at = this.readParagraph();
-        if (at >= 0 && at != this.followed) {
-            // die Seite blättert mit
-            this.followed = at;
-            int y = 0;
-            for (Line line : this.lines) {
-                y += line.gap();
-                if (line.paragraph() == at) {
-                    this.glide = Mth.clamp(y - 14.0, 0.0, Math.max(0, this.contentHeight - visible));
-                    break;
-                }
-                y += 10;
-            }
-        }
-        if (this.glide >= 0.0) {
-            this.scroll += (this.glide - this.scroll) * 0.22;
-            if (Math.abs(this.glide - this.scroll) < 0.6) {
-                this.scroll = this.glide;
-                this.glide = -1.0;
-            }
-        }
-    }
-
-    @Override
-    public void removed() {
-        super.removed();
-        this.stopReading();
-    }
-
-    private boolean overVoice(double mx, double my) {
-        return mx >= this.left + VOICE_X - 2 && mx < this.left + VOICE_X + VOICE_W + 2 && my >= this.top + VOICE_Y - 2
-                && my < this.top + VOICE_Y + VOICE_H + 2 && (this.reading != null || StoryNarration.audible(this.recording()));
     }
 
     private boolean unlocked(Part part) {
@@ -379,7 +272,7 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
                 this.gap(10);
             }
             for (FormattedCharSequence row : this.font.split(Component.literal(paragraphs[i]), PAGE_W)) {
-                this.lines.add(new Line(row, INK, 0, -1, false, 0, i));
+                this.lines.add(new Line(row, INK, 0, -1, false, 0));
             }
         }
     }
@@ -519,13 +412,8 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (this.overVoice(event.x(), event.y())) {
-            this.toggleReading();
-            return true;
-        }
         Part part = this.partAt(event.x(), event.y());
         if (part != null && part != this.selected && this.unlocked(part)) {
-            this.stopReading();
             this.selected = part;
             this.buildPage();
             this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
@@ -549,7 +437,6 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int visible = BOTTOM - BODY_Y;
         if (this.contentHeight > visible) {
-            this.glide = -1.0;     // wer selbst blättert, den zieht der Vorleser nicht zurück
             this.scroll = Mth.clamp(this.scroll - scrollY * 12.0, 0.0, this.contentHeight - visible);
             return true;
         }
@@ -602,17 +489,6 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
         super.extractRenderState(g, mouseX, mouseY, a);
         this.drawLeftPage(g, mouseX, mouseY);
         this.drawRightPage(g);
-        if (this.reading != null || StoryNarration.audible(this.recording())) {
-            boolean over = this.overVoice(mouseX, mouseY);
-            int x = this.left + VOICE_X;
-            int y = this.top + VOICE_Y;
-            if (over) {
-                g.fill(x - 2, y - 2, x + VOICE_W + 2, y + VOICE_H + 2, 0x30784A1E);
-                g.setTooltipForNextFrame(this.font, Component.translatable(this.reading != null ? "chronicle.kingdomsatwar.read.stop"
-                        : "chronicle.kingdomsatwar.read.start"), mouseX, mouseY);
-            }
-            g.blit(RenderPipelines.GUI_TEXTURED, BOOK, x, y, this.reading != null ? 385.0f : 372.0f, 0.0f, VOICE_W, VOICE_H, TEX_W, TEX_H);
-        }
     }
 
     private void drawLeftPage(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -681,7 +557,6 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
         int areaBottom = y0 + BOTTOM;
         g.enableScissor(x0 - 2, areaTop - 1, x0 + PAGE_W + 4, areaBottom);
         int y = areaTop - (int) this.scroll;
-        int read = this.readParagraph();
         for (Line line : this.lines) {
             y += line.gap();
             // nur ganze Zeilen: was oben oder unten nur halb hineinpasst, bleibt weg (statt mitten durch die Schrift
@@ -697,8 +572,7 @@ public class ChronicleScreen extends Screen implements UiTheme.ParchmentStyle {
                     g.blit(RenderPipelines.GUI_TEXTURED, BOOK, x0, y - 2, 320.0f + line.icon() * 13, line.iconLit() ? 12.0f : 25.0f, 12, 12,
                             TEX_W, TEX_H);
                 }
-                g.text(this.font, line.text(), x0 + line.indent(), y, read >= 0 && line.paragraph() >= 0 && line.paragraph() != read ? FADED
-                        : line.color(), false);
+                g.text(this.font, line.text(), x0 + line.indent(), y, line.color(), false);
             }
             y += 10;
         }

@@ -852,7 +852,7 @@ ein Splitter des Siegels. Der sechste Splitter bricht das Siegel …
 > derselben Erzählerstimme, eigene Musik mit düsterem Anfang. Dazu **spricht der Erzähler zu jedem Kapitel** der
 > Geschichte: zum neuen Königreich, zur Chronik, zum Siegelkreis, zu jedem gefallenen Drachen (mit seinem Namen) und wie
 > viele noch übrig sind, zum Siegelbruch, zur Schattenwelt, zu Nyxars Fall und zur Krönung – auf Deutsch und Englisch,
-> mit seinen Worten auf der Titelkarte (abschaltbar unter `narratorVoice`).
+> mit seinen Worten auf der Titelkarte (seit 1.0 Beta 17 ohne Stimme: nur Musik und Text).
 > Seit 0.37.1: **Logische Ketten wie in Vanilla.** Sturmstein gibt beim Abbau **Sturmbruchstein** (mit Behutsamkeit
 > Sturmstein), und aus Sturmbruchstein werden **Steinwerkzeuge, Öfen und Braustände**; im Ofen wird er wieder Sturmstein.
 > Dasselbe gilt für Vulkangestein, Raureifstein, Schiefer, Abgrundstein, Schattenstein und Tiefschattenstein – jeder mit
@@ -962,8 +962,8 @@ großen Umbaus in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md).
 | Bereich | Stand |
 |---|---|
 | NeoForge-Projekt für Minecraft 26.3, Java 25, Gradle; Build und Tests auf GitHub | ✅ fertig |
-| Erzähltes Intro „Das Siegel“ beim ersten Betreten einer Welt (die sechs Drachen schmieden das Siegel, Musik, Erzähler DE/EN) | ✅ fertig |
-| Der Erzähler spricht zu jedem Kapitel der Geschichte (Stimme und Text, DE/EN) | ✅ fertig |
+| Erzähltes Intro „Das Siegel“ beim ersten Betreten einer Welt (die sechs Drachen schmieden das Siegel, Musik, Untertitel DE/EN) | ✅ fertig |
+| Zu jedem Kapitel, jedem Boss und besonderen Augenblicken erscheinen die Worte des Erzählers (Text, DE/EN) | ✅ fertig |
 | Geschichte „Das Siegel“: Chronik (seit 0.79 per Taste J statt als Buch), Kapitel mit Titelkarten, Siegelkreis mit sechs Monolithen, Siegelbruch, Schattentor | ✅ fertig |
 | Sechs Drachen-Bosse (je ca. 25 Blöcke), jeder mit eigenem Körperbau, eigener Erweckung, eigenen Angriffen (je zwei große neue seit 0.56) und Bossleiste | ✅ fertig |
 | Sechs riesige Nester – genau eins je Art und Welt – mit eigenem Biom und neuen Blöcken; Drachenkompass | ✅ fertig |
@@ -5524,8 +5524,8 @@ schwebender Chorus), verschwindet, und Pilze wachsen nicht mehr auf Dielen oder 
 Die **Chronik des Siegels** schlägt man mit der Taste **J** auf (seit 0.79; vorher lag sie als Buch im Inventar). Sie ist
 ein aufgeschlagenes Buch: links die Kapitel (erreicht, aktuell, noch verborgen) und
 der Zustand des Siegels, rechts die Ziele des Kapitels, Hinweise und die Erzählung. Zu Beginn jedes Kapitels erscheint
-eine Titelkarte, und **der Erzähler spricht** (dieselbe Stimme wie im Intro, Deutsch oder Englisch je nach Spielsprache,
-seine Worte stehen auf der Karte): zum neuen Königreich, zur Chronik, zum Siegelkreis, zu jedem gefallenen Drachen mit
+eine Titelkarte mit den **Worten des Erzählers** (Deutsch oder Englisch je nach Spielsprache; seit 1.0 Beta 17 ohne
+Stimme, dazu spielt nur die Musik): zum neuen Königreich, zur Chronik, zum Siegelkreis, zu jedem gefallenen Drachen mit
 seinem Namen und wie viele noch das Siegel bewachen, zum Siegelbruch, zur Schattenwelt, zu Nyxars Fall und zum
 Abschluss bei der Krönung.
 
@@ -10521,7 +10521,7 @@ Zahn und Scharte. Der **Kronleuchter** hängt an der Decke.
 | **N** | als Vampir: in eine Fledermaus verwandeln und zurück (seit 2.1.1; kostet Blut; änderbar unter Optionen → Steuerung) |
 | **G** / Schleichen + Rechtsklick | mit dem Knoten *Streicheln* im Talentbaum (ab Heldenstufe 100) das Wesen vor dir streicheln, gedrückt halten streichelt weiter (G änderbar unter Optionen → Steuerung) |
 | `showIntro` (Client) | Intro beim ersten Betreten einer Welt zeigen (Standard: an) |
-| `narratorVoice` (Client) | Der Erzähler spricht zu den Kapiteln der Geschichte (Standard: an; aus: nur der Text) |
+| `narratorMoments` (Client) | Zeilen der Geschichte erscheinen auch zu besonderen Augenblicken: wenn ein Boss erwacht, zum ersten Mal in einer anderen Welt, wenn die Siedlung wächst (Standard: an) |
 | `spiderLook` (Client) | Aussehen der Spinnen: `DETAILED` (eigenes Modell, Standard), `CLASSIC` (Minecrafts Spinne) oder `MOOSLING` (Arachnophobie-Modus: runde Moosbälle ohne Beine statt Spinnen) – im Spiel unter Mods → Kingdoms at War → Konfiguration |
 | `biomeAmbienceVolume` (Client) | Lautstärke der Biom-Klänge in Prozent (Standard: 70; derselbe Wert wie der Regler „Biom-Klänge“ unter Optionen → Musik & Geräusche) |
 | `armyLimit` (Server) | höchstens so viele Soldaten je Spieler (Standard: 32, je Kaserne 8 mehr) |
@@ -10808,13 +10808,13 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 
 ## Danksagung
 
-- **Erzählerstimme:** erzeugt mit dem freien Sprachmodell [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)
-  (Apache-2.0) – eine eigens beschriebene, künstliche Stimme, keine echte Person.
 - **Soldatenstimmen:** erzeugt mit der freien Sprachsynthese [Piper](https://github.com/rhasspy/piper).
   Deutsche Stimmen: [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) von Thorsten Müller (CC0).
   Englische Stimmen: Piper-Stimme „libritts_r“, trainiert auf [LibriTTS-R](https://www.openslr.org/141/)
-  (CC BY 4.0, Y. Koizumi u. a.; Sprecher 680, 248 und 788).
-- **Musik:** eigene Komposition, gespielt mit dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
+  (CC BY 4.0, Y. Koizumi u. a.; Sprecher 248 und 788).
+- **Musik:** eigene Kompositionen, gespielt mit den Orchester-Aufnahmen „VSCO 2 Community Edition“ und „Versilian Community Sample
+  Library“ von Versilian Studios (CC0) und dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
+- **Raumklang der Musik:** Messungen am Kunstkopf KEMAR von Bill Gardner und Keith Martin (MIT Media Lab, 1994).
 - **Geräusche der Lebewesen:** nutzen die Original-Geräusche von Minecraft mit veränderter Tonhöhe;
   es werden keine Minecraft-Dateien mitgeliefert (siehe `tools/sound_events.py`).
 - **Streicheln:** die Hand und die drei Tätscheltöne stammen aus der Mod [PatPat](https://modrinth.com/mod/patpat) von

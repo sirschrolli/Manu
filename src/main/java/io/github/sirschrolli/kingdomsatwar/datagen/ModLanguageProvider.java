@@ -355,9 +355,7 @@ public class ModLanguageProvider extends LanguageProvider {
         subtitle("entity.dragon.breath.water", "Dragon breathes water", "Drache speit Wasser");
         subtitle("block.dragon_egg.crack", "Dragon egg cracks", "Drachenei knackt");
         subtitle("block.dragon_egg.hatch", "Dragon hatches", "Drache schlüpft");
-        subtitle("intro.narration", "Narrator speaks", "Erzähler spricht");
         subtitle("intro.music", "Intro music plays", "Intro-Musik spielt");
-        subtitle("story.narration", "Narrator speaks", "Erzähler spricht");
         subtitle("voice.soldier.recruit", "Soldier reports for duty", "Soldat meldet sich zum Dienst");
         subtitle("voice.soldier.follow", "Soldier follows", "Soldat folgt");
         subtitle("voice.soldier.hold", "Soldier holds position", "Soldat hält die Stellung");
@@ -404,14 +402,10 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.configuration.heroHearts.tooltip",
                 "From 21 hearts (or 21 armour points) on, the bar shows a single row in coloured layers with the number next to it, instead of stacking rows into a wall (hearts) or cutting off at ten icons (armour).",
                 "Ab 21 Herzen (oder 21 Rüstungspunkten) zeigt die Leiste eine einzige Reihe in farbigen Schichten mit der Zahl daneben, statt Reihen zu einer Wand zu stapeln (Herzen) oder bei zehn Panzern aufzuhören (Rüstung).");
-        text("kingdomsatwar.configuration.narratorVoice", "Narrator voice for chapters", "Erzählerstimme zu den Kapiteln");
-        text("kingdomsatwar.configuration.narratorVoice.tooltip",
-                "The narrator speaks at the start of every chapter of the story (otherwise only his words appear).",
-                "Der Erzähler spricht zu Beginn jedes Kapitels der Geschichte (sonst erscheinen nur seine Worte).");
-        text("kingdomsatwar.configuration.narratorMoments", "Narrator speaks up along the way", "Erzähler meldet sich unterwegs");
+        text("kingdomsatwar.configuration.narratorMoments", "Story texts along the way", "Texte der Geschichte unterwegs");
         text("kingdomsatwar.configuration.narratorMoments.tooltip",
-                "Besides the story, the narrator also comments on special moments: awakening bosses, your first steps in another world, your growing settlement and more.",
-                "Neben der Geschichte sagt der Erzähler auch etwas zu besonderen Augenblicken: wenn ein Boss erwacht, zum ersten Mal in einer anderen Welt, wenn deine Siedlung wächst und mehr.");
+                "Besides the chapters, a line of the story also appears at special moments: awakening bosses, your first steps in another world, your growing settlement and more.",
+                "Neben den Kapiteln erscheint auch zu besonderen Augenblicken eine Zeile der Geschichte: wenn ein Boss erwacht, zum ersten Mal in einer anderen Welt, wenn deine Siedlung wächst und mehr.");
         // seit 4.0.10: die Musik der Welten
         String worldMusicEn = "Every world has its own piece of music (the Overworld one for the day and one for the night). It plays"
                 + " between Minecraft's pieces: in the mod's worlds every second piece, in the Overworld, the Nether and the End every third.";

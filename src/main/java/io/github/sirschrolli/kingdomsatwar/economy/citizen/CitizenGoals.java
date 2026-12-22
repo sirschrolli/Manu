@@ -235,12 +235,12 @@ final class CitizenGoals {
         public boolean canUse() {
             // wer hungrig ist, arbeitet nicht (siehe CitizenEntity.mealTick) – nur der Bauer erntet weiter, und der Baumeister baut langsamer
             return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.tooHungry() && this.citizen.town() != null
-                    && this.job().canStart();
+                    && this.citizen.restTicks() <= 0 && this.job().canStart();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.tooHungry() && this.job().running();
+            return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.tooHungry() && this.citizen.restTicks() <= 0 && this.job().running();
         }
 
         @Override
@@ -351,10 +351,14 @@ final class CitizenGoals {
     /**
      * Vor Monstern läuft er davon – aber nicht aus dem Haus (seit 1.0 Beta 17): Sah ein Schlafender durchs Fenster einen Zombie, stand er
      * auf und lief hinaus in die Nacht. Wer im Bett liegt oder nachts und bei Alarm daheim ist, bleibt jetzt drinnen; erst wenn das Monster
-     * im Haus steht, sucht er das Weite.
+     * im Haus steht, sucht er das Weite. Und wer bei der Arbeit ist, lässt sich nicht mehr von jedem Ungeheuer verjagen, das irgendwo am
+     * Waldrand steht: erst, wenn es nahe kommt oder es auf ihn abgesehen hat (sonst käme der Baumeister kaum zum Bauen).
      */
     static final class Flee extends net.minecraft.world.entity.ai.goal.AvoidEntityGoal<net.minecraft.world.entity.monster.Monster> {
         private static final double IN_THE_HOUSE = 3.5;
+        /** So nah darf ein Ungeheuer einem Arbeitenden kommen (ein Kriecher etwas weniger nah). */
+        private static final double AT_WORK = 5.0;
+        private static final double CREEPING = 7.5;
         private final CitizenEntity citizen;
 
         Flee(CitizenEntity citizen) {
@@ -366,6 +370,12 @@ final class CitizenGoals {
         public boolean canUse() {
             if (this.citizen.rebelState() != 0 || this.citizen.isSleeping() || !super.canUse()) {
                 return false;
+            }
+            if (this.toAvoid != null && this.citizen.onJob && workHours(this.citizen) && this.toAvoid.getTarget() != this.citizen) {
+                double near = this.toAvoid instanceof net.minecraft.world.entity.monster.Creeper ? CREEPING : AT_WORK;
+                if (this.toAvoid.distanceToSqr(this.citizen) > near * near) {
+                    return false;
+                }
             }
             boolean stay = atHome(this.citizen) && (bedtime(this.citizen) || this.citizen.level() instanceof net.minecraft.server.level.ServerLevel level
                     && this.citizen.town() instanceof Town town && TownLife.alarm(level, town));
@@ -389,8 +399,8 @@ final class CitizenGoals {
 
         private boolean wanted() {
             Town town = this.citizen.town();
-            return town != null && this.citizen.level() instanceof net.minecraft.server.level.ServerLevel level && TownLife.alarm(level, town)
-                    && !this.citizen.isSleeping() && this.citizen.rebelState() == 0 && this.citizen.getCustomer() == null && !bedtime(this.citizen);
+            return town != null && this.citizen.level() instanceof net.minecraft.server.level.ServerLevel level
+                    && (TownLife.alarm(level, town) || this.citizen.restTicks() > 0) && !this.citizen.isSleeping() && this.citizen.rebelState() == 0 && this.citizen.getCustomer() == null && !bedtime(this.citizen);
         }
 
         @Override

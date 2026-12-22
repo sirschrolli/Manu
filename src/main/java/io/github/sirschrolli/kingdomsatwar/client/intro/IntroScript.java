@@ -17,23 +17,23 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Ablauf des Erzähl-Intros aus {@code assets/kingdomsatwar/intro/intro.json}: Musik, Gesamtlänge,
- * Beginn der Titelkarte, Abschnitte und je Sprache die Erzählzeilen mit Startzeit und Dauer.
- * Die Datei erzeugt {@code tools/audio/build_audio.py} passend zu den Tonaufnahmen.
+ * Beginn der Titelkarte, Abschnitte und je Sprache die Erzählzeilen (Untertitel) mit Startzeit und Dauer.
+ * Die Datei erzeugt {@code tools/audio/build_audio.py} passend zur Musik.
  */
 public record IntroScript(Identifier music, double length, double titleCardStart, Map<String, Double> sections,
         Map<String, List<Line>> languages, String fallbackLanguage, @Nullable Finale finale) {
 
     public static final Identifier LOCATION = KingdomsAtWar.id("intro/intro.json");
 
-    /** Eine Erzählzeile: Übersetzungsschlüssel des Textes, Ton-Ereignis, Beginn und Dauer in Sekunden. */
-    public record Line(String key, Identifier sound, double start, double duration) {
+    /** Eine Erzählzeile: Übersetzungsschlüssel des Textes, Beginn und Dauer in Sekunden. */
+    public record Line(String key, double start, double duration) {
         public double end() {
             return this.start + this.duration;
         }
     }
 
     /**
-     * Die Schlussbilder (seit 1.0 Beta 17): Nach dem letzten Wort des Erzählers spielt bis zum Titel nur noch das Orchester. Wann es
+     * Die Schlussbilder (seit 1.0 Beta 17): Nach der letzten Zeile des Erzählers spielt bis zum Titel nur noch das Orchester. Wann es
      * einsetzt, wie lang ein Takt ist (die Bilder wechseln auf den Schlag) und was zu sehen ist.
      */
     public record Finale(double start, double bar, List<Scene> scenes) {}
@@ -50,7 +50,7 @@ public record IntroScript(Identifier music, double length, double titleCardStart
         if (this.languages.containsKey(lang)) {
             return this.languages.get(lang);
         }
-        // "de_at", "de_ch" ... bekommen die deutsche Stimme
+        // "de_at", "de_ch" ... bekommen die deutschen Zeiten
         for (Map.Entry<String, List<Line>> entry : this.languages.entrySet()) {
             if (entry.getKey().regionMatches(0, lang, 0, 2)) {
                 return entry.getValue();
@@ -88,8 +88,7 @@ public record IntroScript(Identifier music, double length, double titleCardStart
                 List<Line> lines = new ArrayList<>();
                 for (JsonElement element : entry.getValue().getAsJsonObject().getAsJsonArray("lines")) {
                     JsonObject line = element.getAsJsonObject();
-                    lines.add(new Line(line.get("key").getAsString(), Identifier.parse(line.get("sound").getAsString()),
-                            line.get("start").getAsDouble(), line.get("duration").getAsDouble()));
+                    lines.add(new Line(line.get("key").getAsString(), line.get("start").getAsDouble(), line.get("duration").getAsDouble()));
                 }
                 languages.put(entry.getKey(), List.copyOf(lines));
             }

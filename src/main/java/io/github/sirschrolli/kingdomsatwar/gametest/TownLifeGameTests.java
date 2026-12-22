@@ -99,6 +99,7 @@ final class TownLifeGameTests {
         test("town_life_miner", 4000, TownLifeGameTests::miner);
         test("town_life_advice_path", 200, TownLifeGameTests::advicePath);
         test("town_life_pause", 1200, TownLifeGameTests::pause);
+        test("town_life_wounded", 2000, TownLifeGameTests::wounded);
         test("town_life_banner", 600, TownLifeGameTests::banner);
         test("town_life_two_towns", 400, TownLifeGameTests::twoTowns);
         test("town_life_catch_up", 1200, TownLifeGameTests::catchUp);
@@ -602,6 +603,44 @@ final class TownLifeGameTests {
                     helper.assertValueEqual(s.town().residents().size(), 1, "Bewohner danach");
                     helper.assertTrue(TownLife.comforts(s.level(), s.town()).stream().anyMatch(r -> r.id().equals("grief") && r.value() < 0), "Niemand trauert");
                     soldier.discard();
+                    s.end(helper);
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Ein Ungeheuer oder ein Unfall tötet keinen Bürger mehr (sonst war der Baumeister nach einer Begegnung mit einem Zombie fort): Schwer
+     * verletzt rettet er sich an sein Bett, erholt sich eine Minute und arbeitet dann weiter. Im Krieg der Reiche fällt er wie bisher.
+     */
+    private static void wounded(GameTestHelper helper) {
+        Setup s = setup(helper);
+        TownManager.buildInstantly(s.level(), s.town(), BuildingType.HOUSE, originFor(helper, BuildingType.HOUSE, 11, 11), Rotation.NONE);
+        CitizenEntity builder = spawn(helper, s.town(), Profession.BUILDER);
+        CitizenEntity farmer = spawn(helper, s.town(), Profession.FARMER);
+        Zombie zombie = zombie(helper, builder.position().add(1.0, 0.0, 0.0));
+        builder.igniteForSeconds(8.0f);
+        builder.hurtServer(s.level(), s.level().damageSources().mobAttack(zombie), 1000.0f);
+        zombie.discard();
+        helper.assertTrue(builder.isAlive() && builder.getHealth() >= 1.0f && !builder.isOnFire(), "Der Zombie hat den Baumeister getötet");
+        helper.assertTrue(s.town().resident(builder.getUUID()) != null, "Der Verletzte steht nicht mehr im Buch der Siedlung");
+        helper.assertTrue(builder.getBed() != null && builder.position().distanceTo(Vec3.atBottomCenterOf(builder.getBed())) < 3.0,
+                "Er rettet sich nicht an sein Bett, sondern nach " + builder.position());
+        helper.assertValueEqual(builder.idle(), Idle.WOUNDED, "Der Grund, warum er nicht arbeitet");
+        helper.assertValueEqual(TownView.of(s.owner(), s.town()).residents().getFirst().state(), 9, "Im Fenster: in Sicherheit");
+        // ein Sturz: genauso
+        farmer.hurtServer(s.level(), s.level().damageSources().fall(), 1000.0f);
+        helper.assertTrue(farmer.isAlive() && farmer.restTicks() > 0, "Ein Sturz tötet den Bauern");
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(builder.restTicks() <= 0 && builder.idle() != Idle.WOUNDED && builder.getHealth() > 12.0f,
+                        "Er kommt nicht wieder auf die Beine: noch " + builder.restTicks() + " Ticks, Leben " + builder.getHealth()))
+                .thenExecute(() -> {
+                    var warrior = ModEntities.REALM_WARRIORS.get(io.github.sirschrolli.kingdomsatwar.war.WarriorRole.ARCHER).get()
+                            .create(s.level(), EntitySpawnReason.COMMAND);
+                    warrior.snapTo(farmer.getX() + 2.0, farmer.getY(), farmer.getZ(), 0.0f, 0.0f);
+                    farmer.hurtServer(s.level(), s.level().damageSources().mobAttack(warrior), 1000.0f);
+                    helper.assertTrue(!farmer.isAlive() && s.town().resident(farmer.getUUID()) == null, "Im Krieg fällt niemand mehr");
+                    warrior.discard();
+                    TownLife.forget(s.town());
                     s.end(helper);
                 })
                 .thenSucceed();

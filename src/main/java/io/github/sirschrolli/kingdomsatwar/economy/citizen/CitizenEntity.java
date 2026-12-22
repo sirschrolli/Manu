@@ -117,6 +117,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         if (this.navigation instanceof GroundPathNavigation ground) {
             ground.setCanOpenDoors(true);
         }
+        // Die Sichtweite ist bei jedem Wesen etwas anders: Wer schlecht sieht, fände sonst weite Wege durchs Haus nicht.
+        this.navigation.setRequiredPathLength(56.0f);
         this.setPersistenceRequired();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             this.setDropChance(slot, 0.0f);
@@ -490,6 +492,9 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
             return Idle.NONE;
         }
         Town town = this.town();
+        if (this.restTicks() > 0) {
+            return Idle.WOUNDED;
+        }
         if (town != null && TownLife.alarm(level, town)) {
             return Idle.ALARM;
         }
@@ -780,8 +785,64 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         }
     }
 
+    /** So lange (Ticks) erholt sich, wer schwer verletzt entkommen ist. */
+    static final int REST = 1200;
+    /** Bis wann er sich erholt (Spielzeit; nicht gespeichert – nach einem Neustart ist er wieder auf den Beinen). */
+    private long restUntil;
+    private long rescueTold;
+
+    /** Wie lange er sich noch erholt (Ticks, 0: gar nicht). */
+    public int restTicks() {
+        return (int) Math.max(0L, this.restUntil - this.level().getGameTime());
+    }
+
+    /**
+     * Käme er hier mit dem Leben davon? Seit 1.0 Beta 17 sterben Bürger nicht mehr an Ungeheuern und Unfällen (vorher war der Baumeister nach
+     * einer Begegnung mit einem Wiedergänger fort, und niemand baute mehr weiter). Wer in einem Krieg der Reiche, durch Banditen, einen
+     * Spieler oder dessen Soldaten fällt, stirbt wie bisher.
+     */
+    private boolean escapes(DamageSource source) {
+        net.minecraft.world.entity.Entity by = source.getEntity();
+        return this.town() != null && this.rebelState() == 0 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && (by == null || by instanceof net.minecraft.world.entity.monster.Enemy
+                        && !(by instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity)
+                        && !(by instanceof io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity));
+    }
+
+    /** Schwer verletzt rettet er sich nach Hause (ohne Bett: ans Banner), erholt sich dort und geht dann wieder an die Arbeit. */
+    private void escape(ServerLevel level, DamageSource source) {
+        this.setHealth(Math.max(1.0f, this.getMaxHealth() * 0.2f));
+        this.clearFire();
+        this.removeAllEffects();
+        this.setAirSupply(this.getMaxAirSupply());
+        this.resetFallDistance();
+        this.stopRiding();
+        this.getNavigation().stop();
+        this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        long now = level.getGameTime();
+        this.restUntil = now + REST;
+        this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, REST, 0, false, false));
+        Town town = this.town();
+        BlockPos bedside = CitizenGoals.bedside(this);
+        net.minecraft.world.phys.Vec3 home = bedside != null ? net.minecraft.world.phys.Vec3.atBottomCenterOf(bedside)
+                : town != null && town.hasBanner() && level.isLoaded(town.banner()) ? TownManager.besideBanner(level, town) : null;
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 0.8, this.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+        if (home != null) {
+            this.teleportTo(home.x, home.y, home.z);
+        }
+        if (town != null && now - this.rescueTold > REST) {
+            this.rescueTold = now;
+            TownManager.tell(level, town, Component.translatable("message.kingdomsatwar.town.citizen_wounded", this.getName(),
+                    Component.translatable(this.getProfession().translationKey())).withStyle(ChatFormatting.GOLD));
+        }
+    }
+
     @Override
     public void die(DamageSource source) {
+        if (this.level() instanceof ServerLevel here && this.escapes(source)) {
+            this.escape(here, source);
+            return;
+        }
         super.die(source);
         if (this.rebelState() != 0 && this.level() instanceof ServerLevel riotLevel) {
             io.github.sirschrolli.kingdomsatwar.war.Reign.rebelDown(riotLevel, this, null);

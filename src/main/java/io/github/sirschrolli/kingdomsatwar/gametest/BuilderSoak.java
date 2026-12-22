@@ -11,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownStorage;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -18,6 +19,9 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,9 +46,13 @@ public final class BuilderSoak {
     private static final int BUILDERS = Integer.getInteger("kingdomsatwar.soakBuilders", 1);
     private static final String WHERE = System.getProperty("kingdomsatwar.soakPos", "");
     private static final String ONLY = System.getProperty("kingdomsatwar.soakTypes", "");
+    /** So viele Ungeheuer lungern ständig an der Baustelle herum (auch tagsüber). */
+    private static final int MONSTERS = Integer.getInteger("kingdomsatwar.soakMonsters", 0);
+    private static final List<Mob> LURKING = new ArrayList<>();
     /** Ohne Fortschritt so lange (Ticks), gilt als Stillstand. */
     private static final int STALL = 300;
 
+    private static final UUID OWNER = new UUID(77L, 77L);
     private static @Nullable ServerLevel level;
     private static @Nullable Town town;
     private static final List<BuildingType> LIST = new ArrayList<>();
@@ -62,6 +70,7 @@ public final class BuilderSoak {
     /** Ticks ohne Fortschritt (ab einer Sekunde) dieses Baus: er geht, er steht ohne Weg da, er wartet auf Baustoffe, ein anderes Ziel hat Vorrang. */
     private static final int[] GAPS = new int[4];
     private static int longest;
+    private static int fled;
 
     private BuilderSoak() {}
 
@@ -76,7 +85,17 @@ public final class BuilderSoak {
             return;
         }
         if (town == null) {
-            found(server.overworld());
+            Town saved = Towns.of(server).byOwner(OWNER);
+            if (saved != null) {
+                // dieselbe Welt noch einmal gestartet: Es geht weiter, wo es aufgehört hat (auch mitten im Bau)
+                town = saved;
+                level = server.overworld();
+                types();
+                KingdomsAtWar.LOGGER.info("[Dauerlauf] Siedlung geladen: {} Gebäude, {} Baustellen, {} Baumeister", saved.buildings().size(), saved.projects().size(),
+                        builders(server.overworld(), saved).size());
+            } else {
+                found(server.overworld());
+            }
             wait = 40;
             return;
         }
@@ -154,7 +173,7 @@ public final class BuilderSoak {
         BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState();
         world.setBlock(banner, lower, Block.UPDATE_ALL);
         world.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
-        Town made = Town.found(new UUID(77L, 77L), "Dauerlauf", "Prüfstein", world.dimension(), banner, world.getGameTime());
+        Town made = Town.found(OWNER, "Dauerlauf", "Prüfstein", world.dimension(), banner, world.getGameTime());
         Towns.of(world.getServer()).add(made);
         for (int i = 0; i < 3; i++) {
             BlockPos chest = top(world, banner.getX() + 2 + i, banner.getZ() + 2);
@@ -166,12 +185,16 @@ public final class BuilderSoak {
         for (int i = 0; i < BUILDERS; i++) {
             TownManager.spawnCitizen(world, made, Profession.BUILDER);
         }
+        types();
+        KingdomsAtWar.LOGGER.info("[Dauerlauf] Siedlung bei {} (Höhenunterschied {}), {} Baumeister", banner.toShortString(), best, BUILDERS);
+    }
+
+    private static void types() {
         for (BuildingType type : BuildingType.values()) {
             if (type != BuildingType.CUSTOM && !type.castle() && (ONLY.isEmpty() || Arrays.asList(ONLY.split(",")).contains(type.id()))) {
                 LIST.add(type);
             }
         }
-        KingdomsAtWar.LOGGER.info("[Dauerlauf] Siedlung bei {} (Höhenunterschied {}), {} Baumeister", banner.toShortString(), best, BUILDERS);
     }
 
     private static BlockPos top(ServerLevel world, int x, int z) {
@@ -239,14 +262,21 @@ public final class BuilderSoak {
             }
         }
         Town.Project project = town.projects().isEmpty() ? null : town.projects().getFirst();
+        if (MONSTERS > 0 && project != null && world.getGameTime() % 40 == 0) {
+            lurk(world, project);
+        }
         if (project != current) {
             if (current != null && !town.projects().contains(current)) {
                 done++;
                 KingdomsAtWar.LOGGER.info("[Dauerlauf] fertig: {}/{} in {} Arbeitsticks; ohne Fortschritt: gehen {}, stehen {}, Baustoff {}, anderes {}; längste Pause {}",
                         current.type.id(), current.design, projectTicks, GAPS[0], GAPS[1], GAPS[2], GAPS[3], longest);
             }
+            if (MONSTERS > 0 && fled > 0) {
+                KingdomsAtWar.LOGGER.info("[Dauerlauf]   davon {} Ticks auf der Flucht", fled);
+            }
             Arrays.fill(GAPS, 0);
             longest = 0;
+            fled = 0;
             current = project;
             progress = -1;
             still = 0;
@@ -279,9 +309,37 @@ public final class BuilderSoak {
         if (still > STALL) {
             stillTicks++;
         }
+        if (still > 20 && !LURKING.isEmpty() && builders(world, town).stream().anyMatch(c -> c.goalSelector.getAvailableGoals().stream()
+                .anyMatch(g -> g.isRunning() && g.getGoal().getClass().getSimpleName().equals("Flee")))) {
+            fled++;
+        }
         if (still == STALL || still > STALL && still / 1000 > reported) {
             reported = still / 1000;
             report(world, town, project);
+        }
+    }
+
+    /** Ungeheuer, die an der Baustelle herumlungern: nie weit weg, auch bei Tag, und nie weniger als bestellt. */
+    private static void lurk(ServerLevel world, Town.Project project) {
+        LURKING.removeIf(m -> !m.isAlive() || m.isRemoved());
+        BlockPos site = project.origin;
+        for (Mob m : LURKING) {
+            m.clearFire();
+            if (m.blockPosition().distManhattan(site) > 28) {
+                BlockPos back = top(world, site.getX() + 7, site.getZ() + 6);
+                m.teleportTo(back.getX() + 0.5, back.getY(), back.getZ() + 0.5);
+            }
+        }
+        while (LURKING.size() < MONSTERS) {
+            var kinds = List.of(ModEntities.ZOMBIE, ModEntities.SKELETON, ModEntities.CREEPER, ModEntities.SPIDER);
+            Mob m = kinds.get(LURKING.size() % kinds.size()).get().create(world, EntitySpawnReason.COMMAND);
+            double angle = world.getRandom().nextDouble() * Math.PI * 2.0;
+            BlockPos at = top(world, site.getX() + (int) Math.round(Math.cos(angle) * 9.0), site.getZ() + (int) Math.round(Math.sin(angle) * 9.0));
+            m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
+            m.setPersistenceRequired();
+            m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            world.addFreshEntity(m);
+            LURKING.add(m);
         }
     }
 

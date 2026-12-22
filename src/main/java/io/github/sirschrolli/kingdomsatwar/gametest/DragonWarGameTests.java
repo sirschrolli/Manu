@@ -161,8 +161,10 @@ final class DragonWarGameTests {
         BlockPos base = helper.absolutePos(BlockPos.ZERO);
         BlockPos origin = new BlockPos(base.getX() + 21000 + slot * 320, 120, base.getZ() + 21000);
         List<long[]> chunks = new ArrayList<>();
-        for (int cx = (origin.getX() - half - 8) >> 4; cx <= (origin.getX() + half + 8) >> 4; cx++) {
-            for (int cz = (origin.getZ() - half - 8) >> 4; cz <= (origin.getZ() + half + 8) >> 4; cz++) {
+        // Der Drache holt weit aus (Sturzflug, Steigflug, Wende): Verließe er die geladenen Chunks, bliebe er dort stehen.
+        int margin = half + 28;
+        for (int cx = (origin.getX() - margin) >> 4; cx <= (origin.getX() + margin) >> 4; cx++) {
+            for (int cz = (origin.getZ() - margin) >> 4; cz <= (origin.getZ() + margin) >> 4; cz++) {
                 level.getChunk(cx, cz);
                 level.setChunkForced(cx, cz, true);
                 chunks.add(new long[] {cx, cz});
@@ -240,7 +242,9 @@ final class DragonWarGameTests {
         })
                 .thenWaitUntil(() -> {
                     int hurt = (int) foes.stream().filter(m -> m.getHealth() < 300.0f).count();
-                    helper.assertTrue(hurt == foes.size(), "nur " + hurt + " von " + foes.size() + " Gegnern getroffen");
+                    Vec3 where = dragon[0].position().subtract(f.at(0.0, 0.0, 0.0));
+                    helper.assertTrue(hurt == foes.size(), "nur " + hurt + " von " + foes.size() + " Gegnern getroffen; der Drache ist bei "
+                            + BlockPos.containing(where).toShortString() + (level.isPositionEntityTicking(dragon[0].blockPosition()) ? "" : " (Chunk nicht aktiv)"));
                 })
                 .thenExecute(() -> {
                     leave(helper, player);

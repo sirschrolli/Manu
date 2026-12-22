@@ -46,8 +46,6 @@ final class StoryTexts {
         out.text("chapter.kingdomsatwar.label.prolog", "Prologue", "Prolog");
         out.text("chapter.kingdomsatwar.label.epilog", "Epilogue", "Epilog");
         out.text("chapter.kingdomsatwar.goal", "Your goal: %s", "Dein Ziel: %s");
-        out.text("chronicle.kingdomsatwar.read.start", "Read aloud", "Vorlesen");
-        out.text("chronicle.kingdomsatwar.read.stop", "Stop reading", "Aufhören");
         chapter(out, "prolog", "The Seal", "Das Siegel", "The Seal", "Das Siegel", "", "",
                 "They could not kill him. So they locked him away.", "Töten konnten sie ihn nicht. Also sperrten sie ihn ein.");
         chapter(out, "kingdom", "A New Kingdom", "Ein neues Königreich", "The Kingdom", "Das Königreich",

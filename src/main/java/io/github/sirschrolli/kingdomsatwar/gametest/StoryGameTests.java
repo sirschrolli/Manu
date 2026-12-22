@@ -307,15 +307,6 @@ final class StoryGameTests {
         return lines;
     }
 
-    /** Die Aufnahmen der vorgelesenen Seiten: je Abschnitt der Chronik eine. */
-    private static Set<String> pages() {
-        Set<String> pages = new LinkedHashSet<>();
-        for (Chapter chapter : Chapter.values()) {
-            pages.add("page_" + (chapter.isDragon() ? "dragons" : chapter.id()));
-        }
-        return pages;
-    }
-
     private static void texts(GameTestHelper helper) {
         List<String> missing = new ArrayList<>();
         Map<String, JsonObject> languages = Map.of("de", json(helper, "lang/de_de.json"), "en", json(helper, "lang/en_us.json"));
@@ -353,58 +344,16 @@ final class StoryGameTests {
         });
         helper.assertTrue(missing.isEmpty(), "Texte der Geschichte fehlen: " + missing);
 
-        // zu jeder Aufnahme gehört eine Zeile und umgekehrt: beide Sprachen, Ton und Dauer
-        JsonObject narration = json(helper, "story/narration.json");
-        JsonObject recorded = narration.getAsJsonObject("lines");
-        JsonObject sounds = json(helper, "sounds.json");
-        Set<String> known = lines();
-        known.addAll(pages());
-        // eine vorgelesene Seite hat so viele Absätze wie ihr Text, der Reihe nach, und der letzte beginnt vor dem Ende
-        JsonObject marks = narration.has("marks") ? narration.getAsJsonObject("marks") : new JsonObject();
-        for (String page : marks.keySet()) {
-            languages.forEach((language, lang) -> {
-                JsonArray starts = marks.getAsJsonObject(page).getAsJsonArray(language);
-                int paragraphs = lang.get("chronicle.kingdomsatwar." + page.substring("page_".length()) + ".text").getAsString().split("\n\n").length;
-                helper.assertTrue(starts.size() == paragraphs, "Die Seite " + page + " (" + language + ") hat " + starts.size() + " statt "
-                        + paragraphs + " Absätze");
-                double before = -1.0;
-                for (JsonElement start : starts) {
-                    helper.assertTrue(start.getAsDouble() > before, "Absätze durcheinander: " + page + " (" + language + ")");
-                    before = start.getAsDouble();
-                }
-                helper.assertTrue(before < recorded.getAsJsonObject(page).get(language).getAsDouble(), "Absatz nach dem Ende: " + page);
-            });
-        }
-        for (String line : recorded.keySet()) {
-            helper.assertTrue(known.contains(line), "Aufnahme ohne Zeile in der Geschichte: " + line);
-            for (String language : List.of("de", "en")) {
-                helper.assertTrue(recorded.getAsJsonObject(line).has(language) && sounds.has("story." + line + "." + language),
-                        "Aufnahme unvollständig: " + line + " (" + language + ")");
-            }
-        }
-        for (String event : sounds.keySet()) {
-            if (event.startsWith("story.")) {
-                String line = event.substring(6, event.lastIndexOf('.'));
-                helper.assertTrue(recorded.has(line), "Ton ohne Dauer in narration.json: " + event);
-                checkFiles(helper, event, sounds.getAsJsonObject(event));
-            }
+        // der Erzähler spricht nicht: nur Musik und Untertitel (die Stimmen der Soldaten sind etwas anderes)
+        for (String event : json(helper, "sounds.json").keySet()) {
+            helper.assertTrue(!event.startsWith("story.") && !event.startsWith("intro.narration"), "Rest der Erzählerstimme: " + event);
         }
         helper.succeed();
     }
 
-    private static void checkFiles(GameTestHelper helper, String event, JsonObject sound) {
-        JsonArray files = sound.getAsJsonArray("sounds");
-        for (JsonElement file : files) {
-            String name = file.isJsonObject() ? file.getAsJsonObject().get("name").getAsString() : file.getAsString();
-            String path = "/assets/" + KingdomsAtWar.MODID + "/sounds/" + name.substring(name.indexOf(':') + 1) + ".ogg";
-            helper.assertTrue(StoryGameTests.class.getResource(path) != null, "Tondatei fehlt zu " + event + ": " + path);
-        }
-    }
-
-    /** Das Intro: zehn Zeilen in beiden Sprachen, nacheinander, ohne sich ins Wort zu fallen, und am Ende genug Zeit für den Titel. */
+    /** Das Intro: zehn Zeilen in beiden Sprachen, nacheinander, lang genug zum Lesen, und am Ende genug Zeit für den Titel. */
     private static void intro(GameTestHelper helper) {
         JsonObject script = json(helper, "intro/intro.json");
-        JsonObject sounds = json(helper, "sounds.json");
         double title = script.get("title_card_start").getAsDouble();
         double length = script.get("length").getAsDouble();
         for (String language : List.of("de_de", "en_us")) {
@@ -417,15 +366,13 @@ final class StoryGameTests {
                 String key = line.get("key").getAsString();
                 double start = line.get("start").getAsDouble();
                 helper.assertTrue(lang.has(key), "Text des Intros fehlt: " + language + " " + key);
-                helper.assertTrue(start >= end + 0.3, "Der Erzähler fällt sich ins Wort: " + language + " " + key);
+                helper.assertTrue(start >= end + 0.3, "Zwei Zeilen zugleich: " + language + " " + key);
                 end = start + line.get("duration").getAsDouble();
-                String event = line.get("sound").getAsString();
-                event = event.substring(event.indexOf(':') + 1);
-                if (sounds.has(event)) {
-                    checkFiles(helper, event, sounds.getAsJsonObject(event));
-                }
+                // auch wer langsam liest, soll mitkommen (die Zeile bleibt nach ihrer Dauer noch kurz stehen)
+                double reading = lang.get(key).getAsString().length() / (line.get("duration").getAsDouble() + 1.0);
+                helper.assertTrue(reading < 21.0, "Zu wenig Zeit zum Lesen: " + language + " " + key + " (" + Math.round(reading) + " Zeichen je Sekunde)");
             }
-            helper.assertTrue(title >= end, "Der Titel erscheint, bevor der Erzähler fertig ist (" + language + ")");
+            helper.assertTrue(title >= end, "Der Titel erscheint, bevor die letzte Zeile gelesen ist (" + language + ")");
             helper.assertTrue(!lang.has("intro.kingdomsatwar.line11"), "Rest des alten Intros: Zeile 11 (" + language + ")");
         }
         helper.assertTrue(length >= title + 3.0, "Für den Titel bleibt keine Zeit");

@@ -2,10 +2,9 @@
 """
 Erzeugt ALLE Audiodateien der Mod mit einem Befehl:
 
-  * Erzählerstimme für das Intro: entweder vorab gesprochene Zeilen (--narration-source; die der Mod entstehen mit
-    tools/audio/narrator) oder als Ersatz Piper (Deutsch: Thorsten, Englisch: LibriTTS-R 680)
   * eigene Filmmusik für das Intro (intro_musik.py, gespielt vom Filmorchester)
-  * Zeitplan des Intros (assets/kingdomsatwar/intro/intro.json)
+  * Zeitplan des Intros (assets/kingdomsatwar/intro/intro.json): wann welche Zeile des Erzählers als Untertitel erscheint und wie lange
+    (Lesezeiten: intro_zeiten.json) – der Erzähler spricht nicht, zu hören ist nur die Musik
   * Soldaten-Sprachzeilen (Deutsch/Englisch, je zwei Stimmfärbungen)
   * assets/kingdomsatwar/sounds.json
 
@@ -15,15 +14,12 @@ oder mit Umgebungsvariable:
     KAW_AUDIO_MODELS=/pfad/zu/den/modellen python3 tools/audio/build_audio.py
 
 Optionen:
-    --only narration,music,voices   nur einzelne Teile neu erzeugen (Standard: alles;
-                                    "--only none" schreibt nur intro.json und sounds.json neu)
-    --work /pfad                    Ordner für Zwischendateien (MIDI, Stems, Spektrogramme, Bericht)
-    --narration-source /pfad        vorab gesprochene Erzählerzeilen narration_raw_<de|en>_<01..10>.wav verwenden
+    --only music,voices   nur einzelne Teile neu erzeugen (Standard: alles; "--only none" schreibt nur intro.json und sounds.json neu)
+    --work /pfad          Ordner für Zwischendateien (MIDI, Stems, Spektrogramme, Bericht)
 
 Benötigt: pip install piper-tts tinysoundfont mido numpy scipy soundfile pyloudnorm librosa matplotlib
           (tinysoundfont ggf. mit --no-deps installieren) sowie ffmpeg mit libvorbis.
-Hinweis: Die Sprachsynthese enthält Zufall; jede Neuerzeugung klingt minimal anders.
-         Der Zeitplan (intro.json) wird darum immer passend zu den neuen Dateien berechnet.
+Hinweis: Die Sprachsynthese (Soldaten) enthält Zufall; jede Neuerzeugung klingt minimal anders.
 """
 from __future__ import annotations
 
@@ -41,22 +37,17 @@ import dsp  # noqa: E402
 import filmorchester  # noqa: E402
 import intro_musik  # noqa: E402
 import tts  # noqa: E402
-from lines import EXTRA, NARRATION, PAGES, SOLDIER, STORY, SUBTITLES  # noqa: E402
+from lines import NARRATION, SOLDIER, SUBTITLES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "kingdomsatwar"
 SOUNDS = ASSETS / "sounds"
 INTRO_DIR = ASSETS / "intro"
-STORY_DIR = ASSETS / "story"
+ZEITEN = Path(__file__).resolve().parent / "intro_zeiten.json"     # so viele Sekunden steht jede Zeile des Intros
 SR = tts.OUT_SR
 NS = "kingdomsatwar"
 
 # --- Stimmen -------------------------------------------------------------------------------
-DE_NARRATOR = tts.VoiceSpec("de_DE-thorsten-high.onnx", None, length_scale=1.2, noise_scale=0.55, noise_w=0.55)
-# LibriTTS-R Sprecher 680: tiefe, ruhige, sehr saubere Stimme mit langsamem Erzähltempo
-# (gemessen mit select_speaker.py: f0 ~110 Hz, höchste HNR und geringste Rauschanteile der Kandidaten)
-EN_NARRATOR = tts.VoiceSpec("en_US-libritts_r-medium.onnx", 680, length_scale=1.08, noise_scale=0.4, noise_w=0.35)
-
 EMOTION = {"amused": 0, "angry": 1, "disgusted": 2, "drunk": 3, "neutral": 4, "sleepy": 5, "surprised": 6, "whisper": 7}
 SOLDIER_DE = {  # Variante a/b: zwei Stimmfärbungen derselben Stimme
     "a": dict(length=1.0, pitch=0.0),
@@ -71,7 +62,7 @@ BPM = 72.0
 BEAT = 60.0 / BPM
 BAR = 4 * BEAT
 LEAD_BARS = 2                   # zwei Takte leises Vorspiel vor der ersten Zeile
-FINALE_BARS = intro_musik.REFRAIN_TAKTE     # so viele Takte spielt nach dem letzten Wort das Orchester allein (seit 1.0 Beta 17) …
+FINALE_BARS = intro_musik.REFRAIN_TAKTE     # so viele Takte spielt nach der letzten Zeile das Orchester allein (seit 1.0 Beta 17) …
 TITLE_BARS = 3                  # … und so viele der Schluss, über dem der Titel steht
 # Was dazu zu sehen ist (client.intro.IntroScript.Scene): ab welchem Takt welches Bild und auf welchen Schlag es hinausläuft
 FINALE_SCENES = [dict(scene="ride", bar=0.0), dict(scene="break", bar=1.0, hit=1.5), dict(scene="light", bar=2.0, hit=2.7), dict(scene="morning", bar=3.0)]
@@ -81,148 +72,18 @@ def ceil_to(t: float, step: float) -> float:
     return math.ceil(round(t / step, 6)) * step
 
 
-def speech_length(x: np.ndarray, sr: int) -> float:
-    """Dauer bis zum letzten deutlich hörbaren Sample (ohne Hallfahne)."""
-    env = np.abs(x) if x.ndim == 1 else np.abs(x).mean(axis=1)
-    win = int(0.02 * sr)
-    env = np.convolve(env, np.ones(win) / win, mode="same")
-    idx = np.where(env > env.max() * dsp.undb(-38))[0]
-    return (idx[-1] / sr) if len(idx) else len(x) / sr
-
-
 # =============================================================================================
-# 1. Erzählerstimme
+# 1. Zeitplan
 # =============================================================================================
 
-TARGET_RATE = {"de": 2.55, "en": 2.75}    # Wörter pro Sekunde reine Sprechzeit (ruhiges Erzähltempo)
-MAX_LENGTH_SCALE = 1.42                  # darüber klingt Piper gedehnt
-
-
-def _take_quality(y: np.ndarray, sr: int) -> dict:
-    """Bewertet eine Aufnahme: Klarheit (HNR), Rauschen, Gleichmäßigkeit."""
-    from select_speaker import measure
-    m = measure(y, sr)
-    return m
-
-
-def build_narration(models: Path, work: Path, takes: int = 3) -> dict:
-    """Erzeugt jede Zeile in mehreren "Takes" (Tempo-Varianten) und nimmt den besten:
-    Sprechtempo nahe am Ziel, saubere Stimme (hohe HNR, wenig Rauschen), keine Übersteuerung."""
-    room = dsp.impulse_response(SR, rt60=0.65, predelay=0.012, stereo=False, damping_hz=5000, seed=3)
-    info = {}
-    log = []
-    for lang, spec in (("de", DE_NARRATOR), ("en", EN_NARRATOR)):
-        for i, line in enumerate(NARRATION, start=1):
-            text = line.get(f"{lang}_tts", line[lang])
-            words = len(line[lang].replace("–", " ").split())
-            slow = line.get("slow", 1.0)
-            best = None
-            pauses = sum(p for _, p in tts.split_segments(text))
-            for k in range(takes):
-                ls = min(MAX_LENGTH_SCALE, spec.length_scale * slow * (0.97 + 0.06 * k))
-                take_spec = tts.VoiceSpec(spec.model, spec.speaker, ls, spec.noise_scale, spec.noise_w)
-                raw, sr = tts.synthesize(models, take_spec, text)
-                q = _take_quality(raw, sr)
-                rate = words / max(0.1, q["dur"] - pauses)
-                target = TARGET_RATE[lang] / slow
-                score = -abs(rate - target) * 1.2 + q["hnr"] * 0.5 - q["flat"] * 300 - q["clip"] * 100
-                log.append(dict(lang=lang, line=i, take=k, length_scale=round(ls, 3), dur=round(q["dur"], 2),
-                                rate=round(rate, 2), hnr=round(q["hnr"], 2), score=round(score, 2)))
-                if best is None or score > best[0]:
-                    best = (score, raw, sr, ls, rate)
-            _, raw, sr, ls, rate = best
-            y = tts.narrator_chain(raw, sr, room, target_lufs=-16.0)
-            path = SOUNDS / "intro" / f"narration_{lang}_{i:02d}.ogg"
-            dsp.write_ogg(y, SR, path, quality=5)
-            dsp.write_wav(y, SR, work / "narration" / f"narration_{lang}_{i:02d}.wav")
-            info[(lang, i)] = dict(file=path, speech=speech_length(y, SR), length=len(y) / SR)
-            print(f"  Erzähler {lang} {i}: {info[(lang, i)]['speech']:.2f} s (Tempo {rate:.2f} W/s, length_scale {ls:.2f})",
-                  flush=True)
-    json.dump(log, open(work / "narration_takes.json", "w"), indent=1)
-    return info
-
-
-def load_narration(source: Path, work: Path) -> dict:
-    """Vorab gesprochene Erzählerzeilen übernehmen (fast unbearbeitet, siehe tts.natur_narrator_chain)."""
-    info = {}
-    for lang in ("de", "en"):
-        for i in range(1, len(NARRATION) + 1):
-            raw, sr = dsp.read_wav(source / f"narration_raw_{lang}_{i:02d}.wav")
-            y = tts.natur_narrator_chain(raw, sr, target_lufs=-16.0)
-            path = SOUNDS / "intro" / f"narration_{lang}_{i:02d}.ogg"
-            dsp.write_ogg(y, SR, path, quality=5)
-            dsp.write_wav(y, SR, work / "narration" / f"narration_{lang}_{i:02d}.wav")
-            info[(lang, i)] = dict(file=path, speech=speech_length(y, SR), length=len(y) / SR)
-            print(f"  Erzähler {lang} {i}: {info[(lang, i)]['speech']:.2f} s", flush=True)
-    return info
-
-
-def load_story(source: Path, work: Path, lines: list[dict] | None = None, quality: float = 5) -> dict:
-    """Die Zeilen des Erzählers zu den Kapiteln übernehmen und nachbearbeiten (wie die Intro-Zeilen); schreibt
-    sounds/story/<id>_<de|en>.ogg und story/narration.json (Sprechdauer je Zeile, für die Titelkarten)."""
-    durations = {}
-    for line in STORY if lines is None else lines:
-        for lang in ("de", "en"):
-            raw, sr = dsp.read_wav(source / f"story_raw_{line['id']}_{lang}.wav")
-            y = tts.natur_narrator_chain(raw, sr, target_lufs=-16.0)
-            path = SOUNDS / "story" / f"{line['id']}_{lang}.ogg"
-            dsp.write_ogg(y, SR, path, quality=quality)
-            dsp.write_wav(y, SR, work / "story" / f"{line['id']}_{lang}.wav")
-            durations.setdefault(line["id"], {})[lang] = round(speech_length(y, SR), 3)
-            print(f"  Kapitel {line['id']} {lang}: {durations[line['id']][lang]:.2f} s", flush=True)
-    write_narration_json(durations, {})
-    return durations
-
-
-PAGE_PAUSE = 0.85    # Sekunden Stille zwischen zwei Absätzen einer vorgelesenen Seite
-
-
-def load_pages(source: Path, work: Path, quality: float = 4) -> None:
-    """Die Seiten der Chronik: jeder Absatz einzeln gesprochen und bearbeitet, dann mit Pausen zu einer Aufnahme gefügt; schreibt
-    sounds/story/page_<id>_<de|en>.ogg sowie Dauer und Beginn jedes Absatzes nach story/narration.json (das Buch hebt ihn hervor)."""
-    durations, marks = {}, {}
-    for page in PAGES:
-        name = f"page_{page['id']}"
-        for lang in ("de", "en"):
-            parts, starts, t = [], [], 0.0
-            for n in range(1, len(page[lang]) + 1):
-                raw, sr = dsp.read_wav(source / f"story_raw_{name}_{n}_{lang}.wav")
-                y = tts.natur_narrator_chain(raw, sr, target_lufs=-16.0)
-                parts.append((t, y))
-                starts.append(round(t, 3))
-                t += speech_length(y, SR) + PAGE_PAUSE
-            total = np.zeros((max(int(round(s * SR)) + len(y) for s, y in parts), *parts[0][1].shape[1:]), dtype=np.float64)
-            for s, y in parts:
-                at = int(round(s * SR))
-                total[at:at + len(y)] += y          # der Hall eines Absatzes klingt in die Pause hinein
-            dsp.write_ogg(np.clip(total, -1.0, 1.0), SR, SOUNDS / "story" / f"{name}_{lang}.ogg", quality=quality)
-            durations.setdefault(name, {})[lang] = round(speech_length(total, SR), 3)
-            marks.setdefault(name, {})[lang] = starts
-            print(f"  Seite {page['id']} {lang}: {durations[name][lang]:.2f} s", flush=True)
-    write_narration_json(durations, marks)
-
-
-def write_narration_json(durations: dict, marks: dict) -> None:
-    """Trägt neue Zeilen in story/narration.json ein; Zeilen, die es nicht mehr gibt, fallen weg."""
-    path = STORY_DIR / "narration.json"
-    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    known = {line["id"] for line in STORY + EXTRA} | {f"page_{page['id']}" for page in PAGES}
-    lines = {k: v for k, v in {**data.get("lines", {}), **durations}.items() if k in known}
-    paragraphs = {k: v for k, v in {**data.get("marks", {}), **marks}.items() if k in known}
-    STORY_DIR.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump({"lines": dict(sorted(lines.items())), "marks": dict(sorted(paragraphs.items()))}, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-
-def plan_timeline(narr: dict) -> dict:
+def plan_timeline(zeiten: dict) -> dict:
     """Zeilen auf Schläge/Takte der Musik ausrichten; Abschnittsanfänge und die letzte Zeile auf Taktanfänge."""
     t = LEAD_BARS * BAR
     lines = []
     for i, line in enumerate(NARRATION, start=1):
         first_of_section = i == 1 or NARRATION[i - 2]["section"] != line["section"]
         t = ceil_to(t, BAR if (first_of_section or i == len(NARRATION)) else BEAT)
-        d_de, d_en = narr[("de", i)]["speech"], narr[("en", i)]["speech"]
+        d_de, d_en = zeiten["de"][i - 1], zeiten["en"][i - 1]
         lines.append(dict(index=i, section=line["section"], start=round(t, 3),
                           duration={"de": round(d_de, 3), "en": round(d_en, 3)}))
         t = t + max(d_de, d_en) + line["pause"]
@@ -250,57 +111,16 @@ def plan_timeline(narr: dict) -> dict:
 # =============================================================================================
 
 MUSIC_LUFS = -14.0      # die Musik für sich allein
-SPEECH_CAP = -30.0      # ihre höchste momentane Lautheit, während gesprochen wird (Stimme: -16 LUFS): Sie bleibt im Hintergrund …
-SPEECH_DIP = 7.0        # … und macht der Stimme dabei auch noch Platz: so viel dB weniger, wo gesprochen wird (300 bis 4000 Hz)
-FREE_CAP = -9.5         # in den langen Sprechpausen und zum Schluss
-SHORT_PAUSE = 2.0       # in kürzeren Pausen (Sekunden) blüht sie nur ein wenig auf, sonst schwankte sie ständig
-
-
-def voice_aware_leveling(x: np.ndarray, plan: dict) -> np.ndarray:
-    """Hält die Musik unter der Stimme leise und lässt ihr das Sprachband frei, damit jedes Wort zu verstehen ist; in den
-    Pausen und im Nachspiel darf sie aufblühen (automatische "Fader-Fahrt")."""
-    from scipy import signal
-    times, loud = dsp.momentary_loudness(x, SR)
-    speech = np.zeros_like(loud)        # 0 = nur Musik, 1 = es wird gesprochen
-    ends = [ln["start"] + max(ln["duration"].values()) + 0.25 for ln in plan["lines"]]
-    for i, ln in enumerate(plan["lines"]):
-        a = ln["start"] - 0.65          # Absenkung ist schon vor dem ersten Wort vollständig
-        w = np.clip(np.minimum((times - a) / 0.4, (ends[i] + 0.4 - times) / 0.4), 0, 1)
-        if i and a - ends[i - 1] < SHORT_PAUSE - 0.9:
-            w = np.maximum(w, np.where((times >= ends[i - 1]) & (times <= a + 0.4), 0.7, 0.0))
-        speech = np.maximum(speech, w)
-    # zuerst das Sprachband (phasenrein herausgelöst und unter der Stimme abgesenkt), dann die ganze Lautheit
-    t_samples = np.arange(len(x)) / SR
-    band = signal.sosfiltfilt(signal.butter(2, [300, 4000], "band", fs=SR, output="sos"), x, axis=0)
-    x = x + band * (10 ** (-SPEECH_DIP * np.interp(t_samples, times, speech) / 20) - 1.0)[:, None]
-    times, loud = dsp.momentary_loudness(x, SR)
-    cap = FREE_CAP + (SPEECH_CAP - FREE_CAP) * speech
-    gain = np.minimum(0.0, cap - loud)
-    # glätten: schnell absenken (0,2 s), langsam wieder freigeben (0,8 s)
-    hop = times[1] - times[0] if len(times) > 1 else 0.1
-    a_att, a_rel = math.exp(-hop / 0.2), math.exp(-hop / 0.8)
-    g = np.empty_like(gain)
-    cur = 0.0
-    for i, t in enumerate(gain):
-        cur = a_att * cur + (1 - a_att) * t if t < cur else a_rel * cur + (1 - a_rel) * t
-        g[i] = cur
-    # Rückwärts-Glättung, damit das Absenken etwas VOR dem Lautheitsanstieg beginnt
-    g2 = np.empty_like(g)
-    cur = 0.0
-    for i in range(len(g) - 1, -1, -1):
-        cur = min(g[i], a_att * cur + (1 - a_att) * g[i])
-        g2[i] = cur
-    gain_lin = 10 ** (np.interp(t_samples, times, g2) / 20)
-    return (x * gain_lin[:, None]).astype(np.float32)
 
 
 def build_music(models: Path, work: Path, plan: dict) -> Path:
-    """Die Filmmusik (intro_musik.py), passend zum Zeitplan der Erzählung; unter den Worten tritt sie zurück."""
+    """Die Filmmusik (intro_musik.py), passend zum Zeitplan der Erzählung."""
     (work / "music").mkdir(parents=True, exist_ok=True)
     mix = intro_musik.rendern(plan, models / "FluidR3_GM.sf2")
     master = filmorchester.kino_master(mix, MUSIC_LUFS, 0.2, 4.0, tiefen=1.0, hoehen=3.0)
-    dsp.write_wav(master, SR, work / "music" / "intro_music_roh.wav")       # ohne Rücksicht auf die Stimme (zum Nachregeln)
-    master = dsp.limiter(voice_aware_leveling(master, plan), SR, -1.0)[:int(plan["total"] * SR)]
+    master = dsp.limiter(master, SR, -1.0)[:int(plan["total"] * SR)]
+    ende = np.linspace(1.0, 0.0, int(0.6 * SR), dtype=np.float32)            # der letzte Nachhall verklingt ganz
+    master[-len(ende):] *= ende[:, None]
     path = SOUNDS / "intro" / "intro_music.ogg"
     dsp.write_ogg(master, SR, path, quality=6)
     dsp.write_wav(master, SR, work / "music" / "intro_music.wav")
@@ -346,8 +166,7 @@ def write_intro_json(plan: dict) -> None:
     langs = {}
     for lang, code in (("de", "de_de"), ("en", "en_us")):
         langs[code] = {"lines": [
-            {"key": f"intro.{NS}.line{ln['index']}", "sound": f"{NS}:intro.narration.{lang}.{ln['index']}",
-             "start": ln["start"], "duration": ln["duration"][lang]} for ln in plan["lines"]]}
+            {"key": f"intro.{NS}.line{ln['index']}", "start": ln["start"], "duration": ln["duration"][lang]} for ln in plan["lines"]]}
     data = {
         "music": f"{NS}:intro.music",
         "length": plan["total"],
@@ -369,29 +188,10 @@ def write_sounds_json(voice_files: dict | None) -> None:
     data = {}
     if path.exists():
         data = json.load(open(path, encoding="utf-8"))
-    # Zeilen, die es nicht mehr gibt (das Intro wurde kürzer, eine Kapitelzeile heißt anders), fallen weg
-    known = {f"intro.narration.{lang}.{i}" for lang in ("de", "en") for i in range(1, len(NARRATION) + 1)}
-    spoken = [line["id"] for line in STORY + EXTRA]
-    pages = [f"page_{page['id']}" for page in PAGES]
-    known |= {f"story.{name}.{lang}" for name in spoken + pages for lang in ("de", "en")}
-    data ={k: v for k, v in data.items() if not k.startswith(("intro.narration.", "story.")) or k in known}
+    data = {k: v for k, v in data.items() if not k.startswith(("intro.narration.", "story."))}      # der Erzähler spricht nicht
     data.pop("intro.music", None)
     if (SOUNDS / "intro" / "intro_music.ogg").exists():
         data["intro.music"] = {"sounds": [{"name": f"{NS}:intro/intro_music", "stream": True}], "subtitle": "subtitles.kingdomsatwar.intro.music"}
-    for lang in ("de", "en"):
-        for i in range(1, len(NARRATION) + 1):
-            data.pop(f"intro.narration.{lang}.{i}", None)
-            if (SOUNDS / "intro" / f"narration_{lang}_{i:02d}.ogg").exists():     # ohne Aufnahme zeigt das Intro nur den Text
-                data[f"intro.narration.{lang}.{i}"] = {"sounds": [f"{NS}:intro/narration_{lang}_{i:02d}"],
-                                                       "subtitle": "subtitles.kingdomsatwar.intro.narration"}
-    for name in spoken + pages:
-        for lang in ("de", "en"):
-            data.pop(f"story.{name}.{lang}", None)
-            if (SOUNDS / "story" / f"{name}_{lang}.ogg").exists():
-                file = f"{NS}:story/{name}_{lang}"
-                # die vorgelesenen Seiten sind lang: das Spiel lädt sie Stück für Stück
-                data[f"story.{name}.{lang}"] = {"sounds": [{"name": file, "stream": True} if name in pages else file],
-                                                "subtitle": "subtitles.kingdomsatwar.story.narration"}
     if voice_files:
         for key, files in voice_files.items():
             cat = key.split(".")[2]
@@ -408,7 +208,7 @@ def write_sounds_json(voice_files: dict | None) -> None:
 
 def report(work: Path) -> None:
     rows = []
-    for p in sorted([*(SOUNDS / "intro").glob("*.ogg"), *(SOUNDS / "story").glob("*.ogg")]):
+    for p in sorted((SOUNDS / "intro").glob("*.ogg")):
         m = dsp.measure_file(p)
         rows.append(dict(file=str(p.relative_to(SOUNDS)), **m))
     with open(work / "report.json", "w") as f:
@@ -424,19 +224,6 @@ def spectrograms(work: Path) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    files = [("Erzähler DE, Zeile 6", work / "narration" / "narration_de_06.wav"),
-             ("Narrator EN, line 6", work / "narration" / "narration_en_06.wav")]
-    fig, axes = plt.subplots(len(files), 1, figsize=(14, 4 * len(files)))
-    for ax, (title, p) in zip(np.atleast_1d(axes), files):
-        if not p.exists():
-            continue
-        y, sr = librosa.load(p, sr=None, mono=True)
-        S = librosa.amplitude_to_db(np.abs(librosa.stft(y, n_fft=2048, hop_length=512)), ref=np.max)
-        librosa.display.specshow(S, sr=sr, hop_length=512, x_axis="time", y_axis="log", ax=ax, vmin=-80, vmax=0, cmap="magma")
-        ax.set_title(title)
-    plt.tight_layout()
-    plt.savefig(work / "spectrogram_narration.png", dpi=60)
-    plt.close(fig)
     mp = work / "music" / "intro_music.wav"
     if mp.exists():
         y, sr = librosa.load(mp, sr=None, mono=True)
@@ -458,9 +245,8 @@ def spectrograms(work: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--models", default=os.environ.get("KAW_AUDIO_MODELS"))
-    ap.add_argument("--only", default="narration,music,voices")
+    ap.add_argument("--only", default="music,voices")
     ap.add_argument("--work", default=os.environ.get("KAW_AUDIO_WORK", str(ROOT / "build" / "audio-work")))
-    ap.add_argument("--narration-source", default=None)
     ap.add_argument("--spectrograms", action="store_true", help="Bilder der Spektren (braucht librosa und matplotlib)")
     args = ap.parse_args()
     if not args.models:
@@ -470,17 +256,7 @@ def main() -> None:
     work.mkdir(parents=True, exist_ok=True)
     parts = set(args.only.split(","))
 
-    narr_cache = work / "narration_timing.json"
-    if "narration" in parts or "music" in parts and not narr_cache.exists():
-        print("Erzählerstimme ...")
-        if args.narration_source:
-            narr = load_narration(Path(args.narration_source), work)
-        else:
-            narr = build_narration(models, work)
-        json.dump({f"{k[0]}:{k[1]}": {"speech": v["speech"], "length": v["length"]} for k, v in narr.items()},
-                  open(narr_cache, "w"), indent=1)
-    narr = {(k.split(":")[0], int(k.split(":")[1])): v for k, v in json.load(open(narr_cache)).items()}
-    plan = plan_timeline(narr)
+    plan = plan_timeline(json.loads(ZEITEN.read_text(encoding="utf-8")))
     json.dump(plan, open(work / "timeline.json", "w"), indent=1)
     print("Zeitplan:", plan["sections"], "Gesamt", plan["total"], "s")
 

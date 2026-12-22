@@ -11,7 +11,6 @@ public final class ModClientConfig {
     /** Erzähl-Intro beim ersten Betreten einer Welt zeigen. */
     public static final ModConfigSpec.BooleanValue SHOW_INTRO;
     /** Die Stimme des Erzählers zu den Kapiteln der Geschichte abspielen. */
-    public static final ModConfigSpec.BooleanValue NARRATOR_VOICE;
     /** Der Erzähler meldet sich auch abseits der Geschichte: besondere Augenblicke und Bosse (seit 1.0 Beta 17). */
     public static final ModConfigSpec.BooleanValue NARRATOR_MOMENTS;
     /** Wie Spinnen aussehen: detailliert, klassisch (Minecraft) oder – im Arachnophobie-Modus – als Mooslinge. */
@@ -52,10 +51,6 @@ public final class ModClientConfig {
                 .comment("Zeigt beim ersten Betreten einer Welt das Erzähl-Intro (jederzeit wieder mit /kaw intro).")
                 .translation("kingdomsatwar.configuration.showIntro")
                 .define("showIntro", true);
-        NARRATOR_VOICE = builder
-                .comment("Der Erzähler spricht zu jedem Kapitel der Geschichte (sonst erscheint nur der Text).")
-                .translation("kingdomsatwar.configuration.narratorVoice")
-                .define("narratorVoice", true);
         NARRATOR_MOMENTS = builder
                 .comment("Der Erzähler meldet sich auch abseits der Kapitel: beim Erwachen der Bosse, zum ersten Mal in einer anderen Welt,"
                         + " wenn die eigene Siedlung wächst … (aus: nur die Kapitel der Geschichte).")

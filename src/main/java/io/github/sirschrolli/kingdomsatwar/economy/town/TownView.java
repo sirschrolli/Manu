@@ -401,7 +401,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                     continue;
                 }
                 Pause his = builder.rebelState() != 0 ? UPRISING : switch (builder.idle()) {
-                    case ALARM -> ALARM;
+                    case ALARM, WOUNDED -> ALARM;
                     case HUNGRY -> HUNGRY;
                     case OFF, NO_BED -> OFF;
                     case MATERIAL -> MATERIAL;
@@ -683,7 +683,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 at = java.util.Optional.of(citizen.blockPosition());
                 // seit 3.0.4: 5 – im Aufstand, 6 – hat aufgegeben; seit 1.0 Beta 17: 7 – wartet auf etwas, 8 – hat frei, 9 – in Sicherheit
                 state = citizen.isRebel() ? 5 : citizen.hasSurrendered() ? 6 : citizen.isSleeping() ? 2 : citizen.isHungry() ? 4
-                        : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.ALARM ? 9
+                        : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.ALARM
+                                || idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.WOUNDED ? 9
                         : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.OFF
                                 || idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.NO_BED ? 8
                         : idle.waits() ? 7 : citizen.atWork() ? 1 : 0;

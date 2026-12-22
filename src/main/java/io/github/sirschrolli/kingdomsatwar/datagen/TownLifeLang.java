@@ -96,6 +96,9 @@ final class TownLifeLang {
                 "Pflanz ein paar Bäume rund um die Hütte – oder lass dem Holzfäller etwas Zeit.");
         t.add("citizen.kingdomsatwar.idle.full.help", "Empty the chest at the workplace or build another storehouse.",
                 "Leer die Truhe am Arbeitsplatz oder bau noch ein Lagerhaus.");
+        t.add("citizen.kingdomsatwar.idle.wounded", "badly wounded – resting for a minute", "schwer verletzt – erholt sich eine Minute");
+        t.add("citizen.kingdomsatwar.idle.wounded.help", "Then the work goes on. Defeat the monsters at the settlement so that it does not happen again.",
+                "Danach geht es weiter. Besiege die Ungeheuer an der Siedlung, damit es nicht wieder passiert.");
         t.add("citizen.kingdomsatwar.idle.no_bed", "has no bed and spends the night at the banner", "hat kein Bett und verbringt die Nacht am Banner");
         t.add("citizen.kingdomsatwar.idle.no_bed.help", "Build a house – or put the missing bed back.", "Bau ein Wohnhaus – oder stell das fehlende Bett wieder hin.");
         // über dem Kopf (unter dem Bild)

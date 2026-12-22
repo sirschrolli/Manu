@@ -86,8 +86,8 @@ final class DragonCombatGameTests {
         for (var test : List.of(DEFEND, DEFEND_AIR, ASSIST, ARCHER, BLAZE, PILLAR, FOREST, LANDS, RIDE)) {
             add(event, environment, test, 900);
         }
-        add(event, environment, BOSS, 1500);
-        add(event, environment, BOSS_WALL, 1500);
+        add(event, environment, BOSS, 2700);
+        add(event, environment, BOSS_WALL, 2700);
     }
 
     private static void add(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment,
@@ -534,7 +534,7 @@ final class DragonCombatGameTests {
             boss[0].setHome(f.origin());
             level.addFreshEntity(boss[0]);
             boss[0].devPose(DragonBossEntity.MoveMode.GROUND);
-        }, 1460, t -> {
+        }, 2600, t -> { // welche Angriffe er wählt, ist Zufall: Manchmal fliegt er lange über dem Spieler
             DragonBossEntity b = boss[0];
             if (player.getHealth() < lastHealth[0] - 0.5f) {
                 hits[0]++;

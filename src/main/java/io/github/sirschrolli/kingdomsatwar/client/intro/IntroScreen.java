@@ -2,9 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.intro;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.sky.StageSky;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,8 +28,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Das Erzähl-Intro „Das Siegel“ beim ersten Betreten einer Welt: eine Bilderfolge in der eigenen Welt
  * ({@link IntroFlight}) – ein Morgen über dem Land, dann steigt die Dunkelheit auf, sechs Drachen schmieden das Siegel, die Schatten
- * machen Bestien aus ihnen, das Siegel zerfällt; doch es gibt einen Weg, und ein Heer salutiert –, schwarze Kinobalken, der Erzähler
- * spricht zehn Zeilen (Text erscheint dazu), Musik läuft, am Ende die Titelkarte. Der Spieler selbst ist währenddessen nicht zu sehen.
+ * machen Bestien aus ihnen, das Siegel zerfällt; doch es gibt einen Weg, und ein Heer salutiert –, schwarze Kinobalken, darin zehn Zeilen
+ * des Erzählers als Untertitel, dazu nur die Musik, am Ende die Titelkarte. Der Spieler selbst ist währenddessen nicht zu sehen.
  * Leertaste, Enter oder Esc überspringen.
  *
  * <p>Die Drachen, die Soldaten, die Lichteffekte und die Kamera gibt es nur auf dem eigenen Bildschirm (nicht auf dem
@@ -50,8 +48,6 @@ public class IntroScreen extends Screen {
     private final IntroScript script;
     private final List<IntroScript.Line> lines;
     private final Music music;
-    private final boolean[] spoken;
-    private final List<SoundInstance> voices = new ArrayList<>();
     private long startNanos = -1;
     private int ticks;
     private @Nullable Marker camera;
@@ -68,7 +64,6 @@ public class IntroScreen extends Screen {
         super(Component.translatable("intro.kingdomsatwar.title"));
         this.script = script;
         this.lines = script.linesFor(language);
-        this.spoken = new boolean[this.lines.size()];
         this.music = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(script.music())), 0, 0, true);
     }
 
@@ -79,13 +74,10 @@ public class IntroScreen extends Screen {
 
     /**
      * Gemeinsam gestartet (seit 1.0 Beta 17): Die Uhr des Intros beginnt genau dann ({@link System#nanoTime}), statt auf die Musik zu warten –
-     * die braucht nicht bei jedem gleich lang und fehlt manchem ganz. Wer später dazukommt, hört die verpassten Zeilen nicht nach.
+     * die braucht nicht bei jedem gleich lang und fehlt manchem ganz.
      */
     IntroScreen startAt(long nanos) {
         this.startNanos = nanos;
-        for (int i = 0; i < this.spoken.length; i++) {
-            this.spoken[i] = this.lines.get(i).start() < this.elapsed() - 1.0;
-        }
         return this;
     }
 
@@ -97,7 +89,7 @@ public class IntroScreen extends Screen {
         }
         LocalPlayer player = this.minecraft.player;
         this.flight = new IntroFlight(this.minecraft.level, player.position(), player.getYRot(), this.script, this.lines, this::elapsed,
-                (sound, volume, pitch) -> this.play(sound.location(), SoundSource.AMBIENT, volume * this.room(), pitch));
+                (sound, volume, pitch) -> this.play(sound.location(), volume, pitch));
         this.flight.tick(0.0);
         this.lastYaw = player.getYRot();
         this.camera = new Marker(EntityTypes.MARKER, this.minecraft.level);
@@ -117,18 +109,6 @@ public class IntroScreen extends Screen {
         }
         this.minecraft.gui.toastManager().hideNowPlayingToast();
         double t = this.elapsed();
-        if (this.startNanos >= 0) {
-            for (int i = 0; i < this.lines.size(); i++) {
-                if (!this.spoken[i] && t >= this.lines.get(i).start()) {
-                    this.spoken[i] = true;
-                    Identifier voice = this.lines.get(i).sound();
-                    // ohne Erzähler (abgeschaltet oder keine Aufnahme) erzählt der Text allein
-                    if (ModClientConfig.NARRATOR_VOICE.get() && this.minecraft.getSoundManager().getSoundEvent(voice) != null) {
-                        this.voices.add(this.play(voice, SoundSource.VOICE, 1.0f, 1.0f));
-                    }
-                }
-            }
-        }
         if (this.flight != null) {
             this.flight.tick(t);
             // der Himmel erzählt mit; ganz zum Schluss (das Bild ist schon schwarz) kehrt der wirkliche zurück
@@ -140,22 +120,10 @@ public class IntroScreen extends Screen {
         }
     }
 
-    /** Wie laut Gebrüll und Donner sein dürfen: Solange (und kurz bevor) der Erzähler spricht, treten sie zurück – jedes Wort soll zu verstehen sein. */
-    private float room() {
-        double t = this.elapsed();
-        for (IntroScript.Line line : this.lines) {
-            if (t > line.start() - 1.2 && t < line.end() && ModClientConfig.NARRATOR_VOICE.get()) {
-                return 0.4f;
-            }
-        }
-        return 1.0f;
-    }
-
-    private SoundInstance play(Identifier sound, SoundSource source, float volume, float pitch) {
-        SoundInstance instance = new SimpleSoundInstance(sound, source, volume, pitch, SoundInstance.createUnseededRandom(), false, 0,
-                SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
-        this.minecraft.getSoundManager().play(instance);
-        return instance;
+    /** Gebrüll, Donner und Hufe zu den Bildern (ohne Ort: Sie gehören zum Film). */
+    private void play(Identifier sound, float volume, float pitch) {
+        this.minecraft.getSoundManager().play(new SimpleSoundInstance(sound, SoundSource.AMBIENT, volume, pitch, SoundInstance.createUnseededRandom(),
+                false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
     }
 
     // =====================================================================================
@@ -393,9 +361,6 @@ public class IntroScreen extends Screen {
         }
         this.cleanedUp = true;
         StageSky.clear();
-        for (SoundInstance voice : this.voices) {
-            this.minecraft.getSoundManager().stop(voice);
-        }
         this.minecraft.getMusicManager().stopPlaying(this.music);
         if (this.flight != null) {
             this.flight.removeAll();

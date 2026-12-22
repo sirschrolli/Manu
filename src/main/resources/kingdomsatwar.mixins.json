@@ -40,7 +40,6 @@
     "client.HudTitleMixin",
     "client.LevelExtractorWatchMixin",
     "client.LivingEntityRendererInvoker",
-    "client.MinecraftMusicMixin",
     "client.SkullBlockRendererMixin"
   ],
   "injectors": {

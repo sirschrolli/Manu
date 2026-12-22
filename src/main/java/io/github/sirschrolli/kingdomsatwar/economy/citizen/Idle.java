@@ -29,7 +29,9 @@ public enum Idle {
     /** Truhe und Lager sind voll. */
     FULL,
     /** Es ist Nacht, und er hat kein Bett. */
-    NO_BED;
+    NO_BED,
+    /** Schwer verletzt: Er erholt sich ein paar Minuten (siehe {@link CitizenEntity#restTicks}). */
+    WOUNDED;
 
     /** Steht er deshalb wartend herum (statt frei zu haben oder sich zu verstecken)? */
     public boolean waits() {

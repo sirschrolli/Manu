@@ -39,7 +39,8 @@ public final class TownEvents {
         Entity entity = event.getEntity();
         if (entity instanceof Zombie || entity instanceof AbstractIllager || entity instanceof BanditEntity) {
             Mob mob = (Mob) entity;
-            mob.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, CitizenEntity.class, false));
+            // seit 1.0 Beta 17 nur, wen er sieht: Früher wusste jeder Zombie in den Höhlen darunter, wo die Bürger arbeiten
+            mob.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, CitizenEntity.class, true));
         }
     }
 
