@@ -1,7 +1,9 @@
-"""Rechnet die Klangdateien der Java-Mod klein (ogg Vorbis bleibt ogg Vorbis): 99 MB werden höchstens 45. Braucht ffmpeg mit libvorbis und numpy, kein Netz.
+"""Rechnet die Klangdateien der Java-Mod klein (Vorbis bleibt Vorbis): Aus rund 100 MB werden höchstens 45. Braucht ffmpeg mit libvorbis und numpy, kein Netz.
 
-Geräusche: mono, 24 kHz, kleinste Güte – die Stimmen der Bosse 32 kHz und besser; Klangteppiche: stereo, 32 kHz, auf den Abtastwert gleich lang (sie laufen als
-Schleife); Musik: stereo, 44,1 kHz, rund 70 kbit/s. Was am Ende eines Geräuschs unter der Hörbarkeit liegt, fällt weg.
+Musik: stereo, 44,1 kHz, rund 70 kbit/s. Klangteppiche: stereo, 24 kHz, auf den Abtastwert genau so lang wie eine ganze Runde (sie laufen als Schleife).
+Geräusche: mono; 24 kHz reichen den meisten, nur wo über 11 kHz wirklich etwas zu hören ist, werden es 32. Stimmen der Bosse bekommen mehr Güte,
+Schritte und andere Kleinigkeiten weniger. Was am Ende eines Geräuschs unter der Hörbarkeit liegt, fällt weg. Zum Schluss packt vorbis.py jede Datei
+verlustlos enger.
 
 Jedes Ergebnis bleibt im Zwischenspeicher (KAW_CACHE/klang, der Name hängt am Inhalt und an den Einstellungen): Ein zweiter Bau kostet Sekunden."""
 import hashlib
@@ -16,9 +18,11 @@ from . import vorbis
 from .common import MOD
 
 #: Bei jeder Änderung am Ablauf hochzählen, sonst gelten die alten Ergebnisse weiter
-VERSION = 1
+VERSION = 2
 #: Stille am Ende: leiser als die lauteste Stelle um so viele Dezibel
 QUIET = -55.0
+#: Lauter darf keine Stelle sein, sonst übersteuert es beim Umrechnen in 16 Bit
+PEAK = 0.985
 
 BOSS_VOICES = ("entity/voice/", "entity/mage/", "entity/dragon/", "creator/", "star/", "mystik/", "anni/", "forge/", "entity/castle/", "entity/arena/", "entity/serpent/", "entity/deep/", "entity/end/",
                "entity/nether/", "entity/abyss/", "entity/void/", "sky/")
@@ -26,17 +30,18 @@ SMALL = ("step", "flap", "paddle", "gallop", "slither", "munch", "sniff", "eat",
 
 
 def settings(path: str) -> dict:
-    """rate, channels, quality (Güte von libvorbis), trim (Stille kürzen)."""
+    """Was mit einer Datei geschehen soll. dull/bright: (Abtastrate, Güte) für dumpfe und helle Klänge; bright gilt, wenn der Anteil über 11 kHz lauter ist als
+    limit (Dezibel unter dem Ganzen, nach dem Ohr bewertet)."""
     name = path.rsplit("/", 1)[-1]
     if path.startswith(("music/", "intro/")):
-        return {"rate": 44100, "channels": 2, "quality": 0.6, "trim": False}
+        return {"kind": "music", "rate": 44100, "quality": 1.5}
     if path.startswith("ambient/bed/"):
-        return {"rate": 32000, "channels": 2, "quality": 0.0, "trim": False}
+        return {"kind": "loop", "rate": 24000, "quality": 1.0}
     if any(word in name for word in SMALL):
-        return {"rate": 24000, "channels": 1, "quality": 0.0, "trim": True}
+        return {"kind": "sound", "dull": (24000, 0.0), "bright": (32000, 0.0), "limit": -20.0}
     if path.startswith(BOSS_VOICES):
-        return {"rate": 32000, "channels": 1, "quality": 1.0, "trim": True}
-    return {"rate": 24000, "channels": 1, "quality": 1.0, "trim": True}
+        return {"kind": "sound", "dull": (24000, 2.0), "bright": (32000, 1.0), "limit": -30.0}
+    return {"kind": "sound", "dull": (24000, 1.0), "bright": (32000, 0.0), "limit": -22.0}
 
 
 def ffmpeg(*options, data=None) -> bytes:
@@ -46,11 +51,45 @@ def ffmpeg(*options, data=None) -> bytes:
     return done.stdout
 
 
-def decode(source: Path, rate: int, channels: int):
+def samples_of(data: bytes, rate: int, channels: int):
     """Die Abtastwerte einer Klangdatei: Feld (Länge, Kanäle), -1 bis 1."""
     import numpy as np
-    raw = ffmpeg("-i", source, "-f", "f32le", "-ac", channels, "-ar", rate, "-af", "aresample=resampler=swr:filter_size=64:cutoff=0.97", "-")
+    raw = ffmpeg("-i", "-", "-f", "f32le", "-ac", channels, "-ar", rate, "-af", "aresample=resampler=swr:filter_size=64:cutoff=0.97", "-", data=data)
     return np.frombuffer(raw, dtype="<f4").reshape(-1, channels).copy()
+
+
+def native_rate(data: bytes) -> int:
+    """Abtastrate einer Vorbis-Datei (steht im ersten Paket)."""
+    at = data.index(b"\x01vorbis")
+    return int.from_bytes(data[at + 12:at + 16], "little")
+
+
+def brightness(samples, rate: int) -> float:
+    """Wie laut der Teil über 11 kHz ist, gemessen am Ganzen (Dezibel, A-bewertet, nur die lauten Stellen)."""
+    import numpy as np
+    mono, n = samples.mean(axis=1), 1024
+    if len(mono) < n:
+        mono = np.pad(mono, (0, n - len(mono)))
+    windows = np.lib.stride_tricks.sliding_window_view(mono, n)[::n // 2]
+    power = np.abs(np.fft.rfft(windows * np.hanning(n), axis=1)) ** 2
+    f = np.fft.rfftfreq(n, 1 / rate)
+    ear = (12194 ** 2 * f ** 4 / ((f ** 2 + 20.6 ** 2) * np.sqrt((f ** 2 + 107.7 ** 2) * (f ** 2 + 737.9 ** 2)) * (f ** 2 + 12194 ** 2))) ** 2
+    power = power * ear
+    whole = power.sum(axis=1)
+    loud = whole >= whole.max() * 0.01
+    return float(10 * np.log10(power[loud][:, f >= 11000].sum() / max(whole[loud].sum(), 1e-30) + 1e-9))
+
+
+def turn(samples, rate: int, wanted: int):
+    """Rechnet eine Schleife auf eine andere Abtastrate um, als liefe sie endlos (über das Spektrum): Das Ende passt danach so genau an den Anfang wie vorher."""
+    import numpy as np
+    if rate == wanted:
+        return samples
+    length = round(len(samples) * wanted / rate)
+    wave = np.fft.rfft(samples, axis=0)[:length // 2 + 1]
+    keep = int(len(wave) * 0.985)                                      # kurz vor der Grenze sanft auslaufen, sonst klingelt es
+    wave[keep:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, len(wave) - keep)))[:, None]
+    return (np.fft.irfft(wave, n=length, axis=0) * (length / len(samples))).astype("f4")
 
 
 def trim(samples, rate: int):
@@ -79,17 +118,38 @@ def encode(samples, rate: int, quality: float) -> bytes:
         return target.read_bytes()
 
 
+def convert_one(data: bytes, wish: dict) -> bytes:
+    """Eine Klangdatei der Java-Mod -> dieselbe für Bedrock."""
+    import numpy as np
+    if wish["kind"] == "music":
+        rate, quality, samples = wish["rate"], wish["quality"], samples_of(data, wish["rate"], 2)
+    elif wish["kind"] == "loop":
+        native = native_rate(data)
+        rate, quality = min(wish["rate"], native), wish["quality"]
+        samples = turn(samples_of(data, native, 2), native, rate)
+    else:
+        native = native_rate(data)
+        rate, quality = wish["bright" if brightness(samples_of(data, native, 1), native) > wish["limit"] else "dull"]
+        samples = trim(samples_of(data, rate, 1), rate)
+    peak = float(np.abs(samples).max())
+    if peak > PEAK:
+        samples *= PEAK / peak
+    out = encode(samples, rate, quality)
+    for _ in range(4):                                                 # die Umwandlung kann Spitzen über den Rand treiben: dann um ebenso viel leiser
+        peak = float(np.abs(samples_of(out, rate, samples.shape[1])).max())
+        if peak <= 1:
+            break
+        samples *= PEAK / peak
+        out = encode(samples, rate, quality)
+    return vorbis.squeeze(out)
+
+
 def one(job):
     """Eine Datei umrechnen (läuft in einem eigenen Prozess)."""
     source, target, wish = job
-    samples = decode(source, wish["rate"], wish["channels"])
-    if wish["trim"]:
-        samples = trim(samples, wish["rate"])
-    data = vorbis.squeeze(encode(samples, wish["rate"], wish["quality"]))
     part = target.with_name(f"{target.name}.{os.getpid()}")
-    part.write_bytes(data)
+    part.write_bytes(convert_one(source.read_bytes(), wish))
     part.rename(target)
-    return len(data)
 
 
 def cache() -> Path:

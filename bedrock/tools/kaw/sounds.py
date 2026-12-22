@@ -7,7 +7,7 @@ audio.py), die Stimmen der Wesen (rp/sounds.json) und die Tabellen für core/sou
   muss man ihn dann mit der Lautstärke `Reichweite / 16`, sonst schickt der Server ihn nicht so weit (das macht `sound()` in core/fx.js)."""
 import json
 
-from . import audio, vanillasounds, voices
+from . import audio, music, vanillasounds, voices
 from .common import MOD
 from .javacode import JavaCode
 
@@ -134,6 +134,7 @@ def run(ctx):
               f"export const OWN = {table(ranges)};\nexport const VANILLA = {json.dumps(vanilla_table(java, ctx), separators=(',', ':'))};\n"
               f"export const CONSTANTS = {json.dumps(vanillasounds.CONSTANTS, separators=(',', ':'))};\n")
     voices.run(ctx, java, ranges)
+    music.run(ctx, java, ranges)
     if ctx.with_sound:
         size = audio.convert(ctx, wanted)
         ctx.report(f"{len(wanted)} Klangdateien, {size / 1e6:.1f} MB")

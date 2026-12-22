@@ -1,10 +1,11 @@
-"""Prüft Klänge, Stimmen, Musik, Umgebung, Teilchen, Nebel und Himmel eines gebauten Pakets, ohne dass ein Spiel läuft: pruefe_klaenge.py ZIEL [--quelle MOD]
+"""Prüft Klänge, Stimmen, Musik, Umgebung, Teilchen, Nebel und Himmel eines gebauten Pakets, ohne dass ein Spiel läuft: pruefe_klaenge.py ZIEL [--ton]
 
 Der Server nimmt jede Klang-, Teilchen- und Nebelkennung ohne Murren an, und das Spiel schweigt oder zeigt nichts, wenn es sie nicht gibt. Darum prüft dieses
 Werkzeug selbst:
 1. Klänge: jede Kennung, die Verzeichnis, Stimmen, Tabellen oder Scripts nennen, gibt es; jede Tondatei liegt da und wird gebraucht; nichts doppelt; Größe
 2. Teilchen: gegen Mojangs Schema, jede Formel wird wirklich gerechnet, jedes Bild liegt da
 3. Nebel und Himmel: gegen Mojangs Schema, jede genannte Nebelkennung gibt es
+4. mit --ton (braucht KAW_JAVA, dauert Minuten): jede umgerechnete Tondatei gegen ihr Original – Länge, Pegel nach dem Ohr, Spitzen, Nahtstelle der Schleifen
 Mojangs „bedrock-samples“ (BEDROCK_SAMPLES) werden nur gelesen: Verzeichnis der Klänge von Minecraft, Nebel, Schemata."""
 import argparse
 import json
@@ -268,9 +269,62 @@ def check_fogs(bp, rp):
     return ids
 
 
+# ------------------------------------------------------------------------------------------------------------------------------------------------ Ton
+
+
+def heard(samples, rate):
+    """Pegel nach dem Ohr (Dezibel, A-bewertet) und der Anteil unter 9 kHz davon."""
+    import numpy as np
+    power = (np.abs(np.fft.rfft(samples, axis=0)) ** 2).mean(axis=1)
+    f = np.fft.rfftfreq(len(samples), 1 / rate)
+    ear = (12194 ** 2 * f ** 4 / ((f ** 2 + 20.6 ** 2) * np.sqrt((f ** 2 + 107.7 ** 2) * (f ** 2 + 737.9 ** 2)) * (f ** 2 + 12194 ** 2))) ** 2
+    power = power * ear / len(samples) ** 2
+    return 10 * np.log10(power.sum() + 1e-20), 10 * np.log10(power[f < 9000].sum() + 1e-20)
+
+
+def compare(job):
+    import numpy as np
+    from kaw import audio
+    path, new, old = job
+    a, b = old.read_bytes(), new.read_bytes()
+    ra, rb = audio.native_rate(a), audio.native_rate(b)
+    kind = audio.settings(path)["kind"]
+    channels = 1 if kind == "sound" else 2
+    x, y = audio.samples_of(a, ra, channels), audio.samples_of(b, rb, channels)
+    seconds = len(x) / ra, len(y) / rb
+    scale = ra / len(x) * len(y) / rb                                     # am gekürzten Ende fehlt nur Stille: die Energie je Sekunde angleichen
+    (_, low_x), (_, low_y) = heard(x, ra), heard(y, rb)
+    seam = 0.0
+    if kind == "loop":
+        steps = np.abs(np.diff(y, axis=0)).max(axis=1)
+        seam = float(np.abs(y[0] - y[-1]).max() / max(np.percentile(steps, 99.9), 1e-6))
+    return path, kind, seconds, low_y - low_x + 10 * np.log10(scale), float(np.abs(x).max()), float(np.abs(y).max()), seam
+
+
+def check_audio(rp, source):
+    import multiprocessing
+    root, sounds = rp / "sounds/kaw", Path(source) / f"src/main/resources/assets/{MOD}/sounds"
+    jobs = [(f.relative_to(root).with_suffix("").as_posix(), f, sounds / f.relative_to(root)) for f in sorted(root.rglob("*.ogg"))]
+    with multiprocessing.get_context("fork").Pool(int(os.environ.get("KAW_WORKERS", "2"))) as pool:
+        rows = pool.map(compare, jobs, 16)
+    for path, kind, (old, new), level, peak_old, peak_new, seam in rows:
+        if kind != "sound" and abs(old - new) > 0.001 or new > old + 0.05 or new < old * 0.25:
+            faults.append(f"Ton {path}: {old:.3f} s -> {new:.3f} s")
+        if abs(level) > (2 if kind == "sound" else 1):
+            faults.append(f"Ton {path}: Pegel {level:+.1f} dB")
+        if peak_new > 1.005 or peak_new < peak_old * 0.5:
+            faults.append(f"Ton {path}: Spitze {peak_old:.2f} -> {peak_new:.2f}")
+        if seam > 2.5:
+            faults.append(f"Ton {path}: Sprung an der Nahtstelle ({seam:.1f}-mal so groß wie sonst)")
+    levels = sorted(r[3] for r in rows)
+    print(f"Ton: {len(rows)} Dateien verglichen, {sum(r[2][0] for r in rows):.0f} s -> {sum(r[2][1] for r in rows):.0f} s; Pegel unter 9 kHz im Mittel "
+          f"{sum(levels) / len(levels):+.2f} dB, zwischen {levels[0]:+.2f} und {levels[-1]:+.2f}; lauteste Spitze {max(r[5] for r in rows):.2f}")
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("ziel")
+    a.add_argument("--ton", action="store_true", help="Tondateien mit den Originalen vergleichen")
     a.add_argument("--quelle", default=os.environ.get("KAW_JAVA", ""))
     a = a.parse_args()
     out = Path(a.ziel)
@@ -279,6 +333,8 @@ def main():
     known = check_sounds(bp, rp, bool(files))
     particles = check_particles(bp, rp)
     fogs = check_fogs(bp, rp)
+    if a.ton:
+        check_audio(rp, a.quelle)
     faults.extend(check.problems)
     size = sum(f.stat().st_size for f in files) / 1e6
     if size > 45:
