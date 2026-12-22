@@ -1,0 +1,95 @@
+name: Musik mit dem Filmorchester spielen (vorübergehend)
+# Spielt die Partituren der Mod (tools/audio auf phase-1-grundprojekt) mit den freien Orchester-Aufnahmen VSCO 2 CE und VCSL (CC0) und
+# mischt sie im Raum. Auf den Rechnern von GitHub, weil es hier zu lange dauert. Welche Stücke: ci/musik.txt. Ergebnis: Artefakt musik-ALLE.
+on:
+  push:
+    branches: [ 'ci/dev-tools' ]
+    paths: [ 'ci/musik.txt' ]
+permissions:
+  contents: read
+concurrency:
+  group: musik
+  cancel-in-progress: true
+jobs:
+  orchester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      stuecke: ${{ steps.lesen.outputs.stuecke }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lesen
+        run: echo "stuecke=$(grep -v '^#' ci/musik.txt | tr -s ' \n' '\n' | grep . | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        id: pack
+        with:
+          path: pack
+          key: orchester-1
+      - name: Aufnahmen laden und verdichten
+        if: steps.pack.outputs.cache-hit != 'true'
+        run: |
+          set -eo pipefail
+          pip install -q numpy scipy soundfile 2>&1 | tail -1 || pip install -q --break-system-packages numpy scipy soundfile
+          df -h . | tail -1
+          mkdir quelle
+          for r in vsco=VSCO-2-CE vcsl=VCSL; do
+            git clone -q --depth 1 "https://github.com/sgossner/${r#*=}.git" "quelle/${r%%=*}"
+            du -sh "quelle/${r%%=*}"
+            python3 ci/orchester_packen.py "quelle/${r%%=*}" pack "${r%%=*}"
+            rm -rf "quelle/${r%%=*}"
+          done
+          du -sh pack; ls pack | wc -l
+  spielen:
+    needs: orchester
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        stueck: ${{ fromJSON(needs.orchester.outputs.stuecke) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: auftrag
+      - uses: actions/checkout@v7
+        with:
+          ref: phase-1-grundprojekt
+          path: mod
+          sparse-checkout: |
+            tools/audio
+            src/main/resources/assets/kingdomsatwar/sounds.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/cache/restore@v5
+        with:
+          path: pack
+          key: orchester-1
+          fail-on-cache-miss: true
+      - name: Werkzeuge
+        run: |
+          set -eo pipefail
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q ffmpeg fluid-soundfont-gm > /dev/null
+          pip install -q numpy scipy soundfile pyloudnorm mido 2>&1 | tail -1
+          pip install -q --no-deps tinysoundfont 2>&1 | tail -1
+          if [ -d auftrag/ci/audio ]; then cp -v auftrag/ci/audio/*.py mod/tools/audio/; fi
+      - name: Spielen (${{ matrix.stueck }})
+        env:
+          KAW_ORCHESTER: ${{ github.workspace }}/pack
+        run: |
+          set -eo pipefail
+          SF=/usr/share/sounds/sf2/FluidR3_GM.sf2; mkdir -p fertig; cd mod
+          case "${{ matrix.stueck }}" in
+            battle_*|victory) time python tools/audio/battle_music.py --sf2 $SF --only ${{ matrix.stueck }} --out ../fertig --keine-json ;;
+            creation*) time python tools/audio/creator_music.py --sf2 $SF --only ${{ matrix.stueck }}; cp src/main/resources/assets/kingdomsatwar/sounds/music/${{ matrix.stueck }}.ogg ../fertig/ ;;
+            *) time python tools/audio/world_music.py --sf2 $SF --only ${{ matrix.stueck }} --out ../fertig --keine-json ;;
+          esac
+          ls -la ../fertig
+      - uses: actions/upload-artifact@v7
+        with:
+          name: musik-${{ matrix.stueck }}
+          path: fertig
+          retention-days: 5
+          if-no-files-found: error
