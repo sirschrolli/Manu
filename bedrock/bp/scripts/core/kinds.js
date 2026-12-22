@@ -4,6 +4,8 @@ import { guard, report } from "./time.js";
 
 /** Kennung -> { handlers, loaded: Map(id -> Wesen) } */
 const kinds = new Map();
+/** Die Arten, von denen gerade jemand da ist (von mehreren hundert meist nur ein paar) */
+const present = new Set();
 
 /**
  * Meldet ein Verhalten an: `kind("kingdomsatwar:troll", { every: 10, tick(e), spawn(e), hurt(e, event), die(e, event), interact(e, player) })`.
@@ -31,7 +33,10 @@ function call(name, entity, ...args) {
 }
 
 function enter(entity) {
-  kinds.get(entity.typeId)?.loaded.set(entity.id, entity);
+  const own = kinds.get(entity.typeId);
+  if (!own) return;
+  own.loaded.set(entity.id, entity);
+  present.add(own);
 }
 
 world.afterEvents.entitySpawn.subscribe(guard("entitySpawn", event => {
@@ -57,8 +62,12 @@ world.afterEvents.playerInteractWithEntity.subscribe(guard("interact", event => 
 
 system.runInterval(() => {
   const tick = system.currentTick;
-  for (const { handlers, loaded } of kinds.values()) {
-    if (!loaded.size) continue;
+  for (const own of present) {
+    const { handlers, loaded } = own;
+    if (!loaded.size) {
+      present.delete(own);
+      continue;
+    }
     for (const handler of handlers) {
       if (!handler.tick) continue;
       const every = handler.every ?? 20;

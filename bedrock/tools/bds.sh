@@ -20,7 +20,14 @@ lauf() { # lauf SEKUNDEN MUSTER – startet, wartet auf das Muster, beendet
   rm -f ein; mkfifo ein; : > ausgabe.txt
   ( LD_LIBRARY_PATH=. ./bedrock_server < ein > ausgabe.txt 2>&1; echo "ENDE $?" >> ausgabe.txt ) &
   exec 3> ein
-  for _ in $(seq 1 "$1"); do grep -q "$2\|^ENDE" ausgabe.txt && break; sleep 1; done
+  local an=0 aus=0
+  for _ in $(seq 1 "$1"); do
+    grep -q "$2\|^ENDE" ausgabe.txt && break
+    # Eine Probe misst, was die Skripte kosten: zwischen „[KAW] PROFIL AN Name“ und „[KAW] PROFIL AUS“ schreibt der Server mit (tools/profil.py wertet aus)
+    if [ "$(grep -c "\[KAW\] PROFIL AN" ausgabe.txt)" -gt $an ]; then an=$((an + 1)); echo "script profiler start" >&3; fi
+    if [ "$(grep -c "\[KAW\] PROFIL AUS" ausgabe.txt)" -gt $aus ]; then aus=$((aus + 1)); echo "script profiler stop" >&3; fi
+    sleep 1
+  done
   echo "stop" >&3; for _ in $(seq 1 30); do grep -q "^ENDE" ausgabe.txt && break; sleep 1; done; exec 3>&-
 }
 cat > server.properties <<EOP
@@ -62,6 +69,7 @@ PY
 MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] && MUSTER="\[KAW\] PROBEN ENDE"
 lauf "$ZEIT" "$MUSTER"
 grep -v "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt
+grep -q "\[KAW\] PROFIL AN" ausgabe.txt && python3 "$HIER/profil.py" "$ARBEIT" "$(grep -o "\[KAW\] PROFIL AN .*" ausgabe.txt | cut -c17- | tr '\n' '|')"
 if [ -n "${WELT_RAUS:-}" ]; then
   echo "WELT BEGINNT"; tar -C "worlds/$WELT" -cJf - . | base64 -w 160; echo "WELT ENDET"
 fi

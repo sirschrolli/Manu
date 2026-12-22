@@ -32,7 +32,11 @@ VANILLA = {
     "sand": "sand", "mushroom_block_inside": "mushroom_block_inside",
 }
 #: Bewegte Bilder von Minecraft: Dauer eines Bildes in Ticks und, wo nötig, die Reihenfolge
-VANILLA_MOVING = {"campfire_fire": (2, None), "campfire_log_lit": (8, [0, 1, 2, 3]), "fire_0": (1, None), "fire_1": (1, None)}
+# Bewegte Bilder, die Minecraft unter diesem Schlüssel selbst schon ablaufen lässt
+GAME_KEYS = {"fire_0": "fire_0", "fire_1": "fire_1", "campfire_fire": "campfire_fire", "campfire_log_lit": "campfire_log_lit"}
+# Bilder, die langsamer laufen dürfen, und solche, die stillstehen (siehe `_flipbook`)
+SLOWER = ("arcane_barrier", "_glow", "static_block", "error_core")
+STILL = ("brew_liquid",)
 #: Diese Bilder von Minecraft haben Löcher
 VANILLA_CUTOUT = {"torch", "campfire_fire", "candle_lit", "rose_bush_top", "flowering_azalea_leaves", "flower_pot", "fire_0", "fire_1", "campfire_log_lit",
                   "campfire_log"}
@@ -112,12 +116,9 @@ class Images:
             if name not in VANILLA:
                 ctx.warn(f"Bild von Minecraft unbekannt: {texture}")
                 name = "stone"
-            path = "textures/blocks/" + VANILLA[name]
-            key = ctx.terrain_texture("mc_" + name, path)
-            if name in VANILLA_MOVING:
-                ticks, order = VANILLA_MOVING[name]
-                ctx.flipbooks.append({"flipbook_texture": path, "atlas_tile": key, "ticks_per_frame": ticks, **({"frames": order} if order else {})})
-            return key
+            if name in GAME_KEYS:           # Minecraft bewegt dieses Bild schon selbst: kein zweites Mal ablaufen lassen
+                return GAME_KEYS[name]
+            return ctx.terrain_texture("mc_" + name, "textures/blocks/" + VANILLA[name])
         # färben und zusammenlegen; das bewegteste Bild gibt den Takt an
         stacks = [self.frames(t).astype(float) for t, _ in parts]
         count, size = max(len(s) for s in stacks), max(s.shape[2] for s in stacks)
@@ -140,6 +141,8 @@ class Images:
     def save(self, name: str, frames: np.ndarray, move: dict | None = None) -> str:
         """Schreibt ein selbst gemachtes Bild und meldet es an."""
         ctx, path = self.ctx, f"textures/kaw/block/{name}"
+        if name.startswith(STILL):
+            frames = frames[:1]
         file = ctx.rp / (path + ".png")
         file.parent.mkdir(parents=True, exist_ok=True)
         Image.fromarray(frames.reshape(-1, frames.shape[2], 4), "RGBA").save(file, optimize=True)
@@ -149,9 +152,17 @@ class Images:
         return key
 
     def _flipbook(self, key: str, path: str, move: dict, count: int) -> None:
+        """
+        Bewegte Blockbilder laufen in Bedrock alle und immer, auch wenn keins davon zu sehen ist, und jedes neue Bild wird samt seinen Verkleinerungen
+        in den großen Bildatlas kopiert – mit Überblenden sogar in jedem Augenblick. Auf einem Handy ist das zu spüren. Darum überblendet keins, und
+        kein Bild wechselt öfter als nötig (`SLOWER`); die Getränke in Fässern und Kesseln stehen ganz still (`STILL`).
+        """
         order = [f["index"] if isinstance(f, dict) else f for f in move.get("frames", ())]
-        self.ctx.flipbooks.append({"flipbook_texture": path, "atlas_tile": key, "ticks_per_frame": max(1, move.get("frametime", 1)),
-                                   **({"frames": order} if order else {}), "blend_frames": bool(move.get("interpolate", False))})
+        ticks = max(2, move.get("frametime", 1))
+        if any(part in key for part in SLOWER):
+            ticks = max(4, ticks)
+        self.ctx.flipbooks.append({"flipbook_texture": path, "atlas_tile": key, "ticks_per_frame": ticks,
+                                   **({"frames": order} if order else {}), "blend_frames": False})
 
     # ------------------------------------------------------------------------------------------------ Durchsichtigkeit
     def alpha(self, layers, uv) -> int:

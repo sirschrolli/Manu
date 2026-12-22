@@ -171,6 +171,8 @@ def places(ctx) -> dict:
         found[f"{element}_mage_tower"] = f"magierturm_{place}"
     for style, place in (("clay", "lehmdorf"), ("nordic", "nordisches_dorf"), ("stilt", "pfahldorf"), ("timber", "fachwerkdorf"), ("vampire", "vampirdorf")):
         found[f"village_{style}"] = place
+    # Die drei Lichtungen im Feenreich heißen in Java nur in ihrem Merkmal so
+    found |= {"mondhain": "mondhain", "moonstone_quarry": "mondsteinbruch", "mystik_stage": "zauberbuehne"}
     for structure, place in list(found.items()):
         if ctx.name(f"place.{MOD}.{place}") is None:
             ctx.warn(f"Ort ohne Namen: {structure} = {place}")
