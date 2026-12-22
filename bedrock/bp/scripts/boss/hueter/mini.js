@@ -14,6 +14,8 @@ import { t } from "../../core/text.js";
 import { attack, defineBoss, fx } from "../core/index.js";
 import { flat, middle, play, rand, sparks } from "./tools.js";
 
+/** Haltungen, die zeigen, dass er wach ist – je nach Modell eine davon („sit“ hebt beim Zyklopen das Sitzen auf). */
+const AWAKE = ["wake", "awake", "sit"];
 /** Schaltet eine Haltung, wenn es sie gibt. */
 export function stance(boss, name, on = true) {
   if (POSES[boss.name]?.[name] !== undefined) boss.pose(name, on);
@@ -43,7 +45,7 @@ export const blow = ({ clip = "swing", hit = 5, ticks = 14, damage, push = [0.5,
   },
 }, more);
 
-export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingdomsatwar:entity.${name}`, wakes = {}, rages = {}, aura, snore, weapon, immune: hates = [], death, ...more }) {
+export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingdomsatwar:entity.${name}`, wakes = {}, rages = {}, aura, snore, weapon, immune: hates = [], death, onReset, ...more }) {
   const fist = melee && blow(melee), every = melee?.every ?? 20;
   return defineBoss(`kingdomsatwar:${name}`, {
     start: "sleep", voice, xp: 120, perAlly: 0, chain: false, immune: false,
@@ -64,8 +66,7 @@ export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingd
       ticks: 24,
       start(boss) {
         boss.yaw = boss.head = boss.entity.getRotation().y;
-        stance(boss, "wake");
-        stance(boss, "awake");
+        for (const pose of AWAKE) stance(boss, pose);
         play(boss, wakes.sound);
         if (wakes.look) sparks(boss, wakes.look, boss.center, { n: 60, radius: boss.body.width * 0.7, speed: 3.5, size: 0.4, ticks: 22 });
         if (wakes.clip) boss.gesture(wakes.clip);
@@ -81,11 +82,12 @@ export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingd
     onPhase(boss) {
       boss.announce("§c§l", t("miniboss.kingdomsatwar.enraged", boss.title));
       stance(boss, "enraged");
-      stance(boss, "aggressive");
       play(boss, rages.sound);
       boss.shake(20, 0.35, 12);
       if (rages.look) sparks(boss, rages.look, boss.center, { n: 90, radius: boss.body.width, speed: 6, size: 0.5, ticks: 24 });
       fx.wave(boss.dimension, boss.ground(boss.pos, 2, 4), 0.5, boss.body.width + 2.5, 8, { color: boss.color, sprite: rages.look?.sprite ?? "cloud" });
+      const cry = rages.clip ?? wakes.clip;
+      if (cry) boss.gesture(cry);
       rages.run?.(boss);
       boss.idle = Math.min(boss.idle, 10);
     },
@@ -109,13 +111,14 @@ export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingd
     },
     slumber: { ticks: 2 },
     onReset(boss) {
-      for (const pose of ["wake", "awake", "enraged", "aggressive"]) stance(boss, pose, false);
+      for (const pose of [...AWAKE, "enraged"]) stance(boss, pose, false);
       boss.data.next = 0;
+      onReset?.(boss);
     },
     onLoad(boss) {
       const awake = boss.state !== "sleep";
-      for (const pose of ["wake", "awake"]) stance(boss, pose, awake);
-      for (const pose of ["enraged", "aggressive"]) stance(boss, pose, awake && boss.phase > 1);
+      for (const pose of AWAKE) stance(boss, pose, awake);
+      stance(boss, "enraged", awake && boss.phase > 1);
     },
     extra: weapon && (() => (Math.random() < weapon.chance ? [new ItemStack(weapon.id)] : [])),
     death: {

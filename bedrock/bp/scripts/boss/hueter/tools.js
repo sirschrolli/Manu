@@ -88,15 +88,15 @@ world.afterEvents.entitySpawn.subscribe(guard("Ausrüstung der Diener", ({ entit
 }));
 
 /**
- * Ruft einen Diener, der mit seinem Herrn vergeht. `gear`: { Mainhand: Stapel, Head: … } (fällt nicht zu Boden), `provoke`: Er ist von Natur aus
+ * Ruft einen Diener, der mit seinem Herrn vergeht. `gear()`: { Mainhand: Stapel, Head: … } (fällt nicht zu Boden), `provoke`: Er ist von Natur aus
  * friedlich und muss erst wissen, wen er jagen soll (Bedrock lässt Scripts kein Ziel setzen – ein Stups in dessen Namen genügt).
  */
 export function servant(boss, id, at, target, { gear, setup, provoke } = {}) {
   const e = boss.summon(id, at);
   if (!e) return undefined;
-  const worn = gear && e.getComponent("minecraft:equippable");
-  for (const slot in gear ?? {}) {
-    const stack = gear[slot].clone();
+  const things = gear?.() ?? {}, worn = gear && e.getComponent("minecraft:equippable");
+  for (const slot in things) {
+    const stack = things[slot];
     if (!stack.isStackable) stack.setDynamicProperty(LENT, true);
     lent++;
     try {

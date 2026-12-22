@@ -11,7 +11,7 @@
 // `look`: { color, sprite, glow, charge: [Klang, laut, hoch], strike: […] } – wie eine Kunst aussieht und klingt; `hit(opfer, boss)`: was ein Treffer
 // zusätzlich bewirkt; `rest: [mindestens, dazu]`: Ticks, bis er sie wieder einsetzt; `rage: true`: nur in Rage.
 import { alive } from "../../core/combat.js";
-import { attack, blink, fx, give, middle, spin, toward, when } from "../core/index.js";
+import { attack, blink, fx, middle, spin, toward, when } from "../core/index.js";
 import { drag, flat, footing, hold, places, play, rand, roomy, servant, sparks } from "./tools.js";
 
 const rested = ([least, more] = [120, 40]) => least + Math.round(more / 2);
@@ -46,7 +46,7 @@ const ERUPT = {
   bone: (d, at, size) => fx.stand(d, "hand", at, { width: 1.5 * size, height: 1.9 * size, ticks: 20 }),
   crystal: (d, at, size, color) => fx.stand(d, "crystal", at, { width: 2 * size, height: 2.3 * size, ticks: 22, color }),
   vine: (d, at, size, color) => fx.stand(d, "vine", at, { width: 1.9 * size, height: 2.8 * size, ticks: 20, color }),
-  saw: (d, at, size, color) => fx.stand(d, "saw", at, { width: 2.4 * size, height: 1.5 * size, ticks: 20, rise: 0.06, color }),
+  saw: (d, at, size, color) => fx.stand(d, "saw", at, { width: 2.8 * size, height: 2.8 * size, ticks: 20, rise: 0.06, color }),      // (das Rad füllt die untere Hälfte)
   pillar: (d, at, size, color) => fx.pillar(d, at, 0.9 * size, 4, 14, color),
   bloom(d, at, size, color) {
     fx.stand(d, "bloom", at, { width: 2.6 * size, height: 2.2 * size, ticks: 22, rise: 0.18, color });
@@ -116,7 +116,7 @@ export const barrage = (name, look, { impact = "pillar", tint = look.color, coun
     }
     const i = (t - windup) / 4, at = Number.isInteger(i) && run.spots[i];
     if (!at) return;
-    if (impact === "cog") fx.stand(dimension, "saw", at, { width: radius * 2, height: radius * 1.4, ticks: 26, rise: 0.04, color: tint });
+    if (impact === "cog") fx.stand(dimension, "saw", at, { width: radius * 2.2, height: radius * 2.2, ticks: 26, rise: 0.04, color: tint });
     else ERUPT[impact](dimension, at, radius * 0.62, tint);
     sparks(boss, look, { ...at, y: at.y + 0.5 }, { n: 16, radius: radius * 0.4, speed: 3.5, size: 0.35 });
     const [id, volume, pitch] = look.strike;
@@ -217,8 +217,8 @@ export const bind = (name, look, { cage = "cage", windup = 18, last = 50, damage
   },
 }, more.also);
 
-/** `id`: Kennung oder Liste, `gear`, `setup`: siehe `servant`; in Rage kommt einer mehr. */
-export const call = (name, look, { id, count = 2, max = 4, windup = 24, gear, setup, near = 2.5, far = 5, more: extra = 1, ...more }) => attack({
+/** `id`: Kennung oder Liste, `gear`, `setup`, `provoke`: siehe `servant`; in Rage kommt einer mehr. */
+export const call = (name, look, { id, count = 2, max = 4, windup = 24, gear, setup, provoke, near = 2.5, far = 5, more: extra = 1, ...more }) => attack({
   name, ticks: windup + 8, turn: windup, ...common({ rest: [300, 80], weight: boss => (boss.minionCount() <= max - count ? 3 : 0), ...more }),
   start(boss, target, run) {
     const n = Math.min(count + (boss.phase > 1 ? extra : 0), max - boss.minionCount());
@@ -234,9 +234,8 @@ export const call = (name, look, { id, count = 2, max = 4, windup = 24, gear, se
     if (t !== windup) return;
     play(boss, look.strike);
     run.spots.forEach((at, i) => {
-      servant(boss, Array.isArray(id) ? id[i % id.length] : id, at, target, { gear, setup });
+      servant(boss, Array.isArray(id) ? id[i % id.length] : id, at, target, { gear, setup, provoke });
       fx.column(boss.dimension, look.sprite, at, 0.6, 1.8, { n: 18, color: look.color, glow: look.glow });
     });
   },
 }, more.also);
-export { give };

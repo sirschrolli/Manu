@@ -1,7 +1,7 @@
 // Die Wächter und Herren der Dungeons: Sandgrab, Spinnennest, Pilzgrotte, Uhrwerk. Zahlen und Künste wie in Java (entity/miniboss/*Entity.java).
 import { barrage, bind, call, nova, rift, step, vortex } from "./arts.js";
 import { mini } from "./mini.js";
-import { both, ill } from "./tools.js";
+import { ill } from "./tools.js";
 
 const voice = (name, kind) => `kingdomsatwar:entity.${name}.${kind}`;
 
@@ -160,4 +160,3 @@ mini("clockmaker", {
     nova("midnight_toll", TOLL, { clip: "special_5", radius: 7, windup: 24, damage: 11, knock: 1, weight: 5, rest: [160, 40], rage: true, hit: ill("slowness", 100, 2) }),
   ],
 });
-export { both };
