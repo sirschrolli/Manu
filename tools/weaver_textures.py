@@ -311,7 +311,7 @@ def star_arrow() -> Image.Image:
             side.putpixel((x, 1), SILK[5])
             side.putpixel((x, 2), SILK[4])
     img.alpha_composite(side, (0, 0))
-    img.alpha_composite(side, (16, 0))
+    img.alpha_composite(side.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (16, 0))   # Rückseite: die Spitzen treffen sich in der Mitte
     back = Image.new("RGBA", (5, 5), CLEAR)
     for i in range(5):
         back.putpixel((i, i), SILK[6])

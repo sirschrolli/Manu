@@ -888,8 +888,9 @@ def glimmerwood_trapdoor() -> Image.Image:
 
 def thorn_projectile() -> Image.Image:
     """
-    Der geschleuderte Dorn (Aufteilung wie der Vanilla-Pfeil, 32 × 32): oben die Seitenansicht – links die helle, scharfe
-    Spitze, nach rechts ein dicker werdender, violetter Dorn mit dunklem Ende; darunter (5 × 5) der Querschnitt von hinten.
+    Der geschleuderte Dorn (Aufteilung wie der Vanilla-Pfeil, 32 × 32): oben die beiden Seiten der Fläche nebeneinander, die hellen,
+    scharfen Spitzen in der Mitte, nach außen ein dicker werdender, violetter Dorn mit dunklem Ende; darunter (5 × 5) der Querschnitt von
+    hinten.
     """
     img = Image.new("RGBA", (32, 32), CLEAR)
     tip, light, mid, dark, deep = hexc("#fbe8ff"), THORN[4], THORN[3], THORN[2], THORN[1]
@@ -904,7 +905,8 @@ def thorn_projectile() -> Image.Image:
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch in colors:
-                img.putpixel((x, y), colors[ch])
+                img.putpixel((15 - x, y), colors[ch])
+                img.putpixel((16 + x, y), colors[ch])
     for y in range(5):
         for x in range(5):
             if abs(x - 2) + abs(y - 2) <= 2:

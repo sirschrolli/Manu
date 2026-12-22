@@ -183,14 +183,15 @@ def icon(name: str) -> Image.Image:
 
 
 def flight(name: str) -> Image.Image:
-    """Das Bild im Flug: die Seite zweimal nebeneinander (für die beiden Flächen über Kreuz), das Kreuz von hinten zweimal darunter."""
+    """Das Bild im Flug: die Seite zweimal nebeneinander (Vorder- und Rückseite derselben Fläche – die Spitzen treffen sich in der Mitte, sonst
+    flöge der Pfeil von einer Seite gesehen mit den Federn voran), das Kreuz von hinten zweimal darunter."""
     palette = {**WOOD, **COLORS[name]}
     side = art(SIDES[name], palette)
     side.alpha_composite(art(SIDE_FLETCH, palette))
     back = art(BACK, palette)
     img = Image.new("RGBA", (32, 32), CLEAR)
     img.alpha_composite(side, (0, 0))
-    img.alpha_composite(side, (16, 0))
+    img.alpha_composite(side.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (16, 0))
     img.alpha_composite(back, (0, 5))
     img.alpha_composite(back, (5, 5))
     return img
