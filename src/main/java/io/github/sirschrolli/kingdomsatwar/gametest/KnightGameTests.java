@@ -210,9 +210,16 @@ final class KnightGameTests {
         ServerPlayer player = thrower(helper, new BlockPos(4, 1, 2), aim, new ItemStack(Knights.BOLA.get()));
         player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         ThrownWeaponEntity[] bola = new ThrownWeaponEntity[1];
+        int[] waited = {0};
         helper.startSequence()
                 .thenWaitUntil(() -> {
                     var slow = zombie.getEffect(MobEffects.SLOWNESS);
+                    if (slow == null && ++waited[0] % 30 == 0) {
+                        // jeder Wurf streut ein wenig: Ging er daneben, wirft er noch einmal
+                        helper.getLevel().getEntitiesOfClass(ThrownWeaponEntity.class, area(helper)).forEach(ThrownWeaponEntity::discard);
+                        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Knights.BOLA.get()));
+                        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+                    }
                     helper.assertTrue(slow != null && slow.getAmplifier() >= 3, "Die Bola fesselt nicht");
                     List<ThrownWeaponEntity> thrown = helper.getLevel().getEntitiesOfClass(ThrownWeaponEntity.class, area(helper));
                     helper.assertTrue(thrown.size() == 1 && thrown.getFirst().wrapped() == zombie, "Die Bola hängt nicht um die Beine");
