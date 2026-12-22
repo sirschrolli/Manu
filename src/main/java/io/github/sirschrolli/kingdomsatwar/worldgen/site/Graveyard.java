@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 import io.github.sirschrolli.kingdomsatwar.entity.miniboss.NecromancerEntity;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Foes;
+import io.github.sirschrolli.kingdomsatwar.worldgen.WorldSigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +11,6 @@ import java.util.Optional;
 import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSkullBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -496,12 +495,7 @@ public final class Graveyard {
                 return;
             }
             this.b.set(3, 1, Z1 + 2, Blocks.DARK_OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 0));
-            if (this.b.level.getBlockEntity(pos) instanceof SignBlockEntity sign && sign.getLevel() != null) {
-                var front = net.minecraft.world.level.block.entity.SignTextSlot.FRONT;
-                sign.setText(sign.getText(front).asMutable().setLine(0, Component.translatable("sign.kingdomsatwar.graveyard.1"))
-                        .setLine(1, Component.translatable("sign.kingdomsatwar.graveyard.2"))
-                        .setLine(2, Component.translatable("sign.kingdomsatwar.graveyard.3")).asImmutable(), front);
-            }
+            WorldSigns.write(this.b.level, pos, 0, "sign.kingdomsatwar.graveyard", 3);
         }
 
         /** Malachor im Ritualkreis, den Blick zum Tor; er kennt jedes Grab seines Friedhofs. */

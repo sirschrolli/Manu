@@ -3,11 +3,11 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 import io.github.sirschrolli.kingdomsatwar.entity.ghost.VillageGhost;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Ghosts;
+import io.github.sirschrolli.kingdomsatwar.worldgen.WorldSigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StandingSignBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
@@ -493,11 +492,7 @@ public final class GhostVillage {
                 return;
             }
             this.b.set(2, 1, 16, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 0));
-            if (this.b.level.getBlockEntity(pos) instanceof SignBlockEntity sign && sign.getLevel() != null) {
-                var front = net.minecraft.world.level.block.entity.SignTextSlot.FRONT;
-                sign.setText(sign.getText(front).asMutable().setLine(1, Component.translatable("sign.kingdomsatwar.ghost_village.1"))
-                        .setLine(2, Component.translatable("sign.kingdomsatwar.ghost_village.2")).asImmutable(), front);
-            }
+            WorldSigns.write(this.b.level, pos, 1, "sign.kingdomsatwar.ghost_village", 2);
         }
 
         /** Verdorrte Büsche, hohes Gras und ausgehöhlte Kürbisse zwischen den Ruinen. */

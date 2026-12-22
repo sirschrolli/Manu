@@ -7,6 +7,7 @@ import static io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageBuildi
 
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.worldgen.WorldSigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -18,13 +19,9 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.util.ProblemReporter;
 
 /**
  * Das Söldnerhaus (13 × 11): vorn ein umzäunter Übungshof mit Toreinfahrt, Strohzielen, einer Übungspuppe und der
@@ -160,15 +157,9 @@ final class VillageBarracks {
         }
         BlockPos sign = b.world(6, 3, 0);
         b.set(6, 3, 0, a.p.wood.hangingSign().defaultBlockState());
-        if (b.inside(sign) && b.level.getBlockEntity(sign) instanceof SignBlockEntity entity) {
-            // beim Erzeugen der Welt hat das Schild noch keine Welt: die Schrift wird wie beim Laden gesetzt (setText würde
-            // die Welt benachrichtigen wollen)
+        if (b.inside(sign)) {
             SignText text = SignText.EMPTY.asMutable().setLine(1, Component.translatable("sign.kingdomsatwar.mercenaries")).asImmutable();
-            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, b.level.registryAccess());
-            out.store("front_text", SignText.CODEC, text);
-            out.store("back_text", SignText.CODEC, text);
-            entity.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, b.level.registryAccess(), out.buildResult()));
-            entity.setChanged();
+            WorldSigns.write(b.level, sign, text, text, false);
         }
         // links: Strohziele an der Umfriedung und eine Übungspuppe mit Kürbiskopf
         b.set(1, 1, 1, Blocks.HAY_BLOCK.defaultBlockState());

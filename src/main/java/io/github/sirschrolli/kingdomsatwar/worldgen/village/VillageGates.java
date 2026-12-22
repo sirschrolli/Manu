@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.village;
 
+import io.github.sirschrolli.kingdomsatwar.worldgen.WorldSigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,9 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.WallSignBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -97,12 +96,9 @@ final class VillageGates {
             case STILT -> Blocks.DARK_OAK_WALL_SIGN;
         };
         b.setWorld(pos, board.defaultBlockState().setValue(WallSignBlock.FACING, out));
-        if (b.level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
-            SignText.Mutable text = SignText.EMPTY.withColor(p.night ? DyeColor.RED : DyeColor.WHITE).withGlowingText(true).asMutable();
-            text.setLine(1, Component.literal(name));
-            sign.setText(text.asImmutable(), SignTextSlot.FRONT);
-            sign.setWaxed(true);
-        }
+        SignText.Mutable text = SignText.EMPTY.withColor(p.night ? DyeColor.RED : DyeColor.WHITE).withGlowingText(true).asMutable();
+        text.setLine(1, Component.literal(name));
+        WorldSigns.write(b.level, pos, text.asImmutable(), null, true);
     }
 
     private static BlockState hanging(Block lantern) {

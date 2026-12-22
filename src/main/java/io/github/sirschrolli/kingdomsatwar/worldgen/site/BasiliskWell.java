@@ -3,11 +3,11 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.basilisk.StoneStatue;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Legends;
+import io.github.sirschrolli.kingdomsatwar.worldgen.WorldSigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -288,12 +287,7 @@ public final class BasiliskWell {
                 return;
             }
             this.b.set(5, 1, -5, Blocks.DARK_OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 6));
-            if (this.b.level.getBlockEntity(pos) instanceof SignBlockEntity sign && sign.getLevel() != null) {
-                var front = net.minecraft.world.level.block.entity.SignTextSlot.FRONT;
-                sign.setText(sign.getText(front).asMutable().setLine(0, Component.translatable("sign.kingdomsatwar.basilisk_well.1"))
-                        .setLine(1, Component.translatable("sign.kingdomsatwar.basilisk_well.2"))
-                        .setLine(2, Component.translatable("sign.kingdomsatwar.basilisk_well.3")).asImmutable(), front);
-            }
+            WorldSigns.write(this.b.level, pos, 0, "sign.kingdomsatwar.basilisk_well", 3);
         }
 
         // ---------------------------------------------------------------- unten

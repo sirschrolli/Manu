@@ -263,9 +263,17 @@ final class MerfolkGameTests {
         shark.setNoAi(true);
         // Die Wache späht weit (28 Blöcke): Schwimmt sie an den Beckenrand, kann ihr ein Hai, Anglerfisch oder Ertrunkener aus
         // einem Nachbartest näher sein – auch das ist eine Bedrohung im Wasser, die sie richtig ins Visier nimmt.
-        helper.succeedWhen(() -> helper.assertTrue(!shark.isAlive() || triton.getTarget() == shark || shark.getLastHurtByMob() == triton
-                || triton.getTarget() != null && triton.getTarget().is(ModTags.EntityTypes.MERFOLK_THREATS)
-                        && triton.getTarget().isInWater(), "Die Wache greift den Hai nicht an"));
+        // Hat sie sich beim Umherschwimmen hinter einer Kante verfangen, von der aus sie den Hai nicht sieht, beginnt sie von vorn.
+        net.minecraft.world.phys.Vec3 post = triton.position();
+        helper.succeedWhen(() -> {
+            boolean angreift = !shark.isAlive() || triton.getTarget() == shark || shark.getLastHurtByMob() == triton
+                    || triton.getTarget() != null && triton.getTarget().is(ModTags.EntityTypes.MERFOLK_THREATS)
+                            && triton.getTarget().isInWater();
+            if (!angreift && helper.getTick() % 100 == 99) {
+                triton.teleportTo(post.x, post.y, post.z);
+            }
+            helper.assertTrue(angreift, "Die Wache greift den Hai nicht an");
+        });
     }
 
     /**

@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Expeditions;
 import io.github.sirschrolli.kingdomsatwar.world.expedition.ExpeditionLeg;
+import io.github.sirschrolli.kingdomsatwar.worldgen.WorldSigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,6 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -517,12 +517,7 @@ public final class ExpeditionCamp {
                 return;
             }
             this.b.set(x, y, z, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 0));
-            if (this.b.level.getBlockEntity(pos) instanceof SignBlockEntity sign && sign.getLevel() != null) {
-                String key = "sign.kingdomsatwar.expedition." + name;
-                var front = net.minecraft.world.level.block.entity.SignTextSlot.FRONT;
-                sign.setText(sign.getText(front).asMutable().setLine(1, Component.translatable(key + ".1"))
-                        .setLine(2, Component.translatable(key + ".2")).asImmutable(), front);
-            }
+            WorldSigns.write(this.b.level, pos, 1, "sign.kingdomsatwar.expedition." + name, 2);
         }
     }
 }

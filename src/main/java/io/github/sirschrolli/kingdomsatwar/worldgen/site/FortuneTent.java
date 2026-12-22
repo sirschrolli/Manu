@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.fortune.TarotCard;
 import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
 import io.github.sirschrolli.kingdomsatwar.registry.Fortune;
 import io.github.sirschrolli.kingdomsatwar.registry.MystikBlocks;
+import io.github.sirschrolli.kingdomsatwar.worldgen.WorldSigns;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -329,12 +329,7 @@ public final class FortuneTent {
                 return;
             }
             this.b.set(x, y, z, Blocks.DARK_OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 0));
-            if (this.b.level.getBlockEntity(pos) instanceof SignBlockEntity sign && sign.getLevel() != null) {
-                var front = net.minecraft.world.level.block.entity.SignTextSlot.FRONT;
-                sign.setText(sign.getText(front).asMutable().setLine(0, Component.translatable("sign.kingdomsatwar.fortune_tent.1"))
-                        .setLine(1, Component.translatable("sign.kingdomsatwar.fortune_tent.2"))
-                        .setLine(2, Component.translatable("sign.kingdomsatwar.fortune_tent.3")).asImmutable(), front);
-            }
+            WorldSigns.write(this.b.level, pos, 0, "sign.kingdomsatwar.fortune_tent", 3);
         }
 
         /** Die Wahrsagerin hinter ihrem Tisch, den Blick zum Eingang. */
