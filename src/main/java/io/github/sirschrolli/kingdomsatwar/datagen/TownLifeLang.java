@@ -124,10 +124,10 @@ final class TownLifeLang {
                 "Heuere einen Baumeister an – ohne ihn wird nichts gebaut.");
         t.add("advice.kingdomsatwar.no_storage", "Put a chest next to the banner (at most %s blocks away): food and building materials go in there.",
                 "Stell eine Truhe neben das Banner (höchstens %s Blöcke entfernt): Dort hinein kommen Essen und Baustoffe.");
-        t.add("advice.kingdomsatwar.hungry_one", "One citizen is hungry and does not work: put food into the storage.",
-                "Ein Bürger hungert und arbeitet nicht: Leg Essen ins Lager.");
-        t.add("advice.kingdomsatwar.hungry", "%s citizens are hungry and do not work: put food into the storage.",
-                "%s Bürger hungern und arbeiten nicht: Leg Essen ins Lager.");
+        t.add("advice.kingdomsatwar.hungry_one", "One citizen is hungry and gets hardly anything done: put food into the storage.",
+                "Ein Bürger hungert und schafft kaum etwas: Leg Essen ins Lager.");
+        t.add("advice.kingdomsatwar.hungry", "%s citizens are hungry and get hardly anything done: put food into the storage.",
+                "%s Bürger hungern und schaffen kaum etwas: Leg Essen ins Lager.");
         t.add("advice.kingdomsatwar.food_farmer", "The food is running out and a field lies idle: hire a farmer.",
                 "Das Essen geht aus, und ein Feld liegt brach: Heuere einen Bauern an.");
         t.add("advice.kingdomsatwar.food_no_field", "The food is running out: build “%1$s” and hire a farmer – he feeds the settlement.",
@@ -179,7 +179,8 @@ final class TownLifeLang {
                 "Defeat the rebels or remit all taxes under “Rule”.", "Besiege die Aufständischen oder erlass unter „Herrschaft“ alle Steuern.");
         pause(t, "alarm", "alarm!", "Alarm!", "The builders have taken shelter.", "Die Baumeister haben sich in Sicherheit gebracht.",
                 "Defeat the attackers – then they carry on.", "Besiege die Angreifer – dann bauen sie weiter.");
-        pause(t, "hungry", "builder is hungry", "Baumeister hungert", "The builder is hungry and does not work.", "Der Baumeister hungert und arbeitet nicht.",
+        pause(t, "hungry", "builder is hungry", "Baumeister hungert", "The builder is hungry and works only half as fast.",
+                "Der Baumeister hungert und baut nur halb so schnell.",
                 "Put food into the storage.", "Leg Essen ins Lager.");
         pause(t, "off", "closing time", "Feierabend", "The builders are done for today.", "Die Baumeister haben Feierabend.",
                 "They carry on in the morning – even while you are away.", "Morgen früh bauen sie weiter – auch wenn du nicht da bist.");

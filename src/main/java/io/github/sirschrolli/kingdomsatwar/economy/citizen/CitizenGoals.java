@@ -233,7 +233,7 @@ final class CitizenGoals {
 
         @Override
         public boolean canUse() {
-            // wer hungrig ist, arbeitet nicht (siehe CitizenEntity.mealTick) – nur der Bauer erntet weiter, sonst käme nie wieder Essen
+            // wer hungrig ist, arbeitet nicht (siehe CitizenEntity.mealTick) – nur der Bauer erntet weiter, und der Baumeister baut langsamer
             return workHours(this.citizen) && !this.citizen.isSleeping() && !this.citizen.tooHungry() && this.citizen.town() != null
                     && this.job().canStart();
         }
@@ -261,6 +261,9 @@ final class CitizenGoals {
                 Town town = this.citizen.town();
                 this.pace = town != null && this.citizen.level() instanceof net.minecraft.server.level.ServerLevel level
                         ? TownLife.pace(level, town, this.citizen.getProfession()) : 1.0f;
+                if (this.citizen.isHungry() && this.citizen.getProfession() == io.github.sirschrolli.kingdomsatwar.economy.town.Profession.BUILDER) {
+                    this.pace *= CitizenEntity.HUNGRY_PACE; // mit leerem Magen baut er weiter, nur langsamer
+                }
             }
             this.credit = Math.min(2.0f, this.credit + this.pace);
             // (ein Hauch weniger als eins: Mit Tempo 1 darf durch das Runden nie ein Tick ausfallen)

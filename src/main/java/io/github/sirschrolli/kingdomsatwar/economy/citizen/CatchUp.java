@@ -205,7 +205,7 @@ public final class CatchUp {
                 present.add(citizen);
             }
         }
-        // seit 1.0 Beta 18 wie vor Ort: Wer hungert, hat nichts geschafft (nur der Bauer), mit guter Laune geht es schneller; und erst kommt,
+        // seit 1.0 Beta 18 wie vor Ort: Wer hungert, hat nichts geschafft (nur Bauer und Baumeister), mit guter Laune geht es schneller; und erst kommt,
         // was gesammelt wurde – was die Baustelle braucht, gleich ins Lager –, dann baut der Baumeister damit weiter
         float spirit = TownLife.spirit(level, town);
         long gather = Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.WORK_UNTIL) * spirit);
@@ -234,9 +234,11 @@ public final class CatchUp {
                 smelt(level, town, gather);
             }
         }
-        List<CitizenEntity> builders = present.stream().filter(c -> c.getProfession() == Profession.BUILDER && !c.isHungry()).toList();
+        // (der Baumeister baut auch mit leerem Magen, nur langsamer – wie vor Ort)
+        List<CitizenEntity> builders = present.stream().filter(c -> c.getProfession() == Profession.BUILDER).toList();
+        double hands = builders.stream().mapToDouble(c -> c.isHungry() ? CitizenEntity.HUNGRY_PACE : 1.0).sum();
         int built = builders.isEmpty() ? 0 : build(level, town, builders,
-                Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.BUILDER_UNTIL) * spirit * BUILD_RATE * builders.size()));
+                Math.round(workTicks(from, to, CitizenEntity.WORK_FROM, CitizenEntity.BUILDER_UNTIL) * spirit * BUILD_RATE * hands));
         TownLife.forgetNeeds(town);
         eat(level, town, (int) present.stream().filter(c -> !c.isHungry()).count(), from, to);
         Result result = new Result(built, harvest, wood, ore);

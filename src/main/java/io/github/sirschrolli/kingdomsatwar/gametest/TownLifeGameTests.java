@@ -92,6 +92,8 @@ final class TownLifeGameTests {
         test("town_life_mood", 800, TownLifeGameTests::mood);
         test("town_life_smith", 4000, TownLifeGameTests::smith);
         test("town_life_needs", 4000, TownLifeGameTests::needs);
+        test("town_life_worried_builder", 3000, TownLifeGameTests::worriedBuilder);
+        test("town_life_miner", 4000, TownLifeGameTests::miner);
         test("town_life_advice_path", 200, TownLifeGameTests::advicePath);
         test("town_life_pause", 1200, TownLifeGameTests::pause);
         test("town_life_banner", 600, TownLifeGameTests::banner);
@@ -881,6 +883,118 @@ final class TownLifeGameTests {
         });
     }
 
+    /**
+     * Der Bergmann kommt mit seiner Ausbeute wieder herauf: Bis 1.0 Beta 17 hing er nach anderthalb Blöcken an der Leiter fest, mit voller
+     * Tasche, bis zum Feierabend. Jetzt liegt schon am Vormittag etwas in der Truhe der Mine.
+     */
+    private static void miner(GameTestHelper helper) {
+        Setup s = setup(helper);
+        BlockPos origin = originFor(helper, BuildingType.MINE, 10, 38);
+        TownManager.buildInstantly(s.level(), s.town(), BuildingType.MINE, origin, Rotation.NONE);
+        Town.Building mine = s.town().building(origin);
+        chestFood(helper, s);
+        CitizenEntity miner = spawn(helper, s.town(), Profession.MINER);
+        int[] deepest = {0};
+        helper.onEachTick(() -> deepest[0] = Math.min(deepest[0], miner.blockPosition().getY() - origin.getY()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(TownGameTests.chestItems(s.level(), mine) >= 16, "Der Bergmann bringt nichts herauf: Höhe "
+                    + (miner.blockPosition().getY() - origin.getY()) + ", tiefste " + deepest[0] + ", trägt " + miner.carried().getItem(0));
+            helper.assertTrue(deepest[0] < -5, "Er war gar nicht unten");
+            helper.assertTrue(Math.floorMod(s.level().getOverworldClockTime(), 24000L) < CitizenEntity.WORK_UNTIL - 2000, "Es ist schon fast Feierabend");
+            s.end(helper);
+        });
+    }
+
+    /** Wie es um den Baumeister steht (für die Fehlermeldungen). */
+    private static String builder(Setup s, CitizenEntity builder) {
+        Town.Project project = s.town().projects().isEmpty() ? null : s.town().projects().getFirst();
+        BlockPos at = builder.blockPosition().subtract(s.town().banner());
+        return "Baumeister bei " + at.toShortString() + " vom Banner, trägt " + builder.stock(Material.WOOD) + " Holz und " + builder.stock(Material.STONE)
+                + " Stein, Grund " + builder.idle() + ", Bau " + (project == null ? "fertig" : project.progress + " Schritte, "
+                + Math.round(project.fraction() * 100) + " %, wartet auf " + project.waiting) + ", Lager "
+                + java.util.Arrays.toString(TownStorage.counts(s.level(), s.town()));
+    }
+
+    /**
+     * Beim Ansehen der Bilder aufgefallen: Im „Weiler mit Sorgen“ stand der Baumeister untätig zwei Schritte neben der Truhe, obwohl 20 Holz
+     * und 20 Stein darin lagen – und nirgends stand, warum. Rund um das Banner lag Trampelpfad, der galt nicht als Boden, und so war sein
+     * „Platz an der Truhe“ außer Reichweite. Dieselbe Siedlung, dieselbe Stelle: Er holt die Baustoffe und baut, bis sie alle sind; dann zeigt
+     * das Fenster, was fehlt. Kommt der Rest, baut er weiter – auch hungrig und ohne Bett, dann nur langsamer.
+     */
+    private static void worriedBuilder(GameTestHelper helper) {
+        Setup s = setup(helper);
+        ServerLevel level = s.level();
+        Town town = s.town();
+        BlockPos banner = town.banner();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if (dx * dx + dz * dz <= 22) {
+                    level.setBlock(banner.offset(dx, -1, dz), Blocks.DIRT_PATH.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        BlockPos home = banner.offset(-13, 0, -8);
+        TownManager.buildInstantly(level, town, BuildingType.HOUSE, home, Rotation.CLOCKWISE_90);
+        TownManager.buildInstantly(level, town, BuildingType.FIELD, banner.offset(14, 0, -10), Rotation.NONE);
+        TownManager.buildInstantly(level, town, BuildingType.LUMBER_HUT, banner.offset(1, 0, -16), Rotation.NONE);
+        TownManager.buildInstantly(level, town, BuildingType.SMITHY, banner.offset(-14, 0, 9), Rotation.CLOCKWISE_90);
+        chest(helper, new ItemStack(Items.OAK_LOG, 5), new ItemStack(Items.COBBLESTONE, 20), new ItemStack(Items.BREAD, 9));
+        CitizenEntity builder = spawn(helper, town, Profession.BUILDER);
+        CitizenEntity farmer = spawn(helper, town, Profession.FARMER);
+        for (Profession p : List.of(Profession.LUMBERJACK, Profession.SMITH, Profession.MERCHANT)) {
+            spawn(helper, town, p);
+        }
+        Reign.setTax(s.owner(), town, ReignState.Tax.HIGH.ordinal());
+        Reign.rule(s.server(), town.id()).setMood(43);
+        hole(level, town.building(home), 70);
+        TownManager.startProject(level, town, BuildingType.HOUSE, banner.offset(1, 0, 13), Rotation.NONE);
+        helper.assertValueEqual(Upkeep.repair(s.owner(), town, home), Upkeep.Result.REPAIR, "Ausbessern");
+        // Genau hier stand er: Früher zählten nur volle Blöcke als Boden – so gerechnet liegt der nächste Platz an der Truhe neben dem Pfad, und
+        // von dort reichte sein Arm (2,6 Blöcke) nicht bis zu ihr
+        BlockPos box = helper.absolutePos(CENTER.offset(3, 0, 0));
+        BlockPos old = null;
+        for (int r = 1; r <= 3 && old == null; r++) {
+            for (int dx = -r; dx <= r && old == null; dx++) {
+                for (int dz = -r; dz <= r && old == null; dz++) {
+                    BlockPos p = box.offset(dx, 0, dz);
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == r && level.getBlockState(p).isAir()
+                            && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
+                        old = p;
+                    }
+                }
+            }
+        }
+        helper.assertTrue(old != null && Vec3.atBottomCenterOf(old).distanceTo(Vec3.atCenterOf(box)) > 2.6, "Die Szene stimmt nicht: alter Platz " + old);
+        builder.teleportTo(old.getX() + 0.5, old.getY(), old.getZ() + 0.5);
+        Town.Project house = town.projects().getFirst();
+        long start = helper.getTick();
+        int[] before = {0};
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(TownStorage.counts(level, town)[Material.STONE.ordinal()] == 0 && house.fraction() >= 0.03f,
+                        "Der Baumeister kommt nicht voran: " + builder(s, builder)))
+                .thenExecute(() -> helper.assertTrue(helper.getTick() - start < 900, "Erst nach " + (helper.getTick() - start) + " Ticks kam er voran"))
+                .thenWaitUntil(() -> helper.assertTrue(house.waiting != null && pause(s, 0) == TownView.Pause.MATERIAL
+                        && TownView.of(s.owner(), town).projects().getFirst().lack().any(), "Das Fenster sagt nicht, was fehlt: " + builder(s, builder)))
+                .thenExecute(() -> {
+                    // jetzt liegt alles da – aber zu essen gibt es nichts mehr, und sein Bett ist fort
+                    farmer.setNoAi(true);
+                    TownStorage.supply(level, helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
+                    builder.setFedDay(TownLife.day(level) - 1);
+                    builder.mealTick(level);
+                    BlockPos bed = builder.getBed();
+                    helper.assertTrue(builder.isHungry() && bed != null, "Der Baumeister ist satt oder hatte kein Bett");
+                    bed(level, bed, level.getBlockState(bed).getValue(BedBlock.FACING), false);
+                    before[0] = house.progress;
+                })
+                .thenWaitUntil(() -> helper.assertTrue(builder.getBed() == null && house.progress >= before[0] + 80 && pause(s, 0) == TownView.Pause.HUNGRY,
+                        "Hungrig und ohne Bett baut er nicht weiter (seit Schritt " + before[0] + "), das Fenster sagt " + pause(s, 0) + ": " + builder(s, builder)))
+                .thenExecute(() -> {
+                    helper.assertTrue(builder.isHungry(), "Er hat doch gegessen");
+                    s.end(helper);
+                })
+                .thenSucceed();
+    }
+
     // =====================================================================================
     // Der Rat des Vogts
     // =====================================================================================
@@ -1019,7 +1133,8 @@ final class TownLifeGameTests {
                     // Hunger
                     builder.setFedDay(TownLife.day(s.level()) - 1);
                     builder.mealTick(s.level());
-                    helper.assertValueEqual(pause(s, 0), TownView.Pause.HUNGRY, "Mit leerem Magen");
+                    // (mit leerem Magen baute er weiter – hier fehlen aber vor allem Baustoffe)
+                    helper.assertValueEqual(pause(s, 0), TownView.Pause.MATERIAL, "Hungrig und ohne Baustoffe");
                     helper.assertTrue(advice(s.level(), s.town()).contains("hungry_one"), "Der Rat nennt den Hunger nicht: " + advice(s.level(), s.town()));
                     builder.setFedDay(TownLife.day(s.level()));
                     builder.mealTick(s.level());
@@ -1180,8 +1295,7 @@ final class TownLifeGameTests {
 
     /**
      * Nachholen wie vor Ort: Das Lager ist leer, aber der Holzfäller hat in der Zwischenzeit Bäume gefällt – was die Baustelle braucht,
-     * liegt im Lager, und der Baumeister hat damit schon weitergebaut. Ein hungriger Baumeister dagegen hat nichts geschafft. Und wer
-     * gearbeitet hat, hat auch gegessen.
+     * liegt im Lager, und der Baumeister hat damit schon weitergebaut (hungrig halb so schnell). Und wer gearbeitet hat, hat auch gegessen.
      */
     private static void catchUp(GameTestHelper helper) {
         Setup s = setup(helper);
@@ -1193,20 +1307,23 @@ final class TownLifeGameTests {
         lumberjack.setNoAi(true);
         helper.assertValueEqual(TownManager.placeProject(s.owner(), BuildingType.FIELD, originFor(helper, BuildingType.FIELD, 37, 11), Rotation.NONE),
                 TownManager.PlaceResult.PLACED, "Baustelle");
-        // hungrig: nichts
+        // er baut mit dem Holz des Holzfällers – auch hungrig
         long now = s.level().getOverworldClockTime() + 24000L * 5;
         builder.setFedDay(TownLife.day(s.level()) - 1);
         builder.mealTick(s.level());
-        CatchUp.Result hungry = CatchUp.run(s.level(), s.town(), now - 24000, now);
-        helper.assertValueEqual(hungry.built(), 0, "Der hungrige Baumeister hat gebaut");
-        helper.assertTrue(hungry.wood() > 0 && TownStorage.counts(s.level(), s.town())[0] > 0, "Das Holz für die Baustelle liegt nicht im Lager: " + hungry);
-        // satt: Er baut mit dem Holz des Holzfällers
-        TownStorage.take(s.level(), s.town(), Material.WOOD, 10000);
+        helper.assertTrue(builder.isHungry(), "Der Baumeister ist satt");
+        CatchUp.Result first = CatchUp.run(s.level(), s.town(), now - 24000, now);
+        helper.assertTrue(first.wood() > 0 && first.built() > 30, "Der Baumeister hat kaum gebaut: " + first);
+        // … aber nur halb so schnell: gleiche Zeit, gleiche Baustelle, alle Baustoffe da
+        helper.assertValueEqual(TownManager.placeProject(s.owner(), BuildingType.HOUSE, originFor(helper, BuildingType.HOUSE, 37, 36), Rotation.NONE),
+                TownManager.PlaceResult.PLACED, "Zweite Baustelle");
+        helper.assertTrue(s.town().projects().size() == 1 || TownManager.prefer(s.owner(), s.town(), 1), "Das Haus kommt nicht zuerst dran");
+        TownStorage.supply(s.level(), helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
+        long morning = Math.floorDiv(now, 24000L) * 24000L + 2000;
+        helper.assertValueEqual(CatchUp.run(s.level(), s.town(), morning, morning + 1000).built(), 40, "Bauschritte in tausend Ticks mit leerem Magen");
         builder.setFedDay(TownLife.day(s.level()));
         builder.mealTick(s.level());
-        CatchUp.Result fed = CatchUp.run(s.level(), s.town(), now - 24000, now);
-        helper.assertTrue(fed.built() > 30, "Der Baumeister hat kaum gebaut: " + fed);
-        helper.assertTrue(s.town().projects().isEmpty() || s.town().projects().getFirst().progress > 0, "Kein Fortschritt");
+        helper.assertValueEqual(CatchUp.run(s.level(), s.town(), morning, morning + 1000).built(), 80, "Bauschritte in tausend Ticks satt");
         // wer gearbeitet hat, hat auch gegessen: zwei Leute an zwei Tagen vier Mahlzeiten – und für heute bleibt immer genug
         Container larder = chest(helper);
         larder.clearContent();

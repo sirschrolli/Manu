@@ -130,13 +130,17 @@ final class Jobs {
                 this.bestDist = dist;
                 this.stuck = 0;
             } else if (++this.stuck > 240) {
-                // ein Weg findet sich nicht: hinübereilen (neben das Ziel, auf freien Boden)
+                // ein Weg findet sich nicht: hinübereilen (neben das Ziel, auf freien Boden). Näher geht es nicht, also ist er da (seit 1.0
+                // Beta 18 – vorher lief er für immer im Kreis, wenn dieser Platz ein Stück außer Reichweite lag)
                 BlockPos spot = standingSpot(this.level(), target);
-                if (spot != null) {
-                    this.citizen.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-                }
                 this.stuck = 0;
                 this.bestDist = Double.MAX_VALUE;
+                if (spot != null) {
+                    this.citizen.getNavigation().stop();
+                    this.citizen.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+                    this.goal = null;
+                    return true;
+                }
             }
             if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
                 this.repath = 30;
@@ -472,8 +476,7 @@ final class Jobs {
                     }
                     for (int dy = 1; dy >= -2; dy--) {
                         BlockPos p = near.offset(dx, dy, dz);
-                        if (level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)
-                                && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                        if (footing(level, p.below()) && thin(level, p)
                                 && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) {
                             return p;
                         }
@@ -482,6 +485,32 @@ final class Jobs {
             }
         }
         return null;
+    }
+
+    /**
+     * Kann man auf diesem Block stehen? Seit 1.0 Beta 18 auch auf Trampelpfad, Stufen, Treppen und allem, was nicht ganz bis oben reicht:
+     * Vorher zählten nur volle Blöcke. Lag um die Truhe am Banner ein Trampelpfad, suchte sich der Baumeister darum einen Platz daneben, zu
+     * weit weg zum Zugreifen – und stand dort für immer. (Acker zertrampelt er nicht, und auf Bäume und Betten steigt er nicht.)
+     */
+    private static boolean footing(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isFaceSturdy(level, pos, Direction.UP)) {
+            return true;
+        }
+        if (state.isAir() || state.hasBlockEntity() || state.is(BlockTags.LEAVES) || state.getBlock() instanceof net.minecraft.world.level.block.FarmlandBlock
+                || state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) {
+            return false;
+        }
+        net.minecraft.world.phys.shapes.VoxelShape shape = state.getCollisionShape(level, pos);
+        return !shape.isEmpty() && shape.max(Direction.Axis.Y) >= 0.5 && shape.max(Direction.Axis.Y) <= 1.0
+                && shape.min(Direction.Axis.X) <= 0.0 && shape.max(Direction.Axis.X) >= 1.0
+                && shape.min(Direction.Axis.Z) <= 0.0 && shape.max(Direction.Axis.Z) >= 1.0;
+    }
+
+    /** Ist hier Platz für seine Füße? Ein Teppich oder eine dünne Schneeschicht stört nicht. */
+    private static boolean thin(ServerLevel level, BlockPos pos) {
+        net.minecraft.world.phys.shapes.VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+        return shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.2;
     }
 
     // =====================================================================================
@@ -1057,10 +1086,15 @@ final class Jobs {
                 return;
             }
             if (this.citizen.distanceToSqr(Vec3.atCenterOf(store)) > 2.6 * 2.6) {
+                // Steht er schon auf dem nächsten freien Platz an der Truhe, geht es nicht näher: Dann greift er von dort zu. Und wer nach einer
+                // Minute immer noch nicht da ist, bekommt seine Baustoffe trotzdem – der Bau bleibt nie stecken, solange etwas im Lager liegt
                 BlockPos spot = standingSpot(this.level(), store);
-                this.go(spot != null ? spot : store);
-                return;
+                if ((spot == null || !this.arrived(spot)) && ++this.errand <= ERRAND) {
+                    this.go(spot != null ? spot : store);
+                    return;
+                }
             }
+            this.errand = 0;
             this.citizen.getNavigation().stop();
             this.lookAt(store);
             if (this.fetchCooldown > 0) {
@@ -1171,6 +1205,10 @@ final class Jobs {
         }
 
         private int fetchCooldown;
+        /** So lange (Ticks) ist er schon unterwegs zum Lager … */
+        private int errand;
+        /** … und länger als so lange darf es nicht dauern. */
+        private static final int ERRAND = 1200;
 
         /**
          * Was die nächsten Blöcke brauchen (Einheiten je Baustoff, höchstens ein Stapel). Auf einer Großbaustelle holt er mit
@@ -2349,8 +2387,12 @@ final class Jobs {
     static final class MinerJob extends Job {
         private enum Phase { TO_SHAFT, DOWN, DIG, UP, DELIVER }
 
+        /** So lange (Ticks) sucht er unten höchstens den Weg zur Leiter. */
+        private static final int LOST = 300;
+
         private Phase phase = Phase.TO_SHAFT;
         private int dig;
+        private int lost;
 
         MinerJob(CitizenEntity citizen) {
             super(citizen);
@@ -2418,6 +2460,7 @@ final class Jobs {
                 case DIG -> {
                     if (this.loaded(16) || endOfDay) {
                         this.phase = Phase.UP;
+                        this.lost = 0;
                         return;
                     }
                     if (!this.walkTo(spot, 1.3, 0.6)) {
@@ -2439,12 +2482,17 @@ final class Jobs {
                 }
                 case UP -> {
                     this.citizen.setWorking(false);
+                    // Erst an den Fuß der Leiter, dann in einem Zug hinauf. (Bis 1.0 Beta 17 fragte er auch beim Klettern noch, ob er am Fuß der
+                    // Leiter steht: Nach anderthalb Blöcken war er „zu weit weg“, sollte wieder hinunter – und hing bis zum Feierabend mit voller
+                    // Tasche im Schacht.) Findet er unten den Weg zur Leiter nicht, steigt er nach einer Viertelminute trotzdem hinauf
                     if (this.citizen.position().distanceToSqr(Vec3.atBottomCenterOf(bottom)) > 1.5 * 1.5
-                            && this.citizen.getY() < top.getY() - 2) {
+                            && this.citizen.getY() < top.getY() - 2 && ++this.lost <= LOST) {
                         this.walkTo(bottom, 0.9, 0.6);
                         return;
                     }
+                    this.lost = LOST; // jetzt klettert er, bis er oben ist
                     if (this.climb(bottom, top, 0.18)) {
+                        this.lost = 0;
                         this.citizen.teleportTo(entry.getX() + 0.5, top.getY(), entry.getZ() + 0.5);
                         this.phase = Phase.DELIVER;
                     }

@@ -378,8 +378,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
     }
 
     /**
-     * Warum die Arbeit an einer Baustelle gerade ruht (seit 1.0 Beta 18; Texte {@code gui.kingdomsatwar.town.pause.<id>}, mit {@code .help}
-     * dazu, was hilft). Vorher sah man nur, wenn Baustoffe fehlten – nicht, dass der Baumeister hungert oder längst im Bett liegt.
+     * Warum die Arbeit an einer Baustelle gerade ruht oder nur langsam vorangeht (seit 1.0 Beta 18; Texte {@code
+     * gui.kingdomsatwar.town.pause.<id>}, mit {@code .help} dazu, was hilft). Vorher sah man nur, wenn Baustoffe fehlten – nicht, dass der Baumeister hungert oder längst im Bett liegt.
      */
     public enum Pause {
         NONE, NEXT, NO_BUILDER, AWAY, UPRISING, ALARM, HUNGRY, OFF, MATERIAL;
@@ -405,7 +405,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                     case HUNGRY -> HUNGRY;
                     case OFF, NO_BED -> OFF;
                     case MATERIAL -> MATERIAL;
-                    default -> NONE;
+                    // (mit leerem Magen baut er weiter, aber nur halb so schnell – auch das soll man sehen)
+                    default -> builder.isHungry() ? HUNGRY : NONE;
                 };
                 if (his == NONE) {
                     return NONE; // einer arbeitet: Es geht voran

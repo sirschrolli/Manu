@@ -468,10 +468,16 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
     // Warum er nicht arbeitet (seit 1.0 Beta 18)
     // =====================================================================================
 
-    /** Hält ihn der Hunger von der Arbeit ab? Der Bauer erntet auch mit leerem Magen – sonst käme nie wieder Essen ins Lager. */
+    /**
+     * Hält ihn der Hunger von der Arbeit ab? Der Bauer erntet auch mit leerem Magen – sonst käme nie wieder Essen ins Lager –, und der
+     * Baumeister baut weiter, nur langsamer ({@link #HUNGRY_PACE}): Solange Baustoffe im Lager liegen, soll der Bau nie stillstehen.
+     */
     boolean tooHungry() {
-        return this.isHungry() && this.getProfession() != Profession.FARMER;
+        return this.isHungry() && this.getProfession() != Profession.FARMER && this.getProfession() != Profession.BUILDER;
     }
+
+    /** So schnell baut ein hungriger Baumeister (Anteil des üblichen Tempos). */
+    static final float HUNGRY_PACE = 0.5f;
 
     /** Sein Beruf sagt, was ihn gerade aufhält ({@link Idle#NONE}: nichts). */
     void setIdle(Idle idle) {
