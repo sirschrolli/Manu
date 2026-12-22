@@ -159,7 +159,8 @@ final class TownGameTests {
      * Die Siedlung war einen Tag lang nicht geladen. Kommt der Herr zurück, holt sie die verpasste Arbeit nach – der Baumeister
      * baut sein Haus mit den Baustoffen aus dem Lager fertig, Bauer, Holzfäller und Bergmann legen ihre Ausbeute in ihre Truhen.
      * Wer die ganze Zeit da war, holt nichts nach (auch nicht, wenn die Zeit springt), eine kurze Abwesenheit auch nicht, und
-     * fehlen Baustoffe, wartet die nächste Baustelle darauf. Damit nur das Nachholen zählt, stehen die Bürger still.
+     * fehlen Baustoffe, wartet die nächste Baustelle darauf. Damit nur das Nachholen zählt, stehen die Bürger still – und im Lager
+     * liegt Brot, denn wer hungert, hat beim Nachholen nichts geschafft (nur Bauer und Baumeister).
      */
     private static void townCatchUp(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -181,12 +182,20 @@ final class TownGameTests {
                 "Baustelle");
         TownStorage.supply(level, helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
         int supplied = sum(TownStorage.counts(level, town));
+        // Brot für alle: Gleich springt die Zeit einen Tag weiter, und wer dann nichts zu essen findet, hungert. Ohne Brot hing es an der
+        // Nummer des Bürgers, ob er schon vor dem Sprung zum ersten Mal nach seiner Mahlzeit sah (alle hundert Ticks; der erste Tag ist
+        // frei) – dann kamen Holzfäller oder Bergmann mit leeren Händen, und der Test scheiterte je nach Reihenfolge der anderen Tests.
+        helper.assertTrue(TownStorage.store(level, town, new ItemStack(Items.BREAD, 64), town.banner()).isEmpty(), "Kein Platz für das Brot");
+        long today = Math.floorDiv(level.getOverworldClockTime(), 24000L);
         CitizenEntity builder = null;
+        List<CitizenEntity> staff = new java.util.ArrayList<>();
         for (Profession p : List.of(Profession.BUILDER, Profession.FARMER, Profession.LUMBERJACK, Profession.MINER)) {
             CitizenEntity c = TownManager.spawnCitizen(level, town, p);
             helper.assertTrue(c != null, "Kein " + p.id());
             helper.assertTrue(p == Profession.BUILDER || c.getWork() != null, "Kein Arbeitsplatz für " + p.id());
             c.setNoAi(true);
+            c.setFedDay(today); // heute schon gegessen: Nach dem Sprung braucht jeder seine Mahlzeit, ganz gleich, wann er nachsieht
+            staff.add(c);
             if (p == Profession.BUILDER) {
                 builder = c;
             }
@@ -198,6 +207,7 @@ final class TownGameTests {
         helper.assertTrue(field != null && hut != null && mine != null, "Werkstätten fehlen");
         Town.Project house = town.projects().getFirst();
         long[] mark = new long[1];
+        boolean[] failed = new boolean[1];
         BlockPos secondOrigin = originFor(helper, BuildingType.HOUSE, 38, 24);
         helper.startSequence()
                 // die Siedlung merkt sich, wann sie lief
@@ -205,24 +215,27 @@ final class TownGameTests {
                 // wer da ist, wenn die Zeit springt (Schlafen, Zeitbefehl), hat nichts verpasst
                 .thenExecute(() -> helper.setTime(level.getOverworldClockTime() + 24000))
                 .thenIdle(120)
-                .thenExecute(() -> {
+                .thenExecute(unlessFailed(failed, () -> {
+                    for (CitizenEntity c : staff) {
+                        helper.assertFalse(c.isHungry(), c.getProfession().id() + " hungert, obwohl Brot im Lager liegt");
+                    }
                     helper.assertValueEqual(house.progress, 0, "Nachgeholt, obwohl die Siedlung die ganze Zeit da war");
                     helper.assertValueEqual(chestItems(level, hut) + chestItems(level, mine) + chestItems(level, field), 0,
                             "Ausbeute, obwohl die Siedlung die ganze Zeit da war");
                     // eine kurze Abwesenheit: nichts nachholen
                     town.setLastActive(level.getOverworldClockTime() - CatchUp.GAP / 2);
                     CatchUp.forget(town);
-                })
+                }))
                 .thenIdle(120)
-                .thenExecute(() -> {
+                .thenExecute(unlessFailed(failed, () -> {
                     helper.assertValueEqual(house.progress, 0, "Nach einer kurzen Abwesenheit nachgeholt");
                     // ein ganzer Tag fort: beim Zurückkommen wird nachgeholt
                     mark[0] = level.getOverworldClockTime();
                     town.setLastActive(mark[0] - 24000);
                     CatchUp.forget(town);
-                })
+                }))
                 .thenWaitUntil(() -> helper.assertTrue(town.lastActive() >= mark[0], "Die Siedlung holt nicht nach"))
-                .thenExecute(() -> {
+                .thenExecute(unlessFailed(failed, () -> {
                     Town.Building built = town.building(houseOrigin);
                     int used = supplied - sum(TownStorage.counts(level, town));
                     int harvest = chestItems(level, field);
@@ -249,9 +262,9 @@ final class TownGameTests {
                     mark[0] = level.getOverworldClockTime();
                     town.setLastActive(mark[0] - 24000);
                     CatchUp.forget(town);
-                })
+                }))
                 .thenWaitUntil(() -> helper.assertTrue(town.lastActive() >= mark[0], "Die Siedlung holt nicht nach"))
-                .thenExecute(() -> {
+                .thenExecute(unlessFailed(failed, () -> {
                     helper.assertTrue(!town.projects().isEmpty(), "Ohne Baustoffe fertig gebaut");
                     Town.Project second = town.projects().getFirst();
                     helper.assertTrue(second.waiting != null, "Die Baustelle wartet nicht auf Baustoffe");
@@ -265,8 +278,23 @@ final class TownGameTests {
                     helper.assertValueEqual(CatchUp.workTicks(12000, 24000, 500, 9000), 0L, "Nachts");
                     clearTowns(server);
                     leave(helper, owner);
-                })
+                }))
                 .thenSucceed();
+    }
+
+    /**
+     * Ein Schritt einer Testfolge, der entfällt, wenn ein früherer gescheitert ist. {@code thenExecute} macht nach einem Fehler einfach mit
+     * dem nächsten Schritt weiter, und dessen Fehler überschreibt den ersten – im Protokoll stünde dann eine Folge statt der Ursache.
+     */
+    static Runnable unlessFailed(boolean[] failed, Runnable step) {
+        return () -> {
+            if (failed[0]) {
+                return;
+            }
+            failed[0] = true; // bleibt so, wenn der Schritt scheitert
+            step.run();
+            failed[0] = false;
+        };
     }
 
     static int sum(int[] values) {
