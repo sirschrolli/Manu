@@ -27264,6 +27264,7 @@
   "message.kingdomsatwar.town.place.outside": "Outside your settlement – build closer to the banner",
   "message.kingdomsatwar.town.place.overlap": "Too close to another building",
   "message.kingdomsatwar.town.place.placed": "Building site set up",
+  "message.kingdomsatwar.town.place.storage": "The chests of your storage stand here – build beside them",
   "message.kingdomsatwar.town.place.tier": "Your settlement is not big enough for this yet",
   "message.kingdomsatwar.town.place.uneven": "The ground is too steep here",
   "message.kingdomsatwar.town.place.unknown": "This blueprint is unknown in this world",

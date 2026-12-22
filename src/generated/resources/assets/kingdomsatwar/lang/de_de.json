@@ -27264,6 +27264,7 @@
   "message.kingdomsatwar.town.place.outside": "Außerhalb deiner Siedlung – baue näher am Banner",
   "message.kingdomsatwar.town.place.overlap": "Zu nah an einem anderen Gebäude",
   "message.kingdomsatwar.town.place.placed": "Baustelle eingerichtet",
+  "message.kingdomsatwar.town.place.storage": "Hier stehen die Truhen deines Lagers – baue daneben",
   "message.kingdomsatwar.town.place.tier": "Dafür ist deine Siedlung noch nicht groß genug",
   "message.kingdomsatwar.town.place.uneven": "Das Gelände ist hier zu steil",
   "message.kingdomsatwar.town.place.unknown": "Diesen Bauplan kennt diese Welt nicht",

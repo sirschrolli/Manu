@@ -92,7 +92,11 @@ final class TownLifeGameTests {
         test("town_life_mood", 800, TownLifeGameTests::mood);
         test("town_life_smith", 4000, TownLifeGameTests::smith);
         test("town_life_needs", 4000, TownLifeGameTests::needs);
-        test("town_life_worried_builder", 3000, TownLifeGameTests::worriedBuilder);        test("town_life_miner", 4000, TownLifeGameTests::miner);
+        test("town_life_worried_builder", 3000, TownLifeGameTests::worriedBuilder);
+        test("town_life_shaft", 7000, TownLifeGameTests::shaft);
+        test("town_life_guard", 1600, TownLifeGameTests::guard);
+        test("town_life_storage_site", 200, TownLifeGameTests::storageSite);
+        test("town_life_miner", 4000, TownLifeGameTests::miner);
         test("town_life_advice_path", 200, TownLifeGameTests::advicePath);
         test("town_life_pause", 1200, TownLifeGameTests::pause);
         test("town_life_banner", 600, TownLifeGameTests::banner);
@@ -1005,6 +1009,76 @@ final class TownLifeGameTests {
                     s.end(helper);
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * Beim Testen gemeldet: „Die Bauarbeiter arbeiten noch nicht zuverlässig.“ In einem Brunnenschacht reicht kein Stehplatz an die Blöcke heran, und
+     * vor jedem einzelnen wartete der Baumeister 20 Sekunden – ein Brunnen dauerte Tage. Jetzt ist er in weniger als einem Tag fertig, und er
+     * steht nie länger als eine Viertelminute herum.
+     */
+    private static void shaft(GameTestHelper helper) {
+        Setup s = setup(helper);
+        ServerLevel level = s.level();
+        Town town = s.town();
+        BlockPos banner = town.banner();
+        for (BlockPos p : BlockPos.betweenClosed(banner.offset(-20, -14, -20), banner.offset(20, -1, 20))) {
+            level.setBlock(p, p.getY() == banner.getY() - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        TownStorage.supply(level, helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.WELL.costs(BuildingType.WELL.firstOffered()));
+        CitizenEntity builder = spawn(helper, town, Profession.BUILDER);
+        Town.Project well = TownManager.startProject(level, town, BuildingType.WELL, BuildingType.WELL.firstOffered(), banner.offset(-10, 0, 8), Rotation.NONE);
+        long start = helper.getTick();
+        int[] seen = {-1, 0, 0};
+        helper.onEachTick(() -> {
+            if (town.projects().contains(well) && Math.floorMod(level.getOverworldClockTime(), 24000L) < CitizenEntity.BUILDER_UNTIL - 200) {
+                seen[1] = well.progress == seen[0] ? seen[1] + 1 : 0;
+                seen[0] = well.progress;
+                seen[2] = Math.max(seen[2], seen[1]);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!town.projects().contains(well), "Der Brunnen ist nach " + (helper.getTick() - start) + " Ticks noch nicht fertig: "
+                    + builder(s, builder));
+            KingdomsAtWar.LOGGER.info("[Test] Brunnen fertig nach {} Ticks, längste Pause {}", helper.getTick() - start, seen[2]);
+            helper.assertTrue(seen[2] <= 400, "Er stand " + seen[2] + " Ticks am Stück herum");
+            s.end(helper);
+        });
+    }
+
+    /** Die Sicherung: Hält irgendetwas den Baumeister auf (hier ist er wie gelähmt), wächst die Baustelle mit den Baustoffen des Lagers trotzdem. */
+    private static void guard(GameTestHelper helper) {
+        Setup s = setup(helper);
+        TownStorage.supply(s.level(), helper.absolutePos(CENTER.offset(3, 0, 0)), BuildingType.HOUSE.costs());
+        CitizenEntity builder = spawn(helper, s.town(), Profession.BUILDER);
+        builder.setNoAi(true);
+        Town.Project house = TownManager.startProject(s.level(), s.town(), BuildingType.HOUSE, s.town().banner().offset(-12, 0, 8), Rotation.NONE);
+        int before = CatchUp.rescues();
+        int stone = TownStorage.counts(s.level(), s.town())[Material.STONE.ordinal()];
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(CatchUp.rescues() >= before + 2 && house.progress > 40,
+                        "Die Sicherung greift nicht ein: " + builder(s, builder)))
+                .thenExecute(() -> {
+                    helper.assertTrue(TownStorage.counts(s.level(), s.town())[Material.STONE.ordinal()] < stone || builder.stock(Material.STONE) > 0,
+                            "Sie baut ohne Baustoffe");
+                    s.end(helper);
+                })
+                .thenSucceed();
+    }
+
+    /** Über die Truhen des Lagers lässt sich nichts bauen (vorher räumte der Baumeister sie weg und wartete dann für immer auf Baustoffe). */
+    private static void storageSite(GameTestHelper helper) {
+        Setup s = setup(helper);
+        chest(helper, new ItemStack(Items.OAK_LOG, 5));
+        BlockPos box = helper.absolutePos(CENTER.offset(3, 0, 0));
+        int design = BuildingType.HOUSE.firstOffered();
+        BoundingBox plan = BuildingType.HOUSE.blueprint(design).bounds();
+        // die Ecke des Hauses liegt auf der Truhe, das Banner daneben
+        BlockPos over = new BlockPos(box.getX() - plan.minX(), box.getY(), box.getZ() - plan.minZ());
+        helper.assertValueEqual(TownManager.check(s.level(), s.town(), BuildingType.HOUSE.blueprint(design), over, Rotation.NONE),
+                TownManager.PlaceResult.STORAGE, "Haus auf der Truhe");
+        helper.assertTrue(TownStorage.exists(s.level(), s.town()), "Das Lager ist fort");
+        s.end(helper);
+        helper.succeed();
     }
 
     // =====================================================================================
