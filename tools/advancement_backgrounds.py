@@ -12,7 +12,7 @@ Hintergründe der eigenen Fortschritts-Reiter (2.0): je eine nahtlose Kachel 16�
 Seit 1.0 Beta 19 die acht großen Reiter:
 
   parchment – Bestiarium: gealtertes Pergament        iron   – Waffenkammer: genietete Eisenplatten
-  hide      – Die Jagd: Leder mit einer Naht          tiles  – Küche: Kacheln, jede zweite mit einer Blüte
+  hide      – Die Jagd: Leder mit einer Naht          tiles  – Küche: Kacheln, jede zweite mit einer Raute
   map       – Entdecker: Seekarte mit Kurs und Insel  waves  – Angler: Wellenbögen
   planks    – Siedlung: Bretter mit Nägeln            marble – Meilensteine: dunkelgrüner Marmor
 
@@ -206,11 +206,11 @@ def hide() -> Image.Image:
                 c = shade(c, 0.86)                   # Narben
             img.putpixel((x, y), c)
     for x in range(N):
-        img.putpixel((x, 7), hexc("#28160e"))        # die Kante der beiden Häute
-        img.putpixel((x, 8), shade(img.getpixel((x, 8)), 1.22))
-    for x in (2, 6, 10, 14):                         # Stiche quer darüber
-        for y in (5, 6, 7, 8, 9):
-            img.putpixel((x, y), hexc("#a98a5c") if y != 7 else hexc("#c8aa78"))
+        img.putpixel((x, 7), hexc("#301c12"))        # die Kante der beiden Häute
+        img.putpixel((x, 8), shade(img.getpixel((x, 8)), 1.14))
+    for x in (3, 11):                                # Stiche quer darüber, matt: Davor stehen Schrift und Symbole
+        for y in (6, 7, 8):
+            img.putpixel((x, y), hexc("#7a6040") if y != 7 else hexc("#8c704a"))
     return img
 
 
@@ -259,7 +259,7 @@ def iron() -> Image.Image:
 
 
 def tiles() -> Image.Image:
-    """Küche: Kacheln in Graublau, jede zweite mit einer kleinen Blüte."""
+    """Küche: Kacheln in Graublau, jede zweite mit einer kleinen Raute."""
     rnd = random.Random(59)
     img = Image.new("RGB", (N, N))
     for y in range(N):
@@ -273,14 +273,8 @@ def tiles() -> Image.Image:
                 c = shade(c, 1.14)                   # Glasur
             elif in_x == 6 or in_y == 6:
                 c = shade(c, 0.9)
-            if not tile:
-                d = abs(in_x - 3) + abs(in_y - 3)
-                if d == 0:
-                    c = hexc("#c9a35a")
-                elif d == 1:
-                    c = hexc("#8fa9b8")
-                elif d == 2 and in_x != 3 and in_y != 3:
-                    c = hexc("#3a5a74")
+            if not tile and abs(in_x - 3) + abs(in_y - 3) == 2:
+                c = hexc("#6f8794") if in_y <= 3 else hexc("#5f7683")   # eine Raute, unten im Schatten
             img.putpixel((x, y), c)
     return img
 

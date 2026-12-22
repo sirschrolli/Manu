@@ -241,16 +241,20 @@ final class Make {
         group.task(name, icon(icon), new Goal.Reach(meter, 1), en, de, enDesc, deDesc);
     }
 
-    /** Eine Reihe von Zahlen, jede mit eigenem Namen: {@code rows} ist je Zeile „Zahl, englisch, deutsch“. */
-    static void reach(Group group, String name, String icon, Meter meter, String en, String de, Object... rows) {
+    /**
+     * Eine Reihe von Zahlen, jede mit eigenem Namen: {@code rows} ist je Zeile „Zahl, englisch, deutsch“. In {@code icons} steht für jede
+     * Stufe ein Symbol (mit Leerzeichen getrennt); sind es weniger, bleibt es beim letzten.
+     */
+    static void reach(Group group, String name, String icons, Meter meter, String en, String de, Object... rows) {
         int steps = rows.length / 3;
+        String[] shown = icons.trim().split("\\s+");
         for (int i = 0; i < steps; i++) {
             long amount = ((Number) rows[3 * i]).longValue();
             String titleEn = (String) rows[3 * i + 1];
             String titleDe = (String) rows[3 * i + 2];
             AdvancementType frame = i == steps - 1 && steps > 2 ? AdvancementType.CHALLENGE : i >= steps / 2 && steps > 1 ? AdvancementType.GOAL
                     : AdvancementType.TASK;
-            group.add(name + "_" + amount, icon(icon), frame, new Goal.Reach(meter, amount), titleEn, titleDe, en.formatted(number(amount, false)),
+            group.add(name + "_" + amount, icon(shown[Math.min(i, shown.length - 1)]), frame, new Goal.Reach(meter, amount), titleEn, titleDe, en.formatted(number(amount, false)),
                     de.formatted(number(amount, true)));
         }
     }

@@ -871,6 +871,10 @@ final class CatalogueGameTests {
                     wrong.add("ist kein Tier: " + entry.id());
                     continue;
                 }
+                // so, wie sie auch in der Welt erscheinen (ein Lama hat erst dann seine Kraft, die es vererbt)
+                for (Animal animal : List.of(parent, other)) {
+                    EventHooks.finalizeMobSpawn(animal, level, level.getCurrentDifficultyAt(helper.absolutePos(BlockPos.ZERO)), EntitySpawnReason.COMMAND, null);
+                }
                 if (!parent.isFood(new ItemStack(breed.treat()))) {
                     wrong.add(entry.id() + " mag kein Futter namens " + breed.treat());
                 }
