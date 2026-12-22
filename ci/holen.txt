@@ -1,2 +1,2 @@
 run=51036440196
-pattern=zeilen-*
+pattern=zeilen-{0,8,12,13}
