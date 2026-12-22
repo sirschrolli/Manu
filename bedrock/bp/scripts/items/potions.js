@@ -5,10 +5,12 @@
 //   linger(dimension, ort, werte, werfer)     Wolke: drei Blöcke weit, dreißig Sekunden, jede Wirkung kostet sie einen halben Block
 import { system, world } from "@minecraft/server";
 import { POTIONS } from "../data/shots.js";
+import { emit } from "../core/bus.js";
 import { around } from "../core/combat.js";
 import { item } from "../core/components.js";
 import { apply, COLORS } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
+import { stat } from "../core/stats.js";
 import { every, guard } from "../core/time.js";
 import { add, mul } from "../core/vec.js";
 
@@ -69,7 +71,11 @@ every(5, () => {
 }, "Trankwolken");
 
 item("kingdomsatwar:potion", {
-  onConsume: ({ source }, { params }) => void apply(source, params.effect, params.ticks, params.level),
+  onConsume({ source }, { params }) {
+    if (source?.typeId !== "minecraft:player") return;
+    apply(source, params.effect, Math.round(params.ticks * (1 + stat(source, "potion_time"))), params.level);      // Trankkunde (Talent)
+    emit("potion_drunk", { player: source, effect: params.effect });
+  },
 });
 
 /** Geworfene Tränke im Flug: Kennung -> Werte (sie verschwinden beim Aufprall, bevor man sie fragen kann). */
