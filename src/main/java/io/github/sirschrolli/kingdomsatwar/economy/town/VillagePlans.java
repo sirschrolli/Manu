@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * Die Entwürfe für die Häuser der Dörfer (seit 1.0 Beta 17). Bis dahin gab es je Gebäude genau einen Bau, und jedes zweite Haus im Dorf sah aus
  * wie das nächste. Jetzt stehen in den Dörfern auch die Häuser, die man in der eigenen Siedlung bauen kann – in den Stoffen des Landes: im
  * Norden aus Brettern unter Schiefer, im Süden verputzt unter hellen Ziegeln, im Vampirdorf schwarz mit Särgen –, dazu Entwürfe, die es nur in
- * den Dörfern gibt ({@link NordicHouses}, {@link ClayHouses}, {@link StiltHouses}, {@link VillageYards}).
+ * den Dörfern gibt ({@link NordicHouses}).
  *
  * <p>Die Kennung eines Entwurfs steht im Spielstand jedes Dorfs, das noch nicht ganz erzeugt ist: nie umbenennen, nie neu vergeben.
  */
@@ -75,6 +75,27 @@ public final class VillagePlans {
         add("forge_court", VillageBuilding.SMITHY, 3, CraftHouses::forgeCourt, wooden);
         add("armourer", VillageBuilding.SMITHY, 2, CraftHouses::armourer, tiled);
         add("great_barn", VillageBuilding.BARN, 3, CraftHouses::greatBarn, wooden);
+        // nur im Norden
+        add("longhouse", VillageBuilding.HOUSE, 4, NordicHouses::longhouse, For.NORDIC);
+        add("turf_house", VillageBuilding.HOUSE_SMALL, 4, NordicHouses::turfHouse, For.NORDIC);
+        add("loft", VillageBuilding.HOUSE_SMALL, 3, NordicHouses::loft, For.NORDIC);
+        add("stave_hall", VillageBuilding.HOUSE_LARGE, 4, NordicHouses::staveHall, For.NORDIC);
+        // was ein Dorf nach Lage und Gewerbe dazubekommt: Markthalle, Speicher, Stollen, Sägewerk …
+        add("market_hall", VillageBuilding.MARKET_HALL, 2, WorkDesigns::marketHall, tiled);
+        add("arcade_hall", VillageBuilding.MARKET_HALL, 3, CraftHouses::arcadeHall, tiled);
+        add("crane_store", VillageBuilding.STOREHOUSE, 3, CraftHouses::craneStore, tiled);
+        add("headframe_mine", VillageBuilding.MINE, 2, WorkDesigns::headframeMine, tiled);
+        add("rock_adit", VillageBuilding.MINE, 3, CivicDesigns::rockAdit, tiled);
+        add("sawmill_yard", VillageBuilding.SAWMILL, 3, CraftHouses::sawmillYard, wooden);
+        add("forester", VillageBuilding.SAWMILL, 2, CraftHouses::forester, wooden);
+        // … Weinberge, Kornfelder, Gemüsegärten und Gärten für alle
+        For[] sunny = {For.TIMBER, For.CLAY};
+        add("vineyard", VillageBuilding.VINEYARD, 3, CivicDesigns::vineyard, sunny);
+        add("grain_field", VillageBuilding.FIELD, 2, CivicDesigns::grainField, sunny);
+        add("kitchen_garden", VillageBuilding.FIELD, 2, WorkDesigns::kitchenGarden, For.TIMBER, For.NORDIC, For.CLAY);
+        add("herb_garden", VillageBuilding.GARDEN, 3, GardenDesigns::herbGarden, For.TIMBER, For.NORDIC, For.CLAY);
+        add("rose_garden", VillageBuilding.GARDEN, 2, GardenDesigns::roseGarden, sunny);
+        add("hedge_garden", VillageBuilding.GARDEN, 2, GardenDesigns::hedgeGarden, sunny);
     }
 
     private VillagePlans() {}

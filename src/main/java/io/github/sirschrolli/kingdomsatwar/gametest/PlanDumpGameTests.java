@@ -119,8 +119,12 @@ final class PlanDumpGameTests {
                 if (part.length > 2 && Integer.parseInt(part[2]) != variant) {
                     continue;
                 }
+                if (part.length > 3 && part[3].equals("entwurf")) {
+                    plans(helper, dir, style, night, variant, part.length > 4 ? part[4] : "");
+                    continue;
+                }
                 for (VillageBuilding kind : VillageBuilding.values()) {
-                    if (part.length > 3 && !part[3].equals(kind.id())) {
+                    if (part.length > 3 && !part[3].equals(kind.id()) || kind.drawn()) {
                         continue;
                     }
                     TownGameTests.clearArea(helper);
@@ -138,6 +142,34 @@ final class PlanDumpGameTests {
                             kind.height + 2, box.maxZ() - origin.getZ());
                     write(level, dir.resolve("village_" + (night ? "vampire" : style.id()) + "_" + variant + "_" + kind.id() + ".txt"), origin, local, 3, "");
                 }
+            }
+        }
+    }
+
+    /** Die gezeichneten Entwürfe einer Bauweise ({@code village:STIL:FARBKLANG:entwurf[:KENNUNG]}), wie sie im Dorf stehen. */
+    private static void plans(GameTestHelper helper, Path dir, VillageStyle style, boolean night, int variant, String only) throws IOException {
+        ServerLevel level = helper.getLevel();
+        int count = 0;
+        for (VillageBuilding kind : VillageBuilding.values()) {
+            for (var plan : io.github.sirschrolli.kingdomsatwar.economy.town.VillagePlans.of(style, night, kind)) {
+                count++;
+                if (!only.isEmpty() && !only.equals(plan.id())) {
+                    continue;
+                }
+                TownGameTests.clearArea(helper);
+                int tone = (count + variant) % 6 | variant << 4 | (count + variant) % 4 << 8;
+                int look = (night ? VillageStyle.NIGHT : 0) + variant;
+                KingdomVillagePiece probe = KingdomVillagePiece.single(style, look, kind, BlockPos.ZERO, Rotation.NONE, 1L, plan.id(), tone, false);
+                int floor = TownGameTests.ground(helper) + (style == VillageStyle.STILT ? 2 : -1);
+                BlockPos origin = helper.absolutePos(new BlockPos(24 - (probe.width() - 1) / 2, floor, 24 - (probe.depth() - 1) / 2));
+                KingdomVillagePiece piece = KingdomVillagePiece.single(style, look, kind, origin, Rotation.NONE, 31L * count, plan.id(), tone, false);
+                BoundingBox box = piece.getBoundingBox();
+                BoundingBox all = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
+                        ChunkPos.containing(origin), origin);
+                BoundingBox local = new BoundingBox(box.minX() - origin.getX(), 0, box.minZ() - origin.getZ(), box.maxX() - origin.getX(),
+                        piece.height() + 2, box.maxZ() - origin.getZ());
+                write(level, dir.resolve("entwurf_" + (night ? "vampire" : style.id()) + "_" + variant + "_" + plan.id() + ".txt"), origin, local, 3, "");
             }
         }
     }

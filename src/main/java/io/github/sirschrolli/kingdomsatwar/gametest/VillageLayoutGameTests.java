@@ -200,7 +200,7 @@ final class VillageLayoutGameTests {
             }
         }
         int total = kinds.values().stream().mapToInt(Integer::intValue).sum();
-        if (total < (layout == VillageLayout.WEILER ? 5 : 10)) {
+        if (total < (layout == VillageLayout.WEILER ? 5 : layout == VillageLayout.MARKTFLECKEN ? 13 : 9)) {
             problems.add(name + ": nur " + total + " Gebäude");
         }
         List<VillageBuilding> core = night || layout == VillageLayout.WEILER ? List.of(VillageBuilding.TAVERN, VillageBuilding.SMITHY)

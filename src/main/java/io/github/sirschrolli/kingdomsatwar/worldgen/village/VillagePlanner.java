@@ -171,6 +171,11 @@ final class VillagePlanner {
         if (this.forced != null && this.forced.suits(this.style, this.night)) {
             order.remove(this.forced);
             order.addFirst(this.forced);
+            order.addFirst(this.forced);
+        }
+        // im Moor gibt es nur drei Grundrisse: Passt keiner, bekommt jeder eine zweite Gelegenheit (mit anderen Wegen)
+        while (order.size() < 5) {
+            order.addAll(List.copyOf(order));
         }
         String reason = "roads";
         for (int attempt = 0; attempt < Math.min(5, order.size()); attempt++) {
@@ -184,9 +189,19 @@ final class VillagePlanner {
                 reason = "few";
                 continue;
             }
+            if (this.essentials().stream().anyMatch(kind -> this.placedLots.stream().noneMatch(lot -> lot.kind() == kind))) {
+                reason = "core";
+                continue;
+            }
             return this.finish();
         }
         return reject(reason + ":" + this.placed);
+    }
+
+    /** Ohne diese Häuser ist es kein Dorf: Gasthaus, Schmiede und – außer unter Vampiren und in einem Weiler – das Söldnerhaus. */
+    private List<VillageBuilding> essentials() {
+        return this.night || this.layout == VillageLayout.WEILER ? List.of(VillageBuilding.TAVERN, VillageBuilding.SMITHY)
+                : List.of(VillageBuilding.TAVERN, VillageBuilding.SMITHY, VillageBuilding.MERCENARY_HALL);
     }
 
     /** Weniger Gebäude machen kein Dorf (ein Weiler darf klein sein, ein Marktflecken nicht). */
@@ -826,13 +841,15 @@ final class VillagePlanner {
         return terraces > 0;
     }
 
-    /** Klosterdorf: an einer Seite des Platzes das Kloster, zu den anderen gehen die Wege hinaus. */
+    /**
+     * Klosterdorf: an einer Seite des Platzes die Klosterkirche, zu den anderen gehen die Wege hinaus; Schreibstube, Kräuterhaus und Gärten
+     * stehen gleich daneben (siehe {@link #wanted()}).
+     */
     private boolean planCloister(int floor, RandomSource shape) {
         List<KingdomVillagePiece.Look> cloisters = this.variants(VillageBuilding.CLOISTER);
-        if (cloisters.isEmpty()) {
-            return false;
-        }
-        House cloister = this.house(VillageBuilding.CLOISTER, cloisters.getFirst());
+        // solange kein Entwurf für ein ganzes Kloster gezeichnet ist, steht dort die Kapelle des Dorfs
+        House cloister = cloisters.isEmpty() ? this.house(VillageBuilding.CHAPEL, KingdomVillagePiece.Look.of(this.tone.wall(this.random)))
+                : this.house(VillageBuilding.CLOISTER, cloisters.getFirst());
         for (Direction dir : shuffled(shape)) {
             this.cut = 4;
             this.fill = 5;
@@ -910,7 +927,9 @@ final class VillagePlanner {
         this.reserveOutskirts = false;
         // was vorhin keinen Platz fand (Kapelle, Handwerker), bekommt eine zweite Gelegenheit – jetzt auch weiter draußen
         for (VillageBuilding kind : missing) {
-            this.place(kind, Zone.INNER);
+            if (!this.place(kind, Zone.INNER) && this.essentials().contains(kind)) {
+                this.place(kind, Zone.OUTER);       // lieber vor den Toren als gar nicht
+            }
         }
         for (VillageBuilding kind : outskirts) {
             if (kind == VillageBuilding.FISHING_HUT) {
@@ -979,6 +998,10 @@ final class VillagePlanner {
         if (this.random.nextFloat() < chapel || this.night) {
             wanted.add(VillageBuilding.CHAPEL);
         }
+        if (this.layout == VillageLayout.KLOSTERDORF) {
+            // die Mönche schreiben Bücher ab und ziehen Heilkräuter
+            wanted.addAll(List.of(VillageBuilding.SCRIPTORIUM, VillageBuilding.HERB_HOUSE, VillageBuilding.GARDEN));
+        }
         // wovon das Dorf lebt, steht mitten darin
         switch (this.trade) {
             case VINTNERS -> wanted.add(VillageBuilding.WINERY);
@@ -994,6 +1017,7 @@ final class VillagePlanner {
             // Bogner gibt es unter Vampiren nicht
             crafts.remove(VillageBuilding.BOWYER);
         }
+        crafts.removeIf(wanted::contains);
         Collections.shuffle(crafts, new java.util.Random(this.seed ^ 0x51AFL));
         VillageBuilding first = switch (this.trade) {
             case MINERS -> VillageBuilding.MASONRY;

@@ -135,6 +135,8 @@ public final class SessionState {
     public static final Set<String> SAME_EVERYWHERE = Set.of(
             "abyss.AbyssFeatures#ENTRIES", "army.Formation#OFFSETS", "command.DimensionCommand#NAMES", "command.KawPlaces#SITES",
             "command.KawPlaces#BOSSES", "dungeon.DungeonPlan#CACHE", "economy.town.BuildingType#PLANS", "end.EndRealms#ENTRIES",
+            // die Häuser der Dörfer: aus demselben Entwurf in denselben Farben wird überall dasselbe Haus
+            "economy.town.VillagePlans#PLANS", "economy.town.VillagePlans#BY_KIND", "worldgen.village.VillageStamps#STAMPS",
             "fae.FaeFeatures#ENTRIES", "fishing.FishSpecies#ALL", "fishing.FishSpecies#BY_ID", "fishing.FishSpecies#BY_BIOME",
             "hero.HeroSkill#BY_TALENT", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
             "shadow.ShadowFeatures#ENTRIES", "voidrealm.VoidFeatures#ENTRIES", "war.Realm#LESSER", "world.ambience.AmbienceProfiles#PROFILES",

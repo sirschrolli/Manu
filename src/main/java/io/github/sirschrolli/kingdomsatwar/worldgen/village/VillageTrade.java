@@ -38,11 +38,12 @@ public enum VillageTrade {
             return FARMERS;
         }
         // Bauern, Fischer, Bergleute, Holzfäller, Winzer, Obstbauern, Händler, Mönche, Schäfer
+        // (Obstbauern gibt es erst, wenn eine Obstwiese gezeichnet ist; ihr Platz in der Liste bleibt für den Spielstand frei)
         int[] weights = switch (style) {
-            case TIMBER -> new int[] {26, 0, hills ? 20 : 6, wood ? 26 : 6, hills ? 22 : 14, 16, 0, 0, 10};
-            case NORDIC -> new int[] {18, 0, hills ? 30 : 14, 34, 0, 6, 0, 0, 16};
-            case CLAY -> new int[] {30, 0, hills ? 18 : 8, 0, 20, 22, 0, 0, 16};
-            case STILT -> new int[] {26, 52, 0, 22, 0, 0, 0, 0, 0};
+            case TIMBER -> new int[] {30, 0, hills ? 20 : 8, wood ? 28 : 8, hills ? 24 : 18, 0, 0, 0, 14};
+            case NORDIC -> new int[] {20, 0, hills ? 30 : 14, 36, 0, 0, 0, 0, 18};
+            case CLAY -> new int[] {34, 0, hills ? 20 : 10, 0, 28, 0, 0, 0, 22};
+            case STILT -> new int[] {34, 66, 0, 0, 0, 0, 0, 0, 0};
         };
         // am Hang wachsen Reben, kein Korn
         if (layout == VillageLayout.HANGDORF && style != VillageStyle.NORDIC) {

@@ -82,9 +82,9 @@ public enum VillageBuilding {
         return this.ordinal() > GRAVEYARD.ordinal();
     }
 
-    /** Arbeiten hier Leute, die anderswo wohnen (Markthalle)? */
+    /** Arbeiten hier Leute, die anderswo wohnen (Markthalle, Speicher, Stollen)? */
     public boolean market() {
-        return this == MARKET_HALL;
+        return this == MARKET_HALL || this == STOREHOUSE || this == MINE;
     }
 
     /** Flächen ohne Haus: Felder, Wiesen, Gärten – sie brauchen keinen Weg vor dem Tor. */

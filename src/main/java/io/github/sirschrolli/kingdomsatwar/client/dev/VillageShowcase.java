@@ -54,7 +54,7 @@ final class VillageShowcase {
         int index = 0;
         for (VillageStyle style : VillageStyle.values()) {
             for (VillageBuilding kind : VillageBuilding.values()) {
-                if (kind == VillageBuilding.MARKET_STALL) {
+                if (kind == VillageBuilding.MARKET_STALL || kind.drawn()) {
                     continue;
                 }
                 String name = style.id() + "_" + kind.id();

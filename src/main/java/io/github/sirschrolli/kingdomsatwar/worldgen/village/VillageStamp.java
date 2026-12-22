@@ -349,7 +349,8 @@ final class VillageStamp {
     private List<BlockPos> pick(Map<BlockPos, BlockState> plan, List<BlockPos> wishes) {
         Map<BlockPos, Integer> score = new HashMap<>();
         for (BlockPos p : this.reached) {
-            if (!stand(plan, p) || p.getZ() < 0 || step(at(plan, p.below())) || at(plan, p).getBlock() instanceof DoorBlock
+            // unter der Erde arbeitet im Dorf niemand: Über die Leiter im Schacht fände abends keiner zurück
+            if (!stand(plan, p) || p.getZ() < 0 || p.getY() < 0 || step(at(plan, p.below())) || at(plan, p).getBlock() instanceof DoorBlock
                     || at(plan, p).getBlock() instanceof FenceGateBlock || at(plan, p).getBlock() instanceof LadderBlock) {
                 continue;
             }
