@@ -1,6 +1,7 @@
 // Die Krönung: Wer Nyxar besiegt hat, eine Stadt regiert, legendär ist und einen Thronsaal hat, setzt sich mit der Königskrone auf den eigenen
 // Thron – dann läuten die Glocken, die Bürger versammeln sich, Feuerwerk steigt auf, und er ist gekrönt.
 import { system, world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
 import { emit, on } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { bodyOf } from "../core/mind.js";
@@ -86,7 +87,7 @@ function coronate(player, town, throne) {
   save();
   addReputation(player, GAIN.crown);
   emit("crowned", { player, town: town.id });
-  for (const other of world.getAllPlayers()) {
+  for (const other of everyone()) {
     title(other, join("§6", t(`message.kingdomsatwar.crown.${town.queen ? "title_queen" : "title"}`)), t("message.kingdomsatwar.crown.subtitle", player.name, town.name), { fadeIn: 20, stay: 100, fadeOut: 30 });
     tell(other, "§6", t(`message.kingdomsatwar.crown.${town.queen ? "announce_queen" : "announce"}`, player.name, town.name));
   }

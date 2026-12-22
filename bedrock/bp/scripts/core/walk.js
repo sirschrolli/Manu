@@ -16,6 +16,7 @@
 // zertrampelt kein Feld) und keine eigenen Ziele, die laufen (random_stroll, panic …) – siehe bp/entities/siedlung.patch.json. Gemessen auf
 // 1.26.71 (tests/walk.js): alle kommen an; 24 Leute zugleich kosten 0,2 ms je Tick, eine Wegsuche höchstens ein paar Ticks nebenher.
 import { system, world } from "@minecraft/server";
+import { everyone } from "./everyone.js";
 import { GROUND } from "../data/ground.js";
 import { guard, report } from "./time.js";
 
@@ -429,7 +430,7 @@ export function seen(dimension, at, distance = 40) {
   if (system.currentTick - looked > 10) {
     looked = system.currentTick;
     eyes.length = 0;
-    for (const player of world.getAllPlayers()) if (player.isValid) eyes.push({ dimension: player.dimension.id, at: player.location });
+    for (const player of everyone()) if (player.isValid) eyes.push({ dimension: player.dimension.id, at: player.location });
   }
   return eyes.some(eye => eye.dimension === dimension.id && (eye.at.x - at.x) ** 2 + (eye.at.y - at.y) ** 2 + (eye.at.z - at.z) ** 2 < distance * distance);
 }

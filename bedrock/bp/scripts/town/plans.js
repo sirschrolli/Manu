@@ -107,11 +107,15 @@ export function spot(b, local) {
   return { x: b.at[0] + x, y: b.at[1] + local[1], z: b.at[2] + z };
 }
 
+const boxes = new WeakMap();
 /** Die Grenzen eines Baus in der Welt: { x0, y0, z0, x1, y1, z1 } */
 export function bounds(b) {
-  const box = planOf(b)?.box ?? [0, 0, 0, 0, 0, 0];
-  const p = spot(b, [box[0], box[1], box[2]]), q = spot(b, [box[3], box[4], box[5]]);
-  return { x0: Math.min(p.x, q.x), y0: p.y, z0: Math.min(p.z, q.z), x1: Math.max(p.x, q.x), y1: q.y, z1: Math.max(p.z, q.z) };
+  const old = boxes.get(b);
+  if (old && old.x === b.at[0] && old.y === b.at[1] && old.z === b.at[2] && old.r === b.r && old.d === b.d && old.plan === b.plan) return old.box;
+  const box = planOf(b)?.box ?? [0, 0, 0, 0, 0, 0], p = spot(b, [box[0], box[1], box[2]]), q = spot(b, [box[3], box[4], box[5]]);
+  const world = { x0: Math.min(p.x, q.x), y0: p.y, z0: Math.min(p.z, q.z), x1: Math.max(p.x, q.x), y1: q.y, z1: Math.max(p.z, q.z) };
+  boxes.set(b, { x: b.at[0], y: b.at[1], z: b.at[2], r: b.r, d: b.d, plan: b.plan, box: world });
+  return world;
 }
 export const inside = (box, p, more = 0) => p.x >= box.x0 - more && p.x <= box.x1 + more && p.y >= box.y0 - more && p.y <= box.y1 + more && p.z >= box.z0 - more && p.z <= box.z1 + more;
 export const meet = (a, b, gap = 0) => a.x0 - gap <= b.x1 && a.x1 + gap >= b.x0 && a.y0 - gap <= b.y1 && a.y1 + gap >= b.y0 && a.z0 - gap <= b.z1 && a.z1 + gap >= b.z0;
@@ -125,8 +129,7 @@ const LOOSE = new Set(["open_bit", "kaw:open", "growth", "kaw:age", "age_bit", "
   "kaw:south", "kaw:west", "wall_connection_type_east", "wall_connection_type_north", "wall_connection_type_south", "wall_connection_type_west", "wall_post_bit", "kaw:post", "kaw:tall",
   "in_wall_bit", "kaw:in_wall", "composter_fill_level", "cauldron_liquid", "fill_level", "candles", "kaw:servings_eaten", "books_stored", "redstone_signal", "toggle_bit", "deprecated",
   "brewing_stand_slot_a_bit", "brewing_stand_slot_b_bit", "brewing_stand_slot_c_bit", "kaw:figure", "kaw:ground", "kaw:pattern", "attachment", "door_hinge_bit"]);
-const SAME = [["minecraft:water", "minecraft:flowing_water"], ["minecraft:grass_block", "minecraft:dirt"], ["minecraft:farmland", "minecraft:dirt"], ["minecraft:lit_furnace", "minecraft:furnace"],
-  ["minecraft:grass_path", "minecraft:dirt"]];
+const SAME = [["minecraft:water", "minecraft:flowing_water"], ["minecraft:lit_furnace", "minecraft:furnace"], ["minecraft:lit_smoker", "minecraft:smoker"], ["minecraft:lit_blast_furnace", "minecraft:blast_furnace"]];
 const twin = (a, b) => a === b || SAME.some(pair => pair.includes(a) && pair.includes(b));
 
 /** Steht hier schon, was der Plan will? */

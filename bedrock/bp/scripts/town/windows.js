@@ -1,6 +1,7 @@
 // Das Fenster der Siedlung (Antippen des Banners oder „Chronik“ → Siedlung): Übersicht mit Rat, Bauen, Anheuern, Baustellen, Gebäude, Bewohner,
 // Herrschaft, Rat der Mitregenten, Krone. Alles sind Listen zum Antippen – am Handy genauso bequem wie am PC.
 import { world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
 import { canAfford, hand, pay, price, total } from "../core/coins.js";
 import { emit } from "../core/bus.js";
 import { menuEntry } from "../core/hub.js";
@@ -459,7 +460,7 @@ function openCouncil(player, town, near) {
   if (!town.rulers.length) body.push(G("council.alone"));
   else if (!lord && rules(town, player.id)) body.push("", G("council.your_rights", town.ownerName));
   body.push("", G("council.rules"), "");
-  const at = P(town.banner), guests = lord && town.up ? world.getAllPlayers().filter(p => p.isValid && p.id !== player.id && !town.rulers.some(r => r.id === p.id) && p.dimension.id === world.getDimension(town.dim).id
+  const at = P(town.banner), guests = lord && town.up ? everyone().filter(p => p.isValid && p.id !== player.id && !town.rulers.some(r => r.id === p.id) && p.dimension.id === world.getDimension(town.dim).id
     && Math.hypot(p.location.x - at.x, p.location.z - at.z) < 16) : [];
   return list(player, {
     title: G("tab.council"),
@@ -478,7 +479,7 @@ function openCouncil(player, town, near) {
         if (!(await confirm(player, { title: G("tab.council"), body: G("council.depose", r.name), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openCouncil(player, town, near);
         town.rulers = town.rulers.filter(x => x.id !== r.id);
         save();
-        const other = world.getAllPlayers().find(p => p.id === r.id);
+        const other = everyone().find(p => p.id === r.id);
         if (other) tell(other, "§7", t("message.kingdomsatwar.town.co_ruler.deposed", town.name));
         notice(player, true, G("council.deposed", r.name));
         return openCouncil(player, town, near);
@@ -487,7 +488,7 @@ function openCouncil(player, town, near) {
         if (!(await confirm(player, { title: G("council.resign"), body: G("council.resign_confirm"), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return undefined;
         town.rulers = town.rulers.filter(x => x.id !== player.id);
         save();
-        const other = world.getAllPlayers().find(p => p.id === town.owner);
+        const other = everyone().find(p => p.id === town.owner);
         if (other) tell(other, "§7", t("message.kingdomsatwar.town.co_ruler.resigned", player.name, town.name));
         return notice(player, true, G("council.resigned"));
       } },

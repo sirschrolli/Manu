@@ -2,6 +2,7 @@
 // Zählt auch die Ticks je Sekunde. Auf einem Handy läuft all das auf einem Kern, der drei- bis fünfmal langsamer ist als der des Servers in der Cloud.
 import { EntityTypes, system, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
+import { workingTown } from "./lib/siedlung.js";
 
 const spawn = (dimension, id, at, count, spread = 10) => {
   const out = [];
@@ -44,6 +45,11 @@ probe("Leistung", async ({ ok, player, dimension, at, wait }) => {
   ok(await scene("Dorf (24 Menschen, 12 Tiere)", 20, wait) > 19, "Dorf: unter 19 Ticks je Sekunde");
   clear();
 
+  const leave = await workingTown(me, dimension, at, wait);
+  ok(await scene("Siedlung (16 Bürger bei der Arbeit, Baustelle)", 20, wait) > 19, "Siedlung: unter 19 Ticks je Sekunde");
+  await leave();
+  clear();
+
   me.addEffect("resistance", 20000, { amplifier: 4 });
   spawn(dimension, "minecraft:zombie", at, 10, 14);
   spawn(dimension, "minecraft:skeleton", at, 6, 14);
@@ -55,4 +61,4 @@ probe("Leistung", async ({ ok, player, dimension, at, wait }) => {
   spawn(dimension, "kingdomsatwar:fire_dragon_boss", { ...at, x: at.x + 8 }, 1);
   ok(await scene("Boss (Pyrrhon)", 20, wait) > 19, "Boss: unter 19 Ticks je Sekunde");
   clear();
-}, { seconds: 240 });
+}, { seconds: 300 });

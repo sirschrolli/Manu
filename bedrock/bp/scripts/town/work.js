@@ -206,6 +206,29 @@ export function wrapUp(work) {
   completeSite(work.town, work.site);
 }
 
+/** Stellt eine Baustelle sofort fertig (Spielleiter, Proben) – verteilt auf mehrere Ticks und ohne Baustoffe. Generator für `job`. */
+export function* finishNow(town, site) {
+  const work = workOf(town, site);
+  if (work.down) {
+    for (let i = 0; i < work.total; i++) {
+      const block = work.dimension.getBlock(work.at(i));
+      if (block && work.needs(i)) block.setType(block.y < site.at[1] ? "minecraft:dirt" : "minecraft:air"), changed(work.dimension, block.location);
+      work.finish(i);
+      if (i % 40 === 39) yield;
+    }
+  } else {
+    if (!work.clear) yield* work.survey();
+    for (const at of work.clear ?? []) work.dimension.getBlock(at)?.setType("minecraft:air");
+    site.cleared = true;
+    for (let i = 0; i < work.total; i++) {
+      if (work.needs(i)) work.apply(i, false);
+      else work.finish(i);
+      if (i % 40 === 39) yield;
+    }
+  }
+  if (town.sites.includes(site)) wrapUp(work);
+}
+
 /** Alles, was die Baumeister dieser Siedlung bei sich tragen: [Holz, Stein, Metall] */
 export const carried = town => town.people.reduce((all, p) => (p.mat ? all.map((n, m) => n + p.mat[m]) : all), [0, 0, 0]);
 

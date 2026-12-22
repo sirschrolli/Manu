@@ -32,5 +32,22 @@
         }
       }
     }
+  },
+  "dungeon_trader archaeologist wanderer guild_herald umbrer": {
+    "minecraft:entity": {
+      "description": {
+        "properties": {
+          "kingdomsatwar:rest": {
+            "type": "int",
+            "range": [
+              0,
+              2
+            ],
+            "default": 0,
+            "client_sync": true
+          }
+        }
+      }
+    }
   }
 }

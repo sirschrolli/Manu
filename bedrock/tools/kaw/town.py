@@ -5,6 +5,7 @@
   scripts/data/town_trades.js  die Angebote aller Händler
   scripts/data/town_goods.js   was ein Gegenstand als Baustoff, als Essen und auf dem Markt wert ist, und sein Bild
   structures/kaw/town/*.mcstructure   Blöcke, deren Farbe oder Inhalt kein Script setzen kann (Betten, Banner, Töpfe), je Drehung
+und hängt den Menschen das Liegen und Sitzen an (rp/entity).
 
 Baupläne stehen in Bauplankoordinaten wie in Java: x nach rechts, y nach oben (0 = Fußboden, eine Lage über dem Gelände), z nach hinten; die Tür
 zeigt nach −z. Gedreht wird im Script; die Zustände der Blöcke gibt es in allen vier Drehungen fertig."""
@@ -314,7 +315,29 @@ def worth(goods: Goods, java: dict) -> dict:
     return out
 
 
+#: Menschen (und Umbrer), die sich hinlegen und setzen können: Bewegungen aus rp/animations/siedlung.animation.json, geschaltet mit der Eigenschaft „rest“
+RESTING = ("citizen", "villager", "traveler", "caravan_leader", "dungeon_trader", "archaeologist", "wanderer", "guild_herald", "umbrer")
+
+
+def resting(ctx) -> None:
+    """Hängt Liegen und Sitzen an die Steuerung der Menschen (ihre Dateien schreibt der Schritt „entities“)."""
+    for name in RESTING:
+        file = ctx.rp / f"entity/{name}.entity.json"
+        if not file.is_file():
+            continue
+        data = json.loads(file.read_text(encoding="utf-8"))
+        look = data["minecraft:client_entity"]["description"]
+        if "people_lie" in look.get("animations", {}):
+            continue
+        for number, how in enumerate(("lie", "sit"), 1):
+            look.setdefault("animations", {})[f"people_{how}"] = f"animation.kaw.people.{how}"
+            look["scripts"].setdefault("animate", []).append({f"people_{how}": f"query.property('kingdomsatwar:rest') == {number}"})
+        file.unlink()                                                     # (vielleicht nur ein Verweis auf das Grundpaket)
+        file.write_text(js(data), encoding="utf-8")
+
+
 def run(ctx) -> None:
+    resting(ctx)
     ctx.write("bp", "scripts/data/ground.js", "// Erzeugt von tools/kaw/town.py: was eigene Blöcke für einen Fußgänger sind (Nummern siehe core/walk.js); alle anderen sind volle Blöcke.\n"
               f"export const GROUND = {js(ground(ctx))};\n")
     if not ARCHIVE.is_file():

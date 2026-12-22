@@ -1,6 +1,7 @@
 // Der Bauplan in der Hand: Ein Rahmen steht immer vor dem Spieler, nie um ihn herum. Antippen hält ihn fest und öffnet das Fenster „Hier bauen“;
 // Ducken + Antippen dreht ihn (beim Burgplan: nächster Baustein). Alles geht am Handy mit einem Finger.
 import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
 import { price } from "../core/coins.js";
 import { form, list } from "../core/menu.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
@@ -118,7 +119,7 @@ const views = new Map();
 export const viewOf = player => views.get(player.id);
 
 every(5, () => {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     if (!player.isValid) continue;
     const slot = held(player), view = views.get(player.id);
     if (!slot) {

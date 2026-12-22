@@ -9,6 +9,7 @@
 //            life:      { settlers, settlerDay, toolsDay, griefDay, larder, gone }
 //            rule:      { tax, mood, treasury, day, decree, decreeDay, levyDay, rebels, risen } }
 import { world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
 import { book } from "../core/store.js";
 import { bounds, inside, planOf, spot } from "./plans.js";
 import { BUILDINGS, CAMP, DAY, JOBS, TIERS, VILLAGE } from "./types.js";
@@ -102,7 +103,7 @@ export function managedAt(playerId, dim, p) {
   return mine.find(one => contains(one, dim, p)) ?? mine.sort((a, b) => flat2(a.banner, p.x, p.z) - flat2(b.banner, p.x, p.z))[0] ?? ruled(playerId)[0];
 }
 export const byBanner = (dim, p) => towns().find(one => one.up && full(one.dim) === full(dim) && same(one.banner, A(p)));
-export const rulersOnline = town => world.getAllPlayers().filter(p => p.isValid && rules(town, p.id));
+export const rulersOnline = town => everyone().filter(p => p.isValid && rules(town, p.id));
 
 /** Ist das Banner geladen? Nur dann läuft die Siedlung. */
 export function awake(town) {
