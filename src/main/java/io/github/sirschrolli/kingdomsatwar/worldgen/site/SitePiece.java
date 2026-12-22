@@ -94,6 +94,15 @@ public class SitePiece extends StructurePiece {
         return this.seed;
     }
 
+    /** Dasselbe Bauteil um seinen Ursprung gedreht und mit einem anderen Samen (für den Export der Bedrock-Fassung). */
+    public SitePiece variant(Rotation turn, long otherSeed) {
+        BoundingBox b = this.getBoundingBox();
+        BlockPos o = this.origin;
+        BoundingBox turned = BoundingBox.fromCorners(o.offset(new BlockPos(b.minX(), b.minY(), b.minZ()).subtract(o).rotate(turn)),
+                o.offset(new BlockPos(b.maxX(), b.maxY(), b.maxZ()).subtract(o).rotate(turn)));
+        return new SitePiece(this.kind, this.part, o, this.rotation.getRotated(turn), otherSeed, this.data, turned);
+    }
+
     /** Ein Wert aus {@code data} (0, wenn es ihn nicht gibt). */
     public int data(int index) {
         return index < this.data.length ? this.data[index] : 0;
