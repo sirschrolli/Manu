@@ -241,6 +241,7 @@ final class Showcase {
                 case "siteworld" -> SitesShowcase.siteWorld(steps);
                 case "townplans" -> TownShowcase.plans(steps, "");
                 case "town" -> TownShowcase.town(steps);
+                case "town_life" -> TownLifeShowcase.scene(steps);        // seit 1.0 Beta 18: das Leben in der Siedlung
                 case "builder" -> TownShowcase.builder(steps, io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.TOWNHOUSE);
                 case "builder_hall" -> TownShowcase.builder(steps, io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.THRONE_HALL);
                 case "builder_lack" -> TownShowcase.builderLack(steps);

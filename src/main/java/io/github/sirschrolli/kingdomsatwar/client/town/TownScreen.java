@@ -711,14 +711,38 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             this.tierTooltip(g, tier, mouseX, mouseY);
         }
         y += 5;
-        // Betten, Zuzug, Herr
+        // Betten, Zuzug, Stimmung (wer hier nicht regiert, sieht statt der Stimmung den Herrn)
+        long homeless = v.residents().stream().filter(r -> !r.bed()).count();
+        boolean crowded = homeless > 0 && tier != TownTier.CAMP;
         this.itemScaled(g, new ItemStack(Items.BED.red()), x, y - 3, 0.75f);
-        this.fitted(g, Component.translatable("gui.kingdomsatwar.town.beds", residents, v.capacity()), x + 15, y, 125, TEXT);
+        this.fitted(g, Component.translatable("gui.kingdomsatwar.town.beds", residents, v.capacity()), x + 15, y, 125, crowded ? 0xFF8A6A10 : TEXT);
+        if (this.inside(mouseX, mouseY, x, y - 3, 140, 12)) {
+            // seit 1.0 Beta 18: wie sich das zusammensetzt – und wer ohne Bett auskommen muss
+            List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable("gui.kingdomsatwar.town.beds.hint",
+                    Math.max(0, v.capacity() - Town.CAMP_BEDS), Town.CAMP_BEDS), 220));
+            if (homeless > 0) {
+                tip.addAll(this.font.split(Component.translatable(crowded ? "gui.kingdomsatwar.town.beds.homeless" : "gui.kingdomsatwar.town.beds.camp",
+                        homeless).withStyle(crowded ? ChatFormatting.GOLD : ChatFormatting.GRAY), 220));
+            }
+            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+        }
         y += 13;
         this.drawSettlers(g, x, y, mouseX, mouseY);
         y += 13;
-        this.itemScaled(g, new ItemStack(ModBlocks.THRONE.get()), x, y - 3, 0.75f);
-        this.fitted(g, Component.translatable("gui.kingdomsatwar.town.owner", v.owner()), x + 15, y, 125, TEXT);
+        if (v.reign().isPresent()) {
+            TownView.ReignView reign = v.reign().get();
+            this.moodFace(g, x + 1, y - 1, reign.mood());
+            boolean rising = reign.rebels() > 0;
+            this.fitted(g, rising ? Component.translatable("gui.kingdomsatwar.town.reign.rising", reign.rebels(), reign.risen())
+                    : Component.translatable("gui.kingdomsatwar.town.mood", Component.translatable("gui.kingdomsatwar.town.reign.mood." + moodWord(reign.mood()))),
+                    x + 15, y, 125, rising || reign.mood() < io.github.sirschrolli.kingdomsatwar.war.Reign.UNREST ? BAD : reign.mood() < 40 ? 0xFF8A6A10 : TEXT);
+            if (this.inside(mouseX, mouseY, x, y - 3, 140, 12)) {
+                g.setTooltipForNextFrame(this.font, this.moodTip(reign), mouseX, mouseY);
+            }
+        } else {
+            this.itemScaled(g, new ItemStack(ModBlocks.THRONE.get()), x, y - 3, 0.75f);
+            this.fitted(g, Component.translatable("gui.kingdomsatwar.town.owner", v.owner()), x + 15, y, 125, TEXT);
+        }
         y += 13;
         // Essen im Lager: für wie viele Tage es die Bürger satt macht
         this.itemScaled(g, new ItemStack(Items.BREAD), x, y - 3, 0.75f);
@@ -732,6 +756,11 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable("gui.kingdomsatwar.town.food.hint",
                     v.food() / (cooks ? io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.COOKED_MEAL
                             : io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.MEAL)), 220));
+            // was gestern hereinkam und was gegessen wurde: Reicht ein Feld, oder braucht es noch eines?
+            if (v.care().brought() > 0 || v.care().eaten() > 0) {
+                tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.food.yesterday", v.care().brought(), v.care().eaten())
+                        .withStyle(v.care().brought() >= v.care().eaten() ? ChatFormatting.GREEN : ChatFormatting.YELLOW), 220));
+            }
             // seit 1.0 Beta 18: der Wirt kocht für alle, und die Garnison isst mit
             tip.addAll(this.font.split(Component.translatable(cooks ? "gui.kingdomsatwar.town.food.cook" : "gui.kingdomsatwar.town.food.no_cook")
                     .withStyle(cooks ? ChatFormatting.GREEN : ChatFormatting.GRAY), 220));
@@ -843,6 +872,19 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                     if (mouseX >= rx && mouseX < rx + 26 + barW && mouseY >= ry && mouseY < ry + 30) {
                         this.overlay = () -> this.drawSiteMap(g, site, mouseX, mouseY);
                     }
+                }
+            }
+            // seit 1.0 Beta 18: warum hier gerade niemand arbeitet (fehlen Baustoffe, sagt das schon die Zeile „Fehlt:“)
+            TownView.Pause pause = p.pauseValue();
+            if (pause != TownView.Pause.NONE && pause != TownView.Pause.MATERIAL) {
+                boolean calm = pause == TownView.Pause.NEXT || pause == TownView.Pause.OFF;
+                this.small(g, Component.translatable(pause.key() + (pause == TownView.Pause.NEXT && i > 1 ? ".later" : "")), rx + 24, ry + 23, barW + 2,
+                        calm ? MUTED : BAD);
+                if (p.site().isEmpty() && !p.stalled() && this.inside(mouseX, mouseY, rx, ry + (kind == Town.Kind.BUILD ? 0 : 14), 26 + barW, 30)) {
+                    List<FormattedCharSequence> tip = new ArrayList<>(this.font.split(Component.translatable(pause.key() + ".full")
+                            .withStyle(calm ? ChatFormatting.WHITE : ChatFormatting.RED), 200));
+                    tip.addAll(this.font.split(Component.translatable(pause.key() + ".help").withStyle(ChatFormatting.GRAY), 200));
+                    g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
                 }
             }
             if (v.isOwner()) {
@@ -981,6 +1023,11 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 cy += 1;
                 shown++;
             }
+            if (shown > 0 && shown < lines.size()) {
+                // so viele Hinweise passen nicht mehr hinein
+                String more = "+" + (lines.size() - shown);
+                g.text(this.font, more, x + 140 - this.font.width(more), y + 4, 0xFF8A6A10, false);
+            }
         }
         boolean hover;
         if (shown == 0) {
@@ -1104,6 +1151,11 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         this.price(g, x0 + 9 + this.font.width(purseText), y0 + 2, purse, TEXT);
         Component beds = Component.translatable("gui.kingdomsatwar.town.free_beds", Math.max(0, v.capacity() - v.residents().size()));
         g.text(this.font, beds, x0 + CONTENT_W - 5 - this.font.width(beds), y0 + 3, MUTED, false);
+        // seit 1.0 Beta 18: Wer noch jemanden anheuert, muss ihn auch satt bekommen
+        if (!v.residents().isEmpty() && v.foodDays() < 2) {
+            Component food = Component.translatable(v.foodDays() == 1 ? "gui.kingdomsatwar.town.food.day" : "gui.kingdomsatwar.town.food.days", v.foodDays());
+            g.text(this.font, food, x0 + CONTENT_W - 5 - this.font.width(beds) - 10 - this.font.width(food), y0 + 3, v.foodDays() < 1 ? BAD : 0xFF8A6A10, false);
+        }
         int cw = 148;
         // seit 3.2.14 neun Berufe: fünf Reihen passen nur, wenn die Karten etwas flacher werden
         boolean compact = (Profession.values().length + 1) / 2 > 4;
@@ -1203,7 +1255,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 g.fill(x, ry, x + CONTENT_W - 14, ry + ROW_H - 1, UiMotion.mix(index % 2 == 0 ? 0x14FFF6DC : 0x00FFF6DC, CARD_HOVER, glow));
             }
             this.face(g, x + 2, ry + 2, 12, p, r.variant());
-            g.text(this.font, this.ellipsize(r.name(), 78), x + 18, ry + 4, TEXT, false);
+            g.text(this.font, this.ellipsize(r.name(), r.health() < 60 ? 68 : 78), x + 18, ry + 4, TEXT, false);
             this.itemScaled(g, new ItemStack(p.tool()), x + 100, ry + 2, 0.625f);
             g.text(this.font, this.ellipsize(Component.translatable(p.translationKey()).getString(), 56), x + 113, ry + 4, TEXT, false);
             int stateColor = switch (r.state()) {
@@ -1216,16 +1268,12 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             };
             g.text(this.font, this.ellipsize(Component.translatable("gui.kingdomsatwar.town.state." + r.state()).getString(), 52), x + 172,
                     ry + 4, stateColor, false);
-            // seit 1.0 Beta 18: warum er gerade nicht arbeitet – und was hilft
-            io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle idle = r.idle();
-            if (idle != io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.NONE && this.inside(mouseX, mouseY, x + 170, ry, 56, ROW_H - 1)) {
-                List<FormattedCharSequence> tip = new ArrayList<>();
-                tip.add(Component.literal(r.name()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
-                tip.addAll(this.font.split(Component.translatable(idle.key()).withStyle(ChatFormatting.WHITE), 200));
-                tip.addAll(this.font.split(Component.translatable(idle.key() + ".help",
-                        p.workplace() == null ? Component.literal("–") : Component.translatable(p.workplace().translationKey()))
-                        .withStyle(ChatFormatting.GRAY), 200));
-                g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+            // wer verletzt ist: ein kleines Herz hinter dem Namen
+            if (r.health() < 60) {
+                g.text(this.font, "❤", x + 21 + this.font.width(this.ellipsize(r.name(), 68)), ry + 4, BAD, false);
+            }
+            if (this.inside(mouseX, mouseY, x, ry, 226, ROW_H - 1)) {
+                g.setTooltipForNextFrame(this.font, this.residentTip(r, p), mouseX, mouseY);
             }
             // Bett und Werkstatt
             int ix = x + 228;
@@ -1263,6 +1311,34 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             int ky = y + (sh - knob) * this.residentScroll / max;
             g.fill(sx, ky, sx + 3, ky + knob, 0xFF8A6A3E);
         }
+    }
+
+    /** Seit 1.0 Beta 18: ein Bürger genauer – warum er gerade nicht arbeitet und was hilft, wie es ihm geht und wo man ihn findet. */
+    private List<FormattedCharSequence> residentTip(TownView.ResidentView r, Profession p) {
+        List<FormattedCharSequence> tip = new ArrayList<>();
+        tip.add(Component.literal(r.name()).withStyle(ChatFormatting.GOLD).append(Component.literal(" – ").withStyle(ChatFormatting.GRAY))
+                .append(Component.translatable(p.translationKey()).withStyle(ChatFormatting.GRAY)).getVisualOrderText());
+        io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle idle = r.idle();
+        if (idle != io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.NONE) {
+            tip.addAll(this.font.split(Component.translatable(idle.key()).withStyle(ChatFormatting.WHITE), 200));
+            tip.addAll(this.font.split(Component.translatable(idle.key() + ".help",
+                    p.workplace() == null ? Component.literal("–") : Component.translatable(p.workplace().translationKey()))
+                    .withStyle(ChatFormatting.GRAY), 200));
+        }
+        if (r.health() < 100) {
+            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.residents.health", r.health())
+                    .withStyle(r.health() < 60 ? ChatFormatting.RED : ChatFormatting.YELLOW), 200));
+        }
+        if (r.at().isPresent()) {
+            int distance = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.distance(this.banner, r.at().get());
+            tip.add((distance < 3 ? Component.translatable("gui.kingdomsatwar.town.residents.at_banner")
+                    : Component.translatable("gui.kingdomsatwar.town.residents.where", distance, Component.translatable("gui.kingdomsatwar.town.direction."
+                            + io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.directionId(this.banner, r.at().get()))))
+                    .withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
+        } else {
+            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.residents.away").withStyle(ChatFormatting.GRAY), 200));
+        }
+        return tip;
     }
 
     // ---------------------------------------------------------------- Rat (Mitregenten, seit 1.11.6)
@@ -1530,29 +1606,67 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         }
         this.fitted(g, status, ix, my + 12, iw, color);
         if (this.inside(mouseX, mouseY, ix, my - 1, iw, 22)) {
-            var decrees = io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree.values();
-            var decree = decrees[Mth.clamp(r.decree(), 0, decrees.length - 1)];
-            List<FormattedCharSequence> tip = new ArrayList<>();
-            tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.value", r.mood()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
-            tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.tax", Component.translatable("reign.kingdomsatwar.tax." + current.id()),
-                    trendText(current.mood())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
-            if (decree.mood() != 0) {
-                tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.decree", Component.translatable("reign.kingdomsatwar.decree." + decree.id()),
-                        trendText(decree.mood())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
-            }
-            if (starving) {
-                tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.hunger", trendText(io.github.sirschrolli.kingdomsatwar.war.Reign.HUNGER_MOOD))
-                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
-            }
-            // seit 1.0 Beta 18: wie es sich in der Siedlung lebt (Brunnen, Garten, Wirt – Obdachlose, Schäden, Trauer)
-            TownView.CareView care = this.view.care();
-            for (int i = 0; i < care.comforts().size() && i < care.comfortValues().size(); i++) {
-                tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.reason",
-                        Component.translatable("reign.kingdomsatwar.reason." + care.comforts().get(i)), trendText(care.comfortValues().get(i)))
-                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
-            }
-            tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.rule").withStyle(ChatFormatting.DARK_GRAY), 200));
-            g.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+            g.setTooltipForNextFrame(this.font, this.moodTip(r), mouseX, mouseY);
+        }
+    }
+
+    /**
+     * Woran die Stimmung liegt: Steuern, Erlass und Hunger – und seit 1.0 Beta 18, wie es sich in der Siedlung lebt (Brunnen, Garten,
+     * Wirt; Obdachlose, Schäden, Trauer). Jeder Grund mit dem, was er am Tag ausmacht.
+     */
+    private List<FormattedCharSequence> moodTip(TownView.ReignView r) {
+        var taxes = io.github.sirschrolli.kingdomsatwar.war.ReignState.Tax.values();
+        var current = taxes[Mth.clamp(r.tax(), 0, taxes.length - 1)];
+        var decrees = io.github.sirschrolli.kingdomsatwar.war.ReignState.Decree.values();
+        var decree = decrees[Mth.clamp(r.decree(), 0, decrees.length - 1)];
+        boolean starving = this.starving(r);
+        List<FormattedCharSequence> tip = new ArrayList<>();
+        tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.value", r.mood()).append(" · ")
+                .append(trendText(r.trend() + (starving ? io.github.sirschrolli.kingdomsatwar.war.Reign.HUNGER_MOOD : 0)))
+                .withStyle(ChatFormatting.GOLD).getVisualOrderText());
+        tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.tax", Component.translatable("reign.kingdomsatwar.tax." + current.id()),
+                trendText(current.mood())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+        if (decree.mood() != 0) {
+            tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.decree", Component.translatable("reign.kingdomsatwar.decree." + decree.id()),
+                    trendText(decree.mood())).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+        }
+        if (starving) {
+            tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.hunger", trendText(io.github.sirschrolli.kingdomsatwar.war.Reign.HUNGER_MOOD))
+                    .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+        }
+        TownView.CareView care = this.view.care();
+        for (int i = 0; i < care.comforts().size() && i < care.comfortValues().size(); i++) {
+            tip.add(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.reason",
+                    Component.translatable("reign.kingdomsatwar.reason." + care.comforts().get(i)), trendText(care.comfortValues().get(i)))
+                    .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+        }
+        // was die Stimmung mit der Arbeit macht
+        int pace = r.mood() >= io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.MERRY ? 10
+                : r.mood() < io.github.sirschrolli.kingdomsatwar.war.Reign.UNREST ? -20
+                : r.mood() < io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.GLUM ? -10 : 0;
+        if (pace != 0) {
+            tip.add(Component.translatable(pace > 0 ? "gui.kingdomsatwar.town.mood.faster" : "gui.kingdomsatwar.town.mood.slower", Math.abs(pace))
+                    .withStyle(pace > 0 ? ChatFormatting.GREEN : ChatFormatting.RED).getVisualOrderText());
+        }
+        tip.addAll(this.font.split(Component.translatable("gui.kingdomsatwar.town.reign.mood.hint.rule").withStyle(ChatFormatting.DARK_GRAY), 200));
+        return tip;
+    }
+
+    /** Ein kleines Gesicht in der Farbe der Stimmung: lacht, schaut gleichmütig oder zieht den Mund nach unten. */
+    private void moodFace(GuiGraphicsExtractor g, int x, int y, int mood) {
+        int dark = 0xFF3B2611;
+        int color = moodColor(mood);
+        for (int row = 0; row < 9; row++) {
+            int inset = row == 0 || row == 8 ? 2 : row == 1 || row == 7 ? 1 : 0;
+            g.fill(x + inset, y + row, x + 9 - inset, y + row + 1, row == 0 ? 0xFF000000 | brighten(color) : color);
+        }
+        g.fill(x + 2, y + 2, x + 3, y + 4, dark);
+        g.fill(x + 6, y + 2, x + 7, y + 4, dark);
+        g.fill(x + 3, y + 6, x + 6, y + 7, dark);
+        if (mood >= 60 || mood < 40) {
+            int ends = mood >= 60 ? 5 : 7;
+            g.fill(x + 2, y + ends, x + 3, y + ends + 1, dark);
+            g.fill(x + 6, y + ends, x + 7, y + ends + 1, dark);
         }
     }
 
@@ -2713,7 +2827,6 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         g.pose().popMatrix();
     }
 
-    /** Text mit Zeilenumbruch; gibt die Zeile unter dem Text zurück. */
     /** Eine Zeile, die höchstens {@code width} breit wird: sonst etwas kleiner, notfalls gekürzt („…“). */
     private void fitted(GuiGraphicsExtractor g, Component text, int x, int y, int width, int color) {
         int w = this.font.width(text);
@@ -2734,6 +2847,18 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         g.pose().popMatrix();
     }
 
+    /** Eine kleine Zeile (drei Viertel der Größe; passt sie nicht in {@code width}, noch etwas kleiner, notfalls gekürzt). */
+    private void small(GuiGraphicsExtractor g, Component text, int x, int y, int width, int color) {
+        int w = Math.max(1, this.font.width(text));
+        float scale = Mth.clamp(width / (float) w, 0.62f, 0.75f);
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(scale, scale);
+        g.text(this.font, this.ellipsize(text.getString(), Math.round(width / scale)), 0, 0, color, false);
+        g.pose().popMatrix();
+    }
+
+    /** Text mit Zeilenumbruch; gibt die Zeile unter dem Text zurück. */
     private int wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int width, int color) {
         for (FormattedCharSequence line : this.font.split(text, width)) {
             g.text(this.font, line, x, y, color, false);

@@ -411,11 +411,17 @@ final class Jobs {
             }
             this.lookAt(store);
             SimpleContainer carried = this.citizen.carried();
+            int food = 0;
             for (int i = 0; i < carried.getContainerSize(); i++) {
                 ItemStack stack = carried.getItem(i);
                 if (!stack.isEmpty()) {
-                    carried.setItem(i, TownStorage.store(this.level(), town, stack, store));
+                    ItemStack rest = TownStorage.store(this.level(), town, stack, store);
+                    food += TownFood.nutrition(stack) * (stack.getCount() - rest.getCount());
+                    carried.setItem(i, rest);
                 }
+            }
+            if (food > 0) {
+                town.life().brought(day, food);
             }
             openLid(this.level(), store);
             this.citizen.swingArm();
@@ -2655,24 +2661,32 @@ final class Jobs {
             {Items.RAW_IRON, Items.IRON_INGOT}, {Items.RAW_COPPER, Items.COPPER_INGOT}, {Items.RAW_GOLD, Items.GOLD_INGOT}
         };
 
-        /** Wartet die Baustelle auf Metall? Dann nimmt der Schmied kein Eisen und kein Kupfer aus dem Lager. */
-        static boolean spare(ServerLevel level, Town town, net.minecraft.world.item.Item item) {
-            return Material.METAL.units(new ItemStack(item)) <= 0 || TownLife.needs(level, town)[Material.METAL.ordinal()] <= 0;
+        /** So viele Stück davon darf sich der Schmied nehmen: Das Metall, das die Baustelle noch braucht, bleibt im Lager. */
+        private static int available(ServerLevel level, Town town, net.minecraft.world.item.Item item) {
+            int units = Material.METAL.units(new ItemStack(item));
+            int stock = TownStorage.count(level, town, item);
+            return units <= 0 || stock <= 0 ? stock : Math.min(stock, TownLife.spare(level, town, Material.METAL) / units);
+        }
+
+        /** Eisen für das Werkzeug des Tages, wenn es noch keines gibt und genug da ist (sonst 0). */
+        private int toolIron(Town town) {
+            ServerLevel level = this.level();
+            int iron = TownLife.tooled(level, town) ? 0 : TownLife.toolIron(town);
+            return iron > 0 && TownLife.spare(level, town, Material.METAL) >= iron
+                    && TownStorage.count(level, town, Items.RAW_IRON) + TownStorage.count(level, town, Items.IRON_INGOT) >= iron ? iron : 0;
         }
 
         /** Liegt im Lager etwas für ihn: Eisen für das Werkzeug des Tages oder Erz und Kohle? */
         private boolean wanted(Town town) {
             ServerLevel level = this.level();
-            int iron = TownLife.toolIron(town);
-            if (iron > 0 && !TownLife.tooled(level, town) && spare(level, town, Items.RAW_IRON) && TownStorage.count(level, town, Items.RAW_IRON)
-                    + TownStorage.count(level, town, Items.IRON_INGOT) >= iron) {
+            if (this.toolIron(town) > 0) {
                 return true;
             }
             if (TownStorage.count(level, town, Items.COAL) + TownStorage.count(level, town, Items.CHARCOAL) <= 0) {
                 return false;
             }
             for (net.minecraft.world.item.Item[] melt : MELTS) {
-                if (spare(level, town, melt[0]) && TownStorage.count(level, town, melt[0]) > 0) {
+                if (available(level, town, melt[0]) > 0) {
                     return true;
                 }
             }
@@ -2682,19 +2696,21 @@ final class Jobs {
         /** Holt aus dem Lager: erst das Eisen für das Werkzeug des Tages, dann Erz und die Kohle dafür. */
         private void load(Town town) {
             ServerLevel level = this.level();
-            int iron = TownLife.tooled(level, town) || !spare(level, town, Items.RAW_IRON) ? 0 : TownLife.toolIron(town);
-            if (iron > 0 && TownStorage.count(level, town, Items.RAW_IRON) + TownStorage.count(level, town, Items.IRON_INGOT) >= iron) {
+            TownLife.forgetNeeds(town); // was die Baustelle braucht, zählt so, wie es jetzt ist
+            int iron = this.toolIron(town);
+            if (iron > 0) {
                 ItemStack raw = TownStorage.takeItem(level, town, Items.RAW_IRON, iron);
                 int left = iron - raw.getCount();
                 this.carry(raw);
                 if (left > 0) {
                     this.carry(TownStorage.takeItem(level, town, Items.IRON_INGOT, left));
                 }
+                TownLife.forgetNeeds(town);
             }
             int room = LOAD;
             int heat = this.glow; // für so viele Stücke reicht die Glut mit der Kohle, die er schon hat
             for (net.minecraft.world.item.Item[] melt : MELTS) {
-                int n = room <= 0 || !spare(level, town, melt[0]) ? 0 : Math.min(room, TownStorage.count(level, town, melt[0]));
+                int n = room <= 0 ? 0 : Math.min(room, available(level, town, melt[0]));
                 if (n <= 0) {
                     continue;
                 }
@@ -2710,6 +2726,7 @@ final class Jobs {
                 }
                 if (n > 0) {
                     this.carry(TownStorage.takeItem(level, town, melt[0], n));
+                    TownLife.forgetNeeds(town);
                     room -= n;
                     heat -= n;
                 }

@@ -46,20 +46,54 @@ public final class TownManager {
     // =====================================================================================
 
     public enum FoundResult {
-        FOUNDED, MOVED, HAS_BANNER, TOO_CLOSE;
+        FOUNDED,
+        MOVED,
+        /** Versetzt, weit weg vom alten Platz: Die Bürger kommen nach (seit 1.0 Beta 18). */
+        MOVED_AWAY,
+        HAS_BANNER,
+        TOO_CLOSE,
+        /** Die Siedlung steht in einer anderen Welt: Dort gehört das Banner hin (seit 1.0 Beta 18). */
+        OTHER_WORLD,
+        /** Die Häuser der Siedlung stehen zu weit weg (seit 1.0 Beta 18). */
+        TOO_FAR;
 
         public String key() {
             return "message.kingdomsatwar.town.found." + this.name().toLowerCase(Locale.ROOT);
         }
     }
 
-    /** Ein Spieler setzt ein Stadtbanner: gründet seine Siedlung oder versetzt das Banner seiner Siedlung hierher. */
+    /** So nah an einem ihrer Häuser muss das Banner stehen (so weit reicht das Land einer Stadt). */
+    private static final int BANNER_REACH = TownTier.CITY.radius();
+    /** Wer weiter vom Banner und von allen Häusern weg ist, ist zurückgeblieben (Blöcke). */
+    private static final int LEFT_BEHIND = 128;
+
+    /**
+     * Ein Spieler setzt ein Stadtbanner: gründet seine Siedlung oder versetzt das Banner seiner Siedlung hierher.
+     *
+     * <p>Seit 1.0 Beta 18 nur noch dorthin, wo die Siedlung auch ist: in ihre Welt und in die Nähe ihrer Häuser. Vorher nahm sie ein
+     * Banner im Nether zwar an, erkannte es aber nie wieder – und weil sie ja „schon ein Banner hatte“, ließ sich auch kein anderes mehr
+     * aufstellen. Solche Siedlungen (und solche, deren Banner auf andere Weise verschwand) bekommen jetzt wieder eines. Wer noch
+     * keine Häuser hat, darf umziehen, wohin er will: Seine Leute kommen nach (siehe {@link #settleIn}).
+     */
     public static FoundResult placeBanner(ServerPlayer player, ServerLevel level, BlockPos pos) {
         MinecraftServer server = level.getServer();
         Towns towns = Towns.of(server);
         Town own = towns.byOwner(player.getUUID());
-        if (own != null && own.hasBanner() && !own.banner().equals(pos)) {
-            return FoundResult.HAS_BANNER;
+        if (own != null) {
+            boolean here = own.dimension().equals(level.dimension());
+            if (own.hasBanner() && !(here && own.banner().equals(pos))) {
+                if (bannerStands(server, own)) {
+                    return here ? FoundResult.HAS_BANNER : FoundResult.OTHER_WORLD;
+                }
+                own.removeBanner(); // dort steht gar keines mehr
+                towns.save(server);
+            }
+            if (!here) {
+                return FoundResult.OTHER_WORLD;
+            }
+            if (nearestHouse(own, pos) != null && !houseWithin(own, pos, BANNER_REACH) && !within(own.banner(), pos, TownTier.CAMP.radius())) {
+                return FoundResult.TOO_FAR;
+            }
         }
         for (Town other : towns.all()) {
             if (other != own && other.dimension().equals(level.dimension())) {
@@ -70,10 +104,17 @@ public final class TownManager {
             }
         }
         if (own != null) {
+            BlockPos old = own.banner();
             own.moveBanner(pos);
             own.setOwnerName(player.getName().getString());
             towns.save(server);
-            return FoundResult.MOVED;
+            if (own.residents().isEmpty() || within(old, pos, LEFT_BEHIND)) {
+                return FoundResult.MOVED;
+            }
+            // das Lager ist umgezogen: Die alte Stelle bleibt ein paar Sekunden geladen, damit die Leute dort aufbrechen können
+            level.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL,
+                    net.minecraft.world.level.ChunkPos.containing(old), 5);
+            return FoundResult.MOVED_AWAY;
         }
         Town town = Town.found(player.getUUID(), player.getName().getString(), TownNames.town(level.getRandom()), level.dimension(),
                 pos, level.getGameTime());
@@ -84,6 +125,55 @@ public final class TownManager {
                 .withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.YELLOW));
         io.github.sirschrolli.kingdomsatwar.story.Story.onTownFounded(player);
         return FoundResult.FOUNDED;
+    }
+
+    /** Steht das Banner der Siedlung noch dort, wo sie es aufgeschrieben hat? */
+    private static boolean bannerStands(MinecraftServer server, Town town) {
+        ServerLevel home = server.getLevel(town.dimension());
+        return home != null && home.getBlockState(town.banner()).getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.TownBannerBlock;
+    }
+
+    private static boolean within(BlockPos a, BlockPos b, int reach) {
+        return flat(a, b) <= (long) reach * reach;
+    }
+
+    /** Das Quadrat der Entfernung ohne die Höhe. */
+    private static long flat(BlockPos a, BlockPos b) {
+        long dx = a.getX() - b.getX();
+        long dz = a.getZ() - b.getZ();
+        return dx * dx + dz * dz;
+    }
+
+    /** Die Mitte des nächsten Hauses (oder der nächsten Baustelle) der Siedlung; {@code null}, wenn sie noch keine Häuser hat. */
+    public static @Nullable BlockPos nearestHouse(Town town, BlockPos pos) {
+        BlockPos best = null;
+        for (BoundingBox box : houses(town)) {
+            BlockPos center = box.getCenter();
+            if (best == null || flat(center, pos) < flat(best, pos)) {
+                best = center;
+            }
+        }
+        return best;
+    }
+
+    private static boolean houseWithin(Town town, BlockPos pos, int reach) {
+        for (BoundingBox box : houses(town)) {
+            if (touches(box, pos, reach)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<BoundingBox> houses(Town town) {
+        List<BoundingBox> boxes = new ArrayList<>();
+        for (Town.Building b : town.buildings()) {
+            boxes.add(b.bounds());
+        }
+        for (Town.Project p : town.projects()) {
+            boxes.add(p.bounds());
+        }
+        return boxes;
     }
 
     /** Das Banner wurde abgebaut: die Siedlung bleibt, bis ein neues Banner steht. */
@@ -326,6 +416,7 @@ public final class TownManager {
      * Ein Bürger sieht nach, was die Siedlung über ihn aufgeschrieben hat (alle paar Sekunden, seit 1.0 Beta 18): Hat er inzwischen ein
      * anderes Bett oder eine andere Werkstatt (verteilt, während er nicht geladen war)? Wurde er in der Zeit entlassen, geht er jetzt.
      * Und steht er gar nicht im Buch (etwa nach einem Absturz des Spiels), trägt er sich wieder ein, statt als Geist weiterzuarbeiten.
+     * Ist er weit weg zurückgeblieben (das Lager ist umgezogen), kommt er nach.
      *
      * @param saved er kam aus einer gespeicherten Welt (sonst ist er gerade erst entstanden und wird gleich eingetragen)
      */
@@ -353,6 +444,22 @@ public final class TownManager {
         if (!java.util.Objects.equals(bed, citizen.getBed()) || !java.util.Objects.equals(work, citizen.getWork())) {
             citizen.assign(town.id(), bed, work);
         }
+        if (leftBehind(level, town, citizen.blockPosition())) {
+            citizen.stopSleeping();
+            citizen.stopRiding();
+            citizen.getNavigation().stop();
+            Vec3 spot = spotNear(level, town.banner());
+            citizen.teleportTo(spot.x, spot.y, spot.z);
+        }
+    }
+
+    /**
+     * Ist hier jemand zurückgeblieben? So weit weg vom Banner und von allen Häusern kommt kein Bürger von selbst: Das Lager ist umgezogen
+     * (siehe {@link #placeBanner}), oder jemand hat ihn mit Boot oder Lore verschleppt. Allein fände er nie zurück.
+     */
+    private static boolean leftBehind(ServerLevel level, Town town, BlockPos pos) {
+        return town.hasBanner() && level.dimension().equals(town.dimension()) && !within(town.banner(), pos, LEFT_BEHIND)
+                && !houseWithin(town, pos, LEFT_BEHIND);
     }
 
     /** Waren und Baustoffe, die ein Bürger bei sich trägt, kommen ins Lager; was dort keinen Platz hat, legt er vor sich ab. */

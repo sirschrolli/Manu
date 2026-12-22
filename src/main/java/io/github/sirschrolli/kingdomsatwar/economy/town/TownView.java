@@ -29,11 +29,12 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
      * des Wirts gerechnet), {@code cooks}: der Wirt kocht, {@code tooled}: der Schmied hat für heute Werkzeug gemacht; {@code advice}: was
      * die Siedlung am dringendsten braucht (das Wichtigste zuerst, siehe {@link Advice}); {@code buildings}: die Gebäude und ihr Zustand;
      * {@code settlers}: ob Fremde zuziehen ({@link TownLife.Welcome}), {@code chance}: wie wahrscheinlich morgen (Prozent);
-     * {@code comforts}: was die Bürger freut und ärgert (Kennung und Wert am Tag), {@code market}: Standgeld am Tag (Bronze).
+     * {@code comforts}: was die Bürger freut und ärgert (Kennung und Wert am Tag), {@code market}: Standgeld am Tag (Bronze);
+     * {@code brought}/{@code eaten}: wie viele Mahlzeiten die Bauern gestern ins Lager brachten und wie viele gegessen wurden.
      */
     public record CareView(int foodDays, boolean cooks, boolean tooled, List<Component> advice, List<BuildingView> buildings, int settlers,
-            int chance, List<String> comforts, List<Integer> comfortValues, int market) {
-        public static final CareView NONE = new CareView(0, false, false, List.of(), List.of(), 0, 0, List.of(), List.of(), 0);
+            int chance, List<String> comforts, List<Integer> comfortValues, int market, int brought, int eaten) {
+        public static final CareView NONE = new CareView(0, false, false, List.of(), List.of(), 0, 0, List.of(), List.of(), 0, 0, 0);
         private static final StreamCodec<RegistryFriendlyByteBuf, List<Component>> LINES =
                 net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(16));
         private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> IDS = ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(16));
@@ -54,6 +55,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 buf.writeByte(value);
             }
             buf.writeVarInt(v.market);
+            buf.writeVarInt(v.brought);
+            buf.writeVarInt(v.eaten);
         }
 
         private static CareView read(RegistryFriendlyByteBuf buf) {
@@ -69,7 +72,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             for (int i = 0; i < comforts.size(); i++) {
                 values.add((int) buf.readByte());
             }
-            return new CareView(days, cooks, tooled, advice, buildings, settlers, chance, comforts, values, buf.readVarInt());
+            return new CareView(days, cooks, tooled, advice, buildings, settlers, chance, comforts, values, buf.readVarInt(), buf.readVarInt(),
+                    buf.readVarInt());
         }
 
         /** Was die Annehmlichkeiten zusammen jeden Tag ausmachen. */
@@ -90,10 +94,13 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             }
             List<TownLife.Reason> comforts = TownLife.comforts(level, town);
             TownLife.Outlook outlook = TownLife.outlook(level, town, pantry);
-            return new CareView(TownFood.days(pantry, TownLife.eaters(level, town), TownLife.meal(town)), TownLife.cooks(town),
+            int meal = TownLife.meal(town);
+            long day = TownLife.day(level);
+            return new CareView(TownFood.days(pantry, TownLife.eaters(level, town), meal), TownLife.cooks(town),
                     TownLife.tooled(level, town), town.mayManage(player.getUUID()) ? Advice.of(level, town, pantry) : List.of(), buildings,
                     outlook.state().ordinal(), outlook.chance(), comforts.stream().map(TownLife.Reason::id).toList(),
-                    comforts.stream().map(TownLife.Reason::value).toList(), io.github.sirschrolli.kingdomsatwar.war.Reign.market(town));
+                    comforts.stream().map(TownLife.Reason::value).toList(), io.github.sirschrolli.kingdomsatwar.war.Reign.market(town),
+                    town.life().broughtYesterday(day) / meal, (town.life().eatenYesterday(day) + meal - 1) / meal);
         }
     }
 
@@ -276,9 +283,10 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
      * Ein Bürger: Name, Beruf, Zustand (0 = unterwegs, 1 = bei der Arbeit, 2 = schläft, 3 = fern, 4 = hungrig, 5 = im Aufstand,
      * 6 = hat aufgegeben; seit 1.0 Beta 18: 7 = wartet, 8 = hat frei, 9 = in Sicherheit), mit Bett und Werkstatt. {@code reason} (seit
      * 1.0 Beta 18): warum er gerade nicht arbeitet ({@link io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle}); {@code id}: seine
-     * Kennung, damit „Entlassen“ immer den Richtigen trifft.
+     * Kennung, damit „Entlassen“ immer den Richtigen trifft; {@code health}: seine Gesundheit (Prozent); {@code at}: wo er gerade ist.
      */
-    public record ResidentView(String name, int profession, int variant, int state, boolean bed, boolean work, int reason, java.util.UUID id) {
+    public record ResidentView(String name, int profession, int variant, int state, boolean bed, boolean work, int reason, java.util.UUID id,
+            int health, java.util.Optional<net.minecraft.core.BlockPos> at) {
         static final StreamCodec<RegistryFriendlyByteBuf, ResidentView> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, ResidentView::name,
                 ByteBufCodecs.VAR_INT, ResidentView::profession,
@@ -288,6 +296,8 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
                 ByteBufCodecs.BOOL, ResidentView::work,
                 ByteBufCodecs.VAR_INT, ResidentView::reason,
                 net.minecraft.core.UUIDUtil.STREAM_CODEC, ResidentView::id,
+                ByteBufCodecs.VAR_INT, ResidentView::health,
+                ByteBufCodecs.optional(net.minecraft.core.BlockPos.STREAM_CODEC), ResidentView::at,
                 ResidentView::new);
 
         public io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle idle() {
@@ -495,6 +505,11 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             return want - got;
         }
 
+        /** Was von einem Baustoff noch übrig ist (Einheiten). */
+        int left(Material m) {
+            return this.units[m.ordinal()];
+        }
+
         /** Nimmt bis zu {@code want} Stück des Blocks und sagt, wie viele fehlen. */
         int take(net.minecraft.world.item.Item item, int want) {
             int have = this.items.computeIfAbsent(item, i -> TownStorage.count(this.level, this.town, i) + this.carried.getOrDefault(i, 0));
@@ -657,20 +672,26 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         List<ResidentView> residents = new ArrayList<>();
         for (Town.Resident r : town.residents()) {
             int state = 3;
+            int health = 100;
+            java.util.Optional<net.minecraft.core.BlockPos> at = java.util.Optional.empty();
             io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle idle = io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.NONE;
             if (level != null && level.getEntity(r.entity()) instanceof CitizenEntity citizen) {
-                idle = citizen.idle();
+                // (der hungrige Bauer arbeitet zwar, aber was gegen den Hunger hilft, soll trotzdem dastehen)
+                idle = citizen.isHungry() ? io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.HUNGRY : citizen.idle();
+                health = Math.round(citizen.getHealth() * 100.0f / citizen.getMaxHealth());
+                at = java.util.Optional.of(citizen.blockPosition());
                 // seit 3.0.4: 5 – im Aufstand, 6 – hat aufgegeben; seit 1.0 Beta 18: 7 – wartet auf etwas, 8 – hat frei, 9 – in Sicherheit
                 state = citizen.isRebel() ? 5 : citizen.hasSurrendered() ? 6 : citizen.isSleeping() ? 2 : citizen.isHungry() ? 4
                         : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.ALARM ? 9
-                        : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.OFF ? 8
+                        : idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.OFF
+                                || idle == io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle.NO_BED ? 8
                         : idle.waits() ? 7 : citizen.atWork() ? 1 : 0;
             }
             // ein Bett, das jemand weggenommen hat, ist keins
             boolean bed = r.bed().isPresent() && (level == null || !level.isLoaded(r.bed().get())
                     || level.getBlockState(r.bed().get()).getBlock() instanceof net.minecraft.world.level.block.BedBlock);
             residents.add(new ResidentView(r.name(), r.profession().ordinal(), r.variant(), state, bed,
-                    r.work().isPresent() || r.profession().workplace() == null, idle.ordinal(), r.entity()));
+                    r.work().isPresent() || r.profession().workplace() == null, idle.ordinal(), r.entity(), health, at));
         }
         List<HireView> hires = new ArrayList<>();
         for (Profession p : Profession.values()) {

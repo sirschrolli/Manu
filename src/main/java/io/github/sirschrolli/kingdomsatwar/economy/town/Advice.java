@@ -8,14 +8,20 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Der Rat des Vogts (seit 1.0 Beta 18): was der Siedlung am meisten fehlt und was man dagegen tun kann – das Dringendste zuerst. Er steht
  * im Stadtfenster unter der Übersicht. Vorher musste man selbst herausfinden, warum niemand baute oder arbeitete.
+ *
+ * <p>Er rät nie zu etwas, das (noch) nicht geht – keinen Bergmann, solange die Siedlung keine Mine bauen darf, niemanden anzuheuern, für
+ * den es kein Bett gibt –, und wer ihm folgt, kommt vom Lager bis zur Stadt und zum Thronsaal (Spieltest {@code town_advice_path}).
  */
 public final class Advice {
     /** Mehr Ratschläge auf einmal helfen niemandem. */
     public static final int MOST = 6;
+    /** Solange es nicht mehr Dringendes gibt, steht am Ende, was als Nächstes dran wäre. */
+    private static final int ROOM_FOR_NEXT = 3;
 
     private Advice() {}
 
@@ -29,6 +35,22 @@ public final class Advice {
 
     private static Component name(BuildingType type) {
         return Component.translatable(type.translationKey());
+    }
+
+    /** Darf die Siedlung diesen Bau schon errichten? */
+    private static boolean allowed(Town town, BuildingType type) {
+        return type.tier().ordinal() <= town.tier().ordinal();
+    }
+
+    /** Wie viele davon es gibt – die Baustellen mitgezählt. */
+    private static int countWithSites(Town town, BuildingType type) {
+        int n = town.count(type);
+        for (Town.Project p : town.projects()) {
+            if (p.type == type && p.kind() == Town.Kind.BUILD) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /** Was die Siedlung gerade braucht, das Wichtigste zuerst. {@code pantry}: Nährwert im Lager. */
@@ -45,11 +67,10 @@ public final class Advice {
         if (town.count(Profession.BUILDER) == 0) {
             out.add(text("no_builder"));
         }
-        List<net.minecraft.core.BlockPos> stores = TownStorage.containers(level, town);
-        if (stores.isEmpty()) {
+        boolean stores = TownStorage.exists(level, town);
+        if (!stores) {
             out.add(text("no_storage", TownStorage.BANNER_RADIUS));
         }
-        // Essen: erst der Hunger, dann der drohende
         int hungry = 0;
         int full = 0;
         int noTree = 0;
@@ -66,42 +87,24 @@ public final class Advice {
                 }
             }
         }
-        int farmers = TownLife.employed(town, Profession.FARMER);
+        // Essen: erst der Hunger, dann der drohende
         int days = TownFood.days(pantry, TownLife.eaters(level, town), TownLife.meal(town));
-        if (!stores.isEmpty()) {
-            if (hungry > 0) {
-                out.add(text(farmers > 0 ? "hungry" : "hungry_no_farmer", hungry, name(BuildingType.FIELD), name(Profession.FARMER)));
-            } else if (residents > 0 && days < 2) {
-                out.add(text(farmers > 0 ? "food_low" : "food_low_no_farmer", name(BuildingType.FIELD), name(Profession.FARMER)));
-            }
+        if (stores && residents > 0 && (hungry > 0 || days < 2)) {
+            food(town, hungry, out);
         }
-        // die Baustelle wartet
-        if (!town.projects().isEmpty() && town.count(Profession.BUILDER) > 0) {
-            Town.Project project = town.projects().getFirst();
-            if (project.waiting != null || project.waitingItem != null) {
-                TownView.Lack lack = TownView.lack(level, town, project);
-                Component what = lack.any() ? lack.describe() : project.waiting != null ? Component.translatable(project.waiting.translationKey())
-                        : new net.minecraft.world.item.ItemStack(project.waitingItem).getHoverName();
-                Profession helper = project.waiting == null ? null : project.waiting == Material.WOOD ? Profession.LUMBERJACK : Profession.MINER;
-                if (helper != null && TownLife.employed(town, helper) == 0) {
-                    out.add(text("waiting_helper", TownManager.name(project), what, name(helper)));
-                } else {
-                    out.add(text("waiting", TownManager.name(project), what));
-                }
-            }
-        }
+        waiting(level, town, out);
         if (full > 0) {
             out.add(text("full", name(BuildingType.STOREHOUSE)));
         }
         int homeless = TownLife.homeless(town);
-        if (homeless > (town.tier() == TownTier.CAMP ? Town.CAMP_BEDS - 1 : 0) && town.freeBeds() <= 0 || homeless > 0 && town.tier() != TownTier.CAMP) {
-            out.add(text(homeless == 1 ? "homeless_one" : "homeless", homeless, name(BuildingType.HOUSE)));
+        if (homeless > 0 && town.tier() != TownTier.CAMP && countWithSites(town, home(town)) == town.count(home(town))) {
+            out.add(text(homeless == 1 ? "homeless_one" : "homeless", homeless, name(home(town))));
         }
-        // wer keine Werkstatt hat
         for (Town.Resident r : town.residents()) {
             BuildingType workplace = r.profession().workplace();
             if (workplace != null && r.work().isEmpty()) {
-                out.add(text("no_workplace", r.name(), name(r.profession()), name(workplace)));
+                out.add(allowed(town, workplace) ? text("no_workplace", r.name(), name(r.profession()), name(workplace))
+                        : text("no_workplace_yet", r.name(), name(r.profession()), name(workplace), Component.translatable(workplace.tier().translationKey())));
                 break;
             }
         }
@@ -118,43 +121,119 @@ public final class Advice {
         if (!rule.rising() && rule.mood() < TownLife.GLUM && residents > 0) {
             out.add(text("glum"));
         }
-        // eine Werkstatt steht leer
-        for (Profession profession : Profession.values()) {
-            BuildingType workplace = profession.workplace();
-            if (workplace != null && TownManager.freeWorkplace(town, profession) != null) {
-                out.add(text("vacancy", name(workplace), name(profession)));
-                break;
-            }
-        }
-        if (town.projects().isEmpty() && town.count(Profession.BUILDER) > 0) {
-            out.add(next(town));
+        if (out.size() < ROOM_FOR_NEXT && town.count(Profession.BUILDER) > 0) {
+            out.add(next(town, days));
         }
         return out.size() > MOST ? List.copyOf(out.subList(0, MOST)) : out;
     }
 
-    /** Alles läuft: Was wäre das Nächste? Erst das Nötige, dann Platz für die nächste Stufe, zuletzt die Krone. */
-    private static Component next(Town town) {
-        if (town.count(BuildingType.STOREHOUSE) == 0) {
-            return text("next_build", name(BuildingType.STOREHOUSE));
+    /** Das Essen wird knapp: Was hilft auf Dauer – ein Bauer für das leere Feld, ein (weiteres) Feld oder nur etwas Vorrat? */
+    private static void food(Town town, int hungry, List<Component> out) {
+        Component field = name(BuildingType.FIELD);
+        if (hungry > 0) {
+            out.add(hungry == 1 ? text("hungry_one") : text("hungry", hungry));
         }
-        if (town.count(BuildingType.FIELD) == 0) {
-            return text("next_build", name(BuildingType.FIELD));
+        if (TownManager.freeWorkplace(town, Profession.FARMER) != null) {
+            if (town.freeBeds() > 0) {
+                out.add(text("food_farmer"));
+            }
+        } else if (countWithSites(town, BuildingType.FIELD) == town.count(BuildingType.FIELD)) {
+            out.add(text(town.count(BuildingType.FIELD) == 0 ? "food_no_field" : "food_field", field));
+        } else if (hungry == 0) {
+            out.add(text("food_low"));
         }
-        if (town.count(BuildingType.LUMBER_HUT) == 0) {
-            return text("next_build", name(BuildingType.LUMBER_HUT));
+    }
+
+    /** Die Baustelle, die gerade dran ist, wartet auf etwas. */
+    private static void waiting(ServerLevel level, Town town, List<Component> out) {
+        Town.Project project = town.projects().isEmpty() || town.count(Profession.BUILDER) == 0 ? null : town.projects().getFirst();
+        if (project == null || project.waiting == null && project.waitingItem == null) {
+            return;
         }
-        TownTier tier = town.tier();
-        for (BuildingType type : new BuildingType[] {BuildingType.WELL, BuildingType.SMITHY, BuildingType.MINE, BuildingType.TAVERN,
-                BuildingType.MARKET}) {
-            if (type.tier().ordinal() <= tier.ordinal() && town.count(type) == 0) {
+        TownView.Lack lack = TownView.lack(level, town, project);
+        Component what = lack.any() ? lack.describe() : project.waiting != null ? Component.translatable(project.waiting.translationKey())
+                : new net.minecraft.world.item.ItemStack(project.waitingItem).getHoverName();
+        Profession helper = project.waiting == null ? null : project.waiting == Material.WOOD ? Profession.LUMBERJACK : Profession.MINER;
+        BuildingType hut = helper == null ? null : helper.workplace();
+        if (hut != null && TownLife.employed(town, helper) == 0 && allowed(town, hut)) {
+            out.add(text("waiting_helper", TownManager.name(project), what, name(helper)));
+        } else {
+            out.add(text("waiting", TownManager.name(project), what));
+        }
+    }
+
+    /** Das Haus, das man in dieser Stufe für neue Bewohner baut. */
+    private static BuildingType home(Town town) {
+        return allowed(town, BuildingType.TOWNHOUSE) ? BuildingType.TOWNHOUSE : BuildingType.HOUSE;
+    }
+
+    /** Was zuerst jeder Siedlung fehlt, in dieser Reihenfolge (sobald die Stufe es erlaubt). */
+    private static final List<BuildingType> FIRST = List.of(BuildingType.STOREHOUSE, BuildingType.FIELD, BuildingType.LUMBER_HUT, BuildingType.WELL,
+            BuildingType.SMITHY, BuildingType.MINE, BuildingType.TAVERN, BuildingType.MARKET);
+    /** Wovon eine Siedlung mehrere brauchen kann, wenn es an Arbeit fehlt. */
+    private static final List<BuildingType> MORE = List.of(BuildingType.FIELD, BuildingType.LUMBER_HUT, BuildingType.MINE, BuildingType.MARKET);
+
+    /**
+     * Alles läuft: Was wäre das Nächste? Erst eine leere Werkstatt besetzen, dann das Nötige bauen, dann Betten, Arbeit und Leute für die
+     * nächste Stufe, zuletzt der Thronsaal.
+     */
+    private static Component next(Town town, int foodDays) {
+        Profession vacant = TownLife.vacancy(town, foodDays);
+        boolean bed = town.freeBeds() > 0;
+        if (vacant != null && vacant != Profession.BUILDER && bed) {
+            return text("vacancy", name(java.util.Objects.requireNonNull(vacant.workplace())), name(vacant));
+        }
+        for (BuildingType type : FIRST) {
+            if (allowed(town, type) && countWithSites(town, type) == 0) {
                 return text("next_build", name(type));
             }
         }
-        if (tier != TownTier.CITY) {
-            int more = tier.next().residents() - town.residents().size();
-            BuildingType home = tier.ordinal() >= BuildingType.TOWNHOUSE.tier().ordinal() ? BuildingType.TOWNHOUSE : BuildingType.HOUSE;
-            return text(town.freeBeds() < more ? "next_homes" : "next_hire", more, Component.translatable(tier.next().translationKey()), name(home));
+        TownTier tier = town.tier();
+        if (tier == TownTier.CITY) {
+            return countWithSites(town, BuildingType.THRONE_HALL) == 0 ? text("next_build", name(BuildingType.THRONE_HALL)) : text("all_well");
         }
-        return text(town.count(BuildingType.THRONE_HALL) == 0 ? "next_build" : "all_well", name(BuildingType.THRONE_HALL));
+        int more = tier.next().residents() - town.residents().size();
+        Component stage = Component.translatable(tier.next().translationKey());
+        if (!bed) {
+            // (steht das Haus schon als Baustelle da, wird es ja bald frei)
+            return countWithSites(town, home(town)) > town.count(home(town)) ? text("next_wait", more, stage) : text("next_homes", more, stage, name(home(town)));
+        }
+        if (vacant != null) {
+            return text("next_hire", more, stage, name(vacant));
+        }
+        BuildingType workshop = workshop(town);
+        return workshop == null ? text("next_wait", more, stage) : text("next_work", more, stage, name(workshop));
     }
+
+    /** Eine Werkstatt für noch jemanden: erst eine, die es noch gar nicht gibt, sonst die, von der es am wenigsten gibt ({@code null}: eine ist im Bau). */
+    private static @Nullable BuildingType workshop(Town town) {
+        for (Town.Project p : town.projects()) {
+            if (p.type.jobs() > 0 && p.kind() == Town.Kind.BUILD) {
+                return null;
+            }
+        }
+        for (BuildingType type : BuildingType.values()) {
+            if (type.jobs() > 0 && allowed(town, type) && town.count(type) == 0) {
+                return type;
+            }
+        }
+        BuildingType best = BuildingType.FIELD;
+        for (BuildingType type : MORE) {
+            if (allowed(town, type) && town.count(type) < town.count(best)) {
+                best = type;
+            }
+        }
+        return best;
+    }
+
+    /** Die Kennung eines Rats (für Tests). */
+    public static String id(Component advice) {
+        return advice.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                ? t.getKey().substring("advice.kingdomsatwar.".length()) : "";
+    }
+
+    /** Alle Kennungen (für den Test, dass es zu jeder einen Text gibt). */
+    public static final List<String> IDS = List.of("alarm", "uprising", "no_builder", "no_storage", "hungry_one", "hungry", "food_farmer", "food_no_field", "food_field",
+            "food_low", "waiting", "waiting_helper", "full", "homeless_one", "homeless", "no_workplace", "no_workplace_yet", "damaged", "no_tree", "glum",
+            "vacancy", "next_build", "next_homes", "next_wait", "next_hire", "next_work", "all_well");
 }

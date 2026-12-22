@@ -145,7 +145,9 @@ public final class Town {
                 Codec.LONG.optionalFieldOf("settler_day", NEVER).forGetter(l -> l.settlerDay),
                 Codec.LONG.optionalFieldOf("tools_day", NEVER).forGetter(l -> l.toolsDay),
                 Codec.LONG.optionalFieldOf("grief_day", NEVER).forGetter(l -> l.griefDay),
-                UUIDUtil.CODEC.listOf().optionalFieldOf("dismissed", List.of()).forGetter(l -> List.copyOf(l.dismissed))
+                UUIDUtil.CODEC.listOf().optionalFieldOf("dismissed", List.of()).forGetter(l -> List.copyOf(l.dismissed)),
+                Codec.LONG.listOf().optionalFieldOf("larder", List.of()).forGetter(l -> List.of(l.larderDay, (long) l.brought, (long) l.eaten,
+                        (long) l.lastBrought, (long) l.lastEaten))
         ).apply(i, Life::new));
 
         /** Dürfen Fremde zuziehen? */
@@ -158,15 +160,63 @@ public final class Town {
         public long griefDay = NEVER;
         /** Wer entlassen wurde, während er gerade nicht geladen war: Er geht, sobald er wieder da ist. */
         public final java.util.Set<UUID> dismissed = new java.util.HashSet<>();
+        /** Das Buch der Speisekammer: was die Bauern heute ({@link #larderDay}) und am Tag davor brachten und was gegessen wurde (Nährwert). */
+        private long larderDay = NEVER;
+        private int brought;
+        private int eaten;
+        private int lastBrought;
+        private int lastEaten;
 
         Life() {}
 
-        private Life(boolean settlers, long settlerDay, long toolsDay, long griefDay, List<UUID> dismissed) {
+        private Life(boolean settlers, long settlerDay, long toolsDay, long griefDay, List<UUID> dismissed, List<Long> larder) {
             this.settlers = settlers;
             this.settlerDay = settlerDay;
             this.toolsDay = toolsDay;
             this.griefDay = griefDay;
             this.dismissed.addAll(dismissed);
+            if (larder.size() >= 5) {
+                this.larderDay = larder.get(0);
+                this.brought = larder.get(1).intValue();
+                this.eaten = larder.get(2).intValue();
+                this.lastBrought = larder.get(3).intValue();
+                this.lastEaten = larder.get(4).intValue();
+            }
+        }
+
+        private void turn(long day) {
+            if (day != this.larderDay) {
+                boolean next = day == this.larderDay + 1;
+                this.lastBrought = next ? this.brought : 0;
+                this.lastEaten = next ? this.eaten : 0;
+                this.brought = 0;
+                this.eaten = 0;
+                this.larderDay = day;
+            }
+        }
+
+        /** Ein Bauer hat Essen ins Lager gebracht (Nährwert). */
+        public void brought(long day, int points) {
+            this.turn(day);
+            this.brought += points;
+        }
+
+        /** Jemand hat aus dem Lager gegessen (Nährwert). */
+        public void eaten(long day, int points) {
+            this.turn(day);
+            this.eaten += points;
+        }
+
+        /** Was die Bauern gestern gebracht haben (Nährwert). */
+        public int broughtYesterday(long day) {
+            this.turn(day);
+            return this.lastBrought;
+        }
+
+        /** Was gestern gegessen wurde (Nährwert). */
+        public int eatenYesterday(long day) {
+            this.turn(day);
+            return this.lastEaten;
         }
     }
 

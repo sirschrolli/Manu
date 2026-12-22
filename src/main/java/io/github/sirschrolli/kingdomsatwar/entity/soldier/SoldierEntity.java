@@ -534,8 +534,12 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             return false;
         }
         int meal = io.github.sirschrolli.kingdomsatwar.economy.town.TownLife.meal(town); // seit 1.0 Beta 18 auch aus dem Topf des Wirts
-        return io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.pantry(level, town) >= meal
+        boolean fed = io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.pantry(level, town) >= meal
                 && io.github.sirschrolli.kingdomsatwar.economy.town.TownFood.take(level, town, meal) >= meal;
+        if (fed) {
+            town.life().eaten(io.github.sirschrolli.kingdomsatwar.army.Provisions.day(level), meal);
+        }
+        return fed;
     }
 
     // =====================================================================================

@@ -249,6 +249,7 @@ public final class ModGameTests {
         UmbrerGameTests.init();   // und die der Umbrer
         EconomyGameTests.init();  // und die der Wirtschaft
         TownGameTests.init();     // und die der eigenen Siedlung
+        TownLifeGameTests.init(); // seit 1.0 Beta 18: das Leben darin (Rat des Vogts, Ausbessern, Alarm, Zuzug, ältere Spielstände …)
         PerfGameTests.init();     // seit 1.0 Beta 16: Leistungsmessung (nur mit -Dkingdomsatwar.perf=true)
         SessionGameTests.init();  // seit 1.0 Beta 16: beim Wechsel der Welt bleibt nichts zurück
         StoryGameTests.init();    // seit 1.0 Beta 17: die Geschichte von vorn bis hinten, ihre Texte und das Intro
@@ -460,6 +461,7 @@ public final class ModGameTests {
         UmbrerGameTests.register(event, environment);
         EconomyGameTests.register(event, environment);
         TownGameTests.register(event, environment);
+        TownLifeGameTests.register(event);
         PerfGameTests.register(event);
         SessionGameTests.register(event, environment);
         StoryGameTests.register(event, environment);

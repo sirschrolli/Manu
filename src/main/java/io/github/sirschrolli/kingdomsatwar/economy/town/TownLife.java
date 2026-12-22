@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * nächste Baustelle braucht, wann Fremde zuziehen und was bei Gefahr geschieht:
  * <ul>
  * <li><b>Stimmung</b>: Zu Steuern und Erlassen kommen Brunnen, Garten und Wirt (gut), Obdachlose, beschädigte Häuser und Trauer
- * (schlecht) – {@link #reasons} nennt jeden Grund.</li>
+ * (schlecht) – {@link #comforts} nennt jeden Grund.</li>
  * <li><b>Arbeit</b>: Gutes Werkzeug vom Schmied und gute Stimmung machen schneller ({@link #pace}); der Wirt kocht, dann reicht das Essen
  * länger ({@link #meal}).</li>
  * <li><b>Bedarf</b>: Was der ältesten Baustelle fehlt ({@link #needs}), bringen Holzfäller und Bergmann gleich statt erst am Abend.</li>
@@ -60,7 +60,8 @@ public final class TownLife {
     /** Ab dieser Stimmung ziehen Fremde zu. */
     public static final int WELCOMING = 55;
 
-    private record Needs(int[] units, long at) {}
+    /** Was der Baustelle fehlt und was im Lager für andere übrig ist (Einheiten je {@link Material}), gerechnet zur Spielzeit {@code at}. */
+    private record Needs(int[] units, int[] spare, long at) {}
 
     private static final Map<UUID, Long> ALARMS = new HashMap<>();
     private static final Map<UUID, Long> WARNED = new HashMap<>();
@@ -240,23 +241,40 @@ public final class TownLife {
      * hinaus, was die Baumeister schon tragen) – höchstens alle zehn Sekunden neu gerechnet.
      */
     public static int[] needs(ServerLevel level, Town town) {
+        return reckon(level, town).units();
+    }
+
+    /**
+     * Wie viel von einem Baustoff im Lager übrig bleibt, wenn die Baustelle, die gerade dran ist, alles bekommt, was sie noch braucht
+     * (Einheiten). Nur davon nimmt sich der Schmied: Vorher verschmiedete er das Eisen, das gerade noch für den Bau gereicht hätte.
+     */
+    public static int spare(ServerLevel level, Town town, Material material) {
+        return reckon(level, town).spare()[material.ordinal()];
+    }
+
+    private static Needs reckon(ServerLevel level, Town town) {
         long now = level.getGameTime();
         Needs old = NEEDS.get(town.id());
         if (old != null && now >= old.at() && now - old.at() < NEEDS_FRESH) {
-            return old.units();
+            return old;
         }
+        int[] stock = TownStorage.counts(level, town);
         int[] units = new int[Material.values().length];
+        int[] spare = java.util.Arrays.copyOf(stock, units.length);
         if (!town.projects().isEmpty()) {
-            TownView.Lack lack = TownView.lack(level, town, town.projects().getFirst());
+            TownView.Supply supply = new TownView.Supply(level, town, stock);
+            TownView.Lack lack = TownView.lack(level, town.projects().getFirst(), supply);
             for (Material m : Material.values()) {
                 units[m.ordinal()] = lack.units(m);
+                spare[m.ordinal()] = Math.min(stock[m.ordinal()], supply.left(m));
             }
         }
-        NEEDS.put(town.id(), new Needs(units, now));
-        return units;
+        Needs needs = new Needs(units, spare, now);
+        NEEDS.put(town.id(), needs);
+        return needs;
     }
 
-    /** Beim nächsten Mal neu rechnen (eine Baustelle kam dazu, wurde vorgezogen oder abgebrochen). */
+    /** Beim nächsten Mal neu rechnen (eine Baustelle kam dazu, wurde vorgezogen oder abgebrochen, jemand hat etwas aus dem Lager geholt). */
     public static void forgetNeeds(Town town) {
         NEEDS.remove(town.id());
     }

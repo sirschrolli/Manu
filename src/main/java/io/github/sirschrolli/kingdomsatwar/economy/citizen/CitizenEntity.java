@@ -426,6 +426,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         // seit 1.0 Beta 18: Kocht der Wirt für alle, reicht das Essen länger
         int meal = TownLife.meal(town);
         if (TownFood.pantry(level, town) >= meal && TownFood.take(level, town, meal) >= meal) {
+            town.life().eaten(day, meal);
             this.fedDay = day;
             this.entityData.set(DATA_HUNGRY, false);
             this.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(), 0.6f, 1.0f);

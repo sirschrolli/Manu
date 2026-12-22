@@ -12,6 +12,7 @@ final class TownLifeLang {
         benefits(t);
         idle(t);
         advice(t);
+        pauses(t);
         buildings(t);
         window(t);
     }
@@ -25,6 +26,13 @@ final class TownLifeLang {
                 "⚔ Alarm in %1$s! %2$s greift %3$s an – %4$s Blöcke vom Banner, Richtung %5$s.");
         t.add("message.kingdomsatwar.town.settled", "%1$s has moved to %2$s and found work here: %3$s.",
                 "%1$s ist nach %2$s gezogen und hat hier Arbeit gefunden: %3$s.");
+        t.add("message.kingdomsatwar.town.found.moved_away", "The banner of %s stands here now – your people are coming along.",
+                "Das Banner von %s steht jetzt hier – deine Leute ziehen mit um.");
+        t.add("message.kingdomsatwar.town.found.other_world", "%s lies in another world – its banner belongs there.",
+                "%s liegt in einer anderen Welt – dort gehört das Banner hin.");
+        t.add("message.kingdomsatwar.town.found.too_far", "The houses of %s stand about %s blocks from here, to the %s – the banner belongs near them. "
+                + "If you want to move away, have them torn down first.", "Die Häuser von %s stehen etwa %s Blöcke von hier Richtung %s – das Banner "
+                + "gehört in ihre Nähe. Wer umziehen will, lässt sie vorher abreißen.");
         String[] en = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
         String[] de = {"Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten", "Norden", "Nordosten"};
         String[] enShort = {"E", "SE", "S", "SW", "W", "NW", "N", "NE"};
@@ -88,12 +96,26 @@ final class TownLifeLang {
                 "Pflanz ein paar Bäume rund um die Hütte – oder lass dem Holzfäller etwas Zeit.");
         t.add("citizen.kingdomsatwar.idle.full.help", "Empty the chest at the workplace or build another storehouse.",
                 "Leer die Truhe am Arbeitsplatz oder bau noch ein Lagerhaus.");
+        t.add("citizen.kingdomsatwar.idle.no_bed", "has no bed and spends the night at the banner", "hat kein Bett und verbringt die Nacht am Banner");
+        t.add("citizen.kingdomsatwar.idle.no_bed.help", "Build a house – or put the missing bed back.", "Bau ein Wohnhaus – oder stell das fehlende Bett wieder hin.");
+        // über dem Kopf (unter dem Bild)
+        t.add("entity.kingdomsatwar.citizen.woe.hungry", "Hungry", "Hunger");
+        t.add("entity.kingdomsatwar.citizen.woe.no_workplace", "No workplace", "Kein Arbeitsplatz");
+        t.add("entity.kingdomsatwar.citizen.woe.no_tree", "No tree nearby", "Kein Baum in der Nähe");
+        t.add("entity.kingdomsatwar.citizen.woe.full", "Storage full", "Lager voll");
+        t.add("entity.kingdomsatwar.citizen.woe.no_bed", "No bed", "Kein Bett");
+        // beim Darüberfahren in der Liste der Bewohner
+        t.add("gui.kingdomsatwar.town.residents.health", "Injured (%s %%) – sleep and food will heal the wounds.",
+                "Verletzt (%s %%) – Schlaf und Essen heilen die Wunden.");
+        t.add("gui.kingdomsatwar.town.residents.where", "%s blocks from the banner, to the %s", "%s Blöcke vom Banner, Richtung %s");
+        t.add("gui.kingdomsatwar.town.residents.at_banner", "At the banner", "Am Banner");
+        t.add("gui.kingdomsatwar.town.residents.away", "Too far away to be seen right now. If he never returns, dismiss him: his place becomes free.",
+                "Gerade zu weit weg, um ihn zu sehen. Taucht er nie wieder auf, entlass ihn: Sein Platz wird frei.");
     }
 
     /** Was der Siedlung am meisten fehlt (unter der Übersicht). */
     private static void advice(HeroLang.Text t) {
         t.add("gui.kingdomsatwar.town.advice", "What helps now", "Was jetzt hilft");
-        t.add("gui.kingdomsatwar.town.advice.more", "%s more hints – hover to read them", "%s weitere Hinweise – fahr darüber");
         t.add("advice.kingdomsatwar.alarm", "Alarm! The citizens stay at home until the attackers are gone.",
                 "Alarm! Die Bürger bleiben daheim, bis die Angreifer fort sind.");
         t.add("advice.kingdomsatwar.uprising", "Uprising! Defeat the rebels or remit all taxes under “Rule”.",
@@ -102,13 +124,18 @@ final class TownLifeLang {
                 "Heuere einen Baumeister an – ohne ihn wird nichts gebaut.");
         t.add("advice.kingdomsatwar.no_storage", "Put a chest next to the banner (at most %s blocks away): food and building materials go in there.",
                 "Stell eine Truhe neben das Banner (höchstens %s Blöcke entfernt): Dort hinein kommen Essen und Baustoffe.");
-        t.add("advice.kingdomsatwar.hungry", "%1$s hungry! Put food into the storage.", "%1$s hungern! Leg Essen ins Lager.");
-        t.add("advice.kingdomsatwar.hungry_no_farmer", "%1$s hungry! Put food into the storage, build “%2$s” and hire: %3$s.",
-                "%1$s hungern! Leg Essen ins Lager, bau „%2$s“ und heuere an: %3$s.");
-        t.add("advice.kingdomsatwar.food_low", "The food lasts less than two days: put some into the storage or build another “%1$s”.",
-                "Das Essen reicht keine zwei Tage: Leg welches ins Lager oder bau noch ein Gebäude „%1$s“.");
-        t.add("advice.kingdomsatwar.food_low_no_farmer", "The food lasts less than two days: build “%1$s” and hire: %2$s.",
-                "Das Essen reicht keine zwei Tage: Bau „%1$s“ und heuere an: %2$s.");
+        t.add("advice.kingdomsatwar.hungry_one", "One citizen is hungry and does not work: put food into the storage.",
+                "Ein Bürger hungert und arbeitet nicht: Leg Essen ins Lager.");
+        t.add("advice.kingdomsatwar.hungry", "%s citizens are hungry and do not work: put food into the storage.",
+                "%s Bürger hungern und arbeiten nicht: Leg Essen ins Lager.");
+        t.add("advice.kingdomsatwar.food_farmer", "The food is running out and a field lies idle: hire a farmer.",
+                "Das Essen geht aus, und ein Feld liegt brach: Heuere einen Bauern an.");
+        t.add("advice.kingdomsatwar.food_no_field", "The food is running out: build “%1$s” and hire a farmer – he feeds the settlement.",
+                "Das Essen geht aus: Bau „%1$s“ und heuere einen Bauern an – er ernährt die Siedlung.");
+        t.add("advice.kingdomsatwar.food_field", "The food lasts less than two days: put some into the storage or build another “%s”.",
+                "Das Essen reicht keine zwei Tage: Leg welches ins Lager oder bau noch ein „%s“.");
+        t.add("advice.kingdomsatwar.food_low", "The food lasts less than two days: put some into the storage until the new field yields.",
+                "Das Essen reicht keine zwei Tage: Leg welches ins Lager, bis das neue Feld trägt.");
         t.add("advice.kingdomsatwar.waiting", "“%1$s” waits for %2$s – put it into the storage.", "„%1$s“ wartet auf %2$s – leg es ins Lager.");
         t.add("advice.kingdomsatwar.waiting_helper", "“%1$s” waits for %2$s – put it into the storage or hire: %3$s.",
                 "„%1$s“ wartet auf %2$s – leg es ins Lager oder heuere an: %3$s.");
@@ -117,19 +144,53 @@ final class TownLifeLang {
         t.add("advice.kingdomsatwar.homeless_one", "One citizen has no bed: build “%2$s”.", "Ein Bürger hat kein Bett: Bau „%2$s“.");
         t.add("advice.kingdomsatwar.homeless", "%1$s citizens have no bed: build “%2$s”.", "%1$s Bürger haben kein Bett: Bau „%2$s“.");
         t.add("advice.kingdomsatwar.no_workplace", "%1$s (%2$s) has no workplace: build “%3$s”.", "%1$s (%2$s) hat keinen Arbeitsplatz: Bau „%3$s“.");
+        t.add("advice.kingdomsatwar.no_workplace_yet", "%1$s (%2$s) has no workplace: “%3$s” can only be built again once this is a %4$s.",
+                "%1$s (%2$s) hat keinen Arbeitsplatz: „%3$s“ lässt sich erst ab der Stufe „%4$s“ wieder bauen.");
         t.add("advice.kingdomsatwar.damaged", "“%1$s” is damaged (%2$s blocks are missing): have it repaired under “Build”, page “Buildings”.",
                 "„%1$s“ ist beschädigt (%2$s Blöcke fehlen): Lass es unter „Bauen“ auf der Seite „Gebäude“ ausbessern.");
         t.add("advice.kingdomsatwar.no_tree", "The lumberjack finds no tree nearby. He is growing new ones – plant some too.",
                 "Der Holzfäller findet keinen Baum in der Nähe. Er zieht neue hoch – pflanz auch welche.");
         t.add("advice.kingdomsatwar.glum", "The mood is bad and work goes slowly: lower the taxes, build a well and a garden or hire an innkeeper.",
                 "Die Stimmung ist schlecht, und die Arbeit geht langsam: Senk die Steuern, bau Brunnen und Garten oder heuere einen Wirt an.");
-        t.add("advice.kingdomsatwar.vacancy", "There is room for one more in “%1$s”: hire: %2$s.", "In „%1$s“ ist noch Platz: Heuere an: %2$s.");
+        t.add("advice.kingdomsatwar.vacancy", "“%1$s” still has a free workplace – hire: %2$s.", "In „%1$s“ ist noch Arbeit frei – heuere an: %2$s.");
         t.add("advice.kingdomsatwar.next_build", "Useful next: build “%s”.", "Als Nächstes nützlich: Bau „%s“.");
         t.add("advice.kingdomsatwar.next_homes", "%1$s more residents and this is a %2$s: build “%3$s” for them.",
                 "Noch %1$s Bewohner bis zur Stufe „%2$s“: Bau „%3$s“ für sie.");
-        t.add("advice.kingdomsatwar.next_hire", "%1$s more residents and this is a %2$s: there are free beds – hire someone.",
-                "Noch %1$s Bewohner bis zur Stufe „%2$s“: Es sind Betten frei – heuere jemanden an.");
-        t.add("advice.kingdomsatwar.all_well", "All is well.", "Alles steht gut.");
+        t.add("advice.kingdomsatwar.next_hire", "%1$s more residents and this is a %2$s: there is a free bed – hire: %3$s.",
+                "Noch %1$s Bewohner bis zur Stufe „%2$s“: Ein Bett ist frei – heuere an: %3$s.");
+        t.add("advice.kingdomsatwar.next_work", "%1$s more residents and this is a %2$s: they need work – build “%3$s”.",
+                "Noch %1$s Bewohner bis zur Stufe „%2$s“: Sie brauchen Arbeit – bau „%3$s“.");
+        t.add("advice.kingdomsatwar.next_wait", "%1$s more residents and this is a %2$s. The builders are already at it.",
+                "Noch %1$s Bewohner bis zur Stufe „%2$s“. Die Baumeister sind schon dabei.");
+        t.add("advice.kingdomsatwar.all_well", "All is well. The way to the crown is under “Crown”.", "Alles steht gut. Wie es zur Krone geht, steht unter „Krone“.");
+    }
+
+    /** Warum an einer Baustelle gerade niemand arbeitet: kurz auf der Karte, beim Darüberfahren ganz – und was hilft. */
+    private static void pauses(HeroLang.Text t) {
+        pause(t, "next", "up next", "als Nächstes", "The builders finish the site above first.", "Die Baumeister machen erst die Baustelle darüber fertig.",
+                "With ▲ you can bring this one forward.", "Mit ▲ ziehst du diese vor.");
+        t.add("gui.kingdomsatwar.town.pause.next.later", "later", "danach");
+        pause(t, "no_builder", "no builder", "kein Baumeister", "Nobody is building here: the settlement has no builder.",
+                "Hier baut niemand: Die Siedlung hat keinen Baumeister.", "Hire one under “Hire”.", "Heuere unter „Anheuern“ einen an.");
+        pause(t, "away", "builder far away", "Baumeister weit weg", "The builder is too far away right now.", "Der Baumeister ist gerade zu weit weg.",
+                "He carries on as soon as someone is near him again. If he never returns, dismiss him and hire a new one.",
+                "Er macht weiter, sobald wieder jemand in seiner Nähe ist. Taucht er nie wieder auf, entlass ihn und heuere einen neuen an.");
+        pause(t, "uprising", "uprising!", "Aufstand!", "The builder has joined the uprising.", "Der Baumeister macht beim Aufstand mit.",
+                "Defeat the rebels or remit all taxes under “Rule”.", "Besiege die Aufständischen oder erlass unter „Herrschaft“ alle Steuern.");
+        pause(t, "alarm", "alarm!", "Alarm!", "The builders have taken shelter.", "Die Baumeister haben sich in Sicherheit gebracht.",
+                "Defeat the attackers – then they carry on.", "Besiege die Angreifer – dann bauen sie weiter.");
+        pause(t, "hungry", "builder is hungry", "Baumeister hungert", "The builder is hungry and does not work.", "Der Baumeister hungert und arbeitet nicht.",
+                "Put food into the storage.", "Leg Essen ins Lager.");
+        pause(t, "off", "closing time", "Feierabend", "The builders are done for today.", "Die Baumeister haben Feierabend.",
+                "They carry on in the morning – even while you are away.", "Morgen früh bauen sie weiter – auch wenn du nicht da bist.");
+        pause(t, "material", "waiting", "wartet", "The builder waits for building materials.", "Der Baumeister wartet auf Baustoffe.",
+                "Put what is missing into the storage.", "Leg ins Lager, was fehlt.");
+    }
+
+    private static void pause(HeroLang.Text t, String id, String shortEn, String shortDe, String en, String de, String helpEn, String helpDe) {
+        t.add("gui.kingdomsatwar.town.pause." + id, shortEn, shortDe);
+        t.add("gui.kingdomsatwar.town.pause." + id + ".full", en, de);
+        t.add("gui.kingdomsatwar.town.pause." + id + ".help", helpEn, helpDe);
     }
 
     /** Ausbessern und Abreißen. */
@@ -224,6 +285,16 @@ final class TownLifeLang {
                 "Ein Wirt in einer Taverne würde für alle kochen – das Essen reichte um die Hälfte länger.");
         t.add("gui.kingdomsatwar.town.food.garrison", "Soldiers who stand guard here eat from the storage too.",
                 "Soldaten, die hier Wache stehen, essen mit.");
+        t.add("gui.kingdomsatwar.town.food.yesterday", "Yesterday the farmers brought %s meals to the storage, %s were eaten.",
+                "Gestern brachten die Bauern %s Mahlzeiten ins Lager, %s wurden gegessen.");
+        t.add("gui.kingdomsatwar.town.beds.hint", "%s beds in houses. %s more can camp at the banner until there are enough houses.",
+                "%s Betten in den Häusern. Dazu können %s am Banner lagern, bis es genug Häuser gibt.");
+        t.add("gui.kingdomsatwar.town.beds.homeless", "Without a bed: %s – that weighs on the mood. Build houses.",
+                "Ohne Bett: %s – das drückt auf die Stimmung. Bau Häuser.");
+        t.add("gui.kingdomsatwar.town.beds.camp", "Without a bed: %s – nobody minds that in a camp.", "Ohne Bett: %s – in einem Lager stört das noch niemanden.");
+        t.add("gui.kingdomsatwar.town.mood", "Mood: %s", "Stimmung: %s");
+        t.add("gui.kingdomsatwar.town.mood.faster", "Everyone works %s %% faster", "Alle arbeiten %s %% schneller");
+        t.add("gui.kingdomsatwar.town.mood.slower", "Everyone works %s %% slower", "Alle arbeiten %s %% langsamer");
         t.add("gui.kingdomsatwar.town.tools", "The smith has made good tools: today everyone works a fifth faster.",
                 "Der Schmied hat gutes Werkzeug gemacht: Heute arbeiten alle um ein Fünftel schneller.");
         t.add("gui.kingdomsatwar.town.no_tools",

@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Das Stadtbanner: ein zwei Blöcke hohes Banner an einem Mast auf einem Steinsockel. Wer es aufstellt, gründet seine
  * Siedlung (jeder Spieler hat eine); Rechtsklick öffnet das Stadtfenster. Nur der Gründer kann es abbauen – die
- * Siedlung bleibt dann bestehen, bis wieder ein Banner steht.
+ * Siedlung bleibt dann bestehen, bis wieder ein Banner steht (seit 1.0 Beta 18 nur in der Nähe ihrer Häuser).
  */
 public class TownBannerBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -92,7 +92,7 @@ public class TownBannerBlock extends HorizontalDirectionalBlock {
         if (level instanceof ServerLevel server && placer instanceof ServerPlayer player) {
             TownManager.FoundResult result = TownManager.placeBanner(player, server, pos);
             switch (result) {
-                case HAS_BANNER, TOO_CLOSE -> {
+                case HAS_BANNER, TOO_CLOSE, OTHER_WORLD, TOO_FAR -> {
                     // nicht erlaubt: Banner wieder abbauen und zurückgeben
                     level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
@@ -100,18 +100,21 @@ public class TownBannerBlock extends HorizontalDirectionalBlock {
                         player.getInventory().placeItemBackInInventory(new ItemStack(this), Prediction.SERVER_ONLY);
                     }
                     Town own = Towns.of(server.getServer()).byOwner(player.getUUID());
-                    if (result == TownManager.FoundResult.HAS_BANNER && own != null) {
+                    BlockPos where = own == null ? null : result == TownManager.FoundResult.HAS_BANNER ? own.banner()
+                            : result == TownManager.FoundResult.TOO_FAR ? TownManager.nearestHouse(own, pos) : null;
+                    if (where != null) {
                         // keine Koordinaten: Entfernung und Himmelsrichtung
-                        double dx = own.banner().getX() + 0.5 - player.getX();
-                        double dz = own.banner().getZ() + 0.5 - player.getZ();
+                        double dx = where.getX() + 0.5 - player.getX();
+                        double dz = where.getZ() + 0.5 - player.getZ();
                         player.sendSystemMessage(Component.translatable(result.key(), Component.literal(own.name()),
                                 io.github.sirschrolli.kingdomsatwar.rules.Compass.roughDistance(dx, dz),
                                 io.github.sirschrolli.kingdomsatwar.rules.Compass.describe(dx, dz)).withStyle(ChatFormatting.RED));
                     } else {
-                        player.sendSystemMessage(Component.translatable(result.key()).withStyle(ChatFormatting.RED));
+                        player.sendSystemMessage(Component.translatable(result.key(), Component.literal(own == null ? "" : own.name()))
+                                .withStyle(ChatFormatting.RED));
                     }
                 }
-                case MOVED -> {
+                case MOVED, MOVED_AWAY -> {
                     Town own = Towns.of(server.getServer()).byOwner(player.getUUID());
                     if (own != null) {
                         player.sendSystemMessage(Component.translatable(result.key(), Component.literal(own.name())).withStyle(ChatFormatting.GREEN));

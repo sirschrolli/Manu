@@ -402,16 +402,23 @@ public final class CatchUp {
         return deliver(level, town, field, yield, stack -> hungry && TownFood.nutrition(stack) > 0);
     }
 
-    /** Der Schmied schmilzt Erz aus dem Lager (halb so schnell wie vor Ort) – außer Eisen und Kupfer, solange die Baustelle Metall braucht. */
+    /**
+     * Der Schmied schmilzt Erz aus dem Lager (halb so schnell wie vor Ort). Der Baustelle fehlt dadurch nichts: Die Barren liegen gleich
+     * wieder im Lager, und der Baumeister nimmt sie so gern wie rohes Eisen.
+     */
     static int smelt(ServerLevel level, Town town, long ticks) {
         int left = (int) (ticks / (2L * Jobs.ShopJob.SMELT));
         int done = 0;
         for (Item[] melt : Jobs.ShopJob.MELTS) {
-            int n = !Jobs.ShopJob.spare(level, town, melt[0]) ? 0 : Math.min(left, TownStorage.count(level, town, melt[0]));
+            int n = Math.min(left, TownStorage.count(level, town, melt[0]));
             if (n <= 0) {
                 continue;
             }
-            int fuel = TownStorage.takeItem(level, town, Items.COAL, (n + Jobs.ShopJob.PER_COAL - 1) / Jobs.ShopJob.PER_COAL).getCount();
+            int coal = (n + Jobs.ShopJob.PER_COAL - 1) / Jobs.ShopJob.PER_COAL;
+            int fuel = TownStorage.takeItem(level, town, Items.COAL, coal).getCount();
+            if (fuel <= 0) {
+                fuel = TownStorage.takeItem(level, town, Items.CHARCOAL, coal).getCount();
+            }
             ItemStack raw = TownStorage.takeItem(level, town, melt[0], Math.min(n, fuel * Jobs.ShopJob.PER_COAL));
             if (!raw.isEmpty()) {
                 TownStorage.store(level, town, new ItemStack(melt[1], raw.getCount()), town.banner());
@@ -494,6 +501,9 @@ public final class CatchUp {
             int count = stack.getCount();
             boolean first = urgent.test(stack);
             ItemStack rest = first ? TownStorage.store(level, town, stack, near) : stack;
+            if (first && TownFood.nutrition(stack) > 0) {
+                town.life().brought(TownLife.day(level), TownFood.nutrition(stack) * (count - rest.getCount()));
+            }
             if (!rest.isEmpty() && chest != null) {
                 rest = TownStorage.insert(chest, rest);
             }

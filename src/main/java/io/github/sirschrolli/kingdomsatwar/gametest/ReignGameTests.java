@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
+import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Coronation;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
@@ -96,6 +97,11 @@ final class ReignGameTests {
             helper.assertTrue(citizen != null, "Bürger nicht erschienen");
             citizens.add(citizen);
         }
+        // jeder hat ein Bett (weit draußen, nie geladen): Wer keins hat, murrt seit 1.0 Beta 18 – hier geht es nur um die Herrschaft
+        for (int i = 0; i * 2 < professions.length; i++) {
+            town.addBuilding(new Town.Building(BuildingType.HOUSE, town.banner().offset(20000 + 100 * i, 0, 0), Rotation.NONE, 0));
+        }
+        TownManager.assignHomes(level, town);
         return new Setup(lord, town, citizens, new ArrayList<>());
     }
 
