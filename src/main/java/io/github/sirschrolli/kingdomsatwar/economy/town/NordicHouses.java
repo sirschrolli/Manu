@@ -300,7 +300,7 @@ final class NordicHouses {
         f.front(-3, -3, 8, "|=====|", "|o|o|o|", "|f|f|f|");
         f.back(3, -3, 8, "|=====|", "|ffoff|", "|fffff|");
         f.left(-3, -3, 8, "|=====|", "|fofof|", "|fffff|");
-        f.right(3, -3, 8, "|=====|", "|off_f|", "|fff_f|");
+        f.right(3, -3, 8, "|=====|", "|offf_|", "|ffff_|");
         b.air(-2, 6, -2, 2, 8, 2);
         b.roof(RoofShape.GABLE_Z, -3, -3, 3, 3, 9, roof, frame(), Ornaments.spruceTrim());
         int top = b.roofs();
@@ -309,18 +309,18 @@ final class NordicHouses {
         b.set(0, 10, 3, pane());
         dragonHead(b, 0, top, -4, Direction.NORTH);
         // die Außentreppe steigt an der rechten Seite von vorn nach hinten
-        b.flight(4, 0, -4, Direction.SOUTH, 5, Blocks.SPRUCE_STAIRS);
-        for (int i = 1; i < 5; i++) {
+        b.flight(4, 0, -4, Direction.SOUTH, 6, Blocks.SPRUCE_STAIRS);
+        for (int i = 1; i < 6; i++) {
             b.set(4, i - 1, -4 + i, PlanBuilder.stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.TOP));
         }
-        for (int z = 1; z <= 2; z++) {
+        for (int z = 2; z <= 3; z++) {
             b.set(4, 5, z, planks());
         }
-        b.fill(4, 0, 2, 4, 4, 2, PlanBuilder.log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
-        b.set(4, 6, 2, s(Blocks.SPRUCE_FENCE));
-        b.standingLantern(4, 7, 2, Blocks.LANTERN);
-        b.air(4, 6, 1, 4, 8, 1);
-        b.door(3, 6, 1, Blocks.SPRUCE_DOOR, Direction.WEST);
+        b.fill(4, 0, 3, 4, 4, 3, PlanBuilder.log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
+        b.set(4, 6, 3, s(Blocks.SPRUCE_FENCE));
+        b.standingLantern(4, 7, 3, Blocks.LANTERN);
+        b.air(4, 6, 2, 4, 8, 2);
+        b.door(3, 6, 2, Blocks.SPRUCE_DOOR, Direction.WEST);
         // die Schlafkammer
         b.bed(-2, 6, 1, Blocks.BED.red(), Direction.SOUTH);
         b.bed(-1, 6, 1, Blocks.BED.red(), Direction.SOUTH);

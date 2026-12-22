@@ -182,8 +182,14 @@ final class VillageStamps {
         };
     }
 
-    /** Wie viele Leute in diesem Gebäude wohnen (die Händler der Markthalle wohnen anderswo). */
+    /**
+     * Wie viele Leute in diesem Gebäude mindestens wohnen: Die Händler der Markthalle wohnen anderswo, in der großen Scheune schläft niemand, und
+     * in einer Schmiede genügt ein Schmied (steht dort ein zweites Bett, kommt ein zweiter).
+     */
     static int residents(@Nullable VillageBuilding kind) {
-        return kind == null || kind.market() ? 0 : crew(kind, RandomSource.create(1)).length;
+        if (kind == null || kind.market() || kind == VillageBuilding.BARN) {
+            return 0;
+        }
+        return kind == VillageBuilding.SMITHY ? 1 : crew(kind, RandomSource.create(1)).length;
     }
 }

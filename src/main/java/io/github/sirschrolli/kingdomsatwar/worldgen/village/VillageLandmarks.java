@@ -326,7 +326,7 @@ final class VillageLandmarks {
         a.door(2, 0, Direction.SOUTH);
         VillageBuildings.entrance(a, piece, 2, 2);
         for (int y : new int[] {4, 7}) {
-            b.set(2, y, 4, Blocks.IRON_BARS.defaultBlockState());
+            // (hinten kein Fenster: dort lehnt die Leiter, und an einer Chunkgrenze blieb sie sonst ohne Halt)
             b.set(0, y, 2, Blocks.IRON_BARS.defaultBlockState());
             b.set(4, y, 2, Blocks.IRON_BARS.defaultBlockState());
         }

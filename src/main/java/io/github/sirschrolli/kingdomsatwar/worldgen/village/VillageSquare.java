@@ -226,6 +226,11 @@ final class VillageSquare {
             b.set(x, 7, 0, a.roofBlock());
             b.set(x, 8, 0, a.roofSlab(SlabType.BOTTOM));
         }
+        if (p.fine()) {
+            // seit 1.0 Beta 17: Über dem Rähm blieb unter der Traufe ein Spalt offen
+            b.fill(-2, 5, -2, 2, 5, -2, p.trimPlanks());
+            b.fill(-2, 5, 2, 2, 5, 2, p.trimPlanks());
+        }
         // Giebelfelder
         for (int sx = -2; sx <= 2; sx += 4) {
             b.set(sx, 5, -1, p.trimPlanks());

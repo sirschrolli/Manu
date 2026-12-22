@@ -174,7 +174,7 @@ final class VillagePlanner {
             order.addFirst(this.forced);
         }
         // im Moor gibt es nur drei Grundrisse: Passt keiner, bekommt jeder eine zweite Gelegenheit (mit anderen Wegen)
-        while (order.size() < 5) {
+        while (!order.isEmpty() && order.size() < 5) {
             order.addAll(List.copyOf(order));
         }
         String reason = "roads";

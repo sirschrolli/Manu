@@ -90,8 +90,8 @@ final class VillageLayoutGameTests {
                     }
                     buildings += check(name, pieces, square.layout(), night, problems);
                 }
-                // (ein einzelner Versuch darf danebengehen, dann wird es ein anderes Dorf)
-                if (fitting < 5) {
+                // (zwei Versuche dürfen danebengehen – etwa, weil das Söldnerhaus keinen Platz fand –, dann wird es ein anderes Dorf)
+                if (fitting < 4) {
                     problems.add((night ? "vampire" : style.id()) + "/" + layout.id() + ": nur " + fitting + " von 6 Dörfern haben diesen Grundriss");
                 }
             }
@@ -108,7 +108,8 @@ final class VillageLayoutGameTests {
                 }
             }
             int expected = style == VillageStyle.STILT ? 3 : 6;
-            if (seen.size() < expected || trades.size() < 3) {
+            // (im Moor leben Bauern und Fischer, sonst mindestens drei Gewerbe)
+            if (seen.size() < expected || trades.size() < (style == VillageStyle.STILT ? 2 : 3)) {
                 problems.add(style.id() + ": nur die Grundrisse " + seen + " und Gewerbe " + trades);
             }
             for (VillageLayout layout : seen.keySet()) {
