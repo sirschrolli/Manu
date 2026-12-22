@@ -55,7 +55,7 @@ async function runAll() {
   const dimension = world.getDimension("overworld");
   for (const rule of ["domobspawning false", "dodaylightcycle false", "doweathercycle false", "doimmediaterespawn true"]) dimension.runCommand(`gamerule ${rule}`);
   dimension.runCommand(`tickingarea add circle ${HOME.x} 0 ${HOME.z} 3 kaw_probe true`);
-  await loaded(dimension, HOME);
+  for (const [dx, dz] of [[0, 0], [-17, -17], [17, -17], [-17, 17], [17, 17]]) await loaded(dimension, { x: HOME.x + dx, y: HOME.y, z: HOME.z + dz });   // die ganze Platte, sonst scheitert „fill“
   const totals = [0, 0];
   for (const { name, run, seconds } of probes) {
     floor(dimension);

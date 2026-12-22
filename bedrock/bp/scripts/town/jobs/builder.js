@@ -1,0 +1,505 @@
+// Der Baumeister: holt Baustoffe aus dem Lager, räumt den Platz, legt das Fundament und setzt dann Block für Block – so weit er reicht. Wird es ihm
+// zu hoch, stockt er ein Gerüst unter seinen Füßen auf. Fehlt ein Baustoff, steht über seinem Kopf und am Banner, was. Er macht immer erst eine
+// Baustelle fertig, dann die nächste. Mehrere Baumeister bauen gemeinsam an derselben.
+import { system } from "@minecraft/server";
+import { go } from "../../core/mind.js";
+import { sound } from "../../core/fx.js";
+import { join, t, tell } from "../../core/text.js";
+import { HURRY, changed, standNear, standable } from "../../core/walk.js";
+import { citizensOf, gesture, hold, jobTasks, besideBanner } from "../citizens.js";
+import { spot } from "../plans.js";
+import { nameOf, siteName } from "../sites.js";
+import { P, dimensionOf, rulersOnline, save } from "../state.js";
+import { chests, containerAt, hasStorage, nearestChest, stock, store, take } from "../storage.js";
+import { asItem, tear } from "../upkeep.js";
+import { sign, unsign } from "../signs.js";
+import { JOBS, materialName } from "../types.js";
+import { carried, dust, lack, workOf, wrapUp } from "../work.js";
+import { corvee } from "../reign.js";
+
+const REACH = 4, UP = 4, DOWN = 3, WINDOW = 140, LOAD = 256, AHEAD = 640, MAX_SCAFFOLD = 28;
+const SCAFFOLD = "kingdomsatwar:builder_scaffold";
+/** Für Proben: was der Baumeister alles getan hat. */
+export const tally = { placed: 0, far: 0, climbs: 0, raises: 0, fetches: 0, stands: 0, waits: 0 };
+
+const feetOf = entity => {
+  const p = entity.location;
+  return { x: Math.floor(p.x), y: Math.floor(p.y + 0.3), z: Math.floor(p.z) };
+};
+const reaches = (feet, at) => Math.hypot(at.x - feet.x, at.z - feet.z) <= REACH && at.y - feet.y <= UP && feet.y - at.y <= DOWN;
+const isScaffold = (dimension, at) => dimension.getBlock(at)?.typeId === SCAFFOLD;
+const onScaffold = body => {
+  const f = feetOf(body.entity);
+  return isScaffold(body.entity.dimension, { x: f.x, y: f.y - 1, z: f.z });
+};
+
+function* build(body) {
+  const { town } = body;
+  hold(body, undefined);
+  const site = town.sites[0];
+  if (!site) {
+    yield* bringBack(body);
+    body.idle = "no_project";
+    yield* wander(body);
+    return;
+  }
+  const work = workOf(town, site);
+  if (!work.dimension.isChunkLoaded(P(site.at))) return yield 100;
+  try {
+    if (work.down) yield* tearDown(body, work);
+    else {
+      if (!work.clear) yield* work.survey();
+      if (work.clear?.length) yield* clearing(body, work);
+      if (work.clear && !work.clear.length && !site.cleared) site.cleared = true, save();
+      yield* raising(body, work);
+    }
+  } finally {
+    letGo(body, work);
+  }
+}
+jobTasks.builder = build;
+
+/** Bricht er ab (Feierabend, Alarm), gibt er seinen Schritt frei und klettert vom Gerüst. */
+function letGo(body, work) {
+  for (const [i, who] of work.taken) if (who === body.id) work.taken.delete(i);
+  if (!body.entity.isValid) return;
+  unsign(`lack ${body.id}`);
+  const feet = feetOf(body.entity), door = spot(work.site, work.plan.door ?? [0, 0, 0]);
+  if (feet.y > work.site.at[1] + 1 && (onScaffold(body) || feet.x >= work.box.x0 && feet.x <= work.box.x1 && feet.z >= work.box.z0 && feet.z <= work.box.z1)) {
+    const down = standNear(body.entity.dimension, door, { to: 4, up: 2, down: 3 });
+    if (down) body.entity.teleport(down);
+  }
+}
+
+function* wander(body) {
+  const spotNear = standNear(body.entity.dimension, besideBanner(body.town), { to: 3 });
+  if (spotNear) yield* go(body, spotNear, { reach: 2.5, jump: false, patience: 400 });
+  yield 80;
+}
+
+// ------------------------------------------------------------------------------------------------ Räumen
+function* clearing(body, work) {
+  const { entity } = body, { dimension } = work;
+  hold(body, "minecraft:iron_shovel");
+  let credit = 0;
+  while (work.clear.length) {
+    const at = work.clear[0], feet = feetOf(entity);
+    // geräumt wird Lage für Lage von oben, aus der Nähe; Baumkronen holt er vom Boden aus herunter
+    if (Math.hypot(at.x - feet.x, at.z - feet.z) > 7) {
+      const stand = standNear(dimension, { x: at.x, y: work.site.at[1], z: at.z }, { from: 1, to: 6, up: 5, down: 4 });
+      if (stand) yield* go(body, stand, { reach: 2, patience: 300 });
+    }
+    lookAt(body, at);
+    gesture(entity, "work");
+    credit += body.pace * 5;
+    let loud = true;
+    for (; credit >= 1 && work.clear.length; credit--) {
+      const next = work.clear.findIndex(p => p.y === at.y && Math.hypot(p.x - at.x, p.z - at.z) < 5), p = work.clear.splice(Math.max(0, next), 1)[0];
+      const block = dimension.getBlock(p);
+      if (!block || block.isAir) continue;
+      if (loud) sound(dimension, "dig.grass", p, { volume: 0.5 });
+      loud = false;
+      tear(work.town, work.site, block, { id: block.typeId, material: -1 });
+      if (Math.random() < 0.3) dust(dimension, p, 1);
+    }
+    yield 5;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ Bauen
+/** Würde er sich selbst einmauern? (Auf den Block an seinen Füßen steigt er hinauf.) */
+const inMyWay = (work, step, feet) => step.i >= work.base && step.x === feet.x && step.z === feet.z && step.y === feet.y + 1;
+
+/** Der nächste Schritt in Reichweite: der erste der Front, der nicht vergeben ist und dessen Nachbarn schon stehen. */
+function pick(body, work) {
+  const feet = feetOf(body.entity);
+  for (let k = 0; k < work.front.length; k++) {
+    const step = work.front[k], other = work.taken.get(step.i);
+    if (other !== undefined && other !== body.id || !reaches(feet, step) || inMyWay(work, step, feet) || work.early(step)) continue;
+    if (work.needs(step.i)) return step;
+    work.finish(step.i);                                                  // hat sich schon erledigt
+    k--;
+  }
+  return undefined;
+}
+/** Wohin als Nächstes? Mehrere Baumeister fangen an verschiedenen Stellen an. */
+function target(body, work) {
+  const crew = citizensOf(work.town).filter(b => b.me.job === "builder"), mine = work.front.filter(step => (work.taken.get(step.i) ?? body.id) === body.id && !work.early(step));
+  return mine[Math.min(mine.length - 1, Math.max(0, crew.indexOf(body)) * 30)] ?? mine[0];
+}
+
+function* raising(body, work) {
+  const { entity, me, town } = body, { site } = work, has = m => m < 0 || me.mat?.[m] > 0;
+  let credit = 0, far = 0;
+  body.idle = undefined;
+  for (;;) {
+    if (town.sites[0] !== site) return;                                   // vorgezogen, aufgegeben oder fertig
+    if (!work.fill(WINDOW)) {
+      yield 1;
+      continue;
+    }
+    let step = pick(body, work);
+    if (!step && !work.front.length) {
+      if (!work.finished) {
+        yield 5;
+        continue;
+      }
+      yield* bringBack(body);
+      if (work.finished && town.sites.includes(site)) wrapUp(work);
+      return;
+    }
+    const near = !!step;
+    step ??= target(body, work);
+    if (!step) {
+      yield 20;                                                           // die letzten Blöcke setzt gerade ein anderer
+      continue;
+    }
+    if (!has(step.m)) {
+      yield* fetch(body, work, step.m);
+      yield 2;
+      continue;
+    }
+    if (!near && far <= 0) {
+      work.taken.set(step.i, body.id);
+      const ok = yield* approach(body, work, step);
+      if (ok) {
+        yield 1;
+        continue;
+      }
+      far = 20;                                                           // nirgends ein Platz: die nächsten vom Rand aus
+    }
+    if (!near) far--;
+    hold(body, JOBS.builder.tool);
+    lookAt(body, step);
+    gesture(entity, "work");
+    credit = Math.min(3, credit + (body.pace ?? 1) * (corvee(town) ? 1.5 : 1));
+    let loud = true;
+    for (let most = site.fast ? 12 : Math.floor(credit); most > 0 && step; most--) {
+      lay(body, work, step.i, loud);
+      if (!site.fast) credit--;
+      loud = false;
+      if (most > 1) {
+        step = pick(body, work);
+        if (step && !has(step.m)) step = undefined;
+      }
+    }
+    yield site.fast ? 6 : 3;
+  }
+}
+
+/** Setzt einen Block und bezahlt ihn aus der Tasche. */
+function lay(body, work, i, loud = true) {
+  const m = work.cost(i), at = work.at(i), feet = feetOf(body.entity);
+  if (m >= 0) body.me.mat[m]--;
+  work.apply(i, loud);
+  tally.placed++;
+  // steht er selbst dort, steigt er auf den neuen Block
+  if (i >= work.base && at.x === feet.x && at.z === feet.z && at.y === feet.y && !standable(work.dimension, feet)) {
+    const p = body.entity.location;
+    body.entity.teleport({ x: p.x, y: at.y + 1, z: p.z });
+  }
+}
+
+/** Geht an eine Stelle, von der aus er `at` erreicht. `true`: dort (oder die Lage hat sich geändert); `false`: nirgends ein Platz. */
+function* approach(body, work, at) {
+  const { entity } = body, { dimension, site } = work;
+  tally.stands++;
+  let feet = feetOf(entity);
+  // auf dem Gerüst neben dem Block: aufstocken
+  if (onScaffold(body) && Math.hypot(at.x - feet.x, at.z - feet.z) <= REACH && at.y > feet.y && canRaise(work, feet)) {
+    if (yield* raise(body, work, Math.max(feet.y + 1, at.y - 2))) return true;
+  }
+  const stand = findStand(work, at, feet, body);
+  if (stand) {
+    if (yield* go(body, stand, { reach: 0.6, up: 0.8, speed: HURRY, jump: false, patience: 240 })) return true;
+    (work.bad ??= new Set()).add(`${stand.x},${stand.y},${stand.z}`);
+  }
+  const column = findColumn(work, at, feet);
+  if (column) {
+    if (onScaffold(body)) yield* climbDown(body, work);
+    const base = { x: column.x + 0.5, y: column.y, z: column.z + 0.5 };
+    if (!(yield* go(body, base, { reach: 0.35, up: 1.2, speed: HURRY, wait: 20, patience: 400 }))) entity.teleport(base);
+    if (yield* raise(body, work, column.top)) return true;
+  }
+  if (onScaffold(body)) {
+    yield* climbDown(body, work);
+    return true;
+  }
+  feet = feetOf(entity);
+  if (Math.hypot(at.x - feet.x, at.z - feet.z) > 8) {
+    const near = standNear(dimension, { x: at.x, y: site.at[1], z: at.z }, { from: 1, to: 7, up: 4, down: 4 });
+    if (near) yield* go(body, near, { reach: 1.5, speed: HURRY, wait: 20, patience: 300 });
+  }
+  tally.far++;
+  return false;
+}
+
+/** Wie viele der nächsten Schritte er von hier aus erreicht. */
+function covers(work, p, me) {
+  let n = 0;
+  for (const step of work.front) if (reaches(p, step) && (!me || (work.taken.get(step.i) ?? me) === me)) n++;
+  return n;
+}
+
+/** Ein Platz, auf dem er stehen kann und von dem aus er den Block erreicht – möglichst nah und so, dass er von dort viel schafft. */
+function findStand(work, at, feet, body) {
+  const { dimension } = work, found = [];
+  for (let dy = -UP; dy <= DOWN; dy++) {
+    const y = at.y + dy, climb = Math.abs(y - feet.y);
+    // hinauf auf Wände und Böden geht es nur von dort aus, wo er schon oben ist; am Boden sucht er am Boden
+    if (climb > (feet.y > work.site.at[1] + 1 ? 3 : 1.5)) continue;
+    for (let dx = -3; dx <= 3; dx++) {
+      for (let dz = -3; dz <= 3; dz++) {
+        if (Math.hypot(dx, dz) > REACH - 0.5 || !dx && !dz && dy > -2) continue;
+        const p = { x: at.x + dx, y, z: at.z + dz };
+        if (work.bad?.has(`${p.x + 0.5},${p.y},${p.z + 0.5}`) || !standable(dimension, p) || willBe(work, p) || willBe(work, { ...p, y: y + 1 })) continue;
+        found.push({ p, score: Math.hypot(p.x - feet.x, p.z - feet.z) + climb * 2 });
+      }
+    }
+  }
+  found.sort((a, b) => a.score - b.score);
+  let best, bestScore = -Infinity;
+  for (const { p, score } of found.slice(0, 40)) {
+    const worth = Math.min(40, covers(work, p, body.id)) - score * 1.5;
+    if (worth <= bestScore) continue;
+    bestScore = worth;
+    best = { x: p.x + 0.5, y: p.y, z: p.z + 0.5 };
+  }
+  return best;
+}
+/** Kommt an diese Stelle noch ein Block des Plans? */
+function willBe(work, p) {
+  const { site } = work, dx = p.x - site.at[0], dz = p.z - site.at[2], r = (4 - site.r) & 3;
+  const [x, z] = r === 0 ? [dx, dz] : r === 1 ? [-dz, dx] : r === 2 ? [-dx, -dz] : [dz, -dx];
+  return work.planned.has(`${x},${p.y - site.at[1]},${z}`);
+}
+
+/** Eine Säule für ein Gerüst: unten begehbar, bis oben frei, und der Plan braucht sie nicht. */
+function findColumn(work, at, feet) {
+  const { dimension, site } = work, top = Math.max(site.at[1], at.y - 2);
+  let best, bestScore = Infinity;
+  for (let dx = -3; dx <= 3; dx++) {
+    for (let dz = -3; dz <= 3; dz++) {
+      const h = Math.hypot(dx, dz);
+      if (h < 1 || h > REACH - 0.5) continue;
+      const x = at.x + dx, z = at.z + dz, score = Math.hypot(x - feet.x, z - feet.z) + h + (work.columnsUp.has(`${x},${z}`) ? -4 : 0) - Math.min(30, covers(work, { x, y: top, z })) * 0.7;
+      if (score >= bestScore) continue;
+      const base = footing(work, x, z);
+      if (base === undefined || top - base > MAX_SCAFFOLD || top - base < 1) continue;
+      let free = true;
+      for (let y = base; y <= top + 1 && free; y++) free = !willBe(work, { x, y, z }) && open(dimension, { x, y, z });
+      if (!free) continue;
+      bestScore = score;
+      best = { x, y: base, z, top };
+    }
+  }
+  return best;
+}
+const open = (dimension, p) => {
+  const block = dimension.getBlock(p);
+  return !!block && (block.isAir || block.typeId === SCAFFOLD || standable(dimension, p));
+};
+/** Der Boden einer Säule in der Nähe des Geländes: erste Lage, auf der man stehen kann. */
+function footing(work, x, z) {
+  const { dimension, site } = work;
+  for (let y = site.at[1] + 3; y >= site.at[1] - 5; y--) {
+    const p = { x, y, z };
+    if (isScaffold(dimension, p)) continue;
+    if (standable(dimension, p) || isScaffold(dimension, { x, y: y + 1, z }) && open(dimension, p) && !dimension.getBlock({ x, y: y - 1, z })?.isAir) return y;
+  }
+  return undefined;
+}
+
+function canRaise(work, feet) {
+  for (const y of [feet.y, feet.y + 1, feet.y + 2]) {
+    const p = { x: feet.x, y, z: feet.z };
+    if (willBe(work, p) || !open(work.dimension, p)) return false;
+  }
+  return feet.y - work.site.at[1] < MAX_SCAFFOLD;
+}
+
+/** Stockt das Gerüst unter seinen Füßen auf (oder klettert ein stehendes hinauf), bis er auf Höhe `top` steht. `false`: Es ging nicht. */
+function* raise(body, work, top) {
+  const { entity } = body, { dimension } = work, start = feetOf(entity), x = start.x + 0.5, z = start.z + 0.5;
+  tally.climbs++;
+  const column = work.columnsUp.get(`${start.x},${start.z}`) ?? { x: start.x, z: start.z, y0: start.y, y1: start.y - 1 };
+  work.columnsUp.set(`${start.x},${start.z}`, column);
+  for (let y = start.y; y < top; y++) {
+    const at = { x: start.x, y, z: start.z }, block = dimension.getBlock(at);
+    if (!block) return y > start.y;
+    if (block.typeId !== SCAFFOLD) {
+      if (!block.isAir && !standable(dimension, at)) return y > start.y;
+      if (y > start.y && willBe(work, { ...at, y: y + 1 })) return true;
+      block.setType(SCAFFOLD);
+      changed(dimension, at);
+      sound(dimension, "dig.wood", at, { volume: 0.5, pitch: 1.1 });
+      tally.raises++;
+    }
+    column.y1 = Math.max(column.y1, y);
+    entity.clearVelocity();
+    entity.teleport({ x, y: y + 1, z });
+    yield 4;
+  }
+  return top > start.y;
+}
+
+/** Klettert vom Gerüst herunter und tritt neben die Säule. */
+function* climbDown(body, work) {
+  const { entity } = body, { dimension } = work, start = feetOf(entity), x = start.x + 0.5, z = start.z + 0.5;
+  let y = start.y;
+  while (isScaffold(dimension, { x: start.x, y: y - 1, z: start.z })) y--;
+  for (let at = start.y; at > y; at -= 0.6) {
+    entity.clearVelocity();
+    entity.teleport({ x, y: Math.max(y, at), z });
+    yield 1;
+  }
+  const exit = standNear(dimension, { x: start.x, y, z: start.z }, { from: 1, to: 3, up: 1, down: 2 });
+  entity.teleport(exit ?? { x, y, z });
+  yield 2;
+}
+
+function lookAt(body, at) {
+  const p = body.entity.location, dx = at.x + 0.5 - p.x, dz = at.z + 0.5 - p.z;
+  if (dx * dx + dz * dz > 0.3) body.entity.setRotation({ x: Math.max(-60, Math.min(60, -Math.atan2(at.y + 0.5 - p.y - 1.6, Math.hypot(dx, dz)) * 180 / Math.PI)), y: Math.atan2(-dx, dz) * 180 / Math.PI });
+}
+
+// ------------------------------------------------------------------------------------------------ Baustoffe
+/** „40 Holz und 12 Stein“ */
+export function lackText(need) {
+  const parts = need.map((n, m) => n > 0 && t("message.kingdomsatwar.town.lack.units", n, materialName(m))).filter(Boolean);
+  return parts.length ? join(...parts.flatMap((part, i) => [i === 0 ? "" : t(`message.kingdomsatwar.town.lack.${i === parts.length - 1 ? "and" : "comma"}`), part])) : "";
+}
+
+function* fetch(body, work, m) {
+  const { town, me, entity } = body, { dimension } = work;
+  tally.fetches++;
+  if (onScaffold(body)) yield* climbDown(body, work);
+  if (!hasStorage(town) || stock(town)[m] <= 0) {
+    yield* wait(body, work, m);
+    return;
+  }
+  const chest = nearestChest(town, entity.location);
+  const stand = standNear(dimension, chest, { from: 1, to: 2, up: 1, down: 2 });
+  hold(body, undefined);
+  yield* go(body, stand ?? chest, { reach: stand ? 1 : 2.5, patience: 1200 });
+  lookAt(body, chest);
+  sound(dimension, "random.chestopen", chest, { volume: 0.5 });
+  gesture(entity, "work");
+  yield 12;
+  const want = work.demand(AHEAD);
+  me.mat ??= [0, 0, 0];
+  for (let k = 0; k < 3; k++) {
+    const n = Math.min(LOAD, want[k]) - me.mat[k];
+    if (n > 0) me.mat[k] += take(town, k, n);
+  }
+  save();
+  sound(dimension, "random.chestclosed", chest, { volume: 0.5 });
+  if (me.mat[m] > 0) unsign(`lack ${town.id}`);
+}
+
+const TELL_EVERY = 6000;
+/** Wartet, bis der fehlende Baustoff im Lager liegt, und zeigt, was fehlt: über seinem Kopf, am Banner und (selten) im Chat. */
+function* wait(body, work, m) {
+  const { town, entity } = body, { site } = work;
+  tally.waits++;
+  body.idle = "material";
+  site.wait = m;
+  hold(body, undefined);
+  const missing = () => town.sites[0] === site && !(hasStorage(town) && stock(town)[m] > 0);
+  const show = ticks => {
+    const need = lack(town, site), text = join("§c", t("kaw.town.lack"), " §e", lackText(need));
+    sign(`lack ${body.id}`, entity, text, { ticks });
+    sign(`lack ${town.id}`, { dimension: entity.dimension, at: { x: town.banner[0] + 0.5, y: town.banner[1], z: town.banner[2] + 0.5 } }, join(siteName(site), "\n", text), { ticks, high: 2.9 });
+    if (site.told > system.currentTick) return;
+    site.told = system.currentTick + TELL_EVERY;
+    for (const player of rulersOnline(town)) tell(player, "§6", t(`message.kingdomsatwar.town.${hasStorage(town) ? "waiting" : "no_storage"}`, nameOf(site), lackText(need)));
+  };
+  try {
+    show(400);
+    const stand = standNear(entity.dimension, besideBanner(town), { to: 2 });
+    if (stand && Math.hypot(entity.location.x - stand.x, entity.location.z - stand.z) > 6) yield* go(body, stand, { reach: 2, patience: 380 });
+    while (missing()) {
+      show(80);
+      yield 40;
+    }
+  } finally {
+    delete site.wait;
+    unsign(`lack ${body.id}`);
+    unsign(`lack ${town.id}`);
+    body.idle = undefined;
+  }
+}
+
+/** Bringt übrige Baustoffe zurück ins Lager. */
+function* bringBack(body) {
+  const { me, town, entity } = body;
+  if (!me.mat?.some(n => n > 0) || body.brought > system.currentTick) return;
+  body.brought = system.currentTick + 1200;
+  if (!chests(town).length) return;
+  if (onScaffold(body)) {
+    const down = standNear(entity.dimension, entity.location, { from: 1, to: 6, up: 0, down: 30 });
+    if (down) entity.teleport(down);
+  }
+  const chest = nearestChest(town, entity.location), stand = standNear(entity.dimension, chest, { from: 1, to: 2, up: 1, down: 2 });
+  yield* go(body, stand ?? chest, { reach: stand ? 1 : 2.5, patience: 1200 });
+  if (!containerAt(entity.dimension, chest)) return;
+  lookAt(body, chest);
+  gesture(entity, "work");
+  sound(entity.dimension, "random.chestopen", chest, { volume: 0.5 });
+  for (let k = 0; k < 3; k++) {
+    while (me.mat[k] > 0) {
+      const n = Math.min(64, me.mat[k]), rest = store(town, asItem(k, n), chest);
+      me.mat[k] -= n - (rest?.amount ?? 0);
+      if (rest) break;                                                    // voll
+    }
+  }
+  if (!me.mat.some(n => n > 0)) delete me.mat;
+  save();
+  yield 10;
+}
+
+// ------------------------------------------------------------------------------------------------ Abreißen
+function* tearDown(body, work) {
+  const { entity, me, town } = body, { site, dimension } = work;
+  hold(body, "minecraft:iron_pickaxe");
+  let credit = 0;
+  while (!work.finished) {
+    if (town.sites[0] !== site) return;
+    const i = work.site.n;
+    if (!work.needs(i)) {
+      let skipped = 0;
+      while (!work.finished && skipped++ < 120 && !work.needs(work.site.n)) work.finish(work.site.n);
+      yield 1;
+      continue;
+    }
+    const at = work.at(i), feet = feetOf(entity);
+    if (Math.hypot(at.x - feet.x, at.z - feet.z) > 7) {
+      const stand = standNear(dimension, { x: at.x, y: site.at[1], z: at.z }, { from: 1, to: 6, up: 3, down: 4 });
+      if (stand) yield* go(body, stand, { reach: 2, patience: 300 });
+    }
+    lookAt(body, at);
+    gesture(entity, "work");
+    credit = Math.min(12, credit + 5 * (body.pace ?? 1));
+    let loud = true;
+    while (credit >= 1 && !work.finished) {
+      credit--;
+      const k = work.site.n, block = work.needs(k) && dimension.getBlock(work.at(k));
+      if (block) {
+        const kind = tear(town, site, block, work.piece(k));
+        if (kind >= 0 && ++work.torn[kind] % 2 === 0) (me.mat ??= [0, 0, 0])[kind]++;      // die Hälfte lässt sich wieder verwenden
+        if (loud) sound(dimension, "dig.stone", work.at(k), { volume: 0.7 });
+        loud = false;
+        dust(dimension, work.at(k), 1);
+      }
+      work.finish(k);
+    }
+    yield 6;
+  }
+  body.brought = 0;
+  yield* bringBack(body);
+  if (town.sites.includes(site)) wrapUp(work);
+}
+
+/** Braucht die Baustelle gerade etwas, das fehlt? (Für den Rat und das Fenster.) */
+export const waitingFor = (town, site = town.sites[0]) => (site && site.wait !== undefined ? lack(town, site) : undefined);
+export { carried, dimensionOf };

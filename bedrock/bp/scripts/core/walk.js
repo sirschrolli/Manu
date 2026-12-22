@@ -5,7 +5,7 @@
 //   const state = walkTo(bürger, { x, y, z }, { speed: STROLL, reach: 1.5 });   // immer wieder aufrufen; dasselbe Ziel stört nichts
 //      "there"  ist da (näher als `reach`)       "going"  unterwegs (oder sucht noch)
 //      "lost"   es gibt keinen Weg; er steht so nah am Ziel, wie es ging – nach acht Sekunden (sieht es niemand: nach zwei) wird er hingesetzt
-//               und gilt als da; mit jump: false bleibt er stehen
+//               und gilt als da; `wait` ändert die Frist (Ticks), mit jump: false bleibt er stehen
 //   stopWalk(wesen)          anhalten
 //   walking(wesen)           geht er gerade?
 //   seen(dimension, ort)     könnte es ein Spieler sehen?
@@ -233,7 +233,7 @@ export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMI
     const dx = Math.abs(x - tx), dz = Math.abs(z - tz);
     return (Math.max(dx, dz) + 0.414 * Math.min(dx, dz) + Math.abs(y - ty) * 0.8) * 1.15;
   };
-  const known = new Map(), nodes = [], heap = new Heap();
+  const known = new Map(), heap = new Heap();
   const visit = (x, y, z, cost, parent) => {
     const key = code(x, y, z), old = known.get(key);
     if (old !== undefined && (old.done || old.cost <= cost)) return;
@@ -383,7 +383,7 @@ export const tally = { walks: 0, arrived: 0, hops: 0, jumps: 0, lost: 0, searche
 
 const near = (p, to, reach, up = 1.6) => (p.x - to.x) ** 2 + (p.z - to.z) ** 2 <= reach * reach && Math.abs(p.y - to.y) <= up;
 
-export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = true, limit = LIMIT } = {}) {
+export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = true, wait = 160, limit = LIMIT } = {}) {
   let walk = walks.get(entity.id);
   if (near(entity.location, to, reach, up)) {
     if (walk) finish(walk);
@@ -394,7 +394,7 @@ export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = t
     return "there";
   }
   if (!walk || walk.settled || (walk.to.x - to.x) ** 2 + (walk.to.y - to.y) ** 2 + (walk.to.z - to.z) ** 2 > 0.3 || walk.reach !== reach) {
-    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, limit, index: 0, since: system.currentTick, stuck: 0, tries: 0, best: Infinity, fresh: true };
+    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, wait, limit, index: 0, since: system.currentTick, stuck: 0, tries: 0, best: Infinity, fresh: true };
     walks.set(entity.id, walk);
     tally.walks++;
     ask(walk);
@@ -475,7 +475,7 @@ function step(walk, now) {
       tally.lost++;
     }
     const waited = now - walk.lost;
-    if (walk.jump && (waited > 160 || waited > 40 && !seen(entity.dimension, p) && !seen(entity.dimension, walk.to))) {
+    if (walk.jump && (waited > walk.wait || waited > 40 && !seen(entity.dimension, p) && !seen(entity.dimension, walk.to))) {
       if (leap(walk)) return;
       walk.lost = now;
     }
