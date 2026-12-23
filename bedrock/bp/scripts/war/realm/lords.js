@@ -2,6 +2,7 @@
 // ihm in Bündnis und Fehde. Reine Regeln über `bonds` (siehe unten); Fenster und Boten stehen in lordwindows.js.
 //
 //   bonds: [{ a, b, kind: "alliance"|"war", since }], truces: [{ a, b, until }], fealties: { Vasall: { liege, since, day, owed, due } }
+import { answer as question } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { book } from "../../core/store.js";
 import { townOf } from "../links.js";
@@ -120,4 +121,6 @@ const between = (a, b) => {
 };
 export const enemies = (a, b) => between(a, b) === "war";
 allyRule((a, b) => (["fellow", "alliance", "vassal", "liege"].includes(between(a, b)) ? true : undefined));
+// Wer in Fehde liegt, hilft dem anderen nicht auf und schlägt keine Kombos mit ihm (story/downed.js, story/combos.js)
+question("feud", ({ player, other }) => !!player && !!other && player.id !== other.id && enemies(player.id, other.id) || undefined);
 foeRule((side, seen) => (side.lord && seen.side.lord && side.lord !== seen.side.lord && enemies(side.lord, seen.side.lord) ? true : undefined));

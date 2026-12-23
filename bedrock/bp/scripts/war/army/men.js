@@ -21,7 +21,9 @@ import { levelFor, minLevel, strength, total } from "./veterancy.js";
 import { standNear } from "../../core/walk.js";
 import { station } from "./garrison.js";
 
-const NUMBER = "kaw:man", OWN = "kaw:soldier";
+const NUMBER = "kaw:man";
+/** Hier steht am Wesen selbst, wer er ist, solange er keinem Herrn dient (Söldner, Dorfwache). */
+export const OWN = "kaw:soldier";
 
 // ------------------------------------------------------------------------------------------------ Angaben
 export const levelOf = me => levelFor(me.x);

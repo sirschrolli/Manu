@@ -100,5 +100,6 @@ export const alliedEntities = (a, b) => a.id === b.id || allied(sideOf(a), sideO
 
 /** Fragt die angemeldeten Regeln: true, false oder undefined. */
 export const foeByRule = (side, seen) => asked(foeRules, "Feinde", side, seen);
-/** Spieler, die niemand angreift. */
-export const outOfPlay = player => player.typeId === "minecraft:player" && ["Creative", "Spectator"].includes(player.getGameMode());
+/** Spieler, die niemand angreift: im Kreativmodus, als Zuschauer, im Warteraum – oder verwundet am Boden. */
+export const outOfPlay = player => player.typeId === "minecraft:player"
+  && (["Creative", "Spectator"].includes(player.getGameMode()) || !!ask("downed", { player }, false) || !!ask("waiting", { player }, false));

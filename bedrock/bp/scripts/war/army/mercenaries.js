@@ -1,5 +1,6 @@
 // Söldner: An der Tafel im Söldnerhaus jedes Dorfs warten jeden Morgen bis zu drei Kämpfer auf einen Herrn, fast immer ein Ritter darunter. Die Tafel
 // (ein Block mit eigenem Takt) sieht nach, ob ein neuer Tag begonnen hat.
+import { ask } from "../../core/bus.js";
 import { block } from "../../core/components.js";
 import { particle } from "../../core/fx.js";
 import { book } from "../../core/store.js";
@@ -12,7 +13,7 @@ import { HOLD, randomRank, randomType } from "./types.js";
 import { minLevel, total } from "./veterancy.js";
 
 const MOST = 3, RADIUS = 16;
-/** Ort der Tafel -> { day, village } */
+/** Ort der Tafel -> { day } */
 const boards = book("kaw:boards", () => ({}));
 const keyOf = (dimension, { x, y, z }) => `${dimension.id}|${x},${y},${z}`;
 
@@ -58,12 +59,7 @@ export function boardTick(dimension, board) {
   const first = known.day === undefined;
   known.day = day;
   boards.touch();
-  refill(dimension, board, { arrival: !first, village: known.village });
-}
-/** Zu welchem Dorf eine Tafel gehört (Bauwerke melden es, sobald das Dorf steht). */
-export function nameBoard(dimension, board, village) {
-  (boards.data[keyOf(dimension, board)] ??= {}).village = village;
-  boards.touch();
+  refill(dimension, board, { arrival: !first, village: String(ask("village_name", { dimension, at: board }, "")) || undefined });
 }
 block("kingdomsatwar:war_board", {
   onTick: ({ block: b, dimension }) => boardTick(dimension, b.location),

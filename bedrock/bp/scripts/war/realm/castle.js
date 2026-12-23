@@ -189,10 +189,9 @@ function take(player, place, realm) {
   for (const other of world.getAllPlayers()) tell(other, "§6", t("realm.kingdomsatwar.conquer.announce", player.name, shortName(realm)));
   tell(player, "§6", t("kaw.war.trophy", shortName(realm)));
   tell(player, "§e", t("realm.kingdomsatwar.conquer.tribute"));
-  emit("hero_xp", { player, amount: 2500, reason: "conquest" });
+  emit("hero_xp", { player, amount: 500, reason: "conquest" });
   emit("castle_taken", { player, realm: realm.id, castle: place.id });
   emit("moment", { player, id: "castle_taken" });
-  emit("feat", { player, id: "kingdoms/castle" });
   return true;
 }
 /** Der Wappenschild des Reichs mit seinem Namen. */

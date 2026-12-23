@@ -107,7 +107,7 @@ touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
   const { me } = f;
   tapped(player);
   if (f.side.guard && !me.hall) {
-    if (me.guard) actionbar(player, "§6", t("message.kingdomsatwar.soldier.village_guard", nameOf(me), me.guard));
+    if (me.guard && me.guard !== "-") actionbar(player, "§6", t("message.kingdomsatwar.soldier.village_guard", nameOf(me), me.guard));
     salute(f);
     return undefined;
   }
@@ -190,7 +190,6 @@ export function rankUp(player, f) {
   dress(f);
   note(f);
   celebrate(player, f);
-  emit("feat", { player, id: "kingdoms/rank_up", amount: me.r });
   return "trained";
 }
 /** Bildet ihn zu einer anderen Art aus: Name, Rang, Erfahrung und Herr bleiben; Waffen vom Spieler gehen zurück. */

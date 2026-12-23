@@ -1,7 +1,7 @@
 // Kopfgeld mit einem echten Spieler: Steckbrief nehmen, das Lager der Bande finden, einen Räuber zur Aufgabe zwingen, fesseln, abführen, einsperren, den
 // Hauptmann ausliefern oder seinen Ring zur Tafel bringen; Lösegeld; Piraten.
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
-import { ask, on } from "../core/bus.js";
+import { ask, emit, on } from "../core/bus.js";
 import { count, total } from "../core/coins.js";
 import { alive, health, hurt } from "../core/combat.js";
 import { gameTime } from "../core/clock.js";
@@ -36,6 +36,13 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   ok(!!gang && gang.reward === list[0].reward && feats.includes("kingdoms/wanted"), `Steckbrief ${JSON.stringify(wanted)}`);
   if (!gang) return;
   equal(offers(dimension, board)[0].state, 0, "vergeben");
+  // der Söldner in der Schänke weiß davon; eine überfallene Karawane bringt den Steckbrief ihrer Räuber heim
+  const next = ask("wanted", { from: at, radius: 2000 });
+  equal([next?.x, next?.z, next?.reward], [gang.x, gang.z, gang.reward], "der nächste Gesuchte");
+  emit("caravan_robbed", { player: me, dimension, at: board, from: "Lindenhain", x: at.x + 1500, z: at.z, lost: 120 });
+  await wait(45);
+  const note = dimension.getEntities({ type: "minecraft:item", location: board, maxDistance: 4 }).map(e => e.getComponent("minecraft:item").itemStack).find(s => s.typeId === "kingdomsatwar:wanted_poster"), thief = gangOf(wantedOn(note)?.gang);
+  ok(thief?.loot === 120 && thief.id !== gang.id && flat(thief, at) > 300, `kein Steckbrief auf dem Kartentisch: ${JSON.stringify(thief ?? null)}`);
   await openPoster(me, paper);
   equal(ask("trail", { player: me, poster: paper })?.gang, gang.id, "der Spürhund kennt die Fährte");
   // das Lager entsteht, wenn man näher kommt

@@ -329,10 +329,10 @@ function score(t, own, dimension, player, helm) {
     particle(dimension, "crit", spot, { count: 18, spread: 0.3, speed: 0.3 });
   }
   hit(player, n === 0 ? "§c" : n === 3 ? "§6" : "§e", n === 0 ? "weak" : n === 1 ? "shield" : n === 3 ? "master" : helm ? "helm" : "broken");
-  if (n === 3 && (tests.unhorse || Math.random() < unhorseChance(skillOf(opponent(t))))) unhorse(t, own, dimension, player);
+  if (n === 3 && (tests.unhorse ?? Math.random() < unhorseChance(skillOf(opponent(t))))) unhorse(t, own, dimension, player);
 }
 /** Nur für Proben: Ein Meisterstoß hebt ihn immer aus dem Sattel (`unhorse`), den Spieler hebt keiner heraus (`firm`). */
-export const tests = { unhorse: false, firm: false };
+export const tests = { unhorse: undefined, firm: false };
 
 /** Der Ritter fliegt aus dem Sattel: Er landet neben seinem Ross und sinkt auf ein Knie; das Ross läuft weiter. */
 function unhorse(t, own, dimension, player) {

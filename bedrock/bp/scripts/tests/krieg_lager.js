@@ -1,8 +1,8 @@
 // Das Heer im Lager mit einem echten Spieler: Feldscher, Feldherrentisch (heilen, befördern, ausbilden, Proviant), Söldnertafel, Zelt in der Nacht,
 // Feldküche, Truppen verleihen – und die Werkzeuge für Spielleiter.
-import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { give, total as purse } from "../core/coins.js";
-import { ask } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { isNight } from "../core/sky.js";
 import { marked } from "../core/screen.js";
@@ -10,7 +10,7 @@ import { gather, resetGroups } from "../story/group.js";
 import { answers, probe } from "./lib/probe.js";
 import { openAdmin } from "../core/admin.js";
 import { buildYard, callArmy, callGang, giveTroops, setStanding } from "../war/admin.js";
-import { fullLife, life, setShare } from "../war/fighter.js";
+import { everyFighter, fighterOf, fullLife, life, setShare } from "../war/fighter.js";
 import { dismiss, raise } from "../war/army/men.js";
 import { lend, lendable, near, recall } from "../war/army/loans.js";
 import { mercenariesAt, refill } from "../war/army/mercenaries.js";
@@ -34,7 +34,7 @@ const clearMen = me => {
 };
 
 probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player(), bag = me.getComponent("minecraft:inventory").container, table = { x: at.x + 2, y: at.y, z: at.z + 2 };
+  const { me, act } = await player(), bag = me.getComponent("minecraft:inventory").container, table = { x: at.x + 2, y: at.y, z: at.z + 2 };
   dimension.setBlockType(table, "kingdomsatwar:recruitment_table");
   const knight = raise(me, "knight", dimension, { x: at.x - 3, y: at.y, z: at.z }), surgeon = raise(me, "field_surgeon", dimension, { x: at.x - 6, y: at.y, z: at.z });
   await wait(20);
@@ -74,9 +74,12 @@ probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimens
   ok(missing(menOf(me.id)) < lack, `Proviant fehlt noch immer: ${missing(menOf(me.id))} von ${lack}`);
   // das Schild über der Schnellleiste
   const target = fresh ?? surgeon;
-  me.teleport({ x: target.entity.location.x + 4, y: at.y, z: target.entity.location.z }, { facingLocation: target.entity.getHeadLocation() });
-  await wait(25);
-  const plate = JSON.stringify(marked(me, "kaw:hudT") ?? "");
+  let plate = "";
+  for (let i = 0; i < 6 && !plate.includes(target.me.name); i++) {
+    await act("lookAtEntity", target.entity.id);
+    await wait(10);
+    plate = JSON.stringify(marked(me, "kaw:hudT") ?? "");
+  }
   ok(plate.includes("▌") && plate.includes(target.me.name), `kein Schild über dem Soldaten: ${plate.slice(0, 160)}`);
   clearMen(me);
   await wait(10);
@@ -99,7 +102,21 @@ probe("Lager: Söldner", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([menOf(me.id).length, before > purse(me), !!first.me.hall], [1, true, false], "angeheuert und bezahlt");
   for (const f of mercenariesAt(dimension, board)) f.entity.remove();
   clearMen(me);
-}, { seconds: 40 });
+  // die Dorfwache dient keinem, auch wenn jemand danebensteht; aus dem Ei gehört er dem, der ihn holt
+  const spot = { x: at.x + 2.5, y: at.y, z: at.z + 1.5 }, watchman = dimension.spawnEntity("kingdomsatwar:swordsman", spot);
+  emit("person_placed", { entity: watchman, place: { kind: "village_timber", id: "probe", x: spot.x, y: spot.y, z: spot.z, data: {} }, details: {} });
+  const own = dimension.spawnEntity("kingdomsatwar:archer", { ...spot, z: at.z - 2.5 }), wolf = dimension.spawnEntity("minecraft:zombie", { ...spot, x: at.x - 6.5 });
+  await wait(30);
+  const f = fighterOf(watchman);
+  equal([!!f?.side.guard, f?.me.m, f?.me.o ?? null, menOf(me.id).length, fighterOf(own)?.side.lord === me.id], [true, PATROL, null, 1, true], "Dorfwache und Rekrut");
+  for (let i = 0; i < 12 && alive(wolf); i++) {
+    if (i % 3 === 0) say("Wache", { sie: watchman.location, Ziel: f?.target?.typeId, denkt: f?.next, jetzt: system.currentTick, er: wolf.location, Leben: wolf.getComponent("minecraft:health").currentValue, Seite: f?.side });
+    await wait(10);
+  }
+  ok(!alive(wolf), "die Dorfwache lässt den Zombie laufen");
+  for (const e of [watchman, wolf]) if (e.isValid) e.remove();
+  clearMen(me);
+}, { seconds: 60 });
 
 probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player(), base = { x: at.x + 5, y: at.y, z: at.z };
@@ -130,6 +147,7 @@ probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, w
   }
   say("Nachtruhe", { Zelt: man.tent && [man.tent.key, man.setOut], gemieden: man.yielded, müde: man.drowsy, Ziel: man.target?.typeId, verwundet: man.lastHurt, Nacht: isNight(man.entity), wach: ask("sleepless", {}, false), Befehl: man.me.m, wo: man.entity.location, schläft: slept, Abstand: flat(man.entity.location, { x: base.x + 0.5, z: base.z }), Leben: life(man) });
   ok(slept && flat(man.entity.location, { x: base.x + 0.5, z: base.z - 0.5 }) < 1.6, "er legt sich nicht ins Zelt");
+  await wait(80);                                                          // (wer nur kurz lag, hat nicht durchgeschlafen)
   world.setTimeOfDay(1000);
   await wait(60);
   equal(man.entity.getProperty("kingdomsatwar:rest"), 0, "am Morgen steht er auf");
@@ -176,12 +194,13 @@ probe("Lager: Verleihen und Werkzeuge", async ({ ok, equal, player, dimension, a
   await wait(10);
   ok(!!gang && freeBandits(dimension, gang, 30).length >= 3, `Räuberlager: ${gang && freeBandits(dimension, gang, 30).length}`);
   for (const e of freeBandits(dimension, at, 90)) e.remove();
-  // der Eintrag im Menü der Spielleiter
+  // der Eintrag im Menü der Spielleiter (in der Mitte der Platte, damit kein Ross hinunterfällt)
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 7.5 });
   answers(me, ["kaw.war.admin.title", "kaw.war.admin.troops", "kaw.war.admin.troops.riders"]);
   await openAdmin(me);
   await wait(25);
   const riders = menOf(me.id);
-  say("Rosse", dimension.getEntities({ type: "kingdomsatwar:warhorse" }).map(h => [h.getProperty("kingdomsatwar:cloth"), Math.round(h.location.x), Math.round(h.location.z)]));
+  say("Rosse", [...everyFighter()].filter(f => f.me?.t === "lancer").map(f => [f.me.n, f.mount?.isValid, Math.round(f.entity.location.x), Math.round(f.entity.location.y), Math.round(f.entity.location.z)]), dimension.getEntities({ type: "kingdomsatwar:warhorse" }).map(h => [h.getProperty("kingdomsatwar:cloth"), Math.round(h.location.x), Math.round(h.location.z)]));
   ok(riders.length === 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).length >= 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).every(h => h.getProperty("kingdomsatwar:cloth") === 12), `Lanzenreiter: ${riders.length}`);
   ok(alive(me), "");
   clearMen(me);

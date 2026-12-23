@@ -56,7 +56,7 @@ export function callArmy(player, realm) {
   makeEnemy(realm.id, player.id);
   const town = ownTownOf(player.id);
   if (town?.up && player.dimension.id === OVER && march(realm, player, town)) return [];
-  const men = band(realm, 2, 1).slice(0, 9).map(role => muster(player.dimension, role, realm, around(player, 22)));
+  const men = band(realm, 2, 1).slice(0, 9).map(role => muster(player.dimension, role, realm, around(player, 14)));
   tell(player, "§c", A("army.done", fullName(realm)));
   sound(player.dimension, "raid.horn", player.location, { volume: 1 });
   return men;

@@ -90,6 +90,9 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource: d }) => hurtEntity.id === me.id && damage > 0 && say("verletzt", { damage, Ursache: d.cause, durch: d.damagingEntity?.isValid && d.damagingEntity.typeId }));
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
+  // gleich mit der weißen Fahne: Über dem Hof schössen die Wachen sonst auf ihn wie auf jeden, der ungebeten kommt
+  me.runCommand("replaceitem entity @s slot.weapon.mainhand 0 banner 1 15");
+  lookForFlag(me);
   // das nächste kleine Reich, dessen Sitz nicht im Meer liegt
   let realm, place;
   for (let i = 0; i < 6 && !place; i++) {
@@ -103,6 +106,8 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   }
   if (!ok(!!place, `${realm.id}: Die Burg steht nicht`)) return;
   castle = { realm, place };
+  // ein simulierter Spieler hält keine Gegend geladen: Das macht eine Tickfläche – auch noch für die nächste Probe
+  await world.tickingAreaManager.createTickingArea("kaw_burg", { dimension: place.dimension, from: { x: place.x - 40, y: 0, z: place.z - 40 }, to: { x: place.x + 40, y: 0, z: place.z + 40 } });
   say("Burg", realm.id, realm.design, [place.x, place.y, place.z], `nach ${Math.round((Date.now() - over) / 1000)} s`);
   // über dem Hof warten, bis alle da sind
   for (let i = 0; i < 40 && place.entry.s < 3; i++) {
@@ -155,8 +160,6 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
 probe("Reiche: Eroberung", async ({ ok, equal, player, wait }) => {
   if (!castle) return void ok(false, "keine Burg");
   const { me } = await player(), { realm, place } = castle, s = place.anchor("standard"), t = place.anchor("throne");
-  // ein simulierter Spieler lädt eine ferne Gegend beim zweiten Mal nicht von selbst: eine Tickfläche hilft nach
-  await world.tickingAreaManager.createTickingArea("kaw_burg", { dimension: place.dimension, from: { x: place.x - 40, y: 0, z: place.z - 40 }, to: { x: place.x + 40, y: 0, z: place.z + 40 } });
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   me.teleport({ x: t.x + 0.5, y: t.y + 1, z: t.z + 0.5 });
   for (let i = 0; i < 30 && !warriorsOf(realm.id, f => f.role.id === "lord").length; i++) await wait(10);

@@ -3,6 +3,7 @@ import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { settleCell } from "../world/plan.js";
 import { garrisonOf } from "../war/realm/diplomacy.js";
+import { lookForFlag } from "../war/realm/flag.js";
 import { castlePlace } from "../war/realm/castle.js";
 import { realmOf, realmsAround, size } from "../war/realm/realms.js";
 import { warriorsOf } from "../war/realm/warriors.js";
@@ -13,6 +14,9 @@ probe("Burg: fort und zurück", async ({ ok, equal, player, dimension, wait }) =
   const { me } = await player();
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
+  // mit der weißen Fahne: Wer ungebeten über dem Hof schwebt, den schießen die Wachen herunter
+  me.runCommand("replaceitem entity @s slot.weapon.mainhand 0 banner 1 15");
+  lookForFlag(me);
   let realm, place;
   for (let i = 0; i < 6 && !place; i++) {
     realm = realmsAround(0, 0, 3000).filter(r => !r.great).sort((a, b) => size(a) - size(b) || Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];

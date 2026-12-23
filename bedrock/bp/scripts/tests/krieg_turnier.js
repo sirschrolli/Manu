@@ -152,7 +152,7 @@ probe("Turnier: gewinnen", async ({ ok, equal, player, dimension, at, wait }) =>
     await wait(1);
   }
   say("Ende", { Gänge: passes, Runden: rounds, gewonnen: t.won, Ruhm: riderOf(me.id)?.m, Rang: rankOf(me.id), Münzen: total(me) - before, Fortschritte: [...new Set(feats)] });
-  Object.assign(tests, { unhorse: false, firm: false });
+  Object.assign(tests, { unhorse: undefined, firm: false });
   ok(passes >= 4, `nur ${passes} Gänge`);
   ok(feats.includes("kingdoms/unhorse"), "keiner fiel aus dem Sattel");
   ok(rounds === 3 && t.won, `nach ${rounds} Runden ausgeschieden`);
@@ -239,6 +239,25 @@ probe("Ritter: Stechpuppe und Reiterhieb", async ({ ok, equal, player, dimension
   say("Hieb", { stehend: still, geritten: ridden });
   ok(still > 0 && ridden > still * 1.2, `Reiterhieb: ${ridden} statt mehr als ${still}`);
   foe.remove();
+  // im Wasserkessel geht die Farbe wieder heraus, Name und Abnutzung bleiben
+  const pot = { x: at.x + 5, y: at.y, z: at.z - 12 }, dyed = new ItemStack("kingdomsatwar:knight_lance_red");
+  dyed.nameTag = "Sturmbrecher";
+  dyed.getComponent("minecraft:durability").damage = 100;
+  horse.getComponent("minecraft:rideable").ejectRiders();
+  me.teleport({ x: pot.x + 0.5, y: at.y, z: pot.z - 1.5 }, { facingLocation: { x: pot.x + 0.5, y: at.y + 0.5, z: pot.z + 0.5 } });
+  dimension.setBlockPermutation(pot, BlockPermutation.resolve("minecraft:cauldron", { cauldron_liquid: "water", fill_level: 6 }));
+  const pressed = world.afterEvents.itemStartUseOn.subscribe(({ itemStack, block }) => say("tippt an", itemStack?.typeId, block.typeId)), touched = world.beforeEvents.playerInteractWithBlock.subscribe(({ itemStack, block }) => say("berührt", itemStack?.typeId, block.typeId));
+  for (const item of [dyed, new ItemStack("kingdomsatwar:steel_barding_blue")]) {
+    bag.setItem(0, item);
+    await wait(4);
+    await act("useOnBlock", 0, pot, "North");
+    await wait(4);
+    const clean = bag.getItem(0);
+    equal([clean?.typeId, clean?.nameTag ?? "", clean?.getComponent("minecraft:durability")?.damage ?? 0], item === dyed ? ["kingdomsatwar:knight_lance", "Sturmbrecher", 100] : ["kingdomsatwar:steel_barding", "", 0], "ausgewaschen");
+  }
+  world.afterEvents.itemStartUseOn.unsubscribe(pressed);
+  world.beforeEvents.playerInteractWithBlock.unsubscribe(touched);
+  equal(dimension.getBlock(pot).permutation.getState("fill_level"), 2, "Wasser verbraucht");
   // schleichend umgeworfen
   horse.getComponent("minecraft:rideable").ejectRiders();
   await wait(3);

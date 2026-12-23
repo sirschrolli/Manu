@@ -10,6 +10,7 @@ import "./army/men.js";
 import "./army/orders.js";
 import "./army/windows.js";
 import "./army/mercenaries.js";
+import "./army/villageguards.js";
 import "./army/follow.js";
 import "./army/surgeon.js";
 import "./army/loans.js";
