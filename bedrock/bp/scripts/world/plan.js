@@ -294,6 +294,7 @@ export async function settleCell(name, cx, cz) {
   try {
     if (!isSettled(name, cx, cz)) await develop(name, cx, cz);
   } finally {
+    queue.delete(keyOf(name, cx, cz));                                     // stand es schon in der Schlange, käme sonst ein zweites Bauwerk daneben
     busy = false;
   }
 }

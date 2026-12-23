@@ -44,7 +44,7 @@ export const ROLES = {
 for (const [id, role] of Object.entries(ROLES)) role.id = id;
 export const WARRIORS = Object.keys(ROLES).map(id => `${S}realm_${id}`);
 /** Farben des Waffenrocks: erst die großen Reiche, dann die der kleinen (tools/kaw/war.py, LIVERIES). */
-const LIVERY = ["eisenmark", "rabenstein", "dornfels", "silberau", "black", "blue", "green", "purple", "red", "white", "yellow"];
+export const LIVERY = ["eisenmark", "rabenstein", "dornfels", "silberau", "black", "blue", "green", "purple", "red", "white", "yellow"];
 export const liveryOf = realm => Math.max(0, LIVERY.indexOf(realm.great ? realm.id : realm.dye));
 
 const CASTLE = 44, LEASH = 70, SHOTS = 26, WATCH = 48;

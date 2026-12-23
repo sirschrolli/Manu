@@ -50,7 +50,7 @@
     "animation.kaw.war.hold_aim": {"loop": true, "override_previous_animation": true, "bones": {
       "rightArm": {"rotation": ["query.target_x_rotation - 84.3", "query.target_y_rotation - 17.2", 0]}, "leftArm": {"rotation": ["query.target_x_rotation - 86", "query.target_y_rotation + 34.4", 0]}
     }},
-    "animation.kaw.war.hold_lance": {"loop": true, "override_previous_animation": true, "bones": {"rightArm": {"rotation": [36, -6, 10]}}},
+    "animation.kaw.war.hold_lance": {"loop": true, "override_previous_animation": true, "bones": {"rightArm": {"rotation": [54, -8, 10]}}},
     "animation.kaw.war.hold_surrender": {"loop": true, "override_previous_animation": true, "bones": {"rightArm": {"rotation": [-160, 0, -17]}, "leftArm": {"rotation": [-160, 0, 17]}}},
     "animation.kaw.war.hold_bound": {"loop": true, "override_previous_animation": true, "bones": {"rightArm": {"rotation": [31, 0, -18.3]}, "leftArm": {"rotation": [31, 0, 18.3]}}},
 

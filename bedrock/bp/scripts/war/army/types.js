@@ -15,7 +15,7 @@ export const TYPES = {
   crossbowman: { health: 28, armor: 8, tough: 0, attack: 2, speed: 0.29, stand: 0.1, faces: 3, coins: 81, bring: 18, main: `${M}crossbow`, woman: true, ranged: true, crossbow: true, clink: 0.15 },
   shieldbearer: { health: 40, armor: 12, tough: 2, attack: 2, speed: 0.27, stand: 0.6, faces: 3, coins: 90, bring: 27, main: `${M}iron_sword`, off: `${S}shield_army`, shielded: true, bearer: true, clink: 0.25 },
   man_at_arms: { health: 52, armor: 18, tough: 4, attack: 4, speed: 0.25, stand: 0.8, faces: 2, coins: 162, bring: 81, main: `${M}mace`, heavy: true, helmet: true, clink: 0.32 },
-  lancer: { health: 44, armor: 14, tough: 3, attack: 3, speed: 0.3, stand: 0.5, faces: 2, coins: 243, bring: 108, main: `${S}knight_lance`, spear: true, helmet: true, mounted: true, clink: 0.25 },
+  lancer: { health: 44, armor: 14, tough: 3, attack: 3, speed: 0.3, stand: 0.5, faces: 2, coins: 243, bring: 108, main: `${S}lance_army`, spear: true, helmet: true, mounted: true, clink: 0.25 },
   engineer: { health: 26, armor: 5, tough: 0, attack: 1.5, speed: 0.3, stand: 0, faces: 3, coins: 72, bring: 18, main: `${M}iron_axe`, woman: true },
   field_surgeon: { health: 26, armor: 4, tough: 0, attack: 1, speed: 0.31, stand: 0, faces: 3, coins: 72, bring: 0, main: `${S}bandage`, woman: true },
 };

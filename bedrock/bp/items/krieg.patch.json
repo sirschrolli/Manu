@@ -12,5 +12,12 @@
         "kingdomsatwar:siege_kit": {}
       }
     }
+  },
+  "quintain": {
+    "minecraft:item": {
+      "components": {
+        "kingdomsatwar:quintain": {}
+      }
+    }
   }
 }

@@ -6,6 +6,7 @@ import { garrisonOf } from "../war/realm/diplomacy.js";
 import { castlePlace } from "../war/realm/castle.js";
 import { realmOf, realmsAround, size } from "../war/realm/realms.js";
 import { warriorsOf } from "../war/realm/warriors.js";
+import { placesNear } from "../world/places.js";
 
 const say = (...x) => console.warn(`[KAW] Wiederkehr: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v))).join(" ")}`);
 probe("Burg: fort und zurück", async ({ ok, equal, player, dimension, wait }) => {
@@ -33,7 +34,8 @@ probe("Burg: fort und zurück", async ({ ok, equal, player, dimension, wait }) =
   }
   await wait(40);
   equal(look("da"), garrisonOf(realm).length, "Besatzung");
-  for (const e of dimension.getEntities({ families: ["kaw_realm"] })) say("vorher", e.typeId.slice(14), [Math.floor(e.location.x), Math.floor(e.location.y), Math.floor(e.location.z)], e.hasComponent("minecraft:persistent") ? "bleibt" : "vergeht");
+  for (const e of dimension.getEntities({ families: ["kaw_realm"] })) say("vorher", e.typeId.slice(14), [Math.floor(e.location.x), Math.floor(e.location.y), Math.floor(e.location.z)], e.getDynamicProperty("kaw:warrior") ?? "ohne Auftrag");
+  say("Orte", placesNear(dimension, place, 120).map(p => [p.kind, p.id, Math.round(p.x), Math.round(p.y), Math.round(p.z), p.entry.s]));
   me.teleport({ x: 0.5, y: 121, z: 0.5 });
   for (const n of [40, 100, 200]) {
     await wait(n);

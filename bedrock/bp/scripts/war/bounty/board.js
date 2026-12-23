@@ -1,0 +1,61 @@
+// Die Steckbrieftafel und der Steckbrief in der Hand (Java: client/bounty/WantedBoardScreen, WantedPosterScreen): drei Gesuchte mit Bild, Kopfgeld und dem Weg
+// zu ihrem Lager. Mit dem Siegelring eines Hauptmanns in der Hand angetippt, zahlt die Tafel das Kopfgeld aus.
+import { block } from "../../core/components.js";
+import { price as money } from "../../core/coins.js";
+import { sound } from "../../core/fx.js";
+import { list } from "../../core/menu.js";
+import { join, lines, t } from "../../core/text.js";
+import { guard, soon } from "../../core/time.js";
+import { world } from "@minecraft/server";
+import { consume, handOf } from "../touch.js";
+import { BROKEN, CAMPED, CAPTURED, CLOSED, OVER, POSTER, RING, WAITING, gangName, offers, take, turnIn, wantedOn, wayTo } from "./gangs.js";
+
+const W = (key, ...args) => t(`gui.kingdomsatwar.wanted.${key}`, ...args), B = (key, ...args) => t(`gui.kingdomsatwar.wanted_board.${key}`, ...args);
+const portrait = face => `textures/kaw/gui/wanted/bandit_captain_${face % 3}`;
+const STATE = { [WAITING]: "waiting", [CAMPED]: "camped", [BROKEN]: "broken", [CLOSED]: "closed", [CAPTURED]: "captured" };
+const STAMP = { [WAITING]: ["taken", "§6"], [CAMPED]: ["taken", "§6"], [BROKEN]: ["broken", "§c"], [CLOSED]: ["closed", "§a"], [CAPTURED]: ["captured", "§c"] };
+
+export function openBoard(player, dimension, at) {
+  if (dimension.id !== OVER) return list(player, { title: B("title"), body: B("none"), entries: [] });
+  const found = offers(dimension, at);
+  return list(player, {
+    title: B("title"), body: found.length ? t("kaw.bounty.board") : B("none"),
+    entries: found.map(offer => {
+      const [stamp, color] = STAMP[offer.state] ?? [];
+      return { text: gangName(offer), info: stamp ? join(color, W(`stamp.${stamp}`)) : money(offer.reward), icon: portrait(offer.face), run: () => openOffer(player, dimension, at, offer) };
+    }),
+  });
+}
+function openOffer(player, dimension, at, offer) {
+  const [stamp, color] = STAMP[offer.state] ?? [], back = () => openBoard(player, dimension, at);
+  return list(player, {
+    title: join("§c§l", W("title")), body: lines(join("§l", gangName(offer), "§r"), join("§7", W("alive"), "§r"), "", join("§6", W("reward"), "§r: ", money(offer.reward)), W("camp", wayTo(at, offer)), stamp && "", stamp && join(color, W(`stamp.${stamp}`), " §7– ", W(`stamp.${stamp}.hint`))),
+    entries: [!stamp && { text: B("take"), icon: "textures/kaw/item/wanted_poster", run: () => void take(player, at, offer) }, { text: t("kaw.war.back"), run: back }],
+  });
+}
+/** Den Steckbrief in der Hand genau ansehen. */
+export function openPoster(player, stack) {
+  const wanted = wantedOn(stack);
+  if (!wanted) return list(player, { title: W("title"), body: t("item.kingdomsatwar.wanted_poster.blank"), entries: [] });
+  const over = player.dimension.id === OVER, [stamp, color] = wanted.state >= BROKEN ? STAMP[wanted.state] : [];
+  return list(player, {
+    title: join("§c§l", W("title")), body: lines(join("§l", gangName(wanted), "§r"), join("§7", W("alive"), "§r"), "", join("§6", W("reward"), "§r: ", money(wanted.reward)), wanted.loot > 0 && join("§6", W("loot"), "§r: ", money(wanted.loot)),
+      over && wanted.state < BROKEN && W("camp", wayTo(player.location, wanted)), "", stamp && join(color, "§l", W(`stamp.${stamp}`), "§r"), join(wanted.state === CLOSED ? "§a" : "§c", W(`state.${STATE[wanted.state] ?? "unknown"}`))),
+    entries: [{ text: t("kaw.war.close"), icon: portrait(wanted.face), run: () => undefined }],
+  });
+}
+block("kingdomsatwar:wanted_board", {
+  onPlayerInteract({ player, block: b, dimension }) {
+    if (!player) return;
+    const item = handOf(player);
+    if (item?.typeId === RING) {
+      if (turnIn(player, item)) consume(player);
+      return;
+    }
+    sound(dimension, "item.book.page_turn", b.location, { volume: 0.8 });
+    openBoard(player, dimension, b.location);
+  },
+});
+world.afterEvents.itemUse.subscribe(guard("Steckbrief", ({ source, itemStack }) => {
+  if (itemStack.typeId === POSTER && source.typeId === "minecraft:player") soon(() => openPoster(source, itemStack), "Steckbrief");
+}));

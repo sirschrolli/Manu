@@ -30,7 +30,7 @@ def attack(ctx) -> dict:
         for modifier in item["components"].get("minecraft:attribute_modifiers", []):
             if modifier.get("type") == "minecraft:attack_damage" and modifier.get("slot") in (None, "mainhand", "any", "hand"):
                 out[name if ":" in name else f"kingdomsatwar:{name}"] = modifier["amount"]
-    return out
+    return out | {f"kingdomsatwar:lance_{name}": out["kingdomsatwar:knight_lance"] for name in (*LIVERIES, "army")}       # mit Wimpel (tourney.py)
 
 
 def save(ctx, path: str, pixels) -> str:
@@ -127,6 +127,22 @@ TILES = {
 }
 
 
+#: Kleine Zeichen für den Text, hell gemalt und durchsichtig: Turniersieg, Tjost
+SIGNETS = {
+    "crown": ["................", "................", "..#....##....#..", "..#....##....#..", "..##..####..##..", "..###.####.###..", "..############..", "..############..", "..####-##-####..", "..############..", "..------------..", "..############..", "................", "................", "................", "................"],
+    "lance": ["..............##", ".............##.", "............##..", "...........##...", "..........##....", ".........##.....", "........##......", ".......##.......", "......##........", "...####.........", "...-###.........", "...##-#.........", "..##..#.........", ".##.............", "##..............", "................"],
+}
+
+
+def signet(rows) -> Image.Image:
+    image = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(rows):
+        for x, mark in enumerate(row):
+            if mark != ".":
+                image.putpixel((x, y), (255, 255, 255, 255) if mark == "#" else (150, 150, 150, 255))
+    return image
+
+
 def tile(marks) -> Image.Image:
     """Ein Feld der Karte, ganz ausgefüllt, damit die Reihen aneinanderstoßen."""
     image, seed = Image.new("RGBA", (16, 16)), np.random.default_rng(3)
@@ -156,8 +172,10 @@ def glyphs(ctx, emblems, coats: dict) -> tuple:
         sheet.paste(Image.fromarray(small_arms(emblems, coats[name]), "RGBA"), (i % 16 * 16, i // 16 * 16))
     for i, marks in enumerate(TILES.values()):
         sheet.paste(tile(marks), (i * 16, 64))
+    for i, rows in enumerate(SIGNETS.values()):
+        sheet.paste(signet(rows), (i * 16, 80))
     save(ctx, "font/glyph_E7", sheet)
-    return {name: chr(0xE700 + i) for i, name in enumerate(ARMS)}, {name: chr(0xE740 + i) for i, name in enumerate(TILES)}
+    return {name: chr(0xE700 + i) for i, name in enumerate(ARMS)}, {name: chr(0xE740 + i) for i, name in enumerate(TILES)} | {name: chr(0xE750 + i) for i, name in enumerate(SIGNETS)}
 
 
 # ------------------------------------------------------------------------------------------------ Waffenröcke
@@ -284,8 +302,9 @@ ROLES = {"footman": 3, "archer": 3, "crossbowman": 2, "knight": 2, "captain": 1,
 def realm_looks(ctx) -> None:
     """Jeder Krieger trägt die Farben seines Reichs: Eigenschaft kingdomsatwar:livery = Waffenrock · 3 + Gesicht."""
     controllers, livery = {}, "query.property('kingdomsatwar:livery')"
-    for role, faces in ROLES.items():
-        name = f"realm_{role}"
+    # der Turnierritter ist gerüstet wie die Ritter der Reiche; einen Federbusch tragen die der großen Reiche immer
+    wearers = [*((f"realm_{role}", role, role, faces) for role, faces in ROLES.items()), ("tourney_knight", "knight", "tourney", ROLES["knight"])]
+    for name, role, short, faces in wearers:
         file = ctx.rp / f"entity/{name}.entity.json"
         if not file.exists():
             ctx.warn(f"Kein Aussehen für {name}")
@@ -306,13 +325,14 @@ def realm_looks(ctx) -> None:
         d = client["minecraft:client_entity"]["description"]
         d["textures"] = {"default": next(iter(paths.values())), **paths}
         base = json.loads((ctx.rp / f"render_controllers/{name}.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"][f"controller.render.kaw.{name}"]
-        controllers[f"controller.render.kaw.war_{role}"] = {
+        plume = f"math.mod({livery}, 3) == 1" + (f" || {livery} < 12" if short == "tourney" else "")
+        controllers[f"controller.render.kaw.war_{short}"] = {
             "geometry": base["geometry"], "materials": base["materials"], "textures": [f"Array.coat[{livery}]"], "arrays": {"textures": {"Array.coat": [f"Texture.{key}" for key in order]}},
-            **({"part_visibility": [{"*": True}, {"plume": f"math.mod({livery}, 3) == 1"}]} if role == "knight" else {})}
-        d["render_controllers"] = [f"controller.render.kaw.war_{role}"]
+            **({"part_visibility": [{"*": True}, {"plume": plume}]} if role == "knight" else {})}
+        d["render_controllers"] = [f"controller.render.kaw.war_{short}"]
         ctx.rewrite("rp", str(file.relative_to(ctx.rp)), client)
     ctx.write("rp", "render_controllers/krieg_reiche.render_controllers.json", {"format_version": "1.10.0", "render_controllers": controllers})
-    looks(ctx, [f"realm_{role}" for role in ROLES], layered=False)
+    looks(ctx, [name for name, *_ in wearers], layered=False)
 
 
 def banner(file, name: str, state: str, turn: int, coat: dict) -> None:

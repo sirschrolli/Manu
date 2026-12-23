@@ -11,6 +11,7 @@ import { go, halt, pace } from "../march.js";
 import { gap, hands } from "../blows.js";
 import { sideOf, allied } from "../sides.js";
 import { giveBeast } from "../links.js";
+import { ARMY_CLOTH, drape } from "../knight/cloth.js";
 import { giveUp } from "./brain.js";
 import { riding, strike } from "../fight.js";
 import { save } from "./roster.js";
@@ -36,7 +37,10 @@ export function saddleUp(dimension, at, { yaw = 0, face = 0, armor = 2, lord, br
   look(horse, breed ?? (face % 2 ? "schimmel" : "friese"));
   horse.setProperty("kingdomsatwar:armor", armor);
   horse.triggerEvent("kaw:saddle");
-  if (lord) horse.setDynamicProperty("kaw:owner", lord);
+  if (lord) {
+    horse.setDynamicProperty("kaw:owner", lord);
+    drape(horse, ARMY_CLOTH);
+  }
   return horse;
 }
 export function mount(rider, horse) {

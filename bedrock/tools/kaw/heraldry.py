@@ -38,6 +38,17 @@ def coats(ctx) -> dict:
     return dict(sorted(out.items()))
 
 
+def shades() -> dict:
+    """In welcher Farbe ein Reich auf Karten, Wimpeln und Schabracken steht: die großen beim Namen, die kleinen nach der Farbe ihres Felds."""
+    out = {}
+    with tarfile.open(BEDROCK / "export/bauwerke.tar.xz") as archive:
+        for member in archive:
+            if member.name.startswith("./castle/") and member.name.endswith(".json"):
+                info = json.load(TextIOWrapper(archive.extractfile(member), "utf-8"))["info"]
+                out[member.name[9:-5] if info["great"] else info["field"]] = info["color"]
+    return out
+
+
 def smooth(a: np.ndarray) -> np.ndarray:
     """Scale3x: verdreifacht ein Bild und rundet dabei die Treppen der Schrägen ab."""
     p = np.pad(a, ((1, 1), (1, 1), (0, 0)), "edge")

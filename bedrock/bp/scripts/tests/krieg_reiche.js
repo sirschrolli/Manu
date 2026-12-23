@@ -6,6 +6,8 @@ import { fools } from "../war/realm/disguise.js";
 import { announceVillage, hoist, villagePrice } from "../war/realm/villages.js";
 import { alert, eyesOn, intruder } from "../war/realm/watch.js";
 import { gameTime } from "../core/clock.js";
+import { windowOpen } from "../core/menu.js";
+import { standNear } from "../core/walk.js";
 import { count, give, total as purse } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { answers, probe } from "./lib/probe.js";
@@ -112,19 +114,26 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   ok(men.every(f => f.w.c === place.id && f.w.p), "ohne Posten");
   equal(envoysOf(realm.id).length, 1, "der Gesandte");
   await wait(100);
-  ok(men.every(f => f.entity.isValid && far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }) < 8), `nicht am Posten: ${men.map(f => (f.entity.isValid ? far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }).toFixed(1) : "fort"))}`);
+  // wer im Hof umhergeht, entfernt sich ein Stück von seinem Platz; die anderen stehen
+  ok(men.every(f => f.entity.isValid && far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }) < (f.role.walks ? 16 : 2.5)), `nicht am Posten: ${men.map(f => (f.entity.isValid ? far(f.entity.location, { x: f.w.p[0] + 0.5, z: f.w.p[2] + 0.5 }).toFixed(1) : "fort"))}`);
   // mit der weißen Fahne an den Hof
   const envoy = envoysOf(realm.id)[0], at = envoy.location;
   me.runCommand("replaceitem entity @s slot.weapon.mainhand 0 banner 1 15");
   equal(lookForFlag(me), true, "weiße Fahne nicht erkannt");
-  me.teleport({ x: at.x + 1.2, y: at.y, z: at.z + 1.2 });
+  const beside = standNear(dimension, at, { from: 1, to: 2 }) ?? { x: at.x + 1.2, y: at.y, z: at.z + 1.2 };
+  me.teleport(beside);
   await wait(40);
   ok(!men.some(f => f.target?.id === me.id), `Wachen greifen den Boten an: ${men.filter(f => f.target).map(f => f.role.id)}`);
   give(me, 400);
   const before = purse(me);
   answers(me, ["gui.kingdomsatwar.envoy.offer.trade", "gui.kingdomsatwar.envoy.do.trade"]);
-  await doIt("interactEntity", envoy.id);
-  await wait(30);
+  for (let i = 0; i < 3 && standing(realm, me.id) !== "trade"; i++) {
+    if (i) say("noch einmal", { lebt: alive(me), weit: far(me.location, envoy.location), hoch: me.location.y - envoy.location.y, Modus: me.getGameMode(), geladen: dimension.isChunkLoaded(envoy.location), Fenster: windowOpen(me) });
+    me.teleport(beside);
+    await doIt("lookAtEntity", envoy.id);
+    await doIt("interactEntity", envoy.id);
+    await wait(30);
+  }
   equal(standing(realm, me.id), "trade", "Handelsvertrag");
   equal(before - purse(me), 27 * size(realm), "Preis des Vertrags");
   // Fahne weg, mit Vertrag weiter willkommen; ein Schlag macht Krieg
@@ -134,7 +143,8 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   const lordly = men.find(f => f.role.id === "lord"), yaw = (lordly.w.y ?? 0) * Math.PI / 180, facing = lordly.entity.location;
   me.teleport({ x: facing.x - Math.sin(yaw) * 3, y: facing.y, z: facing.z + Math.cos(yaw) * 3 });
   equal(declareWar(realm, me.id), "void", "Verträge nichtig");
-  await wait(60);
+  for (let i = 0; i < 12 && !men.some(f => f.entity.isValid && f.target?.id === me.id); i++) await wait(10);
+  await wait(20);
   const angry = men.filter(f => f.entity.isValid && f.target?.id === me.id);
   ok(angry.length > 0, "niemand greift den Feind im Thronsaal an");
   say("Feinde im Thronsaal", angry.map(f => f.role.id), `Leben ${share(men.find(f => f.role.id === "lord")).toFixed(2)}`);

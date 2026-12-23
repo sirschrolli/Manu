@@ -54,3 +54,16 @@ gui.kingdomsatwar.town.reign.fiefs.hint
 direction.kingdomsatwar.*
 siege.kingdomsatwar.*
 tooltip.kingdomsatwar.siege.condition
+tourney.kingdomsatwar.*
+gui.kingdomsatwar.tourney.*
+quintain.kingdomsatwar.*
+gui.kingdomsatwar.town.purse
+bounty.kingdomsatwar.*
+message.kingdomsatwar.bounty.*
+gui.kingdomsatwar.wanted.*
+gui.kingdomsatwar.wanted_board.*
+gui.kingdomsatwar.jail.*
+jail.kingdomsatwar.*
+pirate.kingdomsatwar.*
+item.kingdomsatwar.wanted_poster.*
+item.kingdomsatwar.captain_ring.*

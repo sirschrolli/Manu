@@ -19,7 +19,6 @@ import { actionbar, join, lines, t } from "../../core/text.js";
 import { guard, report, soon } from "../../core/time.js";
 import { mountBelow } from "../../core/riding.js";
 import { keys, onPress } from "../../companions/inputs.js";
-import { eyes } from "../blows.js";
 import { fighterOf } from "../fighter.js";
 import { handOf, consume, touch } from "../touch.js";
 import { sideOf } from "../sides.js";

@@ -28,3 +28,5 @@ import "./realm/villages.js";
 import "./realm/captives.js";
 import "./realm/map.js";
 import "./siege/index.js";
+import "./tourney/index.js";
+import "./bounty/index.js";

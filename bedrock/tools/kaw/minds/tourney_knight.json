@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "kingdomsatwar:hands": {"type": "int", "range": [0, 9], "default": 0, "client_sync": true},
+    "kingdomsatwar:rest": {"type": "int", "range": [0, 3], "default": 0, "client_sync": true},
+    "kingdomsatwar:livery": {"type": "int", "range": [0, 32], "default": 0, "client_sync": true}
+  },
+  "components": {
+    "minecraft:pushable_by_entity": null,
+    "minecraft:leashable": null,
+    "minecraft:damage_sensor": null,
+    "minecraft:hurt_on_condition": null,
+    "minecraft:interact": {"interactions": [{"on_interact": {"filters": {"test": "is_family", "subject": "other", "value": "player"}, "event": "kaw:tap", "target": "self"}, "interact_text": "action.kaw.talk"}]}
+  },
+  "events": {"kaw:tap": {}}
+}
