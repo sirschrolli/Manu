@@ -25,7 +25,7 @@ const FOLK = new Set([VILLAGER, "minecraft:villager_v2"]);
 const SIGHT = 10, HELP = 32, ALARM = 200;
 /** Wer mit einem Vampir nichts zu schaffen haben will, und was er sagt. */
 const SHY = {
-  "kingdomsatwar:guild_herald": "herald", "kingdomsatwar:traveler": "merchant", "kingdomsatwar:traveling_merchant": "merchant", "minecraft:wandering_trader": "merchant",
+  "kingdomsatwar:guild_herald": "herald", "kingdomsatwar:traveler": "merchant", "kingdomsatwar:wandering_trader": "merchant", "minecraft:wandering_trader": "merchant",
   "kingdomsatwar:priest": "priest", "kingdomsatwar:dungeon_trader": "dungeon_trader",
 };
 

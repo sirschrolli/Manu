@@ -36,7 +36,8 @@ const freezes = (biome, y, now) => temperature(biome, y, now) < FROSTY;
 const seen = playerBook("kaw:seasons", () => ({ seen: [] }));
 /** Die Jahreszeit, jede Sekunde neu gerechnet – für alles, was öfter nachsieht. */
 let current = "spring";
-every(20, () => {
+/** Sieht auf den Kalender: Hat eine neue Jahreszeit begonnen? */
+export function checkSeason() {
   const now = (current = season());
   if (own().last !== now) {
     const first = !own().last;
@@ -51,7 +52,8 @@ every(20, () => {
     seen.touch(player);
     if (list.length === SEASONS.length) feat(player, "adventure/four_seasons");
   }
-}, "Jahreszeiten");
+}
+every(20, checkSeason, "Jahreszeiten");
 
 function begin(name) {
   titleAll([SEASON_COLOR[name], nameOf(name)], ["§7", t(`title.kingdomsatwar.season.${name}`)], { fadeIn: 20, stay: 60, fadeOut: 30 });
@@ -70,11 +72,12 @@ export const todayLine = (d = day()) => t("message.kingdomsatwar.season.day", na
 world.afterEvents.playerSpawn.subscribe(guard("Jahreszeiten", ({ player, initialSpawn }) => {
   if (initialSpawn) later(60, () => player.isValid && actionbar(player, SEASON_COLOR[season()], todayLine()), "Jahreszeit");
 }));
-/** Springt zum ersten Tag der nächsten solchen Jahreszeit; die Tageszeit bleibt. */
+/** Springt zum ersten Tag der nächsten solchen Jahreszeit (sie beginnt sofort); die Tageszeit bleibt. */
 export function jumpTo(name) {
   let d = Math.floor(day() / DAYS) * DAYS;
   do d += DAYS; while (seasonOf(d) !== name);
   world.setAbsoluteTime(d * DAY + time());
+  checkSeason();
   return d;
 }
 

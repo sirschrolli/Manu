@@ -1,5 +1,5 @@
 // Wahrsagerin und Kristallkugel, Geisterdorf mit Glocke, die Spur der Expedition, Kalender und Spielleiter-Menü.
-import { BlockVolume, ItemStack, world } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 import { TAROT } from "../data/events.js";
 import { openAdmin } from "../core/admin.js";
 import { hasPose } from "../core/body.js";
@@ -12,19 +12,13 @@ import { underSky } from "../core/sky.js";
 import { isBloodMoon } from "../events/bloodmoon.js";
 import { season } from "../events/calendar.js";
 import { DAY } from "../events/clock.js";
-import { advance, note, NOTE, trail, trailOf } from "../events/expedition/index.js";
+import { forgetTrail, note, NOTE, pitch, trail, trailOf } from "../events/expedition/index.js";
 import { draw, TELLER } from "../events/fortune.js";
 import { GHOST, heardAll, ROLES, rung } from "../events/ghosts.js";
-import { withLoaded } from "../world/load.js";
-import { listen, tap } from "./ereignisse_himmel.js";
 import { spoken } from "../events/words.js";
+import { chestOf, chestWanted, clock, life, listen, rewind, tap } from "./lib/ereignisse.js";
 import { answers, probe } from "./lib/probe.js";
 
-const clock = async (t, wait) => {
-  world.setAbsoluteTime(Math.floor(world.getAbsoluteTime() / DAY) * DAY + t);
-  await wait(3);
-};
-const life = entity => entity.getComponent("minecraft:health");
 const suffers = (me, effect) => (["luck", "unluck"].includes(effect) ? level(me, effect) > 0 : !!me.getEffect(effect));
 
 probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -71,7 +65,7 @@ probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
   await act("interactBlock", ball, "Up");
   await wait(20);
   equal([hasPose(teller, "reading"), marked(me, "kaw:evT")], [false, "aus"], "danach ist alles wie vorher");
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 40 });
 
 probe("Geisterdorf", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -103,42 +97,38 @@ probe("Geisterdorf", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([heard.includes("adventure/ghost_rest"), ghosts[4].getProperty("kingdomsatwar:farewell")], [true, 1], "sie finden Ruhe");
   await wait(85);
   equal([state(), me.getTotalXp() - xp], [["fort", "fort", "fort", "fort", "fort"], 60], "vergangen");
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 40 });
 
-probe("Expedition", async ({ ok, equal, player, dimension, wait }) => {
-  const { me, act } = await player();
-  const origin = { x: 420, y: 70, z: -380 }, key = trailOf(origin), bag = me.getComponent("minecraft:inventory").container;
-  // (andere Themen zeigen auf der Leiste auch etwas)
-  await wait(20);
+// (Die Suche nach den Plätzen dauert, denn dafür lädt die Welt weit weg: tests/lang/ereignisse_weg.js)
+probe("Expedition", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 14.5, y: at.y, z: at.z + 14.5 } });
+  const heard = listen("feat"), key = trailOf({ x: 420, y: 70, z: -380 }), bag = me.getComponent("minecraft:inventory").container, { camps } = trail(key);
+  // die drei Lager auf einer Wiese
+  for (const n of [2, 3, 4]) {
+    dimension.runCommand(`fill ${at.x - 16} ${at.y - 3} ${at.z - 16} ${at.x + 16} ${at.y - 1} ${at.z + 16} grass_block`);
+    dimension.runCommand(`fill ${at.x - 16} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 12} ${at.z + 16} air`);
+    const camp = await pitch(dimension, { x: at.x, z: at.z }, n, key);
+    if (!ok(camp?.y === at.y, `kein Platz für Lager ${n}: ${JSON.stringify(camp)}`)) return;
+    equal(chestOf(dimension, camp), chestWanted(n, me), `Truhe in Lager ${n}`);
+    camps[n - 1] = n < 4 ? { x: camp.x + 200 * (n - 1), y: camp.y, z: camp.z } : camp;
+  }
+  // das Blatt wird zur Karte und zeigt, wo es langgeht (andere Themen zeigen auf der Leiste auch etwas)
   const shown = me.locatorBar.count;
   bag.setItem(0, note(key, 1));
   me.selectedSlotIndex = 0;
   await act("use", 0);
   await wait(3);
   equal([bag.getItem(0)?.typeId, bag.getItem(0)?.nameTag], [NOTE, `§r§6${spoken("item.kingdomsatwar.map.expedition.2", me)}`], "das Blatt ist jetzt eine Karte");
-  let from = origin;
-  for (let leg = 1; leg <= 3; leg++) {
-    const start = Date.now(), camp = await advance(key, leg);
-    if (!ok(camp, `kein Platz für Lager ${leg + 1}`)) return;
-    const far = Math.hypot(camp.x - from.x, camp.z - from.z);
-    ok(far >= 150 && far <= 240, `Lager ${leg + 1} liegt ${far.toFixed(0)} Blöcke weiter`);
-    const found = await withLoaded(dimension, { x0: camp.x - 12, z0: camp.z - 12, x1: camp.x + 12, z1: camp.z + 12 }, () => {
-      const box = new BlockVolume({ x: camp.x - 10, y: camp.y, z: camp.z - 10 }, { x: camp.x + 10, y: camp.y + 1, z: camp.z + 10 });
-      const [chest] = [...dimension.getBlocks(box, { includeTypes: ["minecraft:chest"] }, true).getBlockLocationIterator()], inside = dimension.getBlock(chest)?.getComponent("minecraft:inventory")?.container;
-      const paper = inside?.getItem(13), pages = inside?.getItem(11);
-      return [paper?.getDynamicProperty("kaw:leg"), pages?.getComponent("minecraft:book")?.pageCount, pages?.getComponent("minecraft:book")?.isSigned, pages?.nameTag, 27 - (inside?.emptySlotsCount ?? 27) > (leg < 3 ? 2 : 1), dimension.getBlock({ ...camp, y: camp.y - 1 })?.isAir];
-    }, "expedition_probe");
-    equal(found, [leg < 3 ? leg + 1 : undefined, leg < 3 ? 2 : 3, true, `§r§f${spoken(`book.kingdomsatwar.expedition.${leg + 1}.title`, me)}`, true, false], `Truhe in Lager ${leg + 1}`);
-    console.warn(`[KAW] Lager ${leg + 1} nach ${((Date.now() - start) / 1000).toFixed(1)} s bei ${camp.x} ${camp.y} ${camp.z}`);
-    from = camp;
-  }
-  for (let i = 0; i < 12 && me.locatorBar.count <= shown; i++) await wait(5);
+  for (let i = 0; i < 12 && me.locatorBar.count <= shown; i++) await wait(3);
   equal(me.locatorBar.count, shown + 1, "Stern auf der Ortungsleiste");
   bag.setItem(0);
-  await wait(25);
-  equal([me.locatorBar.count, trail(key).camps.length], [shown, 4], "ohne Karte kein Stern");
-}, { seconds: 90 });
+  me.teleport({ x: at.x + 4.5, y: at.y + 2, z: at.z + 4.5 });
+  await wait(22);
+  equal([me.locatorBar.count, heard.includes("adventure/last_diary")], [shown, true], "ohne Karte kein Stern; am letzten Lager liegt sein letztes Tagebuch");
+  forgetTrail(key);
+  dimension.runCommand(`fill ${at.x - 16} ${at.y - 3} ${at.z - 16} ${at.x + 16} ${at.y - 2} ${at.z + 16} air`);
+}, { seconds: 30 });
 
 probe("Kalender und Spielleiter", async ({ equal, player, wait }) => {
   const { me } = await player({ mode: "Creative" });
@@ -157,5 +147,5 @@ probe("Kalender und Spielleiter", async ({ equal, player, wait }) => {
   await openAdmin(me);
   await wait(3);
   equal(season(), "autumn", "Jahreszeit gesetzt");
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 20 });

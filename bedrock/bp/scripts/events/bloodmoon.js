@@ -2,7 +2,7 @@
 // zweiten Woche, angekündigt erst kurz vor Sonnenuntergang. Mehr und stärkere Monster, niemand findet Schlaf, Vampire nährt er. Wer ein Monster
 // des Blutmonds besiegt, findet selten einen Splitter.
 import { ItemStack, system, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { answer, ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { apply } from "../core/effects.js";
@@ -168,4 +168,6 @@ world.afterEvents.entityDie.subscribe(guard("Blutmond", ({ deadEntity, damageSou
 }));
 export const bloodMoonKills = player => own().kills[player.id] ?? 0;
 
+// Niemand heißt niemand: Auch Dorfbewohner, Bürger und Soldaten fragen danach, ehe sie sich hinlegen – und stehen auf, wenn er aufgeht
+answer("sleepless", () => isBloodMoon() || undefined);
 noSleep(() => (isBloodMoon() ? ["§c", t("message.kingdomsatwar.blood_moon.no_sleep")] : undefined));

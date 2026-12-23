@@ -83,8 +83,6 @@ waagerecht nur das 0,4-Fache weiter. Listen in Ereignissen (`entityItemPickup.it
 ab): immer durch `several(…)` aus `core/several.js` schicken. `getBlockFromRay` und `getBlockFromViewDirection` zählen mit `maxDistance` Blöcke statt Länge und
 übersehen schräg Mauern: nur über `core/ray.js` (`wallAt`, `clear`, `groundY`, `lookedAt`, `aimedAt`). Die Beutebedingung `killed_by_player` ist nie erfüllt, wenn ein Script
 die Tabelle würfelt. Eine Probe kann den Server abstürzen lassen (`[KAW] ABSTURZ`) oder neu starten (`[KAW] NEUSTART`) und danach nachsehen, was noch da ist (tools/bds.sh). Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
-`minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab).
-ab): immer durch `several(…)` aus `core/several.js` schicken. Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
 `minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab). Simulierte Spieler lösen `playerInteractWithEntity` und
 `playerInteractWithBlock` nie aus (echte schon): Wesen über `core/tap.js`, eigene Blöcke über ihren Baustein; bei fremden Blöcken ruft die Probe die Funktion
 selbst. Gemessen auch: `getBlockBelow`/`getBlockAbove` liefern den Block mit, von dem man ausgeht (eine Schleife damit läuft ewig), und

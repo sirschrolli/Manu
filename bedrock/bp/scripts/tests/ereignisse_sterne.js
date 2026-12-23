@@ -8,10 +8,8 @@ import { ARTS } from "../events/hunt/arts.js";
 import { allHunts, startHunt } from "../events/hunt/index.js";
 import { storm } from "../events/hunt/hunt.js";
 import { forceStars, openChart, schedule, starDirection, starsOf, tonight } from "../events/stars.js";
+import { jump, life, listen, rewind } from "./lib/ereignisse.js";
 import { answers, probe } from "./lib/probe.js";
-import { jump, listen } from "./ereignisse_himmel.js";
-
-const life = entity => entity.getComponent("minecraft:health");
 
 probe("Sternbilder", async ({ ok, equal, player, wait }) => {
   const { me, act } = await player();
@@ -46,13 +44,13 @@ probe("Sternbilder", async ({ ok, equal, player, wait }) => {
   answers(me, [0, 0, 0]);
   await openChart(me);
   forceStars();
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 25 });
 
 probe("Wilde Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player();
   const before = world.getAbsoluteTime();
-  await jump(20, 18000, wait, 5);
+  await jump(20, 18000, wait);
   const heard = listen("wild_hunt", "feat");
   storm.forced = true;
   // geduckt: Sie zieht vorüber
@@ -68,9 +66,7 @@ probe("Wilde Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 60 && hunt.phase === "ride"; i++) await wait(4);
   equal([hunt.phase, hunt.awake], ["leave", false], "übersieht, wer sich duckt");
   ok(heard.includes("adventure/lie_low"), `Lohn fürs Ducken: ${heard}`);
-  await wait(50);
-  equal([allHunts().length, dimension.getEntities({ families: ["undead"], location: at, maxDistance: 90 }).length], [0, 0], "alle verweht");
-  // aufrecht: Sie wittert ihn
+  // aufrecht: Die nächste wittert ihn (die erste verweht derweil)
   await act("sneak", false);
   hunt = startHunt(me);
   for (let i = 0; i < 40 && hunt.phase === "ride"; i++) await wait(4);
@@ -104,9 +100,9 @@ probe("Wilde Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
   // er fällt: Alles zerstiebt
   life(me).resetToMaxValue();
   hunt.lord.entity.applyDamage(900, { cause: "entityAttack", damagingEntity: me });
-  await wait(60);
-  equal([allHunts().length, heard.at(-1)], [0, "wild_hunt:end"], "Ende");
+  for (let i = 0; i < 16 && allHunts().length; i++) await wait(5);
+  equal([allHunts().length, heard.at(-1), dimension.getEntities({ families: ["undead"], location: at, maxDistance: 90 }).length], [0, "wild_hunt:end", 0], "Ende: alle verweht");
   storm.forced = undefined;
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
   void ask, ARTS, DAY, level;
 }, { seconds: 60 });

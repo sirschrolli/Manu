@@ -130,6 +130,8 @@
 //   festival                                        { id, day, treat: { item, amount, price } } des Fests von heute     Ereignisse
 //   festival_places    dimension, at, radius        [{ x, y, z, name }], wo außer den Dörfern noch gefeiert wird (Masten, Wimpel, Feuerwerk)     Siedlung
 //   snowfall                                        { left, thunder }, wenn im Winter Schnee statt Regen fällt  Ereignisse
+//   sleepless                                       ja, solange niemand Schlaf findet (Blutmond): Bewohner und Soldaten bleiben auf     Ereignisse
+//   storm              dimension, at                „sand“ oder „snow“, wenn hier gerade ein Sturm tobt        Ereignisse
 //   vampire, shunned   player                       ja, wenn er ein Vampir ist; ja, wenn ihn die Menschen davonjagen (nicht im Kreativmodus)     Ereignisse
 //   vampire_mode                                    ja, wenn es in dieser Welt Vampire gibt                     Ereignisse
 //   blood, bat         player                       seine Blutpunkte (0–20); ja, wenn er gerade eine Fledermaus ist     Ereignisse

@@ -1,6 +1,6 @@
 // Himmelsereignisse: Blutmond, Finsternis, Meteoriten – vom Kalender bis zum Lohn, auch über ein Neuladen hinweg.
 import { world } from "@minecraft/server";
-import { on } from "../core/bus.js";
+import { ask } from "../core/bus.js";
 import { marked } from "../core/screen.js";
 import { bloodMoonDay, clock, clockAhead, DAY, day, eclipseDay, time } from "../events/clock.js";
 import { bloodMoonKills, empower, isBloodMoon, odds, TAG } from "../events/bloodmoon.js";
@@ -10,39 +10,13 @@ import { launch } from "../events/flight.js";
 import { checkNow, once, pretendReload, running } from "../events/frame.js";
 import { blockLight, summonAround } from "../events/monsters.js";
 import { fogOf, veilOf } from "../events/veil.js";
+import { fresh, jump, life, listen, rewind } from "./lib/ereignisse.js";
 import { probe } from "./lib/probe.js";
 
 const first = (test, from = 1) => {
   for (let d = from; d < from + 2000; d++) if (test(d)) return d;
   throw new Error("kein solcher Tag");
 };
-/** Stellt die Uhr und lässt die Ereignisse nachsehen. */
-export const jump = async (d, t, wait, ticks = 25) => {
-  world.setAbsoluteTime(d * DAY + t);
-  await wait(ticks);
-};
-export const listen = (...names) => {
-  const heard = [];
-  for (const name of names) on(name, data => heard.push(name === "feat" ? `${data.id}${data.step ? `/${data.step}` : ""}` : `${name}:${data.phase}${data.resumed ? ":resumed" : ""}`));
-  return heard;
-};
-/** Ein Wesen, das auch bleibt (selten verschwindet ein eben erschienenes Monster im nächsten Tick wieder). */
-export const fresh = async (dimension, id, at, wait) => {
-  for (let i = 0; i < 4; i++) {
-    const entity = dimension.spawnEntity(id, at);
-    entity.addEffect("slowness", 600, { amplifier: 10, showParticles: false });
-    await wait(7);
-    if (entity.isValid) return entity;
-    console.warn(`[KAW] ${id} ist gleich wieder fort`);
-  }
-  throw new Error(`${id} bleibt nicht`);
-};
-/** Er schaut das Wesen an und tippt es an (ohne hinzusehen, trifft ein simulierter Spieler es nicht). */
-export const tap = async (act, entity) => {
-  await act("lookAtEntity", entity.id);
-  await act("interactEntity", entity.id);
-};
-const life = entity => entity.getComponent("minecraft:health");
 
 probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player();
@@ -51,7 +25,7 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   const d = first(bloodMoonDay);
   ok(d >= 8 && d % 8 === 0, `Blutmond an Tag ${d}`);
   await jump(d, 11150, wait);
-  ok(!isBloodMoon(), "scheint schon am Nachmittag");
+  equal([isBloodMoon(), ask("sleepless")], [false, undefined], "scheint schon am Nachmittag");
   // (jeder Wiedergänger hat etwas mehr oder weniger Leben als der nächste: darum derselbe vorher und nachher)
   const plain = await fresh(dimension, "minecraft:zombie", { x: at.x + 6.5, y: at.y, z: at.z + 0.5 }, wait), usual = life(plain).effectiveMax;
   empower(plain);
@@ -62,10 +36,10 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   // ihm selbst soll in dieser Nacht nichts zustoßen
   const shield = on => (on ? me.addEffect("resistance", 6000, { amplifier: 4, showParticles: false }) : me.removeEffect("resistance"));
   shield(true);
-  await jump(d, 11210, wait);
+  await jump(d, 11210, wait, 22);
   ok(!once("blood_moon:warn", d), "keine Warnung vor Sonnenuntergang");
   await jump(d, 12610, wait);
-  ok(isBloodMoon(), "geht nicht auf");
+  equal([isBloodMoon(), ask("sleepless")], [true, true], "geht nicht auf");
   equal(heard, ["blood_moon:start"], "Meldung zum Aufgang");
   equal([fogOf(me), veilOf(me), marked(me, "kaw:evS")], ["blood_moon", "rot", "rot"], "Dunst und Tönung");
   // stärkere Monster
@@ -101,7 +75,7 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   const bed = { x: at.x + 2, y: at.y, z: at.z + 1 };
   dimension.runCommand(`setblock ${bed.x} ${bed.y} ${bed.z} bed ["direction"=0]`);
   await act("interactBlock", bed);
-  await wait(15);
+  await wait(12);
   ok(!me.isSleeping, "schläft unter dem Blutmond");
   dimension.runCommand(`fill ${bed.x - 1} ${bed.y} ${bed.z - 1} ${bed.x + 1} ${bed.y} ${bed.z + 1} air`);
   // Beute und Zählung
@@ -114,17 +88,15 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(drops.includes("kingdomsatwar:blood_moon_shard"), `Splitter fehlt: ${drops}`);
   // neu geladen: Er scheint weiter, aber ohne neue Ansage
   pretendReload();
-  await wait(25);
+  checkNow();
   equal(heard.at(-1), "blood_moon:start:resumed", "nach dem Neuladen");
   equal(bloodMoonKills(me), 1, "Zählung übersteht das Neuladen");
   await jump(d, 23410, wait);
   ok(!isBloodMoon(), "geht nicht unter");
   equal([fogOf(me), veilOf(me)], ["", ""], "Dunst bleibt");
   equal(heard.slice(-2), ["adventure/blood_moon", "blood_moon:end"], "Lohn und Ende");
-  await jump(d + 8, 12610, wait, 5);
-  world.setAbsoluteTime(before);
-  await wait(25);
-}, { seconds: 45 });
+  await rewind(before, wait);
+}, { seconds: 30 });
 
 probe("Finsternis", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
@@ -132,37 +104,34 @@ probe("Finsternis", async ({ ok, equal, player, dimension, at, wait }) => {
   const heard = listen("eclipse", "feat");
   const d = first(eclipseDay);
   ok(d >= 10 && d % 8 === 4, `Finsternis an Tag ${d}`);
-  await jump(d, 700, wait);
+  await jump(d, 700, wait, 22);
   ok(!once("eclipse:warn", d), "die Sterndeuter schweigen");
-  await jump(d, 4300, wait);
+  await jump(d, 4300, wait, 22);
   ok(coverage() > 0.9 && coverage() < 1, `bedeckt: ${coverage()}`);
   ok(/^dunkel/.test(veilOf(me)), `Dämmerung: ${veilOf(me)}`);
-  await jump(d, 4405, wait, 60);
+  await jump(d, 4405, wait, 24);
   ok(isEclipse(), "sie beginnt nicht");
   equal([Math.floor(world.getTimeOfDay() / 100), Math.floor(time() / 100), day(), clockAhead()], [174, 44, d, 13000], "Uhr der Welt auf Nacht, die wahre Zeit bleibt");
   equal([fogOf(me), veilOf(me)], ["eclipse", ""], "Dunst");
   const zombie = dimension.spawnEntity("minecraft:zombie", { x: at.x + 5.5, y: at.y, z: at.z + 5.5 });
-  await wait(30);
+  await wait(12);
   ok(zombie.isValid && !zombie.getComponent("minecraft:onfire"), "Untote brennen");
   zombie.remove();
   pretendReload();
-  await wait(25);
+  checkNow();
   equal(heard.at(-1), "eclipse:start:resumed", "nach dem Neuladen");
   equal(clockAhead(), 13000, "nach dem Neuladen geht die Uhr weiter vor");
-  world.setAbsoluteTime(d * DAY + 5605 + 13000);
-  await wait(35);
+  await jump(d, 5605 + 13000, wait, 7);
   ok(!isEclipse(), "sie endet nicht");
   equal([Math.floor(world.getTimeOfDay() / 100), clockAhead(), Math.floor(clock() / DAY)], [56, 0, d], "die Uhr der Welt steht wieder richtig");
   equal(heard.slice(-2), ["adventure/eclipse", "eclipse:end"], "Lohn und Ende");
   // Uhr mittendrin verstellt: kein falscher Sprung zurück
-  await jump(d, 4405, wait, 60);
+  await jump(d, 4405, wait, 24);
   equal(clockAhead(), 13000, "zweites Mal");
-  world.setAbsoluteTime((d + 1) * DAY + 1000);
-  await wait(35);
+  await jump(d + 1, 1000, wait, 7);
   equal([Math.floor(world.getAbsoluteTime() / 1000), clockAhead()], [(d + 1) * 24 + 1, 0], "verstellte Uhr bleibt, wie sie gestellt wurde");
-  world.setAbsoluteTime(before);
-  await wait(25);
-}, { seconds: 40 });
+  await rewind(before, wait);
+}, { seconds: 25 });
 
 probe("Meteorit", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
@@ -203,7 +172,5 @@ probe("Meteorit", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(heard.at(-1), "meteor:end", "Ende der Nacht");
   dimension.runCommand(`fill ${at.x - 9} ${at.y - 7} ${at.z - 9} ${at.x + 9} ${at.y - 2} ${at.z + 9} air`);
   ok(!running("meteor"), "läuft weiter");
-  checkNow();
-  world.setAbsoluteTime(before);
-  await wait(5);
-}, { seconds: 30 });
+  await rewind(before, wait);
+}, { seconds: 20 });

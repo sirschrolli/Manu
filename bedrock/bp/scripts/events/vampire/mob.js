@@ -8,11 +8,12 @@ import { on } from "../../core/bus.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
 import { all, kind } from "../../core/kinds.js";
+import { clear } from "../../core/ray.js";
 import { book } from "../../core/store.js";
 import { tappable } from "../../core/tap.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, later } from "../../core/time.js";
-import { chance, dist, facing, norm, randInt, sub } from "../../core/vec.js";
+import { chance, dist, facing, randInt } from "../../core/vec.js";
 import { walkTo } from "../../core/walk.js";
 import { time } from "../clock.js";
 import { fighter, overworldPlayers } from "../frame.js";
@@ -53,14 +54,7 @@ function preyOf(entity, reach = 16) {
   return dimension.getEntities({ location, maxDistance: reach, closest: 1, families: ["kaw_people"], excludeTags: [TAG] }).concat(dimension.getEntities({ location, maxDistance: reach, closest: 1, families: ["kaw_soldier"] })).find(alive);
 }
 /** Hat er freie Sicht auf ihn? */
-export function sees(entity, target) {
-  const from = entity.getHeadLocation(), to = target.getHeadLocation(), far = dist(from, to);
-  try {
-    return far < 1 || !entity.dimension.getBlockFromRay(from, norm(sub(to, from)), { maxDistance: far });
-  } catch {
-    return false;
-  }
-}
+export const sees = (entity, target) => clear(entity.dimension, entity.getHeadLocation(), target.getHeadLocation());
 /** Ein freier Platz hinter dem Ziel, auf festem Grund. */
 export function behind(target) {
   const { dimension, location: at } = target, back = facing(target.getRotation().y + 180);
@@ -135,7 +129,6 @@ tappable(VAMPIRE, (entity, player) => {
   own.customer = { until: system.currentTick + 400 };
   entity.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
   entity.lookAt?.(player.getHeadLocation());
-  sound(entity.dimension, "entity.vampire.ambient", entity.location, { volume: 1, pitch: 0.95 });
   openTrade(player, entity, nameOf(entity)).finally(() => {
     own.customer = undefined;
     if (entity.isValid) entity.removeEffect("slowness");

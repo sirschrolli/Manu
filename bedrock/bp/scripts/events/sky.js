@@ -9,6 +9,7 @@
 // Blöcken oder [Breite, Höhe], color: { red, green, blue }, alpha: Deckkraft, glow: leuchtet auf (sonst deckt es zu), life: Sekunden,
 // drift: Bewegung in Blöcken je Sekunde }.
 import { MolangVariableMap, system } from "@minecraft/server";
+import { wallAt } from "../core/ray.js";
 import { cross, len, mul, norm } from "../core/vec.js";
 import { every, guard } from "../core/time.js";
 import { overworldPlayers } from "./frame.js";
@@ -60,15 +61,9 @@ export const onSky = (name, fn) => void painters.push({ name, fn: guard(`Himmel 
 
 /** Verdeckt etwas Festes diese Stelle des Himmels (ein Berg hinter dem Bild; was davor steht, verdeckt es von selbst)? */
 export function hidden(player, dir) {
-  try {
-    const head = player.getHeadLocation();
-    const from = { x: head.x + dir.x * FAR, y: head.y + dir.y * FAR, z: head.z + dir.z * FAR };
-    const range = player.dimension.heightRange;
-    if (from.y >= range.max || from.y <= range.min) return false;
-    return !!player.dimension.getBlockFromRay(from, dir, { maxDistance: 96 });
-  } catch {
-    return false;
-  }
+  const head = player.getHeadLocation(), range = player.dimension.heightRange;
+  const from = { x: head.x + dir.x * FAR, y: head.y + dir.y * FAR, z: head.z + dir.z * FAR };
+  return from.y < range.max && from.y > range.min && wallAt(player.dimension, from, dir, 96) !== undefined;
 }
 
 every(10, () => {

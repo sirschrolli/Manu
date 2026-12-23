@@ -6,9 +6,9 @@ import { season, seasonOf } from "../events/calendar.js";
 import { firework, ring } from "../events/festival.js";
 import { running } from "../events/frame.js";
 import { pretend } from "../events/land.js";
-import { settle, tend, thaw } from "../events/seasons.js";
+import { checkSeason, settle, tend, thaw } from "../events/seasons.js";
 import { raining, realWeather, setSnowfall, snowfall } from "../events/weather.js";
-import { jump, listen, tap } from "./ereignisse_himmel.js";
+import { jump, listen, rewind, tap } from "./lib/ereignisse.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -17,8 +17,12 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   const heard = listen("season", "feat");
   equal([0, 7, 8, 16, 31, 32].map(seasonOf), ["spring", "spring", "summer", "autumn", "winter", "spring"], "Kalender");
   pretend.biome = "plains";
-  await jump(23, 1000, wait);
-  await jump(24, 1000, wait);
+  const turn = async d => {
+    await jump(d, 1000, wait, 0);
+    checkSeason();
+  };
+  await turn(23);
+  await turn(24);
   equal([season(), heard.filter(h => h.startsWith("season")).length], ["winter", 2], "der Winter beginnt");
   ok(snowfall()?.left > 20000 && raining(), `erster Schnee: ${JSON.stringify(snowfall())}`);
   // Schnee bleibt liegen, Wasser gefriert – nicht unter der Fackel, nicht in der Wüste
@@ -50,19 +54,18 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   look("winter");
   ok(field() > 190 && field() < 230, `von 60 Schritten bleiben ${field() - 180}`);
   // Tauwetter
-  await jump(32, 1000, wait);
+  await turn(32);
   equal([season(), snowfall() ?? null, heard.includes("adventure/four_seasons")], ["spring", null, false], "Frühling");
   equal([thaw(dimension, at.x + 6, at.z + 2), thaw(dimension, pool.x, pool.z), dimension.getBlock(pool).typeId], ["snow", "ice", "minecraft:water"], "es taut");
   dimension.setBlockType(pool, "minecraft:stone");
-  await jump(40, 1000, wait);
-  await jump(48, 1000, wait);
+  await turn(40);
+  await turn(48);
   ok(heard.includes("adventure/four_seasons"), "Ein ganzes Jahr");
   dimension.setWeather("Clear");
   await wait(3);
   pretend.biome = undefined;
-  world.setAbsoluteTime(before);
-  await wait(25);
-}, { seconds: 30 });
+  await rewind(before, wait);
+}, { seconds: 20 });
 
 probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player({ at: { x: at.x + 2.5, y: at.y, z: at.z + 0.5 } });
@@ -75,7 +78,7 @@ probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
   const tight = ring(dimension, at);
   ok(tight && tight.poles.every(p => p.x < at.x + 4), "Mast in der Wand");
   dimension.runCommand(`fill ${at.x + 4} ${at.y} ${at.z - 16} ${at.x + 16} ${at.y + 6} ${at.z + 16} air`);
-  await jump(35, 2000, wait, 30);
+  await jump(35, 2000, wait);
   equal([running("festival")?.id, heard[0], ask("festival")?.treat.item], ["may", "festival:start", "kingdomsatwar:may_punch"], "Maifest");
   const here = type => dimension.getEntities({ type: `kingdomsatwar:festival_${type}` });
   equal([here("pole").length, here("garland").length], [8, 8], "Schmuck");
@@ -90,12 +93,11 @@ probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(3);
   await tap(act, pole);
   await wait(4);
-  equal([total(me), count(me, "kingdomsatwar:may_punch")], [4, 1], "Maibowle für sechs Bronze");
-  await jump(35, 15000, wait, 30);
+  equal([total(me), count(me, "kingdomsatwar:may_punch")], [1, 1], "Maibowle für neun Bronze (sechs, mal Härte)");
+  await jump(35, 15000, wait);
   firework(dimension, { x: at.x, y: at.y + 5, z: at.z }, [0xff5a4a, 0xffc640]);
   await wait(30);
-  await jump(35, 17510, wait, 30);
+  await jump(35, 17510, wait);
   equal([running("festival") ?? null, here("pole").length, here("garland").length, heard.at(-1)], [null, 0, 0, "festival:end"], "vorbei");
-  world.setAbsoluteTime(before);
-  await wait(25);
-}, { seconds: 25 });
+  await rewind(before, wait);
+}, { seconds: 20 });

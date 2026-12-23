@@ -17,6 +17,7 @@ import { playerBook } from "../core/store.js";
 import { tappable } from "../core/tap.js";
 import { join, t, tell } from "../core/text.js";
 import { every, stop } from "../core/time.js";
+import { buyPrice, discount } from "../core/trade.js";
 import { chance, dist, pick, rand, randInt } from "../core/vec.js";
 import { DAYS, dayInSeason, seasonOf } from "./calendar.js";
 import { day, time } from "./clock.js";
@@ -174,7 +175,7 @@ kind([POLE, GARLAND], {
 });
 tappable(POLE, (entity, player) => {
   const data = running("festival");
-  if (data) openTreat(player, data.id);
+  if (data) openTreat(player, data.id, entity);
 });
 
 // ------------------------------------------------------------------------------------------- Mitfeiern
@@ -198,8 +199,8 @@ function celebrate(data) {
   }
 }
 /** Am Mast tippen: die Leckerei des Fests. */
-export function openTreat(player, id) {
-  const { item, amount, price } = treatOf(id), name = t(`item.${item}`);
+export function openTreat(player, id, pole) {
+  const { item, amount, price: base } = treatOf(id), price = buyPrice(base, discount(player, pole)), name = t(`item.${item}`);
   return list(player, {
     title: nameOf(id),
     body: t("kaw.events.festival.treat"),
@@ -209,7 +210,7 @@ export function openTreat(player, id) {
         if (!pay(player, price)) return tell(player, "§7", t("kaw.events.festival.poor"));
         hand(player, new ItemStack(item, amount));
         sound(player.dimension, "ITEM_PICKUP", player.location, { volume: 0.6, pitch: 1.2 });
-        return openTreat(player, id);
+        return pole.isValid ? openTreat(player, id, pole) : undefined;
       },
     }],
   });

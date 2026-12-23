@@ -4,7 +4,7 @@
 //   openTrade(player, trader, {
 //     kind: "archaeologist", variant: 0,         welche Zeile von TRADERS – oder `offers`: eine eigene Liste aus `offer(zeile)`
 //     title, about,                              Name des Händlers und eine Zeile darunter (Rohtexte)
-//     woman: false,                              wessen Stimme man hört
+//     woman: false,                              wessen Stimme man hört; keine menschliche: voices: { open, yes, no } (Klänge)
 //     make: async ({ player, trader, offer }) => …      Waren, die erst beim Handel entstehen (`offer.special`: Karten, Rezepte, Söldner): der Stapel,
 //                                                `true` (schon erledigt) oder nichts – dann kostet es auch nichts
 //     alike: id => [id, …],                      Kennungen, die er für dieselbe Ware nimmt      free: true      alles umsonst
@@ -96,12 +96,15 @@ const label = ([id, , more]) => (more?.n ? t(more.n) : nameOf(more?.l && !id.sta
 const picture = ([id, , more]) => (id === "minecraft:filled_map" ? "textures/items/map_filled" : iconOf(more?.i ? `minecraft:${more.i}` : id));
 
 // ------------------------------------------------------------------------------------------------ Fenster
-const voice = (trader, woman, word) => sound(trader.dimension, `entity.human_${woman ? "female" : "male"}.${word}`, trader.location, { volume: 0.6, pitch: 0.94 + Math.random() * 0.12 });
+const voice = (trader, { woman, voices }, word) => {
+  const id = voices ? voices[word === "ambient" ? "open" : word] : `entity.human_${woman ? "female" : "male"}.${word}`;
+  if (id) sound(trader.dimension, id, trader.location, { volume: 0.6, pitch: 0.94 + Math.random() * 0.12 });
+};
 
 /** Öffnet das Handelsfenster; es kommt nach jedem Handel wieder, bis der Spieler es schließt. */
 export async function openTrade(player, trader, options) {
-  const { kind, variant = 0, title, about, woman = false } = options, offers = options.offers ?? offersOf(kind, variant);
-  voice(trader, woman, "ambient");
+  const { kind, variant = 0, title, about } = options, offers = options.offers ?? offersOf(kind, variant);
+  voice(trader, options, "ambient");
   for (;;) {
     if (!player.isValid || !trader.isValid) return;
     const { left, wait } = shop(trader), free = options.free ?? ask("trade_free", { player, trader }, false), percent = free ? 0 : discount(player, trader);
@@ -142,7 +145,6 @@ function refusal(player, trader, options, found, times) {
 }
 
 async function deal(player, trader, options, found, left) {
-  const { woman = false } = options;
   let times = 1;
   // mehr davon auf einmal: ein Schieber, statt oft zu tippen
   const most = found.special ? 1 : Math.min(left, found.give ? Math.floor(stock(player, options, found.give[0]) / found.give[1]) : found.pay ? Math.floor(total(player) / found.pay) : left);
@@ -155,11 +157,11 @@ async function deal(player, trader, options, found, left) {
   let no = refusal(player, trader, options, found, times), made;
   if (!no && found.special) {
     made = await options.make?.({ player, trader, offer: found });
-    if (!made) return void voice(trader, woman, "no");
+    if (!made) return void voice(trader, options, "no");
     no = refusal(player, trader, options, found, times);
   }
   if (no) {
-    voice(trader, woman, "no");
+    voice(trader, options, "no");
     return void actionbar(player, "§c", t(`message.kingdomsatwar.trade.${no}`));
   }
   if (found.give) {
@@ -171,7 +173,7 @@ async function deal(player, trader, options, found, left) {
   else if (!made && found.get) for (let i = 0; i < times; i++) hand(player, goods(found.get));
   give(player, found.earn * times, "trade");
   const closing = record(trader, times);
-  voice(trader, woman, "yes");
+  voice(trader, options, "yes");
   sound(trader.dimension, "minecraft:block.chain.hit", player.location, { volume: 0.5, pitch: 1.7 });
   emit("reputation", { player, amount: times, reason: "trade" });
   emit("feat", { player, id: "trade", amount: times });

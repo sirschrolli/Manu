@@ -2,7 +2,7 @@
 // Gipfeln der Schnee. Die Sicht reicht in den Böen keine zehn Blöcke weit, Körner schießen mit dem Wind vorbei, der Wind schiebt, und Tiere wie
 // Monster verirren sich. Jeder Spieler hat seinen eigenen Sturm: am Rand der Wüste dünner, unter Dach und Fels fast still.
 import { system, world } from "@minecraft/server";
-import { emit } from "../core/bus.js";
+import { answer, emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
 import { every } from "../core/time.js";
 import { clamp, rand } from "../core/vec.js";
@@ -34,6 +34,7 @@ export function stormAt(dimension, at) {
   const kind = forced() ?? (sandy(biome) ? "sand" : isSnowy(biome, at.y) ? "snow" : undefined);
   return kind && at.y >= ground(dimension, at.x, at.z) - 3 ? kind : undefined;
 }
+answer("storm", ({ dimension, at }) => stormAt(dimension, at));
 
 /** Spieler -> { sand, snow: Stärke 0 bis 1, red, stage, name } */
 const views = new Map();
@@ -157,7 +158,8 @@ every(20, () => {
   for (const player of players) {
     if (!views.has(player.id)) continue;
     for (const mob of player.dimension.getEntities({ location: player.location, maxDistance: REACH, excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:xp_orb"], excludeFamilies: ["inanimate"] })) {
-      if (seen.has(mob.id)) continue;
+      // wen es gerade treibt, den lässt es erst einmal in dieser Richtung ziehen
+      if (seen.has(mob.id) || drifting.has(mob.id)) continue;
       seen.add(mob.id);
       if (stormAt(mob.dimension, mob.location)) lose(mob, players);
     }

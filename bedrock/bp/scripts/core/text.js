@@ -2,10 +2,10 @@
 import { system } from "@minecraft/server";
 import { LINES } from "../data/lines.js";
 
-/** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. */
+/** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. (Tränke nennt das Spiel „%potion.heal.name“: Das „%“ fällt weg.) */
 export function t(key, ...args) {
-  if (!args.length) return { translate: key };
-  return { translate: key, with: { rawtext: args.map(raw) } };
+  const translate = key?.[0] === "%" ? key.slice(1) : key;
+  return args.length ? { translate, with: { rawtext: args.map(raw) } } : { translate };
 }
 
 export function raw(value) {

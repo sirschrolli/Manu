@@ -1,5 +1,6 @@
 // Stürme und wandernde Dünen, Vulkan und Asche, Waldbrand.
 import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { fertilize, sprinkle } from "../events/ash.js";
 import { afterStorm, odds as dunes } from "../events/dunes.js";
 import { pretend } from "../events/land.js";
@@ -8,7 +9,7 @@ import { bomb, callEruption, crash, eruptions, RUMBLE } from "../events/volcano.
 import { fogOf, veilOf } from "../events/veil.js";
 import { raining } from "../events/weather.js";
 import { blazes, flames, forgetBlazes, forgetShelter, regrow, sheltered, strikeAt } from "../events/wildfire.js";
-import { listen } from "./ereignisse_himmel.js";
+import { listen } from "./lib/ereignisse.js";
 import { probe } from "./lib/probe.js";
 
 const count = (dimension, from, to, test) => {
@@ -22,11 +23,11 @@ probe("Stürme", async ({ ok, equal, player, dimension, at, wait }) => {
   const heard = listen("sandstorm", "snowstorm");
   pretend.biome = "desert";
   dimension.setWeather("Rain", 6000);
-  await wait(70);
+  for (let i = 0; i < 14 && !(stormOf(me).sand > 0.75); i++) await wait(5);
   ok(raining(), "das Wetter wird nicht bemerkt");
   ok(stormOf(me).sand > 0.7, `Sandsturm nur ${JSON.stringify(stormOf(me))}`);
   ok(/^sandstorm_[345]$/.test(fogOf(me)), `Sicht: ${fogOf(me)}`);
-  equal([heard.at(0), veilOf(me)], ["sandstorm:start", "sand"], "Meldung und Tönung");
+  equal([heard.at(0), veilOf(me), ask("storm", { dimension, at: me.location })], ["sandstorm:start", "sand", "sand"], "Meldung und Tönung");
   // Verirrte: fern vom Spieler treibt es sie fort, nah nicht
   const far = dimension.spawnEntity("minecraft:husk", { x: at.x + 11.5, y: at.y, z: at.z + 0.5 }), close = dimension.spawnEntity("minecraft:husk", { x: at.x + 4.5, y: at.y, z: at.z + 0.5 });
   await wait(2);
@@ -123,7 +124,7 @@ probe("Waldbrand", async ({ ok, equal, player, dimension, at, wait }) => {
   strikeAt(dimension, top);
   equal([blazes().length, heard[0]], [1, "wildfire:start"], "ein Brand beginnt");
   let most = 0;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 70 && !(most >= 5 && leaves() < all * 0.6 && heard.includes("adventure/wildfire")); i++) {
     await wait(5);
     most = Math.max(most, flames());
   }

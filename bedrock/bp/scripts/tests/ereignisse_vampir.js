@@ -4,7 +4,7 @@ import { ask, emit, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { count, total as coins } from "../core/coins.js";
 import { stat } from "../core/stats.js";
-import { DAY } from "../events/clock.js";
+import { goods } from "../core/trade.js";
 import { isBat, revert, transform } from "../events/vampire/bat.js";
 import { bloodDamage, cure, feed, garlicSick, turn } from "../events/vampire/blood.js";
 import { lieDown, occupiedBy, partsOf, resting } from "../events/vampire/coffin.js";
@@ -13,14 +13,8 @@ import { canLearn, learn, openPath } from "../events/vampire/path.js";
 import { bloodOf, isVampire, levelFor, of, phase, setVampireMode, total, vampireMode } from "../events/vampire/state.js";
 import { wandererOffers } from "../events/vampire/trade.js";
 import { GUARD, refusal } from "../events/vampire/villages.js";
-import { listen, tap } from "./ereignisse_himmel.js";
+import { clock, life, listen, rewind, tap } from "./lib/ereignisse.js";
 import { answers, probe } from "./lib/probe.js";
-
-const life = entity => entity.getComponent("minecraft:health");
-const clock = async (t, wait) => {
-  world.setAbsoluteTime(Math.floor(world.getAbsoluteTime() / DAY) * DAY + t);
-  await wait(3);
-};
 
 probe("Vampir: Blut", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player();
@@ -105,7 +99,7 @@ probe("Vampir: Blut", async ({ ok, equal, player, dimension, at, wait }) => {
   cure(me);
   equal([isVampire(me), stat(me, "speed")], [false, 0], "wieder ein Mensch");
   setVampireMode(mode);
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 40 });
 
 probe("Vampir: Gestalt", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -169,7 +163,7 @@ probe("Vampir: Gestalt", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([woken?.nameTag, occupiedBy.has(key)], ["Vlad", false], "geweckt");
   woken?.remove();
   cure(me);
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 45 });
 
 probe("Vampir: Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -195,17 +189,19 @@ probe("Vampir: Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(50);
   equal(life(me).currentValue, hp, "greift einen Vampir an");
   // Handel
-  equal(wandererOffers(3)[0], { item: "kingdomsatwar:blood_vial", amount: 1, price: 32 }, "Angebot");
-  me.getComponent("minecraft:inventory").container.addItem(new ItemStack("kingdomsatwar:silver_coin", 4));
-  answers(me, [0]);
+  equal([wandererOffers(3)[0].get, wandererOffers(3)[0].pay], [["kingdomsatwar:blood_vial", 1], 32], "Angebot");
+  equal([0, 1, 2].map(seed => goods(wandererOffers(seed)[2].get).localizationKey), ["%potion.invisibility.name", "%potion.damageBoost.name", "%potion.heal.name"], "Tränke");
+  // (32 mal Härte; wie viele auf einmal, fragt das Fenster nur, wenn das Geld für mehr reicht)
+  me.getComponent("minecraft:inventory").container.addItem(new ItemStack("kingdomsatwar:silver_coin", 6));
+  answers(me, [0, "kaw.trade.bye"]);
   vampire.teleport({ x: at.x + 2.5, y: at.y, z: at.z + 0.5 });
   await wait(2);
   await tap(act, vampire);
   await wait(5);
-  equal([count(me, "kingdomsatwar:blood_vial"), coins(me)], [1, 4], "Blutphiole gekauft");
+  equal([count(me, "kingdomsatwar:blood_vial"), coins(me)], [1, 6], "Blutphiole gekauft");
   vampire.remove();
   cure(me);
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 25 });
 
 // (Dass die Absage das Antippen aufhält, lässt sich nicht nachstellen: Simulierte Spieler lösen `playerInteractWithEntity` nicht aus.)
@@ -259,5 +255,5 @@ probe("Vampir: Dörfer", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 12 && !alarms.length; i++) await wait(5);
   equal([alarms[0], refusal(count, me)], ["Vampirdorf", "message.kingdomsatwar.villager.human"], "ein Mensch im Vampirdorf");
   setVampireMode(mode);
-  world.setAbsoluteTime(before);
+  await rewind(before, wait);
 }, { seconds: 45 });

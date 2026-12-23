@@ -1,6 +1,6 @@
 // Wen die Wilde Jagd hetzt und trifft: Spieler, die kämpfen können, Tiere, Dorfbewohner, Soldaten – keine Monster und nicht sich selbst.
 import { alive, hurt, push } from "../../core/combat.js";
-import { dist, norm, sub } from "../../core/vec.js";
+import { clear } from "../../core/ray.js";
 import { fighter } from "../frame.js";
 import { isMonster } from "../monsters.js";
 
@@ -14,13 +14,7 @@ export function isPrey(entity) {
 
 /** Freie Sicht (Laub und Glas halten sie auf, Gras nicht)? */
 export function sees(spirit, target) {
-  const from = { ...spirit.at, y: spirit.at.y + 2 }, to = { ...target.location, y: target.location.y + 1.4 }, far = dist(from, to);
-  if (far < 1) return true;
-  try {
-    return !spirit.dimension.getBlockFromRay(from, norm(sub(to, from)), { maxDistance: far });
-  } catch {
-    return false;
-  }
+  return clear(spirit.dimension, { ...spirit.at, y: spirit.at.y + 2 }, { ...target.location, y: target.location.y + 1.4 });
 }
 
 /** Alle Gegner im Umkreis, bis `up` Blöcke darüber und einen darunter. */
