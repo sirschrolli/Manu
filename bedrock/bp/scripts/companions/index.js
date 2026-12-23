@@ -20,3 +20,5 @@ import "./beasts/horse.js";
 import "./beasts/mammoth.js";
 import "./beasts/primeval_elk.js";
 import "./beasts/giant_turtle.js";
+// Für Spielleiter
+import "./admin.js";

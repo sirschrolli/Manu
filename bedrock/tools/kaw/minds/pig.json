@@ -1,0 +1,86 @@
+{
+  "components": {"minecraft:behavior.tempt": {"items": ["minecraft:carrot", "minecraft:potato", "minecraft:beetroot", "minecraft:carrot_on_a_stick"]}},
+  "component_groups": {
+    "kaw:bare": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:saddle_on", "target": "self"},
+            "interact_text": "action.interact.saddle",
+            "swing": true,
+            "play_sounds": ["saddle"]
+          }
+        ]
+      }
+    },
+    "kaw:saddled": {
+      "minecraft:is_saddled": {},
+      "minecraft:loot": {"table": "loot_tables/entities/pig_saddled.json"},
+      "minecraft:item_controllable": {"control_items": ["minecraft:carrot_on_a_stick"]},
+      "minecraft:behavior.controlled_by_player": {"priority": 0},
+      "minecraft:boostable": {"speed_multiplier": 1.35, "duration": 3, "boost_items": [{"item": "minecraft:carrot_on_a_stick", "damage": 7, "replace_item": "minecraft:fishing_rod"}]},
+      "minecraft:rideable": {"seat_count": 1, "family_types": ["player"], "crouching_skip_interact": true, "interact_text": "action.interact.ride.horse", "seats": [{"position": [0, 0.66, 0]}]},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "rider_count", "subject": "self", "operator": "equals", "value": 0}]}, "event": "kaw:saddle_off", "target": "self"},
+            "interact_text": "action.interact.removesaddle",
+            "swing": true,
+            "hurt_item": 1,
+            "spawn_items": {"table": "loot_tables/entities/saddle.json"},
+            "play_sounds": ["unsaddle"]
+          }
+        ]
+      }
+    }
+  },
+  "events": {
+    "kaw:breed_here": {
+      "sequence": [
+        {
+          "filters": {
+            "any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]
+          },
+          "randomize": [{"weight": 30, "set_property": {"kingdomsatwar:look": 1}}, {"weight": 70, "set_property": {"kingdomsatwar:look": 3}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}]
+          },
+          "randomize": [{"weight": 40, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 60, "set_property": {"kingdomsatwar:look": 2}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "forest"}, {"test": "has_biome_tag", "subject": "self", "value": "jungle"}, {"test": "has_biome_tag", "subject": "self", "value": "swamp"}, {"test": "has_biome_tag", "subject": "self", "value": "mangrove_swamp"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_primeval_forest"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_mist_moor"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}]}]
+          },
+          "randomize": [
+            {"weight": 25, "set_property": {"kingdomsatwar:look": 0}},
+            {"weight": 25, "set_property": {"kingdomsatwar:look": 1}},
+            {"weight": 50, "set_property": {"kingdomsatwar:look": 2}}
+          ]
+        },
+        {
+          "filters": {
+            "none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "forest"}, {"test": "has_biome_tag", "subject": "self", "value": "jungle"}, {"test": "has_biome_tag", "subject": "self", "value": "swamp"}, {"test": "has_biome_tag", "subject": "self", "value": "mangrove_swamp"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_primeval_forest"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_mist_moor"}]}]
+          },
+          "randomize": [
+            {"weight": 50, "set_property": {"kingdomsatwar:look": 0}},
+            {"weight": 35, "set_property": {"kingdomsatwar:look": 1}},
+            {"weight": 15, "set_property": {"kingdomsatwar:look": 2}}
+          ]
+        }
+      ]
+    },
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"trigger": "kaw:breed_here"},
+        {"randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:bare"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:bare"]}}]}
+      ]
+    },
+    "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby", "kaw:bare"]}}]},
+    "kaw:saddle_on": {"remove": {"component_groups": ["kaw:bare"]}, "add": {"component_groups": ["kaw:saddled"]}},
+    "kaw:saddle_off": {"remove": {"component_groups": ["kaw:saddled"]}, "add": {"component_groups": ["kaw:bare"]}}
+  }
+}

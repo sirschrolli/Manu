@@ -344,12 +344,12 @@ class Mind:
         baby = self.isa("animal.Animal")
         if self.isa("DragonEntity") or not self.isa("AgeableMob"):
             baby = False
-        if baby:
+        if baby:                                             # (Härte der Welt: Junge wachsen halb so schnell, Eltern warten doppelt so lange wie in Java üblich)
             self.groups["kaw:baby"] = {"minecraft:is_baby": {}, "minecraft:scale": {"value": 0.5},
-                                       "minecraft:ageable": {"duration": 1200, "feed_items": food or ["wheat"], "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}}}
+                                       "minecraft:ageable": {"duration": 2400, "feed_items": food or ["wheat"], "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}}}
             self.groups["kaw:adult"] = {"minecraft:scale": {"value": 1}}
             if food:
-                self.groups["kaw:adult"]["minecraft:breedable"] = {"require_tame": bool(self.name in TAME), "breed_items": food[:32], "breeds_with": {self.identifier: {}}}
+                self.groups["kaw:adult"]["minecraft:breedable"] = {"require_tame": bool(self.name in TAME), "breed_items": food[:32], "breeds_with": {self.identifier: {}}, "breed_cooldown": 600}
                 inherit = {"property_inheritance": {"kingdomsatwar:look": {}}} if self.look and len(self.look.look_keys) > 1 else {}
                 c["minecraft:offspring"] = {"offspring_pairs": {self.identifier: self.identifier}, **inherit}
             self.events["minecraft:entity_born"] = {"add": {"component_groups": ["kaw:baby"]}}

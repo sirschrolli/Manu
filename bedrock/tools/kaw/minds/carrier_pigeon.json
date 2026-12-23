@@ -52,7 +52,7 @@
     "kaw:adult": {"minecraft:breedable": null},
     "kaw:baby": {
       "minecraft:ageable": {
-        "duration": 1200,
+        "duration": 2400,
         "feed_items": ["minecraft:wheat_seeds", "minecraft:melon_seeds", "minecraft:pumpkin_seeds", "minecraft:beetroot_seeds", "minecraft:torchflower_seeds", "minecraft:pitcher_pod"],
         "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}
       }

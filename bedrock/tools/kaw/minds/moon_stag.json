@@ -1,0 +1,70 @@
+{
+  "properties": {"kingdomsatwar:stag": {"type": "bool", "default": false, "client_sync": true}},
+  "remove": ["minecraft:behavior.panic", "minecraft:behavior.melee_box_attack", "minecraft:behavior.hurt_by_target", "minecraft:behavior.avoid_mob_type"],
+  "components": {
+    "minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"},
+    "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"},
+    "minecraft:behavior.avoid_mob_type": {
+      "priority": 4,
+      "entity_types": [
+        {
+          "filters": {
+            "all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"none_of": [{"test": "has_ability", "subject": "other", "value": "instabuild"}, {"test": "is_sneaking", "subject": "other"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:soul_berries"}]}]
+          },
+          "max_dist": 16,
+          "walk_speed_multiplier": 1.7,
+          "sprint_speed_multiplier": 2.3
+        }
+      ]
+    }
+  },
+  "component_groups": {
+    "kaw:doe": {"minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 2.2}},
+    "kaw:stag": {
+      "minecraft:behavior.melee_box_attack": {"priority": 1, "speed_multiplier": 1.6, "track_target": true, "cooldown_time": 1, "horizontal_reach": 0.8},
+      "minecraft:behavior.hurt_by_target": {"priority": 1},
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "reselect_targets": true,
+        "within_radius": 20,
+        "entity_types": [{"filters": {"test": "has_tag", "subject": "other", "value": "kaw_raider"}, "max_dist": 20}]
+      }
+    }
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": [
+        {"weight": 19, "add": {"component_groups": ["kaw:adult", "kaw:stag"]}, "set_property": {"kingdomsatwar:stag": true}},
+        {"weight": 19, "add": {"component_groups": ["kaw:adult", "kaw:doe"]}, "set_property": {"kingdomsatwar:stag": false}},
+        {"weight": 1, "add": {"component_groups": ["kaw:baby", "kaw:doe"]}, "set_property": {"kingdomsatwar:stag": true}},
+        {"weight": 1, "add": {"component_groups": ["kaw:baby", "kaw:doe"]}, "set_property": {"kingdomsatwar:stag": false}}
+      ]
+    },
+    "minecraft:entity_born": {
+      "add": null,
+      "randomize": [
+        {"weight": 1, "add": {"component_groups": ["kaw:baby", "kaw:doe"]}, "set_property": {"kingdomsatwar:stag": true}},
+        {"weight": 1, "add": {"component_groups": ["kaw:baby", "kaw:doe"]}, "set_property": {"kingdomsatwar:stag": false}}
+      ]
+    },
+    "minecraft:ageable_grow_up": {
+      "add": null,
+      "remove": null,
+      "sequence": [
+        {
+          "filters": {"test": "bool_property", "subject": "self", "domain": "kingdomsatwar:stag", "value": true},
+          "remove": {"component_groups": ["kaw:baby", "kaw:doe"]},
+          "add": {"component_groups": ["kaw:adult", "kaw:stag"]}
+        },
+        {
+          "filters": {"test": "bool_property", "subject": "self", "domain": "kingdomsatwar:stag", "value": false},
+          "remove": {"component_groups": ["kaw:baby", "kaw:doe"]},
+          "add": {"component_groups": ["kaw:adult", "kaw:doe"]}
+        }
+      ]
+    },
+    "kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}},
+    "kaw:foe_lost": {}
+  }
+}

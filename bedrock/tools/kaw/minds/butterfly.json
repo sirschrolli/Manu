@@ -1,0 +1,39 @@
+{
+  "remove": ["minecraft:navigation.walk", "minecraft:movement.basic", "minecraft:jump.static", "minecraft:physics", "minecraft:pushable_by_entity"],
+  "components": {
+    "minecraft:physics": {"has_gravity": false},
+    "minecraft:can_fly": {},
+    "minecraft:navigation.hover": {"can_path_from_air": true, "can_path_over_water": true, "can_sink": false, "avoid_damage_blocks": true},
+    "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]}
+  },
+  "component_groups": {
+    "kaw:flutter": {
+      "minecraft:movement.hover": {},
+      "minecraft:flying_speed": {"value": 0.09},
+      "minecraft:movement": {"value": 0.09},
+      "minecraft:behavior.random_hover": {"priority": 2, "xz_dist": 5, "y_dist": 3, "y_offset": 0, "interval": 1, "hover_height": {"min": 0.6, "max": 2.8}}
+    },
+    "kaw:rest": {"minecraft:flying_speed": {"value": 0}, "minecraft:movement": {"value": 0}}
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {
+          "randomize": [
+            {"weight": 3, "set_property": {"kingdomsatwar:look": 0}},
+            {"weight": 3, "set_property": {"kingdomsatwar:look": 1}},
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 2}},
+            {"weight": 3, "set_property": {"kingdomsatwar:look": 3}},
+            {"weight": 2, "set_property": {"kingdomsatwar:look": 4}},
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 5}}
+          ]
+        },
+        {"add": {"component_groups": ["kaw:flutter"]}}
+      ]
+    },
+    "kaw:be_free": {"remove": {"component_groups": ["kaw:rest"]}, "add": {"component_groups": ["kaw:flutter"]}},
+    "kaw:be_led": {"remove": {"component_groups": ["kaw:flutter"]}, "add": {"component_groups": ["kaw:rest"]}}
+  }
+}

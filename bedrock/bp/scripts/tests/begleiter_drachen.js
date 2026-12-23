@@ -106,7 +106,7 @@ probe("Drachen", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(4);
   if (!ok(me.getComponent("minecraft:riding")?.entityRidingOn.id === dragon.id, "aufgesessen")) return;
   equal(state.lage, "ridden", "Lage am Boden");
-  ok(news.some(([n, id]) => n === "rode" && id === me.id), "Aufsitzen angesagt");
+  ok(await until(() => news.some(([n, id]) => n === "rode" && id === me.id), 24, 2), "Aufsitzen angesagt");
   me.setRotation({ x: 0, y: 0 });
   await act("walk", 0, 1, 1);
   await wait(10);

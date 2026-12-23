@@ -115,6 +115,9 @@
 //   conquered          realm                        ist die Burg dieses Reichs erobert?                         Reiche
 //   army               player                       Zahl der Soldaten                                           Heer
 //   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
+//   trail              player, poster               Lager der gesuchten Bande { x, z, name, gang } – dorthin führt der Bluthund   Krieg (Steckbriefe)
+//   trail_open         gang, entity                 lebt die Bande noch?                                        Krieg
+//   sees_truth         player                       ja, wenn er Mimiks von echten Truhen unterscheidet (Talisman)       Held
 //   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
 //   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe
 //   festival                                        { id, day, treat: { item, amount, price } } des Fests von heute     Ereignisse

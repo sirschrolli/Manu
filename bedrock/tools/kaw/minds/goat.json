@@ -1,0 +1,103 @@
+{
+  "properties": {"kingdomsatwar:horns": {"type": "int", "range": [0, 3], "default": 3, "client_sync": true}},
+  "components": {
+    "minecraft:behavior.float": {"priority": 0},
+    "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 2},
+    "minecraft:behavior.breed": {"priority": 3, "speed_multiplier": 1},
+    "minecraft:behavior.tempt": {"priority": 4, "speed_multiplier": 1.25, "items": ["minecraft:wheat"]},
+    "minecraft:behavior.follow_parent": {"priority": 6, "speed_multiplier": 1.25},
+    "minecraft:behavior.jump_to_block": {"priority": 8, "search_width": 10, "search_height": 5, "minimum_path_length": 8, "minimum_distance": 1, "scale_factor": 0.6, "cooldown_range": [30, 60]},
+    "minecraft:behavior.random_stroll": {"priority": 9, "speed_multiplier": 1.0, "xz_dist": 10, "y_dist": 7, "interval": 120},
+    "minecraft:behavior.look_at_player": {"priority": 10, "look_distance": 6, "probability": 0.02},
+    "minecraft:behavior.random_look_around": {"priority": 11},
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:bucket"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}
+          },
+          "interact_text": "action.interact.milk",
+          "swing": true,
+          "use_item": true,
+          "transform_to_item": "minecraft:milk_bucket",
+          "play_sounds": ["milk_suspiciously"]
+        }
+      ]
+    }
+  },
+  "component_groups": {
+    "kaw:adult": {
+      "minecraft:attack": {"damage": 2},
+      "minecraft:behavior.ram_attack": {
+        "priority": 5,
+        "run_speed": 1.25,
+        "ram_speed": 3,
+        "min_ram_distance": 4,
+        "ram_distance": 7,
+        "knockback_force": 2.5,
+        "knockback_height": 0.1,
+        "pre_ram_sound": "pre_ram",
+        "ram_impact_sound": "ram_impact",
+        "cooldown_range": {"min": 30, "max": 300},
+        "on_start": [{"event": "kaw:rams", "target": "self"}]
+      }
+    },
+    "kaw:baby": {
+      "minecraft:attack": {"damage": 1},
+      "minecraft:behavior.ram_attack": {
+        "priority": 5,
+        "run_speed": 1.25,
+        "ram_speed": 3,
+        "min_ram_distance": 4,
+        "ram_distance": 7,
+        "knockback_force": 1,
+        "knockback_height": 0.1,
+        "pre_ram_sound": "pre_ram",
+        "ram_impact_sound": "ram_impact",
+        "cooldown_range": {"min": 30, "max": 300},
+        "on_start": [{"event": "kaw:rams", "target": "self"}]
+      }
+    }
+  },
+  "events": {
+    "kaw:breed_here": {
+      "sequence": [
+        {
+          "filters": {
+            "any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen_peaks"}, {"test": "has_biome_tag", "subject": "self", "value": "snowy_slopes"}, {"test": "has_biome_tag", "subject": "self", "value": "grove"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]
+          },
+          "randomize": [{"weight": 30, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 70, "set_property": {"kingdomsatwar:look": 2}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "plains"}, {"test": "has_biome_tag", "subject": "self", "value": "meadow"}, {"test": "has_biome_tag", "subject": "self", "value": "cherry_grove"}, {"test": "has_biome_tag", "subject": "self", "value": "flower_forest"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_royal_meadows"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen_peaks"}, {"test": "has_biome_tag", "subject": "self", "value": "snowy_slopes"}, {"test": "has_biome_tag", "subject": "self", "value": "grove"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}]
+          },
+          "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 3}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "mountains"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen_peaks"}, {"test": "has_biome_tag", "subject": "self", "value": "snowy_slopes"}, {"test": "has_biome_tag", "subject": "self", "value": "grove"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "plains"}, {"test": "has_biome_tag", "subject": "self", "value": "meadow"}, {"test": "has_biome_tag", "subject": "self", "value": "cherry_grove"}, {"test": "has_biome_tag", "subject": "self", "value": "flower_forest"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_royal_meadows"}]}]}]
+          },
+          "randomize": [{"weight": 55, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 45, "set_property": {"kingdomsatwar:look": 1}}]
+        },
+        {
+          "filters": {
+            "none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "frozen_peaks"}, {"test": "has_biome_tag", "subject": "self", "value": "snowy_slopes"}, {"test": "has_biome_tag", "subject": "self", "value": "grove"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "plains"}, {"test": "has_biome_tag", "subject": "self", "value": "meadow"}, {"test": "has_biome_tag", "subject": "self", "value": "cherry_grove"}, {"test": "has_biome_tag", "subject": "self", "value": "flower_forest"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_royal_meadows"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "mountains"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}]}]
+          },
+          "randomize": [{"weight": 60, "set_property": {"kingdomsatwar:look": 1}}, {"weight": 40, "set_property": {"kingdomsatwar:look": 3}}]
+        }
+      ]
+    },
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"trigger": "kaw:breed_here"},
+        {"randomize": [{"weight": 90}, {"weight": 5, "set_property": {"kingdomsatwar:horns": 1}}, {"weight": 5, "set_property": {"kingdomsatwar:horns": 2}}]},
+        {"randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby"]}}]}
+      ]
+    },
+    "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby"]}}]},
+    "kaw:rams": {}
+  }
+}

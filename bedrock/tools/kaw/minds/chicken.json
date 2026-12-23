@@ -1,0 +1,69 @@
+{
+  "component_groups": {
+    "kaw:adult": {
+      "minecraft:spawn_entity": {
+        "entities": [
+          {
+            "min_wait_time": 300,
+            "max_wait_time": 600,
+            "spawn_sound": "plop",
+            "spawn_item": "egg",
+            "filters": {"all_of": [{"test": "rider_count", "subject": "self", "operator": "equals", "value": 0}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:look", "operator": "==", "value": 0}]}
+          },
+          {
+            "min_wait_time": 300,
+            "max_wait_time": 600,
+            "spawn_sound": "plop",
+            "spawn_item": "brown_egg",
+            "filters": {"all_of": [{"test": "rider_count", "subject": "self", "operator": "equals", "value": 0}, {"any_of": [{"test": "int_property", "subject": "self", "domain": "kingdomsatwar:look", "operator": "==", "value": 1}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:look", "operator": "==", "value": 2}]}]}
+          },
+          {
+            "min_wait_time": 300,
+            "max_wait_time": 600,
+            "spawn_sound": "plop",
+            "spawn_item": "blue_egg",
+            "filters": {"all_of": [{"test": "rider_count", "subject": "self", "operator": "equals", "value": 0}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:look", "operator": "==", "value": 3}]}
+          }
+        ]
+      }
+    }
+  },
+  "events": {
+    "kaw:breed_here": {
+      "sequence": [
+        {
+          "filters": {
+            "any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]
+          },
+          "randomize": [{"weight": 80, "set_property": {"kingdomsatwar:look": 3}}, {"weight": 20, "set_property": {"kingdomsatwar:look": 4}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}]
+          },
+          "randomize": [
+            {"weight": 53, "set_property": {"kingdomsatwar:look": 1}},
+            {"weight": 27, "set_property": {"kingdomsatwar:look": 2}},
+            {"weight": 20, "set_property": {"kingdomsatwar:look": 4}}
+          ]
+        },
+        {
+          "filters": {
+            "none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}]
+          },
+          "randomize": [
+            {"weight": 53, "set_property": {"kingdomsatwar:look": 0}},
+            {"weight": 27, "set_property": {"kingdomsatwar:look": 1}},
+            {"weight": 20, "set_property": {"kingdomsatwar:look": 4}}
+          ]
+        }
+      ]
+    },
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [{"trigger": "kaw:breed_here"}, {"randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby"]}}]}]
+    },
+    "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby"]}}]}
+  }
+}

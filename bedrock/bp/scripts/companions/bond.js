@@ -123,17 +123,6 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   }, "zahm geworden");
 });
 
-// Wer durch Aufsitzen zahm wird (Pferd, Esel, Mammut …), den meldet das Spiel nicht immer: Dann gehört er dem, der gerade oben sitzt oder daneben steht
-world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
-  if (eventId !== "minecraft:on_tame" || !entity.isValid) return;
-  const rider = entity.getComponent("minecraft:rideable")?.getRiders().find(r => r.typeId === "minecraft:player");
-  later(3, () => {
-    if (!entity.isValid || ownerId(entity) !== undefined) return;
-    const player = rider?.isValid ? rider : entity.dimension.getPlayers({ location: entity.location, maxDistance: 6, closest: 1 })[0];
-    if (player) emit("tamed", { player, entity, id: entity.typeId });
-  }, "zahm geworden");
-});
-
 every(100, () => {
   for (const player of everyone()) {
     for (const [id] of companionsOf(player)) {

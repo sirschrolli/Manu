@@ -50,4 +50,5 @@ export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20 
 
 /** Name eines Gegenstands oder Blocks der Mod. */
 export const itemName = id => t(`item.${id}`);
-export const entityName = id => t(`entity.${id}.name`);
+/** Name einer Art, auch einer von Minecraft. */
+export const entityName = id => t(`entity.${id.replace("minecraft:", "")}.name`);

@@ -281,7 +281,7 @@ class Look:
     # ------------------------------------------------------------------ Bauen
 
     def build(self):
-        looks = self.looks()
+        looks = self.looks()[:self.table.get("count", 99)]
         self.look_keys = [keys for keys, _ in looks]
         drawn = [self.nodes(d) for _, d in looks]
         if not drawn or not drawn[0] or self.pictures.load(drawn[0][0]["tex"]) is None:
@@ -376,12 +376,17 @@ class Look:
                     self.size.setdefault(n["m"], image.size)
         # Hauptmodell: Bild je Gestalt (mit eingebackenem Leuchten)
         mains, rest = [], []
+        fleece, look = self.table.get("fleece"), self.look
         any_glow = any(len(ns) > 1 and self.is_glow(ns[0], n) for ns in drawn for n in ns[1:])
         glass = any(n[0]["type"] != "entity_cutout" and self.pictures.glassy(n[0]["tex"]) for n in drawn)
         for i, nodes in enumerate(drawn):
             main, others = nodes[0], nodes[1:]
             glow = next((n for n in others if self.is_glow(main, n)), None)
             label = self.name if total == 1 else f"{self.name}/{i}"
+            if fleece:
+                mains += self.dyed(label, main, fleece["parts"], fleece["colors"])
+                rest.append([])
+                continue
             if glow is not None and not glass:
                 others = [n for n in others if n is not glow and not (n["tex"] == glow["tex"] and n["m"] == glow["m"])]
                 mains.append(self.pictures.glowing(label, main["tex"], glow["tex"], main.get("tint"), self.calm_tint(glow)))
@@ -415,8 +420,10 @@ class Look:
                 key = "default" if i == 0 else f"look{i}"
                 self.textures[key] = path or mains[0]
                 names.append(f"Texture.{key}")
+            if fleece:
+                look = f"{self.look} * {len(fleece['colors'])} + {fleece['index']}"
             controller["arrays"] = {"textures": {"Array.look": names}}
-            controller["textures"] = [f"Array.look[{self.look}]"]
+            controller["textures"] = [f"Array.look[{look}]"]
         else:
             self.textures["default"] = mains[0]
         if others:
@@ -438,6 +445,22 @@ class Look:
             controller["part_visibility"] = [{"*": True}] + parts
         self.controllers.append(("", controller, None))
         self.layers(rest, total)
+
+    def dyed(self, label, node, parts, colors):
+        """Wolle in jeder Farbe: Sie liegt auf demselben Bild wie der Leib, gefärbt wird nur ihr Stück davon – ein Durchgang statt zwei."""
+        image = np.asarray(self.pictures.load(node["tex"]), float)
+        h, w = image.shape[:2]
+        mask = np.zeros((h, w, 1), bool)
+        for part in self.shot["models"][node["m"]]["geometry"]:
+            for face in (f for c in part["cubes"] for f in c["faces"]) if part["name"] in parts else ():
+                v = np.array(face["v"], float)
+                (u0, v0), (u1, v1) = v[:, 3:5].min(0) * [w, h], v[:, 3:5].max(0) * [w, h]
+                mask[round(v0):round(v1), round(u0):round(u1)] = True
+        out = []
+        for i, color in enumerate(colors):
+            rgb = np.array([int(color[j:j + 2], 16) / 255 for j in (0, 2, 4)] + [1])
+            out.append(self.pictures.put(f"{label}_{i}", Image.fromarray(np.where(mask, image * rgb + 0.5, image).clip(0, 255).astype(np.uint8), "RGBA")))
+        return out
 
     @staticmethod
     def is_glow(main, node):

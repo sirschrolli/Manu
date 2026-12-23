@@ -53,3 +53,8 @@ kaw.begleiter.mushroomling.hint=Dein Pilzling hüllt dich in heilende Sporen, we
 kaw.begleiter.mimic.hint=Antippen: hineinsehen · Geduckt antippen: sie wartet als Truhe · Gold heilt sie
 kaw.begleiter.carrier_pigeon.hint=Deine Brieftaube trägt Post: Tipp sie mit Papier, einem Buch, einer Karte oder einem Bündel in der Hand an und wähle, wer es bekommen soll. Antippen mit leerer Hand: sitzen oder folgen
 kaw.begleiter.giant_turtle.hint=Leg deiner Riesenschildkröte einen Sattel auf: Sie trägt zwei Reiter, taucht, wohin du schaust, und auf ihr geht dir die Luft nicht aus. Springen: Flossenschlag
+# Spielleiter
+kaw.begleiter.admin.dragon=Gezähmten Drachen geben
+kaw.begleiter.admin.beasts=Reittiere und Begleiter
+kaw.begleiter.admin.mounts=Reittiere (Sattel im Rucksack)
+kaw.begleiter.admin.pets=Begleiter

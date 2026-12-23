@@ -5,11 +5,12 @@
 //
 //   bird(ids, { cruise, radius, height, air: [min, spread], ground: [min, spread],   Tempo (Blöcke je Tick), Kreise, wie lange oben und unten
 //     flee, follow, flight, landing, circle, turn, spot: (typ, block) => Wert,        Abstände (Blöcke), Wende (Grad je Tick), guter Landeplatz
-//     treetops, water, flap: [klang, lautstärke], cry, peck, beak: [schaden, pause],  Wipfel, Wasser, Klänge und Gesten, Schnabelhieb
+//     treetops, high, water, flap: [klang, lautstärke], cry, peck, beak: [schaden, pause],  Wipfel, lieber erhöht, Wasser, Klänge und Gesten, Schnabelhieb
 //     busy: state => bool, task: state => bool });                                    eigene Vorhaben (jeden Tick in der Luft; wahr: übernommen)
 import { world } from "@minecraft/server";
 import { play, pose, hasPose } from "../core/body.js";
 import { alive, hurt } from "../core/combat.js";
+import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { every, report } from "../core/time.js";
 import { chance, dist, facing, flat, norm, rand } from "../core/vec.js";
@@ -29,6 +30,7 @@ const kindOf = state => kinds.get(state.pet.typeId);
 export function bird(ids, k) {
   for (const id of [ids].flat()) kinds.set(id, { turn: 12, flee: 5, follow: 5, flight: 10, landing: 1.6, circle: 2.2, ease: 0.14, ...k });
 }
+/** Heller Tag – für einen Vogel, der sonst döst oder ruht. */
 export const isDay = () => {
   const time = world.getTimeOfDay();
   return time < 12600 || time > 23400;
@@ -130,7 +132,7 @@ function seek(state) {
     if (!ground || ground.isAir) continue;
     const value = k.spot(ground.typeId, ground);
     if (value === undefined) continue;
-    const score = value - dist(ground.location, pet.location) ** 2 * 0.01 + Math.random();
+    const score = value - dist(ground.location, pet.location) ** 2 * 0.01 + Math.random() + (k.high ? (ground.y - groundAt(dimension, pet.location)) * k.high : 0);
     if (!state.best || score > state.best.score) state.best = { score, x: x + 0.5, y: ground.y + (ground.isLiquid ? 0.9 : 1), z: z + 0.5 };
   }
   if (++state.tries < 12) return;
@@ -242,9 +244,16 @@ export function perch(state, owner, step = 10) {
   } else if (k.peck && pet.isOnGround && chance(step / 200)) state.pecks = 2 + Math.floor(Math.random() * 3);
 }
 
+/** Ist niemand da, der ihn sieht? Dann genügt jeder vierte Tick. */
+const unseen = state => seldom(state, "unseen", 20, () => !isTame(state.pet) && !everyone().some(p => p.dimension.id === state.pet.dimension.id && dist(p.location, state.pet.location) < 56));
 /** Jeden Tick in der Luft. */
 function flight(state) {
   const { pet } = state, k = kindOf(state);
+  if (unseen(state)) {
+    state.skip = ((state.skip ?? 0) + 1) % 4;
+    if (state.skip) return;
+    state.airTicks += 3;
+  }
   if (passengers(pet).length || !alive(pet)) return;
   state.airTicks++;
   if (k.task?.(state)) return;

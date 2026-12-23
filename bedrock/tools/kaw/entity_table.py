@@ -70,6 +70,14 @@ ANTLERS = [f"antler_{side}{part}" for side in "lr" for part in ("", "_tine1", "_
 WOOL = [f"wool_{part}" for part in ("head", "body", "front_left_leg", "front_right_leg", "hind_left_leg", "hind_right_leg")]
 
 
+#: Hörner der Ziegen je Rasse; kingdomsatwar:horns sagt, welche noch dran sind (1 links, 2 rechts)
+HORNS = {f"horn_{kind}{part}_{side}": f"query.property('kingdomsatwar:look') == {i} && math.mod(math.floor(query.property('kingdomsatwar:horns') / {bit}), 2) == 1 && !query.is_baby"
+         for i, (kind, parts) in enumerate([("ibex", ("", "_mid", "_tip")), ("chamois", ("", "_tip")), ("snow", ("", "_tip")), ("domestic", ("", "_tip"))]) for part in parts for side, bit in (("l", 1), ("r", 2))}
+#: Wollfarben (ColorLerper: die Farbstoffe auf drei Viertel abgedunkelt, Weiß fast ganz hell), in der Reihenfolge der Farbstoffe
+FLEECE = ["e6e6e6"] + ["".join(f"{int(int(c[i:i + 2], 16) * 0.75):02x}" for i in (0, 2, 4)) for c in (
+    "f9801d", "c74ebd", "3ab3da", "fed83d", "80c71f", "f38baa", "474f52", "9d9d97", "169c9c", "8932b8", "3c44aa", "835432", "5e7c16", "b02e26", "1d1d21")]
+
+
 TABLE = {
     # ---- Geweih, Sattel, Packtaschen, Geschirr: im Export verborgen, im Spiel von einem Schalter abhängig
     "primeval_elk": {"parts": {**when("query.property('kingdomsatwar:bull') && !query.is_baby", "antler_l", "antler_r", "antler_l_palm", "antler_r_palm"),
@@ -85,17 +93,17 @@ TABLE = {
     "carrier_pigeon": {"parts": {"ring": TAMED}},
     "owl": {"parts": {"lids": "math.mod(query.property('kingdomsatwar:poses'), 2) == 1"}},
     "deer": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},
-    "moon_stag": {"parts": when("1", *ANTLERS)},
+    "moon_stag": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},
     # ------------------------------------------------------------------ Hof und Weide
     "cattle": {"poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                          "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
-    "sheep": {"parts": when("!query.is_sheared", *WOOL), "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
+    "sheep": {"count": 3, "fleece": {"parts": WOOL, "colors": FLEECE, "index": "query.property('kingdomsatwar:wool')"}, "parts": when("!query.is_sheared", *WOOL), "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                         "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
     "pig": {"parts": {"saddle": SADDLED}, "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "", "left_horn": "",
                       "right_horn": "", "sheared": "", "saddled": ""}},
     "chicken": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "!query.is_on_ground", "ramming_x_head_rot": "", "jump_completion": "",
                           "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
-    "goat": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "query.is_ram_attacking || query.is_charging",
+    "goat": {"parts": HORNS, "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "query.is_ram_attacking || query.is_charging",
                        "jump_completion": "", "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
     "hare": {"look_variable": "variable.look",
              "pre_animation": ["variable.look = query.variant == 1 ? 1 : (query.variant == 3 ? 4 : (query.variant == 4 ? 2 : (query.variant == 5 ? 3 : (query.variant == 99 ? 5 : 0))));"],

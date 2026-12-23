@@ -1,0 +1,31 @@
+{
+  "component_groups": {
+    "kaw:ground": {
+      "minecraft:movement": {"value": 0.22},
+      "minecraft:physics": {"has_gravity": true},
+      "minecraft:behavior.random_stroll": {"priority": 10, "speed_multiplier": 0.8, "xz_dist": 8, "y_dist": 4, "interval": 120},
+      "minecraft:behavior.look_at_player": {"priority": 11, "look_distance": 8, "probability": 0.02},
+      "minecraft:behavior.random_look_around": {"priority": 12}
+    },
+    "kaw:still": {
+      "minecraft:movement": {"value": 0},
+      "minecraft:behavior.look_at_player": {"priority": 11, "look_distance": 8, "probability": 0.02},
+      "minecraft:behavior.random_look_around": {"priority": 12}
+    },
+    "kaw:air": {"minecraft:can_fly": {}, "minecraft:flying_speed": {"value": 0.1}, "minecraft:physics": {"has_gravity": false}}
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"randomize": [{"weight": 75, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 25, "set_property": {"kingdomsatwar:look": 1}}]},
+        {"add": {"component_groups": ["kaw:adult", "kaw:ground"]}}
+      ]
+    },
+    "kaw:be_wild": {"remove": {"component_groups": ["kaw:air", "kaw:still"]}, "add": {"component_groups": ["kaw:ground"]}},
+    "kaw:be_flying": {"remove": {"component_groups": ["kaw:ground", "kaw:still"]}, "add": {"component_groups": ["kaw:air"]}},
+    "kaw:halt": {"remove": {"component_groups": ["kaw:ground"]}, "add": {"component_groups": ["kaw:still"]}},
+    "kaw:go": {"remove": {"component_groups": ["kaw:still"]}, "add": {"component_groups": ["kaw:ground"]}}
+  }
+}

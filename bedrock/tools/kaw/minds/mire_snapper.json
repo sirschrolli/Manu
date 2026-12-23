@@ -1,0 +1,26 @@
+{
+  "remove": ["minecraft:behavior.melee_box_attack", "minecraft:behavior.random_stroll", "minecraft:behavior.hurt_by_target"],
+  "components": {
+    "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": true, "breathes_air": true},
+    "minecraft:navigation.walk": {"can_path_over_water": true, "can_walk": true, "can_sink": true, "avoid_damage_blocks": true},
+    "minecraft:underwater_movement": {"value": 0.08}
+  },
+  "component_groups": {
+    "kaw:walk": {
+      "minecraft:movement": {"value": 0.13},
+      "minecraft:behavior.random_stroll": {"priority": 4, "speed_multiplier": 0.8, "xz_dist": 10, "y_dist": 7, "interval": 240},
+      "minecraft:behavior.hurt_by_target": {"priority": 1},
+      "minecraft:behavior.move_towards_target": {"priority": 2, "within_radius": 12}
+    },
+    "kaw:still": {"minecraft:movement": {"value": 0}}
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "sequence": null,
+      "add": null,
+      "randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:walk"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:walk"]}}]
+    },
+    "kaw:halt": {"remove": {"component_groups": ["kaw:walk"]}, "add": {"component_groups": ["kaw:still"]}},
+    "kaw:go": {"remove": {"component_groups": ["kaw:still"]}, "add": {"component_groups": ["kaw:walk"]}}
+  }
+}

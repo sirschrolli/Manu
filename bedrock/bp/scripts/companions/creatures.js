@@ -32,7 +32,6 @@ export function creature(ids, k) {
   const list = [ids].flat(), every = k.every ?? 10;
   for (const id of list) species.set(id, k);
   kind(list, {
-    every,
     spawn(entity, cause) {
       const state = creatureOf(entity);
       if (cause === "Loaded") return ready(state);
@@ -40,13 +39,16 @@ export function creature(ids, k) {
       return k.spawn?.(state, cause);
     },
     load: entity => ready(creatureOf(entity)),
-    tick(entity) {
-      if (!alive(entity)) return;
-      const state = creatureOf(entity);
-      ready(state);
-      state.age += every;
-      k.tick?.(state);
-    },
+    ...(k.tick ? {                                                           // (wer keinen Takt braucht, kostet auch keinen)
+      every,
+      tick(entity) {
+        if (!alive(entity)) return;
+        const state = creatureOf(entity);
+        ready(state);
+        state.age += every;
+        k.tick(state);
+      },
+    } : {}),
     ...(k.hurt ? { hurt: (entity, event) => k.hurt(creatureOf(entity), event) } : {}),
     ...(k.die ? { die: (entity, event) => k.die(creatureOf(entity), event) } : {}),
   });

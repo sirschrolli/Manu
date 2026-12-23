@@ -41,7 +41,7 @@
       "minecraft:is_baby": {},
       "minecraft:scale": {"value": 0.5},
       "minecraft:behavior.follow_parent": {"priority": 9, "speed_multiplier": 1.25},
-      "minecraft:ageable": {"duration": 1200, "feed_items": ["sweet_berries", "glow_berries"], "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}}
+      "minecraft:ageable": {"duration": 2400, "feed_items": ["sweet_berries", "glow_berries"], "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}}
     },
     "kaw:wild": {
       "minecraft:despawn": {"despawn_from_distance": {}},

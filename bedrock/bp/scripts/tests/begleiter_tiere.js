@@ -152,7 +152,7 @@ probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) 
   me.teleport({ x: 0.5, y: at.y, z: 0.5 });
   // ---- Rabe und Eule
   const raven = await mine("kingdomsatwar:raven", { x: 2.5, y: at.y, z: 0.5 });
-  const zombie = dimension.spawnEntity("minecraft:zombie", { x: 10.5, y: at.y, z: 0.5 });
+  const zombie = dimension.spawnEntity("minecraft:husk", { x: 10.5, y: at.y, z: 0.5 });          // (ein Zombie verbrennt bei Tag)
   await wait(2);
   equal(scout(raven.state, me), 1, "Rabe: zeigt den Zombie");
   await wait(1);
@@ -161,9 +161,10 @@ probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) 
   ok(keepWatch(owl.state, me, true) && (me.getEffect("night_vision")?.duration ?? 0) > 380, "Eule: keine Nachtsicht");
   // beide helfen: wen ihr Herr schlägt, den fliegen sie an
   zombie.teleport({ x: 0.5, y: at.y, z: 3 });
+  const full = health(zombie).currentValue;
   await act("lookAtEntity", zombie.id);
   await act("attack", zombie.id);
-  ok(await until(() => raven.state.foe?.id === zombie.id && owl.state.foe?.id === zombie.id, 20, 2), "Vögel: helfen nicht im Kampf");
+  ok(await until(() => raven.state.foe?.id === zombie.id && owl.state.foe?.id === zombie.id, 20, 2), `Vögel: helfen nicht im Kampf (${[raven, owl].map(b => `${b.state.foe?.typeId} ${b.beast.getProperty("kingdomsatwar:mode")} ${b.state.air}`)}, Leben ${health(zombie).currentValue} von ${full}, ${JSON.stringify(zombie.location)})`);
   const life = health(zombie).currentValue;
   zombie.addEffect("slowness", 400, { amplifier: 6 });
   me.teleport({ x: -8.5, y: at.y, z: 0.5 });

@@ -50,3 +50,8 @@ kaw.begleiter.mushroomling.hint=Your mushroomling wraps you in healing spores wh
 kaw.begleiter.mimic.hint=Tap: look inside · Tap while sneaking: it waits as a chest · Gold heals it
 kaw.begleiter.carrier_pigeon.hint=Your carrier pigeon carries mail: tap it holding paper, a book, a map or a bundle and choose who should get it. Tap with an empty hand: sit or follow
 kaw.begleiter.giant_turtle.hint=Put a saddle on your giant turtle: it carries two riders, dives where you look, and you never run out of air on its back. Jump: a strong stroke
+# Game masters
+kaw.begleiter.admin.dragon=Give a tamed dragon
+kaw.begleiter.admin.beasts=Mounts and companions
+kaw.begleiter.admin.mounts=Mounts (saddle in your inventory)
+kaw.begleiter.admin.pets=Companions

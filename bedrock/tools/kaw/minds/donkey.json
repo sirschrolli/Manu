@@ -29,7 +29,7 @@
     },
     "kaw:baby": {
       "minecraft:ageable": {
-        "duration": 1200,
+        "duration": 2400,
         "feed_items": [
           "minecraft:wheat",
           "minecraft:sugar",
