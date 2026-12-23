@@ -85,7 +85,10 @@ async function live(context, name, until) {
       if (!/unloaded|not in a chunk|invalid|Invalid|not a valid/.test(`${error}`)) console.error(`[KAW] DAUER ${name} (${doing}): ${error}\n${error?.stack ?? ""}`);
     }
     if (!me.isValid || !(me.getComponent("minecraft:health")?.currentValue > 0)) {
-      await act("respawn");
+      // Stirbt ein Probenspieler in einer anderen Welt, steht er bei Mojang halb kaputt wieder auf: Sein nächster Wurf (auch ein Schneeball) reißt den
+      // Server mit. Echte Spieler betrifft das nicht. Er meldet sich darum ab und kommt neu.
+      if (me.dimension.id === "minecraft:overworld") await act("respawn");
+      else await act("leave");
       await wait(40);
       if (!me.isValid) ({ me, act } = await player({ name, at: near(context.at, 6) }));
     } else {

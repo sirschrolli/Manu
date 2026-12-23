@@ -104,7 +104,9 @@ steht („Schattenwald“), sagt `ask("biome", { player })`. Diese Fallen sucht 
 die Tabelle würfelt. Eine Probe kann den Server abstürzen lassen (`[KAW] ABSTURZ`) oder neu starten (`[KAW] NEUSTART`) und danach nachsehen, was noch da ist (tools/bds.sh). Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
 `minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab). Simulierte Spieler lösen `playerInteractWithEntity` und
 `playerInteractWithBlock` nie aus (echte schon): Wesen über `core/tap.js`, eigene Blöcke über ihren Baustein; bei fremden Blöcken ruft die Probe die Funktion
-selbst. Gemessen auch: `getBlockBelow`/`getBlockAbove` liefern den Block mit, von dem man ausgeht (eine Schleife damit läuft ewig), und
+selbst. Stirbt ein simulierter Spieler in einer anderen Welt als der Oberwelt, reißt sein nächster Wurf (auch ein Schneeball) den Server mit – das ist
+Mojangs Fehler und trifft echte Spieler nicht; in Proben meldet er sich dort ab und kommt neu. Stürzt der Server im Dauerlauf ab, steht am Ende des Protokolls,
+was zuletzt geschah („SPUR“, `tests/lib/spur.js`). Gemessen auch: `getBlockBelow`/`getBlockAbove` liefern den Block mit, von dem man ausgeht (eine Schleife damit läuft ewig), und
 `getSkyLightLevel` sinkt nachts auf 4 – ob freier Himmel ist, sagt `underSky` aus `core/sky.js`.
 
 **Sparsam sein.** Das Spiel läuft auf Handys: Dort rechnet ein Kern Welt und Skripte zugleich, drei- bis fünfmal langsamer als der Server in der Cloud. Die Probe
