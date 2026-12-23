@@ -52,6 +52,7 @@
 //                      aus Java (`Achievements.grant(player, "kingdoms/forge")`), `step` für einen einzelnen Teil (ein Sternbild von allen)
 //   achievement        player, id, frame                              Fortschritte (erreicht)
 //   hero_xp            player, amount, reason                         wer Heldenerfahrung vergibt; der Held schreibt sie gut
+//   plant_fed          dimension, location                            wer eine Pflanze mit Absicht wachsen lässt (Dünger, Zauber, Bauer): Das zählt ganz (events/fields.js)
 //   hud_line           player, source, content, order                 wer eine Zeile über der Schnellleiste braucht (ohne content: weg)
 //   world_ready        mode, hardcore, vampire                        Held (die Art der Welt steht fest: bei jedem Laden und nach der Wahl)
 //   world_mode         mode                                           wer die Art der Welt umstellt (Spielleiter, Proben): standard, hardcore, vampire
@@ -118,6 +119,7 @@
 //   jewels_silent      player                       ja, solange ein Fluch allen Schmuck verstummen lässt        Dungeons
 //   no_ability         player                       ja, wenn er gerade keine Fähigkeit einsetzen kann (sagt ihm selbst, warum)       Vampir
 //   potion_time        player                       Faktor auf die Dauer jedes Tranks (getrunken, geworfen, als Wolke; auch für Wesen)     Held (Härte der Welt)
+//   plant_rests        (der Block selbst)           ja, wenn diese Pflanze diesmal ruht, statt zu wachsen: Härte der Welt und Winter     Ereignisse (fields.js)
 //   world_mode                                      { mode, hardcore, vampire } wie bei world_ready – nichts, solange niemand gewählt hat     Held
 //   reputation         player                       Punkte                                                      Siedlung
 //   trade_discount     player, trader               Prozent Rabatt über Ansehen und Feilschen hinaus            Reiche, Siedlung

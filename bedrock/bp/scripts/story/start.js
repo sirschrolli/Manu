@@ -118,12 +118,12 @@ export function ask(player) {
 }
 async function asking(player, mine) {
   for (let i = 0; i < 40 && !ready && system.currentTick - mine.since < PATIENCE; i++) await wait(5);
-  for (let tries = 0; question === mine && player.isValid; tries++) {
-    if (windowOpen(player)) {
+  for (let tries = 0; question === mine && player.isValid;) {
+    if (windowOpen(player)) {                            // (eine andere Frage steht noch: das zählt nicht als weggetippt)
       await wait(10);
       continue;
     }
-    if (tries > 5) return void alone(player);           // sechsmal weggetippt: Dann eben gleich los
+    if (tries++ > 5) return void alone(player);         // sechsmal weggetippt: Dann eben gleich los
     await list(player, {
       title: first("title"),
       body: t("kaw.start.body"),

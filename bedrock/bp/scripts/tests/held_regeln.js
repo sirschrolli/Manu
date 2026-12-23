@@ -14,6 +14,7 @@ import { grown, rests } from "../hero/rules/breeding.js";
 import { enforce, weakened } from "../hero/rules/hardness.js";
 import { begin, forgetMode } from "../hero/rules/modes.js";
 import { hero } from "../hero/state.js";
+import { ask as askStart, resetStart, skipStart, startState, waits } from "../story/start.js";
 import { bag, dummy, fill, life, teach, watch } from "./lib/hero.js";
 import { answers, probe } from "./lib/probe.js";
 
@@ -123,10 +124,19 @@ probe("Held: Art der Welt", async ({ ok, equal, player, wait }) => {
   ok(windowOpen(me), "die anderen Fenster warten");
   await first;
   equal([ask("world_mode").mode, windowOpen(me)], ["hardcore", false], "beim zweiten Mal ja gesagt");
+  // … und erst danach kommt „allein oder gemeinsam?“, auch wenn beide im selben Augenblick anfangen und er sich Zeit lässt
   forgetMode();
+  resetStart();
+  skipStart(false);
   answers(me, []);
+  askStart(me);
+  await wait(4);
   await begin(me);
   equal(ask("world_mode")?.mode, "standard", "viermal zugemacht: Standard");
+  await wait(12);
+  equal([waits(me), startState().stage, startState().question], [true, 1, me.id], "danach steht die Frage nach den Mitspielern");
+  skipStart();
+  resetStart();
   await act("leave");
   await wait(5);
 }, { seconds: 40 });
@@ -188,9 +198,10 @@ probe("Held: Zucht", async ({ ok, equal, player, dimension, at, wait }) => {
   const hares = [1.5, 2.5].map(z => dimension.spawnEntity("minecraft:rabbit", { x: at.x + 0.5, y: at.y, z: at.z + z }));
   await wait(2);
   for (const hare of hares) if (hare.hasComponent("minecraft:is_baby")) hare.triggerEvent("grow_up");
+  await wait(3);
   bag(me).setItem(0, new ItemStack("minecraft:carrot", 8));
   me.selectedSlotIndex = 0;
-  const child = () => dimension.getEntities({ type: "minecraft:rabbit", location: at, maxDistance: 24 }).find(e => e.hasComponent("minecraft:is_baby"));
+  const child = () => dimension.getEntities({ type: "minecraft:rabbit", location: at, maxDistance: 24 }).find(e => e.hasComponent("minecraft:is_baby") && !hares.some(hare => hare.id === e.id));
   for (let i = 0; i < 12 && !child(); i++) {
     if (i % 6 === 0) for (const hare of hares) {
       me.teleport({ x: hare.location.x, y: at.y, z: hare.location.z - 1 }, { facingLocation: hare.location });

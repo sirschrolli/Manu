@@ -8,6 +8,7 @@ import { HudElement, HudVisibility, system, world } from "@minecraft/server";
 import { armorOf } from "../core/attributes.js";
 import { ask, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { manaSeen } from "../core/mana.js";
 import { mark, refresh } from "../core/screen.js";
@@ -80,11 +81,11 @@ const HEARTS = ["§c", "§6", "§d", "§u", "§9", "§b", "§a", "§f"], PLATES 
 /** Goldene Herzen (Absorption) verrät das Spiel keinem Script: Sie kommen mit der Wirkung, und jeder Treffer nimmt sich zuerst von ihnen (gemessen). */
 const gold = new Map();
 world.afterEvents.effectAdd.subscribe(guard("Goldene Herzen", ({ entity, effect }) => {
-  if (entity.typeId === "minecraft:player" && effect.typeId.endsWith("absorption")) gold.set(entity.id, 4 * (effect.amplifier + 1));
+  if (entity?.isValid && effect?.isValid && entity.typeId === "minecraft:player" && effect.typeId.endsWith("absorption")) gold.set(entity.id, 4 * (effect.amplifier + 1));
 }));
-world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
-  if (gold.has(hurtEntity.id)) gold.set(hurtEntity.id, gold.get(hurtEntity.id) - damage);
-}, { entityTypes: ["minecraft:player"] });
+afterDamage("Goldene Herzen", ({ target, amount }) => {
+  if (gold.has(target?.id)) gold.set(target.id, gold.get(target.id) - amount);
+});
 function golden(player) {
   if (!gold.has(player.id)) return 0;
   if (player.getEffect("absorption")) return Math.max(1, gold.get(player.id));
@@ -95,13 +96,12 @@ function golden(player) {
 function hearts(player, own) {
   const { now, max, armor } = body(player);
   const compact = (own.compact = setting(player, "hearts") && (max > 40 || armor > 20));
-  // (der Fluch „Blindes Vertrauen“ in den Dungeons: Niemand sieht, wie es um ihn steht)
-  const blind = ask("no_hearts", { player }, false), hide = compact || blind ? "ja" : "nein";
+  const hide = compact ? "ja" : "nein";
   if (own.hidden !== hide) {
-    player.onScreenDisplay.setHudVisibility(hide === "ja" ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
+    player.onScreenDisplay.setHudVisibility(compact ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
     own.hidden = hide;
   }
-  if (!compact || blind) {
+  if (!compact) {
     for (const [name, value] of [["H", "aus"], ["C", ""], ["G", "aus"], ["Q", ""]]) mark(player, `kaw:hud${name}`, value);
     return;
   }

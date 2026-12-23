@@ -72,6 +72,7 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/bus.js` | Nachrichten zwischen den Themen (`emit`, `on`); die Liste der Namen steht oben in der Datei |
 | `core/damage.js` | der eine Weg für allen Schaden: `onDamage(name, reihenfolge, fn)`, `afterDamage(name, fn)` – nie selbst `entityHurt` abonnieren |
 | `core/effects.js` | Wirkungen, die Bedrock nicht kennt (Steinhaut, Blutung, Versteinerung …): `apply`, `give`, `level`, `clear`, `luck` |
+| `core/vault.js` | `lock(name, wesen)`, `unlock(name, dimension, ort, passt)` – ein Wesen samt Fach als Bauwerk aufheben und wieder herausholen, ohne dass jemand anderes mitkommt und sich verdoppelt |
 | `core/temporary.js` | `placeForAWhile(dimension, ort, block, ticks)` – Blöcke auf Zeit, die auch nach einem Neustart wieder verschwinden |
 | `core/body.js` | Gesten, Haltungen und Gestalten der Wesen (`play`, `pose`, `look`) |
 | `core/vec.js`, `core/combat.js` | Rechnen mit Orten, Schaden und Stöße |
