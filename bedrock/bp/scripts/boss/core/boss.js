@@ -1,6 +1,6 @@
 // Ein Boss im Kampf: Zustand, Phasen, Ziel, Angriffe, Bewegung. Das Wesen selbst hat keinen eigenen Verstand (tools/kaw/bosses.py) – hier wird es
 // jeden Tick bewegt, gedreht und zum Angriff gebracht. Angelegt wird ein Boss mit defineBoss (define.js); wie, steht in boss/README.md.
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { BODIES } from "../../data/bosses.js";
 import { CLIPS } from "../../data/looks.js";
 import { pose, short } from "../../core/body.js";
@@ -10,14 +10,15 @@ import { read, write } from "../../core/store.js";
 import { actionbar, join, t, title } from "../../core/text.js";
 import { report } from "../../core/time.js";
 import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
-import { hideBar, showBar, updateBar } from "./bar.js";
+import { flashBar, hideBar, showBar, updateBar } from "./bar.js";
 import { Foes, fighter, impulse, isPlayer, middle, push } from "./foes.js";
 import { Fury } from "./fury.js";
 import { blast, burst, chatColor, COLORS, ring, shake, sound } from "./fx.js";
 import { HOMING } from "./home.js";
 import { MOTION } from "./motion.js";
-import { rescale } from "./party.js";
+import { near, rescale } from "./party.js";
 import { reward } from "./reward.js";
+import { clearShots } from "./shots.js";
 import { SkyWard } from "./sky.js";
 import { bodyPoint, clampBox, clear, forward, onGround, wrap, yawOf } from "./space.js";
 
@@ -96,10 +97,9 @@ export class Boss {
   }
   /** Anteil des Lebens, 0 bis 1 (einmal je Tick gefragt). */
   get share() {
-    const now = system.currentTick;
-    if (this.sharedAt === now) return this.shared;
+    if (this.sharedAt === this.age) return this.shared;
     const h = this.health;
-    this.sharedAt = now;
+    this.sharedAt = this.age;
     return (this.shared = h ? h.currentValue / h.effectiveMax : 0);
   }
   get fighting() {
@@ -198,7 +198,7 @@ export class Boss {
   // ------------------------------------------------------------------------------------------------------------ Schaden und Zeichen
   /** Fügt Schaden zu (Rüstung und Schild zählen wie bei jedem Schlag); `cause`: magic, fire, entityExplosion … (Vorgabe: def.cause) */
   hurt(target, damage, cause = this.def.cause ?? "entityAttack") {
-    if (!alive(target)) return false;
+    if (this.state === "dying" || !alive(target)) return false;         // (ein Sterbender tut niemandem mehr etwas)
     if (isPlayer(target)) this.join(target);
     const done = hurt(target, damage * this.power, this.entity, cause);
     if (done) this.data.hits = (this.data.hits ?? 0) + 1;
@@ -208,6 +208,7 @@ export class Boss {
    * Trifft alle aus der Liste: `damage`, `push` [weg, hoch] von `from`, `afflict(gegner, boss)` für Brand, Gift … Mit `once` (Set) jeden nur einmal.
    */
   hit(foes, { damage = 0, push: [away, up] = [0, 0], from = this.pos, afflict, once, cause } = {}) {
+    if (this.state === "dying") return 0;
     let n = 0;
     for (const e of foes) {
       if (once?.has(e.id)) continue;
@@ -254,7 +255,9 @@ export class Boss {
     shake(this.dimension, this.pos, radius, strength, ticks);
   }
   heal(amount) {
-    if (this.valid) heal(this.entity, amount, { plain: true });
+    if (!this.valid) return;
+    heal(this.entity, amount, { plain: true });
+    flashBar(this, "heal", 10);
   }
   /** Meldung über der Schnellleiste aller, die dabei sind. */
   announce(...text) {
@@ -375,6 +378,8 @@ export class Boss {
     this.stateTicks++;
     this.pos = this.entity.location;
     this.here = this.entity.dimension;
+    if (this.struck) flashBar(this, "hit");                 // (im Augenblick des Treffers darf sich an der Welt noch nichts ändern)
+    this.struck = false;
     this.works();
     switch (this.state) {
       case "sleep": this.sleeps(); break;
@@ -459,7 +464,7 @@ export class Boss {
     this.modeTicks++;
     if (this.transition > 0) return this.transits();
     this.call("hazards", "tick");
-    if (--this.retarget <= 0 || !this.goodTarget(this.target)) {
+    if (--this.retarget <= 0 || !(this.age % 4 ? this.target?.isValid : this.goodTarget(this.target))) {      // (die vielen Fragen an das Ziel nur alle vier Ticks)
       this.target = this.pickTarget();
       this.retarget = 60 + randInt(0, 60);
     }
@@ -480,10 +485,11 @@ export class Boss {
       if (this.dazed % 10 === 0) ring(this.dimension, "star", this.point(0, this.body.height + 0.3, 0), 0.8, { n: 6, spin: 240, ticks: 10, size: 0.22, color: 0xffe08a });
       return;
     }
-    this.lookAt(target);
+    const at = target.location;
+    this.lookAt(target, at);
     if (this.attack) {
       const attack = this.attack;
-      if (this.t < (attack.turn ?? 0)) this.turnTo(target.location, attack.turnRate ?? 6);
+      if (this.t < (attack.turn ?? 0)) this.turnTo(at, attack.turnRate ?? 6);
       this.carry += this.pace;
       while (this.carry >= 1 && this.attack === attack) {
         this.carry -= 1;
@@ -493,16 +499,16 @@ export class Boss {
       return;
     }
     if (this.def.move) this.def.move(this, target);
-    else this.moves(target);
+    else this.moves(at);
     if (--this.idle <= 0) this.choose(target);
   }
 
   /** So bewegt er sich zwischen den Angriffen, wenn def.move nichts anderes sagt. */
-  moves(target) {
-    if (this.flying) return this.circle(target.location, this.def.flies?.radius ?? 26, this.def.flies?.height ?? 18, this.def.flies?.speed ?? 0.65);
-    const d = flat(target.location, this.pos);
+  moves(at) {
+    if (this.flying) return this.circle(at, this.def.flies?.radius ?? 26, this.def.flies?.height ?? 18, this.def.flies?.speed ?? 0.65);
+    const d = flat(at, this.pos);
     const value = v => (typeof v === "function" ? v(this, d) : v);
-    this.chase(target, { stopAt: value(this.def.stopAt) ?? 1.2 + this.body.width * 0.5, speed: value(this.def.stride) ?? 2.16 * this.body.speed * this.body.speed, turnRate: this.def.turnRate ?? 9 });
+    this.chase(at, { stopAt: value(this.def.stopAt) ?? 1.2 + this.body.width * 0.5, speed: value(this.def.stride) ?? 2.16 * this.body.speed * this.body.speed, turnRate: this.def.turnRate ?? 9 });
   }
 
   phases() {
@@ -522,6 +528,7 @@ export class Boss {
   change(phase) {
     this.stage = phase;
     if (this.attack) this.endAttack();
+    flashBar(this, "phase", 16, phase - 2);
     updateBar(this);
     emit("boss_phase", { boss: this.entity, id: this.id, lair: this.lair, phase });
     this.def.onPhase?.(this, phase);
@@ -695,6 +702,8 @@ export class Boss {
     this.health.setCurrentValue(1);
     hideBar(this);
     for (const player of this.players(this.reach * 1.5)) if (fighter(player)) this.join(player, true);
+    this.victors = new Set(near(this).map(player => player.id));        // Wer jetzt dabei ist, hat gewonnen – auch wenn er noch stirbt, ehe die Beute fällt
+    clearShots(this);
     this.shake(90, 0.9, 60);
     this.gesture("death");
     this.def.onFall?.(this, killer);

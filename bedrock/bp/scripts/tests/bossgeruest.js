@@ -99,8 +99,15 @@ probe("bossgeruest", async ({ ok, equal, player, dimension, wait }) => {
   me.teleport({ x: at.x + 10, y: at.y, z: at.z });
   await wait(5);
   body.heal();
+  // die Leiste zeigt kurz, was geschah: einen Treffer, dann die neue Phase mit ihrem Edelstein
+  boss.entity.applyDamage(4, { cause: "entityAttack", damagingEntity: me });
+  await wait(3);
+  ok(boss.entity.nameTag.includes("§9§4"), "die Leiste zeigt den Treffer nicht");
   boss.health.setCurrentValue(boss.health.effectiveMax * 0.5);
-  await wait(60);
+  await wait(5);
+  ok(boss.entity.nameTag.includes("§9§5§9§1"), "der Edelstein der ersten Phase zerspringt nicht");
+  await wait(55);
+  ok(!/§9§[45]/.test(boss.entity.nameTag), "die kurzen Zeichen bleiben stehen");
   const { id } = boss.entity, tough = boss.tough;
   equal(boss.phase, 2, "Phase vor dem Entladen");
   dimension.runCommand("tickingarea remove kaw_probe_300_0");

@@ -1,7 +1,7 @@
 // Wie sich ein Boss bewegt: Der Boden trägt ihn, in der Luft schwebt er, als Geist gleitet er durch Fels. Alles in Blöcken je Tick; ausgeführt wird
 // es einmal je Tick in `move()`. Teil der Klasse Boss (boss.js).
 import { clamp, flat } from "../../core/vec.js";
-import { middle } from "./foes.js";
+import { height } from "./foes.js";
 import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
 
 export const MOTION = {
@@ -33,8 +33,8 @@ export const MOTION = {
     if (d.x * d.x + d.z * d.z > 1e-3) this.yaw = turn(this.yaw, yawOf(d), step);
   },
   /** Kopf (und Hals) zum Ziel, höchstens 70 Grad zur Seite. */
-  lookAt(target) {
-    const from = this.mouth, to = middle(target, 0.85);
+  lookAt(target, at = target.location) {
+    const from = this.mouth, to = { x: at.x, y: at.y + height(target) * 0.85, z: at.z };
     const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
     this.head = turn(this.head, this.yaw + clamp(wrap(yawOf(d) - this.yaw), -70, 70), 8);
     this.pitch = approach(this.pitch, clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180 / Math.PI, -50, 60), 5);

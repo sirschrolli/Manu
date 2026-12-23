@@ -33,15 +33,15 @@ function vanish(id) {
   entity.remove();
 }
 
-every(1, () => {
+every(2, () => {
   for (const [id, image] of images) {
     const { entity, boss } = image;
-    if (!entity.isValid || !boss.valid || boss.state !== "fight" || ++image.age > LIFE) {
+    if (!entity.isValid || !boss.valid || boss.state !== "fight" || (image.age += 2) > LIFE) {
       vanish(id);
       continue;
     }
     const { target } = boss;
-    if (!target?.isValid || image.age % 2) continue;
+    if (!target?.isValid) continue;
     const l = entity.location, m = middle(target);
     image.yaw = turn(image.yaw, yawOf({ x: m.x - l.x, z: m.z - l.z }), 20);
     entity.setRotation({ x: 0, y: image.yaw });

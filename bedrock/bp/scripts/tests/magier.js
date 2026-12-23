@@ -113,7 +113,7 @@ probe("magier_2", async t => {
 probe("magier_kunst", async t => {
   const { ok, equal, wait } = t;
   // Spiegelbilder, Schild, Heilritual und zurückgeworfene Geschosse – so, wie ein Spieler ihnen begegnet
-  const { boss, me, act, body, place } = await trial(t, "kingdomsatwar:ice_mage", { x: 300, z: 200, size: 26, only: [], phases: false });
+  const { boss, me, act, body, place, said } = await trial(t, "kingdomsatwar:ice_mage", { x: 300, z: 200, size: 26, only: [], phases: false });
   Object.assign(boss.data, { ward: 0, regrow: 1e6 });
   boss.phase = 2;
   boss.idle = 1e6;
@@ -170,7 +170,21 @@ probe("magier_kunst", async t => {
     await wait(1);
   }
   ok(boss.health.currentValue < before, `kein Geschoss kam zurück (${before} -> ${boss.health.currentValue})`);
-  boss.leave();
+  // er fällt, und der Sieger stirbt, ehe die Beute da ist: gewonnen ist gewonnen
+  if (boss.attack) boss.endAttack();
+  boss.idle = 1e6;
+  body.heal();
+  await wait(5);
+  boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+  await wait(20);
+  equal(boss.state, "dying", "der letzte Treffer");
+  const at = boss.pos;
+  me.kill();
+  for (let i = 0; i < 30 && boss.valid; i++) await wait(5);
+  ok(said("boss_defeated")[0]?.players.some(p => p.id === me.id), "wer beim Sterben des Magiers fällt, zählt nicht als Sieger");
+  equal(said("enemy_killed").length, 1, "sein Sieg zählt");
+  ok(me.dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 12 }).length > 1, "seine Beute liegt nicht da");
+  await act("respawn");
   await system.waitTicks(5);
   place.clean();
 }, { seconds: 60 });

@@ -342,6 +342,9 @@ def serpents(ctx) -> int:
         d = client["minecraft:client_entity"]["description"]
         shapes = {g["description"]["identifier"]: g for g in models["minecraft:geometry"]}
         wide = spec["wide"]
+        if any(layer not in d["geometry"] for own in spec["limbs"].values() for layer, _ in own["layers"]):
+            count += len(spec["limbs"])
+            continue                                                # (schon geschehen: Der Bau setzt auf ein fertiges Paket auf)
         for limb, own in spec["limbs"].items():
             made, controllers_ = [], {}
             for i, (layer, material) in enumerate(own["layers"]):
@@ -437,6 +440,9 @@ REACH = {"shattered_king": (2.2, {
 def stretch(data, name):
     """Zählt die Zugaben aus REACH zu den aufgezeichneten Bewegungen."""
     scale, clips = REACH[name]
+    if data["animations"].setdefault(f"animation.kaw.{name}.gestreckt", {"loop": True, "bones": {}}).get("anim_time_update"):
+        return
+    data["animations"][f"animation.kaw.{name}.gestreckt"]["anim_time_update"] = "0"        # (ein Merkzeichen: Auf einem fertigen Paket ist das schon geschehen)
     for clip, bones in clips.items():
         moves = data["animations"][f"animation.kaw.{name}.{clip}"]["bones"]
         for bone, path in bones.items():
@@ -502,7 +508,8 @@ def run(ctx):
                 scripts["scale"] = spec["scale"]
             if moves:
                 description.setdefault("animations", {}).update({f"w_{move}": f"animation.kaw.{name}.w_{move}" for move in moves})
-                scripts.setdefault("animate", []).extend({f"w_{move}": when} if when != "1" else f"w_{move}" for move, (when, _) in moves.items())
+                playing = scripts.setdefault("animate", [])
+                playing.extend(x for move, (when, _) in moves.items() if (x := {f"w_{move}": when} if when != "1" else f"w_{move}") not in playing)
         change("bp", f"entities/{source}.json", f"entities/{name}.json", body)
         change("rp", f"entity/{source}.entity.json", f"entity/{name}.entity.json", face)
         if moves:

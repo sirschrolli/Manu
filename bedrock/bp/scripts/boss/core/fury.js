@@ -97,9 +97,11 @@ export class Fury {
       if (!go || this.t > 400) this.stop();
       return;
     }
-    const { target } = boss;
-    const near = alive(target) && Math.hypot(target.location.x - boss.pos.x, target.location.y - boss.pos.y, target.location.z - boss.pos.z) < RANGE + 16;
-    if (!near) {
+    if (boss.age % 5 === 0 || this.near === undefined) {       // (wie weit das Ziel weg ist, ändert sich nicht so schnell)
+      const l = alive(boss.target) && boss.target.location;
+      this.near = !!l && Math.hypot(l.x - boss.pos.x, l.y - boss.pos.y, l.z - boss.pos.z) < RANGE + 16;
+    }
+    if (!this.near) {
       if (++this.quiet > 100) {
         this.engaged = 0;
         if (this.enraged && boss.share >= 0.9) this.enraged = false;
@@ -108,7 +110,7 @@ export class Fury {
     }
     this.quiet = 0;
     this.engaged++;
-    if (this.held > system.currentTick || boss.transition > 0) return;
+    if ((this.held && this.held > system.currentTick) || boss.transition > 0) return;
     if (!this.enraged && boss.share <= ENRAGE_AT && this.engaged > 20) return this.enrage();
     if (this.nova > 0) this.nova--;
     if (this.engaged < FIRST || --this.cooldown > 0 || boss.shielded) return;

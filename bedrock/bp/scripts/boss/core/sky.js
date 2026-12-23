@@ -19,12 +19,12 @@ const RANGE = 64, HEIGHT = 96;
 const WINGS = { "kingdomsatwar:creator_wings": 0.4, "kingdomsatwar:glitch_wings": 0.6, "kingdomsatwar:star_wings": 0.7, "kingdomsatwar:fae_elytra": 0.85 };
 /** Zugaben des Treffers für die Elemente. */
 export const RIDERS = {
-  fire: e => AFFLICT.burn(e, 5), ice: e => give(e, "slowness", 100, 1), lightning: e => give(e, "weakness", 120, 0) && give(e, "glowing", 120, 0), nature: e => give(e, "poison", 100, 1),
+  fire: e => AFFLICT.burn(e, 5), ice: e => give(e, "slowness", 100, 1) && give(e, "mining_fatigue", 60, 0), lightning: e => give(e, "weakness", 120, 0) && give(e, "glowing", 120, 0), nature: e => give(e, "poison", 100, 1),
   earth: e => give(e, "slowness", 80, 2), water: e => (e.extinguishFire(false), give(e, "slowness", 120, 0)), shadow: e => give(e, "darkness", 100, 0),
 };
 /** Die Himmelswacht eines Elements (Drachen und Erzmagier). */
 export const skyOf = (element, more = {}) => ({
-  tier: 1, color: { fire: 0xff7a2a, ice: 0x9fe8ff, lightning: 0xffe94a, nature: 0x7fe05a, earth: 0xd0a468, water: 0x4fd0f0, shadow: 0x9a6cff }[element], sprite: element, rider: RIDERS[element], ...more,
+  tier: 1, color: { fire: 0xff7a2a, ice: 0x9fe8ff, lightning: 0xffe94a, nature: 0x7fe05a, earth: 0xd0a468, water: 0x4fd0f0, shadow: 0x9a6cff }[element], sprite: element, heavy: element === "earth", rider: RIDERS[element], ...more,
 });
 
 export class SkyWard {
@@ -149,7 +149,7 @@ export class SkyWard {
   strike(victim) {
     const { boss, theme } = this;
     const seconds = banish_(victim, 120 + theme.tier * 40);
-    boss.hurt(victim, 6 + theme.tier * 2, "entityExplosion");
+    boss.hurt(victim, (6 + theme.tier * 2) * padding(victim), "entityExplosion");
     if (!alive(victim)) for (const player of everyone()) tell(player, "§7", t("death.attack.kingdomsatwar.sky_bolt", victim.name, boss.title));
     victim.clearVelocity();
     try {
@@ -164,6 +164,14 @@ export class SkyWard {
     actionbar(victim, chatColor(theme.color), t("message.kingdomsatwar.sky_ward.banned", seconds));
     this.drop();
   }
+}
+
+/** Schusssicher hilft auch gegen den Bannpfeil: je Stufe acht Hundertstel weniger (wie bei Geschossen, höchstens vier Fünftel). */
+function padding(victim) {
+  const worn = victim.getComponent("minecraft:equippable");
+  let level = 0;
+  for (const slot of ["Head", "Chest", "Legs", "Feet"]) level += worn?.getEquipment(slot)?.getComponent("minecraft:enchantable")?.getEnchantment("projectile_protection")?.level ?? 0;
+  return 1 - Math.min(0.8, level * 0.08);
 }
 
 /** Verhängt den Flugbann: Die Schwingen fallen aus, bis er endet (Bedrock kennt kein Abschalten des Gleitens, darum hält ein Ruck nach unten). */

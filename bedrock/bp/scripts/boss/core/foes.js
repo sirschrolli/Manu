@@ -40,7 +40,7 @@ export function middle(entity, share = 0.5) {
   return { x, y: y + height(entity) * share, z };
 }
 
-/** Die Gegner in der Nähe von `center`, einmal je Tick gesucht (Soldaten und Tiere alle zehn Ticks). */
+/** Die Gegner in der Nähe von `center`, alle zwei Ticks gesucht (Soldaten und Tiere alle zehn). */
 export class Foes {
   constructor(boss) {
     this.boss = boss;
@@ -62,7 +62,7 @@ export class Foes {
 
   all() {
     const { boss } = this, now = system.currentTick;
-    if (this.at === now) return this.list.filter(e => e.isValid);
+    if (now - this.at < 2) return this.list.filter(e => e.isValid);
     this.at = now;
     const center = boss.home ?? boss.location, reach = boss.reach;
     const dimension = boss.dimension;

@@ -3,7 +3,7 @@
 //
 //   shoot(boss, "fireball", from, dir, 1.4, 9)          Richtung (Länge egal), Blöcke je Tick, Schaden
 //   aim(boss, target, from, 10)                          Richtung mit Vorhalt (Ticks)
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { LOOKS } from "../../data/looks.js";
 import { alive } from "../../core/combat.js";
 import { every, guard, report } from "../../core/time.js";
@@ -40,7 +40,7 @@ const flying = new Map();
 
 export function shoot(boss, name, from, dir, speed, damage, more = {}) {
   const kind = KINDS[name], d = unit(dir);
-  const shot = { boss, name, kind, damage: damage * boss.power, born: system.currentTick, v: { x: d.x * speed, y: d.y * speed, z: d.z * speed }, steered: !!(kind.rolls || kind.guided || more.guide), ...more };
+  const shot = { boss, name, kind, damage: damage * boss.power, age: 0, life: kind.life ?? 200, v: { x: d.x * speed, y: d.y * speed, z: d.z * speed }, steered: !!(kind.rolls || kind.guided || more.guide), ...more };
   return launch(shot, from) ? shot : undefined;
 }
 /** Setzt das Wesen des Geschosses in die Welt und schickt es auf die Reise. */
@@ -50,7 +50,7 @@ function launch(shot, from) {
     const entity = boss.dimension.spawnEntity(id, from), looks = LOOKS[id.split(":")[1]];
     const look = typeof kind.look === "number" ? kind.look : looks?.findIndex(keys => keys.includes(shot.look ?? kind.look ?? name)) ?? -1;
     if (look > 0) entity.setProperty("kingdomsatwar:look", look);
-    Object.assign(shot, { entity, id: entity.id, at: from, odd: flying.size % 4 });
+    Object.assign(shot, { entity, id: entity.id, at: from, odd: flying.size % 4, flight: undefined });
     const flight = entity.getComponent("minecraft:projectile");
     if (flight) flight.owner = boss.entity;
     if (!shot.steered && flight) {                        // sonst führt es das Script selbst
@@ -126,31 +126,41 @@ function brambles(dimension, at) {
 }
 
 every(1, () => {
+  if (!flying.size) return;
+  const there = new Map();                              // Boss -> Ist er noch da? (einmal je Tick gefragt)
   for (const shot of flying.values()) {
     const { entity, kind, boss } = shot;
-    if (!boss.valid || system.currentTick - shot.born > (kind.life ?? 200)) {
+    if (!there.has(boss)) there.set(boss, boss.valid);
+    if (!there.get(boss) || ++shot.age > shot.life) {
       flying.delete(shot.id);
       if (entity.isValid) entity.remove();
       continue;
     }
-    if (!entity.isValid) {                              // eingeschlagen, ohne dass wir das Ereignis bekamen
+    const at = where(entity);
+    if (!at) {                                          // eingeschlagen, ohne dass wir das Ereignis bekamen
       explode(shot, shot.at);
       continue;
     }
-    shot.age = (shot.age ?? 0) + 1;
-    if (shot.steered) {
-      if (!guide(shot)) continue;
-    } else shot.at = entity.location;
+    if (!kind.rolls) shot.at = at;                      // es fliegt mit der Bewegung des Spiels, so gleitet es auf jedem Bildschirm
+    if (shot.steered && !guide(shot)) continue;
     const rare = flying.size > 8 ? 4 : 2;                 // viele zugleich: Jedes zieht eine dünnere Spur
     if (kind.trail && (shot.age + shot.odd) % rare === 0) burst(boss.dimension, kind.trail, shot.at, { n: kind.size > 1.5 ? 4 : 2, radius: kind.size * 0.35, speed: 0.4, size: kind.size * 0.3, ticks: 8 + rare * 2 });
     kind.fly?.(shot);
   }
 }, "Geschosse der Bosse");
 
+/** Wo ein Wesen ist – oder nichts, wenn es schon fort ist (eine Frage ans Spiel statt zwei). */
+function where(entity) {
+  try {
+    return entity.location;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Geführte Geschosse: rollen über den Boden oder folgen `guide(shot)`; falsch, wenn sie eingeschlagen sind. */
 function guide(shot) {
   const { boss, kind, entity } = shot, { dimension } = boss;
-  if (!kind.rolls) shot.at = entity.location;          // es fliegt mit der Bewegung des Spiels, so gleitet es auf jedem Bildschirm
   (shot.guide ?? kind.guide)?.(shot);
   if (shot.returned && back(shot)) return false;
   if (kind.falls && !kind.rolls) shot.v.y -= kind.falls;
@@ -160,7 +170,7 @@ function guide(shot) {
     const wall = dimension.getBlock({ x: next.x, y: shot.at.y + 1.3, z: next.z });
     if (g === undefined || (wall && !wall.isAir && !wall.isLiquid) || g - shot.at.y > 1.3) return explode(shot, shot.at), false;
     next.y = Math.max(g, shot.at.y - 0.8);
-  } else if (!kind.ghost) {
+  } else if (!kind.ghost && shot.age % 2) {             // (gegen Wände stößt es auch von selbst)
     const inside = dimension.getBlock(next);
     if (inside && !inside.isAir && !inside.isLiquid && groundY(dimension, next, 0.5, 1) !== undefined) return explode(shot, shot.at), false;
   }
@@ -168,7 +178,7 @@ function guide(shot) {
     if (dist(middle(e), { x: next.x, y: next.y + (kind.rolls ? 1 : 0), z: next.z }) < kind.size * 0.5 + 0.7) return explode(shot, next, e), false;
   }
   if (!kind.rolls) {
-    entity.getComponent("minecraft:projectile")?.shoot(shot.v, { uncertainty: 0 });
+    (shot.flight ??= entity.getComponent("minecraft:projectile"))?.shoot(shot.v, { uncertainty: 0 });
     return true;
   }
   shot.at = next;
@@ -195,7 +205,7 @@ world.afterEvents.playerSwingStart.subscribe(guard("Zurückwerfen", ({ player })
     const l = shot.entity.location, d = { x: l.x - eyes.x, y: l.y - eyes.y, z: l.z - eyes.z }, far = Math.hypot(d.x, d.y, d.z);
     if (far > 4.2 || (far > 1.2 && (d.x * look.x + d.y * look.y + d.z * look.z) / far < 0.8)) continue;
     const speed = Math.hypot(shot.v.x, shot.v.y, shot.v.z) * 1.5;
-    Object.assign(shot, { returned: player, waits: false, v: { x: look.x * speed, y: look.y * speed, z: look.z * speed }, born: Math.max(shot.born, system.currentTick - (shot.kind.life ?? 200) + 60) });
+    Object.assign(shot, { returned: player, waits: false, v: { x: look.x * speed, y: look.y * speed, z: look.z * speed }, life: Math.max(shot.life, shot.age + 60) });
     burst(player.dimension, "star", l, { n: 12, radius: 0.2, speed: 4, color: shot.boss.color });
     sound(player.dimension, "AMETHYST_BLOCK_HIT", l, 1.4, 1.6);
   }

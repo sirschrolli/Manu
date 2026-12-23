@@ -9,18 +9,22 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from . import skyward
+from . import barlife, skyward
 from .common import MOD
 
 BARS = {k: v for k, v in json.loads((Path(__file__).parent / "bossbars.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
 #: Kennzeichen wie in boss/core/bar.js
 MARK, SHIELD, RAGE, LAST = "§1§e§5", "§9§b", "§9§c", "§9§e"
+#: Kurze Zeichen (flashBar): ein Treffer, Heilung, eine neue Phase – und welcher Edelstein dabei zersprang
+HIT, HEAL, PHASE, GEMS = "§9§4", "§9§a", "§9§5", ("§9§1", "§9§2", "§9§3")
 W, H, BAR = 240, 44, (48, 18, 182, 9)
 #: So groß erscheint ein Pixel des Bogens auf dem Bildschirm (drei Viertel: passt über die Knöpfe am Handy und bleibt scharf)
 SCALE = 0.75
 #: Aufbau des neuen Bogens (256×256): vier Bilder in Größe des Rahmens, darunter die kleinen Teile (Ecke, Größe)
 EMPTY, FILL, FRAME, AURA = (0, 0), (0, 44), (0, 88), (0, 132)
 FACE, GEM, LEFT, CLOTH, RIGHT, ICON_SHIELD, ICON_RAGE = (0, 176, 64, 64), (64, 176, 9, 9), (80, 176, 16, 18), (96, 176, 16, 15), (112, 176, 16, 18), (130, 176, 13, 14), (146, 176, 13, 14)
+#: Rahmen, Edelstein und Füllung noch einmal, ins Weiße gehoben: Glanz und Aufblitzen
+LIGHT, GEM_LIGHT, FILL_LIGHT = (0, 244), (164, 176, 9, 9), (0, 290, 182, 9)
 FOLDER = "textures/kaw/gui/boss"
 
 
@@ -52,7 +56,7 @@ def soften(image, inside=False) -> None:
         for x in range(1, image.width - 1):
             for y in range(1, image.height - 1):
                 arms, corners = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)], [(x + i, y + j) for i in (-1, 1) for j in (-1, 1)]
-                if light(x, y) > 380 and min(light(*a) for a in arms) > max(light(*c) for c in corners) + 40 and min(light(*a) for a in arms) > 220:
+                if light(x, y) > 300 and min(light(*a) for a in arms) > max(light(*c) for c in corners) + 40 and min(light(*a) for a in arms) > 220:
                     new += [(c, tuple((u * 3 + v) // 4 for u, v in zip(p[arms[0]], p[c]))) for c in corners]
         for at, color in new:
             p[at] = color
@@ -94,7 +98,7 @@ def icons(sheet) -> None:
 def sheet(ctx, bar, phases) -> Image.Image:
     java = Image.open(ctx.source(f"assets/{MOD}/textures/gui/boss_bar/{bar}.png")).convert("RGBA")
     cut = lambda x, y, w, h: java.crop((x, y, x + w, y + h))  # noqa: E731
-    out = Image.new("RGBA", (256, 256))
+    out = Image.new("RGBA", (256, 300))
     x, y, w, h = BAR
     out.paste(cut(0, 58, w, h), (EMPTY[0] + x, EMPTY[1] + y))
     fill = cut(0, 48, w, h)
@@ -124,6 +128,9 @@ def sheet(ctx, bar, phases) -> Image.Image:
         soften(end, inside=True)
     for (px, py, _, _), part in ((FACE, cut(0, 128, 64, 64)), (GEM, cut(204, 58, 9, 9)), (CLOTH, cut(64, 128, 16, 15)), (LEFT, ends[0]), (RIGHT, ends[1])):
         out.paste(part, (px, py))
+    out.paste(barlife.bright(frame), LIGHT)
+    out.paste(barlife.bright(fill), FILL_LIGHT[:2])
+    out.paste(barlife.bright(cut(204, 58, 9, 9)), GEM_LIGHT[:2])
     icons(out)
     return out
 
@@ -155,7 +162,7 @@ def part(uv, layer, size, offset, **more) -> dict:
     return {"type": "image", "texture": "$bild", "uv": list(uv[:2]), "uv_size": list(uv[2:]), "size": px(*size), "offset": px(*offset), "layer": layer, **CORNER, **more}
 
 
-def screen(ctx) -> dict:
+def screen(ctx, motes) -> dict:
     x, y, w, h = BAR
     pulse = lambda a, b, t: ({"anim_type": "alpha", "easing": "in_out_sine", "duration": t, "from": a, "to": b}, {"anim_type": "alpha", "easing": "in_out_sine", "duration": t, "from": b, "to": a})  # noqa: E731
     ui = {"namespace": "kaw_bosse"}
@@ -166,6 +173,24 @@ def screen(ctx) -> dict:
     for f in marks:                                          # leuchtet, bis diese Phase erreicht ist
         ui[f"stein_{round(f * 100)}"] = part(GEM, 6, GEM[2:], (x + round(w * f) - 4, y - 10), bindings=[LIFE, when(f"(#progress_percentage > {f})")])
         ui[f"glut_{round(f * 100)}"] = picture(AURA, 7, alpha="@kaw_bosse.puls", bindings=[LIFE, when(f"(not (#progress_percentage > {f}))")])
+        # kurz vorher pulsiert er
+        ui[f"nah_{round(f * 100)}"] = part(GEM_LIGHT, 7, GEM[2:], (x + round(w * f) - 4, y - 10), alpha="@kaw_bosse.puls", bindings=[LIFE, when(f"((#progress_percentage > {f}) and (#progress_percentage < {round(f + 0.08, 3)}))")])
+        ui[f"mehr_{round(f * 100)}"] = {"type": "panel", "size": ["100%", "100%"], "controls": [{"dazu@$dazu": {}}], "bindings": [LIFE, when(f"(not (#progress_percentage > {f}))")]}
+        size, middle = barlife.BURST, (px(x + round(w * f) + 0.5)[0], px(y - 5.5)[0])
+        ui[f"splitter_{round(f * 100)}"] = {"type": "panel", "size": [size, size], "offset": [round(m - size / 2, 3) for m in middle], "layer": 11, **CORNER, "controls": [
+            {f"teil_{i}": {"type": "image", "texture": f"{FOLDER}/splitter", "uv": f"@kaw_bosse.zerspringt_{i}", "uv_size": [size, size], "size": ["100%", "100%"], **({"color": "$farbe"} if i else {})}} for i in range(2)],
+            "bindings": [NAME, when(has("$zeichen").replace("'$zeichen'", "$zeichen"))]}
+    # Glanz: Ein schmales Fenster zieht alle paar Sekunden über die Leiste; darin sieht man den hellen Rahmen, der dabei an seinem Platz bleibt
+    # (zwei Fenster: ein weicher Streif und an seinem Rand eine helle Linie)
+    across, wide = round(W * SCALE), 13
+    for name, sign in (("fenster", 1), ("dahinter", -1)):
+        ui[f"glanz_{name}"] = {"anim_type": "offset", "easing": "linear", "duration": 1.4, "from": [-wide * sign, 0], "to": [across * sign, 0], "next": f"@kaw_bosse.glanz_{name}_ruht"}
+        ui[f"glanz_{name}_ruht"] = {"anim_type": "offset", "easing": "linear", "duration": 3.8, "from": [-wide * sign, 0], "to": [-wide * sign, 0], "next": f"@kaw_bosse.glanz_{name}"}
+    for i in range(3):                                       # was um die Leiste schwebt (barlife.py)
+        ui[f"flug_{i}"] = {"anim_type": "flip_book", "initial_uv": [barlife.CELL[0] * i, 0], "frame_count": barlife.FRAMES, "frame_step": barlife.CELL[1], "fps": barlife.FPS, "easing": "linear"}
+        ui[f"schwebt_{i}"] = {"type": "image", "texture": "$schweben", "uv": f"@kaw_bosse.flug_{i}", "uv_size": list(barlife.CELL), "size": list(barlife.CELL), "offset": [0, -barlife.TOP * SCALE], "layer": 10, **CORNER}
+    for i in range(2):                                       # Splitter eines Edelsteins: weiß, dazu ein Ring in der Farbe des Bosses
+        ui[f"zerspringt_{i}"] = {"anim_type": "flip_book", "initial_uv": [barlife.BURST * i, 0], "frame_count": barlife.BURST_FRAMES, "frame_step": barlife.BURST, "fps": barlife.BURST_FPS, "easing": "linear"}
     filled = {"clip_direction": "left", "clip_pixelperfect": False, "bindings": [LIFE, when(f"({round(x / W, 4)} + (#progress_percentage * {round(w / W, 4)}))", "#clip_ratio")]}
     ui["leiste"] = {
         "type": "panel", "size": px(W, H), "offset": [0, 12], "anchor_from": "top_middle", "anchor_to": "top_middle",
@@ -176,7 +201,14 @@ def screen(ctx) -> dict:
                 {"glas": picture(FILL, 3, grayscale=True, color=[0.6, 0.88, 1.0], alpha="@kaw_bosse.schimmer", **filled)},
                 {"zeichen": part(ICON_SHIELD, 9, (13, 14), (33, 28))}]}},
             {"rahmen": picture(FRAME, 4)},
-            {"bildnis": part(FACE, 5, (32, 32), (5, 6))},
+            *[{f"glanz_{i}": {"type": "panel", "size": [width, "100%"], "clips_children": True, "offset": "@kaw_bosse.glanz_fenster", "layer": 5, **CORNER, "controls": [
+                {"hell": {**picture(LIGHT, 0, alpha=alpha), "offset": "@kaw_bosse.glanz_dahinter"}}]}} for i, (width, alpha) in enumerate(((wide, 0.35), (5, 0.8)))],
+            {"blitz": picture(LIGHT, 5, alpha="@kaw_bosse.schimmer", bindings=[NAME, when(has(PHASE))])},
+            *[{name: part(FILL_LIGHT, 3, (w, h), (x, y), color=color, alpha=0.7, clip_direction="left", clip_pixelperfect=False, bindings=[NAME, LIFE, when(has(code)), when("(#progress_percentage * 1.0)", "#clip_ratio")])}
+              for name, code, color in (("getroffen", HIT, [1.0, 0.96, 0.9]), ("heilt", HEAL, [0.75, 1.0, 0.78]))],
+            {"bildnis": part(FACE, 6, (32, 32), (5, 6))},
+            {"schmerz": part(FACE, 7, (32, 32), (5, 6), color=[1.0, 0.3, 0.24], alpha=0.7, bindings=[NAME, when(has(HIT))])},
+            {"schweben@kaw_bosse.schwebt_0": {}},
             {"zorn": part(ICON_RAGE, 8, (13, 14), (-3, 28), bindings=[NAME, when(has(RAGE))])},
             {"steine@$steine": {}},
             {"band": {
@@ -184,7 +216,8 @@ def screen(ctx) -> dict:
                 "controls": [
                     {"links": {"type": "image", "texture": "$bild", "uv": list(LEFT[:2]), "uv_size": list(LEFT[2:]), "size": px(*LEFT[2:])}},
                     {"tuch": {"type": "image", "texture": "$bild", "uv": list(CLOTH[:2]), "uv_size": list(CLOTH[2:]), "size": ["100%c + 6px", round(CLOTH[3] * SCALE, 3)], "controls": [
-                        {"name": {"type": "label", "text": "$name", "color": "$farbe", "shadow": True, "font_scale_factor": 0.8, "layer": 2, "anchor_from": "center", "anchor_to": "center"}}]}},
+                        {"name": {"type": "label", "text": "$name", "color": "$farbe", "shadow": True, "font_scale_factor": 0.8, "layer": 2, "anchor_from": "center", "anchor_to": "center"}},
+                        {"name_hell": {"type": "label", "text": "$name", "color": [1, 1, 1], "font_scale_factor": 0.8, "layer": 3, "alpha": "@kaw_bosse.puls", "anchor_from": "center", "anchor_to": "center", "bindings": [NAME, when(has(PHASE))]}}]}},
                     {"rechts": {"type": "image", "texture": "$bild", "uv": list(RIGHT[:2]), "uv_size": list(RIGHT[2:]), "size": px(*RIGHT[2:])}}]}},
         ],
         "bindings": [NAME, when("(not ((#bossName - $code) = #bossName))")],
@@ -193,10 +226,13 @@ def screen(ctx) -> dict:
     for i, (bar, entry) in enumerate(BARS.items()):
         phases = entry["phases"]
         key = "steine_" + "_".join(str(round(f * 100)) for f in phases)
-        sets[key] = {"type": "panel", "size": ["100%", "100%"], "controls": [{f"stein_{k}@kaw_bosse.stein_{round(f * 100)}": {}} for k, f in enumerate(phases)] + [{f"glut@kaw_bosse.glut_{round(min(phases) * 100)}": {}}]}
+        first, last = round(max(phases) * 100), round(min(phases) * 100)
+        sets[key] = {"type": "panel", "size": ["100%", "100%"], "controls": [{f"stein_{k}@kaw_bosse.stein_{round(f * 100)}": {}} for k, f in enumerate(phases)] + [{f"nah_{k}@kaw_bosse.nah_{round(f * 100)}": {}} for k, f in enumerate(phases)]
+                     + [{f"splitter_{k}@kaw_bosse.splitter_{round(f * 100)}": {"$zeichen": GEMS[k]}} for k, f in enumerate(phases)]
+                     + [{f"glut@kaw_bosse.glut_{last}": {}}, {f"mehr@kaw_bosse.mehr_{first}": {"$dazu": "kaw_bosse.schwebt_1"}}, {f"sturm@kaw_bosse.mehr_{last}": {"$dazu": "kaw_bosse.schwebt_2"}}]}
         number, c = i + 1, int(entry["color"], 16)
         code = f"{MARK}§{number >> 4:x}"
-        groups.setdefault(code, []).append({f"{bar}@kaw_bosse.leiste": {"$code": f"{code}§{number & 15:x}", "$bild": f"{FOLDER}/{bar}", "$steine": f"kaw_bosse.{key}", "$name": text_key(ctx, bar),
+        groups.setdefault(code, []).append({f"{bar}@kaw_bosse.leiste": {"$code": f"{code}§{number & 15:x}", "$bild": f"{FOLDER}/{bar}", "$schweben": motes[bar], "$steine": f"kaw_bosse.{key}", "$name": text_key(ctx, bar),
                                                                         "$farbe": [round((c >> s & 255) / 255, 3) for s in (16, 8, 0)]}})
     ui.update(sets)
     # In Reihen zu sechzehn: Was nicht gemeint ist, bleibt ganz verborgen und kostet nichts
@@ -219,5 +255,5 @@ def run(ctx):
         file.unlink(missing_ok=True)
         sheet(ctx, bar, entry["phases"]).save(file, optimize=True)
     ctx.write("bp", "scripts/data/bars.js", "// Erzeugt von tools/kaw/bossbars.py: die Bossleisten – Nummer im Kennzeichen, Farbe, Phasen, Namen.\nexport const BARS = {\n" + "".join(rows) + "};\n")
-    ctx.write("rp", "ui/kaw_bosse.json", {**screen(ctx), **skyward.run(ctx)})
+    ctx.write("rp", "ui/kaw_bosse.json", {**screen(ctx, barlife.run(ctx, FOLDER, BARS)), **skyward.run(ctx)})
     ctx.report(f"{len(rows)} Bossleisten")

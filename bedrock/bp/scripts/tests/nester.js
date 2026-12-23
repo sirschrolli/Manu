@@ -3,6 +3,7 @@
 import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { steel } from "./lib/boss.js";
+import { struck } from "../core/ray.js";
 import { ask } from "../core/bus.js";
 import { allBosses, clearItem, withArea } from "../boss/core/index.js";
 import { allLairs } from "../boss/lairs.js";
@@ -34,7 +35,7 @@ async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 60
     // hinein: erst weit weg, dann an den Rand des Schlafplatzes
     const body = steel(me), edge = { fire: 12.5, ice: 9, lightning: 8.5, nature: 13, earth: 11, water: 19 }[element];
     const c = lair.center, floor = (dx, dz) => {
-      const hit = dimension.getBlockFromRay({ x: c.x + dx + 0.5, y: c.y + 9, z: c.z + dz + 0.5 }, { x: 0, y: -1, z: 0 }, { maxDistance: 40, includePassableBlocks: false });
+      const hit = struck(dimension, { x: c.x + dx + 0.5, y: c.y + 9, z: c.z + dz + 0.5 }, { x: 0, y: -1, z: 0 }, 40, { liquids: true });
       return { x: c.x + dx + 0.5, y: hit ? hit.block.y + 1 : c.y, z: c.z + dz + 0.5 };
     };
     me.teleport(floor(Math.round(edge + 8), 0));

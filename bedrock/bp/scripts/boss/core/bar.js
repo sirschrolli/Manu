@@ -13,6 +13,8 @@ const digit = n => `§${HEX[n & 15]}`;
 /** Anfang jedes Kennzeichens, dann zwei Ziffern für die Leiste und Zeichen für ihren Zustand (wie in tools/kaw/bossbars.py). */
 export const MARK = "§1§e§5";
 const SHIELD = "§9§b", RAGE = "§9§c", LAST = "§9§e";
+/** Kurze Zeichen: ein Treffer (das Bildnis wird rot), Heilung, eine neue Phase (alles blitzt auf, ihr Edelstein zerspringt). */
+const FLASHES = { hit: ["§9§4"], heal: ["§9§a"], phase: ["§9§5§9§1", "§9§5§9§2", "§9§5§9§3"] };
 
 /** Der Name, falls unsere Oberfläche fehlt: in der Sprache des ersten Mitstreiters. */
 function plain(boss) {
@@ -26,9 +28,24 @@ export function updateBar(boss) {
   if (!boss.barOn || !boss.valid) return;
   const bar = BARS[boss.bar];
   if (!bar) return;
-  const state = `${boss.shielded || boss.armored ? SHIELD : ""}${boss.fury?.enraged ? RAGE : ""}${boss.lastStand ? LAST : ""}`;
+  let state = `${boss.shielded || boss.armored ? SHIELD : ""}${boss.fury?.enraged ? RAGE : ""}${boss.lastStand ? LAST : ""}`;
+  for (const [code, until] of boss.flashes ?? []) {
+    if (until > boss.age) state += code;
+    else boss.flashes.delete(code);
+  }
   const tag = `${MARK}${digit(bar.id >> 4)}${digit(bar.id)}${state}§r${boss.data.label ?? plain(boss)}`;
+  if (boss.shownTag === tag && boss.age % 200) return;                 // (dann und wann nachsehen, ob ihn jemand umbenannt hat)
+  boss.shownTag = tag;
   if (boss.entity.nameTag !== tag) boss.entity.nameTag = tag;
+}
+
+/** Zeigt `ticks` Ticks lang ein kurzes Zeichen: „hit“, „heal“ oder „phase“ (`which`: der wievielte Edelstein, ab 0). */
+export function flashBar(boss, what, ticks = 6, which = 0) {
+  const code = FLASHES[what][which];
+  if (!boss.barOn || !code || (boss.flashes?.get(code) ?? 0) > boss.age) return;
+  (boss.flashes ??= new Map()).set(code, boss.age + ticks);
+  updateBar(boss);
+  boss.after(ticks, () => updateBar(boss));
 }
 
 export function setBar(boss, name) {
@@ -49,6 +66,7 @@ export function showBar(boss) {
 export function hideBar(boss) {
   boss.barOn = false;
   if (!boss.valid) return;
+  boss.shownTag = undefined;
   boss.entity.triggerEvent("kaw:leiste_aus");
   if (boss.entity.nameTag.startsWith(MARK)) boss.entity.nameTag = "";
 }

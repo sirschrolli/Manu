@@ -35,10 +35,10 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Regeln der Arena", e
 world.beforeEvents.itemUse.subscribe(event => {
   if (AWAY.has(event.itemStack?.typeId) && !arenaWorld(event.source.dimension)) deny(event, event.source, event.source.location);
 });
-world.beforeEvents.explosion.subscribe(event => {
+world.beforeEvents.explosion.subscribe(guard("Regeln der Arena", event => {
   if (arenaWorld(event.dimension)) return event.setImpactedBlocks([]);
   if (wards.some(({ active }) => active())) event.setImpactedBlocks(event.getImpactedBlocks().filter(block => !wardAt(event.dimension, block.location)));
-});
+}));
 
 // ------------------------------------------------------------------------------------------------------------ Tod
 const SLOTS = ["Head", "Chest", "Legs", "Feet", "Offhand"];

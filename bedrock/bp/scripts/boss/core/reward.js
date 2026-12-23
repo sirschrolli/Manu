@@ -4,6 +4,8 @@ import { world } from "@minecraft/server";
 import { FIRST_KILLS } from "../../data/loot.js";
 import { emit } from "../../core/bus.js";
 import { hand } from "../../core/coins.js";
+import { alive } from "../../core/combat.js";
+import { everyone } from "../../core/everyone.js";
 import { playerBook } from "../../core/store.js";
 import { t, tell } from "../../core/text.js";
 import { report } from "../../core/time.js";
@@ -44,10 +46,11 @@ function drop(dimension, stack, at) {
   leave(dimension, stack, { x: at.x + Math.cos(a) * r, y: at.y, z: at.z + Math.sin(a) * r });
 }
 
-/** Gibt allen ihren Lohn und nennt die Spieler, die gewonnen haben. */
+/** Gibt allen ihren Lohn und nennt die Spieler, die gewonnen haben: wer beim letzten Treffer dabei war oder jetzt da ist. */
 export function reward(boss) {
   const { def, dimension, name } = boss;
-  const players = near(boss);
+  const players = everyone().filter(player => boss.victors?.has(player.id));
+  for (const player of near(boss)) if (!players.some(p => p.id === player.id)) players.push(player);
   const victor = owner(boss.killer) ?? players[0];
   const at = refuge(boss, players);
   const path = def.loot === undefined ? `entities/${name}` : def.loot;
@@ -60,7 +63,7 @@ export function reward(boss) {
     const stacks = path ? roll(path) : [];
     if (count === 1 && FIRST.has(name)) stacks.push(...roll(`entities/${name}.first`));
     if (def.extra) stacks.push(...(def.extra(boss, player, count) ?? []));
-    if (player.id === victor?.id) stacks.forEach(stack => drop(dimension, stack, at));
+    if (player.id === victor?.id || !alive(player)) stacks.forEach(stack => drop(dimension, stack, at));
     else {
       stacks.forEach(stack => hand(player, stack));
       tell(player, "§6", t(stacks.length ? "message.kingdomsatwar.party.loot" : "message.kingdomsatwar.party.victory", boss.title));
