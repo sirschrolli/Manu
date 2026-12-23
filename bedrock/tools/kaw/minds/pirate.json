@@ -1,0 +1,12 @@
+{
+  "components": {
+    "minecraft:equipment": {
+      "slot_drop_chance": [
+        {
+          "slot": "slot.weapon.mainhand",
+          "drop_chance": 0.04
+        }
+      ]
+    }
+  }
+}

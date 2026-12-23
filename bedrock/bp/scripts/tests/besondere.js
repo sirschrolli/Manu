@@ -1,6 +1,8 @@
 // Proben für die besonderen Wesen und die Monster der Dungeons: Jede eigene Kunst wird einmal ausgelöst – sie muss tun, was sie soll, wenn man stehen
 // bleibt, und danebengehen, wenn man ausweicht. Dazu die Eigenheiten: Basilisk und Schild, Zentauren und ihre Freunde, Kobolde und ihr Sack.
 import { ItemStack, world } from "@minecraft/server";
+import { isTame, owns } from "../companions/bond.js";
+import { mountOf, mountUp } from "../companions/ride.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { level } from "../core/effects.js";
 import { fightOf } from "../mobs/fight.js";
@@ -214,6 +216,25 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, player, dimension, at, wa
   gear.setEquipment("Mainhand", undefined);
   for (const c of band) if (c.isValid) c.remove();
 
+  // --- Sternenrochen: Mit Leerenblüten gezähmt trägt er seinen Freund
+  const ray = summon("star_ray", 3);
+  gear.setEquipment("Mainhand", new ItemStack("kingdomsatwar:void_bloom", 60));
+  for (let n = 0; n < 40 && !isTame(ray); n++) {
+    ray.clearVelocity();
+    ray.teleport({ x: spot.x + 2.5, y: spot.y + 0.5, z: spot.z });
+    me.teleport(spot, { facingLocation: ray.location });
+    await act("interactEntity", ray.id);
+    await wait(5);
+  }
+  ok(isTame(ray) && owns(me, ray), `Sternenrochen gezähmt (${60 - (gear.getEquipment("Mainhand")?.amount ?? 0)} Blüten)`);
+  gear.setEquipment("Mainhand", undefined);
+  await wait(4);
+  const sits = mountUp(ray, me);
+  await wait(14);
+  ok(mountOf(ray)?.rider?.id === me.id && mountOf(ray).air, `sein Freund reitet auf ihm, gleich in der Luft (sitzt: ${sits}, in der Luft: ${mountOf(ray)?.air}, Höhe ${round(ray.location.y - spot.y)})`);
+  ray.remove();
+  await wait(4);
+
   // --- Kobold: nimmt die Fackel, greift in die Tasche, lässt im Tod alles fallen
   me.teleport({ x: spot.x - 14, y: spot.y, z: spot.z }, { rotation: { x: 0, y: 90 } });
   const torch = dimension.getBlock({ x: at.x + 8, y: at.y, z: at.z });
@@ -231,6 +252,7 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, player, dimension, at, wa
   me.teleport(spot, { rotation: { x: 0, y: -90 } });
   log = [];
   const took = await until(() => (bag.getItem(9)?.amount ?? 0) < 20, 500, 4);
+  await wait(3);
   ok(took && log.some(h => h.to === me.id && h.by === mob.id), `der Kobold greift in die Tasche (${took} T) und zwickt`);
   if (mob.isValid) mob.remove();
   for (const e of dimension.getEntities({ type: "minecraft:item", location: spot, maxDistance: 24 })) e.remove();

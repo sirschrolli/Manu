@@ -1,5 +1,5 @@
 // Feenreich und Moore: Dornenwicht (Hieb mit Gift, Dornensalve), Fee (tanzt für eine Blume und schenkt Feenstaub), Irrlichter (das im Moor verblasst am
-// Morgen, das im Feenreich führt zu alten Mauern) und Sternenrochen (flieht, wenn man ihn trifft).
+// Morgen, das im Feenreich führt zu alten Mauern).
 import { ItemStack, system } from "@minecraft/server";
 import { consume, touch } from "../../companions/touch.js";
 import { play, pose } from "../../core/body.js";
@@ -8,7 +8,7 @@ import { kind } from "../../core/kinds.js";
 import { groundY } from "../../core/ray.js";
 import { isDay, underSky } from "../../core/sky.js";
 import { later } from "../../core/time.js";
-import { clamp, dist, norm, rand, randInt, sub } from "../../core/vec.js";
+import { clamp, dist, norm, rand, randInt } from "../../core/vec.js";
 import { placesNear } from "../../world/places.js";
 import { beast } from "../fight.js";
 import { nearestDistance, players } from "../foes.js";
@@ -125,14 +125,4 @@ kind("kingdomsatwar:fae_wisp", {
     guides.set(mob.id, { searchAt: system.currentTick + 1200 });
   },
   die: mob => void guides.delete(mob.id),
-});
-
-// ------------------------------------------------------------------------------------------- Sternenrochen
-kind("kingdomsatwar:star_ray", {
-  hurt(mob, event) {
-    const from = event.damageSource.damagingEntity?.location;
-    if (!from || mob.getComponent("minecraft:rideable")?.getRiders().length) return;
-    const way = norm({ ...sub(mob.location, from), y: 0 });
-    drift(mob, { x: way.x * 0.36, y: 0.08, z: way.z * 0.36 }, 120);
-  },
 });

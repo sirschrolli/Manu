@@ -1,28 +1,59 @@
 // Große Brocken: Höhlentroll (versteinert im Sonnenlicht), Lindwurm (Schwanzhieb) und Yeti (brüllt, reißt Eis aus dem Boden und wirft es).
+import { world } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
-import { on } from "../../core/bus.js";
-import { chance, clamp, dist } from "../../core/vec.js";
+import { emit, on } from "../../core/bus.js";
+import { openSky } from "../../core/sky.js";
+import { guard } from "../../core/time.js";
+import { chance, clamp, dist, flat, rand, yawTo } from "../../core/vec.js";
 import { beast } from "../fight.js";
 import { chill } from "../frost.js";
-import { dust, groundDust, own, spinSlash } from "../fx.js";
+import { dust, ground, groundDust, own, spinSlash } from "../fx.js";
 import { pace } from "../pace.js";
 import { gravity, lead, lob, shoot } from "../shots.js";
 import { middle } from "../strike.js";
 import { due, slow, sunlit } from "./lib.js";
 
+/** Ein Platz im Schatten, höchstens zehn Blöcke weit – ein paar zufällige Versuche wie in Java. */
+function shade(mob) {
+  const at = mob.location;
+  for (let i = 0; i < 12; i++) {
+    const spot = ground(mob.dimension, { x: at.x + rand(-10, 10), y: at.y + 2, z: at.z + rand(-10, 10) }, 6);
+    if (spot && Math.abs(spot.y - at.y) < 3 && !openSky(mob.dimension, { ...spot, y: spot.y + 1.6 })) return spot;
+  }
+  return undefined;
+}
 beast("kingdomsatwar:cave_troll", {
-  think(f) {
+  arts: {
+    // Die Sonne brennt: Er stampft in den nächsten Schatten, was immer er gerade jagte
+    shade: {
+      windup: 1, root: false, cooldown: [30, 20], ready: () => false, longest: 110,
+      act(f, t) {
+        const { mob } = f, far = flat(mob.location, f.a);
+        if (far < 0.7 || (t > 6 && t % 10 === 0 && !sunlit(mob))) return false;
+        f.yaw = yawTo(mob.location, f.a);
+        mob.setRotation({ x: 0, y: f.yaw });
+        return !(f.run(0.13) && t > 4);
+      },
+    },
+  },
+  think(f, foe) {
     const { mob } = f, stone = sunlit(mob);
     if (stone !== !!f.data.stone) {
       f.data.stone = stone;
       pose(mob, "petrifying", stone);
       if (stone) own(mob, "petrify", 1.6);
     }
-    if (stone && due(f, "sonne", 20)) {
+    if (!stone) return undefined;
+    if (due(f, "sonne", 20)) {
       slow(mob, 40, 2);
       mob.applyDamage(3);
       dust(mob.dimension, middle(mob), 0x8a8a84, { count: 12, wide: 0.7, high: 1 });
     }
+    const spot = due(f, "schatten", 30) && shade(mob);
+    if (!spot) return undefined;
+    f.start(f.beast.arts.shade, foe);
+    f.a = spot;
+    return false;
   },
   struck(f, victim) {
     if (f.phase !== "idle") return;
@@ -86,9 +117,16 @@ beast("kingdomsatwar:yeti", {
     const storm = blizzards.has(f.foe?.id);
     if (storm !== !!f.data.storm) pace(f.mob, "Sturm", (f.data.storm = storm) ? 1.25 : 1);
   },
-  guard: (f, hit) => void (/fire|lava|magma|campfire/i.test(hit.cause) && (hit.amount *= 1.5)),
+  guard(f, hit) {
+    if (/fire|lava|magma|campfire/i.test(hit.cause)) hit.amount *= 1.5;
+  },
   struck: f => void (f.phase === "idle" && play(f.mob, "slam")),
 });
 /** Spieler, um die gerade ein Schneesturm tobt */
 const blizzards = new Set();
 on("snowstorm", ({ phase, player }) => player && (phase === "start" ? blizzards.add(player.id) : blizzards.delete(player.id)));
+// Zurück an den Absender: Jemand trifft ihn mit einem seiner Eisbrocken
+world.afterEvents.projectileHitEntity.subscribe(guard("Yeti", event => {
+  if (event.projectile?.typeId !== "kingdomsatwar:ice_chunk" || event.source?.typeId !== "minecraft:player" || event.getEntityHit()?.entity?.typeId !== "kingdomsatwar:yeti") return;
+  emit("feat", { player: event.source, id: "adventure/yeti_return" });
+}));

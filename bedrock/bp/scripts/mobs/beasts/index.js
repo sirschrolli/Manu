@@ -10,6 +10,7 @@ import "./kobold.js";
 import "./burrows.js";
 import "./centaur.js";
 import "./fae.js";
+import "./star_ray.js";
 import "./sea.js";
 import "./outlaws.js";
 import "./dungeon/crypt.js";
