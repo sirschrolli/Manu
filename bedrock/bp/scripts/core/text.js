@@ -47,6 +47,7 @@ export function mute(player, on = true) {
 world.afterEvents.playerLeave.subscribe(({ playerId }) => muted.delete(playerId));
 
 export function tell(player, ...parts) {
+  if (!player?.isValid) return;                          // eben gegangen
   const text = ink(join(...parts), "chat");
   heard?.(player, "chat", text);
   if (muted.has(player.id)) muted.get(player.id).push(text);

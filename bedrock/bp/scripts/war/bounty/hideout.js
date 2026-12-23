@@ -23,7 +23,7 @@ function level(dimension, center, dice) {
       const found = dimension.getBlock(at(center.y + y));
       if (found && !found.isAir) found.setType("minecraft:air");
     }
-    for (let y = -1; y >= -4; y--) {
+    for (let y = -1; y >= -4 && center.y + y >= dimension.heightRange.min; y--) {
       const found = dimension.getBlock(at(center.y + y));
       if (!found || y < -1 && !found.isAir && !found.isLiquid) break;
       found.setType(y < -1 ? (sandy ? skin : "minecraft:dirt") : Math.max(Math.abs(dx), Math.abs(dz)) <= 2 && !sandy && dice.next() < 0.6 ? (dice.next() < 0.5 ? "minecraft:coarse_dirt" : "minecraft:grass_path") : skin ?? "minecraft:grass_block");

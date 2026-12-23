@@ -153,6 +153,7 @@ function veil(player, hold = 1) {
 }
 
 function enter(fight, entity, at, isPlayer) {
+  if (!entity.isValid) return;                           // während des Aufbaus gegangen oder gefallen
   const to = place(fight), { x, y, z } = entity.location;
   fight.fighters = fight.fighters.filter(f => f.id !== entity.id);
   fight.fighters.push({ id: entity.id, name: isPlayer ? entity.name : undefined, player: isPlayer, dimension: entity.dimension.id, x, y, z, yaw: entity.getRotation().y });
