@@ -4,7 +4,8 @@
 import { system, world } from "@minecraft/server";
 import { probe } from "../lib/probe.js";
 import { endTown, newTown, raise, storage } from "../lib/siedlung.js";
-import { course, tally, walking } from "../../core/walk.js";
+import { course, tally, trouble, walking } from "../../core/walk.js";
+import { bodyOf } from "../../core/mind.js";
 import { dist } from "../../core/vec.js";
 import { citizensOf, idleReason, spawnCitizen, workHours } from "../../town/citizens.js";
 import { rescues } from "../../town/catchup.js";
@@ -31,7 +32,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   await wait(100);
   for (let y = at.y - 6; y < at.y; y++) dimension.runCommand(`fill ${at.x - 40} ${y} ${at.z - 40} ${at.x + 40} ${y} ${at.z + 40} ${y === at.y - 1 ? "grass_block" : "stone"}`);
   const town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z }, "Tagwerk");
-  storage(town, dimension, { x: at.x, y: at.y, z: at.z + 2 }, [...Array(10).fill(["oak_planks", 64]), ...Array(6).fill(["cobblestone", 64]), ["raw_iron", 32], ["coal", 32], ["bread", 64], ["bread", 64], ["bread", 64]]);
+  storage(town, dimension, { x: at.x, y: at.y, z: at.z + 2 }, [...Array(8).fill(["oak_planks", 64]), ...Array(6).fill(["cobblestone", 64]), ["raw_iron", 4], ["coal", 32], ["bread", 64], ["bread", 64], ["bread", 64]]);
   storage(town, dimension, { x: at.x + 1, y: at.y, z: at.z + 2 }, []);
   const place = [-27, -9, 9, 27];
   for (let i = 0; i < HOUSES.length; i++) {
@@ -48,7 +49,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
     const p = { x: at.x + Math.round(Math.random() * 70 - 35), y: at.y, z: at.z + Math.round(Math.random() * 70 - 35) };
     if (!town.buildings.some(b => Math.hypot(b.at[0] - p.x, b.at[2] - p.z) < 8) && Math.hypot(p.x - at.x, p.z - at.z) > 6 && grow(dimension, p, "minecraft:oak_sapling")) trees++;
   }
-  // zwei Baustellen: für das Haus reicht das Lager, für die nächste fehlt Metall
+  // zwei Baustellen: für das erste Haus reicht das Lager, für das zweite nicht
   const first = startSite(town, { type: "house", d: 8, r: 0, at: [at.x + 9, at.y, at.z + 27] });
   startSite(town, { type: "house", d: 3, r: 0, at: [at.x + 27, at.y, at.z + 27] });
   for (const id of PEOPLE) {
@@ -66,6 +67,13 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   const seen = new Map(), hung = [], idle = {}, busy = {}, start = system.currentTick, from = today();
   const mark = { bed: 0, late: 0, up: 0, awake: [] };
   let lacked = false, finished = 0, tick = 0;
+  const block = p => dimension.getBlock(p)?.typeId.replace("minecraft:", "");
+  const near = p => { const box = town.buildings.concat(town.sites).find(b => Math.hypot(b.at[0] - p.x, b.at[2] - p.z) < 11); return box ? `${box.type}/${box.d} r${box.r} an ${(p.x - box.at[0]).toFixed(1)} ${(p.y - box.at[1]).toFixed(1)} ${(p.z - box.at[2]).toFixed(1)}` : round(p); };
+  trouble.tell = (walk, what) => {
+    const body = bodyOf(walk.entity), p = walk.from ?? walk.entity.location;
+    say(`Mühe um ${clock()}: ${body?.me?.job} (${body?.doing}) ${what}; stand bei ${near(p)} auf ${block({ ...p, y: p.y - 0.2 })}/${block(p)}, Ziel ${near(walk.to)} ${block(walk.to)}, Reichweite ${walk.reach}, erreichbar ${walk.reached}, Punkt ${walk.index}/${walk.points?.length}, seit ${system.currentTick - walk.since}`);
+  };
+  rescues.tell = (_, work, builders) => say(`Angeschoben um ${clock()} bei ${work.site.n}+${work.done.size}/${work.total}: Front ${work.front.slice(0, 3).map(f => `${f.i}@${near(f)} ${work.piece(f.i)?.id} m${f.m} hängt ${f.hangs}`)}; ${builders.map(b => `${b.doing} ${b.idle ?? ""} bei ${near(b.entity.location)} auf ${block({ ...b.entity.location, y: b.entity.location.y - 0.2 })} mit ${b.me.mat}, geht ${walking(b.entity)} nach ${course(b.entity) && near(course(b.entity).to)}, hat ${[...work.taken].filter(([, who]) => who === b.id).map(([i]) => i)}`).join(" | ")}`);
   const timer = system.runInterval(() => world.setAbsoluteTime(world.getAbsoluteTime() + FAST), 1);
   const check = () => {
     for (const body of crew()) {
@@ -109,6 +117,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
     }
   } finally {
     system.clearRun(timer);
+    trouble.tell = rescues.tell = undefined;
     console.error = shout;
   }
   const working = crew().filter(b => b.doing?.startsWith("arbeit")).length;

@@ -187,7 +187,7 @@ function smelt(town, ticks) {
 // ------------------------------------------------------------------------------------------------ Die Sicherung
 const paces = new Map();
 /** Für Proben: wie oft eine stehen gebliebene Baustelle weitergeschoben wurde. */
-export const rescues = { count: 0 };
+export const rescues = { count: 0, tell: undefined };
 export function guard(town) {
   const site = town.sites[0], at = clock();
   if (!site || site.wait !== undefined || at < DAY.work + 200 || at > DAY.builderEnd - 100 || alarm(town)) return void paces.delete(town.id);
@@ -200,5 +200,6 @@ export function guard(town) {
   const m = work.front[0]?.m ?? -1;
   if (m >= 0 && stock(town)[m] <= 0 && !town.people.some(p => p.mat?.[m] > 0)) return;
   rescues.count++;
+  rescues.tell?.(town, work, crew);
   job(build(town, Math.round(STANDSTILL * BUILD_RATE)), "Baustelle weiterschieben");
 }

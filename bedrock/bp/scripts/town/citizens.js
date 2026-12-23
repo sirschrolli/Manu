@@ -8,7 +8,7 @@ import { bodyOf, everyBody, face, go, mind, nudge, quit, rethink, stroll } from 
 import { kind } from "../core/kinds.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { raining } from "../core/sky.js";
-import { dist, flat, pick } from "../core/vec.js";
+import { flat, pick } from "../core/vec.js";
 import { HURRY, RUN, STROLL, seen, standNear } from "../core/walk.js";
 import { settle } from "./beds.js";
 import { alarm, food, meal, pace, raiseAlarm } from "./life.js";
@@ -154,10 +154,10 @@ function decide(body) {
   if (body.hurtUntil > system.currentTick || alarm(town)) return ["verstecken", hide];
   if (body.ceremony > system.currentTick) return ["krönung", attend];
   if (serving(body)) return ["bedienen", serve];
-  const at = clock();
-  if (bedtime(at)) return ["schlafen", sleep];
+  const at = clock(), aloft = body.aloft && body.doing === "arbeit builder" && at < DAY.sleep;   // noch oben auf dem Gerüst: Er klettert erst herunter
+  if (bedtime(at) && !aloft) return ["schlafen", sleep];
   breakfast(body);
-  if (workHours(me, at) && !tooHungry(me)) return [`arbeit ${me.job}`, jobTasks[me.job] ?? idleAbout];
+  if (workHours(me, at) && !tooHungry(me) || aloft) return [`arbeit ${me.job}`, jobTasks[me.job] ?? idleAbout];
   if (at >= workUntil(me)) return ["feierabend", gather];
   return ["pause", idleAbout];
 }

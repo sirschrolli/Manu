@@ -5,7 +5,7 @@
 //   const state = walkTo(bürger, { x, y, z }, { speed: STROLL, reach: 1.5 });   // immer wieder aufrufen; das Ziel darf sich bewegen
 //      "there"  ist da (näher als `reach`)       "going"  unterwegs (oder sucht noch)
 //      "lost"   es gibt keinen Weg; er steht so nah am Ziel, wie es ging – nach acht Sekunden (sieht es niemand: nach zwei) wird er hingesetzt
-//               und gilt als da; `wait` ändert die Frist (Ticks), mit jump: false bleibt er stehen
+//               und gilt als da; `wait` ändert die Frist (Ticks), mit jump: false bleibt er stehen; strict: true geht gar nicht erst los
 //   stopWalk(wesen)          anhalten
 //   walking(wesen)           geht er gerade?
 //   seen(dimension, ort)     könnte es ein Spieler sehen?
@@ -386,7 +386,7 @@ export const tally = { walks: 0, arrived: 0, hops: 0, jumps: 0, lost: 0, searche
 
 const near = (p, to, reach, up = 1.6) => (p.x - to.x) ** 2 + (p.z - to.z) ** 2 <= reach * reach && Math.abs(p.y - to.y) <= up;
 
-export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = true, wait = 160, limit = LIMIT } = {}) {
+export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = true, wait = 160, limit = LIMIT, strict = false } = {}) {
   let walk = walks.get(entity.id);
   if (near(entity.location, to, reach, up)) {
     if (walk) finish(walk);
@@ -397,7 +397,7 @@ export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = t
     return "there";
   }
   if (!walk || walk.settled) {
-    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, wait, limit, index: 0, since: system.currentTick, stuck: 0, tries: 0, next: system.currentTick + REPLAN, turns: 0 };
+    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, wait, limit, strict, index: 0, since: system.currentTick, stuck: 0, tries: 0, next: system.currentTick + REPLAN, turns: 0 };
     walks.set(entity.id, walk);
     tally.walks++;
     ask(walk);
@@ -407,6 +407,7 @@ export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = t
   }
   walk.speed = speed;
   walk.jump = jump;
+  walk.strict = strict;
   walk.asked = system.currentTick;
   return walk.lost ? "lost" : "going";
 }
@@ -435,8 +436,9 @@ function finish(walk) {
 
 export const stopWalk = entity => void walks.delete(entity.id);
 export const walking = entity => walks.has(entity.id) && !walks.get(entity.id).settled;
-/** Für Proben: wohin er gerade geht und wie weit er damit ist. */
+/** Für Proben: wohin er gerade geht und wie weit er damit ist; `trouble.tell(walk, was)` erfährt, wenn jemand versetzt werden musste. */
 export const course = entity => walks.get(entity.id);
+export const trouble = { tell: undefined };
 
 function take(walk, { points, reached }) {
   tally.searches++;
@@ -448,6 +450,11 @@ function take(walk, { points, reached }) {
   for (let i = walk.index + 1; i < Math.min(points.length, 4); i++) if (away(points[i]) < 1.2 && away(points[i]) < away(points[walk.index])) walk.index = i;
   walk.reached = reached;
   walk.near = Infinity;
+  if (walk.strict && !reached) {                                          // es gibt keinen Weg: gar nicht erst losgehen
+    walk.points = [];
+    walk.index = 0;
+    walk.lost ??= system.currentTick;
+  }
 }
 
 const eyes = [];
@@ -479,8 +486,10 @@ function put(walk, at) {
 /** Ganz ans Ziel: Es gab keinen Weg, oder es hat zu lange gedauert. */
 function leap(walk) {
   const spot = standNear(walk.entity.dimension, walk.to, { to: 3 });
+  walk.from = { ...walk.entity.location };
   if (!spot || !put(walk, spot)) return false;
   tally.jumps++;
+  trouble.tell?.(walk, "ans Ziel gesetzt");
   walk.settled = true;                                                    // näher geht es nicht: Damit gilt er als da
   return true;
 }
@@ -550,6 +559,7 @@ function step(walk, now) {
     }
   } else if (walk.stuck > 120) {
     tally.hops++;
+    trouble.tell?.(walk, `über eine Stelle gehoben, nächster Punkt ${next.x} ${next.y} ${next.z}`);
     return void put(walk, { x: next.x, y: next.y + 0.05, z: next.z });    // einen Schritt weiter
   }
   if (now - walk.since > 2400 && walk.jump && leap(walk)) return;

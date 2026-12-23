@@ -39,6 +39,7 @@ class Work {
     this.clear = site.kind === "build" && !site.cleared ? undefined : [];
     this.columnsUp = new Map();                                           // Gerüstsäulen „x,z“ -> { x, z, y0, y1 }
     this.torn = [0, 0, 0];
+    this.bad = new Map();                                                 // Plätze, zu denen der Baumeister nicht kam -> bis wann er sie meidet
   }
 
   /** Was geräumt werden muss, von oben nach unten: alles, was nicht zum Plan gehört. */

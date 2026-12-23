@@ -126,12 +126,12 @@ system.runInterval(() => {
 }, 1);
 
 // ------------------------------------------------------------------------------------------------ Bausteine für Aufgaben
-/** Geht hin; `true`, sobald er da ist. Mit `jump: false` gibt er auf, wenn es keinen Weg gibt (`false`), sonst wird er zur Not hingesetzt. */
-export function* go(body, to, { speed = WALK, reach = 1, up = 1.6, jump = true, wait, patience = Infinity } = {}) {
+/** Geht hin; `true`, sobald er da ist. Mit `jump: false` gibt er auf, wenn es keinen Weg gibt (`false`), sonst wird er zur Not hingesetzt. `strict`: ohne Weg geht er nicht erst los. */
+export function* go(body, to, { speed = WALK, reach = 1, up = 1.6, jump = true, wait, strict, patience = Infinity } = {}) {
   const start = system.currentTick;
   try {
     for (;;) {
-      const state = walkTo(body.entity, to, { speed: speed * (body.pace ?? 1), reach, up, jump, wait });
+      const state = walkTo(body.entity, to, { speed: speed * (body.pace ?? 1), reach, up, jump, wait, strict });
       if (state === "there") return true;
       if (state === "lost" && !jump || system.currentTick - start > patience) return false;
       yield 4;
