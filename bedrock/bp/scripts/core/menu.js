@@ -32,7 +32,7 @@ async function waitFor(form, player) {
     try {
       response = await form.show(player);
     } catch (error) {
-      if (!player.isValid) return undefined;                          // er ging, während es offen war
+      if (!player.isValid || /quit/i.test(String(error))) return undefined;      // er ging, während es offen war
       throw error;
     }
     if (response.canceled && response.cancelationReason === FormCancelationReason.UserBusy) {

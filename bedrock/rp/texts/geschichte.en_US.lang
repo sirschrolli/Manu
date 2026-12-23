@@ -88,3 +88,11 @@ kaw.group.kick.sure=Should %s leave the group?
 kaw.group.chat=Message to the group
 kaw.group.chat.label=Only your group reads it. The command /kingdomsatwar:g "text" is quicker.
 kaw.group.chat.send=Send
+## At the first start
+kaw.start.body=This question comes only once. Friends can still join at any time later.
+kaw.start.alone=You start right away.
+kaw.start.together=Friends sit down with you by the fire, then you begin together.
+kaw.start.invite=Invite friends from the pause menu. Whoever enters the world sits down with you by the fire.
+kaw.start.on=Yes
+kaw.start.off=No
+gui.kingdomsatwar.lobby.alone_here=You are still alone here

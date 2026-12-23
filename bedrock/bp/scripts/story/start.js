@@ -1,0 +1,394 @@
+// Allein oder gemeinsam (wie `Lobby` in Java): Wer eine frische Welt als Erster betritt, wird gefragt, wie er spielen will. „Allein“ legt gleich
+// los; „gemeinsam“ öffnet den Warteraum: ein Lagerfeuer am Anfang der Welt, um das alle sitzen, die dazukommen. Dort sieht man, wer da und wer
+// bereit ist, und der Gastgeber startet für alle zugleich – drei, zwei, eins, dann gehören alle zu einer Gruppe, und das Intro läuft bei allen im
+// selben Augenblick los. Solange jemand wartet, geschieht ihm nichts; wartet die ganze Welt, stehen auch die Uhr und die Monster still.
+//
+//   ask("waiting", { player })      steht er vor der Frage, im Warteraum oder sieht er das Intro? Wer dann etwas sagen will, wartet damit.
+import { InputPermissionCategory as Input, system, world } from "@minecraft/server";
+import { uiManager } from "@minecraft/server-ui";
+import { answer, on } from "../core/bus.js";
+import { onDamage } from "../core/damage.js";
+import { everyone } from "../core/everyone.js";
+import { soundTo } from "../core/fx.js";
+import { confirm, list, windowOpen } from "../core/menu.js";
+import { mark } from "../core/screen.js";
+import { book } from "../core/store.js";
+import { join, lines, t, tell, title } from "../core/text.js";
+import { every, guard, later, soon, wait } from "../core/time.js";
+import { clearing, ground } from "./ambush.js";
+import { gather } from "./group.js";
+import * as icons from "./icons.js";
+import { play, seen, watching } from "./intro/index.js";
+import { has } from "./state.js";
+
+export const COUNTDOWN = 3;
+/** stage: 0 neu, 1 gefragt, 2 begonnen; held: was wir an der Welt angehalten haben (endet das Spiel mittendrin, läuft sie beim nächsten Mal weiter) */
+const start = book("kaw:start", () => ({ v: 1, stage: 0, held: null }));
+const NEW = 0, ASKED = 1, BEGUN = 2;
+const lobby = (key, ...args) => t(`gui.kingdomsatwar.lobby.${key}`, ...args);
+const first = (key, ...args) => t(`gui.kingdomsatwar.start.${key}`, ...args);
+
+/** Wer gerade vor der Frage oder im Warteraum steht. */
+const waiting = new Set();
+let question;         // { id: Kennung des Gefragten, since }
+let room;             // { host, players: Map(Kennung -> bereit), intro, countdown, fire, seats, version, angle }
+/** In den Proben fragt niemand (tests/lib/probe.js schaltet es ab). */
+let asks = true;
+export const skipStart = (skip = true) => void (asks = !skip);
+
+export const waits = player => waiting.has(player?.id);
+answer("waiting", ({ player }) => waits(player) || watching(player) || undefined);
+const online = id => everyone().find(player => player.isValid && player.id === id);
+
+// ------------------------------------------------------------------------------------------------------------------ Die Welt hält an
+function pause() {
+  if (start.data.held) return;
+  const { gameRules: rules } = world;
+  start.data.held = { cycle: rules.doDayLightCycle, spawning: rules.doMobSpawning, time: world.getAbsoluteTime() };
+  start.touch();
+  rules.doDayLightCycle = false;
+  rules.doMobSpawning = false;
+}
+/** … und läuft weiter, von dem Stand an, bei dem das Warten begann (`back`). */
+function resume(back = true) {
+  const { held } = start.data;
+  if (!held) return;
+  start.data.held = null;
+  start.touch();
+  world.gameRules.doDayLightCycle = held.cycle;
+  world.gameRules.doMobSpawning = held.spawning;
+  if (back) world.setAbsoluteTime(held.time);
+}
+world.afterEvents.worldLoad.subscribe(guard("Start", () => resume()));
+
+const FROZEN = [Input.Movement, Input.Jump, Input.Mount];
+function hold(player) {
+  if (waiting.has(player.id)) return;
+  waiting.add(player.id);
+  for (const what of FROZEN) player.inputPermissions.setPermissionCategory(what, false);
+}
+function release(player) {
+  waiting.delete(player.id);
+  if (!player.isValid) return;
+  for (const what of FROZEN) player.inputPermissions.setPermissionCategory(what, true);
+}
+// Vor der Frage, im Warteraum und beim Intro geschieht niemandem etwas
+onDamage("Warteraum", 0, hit => {
+  if (hit.target?.typeId === "minecraft:player" && hit.cause !== "selfDestruct" && (waits(hit.target) || watching(hit.target))) hit.cancel = true;
+});
+
+// ------------------------------------------------------------------------------------------------------------------ Betreten
+export function arrive(player) {
+  if (room) return enter(player);
+  if (question && question.id !== player.id && online(question.id)) {
+    // jemand kommt dazu, während der Erste noch überlegt: Damit ist die Frage beantwortet
+    open(online(question.id));
+    return enter(player);
+  }
+  if (!asks) return undefined;
+  if (start.data.stage < BEGUN && has(player, "chronicle_given")) begun();       // eine Welt aus der Zeit vor dieser Frage
+  if (start.data.stage < BEGUN && !everyone().some(other => other.isValid && other.id !== player.id)) return ask(player);
+  // wer später dazukommt, spielt einfach mit – und sieht das Intro für sich
+  if (!seen(player) && !has(player, "chronicle_given")) play([player], { done: () => undefined });
+  return undefined;
+}
+function begun() {
+  start.data.stage = BEGUN;
+  start.touch();
+}
+
+let ready = false;                     // der Held hat die Art der Welt geklärt (oder fragt gar nicht danach)
+on("world_ready", () => (ready = true));
+/** So lange (Ticks) wartet die Frage darauf, dass andere Fenster sich melden. */
+const PATIENCE = 40;
+
+export function ask(player) {
+  question = { id: player.id, since: system.currentTick };
+  start.data.stage = Math.max(start.data.stage, ASKED);
+  start.touch();
+  hold(player);
+  pause();
+  asking(player, question);
+}
+async function asking(player, mine) {
+  for (let i = 0; i < 40 && !ready && system.currentTick - mine.since < PATIENCE; i++) await wait(5);
+  for (let tries = 0; question === mine && player.isValid; tries++) {
+    if (windowOpen(player)) {
+      await wait(10);
+      continue;
+    }
+    if (tries > 5) return void alone(player);           // sechsmal weggetippt: Dann eben gleich los
+    await list(player, {
+      title: first("title"),
+      body: t("kaw.start.body"),
+      entries: [
+        { text: join("§l", first("alone")), info: t("kaw.start.alone"), icon: "textures/kaw/gui/story_alone", run: () => question === mine && alone(player) },
+        { text: join("§l", first("together")), info: t("kaw.start.together"), icon: "textures/kaw/gui/story_group", run: () => question === mine && open(player) },
+      ],
+    });
+    await wait(10);
+  }
+}
+
+/** Einer legt allein los – nach der Frage oder doch noch aus dem Warteraum. */
+export function alone(player) {
+  question = undefined;
+  if (room) close();
+  begun();
+  launch([player], !seen(player));
+}
+
+/** Los: das Intro für alle zugleich (oder gleich ins Spiel), danach läuft die Welt weiter. */
+function launch(players, intro) {
+  const there = players.filter(player => player.isValid);
+  const done = () => {
+    resume();
+    for (const player of there) release(player);
+  };
+  if (!intro || !there.length) return done();
+  return play(there, { staged: true, done });
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Der Warteraum
+const FIRE = "minecraft:campfire", LOG = "minecraft:spruce_log", CIRCLE = 3.4;
+
+function open(host) {
+  question = undefined;
+  room = { host: host.id, players: new Map(), intro: undefined, countdown: -1, fire: undefined, blocks: [], version: 0, angle: Math.random() * 360 };
+  pause();
+  light(host);
+  enter(host);
+}
+
+/** Das Lagerfeuer am Anfang der Welt: Feuer und ein paar Stämme zum Sitzen, auf einem ebenen Platz. */
+function light(host) {
+  const { dimension, location: at } = host;
+  const place = dimension.id === "minecraft:overworld" ? clearing(dimension, at.x, at.z, 4, 24) : undefined;
+  if (!place) return;
+  room.fire = { ...place, dimension };
+  const put = (x, y, z, id, states) => {
+    const block = dimension.getBlock({ x, y, z });
+    if (!block || !(block.isAir || /grass|fern|flower|poppy|dandelion|snow_layer|tulip|daisy|orchid|bluet|allium/.test(block.typeId) && !/block/.test(block.typeId))) return;
+    room.blocks.push([{ x, y, z }, block.permutation]);
+    block.setType(id);
+    if (states) {
+      let { permutation } = block;
+      for (const [name, value] of Object.entries(states)) permutation = permutation.withState(name, value);
+      block.setPermutation(permutation);
+    }
+  };
+  put(place.x, place.y, place.z, FIRE);
+  for (const [dx, dz, axis] of [[3, 0, "z"], [-3, 0, "z"], [0, 3, "x"], [0, -3, "x"]]) {
+    for (const side of [-1, 0, 1]) {
+      const x = place.x + dx + (axis === "x" ? side : 0), z = place.z + dz + (axis === "z" ? side : 0), floor = ground(dimension, x, z);
+      if (floor && Math.abs(floor.y - place.y) <= 1) put(x, floor.y, z, LOG, { pillar_axis: axis });
+    }
+  }
+}
+function close() {
+  if (!room) return;
+  const { fire, blocks } = room;
+  for (const [at, before] of blocks) {
+    try {
+      const block = fire.dimension.getBlock(at);
+      if (block && [FIRE, LOG].includes(block.typeId)) block.setPermutation(before);
+    } catch {
+      // nicht mehr geladen
+    }
+  }
+  for (const id of room.players.keys()) {
+    const player = online(id);
+    if (!player) continue;
+    clearCard(player);
+    player.playAnimation("animation.kaw.start.stand", { controller: "kaw_start", blendOutTime: 0.2 });
+    player.camera.clear();
+  }
+  room = undefined;
+}
+
+const members = () => [...room.players.keys()].map(online).filter(Boolean);
+const number = () => members().filter(player => room.players.get(player.id)).length;
+
+export function enter(player) {
+  hold(player);
+  if (question?.id === player.id) question = undefined;
+  room.players.set(player.id, player.id === room.host);
+  seat();
+  changed();
+  screen(player, room);
+  // die Karte des Erzählers räumt beim Betreten auf; danach steht hier unsere
+  later(30, () => room?.players.has(player.id) && player.isValid && card(player), "Warteraum");
+}
+
+/** Alle sitzen im Kreis ums Feuer und sehen hinein. */
+function seat() {
+  if (!room?.fire) return;
+  const here = members(), { fire } = room;
+  here.forEach((player, i) => {
+    const a = (i / Math.max(4, here.length)) * Math.PI * 2 + Math.PI / 4;
+    const at = { x: fire.x + 0.5 + Math.cos(a) * CIRCLE, z: fire.z + 0.5 + Math.sin(a) * CIRCLE };
+    const y = ground(fire.dimension, at.x, at.z)?.y ?? fire.y;
+    player.teleport({ ...at, y: Math.abs(y - fire.y) <= 2 ? y : fire.y }, { dimension: fire.dimension, facingLocation: { x: fire.x + 0.5, y: fire.y + 1, z: fire.z + 0.5 } });
+    player.playAnimation("animation.kaw.start.sit", { controller: "kaw_start", blendOutTime: 0.3 });
+  });
+}
+
+/** Etwas ist anders: Alle sehen den neuen Stand (ihre Fenster gehen neu auf). */
+function changed() {
+  room.version++;
+  for (const player of members()) {
+    card(player);
+    if (windowOpen(player)) guard("Warteraum", () => uiManager.closeAllForms(player))();
+  }
+}
+const FIELDS = ["kaw:karteA", "kaw:karteB", "kaw:karteC"];
+function card(player) {
+  const all = members().length;
+  const words = [lobby("title"), all > 1 ? lobby("count", number(), all) : lobby("alone_here"), lobby("safe")];
+  FIELDS.forEach((field, i) => mark(player, field, words[i], { once: true }));
+}
+const clearCard = player => FIELDS.forEach(field => mark(player, field, "", { once: true }));
+
+const introWanted = () => room.intro ?? members().some(player => !seen(player));
+
+function roomBody(player) {
+  const rows = members().map(other => {
+    const done = room.players.get(other.id);
+    return join(done ? `${icons.DONE} §f` : `${icons.OPEN} §7`, other.name, ...(other.id === room.host ? [" §6(", lobby("host"), ")"] : [" §8– ", lobby(done ? "is_ready" : "is_waiting")]), "§r");
+  });
+  return lines(...rows, "", join("§7", lobby("safe"), "§r"), ...(player.id === room.host && rows.length === 1 ? ["", join("§7", t("kaw.start.invite"), "§r")] : []));
+}
+
+function roomWindow(player) {
+  const hosts = player.id === room.host, mine = room;
+  const still = fn => () => (room === mine && room.countdown < 0 ? fn() : undefined);
+  const toggle = { text: lobby("intro"), info: t(introWanted() ? "kaw.start.on" : "kaw.start.off"), icon: "textures/kaw/gui/story_intro" };
+  return list(player, {
+    title: lobby("title"),
+    body: roomBody(player),
+    entries: hosts ? [
+      { text: join("§l§2", lobby("start")), icon: "textures/kaw/gui/story_group", run: still(() => go(player)) },
+      { ...toggle, run: still(() => {
+        room.intro = !introWanted();
+        changed();
+      }) },
+      ...(members().length === 1 ? [{ text: lobby("alone"), icon: "textures/kaw/gui/story_alone", run: still(() => alone(player)) }] : []),
+    ] : [
+      { text: join("§l", room.players.get(player.id) ? lobby("unready") : join("§2", lobby("ready"))), icon: "textures/kaw/gui/story_group", run: still(() => {
+        room.players.set(player.id, !room.players.get(player.id));
+        soundTo(player, "SoundEvents.NOTE_BLOCK_CHIME", { volume: 0.7, pitch: room.players.get(player.id) ? 1.2 : 0.8 });
+        changed();
+      }) },
+      { text: join("§8", lobby("intro"), ": ", t(introWanted() ? "kaw.start.on" : "kaw.start.off")), info: lobby("intro.host"), run: () => undefined },
+    ],
+  });
+}
+async function screen(player, mine) {
+  while (room === mine && player.isValid && room.players.has(player.id)) {
+    const { version } = room;
+    if (!windowOpen(player) && room.countdown < 0) await roomWindow(player);
+    // selbst geschlossen? Dann darf man eine Weile nur ins Feuer sehen
+    for (let i = 0; i < (room === mine && room.version === version ? 16 : 1); i++) {
+      await wait(5);
+      if (room !== mine || room.version !== version || player.isValid && player.isSneaking) break;
+    }
+  }
+}
+
+async function go(host) {
+  const mine = room, missing = members().filter(player => !room.players.get(player.id));
+  if (missing.length) {
+    const sure = await confirm(host, { title: lobby("start.sure"), body: lobby("not_all", missing.map(player => player.name).join(", ")), yes: lobby("start"), no: t("kaw.story.back") });
+    if (!sure || room !== mine || room.countdown >= 0) return;
+  }
+  room.countdown = COUNTDOWN;
+  changed();
+  count(mine);
+}
+async function count(mine) {
+  while (room === mine && room.countdown > 0) {
+    for (const player of members()) {
+      title(player, `§6§l${room.countdown}`, lobby("soon"), { fadeIn: 2, stay: 14, fadeOut: 4 });
+      soundTo(player, "SoundEvents.NOTE_BLOCK_PLING", { volume: 0.8, pitch: 0.7 + (COUNTDOWN - room.countdown) * 0.15 });
+    }
+    room.countdown--;
+    await wait(20);
+  }
+  if (room !== mine) return;
+  const players = members(), intro = introWanted(), host = online(room.host) ?? players[0];
+  close();
+  begun();
+  if (host && players.length > 1) gather(host, players);
+  launch(players, intro);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ Was dabei geschieht
+const TURN = 24, SWING = 100;
+/** Die Kamera zieht langsam ums Feuer. */
+function orbit() {
+  const { fire } = room;
+  if (!fire) return;
+  room.angle += TURN;
+  const a = room.angle * Math.PI / 180, eye = { x: fire.x + 0.5 + Math.cos(a) * 8.5, y: fire.y + 4.2, z: fire.z + 0.5 + Math.sin(a) * 8.5 };
+  for (const player of members()) {
+    if (watching(player)) continue;
+    player.camera.setCamera("minecraft:free", { location: eye, facingLocation: { x: fire.x + 0.5, y: fire.y + 0.9, z: fire.z + 0.5 }, easeOptions: { easeTime: (SWING + 6) / 20, easeType: "Linear" } });
+  }
+}
+let lastSwing = -SWING;
+every(10, () => {
+  if (room) {
+    if (system.currentTick - lastSwing >= SWING) {
+      lastSwing = system.currentTick;
+      orbit();
+    }
+    for (const player of members()) {
+      player.extinguishFire(false);
+      if (system.currentTick % 100 < 10) player.addEffect("saturation", 5, { amplifier: 1, showParticles: false });
+    }
+  }
+  // nichts darf hängen bleiben: Wer wartet, ohne dass es noch eine Frage oder einen Raum gibt, spielt los
+  for (const id of waiting) {
+    const player = online(id);
+    if (player && question?.id !== id && !room?.players.has(id) && !watching(player)) release(player);
+  }
+  if (start.data.held && !waiting.size && !everyone().some(watching)) resume();
+}, "Warteraum");
+
+/** Jemand geht. Ging der Gastgeber, übernimmt, wer als Nächster gekommen war. */
+function depart(id) {
+  waiting.delete(id);
+  if (question?.id === id) question = undefined;
+  if (!room?.players.delete(id)) return;
+  if (!members().length) return close();
+  if (room.host === id) {
+    const next = members()[0];
+    room.host = next.id;
+    room.players.set(next.id, true);
+    for (const player of members()) tell(player, "§6", t("lobby.kingdomsatwar.new_host", next.name));
+  }
+  seat();
+  changed();
+}
+world.afterEvents.playerLeave.subscribe(guard("Warteraum", ({ playerId }) => depart(playerId)));
+world.afterEvents.playerSpawn.subscribe(guard("Start", ({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  // wer beim letzten Mal mitten im Warten ging, ist wieder frei
+  for (const what of FROZEN) player.inputPermissions.setPermissionCategory(what, true);
+  soon(() => player.isValid && arrive(player), "Start");
+}));
+
+/** Nur für Proben. */
+export const startState = () => ({ stage: start.data.stage, held: start.data.held, question: question?.id, room: room && { host: room.host, players: [...room.players], countdown: room.countdown, fire: room.fire }, waiting: [...waiting] });
+export function resetStart() {
+  Object.assign(start.data, { stage: NEW });
+  start.touch();
+  question = undefined;
+  close();
+  for (const id of [...waiting]) {
+    const player = online(id);
+    if (player) release(player);
+  }
+  waiting.clear();
+  resume();
+}

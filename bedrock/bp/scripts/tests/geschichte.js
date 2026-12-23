@@ -3,6 +3,8 @@ import { BlockPermutation, ItemStack } from "@minecraft/server";
 import { openAdmin } from "../core/admin.js";
 import { ask, emit, on } from "../core/bus.js";
 import { openHub } from "../core/hub.js";
+import { windowOpen } from "../core/menu.js";
+import { free } from "../core/text.js";
 import { openChronicle } from "../story/chronicle.js";
 import { mayEnter, mayFight } from "../story/gate.js";
 import { aim, pointer, target } from "../story/guide.js";
@@ -39,10 +41,13 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(me.getComponent("minecraft:inventory").container.getItem(holds(me, BOOK))?.keepOnDeath, "Chronik bleibt nach dem Tod");
   await step(20);
   equal(now(), "kingdom", "erstes Kapitel");
-  await wait(40);
-  equal(showing(me)?.chapter, "kingdom", "Titelkarte steht");
-  await wait(30);
-  equal(showing(me)?.line, "kingdom", "der Erzähler spricht");
+  // steht gerade ein großer Titel in der Bildmitte (ein neues Reich, ein Ereignis), wartet die Karte, bis er verblasst ist
+  const until = async (test, ticks = 400) => {
+    for (let i = 0; i < ticks / 5 && !test(); i++) await wait(5);
+    return test();
+  };
+  if (!ok(await until(() => showing(me)?.chapter === "kingdom"), "Titelkarte steht")) console.warn(`[KAW] Karte fehlt: Fenster ${windowOpen(me)}, Titel frei ${free(me, "title")}, wartend ${waiting(me)}, Karte ${own.of(me).card}`);
+  ok(await until(() => showing(me)?.line === "kingdom", 80), "der Erzähler spricht");
 
   // --- Zu früh am Siegelkreis: Die Steine schweigen, aber die Chronik merkt es sich
   const center = { x: at.x, y: at.y - 1, z: at.z };

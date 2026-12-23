@@ -9,12 +9,16 @@ import { every } from "../core/time.js";
 import { welcome } from "./chronicle.js";
 import "./admin.js";
 import "./board.js";
+import "./combos.js";
+import "./downed.js";
 import "./gate.js";
+import "./group.js";
 import "./guide.js";
 import "./locate.js";
 import "./moments.js";
 import "./narrator.js";
 import "./seal.js";
+import "./start.js";
 import "./track.js";
 import { has } from "./state.js";
 

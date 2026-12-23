@@ -88,3 +88,11 @@ kaw.group.kick.sure=Soll %s die Gruppe verlassen?
 kaw.group.chat=Nachricht an die Gruppe
 kaw.group.chat.label=Nur deine Gruppe liest sie. Schneller geht es mit dem Befehl /kingdomsatwar:g "Text".
 kaw.group.chat.send=Absenden
+## Beim ersten Start
+kaw.start.body=Diese Frage kommt nur einmal. Freunde können auch später jederzeit dazukommen.
+kaw.start.alone=Du legst sofort los.
+kaw.start.together=Freunde setzen sich zu dir ans Feuer, dann beginnt ihr zugleich.
+kaw.start.invite=Freunde lädst du im Pausenmenü ein. Wer die Welt betritt, setzt sich zu dir ans Feuer.
+kaw.start.on=Ja
+kaw.start.off=Nein
+gui.kingdomsatwar.lobby.alone_here=Noch bist du allein hier

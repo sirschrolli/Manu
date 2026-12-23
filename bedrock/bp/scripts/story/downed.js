@@ -184,7 +184,7 @@ function tick(fall) {
   if (!player.isSneaking) fall.ready = true;
   fall.sneaking = fall.ready && player.isSneaking ? fall.sneaking + STEP : 0;
   if (++fall.beat % 10 === 0) {
-    pose(player);
+    if (fall.beat % 50 === 0) pose(player);        // wer erst jetzt dazukommt, sieht ihn sonst stehen
     particle(player.dimension, "damage_indicator", { ...player.location, y: player.location.y + 0.3 }, { count: 1, spread: { x: 0.3, y: 0.1, z: 0.3 } });
     fall.alone = helpers(player).length ? 0 : fall.alone + 1;
   }

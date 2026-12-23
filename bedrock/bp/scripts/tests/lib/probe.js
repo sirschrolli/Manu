@@ -11,8 +11,11 @@
 // Schreibt je Probe „[KAW] PROBE name: n gut, m schlecht“ und am Ende „[KAW] PROBEN ENDE“.
 import { system, world } from "@minecraft/server";
 import { clearAnswers } from "../../core/menu.js";
+import { skipStart } from "../../story/start.js";
 import { settle } from "../../world/places.js";
 
+// In den Proben fragt niemand „allein oder gemeinsam?“, und es läuft kein Intro (das prüft tests/start.js für sich)
+skipStart();
 const probes = [];
 export { answers } from "../../core/menu.js";
 export const probe = (name, run, { seconds = 60 } = {}) => probes.push({ name, run, seconds });

@@ -56,6 +56,7 @@
 //   bred, rode         player, entity, id                             Begleiter (gezüchtet, aufgesessen)
 //   dragon_hatched     player, entity, element   dragon_grew  player, entity, element, stage    Begleiter (player fehlt, wenn der Herr nicht im Spiel ist)
 //   dragon_armored     player, entity, id                             Begleiter (einem Drachen einen Panzer angelegt)
+//   quest_accepted     player, quest                                  Aufträge (die Gefährten können mitmachen)
 //   group_changed      players                                        Gruppe
 //   blocked, parried   player, attacker, amount, shield               Ausrüstung (mit einem Schild der Mod abgewehrt, im richtigen Augenblick pariert)
 //   spell_cast         player, spell, level, charge                   Magie (mit dem Aetherit-Stab gezaubert)
@@ -123,6 +124,9 @@
 //   sees_truth         player                       ja, wenn er Mimiks von echten Truhen unterscheidet (Talisman)       Held
 //   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
 //   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe
+//   downed             player, seconds              liegt er am Boden? (`seconds: true`: wie lange noch) – dann ist er kein Ziel mehr   Gruppe
+//   helping_hand       player                       ja, wenn ihm im Dungeon der Segen der Kameradenhilfe gilt   Dungeons
+//   feud               player, other                liegen die beiden in Fehde? (dann hilft keiner dem anderen auf)   Reiche
 //   festival                                        { id, day, treat: { item, amount, price } } des Fests von heute     Ereignisse
 //   festival_places    dimension, at, radius        [{ x, y, z, name }], wo außer den Dörfern noch gefeiert wird (Masten, Wimpel, Feuerwerk)     Siedlung
 //   snowfall                                        { left, thunder }, wenn im Winter Schnee statt Regen fällt  Ereignisse

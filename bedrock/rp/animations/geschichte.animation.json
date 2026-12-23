@@ -1,0 +1,45 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.start.sit": {
+      "loop": true,
+      "override_previous_animation": true,
+      "bones": {
+        "root": {"position": [0, -10, 0]},
+        "body": {"rotation": ["3 + 0.8 * math.sin(query.life_time * 80)", 0, 0]},
+        "rightLeg": {"rotation": [-80, 16, 4]},
+        "leftLeg": {"rotation": [-80, -16, -4]},
+        "rightArm": {"rotation": ["-32 + 1.5 * math.sin(query.life_time * 80)", -8, 0]},
+        "leftArm": {"rotation": ["-32 + 1.5 * math.sin(query.life_time * 80 + 40)", 8, 0]}
+      }
+    },
+    "animation.kaw.start.stand": {
+      "animation_length": 0.4,
+      "bones": {"root": {"position": {"0.0": [0, -10, 0], "0.4": [0, 0, 0]}}}
+    },
+    "animation.kaw.downed.lie": {
+      "loop": true,
+      "override_previous_animation": true,
+      "bones": {
+        "root": {"position": [0, 3, 14], "rotation": [88, 0, "3 + math.sin(query.life_time * 70)"]},
+        "head": {"rotation": ["-34 + 4 * math.sin(query.life_time * 110)", "7 * math.sin(query.life_time * 55)", 0]},
+        "rightArm": {"rotation": ["-158 + 5 * math.sin(query.life_time * 110)", 0, 14]},
+        "leftArm": {"rotation": [-24, 0, "-26 + 3 * math.sin(query.life_time * 110)"]},
+        "rightLeg": {"rotation": [3, 0, 5]},
+        "leftLeg": {"rotation": ["-5 + 3 * math.sin(query.life_time * 110)", 0, -8]}
+      }
+    },
+    "animation.kaw.downed.rise": {
+      "animation_length": 0.7,
+      "override_previous_animation": true,
+      "bones": {
+        "root": {"position": {"0.0": [0, 3, 14], "0.35": [0, -5, 7], "0.7": [0, 0, 0]}, "rotation": {"0.0": [88, 0, 3], "0.35": [34, 0, 0], "0.7": [0, 0, 0]}},
+        "head": {"rotation": {"0.0": [-34, 0, 0], "0.35": [-12, 0, 0], "0.7": [0, 0, 0]}},
+        "rightArm": {"rotation": {"0.0": [-158, 0, 14], "0.35": [-70, 0, 6], "0.7": [0, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-24, 0, -26], "0.35": [-40, 0, -8], "0.7": [0, 0, 0]}},
+        "rightLeg": {"rotation": {"0.0": [3, 0, 5], "0.35": [-62, 0, 0], "0.7": [0, 0, 0]}},
+        "leftLeg": {"rotation": {"0.0": [-5, 0, -8], "0.35": [18, 0, 0], "0.7": [0, 0, 0]}}
+      }
+    }
+  }
+}

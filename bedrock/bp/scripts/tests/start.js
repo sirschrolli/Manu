@@ -1,0 +1,104 @@
+// Der erste Start: Die Frage „allein oder gemeinsam?“, der Warteraum am Feuer, Schutz und stehende Uhr, Bereitmelden, der Start für alle zugleich.
+import { InputPermissionCategory as Input, system, world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
+import { hurt } from "../core/combat.js";
+import { partyOf, resetGroups } from "../story/group.js";
+import { arrive, ask as ask_, resetStart, skipStart, startState, waits } from "../story/start.js";
+import { resetPlayer, own } from "../story/state.js";
+import { answers, probe } from "./lib/probe.js";
+
+const life = entity => entity.getComponent("minecraft:health").currentValue;
+/** Als wäre er noch nie in dieser Welt gewesen. */
+const fresh = player => {
+  resetPlayer(player);
+  own.of(player).flags = [];
+};
+const free = player => [Input.Movement, Input.Jump].every(what => player.inputPermissions.isPermissionCategoryEnabled(what));
+
+probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
+  resetGroups();
+  resetStart();
+  skipStart(false);
+  const cycle = world.gameRules.doDayLightCycle, spawning = world.gameRules.doMobSpawning;
+  try {
+    // --- allein: Die Frage kommt, die Welt hält an, eine Antwort genügt
+    skipStart();
+    const { me: anna } = await player({ name: "Annika" });
+    const { me: bert } = await player({ name: "Bertram", at: { x: at.x + 9.5, y: at.y, z: at.z + 0.5 } });
+    skipStart(false);
+    // (die Frage kommt nur, wenn sonst niemand da ist – Bertram gilt hier als noch nicht angekommen)
+    const alone = person => ask_(person);
+    fresh(anna);
+    resetStart();
+    world.gameRules.doDayLightCycle = true;
+    world.gameRules.doMobSpawning = true;
+    answers(anna, []);
+    alone(anna);
+    ok(waits(anna) && ask("waiting", { player: anna }) && startState().question === anna.id, "die Frage steht");
+    ok(!world.gameRules.doDayLightCycle && !world.gameRules.doMobSpawning && !free(anna), "die Welt hält an");
+    const before = life(anna);
+    hurt(anna, 5);
+    await wait(3);
+    equal(life(anna), before, "dabei geschieht nichts");
+    await wait(60);
+    ok(waits(anna), "weggetippt: Die Frage kommt wieder");
+    answers(anna, ["gui.kingdomsatwar.start.alone"]);
+    for (let i = 0; i < 12 && waits(anna); i++) await wait(5);
+    ok(!waits(anna) && free(anna) && startState().stage === 2, "allein losgelegt");
+    ok(world.gameRules.doDayLightCycle && world.gameRules.doMobSpawning && !startState().held, "die Welt läuft weiter");
+    arrive(anna);
+    ok(!waits(anna), "in einer begonnenen Welt fragt niemand mehr");
+
+    // --- gemeinsam: Warteraum am Feuer; der Zweite kommt, meldet sich bereit, und es geht für beide los
+    fresh(anna);
+    resetStart();
+    answers(anna, ["gui.kingdomsatwar.start.together"]);
+    alone(anna);
+    for (let i = 0; i < 16 && !startState().room; i++) await wait(5);
+    const { fire } = startState().room ?? {};
+    ok(startState().room?.host === anna.id && fire && dimension.getBlock(fire)?.typeId === "minecraft:campfire", "Warteraum mit Lagerfeuer");
+    ok(Math.hypot(anna.location.x - fire.x - 0.5, anna.location.z - fire.z - 0.5) < 4, "sie sitzt am Feuer");
+    answers(anna, []);
+    fresh(bert);
+    answers(bert, []);
+    arrive(bert);
+    await wait(5);
+    equal(startState().room.players, [[anna.id, true], [bert.id, false]], "beide da, einer bereit");
+    ok(waits(bert) && !free(bert) && Math.hypot(bert.location.x - fire.x - 0.5, bert.location.z - fire.z - 0.5) < 4, "auch er sitzt am Feuer");
+    answers(bert, ["gui.kingdomsatwar.lobby.ready"]);
+    for (let i = 0; i < 30 && !startState().room.players[1][1]; i++) await wait(5);
+    ok(startState().room.players[1][1], "bereit");
+    answers(bert, []);
+    answers(anna, ["gui.kingdomsatwar.lobby.start"]);
+    for (let i = 0; i < 40 && startState().room; i++) await wait(5);
+    await wait(5);
+    ok(!startState().room && !waits(anna) && !waits(bert) && free(anna) && free(bert), "gemeinsam losgelegt");
+    equal(partyOf(anna)?.members.map(member => member.name), ["Annika", "Bertram"], "jetzt eine Gruppe");
+    ok(dimension.getBlock(fire)?.typeId === "minecraft:air", "das Feuer ist wieder weg");
+    ok(world.gameRules.doDayLightCycle && !startState().held, "die Uhr läuft");
+
+    // --- der Gastgeber geht: Der Nächste führt
+    resetGroups();
+    fresh(anna);
+    fresh(bert);
+    resetStart();
+    answers(anna, ["gui.kingdomsatwar.start.together"]);
+    answers(bert, []);
+    alone(anna);
+    for (let i = 0; i < 16 && !startState().room; i++) await wait(5);
+    arrive(bert);
+    await wait(5);
+    system.sendScriptEvent("kawprobe:do", JSON.stringify({ name: "Annika", action: "leave" }));
+    await wait(15);
+    equal([startState().room?.host, startState().room?.players], [bert.id, [[bert.id, true]]], "der Nächste ist Gastgeber");
+    answers(bert, ["gui.kingdomsatwar.lobby.alone"]);
+    for (let i = 0; i < 30 && startState().room; i++) await wait(5);
+    ok(!waits(bert) && free(bert) && !startState().held, "doch allein losgelegt");
+  } finally {
+    skipStart();
+    resetStart();
+    resetGroups();
+    world.gameRules.doDayLightCycle = cycle;
+    world.gameRules.doMobSpawning = spawning;
+  }
+}, { seconds: 60 });
