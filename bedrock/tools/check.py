@@ -7,6 +7,7 @@
 5. Größe: was ein Handy laden muss
 
 Die Schemata und Listen liest es aus einer Kopie von Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES); ohne sie entfällt Teil 1."""
+import ids as identifiers
 import json
 import os
 import re
@@ -410,6 +411,7 @@ def main():
     check_languages(rp)
     check_paths(bp, rp)
     check_scripts(bp)
+    problems.extend(identifiers.missing(bp))          # was eine frühere Fassung kannte, darf nicht verschwinden (Welten!)
     check_pictures(bp, rp)
     problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
     sizes(out)
