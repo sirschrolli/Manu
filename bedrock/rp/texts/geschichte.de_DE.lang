@@ -103,3 +103,18 @@ kaw.intro.watch=Intro ansehen
 kaw.intro.watch.sure=Es dauert gut zwei Minuten. Du bist so lange geschützt. Mit Ducken hörst du jederzeit auf.
 kaw.intro.watch.where=Das Intro spielt in der Oberwelt. Geh erst dorthin.
 kaw.intro.watch.danger=Nicht jetzt: Monster sind in der Nähe.
+## Wegsteine
+kaw.waystone.select=Als Ziel wählen
+kaw.waystone.forget=Vergessen
+## Rätselkarte
+kaw.riddle.waking=Auf dem Blatt treten Verse hervor …
+kaw.riddle.close=Zusammenrollen
+kaw.riddle.start=Entrollt hast du sie etwa %s Blöcke von hier, Richtung %s.
+kaw.riddle.start.here=Hier hast du sie entrollt.
+kaw.riddle.rose=Morgen: wo die Sonne aufgeht · Mittag: wo sie am höchsten steht (Süden) · Abend: wo sie untergeht · Mitternacht: Norden
+kaw.riddle.name.lantern=Die Weglaterne
+kaw.riddle.from.lantern=Von der Weglaterne aus
+kaw.riddle.verse.lantern.0=Dort grüßt eine Laterne an ihrem Pfahl den Wanderer; zu ihren Füßen liegt der gezeichnete Stein.
+kaw.riddle.verse.lantern.1=Wo Blumen am Fuß einer Weglaterne blühen, wartet das nächste Zeichen auf dich.
+kaw.riddle.verse.treasure.0=Dort liegt ein Ring aus grober Erde im Boden – grab in seiner Mitte zwei Spaten tief, und der Schatz ist dein.
+kaw.riddle.verse.treasure.1=Such den Ring aus grober Erde; zwei Spaten tief unter seiner Mitte ruht, was verborgen wurde.

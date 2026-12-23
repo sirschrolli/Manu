@@ -18,7 +18,9 @@ import "./locate.js";
 import "./moments.js";
 import "./narrator.js";
 import "./seal.js";
+import "./riddle.js";
 import "./start.js";
+import "./waystones.js";
 import "./track.js";
 import { has } from "./state.js";
 

@@ -1,9 +1,10 @@
 """Bilder der Geschichte: die Zeichenseite E5 (Kästchen, Elemente, Pfeile, Balken), Band und Zierlinie der Kapitelkarte, das Kärtchen für
-Fortschritte und die Bilder des Intros. Die Symbole der Elemente stammen aus der Chronik der Java-Mod, der Rest ist hier gemalt."""
+Fortschritte, die Bilder des Intros und der Kristall der Wegsteine. Die Symbole der Elemente stammen aus der Chronik der Java-Mod, der Rest ist hier gemalt."""
 from __future__ import annotations
 
 import math
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from .common import MOD
@@ -323,6 +324,61 @@ def edge(ctx) -> Image.Image:
     return Image.open(ctx.source(f"assets/{MOD}/textures/gui/sprites/group/edge.png")).convert("RGBA").resize((256, 144), Image.BICUBIC)
 
 
+CRYSTAL = (28, 40, 12)          # Breite, Höhe, Bilder einer Vierteldrehung
+
+
+def crystal(ctx) -> Image.Image:
+    """Der Kristall über dem Wegstein (`WaystoneRenderer`): ein Achtflächner, oben spitzer als unten, in zwölf Bildern um ein Viertel gedreht –
+    danach sieht er wieder aus wie am Anfang."""
+    with Image.open(ctx.source(f"assets/{MOD}/textures/block/waystone_crystal.png")) as found:
+        skin = np.asarray(found.convert("RGBA"), dtype=float)
+    width, height, frames = CRYSTAL
+    fine, unit = 4, (width / 2 - 2) * 4                     # so viele feine Punkte sind ein Halbmesser
+    sheet = Image.new("RGBA", (width * frames, height))
+    ys, xs = np.mgrid[0:height * fine, 0:width * fine] + 0.5
+    for frame in range(frames):
+        image = np.zeros((height * fine, width * fine, 4))
+        turn = np.pi / 2 * frame / frames
+        ring = [(np.cos(turn + k * np.pi / 2), np.sin(turn + k * np.pi / 2)) for k in range(4)]
+        for tip, deep in ((1.75, 0.0), (-1.25, 0.45)):
+            for k in range(4):
+                (ax, az), (bx, bz) = ring[k], ring[(k + 1) % 4]
+                if az + bz <= 0:                             # abgewandt
+                    continue
+                cx, top = width * fine / 2, 2 * fine + 1.75 * unit
+                (px, py), (qx, qy), (rx, ry) = (cx, top - tip * unit), (cx + ax * unit, top), (cx + bx * unit, top)
+                area = (qx - px) * (ry - py) - (rx - px) * (qy - py)
+                if abs(area) < 1e-6:
+                    continue
+                q = ((xs - px) * (ry - py) - (rx - px) * (ys - py)) / area
+                r = ((qx - px) * (ys - py) - (xs - px) * (qy - py)) / area
+                inside = (q >= 0) & (r >= 0) & (q + r <= 1)
+                u = np.clip(((1 - q - r) * 0.5 + r) * skin.shape[1], 0, skin.shape[1] - 1).astype(int)
+                v = np.clip(((1 - q - r) * deep + q + r) * skin.shape[0], 0, skin.shape[0] - 1).astype(int)
+                light = 0.86 + 0.3 * ((ax + bx) * -0.35 + (az + bz) * 0.5) / 1.5
+                color = skin[v, u] * [light, light, light, 1]
+                image[inside] = np.clip(color, 0, 255)[inside]
+        sheet.paste(Image.fromarray(image.astype(np.uint8), "RGBA").resize((width, height), Image.BOX), (width * frame, 0))
+    return sheet
+
+
+def crystal_particle() -> dict:
+    width, height, frames = CRYSTAL
+    v = "variable."
+    return {"format_version": "1.10.0", "particle_effect": {
+        "description": {"identifier": f"{MOD}:waystone_crystal", "basic_render_parameters": {"material": "particles_blend", "texture": "textures/kaw/particle/waystone_crystal"}},
+        "components": {
+            "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.05}, "minecraft:emitter_shape_point": {},
+            "minecraft:particle_lifetime_expression": {"max_lifetime": 3.52},
+            # er schwebt auf und ab und ist nach einer Runde wieder genau dort, wo der nächste beginnt
+            "minecraft:particle_motion_parametric": {"relative_position": [0, "0.045 * math.sin(variable.particle_age / 3.5 * 360)", 0]},
+            "minecraft:particle_appearance_billboard": {
+                "size": [f"0.14 * {v}size", f"0.2 * {v}size"], "facing_camera_mode": "rotate_y",
+                "uv": {"texture_width": width * frames, "texture_height": height, "flipbook": {
+                    "base_UV": [0, 0], "size_UV": [width, height], "step_UV": [width, 0], "frames_per_second": round(frames / 3.5, 4), "max_frame": frames, "loop": True}}},
+            "minecraft:particle_appearance_tinting": {"color": ["1", "1", "1", "0.85 + 0.15 * math.sin(variable.particle_age / 3.5 * 720)"]}}}}
+
+
 def run(ctx) -> None:
     def save(image: Image.Image, path: str) -> None:
         file = ctx.rp / path
@@ -335,6 +391,8 @@ def run(ctx) -> None:
     save(line(), "textures/kaw/gui/story_line.png")
     save(card(), "textures/kaw/gui/story_toast.png")
     save(edge(ctx), "textures/kaw/gui/story_downed.png")
+    save(crystal(ctx), "textures/kaw/particle/waystone_crystal.png")
+    ctx.write("rp", "particles/waystone_crystal.particle.json", crystal_particle())
     for name, art in BUTTONS.items():
         save(rows(art, INK).resize((32, 32), Image.NEAREST), f"textures/kaw/gui/story_{name}.png")
     for name in ("intro_title", "intro_dragon_warfare"):

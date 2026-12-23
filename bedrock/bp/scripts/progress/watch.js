@@ -1,6 +1,7 @@
 // Zuschauen: Was ein Spieler sieht, trägt, isst, abbaut, betritt und wie weit er läuft (wie `Collector` in Java). Das meiste melden
 // Ereignisse; nur Umsehen (alle drei Sekunden) und Wege (jede Sekunde) muss man selbst nachmessen.
 import { EntityInitializationCause, EquipmentSlot, InputButton, ButtonState, world } from "@minecraft/server";
+import { landOf } from "../ambience/land.js";
 import { ask, on } from "../core/bus.js";
 import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";

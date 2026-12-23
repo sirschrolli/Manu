@@ -34,3 +34,11 @@ hud.kingdomsatwar.group.*
 hud.kingdomsatwar.downed.*
 hud.kingdomsatwar.combo
 hud.kingdomsatwar.combo.*
+# Wegsteine und Rätselkarte
+message.kingdomsatwar.waystone.*
+gui.kingdomsatwar.waystone_compass.*
+item.kingdomsatwar.waystone_compass.*
+block.kingdomsatwar.waystone.named
+message.kingdomsatwar.riddle.*
+item.kingdomsatwar.riddle_map.*
+riddle.kingdomsatwar.*

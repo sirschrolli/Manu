@@ -103,3 +103,18 @@ kaw.intro.watch=Watch the intro
 kaw.intro.watch.sure=It takes a little over two minutes. You are safe meanwhile. Sneak to stop at any time.
 kaw.intro.watch.where=The intro takes place in the Overworld. Go there first.
 kaw.intro.watch.danger=Not now: monsters are nearby.
+## Waystones
+kaw.waystone.select=Set as target
+kaw.waystone.forget=Forget
+## Riddle map
+kaw.riddle.waking=Verses are appearing on the sheet …
+kaw.riddle.close=Roll it up
+kaw.riddle.start=You unrolled it about %s blocks from here, towards %s.
+kaw.riddle.start.here=This is where you unrolled it.
+kaw.riddle.rose=Sunrise: where the sun comes up · Noon: where it stands highest (south) · Sunset: where it goes down · Midnight: north
+kaw.riddle.name.lantern=The wayside lantern
+kaw.riddle.from.lantern=From the wayside lantern
+kaw.riddle.verse.lantern.0=There a lantern on its post greets the wanderer; the marked stone lies at its feet.
+kaw.riddle.verse.lantern.1=Where flowers grow at the foot of a wayside lantern, the next sign awaits you.
+kaw.riddle.verse.treasure.0=There a ring of coarse earth lies in the ground – dig two spades deep in its middle, and the treasure is yours.
+kaw.riddle.verse.treasure.1=Look for the ring of coarse earth; two spades beneath its middle rests what was hidden.

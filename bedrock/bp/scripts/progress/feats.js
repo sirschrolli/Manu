@@ -79,6 +79,9 @@ afterDamage("Kunststücke", hit => {
   const { target, attacker, amount } = hit;
   if (isPlayer(attacker)) {
     struck.set(target.id, { player: attacker, at: system.currentTick });
+    const thrown = /^kingdomsatwar:thrown_(knife|axe|javelin|bola|frost_spear)$/.exec(hit.projectile?.typeId ?? "")?.[1];
+    if (thrown) grant(attacker, "kingdoms/thrown");
+    if (thrown === "knife" && dist(attacker.location, target.location) >= 20) grant(attacker, "kingdoms/bullseye");
     if (hit.melee && !hit.projectile) {
       if (amount >= 50) give(attacker, "hunt/big_hit");
       if (amount >= 150) give(attacker, "hunt/huge_hit");
