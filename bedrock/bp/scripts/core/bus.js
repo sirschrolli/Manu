@@ -18,6 +18,7 @@
 //   fight_music        player, theme, stage, boss, won                Bosse (welche Kampfmusik er jetzt hören soll; ohne `theme`: vorbei)
 //   arena_started      id, world, lair, players, fight                Bosse (die Kämpfer stehen in der Kampfwelt)
 //   arena_over         id, world, lair, won, players, boss, fight     Bosse (gleich kehren alle zurück; bei `won: false` hat der Boss gewonnen)
+//   person_placed      entity, place, occasion, details             Bauwerke (ein Bewohner steht zum ersten Mal da; occasion: „beruf:baker“, „wache“ …)
 //   place_entered      player, id, first, place                       Bauwerke (Kennung wie in Java, „wizard_tower“; place: siehe world/places.js)
 //   dimension_entered  player, id, from                               core (unten)
 //   dungeon_entered    player, theme, tier   dungeon_cleared  players, theme, tier, floors    Dungeons
@@ -41,10 +42,11 @@
 //   saved              player, by                                     Totems (vor dem Tod gerettet: „ember“ … oder „second_life“)
 //   map_read           player, kind, place                            Funde (eine Karte mit Ziel aufgeschlagen)
 //   town_founded       player, town          town_building  town, player, id, level          Siedlung
+//   town_moved, town_disbanded   town                                   Siedlung (Banner versetzt; aufgelöst)
+//   town_alarm         town                                           wer einen Angriff auf eine Siedlung meldet: Die Bürger laufen heim
 //   castle_taken       player, realm, castle realm_treaty   player, realm, treaty            Reiche
 //   recruited          player, entity, id                             Siedlung, Heer (der erste Getreue, jeder angeheuerte Soldat oder Bürger)
 //   crowned            player, town                                   Siedlung (auf dem eigenen Thron gekrönt)
-//   caravan_robbed     player, dimension, at, from, x, z, lost         Siedlung (Banditen haben die Karawane dieses Kartentischs überfallen: Wer kennt sie? – Steckbriefe)
 //   quest_done         player, id                                     Aufträge
 //   story              player, chapter                                Geschichte
 //   seal_broken        center                                         Geschichte (das Schattentor steht offen)
@@ -126,12 +128,14 @@
 //   trade_discount     player, trader               Prozent Rabatt über Ansehen und Feilschen hinaus            Reiche, Siedlung
 //   trade_free         player, trader               ja, wenn dieser Händler ihm alles schenkt (gekrönt)         Siedlung
 //   trade_goods        id, amount, more             der Stapel zu einer besonderen Ware (Rezeptkarte, Fenster)  wer sie kennt
+//   trade_label        id, more                     ihr Name, wenn der gewöhnliche nicht genügt („Buch (Schärfe III)“)      wer sie kennt
 //   conquered          realm                        ist die Burg dieses Reichs erobert?                         Reiche
 //   army               player                       Zahl der Soldaten                                           Heer
 //   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
 //   trail              player, poster               Lager der gesuchten Bande { x, z, name, gang } – dorthin führt der Bluthund   Krieg (Steckbriefe)
 //   trail_open         gang, entity                 lebt die Bande noch?                                        Krieg
-//   wanted             from, radius                 der nächste gesuchte Hauptmann, der noch lagert: { name, reward (Bronze), x, z }     Krieg (Steckbriefe)
+//   wanted             from, radius                 der nächste gesuchte Hauptmann, der noch lagert: { name, reward (Bronze), x, z }     Siedlung (town/robbers.js)
+//   camps              from, radius                 alle Lager gesuchter Banden: [{ name, x, z, reward, state („waiting“ … „captured“) }]     Siedlung (ebenda)
 //   sees_truth         player                       ja, wenn er Mimiks von echten Truhen unterscheidet (Talisman)       Held
 //   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
 //   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe

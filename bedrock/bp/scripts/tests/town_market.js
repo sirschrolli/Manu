@@ -1,7 +1,7 @@
 // Der Marktstand (auslegen, Kundschaft, Kasse, abbauen) und der Kartentisch mit seiner Karawane (Dörfer auf der Karte, Aufbruch, Heimkehr, Überfall).
 import { ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
-import { emit } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { give, total } from "../core/coins.js";
 import { bodyOf } from "../core/mind.js";
@@ -9,7 +9,7 @@ import { dist } from "../core/vec.js";
 import { reserve } from "../world/plan.js";
 import { CELL, placeById, strike } from "../world/places.js";
 import { customers, hurry as nextCustomer, openStall, stallAt, visitorOf } from "../town/stall.js";
-import { check, demand, dispatch, hurry, leg, openTable, revenue, risk, tableAt, villages } from "../town/maptable.js";
+import { check, demand, dispatch, drawing, hurry, leg, openTable, revenue, risk, tableAt, villages } from "../town/maptable.js";
 
 const K = "kingdomsatwar:", say = text => console.warn(`[KAW] ${text}`);
 const tap = async (act, wait, at) => {
@@ -140,6 +140,11 @@ probe("town_market", async ({ ok, equal, player, dimension, at, wait }) => {
   hurry(key);
   check(key, table);
   ok(!table.trip && table.till === before + half, `Überfall: ${table.till - before} statt ${half}`);
+  // Die Bande wird gesucht: Steckbrief am Tisch, Lager auf der Karte, und der Söldner weiß davon
+  await wait(3);
+  equal(drops().filter(s => s.typeId === `${K}wanted_poster`).length, 1, "Steckbriefe am Tisch");
+  const camp = ask("camps", { from: spot, radius: 4000 }, [])[0], wanted = ask("wanted", { from: spot, radius: 4000 });
+  ok(camp?.name && wanted?.x === camp.x && drawing(spot, all, far[0].id).join("").includes("§c"), `Lager: ${JSON.stringify(camp)}, gesucht ${JSON.stringify(wanted)}`);
   // aufräumen
   dimension.runCommand(`fill ${at.x + 17} ${at.y - 1} ${at.z - 28} ${at.x + 44} ${at.y - 1} ${at.z + 6} air`);
   dimension.runCommand(`fill ${at.x + 2} ${at.y - 1} ${at.z - 28} ${at.x + 16} ${at.y - 1} ${at.z - 17} air`);

@@ -16,7 +16,7 @@ import { bodyOf, everyBody, face, go, mind, nudge, rethink, stroll } from "../co
 import { openSky, weatherNow } from "../core/sky.js";
 import { t, tell } from "../core/text.js";
 import { pick } from "../core/vec.js";
-import { RUN, STROLL, standNear } from "../core/walk.js";
+import { RUN, STROLL, standNear, standable } from "../core/walk.js";
 import { callHelp } from "../events/vampire/villages.js";
 import { placeById, placesNear } from "../world/places.js";
 import { besideBed, chat, freeFromWall, gesture, hold, say, serve, serving, sleepIn } from "./people.js";
@@ -251,12 +251,37 @@ function benchOf(dimension, at, names) {
   return other;
 }
 
+/**
+ * An seinen Arbeitsplatz: genau dorthin, sonst an den nächsten freien Platz daneben, zu dem ein Weg führt. (Mancher Platz liegt hinter einer Theke oder,
+ * wo das Dorf an den Hang gebaut ist, eine Stufe zu tief.) Den gefundenen merkt er sich.
+ */
+function* standAt(body, at, speed) {
+  const { dimension } = body.entity, middle = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  if (!body.stand) {
+    const found = [];
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dz = -2; dz <= 2; dz++) {
+        const y = [0, 1, -1, 2].map(dy => at.y + dy).find(height => standable(dimension, { x: at.x + dx, y: height, z: at.z + dz }));
+        if (y !== undefined) found.push({ x: at.x + dx + 0.5, y, z: at.z + dz + 0.5, far: Math.hypot(dx, dz) + Math.abs(y - at.y) * 0.5 });
+      }
+    }
+    found.sort((a, b) => a.far - b.far);
+    for (const { x, y, z } of found.slice(0, 7)) {
+      if (!(yield* go(body, { x, y, z }, { speed, reach: 0.7, jump: false, strict: true, patience: 1600 }))) continue;
+      body.stand = { x, y, z };
+      return;
+    }
+  }
+  yield* go(body, body.stand ?? middle, { speed, reach: 0.9, wait: 200 });
+}
+
 function* work(body) {
-  const { entity, folk, woman } = body, { dimension } = entity, craft = CRAFTS[folk.job], at = P(folk.work), place = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  const { entity, folk, woman } = body, { dimension } = entity, craft = CRAFTS[folk.job], at = P(folk.work);
   const helper = folk.job === "peasant", end = now() + (helper ? 600 + rand(900) : 1800 + rand(1800)), bench = benchOf(dimension, at, craft.bench);
   let spot;
   while (now() < end) {
-    yield* go(body, spot ?? place, { speed: STROLL * 1.2, reach: spot ? 1.1 : 0.9, wait: 200 });
+    if (spot) yield* go(body, spot, { speed: STROLL * 1.2, reach: 1.1, wait: 200 });
+    else yield* standAt(body, at, STROLL * 1.2);
     if (bench && !spot) face(entity, bench);
     hold(body, craft.tool);
     yield 50 + rand(70);

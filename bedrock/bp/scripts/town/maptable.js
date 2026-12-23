@@ -3,7 +3,7 @@
 // Weiter entfernte Dörfer zahlen mehr, was ein Dorf gerade sucht, bringt noch einmal mehr, vom Selben nimmt es nur das erste Bündel zum vollen Preis.
 // Unterwegs können Banditen sie überfallen: Dann kommt nur die Hälfte heim. Den Führer und seine Lamas zeigt caravan.js.
 import { system, world } from "@minecraft/server";
-import { emit } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { give, pay, price, stacks } from "../core/coins.js";
 import { block } from "../core/components.js";
@@ -16,6 +16,7 @@ import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, guard, report, soon } from "../core/time.js";
 import { picture } from "../core/trade.js";
 import { TILES } from "../data/war.js";
+import { octant, rough } from "../war/compass.js";
 import { nearest } from "../world/plan.js";
 import { placeById, placesNear } from "../world/places.js";
 import { appear, setOff } from "./caravan.js";
@@ -142,11 +143,25 @@ export function arrive(key) {
     for (let i = 0; i < 6; i++) particle(dimension, trip.robbed ? "minecraft:basic_smoke_particle" : "minecraft:villager_happy", { x: at.x + 0.2 + Math.random() * 0.6, y: at.y + 1.1, z: at.z + 0.2 + Math.random() * 0.6 });
   }
   const player = everyone().find(p => p.id === own.o);
-  // Die Bande wird gesucht: Wer Steckbriefe kennt (das Kopfgeld), hört hier zu
-  if (trip.robbed) emit("caravan_robbed", { player, dimension, at, from: trip.to, x: trip.x, z: trip.z, lost: trip.pay - payout });
+  if (trip.robbed) own.robbers = { x: trip.x, z: trip.z, loot: trip.pay - payout };
+  if (player?.isValid) tell(player, trip.robbed ? "§c" : "§a", t(`message.kingdomsatwar.map_table.${trip.robbed ? "robbed" : "returned"}`, trip.to, price(payout)));
+  poster(key, own, player);
   if (!player?.isValid) return;
-  tell(player, trip.robbed ? "§c" : "§a", t(`message.kingdomsatwar.map_table.${trip.robbed ? "robbed" : "returned"}`, trip.to, price(payout)));
   if (payout >= GOLD) emit("feat", { player, id: "kingdoms/caravan_gold" });
+}
+/** Die Bande, die sie überfiel, wird gesucht: Ihr Steckbrief liegt am Tisch (war niemand in der Nähe, dann, wenn man ihn das nächste Mal öffnet). */
+function poster(key, own, player) {
+  const { dimension, at } = placeOf(key), { robbers } = own;
+  if (!robbers || !dimension.isChunkLoaded(at)) return;
+  delete own.robbers;
+  tables.touch();
+  const paper = ask("robbed_caravan", { dimension, table: at, target: robbers, loot: robbers.loot });
+  if (!paper) return;
+  dimension.spawnItem(paper, { x: at.x + 0.5, y: at.y + 1.1, z: at.z + 0.5 });
+  const gang = ask("trail", { player, poster: paper });
+  if (!gang || !player?.isValid) return;
+  const dx = gang.x - at.x, dz = gang.z - at.z;
+  tell(player, "§6", t("message.kingdomsatwar.map_table.wanted", gang.name, t("bounty.kingdomsatwar.direction", rough(dx, dz), t(`bounty.kingdomsatwar.compass.${octant(dx, dz)}`))));
 }
 /** Ist ihre Zeit um, kommt sie sichtbar heim, wenn jemand da ist, der es sieht – sonst liegt der Erlös einfach in der Kasse. */
 export function check(key, own, now = gameTime()) {
@@ -203,14 +218,16 @@ const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"], STEP = 
 const arrow = (from, to) => ARROWS[((Math.round(Math.atan2(to.x - from.x, from.z - to.z) * 4 / Math.PI) % 8) + 8) % 8];
 const clockOf = ticks => `${Math.floor(ticks / 1200)}:${String(Math.floor(ticks / 20) % 60).padStart(2, "0")}`;
 const percent = part => `${Math.round(part * 100)} %`;
-/** Die Karte als Zeilen aus Zeichen: der Tisch in der Mitte, ringsum die Dörfer, das gewählte in Gold. */
-export function drawing(at, all, chosen) {
+/** Die Lager gesuchter Banden ringsum. */
+const camps = at => ask("camps", { from: at, radius: FARTHEST }, []);
+/** Die Karte als Zeilen aus Zeichen: der Tisch in der Mitte, ringsum die Dörfer, das gewählte in Gold, Lager gesuchter Banden in Rot. */
+export function drawing(at, all, chosen, gangs = camps(at)) {
   const rows = [];
   for (let j = -HIGH; j <= HIGH; j++) {
     let row = "", last = "";
     for (let i = -WIDE; i <= WIDE; i++) {
-      const there = all.filter(p => Math.round((p.x - at.x) / STEP) === i && Math.round((p.z - at.z) / STEP) === j), mine = there.some(p => p.id === chosen);
-      const color = !i && !j ? "§f" : mine ? "§6" : there.length ? "§e" : "§2", tile = !i && !j ? TILES.you : there.length ? TILES.town : TILES.land;
+      const here = p => Math.round((p.x - at.x) / STEP) === i && Math.round((p.z - at.z) / STEP) === j, there = all.filter(here), mine = there.some(p => p.id === chosen), camp = !there.length && gangs.some(here);
+      const color = !i && !j ? "§f" : mine ? "§6" : there.length ? "§e" : camp ? "§c" : "§2", tile = !i && !j ? TILES.you : there.length ? TILES.town : camp ? TILES.castle : TILES.land;
       if (color !== last) row += (last = color);
       row += tile;
     }
@@ -236,6 +253,7 @@ export async function openTable(player, key) {
   const { dimension, at } = placeOf(key);
   sound(dimension, "item.book.page_turn", at, { volume: 0.8 });
   const first = tables.data[key];
+  poster(key, first, player);
   if (!first.scouted) {
     actionbar(player, "§7", t(`${G}drawing`));
     first.scouted = true;
@@ -255,6 +273,7 @@ export async function openTable(player, key) {
       body.push(join("§6", villageName(to), "§r §7", toward(at, to), " · ", trek(at, to)), join("§7", t(`${G}wants.tip`, join("§a", wants(to), "§7"))), join("§7", t(`${G}risk`, percent(risk(far, own.escort))), " · ", t(`${G}cost`), " ", price(cost(own, far))),
         own.g.length ? join("§7", t(`${G}estimate`), " ", price(income)) : join("§c", t(`${G}blocked.cargo`)));
     } else body.push(join("§7", t(`${G}blocked.target`)));
+    for (const camp of camps(at).slice(0, 3)) body.push(join("§c", t(`${G}camp`, camp.name), " §7", arrow(at, camp), " ", rough(camp.x - at.x, camp.z - at.z), " · ", t(`${G}camp.${camp.state}`), " · ", price(camp.reward)));
     if (own.last) body.push(join(own.last.robbed ? "§c" : "§7", t(`${G}${own.last.robbed ? "last.robbed" : "last"}`), " ", price(own.last.pay)));
     const again = await list(player, {
       title: nameOf(TABLE), body: lines(...body),

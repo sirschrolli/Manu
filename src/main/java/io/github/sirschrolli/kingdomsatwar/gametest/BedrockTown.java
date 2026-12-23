@@ -100,14 +100,19 @@ final class BedrockTown {
         ServerLevel level = helper.getLevel();
         Path out = Path.of(folder);
         List<Runnable> work = new ArrayList<>();
-        for (BuildingType type : BuildingType.standard()) {
+        // (nur die Königsburg: -Dkingdomsatwar.siedlung.nur=royal)
+        boolean all = System.getProperty("kingdomsatwar.siedlung.nur", "").isBlank();
+        work.add(() -> write(out.resolve("royal.json"), royal(level)));
+        for (BuildingType type : all ? BuildingType.standard() : List.<BuildingType>of()) {
             for (int d = 0; d < type.designs(); d++) {
                 int design = d;
                 work.add(() -> write(out.resolve("plans/" + type.id() + "_" + design + ".json"), plan(level, type, design)));
             }
         }
-        work.add(() -> write(out.resolve("offers.json"), offers(level)));
-        work.add(() -> write(out.resolve("goods.json"), goods()));
+        if (all) {
+            work.add(() -> write(out.resolve("offers.json"), offers(level)));
+            work.add(() -> write(out.resolve("goods.json"), goods()));
+        }
         int[] next = {0};
         helper.onEachTick(() -> {
             if (next[0] < work.size()) {
@@ -244,6 +249,97 @@ final class BedrockTown {
         root.add("bounds", ints(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()));
         KingdomsAtWar.LOGGER.info("[Siedlung für Bedrock] {} {}: {} Blöcke, {} Zustände", type.id(), design, blocks.size(), states.size());
         return root;
+    }
+
+    /**
+     * Die Königsburg des Dragon Architect, vermessen wie eine eingelesene Schematik: Palette wie bei den Bauplänen (gedreht wird hier nur der
+     * Zustand, gebaut wird sie nicht), die Blöcke als Läufe „x y z Nummer Länge“ von West nach Ost, dazu Fundament, Betten und Eingang.
+     */
+    private static JsonObject royal(ServerLevel level) {
+        var castle = io.github.sirschrolli.kingdomsatwar.architect.castle.CastleGenerator.royalCastle();
+        var scan = io.github.sirschrolli.kingdomsatwar.architect.io.SchematicFiles.toScan(castle.volume(), castle.ground(), level.registryAccess());
+        Map<BlockState, Integer> numbers = new LinkedHashMap<>();
+        JsonArray palette = new JsonArray();
+        StringBuilder runs = new StringBuilder();
+        int blocks = 0;
+        for (int y = 0; y < scan.sizeY; y++) {
+            for (int z = 0; z < scan.sizeZ; z++) {
+                int last = -1;
+                int length = 0;
+                for (int x = 0; x <= scan.sizeX; x++) {
+                    int number = -1;
+                    if (x < scan.sizeX && scan.meaningful(x, y, z)) {
+                        BlockState state = scan.get(x, y, z);
+                        Integer known = numbers.get(state);
+                        if (known == null) {
+                            known = numbers.size();
+                            numbers.put(state, known);
+                            palette.add(royalEntry(state));
+                        }
+                        number = known;
+                        blocks++;
+                    }
+                    if (number != last) {
+                        if (last >= 0) {
+                            BlockPos from = scan.local(x - length, y, z);
+                            runs.append(runs.isEmpty() ? "" : ",").append(from.getX()).append(' ').append(from.getY()).append(' ').append(from.getZ())
+                                    .append(' ').append(last).append(' ').append(length);
+                        }
+                        last = number;
+                        length = 0;
+                    }
+                    length++;
+                }
+            }
+        }
+        JsonObject root = new JsonObject();
+        root.add("palette", palette);
+        root.addProperty("runs", runs.toString());
+        JsonArray footprint = new JsonArray();
+        for (int z = 0; z < scan.sizeZ; z++) {
+            for (int x = 0; x < scan.sizeX; x++) {
+                if (scan.footprintColumn(x, z)) {
+                    BlockPos p = scan.local(x, scan.ground, z);
+                    footprint.add(p.getX());
+                    footprint.add(p.getZ());
+                }
+            }
+        }
+        root.add("footprint", footprint);
+        root.addProperty("foundation", BlockStateParser.serialize(scan.foundation()));
+        root.add("beds", all(scan.beds()));
+        root.add("entrance", at(scan.entrance()));
+        root.add("costs", ints(scan.costs().units()));
+        root.addProperty("count", scan.costs().blocks());
+        BoundingBox b = scan.localBounds();
+        root.add("bounds", ints(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()));
+        KingdomsAtWar.LOGGER.info("[Siedlung für Bedrock] Königsburg: {} Stellen, {} Zustände, {}", blocks, palette.size(), b);
+        return root;
+    }
+
+    private static JsonObject royalEntry(BlockState state) {
+        JsonObject entry = new JsonObject();
+        JsonArray four = new JsonArray();
+        for (Rotation rotation : Rotation.values()) {
+            four.add(BlockStateParser.serialize(state.rotate(rotation)));
+        }
+        entry.add("states", four);
+        Material material = io.github.sirschrolli.kingdomsatwar.architect.BuildRules.material(state);
+        entry.addProperty("material", material == null ? -1 : material.ordinal());
+        var item = io.github.sirschrolli.kingdomsatwar.architect.BuildRules.precious(state, true);
+        if (item != null) {
+            entry.addProperty("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString());
+        }
+        if (state.isAir()) {
+            entry.addProperty("air", true);
+        }
+        if (state.getBlock() instanceof VegetationBlock) {
+            entry.addProperty("plant", true);
+        }
+        if (traps(state)) {
+            entry.addProperty("traps", true);
+        }
+        return entry;
     }
 
     /** Würde dieser Block den Baumeister einschließen (wie {@code Jobs.traps})? */

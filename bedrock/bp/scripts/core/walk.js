@@ -561,10 +561,14 @@ function step(walk, now) {
   }
   // kommt er voran?
   const left = flat + Math.abs(dy);
+  if (now < walk.waits) return back(walk, next, p);                       // er lässt jemanden vor
   if (left < walk.near - 0.15) {
     walk.near = left;
     walk.stuck = 0;
-  } else if (++walk.stuck === 40 || walk.stuck === 90) {
+  } else if (++walk.stuck % 12 === 0 && crowded(walk, next, flat)) {
+    walk.waits = now + 16 + Math.floor(Math.random() * 10);
+    return;
+  } else if (walk.stuck === 40 || walk.stuck === 90) {
     walk.tries++;
     memos.get(entity.dimension.id)?.cells.clear();
     if (walk.tries < 6) {
@@ -596,6 +600,30 @@ function step(walk, now) {
   const fx = flat > 1e-3 ? dx / flat * speed : 0, fz = flat > 1e-3 ? dz / flat * speed : 0;
   entity.applyImpulse({ x: fx - vx, y: lift, z: fz - vz });
   if (flat > 0.3) turn(walk, Math.atan2(-dx, dz) * 180 / Math.PI);
+}
+
+/** Drängen sich zwei vor derselben Tür, kommt keiner hindurch: Wer weiter weg ist, lässt den anderen vor. */
+function crowded(walk, next, flat) {
+  const p = walk.entity.location;
+  for (const other of walks.values()) {
+    if (other === walk || other.settled || !other.points || other.index >= other.points.length || other.waits > system.currentTick || !other.entity.isValid || other.entity.dimension.id !== walk.entity.dimension.id) continue;
+    const q = other.entity.location;
+    if (Math.abs(q.x - p.x) > 1.2 || Math.abs(q.z - p.z) > 1.2 || Math.abs(q.y - p.y) > 1.5) continue;
+    const goal = other.points[other.index];
+    if (Math.hypot(goal.x - next.x, goal.z - next.z) > 1.3 && Math.hypot(q.x - next.x, q.z - next.z) > 0.9) continue;
+    const his = Math.hypot(goal.x - q.x, goal.z - q.z);
+    if (his < flat - 0.02 || Math.abs(his - flat) <= 0.02 && other.id < walk.id) return true;
+  }
+  return false;
+}
+/** Er tritt einen halben Schritt zurück und wartet. */
+function back(walk, next, p) {
+  const { entity } = walk, last = walk.last, vx = last ? (p.x - last.x) * 0.546 : 0, vz = last ? (p.z - last.z) * 0.546 : 0, away = Math.hypot(p.x - next.x, p.z - next.z) || 1;
+  walk.last = p;
+  const room = away < 1.5 ? 0.05 : 0, x = (p.x - next.x) / away * room, z = (p.z - next.z) / away * room;
+  // (nur, wo hinter ihm Platz ist – nicht rückwärts über eine Kante)
+  if (room && standable(entity.dimension, { x: p.x + x * 8, y: p.y + 0.2, z: p.z + z * 8 })) entity.applyImpulse({ x: x - vx, y: 0, z: z - vz });
+  else entity.applyImpulse({ x: -vx, y: 0, z: -vz });
 }
 
 /** Dreht ihn nach und nach in seine Richtung. */

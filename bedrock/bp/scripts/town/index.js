@@ -9,8 +9,12 @@
 //     buildings(town, "barracks"), spotIn(town, bau, "work")                                  Gebäude und ihre Stellen
 //     garrison.count = town => …, garrison.defend = (town, angreifer) => …                    war/ meldet hier seine Wachen an
 //     town.rule.fiefs                                                                         Zahl der Lehensdörfer (trägt war/ ein)
-//   Nachrichten (core/bus.js): town_founded, town_building, town_moved, town_disbanded, recruited, crowned, feat; hört auf: town_alarm { town },
-//   reputation { player, amount }, person_placed (Dorfbewohner), survey (Vermessungsstab). Fragen: town, crown, reputation, owner, may_break, meter.
+//   Nachrichten (core/bus.js): town_founded, town_building, town_moved, town_disbanded, recruited, crowned, feat; hört auf: town_alarm,
+//   reputation, person_placed (Dorfbewohner), survey (Vermessungsstab). Fragen: town, crown, reputation, owner, may_break, meter, village_name, trade_…;
+//   fragt selbst: robbed_caravan, trail (Steckbriefe), festival, sleepless, vampire_offers.
+//
+// Wer liegt wo: Bürger citizens.js (Beruf für Beruf in jobs/), Dorfleute villagers.js, ihr Laden shop.js/traders.js, Umbrer umbrer.js, Meervolk merfolk.js;
+// Herberge inn.js/travelers.js/news.js, Marktstand stall.js, Kartentisch maptable.js/caravan.js, eigene Baupläne architect.js; Fenster windows.js.
 import "./api.js";
 import "./founding.js";
 import "./citizens.js";
@@ -37,3 +41,4 @@ import "./travelers.js";
 import "./stall.js";
 import "./maptable.js";
 import "./architect.js";
+import "./robbers.js";
