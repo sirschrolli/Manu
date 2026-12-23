@@ -1,7 +1,7 @@
 // Was man isst und trinkt: Güte der Gerichte, Sterne der Getränke, Wirkungen, der Rausch. Regeln wie in der Java-Mod (kitchen/DishQuality,
 // kitchen/Dish, brewing/BrewQuality, brewing/Drinks, item/ChaosFood).
 import { ItemStack, system, world } from "@minecraft/server";
-import { DISHES } from "../data/recipes_kitchen.js";
+import { DISHES as WRITTEN } from "../data/recipes_kitchen.js";
 import { DRINKS } from "../data/recipes_brewery.js";
 import { G } from "../data/craft_glyphs.js";
 import { apply } from "../core/effects.js";
@@ -14,6 +14,8 @@ import { guard, later } from "../core/time.js";
 import { pick } from "../core/vec.js";
 import { mark } from "./marks.js";
 
+/** Alle Gerichte. Brot und Kekse wirken nicht – in der Tabelle fehlt ihnen das Feld, hier haben alle jedes. */
+export const DISHES = WRITTEN.map(d => ({ effects: [], ...d }));
 export const dish = new Map(DISHES.map(d => [d.id, d]));
 
 // ------------------------------------------------------------------------------------------- Güte der Gerichte

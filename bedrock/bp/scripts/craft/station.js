@@ -10,7 +10,6 @@
 import { world } from "@minecraft/server";
 import { block as component } from "../core/components.js";
 import { everyoneIn } from "../core/everyone.js";
-import { report } from "../core/time.js";
 
 const stations = new Map();
 export function station(names, handler) {
@@ -19,41 +18,36 @@ export function station(names, handler) {
 
 export const mainhand = player => player.getComponent("minecraft:equippable").getEquipment("Mainhand");
 
+/** Fehler fängt und nennt core/components.js; am Rand des Geladenen geschieht dort einfach nichts. */
 function call(step, name, data) {
-  const handler = stations.get(name);
-  if (!handler?.[step]) return;
-  try {
-    const result = handler[step]({ name, at: data.block.location, dimension: data.block.dimension, ...data });
-    if (result instanceof Promise) result.catch(error => report(`${name}.${step}`, error));
-  } catch (error) {
-    report(`${name}.${step}`, error);
-  }
+  const handler = stations.get(name), { block } = data;
+  if (!handler?.[step]) return undefined;
+  // Im selben Augenblick kann hier schon etwas anderes stehen (ein Bauwerk, ein Befehl): Dem gilt es nicht mehr
+  if (step !== "broken" && step !== "gone" && block.typeId !== `kingdomsatwar:${name}`) return undefined;
+  return handler[step]({ name, at: block.location, dimension: block.dimension, ...data });
 }
 
 component("kingdomsatwar:station", {
   onPlayerInteract({ block, player, face, faceLocation }, { params }) {
-    if (player?.isValid) call("use", params.name, { block, player, face, faceLocation, item: mainhand(player) });
+    return player?.isValid ? call("use", params.name, { block, player, face, faceLocation, item: mainhand(player) }) : undefined;
   },
   onPlace({ block, previousBlock }, { params }) {
-    if (previousBlock.type.id !== block.typeId) call("place", params.name, { block });
+    return previousBlock.type.id !== block.typeId ? call("place", params.name, { block }) : undefined;
   },
   onPlayerBreak({ block, player, brokenBlockPermutation }, { params }) {
-    if (player?.isValid) call("broken", params.name, { block, player, permutation: brokenBlockPermutation });
+    return player?.isValid ? call("broken", params.name, { block, player, permutation: brokenBlockPermutation }) : undefined;
   },
   onBreak({ block, brokenBlockPermutation }, { params }) {
-    if (block.typeId !== brokenBlockPermutation.type.id) call("gone", params.name, { block, permutation: brokenBlockPermutation });
+    return block.typeId !== brokenBlockPermutation.type.id ? call("gone", params.name, { block, permutation: brokenBlockPermutation }) : undefined;
   },
 });
 /** Eigener Baustein, weil das Spiel jeden Block mit onTick beanstandet, der kein „minecraft:tick“ hat. */
-component("kingdomsatwar:station_tick", {
-  onTick({ block }, { params }) {
-    call("tick", params.name, { block });
-  },
-});
+component("kingdomsatwar:station_tick", { onTick: ({ block }, { params }) => call("tick", params.name, { block }) });
 
-/** Setzt einen Blockzustand, wenn er sich ändert. */
+/** Setzt einen Blockzustand, wenn er sich ändert. Steht dort inzwischen ein anderer Block, der ihn nicht kennt, geschieht nichts. */
 export function setState(block, name, value) {
-  if (block.permutation.getState(name) !== value) block.setPermutation(block.permutation.withState(name, value));
+  const now = block.permutation.getState(name);
+  if (now !== undefined && now !== value) block.setPermutation(block.permutation.withState(name, value));
 }
 
 const SIDES = { north: { x: 0, z: -1 }, south: { x: 0, z: 1 }, west: { x: -1, z: 0 }, east: { x: 1, z: 0 } };

@@ -7,6 +7,7 @@ import { all } from "../core/kinds.js";
 import { countOf, give } from "../craft/bag.js";
 import { night, packUp } from "../craft/campfire.js";
 import { enchant } from "../craft/enchant.js";
+import { bossWisdom } from "../craft/gear.js";
 import { inscribe } from "../craft/runes.js";
 import { quiet } from "../craft/traps.js";
 import { bagOf, BAG, deposit } from "../fishing/bag.js";
@@ -79,6 +80,12 @@ probe("Handwerk: nebenbei", async ({ ok, equal, player, dimension, at, wait }) =
   dimension.getEntities({ type: "minecraft:arrow" }).forEach(e => e.remove());
 
   // Ansuz: anderthalbmal so viel Erfahrung. Ein Creeper gibt immer genau fünf – Zombies mehr, wenn sie Rüstung tragen oder Kinder sind
+  const collect = async () => {
+    for (let i = 0; i < 40 && dimension.getEntities({ type: "minecraft:xp_orb" }).length; i++) {
+      for (const orb of dimension.getEntities({ type: "minecraft:xp_orb" })) orb.teleport(me.location);
+      await wait(4);
+    }
+  };
   const wisdom = async stack => {
     bag.setItem(0, stack);
     const foe = dimension.spawnEntity("minecraft:creeper", { x: at.x + 13.5, y: at.y, z: at.z + 12.3 }), before = me.getTotalXp();
@@ -86,14 +93,15 @@ probe("Handwerk: nebenbei", async ({ ok, equal, player, dimension, at, wait }) =
     await wait(6);
     foe.applyDamage(100, { cause: "entityAttack", damagingEntity: me });
     await wait(30);                                                    // die Kugeln kommen erst, wenn der Körper verschwindet
-    for (let i = 0; i < 30 && dimension.getEntities({ type: "minecraft:xp_orb" }).length; i++) {
-      for (const orb of dimension.getEntities({ type: "minecraft:xp_orb" })) orb.teleport(me.location);
-      await wait(4);
-    }
+    await collect();
     return me.getTotalXp() - before;
   };
   await wisdom(new ItemStack("minecraft:iron_sword"));                  // der erste Sieg kann eine Belohnung bringen: Er zählt nicht
   equal([await wisdom(new ItemStack("minecraft:iron_sword")), await wisdom(inscribe(new ItemStack("minecraft:iron_sword"), "ansuz"))], [5, 8], "Erfahrung ohne und mit Ansuz");
+  const before = me.getTotalXp();
+  bossWisdom({ id: "kingdomsatwar:asteria", killer: me, at: me.location, dimension });
+  await collect();
+  equal(me.getTotalXp() - before, 250, "Ansuz bei einem Boss: die Hälfte von 500 dazu");
   bag.clearAll();
 
   // Beutel und Buch als Fenster

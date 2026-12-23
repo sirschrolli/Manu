@@ -151,6 +151,14 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([amount(bagOf(above), "minecraft:leather"), amount(bagOf(above), "minecraft:porkchop"), amount(bagOf(beside), "minecraft:cod")], [2, 0, 0], "aus dem Trichter genommen");
   equal([amount(bagOf(low), "kingdomsatwar:ale"), amount(bagOf(high), "kingdomsatwar:ale"), amount(bagOf(high), "kingdomsatwar:brew_must_ale")], [2, 0, 1], "unten kommt nur Fertiges heraus");
   for (const block of [above, beside, away, low, high]) block.setType("minecraft:air");
+  // im selben Augenblick durch etwas anderes ersetzt: Die Station rührt den fremden Block nicht an
+  for (const [i, id] of ["smokehouse", "brew_kettle", "still", "kitchen_stove", "snare"].entries()) {
+    place(-6, i, `kingdomsatwar:${id}`);
+    place(-6, i, "minecraft:stone");
+  }
+  await wait(30);
+  equal([0, 1, 2, 3, 4].map(i => dimension.getBlock({ x: at.x - 6, y: at.y + i, z: at.z }).typeId), Array(5).fill("minecraft:stone"), "ersetzt, ehe die Station etwas tun konnte");
+  for (let i = 0; i < 5; i++) place(-6, i, "minecraft:air");
 
   // Käse
   const cheese = place(-2, 0, "kingdomsatwar:cheese_wheel");

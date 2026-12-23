@@ -26,5 +26,6 @@ import "./spoils.js";
 import "./stall.js";
 import "./temple.js";
 import "./trader.js";
+import "./trophies.js";
 import "./wards.js";
 import "./watch.js";

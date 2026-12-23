@@ -1,7 +1,6 @@
 // Die Küche: Herd, Backofen und Schneidebrett. Rezepte lernt man aus Rezeptkarten (für die ganze Welt); gekocht wird aus dem Inventar, die Zutaten
 // gehen erst, wenn das Gericht gelungen ist. Regeln: Java kitchen/Cooking, KitchenRecipes, KitchenStationBlock, RecipeCardItem.
 import { ItemStack, world } from "@minecraft/server";
-import { DISHES } from "../data/recipes_kitchen.js";
 import { G } from "../data/craft_glyphs.js";
 import { answer, emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
@@ -14,7 +13,7 @@ import { every, guard, soon } from "../core/time.js";
 import { pick, rand } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
-import { dish, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
+import { dish, DISHES, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
 import { GAMES } from "./games.js";
 import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
@@ -196,7 +195,7 @@ function celebrate(player, dimension, at, d, quality, score) {
 const amount = (have, need) => `${have >= need ? "§a" : "§c"}${have}/${need}§r`;
 
 /** Ein Gericht: was hineinkommt, was es tut, welcher Fisch. Ohne `block` nur zum Nachschlagen (Kochbuch). */
-async function showDish(player, block, d, choice = []) {
+export async function showDish(player, block, d, choice = []) {
   const ready = maker(player, d) && planDish(player, d, choice);
   let n = 0;
   const fishes = [];

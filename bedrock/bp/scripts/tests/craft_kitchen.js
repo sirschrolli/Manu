@@ -7,8 +7,8 @@ import { answers, probe } from "./lib/probe.js";
 import { bot } from "./lib/bot.js";
 import { play, playing } from "../craft/play.js";
 import { countOf, give, leftover, nameOf } from "../craft/bag.js";
-import { dish, dishEffects, dishQuality, dishStack, qualityOf, scoreOf } from "../craft/dishes.js";
-import { dishOnCard, forgetRecipes, knows, recipeCard } from "../craft/kitchen.js";
+import { dish, dishEffects, dishQuality, DISHES, dishStack, eaten, qualityOf, scoreOf } from "../craft/dishes.js";
+import { dishOnCard, forgetRecipes, knows, recipeCard, showDish } from "../craft/kitchen.js";
 import { chop, flip, heat, stir } from "../craft/games.js";
 
 probe("kueche", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -28,6 +28,23 @@ probe("kueche", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(amounts, [3, 1, 0, 0], "gleiche Güte stapelt");
   console.warn(`[KAW] Namen ${JSON.stringify([nameOf("minecraft:potato"), nameOf("minecraft:bowl"), nameOf("minecraft:oak_planks"), nameOf("kingdomsatwar:onion")])} ${JSON.stringify(leftover(new ItemStack("kingdomsatwar:wine")) ?? null, leftover(new ItemStack("kingdomsatwar:onion")) ?? null)}`);
   bag.clearAll();
+
+  // jedes Gericht einmal aufgeschlagen und in jeder Güte gegessen – auch die ohne Wirkung (Bauernbrot, Brotzeitplatte …)
+  const broken = [];
+  for (const [i, d] of DISHES.entries()) {
+    try {
+      answers(me, []);
+      await showDish(me, undefined, d);
+      for (const quality of [0, 1, 2, 3]) eaten(me, dishStack(d.id, quality));
+    } catch (error) {
+      broken.push(`${d.id}: ${error}`);
+    }
+    if (i % 20 === 19) await wait(1);
+  }
+  equal(broken, [], "jedes Gericht: Rezept lesen und essen");
+  for (const { typeId } of me.getEffects()) me.removeEffect(typeId);
+  me.extinguishFire?.();
+  await wait(5);
 
   // Rezeptkarte
   forgetRecipes();

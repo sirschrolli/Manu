@@ -1,11 +1,13 @@
 // Was Schmiedegüte, Runen, eigene Verzauberungen und Flüche an einem Stück bewirken. Waffen rechnen beim Treffer, Rüstungen und alles, was der
 // Spieler an sich trägt, laufen über die Werte (core/stats.js): Nachgesehen wird, sobald das Spiel eine Änderung im Inventar oder in der Hand meldet.
 import { system, world } from "@minecraft/server";
+import { definitionOf } from "../boss/core/define.js";
+import { BODIES } from "../data/bosses.js";
 import { XP } from "../data/craft_nature.js";
 import { WEAPONS } from "../data/magic.js";
 import { GRADES } from "../data/recipes_forge.js";
 import { armorLets, armorPoints } from "../core/armor.js";
-import { answer, ask, emit } from "../core/bus.js";
+import { answer, ask, emit, on } from "../core/bus.js";
 import { alive, culprit, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { apply } from "../core/effects.js";
@@ -145,12 +147,19 @@ export function toll(player) {
 /** Wie viel Erfahrung (für Verzauberungen) ein Wesen gibt: eigene aus dem Paket, von Minecraft Ungeheuer fünf und Tiere zwei. */
 export const xpOf = entity => XP[entity.typeId] ?? (family(entity, "monster") ? 5 : family(entity, "mob") && !family(entity, "villager") ? 2 : 0);
 // Rune der Weisheit: anderthalbmal so viel Erfahrung – die halbe Menge legen wir dazu
+const wise = killer => isPlayer(killer) && killer.isValid && runeOf(killer.getComponent("minecraft:equippable").getEquipment("Mainhand")) === "ansuz";
 world.afterEvents.entityDie.subscribe(guard("Ansuz", ({ deadEntity, damageSource }) => {
   const killer = culprit(damageSource);
-  if (!isPlayer(killer) || !deadEntity.isValid || runeOf(killer.getComponent("minecraft:equippable").getEquipment("Mainhand")) !== "ansuz") return;
+  if (!isPlayer(killer) || !deadEntity.isValid || !wise(killer)) return;
   const xp = xpOf(deadEntity), more = Math.round(xp * 1.5) - xp;
   if (more > 0) deadEntity.dimension.spawnXp(deadEntity.location, more);
 }));
+// … auch bei Bossen: Deren Erfahrung legt ihr Gerüst hin (boss/core/reward.js), am Wesen selbst steht keine
+export function bossWisdom({ id, killer, at, dimension }) {
+  const xp = definitionOf(id)?.xp ?? BODIES[id.replace(/^\w+:/, "")]?.xp ?? 0;
+  if (xp && at && wise(killer)) dimension.spawnXp({ x: at.x, y: at.y + 1, z: at.z }, Math.round(xp / 2));
+}
+on("boss_defeated", bossWisdom);
 
 // ------------------------------------------------------------------------------------------- Haltbarkeit
 /** Geschmiedetes hält länger: Von 1 + x abgenutzten Punkten kommt x zurück. */
