@@ -10,7 +10,7 @@ probe("bosse3_ort_kathedrale", t => visit(t, "sordin", { realm: "overworld", kin
 probe("bosse3_ort_tempel", t => visit(t, "quetzara", { realm: "overworld", kind: "serpent_temple", core: "serpent_altar", last: "fallen", off: 1.7 }), { seconds: 300 });
 
 probe("bosse3_ort_arena", async t => {
-  const { ok, equal, wait } = t, trip = await journey(t, { realm: "overworld", kind: "trial_arena", core: "arena_seal" });
+  const { ok, equal, wait } = t, trip = await journey(t, { realm: "overworld", kind: "trial_arena", core: "arena_seal", deep: true });
   if (!trip) return;
   const { me, body, dimension, mark } = trip, c = { x: mark.x + 0.5, y: mark.y + 1, z: mark.z + 0.5 }, phase = () => dimension.getBlock(mark)?.permutation.getState("kaw:phase");
   me.teleport({ ...c, y: c.y + 6 });

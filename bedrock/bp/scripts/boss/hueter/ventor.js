@@ -163,6 +163,8 @@ guardian("ventor", {
       data.followUp = undefined;
       boss.idle = Math.min(boss.idle, 1);
     }
+    const hands = (armed(boss) ? 0 : 1) + (netted(boss) ? 0 : 2);
+    if (hands !== data.hands) boss.entity.setProperty("kingdomsatwar:hands", (data.hands = hands));
     if (data.lost === boss.age) sparks(boss, { sprite: "star", color: BRONZE }, hand(boss, true, 1.9), { n: 14, radius: 0.3, speed: 2 });
   },
   awaken: {

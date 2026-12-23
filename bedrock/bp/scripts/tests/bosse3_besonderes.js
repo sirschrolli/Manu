@@ -1,7 +1,8 @@
 // Was die Hüter auszeichnet und was man gegen sie tun kann: Panzer brechen, Lanze am Schild, wegsehen, das Rückspulen stören, von hinten treffen –
 // dazu Heimkehr und Schlaf, und dass sie nach dem Laden dort weitermachen, wo sie waren.
-import { BlockVolume, EquipmentSlot, ItemStack } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, EquipmentSlot, ItemStack } from "@minecraft/server";
 import { allBosses, summonBoss } from "../boss/core/index.js";
+import { refuge } from "../boss/core/reward.js";
 import { emit, on } from "../core/bus.js";
 import { probe } from "./lib/probe.js";
 import { stage, steel } from "./lib/boss.js";
@@ -237,3 +238,50 @@ probe("bosse3_heimkehr", async t => {
     place.clean();
   }
 }, { seconds: 200 });
+
+// Sordin hört wie der Tiefenhüter: Wer still steht oder schleicht, weckt ihn nicht – ein Schritt, ein Block, eine Truhe schon
+probe("bosse3_sordin_hoert", async ({ ok, equal, player, dimension, wait }) => {
+  const place = await stage(dimension, { x: 0, y: 230, z: 1000, size: 30 }), { at } = place, spot = { x: 0, y: 230, z: 1000 }, { me, act } = await player({ at: { x: at.x + 18, y: 230, z: at.z } }), body = steel(me);
+  body.heal();
+  dimension.setBlockPermutation(spot, BlockPermutation.resolve("kingdomsatwar:organ_desk", { "minecraft:cardinal_direction": "south" }));
+  const find = () => allBosses().find(b => b.name === "sordin" && b.dimension.id === dimension.id);
+  for (let i = 0; i < 40 && !find(); i++) await wait(5);
+  const boss = find();
+  if (!ok(boss, "Sordin spielt nicht")) return place.clean();
+  const home = { x: at.x + 18, y: 230, z: at.z }, sleeps = async (what, does) => {
+    me.teleport(home, { rotation: { x: 0, y: 0 } });
+    await wait(12);
+    await does?.();
+    await wait(24);
+    await act("stopMoving");
+    equal(boss.state, "sleep", `${what} weckt ihn`);
+  };
+  await sleeps("Stillstehen");
+  me.isSneaking = true;
+  await sleeps("Schleichen", () => act("move", 0, 1, 0.4));
+  me.isSneaking = false;
+  me.teleport(home, { rotation: { x: 0, y: 0 } });
+  await act("move", 0, 1, 1);
+  await wait(20);
+  await act("stopMoving");
+  ok(boss.state !== "sleep", "er hört Schritte nicht");
+  boss.leave();
+  dimension.setBlockType(spot, "minecraft:air");
+  await wait(3);
+  place.clean();
+}, { seconds: 60 });
+
+// Beute fällt nie in Lava oder ins Leere: Dann liegt sie beim Sieger
+probe("bosse3_beute", async ({ ok, player, dimension, wait }) => {
+  const place = await stage(dimension, { x: 160, y: 230, z: 1000, size: 16 }), { at } = place, { me } = await player({ at: { x: at.x + 9, y: 230, z: at.z } });
+  const boss = summonBoss("kingdomsatwar:gorrak", dimension, at, { home: at, awaken: false }), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  await wait(5);
+  ok(near(refuge(boss, [me]), boss.pos) < 0.5, "auf festem Boden liegt sie beim Boss");
+  dimension.fillBlocks(new BlockVolume({ x: at.x - 4, y: 229, z: at.z - 4 }, { x: at.x + 4, y: 229, z: at.z + 4 }), "minecraft:lava");
+  dimension.fillBlocks(new BlockVolume({ x: at.x - 0.5, y: 229, z: at.z - 0.5 }, { x: at.x - 0.5, y: 229, z: at.z - 0.5 }), "minecraft:stone");
+  await wait(2);
+  boss.pos = boss.entity.location;
+  ok(near(refuge(boss, [me]), me.location) < 0.5, "über Lava liegt sie beim Sieger");
+  boss.leave();
+  place.clean();
+}, { seconds: 40 });

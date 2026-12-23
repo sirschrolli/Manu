@@ -107,7 +107,7 @@ for (const event of ["playerBreakBlock", "playerPlaceBlock"]) world.afterEvents[
 world.afterEvents.playerInteractWithBlock.subscribe(guard("Lärm bei Sordin", ({ player, block, isFirstEvent }) => isFirstEvent !== false && OPENS.test(block.typeId) && hears(player, block.location)));
 
 guardian("sordin", {
-  color: SCULK, element: "sound", music: "dark", xp: 500, arena: 30, leash: 44, wakeAt: 10, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: [20, 38], turnRate: 12,
+  color: SCULK, element: "sound", music: "dark", xp: 500, arena: 30, leash: 44, wakeAt: 10, wakeTall: 12, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: [20, 38], turnRate: 12,
   fury: { element: "sound", attacks: ["waves", "beams"], voice: "fortissimo" },
   sky: skyOf("shadow", { tier: 2, color: SCULK, sprite: "glow", rider: (victim, boss) => (ill("nausea", 120)(victim), reel(boss, victim, 1)) }),
   guard: (boss, hit) => {

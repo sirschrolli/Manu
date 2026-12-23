@@ -507,6 +507,19 @@ def serpent(ctx, name="quetzara", scale=1.5, head=(1.4, 1.3), far=1.15):
         put("rp", f"entity/{shot}.entity.json", look)
 
 
+def gladiator(ctx, name="ventor"):
+    """Was Ventor geworfen hat, fehlt ihm in der Hand (Eigenschaft hands: 1 der Dreizack, 2 das Netz)."""
+    hands = "query.property('kingdomsatwar:hands')"
+
+    def body(data):
+        data["minecraft:entity"]["description"].setdefault("properties", {})["kingdomsatwar:hands"] = {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}
+
+    def face(data):
+        data["render_controllers"][f"controller.render.kaw.{name}"]["part_visibility"] = [{"*": True}, {"trident": f"math.mod({hands}, 2) == 0"}, {"net*": f"{hands} < 2"}]
+    change(ctx, "bp", f"entities/{name}.json", body)
+    change(ctx, "rp", f"render_controllers/{name}.render_controllers.json", face)
+
+
 # ---------------------------------------------------------------------------------------------------------------- Kuno zu Pferd und zu Fuß
 def box(u, v, corner, size, grow, pivot, scale=2) -> dict:
     """Ein Kasten wie in Java (texOffs, addBox, CubeDeformation) an einem Drehpunkt; das Bild ist doppelt so groß wie in Java."""
@@ -747,6 +760,7 @@ def run(ctx):
     pendulum(ctx)
     die(ctx)
     serpent(ctx)
+    gladiator(ctx)
     master(ctx, looks)
     looks.save()
     ctx.report(f"{len(THINGS)} Bilder, {count} Gesten von Hand")

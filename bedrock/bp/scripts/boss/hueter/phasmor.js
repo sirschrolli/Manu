@@ -136,7 +136,7 @@ function swallow(e) {
 }
 
 guardian("phasmor", {
-  color: PHASIT, element: "void", music: "dark", xp: 500, arena: 17, leash: 40, wakeAt: 14, dust: DUST, sound: { away: say("blink", 2, 0.8) }, stride: pace(1, 1.25), stopAt: 3.4, pause: [20, 38], turnRate: 14,
+  color: PHASIT, element: "void", music: "dark", xp: 500, arena: 17, leash: 40, wakeAt: 14, wakeTall: 10, dust: DUST, sound: { away: say("blink", 2, 0.8) }, stride: pace(1, 1.25), stopAt: 3.4, pause: [20, 38], turnRate: 14,
   fury: { element: "void", attacks: ["pull", "sectors"], voice: "awaken" },
   sky: skyOf("shadow", { tier: 2, color: PHASIT, sprite: "glow", rider: (victim, boss) => (ill("slowness", 80, 2)(victim), reel(boss, victim, 1.1)) }),
   // Geschosse trifft er zur Hälfte nicht: Er ist schon anderswo

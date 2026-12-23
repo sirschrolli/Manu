@@ -30,15 +30,20 @@ export function roll(path) {
   }
 }
 
+/** Liegt es dort sicher? Fester Boden, keine Lava und kein Abgrund – auch nicht einen Schritt daneben, denn die Beute streut. */
+function firm({ dimension }, at) {
+  return [[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]].every(([a, c]) => {
+    const p = { x: at.x + a, y: at.y, z: at.z + c }, y = groundY(dimension, p, 3, 8);
+    return y !== undefined && !dimension.getBlock({ ...p, y: y + 0.1 })?.isLiquid;
+  });
+}
 /** Ein sicherer Platz für Beute: fester Boden unter dem Boss, sonst beim nächsten Mitstreiter. */
 export function refuge(boss, players = near(boss)) {
   if (boss.def.lootAt) return boss.def.lootAt(boss);
-  const y = groundY(boss.dimension, boss.pos, 4, 40);
-  if (y !== undefined) {
-    const below = boss.dimension.getBlock({ x: boss.pos.x, y, z: boss.pos.z });
-    if (!below?.isLiquid) return { x: boss.pos.x, y: y + 0.3, z: boss.pos.z };
-  }
-  return players[0]?.location ?? boss.home ?? boss.pos;
+  const y = groundY(boss.dimension, boss.pos, 4, 40), under = y !== undefined && { x: boss.pos.x, y: y + 0.3, z: boss.pos.z };
+  if (under && firm(boss, under)) return under;
+  const friend = players.find(player => player.isValid && player.dimension.id === boss.dimension.id && player.isOnGround) ?? players[0];
+  return friend?.location ?? boss.home ?? boss.pos;
 }
 
 function drop(dimension, stack, at) {

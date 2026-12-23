@@ -7,8 +7,8 @@ import { BODIES } from "../../data/bosses.js";
 import { allBosses, clear, groundY } from "../../boss/core/index.js";
 import { isFirm } from "../../world/ground.js";
 import { watchBuilding } from "../../world/load.js";
-import { placesNear, WORLDS } from "../../world/places.js";
-import { nearest } from "../../world/plan.js";
+import { CELL, entryAt, isSettled, placesNear, WORLDS } from "../../world/places.js";
+import { nearest, reserve } from "../../world/plan.js";
 import { steel, trial } from "./boss.js";
 
 /** `list`: { kurzname: { spots, maybe, … } } – Felder wie bei `trial`. */
@@ -25,11 +25,23 @@ export const trials = (t, list, { z = 400, x = 400 } = {}) => Promise.all(Object
   });
 }));
 
+/** Was tief im Fels liegt, kommt unter festes Land: Das nächste passende Biom ist sonst womöglich ein tiefes Meer. */
+const LAND = ["plains", "forest", "birch_forest", "taiga", "savanna", "meadow", "sunflower_plains", "desert", "roofed_forest"];
+function underLand(kind, dimension) {
+  for (const biome of LAND) {
+    const at = dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, `minecraft:${biome}`, { boundingSize: { x: 4000, y: 128, z: 4000 } });
+    if (!at || Math.hypot(at.x, at.z) < 200) continue;
+    const cx = Math.floor(at.x / CELL), cz = Math.floor(at.z / CELL);
+    if (!isSettled("overworld", cx, cz) && !entryAt("overworld", cx, cz)) return reserve("overworld", kind, at.x, at.z);
+  }
+  return undefined;
+}
+
 /** Reist zum nächsten Bauwerk `kind` und wartet, bis es steht; `mark`: die Stelle des Blocks `core` darin, sonst die des Bewohners `guest`. Am Ende `home()` rufen. */
-export async function journey({ ok, player, wait }, { realm, kind, core, guest }) {
+export async function journey({ ok, player, wait }, { realm, kind, core, guest, deep = false }) {
   const id = WORLDS[realm], { me } = await player({ mode: "Creative" }), body = steel(me);
   await wait(60);
-  const place = await nearest(kind, world.getDimension(id), { x: 0, y: 80, z: 0 });
+  const place = deep ? underLand(kind, world.getDimension(id)) : await nearest(kind, world.getDimension(id), { x: 0, y: 80, z: 0 });
   if (!ok(place, `${kind}: nicht zu finden`)) return undefined;
   const steps = [];
   watchBuilding(text => steps.push(text));
@@ -51,8 +63,8 @@ export async function journey({ ok, player, wait }, { realm, kind, core, guest }
  * Ein Hüter (oder ein Mini-Boss, dann ohne `core`) in seinem echten Bauwerk: hinreisen, es entsteht, er schläft an seinem Platz, erwacht, kämpft frei
  * zwischen dessen Mauern, fällt, und der Platz (`core`: sein Block) merkt es sich.
  */
-export async function visit(t, name, { realm, kind, core, last = "defeated", hangs = 0, off = 1, seconds = 30 }) {
-  const { ok, equal, wait } = t, trip = await journey(t, { realm, kind, core, guest: name });
+export async function visit(t, name, { realm, kind, core, deep, last = "defeated", hangs = 0, off = 1, seconds = 30 }) {
+  const { ok, equal, wait } = t, trip = await journey(t, { realm, kind, core, deep, guest: name });
   if (!trip) return;
   const { me, body, dimension, mark } = trip;
   const find = () => allBosses().find(b => b.name === name && flat(b.pos, mark) < 40);
@@ -75,7 +87,7 @@ export async function visit(t, name, { realm, kind, core, last = "defeated", han
   const stand = (near, far) => {
     for (let i = 0; i < 80; i++) {
       const a = Math.random() * Math.PI * 2, r = near + Math.random() * (far - near), p = { x: home.x + Math.cos(a) * r, y: home.y + 1.5, z: home.z + Math.sin(a) * r }, y = groundY(dimension, p, 1.5, 7);
-      if (y !== undefined && clear(dimension, { ...p, y: y + 0.3 }, { ...p, y: y + 2 }) && clear(dimension, { ...p, y: y + 1.6 }, { ...home, y: home.y + 1.5 })) return { ...p, y };
+      if (y !== undefined && y < home.y + 3.2 && clear(dimension, { ...p, y: y + 0.3 }, { ...p, y: y + 2 }) && clear(dimension, { ...p, y: y + 1.6 }, { ...home, y: home.y + 1.5 })) return { ...p, y };
     }
     return undefined;
   };
@@ -120,10 +132,15 @@ export async function visit(t, name, { realm, kind, core, last = "defeated", han
   boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
   const at = boss.pos;
   me.teleport(stand(10, 16) ?? first);
-  for (let i = 0; i < 60 && boss.valid; i++) await wait(5);
+  for (let i = 0; i < 300 && boss.valid; i++) await wait(1);
   ok(!boss.valid, `${name}: fällt nicht`);
-  await wait(10);
+  // (Tick für Tick: In der Lava des Nethers verbrennt manches gleich)
+  let loot = 0;
+  for (let i = 0; i < 12; i++) {
+    loot = Math.max(loot, dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 30 }).length);
+    await wait(1);
+  }
   if (core) equal(dimension.getBlock(mark)?.permutation.getState("kaw:phase"), last, `${name}: sein Platz weiß nichts vom Sieg`);
-  ok(dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 30 }).length > 0, `${name}: keine Beute`);
+  ok(loot > 0, `${name}: keine Beute`);
   trip.home();
 }

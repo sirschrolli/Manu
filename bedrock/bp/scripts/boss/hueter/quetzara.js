@@ -1,11 +1,11 @@
 // Quetzara, die Gefiederte Schlange: Sie schläft um den Altar in der Grube des Schlangentempels gerollt. Der Boss selbst ist ihr Kopf; dreizehn Glieder folgen
 // seiner Bahn, vorn richtet sich der Hals auf. Biss, Gift, Federn, der Hieb mit dem Schwanz – und sie schlingt sich um ihr Opfer. Bei halbem Leben streift sie
 // ihre Haut ab und verschwindet; was da liegt, platzt. Zahlen und Ablauf wie in Java (QuetzaraEntity, VenomGlobEntity, ShedSkinEntity).
-import { alive } from "../../core/combat.js";
+import { alive, hurt } from "../../core/combat.js";
 import { clamp, dist } from "../../core/vec.js";
 import { attack, defineShot, fx, groundY, shoot, skyOf, spin, toward, wallAt } from "../core/index.js";
-import { passOn, prop, propsOf } from "../welten/props.js";
 import { guardian } from "./guardian.js";
+import { Limb, limbsOf } from "./limbs.js";
 import { flat, footing, hold, ill, middle, play, rand, reel, sparks } from "./tools.js";
 
 const JADE = 0x3fd98a, VENOM = 0xa8e83a, ARENA = 21, DEG = Math.PI / 180, UP = 0.65;
@@ -31,7 +31,7 @@ const gaze = boss => {
 class Serpent {
   constructor(boss) {
     this.boss = boss;
-    this.limbs = GIRTH.map(girth => ({ girth, at: undefined, prop: undefined }));
+    this.limbs = GIRTH.map(girth => ({ girth, at: undefined, body: undefined }));
     [this.rear, this.goal, this.step, this.quick] = [0.95, 0.95, { x: 0, z: 0 }, false];
     this.hidden = false;
     // Wird sie versetzt (heim an den Altar, auf den Prüfstand), liegt sie dort lang ausgestreckt
@@ -154,26 +154,27 @@ class Serpent {
     limb.at = p;
     if (limb.gone) return;
     const foot = { x: p.x, y: p.y - 0.6, z: p.z }, { boss } = this;
-    if (!limb.prop || limb.prop.gone) {
+    if (!limb.body || limb.body.gone) {
       this.whole = false;
       if (boss.age < (limb.again ?? 0)) return;
       limb.again = boss.age + 20;
-      limb.prop = prop(boss, i === LAST ? "schlangenschwanz" : "schlangenglied", foot, { kind: "glied", life: Infinity, hit: (q, hit) => this.struck(q, hit, i === LAST ? 0.6 : 0.5) });
-      if (!limb.prop) return;
-      if (i < LAST) limb.prop.entity.setProperty("kingdomsatwar:size", limb.girth);
-      if (this.skin) limb.prop.look(this.skin);
+      try {
+        limb.body = new Limb(boss, i === LAST ? "schlangenschwanz" : "schlangenglied", foot, { struck: (body, hit) => this.struck(hit, i === LAST ? 0.6 : 0.5) });
+      } catch {
+        return;                                               // dort ist gerade nicht geladen
+      }
+      if (i < LAST) limb.body.entity.setProperty("kingdomsatwar:size", limb.girth);
+      if (this.skin) limb.body.look(this.skin);
     }
-    limb.prop.go(foot);
-    limb.prop.aim({ x: ahead.x - p.x, y: ahead.y - p.y, z: ahead.z - p.z }, true);
-    // (feiner als zwei Grad sieht es niemand)
-    limb.prop.face(Math.round(limb.prop.yaw / 2) * 2, Math.round(limb.prop.pitch / 2) * 2);
+    limb.body.go(foot, { x: ahead.x - p.x, y: ahead.y - p.y, z: ahead.z - p.z });
   }
   /** Ein Treffer am Leib zählt halb. */
-  struck(q, hit, share) {
+  struck({ attacker, amount, cause }, share) {
     const { boss } = this;
-    if (boss.state === "sleep") return void (hit.attacker?.isValid && boss.wake(hit.attacker));
+    if (!attacker.isValid) return;
+    if (boss.state === "sleep") return void boss.wake(attacker);
     this.body = true;
-    passOn(q, hit, share);
+    hurt(boss.entity, amount * share, attacker, cause, { quiet: true });
     this.body = false;
   }
   /** Aussehen der Glieder: getarnt nicht zu sehen, nach der Häutung im neuen Schuppenkleid. */
@@ -184,7 +185,7 @@ class Serpent {
     const { boss } = this;
     this.hidden = on;
     boss.entity.setProperty("kingdomsatwar:look", boss.data.molted ? 1 : 0);
-    for (const { prop: p } of this.limbs) if (p?.valid) p.look(this.skin);
+    for (const { body } of this.limbs) body?.look(this.skin);
     if (on) this.boss.entity.addEffect("invisibility", 200, { amplifier: 0, showParticles: false });
     else this.boss.entity.removeEffect("invisibility");
   }
@@ -235,20 +236,26 @@ function shed(boss) {
     play(boss, say("skin_burst", 2), mid);
     pool(boss, mid, 2.6, 120);
     parts.forEach((p, i) => boss.after(i * 2, () => {
-      if (p.valid) sparks(boss, { sprite: "leaf", color: 0xd9d0ae }, { ...p.at, y: p.at.y + 0.5 }, { n: 8, radius: 0.5, speed: 2 });
+      if (!p.gone) sparks(boss, { sprite: "leaf", color: 0xd9d0ae }, { ...p.at, y: p.at.y + 0.5 }, { n: 8, radius: 0.5, speed: 2 });
       p.remove();
     }));
   };
   const put = (name, at, dir, size) => {
-    const p = prop(boss, name, at, { kind: "haut", life: 900, tick(q, i) {
-      if (name === "schlangenhaut" && i % 70 === 35) play(boss, say("hiss", 1.4, 1.15), q.at);
-    }, hit: pop });
-    if (!p) return;
-    if (size && name === "schlangenglied") p.entity.setProperty("kingdomsatwar:size", size);
-    p.look(1);
-    p.aim(dir, true);
-    parts.push(p);
+    try {
+      const p = new Limb(boss, name, at, { struck: pop, kind: "haut" });
+      if (size && name === "schlangenglied") p.entity.setProperty("kingdomsatwar:size", size);
+      p.look(1);
+      p.go(at, dir);
+      parts.push(p);
+    } catch {
+      // dort ist gerade nicht geladen
+    }
   };
+  // dann und wann zischt sie wie Quetzara selbst; nach einer Dreiviertelminute zerfällt sie
+  boss.during(900, i => {
+    if (i % 70 === 35 && !burst) play(boss, say("hiss", 1.4, 1.15), mid);
+    return !burst;
+  }, () => !burst && parts.forEach(p => p.remove()));
   put("schlangenhaut", { ...boss.pos }, g);
   limbs.forEach((limb, i) => {
     const next = limbs[i - 1]?.at ?? boss.center;
@@ -277,7 +284,7 @@ const end = boss => leib(boss).pose(1.5, 0.25, 0);
 
 guardian("quetzara", {
   color: JADE, element: "poison", music: "beast", xp: 450, floats: true, arena: ARENA + 4, leash: ARENA + 6, wakeAt: 12.5, patience: 300, dust: LEAF, sound: { away: say("slither", 2, 0.8) }, turnRate: 14,
-  wake: { radius: 12.5, height: 4.5, sight: false },
+  wake: { radius: 12.5, height: 4.5, sight: false },                  // (wer oben am Rand der Grube steht, weckt sie nicht)
   pause(boss) {
     const k = wild(boss) ? 0.65 : 1, long = boss.lastAttack === "feathers" || boss.lastAttack === "constrict" ? 10 : 0;
     return [14 * k + long, 32 * k + long];
@@ -299,6 +306,14 @@ guardian("quetzara", {
     if (d > 3.2) slither(boss, boss.inside(target.location, ARENA), wild(boss) ? 0.26 : 0.19);
     else still(boss);
   },
+  // findet sie niemanden mehr, kriecht sie zum Altar zurück
+  linger(boss) {
+    const s = leib(boss);
+    s.pose(1.1, 0.15, 0);
+    if (flat(s.at, boss.home) < 2) return still(boss);
+    slither(boss, boss.home, 0.2);
+    return look(boss, { ...boss.home, y: s.at.y + 1 });
+  },
   // betäubt nach dem Würgen: Am Kopf zählt jeder Treffer anderthalbfach; umschlungen spürt sie jeden Hieb
   guard(boss, hit) {
     if (boss.data.holding) boss.data.sore = (boss.data.sore ?? 0) + hit.amount;
@@ -306,6 +321,7 @@ guardian("quetzara", {
   },
   onReset(boss) {
     Object.assign(boss.data, { camo: 0, ambush: false, holding: false, coiled: undefined, curled: false, goal: undefined, molted: false });
+    for (const skin of limbsOf(boss)) if (skin.kind === "haut") skin.remove();
     leib(boss).hide(false);
   },
   onLoad(boss) {
@@ -615,7 +631,7 @@ guardian("quetzara", {
       if (i === 1) {
         s.hide(false);
         s.whip = undefined;
-        for (const skin of propsOf(boss, "haut")) skin.remove();
+        for (const skin of limbsOf(boss)) if (skin.kind === "haut") skin.remove();
         s.pose(3, 1, 1);
         play(boss, say("death", 4));
       }
@@ -627,7 +643,7 @@ guardian("quetzara", {
       limb.gone = true;
       sparks(boss, LEAF, limb.at, { n: 20, radius: 0.6, speed: 3 });
       sparks(boss, { sprite: "star", color: 0xf2c230 }, limb.at, { n: 6, radius: 0.4, speed: 3 });
-      limb.prop?.remove();
+      limb.body?.remove();
     },
     end(boss) {
       sparks(boss, LEAF, boss.center, { n: 90, radius: 1.2, speed: 6, ticks: 30 });
