@@ -264,10 +264,12 @@ async function narratorSettings(player) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Der Gegenstand
+/** Hält er sie in der zweiten Hand oder gerade am Mauszeiger (er räumt sein Inventar um)? */
+const aside = player => player.getComponent("minecraft:equippable")?.getEquipment("Offhand")?.typeId === BOOK || player.getComponent("minecraft:cursor_inventory")?.item?.typeId === BOOK;
 const holds = player => {
   const { container } = player.getComponent("minecraft:inventory");
   for (let i = 0; i < container.size; i++) if (container.getItem(i)?.typeId === BOOK) return true;
-  return player.getComponent("minecraft:equippable")?.getEquipment("Offhand")?.typeId === BOOK;
+  return aside(player);
 };
 
 /** Unverlierbar: Sie lässt sich nicht wegwerfen, in keine Truhe legen und nicht verarbeiten, und auch nach dem Tod bleibt sie bei ihm. */
@@ -300,7 +302,7 @@ every(100, () => {
   for (const player of everyone()) {
     if (!player.isValid || !has(player, "chronicle_given") || ask("waiting", { player })) continue;
     const { container } = player.getComponent("minecraft:inventory");
-    let found = player.getComponent("minecraft:equippable")?.getEquipment("Offhand")?.typeId === BOOK;
+    let found = aside(player);
     for (let i = 0; i < container.size; i++) {
       const stack = container.getItem(i);
       if (stack?.typeId !== BOOK) continue;
