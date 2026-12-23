@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Die Arena eines Erzmagiers in der Arkanen Sphäre: eine schwebende Felsscheibe in den Steinen seines Turms. Im Boden
- * das Ritualmuster des Sanktums (Hexagramm im Ring, Lichtstein in der Mitte), am Rand eine niedrige Brüstung mit acht
+ * das Ritualmuster des Sanktums (Blüte im Ring, Lichtstein in der Mitte), am Rand eine niedrige Brüstung mit acht
  * Säulen und Feuerschalen; darunter läuft der Fels zu einem Zapfen mit leuchtender Spitze aus. Ringsum schweben Felsinseln
  * mit Kristallschreinen und Ruinen und vier Runenobelisken.
  */
