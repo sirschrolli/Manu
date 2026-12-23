@@ -16,5 +16,6 @@
   "ignara": {"hud": 60, "mouth": [-0.5, 2.4, 0.9], "swims": true},
   "phasmor": {"hud": 64, "mouth": [0, 3.2, 0.7]},
   "sordin": {"hud": 64, "mouth": [0, 2.9, 1.8]},
+  "ventor": {"hud": 64, "mouth": [-0.6, 2.4, 0.9]},
   "dungeon_master": { "hud": 64, "mouth": [0.4, 1.7, 0.6] }
 }

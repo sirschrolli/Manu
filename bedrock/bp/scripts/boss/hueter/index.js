@@ -11,6 +11,8 @@ import "./kuno.js";
 import "./ignara.js";
 import "./phasmor.js";
 import "./sordin.js";
+import "./ventor.js";
+import "./arena.js";
 import "./shrines.js";
 export { startBossRoom, roomBoss, resetBossRoom, clearBossRoom } from "./rooms.js";
 export { manuelAtGate, placeManuel } from "./manuel.js";
