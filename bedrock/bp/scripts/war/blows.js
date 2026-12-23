@@ -1,10 +1,12 @@
 // Hiebe und Schüsse der Kämpfer dieses Themas: Reichweite, Sichtlinie, Schusslinie, Flugbahn wie in Java.
 import { system, world } from "@minecraft/server";
+import { armorOf, through } from "../core/attributes.js";
 import { hurt } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { sound } from "../core/fx.js";
 import { wallAt } from "../core/ray.js";
 import { report } from "../core/time.js";
+import { difficulty } from "../mobs/strike.js";
 import { stats } from "./fighter.js";
 import { turnTo } from "./march.js";
 import { scene } from "./scene.js";
@@ -106,9 +108,22 @@ world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => void (shots.si
 /** Was ein Geschoss dieses Themas an Schaden trägt. */
 export const shotOf = projectile => (projectile ? shots.get(projectile.id) : undefined);
 
+/**
+ * Was Rüstung, Verzauberungen und Widerstand eines Spielers von einem Pfeil durchlassen. Das Spiel hat seinen eigenen Schaden schon so gerechnet; wir setzen ihn
+ * neu, also müssen wir das auch.
+ */
+function lets(player, damage) {
+  const worn = player.getComponent("minecraft:equippable"), { worn: armor, hard } = armorOf(player), level = (stack, id) => stack?.getComponent("minecraft:enchantable")?.getEnchantment(id)?.level ?? 0;
+  const ward = ["Head", "Chest", "Legs", "Feet"].map(slot => worn?.getEquipment(slot)).reduce((sum, stack) => sum + level(stack, "protection") + 2 * level(stack, "projectile_protection"), 0), resists = player.getEffect("resistance");
+  return through(damage, armor, hard) * (1 - Math.min(0.8, ward * 0.04)) * (resists ? 1 - Math.min(1, 0.2 * (resists.amplifier + 1)) : 1);
+}
 onDamage("Geschosse des Heers", 4, hit => {
   const shot = shotOf(hit.projectile);
   if (!shot) return;
   if (hit.target.id === shot.by.id || allied(shot.by.side, sideOf(hit.target))) hit.cancel = true;
-  else hit.amount = shot.amount * (hit.target.typeId === "minecraft:player" ? 1.5 : 1);       // schwer: Geschosse der Kämpfer treffen Spieler härter
+  else if (hit.target.typeId !== "minecraft:player") hit.amount = shot.amount;
+  else {
+    const amount = difficulty(shot.amount);                                // (bei Hieben rechnet das Spiel die Schwierigkeit selbst dazu)
+    hit.amount = amount * lets(hit.target, amount);
+  }
 });

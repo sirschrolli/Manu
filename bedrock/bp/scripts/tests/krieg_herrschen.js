@@ -103,6 +103,12 @@ probe("Herrschen: Reiche der Spieler", async ({ equal, player, dimension, at, wa
 probe("Herrschen: Heerhaufen vor der Siedlung", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player({ at: { x: at.x + 14.5, y: at.y, z: at.z + 14.5 } }), realm = realmsAround(at.x, at.z, 3000).find(r => !r.great), town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z });
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
+  // ebenes Feld bis zum Sammelplatz: Unten im Gelände kämen je nach Welt nicht alle an
+  const field = block => {
+    for (const [x, z] of [[-48, -48], [1, -48], [-48, 1], [1, 1]]) dimension.runCommand(`fill ${at.x + x} ${at.y - 1} ${at.z + z} ${at.x + x + 48} ${at.y - 1} ${at.z + z + 48} ${block}`);
+  };
+  field("stone");
+  await wait(5);
   const barrel = storage(town, dimension, { x: at.x + 2, y: at.y, z: at.z }, [["bread", 60], ["oak_log", 40]]), box = barrel.getComponent("minecraft:inventory").container;
   const stock = () => [...Array(box.size).keys()].reduce((n, i) => n + (box.getItem(i)?.amount ?? 0), 0), before = stock();
   reset(realm.id);
@@ -113,7 +119,7 @@ probe("Herrschen: Heerhaufen vor der Siedlung", async ({ ok, equal, player, dime
     await wait(20);
     if (me.location.y < at.y - 3) me.teleport({ x: at.x + 14.5, y: at.y, z: at.z + 14.5 });
   }
-  say("geplündert", { vorher: before, nachher: stock(), vorbei: !raids().includes(raid), abgezogen: raid.home !== undefined });
+  say("geplündert", { Sammelplatz: raid.muster, gefallen: raid.dead, vorher: before, nachher: stock(), vorbei: !raids().includes(raid), abgezogen: raid.home !== undefined });
   ok(!raids().includes(raid) && raid.home !== undefined && stock() < before && stock() > before * 0.5, `nicht geplündert: ${before} -> ${stock()}`);
   equal(warriorsOf(realm.id, f => f.w.raid === raid.id).length, 0, "sie sind abgezogen");
   // jetzt steht einer am Banner, und der Heerhaufen fällt: Die Kriegskasse liegt im Lager
@@ -129,4 +135,5 @@ probe("Herrschen: Heerhaufen vor der Siedlung", async ({ ok, equal, player, dime
   clearMen(me);
   reset(realm.id);
   endTown(town);
+  field("air");
 }, { seconds: 140 });

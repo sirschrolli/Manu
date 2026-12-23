@@ -9,7 +9,7 @@
 | Neu in 3.0.4: Herrschen | fertig | Steuern, Stimmung, Erlasse, Heerbann und Spione stehen als Liste untereinander statt in vier Feldern. |
 | Neu in 3.0.3: Reiche der Spieler | fertig | Angenommen wird im Fenster „Reiche“ statt mit einem Klick im Chat. |
 | Neu in 3.0.2: Verhandeln | fertig | Der Gesandte öffnet eine Liste mit seinen Angeboten statt eines gemalten Fensters. |
-| Neu in 3.0.1: Land und Grenzen | fertig | Entfernungen und Himmelsrichtungen statt Koordinaten. |
+| Neu in 3.0.1: Land und Grenzen | fertig | Die Meldungen der Wachen nennen Entfernung und Himmelsrichtung statt Koordinaten. |
 | Neu in 3.0.0: Viele Reiche | fertig | Rauten statt Wappentieren auf den Bannern (Bedrock kennt keine eigenen Bannermuster); die richtigen Wappen stehen auf Schilden, Grenzsteinen, Wappenröcken und in den Fenstern. Kreuze sind durch andere Heroldsbilder ersetzt. |
 | Neu in 2.5.2: Berittener Kampf | fertig | Wimpel in sechzehn festen Farben, jede ein eigener Gegenstand (kein Mischen); auswaschen im Wasserkessel geht. |
 | Neu in 2.5.1: Rossharnische | fertig | Schabracken ebenso in sechzehn festen Farben. |

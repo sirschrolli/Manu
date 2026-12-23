@@ -387,7 +387,7 @@ def border_stones(ctx) -> None:
     faces = {name: {**one, "render_method": "alpha_test_single_sided"} for name, one in parts["minecraft:material_instances"].items() if not name.startswith("w")}
     for i, arms in enumerate(ARMS, 1):
         faces[f"w{i}"] = {"texture": ctx.terrain_texture(f"border_arms_{arms}", f"textures/kaw/gui/arms/{arms}"), "render_method": "alpha_test_single_sided"}
-        for side, face, z in (("front", "north", -3.56), ("back", "south", 3.56)):
+        for side, face, z in (("front", "north", -3.66), ("back", "south", 3.66)):
             bones.append({"name": f"{side}{i}", "parent": "block", "pivot": [0, 0, 0],
                           "cubes": [{"origin": [-4.7, 1.2, z], "size": [9.4, 9.4, 0], "uv": {face: {"uv": [0, 0], "uv_size": [16, 16], "material_instance": f"w{i}"}}}]})
             visible[f"{side}{i}"] = f"q.block_state('kaw:{side}') + 16 * q.block_state('kaw:{side}_more') == {i}"
@@ -404,7 +404,7 @@ def border_stones(ctx) -> None:
     bones = shown["minecraft:geometry"][0]["bones"]
     bones[:] = [bone for bone in bones if bone["name"] != "arms"]
     bones.append({"name": "arms", "parent": "block", "pivot": [0, 0, 0], "cubes": [
-        {"origin": [-4.7, 1.2, z], "size": [9.4, 9.4, 0], "uv": {face: {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "w1"}}} for face, z in (("north", -3.56), ("south", 3.56))]})
+        {"origin": [-4.7, 1.2, z], "size": [9.4, 9.4, 0], "uv": {face: {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "w1"}}} for face, z in (("north", -3.66), ("south", 3.66))]})
     held["material_instances"] = {**{name: {"texture": "kaw.border_stone" if name == "m2" else one["texture"], "render_method": "alpha_test_single_sided"} for name, one in held["material_instances"].items()}, "w1": faces["w1"]}
     ctx.rewrite("rp", path, shown)
     ctx.rewrite("rp", "models/blocks/border_stone.geo.json", data)

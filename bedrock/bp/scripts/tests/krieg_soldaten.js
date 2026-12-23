@@ -1,16 +1,14 @@
-// Das Heer mit einem echten Spieler: ausheben, folgen, Befehle mit dem Stab, zwölf gegen zwölf, Verwundete, Ausbildung, Söldner, Zelt und Feldküche.
+// Das Heer mit einem echten Spieler: ausheben, folgen, Befehle mit dem Stab, Pfeile gegen Rüstung, zwölf gegen zwölf. (Lager, Ausbildung und Söldner: krieg_lager.js)
 import { ItemStack, system, world } from "@minecraft/server";
-import { give, total as purse } from "../core/coins.js";
 import { answers, probe } from "./lib/probe.js";
-import { fullLife, life, load, setShare, stats } from "../war/fighter.js";
+import { shoot } from "../war/blows.js";
+import { fullLife, life, load, stats } from "../war/fighter.js";
 import { steps } from "../war/march.js";
 import { dismiss, raise } from "../war/army/men.js";
 import { setTarget } from "../war/army/brain.js";
 import { FOLLOW, HOLD, PATROL, TYPE_IDS, TYPES, hirePrice, rankCost } from "../war/army/types.js";
 import { levelFor, total } from "../war/army/veterancy.js";
 import { menOf } from "../war/army/roster.js";
-import { refill, mercenariesAt } from "../war/army/mercenaries.js";
-import { openTable } from "../war/army/windows.js";
 import { layout } from "../war/army/formation.js";
 
 const say = (...x) => console.warn(`[KAW] Heer: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v))).join(" ")}`);
@@ -93,6 +91,30 @@ probe("Heer: Befehle", async ({ ok, equal, player, dimension, at, wait }) => {
   for (const f of men) if (f.entity.isValid) f.entity.remove();
   menOf(me.id).forEach(dismiss);
 }, { seconds: 50 });
+
+probe("Heer: Pfeile und Rüstung", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 3.5 } }), { me: rival } = await player({ at: { x: at.x + 6.5, y: at.y, z: at.z + 6.5 } });
+  const archer = raise(rival, "archer", dimension, { x: at.x + 0.5, y: at.y, z: at.z + 4.5 }), life = () => me.getComponent("minecraft:health");
+  // ein Pfeil mit acht Punkten, auf „schwer“ anderthalbmal so viel – weniger, was Rüstung und Widerstand abhalten
+  const hit = async () => {
+    life().resetToMaxValue();
+    await wait(12);
+    const full = life().currentValue;
+    for (let i = 0; i < 6 && life().currentValue >= full; i++) {
+      shoot(archer, me, { amount: 8, speed: 2.5, spread: 0 });
+      await wait(10);
+    }
+    return full - life().currentValue;
+  };
+  const bare = await hit(), worn = me.getComponent("minecraft:equippable");
+  for (const [slot, name] of [["Head", "helmet"], ["Chest", "chestplate"], ["Legs", "leggings"], ["Feet", "boots"]]) worn.setEquipment(slot, new ItemStack(`minecraft:iron_${name}`));
+  const clad = await hit();
+  me.addEffect("resistance", 400, { amplifier: 1, showParticles: false });
+  const warded = await hit();
+  console.warn(`[KAW] Heer: Pfeil ${bare.toFixed(1)}, in Eisen ${clad.toFixed(1)}, mit Widerstand ${warded.toFixed(1)}`);
+  ok(bare > 6 && bare < 13 && clad < bare * 0.7 && clad > 1 && warded < clad * 0.75, `Pfeile: ${bare} ${clad} ${warded}`);
+  for (const one of menOf(rival.id)) dismiss(one);
+}, { seconds: 40 });
 
 probe("Heer: Zwölf gegen zwölf", async ({ ok, player, dimension, at, wait }) => {
   const { me } = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 6, z: at.z - 13.5 } });
