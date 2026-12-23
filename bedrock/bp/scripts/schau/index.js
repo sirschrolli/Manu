@@ -1,5 +1,6 @@
-// Der Schaukasten: nur in Probefassungen (build.py --schau). Er stellt Wesen, Blöcke und Ausrüstung auf, damit man das Aussehen auf dem eigenen
-// Gerät prüfen kann. Alles über die Chronik; die Texte stehen hier nur auf Deutsch, weil es das fertige Addon nicht enthält.
+// Der Schaukasten: nur in Probefassungen (build.py --schau). Wer die Welt betritt, wird zu einem Rundgang eingeladen (tour.js); danach stellt der
+// Schaukasten in der Chronik auf Wunsch jedes Wesen, jeden Block und jede Rüstung einzeln auf, damit man das Aussehen auf dem eigenen Gerät prüfen kann.
+// Die Texte stehen hier nur auf Deutsch, weil es das fertige Addon nicht enthält.
 import { BlockPermutation, BlockTypes, EntityTypes, ItemStack, ItemTypes, world } from "@minecraft/server";
 import { clipTicks, look, play, pose, short } from "../core/body.js";
 import { menuEntry } from "../core/hub.js";
@@ -7,14 +8,15 @@ import { list } from "../core/menu.js";
 import { entityName, itemName, tell } from "../core/text.js";
 import { CLIPS, LOOKS, POSES } from "../data/looks.js";
 import { KINDS } from "../data/kinds.js";
-import { job } from "../core/time.js";
+import { guard, job, later, report } from "../core/time.js";
 import { emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
-import { block, item } from "../core/components.js";
+import { block, item, known } from "../core/components.js";
 import { STUBS } from "../data/stubs.js";
+import { start, welcome } from "./tour.js";
 
-for (const id of STUBS.item) item(id, {});
-for (const id of STUBS.block) block(id, {});
+for (const id of STUBS.item) if (!known("item", id)) item(id, {});
+for (const id of STUBS.block) if (!known("block", id)) block(id, {});
 
 const TAG = "kaw_schau";
 const VANILLA = ["zombie", "zombie_villager_v2", "husk", "drowned", "skeleton", "stray", "bogged", "wither_skeleton", "creeper", "spider", "cave_spider", "witch", "enderman", "slime", "magma_cube", "blaze", "ghast",
@@ -195,18 +197,28 @@ function open(player) {
   });
 }
 
-menuEntry({ order: 0, text: "Schaukasten", run: open });
+menuEntry({ order: -1, text: "Rundgang (etwa zehn Minuten)", icon: "textures/kaw/item/schau_next", run: player => start(player) });
+menuEntry({ order: 0, text: "Schaukasten: alles einzeln", icon: "textures/kaw/item/schau_parts", run: open });
+
+/** Eine ruhige Welt: immer Mittag, kein Regen, keine Monster, und niemand fragt nach der Art der Welt. */
+world.afterEvents.worldLoad.subscribe(guard("Schauwelt", () => {
+  Object.assign(world.gameRules, { doDayLightCycle: false, doMobSpawning: false, doWeatherCycle: false, doFireTick: false, doInsomnia: false, mobGriefing: false, keepInventory: true, showCoordinates: false });
+  world.setTimeOfDay(6000);
+  emit("world_mode", { mode: "standard" });
+}));
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
   const bag = player.getComponent("minecraft:inventory").container;
-  for (let i = 0; i < bag.size; i++) if (bag.getItem(i)?.typeId === "kingdomsatwar:chronicle") return;
-  try {
-    bag.addItem(new ItemStack("kingdomsatwar:chronicle"));
-    tell(player, "§6Probefassung zum Anschauen.§r Halte das Buch „Chronik“ und tippe: Dort ist der Schaukasten.");
-  } catch (error) {
-    tell(player, `§c${error}`);
-  }
+  let has = false;
+  for (let i = 0; i < bag.size; i++) has ||= bag.getItem(i)?.typeId === "kingdomsatwar:chronicle";
+  if (!has) bag.addItem(new ItemStack("kingdomsatwar:chronicle"));
+  tell(player, "§6Probefassung zum Anschauen.§r Im Buch „Chronik“ findest du den Rundgang und den Schaukasten.");
+  if (!automatic) return;
+  later(50, () => player.isValid && welcome(player).catch(error => report("Rundgang", error)), "Rundgang");
 });
+/** Die Proben laden sich selbst durch den Rundgang. */
+let automatic = true;
+export const byHand = () => void (automatic = false);
 
 export { armor, blocks, groups, itemName, entityName, show };

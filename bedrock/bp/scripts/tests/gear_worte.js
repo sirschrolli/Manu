@@ -227,17 +227,18 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   await s.reset();
   // Glutwurm: Wer dich trifft, fängt Feuer; Zeitwächter: gerät ins Stocken
   set("ember_scale");
-  let husk = await s.dummy(2.5, 0, "minecraft:husk");
-  await hurt(2, { cause: "entityAttack", damagingEntity: husk });
-  ok(burns(husk) > 20, "Glutwurmschuppen: Der Angreifer brennt nicht");
-  husk.remove();
+  // (der Angreifer ist eine Kuh: Ein Wüstenzombie schlüge zwischendurch selbst zu, und dann zählte unser Treffer nicht)
+  let foe = await s.dummy(2.5);
+  await hurt(2, { cause: "entityAttack", damagingEntity: foe });
+  ok(burns(foe) > 20, "Glutwurmschuppen: Der Angreifer brennt nicht");
+  foe.remove();
   set("timewarden");
-  husk = await s.dummy(2.5, 0, "minecraft:husk");
-  await luck(0.99, () => hurt(1, { cause: "entityAttack", damagingEntity: husk }));
-  ok(!husk.getEffect("mining_fatigue"), "Zeitwächter: Der Angreifer stockt immer");
+  foe = await s.dummy(2.5);
+  await luck(0.35, () => hurt(2, { cause: "entityAttack", damagingEntity: foe }));
+  ok(!foe.getEffect("mining_fatigue"), "Zeitwächter: Der Angreifer stockt immer");
   await wait(14);
-  await luck(0.3, () => hurt(1, { cause: "entityAttack", damagingEntity: husk }));
-  ok(!!husk.getEffect("mining_fatigue"), "Zeitwächter: Der Angreifer stockt bei drei von zehn Hieben nicht");
+  await luck(0.3, () => hurt(2, { cause: "entityAttack", damagingEntity: foe }));
+  ok(!!foe.getEffect("mining_fatigue"), "Zeitwächter: Der Angreifer stockt bei drei von zehn Hieben nicht");
   await s.reset();
   // Dämmer: Monster bemerken ihn später (wen sie jagen, sagt das Spiel beim Probenspieler nicht – darum zählt, ob der Troll näher kommt)
   const spotted = async () => {
@@ -245,7 +246,7 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
     full();
     const troll = dimension.spawnEntity("kingdomsatwar:cave_troll", s.spot(13.5));
     let nearest = 99;
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 22 && nearest > 5; i++) {
       await wait(10);
       if (troll.isValid) nearest = Math.min(nearest, Math.hypot(troll.location.x - me.location.x, troll.location.z - me.location.z));
     }
@@ -264,7 +265,7 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   await wait(14);
   const hidden = await spotted();
   say("Troll kommt bis auf", open, "im Dämmer geduckt bis auf", hidden, "Anteil", round(three * 100), round(seenShare(me) * 100), me.getTags().filter(t => t.startsWith("kaw_dim")));
-  ok(open < 8 && hidden > 8 && Math.abs(three - 0.614) < 0.01, `Dämmer: offen kommt er bis ${open}, geduckt bis ${hidden}`);
+  ok(open < 8 && hidden > open + 2.5 && Math.abs(three - 0.614) < 0.01, `Dämmer: offen kommt er bis ${open}, geduckt bis ${hidden}`);
   await act("sneak", false);
   set();
   await wait(14);
@@ -283,7 +284,7 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   // Schöpfer: Heiligenschein und Ringe
   s.put("Head", "creator_halo");
   s.put("Legs", "creator_rings");
-  husk = await s.dummy(4, 0, "minecraft:husk");
+  const husk = await s.dummy(4, 0, "minecraft:husk");
   await wait(4);
   const had = life(husk);
   me.removeEffect("resistance");

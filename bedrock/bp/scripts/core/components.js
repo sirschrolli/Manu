@@ -30,6 +30,9 @@ export function item(id, handler) {
   items.set(id, wrap(id, handler));
 }
 
+/** Hat schon jemand diesen Baustein angemeldet? `kind`: "item" oder "block". */
+export const known = (kind, id) => (kind === "item" ? items : blocks).has(id);
+
 export function block(id, handler) {
   if (done) throw new Error(`${id} kommt zu spät`);
   blocks.set(id, wrap(id, handler, calm));

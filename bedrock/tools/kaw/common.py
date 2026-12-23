@@ -82,6 +82,10 @@ def merge_screen(into: dict, part: dict) -> None:
             into[key] = value
 
 
+#: Themen, die in der Probefassung zum Anschauen mitlaufen (build.py --schau): was man in der Hand hält, trägt, reitet und auf dem Bildschirm sieht
+SHOWN = ("blocks", "companions", "gear", "hero", "items", "magic")
+
+
 class Context:
     def __init__(self, out: Path, sound=True, tests=False, show=False):
         self.out, self.bp, self.rp = out, out / "bp", out / "rp"
@@ -337,8 +341,8 @@ class Context:
         themes = sorted(f.parent.name for f in (self.bp / "scripts").glob("*/index.js") if f.parent.name not in ("schau", "tests", "core", "data"))
         (self.bp / "scripts/themes.js").unlink(missing_ok=True)       # (im Repository liegt nur ein Hinweis)
         self.from_base.discard(self.bp / "scripts/themes.js")
-        if self.show:                                  # die Probefassung zeigt nur das Aussehen: keine halbfertigen Themen
-            themes = [name for name in themes if name in ("hero",)]
+        if self.show:                                  # die Probefassung zeigt nur, wie alles aussieht: keine Geschichte, kein Krieg, keine Gegner
+            themes = [name for name in themes if name in SHOWN]
             self.stubs(themes)
         self.write("bp", "scripts/themes.js", "// Erzeugt: alle Themen (Ordner mit index.js).\n" + "".join(f'import "./{name}/index.js";\n' for name in themes))
         for path, parts in screens.items():
