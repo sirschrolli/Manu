@@ -60,6 +60,8 @@ export function begin(player, dungeon) {
   const [first] = dungeon.collapsed || watching(player) ? [] : targets(dungeon, player);
   if (!first) return false;
   player.setDynamicProperty(NOTE, JSON.stringify({ n: dungeon.index, mode: player.getGameMode() }));
+  // (er steht vor dem Schlund: Dorthin kehrt er zurück, ob er nun aufhört zuzusehen oder am Schrein wieder mitspielt)
+  if (!dungeon.returnOf(player)) dungeon.remember(player, { d: player.dimension.id, ...player.location, yaw: player.getRotation().y });
   player.setGameMode("Spectator");
   player.teleport(first.getHeadLocation(), { dimension: dungeon.dimension });
   watchers.set(player.id, { player, dungeon, target: first, mode: "Survival", sneaks: true, jumps: true, turn: 0 });

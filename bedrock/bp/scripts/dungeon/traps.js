@@ -1,11 +1,11 @@
 // Der Takt der Fallen: Stachelfelder in Wellen, Pfeilschlitze in den Mauern, Düsen in zwei Gruppen, Platten, die über einer Grube wegbrechen. Wo sie
 // liegen, folgt aus dem Grundriss (DungeonTraps.layout); sie arbeiten nur, solange jemand in der Nähe ist.
-import { system, world } from "@minecraft/server";
-import { ask, on } from "../core/bus.js";
+import { ask } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { alive, effect, hurt } from "../core/combat.js";
 import { particle, sound } from "../core/fx.js";
 import { every } from "../core/time.js";
+import { dart } from "./darts.js";
 import { floorMod } from "./java.js";
 import { DungeonBane } from "./generated/bane.js";
 import { DungeonRealm } from "./generated/plan.js";
@@ -91,12 +91,7 @@ export function mendHoles(dungeon) {
 const volleys = new Map();
 export function shoot(dungeon, at, facing, silent) {
   const { dimension } = dungeon, from = { x: at.x + 0.5 + facing.x * 0.7, y: at.y + 0.45, z: at.z + 0.5 + facing.z * 0.7 };
-  if (!dimension.isChunkLoaded(from)) return;
-  const arrow = dimension.spawnEntity("minecraft:arrow", from);
-  arrow.addTag("kaw_trap_arrow");
-  arrow.getComponent("minecraft:projectile")?.shoot({ x: facing.x * 1.8, y: 0.03, z: facing.z * 1.8 }, { uncertainty: 1.5 });
-  system.runTimeout(() => arrow.isValid && arrow.remove(), 60);
-  if (!silent) sound(dimension, "DISPENSER_LAUNCH", from, { volume: 0.5, pitch: 1.4 });
+  if (dart(dimension, from, facing) && !silent) sound(dimension, "DISPENSER_LAUNCH", from, { volume: 0.5, pitch: 1.4 });
 }
 /** Was aus den Düsen kommt, je Art: wie es aussieht (Teilchen, Angaben dazu), klingt und wirkt. */
 const lift = (e, up) => (e.typeId === "minecraft:player" ? e.applyKnockback({ x: 0, z: 0 }, up) : e.applyImpulse({ x: 0, y: up, z: 0 }));
@@ -200,12 +195,10 @@ every(2, () => {
     }
   }
 }, "Fallen");
-/** Pfeile aus der Wand treffen wie eine Falle, nicht wie ein Schütze. */
-world.afterEvents.projectileHitEntity.subscribe(({ projectile }) => projectile?.isValid && projectile.hasTag("kaw_trap_arrow") && projectile.remove());
 
 // ------------------------------------------------------------------------------------------------ Fallen sehen
 const COLOR = { spikes: 0xff3b30, darts: 0xff9f0a, vents: 0xbf5af2, crumble: 0xffd60a };
-/** Alle Fallen um jemanden: [{ at, color }] */
+/** Alle Fallen um jemanden: [{ at, color }] (gezeigt werden sie in signs.js) */
 export function trapsNear(dungeon, player, radius) {
   const out = [], { corner, plan } = dungeon, { x, y, z } = player.location, floor = dungeon.floorOf(player.location), cell = DungeonRealm.cell(dungeon.index, x, z);
   if (floor < 0 || !cell) return out;
@@ -228,11 +221,3 @@ export function trapsNear(dungeon, player, radius) {
   }
   return out;
 }
-/** Seelenglocke und Fallenfinder-Amulett: Die Fallen ringsum leuchten auf. */
-on("reveal_traps", ({ player, ticks = 200, radius = 24 }) => {
-  const dungeon = dungeonOf(player);
-  if (!dungeon) return;
-  for (let k = 0; k < ticks; k += 20) system.runTimeout(() => {
-    if (player.isValid) for (const { at, color } of trapsNear(dungeon, player, radius).slice(0, 60)) particle(player, "dust", at, { color, size: 1.1 });
-  }, k);
-});

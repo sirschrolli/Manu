@@ -35,9 +35,20 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
     await until(() => visitOf(me)?.banes === dungeon.own, 60);
     return visitOf(me);
   };
+  // Wer ihn sonst noch trifft (es sollte niemand sein: Die Gegner des Dungeons bleiben draußen, bis auf den eigenen Zombie der Probe)
+  const wounds = [], watcher = world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
+    if (hurtEntity.isValid && hurtEntity.id === me.id) wounds.push(`${system.currentTick}: ${damage.toFixed(1)} ${damageSource.cause} ${damageSource.damagingEntity?.typeId ?? ""}`);
+  });
+  const mine = new Set(), sweeper = system.runInterval(() => {
+    for (const mob of dimension.getEntities({ tags: ["kaw_dungeon_mob"] })) if (!mine.has(mob.id) && !mob.hasTag("kaw_risen")) mob.remove();
+  }, 5);
   const calm = async () => {
     for (const { typeId } of me.getEffects()) me.removeEffect(typeId);
-    life.resetToMaxValue();
+    try {
+      life.resetToMaxValue();
+    } catch (error) {
+      ok(false, `Leben lässt sich nicht füllen: ${error}, ${life.currentValue} von ${life.effectiveMax}, gültig ${me.isValid}, ${me.dimension.id}, ${wounds.slice(-4)}`);
+    }
     me.teleport(here);
     await wait(2);
   };
@@ -49,13 +60,6 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
     me.applyDamage(amount, from ? { cause, damagingEntity: from } : { cause });
     return before - life.currentValue;
   };
-  // Wer ihn sonst noch trifft (es sollte niemand sein: Die Gegner des Dungeons bleiben draußen, bis auf den eigenen Zombie der Probe)
-  const wounds = [], watcher = world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
-    if (hurtEntity.isValid && hurtEntity.id === me.id) wounds.push(`${system.currentTick}: ${damage.toFixed(1)} ${damageSource.cause} ${damageSource.damagingEntity?.typeId ?? ""}`);
-  });
-  const mine = new Set(), sweeper = system.runInterval(() => {
-    for (const mob of dimension.getEntities({ tags: ["kaw_dungeon_mob"] })) if (!mine.has(mob.id) && !mob.hasTag("kaw_risen")) mob.remove();
-  }, 5);
   const near = (value, wanted, slack = 0.15) => Math.abs(value - wanted) <= slack * Math.max(1, Math.abs(wanted));
   const tick = async (visit, key, times = 1) => wait(times * 10 + 1);
 
@@ -105,8 +109,10 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   const usual = await strike();
   ok(usual > 0, `Hieb ohne Fluch: ${usual}`);
   await curse("BLOOD_THIRST");
+  await wait(12);
   life.setCurrentValue(10);
   await strike(8);
+  await wait(2);
   ok(life.currentValue > 10, `Blutdurst: ${life.currentValue}, ${me.hasTag("kaw:am_boden")}, ${wounds.slice(-5)}, ${me.getTags()}`);
   await curse("RECOIL");
   await wait(12);
@@ -231,6 +237,8 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   await wait(12), life.resetToMaxValue();
   equal(burn(me, false), true, "Verfluchtes Gold");
   await curse("BRITTLE_TREASURES");
+  bag.clearAll();
+  bag.setItem(20, mark(new ItemStack("minecraft:gold_ingot", 8)));
   crumble(me);
   equal(bag.getItem(20)?.amount, 7, "Brüchige Schätze");
   halve(bag, true);

@@ -18,8 +18,9 @@ const AWAKE = 1, DONE = 2, MARK = "kaw_dungeon_mirror_";
 const shoots = stack => weaponOf(stack) !== WEAPON.MELEE;
 /** Wie gefährlich ein Gegenstand in der Hand eines Spiegelbilds ist. */
 function threat(stack) {
-  const damage = Math.max(weaponDamage(stack), shoots(stack) ? 6.5 : 0);
-  return damage > 1 ? 10 + damage : stack.getComponent("minecraft:durability") ? 2 : 1;
+  // (ohne die Faust, die in jedem Hieb steckt)
+  const damage = Math.max(weaponDamage(stack) - 1, shoots(stack) ? 6.5 : 0);
+  return damage > 0 ? 10 + damage : stack.getComponent("minecraft:durability") ? 2 : 1;
 }
 /** Womit seine Spiegelbilder kämpfen: das Gefährlichste, was er trägt, jedes etwas anderes; `ranged`: zuerst etwas, das schießt. Fehlt etwas, sind die Hände leer. */
 export function arms(player, count, used, ranged) {

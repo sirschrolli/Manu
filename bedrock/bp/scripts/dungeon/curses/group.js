@@ -9,6 +9,7 @@ import { t, title } from "../../core/text.js";
 import { guard, later } from "../../core/time.js";
 import { bane, together, under, visitOf } from "../banes.js";
 import { DungeonBane } from "../generated/bane.js";
+import { onFallen } from "../lairs.js";
 import { DungeonPlan_Kind as Kind } from "../generated/plan.js";
 import { marked } from "../loot.js";
 import { shade } from "../mirror/fight.js";
@@ -187,6 +188,12 @@ together("TRAITOR", (dungeon, party) => {
   title(one, { rawtext: [{ text: "§4" }, t("title.kingdomsatwar.dungeon.traitor")] }, { rawtext: [{ text: "§7" }, t("title.kingdomsatwar.dungeon.traitor.sub")] }, { fadeIn: 10, stay: 70, fadeOut: 20 });
   for (const player of party) if (player !== one) say(player, "§4", "traitor_among");
 });
+// Wer es war, erfährt man erst, wenn der Endgegner fällt
+onFallen((dungeon, floor, last) => {
+  if (!last || !dungeon.has(DungeonBane.TRAITOR) || !dungeon.data.traitor) return;
+  const name = world.getAllPlayers().find(player => player.id === dungeon.data.traitor)?.name ?? "?";
+  for (const player of dungeon.people) say(player, "§4", "traitor_was", name);
+});
 const PETER = 1200;
 function handOver(dungeon, party, to, from) {
   Object.assign(memoOf(dungeon), { peter: to.id, since: now(), from: from?.id });
@@ -319,6 +326,8 @@ onDying((player, dungeon) => {
     shared(() => mates.forEach(mate => hurt(mate, mate.getComponent("minecraft:health").currentValue / 2, undefined, "magic", { quiet: true })));
     all(mates, "§4", "shared_fate", player.name);
   }
+  // Gefallene Schatten: Aus dem Gefallenen erhebt sich sein Schatten, mit allem, was er trug
+  if (has("FALLEN_SHADOWS")) shade(dungeon, player, player.location);
   if (has("TRAITOR") && dungeon.data.traitor) {
     const traitor = findMate(mates, dungeon.data.traitor);
     // (der Verräter erbt, was der Gefallene aus den Truhen holte)

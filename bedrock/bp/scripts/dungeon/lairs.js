@@ -27,8 +27,8 @@ const parse = lair => {
 /** Die lebenden Wächter einer Ebene. */
 export const guardians = (dungeon, floor) => dungeon.dimension.getEntities({ tags: [TAG.boss, `${TAG.floor}${floor}`] }).filter(e => dungeon.contains(e) && alive(e));
 
-/** Das Innere der Halle. */
-function inside(dungeon, room) {
+/** Das Innere einer Halle. */
+export function inside(dungeon, room) {
   const { x0, x1, z0, z1, y0, y1 } = boxOf(dungeon.index, room);
   return { min: { x: x0 + 1, y: y0, z: z0 + 1 }, max: { x: x1, y: y1, z: z1 } };
 }

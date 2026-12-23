@@ -129,5 +129,68 @@
         }
       }
     }
+  },
+  "goblin_trader": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                "event": "kaw:talk",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.kaw.talk"
+            }
+          ]
+        }
+      },
+      "events": {
+        "kaw:talk": {}
+      }
+    }
+  },
+  "rolling_boulder": {
+    "minecraft:entity": {
+      "description": {
+        "properties": {
+          "kingdomsatwar:pace": {
+            "type": "int",
+            "range": [
+              0,
+              12
+            ],
+            "default": 0,
+            "client_sync": true
+          }
+        }
+      },
+      "components": {
+        "minecraft:physics": {
+          "has_gravity": false,
+          "has_collision": false
+        },
+        "minecraft:pushable_by_block": null,
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": false
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "all",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:fire_immune": {}
+      }
+    }
   }
 }

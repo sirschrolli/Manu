@@ -208,6 +208,12 @@ for (const dir of Direction.ALL) {
 /** In dieser Reihenfolge geht Java die vier Himmelsrichtungen durch. */
 export const HORIZONTAL = [Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST];
 
+/** Ein Ort mit Bruchteilen. */
+export class Vec3 {
+  constructor(x, y, z) {
+    Object.assign(this, { x, y, z });
+  }
+}
 export class BlockPos {
   constructor(x, y, z) {
     this.x = Math.floor(x);

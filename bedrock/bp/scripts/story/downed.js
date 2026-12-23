@@ -59,7 +59,7 @@ export const helpers = player => everyone().filter(other => other.isValid && oth
 const holdsTotem = player => ["Mainhand", "Offhand"].some(slot => player.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId === "minecraft:totem_of_undying");
 /** Käme dieser Tod für das Aufhelfen in Frage? */
 export function catchable(player, hit) {
-  if (FATAL.has(hit.cause) || !mortal(player) || finishing.has(player.id) || isDown(player) || holdsTotem(player)) return false;
+  if (FATAL.has(hit.cause) || !mortal(player) || finishing.has(player.id) || isDown(player) || holdsTotem(player) || ask("dies_soon", { player }, false)) return false;
   return !isPlayer(hit.attacker) || hit.attacker.id === player.id || friends(player, hit.attacker);
 }
 
@@ -156,8 +156,9 @@ export function finish(player, blow) {
   try {
     const hit = killer?.isValid ? player.applyDamage(1e5, { cause: found.cause, damagingEntity: killer })
       : player.applyDamage(1e5, { cause: ["entityAttack", "projectile", "sonicBoom", "ramAttack", "maceSmash", "thorns"].includes(found.cause) ? "override" : found.cause });
-    // Wich er dem Hieb aus oder fing etwas anderes ihn ab, ist es trotzdem vorbei
-    if (!hit || alive(player)) player.kill();
+    // Wich er dem Hieb aus oder fing etwas anderes ihn ab, ist es trotzdem vorbei (in den Dungeons wird erst abgerechnet, dann stirbt er – einen
+    // Augenblick später: dungeon/passage.js)
+    if ((!hit || alive(player)) && !ask("dies_soon", { player }, false)) player.kill();
   } catch {
     player.kill();
   } finally {

@@ -295,8 +295,56 @@ def neighbours(ctx) -> None:
 MORE_BLOCKS = ("minecraft:tinted_glass", "minecraft:gravel", "minecraft:cobbled_deepslate")
 
 
+def wares(ctx) -> None:
+    """Der Goblin-Händler führt auch Wurftränke der Heilung (die anderen Tränke schreibt town.py)."""
+    ctx.write("bp", f"loot_tables/{MOD}/trade/splash_potion_healing.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "weight": 1, "name": "minecraft:splash_potion", "functions": [
+        {"function": "set_data", "data": 21}]}]}]})
+
+
+#: Wohin ein Stand blickt -> (dorthin, rechts davon)
+FACINGS = {"north": ((0, -1), (1, 0)), "east": ((1, 0), (0, 1)), "south": ((0, 1), (-1, 0)), "west": ((-1, 0), (0, -1))}
+
+
+def stalls(ctx) -> None:
+    """Der dunkle Stand des Dungeonhändlers (DungeonTraders.build), je Blickrichtung einer: 3 × 4 × 3 Blöcke. Hinten steht der Händler zwischen zwei Pfosten,
+    davor die Theke mit Schädel, Kerzen und Seelenlaterne, darüber ein Sonnensegel, vorn ein Vordach."""
+    import numpy as np
+    for number, (facing, ((fx, fz), (sx, sz))) in enumerate(FACINGS.items()):
+        blocks, palette, entities = np.zeros((3, 4, 3), dtype=np.int32), [("minecraft:air", ())], {}
+        corner = min(0, 2 * fx) - abs(sx), min(0, 2 * fz) - abs(sz)
+
+        def put(d, w, y, state):
+            block = vanillastates.translate(ctx, state)
+            at = d * fx + w * sx - corner[0], y, d * fz + w * sz - corner[1]
+            if block.key not in palette:
+                palette.append(block.key)
+            blocks[at] = palette.index(block.key)
+            data = block_entity(state, block, None, number)
+            if data:
+                entities[at] = data
+
+        fence = "minecraft:dark_oak_fence[east=false,north=false,south=false,west=false,waterlogged=false]"
+        lantern = "minecraft:soul_lantern[hanging=false,waterlogged=false]"
+        for w in (-1, 1):
+            put(0, w, 0, fence), put(0, w, 1, fence), put(0, w, 2, lantern)
+            put(1, w, 0, f"minecraft:barrel[facing={facing},open=false]")
+        put(1, 0, 0, "minecraft:dark_oak_slab[type=top,waterlogged=false]")
+        # (der Schädel blickt die Kunden an: gemessen wird, wohin sein Hinterkopf zeigt)
+        put(1, -1, 1, f"minecraft:skeleton_skull[powered=false,rotation={dict(south=8, west=12, north=0, east=4)[facing]}]")
+        put(1, 0, 1, "minecraft:purple_candle[candles=3,lit=true,waterlogged=false]")
+        put(1, 1, 1, lantern)
+        for d in (0, 1):
+            for w in (-1, 0, 1):
+                put(d, w, 3, "minecraft:black_wool" if (w + d) % 2 == 0 else "minecraft:purple_wool")
+        for w in (-1, 0, 1):
+            put(2, w, 3, "minecraft:dark_oak_slab[type=bottom,waterlogged=false]")
+        Structure(blocks, palette, block_entities=entities).write(ctx.bp / f"structures/kaw/dungeon/stand/{facing}.mcstructure")
+
+
 def run(ctx) -> None:
     neighbours(ctx)
+    wares(ctx)
+    stalls(ctx)
     tr = scripts(ctx)
     table = Table(ctx)
     for name in sorted({*tr.blocks, *MORE_BLOCKS}):

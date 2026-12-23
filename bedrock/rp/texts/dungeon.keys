@@ -20,3 +20,8 @@ tooltip.kingdomsatwar.dungeon_loot
 dungeon_rank.kingdomsatwar.*
 message.kingdomsatwar.desert_ward.*
 container.kingdomsatwar.dungeon_chest
+entity.kingdomsatwar.goblin_trader.profession
+item.kingdomsatwar.dungeon_map
+message.kingdomsatwar.return_scroll.*
+temple.kingdomsatwar.*
+message.kingdomsatwar.truth_talisman.*

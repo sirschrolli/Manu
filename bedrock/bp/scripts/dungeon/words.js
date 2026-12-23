@@ -1,8 +1,8 @@
 // Wörter, die das Spiel nicht selbst übersetzt (Namen über Köpfen), und kurze Wege für die Texte der Dungeons.
 import { everyone } from "../core/everyone.js";
-import { actionbar, t, tell } from "../core/text.js";
+import { actionbar, german, t, tell } from "../core/text.js";
 
-export const inGerman = () => (everyone()[0]?.clientSystemInfo?.locale ?? "de_DE").startsWith("de");
+export const inGerman = () => german(everyone()[0]);
 /** Ein Text der Dungeons: „boss_slain“ -> message.kingdomsatwar.dungeon.boss_slain. */
 export const word = (key, ...args) => t(`message.kingdomsatwar.dungeon.${key}`, ...args);
 /** Eine kurze Zeile über der Schnellleiste, in einer Farbe („§c“). */

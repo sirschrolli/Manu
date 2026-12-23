@@ -130,6 +130,7 @@
 //   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe
 //   downed             player, seconds              liegt er am Boden? (`seconds: true`: wie lange noch) – dann ist er kein Ziel mehr   Gruppe
 //   helping_hand       player                       ja, wenn ihm im Dungeon der Segen der Kameradenhilfe gilt   Dungeons
+//   dies_soon          player                       ja, wenn er im nächsten Augenblick ohnehin stirbt (im Dungeon wird erst abgerechnet) – dann hilft ihm niemand mehr auf   Dungeons
 //   feud               player, other                liegen die beiden in Fehde? (dann hilft keiner dem anderen auf)   Reiche
 //   festival                                        { id, day, treat: { item, amount, price } } des Fests von heute     Ereignisse
 //   festival_places    dimension, at, radius        [{ x, y, z, name }], wo außer den Dörfern noch gefeiert wird (Masten, Wimpel, Feuerwerk)     Siedlung

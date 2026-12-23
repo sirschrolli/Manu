@@ -6,6 +6,7 @@ import { soundTo } from "../core/fx.js";
 import { inGerman } from "./words.js";
 import { join, t, tell, title } from "../core/text.js";
 import { every, guard } from "../core/time.js";
+import { DungeonBane } from "./generated/bane.js";
 import { onFallen } from "./lairs.js";
 import { onArrive, onGone } from "./passage.js";
 import { dungeonOf, plays } from "./record.js";
@@ -37,8 +38,9 @@ onFallen((dungeon, floor, last) => {
 
 /** Im Dungeon steht der Titel unter dem Namen über dem Kopf. */
 function tag(player) {
-  const rank = rankOf(points(player));
-  if (!dungeonOf(player) || rank[0] === 0) return;
+  const rank = rankOf(points(player)), dungeon = dungeonOf(player);
+  // („Fremde Gesichter“: Dann steht über niemandem etwas)
+  if (!dungeon || rank[0] === 0 || dungeon.has(DungeonBane.STRANGE_FACES)) return;
   player.nameTag = `${player.name}\n${rank[2]}${inGerman() ? rank[3] : rank[4]}`;
 }
 const untag = player => player.isValid && player.nameTag !== player.name && (player.nameTag = player.name);

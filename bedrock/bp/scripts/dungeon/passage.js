@@ -1,7 +1,7 @@
 // Durch den Schlund und wieder heim. Hinein: Der Dungeon entsteht beim ersten Mal, und wer ankommt, steht in fertigen Räumen. Hinaus: vor den Schlund,
 // durch den man kam – mit der Beute, die einem dann gehört. Wer im Dungeon stirbt, verliert sie ganz und vom Mitgebrachten die Hälfte.
 import { EntityDamageCause, EquipmentSlot, system, world } from "@minecraft/server";
-import { emit } from "../core/bus.js";
+import { answer, emit } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
@@ -247,6 +247,8 @@ export const onDying = fn => before.push(fn);
 /** Wer im Dungeon starb, ist wieder erwacht und steht vor dem Schlund: fn(player, dungeon) */
 export const onReturn = fn => returning.push(fn);
 
+// (story/downed.js: Dem hilft jetzt niemand mehr auf)
+answer("dies_soon", ({ player }) => dying.has(player?.id) || undefined);
 // (nach allem, was ihn noch retten kann: Totems, das Licht der Unsterblichkeit, ein Gefährte, der ihm aufhilft)
 onDamage("Tod im Dungeon", 298.5, hit => {
   const player = hit.target;
@@ -270,8 +272,17 @@ onDamage("Tod im Dungeon", 298.5, hit => {
     dying.delete(player.id);
   }, "Tod im Dungeon");
 });
+// Ein Befehl („/kill“) fragt niemanden: Dann liegt sein Gepäck, wo er starb – aber er erwacht vor dem Schlund wie jeder andere
+world.afterEvents.entityDie.subscribe(guard("Tod im Dungeon", ({ deadEntity: player }) => {
+  if (player.typeId !== "minecraft:player" || !player.isValid || homeward.has(player.id)) return;
+  const dungeon = dungeonOf(player);
+  if (!dungeon || !plays(player)) return;
+  depart(player, dungeon);
+  homeward.set(player.id, { dungeon, back: dungeon.returnOf(player) });
+}));
 world.afterEvents.playerSpawn.subscribe(guard("Erwachen", ({ player, initialSpawn }) => {
-  for (const slot of slotsOf(player)) if (slot.hasItem() && slot.keepOnDeath) slot.keepOnDeath = false;
+  // (was von sich aus bleibt – Grabesruhe –, behält sein Zeichen)
+  for (const slot of slotsOf(player)) if (slot.hasItem() && slot.keepOnDeath && !rests(slot)) slot.keepOnDeath = false;
   const home = homeward.get(player.id);
   if (!home || initialSpawn) return;
   homeward.delete(player.id);
