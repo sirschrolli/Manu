@@ -1,5 +1,7 @@
 {
   "remove": ["minecraft:behavior.hurt_by_target"],
+  "properties": {"kingdomsatwar:cargo": {"type": "int", "range": [0, 2], "default": 0, "client_sync": true}},
+  "components": {"minecraft:inventory": {"inventory_size": 1, "private": true}},
   "component_groups": {
     "kaw:wild": {
       "minecraft:interact": {
@@ -47,8 +49,8 @@
     },
     "kaw:follow": {"minecraft:behavior.follow_owner": {"priority": 6, "speed_multiplier": 1.0, "start_distance": 4, "stop_distance": 2, "can_teleport": false, "max_distance": 48}},
     "kaw:air": {"minecraft:can_fly": {}, "minecraft:flying_speed": {"value": 0.1}},
-    "kaw:heavy": {"minecraft:physics": {"has_gravity": true}},
-    "kaw:light": {"minecraft:physics": {"has_gravity": false}},
+    "kaw:heavy": {"minecraft:physics": {"has_gravity": true}, "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]}},
+    "kaw:light": {"minecraft:physics": {"has_gravity": false}, "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]}},
     "kaw:adult": {"minecraft:breedable": null},
     "kaw:baby": {
       "minecraft:ageable": {
@@ -56,6 +58,11 @@
         "feed_items": ["minecraft:wheat_seeds", "minecraft:melon_seeds", "minecraft:pumpkin_seeds", "minecraft:beetroot_seeds", "minecraft:torchflower_seeds", "minecraft:pitcher_pod"],
         "grow_up": {"event": "minecraft:ageable_grow_up", "target": "self"}
       }
+    },
+    "kaw:courier": {
+      "minecraft:movement": {"value": 0},
+      "minecraft:physics": {"has_gravity": false, "has_collision": false},
+      "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}
     }
   },
   "events": {
@@ -79,24 +86,29 @@
       ]
     },
     "kaw:be_wild": {
-      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow", "kaw:still"]},
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow", "kaw:still", "kaw:courier"]},
       "add": {"component_groups": ["kaw:ground", "kaw:heavy"]},
       "set_property": {"kingdomsatwar:mode": 2}
     },
-    "kaw:be_flying": {"remove": {"component_groups": ["kaw:ground", "kaw:heavy", "kaw:follow", "kaw:still"]}, "add": {"component_groups": ["kaw:air", "kaw:light"]}},
+    "kaw:be_flying": {"remove": {"component_groups": ["kaw:ground", "kaw:heavy", "kaw:follow", "kaw:still", "kaw:courier"]}, "add": {"component_groups": ["kaw:air", "kaw:light"]}},
     "kaw:be_follow": {
-      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:still"]},
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:still", "kaw:courier"]},
       "add": {"component_groups": ["kaw:ground", "kaw:heavy", "kaw:follow"]},
       "set_property": {"kingdomsatwar:mode": 0}
     },
     "kaw:be_sit": {
-      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow", "kaw:ground"]},
+      "remove": {"component_groups": ["kaw:air", "kaw:light", "kaw:follow", "kaw:ground", "kaw:courier"]},
       "add": {"component_groups": ["kaw:heavy", "kaw:still"]},
       "set_property": {"kingdomsatwar:mode": 1}
     },
     "kaw:halt": null,
     "kaw:go": null,
     "kaw:be_busy": null,
-    "kaw:touch_mail": {}
+    "kaw:touch_mail": {},
+    "kaw:be_courier": {
+      "remove": {"component_groups": ["kaw:ground", "kaw:heavy", "kaw:light", "kaw:follow", "kaw:still"]},
+      "add": {"component_groups": ["kaw:air", "kaw:courier"]},
+      "set_property": {"kingdomsatwar:mode": 0}
+    }
   }
 }

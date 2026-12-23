@@ -90,14 +90,16 @@ TABLE = {
         [0, 20, -4.5, -4.5, 3.5, 9, 9, 1, 0.45], [44, 0, 4.4, -3.5, 5, 2, 3, 3], [44, 0, -6.4, -3.5, 5, 2, 3, 3]]}}}},
     "truffle_pig": {"parts": {"harness": TAMED}},
     "bloodhound": {"parts": {"collar": TAMED}},
-    "carrier_pigeon": {"parts": {"ring": TAMED}},
+    # blaugrau, weiß, braun; am Bein die Post: Briefröhrchen oder Beutel
+    "carrier_pigeon": {"keep": (0, 3, 4), "parts": {"ring": TAMED, "capsule": "query.property('kingdomsatwar:cargo') == 1", "pouch": "query.property('kingdomsatwar:cargo') == 2"}},
     "owl": {"parts": {"lids": "math.mod(query.property('kingdomsatwar:poses'), 2) == 1"}},
     "deer": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},
     "moon_stag": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},
+    "storm_gull": {"mouth": "jaw"},
     # ------------------------------------------------------------------ Hof und Weide
     "cattle": {"poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                          "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
-    "sheep": {"count": 3, "fleece": {"parts": WOOL, "colors": FLEECE, "index": "query.property('kingdomsatwar:wool')"}, "parts": when("!query.is_sheared", *WOOL), "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
+    "sheep": {"keep": (0, 1, 2), "fleece": {"parts": WOOL, "colors": FLEECE, "index": "query.property('kingdomsatwar:wool')"}, "parts": when("!query.is_sheared", *WOOL), "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                         "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
     "pig": {"parts": {"saddle": SADDLED}, "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "", "left_horn": "",
                       "right_horn": "", "sheared": "", "saddled": ""}},
@@ -137,7 +139,7 @@ TABLE = {
              "parts": {"collar": "query.is_tamed"},
              "poses": {"angry": "query.is_angry", "sitting": "query.is_sitting", "tail_angle": "query.is_angry", "head_roll_angle": "query.is_interested",
                        "shake_anim": "query.is_shaking_wetness", "wet_shade": ""}},
-    "fox": {"poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping",
+    "fox": {"mouth": "nose", "poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping",
                       "sitting": "query.is_sitting || query.property('kingdomsatwar:mode') == 1", "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
     # Mund der Mimik: 1 offen, 2 kaut; beißt sie zu, klappt der Deckel von selbst auf
     "mimic": {"poses": {"lid": "query.property('kingdomsatwar:mouth') == 1 || (query.property('kingdomsatwar:mouth') == 2 && math.sin(query.life_time * 1200) > 0) || variable.attack_time > 0"},

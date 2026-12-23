@@ -96,7 +96,10 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
       beast.teleport(beast.location, { rotation: { x: 0, y: 0 } });
       const lives = foes.map(f => health(f).currentValue);
       stampede(beast, me, true);
-      ok(hasPose(beast, "charge") && await until(() => foes.every((f, i) => !alive(f) || health(f).currentValue <= lives[i] - 7), 24, 2), `Mammut: trampelt nicht nieder (${foes.map(f => (alive(f) ? health(f).currentValue : 0))} von ${lives})`);
+      const place = () => foes.map(f => (f.isValid ? `${f.location.x.toFixed(1)},${(f.location.z - front).toFixed(1)}` : "–"));
+      const stood = place();
+      ok(hasPose(beast, "charge") && await until(() => foes.every((f, i) => !alive(f) || health(f).currentValue <= lives[i] - 7), 24, 2),
+        `Mammut: trampelt nicht nieder (${foes.map(f => (alive(f) ? health(f).currentValue : 0))} von ${lives}; sie standen ${stood.join(" ")}, jetzt ${place().join(" ")}, Mammut ${(beast.location.z - front).toFixed(1)} Richtung ${beast.getRotation().y.toFixed(0)})`);
       ok(feats.includes("adventure/mammoth_stampede"), "Mammut: Fortschritt fehlt");
       for (const f of foes) if (f.isValid) f.remove();
     }

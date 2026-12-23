@@ -281,7 +281,8 @@ class Look:
     # ------------------------------------------------------------------ Bauen
 
     def build(self):
-        looks = self.looks()[:self.table.get("count", 99)]
+        looks = self.looks()
+        looks = [looks[i] for i in self.table.get("keep", range(len(looks)))]      # (manche Zeichnung zeigt nur etwas Umgehängtes, keine eigene Gestalt)
         self.look_keys = [keys for keys, _ in looks]
         drawn = [self.nodes(d) for _, d in looks]
         if not drawn or not drawn[0] or self.pictures.load(drawn[0][0]["tex"]) is None:
@@ -334,6 +335,7 @@ class Look:
         geo, pivots = rig.geometry(identifier, parts, image, rename={p["name"]: bone(p["name"]) for p in parts}, drop=drop)
         g = geo["minecraft:geometry"][0]
         self.anchor_hands(g, parts, pivots)
+        self.anchor_mouth(g)
         self.place(g)
         self.files.setdefault("geo", {})[identifier] = g
         return identifier
@@ -345,6 +347,15 @@ class Look:
             if arm in names and item not in names:
                 x, y, z = pivots[arm]
                 g["bones"].append({"name": item, "parent": bone(arm), "pivot": rig.vec(x + side, 24 - y - 7, z + 1)})
+
+    def anchor_mouth(self, g):
+        """Was ein Tier im Maul trägt, hängt das Spiel an den Knochen „held_item“ (so auch beim Fuchs von Minecraft): vorn an der Schnauze."""
+        holder = next((b for b in g["bones"] if b["name"] == bone(self.table.get("mouth", "")) and b.get("cubes")), None)
+        if holder is None:
+            return
+        tip = min(holder["cubes"], key=lambda c: c["origin"][2])
+        x, y, z = tip["origin"]
+        g["bones"].append({"name": "held_item", "parent": holder["name"], "pivot": rig.vec(x + tip["size"][0] / 2 - 2, y - 0.7, z - 1)})
 
     def place(self, g):
         """Baut Versatz und Drehung der aufgezeichneten Lage in die Wurzel ein."""

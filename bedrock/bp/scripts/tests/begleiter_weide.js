@@ -149,7 +149,9 @@ probe("Hoftiere", async t => {
   await wait(2);
   ok(snapHorn(goat), "Ziege: Horn bricht nicht");
   await wait(3);
-  ok([1, 2].includes(goat.getProperty("kingdomsatwar:horns")) && drops().includes("minecraft:goat_horn"), `Ziege: Horn (${goat.getProperty("kingdomsatwar:horns")}, ${drops()})`);
+  // (steht er nah genug, hat er das Horn schon aufgehoben)
+  const horns = [...drops(), ...[...Array(bag.size).keys()].map(i => bag.getItem(i)?.typeId)].filter(id => id === "minecraft:goat_horn");
+  ok([1, 2].includes(goat.getProperty("kingdomsatwar:horns")) && horns.length === 1, `Ziege: Horn (${goat.getProperty("kingdomsatwar:horns")}, ${horns.length})`);
   clear();
   hold();
 }, { seconds: 120 });

@@ -53,11 +53,11 @@ function trample(rush) {
   const { mammoth, rider } = rush;
   if (!mammoth.isValid) return void rushing.delete(rush.id);
   const ahead = facing(mammoth.getRotation().y), at = mammoth.location, front = { x: at.x + ahead.x * 1.6, y: at.y + 1, z: at.z + ahead.z * 1.6 };
-  for (const foe of mammoth.dimension.getEntities({ location: front, maxDistance: 2.4 })) {
+  for (const foe of mammoth.dimension.getEntities({ location: front, maxDistance: 2.6 })) {
     if (rush.hit.has(foe.id) || foe.id === mammoth.id || foe.typeId === MAMMOTH || foe.typeId === "minecraft:player" || !alive(foe)) continue;
     if (!isMonster(foe) && creatureOf(mammoth).enemy !== foe.id || rider && !mayFight(mammoth, foe) && !isMonster(foe)) continue;
+    if (!hurt(foe, DAMAGE, mammoth)) continue;                               // gerade unverwundbar: im nächsten Tick noch einmal
     rush.hit.add(foe.id);
-    hurt(foe, DAMAGE, mammoth);
     fling(mammoth, foe, ahead);
     stomp(mammoth, foe.location);
     if (rush.hit.size >= GOAL && rider?.isValid) emit("feat", { player: rider, id: "adventure/mammoth_stampede" });
