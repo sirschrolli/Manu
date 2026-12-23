@@ -84,12 +84,12 @@ export function hint(data, name) {
   return next ? [points(data, name) ? "§2" : "§8", next] : ["§8", t("kaw.hero.tree.power")];
 }
 
-/** Alle Zeilen über einen Knoten, für sein eigenes Fenster. */
-export function nodeLines(data, name) {
+/** Alle Zeilen über einen Knoten. `brief`: für die Tafel neben dem Baum – nur das Nächste, was er öffnet. */
+export function nodeLines(data, name, brief) {
   const node = NODES[name], level = levelFor(data.xp), have = points(data, name), kind = kindOf(name), out = [];
   const tint = name === "legend" ? "§6" : branchTone(node.b);
   const place = name === "legend" ? [t("gui.kingdomsatwar.tree.legend_place")] : [branchName(node.b), ...(kind ? [" · ", t(`gui.kingdomsatwar.tree.${kind}`)] : [])];
-  out.push([tint, ...place, "§r   ", "§e", `${have}/${node.m}`], ["§f", describe(name)], [""]);
+  out.push([tint, ...place, "§r   ", "§e", `${have}/${node.m}`], ["§f", brief && name === "legend" ? t("kaw.hero.skill.legend.brief") : describe(name)], [""]);
   const now = effectNow(data, name), next = have < node.m ? effectNow(data, name, 1) : undefined;
   if (now) out.push(["§e", t("gui.kingdomsatwar.character.talent.now", now)]);
   if (next) out.push(["§a", t("gui.kingdomsatwar.tree.next", next)]);
@@ -105,7 +105,8 @@ export function nodeLines(data, name) {
     out.push(["§6", t("gui.kingdomsatwar.tree.sealed", node.l, level)], ["§7", t("gui.kingdomsatwar.character.goal.experience", number(total(node.l) - data.xp))]);
     return out;
   }
-  for (const need of [...new Set(CHILDREN[name].filter(child => !revealed(data, child)).map(child => NODES[child].n))].sort((a, b) => a - b)) {
+  const needs = [...new Set(CHILDREN[name].filter(child => !revealed(data, child)).map(child => NODES[child].n))].sort((a, b) => a - b);
+  for (const need of brief ? needs.slice(0, 1) : needs) {
     out.push(["§3", need === 1 ? t("kaw.hero.tree.opens_one") : t("gui.kingdomsatwar.tree.opens_hidden", need, have)]);
   }
   const why = blocked(data, name);

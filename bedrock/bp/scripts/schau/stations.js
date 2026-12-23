@@ -8,7 +8,7 @@ import { confirm, form, list } from "../core/menu.js";
 import { offersOf, openTrade } from "../core/trade.js";
 import { openPack, sessionOf } from "../hero/backpack.js";
 import { openHero } from "../hero/menu_window.js";
-import { openTree } from "../hero/tree_window.js";
+import { showTree } from "../hero/tree_view.js";
 import { withSpells } from "../magic/staff.js";
 import { find } from "../progress/catalogue.js";
 import { toast } from "../progress/toast.js";
@@ -155,7 +155,7 @@ const shown = (name, hint, show) => ({
 });
 const WINDOWS = [
   shown("Liste mit Bildern", "Charakter: Bilder, Zeichen, Farben", v => openHero(v.player)),
-  shown("Lange Liste", "Talentbaum: blättern, antippen, zurück", v => openTree(v.player)),
+  shown("Talentbaum", "gezeichnetes Fenster: Wege links, Knoten, Tafel rechts, zurück", v => showTree(v.player)),
   shown("Handel", "Preise, Münzen, Bilder der Waren", async v => {
     give(v.player, 250);
     const trader = v.spawn("kingdomsatwar:dungeon_trader", v.at(0, 3), { initialRotation: 180 });

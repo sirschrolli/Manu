@@ -185,6 +185,40 @@ async function choose(player, { title, body, entries }) {
   }
 }
 
+/** So kurz nach dem Aufgehen (Ticks) gilt ein Klick noch als zweiter eines Doppelklicks: Der Zeiger steht dann in der Fenstermitte und träfe irgendetwas. */
+const HASTY = 5;
+/**
+ * Ein gezeichnetes Fenster (rp/ui/kaw_gitter.json): Jeder Knopf hat seinen festen Platz. `cells[i]` ist { text, icon, run }, nur Text oder leer; `mark` am
+ * Anfang des Titels (unsichtbare Farbzeichen) schaltet die Zeichnung ein. Kennt ein Gerät sie nicht, ist es eine gewöhnliche Liste mit denselben Knöpfen.
+ */
+export async function grid(player, { mark, title, body, cells }) {
+  const list = Array.from(cells, cell => cell ?? {}), form = new ActionFormData().title(join(mark, "§r", title));
+  if (body !== undefined) form.body(raw(body));
+  for (const { text = "", icon } of list) form.button(text === "" ? "" : raw(text), icon);
+  seen?.(player, { grid: mark, title: join(mark, "§r", title), body: raw(body ?? ""), entries: list.map(({ text = "", icon, run }) => ({ text, icon, tap: !!run })) });
+  let cell;
+  if (prepared.has(player.id)) {
+    const wanted = answer(player, { title, body, buttons: list, mark });
+    if (wanted === undefined) return undefined;
+    cell = typeof wanted === "number" ? list[wanted] : list.find(({ text, run }) => run && JSON.stringify(raw(text ?? "")).includes(wanted));
+    if (!cell?.run) return report("Fenster", `kein Knopf „${wanted}“ im gezeichneten Fenster`);
+  } else {
+    let since;
+    const timed = { show: to => ((since = system.currentTick), form.show(to)) };
+    do {
+      const selection = (await show(timed, player))?.selection;
+      if (selection === undefined) return undefined;
+      cell = system.currentTick - since >= HASTY ? list[selection] : undefined;
+    } while (!cell?.run);
+  }
+  try {
+    return await cell.run(player);
+  } catch (error) {
+    report("Fenster", error);
+    return undefined;
+  }
+}
+
 /**
  * Ein Formular. `fields`: { type: "text"|"toggle"|"slider"|"choice", label, … }. Gibt die Werte in derselben Reihenfolge zurück oder
  * `undefined`, wenn der Spieler es schließt.

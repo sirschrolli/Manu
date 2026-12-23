@@ -13,10 +13,11 @@ import { G, glyphBar } from "./glyphs.js";
 import { body as vitals } from "./hud.js";
 import { triggerText } from "./learn.js";
 import { tone } from "./level.js";
-import { set, setting } from "./settings.js";
+import { bookKey, set, setting, TRIGGERS } from "./settings.js";
 import { has, hero, levelFor, progress, rank, total } from "./state.js";
 import { immortalRest } from "./strikes.js";
-import { goalLine, openNode, openTree } from "./tree_window.js";
+import { showTree, treeHome } from "./tree_view.js";
+import { goalLine } from "./tree_window.js";
 import { unspent } from "./tree.js";
 
 const ICONS = "textures/kaw/gui/hero/";
@@ -48,7 +49,7 @@ export function openHero(player) {
   }
   const picked = chosen(player);
   const entries = [
-    { order: 10, text: join("§l", t("gui.kingdomsatwar.tree.title")), info: join(free ? "§2" : "§8", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)), icon: `${ICONS}emblem`, run: openTree },
+    { order: 10, text: join("§l", t("gui.kingdomsatwar.tree.title")), info: join(free ? "§2" : "§8", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)), icon: `${ICONS}emblem`, run: p => showTree(p) },
     { order: 20, text: join("§l", t("gui.kingdomsatwar.character.tab.abilities")), info: join("§8", picked ? t(`hero.kingdomsatwar.ability.${picked}`) : t("kaw.hero.abilities.none")),
       icon: `${ICONS}ability/${picked ?? "none"}`, run: openAbilities },
     { order: 50, text: join("§l", t("gui.kingdomsatwar.character.stats")), icon: "textures/items/iron_chestplate", run: openStats },
@@ -58,13 +59,15 @@ export function openHero(player) {
   return list(player, { title: t("kaw.hero.menu"), body: lines(...body.map(part => join(...part))), entries });
 }
 
+treeHome(openHero);
+
 // ------------------------------------------------------------------------------------------------ Fähigkeiten
 export function openAbilities(player) {
   const picked = chosen(player);
   const entries = Object.keys(ABILITIES).map(id => {
     const name = [tone(ABILITIES[id].color), t(`hero.kingdomsatwar.ability.${id}`), "§r"];
     if (!has(player, id)) {
-      return { text: join(G.lock, " §8", t(`hero.kingdomsatwar.ability.${id}`)), info: join("§8", t("gui.kingdomsatwar.character.ability.from", NODES[id].l)), icon: `${ICONS}ability/${id}_rest`, run: () => openNode(player, id, openAbilities) };
+      return { text: join(G.lock, " §8", t(`hero.kingdomsatwar.ability.${id}`)), info: join("§8", t("gui.kingdomsatwar.character.ability.from", NODES[id].l)), icon: `${ICONS}ability/${id}_rest`, run: () => showTree(player, { name: id, back: openAbilities }) };
     }
     const wait = waiting(player, id);
     return {
@@ -81,7 +84,7 @@ function openAbility(player, id) {
   const entries = [
     { text: join("§2§l", t("kaw.hero.abilities.use")), icon: `${ICONS}ability/${id}`, run: () => use(player, id) },
     ...(chosen(player) === id ? [] : [{ text: join("§l", t("kaw.hero.abilities.choose")), icon: `${ICONS}badge`, run: () => (choose(player, id), openAbilities(player)) }]),
-    { text: join("§l", t("kaw.hero.abilities.node")), icon: `${ICONS}emblem`, run: () => openNode(player, id, openAbilities) },
+    { text: join("§l", t("kaw.hero.abilities.node")), icon: `${ICONS}emblem`, run: () => showTree(player, { name: id, back: openAbilities }) },
     { text: join("§8", t("kaw.hero.back")), icon: `${ICONS}lock`, run: openAbilities },
   ];
   return list(player, { title: t(`hero.kingdomsatwar.ability.${id}`), entries,
@@ -111,22 +114,26 @@ export function openStats(player) {
 }
 
 // ------------------------------------------------------------------------------------------------ Einstellungen
-const HUD = ["bar", "line", "off"], TRIGGER = ["sneak2", "sneak_jump", "menu"];
+const HUD = ["bar", "line", "off"];
 export async function openSettings(player) {
+  const key = bookKey(player), ways = TRIGGERS.map(name => (name === "book" && key ? t("kaw.hero.trigger.book_at", key) : t(`kaw.hero.trigger.${name}`)));
   const values = await form(player, {
     title: t("kaw.hero.settings"),
     fields: [
       { type: "choice", label: t("kaw.hero.settings.hud"), options: HUD.map(name => t(`kaw.hero.settings.hud.${name}`)), value: HUD.indexOf(setting(player, "hud")) },
       { type: "toggle", label: t("kaw.hero.settings.hearts"), value: setting(player, "hearts") },
-      { type: "choice", label: t("kaw.hero.settings.trigger"), options: TRIGGER.map(name => t(`kaw.hero.trigger.${name}`)), value: TRIGGER.indexOf(setting(player, "trigger")) },
+      { type: "toggle", label: key ? t("kaw.hero.settings.book_key_at", key) : t("kaw.hero.settings.book_key"), value: setting(player, "book_key") },
+      { type: "choice", label: t("kaw.hero.settings.trigger"), options: ways, value: TRIGGERS.indexOf(setting(player, "trigger")) },
+      { type: "toggle", label: t("kaw.hero.settings.emote"), value: setting(player, "emote") },
+      { type: "toggle", label: t("kaw.hero.settings.plain"), value: setting(player, "plain") },
       { type: "toggle", label: t("kaw.hero.settings.aura"), value: setting(player, "aura") },
       { type: "toggle", label: t("kaw.hero.settings.pat"), value: setting(player, "pat") },
     ],
     submit: t("kaw.hero.settings.save"),
   });
   if (!values) return undefined;
-  const [hud, hearts, trigger, aura, pat] = values;
-  Object.entries({ hud: HUD[hud], hearts, trigger: TRIGGER[trigger], aura, pat }).forEach(([name, value]) => set(player, name, value));
+  const [hud, hearts, book_key, trigger, emote, plain, aura, pat] = values;
+  Object.entries({ hud: HUD[hud], hearts, book_key, trigger: TRIGGERS[trigger], emote, plain, aura, pat }).forEach(([name, value]) => set(player, name, value));
   return openHero(player);
 }
 

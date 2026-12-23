@@ -9,7 +9,7 @@ Quelltext der Java-Mod (nichts ist abgetippt) und schreibt Tabellen für die Scr
 import json
 import re
 
-from . import hero_art, hero_pack
+from . import hero_art, hero_pack, hero_ui, worn_ui
 from .common import BEDROCK, MOD
 
 JAVA = "src/main/java/io/github/sirschrolli/kingdomsatwar/"
@@ -219,6 +219,7 @@ def tree(ctx) -> str:
                 continue
             parts.append(f"[{expression}, {digits}]")
         formulas.append(f"  {low(name)}: r => [{', '.join(parts)}],")
+    ctx.write("bp", "scripts/data/tree_order.js", hero_ui.build(ctx, arms, branches, nodes, stats, situations, abilities))
     ctx.report(f"{len(nodes)} Knoten, {sum(n['m'] for n in nodes.values())} Punkte, {len(formulas)} Formeln")
     wanted = ("CURVE", "CURVE_POWER", "LEGEND_LEVEL", "LATE_GROWTH", "LEGACY_MAX_LEVEL", "MAX_LEVEL", "STEP_BASE", "STEEPER", "MASTERY", "GRAND", "GRAND_SHARE", "IMMORTAL_MINUTES",
               "RESET_PER_POINT", "KILL_SHARE", "MAX_KILL", "FOLLOWER_SHARE", "SPAWNER_EXPERIENCE", "NEW_BIOME", "CONQUEST", "FISHING_ZONE", "FISHING_LUCK",
@@ -417,6 +418,7 @@ def accessories(ctx) -> str:
     spoils = numbers(source(ctx, "dungeon/spoils/SpoilsEvents.java"))
     meteor = numbers(source(ctx, "item/sky/MeteorGear.java"))
     ctx.report(f"{len(out)} Zubehörteile")
+    ctx.write("bp", "scripts/data/worn_places.js", worn_ui.build(ctx, places))
     return "".join((
         "// Alles Zubehör – erzeugt von tools/kaw/hero.py aus der Java-Mod, nicht von Hand ändern.\n",
         table("ACCESSORIES", out, "Name -> Platz, Seltenheit, Herkunft (crafted, relic, dungeon, found, boss, merchant), Welt, Zahl der Beschreibungszeilen, Werte."),

@@ -20,6 +20,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
+from kaw import jsonui  # noqa: E402
 
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
 SCHEMAS = SAMPLES / "metadata/json_schemas"
@@ -364,6 +365,18 @@ def check_pictures(bp, rp):
                 notes.append(f"{where}: {path} nennt auch Mojang nirgends")
 
 
+def check_windows(rp):
+    """Die gezeichneten Fenster (Talentbaum, Zubehör): nachgerechnet statt angesehen, siehe tools/kaw/jsonui.py und tools/fenster.py."""
+    if not (rp / "ui/kaw_gitter.json").exists():
+        return
+    theirs, pack = set(), SAMPLES / "resource_pack"
+    for file in [*pack.glob("textures/*.json"), *pack.glob("ui/**/*.json")]:
+        theirs |= {re.sub(r"\.(png|tga)$", "", p) for p in re.findall(r"textures/[\w/.-]+", file.read_text(encoding="utf-8-sig", errors="replace"))}
+    vanilla = pack / "ui"
+    for line in jsonui.check(rp, vanilla if vanilla.exists() else None, theirs):
+        problems.append(f"Fenster: {line}")
+
+
 def check_paths(*packs):
     """Konsolen laden lange Pfade womöglich nicht (Mojangs Prüfer warnt ab 80 Zeichen), und zwei Namen, die sich nur in Groß- und Kleinschreibung
     unterscheiden, sind auf Windows derselbe."""
@@ -416,6 +429,7 @@ def main():
     check_looks(rp, ids)
     check_textures(rp)
     check_languages(rp)
+    check_windows(rp)
     check_paths(bp, rp)
     check_scripts(bp)
     problems.extend(identifiers.missing(bp))          # was eine frühere Fassung kannte, darf nicht verschwinden (Welten!)

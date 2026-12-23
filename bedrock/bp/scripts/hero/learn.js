@@ -9,7 +9,7 @@ import { ABILITIES, BRANCHES, NODES } from "../data/hero.js";
 import { burst, cloud, dust, body, ripple, sound, sparks, spiral } from "./light.js";
 import { tone } from "./level.js";
 import { refresh } from "./powers.js";
-import { setting } from "./settings.js";
+import { bookKey, setting } from "./settings.js";
 import { hero, levelFor, save, saveNow } from "./state.js";
 import { immortalMinutes } from "./strikes.js";
 import { branchFull, CROWNS, isCrown, isJewel, LEGEND, NAMES, points, resetCost, spend, spent, valid } from "./tree.js";
@@ -88,7 +88,10 @@ function feats(player) {
 }
 
 /** Wie man die Fähigkeit auslöst, in Worten. */
-export const triggerText = player => t(`kaw.hero.trigger.${setting(player, "trigger")}`);
+export function triggerText(player) {
+  const way = setting(player, "trigger"), key = way === "book" && bookKey(player);
+  return key ? t("kaw.hero.trigger.book_at", key) : t(`kaw.hero.trigger.${way}`);
+}
 
 /** Steckt bis zu `count` Punkte in einen Knoten. Gibt zurück, wie viele es waren und was sich dadurch zeigt. */
 export function learn(player, name, count = 1) {

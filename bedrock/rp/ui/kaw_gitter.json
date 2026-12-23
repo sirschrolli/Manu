@@ -1,0 +1,374 @@
+{
+  "namespace": "kaw_gitter",
+
+  "fenster": {
+    "type": "panel",
+    "size": [400, 246],
+    "layer": 2,
+    "controls": [
+      { "baum@kaw_gitter.baum": {} },
+      { "zubehoer@kaw_zubehoer.fenster": {} }
+    ]
+  },
+
+  "baum": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "bindings": [
+      { "binding_name": "#title_text", "binding_type": "global" },
+      { "binding_type": "view", "source_property_name": "(not ((#title_text - '§b§a§u§m') = #title_text))", "target_property_name": "#visible" }
+    ],
+    "controls": [
+      { "grund@kaw_gitter.bild": { "size": ["100%", "100%"], "texture": "textures/kaw/gui/fenster/baum", "layer": 0 } },
+      { "kopf@kaw_gitter.kopf": {} },
+      { "wege@kaw_baum.wege": { "layer": 1 } },
+      {
+        "leiste": {
+          "type": "panel", "size": [22, 238], "layer": 3,
+          "anchor_from": "top_left", "anchor_to": "top_left", "offset": [5, 4],
+          "controls": [ { "reiter@kaw_baum.reiter": {} } ]
+        }
+      },
+      {
+        "feste": {
+          "type": "collection_panel", "size": ["100%", "100%"], "layer": 3, "collection_name": "form_buttons",
+          "controls": [
+            { "zurueck@kaw_gitter.zeichenknopf": { "collection_index": 0, "offset": [6, 220], "$zeichen": "textures/kaw/gui/fenster/zurueck", "$weg": [237, -170] } },
+            { "neu@kaw_gitter.zeichenknopf": { "collection_index": 10, "offset": [6, 198], "$zeichen": "textures/kaw/gui/fenster/neu", "$weg": [237, -148] } },
+            { "stand@kaw_gitter.zeile": { "collection_index": 14, "offset": [247, 29], "size": [145, 22] } },
+            { "eins@kaw_gitter.lernknopf": { "collection_index": 11, "offset": [247, 218] } },
+            { "fuenf@kaw_gitter.lernknopf": { "collection_index": 12, "offset": [296, 218] } },
+            { "alle@kaw_gitter.lernknopf": { "collection_index": 13, "offset": [345, 218] } },
+            {
+              "zeichen": {
+                "type": "panel", "size": [145, 24], "collection_index": 11, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [247, 215],
+                "bindings": [
+                  { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+                  { "binding_type": "view", "source_property_name": "(#form_button_text = '')", "target_property_name": "#visible" }
+                ],
+                "controls": [
+                  { "lernbar@kaw_gitter.erklaerung": { "offset": [0, 0], "$zeichen": "textures/kaw/gui/baum/aus/rund_f0", "$text": "kaw.hero.tree.sign.open" } },
+                  { "gelernt@kaw_gitter.erklaerung": { "offset": [73, 0], "$zeichen": "textures/kaw/gui/baum/an/rund_v", "$text": "kaw.hero.tree.sign.full" } },
+                  { "zu@kaw_gitter.erklaerung": { "offset": [0, 12], "$zeichen": "textures/kaw/gui/baum/aus/rund_z", "$text": "kaw.hero.tree.sign.shut" } },
+                  { "verborgen@kaw_gitter.erklaerung": { "offset": [73, 12], "$zeichen": "textures/kaw/gui/baum/aus/rund_x", "$text": "kaw.hero.tree.sign.hidden" } }
+                ]
+              }
+            },
+            {
+              "legende@kaw_gitter.wurzel": {
+                "collection_index": 15, "offset": [34, 212], "$g": [26, 26], "$t": [16, 16], "$zeichen": "textures/items/nether_star", "$z": [9, 9],
+                "$drauf": "textures/kaw/gui/baum/drauf_rund", "$weg": [209, -162]
+              }
+            }
+          ]
+        }
+      },
+      { "auskunft@kaw_gitter.auskunft": { "layer": 3 } }
+    ]
+  },
+
+  "auskunft": {
+    "type": "panel", "size": [145, 154], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [247, 57],
+    "controls": [
+      { "text": { "type": "label", "layer": 1, "text": "#form_text", "color": [1, 1, 1], "size": ["100%", "default"], "anchor_from": "top_left", "anchor_to": "top_left" } }
+    ]
+  },
+
+  "kopf": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "layer": 4,
+    "controls": [
+      {
+        "titel": {
+          "type": "label", "layer": 1, "text": "#title_text", "color": [1, 0.87, 0.55], "shadow": true,
+          "size": [126, "default"], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [247, 7],
+          "bindings": [ { "binding_name": "#title_text", "binding_type": "global" } ]
+        }
+      },
+      { "schliessen@common.close_button": { "$close_button_offset": [-3, 3] } }
+    ]
+  },
+
+  "seite": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "bindings": [
+      { "binding_name": "#title_text", "binding_type": "global" },
+      { "binding_type": "view", "source_property_name": "(not ((#title_text - $kennung) = #title_text))", "target_property_name": "#visible" }
+    ],
+    "controls": [
+      { "gewaehlt@kaw_gitter.bild": { "size": [24, 22], "offset": "$reiter_ort", "texture": "textures/kaw/gui/fenster/reiter_an", "layer": 1 } },
+      {
+        "flaeche": {
+          "type": "panel", "size": [210, 238], "layer": 1,
+          "anchor_from": "top_left", "anchor_to": "top_left", "offset": [30, 4],
+          "controls": [
+            { "holz@kaw_gitter.bild": { "size": ["100%", "100%"], "texture": "$holz", "bilinear": true, "layer": 1 } },
+            { "namen@$namen": { "layer": 2 } },
+            { "felder@$felder": { "layer": 3 } }
+          ]
+        }
+      }
+    ]
+  },
+
+  "bild": { "type": "image", "keep_ratio": false, "anchor_from": "top_left", "anchor_to": "top_left" },
+
+  "astname": {
+    "type": "label", "size": [68, 10], "text_alignment": "center", "shadow": true, "font_scale_factor": 0.8, "layer": 1,
+    "anchor_from": "top_left", "anchor_to": "top_left"
+  },
+
+  "zeile": {
+    "type": "panel", "anchor_from": "top_left", "anchor_to": "top_left",
+    "controls": [
+      {
+        "text": {
+          "type": "label", "layer": 1, "text": "#form_button_text", "color": [1, 1, 1], "size": ["100%", "default"],
+          "anchor_from": "top_left", "anchor_to": "top_left",
+          "bindings": [ { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons" } ]
+        }
+      }
+    ]
+  },
+
+  "erklaerung": {
+    "type": "panel", "size": [72, 12], "anchor_from": "top_left", "anchor_to": "top_left",
+    "controls": [
+      { "zeichen": { "type": "image", "keep_ratio": false, "texture": "$zeichen", "size": [14, 14], "bilinear": true, "layer": 1, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [-2, 0] } },
+      { "wort": { "type": "label", "text": "$text", "color": [0.78, 0.76, 0.88], "font_scale_factor": 0.8, "layer": 1, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [13, 0] } }
+    ]
+  },
+
+  "tafel": {
+    "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/tafel", "size": [153, 192], "layer": 40,
+    "anchor_from": "top_left", "anchor_to": "top_left", "offset": "$weg",
+    "controls": [
+      {
+        "text": {
+          "type": "label", "layer": 1, "text": "#form_button_text", "color": [1, 1, 1], "size": [145, "default"],
+          "anchor_from": "top_left", "anchor_to": "top_left", "offset": [4, 3],
+          "bindings": [ { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons" } ]
+        }
+      }
+    ]
+  },
+
+  "knopf@common.button": {
+    "size": ["100%", "100%"],
+    "$pressed_button_name": "button.form_button_click",
+    "default_control": "",
+    "hover_control": "hover",
+    "pressed_control": "hover",
+    "bindings": [ { "binding_type": "collection_details", "binding_collection_name": "form_buttons" } ]
+  },
+
+  "knoten": {
+    "type": "panel", "size": "$g", "anchor_from": "top_left", "anchor_to": "top_left",
+    "controls": [
+      {
+        "licht": {
+          "type": "image", "keep_ratio": false, "texture": "$licht", "uv": "$uv", "uv_size": "$uvg", "size": "$lg", "offset": "$lo", "bilinear": true, "layer": 1,
+          "anchor_from": "top_left", "anchor_to": "top_left",
+          "bindings": [
+            { "binding_name": "#form_button_texture", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+            { "binding_type": "view", "source_property_name": "(not ((#form_button_texture - '/an/') = #form_button_texture))", "target_property_name": "#visible" }
+          ]
+        }
+      },
+      { "taste@kaw_gitter.knotentaste": { "layer": 2 } }
+    ]
+  },
+
+  "wurzel": {
+    "type": "panel", "size": "$g", "anchor_from": "top_left", "anchor_to": "top_left",
+    "controls": [ { "taste@kaw_gitter.knotentaste": {} } ]
+  },
+
+  "knotentaste@kaw_gitter.knopf": {
+    "size": "$t",
+    "controls": [
+      {
+        "zeichen": {
+          "type": "image", "keep_ratio": false, "texture": "$zeichen", "size": "$z", "layer": 1,
+          "bindings": [
+            { "binding_name": "#form_button_texture", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+            { "binding_type": "view", "source_property_name": "((#form_button_texture - '_x') = #form_button_texture)", "target_property_name": "#visible" }
+          ]
+        }
+      },
+      {
+        "rahmen": {
+          "type": "image", "keep_ratio": false, "size": "$g", "layer": 2, "bilinear": true,
+          "bindings": [
+            { "binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+            { "binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+            { "binding_type": "view", "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))", "target_property_name": "#visible" }
+          ]
+        }
+      },
+      {
+        "hover": {
+          "type": "panel", "size": "$g", "layer": 3,
+          "controls": [
+            { "ring": { "type": "image", "keep_ratio": false, "texture": "$drauf", "size": ["100%", "100%"], "bilinear": true, "layer": 1 } },
+            { "tafel@kaw_gitter.tafel": {} }
+          ]
+        }
+      }
+    ]
+  },
+
+  "knopfbild": {
+    "type": "image", "keep_ratio": false, "anchor_from": "top_left", "anchor_to": "top_left",
+    "bindings": [
+      { "binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+      { "binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+      { "binding_type": "view", "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))", "target_property_name": "#visible" }
+    ]
+  },
+
+  "platz": {
+    "type": "panel", "size": [22, 22], "anchor_from": "top_left", "anchor_to": "top_left",
+    "controls": [ { "taste@kaw_gitter.platztaste": {} } ]
+  },
+
+  "tasche": {
+    "type": "panel", "size": [19, 19], "anchor_from": "top_left", "anchor_to": "top_left",
+    "bindings": [
+      { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+      { "binding_type": "view", "source_property_name": "(not (#form_button_text = ''))", "target_property_name": "#visible" }
+    ],
+    "controls": [ { "taste@kaw_gitter.platztaste": {} } ]
+  },
+
+  "platztaste@kaw_gitter.knopf": {
+    "controls": [
+      { "bild@kaw_gitter.knopfbild": { "size": [16, 16], "anchor_from": "center", "anchor_to": "center", "layer": 1 } },
+      {
+        "hover": {
+          "type": "panel", "size": ["100%", "100%"], "layer": 3,
+          "controls": [
+            { "ring": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/reiter_drauf", "size": ["100%", "100%"], "layer": 1 } },
+            { "tafel@kaw_gitter.tafel": {} }
+          ]
+        }
+      }
+    ]
+  },
+
+  "sternast": {
+    "type": "image", "keep_ratio": false, "uv": "$uv", "uv_size": "$uvg", "bilinear": true, "layer": 1, "anchor_from": "top_left", "anchor_to": "top_left",
+    "bindings": [
+      { "binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+      { "binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+      { "binding_type": "view", "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))", "target_property_name": "#visible" }
+    ]
+  },
+
+  "sternweg": {
+    "type": "panel", "size": [44, 44], "layer": 3, "anchor_from": "top_left", "anchor_to": "top_left",
+    "controls": [
+      {
+        "taste@kaw_gitter.knopf": {
+          "controls": [
+            { "zeichen": { "type": "image", "keep_ratio": false, "texture": "$zeichen", "size": [9, 9], "offset": "$ort", "layer": 1 } },
+            {
+              "hover": {
+                "type": "panel", "size": ["100%", "100%"], "layer": 2,
+                "controls": [
+                  { "ring": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/baum/stern_drauf", "size": ["100%", "100%"], "bilinear": true, "layer": 1 } },
+                  { "tafel@kaw_gitter.tafel": {} }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "reiter": {
+    "type": "panel", "size": [22, 20], "anchor_from": "top_left", "anchor_to": "top_left",
+    "controls": [
+      {
+        "taste@kaw_gitter.knopf": {
+          "controls": [
+            { "zeichen": { "type": "image", "keep_ratio": false, "texture": "$zeichen", "size": [14, 14], "layer": 1 } },
+            {
+              "plus": {
+                "type": "image", "keep_ratio": false, "size": [7, 7], "layer": 2, "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-1, 1], "bilinear": true,
+                "bindings": [
+                  { "binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+                  { "binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+                  { "binding_type": "view", "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))", "target_property_name": "#visible" }
+                ]
+              }
+            },
+            {
+              "hover": {
+                "type": "panel", "size": ["100%", "100%"], "layer": 3,
+                "controls": [
+                  { "ring": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/reiter_drauf", "size": ["100%", "100%"], "layer": 1 } },
+                  { "tafel@kaw_gitter.tafel": {} }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "zeichenknopf": {
+    "type": "panel", "size": [20, 20], "anchor_from": "top_left", "anchor_to": "top_left",
+    "bindings": [
+      { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+      { "binding_type": "view", "source_property_name": "(not (#form_button_text = ''))", "target_property_name": "#visible" }
+    ],
+    "controls": [
+      {
+        "taste@kaw_gitter.knopf": {
+          "controls": [
+            { "zeichen": { "type": "image", "keep_ratio": false, "texture": "$zeichen", "size": [16, 16], "layer": 1 } },
+            {
+              "hover": {
+                "type": "panel", "size": ["100%", "100%"], "layer": 3,
+                "controls": [
+                  { "ring": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/reiter_drauf", "size": ["100%", "100%"], "layer": 1 } },
+                  { "tafel@kaw_gitter.tafel": {} }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "lernknopf": {
+    "type": "panel", "size": [47, 18], "anchor_from": "top_left", "anchor_to": "top_left",
+    "bindings": [
+      { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons" },
+      { "binding_type": "view", "source_property_name": "(not (#form_button_text = ''))", "target_property_name": "#visible" }
+    ],
+    "controls": [
+      {
+        "taste@kaw_gitter.knopf": {
+          "default_control": "default",
+          "controls": [
+            { "default": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/knopf", "size": ["100%", "100%"], "layer": 1 } },
+            { "hover": { "type": "image", "keep_ratio": false, "texture": "textures/kaw/gui/fenster/knopf_an", "size": ["100%", "100%"], "layer": 1 } },
+            {
+              "wort": {
+                "type": "label", "text": "#form_button_text", "color": [1, 1, 1], "shadow": true, "layer": 2, "text_alignment": "center",
+                "bindings": [ { "binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons" } ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

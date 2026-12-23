@@ -1,5 +1,5 @@
-// Das Fenster des Talentbaums. In Java ist er eine Karte, durch die man fährt; auf einem Handy ist dafür kein Platz – hier geht es über Weg, Ast und
-// Knoten hinein, und ganz oben steht, was als Nächstes sinnvoll ist. Was hinter einem unerforschten Knoten liegt, bleibt auch hier verborgen.
+// Der Talentbaum als einfache Listen, für alle, die in den Einstellungen „einfache Fenster“ gewählt haben (das gezeichnete Fenster: tree_view.js). Hier geht es
+// über Weg, Ast und Knoten hinein, und ganz oben steht, was als Nächstes sinnvoll ist. Was hinter einem unerforschten Knoten liegt, bleibt verborgen.
 import { price } from "../core/coins.js";
 import { confirm, list } from "../core/menu.js";
 import { join, lines, para, t, tell } from "../core/text.js";
@@ -107,7 +107,7 @@ function openBranch(player, branch) {
 }
 
 /** So viele Punkte passen gerade noch in den Knoten. */
-function room(data, name) {
+export function room(data, name) {
   const copy = { ...data, skills: { ...data.skills } };
   let n = 0;
   while (n < 1000 && !blocked(copy, name)) {
@@ -137,10 +137,10 @@ export function openNode(player, name, again = openTree) {
   return list(player, { title, body: lines(...nodeLines(data, name).map(part => join(...part)), join(...head(data))), entries });
 }
 
-/** Alles neu verteilen – mit Nachfrage. */
-async function openReset(player) {
+/** Alles neu verteilen – mit Nachfrage; danach geht es mit `again` weiter. */
+export async function openReset(player, again = () => openTree(player)) {
   const cost = resetCost(hero(player));
   const sure = await confirm(player, { title: t("gui.kingdomsatwar.character.reset"), body: t("gui.kingdomsatwar.tree.reset", price(cost)), yes: t("kaw.hero.tree.reset_yes"), no: t("kaw.hero.back") });
   if (sure && !reset(player)) tell(player, "§c", t("kaw.hero.tree.reset_poor", price(cost)));
-  return openTree(player);
+  return again();
 }

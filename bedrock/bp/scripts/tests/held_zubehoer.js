@@ -3,6 +3,7 @@ import { ItemStack, ItemTypes, world } from "@minecraft/server";
 import { answer, ask, on } from "../core/bus.js";
 import { stat } from "../core/stats.js";
 import { ACCESSORIES } from "../data/accessories.js";
+import { set } from "../hero/settings.js";
 import { freeze, thaw } from "../hero/freeze.js";
 import { openHero } from "../hero/menu_window.js";
 import { hero, levelFor } from "../hero/state.js";
@@ -78,7 +79,8 @@ probe("Held: Zubehör", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(JSON.stringify(freeze(thaw(freeze(cloak)))), JSON.stringify(freeze(cloak)), "aufheben und wiederherstellen");
   bag(me).clearAll();
 
-  // Das Fenster: Held > Zubehör > aus dem Gepäck > Teil > anlegen; dann antippen und ablegen
+  // Die einfachen Fenster (das gezeichnete: held_fenster.js): Held > Zubehör > aus dem Gepäck > Teil > anlegen; dann antippen und ablegen
+  set(me, "plain", true);
   put(me, 5, "moon_amulet");
   answers(me, ["gui.kingdomsatwar.accessories.title", "kaw.hero.worn.from_bag", "item.kingdomsatwar:moon_amulet", "kaw.hero.worn.wear"]);
   await openHero(me);

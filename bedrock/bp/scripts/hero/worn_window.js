@@ -1,20 +1,20 @@
-// Das Fenster des Zubehörs: elf Plätze, was alles zusammen bringt, anlegen aus dem Gepäck, tauschen, ablegen. In Java zieht man die Teile auf
-// Plätze neben dem Helden; hier tippt man auf einen Platz und wählt aus, was dafür im Gepäck liegt.
+// Das Zubehör als einfache Listen (das gezeichnete Fenster: worn_view.js) – elf Plätze, was alles zusammen bringt, anlegen aus dem Gepäck, tauschen, ablegen –
+// und was über ein Teil zu sagen ist: Bild, Name, Beschreibung, Herkunft, Werte.
 import { list } from "../core/menu.js";
 import { itemName, join, lines, t } from "../core/text.js";
 import { ACCESSORIES, GARMENTS, SLOTS, STAT_KINDS } from "../data/accessories.js";
 import { decimal } from "./format.js";
-import { heroEntry, openHero } from "./menu_window.js";
+import { openHero } from "./menu_window.js";
 import { equip, kindAt, kindOf, pieces, placesOf, silent, unequip, worn } from "./worn.js";
 
 const ICONS = "textures/kaw/gui/hero/";
-const PLACES = Object.keys(SLOTS).flatMap(placesOf);
-/** Farben der Seltenheiten, so dunkel, dass man sie auf einem Knopf lesen kann. */
-const TONES = { common: "§8", uncommon: "§6", rare: "§3", epic: "§5" };
+export const PLACES = Object.keys(SLOTS).flatMap(placesOf);
+/** Farben der Seltenheiten. */
+const TONES = { common: "§f", uncommon: "§e", rare: "§b", epic: "§d" };
 const short = id => id.replace("kingdomsatwar:", "");
 /** (Kleidung hat als Gegenstand zwei Schichten – für Fenster gibt es ein fertiges Bild.) */
 export const pieceIcon = id => `textures/kaw/item/${short(id)}${SLOTS[short(id)] ? "_icon" : ""}`;
-export const pieceName = id => join(TONES[ACCESSORIES[short(id)]?.rarity ?? "common"], itemName(id));
+export const pieceName = (id, style = "") => join(TONES[ACCESSORIES[short(id)]?.rarity ?? "common"], style, itemName(id));
 
 /** Ein Wert als Zeile: grün, was hilft, rot, was schadet. */
 export function statLine(stat, value) {
@@ -40,7 +40,7 @@ export function describe(id) {
 }
 
 /** Plätze im Inventar mit passenden Teilen: [{ slot, id }]; `kind` grenzt auf eine Art ein. */
-function inBag(player, kind) {
+export function inBag(player, kind) {
   const bag = player.getComponent("minecraft:inventory").container, out = [];
   for (let slot = 0; slot < bag.size; slot++) {
     const id = bag.getItem(slot)?.typeId, its = kindOf(id);
@@ -50,7 +50,7 @@ function inBag(player, kind) {
 }
 
 const back = (text, run) => ({ text: join("§8", text), icon: `${ICONS}lock`, run });
-const kindName = kind => t(`accessory.kingdomsatwar.slot.${kind}`);
+export const kindName = kind => t(`accessory.kingdomsatwar.slot.${kind}`);
 /** Knöpfe zum Anlegen, was im Gepäck liegt. */
 const choices = (player, found, place, after) => found.map(({ slot, id, kind }) => ({
   text: pieceName(id), info: join("§8", kindName(kind)), icon: pieceIcon(id), run: () => openPiece(player, id, [{ text: join("§2§l", t("kaw.hero.worn.wear")), icon: pieceIcon(id),
@@ -60,18 +60,21 @@ const choices = (player, found, place, after) => found.map(({ slot, id, kind }) 
 /** Ein Teil ansehen, darunter, was man damit tun kann. */
 const openPiece = (player, id, actions, after) => list(player, { title: itemName(id), body: lines(...describe(id), ""), entries: [...actions, back(t("kaw.hero.back"), after)] });
 
+/** Was alles zusammen bringt, Zeile für Zeile. */
+export function sums(player) {
+  const own = worn(player), sum = {}, out = [];
+  for (const name of pieces(player)) for (const [stat, value] of Object.entries(ACCESSORIES[name]?.stats ?? {})) sum[stat] = (sum[stat] ?? 0) + value;
+  if (silent(player)) out.push(join("§c", t("kaw.hero.worn.silent")));
+  const values = Object.entries(STAT_KINDS).filter(([stat]) => Math.abs(sum[stat] ?? 0) > 1e-6).map(([stat]) => statLine(stat, sum[stat]));
+  if (values.length) out.push(join("§f", t("gui.kingdomsatwar.accessories.effects"), ":"), ...values);
+  const twice = Object.values(own).map(piece => piece.id).some((id, i, all) => all.indexOf(id) !== i);
+  out.push(join(twice ? "§e" : "§7", t(`gui.kingdomsatwar.accessories.${twice ? "twice" : "once"}`)));
+  return lines(...out);
+}
+
 export function openWorn(player) {
-  const own = worn(player), mine = pieces(player), found = inBag(player), sum = {};
-  for (const name of mine) for (const [stat, value] of Object.entries(ACCESSORIES[name]?.stats ?? {})) sum[stat] = (sum[stat] ?? 0) + value;
-  const body = [];
-  if (!Object.keys(own).length) body.push(join("§7", t("kaw.hero.worn.none")));
-  else {
-    if (silent(player)) body.push(join("§c", t("kaw.hero.worn.silent")));
-    const values = Object.entries(STAT_KINDS).filter(([stat]) => Math.abs(sum[stat] ?? 0) > 1e-6).map(([stat]) => statLine(stat, sum[stat]));
-    if (values.length) body.push(join("§f", t("gui.kingdomsatwar.accessories.effects"), ":"), ...values);
-    const twice = Object.values(own).map(piece => piece.id).some((id, i, all) => all.indexOf(id) !== i);
-    body.push(join(twice ? "§e" : "§8", t(`gui.kingdomsatwar.accessories.${twice ? "twice" : "once"}`)));
-  }
+  const own = worn(player), found = inBag(player);
+  const body = Object.keys(own).length ? sums(player) : join("§7", t("kaw.hero.worn.none"));
   const entries = [];
   if (found.length) entries.push({ text: join("§2§l", t("kaw.hero.worn.from_bag")), info: join("§8", t("kaw.hero.worn.from_bag.n", found.length)), icon: pieceIcon(found[0].id), run: () => openBag(player) }, { divider: true });
   for (const place of PLACES) {
@@ -81,7 +84,7 @@ export function openWorn(player) {
       : { text: join("§8", kindName(kind)), info: join("§8", t("kaw.hero.worn.empty")), icon: `${ICONS}slot/${kind}`, run: () => openPlace(player, place) });
   }
   entries.push(back(t("kaw.hero.back"), openHero));
-  return list(player, { title: t("gui.kingdomsatwar.accessories.title"), body: lines(...body, ""), entries });
+  return list(player, { title: t("gui.kingdomsatwar.accessories.title"), body: lines(body, ""), entries });
 }
 
 const openBag = player => list(player, { title: t("kaw.hero.worn.from_bag"), entries: [...choices(player, inBag(player), undefined, () => openWorn(player)), back(t("kaw.hero.back"), openWorn)] });
@@ -99,10 +102,5 @@ function openPlace(player, place) {
   return list(player, { title: kindName(kind), body: join("§7", t(found.length ? "kaw.hero.worn.choose" : "kaw.hero.worn.nothing")), entries: [...choices(player, found, place, again), back(t("kaw.hero.back"), again)] });
 }
 /** Was der Rucksack hier dazulegt (backpack.js): player => Eintrag. */
-const packActions = [];
+export const packActions = [];
 export const packAction = fn => void packActions.push(fn);
-
-heroEntry({
-  order: 30, text: join("§l", t("gui.kingdomsatwar.accessories.title")), icon: `${ICONS}slot/ring`, run: openWorn,
-  info: player => join("§8", t("kaw.hero.worn.count", Object.keys(worn(player)).length, PLACES.length)),
-});

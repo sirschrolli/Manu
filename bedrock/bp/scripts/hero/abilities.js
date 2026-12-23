@@ -1,5 +1,6 @@
-// Die acht Fähigkeiten des Helden (HeroAbilities der Java-Mod). Statt einer Taste: zweimal kurz ducken, geduckt springen – oder nur aus dem
-// Fenster (stellt jeder selbst ein, settings.js). Welche gewählt ist, bleibt gespeichert, ebenso, wann jede wieder bereit ist (Spielzeit).
+// Die acht Fähigkeiten des Helden (HeroAbilities der Java-Mod). Ausgelöst wird mit Umschalt und der Zahl der Chronik (am PC der Standard, book_key.js),
+// mit zweimal Ducken, geduckt springend – oder nur aus dem Fenster (stellt jeder selbst ein, settings.js). Welche gewählt ist, bleibt gespeichert,
+// ebenso, wann jede wieder bereit ist (Spielzeit).
 import { EquipmentSlot, GameMode, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";

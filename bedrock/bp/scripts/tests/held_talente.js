@@ -10,6 +10,7 @@ import { starsOf, trample } from "../hero/jewels.js";
 import { setXp } from "../hero/level.js";
 import { revealed } from "../hero/marks.js";
 import { openHero } from "../hero/menu_window.js";
+import { set } from "../hero/settings.js";
 import { hero, total } from "../hero/state.js";
 import { openTree } from "../hero/tree_window.js";
 import { IN_BRANCH, points, spent, unspent } from "../hero/tree.js";
@@ -27,7 +28,9 @@ probe("Held: Baum", async ({ ok, equal, player, wait }) => {
   teach(me, trunk, 40);
   const base = stat(me, "attack"), learned = [];
   on("talent_learned", ({ player: who, id, points: n }) => who.id === me.id && learned.push([id, n]));
-  // Held > Talentbaum > Kampf > Krieger > Stärke > fünf Punkte; dann ist er noch im Knoten: einen dazu, dann alles
+  // mit den einfachen Fenstern (das gezeichnete prüft held_fenster.js): Held > Talentbaum > Kampf > Krieger > Stärke > fünf Punkte; dann ist er noch im
+  // Knoten: einen dazu, dann alles
+  set(me, "plain", true);
   answers(me, ["gui.kingdomsatwar.tree.title", "hero.kingdomsatwar.arm.combat", "hero.kingdomsatwar.branch.warrior", "hero.kingdomsatwar.skill.strength\"", "\"5\"", "kaw.hero.tree.learn_one", "kaw.hero.tree.learn_all"]);
   await openHero(me);
   equal(points(hero(me), "strength"), 20, "Stärke im Fenster gelernt");
@@ -366,7 +369,8 @@ probe("Held: Fähigkeiten", async ({ ok, equal, player, dimension, at, wait }) =
   const foe = dummy(dimension, "minecraft:ravager", { x: at.x + 2.5, y: at.y, z: at.z + 0.5 });
   await wait(3);
   choose(me, "sprint");
-  // zweimal ducken löst aus
+  // zweimal ducken löst aus (am PC muss man es wählen, dort ist es die Buch-Taste: held_tasten.js)
+  set(me, "trigger", "sneak2");
   await act("sneak", true);
   await act("sneak", false);
   await act("sneak", true);
