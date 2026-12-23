@@ -266,7 +266,7 @@ guardian("robber_knight", {
         }
         if (t !== 16) return;
         run.spots.forEach((at, i) => {
-          servant(boss, `kingdomsatwar:${i % 2 ? "pillager" : "vindicator"}`, at, target);
+          servant(boss, `minecraft:${i % 2 ? "pillager" : "vindicator"}`, at, target);
           fx.burst(boss.dimension, "cloud", { ...at, y: at.y + 1 }, { n: 18, radius: 0.4, speed: 1.6 });
         });
       },

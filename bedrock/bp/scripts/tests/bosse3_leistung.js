@@ -7,7 +7,7 @@ import { allBosses } from "../boss/core/index.js";
 const SCENES = ["gorrak", "necromancer", "brood_mother", "stone_keeper", "sea_witch", "soul_shepherd", "star_weaver", "hour_warden", "robber_knight", "dungeon_master"];
 
 probe("bosse3_leistung", async ({ ok, player, dimension, wait }) => {
-  const place = await stage(dimension, { x: 0, z: 400, size: 26 }), { at } = place;
+  const place = await stage(dimension, { x: 0, y: 230, z: 400, size: 26 }), { at } = place;
   const { me } = await player({ at: { x: at.x + 6, y: at.y, z: at.z } });
   const body = steel(me);
   for (const name of SCENES) {

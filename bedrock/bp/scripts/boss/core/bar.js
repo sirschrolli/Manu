@@ -5,6 +5,7 @@
 //   bar: "fire"     welche Leiste (data/bars.js, aus tools/kaw/bossbars.json); mitten im Kampf: setBar(boss, "schrolli_true")
 import { BARS } from "../../data/bars.js";
 import { everyone } from "../../core/everyone.js";
+import { german } from "../../core/text.js";
 import { report } from "../../core/time.js";
 
 const HEX = "0123456789abcdef";
@@ -18,7 +19,7 @@ function plain(boss) {
   const names = BARS[boss.bar]?.names;
   if (!names) return "";
   const first = everyone().find(p => boss.members.has(p.id)) ?? everyone()[0];
-  return (first?.clientSystemInfo?.locale ?? "de_DE").startsWith("de") ? names[0] : names[1];
+  return german(first) ? names[0] : names[1];
 }
 
 export function updateBar(boss) {

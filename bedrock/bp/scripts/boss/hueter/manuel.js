@@ -27,7 +27,7 @@ const says = (boss, name) => {
 const raging = boss => boss.age < (boss.data.lucky ?? 0);
 const clumsy = boss => boss.age < (boss.data.fumble ?? 0);
 /** Gewöhnliche Gegner der Gruft; ein Dungeon anderer Art nennt seine eigenen (`monsters` bei startBossRoom). */
-const CROWD = ["zombie", "zombie", "skeleton", "crypt_crawler", "crypt_crawler", "bone_caller", "wailing_spirit"].map(id => `kingdomsatwar:${id}`);
+const CROWD = ["minecraft:zombie", "minecraft:zombie", "minecraft:skeleton", ...["crypt_crawler", "crypt_crawler", "bone_caller", "wailing_spirit"].map(id => `kingdomsatwar:${id}`)];
 const dice = boss => (boss.data.dice ??= new Set());
 const crowd = boss => boss.minionCount() - [...dice(boss)].filter(id => boss.minions.has(id)).length;
 

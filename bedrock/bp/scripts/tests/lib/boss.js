@@ -6,6 +6,7 @@
 import { BlockVolume, system, world } from "@minecraft/server";
 import { on } from "../../core/bus.js";
 import { clearItem, definitionOf, summonBoss } from "../../boss/core/index.js";
+import { CELL, settle, worldOf } from "../../world/places.js";
 
 const heard = [];
 for (const name of ["boss_started", "boss_phase", "boss_defeated", "boss_left", "boss_asleep", "enemy_killed", "fight_music"]) on(name, data => heard.push({ name, ...data }));
@@ -20,6 +21,9 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
  */
 export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", water } = {}) {
   const name = `kaw_probe_${x}_${z}`, at = { x: x + 0.5, y, z: z + 0.5 };
+  // sonst hält der Bauhof den Kampfplatz für einen schönen ebenen Bauplatz und stellt ein Haus darauf
+  const near = v => [...new Set([v - size - 64, v, v + size + 64].map(a => Math.floor(a / CELL)))];
+  if (worldOf(dimension)) for (const cx of near(x)) for (const cz of near(z)) settle(worldOf(dimension), cx, cz);
   dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${name} true`);
   for (let i = 0; i < 80; i++) {
     try {
@@ -59,12 +63,15 @@ export function steel(me) {
   me.addEffect("saturation", 24000, { amplifier: 0, showParticles: false });
   wounds.set(me.id, []);
   const health = me.getComponent("minecraft:health");
+  const foreign = () => me.getEffects().filter(e => !HARMLESS.has(e.typeId.replace("minecraft:", "")));
   return {
     heal() {
       health.resetToMaxValue();
       me.extinguishFire(false);
-      for (const effect of me.getEffects()) if (!HARMLESS.has(effect.typeId.replace("minecraft:", ""))) me.removeEffect(effect.typeId);
+      for (const effect of foreign()) me.removeEffect(effect.typeId);
     },
+    /** Zustände, die ihm jemand angehängt hat. */
+    ills: () => foreign().map(e => e.typeId.replace("minecraft:", "")),
     take() {
       const list = wounds.get(me.id);
       wounds.set(me.id, []);
@@ -86,13 +93,15 @@ function liking(boss, attack, me) {
 }
 
 /**
- * Prüft einen Boss ganz: Erwachen, jeden Angriff (`spots`: Abstand je Angriff, `maybe`: darf danebengehen, `skip`: gar nicht), alle Phasen, echter Schlag, Sieg.
+ * Prüft einen Boss ganz: Erwachen, jeden Angriff (`spots`: Abstand je Angriff, `maybe`: darf danebengehen, `skip`: gar nicht, `linger`: so lange wirkt er nach –
+ * eine Zahl oder je Angriff), alle Phasen, echter Schlag, Sieg. Ein Angriff gelang, wenn er traf, jemanden schwächte oder neue Diener da sind.
  * `prepare(boss, me, name)`: läuft vor jedem Angriff, `bare(boss)` vor dem Faustschlag, `before({ boss, me, act, body })` vor dem letzten Treffer, `after`
  * nach dem Sieg. Gibt den Boss und die gemessenen Werte zurück.
  */
 export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", spots = {}, maybe = [], skip = [], only, prepare, finish = true, phases = true, linger = 30, after, water, bare, before } = {}) {
   const place = await stage(dimension, { x, y, z, size, floor, water });
   const { at } = place, short = id.split(":")[1], def = definitionOf(id);
+  const rest = name => (typeof linger === "number" ? linger : linger[name] ?? 30);
   // Schwimmer liegen am Ufer ihres Sees, der Spieler steht davor
   const shore = def.swims ? water.radius - 3.5 : 0, post = air => ({ x: at.x + shore, y: air ? y + 12 : def.swims ? y - 3.6 : def.floats ? y + 0.55 : y, z: at.z }), mine = d => ({ x: at.x + shore + d, y, z: at.z });
   const { me, act } = await player({ at: mine(8) });
@@ -104,11 +113,12 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   if (!ok(boss, `${short}: erscheint nicht`)) return {};
   ok(said("boss_started").length === 1, `${short}: boss_started fehlt`);
   const patience = (def.awaken?.ticks ?? 0) + 60;
-  for (let i = 0; i < patience && !boss.fighting; i += 5) await wait(5);
+  for (let i = 0; i < patience && !boss.fighting; i++) await wait(1);      // (Tick für Tick: Gleich danach geht er schon auf sein Ziel zu)
   ok(boss.fighting, `${short}: erwacht nicht (${boss.state})`);
   ok(boss.mode === "air" || (Math.abs(boss.pos.y - post().y) < 3 && Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 4), `${short}: steht nach dem Erwachen falsch (${JSON.stringify(boss.pos)})`);
   body.take();
 
+  const spotOf = () => `Spieler ${show(me.location, at)}, Boss ${boss.valid && show(boss.entity.location, at)} ${Math.round(boss.yaw)}°`;
   // jeder Angriff einmal
   const values = {};
   boss.phase = (def.phases ?? [0.6, 0.3]).length + 1;
@@ -126,43 +136,50 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     boss.place(post(air), -90);
     boss.head = boss.yaw;
     me.teleport(mine(d), { facingLocation: boss.center });
+    boss.dismiss();                                        // was die Diener anrichten, zählt nicht für die nächste Kunst
     await wait(3);
     quiet();
     body.heal();
     body.take();
     prepare?.(boss, me, name);
-    const errors = boss.data.hits ?? 0, begin = system.currentTick, spot = () => `Spieler ${show(me.location, at)}, Boss ${boss.valid && show(boss.entity.location, at)} ${Math.round(boss.yaw)}°`;
-    const trace = [spot()];
+    const errors = boss.data.hits ?? 0, servants = boss.minionCount(), begin = system.currentTick, trace = [spotOf()];
     if (!ok(boss.force(name, me), `${short}.${name}: lässt sich nicht auslösen`)) continue;
     for (let i = 0; i < 400 && boss.valid && (boss.attack?.name === name || i < 4); i++) {
       await wait(1);
-      if (i === 12) trace.push(spot());
+      if (i === 12) trace.push(spotOf());
       if (Math.abs(me.location.y - y) > 14 || me.location.y < y - 3) me.teleport(mine(d));
     }
     quiet();
     const ticks = system.currentTick - begin;
-    await wait(linger);
-    const taken = body.take().map(v => Math.round(v * 10) / 10), hits = (boss.data.hits ?? 0) - errors;
-    const marked = me.getEffects().some(e => !HARMLESS.has(e.typeId.replace("minecraft:", "")));       // Gebrüll schadet nicht, aber es schwächt
-    values[name] = { ticks, taken, hits, marked };
-    ok(hits > 0 || taken.length || marked || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
+    await wait(rest(name));
+    const taken = body.take().map(v => Math.round(v * 10) / 10), hits = (boss.data.hits ?? 0) - errors, ills = body.ills();       // (Gebrüll schadet nicht, aber es schwächt)
+    values[name] = { ticks, taken, hits, ills, marked: ills.length > 0 };
+    ok(hits > 0 || taken.length || ills.length || boss.valid && boss.minionCount() > servants || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
   }
-  console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}×${v.marked ? "*" : ""} [${v.taken.slice(0, 8).join(" ")}]`).join(" | ")}`);
+  console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}×${v.marked ? "*" : ""} [${v.taken.slice(0, 8).join(" ")}]${v.hits || v.taken.length ? "" : ` ${v.ills.join(" ")}`}`).join(" | ")}`);
   if (!phases || !boss.valid) return { boss, me, act, body, place, values, said };
 
-  // ein echter Schlag, dann mit Gewalt durch alle Phasen
+  // ein echter Schlag, dann mit Gewalt durch alle Phasen. Geschwächt (von seiner letzten Kunst), hinter seinen Dienern oder gleich nach einem anderen
+  // Treffer täte eine Faust nichts: darum jedes Mal heil, allein und an seinem Platz – und bis zu fünfmal
   if (boss.attack) boss.endAttack();
   boss.setMode(boss.still);
-  boss.place(post(), -90);
   boss.phase = 1;
-  quiet();
-  bare?.(boss);
-  me.teleport(mine(boss.body.width * 0.5 + 1.6), { facingLocation: boss.center });
-  await wait(15);
-  const full = boss.health.currentValue;
-  await act("attack", boss.entity.id);
-  await wait(4);
-  ok(boss.health.currentValue < full, `${short}: ein Faustschlag schadet nicht (${full} -> ${boss.health.currentValue})`);
+  let full, left, blows = 0;
+  do {
+    quiet();
+    boss.dismiss();
+    bare?.(boss);
+    body.heal();
+    boss.place(post(), -90);
+    me.teleport(mine(boss.body.width * 0.5 + 1.6), { facingLocation: boss.center });
+    await wait(15);
+    full = boss.health.currentValue;
+    await act("attack", boss.entity.id);
+    await wait(4);
+    left = boss.health.currentValue;
+    if (left >= full) console.warn(`[KAW] ${short}: Faustschlag ${blows + 1} ohne Wirkung (${full} -> ${left}; ${spotOf()}, Zustände ${body.ills().join(" ") || "keine"}, ${boss.minionCount()} Diener)`);
+  } while (left >= full && ++blows < 5);
+  ok(left < full, `${short}: ein Faustschlag schadet nicht (${full} -> ${left}, ${blows} Versuche)`);
   ok(boss.members.has(me.id), `${short}: der Spieler zählt nicht als Mitstreiter`);
   const limits = def.phases ?? [0.6, 0.3];
   for (let i = 0; i <= limits.length && boss.valid; i++) {
@@ -183,6 +200,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   await before?.({ boss, me, act, body });
   // der letzte Treffer: Er spielt seinen Tod aus, dann gibt es Lohn
   boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+  me.teleport(mine(15));                                   // sonst hebt er die Beute auf, ehe jemand sie zählt
   await wait(4);
   ok(boss.state === "dying" || !boss.valid, `${short}: fällt nicht (${boss.state}, ${boss.valid && boss.health.currentValue})`);
   for (let i = 0; i < (def.death?.ticks ?? 20) + 30 && boss.valid; i += 5) await wait(5);

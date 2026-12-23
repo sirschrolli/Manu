@@ -71,7 +71,8 @@ defineBoss("kingdomsatwar:stone_keeper", {
 ```
 
 `summonBoss("kingdomsatwar:stone_keeper", dimension, ort, { home, lair, awaken: false })` stellt ihn hin (schlafend, mit `awaken: true` gleich wach). `lair` ist
-irgendetwas Speicherbares, woran du ihn wiedererkennst; es kommt in `boss_defeated` und `boss_asleep` zurück.
+irgendetwas Speicherbares, woran du ihn wiedererkennst; es kommt in allen Ansagen zurück. Dazu, wenn nötig: `yaw`, `target`, `strength: { health, damage }` (Faktoren nur
+für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nicht, und nur wer darin steht, ist sein Gegner.
 
 ## Felder der Beschreibung
 
@@ -110,9 +111,19 @@ Der Boss kann: `boss.hit(liste, { damage, push: [weg, hoch], from, afflict, once
 `boss.setMode("ground"|"air"|"water"|"ghost")`, `boss.summon(id, ort)`, `boss.minionCount()`, `boss.stun(ticks)`, `boss.shield({ left })`, `boss.phase`, `boss.share`, `boss.rage`, `boss.data` (frei; `boss.data.keep` wird gespeichert).
 Schaden nennst du mit den Zahlen aus Java: Schwierigkeit, Rüstung und Schild rechnet das Spiel, Wut und Zorn das Gerüst.
 
+Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, radius, hit, burst(shot, ort), falls, rolls, guided … })`.
+Eigene Bilder für `fx.flat` und `fx.stand`: `fx.defineShapes("hueter", ["web", …])`.
 Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, radius, hit, burst(shot, ort), falls, rolls, guided, flat, cause … })`.
 Zu sehen und zu hören: `fx.burst spray ring disc sector column helix line flat circle castCircle wave stand pillar bolt arc blast` (ein Aufruf zeichnet eine ganze Form); Blöcke auf Zeit: `placeFor(dimension, ort, block, ticks)`.
 Zweite Gestalt: `refuseDeath: boss => !!transform(boss, "kingdomsatwar:…", { awaken: true })` (dasselbe Wesen: `boss.data.keep`, Leben auffüllen, `setBar(boss, "schrolli_true")`).
+
+## Hüter, Mini-Bosse, Bosse in Räumen (`hueter/`)
+
+- `mini("sand_pharaoh", { speed, melee, wakes, rages, attacks })` (`mini.js`) und `guardian("sea_witch", { arena, wakeAt, rage, … })` (`guardian.js`) bringen mit, was diese Bosse gemeinsam haben: schlafen,
+  erwachen, Zorn bei 40 % oder halbem Leben, Heimkehr. Sieben fertige Künste mit Zahlen wie in Java: `nova rift barrage vortex step bind call` (`arts.js`).
+- **Einen Boss in einen Raum stellen**: `startBossRoom("crypt_king", { dimension, at, yaw, box, id, health, damage }, spieler)`, dazu `resetBossRoom(id)`, `clearBossRoom(id)` (`rooms.js`, dort steht alles).
+- **Schreine** (`shrines.js`): Hüterstein, Hexenkessel, Seelenglocke, Sternengelege, Uhrwerkherz, Rabenbanner. Wo so ein Block steht, schläft sein Hüter; eine Gabe ruft ihn nach dem Sieg zurück.
+- **Bilder, Gesten, Haltungen**, die beim Umwandeln fehlten: `tools/kaw/hueter.py` und `hueter_poses.py` (Schritt „hueter“).
 
 ## Kampfwelten
 
@@ -138,6 +149,6 @@ probe("keeper", async t => {
 }, { seconds: 90 });
 ```
 
-`trial` meldet je Angriff Dauer, Treffer und Schaden, dazu Phasen, Sieg, Ansagen und Beute. `boss.force("name", ziel)` löst einen Angriff sofort aus; `boss.fury.start("rain")` einen Zornangriff.
+`trial` meldet je Angriff Dauer, Treffer und Schaden, dazu Phasen, Sieg, Ansagen und Beute (`linger: { sanduhr: 95 }`: so lange wirkt er nach; neue Diener zählen als Erfolg). `boss.force("name", ziel)` löst einen Angriff sofort aus; `boss.fury.start("rain")` einen Zornangriff.
 Gemessen auf 1.26.71: Ein Wesen bewegt sich mit `clearVelocity()` und `applyImpulse(v)` genau `v` je Tick (das macht `boss.vel`); Trefferkästen drehen sich nicht mit, darum schaltet das Gerüst acht Fassungen um;
 `applyDamage` mit Angreifer rechnet die Schwierigkeit mit ein (schwer: das Anderthalbfache).

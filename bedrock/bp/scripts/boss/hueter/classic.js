@@ -1,9 +1,9 @@
 // Die alten Mini-Bosse mit ganz eigenen Künsten: Brutmutter, Gruftkönig, Runenwächter, Troll-Vater, Minotaurus, Nekromant, Zyklop. Zahlen und Ablauf wie
 // in Java (entity/miniboss/*Entity.java).
 import { ItemStack } from "@minecraft/server";
-import { emit } from "../../core/bus.js";
+import { emit, on } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
-import { attack, blink, charge, defineShot, field, free, fx, give, leap, placeFor, spin, strike, toward, volley, when } from "../core/index.js";
+import { attack, blink, bossOf, charge, defineShot, field, free, fx, give, leap, placeFor, spin, strike, toward, volley, wallAt, when } from "../core/index.js";
 import { call, nova, rift } from "./arts.js";
 import { mini, stance } from "./mini.js";
 import { crumble, hoist, hurl, rockfall } from "./stones.js";
@@ -175,8 +175,7 @@ mini("rune_warden", {
         if (t < 24 || !run.aim) run.aim = middle(target);
         const d = { x: run.aim.x - from.x, y: run.aim.y - from.y, z: run.aim.z - from.z }, l = Math.hypot(d.x, d.y, d.z) || 1;
         const dir = { x: d.x / l, y: d.y / l, z: d.z / l };
-        const wall = dimension.getBlockFromRay(from, dir, { maxDistance: 24, includePassableBlocks: false, includeLiquidBlocks: false });
-        const far = wall ? Math.max(1, Math.hypot(wall.block.x + 0.5 - from.x, wall.block.y + 0.5 - from.y, wall.block.z + 0.5 - from.z)) : 24;
+        const far = Math.max(1, wallAt(dimension, from, dir, 24) ?? 24);
         const to = { x: from.x + dir.x * far, y: from.y + dir.y * far, z: from.z + dir.z * far };
         const locked = t >= 24;
         if (t < 32) {
@@ -428,6 +427,16 @@ function graves(boss, target, n) {
   const chosen = near.sort((a, b) => a[0] - b[0]).slice(0, Math.max(n + 3, 6)).sort(() => Math.random() - 0.5).slice(0, n).map(([, at]) => footing(boss, { ...at, y: at.y + 0.5 }) ?? at);
   return chosen.length >= n ? chosen : [...chosen, ...places(boss, l, n - chosen.length, 3, 6, { apart: 1.5 })];
 }
+
+/** Auf dem Totenacker (Bauwerk „graveyard“) merkt er sich dessen Gräber: drei Reihen beiderseits des Wegs, zwei neben der Gruft (Graveyard in Java). */
+const TOMBS = [...[6, 2, -2].flatMap(z => [-11, -8, -5, 5, 8, 11].map(x => [x, z])), ...[-7, -11].flatMap(z => [-11, -8, 8, 11].map(x => [x, z]))];
+on("person_placed", ({ entity, place, details }) => {
+  const boss = entity?.isValid && entity.typeId === "kingdomsatwar:necromancer" && place?.kind === "graveyard" && bossOf(entity);
+  if (!boss) return;
+  const turns = (((Math.round((details?.yaw ?? 0) / 90) % 4) + 4) % 4), turned = (x, z, n = turns) => (n ? turned(-z, x, n - 1) : [x, z]);
+  boss.data.keep = { ...boss.data.keep, graves: TOMBS.map(([x, z]) => turned(x, z + 1)).map(([x, z]) => [place.x + x, place.y, place.z + z]) };
+  boss.dirty = true;
+});
 
 mini("necromancer", {
   speed: [0.25, 0.29], color: GREEN, element: "shadow", music: "dark", immune: ["wither", "poison"],

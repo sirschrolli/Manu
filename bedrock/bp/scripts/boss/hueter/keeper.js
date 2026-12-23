@@ -1,6 +1,6 @@
 // Der Steinhüter: Hüter des alten Mondsteinbruchs im Feenreich, ein Berg aus Mondstein und Kristall. Bei halbem Leben zieht er sich einen Panzer aus Kristall
 // über – bricht man ihn, taumelt er. Zahlen und Ablauf wie in Java (StoneKeeperEntity).
-import { attack, defineShot, fx, leap, shoot, skyOf, toward } from "../core/index.js";
+import { attack, defineShot, fx, leap, shoot, skyOf, toward, wallAt } from "../core/index.js";
 import { by, fan, guardian, pace, ripple, row, warnRow } from "./guardian.js";
 import { hoist, hurl } from "./stones.js";
 import { flat, footing, ill, middle, play, rand, sparks } from "./tools.js";
@@ -197,8 +197,7 @@ guardian("stone_keeper", {
         const l = Math.max(1, Math.hypot(m.x - from.x, m.z - from.z)), dy = Math.max(-0.5, Math.min(0.5, (m.y - from.y) / l));
         const n = Math.hypot(1, dy), dir = { x: Math.cos(run.a) / n, y: dy / n, z: Math.sin(run.a) / n };
         boss.turnTo({ x: from.x + dir.x * 9, y: 0, z: from.z + dir.z * 9 }, 12);
-        const wall = boss.dimension.getBlockFromRay(from, dir, { maxDistance: 26, includePassableBlocks: false, includeLiquidBlocks: false });
-        const far = wall ? Math.max(1.5, Math.hypot(wall.block.x + 0.5 - from.x, wall.block.y + 0.5 - from.y, wall.block.z + 0.5 - from.z)) : 26;
+        const far = Math.max(1.5, wallAt(boss.dimension, from, dir, 26) ?? 26);
         const to = { x: from.x + dir.x * far, y: from.y + dir.y * far, z: from.z + dir.z * far };
         if (t < 34) {
           if (t % 3 === 0) {

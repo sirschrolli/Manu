@@ -5,6 +5,7 @@
 import { ask } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { define, give as banish, level } from "../../core/effects.js";
+import { everyoneIn } from "../../core/everyone.js";
 import { actionbar, t } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { clamp } from "../../core/vec.js";
@@ -44,17 +45,18 @@ export class SkyWard {
     }
     if (boss.age % 2) return;
     let worst, most = 0;
-    const low = boss.share < 0.5;
     const near = new Set();
-    for (const player of boss.dimension.getPlayers({ location: boss.pos, maxDistance: RANGE + HEIGHT })) {
-      if (!this.flying(player)) continue;
+    for (const player of everyoneIn(boss.dimension.id)) {
+      if (!player.isGliding || !this.flying(player)) continue;
       near.add(player.id);
       const time = (this.air.get(player.id) ?? 0) + 2;
       this.air.set(player.id, time);
       if (time > most) [worst, most] = [player, time];
     }
     for (const [id, time] of this.air) if (!near.has(id)) time > 4 ? this.air.set(id, time - 4) : this.air.delete(id);
-    if (worst && !this.bolt && this.cooldown <= 0 && most >= (low ? 25 : 40)) {
+    if (!worst || this.bolt || this.cooldown > 0) return;
+    const low = boss.share < 0.5;
+    if (most >= (low ? 25 : 40)) {
       const charge = low ? 22 : 30;
       this.bolt = { target: worst, state: "charge", t: 0, charge, lost: 0, last: worst.location, v: { x: 0, y: 0, z: 0 } };
       this.cooldown = 80 + charge;
@@ -66,7 +68,7 @@ export class SkyWard {
   }
 
   flying(player) {
-    if (!alive(player) || !player.isGliding || !fighter(player) || level(player, "flight_ban")) return false;
+    if (!fighter(player) || level(player, "flight_ban")) return false;
     const { pos } = this.boss, l = player.location;
     return Math.hypot(l.x - pos.x, l.z - pos.z) <= RANGE && Math.abs(l.y - pos.y) <= HEIGHT;
   }

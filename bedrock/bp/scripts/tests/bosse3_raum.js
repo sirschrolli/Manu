@@ -8,7 +8,7 @@ const said = [];
 for (const name of ["boss_started", "boss_defeated", "boss_left", "boss_asleep"]) on(name, e => said.push([name, e.lair]));
 
 probe("bosse3_raum", async ({ ok, equal, player, dimension, wait }) => {
-  const place = await stage(dimension, { x: 700, z: 0, size: 26 }), { at } = place;
+  const place = await stage(dimension, { x: 700, y: 230, z: 0, size: 26 }), { at } = place;
   said.length = 0;
   const room = { min: { x: at.x - 8, y: at.y, z: at.z - 8 }, max: { x: at.x + 8, y: at.y + 6, z: at.z + 8 } };
   const inside = await player({ at: { x: at.x + 3, y: at.y, z: at.z } });

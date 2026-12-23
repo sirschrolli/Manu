@@ -92,7 +92,7 @@ export class Boss {
     return this.entity.isValid;
   }
   get health() {
-    return this.entity.getComponent("minecraft:health");
+    return (this.heart ??= this.entity.getComponent("minecraft:health"));      // (jede Frage ans Spiel kostet, und nach seinem Leben fragt er oft)
   }
   /** Anteil des Lebens, 0 bis 1. */
   get share() {
@@ -549,7 +549,7 @@ export class Boss {
   }
 
   goodTarget(target) {
-    if (!alive(target) || target.dimension.id !== this.dimension.id || !this.foes.is(target)) return false;
+    if (!this.foes.is(target) || target.dimension.id !== this.dimension.id) return false;
     const c = this.arena, l = target.location;
     return flat(l, c) < this.reach && Math.abs(l.y - c.y) < (this.def.tall ?? 48);
   }

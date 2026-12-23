@@ -1,0 +1,179 @@
+// Was die Hüter auszeichnet und was man gegen sie tun kann: Panzer brechen, Lanze am Schild, wegsehen, das Rückspulen stören, von hinten treffen –
+// dazu Heimkehr und Schlaf, und dass sie nach dem Laden dort weitermachen, wo sie waren.
+import { EquipmentSlot, ItemStack } from "@minecraft/server";
+import { allBosses, summonBoss } from "../boss/core/index.js";
+import { probe } from "./lib/probe.js";
+import { stage, steel } from "./lib/boss.js";
+
+/** Ein wacher Hüter auf seinem Platz, der von selbst nichts tut. */
+async function duel({ ok, player, dimension, wait }, name, x, { z = 800, d = 8, size = 30 } = {}) {
+  const place = await stage(dimension, { x, y: 230, z, size }), { at } = place;
+  const { me, act } = await player({ at: { x: at.x + d, y: 230, z: at.z } }), body = steel(me);
+  body.heal();
+  const boss = summonBoss(`kingdomsatwar:${name}`, dimension, at, { home: at, awaken: true });
+  for (let i = 0; i < 40 && !boss.fighting; i++) await wait(5);
+  ok(boss.fighting, `${name}: erwacht nicht`);
+  const calm = () => {
+    if (boss.attack) boss.endAttack();
+    boss.idle = 1e6;
+    boss.fury?.hold(1e6);
+  };
+  calm();
+  const face = async (far, turn = 0) => {
+    calm();
+    boss.place(at, -90 + turn);
+    boss.head = boss.yaw;
+    me.teleport({ x: at.x + far, y: 230, z: at.z }, { facingLocation: boss.center });
+    await wait(5);
+    body.heal();
+    body.take();
+  };
+  const strike = amount => boss.entity.applyDamage(amount, { cause: "entityAttack", damagingEntity: me });
+  return { place, at, me, act, body, boss, calm, face, strike, end: () => (boss.valid && boss.leave(), place.clean()) };
+}
+
+probe("bosse3_steinhueter", async t => {
+  const { ok, wait } = t, { boss, face, strike, calm, end } = await duel(t, "stone_keeper", 400);
+  await face(4);
+  boss.health.setCurrentValue(boss.health.effectiveMax * 0.48);
+  for (let i = 0; i < 30 && !(boss.data.armor > 0); i++) await wait(5);
+  ok(boss.data.armor > 0, "kein Kristallpanzer bei halbem Leben");
+  await wait(20);
+  calm();
+  const before = boss.health.currentValue;
+  strike(100);
+  await wait(3);
+  const armored = before - boss.health.currentValue;
+  for (let i = 0; i < 6 && boss.data.armor > 0; i++) strike(100), await wait(12);
+  await wait(4);
+  ok(boss.attack?.name === "stagger", `der Panzer bricht nicht (${boss.data.armor}, ${boss.attack?.name})`);
+  const weak = boss.health.currentValue;
+  strike(100);
+  await wait(3);
+  const bare = weak - boss.health.currentValue;
+  ok(bare > armored * 2.5, `taumelnd trifft man ihn nicht härter (${armored.toFixed(1)} gegen ${bare.toFixed(1)})`);
+  end();
+}, { seconds: 60 });
+
+probe("bosse3_stundenwaechter", async t => {
+  const { ok, wait } = t, { boss, me, at, face, strike, end } = await duel(t, "hour_warden", 600);
+  // wegsehen: Die Zeit läuft weiter. Hinsehen: Er erstarrt, und der Wächter steht hinter ihm
+  await face(9);
+  me.teleport(me.location, { facingLocation: { x: at.x + 60, y: 231, z: at.z } });
+  boss.force("time_stop", me);
+  await wait(37);
+  ok(!me.getEffect("mining_fatigue"), "erstarrt, obwohl er wegsieht");
+  await face(9);
+  boss.force("time_stop", me);
+  await wait(38);
+  ok(me.getEffect("mining_fatigue") && me.getEffect("slowness"), "erstarrt nicht, obwohl er hinsieht");
+  await wait(8);
+  ok(boss.pos.x > me.location.x, `steht nicht in seinem Rücken (${(boss.pos.x - me.location.x).toFixed(1)})`);
+  await wait(50);
+  ok(!me.getEffect("mining_fatigue"), "bleibt erstarrt");
+  // zurückspulen: Er heilt, bis ihn jemand hart trifft
+  await face(4);
+  boss.health.setCurrentValue(boss.health.effectiveMax * 0.6);
+  boss.phase = 1;
+  boss.force("rewind", me);
+  await wait(50);
+  ok(boss.share > 0.65, `heilt nicht (${boss.share.toFixed(2)})`);
+  strike(400);
+  await wait(4);
+  ok(boss.attack?.name === "stagger", `lässt sich nicht stören (${boss.attack?.name})`);
+  end();
+}, { seconds: 60 });
+
+probe("bosse3_kuno", async t => {
+  const { ok, equal, dimension, wait } = t, { boss, me, act, at, body, face, strike, calm, end } = await duel(t, "robber_knight", 800, { d: 12, size: 34 });
+  // ein gehobener Schild bricht die Lanze
+  me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield"));
+  await face(13);
+  await act("sneak", true);
+  await wait(6);
+  boss.force("charge", me);
+  for (let i = 0; i < 60 && boss.attack?.name !== "stagger"; i++) await wait(1);
+  equal(boss.attack?.name, "stagger", "die Lanze bricht nicht am Schild");
+  await act("sneak", false);
+  me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Offhand, undefined);
+  // ohne Schild trifft sie
+  await face(13);
+  boss.force("charge", me);
+  await wait(40);
+  ok(Math.max(0, ...body.take()) >= 12, "der Lanzenritt trifft nicht");
+  // halbes Leben: Das Ross wirft ihn ab
+  await face(5);
+  equal(Math.round(boss.entity.getAABB().extent.y * 20) / 10, 3.3, "Höhe zu Pferd");
+  boss.health.setCurrentValue(boss.health.effectiveMax * 0.48);
+  await wait(75);
+  calm();
+  ok(boss.data.foot, "bleibt im Sattel");
+  equal(Math.round(boss.entity.getAABB().extent.y * 20) / 10, 2.4, "Höhe zu Fuß");
+  equal(dimension.getEntities({ type: "kingdomsatwar:warhorse", location: at, maxDistance: 40 }).length, 1, "fliehendes Ross");
+  // Schildwall: von vorn nichts, von hinten schon
+  await face(3);
+  boss.force("wall", me);
+  await wait(14);
+  const front = boss.health.currentValue;
+  strike(60);
+  await wait(3);
+  equal(Math.round(boss.health.currentValue), Math.round(front), "der Schildwall lässt von vorn etwas durch");
+  me.teleport({ x: at.x - 3, y: 230, z: at.z }, { facingLocation: boss.center });
+  await wait(2);
+  strike(60);
+  await wait(3);
+  ok(boss.health.currentValue < front - 2, "auch von hinten kommt nichts durch");
+  end();
+}, { seconds: 90 });
+
+/** Allein gelassen kehren sie heim und schlafen, heil und wie neu; geladen machen sie weiter, wo sie waren. */
+probe("bosse3_heimkehr", async t => {
+  const { ok, equal, wait, dimension } = t;
+  for (const [name, x] of [["robber_knight", 1000], ["star_weaver", 1200], ["sea_witch", 1400]]) {
+    const { boss, me, at, calm, place } = await duel(t, name, x, { size: 26 });
+    boss.health.setCurrentValue(boss.health.effectiveMax * 0.45);
+    await wait(90);
+    calm();
+    equal(boss.phase, 2, `${name}: zweiter Akt`);
+    const def = boss.def, { patience } = def;
+    def.patience = 30;
+    me.teleport({ x: at.x + 70, y: 260, z: at.z });
+    me.addEffect("slow_falling", 400, { amplifier: 0 });
+    for (let i = 0; i < 60 && boss.state !== "sleep"; i++) await wait(5);
+    def.patience = patience;
+    equal(boss.state, "sleep", `${name}: schläft nicht wieder`);
+    await wait(5);
+    ok(boss.share > 0.99 && boss.phase === 1, `${name}: nicht heil (${boss.share.toFixed(2)}, Akt ${boss.phase})`);
+    ok(Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 1.5, `${name}: nicht an seinem Platz`);
+    equal(Math.round((boss.pos.y - at.y) * 2) / 2, name === "star_weaver" ? 7 : 0, `${name}: Höhe im Schlaf`);
+    // noch einmal wecken, in den zweiten Akt – und dann vergisst ihn die Welt für einen Augenblick
+    me.teleport({ x: at.x + 6, y: 230, z: at.z });
+    for (let i = 0; i < 60 && !boss.fighting; i++) await wait(5);
+    ok(boss.fighting, `${name}: erwacht nicht noch einmal`);
+    boss.health.setCurrentValue(boss.health.effectiveMax * 0.45);
+    await wait(90);
+    calm();
+    boss.save();
+    const id = boss.entity.id, share = boss.share;
+    dimension.runCommand(`tickingarea remove kaw_probe_${x}_800`);
+    me.teleport({ x: 0.5, y: 120, z: 0.5 });
+    for (let i = 0; i < 80 && boss.entity.isValid; i++) await wait(5);
+    if (!ok(!boss.entity.isValid, `${name}: wird nicht entladen`)) continue;
+    await wait(20);
+    dimension.runCommand(`tickingarea add ${x - 26} 0 774 ${x + 26} 0 826 kaw_probe_${x}_800 true`);
+    let again;
+    for (let i = 0; i < 80 && !again; i++) {
+      await wait(5);
+      again = allBosses().find(b => b.entity.id === id);
+    }
+    if (ok(again, `${name}: kommt nicht wieder`)) {
+      equal(again.phase, 2, `${name}: Akt nach dem Laden`);
+      ok(Math.abs(again.share - share) < 0.08, `${name}: Leben nach dem Laden (${again.share.toFixed(2)} statt ${share.toFixed(2)})`);
+      ok(again.fighting, `${name}: kämpft nach dem Laden nicht (${again.state})`);
+      if (name === "robber_knight") equal(again.data.foot, true, "Kuno sitzt nach dem Laden wieder im Sattel");
+      again.leave();
+    }
+    await wait(5);
+    place.clean();
+  }
+}, { seconds: 200 });

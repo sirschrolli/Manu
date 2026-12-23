@@ -1,5 +1,5 @@
 // Was Trolle, Zyklopen und Steinwesen werfen: Brocken, die er vorher über dem Kopf stemmt, Splitter, Steine von der Decke.
-import { defineShot, fx, lob, shoot } from "../core/index.js";
+import { defineShot, fx, lob, shoot, wallAt } from "../core/index.js";
 import { flat, ill, rand } from "./tools.js";
 
 const FALL = 0.05;
@@ -56,8 +56,7 @@ export function hurl(boss, kind, from, target, speed, damage, more = {}) {
 
 /** Ein Stein löst sich von der Decke (oder fällt aus der Luft), höchstens `high` Blöcke hoch. */
 export function rockfall(boss, at, damage, high = 9) {
-  const roof = boss.dimension.getBlockFromRay({ x: at.x, y: at.y + 1, z: at.z }, { x: 0, y: 1, z: 0 }, { includePassableBlocks: false, maxDistance: high });
-  const y = roof ? roof.block.y - 0.9 : at.y + high;
+  const y = at.y + 0.1 + (wallAt(boss.dimension, { x: at.x, y: at.y + 1, z: at.z }, { x: 0, y: 1, z: 0 }, high) ?? high);
   fx.burst(boss.dimension, "dust", { ...at, y }, { n: 6, radius: 0.4, speed: 0.6, lift: -3, ticks: 18 });
   return shoot(boss, "deckenstein", { x: at.x, y: Math.max(at.y + 2, y), z: at.z }, { x: 0, y: -1, z: 0 }, 0.3, damage);
 }

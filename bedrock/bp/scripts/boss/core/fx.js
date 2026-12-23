@@ -35,6 +35,24 @@ function tint(color) {
   return found;
 }
 
+/** Je Teilchen ein Satz Werte, der bleibt: Nur was sich geändert hat, wird dem Spiel neu gesagt (sonst kostete jedes Bild ein Dutzend Fragen ans Spiel). */
+const sets = new Map();
+function mapOf(id, color, values) {
+  let known = sets.get(id);
+  if (!known) sets.set(id, (known = { map: new MolangVariableMap(), color: undefined, values: {} }));
+  const { map, values: last } = known;
+  if (known.color !== color) {
+    map.setColorRGB("variable.color", tint(color));
+    known.color = color;
+  }
+  for (const name in values) {
+    if (last[name] === values[name]) continue;
+    map.setFloat(`variable.${name}`, values[name]);
+    last[name] = values[name];
+  }
+  return map;
+}
+
 /** Weitere Bilder: Name -> [Anfang der Teilchen, Feld]. `defineShapes("hueter", ["web", …])` nimmt kingdomsatwar:hueter_flat und …_stand (je 4 × 4 Felder). */
 const more = new Map();
 export const defineShapes = (set, names) => names.forEach((name, tile) => more.set(name, [set, tile]));
@@ -43,9 +61,7 @@ const shapeOf = name => more.get(name) ?? ["boss", SHAPES.indexOf(name)];
 function spawn(dimension, effect, at, color, values, dir, set = "boss") {
   if (values.n === 0) return;
   try {
-    const map = new MolangVariableMap();
-    map.setColorRGB("variable.color", tint(color));
-    for (const name in values) map.setFloat(`variable.${name}`, values[name]);
+    const map = mapOf(`${set}_${effect}`, color, values);
     if (dir) map.setVector3("variable.dir", dir);
     dimension.spawnParticle(`kingdomsatwar:${set}_${effect}`, at, map);
   } catch {

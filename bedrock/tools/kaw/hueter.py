@@ -348,10 +348,9 @@ def stances(ctx, looks):
     for name, made in hueter_poses.STANCES.items():
         for stance, bones in made.items():
             bits = poses.setdefault(name, {})
-            fresh = stance not in bits
-            if fresh:
-                bits[stance] = len(bits)
-            clip = stance if fresh else f"{stance}_look"
+            bits.setdefault(stance, len(bits))
+            known = json.loads((ctx.rp / f"animations/{name}.animation.json").read_text(encoding="utf-8"))["animations"]
+            clip = f"{stance}_look" if f"animation.kaw.{name}.{stance}" in known else stance       # Zutat zu einer vorhandenen Haltung
             bones = bones_of(ctx, name, bones)
             change(ctx, "rp", f"animations/{name}.animation.json", lambda d: d["animations"].update({f"animation.kaw.{name}.{clip}": {"loop": True, "bones": bones}}))
 
@@ -361,10 +360,10 @@ def stances(ctx, looks):
                 poses_now = "query.property('kingdomsatwar:poses')"
                 d["scripts"]["animate"].append({clip: f"math.mod(math.floor({poses_now} / {2 ** bit}), 2)" if bit else f"math.mod({poses_now}, 2)"})
             change(ctx, "rp", f"entity/{name}.entity.json", client)
-            if fresh:
-                def server(data, top=2 ** len(bits) - 1):
-                    data["minecraft:entity"]["description"].setdefault("properties", {})["kingdomsatwar:poses"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
-                change(ctx, "bp", f"entities/{name}.json", server)
+
+            def server(data, top=2 ** len(bits) - 1):
+                data["minecraft:entity"]["description"].setdefault("properties", {})["kingdomsatwar:poses"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
+            change(ctx, "bp", f"entities/{name}.json", server)
 
 
 # ---------------------------------------------------------------------------------------------------------------- Kuno zu Pferd und zu Fuß
@@ -495,7 +494,8 @@ def pendulum(ctx):
         def put(cube, down=0.0, big=1.0):
             return {"origin": [rnd(v * big - (down if i == 1 else 0), 3) for i, v in enumerate(cube["origin"])], "size": [rnd(v * big, 3) for v in cube["size"]], "uv": faces(cube)}
         low, big = (LONG - 1.3) * 16, 1.5
-        bones = [{"name": "lage", "pivot": [0, 0, 0], "rotation": [0, 180, 0]}, {"name": "arm", "parent": "lage", "pivot": [0, 0, 0]},
+        # (aufgezeichnet wurde es quer zum Blick des Wesens gedreht; hier schwingt es genau in dessen Blickrichtung, zuerst von vorn nach hinten)
+        bones = [{"name": "arm", "pivot": [0, 0, 0]},
                  {"name": "cap", "parent": "arm", "pivot": [0, 0, 0], "cubes": [put(c) for c in parts["cap"]["cubes"]]},
                  {"name": "rod", "parent": "arm", "pivot": [0, 0, 0], "cubes": [put(c, 16.0 * i) for i in range(13) for c in parts["rod"]["cubes"]]}]
         for name, part in parts.items():
@@ -543,17 +543,17 @@ def master(ctx, looks):
     name = "dungeon_master"
     bits = looks.parts["POSES"][name]
     for stance in ("gate", "waits", "screen"):
-        bits[stance] = len(bits)
+        bits.setdefault(stance, len(bits))
     poses = "query.property('kingdomsatwar:poses')"
     on = lambda stance: f"math.mod(math.floor({poses} / {2 ** bits[stance]}), 2)"
 
     def screen(data):
         bones, thin = data["minecraft:geometry"][0]["bones"], (0, 0, -0.2)
         at = [0, 0, -10]
-        bones.append({"name": "screen", "parent": "root", "pivot": at, "cubes": [box(54, 0, (-5.5, -16, -0.2), (11, 16, 1), thin, at, 4)]})
+        bones.append({"name": "screen", "parent": "root", "pivot": at, "cubes": [box(54, 0, (-5.5, -16, -0.2), (11, 16, 1), thin, at)]})
         for side, u, x, corner in (("left", 79, 5.5, 0), ("right", 100, -5.5, -9)):
             hinge = [x, 0, -10]
-            bones.append({"name": f"screen_{side}", "parent": "screen", "pivot": hinge, "rotation": [0, -38 if side == "left" else 38, 0], "cubes": [box(u, 0, (corner, -16, -0.2), (9, 16, 1), thin, hinge, 4)]})
+            bones.append({"name": f"screen_{side}", "parent": "screen", "pivot": hinge, "rotation": [0, -38 if side == "left" else 38, 0], "cubes": [box(u, 0, (corner, -16, -0.2), (9, 16, 1), thin, hinge)]})
 
     def moves(data):
         made = data["animations"]

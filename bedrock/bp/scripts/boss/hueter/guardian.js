@@ -53,7 +53,7 @@ export const tell = (boss, key, color = "§b") => boss.announce(color, t(`messag
 /** Fächer von Richtungen um eine Mitte (Grad auseinander). */
 export const fan = (dir, n, angle) => Array.from({ length: n }, (_, i) => spin(dir, (i - (n - 1) / 2) * angle * Math.PI / 180));
 
-export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, rage, dust = { sprite: "smoke" }, onReset, onLoad, onSpawn, tick, awaken, death, swims, sound = {}, ...more }) {
+export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, rage, dust = { sprite: "smoke" }, onReset, onLoad, onSpawn, tick, awaken, death, floats, sound = {}, ...more }) {
   const puff = boss => {
     fx.burst(boss.dimension, dust.sprite, boss.center, { n: 50, radius: boss.body.width * 0.6, speed: 3, size: 0.5, ticks: 22, color: dust.color, glow: dust.glow });
     play(boss, sound.away);
@@ -65,7 +65,7 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, r
     puff(boss);
   };
   return defineBoss(`kingdomsatwar:${name}`, {
-    start: "sleep", name: `boss.kingdomsatwar.${key}`, title: `boss.kingdomsatwar.${key}.title`, bar: key, voice: `kingdomsatwar:entity.${name}`, swims,
+    start: "sleep", name: `boss.kingdomsatwar.${key}`, title: `boss.kingdomsatwar.${key}.title`, bar: key, voice: `kingdomsatwar:entity.${name}`, floats,
     wake: { radius: wakeAt, height: 9 }, reach: arena + 7, leash, tall: 24, patience: 400, phases: [0.5], pause: [20, 36], turnRate: 10,
     transition: { ...rage, text: () => rage.text },
     slumber: { ticks: 30 },
@@ -79,7 +79,7 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, r
       start(boss) {
         boss.yaw = boss.head = boss.entity.getRotation().y;
         boss.data.keep = { ...boss.data.keep, yaw: boss.yaw };
-        if (swims) boss.setMode("water");
+        if (floats) boss.setMode("water");
         sleeps(boss, false);
         boss.gesture("attack_2");
         awaken.start?.(boss);
@@ -107,20 +107,20 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, r
     },
     onSpawn(boss) {
       sleeps(boss, true);
-      if (swims) boss.setMode("water");
+      if (floats) boss.setMode("water");
       onSpawn?.(boss);
     },
     onReset(boss) {
       stance(boss, "enraged", false);
       sleeps(boss, true);
-      if (swims) boss.setMode("water");
+      if (floats) boss.setMode("water");
       if (boss.data.keep?.yaw !== undefined) boss.place(boss.home, boss.data.keep.yaw);
       onReset?.(boss);
     },
     onLoad(boss) {
       sleeps(boss, boss.state === "sleep");
       stance(boss, "enraged", boss.state !== "sleep" && boss.phase > 1);
-      if (swims) boss.setMode("water");
+      if (floats) boss.setMode("water");
       onLoad?.(boss);
     },
     death,

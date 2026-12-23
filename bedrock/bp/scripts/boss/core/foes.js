@@ -3,7 +3,8 @@
 import { GameMode, system } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { apply } from "../../core/effects.js";
-import { flat } from "../../core/vec.js";
+import { everyoneIn } from "../../core/everyone.js";
+import { dist, flat } from "../../core/vec.js";
 import { inBox, toward } from "./space.js";
 
 export const isPlayer = entity => entity?.typeId === "minecraft:player";
@@ -26,7 +27,10 @@ export const width = entity => {
     return 0.6;
   }
 };
-export const middle = (entity, share = 0.5) => ({ x: entity.location.x, y: entity.location.y + height(entity) * share, z: entity.location.z });
+export function middle(entity, share = 0.5) {
+  const { x, y, z } = entity.location;
+  return { x, y: y + height(entity) * share, z };
+}
 
 /** Die Gegner in der Nähe von `center`, einmal je Tick gesucht (Soldaten und Tiere alle zehn Ticks). */
 export class Foes {
@@ -40,12 +44,12 @@ export class Foes {
 
   /** Ist das ein Gegner? */
   is(entity) {
-    if (!alive(entity) || entity.id === this.boss.entity.id || this.boss.minions.has(entity.id)) return false;
-    if (this.boss.room && !inBox(this.boss.room, entity.location)) return false;
-    if (isPlayer(entity)) return fighter(entity);
-    if (isBossEntity(entity)) return false;
-    if (this.boss.threat.has(entity.id)) return true;
-    return family(entity, "kaw_soldier") || (family(entity, "kaw_dragon") && !!entity.getComponent("minecraft:is_tamed"));
+    const { boss } = this;
+    if (!alive(entity) || (boss.room && !inBox(boss.room, entity.location))) return false;
+    if (isPlayer(entity)) return !FREE.has(entity.getGameMode());
+    const { id } = entity;
+    if (id === boss.entity.id || boss.minions.has(id) || isBossEntity(entity)) return false;
+    return boss.threat.has(id) || family(entity, "kaw_soldier") || (family(entity, "kaw_dragon") && !!entity.getComponent("minecraft:is_tamed"));
   }
 
   all() {
@@ -63,7 +67,7 @@ export class Foes {
         if (e && !isPlayer(e) && !this.troops.some(t => t.id === id) && e.dimension.id === dimension.id) this.troops.push(e);
       }
     }
-    this.list = [...dimension.getPlayers({ location: center, maxDistance: reach }), ...this.troops].filter(e => this.is(e));
+    this.list = [...everyoneIn(dimension.id).filter(p => dist(p.location, center) <= reach), ...this.troops].filter(e => this.is(e));
     return this.list;
   }
 

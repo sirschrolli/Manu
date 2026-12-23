@@ -49,6 +49,18 @@ export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20 
 }
 
 /** Name eines Gegenstands oder Blocks der Mod. */
+/**
+ * Spricht er Deutsch? Für Namensschilder und Leisten, die das Spiel nicht übersetzt. Wer eben erst beitritt oder geht, hat noch keine Sprache (danach zu
+ * fragen wirft einen Fehler) – dann gilt Deutsch.
+ */
+export function german(player) {
+  try {
+    return (player?.clientSystemInfo?.locale ?? "de").startsWith("de");
+  } catch {
+    return true;
+  }
+}
+
 export const itemName = id => t(`item.${id}`);
 /** Name einer Art, auch einer von Minecraft. */
 export const entityName = id => t(`entity.${id.replace("minecraft:", "")}.name`);

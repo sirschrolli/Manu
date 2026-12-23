@@ -1,0 +1,3 @@
+{
+  "keeper_stone witch_cauldron soul_bell weaver_nest clock_heart raven_banner": {"minecraft:block": {"components": {"kingdomsatwar:shrine": {}, "minecraft:tick": {"interval_range": [20, 20], "looping": true}}}}
+}

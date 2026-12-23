@@ -2,4 +2,12 @@
 import "./dungeon.js";
 import "./realm.js";
 import "./classic.js";
+import "./keeper.js";
+import "./witch.js";
+import "./shepherd.js";
+import "./weaver.js";
+import "./warden.js";
+import "./kuno.js";
+import "./shrines.js";
 export { startBossRoom, roomBoss, resetBossRoom, clearBossRoom } from "./rooms.js";
+export { manuelAtGate, placeManuel } from "./manuel.js";
