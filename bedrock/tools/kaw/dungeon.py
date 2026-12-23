@@ -11,7 +11,7 @@ import re
 from . import javajs, vanillastates
 from .arenas import world
 from .blocks import bedrock_state
-from .common import MOD, ROOT
+from .common import BEDROCK, MOD, ROOT
 from .javaparse import T
 from .mcstructure import Structure
 from .structures import block_entity
@@ -282,7 +282,16 @@ def worlds(ctx) -> None:
         world(ctx, f"dungeon_{name}", {"sky": fog, "fog": fog, "near": near, "far": far, "clouds": 320, "low": 0, "height": 256, "green": (0x5E7A4A, 0x4E6A3C, water)})
 
 
+def neighbours(ctx) -> None:
+    """Was andere Themen beitragen und vielleicht noch fehlt: Ein Import, den es nicht gibt, hielte alle Scripts an – darum entscheidet der Bau."""
+    room = "boss/hueter/index.js"
+    there = (BEDROCK / "bp/scripts" / room).is_file() or (ctx.bp / "scripts" / room).is_file()
+    ctx.write("bp", "scripts/dungeon/generated/neighbours.js", "// Erzeugt von tools/kaw/dungeon.py: Bosse in Räumen (be_bosse3), wenn es sie in diesem Bau gibt.\n"
+              + (f'import * as rooms from "../../{room}";\nexport const bossRooms = rooms;\n' if there else "export const bossRooms = undefined;\n"))
+
+
 def run(ctx) -> None:
+    neighbours(ctx)
     tr = scripts(ctx)
     table = Table(ctx)
     for name in sorted(tr.blocks):

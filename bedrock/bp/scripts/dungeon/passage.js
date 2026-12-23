@@ -1,0 +1,270 @@
+// Durch den Schlund und wieder heim. Hinein: Der Dungeon entsteht beim ersten Mal, und wer ankommt, steht in fertigen Räumen. Hinaus: vor den Schlund,
+// durch den man kam – mit der Beute, die einem dann gehört. Wer im Dungeon stirbt, verliert sie ganz und vom Mitgebrachten die Hälfte.
+import { EntityDamageCause, EquipmentSlot, system, world } from "@minecraft/server";
+import { emit } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
+import { alive } from "../core/combat.js";
+import { onDamage } from "../core/damage.js";
+import { particle, sound } from "../core/fx.js";
+import { actionbar, t, title } from "../core/text.js";
+import { every, guard, soon, wait } from "../core/time.js";
+import { DungeonBane } from "./generated/bane.js";
+import { START_ROOMS, prepare } from "./construction.js";
+import { hash } from "./java.js";
+import { marked, unmark } from "./loot.js";
+import { planOf } from "./plans.js";
+import { entryOf, onStray, onVisit } from "./realm.js";
+import { byGate, create, dungeonOf, plays } from "./record.js";
+import { DungeonTheme } from "./theme.js";
+import { word } from "./words.js";
+
+const GATE = "kingdomsatwar:dungeon_gate", EXIT = "kingdomsatwar:dungeon_exit";
+const COOL = 40;
+/** Wann jemand zuletzt durch einen Schlund ging (damit er nicht gleich wieder hindurchfällt) und wer gerade unterwegs ist. */
+const passed = new Map(), travelling = new Set();
+export const cool = player => passed.set(player.id, system.currentTick);
+const cooling = player => system.currentTick - (passed.get(player.id) ?? -COOL) < COOL;
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  passed.delete(playerId);
+  travelling.delete(playerId);
+});
+
+const entering = [], leaving = [], arrivals = [];
+/** Darf er hinein (sonst ein Text, warum nicht)? fn(player, gate, dungeon) */
+export const onEnter = fn => entering.push(fn);
+/** Darf er hinaus (sonst ein Text, warum nicht)? fn(player, dungeon) */
+export const onLeave = fn => leaving.push(fn);
+/** Er ist angekommen: fn(player, dungeon) */
+export const onArrive = fn => arrivals.push(fn);
+const gone = [];
+/** Er ist hinaus (heim, gestorben, fort): fn(player, dungeon) */
+export const onGone = fn => gone.push(fn);
+export const depart = (player, dungeon) => gone.forEach(fn => fn(player, dungeon));
+
+/** Am Tor zurückgewiesen: eine Zeile und ein Stoß zurück. */
+export function refuse(player, message) {
+  cool(player);
+  actionbar(player, "§c", message);
+  const v = player.getVelocity(), look = player.getViewDirection(), moving = Math.hypot(v.x, v.z) > 0.12, d = moving ? v : look, far = Math.hypot(d.x, d.z) || 1;
+  player.applyKnockback({ x: (-d.x / far) * 0.9, z: (-d.z / far) * 0.9 }, 0.25);
+  sound(player.dimension, "SHIELD_BLOCK", player.location, { volume: 0.6, pitch: 0.6 });
+}
+
+const dark = (player, hold) => player.camera.fade({ fadeColor: { red: 0, green: 0, blue: 0 }, fadeTime: { fadeInTime: 0.5, holdTime: hold, fadeOutTime: 1 } });
+
+/** Der Schlund an dieser Stelle: { d, x, y, z, axis, theme } – oder undefined. */
+export function gateAt(player) {
+  const { x, y, z } = player.location, at = { x: Math.floor(x), y: Math.floor(y + 0.1), z: Math.floor(z) }, block = player.dimension.getBlock(at);
+  return block?.typeId === GATE ? { d: player.dimension.id, ...at, axis: block.permutation.getState("kaw:axis"), theme: block.permutation.getState("kaw:theme") } : undefined;
+}
+/** Vor den Schlund, auf die Seite, von der man kam. */
+function backOf(player, { d, x, y, z, axis }) {
+  const at = player.location;
+  if (axis === "x") {
+    const side = at.z < z + 0.5 ? -1 : 1;
+    return { d, x: at.x, y, z: z + 0.5 + side * 2.2, yaw: side < 0 ? 180 : 0 };
+  }
+  const side = at.x < x + 0.5 ? -1 : 1;
+  return { d, x: x + 0.5 + side * 2.2, y, z: at.z, yaw: side < 0 ? 90 : -90 };
+}
+
+/** Durch den Schlund. */
+export async function enter(player, gate) {
+  if (travelling.has(player.id) || cooling(player)) return;
+  let dungeon = byGate(gate);
+  for (const fn of entering) {
+    const why = fn(player, gate, dungeon);
+    if (why) return refuse(player, why);
+  }
+  dungeon ??= create({ gate: { d: gate.d, x: gate.x, y: gate.y, z: gate.z, axis: gate.axis }, theme: DungeonTheme.byId(gate.theme) ?? DungeonTheme.CRYPT,
+    seed: hash(`${world.seed} ${gate.d} ${gate.x} ${gate.y} ${gate.z}`), group: everyone().length > 1 });
+  await travel(player, dungeon, backOf(player, gate));
+}
+
+/** Bringt jemanden in die Ankunft eines Dungeons. `back`: wohin er heimkehrt. */
+export async function travel(player, dungeon, back) {
+  if (travelling.has(player.id)) return;
+  travelling.add(player.id);
+  try {
+    sound(player.dimension, "PORTAL_TRIGGER", player.location, { volume: 0.6, pitch: 0.6 });
+    dark(player, 4);
+    if (!player.isValid) return;
+    await prepare(dungeon, 0, async () => {
+      if (!player.isValid || !alive(player)) return;
+      dungeon.remember(player, back);
+      const to = entryOf(dungeon, 0);
+      player.teleport(to, { dimension: dungeon.dimension, rotation: { x: 0, y: 0 }, keepVelocity: false });
+      cool(player);
+      for (let i = 0; i < 100 && player.isValid && !dungeon.contains(player); i += 2) await wait(2);
+      await wait(10);
+      if (!player.isValid || !dungeon.contains(player)) return;
+      dark(player, 0.2);
+      arrive(player, dungeon);
+    }, START_ROOMS);
+  } finally {
+    travelling.delete(player.id);
+  }
+}
+function arrive(player, dungeon) {
+  const at = player.location, plan = planOf(dungeon.seed);
+  sound(dungeon.dimension, "AMBIENT_CAVE", at, { volume: 1.2, pitch: 0.7 });
+  particle(dungeon.dimension, "reverse_portal", { ...at, y: at.y + 1 }, { count: 30, spread: { x: 0.4, y: 0.8, z: 0.4 }, speed: 0.05 });
+  // Welcher Fluch oder Segen gilt, verrät niemand – nur eine Ahnung; hat Manuel gewürfelt, steht seine Stufe da
+  const sub = dungeon.mastery ? ["§d", t(`title.kingdomsatwar.dungeon.mastery.${dungeon.mastery}`)] : dungeon.own.length ? ["§7§o", t("title.kingdomsatwar.dungeon.something")] : [""];
+  title(player, { rawtext: [{ text: "§6" }, dungeon.name] }, { rawtext: sub.map(s => (typeof s === "string" ? { text: s } : s)) }, { fadeIn: 15, stay: 80, fadeOut: 25 });
+  actionbar(player, "§e", word("layout", t(`dungeon.kingdomsatwar.shape.${plan.shape.id()}`), plan.floors));
+  emit("dungeon_entered", { player, theme: dungeon.theme.id(), tier: dungeon.mastery });
+  emit("feat", { player, id: "adventure/dungeon" });
+  for (const fn of arrivals) fn(player, dungeon);
+}
+
+// ------------------------------------------------------------------------------------------------ Heim
+/** Vor den Schlund, durch den er kam – ohne gemerkten Rückweg an sein Bett oder den Anfang der Welt. */
+export function sendHome(player, dungeon) {
+  const back = dungeon?.returnOf(player);
+  cool(player);
+  if (back) {
+    player.teleport({ x: back.x, y: back.y, z: back.z }, { dimension: world.getDimension(back.d), rotation: { x: 0, y: back.yaw }, keepVelocity: false });
+    dungeon.forget(player);
+    return;
+  }
+  const bed = player.getSpawnPoint(), start = world.getDefaultSpawnLocation(), over = world.getDimension("overworld");
+  if (bed) player.teleport({ x: bed.x + 0.5, y: bed.y, z: bed.z + 0.5 }, { dimension: bed.dimension });
+  else player.teleport({ x: start.x + 0.5, y: start.y > 319 ? (over.getTopmostBlock({ x: start.x, z: start.z })?.y ?? 80) + 1 : start.y, z: start.z + 0.5 }, { dimension: over });
+}
+/** Hinaus mit allem, was er trägt. */
+export function exit(player, dungeon) {
+  if (dungeon) depart(player, dungeon);
+  if (claim(player)) emit("feat", { player, id: "adventure/dungeon_loot" });
+  player.playSound("portal.travel", { volume: 0.3, pitch: 1.6 });
+  dark(player, 0.6);
+  sendHome(player, dungeon);
+}
+/** Durch das helle Tor. */
+export function leave(player) {
+  if (cooling(player) || travelling.has(player.id)) return;
+  const dungeon = dungeonOf(player);
+  if (dungeon && plays(player)) {
+    for (const fn of leaving) {
+      const why = fn(player, dungeon);
+      if (why) return refuse(player, why);
+    }
+  }
+  exit(player, dungeon);
+}
+/** Schriftrolle der Heimkehr: sofort hinaus, mit aller Beute, auch wenn das Tor es verböte. */
+export function escape(player) {
+  const dungeon = dungeonOf(player);
+  if (!dungeon) return false;
+  exit(player, dungeon);
+  return true;
+}
+onStray(player => {
+  if (cooling(player)) return;
+  actionbar(player, "§6", word("renewed"));
+  exit(player, undefined);
+});
+
+every(4, () => {
+  for (const player of everyone()) {
+    if (!player.isValid || travelling.has(player.id) || cooling(player)) continue;
+    const { x, y, z } = player.location;
+    let block;
+    try {
+      block = player.dimension.getBlock({ x, y: y + 0.1, z });
+    } catch {
+      continue;          // unter der Welt
+    }
+    if (block?.typeId === EXIT) leave(player);
+    else if (block?.typeId === GATE) {
+      const gate = gateAt(player);
+      if (gate) enter(player, gate);
+    }
+  }
+}, "Schlünde");
+
+// ------------------------------------------------------------------------------------------------ Beute und Tod
+const WORN = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand];
+/** Alle Plätze: Gepäck und was er trägt. */
+export function* slotsOf(player) {
+  const { container } = player.getComponent("minecraft:inventory"), worn = player.getComponent("minecraft:equippable");
+  for (let i = 0; i < container.size; i++) yield container.getSlot(i);
+  for (const slot of WORN) yield worn.getEquipmentSlot(slot);
+}
+/** Lebend hinaus: Die Beute gehört ihm. Gibt zurück, ob er welche trug. */
+export function claim(player) {
+  let any = false;
+  for (const slot of slotsOf(player)) if (slot.hasItem() && unmark(slot)) any = true;
+  return any;
+}
+/** Die Beute ist fort (Sanduhr, Seelenpfand); was er mitbrachte, bleibt. */
+export function forfeit(player) {
+  let any = false;
+  for (const slot of slotsOf(player)) {
+    if (!slot.hasItem() || !marked(slot) || rests(slot)) continue;
+    slot.setItem(undefined);
+    any = true;
+  }
+  return any;
+}
+let graves = () => false;
+/** Trägt dieser Gegenstand Grabesruhe (er bleibt dem Toten ganz)? Wer es weiß, sagt es hier. */
+export const onGrave = fn => (graves = fn);
+const rests = slot => graves(slot.getItem());
+
+/** Die Abrechnung beim Tod. Was bleibt, trägt „bleibt beim Tod“ und liegt danach noch an seinem Platz. */
+function settle(player, dungeon) {
+  const mercy = dungeon.has(DungeonBane.MERCY), greedy = dungeon.has(DungeonBane.GREEDY_DEATH);
+  for (const slot of slotsOf(player)) {
+    if (!slot.hasItem()) continue;
+    if (!rests(slot)) {
+      if (marked(slot) || greedy || (!mercy && slot.amount === 1 && Math.random() < 0.5)) {
+        slot.setItem(undefined);
+        continue;
+      }
+      if (!mercy && slot.amount > 1) slot.amount -= Math.floor(slot.amount / 2);
+    }
+    slot.keepOnDeath = true;
+  }
+}
+/** Wer gerade stirbt (dann hält ihn nichts mehr auf) und wer nach dem Erwachen vor den Schlund gehört. */
+const dying = new Set(), homeward = new Map();
+const before = [];
+/** Kurz bevor abgerechnet wird: fn(player, dungeon) */
+export const onDying = fn => before.push(fn);
+
+onDamage("Tod im Dungeon", 295, hit => {
+  const player = hit.target;
+  if (player.typeId !== "minecraft:player" || hit.amount < hit.health || dying.has(player.id)) return;
+  const dungeon = dungeonOf(player);
+  if (!dungeon || !plays(player)) return;
+  // (ein Totem rettet ihn, das macht das Spiel selbst)
+  const worn = player.getComponent("minecraft:equippable");
+  if ([EquipmentSlot.Mainhand, EquipmentSlot.Offhand].some(slot => worn.getEquipment(slot)?.typeId === "minecraft:totem_of_undying")) return;
+  hit.cancel = true;
+  dying.add(player.id);
+  const { attacker, cause } = hit;
+  soon(() => {
+    if (!player.isValid) return void dying.delete(player.id);
+    for (const fn of before) fn(player, dungeon);
+    settle(player, dungeon);
+    depart(player, dungeon);
+    homeward.set(player.id, { dungeon, back: dungeon.returnOf(player) });
+    player.applyDamage(1e6, attacker?.isValid ? { cause, damagingEntity: attacker } : { cause: cause === EntityDamageCause.none ? EntityDamageCause.override : cause });
+    if (alive(player)) player.kill();
+    dying.delete(player.id);
+  }, "Tod im Dungeon");
+});
+world.afterEvents.playerSpawn.subscribe(guard("Erwachen", ({ player, initialSpawn }) => {
+  for (const slot of slotsOf(player)) if (slot.hasItem() && slot.keepOnDeath) slot.keepOnDeath = false;
+  const home = homeward.get(player.id);
+  if (!home || initialSpawn) return;
+  homeward.delete(player.id);
+  if (home.back) home.dungeon.remember(player, home.back);
+  sendHome(player, home.dungeon);
+}));
+onVisit((dungeon, player) => {
+  // (eingestürzt, während er abgemeldet war: collapse.js holt ihn heraus)
+  if (!dungeon.collapsed) return false;
+  return true;
+});

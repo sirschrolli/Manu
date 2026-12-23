@@ -1,0 +1,19 @@
+# Texte der Java-Mod für Dungeons, Flüche, Manuel, Händler, Spiegelwelt, Tempelfallen, Geheimgänge und Labyrinthe
+dungeon.kingdomsatwar.*
+message.kingdomsatwar.dungeon.*
+message.kingdomsatwar.dungeon_master.*
+message.kingdomsatwar.dungeon_rank.*
+message.kingdomsatwar.dungeon_trader.*
+message.kingdomsatwar.dungeon_locked_chest.*
+message.kingdomsatwar.mirror.*
+message.kingdomsatwar.mirror_image.*
+message.kingdomsatwar.mirror_ring.*
+message.kingdomsatwar.labyrinth.*
+title.kingdomsatwar.dungeon.*
+title.kingdomsatwar.dungeon_rank
+screen.kingdomsatwar.dungeon_master.*
+hud.kingdomsatwar.dungeon_watch.*
+entity.kingdomsatwar.champion
+entity.kingdomsatwar.death_priest
+entity.kingdomsatwar.mirror_image.shade
+tooltip.kingdomsatwar.dungeon_loot
