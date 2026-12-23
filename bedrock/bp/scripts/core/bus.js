@@ -134,6 +134,8 @@
 //   immortal           player                       behält er sein Hab und Gut, wenn er in einer Kampfwelt fällt?   Held
 //   waiting            player                       steht er noch im Warteraum oder sieht das Intro?            Gruppe
 //   land               player                       in welcher Gegend einer eigenen Welt? Biom wie in Java, „glimmerwood“   Bauwerke (Welten)
+//   land               dimension, x, y, z           Gegend einer eigenen Welt (Java-Biom ohne Namensraum, „shadow_forest“); undefined,      Bauwerke
+//                                                   wo keine ist oder ihr Boden noch fehlt
 //   regeneration       entity, quiet                Leben je Sekunde für ein verwundetes Monster oder einen     Bosse (sonst mobs/hardness.js:
 //                                                   Boss; quiet: Ticks seit seiner letzten Wunde                0,5 nach fünf Sekunden Ruhe)
 import { world } from "@minecraft/server";
