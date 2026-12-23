@@ -19,5 +19,8 @@ ausgelöst und traf, beide Hälften des Kampfes, Sieg, Beute und Rückruf sind g
 | Phasmor, der Leerwandlerkönig, und das Phasenheiligtum (seit 1.5) | fertig | Wasser heißt: ein Wurftrank trifft ihn, oder er steht darin |
 | Die Meerhexe und die Hexengrotte (seit 0.97) | fertig | |
 | Der Steinhüter und der alte Mondsteinbruch (seit 0.96) | fertig | |
-| Neu in 3.2.8: Manuel der Dungeon Master (der Kampf) | fertig | Nach einem Neustart mitten im Kampf geht er weiter, statt von vorn zu beginnen; Dungeon und Tor: be_dungeon |
-| Neu in 3.1.1: Labyrinth und Minotaurus (der Minotaurus) | fertig | Labyrinth: be_dungeon |
+
+Der Kampf gegen Manuel (Neu in 3.2.8) und der Minotaurus (Neu in 3.1.1) stehen ebenfalls und sind geprüft; Dungeon, Tor und Labyrinth gehören be_dungeon. Unterbricht ein Neustart den
+Kampf gegen Manuel, geht er danach weiter, statt von vorn zu beginnen.
+
+Nur ein echtes Gerät kann zeigen: Gesten, Haltungen und Leuchten der Bosse, wie glatt Quetzaras Leib gleitet, wie dicht die Teilchen auf dem Handy sind.

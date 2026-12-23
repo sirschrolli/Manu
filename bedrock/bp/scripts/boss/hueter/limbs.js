@@ -9,31 +9,39 @@ import { every, report, soon } from "../../core/time.js";
 import { yawOf } from "../core/index.js";
 
 const limbs = new Map(), RAD = 180 / Math.PI;
+/** So viel seiner Bewegung bleibt einem Glied nach jedem Tick (gemessen; senkrecht alles). Der Rest wird vom nächsten Ruck abgezogen – das spart, es erst anzuhalten. */
+const KEEPS = 0.546, REST = { x: 0, y: 0, z: 0 };
 let turn = 0;
 
 export class Limb {
   /** Wirft, wenn der Ort nicht geladen ist. */
   constructor(boss, name, at, more) {
     this.entity = boss.dimension.spawnEntity(`kingdomsatwar:${name}`, at);
-    Object.assign(this, { boss, id: this.entity.id, at: { ...at }, yaw: 0, pitch: 0, moving: false, gone: false, beat: turn++ % 8 }, more);
+    Object.assign(this, { boss, id: this.entity.id, at: { ...at }, v: REST, yaw: 0, pitch: 0, gone: false, beat: turn++ % 16 }, more);
     limbs.set(this.id, this);
+  }
+  /** Liegt es ganz still? Erst dann darf man aufhören, `go` zu rufen. */
+  get still() {
+    const { v } = this;
+    return Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) < 0.004;
   }
   /** Nach diesem Tick liegt es genau dort und zeigt in diese Richtung. */
   go(to, dir) {
     const { entity } = this;
     try {
-      if (++this.beat % 8 === 0) this.at = entity.location;
-      const d = { x: to.x - this.at.x, y: to.y - this.at.y, z: to.z - this.at.z }, far = Math.abs(d.x) + Math.abs(d.y) + Math.abs(d.z);
-      if (far > 8) entity.teleport(to);
-      else if (far > 0.004) {
+      if (++this.beat % 16 === 0) this.at = entity.location;
+      const { at, v } = this, d = { x: to.x - at.x, y: to.y - at.y, z: to.z - at.z }, push = { x: d.x - v.x * KEEPS, y: d.y - v.y, z: d.z - v.z * KEEPS };
+      if (Math.abs(d.x) + Math.abs(d.y) + Math.abs(d.z) > 8) {
         entity.clearVelocity();
-        entity.applyImpulse(d);
-        this.moving = true;
-      } else if (this.moving) {
-        entity.clearVelocity();
-        this.moving = false;
+        entity.teleport(to);
+        [this.at, this.v] = [{ x: to.x, y: to.y, z: to.z }, REST];
+      } else if (Math.abs(push.x) + Math.abs(push.y) + Math.abs(push.z) > 0.003) {
+        entity.applyImpulse(push);
+        [this.at, this.v] = [{ x: to.x, y: to.y, z: to.z }, d];
+      } else {
+        this.v = { x: v.x * KEEPS, y: v.y, z: v.z * KEEPS };
+        this.at = { x: at.x + this.v.x, y: at.y + this.v.y, z: at.z + this.v.z };
       }
-      this.at = { x: to.x, y: to.y, z: to.z };
       // (feiner als zwei Grad sieht es niemand)
       const yaw = Math.round(yawOf(dir) / 2) * 2, pitch = Math.round(-Math.atan2(dir.y, Math.hypot(dir.x, dir.z)) * RAD / 2) * 2;
       if (yaw === this.yaw && pitch === this.pitch) return;

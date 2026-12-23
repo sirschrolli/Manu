@@ -107,7 +107,7 @@ class Serpent {
       trail.pop();
     }
     // liegt sie still, bleiben auch die Glieder, wo sie sind
-    const calm = far < 0.001 && Math.abs(this.goal - this.rear) < 0.004 && boss.yaw === this.yaw && !this.whip && this.whole && boss.age % 40 && Math.abs((this.floor ?? this.at.y) - this.at.y) < 0.001;
+    const calm = far < 0.001 && Math.abs(this.goal - this.rear) < 0.004 && boss.yaw === this.yaw && !this.whip && this.whole && boss.age % 40 && this.limbs.every(({ body, gone }) => gone || body?.still) && Math.abs((this.floor ?? this.at.y) - this.at.y) < 0.001;
     this.rear += (this.goal - this.rear) * (this.quick ? 0.5 : 0.2);
     if (!calm) this.lay();
     this.yaw = boss.yaw;
