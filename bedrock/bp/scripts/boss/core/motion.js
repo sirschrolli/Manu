@@ -5,6 +5,10 @@ import { middle } from "./foes.js";
 import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
 
 export const MOTION = {
+  /** So steht er, wenn er weder fliegt noch springt: Schwimmer (`swims`) und Schwebende (`floats`) ohne Schwerkraft. */
+  get still() {
+    return this.def.swims || this.def.floats ? "water" : "ground";
+  },
   /** ground: Schwerkraft und Stufen; air, water: frei schwebend; ghost: durch Blöcke hindurch. */
   setMode(mode) {
     if (this.mode === mode && this.modeSet) return;

@@ -10,7 +10,7 @@
 //   stand(dim, "spike", at, { width, height, ticks })                 Säule, Felsspitze, Eiskristall, Ranke, Faust
 //   bolt(dim, at, color)                                              Blitz vom Himmel (nur zu sehen)
 import { CameraShakeType, MolangVariableMap } from "@minecraft/server";
-import { sound as playSound } from "../../core/fx.js";
+import { particleShare, sound as playSound } from "../../core/fx.js";
 import { dist } from "../../core/vec.js";
 
 /** Reihen und Felder der Bilder (wie in tools/kaw/bossart.py). */
@@ -41,6 +41,7 @@ export const defineShapes = (set, names) => names.forEach((name, tile) => more.s
 const shapeOf = name => more.get(name) ?? ["boss", SHAPES.indexOf(name)];
 
 function spawn(dimension, effect, at, color, values, dir, set = "boss") {
+  if (values.n === 0) return;
   try {
     const map = new MolangVariableMap();
     map.setColorRGB("variable.color", tint(color));
@@ -59,22 +60,26 @@ function look(sprite, color, glow) {
   return [row < 0 ? 9 : row, color ?? (own ? own[1] : 0xffffff), (glow ?? (own ? own[2] : sprite === "glow" || sprite === "spark" || sprite === "star")) ? "_glow" : ""];
 }
 
-const few = n => Math.max(1, Math.min(90, Math.round(n)));
+/** Höchstens 90 Funken auf einmal, und so viele, wie die Spieler in der Nähe sehen wollen. Linien und Kreisausschnitte (`sign`) zeigen Gefahr: ein Drittel bleibt immer. */
+function few(n, dimension, at, sign = false) {
+  const share = particleShare(dimension, at);
+  return share <= 0 && !sign ? 0 : Math.max(1, Math.min(90, Math.round(n * (sign ? Math.max(0.35, share) : share))));
+}
 
 export function burst(dimension, sprite, at, { n = 16, radius = 0.6, speed = 2, size = 0.3, ticks = 16, lift = 0, drag = 1.2, color, glow } = {}) {
   const [row, tone, end] = look(sprite, color, glow);
-  spawn(dimension, "burst" + end, at, tone, { row, n: few(n), radius, speed, size, life: ticks / 20, lift, drag });
+  spawn(dimension, "burst" + end, at, tone, { row, n: few(n, dimension, at), radius, speed, size, life: ticks / 20, lift, drag });
 }
 
 /** `dir`: Richtung (Länge 1), `speed`: Blöcke je Sekunde, `spread`: Streuung in Blöcken je Sekunde. */
 export function spray(dimension, sprite, at, dir, { n = 8, speed = 16, spread = 2.5, size = 0.45, ticks = 18, lift = 0, drag = 0.6, color, glow } = {}) {
   const [row, tone, end] = look(sprite, color, glow);
-  spawn(dimension, "spray" + end, at, tone, { row, n: few(n), spread, size, life: ticks / 20, lift, drag }, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
+  spawn(dimension, "spray" + end, at, tone, { row, n: few(n, dimension, at), spread, size, life: ticks / 20, lift, drag }, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed });
 }
 
 function round(dimension, sprite, at, { n, r0, r1 = r0, grow = 0, a0 = 0, span = 360, spin = 0, height = 0.1, up = 0, size = 0.28, ticks = 12, color, glow }) {
   const [row, tone, end] = look(sprite, color, glow);
-  spawn(dimension, "ring" + end, at, tone, { row, n: few(n), r0, r1, grow, a0, span, spin, height, up, size, life: ticks / 20 });
+  spawn(dimension, "ring" + end, at, tone, { row, n: few(n, dimension, at, span < 360), r0, r1, grow, a0, span, spin, height, up, size, life: ticks / 20 });
 }
 
 /** Ring aus Funken; `grow` Blöcke je Sekunde nach außen, `up` nach oben. */
@@ -90,14 +95,14 @@ export const column = (dimension, sprite, at, radius, height, { n = 22, up = 3, 
 /** Schraube aus drei Armen (Wirbelsturm): unten r0, oben r1. */
 export function helix(dimension, sprite, at, { height = 8, r0 = 0.4, r1 = 2.4, turns = 1.7, spin = 500, angle = 0, n = 36, size = 0.35, ticks = 6, up = 0, color, glow } = {}) {
   const [row, tone, end] = look(sprite, color, glow);
-  spawn(dimension, "helix" + end, at, tone, { row, n: few(n), r0, r1, turns, spin, a0: angle * 180 / Math.PI, height, up, size, life: ticks / 20 });
+  spawn(dimension, "helix" + end, at, tone, { row, n: few(n, dimension, at), r0, r1, turns, spin, a0: angle * 180 / Math.PI, height, up, size, life: ticks / 20 });
 }
 
 /** Funken entlang der Strecke. */
 export function line(dimension, sprite, from, to, { n, spread = 0.15, size = 0.25, ticks = 8, up = 0, color, glow } = {}) {
   const [row, tone, end] = look(sprite, color, glow);
   const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
-  spawn(dimension, "line" + end, from, tone, { row, n: few(n ?? dist(from, to) * 2.5), spread, size, up, life: ticks / 20 }, dir);
+  spawn(dimension, "line" + end, from, tone, { row, n: few(n ?? dist(from, to) * 2.5, dimension, from, true), spread, size, up, life: ticks / 20 }, dir);
 }
 
 /** Liegendes Bild am Boden (SHAPES): Halbmesser von r0 nach r1. */

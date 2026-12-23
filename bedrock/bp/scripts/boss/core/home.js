@@ -55,7 +55,7 @@ export const HOMING = {
   reset() {
     if (this.attack) this.endAttack();
     this.rest();
-    this.setMode("ground");
+    this.setMode(this.still);
     this.setState("sleep");
     this.phase = 1;
     this.stage = 0;
@@ -63,6 +63,7 @@ export const HOMING = {
     this.tough = 1;
     this.transition = this.dazed = 0;
     this.shielded = this.armored = false;
+    this.scene = undefined;
     this.threat.clear();
     this.members.clear();
     this.jobs = [];

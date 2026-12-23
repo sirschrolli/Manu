@@ -69,6 +69,7 @@ export class Boss {
     this.stage = 0;
     this.shielded = false;
     this.shieldLeft = 0;
+    this.scene = undefined;
     this.dazed = 0;
     this.act = 0;
     this.data = {};
@@ -192,8 +193,8 @@ export class Boss {
   }
 
   // ------------------------------------------------------------------------------------------------------------ Schaden und Zeichen
-  /** Fügt Schaden zu (Rüstung und Schild zählen wie bei jedem Schlag); `cause`: magic, fire, entityExplosion … */
-  hurt(target, damage, cause = "entityAttack") {
+  /** Fügt Schaden zu (Rüstung und Schild zählen wie bei jedem Schlag); `cause`: magic, fire, entityExplosion … (Vorgabe: def.cause) */
+  hurt(target, damage, cause = this.def.cause ?? "entityAttack") {
     if (!alive(target)) return false;
     if (isPlayer(target)) this.join(target);
     const done = hurt(target, damage * this.power, this.entity, cause);
@@ -222,10 +223,11 @@ export class Boss {
   fling(target, v) {
     impulse(target, v);
   }
-  /** Nichts dringt mehr durch: `{ left: Schaden, der ihn zerbricht }`, ohne: fort mit dem Schild. Siehe `ward` und `raise` (bricks/magic.js). */
+  /** Nichts dringt mehr durch: `{ left: Schaden, der ihn zerbricht }` oder `{ hits: so viele Treffer }`, ohne: fort mit dem Schild. Siehe `ward` und `raise`. */
   shield(state) {
     this.shielded = !!state;
-    if (state) this.shieldLeft = state.left ?? Infinity;
+    this.shieldHits = !!state?.hits;
+    if (state) this.shieldLeft = state.hits ?? state.left ?? Infinity;
     updateBar(this);
   }
   /** Ein Panzer, der viel abhält (der Schutz selbst steht in `guard`): Die Leiste zeigt ihn wie einen Schild. */
@@ -263,16 +265,48 @@ export class Boss {
     this.jobs.push({ i: 0, ticks, tick: undefined, end: fn });
   }
 
+  /**
+   * Eine Szene mitten im Kampf (Wiedergeburt, Kokon): `ticks` lang tut er nichts anderes – `tick(boss, i)`, `end(boss, ganz)` –, und jeder Treffer geht an
+   * `hurt(boss, hit)`, das zurückgibt, wie viel davon durchkommt (ohne: nichts). `endScene()` bricht sie ab.
+   */
+  perform(scene) {
+    if (this.attack) this.endAttack();
+    this.scene = { i: 0, ...scene };
+    if (scene.clip) this.gesture(scene.clip);
+  }
+  endScene(whole = false) {
+    const { scene } = this;
+    this.scene = undefined;
+    if (!scene) return;
+    this.rest();
+    this.idle = 10;
+    try {
+      scene.end?.(this, whole);
+    } catch (error) {
+      report(`Boss ${this.name}: Ende der Szene`, error);
+    }
+  }
+  plays() {
+    const { scene } = this;
+    this.stop();
+    try {
+      scene.tick?.(this, scene.i);
+    } catch (error) {
+      report(`Boss ${this.name}: Szene`, error);
+    }
+    if (this.scene === scene && ++scene.i >= scene.ticks) this.endScene(true);
+  }
+
   // ------------------------------------------------------------------------------------------------------------ Gesten
-  /** Spielt eine Geste (in der Luft die Luftfassung) im Tempo des Angriffs, bis `rest()` oder zur nächsten. */
+  /** Spielt eine Geste (in der Luft die Luftfassung) im Tempo des Angriffs, bis `rest()` oder zur nächsten. `def.clips`: leiht sie sich von diesem Wesen. */
   gesture(clip, tempo = 1) {
-    const clips = CLIPS[this.name] ?? {};
+    const from = this.def.clips ?? this.name, clips = CLIPS[from] ?? {};
     const name = this.flying && clips[`${clip}_air`] ? `${clip}_air` : clip;
     if (!clips[name]) return;
     this.act = (this.act + 2) % 64;
     this.entity.setProperty("kingdomsatwar:act", this.act);
     this.entity.setProperty("kingdomsatwar:tempo", clamp(tempo, 0.5, 2));
-    this.entity.playAnimation(`animation.kaw.${this.name}.${name}`, { controller: "kaw_act", blendOutTime: 0.2, stopExpression: `query.property('kingdomsatwar:act') == ${this.act + 1}` });
+    this.entity.playAnimation(`animation.kaw.${from}.${name}`, { controller: "kaw_act", blendOutTime: 0.2, stopExpression: `query.property('kingdomsatwar:act') == ${this.act + 1}` });
     this.data.gesture = name;
   }
   rest() {
@@ -320,7 +354,7 @@ export class Boss {
     this.idle = 20;
     this.modeTicks = 0;
     this.call("awaken", "end");
-    if (this.mode === "ghost") this.setMode("ground");
+    if (this.mode === "ghost") this.setMode(this.still);
   }
 
   call(part, name, ...args) {
@@ -351,6 +385,7 @@ export class Boss {
       case "returning": this.returns(); break;
       case "slumber":
         this.stop();
+        if (this.stateTicks === 1) this.gesture("state_slumber");
         this.call("slumber", "tick", this.stateTicks);
         if (this.stateTicks >= (this.def.slumber?.ticks ?? 60)) this.slumbers();
         break;
@@ -415,6 +450,7 @@ export class Boss {
 
   // ------------------------------------------------------------------------------------------------------------ Kampf
   fights() {
+    if (this.scene) return this.plays();
     this.phases();
     this.modeTicks++;
     if (this.transition > 0) return this.transits();
@@ -614,7 +650,8 @@ export class Boss {
       report(`Boss ${this.name}: Ende von ${attack.name}`, error);
     }
     const rage = this.rage;
-    this.ready.set(attack.name, this.age + Math.round((attack.cooldown ?? 60) * (1 - 0.5 * rage)));
+    const rest = typeof attack.cooldown === "function" ? attack.cooldown(this) : attack.cooldown ?? 60;
+    this.ready.set(attack.name, this.age + Math.round(rest * (1 - 0.5 * rage)));
     const [low, high] = this.def.pause ?? [16, 30];
     this.idle = Math.round(lerp(rage, low, low * 0.2) + rand(0, lerp(rage, high - low, (high - low) * 0.35)));
     const chain = this.def.chain === false ? 0 : this.phase >= 3 ? 0.45 : this.phase === 2 ? 0.2 : 0;
@@ -645,11 +682,12 @@ export class Boss {
     if (this.state === "dying") return;
     if (this.def.refuseDeath?.(this, killer)) return;
     if (this.attack) this.endAttack();
+    this.scene = undefined;
     this.fury?.stop();
     this.killer = killer;
     this.setState("dying");
     this.vel = { x: 0, y: 0, z: 0 };
-    if (this.mode === "air" || this.mode === "ghost") this.setMode("ground");
+    if (this.mode === "air" || this.mode === "ghost") this.setMode(this.still);
     this.health.setCurrentValue(1);
     hideBar(this);
     for (const player of this.players(this.reach * 1.5)) if (fighter(player)) this.join(player, true);
@@ -714,7 +752,7 @@ export class Boss {
   }
 }
 
-Object.assign(Boss.prototype, MOTION, HOMING);
+for (const part of [MOTION, HOMING]) Object.defineProperties(Boss.prototype, Object.getOwnPropertyDescriptors(part));
 
 /** Druckwelle und Gebrüll beim Phasenwechsel, wie bei allen Drachen (für def.transition). */
 export function uproar({ sprite, afflict, clip = "roar" } = {}) {

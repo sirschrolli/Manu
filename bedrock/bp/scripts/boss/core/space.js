@@ -37,6 +37,14 @@ export function segmentDistance(p, a, b) {
 export const inBox = ({ min, max }, p) => p.x >= min.x && p.x <= max.x && p.z >= min.z && p.z <= max.z && p.y >= min.y - 2 && p.y <= max.y + 1;
 /** Holt einen Punkt in den Raum zurück, `edge` Blöcke von der Wand. */
 export const clampBox = ({ min, max }, p, edge = 0) => ({ x: clamp(p.x, min.x + edge, max.x - edge), y: p.y, z: clamp(p.z, min.z + edge, max.z - edge) });
+/** Ein Fächer von `count` Richtungen um `d`, `degrees` Grad auseinander; ihre Startpunkte liegen `gap` Blöcke auseinander auf einem Bogen durch `from`, sonst träfen Geschosse einander. */
+export function fanOut(from, d, count, degrees, gap = 0.75) {
+  const step = degrees * RAD, r = count > 1 ? gap / (2 * Math.sin(step / 2)) : 0;
+  return Array.from({ length: count }, (_, i) => {
+    const dir = spin(d, (i - (count - 1) / 2) * step);
+    return { dir, at: { x: from.x + (dir.x - d.x) * r, y: from.y, z: from.z + (dir.z - d.z) * r } };
+  });
+}
 /** Weicher Übergang 0..1. */
 export const smooth = x => {
   const t = clamp(x, 0, 1);

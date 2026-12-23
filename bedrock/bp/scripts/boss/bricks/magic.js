@@ -67,21 +67,21 @@ export const blinks = ({ count = 1, warn = 8, gap = 14, near, far, behind, sprit
 }, more);
 
 /**
- * Schild: Von Tick `hit` an prallt alles ab, bis `ticks` vorbei sind, `hits` Treffer ihn zerbrachen (`strength`: so viel Schaden, als Anteil seines Lebens)
- * oder `until(boss)` wahr wird. `broken(boss)`: Er zerbrach; er ist dann `stun` Ticks benommen. Die Leiste zeigt ihn.
+ * Schild: Von Tick `hit` an prallt alles ab, bis `last` Ticks vorbei sind, `hits` Treffer ihn zerbrachen (oder `strength`: so viel Schaden, als Anteil
+ * seines Lebens) oder `until(boss)` wahr wird. `broken(boss)`: Er zerbrach; er ist dann `stun` Ticks benommen. Die Leiste zeigt ihn.
  */
-export const ward = ({ hit = 14, last = 160, strength, until, broken, stun = 40, sprite = "glow", color, sound = ["BEACON_ACTIVATE", 2, 1.3], shatter = ["GLASS_BREAK", 2.5, 0.7], ...more }) => attack({
+export const ward = ({ hit = 14, last = 160, strength, hits, until, broken, stun = 40, sprite = "glow", color, sound = ["BEACON_ACTIVATE", 2, 1.3], shatter = ["GLASS_BREAK", 2.5, 0.7], ...more }) => attack({
   ticks: hit + 12, cooldown: 700, phase: 2, weight: 2,
   tick(boss, target, t) {
     if (t !== hit) return;
     noise(boss, sound);
-    raise(boss, { last, strength, until, broken, stun, sprite, color, shatter });
+    raise(boss, { last, strength, hits, until, broken, stun, sprite, color, shatter });
   },
 }, more);
 
 /** Zieht einen Schild hoch (auch außerhalb eines Angriffs). */
-export function raise(boss, { last = 160, strength, until, broken, stun = 40, sprite = "glow", color, shatter } = {}) {
-  boss.shield({ left: strength === undefined ? Infinity : strength * (boss.def.health ?? boss.body.health) });
+export function raise(boss, { last = 160, strength, hits, until, broken, stun = 40, sprite = "glow", color, shatter } = {}) {
+  boss.shield({ hits, left: strength === undefined ? Infinity : strength * (boss.def.health ?? boss.body.health) });
   const r = boss.body.width * 0.7 + 0.5;
   boss.during(last, i => {
     if (!boss.shielded) return false;
@@ -96,8 +96,7 @@ export function raise(boss, { last = 160, strength, until, broken, stun = 40, sp
     if (!cracked) return;
     noise(boss, shatter);
     burst(boss.dimension, "star", boss.center, { n: 50, radius: r, speed: 6, color: color ?? boss.color });
-    if (boss.attack) boss.endAttack();
-    boss.stun(stun);
+    if (stun) boss.stun(stun);
     broken?.(boss);
   });
 }

@@ -161,6 +161,8 @@ class Boss:
     def face(self, data):
         description = data["minecraft:client_entity"]["description"]
         scripts = description.setdefault("scripts", {})
+        if "variable.hals = 0;" in scripts.get("initialize", []):
+            return False                           # (schon geschehen: Der Bau setzt auf ein fertiges Paket auf)
         if "parts" in self.entry:
             off = lambda i: f"math.mod(math.floor(query.property('kingdomsatwar:off') / {2 ** i}), 2)"
             description["render_controllers"] = [{name: f"({when}) && !{off(0)}" for name, when in (c if isinstance(c, dict) else {c: "1"}).items()} for c in description["render_controllers"]]
@@ -182,7 +184,7 @@ class Boss:
 
 
 def run(ctx):
-    from . import arenas, bossart, bossbars, welten
+    from . import arenas, bossart, bossbars, mages, welten
     own = entries()
     bodies = {}
     count = 0
@@ -194,6 +196,7 @@ def run(ctx):
     ctx.write("bp", "scripts/data/bosses.js", "// Erzeugt von tools/kaw/bosses.py: Leben, Rüstung, Tempo, Größe und Trefferzonen der Bosse (aus den Werten der Java-Mod).\n"
               "export const BODIES = {\n" + "".join(f"  {json.dumps(k)}: {json.dumps(x, separators=(',', ':'))},\n" for k, x in bodies.items()) + "};\n")
     ctx.report(f"{count} Bosse")
+    mages.run(ctx)
     bossart.run(ctx)
     bossbars.run(ctx)
     arenas.run(ctx)

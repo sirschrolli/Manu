@@ -1,7 +1,7 @@
 // Aus der Ferne: Odem, Strahl, Salve.
 import { middle } from "../core/foes.js";
 import { burst, line, spray } from "../core/fx.js";
-import { RAD, segmentDistance, spin, unit, wallAt } from "../core/space.js";
+import { fanOut, RAD, segmentDistance, spin, unit, wallAt } from "../core/space.js";
 import { steer } from "../core/sky.js";
 import { aim as aimed, shoot } from "../core/shots.js";
 import { amount, attack, noise, spotOf, when } from "./base.js";
@@ -70,7 +70,7 @@ export const volley = ({ shot = "fireball", count = 4, first = 14, every = 8, sp
     if (t < first || (t - first) % every || (t - first) / every >= amount(count, boss)) return;
     const from = spotOf(boss, spot, target), n = amount(fan, boss);
     const straight = aimed(from, target, lead, spread);
-    for (let i = 0; i < n; i++) shoot(boss, shot, from, spin(straight, (i - (n - 1) / 2) * angle * RAD), speed, damage, typeof extra === "function" ? extra(boss, target, i) : extra);
+    fanOut(from, straight, n, angle).forEach(({ at, dir }, i) => shoot(boss, shot, at, dir, speed, damage, typeof extra === "function" ? extra(boss, target, i) : extra));
     noise(boss, sound, from);
   },
 }, more);

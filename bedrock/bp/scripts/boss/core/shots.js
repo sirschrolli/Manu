@@ -6,14 +6,17 @@
 import { system, world } from "@minecraft/server";
 import { LOOKS } from "../../data/looks.js";
 import { alive } from "../../core/combat.js";
-import { every, report } from "../../core/time.js";
+import { every, guard, report } from "../../core/time.js";
 import { dist } from "../../core/vec.js";
 import { AFFLICT, isPlayer, middle } from "./foes.js";
 import { blast, burst, flat, sound } from "./fx.js";
 import { groundY, unit } from "./space.js";
 import { placeFor } from "./temp.js";
 
-/** Größe, Wirkungskreis, Dauer der Wirkung in Sekunden, fällt es (Blöcke je Tick²), Funken der Spur, Klang, Stoß. */
+/**
+ * Größe, Wirkungskreis, Dauer der Wirkung in Sekunden, fällt es (Blöcke je Tick²), Funken der Spur, Klang, Stoß. `direct`: trifft nur den, den es berührt;
+ * `least`: so viel des Schadens bleibt am Rand (Anteil). `guided`: `guide(shot)` lenkt es (`shot.v`), `returns`: Ein Schlag wirft es zurück auf den Boss.
+ */
 export const KINDS = {
   fireball: { size: 1, radius: 3, seconds: 4, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 1.6, 0.8], big: false },
   meteor: { size: 2.2, radius: 4.2, seconds: 5, falls: 0.04, trail: "flame", hit: AFFLICT.burn, sound: ["GENERIC_EXPLODE", 3, 0.8], big: true },
@@ -27,34 +30,43 @@ export const KINDS = {
   bubble: { size: 1.5, radius: 3.2, seconds: 4, trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
   soul_bolt: { size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },
 };
-/** Weitere Arten anmelden (eigenes Wesen über `entity`, seine Gestalt als Nummer über `look`, eigene Folgen über `burst(shot, ort)`). */
+/** Weitere Arten anmelden (eigenes Wesen über `entity`, seine Gestalt als Nummer oder Name über `look`, eigene Folgen über `burst(shot, ort)`). */
 export const defineShot = (name, kind) => void (KINDS[name] = { size: 1, radius: 2.5, seconds: 0, trail: "glow", ...kind });
 
 const flying = new Map();
 
 export function shoot(boss, name, from, dir, speed, damage, more = {}) {
-  const kind = KINDS[name], id = kind.entity ?? "kingdomsatwar:boss_projectile";
-  const d = unit(dir);
+  const kind = KINDS[name], d = unit(dir);
+  const shot = { boss, name, kind, damage: damage * boss.power, born: system.currentTick, v: { x: d.x * speed, y: d.y * speed, z: d.z * speed }, steered: !!(kind.rolls || kind.guided || more.guide), ...more };
+  return launch(shot, from) ? shot : undefined;
+}
+/** Setzt das Wesen des Geschosses in die Welt und schickt es auf die Reise. */
+function launch(shot, from) {
+  const { boss, kind, name } = shot, id = kind.entity ?? "kingdomsatwar:boss_projectile";
   try {
-    const entity = boss.dimension.spawnEntity(id, from);
-    const looks = LOOKS[id.split(":")[1]];
-    const look = typeof kind.look === "number" ? kind.look : looks?.findIndex(keys => keys.includes(more.look ?? name)) ?? -1;
+    const entity = boss.dimension.spawnEntity(id, from), looks = LOOKS[id.split(":")[1]];
+    const look = typeof kind.look === "number" ? kind.look : looks?.findIndex(keys => keys.includes(shot.look ?? kind.look ?? name)) ?? -1;
     if (look > 0) entity.setProperty("kingdomsatwar:look", look);
-    const shot = { entity, id: entity.id, boss, name, kind, damage: damage * boss.power, born: system.currentTick, at: from, v: { x: d.x * speed, y: d.y * speed, z: d.z * speed }, ...more };
+    Object.assign(shot, { entity, id: entity.id, at: from });
     const flight = entity.getComponent("minecraft:projectile");
-    if (kind.rolls || kind.guided || more.guide) {
-      shot.steered = true;                              // das Script führt es selbst
-    } else if (flight) {
-      flight.owner = boss.entity;
+    if (flight) flight.owner = boss.entity;
+    if (!shot.steered && flight) {                        // sonst führt es das Script selbst
       flight.gravity = kind.falls ?? 0;
       flight.shoot(shot.v, { uncertainty: 0 });
     } else shot.steered = true;
     flying.set(shot.id, shot);
-    return shot;
+    return true;
   } catch (error) {
     report(`Geschoss ${name}`, error);
-    return undefined;
+    return false;
   }
+}
+/** Es traf jemanden, dem es nichts tut (Diener, Spiegelbilder, andere Bosse): Dahinter fliegt es weiter. */
+function pierce(shot, at) {
+  const v = shot.steered || shot.kind.falls ? shot.v : shot.entity.isValid ? shot.entity.getVelocity() : shot.v, l = Math.hypot(v.x, v.y, v.z) || 1;
+  flying.delete(shot.id);
+  if (shot.entity.isValid) shot.entity.remove();
+  launch(shot, { x: at.x + v.x / l * 1.6, y: at.y + v.y / l * 1.6, z: at.z + v.z / l * 1.6 });
 }
 
 /** Richtung vom Maul zum Ziel mit Vorhalt und etwas Streuung. */
@@ -68,7 +80,8 @@ export function aim(from, target, lead = 10, spread = 0.06) {
 /** Der Wurf, mit dem ein fallendes Geschoss nach `ticks` am Ziel ankommt: Geschwindigkeit in Blöcken je Tick. */
 export const lob = (from, to, ticks, gravity = 0.05) => ({ x: (to.x - from.x) / ticks, y: (to.y - from.y) / ticks + gravity * (ticks + 1) / 2, z: (to.z - from.z) / ticks });
 
-export function explode(shot, at) {
+/** `touched`: wen es berührte – der bekommt den vollen Schaden. */
+export function explode(shot, at, touched) {
   if (!flying.delete(shot.id)) return;
   const { boss, kind } = shot;
   if (shot.entity.isValid) shot.entity.remove();
@@ -82,16 +95,16 @@ export function explode(shot, at) {
     if (kind.brambles) brambles(dimension, at);
   }
   if (kind.sound) sound(dimension, kind.sound[0], at, kind.sound[1], kind.sound[2] + (Math.random() - 0.5) * 0.15);
-  for (const e of boss.foes.all()) {
-    const d = dist(middle(e), at);
-    if (d > r + 0.5) continue;
-    const f = Math.max(0.35, 1 - d / (r + 0.5));
+  const near = boss.foes.all().map(e => ({ e, d: dist(middle(e), at) })).filter(({ e, d }) => e.id === touched?.id || d <= r + 0.5).sort((a, b) => a.d - b.d);
+  const struck = kind.direct ? near.filter(({ e }) => !touched || e.id === touched.id).slice(0, 1) : near;
+  for (const { e, d } of struck) {
+    const f = kind.direct || e.id === touched?.id ? 1 : Math.max(kind.least ?? 0.35, 1 - d / (r + 0.5));
     if (shot.touched?.has(e.id)) continue;
     if (isPlayer(e)) boss.join(e);
-    e.applyDamage(shot.damage * f, { cause: "entityAttack", damagingEntity: boss.entity });
+    e.applyDamage(shot.damage * f, { cause: boss.def.cause ?? "entityAttack", damagingEntity: boss.entity });
     if (kind.seconds) kind.hit?.(e, kind.seconds);
     kind.after?.(e, shot);
-    boss.push(e, at, (kind.push ?? 0.7) * f, 0.4 * f);
+    if (kind.push !== 0) boss.push(e, at, (kind.push ?? 0.7) * f, 0.4 * f);
   }
   shot.done?.(at);
 }
@@ -133,7 +146,9 @@ every(1, () => {
 /** Geführte Geschosse: rollen über den Boden oder folgen `guide(shot)`; falsch, wenn sie eingeschlagen sind. */
 function guide(shot) {
   const { boss, kind, entity } = shot, { dimension } = boss;
-  shot.guide?.(shot);
+  if (!kind.rolls) shot.at = entity.location;          // es fliegt mit der Bewegung des Spiels, so gleitet es auf jedem Bildschirm
+  (shot.guide ?? kind.guide)?.(shot);
+  if (shot.returned && back(shot)) return false;
   if (kind.falls && !kind.rolls) shot.v.y -= kind.falls;
   const next = { x: shot.at.x + shot.v.x, y: shot.at.y + shot.v.y, z: shot.at.z + shot.v.z };
   if (kind.rolls) {
@@ -145,13 +160,42 @@ function guide(shot) {
     const inside = dimension.getBlock(next);
     if (inside && !inside.isAir && !inside.isLiquid && groundY(dimension, next, 0.5, 1) !== undefined) return explode(shot, shot.at), false;
   }
-  for (const e of boss.foes.all()) {
-    if (dist(middle(e), { x: next.x, y: next.y + (kind.rolls ? 1 : 0), z: next.z }) < kind.size * 0.5 + 0.7) return explode(shot, next), false;
+  for (const e of shot.returned || shot.waits ? [] : boss.foes.all()) {
+    if (dist(middle(e), { x: next.x, y: next.y + (kind.rolls ? 1 : 0), z: next.z }) < kind.size * 0.5 + 0.7) return explode(shot, next, e), false;
+  }
+  if (!kind.rolls) {
+    entity.getComponent("minecraft:projectile")?.shoot(shot.v, { uncertainty: 0 });
+    return true;
   }
   shot.at = next;
   entity.teleport(next, { rotation: { x: 0, y: Math.atan2(-shot.v.x, shot.v.z) * 180 / Math.PI } });
   return true;
 }
+
+/** Zurückgeworfen: Es trifft den Boss (dreifach), der es schickte. */
+function back(shot) {
+  const { boss, returned: player } = shot;
+  if (dist(boss.center, shot.at) > boss.body.width * 0.5 + 1.2) return false;
+  flying.delete(shot.id);
+  if (shot.entity.isValid) shot.entity.remove();
+  shot.kind.burst?.(shot, shot.at);
+  boss.entity.applyDamage(shot.damage * 3, { cause: "magic", damagingEntity: player.isValid ? player : undefined });
+  return true;
+}
+// Ein gut gezielter Schlag wirft magische Geschosse zurück
+world.afterEvents.playerSwingStart.subscribe(guard("Zurückwerfen", ({ player }) => {
+  const near = [...flying.values()].filter(shot => shot.kind.returns && !shot.returned && shot.entity.isValid && shot.boss.dimension.id === player.dimension.id);
+  if (!near.length) return;
+  const eyes = player.getHeadLocation(), look = player.getViewDirection();
+  for (const shot of near) {
+    const l = shot.entity.location, d = { x: l.x - eyes.x, y: l.y - eyes.y, z: l.z - eyes.z }, far = Math.hypot(d.x, d.y, d.z);
+    if (far > 4.2 || (far > 1.2 && (d.x * look.x + d.y * look.y + d.z * look.z) / far < 0.8)) continue;
+    const speed = Math.hypot(shot.v.x, shot.v.y, shot.v.z) * 1.5;
+    Object.assign(shot, { returned: player, waits: false, v: { x: look.x * speed, y: look.y * speed, z: look.z * speed }, born: Math.max(shot.born, system.currentTick - (shot.kind.life ?? 200) + 60) });
+    burst(player.dimension, "star", l, { n: 12, radius: 0.2, speed: 4, color: shot.boss.color });
+    sound(player.dimension, "AMETHYST_BLOCK_HIT", l, 1.4, 1.6);
+  }
+}));
 
 /** Findet zu einem Treffer unser Geschoss (die Kennung gibt es auch noch, wenn das Wesen schon fort ist). */
 function landed(event) {
@@ -165,11 +209,18 @@ function landed(event) {
   if (shot && !shot.steered) explode(shot, event.location);
 }
 world.afterEvents.projectileHitBlock.subscribe(landed);
-world.afterEvents.projectileHitEntity.subscribe(event => {
+world.afterEvents.projectileHitEntity.subscribe(guard("Geschoss trifft", event => {
   const hit = event.getEntityHit()?.entity;
   if (hit?.isValid && !alive(hit)) return;
-  landed(event);
-});
+  let shot;
+  try {
+    shot = flying.get(event.projectile?.id);
+  } catch {
+    // schon fort
+  }
+  if (shot && hit?.isValid && !shot.returned && shot.boss.valid && !shot.boss.foes.is(hit)) pierce(shot, event.location);
+  else landed(event);
+}));
 
 /** Nimmt alle Geschosse eines Bosses fort. */
 export function clearShots(boss) {

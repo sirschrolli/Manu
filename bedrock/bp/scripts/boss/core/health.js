@@ -59,7 +59,7 @@ onDamage("Boss", 210, hit => {
   if (state === "awakening" || state === "slumber" || state === "dying" || boss.transition > 0 || boss.shielded) {
     hit.cancel = true;                                  // im Aufbäumen und am Schild prallt alles ab
     if (boss.shielded && attacker) {
-      boss.shieldLeft -= hit.amount;
+      boss.shieldLeft -= boss.shieldHits ? 1 : hit.amount;
       if (boss.shieldLeft <= 0) boss.shielded = false;
     }
     if (isPlayer(attacker) && state !== "dying") soon(() => boss.valid && burst(boss.dimension, "star", boss.center, { n: 8, radius: boss.body.width * 0.5, speed: 4, color: boss.color }), "Boss: abgeprallt");
@@ -67,6 +67,10 @@ onDamage("Boss", 210, hit => {
   }
   const player = owner(attacker);
   if (!isPlayer(attacker)) hit.amount *= def.others ?? OTHERS;
+  if (boss.scene) {
+    hit.amount = boss.scene.hurt?.(boss, hit) ?? 0;     // in einer Szene (Kokon, Wiedergeburt) entscheidet sie, was durchkommt
+    if (hit.amount <= 0) return void (hit.cancel = true);
+  }
   const zone = zoneOf(boss, hit);
   if (zone) hit.amount *= zone.factor;
   hit.zone = zone?.name;

@@ -14,7 +14,8 @@ const FLAP = "kingdomsatwar:entity.dragon.flap", BITE = "kingdomsatwar:entity.dr
 /** Schritt der Drachen in Blöcken je Tick: Über 18 Blöcke Abstand eilt er. */
 const stride = (boss, d) => 2.158 * boss.body.speed * (d > 18 ? 1.25 : 0.8);
 
-export function dragon(element, { attacks, flies = {}, tick, death = {}, slumber = {}, afflict, ...more }) {
+/** `egg: false`: Er hinterlässt weder Ei noch Siegelsplitter. */
+export function dragon(element, { attacks, flies = {}, tick, death = {}, slumber = {}, afflict, egg = true, ...more }) {
   return {
     element, bar: element, name: `boss.kingdomsatwar.${element}`, title: `boss.kingdomsatwar.${element}.title`, music: "dragon",
     voice: `kingdomsatwar:entity.${element}_dragon`, difficulty: { Peaceful: 0.75, Easy: 0.75, Normal: 1, Hard: 1.3 },
@@ -32,7 +33,7 @@ export function dragon(element, { attacks, flies = {}, tick, death = {}, slumber
       ticks: 170, ...death,
       end(boss, players) {
         death.end?.(boss, players);
-        treasure(boss, element);
+        if (egg) treasure(boss, element);
       },
     },
     slumber: {

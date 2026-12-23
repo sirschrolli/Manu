@@ -52,6 +52,7 @@ export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, flo
   };
 }
 
+const HARMLESS = new Set(["health_boost", "saturation"]);
 /** Macht den Probenspieler zäh genug für alles und misst, was er abbekommt. */
 export function steel(me) {
   me.addEffect("health_boost", 24000, { amplifier: 199, showParticles: false });
@@ -62,7 +63,7 @@ export function steel(me) {
     heal() {
       health.resetToMaxValue();
       me.extinguishFire(false);
-      for (const effect of me.getEffects()) if (!["health_boost", "saturation"].includes(effect.typeId.replace("minecraft:", ""))) me.removeEffect(effect.typeId);
+      for (const effect of me.getEffects()) if (!HARMLESS.has(effect.typeId.replace("minecraft:", ""))) me.removeEffect(effect.typeId);
     },
     take() {
       const list = wounds.get(me.id);
@@ -86,13 +87,14 @@ function liking(boss, attack, me) {
 
 /**
  * Prüft einen Boss ganz: Erwachen, jeden Angriff (`spots`: Abstand je Angriff, `maybe`: darf danebengehen, `skip`: gar nicht), alle Phasen, echter Schlag, Sieg.
- * `prepare(boss, me, name)`: läuft vor jedem Angriff. Gibt den Boss und die gemessenen Werte zurück.
+ * `prepare(boss, me, name)`: läuft vor jedem Angriff, `bare(boss)` vor dem Faustschlag, `before({ boss, me, act, body })` vor dem letzten Treffer, `after`
+ * nach dem Sieg. Gibt den Boss und die gemessenen Werte zurück.
  */
-export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", spots = {}, maybe = [], skip = [], only, prepare, finish = true, phases = true, linger = 30, after, water } = {}) {
+export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", spots = {}, maybe = [], skip = [], only, prepare, finish = true, phases = true, linger = 30, after, water, bare, before } = {}) {
   const place = await stage(dimension, { x, y, z, size, floor, water });
   const { at } = place, short = id.split(":")[1], def = definitionOf(id);
   // Schwimmer liegen am Ufer ihres Sees, der Spieler steht davor
-  const shore = def.swims ? water.radius - 3.5 : 0, post = air => ({ x: at.x + shore, y: air ? y + 12 : def.swims ? y - 3.6 : y, z: at.z }), mine = d => ({ x: at.x + shore + d, y, z: at.z });
+  const shore = def.swims ? water.radius - 3.5 : 0, post = air => ({ x: at.x + shore, y: air ? y + 12 : def.swims ? y - 3.6 : def.floats ? y + 0.55 : y, z: at.z }), mine = d => ({ x: at.x + shore + d, y, z: at.z });
   const { me, act } = await player({ at: mine(8) });
   const body = steel(me);
   body.heal();
@@ -120,7 +122,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     quiet();
     boss.modeTicks = 0;
     const air = attack.where === "air", d = spots[name] ?? liking(boss, attack, me);
-    boss.setMode(air ? "air" : boss.def.swims ? "water" : "ground");
+    boss.setMode(air ? "air" : boss.still);
     boss.place(post(air), -90);
     boss.head = boss.yaw;
     me.teleport(mine(d), { facingLocation: boss.center });
@@ -141,24 +143,26 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     const ticks = system.currentTick - begin;
     await wait(linger);
     const taken = body.take().map(v => Math.round(v * 10) / 10), hits = (boss.data.hits ?? 0) - errors;
-    values[name] = { ticks, taken, hits };
-    ok(hits > 0 || taken.length || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
+    const marked = me.getEffects().some(e => !HARMLESS.has(e.typeId.replace("minecraft:", "")));       // Gebrüll schadet nicht, aber es schwächt
+    values[name] = { ticks, taken, hits, marked };
+    ok(hits > 0 || taken.length || marked || maybe.includes(name), `${short}.${name}: trifft nicht (Abstand ${d}, ${ticks} Ticks; ${trace.join(" -> ")})`);
   }
-  console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}× [${v.taken.slice(0, 8).join(" ")}]`).join(" | ")}`);
+  console.warn(`[KAW] ${short}: ${Object.entries(values).map(([n, v]) => `${n} ${v.ticks}t/${v.hits}×${v.marked ? "*" : ""} [${v.taken.slice(0, 8).join(" ")}]`).join(" | ")}`);
   if (!phases || !boss.valid) return { boss, me, act, body, place, values, said };
 
   // ein echter Schlag, dann mit Gewalt durch alle Phasen
   if (boss.attack) boss.endAttack();
-  boss.setMode(boss.def.swims ? "water" : "ground");
+  boss.setMode(boss.still);
   boss.place(post(), -90);
   boss.phase = 1;
   quiet();
+  bare?.(boss);
   me.teleport(mine(boss.body.width * 0.5 + 1.6), { facingLocation: boss.center });
   await wait(15);
-  const before = boss.health.currentValue;
+  const full = boss.health.currentValue;
   await act("attack", boss.entity.id);
   await wait(4);
-  ok(boss.health.currentValue < before, `${short}: ein Faustschlag schadet nicht (${before} -> ${boss.health.currentValue})`);
+  ok(boss.health.currentValue < full, `${short}: ein Faustschlag schadet nicht (${full} -> ${boss.health.currentValue})`);
   ok(boss.members.has(me.id), `${short}: der Spieler zählt nicht als Mitstreiter`);
   const limits = def.phases ?? [0.6, 0.3];
   for (let i = 0; i <= limits.length && boss.valid; i++) {
@@ -176,6 +180,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   }
   if (!finish) return { boss, me, act, body, place, values, said };
 
+  await before?.({ boss, me, act, body });
   // der letzte Treffer: Er spielt seinen Tod aus, dann gibt es Lohn
   boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
   await wait(4);

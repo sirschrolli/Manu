@@ -7,6 +7,8 @@ import "./dragons/voltarion.js";
 import "./dragons/verdantis.js";
 import "./dragons/terragon.js";
 import "./dragons/thalassa.js";
+import "./dragons/nyxar.js";
 import "./lairs.js";
+import "./mages/index.js";
 import "./hueter/index.js";
 import "./welten/index.js";

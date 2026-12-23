@@ -139,7 +139,7 @@ export const leap = ({ aim = 12, air = 18, high = 5, radius = 5, damage = 12, la
       return;
     }
     if (i === aim + air) {
-      boss.setMode(run.mode === "water" ? "water" : "ground");
+      boss.setMode(run.mode === "water" ? "water" : boss.still);
       boss.vel = { x: 0, y: 0, z: 0 };
       boss.shake(30, 0.6, 12);
       noise(boss, sound);
@@ -149,7 +149,7 @@ export const leap = ({ aim = 12, air = 18, high = 5, radius = 5, damage = 12, la
     boss.stop();
   },
   stop(boss, run) {
-    if (run.mode && boss.mode !== run.mode) boss.setMode(run.mode === "water" ? "water" : "ground");
+    if (run.mode && boss.mode !== run.mode) boss.setMode(run.mode === "water" ? "water" : boss.still);
   },
 }, more);
 
