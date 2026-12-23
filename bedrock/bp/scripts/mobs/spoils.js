@@ -3,7 +3,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
-import { guard, soon } from "../core/time.js";
+import { guard, later, soon } from "../core/time.js";
 import { chance, dist } from "../core/vec.js";
 import { dust } from "./fx.js";
 import { middle } from "./strike.js";
@@ -17,20 +17,25 @@ const SPARED = /ender_pearl|ender_eye|blaze_rod|ghast_tear|shulker_shell|skull|_
 const LOST = 0.35, COIN = "kingdomsatwar:bronze_coin";
 
 // ------------------------------------------------------------------------------------------- Karge Beute
-/** Wer in diesem Tick starb: { at, dimension } – was gleich darauf dort zu Boden fällt, gehört ihm. */
-let fallen = [], since = -1;
+/** Was in den letzten Ticks zu Boden fiel: { entity, at, tick } – die Beute erscheint einen Tick nach der Nachricht vom Tod. */
+let dropped = [];
+world.afterEvents.entitySpawn.subscribe(guard("karge Beute", ({ entity }) => {
+  if (!entity.isValid || entity.typeId !== "minecraft:item") return;
+  const now = system.currentTick;
+  if (dropped.length > 24) dropped = dropped.filter(d => now - d.tick < 5);
+  dropped.push({ entity, at: entity.location, tick: now });
+}));
 world.afterEvents.entityDie.subscribe(guard("Beute", ({ deadEntity }) => {
   if (!deadEntity.isValid || !POOR.has(deadEntity.typeId)) return;
-  if (since !== system.currentTick) fallen = [], (since = system.currentTick);
-  fallen.push({ at: deadEntity.location, dimension: deadEntity.dimension.id });
-}));
-world.afterEvents.entitySpawn.subscribe(guard("karge Beute", ({ entity }) => {
-  if (since !== system.currentTick || !entity.isValid || entity.typeId !== "minecraft:item") return;
-  const at = entity.location, here = entity.dimension.id;
-  if (!fallen.some(f => f.dimension === here && dist(f.at, at) < 1.6) || !chance(LOST)) return;
-  const stack = entity.getComponent("minecraft:item")?.itemStack;
-  if (!stack || SPARED.test(stack.typeId) || stack.getComponent("minecraft:enchantable")?.getEnchantments().length) return;
-  entity.remove();
+  const at = deadEntity.location, when = system.currentTick;
+  later(3, () => {
+    for (const d of dropped) {
+      if (d.done || d.tick < when || d.tick > when + 2 || dist(d.at, at) > 1.8 || !d.entity.isValid) continue;
+      d.done = true;
+      const stack = d.entity.getComponent("minecraft:item")?.itemStack;
+      if (chance(LOST) && stack && !SPARED.test(stack.typeId) && !stack.getComponent("minecraft:enchantable")?.getEnchantments().length) d.entity.remove();
+    }
+  }, "karge Beute");
 }));
 
 on("enemy_killed", ({ player, entity, id, weapon }) => {

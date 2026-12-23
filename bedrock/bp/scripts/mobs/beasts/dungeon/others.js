@@ -89,7 +89,7 @@ dungeon("web_weaver", {
     if (placed) snd(target, "place.cloth", 1, 0.8);
     return false;
   },
-}, { struck: (f, victim) => slow(victim, 40) });
+}, { stay: [4, 10] });
 
 // ------------------------------------------------------------------------------------------- Pilzhöhle
 const SPORES = 0x9a7a4a;

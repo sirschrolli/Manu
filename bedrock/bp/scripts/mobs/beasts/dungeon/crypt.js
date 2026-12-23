@@ -126,7 +126,7 @@ dungeon("bone_caller", {
     }
     return false;
   },
-});
+}, { stay: [6, 12] });
 // Gerufene Gebeine lassen nichts fallen: siehe spoils.js
 
 // ------------------------------------------------------------------------------------------- Klagegeist
@@ -155,6 +155,7 @@ dungeon("wailing_spirit", {
     return false;
   },
 }, {
+  flies: true,
   think(f, foe) {
     if (!foe) return halt(f.mob);
     circle(f, foe, { radius: f.distanceTo(foe) > 6 ? 0.4 : 1.4, height: 0.4, speed: f.distanceTo(foe) > 6 ? 0.2 : 0.12, turn: 55 });

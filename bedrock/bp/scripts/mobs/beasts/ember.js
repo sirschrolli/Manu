@@ -3,13 +3,13 @@
 import { system } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
 import { later } from "../../core/time.js";
-import { chance, dist, facing, rand } from "../../core/vec.js";
+import { chance, dist, facing, norm, rand, sub, yawTo } from "../../core/vec.js";
 import { beast } from "../fight.js";
 import { cloud, dust, own, slash, sparks } from "../fx.js";
 import { lob, shoot } from "../shots.js";
 import { middle } from "../strike.js";
 import { zone } from "../zones.js";
-import { behind, due, effect, headFor, slow } from "./lib.js";
+import { behind, drift, due, effect, headFor, slow } from "./lib.js";
 
 const inLava = mob => /lava/.test(mob.dimension.getBlock(mob.location)?.typeId ?? "");
 const wormArts = {
@@ -53,9 +53,15 @@ beast("kingdomsatwar:ember_wyrm", {
     const { mob } = f, lava = inLava(mob);
     if (lava !== f.data.lava) pose(mob, "in_lava", (f.data.lava = lava));
     if (lava) {
-      // schwimmt dicht unter der Oberfläche, der Beute entgegen
-      const { x, y, z } = mob.location, above = /lava/.test(mob.dimension.getBlock({ x, y: y + 0.9, z })?.typeId ?? ""), way = foe ? facing(mob.getRotation().y) : { x: 0, z: 0 };
-      mob.applyImpulse({ x: way.x * 0.05, y: above ? 0.12 : 0.02, z: way.z * 0.05 });
+      // schwimmt dicht unter der Oberfläche, der Beute entgegen; allein zieht er seine Bahnen
+      const at = mob.location, lava = (x, y, z) => /lava/.test(mob.dimension.getBlock({ x, y, z })?.typeId ?? "");
+      if (foe) f.data.way = norm({ ...sub(foe.location, at), y: 0 });
+      else if (!f.data.way || due(f, "bahn", 80)) f.data.way = facing(rand(0, 360));
+      let { x, z } = f.data.way, speed = foe ? (f.distanceTo(foe) > 5 ? 0.13 : 0) : 0.05;
+      if (!lava(at.x + x * 1.6, at.y, at.z + z * 1.6)) speed = 0, (f.data.way = foe ? f.data.way : undefined);
+      const deep = lava(at.x, at.y + 1.9, at.z), low = lava(at.x, at.y + 1, at.z);
+      drift(mob, { x: x * speed, y: deep ? 0.1 : low ? 0 : -0.06, z: z * speed });
+      if (speed) mob.setRotation({ x: 0, y: yawTo(at, { x: at.x + x, z: at.z + z }) });
     } else if (due(f, "kalt", 40)) {
       mob.applyDamage(2);
       slow(mob, 60, 1);

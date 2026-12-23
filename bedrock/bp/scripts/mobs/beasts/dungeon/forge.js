@@ -59,7 +59,7 @@ dungeon("spark_imp", {
       return false;
     },
   },
-});
+}, { stay: [4, 10] });
 
 dungeon("hammer_thrall", {
   armor_breaker: {

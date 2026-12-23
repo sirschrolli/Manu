@@ -14,11 +14,13 @@ import { clamp, dist, facing, pick, randInt, yawTo } from "../core/vec.js";
 import { foeOf, forget, isEnemy, nearestDistance, sees, valid } from "./foes.js";
 import { dust, javaName, snd, sparks, voice } from "./fx.js";
 import { toughen } from "./hardness.js";
+import { halt } from "./beasts/lib.js";
 import { forgetPace, keepPace, pace } from "./pace.js";
 import { isArtArrow } from "./shots.js";
 import { deal, dealing, height, knock, might, propel, touch, victims } from "./strike.js";
 
-const STYLE = "kaw:style";
+/** Eigenschaft am Wesen: sein Temperament und seine Kunst (die trägt jedes Monster) */
+export const STYLE = "kaw:style";
 const THINK = 6;
 const NEAR = 52;
 /** Kennung -> Kampf aller geladenen Monster, die schon einmal gedacht haben. */
@@ -45,7 +47,8 @@ export function arts(entries) {
  * Meldet ein besonderes Wesen an: `beast("kingdomsatwar:werewolf", { arts: { pounce: {…} }, think(f, foe), hurt(f, hit), struck(f, victim) })`.
  * Eigene Künste haben dieselben Felder wie die der Familien (windup, recover, cooldown, reach, ground, sight …), dazu `clip` (Geste) und
  * `first` (Wartezeit nach dem Erscheinen). Sie warten nur auf ihre eigene Abklingzeit. `foe(f)` sucht sein Ziel selbst aus (für Wesen, die nicht
- * auf Spieler losgehen).
+ * auf Spieler losgehen), `might` ist sein Hieb (für Friedliche, die nicht in der Liste der Feinde stehen), `flies`: Es schwebt und muss bei Künsten,
+ * die es festhalten, auch in der Luft stehen bleiben.
  */
 export function beast(ids, definition) {
   for (const id of [ids].flat()) {
@@ -164,7 +167,7 @@ export class Fight {
 
   /** Schaden seines gewöhnlichen Hiebs (vor Härte). */
   get might() {
-    return might(this.mob);
+    return this.beast.might ?? might(this.mob);
   }
 
   // ----------------------------------------------------------------------------------------- Denken (alle paar Ticks)
@@ -227,7 +230,10 @@ export class Fight {
     const at = this.mob.location;
     this.windup = Math.max(1, typeof art.windup === "function" ? art.windup(this) : per(art.windup, this.familyName));
     this.yaw = target?.isValid ? yawTo(at, target.location) : this.mob.getRotation().y;
-    if (this.controlled && art.root) pace(this.mob, "Kunst", 0);
+    if (this.controlled && art.root) {
+      pace(this.mob, "Kunst", 0);
+      if (this.beast.flies) halt(this.mob);
+    }
     active.add(this);
     this.step("begin");
     if (art.clip) play(this.mob, art.clip);
@@ -255,6 +261,7 @@ export class Fight {
     if (!mob.isValid || !alive(mob)) return this.stop(true);
     // Ein Enderman, der sich mitten in der Kunst von selbst entrückt, bricht sie ab
     if (this.was && dist(this.was, mob.location) > 6) return this.stop(true);
+    if (this.beast.flies && art.root && this.controlled) mob.clearVelocity();
     if (this.phase === "windup") {
       if (target && !valid(target)) return this.stop(true);
       this.face(art.lock === undefined || this.t < this.windup - art.lock);
@@ -310,7 +317,7 @@ export class Fight {
   // ----------------------------------------------------------------------------------------- Werkzeuge der Künste
   /** Hieb mit dem eigenen Angriff: `[Stärke, Stoß, Ersatzschaden]`, dazu was der Hieb dieser Art sonst noch anrichtet. */
   strike(victim, [factor, shove = 0, fallback = 3] = this.art?.strike ?? [1]) {
-    const base = might(this.mob);
+    const base = this.might;
     const hurt = deal(this.mob, victim, (base > 0 ? base : fallback) * factor);
     if (hurt) {
       touch(this.mob, victim);
@@ -371,10 +378,11 @@ export class Fight {
 
   /** Läuft geradeaus: so viele Blöcke in diesem Tick; sagt, ob es gegen etwas stößt. */
   run(speed) {
-    const at = this.mob.location, way = this.forward, fall = this.mob.getVelocity().y;
+    // (wer in der Luft ist, muss dabei fallen: Der neue Schwung löschte sonst die Schwere)
+    const at = this.mob.location, way = this.forward, fall = this.mob.isOnGround ? 0 : Math.min(-0.16, this.mob.getVelocity().y);
     const last = this.ran;
     this.ran = { at, tick: system.currentTick };
-    propel(this.mob, way.x * speed, Math.min(0, fall), way.z * speed);
+    propel(this.mob, way.x * speed, fall, way.z * speed);
     return last?.tick === system.currentTick - 1 && (at.x - last.at.x) * way.x + (at.z - last.at.z) * way.z < speed * 0.25;
   }
 

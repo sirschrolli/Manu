@@ -114,7 +114,7 @@ function alarm(mob, foe) {
 const horns = {};
 
 beast(CENTAUR, {
-  peaceful: true, range: FAR, arts: { ride },
+  peaceful: true, range: FAR, might: 6, arts: { ride },
   foe(f) {
     const { mob } = f, known = knownFoe(mob, FAR);
     if (known && !isFriend(mob, known)) return known;

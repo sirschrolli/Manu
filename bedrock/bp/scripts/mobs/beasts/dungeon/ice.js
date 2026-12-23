@@ -50,6 +50,7 @@ dungeon("frost_spirit", {
     },
   },
 }, {
+  flies: true,
   think(f, foe) {
     if (!foe) return halt(f.mob);
     const far = f.distanceTo(foe);

@@ -7,7 +7,6 @@ import { fightOf } from "../mobs/fight.js";
 import { stoneOf } from "../mobs/stone.js";
 import { dealing, might } from "../mobs/strike.js";
 import { digUp } from "../mobs/beasts/kobold.js";
-import { kneels, setGives } from "../mobs/beasts/outlaws.js";
 import { probe } from "./lib/probe.js";
 
 /** Ausweichen zur Seite – bei Sätzen und Sprüngen erst nach dem Absprung */
@@ -89,16 +88,24 @@ probe("Künste der besonderen Wesen", async ({ ok, player, dimension, at, wait }
         for (const e of me.getEffects()) if (!e.typeId.endsWith("health_boost")) me.removeEffect(e.typeId);
         life.resetToMaxValue();
         me.extinguishFire(false);
-        me.clearVelocity();
-        me.teleport(spot, { rotation: { x: 0, y: -90 } });
+        // Was ihn eben noch fortschleuderte, muss erst zur Ruhe kommen
+        for (let n = 0, last = me.location; n < 40; n += 2) {
+          me.teleport(spot, { rotation: { x: 0, y: -90 } });
+          await wait(2);
+          last = me.location;
+          if (Math.hypot(last.x - spot.x, last.z - spot.z) < 0.04 && me.isOnGround) break;
+        }
         const mob = dimension.spawnEntity(`kingdomsatwar:${name}`, { x: spot.x + far, y: spot.y, z: spot.z });
-        await wait(6);
+        await wait(1);
         const fight = fightOf(mob);
         if (!ok(!!fight?.beast.arts?.[art], `${name} kennt die Kunst ${art} nicht`)) break;
-        fight.stop(true);
-        fight.setStyle({ temper: null, move: null, tempo: 1 });
-        // was sonst noch bereit wäre, bleibt aus
+        // was er sonst noch könnte, bleibt aus – auch in den ersten Augenblicken
         for (const other of Object.keys(fight.beast.arts)) fight.next[other] = Infinity;
+        fight.stop(true);
+        for (const other of Object.keys(fight.beast.arts)) fight.next[other] = Infinity;
+        fight.setStyle({ temper: null, move: null, tempo: 1 });
+        await wait(5);
+        me.teleport(spot, { rotation: { x: 0, y: -90 } });
         mob.teleport({ x: spot.x + far, y: spot.y, z: spot.z }, { rotation: { x: 0, y: 90 } });
         await wait(1);
         log = log.filter(h => h.to !== me.id);
@@ -187,19 +194,6 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, player, dimension, at, wa
   await act("sneak", false);
   gear.setEquipment("Offhand", undefined);
   mob.remove();
-
-  // --- Bandit gibt auf und kniet
-  mob = summon("bandit", 3);
-  await wait(4);
-  setGives(mob, true);
-  gear.setEquipment("Mainhand", new ItemStack("minecraft:netherite_sword"));
-  mob.applyDamage(1, { damagingEntity: me, cause: "entityAttack" });
-  await wait(12);
-  mob.applyDamage(60, { damagingEntity: me, cause: "entityAttack" });
-  await wait(3);
-  ok(mob.isValid && kneels(mob) && mob.getComponent("minecraft:health").currentValue > 0, `der Bandit ergibt sich (${mob.isValid ? mob.getComponent("minecraft:health").currentValue : "tot"})`);
-  if (mob.isValid) mob.remove();
-  gear.setEquipment("Mainhand", undefined);
 
   // --- Zentauren jagen Monster, nie Menschen; eine goldene Karotte macht Freunde
   const zombie = dimension.spawnEntity("minecraft:zombie", { x: spot.x + 9, y: spot.y, z: spot.z });

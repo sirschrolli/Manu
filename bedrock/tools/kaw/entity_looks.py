@@ -759,7 +759,7 @@ class Look:
             if kind == "on":
                 moving, length = rig.idle(series, 240)
                 still, _ = rig.idle(rest, 240)
-                bones = self.difference(moving, still)
+                bones = self.grown(self.difference(moving, still))
                 extra = {"animation_length": length} if length else {}
             else:
                 count = max((len(v) for part in series.values() if isinstance(part, dict) for v in part.values() if isinstance(v, list)), default=1)
@@ -779,6 +779,13 @@ class Look:
             if self.add_animation(name, bones, loop=True, **extra):
                 seconds = self.table.get("seconds", {}).get(name, 0.3)
                 self.play(name, self.eased(name, condition, seconds))
+
+    @staticmethod
+    def grown(bones):
+        """Manche Haltung wurde an einem Kind aufgenommen (Zombies im Zorn): Dessen halbe Glieder gehören nicht dazu, sonst schrumpfte der Große."""
+        if bones.get("head", {}).get("scale") != [0.75] * 3 or sum(e.get("scale") == [0.5] * 3 for e in bones.values()) < 4:
+            return bones
+        return {b: rest for b, e in bones.items() if (rest := {k: v for k, v in e.items() if k != "scale"})}
 
     @staticmethod
     def difference(moving, still):

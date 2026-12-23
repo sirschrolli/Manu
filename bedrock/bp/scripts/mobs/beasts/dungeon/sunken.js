@@ -148,4 +148,4 @@ dungeon("silt_kraken", {
     slow(target, 40, 1);
     return false;
   },
-}, { struck: (f, victim) => rand(0, 1) < 0.3 && slow(victim, 30) });
+}, { stay: [3, 7] });

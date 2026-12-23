@@ -33,12 +33,18 @@ probe("Erscheinen", async ({ ok, equal, player, dimension, at, wait }) => {
   for (const e of [bear, cat, first, second, wyrm]) e.remove();
 
   // Ein Piratenschiff (nur im Verzeichnis): nachts kommen Piraten, nie mehr als vier, nie neben einem Spieler
-  me.teleport({ x: at.x - 40, y: at.y + 1, z: at.z });
+  // (weiter weg verschwänden sie gleich wieder: Monster bleiben auf dem Server nur bis gut vierzig Blöcke vom nächsten Spieler)
+  me.teleport({ x: at.x - 18, y: at.y + 1, z: at.z });
   const ship = enter("overworld", 0, 0, { k: "pirate_ship", v: 0, p: [at.x + 6, at.y, at.z], s: 3 });
-  for (let i = 0; i < 200; i++) haunt(ship);
-  await wait(2);
-  const pirates = dimension.getEntities({ type: "kingdomsatwar:pirate" });
-  ok(pirates.length > 0 && pirates.length <= 4, `Piraten am Schiff: ${pirates.length}`);
+  let pirates = [];
+  for (let round = 0; round < 6 && !pirates.length; round++) {
+    world.setTimeOfDay(18000);
+    await wait(10);
+    for (let i = 0; i < 200; i++) haunt(ship);
+    await wait(2);
+    pirates = dimension.getEntities({ type: "kingdomsatwar:pirate" });
+  }
+  ok(pirates.length > 0 && pirates.length <= 4, `Piraten am Schiff: ${pirates.length} (Uhr ${world.getTimeOfDay()}, Spieler ${world.getAllPlayers().map(p => Math.round(Math.hypot(p.location.x - at.x - 6, p.location.z - at.z))).join(" ")})`);
   const { box } = ship;
   ok(pirates.every(({ location: p }) => p.x >= box.x0 - 4 && p.x <= box.x1 + 5 && p.z >= box.z0 - 4 && p.z <= box.z1 + 5), "Piraten bleiben am Schiff");
   pirates.forEach(e => e.remove());

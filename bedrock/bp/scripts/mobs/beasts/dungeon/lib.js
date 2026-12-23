@@ -1,16 +1,34 @@
 // Die Monster der Dungeons: Jedes hat seinen gewöhnlichen Hieb und ein bis drei Künste. Abklingzeit, Reichweite, Ausholen und Nachspiel stehen in
 // data/combat.js (aus der Java-Mod gelesen), was geschieht, in den Dateien daneben.
 import { clipTicks, play } from "../../../core/body.js";
+import { onDamage } from "../../../core/damage.js";
 import { report } from "../../../core/time.js";
 import { DUNGEON } from "../../../data/combat.js";
 import { beast } from "../../fight.js";
+import { sees } from "../../foes.js";
+import { pace } from "../../pace.js";
+import { dealing } from "../../strike.js";
+
+/** Wer Abstand hält, schlägt nie zu, auch nicht in die Enge getrieben. */
+const SHY = new Set();
+onDamage("Dungeon: ohne Hieb", 4, hit => {
+  if (hit.melee && SHY.has(hit.attacker.typeId) && !dealing()) hit.cancel = true;
+});
 
 /**
  * `dungeon("scarab", { leap: (f, t) => …, swarm: { act, control: false } }, { struck(f, opfer) })`: Name der Kunst wie in Java -> ihr Ablauf. `struck` läuft
- * nur nach dem gewöhnlichen Hieb.
+ * nur nach dem gewöhnlichen Hieb. `stay: [6, 12]`: hält Abstand und kämpft nur mit seinen Künsten – heran führt ihn das Spiel wie zum Nahkampf, zurück
+ * weicht es ihn (tools/kaw/minds), dazwischen bleibt er stehen; seine Hiebe zählen nicht.
  */
-export function dungeon(name, skills, { struck, ...more } = {}) {
+export function dungeon(name, skills, { struck, stay, ...more } = {}) {
   const arts = {};
+  if (stay) {
+    SHY.add(`kingdomsatwar:${name}`);
+    more.think = (f, foe) => {
+      const far = foe ? f.distanceTo(foe) : Infinity;
+      pace(f.mob, "Abstand", far >= stay[0] && far <= stay[1] && sees(f.mob, foe) ? 0 : 1);
+    };
+  }
   DUNGEON[name].skills.forEach((skill, i) => {
     const own = typeof skills[skill.name] === "function" ? { act: skills[skill.name] } : skills[skill.name];
     if (!own) return report("Dungeon", `${name} fehlt die Kunst ${skill.name}`);

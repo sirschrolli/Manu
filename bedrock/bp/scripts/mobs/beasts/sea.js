@@ -18,7 +18,7 @@ const bubbles = (mob, count) => sparks(mob.dimension, middle(mob), 0xbfe8ff, { c
 const swims = foe => foe?.isValid && foe.isInWater;
 
 beast("kingdomsatwar:shark", {
-  peaceful: true, sure: true, range: 28,
+  peaceful: true, sure: true, range: 28, might: 6,
   start: f => void (f.data.turn = "circle"),
   arts: {
     circle: {
@@ -148,6 +148,7 @@ kind(MANTA, {
       graced.set(player.id, mark);
       later(50, () => graced.get(player.id) === mark && player.isValid && setStats(player, "manta"), "Mantarochen");
     }
+    if (mob.isInWater && !water(dimension, { ...at, y: at.y - 1.2 }) && water(dimension, { ...at, y: at.y + 2 })) mob.applyImpulse({ x: 0, y: 0.22, z: 0 });
     // springt schräg aus dem Wasser, wenn die Oberfläche nah genug ist
     if (now < leaps.get(mob.id) || !mob.isInWater) return;
     let up = 1;

@@ -10,6 +10,7 @@ import { chance, dist, rand, randInt } from "../core/vec.js";
 import { NEEDS, SITES } from "../data/spawns.js";
 import { placeAt, placesNear } from "../world/places.js";
 import { arrived } from "./arrival.js";
+import { STYLE } from "./fight.js";
 import { isMonster } from "./foes.js";
 import { draw, findSpot, glow, unloaded } from "./spots.js";
 
@@ -66,7 +67,7 @@ world.afterEvents.entitySpawn.subscribe(guard("Stille Orte", ({ entity, cause })
   if (cause !== "Spawned" || !entity.isValid || !entity.typeId.startsWith("minecraft:") || !isMonster(entity)) return;
   const { dimension, location } = entity, place = placeAt(dimension, location, 2);
   if (!place || !QUIET.has(place.kind) || dimension.getPlayers({ location, maxDistance: 23 }).length) return;
-  later(1, () => entity.isValid && !entity.getDynamicPropertyIds().length && !entity.nameTag && entity.remove(), "Stille Orte");
+  later(1, () => entity.isValid && !entity.getDynamicPropertyIds().some(id => id !== STYLE) && !entity.nameTag && entity.remove(), "Stille Orte");
 }));
 
 // ------------------------------------------------------------------------------------------------ Yetis im Schneesturm
