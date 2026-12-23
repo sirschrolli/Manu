@@ -64,7 +64,19 @@
       "root": {"position": [0, -10, 0]}, "rightArm": {"rotation": [-34, 0, -6]}, "leftArm": {"rotation": [-34, 0, 6]}, "rightLeg": {"rotation": [-84, 16, 3]}, "leftLeg": {"rotation": [-84, -16, -3]}
     }},
     "animation.kaw.war.ride": {"loop": true, "override_previous_animation": true, "bones": {
-      "rightArm": {"rotation": [-26, 0, 0]}, "leftArm": {"rotation": [-46, 14, 0]}, "rightLeg": {"rotation": [-81, 24, 6]}, "leftLeg": {"rotation": [-81, -24, -6]}
+      "root": {"position": [0, -6.4, 0]}, "rightArm": {"rotation": [-26, 0, 0]}, "leftArm": {"rotation": [-46, 14, 0]}, "rightLeg": {"rotation": [-81, 24, 6]}, "leftLeg": {"rotation": [-81, -24, -6]}
+    }},
+    "animation.kaw.war.crew": {"loop": true, "override_previous_animation": true, "bones": {
+      "root": {"position": [0, -6.4, 0]}, "rightLeg": {"rotation": [6, 0, 2]}, "leftLeg": {"rotation": [-9, 0, -2]}
+    }},
+    "animation.kaw.war.hold_work": {"loop": true, "override_previous_animation": true, "bones": {
+      "rightArm": {"rotation": ["-56 + math.sin(query.life_time * 150) * 7", -12, 0]}, "leftArm": {"rotation": ["-56 - math.sin(query.life_time * 150) * 7", 12, 0]}
+    }},
+    "animation.kaw.war.stand": {"loop": true, "override_previous_animation": true, "bones": {
+      "rightLeg": {"rotation": [0, 0, 1]}, "leftLeg": {"rotation": [0, 0, -1]}, "rightArm": {"rotation": ["math.cos(query.life_time * 90) * 2", 0, 3]}, "leftArm": {"rotation": ["-math.cos(query.life_time * 90) * 2", 0, -3]}
+    }},
+    "animation.kaw.war.work": {"loop": true, "override_previous_animation": true, "bones": {
+      "rightLeg": {"rotation": [6, 0, 1]}, "leftLeg": {"rotation": [-9, 0, -1]}, "rightArm": {"rotation": ["-56 + math.sin(query.life_time * 150) * 5", -12, 0]}, "leftArm": {"rotation": ["-56 - math.sin(query.life_time * 150) * 5", 12, 0]}
     }}
   }
 }

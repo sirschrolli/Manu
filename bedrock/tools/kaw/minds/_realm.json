@@ -2,7 +2,7 @@
   "names": ["realm_footman", "realm_archer", "realm_crossbowman", "realm_knight", "realm_captain", "realm_lord"],
   "properties": {
     "kingdomsatwar:hands": {"type": "int", "range": [0, 9], "default": 0, "client_sync": true},
-    "kingdomsatwar:rest": {"type": "int", "range": [0, 2], "default": 0, "client_sync": true},
+    "kingdomsatwar:rest": {"type": "int", "range": [0, 3], "default": 0, "client_sync": true},
     "kingdomsatwar:livery": {"type": "int", "range": [0, 32], "default": 0, "client_sync": true}
   },
   "components": {

@@ -11,7 +11,7 @@ import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
 import { write } from "../../core/store.js";
 import { actionbar, join, t, tell, title } from "../../core/text.js";
-import { every, job, later } from "../../core/time.js";
+import { every, guard, job, later } from "../../core/time.js";
 import { rand, randInt } from "../../core/vec.js";
 import { placesNear } from "../../world/places.js";
 import { everyFighter } from "../fighter.js";
@@ -244,21 +244,21 @@ const claims = (block, breaking) => {
   return undefined;
 };
 const hurried = new Map();
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Reichsbanner", event => {
   const { player, block } = event, found = claims(block, false);
   if (!found) return;
   event.cancel = true;
   if (Date.now() - (hurried.get(player.id) ?? 0) < 400) return;
   hurried.set(player.id, Date.now());
   later(1, () => player.isValid && seize(player, found.place, found.realm), "Reichsbanner");
-});
-world.beforeEvents.playerBreakBlock.subscribe(event => {
+}));
+world.beforeEvents.playerBreakBlock.subscribe(guard("Reichsbanner", event => {
   if (event.block.typeId !== WALL) return;
   const { player, block } = event, found = claims(block, true);
   if (!found || conqueror(found.realm.id) === player.id) return;
   event.cancel = true;
   later(1, () => player.isValid && seize(player, found.place, found.realm), "Reichsbanner");
-});
+}));
 
 // Ist der Herrscher gefallen, schimmert das Banner für jeden, der in die Nähe kommt
 every(10, () => {
@@ -280,19 +280,26 @@ every(10, () => {
 
 // ------------------------------------------------------------------------------------------------ Tribut
 const GOODS = [["minecraft:wheat", 8, 16], ["minecraft:iron_ingot", 2, 4], ["kingdomsatwar:bread_roll", 4, 8], ["minecraft:leather", 2, 5], ["minecraft:emerald", 1, 2], ["minecraft:gold_nugget", 4, 9]];
+/** Die Schatztruhe des Herrschers (sie steht am Anker oder gleich daneben) – oder nichts, wenn sie fehlt oder nicht geladen ist. */
+export function treasury(place) {
+  const at = place.anchor("treasury");
+  try {
+    for (const [dx, dy, dz] of [[0, 0, 0], [0, -1, 0], [0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
+      const block = place.dimension.getBlock({ x: at.x + dx, y: at.y + dy, z: at.z + dz });
+      if (/chest|barrel/.test(block?.typeId ?? "")) return block.getComponent("minecraft:inventory")?.container;
+    }
+  } catch {
+    // nicht geladen
+  }
+  return undefined;
+}
 /** Jeden Tag Tribut in die Schatztruhe: Bronze und Waren des Landes; höchstens eine Woche sammelt sich an. Gibt die bezahlten Tage zurück. */
 export function payTribute(place, realm, now = gameTime()) {
   const e = peek(realm.id);
   if (!e?.by) return 0;
   const days = Math.floor((now - (e.tribute ?? now)) / DAY);
   if (days <= 0) return 0;
-  const at = place.anchor("treasury");
-  let chest;
-  try {
-    chest = place.dimension.getBlock(at)?.getComponent("minecraft:inventory")?.container;
-  } catch {
-    return 0;
-  }
+  const chest = treasury(place);
   if (!chest) return 0;
   const scale = tributeScale(realm), many = (n, factor) => Math.min(64, Math.max(1, Math.round(n * factor)));
   for (let day = 0; day < Math.min(days, MAX_TRIBUTE_DAYS); day++) {

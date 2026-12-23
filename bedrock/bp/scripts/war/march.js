@@ -1,5 +1,6 @@
 // Laufen im Feld: Wer jemandem nachsetzt oder in Reih und Glied geht, läuft geradeaus, solange der Weg frei ist – das kostet fast nichts. Steht etwas im
-// Weg (Mauer, Tür, Graben), übernimmt die Wegsuche aus core/walk.js, bis es wieder geradeaus geht.
+// Weg (Mauer, Tür, Graben), übernimmt die Wegsuche aus core/walk.js, bis es wieder geradeaus geht – und nur einmal für den ganzen Trupp: Wer dasselbe Ziel hat
+// wie ein Kamerad, der den Weg schon gefunden hat, läuft ihm nach.
 //
 //   go(kämpfer, ziel, { speed, reach, up, face, live })   bei jedem Denken rufen; "there" (da), "going" (unterwegs) oder "stuck" (kein Weg)
 //       ziel: ein Ort – oder ein Wesen, dem er nachsetzt (dann läuft er immer dorthin, wo es gerade ist)
@@ -40,7 +41,21 @@ function clear(body, p, to, flat, wide) {
   }
   return true;
 }
-const goalOf = move => (move.live ? move.live() : move.quarry?.isValid ? move.quarry.location : move.to);
+/** Wer den Weg zu einer Gegend gefunden hat: Feld von sechs Blöcken -> { f, t } */
+const guides = new Map();
+const cell = (dimension, { x, y, z }) => `${dimension.id}|${Math.round(x / 6)}|${Math.round(y / 4)}|${Math.round(z / 6)}`;
+/** Der Kamerad, dem er nachlaufen kann – oder nichts: Dann sucht er selbst und führt die anderen. */
+function guideFor(f, body, p, goal, now) {
+  const key = cell(body.dimension, goal), known = guides.get(key), lead = known?.f;
+  if (lead && lead !== f && now - known.t < 40 && now >= (f.move.alone ?? 0) && lead.move?.path && !lead.move.trail) {
+    const it = bodyOf(lead), q = it.isValid && it.location, far = q ? Math.hypot(q.x - p.x, q.z - p.z) : 99;
+    if (far < 12 && Math.abs(q.y - p.y) < 2.2 && it.dimension.id === body.dimension.id && Math.hypot(goal.x - q.x, goal.z - q.z) < Math.hypot(goal.x - p.x, goal.z - p.z) + 1 && (far < 1.8 || clear(body, p, q, far, f.move.wide))) return lead;
+  }
+  if (!lead || lead === f || now - known.t >= 40 || !lead.move?.path) guides.set(key, { f, t: now });
+  if (guides.size > 60) for (const [k, g] of guides) if (now - g.t > 100) guides.delete(k);
+  return undefined;
+}
+const goalOf = move => (move.trail ? bodyOf(move.trail).location : move.live ? move.live() : move.quarry?.isValid ? move.quarry.location : move.to);
 
 export function go(f, to, { speed = 0.2, reach = 1, up = 2.5, face, live } = {}) {
   const body = bodyOf(f), quarry = to.typeId ? to : undefined, goal = quarry ? quarry.location : to, p = body.location, flat = Math.hypot(goal.x - p.x, goal.z - p.z), now = system.currentTick;
@@ -61,6 +76,13 @@ export function go(f, to, { speed = 0.2, reach = 1, up = 2.5, face, live } = {})
       return "going";
     }
   }
+  const guide = guideFor(f, body, p, goal, now);
+  if (guide) {
+    if (!move.trail) stopWalk(body);
+    if (move.trail !== guide) Object.assign(move, { trail: guide, last: undefined, slow: 0, look: now + LOOK });
+    return "going";
+  }
+  move.trail = undefined;
   // ein Ziel, das sich bewegt, wird nur ab und zu neu gesucht – das ist teuer
   if (!move.aim || now >= move.again && Math.hypot(move.aim.x - goal.x, move.aim.z - goal.z) > Math.max(1.2, flat * 0.2)) {
     move.aim = { x: goal.x, y: goal.y, z: goal.z };
@@ -98,10 +120,17 @@ export const turnTo = (f, at, most = 60) => turn(f.entity, yawOf(f.entity.locati
 function step(f, now) {
   const { move } = f, body = bodyOf(f);
   if (!body.isValid || now - move.asked > ASKED) return halt(f);
-  if (move.path) return undefined;                                        // den Rest macht core/walk.js
+  if (move.trail && !(bodyOf(move.trail).isValid && move.trail.move)) Object.assign(move, { trail: undefined, path: 0, look: now });
+  if (move.path && !move.trail) return undefined;                         // den Rest macht core/walk.js
   if (now < (f.stun ?? 0)) return void (move.last = undefined);           // vom Hieb zurückgeworfen
   const p = body.location, to = goalOf(move), dx = to.x - p.x, dz = to.z - p.z, flat = Math.hypot(dx, dz);
-  if (flat <= move.reach) {
+  if (move.trail) {
+    if (flat < 1.5) return void (move.last = p);                          // dicht hinter ihm: warten, bis er weitergeht
+    if (now >= move.look) {
+      move.look = now + LOOK;
+      if (!clear(body, p, to, flat, move.wide)) return void Object.assign(move, { trail: undefined, alone: now + 60, last: undefined });
+    }
+  } else if (flat <= move.reach) {
     move.last = p;
     if (Math.abs(to.y - p.y) > move.up) {                                 // genau darüber oder darunter
       Object.assign(move, { path: now + PATH, last: undefined });
@@ -113,7 +142,7 @@ function step(f, now) {
     return undefined;
   }
   move.told = false;
-  if (now >= move.look) {
+  if (now >= move.look && !move.trail) {
     move.look = now + LOOK;
     // Mauer, Graben oder ein Ziel weit darüber: Dann hilft nur ein richtiger Weg. Steht ihm nur jemand im Weg (im Gedränge), geht er seitlich vorbei
     if (move.last && flat > move.best - 0.25 && flat > move.reach + 0.6 && !move.live) move.slow++;

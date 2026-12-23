@@ -2,7 +2,7 @@
   "names": ["swordsman", "archer", "knight", "captain", "spearman", "crossbowman", "shieldbearer", "man_at_arms", "lancer", "engineer", "field_surgeon"],
   "properties": {
     "kingdomsatwar:hands": {"type": "int", "range": [0, 9], "default": 0, "client_sync": true},
-    "kingdomsatwar:rest": {"type": "int", "range": [0, 2], "default": 0, "client_sync": true},
+    "kingdomsatwar:rest": {"type": "int", "range": [0, 3], "default": 0, "client_sync": true},
     "kingdomsatwar:rank": {"type": "int", "range": [0, 4], "default": 0, "client_sync": true}
   },
   "components": {

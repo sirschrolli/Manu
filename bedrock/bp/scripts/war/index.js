@@ -27,3 +27,4 @@ import "./realm/watch.js";
 import "./realm/villages.js";
 import "./realm/captives.js";
 import "./realm/map.js";
+import "./siege/index.js";

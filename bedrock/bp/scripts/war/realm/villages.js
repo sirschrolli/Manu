@@ -50,7 +50,7 @@ export function mastSpot(dimension, { x, y, z }) {
     const steps = Math.max(12, r * 6);
     for (let i = 0; i < steps; i++) {
       const a = i * Math.PI * 2 / steps + r * 0.61, ground = dimension.getTopmostBlock({ x: x + Math.round(Math.cos(a) * r), z: z + Math.round(Math.sin(a) * r) });
-      if (!ground || !ground.isSolid || Math.abs(ground.location.y - y) > 2 || /leaves|slab|stairs|fence|wall|bell/.test(ground.typeId)) continue;
+      if (!ground || ground.isLiquid || SOFT.test(ground.typeId) || Math.abs(ground.location.y - y) > 2 || /leaves|slab|stairs|fence|wall|bell|carpet|chest|table/.test(ground.typeId)) continue;
       if (![1, 2, 3, 4, 5].every(k => (k === 1 ? open(ground.above(k)) : ground.above(k)?.isAir))) continue;
       if ([ground.north(), ground.south(), ground.east(), ground.west()].every(side => side && open(side.above()) && open(side.above(2)))) return ground.above().location;
     }

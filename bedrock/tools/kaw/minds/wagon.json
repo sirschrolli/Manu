@@ -1,0 +1,40 @@
+{
+  "properties": {"kingdomsatwar:cargo": {"type": "int", "range": [0, 3], "default": 0, "client_sync": true}},
+  "components": {
+    "minecraft:health": {"value": 90, "max": 90},
+    "minecraft:inventory": {"container_type": "chest_boat", "inventory_size": 54, "can_be_siphoned_from": true},
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "has_equipment_tag", "subject": "other", "domain": "hand", "value": "minecraft:planks"}]},
+            "event": "kaw:touch",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.siege.mend",
+          "swing": true
+        },
+        {
+          "on_interact": {"filters": {"all_of": [{"test": "is_sneak_held", "subject": "other", "value": true}]}, "event": "kaw:touch", "target": "self"},
+          "interact_text": "action.interact.kaw.siege.more",
+          "swing": true
+        }
+      ]
+    },
+    "minecraft:rideable": {
+      "seat_count": 5,
+      "family_types": ["player", "kaw_soldier"],
+      "crouching_skip_interact": true,
+      "interact_text": "action.interact.kaw.siege.board",
+      "on_rider_enter_event": "kaw:rider_on",
+      "on_rider_exit_event": "kaw:rider_off",
+      "seats": [
+        {"position": [0, 1.33, 1.5], "min_rider_count": 0, "max_rider_count": 5, "lock_rider_rotation": 105},
+        {"position": [0.42, 0.75, 0.45], "min_rider_count": 0, "max_rider_count": 5, "lock_rider_rotation": 105},
+        {"position": [-0.42, 0.75, 0.45], "min_rider_count": 0, "max_rider_count": 5, "lock_rider_rotation": 105},
+        {"position": [0.42, 0.75, -0.55], "min_rider_count": 0, "max_rider_count": 5, "lock_rider_rotation": 105},
+        {"position": [-0.42, 0.75, -0.55], "min_rider_count": 0, "max_rider_count": 5, "lock_rider_rotation": 105}
+      ]
+    }
+  }
+}

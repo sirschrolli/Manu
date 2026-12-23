@@ -75,13 +75,13 @@ export function arm(entity, side, id = "air") {
     return false;
   }
 }
-/** Was die Hände tun: 0 nichts, 1 Schild erhoben, 2 Bogen gespannt, 3 Armbrust spannen, 4 Armbrust im Anschlag, 5 Lanze eingelegt (rp/animations/krieg). */
+/** Was die Hände tun: 0 nichts, 1 Schild erhoben, 2 Bogen gespannt, 3 Armbrust spannen, 4 Armbrust im Anschlag, 5 Lanze eingelegt, 6 ergibt sich, 7 gefesselt, 8 arbeitet (rp/animations/krieg). */
 export function hands(f, n) {
   if (f.hands === n) return;
   f.hands = n;
   f.entity.setProperty("kingdomsatwar:hands", n);
 }
-/** 0 steht, 1 liegt, 2 sitzt. */
+/** 0 steht, 1 liegt, 2 sitzt, 3 steht an einem Belagerungsgerät. */
 export function rest(f, n) {
   if (f.resting === n) return;
   f.resting = n;

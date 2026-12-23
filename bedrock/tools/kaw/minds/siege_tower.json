@@ -1,0 +1,107 @@
+{
+  "properties": {"kingdomsatwar:look": {"default": 1}, "kingdomsatwar:bridge": {"type": "float", "range": [0.0, 140.0], "default": 0.0, "client_sync": true}},
+  "components": {
+    "minecraft:health": {"value": 300, "max": 300},
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:ladder"}]},
+            "event": "kaw:touch",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.siege.ladder",
+          "swing": true
+        },
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "has_equipment_tag", "subject": "other", "domain": "hand", "value": "minecraft:planks"}]},
+            "event": "kaw:touch",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.siege.mend",
+          "swing": true
+        },
+        {
+          "on_interact": {"filters": {"all_of": [{"test": "is_sneak_held", "subject": "other", "value": true}]}, "event": "kaw:touch", "target": "self"},
+          "interact_text": "action.interact.kaw.siege.more",
+          "swing": true
+        }
+      ]
+    }
+  },
+  "component_groups": {
+    "kaw:storeys_0": {
+      "minecraft:collision_box": {"width": 2.9, "height": 8.5},
+      "minecraft:rideable": {
+        "seat_count": 9,
+        "family_types": ["player", "kaw_soldier"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.kaw.siege.board",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [
+          {"position": [-1.95, 0.4, 0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.0, 7.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 7.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 7.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 7.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 7.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.0, 7.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 7.4, -0.72], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 7.4, -0.72], "min_rider_count": 0, "max_rider_count": 9}
+        ]
+      }
+    },
+    "kaw:storeys_1": {
+      "minecraft:collision_box": {"width": 2.9, "height": 11.5},
+      "minecraft:rideable": {
+        "seat_count": 9,
+        "family_types": ["player", "kaw_soldier"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.kaw.siege.board",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [
+          {"position": [-1.95, 0.4, 0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.0, 10.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 10.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 10.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 10.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 10.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.0, 10.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 10.4, -0.72], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 10.4, -0.72], "min_rider_count": 0, "max_rider_count": 9}
+        ]
+      }
+    },
+    "kaw:storeys_2": {
+      "minecraft:collision_box": {"width": 2.9, "height": 14.5},
+      "minecraft:rideable": {
+        "seat_count": 9,
+        "family_types": ["player", "kaw_soldier"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.kaw.siege.board",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [
+          {"position": [-1.95, 0.4, 0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.0, 13.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 13.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 13.4, 0.7], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 13.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 13.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.0, 13.4, 0.0], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [0.72, 13.4, -0.72], "min_rider_count": 0, "max_rider_count": 9},
+          {"position": [-0.72, 13.4, -0.72], "min_rider_count": 0, "max_rider_count": 9}
+        ]
+      }
+    }
+  },
+  "events": {
+    "minecraft:entity_spawned": {"add": {"component_groups": ["kaw:storeys_1"]}},
+    "kaw:storeys_0": {"remove": {"component_groups": ["kaw:storeys_1", "kaw:storeys_2"]}, "add": {"component_groups": ["kaw:storeys_0"]}},
+    "kaw:storeys_1": {"remove": {"component_groups": ["kaw:storeys_0", "kaw:storeys_2"]}, "add": {"component_groups": ["kaw:storeys_1"]}},
+    "kaw:storeys_2": {"remove": {"component_groups": ["kaw:storeys_0", "kaw:storeys_1"]}, "add": {"component_groups": ["kaw:storeys_2"]}}
+  }
+}

@@ -52,3 +52,5 @@ gui.kingdomsatwar.town.reign.mission.*
 gui.kingdomsatwar.town.reign.fiefs
 gui.kingdomsatwar.town.reign.fiefs.hint
 direction.kingdomsatwar.*
+siege.kingdomsatwar.*
+tooltip.kingdomsatwar.siege.condition

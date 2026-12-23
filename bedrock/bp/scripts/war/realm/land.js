@@ -7,7 +7,7 @@ import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
 import { book, playerBook } from "../../core/store.js";
 import { actionbar, join, t, tell, title } from "../../core/text.js";
-import { every, later } from "../../core/time.js";
+import { every, guard, later } from "../../core/time.js";
 import { placesNear } from "../../world/places.js";
 import { townContains, townOf, townTier, allTowns } from "../links.js";
 import { castleOf, announceWar } from "./warriors.js";
@@ -140,18 +140,19 @@ function describe(player, stone) {
   else actionbar(player, "§7", t("border.kingdomsatwar.blank"));
   sound(stone.dimension, "hit.stone", stone.location, { volume: 0.6, pitch: 0.8 });
 }
-const setters = new Map();
-world.afterEvents.playerPlaceBlock.subscribe(({ player, block: b }) => void (b.typeId === STONE && setters.set(`${b.dimension.id}|${key(b.location)}`, player) && later(1, () => player.isValid && b.isValid && b.typeId === STONE && placed(player, b), "Grenzstein")));
-world.afterEvents.playerBreakBlock.subscribe(({ player, block: b, brokenBlockPermutation: p }) => void (p.type.id === STONE && removed(b.dimension, b.location, player)));
-world.afterEvents.blockExplode.subscribe(({ block: b, explodedBlockPermutation: p }) => void (p.type.id === STONE && removed(b.dimension, b.location)));
+world.afterEvents.playerPlaceBlock.subscribe(guard("Grenzstein", ({ player, block: b }) => {
+  if (b?.isValid && b.typeId === STONE) later(1, () => player.isValid && b.isValid && b.typeId === STONE && placed(player, b), "Grenzstein");
+}));
+world.afterEvents.playerBreakBlock.subscribe(guard("Grenzstein", ({ player, block: b, brokenBlockPermutation: p }) => void (p.type.id === STONE && removed(b.dimension, b.location, player))));
+world.afterEvents.blockExplode.subscribe(guard("Grenzstein", ({ block: b, explodedBlockPermutation: p }) => void (p.type.id === STONE && removed(b.dimension, b.location))));
 const warned = new Map();
-world.afterEvents.entityHitBlock.subscribe(({ damagingEntity: player, hitBlock: b }) => {
-  if (player.typeId !== "minecraft:player" || b.typeId !== STONE || player.getGameMode() === "Creative") return;
+world.afterEvents.entityHitBlock.subscribe(guard("Grenzstein", ({ damagingEntity: player, hitBlock: b }) => {
+  if (player?.typeId !== "minecraft:player" || !b?.isValid || b.typeId !== STONE || player.getGameMode() === "Creative") return;
   const mark = store.data.marks[key(b.location)], realms = mark ? offended(player, mark).filter(realm => !atWar(realm.id, player.id)) : [];
   if (!realms.length || Date.now() - (warned.get(player.id) ?? 0) < 5000) return;
   warned.set(player.id, Date.now());
   actionbar(player, "§c", t("border.kingdomsatwar.warning", realms.length > 1 ? t("border.kingdomsatwar.and", shortName(realms[0]), shortName(realms[1])) : shortName(realms[0])));
-});
+}));
 block("kingdomsatwar:border_stone", { onPlayerInteract: ({ player, block: b }) => void (player && describe(player, b)) });
 on("town_disbanded", ({ town }) => {
   delete store.data.lands[town];

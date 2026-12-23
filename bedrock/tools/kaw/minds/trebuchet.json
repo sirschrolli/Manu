@@ -1,0 +1,41 @@
+{
+  "components": {
+    "minecraft:health": {"value": 220, "max": 220},
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:siege_stone"}]},
+            "event": "kaw:touch",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.siege.load",
+          "swing": true
+        },
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "has_equipment_tag", "subject": "other", "domain": "hand", "value": "minecraft:planks"}]},
+            "event": "kaw:touch",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.siege.mend",
+          "swing": true
+        },
+        {
+          "on_interact": {"filters": {"all_of": [{"test": "is_sneak_held", "subject": "other", "value": true}]}, "event": "kaw:touch", "target": "self"},
+          "interact_text": "action.interact.kaw.siege.more",
+          "swing": true
+        }
+      ]
+    },
+    "minecraft:rideable": {
+      "seat_count": 1,
+      "family_types": ["player", "kaw_soldier"],
+      "crouching_skip_interact": true,
+      "interact_text": "action.interact.kaw.siege.man",
+      "on_rider_enter_event": "kaw:rider_on",
+      "on_rider_exit_event": "kaw:rider_off",
+      "seats": [{"position": [-1.85, 0.4, -0.9], "min_rider_count": 0, "max_rider_count": 1}]
+    }
+  }
+}

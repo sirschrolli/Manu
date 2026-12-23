@@ -1,5 +1,6 @@
 // Getroffen werden, fallen, lernen: Schild und Panzer, der zweite Atem der Legende, Kampferfahrung und Aufstieg.
 import { system, world } from "@minecraft/server";
+import { guard as guarded } from "../../core/time.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
 import { emit } from "../../core/bus.js";
@@ -115,7 +116,7 @@ afterDamage("Kampferfahrung", ({ attacker, target, amount }) => {
   if (!f?.me || !(amount > 0) || !worthy(f, target)) return;
   award(f, Math.min(amount, target.getComponent("minecraft:health")?.effectiveMax ?? amount) * PER_DAMAGE);
 });
-world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
+world.afterEvents.entityDie.subscribe(guarded("Sieg", ({ deadEntity, damageSource }) => {
   const f = fighterOf(damageSource.damagingEntity);
   if (!f?.me || !f.entity.isValid || !deadEntity?.isValid || !worthy(f, deadEntity)) return;
   const xp = killXp(deadEntity.getComponent("minecraft:health")?.effectiveMax ?? 20, kindOf(deadEntity).boss);
@@ -126,4 +127,4 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   if (chance(0.5)) cheer(f);
   const lord = f.side.lord && world.getEntity(f.side.lord);
   if (lord) emit("soldier_kill", { player: lord, entity: f.entity, victim: deadEntity });
-});
+}));

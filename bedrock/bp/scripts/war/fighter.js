@@ -65,10 +65,10 @@ function forget(id) {
   }
 }
 
-world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+world.afterEvents.entitySpawn.subscribe(guard("Kämpfer erscheint", ({ entity }) => {
   if (entity.isValid && handlers.has(entity.typeId)) system.runTimeout(() => entity.isValid && meet(entity), 2);
-});
-world.afterEvents.entityLoad.subscribe(({ entity }) => handlers.has(entity.typeId) && meet(entity));
+}));
+world.afterEvents.entityLoad.subscribe(guard("Kämpfer geladen", ({ entity }) => void (entity.isValid && handlers.has(entity.typeId) && meet(entity))));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => forget(removedEntityId));
 world.afterEvents.worldLoad.subscribe(guard("Kämpfer beim Laden", () => {
   for (const name of ["overworld", "nether", "the_end"]) {

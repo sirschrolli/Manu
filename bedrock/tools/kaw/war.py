@@ -224,7 +224,7 @@ def surgeon(ctx) -> None:
 
 RANKS = ["veteran", "elite", "meister", "legende"]
 #: Was die Hände tun (Eigenschaft kingdomsatwar:hands, scripts/war/army/men.js) und wie jemand ruht (kingdomsatwar:rest)
-HANDS = ["none", "shield", "bow", "charge", "aim", "lance", "surrender", "bound"]
+HANDS = ["none", "shield", "bow", "charge", "aim", "lance", "surrender", "bound", "work"]
 
 
 def controllers(ctx) -> None:
@@ -238,7 +238,8 @@ def controllers(ctx) -> None:
     rest["stand"] = (None, f"{lying} == 0 && !query.is_riding")
     rest["lie"] = ("war_lie", f"{lying} == 1 && !query.is_riding")
     rest["sit"] = ("war_sit", f"{lying} == 2 && !query.is_riding")
-    rest["ride"] = ("war_ride", "query.is_riding")
+    rest["ride"] = ("war_ride", f"{lying} != 3 && query.is_riding")
+    rest["crew"] = ("war_crew", f"{lying} == 3")                            # steht an einer Belagerungswaffe oder auf dem Turm
     ctx.write("rp", "animation_controllers/krieg.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {
         "controller.animation.kaw.war.hands": machine(hands), "controller.animation.kaw.war.rest": machine(rest)}})
 
@@ -254,7 +255,7 @@ def looks(ctx, names: list, layered=True) -> None:
         d = client["minecraft:client_entity"]["description"]
         d["animations"].update({"war_hands": "controller.animation.kaw.war.hands", "war_rest": "controller.animation.kaw.war.rest", **{
             f"war_{pose}": f"animation.kaw.war.hold_{pose}" for pose in HANDS[1:]},
-            "war_lie": "animation.kaw.war.lie", "war_sit": "animation.kaw.war.sit", "war_ride": "animation.kaw.war.ride"})
+            "war_lie": "animation.kaw.war.lie", "war_sit": "animation.kaw.war.sit", "war_ride": "animation.kaw.war.ride", "war_crew": "animation.kaw.war.crew"})
         animate = [a for a in d["scripts"]["animate"] if a not in ("war_hands", "war_rest")]
         d["scripts"]["animate"] = [*animate, "war_rest", "war_hands"]
         if layered and "s1" in d["geometry"]:
