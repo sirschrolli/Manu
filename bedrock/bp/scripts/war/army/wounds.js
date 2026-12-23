@@ -4,12 +4,13 @@ import { guard as guarded } from "../../core/time.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
 import { emit } from "../../core/bus.js";
+import { hand } from "../../core/coins.js";
 import { t } from "../../core/text.js";
 import { chance, dist } from "../../core/vec.js";
 import { everyFighter, fighterOf, setShare, share } from "../fighter.js";
 import { allied, alliedEntities, kindOf, sideOf } from "../sides.js";
 import { grudge, setTarget } from "./brain.js";
-import { cheer, keep, levelOf, nameOf, report } from "./men.js";
+import { cheer, keep, levelOf, lordOf, nameOf, report } from "./men.js";
 import { isWomanName } from "./names.js";
 import { strike } from "./roster.js";
 import { raise } from "../fight.js";
@@ -67,7 +68,17 @@ function secondWind(f) {
 /** Andere Regeln, ehe jemand fällt (Gefangenschaft): `fn(soldat, ereignis)` gibt wahr zurück, wenn er nicht einfach tot ist. */
 export const lastRites = [];
 export function fallen(f, event) {
-  const { me, entity } = f, at = entity.location;
+  const { me, entity } = f;
+  if (!entity.isValid) {
+    // im selben Augenblick verschwunden: Aus dem Heer ist er trotzdem, und was ihm sein Herr gegeben hat, bekommt der zurück
+    const lord = lordOf(me);
+    for (const gear of [me.w, me.s]) {
+      const stack = lord && gear && gearStack(gear);
+      if (stack) hand(lord, stack);
+    }
+    return strike(me);
+  }
+  const at = entity.location;
   voice(f, "death");
   // was ihm sein Herr gegeben hat, fällt zu Boden – es sei denn, er wird gefangen und behält es
   if (!lastRites.some(fn => fn(f, event))) for (const gear of [me.w, me.s]) if (gear) dropGear(entity.dimension, at, gear);
