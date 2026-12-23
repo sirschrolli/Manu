@@ -5,6 +5,7 @@
 import { EnchantmentTypes, GameMode, world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import * as effects from "../core/effects.js";
+import { landOf } from "../ambience/land.js";
 import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
@@ -148,7 +149,8 @@ every(60, () => {
     if (player.getGameMode() === GameMode.Spectator) continue;
     let id;
     try {
-      id = player.dimension.getBiome(player.location)?.id;
+      const biome = player.dimension.getBiome(player.location);
+      id = biome && landOf(player, biome);                    // in den eigenen Welten und an Drachennestern das Biom der Java-Mod
     } catch {
       continue;      // noch nicht geladen
     }

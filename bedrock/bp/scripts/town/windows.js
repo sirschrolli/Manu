@@ -229,7 +229,7 @@ function openSites(player, town) {
 function openSite(player, town, site) {
   const i = town.sites.indexOf(site), mine = rules(town, player.id), why = pause(town, site, i), work = workOf(town, site), body = [];
   if (i < 0) return openSites(player, town);
-  body.push(join("§l", percent(work.fraction), "§r · ", G(`kind.${site.kind}`, nameOf(site)) && siteName(site)));
+  body.push(join("§l", percent(work.fraction), "§r · ", siteName(site)));
   if (why && why !== "next.later") body.push(G(`pause.${why}.full`), G(`pause.${why}.help`));
   if (site.kind === "repair" || site.kind === "demolish") body.push(G(`kind.${site.kind}.hint`));
   if (!work.down) {

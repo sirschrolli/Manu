@@ -460,9 +460,14 @@ class Context:
                     borrowed += self.text_from(key, key)
                 else:
                     self.warn(f"Text gibt es nirgends: {key} ({where})")
-            for pattern in dict.fromkeys(re.findall(r"(?<![\w.$])(?:t|para)\(\s*`([^`\\]+)`", code)):
+            for key in dict.fromkeys(re.findall(r'"([a-z_]+\.[^"\\\s]*\.[^"\\\s]*)"', code)):          # auch Schlüssel, die erst eine Hilfsfunktion sagt
+                if key in java and key not in ours:
+                    borrowed += self.text_from(key, key)
+            said = set(re.findall(r"(?<![\w.$])(?:t|para)\(\s*`([^`\\]+)`", code))
+            for pattern in dict.fromkeys(re.findall(r"`([a-z_]+\.[^`\\]+)`", code)):
                 pieces = re.split(r"\$\{(?:[^{}]|\{[^{}]*\})*\}", pattern)
-                if len(pieces) < 2 or len(pieces[0]) < 10:
+                # was nicht unmittelbar in t(…) steht, muss eindeutig genug sein („item.kingdomsatwar.${key}.no_space“, nicht „item.kingdomsatwar.${id}“)
+                if len(pieces) < 2 or len(pieces[0]) < 10 or pattern not in said and len(pieces[0]) < 24 and len(pieces[-1]) < 3:
                     continue
                 fits = re.compile(".+".join(map(re.escape, pieces)))
                 for key in java:
