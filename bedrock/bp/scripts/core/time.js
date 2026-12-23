@@ -1,5 +1,5 @@
 // Zeit: wiederholen, verzögern, große Arbeit verteilen. Fehler halten nichts an, sondern landen mit Namen im Protokoll (jeder höchstens dreimal).
-import { system } from "@minecraft/server";
+import { Block, system } from "@minecraft/server";
 
 const seen = new Map();
 
@@ -12,25 +12,25 @@ export function report(name, error) {
 }
 
 /** Ein Ereignis an einem Block, dessen Gegend im selben Augenblick entladen wurde (jemand tippt ihn an und wird fortgetragen): Da gibt es nichts mehr zu tun. */
-const gone = event => {
-  const block = event?.block ?? event?.hitBlock;
-  if (!block || typeof block !== "object") return false;
+const gone = args => args.some(arg => {
+  const block = arg instanceof Block ? arg : arg?.block ?? arg?.hitBlock;
+  if (!(block instanceof Block)) return false;
   try {
     return !block.typeId;                                  // (`isValid` bleibt wahr, wenn die Gegend noch geladen ist, aber nicht mehr tickt)
   } catch {
     return true;
   }
-};
+});
 
 /** Dieselbe Funktion, nur dass ein Fehler darin gemeldet statt geworfen wird. */
 export function guard(name, fn) {
   return (...args) => {
     try {
       const result = fn(...args);
-      if (result instanceof Promise) result.catch(error => gone(args[0]) || report(name, error));
+      if (result instanceof Promise) result.catch(error => gone(args) || report(name, error));
       return result;
     } catch (error) {
-      if (!gone(args[0])) report(name, error);
+      if (!gone(args)) report(name, error);
       return undefined;
     }
   };
