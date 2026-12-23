@@ -218,17 +218,33 @@ class Heap {
 }
 
 /**
+ * Er steht auf einer Kante, in einer Hecke oder an den Zaun gedrückt: Der Weg beginnt am nächsten freien Platz – gemessen an seinen Füßen, nicht am
+ * Block, sonst begänne er jenseits des Zauns, und er liefe ewig dagegen.
+ */
+function footing(ground, from) {
+  const cx = Math.floor(from.x), cy = Math.floor(from.y + 0.05), cz = Math.floor(from.z);
+  let best, least = Infinity;
+  for (let x = cx - 2; x <= cx + 2; x++) {
+    for (let z = cz - 2; z <= cz + 2; z++) {
+      for (let y = cy + 1; y >= cy - 3; y--) {
+        const cost = ground.cost(x, y, z);
+        if (!(cost > 0 && cost < 4)) continue;
+        const far = Math.hypot(x + 0.5 - from.x, z + 0.5 - from.z) + Math.abs(y + ground.lift(x, y, z) - from.y) * 0.7;
+        if (far < least) [best, least] = [[x, y, z], far];
+      }
+    }
+  }
+  return best;
+}
+
+/**
  * Sucht einen Weg; ein Generator, der nach je sechzig Schritten Luft holt. Ergebnis: { points, reached } – `points` sind Stehplätze
  * ({ x, y, z, climb, gate }), der letzte liegt am Ziel oder (reached: false) so nah daran, wie es geht.
  */
 export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMIT } = {}) {
   const ground = new Ground(dimension);
   let sx = Math.floor(from.x), sy = Math.floor(from.y + 0.05), sz = Math.floor(from.z);
-  if (!ground.cost(sx, sy, sz)) {
-    // er steht auf einer Kante, in einer Hecke oder auf dem Zaun: vom nächsten Platz aus
-    const near = standNear(dimension, { x: sx, y: sy, z: sz }, { to: 2, down: 3 });
-    if (near) [sx, sy, sz] = [Math.floor(near.x), Math.floor(near.y), Math.floor(near.z)];
-  }
+  if (!ground.cost(sx, sy, sz)) [sx, sy, sz] = footing(ground, from) ?? [sx, sy, sz];
   const tx = to.x - 0.5, ty = to.y, tz = to.z - 0.5, close = Math.max(0, reach - 0.35) ** 2, gx = Math.floor(to.x), gz = Math.floor(to.z);
   const guess = (x, y, z) => {
     const dx = Math.abs(x - tx), dz = Math.abs(z - tz);

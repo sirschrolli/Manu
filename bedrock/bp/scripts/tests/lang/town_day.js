@@ -67,6 +67,15 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   const seen = new Map(), hung = [], idle = {}, busy = {}, start = system.currentTick, from = today();
   const mark = { bed: 0, late: 0, up: 0, awake: [] };
   let lacked = false, finished = 0, tick = 0;
+  // was dazukommt, zählt – auch wenn der Baumeister es gleich verbaut
+  const WATCHED = { logs: "minecraft:oak_log", coal: "minecraft:coal", stone: "minecraft:cobblestone" }, last = {}, brought = { logs: 0, coal: 0, stone: 0 };
+  const tallyUp = () => {
+    for (const [what, id] of Object.entries(WATCHED)) {
+      const n = countItem(town, id);
+      if (n > (last[what] ?? n)) brought[what] += n - last[what];
+      last[what] = n;
+    }
+  };
   const block = p => dimension.getBlock(p)?.typeId.replace("minecraft:", "");
   const near = p => { const box = town.buildings.concat(town.sites).find(b => Math.hypot(b.at[0] - p.x, b.at[2] - p.z) < 11); return box ? `${box.type}/${box.d} r${box.r} an ${(p.x - box.at[0]).toFixed(1)} ${(p.y - box.at[1]).toFixed(1)} ${(p.z - box.at[2]).toFixed(1)}` : round(p); };
   trouble.tell = (walk, what) => {
@@ -95,6 +104,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
       await wait(10);
       tick++;
       check();
+      tallyUp();
       const time = world.getAbsoluteTime() - DAY * (from + 1);
       if (town.buildings.length > HOUSES.length && !finished) finished = clock(), say(`Haus fertig um ${finished}, nach ${system.currentTick - start} Ticks`);
       if (!lacked && town.sites[0] !== first && town.sites[0]?.wait !== undefined) {
@@ -104,7 +114,9 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
         say(`Baumeister wartet um ${clock()}: fehlt ${lack(town, town.sites[0])}, über dem Banner ${signed(`lack ${town.id}`)}, über ihm ${builders.map(b => signed(`lack ${b.id}`))}`);
         ok(signed(`lack ${town.id}`) && builders.some(b => signed(`lack ${b.id}`)), "Niemand sieht, was dem Baumeister fehlt");
         // jemand bringt es: Dann geht es weiter
+        tallyUp();
         storage(town, dimension, { x: at.x + 2, y: at.y, z: at.z + 2 }, [["iron_ingot", 64], ["cobblestone", 64], ["cobblestone", 64], ["cobblestone", 64], ["cobblestone", 64], ["oak_planks", 64], ["oak_planks", 64], ["oak_planks", 64]]);
+        for (const [what, id] of Object.entries(WATCHED)) last[what] = countItem(town, id);
       }
       const lying = crew().filter(b => b.resting === 1).length;
       if (time > 13500 && time < 13600) mark.bed = Math.max(mark.bed, lying);
@@ -132,9 +144,10 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   ok(finished > 0, `Das Haus wurde nicht fertig (${workOf(town, first).fraction})`);
   ok(lacked, "Der Baumeister hat beim zweiten Haus nichts vermisst");
   ok(town.people.length === 16, `${16 - town.people.length} Leute sind verschwunden`);
-  ok(after.logs > before.logs, "Kein Holz dazugekommen");
+  say(`Dazugekommen: ${JSON.stringify(brought)}`);
+  ok(brought.logs > 10, `Die Holzfäller haben nur ${brought.logs} Stämme gebracht`);
   ok(after.food > before.food - 16 * 6 * 2, "Die Bauern haben nichts gebracht");
-  ok(after.coal > before.coal, "Die Bergleute haben nichts gebracht");
+  ok(brought.stone + brought.coal > 20, `Die Bergleute haben nur ${brought.stone} Bruchstein und ${brought.coal} Kohle gebracht`);
   ok(!errors.length, `Fehler: ${errors.slice(0, 3).join(" | ")}`);
   endTown(town);
 }, { seconds: 540 });

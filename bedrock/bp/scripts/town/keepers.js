@@ -4,12 +4,10 @@
 import { look } from "../core/body.js";
 import { on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
-import { everyone } from "../core/everyone.js";
 import { bodyOf, face, go, mind, rethink } from "../core/mind.js";
 import { t } from "../core/text.js";
 import { STROLL, standNear } from "../core/walk.js";
-import { TITLES } from "../data/town_goods.js";
-import { hold, serve, serving } from "./people.js";
+import { hold, serve, serving, titled } from "./people.js";
 import { A, P } from "./state.js";
 import { talk } from "../craft/talk.js";
 import { openShop, traderOf } from "./shop.js";
@@ -32,12 +30,8 @@ export function place(entity, { variant = entity.getProperty("kingdomsatwar:look
   label(entity, own);
   return own;
 }
-/** Der Name über ihm trägt seinen Titel – in der Sprache dessen, der in der Nähe ist (Namen kann das Spiel nicht übersetzen). */
-function label(entity, own) {
-  const near = everyone().find(p => p.isValid && p.dimension.id === entity.dimension.id), german = (near?.clientSystemInfo?.locale ?? "de").startsWith("de");
-  const title = TITLES[entity.typeId.slice(K.length)]?.[own.look === 2 ? 1 : 0]?.[german ? 0 : 1] ?? "%s";
-  entity.nameTag = `${KEEPERS[entity.typeId].color}${title.replace(/%(1\$)?s/, own.name)}`;
-}
+/** Der Name über ihm trägt seinen Titel. */
+const label = (entity, own) => titled(entity, entity.typeId.slice(K.length), own.look === 2, own.name, KEEPERS[entity.typeId].color);
 
 on("person_placed", ({ entity, details = {} }) => {
   if (!KEEPERS[entity.typeId]) return;

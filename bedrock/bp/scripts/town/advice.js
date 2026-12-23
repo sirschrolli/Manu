@@ -39,9 +39,9 @@ export function advice(town) {
   }
   const site = town.sites[0], need = count(town, "builder") ? waitingFor(town) : undefined;
   if (need) {
-    const hint = strayHint(town, site.wait), helper = site.wait === 0 ? "lumberjack" : "miner", what = need.some(Boolean) ? lackText(need) : materialName(site.wait);
+    const hint = site.wait < 3 && strayHint(town, site.wait), helper = site.wait === 0 ? "lumberjack" : "miner", what = need.some(Boolean) || need.items?.length ? lackText(need) : materialName(site.wait);
     if (hint) out.push(hint);
-    out.push(!employed(town, helper) && allowed(town, JOBS[helper].place) ? text("waiting_helper", nameOf(site), what, jobName(helper)) : text("waiting", nameOf(site), what));
+    out.push(site.wait < 3 && !employed(town, helper) && allowed(town, JOBS[helper].place) ? text("waiting_helper", nameOf(site), what, jobName(helper)) : text("waiting", nameOf(site), what));
   }
   if (idle.includes("full")) out.push(text("full", buildingName("storehouse")));
   const homeless = homelessCount(town);

@@ -7,7 +7,7 @@ import { changed } from "../core/walk.js";
 import { bounds, planOf, put, spot, stands } from "./plans.js";
 import { completeSite, costs, isGrowth, isWater } from "./sites.js";
 import { dimensionOf, key, save } from "./state.js";
-import { stock, sum } from "./storage.js";
+import { countItem, stock, sum } from "./storage.js";
 import { missing, standsStill } from "./upkeep.js";
 
 /** Was erst hält, wenn die Wand dahinter oder der Boden darunter steht: kommt nie vor seinen Nachbarn. */
@@ -140,7 +140,7 @@ class Work {
       if (!this.needs(i)) this.finish(i);
       else {
         const at = this.at(i);
-        const step = { i, x: at.x, y: at.y, z: at.z, hangs: this.hangs(i), m: this.cost(i) };
+        const step = { i, x: at.x, y: at.y, z: at.z, hangs: this.hangs(i), m: this.cost(i), item: this.down ? undefined : this.piece(i)?.item };
         this.front.push(step);
         this.open.set(`${at.x},${at.y},${at.z}`, step);
       }
@@ -233,10 +233,22 @@ export function* finishNow(town, site) {
 /** Alles, was die Baumeister dieser Siedlung bei sich tragen: [Holz, Stein, Metall] */
 export const carried = town => town.people.reduce((all, p) => (p.mat ? all.map((n, m) => n + p.mat[m]) : all), [0, 0, 0]);
 
-/** Was für den Rest einer Baustelle noch fehlt – über das hinaus, was im Lager liegt und getragen wird. */
+/** Was für den Rest einer Baustelle noch fehlt – über das hinaus, was im Lager liegt und getragen wird; `items`: kostbare Blöcke [[Kennung, Zahl]]. */
 export function lack(town, site) {
-  const need = workOf(town, site).demand(), have = stock(town), bags = carried(town);
-  return need.map((n, m) => Math.max(0, n - have[m] - bags[m]));
+  const work = workOf(town, site), need = work.demand(), have = stock(town), bags = carried(town), missing = need.map((n, m) => Math.max(0, n - have[m] - bags[m]));
+  missing.items = lackItems(town, work);
+  return missing;
+}
+/** Kostbare Blöcke eines eigenen Plans (Glocke, Amboss, Golderz …): Der Baumeister braucht genau diesen Gegenstand aus dem Lager. */
+export const lacksItem = (town, step) => !!step.item && countItem(town, step.item) < 1;
+function lackItems(town, work) {
+  if (!work.plan.precious?.length || work.down) return [];
+  const open = new Map();
+  for (let i = work.site.n; i < work.total; i++) {
+    const item = !work.done.has(i) && work.piece(i)?.item;
+    if (item) open.set(item, (open.get(item) ?? 0) + 1);
+  }
+  return [...open].map(([id, n]) => [id, n - countItem(town, id)]).filter(([, n]) => n > 0);
 }
 /** Was die erste Baustelle vom Lager noch braucht (das hebt der Schmied nicht auf, sondern lässt es liegen). */
 export function spare(town, m) {

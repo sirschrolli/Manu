@@ -108,7 +108,8 @@ export function* build(town, budget) {
           block.setType(block.y < site.at[1] ? "minecraft:dirt" : "minecraft:air");
           work.finish(i);
         } else {
-          if (!pay(work.cost(i))) return placed;                           // den Rest meldet der Baumeister selbst
+          const item = work.piece(i)?.item;
+          if (item && takeItem(town, item, 1) < 1 || !pay(work.cost(i))) return placed;      // den Rest meldet der Baumeister selbst
           work.apply(i, false);
         }
         if (++placed % 20 === 0) yield;

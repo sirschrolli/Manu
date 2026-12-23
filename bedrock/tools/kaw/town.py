@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from . import vanilla
+from .blockrules import java_tag
 from .common import BEDROCK, MOD
 from .mcstructure import Structure, byte
 from .vanillastates import parse, translate
@@ -339,9 +340,30 @@ def resting(ctx) -> None:
 def titles(ctx) -> dict:
     """„Gildenherold %s“: Namen über Wesen kann das Spiel nicht übersetzen, darum kennt das Script beide Sprachen."""
     out = {}
-    for name in ("guild_herald", "dungeon_trader"):
+    for name in ("guild_herald", "dungeon_trader", "traveler.pilgrim", "traveler.merchant", "traveler.mercenary"):
         out[name] = [[ctx.name(f"entity.{MOD}.{name}.titled{more}", code) for code in ("de_DE", "en_US")] for more in ("", "_female")]
     return out
+
+
+# Was der Architekt mit Blöcken von Minecraft macht (Namen in Bedrock; die Merkmale der Java-Mod verweisen dafür auf Merkmale von Minecraft)
+PRECIOUS = ("coal iron gold diamond emerald lapis redstone copper".split(), """nether_gold_ore quartz_ore ancient_debris coal_block iron_block gold_block diamond_block emerald_block lapis_block redstone_block
+  netherite_block raw_iron_block raw_gold_block raw_copper_block copper_block slime obsidian crying_obsidian undyed_shulker_box anvil chipped_anvil damaged_anvil beacon conduit enchanting_table ender_chest respawn_anchor
+  lodestone tnt glowstone sea_lantern brewing_stand jukebox cauldron hopper blast_furnace iron_trapdoor bell golden_rail light_weighted_pressure_plate gilded_blackstone sculk_sensor calibrated_sculk_sensor sculk_shrieker
+  sculk_catalyst heavy_core crafter dragon_egg amethyst_block beehive bee_nest cake creaking_heart""".split())
+COLORS = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
+TERRAIN = """dirt grass_block coarse_dirt podzol mycelium dirt_with_roots mud muddy_mangrove_roots moss_block pale_moss_block crimson_nylium warped_nylium sand red_sand suspicious_sand suspicious_gravel gravel snow snow_layer
+  powder_snow stone granite diorite andesite tuff deepslate netherrack basalt blackstone end_stone ice packed_ice blue_ice clay soul_sand soul_soil grass_path farmland calcite smooth_basalt magma""".split()
+UNBUILDABLE = """mob_spawner trial_spawner vault budding_amethyst suspicious_sand suspicious_gravel end_portal_frame end_portal end_gateway portal structure_void bedrock barrier light_block command_block chain_command_block
+  repeating_command_block structure_block jigsaw reinforced_deepslate""".split()
+
+
+def architect(ctx) -> dict:
+    """Was ein eigener Bauplan als kostbar, als Gelände und als nicht zu bauen ansieht (Merkmale kingdomsatwar:architect/…)."""
+    own = lambda tag: sorted(v for v in java_tag(ctx, f"{MOD}:architect/{tag}") if v.startswith(f"{MOD}:"))
+    ores, more = PRECIOUS
+    vanilla_ores = [f"{deep}{ore}_ore" for ore in ores for deep in ("", "deepslate_")]
+    full = lambda names: [f"minecraft:{name}" for name in names]
+    return {"PRECIOUS": full([*vanilla_ores, *more, *(f"{c}_shulker_box" for c in COLORS)]) + own("precious"), "TERRAIN": full(TERRAIN) + own("terrain"), "UNBUILDABLE": full(UNBUILDABLE) + own("unbuildable")}
 
 
 def run(ctx) -> None:
@@ -372,5 +394,6 @@ def run(ctx) -> None:
         ctx.warn(f"ohne Bild im Handel: {missing[:20]}")
     ctx.write("bp", "scripts/data/town_goods.js", "// Erzeugt von tools/kaw/town.py: Baustoff [Art, Einheiten], Nährwert, Marktposten [Stück, Bronze, Warengruppe], Bilder der Gegenstände von Minecraft\n"
               f"export const MATERIAL = {js(values['material'])};\nexport const FOOD = {js(values['food'])};\nexport const MARKET = {js(values['market'])};\nexport const ICONS = {js(icons)};\n"
-              f"/** Titel der Leute mit festem Platz: Mann und Frau, je deutsch und englisch. */\nexport const TITLES = {js(titles(ctx))};\n")
+              f"/** Titel der Leute mit festem Platz: Mann und Frau, je deutsch und englisch. */\nexport const TITLES = {js(titles(ctx))};\n"
+              + "/** Für eigene Baupläne: was genau so im Lager liegen muss, was Gelände ist, was niemand nachbaut. */\n" + "".join(f"export const {name} = {js(ids)};\n" for name, ids in architect(ctx).items()))
     ctx.report(f"{sum(len(v) for v in all_.values())} Entwürfe, {len(plans.palette)} Zustände, {plans.specials} kleine Bauwerke, {len(table['offers'])} Angebote")

@@ -24,3 +24,16 @@ entity.kingdomsatwar.mermaid
 entity.kingdomsatwar.mermaid.*
 entity.kingdomsatwar.triton.greeting*
 book.kingdomsatwar.umbrer_chronicle.*
+inn.kingdomsatwar.*
+traveler.kingdomsatwar.*
+entity.kingdomsatwar.traveler*
+item.kingdomsatwar.room_key.*
+item.kingdomsatwar.map.rumor
+gui.kingdomsatwar.market_stall.*
+message.kingdomsatwar.market_stall.*
+gui.kingdomsatwar.map_table.*
+message.kingdomsatwar.map_table.*
+trade.kingdomsatwar.category.*
+entity.kingdomsatwar.caravan_leader*
+gui.kingdomsatwar.architect.*
+message.kingdomsatwar.architect.*

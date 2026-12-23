@@ -154,6 +154,7 @@ function decide(body) {
   if (body.hurtUntil > system.currentTick || alarm(town)) return ["verstecken", hide];
   if (body.ceremony > system.currentTick) return ["krönung", attend];
   if (serving(body)) return ["bedienen", serve];
+  if (body.errand) return ["besorgung", body.errand];                     // ein Einkauf am Marktstand (stall.js)
   const at = clock(), aloft = body.aloft && body.doing === "arbeit builder" && at < DAY.sleep;   // noch oben auf dem Gerüst: Er klettert erst herunter
   if (bedtime(at) && !aloft) return ["schlafen", sleep];
   breakfast(body);
@@ -254,7 +255,8 @@ function* gather(body) {
     const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 4, at = P(town.banner);
     place = standNear(entity.dimension, { x: at.x + 0.5 + Math.cos(a) * r, y: at.y, z: at.z + 0.5 + Math.sin(a) * r }, { to: 2, up: 2, down: 2 });
   }
-  if (place) yield* go(body, place, { speed: STROLL, reach: 1.2 });
+  // (wohin kein Weg führt, etwa hinter den Schanktisch, da geht er auch nicht hin)
+  if (place) yield* go(body, place, { speed: STROLL, reach: 1.2, jump: false, strict: true });
   yield* chat(body, () => citizensOf(town), 300 + Math.floor(Math.random() * 300));
 }
 

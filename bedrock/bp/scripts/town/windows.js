@@ -234,7 +234,7 @@ function openSite(player, town, site) {
   if (site.kind === "repair" || site.kind === "demolish") body.push(G(`kind.${site.kind}.hint`));
   if (!work.down) {
     const missing = lack(town, site), need = work.demand();
-    if (missing.some(Boolean)) body.push("", join("§4", G("lack.title"), ": ", lackText(missing), "§r"), G("lack.hint"));
+    if (missing.some(Boolean) || missing.items.length) body.push("", join("§4", G("lack.title"), ": ", lackText(missing), "§r"), G("lack.hint"));
     else if (need.some(Boolean)) body.push("", join("§2", t("kaw.town.site.supplied"), "§r"));
   }
   body.push("");

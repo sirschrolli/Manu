@@ -32,3 +32,8 @@ import "./keepers.js";
 import "./traders.js";
 import "./umbrer.js";
 import "./merfolk.js";
+import "./inn.js";
+import "./travelers.js";
+import "./stall.js";
+import "./maptable.js";
+import "./architect.js";

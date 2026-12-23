@@ -2,10 +2,14 @@
 // Bett gehen (und ganz spät notfalls hineinspringen), einen Kunden bedienen, ins Freie treten, wenn sie jemand einmauert.
 // `body` ist ein Kopf aus core/mind.js; `body.woman` bestimmt die Stimme.
 import { system } from "@minecraft/server";
+import { hurt } from "../core/combat.js";
+import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { face, go } from "../core/mind.js";
+import { german } from "../core/text.js";
 import { dist, flat } from "../core/vec.js";
-import { HURRY, standNear, standable } from "../core/walk.js";
+import { HURRY, RUN, standNear, standable, stopWalk, walkTo } from "../core/walk.js";
+import { TITLES } from "../data/town_goods.js";
 
 /** Was jemand in der Hand hält (Kennung oder undefined). */
 export function hold(body, id) {
@@ -31,6 +35,26 @@ export function gesture(entity, name) {
 /** Seine Stimme: „ambient“, „yes“, „no“, „hurt“, „death“. */
 export const voiceOf = (woman, sort) => `kaw.entity.human_${woman ? "female" : "male"}.${sort}`;
 export const say = (body, sort, volume = 0.7) => sound(body.entity.dimension, voiceOf(body.woman, sort), body.entity.location, { volume, pitch: 0.95 + Math.random() * 0.1 });
+
+/** „Pilger Konrad“ über seinem Kopf. Namen über Wesen kann das Spiel nicht übersetzen, darum in der Sprache dessen, der in der Nähe ist. */
+export function titled(entity, kind, woman, name, color = "") {
+  const near = everyone().find(p => p.isValid && p.dimension.id === entity.dimension.id);
+  const title = TITLES[kind]?.[woman ? 1 : 0]?.[near && !german(near) ? 1 : 0] ?? "%s";
+  entity.nameTag = color + title.replace(/%(1\$)?s/, name);
+}
+
+/** Geht auf jemanden los: hinlaufen, und sobald er nah genug ist, alle `pause` Ticks ein Hieb. */
+export function attack(body, foe, { damage, pause = 20, reach = 1.9, speed = RUN }) {
+  const { entity } = body, wide = Math.max(0, foe.getAABB().extent.x - 0.3);
+  if (flat(foe.location, entity.location) - wide > reach || Math.abs(foe.location.y - entity.location.y) > 2.2) return void walkTo(entity, foe.location, { speed, reach: reach + wide - 0.4, jump: false });
+  stopWalk(entity);
+  face(entity, foe.location);
+  if (system.currentTick < (body.swing ?? 0)) return;
+  body.swing = system.currentTick + pause;
+  gesture(entity, "work");
+  sound(entity.dimension, "game.player.attack.strong", entity.location, { volume: 0.7, pitch: 0.9 + Math.random() * 0.2 });
+  hurt(foe, damage, entity);
+}
 
 /** Steckt sein Kopf in einem Block (jemand hat ihn eingemauert)? Dann tritt er auf den nächsten freien Platz. */
 export function freeFromWall(body) {

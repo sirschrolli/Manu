@@ -146,6 +146,14 @@ export function stands(block, piece, r) {
 export function put(dimension, at, piece, r) {
   const block = dimension.getBlock(at);
   if (!block) return false;
+  if (piece.structure) {                                                  // eigener Plan (architect.js): ein Schild mit seiner Schrift, ein Banner mit seinem Muster
+    try {
+      piece.place(dimension, at, r);
+      return true;
+    } catch {
+      // das kleine Bauwerk ist fort: dann ohne
+    }
+  }
   if (piece.special) {
     // Farbe eines Betts, Muster eines Banners, Pflanze im Topf: Das kann kein Script setzen, darum liegen diese Blöcke als kleine Bauwerke bei
     try {

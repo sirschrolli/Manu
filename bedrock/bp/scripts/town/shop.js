@@ -4,8 +4,8 @@
 //   traderOf("kingdomsatwar:villager", wesen => ({ kind: "villager/baker", name, sort, woman, … }))      meldet eine Art Händler an (undefined: er handelt nicht)
 //   openShop(player, wesen)                                                                           öffnet seinen Laden
 //
-// Was er noch sagen darf: offers (weitere Angebote, Zeilen wie in data/town_trades.js), extra(player) (Einträge ganz oben), voices, free(player),
-// make({ player, offer }) für eigene besondere Angebote.
+// Was er noch sagen darf: offers (weitere Angebote, Zeilen wie in data/town_trades.js), first(player) (eigene besondere Angebote, vor allen anderen:
+// { special, get, pay, earn: 0, name, icon }), extra(player) (Einträge ganz oben), voices, free(player), make({ player, entity, offer }) für die besonderen.
 
 import { answer, on } from "../core/bus.js";
 import { bodyOf } from "../core/mind.js";
@@ -47,7 +47,7 @@ on("traded", ({ trader }) => {
 
 /** Seine Angebote für diesen Spieler. */
 export function offersFor(player, entity, trader = describe(entity)) {
-  const { v } = variantOf(entity), all = [...offersOf(trader.kind, v), ...(trader.offers ?? []).map(offer)];
+  const { v } = variantOf(entity), all = [...(trader.first?.(player) ?? []), ...offersOf(trader.kind, v), ...(trader.offers ?? []).map(offer)];
   return all.map(found => {
     if (found.special === "fish_bag_upgrade") {
       const bag = bagOf(player);

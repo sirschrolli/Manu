@@ -44,6 +44,7 @@
 //   castle_taken       player, realm, castle realm_treaty   player, realm, treaty            Reiche
 //   recruited          player, entity, id                             Siedlung, Heer (der erste Getreue, jeder angeheuerte Soldat oder Bürger)
 //   crowned            player, town                                   Siedlung (auf dem eigenen Thron gekrönt)
+//   caravan_robbed     player, dimension, at, from, x, z, lost         Siedlung (Banditen haben die Karawane dieses Kartentischs überfallen: Wer kennt sie? – Steckbriefe)
 //   quest_done         player, id                                     Aufträge
 //   story              player, chapter                                Geschichte
 //   seal_broken        center                                         Geschichte (das Schattentor steht offen)
@@ -125,6 +126,7 @@
 //   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
 //   trail              player, poster               Lager der gesuchten Bande { x, z, name, gang } – dorthin führt der Bluthund   Krieg (Steckbriefe)
 //   trail_open         gang, entity                 lebt die Bande noch?                                        Krieg
+//   wanted             from, radius                 der nächste gesuchte Hauptmann, der noch lagert: { name, reward (Bronze), x, z }     Krieg (Steckbriefe)
 //   sees_truth         player                       ja, wenn er Mimiks von echten Truhen unterscheidet (Talisman)       Held
 //   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
 //   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe

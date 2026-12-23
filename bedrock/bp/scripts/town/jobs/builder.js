@@ -10,11 +10,12 @@ import { citizensOf, gesture, hold, jobTasks, besideBanner, workHours } from "..
 import { spot } from "../plans.js";
 import { nameOf, siteName } from "../sites.js";
 import { P, dimensionOf, rulersOnline, save } from "../state.js";
-import { chests, containerAt, hasStorage, nearestChest, stock, store, take } from "../storage.js";
+import { nameOf as itemName } from "../../core/icons.js";
+import { chests, containerAt, hasStorage, nearestChest, stock, store, take, takeItem } from "../storage.js";
 import { asItem, tear } from "../upkeep.js";
 import { sign, unsign } from "../signs.js";
 import { JOBS, materialName } from "../types.js";
-import { carried, dust, lack, workOf, wrapUp } from "../work.js";
+import { carried, dust, lack, lacksItem, workOf, wrapUp } from "../work.js";
 import { corvee } from "../reign.js";
 
 const REACH = 4, UP = 4, DOWN = 3, WINDOW = 140, LOAD = 256, AHEAD = 640, MAX_SCAFFOLD = 28;
@@ -124,7 +125,7 @@ function pick(body, work) {
   const feet = feetOf(body.entity);
   for (let k = 0; k < work.front.length; k++) {
     const step = work.front[k], other = work.taken.get(step.i);
-    if (other !== undefined && other !== body.id || !reaches(feet, step) || inMyWay(work, step, feet) || work.early(step)) continue;
+    if (other !== undefined && other !== body.id || !reaches(feet, step) || inMyWay(work, step, feet) || work.early(step) || lacksItem(work.town, step)) continue;
     if (work.needs(step.i)) return step;
     work.finish(step.i);                                                  // hat sich schon erledigt
     k--;
@@ -133,7 +134,7 @@ function pick(body, work) {
 }
 /** Wohin als Nächstes? Mehrere Baumeister fangen an verschiedenen Stellen an. */
 function target(body, work) {
-  const crew = citizensOf(work.town).filter(b => b.me.job === "builder"), mine = work.front.filter(step => (work.taken.get(step.i) ?? body.id) === body.id && !work.early(step));
+  const crew = citizensOf(work.town).filter(b => b.me.job === "builder"), mine = work.front.filter(step => (work.taken.get(step.i) ?? body.id) === body.id && !work.early(step) && !lacksItem(work.town, step));
   return mine[Math.min(mine.length - 1, Math.max(0, crew.indexOf(body)) * 30)] ?? mine[0];
 }
 
@@ -165,6 +166,11 @@ function* raising(body, work) {
     }
     const near = !!step;
     step ??= target(body, work);
+    if (!step && work.front.every(one => lacksItem(town, one))) {
+      if (aloft(body, work)) yield* comeDown(body, work);
+      yield* wait(body, work, ITEM);                                      // eine Glocke, ein Amboss: genau das muss im Lager liegen
+      continue;
+    }
     if (!step) {
       body.phase = "wartet auf den anderen";
       yield 20;                                                           // die letzten Blöcke setzt gerade ein anderer
@@ -208,6 +214,7 @@ function* raising(body, work) {
 function lay(body, work, i, loud = true) {
   const m = work.cost(i), at = work.at(i), feet = feetOf(body.entity);
   if (m >= 0) body.me.mat[m]--;
+  if (work.piece(i)?.item) takeItem(work.town, work.piece(i).item, 1);
   work.apply(i, loud);
   tally.placed++;
   // steht er selbst dort, steigt er auf den neuen Block
@@ -439,9 +446,12 @@ function lookAt(body, at) {
 }
 
 // ------------------------------------------------------------------------------------------------ Baustoffe
-/** „40 Holz und 12 Stein“ */
+/** „Baustoff“ einer Baustelle, die auf einen kostbaren Block wartet (site.wait) */
+const ITEM = 3;
+/** „40 Holz, 12 Stein und 1 × Glocke“ */
 export function lackText(need) {
   const parts = need.map((n, m) => n > 0 && t("message.kingdomsatwar.town.lack.units", n, materialName(m))).filter(Boolean);
+  for (const [id, n] of need.items ?? []) parts.push(join(`${n} × `, itemName(id)));
   return parts.length ? join(...parts.flatMap((part, i) => [i === 0 ? "" : t(`message.kingdomsatwar.town.lack.${i === parts.length - 1 ? "and" : "comma"}`), part])) : "";
 }
 
@@ -493,7 +503,7 @@ function* wait(body, work, m) {
   body.phase = "wartet auf Baustoffe";
   site.wait = m;
   hold(body, undefined);
-  const missing = () => town.sites[0] === site && !(hasStorage(town) && stock(town)[m] > 0);
+  const missing = () => town.sites[0] === site && (m === ITEM ? work.front.length > 0 && work.front.every(step => lacksItem(town, step)) : !(hasStorage(town) && stock(town)[m] > 0));
   const show = ticks => {
     const need = lack(town, site), text = join("§c", t("kaw.town.lack"), " §e", lackText(need));
     sign(`lack ${body.id}`, entity, text, { ticks });

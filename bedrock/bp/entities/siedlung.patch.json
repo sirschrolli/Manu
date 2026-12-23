@@ -183,5 +183,26 @@
         "minecraft:annotation.open_door": null
       }
     }
+  },
+  "traveler": {
+    "minecraft:entity": {
+      "component_groups": {
+        "kaw:mercenary": {
+          "minecraft:health": {
+            "value": 30,
+            "max": 30
+          }
+        }
+      },
+      "events": {
+        "kaw:mercenary": {
+          "add": {
+            "component_groups": [
+              "kaw:mercenary"
+            ]
+          }
+        }
+      }
+    }
   }
 }
