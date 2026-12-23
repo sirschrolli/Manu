@@ -2236,8 +2236,8 @@ final class SchrolliAttacks {
     }
 
     /**
-     * Prismenkäfig: Sechs Prismen erscheinen im Kreis um die Mitte, zwischen ihnen spannen sich Strahlen zu einem
-     * Sechsstern – erst dünn (Warnung), dann gleißend; der Stern dreht sich, wechselt die Richtung, atmet weiter und enger.
+     * Prismenkäfig: Sechs Prismen erscheinen im Kreis um die Mitte, zwischen ihnen spannen sich Strahlen
+     * reihum – erst dünn (Warnung), dann gleißend; der Käfig dreht sich, wechselt die Richtung, atmet weiter und enger.
      * Die Strahlen liegen dicht über dem Boden: drüberspringen!
      */
     private static void prism(SchrolliEntity boss, ServerLevel level, int t) {
@@ -2259,7 +2259,7 @@ final class SchrolliAttacks {
             }
             for (int i = 0; i < 6; i++) {
                 Vec3 a = prismAt(boss, hub, i, t);
-                Vec3 b = prismAt(boss, hub, (i + 2) % 6, t);
+                Vec3 b = prismAt(boss, hub, (i + 1) % 6, t);
                 boss.beams.add(DivineFx.fx(level, SpellFxEntity.Kind.BEAM, a, DivineFx.GOLD, PRISM_ARM - 10, 0.1f).end(b).spawn());
             }
             boss.sound(level, ModSounds.SCHROLLI_HALO.get(), 3.0f, 1.8f);
@@ -2274,7 +2274,7 @@ final class SchrolliAttacks {
             int[] colors = {DivineFx.CYAN, DivineFx.ROSE, DivineFx.GOLD, DivineFx.CYAN, DivineFx.ROSE, DivineFx.GOLD};
             for (int i = 0; i < 6; i++) {
                 Vec3 a = prismAt(boss, hub, i, t);
-                Vec3 b = prismAt(boss, hub, (i + 2) % 6, t);
+                Vec3 b = prismAt(boss, hub, (i + 1) % 6, t);
                 boss.beams.add(DivineFx.fx(level, SpellFxEntity.Kind.BEAM, a, colors[i], PRISM_END - PRISM_ARM, 0.7f).end(b).spawn());
             }
             boss.sound(level, ModSounds.SCHROLLI_BEAM.get(), 5.0f, 1.2f);
@@ -2293,7 +2293,7 @@ final class SchrolliAttacks {
             }
             for (int i = 0; i < boss.beams.size(); i++) {
                 Vec3 a = prismAt(boss, hub, i, t);
-                Vec3 b = prismAt(boss, hub, (i + 2) % 6, t);
+                Vec3 b = prismAt(boss, hub, (i + 1) % 6, t);
                 SpellFxEntity fx = boss.beams.get(i);
                 fx.setPos(a.x, a.y, a.z);
                 fx.moveEnd(b);

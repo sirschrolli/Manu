@@ -64,7 +64,7 @@ import org.jspecify.annotations.Nullable;
  *     <li><b>Tjost</b> – sie senkt die Lanze, eine Linie aus Sternfunken zeigt ihren Weg, dann reitet sie im Sturm quer über
  *     den Hof (wer in der Bahn steht, wird niedergeritten); danach wendet sie dicht über dem Boden;</li>
  *     <li><b>Sternenregen</b> – sie reckt die Lanze zum Himmel, leuchtende Ringe zeigen, wo die Sterne einschlagen;</li>
- *     <li><b>Sternbild</b> – fünf Sterne um ihr Ziel, Linien aus Licht verbinden sie zum Pentagramm; wer drinnen bleibt,
+ *     <li><b>Sternbild</b> – fünf Sterne um ihr Ziel, Linien aus Licht verbinden sie zum Ring; wer drinnen bleibt,
  *     wenn es zerspringt, wird verletzt und schwebt hilflos empor;</li>
  *     <li><b>Komet</b> – sie schleudert die Lanze als Kometen; der zerplatzt in Sternenlicht und kehrt in ihre Hand zurück
  *     (solange sie wartet, schwebt sie tief);</li>
@@ -818,7 +818,7 @@ public class AsteriaEntity extends Monster implements io.github.sirschrolli.king
     }
 
     /**
-     * Sternbild: fünf Sterne um ihr Ziel, Linien aus Licht verbinden sie Zug um Zug zum Pentagramm. Wer drinnen bleibt, wenn
+     * Sternbild: fünf Sterne um ihr Ziel, Linien aus Licht verbinden sie Zug um Zug zum Ring. Wer drinnen bleibt, wenn
      * es zerspringt, wird verletzt und schwebt hilflos empor.
      */
     private void tickConstellation(ServerLevel level, LivingEntity target) {
@@ -843,11 +843,11 @@ public class AsteriaEntity extends Monster implements io.github.sirschrolli.king
                 level.sendParticles(STAR_DUST_BRIGHT, p.x, p.y, p.z, 3, 0.1, 0.1, 0.1, 0.0);
                 level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
             }
-            // die Linien des Pentagramms, eine nach der anderen (0 → 2 → 4 → 1 → 3 → 0)
+            // die Linien, eine nach der anderen, jede zum Nachbarstern
             int lines = Math.min(5, (t - 4) / 6 + 1);
             for (int k = 0; k < lines; k++) {
-                Vec3 a = this.marks.get((k * 2) % 5);
-                Vec3 b = this.marks.get((k * 2 + 2) % 5);
+                Vec3 a = this.marks.get(k);
+                Vec3 b = this.marks.get((k + 1) % 5);
                 double len = a.distanceTo(b);
                 for (double s = 0.0; s <= len; s += 0.45) {
                     Vec3 p = a.add(b.subtract(a).scale(s / len));
