@@ -95,12 +95,13 @@ function golden(player) {
 function hearts(player, own) {
   const { now, max, armor } = body(player);
   const compact = (own.compact = setting(player, "hearts") && (max > 40 || armor > 20));
-  const hide = compact ? "ja" : "nein";
+  // (der Fluch „Blindes Vertrauen“ in den Dungeons: Niemand sieht, wie es um ihn steht)
+  const blind = ask("no_hearts", { player }, false), hide = compact || blind ? "ja" : "nein";
   if (own.hidden !== hide) {
-    player.onScreenDisplay.setHudVisibility(compact ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
+    player.onScreenDisplay.setHudVisibility(hide === "ja" ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
     own.hidden = hide;
   }
-  if (!compact) {
+  if (!compact || blind) {
     for (const [name, value] of [["H", "aus"], ["C", ""], ["G", "aus"], ["Q", ""]]) mark(player, `kaw:hud${name}`, value);
     return;
   }

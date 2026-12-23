@@ -161,6 +161,7 @@ async function through({ ok, wait }, me, theme, dungeon, visit) {
     here = await walk(dungeon, [dungeon.roomAt(here), landing].filter(r => r), here, to, blocked, `Treppe von Ebene ${floor}`, { reach: 3 });
     me.teleport({ x: here.x, y: here.y, z: here.z }, { keepVelocity: false });
     await wait(2);
+    await visit?.(dungeon, landing);
   }
   ok(!blocked.length, `${theme} ${plan.shape}: ${blocked.length} Wege enden`);
   ok(plan.first(Kind.VAULT) && dungeon.roomAt(me.location)?.kind === Kind.VAULT, `${theme}: nicht in der Schatzkammer, sondern ${dungeon.roomAt(me.location)}`);

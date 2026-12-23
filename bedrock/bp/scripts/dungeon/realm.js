@@ -1,7 +1,7 @@
 // Was in den Welten der Dungeons geschieht, solange jemand darin ist: Räume entstehen und erwachen um die Spieler, Wächter sperren ein, der Abgrund
 // speit aus, Spiegelkammern regen sich. Andere Dateien hängen sich hier ein (`onVisit`, `onDungeon`, `onRoom`).
 import { alive, hurt } from "../core/combat.js";
-import { everyoneIn } from "../core/everyone.js";
+import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { every, guard, report } from "../core/time.js";
 import { buildAround, lift } from "./construction.js";
@@ -10,7 +10,7 @@ import { DungeonBuilder } from "./generated/rooms.js";
 import { lairTick } from "./lairs.js";
 import { wake } from "./mobs.js";
 import { byIndex, plays } from "./record.js";
-import { THEMES } from "./theme.js";
+import { DungeonTheme } from "./theme.js";
 import { mendHoles } from "./traps.js";
 import { hint } from "./words.js";
 
@@ -60,50 +60,48 @@ function abyss(dungeon, player) {
 }
 
 every(10, () => {
-  for (const theme of THEMES) {
-    const inside = everyoneIn(theme.world);
-    if (!inside.length) continue;
-    /** Dungeon -> { people, floors } */
-    const visited = new Map();
-    for (const player of inside) {
-      const dungeon = byIndex(DungeonRealm.index(player.location.x)), playing = plays(player);
-      if (!dungeon || dungeon.theme !== theme) {
-        if (playing) all(strays, "Verirrte", player);
-        continue;
-      }
-      if (all(visits, "Dungeon betreten", dungeon, player)) continue;
-      if (player.location.y < DungeonRealm.VOID_Y) {
-        player.teleport(entryOf(dungeon, 0), { keepVelocity: false });
-        continue;
-      }
-      if (playing && dungeon.plan.shape === DungeonShape.ISLANDS && alive(player) && abyss(dungeon, player)) continue;
-      const floor = dungeon.floorOf(player.location), entry = visited.get(dungeon) ?? { people: [], floors: new Map() };
-      entry.people.push(player);
-      if (floor >= 0) entry.floors.set(floor, [...(entry.floors.get(floor) ?? []), player.location]);
-      visited.set(dungeon, entry);
-      if (!playing || !alive(player)) continue;
-      const cell = DungeonRealm.cell(dungeon.index, player.location.x, player.location.z);
-      if (floor >= 0 && cell && floor < dungeon.plan.floors) {
-        let woken = 0;
-        for (let i = -2; i <= 2 && !woken; i++) for (let j = -2; j <= 2 && !woken; j++) {
-          const room = dungeon.plan.roomAt(floor, cell[0] + i, cell[1] + j);
-          // (nur ein Raum je Blick, damit nicht alle auf einmal erwachen)
-          if (room && dungeon.built(room) && (!dungeon.awake(room) || dungeon.data.rest?.[room.id])) {
-            wake(dungeon, room);
-            woken++;
-          }
+  /** Dungeon -> { people, floors } */
+  const visited = new Map();
+  for (const player of everyone()) {
+    const theme = player.isValid && DungeonTheme.of(player.dimension.id);
+    if (!theme) continue;
+    const dungeon = byIndex(DungeonRealm.index(player.location.x)), playing = plays(player);
+    if (!dungeon || dungeon.theme !== theme) {
+      if (playing) all(strays, "Verirrte", player);
+      continue;
+    }
+    if (all(visits, "Dungeon betreten", dungeon, player)) continue;
+    if (player.location.y < DungeonRealm.VOID_Y) {
+      player.teleport(entryOf(dungeon, 0), { keepVelocity: false });
+      continue;
+    }
+    if (playing && dungeon.plan.shape === DungeonShape.ISLANDS && alive(player) && abyss(dungeon, player)) continue;
+    const floor = dungeon.floorOf(player.location), entry = visited.get(dungeon) ?? { people: [], floors: new Map() };
+    entry.people.push(player);
+    if (floor >= 0) entry.floors.set(floor, [...(entry.floors.get(floor) ?? []), player.location]);
+    visited.set(dungeon, entry);
+    if (!playing || !alive(player)) continue;
+    const cell = DungeonRealm.cell(dungeon.index, player.location.x, player.location.z);
+    if (floor >= 0 && cell && floor < dungeon.plan.floors) {
+      let woken = 0;
+      for (let i = -2; i <= 2 && !woken; i++) for (let j = -2; j <= 2 && !woken; j++) {
+        const room = dungeon.plan.roomAt(floor, cell[0] + i, cell[1] + j);
+        // (nur ein Raum je Blick, damit nicht alle auf einmal erwachen)
+        if (room && dungeon.built(room) && (!dungeon.awake(room) || dungeon.data.rest?.[room.id])) {
+          wake(dungeon, room);
+          woken++;
         }
       }
-      const room = dungeon.roomAt(player.location);
-      if (!room) continue;
-      lift(dungeon, room);
-      all(rooms, "Raum", dungeon, player, room);
     }
-    for (const [dungeon, { people, floors }] of visited) {
-      buildAround(dungeon, floors);
-      lairTick(dungeon);
-      mendHoles(dungeon);
-      all(dungeons, "Dungeon", dungeon, people);
-    }
+    const room = dungeon.roomAt(player.location);
+    if (!room) continue;
+    lift(dungeon, room);
+    all(rooms, "Raum", dungeon, player, room);
+  }
+  for (const [dungeon, { people, floors }] of visited) {
+    buildAround(dungeon, floors);
+    lairTick(dungeon);
+    mendHoles(dungeon);
+    all(dungeons, "Dungeon", dungeon, people);
   }
 }, "Dungeons");

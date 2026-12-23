@@ -10,6 +10,7 @@ import { actionbar, t, title } from "../core/text.js";
 import { every, guard, report, soon, wait } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
 import { NotNow } from "../world/load.js";
+import { lost, own, purge } from "./belongings.js";
 import { prepare } from "./construction.js";
 import { hash } from "./java.js";
 import { marked, unmark } from "./loot.js";
@@ -205,13 +206,14 @@ export function* slotsOf(player) {
 }
 /** Lebend hinaus: Die Beute gehört ihm. Gibt zurück, ob er welche trug. */
 export function claim(player) {
-  let any = false;
+  // (auch was er am Leib trägt und was im Rucksack steckt)
+  let any = own(player);
   for (const slot of slotsOf(player)) if (slot.hasItem() && unmark(slot)) any = true;
   return any;
 }
 /** Die Beute ist fort (Sanduhr, Seelenpfand); was er mitbrachte, bleibt. */
 export function forfeit(player) {
-  let any = false;
+  let any = purge(player, graves);
   for (const slot of slotsOf(player)) {
     if (!slot.hasItem() || !marked(slot) || rests(slot)) continue;
     slot.setItem(undefined);
@@ -227,10 +229,12 @@ const rests = slot => graves(slot.getItem());
 /** Die Abrechnung beim Tod. Was bleibt, trägt „bleibt beim Tod“ und liegt danach noch an seinem Platz. */
 function settle(player, dungeon) {
   const mercy = dungeon.has(DungeonBane.MERCY), greedy = dungeon.has(DungeonBane.GREEDY_DEATH);
+  purge(player, graves);
   for (const slot of slotsOf(player)) {
     if (!slot.hasItem()) continue;
     if (!rests(slot)) {
       if (marked(slot) || greedy || (!mercy && slot.amount === 1 && Math.random() < 0.5)) {
+        lost(slot.getItem());
         slot.setItem(undefined);
         continue;
       }

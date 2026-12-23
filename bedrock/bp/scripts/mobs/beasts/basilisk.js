@@ -2,6 +2,7 @@
 // (stone.js). Ein erhobener Schild wirft ihm seinen Blick zurück: Nach einer Sekunde wird er selbst zu Stein – reglos und spröde.
 import { play, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
+import { soon } from "../../core/time.js";
 import { dist, dot, norm, sub } from "../../core/vec.js";
 import { beast } from "../fight.js";
 import { players, sees, valid } from "../foes.js";
@@ -79,7 +80,7 @@ beast(BASILISK, {
   guard(f, hit) {
     if (f.phase !== "act" || f.b === undefined) return;
     hit.amount *= 1.33;
-    rubble(f.mob, 12);
+    soon(() => f.mob.isValid && rubble(f.mob, 12), "Basilisk");
   },
   struck: f => void (f.phase === "idle" && play(f.mob, "attack", { quiet: true })),
 });

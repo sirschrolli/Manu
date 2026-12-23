@@ -2,6 +2,7 @@
 // Flutwelle) und Schlickkrake (Tinte, Fangarm).
 import { play, pose } from "../../../core/body.js";
 import { health } from "../../../core/combat.js";
+import { soon } from "../../../core/time.js";
 import { dist, facing, norm, rand, sub, yawTo } from "../../../core/vec.js";
 import { dust, own, shock, snd, sparks } from "../../fx.js";
 import { fan, gravity, lead, lob, shoot } from "../../shots.js";
@@ -44,10 +45,10 @@ dungeon("shell_warrior", {
         const v = hit.projectile.getVelocity(), from = hit.projectile.location;
         if (off(at, { x: from.x - v.x * 3, z: from.z - v.z * 3 }, f.yaw) > reach) return;
         hit.cancel = true;
-        snd(mob, "item.shield.block", 1, 0.9);
+        soon(() => mob.isValid && snd(mob, "item.shield.block", 1, 0.9), "Muschelpanzer");
       } else if (hit.attacker?.isValid && off(at, hit.attacker.location, f.yaw) <= reach) {
         hit.amount *= 0.5;
-        snd(mob, "item.shield.block", 1, 0.7);
+        soon(() => mob.isValid && snd(mob, "item.shield.block", 1, 0.7), "Muschelpanzer");
       }
     },
     end: f => pose(f.mob, "flag_blend", false),

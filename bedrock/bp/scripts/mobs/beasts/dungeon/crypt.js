@@ -3,6 +3,7 @@
 import { play } from "../../../core/body.js";
 import { heal } from "../../../core/combat.js";
 import { read, write } from "../../../core/store.js";
+import { soon } from "../../../core/time.js";
 import { dist, facing, norm, rand, sub, yawTo } from "../../../core/vec.js";
 import { remember } from "../../foes.js";
 import { dust, ground, own, shock, snd, sparks } from "../../fx.js";
@@ -51,8 +52,12 @@ dungeon("grave_warden", {
     const off = Math.abs(((yawTo(at, from) - mob.getRotation().y) % 360 + 540) % 360 - 180);
     if (off > num("grave_warden", "SHIELD_ANGLE")) return;
     hit.cancel = true;
-    snd(mob, "item.shield.block", 1, rand(0.7, 0.9));
-    dust(f.dimension, hit.projectile.location, 0x8c8c86, { count: 8, wide: 0.1, high: 0.1, speed: 1 });
+    const spot = hit.projectile.location;
+    soon(() => {
+      if (!mob.isValid) return;
+      snd(mob, "item.shield.block", 1, rand(0.7, 0.9));
+      dust(f.dimension, spot, 0x8c8c86, { count: 8, wide: 0.1, high: 0.1, speed: 1 });
+    }, "Grabstein");
   },
 });
 

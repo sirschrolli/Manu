@@ -232,7 +232,7 @@ block(`${OWN}symbol_stone`, { onPlayerInteract: ({ block: b }) => void turn(b) }
 // ------------------------------------------------------------------------------------------------ Das goldene Idol
 /** Der Tempel erwacht: Er bebt, das Tor hinter einem schließt sich, das Fluchttor geht auf, und der Felsen bricht los. */
 export function awaken(dimension, at) {
-  sound(dimension, "SHATTERED_KING_QUAKE", over(at), { volume: 2, pitch: 0.7 });
+  sound(dimension, "kingdomsatwar:entity.shattered_king.quake", over(at), { volume: 2, pitch: 0.7 });
   sound(dimension, "DEEPSLATE_BREAK", over(at), { volume: 2, pitch: 0.4 });
   for (let i = 0; i < 6; i++) particle(dimension, "block", over(at, 5), { block: "minecraft:sandstone", count: 30, spread: { x: 5, y: 0.3, z: 5 } });
   for (const player of everyoneIn(dimension.id)) {

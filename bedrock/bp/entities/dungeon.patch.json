@@ -185,7 +185,8 @@
             }
           ]
         },
-        "minecraft:fire_immune": {}
+        "minecraft:fire_immune": {},
+        "minecraft:pushable": null
       }
     }
   }

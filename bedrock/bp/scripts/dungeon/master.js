@@ -9,7 +9,7 @@ import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { confirm, list } from "../core/menu.js";
 import { join, lines, t, tell } from "../core/text.js";
-import { every, later, report } from "../core/time.js";
+import { every, guard, later, report } from "../core/time.js";
 import { placeOf } from "../world/places.js";
 import { DungeonPlan_Kind as Kind } from "./generated/plan.js";
 import { DungeonFurnisher } from "./generated/rooms.js";
@@ -122,7 +122,7 @@ every(100, () => {
   }
 }, "Manuel vor dem Schlund");
 // Auch vor einen Schlund, den jemand selbst gesetzt hat, stellt er sich
-world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
+world.afterEvents.playerPlaceBlock.subscribe(guard("Manuel vor dem Schlund", ({ block, dimension }) => {
   if (block.typeId !== GATE) return;
   const at = { ...block.location };
   later(60, () => {
@@ -130,7 +130,7 @@ world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
     const gate = rootOf(dimension, at);
     if (gate) attend(gate);
   }, "Manuel vor dem Schlund");
-});
+}));
 // Sobald jemand hindurchging, sind die Würfel gefallen
 onEnter((player, gate, dungeon) => {
   if (!dungeon) later(4, () => byGate(gate) && beside(gate).forEach(entity => vanish(entity, false)), "Manuel geht");

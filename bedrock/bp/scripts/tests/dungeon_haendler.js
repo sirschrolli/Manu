@@ -1,6 +1,7 @@
 // Der Dungeonhändler baut im Dorf seinen Stand auf; der Goblin unten verkauft; Schriftrolle, Kompass und Karte tun, was sie sollen.
 import { ItemStack } from "@minecraft/server";
 import { give, total } from "../core/coins.js";
+import { purge } from "../dungeon/belongings.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { CHART, draw } from "../dungeon/map.js";
 import { mark, marked } from "../dungeon/loot.js";
@@ -10,6 +11,8 @@ import { read, target } from "../dungeon/spoils.js";
 import { settle } from "../dungeon/stall.js";
 import { DungeonTheme } from "../dungeon/theme.js";
 import { offers, serve } from "../dungeon/trader.js";
+import { finish as fold, place as pack } from "../hero/backpack.js";
+import { usedOf } from "../hero/pack_store.js";
 import { until } from "./lib/dungeon.js";
 import { answers, probe } from "./lib/probe.js";
 
@@ -19,8 +22,6 @@ probe("Dungeonhändler und Beute", async ({ ok, equal, player, wait, dimension, 
   // ---- Der Stand auf dem Platz (die Probenplatte ist der Dorfplatz)
   const place = { id: "probe", dimension, x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z), data: {}, save() {} };
   const trader = await settle(place, 1), stand = place.data.dungeonhaendler;
-  const floor = dimension.getBlock({ x: place.x + 6, y: place.y - 1, z: place.z });
-  console.warn(`[KAW] Stand ${JSON.stringify(stand)}, Boden ${floor?.typeId} ${floor?.isSolid}, darüber ${dimension.getBlock({ x: place.x + 6, y: place.y, z: place.z })?.typeId}, Mitte ${place.x} ${place.y} ${place.z}`);
   ok(trader?.typeId === `${OWN}dungeon_trader`, `kein Dungeonhändler: ${JSON.stringify(stand)}`);
   if (stand) {
     const [x, y, z] = stand.h, [fx, fz] = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] }[stand.f], block = (d, w, up) => dimension.getBlock({ x: x + fx * d - fz * w, y: y + up, z: z + fz * d + fx * w })?.typeId;
@@ -60,11 +61,28 @@ probe("Dungeonhändler und Beute", async ({ ok, equal, player, wait, dimension, 
   dungeon.data.open |= 1;
   equal(target(dungeon, 0)?.key, "stairs", "Kompass hinter dem Wächter");
   bag.setItem(12, mark(new ItemStack("minecraft:diamond", 2)));
+  // ein Rucksack mit gezeichneter Beute und etwas Eigenem
+  bag.setItem(13, new ItemStack(`${OWN}backpack`));
+  const open = pack(me, 13);
+  if (ok(open?.entity?.isValid, "Der Rucksack steht nicht da")) {
+    const inner = open.entity.getComponent("minecraft:inventory").container;
+    inner.setItem(0, mark(new ItemStack("minecraft:emerald", 3)));
+    inner.setItem(1, new ItemStack("minecraft:apple", 4));
+    open.touched = true;
+    fold(open);
+  }
   worn.setEquipment("Mainhand", new ItemStack(`${OWN}return_scroll`, 2));
   read(me);
   ok(await until(() => me.dimension.id === dimension.id, 200), "Die Schriftrolle trägt ihn nicht heim");
   await wait(10);
   equal([worn.getEquipment("Mainhand")?.amount, bag.getItem(12)?.amount, marked(bag.getItem(12)), chart()?.typeId], [1, 2, false, undefined], "Daheim mit der Beute, ohne die Karte");
   ok(Math.hypot(me.location.x - home.x, me.location.z - home.z) < 1.5, "nicht am alten Ort");
+  const again = pack(me, 13), content = again?.entity?.getComponent("minecraft:inventory").container;
+  equal([content?.getItem(0)?.amount, marked(content?.getItem(0)), content?.getItem(1)?.amount], [3, false, 4], "Beute im Rucksack gehört ihm");
+  // … und wer stirbt, verliert sie auch dort
+  content?.setItem(2, mark(new ItemStack("minecraft:gold_ingot", 5)));
+  if (again) again.touched = true;
+  equal([purge(me, () => false), usedOf(bag.getItem(13))], [true, 2], "Beute im Rucksack ist fort");
+  bag.setItem(13, undefined);
   forget(dungeon);
 }, { seconds: 90 });

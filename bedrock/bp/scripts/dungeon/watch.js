@@ -6,6 +6,7 @@ import { confirm } from "../core/menu.js";
 import { standNear } from "../core/walk.js";
 import { actionbar, t } from "../core/text.js";
 import { guard, later, report } from "../core/time.js";
+import { HEART } from "../story/icons.js";
 import { onDying, onEnter, onReturn, sendHome, slotsOf } from "./passage.js";
 import { byIndex } from "./record.js";
 import { say, word } from "./words.js";
@@ -113,7 +114,8 @@ function look(own) {
     if (!own.told) report("Zusehen", error);
     own.told = true;
   }
-  if (own.turn++ % 20 === 0) actionbar(player, "§7", t("hud.kingdomsatwar.dungeon_watch.watching", target.name), " §8· ", t("kaw.dungeon.watch.hint"));
+  // (wem er zusieht, wie viele Herzen der noch hat, und welche Taste was tut)
+  if (own.turn++ % 10 === 0) actionbar(player, "§7", t("hud.kingdomsatwar.dungeon_watch.watching", target.name), " §c", HEART, ` ${Math.ceil(target.getComponent("minecraft:health").currentValue / 2)}`, " §8· ", t("kaw.dungeon.watch.hint"));
 }
 /** Er sieht nicht mehr zu (und ist noch, wo er ist). */
 function release(player) {

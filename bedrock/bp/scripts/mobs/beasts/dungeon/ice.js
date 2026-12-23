@@ -2,6 +2,7 @@
 import { play, pose } from "../../../core/body.js";
 import { health } from "../../../core/combat.js";
 import { all } from "../../../core/kinds.js";
+import { soon } from "../../../core/time.js";
 import { dist, facing, norm, rand, sub } from "../../../core/vec.js";
 import { chill } from "../../frost.js";
 import { dust, own, shock, snd, sparks } from "../../fx.js";
@@ -145,10 +146,12 @@ dungeon("frost_tortoise", {
     guard(f, hit) {
       if (f.phase !== "act") return;
       hit.amount *= 0.25;
-      snd(f.mob, "item.shield.block", 1, 0.6);
-      const { attacker } = hit;
-      if (!hit.melee || !attacker?.isValid || f.distanceTo(attacker) >= 4) return;
-      if (deal(f.mob, attacker, 2, { cause: "thorns" })) slow(attacker, 40);
+      const { attacker } = hit, near = hit.melee && attacker?.isValid && f.distanceTo(attacker) < 4;
+      soon(() => {
+        if (!f.mob.isValid) return;
+        snd(f.mob, "item.shield.block", 1, 0.6);
+        if (near && attacker.isValid && deal(f.mob, attacker, 2, { cause: "thorns" })) slow(attacker, 40);
+      }, "Eispanzer");
     },
     end: f => pose(f.mob, "flag_blend", false),
   },

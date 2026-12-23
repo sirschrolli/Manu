@@ -79,7 +79,7 @@ world.afterEvents.itemCompleteUse.subscribe(guard("Getrunken", ({ source: player
 
 // ------------------------------------------------------------------------------------------------ Stumme Glocken
 const BELLS = /soul_chime$|dragon_horn$|tide_horn$|goat_horn$|war_horn$/;
-world.beforeEvents.itemUse.subscribe(event => {
+world.beforeEvents.itemUse.subscribe(guard("Fluch: Benutzen", event => {
   const { source: player, itemStack } = event;
   if (!itemStack || !BELLS.test(itemStack.typeId) || !under(player, DungeonBane.MUTE_BELLS)) return;
   event.cancel = true;
@@ -88,7 +88,7 @@ world.beforeEvents.itemUse.subscribe(event => {
     sound(player.dimension, "STONE_HIT", player.location, { volume: 0.8, pitch: 0.5 });
     hint(player, "§7", "mute_bells");
   });
-});
+}));
 
 // ------------------------------------------------------------------------------------------------ Zeit
 /** So oft springt die Zeit zurück, und so viele Sekunden weit. */

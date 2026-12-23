@@ -97,7 +97,7 @@ block(BLOCK, {
   },
 });
 // Eine Klinge ohne Lager fällt weg (es wurde abgebaut)
-world.afterEvents.entityLoad.subscribe(({ entity }) => check(entity));
+world.afterEvents.entityLoad.subscribe(guard("Pendelbeil", ({ entity }) => check(entity)));
 function check(blade) {
   if (!blade.isValid || blade.typeId !== BLADE) return;
   const [x, y, z] = (blade.getDynamicProperty(NOTE) ?? "").split(" ").map(Number);

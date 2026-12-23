@@ -3,7 +3,6 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { alive, hurt } from "../core/combat.js";
 import { apply } from "../core/effects.js";
-import { everyoneIn } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
@@ -11,8 +10,7 @@ import { consume } from "../gear/lib.js";
 import { DungeonPlan_Kind as Kind, DungeonRealm } from "./generated/plan.js";
 import { contents, scatter } from "./loot.js";
 import { onRoom } from "./realm.js";
-import { dungeonOf } from "./record.js";
-import { THEMES } from "./theme.js";
+import { dungeonOf, visitors } from "./record.js";
 import { creature } from "./spots.js";
 import { revive } from "./watch.js";
 import { hint } from "./words.js";
@@ -186,8 +184,8 @@ function specials(dungeon, room) {
 // (der Schrein steht, wo man eine Ebene betritt)
 const SPECIAL = new Set([Kind.ALTAR, Kind.WELL, Kind.START, Kind.LANDING]);
 every(12, () => {
-  for (const theme of THEMES) for (const player of everyoneIn(theme.world)) {
-    const dungeon = dungeonOf(player), room = dungeon?.roomAt(player.location);
+  for (const { player, dungeon } of visitors()) {
+    const room = dungeon.roomAt(player.location);
     if (!room || !SPECIAL.has(room.kind) || !dungeon.built(room)) continue;
     for (const at of specials(dungeon, room)) {
       const block = dungeon.dimension.getBlock(at), [on, look, more, up] = GLINT[block?.typeId] ?? [];

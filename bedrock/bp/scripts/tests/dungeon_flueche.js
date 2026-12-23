@@ -257,13 +257,15 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   ok(await until(() => !wisp.memo.wisp?.isValid, 40), "Irrlicht bleibt");
   bag.setItem(21, new ItemStack("minecraft:diamond", 3));
   for (let i = 9; i < 36; i++) if (i !== 21) bag.setItem(i, undefined);
+  const diamonds = near => dimension.getEntities({ location: near, maxDistance: 30, type: "minecraft:item" }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:diamond");
+  diamonds(me.location).forEach(e => e.remove());
   const robbed = await curse("LIGHT_FINGERS"), thief = steal(robbed);
   ok(thief?.isValid && !bag.getItem(21), "Langfinger stiehlt nichts");
   await wait(20);
   ok(robbed.memo.path.length < 2 || Math.hypot(thief.location.x - me.location.x, thief.location.z - me.location.z) > 2, "Der Kobold flieht nicht");
   thief?.applyDamage(100, { cause: "entityAttack", damagingEntity: me });
   await wait(10);
-  const loot = dimension.getEntities({ location: thief?.isValid ? thief.location : me.location, maxDistance: 30, type: "minecraft:item" }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:diamond");
+  const loot = diamonds(thief?.isValid ? thief.location : me.location);
   equal(loot.reduce((n, e) => n + e.getComponent("minecraft:item").itemStack.amount, 0), 3, "Diebesgut");
   loot.forEach(e => e.remove());
 

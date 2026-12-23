@@ -150,4 +150,4 @@ export function shatter({ entity, dimension, pos }) {
 /** Alle, die gerade rollen (für Proben). */
 export const boulders = () => [...rolling.values()];
 // Was beim Schließen der Welt gerade rollte, ist fort
-world.afterEvents.entityLoad.subscribe(({ entity }) => entity.isValid && entity.typeId === BOULDER && !rolling.has(entity.id) && entity.remove());
+world.afterEvents.entityLoad.subscribe(guard("Rollender Felsen", ({ entity }) => entity.isValid && entity.typeId === BOULDER && !rolling.has(entity.id) && entity.remove()));

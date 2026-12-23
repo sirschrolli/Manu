@@ -1,12 +1,14 @@
 // Ein Dungeon, durch einen echten Schlund betreten: jede Falle löst aus, die besonderen Räume tun, was sie sollen, die Spiegelkammer erwacht und
 // zerspringt, nichts lässt sich abbauen – und zuletzt stürzt er ein, begräbt, wer darin ist, und verschüttet den Schlund.
-import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecraft/server";
+import { trigger } from "../blocks/secrets.js";
 import { gameTime } from "../core/clock.js";
 import { heal } from "../core/combat.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { DungeonPlan_Kind as Kind } from "../dungeon/generated/plan.js";
 import { DungeonFurnisher, DungeonTraps_Type as Type } from "../dungeon/generated/rooms.js";
 import { prepareRoom } from "../dungeon/construction.js";
+import { boxOf, doorsOf } from "../dungeon/floors.js";
 import { mark, marked } from "../dungeon/loot.js";
 import { arms } from "../dungeon/mirror/chamber.js";
 import { gateAt, sendHome } from "../dungeon/passage.js";
@@ -18,6 +20,7 @@ import { DungeonTheme } from "../dungeon/theme.js";
 import { layoutOf } from "../dungeon/traps.js";
 import { mayBreak } from "../dungeon/wards.js";
 import { until } from "./lib/dungeon.js";
+import { foot } from "./lib/foot.js";
 import { probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:";
@@ -97,7 +100,6 @@ probe("Dungeon: Schlund, Fallen, Räume", async ({ ok, equal, player, wait, dime
     ok(mayBreak(me, wall, undefined) !== true, "Der Boden lässt sich abbauen");
     await act("breakBlock", wall.location, "Up");
     await wait(60);
-    await act("stopBreak");
     equal(dimension.getBlock(wall.location)?.typeId, wall.typeId, "Der Boden ist fort");
 
     // ---- Altar, Brunnen, verschlossene Truhe (hierher gestellt: Sie stehen auch in eigenen Räumen)
@@ -159,6 +161,25 @@ probe("Dungeon: Schlund, Fallen, Räume", async ({ ok, equal, player, wait, dime
           if (image.isValid) image.applyDamage(100, { cause: "entityAttack", damagingEntity: me });
         }
         ok(await until(() => glass.every(b => dimension.getBlock(b)?.isAir), 80), "Der große Spiegel zerspringt nicht");
+      }
+      me.teleport(here);
+      await calm();
+    }
+    // ---- Die verborgene Kammer: Der Leuchter (oder das lockere Buch) nebenan öffnet sie, dann führt ein Weg hinein
+    const secret = rooms.find(room => room.kind === Kind.SECRET);
+    if (ok(secret, "keine verborgene Kammer")) {
+      await goInto(secret, () => spotIn(dungeon, secret));
+      const inside_ = { ...me.location }, boxes = [secret, ...[...doorsOf(plan, dungeon.index, secret)].map(door => door.other).filter(other => other)].map(room => boxOf(dungeon.index, room));
+      const box = { x0: Math.min(...boxes.map(b => b.x0)), x1: Math.max(...boxes.map(b => b.x1)), z0: Math.min(...boxes.map(b => b.z0)), z1: Math.max(...boxes.map(b => b.z1)) }, y0 = boxes[0].y0;
+      const switches = [...dimension.getBlocks(new BlockVolume({ x: box.x0, y: y0 - 1, z: box.z0 }, { x: box.x1, y: y0 + 5, z: box.z1 }), { includeTypes: ["candle_sconce", "torch_sconce", "loose_book"].map(name => OWN + name) }, true).getBlockLocationIterator()];
+      const next = [...doorsOf(plan, dungeon.index, secret)].find(door => door.other)?.other, from = next && spotIn(dungeon, next);
+      if (ok(switches.length && from, `kein Schalter neben der verborgenen Kammer (${switches.length})`)) {
+        const shut = await foot(dimension, from, inside_, box);
+        // (ein zweiter Schalter in Reichweite schlösse es wieder)
+        for (const at of switches) if (trigger(dimension.getBlock(at)) === "opened") break;
+        await wait(40);
+        const free = await foot(dimension, from, inside_, box);
+        equal([shut.reached, free.reached], [false, true], "Geheimgang zu, dann offen");
       }
       me.teleport(here);
       await calm();

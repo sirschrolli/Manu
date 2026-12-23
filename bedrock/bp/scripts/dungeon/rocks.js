@@ -55,7 +55,7 @@ function fall() {
   running = undefined;
 }
 // Was ein Neustart in der Luft hängen ließ, ist fort
-world.afterEvents.entityLoad.subscribe(({ entity }) => entity.isValid && entity.typeId === ROCK && ![...falling].some(entry => entry.rock.id === entity.id) && entity.remove());
+world.afterEvents.entityLoad.subscribe(guard("Steinschlag", ({ entity }) => entity.isValid && entity.typeId === ROCK && ![...falling].some(entry => entry.rock.id === entity.id) && entity.remove()));
 
 /** Die freie Stelle unter der Decke über diesem Ort (mindestens drei Blöcke hoch, höchstens `far`) – oder undefined. */
 export function ceilingOver(dimension, at, far = 12) {

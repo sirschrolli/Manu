@@ -181,7 +181,7 @@ function giveBack(visit, at) {
     if (rest) player.dimension.spawnItem(rest, player.location);
   }
 }
-world.beforeEvents.entityHurt.subscribe(event => {
+world.beforeEvents.entityHurt.subscribe(guard("Fluch: Verfolger", event => {
   // (Bedrock ließe das Wesen beim Tod eine Abschrift dessen fallen, was es in der Hand hält – darum leert es sie, bevor der letzte Hieb sitzt)
   const thief = event.hurtEntity;
   if (thief?.typeId !== "minecraft:allay" || !thief.hasTag(THIEF)) return;
@@ -189,7 +189,7 @@ world.beforeEvents.entityHurt.subscribe(event => {
   if (life.currentValue > 0) return;
   const at = thief.location;
   for (const visit of all()) if (visit.memo.thief?.id === thief.id) system.run(() => giveBack(visit, at));
-});
+}));
 const all = () => visited().flatMap(dungeon => dungeon.people.map(visitOf).filter(visit => visit));
 
 // ------------------------------------------------------------------------------------------------ Das Irrlicht
@@ -268,7 +268,7 @@ export function lurk({ player, dungeon }) {
 bane("SHADOW_BEHIND", { tick: visit => void (Math.random() * 90 < 1 && lurk(visit)) });
 
 // Was ein Neustart übrig ließ, hat keinen Herrn mehr
-world.afterEvents.entityLoad.subscribe(({ entity }) => {
+world.afterEvents.entityLoad.subscribe(guard("Spuk", ({ entity }) => {
   if (!entity.isValid || !HAUNTS.some(tag => entity.hasTag(tag))) return;
   if (!all().some(({ memo }) => [memo.pursuer, memo.thief, memo.wisp].some(own => own?.id === entity.id))) entity.remove();
-});
+}));

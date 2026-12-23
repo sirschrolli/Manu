@@ -8,9 +8,10 @@ import { every } from "../core/time.js";
 import { dart } from "./darts.js";
 import { floorMod } from "./java.js";
 import { DungeonBane } from "./generated/bane.js";
-import { DungeonRealm } from "./generated/plan.js";
+import { DungeonPlan_Kind as Kind, DungeonRealm } from "./generated/plan.js";
 import { DungeonTraps, DungeonTraps_Type as Type } from "./generated/rooms.js";
-import { dungeonOf, plays, visited } from "./record.js";
+import { visited } from "./record.js";
+import { TAG } from "./tags.js";
 
 const DART_PERIOD = 40, VENT_PERIOD = 80, CRUMBLE = { delay: 12, back: 160 };
 const SPIKES = "kingdomsatwar:dungeon_spikes";
@@ -23,14 +24,13 @@ export function layoutOf(dungeon, room) {
   if (!own.has(room.id)) own.set(room.id, DungeonTraps.layout(dungeon.plan, room, dungeon.has(DungeonBane.TRAP_MASTER)));
   return own.get(room.id);
 }
-export const closeTraps = dungeon => layouts.delete(dungeon.index);
+export const closeTraps = dungeon => void (layouts.delete(dungeon.index), watched.delete(dungeon.index));
 
 /** Schaden einer Falle; Talente und Schmuck lassen weniger davon durch (oder nichts). */
 export function trapHurt(victim, amount, cause = "contact") {
   const factor = victim.typeId === "minecraft:player" ? ask("trap_factor", { player: victim }, 1) : 1;
   return factor > 0 && hurt(victim, amount * factor, undefined, cause);
 }
-const victims = (dungeon, at, radius) => dungeon.dimension.getEntities({ location: at, maxDistance: radius }).filter(e => e.getComponent("minecraft:health") && alive(e) && (e.typeId !== "minecraft:player" || plays(e)));
 
 // ------------------------------------------------------------------------------------------------ Bröckelplatten
 /** „x y z“ -> { dungeon, at, permutation, fall, back } */
@@ -106,16 +106,13 @@ const VENT = {
   clockwork: { look: ["cloud"], sound: "LAVA_EXTINGUISH", hit: e => { if (trapHurt(e, 2)) { effect(e, "weakness", 60); lift(e, 0.5); } } },
 };
 const immune = victim => victim.typeId === "minecraft:player" && ask("trap_factor", { player: victim }, 1) <= 0;
-function vent(dungeon, at, warn, silent, now) {
+function vent(dungeon, at, warn, silent, now, bodies) {
   const kind = VENT[dungeon.theme.id()], middle = { x: at.x + 0.5, y: at.y + 1.1, z: at.z + 0.5 };
   const [look, more] = kind.look;
   if (warn) return particle(dungeon.dimension, look === "flame" ? "smoke" : look, middle, { count: 2, spread: 0.15, speed: 0.01, ...more });
   particle(dungeon.dimension, look, { ...middle, y: middle.y + 1 }, { count: 8, spread: { x: 0.15, y: 0.8, z: 0.15 }, speed: 0.02, ...more });
   if (!silent && now % 8 === 0) sound(dungeon.dimension, kind.sound, middle, { volume: 0.4, pitch: 0.8 + Math.random() * 0.3 });
-  for (const victim of victims(dungeon, middle, 3)) {
-    const { x, y, z } = victim.location;
-    if (Math.abs(x - middle.x) < 0.8 && Math.abs(z - middle.z) < 0.8 && y < middle.y + 2.9 && !immune(victim)) kind.hit(victim);
-  }
+  for (const { entity, at: { x, y, z } } of bodies) if (Math.abs(x - middle.x) < 0.8 && Math.abs(z - middle.z) < 0.8 && y < middle.y + 2.9 && y > middle.y - 2 && !immune(entity)) kind.hit(entity);
 }
 
 // ------------------------------------------------------------------------------------------------ Der Takt
@@ -124,47 +121,63 @@ let spikes;
 function impale(victim) {
   if (!immune(victim) && trapHurt(victim, 3)) effect(victim, "slowness", 25, 1);
 }
-function run(dungeon, layout, now) {
+/** Fährt diese Stacheln aus oder ein; gibt die Orte zurück, an denen wirklich welche stehen. */
+function raise({ dimension, corner }, list, out) {
+  return list.map(({ x, y, z }) => ({ x: corner.x + x, y, z: corner.z + z })).filter(at => {
+    const block = dimension.getBlock(at);
+    if (block?.typeId !== SPIKES) return false;
+    spikes ??= [block.permutation.withState("kaw:extended", false), block.permutation.withState("kaw:extended", true)];
+    if (block.permutation.getState("kaw:extended") !== out) block.setPermutation(spikes[+out]);
+    return true;
+  });
+}
+/**
+ * Eine Welle rückt um eine Reihe weiter: Sechs Reihen wechseln sich ab, zwei davon sind draußen. Angefasst werden nur die zwei Reihen, die sich ändern –
+ * alle nachgesehen wird, wenn gerade niemand hier war, und sonst jede halbe Minute.
+ */
+function wave({ dimension, corner }, layout, step) {
+  const out = r => floorMod(r - step, 6) < 2;
+  if (layout.step !== step - 1 || step % 64 === 0) {
+    layout.rows = Array.from({ length: 6 }, (_, r) => raise({ dimension, corner }, layout.spikes.filter(local => floorMod(local.x + local.z, 6) === r), out(r)));
+  } else {
+    for (const r of [floorMod(step + 1, 6), floorMod(step + 5, 6)]) for (const at of layout.rows[r]) dimension.setBlockPermutation(at, spikes[+out(r)]);
+  }
+  layout.step = step;
+  return layout.rows.some((row, r) => out(r) && row.length);
+}
+const inside = ({ x0, x1, y0, z0, z1 }, { corner }, { x, y, z }) => x > corner.x + x0 - 0.4 && x < corner.x + x1 + 1.4 && z > corner.z + z0 - 0.4 && z < corner.z + z1 + 1.4 && y > y0 - 3 && y < y0 + 5;
+function run(dungeon, layout, now, bodies) {
   const { dimension, corner } = dungeon, silent = dungeon.has(DungeonBane.SILENT_TRAPS), at = local => ({ x: corner.x + local.x, y: local.y, z: corner.z + local.z });
   if (layout.type === Type.SPIKE_FIELD || layout.type === Type.CORRIDOR) {
-    if (now % 2 === 0 && (layout.type === Type.SPIKE_FIELD ? now % 8 === 0 : now % 60 === 0 || now % 60 === 26 || layout.fresh === undefined)) {
-      layout.fresh = true;
-      const step = now >> 3;
-      let any = false;
-      for (const local of layout.spikes) {
-        const out = layout.type === Type.CORRIDOR ? now % 60 < 25 : floorMod(local.x + local.z - step, 6) < 2, block = dimension.getBlock(at(local));
-        if (block?.typeId !== SPIKES || block.permutation.getState("kaw:extended") === out) continue;
-        spikes ??= [block.permutation.withState("kaw:extended", false), block.permutation.withState("kaw:extended", true)];
-        block.setPermutation(spikes[+out]);
-        any ||= out;
-      }
-      if (any && !silent) sound(dimension, "IRON_TRAPDOOR_OPEN", at({ x: (layout.x0 + layout.x1) / 2, y: layout.y0, z: (layout.z0 + layout.z1) / 2 }), { volume: 0.35, pitch: 0.6 });
-    }
+    let any = false;
+    if (layout.type === Type.CORRIDOR) {
+      const out = now % 60 < 25;
+      if (layout.out !== out) any = raise(dungeon, layout.spikes, (layout.out = out)).length > 0 && out;
+    } else if (now % 8 === 0) any = wave(dungeon, layout, now >> 3);
+    if (any && !silent) sound(dimension, "IRON_TRAPDOOR_OPEN", at({ x: (layout.x0 + layout.x1) / 2, y: layout.y0, z: (layout.z0 + layout.z1) / 2 }), { volume: 0.35, pitch: 0.6 });
     if (now % 4 === 0) {
-      const middle = at({ x: (layout.x0 + layout.x1) / 2, y: layout.y0, z: (layout.z0 + layout.z1) / 2 });
-      for (const victim of victims(dungeon, middle, (layout.x1 - layout.x0 + layout.z1 - layout.z0) / 2 + 2)) {
-        const block = dimension.getBlock(victim.location);
-        if (block?.typeId === SPIKES && block.permutation.getState("kaw:extended")) impale(victim);
+      for (const { entity, at: place } of bodies) {
+        const block = inside(layout, dungeon, place) ? dimension.getBlock(place) : undefined;
+        if (block?.typeId === SPIKES && block.permutation.getState("kaw:extended")) impale(entity);
       }
     }
   } else if (layout.type === Type.VENTS && now % 4 === 0) {
-    const beat = now % VENT_PERIOD;
-    for (const local of layout.ventsA) if (beat < 30 || beat >= 70) vent(dungeon, at(local), beat >= 70, silent, now);
-    for (const local of layout.ventsB) if (beat >= 30 && beat < 70) vent(dungeon, at(local), beat < 40, silent, now);
+    const beat = now % VENT_PERIOD, near = bodies.filter(body => inside(layout, dungeon, body.at));
+    for (const local of layout.ventsA) if (beat < 30 || beat >= 70) vent(dungeon, at(local), beat >= 70, silent, now, near);
+    for (const local of layout.ventsB) if (beat >= 30 && beat < 70) vent(dungeon, at(local), beat < 40, silent, now, near);
   } else if (layout.type === Type.PIT) {
-    for (const player of dungeon.party) {
-      if (!player.isOnGround) continue;
-      const { x, y, z } = player.location, below = { x: Math.floor(x), y: Math.floor(y - 0.1), z: Math.floor(z) };
-      if (below.y === layout.y0 - 1 && layout.crumble.some(c => c.x + corner.x === below.x && c.z + corner.z === below.z)) crumble(dungeon, below, now + CRUMBLE.delay, now + CRUMBLE.delay + CRUMBLE.back);
+    for (const { entity, at: { x, y, z } } of bodies) {
+      const below = { x: Math.floor(x), y: Math.floor(y - 0.1), z: Math.floor(z) };
+      if (entity.typeId !== "minecraft:player" || below.y !== layout.y0 - 1 || !layout.crumble.some(c => c.x + corner.x === below.x && c.z + corner.z === below.z) || !entity.isOnGround) continue;
+      crumble(dungeon, below, now + CRUMBLE.delay, now + CRUMBLE.delay + CRUMBLE.back);
     }
   }
   if (!layout.darts.length) return;
   let volley = false;
   if (layout.plate) {
     const plate = at(layout.plate), key = `${dungeon.index} ${layout.room}`;
-    for (const player of dungeon.party) {
-      const { x, y, z } = player.location;
-      if (Math.floor(x) !== plate.x || Math.floor(z) !== plate.z || Math.abs(y - plate.y) > 0.6 || now - (volleys.get(key) ?? -100) < DART_PERIOD) continue;
+    for (const { entity, at: { x, y, z } } of bodies) {
+      if (Math.floor(x) !== plate.x || Math.floor(z) !== plate.z || Math.abs(y - plate.y) > 0.6 || entity.typeId !== "minecraft:player" || now - (volleys.get(key) ?? -100) < DART_PERIOD) continue;
       volleys.set(key, now);
       volley = true;
       if (!silent) sound(dimension, "STONE_PRESSURE_PLATE_CLICK_ON", plate, { volume: 0.6, pitch: 0.6 });
@@ -173,25 +186,55 @@ function run(dungeon, layout, now) {
   for (const dart of layout.darts) if (volley || (now + dart.phase) % DART_PERIOD < 2) shoot(dungeon, at(dart.pos), dart.facing, silent);
 }
 
+/** Dungeon -> { key: wo alle stehen, until, list: die Fallen ringsum }: neu gesucht wird nur, wenn jemand ein anderes Feld betritt – und jede Sekunde, denn es entstehen noch Räume. */
+const watched = new Map();
+function trapsAround(dungeon, people, now) {
+  let key = "";
+  const cells = [];
+  for (const player of people) {
+    const at = player.location, cell = DungeonRealm.cell(dungeon.index, at.x, at.z);
+    if (!cell) continue;
+    cells.push([at, cell]);
+    key += `${cell[0]} ${cell[1]} ${at.y >> 2} `;
+  }
+  const old = watched.get(dungeon.index);
+  if (old?.key === key && old.until > now) return old.list;
+  const rooms = new Set();
+  for (const [at, [ci, cj]] of cells) {
+    const floor = dungeon.floorOf(at);
+    if (floor < 0) continue;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const room = dungeon.plan.roomAt(floor, ci + i, cj + j);
+      if (room && (room.kind === Kind.TRAP || room.kind === Kind.PASSAGE) && dungeon.built(room)) rooms.add(room);
+    }
+  }
+  const list = [...rooms].map(room => layoutOf(dungeon, room)).filter(layout => layout);
+  watched.set(dungeon.index, { key, until: now + 20, list });
+  return list;
+}
+/** Wen die Fallen treffen könnten, samt Ort: die Spieler, alle zwölf Ticks auch die Gegner in ihrer Nähe (öfter tut ihnen ohnehin nichts weh). */
+function bodiesOf(dungeon, now) {
+  const found = new Map(dungeon.party.map(entity => [entity.id, { entity, at: entity.location }]));
+  if (now % 12 === 0) for (const { at } of [...found.values()]) for (const entity of dungeon.dimension.getEntities({ location: at, maxDistance: 26, tags: [TAG.mob] })) if (!found.has(entity.id) && alive(entity)) found.set(entity.id, { entity, at: entity.location });
+  return [...found.values()];
+}
+
 every(2, () => {
   const now = gameTime() & ~1;
   if (crumbling.size) crumbleTick(now);
   for (const dungeon of visited()) {
     if (dungeon.collapsed) continue;
-    const { people } = dungeon;
-    // die Räume um jeden Spieler: sein eigener und die Nachbarn auf seiner Ebene
-    const active = new Set();
-    for (const player of people) {
-      const floor = dungeon.floorOf(player.location), cell = DungeonRealm.cell(dungeon.index, player.location.x, player.location.z);
-      if (floor < 0 || !cell) continue;
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-        const room = dungeon.plan.roomAt(floor, cell[0] + i, cell[1] + j);
-        if (room && (room.kind.name() === "TRAP" || room.kind.name() === "PASSAGE") && dungeon.built(room)) active.add(room);
+    const list = trapsAround(dungeon, dungeon.people, now);
+    if (!list.length) continue;
+    const bodies = bodiesOf(dungeon, now);
+    for (const layout of list) {
+      try {
+        run(dungeon, layout, now, bodies);
+      } catch (error) {
+        // (ein Raum am Rand, dessen Gegend gerade geht: Beim nächsten Blick werden alle Reihen nachgesehen)
+        layout.step = layout.out = undefined;
+        if (!/unloaded/i.test(String(error))) throw error;
       }
-    }
-    for (const room of active) {
-      const layout = layoutOf(dungeon, room);
-      if (layout) run(dungeon, layout, now);
     }
   }
 }, "Fallen");

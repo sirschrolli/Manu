@@ -1,15 +1,15 @@
 // Flüche und Segen für die Sinne: was man sieht und hört. Nebel und Schwärze sind eigene Nebel (rp/fogs/dungeon_fluch_*.json), der graue Schleier und
 // die Sanduhr eigene Schichten des Bildschirms (rp/ui/kaw_dungeon.json).
-import { HudElement, HudVisibility, system } from "@minecraft/server";
+import { BlockVolume, HudElement, HudVisibility, system } from "@minecraft/server";
+import { answer } from "../../core/bus.js";
 import { clear, level } from "../../core/effects.js";
-import { everyoneIn } from "../../core/everyone.js";
 import { particle, sound, soundTo } from "../../core/fx.js";
 import { mark, unmark } from "../../core/screen.js";
 import { every } from "../../core/time.js";
 import { bane, together, under, visitOf } from "../banes.js";
 import { DungeonBane } from "../generated/bane.js";
 import { TAG } from "../tags.js";
-import { THEMES } from "../theme.js";
+import { visitors } from "../record.js";
 
 const chance = n => Math.random() * n < 1;
 const behind = (player, far) => {
@@ -76,7 +76,7 @@ export function blackout(time, weak) {
 }
 let flickering = 0, flicker;
 function dim() {
-  for (const theme of THEMES) for (const player of everyoneIn(theme.world)) {
+  for (const { player } of visitors()) {
     const visit = visitOf(player);
     if (!visit || !under(player, DungeonBane.FLICKERING_LIGHTS)) continue;
     const black = blackout(system.currentTick, visit.weak);
@@ -112,6 +112,7 @@ bane("WRONG_DIRECTION", { tick({ player, dungeon }) {
   whisper(player, foe ? "ZOMBIE_STEP" : "GRAVEL_STEP", { x: 2 * x - from.x, y: from.y, z: 2 * z - from.z }, 0.9, 0.8 + Math.random() * 0.4);
 } });
 const BARS = [HudElement.Health, HudElement.Hunger, HudElement.Armor];
+answer("no_hearts", ({ player }) => under(player, DungeonBane.BLIND_TRUST) || undefined);
 bane("BLIND_TRUST", {
   // (immer wieder: Der Held blendet seine Leiste selbst ein und aus)
   tick: ({ player }) => player.onScreenDisplay.setHudVisibility(HudVisibility.Hide, BARS),
@@ -132,7 +133,7 @@ function douse(id) {
 let bearers = 0, bearing;
 /** Das Licht geht mit ihm. */
 function shine() {
-  for (const theme of THEMES) for (const player of everyoneIn(theme.world)) {
+  for (const { player } of visitors()) {
     if (!under(player, DungeonBane.LIGHT_BEARER)) continue;
     const { x, y, z } = player.getHeadLocation(), at = { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) }, old = lights.get(player.id)?.at;
     if (old && old.x === at.x && old.y === at.y && old.z === at.z) continue;
@@ -155,25 +156,25 @@ bane("LIGHT_BEARER", {
 });
 /** So lange brennt eine Fackel, nachdem man sie zum ersten Mal sah. */
 const TORCH_LIFE = 1200;
-const TORCH = /^minecraft:(soul_|copper_|redstone_)?torch$/;
+const TORCHES = ["minecraft:torch", "minecraft:soul_torch", "minecraft:copper_torch", "minecraft:redstone_torch"];
 bane("DYING_TORCHES", { tick({ player, dungeon }) {
-  const seen = (torches.get(dungeon.index) ?? torches.set(dungeon.index, new Map()).get(dungeon.index)), now = system.currentTick, { x, y, z } = player.location, { dimension } = dungeon;
-  // (je Blick eine Scheibe: In sechs Blicken ist er einmal herum)
-  const [cx, cy, cz] = [Math.floor(x), Math.floor(y), Math.floor(z)], turn = Math.floor(now / 10) % 6;
-  for (let dx = -6 + turn; dx <= 6; dx += 6) for (let dz = -6; dz <= 6; dz++) for (let dy = -2; dy <= 4; dy++) {
-    const at = { x: cx + dx, y: cy + dy, z: cz + dz }, block = dimension.getBlock(at);
-    if (!block || block.isAir || !TORCH.test(block.typeId)) continue;
+  // (alle drei Sekunden ein Blick ringsum)
+  if (Math.floor(system.currentTick / 10) % 6) return;
+  const seen = (torches.get(dungeon.index) ?? torches.set(dungeon.index, new Map()).get(dungeon.index)), now = system.currentTick, { dimension } = dungeon;
+  const [x, y, z] = [player.location.x, player.location.y, player.location.z].map(Math.floor);
+  for (const at of dimension.getBlocks(new BlockVolume({ x: x - 6, y: y - 2, z: z - 6 }, { x: x + 6, y: y + 4, z: z + 6 }), { includeTypes: TORCHES }, true).getBlockLocationIterator()) {
     const key = `${at.x} ${at.y} ${at.z}`, first = seen.get(key);
     if (first === undefined) seen.set(key, now);
     else if (now - first >= TORCH_LIFE) {
       seen.delete(key);
-      block.setType("minecraft:air");
+      dimension.getBlock(at)?.setType("minecraft:air");
       particle(dimension, "large_smoke", { x: at.x + 0.5, y: at.y + 0.6, z: at.z + 0.5 }, { count: 6, spread: 0.1, speed: 0.01 });
       sound(dimension, "FIRE_EXTINGUISH", at, { volume: 0.5, pitch: 1.3 });
     }
   }
 } });
-const torches = new Map();
+/** Dungeon -> { „x y z“ -> wann man die Fackel zum ersten Mal sah } */
+export const torches = new Map();
 
 // ------------------------------------------------------------------------------------------------ Leuchten
 bane("GHOST_LIGHT", { tick({ player, dungeon }) {

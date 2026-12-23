@@ -41,6 +41,7 @@ probe("Fallentempel", async ({ ok, equal, player, wait, dimension, at }) => {
     await calm(-3, 0);
     await act("goto", { x: x0 - 4.5, y, z: z0 + 0.5 }, 1);
     ok(await until(() => state(tile, "stage") === "fallen", 100), `Die Bröckelplatte hält: ${state(tile, "stage")}`);
+    me.teleport({ x: x0 - 4.5, y, z: z0 + 0.5 }, { keepVelocity: false });      // (er blieb am Rand stehen)
     ok(await until(() => me.location.y < y - 2, 60), `Er fällt nicht: ${me.location.y}`);
     await calm(0, 4);
     ok(await until(() => state(tile, "stage") === "intact", 320), `Die Bröckelplatte kommt nicht wieder: ${state(tile, "stage")}`);

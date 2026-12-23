@@ -25,3 +25,12 @@ item.kingdomsatwar.dungeon_map
 message.kingdomsatwar.return_scroll.*
 temple.kingdomsatwar.*
 message.kingdomsatwar.truth_talisman.*
+# So heißen die Welten im Gruppenfenster und auf Karten
+kaw.story.world.dungeon_crypt = dungeon.kingdomsatwar.theme.crypt
+kaw.story.world.dungeon_forge = dungeon.kingdomsatwar.theme.forge
+kaw.story.world.dungeon_ice = dungeon.kingdomsatwar.theme.ice
+kaw.story.world.dungeon_sunken = dungeon.kingdomsatwar.theme.sunken
+kaw.story.world.dungeon_tomb = dungeon.kingdomsatwar.theme.tomb
+kaw.story.world.dungeon_nest = dungeon.kingdomsatwar.theme.nest
+kaw.story.world.dungeon_fungal = dungeon.kingdomsatwar.theme.fungal
+kaw.story.world.dungeon_clockwork = dungeon.kingdomsatwar.theme.clockwork

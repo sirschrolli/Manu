@@ -13,6 +13,8 @@ for (const block of [...Object.values(B), ...Object.values(M)]) if (!known.has(b
 function boxesOf(block) {
   if (!block) return [[0, 1]];
   if (block.isAir || block.isLiquid) return [];
+  // (was Geheimes offen steht, gibt den Weg frei: blocks/secrets.js)
+  if (/:secret_/.test(block.typeId) && block.permutation.getState("kaw:open") === true) return [];
   const { typeId } = block, java = known.get(typeId), form = java?.form ?? (/slab$/.test(typeId) ? SLAB : FULL);
   if (form === NONE) return [];
   if (form === SLAB) {

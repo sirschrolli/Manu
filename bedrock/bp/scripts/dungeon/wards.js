@@ -7,7 +7,7 @@ import { give } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { actionbar, t } from "../core/text.js";
-import { every } from "../core/time.js";
+import { every, guard } from "../core/time.js";
 import { standNear } from "../core/walk.js";
 import { isBlade } from "../core/webs.js";
 import { placeAt } from "../world/places.js";
@@ -55,12 +55,12 @@ export function mayBreak(player, block, stack) {
   const ward = wardAt(block.dimension, block.location);
   return !ward || (ward.torches && TORCH.test(block.typeId)) || cutsWeb(block, stack) || ward;
 }
-world.beforeEvents.playerBreakBlock.subscribe(event => {
+world.beforeEvents.playerBreakBlock.subscribe(guard("Bann: Abbauen", event => {
   const may = mayBreak(event.player, event.block, event.itemStack);
   if (may === true) return;
   event.cancel = true;
   notice(event.player, may.broke);
-});
+}));
 // (für alles, was mehr als einen Block auf einmal mitnimmt: Druckwellen, Hämmer, Magie)
 answer("may_break", ({ player, block }) => (block?.isValid === false || !block ? (inRealm(player.dimension) && bound(player) ? false : undefined) : mayBreak(player, block) === true ? undefined : false));
 
@@ -69,7 +69,7 @@ const TOOLS = /(water|lava|snow|fish|axolotl|tadpole|cod|salmon|puffer)[a-z_]*bu
 const isBlock = id => !!BlockTypes.get(id);
 /** Setzt er damit etwas? (An Truhen, Hebeln, Türen tut die Hand etwas anderes, solange er sich nicht duckt.) */
 const HANDY = /chest$|barrel$|lever$|_button$|_door$|trapdoor$|fence_gate$|_table$|furnace$|smoker$|anvil$|grindstone$|bell$|lectern$|altar$|shrine$|well$|book$|sconce$|idol$|symbol_stone$|mirror$|shelf$|jukebox$|noteblock$|cauldron$|brewing_stand$|pot$/;
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Bann: Setzen", event => {
   const { player, itemStack, block } = event;
   if (!itemStack || !bound(player)) return;
   const { typeId } = itemStack, block_ = isBlock(typeId);
@@ -79,9 +79,9 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
   if (!ward || (ward.torches && TORCH.test(typeId))) return;
   event.cancel = true;
   notice(player, ward.placed);
-});
+}));
 const LEAP = /ender_pearl$|chorus_fruit$/;
-world.beforeEvents.itemUse.subscribe(event => {
+world.beforeEvents.itemUse.subscribe(guard("Bann: Benutzen", event => {
   const { source: player, itemStack } = event;
   if (!itemStack || !bound(player)) return;
   const leaps = LEAP.test(itemStack.typeId), pours = !leaps && /(water|lava|snow)_bucket$/.test(itemStack.typeId);
@@ -90,20 +90,20 @@ world.beforeEvents.itemUse.subscribe(event => {
   if (!ward || (leaps && !ward.leap)) return;
   event.cancel = true;
   notice(player, leaps ? ward.leap : ward.placed);
-});
+}));
 // Von draußen ins Labyrinth geworfen: Die Perle landet, aber sie trägt nicht
-world.afterEvents.projectileHitBlock.subscribe(({ projectile, source, location, dimension }) => {
+world.afterEvents.projectileHitBlock.subscribe(guard("Bann: Enderperle", ({ projectile, source, location, dimension }) => {
   if (projectile?.isValid && projectile.typeId === "minecraft:ender_pearl" && source?.typeId === "minecraft:player" && bound(source) && wardAt(dimension, location)?.leap) leapt.set(source.id, { at: source.location, tick: system.currentTick, key: wardAt(dimension, location).leap });
-});
+}));
 const leapt = new Map();
-world.beforeEvents.explosion.subscribe(event => {
+world.beforeEvents.explosion.subscribe(guard("Bann: Explosion", event => {
   const { dimension } = event;
   if (inRealm(dimension)) return event.setImpactedBlocks([]);
   if (dimension.id !== "minecraft:overworld") return undefined;
   const blocks = event.getImpactedBlocks(), kept = blocks.filter(block => !wardAt(dimension, block.location));
   if (kept.length !== blocks.length) event.setImpactedBlocks(kept);
   return undefined;
-});
+}));
 
 /** Wer auf den Mauern des Labyrinths steht, den setzt die Hecke in den Gang darunter. */
 function setDown(player, place) {

@@ -2,7 +2,7 @@
 // Grundriss, seine Steine und seine Flüche ergeben sich aus dem Samen.
 import { system, world } from "@minecraft/server";
 import { gameTime } from "../core/clock.js";
-import { everyoneIn } from "../core/everyone.js";
+import { everyone } from "../core/everyone.js";
 import { alive } from "../core/combat.js";
 import { book } from "../core/store.js";
 import { t } from "../core/text.js";
@@ -10,7 +10,7 @@ import { DungeonBane } from "./generated/bane.js";
 import { DungeonRealm } from "./generated/plan.js";
 import { floorMod, mix } from "./java.js";
 import { planOf } from "./plans.js";
-import { DungeonTheme, THEMES } from "./theme.js";
+import { DungeonTheme } from "./theme.js";
 
 const pages = book("kaw:dungeons", () => ({ next: 1, list: [], choices: [] }));
 const known = new Map();
@@ -39,7 +39,8 @@ export class Dungeon {
     this.own = DungeonBane.parse(data.banes);
   }
   get dimension() {
-    return world.getDimension(this.theme.world);
+    // (jeder Takt fragt danach – die Welt immer neu zu holen kostet mehr als alles andere daran)
+    return (this.home ??= world.getDimension(this.theme.world));
   }
   get plan() {
     return planOf(this.seed);
@@ -127,7 +128,7 @@ export class Dungeon {
   }
   /** Alle Spieler darin. */
   get people() {
-    return everyoneIn(this.theme.world).filter(player => DungeonRealm.index(player.location.x) === this.index);
+    return visitors().filter(({ dungeon }) => dungeon === this).map(({ player }) => player);
   }
   /** Wer darin spielt und lebt. */
   get party() {
@@ -175,18 +176,21 @@ export const byIndex = index => {
   const data = pages.data.list.find(d => d.n === index);
   return data && wrap(data);
 };
-let looked = -1, busy = [];
-/** Die Dungeons, in denen gerade jemand ist (einmal je Tick nachgesehen). */
-export function visited() {
-  if (looked === system.currentTick) return busy;
-  looked = system.currentTick;
-  const found = new Set();
-  for (const theme of THEMES) for (const player of everyoneIn(theme.world)) {
-    const dungeon = byIndex(DungeonRealm.index(player.location.x));
-    if (dungeon?.theme === theme) found.add(dungeon);
-  }
-  return (busy = [...found]);
+// Jeder Takt fragt danach, wer wo ist – nachgesehen wird nur einmal je Tick (und neu, sobald jemand die Welt wechselt)
+let guests;
+const forgetGuests = () => void (guests = undefined);
+system.runInterval(forgetGuests, 1);
+world.afterEvents.playerDimensionChange.subscribe(forgetGuests);
+/** Alle, die gerade in einem Dungeon sind: [{ player, dungeon }]. */
+export function visitors() {
+  guests ??= everyone().flatMap(player => {
+    const dungeon = dungeonOf(player);
+    return dungeon ? [{ player, dungeon }] : [];
+  });
+  return guests.filter(({ player }) => player.isValid);
 }
+/** Die Dungeons, in denen gerade jemand ist. */
+export const visited = () => [...new Set(visitors().map(({ dungeon }) => dungeon))];
 /** Der Dungeon, in dem ein Wesen steht – oder undefined. */
 export function dungeonOf(entity) {
   const theme = entity.isValid && DungeonTheme.of(entity.dimension.id);

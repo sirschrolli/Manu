@@ -17,7 +17,7 @@ import { alive } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { sound } from "../core/fx.js";
 import { setStats } from "../core/stats.js";
-import { every, report } from "../core/time.js";
+import { every, guard, report } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
 import { onArrive, onGone } from "./passage.js";
 import { onDungeon, onVisit } from "./realm.js";
@@ -80,13 +80,13 @@ onArrive((player, dungeon) => {
   if (plays(player)) begin(player, dungeon);
 });
 onGone(release);
-world.beforeEvents.playerLeave.subscribe(({ player }) => {
+world.beforeEvents.playerLeave.subscribe(guard("Flüche: Abschied", ({ player }) => {
   const visit = visits.get(player.id);
   if (!visit) return;
   visits.delete(player.id);
   // (was in der Welt von ihm übrig wäre – sein Licht, sein Verfolger – räumen die Flüche im nächsten Tick weg)
   system.run(() => visit.banes.forEach(key => run(visit, key, "leave")));
-});
+}));
 
 onVisit((dungeon, player) => {
   if (!plays(player) || !alive(player)) return;
