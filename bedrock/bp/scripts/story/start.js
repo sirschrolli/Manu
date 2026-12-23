@@ -38,7 +38,11 @@ let asks = true;
 export const skipStart = (skip = true) => void (asks = !skip);
 
 export const waits = player => waiting.has(player?.id);
-answer("waiting", ({ player }) => waits(player) || watching(player) || undefined);
+/** Wer die Welt wirklich betreten hat. Solange jemand noch lädt, steht er vielleicht schon in der Liste der Spieler, sieht aber nichts: Bekäme er da schon
+ *  Chronik und Begrüßung, hielte ihn `arrive` gleich darauf für einen alten Bekannten – ohne Frage und ohne Intro. */
+const present = new Set(), loading = new Map();
+const MINUTE = 120;
+answer("waiting", ({ player }) => waits(player) || watching(player) || (player && !present.has(player.id)) || undefined);
 const online = id => everyone().find(player => player.isValid && player.id === id);
 
 // ------------------------------------------------------------------------------------------------------------------ Die Welt hält an
@@ -93,11 +97,15 @@ export function arrive(player) {
   }
   if (!asks) return undefined;
   if (start.data.stage < BEGUN && has(player, "chronicle_given")) begun();       // eine Welt aus der Zeit vor dieser Frage
-  if (start.data.stage < BEGUN && !everyone().some(other => other.isValid && other.id !== player.id)) return ask(player);
+  // (Auf einem Realm kommen oft mehrere fast zugleich: Wer noch lädt oder im selben Augenblick ankommt, spielt noch nicht. Der Erste wird trotzdem gefragt, und
+  // die anderen finden ihn am Feuer.)
+  if (start.data.stage < BEGUN && !everyone().some(other => other.id !== player.id && plays(other))) return ask(player);
   // wer später dazukommt, spielt einfach mit – und sieht das Intro für sich
   if (!seen(player) && !has(player, "chronicle_given")) play([player]);
   return undefined;
 }
+/** Hat er in dieser Welt schon losgelegt? */
+const plays = other => other.isValid && present.has(other.id) && (seen(other) || has(other, "chronicle_given"));
 function begun() {
   start.data.stage = BEGUN;
   start.touch();
@@ -383,6 +391,12 @@ every(10, () => {
       if (system.currentTick % 100 < 10) player.addEffect("saturation", 5, { amplifier: 1, showParticles: false });
     }
   }
+  // (käme die Meldung, dass jemand da ist, einmal nicht, gilt er nach einer Minute trotzdem als angekommen)
+  if (present.size < everyone().length) for (const { id } of everyone()) {
+    if (present.has(id)) continue;
+    loading.set(id, (loading.get(id) ?? 0) + 1);
+    if (loading.get(id) > MINUTE) present.add(id);
+  }
   // nichts darf hängen bleiben: Wer wartet, ohne dass es noch eine Frage oder einen Raum gibt, spielt los
   for (const id of waiting) {
     const player = online(id);
@@ -401,8 +415,15 @@ function depart(id) {
   seat();
   changed();
 }
-world.afterEvents.playerLeave.subscribe(guard("Warteraum", ({ playerId }) => depart(playerId)));
+world.afterEvents.playerLeave.subscribe(guard("Warteraum", ({ playerId }) => {
+  present.delete(playerId);
+  loading.delete(playerId);
+  depart(playerId);
+}));
+// (nach „/reload“ ist schon da, wer spielt; wer beim Laden der Welt noch selbst lädt, meldet sich gleich)
+world.afterEvents.worldLoad.subscribe(guard("Start", () => world.getAllPlayers().forEach(player => (seen(player) || has(player, "chronicle_given")) && present.add(player.id))));
 world.afterEvents.playerSpawn.subscribe(guard("Start", ({ player, initialSpawn }) => {
+  present.add(player.id);
   if (!initialSpawn) return;
   // wer beim letzten Mal mitten im Warten ging, ist wieder frei
   for (const what of FROZEN) player.inputPermissions.setPermissionCategory(what, true);

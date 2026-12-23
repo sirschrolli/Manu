@@ -7,6 +7,10 @@ import { dimensionOf, greatSite, radius, ruled, towns } from "./state.js";
 import { workOf } from "./work.js";
 
 const FAR = 56, NEAR = 24, RIM = 18, AROUND = 64;
+/** So viele Chunks (von den 300 dieses Pakets) bleiben frei für Ankünfte, Kämpfe und Dungeons, auch wenn mehrere Herren zugleich daheim sind. Wessen Siedlung
+ *  dann nicht mehr hineinpasst, bei dem rührt sich nur, was er selbst geladen hält – bis wieder Platz ist. */
+const SPARE = 100;
+const chunks = ([x0, z0, x1, z1]) => ((x1 >> 4) - (x0 >> 4) + 1) * ((z1 >> 4) - (z0 >> 4) + 1);
 /** Name des Bereichs -> sein Kasten als Text */
 const open = new Map();
 
@@ -26,7 +30,7 @@ export function cover(town) {
     if (manager.hasTickingArea(name)) manager.removeTickingArea(name);
     if (!box) continue;
     const options = { dimension, from: { x: box[0], y: 0, z: box[1] }, to: { x: box[2], y: 0, z: box[3] } };
-    if (!manager.hasCapacity(options)) continue;
+    if (!manager.hasCapacity(options) || manager.chunkCount + chunks(box) + SPARE > manager.maxChunkCount) continue;
     open.set(name, text);
     manager.createTickingArea(name, options).catch(() => open.delete(name));
   }

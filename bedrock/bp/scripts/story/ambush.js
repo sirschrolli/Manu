@@ -21,10 +21,16 @@ export function ground(dimension, x, z) {
 
 const SEAS = ["ocean", "deep_ocean", "cold_ocean", "lukewarm_ocean", "river"].map(id => `minecraft:${id}`), SEA = 63;
 /** Mitten im Wasser? Das verrät schon der Keim der Welt, ohne dass dort etwas geladen wird (er rechnet im Raster von 32 Blöcken; kleinere Kästen nimmt er nicht). */
-export const wet = (dimension, { x, z }) => SEAS.some(id => {
-  const found = dimension.calculateClosestBiomeFromSeed({ x, y: SEA, z }, id, { boundingSize: { x: 128, y: 128, z: 128 } });
-  return found && Math.abs(found.x - x) < 16 && Math.abs(found.z - z) < 16;
-});
+export function wet(dimension, { x, z }) {
+  try {
+    return SEAS.some(id => {
+      const found = dimension.calculateClosestBiomeFromSeed({ x, y: SEA, z }, id, { boundingSize: { x: 128, y: 128, z: 128 } });
+      return found && Math.abs(found.x - x) < 16 && Math.abs(found.z - z) < 16;
+    });
+  } catch {
+    return false;          // die Welt verrät es nicht (etwa eine flache): Dann zeigt es sich erst dort
+  }
+}
 
 /** Ein ebener, trockener Platz für `radius` Blöcke ringsum, so nah wie möglich an (x, z). */
 export function clearing(dimension, x, z, radius = 5, search = 40) {

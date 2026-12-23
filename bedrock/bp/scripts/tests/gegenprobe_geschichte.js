@@ -3,6 +3,8 @@
 import { BlockPermutation, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { hurt } from "../core/combat.js";
+import { watchWindows } from "../core/menu.js";
+import { tapped } from "../core/tap.js";
 import { ground, wet } from "../story/ambush.js";
 import * as chains from "../story/chains.js";
 import { introAt, introOf, leftovers, play, watching } from "../story/intro/index.js";
@@ -24,13 +26,28 @@ probe("Gegenprobe Geschichte: Intro", async ({ ok, equal, player, at, wait }) =>
     }
     let over = 0;
     const { me: carl } = await player({ name: "Karl", at: { x: at.x - 4.5, y: at.y, z: at.z + 0.5 } });
+    // (Dora ist gerade in einer anderen Welt: Sie sieht ohnehin nichts davon, und gestört wird niemand)
+    const nether = world.getDimension("nether"), { me: dora } = await player({ name: "Dora", at: { x: at.x - 8.5, y: at.y, z: at.z + 0.5 } });
+    dora.teleport({ x: 0.5, y: 200, z: 0.5 }, { dimension: nether });
+    dora.addEffect("slow_falling", 2000, { showParticles: false });
+    await wait(20);
     play([anna, bert], { staged: true, done: () => over++ });
     for (let i = 0; i < 100 && !introOf(anna)?.t; i++) await wait(5);
     introAt(anna, 20);
     await wait(10);
     ok(watching(anna) && watching(bert) && !free(anna) && seconds(bert, "invisibility") > 900, "beide sehen zu");
     const { hidden } = introOf(anna);
-    ok(hidden.length > 0 && hidden.every(ids => ids.length === 1 && ids[0] === carl.id), `nur Karl sieht die ${hidden.length} Darsteller nicht: ${JSON.stringify(hidden)}`);
+    ok(hidden.length > 0 && hidden.every(ids => ids.length === 2 && ids.includes(carl.id) && ids.includes(dora.id)), `Karl und Dora sehen die ${hidden.length} Darsteller nicht: ${JSON.stringify(hidden)}`);
+    let across = "geht";
+    try {
+      dora.setPropertyOverrideForEntity(dora.dimension.id === nether.id ? anna.dimension.getEntities({ families: ["kaw_vision"] })[0] : undefined, "kingdomsatwar:unseen", true);
+    } catch (error) {
+      across = String(error);
+    }
+    console.warn(`[KAW] Darsteller vor jemandem in ${dora.dimension.id} verbergen: ${across}`);
+    dora.teleport({ x: at.x - 8.5, y: at.y, z: at.z + 0.5 }, { dimension: anna.dimension });
+    await wait(20);
+    equal([introOf(anna)?.faults, dora.dimension.id], [0, "minecraft:overworld"], "Dora kommt herüber, die Vorstellung läuft weiter");
 
     // --- mittendrin gegangen: Er gehört nicht mehr dazu, auch wenn er gleich wiederkommt
     const { id } = bert;
@@ -144,3 +161,36 @@ probe("Gegenprobe Geschichte: Kompass und Karte", async ({ ok, equal, dimension,
   const map = await craft("PPPPPPPPP");
   ok(map.length === 1 && /ocator/.test(map[0]), `Karte: ${map}`);
 }, { seconds: 30 });
+
+// Beim Herold und beim Dungeonhändler, zu zweit: Ein Tipp öffnet genau ein Fenster. Meldet das Spiel den, der tippte (echte Spieler), geht es bei ihm auf, auch
+// wenn der andere näher steht; nur wo es ihn nicht nennt (simulierte Spieler), ist es der nächste.
+probe("Gegenprobe Geschichte: Ansprechen", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me: anna, act } = await player({ name: "Annika", at: { x: at.x + 0.5, y: at.y, z: at.z + 3.5 } });
+  const { me: bert } = await player({ name: "Bertram", at: { x: at.x + 0.5, y: at.y, z: at.z + 1.5 } });
+  answers(anna, []);
+  answers(bert, []);
+  const opened = [];
+  watchWindows(who => opened.push(who.name));
+  try {
+    for (const id of ["guild_herald", "dungeon_trader"]) {
+      const person = dimension.spawnEntity(`kingdomsatwar:${id}`, { x: at.x + 0.5, y: at.y, z: at.z - 0.5 });
+      await wait(30);
+      opened.length = 0;
+      await act("interactEntity", person.id);
+      await wait(10);
+      equal(opened, ["Bertram"], `${id}: ein Tipp, ein Fenster`);
+      // … und wie es bei einem echten Spieler kommt: Das Spiel nennt Annika
+      opened.length = 0;
+      const tap = act("interactEntity", person.id);
+      await wait(1);
+      tapped(person, anna);
+      await tap;
+      await wait(10);
+      equal(opened, ["Annika"], `${id}: Annika tippt, Bertram steht näher – das Fenster gehört ihr`);
+      person.remove();
+      await wait(5);
+    }
+  } finally {
+    watchWindows(undefined);
+  }
+}, { seconds: 40 });

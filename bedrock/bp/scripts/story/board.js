@@ -1,15 +1,13 @@
 // Die Auftragstafel beim Gildenherold und das Auftragsbuch im Hauptmenü: dieselben Seiten, nur annehmen und abgeben kann man allein beim
 // Herold. Der Herold steht in den Dörfern; antippen genügt.
-import { system, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
-import { nearestPlayer } from "../core/combat.js";
 import { menuEntry } from "../core/hub.js";
-import { kind } from "../core/kinds.js";
+import { tappable } from "../core/tap.js";
 import { confirm, list } from "../core/menu.js";
 import { book } from "../core/store.js";
 import { join, lines, t, tell } from "../core/text.js";
-import { guard, later } from "../core/time.js";
+import { later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
 import { STORY } from "../data/story.js";
 import * as chains from "./chains.js";
@@ -145,18 +143,11 @@ function openChain(player, herald, chain) {
   });
 }
 
-function speak(herald, player) {
-  if (!player || system.currentTick - (spoken.get(player.id) ?? -20) < 10) return undefined;      // gedrückt halten zählt einmal
-  spoken.set(player.id, system.currentTick);
+// (core/tap.js weiß, wer getippt hat: Steht ein Freund näher am Herold, geht nicht bei ihm das Fenster auf)
+tappable(HERALD, (herald, player) => {
   if (ask("shunned", { player })) return tell(player, "§7", t("message.kingdomsatwar.herald.vampire", herald.nameTag || t(`entity.${HERALD}.name`)));
   return openBoard(player, herald);
-}
-const spoken = new Map();
-kind(HERALD, { interact: speak });
-// Der Knopf „Ansprechen“ auf dem Handy löst dieses Ereignis aus (bp/entities/geschichte.patch.json) – simulierte Spieler kommen nur so an
-world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("Gildenherold", ({ entity, eventId }) => {
-  if (eventId === "kaw:talk" && entity.isValid && entity.typeId === HERALD) speak(entity, nearestPlayer(entity.dimension, entity.location, REACH));
-}));
+});
 menuEntry({ order: 5, text: t("kaw.quest.book"), icon: ITEM("wanted_poster"), run: player => openBoard(player) });
 
 // In jedem Dorf steht ein Herold. Bringen ihn die Bewohner des Dorfs nicht selbst mit, kommt er, sobald jemand das Dorf betritt

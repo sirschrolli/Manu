@@ -3,6 +3,7 @@
 // `protect` stellt weitere Orte unter denselben Schutz.
 import { BlockTypes, GameMode, system, world } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
+import { hand } from "../../core/coins.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { guard, report, soon } from "../../core/time.js";
 import { cutsWeb } from "../../core/webs.js";
@@ -42,19 +43,34 @@ world.beforeEvents.explosion.subscribe(guard("Regeln der Arena", event => {
 
 // ------------------------------------------------------------------------------------------------------------ Tod
 const SLOTS = ["Head", "Chest", "Legs", "Feet", "Offhand"];
-/** Spieler -> was er beim Wiedererscheinen zurückbekommt: { bag: [Platz, Stapel][], worn: [Platz, Stapel][] } */
+/** Spieler -> was er bei sich hatte, als ihn der letzte Treffer traf: { tick, bag: [Platz, Stapel][], worn: [Platz, Stapel][], loose: Stapel[] } */
 const saved = new Map();
+/** Nur so frisch (Ticks) gilt es: Hielt ihn doch noch etwas am Leben (ein Totem), hat er inzwischen vielleicht etwas verschenkt. */
+const FRESH = 2;
 
 function everything(player) {
-  const bag = player.getComponent("minecraft:inventory").container, worn = player.getComponent("minecraft:equippable");
+  const bag = player.getComponent("minecraft:inventory").container, worn = player.getComponent("minecraft:equippable"), held = player.getComponent("minecraft:cursor_inventory")?.item;
   const list = [];
   for (let i = 0; i < bag.size; i++) if (bag.getItem(i)) list.push([i, bag.getItem(i)]);
-  return { bag: list, worn: SLOTS.map(slot => [slot, worn?.getEquipment(slot)]).filter(e => e[1]) };
+  return { tick: system.currentTick, bag: list, worn: SLOTS.map(slot => [slot, worn?.getEquipment(slot)]).filter(e => e[1]), loose: held ? [held] : [] };
 }
 function empty(player) {
   player.getComponent("minecraft:inventory").container.clearAll();
   const worn = player.getComponent("minecraft:equippable");
   for (const slot of SLOTS) worn?.setEquipment(slot, undefined);
+}
+function refill(player, { bag, worn, loose }) {
+  const { container } = player.getComponent("minecraft:inventory"), gear = player.getComponent("minecraft:equippable");
+  for (const [i, stack] of bag) container.setItem(i, stack);
+  for (const [slot, stack] of worn) {
+    try {
+      gear.setEquipment(slot, stack);
+    } catch (error) {
+      report("Hab und Gut", error);
+      loose.push(stack);
+    }
+  }
+  for (const stack of loose) hand(player, stack);
 }
 
 /** Kurz vor dem letzten Treffer: Bald ist sein Inventar leer, darum jetzt merken, was er trägt. (Hier ist der Schaden vom Leben schon abgezogen.) */
@@ -66,41 +82,33 @@ world.beforeEvents.entityHurt.subscribe(event => {
   else saved.delete(player.id);
 });
 
+// Sein Gepäck ist gleich so, wie es sein soll, nicht erst beim Wiedererscheinen: Wer noch auf dem Todesbildschirm die Welt verlässt, fände es sonst leer.
+// (Was man einem Gefallenen einräumt, behält er – gemessen.)
 world.afterEvents.entityDie.subscribe(guard("Tod in der Kampfwelt", ({ deadEntity: player }) => {
   const name = player.typeId === "minecraft:player" && player.isValid && arenaWorld(player.dimension);
   if (!name || creative(player)) return;
   fallen.add(player.id);
-  const at = player.location, { dimension } = player, keeps = saved.has(player.id);
+  const at = player.location, { dimension } = player, keeps = !!ask("immortal", { player }, false), last = saved.get(player.id), mine = keeps && last && system.currentTick - last.tick <= FRESH ? last : undefined;
+  saved.delete(player.id);
   tell(player, keeps ? "§6" : "§4", t(keeps ? "hero.kingdomsatwar.immortal.kept" : `${own(name)}.lost_everything`));
-  // was ihm aus den Händen fiel, ist fort (Beute von Bossen trägt ein Zeichen und bleibt)
-  const sweep = () => {
-    for (const item of dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 6 })) if (item.isValid && !item.getDynamicProperty("kaw:keep")) item.remove();
-  };
-  sweep();
+  // was ihm aus den Händen fiel, ist fort (Beute von Bossen trägt ein Zeichen und bleibt) …
+  const sweep = () => dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 6 }).filter(item => item.isValid && !item.getDynamicProperty("kaw:keep")).map(item => {
+    const { itemStack } = item.getComponent("minecraft:item");
+    item.remove();
+    return itemStack;
+  });
+  const dropped = sweep();
   system.runTimeout(guard("Tod in der Kampfwelt", sweep), 2);
-  if (!keeps) lost.add(player.id);
+  // … auch mit „keepInventory“ ist alles verloren – nur dem Unsterblichen bleibt es, jedes Stück genau einmal: was gemerkt ist, sonst (ein Befehl fragt
+  // vorher niemanden) das, was eben zu Boden fiel
+  if (mine || !keeps) empty(player);
+  if (mine) refill(player, mine);
+  else if (keeps) for (const stack of dropped) hand(player, stack);
 }));
-/** Wer in einer Kampfwelt fiel und noch nicht wieder da ist, und wer davon alles verlor. */
-const fallen = new Set(), lost = new Set();
+/** Wer in einer Kampfwelt fiel und noch nicht wieder da ist. */
+const fallen = new Set();
 
 world.afterEvents.playerSpawn.subscribe(guard("Wiedererscheinen", ({ player, initialSpawn }) => {
-  if (initialSpawn || !fallen.delete(player.id)) return;
-  if (arenaWorld(player.dimension)) toSpawn(player);
-  // auch mit „keepInventory“ ist alles verloren
-  if (lost.delete(player.id)) empty(player);
-  const mine = saved.get(player.id);
-  if (!mine) return;
-  saved.delete(player.id);
-  empty(player);
-  const bag = player.getComponent("minecraft:inventory").container, worn = player.getComponent("minecraft:equippable");
-  for (const [i, stack] of mine.bag) bag.setItem(i, stack);
-  for (const [slot, stack] of mine.worn) {
-    try {
-      worn.setEquipment(slot, stack);
-    } catch (error) {
-      report("Hab und Gut", error);
-      bag.addItem(stack);
-    }
-  }
+  if (!initialSpawn && fallen.delete(player.id) && arenaWorld(player.dimension)) toSpawn(player);
 }));
-world.afterEvents.playerLeave.subscribe(({ playerId }) => void lost.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void (fallen.delete(playerId), saved.delete(playerId)));

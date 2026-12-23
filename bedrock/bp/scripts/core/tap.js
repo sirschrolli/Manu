@@ -26,6 +26,12 @@ function tap(entity, player) {
   if (last !== undefined && now - last < HELD) return;
   for (const fn of handlers.get(entity.typeId)) guard(`Antippen ${entity.typeId}`, fn)(entity, player);
 }
+/** Das Spiel nennt den, der ihn antippte (Proben rufen es selbst auf, denn simulierte Spieler nennt es nicht). */
+export function tapped(entity, player) {
+  if (real.size > 80) real.clear();
+  real.set(entity.id, system.currentTick);
+  tap(entity, player);
+}
 export function tappable(ids, fn) {
   for (const id of [ids].flat()) {
     if (handlers.has(id)) {
@@ -33,13 +39,7 @@ export function tappable(ids, fn) {
       continue;
     }
     handlers.set(id, [fn]);
-    kind(id, {
-      interact(entity, player) {
-        if (real.size > 80) real.clear();
-        real.set(entity.id, system.currentTick);
-        tap(entity, player);
-      },
-    });
+    kind(id, { interact: tapped });
   }
 }
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {

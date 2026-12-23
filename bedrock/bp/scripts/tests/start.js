@@ -108,6 +108,26 @@ probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
     equal([startState().room?.host, startState().room?.players], [bert.id, [[anna.id, false], [bert.id, true]]], "wer die Welt verwaltet, ist Gastgeber");
     bert.commandPermissionLevel = rank;
 
+    // --- zwei kommen fast zugleich (Realm): Auch dann wird gefragt, und sie treffen sich am Feuer
+    resetGroups();
+    fresh(anna, true);
+    fresh(bert, true);
+    resetStart();
+    answers(anna, []);
+    answers(bert, []);
+    arrive(anna);
+    equal(startState().question, anna.id, "der Erste wird gefragt, auch wenn der Zweite schon in der Tür steht");
+    arrive(bert);
+    await wait(5);
+    equal([startState().room?.host, startState().room?.players], [anna.id, [[anna.id, true], [bert.id, false]]], "zwei zugleich treffen sich am Feuer");
+    // --- spielt schon jemand (eine Welt aus der Zeit vor der Frage), fragt niemand mehr
+    fresh(bert, true);
+    resetStart();
+    reach(anna, "chronicle_given");
+    arrive(bert);
+    ok(!startState().question && !startState().room && watching(bert), "spielt schon jemand, sieht der Neue das Intro für sich");
+    await skip(bert, bertAct);
+
     // --- der Gastgeber geht: Der Nächste führt
     resetGroups();
     fresh(anna);

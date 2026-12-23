@@ -105,7 +105,8 @@ probe("Gruppe", async ({ ok, equal, player, dimension, at, wait }) => {
   rinds.forEach(fill);
   const [target, other] = rinds, lives = [life(target)], side = life(other), blows = [];
   for (let i = 0; i < BURST; i++) {
-    target.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 6 });      // die Hiebe stoßen ihn sonst davon
+    target.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 6 });      // die Hiebe stoßen ihn sonst davon, und der andere wandert
+    other.teleport({ x: at.x + 2.5, y: at.y, z: at.z + 6 });
     hurt(target, 6, i % 2 ? bert : anna);
     await wait(1);
     if (i < BURST - 1) equal(chain(target), i + 1, `Kombo ${i + 1}`);
