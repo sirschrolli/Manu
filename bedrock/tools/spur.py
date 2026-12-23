@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # spur.py – reicht das Protokoll des Servers durch und behält die Zeilen des Fahrtenschreibers („[KAW]~“, tests/lib/spur.js) nur im Gedächtnis:
-# Endet der Server unordentlich, stehen die letzten 260 am Schluss.
+# Endet der Server unordentlich, stehen die letzten 1500 am Schluss.
 import collections, sys
-last, tidy, out = collections.deque(maxlen=260), False, sys.stdout.buffer
+last, tidy, out = collections.deque(maxlen=1500), False, sys.stdout.buffer
 for line in sys.stdin.buffer:
     if b"[KAW]~" in line:
         last.append(line)
