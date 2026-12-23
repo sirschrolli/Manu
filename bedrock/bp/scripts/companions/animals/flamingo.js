@@ -28,21 +28,35 @@ function settleDown(state, what, ticks = 0) {
   state.does = what;
   state.left = ticks;
 }
+/** Auf dem Weg zu seiner Schar – solange das Script führt, darf er kein eigenes Tempo haben. */
+function join(state, mate) {
+  const { pet: bird } = state;
+  state.follows = mate && { mate, left: 200 };
+  if (!state.air) bird.triggerEvent(mate ? "kaw:halt" : "kaw:go");
+  if (mate) walkTo(bird, mate.location, { speed: 0.13, reach: 2.5 });
+  else stopWalk(bird);
+}
 creature(FLAMINGO, {
   every: 10,
   spawn: likeTheOthers,
   load: wake,
-  hurt: state => settleDown(state, undefined),
+  hurt(state) {
+    if (state.follows) join(state, undefined);
+    settleDown(state, undefined);
+  },
   tick(state) {
-    const { pet: bird } = state;
+    const { pet: bird } = state, { follows } = state;
+    if (follows && ((follows.left -= 10) <= 0 || !follows.mate.isValid || dist(follows.mate.location, bird.location) < 3 || intruder(bird, SHY))) join(state, undefined);
     if (state.does && intruder(bird, SHY)) settleDown(state, undefined);
     perch(state);
     if (state.air) {
+      if (state.follows) join(state, undefined);
       if (state.does) settleDown(state, undefined);
       return void pose(bird, "wading", false);
     }
     const wet = bird.isInWater, day = isDay();
     pose(bird, "wading", wet);
+    if (state.follows) return;
     if (state.does) {
       if ((state.left -= 10) <= 0 || state.does === "feed" && !wet) settleDown(state, undefined);
       return;
@@ -50,18 +64,8 @@ creature(FLAMINGO, {
     if (chance(10 / 400)) play(bird, "call");
     if (wet && day && chance(10 / 120)) return settleDown(state, "feed", randInt(80, 240));
     if (!isYoung(bird) && (!day || chance(10 / 400))) return settleDown(state, "rest", day ? randInt(200, 600) : 1200);
-    if (state.follows) {                                                    // auf dem Weg zu seiner Schar
-      const { mate } = state.follows;
-      if ((state.follows.left -= 10) <= 0 || !mate.isValid || dist(mate.location, bird.location) < 3) {
-        state.follows = undefined;
-        stopWalk(bird);
-      }
-      return;
-    }
     if (!chance(10 / 80)) return;
     const others = bird.dimension.getEntities({ type: FLAMINGO, location: bird.location, maxDistance: FLOCK }).filter(e => e.id !== bird.id).sort((a, b) => dist(a.location, bird.location) - dist(b.location, bird.location));
-    if (!others.length || dist(others[0].location, bird.location) < CLOSE) return;
-    state.follows = { mate: others[0], left: 200 };
-    walkTo(bird, others[0].location, { speed: 0.13, reach: 2.5 });
+    if (others.length && dist(others[0].location, bird.location) > CLOSE) join(state, others[0]);
   },
 });

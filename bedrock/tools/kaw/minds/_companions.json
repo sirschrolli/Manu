@@ -14,7 +14,7 @@
       "minecraft:behavior.owner_hurt_target": null
     },
     "kaw:still": {"minecraft:movement": {"value": 0}},
-    "kaw:busy": {}
+    "kaw:busy": {"minecraft:movement": {"value": 0}}
   },
   "events": {
     "minecraft:on_tame": {"remove": {"component_groups": ["kaw:wild"]}, "add": {"component_groups": ["kaw:tame"]}},

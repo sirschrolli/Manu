@@ -164,7 +164,11 @@ probe("Wildtiere", async t => {
     dimension.runCommand(`fill -16 ${at.y - 6} -16 16 ${at.y - 2} 16 ${id}`);
   };
   meadow("stone");
-  me.addEffect("resistance", 6000, { amplifier: 2, showParticles: false });                                   // (drei Fünftel weniger – er soll es überstehen)
+  me.addEffect("resistance", 6000, { amplifier: 3, showParticles: false });                                   // (nur ein Fünftel – er soll es überstehen)
+  let wounds = 0;
+  const watch = world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => void (hurtEntity.id === me.id && wounds++));
+  /** Wird er innerhalb dieser Zeit verletzt? Er bleibt dabei gesund. */
+  const wounded = ticks => ((wounds = 0), until(() => (full(), wounds > 0), ticks, 2));
   // ---- Hirsch: die Hindin flieht, der Hirsch stellt sich
   place(0.5, 0.5);
   const doe = await spawn("kingdomsatwar:deer", 0.5, 7.5);
@@ -185,30 +189,32 @@ probe("Wildtiere", async t => {
     await act("lookAtEntity", stag.id);
     await act("attack", stag.id);
     ok(await until(() => hasPose(stag, "rage"), 40, 2), "Hirsch: stellt sich nicht");
-    ok(await until(() => health(me).currentValue < health(me).effectiveMax, 120, 2), "Hirsch: stößt nicht zu");
+    ok(await wounded(120), "Hirsch: stößt nicht zu");
   }
   clear();
   full();
   // ---- Gänse und Wildschweine: Wer eines schlägt, hat alle gegen sich
   for (const id of ["kingdomsatwar:goose", "kingdomsatwar:wild_boar"]) {
+    me.removeTag("kaw_raider");
+    place(0.5, 0.5);
     const herd = [await spawn(id, 0.5, 3), await spawn(id, 5.5, 6), await spawn(id, -5.5, 6)];
+    herd[0].teleport({ x: 0.5, y: at.y, z: 3 });
     await act("lookAtEntity", herd[0].id);
     await act("attack", herd[0].id);
-    ok(await until(() => herd.slice(1).every(e => !e.isValid || hasPose(e, "rage")), 80, 2), `${id}: die Schar hilft nicht (${herd.map(e => e.isValid && hasPose(e, "rage"))})`);
-    ok(await until(() => health(me).currentValue < health(me).effectiveMax, 160, 2), `${id}: greift nicht an`);
+    ok(await until(() => (full(), herd.slice(1).every(e => hasPose(e, "rage"))), 80, 2), `${id}: die Schar hilft nicht (${herd.map(e => e.isValid && hasPose(e, "rage"))})`);
+    ok(await wounded(160), `${id}: greift nicht an`);
     clear();
     await wait(4);
-    full();
   }
   // ---- Bär: ohne Junges friedlich, mit Jungem nicht
   me.removeTag("kaw_raider");
+  place(0.5, 0.5);
   const bear = await spawn("kingdomsatwar:bear", 0.5, 7);
-  await wait(60);
-  equal(health(me).currentValue, health(me).effectiveMax, "Bär: greift ohne Grund an");
+  ok(!await wounded(60), "Bär: greift ohne Grund an");
   bear.teleport({ x: 0.5, y: at.y, z: 7 });
   const cub = await spawn("kingdomsatwar:bear", 2.5, 8, { baby: true });
   cub.triggerEvent("minecraft:entity_born");
-  ok(await until(() => health(me).currentValue < health(me).effectiveMax, 200, 2), "Bär: beschützt sein Junges nicht");
+  ok(await wounded(200), "Bär: beschützt sein Junges nicht");
   clear();
   await wait(4);
   full();
@@ -266,7 +272,7 @@ probe("Wildtiere", async t => {
   place(0.5, 0.5, 180);
   full();
   const snapper = await spawn("kingdomsatwar:mire_snapper", 0.5, 2.4);
-  ok(await until(() => health(me).currentValue < health(me).effectiveMax, 120, 2), "Moorschnapper: schnappt nicht");
+  ok(await wounded(120), "Moorschnapper: schnappt nicht");
   place(12.5, 12.5);
   await wait(4);
   snapper.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
@@ -292,6 +298,8 @@ probe("Wildtiere", async t => {
   ok(await until(() => creatureOf(flamingo).air && hasPose(flamingo, "fly"), 60, 2), "Flamingo: fliegt nicht auf");
   clear();
   meadow("air");
+  world.afterEvents.entityHurt.unsubscribe(watch);
+  me.removeEffect("resistance");
   hold();
 }, { seconds: 150 });
 

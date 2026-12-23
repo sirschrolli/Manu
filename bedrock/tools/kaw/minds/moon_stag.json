@@ -6,6 +6,9 @@
     "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"},
     "minecraft:behavior.avoid_mob_type": {
       "priority": 4,
+      "max_dist": 16,
+      "max_flee": 20,
+      "sprint_distance": 7,
       "entity_types": [
         {
           "filters": {

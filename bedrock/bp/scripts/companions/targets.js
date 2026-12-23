@@ -22,16 +22,21 @@ export function targetOf(entity) {
 }
 export const forgetTarget = entity => foes.delete(entity.id);
 
-// Nehmen sich mehrere im selben Augenblick ein Ziel, tragen alle Ziele das Zeichen: Jedes Tier bekommt das nächste, erst danach fällt es ab
-let seekers;
+// Das Zeichen kommt erst nach dem Ereignis an, und oft nehmen sich mehrere kurz nacheinander dasselbe Ziel: Es bleibt darum ein paar Ticks stehen.
+// Jedes Tier bekommt das nächste, das es trägt.
+const SEEN = "kaw_seen", STAYS = 4;
+const marks = new Map();                                                     // wer das Zeichen gerade trägt
+let seekers, washed = 0;
 function assign() {
   const list = seekers, marked = new Map();
   seekers = undefined;
   for (const entity of list) {
     if (!entity.isValid) continue;
-    const { dimension } = entity;
-    if (!marked.has(dimension.id)) marked.set(dimension.id, dimension.getEntities({ tags: ["kaw_seen"] }));
-    const at = entity.location;
+    const { dimension } = entity, at = entity.location;
+    if (!marked.has(dimension.id)) {
+      marked.set(dimension.id, dimension.getEntities({ tags: [SEEN] }));
+      for (const foe of marked.get(dimension.id)) marks.set(foe.id, foe);
+    }
     let foe, best = 48;
     for (const other of marked.get(dimension.id)) {
       const far = other.id === entity.id ? Infinity : dist(other.location, at);
@@ -45,7 +50,12 @@ function assign() {
       report(`Ziel von ${entity.typeId}`, error);
     }
   }
-  for (const all of marked.values()) for (const foe of all) if (foe.isValid) foe.removeTag("kaw_seen");
+  washed = now() + STAYS;
+  later(STAYS, () => {
+    if (now() < washed) return;                                              // inzwischen kam noch jemand dazu, der räumt auf
+    for (const foe of marks.values()) if (foe.isValid) foe.removeTag(SEEN);
+    marks.clear();
+  }, "Ziel eines Tiers");
 }
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (eventId !== "kaw:foe_seen" && eventId !== "kaw:foe_lost" || !entity.isValid || !listeners.has(entity.typeId)) return;
@@ -93,4 +103,7 @@ every(20, () => {
     if (foe.isValid) foe.removeTag(RAIDER);
   }
 }, "Herde");
-onJoin(player => player.removeTag(RAIDER));
+onJoin(player => {
+  player.removeTag(RAIDER);
+  player.removeTag(SEEN);
+});

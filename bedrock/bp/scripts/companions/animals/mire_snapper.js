@@ -35,6 +35,7 @@ export function withdraw(state, ticks) {
   const { pet: snapper } = state, on = ticks > 0;
   state.hidden = on ? now() + ticks : 0;
   state.lurks = 0;
+  state.stands = false;
   pose(snapper, "withdraw", on);
   snapper.triggerEvent(on ? "kaw:hide" : "kaw:go");
 }
@@ -59,6 +60,11 @@ creature(SNAPPER, {
       state.victim = isYoung(snapper) ? undefined : snapper.dimension.getEntities({ location: snapper.location, maxDistance: WATCH }).filter(isPrey).sort((a, b) => dist(a.location, snapper.location) - dist(b.location, snapper.location))[0];
     }
     const { victim } = state;
+    if (!!victim !== !!state.stands) {                                       // solange er jemanden im Auge hat, dreht ihn nur das Script
+      state.stands = !!victim;
+      state.lurks = 0;
+      snapper.triggerEvent(victim ? "kaw:halt" : "kaw:go");
+    }
     if (victim) {
       const yaw = snapper.getRotation().y;                                   // langsam zum Störenfried drehen
       snapper.setRotation({ x: 0, y: yaw + clamp(wrap(yawTo(snapper.location, victim.location) - yaw), -TURN * EVERY, TURN * EVERY) });

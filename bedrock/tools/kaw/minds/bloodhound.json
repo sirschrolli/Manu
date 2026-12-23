@@ -68,7 +68,7 @@
       }
     },
     "kaw:busy": {
-      "minecraft:movement": {"value": 0.3},
+      "minecraft:movement": {"value": 0},
       "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
       "minecraft:behavior.owner_hurt_target": {
         "priority": 2,

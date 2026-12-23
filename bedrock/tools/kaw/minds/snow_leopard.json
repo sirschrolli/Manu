@@ -11,6 +11,9 @@
     "kaw:wild": {
       "minecraft:behavior.avoid_mob_type": {
         "priority": 3,
+        "max_dist": 9,
+        "max_flee": 13,
+        "sprint_distance": 7,
         "entity_types": [
           {
             "filters": {"all_of": [{"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"none_of": [{"test": "is_sneaking", "subject": "other"}]}]}, {"none_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:rabbit"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:mutton"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "kingdomsatwar:venison"}]}]},

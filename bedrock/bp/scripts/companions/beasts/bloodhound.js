@@ -72,8 +72,12 @@ function endTrail(state, found) {
 
 /** Ein Tick auf der Fährte: Stück für Stück aufs Lager zu; findet er keinen Weg, schräg daneben. */
 function track(state) {
-  const { pet: hound, trail } = state;
-  if (modeOf(hound) === SIT || targetOf(hound)) {                             // er soll warten, oder es gibt etwas zu verjagen
+  const { pet: hound, trail } = state, fights = !!targetOf(hound);
+  if (fights !== !!state.fights) {                                           // zum Kämpfen braucht er sein eigenes Tempo wieder
+    state.fights = fights;
+    if (modeOf(hound) !== SIT) hound.triggerEvent(fights ? "kaw:be_follow" : "kaw:be_busy");
+  }
+  if (modeOf(hound) === SIT || fights) {                             // er soll warten, oder es gibt etwas zu verjagen
     stopWalk(hound);
     state.leg = undefined;
     return;

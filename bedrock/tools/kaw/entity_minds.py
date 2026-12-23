@@ -283,11 +283,14 @@ class Mind:
             elif has("AvoidEntityGoal"):
                 who = self.who(goal)
                 if who:
-                    entry = {"filters": who, "max_dist": rnd(f.get("maxDist", 8)), "walk_speed_multiplier": rnd(f.get("walkSpeedModifier", 1)), "sprint_speed_multiplier": rnd(f.get("sprintSpeedModifier", 1.2))}
-                    if "minecraft:behavior.avoid_mob_type" in c:
-                        c["minecraft:behavior.avoid_mob_type"]["entity_types"].append(entry)
-                    else:
-                        self.add("avoid_mob_type", {"priority": p, "entity_types": [entry]})
+                    far = rnd(f.get("maxDist", 8))
+                    entry = {"filters": who, "max_dist": far, "walk_speed_multiplier": rnd(f.get("walkSpeedModifier", 1)), "sprint_speed_multiplier": rnd(f.get("sprintSpeedModifier", 1.2))}
+                    # (gemessen: ohne max_dist am Ziel selbst – sonst drei Blöcke – zögern sie sekundenlang)
+                    self.add("avoid_mob_type", {"priority": p, "max_dist": 0, "max_flee": 0, "sprint_distance": 7, "entity_types": []})
+                    avoid = c["minecraft:behavior.avoid_mob_type"]
+                    avoid["entity_types"].append(entry)
+                    avoid["max_dist"] = max(avoid["max_dist"], far)
+                    avoid["max_flee"] = rnd(avoid["max_dist"] + 4)
             elif has("OpenDoorGoal"):
                 self.add("open_door", {"priority": p, "close_door_after": True})
             elif has("MoveTowardsRestrictionGoal"):
