@@ -11,6 +11,8 @@ const fresh = () => ({
   xp: 0,
   /** Knoten -> Punkte (nur, wo welche stecken) */
   skills: {},
+  /** Talentpunkte, die ein Spielleiter dazugab */
+  gift: 0,
   /** entdeckte Biome */
   biomes: [],
   /** aufgenommene Kristalle */

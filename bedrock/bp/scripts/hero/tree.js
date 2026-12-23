@@ -25,7 +25,8 @@ export const jewelOf = branch => IN_BRANCH[branch].find(isJewel);
 
 export const points = (data, name) => data.skills[name] ?? 0;
 export const spent = data => Object.values(data.skills).reduce((sum, n) => sum + n, 0);
-export const earned = data => Math.min(levelFor(data.xp), LEVEL.MAX_LEVEL);
+/** Einen je Stufe, dazu, was ein Spielleiter schenkte. */
+export const earned = data => Math.min(levelFor(data.xp), LEVEL.MAX_LEVEL) + (data.gift ?? 0);
 export const unspent = data => Math.max(0, earned(data) - spent(data));
 
 /** Punkte in einem Ast; `arm`: in einem ganzen Weg (die Legende zählt nirgends mit). */

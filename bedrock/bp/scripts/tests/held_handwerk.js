@@ -2,7 +2,7 @@
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
 import { hero } from "../hero/state.js";
 import { grow } from "../hero/nature.js";
-import { bag, blessed, count, enchanted, fill, hold, items, life, sweepUp, teach } from "./lib/hero.js";
+import { bag, blessed, enchanted, fill, hold, items, life, sweepUp, teach } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
 
 const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
@@ -25,9 +25,10 @@ probe("Held: Abbauen", async ({ ok, equal, player, dimension, at, wait }) => {
   const lying = () => {
     const stacks = items(dimension, at, 14);
     sweepUp(dimension, at);
-    for (const id of ["minecraft:coal", "minecraft:oak_log", "minecraft:cobblestone", "minecraft:wheat", "minecraft:wheat_seeds", "minecraft:oak_sapling", "minecraft:gold_nugget"]) {
-      const n = count(me, id);
-      if (n) stacks.push(new ItemStack(id, n));
+    // was er schon aufgehoben hat, zählt mit (nur das Werkzeug nicht)
+    for (let i = 0; i < bag(me).size; i++) {
+      const stack = bag(me).getItem(i);
+      if (stack && !stack.hasTag("minecraft:is_tool")) stacks.push(stack);
     }
     bag(me).clearAll();
     return stacks;

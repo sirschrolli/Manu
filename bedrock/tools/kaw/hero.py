@@ -379,6 +379,15 @@ def ore_table(ctx, level) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------ Zubehör
+def lore(ctx, name: str) -> int:
+    """Übernimmt die Beschreibungszeilen eines Gegenstands für unsere Fenster (am Gegenstand selbst stecken sie im Namen); gibt ihre Zahl zurück."""
+    n = 0
+    while (key := f"lore.{MOD}.{name}.{n + 1}") in ctx.java_lang["de_DE"]:
+        ctx.text(key, ctx.java_lang["de_DE"][key], ctx.java_lang["en_US"].get(key, key))
+        n += 1
+    return n
+
+
 def accessories(ctx) -> str:
     text, slots, stat = (source(ctx, f"accessory/{n}.java") for n in ("Accessory", "AccessorySlot", "AccessoryStat"))
     places = {}
@@ -401,7 +410,7 @@ def accessories(ctx) -> str:
         if origin is None:
             origin = "dungeon" if low(name) in dungeon else "relic" if rarity == "epic" else "crafted"
         values = {kinds[rest[i]]["key"]: float(rest[i + 1]) for i in range(0, len(rest), 2)}
-        out[identifier] = {"slot": slot, "rarity": rarity, "origin": origin, **({"world": world} if world else {}), "stats": values}
+        out[identifier] = {"slot": slot, "rarity": rarity, "origin": origin, **({"world": world} if world else {}), "lore": lore(ctx, identifier), "stats": values}
         if f"{MOD}:{identifier}" not in ctx.items:
             ctx.warn(f"Zubehör ohne Gegenstand: {identifier}")
     worn = numbers(source(ctx, "accessory/WornAccessories.java"))
@@ -410,7 +419,8 @@ def accessories(ctx) -> str:
     ctx.report(f"{len(out)} Zubehörteile")
     return "".join((
         "// Alles Zubehör – erzeugt von tools/kaw/hero.py aus der Java-Mod, nicht von Hand ändern.\n",
-        table("ACCESSORIES", out, "Name -> Platz, Seltenheit, Herkunft (crafted, relic, dungeon, found, boss, merchant), Welt, Werte."),
+        table("ACCESSORIES", out, "Name -> Platz, Seltenheit, Herkunft (crafted, relic, dungeon, found, boss, merchant), Welt, Zahl der Beschreibungszeilen, Werte."),
+        table("GARMENTS", {name: lore(ctx, name) for name in ("hood", "tabard", "cloak", "backpack", "large_backpack")}, "Kleidung und Rucksäcke: Zahl der Beschreibungszeilen."),
         table("SLOTS", places, "Plätze: [erster Platz, wie viele]."),
         table("STAT_KINDS", {v["key"]: {"format": v["format"], **({"low": 1} if v["low"] else {})} for v in kinds.values()}, "Wie ein Wert gezeigt wird; low: weniger ist besser."),
         f"/** Zahlen der Sonderwirkungen. */\nexport const WORN = {js({**worn, **spoils, **meteor})};\n",

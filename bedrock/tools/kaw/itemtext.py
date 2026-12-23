@@ -12,6 +12,11 @@ CODES = {"2": 0x00AA00, "3": 0x00AAAA, "5": 0xAA00AA, "6": 0xFFAA00, "7": 0xAAAA
          "d": 0xFF55FF, "e": 0xFFFF55, "f": 0xFFFFFF, "g": 0xDDD605, "h": 0xE3D4D1, "n": 0xB4684D, "p": 0xDEB12D, "q": 0x47A036, "s": 0x2CBAA8,
          "u": 0x9A5CC6, "v": 0xEB7114}
 WIDTH = 44
+#: Was in Bedrock etwas anderes tut als in Java, heißt auch anders (es gibt kein Angriffstempo und keine längere Hand zum Bauen; siehe hero/worn.js)
+HERE = {
+    "accessory.kingdomsatwar.stat.attack_speed": ("%s %% Nahkampfschaden", "%s %% melee damage"),
+    "accessory.kingdomsatwar.stat.block_reach": ("%s Blöcke Sammelweite", "%s blocks pickup range"),
+}
 
 EFFECTS = {
     "speed": ("Schnelligkeit", "Speed"), "slowness": ("Langsamkeit", "Slowness"), "haste": ("Eile", "Haste"), "mining_fatigue": ("Abbaulähmung", "Mining Fatigue"),
@@ -54,6 +59,8 @@ class Texts:
         self.ctx = ctx
 
     def _key(self, key: str, code: str) -> str:
+        if key in HERE:
+            return HERE[key][0 if code == "de_DE" else 1]
         found = self.ctx.java_lang[code].get(key)
         if found is not None:
             return found

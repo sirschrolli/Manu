@@ -117,11 +117,12 @@ export function learn(player, name, count = 1) {
 export function reset(player) {
   const data = hero(player);
   if (!spent(data) || !pay(player, resetCost(data), "tree_reset")) return false;
-  clear(player);
+  clearTree(player);
   sound(player.dimension, "item.book.page_turn", player.location, { volume: 1, pitch: 0.9 });
   return true;
 }
-function clear(player) {
+/** Alle Punkte zurück, ohne zu bezahlen (das Aufräumen, der Spielleiter). */
+export function clearTree(player) {
   hero(player).skills = {};
   save(player);
   refresh(player);
@@ -131,7 +132,7 @@ function clear(player) {
 export function settle(player) {
   const data = hero(player);
   if (valid(data)) return false;
-  clear(player);
+  clearTree(player);
   tell(player, "§6", t("hero.kingdomsatwar.settled", levelFor(data.xp)));
   return true;
 }

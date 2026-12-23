@@ -286,12 +286,16 @@ probe("Held: Abwehr", async ({ ok, equal, player, dimension, at, wait }) => {
   blessed(me);
   const plain = await taken({}, 4, "entityAttack");
   ok(plain > 0, `gewöhnlicher Treffer: ${plain}`);
+  meter.clear();
+  strike(foe, me, 4);
+  await wait(12);
+  const usual = meter.of(foe)[0];
   equal(await taken({ shadow_dance: 1 }, 4, "entityAttack"), undefined, "Schattentanz weicht aus");
   // Gegenschlag
   meter.clear();
   strike(foe, me, 4);
   await wait(1);
-  ok(meter.of(foe)[0] > 5, `Gegenschlag trifft anderthalbfach: ${meter.of(foe)[0]} statt 3,9`);
+  ok(meter.of(foe)[0] / usual > 1.35, `Gegenschlag trifft anderthalbfach: ${meter.of(foe)[0]} statt sonst ${usual}`);
   // Dornen, Pfeffer, Wurzeln, Sterne
   await taken({ thorn_armor: 1 }, 4, "entityAttack");
   ok(meter.of(foe).length === 1, `Dornenpanzer: ${JSON.stringify(meter.of(foe))}`);
@@ -319,7 +323,7 @@ probe("Held: Abwehr", async ({ ok, equal, player, dimension, at, wait }) => {
   flight.owner = foe;
   flight.shoot({ x: -1.6, y: 0, z: 0 });
   await wait(12);
-  equal(meter.of(me).length, 0, "Spiegelbann: Der Pfeil trifft ihn nicht");
+  equal(meter.seen.filter(hit => hit.id === me.id && hit.cause === "projectile").length, 0, "Spiegelbann: Der Pfeil trifft ihn nicht");
   dimension.getEntities({ type: "minecraft:arrow", location: at, maxDistance: 24 }).forEach(e => e.remove());
   blessed(me, false);
   // Seelenquell

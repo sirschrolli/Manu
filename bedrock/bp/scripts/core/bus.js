@@ -5,6 +5,7 @@
 //   level_up, level_down   player, level, before                      Held
 //   talent_learned     player, id, points                             Held
 //   biome_found        player, id, count                              Held (jedes Biom einmal je Spieler)
+//   worn_changed       player, id, worn                               Held (Schmuck, Kleidung oder Rucksack an- oder abgelegt)
 //   enemy_killed       player, entity, id, weapon, cause              core (unten; cause: EntityDamageCause des tödlichen Treffers)
 //   boss_started       boss, id, players, home, lair, music           Bosse (er erwacht; `lair`: woran er gebunden ist – Hort, Schrein, Dungeonraum)
 //   boss_phase         boss, id, lair, phase                          Bosse (die nächste Phase beginnt)
@@ -90,7 +91,10 @@
 //   meter              player, id                   eine Zahl für die Fortschritte („building/house“, „fish_species“, „hearts“, „branch/miner“, „spell/fire“ …
 //                                                   alle Kennungen: progress/meters.js)                         wer sie führt
 //   enchantments       item                         eigene Verzauberungen auf einem Gegenstand, ["lifesteal", …]  Handwerk
-//   worn               player                       Kennungen des angelegten Schmucks                           Held
+//   worn               player                       Kennungen („kingdomsatwar:mirror_ring“) des angelegten Schmucks, der gerade wirkt     Held
+//   jewels_silent      player                       ja, solange ein Fluch allen Schmuck verstummen lässt        Dungeons
+//   no_ability         player                       ja, wenn er gerade keine Fähigkeit einsetzen kann (sagt ihm selbst, warum)       Vampir
+//   potion_time        player                       Faktor auf die Dauer jedes getrunkenen Tranks               Held (Härte der Welt)
 //   reputation         player                       Punkte                                                      Siedlung
 //   army               player                       Zahl der Soldaten                                           Heer
 //   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
