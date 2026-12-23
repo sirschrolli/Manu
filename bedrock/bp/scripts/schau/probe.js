@@ -1,4 +1,5 @@
 // Proben des Schaukastens (nur mit --schau --proben): einmal durch den ganzen Rundgang, dann jede Seite einmal aufschlagen.
+import { BlockVolume } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { openHub } from "../core/hub.js";
 import { answers, probe } from "../tests/lib/probe.js";
@@ -25,9 +26,11 @@ probe("Rundgang", async ({ ok, player, dimension, at, wait }) => {
     if (REPLIES[station.name]) answers(me, REPLIES[station.name]);
     const from = Date.now();
     // jede Ansicht einmal, höchstens sechs Sekunden – Drache, Boss und Häuser so lange, bis sie „alles gesehen“ melden
-    const long = !station.views;
-    for (let t = 0; t < (long ? 420 : 400) && !now.rounds; t += 5) {
+    const long = !station.views, path = [];
+    for (let t = 0; t < (long ? 640 : 400) && !now.rounds; t += 5) {
       await wait(5);
+      const big = now.spawned[0];
+      if (long && big?.isValid) path.push([big.location.x - now.at(0, 0).x, big.location.y - now.at(0, 0).y, big.location.z - now.at(0, 0).z].map(n => Math.round(n)));
       if (now.station.views) now.remain = Math.min(now.remain, 6);          // die Ansichten schneller durchblättern
       most = Math.max(most, me.dimension.getEntities({ tags: ["kaw_schau"] }).length);
     }
@@ -35,6 +38,18 @@ probe("Rundgang", async ({ ok, player, dimension, at, wait }) => {
     if (station.views) ok(!!now.thing === false || !!bag.getItem(0) || !!me.getComponent("minecraft:equippable").getEquipment("Offhand"), `${station.name}: leere Hände`);
     slow = Math.max(slow, Date.now() - from);
     console.warn(`[KAW] MESSUNG ${i + 1} ${station.name}: ${Math.round((Date.now() - from) / 100) / 10} s, ${me.dimension.getEntities({ tags: ["kaw_schau"] }).length} Wesen, bei ${Math.round(me.location.x)} ${Math.round(me.location.y)} ${Math.round(me.location.z)}`);
+    if (/Drache|Asterion/.test(station.name)) {
+      const span = axis => [Math.min(...path.map(p => p[axis])), Math.max(...path.map(p => p[axis]))];
+      console.warn(`[KAW] MESSUNG   er war zwischen Ost ${span(0)}, Höhe ${span(1)}, Süd ${span(2)}`);
+      if (/fliegend/.test(station.name)) ok(span(1)[1] > 6 && span(1)[1] < 25 && Math.abs(span(0)[1]) < 40 && span(2)[1] < 50, `${station.name}: verlässt das Bild`);
+      if (/Asterion/.test(station.name)) ok(span(0)[1] - span(0)[0] > 6 && Math.max(...span(0).map(Math.abs)) < 18, `${station.name}: steht oder läuft weg`);
+    }
+    if (now.house) {
+      const { x, y, z } = now.at(0, 0), box = new BlockVolume({ x: x - 16, y, z: z - 16 }, { x: x + 16, y: y + 20, z: z + 16 }), blocks = filter => [...dimension.getBlocks(box, filter, true).getBlockLocationIterator()];
+      const built = blocks({ excludeTypes: ["minecraft:air"] }), doors = built.filter(p => /door$/.test(dimension.getBlock(p).typeId)).map(p => [p.x - Math.floor(x), p.y - y, p.z - Math.floor(z)]);
+      console.warn(`[KAW] MESSUNG   ${built.length} Blöcke, Türen ${JSON.stringify(doors.slice(0, 8))}, der Spieler steht bei Süd ${Math.round(me.location.z - z)}`);
+      ok(built.length > 150, `${station.name}: nur ${built.length} Blöcke`);
+    }
     if (i === 3) {
       me.selectedSlotIndex = 7;                                         // „hier stimmt etwas nicht“
       await wait(8);

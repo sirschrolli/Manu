@@ -110,7 +110,7 @@ const boss = {
   name: "Asterion, der Minotaurus", hint: "Er zeigt dir seine Bewegungen", after: "Alles gesehen? Dann der grüne Pfeil.",
   async enter(v) {
     await v.go(RING);
-    v.boss = puppet(v, v.at(-7, 9), 270);
+    v.boss = puppet(v, v.at(-6, 11), 270);
     await v.wait(30);
     v.act = -1;
     v.until = 0;
@@ -133,7 +133,7 @@ const boss = {
     entity.setRotation({ x: 0, y: now + Math.max(-9, Math.min(9, turn)) });
     if (!speed || Math.abs(turn) > 30) return;
     const a = v.yaw * Math.PI / 180, east = entity.location.x - v.at(0, 0).x;
-    if (Math.abs(east) > 11 && Math.sign(east) === Math.sign(-Math.sin(a))) return;
+    if (Math.abs(east) > 8 && Math.sign(east) === Math.sign(-Math.sin(a))) return;
     const { x, z } = entity.getVelocity();
     entity.applyImpulse({ x: -Math.sin(a) * speed - x, y: 0, z: Math.cos(a) * speed - z });
   },
@@ -171,13 +171,14 @@ function townhouse(type, dimension, at) {
     }
   })(), "Haus");
 }
-/** Eine Runde mit der Kamera um das Haus, dann darf man hinein. `size`: halbe Breite, `high`: Höhe der Mitte. */
-function house(name, n, size, high, build) {
+/** Eine Runde mit der Kamera um das Haus, dann darf man hinein. `size`: halbe Breite, `high`: Höhe der Mitte, `front`: wo die Tür ist (−1 Norden, 1 Süden). */
+function house(name, n, size, high, front, build) {
   return {
     name, hint: "Die Kamera fliegt einmal herum, dann geh hinein", after: "Alles gesehen? Dann der grüne Pfeil.",
     async enter(v) {
       const south = (n - 1) * HOUSES.step;
-      await v.go([HOUSES.x, south], { south: -size - 7 });
+      v.house = true;
+      await v.go([HOUSES.x, south], { south: front * (size + 7), yaw: front < 0 ? 0 : 180 });
       const at = v.at(0, 0), middle = { x: at.x, y: at.y + high, z: at.z };
       if (!store.data.built.includes(name)) {
         v.note = "es wird gebaut …";
@@ -193,7 +194,7 @@ function house(name, n, size, high, build) {
       v.note = "einmal rundherum";
       const start = system.currentTick, turn = 220;
       for (;;) {
-        const share = (system.currentTick - start) / turn, a = -Math.PI / 2 + share * Math.PI * 2;
+        const share = (system.currentTick - start) / turn, a = front * Math.PI / 2 + share * Math.PI * 2;
         if (share > 1) break;
         v.player.camera.setCamera("minecraft:free", {
           location: { x: middle.x + Math.cos(a) * (size + 9), y: middle.y + 5, z: middle.z + Math.sin(a) * (size + 9) }, facingLocation: middle, easeOptions: { easeTime: 0.5, easeType: "Linear" },
@@ -207,7 +208,7 @@ function house(name, n, size, high, build) {
   };
 }
 export const HOME = [
-  house("Bürgerhaus der Siedlung", 0, 9, 5, (dimension, at) => townhouse("house", dimension, at)),
-  house("Jagdhütte", 1, 15, 6, (dimension, at) => raise("hunting_lodge", { dimension, ...at })),
-  house("Lebkuchenhaus", 2, 15, 6, (dimension, at) => raise("gingerbread_house", { dimension, ...at })),
+  house("Bürgerhaus der Siedlung", 0, 9, 5, -1, (dimension, at) => townhouse("house", dimension, at)),
+  house("Jagdhütte", 1, 15, 6, 1, (dimension, at) => raise("hunting_lodge", { dimension, ...at })),
+  house("Lebkuchenhaus", 2, 15, 6, 1, (dimension, at) => raise("gingerbread_house", { dimension, ...at })),
 ];

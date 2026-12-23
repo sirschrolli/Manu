@@ -81,6 +81,8 @@ class Visit {
   leave() {
     for (const fn of this.goodbye) fn();
     for (const entity of this.spawned) if (entity.isValid) entity.remove();
+    // auch geworfene Speere, Pfeile und Hingefallenes: Auf der Wiese steht immer nur, was gerade dran ist
+    for (const entity of this.dimension.getEntities({ excludeTypes: ["minecraft:player"] })) entity.remove();
     const { player } = this;
     if (!player.isValid) return;
     this.camera();
