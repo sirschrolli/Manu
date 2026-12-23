@@ -104,7 +104,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   const patience = (def.awaken?.ticks ?? 0) + 60;
   for (let i = 0; i < patience && !boss.fighting; i += 5) await wait(5);
   ok(boss.fighting, `${short}: erwacht nicht (${boss.state})`);
-  ok(Math.abs(boss.pos.y - post().y) < 3 && Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 4, `${short}: steht nach dem Erwachen falsch (${JSON.stringify(boss.pos)})`);
+  ok(boss.mode === "air" || (Math.abs(boss.pos.y - post().y) < 3 && Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 4), `${short}: steht nach dem Erwachen falsch (${JSON.stringify(boss.pos)})`);
   body.take();
 
   // jeder Angriff einmal

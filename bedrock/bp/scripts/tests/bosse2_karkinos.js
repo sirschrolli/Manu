@@ -11,13 +11,18 @@ probe("karkinos_lagune", async t => {
   const { boss, me, act, body, place } = await field(t, "kingdomsatwar:reef_colossus", { x: 700, water: 5 });
   t.ok(boss?.fighting, "erwacht unter Wasser nicht");
   boss.force("summon", me);
-  for (let i = 0; i < 6; i++) {
-    await t.wait(10);
-    console.warn(`[KAW] Brut ${i}: ${boss.attack?.name} ${boss.t}, Diener ${boss.minions.size}/${boss.minionCount()}, Krabben ${t.dimension.getEntities({ type: "kingdomsatwar:giant_crab" }).map(c => JSON.stringify(c.location))}`);
-  }
+  await t.wait(44);
+  boss.idle = 1e6;
+  body.take();
   const crabs = t.dimension.getEntities({ type: "kingdomsatwar:giant_crab", location: boss.pos, maxDistance: 20 });
   t.ok(crabs.length === 3, `${crabs.length} Krabben`);
-  t.ok(crabs.some(c => c.target?.id === me.id), `die Brut greift nicht an (${crabs.map(c => c.target?.typeId)})`);
+  t.ok(crabs.every(c => c.target?.id === me.id), "die Brut hat kein Ziel");
+  let bites = 0;
+  for (let i = 0; i < 24 && !bites; i++) {
+    await t.wait(5);
+    bites = body.take().filter(v => v > 3).length;        // (2: Ertrinken)
+  }
+  t.ok(bites, `die Brut greift nicht an (Abstand ${crabs.map(c => c.isValid && Math.hypot(c.location.x - me.location.x, c.location.z - me.location.z).toFixed(1))})`);
   await brawl(t, boss, me, act, body, { seconds: 25 });
   t.ok(Math.abs(boss.pos.y - place.at.y) < 1.5 || boss.attack?.name === "burrow", `steht nicht auf dem Grund (${boss.pos.y - place.at.y})`);
   boss.leave();

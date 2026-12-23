@@ -2,3 +2,4 @@
 import "./karkinos.js";
 import "./noctua.js";
 import "./malleus.js";
+import "./asteria.js";

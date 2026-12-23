@@ -32,16 +32,27 @@ export function groundY(dimension, at, up = 3, depth = 24) {
 /** Der Punkt auf dem Boden; gibt es dort keinen, bleibt die Höhe von `at` (oder `fallback`). */
 export const onGround = (dimension, at, up, depth, fallback = at.y) => ({ x: at.x, y: groundY(dimension, at, up, depth) ?? fallback, z: at.z });
 
+/**
+ * Wie weit ein Strahl kommt, bis ihn ein fester Block aufhält (höchstens `range`); `undefined`, wenn der Weg frei ist. `dir`: Länge 1.
+ * Gemessen: `maxDistance` zählt die Blöcke, durch die der Strahl geht (dx + dy + dz), nicht seine Länge – schräg endet er sonst viel zu früh.
+ */
+export function wallAt(dimension, from, dir, range) {
+  try {
+    const hit = dimension.getBlockFromRay(from, dir, { ...SOLID, maxDistance: Math.ceil(range * (Math.abs(dir.x) + Math.abs(dir.y) + Math.abs(dir.z))) + 2 });
+    if (!hit) return undefined;
+    const p = hitPoint(hit), far = Math.hypot(p.x - from.x, p.y - from.y, p.z - from.z);
+    return far < range ? far : undefined;
+  } catch {
+    return undefined;                                     // nicht geladen
+  }
+}
+
 /** Ist die Strecke frei von festen Blöcken? */
 export function clear(dimension, from, to) {
   const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
   const length = Math.hypot(d.x, d.y, d.z);
   if (length < 0.05) return true;
-  try {
-    return !dimension.getBlockFromRay(from, { x: d.x / length, y: d.y / length, z: d.z / length }, { ...SOLID, maxDistance: length });
-  } catch {
-    return true;
-  }
+  return wallAt(dimension, from, { x: d.x / length, y: d.y / length, z: d.z / length }, length - 0.02) === undefined;
 }
 
 export const wrap = angle => ((angle + 180) % 360 + 360) % 360 - 180;

@@ -72,12 +72,53 @@ export const toss = (victim, to, ticks = 16) => {
   drag(victim, { x: (to.x - l.x) / ticks * 1.15, y: (to.y - l.y) / ticks + 0.04 * ticks, z: (to.z - l.z) / ticks * 1.15 });
 };
 
-/** Hetzt einen gerufenen Diener auf seinen Gegner: Ein Nadelstich in dessen Namen, und er wehrt sich. */
+/**
+ * Eine Sichel aus Licht, Feuer oder Wind fährt dicht über den Boden (`dir`: Richtung, Länge 1): zur Seite treten oder darüber springen. Die Mitte läuft
+ * voraus. `span`: Breite, `speed`: Blöcke je Tick, `life`: Ticks.
+ */
+export function crescent(boss, from, dir, { span = 6, speed = 0.8, life = 30, damage = 8, color = 0xffffff, sprite = "glow", push = [0.55, 0.3], afflict, cause = "magic", hit = new Set() } = {}) {
+  const { dimension } = boss, half = span / 2, side = { x: -dir.z, z: dir.x };
+  let at = boss.ground(from, 2, 12);
+  boss.during(life, i => {
+    at = boss.ground({ x: at.x + dir.x * speed, y: at.y, z: at.z + dir.z * speed }, 1.6, 5);
+    if (i % 2 === 0) {
+      const tip = x => ({ x: at.x + side.x * x * half - dir.x * 1.3 * x * x, y: at.y + 0.35, z: at.z + side.z * x * half - dir.z * 1.3 * x * x });
+      for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) fx.line(dimension, sprite, tip(a), tip(b), { n: span * 1.3, size: 0.42, ticks: 5, up: 0.4, spread: 0.06, color });
+    }
+    for (const e of boss.around(at, half + 1.4, 2)) {
+      const x = e.location.x - at.x, z = e.location.z - at.z, across = (x * side.x + z * side.z) / half, along = x * dir.x + z * dir.z + 1.3 * across * across;
+      if (Math.abs(across) > 1.12 || along < -1.1 || along > 0.9 || e.location.y - at.y > 1.1) continue;
+      boss.hit([e], { damage, once: hit, cause, afflict });
+      if (!hit.has(`${e.id}!`)) boss.fling(e, { x: dir.x * push[0], y: push[1], z: dir.z * push[0] });
+      hit.add(`${e.id}!`);
+    }
+  });
+}
+
+/** Ein Stern stürzt vom Himmel: `wait` Ticks nach dem Warnkreis löst er sich und schlägt nach `fall` Ticks ein. `then(boss, ort)`: was er anrichtet. */
+export function fallingStar(boss, at, { wait = 20, fall = 15, height = 21, radius = 2.4, damage = 10, color = 0x9ad8ff, push = [0.6, 0.45], sound, then, warn = true } = {}) {
+  const { dimension } = boss, a = Math.random() * Math.PI * 2, top = { x: at.x + Math.cos(a) * height * 0.18, y: at.y + height, z: at.z + Math.sin(a) * height * 0.18 };
+  if (warn) fx.circle(dimension, at, radius, wait + fall, { color, sprite: "star" });
+  const on = f => ({ x: top.x + (at.x - top.x) * f, y: top.y + (at.y - top.y) * f, z: top.z + (at.z - top.z) * f });
+  boss.after(wait, () => boss.during(fall, i => {
+    fx.line(dimension, "glow", on(i / fall), on((i + 1) / fall), { n: 7, size: 0.5, ticks: 7, spread: 0.08, color: 0xeaf6ff });
+    if (i % 2 === 0) fx.burst(dimension, "star", on((i + 1) / fall), { n: 4, radius: 0.2, speed: 1, color });
+  }, () => {
+    if (sound) boss.sound(...sound, at);
+    fx.burst(dimension, "star", { ...at, y: at.y + 0.4 }, { n: 26, radius: 0.5, speed: 5, lift: 1, color, ticks: 18 });
+    fx.flat(dimension, "wave", at, 0.4, radius + 0.6, 8, { color });
+    boss.hit(boss.around(at, radius + 0.4, 3), { damage, push, from: at, cause: "magic" });
+    then?.(boss, at);
+  }));
+}
+
+/** Hetzt einen gerufenen Diener auf seinen Gegner: Ein Nadelstich in dessen Namen, und er wehrt sich – auch friedliche Tiere, auch unter Wasser. */
 export function rouse(mob, target) {
   if (!alive(mob) || !alive(target)) return;
   const health = mob.getComponent("minecraft:health"), before = health?.currentValue;
   mob.applyDamage(0.01, { cause: "entityAttack", damagingEntity: target });
   if (health && mob.isValid) health.setCurrentValue(before);
+  mob.target = target;
 }
 
 /** Freie Plätze rings um den Boss (Diener, Trugbilder): `count` Punkte in `near` bis `far` Blöcken, auf festem Boden nah seiner Höhe. */

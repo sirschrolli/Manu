@@ -230,7 +230,9 @@ const brood = attack({
     for (const at of places(boss, did(boss, "brood2") ? 4 : 3, 5, 9)) {
       sand(boss, at, 0.8, 20);
       const crab = boss.summon("kingdomsatwar:giant_crab", at);
-      if (crab) boss.after(8, () => rouse(crab, target));
+      if (!crab) continue;
+      crab.getComponent("minecraft:underwater_movement")?.setCurrentValue(0.2);        // auf dem Grund der Lagune so flink wie an Land
+      boss.after(8, () => rouse(crab, target));
     }
   },
 });

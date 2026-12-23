@@ -123,6 +123,24 @@ class Boss:
             for name in names:
                 events[name] = {"remove": {"component_groups": [n for n in names if n != name]}, "add": {"component_groups": [name]}}
 
+    # ---------------------------------------------------------------- Beute
+    def loot(self, data):
+        """Die Beute würfelt das Script (boss/core/reward.js) für jeden, der mitkämpfte – ohne den Töter. Gemessen: „killed_by_player“ schlägt dort immer fehl,
+        und ein Herzkristall fiele nie. Die Bedingung ist hier ohnehin erfüllt; „mit Plünderung“ wird zur einfachen Wahrscheinlichkeit."""
+        for pool in data.get("pools", []):
+            for part in (pool, *pool.get("entries", [])):
+                kept = []
+                for c in part.get("conditions", []):
+                    kind = c["condition"].split(":")[-1]
+                    if kind == "random_chance_with_looting":
+                        kept.append({"condition": "random_chance", "chance": c["chance"]})
+                    elif kind != "killed_by_player":
+                        kept.append(c)
+                if "conditions" in part:
+                    part["conditions"] = kept
+                    if not kept:
+                        del part["conditions"]
+
     # ---------------------------------------------------------------- Aussehen
     def moves(self, data):
         for name, clip in data["animations"].items():
@@ -143,6 +161,8 @@ class Boss:
         if not self.v or not self.change("bp", f"entities/{self.name}.json", self.mind):
             self.ctx.warn(f"Boss {self.name}: kein umgewandeltes Wesen")
             return False
+        for kind in ("", ".first"):
+            self.change("bp", f"loot_tables/entities/{self.name}{kind}.json", self.loot)
         if self.change("rp", f"animations/{self.name}.animation.json", self.moves):
             self.change("rp", f"entity/{self.name}.entity.json", self.face)
         return True
