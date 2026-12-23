@@ -57,6 +57,7 @@
 //   dragon_armored     player, entity, id                             Begleiter (einem Drachen einen Panzer angelegt)
 //   group_changed      players                                        Gruppe
 //   blocked, parried   player, attacker, amount, shield               Ausrüstung (mit einem Schild der Mod abgewehrt, im richtigen Augenblick pariert)
+//   spell_cast         player, spell, level, charge                   Magie (mit dem Aetherit-Stab gezaubert)
 //   survey             player, dimension, min, max                    Ausrüstung (Vermessungsstab: daraus zeichnet die Siedlung einen Bauplan)
 //   reveal_traps       player, ticks, radius                          Ausrüstung (Seelenklang: im Dungeon leuchten die Fallen auf)
 //   raid                           phase, players                     Reiche (der Erzähler sagt etwas dazu; ohne players: alle in der Oberwelt)
@@ -86,6 +87,7 @@
 //   hero_xp_factor     player, reason               Faktor auf jede Heldenerfahrung (im Dungeon je Stufe mehr)  Dungeons
 //   no_hero_xp         player, reason               ja, wenn er gerade gar keine bekommt (Vampir)               Vampir
 //   staff_level        player                       Stufe des besten Stabs in den Händen (mehr Mana)            Magie
+//   wants_mana         player                       ja, solange er die Manaleiste sehen soll (Stab in der Hand)  Magie
 //   no_mana_regen      player                       ja, solange sein Mana nicht wiederkehrt (ein Fluch)         Magie
 //   wings              player                       seine Schwingen, auch im Gleitflug („fae_elytra“, „minecraft:elytra“)      Ausrüstung
 //   ban_factor         player                       Anteil, den ein Flugbann bei ihm hält (gute Schwingen: kürzer)      Ausrüstung

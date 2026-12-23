@@ -6,7 +6,7 @@
 //   emit("hud_line", { player, source, content, order })   dasselbe, ohne diese Datei zu kennen
 import { HudElement, HudVisibility, system, world } from "@minecraft/server";
 import { armorOf } from "../core/attributes.js";
-import { on } from "../core/bus.js";
+import { ask, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
 import { manaSeen } from "../core/mana.js";
@@ -139,7 +139,7 @@ function draw(player, own) {
   mark(player, "kaw:hudP", hint(player, data, level, own));
   mark(player, "kaw:hudD", data.deaths ? `§7${G.skull} ${data.deaths}` : "");
   const ability = abilityView(player);
-  own.wanted = !!ability || power(player, own, ability) || MANA_NODES.some(name => rank(player, name) > 0);
+  own.wanted = !!ability || power(player, own, ability) || MANA_NODES.some(name => rank(player, name) > 0) || ask("wants_mana", { player }, false);
   mark(player, "kaw:hudW", own.wanted ? "1" : "0");
   if (own.wanted) power(player, own, ability);
 }

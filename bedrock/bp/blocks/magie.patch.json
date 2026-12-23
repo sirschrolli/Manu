@@ -1,0 +1,3 @@
+{
+  "magic_table": {"minecraft:block": {"components": {"kingdomsatwar:magic_table": {}, "minecraft:tick": {"interval_range": [30, 40], "looping": true}}}}
+}

@@ -1,0 +1,324 @@
+// Der Aetherit-Stab: Was er kann, steht an ihm selbst (Zauber mit Stufen, gewählter Zauber, Meisterschaft). Mit jedem Zauber wächst seine
+// Meisterschaft; in Bedrock kann ein Gegenstand sein Aussehen nicht wechseln, darum ist jeder der sechs Ränge ein eigener Gegenstand, und beim
+// Aufstieg tauscht er sich gegen den nächsten.
+//
+//   Antippen: zaubern      Halten: aufladen, loslassen: zaubern      Ducken und antippen: Zauberkreis (Fenster)
+//   Ducken und auf der Schnellleiste einen Platz weiter: nächster Zauber      Hauptmenü: Zauberkreis
+//
+// Für andere: isStaff(stack), known(stack) -> { fire: 2, … }, learn(stack, "fire", 3), bestStaff(player), staffLevel(player), withSpells({ … }, xp)
+import { ItemStack, system, world } from "@minecraft/server";
+import { adminEntry } from "../core/admin.js";
+import { answer, emit, on } from "../core/bus.js";
+import { alive } from "../core/combat.js";
+import { everyone } from "../core/everyone.js";
+import { menuEntry } from "../core/hub.js";
+import { loreLines, relore } from "../core/lore.js";
+import { hasMana, mana, spendMana } from "../core/mana.js";
+import { list } from "../core/menu.js";
+import { onJoin, stat } from "../core/stats.js";
+import { actionbar, join, t, tell } from "../core/text.js";
+import { every, guard, later, soon } from "../core/time.js";
+import { GLYPHS } from "../data/magic.js";
+import { pack, unpack } from "../items/stack.js";
+import { whileWorn, worn } from "../gear/armor.js";
+import { eyes, family, fx, snd } from "../gear/lib.js";
+import { gearItem, holdingSince } from "../gear/use.js";
+import { AETHER, charging, echo, helixOf } from "./fx.js";
+import { castSpell, coolingTime, manaCost, MOST, numeral, ORDER, SPELLS } from "./spells.js";
+
+const MOD = "kingdomsatwar:", CATEGORY = "kaw_aetherit_staff";
+/** Meisterschaft: ab so viel Erfahrung, Kraft, Ticks bis zur vollen Aufladung, Anteil der Ruhezeit */
+export const RANKS = [
+  { id: "apprentice", item: "aetherit_staff", xp: 0, power: 0.6, charge: 24, rest: 1.25 },
+  { id: "adept", item: "aetherit_staff_adept", xp: 1000, power: 0.75, charge: 22, rest: 1.15 },
+  { id: "mage", item: "aetherit_staff_mage", xp: 2000, power: 0.9, charge: 19, rest: 1.05 },
+  { id: "magister", item: "aetherit_staff_magister", xp: 5000, power: 1.05, charge: 16, rest: 1 },
+  { id: "archmage", item: "aetherit_staff_archmage", xp: 10000, power: 1.2, charge: 13, rest: 0.9 },
+  { id: "aetherlord", item: "aetherit_staff_aetherlord", xp: 100000, power: 1.5, charge: 10, rest: 0.8 },
+];
+const XP = "kaw:xp", LEVELS = "kaw:spells", CHOSEN = "kaw:spell";
+const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
+const bagOf = player => player.getComponent("minecraft:inventory").container;
+
+// ------------------------------------------------------------------------------------------- Was am Stab steht
+export const isStaff = stack => !!stack && stack.typeId.startsWith("kingdomsatwar:aetherit_staff");
+const rankAt = xp => RANKS.reduce((found, rank, i) => (xp >= rank.xp ? i : found), 0);
+export const staffXp = stack => stack.getDynamicProperty(XP) ?? RANKS.find(rank => MOD + rank.item === stack.typeId)?.xp ?? 0;
+export const rankOf = stack => rankAt(staffXp(stack));
+/** Gelernte Zauber mit ihrer Stufe; den Aether-Blitz kann jeder Stab. */
+export function known(stack) {
+  const levels = { aether_bolt: 1 };
+  for (const part of (stack.getDynamicProperty(LEVELS) ?? "").split(" ")) {
+    const [name, level] = part.split(":");
+    if (SPELLS[name]) levels[name] = Math.max(1, Math.min(MOST, Number(level) || 1));
+  }
+  return levels;
+}
+export function chosen(stack) {
+  const name = stack.getDynamicProperty(CHOSEN);
+  return known(stack)[name] ? name : "aether_bolt";
+}
+/** Schreibt einen Zauber in den Stab (und wählt ihn); danach gehört der Stapel zurück ins Inventar. */
+export function learn(stack, name, level) {
+  const levels = { ...known(stack), [name]: level };
+  stack.setDynamicProperty(LEVELS, ORDER.filter(n => levels[n]).map(n => `${n}:${levels[n]}`).join(" "));
+  stack.setDynamicProperty(CHOSEN, name);
+  return relore(stack);
+}
+/** Ein neuer Stab mit diesen Zaubern und so viel Meisterschaft. */
+export function withSpells(levels, xp = 0) {
+  const stack = new ItemStack(MOD + RANKS[rankAt(xp)].item);
+  if (xp) stack.setDynamicProperty(XP, xp);
+  for (const [name, level] of Object.entries(levels)) learn(stack, name, level);
+  return relore(stack);
+}
+
+const COLOR = { aether_bolt: "§d", fire: "§6", ice: "§b", lightning: "§e", nature: "§a", earth: "§n", water: "§9" };
+export const spellName = name => t(`spell.kingdomsatwar.${name}`);
+const rankName = i => t(`staff.kingdomsatwar.rank.${RANKS[i].id}`);
+/** So viel Mana fasst jemand mit diesem Stab, ohne alles Übrige. */
+const holds = rank => 100 + 20 * rank;
+
+loreLines("stab", 5, stack => {
+  if (!isStaff(stack)) return [];
+  const xp = staffXp(stack), rank = rankAt(xp), next = RANKS[rank + 1], levels = known(stack), own = chosen(stack);
+  return [
+    join("§7", t("tooltip.kingdomsatwar.staff.level", rank, rankName(rank), Math.round(RANKS[rank].power * 100))),
+    next ? join("§8", t("tooltip.kingdomsatwar.staff.progress", xp, next.xp, rank + 1, rankName(rank + 1))) : join("§6", t("tooltip.kingdomsatwar.staff.mastered", xp)),
+    join("§9", t("kaw.magie.staff.mana", holds(rank), spellName(own), manaCost(own, levels[own]))),
+    join("§7", t("tooltip.kingdomsatwar.staff.spells")),
+    ...ORDER.filter(name => levels[name]).map(name => join(name === own ? "§d > " : "   ", name === own ? COLOR[name] : "§7", spellName(name), ` §8${numeral(levels[name])}`)),
+    join("§5", t("kaw.magie.staff.menu")),
+  ];
+});
+
+// ------------------------------------------------------------------------------------------- In welchem Inventar steckt der beste Stab?
+/** Spieler -> { rank: höchster Rang (−1: keiner), levels: höchste Stufe je Zauber }. Das Mana fragt oft, darum zählen wir nur, wenn sich an einem Stab etwas ändert. */
+const seen = new Map();
+/** Der Stab in der Hand, sonst der mit der meisten Meisterschaft: { stack, slot } */
+export function bestStaff(player, hand = true) {
+  const bag = bagOf(player), here = bag.getItem(player.selectedSlotIndex);
+  if (hand && isStaff(here)) return { stack: here, slot: player.selectedSlotIndex };
+  let found, most = -1;
+  for (let slot = 0; slot < bag.size; slot++) {
+    const stack = bag.getItem(slot);
+    if (!isStaff(stack) || staffXp(stack) <= most) continue;
+    found = { stack, slot };
+    most = staffXp(stack);
+  }
+  return found;
+}
+function count(player) {
+  const bag = bagOf(player), found = { rank: -1, levels: {} };
+  for (let slot = 0; slot < bag.size; slot++) {
+    const stack = bag.getItem(slot);
+    if (!isStaff(stack)) continue;
+    found.rank = Math.max(found.rank, rankOf(stack));
+    for (const [name, level] of Object.entries(known(stack))) found.levels[name] = Math.max(found.levels[name] ?? 0, level);
+  }
+  seen.set(player.id, found);
+}
+export const staffLevel = player => Math.max(0, seen.get(player.id)?.rank ?? 0);
+export const hasStaff = player => (seen.get(player.id)?.rank ?? -1) >= 0;
+answer("staff_level", ({ player }) => staffLevel(player));
+// Für die Fortschritte: „staff“ (Rang plus eins, 0 ohne Stab) und „spell/fire“ (Stufe)
+answer("meter", ({ player, id }) => (id === "staff" ? (seen.get(player.id)?.rank ?? -1) + 1 : id.startsWith("spell/") ? seen.get(player.id)?.levels[id.slice(6)] ?? 0 : undefined));
+const moved = new Set();
+world.afterEvents.playerInventoryItemChange.subscribe(({ player, itemStack, beforeItemStack }) => {
+  if (!isStaff(itemStack) && !isStaff(beforeItemStack) || moved.has(player.id)) return;
+  moved.add(player.id);
+  later(2, () => {
+    moved.delete(player.id);
+    if (player.isValid) count(player);
+  }, "Stab");
+});
+onJoin(player => later(10, () => player.isValid && count(player), "Stab"));
+every(400, () => everyone().forEach(guard("Stab", player => player.isValid && count(player))), "Stab");
+
+// ------------------------------------------------------------------------------------------- Ruhezeiten: jeder Zauber hat seine eigene
+/** Spieler -> { Zauber: Tick, ab dem er wieder geht } */
+const resting = new Map();
+export const restOf = (player, name) => Math.max(0, (resting.get(player.id)?.[name] ?? 0) - system.currentTick);
+/** Am Stab zeigt das Spiel die Ruhezeit des gewählten Zaubers. */
+const showRest = (player, name) => player.startItemCooldown(CATEGORY, restOf(player, name));
+
+// ------------------------------------------------------------------------------------------- Zaubern
+/** Erfahrung, die beim Ausholen kam: Den Stab in der Hand jetzt zu ändern, bräche es ab. */
+const pending = new Map();
+/** Legt den veränderten Stab zurück (aufgestiegen: als den des nächsten Rangs). */
+function award(player, amount) {
+  const { stack, slot } = bestStaff(player) ?? {};
+  if (!stack || slot !== player.selectedSlotIndex) return;
+  if (holdingSince(player) !== undefined) return void pending.set(player.id, (pending.get(player.id) ?? 0) + amount);
+  const xp = staffXp(stack), next = xp + amount + (pending.get(player.id) ?? 0), before = rankAt(xp), after = rankAt(next);
+  pending.delete(player.id);
+  stack.setDynamicProperty(XP, next);
+  const id = MOD + RANKS[after].item, changed = stack.typeId === id ? stack : unpack(pack(stack), id);
+  bagOf(player).setItem(slot, relore(changed));
+  if (after === before) return;
+  const { dimension } = player, at = { ...player.location };
+  count(player);
+  tell(player, "§6", t("staff.kingdomsatwar.rank_up", after, join("§d", rankName(after), "§6")));
+  actionbar(player, "§d", t("staff.kingdomsatwar.rank_up.overlay", after, rankName(after)));
+  snd(dimension, "PLAYER_LEVELUP", at, 0.8, 1.4);
+  snd(dimension, "AMETHYST_BLOCK_RESONATE", at, 1.2, 0.8);
+  helixOf(dimension, "glow", up(at, 0.1), { height: 2.2, r0: 1.2, r1: 1.2, turns: 2, spin: 200, n: 40, size: 0.2, ticks: 26, color: AETHER, glow: true });
+  fx(dimension, "END_ROD", up(at, 1), 30, { x: 0.6, y: 0.8, z: 0.6 }, 0.08);
+}
+
+/** Zaubert mit dem Stab in der Hand. `charge`: Aufladung 0 bis 1. */
+export function castStaff(player, stack, charge) {
+  const name = chosen(stack), level = known(stack)[name], rank = RANKS[rankOf(stack)], { dimension } = player;
+  if (restOf(player, name) > 0) return false;
+  let cost = Math.max(1, Math.round(manaCost(name, level, charge) * (1 - Math.min(0.9, stat(player, "mana_cost")))));
+  if (!hasMana(player, cost)) {
+    snd(dimension, "BEACON_DEACTIVATE", player.location, 0.6, 1.8);
+    fx(dimension, "SMOKE", up(player.location, 1), 6, 0.3, 0.01);
+    actionbar(player, "§9", t("message.kingdomsatwar.mana.empty", cost, Math.floor(mana(player))));
+    return false;
+  }
+  const power = rank.power * (1 + 0.5 * charge);
+  if (!castSpell(player, name, level, power)) return false;
+  // Zauberecho (Kleinod): Er hallt nach, ohne Mana zu kosten
+  if (Math.random() < stat(player, "echo")) {
+    later(12, () => {
+      if (!player.isValid || !alive(player) || !castSpell(player, name, level, power)) return;
+      echo(player.dimension, up(player.location, 0.05), 4, 20, 0xb08cff);
+      fx(player.dimension, "SOUL", up(player.location, 1), 10, { x: 0.4, y: 0.5, z: 0.4 }, 0.02);
+      snd(player.dimension, "AMETHYST_BLOCK_RESONATE", player.location, 0.9, 0.7);
+    }, "Zauberecho");
+  }
+  if (Math.random() < stat(player, "mana_free")) {
+    cost = 0;
+    fx(dimension, "GLOW", up(player.location, 1.1), 10, { x: 0.35, y: 0.45, z: 0.35 }, 0.02);
+    snd(dimension, "AMETHYST_BLOCK_CHIME", player.location, 0.7, 1.6);
+  }
+  spendMana(player, cost);
+  const ticks = Math.max(1, Math.round(coolingTime(name, level) * rank.rest));
+  resting.set(player.id, { ...resting.get(player.id), [name]: system.currentTick + ticks });
+  showRest(player, name);
+  award(player, charge >= 1 ? 2 : 1);
+  emit("spell_cast", { player, spell: name, level, charge });
+  return true;
+}
+const chargeOf = (stack, held) => Math.max(0, Math.min(1, (held - 2) / RANKS[rankOf(stack)].charge));
+
+/** Wer gerade auflädt: Kennung -> { spell, need } (im Schleichen öffnet sich statt dessen der Zauberkreis) */
+const loading = new Map();
+gearItem(RANKS.map(rank => rank.item), {
+  category: CATEGORY,
+  hold: {
+    ready: 0,
+    most: stack => RANKS[rankOf(stack)].charge + 42,
+    start({ player, stack, dimension, sneaking }) {
+      if (sneaking) return void later(2, () => player.isValid && openSpells(player), "Zauberkreis");
+      loading.set(player.id, { spell: chosen(stack), need: RANKS[rankOf(stack)].charge });
+      snd(dimension, "AMETHYST_BLOCK_RESONATE", player.location, 0.6, 1.6);
+    },
+    tick({ player, dimension }, held) {
+      const own = loading.get(player.id);
+      if (!own) return;
+      const { color } = SPELLS[own.spell], charge = Math.max(0, Math.min(1, (held - 2) / own.need)), at = player.location;
+      if (held === own.need + 2) {
+        snd(dimension, "AMETHYST_BLOCK_CHIME", at, 1.2, 1.4);
+        snd(dimension, "BEACON_POWER_SELECT", at, 0.5, 1.8);
+      }
+      if (held > 2 && held % 4 === 0) charging(dimension, up(at, 0.05), charge, held * (3 + 6 * charge), color, 6);
+      if (held % 2 || Math.random() > 0.5 + charge * 0.5) return;
+      const look = player.getViewDirection(), from = eyes(player), a = Math.random() * Math.PI * 2, r = 0.8 + Math.random() * 0.5;
+      fx(dimension, "dust", { x: from.x + look.x * 0.9 + Math.cos(a) * r, y: from.y + look.y * 0.9 - 0.4 + (Math.random() - 0.3) * r, z: from.z + look.z * 0.9 + Math.sin(a) * r }, 1, 0, 0, { color, size: 0.6 + charge * 0.5 });
+    },
+    release({ player, stack }, held) {
+      if (loading.delete(player.id)) castStaff(player, stack, chargeOf(stack, held));
+    },
+    stop: ({ player }) => void loading.delete(player.id),
+  },
+});
+
+/** Meisterschaft für jeden, den ein Zauber fällt: drei, für einen Boss vierzig. */
+on("enemy_killed", ({ player, entity, cause, boss }) => {
+  if (cause !== "magic" && !boss || !isStaff(bagOf(player).getItem(player.selectedSlotIndex))) return;
+  award(player, boss || entity.isValid && family(entity, "kaw_boss") ? 40 : 3);
+});
+
+// ------------------------------------------------------------------------------------------- Zauber wählen
+/** Wählt einen Zauber und sagt, welcher es nun ist. */
+export function choose(player, name, slot = player.selectedSlotIndex) {
+  const bag = bagOf(player), stack = bag.getItem(slot);
+  if (!isStaff(stack) || !known(stack)[name]) return false;
+  if (chosen(stack) !== name) {
+    stack.setDynamicProperty(CHOSEN, name);
+    bag.setItem(slot, relore(stack));
+  }
+  showRest(player, name);
+  snd(player.dimension, "AMETHYST_BLOCK_HIT", player.location, 0.6, 1.2 + ORDER.indexOf(name) * 0.08);
+  actionbar(player, GLYPHS[name], " ", COLOR[name], spellName(name), ` ${numeral(known(stack)[name])}`);
+  return true;
+}
+
+/** Der Zauberkreis: ein Fenster mit allen sieben Zaubern; was der Stab noch nicht kann, sagt dort, woher man es bekommt. */
+export function openSpells(player) {
+  const { stack, slot } = bestStaff(player) ?? {};
+  if (!stack) return void actionbar(player, "§7", t("kaw.magie.no_staff"));
+  const levels = known(stack), own = chosen(stack), rank = rankOf(stack), xp = staffXp(stack), next = RANKS[rank + 1];
+  const head = join(t("tooltip.kingdomsatwar.staff.level", rank, rankName(rank), Math.round(RANKS[rank].power * 100)), "\n",
+    next ? t("tooltip.kingdomsatwar.staff.progress", xp, next.xp, rank + 1, rankName(rank + 1)) : t("tooltip.kingdomsatwar.staff.mastered", xp), "\n§9", t("kaw.magie.mana", Math.floor(mana(player))), "§r");
+  const entries = ORDER.filter(name => levels[name]).map(name => {
+    const level = levels[name], rest = restOf(player, name);
+    return {
+      text: join(name === own ? "§l" : "", spellName(name), ` ${numeral(level)}`, name === own ? " <" : ""), icon: `textures/kaw/gui/magic/${name}`,
+      info: join(t(`spell.kingdomsatwar.${name}.short`), " · ", t("kaw.magie.cost", manaCost(name, level)), ...(rest ? [" · ", t("gui.kingdomsatwar.spell_wheel.cooldown", Math.ceil(rest / 20))] : [])),
+      run: () => choose(player, name, slot),
+    };
+  });
+  const missing = ORDER.filter(name => !levels[name]);
+  if (missing.length) {
+    entries.push({ header: t("gui.kingdomsatwar.spell_wheel.locked") }, { text: t("gui.kingdomsatwar.spell_wheel.learn") });
+    for (const name of missing) entries.push({ text: join("§8", GLYPHS.lock, " §7", spellName(name), "§r: ", t(`spell.kingdomsatwar.${name}.short`)) });
+  }
+  return list(player, { title: t("gui.kingdomsatwar.spell_wheel"), body: head, entries });
+}
+menuEntry({ order: 120, text: t("gui.kingdomsatwar.spell_wheel"), icon: "textures/kaw/item/aetherit_staff", show: hasStaff, run: openSpells });
+
+// Ducken und einen Platz weiter auf der Schnellleiste: blättert, und der Stab bleibt in der Hand. Wer weiter springt, will wirklich etwas anderes.
+const returning = new Map();
+world.afterEvents.playerHotbarSelectedSlotChange.subscribe(guard("Zauber blättern", ({ player, previousSlotSelected: from, newSlotSelected: to }) => {
+  if (!player.isSneaking || (returning.get(player.id) ?? -9) > system.currentTick - 3) return;
+  const step = to - from === 8 ? -1 : from - to === 8 ? 1 : to - from, stack = Math.abs(step) === 1 && bagOf(player).getItem(from);
+  if (!stack || !isStaff(stack)) return;
+  const own = ORDER.filter(name => known(stack)[name]);
+  if (own.length < 2) return;
+  returning.set(player.id, system.currentTick);
+  player.selectedSlotIndex = from;
+  const next = own[(own.indexOf(chosen(stack)) + step + own.length) % own.length];
+  soon(() => player.isValid && choose(player, next, from), "Zauber blättern");
+}));
+
+// ------------------------------------------------------------------------------------------- Solange er ihn hält
+const held = own => own.main.startsWith("aetherit_staff");
+whileWorn("Stab", 10, held, player => {
+  const bag = bagOf(player), slot = player.selectedSlotIndex, stack = bag.getItem(slot);
+  if (!isStaff(stack)) return;
+  // Ein frisch gebauter Stab bekommt seine Beschreibung, wenn ihn jemand das erste Mal hält
+  if (stack.getDynamicProperty("kaw:lore") === undefined && holdingSince(player) === undefined) bag.setItem(slot, relore(stack));
+  const name = chosen(stack), level = known(stack)[name];
+  emit("hud_line", { player, source: "stab", order: 40, content: [GLYPHS[name], " ", COLOR[name], spellName(name), ` §7${numeral(level)}  §9${manaCost(name, level)}`] });
+}, player => {
+  loading.delete(player.id);
+  emit("hud_line", { player, source: "stab" });
+});
+// Beim ersten Mal in jeder Sitzung sagen wir, wie man wählt
+const told = new Set();
+whileWorn("Stabhinweis", 60, held, player => {
+  if (told.has(player.id) || holdingSince(player) !== undefined) return;
+  told.add(player.id);
+  actionbar(player, "§7", t("kaw.magie.hint"));
+});
+/** Mit dem Stab in der Hand ist die Manaleiste immer zu sehen. */
+answer("wants_mana", ({ player }) => held(worn(player)) || undefined);
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  for (const map of [seen, resting, pending, loading, returning, moved, told]) map.delete(playerId);
+});
+
+adminEntry({ order: 60, text: t("kaw.magie.admin"), icon: "textures/kaw/item/aetherit_staff", run: player => void bagOf(player).addItem(withSpells(Object.fromEntries(ORDER.map(name => [name, MOST])), RANKS.at(-1).xp)) });

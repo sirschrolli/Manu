@@ -1,7 +1,0 @@
-{
-  "ink_bolt magic_card divine_shot world_chunk spell_projectile": {
-    "minecraft:entity": { "components": { "minecraft:projectile": {
-      "ignored_entities": ["kingdomsatwar:ink_bolt", "kingdomsatwar:magic_card", "kingdomsatwar:divine_shot", "kingdomsatwar:world_chunk", "kingdomsatwar:spell_projectile"]
-    } } }
-  }
-}

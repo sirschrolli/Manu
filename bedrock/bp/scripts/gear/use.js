@@ -7,13 +7,14 @@
 //     use(ctx) { …; return 160; },                Antippen; die Zahl ist die Abklingzeit in Ticks (nichts: keine)
 //     on(ctx, { block, face }) { … },             Antippen eines Blocks; `false`: damit ist nichts zu machen, dann gilt `use`
 //     hold: { ready: 16, tick(ctx, held), release(ctx, held) },     Halten und loslassen; `release` gibt wie `use` die Abklingzeit zurück
+//                                   am Handy löst es sich von selbst, wenn es drei Sekunden länger gehalten wird als nötig (`most`: eigene Zahl)
 //     held(player, stack, slot) { … },            zehnmal in fünf Sekunden, solange er es in einer Hand hält
 //   });
 //
 // ctx: { player, stack, dimension, sneaking, target, amount, falling, sharp (Stufe Schärfe), wear(n) }.
 // Die Abklingzeit zeigt das Spiel am Gegenstand selbst: Jedes Stück hat in seinem JSON eine eigene Gruppe „kaw_<name>“ (bp/items/ausruestung.patch.json).
 // Schwere Waffen mit einer Fähigkeit haben darum keine Pause zwischen den Hieben mehr im JSON; wie in Java zählt ein übereilter Hieb weniger (`power`).
-import { EquipmentSlot, system, world } from "@minecraft/server";
+import { EquipmentSlot, InputMode, system, world } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
@@ -31,7 +32,8 @@ export const definitionOf = stack => (stack?.typeId.startsWith("kingdomsatwar:")
 /** Alle Gegenstände mit eigener Wirkung (für die Proben). */
 export const allGear = () => items;
 
-export const category = stack => `kaw_${short(stack.typeId)}`;
+/** Gruppe der Abklingzeit; die sechs Ränge des Aetherit-Stabs teilen sich eine (`category`). */
+export const category = stack => items.get(short(stack.typeId))?.category ?? `kaw_${short(stack.typeId)}`;
 export const cooling = (player, stack) => player.getItemCooldown(category(stack));
 export const cool = (player, stack, ticks) => ticks > 0 && player.startItemCooldown(category(stack), Math.min(32767, Math.round(ticks)));
 
@@ -79,7 +81,10 @@ const talks = id => (id.startsWith("kingdomsatwar:") ? !PLAIN.test(id) || TALKS.
 // `playerInteractWithBlock` meldet nur Blöcke, die selbst etwas tun; dieses hier kommt bei jedem Block
 world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source: player, itemStack: stack, block, blockFace: face }) => {
   const definition = definitionOf(stack);
-  if (!definition?.use && !definition?.on || !player.isSneaking && talks(block.typeId)) return;
+  if (!player.isSneaking && talks(block.typeId)) return;
+  // Wer am Handy auf einen Block tippt, statt den Knopf zu drücken: Kommt danach kein „Halten“, war es ein kurzes Antippen
+  if (definition?.hold) return void later(3, () => system.currentTick - (started.get(player.id) ?? -100) > 5 && brief(player, stack), "Antippen am Block");
+  if (!definition?.use && !definition?.on) return;
   const instead = () => definition.use && later(1, () => use(player, stack), "Antippen am Block");
   if (!definition.on) return void instead();
   if (!alive(player) || spectator(player) || system.currentTick - (last.get(player.id) ?? -10) < 4 || cooling(player, stack) > 0) return;
@@ -92,16 +97,20 @@ world.afterEvents.itemStartUseOn.subscribe(guard("Antippen am Block", ({ source:
 // ------------------------------------------------------------------------------------------- Halten und loslassen
 /** Spieler -> { stack, since, definition } */
 const holding = new Map();
+/** Wann jeder zuletzt ausgeholt hat. */
+const started = new Map();
 export const holdingSince = player => holding.get(player.id)?.since;
 
-world.afterEvents.itemStartUse.subscribe(guard("Halten", ({ source: player, itemStack: stack }) => {
+function begin(player, stack) {
   const definition = definitionOf(stack);
   // Beim Ausholen startet das Spiel die Abklingzeit aus dem JSON selbst (zwei Ticks); eine von uns ließe das Ausholen gar nicht erst zu
-  if (!definition?.hold || cooling(player, stack) > 3) return;
+  if (!definition?.hold || cooling(player, stack) > 3 || !alive(player) || spectator(player)) return false;
+  started.set(player.id, system.currentTick);
   holding.set(player.id, { player, stack, since: system.currentTick, definition });
   if (definition.hold.start) run(stack.typeId, "start", definition.hold.start, context(player, stack));
-}));
-world.afterEvents.itemReleaseUse.subscribe(guard("Loslassen", ({ source: player }) => {
+  return true;
+}
+function finish(player) {
   const held = holding.get(player.id);
   if (!held) return;
   holding.delete(player.id);
@@ -109,7 +118,12 @@ world.afterEvents.itemReleaseUse.subscribe(guard("Loslassen", ({ source: player 
   if (ticks < (definition.hold.ready ?? 0) || inHand(player)?.typeId !== stack.typeId) return void run(stack.typeId, "stop", definition.hold.stop ?? (() => {}), context(player, stack), ticks);
   const rest = run(stack.typeId, "release", definition.hold.release, context(player, inHand(player)), ticks);
   if (typeof rest === "number") cool(player, stack, rest);
-}));
+}
+/** Nur angetippt: gleich wieder losgelassen. */
+const brief = (player, stack) => player.isValid && !holding.has(player.id) && inHand(player)?.typeId === stack.typeId && begin(player, stack) && finish(player);
+
+world.afterEvents.itemStartUse.subscribe(guard("Halten", ({ source, itemStack }) => void begin(source, itemStack)));
+world.afterEvents.itemReleaseUse.subscribe(guard("Loslassen", ({ source }) => finish(source)));
 world.afterEvents.itemStopUse.subscribe(guard("Abgebrochen", ({ source: player }) => {
   later(1, () => {
     const held = holding.get(player.id);
@@ -118,14 +132,19 @@ world.afterEvents.itemStopUse.subscribe(guard("Abgebrochen", ({ source: player }
     if (held.definition.hold.stop) run(held.stack.typeId, "stop", held.definition.hold.stop, context(player, held.stack), system.currentTick - held.since);
   }, "Abgebrochen");
 }));
+const touch = player => player.inputInfo.lastInputModeUsed === InputMode.Touch;
 every(1, () => {
   for (const [id, held] of holding) {
-    if (!held.player.isValid || !alive(held.player) || inHand(held.player)?.typeId !== held.stack.typeId) {
+    const { player, stack, since, definition: { hold } } = held;
+    if (!player.isValid || !alive(player) || inHand(player)?.typeId !== stack.typeId) {
       holding.delete(id);
-      if (held.player.isValid && held.definition.hold.stop) run(held.stack.typeId, "stop", held.definition.hold.stop, context(held.player, held.stack), 0);
+      if (player.isValid && hold.stop) run(stack.typeId, "stop", hold.stop, context(player, stack), 0);
       continue;
     }
-    if (held.definition.hold.tick) run(held.stack.typeId, "tick", held.definition.hold.tick, context(held.player, held.stack), system.currentTick - held.since);
+    const ticks = system.currentTick - since;
+    if (hold.tick) run(stack.typeId, "tick", hold.tick, context(player, stack), ticks);
+    // Manche Handys melden das Loslassen des Knopfs nicht: Dort schlägt es irgendwann von selbst zu
+    if (ticks > (hold.most?.(stack) ?? (hold.ready ?? 0) + 60) && touch(player)) finish(player);
   }
 }, "Halten");
 
@@ -205,7 +224,7 @@ whileWorn("In der Hand", 10, own => !!(items.get(own.main)?.held || items.get(ow
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-  for (const map of [last, holding, swings]) map.delete(playerId);
+  for (const map of [last, holding, started, swings]) map.delete(playerId);
 });
 
 export const isWeapon = stack => short(stack?.typeId) in WEAPONS;
