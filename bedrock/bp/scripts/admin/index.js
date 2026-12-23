@@ -7,7 +7,7 @@ import { entityName, t, tell } from "../core/text.js";
 import { report } from "../core/time.js";
 import { STORY } from "../data/story.js";
 import { placeName } from "../story/places.js";
-import { nearest } from "../world/plan.js";
+import { nearest, realize } from "../world/plan.js";
 import { SITES, WORLDS } from "../world/places.js";
 import { bring } from "./landing.js";
 
@@ -41,7 +41,8 @@ async function find(player, kind) {
   tell(player, t("kaw.admin.search"));
   const place = await nearest(kind, player.dimension, player.location, { reach: 8192 });
   if (!place) return tell(player, t("kaw.admin.not_found"));
-  const at = place;
+  // (was erst vorgemerkt ist, entsteht gleich – sonst stünde er vor einer leeren Wiese)
+  const at = (await realize(place)) ?? place;
   tell(player, t("kaw.admin.found", siteName(kind), Math.round(at.x), Math.round(at.z)));
   return list(player, { title: siteName(kind), entries: [{ text: t("kaw.admin.go"), run: () => travel(player, player.dimension.id, { x: at.x, y: at.y ?? 80, z: at.z - 40 }) }, back] });
 }

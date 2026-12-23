@@ -10,7 +10,7 @@ import { SITES } from "./generated/sites.js";
 import { Relief } from "./ground.js";
 import { NotNow, trace, withLoaded } from "./load.js";
 import { hurrying } from "./pace.js";
-import { BUILDING, CELL, enter, entryAt, isSettled, PLANNED, placesNear, settle, STANDING, strike, worldOf, WORLDS } from "./places.js";
+import { BUILDING, CELL, enter, entryAt, forward, isSettled, placeById, PLANNED, placesNear, settle, STANDING, strike, worldOf, WORLDS } from "./places.js";
 import { Dice } from "./random.js";
 import { drowned, greatSeats, lesserSeat, ownerAt, REALM_CELL } from "./realms.js";
 import { findSpot, reach } from "./spot.js";
@@ -43,18 +43,48 @@ function biomeNear(dimension, biome, x, z, radius) {
   }
 }
 
-function closest(dimension, kind, x, z, radius) {
+/** Die nächste Stelle, an die eine Art gehört: { x, z, d }. Liegt eine näher als `enough`, wird nicht weiter gesucht. */
+function closest(dimension, kind, x, z, radius, enough = 0) {
   let best;
   for (const biome of RULES.homes[kind] ?? []) {
     const at = biomeNear(dimension, biome, x, z, radius), d = at && Math.hypot(at.x - x, at.z - z);
     if (at && (!best || d < best.d)) best = { x: at.x, z: at.z, d };
+    if (best?.d <= enough) break;
   }
   return best;
+}
+/** Von der Grenze eines Bioms ein Stück hinein: Ringsum wird nachgesehen, auf welcher Seite es weitergeht. */
+function* inside(dimension, kind, { x, z }, step = 64) {
+  let dx = 0, dz = 0;
+  const good = [];
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4, px = x + Math.cos(a) * step, pz = z + Math.sin(a) * step;
+    if ((closest(dimension, kind, px, pz, 64, 12)?.d ?? 99) <= 12) {
+      dx += Math.cos(a);
+      dz += Math.sin(a);
+      good.push([px, pz]);
+    }
+    yield;
+  }
+  const far = Math.hypot(dx, dz);
+  // (rundum dasselbe Biom: mitten darin)
+  if (!good.length || far < 0.5) return { x, z };
+  const deep = { x: x + (dx / far) * step, z: z + (dz / far) * step };
+  if ((closest(dimension, kind, deep.x, deep.z, 64, 12)?.d ?? 99) <= 12) return deep;
+  return { x: good[0][0], z: good[0][1] };
 }
 
 function free(name, x, z) {
   const cx = cell(x), cz = cell(z);
   return !isSettled(name, cx, cz) && !entryAt(name, cx, cz) && Math.hypot(x, z) > 160;
+}
+/** Eine Stelle in diesem Feld, an die eine Art gehört; undefined, wenn das Feld vergeben ist oder dort nichts passt. */
+function homeIn(name, dimension, kind, cx, cz, near) {
+  if (isSettled(name, cx, cz) || entryAt(name, cx, cz) || promised(name, cx, cz)) return undefined;
+  const middle = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }, from = near ?? middle;
+  const at = closest(dimension, kind, from.x, from.z, near ? 64 : 100, 8);
+  // nicht zu nah an den Rand des Feldes, dort bliebe kein Platz
+  return at && cell(at.x) === cx && cell(at.z) === cz ? { x: Math.max(cx * CELL + 72, Math.min((cx + 1) * CELL - 73, at.x)), z: Math.max(cz * CELL + 72, Math.min((cz + 1) * CELL - 73, at.z)) } : undefined;
 }
 
 /** Merkt ein Bauwerk für ein Feld vor; gebaut wird es, wenn jemand in die Nähe kommt. */
@@ -76,7 +106,7 @@ function* findUnique() {
       yield;
       if (!found) continue;
       // ein Stück weiter hinein ins Biom, nicht genau auf die Grenze
-      const push = found.d > 1 ? 56 / found.d : 0, px = found.x + (found.x - x) * push, pz = found.z + (found.z - z) * push, far = Math.hypot(px, pz);
+      const { x: px, z: pz } = yield* inside(dimension, kind, found), far = Math.hypot(px, pz);
       if (far > low * 0.8 && far < high * 1.2 && free("overworld", px, pz)) best = [px, pz];
     }
     // findet sich kein passendes Biom, dann eben irgendwo in der richtigen Entfernung
@@ -109,6 +139,13 @@ function promised(name, cx, cz) {
   return undefined;
 }
 
+/** Nimmt einen Rahmen samt Inhalt fort. */
+async function plunder(dimension, at) {
+  dimension.setBlockType(at, "minecraft:air");
+  await system.waitTicks(1);
+  for (const item of dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 2 })) item.remove();
+}
+
 /** Baut und trägt ein. */
 async function construct(name, dimension, cx, cz, kind, spot, relief, extra, more) {
   trace("baue", kind, spot.variant, spot.x, spot.y, spot.z);
@@ -117,7 +154,10 @@ async function construct(name, dimension, cx, cz, kind, spot, relief, extra, mor
   const { lifts } = await raise(kind, { dimension, x: spot.x, y: spot.y, z: spot.z, variant: spot.variant, relief, spread: spot.spread ?? 0 });
   if (lifts) entry.h = lifts;
   entry.s = STANDING;
-  emit("place_built", { place: enter(name, cx, cz, entry, extra) });
+  const place = enter(name, cx, cz, entry, extra);
+  // die Schwingen des Sternenreiters hängen nur in drei von fünf Sternwarten
+  if (kind === "starwatch" && Math.random() > 0.6) for (const at of place.marks("elytra")) await plunder(dimension, at);
+  emit("place_built", { place });
 }
 
 const biomeAt = (dimension, x, y, z) => {
@@ -158,7 +198,9 @@ async function develop(name, cx, cz) {
     await withLoaded(dimension, box, async () => {
       const relief = new Relief(dimension);
       for (const kind of kinds) {
-        const spot = await work(findSpot(kind, { dimension, relief, area: within, x: mid.x, z: mid.z, dice, must: Boolean(sure), variant: sure?.v }), "Platzsuche");
+        // Versprochenes sucht sich erst nebenan etwas Besseres; an Land entsteht es am Ende trotzdem (eine Stammburg gleich hier)
+        const must = !sure ? 0 : ["land", "rock"].includes(SITES[kind].ground) && ((sure.m ?? 0) >= MOVES || variants(kind)[sure.v]?.info?.great) ? 2 : 1;
+        const spot = await work(findSpot(kind, { dimension, relief, area: within, x: mid.x, z: mid.z, dice, must, variant: sure?.v }), "Platzsuche");
         trace(kind, spot ? `passt (${spot.cost.toFixed(1)})` : "passt hier nicht");
         if (!spot) continue;
         await construct(name, dimension, cx, cz, kind, spot, relief, "", sure?.r && { r: sure.r });
@@ -178,22 +220,30 @@ async function develop(name, cx, cz) {
     // versprochen, aber hier ging es nicht: ein Reich ohne Burg gibt es nicht; alles andere sucht sich das Nachbarfeld
     strike(name, cx, cz);
     if (sure?.r) drowned.add(sure.r);
-    else if (sure) move(name, sure, cx, cz);
+    else if (sure) await work(move(name, dimension, sure, cx, cz), "Verlegen");
   } else if (sure?.r && !left) drowned.add(sure.r);
   settle(name, cx, cz);
 }
 
-/** Verlegt etwas Vorgemerktes in das nächste freie Feld. */
-function move(name, entry, cx, cz) {
-  for (let r = 1; r < 12; r++) {
-    for (let i = -r; i <= r; i++) {
-      for (let j = -r; j <= r; j++) {
-        if (Math.max(Math.abs(i), Math.abs(j)) !== r || isSettled(name, cx + i, cz + j) || entryAt(name, cx + i, cz + j)) continue;
-        reserve(name, entry.k, (cx + i + 0.5) * CELL, (cz + j + 0.5) * CELL, entry.v === undefined ? {} : { v: entry.v });
-        return;
-      }
+/** So oft darf etwas Vorgemerktes in ein Nachbarfeld ausweichen; danach entsteht es, wo es ist, und das Gelände muss sich fügen. */
+const MOVES = 2;
+/** Verlegt etwas Vorgemerktes in das nächste freie Feld – wenn es geht, in eines mit dem richtigen Biom. */
+function* move(name, dimension, entry, cx, cz) {
+  const [x, , z] = entry.p, more = { m: (entry.m ?? 0) + 1, ...(entry.v === undefined ? {} : { v: entry.v }) };
+  let spare;
+  for (let r = 1; r <= 4; r++) {
+    const ring = [];
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (Math.max(Math.abs(i), Math.abs(j)) === r) ring.push([cx + i, cz + j]);
+    ring.sort((a, b) => Math.hypot((a[0] + 0.5) * CELL - x, (a[1] + 0.5) * CELL - z) - Math.hypot((b[0] + 0.5) * CELL - x, (b[1] + 0.5) * CELL - z));
+    for (const [a, b] of ring) {
+      if (isSettled(name, a, b) || entryAt(name, a, b) || promised(name, a, b)) continue;
+      spare ??= { x: (a + 0.5) * CELL, z: (b + 0.5) * CELL };
+      const at = homeIn(name, dimension, entry.k, a, b);
+      yield;
+      if (at) return void forward(name, cx, cz, reserve(name, entry.k, at.x, at.z, more));
     }
   }
+  if (spare) forward(name, cx, cz, reserve(name, entry.k, spare.x, spare.z, more));
 }
 
 /** Sucht in der Nähe einen Strand, ohne etwas zu laden. */
@@ -210,7 +260,10 @@ function* findShore(dimension, lots, x, z, area, dice) {
 
 /** Tief im Fels: braucht keinen Platz an der Oberfläche. */
 async function dig(name, dimension, cx, cz, kind, x, z, dice, relief) {
-  const [low, high] = RULES.depths[kind], variant = dice.int(variants(kind).length), spec = variants(kind)[variant];
+  const [low, high] = RULES.depths[kind], variant = dice.int(variants(kind).length), spec = variants(kind)[variant], b = spec.box;
+  // ganz im eigenen Feld: Nur das ist geladen
+  x = Math.max(cx * CELL + 2 - b[0], Math.min((cx + 1) * CELL - 3 - b[3], x));
+  z = Math.max(cz * CELL + 2 - b[2], Math.min((cz + 1) * CELL - 3 - b[5], z));
   const top = relief.survey(x - 16, z - 16, x + 16, z + 16, 8);
   if (!top.n) return;
   const y = Math.min(dice.range(low, high), top.low - spec.box[4] - 10);
@@ -311,24 +364,50 @@ export async function nearest(kind, dimension, location, { within = 1500, reach:
   const known = placesNear(dimension, location, within, kind, true)[0];
   if (known || !name || !SITES[kind] || RULES.alone[kind]) return known ?? placesNear(dimension, location, 20000, kind, true)[0];
   return work((function* () {
-    for (const size of [768, 1536, Math.min(far, FARTHEST)]) {
-      const found = [];
-      for (const biome of RULES.homes[kind] ?? []) {
-        const at = biomeNear(dimension, biome, location.x, location.z, size);
-        if (at) found.push(at);
-        yield;
-      }
-      found.sort((a, b) => Math.hypot(a.x - location.x, a.z - location.z) - Math.hypot(b.x - location.x, b.z - location.z));
-      for (const at of found) {
-        const cx = cell(at.x), cz = cell(at.z);
-        for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
-          if (isSettled(name, cx + i, cz + j) || entryAt(name, cx + i, cz + j) || promised(name, cx + i, cz + j)) continue;
-          return reserve(name, kind, i || j ? (cx + i + 0.5) * CELL : at.x, i || j ? (cz + j + 0.5) * CELL : at.z);
+    const seen = new Set(), most = Math.min(far, 8192);
+    let best;
+    const consider = (cx, cz, near) => {
+      const key = `${cx},${cz}`;
+      if (seen.has(key)) return false;
+      const at = homeIn(name, dimension, kind, cx, cz, near);
+      // (was näher am Rand lag, darf mit seiner Mitte noch einmal)
+      if (at || !near) seen.add(key);
+      const d = at && Math.hypot(at.x - location.x, at.z - location.z);
+      if (at && d <= most && (!best || d < best.d)) best = { ...at, d };
+      return Boolean(at);
+    };
+    // in Ringen um den Ort: von jedem Punkt aus das nächste passende Biom, und dort ein freies Feld
+    for (let ring = 0; ring * RING <= most; ring++) {
+      if (best && best.d < (ring - 1) * RING) break;
+      const count = ring ? ring * 6 : 1;
+      for (let k = 0; k < count; k++) {
+        const a = (k / count) * Math.PI * 2, x = location.x + Math.cos(a) * ring * RING, z = location.z + Math.sin(a) * ring * RING;
+        for (const biome of RULES.homes[kind] ?? []) {
+          const at = biomeNear(dimension, biome, x, z, ring ? RING * 0.6 : RING);
+          yield;
+          if (!at || consider(cell(at.x), cell(at.z), at)) continue;
+          for (const [i, j] of AROUND) {
+            if (consider(cell(at.x) + i, cell(at.z) + j)) break;
+            yield;
+          }
+          if (best?.d < RING / 2) break;
         }
       }
     }
-    return undefined;
+    return best && reserve(name, kind, best.x, best.z);
   })(), "Suche");
+}
+/** Abstand der Punkte, von denen aus gesucht wird; die Nachbarn eines Feldes */
+const RING = 768, AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+
+/** Baut etwas Vorgemerktes sofort und gibt den fertigen Ort zurück – auch wenn es ein Feld weiter ziehen musste. */
+export async function realize(place) {
+  let now = place;
+  for (let i = 0; i < 8 && now && !now.standing && !PRIVATE.has(now.world); i++) {
+    await settleCell(now.world, cell(now.x), cell(now.z));
+    now = placeById(place.id);
+  }
+  return now;
 }
 
 /** Sucht die einmaligen Orte sofort (für Proben). */

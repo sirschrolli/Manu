@@ -156,7 +156,8 @@ export function* clearTrees(dimension, x0, y0, z0, x1, y1, z1, exists) {
   yield* fill(dimension, x0, y0, z0, x1, y1, z1, AIR, felling);
 }
 
-const FALLING = { blockFilter: { includeTypes: ["minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:suspicious_gravel", "minecraft:suspicious_sand"] } };
+// (am Rand des Geladenen bleibt liegen, was liegt: Dort ist ohnehin schon wieder fester Fels)
+const FALLING = { ignoreChunkBoundErrors: true, blockFilter: { includeTypes: ["minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:suspicious_gravel", "minecraft:suspicious_sand"] } };
 /** Festigt den Fels rings um einen Hohlraum: Sonst rutscht der Kies darüber hinein, sobald der Raum entsteht. */
 export function* steady(dimension, x0, y0, z0, x1, y1, z1) {
   if (y0 < 0) yield* fill(dimension, x0, y0, z0, x1, Math.min(y1, -1), z1, "minecraft:deepslate", FALLING);

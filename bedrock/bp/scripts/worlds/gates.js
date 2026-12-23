@@ -321,6 +321,34 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Tore", event => {
   }));
 }));
 
+// ------------------------------------------------------------------------------------------------------------ Bricht der Rahmen, erlischt das Tor
+const VEIL_OF = { [LINKS.fae.veil]: "fae", [LINKS.tide.veil]: "tide" };
+/** Löscht jeden Schleier an dieser Stelle, dessen Rahmen ein Loch hat. */
+function quench(dimension, at) {
+  for (const [x, y, z] of [[0, 0, 0], ...Object.values(FACES)]) {
+    const first = see(dimension, { x: at.x + x, y: at.y + y, z: at.z + z }), kind = VEIL_OF[first?.typeId];
+    if (!kind) continue;
+    const axis = first.permutation.getState("kaw:axis"), cells = new Map([[list(first).join(), first]]);
+    let broken = false;
+    for (const cell of cells.values()) {
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const next = see(dimension, shift(cell.location, axis, a, b));
+        if (next?.typeId === first.typeId) cells.set(list(next).join(), next);
+        else if (yields(next)) broken = true;
+      }
+      if (cells.size > 460) break;
+    }
+    if (!broken) continue;
+    for (const cell of cells.values()) cell.setType(cell.isWaterlogged ? "minecraft:water" : "minecraft:air");
+    gates.data[kind] = gates.data[kind].filter(g => g.d !== dimension.id || !cells.has(g.at.join()));
+    gates.touch();
+    sound(dimension, "GLASS_BREAK", { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 }, { volume: 1, pitch: 0.7 });
+  }
+}
+const maybe = id => id === LINKS.fae.veil || id === LINKS.tide.veil || isFrame("fae", id) || isFrame("tide", id) || id === "minecraft:sea_lantern" || id === "minecraft:dark_prismarine";
+world.afterEvents.playerBreakBlock.subscribe(guard("Tor erlischt", ({ dimension, block, brokenBlockPermutation: was }) => maybe(was.type.id) && quench(dimension, block.location)));
+world.afterEvents.blockExplode.subscribe(guard("Tor erlischt", ({ dimension, block, explodedBlockPermutation: was }) => maybe(was.type.id) && quench(dimension, block.location)));
+
 // ------------------------------------------------------------------------------------------------------------ Der Riss hinter dem Thron
 /** So weit hinter der Mitte des Thronplatzes */
 const BEHIND = -28;

@@ -43,9 +43,9 @@ const SEAWARD = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
 /**
  * Der beste Platz: { x, y, z, variant, cost } oder undefined. `area`: worin das ganze Bauwerk liegen muss; `x`, `z`: Wunsch; `must`: Das Bauwerk ist
- * versprochen (Burg, Nest, vorgemerkt) – dann zählt das beste, was es gibt.
+ * versprochen (Burg, Nest, vorgemerkt) – dann zählt das beste, was es gibt (Stufen: `land`).
  */
-export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = false, variant }) {
+export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0, variant }) {
   const site = SITES[kind];
   const list = variant === undefined ? site.variants.map((_, i) => i) : [variant];
   const order = list.map(i => [i, dice.next()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
@@ -70,17 +70,19 @@ export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = fa
 }
 
 function limit(kind, size, must) {
-  if (must) return 26;
+  if (must) return kind === "realm_castle" ? 26 : 60;
   return FLAT[kind] ?? Math.min(10, 5 + Math.max(size[2] - size[0], size[3] - size[1]) / 14);
 }
-
+/** `must`: 0 nur, wo es gut passt; 1 versprochen (das Beste, was sich hier findet); 2 auf jeden Fall hier, das Gelände muss sich fügen */
 function* land({ kind, site, spec, size, relief, x, z, must }) {
   const step = Math.max(4, Math.round((size[2] - size[0]) / 10));
   const s = yield* relief.scan(x + size[0], z + size[1], x + size[2], z + size[3], step);
-  if (!s.n || s.none > s.n * (must ? 0.5 : 0.05)) return undefined;
-  if (s.water > (must ? 0.6 : 0.12) || s.built > (must ? 0.2 : 0.03) || s.spread > limit(kind, size, must)) return undefined;
+  if (!s.n) return undefined;
+  if (must < 2) {
+    if (s.none > s.n * (must ? 0.5 : 0.05) || s.water > (must ? 0.35 : 0.12) || s.built > (must ? 0.25 : 0.03) || s.spread > limit(kind, size, must)) return undefined;
+  }
   const floor = Math.max(s.middle, SEA[site.world] ?? -64);
-  return { y: floor + 1 - (site.ground === "rock" ? 31 : 0), cost: s.spread + s.water * 12 + s.built * 60, spread: s.spread };
+  return { y: floor + 1 - (site.ground === "rock" ? 31 : 0), cost: s.spread + s.water * (must ? 60 : 12) + s.built * (must ? 150 : 60), spread: s.spread };
 }
 
 function* seabed({ kind, site, spec, size, relief, x, z, must }) {

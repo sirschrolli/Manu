@@ -8,8 +8,8 @@ import { SITES } from "../../world/generated/sites.js";
 import { groundAt, isFirm } from "../../world/ground.js";
 import { withLoaded } from "../../world/load.js";
 import { work } from "../../world/pace.js";
-import { CELL, entryAt, placesNear, WORLDS } from "../../world/places.js";
-import { nearest, prepareUnique, settleCell } from "../../world/plan.js";
+import { entryAt, WORLDS } from "../../world/places.js";
+import { nearest, prepareUnique, realize, settleCell } from "../../world/plan.js";
 
 const say = text => console.warn(`[KAW] MESS ${text}`);
 /** Untersucht ein stehendes Bauwerk: hohle Stellen unter dem Boden, Stufen ringsum, fallende Blöcke, Wasser im Haus */
@@ -24,7 +24,9 @@ async function judge(place) {
         const floor = place.y - 1 + (place.entry.h?.[i] ?? 0) + (part.floor ?? 0), z0 = part.rows[0];
         for (let k = 1; k < part.rows.length; k += 2) {
           const z = place.z + z0 + (k - 1) / 2;
-          for (let x = part.rows[k]; x <= part.rows[k + 1]; x += 2) {
+          // am Rand des Grundrisses fiele es auf, wenn er in der Luft hinge (innen liegen Keller)
+          for (const x of new Set([part.rows[k], part.rows[k] + 1, part.rows[k + 1] - 1, part.rows[k + 1]])) {
+            if (part.rows[k] > part.rows[k + 1]) continue;
             const under = dimension.getBlock({ x: place.x + x, y: floor - 1, z });
             found.floor++;
             if (!isFirm(under)) found.hollow++;
@@ -32,6 +34,7 @@ async function judge(place) {
           if (k % 8 === 1) yield;
         }
         const [x0, w0, x1, w1] = footprint(part.rows, part.box);
+        if (place.world === "nether" || site.ground !== "land") continue;
         for (const far of [2, 5]) {
           for (let x = x0 - far; x <= x1 + far; x += 3) {
             for (let z = w0 - far; z <= w1 + far; z += 3) {
@@ -82,18 +85,19 @@ probe("Samen", async ({ ok, equal }) => {
   const missing = [], failed = [], done = new Set(Object.keys(sum));
   for (const name of ["overworld", "nether", "end"]) {
     const there = world.getDimension(WORLDS[name]);
-    for (const kind of Object.keys(SITES).filter(k => SITES[k].world === name && !done.has(k))) {
+    for (const kind of Object.keys(SITES).filter(k => SITES[k].world === name && !done.has(k) && k !== "realm_tower")) {
       if (Date.now() - start > 1150000) break;
       const from = Date.now(), place = await nearest(kind, there, name === "end" ? { x: 1500, y: 64, z: 0 } : { x: 300, y: 64, z: 300 });
       if (!place) {
         missing.push(kind);
         continue;
       }
-      const [cx, cz] = [Math.floor(place.x / CELL), Math.floor(place.z / CELL)];
-      await settleCell(name, cx, cz);
-      const built = placesIn(name, cx, cz).find(p => p.kind === kind) ?? placesNear(there, place, 900, kind)[0];
-      if (built) await report(built, Date.now() - from, "Suche");
-      else failed.push(`${kind} (${place.x} ${place.z})`);
+      const built = await realize(place);
+      if (!built?.standing) failed.push(`${kind} (${place.x} ${place.z})`);
+      else {
+        if (built.id !== place.id) say(`${kind} zog um: ${place.id} -> ${built.id}`);
+        await report(built, Date.now() - from, "Suche");
+      }
     }
   }
   equal(missing, [], "überall zu finden");

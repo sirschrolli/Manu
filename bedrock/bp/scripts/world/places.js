@@ -35,9 +35,24 @@ function leaf(worldName, cx, cz) {
     // seen: je Feld ein Zeichen (0 = noch nie angesehen, 1 = erledigt); places: die Bauwerke darin
     found = read(world, key, undefined) ?? { seen: "0".repeat(LEAF * LEAF), places: {} };
     found.key = key;
+    found.x = Math.floor(cx / LEAF) * LEAF * CELL;
+    found.z = Math.floor(cz / LEAF) * LEAF * CELL;
     leaves.set(key, found);
   }
   return found;
+}
+/** Alle Blätter einer Welt, auf denen etwas steht: die gespeicherten (einmal nachgesehen) und die neuen. */
+const listed = new Set();
+function* leavesOf(worldName) {
+  const start = `kaw:orte/${worldName}/`;
+  if (!listed.has(worldName)) {
+    listed.add(worldName);
+    for (const id of world.getDynamicPropertyIds()) {
+      const [, x, z] = /^(-?\d+),(-?\d+)/.exec(id.startsWith(start) ? id.slice(start.length) : "") ?? [];
+      if (x !== undefined) leaf(worldName, Number(x) * LEAF, Number(z) * LEAF);
+    }
+  }
+  for (const [key, l] of leaves) if (key.startsWith(start)) yield l;
 }
 const slot = (cx, cz) => (((cx % LEAF) + LEAF) % LEAF) * LEAF + (((cz % LEAF) + LEAF) % LEAF);
 
@@ -189,20 +204,34 @@ export function placeAt(dimension, { x, y, z }, margin = 4) {
 export function placesNear(dimension, location, radius = 1000, kind, planned = false) {
   const name = worldOf(dimension), out = [];
   if (!name) return out;
-  for (let cx = cellOf(location.x - radius); cx <= cellOf(location.x + radius); cx++) {
-    for (let cz = cellOf(location.z - radius); cz <= cellOf(location.z + radius); cz++) {
-      for (const place of cellPlaces(name, cx, cz)) {
-        if ((planned || place.standing) && (!kind || place.kind === kind) && place.distance(location) <= radius) out.push(place);
-      }
+  const wide = LEAF * CELL, near = (at, from) => at > from - wide - radius && at < from + radius;
+  for (const l of leavesOf(name)) {
+    if (!near(l.x, location.x) || !near(l.z, location.z)) continue;
+    for (const [key, entry] of Object.entries(l.places)) {
+      if (kind && entry.k !== kind) continue;
+      const place = new Place(name, key, entry);
+      if ((planned || place.standing) && place.distance(location) <= radius) out.push(place);
     }
   }
   return out.sort((a, b) => a.distance(location) - b.distance(location));
 }
 
-/** Ein Ort nach seiner Kennung (`place.id`). */
+/** Merkt sich, wohin etwas Vorgemerktes aus diesem Feld gezogen ist: Karten und Wegweiser folgen ihm. */
+export function forward(worldName, cx, cz, place) {
+  const l = leaf(worldName, cx, cz);
+  (l.moved ??= {})[`${cx},${cz}`] = place.key;
+  dirty.add(l);
+  return place;
+}
+/** Ein Ort nach seiner Kennung (`place.id`), auch wenn er inzwischen umziehen musste. */
 export function placeById(id) {
-  const [worldName, cell, extra] = id.split("/"), [cx, cz] = cell.split(",").map(Number);
-  return entryAt(worldName, cx, cz, extra);
+  let [worldName, key, extra] = id.split("/");
+  for (let i = 0; i < 12; i++) {
+    const [cx, cz] = key.split(",").map(Number), found = entryAt(worldName, cx, cz, extra), next = leaf(worldName, cx, cz).moved?.[key];
+    if (found || !next || extra) return found;
+    key = next;
+  }
+  return undefined;
 }
 
 // ------------------------------------------------------------------------------------------------ Betreten und Bewohner
@@ -272,8 +301,8 @@ world.afterEvents.playerLeave.subscribe(event => inside.delete(event.playerId));
 
 function saveAll() {
   for (const l of dirty) {
-    const { key, ...value } = l;
-    write(world, key, value);
+    const { key, seen, places, moved } = l;
+    write(world, key, { seen, places, moved });
   }
   dirty.clear();
 }

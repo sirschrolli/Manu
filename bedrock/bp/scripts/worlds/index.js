@@ -11,6 +11,7 @@ import "./mirror.js";
 import "./ores.js";
 import "./flora.js";
 import { realmOf } from "./realms.js";
+import "./rest.js";
 import { landAt } from "./settle.js";
 
 answer("land", ({ dimension, x, z, y }) => {

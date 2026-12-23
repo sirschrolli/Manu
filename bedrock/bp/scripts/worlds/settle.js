@@ -15,9 +15,11 @@ import { adapt, build, ground as groundOf, PER, reserveUnique, siteOf, takeOver 
 
 /** So weit vor den Spielern ist das Land fertig (Blöcke); der Dunst endet ein Stück davor (tools/kaw/worlds.py: FAR, NEAR_FAR). */
 const REACH = 152, NEAR_REACH = 100;
-const NOTHING = 0, GROUND = 1, DONE = 2;
-/** Mehr Chunks hält das Land nicht gleichzeitig geladen (das Spiel erlaubt dem Paket 300; der Bauhof der anderen Welten braucht auch welche) */
-const MOST_CHUNKS = 200;
+/** Zustände einer Scholle; BARE: Boden und Wasser stehen, nur Erze und Bewuchs fehlen noch */
+const NOTHING = 0, GROUND = 1, DONE = 2, BARE = 3;
+/** Mehr Chunks hält das Land nicht gleichzeitig geladen (das Spiel erlaubt dem Paket 300; Bauhof, Siedlungen und Kämpfe brauchen auch welche); so viele
+ *  lässt es den anderen, und so viele braucht es mindestens: eine Scholle mit ihrem Rand */
+const MOST_CHUNKS = 200, SPARE = 48, LEAST_CHUNKS = 36;
 
 // ------------------------------------------------------------------------------------------------------------ Was schon steht
 /** Je 32 × 32 Schollen ein Blatt: eine Ziffer je Scholle */
@@ -40,8 +42,8 @@ function mark(realm, sx, sz, state) {
   world.setDynamicProperty(key, cells.join(""));
 }
 const cell = v => Math.floor(v / SIDE);
-/** Ist das Land an dieser Stelle fertig? */
-export const settled = (realm, x, z) => stateOf(realm, cell(x), cell(z)) === DONE;
+/** Kann man an dieser Stelle stehen (oder schwimmen)? */
+export const settled = (realm, x, z) => stateOf(realm, cell(x), cell(z)) >= DONE;
 
 // ------------------------------------------------------------------------------------------------------------ Die gerechneten Schollen
 const pieces = new Map(), KEEP = 80;
@@ -180,17 +182,24 @@ const extras = [];
 /** Was nach Boden und Wasser noch dazukommt (Erze, Bewuchs, Bauwerke): `adorn("Erze", function* (realm, piece) { … })`, der Reihe nach. */
 export const adorn = (name, fn) => void extras.push([name, fn]);
 
+const tell = realm => {
+  for (const call of calls) if (call.realm === realm) call.check();
+};
 /** Macht eine Scholle fertig: Boden (auch der Nachbarn am Wasser), das Wasser, dann alles, was darin und darauf ist. */
 async function finish(realm, sx, sz) {
   if (stateOf(realm, sx, sz) === DONE) return;
   const piece = await pieceOf(realm, sx, sz);
-  await ground(realm, sx, sz);
-  const banks = shores(realm, piece);
-  for (const [dx, dz] of banks) await ground(realm, sx + dx, sz + dz);
-  if (piece.layers.length && realm.sea !== undefined && !(await work(flood(realm, piece), "Wasser"))) throw new Error(`Wasser ${realm.name}/${sx},${sz}`);
+  if (stateOf(realm, sx, sz) !== BARE) {
+    await ground(realm, sx, sz);
+    const banks = shores(realm, piece);
+    for (const [dx, dz] of banks) await ground(realm, sx + dx, sz + dz);
+    if (piece.layers.length && realm.sea !== undefined && !(await work(flood(realm, piece), "Wasser"))) throw new Error(`Wasser ${realm.name}/${sx},${sz}`);
+    mark(realm, sx, sz, BARE);
+    tell(realm);
+  }
   for (const [name, fn] of extras) await work(fn(realm, piece), name);
   mark(realm, sx, sz, DONE);
-  for (const call of calls) if (call.realm === realm) call.check();
+  tell(realm);
 }
 
 // ------------------------------------------------------------------------------------------------------------ Bauwerke
@@ -209,6 +218,8 @@ function checkSite(realm, sx, sz) {
 
 // ------------------------------------------------------------------------------------------------------------ Wer Land braucht
 const calls = new Set();
+/** Jemand wartet auf seine Ankunft: Was gerade in Arbeit ist, wird noch fertig, dann kommt er dran. */
+let restless = false;
 /** Abstand einer Stelle zum nächsten Punkt einer Scholle */
 const distance = (x, z, sx, sz) => Math.hypot(Math.max(sx * SIDE - x, 0, x - (sx + 1) * SIDE), Math.max(sz * SIDE - z, 0, z - (sz + 1) * SIDE));
 function* around(x, z, reach) {
@@ -223,13 +234,15 @@ export function ensure(realm, x, z, reach = 40) {
     const call = {
       realm, x, z, reach,
       check() {
-        for (const [sx, sz] of around(x, z, reach)) if (stateOf(realm, sx, sz) !== DONE) return;
+        // (mitten im Meer sieht niemand den Grund: Dort darf der Tang noch wachsen, wenn man schon da ist)
+        for (const [sx, sz] of around(x, z, reach)) if (stateOf(realm, sx, sz) < DONE || (!realm.hasty && stateOf(realm, sx, sz) === BARE)) return;
         calls.delete(call);
         done();
       },
     };
     calls.add(call);
     call.check();
+    if (calls.has(call)) restless = true;
     pump();
   });
 }
@@ -259,6 +272,8 @@ function ahead(player) {
   return { x: x + before.dx * 0.6, z: z + before.dz * 0.6 };
 }
 
+/** Vorsprung für den, der auf seine Ankunft wartet */
+const URGENT = -1000;
 /** Alle Schollen, die jetzt gebraucht werden, die dringendste zuerst. */
 function wanted() {
   const found = new Map();
@@ -275,7 +290,7 @@ function wanted() {
       if (site && !bonus) for (const [a, b] of groundOf(site)) add(realm, a, b, d + 1);
     }
   };
-  for (const { realm, x, z, reach } of calls) note(realm, x, z, reach, 1000);
+  for (const { realm, x, z, reach } of calls) note(realm, x, z, reach, -URGENT);
   for (const player of everyone()) {
     const realm = player.isValid && realmOf(player.dimension);
     if (!realm) continue;
@@ -289,8 +304,10 @@ function wanted() {
 /** Was eine Scholle geladen braucht: sich selbst mit einem Chunk Rand (Bäume ragen hinüber) und die Nachbarn, deren Boden ihr Wasser halten muss. */
 async function needs(realm, sx, sz) {
   const area = [sx * SIDE - 16, sz * SIDE - 16, (sx + 1) * SIDE + 15, (sz + 1) * SIDE + 15];
+  area.banks = [];
   for (const [dx, dz] of shores(realm, await pieceOf(realm, sx, sz))) {
     if (stateOf(realm, sx + dx, sz + dz) !== NOTHING) continue;
+    area.banks.push([sx + dx, sz + dz]);
     area[0] = Math.min(area[0], (sx + dx) * SIDE);
     area[1] = Math.min(area[1], (sz + dz) * SIDE);
     area[2] = Math.max(area[2], (sx + dx + 1) * SIDE - 1);
@@ -298,19 +315,27 @@ async function needs(realm, sx, sz) {
   }
   return area;
 }
-/** Nimmt so viele Schollen auf einmal, wie geladen bleiben dürfen: die dringendste und ihre Nachbarn. */
+const chunks = ([x0, z0, x1, z1]) => ((x1 - x0 + 1) / 16) * ((z1 - z0 + 1) / 16);
+/** Nimmt so viele Schollen auf einmal, wie geladen bleiben dürfen: die dringendste und ihre Nachbarn. Wartet jemand auf seine Ankunft, dann nur, was er
+ *  braucht. Hält gerade ein anderer viel geladen, wird der Stapel kleiner, statt zu warten. */
 async function batch(list) {
-  const { realm } = list[0], items = [];
+  const { realm } = list[0], items = [], urgent = list[0].d < URGENT / 2, { chunkCount, maxChunkCount } = world.tickingAreaManager;
+  const most = Math.max(LEAST_CHUNKS, Math.min(MOST_CHUNKS, maxChunkCount - chunkCount - (urgent ? 0 : SPARE)));
   let box;
   for (const item of list.slice(0, 14)) {
-    if (item.realm !== realm) continue;
+    if (item.realm !== realm || (urgent && item.d > URGENT / 2)) continue;
     const a = await needs(realm, item.sx, item.sz);
+    // zu eng für die Scholle samt ihren Ufern: erst den Boden eines Nachbarn, für sich allein
+    if (!box && a.banks.length && chunks(a) > most) {
+      const [[sx, sz]] = a.banks;
+      return { realm, items: [{ realm, sx, sz, only: true }], urgent, area: { x0: sx * SIDE, z0: sz * SIDE, x1: (sx + 1) * SIDE - 1, z1: (sz + 1) * SIDE - 1 } };
+    }
     const grown = box ? [Math.min(box[0], a[0]), Math.min(box[1], a[1]), Math.max(box[2], a[2]), Math.max(box[3], a[3])] : a;
-    if (box && ((grown[2] - grown[0] + 1) / 16) * ((grown[3] - grown[1] + 1) / 16) > MOST_CHUNKS) continue;
+    if (box && chunks(grown) > most) continue;
     box = grown;
     items.push(item);
   }
-  return { realm, items, area: { x0: box[0], z0: box[1], x1: box[2], z1: box[3] } };
+  return { realm, items, urgent, area: { x0: box[0], z0: box[1], x1: box[2], z1: box[3] } };
 }
 
 let busy = false;
@@ -332,14 +357,15 @@ async function pump() {
       }
       if (!list.length) return;
       try {
-        const { realm, items, area } = await batch(list);
+        restless = false;
+        const { realm, items, area, urgent } = await batch(list);
         await withLoaded(world.getDimension(realm.id), area, async () => {
           // mehrere zugleich: Solange das Wasser der einen sich setzt, wächst die andere
-          const hands = Array.from({ length: realm.sea === undefined ? 2 : 8 }, async () => {
-            for (let item = items.shift(); item; item = items.shift()) await finish(item.realm, item.sx, item.sz);
+          const hands = Array.from({ length: realm.sea === undefined ? 2 : 12 }, async () => {
+            for (let item = items.shift(); item; item = restless ? undefined : items.shift()) await (item.only ? ground : finish)(item.realm, item.sx, item.sz);
           });
           await Promise.all(hands);
-        }, "boden");
+        }, urgent ? "ankunftsland" : "boden");
       } catch (error) {
         failures++;
         if (!(error instanceof NotNow)) report("Land der eigenen Welten", error);

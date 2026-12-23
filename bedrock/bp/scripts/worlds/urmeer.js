@@ -52,4 +52,4 @@ export function* shape(X, Z) {
   under(ground, THICK);
   return { X, Z, layers: [ground], land, height, sea: SEA };
 }
-export const realm = { thick: THICK, name: "urmeer", id: "kingdomsatwar:urmeer", lands, skins, shape, sea: SEA, fall: 30, rings: 1 };
+export const realm = { thick: THICK, name: "urmeer", id: "kingdomsatwar:urmeer", lands, skins, shape, sea: SEA, fall: 30, rings: 1, hasty: true };

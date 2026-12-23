@@ -127,7 +127,7 @@ class Sample:
             self.parts.append((part["name"], part["info"], (x0, y0, z0), cells.reshape(shape).transpose(0, 2, 1)))
             first, done = last, done + size
         self.frames()
-        self.parts = [(n, i, *((o, None) if c is None else bedded(self.data["palette"], o, repair(self.data["palette"], self.sea(o, c))))) for n, i, o, c in self.parts]
+        self.parts = [(n, i, *((o, None) if c is None else stood(self.data["palette"], *bedded(self.data["palette"], o, repair(self.data["palette"], self.sea(o, c)))))) for n, i, o, c in self.parts]
 
     def sea(self, origin, cells) -> np.ndarray:
         """Meerwasser bleibt, wie es ist (−1): Wasser zu setzen ist auf Bedrock teuer – jeder Block kommt in eine Warteschlange, und die wird mit
@@ -225,11 +225,41 @@ def block_entity(java: str, block: Block, nbt: dict | None, seed: int) -> dict |
                 "MaxSpawnDelay": short(nbt.get("MaxSpawnDelay", 800)), "SpawnCount": short(nbt.get("SpawnCount", 4)),
                 "MaxNearbyEntities": short(nbt.get("MaxNearbyEntities", 6)), "RequiredPlayerRange": short(nbt.get("RequiredPlayerRange", 16)),
                 "SpawnRange": short(nbt.get("SpawnRange", 4)), "DisplayEntityWidth": 0.6, "DisplayEntityHeight": 1.8, "DisplayEntityScale": 1.0}
+    if name == "trial_spawner":
+        return trial_spawner(nbt)
+    if name == "vault":
+        return vault(nbt)
     if "LootTable" in nbt and name in ENTITY_IDS:
         # (der Samen 0 heißt: jedes Mal neu gewürfelt)
         return {"id": ENTITY_IDS[name], "LootTable": loot_path(nbt["LootTable"]), "LootTableSeed": 0, "isMovable": byte(1),
                 **({"sherds": ["minecraft:brick"] * 4} if name == "decorated_pot" else {"Findable": byte(0)})}
     return None
+
+
+#: Prüfungsspawner: Art im Namen der Java-Einstellung -> Wesen, Beutetabelle seiner Ausrüstung
+TRIALS = {"poison_skeleton": "bogged", "baby_zombie": "zombie"}
+
+
+def trial_spawner(nbt: dict) -> dict:
+    """In Java nennt der Block nur seine Einstellung („trial_chamber/slow_ranged/stray/normal“); in Bedrock trägt er sie selbst."""
+    _, *group, kind, _ = nbt["normal_config"].split("/")
+    mob, slow, breeze = entity("minecraft:" + TRIALS.get(kind, kind)), "slow_ranged" in group, kind == "breeze"
+    pace = {"simultaneous_mobs": 4.0 if slow else 1.0 if breeze else 3.0, "simultaneous_mobs_added_per_player": 2.0 if slow else 0.5,
+            "ticks_between_spawn": 160 if slow else 20, "total_mobs": 2.0 if breeze else 6.0, "total_mobs_added_per_player": 1.0 if breeze else 2.0, "spawn_range": 4,
+            "target_cooldown_length": 36000, "spawn_potentials": [{"TypeId": mob, "Weight": 1}]}
+    eject = lambda path, consumables, key: [{"data": f"loot_tables/spawners/{path}/consumables.json", "weight": consumables},  # noqa: E731
+                                            {"data": f"loot_tables/spawners/{path}/key.json", "weight": key}]
+    return {"id": "TrialSpawner", "isMovable": byte(1), "required_player_range": 14, "normal_config": {**pace, "loot_tables_to_eject": eject("trial_chamber", 1, 1)},
+            "ominous_config": {**pace, **({"simultaneous_mobs": 2.0, "total_mobs": 4.0} if breeze else {}), "loot_tables_to_eject": eject("ominous/trial_chamber", 7, 3),
+                               "items_to_drop_when_ominous": "loot_tables/spawners/trial_chamber/items_to_drop_when_ominous.json"},
+            "spawn_data": {"TypeId": mob, "Weight": 1}}
+
+
+def vault(nbt: dict) -> dict:
+    config = nbt.get("config", {})
+    return {"id": "Vault", "isMovable": byte(1), "config": {
+        "activation_range": 4.0, "deactivation_range": 4.5, "loot_table": loot_path(config.get("loot_table", "minecraft:chests/trial_chambers/reward")),
+        "override_loot_table_to_display": "", "key_item": {"Name": config["key_item"]["id"], "Count": byte(1), "Damage": short(0), "WasPickedUp": byte(0)}}}
 
 
 def _line(text):
@@ -384,6 +414,24 @@ def bedded(java: list, origin, cells: np.ndarray):
     return origin, cells
 
 
+def stood(java: list, origin, cells: np.ndarray):
+    """Schleifsteine hält Java auch ohne Wand „an der Wand“; auf Bedrock fielen sie ab. Wo keine Wand ist, stehen sie hier auf dem Boden."""
+    for i, state in enumerate(list(java)):
+        if not state.startswith("minecraft:grindstone[") or "face=wall" not in state:
+            continue
+        dx, _, dz = SIDES[LEFT[LEFT[parse(state)[1]["facing"]]]]
+        for x, y, z in np.argwhere(cells == i):
+            a, c = x + dx, z + dz
+            behind = cells[a, y, c] if 0 <= a < cells.shape[0] and 0 <= c < cells.shape[2] else -1
+            if behind >= 0 and java[behind] != "minecraft:air":
+                continue
+            floor = state.replace("face=wall", "face=floor")
+            if floor not in java:
+                java.append(floor)
+            cells[x, y, z] = java.index(floor)
+    return origin, cells
+
+
 CORNERS = ("straight", "inner_left", "inner_right", "outer_left", "outer_right")
 LEFT = {"north": "west", "west": "south", "south": "east", "east": "north"}
 
@@ -476,6 +524,8 @@ class Mason:
                 sides = [[_line(t) for t in nbt[side]["messages"]] for side in ("front_text", "back_text")]
                 if any(any(s) for s in sides):
                     signs.append([*at, sides[0], *([sides[1]] if any(sides[1]) else [])])
+            if (nbt.get("Item") or {}).get("id") == "minecraft:elytra":
+                marks.append(["elytra", *at])
             if "Book" in nbt:
                 content = next(iter(v for k, v in nbt["Book"].get("components", {}).items() if k.endswith("written_book_content")), None)
                 if content:
