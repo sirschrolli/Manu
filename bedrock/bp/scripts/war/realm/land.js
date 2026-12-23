@@ -1,7 +1,7 @@
 // Land und Grenzen: Wer eine Siedlung regiert, steckt mit Grenzsteinen ihr Land ab – auch auf Kosten eines Reichs, aber dann herrscht Krieg. An den Grenzen der
 // Reiche stehen Steine mit beiden Namen; wer einen bricht, begeht Grenzfrevel. Wer ein Land betritt, erfährt, wem es gehört.
-import { world } from "@minecraft/server";
-import { emit, on } from "../../core/bus.js";
+import { system, world } from "@minecraft/server";
+import { ask, emit, on } from "../../core/bus.js";
 import { block } from "../../core/components.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
@@ -265,10 +265,16 @@ function look(player) {
     announceRealm(player, realm);
   } else if (before !== undefined) actionbar(player, t("realm.kingdomsatwar.enter", colored(realm)));
 }
+// Wer eben erst angekommen ist, soll in Ruhe lesen, was die Chronik ihm sagt: Bis dahin stellt sich kein Reich vor
+const CALM = 900, calm = new Map();
 every(40, () => {
-  for (const player of everyone()) if (player.dimension.id === OVER && player.getGameMode() !== "Spectator") look(player);
+  for (const player of everyone()) {
+    if (player.dimension.id !== OVER || player.getGameMode() === "Spectator") continue;
+    if (ask("waiting", { player })) calm.set(player.id, system.currentTick + CALM);
+    else if (!(calm.get(player.id) > system.currentTick)) look(player);
+  }
 }, "Reiche entdecken");
-world.afterEvents.playerLeave.subscribe(({ playerId }) => void where.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void (where.delete(playerId), calm.delete(playerId)));
 
 // Wer einen Grenzstein in der Hand hält, sieht sein Land: golden die Grenze, eine kleine Säule über jedem Stein
 const SHOW = 48;

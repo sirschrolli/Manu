@@ -6,6 +6,10 @@ import { LINES } from "../data/lines.js";
 let known;
 export const watchKeys = check => void (known = check);
 
+// … und `heard`, was der Spieler liest: Chat („chat“), die Zeile über der Schnellleiste („bar“), große Titel („title“). (tests/lib/augen.js)
+let heard;
+export const watchTexts = fn => void (heard = fn);
+
 /** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. (Tränke nennt das Spiel „%potion.heal.name“: Das „%“ fällt weg.) */
 export function t(key, ...args) {
   const translate = key?.[0] === "%" ? key.slice(1) : key;
@@ -41,7 +45,7 @@ export function mute(player, on = true) {
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => muted.delete(playerId));
 
-export const tell = (player, ...parts) => void (muted.has(player.id) ? muted.get(player.id).push(join(...parts)) : player.sendMessage(join(...parts)));
+export const tell = (player, ...parts) => void (heard?.(player, "chat", join(...parts)), muted.has(player.id) ? muted.get(player.id).push(join(...parts)) : player.sendMessage(join(...parts)));
 
 // Der Erzähler, eine Titelkarte oder das Intro sollen nicht mitten im Satz von „+3 Münzen“ überschrieben werden: Solange `hold` gilt, bleiben
 // die Zeilen der anderen weg (`free` fragt nach). `what`: "bar" (über der Schnellleiste) oder "title" (Bildmitte).
@@ -57,11 +61,12 @@ export function free(player, what = "bar") {
   return true;
 }
 
-export const actionbar = (player, ...parts) => void (free(player) && !muted.has(player.id) && player.onScreenDisplay.setActionBar(join(...parts)));
+export const actionbar = (player, ...parts) => void (free(player) && !muted.has(player.id) && (heard?.(player, "bar", join(...parts)), true) && player.onScreenDisplay.setActionBar(join(...parts)));
 
 /** Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks; `loud`: auch, wenn sonst Stille gilt (`mute`). */
 export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false } = {}) {
   if (muted.has(player.id) && !loud) return;
+  heard?.(player, "title", join(main), sub === undefined ? undefined : join(sub));
   hold(player, fadeIn + stay + fadeOut, "title");
   player.onScreenDisplay.setTitle(join(main), { subtitle: sub === undefined ? undefined : join(sub), fadeInDuration: fadeIn, stayDuration: stay, fadeOutDuration: fadeOut });
 }

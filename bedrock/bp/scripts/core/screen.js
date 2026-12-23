@@ -25,10 +25,15 @@ const screen = player => {
   return found;
 };
 
+// Auf dem Prüfserver schreibt `shown` mit, welche Texte in den Feldern stehen (tests/lib/augen.js); im fertigen Paket ist es leer.
+let shown;
+export const watchFields = fn => void (shown = fn);
+
 export function mark(player, name, content = "", { once = false, first = false } = {}) {
   const own = screen(player);
   if (once) {
     if (!allowed(player, name)) return;
+    shown?.(player, name, content);
     if (first) own.queue.unshift({ name, content });
     else own.queue.push({ name, content });
     return;
@@ -38,6 +43,7 @@ export function mark(player, name, content = "", { once = false, first = false }
   if (field?.text === text) return;
   own.fields.set(name, { text, content, dirty: true, sent: field?.sent ?? 0 });
   own.due = 0;
+  shown?.(player, name, content);
 }
 
 /** Was ein leeres Feld zeigt: Bilder und Schalter brauchen dafür ein Wort. */

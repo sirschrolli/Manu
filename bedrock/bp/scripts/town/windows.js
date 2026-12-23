@@ -4,7 +4,7 @@ import { world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { canAfford, hand, pay, price, total } from "../core/coins.js";
 import { emit } from "../core/bus.js";
-import { menuEntry } from "../core/hub.js";
+import { menuEntry, openHub } from "../core/hub.js";
 import { confirm, form, list } from "../core/menu.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { sound } from "../core/fx.js";
@@ -72,13 +72,19 @@ export async function openTown(player, town, note) {
   });
 }
 banner.open = openTown;
+/** Wer noch keine Siedlung hat, liest hier, wie man eine gründet. */
+const openStart = player => list(player, {
+  title: t("kaw.town.menu"),
+  body: lines(t("kaw.town.start"), ...[1, 2, 3].flatMap(n => ["", join(`§6${n}.§r `, t(`kaw.town.start.${n}`))])),
+  entries: [{ text: t("kaw.town.back"), icon: `${UI}arrow_left_white`, run: openHub }],
+});
 menuEntry({
   order: 20,
   text: t("kaw.town.menu"),
   icon: "textures/kaw/item/gold_coin",
-  show: player => ruled(player.id).length > 0,
   run: player => {
     const all = ruled(player.id);
+    if (!all.length) return openStart(player);
     if (all.length === 1) return openTown(player, all[0]);
     return list(player, { title: t("kaw.town.menu"), entries: all.map(town => ({ text: town.name, info: tierName(tier(town)), icon: "textures/kaw/item/gold_coin", run: () => openTown(player, town) })) });
   },

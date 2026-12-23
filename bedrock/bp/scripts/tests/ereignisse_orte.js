@@ -133,7 +133,7 @@ probe("Expedition", async ({ ok, equal, player, dimension, at, wait }) => {
 probe("Kalender und Spielleiter", async ({ equal, player, wait }) => {
   const { me } = await player({ mode: "Creative" });
   const before = world.getAbsoluteTime();
-  answers(me, ["kaw.events.almanac.menu", "season.kingdomsatwar.winter", "gui.back"]);
+  answers(me, ["kaw.hub.books", "kaw.events.almanac.menu", "season.kingdomsatwar.winter", "gui.back"]);
   await openHub(me);
   answers(me, ["kaw.events.admin.title", "kaw.events.admin.blood_moon"]);
   await openAdmin(me);

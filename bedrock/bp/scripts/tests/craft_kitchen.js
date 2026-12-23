@@ -41,7 +41,7 @@ probe("kueche", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(countOf(me, s => s.typeId === "kingdomsatwar:recipe_card"), 0, "Karte verbraucht");
 
   // Kochbuch im Hauptmenü
-  answers(me, ["kaw.cook.book", "kitchen.kingdomsatwar.world.overworld", "goulash"]);
+  answers(me, ["kaw.hub.books", "kaw.cook.book", "kitchen.kingdomsatwar.world.overworld", "goulash"]);
   await openHub(me);
 
   // ein ganzes Gericht

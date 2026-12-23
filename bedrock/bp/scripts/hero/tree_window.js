@@ -20,7 +20,8 @@ const openIn = (data, names) => names.filter(name => !blocked(data, name)).lengt
 /** Freie Punkte – steht über jedem Fenster des Baums. */
 const head = data => {
   const free = unspent(data);
-  return free ? ["§a", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free), "§r"] : ["§7", t("gui.kingdomsatwar.character.points.none"), "§r"];
+  if (free) return ["§a", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free), "§r"];
+  return ["§7", t(earned(data) ? "gui.kingdomsatwar.character.points.none" : "kaw.hero.tree.first"), "§r"];
 };
 
 /** Ein Knoten als Knopf: Zeichen, Name in der Farbe seines Asts, Punkte – darunter, was er bringt oder was ihn öffnet. */

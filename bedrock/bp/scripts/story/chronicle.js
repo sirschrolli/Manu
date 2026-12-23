@@ -3,13 +3,14 @@
 import { CommandPermissionLevel, CustomCommandStatus, ItemStack, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { command } from "../core/components.js";
+import { everyone } from "../core/everyone.js";
 import { hubBody, menuEntry, openHub } from "../core/hub.js";
 import { form, list } from "../core/menu.js";
 import { actionbar, join, lines, para, t, tell } from "../core/text.js";
-import { guard, later, soon } from "../core/time.js";
+import { every, guard, later, soon } from "../core/time.js";
 import { STORY } from "../data/story.js";
 import { bearing, ELEMENTS, partOf, PARTS, roundish } from "./chapters.js";
-import { aim, nearestNest, nestName, pointer, shardWaits, storyTarget, target } from "./guide.js";
+import { aim, nearestNest, nestName, pointer, shardWaits, storyTarget, target, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
 import { lostEntries } from "./keepsakes.js";
 import { chapterGoal, chapterLabel, chapterName } from "./narrator.js";
@@ -126,7 +127,7 @@ export function openChronicle(player) {
     entries: [
       ...lostEntries(player),
       { text: t("kaw.story.read"), icon: ICON("chronicle"), run: p => openChapter(p, part) },
-      { text: t("kaw.story.guide"), info: found ? pointer(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.none"), icon: ICON("dragon_compass_icon"), run: openGuide },
+      { text: t("kaw.story.guide"), info: found ? pointer(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.free"), icon: ICON("dragon_compass_icon"), run: openGuide },
       { text: t("kaw.story.chapters"), icon: ICON("fire_seal_shard"), run: openChapters },
       { text: t("kaw.story.places"), icon: ICON("waystone_compass_16"), run: openPlaces },
       { text: t("kaw.story.bosses"), icon: ICON("shattered_crown"), run: openBosses },
@@ -141,8 +142,8 @@ export function openChapter(player, part) {
   const name = t(`chapter.kingdomsatwar.${part.id}`);
   const tasks = goals(player, part);
   return list(player, {
-    title: join(label, " – ", name),
-    body: lines(...tasks, ...(tasks.length ? [""] : []), ...(part.id === "dragons" ? [...dragons(player), "", sealLine(), ""] : []), para(`chronicle.kingdomsatwar.${part.id}.text`)),
+    title: name,
+    body: lines(join("§l§6", label, "§r"), "", ...tasks, ...(tasks.length ? [""] : []), ...(part.id === "dragons" ? [...dragons(player), "", sealLine(), ""] : []), para(`chronicle.kingdomsatwar.${part.id}.text`)),
     entries: [{ text: t("kaw.story.back"), run: openChapters }],
   });
 }
@@ -181,7 +182,8 @@ export function openGuide(player) {
     title: t("kaw.story.guide"),
     body: t("kaw.story.guide.body"),
     entries: [
-      { text: t("kaw.story.guide.story"), info: goalNow ? goalNow.name : t("kaw.story.guide.none"), icon: ICON("chronicle"), run: choose(null) },
+      { text: t("kaw.story.guide.story"), info: goalNow ? goalNow.name : t("kaw.story.guide.free"), icon: ICON("chronicle"), run: choose(null) },
+      player.dimension.id === OVERWORLD && { text: t("kaw.story.guide.village"), icon: ICON("map_village"), run: toVillage },
       ...(guide === "off" ? [] : [{ text: t("kaw.story.guide.turn_off"), run: choose("off") }]),
       ...(near.length ? [{ header: t("kaw.story.guide.known") }] : []),
       ...near.map(({ place, x, z, found }) => ({ text: placeName(place), info: said("where.exact", roundish(found.distance), direction(found)), run: choose({ place, x, z, dimension: here }) })),
@@ -302,9 +304,24 @@ command({ name: "kingdomsatwar:chronik", description: "Chronik des Siegels / Chr
 });
 
 menuEntry({ order: 0, text: t("kaw.story.menu"), icon: ICON("chronicle"), run: openChronicle });
+/** Dieses Ziel ist erreicht, sobald er das Hauptmenü einmal aufgeschlagen hat. */
+const OPENED = "menu_opened";
 // Über dem Hauptmenü steht immer, wo man gerade ist und was als Nächstes kommt
 hubBody(player => {
+  reach(player, OPENED);
   const now = current(player);
   const next = chapterGoal(now);
   return next ? lines(heading(now), join("§e", t("chapter.kingdomsatwar.goal", next), "§r")) : heading(now);
 });
+
+// Wer das Menü nach ein paar Minuten noch nie geöffnet hat, erfährt es noch einmal
+const REMIND = [2, 6, 12];
+const minutes = new Map();
+every(1200, () => {
+  for (const player of everyone()) {
+    if (has(player, OPENED) || has(player, "chronicle_read") || !has(player, "chronicle_given") || ask("waiting", { player })) continue;
+    minutes.set(player.id, (minutes.get(player.id) ?? 0) + 1);
+    if (REMIND.includes(minutes.get(player.id)) && (holds(player) || giveChronicle(player))) tell(player, "§e", t("kaw.story.remind"));
+  }
+}, "Erinnerung ans Menü");
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void minutes.delete(playerId));

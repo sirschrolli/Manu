@@ -1,2 +1,10 @@
 kaw.hub.title=Chronik
 kaw.hub.body=Was möchtest du aufschlagen?
+kaw.hub.books=Bücher und Kalender
+kaw.hub.books.body=Hier schlägst du nach.
+kaw.hub.more=Mehr …
+kaw.menu.page=Seite %s von %s
+kaw.menu.page.slider=Seite
+kaw.menu.next=Weiter
+kaw.menu.previous=Seite zurück
+kaw.menu.choose_page=Seite wählen

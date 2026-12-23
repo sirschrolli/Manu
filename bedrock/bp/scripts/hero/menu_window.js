@@ -20,6 +20,8 @@ import { goalLine, openNode, openTree } from "./tree_window.js";
 import { unspent } from "./tree.js";
 
 const ICONS = "textures/kaw/gui/hero/";
+/** Bis zu dieser Stufe steht im Fenster, wofür es Heldenerfahrung gibt. */
+const NEWCOMER = 5;
 const extra = [];
 /** Weitere Einträge im Fenster des Helden: { order, text, info, icon, run, show } (Texte dürfen Funktionen des Spielers sein). */
 export function heroEntry(entry) {
@@ -37,6 +39,7 @@ export function openHero(player) {
     ["§7", t("gui.kingdomsatwar.character.biomes", data.biomes.length), "   ", G.skull, " ", data.deaths],
     ["§c", t("gui.kingdomsatwar.character.hearts", data.crystals.heart, CRYSTAL.MAX), "   §b", t("gui.kingdomsatwar.character.mana", data.crystals.mana, CRYSTAL.MAX)],
   ];
+  if (level < NEWCOMER) body.push(["§e", t("kaw.hero.how")]);
   const goal = goalLine(data);
   if (goal) body.push(goal);
   if (has(player, "immortal")) {

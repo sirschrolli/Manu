@@ -1,2 +1,10 @@
 kaw.hub.title=Chronicle
 kaw.hub.body=What would you like to open?
+kaw.hub.books=Books and calendar
+kaw.hub.books.body=Look things up here.
+kaw.hub.more=More …
+kaw.menu.page=Page %s of %s
+kaw.menu.page.slider=Page
+kaw.menu.next=Next page
+kaw.menu.previous=Previous page
+kaw.menu.choose_page=Choose a page

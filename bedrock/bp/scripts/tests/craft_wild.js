@@ -91,7 +91,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   await act("interactEntity", wanderer.id);
   await wait(4);
   equal(legendsOf(me).length, 1, "nur eine Sage je Wanderer");
-  answers(me, ["kaw.saga.menu", "place.kingdomsatwar"]);
+  answers(me, ["kaw.hub.books", "kaw.saga.menu", "place.kingdomsatwar"]);
   await openHub(me);
   await tellSaga(me, "Probe", me.location);
   equal(legendsOf(me).length, 2, "die nächste von einem anderen Ort");

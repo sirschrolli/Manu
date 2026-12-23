@@ -13,6 +13,7 @@ import { guard, later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
 import { STORY } from "../data/story.js";
 import * as chains from "./chains.js";
+import { toVillage } from "./guide.js";
 import * as icons from "./icons.js";
 import { ground } from "./ambush.js";
 import { thingName } from "./names.js";
@@ -65,6 +66,7 @@ export function openBoard(player, herald) {
   if (herald) body.push(join("§7", t("gui.kingdomsatwar.quests.fresh", t("kaw.quest.hours", hours(untilTomorrow()))), "§r"));
   else body.push(join("§7", t("kaw.quest.where"), "§r"));
   if (chain) body.push("", join("§6", chains.stepName(chain, step), "§r"), chains.goalOf(player, chain, step));
+  if (!herald && player.dimension.id === "minecraft:overworld") entries.unshift({ text: t("kaw.quest.way"), icon: ITEM("map_village"), run: toVillage });
   return list(player, { title: herald ? t("gui.kingdomsatwar.quests.title") : t("kaw.quest.book"), body: lines(...body), entries });
 }
 

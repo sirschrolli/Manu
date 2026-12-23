@@ -1,4 +1,8 @@
 kaw.town.menu=Siedlung
+kaw.town.start=Noch hast du keine Siedlung. So gründest du eine:
+kaw.town.start.1=Stell an der Werkbank ein Stadtbanner her: ein Goldbarren, zwei Banner, ein Stock und drei Steinziegel.
+kaw.town.start.2=Stell es dort auf, wo deine Siedlung entstehen soll – am besten auf ebenem Grund.
+kaw.town.start.3=Tippe das Banner an: Dort heuerst du Bürger an und nimmst Baupläne. Münzen bekommst du für Aufträge, aus Truhen und von Räubern.
 kaw.town.back=Zurück
 kaw.town.yes=Ja
 kaw.town.no=Nein

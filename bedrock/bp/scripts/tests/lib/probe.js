@@ -16,6 +16,7 @@ import { watchKeys } from "../../core/text.js";
 import { KEYS } from "../../data/keys.js";
 import { LINES } from "../../data/lines.js";
 import { skipStart } from "../../story/start.js";
+import { scene } from "./augen.js";
 import { settle } from "../../world/places.js";
 import { tally } from "./names.js";
 
@@ -90,6 +91,7 @@ async function runAll() {
   const totals = [0, 0];
   for (const { name, run, seconds } of probes) {
     await floor(dimension);
+    scene(name);
     let good = 0;
     const bad = [];
     const ok = (condition, text) => {

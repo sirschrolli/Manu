@@ -1,4 +1,8 @@
 kaw.town.menu=Settlement
+kaw.town.start=You have no settlement yet. This is how you found one:
+kaw.town.start.1=Craft a town banner at the crafting table: one gold ingot, two banners, one stick and three stone bricks.
+kaw.town.start.2=Place it where your settlement shall rise – level ground is best.
+kaw.town.start.3=Tap the banner to hire citizens and take building plans. Quests, chests and bandits bring you coins.
 kaw.town.back=Back
 kaw.town.yes=Yes
 kaw.town.no=No

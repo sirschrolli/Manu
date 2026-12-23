@@ -56,12 +56,18 @@ function chapterMenu(player, name) {
   });
 }
 
+/** Zuerst, was schon einmal am Haken hing, dann die Schatten; beides vom Gewöhnlichen zum Seltenen. */
+const order = (log, fish) => {
+  const mine = new Set(fish.filter(number => log.fish[species(number).id]));
+  return [...fish].sort((a, b) => mine.has(b) - mine.has(a) || rarityOf(a) - rarityOf(b) || a - b);
+};
+
 function waterMenu(player, name, group) {
   const log = logOf(player);
   return list(player, {
     title: group.name, body: t(`fishing.kingdomsatwar.chapter.${name}`),
     entries: [
-      ...[...group.fish].sort((a, b) => rarityOf(a) - rarityOf(b) || a - b).map(number => {
+      ...order(log, group.fish).map(number => {
         const fish = species(number), known = log.fish[fish.id];
         return {
           text: known ? fishName(fish.id) : "???", icon: picture(fish, known), info: join(t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), known ? ` · ${known[1]} cm · ×${known[0]}` : ""),

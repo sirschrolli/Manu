@@ -87,3 +87,14 @@ answer("locate", ({ id, from, dimension }) => {
   const place = whereabouts(String(id).replace(/^.*:/, ""), from, dimension);
   return place && { x: place.x, y: place.y, z: place.z, dimension: place.dimension.id, standing: place.standing };
 });
+
+// ------------------------------------------------------------------------------------------------ Das nächste Dorf
+const VILLAGES = ["village_clay", "village_nordic", "village_stilt", "village_timber"], CLOSE = 800, WIDE = 3000;
+/** Eines, das in der Nähe schon steht oder vorgemerkt ist – sonst wird im nächsten passenden Land eines vorgemerkt. (Dauert einen Augenblick.) */
+export async function nearestVillage(dimension, from) {
+  const known = within => placesNear(dimension, from, within, undefined, true).find(place => VILLAGES.includes(place.kind));
+  if (known(CLOSE)) return known(CLOSE);
+  const found = [];
+  for (const kind of VILLAGES) found.push(await nearest(kind, dimension, from));
+  return found.filter(Boolean).sort((a, b) => a.distance(from) - b.distance(from))[0] ?? known(WIDE);
+}

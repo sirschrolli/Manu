@@ -3,10 +3,11 @@
 import { LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
-import { actionbar, t } from "../core/text.js";
+import { actionbar, t, tell } from "../core/text.js";
 import { every } from "../core/time.js";
 import { bearing, ELEMENTS, roundish } from "./chapters.js";
 import * as icons from "./icons.js";
+import { nearestVillage } from "./locate.js";
 import { locate, placeName } from "./places.js";
 import { current, defeated, lair, DEFEATED, own, seal } from "./state.js";
 import { TARGETS } from "./track.js";
@@ -68,6 +69,21 @@ export function aim(player, guide) {
   point(player);
 }
 
+/** Richtet den Wegweiser auf das nächste Dorf: Dort warten Aufträge, Händler und Söldner. Ist man da, zeigt er wieder zum Ziel der Geschichte. */
+export async function toVillage(player) {
+  const place = await nearestVillage(player.dimension, player.location);
+  if (!player.isValid) return;
+  if (!place) return void tell(player, "§7", t("kaw.story.guide.village.none"));
+  aim(player, { place: place.kind, x: Math.round(place.x), z: Math.round(place.z), dimension: "overworld", once: true });
+  player.playSound("lodestone_compass.link_compass_to_lodestone");
+  tell(player, t("kaw.story.guide.set"), " ", pointer(player));
+}
+const THERE = 40;
+function arrived(player) {
+  const { guide } = own.of(player);
+  if (guide?.once && player.dimension.id === full(guide.dimension) && bearing(player.location, guide).distance < THERE) aim(player, null);
+}
+
 /** „Siegelkreis · 340 Blöcke“ mit einem Pfeil, der sich mit dem Blick dreht. */
 export function pointer(player, found = target(player)) {
   if (!found) return undefined;
@@ -96,7 +112,11 @@ function point(player) {
 }
 
 every(40, () => {
-  for (const player of everyone()) if (!ask("waiting", { player })) point(player);
+  for (const player of everyone()) {
+    if (ask("waiting", { player })) continue;
+    arrived(player);
+    point(player);
+  }
 }, "Wegweiser");
 const BOOK = "kingdomsatwar:chronicle";
 every(8, () => {

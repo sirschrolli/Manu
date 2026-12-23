@@ -40,4 +40,4 @@ const openSeason = (player, name) => list(player, {
   entries: [{ text: t("gui.back"), icon: `textures/kaw/gui/season/${name}`, run: () => openAlmanac(player) }],
 });
 
-menuEntry({ order: 40, text: () => join(key("menu"), "§r §8", seasonName(season())), get icon() { return `textures/kaw/gui/season/${season()}`; }, run: openAlmanac });
+menuEntry({ order: 64, text: () => join(key("menu"), "§r §8", seasonName(season())), get icon() { return `textures/kaw/gui/season/${season()}`; }, run: openAlmanac });
