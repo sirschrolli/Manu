@@ -5,6 +5,8 @@
 #   BETA=1   Welt mit Beta-Schnittstellen und dem Hilfspaket „spieler“ daneben: Proben können simulierte Spieler herbeiholen (das Addon selbst
 #            benutzt weiter nur stabile Schnittstellen)
 #   SAMEN=7  Weltsamen
+#   Eine Probe kann prüfen, was einen Absturz übersteht: Schreibt sie „[KAW] ABSTURZ“, stirbt der Server auf der Stelle (kill -9), bei
+#   „[KAW] NEUSTART“ hält er ordentlich an – und beide Male startet er mit derselben Welt noch einmal (höchstens viermal).
 #   FLACH=1  flache Welt im Kreativmodus; WELT_RAUS=1 schreibt sie danach (ohne Pakete) als base64 ins Protokoll – daraus wird die fertige Welt
 #            einer Probefassung (tools/welt.py)
 set -uo pipefail
@@ -22,7 +24,8 @@ lauf() { # lauf SEKUNDEN MUSTER – startet, wartet auf das Muster, beendet
   exec 3> ein
   local an=0 aus=0
   for _ in $(seq 1 "$1"); do
-    grep -q "$2\|^ENDE" ausgabe.txt && break
+    grep -q "$2\|^ENDE\|\[KAW\] NEUSTART" ausgabe.txt && break
+    if grep -q "\[KAW\] ABSTURZ" ausgabe.txt; then pkill -9 -x bedrock_server; exec 3>&-; sleep 2; return; fi
     # Eine Probe misst, was die Skripte kosten: zwischen „[KAW] PROFIL AN Name“ und „[KAW] PROFIL AUS“ schreibt der Server mit (tools/profil.py wertet aus)
     if [ "$(grep -c "\[KAW\] PROFIL AN" ausgabe.txt)" -gt $an ]; then an=$((an + 1)); echo "script profiler start" >&3; fi
     if [ "$(grep -c "\[KAW\] PROFIL AUS" ausgabe.txt)" -gt $aus ]; then aus=$((aus + 1)); echo "script profiler stop" >&3; fi
@@ -67,7 +70,12 @@ json.dump([pack(p) for p in sys.argv[2:]], open(sys.argv[1], 'w'))
 PY
 [ -n "$RP" ] && python3 -c 'import json,sys; h=json.load(open(sys.argv[1]+"/manifest.json"))["header"]; json.dump([{"pack_id":h["uuid"],"version":h["version"]}], open(sys.argv[2],"w"))' "$RP" "worlds/$WELT/world_resource_packs.json"
 MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] && MUSTER="\[KAW\] PROBEN ENDE"
-lauf "$ZEIT" "$MUSTER"
+lauf "$ZEIT" "$MUSTER"; : > alles.txt
+for _ in 1 2 3 4; do
+  grep -q "\[KAW\] \(ABSTURZ\|NEUSTART\)" ausgabe.txt || break
+  cat ausgabe.txt >> alles.txt; echo "---- noch einmal mit derselben Welt" >> alles.txt; lauf "$ZEIT" "$MUSTER"
+done
+cat ausgabe.txt >> alles.txt; mv alles.txt ausgabe.txt
 grep -v "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt
 grep -q "\[KAW\] PROFIL AN" ausgabe.txt && python3 "$HIER/profil.py" "$ARBEIT" "$(grep -o "\[KAW\] PROFIL AN .*" ausgabe.txt | cut -c17- | tr '\n' '|')"
 if [ -n "${WELT_RAUS:-}" ]; then

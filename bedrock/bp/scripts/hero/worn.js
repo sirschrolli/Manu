@@ -73,11 +73,18 @@ export function sheetOf(names) {
 export function refreshWorn(player) {
   lists.delete(player.id);
   setStats(player, "zubehoer", silent(player) ? undefined : sheetOf(pieces(player)));
-  const at = kind => worn(player)[SLOTS[kind][0]], stack = kind => (at(kind) ? thaw(at(kind)) : undefined);
-  show(player, "pack", stack("back"));
-  for (const kind of ["hood", "tabard", "cloak"]) show(player, kind, stack(kind));
+  showPack(player, !unpacked.has(player.id));
+  for (const kind of ["hood", "tabard", "cloak"]) show(player, kind, stackAt(player, SLOTS[kind][0]));
 }
 onJoin(refreshWorn);
+const stackAt = (player, place) => (worn(player)[place] ? thaw(worn(player)[place]) : undefined);
+/** Wessen Rucksack gerade nicht am Rücken hängt, sondern offen vor ihm steht. */
+const unpacked = new Set();
+export function showPack(player, visible) {
+  if (visible) unpacked.delete(player.id);
+  else unpacked.add(player.id);
+  show(player, "pack", visible ? stackAt(player, SLOTS.back[0]) : undefined);
+}
 
 // ------------------------------------------------------------------------------------------------ Anlegen und Ablegen
 function changed(player, id) {
@@ -120,10 +127,9 @@ export function unequip(player, place) {
   changed(player, old.id);
   return true;
 }
-/** Ersetzt, was auf einem Platz liegt (der Rucksack merkt sich etwas), ohne Klang. */
-export function replace(player, place, stack) {
-  if (stack) worn(player)[place] = freeze(stack);
-  else delete worn(player)[place];
+/** Ändert ein Teil, das er trägt: `change(stack)` gibt den neuen Stapel zurück (der Rucksack bekommt seine Kennung, seine Beschreibung). */
+export function replace(player, place, change) {
+  worn(player)[place] = freeze(change(thaw(worn(player)[place])));
   book.touch(player);
 }
 
@@ -142,7 +148,10 @@ world.afterEvents.itemUse.subscribe(guard("Zubehör anlegen", ({ source: player,
 export function dropWorn(player, at, dimension, lost = false) {
   const own = Object.values(worn(player));
   if (!own.length) return 0;
-  if (!lost) for (const piece of own) dimension.spawnItem(thaw(piece), at);
+  for (const piece of own) {
+    if (!lost) dimension.spawnItem(thaw(piece), at);
+    else if (PACKS.includes(piece.id)) emit("pack_lost", { stack: thaw(piece) });
+  }
   book.of(player).slots = {};
   changed(player);
   return own.length;

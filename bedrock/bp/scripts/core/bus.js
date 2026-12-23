@@ -6,6 +6,7 @@
 //   talent_learned     player, id, points                             Held
 //   biome_found        player, id, count                              Held (jedes Biom einmal je Spieler)
 //   worn_changed       player, id, worn                               Held (Schmuck, Kleidung oder Rucksack an- oder abgelegt)
+//   pack_lost          stack                                          wer einen Rucksack für immer verschwinden lässt (sein Inhalt wird vergessen)
 //   enemy_killed       player, entity, id, weapon, cause              core (unten; cause: EntityDamageCause des tödlichen Treffers)
 //   boss_started       boss, id, players, home, lair, music           Bosse (er erwacht; `lair`: woran er gebunden ist – Hort, Schrein, Dungeonraum)
 //   boss_phase         boss, id, lair, phase                          Bosse (die nächste Phase beginnt)

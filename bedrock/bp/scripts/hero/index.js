@@ -21,6 +21,8 @@ import "./worn.js";
 import "./worn_effects.js";
 import "./menu_window.js";
 import "./worn_window.js";
+import "./backpack.js";
+import "./pack_guard.js";
 import "./answers.js";
 import "./admin.js";
 import "./commands.js";

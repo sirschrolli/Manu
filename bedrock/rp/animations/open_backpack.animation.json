@@ -1,0 +1,16 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.open_backpack.appear": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.7,
+      "bones": {
+        "pack": {
+          "scale": { "0.0": 0.2, "0.12": 1.12, "0.2": 0.96, "0.28": 1 },
+          "position": { "0.0": [0, 4, 0], "0.14": [0, 0, 0] }
+        },
+        "flap": { "rotation": { "0.26": [0, 0, 0], "0.46": [118, 0, 0], "0.56": [100, 0, 0], "0.7": [106, 0, 0] } }
+      }
+    }
+  }
+}

@@ -36,10 +36,12 @@ export function teach(player, skills, level = 1000) {
 /** Ab jetzt gelingt ihm alles, was sonst vom Zufall abhängt. */
 export const blessed = (player, on = true) => void (on ? lucky.add(player.id) : lucky.delete(player.id));
 
-/** Ein Wesen, das stillhält: ohne Kampfstil (sonst würfelte ihn das Thema „Monster“ aus), ohne Kraft, ohne Brand. */
+/** Ein Wesen, das stillhält: ohne Kampfstil (sonst würfelte ihn das Thema „Monster“ aus), ohne Rüstung (auf „schwer“ tragen Zombies mitunter welche, sogar
+ *  verzauberte), ohne Kraft, ohne Brand. */
 export function dummy(dimension, id, at) {
   const entity = dimension.spawnEntity(id, at);
   entity.setDynamicProperty("kaw:style", JSON.stringify({ temper: null, move: null, tempo: 1 }));
+  for (const slot of ["armor.head", "armor.chest", "armor.legs", "armor.feet", "weapon.mainhand"]) entity.runCommand(`replaceitem entity @s slot.${slot} 0 air`);
   entity.addEffect("fire_resistance", 20000, { showParticles: false });
   entity.addEffect("slowness", 20000, { amplifier: 20, showParticles: false });
   entity.addEffect("weakness", 20000, { amplifier: 20, showParticles: false });
