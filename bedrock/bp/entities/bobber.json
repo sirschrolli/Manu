@@ -9,7 +9,15 @@
         "kingdomsatwar:state": { "type": "int", "range": [0, 4], "default": 0, "client_sync": true },
         "kingdomsatwar:line_yaw": { "type": "float", "range": [-181.0, 181.0], "default": 0.0, "client_sync": true },
         "kingdomsatwar:line_pitch": { "type": "float", "range": [-91.0, 91.0], "default": 0.0, "client_sync": true },
-        "kingdomsatwar:line_len": { "type": "float", "range": [0.0, 64.0], "default": 0.0, "client_sync": true }
+        "kingdomsatwar:line_len": { "type": "float", "range": [0.0, 64.0], "default": 0.0, "client_sync": true },
+        "kingdomsatwar:eye_x": { "type": "float", "range": [0.0, 128.0], "default": 0.0, "client_sync": true },
+        "kingdomsatwar:eye_y": { "type": "float", "range": [0.0, 128.0], "default": 0.0, "client_sync": true },
+        "kingdomsatwar:eye_z": { "type": "float", "range": [0.0, 128.0], "default": 0.0, "client_sync": true },
+        "kingdomsatwar:tip_x": { "type": "float", "range": [-8.0, 8.0], "default": 0.0, "client_sync": true },
+        "kingdomsatwar:tip_y": { "type": "float", "range": [-8.0, 8.0], "default": 0.0, "client_sync": true },
+        "kingdomsatwar:tip_z": { "type": "float", "range": [-8.0, 8.0], "default": 0.0, "client_sync": true },
+        "kingdomsatwar:mine": { "type": "int", "range": [-1, 1], "default": 0, "client_sync": true },
+        "kingdomsatwar:fov": { "type": "float", "range": [30.0, 110.0], "default": 60.0, "client_sync": true }
       }
     },
     "components": {

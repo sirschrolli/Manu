@@ -169,6 +169,7 @@ class Bedrock:
         bones = self.pose(d, env)
         stage = int(state.get("stage", 0)) if side == "right" else 0
         geometry, texture = d["geometry"].get(f"stage_{stage}", d["geometry"]["default"]), d["textures"].get(f"stage_{stage}", d["textures"]["default"])
+        geometry = d["geometry"].get("cast", geometry) if state.get("cast") else geometry          # die ausgeworfene Rute (line.py)
         file = json.loads((self.rp / f"models/entity/item/{geometry.split('.')[-1]}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]
         image = Image.open(self.rp / (texture + ".png")).convert("RGBA")
         solid = np.asarray(image).copy()

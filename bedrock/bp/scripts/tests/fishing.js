@@ -55,6 +55,12 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   let cast = castOf(me);
   ok(cast && cast.state !== "fly" && cast.medium === "W", `Schwimmer treibt: ${cast?.state} ${cast?.medium} ${JSON.stringify(cast?.at)}`);
   ok(Math.abs(cast.at.y - 119.88) < 0.1 && cast.hook.getProperty("kingdomsatwar:line_len") > 2, `an der Oberfläche, Schnur ${cast.hook.getProperty("kingdomsatwar:line_len")}`);
+  // die Schnur: Das Gerät erfährt, wo Auge und Rutenspitze sind (auf 128 Blöcke genau, das genügt ihm)
+  const eye = { x: me.location.x, y: me.location.y + 1.62, z: me.location.z }, told = name => cast.hook.getProperty(`kingdomsatwar:${name}`), rest = v => ((v % 128) + 128) % 128;
+  ok(["x", "y", "z"].every(k => Math.abs(told(`eye_${k}`) - rest(eye[k])) < 0.01), `Auge ${["x", "y", "z"].map(k => told(`eye_${k}`))} ist ${JSON.stringify(eye)}`);
+  const far = Math.hypot(told("tip_x"), told("tip_z"));
+  ok(far > 0.7 && far < 1.2 && told("tip_y") < -0.3 && told("tip_y") > -0.6, `Rutenspitze von außen: ${far} weit, ${told("tip_y")} unter dem Auge`);
+  equal([told("mine"), told("fov"), me.getItemCooldown("kaw_cast") > 0], [0, 60, true], "nur der Angler selbst gilt als Angler; Sichtfeld; Rute weiß, dass sie ausgeworfen ist");
   console.warn(`[KAW] WARTEN ${cast.left} Ticks, ${JSON.stringify(cast.spot)}`);
   cast.left = 3;
   for (let i = 0; i < 60 && castOf(me)?.state !== "bite"; i++) await wait(2);
@@ -105,6 +111,11 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(castOf(me)?.hook.isValid, "verbrennt nicht");
   useRod(me);
   equal(castOf(me) ?? null, null, "eingeholt");
+  const hooks = () => dimension.getEntities({ type: "kingdomsatwar:bobber" });
+  await wait(3);
+  ok(hooks().length === 1 && hooks()[0].getProperty("kingdomsatwar:state") === 4, `der Schwimmer kommt an der Schnur zurück (${hooks().length})`);
+  await wait(10);
+  equal([hooks().length, me.getItemCooldown("kaw_cast")], [0, 0], "… und ist wieder an der Rute");
   dimension.runCommand("fill 4 118 -4 12 119 4 air");
 
   // Beutel, essen

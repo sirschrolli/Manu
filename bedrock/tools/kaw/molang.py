@@ -18,7 +18,7 @@ FUNCTIONS = {
     "math.random": lambda a, b: random.uniform(a, b), "math.random_integer": lambda a, b: random.randint(int(a), int(b)), "math.floor": math.floor, "math.ceil": math.ceil, "math.round": round,
     "math.abs": abs, "math.min": min, "math.max": max, "math.clamp": lambda v, a, b: max(a, min(b, v)), "math.sin": lambda d: math.sin(math.radians(d)), "math.cos": lambda d: math.cos(math.radians(d)),
     "math.mod": lambda a, b: math.fmod(a, b), "math.pow": lambda a, b: a ** b, "math.sqrt": math.sqrt, "math.exp": math.exp, "math.ln": math.log, "math.lerp": lambda a, b, f: a + (b - a) * f,
-    "math.atan2": lambda a, b: math.degrees(math.atan2(a, b)),
+    "math.atan2": lambda a, b: math.degrees(math.atan2(a, b)), "math.min_angle": lambda a: (a + 180) % 360 - 180,
 }
 
 
@@ -153,3 +153,14 @@ def run(expression, variables, queries=None):
         return compiled(expression)(variables, queries)
     except (TypeError, ZeroDivisionError, OverflowError) as e:
         raise MolangError(f"{e} in {expression}") from e
+
+
+def runs(script, variables, queries=None):
+    """Führt eine Folge von Zuweisungen aus (Vorarbeit eines Wesens: „variable.a = …; temp.b = …;“); alles landet in `variables`."""
+    for statement in (part.strip() for line in script for part in line.split(";")):
+        if not statement:
+            continue
+        name = re.match(r"(?:variable|v|temp|t)\.(\w+)\s*=(?!=)\s*", statement)
+        if not name:
+            raise MolangError(f"keine Zuweisung: {statement}")
+        variables[name[1].lower()] = run(statement[name.end():], variables, queries)

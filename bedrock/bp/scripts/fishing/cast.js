@@ -1,6 +1,5 @@
 // Auswerfen, Warten, Biss, Anziehen – für alle Angeln, auch die von Minecraft. Der Schwimmer ist ein eigenes Wesen (kingdomsatwar:bobber): So treibt er
-// auch auf Lava, in der Leere unter den Inseln und unter Wasser, und seine Schnur reicht von selbst zur Rutenspitze. Regeln: Java fishing/Fishing,
-// FishingHookMixin.
+// auch auf Lava, in der Leere unter den Inseln und unter Wasser. Seine Schnur: line.js. Regeln: Java fishing/Fishing, FishingHookMixin.
 import { world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
@@ -18,6 +17,7 @@ import { play, playing } from "../craft/play.js";
 import { loaded } from "../craft/station.js";
 import { land } from "./catch.js";
 import { drill } from "./fight.js";
+import { begin, end, lean, tell, tipOf } from "./line.js";
 import { has } from "./log.js";
 import { BAITS, haste, pickFish, rodPower, zoneBonus } from "./pick.js";
 import { openWater, spotOf } from "./places.js";
@@ -75,7 +75,12 @@ function throwHook(player) {
   hook.setRotation({ x: 0, y: 0 });
   // so weit wie die Angel von Minecraft: ein wenig nach oben, unter Wasser bremst es
   const speed = { x: view.x * 0.95 + rand(-0.02, 0.02), y: view.y * 0.95 + 0.22, z: view.z * 0.95 + rand(-0.02, 0.02) };
-  casts.set(player.id, { player, hook, rod: rod.stack.typeId, hand: rod.hand, dimension: player.dimension, at, speed, state: "fly", ticks: 0, dive: submerged(player) ? 0 : -1 });
+  const cast = { player, hook, rod: rod.stack.typeId, hand: rod.hand, dimension: player.dimension, at, speed, state: "fly", ticks: 0, dive: submerged(player) ? 0 : -1 };
+  casts.set(player.id, cast);
+  begin(cast);
+  // er löst sich von der Rutenspitze, fliegt aber dahin, wohin man zielt
+  const tip = tipOf(cast);
+  cast.aside = { x: tip.x - at.x, y: tip.y - at.y, z: tip.z - at.z };
   sound(player.dimension, "entity.fishing_bobber.throw", head, { volume: 0.5, pitch: rand(0.4, 0.6) });
   loop();
 }
@@ -84,13 +89,33 @@ const submerged = player => {
   return /water$/.test(player.dimension.getBlock(head)?.typeId ?? "") && player.isInWater;
 };
 
-/** Holt den Haken ein (nichts daran). */
-export function reelIn(cast, silent) {
+/** Holt den Haken ein: Er kommt an der Schnur zur Rutenspitze zurück. `gone`: Er ist einfach weg (Angler fort, Rute weggesteckt, zu weit). */
+export function reelIn(cast, silent, gone = silent) {
   casts.delete(cast.player.id);
   if (cast.hook.isValid) {
     if (!silent) sound(cast.dimension, "random.bow", cast.at, { volume: 0.3, pitch: 1.6 });
+    if (!gone) {
+      Object.assign(cast, { from: cast.at, back: 0 });
+      cast.hook.setProperty("kingdomsatwar:state", 4);
+      return void coming.add(cast);
+    }
     cast.hook.remove();
   }
+  end(cast);
+}
+/** Schwimmer auf dem Heimweg: in HOME Ticks, erst träge, dann schnell, in einem kleinen Bogen. */
+const coming = new Set(), HOME = 8;
+function comeHome(cast) {
+  const { player, hook, from } = cast, f = ++cast.back / HOME;
+  if (f < 1 && hook.isValid && player.isValid && player.dimension.id === cast.dimension.id) {
+    const tip = tipOf(cast), e = f * f * (3 - 2 * f), at = { x: from.x + (tip.x - from.x) * e, y: from.y + (tip.y - from.y) * e + Math.sin(Math.PI * f) * 0.5, z: from.z + (tip.z - from.z) * e };
+    hook.teleport(at, { rotation: { x: 0, y: 0 } });
+    return tell(cast);
+  }
+  coming.delete(cast);
+  if (hook.isValid) hook.remove();
+  if (!casts.has(player.id)) end(cast);                               // wer schon wieder ausgeworfen hat, dessen Schnur ist noch draußen
+  return undefined;
 }
 
 // ------------------------------------------------------------------------------------------- der Schwimmer
@@ -202,7 +227,8 @@ function step(cast) {
   if (cast.state === "fly") {
     fly(cast);
     if (cast.ticks > 200 || cast.at.y < cast.dimension.heightRange.min + 1) return reelIn(cast, true);
-    hook.teleport(cast.at, { rotation: { x: 0, y: 0 } });
+    const { aside } = cast, left = cast.state === "fly" ? 0.8 ** cast.ticks : 0;
+    hook.teleport({ x: cast.at.x + aside.x * left, y: cast.at.y + aside.y * left, z: cast.at.z + aside.z * left }, { rotation: { x: 0, y: 0 } });
   } else if (cast.state === "wait") {
     if (--cast.left <= 0) Object.assign(cast, { state: "near", left: randInt(20, 80) });
     else stir(cast);
@@ -219,7 +245,8 @@ function step(cast) {
     actionbar(player, "§7", t("kaw.fish.missed"));
     wait(cast);
   }
-  if (cast.ticks % 2 === 0) line(cast);
+  lean(cast);
+  if (cast.ticks % 2 === 0) tell(cast);
   return undefined;
 }
 
@@ -233,19 +260,6 @@ function bite(cast) {
   actionbar(cast.player, G.bite, " §6§l", t("kaw.fish.bite"), "§r ", G.bite);
 }
 
-/** Die Schnur: Richtung und Länge vom Schwimmer zur Rutenspitze. */
-function line(cast) {
-  const { player, hook, at } = cast, head = player.getHeadLocation(), yaw = player.getRotation().y * Math.PI / 180, side = cast.hand === "Mainhand" ? 1 : -1;
-  const tip = { x: head.x - Math.sin(yaw) * 0.95 - Math.cos(yaw) * 0.38 * side, y: head.y - 0.12, z: head.z + Math.cos(yaw) * 0.95 - Math.sin(yaw) * 0.38 * side };
-  const d = { x: tip.x - at.x, y: tip.y - at.y - 0.22, z: tip.z - at.z }, long = Math.hypot(d.x, d.y, d.z);
-  const now = [Math.atan2(-d.x, d.z) * 180 / Math.PI, -Math.asin(clamp(d.y / Math.max(long, 0.01), -1, 1)) * 180 / Math.PI, Math.min(63, long)];
-  if (cast.line && now.every((v, i) => Math.abs(v - cast.line[i]) < [0.4, 0.4, 0.05][i])) return;
-  cast.line = now;
-  hook.setProperty("kingdomsatwar:line_yaw", clamp(now[0], -180, 180));
-  hook.setProperty("kingdomsatwar:line_pitch", clamp(now[1], -90, 90));
-  hook.setProperty("kingdomsatwar:line_len", now[2]);
-}
-
 // ------------------------------------------------------------------------------------------- der Drill
 async function fight(cast) {
   const { player, dimension, spot, medium } = cast, rod = rodOf(player), power = rodPower(cast.rod, placeOf(cast, spot)), bait = baitSlot(player), rain = wetAt(cast);
@@ -255,7 +269,7 @@ async function fight(cast) {
   // Kram: nur im Wasser, rund jeder zehnte Fang – mit Glück und Köder seltener
   if (!next.species && medium === "W" && Math.random() < Math.max(0.02, 0.1 - 0.02 * luck) * (bait ? 0.5 : 1)) {
     land({ cast, junk: true, luck });
-    return reelIn(cast, true);
+    return reelIn(cast, true, false);
   }
   const sky = { day: dayTime(), fixed: spot.realm !== "overworld", rain, thunder: rain && thundering() };
   const fish = next.species ?? pickFish(spot, sky, luck, bait?.typeId);
@@ -289,13 +303,22 @@ async function fight(cast) {
   }
   land({ cast, fish, perfect: result.perfect, chest: result.chest, luck });
   splash(cast, 16);
-  return reelIn(cast, true);
+  return reelIn(cast, true, false);
 }
 
 // ------------------------------------------------------------------------------------------- Lauf
 let running;
 function loop() {
   running ??= every(1, () => {
+    for (const cast of [...coming]) {
+      try {
+        comeHome(cast);
+      } catch (error) {
+        report("Angeln (einholen)", error);
+        coming.delete(cast);
+        if (cast.hook.isValid) cast.hook.remove();
+      }
+    }
     for (const cast of [...casts.values()]) {
       try {
         step(cast);
