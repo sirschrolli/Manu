@@ -8,7 +8,7 @@ import { lookKeys } from "../core/body.js";
 import { bodyOf } from "../core/mind.js";
 import { offersOf, shop } from "../core/trade.js";
 import { barter, offersFor as bartersOf } from "../town/umbrer.js";
-import { offersFor } from "../town/shop.js";
+import { offersFor, openShop } from "../town/shop.js";
 import { line } from "../town/rumors.js";
 import { points } from "../town/reputation.js";
 
@@ -48,7 +48,7 @@ probe("town_folk", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(260);
   const p = baker.location;
   ok(body.doing === "arbeit" && Math.hypot(p.x - at.x + 7.5, p.z - at.z + 10.5) < 1.6, `Sie arbeitet nicht an ihrem Ofen: ${body.doing} bei ${(p.x - at.x).toFixed(1)} ${(p.z - at.z).toFixed(1)}`);
-  ok(baker.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.typeId === "minecraft:bread", "Sie hat kein Brot in der Hand");
+  ok(baker.runCommand("testfor @s[hasitem={item=bread,location=slot.weapon.mainhand}]").successCount > 0, "Sie hat kein Brot in der Hand");
 
   // Handel: verkaufen und kaufen, dann ein Gerücht
   const list = offersFor(me, baker), sells = list.find(o => o.give), buys = list.find(o => o.get && !o.special);
@@ -66,11 +66,15 @@ probe("town_folk", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(body.doing === "bedienen", `Sie bedient nicht: ${body.doing}`);
   ok([0, 30, 60, 90].every(roll => line(body, roll).translate?.startsWith("villager.kingdomsatwar.rumor.")), "Gerüchte");
 
-  // Gefahr: Sie läuft davon
-  const zombie = dimension.spawnEntity("minecraft:zombie", { x: at.x + 8.5, y: at.y, z: at.z + 3.5 });
-  await wait(60);
-  const scared = bodyOf(peasant);
-  ok(scared.doing === "fliehen" || Math.hypot(peasant.location.x - zombie.location.x, peasant.location.z - zombie.location.z) > 9, `Der Tagelöhner steht neben einem Zombie: ${scared.doing}`);
+  // Gefahr: Er läuft davon (er sieht sich alle zwei Sekunden um)
+  const his = peasant.location, zombie = dimension.spawnEntity("minecraft:zombie", { x: his.x + (his.x > at.x ? -5 : 5), y: at.y, z: his.z }), scared = bodyOf(peasant);
+  zombie.addEffect("slowness", 400, { amplifier: 6 });
+  let fled = false;
+  for (let i = 0; i < 40 && !fled; i++) {
+    await wait(5);
+    fled = scared.doing === "fliehen";
+  }
+  ok(fled, `Der Tagelöhner fürchtet keinen Zombie: ${scared.doing}`);
   zombie.remove();
 
   // Nacht: ins eigene Bett – und am Morgen wieder heraus
@@ -124,8 +128,8 @@ probe("town_folk", async ({ ok, equal, player, dimension, at, wait }) => {
   give(me, 40);
   const purse = total(me);
   answers(me, [cheap, [1], "kaw.trade.bye"]);
-  await act("lookAtEntity", peddler.id);
-  await act("interactEntity", peddler.id);
+  // (Sein Fenster von Minecraft kann ein simulierter Spieler nicht öffnen, darum kommt sein Antippen nie an; den Laden prüfen wir ohne Umweg)
+  openShop(me, peddler);
   await wait(20);
   ok(total(me) < purse, `Beim fahrenden Händler nichts bezahlt (${wares.length} Waren)`);
   say(`Händler: ${peddler.nameTag}, ${wares.length} Waren; Bäcker ${offersOf("villager/baker").length}`);

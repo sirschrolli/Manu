@@ -16,8 +16,8 @@ from .common import MOD
 #: Java-Klasse -> woran der Block hält (Seiten und Zusätze: blocks/support.js)
 HOLDS = {
     **dict.fromkeys(("GlowcapBlock", "CrystalClusterBlock", "GlowCoralBlock", "SeashellBlock", "PuffballBlock", "SpiderEggsBlock", "SpringPlateBlock", "AnimalTrapBlock",
-                     "CrystalFormationBlock", "TownBannerBlock", "FeastBlock", "CheeseWheelBlock"), {"side": "down"}),
-    "SeaAnemoneBlock": {"side": "down", "water": True}, "RelicBlock": {"side": "center"}, "PeltRugBlock": {"side": "any"}, "AshLayerBlock": {"side": "layer"},
+                     "CrystalFormationBlock", "TownBannerBlock", "CheeseWheelBlock"), {"side": "down"}),
+    "SeaAnemoneBlock": {"side": "down", "water": True}, "RelicBlock": {"side": "center"}, "FeastBlock": {"side": "center"}, "PeltRugBlock": {"side": "any"}, "AshLayerBlock": {"side": "layer"},
     **dict.fromkeys(("GardenDecorBlock", "TallDecorBlock", "RoseArchBlock"), {"side": "body"}),
     **dict.fromkeys(("GiantKelpBlock", "GiantKelpPlantBlock"), {"side": "kelp", "water": True}),
     "IcicleBlock": {"side": "up", "same": True}, "ChandelierBlock": {"side": "upcenter"}, "StarCocoonBlock": {"side": "upany"},

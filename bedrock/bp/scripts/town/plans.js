@@ -129,7 +129,7 @@ const LOOSE = new Set(["open_bit", "kaw:open", "growth", "kaw:age", "age_bit", "
   "kaw:south", "kaw:west", "wall_connection_type_east", "wall_connection_type_north", "wall_connection_type_south", "wall_connection_type_west", "wall_post_bit", "kaw:post", "kaw:tall",
   "in_wall_bit", "kaw:in_wall", "composter_fill_level", "cauldron_liquid", "fill_level", "candles", "kaw:servings_eaten", "books_stored", "redstone_signal", "toggle_bit", "deprecated",
   "brewing_stand_slot_a_bit", "brewing_stand_slot_b_bit", "brewing_stand_slot_c_bit", "kaw:figure", "kaw:ground", "kaw:pattern", "attachment", "door_hinge_bit"]);
-const SAME = [["minecraft:water", "minecraft:flowing_water"], ["minecraft:lit_furnace", "minecraft:furnace"], ["minecraft:lit_smoker", "minecraft:smoker"], ["minecraft:lit_blast_furnace", "minecraft:blast_furnace"]];
+const SAME = [["minecraft:grass_block", "minecraft:dirt"], ["minecraft:water", "minecraft:flowing_water"], ["minecraft:lit_furnace", "minecraft:furnace"], ["minecraft:lit_smoker", "minecraft:smoker"], ["minecraft:lit_blast_furnace", "minecraft:blast_furnace"]];
 const twin = (a, b) => a === b || SAME.some(pair => pair.includes(a) && pair.includes(b));
 
 /** Steht hier schon, was der Plan will? */

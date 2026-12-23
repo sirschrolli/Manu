@@ -59,7 +59,7 @@ export function firm(block, face) {
 }
 
 /** Trägt die Mitte dieser Seite etwas Schmales (Kette, Kronleuchter, Krone)? Dann genügt auch ein Zaun oder eine Mauer. */
-export const carries = (block, face) => firm(block, face) || /(fence|_wall|_pane|_bars|chain|lightning_rod|end_rod|scaffolding|hopper|leaves)$/.test(block.typeId);
+export const carries = (block, face) => firm(block, face) || /(fence|_wall|_pane|_bars|chain|lightning_rod|end_rod|scaffolding|hopper|leaves|_table)$/.test(block.typeId);
 
 /** Hat der Block überhaupt einen Körper, auf dem etwas stehen kann? */
 export const bodied = block => !block || !(block.isAir || block.isLiquid) && (firm(block, "Up") || !/(sapling|flower|grass|fern|bush|vines?|roots|sprouts|torch|carpet|rail|button|sign|banner|web|seagrass|kelp|fire|portal|wire)$/.test(block.typeId));
