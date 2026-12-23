@@ -1,4 +1,21 @@
 {
+ "glutschmied asteria miss_mystik": {
+  "minecraft:entity": {
+   "description": {
+    "properties": {
+     "kingdomsatwar:glanz": {
+      "type": "int",
+      "range": [
+       0,
+       1
+      ],
+      "default": 0,
+      "client_sync": true
+     }
+    }
+   }
+  }
+ },
  "moon_moth": {
   "minecraft:entity": {
    "components": {

@@ -570,7 +570,7 @@ defineBoss("kingdomsatwar:kraken", {
   /** Tief unten trifft ihn nichts. Hält er jemanden fest, zählt jeder Treffer für dessen Freiheit. */
   guard(boss, hit) {
     if (boss.data.sink > 0.4) return void (hit.cancel = true);
-    if (boss.run.victim) boss.run.hurt += hit.amount;
+    if (boss.run.victim) boss.run.hurt += hit.raw;
     return hit.amount;
   },
   tick(boss) {
@@ -586,7 +586,7 @@ defineBoss("kingdomsatwar:kraken", {
     ticks: 100,
     start(boss) {
       boss.setMode("ghost");
-      boss.data.sink = 1;
+      Object.assign(boss.data, { sink: 1, sea: boss.home.y });         // (auch die Zornangriffe geschehen auf dem Wasser, nicht am Meeresgrund)
       boss.place({ ...boss.home, y: boss.home.y - DEPTH }, 180);
       boss.sound(`${VOICE}.rise`, 5, 0.8, boss.home);
     },
@@ -631,6 +631,7 @@ defineBoss("kingdomsatwar:kraken", {
     },
   },
   onLoad(boss) {
+    boss.data.sea = level(boss);
     boss.data.sink = clamp((level(boss) - boss.pos.y) / DEPTH, 0, 1);
     boss.pose("enraged", enraged(boss));
   },

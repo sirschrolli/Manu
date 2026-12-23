@@ -5,7 +5,7 @@ import { attack, clear, defineBoss, fx, give, groundY, middle, toward, unit } fr
 import { play, pose } from "../../core/body.js";
 import { t } from "../../core/text.js";
 import { dist, flat, rand, randInt } from "../../core/vec.js";
-import { STEADY, SKY, conceal, confetti, count, did, flash, once, reveal, since } from "./common.js";
+import { STEADY, SKY, conceal, confetti, count, did, flash, once, reveal, shine, since } from "./common.js";
 import { clearProps, dart, prop, propsOf } from "./props.js";
 
 const VOICE = "kingdomsatwar:entity.miss_mystik", MAGIC = 0xc88cff, GOLD = 0xffd86a, SMOKE = 0x6a4a9a, PINK = 0xff9ae6;
@@ -547,6 +547,7 @@ defineBoss("kingdomsatwar:miss_mystik", {
     boss.flyTo({ x: home.x + Math.cos(data.orbit) * 4, y: home.y + 3.5 + Math.sin(boss.age * 0.05) * 0.5, z: home.z + Math.sin(data.orbit) * 4 }, 0.25, 0.1, { turnRate: 6 });
   },
   tick(boss) {
+    if (boss.age % 10 === 0) shine(boss, encore(boss));
     if (boss.state === "sleep" || boss.data.hidden || boss.age % (encore(boss) ? 5 : 8)) return;
     fx.burst(boss.dimension, "star", boss.point(rand(-1.3, 1.3), 1.4 + rand(0, 0.8), -0.3), { n: 1, radius: 0.1, speed: 0.1, lift: -0.5, ticks: 22, size: 0.18, color: encore(boss) ? PINK : MAGIC });
   },

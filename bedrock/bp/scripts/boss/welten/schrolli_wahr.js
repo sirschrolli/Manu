@@ -265,22 +265,22 @@ const eyeBeams = art("eye_beams", 25, 138, {
     if (t === 1) {
       snd(boss, "charge", 4, 1);
       run.aim = target.location;
-      run.base = yawTo(boss.pos, run.aim);
     }
     boss.turnTo(run.aim, t < 30 ? 10 : 4);
     if (t < 30) {
       if (t % 4 === 0) glare(boss, eyes(boss), t % 8 ? COSMIC : CYAN, 1.2 + t * 0.04, 5);
       return;
     }
-    const k = (t - 30) / 88, far = 10 + 14 * (0.5 + 0.5 * Math.sin(t * 0.09)), from = eyes(boss), g = { ...boss.pos, y: boss.arena.y };
-    const ends = [run.base - 70 + 140 * k, run.base + 70 - 140 * k].map(a => boss.ground(plus(g, dirOf(a), far), 6, 48));
+    // sie fegen von beiden Seiten herüber, wandern dabei vor und zurück – und kreuzen sich dort, wo sein Ziel stand
+    const k = (t - 30) / 88, far = Math.max(6, Math.min(30, flat(boss.pos, run.aim)) + 7 * Math.sin((t - 74) * 0.09)), from = eyes(boss), g = { ...boss.pos, y: boss.arena.y }, base = yawTo(boss.pos, run.aim);
+    const ends = [base - 70 + 140 * k, base + 70 - 140 * k].map(a => boss.ground(plus(g, dirOf(a), far), 6, 48));
     if (t === 30) {
       snd(boss, "beam", 5, 1.3);
       run.rays = ends.map((b, i) => ray(boss, i ? CYAN : COSMIC, from, b, { width: 1, life: 90 }));
     }
     if (t < 118) ends.forEach((b, i) => {
       run.rays[i]?.span(from, raised(b, 0.1));
-      if (t % 4 === 0) rake(boss, from, b, 1.1, 9, { rest: 4, seen: run.seen, burn: 3 });
+      if (t % 4 === 0) rake(boss, from, b, 1.5, 9, { rest: 4, seen: run.seen, burn: 3 });
       if (t % 2 === 0) fx.burst(boss.dimension, "glow", raised(b, 0.3), { n: 5, radius: 0.5, speed: 2, lift: 1, size: 0.36, ticks: 12, color: HEX[i ? CYAN : COSMIC] });
     });
     if (t === 118) run.rays.forEach(p => p?.remove());

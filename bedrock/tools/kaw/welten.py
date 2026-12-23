@@ -60,7 +60,7 @@ def _arm() -> dict:
                 f" - variable.windup * {round(deg(0.14 + (0.1 if not k else 0)), 2)} + variable.strike * {round(deg(0.36 + (0.18 if not k else 0)), 2)} - variable.whip * {round(deg(0.32), 2)}", 0,
                 f"math.sin(variable.age * 6.88 + variable.seed * 1.3 - {round(deg(0.5) * k, 1)}) * {round(deg(0.04 + 0.03 * k), 2)}" + (" + math.sin(variable.age * 5.16 + variable.seed) * 3.44" if not k else "")]
         bones[f"seg{k}"] = {"rotation": turn, **({} if k else {"position": [0, "variable.down * -64", 0]})}
-    return {"stages": 2, "bounds": [6, 6, 2], "moves": {"arm": ("1", bones)}, "first": ["variable.seed = math.random(0, 360);", "variable.cut = 0;"], "before": [
+    return {"stages": 2, "bounds": [10, 10, 4], "moves": {"arm": ("1", bones)}, "first": ["variable.seed = math.random(0, 360);", "variable.cut = 0;"], "before": [
         "variable.age = query.life_time * 20;", f"variable.cut = {STAGE} == 1 ? variable.cut + query.delta_time * 20 : 0;",
         "variable.rise = math.clamp(variable.age / 14, 0, 1);", "variable.close = math.clamp((variable.age - 14) / 40, 0, 1);",
         "variable.close = variable.close * variable.close * (3 - 2 * variable.close);",
@@ -513,8 +513,121 @@ def kraken(ctx):
     schrolli.remember(ctx, "kraken", {"grab_right": 72, "death": 110})
 
 
+#: Glieder, die bei Anni für einen Augenblick in eine falsche Haltung springen
+LIMBS = ("body", "head", "jaw", "rightArm", "right_forearm", "hammer", "leftArm", "left_forearm", "left_hand", "leftLeg", "rightLeg", "skirt")
+
+
+def anni(ctx):
+    """Annis Bildfehler (AnniTrollRenderer): Ein rotes und ein cyanfarbenes Abbild laufen quer zur Blickrichtung neben ihm her, je weiter, je kaputter er
+    gerade ist. Für einzelne Augenblicke (ein Zwanzigstel einer Sekunde) steht er daneben, springt ein Glied in eine falsche Haltung, oder von ihm ist nur
+    fehlende Textur zu sehen. Anni 2.0 trägt sein eigenes Bild: rotes Auge, roter Bildschirm."""
+    shape, face, way = ctx.rp / "models/entity/anni_troll.geo.json", ctx.rp / "entity/anni_troll.entity.json", ctx.rp / "render_controllers/anni_troll.render_controllers.json"
+    if not shape.is_file():
+        return
+    folder, picture = "assets/kingdomsatwar/textures/entity/anni_troll/anni_troll", "textures/kaw/entity/anni_troll"
+    load = lambda name: np.asarray(Image.open(ctx.source(f"{folder}{name}.png")).convert("RGBA"), float)
+    image = lambda values: Image.fromarray(np.clip(values, 0, 255).round().astype(np.uint8), "RGBA")
+    # je heller es leuchtet, desto durchsichtiger die Bildstelle (Stoff „entity_emissive_alpha“, wie in entity_looks.py)
+    base, glow = load("_v2"), load("_v2_glow")
+    light = glow[..., :3] * glow[..., 3:] / 255
+    strength = light.max(-1, keepdims=True) / 255
+    strength[strength < 0.05] = 0
+    solid = (base[..., 3:] > 127) | (strength > 0)
+    color = base[..., :3] * (1 - strength) + np.minimum(base[..., :3] * 0.35 + light, 255) * strength
+    schrolli.save(ctx, f"{picture}_v2.png", image(np.concatenate([np.where(solid, color, 0), np.where(solid, np.maximum(255 * (1 - strength * 0.97), 3), 0)], -1)))
+    schrolli.save(ctx, f"{picture}_fehlt.png", image(load("_missing")))
+    ghost = load("")
+    for name, tint in (("rot", (255, 40, 80)), ("cyan", (40, 230, 255))):
+        schrolli.save(ctx, f"{picture}_{name}.png", image(np.concatenate([ghost[..., :3] * np.array(tint) / 255, np.where(ghost[..., 3:] > 127, 74, 0)], -1)))
+
+    for name in ("s1", "s2"):                                       # (die deckenden Bilder aus der allgemeinen Umwandlung)
+        (ctx.rp / f"{picture}_{name}.png").unlink(missing_ok=True)
+
+    def put(file, value):
+        ctx._make_room(file)
+        file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # die Abbilder hängen an einem eigenen Knochen, der sie versetzt
+    data = json.loads(shape.read_text(encoding="utf-8"))
+    model = data["minecraft:geometry"][0]
+    data["minecraft:geometry"] = [model]
+    for name in ("rot", "cyan"):
+        twin = json.loads(json.dumps(model))
+        twin["description"]["identifier"] = f"geometry.kaw.anni_troll.{name}"
+        for b in twin["bones"]:
+            b.setdefault("parent", f"bild_{name}")
+        twin["bones"].insert(0, {"name": f"bild_{name}", "pivot": [0, 0, 0]})
+        data["minecraft:geometry"].append(twin)
+    put(shape, data)
+    side = "query.camera_rotation(1) - query.body_y_rotation"
+    across = [f"math.cos({side}) * -variable.weit", 0, f"math.sin({side}) * variable.weit"]
+    bones = {"bild_rot": {"position": across}, "bild_cyan": {"position": [f"math.cos({side}) * variable.weit", 0, f"math.sin({side}) * -variable.weit"]}, "root": {"position": ["variable.ruck_x", "variable.ruck_y", "variable.ruck_z"]}}
+    for i, bone in enumerate(LIMBS):
+        bones[bone] = {"rotation": [f"variable.glied == {i} ? variable.glied_{axis} : 0" for axis in "xyz"]}
+    ctx.write("rp", "animations/anni_troll.welten.animation.json", movements("anni_troll", {"fehler": ("1", bones)}))
+    client = json.loads(face.read_text(encoding="utf-8"))
+    d = client["minecraft:client_entity"]["description"]
+    d["textures"] = {"default": picture, "v2": f"{picture}_v2", "fehlt": f"{picture}_fehlt", "s1": f"{picture}_rot", "s2": f"{picture}_cyan"}
+    d["geometry"].update({"s1": "geometry.kaw.anni_troll.rot", "s2": "geometry.kaw.anni_troll.cyan"})
+    d["animations"]["fehler"] = "animation.kaw.anni_troll.fehler"
+    scripts, once = d["scripts"], lambda value, name: f"variable.{name} = variable.neu ? ({value}) : variable.{name};"
+    if "fehler" not in scripts["animate"]:
+        scripts["animate"].append("fehler")
+        scripts["initialize"] += [f"variable.{name} = {start};" for name, start in (("takt", 0), ("neu", 0), ("wirr", 0.2), ("weit", 0.8), ("fehlt", 0), ("daneben", 0), ("glied", -1), *((f"{kind}_{axis}", 0) for kind in ("ruck", "glied") for axis in "xyz"))]
+        scripts["pre_animation"] += [
+            "variable.wirr = math.max(variable.p_lagging > 0.5 ? 0.7 : 0, variable.p_version2 > 0.5 ? 0.55 : (variable.p_glitch_mode > 0.5 ? 0.45 : 0.2));",
+            "variable.neu = query.life_time >= variable.takt;", "variable.takt = variable.neu ? query.life_time + 0.05 : variable.takt;",
+            once("0.48 + variable.wirr * 1.44 + (math.random(0, 1) < 0.15 ? variable.wirr * 1.92 : 0)", "weit"),
+            once("math.random(0, 1) < (variable.wirr >= 0.7 ? 0.1 : variable.wirr * 0.06)", "fehlt"),
+            once("math.random(0, 1) < variable.wirr * 0.35", "daneben"),
+            *(once(f"variable.daneben ? math.random(-1, 1) * (1.28 + variable.wirr * 4) * {part} : 0", f"ruck_{axis}") for axis, part in (("x", 1), ("y", 0.5), ("z", 1))),
+            once(f"math.random(0, 1) < (variable.wirr >= 0.5 ? 0.16 : (variable.wirr >= 0.4 ? 0.12 : 0.05)) ? math.floor(math.random(0, {len(LIMBS)})) : -1", "glied"),
+            *(once(f"math.random({-most}, {most})", f"glied_{axis}") for axis, most in (("x", 45), ("y", 45), ("z", 34)))]
+    put(face, client)
+    control = json.loads(way.read_text(encoding="utf-8"))
+    control["render_controllers"]["controller.render.kaw.anni_troll"].update({
+        "arrays": {"textures": {"Array.bild": ["Texture.default", "Texture.v2", "Texture.fehlt"]}}, "textures": ["Array.bild[variable.fehlt ? 2 : (variable.p_version2 > 0.5 ? 1 : 0)]"]})
+    put(way, control)
+
+
+#: Weißglühend (Malleus), strahlend (Asteria), in der Zugabe (MissMystik): Farbe, Stärke, Schwankung, Grad je Sekunde. Das Script schaltet es (shine)
+SHIMMER = {"glutschmied": (0xFFE6B0, 0.13, 0.05, 344), "asteria": (0xC8E6FF, 0.13, 0.05, 286), "miss_mystik": (0xFFB0E8, 0.14, 0.06, 344)}
+
+
+def shimmer(ctx):
+    for name, (color, strong, sway, speed) in SHIMMER.items():
+        file = ctx.rp / f"render_controllers/{name}.render_controllers.json"
+        if not file.is_file():
+            continue
+        data = json.loads(file.read_text(encoding="utf-8"))
+        data["render_controllers"][f"controller.render.kaw.{name}"]["overlay_color"] = {
+            **{part: round((color >> shift & 255) / 255, 3) for part, shift in (("r", 16), ("g", 8), ("b", 0))},
+            "a": f"query.property('kingdomsatwar:glanz') ? {strong} + {sway} * math.sin(query.life_time * {speed}) : 0"}
+        ctx._make_room(file)
+        file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+#: Breite, Höhe und Mitte dessen, was von ihnen zu sehen sein kann – im Maßstab des Spiels: Schwingen, Fangarme und freie Hände dürfen am Bildrand nicht
+#: verschwinden, und die Umwandlung rechnet ohne den Maßstab des Wesens
+SEEN = {"reef_colossus": (20, 12, 4), "moth_queen": (16, 10, 2), "glutschmied": (7, 9, 2.5), "asteria": (16, 9, 1.5), "miss_mystik": (6, 6, 2), "anni_troll": (8, 11, 3), "shattered_king": (18, 14, 4), "kraken": (60, 45, 10)}
+
+
+def seen(ctx):
+    for name, (wide, high, center) in SEEN.items():
+        file = ctx.rp / f"models/entity/{name}.geo.json"
+        if not file.is_file():
+            continue
+        data = json.loads(file.read_text(encoding="utf-8"))
+        for model in data["minecraft:geometry"]:
+            model["description"].update({"visible_bounds_width": wide, "visible_bounds_height": high, "visible_bounds_offset": [0, center, 0]})
+        ctx._make_room(file)
+        file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def run(ctx):
     kraken(ctx)
+    anni(ctx)
+    shimmer(ctx)
+    seen(ctx)
     for name in REACH:
         file = ctx.rp / f"animations/{name}.animation.json"
         if file.is_file():

@@ -2,7 +2,7 @@
 // kommt, den reißt er in seine Glutesse. Unter halber Kraft facht er die Esse in seiner Brust an und wird weißglühend. (GlutschmiedEntity)
 import { AFFLICT, attack, defineBoss, defineShot, fx, give, lob, middle, nova, RAD, shoot, spin, toward, when } from "../core/index.js";
 import { dist, flat, rand } from "../../core/vec.js";
-import { crash, drag, SKY } from "./common.js";
+import { crash, drag, shine, SKY } from "./common.js";
 
 const GLUT = 0xff7a20, BEAT = 26, ROOF = 19;
 const burn = seconds => e => AFFLICT.burn(e, seconds);
@@ -229,6 +229,7 @@ defineBoss("kingdomsatwar:glutschmied", {
 
   tick(boss) {
     const { state, age, dimension } = boss;
+    if (age % 10 === 0) shine(boss, hot(boss) && boss.attack?.name !== "stoke");
     if (state === "sleep") return forges(boss);
     if (age % (hot(boss) ? 5 : 12) === 0) fx.burst(dimension, "flame", { ...boss.center, y: boss.pos.y + 2.4 }, { n: 2, radius: 0.7, speed: 0.4, lift: 1.4, size: 0.3 });
     if (state !== "fight") return;

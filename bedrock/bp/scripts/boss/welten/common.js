@@ -198,3 +198,10 @@ export function count(boss, name) {
   (boss.data.artAt ??= {})[name] = boss.data.arts;
 }
 export const since = (boss, name) => (boss.data.arts ?? 0) - (boss.data.artAt?.[name] ?? -9);
+
+/** Weißglühend, strahlend, in der Zugabe: Von da an schimmert er (Farben: SHIMMER in tools/kaw/welten.py). In seinem `tick` rufen. */
+export function shine(boss, on) {
+  if (!!boss.data.glanz === on || !boss.valid) return;
+  boss.data.glanz = on;
+  boss.entity.setProperty("kingdomsatwar:glanz", on ? 1 : 0);
+}

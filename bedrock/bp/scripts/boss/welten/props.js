@@ -15,16 +15,19 @@ import { fx, height, middle, unit, wallAt, width, yawOf } from "../core/index.js
 
 const props = new Map();
 const RAD = 180 / Math.PI;
+/** Zählt je Tick zweimal weiter (vor und nach den Requisiten): Jede Frage ans Spiel kostet, darum fragt eine Requisite nur so oft, ob es ihr Wesen noch gibt. */
+let now = 0;
 
 export class Prop {
   constructor(boss, entity, at, { yaw = 0, pitch = 0, life = 200, ...more }) {
     Object.assign(this, { boss, entity, id: entity.id, at: { ...at }, to: { ...at }, yaw, pitch, life, age: 0, moving: false }, more);
   }
   get valid() {
-    return this.entity.isValid;
+    if (this.seen !== now) [this.seen, this.there] = [now, this.entity.isValid];
+    return this.there;
   }
   get dimension() {
-    return this.entity.dimension;
+    return (this.where ??= this.entity.dimension);
   }
   /** Gleitet so, dass es nach diesem Tick genau dort ist. */
   go(to) {
@@ -55,6 +58,7 @@ export class Prop {
     this.gone = true;
     props.delete(this.id);
     if (this.entity.isValid) this.entity.remove();
+    [this.seen, this.there] = [now, false];
   }
 
   settle() {
@@ -174,11 +178,11 @@ export const clearProps = (boss, kind) => propsOf(boss, kind).forEach(p => p.rem
 /** Gibt einen Treffer an den Boss weiter (Glied, Arm): `share` davon kommt an. */
 export const passOn = (p, hit, share = 1) => p.boss.valid && hurt(p.boss.entity, hit.amount * share, hit.attacker?.isValid ? hit.attacker : undefined, hit.cause, { quiet: true });
 
-// (`gone` und `there` sparen Fragen ans Spiel: Ein Leib aus dreizehn Gliedern stellte sonst jeden Tick über sechzig)
 every(1, () => {
-  let owner, there;
+  now++;
+  let owner, there;                                           // ob es seinen Boss noch gibt, wird für alle seine Requisiten nur einmal gefragt
   for (const p of props.values()) {
-    if (!p.entity.isValid) {
+    if (!p.valid) {
       p.gone = true;
       props.delete(p.id);
       continue;
@@ -198,7 +202,7 @@ every(1, () => {
       }
       if (p.tick) {
         p.tick(p, p.age);
-        owner = undefined;                                  // womöglich fiel der Boss dabei
+        if (owner.gone) owner = undefined;                    // der Boss fiel dabei
         if (!p.valid) continue;
       }
       p.settle();
@@ -207,6 +211,7 @@ every(1, () => {
       p.remove();
     }
   }
+  now++;
 }, "Requisiten der Bosse");
 
 // Kein Treffer verletzt sie selbst: Wer sie trifft, dem antwortet ihr `hit` – einen Augenblick später, denn hier darf die Welt noch nicht verändert werden

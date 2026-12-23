@@ -3,7 +3,7 @@
 import { attack, clear, defineBoss, fx, give, groundY, middle, segmentDistance, toward, unit } from "../core/index.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand } from "../../core/vec.js";
-import { crescent, fallingStar, SKY, STEADY } from "./common.js";
+import { crescent, fallingStar, shine, SKY, STEADY } from "./common.js";
 import { dart } from "./props.js";
 
 const STAR = 0x9ad8ff, BRIGHT = 0xeaf6ff, HOLE = 0x7c6cff;
@@ -286,7 +286,10 @@ defineBoss("kingdomsatwar:asteria", {
   },
   onPhase: boss => boss.after(2, () => boss.force("supernova")),
   fury: { element: "light", attacks: ["beams", "pull"], voice: "cry" }, sky: SKY.star,
-  tick: boss => boss.state !== "sleep" && boss.age % (radiant(boss) ? 4 : 7) === 0 && fx.burst(boss.dimension, "star", boss.point(rand(-4, 4), 0.6, rand(-1, 1)), { n: 2, radius: 0.3, speed: 0.2, lift: -0.5, ticks: 26, size: 0.18, color: BRIGHT }),
+  tick(boss) {
+    if (boss.age % 10 === 0) shine(boss, radiant(boss) && boss.attack?.name !== "supernova");
+    if (boss.state !== "sleep" && boss.age % (radiant(boss) ? 4 : 7) === 0) fx.burst(boss.dimension, "star", boss.point(rand(-4, 4), 0.6, rand(-1, 1)), { n: 2, radius: 0.3, speed: 0.2, lift: -0.5, ticks: 26, size: 0.18, color: BRIGHT });
+  },
 
   // In einer Säule aus Sternenlicht stößt sie in weiter Spirale vom Himmel herab
   awaken: {

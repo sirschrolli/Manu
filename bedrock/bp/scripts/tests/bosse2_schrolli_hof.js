@@ -79,7 +79,8 @@ probe("schrolli_hof", async t => {
     ok(boss.data.keep.form === form && boss.share > 0.99 && !boss.data.hidden && boss.bar === bar, `Gestalt ${form}: ${boss.data.keep.form}, Leben ${boss.share.toFixed(2)}, Leiste ${boss.bar}, verborgen ${boss.data.hidden}`);
     ok(fight.row === row && Math.abs(boss.home.z - z0) > 1000 && flatTo(me, boss.home) < 34 && Math.abs(boss.pos.x - boss.home.x) < 30 && Math.abs(boss.pos.z - boss.home.z) < 30, `Gestalt ${form}: Bühne ${fight.row}, Spieler ${flatTo(me, boss.home).toFixed(1)} von der Mitte, Boss ${JSON.stringify(boss.pos)}, Heim ${JSON.stringify(boss.home)}`);
     ok(Math.abs(boss.entity.getAABB().extent.x * 2 - wide) < 0.1, `Gestalt ${form}: ${(boss.entity.getAABB().extent.x * 2).toFixed(2)} breit`);
-    ok(me.dimension.getBlock({ x: boss.home.x, y: boss.home.y - 1, z: boss.home.z })?.isSolid && me.isOnGround, `Gestalt ${form}: kein Boden`);
+    const floor = boss.ground(boss.home, 2, 12);
+    ok(Math.abs(floor.y - me.location.y) < 1.1 && Math.abs(floor.y - boss.home.y) < 3 && me.isOnGround, `Gestalt ${form}: kein Boden (Mitte ${floor.y - boss.home.y}, Spieler ${(me.location.y - boss.home.y).toFixed(1)}, ${me.isOnGround})`);
   }
   await wait(25);
   ok(["music.creation_battle", "music.creation_battle_true", "music.creation_battle_almighty"].every(m => music.includes(m)), `Musik: ${music}`);

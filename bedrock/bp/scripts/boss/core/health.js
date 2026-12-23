@@ -74,6 +74,7 @@ onDamage("Boss", 210, hit => {
   const zone = zoneOf(boss, hit);
   if (zone) hit.amount *= zone.factor;
   hit.zone = zone?.name;
+  hit.raw = hit.amount;                                 // vor der Rüstung (so zählt die Java-Mod, was einen Griff löst)
   if (cause === "entityAttack" || cause === "projectile" || cause === "entityExplosion" || cause === "blockExplosion") {
     hit.amount = armored(hit.amount, boss.body.armor, boss.body.toughness);
   }

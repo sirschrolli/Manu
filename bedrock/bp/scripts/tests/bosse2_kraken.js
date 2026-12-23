@@ -196,10 +196,15 @@ probe("kraken_ort", async t => {
     if (!ok(boss, "erwacht nicht")) return;
     let way = 0, off = 0, last;
     for (let i = 0; i < 60 && !boss.fighting; i++) await wait(5);
+    // auch sein Zorn wütet auf dem Wasser, nicht am Meeresgrund
+    boss.fury.start("rain");
+    ok(boss.fury.center.y === boss.home.y, `der Zorn liegt ${(boss.home.y - boss.fury.center.y).toFixed(1)} unter dem Wasserspiegel`);
     for (let i = 0; i < 100; i++) {
       await wait(4);
       if (i % 10 === 0) body.heal();
+      // (ein Probenspieler schwimmt nicht von selbst: Er sänke, und so tief reichen die Arme nicht)
       if (Math.hypot(me.location.x - mark.x, me.location.z - mark.z) > 30) me.teleport({ x: mark.x + 14, y: mark.y + 72, z: mark.z });
+      else if (me.location.y < mark.y + 70) me.teleport({ ...me.location, y: mark.y + 71 });
       if (!boss.valid) break;
       if (last) way += flat(boss.pos, last);
       if (!boss.data.sink) off = Math.max(off, Math.abs(boss.pos.y - boss.home.y));
