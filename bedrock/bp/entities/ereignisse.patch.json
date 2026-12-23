@@ -105,7 +105,9 @@
                       "value": "kaw_vampire"
                     }
                   ]
-                }
+                },
+                "event": "kaw:antippen",
+                "target": "self"
               },
               "interact_text": "action.interact.trade"
             }
@@ -287,7 +289,8 @@
               "kaw:schlaefrig"
             ]
           }
-        }
+        },
+        "kaw:antippen": {}
       }
     }
   },
@@ -389,7 +392,9 @@
                     "test": "is_family",
                     "subject": "other",
                     "value": "player"
-                  }
+                  },
+                  "event": "kaw:antippen",
+                  "target": "self"
                 },
                 "interact_text": "action.kaw.talk"
               }
@@ -443,7 +448,8 @@
               "kaw:tag"
             ]
           }
-        }
+        },
+        "kaw:antippen": {}
       }
     }
   },
@@ -474,12 +480,17 @@
                   "test": "is_family",
                   "subject": "other",
                   "value": "player"
-                }
+                },
+                "event": "kaw:antippen",
+                "target": "self"
               },
               "interact_text": "action.kaw.tarot"
             }
           ]
         }
+      },
+      "events": {
+        "kaw:antippen": {}
       }
     }
   }

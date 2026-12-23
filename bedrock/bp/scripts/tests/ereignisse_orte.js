@@ -14,7 +14,7 @@ import { season } from "../events/calendar.js";
 import { DAY } from "../events/clock.js";
 import { advance, note, NOTE, trail, trailOf } from "../events/expedition/index.js";
 import { draw, TELLER } from "../events/fortune.js";
-import { GHOST, heardAll, ROLES } from "../events/ghosts.js";
+import { GHOST, heardAll, ROLES, rung } from "../events/ghosts.js";
 import { withLoaded } from "../world/load.js";
 import { listen, tap } from "./ereignisse_himmel.js";
 import { spoken } from "../events/words.js";
@@ -75,7 +75,7 @@ probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
 }, { seconds: 40 });
 
 probe("Geisterdorf", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me, act } = await player();
+  const { me } = await player();
   const before = world.getAbsoluteTime(), heard = listen("feat"), xp = me.getTotalXp();
   await clock(6000, wait);
   const spots = ROLES.map((_, i) => ({ id: GHOST, x: at.x + 0.5 + Math.cos(i * 1.257) * 2.5, y: at.y, z: at.z + 0.5 + Math.sin(i * 1.257) * 2.5 }));
@@ -92,23 +92,14 @@ probe("Geisterdorf", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(12);
   equal([state(), ghosts[0].nameTag], [[1, 1, 1, 1, 1], `§b§o${spoken("entity.kingdomsatwar.village_ghost.mayor", me)}`], "nachts gehen sie um");
   const bell = { x: at.x + 5, y: at.y, z: at.z };
-  dimension.setBlockType(bell, "minecraft:bell");
-  const ring = async () => {
-    await act("lookAt", { x: bell.x + 0.5, y: bell.y + 0.5, z: bell.z + 0.5 });
-    // eine Glocke klingt nur von zwei Seiten
-    for (const side of ["West", "North"]) await act("interactBlock", bell, side);
-    await wait(5);
-  };
-  let rings = 0;
-  world.afterEvents.playerInteractWithBlock.subscribe(({ block }) => block.typeId === "minecraft:bell" && rings++);
-  await ring();
-  ok(rings > 0, "die Glocke lässt sich nicht läuten");
-  equal([state(), heardAll(me)], [[1, 1, 1, 1, 1], false], "zu früh geläutet");
+  // (simulierte Spieler lösen `playerInteractWithBlock` nicht aus, darum hier von Hand)
+  equal([rung(dimension, bell), state(), heardAll(me)], [false, [1, 1, 1, 1, 1], false], "zu früh geläutet");
   const far = () => Math.max(...ghosts.map((g, i) => (g.isValid ? Math.hypot(g.location.x - spots[i].x, g.location.z - spots[i].z) : 0)));
   for (let i = 0; i < 20 && !heardAll(me); i++) await wait(10);
   ok(heardAll(me) && heard.includes("adventure/ghost_stories"), "alle fünf Geschichten gehört");
   ok(far() < 2.6, `schweben ${far().toFixed(1)} Blöcke weit fort`);
-  await ring();
+  equal(rung(dimension, bell), true, "die Glocke läutet");
+  await wait(5);
   equal([heard.includes("adventure/ghost_rest"), ghosts[4].getProperty("kingdomsatwar:farewell")], [true, 1], "sie finden Ruhe");
   await wait(85);
   equal([state(), me.getTotalXp() - xp], [["fort", "fort", "fort", "fort", "fort"], 60], "vergangen");

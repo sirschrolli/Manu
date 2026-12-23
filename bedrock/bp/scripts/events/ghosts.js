@@ -15,6 +15,7 @@ import { every, guard, stop } from "../core/time.js";
 import { chance, dist, rand, randInt } from "../core/vec.js";
 import { feat } from "./frame.js";
 import { Spirit } from "./spirit.js";
+import { tappable } from "./tap.js";
 import { spoken } from "./words.js";
 
 export const GHOST = "kingdomsatwar:village_ghost", ROLES = ["mayor", "baker", "smith", "child", "priest"];
@@ -115,8 +116,8 @@ kind(GHOST, {
     own.line = -1;
     for (const player of listeners(entity, HEAR)) hear(player, entity.getProperty("kingdomsatwar:look"));
   },
-  interact: begin,
 });
+tappable(GHOST, begin);
 world.afterEvents.entityRemove.subscribe(({ removedEntityId, typeId }) => typeId === GHOST && minds.delete(removedEntityId));
 
 /** Sie schweben – nur solange jemand sie sieht. */

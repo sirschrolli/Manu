@@ -23,6 +23,7 @@ import { defineEvent, feat, memory, overworldPlayers, remember, running, tellAll
 import { blockAt, isFirm, isLoaded, isPlant, overworld } from "./land.js";
 import { near } from "./places.js";
 import { showAt } from "./sky.js";
+import { tappable } from "./tap.js";
 import { rgb } from "./words.js";
 
 export const FEAST_DAY = 3;
@@ -170,10 +171,10 @@ function clearSquares() {
 kind([POLE, GARLAND], {
   // stand noch vom letzten Fest da
   load: entity => running("festival") || entity.remove(),
-  interact(entity, player) {
-    const data = running("festival");
-    if (data) openTreat(player, data.id);
-  },
+});
+tappable(POLE, (entity, player) => {
+  const data = running("festival");
+  if (data) openTreat(player, data.id);
 });
 
 // ------------------------------------------------------------------------------------------- Mitfeiern

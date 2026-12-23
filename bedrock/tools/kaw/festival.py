@@ -167,12 +167,12 @@ def pole(ctx):
     ctx.write("rp", "entity/festival_pole.entity.json", client("festival_pole", {"default": "textures/kaw/entity/festival/pole"}, ["mast", "licht"]))
 
 
-def server(name, width, height, properties, **more):
+def server(name, width, height, properties, events=None, **more):
     return {"format_version": "1.26.50", "minecraft:entity": {
         "description": {"identifier": f"{MOD}:{name}", "is_spawnable": False, "is_summonable": True, "properties": properties},
         "components": {"minecraft:type_family": {"family": ["kaw", name, "inanimate"]}, "minecraft:collision_box": {"width": width, "height": height}, "minecraft:health": {"value": 60, "max": 60},
                        "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:physics": {"has_gravity": False, "has_collision": False},
-                       "minecraft:fire_immune": {}, "minecraft:persistent": {}, "minecraft:conditional_bandwidth_optimization": {}, **more}}}
+                       "minecraft:fire_immune": {}, "minecraft:persistent": {}, "minecraft:conditional_bandwidth_optimization": {}, **more}, **({"events": events} if events else {})}}
 
 
 def build(ctx):
@@ -180,7 +180,7 @@ def build(ctx):
     garland(ctx)
     which = {"kingdomsatwar:festival": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}}
     # ohne diesen Baustein gäbe es am Handy keinen Knopf zum Antippen
-    treat = {"interactions": [{"on_interact": {"filters": {"test": "is_family", "subject": "other", "value": "player"}}, "interact_text": "action.kaw.treat"}]}
-    ctx.write("bp", "entities/festival_pole.json", server("festival_pole", 0.5, 5.6, which, **{"minecraft:interact": treat}))
+    treat = {"interactions": [{"on_interact": {"filters": {"test": "is_family", "subject": "other", "value": "player"}, "event": "kaw:antippen", "target": "self"}, "interact_text": "action.kaw.treat"}]}
+    ctx.write("bp", "entities/festival_pole.json", server("festival_pole", 0.5, 5.6, which, {"kaw:antippen": {}}, **{"minecraft:interact": treat}))
     ctx.write("bp", "entities/festival_garland.json", server("festival_garland", 0.1, 0.1, which | {"kingdomsatwar:span": {"type": "float", "range": [1.0, 12.0], "default": 5.0, "client_sync": True}}))
     return festivals()

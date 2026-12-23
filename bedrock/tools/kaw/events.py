@@ -317,7 +317,7 @@ def vampire_villagers(ctx):
     night = "query.property('kingdomsatwar:vampire')"
     body["render_controllers"] = [{"controller.render.kaw.villager": f"!{night}"}, {"controller.render.kaw.villager_vampire": night}]
     plain = drawing["render_controllers"]["controller.render.kaw.villager"]
-    ctx.rewrite("rp", "entity/villager.entity.json", client)
+    ctx.write("rp", "entity/villager.entity.json", client)
     ctx.write("rp", "render_controllers/villager_vampire.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.kaw.villager_vampire": {
         **{k: v for k, v in plain.items() if k not in ("materials", "textures", "arrays")}, "materials": [{"*": "Material.vampire"}],
         "arrays": {"textures": {"Array.vampire": [f"Texture.vampire{i}" for i in range(len(looks))]}}, "textures": [f"Array.vampire[{look()}]"]}}})

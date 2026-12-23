@@ -23,6 +23,7 @@ import { chance, dist, pick, randInt } from "../core/vec.js";
 import { walkTo } from "../core/walk.js";
 import { DAY, day, time } from "./clock.js";
 import { feat } from "./frame.js";
+import { tappable } from "./tap.js";
 
 export const TELLER = "kingdomsatwar:fortune_teller", PRICE = 27;
 const REACH = 8, SHORTEST = 2400, READING = 70, CURSED = 2400, MAGICIAN_XP = 30;
@@ -71,8 +72,8 @@ kind(TELLER, {
     const home = entity.getDynamicProperty(HOME);
     if (home && dist(home, entity.location) > 1.2) walkTo(entity, home, { reach: 0.5 });
   },
-  interact: (entity, player) => openTarot(player, entity),
 });
+tappable(TELLER, (entity, player) => openTarot(player, entity));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId, typeId }) => typeId === TELLER && minds.delete(removedEntityId));
 
 // ------------------------------------------------------------------------------------------- Die Lesung

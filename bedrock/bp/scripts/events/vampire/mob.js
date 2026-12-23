@@ -18,6 +18,7 @@ import { fighter, overworldPlayers } from "../frame.js";
 import { biomeAt, blockAt, isFirm, overworld, seasonal } from "../land.js";
 import { isMonster } from "../monsters.js";
 import { near } from "../places.js";
+import { tappable } from "../tap.js";
 import { COFFIN, keyOf, lid, occupiedBy, partsOf } from "./coffin.js";
 import { GARLIC, isVampire, TAG, vampireMode } from "./state.js";
 import { openTrade } from "./trade.js";
@@ -126,19 +127,19 @@ kind(VAMPIRE, {
     own.angry = system.currentTick;
     if (foe?.isValid) own.foe = foe.id;
   },
-  interact(entity, player) {
-    if (!isVampire(player)) return;
-    const own = mind(entity), prey = system.currentTick - own.angry < 100 && preyOf(entity, 20);
-    if (prey && prey.id !== player.id) return actionbar(player, "§4", t("message.kingdomsatwar.vampire.hunting", nameOf(entity)));
-    own.customer = { until: system.currentTick + 400 };
-    entity.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
-    entity.lookAt?.(player.getHeadLocation());
-    sound(entity.dimension, "entity.vampire.ambient", entity.location, { volume: 1, pitch: 0.95 });
-    openTrade(player, entity, nameOf(entity)).finally(() => {
-      own.customer = undefined;
-      if (entity.isValid) entity.removeEffect("slowness");
-    });
-  },
+});
+tappable(VAMPIRE, (entity, player) => {
+  if (!isVampire(player)) return;
+  const own = mind(entity), prey = system.currentTick - own.angry < 100 && preyOf(entity, 20);
+  if (prey && prey.id !== player.id) return actionbar(player, "§4", t("message.kingdomsatwar.vampire.hunting", nameOf(entity)));
+  own.customer = { until: system.currentTick + 400 };
+  entity.addEffect("slowness", 400, { amplifier: 10, showParticles: false });
+  entity.lookAt?.(player.getHeadLocation());
+  sound(entity.dimension, "entity.vampire.ambient", entity.location, { volume: 1, pitch: 0.95 });
+  openTrade(player, entity, nameOf(entity)).finally(() => {
+    own.customer = undefined;
+    if (entity.isValid) entity.removeEffect("slowness");
+  });
 });
 const nameOf = entity => (entity.nameTag ? entity.nameTag : t(`entity.${VAMPIRE}.name`));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId, typeId }) => typeId === VAMPIRE && minds.delete(removedEntityId));
