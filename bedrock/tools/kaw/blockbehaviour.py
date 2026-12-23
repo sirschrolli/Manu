@@ -39,8 +39,8 @@ GROUND = {"shadow_grass": {"kind": "grass", "soil": "shadow_soil"}, "fae_grass":
 VINES = {"glow_vines": {"side": "Down", "rate": 0.08}, "glimmer_vines": {"side": "Down", "rate": 0.08}, "star_vines": {"side": "Down", "rate": 0.06},
          "giant_kelp": {"side": "Up", "rate": 0.14, "water": True}}
 FALLS = {"ash_block", "rubble", "abyssal_sand", "shadow_sand", "drift_sand"}
-#: Was man einfach überbaut (in Java „replaceable“); eine Aschelage nur, solange sie dünn ist (blocks.py: je Zustand)
-REPLACED = {"shadow_sprouts", "pale_grass", "fae_sprouts", "ender_fern", "moon_fern", "glow_algae", "giant_kelp", "giant_kelp_plant", "fresh_ash"}
+#: Was man einfach überbaut (in Java „replaceable“). Riesentang und Leuchtalgen fehlen: Das Wasser um sie herum spülte sie sonst fort (beobachtet).
+REPLACED = {"shadow_sprouts", "pale_grass", "fae_sprouts", "ender_fern", "moon_fern", "fresh_ash"}
 #: Was Strom spürt
 CONSUMER = {"minecraft:redstone_consumer": {"min_power": 0}}
 
