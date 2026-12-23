@@ -5,7 +5,7 @@
 //   await raise("crypt", { dimension, x, y, z, level: false });            // ohne den Platz zu ebnen (eigene Welten, Räume)
 //
 // Das Gebiet muss geladen sein (load.js: withLoaded) – in ungeladene Chunks setzt das Spiel die Kacheln erst, wenn sie geladen werden.
-import { BlockTypes, system, world } from "@minecraft/server";
+import { BlockTypes, BlockVolume, system, world } from "@minecraft/server";
 import { report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
 import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief, steady } from "./ground.js";
@@ -101,6 +101,30 @@ async function prepare(relief, rows, x, z, floor, { margin = 7, clear = 6, fluid
   await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea, base }), "Ebnen");
 }
 
+/** Was in den Fels der Unterwelt geschmolzen ist: [mittlerer Halbmesser, Scheitelhöhe] (AshForge.clearing). */
+const DOMES = { ash_forge: [26, 70] };
+/**
+ * Der Glutdom: Rings um den Turm ist das Gestein zu einer gewölbten Höhle fortgeschmolzen, am Grund liegt ein See aus Lava. Ohne ihn steckten Säle und Dach
+ * der Aschenesse im Fels, wo das Gelände höher reicht (die Kacheln lassen stehen, worüber der Bauplan nichts sagt).
+ */
+function* dome(dimension, x, y, z, [radius, high]) {
+  const [p1, p2, p3] = [0, 0, 0].map(() => Math.random() * Math.PI * 2), turn = a => radius + 2.2 * Math.sin(3 * a + p1) + 1.3 * Math.sin(5 * a + p2) + 0.8 * Math.sin(7 * a + p3);
+  const wide = Math.ceil(radius + 4), half = (dz, side, k) => {                 // so weit reicht die Höhle in dieser Reihe nach Westen oder Osten
+    const r = turn(Math.atan2(dz, side * Math.sqrt(Math.max(0, radius * radius - dz * dz)))) * k;
+    return r > Math.abs(dz) ? Math.floor(Math.sqrt(r * r - dz * dz)) : -1;
+  };
+  const cut = (dy, tall, dz, k, block, options) => {
+    const west = half(dz, -1, k), east = half(dz, 1, k);
+    if (west < 0 || east < 0) return;
+    dimension.fillBlocks(new BlockVolume({ x: x - west, y: y + dy, z: z + dz }, { x: x + east, y: y + dy + tall - 1, z: z + dz }), block, { ignoreChunkBoundErrors: true, ...options });
+  };
+  for (let dz = -wide; dz <= wide; dz++) {
+    for (let dy = 0; dy < high; dy += 2) cut(dy, 2, dz, Math.sqrt(1 - ((dy + 1) / high) ** 2), "minecraft:air", { blockFilter: { excludeTypes: ["minecraft:air", "minecraft:bedrock"] } });
+    cut(-1, 1, dz, 1, "minecraft:lava", { blockFilter: { excludeTypes: ["minecraft:air", "minecraft:lava", "minecraft:flowing_lava", "minecraft:bedrock"] } });
+    yield;
+  }
+}
+
 /** Ein Bauwerk aus einem Stück. */
 async function single(site, spec, { dimension, x, y, z, relief, level: flat, spread }) {
   // je schräger das Land, desto weiter der Übergang
@@ -110,7 +134,8 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   } else if (flat && site.ground === "seabed") {
     await prepare(relief, spec.rows, x, z, y - 1, { fluid: "minecraft:water", clear: 0, margin: 6 });
   }
-  const [x0, y0, z0, x1, y1, z1] = spec.box;
+  const [x0, y0, z0, x1, y1, z1] = spec.box, cave = DOMES[spec.info?.sample];
+  if (cave) await work(dome(dimension, x, y, z, cave), "Glutdom");
   // unter der Erde: erst den Kies ringsum festigen, sonst rutscht er in die Räume
   if (site.ground === "rock" || y + y1 < 40) await work(steady(dimension, x + x0 - 1, Math.max(y + y0, dimension.heightRange.min), z + z0 - 1, x + x1 + 1, y + (site.ground === "rock" ? Math.min(y1, 28) : y1 + 2), z + z1 + 1), "Festigen");
   await tiles(spec.name, spec.tiles, dimension, x, y, z);

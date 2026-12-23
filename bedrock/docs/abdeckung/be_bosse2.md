@@ -1,7 +1,8 @@
 # Abdeckung: Die Bosse der Welten
 
 „fertig“ heißt: im Addon und mit Proben auf Mojangs Server geprüft (`tests/bosse2_*.js`: jede Kunst einmal ausgelöst und getroffen, alle Phasen, Sieg mit Beute, danach frei
-kämpfen gelassen; die Horte vom Betreten bis zur Gabe, die ihn zurückruft). Wie es aussieht und klingt, hat dort niemand gesehen: Das kann nur ein echtes Gerät. Für alle gilt:
+kämpfen gelassen; die Horte vom Betreten bis zur Gabe, die ihn zurückruft, und alle noch einmal in ihren echten Bauwerken; der letzte Kampf so, wie ihn ein Spieler erlebt:
+Kapitel, Schöpferfunke, Altar, drei Gestalten, Beute, Epilog). Kein Boss der Java-Mod fehlt. Wie es aussieht und klingt, hat dort niemand gesehen: Das kann nur ein echtes Gerät. Für alle gilt:
 Vor jeder Kunst warnt etwas (Kreis, Linie, Blasen, Haltung), auch wo die Java-Mod nur die Haltung zeigt. Waffen, Trophäen und Köpfe aus der Beute stehen bei den Gegenständen, die
 Bauwerke bei den Bauwerken.
 

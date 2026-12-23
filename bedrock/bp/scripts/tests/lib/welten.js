@@ -1,7 +1,11 @@
 // Zusätzliche Prüfungen für die Bosse der Welten: ein freier Kampf (der Boss wählt selbst, der Spieler hält still oder läuft im Kreis).
-import { BlockVolume } from "@minecraft/server";
+import { BlockVolume, world } from "@minecraft/server";
 import { stage, steel } from "./boss.js";
-import { summonBoss } from "../../boss/core/index.js";
+import { allBosses, arenaWorld, bossIn, endArena, fightAt, groundY, summonBoss } from "../../boss/core/index.js";
+import { phaseOf, rouseLair } from "../../boss/welten/lairs.js";
+import { ask } from "../../core/bus.js";
+import { placesNear, WORLDS } from "../../world/places.js";
+import { nearest } from "../../world/plan.js";
 
 /** Lässt ihn `seconds` lang frei kämpfen und schreibt auf, was er tat. `walk`: der Spieler läuft hin und her. */
 export async function brawl({ ok, wait }, boss, me, act, body, { seconds = 20, home = boss.home, walk = true, least = 3 } = {}) {
@@ -54,4 +58,86 @@ export async function field(t, id, { x = 700, y = 120, z = 0, size = 36, water =
     clean();
   };
   return { place, at, boss, me, act, body };
+}
+
+// ------------------------------------------------------------------------------------------------------------ Echte Bauwerke
+const OWN = "kingdomsatwar:";
+/** Reist zum nächsten Bauwerk dieser Art, wartet, bis es steht, und sucht den Block seines Horts. */
+async function journey({ ok, player, wait }, { realm, kind, core }) {
+  const id = WORLDS[realm], { me } = await player({ mode: "Creative" }), body = steel(me);
+  await wait(40);
+  // (die einmaligen Orte sucht der Bauhof erst, wenn die Welt eine Weile läuft)
+  let place;
+  for (let i = 0; i < 60 && !place; i++) {
+    place = await nearest(kind, world.getDimension(id), { x: 0, y: 80, z: 0 });
+    if (!place) await wait(20);
+  }
+  if (!ok(place, `${kind}: nicht zu finden`)) return undefined;
+  const goal = { x: place.x + 30, y: realm === "overworld" ? 200 : 90, z: place.z + 30 }, here = () => placesNear(id, { x: place.x, z: place.z }, 400, kind)[0];
+  if (/overworld|nether|end/.test(realm)) me.teleport(goal, { dimension: world.getDimension(id) });
+  else await ask("travel", { player: me, to: id, at: goal });
+  for (let i = 0; i < 120 && !(here()?.entry.s >= 2); i++) await wait(20);
+  const built = here(), box = built?.box;
+  if (!ok(built?.entry.s >= 2, `${kind}: steht nach zwei Minuten nicht (${JSON.stringify(place.entry)})`)) return undefined;
+  const { dimension } = me, area = `kaw_ort_${kind}`, middle = built.marks(core)[0] ?? { x: (box.x0 + box.x1) / 2, z: (box.z0 + box.z1) / 2 };
+  dimension.runCommand(`tickingarea add circle ${Math.floor(middle.x)} 0 ${Math.floor(middle.z)} 4 ${area} true`);      // (ein Probenspieler lädt nichts nach)
+  const home = () => void dimension.runCommand(`tickingarea remove ${area}`);
+  let found = built.marks(core)[0];
+  for (let i = 0; i < 30 && !found; i++) {
+    await wait(10);
+    for (let y = box.y0 ?? 0; y < (box.y1 ?? 200) && !found; y += 16) {
+      try {
+        found = [...dimension.getBlocks(new BlockVolume({ x: box.x0, y, z: box.z0 }, { x: box.x1, y: y + 15, z: box.z1 }), { includeTypes: [OWN + core] }, true).getBlockLocationIterator()][0];
+      } catch {
+        // noch nicht geladen
+      }
+    }
+  }
+  if (ok(found, `${kind}: ${core} fehlt im Bauwerk`)) return { me, body, dimension, mark: { x: Math.floor(found.x), y: Math.floor(found.y), z: Math.floor(found.z) }, home };
+  home();
+  return undefined;
+}
+
+/**
+ * Ein Hort in seinem echten Bauwerk: hinreisen, es entsteht, der Hort liegt richtig, der Boss erwacht (in seiner Kampfwelt, wo er eine hat), er kämpft, und wer
+ * verliert, steht wieder am Hort. `step`: von hier aus weckt ihn der Spieler (Blöcke vom Block des Horts), `floats`: er schwebt, unter ihm muss kein Boden sein.
+ */
+export async function site(t, boss, { realm, kind, core: name, step = [3, 1, 3], floats = false, seconds = 14 }) {
+  const { ok, wait } = t, trip = await journey(t, { realm, kind, core: name });
+  if (!trip) return;
+  const { me, body, dimension, mark } = trip, core = () => dimension.getBlock(mark), id = `${dimension.id}|${mark.x},${mark.y},${mark.z}`;
+  for (let i = 0; i < 60 && core()?.typeId !== OWN + name; i++) await wait(5);
+  if (!ok(core()?.typeId === OWN + name, `${name}: dort steht ${core()?.typeId}`)) return trip.home();
+  me.teleport({ x: mark.x + 0.5 + step[0], y: mark.y + step[1], z: mark.z + 0.5 + step[2] });
+  me.setGameMode("Survival");
+  body.heal();
+  await wait(10);
+  if (!fightAt(id) && !allBosses().some(b => b.lair === id && b.state !== "sleep")) await rouseLair(core(), me);
+  let fight, foe;
+  for (let i = 0; i < 120 && !foe?.fighting; i++) {
+    await wait(5);
+    if (i % 4 === 0) body.heal();
+    fight = fightAt(id);
+    foe = fight ? bossIn(fight) : allBosses().find(b => b.lair === id);
+  }
+  if (!ok(foe?.fighting, `${boss}: erwacht nicht (${foe?.state}, Kampf ${!!fight}, Hort ${phaseOf(core())}, Spieler in ${me.dimension.id})`)) {
+    if (fight) await endArena(fight, false);
+    return trip.home();
+  }
+  ok(foe.id === OWN + boss && foe.dimension.id === me.dimension.id && (!fight || arenaWorld(me.dimension)), `${boss}: ${foe.id} in ${foe.dimension.id}, Spieler in ${me.dimension.id}`);
+  // Er steht frei, sein Heim hat Boden, und der Spieler kommt zu ihm
+  const far = Math.hypot(me.location.x - foe.home.x, me.location.z - foe.home.z), floor = groundY(foe.dimension, { ...foe.home, y: foe.home.y + 1 }, 2, 8), inside = foe.dimension.getBlock(foe.center);
+  ok(far < 42 && Math.abs(me.location.y - foe.home.y) < 14, `${boss}: der Spieler steht ${far.toFixed(0)} Blöcke neben und ${(me.location.y - foe.home.y).toFixed(0)} über seinem Platz`);
+  ok(floats || floor !== undefined, `${boss}: kein Boden unter seinem Platz`);
+  ok(!inside || inside.isAir || inside.isLiquid || !/stone|deepslate|basalt|marble|netherrack|dirt|soul|sand|gravel|nylium|log|brick/.test(inside.typeId), `${boss}: steckt in ${inside?.typeId}`);
+  console.warn(`[KAW] ${kind}: ${boss} kämpft in ${foe.dimension.id.replace(OWN, "")}, Boden ${floor === undefined ? "keiner" : (floor - foe.home.y).toFixed(1)}, Spieler ${far.toFixed(0)} entfernt, dort ${inside?.typeId}`);
+  await brawl(t, foe, me, async () => {}, body, { seconds, walk: false, least: 2 });
+  // verloren: zurück zum Hort, und der ruht wieder
+  if (fight) await endArena(fight, false);
+  else foe.leave();
+  await wait(20);
+  ok(me.dimension.id === dimension.id, `${boss}: der Spieler kehrt nicht zurück (${me.dimension.id})`);
+  for (const b of allBosses()) if (b.lair === id) b.leave();
+  me.setGameMode("Creative");
+  trip.home();
 }

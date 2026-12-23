@@ -129,6 +129,13 @@ probe("kraken_griff", async t => {
   ok(Math.abs(boss.pos.y - home.y) < 0.6, `taucht nicht wieder auf (${(boss.pos.y - home.y).toFixed(1)})`);
   boss.leave();
   await wait(4);
+  // aus dem Ei, auf dem Grund des Sees: Er steigt an der Oberfläche empor
+  const egg = t.dimension.spawnEntity(ID, { x: home.x - 6, y: 116, z: 0.5 });
+  await wait(6);
+  const hatched = allBosses().find(b => b.entity.id === egg.id);
+  ok(hatched?.state === "awakening" && hatched.home.y === home.y, `aus dem Ei: ${hatched?.state}, Heim ${hatched?.home.y} statt ${home.y}`);
+  hatched?.leave();
+  await wait(4);
   place.clean();
 }, { seconds: 90 });
 

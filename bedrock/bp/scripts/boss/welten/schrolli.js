@@ -20,7 +20,7 @@ import {
   steer, stick, toward, truly, walk, whiten, turnBy,
 } from "./schrolli_licht.js";
 
-const BARS = ["schrolli", "schrolli_true", "schrolli_almighty"], MUSIC = ["music.creation_battle", "music.creation_battle_true", "music.creation_battle_almighty"];
+const BARS = ["schrolli", "schrolli_true", "schrolli_almighty"], MUSIC = ["music.creation_battle", "music.creation_true", "music.creation_almighty"];
 const WIDTH = 2.4, HEIGHT = 5.8, EYE = 4.9;
 /** Was zu ihrer Zeit kommen muss -> Name der Kunst. */
 const FORCED = { solar: "solar_judgment", solar2: "solar_judgment" };

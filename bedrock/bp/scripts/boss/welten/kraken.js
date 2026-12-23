@@ -585,6 +585,8 @@ defineBoss("kingdomsatwar:kraken", {
   awaken: {
     ticks: 100,
     start(boss) {
+      // (aus dem Ei unter Wasser gerufen: Auch dann steigt er an der Oberfläche empor)
+      for (let i = 0; i < 90 && boss.dimension.getBlock(boss.home)?.isLiquid; i++) boss.home.y = Math.floor(boss.home.y) + 1;
       boss.setMode("ghost");
       Object.assign(boss.data, { sink: 1, sea: boss.home.y });         // (auch die Zornangriffe geschehen auf dem Wasser, nicht am Meeresgrund)
       boss.place({ ...boss.home, y: boss.home.y - DEPTH }, 180);

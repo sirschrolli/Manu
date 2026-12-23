@@ -1,4 +1,4 @@
-// Schrollis letzter Kampf von Anfang bis Ende: der Funke im Altar, die Schöpfung, drei Gestalten auf drei Bühnen, Schwingenwehr und Neuschöpfung, sein Ende
+// Schrollis letzter Kampf von Anfang bis Ende, wie im Spiel: das letzte Kapitel, der Funke im Altar, die Schöpfung, drei Gestalten auf drei Bühnen, Schwingenwehr und Neuschöpfung, sein Ende
 // vor dem Thron – und die Beute kommt heim. Danach ein freier Kampf in jeder Gestalt.
 import { ItemStack } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
@@ -6,10 +6,13 @@ import { stage, steel } from "./lib/boss.js";
 import { brawl, field } from "./lib/welten.js";
 import { on } from "../core/bus.js";
 import { allBosses, arenaWorld, bossIn, fightAt } from "../boss/core/index.js";
-import { noted, touch } from "../boss/welten/lairs.js";
+import { noted } from "../boss/welten/lairs.js";
 import { become } from "../boss/welten/schrolli.js";
 import { frozen } from "../boss/welten/schrolli_zeit.js";
 import { honoured } from "../boss/welten/titles.js";
+import { setChapter } from "../story/admin.js";
+import { silence } from "../story/narrator.js";
+import { current, resetPlayer, resetWorld } from "../story/state.js";
 
 const ID = "kingdomsatwar:schrolli", OWN = "kingdomsatwar:", music = [], defeated = [];
 on("fight_music", ({ theme }) => theme && music.push(theme));
@@ -18,26 +21,28 @@ const flatTo = (e, c) => Math.hypot(e.location.x - c.x, e.location.z - c.z);
 
 probe("schrolli_hof", async t => {
   const { ok, wait, dimension } = t, x = 1600, place = await stage(dimension, { x, size: 34 }), at = { x, y: 120, z: 0 };
-  const { me, act } = await t.player({ at: { x: x + 5.5, y: 120, z: 0.5 } }), body = steel(me), gear = me.getComponent("minecraft:equippable");
+  const { me, act } = await t.player({ at: { x: x + 2.6, y: 120, z: 0.5 } }), body = steel(me), gear = me.getComponent("minecraft:equippable");
   body.heal();
   dimension.runCommand(`setblock ${x} 120 0 ${OWN}creator_altar ["minecraft:cardinal_direction"="south"]`);
   const core = dimension.getBlock(at), id = `${dimension.id}|${x},120,0`, shown = () => dimension.getBlock(at).permutation.getState("kaw:phase"), held = () => gear.getEquipment("Mainhand");
+  // eine Hand am Altar, wie im Spiel
+  const press = async () => {
+    await act("lookAt", { x: x + 0.5, y: 120.6, z: 0.5 });
+    await act("interactBlock", at, "East");
+    await wait(4);
+  };
+  const spark = () => gear.setEquipment("Mainhand", new ItemStack(`${OWN}creator_spark`, 1));
   await wait(15);
-  // ohne Funken geschieht nichts; mit Funken ist er gerüstet, schleichend kommt der Funke zurück
-  touch(core, me);
-  ok(shown() === "empty" && !noted(core).spark, `leerer Altar: ${shown()}`);
-  gear.setEquipment("Mainhand", new ItemStack(`${OWN}creator_spark`, 1));
-  noted(core);
-  // (die Geschichte lässt einen Neuling noch nicht vor: Die Probe legt den Funken selbst hinein)
-  touch(core, me);
-  if (!noted(core).spark) {
-    noted(core).spark = true;
-    gear.setEquipment("Mainhand", undefined);
-  }
-  await wait(12);
+  // zu früh: Die Geschichte ist noch nicht beim Schöpfer, der Funke bleibt in der Hand
+  setChapter(me, "abyss");
+  spark();
+  await press();
+  ok(shown() === "empty" && !noted(core).spark && held()?.typeId === `${OWN}creator_spark`, `der Altar nimmt den Funken zu früh (${shown()}, ${held()?.typeId})`);
+  // der Weltenfresser ist gefallen: Der Funke gehört in den Altar, eine zweite Berührung weckt ihn, und nach fünf Sekunden hebt das Licht alle hinüber
+  setChapter(me, "creator");
+  await press();
   ok(shown() === "armed" && !held(), `der Funke liegt nicht im Altar (${shown()}, ${held()?.typeId})`);
-  const { rouseLair } = await import("../boss/welten/lairs.js");
-  rouseLair(core, me);
+  await press();
   let fight, boss;
   for (let i = 0; i < 100 && !boss; i++) {
     await wait(5);
@@ -83,7 +88,7 @@ probe("schrolli_hof", async t => {
     ok(Math.abs(floor.y - me.location.y) < 1.1 && Math.abs(floor.y - boss.home.y) < 3 && me.isOnGround, `Gestalt ${form}: kein Boden (Mitte ${floor.y - boss.home.y}, Spieler ${(me.location.y - boss.home.y).toFixed(1)}, ${me.isOnGround})`);
   }
   await wait(25);
-  ok(["music.creation_battle", "music.creation_battle_true", "music.creation_battle_almighty"].every(m => music.includes(m)), `Musik: ${music}`);
+  ok(["music.creation_battle", "music.creation_true", "music.creation_almighty"].every(m => music.includes(m)), `Musik: ${music}`);
   // der dritte: Er vergeht wirklich
   quiet();
   await kill();
@@ -100,11 +105,16 @@ probe("schrolli_hof", async t => {
   ok(me.dimension.id === dimension.id && (home.length > 0 || bag.emptySlotsCount < bag.size), `kehrt nicht mit der Beute heim (${me.dimension.id}, ${home.length})`);
   await wait(15);
   ok(shown() === "empty" && !noted(core).spark, `der Funke ist nicht verglüht (${shown()})`);
+  // … und die Geschichte ist zu Ende erzählt
+  ok(current(me).id === "end", `die Geschichte endet nicht (Kapitel ${current(me).id})`);
+  silence(me);
+  resetWorld();
+  resetPlayer(me);
   bag.clearAll();
   await act("stop");
   dimension.getBlock(at).setType("minecraft:air");
   place.clean();
-}, { seconds: 240 });
+}, { seconds: 260 });
 
 probe("schrolli_frei", async t => {
   const { ok, wait } = t, { boss, me, act, body, place, at } = await field(t, ID, { x: 2000, size: 48, away: 10 });
