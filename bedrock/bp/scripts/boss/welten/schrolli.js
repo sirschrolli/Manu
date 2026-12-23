@@ -4,6 +4,7 @@
 //
 // Werkzeug: schrolli_licht.js; Künste: schrolli_himmel.js, schrolli_klinge.js, schrolli_wahr.js, schrolli_sonne.js; der Altar: schrolli_altar.js.
 import { arenaWorld, changeStage, defineBoss, fightAt, fx, setBar } from "../core/index.js";
+import { emit } from "../../core/bus.js";
 import { everyone } from "../../core/everyone.js";
 import { t as text, tell } from "../../core/text.js";
 import { report } from "../../core/time.js";
@@ -37,7 +38,10 @@ function dress(boss) {
   boss.data.name = f > 1 ? text(`boss.kingdomsatwar.${BARS[f - 1]}`) : undefined;
   boss.data.music = MUSIC[f - 1];
   setBar(boss, BARS[f - 1]);
+  sky(boss, { reveal: f > 1 ? 1 : 0, sunrise: f > 2 ? 1 : 0, eclipse: 0 });
 }
+/** Der gemalte Himmel der Schöpfung geht mit seinen Gestalten mit (ambience/vault.js). */
+const sky = (boss, mood) => emit("sky_mood", { dimension: boss.dimension, ...mood });
 /** Die nächste Gestalt: neues Aussehen, neue Leiste, nichts von der alten bleibt. */
 export function become(boss, f) {
   const keep = (boss.data.keep ??= {});
@@ -178,6 +182,7 @@ function transcend(boss) {
         boss.jobs = [];
         snd(boss, "ascend", 6, 0.6);
         speak(boss, "transcend");
+        sky(boss, { eclipse: 1 });                                       // das Schwarze Loch verdunkelt den Himmel
         run.hole = hole(boss, top, { size: 2, life: COLLAPSE + 4 });
       }
       if (t < COLLAPSE) {
@@ -458,6 +463,7 @@ defineBoss("kingdomsatwar:schrolli", {
         snd(boss, "blast", 1.5 + i / 100, 1.4 - i / 400, p);
       }
       if (i === 120) speak(boss, "farewell");
+      if (i === 200) sky(boss, { flare: 1, reveal: 0, sunrise: 0, eclipse: 0 });
       if (i === 150) boss.pose("flash");
       if (i === 200) {
         fx.pillar(dimension, boss.ground(boss.pos, 2, 48), 5, 90, 60, HEX[WHITE]);

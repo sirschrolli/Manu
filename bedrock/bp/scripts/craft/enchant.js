@@ -9,9 +9,10 @@ import { emit } from "../core/bus.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
 import { pick, randInt } from "../core/vec.js";
+import { WEAPONS } from "../data/magic.js";
 import { creative, nameOf } from "./bag.js";
-import { refit } from "./gear.js";
-import { kindOf, magicOf, pictureOf, vanillaAll } from "./pieces.js";
+import { refit, strength } from "./gear.js";
+import { armorSlot, kindOf, magicOf, pictureOf, vanillaAll } from "./pieces.js";
 import { mainhand } from "./station.js";
 import { pieces } from "./runes.js";
 import { roman } from "./names.js";
@@ -141,8 +142,43 @@ export function tableGift(kind, taken, power, random = Math.random) {
   return [id, Math.max(1, Math.min(rule.max, Math.round(rule.max * power * (0.6 + 0.4 * random()))))];
 }
 
+// ------------------------------------------------------------------------------------------- was eine Verzauberung von Minecraft hier wirklich bringt
+/** Waffen, deren Fähigkeiten dieselben Verzauberungen verstärken (Java: AbilityWeapon). */
+const ABLE = new Set(["bannhammer", "creator_scepter", "world_spear", "star_lance"].map(id => `kingdomsatwar:${id}`));
+/** Was die Mod stärker macht, als man es gewohnt ist (Java: EnchantPower.BOOSTED) – ihre Bücher sagen es. */
+const BOOSTED = new Set([...SHARP.slice(0, 3), "impaling", "power", "protection", "fire_protection", "blast_protection", "projectile_protection", "feather_falling", "efficiency", "lure"]);
+const EDGE = [["sharpness", "sharpness", n => 0.75 * n + 0.5], ["smite", "smite", n => 3 * n], ["bane_of_arthropods", "bane", n => 3 * n]];
+/** Eine Waffe der Mod, die man auch zum Zuschlagen nimmt. */
+const ours = stack => stack.typeId.startsWith("kingdomsatwar:") && (WEAPONS[stack.typeId.slice(14)]?.[0] ?? 0) >= 2;
+const figure = value => String(Math.round(value * 100) / 100).replace(".", ",");
+/** Zeilen über Schärfe, Bann und Nemesis an einer Waffe der Mod: der Betrag auf dieser Waffe, und um wie viel ihre Fähigkeit härter trifft. */
+export function edgeLines(stack) {
+  if (stack.typeId === "minecraft:enchanted_book") return Object.keys(vanillaAll(stack)).some(id => BOOSTED.has(id)) ? [join("§2", t("tooltip.kingdomsatwar.enchant.boost"))] : [];
+  const force = ours(stack) ? strength(stack) : 0;
+  if (!force) return [];
+  const book = vanillaAll(stack);
+  return EDGE.filter(([id]) => book[id]).flatMap(([id, name, points]) => {
+    const flat = points(book[id]);
+    return [join("§2", t(`tooltip.kingdomsatwar.enchant.${name}`, figure(flat * force))), ...(ABLE.has(stack.typeId) ? [join("§2", t("tooltip.kingdomsatwar.enchant.ability", Math.round(flat / 7 * 100)))] : [])];
+  });
+}
+loreLines("Kraft der Verzauberungen", 35, edgeLines);
+/** Schreibt diese Zeilen neu, wenn sich an den Verzauberungen etwas geändert hat (Zaubertisch, Amboss, Handel – das Spiel sagt es uns nicht). */
+function sharpen(stack) {
+  const now = stack.typeId === "minecraft:enchanted_book" || ours(stack) ? Object.entries(vanillaAll(stack)).flat().join(" ") : "";
+  if ((stack.getDynamicProperty("kaw:edge") ?? "") === now) return false;
+  stack.setDynamicProperty("kaw:edge", now || undefined);
+  relore(stack);
+  return true;
+}
+
+/** Auf erbeuteter Rüstung liegt manchmal ein Fluch der Schwere: einer von zwölf Verzauberungen, die eine Truhe in Java auslost. */
+const HEAVY = 1 / 12;
+const traded = player => player.dimension.getEntities({ location: player.location, maxDistance: 8, families: ["villager"] }).length > 0;
+
 /** Zum ersten Mal in der Hand eines Spielers und verzaubert: Was der Tisch, ein Händler oder eine Truhe in Java dazugelegt hätte. */
 export function firstSight(player, slot, stack) {
+  if (sharpen(stack)) slot.setItem(stack);
   if (stack.getDynamicProperty("kaw:seen")) return;
   const visit = visits.get(player.id), here = visit && system.currentTick - visit.at < 20 * 60 ? visit : undefined;
   const taken = stack.typeId === "minecraft:enchanted_book" ? undefined : vanillaAll(stack);
@@ -152,6 +188,7 @@ export function firstSight(player, slot, stack) {
     if (here?.what !== "anvil") {
       const top = Math.max(...Object.values(taken)), gift = tableGift(kindOf(stack), taken, Math.min(1, 0.35 + 0.16 * top));
       if (gift) enchant(stack, ...gift);
+      else if (!here && armorSlot(stack) && Math.random() < HEAVY && !traded(player)) enchant(stack, "weight_curse", 1);
     }
     slot.setItem(stack);
   } else if (here?.what !== "table" || !here.level) return;

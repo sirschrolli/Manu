@@ -178,11 +178,12 @@ onDamage("Waffen", 10, hit => {
   const full = strength(player, stack);
   const now = { falling: falling(player), full, tick: hit.now, player };
   struck.set(hit.target.id, now);
-  // Schärfe auf Waffen, die stärker sind als ein Diamantschwert, wirkt im selben Verhältnis wie dort (WeaponPower.melee)
-  const sharp = enchantment(stack, "sharpness");
-  if (sharp && base > 8) extra(Math.max(0, (base * (0.5 * sharp + 0.5)) / 7 - 1.25 * sharp));
   if (definition?.bonus) run(name, "bonus", definition.bonus, hit, context(player, stack, { target: hit.target, amount: hit.amount, falling: now.falling, extra, share }));
-  if (full < 1) hit.amount *= 0.2 + full * full * 0.8;
+});
+// Wer nicht ganz ausgeholt hat, trifft schwächer – auch mit dem, was Verzauberungen, Runen und Schmiedegüte dazugeben (craft/gear.js, Reihenfolge 15)
+onDamage("Waffen: nicht ausgeholt", 16, hit => {
+  const now = struck.get(hit.target.id);
+  if (hit.melee && !hit.scripted && now?.tick === hit.now && now.player.id === hit.attacker?.id && now.full < 1) hit.amount *= 0.2 + now.full * now.full * 0.8;
 });
 
 afterDamage("Waffen", hit => {

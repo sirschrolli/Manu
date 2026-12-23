@@ -1,6 +1,6 @@
 // Flüche: mächtige Stücke mit einem Preis. Die Kraft (Waffe +3 Schaden, Rüstung +2 Punkte und +1 Härte) steht in gear.js, hier der Preis und der
 // Priester in der Kapelle, der den Fluch für Gold löst – die Kraft bleibt. Regeln: Java curse/*.
-import { EnchantmentType, ItemLockMode, world } from "@minecraft/server";
+import { EnchantmentType, ItemLockMode } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { canAfford, pay, price as priceText } from "../core/coins.js";
 import { particle, sound } from "../core/fx.js";
@@ -8,12 +8,13 @@ import { pose } from "../core/body.js";
 import { loreLines, relore } from "../core/lore.js";
 import { everyone } from "../core/everyone.js";
 import { actionbar, entityName, join, t } from "../core/text.js";
-import { every, guard, later } from "../core/time.js";
+import { every, later } from "../core/time.js";
 import { pick } from "../core/vec.js";
 import { creative, nameOf, stock } from "./bag.js";
 import { outfit, refit } from "./gear.js";
 import { curseOf, isArmor, isCursed, isWeapon, WORN } from "./pieces.js";
 import { talk } from "./talk.js";
+import { noSleep } from "../events/sleep.js";
 
 /** Fluch -> worauf er liegen kann */
 export const CURSES = { blood: "weapon", binding: "armor", hunger: "any", restless: "any", darkness: "any" };
@@ -89,14 +90,8 @@ every(20, () => {
   }
 }, "Flüche");
 
-/** Ruhelos: Solange er es bei sich hat, findet er keinen Schlaf. */
-world.beforeEvents.playerInteractWithBlock.subscribe(guard("Ruhelos", event => {
-  if (!event.isFirstEvent || !/(^|_)bed$/.test(event.block.typeId.replace(/^\w+:/, "")) || !carries(event.player, "restless")) return;
-  event.cancel = true;
-  const { player } = event;
-  actionbarSoon(player, VIOLET, t("message.kingdomsatwar.curse.restless"));
-}));
-const actionbarSoon = (player, ...parts) => void Promise.resolve().then(() => player.isValid && actionbar(player, ...parts));
+/** Ruhelos: Solange er es bei sich hat, findet er keinen Schlaf – weder im Bett noch im Zelt. */
+noSleep(player => (carries(player, "restless") ? [VIOLET, t("message.kingdomsatwar.curse.restless")] : undefined));
 
 // ------------------------------------------------------------------------------------------- der Priester
 function visit(priest, player) {

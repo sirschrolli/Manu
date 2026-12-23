@@ -11,6 +11,7 @@ import { guard } from "../core/time.js";
 import { dot, norm } from "../core/vec.js";
 import { ARENAS } from "../data/arenas.js";
 import { WEAPONS } from "../data/magic.js";
+import { magicOf } from "../craft/pieces.js";
 
 export const PLAYER = "minecraft:player";
 export const isPlayer = entity => entity?.typeId === PLAYER;
@@ -231,14 +232,16 @@ export const baseDamage = stack => (WEAPONS[short(stack?.typeId)]?.[0] ?? 0);
 
 /**
  * Was Verzauberungen einer Fähigkeit der Waffe dazugeben (WeaponPower.ability): denselben Anteil, den ein Diamantschwert durch sie gewinnt –
- * Schärfe V drei Siebtel, Bann V gegen Untote fast das Dreifache.
+ * mit Schärfe V 61 Prozent mehr, mit Bann V gegen Untote gut das Dreifache.
  */
 export function ability(stack, entity, amount) {
   if (!stack) return amount;
-  const sharp = enchantment(stack, "sharpness");
-  let bonus = sharp ? 0.5 * sharp + 0.5 : 0;
-  if (undead(entity)) bonus += 2.5 * enchantment(stack, "smite");
-  if (family(entity, "arthropod")) bonus += 2.5 * enchantment(stack, "bane_of_arthropods");
+  const sharp = enchantment(stack, "sharpness"), own = magicOf(stack);
+  let bonus = sharp ? 0.75 * sharp + 0.5 : 0;
+  if (undead(entity)) bonus += 3 * enchantment(stack, "smite");
+  if (family(entity, "arthropod")) bonus += 3 * enchantment(stack, "bane_of_arthropods");
+  if (own.dragonslayer && (entity.typeId === "minecraft:ender_dragon" || family(entity, "kaw_dragon", "dragon", "lindworm"))) bonus += 3 * own.dragonslayer;
+  if (own.guardian_bane && family(entity, "kaw_boss", "wither", "warden", "guardian_elder")) bonus += 2.5 * own.guardian_bane;
   return amount * (1 + bonus / 7);
 }
 

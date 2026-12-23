@@ -2,6 +2,7 @@
 // taucht unter ihm hindurch und stößt herab. Sein Kopf ist die verwundbarste Stelle, am meisten bei offenem Rachen; die Glieder sind gepanzert.
 // (WorldEaterEntity)
 import { AFFLICT, attack, defineBoss, fx, give, middle, onGround, segmentDistance, toward, unit } from "../core/index.js";
+import { emit } from "../../core/bus.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
 import { SKY, STEADY, crash, did, drag, once } from "./common.js";
@@ -300,6 +301,7 @@ const rage = art("wrath", 70, {
       roar(boss, 2);
       boss.shake(120, 0.7, 40);
       boss.announce("§c", t("message.kingdomsatwar.world_eater.wrath"));
+      emit("sky_mood", { dimension: boss.dimension, flare: 1 });         // alle Risse am Himmel flammen auf
       for (const e of near(boss, 90)) give(e, "darkness", 50, 0);
     }
     if (i < 22 || i >= 52 || i % 2) return;

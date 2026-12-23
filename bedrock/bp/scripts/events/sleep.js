@@ -1,6 +1,8 @@
 // Wann niemand schläft: unter dem Blutmond, in der Sonnenfinsternis, und wer selbst Vampir ist, nie im Bett. Ein Thema meldet seinen Grund an:
 //   noSleep(player => text oder nichts)
+// Wer eigene Lager baut (Zelte des Heers), fragt mit ask("no_sleep", { player }) danach.
 import { world } from "@minecraft/server";
+import { answer } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { actionbar } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
@@ -15,6 +17,8 @@ export function sleepless(player) {
   }
   return undefined;
 }
+
+answer("no_sleep", ({ player }) => sleepless(player));
 
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Schlaf", event => {
   if (event.block.typeId !== "minecraft:bed" || event.player.isSneaking) return;

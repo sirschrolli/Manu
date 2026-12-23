@@ -1,9 +1,9 @@
 // Kobolde (3.4.2): kleine Diebe der Tiefe. Sie kämpfen nicht – sie nehmen Fackeln von der Wand, schlagen offenliegendes Erz heraus und schleichen dem
 // nach, der etwas davon bei sich trägt: Dreht man sich um, erstarren sie; sind sie unbemerkt da, greifen sie in die Tasche, zwicken und rennen. Zwanzig
 // Sekunden nach dem ersten Diebstahl graben sie sich mit allem ein. Wer sie trifft, schüttelt etwas aus dem Sack; wer sie erwischt, bekommt alles.
-import { BlockTypes, BlockVolume, ItemStack, system, world } from "@minecraft/server";
+import { BlockTypes, BlockVolume, EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
-import { afterDamage } from "../../core/damage.js";
+import { afterDamage, onDamage } from "../../core/damage.js";
 import { kind } from "../../core/kinds.js";
 import { face, go, mind, bodyOf, nudge, stroll } from "../../core/mind.js";
 import { clear } from "../../core/ray.js";
@@ -70,6 +70,18 @@ function fled(body, ticks, rest) {
 /** Nach dem ersten Diebstahl bleibt ihm nicht viel Zeit. */
 const hurry = body => void (body.away ??= system.currentTick + GETAWAY);
 
+/** Er zwickt: genau ein halbes Herz – durch Rüstung und Schild, gleich wie schwer die Welt ist. */
+let pinching = false;
+onDamage("Kobold: zwickt", 290, hit => void (pinching && (hit.amount = 1)));
+export function pinch(mob, player) {
+  pinching = true;
+  try {
+    return deal(mob, player, 1, { cause: EntityDamageCause.override });
+  } finally {
+    pinching = false;
+  }
+}
+
 function rob(body, player) {
   const mob = body.entity, { bag, found } = pockets(player);
   if (!found.length) return;
@@ -81,7 +93,7 @@ function rob(body, player) {
   stash(mob, item.typeId, count);
   face(mob, player.location);
   play(mob, "snatch");
-  deal(mob, player, 1);
+  pinch(mob, player);
   body.cackles = system.currentTick + 5;
   fled(body, FLEE, randInt(300, 600));
   hurry(body);
@@ -176,6 +188,7 @@ function* raid(body) {
 function* stalk(body) {
   const mob = body.entity, { victim } = body;
   pose(mob, "prowl", true);
+  mob.triggerEvent("kaw:hush");                                          // auf Zehenspitzen hört ihn auch kein Sculk
   try {
     for (let t = 0; t < 600; t += 4) {
       if (!victim?.isValid || victim.dimension.id !== mob.dimension.id || dist(victim.location, mob.location) > 24) break;
@@ -197,7 +210,7 @@ function* stalk(body) {
       yield 4;
     }
   } finally {
-    if (mob.isValid) pose(mob, "prowl", false), stopWalk(mob);
+    if (mob.isValid) pose(mob, "prowl", false), mob.triggerEvent("kaw:heard"), stopWalk(mob);
   }
 }
 

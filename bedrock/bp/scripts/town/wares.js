@@ -6,7 +6,7 @@ import { nameOf } from "../core/icons.js";
 import { join, t } from "../core/text.js";
 import { report } from "../core/time.js";
 import { windowStack } from "../craft/glass.js";
-import { MAGIC, enchant, magicName } from "../craft/enchant.js";
+import { MAGIC, TOME, enchant, magicName } from "../craft/enchant.js";
 import { recipeCard } from "../craft/kitchen.js";
 
 const TEXTS = { unbreaking: "durability", lure: "fishingSpeed", power: "arrowDamage", quick_charge: "crossbowQuickCharge", piercing: "crossbowPiercing", flame: "arrowFire", punch: "arrowKnockback",
@@ -37,7 +37,8 @@ answer("trade_goods", ({ id, amount, more }) => {
     if (more.dish) return recipeCard(more.dish, amount);
     if (more.n === `${CHRONICLE}.title`) return chronicle();
     if (!more.e || more.l) return undefined;
-    const stack = new ItemStack(id);
+    // Ein Buch mit einer Verzauberung der Mod ist unser eigenes: Nur das lässt sich am Amboss auftragen
+    const stack = new ItemStack(id === "minecraft:enchanted_book" && Object.keys(more.e).some(name => MAGIC[name]) ? TOME : id);
     stack.amount = Math.min(amount, stack.maxAmount);
     for (const [name, level] of Object.entries(more.e)) {
       const plain = plainMagic(name);

@@ -25,6 +25,7 @@ rune.kingdomsatwar.*
 tooltip.kingdomsatwar.curse
 tooltip.kingdomsatwar.curse.*
 tooltip.kingdomsatwar.forge_quality
+tooltip.kingdomsatwar.enchant.*
 message.kingdomsatwar.trapping.*
 message.kingdomsatwar.campfire.*
 message.kingdomsatwar.legend.true

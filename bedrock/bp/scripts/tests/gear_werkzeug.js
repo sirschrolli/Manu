@@ -190,7 +190,7 @@ probe("gear_werkzeug", async ({ ok, player, dimension, at, wait }) => {
     await wait(14);
     const cut = dimension.getBlock(net).isAir, threads = dimension.getEntities({ type: "minecraft:item", location: s.home, maxDistance: 8 }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:string");
     ok(cut && threads.length + (s.bag.getItem(1)?.typeId === "minecraft:string" ? 1 : 0) > 0, `${blade}: ${web} ${cut ? "zerschnitten, aber kein Faden" : "hält"}`);
-    await act("stopBreakingBlock");
+    await act("stopBreak");
     dimension.setBlockType(net, "minecraft:air");
     for (const e of dimension.getEntities({ type: "minecraft:item", location: s.home, maxDistance: 12 })) e.remove();
     s.bag.setItem(1);

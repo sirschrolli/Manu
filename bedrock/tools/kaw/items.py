@@ -453,7 +453,7 @@ def fishes(ctx, items: Items, fish: Fish, places: dict) -> None:
             components["minecraft:rarity"], components["minecraft:glint"] = "epic", True
         elif level:
             components["minecraft:rarity"] = ["common", "uncommon", "rare", "epic"][level]
-        if all(s.chapter == "NETHER" for s in group["species"]):
+        if any("L" in s.media for s in group["species"]):              # was in Lava lebt, verbrennt nicht – auch wenn die Gestalt es mit Wasserfischen teilt
             components["minecraft:fire_resistant"] = {"value": True}
         items.behavior(components, "fish", {})
         write(ctx, name, components, places.get(name))

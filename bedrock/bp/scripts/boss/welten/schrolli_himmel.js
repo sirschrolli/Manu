@@ -1,6 +1,7 @@
 // Schrollis Künste in der Luft (alle Gestalten): Lichtspeere, Heiligenschein-Klinge, Säulen des Lichts, Sternenregen, Zepterschlag, Strahl der Schöpfung,
 // Weltkugel, Federsturm, Göttliches Urteil, Seraphim, Lichtsprung, Schwingensturm, Sonnenrad, Engelschor, „Es werde Licht!“, stillstehende Zeit, Lichtkäfig.
 import { fx, give, middle, spin } from "../core/index.js";
+import { emit } from "../../core/bus.js";
 import { actionbar, t as text } from "../../core/text.js";
 import { dist, flat, lerp, rand } from "../../core/vec.js";
 import { conceal } from "./common.js";
@@ -272,6 +273,7 @@ const judgment = art("judgment", 11, 100, {
     sparks(boss, raised(m, 1), 60, 1.8, 6);
     boss.shake(40, 0.6, 12);
     snd(boss, "judgment", 5, 1, m);
+    emit("sky_mood", { dimension, flare: 1 });
     snd(boss, "pillar", 5, 0.6, m);
   },
 });

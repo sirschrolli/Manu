@@ -78,7 +78,6 @@ function dressed(player) {
   if (own.sets.ice_dragon_scale) clear(player, "chilled");
   lavaSight(player, own.head === "emberwalker_helmet" && inLava(player));
   if (own.sets.listener === 4 && sneaking && ready(player, "listener", 40)) listen(player);
-  if (own.sets.voidwalker === 4) calmEndermen(player);
 }
 
 // ------------------------------------------------------------------------------------------- Glutwandler
@@ -144,13 +143,23 @@ export function phase(player, attacker) {
   }
   return false;
 }
-/** Sie bleiben ruhig, wenn man sie ansieht; wer sie schlägt, hat es verdient. */
+/** Leerwandler bleiben ruhig, wenn man sie ansieht; wer sie schlägt, hat es verdient. */
 export const provoked = new Map();
-function calmEndermen(player) {
-  for (const other of player.dimension.getEntities({ type: "minecraft:enderman", location: player.location, maxDistance: 32 })) {
-    if (other.target?.id === player.id && (provoked.get(other.id) ?? 0) < system.currentTick) other.triggerEvent("minecraft:on_calm");
-  }
+/** Sieht er ihm ins Gesicht? (Java: Kopf im Blick, je näher, desto weiter daneben gilt es noch) */
+function stares(player, other) {
+  const eye = player.getHeadLocation(), look = player.getViewDirection(), at = other.getHeadLocation(), to = { x: at.x - eye.x, y: at.y - eye.y, z: at.z - eye.z }, far = Math.hypot(to.x, to.y, to.z) || 1;
+  return (to.x * look.x + to.y * look.y + to.z * look.z) / far > 0.94;
 }
+// Auf wen er es abgesehen hat, verrät das Spiel nicht – nur, dass er zornig wurde. Ohne einen Hieb macht ihn das nur, wer ihn ansieht: Sind das lauter
+// Träger des ganzen Satzes, beruhigt er sich sofort wieder.
+world.afterEvents.dataDrivenEntityTrigger.subscribe(guard("Endermen", ({ entity, eventId }) => {
+  if (eventId !== "minecraft:become_angry" || entity.typeId !== "minecraft:enderman") return;
+  soon(() => {
+    if (!entity.isValid || (provoked.get(entity.id) ?? 0) > system.currentTick) return;
+    const lookers = entity.dimension.getPlayers({ location: entity.location, maxDistance: 64 }).filter(player => plays(player) && stares(player, entity));
+    if (lookers.length && lookers.every(player => worn(player).sets.voidwalker === 4)) entity.triggerEvent("minecraft:on_calm");
+  }, "Endermen");
+}));
 /**
  * Enderperlen: Wer die Stiefel trägt, landet sanft. Der Schaden (ein Sturz von fünf Punkten) kommt, noch bevor das Spiel den Aufprall meldet – darum
  * merken wir uns, wessen Perle gerade fliegt. Kennung des Spielers -> Kennung der Perle

@@ -5,6 +5,7 @@
 // Einen Spieler schrumpfen oder fliegen lassen kann ein Addon nicht. Darum fliegt ein eigenes Wesen, auf dem er unsichtbar sitzt – gelenkt wird mit dem
 // Blick, Springen steigt. Verwandeln: in der Luft noch einmal springen (zweimal schnell tippen) oder über die Chronik; Absteigen verwandelt zurück.
 import { world } from "@minecraft/server";
+import { answer } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { alive } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
@@ -24,7 +25,7 @@ export const DRAIN = 400, COOLDOWN = 40, SAFE_FALL = 80;
 /** So lange trägt ein Blutpunkt die Fledermaus (Schattenschwinge: länger). */
 export const batTicks = player => DRAIN + 200 * rank(player, "shadow_wings");
 /** Spieler-Kennung -> { player, bat } */
-const forms = new Map();
+export const forms = new Map();
 export const isBat = player => forms.has(player?.id);
 
 const refuse = (player, key) => (actionbar(player, "§7", t(`message.kingdomsatwar.bat.${key}`)), false);
@@ -166,7 +167,12 @@ afterDamage("Fledermaus", hit => {
   if (hit.amount > 0 && isBat(hit.target)) later(1, () => hit.target.isValid && revert(hit.target, "hit"), "Fledermaus getroffen");
 });
 
-// ------------------------------------------------------------------------------------------- Wehrlos: nichts benutzen, nichts abbauen
+// ------------------------------------------------------------------------------------------- Wehrlos: nichts benutzen, nichts abbauen, keine Heldenfähigkeiten
+answer("no_ability", ({ player }) => {
+  if (!isBat(player)) return undefined;
+  actionbar(player, "§7", t("message.kingdomsatwar.bat.no_ability"));
+  return true;
+});
 const forbid = guard("Fledermaus", event => {
   const player = event.player ?? event.source;
   if (isBat(player) && event.target?.typeId !== BAT) event.cancel = true;
