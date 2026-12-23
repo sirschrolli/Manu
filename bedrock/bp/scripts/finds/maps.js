@@ -9,7 +9,8 @@
 // Arten (Gegenstand, was gesucht wird): KINDS. Eine Karte ohne Ziel – aus einer Truhe, aus dem Kreativ-Inventar – sucht es sich selbst, sobald sie
 // jemand in die Hand nimmt.
 import { ItemStack, LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
-import { ask, emit } from "../core/bus.js";
+import { ask, emit, on } from "../core/bus.js";
+import { hand } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { list } from "../core/menu.js";
@@ -17,6 +18,7 @@ import { read } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, report, soon } from "../core/time.js";
 import { flat, yawTo } from "../core/vec.js";
+import { legendsOf } from "../craft/campfire.js";
 import { arrow, PIN } from "../story/icons.js";
 import { SITES, WORLDS, placeById, placesNear, worldOf } from "../world/places.js";
 import { nearest } from "../world/plan.js";
@@ -42,15 +44,17 @@ export const KINDS = {
   rumor: { item: "map_rumor" },
   expedition: { item: "map_expedition" },
   legend: { item: "legend_map" },
-  pirate_treasure: { item: "pirate_treasure_map", sites: ["treasure_isle"] },
-  tide_shrine: { item: "tide_chart", sites: ["tide_shrine"] },
+  pirate_treasure: { item: "pirate_treasure_map", sites: ["treasure_isle"], away: 150 },
+  tide_shrine: { item: "tide_chart", sites: ["tide_shrine"], away: 80 },
 };
 const BY_ITEM = new Map(Object.entries(KINDS).map(([kind, { item }]) => [MOD + item, kind]));
 export const isMap = id => BY_ITEM.has(id);
 
 // ------------------------------------------------------------------------------------------------ Suchen
 const THEMES = { clockwork: "clockwork", crypt: "crypt", forge: "forge", fungal: "fungal", ice: "ice", nest: "nest", sunken: "sunken", tomb: "tomb" };
+/** Welches Tor es ist, steht erst fest, wenn es gebaut ist. */
 function dungeonName(place) {
+  if (!place.standing) return undefined;
   const theme = THEMES[/^dungeon_(\w+)$/.exec(place.info.sample ?? "")?.[1]];
   return theme && t(`item.kingdomsatwar.map.dungeon.${theme}`);
 }
@@ -82,7 +86,7 @@ export async function search(sites, dimension, from, { fresh = false, away = 0, 
   if (known && known.distance(from) < 1500) return known;
   // die Arten in zufälliger Folge, erst in der Nähe, dann weit
   const order = sites.filter(site => SITES[site]).map(site => [Math.random(), site]).sort((a, b) => a[0] - b[0]).map(([, site]) => site);
-  for (const reach of [1536, 6144]) {
+  for (const reach of [1536, 3200]) {
     if (known && known.distance(from) < reach) return known;
     for (const site of order) {
       const place = await nearest(site, dimension, from, { within: 0, reach });
@@ -122,14 +126,20 @@ function bind(target, kind, place, label) {
   return kind;
 }
 
-/** Wohin eine Karte führt: { x, y, z, d, id, label } – steht das Bauwerk schon, ist es der genaue Ort. */
+/** Wohin eine Karte führt: { x, y, z, d, id, label, place } – steht das Bauwerk schon, ist es der genaue Ort. */
 export function goal(stack) {
   const text = stack.getDynamicProperty(TARGET);
   if (typeof text !== "string") return undefined;
   const found = JSON.parse(text);
   const place = found.id && placeById(found.id);
-  return place ? { ...found, x: place.x, y: place.standing ? place.y : found.y, z: place.z } : found;
+  return place ? { ...found, x: place.x, y: place.standing ? place.y : found.y, z: place.z, place } : found;
 }
+
+// Wer am Lagerfeuer eine Sage hört, bekommt den Ort auf eine Sagenkarte gezeichnet (craft/campfire.js)
+on("saga_heard", ({ player, site }) => {
+  const legend = site && legendsOf(player).find(l => l.site === site);
+  if (legend) hand(player, mapTo("legend", { x: legend.x, z: legend.z, dimension: OVERWORLD }, { label: t("item.kingdomsatwar.legend_map", t(`place.kingdomsatwar.${site}`)) }));
+});
 
 // ------------------------------------------------------------------------------------------------ In der Hand
 const SLOTS = ["Mainhand", "Offhand"];
@@ -163,7 +173,7 @@ async function decipher(player, { slot, stack, kind }) {
   }
 }
 
-const name = (stack, found) => found.label ?? t(`item.${stack.typeId}`);
+const name = (stack, found) => found.label ?? (found.place && KINDS[BY_ITEM.get(stack.typeId)].label?.(found.place)) ?? t(`item.${stack.typeId}`);
 const roundish = blocks => (blocks < 200 ? Math.max(10, Math.round(blocks / 10) * 10) : Math.round(blocks / 50) * 50);
 function pointer(player, stack, found) {
   if (found.d !== player.dimension.id) return ["§7", t("kaw.map.elsewhere")];

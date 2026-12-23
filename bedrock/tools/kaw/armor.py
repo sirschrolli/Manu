@@ -616,6 +616,7 @@ def run(ctx, equipment) -> None:
 
 def worn_items(ctx):
     from .items import mine
-    for name in mine(ctx):
+    # (die Krone der alten Könige ist ein Block, den man auch aufsetzen kann)
+    for name in [*mine(ctx), "ancient_crown"]:
         if gear := ctx.items[f"{MOD}:{name}"]["components"].get("minecraft:equippable"):
             yield name, gear

@@ -21,3 +21,20 @@ kaw.map.about.expedition=Aldric Weißdorns Handschrift: der Weg zum nächsten La
 kaw.map.about.legend=Der Wanderer am Feuer hat den Ort gezeichnet, von dem seine Sage erzählt.
 kaw.map.about.pirate_treasure=Salzflecken, ein Ring vom Becher – und ein rotes X unter einer Palme. Hier liegt der Schatz der Piraten.
 kaw.map.about.tide_shrine=Eine Seekarte, von Hand gezogene Tiefenlinien. An der Küste steht ein Schrein, den das Meer einmal am Tag berührt.
+# Handel gegen Münzen (core/trade.js)
+kaw.trade.purse=Dein Beutel:
+kaw.trade.buy=kostet
+kaw.trade.poor=zu teuer:
+kaw.trade.sell=verkaufen für
+kaw.trade.have=du hast %s
+kaw.trade.times=Wie oft?
+kaw.trade.buy.do=Kaufen
+kaw.trade.sell.do=Verkaufen
+kaw.trade.bye=Lebt wohl
+# Ausgrabungen
+kaw.dig.greeting=„Vorsicht mit den Stiefeln! Unter euch liegt die Geschichte der alten Könige. Habt ihr etwas gefunden?“
+kaw.dig.no_other=Er weiß von keiner anderen Grabung.
+kaw.dig.tablets.count=Du hast %s von 6 Tafeln gelesen.
+kaw.dig.tablets.all=Du kennst nun die ganze Geschichte der alten Königreiche.
+kaw.dig.tablets.away=Weglegen
+kaw.dig.tablets.blank=Die Schrift ist verwittert.

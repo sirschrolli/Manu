@@ -9,7 +9,7 @@ import re
 import numpy as np
 from PIL import Image
 
-from . import rig
+from . import faces, rig
 from .rig import rnd
 
 #: Teile, die in Bedrock so heißen müssen, damit Rüstung und Gegenstände daran hängen
@@ -246,7 +246,7 @@ class Look:
     def __init__(self, ctx, pictures, name, identifier, table):
         self.ctx, self.pictures, self.name, self.identifier, self.table = ctx, pictures, name, identifier, table
         self.moves = (ctx.models.get(name) or {}).get("animations", {})
-        self.shot = ctx.drawings[name]
+        self.shot = faces.complete(name, ctx.drawings[name])
         self.clips = self.shot.get("clips", {})
         self.warnings = []
         self.textures, self.materials, self.geometries = {}, {}, {}

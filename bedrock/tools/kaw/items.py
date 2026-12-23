@@ -158,7 +158,9 @@ class Items:
             out["minecraft:tags"] = {"tags": labels}
         if art in ("shield", "arrow") or "TotemItem" in chain or "GoalMapItem" in chain or name == "crab_claw":
             out["minecraft:allow_off_hand"] = True
-        if any(USABLE.search(k) for k in item["class"]) and "minecraft:food" not in out:
+        if name.startswith("clay_tablet"):
+            self.behavior(out, "tablet", {})
+        if any(USABLE.search(k) for k in item["class"]) and "minecraft:food" not in out or name.startswith("clay_tablet"):
             out["minecraft:interact_button"] = True
         return out
 

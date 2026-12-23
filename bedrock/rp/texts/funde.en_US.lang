@@ -21,3 +21,20 @@ kaw.map.about.expedition=Aldric Whitethorn's handwriting: the way to the expedit
 kaw.map.about.legend=The wanderer by the fire has drawn the place their tale speaks of.
 kaw.map.about.pirate_treasure=Salt stains, the ring of a mug – and a red X beneath a palm. Here lies the pirates' treasure.
 kaw.map.about.tide_shrine=A sea chart with soundings drawn by hand. On the coast stands a shrine the sea touches once a day.
+# Trading for coins (core/trade.js)
+kaw.trade.purse=Your purse:
+kaw.trade.buy=costs
+kaw.trade.poor=too expensive:
+kaw.trade.sell=sell for
+kaw.trade.have=you have %s
+kaw.trade.times=How often?
+kaw.trade.buy.do=Buy
+kaw.trade.sell.do=Sell
+kaw.trade.bye=Farewell
+# Digs
+kaw.dig.greeting=“Mind your boots! Beneath you lies the history of the old kings. Have you found something?”
+kaw.dig.no_other=He knows of no other dig.
+kaw.dig.tablets.count=You have read %s of 6 tablets.
+kaw.dig.tablets.all=You now know the whole story of the old kingdoms.
+kaw.dig.tablets.away=Put it away
+kaw.dig.tablets.blank=The writing has weathered away.

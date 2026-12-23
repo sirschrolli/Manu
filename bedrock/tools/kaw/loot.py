@@ -206,8 +206,11 @@ class Table:
             elif kind == "set_name":
                 if match := re.search(r"clay_tablet\.(\d)", str(m["name"])):
                     name = f"{MOD}:clay_tablet_{match[1]}"
+                elif match := re.search(r"item\.kingdomsatwar\.(pirate_treasure_map|tide_chart)", str(m["name"])):
+                    name = f"{MOD}:{match[1]}"          # sucht sich ihr Ziel, sobald sie jemand in die Hand nimmt (scripts/finds/maps.js)
             elif kind == "exploration_map":
-                functions.append({"function": "exploration_map", "destination": "buriedtreasure"})
+                if not name.startswith(MOD):
+                    functions.append({"function": "exploration_map", "destination": "buriedtreasure"})
             elif kind == "furnace_smelt":
                 functions.append({"function": "furnace_smelt", "conditions": [BURNING]})
             elif kind == "apply_bonus":

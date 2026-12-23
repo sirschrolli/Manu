@@ -2,3 +2,9 @@
 item.kingdomsatwar.map.*
 item.kingdomsatwar.legend_map
 direction.kingdomsatwar.*
+item.kingdomsatwar.clay_tablet.*
+lore.kingdomsatwar.clay_tablet.*
+entity.kingdomsatwar.archaeologist.titled*
+gui.kingdomsatwar.trade.*
+message.kingdomsatwar.trade.*
+coin.kingdomsatwar.*

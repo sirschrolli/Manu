@@ -35,6 +35,8 @@
 //   fish_junk          player     contest_placed  player, place, id, length      Angeln (nur Kram am Haken; Platz im Wettbewerb)
 //   tamed              player, entity, id                             core (unten)
 //   coins              player, amount, reason                         Münzen (amount kann negativ sein)
+//   traded             player, trader, kind, offer, times             core/trade.js (ein Handel mit wem auch immer)
+//   map_read           player, kind, place                            Funde (eine Karte mit Ziel aufgeschlagen)
 //   town_founded       player, town          town_building  town, player, id, level          Siedlung
 //   castle_taken       player, realm, castle realm_treaty   player, realm, treaty            Reiche
 //   recruited          player, entity, id                             Siedlung, Heer (der erste Getreue, jeder angeheuerte Soldat oder Bürger)
@@ -97,6 +99,10 @@
 //   no_ability         player                       ja, wenn er gerade keine Fähigkeit einsetzen kann (sagt ihm selbst, warum)       Vampir
 //   potion_time        player                       Faktor auf die Dauer jedes getrunkenen Tranks               Held (Härte der Welt)
 //   reputation         player                       Punkte                                                      Siedlung
+//   trade_discount     player, trader               Prozent Rabatt über Ansehen und Feilschen hinaus            Reiche, Siedlung
+//   trade_free         player, trader               ja, wenn dieser Händler ihm alles schenkt (gekrönt)         Siedlung
+//   trade_goods        id, amount, more             der Stapel zu einer besonderen Ware (Rezeptkarte, Fenster)  wer sie kennt
+//   conquered          realm                        ist die Burg dieses Reichs erobert?                         Reiche
 //   army               player                       Zahl der Soldaten                                           Heer
 //   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
 //   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
