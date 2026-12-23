@@ -3,7 +3,7 @@
 // gleiten sie auf dem Bildschirm.
 import { world } from "@minecraft/server";
 import { everyone } from "../../core/everyone.js";
-import { later, soon } from "../../core/time.js";
+import { guard, later, soon } from "../../core/time.js";
 
 const TYPE = name => `kingdomsatwar:vision_${name}`;
 const JUMP = 7;
@@ -19,9 +19,14 @@ export class Actor {
     if (air) this.set("kingdomsatwar:poses", 1);
     if (viewers) for (const player of everyone()) if (!viewers.some(viewer => viewer.id === player.id)) this.hide(player);
   }
-  /** Für diesen Spieler gibt es ihn nicht. (Zweimal gesagt: Im Augenblick des Auftritts kennt der Bildschirm des anderen ihn vielleicht noch nicht.) */
+  /**
+   * Für diesen Spieler gibt es ihn nicht. (Zweimal gesagt: Im Augenblick des Auftritts kennt der Bildschirm des anderen ihn vielleicht noch nicht. Wer in
+   * einer anderen Welt ist, sieht ihn ohnehin nicht; kommt er herüber, sagt index.js es noch einmal.) Misslingt es, geht die Vorstellung trotzdem weiter.
+   */
   hide(player) {
-    const tell = () => player.isValid && this.valid && player.setPropertyOverrideForEntity(this.entity, "kingdomsatwar:unseen", true);
+    const tell = guard("Darsteller", () => {
+      if (player.isValid && this.valid && player.dimension.id === this.entity.dimension.id) player.setPropertyOverrideForEntity(this.entity, "kingdomsatwar:unseen", true);
+    });
     this.hidden.add(player.id);
     tell();
     later(10, tell, "Darsteller");

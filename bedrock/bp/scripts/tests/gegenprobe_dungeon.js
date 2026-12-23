@@ -8,7 +8,7 @@ import { visitOf } from "../dungeon/banes.js";
 import { DungeonBane } from "../dungeon/generated/bane.js";
 import { image } from "../dungeon/mirror/fight.js";
 import { summon } from "../dungeon/mobs.js";
-import { sendHome, travel } from "../dungeon/passage.js";
+import { awaken, sendHome, travel } from "../dungeon/passage.js";
 import { add } from "../dungeon/ranks.js";
 import { entryOf } from "../dungeon/realm.js";
 import { create, forget } from "../dungeon/record.js";
@@ -87,11 +87,19 @@ probe("Gegenprobe Dungeon", async ({ ok, equal, player, wait }) => {
     me.applyDamage(1000, { cause: "magic" });
     ok(await until(() => life.currentValue <= 0, 40), `Totem trotz Sterblichkeit: ${life.currentValue}, ${me.getEffects().map(e => e.typeId)}`);
     await wait(10);
+    equal(me.getDynamicProperty("kaw:kaltes_totem"), 1, "gemerkt, falls er jetzt die Welt verlässt");
     await act("respawn");
     ok(await until(() => me.dimension.id === over && life.currentValue > 0, 100), "wieder erwacht");
     await wait(5);
-    equal(worn.getEquipment(EquipmentSlot.Offhand)?.typeId, "minecraft:totem_of_undying", "das Totem ist noch da");
+    equal([worn.getEquipment(EquipmentSlot.Offhand)?.typeId, me.getDynamicProperty("kaw:kaltes_totem")], ["minecraft:totem_of_undying", undefined], "das Totem ist noch da");
     worn.setEquipment(EquipmentSlot.Offhand, undefined);
+    // … und ging die Welt auf dem Todesbildschirm zu, liegt es danach im Gepäck
+    const { container } = me.getComponent("minecraft:inventory"), totems = () => Array.from({ length: container.size }, (_, i) => container.getItem(i)).filter(stack => stack?.typeId === "minecraft:totem_of_undying").length, had = totems();
+    me.setDynamicProperty("kaw:kaltes_totem", 1);
+    awaken(me);
+    awaken(me);
+    equal([totems() - had, me.getDynamicProperty("kaw:kaltes_totem")], [1, undefined], "nach einem Neustart genau eines");
+    for (let i = 0; i < container.size; i++) if (container.getItem(i)?.typeId === "minecraft:totem_of_undying") container.setItem(i, undefined);
     // Gefallene Schatten: genau einer
     await Promise.all([me, mate].map(p => travel(p, dungeon, { d: over, ...home, yaw: 0 })));
     if (!ok(dungeon.contains(me) && dungeon.contains(mate), "nicht beide angekommen")) return;

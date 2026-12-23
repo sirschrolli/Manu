@@ -1,13 +1,14 @@
 // Durch den Schlund und wieder heim. Hinein: Der Dungeon entsteht beim ersten Mal, und wer ankommt, steht in fertigen Räumen. Hinaus: vor den Schlund,
 // durch den man kam – mit der Beute, die einem dann gehört. Wer im Dungeon stirbt, verliert sie ganz und vom Mitgebrachten die Hälfte.
-import { EntityDamageCause, EquipmentSlot, system, world } from "@minecraft/server";
+import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { answer, emit } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
+import { hand } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { actionbar, t, title } from "../core/text.js";
-import { every, guard, report, soon, wait } from "../core/time.js";
+import { every, guard, later, report, soon, wait } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
 import { NotNow } from "../world/load.js";
 import { lost, own, purge } from "./belongings.js";
@@ -22,6 +23,8 @@ import { say, word } from "./words.js";
 
 const GATE = "kingdomsatwar:dungeon_gate", EXIT = "kingdomsatwar:dungeon_exit";
 const TOTEM = "minecraft:totem_of_undying";
+/** So viele Totems nahm er eben aus der Hand (Sterblichkeit): Auch wenn er den Todesbildschirm mit der Welt verlässt, bekommt er sie zurück. */
+const OWED = "kaw:kaltes_totem";
 const COOL = 40;
 /** Wann jemand zuletzt durch einen Schlund ging (damit er nicht gleich wieder hindurchfällt) und wer gerade unterwegs ist. */
 const passed = new Map(), travelling = new Set();
@@ -275,6 +278,7 @@ onDamage("Tod im Dungeon", 298.5, hit => {
     // (Sterblichkeit: Das Totem bleibt kalt – damit das Spiel es nicht doch entzündet, nimmt er es erst beim Erwachen wieder in die Hand)
     const spared = hands.map(slot => [slot, worn.getEquipment(slot)]).filter(([, stack]) => stack?.typeId === TOTEM);
     for (const [slot] of spared) worn.setEquipment(slot, undefined);
+    if (spared.length) player.setDynamicProperty(OWED, spared.length);
     homeward.set(player.id, { dungeon, back: dungeon.returnOf(player), spared });
     player.applyDamage(1e6, attacker?.isValid ? { cause, damagingEntity: attacker } : { cause: cause === EntityDamageCause.none ? EntityDamageCause.override : cause });
     if (alive(player)) player.kill();
@@ -292,8 +296,15 @@ world.afterEvents.entityDie.subscribe(guard("Tod im Dungeon", ({ deadEntity: pla
 world.afterEvents.playerSpawn.subscribe(guard("Erwachen", ({ player, initialSpawn }) => {
   // (was von sich aus bleibt – Grabesruhe –, behält sein Zeichen)
   for (const slot of slotsOf(player)) if (slot.hasItem() && slot.keepOnDeath && !rests(slot)) slot.keepOnDeath = false;
-  const home = homeward.get(player.id);
-  if (!home || initialSpawn) return;
+  // (ging er noch auf dem Todesbildschirm, kommt er erst jetzt wieder auf die Beine)
+  if (initialSpawn) later(10, () => player.isValid && alive(player) && awaken(player), "Erwachen");
+  else awaken(player);
+}));
+/** Wer im Dungeon starb, steht wieder vor dem Schlund. */
+export function awaken(player) {
+  const home = homeward.get(player.id), owed = player.getDynamicProperty(OWED);
+  if (owed) player.setDynamicProperty(OWED, undefined);
+  if (!home) return void (owed && hand(player, new ItemStack(TOTEM, owed)));       // die Welt war inzwischen zu
   homeward.delete(player.id);
   for (const [slot, stack] of home.spared ?? []) player.getComponent("minecraft:equippable").setEquipment(slot, stack);
   if (home.back) home.dungeon.remember(player, home.back);
@@ -306,4 +317,4 @@ world.afterEvents.playerSpawn.subscribe(guard("Erwachen", ({ player, initialSpaw
       report("Nach dem Tod im Dungeon", error);
     }
   }
-}));
+}

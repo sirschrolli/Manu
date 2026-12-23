@@ -44,6 +44,7 @@ world.afterEvents.playerSpawn.subscribe(guard("Intro: Reste", ({ player, initial
   if (!watching(player)) leftovers(player);
   later(5, () => outside(player), "Intro");
 }));
+world.afterEvents.playerDimensionChange.subscribe(guard("Intro", ({ player }) => void (audience.size && later(5, () => outside(player), "Intro"))));
 const troupe = show => [...show.actors.values(), ...show.soldiers];
 /** Er gehört (nicht mehr) zum Publikum: Die Darsteller der laufenden Vorstellungen sieht er nicht. */
 function outside(player) {
