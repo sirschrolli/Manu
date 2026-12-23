@@ -16,8 +16,9 @@ import { onTarget, outrage, targetOf } from "../targets.js";
 import { grazes } from "../mounts.js";
 
 const MAMMOTH = "kingdomsatwar:mammoth";
-/** So lange dauert ein Ansturm, so lange ist danach Pause; so viel schneller trägt es; Schaden; so viele Feinde braucht der Fortschritt. */
-const TICKS = 20, PAUSE = 60, SPEED = 1.8, DAMAGE = 10, GOAL = 3;
+/** So lange dauert ein Ansturm, so lange ist danach Pause; so viel schneller trägt es; Schaden; so viele Feinde braucht der Fortschritt; so lange trifft
+ *  ein Stoß noch nach, den einer erst wegsteckt. */
+const TICKS = 20, PAUSE = 60, SPEED = 1.8, DAMAGE = 10, GOAL = 3, LATE = 14;
 const rushing = new Map();
 
 export const trumpet = mammoth => play(mammoth, "trumpet");
@@ -42,37 +43,48 @@ export function stampede(mammoth, rider, push = false) {
   creatureOf(mammoth).rested = now() + PAUSE;
   const ahead = facing(mammoth.getRotation().y), legs = mammoth.getComponent("minecraft:movement"), pace = legs?.currentValue;
   legs?.setCurrentValue(pace * SPEED);
-  rushing.set(mammoth.id, { mammoth, rider, left: TICKS, hit: new Set(), legs, pace });
+  rushing.set(mammoth.id, { mammoth, rider, left: TICKS, hit: new Set(), again: new Map(), legs, pace });
   if (push) mammoth.applyImpulse({ x: ahead.x * 1.2, y: 0.08, z: ahead.z * 1.2 });
   pose(mammoth, "charge", true);
   play(mammoth, "stomp", { quiet: true });
   sound(mammoth.dimension, "entity.mammoth.trumpet", mammoth.location, { volume: 1.8, pitch: rand(0.9, 1) });
   return true;
 }
+/** Wer eben erst verwundet wurde (ein Zombie in der Sonne brennt), steckt den Stoß noch weg: Er bekommt ihn, sobald es geht – so lange merkt sich das Mammut ihn. */
+function gore(rush, foe, ahead) {
+  const { mammoth, rider } = rush, before = health(foe).currentValue;
+  hurt(foe, DAMAGE, mammoth);
+  if (alive(foe) && health(foe).currentValue > before - 2) return void rush.again.set(foe.id, foe);
+  rush.again.delete(foe.id);
+  rush.hit.add(foe.id);
+  if (foe.isValid) {
+    fling(mammoth, foe, ahead);
+    stomp(mammoth, foe.location);
+  }
+  if (rush.hit.size >= GOAL && rider?.isValid) emit("feat", { player: rider, id: "adventure/mammoth_stampede" });
+}
 function trample(rush) {
   const { mammoth, rider } = rush;
   if (!mammoth.isValid) return void rushing.delete(rush.id);
   const ahead = facing(mammoth.getRotation().y), at = mammoth.location, front = { x: at.x + ahead.x * 1.6, y: at.y + 1, z: at.z + ahead.z * 1.6 };
-  for (const foe of mammoth.dimension.getEntities({ location: front, maxDistance: 2.6 })) {
-    if (rush.hit.has(foe.id) || foe.id === mammoth.id || foe.typeId === MAMMOTH || foe.typeId === "minecraft:player" || !alive(foe)) continue;
-    if (!isMonster(foe) && creatureOf(mammoth).enemy !== foe.id || rider && !mayFight(mammoth, foe) && !isMonster(foe)) continue;
-    // Wer eben erst verwundet wurde (ein Zombie in der Sonne brennt), steckt den Stoß manchmal weg: im nächsten Tick noch einmal
-    const before = health(foe).currentValue;
-    hurt(foe, DAMAGE, mammoth);
-    if (alive(foe) && health(foe).currentValue >= before) continue;
-    rush.hit.add(foe.id);
-    fling(mammoth, foe, ahead);
-    stomp(mammoth, foe.location);
-    if (rush.hit.size >= GOAL && rider?.isValid) emit("feat", { player: rider, id: "adventure/mammoth_stampede" });
+  for (const [id, foe] of rush.again) {
+    if (alive(foe)) gore(rush, foe, ahead);
+    else rush.again.delete(id);
   }
-  if (rush.left % 2 === 0) {
+  for (const foe of rush.left > 0 ? mammoth.dimension.getEntities({ location: front, maxDistance: 2.6 }) : []) {
+    if (rush.hit.has(foe.id) || rush.again.has(foe.id) || foe.id === mammoth.id || foe.typeId === MAMMOTH || foe.typeId === "minecraft:player" || !alive(foe)) continue;
+    if (!isMonster(foe) && creatureOf(mammoth).enemy !== foe.id || rider && !mayFight(mammoth, foe) && !isMonster(foe)) continue;
+    gore(rush, foe, ahead);
+  }
+  if (rush.left > 0 && rush.left % 2 === 0) {
     const ground = mammoth.dimension.getBlock({ ...at, y: at.y - 0.5 });
     if (ground && !ground.isAir) particle(mammoth.dimension, "block", { x: at.x, y: at.y + 0.1, z: at.z }, { block: ground, count: 5, spread: 0.9, speed: 0.12 });
   }
-  if (--rush.left > 0) return;
-  rushing.delete(mammoth.id);
-  rush.legs?.setCurrentValue(rush.pace);
-  if (!targetOf(mammoth)) pose(mammoth, "charge", false);
+  if (--rush.left === 0) {
+    rush.legs?.setCurrentValue(rush.pace);
+    if (!targetOf(mammoth)) pose(mammoth, "charge", false);
+  }
+  if (rush.left <= 0 && (!rush.again.size || rush.left < -LATE)) rushing.delete(mammoth.id);
 }
 every(1, () => {
   for (const [id, rush] of rushing) guard("Ansturm", trample)(Object.assign(rush, { id }));

@@ -5,7 +5,8 @@
 import { world } from "@minecraft/server";
 import { particle, sound } from "../../core/fx.js";
 import { book } from "../../core/store.js";
-import { every, guard, soon } from "../../core/time.js";
+import { actionbar, t } from "../../core/text.js";
+import { every, guard, later, soon } from "../../core/time.js";
 import { chance, dist, rand } from "../../core/vec.js";
 import { TYPES } from "./data.js";
 
@@ -99,8 +100,19 @@ function forgetEgg(d, at) {
   eggs.touch();
 }
 
-world.afterEvents.playerPlaceBlock.subscribe(guard("Drachenei", ({ block }) => {
-  if (eggElement(block.typeId)) rememberEgg(block);
+/** Sagt ihm, ob das Ei hier brütet – und wenn nicht, was ihm fehlt. */
+export function tellPlace(player, block) {
+  if (!player.isValid || !block.isValid || !eggElement(block.typeId)) return;
+  const good = canIncubate(block);
+  actionbar(player, good ? "§a" : "§e", good ? t("kaw.begleiter.egg.warm") : t(`lore.kingdomsatwar.${eggElement(block.typeId)}_dragon_egg.3`));
+}
+world.afterEvents.playerPlaceBlock.subscribe(guard("Drachenei", ({ block, player }) => {
+  if (!eggElement(block.typeId)) return;
+  rememberEgg(block);
+  later(4, () => tellPlace(player, block), "Platz fürs Ei");
+}));
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Drachenei antippen", ({ block, player, isFirstEvent, itemStack }) => {
+  if (isFirstEvent && !itemStack && eggElement(block.typeId)) soon(() => tellPlace(player, block), "Platz fürs Ei");
 }));
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   // Ein Blitzschlag bis sechs Blöcke weit bringt Blitzdrachen-Eier voran

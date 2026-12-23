@@ -1,0 +1,20 @@
+# Abdeckung: Drachen, Begleiter, Reittiere, Nutz- und Wildtiere, Brieftauben
+
+„Fertig“ heißt: Es steht im Addon und ist mit einer Probe auf Mojangs Server geprüft (`tests/begleiter_*.js`). Wie es sich auf einem echten Bildschirm anfühlt (Kamera im Flug, Knöpfe am Handy), kann nur
+ein Gerät zeigen.
+
+| Kapitel | Stand | was fehlt oder anders ist als in Java |
+|---|---|---|
+| Drachen | fertig | Fliegen mit 25 bis 29 Blöcken je Sekunde, im Sturzflug schneller. Odem im Sattel durch Zuschlagen (statt Taste R); am Handy speit er von selbst, sobald sein Reiter einen Feind ansieht. Sinken: nach unten schauen oder ducken; absteigen nur am Boden. Am Handy ist ein Tipp auf ein Wesen für das Spiel ein Schlag: Beim eigenen Drachen (und jedem eigenen Tier) gilt er als Antippen – aufsitzen, füttern, Befehl. Neu: Das Ei sagt beim Hinlegen und Antippen, ob es dort brütet; nach dem Schlüpfen und bei jeder neuen Stufe erfährt man, was der Drache jetzt kann; das Buch der Gefährten zeigt jeden Drachen und ruft ihn herbei. |
+| Neu in 2.5.3: Greif zähmen | fertig | Wie beim Drachen steigt man erst am Boden ab (in Java auch in der Luft). |
+| Neu in 2.5.4: Neue Begleiter – Rabe, Eule und Fuchs | fertig | Der Rabe zeigt Feinde mit einem schwebenden Zeichen, das man durch Wände sieht (der leuchtende Umriss von Java fehlt Bedrock). |
+| Neu in 3.4.4: Das Mammut | fertig | Der Ansturm liegt wie in Java auf der Sprungtaste; einen Sprungbalken dafür gibt es nicht. |
+| Neu in 3.4.5: Die Riesenschildkröte | fertig |  |
+| Neu in 3.4.7: Das Trüffelschwein | fertig |  |
+| Neu in 3.4.8: Der Bluthund | fertig |  |
+| Neu in 3.4.9: Die Brieftaube | fertig | Bündel kann sie nicht tragen (Bedrock stürzt ab, wenn ein Addon hineingreift). Dafür kann man auf leeres Papier gleich schreiben und zu jedem Brief bis zu 16 Stück eines Gegenstands legen. Zusätzlich fliegt sie auch zum eigenen Bett und in die eigene Stadt. |
+| Hof- und Weidetiere | fertig | Pferde, Esel, Maultiere und Hasen behalten das Verhalten von Bedrock und tragen unsere Gestalten; das Kaltblut ist größer, aber nicht stärker als andere Pferde. Die bunten Satteldecken der Turniere sieht man auf dem eigenen Pferd nicht. |
+| Wildtiere | fertig | Wolf, Katze, Papagei, Biene, Fledermaus, Gürteltier, Kamel, Lama und Panda behalten das Verhalten von Bedrock und tragen unsere Gestalten; welche Art es ist, richtet sich nach Bedrocks Spielart oder dem Land. |
+| Tiere der Biome (seit 0.85) | fertig | Schwärme und Schmetterlinge, die gerade niemand sieht, rechnen seltener (Handy). |
+| Wassertiere | fertig | Verhalten von Bedrock, Gestalten der Mod: Kugelfisch in drei Stufen, Rifffische in zwei Formen und zwölf Mustern mit den Farben des Spiels. |
+| Golems und Wichtel | fertig | siehe gegenstaende.md |

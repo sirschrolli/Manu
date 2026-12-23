@@ -119,6 +119,15 @@ ELSEWHERE = {"village_vampire"}
 #: Wilde Arten des Spiels, an deren Stelle unsere treten – und wo das Spiel sie in Java erscheinen lässt: (Gewicht, mindestens, höchstens): Biome
 REPLACED = {"polar_bear": "animal", "ocelot": "animal"}
 SWAPPED = {"bear": {(1, 1, 2): ["snowy_plains", "ice_spikes", "frozen_ocean", "deep_frozen_ocean"]}, "wildcat": {(2, 1, 3): ["jungle"], (2, 1, 1): ["bamboo_jungle"]}}
+#: Tiere des Spiels, die in der Java-Mod in mehr Biomen leben (Feldhasen auf den Ebenen, Ziegen auf steinigen Gipfeln, Wüstenfüchse, Trampeltiere in den
+#: Tafelbergen): Für sie gilt eine neue Regel an Stelle der des Spiels. `also`: wo das Spiel sie ohnehin erscheinen lässt und die Java-Mod es nicht nennt
+WIDER = {
+    "goat": {**_ANIMAL, "id": "goat", "on": GRASS + STONE + ICE, "limit": 4},
+    "hare": {**_ANIMAL, "id": "rabbit", "on": GRASS + SAND, "limit": 4},
+    "fox": {**_ANIMAL, "id": "fox", "on": GRASS + _blocks(_M, "podzol coarse_dirt") + SAND + CLAY, "limit": 4,
+            "also": {(8, 2, 4): ["taiga", "snowy_taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga"], (4, 2, 4): ["grove", "dappled_forest"]}},
+    "camel": {**_ANIMAL, "id": "camel", "on": SAND + CLAY + GRASS, "snow": False, "limit": 1, "also": {(1, 1, 1): ["desert"]}},
+}
 NATURAL = f"{MOD}:natural"
 #: Eigene Biome im End: Bedrock kennt dort nur eins, was in ihnen erscheint, erscheint überall auf den äußeren Inseln
 END = {"ender_forest", "chorus_thicket", "pearl_grove", "star_quartz_rifts", "ender_mushroom_woods"}
@@ -186,7 +195,7 @@ def occurrences(ctx) -> tuple:
 
     def add(entry, pool, names):
         kind, low, high = entry["type"].split(":")[1], *herd(entry)
-        for name in names() if kind in SPECIES else ():
+        for name in names() if kind in SPECIES or kind in WIDER else ():
             if name.startswith("kaw:") and name[4:] not in OWN:
                 continue
             slot = found.setdefault(kind, {}).setdefault((entry["weight"], low, high), [])
@@ -209,9 +218,10 @@ def occurrences(ctx) -> tuple:
         for group, entries in lists.items():
             for entry in entries:
                 add(entry, POOLS.get(group), lambda: [f"kaw:{name}"])
-    for kind, slots in SWAPPED.items():
+    for kind, slots in {**SWAPPED, **{name: kind["also"] for name, kind in WIDER.items() if "also" in kind}}.items():
         for slot, names in slots.items():
-            found.setdefault(kind, {}).setdefault(slot, []).extend(names)
+            places = found.setdefault(kind, {}).setdefault(slot, [])
+            places += [name for name in names if name not in places]
     return found, lands
 
 
@@ -311,6 +321,12 @@ def run(ctx):
         check = {**kind.get("check", {}), **({"wide": kind["wide"]} if "wide" in kind else {})}
         if check:
             checks[f"{MOD}:{name}"] = check
+        rules += len(conditions)
+    for name, kind in WIDER.items():
+        conditions = [condition(kind, *slot, names) for slot, names in found.get(name, {}).items() if names]
+        for c in conditions:                # (sie gehen niemanden etwas an: kein Ereignis)
+            c["minecraft:herd"] = {k: v for k, v in c["minecraft:herd"].items() if not k.startswith("event")}
+        ctx.write("bp", f"spawn_rules/{kind['id']}.json", rule(f"minecraft:{kind['id']}", kind["pool"], conditions))
         rules += len(conditions)
     for name, pool in REPLACED.items():
         ctx.write("bp", f"spawn_rules/{name}.json", rule(f"minecraft:{name}", pool, []))

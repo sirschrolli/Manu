@@ -1,9 +1,10 @@
 // Probe: ein Drachenleben – Ei, Schlüpfen, Wachsen, Befehle, Panzer, Reiten, 100 Blöcke Flug, Odem, Landen, Absteigen, Kampf, Horn, Rufen.
-import { InputPermissionCategory, ItemStack, world } from "@minecraft/server";
+import { BlockVolume, InputPermissionCategory, ItemStack, world } from "@minecraft/server";
 import { answer, ask, on } from "../core/bus.js";
-import { alive } from "../core/combat.js";
+import { alive, health } from "../core/combat.js";
 import { answers, probe } from "./lib/probe.js";
-import { companionsOf, openCompanions, ownerId } from "../companions/bond.js";
+import { giveDragon } from "../companions/admin.js";
+import { call, companionsOf, note, openCompanions, ownerId } from "../companions/bond.js";
 import { pretend } from "../companions/inputs.js";
 import { command, growthShare } from "../companions/dragon/index.js";
 import { FOLLOW, ROAM, SIT, flies, stateOf } from "../companions/dragon/data.js";
@@ -98,6 +99,24 @@ probe("Drachen", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(2);
   const lost = before - dragon.getComponent("minecraft:health").currentValue;
   ok(Math.abs(lost - 10 * (1 - (19 - 10 / 2.25) / 25)) < 0.15, `Panzer schützt: ${lost} von 10`);
+  // ---- Am Handy ist ein Tipp ein Schlag: Beim eigenen Drachen gilt er als Antippen
+  const unhurt = health(dragon).currentValue;
+  dragon.teleport({ x: 0.5, y: at.y, z: -12 }, { rotation: { x: 0, y: 0 } });
+  me.teleport({ x: 0.5, y: at.y, z: -15 });
+  pretend(me, { touch: true });
+  await wait(12);
+  await act("attack", dragon.id);
+  ok(await until(() => mountOf(dragon), 20, 2), "am Handy sitzt man mit einem Tipp nicht auf");
+  equal(health(dragon).currentValue, unhurt, "ein Tipp verletzt den eigenen Drachen");
+  dragon.getComponent("minecraft:rideable").ejectRiders();
+  await wait(12);
+  hold("minecraft:iron_sword");
+  await act("attack", dragon.id);
+  await wait(4);
+  equal([health(dragon).currentValue, !!mountOf(dragon)], [unhurt, false], "auch mit dem Schwert in der Hand geschieht ihm nichts");
+  hold();
+  pretend(me);
+  await wait(4);
   // ---- Aufsitzen, abheben, fliegen
   dragon.teleport({ x: 0.5, y: at.y, z: -12 }, { rotation: { x: 0, y: 0 } });
   me.teleport({ x: 0.5, y: at.y, z: -15 });
@@ -232,3 +251,40 @@ probe("Drachen", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(bag.getItem(0)?.getDynamicProperty("kaw:nest"), "nature", "der Kompass sucht das Nest");
   hold();
 }, { seconds: 150 });
+
+// Ein Drache sitzt weit fort in nicht geladenem Land, sein Herr ist im Nether: Gerufen kommt er trotzdem.
+probe("Drachen: Wiederfinden", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player();
+  const areas = world.tickingAreaManager, nether = world.getDimension("minecraft:nether");
+  const load = (name, dim, x, y, z) => areas.createTickingArea(name, { dimension: dim, from: { x: x - 16, y, z: z - 16 }, to: { x: x + 16, y, z: z + 16 } });
+  const dragon = giveDragon(me, "earth", 4), { id } = dragon, far = { x: 700.5, y: 120, z: 700.5 };
+  try {
+    await wait(4);
+    await load("kaw_probe_fern", dimension, far.x, far.y, far.z);
+    command(stateOf(dragon), SIT);
+    dragon.teleport(far);
+    await wait(4);
+    const floor = dimension.getTopmostBlock({ x: 700, z: 700 });
+    if (floor) dragon.teleport({ x: far.x, y: floor.y + 1, z: far.z });
+    await wait(4);
+    note(world.getEntity(id));
+    areas.removeTickingArea("kaw_probe_fern");
+    for (let i = 0; i < 60 && world.getEntity(id)?.isValid; i++) await wait(5);
+    ok(!world.getEntity(id)?.isValid, "das Land des Drachen ist noch geladen");
+    await load("kaw_probe_nether", nether, 0, 64, 0);
+    nether.fillBlocks?.(new BlockVolume({ x: -8, y: 70, z: -8 }, { x: 8, y: 80, z: 8 }), "minecraft:air");
+    nether.runCommand("fill -8 69 -8 8 69 8 obsidian");
+    me.teleport({ x: 0.5, y: 70, z: 0.5 }, { dimension: nether });
+    await wait(10);
+    const came = await call(me, id), found = world.getEntity(id);
+    ok(came && found?.isValid && found.dimension.id === me.dimension.id && flat(found.location, me.location) < 14, `kommt nicht (${came}, ${found?.isValid ? `${found.dimension.id} ${JSON.stringify(found.location)}` : "fort"}, ich ${me.dimension.id})`);
+    await wait(10);
+    const again = world.getEntity(id);
+    ok(again?.isValid && ownerId(again) === me.id && stateOf(again)?.saved.stage === 4, "ist nicht mehr mein ausgewachsener Drache");
+    again?.remove();
+  } finally {
+    for (const name of ["kaw_probe_fern", "kaw_probe_nether"]) if (areas.hasTickingArea(name)) areas.removeTickingArea(name);
+    me.teleport(at, { dimension });
+    world.getEntity(id)?.remove();
+  }
+}, { seconds: 70 });

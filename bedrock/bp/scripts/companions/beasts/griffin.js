@@ -13,6 +13,7 @@ import { chance, clamp, dist, facing, flat, len, norm, rand, randInt } from "../
 import { isFoe, isTame, mayFight, nameOf, note, ownerId, ownerName, owns } from "../bond.js";
 import { bird, birdOrder, land, perch, takeOff, wake } from "../birds.js";
 import { creatureOf, intruder } from "../creatures.js";
+import { touches } from "../inputs.js";
 import { FOLLOW, isYoung, modeOf, pet, petOf } from "../pets.js";
 import { flyingMount, mountOf, mountUp, passengers, resume as resumeRide } from "../ride.js";
 import { onFight } from "../targets.js";
@@ -255,7 +256,7 @@ flyingMount(GRIFFIN, {
     pose(griffin, "rest", false);
     griffin.setProperty("kingdomsatwar:mode", FOLLOW);
     note(griffin, FOLLOW);
-    actionbar(player, t("kaw.begleiter.griffin.ride_hint"));
+    actionbar(player, t(touches(player) ? "kaw.begleiter.griffin.ride_hint_touch" : "kaw.begleiter.griffin.ride_hint"));
   },
   off(griffin, player, air) {
     const state = petOf(griffin);

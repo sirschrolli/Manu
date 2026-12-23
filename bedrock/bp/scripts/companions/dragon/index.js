@@ -11,7 +11,7 @@ import { afterDamage, onDamage } from "../../core/damage.js";
 import { sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
 import { lookedAt } from "../../core/ray.js";
-import { actionbar, t } from "../../core/text.js";
+import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, later, now, report, soon } from "../../core/time.js";
 import { chance, clamp, dist, rand, randInt } from "../../core/vec.js";
 import { bond, companionButton, feelings, forget, isAlly, nameOf, note, onCall, ownerId, ownerOf } from "../bond.js";
@@ -47,6 +47,12 @@ export function setStage(state, stage, full = true) {
   }
 }
 
+/** Was sein Herr jetzt mit ihm anfangen kann (nach dem Schlüpfen und nach jedem Wachsen, das etwas Neues bringt). */
+function explain(state) {
+  const { dragon } = state, owner = dragon.isValid && ownerOf(dragon), { stage } = state.saved;
+  if (owner) tell(owner, "§7", t(`kaw.begleiter.dragon.hint.${Math.max(1, stage === 2 ? 1 : stage)}`));
+}
+
 /** Lässt den Drachen wachsen (Zeit und Futter). */
 export function grow(state, ticks) {
   const stage = stageOf(state);
@@ -63,6 +69,7 @@ export function grow(state, ticks) {
   const owner = ownerOf(dragon);
   if (owner) actionbar(owner, "§6", t("message.kingdomsatwar.dragon_grew", nameOf(dragon), t(`dragon.kingdomsatwar.stage.${state.saved.stage}`)));
   later(5, () => dragon.isValid && roar(state), "Brüllen");
+  if (state.saved.stage > 2) later(30, () => explain(state), "Was er jetzt kann");
   emit("dragon_grew", { player: owner, entity: dragon, element, stage: state.saved.stage });
 }
 export const growthShare = state => (stageOf(state).growth < 0 ? 1 : clamp(state.saved.growth / stageOf(state).growth, 0, 1));
@@ -89,6 +96,7 @@ export function hatch(element, dimension, at, player) {
     dragon.lookAt(player.location);
     actionbar(player, "§6", t("message.kingdomsatwar.dragon_hatched", nameOf(dragon)));
     emit("dragon_hatched", { player, entity: dragon, element });
+    later(30, () => explain(state), "Was er jetzt kann");
   }
   say(state, "dragon.baby_ambient");
   return state;

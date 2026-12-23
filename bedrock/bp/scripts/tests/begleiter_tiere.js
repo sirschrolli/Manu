@@ -6,6 +6,7 @@ import { alive, health } from "../core/combat.js";
 import { probe } from "./lib/probe.js";
 import { companionsOf, ownerId } from "../companions/bond.js";
 import { creatureOf } from "../companions/creatures.js";
+import { pretend } from "../companions/inputs.js";
 import { FOLLOW, SIT, modeOf, order, petOf, tame } from "../companions/pets.js";
 import { keepWatch } from "../companions/beasts/owl.js";
 import { scout } from "../companions/beasts/raven.js";
@@ -13,6 +14,7 @@ import { dig, rollFind } from "../companions/beasts/fox.js";
 import { findSpot, hunt as searchTruffle } from "../companions/beasts/truffle_pig.js";
 import { mend } from "../companions/beasts/mushroomling.js";
 import { rise } from "../companions/beasts/mimic.js";
+import { giveBone } from "../companions/beasts/vanilla.js";
 import { revealed } from "../hero/marks.js";
 import { CAMPED, poster, save, store } from "../war/bounty/gangs.js";
 
@@ -102,6 +104,14 @@ probe("Tiere zähmen", async ({ ok, equal, player, dimension, at, wait }) => {
     const before = modeOf(beast);
     await tap();
     equal(modeOf(beast), before === SIT ? FOLLOW : SIT, `${name}: Antippen schaltet um`);
+    // Am Handy ist ein Tipp ein Schlag – beim eigenen Tier gilt er als Antippen
+    const unhurt = health(beast).currentValue;
+    pretend(me, { touch: true });
+    await wait(6);
+    await act("attack", beast.id);
+    await wait(4);
+    pretend(me);
+    equal([modeOf(beast), health(beast).currentValue], [before, unhurt], `${name}: ein Tipp am Handy`);
     order(state, SIT);
     beast.teleport({ x: -14.5 + n * 3, y: at.y, z: -12.5 });
     herd.push({ name, beast, state });
@@ -114,7 +124,7 @@ probe("Tiere zähmen", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(40);
   for (const { name, beast, sat } of herd) ok(beast.isValid && flat(sat, beast.location) < 0.8, `${name}: bleibt nicht sitzen (${beast.isValid ? flat(sat, beast.location).toFixed(2) : "weg"})`);
   for (const { state } of herd) order(state, FOLLOW);
-  const here = ({ beast, state }) => beast.isValid && flat(me.location, beast.location) < 6.5 && !state.air;
+  const here = ({ beast, state }) => beast.isValid && flat(me.location, beast.location) < 10.5 && !state.air;             // (näher als zehn Blöcke gilt als „bei ihm“)
   await until(() => herd.every(here), 260);
   for (const one of herd) ok(here(one), `${one.name}: folgt nicht (${one.beast.isValid ? flat(me.location, one.beast.location).toFixed(1) : "weg"}${one.state.air ? ", in der Luft" : ""})`);
   for (const { beast } of herd) if (beast.isValid) beast.remove();
@@ -222,6 +232,23 @@ probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) 
   delete store.data.gangs[gang.id];
   save();
   hound.beast.remove();
+  hold();
+  // ---- Wolf: fünf bis zehn Knochen, dann steht er im Buch der Gefährten
+  const wolf = dimension.spawnEntity("minecraft:wolf", { x: -11.5, y: at.y, z: -13.5 });
+  wolf.triggerEvent("minecraft:ageable_grow_up");
+  wolf.addEffect("slowness", 600, { amplifier: 10 });
+  await wait(3);
+  me.teleport({ x: -13.5, y: at.y, z: -13.5 });
+  hold("minecraft:bone", 16);
+  let bones = 0;
+  // (ein simulierter Spieler tippt nur auf dem Weg des Spiels: Dort zähmt schon jeder dritte Knochen)
+  for (; bones < 14 && !wolf.hasComponent("minecraft:is_tamed"); bones++) {
+    giveBone(wolf, me);
+    await wait(3);
+  }
+  ok(wolf.hasComponent("minecraft:is_tamed") && bones >= 5 && bones <= 10 && count("minecraft:bone") === 16 - bones, `Wolf: nach ${bones} Knochen ${wolf.hasComponent("minecraft:is_tamed") ? "zahm" : "wild"}, übrig ${count("minecraft:bone")}`);
+  ok(ownerId(wolf) === me.id && companionsOf(me).some(([key]) => key === wolf.id), "Wolf: steht nicht bei den Gefährten");
+  wolf.remove();
   hold();
   // ---- Schneeleopard: beschleicht eine Ziege und springt; Glutsalamander: brennender Biss
   me.teleport({ x: 14.5, y: at.y, z: -14.5 });

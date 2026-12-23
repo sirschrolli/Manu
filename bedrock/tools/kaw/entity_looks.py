@@ -3,19 +3,22 @@
 Grundlage sind die Aufzeichnungen aus der Java-Mod: `drawings` sagt, was das Spiel je Gestalt zeichnet (Modell, Bild, Art, Lage, sichtbare
 Teile), `models` und `clips` enthalten die abgetasteten Bewegungen. Leuchtende Stellen (Augen, Risse) kommen ins Hauptbild: Bei
 „entity_emissive_alpha“ heißt eine halbdurchsichtige Bildstelle „leuchtet von selbst“ – das spart dem Handy einen zweiten Durchgang."""
+import json
 import math
 import re
 
 import numpy as np
 from PIL import Image
 
-from . import faces, rig
+from . import faces, javageo, rig
 from .rig import rnd
 
 #: Teile, die in Bedrock so heißen müssen, damit Rüstung und Gegenstände daran hängen
 NAMES = {"right_arm": "rightArm", "left_arm": "leftArm", "right_leg": "rightLeg", "left_leg": "leftLeg"}
 LOOK = "query.property('kingdomsatwar:look')"
 POSES = "query.property('kingdomsatwar:poses')"
+#: Junge, deren eigene Zeichnung (Bild oder Modell) wir übernehmen; bei den Zweibeinern hängt zu viel am Modell der Großen (Rüstung, Haltung)
+OWN_YOUNG = set("deer moon_stag wild_boar horse donkey mule warhorse skeleton_horse zombie_horse squid glow_squid strider sniffer happy_ghast hoglin zoglin".split())
 CUTOUT, GLOWING, GLASSY = "entity_alphatest", "entity_emissive_alpha", "entity_alphablend"
 
 
@@ -254,8 +257,25 @@ class Look:
         self.anim_controllers = {}
         self.poses, self.gestures, self.look_keys = {}, {}, []
         self.files = {}
+        self.added = self.undrawn()
 
     # ------------------------------------------------------------------ Gestalten
+
+    def undrawn(self):
+        """`more` in der Tabelle: Gestalten, die der Export nicht mitgezeichnet hat – (Bild,) oder (Bild, Klasse des Modells)."""
+        more, base = self.table.get("more", []), self.shot["looks"]["base"]
+        if not more:
+            return []
+        self.shot = {**self.shot, "drawings": [*self.shot["drawings"]], "models": {**self.shot["models"]}}
+        first, found = self.nodes(base)[0], []
+        for picture, *model in more:
+            node = {**first, "tex": f"kingdomsatwar:textures/entity/{picture}.png"}
+            if model:
+                node.update(m=model[0], parts={})
+                self.shot["models"][model[0]] = {"geometry": javageo.parts(self.ctx, model[0])}
+            found.append(([picture.split("/")[-1]], len(self.shot["drawings"])))
+            self.shot["drawings"].append([node])
+        return found
 
     def nodes(self, index):
         return [n for n in self.shot["drawings"][index] if n["k"] == "model" and "tex" in n]
@@ -274,9 +294,7 @@ class Look:
             else:
                 found[draw].append(key)
         base = self.shot["looks"]["base"]
-        if not order:
-            return [(["basis"], base)]
-        return [(found[d], d) for d in order if self.nodes(d)] or [(["basis"], base)]
+        return ([(found[d], d) for d in order if self.nodes(d)] or [(["basis"], base)]) + self.added
 
     # ------------------------------------------------------------------ Bauen
 
@@ -292,6 +310,8 @@ class Look:
         self.rename = {}
         self.models(drawn)
         self.pictures_and_layers(drawn)
+        if self.table.get("reef"):
+            self.reef()
         self.extras()
         self.movements()
         return True
@@ -388,6 +408,7 @@ class Look:
         # Hauptmodell: Bild je Gestalt (mit eingebackenem Leuchten)
         mains, rest = [], []
         fleece, look = self.table.get("fleece"), self.look
+        states = self.table.get("states")          # weitere Bilder je Gestalt (zornig, schlafend, mit Pollen): {"names": [Endung …], "index": Ausdruck}
         any_glow = any(len(ns) > 1 and self.is_glow(ns[0], n) for ns in drawn for n in ns[1:])
         glass = any(n[0]["type"] != "entity_cutout" and self.pictures.glassy(n[0]["tex"]) for n in drawn)
         for i, nodes in enumerate(drawn):
@@ -401,6 +422,8 @@ class Look:
             if glow is not None and not glass:
                 others = [n for n in others if n is not glow and not (n["tex"] == glow["tex"] and n["m"] == glow["m"])]
                 mains.append(self.pictures.glowing(label, main["tex"], glow["tex"], main.get("tint"), self.calm_tint(glow)))
+            elif states:
+                mains += [self.pictures.plain(label + ending, main["tex"][:-4] + ending + ".png", self.solid_tint(main)) for ending in states["names"]]
             else:
                 mains.append(self.pictures.plain(label, main["tex"], self.solid_tint(main)))
             rest.append(others)
@@ -433,6 +456,8 @@ class Look:
                 names.append(f"Texture.{key}")
             if fleece:
                 look = f"{self.look} * {len(fleece['colors'])} + {fleece['index']}"
+            if states:
+                look = states["index"] if total == 1 else f"{self.look} * {len(states['names'])} + {states['index']}"
             controller["arrays"] = {"textures": {"Array.look": names}}
             controller["textures"] = [f"Array.look[{look}]"]
         else:
@@ -443,12 +468,15 @@ class Look:
             controller["geometry"] = f"Array.form[{self.look}]"
         if drawn[0][0].get("bright") or drawn[0][0]["type"] == "entity_translucent_emissive":
             controller["ignore_lighting"] = True
+        self.young(drawn, controller, label_of=lambda i: self.name if total == 1 else f"{self.name}/{i}")
+        grown = self.only_grown(drawn, used)
         parts = []
         for part, on in used.items():
             if part in drop or part in switched:
                 continue
-            if len(on) < total:
-                parts.append({bone(part): any_of(self.look, on, total)})
+            if len(on) < total or part in grown:
+                condition = any_of(self.look, on, total) if len(on) < total else ""
+                parts.append({bone(part): condition if part not in grown else f"({condition}) && !query.is_baby" if condition else "!query.is_baby"})
         for part, condition in switched.items():
             if part in used:
                 parts.append({bone(part): condition})
@@ -456,6 +484,67 @@ class Look:
             controller["part_visibility"] = [{"*": True}] + parts
         self.controllers.append(("", controller, None))
         self.layers(rest, total)
+
+    def reef(self):
+        """Rifffische färbt das Spiel selbst (Stoff `tropicalfish`): Körperform und Muster nennt es in `variable.TropicalFish`, dazu zwei Farben."""
+        self.files["geo"] = {k: g for k, g in self.files["geo"].items() if k == self.geometries["default"]}
+        self.shot = {**self.shot, "models": {**self.shot["models"], "large": {"geometry": javageo.parts(self.ctx, "ReefFishLargeGeometry")}}}
+        picture = lambda name: self.pictures.plain(f"tropical_fish/{name}", f"kingdomsatwar:textures/entity/tropical_fish/rifffisch_{name}.png")
+        self.size["large"] = self.size[self.main]
+        self.geometries = {"default": self.geometries["default"], "b": self.geometry_of("large", "_b")}
+        patterns = [f"{form}_muster_{i}" for form in "ab" for i in range(1, 7)]
+        self.textures = {"default": picture("a"), "b": picture("b"), **{name: picture(name) for name in patterns}}
+        self.materials = {"default": "tropicalfish"}
+        self.controllers = [("", {"arrays": {"geometries": {"Array.form": ["Geometry.default", "Geometry.b"]},
+                                             "textures": {"Array.body": ["Texture.default", "Texture.b"], "Array.pattern": [f"Texture.{name}" for name in patterns]}},
+                                  "geometry": "Array.form[variable.TropicalFish.Base]", "materials": [{"*": "Material.default"}],
+                                  "textures": ["Array.body[variable.TropicalFish.Base]", "Array.pattern[variable.TropicalFish.Pattern]"]}, None)]
+
+    def cub(self):
+        """Die Zeichnung des Jungen (nur, wenn es anders aussieht als die Großen)."""
+        looks = self.shot["looks"]
+        number = looks.get("extra", {}).get("baby", looks["base"])
+        return self.nodes(number) if number != looks["base"] else None
+
+    def young(self, drawn, controller, label_of):
+        """Junge mit eigenem Bild (Kitz, Frischling) oder eigenem Modell (Fohlen: lange Beine). `scale_script` gleicht aus, dass Bedrock sie schon verkleinert."""
+        self.own_young = False
+        cub = self.cub()
+        if not cub or self.name not in OWN_YOUNG:
+            return
+        main, base = cub[0], drawn[0][0]
+        glow = next((n for n in cub[1:] if self.is_glow(main, n)), None)
+        if main["tex"] != base["tex"]:
+            ending, names = main["tex"][:-4].removeprefix(base["tex"][:-4]), []
+            folder = "/baby/" in main["tex"]
+            for i, nodes in enumerate(drawn):
+                other = nodes[0]["tex"]
+                own = main["tex"] if i == 0 else other.replace(other.split("/")[-1], "baby/" + other.split("/")[-1]) if folder else other[:-4] + ending + ".png"
+                shine = glow and (glow["tex"] if i == 0 else own[:-4] + "_glow.png")
+                key = "young" if i == 0 else f"young{i}"
+                self.textures[key] = self.pictures.glowing(label_of(i) + "_jung", own, shine, main.get("tint"), self.calm_tint(glow)) if glow else self.pictures.plain(label_of(i) + "_jung", own, self.solid_tint(main))
+                names.append(f"Texture.{key}")
+            if len(names) > 1:
+                controller.setdefault("arrays", {}).setdefault("textures", {})["Array.young"] = names
+            grown = controller["textures"][0]
+            controller["textures"] = [f"query.is_baby ? {names[0] if len(names) == 1 else f'Array.young[{self.look}]'} : {grown}"]
+        if main["m"] != self.main:
+            image = self.pictures.load(main["tex"])
+            self.size.setdefault(main["m"], image.size)
+            shown = self.visible(main)
+            self.geometries["young"] = self.geometry_of(main["m"], "_jung", {p for p, yes in shown.items() if not yes})
+            controller["geometry"] = f"query.is_baby ? Geometry.young : {controller['geometry']}"
+            self.own_young = True
+
+    def only_grown(self, drawn, used):
+        """Teile, die nur die Großen haben: Was der Zeichnung des Jungen fehlt (Hörner, Kamm, Buckel), fehlt auch den Jungen der anderen Rassen."""
+        cub = self.cub()
+        if not cub or cub[0]["m"] != self.main:
+            return set()
+        big, small = self.visible(drawn[0][0]), self.visible(cub[0])
+        gone = {p for p, yes in big.items() if yes and not small.get(p)}
+        kinds = {p.split("_")[0] for p in gone}
+        return gone | {p for p in used if not small.get(p) and p.split("_")[0] in kinds | set(self.table.get("only_grown", ()))}
 
     def dyed(self, label, node, parts, colors):
         """Wolle in jeder Farbe: Sie liegt auf demselben Bild wie der Leib, gefärbt wird nur ihr Stück davon – ein Durchgang statt zwei."""
@@ -721,6 +810,9 @@ class Look:
         self.add_animation("idle", bones, loop=True, **({"animation_length": length} if length else {}))
         if bones:
             self.play("idle")
+        for name, bones in self.table.get("also_moves", {}).items():
+            self.add_animation(name, bones, loop=True)
+            self.play(name)
         self.walking(rest)
         look = rig.look(m["look_yaw"], m["look_pitch"], rest)
         if self.add_animation("look", look, loop=True):
@@ -997,11 +1089,16 @@ class Look:
 
     def baby(self):
         """Jungtiere: dasselbe Modell halb so groß (minecraft:scale), aber mit großem Kopf."""
-        if "baby" not in self.shot["looks"].get("extra", {}) or self.shot["looks"]["extra"]["baby"] == self.shot["looks"]["base"]:
+        cub = self.cub()
+        if not cub:
             return
-        names = {p["name"] for p in self.shot["models"][self.main]["geometry"]}
-        head = next((n for n in ("head", "head_parts", "neck") if n in names), None)
-        if head and self.add_animation("baby", {head: {"scale": 1.45}}, loop=True):
+        if cub[0]["m"] == self.main or self.own_young:
+            grown = {} if self.own_young else self.nodes(self.shot["looks"]["base"])[0].get("parts", {})
+            size = {p: rnd(c["sx"] / grown.get(p, {}).get("sx", 1), 3) for p, c in cub[0].get("parts", {}).items() if "sx" in c}
+        else:
+            names = {p["name"] for p in self.shot["models"][self.main]["geometry"]}
+            size = {next((n for n in ("head", "head_parts", "neck") if n in names), None): 1.45}
+        if self.add_animation("baby", {p: {"scale": s} for p, s in size.items() if p and abs(s - 1) > 0.01}, loop=True):
             self.play("baby", "query.is_baby")
 
     # ------------------------------------------------------------------ Schreiben
@@ -1010,12 +1107,14 @@ class Look:
         scales = self.scales
         if self.table.get("scale"):
             return self.table["scale"]
-        if len(set(scales)) == 1:
-            return None if abs(scales[0] - 1) < 1e-3 else str(scales[0])
         text = str(scales[0])
         for value in sorted(set(scales) - {scales[0]}):
             text = f"{any_of(self.look, [i for i, s in enumerate(scales) if s == value], len(scales))} ? {value} : ({text})"
-        return text
+        if self.own_young:              # (das eigene Modell der Jungen ist manchmal schon klein gebaut; Bedrock verkleinert sie noch einmal: `young_scale`)
+            grow = rnd(abs(placement(self.cub()[0]["at"])[0]) / scales[0] / self.table.get("young_scale", 0.5), 3)
+            if abs(grow - 1) > 1e-3:
+                return f"query.is_baby ? {grow} : ({text})"
+        return None if len(set(scales)) == 1 and abs(scales[0] - 1) < 1e-3 else text
 
     def write(self):
         ctx, name = self.ctx, self.name
@@ -1054,3 +1153,16 @@ class Look:
             path = ctx.copy_texture(f"item/{name}_spawn_egg", f"item/{name}_spawn_egg")
             description["spawn_egg"] = {"texture": ctx.item_texture(f"{name}_spawn_egg", path), "texture_index": 0}
         ctx.write("rp", f"entity/{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": description}})
+        for twin, number in self.table.get("twins", {}).items():
+            self.twin(twin, number, description, controllers)
+
+    def twin(self, twin, number, description, controllers):
+        """Ein Wesen des Spiels, das es bei uns nicht mehr gibt, das ein Ei oder eine alte Welt aber noch hervorbringt: Es bekommt dieselbe Gestalt, fest gewählt."""
+        short = twin.split(":")[1]
+
+        def fixed(data):
+            text = json.dumps(data, ensure_ascii=False).replace(self.look, str(number)).replace(f"controller.render.kaw.{self.name}", f"controller.render.kaw.{short}")
+            return json.loads(re.sub(r"query\.property\('kingdomsatwar:[a-z_]+'\)", "0", text))
+        self.ctx.write("rp", f"render_controllers/{short}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": fixed(controllers)})
+        body = {k: v for k, v in description.items() if k != "spawn_egg"}
+        self.ctx.write("rp", f"entity/{short}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {**fixed(body), "identifier": twin}}})

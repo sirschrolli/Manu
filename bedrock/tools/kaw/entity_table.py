@@ -97,13 +97,14 @@ TABLE = {
     "moon_stag": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},
     "storm_gull": {"mouth": "jaw"},
     # ------------------------------------------------------------------ Hof und Weide
-    "cattle": {"poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
+    # (Pilzkühe erscheinen im Spiel von selbst, Eisbär und Ozelot nur noch aus Eiern und in alten Welten)
+    "cattle": {"twins": {"minecraft:mooshroom": 4}, "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                          "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
-    "sheep": {"keep": (0, 1, 2), "fleece": {"parts": WOOL, "colors": FLEECE, "index": "query.property('kingdomsatwar:wool')"}, "parts": when("!query.is_sheared", *WOOL), "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
+    "sheep": {"keep": (0, 1, 2), "only_grown": ("horn",), "fleece": {"parts": WOOL, "colors": FLEECE, "index": "query.property('kingdomsatwar:wool')"}, "parts": when("!query.is_sheared && !query.is_baby", *WOOL), "poses": {"head_eat_position": "query.is_grazing", "head_eat_angle": "query.is_grazing", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "",
                         "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
     "pig": {"parts": {"saddle": SADDLED}, "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "", "jump_completion": "", "left_horn": "",
                       "right_horn": "", "sheared": "", "saddled": ""}},
-    "chicken": {"poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "!query.is_on_ground", "ramming_x_head_rot": "", "jump_completion": "",
+    "chicken": {"only_grown": ("sickle",), "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "!query.is_on_ground", "ramming_x_head_rot": "", "jump_completion": "",
                           "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
     "goat": {"parts": HORNS, "poses": {"head_eat_position": "", "head_eat_angle": "", "flap": "", "flap_speed": "", "ramming_x_head_rot": "query.is_ram_attacking || query.is_charging",
                        "jump_completion": "", "left_horn": "", "right_horn": "", "sheared": "", "saddled": ""}},
@@ -136,10 +137,10 @@ TABLE = {
     "wolf": {"look_variable": "variable.look",
              "pre_animation": ["variable.look = query.variant == 1 || query.variant == 5 ? 1 : (query.variant == 2 ? 2 : (query.variant == 3 ? 3 : "
                                "(query.variant == 6 || query.variant == 7 ? 4 : (query.variant == 4 ? 5 : 0))));"],
-             "parts": {"collar": "query.is_tamed"},
+             "states": {"names": ["", "_angry"], "index": "query.is_angry"}, "parts": {"collar": "query.is_tamed"},
              "poses": {"angry": "query.is_angry", "sitting": "query.is_sitting", "tail_angle": "query.is_angry", "head_roll_angle": "query.is_interested",
                        "shake_anim": "query.is_shaking_wetness", "wet_shade": ""}},
-    "fox": {"mouth": "nose", "poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping",
+    "fox": {"mouth": "nose", "states": {"names": ["", "_sleep"], "index": "query.is_sleeping"}, "poses": {"head_roll_angle": "query.is_interested", "crouch": "query.is_stalking && query.is_on_ground", "sleeping": "query.is_sleeping",
                       "sitting": "query.is_sitting || query.property('kingdomsatwar:mode') == 1", "faceplanted": "", "pouncing": "query.is_stalking && !query.is_on_ground"}},
     # Mund der Mimik: 1 offen, 2 kaut; beißt sie zu, klappt der Deckel von selbst auf
     "mimic": {"poses": {"lid": "query.property('kingdomsatwar:mouth') == 1 || (query.property('kingdomsatwar:mouth') == 2 && math.sin(query.life_time * 1200) > 0) || variable.attack_time > 0"},
@@ -148,7 +149,9 @@ TABLE = {
               "layers": {"truhe": {"texture": "textures/entity/chest/normal", "size": (64, 64), "cubes": {
                   "body": [[0, 19, -7, 14, -7, 14, 10, 14]], "lid": [[0, 0, -7, -5, -14, 14, 5, 14], [0, 0, -1, -2, -15, 2, 4, 1]]}}},
               "parts": {**when("variable.p_legs > 0.01", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg"), **when("variable.p_lid > 0.05", "tongue", "tongue_mid", "tongue_tip")}},
-    "panda": {"look_variable": "query.variant", "poses": {"sit": "query.sit_amount > 0", "lie_on_back": "query.lie_amount > 0", "roll": "query.roll_counter > 0", "unhappy": "query.unhappy_counter > 0"}},
+    # Wesenszüge in der Reihenfolge des Spiels: gewöhnlich, faul, besorgt, verspielt, braun, schwach, angriffslustig
+    "panda": {"look_variable": "query.variant", "more": [(f"panda/panda_{face}",) for face in ("lazy", "worried", "playful", "brown", "weak", "aggressive")],
+              "poses": {"sit": "query.sit_amount > 0", "lie_on_back": "query.lie_amount > 0", "roll": "query.roll_counter > 0", "unhappy": "query.unhappy_counter > 0"}},
     # Bedrock: 0 weiß, 1 Smoking, 2 rot, 3 Siam, 4 britisch, 5 Glückskatze, 6 Perser, 7 Ragdoll, 8 getigert, 9 schwarz, 10 Jellie
     "cat": {"look_variable": "variable.look",
             "pre_animation": ["variable.look = query.variant == 1 ? 6 : (query.variant == 2 ? 1 : (query.variant == 3 ? 2 : (query.variant == 4 ? 3 : (query.variant == 5 ? 4 : "
@@ -158,6 +161,7 @@ TABLE = {
                       "lie_down_amount_tail": "", "relax_state_one": ""}},
     "parrot": {"look_variable": "query.variant", "poses": {"flap_angle": "!query.is_on_ground"}},
     "bee": {**chosen(f"variable.look = t.r < ({SNOWY} || {TAIGA} ? 30 : 75) ? 0 : 1;"),
+            "states": {"names": ["", "_nectar", "_angry", "_angry_nectar"], "index": "query.property('minecraft:has_nectar') + query.is_angry * 2"},
             "poses": {"roll": "", "has_stinger": "", "angry": "query.is_angry", "has_nectar": ""}},
     "bat": {**chosen(f"variable.look = ({JUNGLE} || {WET}) ? (t.r < 20 ? 0 : (t.r < 40 ? 1 : 2)) : (t.r < 50 ? 0 : (t.r < 97 ? 1 : 2));"),
             "triggers": {"fly": "!query.is_resting", "rest": "query.is_resting"}, "loops": ["fly", "rest"]},
@@ -218,8 +222,12 @@ TABLE = {
     # ------------------------------------------------------------------ Wasser
     "cod": {**chosen("variable.look = query.entity_biome_has_any_tags('cold', 'frozen') || t.r < 55 ? 0 : 1;"), "upright": True},
     "salmon": {**chosen(f"variable.look = {RIVER} && t.r > 35 ? 1 : 0;"), "upright": True},
-    "pufferfish": {"upright": True, "poses": {}},
-    "tropical_fish": {"upright": True},
+    # drei Stufen: schlank, halb aufgebläht, Stachelkugel
+    "pufferfish": {"upright": True, "poses": {}, "look_variable": "query.variant",
+                   "more": [("pufferfish/kugelfisch_mittel", "PufferMidGeometry"), ("pufferfish/kugelfisch_gross", "PufferBigGeometry")],
+                   "also_moves": {"fins": {f"{side}_blue_fin": {"rotation": [0, 0, f"{sign}11.5 {other} 22.9 * math.sin(query.life_time * 229)"]}
+                                           for side, sign, other in (("right", "-", "+"), ("left", "", "-"))}}},
+    "tropical_fish": {"upright": True, "reef": True},
     "squid": {"poses": {"tentacle_angle": "query.is_moving"}, "seconds": {"tentacle_angle": 0.6}},
     "glow_squid": {"poses": {"tentacle_angle": "query.is_moving"}, "seconds": {"tentacle_angle": 0.6}},
     "dolphin": {**chosen("variable.look = t.r < (query.entity_biome_has_any_tags('cold', 'frozen') ? 55 : 85) ? 0 : 1;"), "poses": {"moving": "query.is_moving"}},
@@ -228,7 +236,8 @@ TABLE = {
     # Bedrock: 0 rosa, 1 cyan, 2 gold, 3 wild, 4 blau – wie in Java
     "axolotl": {"look_variable": "query.variant", "rest_as": None, "poses": {"playing_dead": "query.is_playing_dead", "in_water": "query.is_in_water", "on_ground": "query.is_on_ground"},
                 "skip": ["swim", "walk", "walk_under_water", "idle_under_water", "idle_under_water_on_ground", "idle_on_ground", "play_dead"]},
-    "frog": {"look_variable": "query.variant", "poses": {"swimming": "query.is_in_water"},
+    # gemäßigt, kalt, warm
+    "frog": {"look_variable": "query.variant", "more": [("frog/grasfrosch",), ("frog/feuerkroete",)], "poses": {"swimming": "query.is_in_water"},
              "triggers": {"jump": "query.is_jump_goal_jumping", "croak": "query.is_croaking", "tongue": "query.is_eating_mob"}, "skip": ["swim_idle"],
              "parts": {"croaking_body": "query.is_croaking"}},
     # ------------------------------------------------------------------ Golems, Wichtel, Seltenes
@@ -262,9 +271,9 @@ TABLE = {
     # Klammern, Deckel und die Namen des Spiels ergänzt golems.py
     "shulker": {"look_variable": "query.variant", "poses": {"peek": "", "peekAmount": "", "y_head_rot": "", "y_body_rot": ""}},
     # ------------------------------------------------------------------ Eigene Wesen
-    "wildcat": {"parts": {"collar": "query.is_tamed", "collar_fluffy": "0"}, "poses": {"lynx": "", "sprinting": "query.is_sprinting", "sitting": "query.is_sitting", "lie_down": "",
+    "wildcat": {"twins": {"minecraft:ocelot": 0}, "parts": {"collar": "query.is_tamed", "collar_fluffy": "0"}, "poses": {"lynx": "", "sprinting": "query.is_sprinting", "sitting": "query.is_sitting", "lie_down": "",
                                                                                     "lie_down_amount_tail": "", "relax_state_one": ""}},
-    "bear": {"poses": {"stand_scale": "query.is_standing || variable.attack_time > 0"}},
+    "bear": {"twins": {"minecraft:polar_bear": 0}, "poses": {"stand_scale": "query.is_standing || variable.attack_time > 0"}},
     "crypt_king": {"upright": True},
     "vineling": {"upright": True},
     "anni_troll": {"upright": True},
