@@ -6,9 +6,11 @@
   sie nicht selbst schreibt. Niemand muss dafür etwas eintragen; dieser Schritt läuft nach allen, die Biome anlegen.
 - scripts/data/air.js: was in der Luft schwebt und Bedrock nicht von selbst kann (Feenfunken, Sporen, Glühwürmchen …); ambience/biomes.js lässt es schweben."""
 import json
+import re
 
 from . import vanillasounds
 from .common import MOD
+from .javacode import strip_comments
 
 STEP = 64
 #: Reicht der Dunst in Java weiter als so viele Blöcke, richtet er sich in Bedrock nach der Sichtweite – sonst sähe man auf dem Handy den Rand der Welt
@@ -88,6 +90,26 @@ class Skies:
         return {"format_version": "1.21.120", "minecraft:client_biome": {"description": {"identifier": f"{MOD}:{name}"}, "components": parts}}
 
 
+#: Gemalte Himmel: Quelltext, Eintrag dort, Bild und wie viele Felder es je Zeile hat
+VAULTS = {"abyss": ("client/abyss/AbyssSkyRenderer.java", "Rift", "abyss_rifts", 2), "creation": ("client/creator/CreationSkyRenderer.java", "Element", "creation_sky", 4)}
+
+
+def vaults(ctx) -> int:
+    """Die Bilder am Himmel des Abgrunds und der Schöpfung, wie sie im Java-Quelltext stehen (gezeigt von ambience/vault.js)."""
+    tables = {}
+    for name, (source, entry, picture, columns) in VAULTS.items():
+        text = strip_comments((ctx.main.parent / "java/io/github/sirschrolli/kingdomsatwar" / source).read_text(encoding="utf-8"))
+        rows = [[json.loads(re.sub(r"(?<=\d)f$", "", v.strip())) for v in m.group(1).split(",")] for m in re.finditer(rf"new {entry}\(([^()]*)\)", text)]
+        if not rows:
+            ctx.warn(f"kein Himmel in {source}")
+        ctx.copy_texture(f"environment/{picture}", f"particle/vault_{name}")
+        tables[name] = {"columns": columns, "pictures": rows}
+    ctx.write("bp", "scripts/data/vaults.js", "// Erzeugt von tools/kaw/skies.py aus AbyssSkyRenderer und CreationSkyRenderer: [Gier, Winkel vom Zenit, Drehung, halbe Breite, halbe Höhe (bei\n"
+              "// Abstand 100), Feld im Bild, Helligkeit, …]; Abgrund: …, Phase, Takt, Abstand der Flammenstöße]; Schöpfung: …, Drehung je Sekunde, Takt, erst Wahre Gestalt?, erst\n"
+              f"// Allmächtiger?].\nexport const VAULTS = {json.dumps(tables, separators=(',', ':'))};\n")
+    return sum(len(t["pictures"]) for t in tables.values())
+
+
 def run(ctx):
     skies = Skies(ctx)
     fogs = looks = 0
@@ -109,4 +131,4 @@ def run(ctx):
             floating[f"{MOD}:{name}"] = rows
     ctx.write("bp", "scripts/data/air.js", "// Erzeugt von tools/kaw/skies.py: was in der Luft eines Bioms schwebt – [Teilchen, Zahl je zwei Sekunden rund um den Spieler].\n"
               f"export const AIR = {json.dumps(floating, separators=(',', ':'))};\n")
-    ctx.report(f"{fogs} Nebel, {looks} Biome eingefärbt, {len(floating)} mit Teilchen in der Luft")
+    ctx.report(f"{fogs} Nebel, {looks} Biome eingefärbt, {len(floating)} mit Teilchen in der Luft, {vaults(ctx)} Bilder am Himmel")

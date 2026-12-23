@@ -4,6 +4,7 @@ import { ItemStack, world } from "@minecraft/server";
 import { listen, roofedAt, surroundings } from "../ambience/biomes.js";
 import { battlePieces, conduct, playBossMusic, playing, playPiece, stopBossMusic, stopPiece } from "../ambience/music.js";
 import { openSounds, setting } from "../ambience/settings.js";
+import { paint, pictures, rightOf } from "../ambience/vault.js";
 import { play, voice } from "../core/body.js";
 import { summonBoss } from "../boss/core/index.js";
 import { callStorm } from "../events/storms.js";
@@ -306,6 +307,12 @@ probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
   dimension.runCommand(`fill ${at.x - 7} ${at.y} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} air`);
   dimension.runCommand(`fill ${at.x - 7} ${at.y + 4} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} oak_leaves`);
   ok(!roofedAt(dimension, here.x, here.y + 1.6, here.z), "Laub ist kein Dach");
+  world.setTimeOfDay(18000);
+  await wait(10);
+  const wood = ears(place("kingdomsatwar:primeval_forest"), here);
+  listen(wood, 0);
+  ok(surroundings(wood).outdoor > 0.7, `nachts unter Bäumen ist man draußen: ${surroundings(wood).outdoor} (Himmelslicht ${dimension.getSkyLightLevel(at)})`);
+  world.setTimeOfDay(6000);
   dimension.runCommand(`fill ${at.x - 7} ${at.y + 4} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} air`);
   // wer lange fort war und wiederkommt, hört das Biom sofort – auch wenn der Wind beim Fortgehen gerade ging
   const back = ears(place("kingdomsatwar:primeval_forest"), here);
@@ -351,6 +358,42 @@ probe("Wind im Sturm", async ({ ok, player, wait }) => {
   ok(strongest >= 0.3, `im Sandsturm heult der Wind: ${strongest}`);
   ok(!gale(), `danach legt er sich: ${gale()}`);
 }, { seconds: 50 });
+
+probe("Gemalter Himmel", async ({ ok, equal, wait }) => {
+  const drawn = [], gaze = { x: 0, y: 1, z: 0 };
+  const watcher = (id, settings = {}) => ({
+    id: `himmel ${JSON.stringify(settings)}`, isValid: true, typeId: "minecraft:player", dimension: { id }, getHeadLocation: () => ({ x: 0, y: 100, z: 0 }), getViewDirection: () => gaze,
+    getVelocity: () => ({ x: 0, y: 0, z: 0 }), getDynamicProperty: key => (key === "kaw:sounds" ? JSON.stringify(settings) : undefined), setDynamicProperty() {}, spawnParticle: (name, at) => drawn.push([name, at]),
+  });
+  const count = (player, now = 0) => {
+    drawn.length = 0;
+    return paint(player, now);
+  };
+  for (const name of ["abyss", "creation"]) {
+    ok(pictures(name).length > 10, `${name}: ${pictures(name).length} Bilder`);
+    for (const picture of pictures(name)) {
+      const right = rightOf(picture, 0.7), { dir } = picture;
+      const skew = Math.abs(Math.hypot(right.x, right.y, right.z) - 1) + Math.abs(right.x * dir.x + right.y * dir.y + right.z * dir.z) + Math.abs(Math.hypot(dir.x, dir.y, dir.z) - 1);
+      if (skew > 1e-6) ok(false, `${name}: Bild schief (${JSON.stringify([dir, right])})`);
+    }
+  }
+  const up = count(watcher("kingdomsatwar:the_abyss"));
+  ok(up >= 5 && up === drawn.length && drawn.every(([name, at]) => name === "kingdomsatwar:vault_abyss" && Math.abs(Math.hypot(at.x, at.y - 100, at.z) - 60) < 1e-6), `Risse über ihm: ${up}`);
+  equal([count(watcher("minecraft:overworld")), count(watcher("kingdomsatwar:the_abyss", { particles: "none" }))], [0, 0], "anderswo und ohne Teilchen: nichts");
+  ok(count(watcher("kingdomsatwar:the_abyss", { particles: "few" })) < up, "wenige: nur die großen");
+  // Schöpfung: erst die Wahre Gestalt öffnet das Auge, erst der Allmächtige bringt die Sonne
+  const heaven = watcher("kingdomsatwar:creation"), calm = count(heaven);
+  emit("sky_mood", { dimension: "kingdomsatwar:creation", reveal: 1 });
+  await wait(60);
+  const open = count(heaven);
+  emit("sky_mood", { dimension: "kingdomsatwar:creation", reveal: 1, sunrise: 1 });
+  await wait(60);
+  const blazing = count(heaven);
+  emit("sky_mood", { dimension: "kingdomsatwar:creation", reveal: 0, sunrise: 0, flare: 1 });
+  await wait(60);
+  ok(calm >= 5 && open > calm && blazing > calm, `Bilder über der Schöpfung: ruhig ${calm}, Wahre Gestalt ${open}, Allmächtiger ${blazing}`);
+  equal(count(heaven), calm, "danach wie zuvor");
+}, { seconds: 30 });
 
 probe("Am Drachennest", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();

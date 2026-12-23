@@ -3,3 +3,4 @@ import "./voices.js";
 import "./settings.js";
 import "./music.js";
 import "./biomes.js";
+import "./vault.js";

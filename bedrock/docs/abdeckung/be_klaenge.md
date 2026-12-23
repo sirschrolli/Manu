@@ -1,0 +1,36 @@
+# Abdeckung: Klänge, Musik, Umgebung, Teilchen, Nebel und Himmel
+
+„fertig“ heißt: im Addon und mit Proben auf Mojangs Server geprüft (`tests/ambience.js`, `tests/ambience_welten.js`), die Dateien selbst mit `tools/pruefe_klaenge.py --ton`
+gegen die Originale. Gehört und gesehen hat es dort niemand: Das kann nur ein echtes Gerät.
+
+| Kapitel | Stand | was fehlt oder anders ist als in Java |
+|---|---|---|
+| Neu in 4.0.11: Musik der Kämpfe | fertig | Schalter in der Chronik („Klänge und Teilchen“) statt in den Klangoptionen. Schrollis drei Stücke liegen bereit; er selbst kommt mit seinem Kampf (bosse2). |
+| Neu in 4.0.10: Musik der Welten | fertig | Die Titel stehen im Fenster „Klänge und Teilchen“ („Jetzt läuft: …“): Bedrock kennt diese Anzeige nicht. Die Pausen bestimmt Bedrock; das erste Stück einer Welt ist ihr eigenes, danach jedes zweite (Oberwelt, Nether, End: jedes dritte). |
+| Neu in 4.0.9: Eigene Stimmen – die letzten Leihgaben | fertig | |
+| Neu in 4.0.8: Eigene Stimmen – die Ungeheuer | fertig | |
+| Neu in 4.0.7: Eigene Stimmen – die Bosse in Menschengestalt | fertig | |
+| Neu in 4.0.6: Eigene Stimmen – die Erzmagier | fertig | |
+| Neu in 4.0.5: Eigene Stimmen – die Drachen | fertig | |
+| Neu in 4.0.4: Eigene Stimmen – Menschen und Wesen der Nacht | fertig | |
+| Neu in 4.0.3: Eigene Stimmen – Wildnis, Wüste und Meer | fertig | |
+| Neu in 4.0.2: Eigene Stimmen – Dungeons und Kerker | fertig | |
+| Neu in 4.0.1: Natürlichere Klänge | fertig | |
+| Neu in 4.0.0: Ein Maß für alle Klänge | fertig | Pegel wie die Originale (im Mittel 0,2 dB daneben), dieselben Reichweiten. |
+| Klänge der Welt | fertig | Auf Wunsch des Auftraggebers seltener und nicht dauerhaft: Teppiche schweigen zwischendurch ganz (in Java nur leiser), Einzelklänge erklingen gut halb so oft. Geprüft wird alle zwei Sekunden, darum setzt ein Biom bis zu zwei Sekunden nach dem Betreten ein (Java: eine halbe). |
+
+Zu den Stimmen: Ruhe, Schmerz, Tod und Schritte spielt das Spiel selbst (`rp/sounds.json`), Brüllen, Biss, Hieb und Zauber gehören zu den Gesten (`scripts/data/voices.js`), alle mit den
+Untertiteln der Java-Mod (Bedrock: Einstellungen → Bedienungshilfen). Was zu einer Tat gehört (der Blick des Basilisken, das Lachen des Kobolds, das Netz des Ventor), spielt das Thema, das
+die Tat baut; `tools/pruefe_klaenge.py ZIEL --still` nennt, was davon noch niemand spielt.
+
+Was kein eigenes Kapitel hat:
+
+| Was | Stand | was fehlt oder anders ist als in Java |
+|---|---|---|
+| Untertitel | fertig | Alle 1.072, deutsch und englisch. |
+| Teilchen | fertig | Alle eigenen und jedes aus Minecraft, das die Mod benutzt, unter ihrem Java-Namen. Neu: „Teilchen: viele, wenige, keine“ (fürs Handy). |
+| Nebel, Himmels- und Wasserfarben | fertig | Alle 69 Biome. |
+| Gemalter Himmel über Abgrund, Weltenschlund und Schöpfung | fertig | Bedrock lässt den Himmel selbst nicht bemalen: Risse, Sonnenrad, Galaxie und Planeten sind große Leuchtbilder rund um den Spieler, an derselben Stelle wie in Java. Berge, die mehr als 60 Blöcke entfernt sind, liegen dahinter. Mit „Teilchen: keine“ entfällt er. |
+| Schwebendes in der Luft (Sporen, Funken, Asche) | fertig | Rund um jeden Spieler höchstens 16 Teilchen je zwei Sekunden (in Java bis zu 300 je Sekunde). |
+| Raumklang (Hall in Höhlen und Hallen) | entfällt | Bedrock bietet Addons keinen Zugriff auf den Klangraum. |
+| Ton 41,7 MB statt 99 MB | fertig | Musik stereo mit 32 kHz (rund 60 kbit/s), Klänge im Raum mono. Unter 30 MB ginge nur mit hörbarem Verlust. |

@@ -339,6 +339,23 @@ def check_languages(rp):
                 problems.append(f"{name}: Text {key} fehlt")
 
 
+def check_pictures(bp, rp):
+    """Bilder, die Scripts für ihre Fenster nennen: Gibt es eines nicht, sieht der Spieler dort ein rosa Karo."""
+    theirs, pack = set(), SAMPLES / "resource_pack"
+    for file in [*pack.glob("textures/*.json"), *pack.glob("ui/**/*.json")]:
+        theirs |= {re.sub(r"\.(png|tga)$", "", p) for p in re.findall(r"textures/[\w/.-]+", file.read_text(encoding="utf-8-sig", errors="replace"))}
+    for file in sorted((bp / "scripts").rglob("*.js")):
+        where = file.relative_to(bp / "scripts").as_posix()
+        if where.startswith(("tests/", "schau/")):
+            continue
+        for path in sorted(set(re.findall(r'"(textures/[\w/.-]*\w)"', klangnamen.plain_script(file)))):
+            if path.startswith("textures/kaw/"):
+                if not (rp / f"{path}.png").exists():
+                    problems.append(f"{where}: Bild {path} fehlt")
+            elif theirs and path not in theirs:
+                notes.append(f"{where}: {path} nennt auch Mojang nirgends")
+
+
 def check_paths(*packs):
     """Konsolen laden lange Pfade womöglich nicht (Mojangs Prüfer warnt ab 80 Zeichen), und zwei Namen, die sich nur in Groß- und Kleinschreibung
     unterscheiden, sind auf Windows derselbe."""
@@ -393,6 +410,7 @@ def main():
     check_languages(rp)
     check_paths(bp, rp)
     check_scripts(bp)
+    check_pictures(bp, rp)
     problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
     sizes(out)
     grouped = Counter(problems)

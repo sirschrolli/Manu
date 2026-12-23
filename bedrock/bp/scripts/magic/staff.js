@@ -291,7 +291,7 @@ export function openSpells(player) {
   }
   return list(player, { title: t("gui.kingdomsatwar.spell_wheel"), body: head, entries });
 }
-menuEntry({ order: 120, text: t("gui.kingdomsatwar.spell_wheel"), icon: "textures/kaw/item/aetherit_staff", show: hasStaff, run: openSpells });
+menuEntry({ order: 120, text: t("gui.kingdomsatwar.spell_wheel"), icon: "textures/kaw/item/aetherit_staff_icon", show: hasStaff, run: openSpells });
 
 // Ducken und einen Platz weiter auf der Schnellleiste: blättert, und der Stab bleibt in der Hand. Wer weiter springt, will wirklich etwas anderes.
 const returning = new Map();
@@ -334,4 +334,4 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   for (const map of [seen, resting, pending, loading, returning, moved, told]) map.delete(playerId);
 });
 
-adminEntry({ order: 60, text: t("kaw.magie.admin"), icon: "textures/kaw/item/aetherit_staff", run: player => void bagOf(player).addItem(withSpells(Object.fromEntries(ORDER.map(name => [name, MOST])), RANKS.at(-1).xp)) });
+adminEntry({ order: 60, text: t("kaw.magie.admin"), icon: "textures/kaw/item/aetherit_staff_icon", run: player => void bagOf(player).addItem(withSpells(Object.fromEntries(ORDER.map(name => [name, MOST])), RANKS.at(-1).xp)) });

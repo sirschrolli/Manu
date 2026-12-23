@@ -127,8 +127,10 @@ function sense(player, s, first) {
   // unter dem Dach höchstens ein Viertel (und nur, wenn gleich daneben Himmel ist), draußen mindestens die Hälfte
   const near = (s.rings[0] + s.rings[1]) / 2;
   let open = s.roofed ? 0.25 * near : 0.5 + 0.5 * near;
+  const light = LIGHT[dimension.id] ?? daylight(world.getTimeOfDay());
   try {
-    if (overworld) {
+    // wohin bei Tag kein Himmelslicht kommt, ist nicht draußen (nachts und bei Regen sinkt es überall: Unter Bäumen wäre man sonst „drinnen“)
+    if (overworld && light === 1 && !wet) {
       const sky = dimension.getSkyLightLevel(head);
       if (sky < 4) open = Math.min(open, sky / 16);
     }
@@ -140,7 +142,7 @@ function sense(player, s, first) {
   const towards = (name, value, rate) => void (s[name] += (value - s[name]) * (first ? 1 : rate));
   towards("outdoor", open, 0.87);
   towards("buried", surface === undefined ? 0 : clamp((surface - head.y - 4) / 12), 0.87);
-  towards("day", LIGHT[dimension.id] ?? daylight(world.getTimeOfDay()), 0.55);
+  towards("day", light, 0.55);
   towards("rain", wet && overworld && !dry.has(s.biome) ? 1 : 0, 0.55);
   towards("altitude", clamp((head.y - 100) / 80), 0.7);
   towards("under", under, 1);

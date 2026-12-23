@@ -45,7 +45,7 @@ async function find(player, kind) {
   tell(player, t("kaw.admin.found", siteName(kind), Math.round(at.x), Math.round(at.z)));
   return list(player, { title: siteName(kind), entries: [{ text: t("kaw.admin.go"), run: () => travel(player, player.dimension.id, { x: at.x, y: at.y ?? 80, z: at.z - 40 }) }, back] });
 }
-adminEntry({ order: 20, text: t("kaw.admin.places"), icon: "textures/kaw/item/dragon_compass", run: places });
+adminEntry({ order: 20, text: t("kaw.admin.places"), icon: "textures/kaw/item/dragon_compass_icon", run: places });
 
 // ---- Bosse
 function summon(player, id) {

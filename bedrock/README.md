@@ -16,7 +16,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `tools/check.py` | Prüft das fertige Paket ohne Spiel: Verweise (Bilder, Modelle, Animationen, Kennungen, Texte) und die JSON-Schemata von Mojang. |
 | `tools/haltung.py`, `anprobe.py`, `flugprobe.py` | Zeichnen, wie ein Gegenstand in der Hand, am Leib oder im Flug sitzt – nach Java und nach dem gebauten Paket nebeneinander; `--pruefen` nennt die größte Abweichung. |
 | `tools/pruefe_gegenstaende.py` | Prüft Rezepte, Beute und Attachables auf Kennungen, die es nicht gibt. Was Gegenstände anderen Themen anbieten: `docs/OFFEN_GEGENSTAENDE.md`. |
-| `tools/pruefe_klaenge.py` | Prüft Klänge, Stimmen, Musik, Teilchen, Nebel und Biomfarben auf Kennungen, die es nicht gibt (das Spiel schweigt dazu nur); mit `--ton` jede umgerechnete Tondatei gegen ihr Original. |
+| `tools/klangnamen.py` | Gibt es jeden Klang und jedes Teilchen, das ein Script oder eine JSON-Datei nennt? Läuft in `check.py` mit. |
+| `tools/pruefe_klaenge.py` | Prüft Klänge, Stimmen, Musik, Teilchen, Nebel und Biomfarben auf Kennungen, die es nicht gibt (das Spiel schweigt dazu nur); mit `--ton` jede umgerechnete Tondatei gegen ihr Original, mit `--still`, welche eigenen Klänge noch niemand spielt. |
 | `tools/teilchen.py` | Zeichnet unsere Teilchen ohne Spiel und rechnet dabei jede Formel wirklich aus. |
 | `tools/bds.sh` | Startet den Bedrock-Server von Mojang mit den Paketen und meldet, was im Protokoll steht (läuft nur in der Cloud). |
 
@@ -83,7 +84,10 @@ waagerecht nur das 0,4-Fache weiter. Listen in Ereignissen (`entityItemPickup.it
 ab): immer durch `several(…)` aus `core/several.js` schicken. `getBlockFromRay` und `getBlockFromViewDirection` zählen mit `maxDistance` Blöcke statt Länge und
 übersehen schräg Mauern: nur über `core/ray.js` (`wallAt`, `clear`, `struck`, `groundY`, `lookedAt`, `aimedAt`). Worauf jemand sitzt, sagt `mountBelow(wesen)` aus
 `core/riding.js` (`entityRidingOn` wirft, wenn der Stuhl oder das Pferd eben verschwand). Jeden Text, den ein Script mit `t("…")` sagt, holt der Bau aus der Java-Mod nach; auf dem
-Prüfserver meldet sich jeder Schlüssel ohne Text (`[KAW] TEXT FEHLT`). Diese Fallen sucht auch `tools/check.py` in den Scripts. Die Beutebedingung `killed_by_player` ist nie erfüllt, wenn ein Script
+Prüfserver meldet sich jeder Schlüssel ohne Text (`[KAW] TEXT FEHLT`). Zu einem falschen Klang- oder Teilchennamen schweigt das Spiel: `tools/klangnamen.py` (in `check.py`) prüft jeden,
+den Scripts und JSON nennen, und auf dem Prüfserver meldet sich jeder, der vergeblich gespielt wird (`[KAW] KLANG FEHLT`, `TEILCHEN FEHLT`). `hit_sound` und andere Klänge in Wesen und
+Gegenständen erwarten ein *Ereignis* aus Mojangs `sounds.json` („glass“, „bow.hit“), keinen Klang („random.glass“). Eine eigene Welt hat in Bedrock nur ein Biom: Wo ein Spieler nach Java
+steht („Schattenwald“), sagt `ask("biome", { player })`. Diese Fallen sucht auch `tools/check.py` in den Scripts. Die Beutebedingung `killed_by_player` ist nie erfüllt, wenn ein Script
 die Tabelle würfelt. Eine Probe kann den Server abstürzen lassen (`[KAW] ABSTURZ`) oder neu starten (`[KAW] NEUSTART`) und danach nachsehen, was noch da ist (tools/bds.sh). Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
 `minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab). Simulierte Spieler lösen `playerInteractWithEntity` und
 `playerInteractWithBlock` nie aus (echte schon): Wesen über `core/tap.js`, eigene Blöcke über ihren Baustein; bei fremden Blöcken ruft die Probe die Funktion
@@ -117,7 +121,8 @@ immer so. Aber es muss zueinander passen:
 - **Klänge von Minecraft** nur per Kennung; welche zu einem Java-Namen gehört, steht in `vanillasounds.py`. `play(wesen, "howl")` in `core/body.js` bringt den Klang der
   Geste mit, Treffer im Nahkampf klingen von selbst (`ambience/voices.js`).
 - **Musik**: `ambience/music.js` legt sie auf, je Spieler. Kampfmusik folgt nur der Nachricht `fight_music`; ein Intro spielt `playPiece(player, "intro.music")`.
-- **Umgebung**: `ambience/biomes.js` (Klänge der Biome, Teilchen in der Luft), alle zwei Sekunden je Spieler.
+- **Umgebung**: `ambience/biomes.js` (Klänge der Biome, Teilchen in der Luft), alle zwei Sekunden je Spieler. Was am Himmel von Abgrund und Schöpfung hängt, malt `ambience/vault.js`;
+  Bosse steuern es mit `emit("sky_mood", { dimension, flare: 1 })`.
 - **Neues Biom?** `bp/biomes/<name>.json` genügt: Heißt es wie eines der Java-Mod, bekommt es Nebel, Farben, Klänge und Teilchen von selbst.
 - **Größe**: zusammen höchstens 45 MB (jetzt 41,7). Musik läuft mit 32 kHz stereo; mehr Sparen hört man, siehe `audio.py`.
 

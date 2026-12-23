@@ -2,6 +2,9 @@
 import { GameMode } from "@minecraft/server";
 import { surroundings } from "../ambience/biomes.js";
 import { playing } from "../ambience/music.js";
+import { titleOf } from "../ambience/settings.js";
+import { paint } from "../ambience/vault.js";
+import { KEYS } from "../data/keys.js";
 import { ask, on } from "../core/bus.js";
 import { BIOMES, PROFILES } from "../data/ambience.js";
 import { WORLDS } from "../data/music.js";
@@ -26,8 +29,16 @@ probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, w
     const counted = what => found.some(entry => entry.startsWith(me.id) && entry.includes(what));
     for (let i = 0; i < 20 && !(counted(`:${land}`) && counted(`land_${land}`)); i++) await wait(10);
     ok(counted(`:${land}`) && counted(`land_${land}`), `${land}: weder entdeckt noch als Fortschritt gezählt (${found.filter(entry => entry.startsWith(me.id)).map(entry => entry.split(" ")[1])})`);
+    if (to === "kingdomsatwar:the_abyss") {
+      const all = [0, 1, 2, 3].map(i => {
+        me.setRotation({ x: i > 2 ? -80 : 10, y: i * 120 });
+        return paint(me);
+      });
+      ok(all.every(n => n > 1 && n < 12), `Risse am Himmel des Abgrunds je Blickrichtung: ${all}`);
+    }
     const s = surroundings(me), beds = [...s.beds.keys()], known = PROFILES[BIOMES[s.biome]]?.beds.map(([name]) => name) ?? [];
     equal([me.dimension.id, s.biome, playing(me)], [to, `kingdomsatwar:${land}`, day], `${to}: Es klingt nach der Gegend, in der er steht, und ihr Stück beginnt`);
+    ok(KEYS.has(titleOf(me)), `${to}: „Jetzt läuft“ kennt den Titel nicht (${titleOf(me)})`);
     ok(beds.length && beds.every(bed => known.includes(bed)), `${to}: Teppiche „${beds}“, vorgesehen „${known}“ (draußen ${s.outdoor}, begraben ${s.buried}, unter Wasser ${s.under})`);
   }
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension });

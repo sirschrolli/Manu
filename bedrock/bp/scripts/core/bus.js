@@ -14,6 +14,7 @@
 //   boss_left          boss, id, lair                                 Bosse (niemand mehr da: er kehrt heim)
 //   boss_asleep        id, lair, home                                 Bosse (er schläft wieder – oder ist aus der Welt verschwunden)
 //   boss_transformed   from, to, id                                   Bosse (zweite Gestalt)
+//   sky_mood           dimension, flare, reveal, sunrise, eclipse    Bosse (gemalter Himmel von Abgrund und Schöpfung, je 0 bis 1: ambience/vault.js)
 //   fight_music        player, theme, stage, boss, won                Bosse (welche Kampfmusik er jetzt hören soll; ohne `theme`: vorbei)
 //   arena_started      id, world, lair, players, fight                Bosse (die Kämpfer stehen in der Kampfwelt)
 //   arena_over         id, world, lair, won, players, boss, fight     Bosse (gleich kehren alle zurück; bei `won: false` hat der Boss gewonnen)

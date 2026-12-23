@@ -233,6 +233,13 @@ def in_scripts(bp, names):
         text, bad = plain_script(f), {}
         ours = shared(f, text, scripts)
 
+        def named(*there):
+            """Unter welchen Namen dieses Script diese Funktionen aus core/fx.js kennt (auch `particle as p`)."""
+            return "".join(f"|{here}" for here, name in ours.items() if name in there)
+
+        def ours_only(way):                                                                    # ohne Mojangs Muster lässt sich nur prüfen, was uns gehört
+            return not names.blind or re.match(rf"{MOD}:|kaw\\\.", way)
+
         def line_of(m):
             return text.count("\n", 0, m.start()) + 1
 
@@ -248,7 +255,7 @@ def in_scripts(bp, names):
             check(line_of(m), m.group(1))
         for m in re.finditer(r'"(minecraft:[a-z0-9_]+_(?:particle|emitter))"', text):
             check(line_of(m), m.group(1), "Teilchen")
-        for line, call, args in calls(text, r"\w*[sS]ound|soundTo|soundId|soundReach|snd|playMusic|queueMusic"):
+        for line, call, args in calls(text, r"\w*[sS]ound|soundTo|soundId|soundReach|snd|playMusic|queueMusic" + named("sound", "soundTo", "soundId")):
             # Wo der Name steht: bei sound(welt, name, …) aus core/fx.js an zweiter, bei x.playSound(name, …) an erster Stelle; Konstanten aus Java überall
             place = 1 if ours.get(call) in ("sound", "soundTo") else 0 if "." in call or ours.get(call) == "soundId" or call in ("soundId", "soundReach") else None
             for i, arg in enumerate(args):
@@ -258,9 +265,9 @@ def in_scripts(bp, names):
                 for inner in templates(arg):
                     for way in spelled(inner, text):
                         plain = re.sub(rf"^(?:{MOD}:|minecraft:|SoundEvents\\.)", "", way)
-                        if re.search("[a-zA-Z]", plain.replace(FREE, "")) and not any(re.fullmatch(plain, n) for n in heard):
+                        if ours_only(way) and re.search("[a-zA-Z]", plain.replace(FREE, "")) and not any(re.fullmatch(plain, n) for n in heard):
                             bad.setdefault((line, way), f"Zu {way} passt kein Klang")
-        for line, call, args in calls(text, r"\w*[pP]article|ring|line"):
+        for line, call, args in calls(text, r"\w*[pP]article|ring|line" + named("particle", "ring", "line")):
             place = 1 if ours.get(call) in ("particle", "ring", "line") else 0 if call.endswith(".spawnParticle") else None
             if place is None or place >= len(args):
                 continue
@@ -269,10 +276,10 @@ def in_scripts(bp, names):
                     check(line, name if place else name + " ", "Teilchen")
             for inner in templates(args[place]):
                 for way in spelled(inner, text):
-                    if re.search("[a-zA-Z]", way.replace(FREE, "")) and not any(re.fullmatch(way, n) for n in seen):
+                    if ours_only(way) and re.search("[a-zA-Z]", way.replace(FREE, "")) and not any(re.fullmatch(way, n) for n in seen):
                         bad.setdefault((line, way), f"Zu {way} passt kein Teilchen")
         for m in re.finditer(r"[\"'`]/?(playsound|particle) ([\w.:]+)", text):                  # als Befehl
-            if m.group(2) not in (names.known if m.group(1) == "playsound" else names.motes | names.game_motes):
+            if ours_only(m.group(2)) and m.group(2) not in (names.known if m.group(1) == "playsound" else names.motes | names.game_motes):
                 bad.setdefault((line_of(m), m.group(2)), f"{m.group(1)} {m.group(2)}: gibt es nicht")
         out += [f"scripts/{where}:{line}: {message}" for (line, _), message in sorted(bad.items())]
     return out

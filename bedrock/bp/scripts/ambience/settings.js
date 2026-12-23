@@ -1,13 +1,15 @@
 // Was jeder Spieler hören und sehen will: der Regler „Biom-Klänge“ (0 = aus), die Schalter für die Musik der Welten und der Kämpfe – dieselben drei wie in den
-// Klangoptionen der Java-Mod – und wie viele Teilchen (fürs Handy). Zu finden im Hauptmenü (Chronik).
+// Klangoptionen der Java-Mod – und wie viele Teilchen (fürs Handy). Zu finden im Hauptmenü (Chronik). Dort steht auch, welches Stück gerade läuft.
 import { world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { particleWish } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { form } from "../core/menu.js";
 import { playerBook } from "../core/store.js";
-import { t } from "../core/text.js";
+import { join, t } from "../core/text.js";
 import { guard } from "../core/time.js";
+import { PIECES } from "../data/music.js";
+import { playing } from "./music.js";
 
 const book = playerBook("kaw:sounds", () => ({}));
 const DEFAULTS = { biomes: 70, world: true, battle: true };
@@ -36,13 +38,21 @@ export function set(player, name, value) {
   if (name === "particles") apply(player);
 }
 
+/** Titel des eigenen Stücks, das er gerade hört: „kingdomsatwar.music.fae_realm“ (Der Glimmerwald). */
+export function titleOf(player) {
+  const piece = playing(player);
+  return piece.startsWith("music.") && piece in PIECES ? `kingdomsatwar.${piece}` : undefined;
+}
+
 export async function openSounds(player) {
+  const title = titleOf(player), fight = /music\.(battle_|victory)/.test(title ?? "");
+  const label = (key, now) => (title && now ? join(t(key), "\n§8", t("kaw.ambience.now", t(title))) : t(key));
   const values = await form(player, {
     title: t("kaw.ambience.menu"),
     fields: [
       { type: "slider", label: t("kingdomsatwar.options.biomeAmbience"), min: 0, max: 100, step: 10, value: setting(player, "biomes") },
-      { type: "toggle", label: t("kingdomsatwar.options.worldMusic"), value: setting(player, "world") },
-      { type: "toggle", label: t("kingdomsatwar.options.battleMusic"), value: setting(player, "battle") },
+      { type: "toggle", label: label("kingdomsatwar.options.worldMusic", !fight), value: setting(player, "world") },
+      { type: "toggle", label: label("kingdomsatwar.options.battleMusic", fight), value: setting(player, "battle") },
       { type: "choice", label: t("kaw.ambience.particles"), options: NAMES.map(name => t(`kaw.ambience.particles.${name}`)), value: NAMES.indexOf(setting(player, "particles")) },
     ],
   });
@@ -51,7 +61,7 @@ export async function openSounds(player) {
   set(player, "particles", NAMES[values[3]] ?? "many");
 }
 
-menuEntry({ order: 95, text: t("kaw.ambience.menu"), icon: "textures/ui/sound_glyph_color_2x", run: openSounds });
+menuEntry({ order: 95, text: t("kaw.ambience.menu"), icon: "textures/ui/sound_glyph_color", run: openSounds });
 world.afterEvents.playerSpawn.subscribe(guard("Teilchen", ({ player, initialSpawn }) => {
   if (initialSpawn) apply(player);
 }));
