@@ -12,6 +12,7 @@ import "./ignara.js";
 import "./phasmor.js";
 import "./sordin.js";
 import "./ventor.js";
+import "./quetzara.js";
 import "./arena.js";
 import "./shrines.js";
 export { startBossRoom, roomBoss, resetBossRoom, clearBossRoom } from "./rooms.js";

@@ -4,13 +4,13 @@ import { probe } from "./lib/probe.js";
 import { stage, steel } from "./lib/boss.js";
 import { allBosses } from "../boss/core/index.js";
 
-const SCENES = ["gorrak", "necromancer", "brood_mother", "stone_keeper", "sea_witch", "soul_shepherd", "star_weaver", "hour_warden", "robber_knight", "dungeon_master"];
+const SCENES = { a: ["gorrak", "necromancer", "brood_mother", "stone_keeper", "sea_witch", "soul_shepherd", "star_weaver", "hour_warden"], b: ["robber_knight", "dungeon_master", "ignara", "phasmor", "sordin", "ventor", "quetzara"] };
 
-probe("bosse3_leistung", async ({ ok, player, dimension, wait }) => {
+for (const [part, scenes] of Object.entries(SCENES)) probe(`bosse3_leistung_${part}`, async ({ ok, player, dimension, wait }) => {
   const place = await stage(dimension, { x: 0, y: 230, z: 400, size: 26 }), { at } = place;
   const { me } = await player({ at: { x: at.x + 6, y: at.y, z: at.z } });
   const body = steel(me);
-  for (const name of SCENES) {
+  for (const name of scenes) {
     let e;
     try {
       e = dimension.spawnEntity(`kingdomsatwar:${name}`, at);
@@ -43,4 +43,4 @@ probe("bosse3_leistung", async ({ ok, player, dimension, wait }) => {
     await wait(20);
   }
   place.clean();
-}, { seconds: 420 });
+}, { seconds: 300 });

@@ -1,4 +1,4 @@
-// Priesterin, König, Kantor und Gladiator: Ignara, Phasmor, Sordin und Ventor auf dem Prüfstand – und die Arena, deren Käfige man erst bezwingen muss.
+// Priesterin, König, Schlange, Kantor und Gladiator: Ignara, Phasmor, Quetzara, Sordin und Ventor auf dem Prüfstand – und die Arena, deren Käfige man erst bezwingen muss.
 import { BlockVolume } from "@minecraft/server";
 import { allBosses } from "../boss/core/index.js";
 import { probe } from "./lib/probe.js";
@@ -9,7 +9,14 @@ const size = 30;
 probe("bosse3_tempel_a", t => trials(t, {
   ignara: { size, spots: { lash: 4, snare: 10, wave: 5, pillars: 8, wreath: 8, opal_rain: 9, call: 8, dive: 9 }, linger: { wave: 40, pillars: 40, wreath: 30 } },
   phasmor: { size, spots: { slash: 3.4, blink: 8, hurl: 10, rifts: 8, gaze: 9, storm: 6 }, linger: { hurl: 40 }, maybe: ["stagger"] },
-}), { seconds: 150 });
+  quetzara: { size, spots: { bite: 4.4, spit: 9, rain: 10, feathers: 9, whip: 4, constrict: 4, stun: 5 }, linger: { spit: 40, rain: 40 }, maybe: ["stun"],
+    // den Schwanz bekommt nur zu spüren, wer hinter ihr steht
+    prepare(boss, me, art) {
+      if (art !== "whip") return;
+      const { limbs, at } = boss.data.leib;
+      me.teleport({ x: limbs[9].at.x, y: at.y, z: limbs[9].at.z + 2 });
+    } },
+}), { seconds: 170 });
 probe("bosse3_tempel_b", t => trials(t, {
   ventor: { size, spots: { gust: 5, thrust: 3.6, net: 8, throw: 9, charges: 9, vortex: 7, dive: 8, cyclone: 3 }, linger: { vortex: 70 } },
   sordin: { size, spots: { swing: 3.4, sonic: 10, chord: 6, notes: 9, silence: 8, echo: 9 }, linger: { chord: 40, notes: 70, echo: 30 }, maybe: ["stagger"] },

@@ -1,5 +1,5 @@
-// Die Plätze der Hüter: Hüterstein, Hexenkessel, Seelenglocke, Sternengelege, Uhrwerkherz, Rabenbanner, Flammenaltar, Leerenthron und Orgelpult. Kommt jemand auf achtundvierzig Blöcke
-// heran, steht der Hüter dort und schläft (er weckt sich selbst, wenn jemand nah genug ist); wer noch weiter weg ist, bekommt eine Ahnung. Ist er besiegt,
+// Die Plätze der Hüter: Hüterstein, Hexenkessel, Seelenglocke, Sternengelege, Uhrwerkherz, Rabenbanner, Flammenaltar, Leerenthron, Orgelpult und Schlangenaltar. Kommt jemand auf
+// achtundvierzig Blöcke heran, steht der Hüter dort und schläft (er weckt sich selbst, wenn jemand nah genug ist); wer noch weiter weg ist, bekommt eine Ahnung. Ist er besiegt,
 // bleibt der Platz still – bis jemand die richtige Gabe bringt. Was der Block selbst weiß, steht in seinem Zustand „kaw:phase“: schläft, wach, besiegt.
 //
 // Zahlen wie in Java (KeeperStoneBlockEntity, WitchCauldronBlockEntity, SoulBellBlockEntity, WeaverNestBlockEntity, ClockHeartBlockEntity, RavenBannerBlockEntity).
@@ -31,6 +31,8 @@ const SHRINES = {
     rise: [`${OWN}block.void_throne.kindle`, 2.5, 1], tear: `${OWN}block.void_throne.kindle` },
   organ_desk: { boss: "sordin", home: [0, 0, 1], turned: true, back: true, gift: `${OWN}echo_crystal`, warn: 36, color: 0x29dfeb, sound: [voice("sordin", "organ"), 1.6, 0.9], look: "glow", phases: ["guarded", "awake", "silenced"],
     texts: ["hint", "awake", "silenced"], rise: [`${OWN}block.organ_desk.kindle`, 2.5, 1] },
+  serpent_altar: { boss: "quetzara", home: [0, 0, 1.4], turned: true, gift: "minecraft:gold_block", warn: 24, color: 0x3fd98a, sound: [voice("quetzara", "hiss"), 2.5, 0.8], look: "leaf", phases: ["sleeping", "awake", "fallen"],
+    texts: ["hint", "awake", "fallen"], rise: [`${OWN}block.serpent_altar.offer`, 2, 1], tear: `${OWN}block.serpent_altar.shatter` },
 };
 const PHASES = ["sleeping", "awake", "defeated"], TEXTS = ["hint", "awake", "defeated"];
 const SLEEPS = 0, AWAKE = 1, BEATEN = 2, STATE = "kaw:phase";

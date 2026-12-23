@@ -28,18 +28,20 @@ export const trials = (t, list, { z = 400, x = 400 } = {}) => Promise.all(Object
  * Ein Hüter in seinem echten Bauwerk: hinreisen, es entsteht, er schläft an seinem Platz, erwacht, kämpft frei zwischen dessen Mauern, fällt, und der
  * Platz (`core`: sein Block) merkt es sich.
  */
-export async function visit({ ok, equal, player, wait }, name, { realm, kind, core, last = "defeated", hangs = 0, seconds = 30 }) {
+export async function visit({ ok, equal, player, wait }, name, { realm, kind, core, last = "defeated", hangs = 0, off = 1, seconds = 30 }) {
   const id = WORLDS[realm], { me } = await player({ mode: "Creative" }), body = steel(me);
   await wait(60);
   const place = await nearest(kind, world.getDimension(id), { x: 0, y: 80, z: 0 });
   if (!ok(place, `${kind}: nicht zu finden`)) return;
   const goal = { x: place.x + 30, y: realm === "overworld" ? 200 : 90, z: place.z + 30 }, here = () => placesNear(id, { x: place.x, z: place.z }, 400, kind)[0];
-  if (realm === "overworld") me.teleport(goal);
+  if (/overworld|nether|end/.test(realm)) me.teleport(goal, { dimension: world.getDimension(id) });
   else await ask("travel", { player: me, to: id, at: goal });
   for (let i = 0; i < 120 && !here(); i++) await wait(20);
   const built = here();
   if (!ok(built, `${kind}: steht nach zwei Minuten nicht (${JSON.stringify(place.entry)})`)) return;
-  const { dimension } = me, [mark] = built.marks(core), find = () => allBosses().find(b => b.name === name && flat(b.pos, mark) < 40);
+  const { dimension } = me, [mark] = built.marks(core), area = `kaw_ort_${name}`;
+  dimension.runCommand(`tickingarea add circle ${mark.x} 0 ${mark.z} 3 ${area} true`);      // (simulierte Spieler laden in der Oberwelt nichts nach)
+  const find = () => allBosses().find(b => b.name === name && flat(b.pos, mark) < 40);
   me.teleport({ x: mark.x + 0.5, y: mark.y + 14, z: mark.z + 0.5 });
   let boss;
   for (let i = 0; i < 80 && !(boss = find()); i++) {
@@ -53,7 +55,7 @@ export async function visit({ ok, equal, player, wait }, name, { realm, kind, co
   const floor = groundY(dimension, { ...home, y: home.y + 0.6 }, 0.6, 6), rock = [0.15, 0.5, 0.85].map(k => dimension.getBlock({ x: boss.pos.x, y: boss.pos.y + shape.height * k, z: boss.pos.z })).filter(isFirm).map(b => b.typeId);
   equal(boss.state, "sleep", `${name}: schläft nicht`);
   equal(rock, [], `${name}: steckt fest`);
-  ok(flat(boss.pos, home) < 1 && Math.abs(boss.pos.y - home.y - hangs) < 1, `${name}: nicht an seinem Platz (${spot(boss.pos)}, Heim ${spot(home)})`);
+  ok(flat(boss.pos, home) < off && Math.abs(boss.pos.y - home.y - hangs) < 1, `${name}: nicht an seinem Platz (${spot(boss.pos)}, Heim ${spot(home)})`);
   ok(boss.def.floats || floor !== undefined && Math.abs(floor - home.y) < 0.8, `${name}: kein Boden unter seinem Platz (${floor === undefined ? "keiner" : (floor - home.y).toFixed(2)})`);
   // eine freie Stelle in Sichtweite seines Platzes
   const stand = (near, far) => {
@@ -109,4 +111,5 @@ export async function visit({ ok, equal, player, wait }, name, { realm, kind, co
   await wait(10);
   equal(dimension.getBlock(mark)?.permutation.getState("kaw:phase"), last, `${name}: sein Platz weiß nichts vom Sieg`);
   ok(dimension.getEntities({ type: "minecraft:item", location: at, maxDistance: 30 }).length > 0, `${name}: keine Beute`);
+  dimension.runCommand(`tickingarea remove ${area}`);
 }

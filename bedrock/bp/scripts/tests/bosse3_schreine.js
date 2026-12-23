@@ -1,4 +1,4 @@
-// Die Plätze der sechs Hüter: Dort schläft einer, sobald jemand in der Nähe ist, erwacht, wenn man näher kommt, fällt – und kehrt für eine Gabe zurück.
+// Die Plätze der Hüter: Dort schläft einer, sobald jemand in der Nähe ist, erwacht, wenn man näher kommt, fällt – und kehrt für eine Gabe zurück.
 import { BlockPermutation, EquipmentSlot, ItemStack } from "@minecraft/server";
 import { allBosses, clearItem } from "../boss/core/index.js";
 import { probe } from "./lib/probe.js";
@@ -12,7 +12,11 @@ const LIST = {
   soul_bell: { up: 5, boss: "soul_shepherd", home: [0, -5, 1], gift: `${OWN}soul_crystal` },
   weaver_nest: { up: 0, boss: "star_weaver", home: [0, 7, 0], gift: `${OWN}sky_iron_ingot` },
   clock_heart: { up: -1, boss: "hour_warden", home: [0, 1, 0], gift: `${OWN}chronit` },
-  raven_banner: { up: 0, boss: "robber_knight", home: [2, 0, 2], gift: "minecraft:banner", last: "fallen", first: "guarded" },
+  raven_banner: { up: 0, boss: "robber_knight", home: [2, 0, 2], gift: "minecraft:banner", last: "fallen", first: "guarded", turned: true },
+  flame_altar: { up: 0, boss: "ignara", home: [0, 0.6, 2], gift: `${OWN}fire_opal`, first: "praying", turned: true },
+  void_throne: { up: 0, boss: "phasmor", home: [0, 0, 5], gift: `${OWN}phasit`, first: "guarded", turned: true },
+  organ_desk: { up: 0, boss: "sordin", home: [0, 0, 1], gift: `${OWN}echo_crystal`, first: "guarded", last: "silenced", turned: true },
+  serpent_altar: { up: 0, boss: "quetzara", home: [-0.6, 0.2, 2.4], gift: "minecraft:gold_block", last: "fallen", turned: true },       // (ihr Kopf)
 };
 
 async function shrine({ ok, equal, player, dimension, wait }, name, x, z) {
@@ -21,7 +25,7 @@ async function shrine({ ok, equal, player, dimension, wait }, name, x, z) {
   const mine = () => allBosses().filter(b => b.lair === id);
   const { me, act } = await player({ at: { x: at.x + 28, y: 230, z: at.z } }), body = steel(me);
   body.heal();
-  dimension.setBlockPermutation(spot, BlockPermutation.resolve(OWN + name, name === "raven_banner" ? { "minecraft:cardinal_direction": "south" } : {}));
+  dimension.setBlockPermutation(spot, BlockPermutation.resolve(OWN + name, spec.turned ? { "minecraft:cardinal_direction": "south" } : {}));
   for (let i = 0; i < 40 && !mine().length; i++) await wait(5);
   const [boss] = mine();
   if (!ok(boss, `${name}: kein Hüter`)) return place.clean();
@@ -78,3 +82,5 @@ const three = names => t => Promise.all(names.map(async (name, i) => {
 }));
 probe("bosse3_schreine_a", three(["keeper_stone", "witch_cauldron", "soul_bell"]), { seconds: 90 });
 probe("bosse3_schreine_b", three(["weaver_nest", "clock_heart", "raven_banner"]), { seconds: 90 });
+probe("bosse3_schreine_c", three(["flame_altar", "void_throne"]), { seconds: 90 });
+probe("bosse3_schreine_d", three(["organ_desk", "serpent_altar"]), { seconds: 90 });

@@ -17,6 +17,7 @@ from . import hueter_poses
 from .bossart import _grid, _image, _painted, _shade, _soft, _tint, _white, EFFECTS
 from .common import MOD
 from .rig import rnd
+from .welten import ENGINE, LOOK, PITCH, aligned, movements, puppet
 
 STEP = 44
 THINGS = ["web", "cage", "cog", "saw", "bloom", "hand", "cocoon", "dial", "shade", "slash", "glass", "skull", "sphere", "glyph", "ink", "fin"]
@@ -387,6 +388,104 @@ def sleepers(ctx, looks):
         change(ctx, "bp", f"entities/{name}.json", server)
 
 
+# ---------------------------------------------------------------------------------------------------------------- Quetzaras Leib
+def shifted(model, up, back) -> dict:
+    """Schiebt ein Modell (Bildpunkte): Drehpunkte und Würfel wandern mit."""
+    move = lambda p: [p[0], round(p[1] + up, 3), round(p[2] + back, 3)]
+    for bone in model["bones"]:
+        bone["pivot"] = move(bone.get("pivot", [0, 0, 0]))
+        for cube in bone.get("cubes", []):
+            cube["origin"] = move(cube["origin"])
+            if "pivot" in cube:
+                cube["pivot"] = move(cube["pivot"])
+    return model
+
+
+def serpent(ctx, name="quetzara", scale=1.5, head=(1.4, 1.3), far=1.15):
+    """Umgewandelt stecken alle Glieder übereinander im Kopf. Hier wird daraus: der Boss selbst (sein Kopf, um dessen Mitte er sich dreht), ein Glied und ein
+    Schwanz als Requisiten – das Script legt sie auf die Bahn des Kopfes – und der Kopf der abgestreiften Haut. `far`: vom Hals bis zur Kopfmitte (Blöcke)."""
+    file = ctx.rp / f"entity/{name}.entity.json"
+    if not file.is_file():
+        return
+    data = json.loads(file.read_text(encoding="utf-8"))
+    d = data["minecraft:client_entity"]["description"]
+    if "s1" not in d["geometry"]:
+        return                                                      # schon zerlegt (Bau über einem fertigen Paket)
+    models = json.loads((ctx.rp / f"models/entity/{name}.geo.json").read_text(encoding="utf-8"))
+    shapes = {g["description"]["identifier"]: g for g in models["minecraft:geometry"]}
+
+    def put(pack, path, value):
+        out = (ctx.bp if pack == "bp" else ctx.rp) / path
+        ctx._make_room(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    bounds = {"visible_bounds_width": 6, "visible_bounds_height": 6, "visible_bounds_offset": [0, 1, 0]}
+    skull = shifted(json.loads(json.dumps(shapes[d["geometry"]["default"]])), head[1] * 8 / scale, far * 16 / scale)
+    skull["bones"][0]["pivot"] = [0, round(head[1] * 8 / scale, 3), 0]
+    skull["description"].update(bounds)
+    #: Rachen, Giftzähne, Federkranz und Schopf wie in Java (QuetzaraModel); die Federn liegen im Modell schon an
+    comb = lambda k: f"variable.kamm * 70 + math.sin(query.life_time * 516 + {k * 97}) * (1.5 + 3.5 * variable.kamm)"
+    face = {"jaw": {"rotation": ["variable.maul * 54", 0, 0]}, "fangs": {"rotation": ["(1 - math.min(1, variable.maul * 1.6)) * 80", 0, 0]},
+            "crest": {"rotation": ["18 - 34 * variable.kamm + math.sin(query.life_time * 80) * 1.7", 0, 0]}, **{f"ruff_{k}": {"rotation": [comb(k), 0, 0]} for k in range(13)}}
+    turn = {"root": {"rotation": PITCH}}
+    ease = lambda v, p: f"variable.{v} = variable.{v} + (query.property('kingdomsatwar:{p}') - variable.{v}) * math.min(1, query.delta_time * 9);"
+
+    # der Boss: nur noch sein Kopf
+    put("rp", f"models/entity/{name}.geo.json", {"format_version": models["format_version"], "minecraft:geometry": [skull]})
+    for part in ("materials", "textures", "geometry"):
+        d[part] = {"default": d[part]["default"]}
+    d["render_controllers"] = d["render_controllers"][:1]
+    d.setdefault("animations", {}).update({"q_richtung": f"animation.kaw.{name}.q_richtung", "q_gesicht": f"animation.kaw.{name}.q_gesicht"})
+    scripts = d.setdefault("scripts", {})
+    scripts.setdefault("animate", []).extend(["q_richtung", "q_gesicht"])
+    scripts.setdefault("initialize", []).extend(["variable.maul = 0;", "variable.kamm = 0;"])
+    scripts.setdefault("pre_animation", []).extend([ease("maul", "maul"), ease("kamm", "kamm")])
+    put("rp", f"entity/{name}.entity.json", data)
+    put("rp", f"animations/{name}.leib.animation.json", movements(name, {"q_richtung": ("1", turn), "q_gesicht": ("1", face)}))
+    body = json.loads((ctx.bp / f"entities/{name}.json").read_text(encoding="utf-8"))
+    props = body["minecraft:entity"]["description"].setdefault("properties", {})
+    for key in ("maul", "kamm"):
+        props[f"kingdomsatwar:{key}"] = {"type": "float", "range": [0.0, 1.0], "default": 0.0, "client_sync": True}
+    put("bp", f"entities/{name}.json", body)
+
+    # Glied, Schwanz und die leere Haut (Aussehen 1: fahl; 2: nicht zu sehen – sie tarnt sich)
+    def limb(entity, layer, size, model, moves, grows):
+        model["description"].update({"identifier": f"geometry.kaw.{entity}", **bounds})
+        sized = f"{scale} * query.property('kingdomsatwar:size')" if grows else str(scale)
+        put("rp", f"models/entity/{entity}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [model]})
+        put("rp", f"render_controllers/{entity}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.kaw.{entity}": {
+            "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], "part_visibility": [{"*": f"{LOOK} != 2"}],
+            "overlay_color": {"r": "0.86", "g": "0.82", "b": "0.68", "a": f"{LOOK} == 1 ? 0.8 : 0"}}}})
+        put("rp", f"animations/{entity}.animation.json", movements(entity, {"leib": ("1", moves)}))
+        put("rp", f"entity/{entity}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+            "identifier": f"kingdomsatwar:{entity}", "min_engine_version": ENGINE, "materials": {"default": "entity_alphatest"}, "textures": {"default": layer}, "geometry": {"default": f"geometry.kaw.{entity}"},
+            "animations": {"leib": f"animation.kaw.{entity}.leib"}, "scripts": {"scale": sized, "animate": ["leib"], "initialize": ["variable.maul = 0.5;", "variable.kamm = 0;"]},
+            "render_controllers": [f"controller.render.kaw.{entity}"]}}})
+        put("bp", f"entities/{entity}.json", puppet(entity, size, 1, 3, {"kingdomsatwar:size": {"type": "float", "range": [0.0, 2.0], "default": 1.0, "client_sync": True}}))
+
+    middle = 0.6 * 16 / scale + 0.016                             # die Mitte des Leibs in die Mitte des Trefferkastens, wie klein das Glied auch ist
+    lift = {"root": {"rotation": PITCH, "position": [0, f"{rnd(middle)} / query.property('kingdomsatwar:size')", 0]}}
+    sway = {f"tail{k}": {"rotation": [0, f"math.sin(query.life_time * 90 - {k * 40}) * {4 * k}", 0]} for k in (2, 3)}
+    textures = {layer: f"textures/kaw/entity/{name}_{layer}" for layer in ("s1", "s13")}
+    limb("schlangenglied", textures["s1"], [1.2, 1.2], json.loads(json.dumps(shapes[f"geometry.kaw.{name}_s1"])), lift, True)
+    limb("schlangenschwanz", textures["s13"], [1.0, 1.2], json.loads(json.dumps(shapes[f"geometry.kaw.{name}_s13"])), {**lift, **sway}, True)
+    limb("schlangenhaut", d["textures"]["default"], list(head), json.loads(json.dumps(skull)), {**turn, **face}, False)
+
+    # Feder und Giftklumpen hängen umgewandelt schräg in der Luft: Die Spitze zeigt nach vorn und folgt der Bahn, die Feder dreht sich dabei
+    for shot, roll in (("quetzara_feather", "query.life_time * 500"), ("venom_glob", 0)):
+        path = f"models/entity/{shot}.geo.json"
+        model = json.loads((ctx.rp / path).read_text(encoding="utf-8"))
+        _, y, z = aligned(model, shot, shot, {"fly": [0, 0, -180]})
+        put("rp", path, model)
+        put("rp", f"animations/{shot}.flug.animation.json", movements(shot, {"flug": ("1", {"richtung": {"rotation": ["query.target_x_rotation", 0, roll], "position": [0, -y, -z]}})}))
+        look = json.loads((ctx.rp / f"entity/{shot}.entity.json").read_text(encoding="utf-8"))
+        spec = look["minecraft:client_entity"]["description"]
+        spec.setdefault("animations", {})["flug"] = f"animation.kaw.{shot}.flug"
+        spec.setdefault("scripts", {}).setdefault("animate", []).append("flug")
+        put("rp", f"entity/{shot}.entity.json", look)
+
+
 # ---------------------------------------------------------------------------------------------------------------- Kuno zu Pferd und zu Fuß
 def box(u, v, corner, size, grow, pivot, scale=2) -> dict:
     """Ein Kasten wie in Java (texOffs, addBox, CubeDeformation) an einem Drehpunkt; das Bild ist doppelt so groß wie in Java."""
@@ -626,6 +725,7 @@ def run(ctx):
     gear(ctx)
     pendulum(ctx)
     die(ctx)
+    serpent(ctx)
     master(ctx, looks)
     looks.save()
     ctx.report(f"{len(THINGS)} Bilder, {count} Gesten von Hand")
