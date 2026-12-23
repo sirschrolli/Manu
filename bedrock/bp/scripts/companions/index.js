@@ -31,5 +31,7 @@ import "./animals/storm_gull.js";
 import "./animals/flamingo.js";
 import "./animals/butterfly.js";
 import "./animals/mire_snapper.js";
+// Am Handy: ein Tipp auf Leute heißt „ansprechen“
+import "./phone.js";
 // Für Spielleiter
 import "./admin.js";

@@ -157,4 +157,10 @@ immer so. Aber es muss zueinander passen:
   kann mit `"names": [...]` für mehrere Wesen gelten.
 - **Familien** für Filter: `kaw` (alle), der Name selbst (`cave_troll`), dazu `kaw_soldier`, `kaw_realm`, `kaw_bandit`, `kaw_people`, `kaw_citizen`, `kaw_villager`,
   `kaw_dragon`, `kaw_boss`, `kaw_mage`, `kaw_dungeon`, `monster`, `undead`, `arthropod`, `aquatic`.
+- **Gestalten, die der Export nicht kennt**, nennt `entity_table.py`: `more` (weitere Bilder oder Modelle aus `client/model/geom`), `states` (andere Bilder, solange es zornig ist oder
+  schläft), `only_grown` (Teile, die Jungen fehlen), `twins` (ein Wesen des Spiels, das dieselbe Gestalt bekommt: Pilzkuh, Eisbär, Ozelot).
+- **Fallen** (gemessen auf 1.26.71): Führt ein Script ein Tier (`core/walk.js`), muss sein `minecraft:movement` 0 sein, sonst zieht es ein alter Weg des Spiels zur Seite.
+  `behavior.avoid_mob_type` flieht erst mit `max_dist`, `max_flee` und `sprint_distance` am Ziel selbst ohne Zögern. In den zehn Ticks nach einem Treffer verpufft jeder weitere:
+  nachsehen und noch einmal (`companions/beasts/mammoth.js`). Den Inhalt eines Bündels aus dem Gepäck eines Spielers darf kein Script anfassen, das Spiel stürzt ab.
+- **Am Handy ist ein Tipp auf ein Wesen ein Schlag.** Beim eigenen Tier macht `companions/touch.js` daraus ein Antippen; `touches(player)` aus `companions/inputs.js` sagt, ob jemand tippt.
 - Bosse und Künste sind Scripts: Das JSON gibt ihnen Leben, Schaden, Laufen, Zielen und den einfachen Hieb.

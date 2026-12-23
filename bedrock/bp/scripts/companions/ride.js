@@ -12,7 +12,8 @@ import { onJoin } from "../core/stats.js";
 import { every, guard, later, report } from "../core/time.js";
 import { clamp, facing, len } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
-import { keys, onPress } from "./inputs.js";
+import { t, tell } from "../core/text.js";
+import { keys, onPress, touches } from "./inputs.js";
 import { groundAt, onFloor } from "./wings.js";
 
 /** Kennung -> { may(tier, spieler), canFly(tier), lage(tier, "ridden"|"ridden_air"|"ridden_sinking"|undefined), speed(tier), size(tier), flap, tick(tier, reiter, stand), on(tier, reiter), off(tier, reiter, inDerLuft) } */
@@ -34,6 +35,15 @@ export const mountUp = (entity, player) => entity.getComponent("minecraft:rideab
 
 // ------------------------------------------------------------------------------------------- Sicher bleiben
 const LOCKED = "kaw:saddled";
+const TIP = "kaw:camera_tip";
+/** Am Handy gibt es keine Taste für den Blick von hinten: Einmal erfährt jeder Flugreiter, wo er ihn einschaltet (die Wörter sind die des Spiels). */
+function cameraTip(player) {
+  if (player.getDynamicProperty(TIP)) return;
+  player.setDynamicProperty(TIP, true);
+  later(100, () => {
+    if (player.isValid) tell(player, "§7", t("kaw.begleiter.camera_tip", ...["options.category.graphics", "options.thirdperson", "options.thirdperson.thirdpersonback"].map(translate => ({ translate }))));
+  }, "Blick von hinten");
+}
 /** In der Luft ist Absteigen gesperrt; die Sperre merkt sich der Spieler, damit sie auch nach einem Absturz des Spiels wieder aufgeht. */
 function lock(player, on) {
   if (!player.isValid) return;
@@ -91,6 +101,7 @@ function begin(entity) {
   const mount = { entity, kind, rider, air: false, pace: 0, down: 0, flight: 0, touch: 0, drop: 0, id: entity.id };
   mounts.set(entity.id, mount);
   kind.on?.(entity, rider);
+  if (touches(rider) && kind.canFly(entity)) cameraTip(rider);
   // Er sitzt auf, während das Tier schon in der Luft ist: gleich weiterfliegen
   if (kind.canFly(entity) && !entity.isOnGround && entity.location.y - groundAt(entity.dimension, entity.location) > 1.5) lift(mount, false);
   else kind.lage(entity, "ridden");

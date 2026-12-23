@@ -107,6 +107,7 @@ probe("Drachen", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(12);
   await act("attack", dragon.id);
   ok(await until(() => mountOf(dragon), 20, 2), "am Handy sitzt man mit einem Tipp nicht auf");
+  equal(me.getDynamicProperty("kaw:camera_tip"), true, "Tipp für den Blick von hinten");
   equal(health(dragon).currentValue, unhurt, "ein Tipp verletzt den eigenen Drachen");
   dragon.getComponent("minecraft:rideable").ejectRiders();
   await wait(12);

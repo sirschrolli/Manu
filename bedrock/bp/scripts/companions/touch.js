@@ -70,16 +70,18 @@ world.afterEvents.entityRemove.subscribe(event => lately.delete(event.removedEnt
 // Schlag fällt aus, und es geschieht, was sonst der Knopf täte (aufsitzen, füttern, Befehl). Mit einer Waffe in der Hand geschieht dem eigenen Tier nichts.
 const TREATS = new Set(["feed", "bone", "gem"]);
 const ARMS = /_(sword|axe|pickaxe|shovel|hoe|spear)$|trident|mace$|bow$/;
+/** Hält er etwas in der Hand, womit man zuschlägt? */
+export const armed = stack => !!stack && (isWeapon(stack) || ARMS.test(stack.typeId));
 /** Damit will er etwas anderes als aufsitzen (das kann nur der Knopf des Spiels). */
 const TACK = /saddle|barding|armor|lead$|shears|name_tag|chest$|apple|carrot|wheat|hay|sugar/;
 onDamage("Antippen am Handy", 1, hit => {
   const { target, attacker, weapon } = hit;
   if (!hit.melee || hit.scripted || attacker.typeId !== "minecraft:player" || !touches(attacker)) return;
-  const own = ownerId(target) === attacker.id, armed = !!weapon && (isWeapon(weapon) || ARMS.test(weapon.typeId));
-  const rule = armed || !rules.has(target.typeId) ? undefined : find(target, attacker, weapon);
+  const own = ownerId(target) === attacker.id, strikes = armed(weapon);
+  const rule = strikes || !rules.has(target.typeId) ? undefined : find(target, attacker, weapon);
   if (!own && !(rule && TREATS.has(rule.name))) return;
   hit.cancel = true;
-  if (armed || mountBelow(attacker)?.id === target.id) return;
+  if (strikes || mountBelow(attacker)?.id === target.id) return;
   const last = lately.get(target.id);
   lately.set(target.id, now());
   if (last !== undefined && now() - last <= PAUSE) return;

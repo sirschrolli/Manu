@@ -91,15 +91,16 @@ probe("Reittiere", async ({ ok, equal, player, dimension, at, wait }) => {
       const foes = [-1.5, 0.5, 2.5].map(x => dimension.spawnEntity("minecraft:zombie", { x, y: at.y, z: beast.location.z + 5 }));
       for (const f of foes) f.addEffect("slowness", 200, { amplifier: 6 });
       await wait(12);                                                        // (die Härte der Welt macht sie erst zäher)
+      beast.teleport({ x: 0.5, y: at.y, z: beast.location.z }, { rotation: { x: 0, y: 0 } });      // (beim Reiten kam es ein Stück zur Seite)
+      await wait(1);
       const front = beast.location.z + 5;
       foes.forEach((f, i) => f.teleport({ x: -0.9 + i * 1.4, y: at.y, z: front }));
-      beast.teleport(beast.location, { rotation: { x: 0, y: 0 } });
       const lives = foes.map(f => health(f).currentValue);
       stampede(beast, me, true);
       const place = () => foes.map(f => (f.isValid ? `${f.location.x.toFixed(1)},${(f.location.z - front).toFixed(1)}` : "–"));
       const stood = place();
       ok(hasPose(beast, "charge") && await until(() => foes.every((f, i) => !alive(f) || health(f).currentValue <= lives[i] - 7 && Math.hypot(f.location.x - (-0.9 + i * 1.4), f.location.z - front) > 0.4), 44, 2),
-        `Mammut: trampelt nicht nieder (${foes.map(f => (alive(f) ? health(f).currentValue : 0))} von ${lives}; sie standen ${stood.join(" ")}, jetzt ${place().join(" ")}, Mammut ${(beast.location.z - front).toFixed(1)} Richtung ${beast.getRotation().y.toFixed(0)})`);
+        `Mammut: trampelt nicht nieder (${foes.map(f => (alive(f) ? health(f).currentValue : 0))} von ${lives}; sie standen ${stood.join(" ")}, jetzt ${place().join(" ")}, Mammut ${beast.location.x.toFixed(1)},${(beast.location.z - front).toFixed(1)} Richtung ${beast.getRotation().y.toFixed(0)})`);
       ok(feats.includes("adventure/mammoth_stampede"), "Mammut: Fortschritt fehlt");
       for (const f of foes) if (f.isValid) f.remove();
     }

@@ -312,3 +312,43 @@ probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) 
   await wait(25);
   ok(items().length > 0, "Mimik: keine Beute aus der verfluchten Truhe");
 }, { seconds: 90 });
+
+// Am Handy ist ein Tipp ein Schlag: Auf Leute ohne Waffe in der Hand gilt er als Ansprechen, mit dem Schwert bleibt er ein Schlag.
+probe("Handy: Leute antippen", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player();
+  const bag = me.getComponent("minecraft:inventory").container, spoken = [];
+  const listen = world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => void (/^kaw:(talk|touch|tap)$/.test(eventId) && entity.isValid && spoken.push(entity.id)));
+  const people = [];
+  me.selectedSlotIndex = 0;
+  try {
+    for (const [i, kind] of ["citizen", "priest", "traveler"].entries()) {
+      const one = dimension.spawnEntity(`kingdomsatwar:${kind}`, { x: at.x + 2.5, y: at.y, z: at.z + i * 4 - 4 });
+      people.push(one);
+      one.addEffect("slowness", 600, { amplifier: 10 });
+      await wait(3);
+      me.teleport({ x: at.x + 0.5, y: at.y, z: one.location.z });
+      bag.setItem(0, undefined);
+      pretend(me, { touch: true });
+      await wait(14);                                                        // (gleich nach dem Versetzen schlägt ein simulierter Spieler ins Leere)
+      const life = health(one).currentValue;
+      await act("attack", one.id);
+      await wait(4);
+      equal([spoken.filter(id => id === one.id).length, health(one).currentValue], [1, life], `${kind}: ein Tipp spricht an und verletzt nicht`);
+      await wait(8);
+      bag.setItem(0, new ItemStack("minecraft:iron_sword"));
+      await act("attack", one.id);
+      await wait(4);
+      ok(!one.isValid || health(one).currentValue < life || spoken.filter(id => id === one.id).length === 1, `${kind}: mit dem Schwert ist es kein Ansprechen`);
+      pretend(me);
+      await wait(4);
+      await act("attack", one.id);
+      await wait(2);
+    }
+  } finally {
+    world.afterEvents.dataDrivenEntityTrigger.unsubscribe(listen);
+    pretend(me);
+    bag.setItem(0, undefined);
+    for (const one of people) if (one.isValid) one.remove();
+  }
+}, { seconds: 30 });
+
