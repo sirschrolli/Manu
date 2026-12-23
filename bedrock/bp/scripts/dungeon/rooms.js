@@ -34,7 +34,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => dark.delete(playerId))
 // ------------------------------------------------------------------------------------------------ Opferaltar
 /** Was der Altar nimmt: nichts in der Hand ist Blut. */
 const OFFERS = { "minecraft:gold_ingot": "gold", "minecraft:emerald": "gold", [`${OWN}gold_coin`]: "gold", "minecraft:diamond": "great", "minecraft:netherite_ingot": "great", "minecraft:netherite_scrap": "great", [`${OWN}heart_crystal`]: "great" };
-const BLOOD = 6, BLESSING = 2400;
+const BLOOD = 6, BLESSING = 3600;
 /** Ein Opfer am Altar; gibt zurück, was er nahm („blood“, „gold“, „great“) – oder undefined. */
 export function offer(player, block, stack) {
   if (!block.permutation.getState("kaw:lit")) return void hint(player, "§7", "altar_spent");

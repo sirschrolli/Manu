@@ -8,7 +8,7 @@ import { t, actionbar } from "../../core/text.js";
 import { guard } from "../../core/time.js";
 import { TAG } from "../tags.js";
 import { inGerman } from "../words.js";
-import { dress, heldBy, mirrorWriting } from "./image.js";
+import { dress, enliven, heldBy, mirrorWriting } from "./image.js";
 
 const IMAGE = "kingdomsatwar:mirror_image", SHADE = "kaw_schatten";
 const isImage = entity => entity?.isValid && entity.typeId === IMAGE;
@@ -24,9 +24,7 @@ export function image(dimension, at, player, item, { shade = false, tags = [], y
   for (const tag of tags) made.addTag(tag);
   made.nameTag = shade ? (inGerman() ? `Schatten von ${player.name}` : `${player.name}'s Shade`) : mirrorWriting(player.name);
   dress(made, player, item);
-  const life = made.getComponent("minecraft:health"), want = Math.max(20, player.getComponent("minecraft:health").effectiveMax);
-  // (sein Verhalten gibt ihm Leben genug; mehr als das des Spielers hat es nie)
-  life.setCurrentValue(Math.min(life.effectiveMax, want));
+  enliven(made, player);
   return made;
 }
 /** Der Schatten des Spielers tritt ihm entgegen (Doppelgänger, Spiegelbande, Gefallene Schatten). */

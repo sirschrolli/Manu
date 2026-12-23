@@ -11,7 +11,6 @@ import { DungeonPlan_Kind as Kind } from "../generated/plan.js";
 import { boxOf } from "../floors.js";
 import { shade } from "../mirror/fight.js";
 import { cellOf, cellsBetween, distances, goalOf, waypoints } from "../paths.js";
-import { onDying } from "../passage.js";
 import { visited } from "../record.js";
 import { creature } from "../spots.js";
 import { TAG } from "../tags.js";
@@ -100,9 +99,6 @@ bane("DOPPELGANGER", { tick({ player, dungeon, memo }) {
   const at = facingSpot(dungeon, room, player);
   if (at) shade(dungeon, player, at);
 } });
-onDying((player, dungeon) => {
-  if (dungeon.party.length > 1 && dungeon.banes.some(key => key.id() === "fallen_shadows")) shade(dungeon, player, player.location);
-});
 
 // ------------------------------------------------------------------------------------------------ Langfinger
 const FIRST = 1200, ESCAPE = 3000, AGAIN = 3600, THIEF_SPEED = 0.26, WISP_SPEED = 0.32;

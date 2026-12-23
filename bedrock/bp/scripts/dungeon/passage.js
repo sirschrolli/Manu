@@ -21,6 +21,7 @@ import { DungeonTheme } from "./theme.js";
 import { say, word } from "./words.js";
 
 const GATE = "kingdomsatwar:dungeon_gate", EXIT = "kingdomsatwar:dungeon_exit";
+const TOTEM = "minecraft:totem_of_undying";
 const COOL = 40;
 /** Wann jemand zuletzt durch einen Schlund ging (damit er nicht gleich wieder hindurchfällt) und wer gerade unterwegs ist. */
 const passed = new Map(), travelling = new Set();
@@ -261,7 +262,8 @@ onDamage("Tod im Dungeon", 298.5, hit => {
   if (!dungeon || !plays(player)) return;
   // (ein Totem rettet ihn, das macht das Spiel selbst)
   const worn = player.getComponent("minecraft:equippable");
-  if ([EquipmentSlot.Mainhand, EquipmentSlot.Offhand].some(slot => worn.getEquipment(slot)?.typeId === "minecraft:totem_of_undying")) return;
+  const hands = [EquipmentSlot.Mainhand, EquipmentSlot.Offhand].filter(slot => worn.getEquipment(slot)?.typeId === TOTEM), cold = dungeon.has(DungeonBane.MORTALITY);
+  if (hands.length && !cold) return;
   hit.cancel = true;
   dying.add(player.id);
   const { attacker, cause } = hit;
@@ -270,7 +272,10 @@ onDamage("Tod im Dungeon", 298.5, hit => {
     for (const fn of before) fn(player, dungeon);
     settle(player, dungeon);
     depart(player, dungeon);
-    homeward.set(player.id, { dungeon, back: dungeon.returnOf(player) });
+    // (Sterblichkeit: Das Totem bleibt kalt – damit das Spiel es nicht doch entzündet, nimmt er es erst beim Erwachen wieder in die Hand)
+    const spared = hands.map(slot => [slot, worn.getEquipment(slot)]).filter(([, stack]) => stack?.typeId === TOTEM);
+    for (const [slot] of spared) worn.setEquipment(slot, undefined);
+    homeward.set(player.id, { dungeon, back: dungeon.returnOf(player), spared });
     player.applyDamage(1e6, attacker?.isValid ? { cause, damagingEntity: attacker } : { cause: cause === EntityDamageCause.none ? EntityDamageCause.override : cause });
     if (alive(player)) player.kill();
     dying.delete(player.id);
@@ -290,6 +295,7 @@ world.afterEvents.playerSpawn.subscribe(guard("Erwachen", ({ player, initialSpaw
   const home = homeward.get(player.id);
   if (!home || initialSpawn) return;
   homeward.delete(player.id);
+  for (const [slot, stack] of home.spared ?? []) player.getComponent("minecraft:equippable").setEquipment(slot, stack);
   if (home.back) home.dungeon.remember(player, home.back);
   sendHome(player, home.dungeon);
   say(player, "§c", [...slotsOf(player)].some(slot => slot.hasItem()) ? "died" : "died_empty");

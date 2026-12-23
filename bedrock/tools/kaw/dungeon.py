@@ -341,11 +341,21 @@ def stalls(ctx) -> None:
         Structure(blocks, palette, block_entities=entities).write(ctx.bp / f"structures/kaw/dungeon/stand/{facing}.mcstructure")
 
 
+def names(ctx) -> None:
+    """Wie die Gegner heißen, für die Schilder der Champions: Über einem Kopf steht in Bedrock reiner Text, den das Spiel nicht übersetzt."""
+    rooms = (ctx.bp / "scripts/dungeon/generated/rooms.js").read_text(encoding="utf-8")
+    kinds = sorted(set(re.findall(r'"((?:minecraft|kingdomsatwar):[a-z_]+)"', rooms)))
+    found = {kind: [ctx.name(f"entity.{MOD}.{kind.split(':')[1]}", code) for code in ("de_DE", "en_US")] for kind in kinds}      # (die Mod hat auch Zombie und Skelett umgetauft)
+    lines = ",\n".join(f"  {json.dumps(kind)}: {json.dumps(both, ensure_ascii=False)}" for kind, both in found.items() if all(both))
+    ctx.write("bp", "scripts/dungeon/generated/names.js", f"// Erzeugt von tools/kaw/dungeon.py: Gegner -> [deutsch, englisch]\nexport const NAMES = {{\n{lines},\n}};\n")
+
+
 def run(ctx) -> None:
     neighbours(ctx)
     wares(ctx)
     stalls(ctx)
     tr = scripts(ctx)
+    names(ctx)
     table = Table(ctx)
     for name in sorted({*tr.blocks, *MORE_BLOCKS}):
         table.add(name)

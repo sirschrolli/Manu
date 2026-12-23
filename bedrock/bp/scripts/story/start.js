@@ -4,7 +4,7 @@
 // selben Augenblick los. Solange jemand wartet, geschieht ihm nichts; wartet die ganze Welt, stehen auch die Uhr und die Monster still.
 //
 //   ask("waiting", { player })      steht er vor der Frage, im Warteraum oder sieht er das Intro? Wer dann etwas sagen will, wartet damit.
-import { InputPermissionCategory as Input, system, world } from "@minecraft/server";
+import { CommandPermissionLevel, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { uiManager } from "@minecraft/server-ui";
 import { answer, on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
@@ -230,11 +230,25 @@ export function enter(player) {
   hold(player);
   if (question?.id === player.id) question = undefined;
   room.players.set(player.id, player.id === room.host);
+  // Wer die Welt verwaltet, führt auch den Warteraum – selbst wenn andere vor ihm da waren
+  const host = online(room.host);
+  if (runs(player) && room.host !== player.id && room.countdown < 0 && !(host && runs(host))) {
+    room.players.set(room.host, false);
+    lead(player);
+  }
   seat();
   changed();
   screen(player, room);
   // die Karte des Erzählers räumt beim Betreten auf; danach steht hier unsere
   later(30, () => room?.players.has(player.id) && player.isValid && card(player), "Warteraum");
+}
+
+const runs = player => player.commandPermissionLevel >= CommandPermissionLevel.GameDirectors;
+/** Von jetzt an führt er den Warteraum, und alle dort erfahren es. */
+function lead(next) {
+  room.host = next.id;
+  room.players.set(next.id, true);
+  for (const player of members()) tell(player, "§6", t("lobby.kingdomsatwar.new_host", next.name));
 }
 
 /** Alle sitzen im Kreis ums Feuer und sehen hinein. */
@@ -250,12 +264,14 @@ function seat() {
   });
 }
 
+/** Wer gerade das Fenster des Warteraums offen hat (fremde bleiben stehen: Der Gastgeber wählt vielleicht noch die Art der Welt). */
+const looking = new Set();
 /** Etwas ist anders: Alle sehen den neuen Stand (ihre Fenster gehen neu auf). */
 function changed() {
   room.version++;
   for (const player of members()) {
     card(player);
-    if (windowOpen(player)) guard("Warteraum", () => uiManager.closeAllForms(player))();
+    if (looking.has(player.id)) guard("Warteraum", () => uiManager.closeAllForms(player))();
   }
 }
 const FIELDS = ["kaw:karteA", "kaw:karteB", "kaw:karteC"];
@@ -303,7 +319,10 @@ function roomWindow(player) {
 async function screen(player, mine) {
   while (room === mine && player.isValid && room.players.has(player.id)) {
     const { version } = room;
-    if (!windowOpen(player) && room.countdown < 0) await roomWindow(player);
+    if (!windowOpen(player) && room.countdown < 0) {
+      looking.add(player.id);
+      await roomWindow(player).finally(() => looking.delete(player.id));
+    }
     // selbst geschlossen? Dann darf man eine Weile nur ins Feuer sehen
     for (let i = 0; i < (room === mine && room.version === version ? 16 : 1); i++) {
       await wait(5);
@@ -378,12 +397,7 @@ function depart(id) {
   if (question?.id === id) question = undefined;
   if (!room?.players.delete(id)) return;
   if (!members().length) return close();
-  if (room.host === id) {
-    const next = members()[0];
-    room.host = next.id;
-    room.players.set(next.id, true);
-    for (const player of members()) tell(player, "§6", t("lobby.kingdomsatwar.new_host", next.name));
-  }
+  if (room.host === id) lead(members().find(runs) ?? members()[0]);
   seat();
   changed();
 }

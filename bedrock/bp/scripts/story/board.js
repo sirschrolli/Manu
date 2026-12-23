@@ -16,7 +16,7 @@ import * as chains from "./chains.js";
 import { aim, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
 import { ground } from "./ambush.js";
-import { thingName } from "./names.js";
+import { minutes, thingName } from "./names.js";
 import { middle } from "./places.js";
 import { own } from "./state.js";
 import { accept, abandon, log, MAX_ACTIVE, progressOf, questName, ready, refresh, template, turnIn, untilTomorrow } from "./quests.js";
@@ -43,7 +43,6 @@ const rewardLine = ({ coins, xp, reputation, bonus }) => join(coins ? price(coin
   reputation ? join(" · ", t("gui.kingdomsatwar.quests.reward_reputation", reputation)) : "", bonus ? join("\n§d", t("gui.kingdomsatwar.quests.reward_bonus", t(`item.${bonus}`)), "§r") : "");
 const near = (player, herald) => herald?.isValid && herald.dimension.id === player.dimension.id && dist(player.location, herald.location) <= REACH;
 const back = herald => ({ text: t("kaw.story.back"), run: player => openBoard(player, herald) });
-const hours = ticks => Math.max(1, Math.round(ticks / 1000));
 
 /** Die Tafel (mit Herold) oder das Auftragsbuch (ohne). */
 export function openBoard(player, herald) {
@@ -66,7 +65,7 @@ export function openBoard(player, herald) {
     entries.push({ text: join(state === "locked" ? `${icons.LOCK} ` : state === "done" ? `${icons.CHECK} ` : state === "active" ? `${icons.HERE} ` : "", chains.chainName(entry)), info, run: p => openChain(p, herald, entry) });
   }
   const body = [];
-  if (herald) body.push(join("§7", t("gui.kingdomsatwar.quests.fresh", t("kaw.quest.hours", hours(untilTomorrow()))), "§r"));
+  if (herald) body.push(join("§7", t("gui.kingdomsatwar.quests.fresh", minutes(untilTomorrow())), "§r"));
   else body.push(join("§7", t("kaw.quest.where"), "§r"));
   if (chain) body.push("", join("§6", chains.stepName(chain, step), "§r"), chains.goalOf(player, chain, step));
   if (!herald && player.dimension.id === "minecraft:overworld") entries.unshift({ text: t("kaw.quest.way"), icon: ITEM("map_village"), run: toVillage });
@@ -149,7 +148,7 @@ function openChain(player, herald, chain) {
 function speak(herald, player) {
   if (!player || system.currentTick - (spoken.get(player.id) ?? -20) < 10) return undefined;      // gedrückt halten zählt einmal
   spoken.set(player.id, system.currentTick);
-  if (ask("vampire", { player })) return tell(player, "§7", t("message.kingdomsatwar.herald.vampire", herald.nameTag || t(`entity.${HERALD}.name`)));
+  if (ask("shunned", { player })) return tell(player, "§7", t("message.kingdomsatwar.herald.vampire", herald.nameTag || t(`entity.${HERALD}.name`)));
   return openBoard(player, herald);
 }
 const spoken = new Map();

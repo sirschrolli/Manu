@@ -16,7 +16,7 @@ import { chance, flat, pick, rand } from "../core/vec.js";
 import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 import { placeAt } from "../world/places.js";
-import { ground } from "./ambush.js";
+import { ground, wet } from "./ambush.js";
 import { bearing, roundish } from "./chapters.js";
 import * as icons from "./icons.js";
 
@@ -29,12 +29,7 @@ export const STEPS = [[120, 210], [90, 160], [8, 16]];
 const REACH = 7, REACH_TREASURE = 3.5;
 /** So oft wird höchstens nachgesehen (dafür lädt das Land) und so oft gewürfelt. */
 const LOOKS = 24, ROLLS = 40, SEA = 63;
-const WET = /ocean|river|beach|shore/, SEAS = ["ocean", "deep_ocean", "cold_ocean", "lukewarm_ocean", "river"].map(id => `minecraft:${id}`);
-/** Mitten im Wasser? Das verrät schon der Keim der Welt, ohne dass dort etwas geladen wird (er rechnet im Raster von 32 Blöcken; kleinere Kästen nimmt er nicht). */
-const wet = (dimension, { x, z }) => SEAS.some(id => {
-  const found = dimension.calculateClosestBiomeFromSeed({ x, y: SEA, z }, id, { boundingSize: { x: 128, y: 128, z: 128 } });
-  return found && Math.abs(found.x - x) < 16 && Math.abs(found.z - z) < 16;
-});
+const WET = /ocean|river|beach|shore/;
 
 const between = ([low, high]) => low + Math.floor(Math.random() * (high - low + 1));
 /** `steps` Schritte in Richtung `direction` (0 = Mitternacht, in Achteln im Uhrzeigersinn). */

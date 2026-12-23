@@ -177,7 +177,9 @@ probe("Blöcke: von selbst", async ({ ok, equal, dimension: d, at, wait }) => {
     put(d, spot(at, -5, 5), "minecraft:stone"); put(d, spot(at, -5, 4), "glow_vines");
     put(d, spot(at, 8, -1, 0), "enderwood_planks"); put(d, spot(at, 8, 0, 0), "shadow_leaves", { "kaw:persistent": true });
     await wait(400);
-    const ages = [0, 2, 4].map(x => state(d, spot(at, x), "kaw:age")); ok(Math.min(...ages) >= 3, `Felder gewachsen: ${ages}`);
+    // (seit alles halb so schnell wächst, trifft es ein Feld auch einmal selten: dann noch etwas länger)
+    const old = () => [0, 2, 4].map(x => state(d, spot(at, x), "kaw:age")); for (let i = 0; i < 8 && Math.min(...old()) < 3; i++) await wait(100);
+    const ages = old(); ok(Math.min(...ages) >= 3, `Felder gewachsen: ${ages}`);
     equal([id(d, spot(at, -1, -1, 4)), id(d, spot(at, 1, -1, 4))], ["shadow_grass", "shadow_grass"], "Schattengras breitet sich aus");
     equal(id(d, spot(at, 4, -1, 4)), "shadow_soil", "unter einem Stein geht es ein");
     ok(id(d, spot(at, -5, 3)).startsWith("glow_vines"), `Ranke gewachsen: ${id(d, spot(at, -5, 3))}`);

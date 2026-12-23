@@ -93,7 +93,14 @@ function golden(player) {
   return 0;
 }
 
+const NOTHING = [["H", "aus"], ["C", ""], ["G", "aus"], ["Q", ""]];
 function hearts(player, own) {
+  if (ask("no_hearts", { player })) {                         // „Blindes Vertrauen“: Dann weiß er nicht, wie es um ihn steht
+    own.compact = false;
+    own.hidden = "";
+    for (const [name, value] of NOTHING) mark(player, `kaw:hud${name}`, value);
+    return;
+  }
   const { now, max, armor } = body(player);
   const compact = (own.compact = setting(player, "hearts") && (max > 40 || armor > 20));
   const hide = compact ? "ja" : "nein";
@@ -102,7 +109,7 @@ function hearts(player, own) {
     own.hidden = hide;
   }
   if (!compact) {
-    for (const [name, value] of [["H", "aus"], ["C", ""], ["G", "aus"], ["Q", ""]]) mark(player, `kaw:hud${name}`, value);
+    for (const [name, value] of NOTHING) mark(player, `kaw:hud${name}`, value);
     return;
   }
   const [heartTier, heartCount] = layered(now), [plateTier, plateCount] = layered(armor);

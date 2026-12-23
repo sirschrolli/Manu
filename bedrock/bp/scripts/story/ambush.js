@@ -19,6 +19,13 @@ export function ground(dimension, x, z) {
   return found && !WATER.test(found.typeId) ? { x: found.x, y: found.y + 1, z: found.z } : undefined;
 }
 
+const SEAS = ["ocean", "deep_ocean", "cold_ocean", "lukewarm_ocean", "river"].map(id => `minecraft:${id}`), SEA = 63;
+/** Mitten im Wasser? Das verrät schon der Keim der Welt, ohne dass dort etwas geladen wird (er rechnet im Raster von 32 Blöcken; kleinere Kästen nimmt er nicht). */
+export const wet = (dimension, { x, z }) => SEAS.some(id => {
+  const found = dimension.calculateClosestBiomeFromSeed({ x, y: SEA, z }, id, { boundingSize: { x: 128, y: 128, z: 128 } });
+  return found && Math.abs(found.x - x) < 16 && Math.abs(found.z - z) < 16;
+});
+
 /** Ein ebener, trockener Platz für `radius` Blöcke ringsum, so nah wie möglich an (x, z). */
 export function clearing(dimension, x, z, radius = 5, search = 40) {
   let best;
@@ -27,7 +34,7 @@ export function clearing(dimension, x, z, radius = 5, search = 40) {
       const a = i / Math.max(1, r) * Math.PI * 2;
       const middle = ground(dimension, x + Math.cos(a) * r, z + Math.sin(a) * r);
       if (!middle) continue;
-      const around = [[radius, 0], [-radius, 0], [0, radius], [0, -radius], [radius, radius], [-radius, -radius]].map(([dx, dz]) => ground(dimension, middle.x + dx, middle.z + dz));
+      const around = [[radius, 0], [-radius, 0], [0, radius], [0, -radius], [radius, radius], [-radius, -radius], [radius, -radius], [-radius, radius]].map(([dx, dz]) => ground(dimension, middle.x + dx, middle.z + dz));
       if (around.some(place => !place)) continue;
       const slope = Math.max(...around.map(place => Math.abs(place.y - middle.y)));
       if (!best || slope < best.slope) best = { place: middle, slope };
@@ -102,6 +109,14 @@ export function buildWagon(dimension, x, z) {
   return center;
 }
 
+/** Der Hauptmann der Bande vor seinem Feuer. */
+export function chief(dimension, center, name) {
+  const captain = dimension.spawnEntity("kingdomsatwar:bandit_captain", { x: center.x + 0.5, y: center.y, z: center.z - 1.5 });
+  captain.nameTag = name;
+  captain.addTag("kaw_quest_gang");
+  return captain;
+}
+
 /** Das Lager der Bande: Feuer, zwei Zelte aus Stoff, Kisten – und die Bande selbst. Gibt { center, captain } zurück. */
 export function buildCamp(dimension, x, z, name) {
   const center = clearing(dimension, x, z, 6);
@@ -127,9 +142,7 @@ export function buildCamp(dimension, x, z, name) {
   set(-1, 0, 3, block("minecraft:spruce_log", { pillar_axis: "x" }));
   set(0, 0, 3, block("minecraft:spruce_log", { pillar_axis: "x" }));
   const spot = (dx, dz) => ({ x: center.x + dx + 0.5, y: center.y, z: center.z + dz + 0.5 });
-  const captain = dimension.spawnEntity("kingdomsatwar:bandit_captain", spot(0, -2));
-  captain.nameTag = name;
-  captain.addTag("kaw_quest_gang");
+  const captain = chief(dimension, center, name);
   for (const [id, dx, dz] of [["bandit", 2, 1], ["bandit", -2, 1], ["bandit", 1, -3], ["bandit_archer", -2, -2]]) {
     const helper = dimension.spawnEntity(`kingdomsatwar:${id}`, spot(dx + rand(-0.3, 0.3), dz));
     helper.addTag("kaw_quest_gang");

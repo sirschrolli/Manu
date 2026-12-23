@@ -18,6 +18,11 @@ REST = {"minecraft:milk_bucket": "minecraft:bucket", "minecraft:water_bucket": "
         "minecraft:honey_bottle": "minecraft:glass_bottle", "minecraft:dragon_breath": "minecraft:glass_bottle", "kingdomsatwar:vinegar": "minecraft:glass_bottle"}
 #: Muster, die es schon gibt (Vermessungsstab = Kupferspeer, Zifferblatt = Polierter Kalzit, Kometenarmreif = Sternenwanderer-Helm): eigene Anordnung
 PATTERNS = {"surveyors_rod": ["S", "C", "S"], "clock_face": [" K ", "K K", " K "], "comet_bracelet": ["B B", "BGB"]}
+#: Rezepte von Minecraft, die es in der Java-Mod nicht gibt (dort `data/minecraft/recipe` mit „never“), und welches von uns unter ihrer Kennung an ihre Stelle
+#: tritt: Den Kompass ersetzt der Wegkompass.
+INSTEAD = {"compass": "waystone_compass", "recovery_compass": "recovery_compass_from_waystone_compass", "map": "map_from_paper"}
+#: Auf jeder Karte von Java sieht man, wo man ist; in Bedrock nur auf der, für die Minecraft einen Kompass verlangt. Neun Blatt Papier geben darum gleich diese.
+LOCATOR = {"map_from_paper": {"item": "minecraft:empty_map", "data": 2}}
 OVENS = {"smelting": ["furnace"], "blasting": ["blast_furnace"], "smoking": ["smoker"], "campfire_cooking": ["campfire", "soul_campfire"]}
 
 
@@ -26,6 +31,7 @@ class Recipes:
         self.ctx = ctx
         self.tags = {name: [v if isinstance(v, str) else v["id"] for v in tag["values"]] for name, tag in java_tags(ctx).items()}
         self.done = Counter()
+        self.written = {}
 
     # ---------------------------------------------------------------- Zutaten
     def members(self, tag: str) -> list:
@@ -59,8 +65,8 @@ class Recipes:
 
     # ---------------------------------------------------------------- Schreiben
     def put(self, name: str, kind: str, tags: list, body: dict) -> None:
-        self.ctx.write("bp", f"recipes/{short(name, 66)}.json", {"format_version": FORMAT, f"minecraft:{kind}": {
-            "description": {"identifier": f"{MOD}:{name}"}, "tags": tags, **body}})
+        self.written[name] = {"format_version": FORMAT, f"minecraft:{kind}": {"description": {"identifier": f"{MOD}:{name}"}, "tags": tags, **body}}
+        self.ctx.write("bp", f"recipes/{short(name, 66)}.json", self.written[name])
         self.done[tags[0]] += 1
 
     def result(self, value: dict):
@@ -88,7 +94,7 @@ class Recipes:
         for key, item in table.items():
             if isinstance(item, str) and item in REST:
                 rest[REST[item]] += used[key]
-        out = self.result(result)
+        out = LOCATOR.get(name) or self.result(result)
         if rest:
             out = [out] + [{"item": item, "count": n} if n > 1 else item for item, n in rest.items()]
         self.put(name, "recipe_shaped", ["crafting_table"], {"pattern": pattern, "key": table, "unlock": unlock, "result": out})
@@ -171,6 +177,9 @@ def run(ctx) -> None:
         recipes.put(name, kind, ["brewing_stand"], body)
     for name, body, kind in potions.dipping(ctx):
         recipes.put(name, kind, ["crafting_table"], body)
+    for vanilla_name, own in INSTEAD.items():
+        body = recipes.written[own]
+        ctx.write("bp", f"recipes/minecraft_{vanilla_name}.json", {**body, "minecraft:recipe_shaped": {**body["minecraft:recipe_shaped"], "description": {"identifier": f"minecraft:{vanilla_name}"}}})
     machines.run(ctx)
     for kind, n in skipped.items():
         ctx.warn(f"Rezepte ohne Entsprechung: {n} × {kind}")

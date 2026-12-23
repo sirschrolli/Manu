@@ -9,7 +9,7 @@ import { alive } from "../../core/combat.js";
 import { soundTo } from "../../core/fx.js";
 import { mark, only } from "../../core/screen.js";
 import { mute, para, t as text } from "../../core/text.js";
-import { guard, report } from "../../core/time.js";
+import { guard, later, report } from "../../core/time.js";
 import { has, reach } from "../state.js";
 import { isCut, shot } from "./camera.js";
 import { Actor, running, sweep } from "./cast.js";
@@ -24,11 +24,31 @@ const DAY = 24000;
 /** Alle halbe Sekunde (bei schneller Fahrt öfter) ein neues Ziel für die Kamera; sie braucht etwas länger dorthin, darum steht sie nie still. */
 const KEY = 0.5, GLIDE = 1.36, SWIFT = 7;
 const HEIGHTS = { dragon: 9, nyxar: 9.5 };
+const FOG = "kaw_intro", VEILS = ["invisibility", "night_vision"];
 
 /** Wer gerade zusieht -> die Vorstellung */
 const audience = new Map();
 export const watching = player => audience.has(player?.id);
 export const seen = player => has(player, "intro_seen");
+
+// Wer mittendrin geht, gehört nicht mehr dazu – sonst wäre er unverwundbar und hörte niemanden mehr, wenn er zurückkommt …
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void audience.delete(playerId));
+/** … und auf seinem Spielstand lägen noch die Unsichtbarkeit, die Nachtsicht und der Dunst des Intros. So lange (Ticks) wirken sie nur von hier. */
+const OURS = 15000;
+export function leftovers(player) {
+  player.fogSettings.remove(FOG);
+  for (const effect of VEILS) if ((player.getEffect(effect)?.duration ?? 0) > OURS) player.removeEffect(effect);
+}
+world.afterEvents.playerSpawn.subscribe(guard("Intro: Reste", ({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  if (!watching(player)) leftovers(player);
+  later(5, () => outside(player), "Intro");
+}));
+const troupe = show => [...show.actors.values(), ...show.soldiers];
+/** Er gehört (nicht mehr) zum Publikum: Die Darsteller der laufenden Vorstellungen sieht er nicht. */
+function outside(player) {
+  if (player.isValid) for (const show of new Set(audience.values())) if (audience.get(player.id) !== show) troupe(show).forEach(actor => actor.hide(player));
+}
 
 /**
  * Beginnt das Intro für diese Spieler, alle im selben Augenblick. `staged`: Die ganze Welt sieht zu (dann erzählt auch der Himmel mit); `done` läuft
@@ -46,7 +66,7 @@ export async function play(players, { staged = false, done = () => undefined } =
     show.players.forEach(guard("Intro: Vorhang", player => curtain(player)));
     const [first] = show.players;
     if (first?.dimension.id === "minecraft:overworld") {
-      sweep();
+      if ([...audience.values()].every(other => other === show)) sweep();       // (nicht, wenn gerade noch andere ihr Intro sehen)
       await setStage(first.dimension, { ...first.location }, stage => perform(show, stage));
     }
   } catch (error) {
@@ -95,7 +115,7 @@ function release(player) {
   allow(player, FREED, true);
   only(player);
   mute(player, false);
-  for (const effect of ["invisibility", "night_vision"]) player.removeEffect(effect);
+  for (const effect of VEILS) player.removeEffect(effect);
   player.fogSettings.remove(FOG);
   stopPiece(player);
   return undefined;
@@ -103,7 +123,7 @@ function release(player) {
 
 function finish(show) {
   show.over = true;
-  for (const actor of [...show.actors.values(), ...show.soldiers]) actor.remove();
+  for (const actor of troupe(show)) actor.remove();
   for (const player of show.players) guard("Intro: frei", release)(player);
 }
 
@@ -163,7 +183,14 @@ function tick(show, stage) {
   show.step = clamp(show.step * 0.9 + (now - show.last) / 1000 * 0.1, 0.04, 0.12);
   show.last = now;
   show.ticks++;
-  show.players = show.players.filter(player => player.isValid && alive(player));
+  // wer gegangen ist, fehlt von jetzt an; wer stirbt (durch einen Befehl, sonst geschieht hier niemandem etwas), ist gleich wieder frei
+  show.players = show.players.filter(player => {
+    if (!player.isValid || audience.get(player.id) !== show) return false;
+    if (alive(player)) return true;
+    guard("Intro: gefallen", release)(player);
+    outside(player);
+    return false;
+  });
   if (!show.players.length) return false;
   // Ducken zählt auch ohne Tastenmeldung (auf dem Handy bleibt der Knopf stehen: Es kommt auf den Wechsel an)
   for (const player of show.players) {
@@ -232,7 +259,7 @@ function act(show, stage, t) {
     if (!pos || !stage.dimension.isChunkLoaded(pos)) {
       actor?.remove();
       show.actors.delete(key);
-    } else if (!actor?.valid) show.actors.set(key, new Actor(stage.dimension, name, pos, yaw(pos), options));
+    } else if (!actor?.valid) show.actors.set(key, new Actor(stage.dimension, name, pos, yaw(pos), { ...options, viewers: show.players }));
     else actor.fly(pos, yaw(pos));
   };
   RING.forEach((element, i) => place(i, `${element}_dragon_boss`, P.dragon(stage, i, told, t), pos => P.dragonYaw(stage, i, told, t, pos), { air: i !== EARTH }));
@@ -315,7 +342,6 @@ function speak(show, t) {
 }
 
 // ---- Himmel und Dunst
-const FOG = "kaw_intro";
 function fog(show, name) {
   for (const player of show.players) {
     player.fogSettings.remove(FOG);
@@ -511,7 +537,7 @@ function plan(show, stage) {
   add(T.homeStart - 1.2, () => {
     const yaw = P.yawOf({ x: -stage.forward.x, y: 0, z: -stage.forward.z });
     for (const { type, look: variant, ...spot } of soldierSpots(stage)) {
-      const actor = new Actor(stage.dimension, type, spot, yaw);
+      const actor = new Actor(stage.dimension, type, spot, yaw, { viewers: show.players });
       actor.set("kingdomsatwar:look", variant % 6);
       show.soldiers.push(actor);
     }
@@ -570,5 +596,5 @@ export const introAt = (player, seconds) => void (audience.get(player.id).began 
 /** Nur für Proben: was gerade läuft. */
 export const introOf = player => {
   const show = audience.get(player.id);
-  return show && { t: show.began ? clock(show) : 0, actors: [...show.actors.keys()], soldiers: show.soldiers.length, line: show.line, segment: show.segment, faults: show.faults ?? 0, stage: show.stage, players: show.players.length };
+  return show && { t: show.began ? clock(show) : 0, actors: [...show.actors.keys()], soldiers: show.soldiers.length, hidden: troupe(show).map(actor => [...actor.hidden]), line: show.line, segment: show.segment, faults: show.faults ?? 0, stage: show.stage, players: show.players.length };
 };

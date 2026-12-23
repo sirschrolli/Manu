@@ -10,7 +10,7 @@ import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
 import { cutsWeb } from "../core/webs.js";
-import { dress, mirrorWriting } from "../dungeon/mirror/image.js";
+import { dress, enliven, mirrorWriting } from "../dungeon/mirror/image.js";
 import { raiseInStrips } from "../world/build.js";
 import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
@@ -148,6 +148,7 @@ function awaken(realm, hall, room, bit, player) {
     image.addTag("kaw_spiegel");
     image.nameTag = mirrorWriting(player.name);
     dress(image, player, items[i]);
+    enliven(image, player);
     if (items[i]) hall.used.push(items[i].typeId);
     hall.images.push(image.id);
     particle(realm, "block", { ...at, y: FLOOR + 1 }, { block: "minecraft:glass", count: 40, spread: { x: 0.4, y: 0.8, z: 0.4 }, speed: 0.1 });

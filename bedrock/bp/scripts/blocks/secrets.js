@@ -10,7 +10,7 @@ import { after, brick, look, near } from "./careful.js";
 import { swing, whole } from "./doors.js";
 import { left, lower, next, OPPOSITE, right, set, short, SIDES, STEP, upper, yields } from "./ground.js";
 
-const REACH = 6, MOST = 32, PULL = 20, DELAY = 4;
+const REACH = 6, MOST = 32, STAIRS = 24, PULL = 20, DELAY = 4;
 const STONE = /^kingdomsatwar:secret_(stone_bricks|mossy_stone_bricks|deepslate_bricks|bricks)$/, SHELF = "kingdomsatwar:secret_shelf";
 const STEPSTONE = "kingdomsatwar:step_stone", STAIR = "kingdomsatwar:secret_step";
 let ids;
@@ -20,9 +20,9 @@ const lowest = b => (b.permutation.getState("minecraft:multi_block_part") ?? 0) 
 const opened = b => b.permutation.getState(b.typeId === STEPSTONE ? "kaw:wanted" : "kaw:open") === true;
 
 /** Alles, was mit diesem Block zusammenhängt und `same` erfüllt. */
-function group(start, same, ways) {
+function group(start, same, ways, most = MOST) {
   const found = [], seen = new Set(), queue = [start];
-  while (queue.length && found.length < MOST) {
+  while (queue.length && found.length < most) {
     const b = queue.shift(), key = `${b.x},${b.y},${b.z}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -41,7 +41,7 @@ const stones = b => group(b, n => STONE.test(n.typeId), ROUND);
 const chain = b => {
   const front = facing(b), side = STEP[right(front)], ways = [];
   for (const dy of [-1, 0, 1]) for (const ds of [-1, 0, 1]) if (dy || ds) ways.push({ x: side.x * ds, y: dy, z: side.z * ds });
-  return group(b, n => n.typeId === STEPSTONE && facing(n) === front, ways);
+  return group(b, n => n.typeId === STEPSTONE && facing(n) === front, ways, STAIRS);
 };
 
 function moveStones(list, open) {

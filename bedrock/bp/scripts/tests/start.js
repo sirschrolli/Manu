@@ -1,5 +1,5 @@
 // Der erste Start: Die Frage „allein oder gemeinsam?“, der Warteraum am Feuer, Schutz und stehende Uhr, Bereitmelden, der Start für alle zugleich.
-import { InputPermissionCategory as Input, system, world } from "@minecraft/server";
+import { CommandPermissionLevel, InputPermissionCategory as Input, system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { hurt } from "../core/combat.js";
 import { partyOf, resetGroups } from "../story/group.js";
@@ -92,6 +92,22 @@ probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
     ok(dimension.getBlock(fire)?.typeId === "minecraft:air", "das Feuer ist wieder weg");
     ok(world.gameRules.doDayLightCycle && !startState().held, "die Uhr läuft");
 
+    // --- Bertram verwaltet die Welt: Er führt den Warteraum, auch wenn Annika zuerst da war
+    resetGroups();
+    fresh(anna);
+    fresh(bert);
+    resetStart();
+    answers(anna, ["gui.kingdomsatwar.start.together"]);
+    answers(bert, []);
+    alone(anna);
+    for (let i = 0; i < 16 && !startState().room; i++) await wait(5);
+    const rank = bert.commandPermissionLevel;
+    bert.commandPermissionLevel = CommandPermissionLevel.GameDirectors;
+    arrive(bert);
+    await wait(5);
+    equal([startState().room?.host, startState().room?.players], [bert.id, [[anna.id, false], [bert.id, true]]], "wer die Welt verwaltet, ist Gastgeber");
+    bert.commandPermissionLevel = rank;
+
     // --- der Gastgeber geht: Der Nächste führt
     resetGroups();
     fresh(anna);
@@ -116,4 +132,4 @@ probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
     world.gameRules.doDayLightCycle = cycle;
     world.gameRules.doMobSpawning = spawning;
   }
-}, { seconds: 60 });
+}, { seconds: 90 });

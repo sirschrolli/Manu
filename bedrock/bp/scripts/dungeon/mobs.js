@@ -6,6 +6,7 @@ import { onDamage } from "../core/damage.js";
 import { every, later, report } from "../core/time.js";
 import { toughen } from "../mobs/hardness.js";
 import { DungeonBane } from "./generated/bane.js";
+import { NAMES } from "./generated/names.js";
 import { masterOf, yard } from "./construction.js";
 import { bind } from "./floors.js";
 import { Ground } from "./ground.js";
@@ -90,7 +91,7 @@ export function summon(dungeon, room, mob, { extra = false } = {}) {
 }
 /** Über dem Kopf steht reiner Text (kein Schlüssel): Er kommt in der Sprache des ersten Spielers. */
 function name(entity, text) {
-  if (text.translate === "entity.kingdomsatwar.champion") entity.nameTag = "§6§lChampion";
+  if (text.translate === "entity.kingdomsatwar.champion") entity.nameTag = `§6${[NAMES[entity.typeId]?.[inGerman() ? 0 : 1], "(Champion)"].filter(part => part).join(" ")}`;
   else if (text.translate === "entity.kingdomsatwar.death_priest") entity.nameTag = inGerman() ? "Totenpriester" : "Death Priest";
 }
 

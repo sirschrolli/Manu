@@ -8,6 +8,7 @@ import { setStats } from "../../core/stats.js";
 import { t, title } from "../../core/text.js";
 import { guard, later } from "../../core/time.js";
 import { bane, together, under, visitOf } from "../banes.js";
+import { publish } from "../../hero/names.js";
 import { DungeonBane } from "../generated/bane.js";
 import { onFallen } from "../lairs.js";
 import { DungeonPlan_Kind as Kind } from "../generated/plan.js";
@@ -300,7 +301,7 @@ together("MIRROR_GANG", (dungeon, party) => {
 });
 
 // ------------------------------------------------------------------------------------------------ Fremde Gesichter, Misstrauen
-bane("STRANGE_FACES", { tick: ({ player }) => void (player.nameTag !== "" && (player.nameTag = "")), leave: ({ player }) => void (player.isValid && (player.nameTag = player.name)) });
+bane("STRANGE_FACES", { tick: ({ player }) => void (player.nameTag !== "" && (player.nameTag = "")), leave: ({ player }) => publish(player) });
 /** Für ein paar Sekunden steht dort, wo ein Gefährte steht, ein Gegner. (In Java sieht es nur einer; hier sehen es alle – das Misstrauen gilt dann jedem.) */
 together("DISTRUST", (dungeon, party) => {
   const memo = memoOf(dungeon);

@@ -2,18 +2,29 @@
 // fallen nicht, niemand verletzt sie; hier werden sie auf ihre Bahn gesetzt. Bewegt werden sie mit Geschwindigkeit statt mit Sprüngen – nur so
 // gleiten sie auf dem Bildschirm.
 import { world } from "@minecraft/server";
-import { soon } from "../../core/time.js";
+import { everyone } from "../../core/everyone.js";
+import { later, soon } from "../../core/time.js";
 
 const TYPE = name => `kingdomsatwar:vision_${name}`;
 const JUMP = 7;
 
 export class Actor {
-  constructor(dimension, name, pos, yaw, { air = false } = {}) {
+  /** `viewers`: die Spieler, die zusehen; alle anderen sehen ihn nicht. */
+  constructor(dimension, name, pos, yaw, { air = false, viewers } = {}) {
     this.name = name;
     this.entity = dimension.spawnEntity(TYPE(name), pos, { initialRotation: yaw });
     this.yaw = yaw;
     this.pos = { ...pos };
+    this.hidden = new Set();
     if (air) this.set("kingdomsatwar:poses", 1);
+    if (viewers) for (const player of everyone()) if (!viewers.some(viewer => viewer.id === player.id)) this.hide(player);
+  }
+  /** Für diesen Spieler gibt es ihn nicht. (Zweimal gesagt: Im Augenblick des Auftritts kennt der Bildschirm des anderen ihn vielleicht noch nicht.) */
+  hide(player) {
+    const tell = () => player.isValid && this.valid && player.setPropertyOverrideForEntity(this.entity, "kingdomsatwar:unseen", true);
+    this.hidden.add(player.id);
+    tell();
+    later(10, tell, "Darsteller");
   }
   get valid() {
     return this.entity.isValid;

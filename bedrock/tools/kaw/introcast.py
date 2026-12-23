@@ -39,7 +39,10 @@ def cast(ctx) -> int:
         shown["identifier"] = f"{MOD}:vision_{name}"
         shown.pop("spawn_egg", None)
         # auch am Bildrand bewegen sie sich weiter – die Kamera schneidet hart, und keiner soll dann aus der Starre erwachen
-        shown.setdefault("scripts", {})["should_update_bones_and_effects_offscreen"] = True
+        scripts = shown.setdefault("scripts", {})
+        scripts["should_update_bones_and_effects_offscreen"] = True
+        # nur wer zusieht, sieht sie: Für alle anderen setzt story/intro/cast.js diese Eigenschaft (in Java gibt es sie allein auf dem Bildschirm des Zuschauers)
+        scripts["scale"] = f"query.property('{MOD}:unseen') ? 0 : ({scripts.get('scale', '1')})"
         ctx.write("rp", f"entity/vision_{name}.entity.json", client)
         old = server["minecraft:entity"]
         dragon = name in DRAGONS
@@ -60,7 +63,8 @@ def cast(ctx) -> int:
         if not dragon and "minecraft:equipment" in old["components"]:
             parts["minecraft:equipment"] = old["components"]["minecraft:equipment"]
         ctx.write("bp", f"entities/vision_{name}.json", {"format_version": server["format_version"], "minecraft:entity": {
-            "description": {"identifier": f"{MOD}:vision_{name}", "is_spawnable": False, "is_summonable": True, **({"properties": old["description"]["properties"]} if old["description"].get("properties") else {})},
+            "description": {"identifier": f"{MOD}:vision_{name}", "is_spawnable": False, "is_summonable": True,
+                            "properties": {**old["description"].get("properties", {}), f"{MOD}:unseen": {"type": "bool", "default": False, "client_sync": True}}},
             "components": parts}})
         made += 1
     return made

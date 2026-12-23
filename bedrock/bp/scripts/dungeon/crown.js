@@ -1,6 +1,8 @@
 // Champions leuchten in der Farbe ihrer Art, lassen Beute wie aus einer Truhe fallen, Gold und dreimal so viel Erfahrung.
 import { ItemStack, world } from "@minecraft/server";
+import { steady } from "../core/attributes.js";
 import { culprit } from "../core/combat.js";
+import { afterDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { actionbar } from "../core/text.js";
 import { every, guard } from "../core/time.js";
@@ -14,6 +16,11 @@ import { word } from "./words.js";
 const SPARK = { crypt: "soul_fire_flame", forge: "flame", ice: "snowflake", sunken: "glow", tomb: "wax_on", nest: "item_cobweb", fungal: "spore_blossom_air", clockwork: "electric_spark" };
 /** Ab dieser Ebene (0 ist die oberste) stammt die Beute aus den Schatzkammern. */
 const TREASURE = 2;
+
+/** Er lässt sich nur halb so weit zurückstoßen. */
+afterDamage("Champion", ({ target, attacker }) => {
+  if (attacker && target.isValid && target.typeId !== "minecraft:player" && target.hasTag(TAG.champion)) steady(target, attacker.location, 0.5);
+});
 
 let turn = 0;
 every(6, () => {

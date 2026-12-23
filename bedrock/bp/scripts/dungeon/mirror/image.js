@@ -2,6 +2,7 @@
 // sein Name steht in Spiegelschrift. Alles sind nur Abschriften: Beim Zerspringen fällt nichts davon („minecraft:equipment“ in bp/entities/dungeon.patch.json).
 // Seine Gestalt ist eine schlichte Figur (rp/entity/mirror_image.entity.json) – die Haut eines Spielers bekommt in Bedrock kein anderes Wesen zu sehen.
 import { EquipmentSlot } from "@minecraft/server";
+import { later } from "../../core/time.js";
 import { weaponDamage } from "../../hero/powers.js";
 
 const WORN = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
@@ -35,6 +36,17 @@ export function dress(image, player, item) {
   image.setDynamicProperty("kaw:schaden", weaponDamage(held));
   // (ein Verbündeter vom Ring der Spiegelbilder weiß schon, wie er kämpft: hero/worn_effects.js)
   if (!image.getDynamicProperty("kaw:owner")) image.triggerEvent(FIGHTS[kind]);
+}
+/** So viel Leben wie der Spieler, den es spiegelt, mindestens zwanzig. (Erst wenn die Härte der Welt ihm ihres gegeben hat – dann gilt nur noch dies.) */
+export function enliven(image, player) {
+  const want = Math.max(20, Math.round(player.getComponent("minecraft:health").effectiveMax));
+  later(4, () => {
+    if (!image.isValid) return;
+    image.removeEffect("health_boost");
+    const life = image.getComponent("minecraft:health"), steps = Math.ceil((want - life.defaultValue) / 4);
+    if (steps > 0) image.addEffect("health_boost", 2e7, { amplifier: Math.min(255, steps - 1), showParticles: false });
+    later(1, () => image.isValid && life.setCurrentValue(Math.min(life.effectiveMax, want)), "Leben eines Spiegelbilds");
+  }, "Leben eines Spiegelbilds");
 }
 const HELD = "kaw:fuehrt", FIGHTS = { [WEAPON.MELEE]: "kaw:foe", [WEAPON.BOW]: "kaw:foe_bow", [WEAPON.CROSSBOW]: "kaw:foe_bow", [WEAPON.TRIDENT]: "kaw:foe_trident" };
 /** Die Kennung dessen, was es führt – undefined: leere Hände. */

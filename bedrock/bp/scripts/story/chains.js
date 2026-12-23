@@ -1,6 +1,6 @@
 // Questreihen (wie `QuestChains` in Java): lange Aufträge in Kapiteln – die verschwundene Karawane, die Unruhe der Toten, der Ruf der Meister.
 // Jeder verfolgt eine Reihe zugleich. Ein Kapitel erfüllt sich draußen (eine Spur, eine Bande, eine Jagd, ein Gegner) oder am Herold.
-import { ItemStack, world } from "@minecraft/server";
+import { Difficulty, ItemStack, world } from "@minecraft/server";
 import { answer, emit, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
@@ -9,7 +9,7 @@ import { actionbar, t, tell } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { dist, flat, pick, randInt } from "../core/vec.js";
 import { STORY } from "../data/story.js";
-import { buildCamp, buildWagon } from "./ambush.js";
+import { buildCamp, buildWagon, chief, wet } from "./ambush.js";
 import { bearing, roundish } from "./chapters.js";
 import { creatureName, thingName } from "./names.js";
 import { locate } from "./places.js";
@@ -100,10 +100,17 @@ export function abandon(player) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Die Kapitel
-const around = (from, [min, max]) => {
-  const angle = Math.random() * Math.PI * 2, far = randInt(min, max);
-  return { x: Math.floor(from.x + Math.cos(angle) * far), z: Math.floor(from.z + Math.sin(angle) * far), built: false };
-};
+/** Ein Platz an Land, `min` bis `max` Blöcke von hier (auf einer Insel mitten im Meer irgendwo: Dann findet sich das Trockene erst dort, siehe `check`). */
+function around(from, [min, max]) {
+  const dimension = world.getDimension(OVERWORLD);
+  let place;
+  for (let i = 0; i < 12; i++) {
+    const angle = Math.random() * Math.PI * 2, far = randInt(min, max);
+    place = { x: Math.floor(from.x + Math.cos(angle) * far), z: Math.floor(from.z + Math.sin(angle) * far), built: false };
+    if (!wet(dimension, place)) break;
+  }
+  return place;
+}
 
 /** Ein Kapitel beginnt: das Ziel bestimmen – von `from` aus, dem Herold oder dem Ziel des vorigen Kapitels – und erzählen. */
 function begin(player, chain, from) {
@@ -161,6 +168,29 @@ function finish(player, chain) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Draußen
+const captainName = ({ gang }) => `§c${gang?.first ?? "?"}`;
+function lead(player, captain) {
+  log(player).gang.captain = captain.id;
+  captain.setDynamicProperty("kaw:gang_of", player.id);
+}
+/** Spieler -> so oft (Sekunden) ließ sich der Ort nicht bauen, oder so lange fehlt dem Lager schon der Hauptmann */
+const patience = new Map();
+const waited = player => {
+  const n = (patience.get(player.id) ?? 0) + 1;
+  patience.set(player.id, n);
+  return n;
+};
+/** Baut den Ort des Kapitels am Ziel. Geht das nicht, lädt das Land noch – oder dort ist nur Wasser: Dann liegt er eben auf dem Trockenen zwischen dort und dem Spieler. */
+function raise(player, step, { x, z }) {
+  const { dimension, location: here } = player, n = waited(player);
+  for (const share of n % 5 ? [0] : [0, 0.3, 0.6, 0.9]) {
+    const to = [x + (here.x - x) * share, z + (here.z - z) * share];
+    const made = step.kind === "site" ? buildWagon(dimension, ...to) : buildCamp(dimension, ...to, captainName(log(player)));
+    if (made) return made;
+  }
+  return undefined;
+}
+
 /** Kommt er näher, entsteht der Ort; steht er davor, ist die Spur gefunden. */
 export function check(player) {
   const chain = chainOf(player), step = stepOf(player), mine = log(player);
@@ -169,17 +199,30 @@ export function check(player) {
   const far = flat(player.location, target);
   if (!target.built) {
     if (far > APPROACH) return;
-    const made = step.kind === "site" ? buildWagon(player.dimension, target.x, target.z) : buildCamp(player.dimension, target.x, target.z, `§c${mine.gang?.first ?? "?"}`);
-    const center = made?.center ?? made;
-    if (!center) return;          // noch nicht ganz geladen
-    mine.target = { x: center.x, y: center.y, z: center.z, built: true };
-    if (made.captain) {
-      mine.gang.captain = made.captain.id;
-      made.captain.setDynamicProperty("kaw:gang_of", player.id);
+    const made = raise(player, step, target), center = made?.center ?? made;
+    if (!center) {
+      // Er ist da, und ringsum ist nichts als Wasser: Dann war es eine falsche Fährte, die richtige führt woandershin
+      if (far > 24 || patience.get(player.id) < 10) return;
+      patience.delete(player.id);
+      mine.target = around(player.location, step.kind === "site" ? TRAIL : GANG);
+      save(player);
+      return void narrate(player, chain, step);
     }
+    patience.delete(player.id);
+    mine.target = { x: center.x, y: center.y, z: center.z, built: true };
+    if (made.captain) lead(player, made.captain);
     save(player);
-  } else if (step.kind === "site" && far <= FOUND) complete(player, chain, step);
+  } else if (step.kind === "site") {
+    if (far <= FOUND) complete(player, chain, step);
+  } else if (far > 40 || !player.dimension.isChunkLoaded(target) || mine.gang?.captain && world.getEntity(mine.gang.captain)?.isValid) patience.delete(player.id);
+  // Der Hauptmann ist fort, und niemand hat es gezählt (ein Freund erschlug ihn, während der Spieler nicht da war; Befehl; friedlich): Ein anderer führt die Bande
+  else if (waited(player) >= 4 && world.getDifficulty() !== Difficulty.Peaceful) {
+    patience.delete(player.id);
+    lead(player, chief(player.dimension, target, captainName(mine)));
+    save(player);
+  }
 }
+world.afterEvents.playerLeave.subscribe(({ playerId }) => patience.delete(playerId));
 
 /** Der Hauptmann fällt – durch wen auch immer: Bei ihm liegt das Diebesgut, und das Kapitel ist geschafft. */
 function captainFell(captain) {
@@ -217,7 +260,7 @@ world.afterEvents.entityDie.subscribe(guard("Questreihen", ({ deadEntity: victim
 }));
 // Bosse sterben nicht wie andere Wesen, sie spielen ihren Tod aus und verschwinden: Ihren Fall meldet das Grundgerüst der Bosse
 on("boss_defeated", ({ id, dimension, at }) => dimension && at && slain(id, dimension, at));
-every(20, () => everyone().forEach(check), "Questreihen");
+every(20, () => everyone().forEach(guard("Questreihen", player => check(player))), "Questreihen");
 
 /** Nur für Proben. */
 export function resetChains(player) {

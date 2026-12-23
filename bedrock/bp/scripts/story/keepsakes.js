@@ -9,7 +9,7 @@ import { particle, soundTo } from "../core/fx.js";
 import { confirm } from "../core/menu.js";
 import { join, t, tell } from "../core/text.js";
 import { ELEMENTS } from "./chapters.js";
-import { thingName } from "./names.js";
+import { minutes, thingName } from "./names.js";
 import { DEFEATED, has, lair, seal } from "./state.js";
 
 const OWN = "kingdomsatwar:", REST = 24000;
@@ -42,7 +42,7 @@ export const lostEntries = player => lost(player).map(id => ({ text: join("§4",
 
 export async function recall(player, id) {
   const times = (seal.data.recalled ??= {}), wait = (times[id] ?? -Infinity) + REST - gameTime();
-  if (wait > 0) return void tell(player, "§7", t("kaw.story.lost.rest", Math.max(1, Math.ceil(wait / 1200))));
+  if (wait > 0) return void tell(player, "§7", t("kaw.story.lost.rest", minutes(wait)));
   if (!await confirm(player, { title: thingName(id), body: t("kaw.story.lost.body", thingName(id)), yes: t("kaw.story.lost.yes"), no: t("kaw.story.back") })) return undefined;
   if (!player.isValid || !lost(player).includes(id)) return undefined;
   times[id] = gameTime();
