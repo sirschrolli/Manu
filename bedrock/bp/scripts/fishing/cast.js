@@ -15,6 +15,7 @@ import { clamp, dist, rand, randInt } from "../core/vec.js";
 import { creative } from "../craft/bag.js";
 import { magic, vanilla } from "../craft/pieces.js";
 import { play, playing } from "../craft/play.js";
+import { loaded } from "../craft/station.js";
 import { land } from "./catch.js";
 import { drill } from "./fight.js";
 import { has } from "./log.js";
@@ -158,11 +159,33 @@ const placeOf = (cast, spot) => ({ medium: cast.medium, dark: cast.medium === "V
 /** Regnet es auf den Schwimmer? */
 const wetAt = cast => cast.medium === "W" && !cast.deep && raining({ dimension: cast.dimension, location: cast.at });
 
-const SPLASH = { W: ["minecraft:water_splash_particle_manual", "entity.generic.splash"], L: ["minecraft:lava_particle", "bucket.empty_lava"], V: ["minecraft:endrod", "chime.amethyst_block"] };
+const flat = (wide, high = 0) => ({ x: wide, y: high, z: wide });
+/** Es spritzt: Wasser, Glut oder Leerenstaub (D: tief unter Wasser nur Bläschen) – je Wolke [Teilchen, Anzahl, Streuung, Tempo, Höhe]. Regeln: Java Fishing.burst. */
+const BURST = {
+  D: n => [["bubble", n * 2, 0.3, 0.15], ["bubble_column_up", n / 2, flat(0.2, 0.1), 0.05]],
+  W: n => [["splash", n * 2, flat(0.25, 0.05), 0.1], ["bubble", n, flat(0.2, 0.05), 0.1, -0.2], ["fishing", n / 2, flat(0.25), 0.15]],
+  L: n => [["lava", Math.max(2, n / 3), flat(0.2, 0.05), 0], ["flame", n, flat(0.2, 0.1), 0.03], ["smoke", n / 2, flat(0.2, 0.1), 0.01, 0.2]],
+  V: n => [["reverse_portal", n * 2, 0.2, 0.05], ["end_rod", n / 2, 0.15, 0.04]],
+};
+/** … während der Fisch am Haken zerrt (fightFx). */
+const TUG = { D: [["bubble", 3, 0.15, 0.08]], W: [["splash", 2, flat(0.08), 0.05], ["fishing", 1, flat(0.1), 0.1]], L: [["small_flame", 1, 0.05, 0.01]], V: [["reverse_portal", 2, 0.08, 0.02]] };
+/** … und die Spur, in der er herankommt (foreignFx). */
+const TRAIL = { D: [["bubble", 2, 0.08, 0.02]], W: [["fishing", 1, flat(0.04), 0], ["bubble", 1, flat(0.05), 0, -0.1]], L: [["small_flame", 1, flat(0.03), 0]], V: [["portal", 2, 0.03, 0, -0.3]] };
+const NOISE = { D: "bubble.pop", W: "entity.generic.splash", L: "bucket.empty_lava", V: "chime.amethyst_block" }, SWIM = { D: "FISH_SWIM", W: "FISH_SWIM", L: "LAVA_POP", V: "AMETHYST_BLOCK_CHIME" };
+const mediumOf = cast => (cast.deep ? "D" : cast.medium);
+const clouds = (dimension, at, all) => {
+  for (const [name, count, spread, speed, high = 0] of all) particle(dimension, name, high ? { ...at, y: at.y + high } : at, { count: Math.max(1, Math.round(count)), spread, speed });
+};
 function splash(cast, count) {
-  const [what, noise] = SPLASH[cast.medium], under = cast.deep;
-  for (let i = 0; i < count; i++) particle(cast.dimension, under ? "minecraft:basic_bubble_particle_manual" : what, { x: cast.at.x + rand(-0.3, 0.3), y: cast.at.y + rand(0, 0.2), z: cast.at.z + rand(-0.3, 0.3) });
-  sound(cast.dimension, under ? "bubble.pop" : noise, cast.at, { volume: 0.4, pitch: rand(0.9, 1.2) });
+  clouds(cast.dimension, { ...cast.at, y: cast.at.y + 0.1 }, BURST[mediumOf(cast)](count));
+  sound(cast.dimension, NOISE[mediumOf(cast)], cast.at, { volume: 0.4, pitch: rand(0.9, 1.2) });
+}
+/** Während er wartet, regt sich hin und wieder etwas in der Nähe. */
+function stir(cast) {
+  if (cast.deep || Math.random() > 1 / 24) return;
+  const a = rand(0, Math.PI * 2), far = rand(2.5, 6), at = { x: cast.at.x + Math.sin(a) * far, y: cast.at.y + 0.1, z: cast.at.z + Math.cos(a) * far };
+  if (cast.medium !== "V" && mediumAt(loaded(cast.dimension.id, { ...at, y: at.y - 0.4 })) !== cast.medium) return;
+  clouds(cast.dimension, at, { W: [["splash", randInt(2, 3), flat(0.1), 0]], L: [["lava", 1, 0, 0]], V: [["reverse_portal", 3, 0.1, 0.01]] }[cast.medium]);
 }
 
 function step(cast) {
@@ -175,16 +198,16 @@ function step(cast) {
     fly(cast);
     if (cast.ticks > 200 || cast.at.y < cast.dimension.heightRange.min + 1) return reelIn(cast, true);
     hook.teleport(cast.at, { rotation: { x: 0, y: 0 } });
-  } else if (cast.state === "wait" && --cast.left <= 0) {
-    cast.state = "near";
-    cast.left = randInt(20, 80);
-    cast.swim = cast.left;
+  } else if (cast.state === "wait") {
+    if (--cast.left <= 0) Object.assign(cast, { state: "near", left: randInt(20, 80) });
+    else stir(cast);
   } else if (cast.state === "near") {
     // eine Spur zieht auf den Schwimmer zu
     if (cast.ticks % 2 === 0) {
       cast.angle += rand(-0.15, 0.15);
-      const far = cast.left / cast.swim * 4, at = { x: cast.at.x + Math.sin(cast.angle) * far, y: cast.at.y + (cast.medium === "W" ? 0.02 : 0.08), z: cast.at.z + Math.cos(cast.angle) * far };
-      particle(cast.dimension, cast.medium === "W" ? (cast.deep ? "minecraft:basic_bubble_particle_manual" : "minecraft:water_wake_particle") : cast.medium === "L" ? "minecraft:basic_flame_particle" : "minecraft:endrod", at);
+      const far = cast.left * 0.1, at = { x: cast.at.x + Math.sin(cast.angle) * far, y: cast.at.y + (cast.medium === "W" ? 0.05 : 0.12), z: cast.at.z + Math.cos(cast.angle) * far };
+      clouds(cast.dimension, at, TRAIL[mediumOf(cast)]);
+      if (cast.medium !== "W" && Math.random() < 0.3) particle(cast.dimension, cast.medium === "L" ? "lava" : "end_rod", at);
     }
     if (--cast.left <= 0) bite(cast);
   } else if (cast.state === "bite" && --cast.left <= 0) {
@@ -245,10 +268,12 @@ async function fight(cast) {
   const result = await play(player, drill(fish, {
     bonus: zoneBonus(luck, magic(rod?.stack, "angler"), power.zone, stat(player, "fishing_zone")), chest,
     name: known ? fishName(fish.id) : t(`kaw.fish.unknown.${fish.rarity}`),
-    scene() {
+    scene(me) {
       if (!cast.hook.isValid) return;
-      const a = rand(0, Math.PI * 2);
-      particle(dimension, cast.deep ? "minecraft:basic_bubble_particle_manual" : SPLASH[medium][0], { x: cast.at.x + Math.cos(a) * 0.35, y: cast.at.y + 0.15, z: cast.at.z + Math.sin(a) * 0.35 });
+      const a = rand(0, Math.PI * 2), at = { x: cast.at.x + Math.cos(a) * 0.35, y: cast.at.y + 0.15, z: cast.at.z + Math.sin(a) * 0.35 };
+      clouds(dimension, at, TUG[mediumOf(cast)]);
+      if (medium === "L" && Math.random() < 0.25) particle(dimension, "lava", at);
+      if (me.t % 16 === 0) sound(dimension, SWIM[mediumOf(cast)], cast.at, { volume: medium === "W" ? 0.5 : 0.35, pitch: rand(0.8, 1.3) });
     },
   }), { at: player.location, reach: 5 });
   if (!casts.has(player.id) || !cast.hook.isValid) return undefined;

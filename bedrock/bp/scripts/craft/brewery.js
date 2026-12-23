@@ -22,7 +22,6 @@ const INGREDIENTS = new Set(BREWS.flatMap(b => Object.keys(b.needs)));
 export const PORTIONS = 3, FERMENT = 24000, AGE = 48000, DISTILL = 600;
 const READY = 0.8, OVERDONE = 1.3, BURNT = 2.5;
 const SPIRITS = new Set(BREWS.map(b => b.spirit));
-const GOLD = { "variable.color": { red: 1, green: 0.82, blue: 0.29 } };
 
 // ------------------------------------------------------------------------------------------- Rechnen
 /** Der Sud, den genau diese Sorten Zutaten ergeben. */
@@ -220,7 +219,7 @@ function useKettle({ player, block, item }) {
 function openKettle(player, block) {
   const kettle = kettleOf(block), level = water(block);
   const have = id => countOf(player, stack => stack.typeId === id);
-  const ready = level > 0 && isFresh(kettle);
+  const ready = level > 0 && isFresh(kettle), gone = () => block.typeId !== "kingdomsatwar:brew_kettle";          // abgebaut, während das Fenster offen war
   return list(player, {
     title: t("block.kingdomsatwar.brew_kettle"),
     body: lines(kettleStatus(block, kettle), "", join("§7", t("kaw.brew.how"))),
@@ -232,6 +231,7 @@ function openKettle(player, block) {
         return {
           text, info, icon: `textures/kaw/item/brew_must_${b.id}`,
           run: () => {
+            if (gone()) return undefined;
             if (!level) return actionbar(player, "§c", t("block.kingdomsatwar.brew_kettle.no_water"));
             if (!ready) return actionbar(player, "§7", t("kaw.brew.occupied"));
             if (!enough) return actionbar(player, "§c", t("kitchen.kingdomsatwar.missing"));
@@ -243,6 +243,7 @@ function openKettle(player, block) {
       }),
       level > 0 && {
         text: join("§c", t("kaw.brew.pour_out")), run: () => {
+          if (gone()) return;
           empty(block);
           sound(block.dimension, "random.splash", block.center(), { volume: 0.8, pitch: 0.8 });
           actionbar(player, "§7", t("block.kingdomsatwar.brew_kettle.emptied"));
@@ -267,13 +268,13 @@ station("brew_kettle", {
     keep(block, kettle);
     if (!isFresh(kettle)) setState(block, "kaw:liquid", colorOf(kettle));
     const base = block.bottomCenter(), top = base.y + (block.permutation.getState("kaw:low") ? -0.56 : 0) + 0.25 + 0.22 * level;
-    const spot = () => ({ x: base.x + rand(-0.25, 0.25), y: top, z: base.z + rand(-0.25, 0.25) });
-    particle(block.dimension, "minecraft:white_smoke_particle", spot());
-    particle(block.dimension, "minecraft:cauldron_bubble_particle", spot(), GOLD);
+    const spot = high => ({ x: base.x + rand(-0.25, 0.25), y: top + high, z: base.z + rand(-0.25, 0.25) }), above = { x: base.x, y: top + 0.1, z: base.z }, wide = { x: 0.2, y: 0.05, z: 0.2 };
+    particle(block.dimension, "white_smoke", spot(0.15), { motion: { x: 0, y: rand(0.03, 0.05), z: 0 } });
+    particle(block.dimension, "bubble_pop", spot(0), { motion: { x: 0, y: 0.02, z: 0 } });
     const done = doneness(kettle);
     if (recipeOf(kettle.ing) && kettle.stars < 0) {
-      if (done >= READY && done <= OVERDONE) for (let i = 0; i < 3; i++) particle(block.dimension, "kingdomsatwar:effect", spot(), GOLD);
-      else if (done > BURNT) for (let i = 0; i < 2; i++) particle(block.dimension, "minecraft:basic_smoke_particle", spot());
+      if (done >= READY && done <= OVERDONE) particle(block.dimension, "dust", above, { color: 0xffd24a, size: 0.8, count: 4, spread: wide });
+      else if (done > BURNT) particle(block.dimension, "smoke", above, { count: 3, spread: wide, speed: 0.01 });
     }
     if (Math.random() < 0.4) sound(block.dimension, "bubble.pop", base, { volume: 0.4, pitch: rand(0.8, 1.1) });
   },
@@ -321,7 +322,7 @@ station("fermenting_barrel", {
     if (fermentAll(block, now - last)) {
       const at = block.bottomCenter();
       sound(block.dimension, "bucket.fill_water", at, { volume: 0.6, pitch: 0.7 });
-      for (let i = 0; i < 5; i++) particle(block.dimension, "minecraft:cauldron_bubble_particle", { x: at.x + rand(-0.3, 0.3), y: at.y + 1.05, z: at.z + rand(-0.3, 0.3) }, GOLD);
+      particle(block.dimension, "bubble_pop", { x: at.x, y: at.y + 1.02, z: at.z }, { count: 6, spread: { x: 0.2, y: 0.02, z: 0.2 }, speed: 0.02 });
     }
   },
 });
@@ -393,7 +394,7 @@ station("still", {
     if (!on) return;
     const low = block.permutation.getState("kaw:low") ? -9 : 0;
     // Dampf über der Blase, und am Auslauf des Kühlfasses (vorn rechts unten) sammelt sich Tropfen für Tropfen der Brand
-    for (let i = 0; i < 2; i++) particle(block.dimension, "minecraft:white_smoke_particle", spotOn(block, 6.1 + rand(-2, 2), 15.2 + low, 8 + rand(-2, 2)));
+    for (let i = 0; i < 2; i++) particle(block.dimension, "white_smoke", spotOn(block, 6.1 + rand(-1, 1), 15.2 + low, 8 + rand(-1, 1)), { motion: { x: 0, y: 0.02, z: 0 } });
     if (Math.random() < 0.7) particle(block.dimension, "dripping_dripstone_water", spotOn(block, 13.3, 1.3 + low, 3.5));
     if (Math.random() < 0.5) sound(block.dimension, "bubble.pop", block.bottomCenter(), { volume: 0.35, pitch: 0.7 });
   },

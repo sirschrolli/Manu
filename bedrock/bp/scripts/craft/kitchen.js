@@ -73,7 +73,7 @@ world.afterEvents.itemUse.subscribe(guard("Rezeptkarte", ({ source: player, item
   world.sendMessage(join("§6", t("message.kingdomsatwar.recipe.learned", player.name, dishName(id))));
   sound(player.dimension, "item.book.page_turn", player.location);
   sound(player.dimension, "random.levelup", player.location, { volume: 0.4, pitch: 1.6 });
-  for (let i = 0; i < 12; i++) particle(player.dimension, "minecraft:enchanting_table_particle", { x: player.location.x + rand(-0.5, 0.5), y: player.location.y + rand(0.8, 2), z: player.location.z + rand(-0.5, 0.5) });
+  particle(player.dimension, "enchant", { ...player.location, y: player.location.y + 2.1 }, { count: 24, spread: 0.4, speed: 0.6 });
   emit("recipe_learned", { player, id });
 }));
 
@@ -125,11 +125,11 @@ function burn(fire, block) {
   const at = block.bottomCenter(), f = front(block), side = { x: -f.z, z: f.x }, dimension = block.dimension;
   if (Math.random() < 0.3) sound(dimension, "block.furnace.lit", at, { volume: 0.6 });
   if (fire.type.endsWith("stove")) {
-    particle(dimension, "minecraft:basic_flame_particle", { x: at.x + f.x * 0.53 + side.x * rand(-0.15, 0.15), y: at.y + 0.25, z: at.z + f.z * 0.53 + side.z * rand(-0.15, 0.15) });
-    particle(dimension, "minecraft:white_smoke_particle", { x: at.x - f.x * 0.12 + side.x * 0.19, y: at.y + 1.2, z: at.z - f.z * 0.12 + side.z * 0.19 });
+    particle(dimension, "small_flame", { x: at.x + f.x * 0.53 + side.x * rand(-0.15, 0.15), y: at.y + 0.25, z: at.z + f.z * 0.53 + side.z * rand(-0.15, 0.15) });
+    particle(dimension, "white_smoke", { x: at.x - f.x * 0.22 + side.x * 0.22 + rand(-0.1, 0.1), y: at.y + 1.22, z: at.z - f.z * 0.22 + side.z * 0.22 + rand(-0.1, 0.1) }, { motion: { x: 0, y: 0.02, z: 0 } });
   } else {
-    particle(dimension, "minecraft:basic_flame_particle", { x: at.x + f.x * 0.4 + side.x * rand(-0.12, 0.12), y: at.y + 0.33, z: at.z + f.z * 0.4 + side.z * rand(-0.12, 0.12) });
-    particle(dimension, "minecraft:basic_smoke_particle", { x: at.x - f.x * 0.2 - side.x * 0.2, y: at.y + 1.3, z: at.z - f.z * 0.2 - side.z * 0.2 });
+    particle(dimension, "flame", { x: at.x + f.x * 0.4 + side.x * rand(-0.12, 0.12), y: at.y + 0.33, z: at.z + f.z * 0.4 + side.z * rand(-0.12, 0.12) });
+    particle(dimension, "smoke", { x: at.x - f.x * 0.2 + side.x * 0.2, y: at.y + 1.3, z: at.z - f.z * 0.2 + side.z * 0.2 }, { motion: { x: 0, y: 0.04, z: 0 } });
   }
 }
 every(10, () => {
@@ -150,6 +150,7 @@ every(10, () => {
 const ease = player => 1 + stat(player, "cooking_leeway");
 
 export async function cook(player, block, d, choice = []) {
+  if (STATIONS[block.typeId.slice(14)] !== d.station) return undefined;          // abgebaut, während das Fenster offen war
   const at = block.location, dimension = block.dimension;
   const refuse = key => void actionbar(player, "§c", t(key));
   if (!maker(player, d)) return refuse("kitchen.kingdomsatwar.unknown");
@@ -176,9 +177,9 @@ export async function cook(player, block, d, choice = []) {
 function celebrate(player, dimension, at, d, quality, score) {
   const above = { x: at.x + 0.5, y: at.y + 1.1, z: at.z + 0.5 };
   sound(dimension, d.station === "board" ? "block.itemframe.add_item" : "block.furnace.lit", above, { volume: 0.8, pitch: 1.2 });
-  for (let i = 0; i < 5; i++) particle(dimension, "minecraft:white_smoke_particle", { x: above.x + rand(-0.2, 0.2), y: above.y, z: above.z + rand(-0.2, 0.2) });
+  particle(dimension, "white_smoke", above, { count: 6, spread: { x: 0.2, y: 0.1, z: 0.2 }, speed: 0.01 });
   if (quality >= 2) {
-    for (let i = 0; i < 4 + quality * 3; i++) particle(dimension, "minecraft:villager_happy", { x: above.x + rand(-0.4, 0.4), y: above.y + rand(0, 0.4), z: above.z + rand(-0.4, 0.4) });
+    particle(dimension, "happy_villager", { ...above, y: above.y + 0.1 }, { count: 8 + quality * 4, spread: { x: 0.35, y: 0.2, z: 0.35 } });
     sound(dimension, "random.levelup", above, { volume: 0.4, pitch: 1.4 });
   }
   actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.done", d.portions, dishName(d.id), qualityName(quality)), "\n§7", t("kaw.cook.points", score));

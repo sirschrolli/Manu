@@ -10,7 +10,7 @@ import { alive, culprit, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { apply } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
-import { particle, sound } from "../core/fx.js";
+import { line, particle, sound } from "../core/fx.js";
 import { setStats } from "../core/stats.js";
 import { every, guard, later } from "../core/time.js";
 import { rand } from "../core/vec.js";
@@ -82,10 +82,21 @@ onDamage("Waffen des Handwerks", 15, hit => {
 function spark(target) {
   if (!target.isValid) return;
   const at = target.location;
-  sound(target.dimension, "chime.amethyst_block", at, { pitch: 1.7 });
-  sound(target.dimension, "ambient.weather.lightning.impact", at, { volume: 0.25, pitch: 1.8 });
-  for (let i = 0; i < 10; i++) particle(target.dimension, "minecraft:electric_spark_particle", { x: at.x + rand(-0.5, 0.5), y: at.y + rand(0.2, 1.8), z: at.z + rand(-0.5, 0.5) });
+  const { dimension } = target, { extent } = target.getAABB(), wide = extent.x * 2, high = extent.y * 2, heart = { x: at.x, y: at.y + high * 0.55, z: at.z };
+  sound(dimension, "ambient.weather.lightning.impact", heart, { volume: 0.5, pitch: rand(1.45, 1.75) });
+  // ein zackiger Strahl von oben, hellblau mit weißem Kern, dann ein Funkenregen im Getroffenen
+  const BENDS = 5, top = at.y + high + 3.2;
+  for (let i = 1, from = { x: at.x, y: top, z: at.z }; i <= BENDS; i++) {
+    const t = i / BENDS, sway = i === BENDS ? 0 : 0.45 * (1 - t * 0.6), to = { x: at.x + rand(-sway, sway), y: top + (heart.y - top) * t, z: at.z + rand(-sway, sway) };
+    line(dimension, "dust", from, to, 0.16, { color: 0x8fd4ff, size: 1.1 });
+    line(dimension, "dust", from, to, 0.32, { color: 0xf4fbff, size: 0.7 });
+    from = to;
+  }
+  particle(dimension, "electric_spark", heart, { count: 26, spread: { x: wide * 0.45, y: high * 0.35, z: wide * 0.45 }, speed: 0.4 });
+  particle(dimension, "scrape", heart, { count: 10, spread: { x: wide * 0.5, y: high * 0.4, z: wide * 0.5 }, speed: 0.6 });
 }
+/** Die Mitte eines Wesens (für Teilchen). */
+const middle = (entity, share = 0.6) => ({ ...entity.location, y: entity.location.y + entity.getAABB().extent.y * 2 * share });
 
 afterDamage("Waffen des Handwerks", hit => {
   const { attacker, target, weapon } = hit;
@@ -98,12 +109,16 @@ afterDamage("Waffen des Handwerks", hit => {
     else if (rune === "isa") apply(target, "slowness", 40, 1);
     if (magic.frostbite) {
       apply(target, "slowness", Math.round(rand(20 + 20 * magic.frostbite, 30 + 30 * magic.frostbite)), magic.frostbite - 1);
-      for (let i = 0; i < 6; i++) particle(target.dimension, "minecraft:snowflake_particle", { x: target.location.x + rand(-0.4, 0.4), y: target.location.y + rand(0.3, 1.6), z: target.location.z + rand(-0.4, 0.4) });
+      particle(target.dimension, "snowflake", middle(target), { count: 10, spread: { x: 0.3, y: 0.4, z: 0.3 }, speed: 0.02 });
     }
     if (magic.venom) apply(target, "poison", Math.round(rand(20 + 20 * magic.venom, 30 + 30 * magic.venom)), 0);
     if (magic.mirror_strike && Math.random() < 0.1 * magic.mirror_strike) mirror(attacker, target, hit.amount / 2);
   }
-  if (magic.lifesteal) heal(attacker, 0.5 * magic.lifesteal);
+  if (magic.lifesteal) {
+    const health = attacker.getComponent("minecraft:health");
+    if (health.currentValue < health.effectiveMax) particle(attacker.dimension, "damage_indicator", middle(attacker), { count: 2, spread: { x: 0.25, y: 0.2, z: 0.25 } });
+    heal(attacker, 0.5 * magic.lifesteal);
+  }
   if (curse?.id === "blood" && !curse.lifted && attacker.id !== target.id) toll(attacker);
 });
 
@@ -111,9 +126,10 @@ afterDamage("Waffen des Handwerks", hit => {
 function mirror(attacker, target, amount) {
   later(11, () => {
     if (!alive(target) || !attacker.isValid) return;
-    const at = target.location;
-    for (let i = 0; i < 8; i++) particle(target.dimension, "minecraft:magic_critical_hit_emitter", { x: at.x + rand(-0.4, 0.4), y: at.y + rand(0.5, 1.6), z: at.z + rand(-0.4, 0.4) });
-    sound(target.dimension, "block.enchanting_table.use", at, { volume: 0.5, pitch: 1.7 });
+    const at = middle(target);
+    particle(target.dimension, "block", at, { block: "minecraft:glass", count: 12, spread: { x: 0.3, y: 0.4, z: 0.3 }, speed: 0.05 });
+    particle(target.dimension, "sweep_attack", at);
+    sound(target.dimension, "chime.amethyst_block", at, { pitch: 1.5 });
     hurt(target, amount, attacker, "magic");
   }, "Spiegelschlag");
 }
@@ -123,7 +139,7 @@ export function toll(player) {
   const health = player.getComponent("minecraft:health");
   if (player.getGameMode() === "Creative" || health.currentValue <= 1) return;
   health.setCurrentValue(Math.max(1, health.currentValue - 1));
-  for (let i = 0; i < 5; i++) particle(player.dimension, "kingdomsatwar:effect", { x: player.location.x + rand(-0.25, 0.25), y: player.location.y + rand(0.6, 1.2), z: player.location.z + rand(-0.25, 0.25) }, { "variable.color": { red: 0.54, green: 0.06, blue: 0.06 } });
+  particle(player.dimension, "dust", { ...player.location, y: player.location.y + 0.9 }, { color: 0x8a1010, size: 0.9, count: 6, spread: { x: 0.22, y: 0.3, z: 0.22 } });
 }
 
 /** Wie viel Erfahrung (für Verzauberungen) ein Wesen gibt: eigene aus dem Paket, von Minecraft Ungeheuer fünf und Tiere zwei. */

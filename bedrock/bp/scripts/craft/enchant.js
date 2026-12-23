@@ -8,7 +8,7 @@ import { list } from "../core/menu.js";
 import { emit } from "../core/bus.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
-import { pick, rand, randInt } from "../core/vec.js";
+import { pick, randInt } from "../core/vec.js";
 import { creative, nameOf } from "./bag.js";
 import { refit } from "./gear.js";
 import { kindOf, magicOf, pictureOf, vanillaAll } from "./pieces.js";
@@ -87,8 +87,9 @@ export function tomeMenu(player, block) {
         run: () => {
           if (why || poor) return actionbar(player, "§c", why ? t(`kaw.tome.${why}`) : t("gui.kingdomsatwar.rune_forge.cost", cost));
           const hand = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand");
-          if (!hand.hasItem() || hand.typeId !== TOME) return undefined;
-          slot.setItem(enchant(stack, id, next));
+          const piece = slot.hasItem() ? slot.getItem() : undefined;
+          if (!hand.hasItem() || hand.typeId !== TOME || piece?.typeId !== stack.typeId) return undefined;
+          slot.setItem(enchant(piece, id, next));
           if (!creative(player)) {
             hand.setItem(undefined);
             player.addLevels(-cost);
@@ -96,7 +97,7 @@ export function tomeMenu(player, block) {
           refit(player);
           const at = block.bottomCenter();
           sound(block.dimension, "random.anvil_use", at, { volume: 0.8 });
-          for (let i = 0; i < 12; i++) particle(block.dimension, "minecraft:enchanting_table_particle", { x: at.x + rand(-0.5, 0.5), y: at.y + rand(1, 1.6), z: at.z + rand(-0.5, 0.5) });
+          particle(block.dimension, "enchant", { x: at.x, y: at.y + 1.3, z: at.z }, { count: 24, spread: { x: 0.4, y: 0.3, z: 0.4 }, speed: 0.6 });
           actionbar(player, "§d", magicName(id, next));
           emit("enchanted", { player, id: stack.typeId, magic: id, level: next });
           return undefined;

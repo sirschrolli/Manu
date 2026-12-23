@@ -124,6 +124,7 @@ function open(player) {
       ...all.slice(0, 80).map(({ fish, count }) => ({
         text: join(fishName(fish.id), ` ×${count}`), icon: picture(fish, true), info: t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), run: () => openFish(player, fish.id),
       })),
+      all.length > 80 && { text: join("§7", t("item.kingdomsatwar.fish_bag.more", all.length - 80)) },
     ],
   });
 }

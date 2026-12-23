@@ -45,6 +45,7 @@ export const countOf = (player, match) => stock(player).reduce((sum, h) => sum +
 const LEFTOVER = {
   "minecraft:milk_bucket": "minecraft:bucket", "minecraft:water_bucket": "minecraft:bucket", "minecraft:lava_bucket": "minecraft:bucket", "minecraft:honey_bottle": "minecraft:glass_bottle",
   "minecraft:potion": "minecraft:glass_bottle", "minecraft:mushroom_stew": "minecraft:bowl", "minecraft:rabbit_stew": "minecraft:bowl", "minecraft:beetroot_soup": "minecraft:bowl",
+  "kingdomsatwar:vinegar": "minecraft:glass_bottle",
 };
 /** Was von einer Zutat übrig bleibt (Eimer, Flasche, Schüssel). */
 export function leftover(stack) {

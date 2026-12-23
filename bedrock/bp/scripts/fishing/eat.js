@@ -4,7 +4,7 @@ import { item } from "../core/components.js";
 import { apply, cleanse } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
 import { guard } from "../core/time.js";
-import { rand, randInt } from "../core/vec.js";
+import { randInt } from "../core/vec.js";
 import { isFish, speciesOf } from "./kinds.js";
 import { tasted } from "./log.js";
 
@@ -16,7 +16,7 @@ export function blink(player, range) {
     for (let y = Math.min(dimension.heightRange.max - 3, Math.floor(from.y) + Math.ceil(range / 2)); y > Math.floor(from.y) - range && y > dimension.heightRange.min; y--) {
       const feet = dimension.getBlock({ x, y, z }), ground = feet?.below();
       if (!feet?.isAir || !feet.above()?.isAir || !ground || ground.isAir || ground.isLiquid) continue;
-      for (let n = 0; n < 12; n++) particle(dimension, "minecraft:endrod", { x: from.x + rand(-0.4, 0.4), y: from.y + rand(0.2, 1.8), z: from.z + rand(-0.4, 0.4) });
+      particle(dimension, "reverse_portal", { ...from, y: from.y + 1 }, { count: 24, spread: { x: 0.3, y: 0.6, z: 0.3 }, speed: 0.05 });
       player.teleport({ x: x + 0.5, y, z: z + 0.5 });
       sound(dimension, "mob.endermen.portal", player.location, { volume: 0.8 });
       return true;

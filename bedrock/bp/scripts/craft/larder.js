@@ -60,8 +60,8 @@ station("smokehouse", {
     setState(block, "kaw:smoking", smoking);
     if (done) sound(block.dimension, "block.campfire.crackle", at, { volume: 0.8, pitch: 0.8 });
     if (!smoking) return;
-    for (let i = 0; i < 3; i++) particle(block.dimension, "minecraft:basic_smoke_particle", { x: at.x + rand(-0.06, 0.06), y: at.y + 1.45 + i * 0.12, z: at.z + rand(-0.06, 0.06) });
-    particle(block.dimension, "minecraft:basic_smoke_particle", { x: at.x + f.x * 0.52 + rand(-0.3, 0.3) * Math.abs(f.z), y: at.y + rand(0.3, 0.9), z: at.z + f.z * 0.52 + rand(-0.3, 0.3) * Math.abs(f.x) });
+    for (let i = 0; i < 3; i++) particle(block.dimension, "smoke", { x: at.x + rand(-0.06, 0.06), y: at.y + 1.45 + i * 0.12, z: at.z + rand(-0.06, 0.06) }, { motion: { x: 0, y: 0.03, z: 0 } });
+    particle(block.dimension, "smoke", { x: at.x + f.x * 0.52 + rand(-0.3, 0.3) * Math.abs(f.z), y: at.y + rand(0.3, 0.9), z: at.z + f.z * 0.52 + rand(-0.3, 0.3) * Math.abs(f.x) });
   },
 });
 

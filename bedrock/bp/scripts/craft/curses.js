@@ -9,7 +9,7 @@ import { loreLines, relore } from "../core/lore.js";
 import { everyone } from "../core/everyone.js";
 import { actionbar, entityName, join, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
-import { pick, rand } from "../core/vec.js";
+import { pick } from "../core/vec.js";
 import { creative, nameOf, stock } from "./bag.js";
 import { outfit, refit } from "./gear.js";
 import { curseOf, isArmor, isCursed, isWeapon, WORN } from "./pieces.js";
@@ -76,7 +76,7 @@ every(20, () => {
     if (!now?.cursed) continue;
     if (isWeapon(now.main) && isCursed(now.main)) {                      // ein violetter Hauch um die Waffe
       const view = player.getViewDirection(), head = player.getHeadLocation();
-      for (let i = 0; i < 2; i++) particle(player.dimension, "kingdomsatwar:effect", { x: head.x + view.x * 0.7 - view.z * 0.35 + rand(-0.15, 0.15), y: head.y - 0.6 + rand(-0.2, 0.3), z: head.z + view.z * 0.7 + view.x * 0.35 + rand(-0.15, 0.15) }, { "variable.color": { red: 0.55, green: 0.25, blue: 0.75 } });
+      particle(player.dimension, "dust", { x: head.x + view.x * 0.7 - view.z * 0.35, y: head.y - 0.55, z: head.z + view.z * 0.7 + view.x * 0.35 }, { color: 0x9b3fd8, size: 0.6, count: 3, spread: { x: 0.08, y: 0.14, z: 0.08 }, motion: { x: 0, y: 0.02, z: 0 } });
     }
     if (creative(player)) continue;
     const hungry = weight(player, "hunger"), tired = player.getComponent("minecraft:player.exhaustion");
@@ -117,8 +117,10 @@ function visit(priest, player) {
   const at = player.location, dimension = player.dimension;
   sound(dimension, "block.bell.hit", priest.location, { volume: 0.8, pitch: 1.2 });
   sound(dimension, "chime.amethyst_block", at, { pitch: 1.3 });
-  for (let i = 0; i < 6; i++) particle(dimension, "minecraft:soul_particle", { x: at.x + rand(-0.4, 0.4), y: at.y + rand(0.5, 1.5), z: at.z + rand(-0.4, 0.4) });
-  for (let i = 0; i < 12; i++) particle(dimension, "minecraft:wax_particle", { x: at.x + rand(-0.6, 0.6), y: at.y + rand(0.2, 1.8), z: at.z + rand(-0.6, 0.6) });
+  // der Fluch entweicht als Seelen und violetter Dunst, dann glitzert es ringsum
+  particle(dimension, "soul", { ...at, y: at.y + 1 }, { count: 8, spread: { x: 0.3, y: 0.5, z: 0.3 }, speed: 0.04 });
+  particle(dimension, "witch", { ...at, y: at.y + 1.2 }, { count: 10, spread: { x: 0.3, y: 0.4, z: 0.3 }, speed: 0.1 });
+  particle(dimension, "wax_off", { ...at, y: at.y + 1 }, { count: 20, spread: { x: 0.5, y: 0.7, z: 0.5 } });
   say("§6", "lifted", nameOf(stack.typeId));
   emit("curse_lifted", { player, id: stack.typeId });
   return undefined;

@@ -95,8 +95,8 @@ async function forge(player, block) {
     holds: () => mainhand(player)?.typeId === id,                      // wer das Stück aus der Hand gibt, bricht ab
     struck(hit) {
       sound(dimension, "random.anvil_use", top, { volume: hit ? 0.6 : 0.35, pitch: [0.7, 1.05, 1.35][hit] });
-      for (let i = 0; i < hit * 3; i++) particle(dimension, "minecraft:lava_particle", top);
-      for (let i = 0; i < hit * 4; i++) particle(dimension, "minecraft:basic_flame_particle", { x: top.x + rand(-0.3, 0.3), y: top.y + rand(0, 0.2), z: top.z + rand(-0.3, 0.3) });
+      if (hit) particle(dimension, "lava", top, { count: hit * 2, spread: { x: 0.15, y: 0.05, z: 0.15 } });
+      particle(dimension, "small_flame", top, { count: 4 + hit * 3, spread: { x: 0.2, y: 0.05, z: 0.2 }, speed: 0.04 });
     },
   }), { at, block });
   if (!hits?.length) return undefined;
@@ -114,7 +114,7 @@ async function forge(player, block) {
   refit(player);
   sound(dimension, "random.anvil_use", top, { volume: 0.8, pitch: 0.6 });
   if (grade >= 3) sound(dimension, "random.levelup", top, { volume: 0.6, pitch: 1.2 });
-  if (master) for (let i = 0; i < 12; i++) particle(dimension, "minecraft:wax_particle", { x: top.x + rand(-0.4, 0.4), y: top.y + rand(0, 0.4), z: top.z + rand(-0.4, 0.4) });
+  if (master) particle(dimension, "wax_off", top, { count: 12, spread: { x: 0.3, y: 0.2, z: 0.3 }, speed: 0.6 });
   actionbar(player, COLORS[grade], t(`block.kingdomsatwar.smithing_anvil.${master ? "master_hand" : "done"}`, gradeName(grade), stars(grade, 4)));
   emit("forged", { player, id, grade });
   return grade;

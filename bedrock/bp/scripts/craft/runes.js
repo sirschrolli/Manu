@@ -50,13 +50,13 @@ function setRune(player, block, slot, stone) {
     else stone.setItem(undefined);
   }
   refit(player);
-  const at = block.bottomCenter(), dimension = block.dimension, spot = high => ({ x: at.x + rand(-0.4, 0.4), y: at.y + high + rand(0, 0.5), z: at.z + rand(-0.4, 0.4) });
+  const at = block.bottomCenter(), dimension = block.dimension, above = high => ({ x: at.x, y: at.y + high, z: at.z });
   sound(dimension, "random.anvil_use", at, { volume: 0.6, pitch: 1.3 });
   sound(dimension, "chime.amethyst_block", at, { volume: 1.2, pitch: 0.8 });
   sound(dimension, "block.enchanting_table.use", at, { volume: 0.8, pitch: 1.1 });
-  const color = RUNES[id].color, tint = { "variable.color": { red: (color >> 16) / 255, green: (color >> 8 & 255) / 255, blue: (color & 255) / 255 } };
-  for (let i = 0; i < 12; i++) particle(dimension, "minecraft:enchanting_table_particle", spot(1.1));
-  for (let i = 0; i < 10; i++) particle(dimension, "kingdomsatwar:effect", spot(1), tint);
+  particle(dimension, "enchant", above(1.3), { count: 30, spread: { x: 0.4, y: 0.3, z: 0.4 }, speed: 0.6 });
+  particle(dimension, "dust", above(1), { color: RUNES[id].color, size: 1.1, count: 16, spread: { x: 0.3, y: 0.15, z: 0.3 } });
+  particle(dimension, "electric_spark", above(0.95), { count: 10, spread: { x: 0.25, y: 0.05, z: 0.25 }, speed: 0.1 });
   actionbar(player, runeTitle(id));
   emit("rune_set", { player, rune: id, id: stack.typeId });
 }
