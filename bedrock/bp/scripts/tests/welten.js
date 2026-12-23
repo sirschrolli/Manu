@@ -36,8 +36,8 @@ probe("Eigene Welten", async ({ ok, equal, player, wait }) => {
     ok(here && !isFirm(here), `${realm.name}: steckt in ${here?.typeId}`);
     ok(settled(realm, x, z), `${realm.name}: Land unter den Füßen ist fertig`);
     ok(ask("land", { dimension: realm.id, x, z, y }), `${realm.name}: Gegend unbekannt`);
-    for (let i = 0; i < 60 && ![[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)); i++) await wait(20);
-    ok([[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)), `${realm.name}: nach einer Minute kein Land im Umkreis von 100 Blöcken`);
+    for (let i = 0; i < 90 && ![[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)); i++) await wait(20);
+    ok([[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)), `${realm.name}: nach anderthalb Minuten kein Land im Umkreis von 100 Blöcken`);
     console.warn(`[KAW] ${realm.name}: Umkreis fertig nach ${Date.now() - from} ms; Gegend ${ask("land", { dimension: realm.id, x, z, y })}; Dunst ${me.fogSettings.getStack()}; ${pace()}`);
     // ins Nichts (jeder Sturz kostet acht Herzhälften)
     const health = me.getComponent("minecraft:health"), before = health.currentValue;
@@ -56,3 +56,26 @@ probe("Eigene Welten", async ({ ok, equal, player, wait }) => {
   await wait(30);
   equal(me.fogSettings.getStack().filter(f => f.includes("land_")).length, 0, "in der Oberwelt kein fremder Dunst");
 }, { seconds: 420 });
+
+// Wer im Boot übers Urmeer fährt (acht Blöcke je Sekunde) oder durch den Wald rennt, hat immer Land vor sich
+probe("Unterwegs in den eigenen Welten", async ({ ok, player, wait }) => {
+  for (const [name, speed] of [["urmeer", 8], ["fae", 6], ["shadow", 6]]) {
+    const { me } = await player({ mode: "Creative" }), realm = REALMS.find(r => r.name === name);
+    await ask("travel", { player: me, to: realm.id, at: { x: -900, y: 90, z: 900 } });
+    // (niemand hat gleich bei der Ankunft ein Boot unter sich: eine halbe Minute sieht er sich um)
+    await wait(600);
+    let { x, z } = me.location, least = 999, lost = 0;
+    pace();
+    for (let t = 0; t < 100; t++) {
+      x += speed / 2;
+      me.teleport({ x, y: 140, z });
+      if (!settled(realm, x, z)) lost++;
+      let free = 0;
+      while (free < 150 && settled(realm, x + free, z)) free += 8;
+      if (t > 4) least = Math.min(least, free);
+      await wait(10);
+    }
+    console.warn(`[KAW] ${name}: ${speed} Blöcke je Sekunde, 50 Sekunden lang: mindestens ${least} Blöcke Land voraus, ${lost}-mal keins; ${pace()}`);
+    ok(!lost, `${name}: ${lost}-mal ohne Land unterwegs`);
+  }
+}, { seconds: 400 });

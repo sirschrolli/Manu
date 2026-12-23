@@ -7,7 +7,7 @@ import { BlockVolume, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
 import { NotNow, withLoaded } from "../world/load.js";
-import { hurrying, work } from "../world/pace.js";
+import { hurry, hurrying, work } from "../world/pace.js";
 import { STANDING, entryAt, isSettled } from "../world/places.js";
 import { block, lay, N, SIDE, STEP } from "./piece.js";
 import { realmOf } from "./realms.js";
@@ -125,7 +125,7 @@ function shores(realm, piece) {
 const WATER = "minecraft:water";
 /** Nach jeder Lage Wasser so viele Ticks Pause: Jeder Wasserblock kommt im Spiel in eine Warteschlange, und je länger sie ist, desto teurer der nächste.
  *  Wartet jemand auf seine Ankunft, zählt die Zeit mehr als die Rechenleistung. */
-const SETTLE = 6, SETTLE_FAST = 2;
+const SETTLE = 6, SETTLE_FAST = 1;
 /** Füllt Seen und Meere, Lage für Lage von unten, je Chunk mit so wenigen Quadern wie möglich. */
 function* flood(realm, piece) {
   const { X, Z } = piece, { top } = piece.layers[0], dimension = world.getDimension(realm.id), water = block(WATER);
@@ -185,7 +185,8 @@ export const adorn = (name, fn) => void extras.push([name, fn]);
 const tell = realm => {
   for (const call of calls) if (call.realm === realm) call.check();
 };
-/** Macht eine Scholle fertig: Boden (auch der Nachbarn am Wasser), das Wasser, dann alles, was darin und darauf ist. */
+/** Macht eine Scholle fertig: Boden (auch der Nachbarn am Wasser), das Wasser, dann alles, was darin und darauf ist. Im Meer kommt der Bewuchs erst in einem
+ *  zweiten Durchgang: Wer im Boot fährt, braucht zuerst Wasser vor dem Bug. */
 async function finish(realm, sx, sz) {
   if (stateOf(realm, sx, sz) === DONE) return;
   const piece = await pieceOf(realm, sx, sz);
@@ -196,6 +197,7 @@ async function finish(realm, sx, sz) {
     if (piece.layers.length && realm.sea !== undefined && !(await work(flood(realm, piece), "Wasser"))) throw new Error(`Wasser ${realm.name}/${sx},${sz}`);
     mark(realm, sx, sz, BARE);
     tell(realm);
+    if (realm.hasty) return;
   }
   for (const [name, fn] of extras) await work(fn(realm, piece), name);
   mark(realm, sx, sz, DONE);
@@ -257,7 +259,8 @@ export function weak(player) {
   }
 }
 
-/** Wohin jemand unterwegs ist: der Weg der letzten Sekunde, dreimal so weit voraus (auch auf einem Drachen, dessen Reiter sich nicht selbst bewegt). */
+/** Wohin jemand unterwegs ist: der Weg der letzten Sekunde, achtmal so weit voraus (auch im Boot und auf einem Drachen, dessen Reiter sich nicht selbst
+ *  bewegt). */
 const trail = new Map();
 function ahead(player) {
   const { x, z } = player.location, before = trail.get(player.id), now = system.currentTick;
@@ -266,19 +269,26 @@ function ahead(player) {
     return { x, z };
   }
   if (now - before.at >= 20) {
-    const pace = 60 / (now - before.at), limit = v => Math.max(-REACH, Math.min(REACH, v * pace));
+    const pace = 160 / (now - before.at), limit = v => Math.max(-REACH, Math.min(REACH, v * pace));
     Object.assign(before, { dx: limit(x - before.x), dz: limit(z - before.z), x, z, at: now });
   }
-  return { x: x + before.dx * 0.6, z: z + before.dz * 0.6 };
+  return { x: x + before.dx, z: z + before.dz };
 }
 
-/** Vorsprung für den, der auf seine Ankunft wartet */
-const URGENT = -1000;
+/** Vorsprung für den, der auf seine Ankunft wartet; so viele Blöcke weiter weg zählt, was nur noch Bewuchs braucht */
+const URGENT = -1000, LATER = 70;
+/** So nah darf jemand dem unfertigen Land kommen, bevor es eilt */
+const BRINK = 56;
 /** Alle Schollen, die jetzt gebraucht werden, die dringendste zuerst. */
 function wanted() {
   const found = new Map();
   const add = (realm, sx, sz, d) => {
-    if (stateOf(realm, sx, sz) === DONE) return;
+    const state = stateOf(realm, sx, sz);
+    if (state === DONE) return;
+    if (realm.hasty && state === BARE) {
+      if (d < URGENT / 2) return;
+      d += LATER;
+    }
     const key = `${realm.name}/${sx},${sz}`, known = found.get(key);
     if (!known || d < known.d) found.set(key, { realm, sx, sz, d });
   };
@@ -296,7 +306,11 @@ function wanted() {
     if (!realm) continue;
     const { x, z } = player.location, reach = weak(player) ? NEAR_REACH : REACH, next = ahead(player);
     note(realm, x, z, reach, 0);
-    if (Math.hypot(next.x - x, next.z - z) > 24) note(realm, next.x, next.z, reach * 0.7, 20);
+    // wer unterwegs ist, bekommt zuerst den Weg vor sich
+    if (Math.hypot(next.x - x, next.z - z) > 24) {
+      note(realm, (x + next.x) / 2, (z + next.z) / 2, 48, 64);
+      note(realm, next.x, next.z, 64, 56);
+    }
   }
   return [...found.values()].sort((a, b) => a.d - b.d);
 }
@@ -322,7 +336,8 @@ async function batch(list) {
   const { realm } = list[0], items = [], urgent = list[0].d < URGENT / 2, { chunkCount, maxChunkCount } = world.tickingAreaManager;
   const most = Math.max(LEAST_CHUNKS, Math.min(MOST_CHUNKS, maxChunkCount - chunkCount - (urgent ? 0 : SPARE)));
   let box;
-  for (const item of list.slice(0, 14)) {
+  // (eilt es, dann lieber wenige auf einmal: Der Nächste schaut schon wieder von woanders)
+  for (const item of list.slice(0, list[0].d < 0 && !urgent ? 6 : 14)) {
     if (item.realm !== realm || (urgent && item.d > URGENT / 2)) continue;
     const a = await needs(realm, item.sx, item.sz);
     // zu eng für die Scholle samt ihren Ufern: erst den Boden eines Nachbarn, für sich allein
@@ -359,13 +374,15 @@ async function pump() {
       try {
         restless = false;
         const { realm, items, area, urgent } = await batch(list);
-        await withLoaded(world.getDimension(realm.id), area, async () => {
+        // jemand steht fast schon am Rand des Landes: jetzt darf es etwas mehr kosten
+        const pressing = list[0].d < BRINK ? hurry : promise => promise;
+        await pressing(withLoaded(world.getDimension(realm.id), area, async () => {
           // mehrere zugleich: Solange das Wasser der einen sich setzt, wächst die andere
           const hands = Array.from({ length: realm.sea === undefined ? 2 : 12 }, async () => {
             for (let item = items.shift(); item; item = restless ? undefined : items.shift()) await (item.only ? ground : finish)(item.realm, item.sx, item.sz);
           });
           await Promise.all(hands);
-        }, urgent ? "ankunftsland" : "boden");
+        }, urgent ? "ankunftsland" : "boden"));
       } catch (error) {
         failures++;
         if (!(error instanceof NotNow)) report("Land der eigenen Welten", error);

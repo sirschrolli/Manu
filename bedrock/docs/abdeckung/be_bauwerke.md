@@ -1,9 +1,14 @@
 # Abdeckung: Bauwerke und eigene Welten
 
 „Fertig“ heißt: Es steht im Addon und ist auf Mojangs Server geprüft. Alle 132 Bauwerke der Java-Mod kommen aus ihrem eigenen Baumeister (aufgezeichnet,
-nicht nachgebaut); jede Kachel wurde gesetzt und Block für Block verglichen (4.289 Kacheln, 3,87 Millionen Blöcke). Dazu vier Orte, die in Java Merkmale der
+nicht nachgebaut); jede Kachel wurde gesetzt und Block für Block verglichen (4.289 Kacheln, 3,87 Millionen Blöcke; danach kamen nur noch die Burgruinen und Einstellungen einzelner Blöcke dazu). Dazu vier Orte, die in Java Merkmale der
 Landschaft sind (Mondhain, Zauberbühne, Mondsteinbruch, Burgruine). Proben: `tests/tore.js`, `welten.js`, `welten_orte.js`, `spiegel.js`, `sternensturz.js`,
-`pruefungen.js`, `fest.js`, für fremde Weltsamen `tests/lang/samen.js`.
+`pruefungen.js`, `fest.js`, für fremde Weltsamen `tests/lang/samen.js`, ein Spaziergang durch eine frische Welt `tests/lang/wanderer.js` (vier Weltsamen: erstes Bauwerk nach ein bis drei Minuten, drei bis
+neun in zwölf Minuten, kein Tick über 100 ms).
+
+Zwei fremde Weltsamen sind ganz abgesucht (`tests/lang/samen.js`): Auf 4711 fand die Suche jede Art und baute sie. Auf 31337 ebenso, nur Karawanserei und
+Dünenruine nicht – sie brauchen eine Wüste, und die Suche fand dort keine. Am Erdnest fielen auf 31337 zuerst 74 Blöcke herab; seit dahinter aufgeräumt
+wird, fällt an keinem der sechs Drachennester mehr etwas (nachgemessen, auch fünf Sekunden später).
 
 | Kapitel | Stand | was fehlt oder anders ist als in Java |
 |---|---|---|
@@ -16,13 +21,14 @@ Landschaft sind (Mondhain, Zauberbühne, Mondsteinbruch, Burgruine). Proben: `te
 | Bauwerke der Oberwelt | fertig | Die Bauwerke von Minecraft lassen sich auf Bedrock nicht abschalten: Dörfer, Festungen und Minen des Spiels gibt es daneben weiter; unsere halten Abstand. Enderaugen fliegen zum Sternensturz, sein Portal öffnet sich mit dem zwölften Auge. |
 | Bauwerke des Nethers | fertig |  |
 | Bauwerke des Ends | fertig | Die Elytren hängen in drei von fünf Sternwarten. |
-| Das Urmeer | fertig | Weniger als halb so tief wie in Java (Wasser zu setzen kostet auf Bedrock mehr als jeder Stein). Der Tang wächst noch, wenn man schon angekommen ist. |
+| Das Urmeer | fertig | Weniger als halb so tief wie in Java (Wasser zu setzen kostet auf Bedrock mehr als jeder Stein). Die Reise dauert rund 15 Sekunden; der Tang wächst noch, wenn man schon angekommen ist. |
 | Das Feenreich | fertig | Die Sonne steht dort nicht still: Die Tageszeit gilt auf Bedrock für alle Welten. |
 | Bauwerke in der Welt | fertig | Burgruinen in Ebenen, Wäldern und Taiga, manche mit Banditen. |
 
 ## Was für alle eigenen Welten gilt
 
-- Das Land entsteht vor den Spielern her. Es ist 14 Schichten dick (Urmeer 7), darunter liegt Grundgestein; Höhlen gibt es dort nicht. Sichtweite 144 Blöcke,
+- Das Land entsteht vor den Spielern her, auch vor einem Boot (acht Blöcke je Sekunde). Wer viel schneller fliegt, kommt an seinen Rand; dort hält ihn ein
+  sanfter Fall, bis der Boden da ist. Es ist 14 Schichten dick (Urmeer 7), darunter liegt Grundgestein; Höhlen gibt es dort nicht. Sichtweite 144 Blöcke,
   auf Handys 92, dahinter Dunst. Jede Gegend hat ihren Dunst, ihre Klänge, ihre Wesen und ihren Bewuchs.
 - Jedes Tor führt hin und zurück (Schattentor, Feentor, Leerenriss, Abgrundriss, Gezeitentor). Wer ins Nichts stürzt, wird verwundet am nächsten Anker oder dort
   ausgespuckt, wo er zuletzt sicher stand. Bricht ein Rahmen, erlischt sein Tor.
