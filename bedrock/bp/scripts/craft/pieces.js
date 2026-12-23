@@ -55,12 +55,17 @@ const METAL = {
   golden: ["minecraft:gold_ingot"], diamond: ["minecraft:diamond"], netherite: ["minecraft:netherite_ingot"], leather: ["minecraft:leather"],
 };
 const REPAIR = { "minecraft:turtle_helmet": ["minecraft:turtle_scute"], "minecraft:mace": ["minecraft:breeze_rod"], "minecraft:elytra": ["minecraft:phantom_membrane"] };
-/** Womit man es am Schmiedeamboss schmiedet (eine Liste von Kennungen) – oder `undefined`, wenn es sich nicht schmieden lässt. */
+/** Womit man es am Schmiedeamboss schmiedet (Kennungen, bei der Trollkeule eine Gruppe: { tags }) – oder `undefined`, wenn es sich nicht schmieden lässt. */
 export function materials(stack) {
   if (!stack) return undefined;
   const found = TOOL.exec(stack.typeId) ?? ARMOR.exec(stack.typeId);
   return MATERIALS[stack.typeId] ?? REPAIR[stack.typeId] ?? (found ? METAL[found[1]] : undefined);
 }
+
+/** Ist dieser Stapel so ein Material? */
+export const isMaterial = (stack, need) => need.some(n => (typeof n === "string" ? n === stack.typeId : [...n.tags.matchAll(/'([^']+)'/g)].some(([, tag]) => stack.hasTag(tag))));
+/** Eine Kennung, unter der man das Material kennt (von einer Gruppe ihr bekanntester Vertreter). */
+export const materialId = need => (typeof need[0] === "string" ? need[0] : "minecraft:oak_log");
 
 // ------------------------------------------------------------------------------------------- was an einem Stück hängt
 export const forgeOf = stack => stack?.getDynamicProperty("kaw:forge") ?? 0;

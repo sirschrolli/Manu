@@ -37,14 +37,14 @@ export function won(player, season) {
 }
 
 // ------------------------------------------------------------------------------------------- Zahlen für die Fortschritte
-/** Spieler -> { species, best, "habitat/lava": 3, "chapter/sea": 9, "rarity/epic": 1 }; einmal ausgezählt, danach zählt jeder Fang mit. */
+/** Spieler -> { species, best, "habitat/lava": 3, "chapter/sea": 9, "water/sea/minecraft:ocean": 2, "rarity/epic": 1 }; einmal ausgezählt, danach zählt jeder Fang mit. */
 const counted = new Map();
 function count(sums, id, best, fresh) {
   sums.best = Math.max(sums.best, best);
   const fish = fresh && find(id);
   if (!fish) return;
   sums.species++;
-  for (const key of [`chapter/${fish.chapter}`, `rarity/${RARITIES[fish.rarity]}`, ...fish.habitats.map(name => `habitat/${name}`)]) sums[key] = (sums[key] ?? 0) + 1;
+  for (const key of [`chapter/${fish.chapter}`, `water/${fish.chapter}/${fish.biome ?? "wide"}`, `rarity/${RARITIES[fish.rarity]}`, ...fish.habitats.map(name => `habitat/${name}`)]) sums[key] = (sums[key] ?? 0) + 1;
 }
 export function sumsOf(player) {
   let sums = counted.get(player.id);

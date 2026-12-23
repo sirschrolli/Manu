@@ -78,7 +78,13 @@ world.afterEvents.itemUse.subscribe(guard("Rezeptkarte", ({ source: player, item
 }));
 
 // ------------------------------------------------------------------------------------------- Zutaten
-const rarity = stack => speciesOf(stack)?.rarity ?? 0;
+/** Die Art eines Fischs, je Stapel nur einmal nachgesehen (beim Öffnen der Küche fragt jedes Rezept danach). */
+const kinds = new WeakMap();
+function fishOf(stack) {
+  if (!kinds.has(stack)) kinds.set(stack, speciesOf(stack));
+  return kinds.get(stack);
+}
+const rarity = stack => fishOf(stack)?.rarity ?? 0;
 /** Zutaten als Suchauftrag für bag.js; `choice`: je Fischzutat die gewünschte Art, sonst die gewöhnlichste. */
 const wanted = (d, choice = []) => {
   let n = 0;
@@ -86,8 +92,8 @@ const wanted = (d, choice = []) => {
     if (!need.fish) return need;
     const wish = choice[n++];
     return {
-      count: need.count, match: stack => isFish(stack.typeId) && fits(speciesOf(stack), need.fish),
-      pick: found => found.find(h => speciesOf(h.stack).id === wish) ?? found.reduce((a, b) => (rarity(b.stack) < rarity(a.stack) ? b : a)),
+      count: need.count, match: stack => isFish(stack.typeId) && fits(fishOf(stack), need.fish),
+      pick: found => found.find(h => fishOf(h.stack).id === wish) ?? found.reduce((a, b) => (rarity(b.stack) < rarity(a.stack) ? b : a)),
     };
   });
 };
@@ -98,7 +104,7 @@ function fishFor(player, group) {
   const found = new Map();
   for (const { stack } of stock(player)) {
     if (!isFish(stack.typeId)) continue;
-    const fish = speciesOf(stack);
+    const fish = fishOf(stack);
     if (fits(fish, group)) found.set(fish.id, fish);
   }
   return [...found.values()].sort((a, b) => a.rarity - b.rarity);
@@ -247,7 +253,7 @@ function showWorld(player, block, realm) {
 /** Die Küche einer Kochstelle: zuerst, was man jetzt gleich kochen kann. */
 export function open(player, block) {
   const mine = DISHES.filter(d => d.station === STATIONS[block.typeId.slice(14)]);
-  const now = mine.filter(d => maker(player, d) && planDish(player, d));
+  const have = stock(player), now = mine.filter(d => maker(player, d) && planDish(player, d, [], have.map(h => ({ ...h }))));
   return list(player, {
     title: t(`kitchen.kingdomsatwar.station.${STATIONS[block.typeId.slice(14)]}`),
     body: now.length ? t("kaw.cook.now", now.length) : t("kaw.cook.nothing"),

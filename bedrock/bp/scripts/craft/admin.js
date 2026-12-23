@@ -5,7 +5,7 @@ import { DISHES } from "../data/recipes_kitchen.js";
 import { adminEntry } from "../core/admin.js";
 import { list } from "../core/menu.js";
 import { actionbar, t, tell } from "../core/text.js";
-import { holdNow } from "../fishing/contest.js";
+import { contests, endNow, holdNow } from "../fishing/contest.js";
 import { give } from "./bag.js";
 import { camp, spot } from "./campfire.js";
 import { curse } from "./curses.js";
@@ -57,6 +57,6 @@ adminEntry({
   },
 });
 adminEntry({
-  order: 63, text: t("kaw.craft.admin.contest"), icon: "textures/kaw/item/fish_bag", show: player => player.dimension.id === "minecraft:overworld",
-  run: player => tell(player, ...(holdNow(player) ? ["§b", t("kaw.craft.admin.contest.open")] : ["§c", t("kaw.craft.admin.contest.late")])),
+  order: 63, text: () => t(contests().length ? "kaw.craft.admin.contest.end" : "kaw.craft.admin.contest"), icon: "textures/kaw/item/fish_bag", show: player => player.dimension.id === "minecraft:overworld",
+  run: player => (contests().length ? endNow() : tell(player, ...(holdNow(player) ? ["§b", t("kaw.craft.admin.contest.open")] : ["§c", t("kaw.craft.admin.contest.late")]))),
 });

@@ -65,6 +65,7 @@ kaw.craft.admin.given=%s: alles im Inventar
 kaw.craft.admin.wanderer=Wanderer am Lagerfeuer
 kaw.craft.admin.no_place=Hier ist es nirgends eben genug für ein Lager.
 kaw.craft.admin.contest=Angelwettbewerb eröffnen
+kaw.craft.admin.contest.end=Angelwettbewerb beenden (mit Siegerehrung)
 kaw.craft.admin.contest.open=Der Wettbewerb läuft bis zum Sonnenuntergang, im Umkreis von 80 Blöcken.
 kaw.craft.admin.contest.late=Ein Wettbewerb beginnt nur am Tag.
 kaw.tailor.which=Welches Kleidungsstück?

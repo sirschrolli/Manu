@@ -249,7 +249,8 @@ def pieces(ctx) -> None:
 
 
 def wisdom(ctx) -> None:
-    """Wie viel Erfahrung jedes Wesen des Pakets gibt (Rune der Weisheit) und welche eigenen Blöcke leuchten (die Fallen mögen es dunkel)."""
+    """Wie viel Erfahrung jedes Wesen des Pakets gibt (Rune der Weisheit), welche eigenen Blöcke leuchten (die Fallen mögen es dunkel) und auf welchem
+    Boden die Feldfrüchte halten (die wilden setzt craft/wild.js)."""
     table = {}
     for file in sorted((ctx.bp / "entities").glob("*.json")):
         entity = json.loads(file.read_text(encoding="utf-8")).get("minecraft:entity")
@@ -261,18 +262,23 @@ def wisdom(ctx) -> None:
         xp = int(number[1]) if number else round(sum(map(int, chance.groups())) / 2) if chance else 0
         if xp:
             table[entity["description"]["identifier"]] = xp
-    lamps = {}
+    lamps, soils = {}, {}
     for file in sorted((ctx.bp / "blocks").glob("*.json")):
         text = file.read_text(encoding="utf-8")
+        if '"kaw:age"' in text and "minecraft:placement_filter" in text:
+            block = json.loads(text)["minecraft:block"]
+            ground = [part for condition in block["components"]["minecraft:placement_filter"]["conditions"] for part in condition.get("block_filter", [])]
+            soils[file.stem] = {"ids": [g for g in ground if isinstance(g, str)], "tags": [tag for g in ground if isinstance(g, dict) for tag in re.findall(r"'([^']+)'", g.get("tags", ""))]}
         if "light_emission" not in text:
             continue
         block = json.loads(text)["minecraft:block"]
         light = max([block.get("components", {}).get("minecraft:light_emission", 0), *(p.get("components", {}).get("minecraft:light_emission", 0) for p in block.get("permutations", []))])
         if light >= 9:
             lamps[block["description"]["identifier"]] = light
-    ctx.write("bp", "scripts/data/craft_nature.js", "// Erfahrung je Wesen und Licht je Block – erzeugt von tools/kaw/craft.py, nicht von Hand ändern.\n"
-              f"export const XP = {json.dumps(table, separators=(',', ':'))};\nexport const LAMPS = {json.dumps(lamps, separators=(',', ':'))};\n")
-    ctx.report(f"{len(table)} Wesen mit Erfahrung, {len(lamps)} Leuchten")
+    ctx.write("bp", "scripts/data/craft_nature.js", "// Erfahrung je Wesen, Licht je Block, Boden je Feldfrucht – erzeugt von tools/kaw/craft.py, nicht von Hand ändern.\n"
+              f"export const XP = {json.dumps(table, separators=(',', ':'))};\nexport const LAMPS = {json.dumps(lamps, separators=(',', ':'))};\n"
+              f"export const SOILS = {json.dumps(soils, separators=(',', ':'))};\n")
+    ctx.report(f"{len(table)} Wesen mit Erfahrung, {len(lamps)} Leuchten, {len(soils)} Feldfrüchte")
 
 
 #: Spielarten, die Bedrock als eigene Biome führt und Java nicht (mehr) kennt

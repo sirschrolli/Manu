@@ -12,7 +12,7 @@ import { rand } from "../core/vec.js";
 import { bar, stars, WIDTH } from "./bar.js";
 import { creative, consume, nameOf, plan } from "./bag.js";
 import { refit } from "./gear.js";
-import { armorSlot, forgeOf, isTool, isWeapon, materials } from "./pieces.js";
+import { armorSlot, forgeOf, isMaterial, isTool, isWeapon, materialId, materials } from "./pieces.js";
 import { learnLag, play, playing } from "./play.js";
 import { mainhand, station } from "./station.js";
 import { tomeMenu, TOME } from "./enchant.js";
@@ -85,8 +85,8 @@ export function rhythm({ ease = 1, struck, holds } = {}) {
 
 async function forge(player, block) {
   const stack = mainhand(player), id = stack.typeId, need = materials(stack);
-  const pay = () => plan(player, [{ match: s => need.includes(s.typeId) && s.typeId !== id, count: 1 }]);
-  const lacking = () => void actionbar(player, "§c", t("block.kingdomsatwar.smithing_anvil.material", nameOf(need[0])));
+  const pay = () => plan(player, [{ match: s => s.typeId !== id && isMaterial(s, need), count: 1 }]);
+  const lacking = () => void actionbar(player, "§c", t("block.kingdomsatwar.smithing_anvil.material", nameOf(materialId(need))));
   if (!creative(player) && !pay()) return lacking();
   const at = block.location, dimension = block.dimension, top = { x: at.x + 0.5, y: at.y + 1.05, z: at.z + 0.5 };
   sound(dimension, "smithing_table.use", top, { volume: 0.7, pitch: 0.9 });

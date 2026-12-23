@@ -78,10 +78,10 @@ probe("Handwerk: nebenbei", async ({ ok, equal, player, dimension, at, wait }) =
   await wait(20);
   dimension.getEntities({ type: "minecraft:arrow" }).forEach(e => e.remove());
 
-  // Ansuz: anderthalbmal so viel Erfahrung (ein Zombie gibt fünf)
+  // Ansuz: anderthalbmal so viel Erfahrung. Ein Creeper gibt immer genau fünf – Zombies mehr, wenn sie Rüstung tragen oder Kinder sind
   const wisdom = async stack => {
     bag.setItem(0, stack);
-    const foe = dimension.spawnEntity("minecraft:zombie", { x: at.x + 13.5, y: at.y, z: at.z + 12.3 }), before = me.getTotalXp();
+    const foe = dimension.spawnEntity("minecraft:creeper", { x: at.x + 13.5, y: at.y, z: at.z + 12.3 }), before = me.getTotalXp();
     foe.addEffect("slowness", 200, { amplifier: 10 });
     await wait(6);
     foe.applyDamage(100, { cause: "entityAttack", damagingEntity: me });
@@ -92,6 +92,7 @@ probe("Handwerk: nebenbei", async ({ ok, equal, player, dimension, at, wait }) =
     }
     return me.getTotalXp() - before;
   };
+  await wisdom(new ItemStack("minecraft:iron_sword"));                  // der erste Sieg kann eine Belohnung bringen: Er zählt nicht
   equal([await wisdom(new ItemStack("minecraft:iron_sword")), await wisdom(inscribe(new ItemStack("minecraft:iron_sword"), "ansuz"))], [5, 8], "Erfahrung ohne und mit Ansuz");
   bag.clearAll();
 

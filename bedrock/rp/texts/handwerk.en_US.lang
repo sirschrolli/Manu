@@ -65,6 +65,7 @@ kaw.craft.admin.given=%s: everything is in your inventory
 kaw.craft.admin.wanderer=Wanderer at the campfire
 kaw.craft.admin.no_place=There is no level ground for a camp here.
 kaw.craft.admin.contest=Open a fishing contest
+kaw.craft.admin.contest.end=End the fishing contest (with the award ceremony)
 kaw.craft.admin.contest.open=The contest runs until sunset, within 80 blocks.
 kaw.craft.admin.contest.late=A contest only starts by day.
 kaw.tailor.which=Which garment?

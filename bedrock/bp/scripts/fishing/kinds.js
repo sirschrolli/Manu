@@ -10,8 +10,8 @@ const rows = typeof ROWS === "string" ? ROWS.split("\n") : [];
 /** Zahl aller Arten. */
 export const COUNT = rows.length;
 
-/** Art -> Zeile; Biom (Nummer) -> Zeilen; Zeilen der Arten, die nach Lebensraum gehen; Gegenstand -> erste Zeile */
-const byId = new Map(), byBiome = new Map(), byHabitat = [], byItem = new Map(), perChapter = CHAPTERS.map(() => []);
+/** Art -> Zeile; Biom (Nummer) -> Zeilen; Zeilen der Arten, die nach Lebensraum gehen; Gegenstand -> erste Zeile; je Kapitel: Biom („h“: überall) -> Zeilen */
+const byId = new Map(), byBiome = new Map(), byHabitat = [], byItem = new Map(), perChapter = CHAPTERS.map(() => new Map());
 let next = 0;
 
 function* build() {
@@ -27,7 +27,9 @@ function* build() {
       }
       const item = Number(cells[13]);
       if (!byItem.has(item)) byItem.set(item, next);
-      perChapter[Number(cells[8])].push(next);
+      const waters = perChapter[Number(cells[8])], water = cells[6][0] === "h" ? "h" : cells[6];
+      if (!waters.has(water)) waters.set(water, []);
+      waters.get(water).push(next);
     }
     yield;
   }
@@ -59,8 +61,8 @@ export function find(id) {
 export const numberOf = id => (ready(), byId.get(id));
 export const idOf = number => rows[number].slice(0, rows[number].indexOf(","));
 export const rarityOf = number => Number(rows[number].split(",", 2)[1]);
-/** Alle Arten eines Kapitels im Fischbuch (Nummern). */
-export const chapter = name => (ready(), perChapter[CHAPTERS.indexOf(name)]);
+/** Die Gewässer eines Kapitels im Fischbuch: [[Biom (Kennung) oder undefined für „überall“, Nummern der Arten], …] */
+export const watersOf = name => (ready(), [...perChapter[CHAPTERS.indexOf(name)]].map(([water, numbers]) => [water === "h" ? undefined : BIOMES[water], numbers]));
 /** Alle Arten dieses Bioms (Kennung mit Namensraum), dazu die, die nach Lebensraum gehen. */
 export const ofBiome = biome => (ready(), byBiome.get(BIOMES.indexOf(biome)) ?? []);
 export const wide = () => (ready(), byHabitat);

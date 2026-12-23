@@ -1,6 +1,6 @@
 // Das Fischbuch: zehn Kapitel, darin die Gewässer (jedes Biom hat eigene Arten), darin die Fische – wer noch nicht am Haken hing, ist nur ein Schatten:
 // Wo, wann und bei welchem Wetter er beißt, verrät das Buch trotzdem. Regeln: Java client/fishing/FishBookScreen.
-import { COUNT, CHAPTERS, chapter, HABITATS, RARITIES, species } from "./kinds.js";
+import { COUNT, CHAPTERS, HABITATS, RARITIES, rarityOf, species, watersOf } from "./kinds.js";
 import { NOTES } from "./notes.js";
 import { G } from "../data/craft_glyphs.js";
 import { menuEntry } from "../core/hub.js";
@@ -9,7 +9,7 @@ import { list } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
 import { commas, effectText } from "../craft/names.js";
 import { whenNext } from "./contest.js";
-import { logOf } from "./log.js";
+import { logOf, sumsOf } from "./log.js";
 import { fishName, rarityColor } from "./stack.js";
 
 const notes = typeof NOTES === "string" ? NOTES.split("\n") : [];
@@ -20,19 +20,15 @@ export const biomeName = biome => t(biome.startsWith("kingdomsatwar:") ? `biome.
 /** Die Arten eines Kapitels nach Gewässern: [{ key, name, fish: [Nummern] }], zuerst die, die überall leben. */
 const groups = new Map();
 export function waters(name) {
-  if (groups.has(name)) return groups.get(name);
-  const found = new Map();
-  for (const number of chapter(name)) {
-    const fish = species(number), key = fish.biome ?? "wide";
-    if (!found.has(key)) found.set(key, { key, name: fish.biome ? biomeName(fish.biome) : t("fishing.kingdomsatwar.book.everywhere"), fish: [] });
-    found.get(key).fish.push([fish.rarity, number]);
+  if (!groups.has(name)) {
+    const all = watersOf(name).map(([biome, fish]) => ({ key: biome ?? "wide", name: biome ? biomeName(biome) : t("fishing.kingdomsatwar.book.everywhere"), fish }));
+    groups.set(name, all.sort((a, b) => (b.key === "wide") - (a.key === "wide") || (a.key < b.key ? -1 : 1)));
   }
-  const all = [...found.values()].sort((a, b) => (b.key === "wide") - (a.key === "wide") || (a.key < b.key ? -1 : 1));
-  for (const group of all) group.fish = group.fish.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, number]) => number);
-  groups.set(name, all);
-  return all;
+  return groups.get(name);
 }
-const caught = (log, numbers) => numbers.reduce((sum, number) => sum + (log.fish[species(number).id] ? 1 : 0), 0);
+/** Wie viele Arten er in einem Kapitel oder Gewässer schon hat – gezählt wird beim Fangen (log.js), hier steht es nur noch da. */
+const caught = (player, name, water) => sumsOf(player)[water ? `water/${name}/${water.key}` : `chapter/${name}`] ?? 0;
+const total = name => waters(name).reduce((sum, water) => sum + water.fish.length, 0);
 
 /** Wie schwer er am Haken zu halten ist, in ein bis fünf Sternen. */
 export const starsOf = fish => Math.max(1, Math.min(5, 1 + Math.floor(fish.difficulty * 4.6)));
@@ -44,20 +40,19 @@ export const picture = (fish, known) => (known ? iconOf(fish.item) : `textures/k
 const tally = (have, all) => (have >= all ? join("§6", G.star, `${have} / ${all}`) : `${have} / ${all}`);
 
 export function bookMenu(player) {
-  const log = logOf(player), kinds = Object.keys(log.fish).length;
+  const log = logOf(player), kinds = sumsOf(player).species;
   return list(player, {
     title: t("gui.kingdomsatwar.fish_book.title"),
     body: lines(t("fishing.kingdomsatwar.book.treasures", log.total, log.treasures), join("§7", t("kaw.book.kinds", kinds, COUNT)), "", join("§b", whenNext())),
-    entries: CHAPTERS.map(name => ({ text: t(`fishing.kingdomsatwar.chapter.${name}`), info: tally(caught(log, chapter(name)), chapter(name).length), run: () => chapterMenu(player, name) })),
+    entries: CHAPTERS.map(name => ({ text: t(`fishing.kingdomsatwar.chapter.${name}`), info: tally(caught(player, name), total(name)), run: () => chapterMenu(player, name) })),
   });
 }
 const back = run => ({ text: t("kaw.menu.back"), run });
 
 function chapterMenu(player, name) {
-  const log = logOf(player);
   return list(player, {
     title: t(`fishing.kingdomsatwar.chapter.${name}`), body: t(`fishing.kingdomsatwar.chapter.${name}.tip`),
-    entries: [...waters(name).map(group => ({ text: group.name, info: tally(caught(log, group.fish), group.fish.length), run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
+    entries: [...waters(name).map(group => ({ text: group.name, info: tally(caught(player, name, group), group.fish.length), run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
   });
 }
 
@@ -66,7 +61,7 @@ function waterMenu(player, name, group) {
   return list(player, {
     title: group.name, body: t(`fishing.kingdomsatwar.chapter.${name}`),
     entries: [
-      ...group.fish.map(number => {
+      ...[...group.fish].sort((a, b) => rarityOf(a) - rarityOf(b) || a - b).map(number => {
         const fish = species(number), known = log.fish[fish.id];
         return {
           text: known ? fishName(fish.id) : "???", icon: picture(fish, known), info: join(t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), known ? ` · ${known[1]} cm · ×${known[0]}` : ""),

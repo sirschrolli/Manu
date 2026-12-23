@@ -29,6 +29,8 @@ let forced = false;
 export const force = on_ => (forced = on_);
 export const contestDay = day => forced || day % SEASON === DAY;
 export const openAt = (day, time) => contestDay(day) && time >= FROM && time < UNTIL;
+/** … und hat ihn kein Spielleiter schon beendet? */
+const running = () => openAt(world.getDay(), world.getTimeOfDay()) && state.data.closed !== world.getDay();
 /** Wann das nächste Mal um den Pokal geangelt wird, in einem Satz (steht im Fischbuch). */
 export function whenNext(day = world.getDay(), time = world.getTimeOfDay()) {
   const say = (name, ...args) => t(`command.kingdomsatwar.fishing_contest.${name}`, ...args), left = (DAY - day % SEASON + SEASON) % SEASON;
@@ -82,9 +84,19 @@ export function holdNow(player) {
   if (world.getTimeOfDay() < FROM || world.getTimeOfDay() >= UNTIL) return false;
   force(true);
   if (today.day !== day) Object.assign(today, { day, contests: [] });
-  today.told = true;
+  Object.assign(today, { told: true, closed: undefined });
   if (!today.contests.some(c => flat(c, player.location) < RADIUS)) openContest(player.dimension, player.location);
   return true;
+}
+
+/** Beendet die Wettbewerbe von heute gleich, mit Siegerehrung; heute gibt es dann keinen mehr. */
+export function endNow() {
+  const today = state.data;
+  today.contests.forEach(finish);
+  Object.assign(today, { contests: [], closed: world.getDay() });
+  state.touch();
+  force(false);
+  hideStand([]);
 }
 
 // ------------------------------------------------------------------------------------------- der Fang
@@ -143,7 +155,7 @@ function hideStand(open) {
 world.afterEvents.playerLeave.subscribe(({ playerId }) => watching.delete(playerId));
 
 on("fish_caught", ({ player, id, length, at, dimension }) => {
-  if (dimension.id !== "minecraft:overworld" || !openAt(world.getDay(), world.getTimeOfDay())) return;
+  if (dimension.id !== "minecraft:overworld" || !running()) return;
   invite(player);
   const contest = state.data.contests.filter(c => flat(c, at) <= RADIUS).sort((a, b) => flat(a, at) - flat(b, at))[0];
   if (contest) enter(contest, player, id, length, world.getTimeOfDay());
@@ -187,7 +199,7 @@ every(100, () => {
     force(false);
   }
   hideStand(today.contests);
-  if (!openAt(day, time)) return;
+  if (!running()) return;
   if (today.day !== day) {
     Object.assign(today, { day, told: false, contests: [] });
     state.touch();

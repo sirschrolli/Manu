@@ -6,7 +6,7 @@ import { all } from "../core/kinds.js";
 import { countOf, give } from "../craft/bag.js";
 import { packUp } from "../craft/campfire.js";
 import { forgetRecipes, knows } from "../craft/kitchen.js";
-import { contests, finish, force } from "../fishing/contest.js";
+import { contests } from "../fishing/contest.js";
 import { answers, probe } from "./lib/probe.js";
 
 probe("Handwerk: Spielleiter", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -45,8 +45,8 @@ probe("Handwerk: Spielleiter", async ({ ok, equal, player, dimension, at, wait }
   answers(me, ["kaw.craft.admin.contest"]);
   await openAdmin(me);
   equal(contests().length, 1, "Wettbewerb eröffnet");
-  contests().forEach(finish);
-  contests().length = 0;
-  force(false);
+  answers(me, ["kaw.craft.admin.contest.end"]);
+  await openAdmin(me);
+  equal(contests().length, 0, "… und wieder beendet");
   world.setTimeOfDay(1000);
 }, { seconds: 40 });
