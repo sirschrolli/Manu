@@ -1,6 +1,6 @@
 kaw.hub.admin=Spielleiter
-kaw.hub.admin.body=Zum Ausprobieren und Aushelfen. Diesen Eintrag sieht nur, wer Befehle geben darf oder im Kreativmodus spielt.
-kaw.hub.admin.no=Das dürfen nur Spielleiter und wer im Kreativmodus spielt.
+kaw.hub.admin.body=Zum Ausprobieren und Aushelfen. Diesen Eintrag gibt es nur im Kreativmodus.
+kaw.hub.admin.no=Das geht nur im Kreativmodus.
 kaw.admin.back=Zurück
 kaw.admin.worlds=Welt wechseln
 kaw.admin.world.oberwelt=Oberwelt

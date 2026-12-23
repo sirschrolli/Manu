@@ -2,7 +2,7 @@
 // hier gilt es für alle, die mitspielen). Verhalten und Beute bleiben. Die zweite Gestalt steht in tools/kaw/mosslings.py: Eigene Spinnen tragen die
 // Eigenschaft kingdomsatwar:moos, die beiden von Minecraft ein Stück Moosteppich in der zweiten Hand – mehr sieht das Gerät der Spieler von ihnen nicht.
 import { system, world } from "@minecraft/server";
-import { adminEntry, mayAdmin } from "../core/admin.js";
+import { adminEntry, leads } from "../core/admin.js";
 import { everyone } from "../core/everyone.js";
 import { all, kind } from "../core/kinds.js";
 import { list } from "../core/menu.js";
@@ -52,8 +52,8 @@ kind(GAME, {
 });
 
 // ------------------------------------------------------------------------------------------- Der Schalter
-/** Wer allein spielt oder Spielleiter ist, darf ihn umlegen. */
-const may = player => mayAdmin(player) || everyone().length < 2;
+/** Wer allein spielt oder die Welt leitet, darf ihn umlegen. */
+const may = player => leads(player) || everyone().length < 2;
 export const openMossy = player => list(player, {
   title: t("kingdomsatwar.configuration.spiderLook"), body: t(may(player) ? "kaw.helfer.moos.body" : "kaw.helfer.moos.no"),
   entries: may(player) ? [false, true].map(value => ({

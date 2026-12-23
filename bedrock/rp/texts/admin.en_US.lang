@@ -1,6 +1,6 @@
 kaw.hub.admin=Game master
-kaw.hub.admin.body=For trying things out and helping players. Only those who may use commands or play in creative mode see this entry.
-kaw.hub.admin.no=Only game masters and players in creative mode may do that.
+kaw.hub.admin.body=For trying things out and helping players. This entry only exists in creative mode.
+kaw.hub.admin.no=That only works in creative mode.
 kaw.admin.back=Back
 kaw.admin.worlds=Change world
 kaw.admin.world.oberwelt=Overworld

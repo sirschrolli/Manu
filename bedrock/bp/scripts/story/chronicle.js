@@ -1,6 +1,6 @@
 // Die Chronik des Siegels: der erste Eintrag des Hauptmenüs. Vorn stehen das Kapitel, seine Ziele und wohin es geht; dahinter die ganze
 // Geschichte, die gefundenen Orte, die Bosse und der Wegweiser (wie `ChronicleScreen` in Java, für kleine Bildschirme geordnet).
-import { CommandPermissionLevel, CustomCommandStatus, ItemStack, world } from "@minecraft/server";
+import { CommandPermissionLevel, CustomCommandStatus, ItemLockMode, ItemStack, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { command } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
@@ -270,12 +270,18 @@ const holds = player => {
   return player.getComponent("minecraft:equippable")?.getEquipment("Offhand")?.typeId === BOOK;
 };
 
-/** Legt die Chronik ins Inventar, wenn der Spieler keine hat und Platz ist; sie bleibt auch nach dem Tod bei ihm. Wahr, wenn sie neu da liegt. */
+/** Unverlierbar: Sie lässt sich nicht wegwerfen, in keine Truhe legen und nicht verarbeiten, und auch nach dem Tod bleibt sie bei ihm. */
+function bind(book) {
+  book.keepOnDeath = true;
+  book.lockMode = ItemLockMode.inventory;
+  return book;
+}
+
+/** Legt die Chronik ins Inventar, wenn der Spieler keine hat und Platz ist. Wahr, wenn sie neu da liegt. */
 export function giveChronicle(player) {
   const { container } = player.getComponent("minecraft:inventory");
   if (holds(player) || !container.emptySlotsCount) return false;
-  const book = new ItemStack(BOOK, 1);
-  book.keepOnDeath = true;
+  const book = bind(new ItemStack(BOOK, 1));
   // am liebsten auf den letzten Platz der Schnellleiste, damit sie jeder sieht
   if (container.getItem(8)) container.addItem(book);
   else container.setItem(8, book);
@@ -288,6 +294,33 @@ export function welcome(player) {
   if (!reach(player, "chronicle_given")) return;
   tell(player, "§e", t("kaw.story.welcome"));
 }
+
+/** Alle paar Sekunden: Jeder hat genau eine, und sie ist gebunden (Bücher aus älteren Fassungen sind es noch nicht). */
+every(100, () => {
+  for (const player of everyone()) {
+    if (!player.isValid || !has(player, "chronicle_given") || ask("waiting", { player })) continue;
+    const { container } = player.getComponent("minecraft:inventory");
+    let found = player.getComponent("minecraft:equippable")?.getEquipment("Offhand")?.typeId === BOOK;
+    for (let i = 0; i < container.size; i++) {
+      const stack = container.getItem(i);
+      if (stack?.typeId !== BOOK) continue;
+      if (found) container.setItem(i);
+      else if (stack.lockMode !== ItemLockMode.inventory || !stack.keepOnDeath) container.setItem(i, bind(stack));
+      found = true;
+    }
+    if (!found) giveChronicle(player);
+  }
+}, "Chronik behalten");
+
+/** Liegt doch einmal eine am Boden (aus einer zerbrochenen Kiste, von einem Gerät, das die Bindung nicht kennt): Sie kehrt sofort zu dem zurück, dem sie fehlt. */
+const fallen = guard("Chronik am Boden", ({ entity }) => {
+  if (!entity.isValid || entity.typeId !== "minecraft:item" || entity.getComponent("minecraft:item")?.itemStack.typeId !== BOOK) return;
+  const near = { location: { ...entity.location }, maxDistance: 16 }, { dimension } = entity;
+  entity.remove();
+  for (const player of dimension.getPlayers(near)) if (has(player, "chronicle_given")) giveChronicle(player);
+});
+world.afterEvents.entitySpawn.subscribe(fallen);
+world.afterEvents.entityLoad.subscribe(fallen);
 
 // Sie geht nie verloren: Beim Betreten der Welt und nach jedem Tod liegt sie wieder da
 world.afterEvents.playerSpawn.subscribe(({ player }) => later(20, () => player.isValid && giveChronicle(player), "Chronik"));
