@@ -16,7 +16,7 @@
 //   fight_music        player, theme, stage, boss, won                Bosse (welche Kampfmusik er jetzt hören soll; ohne `theme`: vorbei)
 //   arena_started      id, world, lair, players, fight                Bosse (die Kämpfer stehen in der Kampfwelt)
 //   arena_over         id, world, lair, won, players, boss, fight     Bosse (gleich kehren alle zurück; bei `won: false` hat der Boss gewonnen)
-//   place_entered      player, id, first                              Bauwerke (Kennung wie in Java, „wizard_tower“)
+//   place_entered      player, id, first, place                       Bauwerke (Kennung wie in Java, „wizard_tower“; place: siehe world/places.js)
 //   dimension_entered  player, id, from                               core (unten)
 //   dungeon_entered    player, theme, tier   dungeon_cleared  players, theme, tier, floors    Dungeons
 //   crafted            player, id, count                              Handwerk (auch Werkbank)
@@ -81,7 +81,8 @@
 //   use_gate           player, key, block, face     ja, wenn sich dort ein Tor öffnete (Feenstaub, Herz der Schatten, Rissschlüssel)   Bauwerke
 //   defeated_here      id, at, dimension            liegt der Boss dieses Horts besiegt am Boden?                       Bosse
 //   recall_boss        player, id, at, dimension    ja, wenn er für eine Gabe wiederkommt                               Bosse
-//   locate             id, from, dimension          { x, y, z, dimension } des nächsten Bauwerks oder nichts    Bauwerke
+//   locate             id, from, dimension          { x, y, z, dimension, standing } des nächsten Bauwerks – anfangs   Geschichte (story/locate.js)
+//                                                   nichts, denn gesucht wird nebenher: ein paar Ticks später noch einmal fragen
 //   town               player                       { tier 1–5, residents, beds, buildings, crowned, center … }  Siedlung
 //   crown              player                       [Nyxar, Stadt, Ansehen, Thronsaal, Krone] – was zur Krönung schon da ist  Siedlung
 //   enchant_power      player                       wie stark Verzauberungen gerade bei ihm wirken (1 ganz, 0.5 halb, 0 gar nicht)  Dungeons

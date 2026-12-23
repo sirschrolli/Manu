@@ -125,7 +125,7 @@ probe("Fortschritte", async ({ ok, equal, player, dimension, at, wait }) => {
   if (!ok(count(me, "walked") - before > 3, `gelaufen: ${count(me, "walked") - before}`)) console.warn(`[KAW] Ort ${JSON.stringify(me.location)} fliegt ${me.isFlying} Boden ${me.isOnGround} schläft ${me.isSleeping} Modus ${me.getGameMode()}`);
   // --- tief fallen und überleben
   ok(!has(me, find("explorer/free_fall")), "noch nie tief gefallen");
-  me.teleport({ x: at.x + 0.5, y: at.y + 72, z: at.z + 0.5 });
+  me.teleport({ x: at.x + 0.5, y: at.y + 95, z: at.z + 0.5 });
   for (let i = 0; i < 20 && !(me.isOnGround && me.location.y < at.y + 2); i++) await wait(10);
   await wait(50);
   if (!ok(has(me, find("explorer/free_fall")), "tief gefallen und überlebt")) console.warn(`[KAW] Sturz: ${JSON.stringify(me.location)}, Leben ${me.getComponent("minecraft:health").currentValue}`);

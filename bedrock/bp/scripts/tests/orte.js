@@ -21,8 +21,7 @@ probe("Orte", async ({ ok, equal, player, dimension, at, wait }) => {
   await prepareUnique();
   const ids = ["seal_circle", ...ELEMENTS.map(element => `${element}_dragon_lair`)];
   const find = id => ask("locate", { id, from: me.location, dimension: "minecraft:overworld" });
-  ids.forEach(find);
-  await wait(30);
+  for (let i = 0; i < 40 && !ids.every(find); i++) await wait(5);
   const found = Object.fromEntries(ids.map(id => [id, find(id)]));
   equal(ids.filter(id => !found[id]), [], "Siegelkreis und alle sechs Nester gefunden");
   console.warn(`[KAW] Orte: ${ids.map(id => `${id} ${found[id] && Math.round(Math.hypot(found[id].x, found[id].z))}`).join(", ")}`);
@@ -55,13 +54,18 @@ probe("Orte", async ({ ok, equal, player, dimension, at, wait }) => {
   if (!ok(circle?.standing, `der Siegelkreis steht (${built.join(", ")})`)) console.warn(`[KAW] Orte: ${steps.slice(-30).join(" / ")}`);
   else {
     const center = { x: circle.x, y: circle.y, z: circle.z };
+    dimension.runCommand(`tickingarea add circle ${center.x} 0 ${center.z} 3 kaw_probe_kreis true`);
     me.teleport({ x: center.x + 0.5, y: center.y + 1, z: center.z - 8.5 });
     me.setGameMode("Survival");
     await wait(50);
     ok(has(me, "found_circle"), "der Siegelkreis ist gefunden");
     equal(current(me).id, "dragon_1", "Kapitel III beginnt");
     ok(own.of(me).places.some(([place]) => place === "seal_circle"), "steht in der Chronik");
-    const sockets = RING.map(element => dimension.getBlock(socketOf(center, element)));
+    let sockets = [];
+    for (let i = 0; i < 40 && (!sockets.length || sockets.some(block => !block)); i++) {
+      await wait(5);
+      sockets = RING.map(element => dimension.getBlock(socketOf(center, element)));
+    }
     if (sockets.every(block => block?.typeId === "kingdomsatwar:seal_socket")) {
       equal(sockets.map(block => block.permutation.getState("kaw:element")), RING, "jeder Sockel für sein Element");
       equal(plates(center).filter(place => dimension.getBlock(place)?.typeId === "kingdomsatwar:seal_plate").length, 25, "die Siegelplatte ist ganz");
@@ -74,8 +78,9 @@ probe("Orte", async ({ ok, equal, player, dimension, at, wait }) => {
       equal(seal.data.inserted, ["fire"], "Splitter im echten Sockel");
       equal(seal.data.center, center, "Mitte erkannt");
       ok(dimension.getBlock(socketOf(center, "fire")).permutation.getState("kaw:filled"), "er leuchtet");
-    } else console.warn("[KAW] Orte: ohne Bauwerke im Paket, nur gesucht und betreten");
+    } else console.warn(`[KAW] Orte: ohne Bauwerke im Paket, nur gesucht und betreten (${sockets.map(block => block?.typeId)})`);
   }
+  dimension.runCommand("tickingarea remove kaw_probe_kreis");
   // --- ein Nest: Wer sich ihm nähert, entdeckt es
   me.setGameMode("Creative");
   const nest = find("nature_dragon_lair");
