@@ -48,7 +48,7 @@ world.afterEvents.entitySpawn.subscribe(guard("entitySpawn", event => {
   call("spawn", event.entity, event.cause);
 }));
 world.afterEvents.entityLoad.subscribe(guard("entityLoad", event => {
-  if (!kinds.has(event.entity.typeId)) return;
+  if (!event.entity.isValid || !kinds.has(event.entity.typeId)) return;
   enter(event.entity);
   call("load", event.entity);
 }));

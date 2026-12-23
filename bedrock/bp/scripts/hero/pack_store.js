@@ -90,10 +90,15 @@ const block = ({ x, y, z }) => ({ x: Math.floor(x), y: Math.floor(y), z: Math.fl
 const middle = ({ x, y, z }) => ({ x: x + 0.5, y: y + 0.1, z: z + 0.5 });
 const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
 
-/** Ein Block, in dem niemand sonst steht – sonst käme er mit ins Bauwerk (und später ein zweites Mal heraus). */
+/** Ein Block, in den niemand sonst auch nur hineinragt – sonst käme er mit ins Bauwerk und später ein zweites Mal heraus (auch ein Gegenstand, der
+ *  gerade vorbeifliegt). Spieler nimmt das Spiel nie mit. */
 function lonely(entity) {
   const { dimension, location } = entity, here = block(location), { max } = dimension.heightRange;
-  const crowded = spot => dimension.getEntities({ location: middle(spot), maxDistance: 3 }).some(other => other.id !== entity.id && same(block(other.location), spot));
+  const reaches = (other, { x, y, z }) => {
+    const { center, extent } = other.getAABB(), touches = (a, b, half) => Math.abs(a - b - 0.5) < half + 0.75;
+    return touches(center.x, x, extent.x) && touches(center.y, y, extent.y) && touches(center.z, z, extent.z);
+  };
+  const crowded = spot => dimension.getEntities({ location: middle(spot), maxDistance: 16, excludeTypes: ["minecraft:player"] }).some(other => other.id !== entity.id && reaches(other, spot));
   if (!crowded(here)) return here;
   for (let y = max - 2; y > here.y; y--) if (!crowded({ ...here, y })) return { ...here, y };
   return here;
@@ -123,10 +128,13 @@ export function bring(id, stamp, type, dimension, at) {
   const own = known(id, stamp);
   let entity;
   if (own.v > 0) {
-    const near = () => dimension.getEntities({ location: at, maxDistance: 4, families: ["backpack"] }).filter(found => idOf(found) === id);
-    const before = near().map(found => found.id);
+    const around = () => dimension.getEntities({ location: at, maxDistance: 12, excludeTypes: ["minecraft:player"] }), before = new Set(around().map(found => found.id));
     world.structureManager.place(nameOf(id, own.v), dimension, block(at), WHOLE);
-    entity = near().find(found => !before.includes(found.id));
+    for (const found of around()) {
+      if (before.has(found.id)) continue;
+      if (!entity && OPEN.includes(found.typeId) && idOf(found) === id) entity = found;
+      else found.remove();                                   // geriet beim Sichern mit hinein: Es gibt es längst
+    }
     if (!entity) throw new Error(`Rucksack ${id} (Fassung ${own.v}) kam nicht heraus`);
     if (entity.typeId !== type) entity = larger(entity, type);
     entity.teleport(at);

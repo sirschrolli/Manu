@@ -81,7 +81,7 @@ export function nudge(body) {
 }
 
 world.afterEvents.entitySpawn.subscribe(event => event.entity.isValid && minds.has(event.entity.typeId) && system.runTimeout(() => event.entity.isValid && meet(event.entity), 2));
-world.afterEvents.entityLoad.subscribe(event => minds.has(event.entity.typeId) && meet(event.entity));
+world.afterEvents.entityLoad.subscribe(event => event.entity.isValid && minds.has(event.entity.typeId) && meet(event.entity));
 world.afterEvents.entityRemove.subscribe(event => forget(event.removedEntityId));
 world.afterEvents.worldLoad.subscribe(() => {
   for (const name of ["overworld", "nether", "the_end"]) {

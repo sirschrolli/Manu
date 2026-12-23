@@ -27,14 +27,14 @@ function carried(player) {
 const filled = (id, stamp) => !forgotten(id) && (stamp > 0 || current(id) > 0 || !!owed(id));
 
 // ------------------------------------------------------------------------------------------------ am Boden
-/** Liegendes Wesen -> { entity, id, stamp, at, dimension } */
+/** Liegendes Wesen -> { entity, id, stamp, at, dimension } – auch leere: Vielleicht steht er gerade noch offen da und wird erst gefüllt. */
 const lying = new Map();
 /** gerade aufgehoben */
 const picked = new Set();
 function watch({ entity }) {
   if (!entity.isValid || entity.typeId !== ITEM) return;
   const stack = entity.getComponent(ITEM)?.itemStack, id = isPack(stack) ? packId(stack) : undefined;
-  if (id && filled(id, stampOf(stack))) lying.set(entity.id, { entity, id, stamp: stampOf(stack), at: { ...entity.location }, dimension: entity.dimension });
+  if (id) lying.set(entity.id, { entity, id, stamp: stampOf(stack), at: { ...entity.location }, dimension: entity.dimension });
 }
 world.afterEvents.entitySpawn.subscribe(guard("Rucksack am Boden", watch));
 world.afterEvents.entityLoad.subscribe(guard("Rucksack am Boden", watch));

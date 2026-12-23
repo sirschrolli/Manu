@@ -53,7 +53,7 @@ every(100, () => {
 }, "Beute");
 
 world.afterEvents.entityLoad.subscribe(guard("Beute geladen", ({ entity }) => {
-  if (entity.typeId !== ITEM || kept.has(entity.id)) return;
+  if (!entity.isValid || entity.typeId !== ITEM || kept.has(entity.id)) return;
   const mark = entity.getDynamicProperty(KEY);
   if (mark) kept.set(entity.id, { entity, dimension: entity.dimension, at: entity.location, stack: entity.getComponent(ITEM)?.itemStack, precious: mark === 2, since: system.currentTick });
 }));

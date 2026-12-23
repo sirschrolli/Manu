@@ -1,7 +1,7 @@
 // Der Rucksack: hinstellen, antippen, füllen, schließen, wieder öffnen – und alles, wobei Inhalt verloren gehen oder sich verdoppeln könnte: Tod,
 // Ausloggen, Absturz, Wegwerfen, volle Taschen, fremde Hände, Aufwerten, Verbrennen, Amboss, /kill, ein Rucksack im Rucksack.
 // (Echte Abstürze mit kill -9 prüft absturz_held.js.)
-import { ItemStack, world } from "@minecraft/server";
+import { ItemStack, StructureSaveMode, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { abandon, finish, gather, openPack, place, sessionOf } from "../hero/backpack.js";
 import { openHero } from "../hero/menu_window.js";
@@ -238,3 +238,37 @@ probe("Held: Rucksack in Not", async ({ ok, equal, player, dimension, at, wait }
   sweepUp(dimension, at);
   ok(packs(dimension).length === 0, "nichts steht herum");
 }, { seconds: 60 });
+
+probe("Held: Rucksack im Gedränge", async ({ equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  bag(me).setItem(0, new ItemStack(SMALL));
+  let own = place(me, 0);
+  const { id } = own, spot = { ...own.entity.location }, away = { x: spot.x, y: at.y, z: spot.z + 4 };
+  me.teleport(away);
+  const crowd = () => [dimension.getEntities({ type: "minecraft:chicken", location: spot, maxDistance: 20 }).length, items(dimension, spot, 20).filter(stack => stack.typeId === "minecraft:stick").length];
+  // Ein Huhn steht mitten in ihm und ein Stock liegt darin, während er sichert: Beide gehören nicht zu seinem Inhalt
+  const hen = dimension.spawnEntity("minecraft:chicken", spot), stick = dimension.spawnItem(new ItemStack("minecraft:stick"), spot);
+  stick.clearVelocity();
+  inside(own.entity).setItem(0, new ItemStack("minecraft:bone", 5));
+  await wait(5);
+  finish(own);
+  equal([versions(id).length > 0, crowd()], [true, [1, 1]], "gesichert, Huhn und Stock gibt es einmal");
+  me.teleport({ x: spot.x, y: at.y, z: spot.z - 1.6 }, { rotation: { x: 0, y: 0 } });
+  own = place(me, 0);
+  me.teleport(away);
+  equal([crowd(), list(inside(own.entity))], [[1, 1], ["0:bone*5"]], "wieder offen: Huhn und Stock gibt es immer noch einmal");
+  // und wenn doch einmal etwas in ein Bauwerk geriet (in einer älteren Fassung der Mod), kommt es nicht mit heraus
+  const name = `kaw:pack_${id}_${versions(id).at(-1)}`, here = own.entity.location, corner = { x: Math.floor(here.x), y: Math.floor(here.y), z: Math.floor(here.z) };
+  world.structureManager.delete(name);
+  hen.teleport(here);
+  stick.teleport(here);
+  world.structureManager.createFromWorld(name, dimension, corner, corner, { includeBlocks: false, includeEntities: true, saveMode: StructureSaveMode.World });
+  finish(own);
+  me.teleport({ x: spot.x, y: at.y, z: spot.z - 1.6 }, { rotation: { x: 0, y: 0 } });
+  own = place(me, 0);
+  equal([crowd(), list(inside(own.entity))], [[1, 1], ["0:bone*5"]], "auch aus einem alten Bauwerk kommt nur der Rucksack");
+  finish(own);
+  bag(me).clearAll();
+  hen.remove();
+  sweepUp(dimension, at);
+}, { seconds: 30 });
