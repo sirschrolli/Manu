@@ -1,13 +1,13 @@
 // Die Schattenwelt: dunkle Wälder und Moore, Felsnadeln, tiefschwarze Meere, trockene Abgründe voller Kristalle und schwebende Inseln. Großformen und
 // Gegenden wie in Java (shadow/ShadowTerrain, ShadowSurface); die Formkurven der Oberwelt sind hier durch einfache ersetzt.
 import { Noise, ramp } from "./noise.js";
-import { columns, COLUMNS, Layer, N, nearest, PATCHES, sample, steep, under } from "./piece.js";
+import { columns, COLUMNS, each, Layer, N, nearest, PATCHES, sample, samples, steep, under } from "./piece.js";
 
 const n = (salt, first, ...strengths) => new Noise("shadow", salt, first, strengths);
 const WARM = n(1, -11, 1.5, 0, 1), WET = n(2, -9, 1, 1), LAND = n(3, -10, 1, 1, 1, 0.5), WORN = n(4, -9, 1, 1, 0, 0.5), RIDGE = n(5, -8, 1, 1.4, 0.7), JAGGED = n(6, -5, 1, 1, 0.6);
 const ISLES = n(7, -6, 1, 1, 0.6, 0.3), ISLE_MASK = n(8, -8, 1, 1), SURFACE = n(9, -6, 1, 1, 1), ROLL = n(10, -6, 1, 0.6);
 
-const SEA = 63, ISLE = 172, CHASM = -6;
+const SEA = 62, ISLE = 172, CHASM = -6;
 export const lands = ["shadow_forest", "soul_marsh", "glimmer_meadows", "crystal_chasms", "pale_wastes", "shadow_peaks", "shadow_depths", "abyssal_sea", "floating_isles"];
 const [FOREST, MARSH, MEADOWS, CHASMS, WASTES, PEAKS, , DEEP, ISLES_LAND] = lands.keys();
 const own = name => `kingdomsatwar:${name}`;
@@ -21,9 +21,9 @@ export const skins = [
 const [GRASS, MOSS, SOIL, SAND, STONE, SNOW, GRAVEL, DARK, ISLE_GRASS, ISLE_MOSS] = skins.keys();
 const smooth = t => t * t * (3 - 2 * t);
 
-export function shape(X, Z) {
-  const warm = sample(WARM, X, Z, 32), wet = sample(WET, X, Z, 16), inland = sample(LAND, X, Z, 16), worn = sample(WORN, X, Z, 16), ridge = sample(RIDGE, X, Z, 8);
-  const roll = sample(ROLL, X, Z), mask = sample(ISLE_MASK, X, Z, 16), height = new Float32Array(N * N), land = new Uint8Array(N * N), dry = new Uint8Array(N * N);
+export function* shape(X, Z) {
+  const [warm, wet, inland, worn, ridge, roll, mask, spots] = yield* samples(X, Z, [WARM, 32], [WET, 16], [LAND, 16], [WORN, 16], [RIDGE, 8], [ROLL, 4], [ISLE_MASK, 16], [SURFACE, 8]);
+  const height = new Float32Array(N * N), land = new Uint8Array(N * N), dry = new Uint8Array(N * N);
   let jagged, isles = false;
   for (let i = 0; i < N * N; i++) {
     const c = inland[i], e = worn[i], w = Math.abs(ridge[i]), folded = 1 - Math.abs(3 * w - 2);
@@ -44,9 +44,11 @@ export function shape(X, Z) {
     if (land[i] === MARSH && river <= 0.25) height[i] = 63.2 + (h - 63) * 0.18;
     if (mask[i] > 0.1 && mountain === 0) isles = true;
   }
-  const ground = new Layer(), exact = columns(height), surface = columns(sample(SURFACE, X, Z, 8)), { top, skin } = ground;
+  yield;
+  const ground = new Layer(), exact = columns(height), surface = columns(spots), { top, skin } = ground;
   for (let i = 0; i < COLUMNS; i++) top[i] = Math.floor(exact[i]);
-  for (let i = 0; i < COLUMNS; i++) {
+  yield;
+  yield* each(i => {
     const h = top[i], at = nearest(i), here = land[at], s = surface[i], p = PATCHES[i];
     if (here === DEEP || (h < SEA - 1 && !dry[at])) skin[i] = here === MARSH ? (p > 0.4 ? GRAVEL : SOIL) : s > 0.5 ? GRAVEL : SAND;
     else if (h < 8) skin[i] = p > 0.6 ? STONE : DARK;
@@ -58,11 +60,11 @@ export function shape(X, Z) {
     else if (here === MARSH) skin[i] = p > 0.6 ? MOSS : p < -0.8 ? SOIL : GRASS;
     else if (here === CHASMS) skin[i] = h < 40 ? STONE : p > 0.7 ? MOSS : GRASS;
     else skin[i] = GRASS;
-  }
+  });
   under(ground, 14);
   const layers = [ground];
   if (isles) {
-    const shapes = sample(ISLES, X, Z), v = new Float32Array(N * N);
+    const [shapes] = yield* samples(X, Z, [ISLES, 4]), v = new Float32Array(N * N);
     let any = false;
     for (let i = 0; i < N * N; i++) {
       v[i] = shapes[i] * 1.5 + ramp(mask[i], 0, 0.42, -2, 0.3) + ramp(worn[i], -0.5, -0.3, -2, 0) - 0.2;
@@ -86,4 +88,4 @@ function isle(v) {
 }
 /** Steht in dieser Säule Wasser? (nicht in den Abgründen) */
 const dry = (piece, i) => piece.dry[nearest(i)] === 1;
-export const world = { name: "shadow", id: "kingdomsatwar:shadow_world", biomes: lands, skins, shape, sea: SEA, dry };
+export const realm = { name: "shadow", id: "kingdomsatwar:shadow_world", lands, skins, shape, sea: SEA, dry, fall: -58, high: 150 };

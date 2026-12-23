@@ -8,35 +8,39 @@
 import { BlockTypes, system, world } from "@minecraft/server";
 import { report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
-import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief } from "./ground.js";
+import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief, steady } from "./ground.js";
 import { trace } from "./load.js";
+import { work } from "./pace.js";
 
-/** Führt einen Generator über mehrere Ticks aus und meldet, wenn er fertig ist. */
-export const work = (generator, name = "Bau") => new Promise(done => {
-  system.runJob((function* () {
-    try {
-      done(yield* generator);
-    } catch (error) {
-      report(name, error);
-      done(undefined);
-    }
-  })());
-});
-
+export { work };
 export const variants = kind => SITES[kind]?.variants ?? [];
 const exists = id => BlockTypes.get(id) !== undefined;
 
-/** Setzt die Kacheln eines Bauteils, je Tick eine. */
-async function tiles(name, corners, dimension, x, y, z) {
+/** Setzt die Kacheln eines Bauteils: je Schritt eine, von unten nach oben. */
+function tiles(name, corners, dimension, x, y, z) {
   trace("setze", name, corners.length, "Kacheln");
-  for (let i = 0; i < corners.length; i++) {
-    const [a, b, c] = corners[i];
-    try {
-      world.structureManager.place(`kaw:${name}_${i}`, dimension, { x: x + a, y: y + b, z: z + c });
-    } catch (error) {
-      report(`Kachel ${name}_${i}`, error);
+  return work((function* () {
+    for (let i = 0; i < corners.length; i++) {
+      const [a, b, c] = corners[i];
+      try {
+        world.structureManager.place(`kaw:${name}_${i}`, dimension, { x: x + a, y: y + b, z: z + c });
+      } catch (error) {
+        report(`Kachel ${name}_${i}`, error);
+      }
+      yield;
     }
-    await system.waitTicks(1);
+  })(), "Kacheln");
+}
+
+/** Räumt auf, was beim Bauen ins Rutschen kam und irgendwo hängen blieb (am Rand des geladenen Gebiets fällt nichts zu Ende). */
+async function sweep(dimension, [x0, y0, z0, x1, y1, z1], x, y, z) {
+  const area = { location: { x: x + x0 - 8, y: y + y0 - 24, z: z + z0 - 8 }, volume: { x: x1 - x0 + 16, y: y1 - y0 + 48, z: z1 - z0 + 16 } };
+  const falling = () => dimension.getEntities({ ...area, type: "minecraft:falling_block" });
+  try {
+    for (let i = 0; i < 6 && falling().length; i++) await system.waitTicks(10);
+    for (const e of falling()) e.remove();
+  } catch (error) {
+    report("Aufräumen", error);
   }
 }
 
@@ -106,9 +110,13 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   } else if (flat && site.ground === "seabed") {
     await prepare(relief, spec.rows, x, z, y - 1, { fluid: "minecraft:water", clear: 0, margin: 6 });
   }
+  const [x0, y0, z0, x1, y1, z1] = spec.box;
+  // unter der Erde: erst den Kies ringsum festigen, sonst rutscht er in die Räume
+  if (site.ground === "rock" || y + y1 < 40) await work(steady(dimension, x + x0 - 1, Math.max(y + y0, dimension.heightRange.min), z + z0 - 1, x + x1 + 1, y + (site.ground === "rock" ? Math.min(y1, 28) : y1 + 2), z + z1 + 1), "Festigen");
   await tiles(spec.name, spec.tiles, dimension, x, y, z);
   await work(mend(spec.corners, dimension, x, y, z), "Treppen");
   label(spec.signs, dimension, x, y, z);
+  await sweep(dimension, spec.box, x, y, z);
   return undefined;
 }
 

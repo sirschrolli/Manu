@@ -1,6 +1,7 @@
 // Ein sicherer Platz zum Ankommen: im Nether eine Höhle mit festem Grund, in der Leere das nächste Bruchstück, sonst die Oberfläche; findet sich
 // nichts, wird eine kleine Plattform gelegt.
 import { system } from "@minecraft/server";
+import { ask } from "../core/bus.js";
 import { withLoaded } from "../world/load.js";
 
 const DEADLY = /lava|fire|magma|cactus|campfire|powder_snow/;
@@ -47,6 +48,9 @@ async function arrive(player, dimension, spot) {
  * Achtfache). Das Gebiet bleibt geladen, bis er dort steht.
  */
 export function bring(player, dimension, at = player.location) {
+  // in den eigenen Welten entsteht das Land erst, wenn jemand kommt: Das übernehmen sie selbst (worlds/arrive.js)
+  const own = ask("travel", { player, to: dimension.id, at });
+  if (own) return own;
   const from = player.dimension.id, to = dimension.id;
   const scale = to === "minecraft:nether" && from !== to ? 1 / 8 : from === "minecraft:nether" && to === "minecraft:overworld" ? 8 : 1;
   const x = Math.floor(at.x * scale), z = Math.floor(at.z * scale);

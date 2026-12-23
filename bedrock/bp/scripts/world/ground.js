@@ -29,26 +29,30 @@ export const isWater = id => id === WATER || id === "minecraft:flowing_water";
 
 const underWater = block => block && (isWater(block.typeId) || block.isWaterlogged || /kelp|seagrass/.test(block.typeId));
 
+/** Meeresspiegel der Oberwelt: Dort liegt fast alles Wasser, dort wird zuerst nachgesehen. */
+const SEA = 62;
 /** Der Boden einer Säule: { y, id, water } – `water`: wie viele Blöcke Wasser darüber stehen; undefined, wo nichts ist oder nichts geladen. */
 export function groundAt(dimension, x, z, from) {
-  let block;
   try {
-    block = from === undefined ? dimension.getTopmostBlock({ x, z }) : dimension.getTopmostBlock({ x, z }, from);
-  } catch {
-    return undefined;
-  }
-  for (let i = 0; block && i < 120; i++) {
-    const id = block.typeId;
-    // (Eis auf dem Meer ist kein Land)
-    if (!isWater(id) && !isSoft(id) && !(id === "minecraft:ice" && underWater(block.below()))) {
-      // das Spiel überspringt Wasser bei der Suche von oben: nachsehen, was über dem Boden steht
-      let water = 0;
-      for (let above = block.above(); water < 80 && underWater(above); above = above.above()) water++;
-      return { y: block.y, id, water };
+    let block = from === undefined ? dimension.getTopmostBlock({ x, z }) : dimension.getTopmostBlock({ x, z }, from);
+    for (let i = 0; block && i < 120; i++) {
+      const id = block.typeId;
+      // (Eis auf dem Meer ist kein Land)
+      if (!isWater(id) && !isSoft(id) && !(id === "minecraft:ice" && underWater(block.below()))) return { y: block.y, id, water: depthAt(dimension, x, block.y, z) };
+      block = block.below();
     }
-    block = block.below();
+  } catch {
+    // nicht geladen
   }
   return undefined;
+}
+/** Das Spiel überspringt Wasser bei der Suche von oben: nachsehen, was über dem Boden steht. */
+function depthAt(dimension, x, y, z) {
+  if (!underWater(dimension.getBlock({ x, y: y + 1, z }))) return 0;
+  if (y < SEA && underWater(dimension.getBlock({ x, y: SEA, z })) && !underWater(dimension.getBlock({ x, y: SEA + 1, z }))) return SEA - y;
+  let water = 1;
+  while (water < 80 && underWater(dimension.getBlock({ x, y: y + water + 1, z }))) water++;
+  return water;
 }
 
 /** Merkt sich den Boden der Säulen eines Gebiets. */
@@ -69,12 +73,22 @@ export class Relief {
     return found;
   }
 
-  /** Überblick über ein Rechteck: tiefste, höchste, mittlere Höhe, Anteil Wasser und Anteil Gebautes. */
-  survey(x0, z0, x1, z1, step = 6) {
+  /** Überblick über ein Rechteck: tiefste, höchste, mittlere Höhe, Anteil Wasser und Anteil Gebautes. (Für große Rechtecke: `yield* scan(…)`.) */
+  survey(...area) {
+    const steps = this.scan(...area);
+    for (;;) {
+      const { done, value } = steps.next();
+      if (done) return value;
+    }
+  }
+
+  /** Dasselbe in kleinen Schritten */
+  *scan(x0, z0, x1, z1, step = 6) {
     const heights = [];
-    let water = 0, built = 0, none = 0, deep = 0;
+    let water = 0, built = 0, none = 0, deep = 0, seen = 0;
     for (let x = x0; x <= x1; x += step) {
       for (let z = z0; z <= z1; z += step) {
+        if (++seen % 20 === 0) yield;
         const g = this.at(x, z);
         if (!g) {
           none++;
@@ -96,14 +110,12 @@ export class Relief {
   }
 }
 
-/** Füllt einen Kasten in Stücken, die das Spiel annimmt (höchstens 32.768 Blöcke). */
+/** Füllt einen Kasten in Stücken von höchstens 4.096 Blöcken: Ein Block kostet auf dem Server rund eine Mikrosekunde, auf einem Handy das Vierfache. */
 export function* fill(dimension, x0, y0, z0, x1, y1, z1, block, options) {
-  if (x1 < x0 || y1 < y0 || z1 < z0) return;
-  const high = Math.min(32, y1 - y0 + 1), wide = high > 16 ? 32 : 42;
-  for (let y = y0; y <= y1; y += high) {
-    for (let x = x0; x <= x1; x += wide) {
-      for (let z = z0; z <= z1; z += wide) {
-        dimension.fillBlocks(new BlockVolume({ x, y, z }, { x: Math.min(x + wide - 1, x1), y: Math.min(y + high - 1, y1), z: Math.min(z + wide - 1, z1) }), block, options);
+  for (let y = y0; y <= y1; y += 16) {
+    for (let x = x0; x <= x1; x += 16) {
+      for (let z = z0; z <= z1; z += 16) {
+        dimension.fillBlocks(new BlockVolume({ x, y, z }, { x: Math.min(x + 15, x1), y: Math.min(y + 15, y1), z: Math.min(z + 15, z1) }), block, options);
         yield;
       }
     }
@@ -123,6 +135,13 @@ let felling;
 export function* clearTrees(dimension, x0, y0, z0, x1, y1, z1, exists) {
   felling ??= { blockFilter: { includeTypes: TREES.filter(exists) } };
   yield* fill(dimension, x0, y0, z0, x1, y1, z1, AIR, felling);
+}
+
+const FALLING = { blockFilter: { includeTypes: ["minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:suspicious_gravel", "minecraft:suspicious_sand"] } };
+/** Festigt den Fels rings um einen Hohlraum: Sonst rutscht der Kies darüber hinein, sobald der Raum entsteht. */
+export function* steady(dimension, x0, y0, z0, x1, y1, z1) {
+  if (y0 < 0) yield* fill(dimension, x0, y0, z0, x1, Math.min(y1, -1), z1, "minecraft:deepslate", FALLING);
+  if (y1 >= 0) yield* fill(dimension, x0, Math.max(y0, 0), z0, x1, y1, z1, "minecraft:stone", FALLING);
 }
 
 /** Womit ein Boden unter der obersten Schicht weitergeht. */
@@ -189,7 +208,7 @@ export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, c
       const d = cells[j * wide + i];
       if (d >= far) continue;
       const x = ox + x0 + i, z = oz + z0 + j, g = relief.at(x, z);
-      if (++work % 24 === 0) yield;
+      if (++work % 12 === 0) yield;
       if (!g) continue;
       const inside = d <= 1;
       let target = inside ? floor : Math.round(floor + (g.y - floor) * smooth(d / far));

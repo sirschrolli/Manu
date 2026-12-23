@@ -1,13 +1,13 @@
 // Das Feenreich: sanfte Hügel im ewigen Abendlicht, Mondseen, Pilzhaine und darüber schwebende Eilande. Höhen und Gegenden wie in Java (fae/FaeTerrain,
 // FaeSurface); der Boden ist hier nur so dick, wie man gräbt.
 import { Noise, ramp } from "./noise.js";
-import { columns, COLUMNS, Layer, N, nearest, NONE, PATCHES, sample, steep, STEP, under } from "./piece.js";
+import { columns, COLUMNS, each, Layer, N, nearest, PATCHES, samples, steep, under } from "./piece.js";
 
 const n = (salt, first, ...strengths) => new Noise("fae", salt, first, strengths);
 const LAKES = n(1, -9, 1, 0.8, 0.4), ZONE = n(2, -9, 1, 0.5), VEGETATION = n(3, -9, 1, 0.6, 0.3), TEMPERATURE = n(4, -10, 1, 0.7, 0.3), HILLS = n(5, -8, 1, 0.55, 0.25);
 const RUGGED = n(6, -9, 1, 0.4), BUMPS = n(7, -6, 1, 0.5), MOUNDS = n(8, -6, 1, 0.3), ISLES = n(9, -6, 1, 1, 0.5), ISLE_MASK = n(10, -8, 1, 0.6), SURFACE = n(11, -5, 1, 1);
 
-const SEA = 62, BASE = 70, ISLE = 132;
+const SEA = 61, BASE = 70, ISLE = 132;
 export const lands = ["fae_meadows", "glimmerwood", "fae_mushroom_grove", "moonlit_lakes", "thornwild"];
 const [MEADOWS, WOOD, GROVE, LAKE, THORN] = [0, 1, 2, 3, 4];
 const own = name => `kingdomsatwar:${name}`;
@@ -20,9 +20,9 @@ export const skins = [
 ];
 const [GRASS, MOSS, SOIL, SAND, CLAY, STONE, CALCITE, ISLE_GRASS, ISLE_MOSS] = skins.keys();
 
-export function shape(X, Z) {
-  const lakes = sample(LAKES, X, Z, 16), zone = sample(ZONE, X, Z, 16), wet = sample(VEGETATION, X, Z, 16), warm = sample(TEMPERATURE, X, Z, 32), hills = sample(HILLS, X, Z, 16);
-  const rugged = sample(RUGGED, X, Z, 32), bumps = sample(BUMPS, X, Z), mounds = sample(MOUNDS, X, Z), mask = sample(ISLE_MASK, X, Z, 16);
+export function* shape(X, Z) {
+  const [lakes, zone, wet, warm, hills, rugged, bumps, mounds, mask, spots] = yield* samples(X, Z, [LAKES, 16], [ZONE, 16], [VEGETATION, 16], [TEMPERATURE, 32], [HILLS, 16],
+    [RUGGED, 32], [BUMPS, 4], [MOUNDS, 4], [ISLE_MASK, 16], [SURFACE, 4]);
   const height = new Float32Array(N * N), land = new Uint8Array(N * N);
   let isles = false;
   for (let i = 0; i < N * N; i++) {
@@ -31,19 +31,21 @@ export function shape(X, Z) {
     land[i] = lakes[i] < -0.22 ? LAKE : zone[i] > 0.45 ? THORN : wet[i] > 0.15 ? WOOD : warm[i] < -0.2 ? GROVE : MEADOWS;
     if (mask[i] > 0.35) isles = true;
   }
-  const ground = new Layer(), exact = columns(height), surface = columns(sample(SURFACE, X, Z)), { top, skin } = ground;
+  yield;
+  const ground = new Layer(), exact = columns(height), surface = columns(spots), { top, skin } = ground;
   for (let i = 0; i < COLUMNS; i++) top[i] = Math.floor(exact[i]);
-  for (let i = 0; i < COLUMNS; i++) {
+  yield;
+  yield* each(i => {
     const h = top[i], here = land[nearest(i)], s = surface[i], p = PATCHES[i];
     if (h < SEA - 1) skin[i] = p > 0.75 ? CLAY : s > -0.2 && s < 0.25 ? SAND : SOIL;
     else if (steep(top, i) > 3) skin[i] = p > 0.8 ? CALCITE : STONE;
     else if (h <= SEA && here === LAKE) skin[i] = SAND;
     else skin[i] = here === GROVE ? (s > -0.35 ? MOSS : GRASS) : here === WOOD ? (p > 0.75 ? MOSS : GRASS) : here === THORN ? (p > 0.35 ? SOIL : GRASS) : GRASS;
-  }
+  });
   under(ground, 14);
   const layers = [ground];
   if (isles) {
-    const shapes = sample(ISLES, X, Z), v = new Float32Array(N * N);
+    const [shapes] = yield* samples(X, Z, [ISLES, 4]), v = new Float32Array(N * N);
     let any = false;
     for (let i = 0; i < N * N; i++) {
       v[i] = shapes[i] * 1.4 + ramp(mask[i], 0.22, 0.55, -2, 0.35) - 0.25;
@@ -67,4 +69,4 @@ function isle(v) {
   }
   return layer;
 }
-export const world = { name: "fae", id: "kingdomsatwar:fae_realm", biomes: lands, skins, shape, sea: SEA, step: STEP, none: NONE };
+export const realm = { name: "fae", id: "kingdomsatwar:fae_realm", lands, skins, shape, sea: SEA, fall: 30, high: 110 };

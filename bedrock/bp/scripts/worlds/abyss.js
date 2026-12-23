@@ -2,7 +2,7 @@
 // zusammengehalten von glühenden Weltennähten. Nach Java (abyss/AbyssTerrain, AbyssSurface): Dort ist das ein Raum voller Rauschen, hier sind es drei
 // gewellte Lagen übereinander und Klumpen – das kostet ein Zwanzigstel.
 import { Noise, ramp } from "./noise.js";
-import { columns, COLUMNS, Layer, N, nearest, PATCHES, sample } from "./piece.js";
+import { columns, each, Layer, N, nearest, PATCHES, samples } from "./piece.js";
 
 const n = (salt, first, ...strengths) => new Noise("abyss", salt, first, strengths);
 const SHEETS = [0, 1, 2].map(k => n(1 + k, -7, 1, 0.5, 0.15)), CHOPS = [0, 1, 2].map(k => n(4 + k, -5, 1, 0.6, 0.3)), BLOB = n(7, -6, 1, 0.8, 0.4), MASK = n(8, -8, 1, 0.6, 0.3);
@@ -23,12 +23,12 @@ const [GRASS, SHADE, NETHER, CRIMSON, BLACK, MAGMA, END, MARBLE, VOID, CHAOS, GL
 /** Mitten der drei Lagen; so weit wellen sie sich, so dick sind sie oben und unten */
 const LEVELS = [78, 122, 166], WAVE = 30, UP = 3, DOWN = 5;
 
-export function shape(X, Z) {
-  const mask = sample(MASK, X, Z, 16), warm = sample(WARM, X, Z, 16), wet = sample(WET, X, Z, 16), land = new Uint8Array(N * N), blob = sample(BLOB, X, Z), surface = columns(sample(SURFACE, X, Z));
+export function* shape(X, Z) {
+  const [mask, warm, wet, blob, spots] = yield* samples(X, Z, [MASK, 16], [WARM, 16], [WET, 16], [BLOB, 4], [SURFACE, 4]), land = new Uint8Array(N * N), surface = columns(spots);
   for (let i = 0; i < N * N; i++) land[i] = warm[i] < -0.12 ? (wet[i] > 0 ? LANDS : CHASM) : warm[i] > 0.12 ? (wet[i] < 0 ? EMBER : WRECK) : SEAM;
   const layers = [];
-  LEVELS.forEach((level, k) => {
-    const sheet = sample(SHEETS[k], X, Z, 8), chop = sample(CHOPS[k], X, Z), v = new Float32Array(N * N), middle = new Float32Array(N * N);
+  for (const [k, level] of LEVELS.entries()) {
+    const [sheet, chop] = yield* samples(X, Z, [SHEETS[k], 8], [CHOPS[k], 4]), v = new Float32Array(N * N), middle = new Float32Array(N * N);
     let any = false;
     for (let i = 0; i < N * N; i++) {
       const gate = ramp(mask[i] * (k === 1 ? 1 : -1) + 0.12, -0.25, 0.25, -1.2, 0.25);
@@ -38,20 +38,20 @@ export function shape(X, Z) {
       middle[i] = level + WAVE * sheet[i];
       if (v[i] > 0) any = true;
     }
-    if (!any) return;
+    if (!any) continue;
     const layer = new Layer(), exact = columns(v), center = columns(middle), { top, low, skin } = layer;
-    for (let i = 0; i < COLUMNS; i++) {
+    yield* each(i => {
       const s = exact[i];
-      if (s <= 0) continue;
+      if (s <= 0) return;
       const j = i & ~65, p = PATCHES[i], q = surface[i], here = land[nearest(i)];
       top[i] = Math.floor(center[i] + UP * Math.min(1.6, s * 2));
       low[i] = Math.min(top[i], Math.floor(center[j] - DOWN * Math.min(3, Math.max(0, exact[j]) * 2.4) * (0.8 + 0.3 * PATCHES[j])));
       skin[i] = here === LANDS ? (p > 0.95 ? STONE : GRASS) : here === CHASM ? SHADE : here === EMBER ? (p > 1.05 ? MAGMA : q > 0.35 ? CRIMSON : q < -0.45 ? BLACK : NETHER)
         : here === WRECK ? (q > 0.4 ? MARBLE : q < -0.4 ? (p > 0.3 ? MOSS : VOID) : END)
           : Math.abs(q) < 0.07 ? GLOW : q > 0.5 ? GRASS : q > 0.25 ? SHADE : q < -0.5 ? NETHER : q < -0.3 ? END : CHAOS;
-    }
+    });
     layers.push(layer);
-  });
+  }
   return { X, Z, layers, land, floating: true };
 }
-export const world = { name: "abyss", id: "kingdomsatwar:the_abyss", biomes: lands, skins, shape };
+export const realm = { name: "abyss", id: "kingdomsatwar:the_abyss", lands, skins, shape, fall: -40, home: 122 };

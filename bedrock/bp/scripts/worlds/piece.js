@@ -26,6 +26,24 @@ export function sample(noise, X, Z, step = STEP) {
   return out;
 }
 
+/** Mehrere Rauschen nacheinander, nach jedem eine Pause: `const [a, b] = yield* samples(X, Z, [LAKES, 16], [HILLS, 8])`. */
+export function* samples(X, Z, ...wanted) {
+  const out = [];
+  for (const [noise, step] of wanted) {
+    out.push(sample(noise, X, Z, step));
+    yield;
+  }
+  return out;
+}
+
+/** Alle Säulen in vier Schritten: `yield* each(i => { … })`. */
+export function* each(paint) {
+  for (let i = 0; i < COLUMNS; i++) {
+    paint(i);
+    if ((i & 1023) === 1023) yield;
+  }
+}
+
 /** Stützstellen -> Säulen (64 × 64, erst x, dann z). */
 export function columns(grid) {
   const out = new Float32Array(COLUMNS);

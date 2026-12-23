@@ -10,6 +10,7 @@
 // Nachrichten (core/bus.js): place_entered { player, id, first, place }, person_placed { entity, place, occasion, details }, place_built { place }.
 import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { read, write } from "../core/store.js";
 import { every, report } from "../core/time.js";
 import { variants } from "./build.js";
@@ -232,7 +233,7 @@ function populate(place) {
 }
 
 export function watch() {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const name = worldOf(player.dimension);
     if (!name) continue;
     const { x, y, z } = player.location;

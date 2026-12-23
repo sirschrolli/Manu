@@ -127,7 +127,7 @@ class Sample:
             self.parts.append((part["name"], part["info"], (x0, y0, z0), cells.reshape(shape).transpose(0, 2, 1)))
             first, done = last, done + size
         self.frames()
-        self.parts = [(n, i, o, None if c is None else repair(self.data["palette"], self.sea(o, c))) for n, i, o, c in self.parts]
+        self.parts = [(n, i, *((o, None) if c is None else bedded(self.data["palette"], o, repair(self.data["palette"], self.sea(o, c))))) for n, i, o, c in self.parts]
 
     def sea(self, origin, cells) -> np.ndarray:
         """Meerwasser bleibt, wie es ist (−1): Wasser zu setzen ist auf Bedrock teuer – jeder Block kommt in eine Warteschlange, und die wird mit
@@ -344,6 +344,34 @@ def repair(java: list, cells: np.ndarray) -> np.ndarray:
     return changed
 
 
+def bedded(java: list, origin, cells: np.ndarray):
+    """Sand und Kies, unter denen das Muster das Gelände lässt, wie es ist, bekommen eine feste Lage: Liegt dort eine Höhle oder Wasser, fiele sonst auf
+    Bedrock alles hinab (in der Kampfgrube waren es über vierhundert Blöcke). Gibt Ursprung und Feld zurück, wenn nötig eine Schicht tiefer."""
+    found = {}
+    for i, state in enumerate(java):
+        name = state.partition("[")[0].removeprefix("minecraft:").removeprefix("suspicious_")
+        if name in STEADY and state.startswith("minecraft:") or name.endswith("_concrete_powder"):
+            found[i] = STEADY.get(name, "minecraft:stone")
+    here = np.isin(cells, list(found))
+    if not here.any():
+        return origin, cells
+    if here[:, 0, :].any():
+        cells = np.concatenate([np.full((cells.shape[0], 1, cells.shape[2]), -1, cells.dtype), cells], axis=1)
+        here = np.isin(cells, list(found))
+        origin = (origin[0], origin[1] - 1, origin[2])
+    bare = np.zeros_like(here)
+    bare[:, :-1, :] = here[:, 1:, :] & (cells[:, :-1, :] < 0)
+    if bare.any():
+        cells = cells.copy()
+        above = np.full_like(cells, -1)
+        above[:, :-1, :] = cells[:, 1:, :]
+        for i, firm in found.items():
+            if firm not in java:
+                java.append(firm)
+            cells[bare & (above == i)] = java.index(firm)
+    return origin, cells
+
+
 CORNERS = ("straight", "inner_left", "inner_right", "outer_left", "outer_right")
 LEFT = {"north": "west", "west": "south", "south": "east", "east": "north"}
 
@@ -450,23 +478,84 @@ GATES = {f"{MOD}:{n}" for n in ("dungeon_gate", "dungeon_exit", "void_rift", "ab
                                 "wishing_well", "sacrifice_altar", "seal_plate", "seal_socket", "golden_idol", "temple_door", "symbol_stone")}
 
 
+#: Mehr gesetzte Blöcke hat keine Kachel (außer einer einzelnen Schicht): Sie entsteht in einem einzigen Schritt, je Block etwa zwei Mikrosekunden auf
+#: dem Server, auf einem Handy das Vierfache – und der Schritt soll nicht zu spüren sein.
+FULL = 3000
+#: Was am Block darüber hängt oder ohne ihn zerfällt
+HANGS = re.compile(r"vines|hanging_(?:moss|roots)|spore_blossom|icicle|cocoon|kelp|tall_seagrass")
+
+
+def _hanging(palette) -> np.ndarray:
+    """Je Eintrag der Palette: Braucht er den Block darüber?"""
+    out = []
+    for name, states in palette:
+        s = dict(states)
+        out.append(bool(HANGS.search(name) or s.get("hanging") in (True, 1) or s.get("attachment") == "hanging" or s.get("upper_block_bit") is False
+                        or name.endswith("_door") and "trapdoor" not in name))
+    return np.array(out + [False])
+
+
+def _leaning(structure: Structure) -> np.ndarray:
+    """Zellen, die zusammen mit der Zelle darüber gesetzt werden müssen (Türen, hohe Pflanzen, hängende Laternen, mehrteilige Blöcke)."""
+    b = structure.blocks
+    air = np.array([name == "minecraft:air" for name, _ in structure.palette] + [True])
+    out = np.zeros(b.shape, bool)
+    out[:, :-1, :] = _hanging(structure.palette)[b[:, :-1, :]] & (b[:, 1:, :] >= 0) & ~air[b[:, 1:, :]]
+    parts = [(name, dict(states).get("minecraft:multi_block_part")) for name, states in structure.palette] + [(None, None)]
+    many = np.array([part is not None for _, part in parts])
+    for x, y, z in np.argwhere(many[b[:, :-1, :]]):
+        name, part = parts[b[x, y, z]]
+        above = parts[b[x, y + 1, z]]
+        if above[0] == name and above[1] is not None and above[1] != part:
+            out[x, y, z] = True
+    return out
+
+
+def _slabs(used: np.ndarray):
+    """Schnitthöhen einer Kachel, so dass keine Scheibe mehr als FULL Blöcke hat."""
+    layers = used.sum(axis=(0, 2))
+    cuts, full = [], 0
+    for y, n in enumerate(layers):
+        if full and full + n > FULL:
+            cuts.append(y)
+            full = 0
+        full += int(n)
+    return cuts
+
+
 def tiles(structure: Structure):
-    """Schneidet in Kacheln, jede knapp um ihren Inhalt; gibt (Ecke, Kachel) zurück."""
+    """Schneidet in Kacheln, jede knapp um ihren Inhalt, volle in Scheiben von unten nach oben; gibt (Ecke, Kachel) zurück."""
     sx, sy, sz = structure.size
-    used = structure.blocks >= 0
+    leaning = _leaning(structure)
     for x in range(0, sx, TILE):
         for z in range(0, sz, TILE):
             for y in range(0, sy, TILE_HEIGHT):
-                part = used[x:x + TILE, y:y + TILE_HEIGHT, z:z + TILE]
-                if not part.any():
+                part = structure.blocks[x:x + TILE, y:y + TILE_HEIGHT, z:z + TILE]
+                if not (part >= 0).any():
                     continue
-                lo, hi = [], []
-                for axis in range(3):
-                    hit = np.flatnonzero(part.any(axis=tuple(a for a in range(3) if a != axis)))
-                    lo.append(int(hit[0]))
-                    hi.append(int(hit[-1]) + 1)
-                corner = (x + lo[0], y + lo[1], z + lo[2])
-                yield corner, structure.cut(*corner, x + hi[0], y + hi[1], z + hi[2])
+                # zu welcher Scheibe gehört eine Zelle? Was hängt, geht mit seinem Halt.
+                slab = np.zeros(part.shape, np.int16)
+                for cut in _slabs(part >= 0):
+                    slab[:, cut:, :] += 1
+                lean = leaning[x:x + TILE, y:y + TILE_HEIGHT, z:z + TILE]
+                for k in range(part.shape[1] - 2, -1, -1):
+                    slab[:, k, :][lean[:, k, :]] = slab[:, k + 1, :][lean[:, k, :]]
+                for number in range(int(slab.max()) + 1):
+                    mine = (slab == number) & (part >= 0)
+                    if not mine.any():
+                        continue
+                    lo, hi = [], []
+                    for axis in range(3):
+                        hit = np.flatnonzero(mine.any(axis=tuple(a for a in range(3) if a != axis)))
+                        lo.append(int(hit[0]))
+                        hi.append(int(hit[-1]) + 1)
+                    corner = (x + lo[0], y + lo[1], z + lo[2])
+                    piece = structure.cut(*corner, x + hi[0], y + hi[1], z + hi[2])
+                    piece.blocks[~mine[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]] = -1
+                    if piece.water is not None:
+                        piece.water &= piece.blocks >= 0
+                    piece.block_entities = {p: v for p, v in piece.block_entities.items() if piece.blocks[p] >= 0}
+                    yield corner, piece.compact()
 
 
 def rows(cells, origin, low=-1, high=4) -> list:

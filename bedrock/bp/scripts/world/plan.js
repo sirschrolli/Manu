@@ -2,6 +2,7 @@
 // Häufigkeiten der Java-Mod je Biom), ein Platz gesucht, geebnet und gebaut – weit genug voraus, dass es beim Ankommen schon immer da war.
 import { BiomeTypes, system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
+import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
 import { landscape, raise, variants, work } from "./build.js";
 import { RULES } from "./generated/rules.js";
@@ -147,9 +148,11 @@ async function develop(name, cx, cz) {
   const shore = sure ? undefined : await work(findShore(dimension, rules.shore, x, z, area, dice), "Ufersuche");
   if (shore) kinds = [shore.kind, ...kinds];
   if (kinds.length || deep) {
-    const r = Math.min(124, Math.max(...kinds.slice(0, 4).map(reach), deep ? reach(deep) : 0) + 40);
-    const mid = shore ?? { x, z };
-    const box = { x0: Math.max(area.x0 - 16, mid.x - r), z0: Math.max(area.z0 - 16, mid.z - r), x1: Math.min(area.x1 + 16, mid.x + r), z1: Math.min(area.z1 + 16, mid.z + r) };
+    const r = Math.min(124, Math.max(0, ...kinds.slice(0, 4).map(reach)) + 40), mid = shore ?? { x, z }, around = [[mid.x, mid.z, r]];
+    // (gegraben wird an der ersten Stelle, auch wenn der Strand woanders liegt)
+    if (deep) around.push([x, z, Math.min(124, reach(deep) + 24)]);
+    const box = { x0: Math.max(area.x0 - 16, Math.min(...around.map(a => a[0] - a[2]))), z0: Math.max(area.z0 - 16, Math.min(...around.map(a => a[1] - a[2]))),
+      x1: Math.min(area.x1 + 16, Math.max(...around.map(a => a[0] + a[2]))), z1: Math.min(area.z1 + 16, Math.max(...around.map(a => a[1] + a[2]))) };
     const within = { x0: Math.max(area.x0, box.x0 + 8), z0: Math.max(area.z0, box.z0 + 8), x1: Math.min(area.x1, box.x1 - 8), z1: Math.min(area.z1, box.z1 - 8) };
     await withLoaded(dimension, box, async () => {
       const relief = new Relief(dimension);
@@ -229,7 +232,7 @@ async function watchtower(dimension, cx, cz, dice, relief, box) {
 // ------------------------------------------------------------------------------------------------ Der Bauhof
 /** Sieht nach, wer wo ist, und stellt leere Felder in die Schlange. */
 function look() {
-  for (const player of world.getAllPlayers()) {
+  for (const player of everyone()) {
     const name = worldOf(player.dimension);
     if (!name || !RULES.worlds[name] || PRIVATE.has(name)) continue;
     const { x, z } = player.location;
@@ -246,7 +249,7 @@ export const PRIVATE = new Set();
 
 /** Das Feld, das einem Spieler am nächsten liegt; was keiner mehr braucht, fällt heraus. */
 function next() {
-  const players = world.getAllPlayers();
+  const players = everyone();
   let best, low = Infinity;
   for (const [key, [name, cx, cz]] of queue) {
     const d = Math.min(...players.filter(p => worldOf(p.dimension) === name).map(p => Math.hypot((cx + 0.5) * CELL - p.location.x, (cz + 0.5) * CELL - p.location.z)));
@@ -287,15 +290,17 @@ export async function settleCell(name, cx, cz) {
   }
 }
 
+/** Weiter sucht das Spiel nicht nach einem Biom (breitere Kästen lehnt es ab). */
+const FARTHEST = 3200;
 /**
  * Das nächste Bauwerk einer Art: eins, das schon steht oder vorgemerkt ist – sonst wird im nächsten passenden Biom eins vorgemerkt, das genau dort
  * entsteht, sobald jemand hinkommt. So führt eine Karte oder ein Auftrag nie ins Leere. Gibt einen Place zurück (oder undefined).
  */
-export async function nearest(kind, dimension, location, { within = 1500, reach: far = 3200 } = {}) {
+export async function nearest(kind, dimension, location, { within = 1500, reach: far = FARTHEST } = {}) {
   const name = worldOf(dimension), known = placesNear(dimension, location, within, kind, true)[0];
   if (known || !name || !SITES[kind] || RULES.alone[kind]) return known ?? placesNear(dimension, location, 20000, kind, true)[0];
   return work((function* () {
-    for (const size of [768, 1536, far]) {
+    for (const size of [768, 1536, Math.min(far, FARTHEST)]) {
       const found = [];
       for (const biome of RULES.homes[kind] ?? []) {
         const at = biomeNear(dimension, biome, location.x, location.z, size);
@@ -321,7 +326,7 @@ export const prepareUnique = () => work(findUnique(), "Einmaliges");
 let ready = false;
 world.afterEvents.worldLoad.subscribe(() => {
   every(20, () => {
-    if (!world.getAllPlayers().length) return;
+    if (!everyone().length) return;
     if (!ready) {
       ready = true;
       work(findUnique(), "Einmaliges").then(() => every(40, look, "Bauhof"));

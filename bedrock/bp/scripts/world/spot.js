@@ -58,7 +58,7 @@ export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = fa
     if (area.x1 - area.x0 < size[2] - size[0] || area.z1 - area.z0 < size[3] - size[1]) continue;
     for (const [cx, cz] of around(x, z, area, size)) {
       const px = Math.max(area.x0 - size[0], Math.min(area.x1 - size[2], cx)), pz = Math.max(area.z0 - size[1], Math.min(area.z1 - size[3], cz));
-      const found = test({ kind, site, spec, size, dimension, relief, x: px, z: pz, must });
+      const found = yield* test({ kind, site, spec, size, dimension, relief, x: px, z: pz, must });
       yield;
       if (!found) continue;
       const cost = found.cost + Math.hypot(px - x, pz - z) / 40;
@@ -74,17 +74,17 @@ function limit(kind, size, must) {
   return FLAT[kind] ?? Math.min(10, 5 + Math.max(size[2] - size[0], size[3] - size[1]) / 14);
 }
 
-function land({ kind, site, spec, size, relief, x, z, must }) {
+function* land({ kind, site, spec, size, relief, x, z, must }) {
   const step = Math.max(4, Math.round((size[2] - size[0]) / 10));
-  const s = relief.survey(x + size[0], z + size[1], x + size[2], z + size[3], step);
+  const s = yield* relief.scan(x + size[0], z + size[1], x + size[2], z + size[3], step);
   if (!s.n || s.none > s.n * (must ? 0.5 : 0.05)) return undefined;
   if (s.water > (must ? 0.6 : 0.12) || s.built > (must ? 0.2 : 0.03) || s.spread > limit(kind, size, must)) return undefined;
   const floor = Math.max(s.middle, SEA[site.world] ?? -64);
   return { y: floor + 1 - (site.ground === "rock" ? 31 : 0), cost: s.spread + s.water * 12 + s.built * 60, spread: s.spread };
 }
 
-function seabed({ kind, site, spec, size, relief, x, z, must }) {
-  const s = relief.survey(x + size[0], z + size[1], x + size[2], z + size[3], Math.max(4, Math.round((size[2] - size[0]) / 8)));
+function* seabed({ kind, site, spec, size, relief, x, z, must }) {
+  const s = yield* relief.scan(x + size[0], z + size[1], x + size[2], z + size[3], Math.max(4, Math.round((size[2] - size[0]) / 8)));
   if (!s.n || s.none) return undefined;
   const [least, most] = DEPTH[kind] ?? [Math.min(spec.box[4] + 2, 24), 90], depth = SEA[site.world] - s.middle;
   if (depth < least * (must ? 0.6 : 1) || depth > most || s.water < (must ? 0.6 : 0.98) || s.spread > (must ? 26 : 9)) return undefined;
@@ -93,8 +93,8 @@ function seabed({ kind, site, spec, size, relief, x, z, must }) {
   return { y, cost: s.spread + Math.max(0, least - depth) };
 }
 
-function water({ kind, site, spec, size, relief, x, z, must }) {
-  const s = relief.survey(x + size[0], z + size[1], x + size[2], z + size[3], Math.max(4, Math.round((size[2] - size[0]) / 7)));
+function* water({ kind, site, spec, size, relief, x, z, must }) {
+  const s = yield* relief.scan(x + size[0], z + size[1], x + size[2], z + size[3], Math.max(4, Math.round((size[2] - size[0]) / 7)));
   const sea = SEA[site.world], [least, most] = DEPTH[kind] ?? [6, 90];
   if (!s.n || s.none || s.water < (must ? 0.7 : 0.98)) return undefined;
   const depth = sea - s.middle;
@@ -103,10 +103,11 @@ function water({ kind, site, spec, size, relief, x, z, must }) {
 }
 
 /** Am Ufer: vorne Wasser, hinten Land. */
-function coast({ site, spec, relief, x, z, must }) {
+function* coast({ site, spec, relief, x, z, must }) {
   const [sx, sz] = SEAWARD[spec.turn ?? 0], sea = SEA[site.world];
   let wet = 0, dry = 0, n = 0, high = 0;
   for (let along = -14; along <= 14; along += 7) {
+    yield;
     for (const out of [10, 16, 22]) {
       const g = relief.at(x + sx * out - sz * along, z + sz * out + sx * along);
       if (g?.water >= 1) wet++;
@@ -125,10 +126,11 @@ function coast({ site, spec, relief, x, z, must }) {
 }
 
 /** An der Kante einer Insel: vorne nichts, hinten fester Grund. */
-function edge({ spec, relief, x, z, must }) {
+function* edge({ spec, relief, x, z, must }) {
   const [sx, sz] = SEAWARD[spec.turn ?? 0];
   let open = 0, firm = 0, sum = 0;
   for (let along = -8; along <= 8; along += 4) {
+    yield;
     for (const out of [9, 14, 20]) if (!relief.at(x + sx * out - sz * along, z + sz * out + sx * along)) open++;
     for (const back of [-2, -7, -12]) {
       const g = relief.at(x + sx * back - sz * along, z + sz * back + sx * along);
@@ -143,16 +145,17 @@ function edge({ spec, relief, x, z, must }) {
 }
 
 /** Schwebend über einer Insel */
-function air({ size, relief, x, z }) {
-  const s = relief.survey(x + size[0], z + size[1], x + size[2], z + size[3], 8);
+function* air({ size, relief, x, z }) {
+  const s = yield* relief.scan(x + size[0], z + size[1], x + size[2], z + size[3], 8);
   if (s.n < 3) return undefined;
   return { y: Math.min(200, s.high + 30), cost: s.none / 4 };
 }
 
 /** Lavameer der Unterwelt: die Oberfläche muss offen sein */
-function lava({ spec, size, dimension, x, z, must }) {
+function* lava({ spec, size, dimension, x, z, must }) {
   let good = 0, n = 0;
   for (let i = 0; i < 4; i++) {
+    yield;
     for (let j = 0; j < 4; j++) {
       const px = Math.round(x + size[0] + ((size[2] - size[0]) * i) / 3), pz = Math.round(z + size[1] + ((size[3] - size[1]) * j) / 3);
       n++;
@@ -181,7 +184,7 @@ export function caveFloor(dimension, x, z, high, low = 32) {
   return undefined;
 }
 
-function cave({ spec, size, dimension, relief, x, z, must }) {
+function* cave({ spec, size, dimension, relief, x, z, must }) {
   try {
     const middle = caveFloor(dimension, x, z, 100);
     if (!middle || middle.y < 32) return undefined;
@@ -190,7 +193,7 @@ function cave({ spec, size, dimension, relief, x, z, must }) {
     // das Gelände dieser Höhle, nicht die Decke der Unterwelt
     relief.from = middle.y + 7;
     relief.columns.clear();
-    const s = relief.survey(x + size[0], z + size[1], x + size[2], z + size[3], 6);
+    const s = yield* relief.scan(x + size[0], z + size[1], x + size[2], z + size[3], 6);
     if (!s.n || s.none > s.n || s.spread > (must ? 24 : 9)) return undefined;
     return { y: s.middle + 1, cost: s.spread + Math.max(0, tall - middle.free) + (s.middle <= LAVA ? 20 : 0) };
   } catch {
