@@ -17,7 +17,7 @@ import { chance, dist, facing, randInt } from "../../core/vec.js";
 import { walkTo } from "../../core/walk.js";
 import { time } from "../clock.js";
 import { fighter, overworldPlayers } from "../frame.js";
-import { biomeAt, blockAt, isFirm, overworld, seasonal } from "../land.js";
+import { biomeAt, blockAt, isFirm, overworld, seasonal, surface } from "../land.js";
 import { isMonster } from "../monsters.js";
 import { near } from "../places.js";
 import { COFFIN, keyOf, lid, occupiedBy, partsOf } from "./coffin.js";
@@ -164,15 +164,22 @@ afterDamage("Vampirbiss", hit => {
 });
 
 // ------------------------------------------------------------------------------------------- Der Sarg
-/** Der nächste freie Sarg: keiner, in dem schon jemand liegt oder den ein anderer Vampir für sich hat. */
-function findCoffin(entity) {
-  const { dimension } = entity, at = entity.location, taken = new Set([...minds.values()].map(m => m.coffin).filter(Boolean));
+/** Vampirdorf (`place.id`) -> die Särge seiner Bewohner, „x,y,z“ */
+const homes = new Map();
+function bedsOf(village) {
+  if (!homes.has(village.id)) homes.set(village.id, village.people().flatMap(({ details: { bed } }) => (bed ? [keyOf(bed)] : [])));
+  return homes.get(village.id);
+}
+/** Der nächste freie Sarg: keiner, in dem schon jemand liegt, den ein anderer Vampir für sich hat oder in dem ein Bewohner des Dorfs schläft. */
+export function findCoffin(entity) {
+  const { dimension } = entity, at = entity.location;
+  const taken = new Set([...[...minds.values()].map(m => m.coffin).filter(Boolean), ...near(dimension, at, 120, "village_vampire").flatMap(bedsOf)]);
   let best, least = Infinity;
   try {
     const found = dimension.getBlocks(new BlockVolume({ x: at.x - 20, y: at.y - 6, z: at.z - 20 }, { x: at.x + 20, y: at.y + 6, z: at.z + 20 }), { includeTypes: [COFFIN] }, true);
     for (const pos of found.getBlockLocationIterator()) {
       const half = dimension.getBlock(pos), parts = partsOf(half), key = parts && keyOf(parts.head);
-      if (!parts || half.permutation.getState("kaw:occupied") || occupiedBy.has(key) || taken.has(key)) continue;
+      if (!parts || half.permutation.getState("kaw:occupied") || occupiedBy.has(key) || taken.has(key) || taken.has(keyOf(parts.foot))) continue;
       const far = dist(pos, at);
       if (far < least) [best, least] = [key, far];
     }
@@ -260,7 +267,7 @@ every(300, () => {
     const village = near(player.dimension, player.location, 64, "village_vampire")[0];
     if (!village || count(village, 48) >= odds.village) continue;
     const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 20, x = Math.floor(village.x + Math.cos(a) * r), z = Math.floor(village.z + Math.sin(a) * r);
-    const ground = player.dimension.getTopmostBlock({ x, z });
-    if (ground && isFirm(ground) && Math.abs(ground.y - village.y) < 8 && Math.hypot(player.location.x - x, player.location.z - z) > 12) player.dimension.spawnEntity(VAMPIRE, { x: x + 0.5, y: ground.y + 1, z: z + 0.5 });
+    const land = surface(player.dimension, x, z);
+    if (land && isFirm(land.block) && Math.abs(land.y - 1 - village.y) < 8 && Math.hypot(player.location.x - x, player.location.z - z) > 12) player.dimension.spawnEntity(VAMPIRE, { x: x + 0.5, y: land.y, z: z + 0.5 });
   }
 }, "Vampirdorf");

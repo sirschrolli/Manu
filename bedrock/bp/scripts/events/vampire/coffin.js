@@ -22,7 +22,7 @@ const NIGHT = 13000, REST = 100;
 const STEP = { north: { x: 0, z: -1 }, south: { x: 0, z: 1 }, east: { x: 1, z: 0 }, west: { x: -1, z: 0 } };
 /** Spieler-Kennung -> { player, at (Kopfteil), ticks } */
 const sleepers = new Map();
-/** Särge, in denen ein Vampir schläft (mob.js): „x,y,z“ des Kopfteils -> sein Name */
+/** Särge, in denen ein Vampir schläft (mob.js, villages.js): „x,y,z“ des Kopfteils -> sein Name */
 export const occupiedBy = new Map();
 export const keyOf = ({ x, y, z }) => `${x},${y},${z}`;
 
@@ -53,7 +53,11 @@ export function lieDown(player, target) {
   const inside = occupiedBy.get(keyOf(parts.head));
   if (inside) return say(player, "sleeper", inside), false;
   if (!isVampire(player)) return say(player, "not_vampire"), false;
-  if (target.permutation.getState(OCCUPIED)) return false;
+  if (target.permutation.getState(OCCUPIED)) {
+    if ([...sleepers.values()].some(other => keyOf(other.parts.head) === keyOf(parts.head))) return false;
+    // (jemand hat die Welt verlassen, während er darin lag)
+    lid(target.dimension, parts, false);
+  }
   // sein Ort zum Wiederkommen, auch wenn er jetzt nicht schläft
   player.setSpawnPoint({ dimension: target.dimension, ...parts.head });
   if (phase(player) !== "day") return say(player, "no_sleep"), false;
@@ -92,10 +96,10 @@ export function rise(player) {
 
 every(10, () => {
   if (!sleepers.size) return;
-  for (const sleeper of [...sleepers.values()]) {
+  for (const [id, sleeper] of [...sleepers]) {
     const { player, parts, dimension } = sleeper;
     if (!player.isValid) {
-      sleepers.delete(player.id);
+      sleepers.delete(id);
       lid(dimension, parts, false);
       continue;
     }

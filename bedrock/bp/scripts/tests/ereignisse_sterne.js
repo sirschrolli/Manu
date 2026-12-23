@@ -76,12 +76,15 @@ probe("Wilde Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
   for (const name of ["charge", "bolt", "horn"]) {
     life(me).resetToMaxValue();
     hunt.art = undefined;
+    // (der Sturmritt reicht gut zwanzig Blöcke weit: von nahem muss er treffen)
+    if (name === "charge") hunt.lord.entity.teleport({ x: me.location.x + 10, y: me.location.y + 5, z: me.location.z });
+    await wait(1);
     hunt.begin(name);
     const packs = hunt.hounds.length, hp = life(me).currentValue;
     for (let i = 0; i < 60 && hunt.art; i++) await wait(1);
     lost.push(`${name} ${(hp - life(me).currentValue).toFixed(1)}`);
     if (name === "horn") equal(hunt.hounds.length, packs + 2, "zwei Hunde mehr");
-    if (name === "bolt") ok(hp - life(me).currentValue > 2, "Blitz trifft den Stehenden nicht");
+    else ok(hp - life(me).currentValue > 2, `${name} trifft den Stehenden nicht: ${lost.at(-1)}`);
   }
   console.warn(`[KAW] Wilde Jagd: ${lost.join(", ")}`);
   // Rage und Griff

@@ -110,9 +110,11 @@ export const isBuilt = known(id => {
 let above;
 export const overworld = () => (above ??= world.getDimension("overworld"));
 
+/** Am Rand der geladenen Welt gibt das Spiel mitunter Blöcke her, die man nichts fragen darf: Die gelten als nicht geladen. */
+const live = block => (block?.isValid ? block : undefined);
 export function blockAt(dimension, at) {
   try {
-    return dimension.getBlock(at);
+    return live(dimension.getBlock(at));
   } catch {
     return undefined;
   }
@@ -129,7 +131,7 @@ const isWood = known(id => isLog(id) || isLeaves(id) || isAir(id) || isPlant(id)
 export function surface(dimension, x, z) {
   let block;
   try {
-    block = dimension.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) });
+    block = live(dimension.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) }));
     // durch Bäume hindurch bis zum Boden (höchstens so tief, wie Bäume hoch sind)
     for (let i = 0; block && i < 48 && isWood(block.typeId); i++) block = block.below();
   } catch {
@@ -154,7 +156,7 @@ const TOP = 319, EVERYTHING = { includePassableBlocks: true, includeLiquidBlocks
 /** Was an dieser Stelle ganz oben ist – auch Laub, Pflanzen und Wasser. `from`: Höhe, ab der gesucht wird (wo sicher nichts höher ragt, geht es schneller). */
 export function crown(dimension, x, z, from = TOP) {
   try {
-    return dimension.getBlockBelow({ x: Math.floor(x), y: Math.min(TOP, Math.floor(from)), z: Math.floor(z) }, EVERYTHING);
+    return live(dimension.getBlockBelow({ x: Math.floor(x), y: Math.min(TOP, Math.floor(from)), z: Math.floor(z) }, EVERYTHING));
   } catch {
     return undefined;
   }

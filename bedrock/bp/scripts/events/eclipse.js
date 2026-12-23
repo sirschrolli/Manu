@@ -52,14 +52,18 @@ world.afterEvents.worldLoad.subscribe(guard("Finsternis", () => setAhead(own().a
 
 /** Hat jemand die Uhr verstellt (Befehl, anderes Addon), während sie vorging? Dann gilt, was er gestellt hat. */
 function disturbed() {
-  if (!own().ahead) return false;
   const now = time();
-  return now < TOTAL_START - 40 || now > TOTAL_END + 200 || day() !== running("eclipse")?.day;
+  return now < TOTAL_START - 40 || now > TOTAL_END + 200 || day() !== running("eclipse").day;
 }
+/** Zwischen dem Ende und dem Lidschlag, hinter dem die Uhr zurückspringt. */
+let returning = false;
 
 defineEvent("eclipse", {
   due() {
-    if (own().ahead && disturbed()) {
+    if (own().ahead && !running("eclipse")) {
+      // vorbei – und mitten im Lidschlag wurde die Welt verlassen
+      if (!returning) shift(0);
+    } else if (own().ahead && disturbed()) {
       own().ahead = 0;
       setAhead(0);
       remember();
@@ -84,7 +88,10 @@ defineEvent("eclipse", {
       shift(NIGHT - TOTAL_START);
       overworldPlayers().forEach(dress);
       titleAll(["§6§l", t("title.kingdomsatwar.eclipse")], ["§7", t("title.kingdomsatwar.eclipse.subtitle")], { fadeIn: 20, stay: 70, fadeOut: 30 });
-      for (const player of fighters()) summonAround(player, { count: 3, near: 16, far: 32, crowd: CROWD, radius: 36, tries: 15, up: 20 });
+      // (wie dunkel es ist, weiß die Welt erst ein paar Ticks nach dem Sprung der Uhr)
+      later(20, () => {
+        for (const player of isEclipse() ? fighters() : []) summonAround(player, { count: 3, near: 16, far: 32, crowd: CROWD, radius: 36, tries: 15, up: 20 });
+      }, "Finsternis: Monster");
     }, "Finsternis");
     narrate(overworldPlayers(), "eclipse");
     return { players: [] };
@@ -96,7 +103,11 @@ defineEvent("eclipse", {
   end() {
     if (own().ahead) {
       for (const player of overworldPlayers()) blink(player, { red: 1, green: 0.95, blue: 0.8 }, 0.25, 0.15, 1.4);
-      later(5, () => own().ahead && shift(0), "Finsternis: Rückkehr der Sonne");
+      returning = true;
+      later(5, () => {
+        returning = false;
+        if (own().ahead) shift(0);
+      }, "Finsternis: Rückkehr der Sonne");
     }
     for (const player of overworldPlayers()) {
       undress(player);

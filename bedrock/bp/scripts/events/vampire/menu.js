@@ -19,7 +19,8 @@ export function openVampire(player) {
       points ? hud("bonus", bloodDamage(points).toFixed(1), (bloodSpeed(points) * 100).toFixed(1), 2 * points + 3 * rank(player, "life_drain")) : hud("hungry"),
       ...(points ? [hud("fades", minutes(nextExpiry(player)))] : []),
       join(now === "day" ? "§6" : "§9", hud(now === "none" ? "timeless" : now)),
-      join("§4", pathLine(player)),
+      join("§4", pathLine(player)), "",
+      join("§8", t("gui.kingdomsatwar.character.vampire.keeps")),
     ),
     entries: [
       { text: t("gui.kingdomsatwar.blood_path.title"), info: unspent(player) ? join("§6", t("gui.kingdomsatwar.blood_path.points", unspent(player))) : pathLine(player), icon: "textures/kaw/gui/vampire/emblem", run: () => openPath(player) },

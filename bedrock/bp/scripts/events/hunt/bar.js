@@ -1,6 +1,5 @@
 // Die Leiste des Wilden Jägers: Sie gehört zu den Bossleisten (tools/kaw/bossbars.json). Dem Namen des Wesens geht dasselbe unsichtbare Kennzeichen
 // voraus wie bei den Bossen (boss/core/bar.js); fehlt die Oberfläche dazu, steht dort einfach sein Name über dem Balken von Minecraft.
-import { world } from "@minecraft/server";
 import { everyone } from "../../core/everyone.js";
 import { BARS } from "../../data/bars.js";
 

@@ -63,8 +63,10 @@ probe("Blutmond", async ({ ok, equal, player, dimension, at, wait }) => {
   await jump(d, 15000, wait, 5);
   world.gameRules.doMobSpawning = true;
   dimension.setBlockType({ x: at.x - 8, y: at.y, z: at.z - 8 }, "minecraft:torch");
-  await wait(10);
-  equal([blockLight(dimension, { x: at.x + 10, y: at.y, z: at.z + 10 }), blockLight(dimension, { x: at.x - 9, y: at.y, z: at.z - 8 }) > 5], [0, true], "Licht der Fackel");
+  // (wie hell es ist, weiß die Welt erst ein paar Ticks nach dem Sprung der Uhr und dem Setzen der Fackel)
+  const light = () => [blockLight(dimension, { x: at.x + 10, y: at.y, z: at.z + 10 }), blockLight(dimension, { x: at.x - 9, y: at.y, z: at.z - 8 }) > 5];
+  for (let i = 0; i < 16 && (light()[0] || !light()[1]); i++) await wait(5);
+  equal(light(), [0, true], "Licht der Fackel");
   const crowd = summonAround(me, { count: 3, near: 6, far: 14, tries: 60 });
   world.gameRules.doMobSpawning = false;
   equal(crowd.length, 3, "Monster erscheinen");

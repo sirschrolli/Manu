@@ -1,5 +1,5 @@
 // Der Vampir-Modus: Verwandlung, Blut, Sonne, Blutpfad, Fledermaus, Sarg, der Vampir selbst.
-import { ItemStack, world } from "@minecraft/server";
+import { BlockPermutation, ItemStack, world } from "@minecraft/server";
 import { ask, emit, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { count, total as coins } from "../core/coins.js";
@@ -7,12 +7,12 @@ import { stat } from "../core/stats.js";
 import { goods } from "../core/trade.js";
 import { isBat, revert, transform } from "../events/vampire/bat.js";
 import { bloodDamage, cure, feed, garlicSick, turn } from "../events/vampire/blood.js";
-import { lieDown, occupiedBy, partsOf, resting } from "../events/vampire/coffin.js";
+import { keyOf, lieDown, occupiedBy, partsOf, resting } from "../events/vampire/coffin.js";
 import { behind, lay, shadowStep, VAMPIRE, wake } from "../events/vampire/mob.js";
 import { canLearn, learn, openPath } from "../events/vampire/path.js";
 import { bloodOf, isVampire, levelFor, of, phase, setVampireMode, total, vampireMode } from "../events/vampire/state.js";
 import { wandererOffers } from "../events/vampire/trade.js";
-import { GUARD, refusal } from "../events/vampire/villages.js";
+import { closeLids, GUARD, refusal } from "../events/vampire/villages.js";
 import { clock, life, listen, rewind, tap } from "./lib/ereignisse.js";
 import { answers, probe } from "./lib/probe.js";
 
@@ -47,9 +47,11 @@ probe("Vampir: Blut", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(2);
     equal(bloodOf(me) - had, much, `Blut von ${id}`);
   };
+  // (wer eben gestorben ist, schlägt zwei Minuten lang um vier Punkte schwächer: hero/rules/hardness.js)
+  const plain = stat(me, "attack");
   await slay("minecraft:cow");
   await slay("kingdomsatwar:villager", 2);
-  equal([Math.round(stat(me, "attack") * 1000), Math.round(stat(me, "lifesteal") * 100)], [Math.round(bloodDamage(3) * 1000), 6], "drei Punkte Blut");
+  equal([Math.round((stat(me, "attack") - plain) * 1000), Math.round(stat(me, "lifesteal") * 100)], [Math.round(bloodDamage(3) * 1000), 6], "drei Punkte Blut");
   // Tag: schwach, und die Sonne brennt – im Schatten nicht
   const target = dimension.spawnEntity("minecraft:iron_golem", { x: at.x - 6.5, y: at.y, z: at.z - 6.5 });
   const hit = async () => {
@@ -65,8 +67,8 @@ probe("Vampir: Blut", async ({ ok, equal, player, dimension, at, wait }) => {
   const night = await hit();
   await clock(6000, wait);
   await wait(21);
-  const day = await hit();
-  ok(Math.abs(night / day - 1.25 / 0.75) < 0.02, `Tag und Nacht: ${night} zu ${day}`);
+  const day = await hit(), weak = stat(me, "attack");
+  ok(Math.abs((night - weak) / (day - weak) - 1.25 / 0.75) < 0.02, `Tag und Nacht: ${night} zu ${day} (Schwäche ${weak})`);
   target.remove();
   life(me).resetToMaxValue();
   const hp = life(me).currentValue;
@@ -254,6 +256,20 @@ probe("Vampir: Dörfer", async ({ ok, equal, player, dimension, at, wait }) => {
   cure(me);
   for (let i = 0; i < 12 && !alarms.length; i++) await wait(5);
   equal([alarms[0], refusal(count, me)], ["Vampirdorf", "message.kingdomsatwar.villager.human"], "ein Mensch im Vampirdorf");
+  // am Tag schließt sich über ihm der Deckel seines Sargs
+  const spot = { x: at.x - 6, y: at.y, z: at.z - 6 };
+  dimension.setBlockPermutation(spot, BlockPermutation.resolve("kingdomsatwar:coffin", { "minecraft:cardinal_direction": "north", "minecraft:multi_block_part": 0 }));
+  await wait(2);
+  const parts = partsOf(dimension.getBlock(spot)), shut = () => dimension.getBlock(spot)?.permutation.getState("kaw:occupied");
+  if (dimension.getBlock(parts.head)?.typeId !== "kingdomsatwar:coffin") dimension.setBlockPermutation(parts.head, BlockPermutation.resolve("kingdomsatwar:coffin", { "minecraft:cardinal_direction": "north", "minecraft:multi_block_part": 1 }));
+  count.nameTag = "Mircea";
+  count.addEffect("slowness", 600, { amplifier: 10, showParticles: false });
+  count.teleport({ x: spot.x + 0.5, y: spot.y + 0.2, z: spot.z + 0.5 });
+  closeLids();
+  equal([shut(), occupiedBy.get(keyOf(parts.head))], [true, "Mircea"], "der Deckel schließt sich");
+  count.teleport({ x: at.x + 4.5, y: at.y, z: at.z + 0.5 });
+  closeLids();
+  equal([shut(), occupiedBy.size], [false, 0], "und öffnet sich wieder");
   setVampireMode(mode);
   await rewind(before, wait);
 }, { seconds: 45 });

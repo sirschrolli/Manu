@@ -17,7 +17,7 @@ import { DAYS, dayInSeason, season, SEASON_COLOR, seasonOf, SEASONS } from "./ca
 import { DAY, day, time, wind } from "./clock.js";
 import { feat, memory, overworldPlayers, remember, titleAll } from "./frame.js";
 import { biomeAt, crown, FROSTY, idAt, isAir, isFirm, isLeaves, isLoaded, isWater, openness, overworld, seasonal, temperatureAt } from "./land.js";
-import { raining, realWeather, setSnowfall, snowfall } from "./weather.js";
+import { raining, realWeather, setSnowfall, snowfall, thundering } from "./weather.js";
 import { fog } from "./veil.js";
 
 /** Um so viel ändert sich die Temperatur gemäßigter Landschaften (unter 0,15 schneit es). */
@@ -102,22 +102,23 @@ every(20, () => {
   if (snow.left <= 0) setSnowfall();
 }, "Schneefall");
 
-/** Flocken um jeden Spieler, der im Freien ist und wo es kalt genug ist. */
+/** Flocken um jeden Spieler, der im Freien ist und wo es kalt genug ist. (Im Herbst regnet es in der Taiga noch nach dem Willen des Spiels: Schneeregen.) */
 const snowy = new Set();
 every(10, () => {
-  const falling = !!snowfall();
-  if (!falling && !snowy.size) return;
+  const falling = !!snowfall(), sleet = !falling && current === "autumn" && raining();
+  if (!falling && !sleet && !snowy.size) return;
   for (const player of overworldPlayers()) {
     const eye = player.getHeadLocation(), biome = biomeAt(player.dimension, eye);
-    const cold = falling && freezes(biome, eye.y), open = cold ? openness(player) : 0;
+    // (wo es ohnehin schneit, tut es das Spiel selbst)
+    const cold = falling ? freezes(biome, eye.y) : sleet && freezes(biome, eye.y) && temperatureAt(biome, eye.y) >= FROSTY, open = cold ? openness(player) : 0;
     if (!cold || open < 0.12) {
       if (snowy.delete(player.id)) fog(player, "snowfall");
       continue;
     }
     snowy.add(player.id);
     fog(player, "snowfall", open > 0.4 ? "snowfall" : undefined, 8);
-    const angle = wind(), breeze = snowfall().thunder ? 0.09 : 0.025;
-    particle(player, "kingdomsatwar:snowfall", { x: eye.x - Math.cos(angle) * 2, y: eye.y + 7, z: eye.z - Math.sin(angle) * 2 }, { count: Math.round(26 + 24 * open), motion: { x: Math.cos(angle) * breeze, y: -0.14, z: Math.sin(angle) * breeze } });
+    const angle = wind(), breeze = (falling ? snowfall().thunder : thundering()) ? 0.09 : 0.025;
+    particle(player, "kingdomsatwar:snowfall", { x: eye.x - Math.cos(angle) * 2, y: eye.y + 7, z: eye.z - Math.sin(angle) * 2 }, { count: Math.round((26 + 24 * open) * (falling ? 1 : 0.6)), motion: { x: Math.cos(angle) * breeze, y: -0.14, z: Math.sin(angle) * breeze } });
   }
 }, "Schneefall: Flocken");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => snowy.delete(playerId));

@@ -13,10 +13,14 @@ import { alive, hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { everyone } from "../../core/everyone.js";
 import { sound } from "../../core/fx.js";
+import { all } from "../../core/kinds.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, soon } from "../../core/time.js";
 import { fighter } from "../frame.js";
+import { blockAt } from "../land.js";
+import { keyOf, lid, occupiedBy, partsOf } from "./coffin.js";
 import { VAMPIRE, sees } from "./mob.js";
+import { resident, villageOfNight } from "./names.js";
 import { isVampire, shunned, TAG, vampireMode } from "./state.js";
 
 export const GUARD = "kaw_village_guard", OWN_GOLEM = "kaw_own_golem";
@@ -29,12 +33,24 @@ const SHY = {
   "kingdomsatwar:priest": "priest", "kingdomsatwar:dungeon_trader": "dungeon_trader",
 };
 
-on("person_placed", ({ entity, place, occasion }) => {
+/** Ein Vampirdorf heißt nach Nacht und Nebel, noch ehe jemand (town/villagers.js) ihm einen Namen der Menschen gibt. */
+on("place_built", ({ place }) => {
+  if (place.kind !== "village_vampire" || place.data.name) return;
+  place.data.name = villageOfNight();
+  place.save();
+});
+on("person_placed", ({ entity, place, occasion, details }) => {
   if (!place.kind?.startsWith("village_")) return;
   if (occasion === "wache") entity.addTag(GUARD);
   if (place.kind !== "village_vampire" || entity.typeId !== VILLAGER) return;
   entity.addTag(TAG);
   entity.setProperty("kingdomsatwar:vampire", 1);
+  // (von drei Gestalten je Beruf ist die letzte eine Frau; seinen Namen bekommt er, wenn ihn die Siedlung eingerichtet hat)
+  soon(() => {
+    if (!entity.isValid || !place.data) return;
+    entity.nameTag = resident(place.data, details?.variant % 3 === 2);
+    place.save();
+  }, "Vampirdorf: Namen");
 });
 // Der Golem, den ein Spieler gebaut hat, dient ihm auch als Vampir
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity }) => entity.isValid && entity.addTag(OWN_GOLEM), { entityTypes: [GOLEM], eventTypes: ["minecraft:from_player"] });
@@ -90,6 +106,32 @@ every(20, () => {
     callHelp(villager, player);
   }
 }, "Dorf: Alarm");
+
+// ------------------------------------------------------------------------------------------- Der Schlaf
+/** Wer im Vampirdorf wohnt, legt sich am Tag in seinen Sarg (town/villagers.js): Wesen-Kennung -> { entity, dimension, key, name } */
+const lying = new Map();
+const coffinOf = entity => partsOf(blockAt(entity.dimension, entity.location));
+/** Über jedem, der sich hingelegt hat, schließt sich der Deckel; steht er auf, öffnet er sich wieder. */
+export function closeLids() {
+  for (const [id, { entity, dimension, key, name }] of lying) {
+    const now = entity.isValid && coffinOf(entity);
+    if (now && keyOf(now.head) === key) continue;
+    lying.delete(id);
+    if (occupiedBy.get(key) === name) occupiedBy.delete(key);
+    const [x, y, z] = key.split(",").map(Number), parts = partsOf(blockAt(dimension, { x, y, z }));
+    if (parts) lid(dimension, parts, false);
+  }
+  for (const entity of vampireMode() ? all(VILLAGER) : []) {
+    if (lying.has(entity.id) || !entity.hasTag(TAG)) continue;
+    const parts = coffinOf(entity), key = parts && keyOf(parts.head);
+    if (!parts || occupiedBy.has(key)) continue;
+    const name = nameOf(entity);
+    lying.set(entity.id, { entity, dimension: entity.dimension, key, name });
+    occupiedBy.set(key, name);
+    lid(entity.dimension, parts, true);
+  }
+}
+every(40, closeLids, "Vampirdorf: Särge");
 
 // ------------------------------------------------------------------------------------------- Kein Handel
 /** Warum er nicht mit ihm spricht (Schlüssel) – oder nichts, wenn er es tut. */
