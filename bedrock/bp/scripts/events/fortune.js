@@ -17,13 +17,13 @@ import { list } from "../core/menu.js";
 import { mark } from "../core/screen.js";
 import { stat } from "../core/stats.js";
 import { playerBook } from "../core/store.js";
+import { tappable } from "../core/tap.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { guard, later } from "../core/time.js";
 import { chance, dist, pick, randInt } from "../core/vec.js";
 import { walkTo } from "../core/walk.js";
 import { DAY, day, time } from "./clock.js";
 import { feat } from "./frame.js";
-import { tappable } from "./tap.js";
 
 export const TELLER = "kingdomsatwar:fortune_teller", PRICE = 27;
 const REACH = 8, SHORTEST = 2400, READING = 70, CURSED = 2400, MAGICIAN_XP = 30;

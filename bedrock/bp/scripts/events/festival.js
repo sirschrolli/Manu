@@ -14,6 +14,7 @@ import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { list } from "../core/menu.js";
 import { playerBook } from "../core/store.js";
+import { tappable } from "../core/tap.js";
 import { join, t, tell } from "../core/text.js";
 import { every, stop } from "../core/time.js";
 import { chance, dist, pick, rand, randInt } from "../core/vec.js";
@@ -23,7 +24,6 @@ import { defineEvent, feat, memory, overworldPlayers, remember, running, tellAll
 import { blockAt, isFirm, isLoaded, isPlant, overworld } from "./land.js";
 import { near } from "./places.js";
 import { showAt } from "./sky.js";
-import { tappable } from "./tap.js";
 import { rgb } from "./words.js";
 
 export const FEAST_DAY = 3;

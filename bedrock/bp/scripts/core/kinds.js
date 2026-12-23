@@ -18,6 +18,9 @@ export function kind(ids, handler) {
   }
 }
 
+/** Alle Arten, für die jemand auf dieses Ereignis hört (für Proben: Haben alle, die man antippen kann, am Handy einen Knopf?). */
+export const listening = name => [...kinds].filter(([, { handlers }]) => handlers.some(handler => handler[name])).map(([id]) => id);
+
 /** Alle geladenen Wesen einer Art. */
 export const all = id => [...(kinds.get(id)?.loaded.values() ?? [])].filter(e => e.isValid);
 

@@ -59,8 +59,17 @@
 //   blocked, parried   player, attacker, amount, shield               Ausrüstung (mit einem Schild der Mod abgewehrt, im richtigen Augenblick pariert)
 //   survey             player, dimension, min, max                    Ausrüstung (Vermessungsstab: daraus zeichnet die Siedlung einen Bauplan)
 //   reveal_traps       player, ticks, radius                          Ausrüstung (Seelenklang: im Dungeon leuchten die Fallen auf)
-//   blood_moon, eclipse, meteor, sandstorm …  { phase: "start"|"end" }   Ereignisse
-//   raid, eruption, wild_hunt, wildfire  { phase, players }          Reiche, Ereignisse (der Erzähler sagt etwas dazu; ohne players: alle in der Oberwelt)
+//   raid                           phase, players                     Reiche (der Erzähler sagt etwas dazu; ohne players: alle in der Oberwelt)
+//   blood_moon, eclipse, meteor, festival      phase („start“, „end“), day, resumed, players      Ereignisse (für alle in der Oberwelt; `resumed`: ging schon vor dem
+//                                  Neuladen los; `players`: nur diese gehen Erzähler und Fortschritte etwas an – leer, wo das Ereignis beides selbst tut;
+//                                  festival dazu id und – phase „square“ – x, y, z, name, poles eines geschmückten Platzes)
+//   season                         phase, season                      Ereignisse (eine neue Jahreszeit beginnt)
+//   eruption                       phase („rumble“, „start“, „end“), crater, players      Ereignisse
+//   wildfire, heat                 phase, at                          Ereignisse (der erste Baum brennt, der letzte ist aus; ein Hitzetag bricht an)
+//   wild_hunt                      phase („start“, „noticed“, „end“), player, players     Ereignisse (sie zieht heran, sie hat ihn bemerkt)
+//   sandstorm, snowstorm           phase, player                      Ereignisse (jeder Spieler hat seinen eigenen Sturm)
+//   vampire_turned, garlic         player                             Ereignisse (er ist jetzt ein Vampir; er riecht nach Knoblauch)
+//   village_alarm                  player, villager, at, vampires     Ereignisse (ein Bewohner hat einen Vampir entdeckt, im Vampirdorf einen Menschen: fliehen, angreifen)
 //   moment             player, id, again                              wer den Erzähler etwas sagen lassen will (Sätze: story/moments.js)
 //
 // Fragen statt Nachrichten: Wer etwas weiß, bietet eine Antwort an (`answer("hero_level", ({ player }) => 12)`), wer es wissen will, fragt
@@ -108,6 +117,14 @@
 //   may_fight          player, id                   darf er diesen Boss schon wecken? (sagt ihm sonst, warum)   Geschichte
 //   may_enter          player, id                   darf er diese Welt schon betreten?                          Geschichte
 //   friends            player, other                gehören sie zusammen (Gruppe)?                              Gruppe
+//   festival                                        { id, day, treat: { item, amount, price } } des Fests von heute     Ereignisse
+//   festival_places    dimension, at, radius        [{ x, y, z, name }], wo außer den Dörfern noch gefeiert wird (Masten, Wimpel, Feuerwerk)     Siedlung
+//   snowfall                                        { left, thunder }, wenn im Winter Schnee statt Regen fällt  Ereignisse
+//   vampire, shunned   player                       ja, wenn er ein Vampir ist; ja, wenn ihn die Menschen davonjagen (nicht im Kreativmodus)     Ereignisse
+//   vampire_mode                                    ja, wenn es in dieser Welt Vampire gibt                     Ereignisse
+//   blood, bat         player                       seine Blutpunkte (0–20); ja, wenn er gerade eine Fledermaus ist     Ereignisse
+//   vampire_offers     profession                   was dieser Handwerker im Vampirdorf dazu verkauft: [{ item, amount, price, sell }]     Ereignisse
+//   tarot              player                       die Karte, die er heute bei der Wahrsagerin zog („star“)    Ereignisse
 //   downed             player                       liegt er am Boden?                                          Gruppe
 //   immortal           player                       behält er sein Hab und Gut, wenn er in einer Kampfwelt fällt?   Held
 //   waiting            player                       steht er noch im Warteraum oder sieht das Intro?            Gruppe

@@ -62,19 +62,19 @@ probe("Stürme", async ({ ok, equal, player, dimension, at, wait }) => {
 
 probe("Vulkan", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player({ at: { x: at.x + 13.5, y: at.y, z: at.z + 0.5 } });
-  const heard = listen("volcano", "feat");
+  const heard = listen("eruption", "feat");
   me.addEffect("resistance", 1200, { amplifier: 4, showParticles: false });
   me.addEffect("fire_resistance", 1200, { showParticles: false });
   const crater = { x: at.x, y: at.y, z: at.z };
   callEruption(crater, RUMBLE - 6);
   await wait(4);
-  equal(heard, ["volcano:rumble"], "Grollen");
+  equal(heard, ["eruption:rumble"], "Grollen");
   await wait(40);
-  equal([heard.at(-1), fogOf(me), veilOf(me), eruptions().length], ["volcano:start", "ash", "asche", 1], "Ausbruch");
+  equal([heard.at(-1), fogOf(me), veilOf(me), eruptions().length], ["eruption:start", "ash", "asche", 1], "Ausbruch");
   ok(dimension.getEntities({ type: "kingdomsatwar:lava_bomb" }).length > 0, "keine Lavabombe in der Luft");
   callEruption(crater, 2390);
   await wait(16);
-  equal([heard.slice(-2), eruptions().length, fogOf(me)], [["adventure/eruption", "volcano:end"], 0, ""], "Ende und Lohn");
+  equal([heard.slice(-2), eruptions().length, fogOf(me)], [["adventure/eruption", "eruption:end"], 0, ""], "Ende und Lohn");
   // eine gezielte Bombe kommt an
   const target = { x: at.x - 10, y: at.y, z: at.z - 8 };
   dimension.setBlockType({ ...target, y: at.y - 1 }, "minecraft:stone");

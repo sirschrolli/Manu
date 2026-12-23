@@ -10,7 +10,7 @@ import { actionbar, t } from "../../core/text.js";
 import { every, guard, later, report } from "../../core/time.js";
 import { chance, dist, rand } from "../../core/vec.js";
 import { day } from "../clock.js";
-import { fighters, memory, overworldPlayers, remember } from "../frame.js";
+import { fighters, memory, narrate, overworldPlayers, remember } from "../frame.js";
 import { isLoaded, underSky } from "../land.js";
 import { ground, Spirit, vanish } from "../spirit.js";
 import { HOUND, Hunt, LORD, RIDER, storm, stormNight } from "./hunt.js";
@@ -63,14 +63,15 @@ export function startHunt(player) {
     }
     const hunt = add(new Hunt(dimension, new Spirit(lord)));
     hunt.ride(from, to);
-    for (const near of overworldPlayers()) {
-      if (dist(near.location, location) > 96) continue;
+    const players = overworldPlayers().filter(near => dist(near.location, location) <= 96);
+    for (const near of players) {
       hunted()[near.id] = day();
       actionbar(near, "§b", t("message.kingdomsatwar.wild_hunt.horn"));
       sound(dimension, "entity.wild_hunt.horn", { x: near.location.x - dir.x * 30, y: near.location.y + 16, z: near.location.z - dir.z * 30 }, { volume: 4, pitch: 0.95 });
     }
     remember();
-    emit("wild_hunt", { phase: "start", player });
+    narrate(players, "wild_hunt", false);
+    emit("wild_hunt", { phase: "start", player, players: [] });
     return hunt;
   }
   return undefined;

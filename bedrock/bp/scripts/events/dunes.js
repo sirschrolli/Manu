@@ -2,13 +2,13 @@
 // Dritteln), und über so manche freie ist eine Düne gewandert (knapp zur Hälfte) – auf der Seite, aus der der Wind kam, ein langer, sanfter Hang,
 // auf der anderen ein steiler. Zugewehte erkennt man am Flugsand; die freien fragen wir bei den Bauwerken nach oder merken sie uns.
 import { BlockPermutation, BlockVolume } from "@minecraft/server";
-import { ask } from "../core/bus.js";
 import { book } from "../core/store.js";
 import { job } from "../core/time.js";
 import { chance } from "../core/vec.js";
 import { wind } from "./clock.js";
 import { overworldPlayers } from "./frame.js";
 import { biomeAt, idAt, isAir, isLoaded, isPlant, isWater, overworld, sandy, surface } from "./land.js";
+import { near } from "./places.js";
 import { onWeather } from "./weather.js";
 
 const DRIFT = "kingdomsatwar:drift_sand", CHUNKS = 6, REACH = 14;
@@ -56,7 +56,7 @@ export function afterStorm(done = () => {}) {
     const dimension = overworld(), dunes = [], angle = wind();
     let changed = 0;
     yield* findDunes(dimension, dunes);
-    const known = new Set([...free.data, ...(ask("places_near", { id: "dune_ruin", dimension, players: overworldPlayers(), radius: CHUNKS * 16 }, []).map(key))]);
+    const known = new Set([...free.data, ...overworldPlayers().flatMap(player => near(dimension, player.location, CHUNKS * 16, "dune_ruin").map(key))]);
     for (const dune of dunes) {
       if (dune.n < 40) continue;                       // nur ein Rest
       const centre = { x: Math.round(dune.x / dune.n), y: dune.y, z: Math.round(dune.z / dune.n) };

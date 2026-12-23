@@ -106,7 +106,7 @@
                     }
                   ]
                 },
-                "event": "kaw:antippen",
+                "event": "kaw:tap",
                 "target": "self"
               },
               "interact_text": "action.interact.trade"
@@ -290,7 +290,7 @@
             ]
           }
         },
-        "kaw:antippen": {}
+        "kaw:tap": {}
       }
     }
   },
@@ -393,7 +393,7 @@
                     "subject": "other",
                     "value": "player"
                   },
-                  "event": "kaw:antippen",
+                  "event": "kaw:tap",
                   "target": "self"
                 },
                 "interact_text": "action.kaw.talk"
@@ -449,7 +449,7 @@
             ]
           }
         },
-        "kaw:antippen": {}
+        "kaw:tap": {}
       }
     }
   },
@@ -481,7 +481,7 @@
                   "subject": "other",
                   "value": "player"
                 },
-                "event": "kaw:antippen",
+                "event": "kaw:tap",
                 "target": "self"
               },
               "interact_text": "action.kaw.tarot"
@@ -490,7 +490,7 @@
         }
       },
       "events": {
-        "kaw:antippen": {}
+        "kaw:tap": {}
       }
     }
   }

@@ -109,6 +109,9 @@ probe("Geisterdorf", async ({ ok, equal, player, dimension, at, wait }) => {
 probe("Expedition", async ({ ok, equal, player, dimension, wait }) => {
   const { me, act } = await player();
   const origin = { x: 420, y: 70, z: -380 }, key = trailOf(origin), bag = me.getComponent("minecraft:inventory").container;
+  // (andere Themen zeigen auf der Leiste auch etwas)
+  await wait(20);
+  const shown = me.locatorBar.count;
   bag.setItem(0, note(key, 1));
   me.selectedSlotIndex = 0;
   await act("use", 0);
@@ -130,11 +133,11 @@ probe("Expedition", async ({ ok, equal, player, dimension, wait }) => {
     console.warn(`[KAW] Lager ${leg + 1} nach ${((Date.now() - start) / 1000).toFixed(1)} s bei ${camp.x} ${camp.y} ${camp.z}`);
     from = camp;
   }
-  for (let i = 0; i < 12 && !me.locatorBar.count; i++) await wait(5);
-  equal(me.locatorBar.count, 1, "Stern auf der Ortungsleiste");
+  for (let i = 0; i < 12 && me.locatorBar.count <= shown; i++) await wait(5);
+  equal(me.locatorBar.count, shown + 1, "Stern auf der Ortungsleiste");
   bag.setItem(0);
   await wait(25);
-  equal([me.locatorBar.count, trail(key).camps.length], [0, 4], "ohne Karte kein Stern");
+  equal([me.locatorBar.count, trail(key).camps.length], [shown, 4], "ohne Karte kein Stern");
 }, { seconds: 90 });
 
 probe("Kalender und Spielleiter", async ({ equal, player, wait }) => {

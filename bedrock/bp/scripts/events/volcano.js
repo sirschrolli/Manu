@@ -12,7 +12,7 @@ import { chance, dist, rand, randInt } from "../core/vec.js";
 import { sprinkle } from "./ash.js";
 import { day, eruptionTime, time } from "./clock.js";
 import { launch } from "./flight.js";
-import { feat, once, overworldPlayers, titleFor } from "./frame.js";
+import { feat, narrate, once, overworldPlayers, titleFor } from "./frame.js";
 import { idAt, isAir, isGround, isLoaded, isWater, overworld, surface } from "./land.js";
 import { near } from "./places.js";
 import { fog, shake, veil } from "./veil.js";
@@ -94,7 +94,7 @@ export function erupt(crater, phase, state) {
   if (phase < RUMBLE) {
     if (say(state, "rumble", crater)) {
       for (const player of players) tell(player, "§6", t("message.kingdomsatwar.volcano.rumble"));
-      emit("volcano", { phase: "rumble", crater, players });
+      emit("eruption", { phase: "rumble", crater, players });
     }
     if (phase % 40 < 2) {
       sound(dimension, "AMBIENT_BASALT_DELTAS_MOOD", top, { volume: 6, pitch: 0.5 });
@@ -109,7 +109,8 @@ export function erupt(crater, phase, state) {
       for (const player of players) titleFor(player, ["§c§l", t("title.kingdomsatwar.volcano")], ["§6", t("title.kingdomsatwar.volcano.subtitle")], { fadeIn: 10, stay: 60, fadeOut: 30 });
       sound(dimension, "GENERIC_EXPLODE", top, { volume: 10, pitch: 0.45 });
       quake(players, top, 1);
-      emit("volcano", { phase: "start", crater, players });
+      narrate(players, "eruption");
+      emit("eruption", { phase: "start", crater, players: [] });
     }
     for (const player of players) state.witnesses.add(player.id);
     const peak = 1 - Math.abs((phase - RUMBLE) / ERUPT - 0.4) * 1.4;
@@ -165,7 +166,7 @@ function finish(crater, key, state) {
     tell(player, "§a", t("message.kingdomsatwar.volcano.calm"));
     if (state.witnesses.has(player.id) && alive(player)) feat(player, "adventure/eruption");
   }
-  emit("volcano", { phase: "end", crater, players });
+  emit("eruption", { phase: "end", crater, players });
 }
 
 /** Ein Hauch Asche irgendwo um den Berg. */

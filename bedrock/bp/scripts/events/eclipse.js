@@ -11,7 +11,7 @@ import { sound } from "../core/fx.js";
 import { t, tell } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { clock, day, eclipseDay, setAhead, sunDirection, time } from "./clock.js";
-import { defineEvent, feat, fighters, memory, once, overworldPlayers, remember, running, tellAll, titleAll } from "./frame.js";
+import { defineEvent, feat, fighters, memory, narrate, once, overworldPlayers, remember, running, tellAll, titleAll } from "./frame.js";
 import { isMonster, summonAround } from "./monsters.js";
 import { onSky, showSky } from "./sky.js";
 import { noSleep } from "./sleep.js";
@@ -69,7 +69,7 @@ defineEvent("eclipse", {
     return now >= TOTAL_START && now < TOTAL_END && due(day()) ? { day: day() } : undefined;
   },
   start(data, { resumed }) {
-    if (resumed) return overworldPlayers().forEach(dress);
+    if (resumed) return void overworldPlayers().forEach(dress);
     Object.assign(own(), { witnesses: overworldPlayers().filter(p => p.getGameMode() !== "Spectator").map(p => p.id), kills: {} });
     remember();
     // die letzte Ecke der Sonne funkelt auf, dann fällt die Nacht
@@ -86,6 +86,8 @@ defineEvent("eclipse", {
       titleAll(["§6§l", t("title.kingdomsatwar.eclipse")], ["§7", t("title.kingdomsatwar.eclipse.subtitle")], { fadeIn: 20, stay: 70, fadeOut: 30 });
       for (const player of fighters()) summonAround(player, { count: 3, near: 16, far: 32, crowd: CROWD, radius: 36, tries: 15, up: 20 });
     }, "Finsternis");
+    narrate(overworldPlayers(), "eclipse");
+    return { players: [] };
   },
   second(data, seconds) {
     if (seconds % 5 || !own().ahead) return;

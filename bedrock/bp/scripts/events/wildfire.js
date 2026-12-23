@@ -199,7 +199,7 @@ export function ignite(dimension, struck) {
     if (!covered(at)) {
       blazes().push({ x: struck.x, y: struck.y, z: struck.z, start: gameTime() });
       state.touch();
-      emit("wildfire", { phase: "start", at: struck });
+      emit("wildfire", { phase: "start", at: struck, players: [] });
     }
     light(dimension, at, 0);
     for (const player of overworldPlayers()) if (dist(player.location, at) < 96) actionbar(player, "§6", t("message.kingdomsatwar.wildfire.fire"));

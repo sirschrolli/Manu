@@ -180,7 +180,7 @@ def build(ctx):
     garland(ctx)
     which = {"kingdomsatwar:festival": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}}
     # ohne diesen Baustein gäbe es am Handy keinen Knopf zum Antippen
-    treat = {"interactions": [{"on_interact": {"filters": {"test": "is_family", "subject": "other", "value": "player"}, "event": "kaw:antippen", "target": "self"}, "interact_text": "action.kaw.treat"}]}
-    ctx.write("bp", "entities/festival_pole.json", server("festival_pole", 0.5, 5.6, which, {"kaw:antippen": {}}, **{"minecraft:interact": treat}))
+    treat = {"interactions": [{"on_interact": {"filters": {"test": "is_family", "subject": "other", "value": "player"}, "event": "kaw:tap", "target": "self"}, "interact_text": "action.kaw.treat"}]}
+    ctx.write("bp", "entities/festival_pole.json", server("festival_pole", 0.5, 5.6, which, {"kaw:tap": {}}, **{"minecraft:interact": treat}))
     ctx.write("bp", "entities/festival_garland.json", server("festival_garland", 0.1, 0.1, which | {"kingdomsatwar:span": {"type": "float", "range": [1.0, 12.0], "default": 5.0, "client_sync": True}}))
     return festivals()

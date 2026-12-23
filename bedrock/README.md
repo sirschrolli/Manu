@@ -59,6 +59,7 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/stats.js` | was einen Spieler stärker macht: jede Quelle (Talente, Zubehör, Rüstung, Speisen …) meldet ihre Werte mit `setStats`, hier werden sie zusammengezählt und angewendet |
 | `core/coins.js` | Münzen: `pay`, `give`, `total`, `price` (als Text) – dazu `count`, `take`, `hand` für jeden Gegenstand |
 | `core/kinds.js` | `kind(id, { tick, spawn, hurt, die, interact })` – Verhalten je Wesensart; kennt alle geladenen Wesen ohne ständiges Suchen |
+| `core/tap.js` | `tappable(id, (wesen, player) => …)` – ein Wesen antippen; braucht im Verhalten `minecraft:interact` mit dem Ereignis `kaw:tap` (sonst gibt es am Handy keinen Knopf) |
 | `core/components.js` | eigene Bausteine für Gegenstände und Blöcke (`item("kingdomsatwar:…", {...})`, `block(...)`) |
 | `core/bus.js` | Nachrichten zwischen den Themen (`emit`, `on`); die Liste der Namen steht oben in der Datei |
 | `core/damage.js` | der eine Weg für allen Schaden: `onDamage(name, reihenfolge, fn)`, `afterDamage(name, fn)` – nie selbst `entityHurt` abonnieren |
@@ -81,6 +82,11 @@ ab): immer durch `several(…)` aus `core/several.js` schicken. `getBlockFromRay
 übersehen schräg Mauern: nur über `core/ray.js` (`wallAt`, `clear`, `groundY`, `lookedAt`, `aimedAt`). Die Beutebedingung `killed_by_player` ist nie erfüllt, wenn ein Script
 die Tabelle würfelt. Eine Probe kann den Server abstürzen lassen (`[KAW] ABSTURZ`) oder neu starten (`[KAW] NEUSTART`) und danach nachsehen, was noch da ist (tools/bds.sh). Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
 `minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab).
+ab): immer durch `several(…)` aus `core/several.js` schicken. Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
+`minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab). Simulierte Spieler lösen `playerInteractWithEntity` und
+`playerInteractWithBlock` nie aus (echte schon): Wesen über `core/tap.js`, eigene Blöcke über ihren Baustein; bei fremden Blöcken ruft die Probe die Funktion
+selbst. Gemessen auch: `getBlockBelow`/`getBlockAbove` liefern den Block mit, von dem man ausgeht (eine Schleife damit läuft ewig), und
+`getSkyLightLevel` sinkt nachts auf 4 – ob freier Himmel ist, sagt `underSky` aus `core/sky.js`.
 
 **Sparsam sein.** Das Spiel läuft auf Handys: Dort rechnet ein Kern Welt und Skripte zugleich, drei- bis fünfmal langsamer als der Server in der Cloud. Die Probe
 `leistung` misst, was die Skripte kosten (`TESTS=leistung probe.sh NAME 300`; die Zeilen `[PROFIL]` nennen Themen, Zeitgeber und Funktionen in Millisekunden je

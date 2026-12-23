@@ -4,9 +4,9 @@
 //
 //   defineEvent("blood_moon", {
 //     due()                       -> Angaben (Objekt), solange es ansteht; sonst nichts
-//     start(data, { resumed })       beginnt (resumed: die Welt wurde mittendrin neu geladen)
+//     start(data, { resumed })       beginnt (resumed: die Welt wurde mittendrin neu geladen); was es zurückgibt, steht auch in der Meldung
 //     second(data, seconds)          jede Sekunde
-//     end(data)                      vorbei
+//     end(data)                      vorbei (ebenso)
 //     join(player, data)             ein Spieler kommt dazu (Anmelden, Wiederbeleben, aus einer anderen Welt)
 //     leave(player, data)            ein Spieler verlässt die Oberwelt
 //   });
@@ -14,7 +14,9 @@
 //   memory("eclipse", { … })         kleiner Speicher eines Ereignisses (danach `remember()`)
 //   once("eclipse:warn", tag)        wahr genau beim ersten Mal an diesem Tag
 //
-// Auf dem Bus: emit("blood_moon", { phase: "start" | "end", resumed, …Angaben }).
+// Auf dem Bus: emit("blood_moon", { phase: "start" | "end", resumed, …Angaben }). Steht `players` dabei, geht es nur diese Spieler an: Ihnen erzählt der
+// Erzähler davon, und sie bekommen den Fortschritt. Nach dem Neuladen (`resumed`) ist die Liste leer, ebenso dort, wo das Ereignis beides selbst tut,
+// weil erst sein Ende entscheidet (`narrate`).
 import { system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
@@ -58,18 +60,18 @@ function check(event) {
     state.touch();
     event.seconds = 0;
     event.fresh = false;
-    event.start?.(now, { resumed: false });
-    emit(event.name, { ...now, phase: "start", resumed: false });
+    const more = event.start?.(now, { resumed: false });
+    emit(event.name, { ...now, ...more, phase: "start", resumed: false });
   } else if (!now && old) {
     delete state.data.running[event.name];
     state.touch();
-    event.end?.(old);
-    emit(event.name, { ...old, phase: "end" });
+    const more = event.end?.(old);
+    emit(event.name, { ...old, ...more, phase: "end" });
   } else if (now && event.fresh) {
     // schon vor dem Neuladen im Gang
     event.fresh = false;
     event.start?.(old, { resumed: true });
-    emit(event.name, { ...old, phase: "start", resumed: true });
+    emit(event.name, { ...old, phase: "start", resumed: true, players: [] });
   }
   const current = state.data.running[event.name];
   if (current) event.second?.(current, event.seconds++);
@@ -125,5 +127,7 @@ export const tellAll = (...parts) => overworldPlayers().forEach(player => tell(p
 const text = parts => join(...[parts].flat());
 export const titleFor = (player, main, sub, times) => title(player, text(main), sub === undefined ? undefined : text(sub), times);
 export const titleAll = (main, sub, times) => overworldPlayers().forEach(player => titleFor(player, main, sub, times));
+/** Der Erzähler sagt diesen Spielern etwas dazu (Sätze: story/moments.js); `again`: jedes Mal, nicht nur beim ersten. */
+export const narrate = (players, id, again = true) => players.forEach(player => emit("moment", { player, id, again }));
 /** Ein Fortschritt (Kennung wie in Java); `step`: ein einzelner Teil davon. */
 export const feat = (player, id, step) => emit("feat", { player, id, ...(step ? { step } : {}) });

@@ -38,7 +38,7 @@ export function callBloodMoon(wanted) {
 defineEvent("blood_moon", {
   due: () => (time() >= RISE && time() < SET && due(day()) ? { day: day() } : undefined),
   start(data, { resumed }) {
-    if (resumed) return overworldPlayers().forEach(dress);
+    if (resumed) return void overworldPlayers().forEach(dress);
     Object.assign(own(), { witnesses: overworldPlayers().filter(p => p.getGameMode() !== "Spectator").map(p => p.id), kills: {} });
     remember();
     titleAll(["§4§l", t("title.kingdomsatwar.blood_moon")], ["§c", t("title.kingdomsatwar.blood_moon.subtitle")], { fadeIn: 20, stay: 70, fadeOut: 30 });
@@ -54,13 +54,16 @@ defineEvent("blood_moon", {
     for (const player of fighters()) summonAround(player, { count: 2, crowd: CROWD });
   },
   end() {
+    // wer ihn von Anfang an erlebt und überlebt hat
+    const players = overworldPlayers().filter(player => own().witnesses.includes(player.id) && alive(player));
     for (const player of overworldPlayers()) {
       undress(player);
       tell(player, "§6", t("message.kingdomsatwar.blood_moon.over"));
-      if (own().witnesses.includes(player.id) && alive(player)) feat(player, "adventure/blood_moon");
     }
+    for (const player of players) feat(player, "adventure/blood_moon");
     Object.assign(own(), { witnesses: [], kills: {}, day: own().day >= 0 && day() >= own().day ? -1 : own().day });
     remember();
+    return { players };
   },
   join: dress,
   leave: undress,

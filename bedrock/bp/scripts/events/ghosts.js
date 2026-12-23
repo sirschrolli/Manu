@@ -10,12 +10,12 @@ import { particle, sound } from "../core/fx.js";
 import { all, kind } from "../core/kinds.js";
 import { isNight } from "../core/sky.js";
 import { playerBook } from "../core/store.js";
+import { tappable } from "../core/tap.js";
 import { t, tell } from "../core/text.js";
 import { every, guard, stop } from "../core/time.js";
 import { chance, dist, rand, randInt } from "../core/vec.js";
 import { feat } from "./frame.js";
 import { Spirit } from "./spirit.js";
-import { tappable } from "./tap.js";
 import { spoken } from "./words.js";
 
 export const GHOST = "kingdomsatwar:village_ghost", ROLES = ["mayor", "baker", "smith", "child", "priest"];
