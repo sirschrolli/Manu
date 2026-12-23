@@ -16,6 +16,9 @@ import { stat } from "../core/stats.js";
 import { ask, on } from "../core/bus.js";
 import { armorOf } from "../core/attributes.js";
 import { total } from "../core/coins.js";
+import { wear } from "../items/outfit.js";
+import { wears } from "../war/realm/disguise.js";
+import { greatRealms } from "../war/realm/realms.js";
 
 const lore = stack => JSON.stringify(stack.getRawLore());
 
@@ -187,6 +190,17 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   await tap(table, FREE);
   await wait(4);
   ok(lore(bag.getItem(0)).includes("kaw.color.blue") && countOf(me, x => x.typeId === "minecraft:banner") === 1, "Banner als Vorlage");
+  bag.clearAll();
+  const realm = greatRealms()[0];
+  bag.setItem(0, s("kingdomsatwar:tabard"));
+  bag.setItem(1, s(`minecraft:${realm.dye}_dye`));
+  answers(me, ["tabard", `color.${realm.dye}`]);
+  await tap(table, FREE);
+  await wait(4);
+  const tabard = bag.getItem(0);
+  wear(me, "tabard", tabard);
+  equal([wears(me, realm), lore(tabard).includes("garment.disguise")], [true, true], `Wappenrock in den Farben von ${realm.id}`);
+  wear(me, "tabard");
   bag.clearAll();
 
   // Glas

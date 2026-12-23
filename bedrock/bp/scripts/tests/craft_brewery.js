@@ -134,6 +134,24 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([hooks.getItem(0).typeId, hooks.getItem(0).amount], ["kingdomsatwar:smoked_meat", 4], "Rauchfleisch");
   equal(smoker.permutation.getState("kaw:goods"), 5, "man sieht, dass es fertig ist");
 
+  // Trichter: oben und seitlich hinein, nur was sich räuchern lässt; unter dem Fass heraus, was fertig ist
+  const bagOf = block => block.getComponent("minecraft:inventory").container, amount = (box, id) => Array.from({ length: box.size }, (_, i) => box.getItem(i)).reduce((n, s) => n + (s?.typeId === id ? s.amount : 0), 0);
+  const above = place(8, 2, "minecraft:hopper"), beside = place(9, 1, "minecraft:hopper"), away = place(7, 1, "minecraft:hopper");
+  beside.setPermutation(beside.permutation.withState("facing_direction", 4));
+  away.setPermutation(away.permutation.withState("facing_direction", 4));                               // zeigt von der Kammer weg
+  bagOf(above).setItem(0, new ItemStack("minecraft:leather", 2));
+  bagOf(above).setItem(1, new ItemStack("minecraft:porkchop", 2));
+  bagOf(beside).setItem(0, new ItemStack("minecraft:cod", 1));
+  bagOf(away).setItem(0, new ItemStack("minecraft:salmon", 1));
+  const low = place(-4, 0, "minecraft:hopper"), high = place(-4, 1, "kingdomsatwar:fermenting_barrel");
+  bagOf(high).setItem(0, mustStack("ale", 3, 1));
+  bagOf(high).setItem(1, new ItemStack("kingdomsatwar:ale", 2));
+  await wait(65);
+  equal([amount(hooks, "minecraft:porkchop"), amount(hooks, "minecraft:cod"), amount(hooks, "minecraft:leather"), amount(hooks, "minecraft:salmon")], [2, 1, 0, 0], "Trichter hängen nur ein, was sich räuchern lässt");
+  equal([amount(bagOf(above), "minecraft:leather"), amount(bagOf(above), "minecraft:porkchop"), amount(bagOf(beside), "minecraft:cod")], [2, 0, 0], "aus dem Trichter genommen");
+  equal([amount(bagOf(low), "kingdomsatwar:ale"), amount(bagOf(high), "kingdomsatwar:ale"), amount(bagOf(high), "kingdomsatwar:brew_must_ale")], [2, 0, 1], "unten kommt nur Fertiges heraus");
+  for (const block of [above, beside, away, low, high]) block.setType("minecraft:air");
+
   // Käse
   const cheese = place(-2, 0, "kingdomsatwar:cheese_wheel");
   const hunger = me.getComponent("minecraft:player.hunger");

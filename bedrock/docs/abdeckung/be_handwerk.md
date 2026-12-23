@@ -11,8 +11,8 @@
 | Neu in 3.2.14: Glasbläserei | fertig | Elf Muster; das Kreuzfenster entfällt mit Absicht (keine religiösen Zeichen). Wahl als Liste. |
 | Neu in 2.2.3: Schneiderei | fertig | Farbe nach Farbstoff oder Banner; das Muster des Banners erscheint nicht auf dem Stoff (Bedrock: eigene Rüstung kennt nur eine Farbe), es steht in der Beschreibung. |
 | Neu in 2.2.2: Schmieden im Takt | fertig | Zeiger etwas langsamer, dafür gleicht das Spiel die Verzögerung jedes Spielers aus. |
-| Neu in 2.2.1: Räucherei und Vorrat | fertig | An den Haken sieht man die Ware, die am häufigsten hängt, in vier Füllstufen statt jeden Stapel einzeln. |
+| Neu in 2.2.1: Räucherei und Vorrat | fertig | An den Haken sieht man die Ware, die am häufigsten hängt, in vier Füllstufen statt jeden Stapel einzeln. Trichter speist ein Script (Bedrock: sie kennen eigene Behälter nicht); der untere nimmt nur Fertiges. |
 | Neu in 2.2: Brauerei und Brennerei | fertig | Jeder Tipp gibt eine Zutat hinein, das Rezeptfenster alle auf einmal; ausgekippt wird im Fenster. Ist niemand da, kocht nichts über. |
 | Verzauberungen | fertig | Die eigenen Verzauberungen stehen als Zeilen am Gegenstand (Bedrock kennt keine eigenen); Bücher trägt man am Amboss oder Schmiedeamboss über ein Fenster auf. |
-| Angeln (seit 0.79) | fertig | Eigener Schwimmer für alle Ruten (auch die von Minecraft), weil ein Script den echten nicht lenken kann; 8.369 Arten in 400 Gestalten, die Art steht in der Beschreibung. Der Biss dauert etwas länger (Handy). |
+| Angeln (seit 0.79) | fertig | Eigener Schwimmer für alle Ruten (auch die von Minecraft), weil ein Script den echten nicht lenken kann; 8.369 Arten in 400 Gestalten, die Art steht in der Beschreibung. Der Biss dauert etwas länger (Handy). Auch ausgeworfen hängt am Modell der Rute noch das Stück Schnur mit dem Köder (Bedrock: das Modell weiß nicht, ob die Leine draußen ist). |
 | Landwirtschaft und Nahrung | fertig | – |

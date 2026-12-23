@@ -13,6 +13,7 @@ import { clamp, rand } from "../core/vec.js";
 import { countOf, creative, give, nameOf, plan, consume, spend } from "./bag.js";
 import { drinkStack, starLine, starsOf } from "./dishes.js";
 import { heated, onCampfire } from "./heat.js";
+import { hoppers } from "./hoppers.js";
 import { mark } from "./marks.js";
 import { commas } from "./names.js";
 import { memory, setState, spotOn, station } from "./station.js";
@@ -315,6 +316,7 @@ export function fermentAll(block, ticks) {
 const BARREL_STEP = 100;
 station("fermenting_barrel", {
   tick({ block }) {
+    hoppers(block, stack => ferments(stack) !== undefined, stack => ferments(stack) === undefined);       // heraus kommt erst, was ausgereift ist
     const store = memory(block), now = gameTime(), last = store.get("last", now);
     if (now - last < BARREL_STEP && now !== last) return;
     store.set("last", now);

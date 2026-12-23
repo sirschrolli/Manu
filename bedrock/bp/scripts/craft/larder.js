@@ -6,6 +6,7 @@ import { particle, sound } from "../core/fx.js";
 import { rand } from "../core/vec.js";
 import { feed } from "./dishes.js";
 import { campfire, onCampfire } from "./heat.js";
+import { hoppers } from "./hoppers.js";
 import { front, memory, setState, station } from "./station.js";
 
 /** So lange (Ticks) räuchert ein Stapel. */
@@ -51,6 +52,7 @@ station("smokehouse", {
     setState(block, "kaw:low", onCampfire(block));
     const store = memory(block), now = gameTime(), last = store.get("last", now);
     store.set("last", now);
+    hoppers(block, stack => SMOKED[stack.typeId] !== undefined, stack => SMOKED[stack.typeId] === undefined);
     if (!campfire(block)) {
       display(block);
       return setState(block, "kaw:smoking", false);

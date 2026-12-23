@@ -7,16 +7,30 @@ import { loreLines, relore } from "../core/lore.js";
 import { list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { soon } from "../core/time.js";
+import { greatRealms, realmsAround, shortName } from "../war/realm/realms.js";
 import { consume, countOf, creative, nameOf, plan } from "./bag.js";
 import { BANNERS, colorName, dyeItem, DYES, rgb } from "./dyes.js";
+import { commas } from "./names.js";
 import { pieces } from "./runes.js";
 import { station } from "./station.js";
 
-export const GARMENTS = ["kingdomsatwar:hood", "kingdomsatwar:tabard", "kingdomsatwar:cloak"];
+const HOOD = "kingdomsatwar:hood";
+export const GARMENTS = [HOOD, "kingdomsatwar:tabard", "kingdomsatwar:cloak"];
 loreLines("Kleidung", 50, stack => {
   const color = GARMENTS.includes(stack.typeId) ? stack.getDynamicProperty("kaw:color") : undefined;
-  return color ? [join("§7", t(stack.getDynamicProperty("kaw:arms") ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color)))] : [];
+  if (!color) return [];
+  // in den Farben eines Reichs halten einen dessen Krieger für einen der Ihren (war/realm/disguise.js) – die Kapuze zählt nicht
+  return [join("§7", t(stack.getDynamicProperty("kaw:arms") ? "kaw.tailor.arms" : "kaw.tailor.color", colorName(color))), ...(stack.typeId === HOOD ? [] : [join("§7", t("item.kingdomsatwar.garment.disguise"))])];
 });
+/** Wessen Farbe das ist: die Reiche ringsum und die vier großen – so weiß man, womit man sich verkleidet. */
+function realmsOf(block) {
+  const found = block.dimension.id === "minecraft:overworld" ? [...realmsAround(block.x, block.z), ...greatRealms()] : [], names = new Map();
+  for (const realm of new Map(found.map(realm => [realm.id, realm])).values()) {
+    if (!names.has(realm.dye)) names.set(realm.dye, []);
+    if (names.get(realm.dye).length < 3) names.get(realm.dye).push(shortName(realm));
+  }
+  return names;
+}
 
 /** Färbt ein Kleidungsstück; `banner`: nach der Vorlage eines Banners (wer die Farben eines Reichs trägt, soll es daran erkennen können). */
 export function dye(stack, color, banner = false) {
@@ -41,12 +55,12 @@ function open(player, block) {
 
 function choose(player, block, slot) {
   const banners = new Set(bannerColors(player)), dyes = Object.keys(DYES).filter(color => creative(player) || countOf(player, stack => stack.typeId === dyeItem(color)));
-  const colors = Object.keys(DYES).filter(color => banners.has(color) || dyes.includes(color));
+  const colors = Object.keys(DYES).filter(color => banners.has(color) || dyes.includes(color)), realms = slot.typeId === HOOD ? new Map() : realmsOf(block);
   return list(player, {
     title: nameOf(slot.typeId), body: lines(t(colors.length ? "kaw.tailor.choose" : "kaw.tailor.no_color"), "", join("§7", t("kaw.tailor.how"))),
     entries: [
       ...colors.map(color => ({
-        text: colorName(color), icon: iconOf(dyeItem(color)), info: t(banners.has(color) ? "kaw.tailor.banner" : "kaw.tailor.dye"),
+        text: colorName(color), icon: iconOf(dyeItem(color)), info: join(t(banners.has(color) ? "kaw.tailor.banner" : "kaw.tailor.dye"), ...(realms.has(color) ? [" · ", t("kaw.tailor.realm", commas(realms.get(color)))] : [])),
         run: () => {
           if (!slot.hasItem() || !GARMENTS.includes(slot.typeId)) return;
           const banner = banners.has(color);

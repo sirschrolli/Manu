@@ -109,7 +109,7 @@ station("snare", {
 });
 /** Ein echter Hase, der hineinläuft, hängt fest (keiner mit Namen, an der Leine oder ein Junges); der Mordshase zerreißt sie. */
 kind("minecraft:rabbit", {
-  every: 10,
+  every: 5,                                                                                        // ein Satz dauert acht bis zehn Ticks: sonst springt er darüber weg
   tick(hare) {
     const block = hare.dimension.getBlock(hare.location);
     if (block?.typeId !== "kingdomsatwar:snare" || block.permutation.getState("kaw:prey") !== "none") return;

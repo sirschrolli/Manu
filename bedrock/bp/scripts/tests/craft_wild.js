@@ -40,9 +40,10 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([countOf(me, s => s.typeId === "minecraft:rabbit"), countOf(me, s => s.typeId === "minecraft:rabbit_hide")], [1, 1], "Hase aus der Schlinge");
   // ein echter Hase läuft hinein
   if (snare.typeId !== "kingdomsatwar:snare") snare.setType("kingdomsatwar:snare");
-  for (let i = 0; i < 6 && snare.permutation.getState("kaw:prey") === "none"; i++) {        // Junge schlüpfen hindurch, darum mehrere
+  for (let i = 0; i < 12 && snare.permutation.getState("kaw:prey") === "none"; i++) {       // Junge schlüpfen hindurch, und mancher hüpft gleich davon
     const hare = dimension.spawnEntity("minecraft:rabbit", { x: 2.5, y: 120.05, z: 0.5 });
-    await wait(12);
+    hare.addEffect("slowness", 40, { amplifier: 9, showParticles: false });
+    await wait(8);
     if (hare.isValid) hare.remove();
   }
   ok(snare.permutation.getState("kaw:prey") !== "none", "ein Hase läuft in die Schlinge");

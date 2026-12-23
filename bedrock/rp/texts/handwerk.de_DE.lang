@@ -75,6 +75,7 @@ kaw.tailor.no_color=Du hast weder Banner noch Farbstoff dabei.
 kaw.tailor.how=Ein Banner ist nur die Vorlage und bleibt dir. Ohne Banner kostet es einen Farbstoff.
 kaw.tailor.banner=nach deinem Banner
 kaw.tailor.dye=ein Farbstoff
+kaw.tailor.realm=die Farbe von %s
 kaw.tailor.color=Farbe: %s
 kaw.tailor.arms=Farben eines Banners: %s
 kaw.tailor.done=%s gefärbt: %s
