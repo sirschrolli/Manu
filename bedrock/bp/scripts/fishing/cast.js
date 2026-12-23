@@ -66,7 +66,12 @@ function throwHook(player) {
   const rod = rodOf(player);
   if (!rod) return;
   const view = player.getViewDirection(), head = player.getHeadLocation(), at = { x: head.x + view.x * 0.5, y: head.y - 0.1, z: head.z + view.z * 0.5 };
-  const hook = player.dimension.spawnEntity(BOBBER, at);
+  let hook;
+  try {
+    hook = player.dimension.spawnEntity(BOBBER, at);
+  } catch {
+    return;                                                             // eben fortgetragen: Das Land ringsum ist noch nicht da
+  }
   hook.setRotation({ x: 0, y: 0 });
   // so weit wie die Angel von Minecraft: ein wenig nach oben, unter Wasser bremst es
   const speed = { x: view.x * 0.95 + rand(-0.02, 0.02), y: view.y * 0.95 + 0.22, z: view.z * 0.95 + rand(-0.02, 0.02) };

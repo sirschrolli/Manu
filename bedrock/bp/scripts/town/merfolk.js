@@ -103,10 +103,10 @@ kind(TRITON, {
     }
   },
 });
-/** Wirft einen Dreizack (man kann ihn nicht aufheben: Er verschwindet, sobald er liegt). */
+/** Wirft einen Dreizack (man kann ihn nicht aufheben: Er verschwindet, sobald er liegt). Den von Minecraft kann ein Script nicht herbeirufen. */
 function toss(entity, foe) {
   const from = { ...entity.location, y: entity.location.y + 1.5 }, to = foe.location, dx = to.x - from.x, dy = to.y + 0.6 - from.y, dz = to.z - from.z, flat = Math.hypot(dx, dz), n = Math.hypot(dx, dy + flat * 0.12, dz);
-  const trident = entity.dimension.spawnEntity("minecraft:thrown_trident", from), shot = trident.getComponent("minecraft:projectile");
+  const trident = entity.dimension.spawnEntity("kingdomsatwar:storm_trident", from), shot = trident.getComponent("minecraft:projectile");
   if (!shot) return void trident.remove();
   shot.owner = entity;
   shot.shoot({ x: dx / n * 1.7, y: (dy + flat * 0.12) / n * 1.7, z: dz / n * 1.7 }, { uncertainty: 2 });

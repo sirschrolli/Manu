@@ -173,6 +173,7 @@ world.afterEvents.entityDie.subscribe(guard("Zubehör beim Tod", ({ deadEntity: 
   // in einer Kampfwelt ist es verloren wie alles andere – außer beim Unsterblichen
   if (arena(dimension)) return void (!has(player, "immortal") && dropWorn(player, at, dimension, true));
   if (world.gameRules.keepInventory) return;
+  if (at.y < dimension.heightRange.min) return;          // ins Bodenlose gefallen: Dort kann nichts liegen, er behält es
   dropWorn(player, at, dimension);
 }));
 
