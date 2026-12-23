@@ -169,14 +169,17 @@ export function thaw(dimension, x, z, { now = season(), biome } = {}) {
   }
   return snow ? "snow" : "ice";
 }
-/** Sieht rings um jeden Spieler an ein paar zufälligen Stellen nach (`reaches`: je Stelle, wie weit weg); sagt, ob es irgendwo etwas zu tun gab. */
-function sprinkle(reaches, work) {
-  const dimension = overworld();
+/**
+ * Sieht in der Nähe jedes Spielers (bis `reach` weit) an `times` zufälligen Stellen nach; sagt, ob es irgendwo etwas zu tun gab. Alle liegen im selben Stück
+ * Land (16 × 16): Jede Änderung lässt das Gerät ihr Stück neu bauen – zehn auf einmal kosten es so viel wie eine, über die Gegend verstreut zehnmal so viel.
+ */
+function sprinkle(reach, times, work) {
+  const dimension = overworld(), piece = v => Math.floor((v + randInt(-reach, reach)) / 16) * 16;
   let found = false;
   for (const player of overworldPlayers()) {
-    const at = player.location;
-    for (const reach of reaches) {
-      const x = Math.floor(at.x) + randInt(-reach, reach), z = Math.floor(at.z) + randInt(-reach, reach);
+    const at = player.location, x0 = piece(at.x), z0 = piece(at.z);
+    for (let i = 0; i < times; i++) {
+      const x = x0 + randInt(0, 15), z = z0 + randInt(0, 15);
       if (isLoaded(dimension, x, z) && work(dimension, x, z)) found = true;
     }
   }
@@ -191,15 +194,17 @@ function eager(patience, rest, work) {
     if (worked !== undefined) idle = worked ? 0 : idle + 1;
   };
 }
-// Nah beim Spieler etwas dichter: Dort sieht man es liegen bleiben
-every(4, eager(50, 6, () => {
+// Jedes dritte Mal nah beim Spieler: Dort sieht man es liegen bleiben
+let near = 0;
+const reach = far => (++near % 3 ? far : 24);
+every(40, eager(6, 6, () => {
   const now = current, fall = raining();
   if (now !== "winter" && !(fall && now === "autumn")) return undefined;
-  return sprinkle([64, 64, 24], (dimension, x, z) => settle(dimension, x, z, { fall, now }));
+  return sprinkle(reach(64), 30, (dimension, x, z) => settle(dimension, x, z, { fall, now }));
 }), "Schnee und Eis");
-every(10, eager(8, 10, () => {
+every(40, eager(3, 6, () => {
   const now = current;
-  return now === "winter" ? undefined : sprinkle([72, 72, 72, 72, 72, 32, 32, 32], (dimension, x, z) => thaw(dimension, x, z, { now }));
+  return now === "winter" ? undefined : sprinkle(reach(72), 32, (dimension, x, z) => thaw(dimension, x, z, { now }));
 }), "Tauwetter");
 
 // ------------------------------------------------------------------------------------------- Laub und Blüten

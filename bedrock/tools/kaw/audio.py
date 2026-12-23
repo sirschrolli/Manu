@@ -4,8 +4,8 @@ Musik: stereo, 32 kHz, rund 60 kbit/s – über 16 kHz haben die Stücke nichts 
 sich wie 44,1 kHz bei gleicher Güte. Mono sparte gut zwei MB mehr, nähme den breit gemischten Stücken aber den Raum. Klangteppiche: stereo, 24 kHz, auf den
 Abtastwert genau so lang wie eine ganze Runde (sie laufen als Schleife).
 Geräusche: mono; 24 kHz reichen den meisten, nur wo über 11 kHz wirklich etwas zu hören ist, werden es 32. Stimmen der Bosse bekommen mehr Güte,
-Schritte und andere Kleinigkeiten weniger. Was am Ende eines Geräuschs unter der Hörbarkeit liegt, fällt weg. Zum Schluss packt vorbis.py jede Datei
-verlustlos enger.
+Schritte und andere Kleinigkeiten weniger. Was am Ende eines Geräuschs unter der Hörbarkeit liegt, fällt weg (jede Zehntelsekunde packt das Gerät beim ersten
+Abspielen aus, siehe sounds.py). Zum Schluss packt vorbis.py jede Datei verlustlos enger.
 
 Jedes Ergebnis bleibt im Zwischenspeicher (KAW_CACHE/klang, der Name hängt am Inhalt und an den Einstellungen): Ein zweiter Bau kostet Sekunden."""
 import hashlib
@@ -21,8 +21,9 @@ from .common import MOD
 
 #: Bei jeder Änderung am Ablauf hochzählen, sonst gelten die alten Ergebnisse weiter
 VERSION = 2
-#: Stille am Ende: leiser als die lauteste Stelle um so viele Dezibel
-QUIET = -55.0
+#: Stille am Ende: leiser als die lauteste Stelle um so viele Dezibel; so lange (Hundertstel Sekunden) klingt es danach aus
+QUIET, FADE = -46.0, 10
+CUT = {"kind": "sound", "cut": (QUIET, FADE)}
 #: Lauter darf keine Stelle sein, sonst übersteuert es beim Umrechnen in 16 Bit
 PEAK = 0.985
 
@@ -39,11 +40,13 @@ def settings(path: str) -> dict:
         return {"kind": "music", "rate": 32000, "quality": 1.0}
     if path.startswith("ambient/bed/"):
         return {"kind": "loop", "rate": 24000, "quality": 1.0}
+    if path.startswith("ambient/spot/"):
+        return {**CUT, "dull": (24000, 1.0), "bright": (32000, 0.0), "limit": -22.0, "ahead": True}
     if any(word in name for word in SMALL):
-        return {"kind": "sound", "dull": (24000, 0.0), "bright": (32000, 0.0), "limit": -20.0}
+        return {**CUT, "dull": (24000, 0.0), "bright": (32000, 0.0), "limit": -20.0}
     if path.startswith(BOSS_VOICES):
-        return {"kind": "sound", "dull": (24000, 2.0), "bright": (32000, 1.0), "limit": -30.0}
-    return {"kind": "sound", "dull": (24000, 1.0), "bright": (32000, 0.0), "limit": -22.0}
+        return {**CUT, "dull": (24000, 2.0), "bright": (32000, 1.0), "limit": -30.0}
+    return {**CUT, "dull": (24000, 1.0), "bright": (32000, 0.0), "limit": -22.0}
 
 
 def ffmpeg(*options, data=None) -> bytes:
@@ -64,6 +67,12 @@ def native_rate(data: bytes) -> int:
     """Abtastrate einer Vorbis-Datei (steht im ersten Paket)."""
     at = data.index(b"\x01vorbis")
     return int.from_bytes(data[at + 12:at + 16], "little")
+
+
+def length(data: bytes) -> tuple:
+    """(Sekunden, Kanäle) einer Vorbis-Datei, ohne sie auszupacken: Beides steht in ihrem ersten und letzten Stück."""
+    head, last = data.index(b"\x01vorbis"), data.rindex(b"OggS")
+    return int.from_bytes(data[last + 6:last + 14], "little") / native_rate(data), data[head + 11]
 
 
 def brightness(samples, rate: int) -> float:
@@ -94,8 +103,8 @@ def turn(samples, rate: int, wanted: int):
     return (np.fft.irfft(wave, n=length, axis=0) * (length / len(samples))).astype("f4")
 
 
-def trim(samples, rate: int):
-    """Schneidet das unhörbare Ende ab (mit kurzem Ausblenden)."""
+def trim(samples, rate: int, ahead=False):
+    """Schneidet das unhörbare Ende ab und blendet es kurz aus; mit `ahead` auch die Stille davor (nicht, wo ein Laut auf eine Bewegung abgestimmt ist)."""
     import numpy as np
     step = rate // 100
     loud = np.abs(samples).max(axis=1)
@@ -103,11 +112,13 @@ def trim(samples, rate: int):
     if n < 6 or not loud.max():
         return samples
     level = np.sqrt((loud[:n * step].reshape(n, step) ** 2).mean(axis=1))
-    last = np.nonzero(level > loud.max() * 10 ** (QUIET / 20))[0]
-    end = min(len(samples), (last[-1] + 4) * step) if len(last) else len(samples)
-    samples = samples[:end]
-    fade = min(end, 3 * step)
-    samples[-fade:] *= np.linspace(1, 0, fade, dtype="f4")[:, None]
+    heard = np.nonzero(level > loud.max() * 10 ** (QUIET / 20))[0]
+    if not len(heard):
+        return samples
+    first = max(0, heard[0] - 2) * step if ahead else 0
+    samples = samples[first:min(len(samples), (heard[-1] + FADE) * step)].copy()
+    fade = min(len(samples) // 3, FADE * step)
+    samples[-fade:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, fade, dtype="f4")))[:, None]
     return samples
 
 
@@ -132,7 +143,7 @@ def convert_one(data: bytes, wish: dict) -> bytes:
     else:
         native = native_rate(data)
         rate, quality = wish["bright" if brightness(samples_of(data, native, 1), native) > wish["limit"] else "dull"]
-        samples = trim(samples_of(data, rate, 1), rate)
+        samples = trim(samples_of(data, rate, 1), rate, wish.get("ahead", False))
     peak = float(np.abs(samples).max())
     if peak > PEAK:
         samples *= PEAK / peak

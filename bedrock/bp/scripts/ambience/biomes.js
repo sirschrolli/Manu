@@ -24,9 +24,9 @@ const STEP = 40;
 /** Grundlautstärke der Teppiche; darunter ist einer nicht mehr zu hören. */
 const GAIN = 0.7;
 const FAINT = 0.006;
-/** So lange (Ticks) klingt ein Teppich am Stück, so lange schweigt er danach. */
-const ON = [700, 1600];
-const OFF = [500, 1500];
+/** So lange (Ticks) klingt ein Teppich am Stück, so lange schweigt er danach (gemächlicher als in Java: Jeder Beginn ist Arbeit für das Gerät). */
+const ON = [1100, 2400];
+const OFF = [800, 2200];
 /** Pause nach jedem Einzelklang, und so lange kommt derselbe nicht wieder. */
 const GAP = [100, 240];
 const SAME = 480;

@@ -7,7 +7,7 @@ const WATCH = /^(set|play|queue|spawn|stop|update|add|remove|trigger|apply|telep
 const short = value => String(value).replace(/^.*:/, "");
 /** Woran man einen Aufruf erkennt */
 const WHAT = {
-  setTitle: a => String(typeof a[0] === "string" ? a[0] : a[0]?.rawtext?.[0]?.text ?? "?").slice(0, 12), playSound: a => String(a[0]).slice(0, 40), spawnParticle: a => short(a[0]), playMusic: a => a[0], queueMusic: a => a[0],
+  setTitle: a => String(typeof a[0] === "string" ? a[0] : a[0]?.rawtext?.[0]?.text ?? "?").slice(0, 12), playSound: a => a[0], spawnParticle: a => short(a[0]), playMusic: a => a[0], queueMusic: a => a[0],
   setType: a => short(a[0]?.id ?? a[0]), setPermutation: a => short(a[0]?.type?.id), setBlockType: a => short(a[1]?.id ?? a[1]), setBlockPermutation: a => short(a[1]?.type?.id), spawnEntity: a => short(a[0]),
   place: a => String(a[0]?.id ?? a[0]).slice(0, 40), addEffect: a => String(a[0]?.getName?.() ?? a[0]), setProperty: a => short(a[0]), runCommand: a => String(a[0]).slice(0, 50), playAnimation: a => String(a[0]).slice(0, 40),
   createTickingArea: a => a[0], setDynamicProperty: a => `${String(a[0]).slice(0, 14)}=${String(a[1] ?? "").length}`,

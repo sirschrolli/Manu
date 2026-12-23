@@ -4,7 +4,10 @@ audio.py), die Stimmen der Wesen (rp/sounds.json) und die Tabellen für core/sou
 - „kingdomsatwar:entity.fire_dragon.roar“ heißt in Bedrock `kaw.entity.fire_dragon.roar`, die Datei liegt unter `sounds/kaw/…`.
 - Verweist die Java-Mod auf eine Klangdatei von Minecraft, verweist die Bedrock-Fassung auf dieselbe Datei im Spiel (vanillasounds.py).
 - Reichweite: In Java hört man einen Klang 16 Blöcke weit, mal seine Lautstärke. In Bedrock steht sie als `max_distance` in der Definition; abspielen
-  muss man ihn dann mit der Lautstärke `Reichweite / 16`, sonst schickt der Server ihn nicht so weit (das macht `sound()` in core/fx.js)."""
+  muss man ihn dann mit der Lautstärke `Reichweite / 16`, sonst schickt der Server ihn nicht so weit (das macht `sound()` in core/fx.js).
+- Laden: Was hier steht, packt das Gerät beim ersten Abspielen ganz aus und behält es – ein langer Klang ist dann ein Ruck. Darum spielt das Spiel alles ab
+  STREAM Sekunden unterwegs von der Platte (`stream`), wie Mojang es bei seinen Umgebungsschleifen und der Musik macht, und jeder Laut hat nur wenige
+  Spielarten. (tools/check.py prüft das am fertigen Paket.)"""
 import json
 
 from . import audio, music, vanillasounds, voices
@@ -13,8 +16,11 @@ from .javacode import JavaCode
 
 #: Sprüche der Soldaten: Seit 0.79 schweigen die Truppen (Einstellung soldierVoices, ab Werk aus) – in Bedrock gibt es sie nicht
 SILENT = ("voice.soldier.",)
-#: Höchstens so viele Spielarten je Laut (nur eigene Dateien; auf Dateien von Minecraft zu verweisen kostet nichts)
-VARIANTS = 4
+#: Höchstens so viele Spielarten je Laut (nur eigene Dateien; auf Dateien von Minecraft zu verweisen kostet nichts). Jede ist beim ersten Mal ein neuer Klang
+#: für das Gerät; die Tonhöhe schwankt ohnehin bei jedem Abspielen. Was Wesen ständig von sich geben, darf eine mehr haben.
+VARIANTS, CHATTER = 2, 3
+#: Ab so vielen Sekunden wird gestreamt
+STREAM = 3.0
 #: Wem ein Laut gehört, wenn es kein Wesen dieses Namens gibt
 CATEGORY = {"dragon": "neutral", "soldier": "neutral", "human_male": "neutral", "human_female": "neutral", "goblin": "neutral", "nyxar": "hostile", "bandit": "hostile", "wild_hunt": "hostile",
             "mirror_image": "hostile", "schrolli": "hostile"}
@@ -42,11 +48,21 @@ def category(ctx, event: str) -> str:
     return "hostile" if entity.get("category") == "MONSTER" or "Enemy" in entity.get("interfaces", []) else "neutral"
 
 
-def pick(files: list) -> list:
+def pick(files: list, event: str) -> list:
     """Höchstens VARIANTS eigene Dateien, gleichmäßig über die Liste verteilt (Nachbarn ähneln sich oft)."""
-    if len(files) <= VARIANTS:
+    most = CHATTER if event.endswith(".ambient") else VARIANTS
+    if len(files) <= most:
         return files
-    return [files[round(i * (len(files) - 1) / (VARIANTS - 1))] for i in range(VARIANTS)]
+    return [files[round(i * (len(files) - 1) / (most - 1))] for i in range(most)]
+
+
+def streaming(ctx, path: str, flat: bool) -> dict:
+    """Lange Klänge kommen von der Platte statt in den Speicher. Eine Schleife oder ein Musikstück läuft nie zweimal zugleich (sie überblenden nur mit anderen),
+    ein Schrei schon: Zwei Drachen dürfen zugleich brüllen."""
+    source = ctx.source(f"assets/{MOD}/sounds/{path}.ogg")
+    if source is None:
+        return {}
+    return {"stream": True, "allow_concurrent_streaming": not flat} if flat or audio.length(source.read_bytes())[0] >= STREAM else {}
 
 
 def definitions(ctx, loudness: dict):
@@ -57,7 +73,7 @@ def definitions(ctx, loudness: dict):
         if event.startswith(SILENT):
             continue
         entries = [{"name": s} if isinstance(s, str) else dict(s) for s in java["sounds"]]
-        own = pick([e for e in entries if e["name"].startswith(MOD + ":")])
+        own = pick([e for e in entries if e["name"].startswith(MOD + ":")], event)
         kind = event.split(".")[0]
         far = max(e.get("attenuation_distance", 16) for e in entries)
         reach = min(FARTHEST, round(max(far, 16 * min(loudness.get(f"{MOD}:{event}", 1), 6))))
@@ -69,7 +85,7 @@ def definitions(ctx, loudness: dict):
                     continue
                 path = entry["name"].split(":", 1)[1]
                 wanted.append(path)
-                sound = {"name": f"sounds/kaw/{path}"}
+                sound = {"name": f"sounds/kaw/{path}", **streaming(ctx, path, flat)}
             else:
                 path = vanillasounds.file(entry["name"].split(":", 1)[-1])
                 if path is None:
@@ -79,8 +95,6 @@ def definitions(ctx, loudness: dict):
             for key in ("volume", "pitch", "weight"):
                 if entry.get(key, 1) != 1:
                     sound[key] = entry[key]
-            if entry.get("stream"):
-                sound["stream"] = True
             if flat:
                 sound["is3D"] = False
             sounds.append(sound)

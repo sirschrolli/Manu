@@ -67,7 +67,7 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 | `core/time.js` | `every(ticks, fn)`, `later(ticks, fn)`, `job(generator)` – Fehler landen mit Namen im Protokoll statt alles anzuhalten |
 | `core/store.js` | dauerhafte Daten als JSON: `book` (Welt), `playerBook` (Spieler), `read`/`write` (Wesen); `touch()` schreibt innerhalb von zwei Sekunden, `now()` sofort (siehe „Nichts verlieren“) |
 | `core/text.js` | `t(key, ...args)`, `tell(player, …)`, `actionbar`, `title` |
-| `core/screen.js` | der eine Kanal zu eigenen Anzeigen am Bildschirm (JSON-UI liest den Titel mit): `mark(player, "kaw:hudX", …)`; Kennzeichen „kaw:hud…“ Held, „kaw:boss…“ Bosse, „kaw:toast…“ Meldungen |
+| `core/screen.js` | der eine Kanal zu eigenen Anzeigen am Bildschirm (JSON-UI liest den Titel mit): `mark(player, "kaw:hudP", …)`; Kennzeichen „kaw:hud…“ Held, „kaw:boss…“ Bosse, „kaw:toast…“ Meldungen. Jede Nachricht ist Arbeit für das Gerät: nur bei Änderungen, und was sich zusammen ändert, in EIN Feld. Ein neues Feld braucht ein Fach in `rp/ui/kaw_post.json` (`check.py` meldet, wenn es fehlt); gelesen wird es dort mit `@kaw_post.text` oder `@kaw_post.bild` |
 | `core/clock.js`, `core/mana.js` | `gameTime()`: Spielzeit, die das Speichern überlebt; Mana: `mana`, `maxMana`, `addMana`, `spendMana` |
 | `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an (`order` 60–69: Bücher, hinter einem Knopf; mehr als acht: hinter „Mehr …“) |
 | `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist; Listen mit mehr als 24 Knöpfen bekommen von selbst Seiten |
@@ -156,7 +156,9 @@ immer so. Aber es muss zueinander passen:
 - **Umgebung**: `ambience/biomes.js` (Klänge der Biome, Teilchen in der Luft), alle zwei Sekunden je Spieler. Was am Himmel von Abgrund und Schöpfung hängt, malt `ambience/vault.js`;
   Bosse steuern es mit `emit("sky_mood", { dimension, flare: 1 })`.
 - **Neues Biom?** `bp/biomes/<name>.json` genügt: Heißt es wie eines der Java-Mod, bekommt es Nebel, Farben, Klänge und Teilchen von selbst.
-- **Größe**: zusammen höchstens 45 MB (jetzt 41,7). Musik läuft mit 32 kHz stereo; mehr Sparen hört man, siehe `audio.py`.
+- **Größe**: zusammen höchstens 45 MB (jetzt 37,3). Musik läuft mit 32 kHz stereo; mehr Sparen hört man, siehe `audio.py`.
+- **Laden**: Was nicht gestreamt wird, packt das Gerät beim ersten Abspielen ganz aus – ein Ruck. Alles ab drei Sekunden bekommt darum „stream“ (Teppiche und Musik nach Mojangs
+  Muster), jeder Laut hat zwei Spielarten; `check.py` meldet lange und Stereo-Klänge ohne „stream“, `tools/last.py` rechnet aus den Proben, was in einer Minute neu ausgepackt wird.
 
 ## Wesen
 

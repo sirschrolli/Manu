@@ -63,38 +63,23 @@ def edge(color: int) -> Image.Image:
 
 
 # ------------------------------------------------------------------------------------------------------------------ Oberfläche
-def field(mark: str, view: dict) -> dict:
-    """Ein Feld, das sich merkt, was zuletzt unter seinem Kennzeichen kam (wie in kaw_held.json), und was es damit zeigt."""
-    kept = {
-        "type": "panel", "size": [0, 0], "property_bag": {"#kept": ""},
-        "bindings": [
-            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
-            {"binding_name": "#hud_title_text_string", "binding_name_override": "#kept", "binding_type": "global", "binding_condition": "visibility_changed"},
-            {"binding_type": "view", "source_property_name": f"(not (#hud_title_text_string = #kept) and not ((#hud_title_text_string - '{mark}') = #hud_title_text_string))", "target_property_name": "#visible"},
-        ]}
-    return {"type": "panel", "size": ["100%", "100%"], "controls": [{"wert": kept}, {"bild": view}]}
+def view(name: str, expression: str, target: str) -> dict:
+    """Bindung an ein Fach des Briefkastens (rp/ui/kaw_post.json); `…` steht für seinen Inhalt."""
+    return {"binding_type": "view", "source_control_name": f"kaw_post_{name}", "source_property_name": expression.replace("…", f"(#kept - 'kaw:{name}')"), "target_property_name": target}
 
 
-def view(expression: str, target: str) -> dict:
-    return {"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": True, "source_property_name": expression, "target_property_name": target}
-
-
-def words(mark: str, scale: float, offset=(0, 0)) -> dict:
-    return field(mark, {"type": "label", "text": "#text", "localize": False, "shadow": False, "color": [1, 1, 1], "layer": 40, "font_scale_factor": scale, "text_alignment": "center", "anchor_from": "center", "anchor_to": "center",
-                        "offset": list(offset), "bindings": [view(f"(#kept - '{mark}')", "#text"), view(f"(not ((#kept - '{mark}') = #kept))", "#visible")]})
+def words(name: str, scale: float, offset=(0, 0)) -> dict:
+    return {"type": "label", "text": "#text", "localize": False, "shadow": False, "color": [1, 1, 1], "layer": 40, "font_scale_factor": scale, "text_alignment": "center", "anchor_from": "center", "anchor_to": "center",
+            "offset": list(offset), "bindings": [view(name, "…", "#text")]}
 
 
 def controls() -> dict:
     """Die Steuerelemente für ui/kaw_bosse.json; `visier` hängt am Bildschirm (hud_screen.bosse.part.json)."""
-    mark = "kaw:bossE"
     glow = {"type": "image", "size": ["100%", "100%"], "texture": "#texture", "layer": -10,
-            "bindings": [view(f"('{FOLDER}/rand_' + (#kept - '{mark}'))", "#texture"), view(f"(not ((#kept - '{mark}') = #kept) and not ((#kept - '{mark}') = 'aus'))", "#visible")]}
+            "bindings": [view("bossE", f"('{FOLDER}/rand_' + …)", "#texture"), view("bossE", "(not (… = '') and not (… = 'aus'))", "#visible")]}
     return {
-        "visier_rand": field(mark, glow),
-        "visier_winkel": words("kaw:bossV", 1.0),
-        "visier_pfeil": words("kaw:bossP", 2.5),
-        "visier_worte": words("kaw:bossW", 1.0, (0, 60)),
-        "visier": {"type": "panel", "size": ["100%", "100%"], "controls": [{f"{part}@kaw_bosse.visier_{part}": {}} for part in ("rand", "winkel", "pfeil", "worte")]},
+        "visier": {"type": "panel", "size": ["100%", "100%"], "controls": [
+            {"rand": glow}, {"winkel": words("bossV", 1.0)}, {"pfeil": words("bossP", 2.5)}, {"worte": words("bossW", 1.0, (0, 60))}]},
     }
 
 

@@ -42,7 +42,7 @@ export const waits = player => waiting.has(player?.id);
  *  Chronik und Begrüßung, hielte ihn `arrive` gleich darauf für einen alten Bekannten – ohne Frage und ohne Intro. */
 const present = new Set(), loading = new Map();
 const MINUTE = 120;
-answer("waiting", ({ player }) => waits(player) || watching(player) || (player && !present.has(player.id)) || undefined);
+answer("waiting", ({ player }) => waits(player) || watching(player) || (player && !present.has(player.id) && !!online(player.id)) || undefined);
 const online = id => everyone().find(player => player.isValid && player.id === id);
 
 // ------------------------------------------------------------------------------------------------------------------ Die Welt hält an

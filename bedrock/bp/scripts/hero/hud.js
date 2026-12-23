@@ -1,5 +1,9 @@
-// Die Heldenleiste: Stufe, Erfahrung, Tode, Mana, Fähigkeit – neben der Schnellleiste, am Handy darüber. Gezeichnet wird sie von rp/ui/kaw_held.json;
-// hier steht nur, was darin steht. Dazu Zeilen anderer Themen über der Schnellleiste:
+// Die Heldenleiste: links der Schnellleiste Stufe und Erfahrung, rechts davon Mana und Fähigkeit, darüber Herzen und Rüstung in Schichten (am Handy oben
+// links). Gezeichnet wird sie von rp/ui/kaw_held.json; hier steht nur, was darin steht. Jedes Feld ist eine Nachricht an das Gerät (core/screen.js) – darum
+// steht zusammen in einem, was sich zusammen ändert:
+//   L Stufe · P Erfahrung: Leiste und Text · W Mana und Ruhe der Fähigkeit: Leiste, Text, Schatten · A welche Fähigkeit
+//   H Herzen samt Zahl · K goldene Herzen · G Rüstung samt Zahl · T Zeilen
+// Dazu Zeilen anderer Themen über der Schnellleiste:
 //
 //   hudLine(player, "backofen", ["§6", t("…")])        eine Zeile (Text oder Bausteine); kleine `order` steht oben
 //   hudLine(player, "backofen")                         nimmt sie wieder weg
@@ -11,31 +15,46 @@ import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { manaSeen } from "../core/mana.js";
-import { mark, refresh } from "../core/screen.js";
+import { mark } from "../core/screen.js";
 import { onStats, stat } from "../core/stats.js";
 import { actionbar, join, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
 import { NODES } from "../data/hero.js";
-import { decimal, number } from "./format.js";
+import { number } from "./format.js";
 import { G, glyphBar } from "./glyphs.js";
 import { setting } from "./settings.js";
 import { hero, levelFor, progress, rank, total } from "./state.js";
 import { nextGoal, unspent } from "./tree.js";
 
-/** So viele Bildpunkte sind Erfahrungs- und Manaleiste breit – für jeden Füllstand gibt es ein Bild. */
-const STEPS = 80;
 /** Neue Erfahrung („+40“) bleibt so lange stehen und wird so lange zusammengezählt (Ticks). */
 const FRESH = 60;
 /** So viele Stufen vorher meldet die Leiste ein Ziel. */
 const NEAR = 3;
-const step = share => String(Math.round(Math.max(0, Math.min(1, share)) * STEPS)).padStart(2, "0");
-const two = n => String(n).padStart(2, "0");
+/**
+ * Leisten reisen mit dem Text: Eine Leiste setzt sich am Bildschirm aus Stücken von 1, 2, 4 … Punkten zusammen (rp/ui/kaw_held.json), und je Stück, das zu
+ * sehen sein soll, steht vor dem Text ein Zeichen aus zwei Farben, das niemand sieht („§0§3“). So kostet beides zusammen eine einzige Nachricht.
+ */
+const PIECES = [1, 2, 4, 8, 16, 32, 15], SHADE = [1, 2, 4, 8, 1];
+const sign = i => `§0§${(i + 1).toString(16)}`;
+function pieces(share, sizes, first = 0) {
+  const all = sizes.reduce((a, b) => a + b), last = sizes.length - 1;
+  let left = Math.round(Math.max(0, Math.min(1, share)) * all), out = "";
+  if (left > all - sizes[last]) [left, out] = [left - sizes[last], sign(first + last)];
+  for (let i = 0; i < last; i++) if (left >> i & 1) out += sign(first + i);
+  return out;
+}
+export const bar = share => pieces(share, PIECES);
+const shade = share => pieces(share, SHADE, PIECES.length);
+const code = (n, most, digits) => String(Math.max(0, Math.min(most, Math.round(n)))).padStart(digits, "0");
 
-/** Spieler -> { gained, until, lines: Map(quelle -> { content, order }), hidden, stale: neu zeichnen, wanted: Manaleiste zu sehen, compact: Herzen in Schichten } */
+/**
+ * Spieler -> { gained, until, lines: Map(quelle -> { content, order }), hidden, stale: neu zeichnen, wanted: Manaleiste zu sehen, compact: Herzen in Schichten,
+ *   mana, ability: wie sie zuletzt gezeichnet wurden, rest: so lange ruht die Fähigkeit insgesamt, snow: seit so vielen Takten im Pulverschnee }
+ */
 const views = new Map();
 const view = player => {
   let found = views.get(player.id);
-  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), hidden: "", stale: true, wanted: false, compact: false }));
+  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), hidden: "", stale: true, wanted: false, compact: false, mana: 0, ability: "", rest: 0, snow: 0 }));
   return found;
 };
 
@@ -71,13 +90,6 @@ export function body(player) {
   return { now: (health.currentValue / Math.max(1, health.effectiveMax)) * max, max, armor, toughness };
 }
 
-/** Schicht und Füllung: 27 Punkte sind Schicht 1 mit 7. */
-const layered = points => {
-  const n = Math.max(0, Math.ceil(points - 1e-6));
-  return n ? [Math.floor((n - 1) / 20), ((n - 1) % 20) + 1] : [0, 0];
-};
-const HEARTS = ["§c", "§6", "§d", "§u", "§9", "§b", "§a", "§f"], PLATES = ["§7", "§6", "§b", "§u"];
-
 /** Goldene Herzen (Absorption) verrät das Spiel keinem Script: Sie kommen mit der Wirkung, und jeder Treffer nimmt sich zuerst von ihnen (gemessen). */
 const gold = new Map();
 world.afterEvents.effectAdd.subscribe(guard("Goldene Herzen", ({ entity, effect }) => {
@@ -93,13 +105,27 @@ function golden(player) {
   return 0;
 }
 
-const NOTHING = [["H", "aus"], ["C", ""], ["G", "aus"], ["Q", ""]];
+/** Bis so viele Punkte gibt es Bilder (tools/kaw/hero_art.py): Herzen, kranke Herzen, goldene, Rüstung. */
+const MOST = 200, ILL = 100, GOLDEN = 40, PLATES = 80;
+/** Vergiftet, verdorrt und durchgefroren färben sich die Herzen (wie bei Minecraft). */
+function ailing(player, own) {
+  if (player.getEffect("poison") || player.getEffect("fatal_poison")) return "g";
+  if (player.getEffect("wither")) return "d";
+  let cold = false;
+  try {
+    cold = player.dimension.getBlock(player.location)?.typeId === "minecraft:powder_snow";
+  } catch {
+    // über oder unter der Welt
+  }
+  own.snow = cold ? own.snow + 1 : 0;
+  return own.snow > 28 ? "f" : "";                                    // nach sieben Sekunden (Takte zu fünf Ticks)
+}
+const bare = player => ["H", "K", "G"].forEach(name => mark(player, `kaw:hud${name}`, ""));
 function hearts(player, own) {
   if (ask("no_hearts", { player })) {                         // „Blindes Vertrauen“: Dann weiß er nicht, wie es um ihn steht
     own.compact = false;
     own.hidden = "";
-    for (const [name, value] of NOTHING) mark(player, `kaw:hud${name}`, value);
-    return;
+    return bare(player);
   }
   const { now, max, armor } = body(player);
   const compact = (own.compact = setting(player, "hearts") && (max > 40 || armor > 20));
@@ -108,18 +134,11 @@ function hearts(player, own) {
     player.onScreenDisplay.setHudVisibility(compact ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
     own.hidden = hide;
   }
-  if (!compact) {
-    for (const [name, value] of NOTHING) mark(player, `kaw:hud${name}`, value);
-    return;
-  }
-  const [heartTier, heartCount] = layered(now), [plateTier, plateCount] = layered(armor);
-  const ill = player.getEffect("poison") || player.getEffect("fatal_poison") ? "gift" : player.getEffect("wither") ? "dorr" : "";
-  // Gift und Verdorren färben die ganze Reihe; wie viele Herzen es sind, sagt die Zahl daneben
-  mark(player, "kaw:hudH", ill ? `${ill}_${two(heartTier ? 20 : Math.max(1, heartCount))}` : `${Math.min(7, heartTier)}_${two(heartCount)}`);
-  const extra = golden(player);
-  mark(player, "kaw:hudC", [HEARTS[Math.min(7, heartTier)], ...(extra ? [String(Math.ceil(now / 2 - 1e-6)), `§6+${Math.ceil(extra / 2 - 1e-6)}`] : [decimal(Math.ceil(now - 1e-6) / 2)])]);
-  mark(player, "kaw:hudG", armor > 0 ? `${Math.min(3, plateTier)}_${two(plateCount)}` : "aus");
-  mark(player, "kaw:hudQ", armor > 0 ? [PLATES[Math.min(3, plateTier)], String(Math.round(armor))] : "");
+  if (!compact) return bare(player);
+  const points = Math.ceil(now - 1e-6), ill = points <= ILL ? ailing(player, own) : "", extra = golden(player);
+  mark(player, "kaw:hudH", ill + code(points, MOST, 3));
+  mark(player, "kaw:hudK", extra ? code(Math.ceil(extra), GOLDEN, 2) : "");
+  mark(player, "kaw:hudG", armor > 0 ? code(Math.max(1, armor), PLATES, 2) : "");
 }
 
 /** Der kleine Text über der Erfahrungsleiste: was gerade dazukam, freie Punkte, ein nahes Ziel oder wie viel noch fehlt. */
@@ -135,14 +154,17 @@ function hint(player, data, level, own) {
   return ["§7", t("hud.kingdomsatwar.hero.to_next", number(total(level + 1) - data.xp))];
 }
 
-/** Mana und Fähigkeit: ändern sich schnell, darum jeden Takt – aber nur, wenn ihre Leiste zu sehen ist. */
-function power(player, own, ability) {
-  const { now, max } = manaSeen(player), whole = Math.floor(now), top = Math.round(max);
-  if (!own.wanted) return whole < top;
-  mark(player, "kaw:hudM", step(top ? whole / top : 0));
-  mark(player, "kaw:hudN", `§b${whole}§7/${top}`);
-  mark(player, "kaw:hudA", ability ? `${ability.id}${ability.left > 0 ? "_rest" : ""}` : "none");
-  mark(player, "kaw:hudR", ability?.left > 0 ? `§e${Math.ceil(ability.left / 20)}` : "");
+/** Mana und Fähigkeit in einem Feld: einmal je Sekunde – und sofort, wenn er welches ausgibt oder die Fähigkeit einsetzt oder wechselt. */
+function power(player, own, ability, all) {
+  const { now, max } = manaSeen(player), whole = Math.floor(now), top = Math.round(max), left = ability?.left ?? 0, shown = ability ? `${ability.id}${left > 0 ? " ruht" : ""}` : "";
+  if (own.wanted && (all || whole < own.mana || shown !== own.ability)) {
+    // so lange ruht sie insgesamt: Danach richtet sich der Schatten über ihrem Bild
+    if (left > own.rest || left <= 0 || !own.ability.startsWith(ability.id)) own.rest = left;
+    own.mana = whole;
+    own.ability = shown;
+    mark(player, "kaw:hudA", ability?.id ?? "mana");
+    mark(player, "kaw:hudW", `${bar(top ? whole / top : 0)}${left > 0 ? shade(left / own.rest) : ""}§r§b${whole}§7/${top}${left > 0 ? `  §e${Math.ceil(left / 20)} s` : ""}`);
+  }
   return whole < top;
 }
 
@@ -150,24 +172,18 @@ function power(player, own, ability) {
 function draw(player, own) {
   const data = hero(player), mode = setting(player, "hud");
   own.stale = false;
-  mark(player, "kaw:hudS", mode === "bar" ? "1" : "0");
   hearts(player, own);
   const lines = [...own.lines.values()].sort((a, b) => a.order - b.order).flatMap(({ content }, i) => (i ? ["\n§r", content] : ["§r", content]));
   mark(player, "kaw:hudT", lines);
   own.wanted = false;
-  if (mode !== "bar") {
-    mark(player, "kaw:hudW", "0");
-    return;
-  }
+  if (mode !== "bar") return ["L", "P", "W", "A"].forEach(name => mark(player, `kaw:hud${name}`, ""));
   const level = levelFor(data.xp);
   mark(player, "kaw:hudL", `§e${level}`);
-  mark(player, "kaw:hudX", step(progress(data.xp)));
-  mark(player, "kaw:hudP", hint(player, data, level, own));
-  mark(player, "kaw:hudD", data.deaths ? `§7${G.skull} ${data.deaths}` : "");
+  mark(player, "kaw:hudP", [`${bar(progress(data.xp))}§r`, ...hint(player, data, level, own)]);
   const ability = abilityView(player);
   own.wanted = !!ability || power(player, own, ability) || MANA_NODES.some(name => rank(player, name) > 0) || ask("wants_mana", { player }, false);
-  mark(player, "kaw:hudW", own.wanted ? "1" : "0");
-  if (own.wanted) power(player, own, ability);
+  if (own.wanted) power(player, own, ability, true);
+  else for (const name of ["W", "A"]) mark(player, `kaw:hud${name}`, "");
 }
 
 const paint = guard("Heldenleiste", (player, all) => {
@@ -198,7 +214,6 @@ every(40, () => {
 }, "Heldenzeile");
 
 world.afterEvents.playerLeave.subscribe(event => [views, gold].forEach(map => map.delete(event.playerId)));
-world.afterEvents.playerDimensionChange.subscribe(guard("Heldenleiste", ({ player }) => refresh(player)));
 world.afterEvents.playerSpawn.subscribe(guard("Heldenleiste", ({ player }) => {
   Object.assign(view(player), { hidden: "", stale: true });
 }));

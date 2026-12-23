@@ -1,52 +1,8 @@
 {
   "namespace": "kaw_ereignisse",
-  "wert": {
-    "type": "panel",
-    "size": [0, 0],
-    "property_bag": {"#kept": ""},
-    "bindings": [
-      {"binding_name": "#hud_title_text_string", "binding_type": "global"},
-      {"binding_name": "#hud_title_text_string", "binding_name_override": "#kept", "binding_type": "global", "binding_condition": "visibility_changed"},
-      {"binding_type": "view", "source_property_name": "(not (#hud_title_text_string = #kept) and not ((#hud_title_text_string - $mark) = #hud_title_text_string))", "target_property_name": "#visible"}
-    ]
-  },
-  "schleier": {
-    "type": "panel",
-    "size": ["100%", "100%"],
-    "layer": -20,
-    "$mark": "kaw:evS",
-    "controls": [
-      {"wert@kaw_ereignisse.wert": {}},
-      {"bild": {
-        "type": "image",
-        "size": ["100%", "100%"],
-        "texture": "#texture",
-        "bindings": [
-          {"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "('textures/kaw/gui/veil/' + (#kept - $mark))", "target_property_name": "#texture"},
-          {"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "(not ((#kept - $mark) = #kept))", "target_property_name": "#visible"}
-        ]
-      }}
-    ]
-  },
+  "schleier@kaw_post.bild": {"size": ["100%", "100%"], "layer": -20, "$fach": "kaw_post_evS", "$mark": "kaw:evS", "$path": "textures/kaw/gui/veil/"},
   "karte": {
-    "type": "panel",
-    "size": ["100%", "100%"],
-    "layer": 30,
-    "$mark": "kaw:evT",
-    "controls": [
-      {"wert@kaw_ereignisse.wert": {}},
-      {"bild": {
-        "type": "image",
-        "size": [80, 130],
-        "anchor_from": "center",
-        "anchor_to": "center",
-        "offset": [0, -14],
-        "texture": "#texture",
-        "bindings": [
-          {"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "('textures/kaw/gui/tarot/' + (#kept - $mark))", "target_property_name": "#texture"},
-          {"binding_type": "view", "source_control_name": "wert", "resolve_sibling_scope": true, "source_property_name": "(not ((#kept - $mark) = #kept) and not ((#kept - $mark) = 'aus'))", "target_property_name": "#visible"}
-        ]
-      }}
-    ]
+    "type": "panel", "size": ["100%", "100%"], "layer": 30,
+    "controls": [{"bild@kaw_post.bild": {"size": [80, 130], "anchor_from": "center", "anchor_to": "center", "offset": [0, -14], "$fach": "kaw_post_evT", "$mark": "kaw:evT", "$path": "textures/kaw/gui/tarot/"}}]
   }
 }

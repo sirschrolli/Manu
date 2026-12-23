@@ -1,7 +1,5 @@
 {
   "namespace": "hud",
   "hud_title_text": {"bindings": [{"binding_name": "#hud_title_text_string", "binding_type": "global"}, {"binding_type": "view", "source_property_name": "((#hud_title_text_string - 'kaw:') = #hud_title_text_string)", "target_property_name": "#visible"}]},
-  "centered_gui_elements_at_bottom_middle": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"kaw_held@kaw_held.mitte": {}}]}]},
-  "centered_gui_elements_at_bottom_middle_touch": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"kaw_held@kaw_held.mitte_tippen": {}}]}]},
-  "not_centered_gui_elements": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"kaw_held@kaw_held.handy": {}}]}]}
+  "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"kaw_post@kaw_post.post": {}}]}, {"array_name": "controls", "operation": "insert_back", "value": [{"kaw_held_tastatur@kaw_held.tastatur": {}}, {"kaw_held_tippen@kaw_held.tippen": {}}, {"kaw_held_handy@kaw_held.handy": {}}]}]}
 }

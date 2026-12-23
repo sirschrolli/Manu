@@ -1,52 +1,14 @@
 {
   "namespace": "kaw_geschichte",
 
-  "leser": {
-    "type": "panel",
-    "size": [0, 0],
-    "$kennung|default": "kaw:karteA",
-    "property_bag": {"#preserved_text": ""},
-    "bindings": [
-      {"binding_name": "#hud_title_text_string", "binding_type": "global"},
-      {"binding_name": "#hud_title_text_string", "binding_name_override": "#preserved_text", "binding_type": "global", "binding_condition": "visibility_changed"},
-      {
-        "binding_type": "view",
-        "source_property_name": "(not (#hud_title_text_string = #preserved_text) and not ((#hud_title_text_string - $kennung) = #hud_title_text_string))",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
-
-  "zeile": {
-    "type": "label",
+  "zeile@kaw_post.text": {
     "size": ["86%", "default"],
-    "text": "#text",
     "text_alignment": "center",
-    "localize": false,
-    "shadow": true,
     "$schrift|default": "normal",
     "font_size": "$schrift",
     "$farbe|default": [1.0, 1.0, 1.0],
     "color": "$farbe",
-    "layer": 3,
-    "controls": [{"leser@kaw_geschichte.leser": {}}],
-    "bindings": [{"binding_type": "view", "source_control_name": "leser", "source_property_name": "(#preserved_text - $kennung)", "target_property_name": "#text"}]
-  },
-
-  "gezeigt": {
-    "type": "image",
-    "keep_ratio": false,
-    "$leser|default": "wann",
-    "$kennung|default": "kaw:karteA",
-    "bindings": [
-      {
-        "binding_type": "view",
-        "source_control_name": "$leser",
-        "resolve_sibling_scope": true,
-        "source_property_name": "(not ((#preserved_text - $kennung) = ''))",
-        "target_property_name": "#visible"
-      }
-    ]
+    "layer": 3
   },
 
   "karte": {
@@ -57,8 +19,7 @@
     "offset": [0, "11%"],
     "layer": 20,
     "controls": [
-      {"wann@kaw_geschichte.leser": {"$kennung": "kaw:karteA"}},
-      {"band@kaw_geschichte.gezeigt": {"$kennung": "kaw:karteA", "texture": "textures/kaw/gui/story_band", "size": ["100%", "100%sm + 34px"], "layer": 1}},
+      {"band@kaw_post.gezeigt": {"$fach": "kaw_post_karteA", "$mark": "kaw:karteA", "texture": "textures/kaw/gui/story_band", "size": ["100%", "100%sm + 34px"], "layer": 1}},
       {
         "zeilen": {
           "type": "stack_panel",
@@ -66,20 +27,17 @@
           "size": ["100%", "100%c"],
           "layer": 2,
           "controls": [
-            {"kapitel@kaw_geschichte.zeile": {"$kennung": "kaw:karteA", "$farbe": [0.91, 0.76, 0.42], "anchor_from": "center", "anchor_to": "center"}},
+            {"kapitel@kaw_geschichte.zeile": {"$fach": "kaw_post_karteA", "$mark": "kaw:karteA", "$farbe": [0.91, 0.76, 0.42], "anchor_from": "center", "anchor_to": "center"}},
             {"luft1": {"type": "panel", "size": ["100%", 2]}},
-            {"titel@kaw_geschichte.zeile": {"$kennung": "kaw:karteB", "$schrift": "large", "$farbe": [0.97, 0.93, 0.83], "anchor_from": "center", "anchor_to": "center"}},
+            {"titel@kaw_geschichte.zeile": {"$fach": "kaw_post_karteB", "$mark": "kaw:karteB", "$schrift": "large", "$farbe": [0.97, 0.93, 0.83], "anchor_from": "center", "anchor_to": "center"}},
             {
               "strich": {
                 "type": "panel",
                 "size": ["100%", 11],
-                "controls": [
-                  {"wann@kaw_geschichte.leser": {"$kennung": "kaw:karteA"}},
-                  {"linie@kaw_geschichte.gezeigt": {"$kennung": "kaw:karteA", "texture": "textures/kaw/gui/story_line", "size": [220, 9], "layer": 2}}
-                ]
+                "controls": [{"linie@kaw_post.gezeigt": {"$fach": "kaw_post_karteA", "$mark": "kaw:karteA", "texture": "textures/kaw/gui/story_line", "size": [220, 9], "layer": 2}}]
               }
             },
-            {"ziel@kaw_geschichte.zeile": {"$kennung": "kaw:karteC", "$farbe": [1.0, 0.9, 0.55], "anchor_from": "center", "anchor_to": "center"}}
+            {"ziel@kaw_geschichte.zeile": {"$fach": "kaw_post_karteC", "$mark": "kaw:karteC", "$farbe": [1.0, 0.9, 0.55], "anchor_from": "center", "anchor_to": "center"}}
           ]
         }
       }
@@ -94,59 +52,17 @@
     "offset": [-34, 38],
     "layer": 22,
     "controls": [
-      {"wann@kaw_geschichte.leser": {"$kennung": "kaw:toastA"}},
-      {"bild_lesen@kaw_geschichte.leser": {"$kennung": "kaw:toastB"}},
-      {"rahmen@kaw_geschichte.gezeigt": {"$kennung": "kaw:toastA", "texture": "textures/kaw/gui/story_toast", "size": [160, 32], "layer": 1}},
+      {"rahmen@kaw_post.gezeigt": {"$fach": "kaw_post_toastA", "$mark": "kaw:toastA", "texture": "textures/kaw/gui/story_toast", "size": [160, 32], "layer": 1}},
       {
         "bild": {
-          "type": "image",
-          "size": [16, 16],
-          "anchor_from": "left_middle",
-          "anchor_to": "left_middle",
-          "offset": [8, 0],
-          "layer": 2,
-          "texture": "#texture",
+          "type": "image", "texture": "#texture", "size": [16, 16], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [8, 0], "layer": 2,
           "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "bild_lesen",
-              "resolve_sibling_scope": true,
-              "source_property_name": "(#preserved_text - 'kaw:toastB')",
-              "target_property_name": "#texture"
-            },
-            {
-              "binding_type": "view",
-              "source_control_name": "bild_lesen",
-              "resolve_sibling_scope": true,
-              "source_property_name": "(not ((#preserved_text - 'kaw:toastB') = ''))",
-              "target_property_name": "#visible"
-            }
+            {"binding_type": "view", "source_control_name": "kaw_post_toastB", "source_property_name": "(#kept - 'kaw:toastB')", "target_property_name": "#texture"},
+            {"binding_type": "view", "source_control_name": "kaw_post_toastB", "source_property_name": "(not ((#kept - 'kaw:toastB') = ''))", "target_property_name": "#visible"}
           ]
         }
       },
-      {
-        "text": {
-          "type": "label",
-          "size": [124, 22],
-          "anchor_from": "left_middle",
-          "anchor_to": "left_middle",
-          "offset": [31, 1],
-          "layer": 2,
-          "text": "#text",
-          "localize": false,
-          "shadow": true,
-          "color": [1.0, 1.0, 1.0],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "wann",
-              "resolve_sibling_scope": true,
-              "source_property_name": "(#preserved_text - 'kaw:toastA')",
-              "target_property_name": "#text"
-            }
-          ]
-        }
-      }
+      {"text@kaw_post.text": {"$fach": "kaw_post_toastA", "$mark": "kaw:toastA", "size": [124, 22], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [31, 1], "layer": 2}}
     ]
   },
 
@@ -155,14 +71,8 @@
     "size": ["100%", "100%"],
     "layer": 40,
     "controls": [
-      {"wann@kaw_geschichte.leser": {"$kennung": "kaw:introA"}},
-      {"bild_lesen@kaw_geschichte.leser": {"$kennung": "kaw:introB"}},
-      {
-        "oben@kaw_geschichte.gezeigt": {"$kennung": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "10%"], "anchor_from": "top_middle", "anchor_to": "top_middle", "layer": 1}
-      },
-      {
-        "unten@kaw_geschichte.gezeigt": {"$kennung": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "22%"], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 1}
-      },
+      {"oben@kaw_post.gezeigt": {"$fach": "kaw_post_introA", "$mark": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "10%"], "anchor_from": "top_middle", "anchor_to": "top_middle", "layer": 1}},
+      {"unten@kaw_post.gezeigt": {"$fach": "kaw_post_introA", "$mark": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "22%"], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 1}},
       {
         "worte": {
           "type": "panel",
@@ -171,9 +81,7 @@
           "anchor_to": "bottom_middle",
           "layer": 4,
           "controls": [
-            {
-              "satz@kaw_geschichte.zeile": {"$kennung": "kaw:introC", "$farbe": [0.93, 0.89, 0.8], "size": ["92%", "default"], "anchor_from": "center", "anchor_to": "center"}
-            }
+            {"satz@kaw_geschichte.zeile": {"$fach": "kaw_post_introC", "$mark": "kaw:introC", "$farbe": [0.93, 0.89, 0.8], "size": ["92%", "default"], "anchor_from": "center", "anchor_to": "center"}}
           ]
         }
       },
@@ -185,16 +93,7 @@
           "anchor_to": "top_middle",
           "layer": 4,
           "controls": [
-            {
-              "satz@kaw_geschichte.zeile": {
-                "$kennung": "kaw:introD",
-                "$farbe": [0.55, 0.52, 0.46],
-                "size": ["94%", "default"],
-                "text_alignment": "right",
-                "anchor_from": "center",
-                "anchor_to": "center"
-              }
-            }
+            {"satz@kaw_geschichte.zeile": {"$fach": "kaw_post_introD", "$mark": "kaw:introD", "$farbe": [0.55, 0.52, 0.46], "size": ["94%", "default"], "text_alignment": "right", "anchor_from": "center", "anchor_to": "center"}}
           ]
         }
       },
@@ -229,52 +128,34 @@
             }
           ],
           "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "bild_lesen",
-              "resolve_sibling_scope": true,
-              "source_property_name": "((#preserved_text - 'kaw:introB') = 'titel')",
-              "target_property_name": "#visible"
-            }
+            {"binding_type": "view", "source_control_name": "kaw_post_introB", "source_property_name": "((#kept - 'kaw:introB') = 'titel')", "target_property_name": "#visible"}
           ]
         }
       }
     ]
   },
 
-  "schild": {
-    "type": "label",
+  "schild@kaw_post.text": {
     "size": ["default", "default"],
-    "text": "#text",
-    "localize": false,
-    "shadow": true,
-    "color": [1.0, 1.0, 1.0],
-    "$kennung|default": "kaw:gruppe",
     "$groesse|default": 1.0,
     "font_scale_factor": "$groesse",
     "$dunkel|default": 0.4,
-    "controls": [
-      {"wann@kaw_geschichte.leser": {}},
-      {"grund@kaw_geschichte.gezeigt": {"texture": "textures/ui/Black", "alpha": "$dunkel", "size": ["100% + 10px", "100% + 6px"], "layer": -1}}
-    ],
-    "bindings": [{"binding_type": "view", "source_control_name": "wann", "source_property_name": "(#preserved_text - $kennung)", "target_property_name": "#text"}]
+    "layer": 0,
+    "controls": [{"grund@kaw_post.gezeigt": {"texture": "textures/ui/Black", "alpha": "$dunkel", "size": ["100% + 10px", "100% + 6px"], "layer": -1}}]
   },
 
   "puls_an": {"anim_type": "alpha", "easing": "in_out_sine", "from": 0.6, "to": 1.0, "duration": 0.7, "next": "@kaw_geschichte.puls_ab"},
 
   "puls_ab": {"anim_type": "alpha", "easing": "in_out_sine", "from": 1.0, "to": 0.6, "duration": 0.7, "next": "@kaw_geschichte.puls_an"},
 
-  "gruppe@kaw_geschichte.schild": {"$kennung": "kaw:gruppe", "$groesse": 0.85, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [8, "-13%"], "layer": 12},
+  "gruppe@kaw_geschichte.schild": {"$fach": "kaw_post_gruppe", "$mark": "kaw:gruppe", "$groesse": 0.85, "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [8, "-13%"], "layer": 12},
 
   "boden": {
     "type": "panel",
     "size": ["100%", "100%"],
     "layer": 14,
     "controls": [
-      {"wann@kaw_geschichte.leser": {"$kennung": "kaw:bodenA"}},
-      {
-        "rand@kaw_geschichte.gezeigt": {"$kennung": "kaw:bodenA", "texture": "textures/kaw/gui/story_downed", "size": ["100%", "100%"], "anims": ["@kaw_geschichte.puls_an"], "layer": 1}
-      },
+      {"rand@kaw_post.gezeigt": {"$fach": "kaw_post_bodenA", "$mark": "kaw:bodenA", "texture": "textures/kaw/gui/story_downed", "size": ["100%", "100%"], "anims": ["@kaw_geschichte.puls_an"], "layer": 1}},
       {
         "zeilen": {
           "type": "stack_panel",
@@ -285,20 +166,20 @@
           "offset": [0, "20%"],
           "layer": 2,
           "controls": [
-            {"titel@kaw_geschichte.zeile": {"$kennung": "kaw:bodenA", "$schrift": "large", "$farbe": [1.0, 0.55, 0.47], "anchor_from": "center", "anchor_to": "center"}},
+            {"titel@kaw_geschichte.zeile": {"$fach": "kaw_post_bodenA", "$mark": "kaw:bodenA", "$schrift": "large", "$farbe": [1.0, 0.55, 0.47], "anchor_from": "center", "anchor_to": "center"}},
             {"luft1": {"type": "panel", "size": ["100%", 3]}},
-            {"zeit@kaw_geschichte.zeile": {"$kennung": "kaw:bodenB", "$schrift": "extra_large", "anchor_from": "center", "anchor_to": "center"}},
+            {"zeit@kaw_geschichte.zeile": {"$fach": "kaw_post_bodenB", "$mark": "kaw:bodenB", "$schrift": "extra_large", "anchor_from": "center", "anchor_to": "center"}},
             {"luft2": {"type": "panel", "size": ["100%", 3]}},
-            {"rat@kaw_geschichte.zeile": {"$kennung": "kaw:bodenC", "anchor_from": "center", "anchor_to": "center"}}
+            {"rat@kaw_geschichte.zeile": {"$fach": "kaw_post_bodenC", "$mark": "kaw:bodenC", "anchor_from": "center", "anchor_to": "center"}}
           ]
         }
       }
     ]
   },
 
-  "hilfe@kaw_geschichte.schild": {"$kennung": "kaw:hilfe", "text_alignment": "center", "anchor_from": "center", "anchor_to": "center", "offset": [0, "17%"], "layer": 13},
+  "hilfe@kaw_geschichte.schild": {"$fach": "kaw_post_hilfe", "$mark": "kaw:hilfe", "text_alignment": "center", "anchor_from": "center", "anchor_to": "center", "offset": [0, "17%"], "layer": 13},
 
-  "kombo@kaw_geschichte.zeile": {"$kennung": "kaw:kombo", "$schrift": "large", "anchor_from": "center", "anchor_to": "center", "offset": [0, "9%"], "layer": 13},
+  "kombo@kaw_geschichte.zeile": {"$fach": "kaw_post_kombo", "$mark": "kaw:kombo", "$schrift": "large", "anchor_from": "center", "anchor_to": "center", "offset": [0, "9%"], "layer": 13},
 
   "alles": {
     "type": "panel",

@@ -21,6 +21,7 @@ from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
 from kaw import jsonui  # noqa: E402
+from kaw import audio  # noqa: E402
 
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
 SCHEMAS = SAMPLES / "metadata/json_schemas"
@@ -375,6 +376,47 @@ def check_windows(rp):
     vanilla = pack / "ui"
     for line in jsonui.check(rp, vanilla if vanilla.exists() else None, theirs):
         problems.append(f"Fenster: {line}")
+def check_boxes(bp, rp):
+    """Anzeigen am Bildschirm: Jedes Kennzeichen, das ein Script schickt („kaw:hudP“, core/screen.js), hat ein Fach in ui/kaw_post.json, und jedes Bedienelement
+    liest in einem, das es gibt – sonst bliebe es stumm leer."""
+    file = rp / "ui/kaw_post.json"
+    if not file.is_file():
+        return
+    boxes = {name.split("@")[0]: own["$mark"] for entry in json.loads(file.read_text(encoding="utf-8"))["post"]["controls"] for name, own in entry.items()}
+    for name, mark in boxes.items():
+        if name.removeprefix("kaw_post_") != mark.removeprefix("kaw:"):
+            problems.append(f"ui/kaw_post.json: Fach {name} hört auf {mark}")
+    for ui in (rp / "ui").glob("*.json"):
+        text = ui.read_text(encoding="utf-8")
+        problems.extend(f"ui/{ui.name}: liest in {name}, das es in kaw_post.json nicht gibt" for name in sorted(set(re.findall(r'"(kaw_post_\w+)["@]', text)) - set(boxes)))
+        if ui.name != file.name and re.search(r'"binding_name_override": *"#(?!visible")[^"]*"[^}]*"visibility_changed"', text):
+            problems.append(f"ui/{ui.name}: merkt sich den Titel selbst – das übernimmt kaw_post.json (jeder Mitleser rechnet bei jeder Nachricht mit)")
+    sent = {}
+    for script in (bp / "scripts").rglob("*.js"):
+        if "tests" not in script.parts:
+            for mark in re.findall(r"[\"'`](kaw:(?:(?:hud|boss|dun|ev|karte|toast|intro|boden)[A-Z]|gruppe|hilfe|kombo))[\"'`]", klangnamen.plain_script(script)):
+                sent.setdefault(mark, script.name)
+    problems.extend(f"{script}: schickt das Feld {mark}, das in ui/kaw_post.json kein Fach hat" for mark, script in sorted(sent.items()) if mark not in boxes.values())
+
+
+def check_streams(rp):
+    """Ein Klang ohne „stream“ wird beim ersten Abspielen ganz ausgepackt und bleibt im Speicher: Lange und solche in Stereo wären jedes Mal ein Ruck. (Nur in
+    Paketen mit Klangdateien; die Länge steht in jeder Datei.)"""
+    file, whole = rp / "sounds/sound_definitions.json", {}
+    if not file.is_file():
+        return
+    for event, sound in json.loads(file.read_text(encoding="utf-8")).get("sound_definitions", {}).items():
+        for entry in sound.get("sounds", []):
+            entry = {"name": entry} if isinstance(entry, str) else entry
+            ogg = rp / f"{entry['name']}.ogg"
+            if entry.get("stream") or not ogg.is_file():
+                continue
+            seconds, channels = whole.setdefault(ogg, audio.length(ogg.read_bytes()))
+            if seconds > 4 or channels > 1:
+                problems.append(f"Klang {event}: {ogg.name} ({seconds:.1f} s, {'stereo' if channels > 1 else 'mono'}) ohne „stream“ – packt das Gerät beim ersten Mal ganz aus")
+    if whole:
+        lengths = [seconds for seconds, _ in whole.values()]
+        print(f"Klänge ohne „stream“: {len(lengths)} Dateien, zusammen {sum(lengths):.0f} s, der längste {max(lengths):.2f} s")
 
 
 def check_paths(*packs):
@@ -434,6 +476,8 @@ def main():
     check_scripts(bp)
     problems.extend(identifiers.missing(bp))          # was eine frühere Fassung kannte, darf nicht verschwinden (Welten!)
     check_pictures(bp, rp)
+    check_streams(rp)
+    check_boxes(bp, rp)
     problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
     sizes(out)
     grouped = Counter(problems)

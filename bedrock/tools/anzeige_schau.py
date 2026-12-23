@@ -70,7 +70,8 @@ class Control:
         controls = list(merged.get("controls", []))
         for change in merged.get("modifications", []):
             if change["array_name"] == "controls":
-                controls += change["value"] if isinstance(change["value"], list) else [change["value"]]
+                more = change["value"] if isinstance(change["value"], list) else [change["value"]]
+                controls = more + controls if change.get("operation") == "insert_front" else controls + more
         self.children = [Control(k, v, scope, self, book) for c in controls for k, v in c.items()]
         self.visible = self.props.get("visible", True) is not False
 
@@ -95,8 +96,14 @@ class Control:
         for c in self.children:
             if c.name == name:
                 return c
-        problems.append(f"{self.name}: {name} ist weder Geschwister noch Vorfahr")
-        return None
+        # quer durch den Baum (so liest „new_messages_button“ in Mojangs chat_screen.json bei „messages_scroll_view“ mit): Der Name muss dann einmalig sein
+        top = self
+        while top.parent:
+            top = top.parent
+        found = [c for c in top.walk() if c.name == name]
+        if len(found) != 1:
+            problems.append(f"{self.name}: {name} gibt es {len(found)}-mal")
+        return found[0] if found else None
 
     def walk(self):
         yield self
@@ -197,33 +204,75 @@ def length(spec, parent, own=0):
 ANCHOR = lambda a: (0 if "left" in a else 1 if "right" in a else 0.5, 0 if "top" in a else 1 if "bottom" in a else 0.5)
 
 
+FONT = ImageFont.load_default_imagefont()
+NARROW = {**dict.fromkeys("il.,:;!|'", 2), **dict.fromkeys("I[]t() ", 4), **dict.fromkeys("fk\"", 5), "l": 3, "½": 7}
+
+
+def wide(letter):
+    """So breit setzt das Spiel ein Zeichen (samt Abstand)."""
+    return 9 if "\ue000" <= letter <= "\uf8ff" else NARROW.get(letter, 6)
+
+
 def text_size(font, text, scale):
     lines = re.sub("§.", "", text).split("\n")
-    return max(sum(9 if "\ue000" <= c <= "\uf8ff" else font.getlength(c) for c in line) for line in lines) * scale, 10 * scale * len(lines)
+    return max(sum(map(wide, line)) for line in lines) * scale, 9 * scale * len(lines)
 
 
-def collect(c, box, layer, out):
-    """Sammelt, was zu zeichnen ist: Ebenen zählen von den Eltern her zusammen, erst danach wird sortiert."""
+def measure(c, w, h):
+    """Größe eines Steuerelements in einem Feld von w × h. „100%c“: so groß wie das, was darin zu sehen ist."""
+    spec = c.props.get("size", ["100%", "100%"])
+    if c.props.get("type") == "label" and not (isinstance(spec, list) and isinstance(spec[0], (int, float))):
+        text = c.bag.get("#text", c.props.get("text", ""))
+        return text_size(FONT, str(text), c.props.get("font_scale_factor") or 1) if text else (0, 0)
+    if spec == "default":
+        spec = ["100%", "100%"]
+    inner = (0, 0)
+    if any("%c" in str(s) for s in spec):
+        kids = [measure(k, w, h) for k in c.children if k.visible]
+        flat = c.props.get("orientation") == "horizontal"
+        if c.props.get("type") == "stack_panel":
+            inner = (sum(k[0] for k in kids), max((k[1] for k in kids), default=0)) if flat else (max((k[0] for k in kids), default=0), sum(k[1] for k in kids))
+        else:
+            inner = (max((k[0] for k in kids), default=0), max((k[1] for k in kids), default=0))
+    size = [length(s, p, i) for s, p, i in zip(spec, (w, h), inner)]
+    for i, limit in enumerate(c.props.get("max_size", [])):
+        size[i] = min(size[i], length(limit, (w, h)[i], inner[i]))
+    return tuple(size)
+
+
+def collect(c, box, layer, out, clip=None):
+    """Sammelt, was zu zeichnen ist: Ebenen zählen von den Eltern her zusammen, erst danach wird sortiert. In einem Stapel rückt nach, was zu sehen ist."""
     if not c.visible:
         return
     x, y, w, h = box
     layer += c.props.get("layer", 0) or 0
-    out.append((layer, len(out), c, box))
+    out.append((layer, len(out), c, box, clip))
+    if c.props.get("clips_children"):
+        clip = box if clip is None else (max(x, clip[0]), max(y, clip[1]), min(x + w, clip[0] + clip[2]) - max(x, clip[0]), min(y + h, clip[1] + clip[3]) - max(y, clip[1]))
+    stacked, flat = c.props.get("type") == "stack_panel", c.props.get("orientation") == "horizontal"
+    along = 0
     for child in c.children:
-        spec = child.props.get("size", ["100%", "100%"])
-        if child.props.get("type") == "label":
-            f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 8)
-            text = child.bag.get("#text", child.props.get("text", ""))
-            cw, ch = text_size(f, str(text), child.props.get("font_scale_factor") or 1)
-        else:
-            cw, ch = length(spec[0], w), length(spec[1], h)
+        if stacked and not child.visible:
+            continue
+        cw, ch = measure(child, w, h)
         fx, fy = ANCHOR(child.props.get("anchor_from", "center"))
         tx, ty = ANCHOR(child.props.get("anchor_to", "center"))
         ox, oy = (length(v, s) for v, s in zip(child.props.get("offset", [0, 0]), (w, h)))
-        collect(child, (x + fx * w - tx * cw + ox, y + fy * h - ty * ch + oy, cw, ch), layer, out)
+        cx, cy = x + fx * w - tx * cw + ox, y + fy * h - ty * ch + oy
+        if stacked:
+            cx, cy = (x + along, cy) if flat else (cx, y + along)
+            along += cw if flat else ch
+        collect(child, (cx, cy, cw, ch), layer, out, clip)
 
 
-def paint(c, box, image, rp):
+def paint(c, box, image, rp, clip=None):
+    if clip is not None:                                     # auf ein eigenes Blatt, dann beschnitten
+        sheet = Image.new("RGBA", image.size)
+        paint(c, box, sheet, rp)
+        cut = Image.new("L", image.size)
+        ImageDraw.Draw(cut).rectangle((round(clip[0] * S), round(clip[1] * S), round((clip[0] + clip[2]) * S) - 1, round((clip[1] + clip[3]) * S) - 1), 255)
+        image.alpha_composite(Image.composite(sheet, Image.new("RGBA", image.size), cut))
+        return
     x, y, w, h = box
     kind = c.props.get("type")
     if kind == "image":
@@ -232,38 +281,50 @@ def paint(c, box, image, rp):
             path = c.bag.get(path, "")
         file = rp / f"{path}.png"
         if file.is_file():
-            picture = Image.open(file).convert("RGBA").resize((max(1, round(w * S)), max(1, round(h * S))), Image.NEAREST)
-            image.alpha_composite(picture, (max(0, round(x * S)), max(0, round(y * S))))
+            picture = Image.open(file).convert("RGBA").resize((max(1, round((x + w) * S) - round(x * S)), max(1, round((y + h) * S) - round(y * S))), Image.NEAREST)
+            left, top = round(x * S), round(y * S)
+            if left <= -picture.width or top <= -picture.height:
+                return
+            if left < 0 or top < 0:
+                picture = picture.crop((max(0, -left), max(0, -top), picture.width, picture.height))
+            image.alpha_composite(picture, (max(0, left), max(0, top)))
         elif not str(path).startswith("textures/ui"):
             problems.append(f"Bild fehlt: {path}")
     elif kind == "label":
-        text = c.bag.get(c.props.get("text"), c.props.get("text")) if str(c.props.get("text", "")).startswith("#") else c.props.get("text", "")
-        scale = (c.props.get("font_scale_factor") or 1)
-        pen = ImageDraw.Draw(image)
-        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", max(5, round(8 * scale * S)))
-        glyphs = {}                                          # eigene Zeichen (font/glyph_E?.png), in der Farbe des Textes
-        for sheet in (rp / "font").glob("glyph_E?.png"):
-            page = Image.open(sheet).convert("RGBA")
-            side = page.width // 16
-            for part in {c for c in str(text) if ord(c) >> 8 == int(sheet.stem[-2:], 16)}:
-                i = ord(part) & 255
-                glyphs[part] = page.crop((i % 16 * side, i // 16 * side, i % 16 * side + side, i // 16 * side + side))
-        for n, line in enumerate(str(text).split("\n")):
-            width = sum(9 * scale * S if c in glyphs else f.getlength(c) for c in re.sub("§.", "", line))
-            align = c.props.get("text_alignment", "left")
-            px = x * S + (0 if align == "left" else (w * S - width) / (1 if align == "right" else 2))
-            color = "#ffffff"
-            for part in re.findall(r"§.|[^§]", line):
-                if part.startswith("§"):
-                    color = COLORS.get(part[1], "#ffffff")
-                elif part in glyphs:
-                    side = round(9 * scale * S)
-                    image.alpha_composite(ImageChops.multiply(glyphs[part], Image.new("RGBA", glyphs[part].size, color)).resize((side, side), Image.NEAREST), (round(px), round((y + n * 10 * scale) * S)))
-                    px += side
-                else:
-                    pen.text((px + S * scale, (y + n * 10 * scale) * S + S * scale), part, "#202020", f)
-                    pen.text((px, (y + n * 10 * scale) * S), part, color, f)
-                    px += f.getlength(part)
+        text = c.bag.get(c.props.get("text"), "") if str(c.props.get("text", "")).startswith("#") else c.props.get("text", "")
+        write(image, str(text), x, y, w, c.props.get("font_scale_factor") or 1, c.props.get("text_alignment", "left"), rp)
+
+
+def write(image, text, x, y, w=0, scale=1, align="left", rp=None, outline=False):
+    """Schreibt mit Schatten, in den Farben des Texts; eigene Zeichen (font/glyph_E?.png) als Bild."""
+    glyphs = {}
+    for sheet in (rp / "font").glob("glyph_E?.png") if rp else ():
+        page = Image.open(sheet).convert("RGBA")
+        side = page.width // 16
+        for part in {c for c in text if ord(c) >> 8 == int(sheet.stem[-2:], 16)}:
+            i = ord(part) & 255
+            glyphs[part] = page.crop((i % 16 * side, i // 16 * side, i % 16 * side + side, i // 16 * side + side))
+    side = lambda v: max(1, round(v * scale * S))  # noqa: E731
+    for n, line in enumerate(text.split("\n")):
+        width = sum(map(wide, re.sub("§.", "", line))) * scale
+        px, color = x + (0 if align == "left" else (w - width) / (1 if align == "right" else 2)), "#ffffff"
+        for part in re.findall(r"§.|[^§]", line):
+            if part.startswith("§"):
+                color = "#ffffff" if part[1] == "r" else COLORS.get(part[1], color)
+                continue
+            top = y + n * 9 * scale
+            if part in glyphs:
+                image.alpha_composite(ImageChops.multiply(glyphs[part], Image.new("RGBA", glyphs[part].size, color)).resize((side(8), side(8)), Image.NEAREST), (max(0, round(px * S)), max(0, round(top * S))))
+            elif part != " ":
+                cell = Image.new("L", (8, 11))
+                ImageDraw.Draw(cell).text((0, 0), part, 255, FONT)
+                cell = cell.crop((cell.getbbox() or (0, 0, 1, 1))[0:1] + (2,) + (8, 11)).resize((side(8 - (cell.getbbox() or (0,))[0]), side(9)), Image.NEAREST)
+                dark = tuple(int(color[i:i + 2], 16) // 4 for i in (1, 3, 5))
+                spots = [(1, 0), (-1, 0), (0, 1), (0, -1)] if outline else [(1, 1)]
+                for dx, dy in spots:
+                    image.paste((0, 0, 0) if outline else dark, (max(0, round((px + dx * scale) * S)), max(0, round((top + dy * scale) * S))), cell)
+                image.paste(tuple(int(color[i:i + 2], 16) for i in (1, 3, 5)), (max(0, round(px * S)), max(0, round(top * S))), cell)
+            px += wide(part) * scale
 
 
 S = 3
@@ -303,8 +364,8 @@ def main():
         pen.rectangle([v * S for v in box], color)
     drawing = []
     collect(root, (x, y, w, h), 0, drawing)
-    for _, _, control, box in sorted(drawing, key=lambda d: d[:2]):
-        paint(control, box, image, rp)
+    for _, _, control, box, clip in sorted(drawing, key=lambda d: d[:2]):
+        paint(control, box, image, rp, clip)
     image.save(a.bild)
     for problem in sorted(set(problems)):
         print("!!", problem)

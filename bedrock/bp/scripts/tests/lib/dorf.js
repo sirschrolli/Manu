@@ -21,7 +21,7 @@ const FAST = 6, DAY = 24000, say = text => console.warn(`[KAW] ${text}`);
 const round = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`;
 
 /** Reist hin und wartet, bis es steht und bewohnt ist. */
-async function visit(kind, me, wait, look) {
+export async function visit(kind, me, wait, look) {
   let place;
   for (let go = 0; go < 3 && !place; go++) {
     const goal = await nearest(kind, me.dimension, { x: me.location.x + go * 900, y: 0, z: me.location.z }, { within: go ? 700 : 6000 });

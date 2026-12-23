@@ -2,8 +2,8 @@
 // Anzeigen, Klänge, Teilchen, Blöcke, Bauwerke, Wesen, Nebel, Kamera … (Der Nutzer meldete am 23.12.2026 „alle paar Sekunden Ruckler“, auch im Stehen.)
 //   TESTS=stille … 420
 import { world } from "@minecraft/server";
-import { arrivals, listed } from "../lib/ankunft.js";
 import { probe } from "../lib/probe.js";
+import { listen } from "../lib/zaehler.js";
 import { skipStart } from "../../story/start.js";
 
 probe("stille", async ({ ok, player, dimension, wait }) => {
@@ -27,22 +27,9 @@ probe("stille", async ({ ok, player, dimension, wait }) => {
     // schon begonnen
   }
   await wait(200);
-  const load = arrivals();
-  let last = Date.now(), slow = 0;
-  const line = async (label, seconds, each) => {
-    for (let s = 0; s < seconds; s++) {
-      load.take();
-      each?.(s);
-      await wait(20);
-      const took = Date.now() - last;
-      last = Date.now();
-      if (took > 1100) slow++;
-      console.warn(`[KAW] ${label} ${String(s).padStart(3)} ${took > 1100 ? `(${took} ms) ` : ""}${listed(load.take())}`);
-    }
-  };
-  await line("STEHT", 90);
+  let slow = await listen(wait, "STEHT", 90);
   let at = { x, z };
-  await line("LÄUFT", 90, () => {
+  slow += await listen(wait, "LÄUFT", 90, () => {
     at = { x: at.x + 4.3, z: at.z + 1.5 };
     try {
       const top = dimension.getTopmostBlock(at);
@@ -51,6 +38,5 @@ probe("stille", async ({ ok, player, dimension, wait }) => {
       // noch nicht geladen
     }
   });
-  load.stop();
   ok(slow < 4, `${slow} Sekunden zu lang`);
 }, { seconds: 400 });

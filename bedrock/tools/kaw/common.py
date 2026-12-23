@@ -332,10 +332,11 @@ class Context:
                 shutil.copyfile(file, target / relative)
         for folder, file in patches:
             self.patch(folder, file)
-        # Alles Aussehen steht: Formeln der Wesen vereinfachen, die der Client je Bild rechnet
-        from . import slim
+        # Alles Aussehen steht: Formeln der Wesen vereinfachen, die der Client je Bild rechnet, und leere Fläche von ihren Bildern schneiden
+        from . import sheets, slim
         step, self.step = self.step, "schlank"
         slim.run(self)
+        sheets.run(self)
         self.step = step
         # Jeder Ordner mit index.js ist ein Thema und lädt sich von selbst
         themes = sorted(f.parent.name for f in (self.bp / "scripts").glob("*/index.js") if f.parent.name not in ("schau", "tests", "core", "data"))
