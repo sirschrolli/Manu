@@ -18,6 +18,22 @@ kaw.story.world.fae_realm = dimension.kingdomsatwar.fae_realm
 kaw.story.world.the_void = dimension.kingdomsatwar.the_void
 kaw.story.world.the_abyss = dimension.kingdomsatwar.the_abyss
 kaw.story.world.urmeer = dimension.kingdomsatwar.urmeer
+kaw.story.world.arcane_sphere = dimension.kingdomsatwar.arcane_sphere
+kaw.story.world.creation = dimension.kingdomsatwar.creation
+kaw.story.world.ember_forge = dimension.kingdomsatwar.ember_forge
+kaw.story.world.error_space = dimension.kingdomsatwar.error_space
+kaw.story.world.moon_stage = dimension.kingdomsatwar.moon_stage
+kaw.story.world.star_canopy = dimension.kingdomsatwar.star_canopy
+kaw.story.world.throne_realm = dimension.kingdomsatwar.throne_realm
+kaw.story.world.world_maw = dimension.kingdomsatwar.world_maw
+kaw.story.world.dungeon_clockwork = dungeon.kingdomsatwar.theme.clockwork
+kaw.story.world.dungeon_crypt = dungeon.kingdomsatwar.theme.crypt
+kaw.story.world.dungeon_forge = dungeon.kingdomsatwar.theme.forge
+kaw.story.world.dungeon_fungal = dungeon.kingdomsatwar.theme.fungal
+kaw.story.world.dungeon_ice = dungeon.kingdomsatwar.theme.ice
+kaw.story.world.dungeon_nest = dungeon.kingdomsatwar.theme.nest
+kaw.story.world.dungeon_sunken = dungeon.kingdomsatwar.theme.sunken
+kaw.story.world.dungeon_tomb = dungeon.kingdomsatwar.theme.tomb
 # Aufträge
 quest.kingdomsatwar.*
 gui.kingdomsatwar.quests.*

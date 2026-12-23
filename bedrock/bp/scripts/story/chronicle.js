@@ -11,8 +11,9 @@ import { STORY } from "../data/story.js";
 import { bearing, ELEMENTS, partOf, PARTS, roundish } from "./chapters.js";
 import { aim, nearestNest, nestName, pointer, shardWaits, storyTarget, target } from "./guide.js";
 import * as icons from "./icons.js";
+import { lostEntries } from "./keepsakes.js";
 import { chapterGoal, chapterLabel, chapterName } from "./narrator.js";
-import { creatureName } from "./names.js";
+import { creatureName, worldName } from "./names.js";
 import { locate, placeName } from "./places.js";
 import { AWAKE, current, defeated, DEFEATED, has, lair, own, reach, seal } from "./state.js";
 import { COLORS, TARGETS, update } from "./track.js";
@@ -123,6 +124,7 @@ export function openChronicle(player) {
     title: t("gui.kingdomsatwar.chronicle.title"),
     body,
     entries: [
+      ...lostEntries(player),
       { text: t("kaw.story.read"), icon: ICON("chronicle"), run: p => openChapter(p, part) },
       { text: t("kaw.story.guide"), info: found ? pointer(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.none"), icon: ICON("dragon_compass_icon"), run: openGuide },
       { text: t("kaw.story.chapters"), icon: ICON("fire_seal_shard"), run: openChapters },
@@ -201,7 +203,7 @@ export function openPlaces(player) {
   for (const name of worlds) {
     const list = name === here ? nearPlaces(player, here) : places.filter(entry => entry[3] === name).map(([place]) => ({ place }));
     if (!list.length) continue;
-    body.push("", join("§l§6", t(`kaw.story.world.${name}`), "§r"));
+    body.push("", join("§l§6", worldName(name), "§r"));
     for (const { place, found } of list) body.push(join(`${icons.PIN} `, placeName(place), ...(found ? [" §7– ", said("where.exact", roundish(found.distance), direction(found)), "§r"] : [])));
   }
   if (!places.length) body.push("", join("§7", t("kaw.story.places.none"), "§r"));

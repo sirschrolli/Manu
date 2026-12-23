@@ -437,10 +437,10 @@ function plan(show, stage) {
     roar(FIRE);
     voice("fire", 0.9, 0.95);
   });
-  const MONTAGE = { fire: ["FIRECHARGE_USE", 0.7, 0.6], ice: ["GLASS_BREAK", 0.6, 0.55], lightning: ["LIGHTNING_BOLT_IMPACT", 0.5, 0.8], nature: ["AZALEA_LEAVES_BREAK", 1, 0.6], earth: ["ROOTED_DIRT_BREAK", 1, 0.5], water: ["GENERIC_SPLASH", 0.8, 0.6] };
+  const MONTAGE = { fire: ["SoundEvents.FIRECHARGE_USE", 0.7, 0.6], ice: ["SoundEvents.GLASS_BREAK", 0.6, 0.55], lightning: ["SoundEvents.LIGHTNING_BOLT_IMPACT", 0.5, 0.8], nature: ["SoundEvents.AZALEA_LEAVES_BREAK", 1, 0.6], earth: ["SoundEvents.ROOTED_DIRT_BREAK", 1, 0.5], water: ["SoundEvents.GENERIC_SPLASH", 0.8, 0.6] };
   T.MONTAGE.forEach((element, j) => {
     const [id, volume, pitch] = MONTAGE[element];
-    sound(T.CUTS[1 + j], `SoundEvents.${id}`, volume, pitch);
+    sound(T.CUTS[1 + j], id, volume, pitch);
     add(T.CUTS[1 + j] + 0.1, () => roar(P.indexOf(element)));
   });
 

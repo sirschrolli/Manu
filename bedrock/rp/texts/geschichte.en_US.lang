@@ -118,3 +118,10 @@ kaw.riddle.verse.lantern.0=There a lantern on its post greets the wanderer; the 
 kaw.riddle.verse.lantern.1=Where flowers grow at the foot of a wayside lantern, the next sign awaits you.
 kaw.riddle.verse.treasure.0=There a ring of coarse earth lies in the ground – dig two spades deep in its middle, and the treasure is yours.
 kaw.riddle.verse.treasure.1=Look for the ring of coarse earth; two spades beneath its middle rests what was hidden.
+## Lost things
+kaw.story.lost=Lost: %s
+kaw.story.lost.info=The chronicle calls it back
+kaw.story.lost.body=Nobody in this world is carrying it right now: %s. If it lies in a chest, better fetch it there. Otherwise the chronicle calls it back – at most every twenty minutes.
+kaw.story.lost.yes=Call it back
+kaw.story.lost.done=A soft chime, and it lies in your hand again: %s
+kaw.story.lost.rest=The chronicle is still gathering strength. Try again in about %s minutes.

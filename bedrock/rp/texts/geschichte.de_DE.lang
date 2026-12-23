@@ -118,3 +118,10 @@ kaw.riddle.verse.lantern.0=Dort grüßt eine Laterne an ihrem Pfahl den Wanderer
 kaw.riddle.verse.lantern.1=Wo Blumen am Fuß einer Weglaterne blühen, wartet das nächste Zeichen auf dich.
 kaw.riddle.verse.treasure.0=Dort liegt ein Ring aus grober Erde im Boden – grab in seiner Mitte zwei Spaten tief, und der Schatz ist dein.
 kaw.riddle.verse.treasure.1=Such den Ring aus grober Erde; zwei Spaten tief unter seiner Mitte ruht, was verborgen wurde.
+## Verlorenes
+kaw.story.lost=Verloren: %s
+kaw.story.lost.info=Die Chronik ruft es zurück
+kaw.story.lost.body=Niemand in dieser Welt trägt gerade: %s. Liegt es in einer Truhe, hol es lieber dort. Sonst ruft die Chronik es zurück – höchstens alle zwanzig Minuten.
+kaw.story.lost.yes=Zurückrufen
+kaw.story.lost.done=Ein leiser Klang, und es liegt wieder in deiner Hand: %s
+kaw.story.lost.rest=Die Chronik sammelt noch Kraft. Versuch es in etwa %s Minuten wieder.

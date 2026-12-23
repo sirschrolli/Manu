@@ -121,7 +121,7 @@ function openChain(player, herald, chain) {
   }
   if (state === "locked") body.push("", join("§c", t("gui.kingdomsatwar.chains.locked", [0, 0, 30, 80][chain.tier]), "§r"));
   if (state === "busy") body.push("", join("§c", t("gui.kingdomsatwar.chains.busy"), "§r"));
-  if (state !== "done") body.push("", join("§6", t("gui.kingdomsatwar.chains.reward"), "§r"), rewardLine(chain), ...(chain.bonus ? [join("§d", t("gui.kingdomsatwar.chains.reward_bonus"), "§r")] : []));
+  if (state !== "done") body.push("", join("§6", t("gui.kingdomsatwar.chains.reward"), "§r"), rewardLine({ ...chain, bonus: undefined }), ...(chain.bonus ? [join("§d", t("gui.kingdomsatwar.chains.reward_bonus"), "§r")] : []));
   const enough = step && (step.kind !== "bring" || chains.progressOf(player, step) >= step.amount);
   return list(player, {
     title: chains.chainName(chain),

@@ -1,5 +1,5 @@
 // Die ganze Geschichte an einem Stück: Alles, was sonst Tage dauert, wird nachgestellt – Kapitel, Schranken, Siegelkreis, Erzähler, Chronik.
-import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { BlockPermutation, DimensionTypes, ItemStack } from "@minecraft/server";
 import { openAdmin } from "../core/admin.js";
 import { ask, emit, on } from "../core/bus.js";
 import { openHub } from "../core/hub.js";
@@ -7,7 +7,9 @@ import { windowOpen } from "../core/menu.js";
 import { free } from "../core/text.js";
 import { openChronicle } from "../story/chronicle.js";
 import { mayEnter, mayFight } from "../story/gate.js";
+import { lost, recall } from "../story/keepsakes.js";
 import { aim, pointer, target } from "../story/guide.js";
+import { worldName } from "../story/names.js";
 import { showing, silence, waiting } from "../story/narrator.js";
 import { BREAK_TICKS, insert, plates, RING, SHATTER, socketOf } from "../story/seal.js";
 import { current, defeated, has, lair, own, reach, resetPlayer, resetWorld, seal } from "../story/state.js";
@@ -96,6 +98,23 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
       ok(dimension.getBlock({ x: center.x, y: center.y, z: center.z - 8 }).permutation.getState("kaw:lit"), "Bodenzeichen leuchtet");
       equal(seal.data.center, center, "Mitte des Kreises");
     } else insert(socketOf(center, element), element, me);
+    // ein verlorener Splitter: Die Chronik ruft ihn zurück, aber nur, wenn ihn niemand mehr hat, und nicht zweimal gleich nacheinander
+    if (i === 1) {
+      equal(lost(me), [], "nichts fehlt");
+      seal.data.inserted.pop();
+      equal(lost(me), [`kingdomsatwar:${element}_seal_shard`], "ein Splitter fehlt");
+      answers(me, [0, true]);
+      await openChronicle(me);
+      await wait(4);
+      const slot = holds(me, `kingdomsatwar:${element}_seal_shard`);
+      ok(slot >= 0 && !lost(me).length, "zurückgerufen");
+      if (slot >= 0) me.getComponent("minecraft:inventory").container.setItem(slot, undefined);
+      answers(me, [true]);
+      await recall(me, `kingdomsatwar:${element}_seal_shard`);
+      ok(holds(me, `kingdomsatwar:${element}_seal_shard`) < 0, "nicht zweimal nacheinander");
+      seal.data.inserted.push(element);
+      answers(me, []);
+    }
   }
   await step();
   equal(now(), "dragon_6", "alle frei, Siegel noch ganz");
@@ -156,6 +175,11 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   aim(me, "off");
   equal(me.locatorBar.count, 0, "Stern wieder weg");
   ok(!mayFight(me, "fire_dragon_boss") === false, "nichts schließt sich wieder");
+
+  // --- Jede Welt hat einen Namen (fehlt einer, steht „TEXT FEHLT“ im Protokoll)
+  const worlds = DimensionTypes.getAll().map(type => type.typeId);
+  ok(worlds.length >= 24, `alle Welten (${worlds.length})`);
+  worlds.forEach(worldName);
 
   // --- Verlorene Chronik: eine Werkbank benutzen – oder der Befehl
   me.getComponent("minecraft:inventory").container.clearAll();

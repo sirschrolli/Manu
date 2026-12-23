@@ -9,3 +9,6 @@ export function thingName(id) {
   return key ? t(key) : id.slice(10);
 }
 export const creatureName = id => (id.startsWith("minecraft:") ? t(`entity.${id.slice(10)}.name`) : entityName(id));
+
+/** „Die Schattenwelt“, „Gruft“ … – jede Welt, auch die der Kämpfe und Dungeons (rp/texts/geschichte.keys). */
+export const worldName = id => t(`kaw.story.world.${id.replace(/^.*:/, "")}`);

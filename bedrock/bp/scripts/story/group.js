@@ -22,6 +22,7 @@ import { every, guard, later, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { STORY } from "../data/story.js";
 import * as icons from "./icons.js";
+import { worldName } from "./names.js";
 import { canTake, MAX_ACTIVE, questName, take } from "./quests.js";
 
 export const MAX = 8;
@@ -278,14 +279,13 @@ const life = player => {
   const health = player.getComponent("minecraft:health");
   return { now: Math.max(0, health?.currentValue ?? 0), max: Math.max(1, health?.effectiveMax ?? 20) };
 };
-const world_ = dimension => t(`kaw.story.world.${dimension.id.replace(/^.*:/, "")}`);
 const level = player => ask("hero_level", { player }, 0);
 
 /** „St. 12 – ❤ 17/20 – 34 Blöcke entfernt“ oder wo er sonst ist. */
 function state(player, mate) {
   if (!mate) return t("hud.kingdomsatwar.group.offline");
   const { now, max } = life(mate);
-  const where = mate.id === player.id ? [] : [" §8– ", mate.dimension.id === player.dimension.id ? window("away", Math.round(dist(mate.location, player.location))) : world_(mate.dimension)];
+  const where = mate.id === player.id ? [] : [" §8– ", mate.dimension.id === player.dimension.id ? window("away", Math.round(dist(mate.location, player.location))) : worldName(mate.dimension.id)];
   return join("§8", window("level", level(mate)), " – ", icons.HEART, `§8 ${Math.ceil(now)}/${Math.round(max)}`, ...where);
 }
 
@@ -387,7 +387,7 @@ function row(player, member, leader, small) {
   const { now, max } = life(mate), left = ask("downed", { player: mate, seconds: true });
   const bar = typeof left === "number" ? [icons.BROKEN, `§c${left} s`] : small ? [icons.HEART, `§f${Math.ceil(now)}`] : [icons.bar(now / max, 8, "red")];
   let way = [];
-  if (mate.dimension.id !== player.dimension.id) way = [" §7", world_(mate.dimension)];
+  if (mate.dimension.id !== player.dimension.id) way = [" §7", worldName(mate.dimension.id)];
   else {
     const distance = dist(mate.location, player.location);
     if (distance > 6) {
