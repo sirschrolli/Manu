@@ -6,7 +6,9 @@ und braucht dafür Sekunden."""
 import argparse
 import importlib
 import re
+import json
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -32,6 +34,28 @@ def steps():
         if own:
             found[file.stem] = int(own[1])
     return sorted(found, key=lambda name: (found[name], name))
+
+
+def link_scripts(scripts: Path) -> None:
+    """Passen alle Scripts zueinander (link.mjs)? Fehlt ein einziger eingeführter Name, lädt das Spiel KEIN Script. Eine Probe, die nicht passt, fällt allein durch."""
+    node = shutil.which("node")
+    if not node or not (scripts / "main.js").exists():
+        return
+    done = subprocess.run([node, "--experimental-vm-modules", "--no-warnings", str(Path(__file__).with_name("link.mjs")), str(scripts)], capture_output=True, text=True)
+    if done.returncode == 0:
+        return
+    wrong = done.stdout.splitlines()[:-1] or [done.stderr.strip()[-600:]]
+    broken = {}
+    for line in wrong:
+        found = re.match(r"tests/((?:lang/)?[\w-]+)\.js: (.*)", line)
+        if not found:
+            raise SystemExit("Scripts passen nicht zusammen (das Spiel lüde keines):\n  " + "\n  ".join(wrong[:40]))
+        broken.setdefault(found[1], found[2])
+    for name, why in broken.items():
+        up = "../" if name.startswith("lang/") else "./"
+        text = json.dumps(f"lädt nicht: {why}", ensure_ascii=False)
+        (scripts / "tests" / f"{name}.js").write_text(f'import {{ probe }} from "{up}lib/probe.js";\nprobe({json.dumps(name)}, ({{ ok }}) => ok(false, {text}));\n', encoding="utf-8")
+        print(f"Probe {name} lädt nicht: {why}")
 
 
 def main():
@@ -71,6 +95,7 @@ def main():
     ctx.finish()
     if ctx.amended:
         print("ergänzt:", ", ".join(f"{first or '?'} durch {later}: {n}" for (first, later), n in ctx.amended.most_common()))
+    link_scripts(out / "bp/scripts")
     print("fertig:", ctx.summary())
     if a.packen:
         ctx.pack(a.packen)
