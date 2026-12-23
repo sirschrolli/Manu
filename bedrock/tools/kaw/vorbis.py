@@ -13,7 +13,7 @@ from functools import lru_cache
 from itertools import chain
 
 #: Hochzählen, wenn sich das Ergebnis ändert (geht in den Namen im Zwischenspeicher ein)
-VERSION = 1
+VERSION = 2
 
 
 class Broken(Exception):
@@ -78,6 +78,19 @@ def merge(pages, most=255):
         else:
             out.append((granule, list(packets), need))
     return [(g, p) for g, p, _ in out]
+
+
+def split(pages, sizes):
+    """Liegt aller Ton auf einer Seite, kommt ihr Ende auf eine zweite (`sizes`: Blocklänge je Paket). So steht nach der ersten fest, wo der Klang ist, und die
+    zweite sagt nur noch, wo er aufhört – das deutet jeder Dekoder gleich."""
+    if len(pages) != 1 or len(pages[0][1]) < 3:
+        return pages
+    (end, packets), at, cut = pages[0], 0, None
+    for i in range(1, len(packets) - 1):
+        at += (sizes[i - 1] + sizes[i]) // 4                           # jedes Paket ergibt mit dem davor je ein Viertel beider Blöcke
+        if at <= end:
+            cut = (i + 1, at)
+    return [(cut[1], packets[:cut[0]]), (end, packets[cut[0]:])] if cut else pages
 
 
 # -------------------------------------------------------------------------------------------------------------------------------------------- Bits
@@ -453,6 +466,10 @@ class Setup:
             raise Broken("Paket zu kurz")
         return out
 
+    def block(self, symbols) -> int:
+        """Blocklänge eines zerlegten Pakets."""
+        return self.blocks[self.modes[symbols[1] - (1 << self.mode_bits) if self.mode_bits else 0][0]]
+
     # -------------------------------------------------------------------------------------------------------------------------------- neu schreiben
 
     def rebuilt(self, packets):
@@ -518,9 +535,10 @@ def squeeze(data: bytes) -> bytes:
         if ident[:7] != b"\x01vorbis" or setup[:7] != b"\x05vorbis" or not audio:
             raise Broken("nicht Vorbis")
         reader = _setup(ident[:11] + ident[11:12] + bytes(16) + ident[28:29], setup)
-        new_setup, new_packets = reader.rebuilt([reader.symbols_of(p) for _, packets in audio for p in packets])
+        symbols = [reader.symbols_of(p) for _, packets in audio for p in packets]
+        new_setup, new_packets = reader.rebuilt(symbols)
         rest = iter(new_packets)
-        audio = merge([(granule, [next(rest) for _ in packets]) for granule, packets in audio])
+        audio = split(merge([(granule, [next(rest) for _ in packets]) for granule, packets in audio]), [reader.block(p) for p in symbols])
         comment = b"\x03vorbis" + struct.pack("<II", 0, 0) + b"\x01"
         smaller = write_pages([(0, [ident]), (0, [comment, new_setup]), *audio])
     except Broken:

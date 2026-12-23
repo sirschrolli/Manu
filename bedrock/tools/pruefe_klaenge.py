@@ -190,6 +190,36 @@ def calls(text, names):
 
 
 SOUND_HEADS = "entity|block|item|ambient|music|intro|boss|event|ui|weather|particle"
+TEMPLATE = re.compile(r"`((?:[^`\\$]|\\.|\$(?!\{)|\$\{(?:[^{}`]|\{[^{}]*\})*\})*)`")
+
+
+def templates(text):
+    """Alle Vorlagen `…${…}…` ohne Verschachtelung: (Stelle, Inhalt)."""
+    return [(m.start(), m.group(1)) for m in TEMPLATE.finditer(text) if "${" in m.group(1)]
+
+
+def spelled(template, text):
+    """Alle Namen, die eine Vorlage bilden kann, als Muster: Konstanten, Tabellen und „a ? "b" : "c"“ aus derselben Datei werden eingesetzt, alles andere ist frei."""
+    ways = [""]
+    for piece in re.split(r"(\$\{(?:[^{}]|\{[^{}]*\})*\})", template):
+        if not piece.startswith("${"):
+            ways = [w + re.escape(piece) for w in ways]
+            continue
+        code = piece[2:-1].strip()
+        values = None
+        if re.fullmatch(r"\w+", code):
+            m = re.search(rf'\bconst\b[^;]*?\b{code} = "([^"]*)"', text)
+            values = [m.group(1)] if m else None
+        elif re.fullmatch(r"(\w+)\[[^\[\]]*\]", code):
+            m = re.search(rf"\bconst\b[^;]*?\b{code.split('[')[0]} = \{{([^{{}}]*)\}}", text)
+            values = re.findall(r':\s*"([^"]*)"', m.group(1)) if m else None
+        elif "?" in code and "?." not in code and "??" not in code:
+            values = re.findall(r'[?:]\s*"([^"]*)"', code)
+            values = values if len(values) == code.count("?") + 1 else None
+        ways = [w + v for w in ways for v in ([re.escape(v) for v in values] if values else [r"[\w.]+"])]
+    return ways
+
+
 
 
 def check_names(bp, rp, known, particles):
@@ -228,6 +258,13 @@ def check_names(bp, rp, known, particles):
             return name in particles
         return re.split(r"[:.]", name)[-1].lower() in java or name in theirs
 
+    heard = [*own, *known, *vanilla, *(c.upper() for c in constants)]
+    shown = [*particles, *java, *theirs]
+
+    def fits(pattern, names):
+        pattern = re.compile(pattern)
+        return any(pattern.fullmatch(name) for name in names)
+
     seen = set()
     for f in sorted((bp / "scripts").rglob("*.js")):
         where = f.relative_to(bp / "scripts")
@@ -244,13 +281,25 @@ def check_names(bp, rp, known, particles):
                 faults.append(f"scripts/{where}:{text.count(chr(10), 0, m.start()) + 1}: Klang {name} gibt es nicht")
         # … und die Konstanten von Java in Aufrufen
         for line, args in calls(text, r"(?:[\w.]+\.)?(?:sound|snd|soundTo|soundId|playSound)"):
-            for name in re.findall(r'(?<!== )"((?:SoundEvents\.)?[A-Z][A-Z0-9_]{3,})"(?! ===)', args):
+            for name in re.findall(r'(?<!== )"((?:SoundEvents\.)?[A-Z][A-Z0-9_]{3,})"(?! ===)', TEMPLATE.sub("``", args)):
                 if not sound(name):
                     faults.append(f"scripts/{where}:{line}: Klang {name} gibt es nicht")
         for line, args in calls(text, r"particle|fx|ring|line"):
             for name in re.findall(r'^\s*[\w.]+(?:\([^()]*\))?(?:\.\w+)*\s*,\s*"([\w:.]+)"', args):
                 if "core/fx.js" in text and not mote(name) and (name.isupper() or ":" in name or re.search(r"\bparticle\b[^;]*core/fx\.js", text)):
                     faults.append(f"scripts/{where}:{line}: Teilchen {name} gibt es nicht")
+        # Zusammengesetzte Namen: Jede Möglichkeit, die hier dasteht, muss zu wenigstens einem passen
+        for line, args in calls(text, r"(?:[\w.]+\.)?(?:sound|snd|soundTo|soundId|playSound)"):
+            for _, inner in templates(args):
+                for way in spelled(inner, text):
+                    plain = re.sub(rf"^(?:{MOD}|minecraft):", "", way)
+                    if re.search("[a-zA-Z]", plain.replace(r"[\w.]+", "")) and not fits(plain, heard):
+                        faults.append(f"scripts/{where}:{line}: Zu {way} passt kein Klang")
+        for line, args in calls(text, r"particle"):
+            for _, inner in templates(args):
+                for way in spelled(inner, text):
+                    if way.startswith(MOD) and not fits(way, shown):
+                        faults.append(f"scripts/{where}:{line}: Zu {way} passt kein Teilchen")
         for line, args in calls(text, r"[\w.]*\.spawnParticle"):
             for name in re.findall(r'^\s*"([\w:.]+)"', args):
                 if name not in particles | theirs:

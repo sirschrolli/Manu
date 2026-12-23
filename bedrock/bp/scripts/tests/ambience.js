@@ -1,12 +1,12 @@
 // Proben: Klänge, Stimmen, Teilchen, Musik, Umgebung, Nebel. Ob es klingt, kann ein Server nicht sagen; ob jede Kennung existiert, prüft
 // tools/pruefe_klaenge.py. Hier geht es darum, dass jeder Aufruf durchgeht und zur rechten Zeit das Richtige geschieht.
-import { world } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 import { listen, roofedAt, surroundings } from "../ambience/biomes.js";
 import { battlePieces, conduct, playBossMusic, playing, playPiece, stopBossMusic, stopPiece } from "../ambience/music.js";
 import { openSounds, setting } from "../ambience/settings.js";
 import { play, voice } from "../core/body.js";
 import { summonBoss } from "../boss/core/index.js";
-import { emit } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { blockColor, particle, particleId, particleShare, particleWish, sound, soundTo } from "../core/fx.js";
 import { soundId, soundReach, soundVolume } from "../core/sounds.js";
 import { PARTICLES } from "../data/particles.js";
@@ -343,3 +343,47 @@ probe("Am Drachennest", async ({ ok, equal, player, dimension, at, wait }) => {
   for (let i = 0; i < 12 && surroundings(me).haze; i++) await wait(20);
   equal([surroundings(me).biome, me.fogSettings.getTags().includes("kaw_nest")], [before, false], "draußen ist beides wieder fort");
 }, { seconds: 40 });
+
+probe("Klänge aus Sicht des Spielers", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player();
+  // Chronik in die Hand nehmen, benutzen, den Eintrag antippen, einstellen
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:chronicle", 1));
+  me.selectedSlotIndex = 0;
+  answers(me, ["kaw.ambience.menu", [30, true, true, 1]]);
+  await act("use", 0);
+  for (let i = 0; i < 20 && setting(me, "biomes") !== 30; i++) await wait(5);
+  equal([setting(me, "biomes"), setting(me, "particles")], [30, "few"], "über die Chronik eingestellt");
+  equal(particleShare(dimension, me.location), 0.35, "wirkt sofort auf die Teilchen um ihn");
+  await wait(210);
+  ok(String(me.getDynamicProperty("kaw:sounds")).includes('"biomes":30'), `gespeichert: ${me.getDynamicProperty("kaw:sounds")}`);
+  // draußen, dann unter einem Dach
+  equal(surroundings(me).roofed, false, "unter freiem Himmel");
+  ok(surroundings(me).beds.size > 0, `draußen weht etwas: ${[...surroundings(me).beds.keys()]}`);
+  dimension.runCommand(`fill ${at.x - 6} ${at.y} ${at.z - 6} ${at.x + 6} ${at.y + 4} ${at.z + 6} oak_planks hollow`);
+  await wait(130);
+  equal(surroundings(me).roofed, true, "im Haus");
+  ok(surroundings(me).outdoor < 0.1, `drinnen ist man drinnen: ${surroundings(me).outdoor}`);
+  equal([...surroundings(me).beds.values()].filter(bed => bed.volume > 0.02).length, 0, "drinnen ist der Wind höchstens zu ahnen");
+  dimension.runCommand(`fill ${at.x - 6} ${at.y} ${at.z - 6} ${at.x + 6} ${at.y + 4} ${at.z + 6} air`);
+  // Regler auf null, dann ist sofort Ruhe
+  answers(me, ["kaw.ambience.menu", [0, false, false, 0]]);
+  await act("use", 0);
+  await wait(60);
+  equal([surroundings(me).beds.size, particleShare(dimension, me.location)], [0, 1], "alles aus: still, Teilchen wieder alle");
+}, { seconds: 60 });
+
+probe("Klänge in einer eigenen Welt", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  const sorts = ["fae_meadows", "glimmerwood", "fae_mushroom_grove", "moonlit_lakes", "thornwild"].map(land => `kingdomsatwar:${land}`);
+  await ask("travel", { player: me, to: "kingdomsatwar:fae_realm" }, undefined);
+  for (let i = 0; i < 90 && !(me.dimension.id === "kingdomsatwar:fae_realm" && sorts.includes(surroundings(me).biome) && surroundings(me).beds.size); i++) await wait(10);
+  equal(me.dimension.id, "kingdomsatwar:fae_realm", "im Feenreich");
+  const land = ask("land", { dimension: me.dimension.id, ...me.location }, undefined);
+  equal(surroundings(me).biome, `kingdomsatwar:${land}`, "es klingt nach der Gegend, in der er steht");
+  ok([...surroundings(me).beds.keys()].some(bed => ["magic_grove", "wind_breeze", "whispers", "wind_moor"].includes(bed)), `Klangteppich der Feen: ${[...surroundings(me).beds.keys()]}`);
+  for (let i = 0; i < 30 && playing(me) !== "music.fae_realm"; i++) await wait(10);
+  equal(playing(me), "music.fae_realm", "ihr eigenes Stück beginnt");
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension });
+  for (let i = 0; i < 20 && surroundings(me).dimension !== dimension.id; i++) await wait(10);
+  equal([surroundings(me).dimension, playing(me)], [dimension.id, ""], "zurück in der Oberwelt ist beides vorbei");
+}, { seconds: 75 });
