@@ -3,7 +3,9 @@ import { ItemStack, world } from "@minecraft/server";
 import { canAfford, give, pay, total } from "../core/coins.js";
 import { menuEntry, openHub } from "../core/hub.js";
 import { hurt } from "../core/combat.js";
+import { decides, list } from "../core/menu.js";
 import { setStats, stat } from "../core/stats.js";
+import { t } from "../core/text.js";
 import { answers, probe } from "./lib/probe.js";
 
 const known = id => {
@@ -59,4 +61,17 @@ probe("Kern", async ({ ok, equal, player, wait }) => {
   answers(me, ["Probe"]);
   await openHub(me);
   ok(opened, "Hauptmenü");
+  // Auf ein Handy passen etwa acht Knöpfe: Was nicht hineinpasst, liegt hinter „Mehr …“; lange Listen kommen in Seiten
+  const sizes = [], find = (buttons, key) => buttons.findIndex(b => b.text?.translate === key);
+  decides(me, ({ buttons }) => void sizes.push(buttons.length));
+  await openHub(me);
+  ok(sizes[0] <= 8, `Hauptmenü mit ${sizes[0]} Knöpfen`);
+  let picked;
+  const long = () => list(me, { title: "Lange Liste", entries: [...Array.from({ length: 40 }, (_, i) => ({ text: `Nr. ${i}`, run: () => (picked === undefined ? (picked = i, long()) : undefined) })), { text: t("gui.back"), run: () => {} }] });
+  const steps = [b => find(b, "kaw.menu.next"), () => 1, b => find(b, "kaw.menu.previous"), b => find(b, "gui.back")];
+  sizes.length = 0;
+  decides(me, ({ buttons }) => (sizes.push(buttons.length), steps.shift()(buttons)));
+  await long();
+  equal([sizes, picked, steps.length], [[18, 19, 19, 18], 16, 0], "vierzig Einträge: blättern, auswählen, auf derselben Seite weiter");
+  answers(me, []);
 });

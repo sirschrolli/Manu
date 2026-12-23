@@ -259,7 +259,7 @@ function openSite(player, town, site) {
         notice(player, true, G(site.fast ? "notice.fast" : "notice.slow", nameOf(site)));
         return openSite(player, town, site);
       } },
-      mine && { text: site.kind === "build" ? G("cancel") : G(`cancel.${site.kind}`), info: site.kind === "build" ? G(site.n > 0 ? "cancel.clears" : "cancel.refund") : undefined, icon: `${UI}cancel`, run: async () => {
+      mine && { text: site.kind === "build" ? G("cancel") : G(`cancel.${site.kind}`), info: site.kind === "build" ? t(site.n > 0 ? "kaw.town.cancel.half" : "kaw.town.cancel.full") : undefined, icon: `${UI}cancel`, run: async () => {
         if (!(await confirm(player, { title: siteName(site), body: site.kind === "build" ? lines(G("cancel.refund"), G("cancel.clears")) : G("cancel.demolish.hint"), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openSite(player, town, site);
         const result = cancelSite(player, town, site);
         return again(result && G(`notice.${result}`, nameOf(site)));
@@ -313,7 +313,7 @@ function openBuilding(player, town, b) {
     title: nameOf(b),
     body: lines(...body),
     entries: [
-      mine && { text: G("buildings.repair"), info: G("buildings.repair.cost"), icon: "textures/items/iron_shovel", run: async () => report(await repair(player, town, b)) },
+      mine && { text: G("buildings.repair"), info: t("kaw.town.repair.cost"), icon: "textures/items/iron_shovel", run: async () => report(await repair(player, town, b)) },
       mine && { text: G("buildings.demolish"), icon: "textures/items/iron_pickaxe", run: async () => {
         const sure = await confirm(player, { title: G("buildings.demolish"), body: lines(G("kind.demolish.hint"), G("buildings.demolish.people")), yes: t("kaw.town.yes"), no: t("kaw.town.no") });
         if (sure) report(demolish(player, town, b));
@@ -421,11 +421,11 @@ function openTaxes(player, town) {
   const { rule } = town;
   return list(player, {
     title: G("reign.taxes"),
-    body: G("reign.mood.hint.rule"),
+    body: lines(t("kaw.town.tax.body"), "", G("reign.mood.hint.rule")),
     entries: [
       ...Object.entries(TAXES).map(([tax, [head, mood]]) => ({
         text: join(tax === rule.tax ? "§l" : "", t(`reign.kingdomsatwar.tax.${tax}`)),
-        info: join(head ? G("reign.tax.pays", price(head)) : G("reign.tax.free"), " · ", mood ? G("reign.tax.mood", mood > 0 ? `+${mood}` : mood) : G("reign.tax.mood_steady")),
+        info: t("kaw.town.tax", head ? price(head) : t("kaw.town.tax.free"), mood > 0 ? `+${mood}` : mood < 0 ? `−${-mood}` : "±0"),
         icon: tax === rule.tax ? `${UI}confirm` : "textures/kaw/item/bronze_coin",
         run: () => {
           const { ok, text } = setTax(town, tax, player);

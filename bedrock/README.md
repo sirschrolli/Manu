@@ -34,6 +34,10 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 - **Umgewandeltes nicht von Hand ändern** und nicht ins Repository legen – der Umwandler wird verbessert. Sonderfälle stehen in `bp/` und `rp/`.
 - **Texte** immer über Sprachdateien (`rp/texts/<thema>.de_DE.lang`, `<thema>.en_US.lang`; aus der Java-Mod Übernommenes nennt `<thema>.keys`), in Scripts
   als `t("…")`, mehrzeilig als `para("…")`. Deutsch und Englisch sind Pflicht.
+- **Auf ein Handy passt:** ein Knopf mit zwei Zeilen (Text und `info`) zu je gut 30 Zeichen – was darüber hinausgeht, ist abgeschnitten –, ein Fenster mit etwa acht Knöpfen,
+  ein großer Titel mit gut 20 Zeichen. Kein Text nennt Tasten oder Maus: „antippen“, „benutzen“, „ducken“, „springen“, „halten“ (`rp/texts/wortlaut.*.lang` ersetzt, was die
+  Java-Mod anders sagt; `tools/check.py` meldet Rückfälle). Wie es beim Spieler steht, zeigt eine Probe mit `--proben augen,<probe>` und danach
+  `tools/augen.py PROTOKOLL --paket ORDNER [--alles]`: jedes Fenster, jede Nachricht, beide Sprachen, mit allem, was nicht passt.
 - **Oberfläche** (JSON-UI): Jedes Thema schreibt seine Fenster in eine eigene Datei `rp/ui/kaw_<thema>.json` (Namensraum `kaw_<thema>`; der Bau trägt sie in
   `_ui_defs.json` ein) und hängt sie über `rp/ui/<bildschirm>.<thema>.part.json` in den Bildschirm von Minecraft ein (nur `modifications` und eigene
   Steuerelemente, nie ein ganzer Bildschirm) – der Bau mischt alle Stücke zu einer Datei.
@@ -58,8 +62,9 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/text.js` | `t(key, ...args)`, `tell(player, …)`, `actionbar`, `title` |
 | `core/screen.js` | der eine Kanal zu eigenen Anzeigen am Bildschirm (JSON-UI liest den Titel mit): `mark(player, "kaw:hudX", …)`; Kennzeichen „kaw:hud…“ Held, „kaw:boss…“ Bosse, „kaw:toast…“ Meldungen |
 | `core/clock.js`, `core/mana.js` | `gameTime()`: Spielzeit, die das Speichern überlebt; Mana: `mana`, `maxMana`, `addMana`, `spendMana` |
-| `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an |
-| `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist |
+| `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an (`order` 60–69: Bücher, hinter einem Knopf; mehr als acht: hinter „Mehr …“) |
+| `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist; Listen mit mehr als 24 Knöpfen bekommen von selbst Seiten |
+| `core/ink.js` | Farben, die man auf ihrem Grund lesen kann (Knöpfe sind hell, Fenster dunkel) – `list`, `form`, `confirm`, `tell` und `title` benutzen es von selbst |
 | `core/stats.js` | was einen Spieler stärker macht: jede Quelle (Talente, Zubehör, Rüstung, Speisen …) meldet ihre Werte mit `setStats`, hier werden sie zusammengezählt und angewendet |
 | `core/coins.js` | Münzen: `pay`, `give`, `total`, `price` (als Text) – dazu `count`, `take`, `hand` für jeden Gegenstand |
 | `core/trade.js` | Handel gegen Münzen in einem Fenster: `openTrade(player, händler, { kind … })` |

@@ -270,7 +270,7 @@ const CALM = 900, calm = new Map();
 every(40, () => {
   for (const player of everyone()) {
     if (player.dimension.id !== OVER || player.getGameMode() === "Spectator") continue;
-    if (ask("waiting", { player })) calm.set(player.id, system.currentTick + CALM);
+    if (ask("waiting", { player }) || !calm.has(player.id)) calm.set(player.id, realmsSeen(player).length ? 0 : system.currentTick + CALM);
     else if (!(calm.get(player.id) > system.currentTick)) look(player);
   }
 }, "Reiche entdecken");

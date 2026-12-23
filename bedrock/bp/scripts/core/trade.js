@@ -122,7 +122,7 @@ export async function openTrade(player, trader, options) {
       else if (percent) head.push(join("§2", t("gui.kingdomsatwar.trade.discount", percent)));
       head.push(join("§7", t("kaw.trade.purse"), " ", price(total(player))));
     }
-    const rows = wait ? [] : offers.map(found => row(player, trader, options, priced(found, percent, free), left));
+    const rows = wait ? [] : offers.flatMap(found => row(player, trader, options, priced(found, percent, free), left));
     const again = await list(player, { title, body: lines(...head), entries: [...(options.extra?.() ?? []), ...rows, { text: t("kaw.trade.bye"), run: () => false }] });
     if (!again) return;
   }
@@ -133,13 +133,15 @@ const stock = (player, options, found) => options.stock?.(player, found) ?? alik
 
 function row(player, trader, options, found, left) {
   const selling = !!found.give, thing = found.give ?? found.get, amount = thing[1];
-  const name = found.name ?? label(thing), what = amount > 1 ? join(`${amount} × `, name) : name;
+  // ein Knopf hat Platz für zwei Zeilen: Verzauberungen stehen darunter
+  const magic = !found.name && thing[2] && ask("trade_magic", { more: thing[2] });
+  const name = found.name ?? (magic ? nameOf(thing[0]) : label(thing)), what = amount > 1 ? join(`${amount} × `, name) : name;
   let info;
   if (selling) {
     const have = stock(player, options, found);
-    info = join(have >= amount ? "§2" : "§8", t("kaw.trade.sell"), " ", price(found.earn), "§8 · ", t("kaw.trade.have", have));
-  } else info = canAfford(player, found.pay) ? join("§8", t("kaw.trade.buy"), " ", price(found.pay)) : join("§4", t("kaw.trade.poor"), " ", price(found.pay));
-  return { text: what, info, icon: found.icon ?? picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) };
+    info = join(have >= amount ? "§2" : "§8", price(found.earn), "§8 · ", t("kaw.trade.have", have));
+  } else info = price(found.pay, canAfford(player, found.pay) ? undefined : "§4");             // rot: dafür reicht der Beutel nicht
+  return [{ text: selling ? join(t("kaw.trade.sell"), " ", what) : what, info, icon: found.icon ?? picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) }, magic && { text: join("§7", magic) }];
 }
 
 /** Warum es nicht geht – oder nichts, wenn es geht. */

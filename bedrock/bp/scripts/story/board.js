@@ -13,11 +13,12 @@ import { guard, later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
 import { STORY } from "../data/story.js";
 import * as chains from "./chains.js";
-import { toVillage } from "./guide.js";
+import { aim, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
 import { ground } from "./ambush.js";
 import { thingName } from "./names.js";
 import { middle } from "./places.js";
+import { own } from "./state.js";
 import { accept, abandon, log, MAX_ACTIVE, progressOf, questName, ready, refresh, template, turnIn, untilTomorrow } from "./quests.js";
 
 const HERALD = "kingdomsatwar:guild_herald";
@@ -32,6 +33,11 @@ export function questGoal(quest) {
   const { item, tag, target } = template(quest);
   if (target) return t("gui.kingdomsatwar.quests.hunt", quest.amount, t(`quest.kingdomsatwar.target.${target}`));
   return t("gui.kingdomsatwar.quests.collect", quest.amount, tag ? t(`quest.kingdomsatwar.group.${tag === "minecraft:logs" ? "timber" : "wool"}`) : thingName(item));
+}
+/** Ein laufender Auftrag, kurz genug für einen Knopf: „12/12 Eisenbarren“. */
+function standOf(player, quest) {
+  const { item, tag, target } = template(quest);
+  return join(`${progressOf(player, quest)}/${quest.amount} `, target ? t(`quest.kingdomsatwar.target.${target}`) : tag ? t(`quest.kingdomsatwar.group.${tag === "minecraft:logs" ? "timber" : "wool"}`) : thingName(item));
 }
 const rewardLine = ({ coins, xp, reputation, bonus }) => join(coins ? price(coins) : "", xp ? join(coins ? " · " : "", t("gui.kingdomsatwar.quests.reward_xp", xp)) : "",
   reputation ? join(" · ", t("gui.kingdomsatwar.quests.reward_reputation", reputation)) : "", bonus ? join("\n§d", t("gui.kingdomsatwar.quests.reward_bonus", t(`item.${bonus}`)), "§r") : "");
@@ -50,10 +56,7 @@ export function openBoard(player, herald) {
     if (!mine.offers.length) entries.push({ text: join("§7", t("gui.kingdomsatwar.quests.no_offers")) });
   }
   entries.push({ header: t("gui.kingdomsatwar.quests.active", mine.active.length, MAX_ACTIVE) });
-  for (const quest of mine.active) {
-    const now = progressOf(player, quest);
-    entries.push({ text: join(ready(player, quest) ? `${icons.CHECK} ` : "", questName(quest)), info: join(questGoal(quest), `  ${now}/${quest.amount}`), icon: icon(quest), run: p => openQuest(p, herald, quest) });
-  }
+  for (const quest of mine.active) entries.push({ text: join(ready(player, quest) ? `${icons.CHECK} ` : "", questName(quest)), info: standOf(player, quest), icon: icon(quest), run: p => openQuest(p, herald, quest) });
   if (!mine.active.length) entries.push({ text: join("§7", t(herald ? "kaw.quest.none.here" : "kaw.quest.none")) });
   entries.push({ header: t("gui.kingdomsatwar.chains.title") });
   for (const entry of chains.CHAINS) {
@@ -114,9 +117,11 @@ function openChain(player, herald, chain) {
     return join(past ? `${icons.CHECK} §a` : entry === step ? `${icons.HERE} §e` : `${icons.OPEN} §7`, `${i + 1}. `, text, "§r");
   });
   const body = [t(`quest.kingdomsatwar.chain.${chain.id}.intro`), "", ...chapters];
+  let way;
   if (step) {
     const where = chains.whereOf(player);
     body.push("", chains.stepText(player, chain, step), "", join("§e", chains.goalOf(player, chain, step), step.amount > 1 ? ` (${chains.progressOf(player, step)}/${step.amount})` : "", "§r"));
+    if (mine.target && own.of(player).guide) way = { text: t("kaw.quest.point"), icon: ITEM("dragon_compass_icon"), run: p => (aim(p, null), openChain(p, herald, chain)) };
     if (mine.target) body.push(join("§d", where ? t("gui.kingdomsatwar.chains.where", where) : t("chronicle.kingdomsatwar.where.unknown"), "§r"));
     else if (step.kind === "slay") body.push(join("§d", t("gui.kingdomsatwar.chains.where_unknown"), "§r"));
     if (!chains.atHerald(step)) body.push(join("§7", t("gui.kingdomsatwar.chains.outside"), "§r"));
@@ -131,6 +136,7 @@ function openChain(player, herald, chain) {
     entries: [
       state === "open" && herald && { text: t("gui.kingdomsatwar.chains.start"), icon: ITEM("wanted_poster"), run: p => near(p, herald) && void chains.start(p, chain) },
       step && chains.atHerald(step) && herald && enough && { text: t("gui.kingdomsatwar.chains.turn_in"), icon: ITEM("gold_coin"), run: p => near(p, herald) && void chains.turnIn(p) },
+      way,
       state === "active" && { text: t("gui.kingdomsatwar.chains.abandon"), run: async p => {
         if (await confirm(p, { title: chains.chainName(chain), body: t("kaw.quest.abandon.sure"), yes: t("gui.kingdomsatwar.chains.abandon"), no: t("kaw.story.back") })) chains.abandon(p);
         return openBoard(p, herald);

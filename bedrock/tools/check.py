@@ -7,6 +7,7 @@
 5. Größe: was ein Handy laden muss
 
 Die Schemata und Listen liest es aus einer Kopie von Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES); ohne sie entfällt Teil 1."""
+import augen
 import ids as identifiers
 import json
 import os
@@ -338,6 +339,12 @@ def check_languages(rp):
         for only, name in ((set(de) - set(en), "en_US"), (set(en) - set(de), "de_DE")):
             for key in sorted(only)[:10]:
                 problems.append(f"{name}: Text {key} fehlt")
+    # Auf einem Handy gibt es weder Tasten noch Maus: Solche Texte bekommen in rp/texts/wortlaut.*.lang einen eigenen Wortlaut
+    for code, own in texts.items():
+        for key, text in own.items():
+            found = code in augen.KEYS and not augen.FINE.match(key) and augen.KEYS[code].search(re.sub("§.", "", text))
+            if found:
+                problems.append(f"{code}: Text {key} nennt eine Taste („{found[0]}“): {text[:90]}")
 
 
 def check_pictures(bp, rp):

@@ -3,7 +3,7 @@
 //   hubBody(player => t("…"))      eine Zeile über den Einträgen (die Geschichte nennt dort Kapitel und nächstes Ziel)
 // Auf ein Handy passen etwa acht Knöpfe. Darum liegen die Bücher (order 60 bis 69) zusammen hinter einem Knopf, und was dann noch zu viel ist, hinter „Mehr …“.
 import { world } from "@minecraft/server";
-import { list } from "./menu.js";
+import { homeward, list } from "./menu.js";
 import { lines, t } from "./text.js";
 import { guard, report, soon } from "./time.js";
 
@@ -35,22 +35,27 @@ const shownTo = player => entries.filter(entry => {
     return false;
   }
 });
-const button = player => ({ text, icon, run }) => ({ text: typeof text === "function" ? text(player) : text, icon, run });
+/** Ein Eintrag als Knopf; von dort führt „Zurück“ wieder hierher (`home`). */
+const button = (player, home) => ({ text, icon, run }) => ({ text: typeof text === "function" ? text(player) : text, icon, run: p => homeward(p, home, run) });
 const back = { text: t("gui.back"), run: openHub };
 
-export function openHub(player) {
-  const shown = shownTo(player), books = shown.filter(isBook);
-  const all = shown.filter(entry => !isBook(entry));
-  if (books.length) all.push({ order: BOOK[0], text: t("kaw.hub.books"), icon: "textures/kaw/item/loose_book_icon", run: openBooks });
+/** Was vorn steht, und was hinter „Mehr …“ liegt. */
+function sorted(player) {
+  const shown = shownTo(player), all = shown.filter(entry => !isBook(entry));
+  if (all.length < shown.length) all.push({ order: BOOK[0], text: t("kaw.hub.books"), icon: "textures/kaw/item/loose_book_icon", run: openBooks });
   all.sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
-  const more = all.length > MOST ? all.splice(MOST - 1) : [];
-  if (more.length) all.push({ text: t("kaw.hub.more"), icon: "textures/ui/permissions_custom_dots", run: () => list(player, { title: t("kaw.hub.title"), entries: [...more.map(button(player)), back] }) });
-  const head = body(player);
-  return list(player, { title: t("kaw.hub.title"), body: head.length ? lines(...head) : t("kaw.hub.body"), entries: all.map(button(player)) });
+  return [all, all.length > MOST ? all.splice(MOST - 1) : []];
 }
 
+export function openHub(player) {
+  const [all, more] = sorted(player), head = body(player), entries = all.map(button(player, openHub));
+  if (more.length) entries.push({ text: t("kaw.hub.more"), icon: "textures/ui/permissions_custom_dots", run: openMore });
+  return list(player, { title: t("kaw.hub.title"), body: head.length ? lines(...head) : t("kaw.hub.body"), entries });
+}
+const openMore = player => list(player, { title: t("kaw.hub.more"), entries: [...sorted(player)[1].map(button(player, openMore)), back] });
+
 /** Alles zum Nachschlagen: Fischbuch, Kochbuch, Sagen, Fortschritte, Kalender. */
-export const openBooks = player => list(player, { title: t("kaw.hub.books"), body: t("kaw.hub.books.body"), entries: [...shownTo(player).filter(isBook).map(button(player)), back] });
+export const openBooks = player => list(player, { title: t("kaw.hub.books"), body: t("kaw.hub.books.body"), entries: [...shownTo(player).filter(isBook).map(button(player, openBooks)), back] });
 
 const BOOKS = new Set(["kingdomsatwar:chronicle"]);
 world.afterEvents.itemUse.subscribe(guard("Hauptmenü", event => {

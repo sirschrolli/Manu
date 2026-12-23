@@ -300,7 +300,7 @@ export function openGroup(player) {
       ...invitesFor(player).map(found => ({ text: join("§6", window("invites_you", online(found.from).name)), icon: ICON("letter"), run: p => askInvite(p, found) })),
       ...offersFor(player).map(entry => ({ text: join("§6", t("kaw.group.join")), info: questName(entry.quest), icon: "textures/kaw/item/wanted_poster", run: p => askQuest(p, entry) })),
       ...members.map(member => ({ text: join(member.id === party.leader ? `${icons.CROWN} ` : "", member.name), info: state(player, online(member.id)), run: p => openMember(p, member.id) })),
-      ...(!party || members.length < MAX ? [{ text: window("invite"), info: others.length ? undefined : window("nobody"), icon: ICON("letter"), run: openInvite }] : []),
+      ...(!party || members.length < MAX ? [{ text: window("invite"), info: others.length ? undefined : t("kaw.group.nobody"), icon: ICON("letter"), run: openInvite }] : []),
       ...(party ? [{ text: t("kaw.group.chat"), icon: ICON("speech"), run: openChat }] : []),
       ...extras(groupEntries, player),
       ...(party ? [{ text: join("§4", window("leave")), run: async p => {

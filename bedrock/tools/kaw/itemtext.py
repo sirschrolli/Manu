@@ -2,8 +2,11 @@
 Fenster und der Chat trotzdem den kurzen Namen haben, gibt es zwei Schlüssel:
 
     item.kingdomsatwar:steel_sword   der Name (auch für core/text.js: itemName(id))
-    tip.kingdomsatwar:steel_sword    Name und Beschreibung – darauf zeigt minecraft:display_name, wenn es etwas zu beschreiben gibt"""
+    tip.kingdomsatwar:steel_sword    Name und Beschreibung – darauf zeigt minecraft:display_name, wenn es etwas zu beschreiben gibt
+
+Nennt eine Beschreibung der Java-Mod Tasten oder Maus, steht in rp/texts/wortlaut.*.lang, wie man es auf einem Handy sagt."""
 import re
+from pathlib import Path
 
 NAMED = {"black": "0", "dark_blue": "1", "dark_green": "2", "dark_aqua": "3", "dark_red": "4", "dark_purple": "5", "gold": "6", "gray": "7",
          "dark_gray": "8", "blue": "9", "green": "a", "aqua": "b", "red": "c", "light_purple": "d", "yellow": "e", "white": "f"}
@@ -36,11 +39,14 @@ EFFECTS = {
 }
 OTHER = {"item.minecraft.smithing_template.applies_to": ("Passt zu:", "Applies to:"), "item.minecraft.smithing_template.ingredients": ("Material:", "Ingredient:")}
 ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-#: Auf Handy und Konsole gibt es keinen Rechtsklick
+#: Auf Handy und Konsole gibt es keinen Rechtsklick – und geduckt wird hier überall, geschlichen nirgends
 WORDS = {
-    "de_DE": [(r"Rechtsklick", "Benutzen"), (r"Linksklick", "Schlagen")],
+    "de_DE": [(r"Rechtsklick", "Benutzen"), (r"Linksklick", "Schlagen"), (r"\b(?:[Bb]eim|[Ii]m) Schleichen\b", "geduckt"), (r"\bSchleichen\b", "Ducken"),
+              (r"\bSchleichend\b", "Geduckt"), (r"\bschleichend\b", "geduckt"), (r"\bschleichen:", "ducken:")],
     "en_US": [(r"Right[- ][Cc]lick(ing)?", "Use"), (r"right[- ]click(ing)?", "use"), (r"Left[- ][Cc]lick", "Hit"), (r"left[- ]click", "hit")],
 }
+WORDING = {code: dict(line.split("=", 1) for line in (Path(__file__).resolve().parents[2] / f"rp/texts/wortlaut.{code}.lang").read_text(encoding="utf-8").splitlines()
+                      if "=" in line and not line.startswith("#")) for code in ("de_DE", "en_US")}
 #: Zeilen, die nur den Zustand eines frischen Stücks zeigen (0 von 27 Plätzen …) – den zeigen später die Scripts
 STATE = re.compile(r"^\s*(\d+ / \d+|Stufe \d|Level \d|Seelen: \d|Souls: \d|Wegsteine: \d|Waystones: \d|Kein Ziel|No target|Mana: |▶|Zauber:$|Spells:$|Ohne Wappen"
                    r"|No crest|Ein leerer Steckbrief|A blank|Einfach$|Simple$)")
@@ -67,6 +73,8 @@ class Texts:
     def _key(self, key: str, code: str) -> str:
         if key in HERE:
             return HERE[key][0 if code == "de_DE" else 1]
+        if key in WORDING[code]:
+            return WORDING[code][key]
         found = self.ctx.java_lang[code].get(key)
         if found is not None:
             return found

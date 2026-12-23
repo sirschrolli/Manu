@@ -55,7 +55,7 @@ export function openHero(player) {
     { order: 60, text: join("§l", t("kaw.hero.settings")), icon: "textures/items/comparator", run: openSettings },
     ...extra.filter(entry => !entry.show || entry.show(player)).map(entry => ({ ...entry, text: given(entry.text, player), info: given(entry.info, player) })),
   ].sort((a, b) => a.order - b.order);
-  return list(player, { title: t("gui.kingdomsatwar.character.title"), body: lines(...body.map(part => join(...part))), entries });
+  return list(player, { title: t("kaw.hero.menu"), body: lines(...body.map(part => join(...part))), entries });
 }
 
 // ------------------------------------------------------------------------------------------------ Fähigkeiten
@@ -74,7 +74,7 @@ export function openAbilities(player) {
     };
   });
   entries.push({ text: join("§8", t("kaw.hero.back")), icon: `${ICONS}lock`, run: openHero });
-  return list(player, { title: t("gui.kingdomsatwar.character.tab.abilities"), body: lines(join("§7", t("kaw.hero.abilities.how")), join("§e", triggerText(player))), entries });
+  return list(player, { title: t("gui.kingdomsatwar.character.tab.abilities"), body: lines(join("§7", t(Object.keys(ABILITIES).some(id => has(player, id)) ? "kaw.hero.abilities.how" : "kaw.hero.abilities.first")), join("§e", triggerText(player))), entries });
 }
 
 function openAbility(player, id) {

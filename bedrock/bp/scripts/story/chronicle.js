@@ -10,7 +10,7 @@ import { actionbar, join, lines, para, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { STORY } from "../data/story.js";
 import { bearing, ELEMENTS, partOf, PARTS, roundish } from "./chapters.js";
-import { aim, nearestNest, nestName, pointer, shardWaits, storyTarget, target, toVillage } from "./guide.js";
+import { aim, brief, nearestNest, nestName, pointer, questTarget, shardWaits, storyTarget, target, toVillage } from "./guide.js";
 import * as icons from "./icons.js";
 import { lostEntries } from "./keepsakes.js";
 import { chapterGoal, chapterLabel, chapterName } from "./narrator.js";
@@ -127,7 +127,7 @@ export function openChronicle(player) {
     entries: [
       ...lostEntries(player),
       { text: t("kaw.story.read"), icon: ICON("chronicle"), run: p => openChapter(p, part) },
-      { text: t("kaw.story.guide"), info: found ? pointer(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.free"), icon: ICON("dragon_compass_icon"), run: openGuide },
+      { text: t("kaw.story.guide"), info: found ? brief(player, found) : t(own.of(player).guide === "off" ? "kaw.story.guide.off" : "kaw.story.guide.free"), icon: ICON("dragon_compass_icon"), run: openGuide },
       { text: t("kaw.story.chapters"), icon: ICON("fire_seal_shard"), run: openChapters },
       { text: t("kaw.story.places"), icon: ICON("waystone_compass_16"), run: openPlaces },
       { text: t("kaw.story.bosses"), icon: ICON("shattered_crown"), run: openBosses },
@@ -168,7 +168,7 @@ export function openChapters(player) {
 // ------------------------------------------------------------------------------------------------------------------ Wegweiser, Orte, Bosse
 export function openGuide(player) {
   const { guide } = own.of(player);
-  const goalNow = storyTarget(player);
+  const goalNow = storyTarget(player), quest = questTarget(player);
   const here = player.dimension.id.replace("minecraft:", "").replace("kingdomsatwar:", "");
   const near = nearPlaces(player, here).slice(0, 12);
   const choose = value => p => {
@@ -182,7 +182,8 @@ export function openGuide(player) {
     title: t("kaw.story.guide"),
     body: t("kaw.story.guide.body"),
     entries: [
-      { text: t("kaw.story.guide.story"), info: goalNow ? goalNow.name : t("kaw.story.guide.free"), icon: ICON("chronicle"), run: choose(null) },
+      { text: t("kaw.story.guide.story"), info: goalNow ? goalNow.name : t("kaw.story.guide.free"), icon: ICON("chronicle"), run: choose(quest ? "story" : null) },
+      quest && { text: t("kaw.story.guide.quest"), info: quest.name, icon: ICON("wanted_poster"), run: choose(null) },
       player.dimension.id === OVERWORLD && { text: t("kaw.story.guide.village"), icon: ICON("map_village"), run: toVillage },
       ...(guide === "off" ? [] : [{ text: t("kaw.story.guide.turn_off"), run: choose("off") }]),
       ...(near.length ? [{ header: t("kaw.story.guide.known") }] : []),

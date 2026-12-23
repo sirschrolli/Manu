@@ -62,9 +62,15 @@ answer("trade_label", ({ id, more }) => {
     const long = more.p.startsWith("long_"), sort = POTIONS[more.p.replace(/^long_/, "")];
     return sort && join(id === "minecraft:arrow" ? t(`tipped_arrow.effect.${sort}`) : t(`potion.${sort}${id.includes("splash") ? ".splash" : ""}.name`), long ? " +" : "");
   }
+  const magic = magicOf(more);
+  return magic ? join(nameOf(id), " (", magic, ")") : undefined;
+});
+/** „Haltbarkeit II, Schärfe II“ – oder nichts. */
+function magicOf(more) {
   const magic = Object.entries(more.e ?? {}).map(([name, level]) => {
     const plain = plainMagic(name);
     return MAGIC[name] ? magicName(name, level) : TEXTS[plain] ? join(t(`enchantment.${TEXTS[plain]}`), " ", t(`enchantment.level.${level}`)) : undefined;
   }).filter(Boolean);
-  return magic.length ? join(nameOf(id), " (", ...magic.flatMap((m, i) => [i ? ", " : "", m]), ")") : undefined;
-});
+  return magic.length ? join(...magic.flatMap((m, i) => [i ? ", " : "", m])) : undefined;
+}
+answer("trade_magic", ({ more }) => magicOf(more));

@@ -13,11 +13,18 @@ from collections import Counter
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-#: So viel passt: Zeichen je Zeile eines Knopfs, Knöpfe ohne Rollen, Fenstertitel, Zeile über der Schnellleiste, großer Titel, Zeile darunter
-BUTTON, BUTTONS, TITLE, BAR, BIG, SMALL = 32, 8, 28, 64, 22, 44
+#: Maße des Fensters von Bedrock (ui/server_form.json, 225 × 200): Ein Knopf zeigt zwei Zeilen Text, was darüber hinausgeht, ist abgeschnitten. In eine Zeile passen
+#: 156 Bildpunkte neben einem Bild, 190 ohne (gut 30 oder 36 Zeichen), in den Titel 205.
+PICTURED, PLAIN, TITLE, LINES = 156, 190, 205, 2
+#: Knöpfe ohne langes Rollen; Bildpunkte in der Zeile über der Schnellleiste (ein Handy ist rund 600 breit), im großen Titel (vierfache Schrift) und in der Zeile
+#: darunter (doppelte)
+BUTTONS, BAR, BIG, SMALL = 8, 540, 145, 270
+#: Breite der Zeichen (samt Abstand); alle anderen 6
+WIDTHS = {2: "!',.:;i|·", 3: "l`’‘", 4: " \"()*[]It{}„“”", 5: "fk<>", 7: "@~«»", 9: "—…→←↑↓↗↘↖↙★☆✔♛"}
+NARROW = {c: n for n, chars in WIDTHS.items() for c in chars}
 #: Tasten, Maus und Befehle, die es auf einem Handy nicht gibt (auch für tools/check.py)
 KEYS = {
-    "de_DE": re.compile(r"[Rr]echtsklick|[Ll]inksklick|\b[Kk]lick(?:e|en|t)?\b|\w*klicken\b|\bUmschalt|\bStrg\b|\bShift\b|\bMaus(?:taste|rad|zeiger)?\b|\w*[Tt]aste(?:n)?\b|\bEsc\b|\bW/S\b|\bTaste [A-Z]\b|(?<![\w/])/(?:kaw|g|tell|gamemode)\b"),
+    "de_DE": re.compile(r"[Rr]echtsklick|[Ll]inksklick|\b[Kk]lick(?:e|en|t)?\b|\w*klicken\b|\bUmschalt(?:taste)?\b|\bStrg\b|\bShift\b|\bMaus(?:taste|rad|zeiger)?\b|\w*[Tt]aste(?:n)?\b|\bEsc\b|\bW/S\b|\bTaste [A-Z]\b|(?<![\w/])/(?:kaw|g|tell|gamemode)\b"),
     "en_US": re.compile(r"\b[Rr]ight[- ]?[Cc]lick\w*|\b[Ll]eft[- ]?[Cc]lick\w*|\b[Cc]lick(?:ing)?\b|\bCtrl\b|\bShift(?:-| ?\+|:)|\b[Mm]ouse\b|\b[Ss]pace ?bar\b|\bSpace(?:\)| or|:)|\bEsc\b|\bW/S\b|\b[Pp]ress [A-Z%]\w?\b|\b[\w-]+ key\b(?= opens)|\b(?:Inventory|chronicle|pat|ability) key\b|(?<![\w/])/(?:kaw|g|tell|gamemode)\b"),
 }
 #: … und was nur so ähnlich aussieht
@@ -64,10 +71,32 @@ def plain(text: str) -> str:
     return re.sub("§.", "", text)
 
 
-def width(line: str) -> int:
-    """Länge einer Zeile, wie man sie sieht: Bildzeichen zählen doppelt."""
-    line = plain(line)
-    return len(line) + sum(0xE000 <= ord(c) < 0xF900 for c in line)
+def pixels(text: str) -> int:
+    """Breite einer Zeile in Bildpunkten; fette Schrift (§l) ist einen breiter, unsere Bildzeichen sind etwa so breit wie hoch."""
+    total, bold, i = 0, False, 0
+    while i < len(text):
+        c = text[i]
+        if c == "§" and i + 1 < len(text):
+            bold = text[i + 1] == "l" or bold and text[i + 1] != "r"
+            i += 2
+            continue
+        total += (10 if 0xE000 <= ord(c) < 0xF900 else NARROW.get(c, 6)) + bold
+        i += 1
+    return total
+
+
+def wrapped(text: str, limit: int) -> int:
+    """Auf wie viele Zeilen das Spiel den Text umbricht."""
+    count = 0
+    for line in text.split("\n"):
+        count, now = count + 1, 0
+        for word in line.split(" "):
+            wide = pixels(word)
+            if now and now + 4 + wide > limit:
+                count, now = count + 1, wide
+            else:
+                now += wide + (4 if now else 0)
+    return count
 
 
 def collect(files) -> list:
@@ -96,8 +125,8 @@ def judge(view: dict, reader: Reader, code: str) -> tuple:
         title = read(view.get("title"))
         show.append(f"┌ {title}")
         everything.append(title)
-        if width(title) > TITLE:
-            bad.append(f"Titel {width(title)} Zeichen: {plain(title)}")
+        if pixels(title) > TITLE:
+            bad.append(f"Titel zu lang: {plain(title)}")
         if view.get("body") is not None:
             body = read(view["body"])
             everything.append(body)
@@ -116,11 +145,9 @@ def judge(view: dict, reader: Reader, code: str) -> tuple:
             if entry.get("tap"):
                 taps += 1
                 show += [f"│ [{'▪' if entry.get('icon') else ' '}] {text}".replace("\n", "\n│       ")]
-                for line in text.split("\n"):
-                    if width(line) > BUTTON:
-                        bad.append(f"Knopf {width(line)} Zeichen: {plain(line)}")
-                if text.count("\n") > 1:
-                    bad.append(f"Knopf mit {text.count(chr(10)) + 1} Zeilen: {plain(text)!r}")
+                need = wrapped(text, PICTURED if entry.get("icon") else PLAIN)
+                if need > LINES:
+                    bad.append(f"Knopf braucht {need} Zeilen: {plain(text)!r}")
             else:
                 show.append(f"│ {text}")
         if taps > BUTTONS:
@@ -130,26 +157,26 @@ def judge(view: dict, reader: Reader, code: str) -> tuple:
             options = [read(o) for o in field.get("options") or []]
             everything += [label, *options]
             show.append(f"│ <{field['type']}> {label} {' | '.join(options)}")
-            if any(width(o) > BUTTON for o in options):
-                bad.append(f"Auswahl {max(map(width, options))} Zeichen: {plain(max(options, key=width))}")
+            if any(pixels(o) > PLAIN for o in options):
+                bad.append(f"Auswahl zu lang: {plain(max(options, key=pixels))}")
         for name in ("submit", "yes", "no"):
             if view.get(name) is not None:
                 text = read(view[name])
                 everything.append(text)
                 show.append(f"│ ({name}) {text}")
-                if width(text) > BUTTON:
-                    bad.append(f"Knopf {width(text)} Zeichen: {plain(text)}")
+                if wrapped(text, PLAIN) > LINES:
+                    bad.append(f"Knopf zu lang: {plain(text)}")
     else:
         text, more = read(view.get("text")), read(view.get("more"))
         everything += [text, more]
         show.append(f"{view['k']}: {text}" + (f"  //  {more}" if more else ""))
-        if view["k"] == "bar" and any(width(line) > BAR for line in text.split("\n")):
-            bad.append(f"Leiste {max(width(line) for line in text.split(chr(10)))} Zeichen: {plain(text)}")
+        if view["k"] == "bar" and any(pixels(line) > BAR for line in text.split("\n")):
+            bad.append(f"Leiste zu lang: {plain(text)}")
         if view["k"] == "title":
-            if any(width(line) > BIG for line in text.split("\n")):
-                bad.append(f"großer Titel {width(text)} Zeichen: {plain(text)}")
-            if any(width(line) > SMALL for line in more.split("\n")):
-                bad.append(f"Untertitel {width(more)} Zeichen: {plain(more)}")
+            if any(pixels(line) > BIG for line in text.split("\n")):
+                bad.append(f"großer Titel zu lang: {plain(text)}")
+            if any(pixels(line) > SMALL for line in more.split("\n")):
+                bad.append(f"Untertitel zu lang: {plain(more)}")
     for text in everything:
         for m in KEYS[code].finditer(plain(text)):
             bad.append(f"Taste „{m[0]}“: {plain(text)[max(0, m.start() - 40):m.end() + 40]!r}")

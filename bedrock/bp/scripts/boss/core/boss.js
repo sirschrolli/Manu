@@ -26,6 +26,13 @@ const KEY = "kaw:boss";
 const lerp = (f, a, b) => a + (b - a) * clamp(f, 0, 1);
 const EMPTY = { health: 100, armor: 0, toughness: 0, speed: 0.25, attack: 6, width: 1, height: 2, eye: 1.7, step: 1, follow: 32 };
 
+/** In die große Schrift passen etwa zwanzig Zeichen: Wer „Verdantis, die Hüterin des Hains“ heißt, steht dort als „Verdantis“ (rp/texts/bosse.*.lang), der Beiname darunter. */
+const BIG = new Set(["earth", "fire", "ice", "lightning", "nature", "water", "shadow", "forge", "ignara", "moth", "phasmor", "quetzara", "reef", "robber_knight", "sordin", "star", "ventor",
+  "crypt_king", "cyclops", "gorrak", "minotaur", "necromancer", "troll_father"]);
+const lastPart = name => /([a-z_]+?)(?:\.name)?$/.exec(name)?.[1];
+const epithet = name => BIG.has(lastPart(name));
+const bigName = name => t(epithet(name) ? `kaw.boss.big.${lastPart(name)}` : name);
+
 export class Boss {
   constructor(entity, def) {
     this.entity = entity;
@@ -342,7 +349,7 @@ export class Boss {
     this.health.resetToMaxValue();
     const code = chatColor(this.color);
     for (const player of this.players(110)) {
-      title(player, join(code, this.title), this.def.title ? join("§7", t(this.def.title)) : undefined, { fadeIn: 20, stay: 70, fadeOut: 30 });
+      title(player, join(code, this.data.name ?? bigName(this.def.name)), this.def.title || epithet(this.def.name) ? join("§7", t(this.def.title ?? this.def.name)) : undefined, { fadeIn: 20, stay: 70, fadeOut: 30 });
     }
     showBar(this);
     emit("boss_started", { boss: this.entity, id: this.id, players: near, home: this.home, lair: this.lair, music: this.def.music });

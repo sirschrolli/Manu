@@ -149,7 +149,7 @@ function show(player, paper) {
     frame(player, view.b, view.result === "placed");
     if (now - (view.tapped ?? 0) > 30) {
       const hint = view.pinned ? "kaw.town.plan.pinned" : paper.type === "castle" ? "kaw.town.plan.hint_castle" : "kaw.town.plan.hint";
-      actionbar(player, "§6", nameOf(view.b), "§r ", view.result === "placed" ? "" : join("§c", place(view.result), "§r "), "§7", t(hint));
+      actionbar(player, "§6", nameOf(view.b), ":§r ", view.result === "placed" ? "" : join("§c", place(view.result), "§r "), "§7", t(hint));
     }
   }
 }

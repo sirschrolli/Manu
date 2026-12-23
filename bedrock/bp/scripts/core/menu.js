@@ -1,6 +1,7 @@
 // Fenster. Alle warten, bis der Spieler frei ist (sonst ginge das Fenster verloren, wenn gerade der Chat offen ist).
 import { system } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+import { ink } from "./ink.js";
 import { report } from "./time.js";
 import { join, raw, t } from "./text.js";
 
@@ -84,12 +85,32 @@ function pagesOf(entries) {
 /** Spieler -> { deep: wie viele Listen ineinander offen sind, at: Map(Titel -> Seite) } */
 const places = new Map();
 
+/** Spieler -> { home, title }: Was das Hauptmenü öffnet, bekommt unten „Zurück“ dorthin, wenn es selbst keins hat – nur sein erstes Fenster, nicht die dahinter. */
+const homes = new Map();
+export async function homeward(player, home, run) {
+  const before = homes.get(player.id), mine = { home, title: undefined };
+  homes.set(player.id, mine);
+  try {
+    return await run(player);
+  } finally {
+    if (homes.get(player.id) === mine) {
+      if (before) homes.set(player.id, before);
+      else homes.delete(player.id);
+    }
+  }
+}
+function withHome(player, title, entries) {
+  const way = homes.get(player.id), name = way && JSON.stringify(title);
+  if (!way || (way.title ??= name) !== name || entries.some(isBack)) return entries;
+  return [...entries, { text: t("gui.back"), run: way.home }];
+}
+
 /**
  * Eine Liste zum Antippen. `entries`: { text, icon, run, info } – `icon` ist ein Bildpfad, `run` läuft beim Antippen; ein Eintrag ohne `run`
  * ist nur Text, { header } eine Überschrift, { divider: true } eine Trennlinie. Gibt zurück, was `run` zurückgibt.
  */
 export async function list(player, { title, body, entries }) {
-  const every = entries.filter(Boolean), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
+  const every = withHome(player, title, entries.filter(Boolean)), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
   if (pages.length === 1) return choose(player, { title, body, entries: every });
   const name = JSON.stringify(title), place = places.get(player.id) ?? { deep: 0, at: new Map() };
   places.set(player.id, place);
@@ -124,20 +145,28 @@ export async function list(player, { title, body, entries }) {
 }
 
 async function choose(player, { title, body, entries }) {
-  seen?.(player, { title: join(title), body: body === undefined ? undefined : join(body), entries: entries.map(({ text, info, icon, header, divider, run }) => ({ text, info, icon, header, divider, tap: !!run })) });
-  const form = new ActionFormData().title(join(title));
-  if (body !== undefined) form.body(join(body));
+  const shown = { title: ink(title, "light"), body: body === undefined ? undefined : ink(body), entries: [] };
+  const form = new ActionFormData().title(shown.title);
+  if (shown.body) form.body(shown.body);
   const buttons = [];
-  for (const entry of entries) {
-    if (!entry.run) {
-      if (entry.header !== undefined) form.header(join(entry.header));
-      else if (entry.divider) form.divider();
-      else form.label(join(entry.text));
-      continue;
+  for (const { text, info, icon, header, divider, run } of entries) {
+    if (run) {
+      const label = ink(info === undefined ? text : join(text, "\n", info), "light");
+      form.button(label, icon);
+      buttons.push({ text, info, icon, run });
+      shown.entries.push({ text: label, icon, tap: true });
+    } else if (header !== undefined) {
+      form.header(ink(header));
+      shown.entries.push({ header: ink(header) });
+    } else if (divider) {
+      form.divider();
+      shown.entries.push({ divider });
+    } else {
+      form.label(ink(text));
+      shown.entries.push({ text: ink(text) });
     }
-    form.button(entry.info === undefined ? raw(entry.text) : join(entry.text, "\n", entry.info), entry.icon);
-    buttons.push(entry);
   }
+  seen?.(player, shown);
   let selection;
   if (prepared.has(player.id)) {
     const wanted = answer(player, { title, body, buttons });
@@ -161,23 +190,23 @@ async function choose(player, { title, body, entries }) {
  * `undefined`, wenn der Spieler es schließt.
  */
 export async function form(player, { title, fields, submit }) {
-  seen?.(player, { title: join(title), fields: fields.map(({ type, label, options, hint }) => ({ type, label, options, hint })), submit });
-  const modal = new ModalFormData().title(join(title));
+  seen?.(player, { title: ink(title, "light"), fields: fields.map(({ type, label, options, hint }) => ({ type, label: ink(label), options, hint })), submit });
+  const modal = new ModalFormData().title(ink(title, "light"));
   for (const f of fields) {
-    if (f.type === "text") modal.textField(join(f.label), raw(f.hint ?? ""), { defaultValue: f.value ?? "" });
-    else if (f.type === "toggle") modal.toggle(join(f.label), { defaultValue: !!f.value });
-    else if (f.type === "slider") modal.slider(join(f.label), f.min, f.max, { valueStep: f.step ?? 1, defaultValue: f.value ?? f.min });
-    else if (f.type === "choice") modal.dropdown(join(f.label), f.options.map(raw), { defaultValueIndex: f.value ?? 0 });
+    if (f.type === "text") modal.textField(ink(f.label), raw(f.hint ?? ""), { defaultValue: f.value ?? "" });
+    else if (f.type === "toggle") modal.toggle(ink(f.label), { defaultValue: !!f.value });
+    else if (f.type === "slider") modal.slider(ink(f.label), f.min, f.max, { valueStep: f.step ?? 1, defaultValue: f.value ?? f.min });
+    else if (f.type === "choice") modal.dropdown(ink(f.label), f.options.map(raw), { defaultValueIndex: f.value ?? 0 });
   }
-  if (submit !== undefined) modal.submitButton(join(submit));
+  if (submit !== undefined) modal.submitButton(ink(submit, "light"));
   if (prepared.has(player.id)) return answer(player, { title, fields });
   return (await show(modal, player))?.formValues;
 }
 
 /** Ja oder nein. */
 export async function confirm(player, { title, body, yes, no }) {
-  seen?.(player, { title: join(title), body: join(body), yes, no });
+  seen?.(player, { title: ink(title, "light"), body: ink(body), yes, no });
   if (prepared.has(player.id)) return !!answer(player, { title, body, yes });
-  const message = new MessageFormData().title(join(title)).body(join(body)).button1(raw(no)).button2(raw(yes));
+  const message = new MessageFormData().title(ink(title, "light")).body(ink(body)).button1(ink(no, "light")).button2(ink(yes, "light"));
   return (await show(message, player))?.selection === 1;
 }

@@ -23,9 +23,7 @@ kaw.map.about.pirate_treasure=Salt stains, the ring of a mug – and a red X ben
 kaw.map.about.tide_shrine=A sea chart with soundings drawn by hand. On the coast stands a shrine the sea touches once a day.
 # Trading for coins (core/trade.js)
 kaw.trade.purse=Your purse:
-kaw.trade.buy=costs
-kaw.trade.poor=too expensive:
-kaw.trade.sell=sell for
+kaw.trade.sell=Sell:
 kaw.trade.have=you have %s
 kaw.trade.times=How often?
 kaw.trade.buy.do=Buy

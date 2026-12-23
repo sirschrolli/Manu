@@ -63,7 +63,7 @@ export function attack(states, target, player) {
   }
   const { x, y, z } = target.location, high = target.getAABB().extent.y * 2 + 0.5;
   for (let i = 0; i < 4; i++) particle(target.dimension, "minecraft:villager_angry", { x: x + Math.random() - 0.5, y: y + high, z: z + Math.random() - 0.5 });
-  if (player) actionbar(player, "§6", t("message.kingdomsatwar.dragon_horn.attack", states.length, nameOf(target)));
+  if (player) actionbar(player, "§6", t(states.length === 1 ? "kaw.begleiter.dragon.attack_one" : "message.kingdomsatwar.dragon_horn.attack", states.length, nameOf(target)));
   return "attack";
 }
 
@@ -75,7 +75,7 @@ export function strike(states, at, player, radius = STRIKE_RADIUS, ticks = STRIK
       const a = i / 24 * Math.PI * 2;
       particle(player.dimension, "minecraft:basic_flame_particle", add(at, { x: Math.cos(a) * 1.6, y: 0.3, z: Math.sin(a) * 1.6 }));
     }
-    actionbar(player, "§6", t("message.kingdomsatwar.dragon_horn.strike", states.length));
+    actionbar(player, "§6", t(states.length === 1 ? "kaw.begleiter.dragon.strike_one" : "message.kingdomsatwar.dragon_horn.strike", states.length));
   }
   return "strike";
 }
@@ -83,7 +83,7 @@ export function strike(states, at, player, radius = STRIKE_RADIUS, ticks = STRIK
 /** Alle zurück zum Herrn. */
 export function recallAll(states, player) {
   states.forEach(recall);
-  if (player) actionbar(player, "§6", t("message.kingdomsatwar.dragon_horn.recall", states.length));
+  if (player) actionbar(player, "§6", t(states.length === 1 ? "kaw.begleiter.dragon.recall_one" : "message.kingdomsatwar.dragon_horn.recall", states.length));
   return "recall";
 }
 
@@ -93,7 +93,7 @@ export function defend(dimension, owner, at, ticks = STRIKE_TICKS) {
   strike(states, at, undefined, DEFEND_RADIUS, ticks);
   states.forEach(roar);
   const player = everyone().find(p => p.id === owner);
-  if (states.length && player) tell(player, "§6", t("message.kingdomsatwar.dragon_defend", states.length));
+  if (states.length && player) tell(player, "§6", t(states.length === 1 ? "kaw.begleiter.dragon.defend_one" : "message.kingdomsatwar.dragon_defend", states.length));
   return states.length;
 }
 

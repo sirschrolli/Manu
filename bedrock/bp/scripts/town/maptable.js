@@ -226,7 +226,7 @@ async function choose(player, own, at, dimension) {
   await list(player, {
     title: t(`${G}hint.1`), body: all.length ? lines(...drawing(at, all, own.goal)) : lines(join("§c", t(`${G}no_villages.1`)), join("§7", t(`${G}no_villages.2`))),
     entries: [...all.map(place => ({
-      text: join(place.id === own.goal ? "§2" : "", villageName(place), " ", arrow(at, place)), info: join("§8", trek(at, place), " · ", wants(place)), icon: `textures/items/${place.standing ? "map_filled" : "map_empty"}`,
+      text: join(place.id === own.goal ? "§2" : "", villageName(place), " §8", arrow(at, place), ` ${Math.round(place.distance(at))}`), info: join("§8", t("kaw.town.table.wants", wants(place))), icon: `textures/items/${place.standing ? "map_filled" : "map_empty"}`,
       run: () => (own.goal = place.id, tables.touch()),
     })), { text: t("kaw.town.stall.close"), run: () => undefined }],
   });

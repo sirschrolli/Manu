@@ -5,7 +5,7 @@ kaw.play.stopped=Stopped – that costs nothing.
 kaw.play.away=You walked too far away.
 kaw.menu.back=Back
 # Kitchen
-kaw.cook.how.stir.1=Hold the stick or keys towards the glowing part of the pot.
+kaw.cook.how.stir.1=Steer towards the glowing part of the pot (like walking).
 kaw.cook.how.stir.2=The glow wanders – and sometimes turns back.
 kaw.cook.how.heat.1=Hold jump: more heat. Let go: less.
 kaw.cook.how.heat.2=Stay in the green field!

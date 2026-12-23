@@ -5,7 +5,7 @@ import { world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
-import { menuEntry } from "../core/hub.js";
+import { menuEntry, openHub } from "../core/hub.js";
 import { list } from "../core/menu.js";
 import { ownerId } from "../core/owner.js";
 import { book } from "../core/store.js";
@@ -242,6 +242,7 @@ export async function openCompanions(player) {
     entries: [
       ...mine.map(([id, entry]) => ({ text: entryName(entry), info: join("§8", t(MODES[entry.m]), " · ", where(player, entry)), run: () => openCompanion(player, id) })),
       ...away.map(({ text, info }) => ({ text: join(text, " – ", info) })),
+      { text: t("kaw.begleiter.back"), run: openHub },
     ],
   });
 }
@@ -264,4 +265,4 @@ async function openCompanion(player, id) {
   });
 }
 
-menuEntry({ order: 45, text: t("kaw.begleiter.menu"), icon: "textures/kaw/item/dragon_food", run: openCompanions, show: player => companionsOf(player).length > 0 || extras.some(fn => fn(player).length) });
+menuEntry({ order: 45, text: t("kaw.begleiter.menu"), icon: "textures/kaw/item/dragon_food", run: openCompanions });

@@ -105,6 +105,7 @@
 //   recall_boss        player, id, at, dimension    ja, wenn er für eine Gabe wiederkommt                               Bosse
 //   locate             id, from, dimension          { x, y, z, dimension, standing } des nächsten Bauwerks – anfangs   Geschichte (story/locate.js)
 //                                                   nichts, denn gesucht wird nebenher: ein paar Ticks später noch einmal fragen
+//   quest_target       player                       { name, x, y, z }, wohin ihn seine Questreihe gerade führt (Oberwelt)      Geschichte (story/chains.js)
 //   town               player                       { tier 1–5, residents, beds, buildings, crowned, center … }  Siedlung
 //   crown              player                       [Nyxar, Stadt, Ansehen, Thronsaal, Krone] – was zur Krönung schon da ist  Siedlung
 //   enchant_power      player                       wie stark Verzauberungen gerade bei ihm wirken (1 ganz, 0.5 halb, 0 gar nicht)  Dungeons

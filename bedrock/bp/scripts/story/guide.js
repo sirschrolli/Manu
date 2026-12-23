@@ -3,7 +3,7 @@
 import { LocationWaypoint, WaypointTexture, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
-import { actionbar, t, tell } from "../core/text.js";
+import { actionbar, join, t, tell } from "../core/text.js";
 import { every } from "../core/time.js";
 import { bearing, ELEMENTS, roundish } from "./chapters.js";
 import * as icons from "./icons.js";
@@ -54,12 +54,18 @@ export function storyTarget(player) {
   return place && { name: placeName(place), place: locate(place, player.location, here) };
 }
 
-/** Das gewählte Ziel des Spielers: ein Ort { name, x, z, dimension }, „story“ (Standard) oder „off“. */
+/** Das Ziel des laufenden Kapitels einer Questreihe (chains.js), wenn es eines hat. */
+export function questTarget(player) {
+  const quest = ask("quest_target", { player });
+  return quest && { name: quest.name, place: { x: quest.x, y: quest.y ?? player.location.y, z: quest.z, dimension: OVERWORLD } };
+}
+
+/** Das gewählte Ziel des Spielers: ein Ort { name, x, z, dimension }; „off“; „story“ (nur die Geschichte) – sonst von selbst die Questreihe, dann die Geschichte. */
 export function target(player) {
   const { guide } = own.of(player);
   if (guide === "off") return undefined;
   if (guide && typeof guide === "object") return { name: guide.place ? placeName(guide.place) : guide.name, place: { x: guide.x, y: guide.y ?? player.location.y, z: guide.z, dimension: full(guide.dimension) }, own: true };
-  const found = storyTarget(player);
+  const found = (guide === "story" ? undefined : questTarget(player)) ?? storyTarget(player);
   return found?.place && { ...found, place: { ...found.place, dimension: full(found.place.dimension ?? OVERWORLD) } };
 }
 
@@ -90,8 +96,18 @@ export function pointer(player, found = target(player)) {
   if (found.place.dimension !== player.dimension.id) return t("kaw.story.guide.elsewhere", found.name);
   const { distance, here } = bearing(player.location, found.place, 12);
   if (here) return { rawtext: [{ text: `${icons.PIN} §6` }, found.name, { text: " §7– " }, t("kaw.story.guide.here")] };
-  const yaw = Math.atan2(player.location.x - found.place.x - 0.5, found.place.z + 0.5 - player.location.z) * 180 / Math.PI;
-  return { rawtext: [{ text: `${icons.arrow((yaw - player.getRotation().y) / 45)} §6` }, found.name, { text: " §7– " }, t("kaw.story.guide.blocks", roundish(distance))] };
+  return { rawtext: [{ text: `${arrow(player, found.place)} §6` }, found.name, { text: " §7– " }, t("kaw.story.guide.blocks", roundish(distance))] };
+}
+/** Der Pfeil, der von dort, wohin er schaut, zum Ziel weist. */
+function arrow(player, { x, z }) {
+  const yaw = Math.atan2(player.location.x - x - 0.5, z + 0.5 - player.location.z) * 180 / Math.PI;
+  return icons.arrow((yaw - player.getRotation().y) / 45);
+}
+/** Dasselbe kurz genug für einen Knopf: „↗ 410 · Fachwerkdorf“. */
+export function brief(player, found) {
+  if (found.place.dimension !== player.dimension.id) return found.name;
+  const { distance, here } = bearing(player.location, found.place, 12);
+  return join(here ? `${icons.PIN} ` : `${arrow(player, found.place)} ${roundish(distance)} · `, found.name);
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Ortungsleiste

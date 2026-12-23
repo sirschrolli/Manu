@@ -106,7 +106,7 @@ export function nodeLines(data, name) {
     return out;
   }
   for (const need of [...new Set(CHILDREN[name].filter(child => !revealed(data, child)).map(child => NODES[child].n))].sort((a, b) => a - b)) {
-    out.push(["§3", t("gui.kingdomsatwar.tree.opens_hidden", need, have)]);
+    out.push(["§3", need === 1 ? t("kaw.hero.tree.opens_one") : t("gui.kingdomsatwar.tree.opens_hidden", need, have)]);
   }
   const why = blocked(data, name);
   if (why === "full") out.push(["§6", t(name === "legend" ? "gui.kingdomsatwar.tree.legend_full" : node.tier === 3 ? "gui.kingdomsatwar.tree.crown_worn" : node.tier === 4 ? "gui.kingdomsatwar.tree.jewel_worn" : "gui.kingdomsatwar.tree.full")]);

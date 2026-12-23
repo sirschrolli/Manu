@@ -93,8 +93,8 @@ export function give(player, amount, reason) {
 }
 
 /** „1 Gold 4 Silber 5 Bronze“, jede Münze in ihrer Farbe; „0 Bronze“ für nichts. */
-export function price(amount) {
+export function price(amount, color) {
   const parts = split(amount).filter(({ n }) => n);
-  if (!parts.length) return join("§6", t("coin.kingdomsatwar.bronze", 0), "§r");
-  return join(...parts.flatMap(({ coin, n }, i) => [i ? " " : "", coin.color, t(`coin.kingdomsatwar.${coin.id}`, n), "§r"]));
+  if (!parts.length) return join(color ?? "§6", t("coin.kingdomsatwar.bronze", 0), "§r");
+  return join(...parts.flatMap(({ coin, n }, i) => [i ? " " : "", color ?? coin.color, t(`coin.kingdomsatwar.${coin.id}`, n), "§r"]));
 }

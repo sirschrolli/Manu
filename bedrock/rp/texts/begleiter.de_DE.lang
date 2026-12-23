@@ -9,7 +9,7 @@ action.interact.kaw.ride=Aufsitzen
 # Gefährten
 kaw.begleiter.menu=Gefährten
 kaw.begleiter.body=Deine Drachen und zahmen Tiere
-kaw.begleiter.none=Noch gehört kein Tier zu dir. Drachen schlüpfen aus Eiern, die sie im Kampf hinterlassen; viele Tiere lassen sich mit ihrem Lieblingsfutter gewinnen.
+kaw.begleiter.none=Noch gehört kein Tier zu dir. Drachen schlüpfen aus Eiern, die besiegte Drachen hinterlassen: Leg das Ei dorthin, wo es ihm gefällt (das steht auf dem Ei), und bleib in der Nähe. Viele andere Tiere gewinnst du mit ihrem Lieblingsfutter.
 kaw.begleiter.back=Zurück
 kaw.begleiter.call=Zu mir rufen
 kaw.begleiter.call.wait=Noch %s Sekunden bis zum nächsten Ruf
@@ -73,3 +73,7 @@ kaw.begleiter.post.gift=Etwas beilegen?
 kaw.begleiter.post.no_gift=nichts
 kaw.begleiter.post.no_bundle=Bündel sind ihr zu schwer: Gib ihr ein Blatt Papier und leg etwas bei
 kaw.begleiter.dragon.ride_hint_touch=Springen: abheben und steigen · Nach unten schauen: sinken · Feind ansehen: Odem
+kaw.begleiter.dragon.attack_one=%1$s Drache greift %2$s an
+kaw.begleiter.dragon.strike_one=%s Drache fliegt einen Luftangriff
+kaw.begleiter.dragon.recall_one=%s Drache kehrt zu dir zurück
+kaw.begleiter.dragon.defend_one=%s Drache steigt auf und verteidigt deine Siedlung!

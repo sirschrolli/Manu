@@ -7,6 +7,7 @@ import { menuEntry } from "../core/hub.js";
 import { iconOf } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
+import { biomeOf } from "../craft/biomes.js";
 import { commas, effectText } from "../craft/names.js";
 import { whenNext } from "./contest.js";
 import { logOf, sumsOf } from "./log.js";
@@ -49,10 +50,16 @@ export function bookMenu(player) {
 }
 const back = run => ({ text: t("kaw.menu.back"), run });
 
+/** Das Gewässer der Gegend, in der er steht, kommt gleich nach „Überall“. */
+function nearFirst(player, all) {
+  const here = biomeOf(player.dimension, player.location), rank = water => (water.key === "wide" ? 0 : water.key === here ? 1 : 2);
+  return [...all].sort((a, b) => rank(a) - rank(b));
+}
+
 function chapterMenu(player, name) {
   return list(player, {
     title: t(`fishing.kingdomsatwar.chapter.${name}`), body: t(`fishing.kingdomsatwar.chapter.${name}.tip`),
-    entries: [...waters(name).map(group => ({ text: group.name, info: tally(caught(player, name, group), group.fish.length), run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
+    entries: [...nearFirst(player, waters(name)).map(group => ({ text: group.name, info: tally(caught(player, name, group), group.fish.length), run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
   });
 }
 

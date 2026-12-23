@@ -1,7 +1,7 @@
 // Questreihen (wie `QuestChains` in Java): lange Aufträge in Kapiteln – die verschwundene Karawane, die Unruhe der Toten, der Ruf der Meister.
 // Jeder verfolgt eine Reihe zugleich. Ein Kapitel erfüllt sich draußen (eine Spur, eine Bande, eine Jagd, ein Gegner) oder am Herold.
 import { ItemStack, world } from "@minecraft/server";
-import { emit, on } from "../core/bus.js";
+import { answer, emit, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
 import { everyone } from "../core/everyone.js";
 import { playerBook } from "../core/store.js";
@@ -14,6 +14,7 @@ import { bearing, roundish } from "./chapters.js";
 import { creatureName, thingName } from "./names.js";
 import { locate } from "./places.js";
 import { have, hand_over, heroLevel, hunters, LEVELS, matches, reward } from "./quests.js";
+import { own } from "./state.js";
 
 export const CHAINS = STORY.quests?.chains ?? [];
 const OVERWORLD = "minecraft:overworld";
@@ -125,7 +126,13 @@ export function narrate(player, chain, step) {
   tell(player, "§7", stepText(player, chain, step));
   const where = whereOf(player);
   tell(player, "§e", t("quest.kingdomsatwar.chain.goal_line", goalOf(player, chain, step)), ...(where ? [" ", t("quest.kingdomsatwar.chain.where", where)] : []));
+  if (where && !own.of(player).guide) tell(player, "§7", t("kaw.quest.star"));
 }
+/** Dorthin zeigt der Wegweiser von selbst, solange ein Kapitel draußen spielt (guide.js). */
+answer("quest_target", ({ player }) => {
+  const step = stepOf(player), { target } = log(player);
+  return step && target ? { name: stepName(chainOf(player), step), x: target.x, y: target.y, z: target.z } : undefined;
+});
 
 /** Das Kapitel ist erfüllt: sein Lohn, dann das nächste – oder, war es das letzte, der Lohn der Reihe. */
 function complete(player, chain, step) {

@@ -1,6 +1,7 @@
 // Texte: Der Server kennt die Sprache der Spieler nicht, darum geht alles als Schlüssel hinaus, und jedes Spiel übersetzt selbst.
 import { system, world } from "@minecraft/server";
 import { LINES } from "../data/lines.js";
+import { ink } from "./ink.js";
 
 // Auf dem Prüfserver sieht `known` jeden Schlüssel an, ehe er hinausgeht (tests/lib/probe.js); im fertigen Paket ist es leer.
 let known;
@@ -45,7 +46,12 @@ export function mute(player, on = true) {
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => muted.delete(playerId));
 
-export const tell = (player, ...parts) => void (heard?.(player, "chat", join(...parts)), muted.has(player.id) ? muted.get(player.id).push(join(...parts)) : player.sendMessage(join(...parts)));
+export function tell(player, ...parts) {
+  const text = ink(join(...parts), "chat");
+  heard?.(player, "chat", text);
+  if (muted.has(player.id)) muted.get(player.id).push(text);
+  else player.sendMessage(text);
+}
 
 // Der Erzähler, eine Titelkarte oder das Intro sollen nicht mitten im Satz von „+3 Münzen“ überschrieben werden: Solange `hold` gilt, bleiben
 // die Zeilen der anderen weg (`free` fragt nach). `what`: "bar" (über der Schnellleiste) oder "title" (Bildmitte).
@@ -66,9 +72,10 @@ export const actionbar = (player, ...parts) => void (free(player) && !muted.has(
 /** Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks; `loud`: auch, wenn sonst Stille gilt (`mute`). */
 export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false } = {}) {
   if (muted.has(player.id) && !loud) return;
-  heard?.(player, "title", join(main), sub === undefined ? undefined : join(sub));
+  const big = ink(main, "chat"), small = sub === undefined ? undefined : ink(sub, "chat");
+  heard?.(player, "title", big, small);
   hold(player, fadeIn + stay + fadeOut, "title");
-  player.onScreenDisplay.setTitle(join(main), { subtitle: sub === undefined ? undefined : join(sub), fadeInDuration: fadeIn, stayDuration: stay, fadeOutDuration: fadeOut });
+  player.onScreenDisplay.setTitle(big, { subtitle: small, fadeInDuration: fadeIn, stayDuration: stay, fadeOutDuration: fadeOut });
 }
 
 /** Name eines Gegenstands oder Blocks der Mod. */
