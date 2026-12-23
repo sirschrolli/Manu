@@ -107,7 +107,7 @@ class Names:
         table, dust = bp / "scripts/data/sounds.js", bp / "scripts/data/particles.js"
         self.java_own = {f"{head}.{word}" for head, text in (exported(table, "OWN") or {}).items() for word in text.split()[::2]}
         self.java, self.constants = exported(table, "VANILLA") or {}, dict(exported(table, "CONSTANTS") or {})
-        for name in self.java:
+        for name in [*self.java_own, *self.java]:
             parts = name.split(".")
             self.constants.setdefault("_".join(parts), name)
             self.constants.setdefault("_".join(parts[1:]), name)
@@ -417,6 +417,41 @@ def silent(bp, rp):
     return [name for name in own if not made(name)]
 
 
+class Anything(dict):
+    """Molang-Variablen für eine Schätzung: was niemand setzt, ist 1."""
+
+    def __missing__(self, key):
+        return 1.0
+
+    def __contains__(self, key):
+        return True
+
+    def get(self, key, default=None):
+        return self[key]
+
+
+def weights(rp):
+    """Je eigenem Teilchen: wie viele ein Aufruf bringt und wie lange sie leben, als [fest, je `count`, fest, je `life`] – geschätzt, denn manches steht erst im Spiel fest."""
+    from kaw import molang
+    found = {}
+    for f, data in all_json(rp / "particles"):
+        effect = data["particle_effect"]
+        parts = effect["components"]
+
+        def value(expression, **known):
+            if isinstance(expression, (int, float)):
+                return float(expression)
+            try:
+                return float(molang.run(str(expression), Anything({f"variable.{k}": v for k, v in known.items()} | known)))
+            except Exception:                                                       # noqa: BLE001 – eine Schätzung genügt
+                return 1.0
+        amount = lambda n: (value(parts["minecraft:emitter_rate_instant"].get("num_particles", 10), count=n, n=n) if "minecraft:emitter_rate_instant" in parts  # noqa: E731
+                            else value(parts.get("minecraft:emitter_rate_steady", {}).get("spawn_rate", 1), count=n, n=n) * value(parts.get("minecraft:emitter_lifetime_once", {}).get("active_time", 1), count=n, n=n))
+        last = lambda t: value(parts.get("minecraft:particle_lifetime_expression", {}).get("max_lifetime", 1), life=t)  # noqa: E731
+        found[effect["description"]["identifier"]] = [round(v, 2) for v in (amount(0), amount(1) - amount(0), last(0), last(1) - last(0))]
+    return found
+
+
 def names_module(bp, rp):
     """Nur für Proben: alle Klänge und Teilchen, die es gibt (tests/lib/names.js vergleicht damit, was wirklich gespielt wird)."""
     names = Names(bp, rp)
@@ -424,4 +459,5 @@ def names_module(bp, rp):
     def listed(words):
         return f'new Set({json.dumps(chr(10).join(sorted(words)))}.split("\\n"))' if words else "new Set()"
     return ("// Erzeugt (nur Proben): alle Klänge und Teilchen, die es gibt, eigene und die des Spiels.\n"
-            f"export const SOUNDS = {listed(names.known if names.game else ())};\nexport const PARTICLES = {listed(names.motes | names.game_motes if names.game_motes else ())};\n")
+            f"export const SOUNDS = {listed(names.known if names.game else ())};\nexport const PARTICLES = {listed(names.motes | names.game_motes if names.game_motes else ())};\n"
+            f"/** Eigenes Teilchen -> [Zahl, je count, Dauer, je life] (geschätzt). */\nexport const WEIGHTS = {json.dumps(weights(rp), separators=(',', ':'))};\n")

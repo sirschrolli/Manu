@@ -46,6 +46,10 @@ class Particle:
         self.angle += self.rate * dt
 
     def look(self):
+        for line in self.c.get("minecraft:particle_initialization", {}).get("per_render_expression", "").split(";"):      # was es je Bild einmal vorab rechnet
+            name, _, formula = line.partition("=")
+            if formula:
+                self.v[name.strip().removeprefix("variable.")] = run(formula.strip(), self.v)
         board = self.c["minecraft:particle_appearance_billboard"]
         color = self.c["minecraft:particle_appearance_tinting"]["color"]
         uv = board["uv"]

@@ -17,7 +17,7 @@ import { KEYS } from "../../data/keys.js";
 import { LINES } from "../../data/lines.js";
 import { skipStart } from "../../story/start.js";
 import { settle } from "../../world/places.js";
-import "./names.js";
+import { tally } from "./names.js";
 
 // In den Proben fragt niemand „allein oder gemeinsam?“, und es läuft kein Intro (das prüft tests/start.js für sich)
 skipStart();
@@ -113,6 +113,7 @@ async function runAll() {
     totals[1] += bad.length;
     console.warn(`[KAW] PROBE ${name}: ${good} gut, ${bad.length} schlecht`);
     for (const line of bad.slice(0, 40)) console.error(`[KAW] PROBE ${name}: ${line}`);
+    tally(name);
     clearAnswers();
     for (const e of dimension.getEntities({ location: HOME, maxDistance: 80 })) {
       if (e.typeId !== "minecraft:player" && e.isValid) e.remove();

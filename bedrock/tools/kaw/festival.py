@@ -53,9 +53,9 @@ def box(origin, size, faces):
 def garland(ctx):
     bones = [{"name": "kette", "pivot": [0, 0, 0]}]
     moves = {}
-    span = "query.property('kingdomsatwar:span')"
-    sag = f"(0.25 + {span} * 0.08)"
-    count = f"math.min({PENNANTS}, math.max(1, math.floor(({span} - 0.3) / 0.6)))"
+    # Weite, Durchhang und Zahl der Wimpel fragt die Girlande je Bild einmal (`once`), nicht in jeder ihrer 33 Fahnen und Lampen
+    span, sag, count = "variable.span", "variable.sag", "variable.pennants"
+    once = [f"{span} = query.property('kingdomsatwar:span');", f"{sag} = 0.25 + {span} * 0.08;", f"{count} = math.min({PENNANTS}, math.max(1, math.floor(({span} - 0.3) / 0.6)));"]
 
     def hang(share):
         # wo die Kette bei diesem Anteil hängt und wie steil sie dort ist
@@ -88,7 +88,7 @@ def garland(ctx):
                                                          "part_visibility": [{"*": False}, *parts("l", f" && {lights}")]}}})
     for entry in festivals():
         save(ctx, f"entity/festival/garland_{entry['id']}", garland_texture(ctx, entry))
-    ctx.write("rp", "entity/festival_garland.entity.json", client("festival_garland", {f["id"]: f"textures/kaw/entity/festival/garland_{f['id']}" for f in festivals()}, ["wimpel", "licht"], "hang"))
+    ctx.write("rp", "entity/festival_garland.entity.json", client("festival_garland", {f["id"]: f"textures/kaw/entity/festival/garland_{f['id']}" for f in festivals()}, ["wimpel", "licht"], "hang", once))
 
 
 def save(ctx, path, image):
@@ -98,10 +98,10 @@ def save(ctx, path, image):
     image.save(target, optimize=True)
 
 
-def client(name, textures, controllers, animation=None):
+def client(name, textures, controllers, animation=None, first=()):
     return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"{MOD}:{name}", "min_engine_version": "1.26.0", "materials": {"default": "entity_alphatest"}, "textures": textures, "geometry": {"default": f"geometry.kaw.{name}"},
-        **({"animations": {animation: f"animation.kaw.{name}.{animation}"}, "scripts": {"animate": [animation]}} if animation else {}),
+        **({"animations": {animation: f"animation.kaw.{name}.{animation}"}, "scripts": {**({"pre_animation": list(first)} if first else {}), "animate": [animation]}} if animation else {}),
         "render_controllers": [f"controller.render.kaw.{name}.{c}" for c in controllers]}}}
 
 

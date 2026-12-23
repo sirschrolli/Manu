@@ -4,6 +4,7 @@
 //   soundId("kingdomsatwar:entity.fire_dragon.roar")   -> "kaw.entity.fire_dragon.roar"
 //   soundId("minecraft:block.amethyst_block.chime")    -> "chime.amethyst_block"
 //   soundId("SoundEvents.AMETHYST_BLOCK_CHIME")        -> dasselbe (der Name der Konstanten geht auch ohne „SoundEvents.“)
+//   soundId("SHATTERED_KING_QUAKE")                    -> "kaw.entity.shattered_king.quake" (ebenso die Konstanten unserer eigenen)
 //   soundId("random.orb")                              -> unverändert (schon eine Kennung von Bedrock)
 //   soundReach("entity.fire_dragon.roar")              -> 96  (so viele Blöcke weit ist er zu hören)
 import { CONSTANTS, OWN, VANILLA } from "../data/sounds.js";
@@ -21,6 +22,8 @@ let constants;
 function byConstant(name) {
   if (!constants) {
     constants = new Map();
+    // eigene Klänge zuerst („SHATTERED_KING_QUAKE“), damit bei gleichem Namen der von Minecraft gilt
+    for (const id of own.keys()) constants.set(id.slice(id.indexOf(".") + 1).replaceAll(".", "_"), id);
     for (const id of Object.keys(VANILLA)) {
       const parts = id.split(".");
       constants.set(parts.join("_"), id);
@@ -42,7 +45,7 @@ function find(name) {
   if (plain in VANILLA) return VANILLA[plain];
   if (/[A-Z]/.test(plain)) {
     const id = byConstant(plain);
-    if (id !== undefined) return VANILLA[id];
+    if (id !== undefined) return VANILLA[id] ?? (own.has(id) ? "kaw." + id : "");
     report("Klang", `${name} ist nicht zugeordnet`);
   }
   return plain;

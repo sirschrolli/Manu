@@ -41,6 +41,7 @@ probe("Klänge", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(soundId("entity.fire_dragon.roar"), "kaw.entity.fire_dragon.roar", "ohne Namensraum");
   equal(soundId("minecraft:block.amethyst_block.chime"), "chime.amethyst_block", "Klang von Minecraft");
   equal(soundId("SoundEvents.AMETHYST_BLOCK_CHIME"), "chime.amethyst_block", "Konstante");
+  equal(soundId("SHATTERED_KING_QUAKE"), "kaw.entity.shattered_king.quake", "Konstante eines eigenen Klangs");
   equal(soundId("ANVIL_LAND"), "random.anvil_land", "Konstante ohne Klasse");
   equal(soundId("random.orb"), "random.orb", "Kennung von Bedrock bleibt");
   equal(soundReach("entity.fire_dragon.roar"), 96, "Reichweite");

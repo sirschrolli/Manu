@@ -328,6 +328,11 @@ class Context:
                 shutil.copyfile(file, target / relative)
         for folder, file in patches:
             self.patch(folder, file)
+        # Alles Aussehen steht: Formeln der Wesen vereinfachen, die der Client je Bild rechnet
+        from . import slim
+        step, self.step = self.step, "schlank"
+        slim.run(self)
+        self.step = step
         # Jeder Ordner mit index.js ist ein Thema und lädt sich von selbst
         themes = sorted(f.parent.name for f in (self.bp / "scripts").glob("*/index.js") if f.parent.name not in ("schau", "tests", "core", "data"))
         (self.bp / "scripts/themes.js").unlink(missing_ok=True)       # (im Repository liegt nur ein Hinweis)
