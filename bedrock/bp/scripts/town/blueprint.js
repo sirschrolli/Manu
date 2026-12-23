@@ -84,7 +84,7 @@ function aim(player, paper, hit) {
 // ------------------------------------------------------------------------------------------------ Der Rahmen
 const GOOD = { red: 0.45, green: 1, blue: 0.5 }, BAD = { red: 1, green: 0.35, blue: 0.3 }, DOOR = { red: 1, green: 0.82, blue: 0.3 };
 
-function line(player, from, to, color, size = 0.07) {
+export function line(player, from, to, color, size = 0.07) {
   const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, n = Math.max(2, Math.round(Math.hypot(dir.x, dir.y, dir.z) * 1.5)), map = new MolangVariableMap();
   map.setVector3("variable.dir", dir);
   map.setColorRGB("variable.color", color);

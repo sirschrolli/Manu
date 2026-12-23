@@ -57,7 +57,11 @@ export function setup(entity, { kind: sort = pick(KINDS), face: variant = Math.f
   rethink(entity);
   return trip;
 }
-const label = ({ entity, trip }) => titled(entity, `traveler.${trip.kind}`, trip.look === 2, trip.name);
+/** Über dem Angeheuerten steht sein Name in Gold, immer zu sehen. */
+const label = ({ entity, trip }) => {
+  titled(entity, `traveler.${trip.kind}`, trip.look === 2, trip.name, trip.lord ? "§6" : "");
+  entity.triggerEvent(trip.lord ? "kaw:hired" : "kaw:free");
+};
 const titleOf = ({ trip }) => t(`entity.kingdomsatwar.traveler.${trip.kind}.titled${trip.look === 2 ? "_female" : ""}`, trip.name);
 const says = (player, body, line) => tell(player, t("message.kingdomsatwar.villager.says", join("§6", titleOf(body), "§r"), join("§f", line)));
 
@@ -282,14 +286,15 @@ every(100, () => {
   const time = clock();
   if (surveying || time < FROM || time >= UNTIL || !world.gameRules.doMobSpawning) return;
   surveying = true;
-  job(function* () {
-    try {
-      yield* survey();
-    } finally {
-      surveying = false;
-    }
-  }, "Herbergen");
+  job(evenings(), "Herbergen");
 }, "Herbergen");
+function* evenings() {
+  try {
+    yield* survey();
+  } finally {
+    surveying = false;
+  }
+}
 
 // ------------------------------------------------------------------------------------------------ Ansprechen und Handeln
 traderOf(TRAVELER, entity => {
@@ -353,6 +358,7 @@ export function hire(body, player) {
   const { trip, entity } = body;
   Object.assign(trip, { lord: player.id, until: now() + SERVICE, gone: undefined, bed: undefined });
   keep(body);
+  label(body);
   body.customer = undefined;
   body.ask = body.wake = 0;
   entity.dimension.playSound("armor.equip_chain", entity.location, { volume: 1, pitch: 0.9 });
@@ -366,6 +372,7 @@ function* farewell(body) {
   delete trip.lord;
   delete trip.until;
   delete trip.at;                                                          // zurück in die Herberge geht er nicht
+  label(body);
   depart(body);
 }
 answer("owner", ({ entity }) => (entity.typeId === TRAVELER ? bodyOf(entity)?.trip.lord : undefined));

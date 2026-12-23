@@ -192,6 +192,12 @@
             "value": 30,
             "max": 30
           }
+        },
+        "kaw:hired": {
+          "minecraft:nameable": {
+            "always_show": true,
+            "allow_name_tag_renaming": false
+          }
         }
       },
       "events": {
@@ -199,6 +205,20 @@
           "add": {
             "component_groups": [
               "kaw:mercenary"
+            ]
+          }
+        },
+        "kaw:hired": {
+          "add": {
+            "component_groups": [
+              "kaw:hired"
+            ]
+          }
+        },
+        "kaw:free": {
+          "remove": {
+            "component_groups": [
+              "kaw:hired"
             ]
           }
         }

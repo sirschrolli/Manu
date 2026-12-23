@@ -53,10 +53,11 @@ probe("town_jobs", async ({ ok, player, dimension, at, wait }) => {
   for (const c of cropsOf(field)) if (dimension.getBlock({ x: c.x, y: c.y - 1, z: c.z }).typeId !== "minecraft:farmland") trampled++;
   ok(!trampled, `${trampled} Stücke Feld zertreten`);
   // Abend: alles ins Lager
-  world.setTimeOfDay(8200);
-  await wait(500);
+  world.setTimeOfDay(8150);
+  const harvest = () => ["wheat", "carrot", "potato", "beetroot"].some(id => countItem(town, `minecraft:${id}`) > 0);
+  for (let i = 0; i < 40 && !(countItem(town, "minecraft:oak_log") >= 4 && harvest()); i++) await wait(20);
   console.warn(`[KAW] Abend: ${names(town)} ${JSON.stringify(tally)}`);
   ok(countItem(town, "minecraft:oak_log") >= 4, `Vom Holz liegen abends ${countItem(town, "minecraft:oak_log")} im Lager`);
-  ok(["wheat", "carrot", "potato", "beetroot"].some(id => countItem(town, `minecraft:${id}`) > 0), "Die Ernte ist abends nicht im Lager");
+  ok(harvest(), "Die Ernte ist abends nicht im Lager");
   endTown(town);
 }, { seconds: 90 });

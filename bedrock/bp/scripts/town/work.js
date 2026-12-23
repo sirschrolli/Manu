@@ -126,9 +126,39 @@ class Work {
     else {
       put(this.dimension, at, piece, this.site.r);
       changed(this.dimension, at);
+      this.join(i, piece);
     }
     if (loud) sound(this.dimension, `dig.${piece?.material === 0 ? "wood" : piece?.material < 0 ? "grass" : "stone"}`, at, { volume: 0.6, pitch: 0.85 });
     this.finish(i);
+  }
+
+  /** Ein Bett, eine Tür, eine Statue steht im selben Augenblick ganz da: Eine halbe fiele um, sobald daneben etwas gesetzt wird. */
+  join(i, { mates }) {
+    if (!mates?.length) return;
+    const { plan: p } = this, k = this.order[i - this.base];
+    if (!this.places) {
+      this.places = new Map();
+      for (let n = 0; n < p.n; n++) if (p.piece(n).mates?.length) this.places.set(`${p.x[n]},${p.y[n]},${p.z[n]}`, n);
+    }
+    for (const [dx, dy, dz] of mates) {
+      const n = this.places.get(`${p.x[k] + dx},${p.y[k] + dy},${p.z[k] + dz}`);
+      if (n === undefined) continue;
+      const at = spot(this.site, [p.x[n], p.y[n], p.z[n]]), block = this.dimension.getBlock(at);
+      if (!block || stands(block, p.piece(n), this.site.r)) continue;
+      put(this.dimension, at, p.piece(n), this.site.r);
+      changed(this.dimension, at);
+    }
+  }
+
+  /** Was fertig war und nicht mehr dasteht (eine abgefallene Fackel, ein umgefallenes Bett) – als Generator, denn ein Bau hat tausend Stellen. */
+  *review() {
+    const gone = [];
+    if (this.down) return gone;
+    for (let i = this.base; i < this.total; i++) {
+      if (!this.piece(i).crop && this.needs(i)) gone.push(i);
+      if (i % 150 === 149) yield 1;
+    }
+    return gone;
   }
 
   /** Füllt die Front auf `n` offene Schritte auf (höchstens `look` ansehen). `false`: Es gibt noch mehr anzusehen. */
@@ -226,6 +256,7 @@ export function* finishNow(town, site) {
       else work.finish(i);
       if (i % 40 === 39) yield;
     }
+    for (const i of yield* work.review()) work.apply(i, false);
   }
   if (town.sites.includes(site)) wrapUp(work);
 }

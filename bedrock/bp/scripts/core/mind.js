@@ -92,13 +92,14 @@ world.afterEvents.worldLoad.subscribe(() => {
 system.runInterval(() => {
   const now = system.currentTick;
   for (const body of bodies.values()) {
-    if (now < body.wake) continue;
+    let due = now >= body.wake;                                           // sonst wartet seine Aufgabe noch; gefragt wird er trotzdem jede Sekunde
+    if (!due && now < body.ask) continue;
     if (!body.entity.isValid) {
       forget(body.id);
       continue;
     }
     if (led.has(body.id)) {
-      body.wake = now + 20;
+      body.wake = body.ask = now + 20;
       continue;
     }
     try {
@@ -111,8 +112,10 @@ system.runInterval(() => {
           body.doing = name;
           body.since = now;
           body.task = task(body);
-        } else if (!body.task) body.task = task(body);
+          due = true;
+        } else if (!body.task && due) body.task = task(body);
       }
+      if (!due) continue;
       const { value, done } = body.task.next();
       if (done) body.task = undefined;
       body.wake = now + Math.max(1, done ? 10 : value ?? 1);
@@ -120,7 +123,7 @@ system.runInterval(() => {
       if (body.entity.isValid) report(`${body.kind} (${body.doing})`, error);
       body.task = undefined;
       body.doing = undefined;
-      body.wake = now + 100;
+      body.wake = body.ask = now + 100;
     }
   }
 }, 1);

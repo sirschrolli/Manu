@@ -203,6 +203,9 @@ class Goods:
         self.known = {json.loads(f.read_text(encoding="utf-8"))["minecraft:item"]["description"]["identifier"] for f in (ctx.bp / "items").rglob("*.json")}
         self.blocks = {f"{MOD}:{f.stem}" for f in (ctx.bp / "blocks").glob("*.json")}
         self.icons = json.loads(ICONS.read_text(encoding="utf-8"))
+        for old, new in vanilla.RENAMED.items():                          # die Liste nennt die Java-Namen
+            if old[10:] in self.icons:
+                self.icons.setdefault(new[10:], self.icons[old[10:]])
         self.used = set()
 
     def loot(self, name: str, entry: dict) -> str:
@@ -345,6 +348,50 @@ def titles(ctx) -> dict:
     return out
 
 
+#: Was auf der Theke des Marktstands liegt (Zustand kaw:goods: 0 leer, sonst die Warengruppe + 1; Reihenfolge wie GROUPS in scripts/town/market.js)
+DISPLAY = (("minecraft:wheat", "minecraft:bread", "minecraft:cookie"), ("minecraft:carrot", "minecraft:apple", "minecraft:potato"), ("minecraft:beef_raw", "minecraft:porkchop_raw", "minecraft:chicken_raw"),
+           ("minecraft:fish_raw", "minecraft:fish_salmon_raw", "minecraft:fish_clownfish_raw"), ("ale", "wine", "mead"), ("minecraft:leather", "minecraft:string", "minecraft:feather"),
+           ("minecraft:coal", "minecraft:flint", "minecraft:stick"), ("pickled_beets", "smoked_ham", "preserved_berries"))
+#: Die Plätze auf der Tischplatte: Pixel von links und von vorn (MarketStallRenderer), Drehung
+PLACES = ((4.0, 3.6, -20), (8.0, 3.4, 17), (12.0, 3.6, 14), (4.5, 6.9, 11), (8.0, 7.1, 8), (11.5, 6.9, 5))
+
+
+def counter(ctx) -> None:
+    """Was ausliegt, sieht man auf der Theke des Marktstands: je Warengruppe sechs Waren, zu sehen nach dem Zustand kaw:goods."""
+    path = "blocks/market_stall.json"
+    if not (ctx.bp / path).is_file():
+        return
+    data = json.loads((ctx.bp / path).read_text(encoding="utf-8"))
+    block, bones, visible, pictures = data["minecraft:block"], [], {}, {}
+    for group, goods in enumerate(DISPLAY):
+        name = f"goods{group}"
+        visible[name] = f"q.block_state('kaw:goods') == {group + 1}"
+        cubes = []
+        for i, (left, front, turn) in enumerate(PLACES):
+            x, z = 8 - left, front - 8
+            cubes.append({"origin": [round(x - 2.2, 2), round(12.56 + i * 0.01, 2), round(z - 2.2, 2)], "size": [4.4, 0, 4.4], "pivot": [x, 12.56, z], "rotation": [0, turn, 0],
+                          "uv": {"up": {"uv": [0, 0], "uv_size": [16, 16], "material_instance": f"g{group}_{i % 3}"}}})
+        bones.append({"name": name, "pivot": [0, 0, 0], "cubes": cubes})
+        for i, item in enumerate(goods):
+            own = ":" not in item
+            pictures[f"g{group}_{i}"] = {"render_method": "alpha_test_single_sided",
+                                         "texture": ctx.terrain_texture(f"stall_{item.split(':')[-1]}", f"textures/kaw/item/{item}" if own else f"textures/items/{item[10:]}")}
+    for file in sorted((ctx.rp / "models/blocks").glob("market_stall_lower_*.geo.json")):
+        model = json.loads(file.read_text(encoding="utf-8"))
+        shape = model["minecraft:geometry"][0]
+        shape["bones"] = [b for b in shape["bones"] if not b["name"].startswith("goods")] + bones
+        ctx.rewrite("rp", f"models/blocks/{file.name}", model)
+    block["description"]["states"] |= {"kaw:goods": list(range(len(DISPLAY) + 1))}
+    for parts in (block["components"], *(p["components"] for p in block.get("permutations", []))):
+        shape = parts.get("minecraft:geometry")
+        name = shape if isinstance(shape, str) else (shape or {}).get("identifier", "")
+        if "_lower_" in name:
+            parts["minecraft:geometry"] = {"identifier": name, "bone_visibility": visible}
+        if "minecraft:material_instances" in parts:
+            parts["minecraft:material_instances"] |= pictures
+    ctx.rewrite("bp", path, data)
+
+
 # Was der Architekt mit Blöcken von Minecraft macht (Namen in Bedrock; die Merkmale der Java-Mod verweisen dafür auf Merkmale von Minecraft)
 PRECIOUS = ("coal iron gold diamond emerald lapis redstone copper".split(), """nether_gold_ore quartz_ore ancient_debris coal_block iron_block gold_block diamond_block emerald_block lapis_block redstone_block
   netherite_block raw_iron_block raw_gold_block raw_copper_block copper_block slime obsidian crying_obsidian undyed_shulker_box anvil chipped_anvil damaged_anvil beacon conduit enchanting_table ender_chest respawn_anchor
@@ -368,6 +415,7 @@ def architect(ctx) -> dict:
 
 def run(ctx) -> None:
     resting(ctx)
+    counter(ctx)
     ctx.write("bp", "scripts/data/ground.js", "// Erzeugt von tools/kaw/town.py: was eigene Blöcke für einen Fußgänger sind (Nummern siehe core/walk.js); alle anderen sind volle Blöcke.\n"
               f"export const GROUND = {js(ground(ctx))};\n")
     if not ARCHIVE.is_file():

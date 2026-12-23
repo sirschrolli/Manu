@@ -172,7 +172,8 @@ function show(key) {
   const counts = {};
   for (const { id } of stalls.data[key].g) if (lotOf(id)) counts[lotOf(id)[2]] = (counts[lotOf(id)[2]] ?? 0) + 1;
   const most = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  setState(found, "kaw:goods", most ? Number(most[0]) + 1 : 0);
+  // (beide Hälften zugleich: Unterscheiden sie sich, hält das Spiel den Stand für zerbrochen)
+  for (const half of [found, found.above()]) if (half?.typeId === STALL) setState(half, "kaw:goods", most ? Number(most[0]) + 1 : 0);
 }
 
 // ------------------------------------------------------------------------------------------------ Aufstellen, umfärben, abbauen

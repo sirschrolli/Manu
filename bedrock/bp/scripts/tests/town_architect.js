@@ -1,6 +1,6 @@
 // Eigene Baupläne: ein kleines Haus vermessen (Tür, Bett, Treppen, Schild, Fackel, Glocke, Keller), der Plan steht in jeder Drehung wie das Vorbild, der
 // Baumeister braucht die Glocke aus dem Lager, und in der Siedlung steht am Ende dasselbe Haus.
-import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
 import { count } from "../core/coins.js";
 import { endTown, newTown, storage } from "./lib/siedlung.js";
@@ -46,14 +46,14 @@ probe("town_architect", async ({ ok, equal, player, dimension, at, wait }) => {
   await survey(me, dimension, min, max);
   equal(plansOf(me.id).length, 0, "Pläne ohne Papier");
   bag.addItem(new ItemStack("minecraft:paper", 4));
-  answers(me, [["§aMein Haus", 2, 3]]);
+  answers(me, [["Mein §Haus", 2, 3]]);
   const id = await survey(me, dimension, min, max);
   if (!ok(id, "Kein Plan")) return;
   equal(count(me, "minecraft:paper"), 3, "Papier");
   const own = plan("custom", 0, id), [, info] = plansOf(me.id)[0];
-  equal(own.name, "Mein Haus".replace("§", ""), "Name");
+  equal(own.name, "Mein Haus", "Name");
   say(`Plan: ${JSON.stringify({ ...info, author: undefined })}, Kasten ${own.box}, Betten ${JSON.stringify(own.beds)}, Tür ${own.door}, Fundament ${own.foot.length}`);
-  ok(own.box[3] - own.box[0] === 6 && own.box[5] - own.box[2] === 4 && own.box[1] === -2, `Kasten ${own.box}`);
+  ok(own.box[3] - own.box[0] === 6 && own.box[5] - own.box[2] === 4 && own.box[1] === -3, `Kasten ${own.box}`);
   equal(own.beds.length, 1, "Betten");
   equal(own.door?.[2], own.box[2], "Die Tür ist vorn");
   ok(info.precious.length === 2 && info.precious.every(([, n]) => n === 1), `Kostbar: ${JSON.stringify(info.precious)}`);
@@ -80,16 +80,16 @@ probe("town_architect", async ({ ok, equal, player, dimension, at, wait }) => {
   storage(town, dimension, { x: at.x + 13, y: at.y, z: at.z + 11 }, [["minecraft:bell".slice(10), 1], ["oak_planks", 64], ["cobblestone", 64], ["cobblestone", 64]]);
   ok(lack(town, site).items.length === 1 && lack(town, site).items[0][0] === "minecraft:diamond_ore", `Danach fehlt: ${JSON.stringify(lack(town, site).items)}`);
   let done = false;
-  job(function* () {
+  job((function* () {
     yield* finishNow(town, site);
     done = true;
-  }, "Probe");
+  })(), "Probe");
   for (let i = 0; i < 40 && !done; i++) await wait(5);
   await wait(10);
   const built = town.buildings[0], bad = built ? wrong(built) : ["kein Gebäude"];
   ok(!bad.length, `Der Nachbau weicht ab: ${bad.slice(0, 4).join(" | ")}`);
   if (built) {
-    const box = bounds(built), sign = [...dimension.getBlocks({ from: { x: box.x0, y: box.y0, z: box.z0 }, to: { x: box.x1, y: box.y1, z: box.z1 } }, { includeTypes: ["minecraft:wall_sign"] }, true).getBlockLocationIterator()][0];
+    const box = bounds(built), sign = [...dimension.getBlocks(new BlockVolume({ x: box.x0, y: box.y0, z: box.z0 }, { x: box.x1, y: box.y1, z: box.z1 }), { includeTypes: ["minecraft:wall_sign"] }, true).getBlockLocationIterator()][0];
     equal(sign && dimension.getBlock(sign).getComponent("minecraft:sign")?.getText(), "Willkommen", "Schrift auf dem Schild");
     equal(dimension.getBlock({ x: box.x0, y: at.y - 2, z: box.z0 }).typeId, "minecraft:dirt", "Erde neben dem Keller");
   }

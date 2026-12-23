@@ -74,3 +74,6 @@ kaw.town.architect.copy=Take a copy
 kaw.town.architect.rename=Rename
 kaw.town.architect.delete=Delete
 kaw.town.architect.delete.ask=Really delete this plan? Whatever stands or is being built stays.
+kaw.town.architect.hint.first=Tap the first corner of the building with the rod
+kaw.town.architect.hint.second=Tap the opposite corner
+kaw.town.architect.hint.save=Sneak and tap to draw the plan

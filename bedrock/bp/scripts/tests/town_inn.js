@@ -7,7 +7,7 @@ import { level } from "../core/effects.js";
 import { bodyOf } from "../core/mind.js";
 import { dist } from "../core/vec.js";
 import { goal } from "../finds/maps.js";
-import { beds, free, refusal, roomOf, watch } from "../town/inn.js";
+import { beds, free, refusal, registers, roomOf, watch } from "../town/inn.js";
 import { arrive, forgetArrivals, guests, meet } from "../town/travelers.js";
 
 const K = "kingdomsatwar:", say = text => console.warn(`[KAW] ${text}`);
@@ -69,9 +69,20 @@ probe("town_inn", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(4);
   ok(level(me, "well_rested") > 0 && !roomOf(me) && !keys(me).length, `Ausgeruht ${level(me, "well_rested")}, Zimmer ${JSON.stringify(roomOf(me))}, Schlüssel ${keys(me).length}`);
 
-  // Am Abend kehren Reisende ein – einmal, höchstens drei
+  // Von selbst: Abends findet die Herberge sich selbst und merkt sich den Tag (ob dabei jemand kommt, entscheidet der Zufall)
+  registers.clear();
+  world.gameRules.doMobSpawning = true;                                   // (wer das abgeschaltet hat, bekommt auch keine Gäste)
   world.setAbsoluteTime(day + 24000 + 11200);
   me.teleport({ x: at.x + 3.5, y: at.y, z: at.z + 5.5 });
+  for (let i = 0; i < 30 && !registers.size; i++) await wait(10);
+  equal([...registers.keys()].join(), `${register.x},${register.y},${register.z}`, "Gefundene Gästebücher");
+  await wait(20);
+  world.gameRules.doMobSpawning = false;
+  await wait(105);
+  for (const { entity } of guests(register)) entity.remove();
+  await wait(5);
+  forgetArrivals();
+  // Am Abend kehren Reisende ein – einmal, höchstens drei
   const came = arrive(dimension, register, { count: 3, anywhere: true });
   equal(came.length, 3, "Reisende");
   if (!came.length) return;
@@ -130,7 +141,8 @@ probe("town_inn", async ({ ok, equal, player, dimension, at, wait }) => {
   const zombie = dimension.spawnEntity("minecraft:husk", { x: me.location.x + 3, y: at.y, z: me.location.z });
   zombie.addEffect("slowness", 600, { amplifier: 3 });
   for (let i = 0; i < 30 && zombie.isValid && zombie.getComponent("minecraft:health")?.currentValue > 0; i++) await wait(10);
-  ok(!zombie.isValid || zombie.getComponent("minecraft:health").currentValue <= 0, "Er besiegt keinen Wüstenzombie");
+  const his = hired.entity.isValid ? hired.entity : undefined;
+  ok(!zombie.isValid || zombie.getComponent("minecraft:health").currentValue <= 0, `Er besiegt keinen Wüstenzombie: ${hired.doing}, lebt ${his?.getComponent("minecraft:health")?.currentValue}, bei ${his && dist(his.location, zombie.location).toFixed(1)}`);
   if (zombie.isValid) zombie.remove();
 
   // Die anderen brechen auf und sind bald fort
@@ -144,7 +156,7 @@ probe("town_inn", async ({ ok, equal, player, dimension, at, wait }) => {
   // Der Tag des Söldners ist um
   world.setAbsoluteTime(day + 72000 + 1000);
   await wait(60);
-  ok(!hired.trip.lord && hired.trip.gone, "Der Söldner bleibt");
+  ok(!hired.trip.lord && hired.trip.gone, `Der Söldner bleibt: ${hired.doing}, da ${hired.entity.isValid}, bis ${hired.trip.until}, es ist ${world.getAbsoluteTime()}`);
   for (const body of all) if (body.entity.isValid) body.entity.remove();
   dimension.setBlockType(register, "minecraft:air");
   world.setAbsoluteTime(day + 6000);

@@ -74,3 +74,6 @@ kaw.town.architect.copy=Abschrift nehmen
 kaw.town.architect.rename=Umbenennen
 kaw.town.architect.delete=Löschen
 kaw.town.architect.delete.ask=Diesen Bauplan wirklich löschen? Was schon steht oder gebaut wird, bleibt.
+kaw.town.architect.hint.first=Tippe mit dem Stab die erste Ecke des Gebäudes an
+kaw.town.architect.hint.second=Tippe die gegenüberliegende Ecke an
+kaw.town.architect.hint.save=Schleichen und tippen zeichnet den Bauplan

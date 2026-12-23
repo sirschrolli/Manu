@@ -115,6 +115,7 @@ export function* build(town, budget) {
         if (++placed % 20 === 0) yield;
       }
       if (!work.finished) break;
+      if (!work.down) for (const i of yield* work.review()) work.apply(i, false);
       if (town.sites.includes(site)) wrapUp(work);
       if (placed === before && town.sites[0] === site) break;
     }

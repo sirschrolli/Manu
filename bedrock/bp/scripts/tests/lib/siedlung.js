@@ -4,7 +4,7 @@ import { job } from "../../core/time.js";
 import { citizensOf, spawnCitizen } from "../../town/citizens.js";
 import { startSite } from "../../town/sites.js";
 import { addTown, removeTown, today } from "../../town/state.js";
-import { stirred } from "../../town/storage.js";
+import { chests, stirred } from "../../town/storage.js";
 import { finishNow } from "../../town/work.js";
 
 export function newTown(me, dimension, banner, name = "Probe") {
@@ -17,6 +17,7 @@ export function storage(town, dimension, at, goods) {
   const barrel = dimension.getBlock(at);
   barrel.setType("minecraft:barrel");
   for (const [id, n] of goods) barrel.getComponent("minecraft:inventory").container.addItem(new ItemStack(id.includes(":") ? id : `minecraft:${id}`, n));
+  chests(town, true);                                                     // (sonst fiele das neue Fass erst nach zehn Sekunden auf)
   stirred(town);
   return barrel;
 }

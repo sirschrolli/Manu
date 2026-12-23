@@ -6,10 +6,11 @@ import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { bodyOf, everyBody, face, go, mind, nudge, quit, rethink, stroll } from "../core/mind.js";
 import { kind } from "../core/kinds.js";
-import { actionbar, t, tell } from "../core/text.js";
+import { actionbar, join, t, tell } from "../core/text.js";
 import { raining } from "../core/sky.js";
 import { flat, pick } from "../core/vec.js";
 import { HURRY, RUN, STROLL, seen, standNear } from "../core/walk.js";
+import { G } from "../data/town_glyphs.js";
 import { settle } from "./beds.js";
 import { alarm, food, meal, pace, raiseAlarm } from "./life.js";
 import { besideBed, chat, freeFromWall, gesture, heal, hold, rest, serve, serving, sleepIn } from "./people.js";
@@ -17,6 +18,7 @@ import { bounds, planOf, spot } from "./plans.js";
 import { addReputation } from "./reputation.js";
 import { A, P, awake, clock, contains, count, dimensionOf, hasWork, having, key, nextNumber, now, person, rules, rulersOnline, same, save, tier, today, town as townById, towns, workplaceOf,
   freeBeds, freeWorkplace } from "./state.js";
+import { sign, unsign } from "./signs.js";
 import { eat, eaten, pantry, storeAll } from "./storage.js";
 import { CAMP, DAY, GAIN, JOBS, jobName, newName } from "./types.js";
 
@@ -141,6 +143,15 @@ function adopt(entity) {
   return { me, town, woman: me.look === 2, held: null, resting: 0 };
 }
 
+/** Was ihm fehlt, sieht man über seinem Kopf, sobald man näher kommt: etwas zu essen, ein Bett, Arbeit, ein Baum, Platz im Lager. */
+const WOES = { hungry: G.bread, no_bed: G.bed, no_workplace: G.work, no_tree: G.tree, full: G.full };
+function showWoe(body) {
+  const why = body.resting === 1 ? undefined : idleReason(body.town, body.me, body);
+  if (WOES[why]) sign(`woe ${body.id}`, body.entity, join(WOES[why], " §e", t(`entity.kingdomsatwar.citizen.woe.${why}`)), { ticks: 50, distance: 16, scale: 0.7 });
+  else if (body.woe) unsign(`woe ${body.id}`);
+  body.woe = !!WOES[why];
+}
+
 function decide(body) {
   const { me, town, entity } = body;
   if (!me) return ["spazieren", function* () { yield* stroll(body, entity.location, 8); }];
@@ -150,6 +161,7 @@ function decide(body) {
   }
   body.pace = pace(town, me);
   freeFromWall(body);
+  showWoe(body);
   if (me.rebel) return ["aufstand", rebel];
   if (body.hurtUntil > system.currentTick || alarm(town)) return ["verstecken", hide];
   if (body.ceremony > system.currentTick) return ["krönung", attend];

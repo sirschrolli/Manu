@@ -10,6 +10,7 @@ import { citizensOf, gesture, hold, jobTasks, besideBanner, workHours } from "..
 import { spot } from "../plans.js";
 import { nameOf, siteName } from "../sites.js";
 import { P, dimensionOf, rulersOnline, save } from "../state.js";
+import { G } from "../../data/town_glyphs.js";
 import { nameOf as itemName } from "../../core/icons.js";
 import { chests, containerAt, hasStorage, nearestChest, stock, store, take, takeItem } from "../storage.js";
 import { asItem, tear } from "../upkeep.js";
@@ -161,6 +162,7 @@ function* raising(body, work) {
         continue;
       }
       if (aloft(body, work)) yield* comeDown(body, work);
+      yield* lastLook(body, work);
       if (work.finished && town.sites.includes(site)) wrapUp(work);
       return;                                                             // was übrig ist, bringt er zurück, wenn es sonst nichts zu tun gibt
     }
@@ -207,6 +209,20 @@ function* raising(body, work) {
       }
     }
     yield site.fast ? 6 : 3;
+  }
+}
+
+/** Zum Schluss geht er das Haus noch einmal durch und setzt nach, was fehlt (eine abgefallene Fackel, ein umgefallenes Bett). */
+function* lastLook(body, work) {
+  if (work.reviewed) return;
+  work.reviewed = true;
+  body.phase = "sieht nach";
+  for (const i of yield* work.review()) {
+    if (!work.finished || !work.needs(i)) continue;
+    lookAt(body, work.at(i));
+    gesture(body.entity, "work");
+    work.apply(i);
+    yield 3;
   }
 }
 
@@ -448,9 +464,10 @@ function lookAt(body, at) {
 // ------------------------------------------------------------------------------------------------ Baustoffe
 /** „Baustoff“ einer Baustelle, die auf einen kostbaren Block wartet (site.wait) */
 const ITEM = 3;
-/** „40 Holz, 12 Stein und 1 × Glocke“ */
+/** „40 Holz, 12 Stein und 1 × Glocke“, jeder Baustoff mit seinem Bild */
+const PICTURES = [G.wood, G.stone, G.metal];
 export function lackText(need) {
-  const parts = need.map((n, m) => n > 0 && t("message.kingdomsatwar.town.lack.units", n, materialName(m))).filter(Boolean);
+  const parts = need.map((n, m) => n > 0 && join(PICTURES[m], " ", t("message.kingdomsatwar.town.lack.units", n, materialName(m)))).filter(Boolean);
   for (const [id, n] of need.items ?? []) parts.push(join(`${n} × `, itemName(id)));
   return parts.length ? join(...parts.flatMap((part, i) => [i === 0 ? "" : t(`message.kingdomsatwar.town.lack.${i === parts.length - 1 ? "and" : "comma"}`), part])) : "";
 }

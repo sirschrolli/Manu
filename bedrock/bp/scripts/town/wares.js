@@ -3,7 +3,7 @@
 import { EnchantmentType, ItemStack } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { nameOf } from "../core/icons.js";
-import { join, para, t } from "../core/text.js";
+import { join, t } from "../core/text.js";
 import { report } from "../core/time.js";
 import { windowStack } from "../craft/glass.js";
 import { MAGIC, enchant, magicName } from "../craft/enchant.js";
@@ -21,7 +21,9 @@ const CHRONICLE = "book.kingdomsatwar.umbrer_chronicle", PAGES = 5;
 /** Die Chronik der Umbrer: fünf Seiten, geschrieben vom Seher Ilvaren. (Auf den Einband passen nur sechzehn Zeichen, ohne Übersetzung.) */
 function chronicle() {
   const stack = new ItemStack("minecraft:writable_book"), pages = stack.getComponent("minecraft:book");
-  pages.setContents(Array.from({ length: PAGES }, (_, i) => para(`${CHRONICLE}.page${i + 1}`)));
+  // (eine Seite fasst 256 Zeichen – gezählt wird, was das Script schickt, nicht der übersetzte Text)
+  const first = [1, 3, 5].flatMap((n, i) => [i ? "\n\n" : "", t(`${CHRONICLE}.page1.${n}`)]).slice(1);
+  pages.setContents([join(...first), ...Array.from({ length: PAGES - 1 }, (_, i) => t(`${CHRONICLE}.page${i + 2}`))]);
   pages.signBook("Umbrer", "Ilvaren");
   return stack;
 }

@@ -5,18 +5,19 @@
 // Gespeichert wird je Plan ein Eintrag der Welt („kaw:plan:<Kennung>“): die verschiedenen Blöcke mit ihren Eigenschaften in allen vier Drehungen und eine
 // Liste [Stelle, Block, wie oft hintereinander]. Wie sich ein Block dreht, weiß nur das Spiel selbst: Beim Zeichnen dreht es jeden einmal hoch über dem
 // Gebäude. Was mehr enthält als Eigenschaften (Schrift eines Schilds, Muster eines Banners, Farbe eines Betts), liegt als kleines Bauwerk daneben.
-import { BlockPermutation, BlockVolume, ItemStack, StructureRotation, StructureSaveMode, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ItemStack, StructureRotation, StructureSaveMode, system, world } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { count as countItems, hand, price as coins, take as takeItems } from "../core/coins.js";
 import { particle, sound } from "../core/fx.js";
 import { nameOf as blockName } from "../core/icons.js";
 import { confirm, form, list } from "../core/menu.js";
+import { everyone } from "../core/everyone.js";
 import { book, read, write } from "../core/store.js";
 import { actionbar, german, join, lines, t, tell } from "../core/text.js";
-import { job, report } from "../core/time.js";
+import { every, job, report } from "../core/time.js";
 import { MATERIAL, PRECIOUS, TERRAIN, UNBUILDABLE } from "../data/town_goods.js";
-import { blueprint } from "./blueprint.js";
-import { customPlans } from "./plans.js";
+import { blueprint, line } from "./blueprint.js";
+import { customPlans, turn } from "./plans.js";
 import { towns } from "./state.js";
 import { extra } from "./windows.js";
 import { materialName } from "./types.js";
@@ -30,6 +31,8 @@ const say = (player, key, ...args) => (actionbar(player, "§c", t(`message.kingd
 
 // ------------------------------------------------------------------------------------------------ Was in einen Plan darf
 const precious = new Set(PRECIOUS), terrain = new Set(TERRAIN), never = new Set(UNBUILDABLE);
+/** Richtung eines Betts -> wo vom Fußteil aus das Kopfteil steht */
+const BED = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 const LIQUID = /:(flowing_)?(water|lava)$/;
 const HANGS = /torch|ladder|door|lantern|chain|candle|carpet|banner|bed$|_sign|button|lever|plate|rail$|flower_pot|vine|tripwire|water|wheat|carrots|potatoes|beetroot|chandelier|frame$|skull|_head$|cocoa|lichen|amethyst_bud|coral_fan|snow_layer/;
 /** Erst ohne das, was nur gerade so ist: offen, erleuchtet, gewachsen, unter Strom. */
@@ -117,21 +120,43 @@ function turned(dimension, at, permutation) {
 const laid = (front, x, z, rx, rz) => (front === 1 ? [z, rx - 1 - x] : front === 2 ? [rx - 1 - x, rz - 1 - z] : front === 3 ? [rz - 1 - z, x] : [x, z]);
 
 /**
- * Vermisst einen Bereich: { size, ground, palette: [[id, Baustoff, [Eigenschaften je Drehung], Bauwerk?]], cells: [[x, y, z, Nummer]] …} – als Generator.
+ * Vermisst einen Bereich: { size, ground, palette: [[id, Baustoff, [Eigenschaften je Drehung], kleines Bauwerk oder 0, Grunddrehung, andere Teile]], cells: [[x, y, z, Nummer]] …} – als Generator.
  * Gelände unter der Bodenlinie bleibt, wie es ist (und wo unter ihr Luft ist, wird ein Keller ausgehoben).
  */
 export function* measure(id, dimension, min, max, ground, front, progress = () => {}) {
   const rx = max.x - min.x + 1, ry = max.y - min.y + 1, rz = max.z - min.z + 1, numbers = new Map(), palette = [], cells = [], left = new Map();
   let seen = 0;
+  // was zusammengehört (Bett, Tür, Statue, hohe Blume): wo seine anderen Teile stehen
+  const mates = ({ x, y, z }, permutation) => {
+    const name = permutation.type.id, states = permutation.getAllStates();
+    if (name === "minecraft:bed") {
+      const [dx, dz] = BED[states.direction ?? 0], way = states.head_piece_bit ? -1 : 1;
+      return [[dx * way, 0, dz * way]];
+    }
+    if (states.upper_block_bit !== undefined) return [[0, states.upper_block_bit ? -1 : 1, 0]];
+    if (states["minecraft:multi_block_part"] === undefined) return [];
+    const part = states["minecraft:multi_block_part"], out = [];
+    for (let k = 0; k < 4; k++) {
+      const other = k !== part && dimension.getBlock({ x, y: y + k - part, z });
+      if (other && other.typeId === name && other.permutation.getState("minecraft:multi_block_part") === k) out.push([0, k - part, 0]);
+    }
+    return out;
+  };
   const number = (permutation, at) => {
-    const name = permutation.type.id, states = JSON.stringify(permutation.getAllStates()), telling = TELLING.test(name), key = telling ? `${name}|${states}|${at.x},${at.y},${at.z}` : `${name}|${states}`;
+    const name = permutation.type.id, states = JSON.stringify(permutation.getAllStates()), telling = TELLING.test(name), parts = mates(at, permutation), key = `${name}|${states}|${JSON.stringify(parts)}${telling ? `|${at.x},${at.y},${at.z}` : ""}`;
     let n = numbers.get(key);
     if (n === undefined) {
-      const all = turned(dimension, min, permutation), own = [0, 1, 2, 3].map(r => all[(4 - front + r) & 3]), entry = [name, materialOf(name), own];
+      const all = turned(dimension, min, permutation), back = (4 - front) & 3, own = [0, 1, 2, 3].map(r => all[(back + r) & 3]), entry = [name, materialOf(name), own, 0, back, parts.map(([dx, dy, dz]) => {
+        const [mx, mz] = turn(back, dx, dz);
+        return [mx, dy, mz];
+      })];
       if (telling) {
-        entry.push(`kaw:plan_${id}_${palette.length}`, (4 - front) & 3);
+        entry[3] = `kaw:plan_${id}_${palette.length}`;
         world.structureManager.delete(entry[3]);
-        world.structureManager.createFromWorld(entry[3], dimension, at, at, { includeEntities: false, saveMode: StructureSaveMode.World });
+        // (ein halbes Bett räumt das Spiel sofort weg: beide Teile in einem Bauwerk)
+        const other = name === "minecraft:bed" ? { x: at.x + parts[0][0], y: at.y, z: at.z + parts[0][2] } : at;
+        const low = { x: Math.min(at.x, other.x), y: at.y, z: Math.min(at.z, other.z) }, high = { x: Math.max(at.x, other.x), y: at.y, z: Math.max(at.z, other.z) };
+        world.structureManager.createFromWorld(entry[3], dimension, low, high, { includeEntities: false, saveMode: StructureSaveMode.World });
       }
       n = palette.push(entry) - 1;
       numbers.set(key, n);
@@ -190,17 +215,18 @@ function packed(cells) {
 // ------------------------------------------------------------------------------------------------ Der fertige Plan
 const ready = new Map();
 class Own {
-  constructor([id, material, states, structure, base]) {
-    Object.assign(this, { id, material: material > 2 ? -1 : material, item: material > 2 ? id : undefined, air: id === "minecraft:air", plant: material < 0 && /sapling|flower|grass$|fern|wheat|carrots|potatoes|beetroot/.test(id), traps: false, water: LIQUID.test(id), states, structure, base, crop: false, turned: [] });
+  constructor([id, material, states, structure, base, mates]) {
+    Object.assign(this, { id, mates, material: material > 2 ? -1 : material, item: material > 2 ? id : undefined, air: id === "minecraft:air", plant: material < 0 && /sapling|flower|grass$|fern|wheat|carrots|potatoes|beetroot/.test(id), traps: false, water: LIQUID.test(id), states, structure, base, crop: false, turned: [] });
   }
 
   permutation(r) {
     return this.turned[r] ??= BlockPermutation.resolve(this.id, this.states[r]);
   }
 
-  /** Schilder, Banner, Betten: mit dem, was darauf steht. */
-  place(dimension, at, r) {
-    world.structureManager.place(this.structure, dimension, at, { rotation: TURNS[(this.base + r) & 3], includeEntities: false });
+  /** Schilder, Banner, Betten: mit dem, was darauf steht (ein Bett gleich ganz). */
+  place(dimension, { x, y, z }, r) {
+    const [dx, dz] = this.id === "minecraft:bed" ? turn(r, this.mates[0][0], this.mates[0][2]) : [0, 0];
+    world.structureManager.place(this.structure, dimension, { x: x + Math.min(0, dx), y, z: z + Math.min(0, dz) }, { rotation: TURNS[(this.base + r) & 3], includeEntities: false });
   }
 }
 const AIR = ["minecraft:air", -1, [{}, {}, {}, {}]];
@@ -231,6 +257,17 @@ customPlans.find = find;
 export const plansOf = playerId => Object.entries(index.data.plans).filter(([, info]) => info.author === playerId && !info.hidden).reverse();
 const clean = name => String(name ?? "").replace(/[\u0000-\u001f§]/g, "").trim().slice(0, NAME).trim() || "?";
 
+/** Vermisst nebenher; geht es nicht, erfährt der Spieler, warum. */
+function* scanning(player, done, measuring) {
+  try {
+    done(yield* measuring);
+  } catch (error) {
+    if (!["empty", "not_loaded"].includes(error.message)) report("Architekt", error);
+    if (player.isValid) say(player, ["empty", "not_loaded"].includes(error.message) ? error.message : "failed");
+    done(undefined);
+  }
+}
+
 /** Zeichnet den Bereich als Plan; das Ergebnis ist seine Kennung – oder undefined (der Spieler weiß dann, warum). */
 export async function draw(player, dimension, min, max, { name, ground, front }) {
   if (max.x - min.x >= WIDE || max.z - min.z >= WIDE || max.y - min.y >= HIGH) return say(player, "too_large", WIDE, HIGH);
@@ -240,15 +277,8 @@ export async function draw(player, dimension, min, max, { name, ground, front })
   if (!free && countItems(player, PAPER) < 1) return say(player, "no_paper");
   const id = `p${index.data.next++}`;
   index.touch();
-  const plan = await new Promise(done => job(function* () {
-    try {
-      done(yield* measure(id, dimension, min, max, ground, front, part => player.isValid && actionbar(player, "§b", t("message.kingdomsatwar.architect.scanning", Math.round(part * 100)))));
-    } catch (error) {
-      if (!["empty", "not_loaded"].includes(error.message)) report("Architekt", error);
-      if (player.isValid) say(player, error.message === "empty" ? "empty" : error.message === "not_loaded" ? "not_loaded" : "failed");
-      done(undefined);
-    }
-  }, "Vermessen"));
+  const show = part => player.isValid && actionbar(player, "§b", t("message.kingdomsatwar.architect.scanning", Math.round(part * 100)));
+  const plan = await new Promise(done => job(scanning(player, done, measure(id, dimension, min, max, ground, front, show)), "Vermessen"));
   if (!plan || !player.isValid) return undefined;
   if (!free && takeItems(player, PAPER, 1) < 1) return say(player, "no_paper");
   const cells = ordered(plan), cost = [0, 0, 0], wanted = new Map(), beds = [], real = cells.filter(c => c[3] >= 0);
@@ -297,6 +327,55 @@ export async function survey(player, dimension, min, max) {
   const [name, side, line] = answer;
   return draw(player, dimension, min, max, { name, front: Number(side), ground: Math.round(line) });
 }
+/** Solange er den Vermessungsstab hält, sieht er, was er vermessen hat: den Bereich in Gold, die Bodenlinie in Grün, einen Pfeil an der Vorderseite. */
+const ROD = "kingdomsatwar:surveyors_rod", GOLD = { red: 1, green: 0.8, blue: 0.25 }, GREEN = { red: 0.35, green: 0.95, blue: 0.4 };
+const sights = new Map();
+const corner = text => {
+  if (typeof text !== "string") return undefined;
+  const [dimension, x, y, z] = text.split("|");
+  return { dimension, x: Number(x), y: Number(y), z: Number(z) };
+};
+function outline(player, a, b, color) {
+  const low = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), z: Math.min(a.z, b.z) }, high = { x: Math.max(a.x, b.x) + 1, y: Math.max(a.y, b.y) + 1, z: Math.max(a.z, b.z) + 1 };
+  const around = [[low.x, low.z], [high.x, low.z], [high.x, high.z], [low.x, high.z]];
+  around.forEach(([x, z], i) => {
+    const [nx, nz] = around[(i + 1) & 3];
+    line(player, { x, y: low.y, z }, { x: nx, y: low.y, z: nz }, color);
+    line(player, { x, y: high.y, z }, { x: nx, y: high.y, z: nz }, color);
+    line(player, { x, y: low.y, z }, { x, y: high.y, z }, color);
+  });
+  return { low, high, around };
+}
+export function sight(player) {
+  const slot = player.getComponent("minecraft:equippable")?.getEquipmentSlot("Mainhand");
+  if (!slot?.hasItem() || slot.typeId !== ROD) return void sights.delete(player.id);
+  const texts = ["kaw:first", "kaw:second"].map(key => slot.getDynamicProperty(key)), [a, b] = texts.map(corner), here = player.dimension.id, key = texts.join();
+  let own = sights.get(player.id);
+  if (own?.key !== key) sights.set(player.id, (own = { key, since: system.currentTick }));
+  const quiet = system.currentTick - own.since < 60;                       // eben hat der Stab selbst etwas gesagt
+  if (!a || a.dimension !== here) return void (quiet || actionbar(player, "§7", t("kaw.town.architect.hint.first")));
+  if (!b || b.dimension !== here) {
+    outline(player, a, a, GOLD);
+    return void (quiet || actionbar(player, "§7", t("kaw.town.architect.hint.second")));
+  }
+  const { low, high, around } = outline(player, a, b, GOLD), top = { x: high.x - 1, y: high.y - 1, z: high.z - 1 };
+  if (own.ground === undefined && player.dimension.isChunkLoaded(low) && player.dimension.isChunkLoaded(top)) {
+    own.ground = groundLine(player.dimension, low, top);
+    own.front = frontOf(player.dimension, low, top, own.ground, player.location);
+  }
+  if (own.ground !== undefined) {
+    const y = low.y + own.ground + 0.03, cx = (low.x + high.x) / 2, cz = (low.z + high.z) / 2, [dx, dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][own.front];
+    around.forEach(([x, z], i) => line(player, { x, y, z }, { x: around[(i + 1) & 3][0], y, z: around[(i + 1) & 3][1] }, GREEN));
+    const from = { x: cx + dx * (high.x - low.x) / 2, y, z: cz + dz * (high.z - low.z) / 2 }, tip = { x: from.x + dx * 2, y, z: from.z + dz * 2 };
+    line(player, from, tip, GREEN);
+    for (const side of [-1, 1]) line(player, tip, { x: tip.x - dx * 0.7 - dz * side * 0.6, y, z: tip.z - dz * 0.7 + dx * side * 0.6 }, GREEN);
+  }
+  if (!quiet) actionbar(player, "§6", `${high.x - low.x} × ${high.y - low.y} × ${high.z - low.z}`, " §7", t("kaw.town.architect.hint.save"));
+}
+every(10, () => {
+  for (const player of everyone()) if (player.isValid) sight(player);
+}, "Vermessungsstab");
+
 /** Was ein Plan kostet: „40 Holz, 12 Stein“ und die kostbaren Blöcke. */
 const needs = info => join(...info.cost.flatMap((n, m) => (n ? [`${n} `, materialName(m), " "] : [])), ...(info.precious.length ? ["\n§6", t(`${A}precious_title`), ": §r", countList([...info.precious])] : []));
 

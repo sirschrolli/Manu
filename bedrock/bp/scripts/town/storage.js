@@ -1,6 +1,7 @@
 // Das Lager der Siedlung: alle Truhen und Fässer bis vier Blöcke neben dem Banner und in jedem Lagerhaus. Baustoffe zählen in Einheiten (ein
 // Brett ist eine Einheit Holz, ein Stamm vier), Essen nach seinem Nährwert. Gezählt wird höchstens alle paar Sekunden, außer es hat sich etwas geändert.
-import { BlockVolume, ItemStack, system } from "@minecraft/server";
+import { BlockVolume, ItemStack, system, world } from "@minecraft/server";
+import { guard } from "../core/time.js";
 import { FOOD, MATERIAL } from "../data/town_goods.js";
 import { bounds, inside, spot, planOf } from "./plans.js";
 import { A, P, dimensionOf, greatSite, having, key, radius, save, today } from "./state.js";
@@ -70,6 +71,11 @@ export function chests(town, fresh = false) {
   sums.delete(town.id);
   return list;
 }
+
+// Eine eben aufgestellte (oder abgebaute) Truhe gehört gleich dazu, nicht erst beim nächsten Nachsehen
+const placed = guard("Lager", ({ block, brokenBlockPermutation }) => CHESTS.includes(brokenBlockPermutation?.type.id ?? block.typeId) && known.clear());
+world.afterEvents.playerPlaceBlock.subscribe(placed);
+world.afterEvents.playerBreakBlock.subscribe(placed);
 
 /** Baustellenlager: Truhen bis zehn Blöcke rings um eine Großbaustelle. */
 function ring(dimension, s, list) {

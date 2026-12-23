@@ -76,11 +76,13 @@ probe("town_market", async ({ ok, equal, player, dimension, at, wait }) => {
   world.setTimeOfDay(3000);
   for (const entity of folk) entity.remove();
   // Abbauen: Die Ware liegt da
-  const left = own.g.reduce((sum, shelf) => sum + shelf.n, 0);
+  const left = own.g.reduce((sum, shelf) => sum + shelf.n, 0), kept = [...Array(bag.size).keys()].map(i => bag.getItem(i)).filter(s => s && /wheat|wool/.test(s.typeId)).reduce((n, s) => n + s.amount, 0);
   dimension.setBlockType({ ...spot, y: at.y + 1 }, "minecraft:air");
   dimension.setBlockType(spot, "minecraft:air");
   await wait(25);
-  equal(drops().filter(s => /wheat|wool/.test(s.typeId)).reduce((sum, s) => sum + s.amount, 0), left, "Waren am Boden");
+  // (was dem Spieler vor die Füße fällt, hat er schon aufgehoben)
+  const held = [...Array(bag.size).keys()].map(i => bag.getItem(i)).filter(Boolean), sum = all => all.filter(s => /wheat|wool/.test(s.typeId)).reduce((n, s) => n + s.amount, 0);
+  equal(sum(drops()) + sum(held) - kept, left, "Waren am Boden");
   dimension.runCommand("kill @e[type=item]");
 
   // ---- Kartentisch
