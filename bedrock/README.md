@@ -5,6 +5,11 @@ noch einmal als **Addon** – ein Verhaltenspaket (`bp`) und ein Ressourcenpaket
 
 Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC und Konsole (dort über einen Server oder Realm).
 
+**Was beim Einrichten auf einem Gerät passieren kann** (23.12.2026 erlebt): Ist das Ressourcenpaket unter „Globale Ressourcen“ aktiv, lässt sich keine neue Fassung
+importieren – erst dort abschalten, Minecraft ganz schließen, dann die Datei öffnen. Darum steht im Verzeichnis des Ressourcenpakets `"pack_scope": "world"`: So ist es nur noch
+in einer Welt wählbar. In eine neue Welt kommt das Addon über „Verhaltenspakete“; auf einen Realm, indem man eine solche Welt hochlädt (Realms → Einstellungen → Welt bearbeiten → ganz
+unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNER --festhalten VERSION`.
+
 ## Wie es entsteht
 
 | Ordner | Inhalt |
