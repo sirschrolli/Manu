@@ -141,7 +141,7 @@ function* nurse(body, hut) {
   yield 1;
   const place = young.length < NURSERY && Math.random() < 0.5 ? clearing(town, hut) : undefined, at = place ?? young[Math.floor(Math.random() * young.length)];
   if (!at) return yield* stroll(body, { x: cx, y: cy, z: cz }, 8, { pauses: [80, 160] });
-  yield* go(body, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { speed: STROLL, reach: 2.2, wait: 60, patience: 500 });
+  yield* go(body, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { speed: STROLL, reach: 3, wait: 60, patience: 500 });      // (eine Fichte hat ihre Zweige bis zum Boden)
   face(entity, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
   for (let i = 0; i < 4; i++) {
     gesture(entity, "hoe");

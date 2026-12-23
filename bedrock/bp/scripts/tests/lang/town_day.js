@@ -3,6 +3,7 @@
 // Läuft nur, wenn man sie nennt: --proben town_day
 import { system, world } from "@minecraft/server";
 import { probe } from "../lib/probe.js";
+import { around } from "../lib/umgebung.js";
 import { endTown, newTown, raise, storage } from "../lib/siedlung.js";
 import { course, tally, trouble, walking } from "../../core/walk.js";
 import { bodyOf } from "../../core/mind.js";
@@ -14,7 +15,7 @@ import { grow } from "../../town/jobs/lumberjack.js";
 import { startSite } from "../../town/sites.js";
 import { signed } from "../../town/signs.js";
 import { P, clock, today } from "../../town/state.js";
-import { countItem, pantry, stock } from "../../town/storage.js";
+import { containerAt, countItem, houseChest, pantry, stock } from "../../town/storage.js";
 import { lack, workOf } from "../../town/work.js";
 
 const FAST = 4, DAY = 24000;
@@ -52,6 +53,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   // zwei Baustellen: für das erste Haus reicht das Lager, für das zweite nicht
   const first = startSite(town, { type: "house", d: 8, r: 0, at: [at.x + 9, at.y, at.z + 27] });
   startSite(town, { type: "house", d: 3, r: 0, at: [at.x + 27, at.y, at.z + 27] });
+  for (let i = 0; i < 220; i++) workOf(town, first).apply(i, false);      // ein angefangenes Haus: Es soll noch am selben Tag fertig werden
   for (const id of PEOPLE) {
     const p = spawnCitizen(town, id);
     if (p) p.fed = today();
@@ -82,7 +84,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
     const body = bodyOf(walk.entity), p = walk.from ?? walk.entity.location;
     say(`Mühe um ${clock()}: ${body?.me?.job} (${body?.doing}) ${what}; stand bei ${near(p)} auf ${block({ ...p, y: p.y - 0.2 })}/${block(p)}, Ziel ${near(walk.to)} ${block(walk.to)}, Reichweite ${walk.reach}, erreichbar ${walk.reached}, Punkt ${walk.index}/${walk.points?.length}, seit ${system.currentTick - walk.since}`);
   };
-  rescues.tell = (_, work, builders) => say(`Angeschoben um ${clock()} bei ${work.site.n}+${work.done.size}/${work.total}: Front ${work.front.slice(0, 3).map(f => `${f.i}@${near(f)} ${work.piece(f.i)?.id} m${f.m} hängt ${f.hangs}`)}; ${builders.map(b => `${b.doing} ${b.idle ?? ""} bei ${near(b.entity.location)} auf ${block({ ...b.entity.location, y: b.entity.location.y - 0.2 })} mit ${b.me.mat}, geht ${walking(b.entity)} nach ${course(b.entity) && near(course(b.entity).to)}, hat ${[...work.taken].filter(([, who]) => who === b.id).map(([i]) => i)}`).join(" | ")}`);
+  rescues.tell = (_, work, builders) => say(`Angeschoben (${builders.map(b => b.phase)}) um ${clock()} bei ${work.site.n}+${work.done.size}/${work.total}: Front ${work.front.slice(0, 3).map(f => `${f.i}@${near(f)} ${work.piece(f.i)?.id} m${f.m} hängt ${f.hangs}`)}; ${builders.map(b => `${b.doing} ${b.idle ?? ""} bei ${near(b.entity.location)} auf ${block({ ...b.entity.location, y: b.entity.location.y - 0.2 })} mit ${b.me.mat}, geht ${walking(b.entity)} nach ${course(b.entity) && near(course(b.entity).to)}, hat ${[...work.taken].filter(([, who]) => who === b.id).map(([i]) => i)}`).join(" | ")}`);
   const timer = system.runInterval(() => world.setAbsoluteTime(world.getAbsoluteTime() + FAST), 1);
   const check = () => {
     for (const body of crew()) {
@@ -91,7 +93,7 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
       if (!walking(body.entity) || dist(p, w.at) > 0.4) w.at = p, w.still = 0;
       else if (++w.still === 16) {
         const c = course(body.entity);
-        hung.push(`${body.me.name} (${body.me.job}, ${body.doing}) um ${clock()} bei ${round(p)} auf ${dimension.getBlock({ ...p, y: p.y - 0.2 })?.typeId}, Ziel ${c && round(c.to)}, Punkt ${c?.index}/${c?.points?.length}, sucht ${!!c?.pending}`);
+        hung.push(`${body.me.name} (${body.me.job}, ${body.doing}) um ${clock()} bei ${round(p)} auf ${dimension.getBlock({ ...p, y: p.y - 0.2 })?.typeId}, Ziel ${c && round(c.to)}, Punkt ${c?.index}/${c?.points?.length} (${c?.points?.[c.index] && round(c.points[c.index])}), sucht ${!!c?.pending}, ${around(body.entity)}`);
       }
       if (!workHours(body.me)) continue;
       const why = idleReason(town, body.me, body), job = body.me.job;
@@ -145,9 +147,12 @@ probe("town_day", async ({ ok, player, dimension, at, wait }) => {
   ok(lacked, "Der Baumeister hat beim zweiten Haus nichts vermisst");
   ok(town.people.length === 16, `${16 - town.people.length} Leute sind verschwunden`);
   say(`Dazugekommen: ${JSON.stringify(brought)}`);
-  ok(brought.logs > 10, `Die Holzfäller haben nur ${brought.logs} Stämme gebracht`);
+  const inside = type => town.buildings.filter(b => b.type === type).map(b => houseChest(town, b)).filter(Boolean).map(p => containerAt(dimension, p))
+    .reduce((n, box) => n + [...Array(box.size).keys()].reduce((m, i) => m + (box.getItem(i)?.amount ?? 0), 0), 0), wood = inside("lumber_hut");
+  ok(brought.logs + wood > 10, `Die Holzfäller haben nur ${brought.logs} Stämme ins Lager gebracht, in ihren Truhen liegen ${wood} Stück`);
   ok(after.food > before.food - 16 * 6 * 2, "Die Bauern haben nichts gebracht");
-  ok(brought.stone + brought.coal > 20, `Die Bergleute haben nur ${brought.stone} Bruchstein und ${brought.coal} Kohle gebracht`);
+  const dug = inside("mine");
+  ok(brought.stone + brought.coal + dug > 20, `Die Bergleute haben nur ${brought.stone} Bruchstein und ${brought.coal} Kohle ins Lager gebracht, in ihrer Truhe liegen ${dug} Stück`);
   ok(!errors.length, `Fehler: ${errors.slice(0, 3).join(" | ")}`);
   endTown(town);
 }, { seconds: 540 });

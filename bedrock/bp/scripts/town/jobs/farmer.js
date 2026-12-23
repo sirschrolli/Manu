@@ -84,7 +84,7 @@ jobTasks.farmer = function* (body) {
     todo.sort((a, b) => (a.x - p.x) ** 2 + (a.z - p.z) ** 2 - (b.x - p.x) ** 2 - (b.z - p.z) ** 2);
     const c = todo.shift(), what = due(dimension, c);
     if (!what) continue;
-    yield* go(body, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { speed: STROLL * 1.2, reach: 1.8, wait: 60, patience: 500 });
+    yield* go(body, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { speed: STROLL * 1.2, reach: 1.8, wait: 60, patience: 500, fields: true });
     face(entity, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 });
     gesture(entity, "hoe");
     yield ticks(body, 16);
@@ -109,7 +109,7 @@ jobTasks.farmer = function* (body) {
 function* tend(body, dimension, field) {
   const crops = cropsOf(field), c = crops[Math.floor(Math.random() * crops.length)];
   if (!c) return yield 60;
-  yield* go(body, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { speed: STROLL, reach: 1.8, wait: 60, patience: 400 });
+  yield* go(body, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { speed: STROLL, reach: 1.8, wait: 60, patience: 400, fields: true });
   face(body.entity, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 });
   gesture(body.entity, "hoe");
   const block = dimension.getBlock(c);

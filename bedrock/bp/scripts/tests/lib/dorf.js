@@ -3,6 +3,7 @@
 // (Proben: tests/lang/town_village.js, town_village2.js)
 import { system, world } from "@minecraft/server";
 import { probe } from "./probe.js";
+import { around } from "./umgebung.js";
 import { bodyOf, everyBody } from "../../core/mind.js";
 import { dist } from "../../core/vec.js";
 import { course, tally, trouble, walking } from "../../core/walk.js";
@@ -66,7 +67,7 @@ export const village = kind => probe(`Tag im Dorf: ${kind}`, async ({ ok, player
             if (!walking(body.entity) || dist(p, w.at) > 0.4) w.at = p, w.still = 0;
             else if (++w.still === 16) {
               const c = course(body.entity);
-              hung.push(`${body.entity.nameTag} (${body.folk.job}, ${body.doing}) um ${time} bei ${round(p)} auf ${dimension.getBlock({ ...p, y: p.y - 0.2 })?.typeId}, Ziel ${c && round(c.to)}, Punkt ${c?.index}/${c?.points?.length}`);
+              hung.push(`${body.entity.nameTag} (${body.folk.job}, ${body.doing}) um ${time} bei ${round(p)} auf ${dimension.getBlock({ ...p, y: p.y - 0.2 })?.typeId}, Ziel ${c && round(c.to)}, Punkt ${c?.index}/${c?.points?.length} (${c?.points?.[c.index] && round(c.points[c.index])}), ${around(body.entity)}`);
             }
           }
           if (time > 5000 && time < 5100) mark.work = Math.max(mark.work, now.filter(b => b.doing === "arbeit").length), mark.busy = Math.max(mark.busy, now.filter(b => b.doing === "arbeit" && !walking(b.entity)).length);

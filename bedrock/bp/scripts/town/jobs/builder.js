@@ -1,6 +1,6 @@
 // Der Baumeister: holt Baustoffe aus dem Lager, räumt den Platz, legt das Fundament und setzt dann Block für Block – so weit er reicht. Wird es ihm
 // zu hoch, stockt er ein Gerüst unter seinen Füßen auf. Fehlt ein Baustoff, steht über seinem Kopf und am Banner, was. Er macht immer erst eine
-// Baustelle fertig, dann die nächste. Mehrere Baumeister bauen gemeinsam an derselben.
+// Baustelle fertig, dann die nächste. Mehrere Baumeister bauen gemeinsam an derselben – auf einer Großbaustelle (../parts.js) am selben Abschnitt.
 import { system } from "@minecraft/server";
 import { go } from "../../core/mind.js";
 import { sound } from "../../core/fx.js";
@@ -9,7 +9,7 @@ import { HURRY, changed, standNear, standable } from "../../core/walk.js";
 import { citizensOf, gesture, hold, jobTasks, besideBanner, workHours } from "../citizens.js";
 import { spot } from "../plans.js";
 import { nameOf, siteName } from "../sites.js";
-import { P, dimensionOf, rulersOnline, save } from "../state.js";
+import { dimensionOf, rulersOnline, save } from "../state.js";
 import { G } from "../../data/town_glyphs.js";
 import { nameOf as itemName } from "../../core/icons.js";
 import { chests, containerAt, hasStorage, nearestChest, stock, store, take, takeItem } from "../storage.js";
@@ -33,11 +33,14 @@ const isScaffold = (dimension, at) => dimension.getBlock(at)?.typeId === SCAFFOL
 /** Wohin er nicht kam, das versucht er eine Weile nicht noch einmal. */
 const AVOID = 600;
 const shunned = (work, key) => (work.bad.get(key) ?? 0) > system.currentTick;
-/** Steht er oben – auf dem Gerüst, einer Mauer, dem Dach? */
-const aloft = (body, { site, box }) => {
-  const f = feetOf(body.entity);
-  return f.y > site.at[1] + 1 && (onScaffold(body) || f.x >= box.x0 - 1 && f.x <= box.x1 + 1 && f.z >= box.z0 - 1 && f.z <= box.z1 + 1);
+/** Steht er oben – auf dem Gerüst, einer Mauer, dem Dach? (Auf einer Großbaustelle zählt nur der Abschnitt: Ringsum steht vielleicht noch der Hügel.) */
+const aloft = (body, work) => {
+  const f = feetOf(body.entity), { x0, x1, z0, z1 } = work.place, rim = work.parts ? 5 : 1;
+  return f.y > work.site.at[1] + 1 && (onScaffold(body) || f.x >= x0 - rim && f.x <= x1 + rim && f.z >= z0 - rim && f.z <= z1 + rim);
 };
+/** Wo er unten landet, wenn es keinen Weg hinab gibt: vor der Tür – auf einer Großbaustelle gleich darunter. */
+const landing = (body, work) => (work.parts ? standNear(work.dimension, { ...feetOf(body.entity), y: work.site.at[1] }, { to: 14, up: 2, down: 3 })
+  : standNear(work.dimension, spot(work.site, work.plan.door ?? [0, 0, 0]), { to: 4, up: 2, down: 3 }));
 const onScaffold = body => {
   const f = feetOf(body.entity);
   return isScaffold(body.entity.dimension, { x: f.x, y: f.y - 1, z: f.z });
@@ -54,14 +57,20 @@ function* build(body) {
     return;
   }
   const work = workOf(town, site);
-  if (!work.dimension.isChunkLoaded(P(site.at))) return yield 100;
+  if (!work.loaded) {
+    if (work.parts) body.idle = "far";                                    // eine Großbaustelle wächst nur dort, wo jemand in der Nähe ist
+    return yield 60;
+  }
   try {
     if (work.down) yield* tearDown(body, work);
     else {
       if (!work.clear) yield* work.survey();
-      if (work.clear?.length) yield* clearing(body, work);
-      if (work.clear && !work.clear.length && !site.cleared) site.cleared = true, save();
-      yield* raising(body, work);
+      if (work.clear?.length) {
+        if (work.parts && !(yield* travel(body, work))) return;
+        yield* clearing(body, work);
+      }
+      if (work.clear && !work.clear.length) work.sweep();
+      if (work.clear) yield* raising(body, work);
     }
   } finally {
     letGo(body, work);
@@ -74,11 +83,19 @@ function letGo(body, work) {
   for (const [i, who] of work.taken) if (who === body.id) work.taken.delete(i);
   if (!body.entity.isValid) return;
   unsign(`lack ${body.id}`);
-  const feet = feetOf(body.entity), door = spot(work.site, work.plan.door ?? [0, 0, 0]);
-  if (feet.y > work.site.at[1] + 1 && (onScaffold(body) || feet.x >= work.box.x0 && feet.x <= work.box.x1 && feet.z >= work.box.z0 && feet.z <= work.box.z1)) {
-    const down = standNear(body.entity.dimension, door, { to: 4, up: 2, down: 3 });
-    if (down) body.entity.teleport(down);
-  }
+  const down = aloft(body, work) && landing(body, work);
+  if (down) body.entity.teleport(down);
+}
+
+/** Vom Lager bis zum Abschnitt einer Burg ist es weit: erst dorthin, zu Fuß. `false`: Er kam nicht an. */
+function* travel(body, work) {
+  const { entity } = body, { x0, x1, z0, z1 } = work.place, p = entity.location, at = { x: Math.max(x0, Math.min(x1, p.x)), y: work.site.at[1], z: Math.max(z0, Math.min(z1, p.z)) };
+  if (Math.hypot(p.x - at.x, p.z - at.z) < 20) return true;
+  if (aloft(body, work)) yield* comeDown(body, work);
+  body.idle = undefined;
+  body.phase = "geht zum Abschnitt";
+  const stand = standNear(work.dimension, at, { to: 8, up: 6, down: 6 });
+  return !!stand && (yield* go(body, stand, { reach: 3, up: 3, speed: HURRY, wait: 60, patience: 2400 }));
 }
 
 function* wander(body) {
@@ -92,8 +109,10 @@ function* clearing(body, work) {
   const { entity } = body, { dimension } = work;
   hold(body, "minecraft:iron_shovel");
   body.phase = "räumt";
+  const wide = work.parts ? 9 : 5, many = work.parts ? 30 : 5;            // auf einer Großbaustelle räumt eine ganze Kolonne
   let credit = 0;
-  while (work.clear.length) {
+  while (work.clear?.length) {
+    if (work.town.sites[0] !== work.site || work.parts && !work.loaded) return;
     const at = work.clear[0], feet = feetOf(entity);
     // geräumt wird Lage für Lage von oben, aus der Nähe; Baumkronen holt er vom Boden aus herunter
     if (Math.hypot(at.x - feet.x, at.z - feet.z) > 7) {
@@ -102,10 +121,10 @@ function* clearing(body, work) {
     }
     lookAt(body, at);
     gesture(entity, "work");
-    credit += body.pace * 5;
+    credit += body.pace * many;
     let loud = true;
     for (; credit >= 1 && work.clear.length; credit--) {
-      const next = work.clear.findIndex(p => p.y === at.y && Math.hypot(p.x - at.x, p.z - at.z) < 5), p = work.clear.splice(Math.max(0, next), 1)[0];
+      const next = work.clear.findIndex(p => p.y === at.y && Math.hypot(p.x - at.x, p.z - at.z) < wide), p = work.clear.splice(Math.max(0, next), 1)[0];
       const block = dimension.getBlock(p);
       if (!block || block.isAir) continue;
       if (loud) sound(dimension, "dig.grass", p, { volume: 0.5 });
@@ -119,7 +138,7 @@ function* clearing(body, work) {
 
 // ------------------------------------------------------------------------------------------------ Bauen
 /** Würde er sich selbst einmauern? (Auf den Block an seinen Füßen steigt er hinauf.) */
-const inMyWay = (work, step, feet) => step.i >= work.base && step.x === feet.x && step.z === feet.z && step.y === feet.y + 1;
+const inMyWay = (work, step, feet) => !work.isColumn(step.i) && step.x === feet.x && step.z === feet.z && step.y === feet.y + 1;
 
 /** Der nächste Schritt in Reichweite: der erste der Front, der nicht vergeben ist und dessen Nachbarn schon stehen. */
 function pick(body, work) {
@@ -145,6 +164,7 @@ function* raising(body, work) {
   body.idle = undefined;
   for (;;) {
     if (town.sites[0] !== site) return;                                   // vorgezogen, aufgegeben oder fertig
+    if (!work.clear || work.parts && !work.loaded) return;                // der nächste Abschnitt einer Großbaustelle: erst räumen
     body.aloft = aloft(body, work);
     if (!workHours(me)) {                                                 // Feierabend: erst herunter, dann nach Hause
       if (body.aloft) yield* comeDown(body, work);
@@ -162,8 +182,11 @@ function* raising(body, work) {
         continue;
       }
       if (aloft(body, work)) yield* comeDown(body, work);
+      const { part } = work;
       yield* lastLook(body, work);
-      if (work.finished && town.sites.includes(site)) wrapUp(work);
+      if (work.part !== part || !work.finished || !town.sites.includes(site)) return;
+      if (work.more) work.next();
+      else wrapUp(work);
       return;                                                             // was übrig ist, bringt er zurück, wenn es sonst nichts zu tun gibt
     }
     const near = !!step;
@@ -183,6 +206,7 @@ function* raising(body, work) {
       yield 2;
       continue;
     }
+    if (!near && work.parts && !(yield* travel(body, work))) return;      // (erst jetzt: Baustoffe hat er dabei)
     if (!near && far <= 0) {
       work.taken.set(step.i, body.id);
       const ok = yield* approach(body, work, step);
@@ -199,7 +223,7 @@ function* raising(body, work) {
     gesture(entity, "work");
     credit = Math.min(3, credit + (body.pace ?? 1) * (corvee(town) ? 1.5 : 1));
     let loud = true;
-    for (let most = site.fast ? 12 : Math.floor(credit); most > 0 && step; most--) {
+    for (let most = site.fast ? work.parts ? 20 : 12 : Math.floor(credit); most > 0 && step; most--) {
       lay(body, work, step.i, loud);
       if (!site.fast) credit--;
       loud = false;
@@ -212,17 +236,23 @@ function* raising(body, work) {
   }
 }
 
-/** Zum Schluss geht er das Haus noch einmal durch und setzt nach, was fehlt (eine abgefallene Fackel, ein umgefallenes Bett). */
+/** Zum Schluss geht er das Haus noch einmal durch und setzt nach, was fehlt (eine abgefallene Fackel, ein umgefallenes Bett). Die anderen warten so lange. */
 function* lastLook(body, work) {
-  if (work.reviewed) return;
-  work.reviewed = true;
+  const { part } = work;
   body.phase = "sieht nach";
-  for (const i of yield* work.review()) {
-    if (!work.finished || !work.needs(i)) continue;
-    lookAt(body, work.at(i));
-    gesture(body.entity, "work");
-    work.apply(i);
-    yield 3;
+  while (work.looking && work.part === part) yield 10;
+  if (work.reviewed || work.part !== part) return;
+  work.looking = work.reviewed = true;
+  try {
+    for (const i of yield* work.review()) {
+      if (!work.finished || !work.needs(i)) continue;
+      lookAt(body, work.at(i));
+      gesture(body.entity, "work");
+      work.apply(i);
+      yield 3;
+    }
+  } finally {
+    work.looking = false;
   }
 }
 
@@ -234,7 +264,7 @@ function lay(body, work, i, loud = true) {
   work.apply(i, loud);
   tally.placed++;
   // steht er selbst dort, steigt er auf den neuen Block
-  if (i >= work.base && at.x === feet.x && at.z === feet.z && at.y === feet.y && !standable(work.dimension, feet)) {
+  if (!work.isColumn(i) && at.x === feet.x && at.z === feet.z && at.y === feet.y && !standable(work.dimension, feet)) {
     const p = body.entity.location;
     body.entity.teleport({ x: p.x, y: at.y + 1, z: p.z });
   }
@@ -312,11 +342,7 @@ function findStand(work, at, feet, body) {
   return best;
 }
 /** Kommt an diese Stelle noch ein Block des Plans? */
-function willBe(work, p) {
-  const { site } = work, dx = p.x - site.at[0], dz = p.z - site.at[2], r = (4 - site.r) & 3;
-  const [x, z] = r === 0 ? [dx, dz] : r === 1 ? [-dz, dx] : r === 2 ? [-dx, -dz] : [dz, -dx];
-  return work.planned.has(`${x},${p.y - site.at[1]},${z}`);
-}
+const willBe = (work, p) => work.will(p);
 
 /** Eine Säule für ein Gerüst: unten begehbar, bis oben frei, und der Plan braucht sie nicht. */
 function findColumn(work, at, feet) {
@@ -410,7 +436,7 @@ function* climbDown(body, work) {
  * ringsum alles zu ist, steht er gleich vor der Tür.
  */
 function* comeDown(body, work) {
-  const { entity } = body, { dimension, site, box } = work;
+  const { entity } = body, { dimension, place: box } = work;
   if (onScaffold(body)) return yield* climbDown(body, work);
   body.phase = "klettert herunter";
   const feet = feetOf(entity), p = entity.location;
@@ -434,7 +460,7 @@ function* comeDown(body, work) {
     }
   }
   if (!best) {
-    const door = spot(site, work.plan.door ?? [0, 0, 0]), out = standNear(dimension, door, { to: 4, up: 2, down: 3 });
+    const out = landing(body, work);
     if (out) entity.teleport(out);
     return yield 4;
   }
@@ -488,10 +514,10 @@ function* fetch(body, work, m) {
   sound(dimension, "random.chestopen", chest, { volume: 0.5 });
   gesture(entity, "work");
   yield 12;
-  const want = work.demand(AHEAD);
+  const many = work.parts ? 2 : 1, want = work.demand(AHEAD * many);      // zur Großbaustelle nimmt er den Karren
   me.mat ??= [0, 0, 0];
   for (let k = 0; k < 3; k++) {
-    const n = Math.min(LOAD, want[k]) - me.mat[k];
+    const n = Math.min(LOAD * many, want[k]) - me.mat[k];
     if (n > 0) me.mat[k] += take(town, k, n);
   }
   save();
@@ -575,8 +601,10 @@ function* tearDown(body, work) {
   const { entity, me, town } = body, { site, dimension } = work;
   hold(body, "minecraft:iron_pickaxe");
   let credit = 0;
+  if (work.parts && !(yield* travel(body, work))) return;
+  const { part } = work;
   while (!work.finished) {
-    if (town.sites[0] !== site) return;
+    if (town.sites[0] !== site || work.part !== part || work.parts && !work.loaded) return;
     const i = work.site.n;
     if (!work.needs(i)) {
       let skipped = 0;
@@ -591,7 +619,7 @@ function* tearDown(body, work) {
     }
     lookAt(body, at);
     gesture(entity, "work");
-    credit = Math.min(12, credit + 5 * (body.pace ?? 1));
+    credit = Math.min(work.parts ? 40 : 12, credit + (work.parts ? 24 : 5) * (body.pace ?? 1));
     let loud = true;
     while (credit >= 1 && !work.finished) {
       credit--;
@@ -607,6 +635,8 @@ function* tearDown(body, work) {
     }
     yield 6;
   }
+  if (work.part !== part) return;
+  if (work.more) return work.next();
   body.brought = 0;
   yield* bringBack(body);
   if (town.sites.includes(site)) wrapUp(work);

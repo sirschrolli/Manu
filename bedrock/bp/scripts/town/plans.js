@@ -5,8 +5,11 @@ import { BlockPermutation, world } from "@minecraft/server";
 import { DIGITS, NAMES, PALETTE, PLANS, STATES } from "../data/town_plans.js";
 import { report } from "../core/time.js";
 
+export { isGreat } from "./parts.js";
+
 const DIGIT = new Map([...DIGITS].map((c, i) => [c, i])), BASE = DIGITS.length;
-const number = (text, at, n) => {
+/** Die Zahl aus `n` Ziffern ab der Stelle `at`. */
+export const number = (text, at, n) => {
   let value = 0;
   for (let i = 0; i < n; i++) value = value * BASE + DIGIT.get(text[at + i]);
   return value;
@@ -42,6 +45,7 @@ class Piece {
     this.states = rest;
     this.mates = more.m;
     this.special = more.s;
+    this.item = more.i;                                                   // kostbar: genau dieser Gegenstand muss im Lager liegen
     this.crop = !!more.c;
     this.turned = [];
   }
@@ -51,7 +55,8 @@ class Piece {
   }
 }
 const pieces = [];
-const piece = i => pieces[i] ??= new Piece(PALETTE[i]);
+/** Der Baustein mit dieser Nummer. */
+export const piece = i => pieces[i] ??= new Piece(PALETTE[i]);
 
 const plans = new Map();
 /** Eigene Pläne (Architekt) melden sich hier an: Kennung -> Plan. */
@@ -64,7 +69,10 @@ export const nextDesign = (type, d) => {
   return all[(all.indexOf(d) + 1) % all.length];
 };
 
-/** Der Plan eines Baus: { type, d, box: [x0, y0, z0, x1, y1, z1], cost: [Holz, Stein, Metall], n, x, y, z, piece(i), foot, yard, beds, chest, work, door, marks, at, print } */
+/**
+ * Der Plan eines Baus: { type, d, box: [x0, y0, z0, x1, y1, z1], cost: [Holz, Stein, Metall], n, x, y, z, piece(i), foot, yard, beds, chest, work, door, marks, at, print }.
+ * Ein großer eigener Plan (isGreat) hat statt x, y, z, piece, foot und yard seine Abschnitte (`parts`, siehe parts.js) und mit `sample` ein paar Säulen seiner Grundfläche.
+ */
 export function plan(type, d, custom) {
   if (custom) return customPlans.find(custom);
   const all = PLANS[type];

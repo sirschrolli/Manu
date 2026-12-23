@@ -1,17 +1,19 @@
 // Eine Baustelle von innen: in welcher Reihenfolge gebaut wird, was schon steht, was noch fehlt. Die Schritte einer Baustelle sind erst das
 // Fundament, dann die Blöcke des Plans; vorher wird geräumt. Gespeichert ist nur `site.n` (so viele Schritte sind fertig) – der Rest ergibt sich
 // aus der Welt, darum geht auch nach einem Absturz nichts verloren.
-import { BlockVolume } from "@minecraft/server";
+//
+// Eine Großbaustelle (parts.js) hat immer nur einen Abschnitt offen: `site.part` ist seine Nummer, und `site.n` zählt in ihm. Steht er, geht es mit `next()`
+// weiter – beim Wegräumen einer aufgegebenen Burg rückwärts.
+import { BlockVolume, system } from "@minecraft/server";
 import { particle, sound } from "../core/fx.js";
 import { changed } from "../core/walk.js";
-import { bounds, planOf, put, spot, stands } from "./plans.js";
-import { completeSite, costs, isGrowth, isWater } from "./sites.js";
+import { cover } from "./areas.js";
+import { Grid, PART, hanging } from "./parts.js";
+import { bounds, planOf, put, spot, stands, unturn } from "./plans.js";
+import { clearScaffolds, completeSite, costs, isGrowth, isWater, tidy } from "./sites.js";
 import { dimensionOf, key, save } from "./state.js";
 import { countItem, stock, sum } from "./storage.js";
 import { missing, standsStill } from "./upkeep.js";
-
-/** Was erst hält, wenn die Wand dahinter oder der Boden darunter steht: kommt nie vor seinen Nachbarn. */
-const HANGS = /torch|ladder|door|lantern|chain|candle|carpet|banner|bed$|_sign|button|lever|plate|rail$|flower_pot|sapling|bell|vine|tripwire|water|wheat|carrots|potatoes|beetroot|grass$|fern|tulip|bush|flower|poppy|dandelion|orchid|allium|bluet|daisy|lily|peony|lilac|barley|cabbage|onion|garlic|tomato|hops|grape|chandelier|gravel|sand$/;
 
 const AROUND = [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]];
 
@@ -22,35 +24,110 @@ class Work {
     this.plan = planOf(site);
     this.dimension = dimensionOf(town);
     this.box = bounds(site);
-    const { plan: p } = this, down = site.kind === "demolish" || site.kind === "clear";
-    this.down = down;
-    this.columns = down || site.kind === "repair" ? [] : [...p.foot.map(c => [c, p.base]), ...p.yard.map(c => [c, undefined])];
-    this.base = this.columns.length;
-    this.order = Array.from({ length: p.n }, (_, i) => i);
-    if (down) this.order.reverse().sort((a, b) => p.y[b] - p.y[a]);
-    this.total = this.base + p.n;
+    this.down = site.kind === "demolish" || site.kind === "clear";
+    this.free = !costs(site).some(Boolean);
+    this.parts = this.plan.parts;
+    this.torn = [0, 0, 0];
+    if (this.parts && site.part === undefined) {                          // neu – oder in einer früheren Fassung begonnen, die alles auf einmal zählte: Was steht, erkennt er wieder
+      site.part = this.down ? this.parts.length - 1 : 0;
+      if (this.down) site.from = site.part;
+      site.n = 0;
+      delete site.cleared;
+    }
+    this.unfold();
+  }
+
+  /** Schlägt den Plan auf – auf einer Großbaustelle nur das Blatt des Abschnitts, der gerade dran ist. */
+  unfold() {
+    const { site, down, parts } = this, p = this.sheet = parts ? parts[this.part].sheet() : this.plan;
+    this.columns = down || site.kind === "repair" ? [] : [...p.foot.map(c => [c, this.plan.base]), ...p.yard.map(c => [c, undefined])];
+    const cells = Array.from({ length: p.n }, (_, i) => i);
+    if (down) cells.reverse().sort((a, b) => p.y[b] - p.y[a]);
+    // Die Schritte: −1, −2 … sind Säulen des Fundaments, 0, 1 … Blöcke des Plans
+    this.steps = [...this.columns.map((_, i) => -i - 1), ...cells];
+    this.total = this.steps.length;
     this.done = new Set();                                                // fertig, obwohl weiter vorn noch etwas offen ist
     this.front = [];                                                      // die nächsten offenen Schritte: { i, x, y, z, hangs, m }
     this.scan = site.n;                                                   // bis hierher ist die Front gefüllt
     this.open = new Map();                                                // „x,y,z“ -> Schritt der Front
     this.taken = new Map();                                               // Schritt -> wer ihn gerade tut
-    this.planned = new Set();                                             // Stellen, an die noch etwas kommt (dort steht niemand im Weg)
-    for (let i = 0; i < p.n; i++) if (!p.piece(i).air) this.planned.add(key([p.x[i], p.y[i], p.z[i]]));
-    this.clear = site.kind === "build" && !site.cleared ? undefined : [];
+    this.cells = new Grid(p.box);                                         // alle Stellen des Plans …
+    this.solid = new Grid(p.box);                                         // … und die, an die ein Block kommt (dort steht niemand im Weg)
+    for (let i = 0; i < p.n; i++) {
+      this.cells.add(p.x[i], p.y[i], p.z[i]);
+      if (!p.piece(i).air) this.solid.add(p.x[i], p.y[i], p.z[i]);
+    }
+    this.places = undefined;
+    this.need = [0, 0, 0];                                                // was noch verbaut wird: Einheiten je Baustoff …
+    this.goods = new Map();                                               // … und kostbare Blöcke
+    for (let i = site.n; i < this.total; i++) this.count(i, 1);
+    if (parts && !down && !this.free) {
+      for (const part of parts.slice(this.part + 1)) {
+        part.need.forEach((n, m) => (this.need[m] += n));
+        for (const [id, n] of part.goods) this.goods.set(id, (this.goods.get(id) ?? 0) + n);
+      }
+    }
+    this.clear = this.swept ? [] : undefined;
+    this.reviewed = false;                                                // hat der Baumeister zum Schluss noch einmal nachgesehen?
     this.columnsUp = new Map();                                           // Gerüstsäulen „x,z“ -> { x, z, y0, y1 }
-    this.torn = [0, 0, 0];
     this.bad = new Map();                                                 // Plätze, zu denen der Baumeister nicht kam -> bis wann er sie meidet
+  }
+
+  /** Nummer des Abschnitts, der dran ist. */
+  get part() {
+    return this.parts ? Math.max(0, Math.min(this.parts.length - 1, this.site.part ?? 0)) : 0;
+  }
+
+  /** Kommt nach diesem Abschnitt noch einer? */
+  get more() {
+    return !!this.parts && (this.down ? this.part > 0 : this.part < this.parts.length - 1);
+  }
+
+  /** Dieser Abschnitt ist fertig: weiter mit dem nächsten. */
+  next() {
+    const { site } = this;
+    clearScaffolds(this.town, site, this.place);
+    if (this.down) tidy(this.town, site, this.sheet.foot);
+    site.part = this.part + (this.down ? -1 : 1);
+    site.n = 0;
+    delete site.cleared;
+    this.unfold();
+    save();
+  }
+
+  /** Ist hier schon geräumt? */
+  get swept() {
+    return this.site.kind !== "build" || !!this.site.cleared;
+  }
+
+  sweep() {
+    if (!this.swept) this.site.cleared = true, save();
+  }
+
+  /** Der Kasten in der Welt, um den es gerade geht: der ganze Bau oder der Abschnitt. */
+  get place() {
+    if (!this.parts) return this.box;
+    const [x, z] = this.parts[this.part].corner, [, , , x1, , z1] = this.plan.box, p = spot(this.site, [x, 0, z]), q = spot(this.site, [Math.min(x1, x + PART - 1), 0, Math.min(z1, z + PART - 1)]);
+    return { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z), y0: this.box.y0, y1: this.box.y1 };
+  }
+
+  /** Ist der Bauplatz geladen? (Eine Großbaustelle wächst nur dort, wo jemand in der Nähe ist.) */
+  get loaded() {
+    const { x0, z0, x1, z1 } = this.place, y = this.site.at[1];
+    if (!this.parts) return this.dimension.isChunkLoaded({ x: this.site.at[0], y, z: this.site.at[2] });
+    return [[x0 - 1, z0 - 1], [x1 + 1, z1 + 1], [x0 - 1, z1 + 1], [x1 + 1, z0 - 1]].every(([x, z]) => this.dimension.isChunkLoaded({ x, y, z }));
+  }
+
+  count(i, sign) {
+    const m = this.cost(i), item = this.down ? undefined : this.piece(i)?.item;
+    if (m >= 0) this.need[m] += sign;
+    if (item) this.goods.set(item, (this.goods.get(item) ?? 0) + sign);
   }
 
   /** Was geräumt werden muss, von oben nach unten: alles, was nicht zum Plan gehört. */
   *survey() {
-    const { box, site, plan: p } = this, list = [];
-    const keep = new Set();
-    for (let i = 0; i < p.n; i++) {
-      const at = spot(site, [p.x[i], p.y[i], p.z[i]]);
-      keep.add(`${at.x},${at.y},${at.z}`);
-    }
-    for (let y = box.y1 + 1; y >= site.at[1]; y--) {
+    const { site } = this, box = this.place, list = [];
+    for (let y = this.box.y1 + 1; y >= site.at[1]; y--) {
       let row = [];
       try {
         row = [...this.dimension.getBlocks(new BlockVolume({ x: box.x0, y, z: box.z0 }, { x: box.x1, y, z: box.z1 }), { excludeTypes: ["minecraft:air", "kingdomsatwar:builder_scaffold"] }, true)
@@ -58,40 +135,56 @@ class Work {
       } catch {
         return;                                                           // nicht geladen: später noch einmal
       }
-      for (const at of row) if (!keep.has(`${at.x},${at.y},${at.z}`)) list.push(at);
+      for (const at of row) {
+        const [x, z] = unturn(site.r, at.x - site.at[0], at.z - site.at[2]);
+        if (!this.cells.has(x, y - site.at[1], z)) list.push(at);
+      }
       yield;
     }
     this.clear = list;
   }
 
+  /** Kommt an diese Stelle der Welt noch ein Block des Plans? */
+  will({ x, y, z }) {
+    const { site } = this, [px, pz] = unturn(site.r, x - site.at[0], z - site.at[2]);
+    return this.solid.has(px, y - site.at[1], pz);
+  }
+
+  /** Ist dieser Schritt eine Säule des Fundaments? */
+  isColumn(i) {
+    return this.steps[i] < 0;
+  }
+
   /** Stelle eines Schritts in der Welt. */
   at(i) {
-    if (i < this.base) return spot(this.site, [this.columns[i][0][0], -1, this.columns[i][0][1]]);
-    const k = this.order[i - this.base], { plan: p } = this;
+    const k = this.steps[i], p = this.sheet;
+    if (k < 0) return spot(this.site, [this.columns[-k - 1][0][0], -1, this.columns[-k - 1][0][1]]);
     return spot(this.site, [p.x[k], p.y[k], p.z[k]]);
   }
 
   piece(i) {
-    return i < this.base ? undefined : this.plan.piece(this.order[i - this.base]);
+    const k = this.steps[i];
+    return k < 0 ? undefined : this.sheet.piece(k);
   }
 
   hangs(i) {
     const piece = this.piece(i);
-    return !!piece && (piece.hangs ??= HANGS.test(piece.id));
+    return !!piece && hanging(piece);
   }
 
   /** Baustoff eines Schritts (−1: kostet nichts). */
   cost(i) {
-    if (this.down || !costs(this.site).some(Boolean)) return -1;
-    if (i >= this.base) return this.piece(i).air ? -1 : this.piece(i).material;
-    return this.columns[i][1] ? this.plan.baseMaterial : -1;
+    if (this.down || this.free) return -1;
+    const k = this.steps[i];
+    if (k >= 0) return this.sheet.piece(k).air ? -1 : this.sheet.piece(k).material;
+    return this.columns[-k - 1][1] ? this.plan.baseMaterial : -1;
   }
 
   /** Muss hier noch etwas getan werden? */
   needs(i) {
     const at = this.at(i), block = this.dimension.getBlock(at);
     if (!block) return true;
-    if (i < this.base) return this.foundation(i, at, false);
+    if (this.isColumn(i)) return this.foundation(i, at, false);
     const piece = this.piece(i);
     if (this.down) return standsStill(block, piece, this.site.kind === "clear");
     if (this.site.kind === "repair") return missing(block, piece);
@@ -100,7 +193,7 @@ class Work {
 
   /** Das Fundament einer Säule: von −1 hinab, bis fester Boden kommt (höchstens zwölf tief). */
   foundation(i, at, build) {
-    const want = this.columns[i][1];
+    const want = this.columns[-this.steps[i] - 1][1];
     let changedAny = false;
     for (let d = 0; d < 12; d++) {
       const block = this.dimension.getBlock({ x: at.x, y: at.y - d, z: at.z });
@@ -122,7 +215,7 @@ class Work {
   /** Tut einen Schritt (ohne nach Baustoff zu fragen). */
   apply(i, loud = true) {
     const at = this.at(i), piece = this.piece(i);
-    if (i < this.base) this.foundation(i, at, true);
+    if (this.isColumn(i)) this.foundation(i, at, true);
     else {
       put(this.dimension, at, piece, this.site.r);
       changed(this.dimension, at);
@@ -135,7 +228,7 @@ class Work {
   /** Ein Bett, eine Tür, eine Statue steht im selben Augenblick ganz da: Eine halbe fiele um, sobald daneben etwas gesetzt wird. */
   join(i, { mates }) {
     if (!mates?.length) return;
-    const { plan: p } = this, k = this.order[i - this.base];
+    const p = this.sheet, k = this.steps[i];
     if (!this.places) {
       this.places = new Map();
       for (let n = 0; n < p.n; n++) if (p.piece(n).mates?.length) this.places.set(`${p.x[n]},${p.y[n]},${p.z[n]}`, n);
@@ -154,9 +247,10 @@ class Work {
   *review() {
     const gone = [];
     if (this.down) return gone;
-    for (let i = this.base; i < this.total; i++) {
-      if (!this.piece(i).crop && this.needs(i)) gone.push(i);
-      if (i % 150 === 149) yield 1;
+    for (let i = 0, looked = 0; i < this.total; i++) {
+      if (this.isColumn(i) || this.piece(i).crop) continue;
+      if (this.needs(i)) gone.push(i);
+      if (++looked % 150 === 0) yield 1;
     }
     return gone;
   }
@@ -188,6 +282,7 @@ class Work {
   }
 
   finish(i) {
+    if (i >= this.site.n && !this.done.has(i)) this.count(i, -1);
     this.done.add(i);
     this.taken.delete(i);
     const k = this.front.findIndex(step => step.i === i);
@@ -200,23 +295,35 @@ class Work {
     save();
   }
 
+  /** Ist hier (auf einer Großbaustelle: in diesem Abschnitt) alles getan? */
   get finished() {
     return this.site.n >= this.total;
   }
 
   /** Wie viel des Baus steht (0 … 1). */
   get fraction() {
-    return this.total ? Math.min(1, (this.site.n + this.done.size) / this.total) : 1;
+    const own = this.site.n + this.done.size;
+    if (!this.parts) return this.total ? Math.min(1, own / this.total) : 1;
+    const sizes = this.sizes ??= this.parts.map(part => part.n + part.columns), add = (from, to) => sizes.slice(from, to).reduce((a, b) => a + b, 0);
+    const [before, all] = this.down ? [add(this.part + 1, (this.site.from ?? this.part) + 1), add(0, (this.site.from ?? this.part) + 1)] : [add(0, this.part), add(0)];
+    return all ? Math.min(1, (before + own) / all) : 1;
   }
 
   /** Baustoffe für die nächsten `ahead` offenen Schritte. */
   demand(ahead = Infinity) {
+    if (ahead === Infinity) return [...this.need];
     const need = [0, 0, 0];
-    for (let i = this.site.n, n = 0; i < this.total && n < ahead; i++) {
+    let n = 0;
+    for (let i = this.site.n; i < this.total && n < ahead; i++) {
       if (this.done.has(i)) continue;
       n++;
       const m = this.cost(i);
       if (m >= 0) need[m]++;
+    }
+    // auf einer Großbaustelle nimmt er gleich mit, was der nächste Abschnitt braucht
+    for (let k = this.part + 1; this.parts && !this.down && !this.free && k < this.parts.length && n < ahead; k++) {
+      this.parts[k].need.forEach((many, m) => (need[m] += many));
+      n += this.parts[k].n;
     }
     return need;
   }
@@ -234,29 +341,39 @@ export function workOf(town, site) {
 /** Ist alles getan? Dann ist der Bau fertig. */
 export function wrapUp(work) {
   works.delete(nameOf(work.town, work.site));
-  completeSite(work.town, work.site);
+  completeSite(work.town, work.site, work.place, work.parts && work.sheet.foot);
 }
 
 /** Stellt eine Baustelle sofort fertig (Spielleiter, Proben) – verteilt auf mehrere Ticks und ohne Baustoffe. Generator für `job`. */
 export function* finishNow(town, site) {
   const work = workOf(town, site);
-  if (work.down) {
-    for (let i = 0; i < work.total; i++) {
-      const block = work.dimension.getBlock(work.at(i));
-      if (block && work.needs(i)) block.setType(block.y < site.at[1] ? "minecraft:dirt" : "minecraft:air"), changed(work.dimension, block.location);
-      work.finish(i);
-      if (i % 40 === 39) yield;
+  for (;;) {
+    // (eine Großbaustelle reicht weiter, als geladen ist: Abschnitt für Abschnitt)
+    if (work.parts && !work.loaded) {
+      cover(town);
+      for (const until = system.currentTick + 400; !work.loaded && system.currentTick < until;) yield;
     }
-  } else {
-    if (!work.clear) yield* work.survey();
-    for (const at of work.clear ?? []) work.dimension.getBlock(at)?.setType("minecraft:air");
-    site.cleared = true;
-    for (let i = 0; i < work.total; i++) {
-      if (work.needs(i)) work.apply(i, false);
-      else work.finish(i);
-      if (i % 40 === 39) yield;
+    if (work.down) {
+      for (let i = site.n; i < work.total; i++) {
+        const block = work.dimension.getBlock(work.at(i));
+        if (block && work.needs(i)) block.setType(block.y < site.at[1] ? "minecraft:dirt" : "minecraft:air"), changed(work.dimension, block.location);
+        work.finish(i);
+        if (i % 40 === 39) yield;
+      }
+    } else {
+      if (!work.clear) yield* work.survey();
+      for (const at of work.clear ?? []) work.dimension.getBlock(at)?.setType("minecraft:air");
+      work.clear = [];
+      work.sweep();
+      for (let i = site.n; i < work.total; i++) {
+        if (work.needs(i)) work.apply(i, false);
+        else work.finish(i);
+        if (i % 40 === 39) yield;
+      }
+      for (const i of yield* work.review()) work.apply(i, false);
     }
-    for (const i of yield* work.review()) work.apply(i, false);
+    if (!work.more || !town.sites.includes(site)) break;
+    work.next();
   }
   if (town.sites.includes(site)) wrapUp(work);
 }
@@ -272,15 +389,7 @@ export function lack(town, site) {
 }
 /** Kostbare Blöcke eines eigenen Plans (Glocke, Amboss, Golderz …): Der Baumeister braucht genau diesen Gegenstand aus dem Lager. */
 export const lacksItem = (town, step) => !!step.item && countItem(town, step.item) < 1;
-function lackItems(town, work) {
-  if (!work.plan.precious?.length || work.down) return [];
-  const open = new Map();
-  for (let i = work.site.n; i < work.total; i++) {
-    const item = !work.done.has(i) && work.piece(i)?.item;
-    if (item) open.set(item, (open.get(item) ?? 0) + 1);
-  }
-  return [...open].map(([id, n]) => [id, n - countItem(town, id)]).filter(([, n]) => n > 0);
-}
+const lackItems = (town, work) => (work.down ? [] : [...work.goods].map(([id, n]) => [id, n - countItem(town, id)]).filter(([, n]) => n > 0));
 /** Was die erste Baustelle vom Lager noch braucht (das hebt der Schmied nicht auf, sondern lässt es liegen). */
 export function spare(town, m) {
   const have = stock(town)[m];

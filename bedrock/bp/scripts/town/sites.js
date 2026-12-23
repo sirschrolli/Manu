@@ -8,11 +8,13 @@ import { changed } from "../core/walk.js";
 import { settle } from "./beds.js";
 import { bounds, designs, inside, meet, plan, planOf, put, spot, stands } from "./plans.js";
 import { addReputation, discount, discounted } from "./reputation.js";
-import { A, P, awake, contains, count, dimensionOf, key, managedAt, now, person, radius, rulersOnline, save, standing, tier, towns } from "./state.js";
+import { A, P, awake, contains, count, dimensionOf, greatSite, key, managedAt, now, person, radius, rulersOnline, save, standing, tier, towns } from "./state.js";
 import { chests, hasStorage, stock } from "./storage.js";
 import { BUILDINGS, GAIN, MATERIALS, materialName } from "./types.js";
+import { workOf } from "./work.js";
 
 export const MAX_SITES = 3;
+const FAST_FROM = 1500;
 
 // ------------------------------------------------------------------------------------------------ Namen und Preise
 export const buildingName = type => t(`building.kingdomsatwar.${type}`);
@@ -98,7 +100,7 @@ export function check(town, b, dimension, { quick = false } = {}) {
   const p = planOf(b);
   if (!p) return "unknown";
   let min = Infinity, max = -Infinity, wet = 0, n = 0;
-  const columns = p.foot, stride = quick ? Math.max(1, Math.floor(columns.length / 20)) : Math.max(1, Math.floor(columns.length / 400));
+  const columns = p.sample ?? p.foot, stride = quick ? Math.max(1, Math.floor(columns.length / 20)) : Math.max(1, Math.floor(columns.length / 400));
   for (let i = 0; i < columns.length; i += stride) {
     const at = spot(b, [columns[i][0], 0, columns[i][1]]), ground = groundAt(dimension, at.x, at.z);
     if (!ground) continue;
@@ -146,6 +148,7 @@ export function tellCosts(player, town, b) {
 
 export function startSite(town, b, kind = "build") {
   const site = { type: b.type, at: b.at, r: b.r, d: b.d, plan: b.plan, kind, n: 0, since: now() };
+  if (kind === "build" && b.plan && (greatSite(site) || planOf(b).n >= FAST_FROM)) site.fast = true;      // ein großer eigener Plan gleich abschnittsweise
   town.sites.push(site);
   save();
   return site;
@@ -163,15 +166,19 @@ export function prefer(town, site) {
 
 // ------------------------------------------------------------------------------------------------ Fertig, aufgegeben, abgerissen
 const SCAFFOLD = "kingdomsatwar:builder_scaffold";
-/** Räumt alle Gerüste rund um einen Bau weg. */
-export function clearScaffolds(town, b) {
-  const dimension = dimensionOf(town), box = bounds(b);
+/** Räumt alle Gerüste rund um einen Bau (oder einen Abschnitt davon) weg. */
+export function clearScaffolds(town, b, box = bounds(b)) {
+  const dimension = dimensionOf(town), STEP = 32;                         // (mehr als 32768 Blöcke auf einmal fasst das Spiel nicht an)
   for (let y = box.y0 - 2; y <= box.y1 + 6; y += 16) {
-    try {
-      dimension.fillBlocks(new BlockVolume({ x: box.x0 - 6, y, z: box.z0 - 6 }, { x: box.x1 + 6, y: Math.min(y + 15, box.y1 + 6), z: box.z1 + 6 }), "minecraft:air",
-        { blockFilter: { includeTypes: [SCAFFOLD] }, ignoreChunkBoundErrors: true });
-    } catch {
-      // nicht geladen
+    for (let x = box.x0 - 6; x <= box.x1 + 6; x += STEP) {
+      for (let z = box.z0 - 6; z <= box.z1 + 6; z += STEP) {
+        try {
+          dimension.fillBlocks(new BlockVolume({ x, y, z }, { x: Math.min(x + STEP - 1, box.x1 + 6), y: Math.min(y + 15, box.y1 + 6), z: Math.min(z + STEP - 1, box.z1 + 6) }), "minecraft:air",
+            { blockFilter: { includeTypes: [SCAFFOLD] }, ignoreChunkBoundErrors: true });
+        } catch {
+          // nicht geladen
+        }
+      }
     }
   }
 }
@@ -183,6 +190,7 @@ export function celebrate(dimension, at) {
 
 /** Letzte Handgriffe: Was beim Bauen verrutscht oder vergessen ist (wenige Blöcke), wird nachgesetzt. */
 export function touchUp(town, b) {
+  if (planOf(b).parts) return 0;                                          // auf einer Großbaustelle sieht der Baumeister in jedem Abschnitt selbst nach
   const p = planOf(b), dimension = dimensionOf(town), most = Math.max(8, Math.floor(p.n / 50));
   let fixed = 0;
   for (let i = 0; i < p.n && fixed < most; i++) {
@@ -194,13 +202,14 @@ export function touchUp(town, b) {
   return fixed;
 }
 
-export function completeSite(town, site) {
+/** `box` und `foot`: der Kasten und die Grundfläche des letzten Abschnitts (Großbaustelle), sonst alles. */
+export function completeSite(town, site, box = undefined, foot = undefined) {
   const i = town.sites.indexOf(site);
   if (i < 0) return;
   town.sites.splice(i, 1);
   standing.delete(key(site.at));
   const dimension = dimensionOf(town), name = nameOf(site), rulers = rulersOnline(town);
-  clearScaffolds(town, site);
+  clearScaffolds(town, site, box);
   const door = spot(site, planOf(site).door ?? [0, 0, 0]);
   if (site.kind === "build") {
     touchUp(town, site);
@@ -215,15 +224,15 @@ export function completeSite(town, site) {
     settle(town);
     sound(dimension, "block.bell.hit", door, { volume: 0.8, pitch: site.kind === "repair" ? 1 : 0.7 });
     for (const player of rulers) tell(player, "§a", t(`message.kingdomsatwar.town.${site.kind === "repair" ? "repaired" : "torn_down"}`, name, town.name));
-    if (site.kind !== "repair") tidy(town, site);
+    if (site.kind !== "repair") tidy(town, site, foot);
   }
   save();
 }
 
 /** Nach dem Abriss: wieder Gras über dem Fundament. */
-export function tidy(town, b) {
+export function tidy(town, b, foot = [...planOf(b).foot, ...planOf(b).yard]) {
   const p = planOf(b), dimension = dimensionOf(town);
-  for (const [x, z] of [...p.foot, ...p.yard]) {
+  for (const [x, z] of foot) {
     const block = dimension.getBlock(spot(b, [x, -1, z]));
     if (block && (block.permutation === p.base || ["minecraft:dirt", "minecraft:coarse_dirt", p.base.type.id].includes(block.typeId)) && block.above(1)?.isAir) block.setType("minecraft:grass_block");
   }
@@ -234,7 +243,7 @@ export function cancelSite(player, town, site) {
   const i = town.sites.indexOf(site);
   if (i < 0) return undefined;
   town.sites.splice(i, 1);
-  clearScaffolds(town, site);
+  clearScaffolds(town, site, greatSite(site) ? workOf(town, site).place : undefined);
   save();
   if (site.kind !== "build") {
     if (site.kind === "demolish") {
@@ -243,10 +252,11 @@ export function cancelSite(player, town, site) {
     }
     return "cancelled";
   }
-  const price = buildPrice(town, site, player), started = site.n > 0;
+  const price = buildPrice(town, site, player), started = site.n > 0 || site.part > 0;
   give(player, started ? Math.floor(price / 2) : price, "refund");
   if (!started) return "cancelled";
-  startSite(town, site, "clear");
+  const rest = startSite(town, site, "clear");
+  if (greatSite(site)) rest.part = rest.from = site.part ?? 0;            // der letzte Abschnitt zuerst
   return "clearing";
 }
 

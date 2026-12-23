@@ -2,6 +2,7 @@
 
   scripts/data/ground.js       was jeder eigene Block für einen Fußgänger ist (frei, begehbar, Mauer, Tür …) – für core/walk.js
   scripts/data/town_plans.js   alle Entwürfe aller Gebäude: Blöcke in Baureihenfolge, Baustoffe, Betten, Truhe, Arbeitsplatz, Eingang
+  scripts/data/town_royal.js   die Königsburg (300 × 300 Blöcke), in Abschnitte zu 16 × 16 Säulen geteilt
   scripts/data/town_trades.js  die Angebote aller Händler
   scripts/data/town_goods.js   was ein Gegenstand als Baustoff, als Essen und auf dem Markt wert ist, und sein Bild
   structures/kaw/town/*.mcstructure   Blöcke, deren Farbe oder Inhalt kein Script setzen kann (Betten, Banner, Töpfe), je Drehung
@@ -165,6 +166,8 @@ class Plans:
                 extra["s"] = special
             if name.endswith(("wheat", "carrots", "potatoes", "beetroots", ":barley", ":cabbages", ":onions", ":garlic", ":tomatoes", ":hops", ":grapes")) and "age" in props:
                 extra["c"] = 1
+            if "item" in java:                                            # kostbar: genau dieser Gegenstand muss im Lager liegen
+                extra["i"] = vanilla.name(java["item"])
             if extra:
                 item.append(extra)
             self.keys[key] = len(self.palette)
@@ -192,6 +195,100 @@ class Plans:
         # der Fingerabdruck: Ändert eine spätere Fassung den Entwurf, erkennt sie Häuser, die nach dem alten stehen
         out["print"] = zlib.crc32((blocks + js([self.palette[i] for i in table])).encode()) or 1
         return out
+
+
+# ---------------------------------------------------------------------------------------------------------------- Die Königsburg
+#: Seitenlänge eines Abschnitts (wie PART in scripts/town/parts.js; dort steht, warum ein Block manchmal erst mit einem späteren Abschnitt kommt)
+PART = 16
+#: Was erst hält, wenn die Wand dahinter oder der Boden darunter steht (dieselbe Liste wie HANGS in scripts/town/parts.js)
+HANGS = re.compile(r"torch|ladder|door|lantern|chain|candle|carpet|banner|bed$|_sign|button|lever|plate|rail$|flower_pot|sapling|bell|vine|tripwire|water|wheat|carrots|potatoes|beetroot|grass$|fern|tulip|bush"
+                   r"|flower|poppy|dandelion|orchid|allium|bluet|daisy|lily|peony|lilac|barley|cabbage|onion|garlic|tomato|hops|grape|chandelier|gravel|sand$|:(glow_)?frame$|skull|_head$|cocoa|lichen|amethyst_bud|coral_fan|snow_layer")
+SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def snake(wide: int, deep: int) -> list[list[int]]:
+    """Reihenfolge der Abschnitte: von der Vorderseite nach hinten, Reihe um Reihe hin und her."""
+    rank = [[0] * wide for _ in range(deep)]
+    for n in range(wide * deep):
+        j, i = divmod(n, wide)
+        rank[j][wide - 1 - i if j % 2 else i] = n
+    return rank
+
+
+def royal(plans: Plans, data: dict) -> dict:
+    """Die Königsburg: ein fertiger großer Plan. Jeder Abschnitt ist eine Reihe von Blöcken in Baureihenfolge, je Lauf sechs Ziffern:
+    Stelle im Abschnitt (mit einem Rand von einem Abschnitt ringsum), Länge nach rechts, Block."""
+    x0, y0, z0, x1, y1, z1 = data["bounds"]
+    wide, deep = -(-(x1 - x0 + 1) // PART), -(-(z1 - z0 + 1) // PART)
+    rank, table = snake(wide, deep), [plans.entry(e) for e in data["palette"]]
+    names = [plans.names[plans.palette[i][0]] for i in table]
+    air = ["a" in plans.palette[i][2] for i in table]
+    loose, wet = [bool(HANGS.search(n)) for n in names], [n in ("minecraft:water", "minecraft:flowing_water") for n in names]
+    mates = [plans.palette[i][-1].get("m", []) if isinstance(plans.palette[i][-1], dict) else [] for i in table]
+    cells = {}
+    for run in data["runs"].split(","):
+        x, y, z, p, n = map(int, run.split())
+        for k in range(n):
+            cells[x + k, y, z] = p
+    if (n := sum(not air[p] for p in cells.values())) != data["count"]:      # (Luft: ausgehobene Keller, der Graben)
+        raise ValueError(f"Königsburg: {n} statt {data['count']} Blöcke")
+
+    def part(x, z):
+        return rank[(z - z0) // PART][(x - x0) // PART] if x0 <= x <= x1 and z0 <= z <= z1 else -1
+
+    def own(x, y, z):
+        """Der letzte Abschnitt, in dem etwas Festes steht, an dem dieser Block hängen könnte."""
+        best = part(x, z)
+        for dx, dz in SIDES:
+            other = part(x + dx, z + dz)
+            if other > best and (p := cells.get((x + dx, y, z + dz))) is not None and not loose[p] and not air[p]:
+                best = other
+        return best
+
+    def goal(x, y, z, p):
+        if wet[p]:                                                        # Wasser erst, wenn ringsum alles steht: Es liefe sonst davon
+            return max(part(x + dx, z + dz) for dx in (-PART, 0, PART) for dz in (-PART, 0, PART))
+        if not loose[p]:
+            return part(x, z)
+        best = own(x, y, z)
+        for step in (1, -1):                                              # eine Kette, eine Ranke: alles, was übereinander hängt, zugleich
+            k = y + step
+            while (q := cells.get((x, k, z))) is not None and loose[q] and not wet[q]:
+                best, k = max(best, own(x, k, z)), k + step
+        return max([best, *(own(x + dx, y + dy, z + dz) for dx, dy, dz in mates[p])])
+
+    parts = [{"cells": [], "foot": [], "need": [0, 0, 0], "goods": {}} for _ in range(wide * deep)]
+    for (x, y, z), p in cells.items():
+        parts[goal(x, y, z, p)]["cells"].append((wet[p], y, loose[p], z, x, table[p]))
+    flat = data["footprint"]
+    for x, z in zip(flat[::2], flat[1::2]):
+        parts[part(x, z)]["foot"].append((z, x))
+    out, totals, reach = [], [0, 0, 0], 3 * PART
+    for n, one in enumerate(parts):
+        j, i = divmod(n, wide)
+        px, pz = x0 + (wide - 1 - i if j % 2 else i) * PART, z0 + j * PART
+        text, last = [], None
+        for _, y, _, z, x, p in sorted(one["cells"]):
+            if last and last[1:4] == [y, z, p] and last[0] + last[4] == x and last[4] < BASE:
+                last[4] += 1
+            else:
+                text.append(last := [x, y, z, p, 1])
+            *_, extra = plans.palette[p]
+            material = plans.palette[p][1]
+            if isinstance(extra, dict) and "i" in extra:
+                one["goods"][extra["i"]] = one["goods"].get(extra["i"], 0) + 1
+            elif material >= 0 and "a" not in plans.palette[p][2]:
+                one["need"][material] += 1
+        one["need"][1] += len(one["foot"])                                # das Fundament: eine Einheit Stein je Säule
+        totals = [a + b for a, b in zip(totals, one["need"])]
+        packed = "".join(digits(((y - y0) * reach + z - pz + PART) * reach + x - px + PART, 3) + digits(length - 1, 1) + digits(p, 2) for x, y, z, p, length in text)
+        out.append([px, pz, len(one["cells"]), one["need"], packed, "".join(digits((z - pz) * PART + x - px, 2) for z, x in sorted(one["foot"])), *([one["goods"]] if one["goods"] else [])])
+    if totals != data["costs"]:
+        raise ValueError(f"Königsburg: Baustoffe {totals} statt {data['costs']}")
+    stride = max(1, len(flat) // 2 // 400)
+    base = translate(plans.ctx, data["foundation"])
+    return {"box": data["bounds"], "cost": data["costs"], "n": data["count"], "beds": data["beds"], "door": data["entrance"], "base": base.name, "sample": [[flat[2 * k], flat[2 * k + 1]] for k in range(0, len(flat) // 2, stride)],
+            "parts": out}
 
 
 # ---------------------------------------------------------------------------------------------------------------- Waren
@@ -428,6 +525,9 @@ def run(ctx) -> None:
         data = files[name]
         if data["design"] >= RETIRED.get(data["type"], 0):
             all_.setdefault(data["type"], []).append(plans.plan(data))
+    castle = royal(plans, files["royal.json"])                            # (zuletzt: ihre Blöcke kommen hinten an die Liste)
+    ctx.write("bp", "scripts/data/town_royal.js", "// Erzeugt von tools/kaw/town.py aus dem Bauplan der Königsburg – nicht von Hand ändern. Aufbau: scripts/town/parts.js\n"
+              f"export const ROYAL = {js(castle)};\n")
     ctx.write("bp", "scripts/data/town_plans.js", "// Erzeugt von tools/kaw/town.py aus den Bauplänen der Java-Mod – nicht von Hand ändern. Aufbau: scripts/town/plans.js\n"
               f"export const DIGITS = {js(DIGITS)};\nexport const NAMES = {js(plans.names)};\nexport const STATES = {js(plans.states)};\nexport const PALETTE = {js(plans.palette)};\n"
               f"export const PLANS = {js(all_)};\n")
@@ -444,4 +544,4 @@ def run(ctx) -> None:
               f"export const MATERIAL = {js(values['material'])};\nexport const FOOD = {js(values['food'])};\nexport const MARKET = {js(values['market'])};\nexport const ICONS = {js(icons)};\n"
               f"/** Titel der Leute mit festem Platz: Mann und Frau, je deutsch und englisch. */\nexport const TITLES = {js(titles(ctx))};\n"
               + "/** Für eigene Baupläne: was genau so im Lager liegen muss, was Gelände ist, was niemand nachbaut. */\n" + "".join(f"export const {name} = {js(ids)};\n" for name, ids in architect(ctx).items()))
-    ctx.report(f"{sum(len(v) for v in all_.values())} Entwürfe, {len(plans.palette)} Zustände, {plans.specials} kleine Bauwerke, {len(table['offers'])} Angebote")
+    ctx.report(f"{sum(len(v) for v in all_.values())} Entwürfe, die Königsburg in {len(castle['parts'])} Abschnitten, {len(plans.palette)} Zustände, {plans.specials} kleine Bauwerke, {len(table['offers'])} Angebote")

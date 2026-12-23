@@ -10,7 +10,7 @@ import { put } from "./jobs/goods.js";
 import { find } from "./jobs/miner.js";
 import { GLUM, MERRY, UNREST, alarm, eaters, meal } from "./life.js";
 import { bounds } from "./plans.js";
-import { P, clock, dimensionOf, key, rulersOnline, save, workplaceOf } from "./state.js";
+import { P, clock, dimensionOf, greatSite, key, rulersOnline, save, workplaceOf } from "./state.js";
 import { brought, containerAt, countItem, eat, houseChest, material, nutrition, pantry, stock, storeAll, take, takeItem } from "./storage.js";
 import { DAY } from "./types.js";
 import { lack, workOf, wrapUp } from "./work.js";
@@ -70,8 +70,11 @@ export function* run(town, from, to) {
   return { built, items };
 }
 
-/** Baut (oder trägt ab), so weit Zeit und Baustoffe reichen; Generator, gibt die Zahl der Schritte zurück. */
-export function* build(town, budget) {
+/**
+ * Baut (oder trägt ab), so weit Zeit und Baustoffe reichen; Generator, gibt die Zahl der Schritte zurück. `great`: auch an einer Großbaustelle – sonst
+ * nicht: Die wächst nur, solange jemand da ist.
+ */
+export function* build(town, budget, great = false) {
   const bag = [0, 0, 0], torn = [0, 0, 0];
   let placed = 0;
   const pay = m => {
@@ -85,14 +88,17 @@ export function* build(town, budget) {
   };
   try {
     while (placed < budget && town.sites.length) {
-      const site = town.sites[0], work = workOf(town, site), before = placed;
+      const site = town.sites[0];
+      if (greatSite(site) && !great) break;
+      const work = workOf(town, site), before = placed;
+      if (!work.loaded) break;
       if (!work.down && !work.clear) yield* work.survey();
       if (!work.down && !work.clear) break;                               // nicht geladen
       while (placed < budget && work.clear?.length) {
         work.dimension.getBlock(work.clear.shift())?.setType("minecraft:air");
         if (++placed % 60 === 0) yield;
       }
-      if (work.clear && !work.clear.length) site.cleared = true;
+      if (work.clear && !work.clear.length) work.sweep();
       for (let i = site.n; i < work.total && placed < budget; i++) {
         if (work.done.has(i)) continue;
         const block = work.dimension.getBlock(work.at(i));
@@ -116,6 +122,10 @@ export function* build(town, budget) {
       }
       if (!work.finished) break;
       if (!work.down) for (const i of yield* work.review()) work.apply(i, false);
+      if (work.more) {
+        work.next();
+        continue;
+      }
       if (town.sites.includes(site)) wrapUp(work);
       if (placed === before && town.sites[0] === site) break;
     }
@@ -193,7 +203,7 @@ export const rescues = { count: 0, tell: undefined };
 export function guard(town) {
   const site = town.sites[0], at = clock();
   if (!site || site.wait !== undefined || at < DAY.work + 200 || at > DAY.builderEnd - 100 || alarm(town)) return void paces.delete(town.id);
-  const work = workOf(town, site), state = `${key(site.at)} ${site.n} ${work.done.size} ${work.clear?.length}`, pace = paces.get(town.id);
+  const work = workOf(town, site), state = `${key(site.at)} ${work.part} ${site.n} ${work.done.size} ${work.clear?.length}`, pace = paces.get(town.id);
   if (!pace || pace.state !== state) return void paces.set(town.id, { state, since: system.currentTick });
   if (system.currentTick - pace.since < STANDSTILL) return;
   paces.set(town.id, { state, since: system.currentTick });
@@ -203,5 +213,5 @@ export function guard(town) {
   if (m >= 0 && stock(town)[m] <= 0 && !town.people.some(p => p.mat?.[m] > 0)) return;
   rescues.count++;
   rescues.tell?.(town, work, crew);
-  job(build(town, Math.round(STANDSTILL * BUILD_RATE)), "Baustelle weiterschieben");
+  job(build(town, Math.round(STANDSTILL * BUILD_RATE), true), "Baustelle weiterschieben");
 }

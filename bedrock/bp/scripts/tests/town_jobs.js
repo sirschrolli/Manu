@@ -33,8 +33,9 @@ probe("town_jobs", async ({ ok, player, dimension, at, wait }) => {
   const crew = Object.fromEntries(["farmer", "lumberjack", "miner", "smith"].map(id => [id, spawnCitizen(town, id)]));
   ok(Object.values(crew).every(p => p?.work), "Nicht jeder hat seine Werkstatt");
   for (const p of Object.values(crew)) p.fed = today();
+  let deepest = Infinity;                                                 // (gerade beim Abliefern steht der Bergmann oben)
   for (let i = 0; i < 3; i++) {
-    await wait(300);
+    for (let k = 0; k < 15; k++) await wait(20), deepest = Math.min(deepest, bodyOfPerson(crew.miner)?.entity.location.y ?? Infinity);
     console.warn(`[KAW] ${names(town)}`);
   }
   const chestOf = (p, b) => bagCount(p) + (() => {
@@ -47,7 +48,7 @@ probe("town_jobs", async ({ ok, player, dimension, at, wait }) => {
   console.warn(`[KAW] nach 45 s: Bauer ${farmed}, Holz ${cut} (Baum ${dimension.getBlock(tree).typeId}), Bergmann ${dug} bei y ${bodyOfPerson(crew.miner)?.entity.location.y - at.y}, Eisen ${countItem(town, "minecraft:iron_ingot")}, Werkzeug ${town.life.toolsDay}`);
   ok(farmed >= 12, `Der Bauer hat in 45 s nur ${farmed} Stück geerntet`);
   ok(cut >= 4 && dimension.getBlock(tree).typeId !== "minecraft:oak_log", `Der Holzfäller hat nur ${cut} Stämme`);
-  ok(dug >= 3 && bodyOfPerson(crew.miner).entity.location.y < at.y - 5, `Der Bergmann hat nur ${dug} Funde`);
+  ok(dug >= 3 && deepest < at.y - 5, `Der Bergmann hat nur ${dug} Funde und war nicht tiefer als ${(deepest - at.y).toFixed(1)}`);
   ok(town.life.toolsDay === today(), "Der Schmied hat kein Werkzeug gemacht");
   let trampled = 0;
   for (const c of cropsOf(field)) if (dimension.getBlock({ x: c.x, y: c.y - 1, z: c.z }).typeId !== "minecraft:farmland") trampled++;

@@ -17,10 +17,13 @@ function look(dimension, b) {
     (stands(block) ? beds : missing).push(bed);
   }
   if (!missing.length) return beds;
-  // ein fehlendes Bett: Steht im selben Haus ein anderes?
+  // ein fehlendes Bett: Steht im selben Haus nicht weit davon ein anderes?
   const box = bounds(b), others = [];
-  for (const at of dimension.getBlocks(new BlockVolume({ x: box.x0, y: box.y0, z: box.z0 }, { x: box.x1, y: box.y1, z: box.z1 }), { includeTypes: ["minecraft:bed"] }, true).getBlockLocationIterator()) {
-    if (stands(dimension.getBlock(at)) && !planned.some(p => same(p, A(at)))) others.push(A(at));
+  for (const [x, y, z] of missing) {
+    const from = { x: Math.max(box.x0, x - MOVED), y: Math.max(box.y0, y - 4), z: Math.max(box.z0, z - MOVED) }, to = { x: Math.min(box.x1, x + MOVED), y: Math.min(box.y1, y + 4), z: Math.min(box.z1, z + MOVED) };
+    for (const at of dimension.getBlocks(new BlockVolume(from, to), { includeTypes: ["minecraft:bed"] }, true).getBlockLocationIterator()) {
+      if (stands(dimension.getBlock(at)) && ![...planned, ...others].some(p => same(p, A(at)))) others.push(A(at));
+    }
   }
   for (const gone of missing) {
     const i = others.findIndex(p => Math.abs(p[0] - gone[0]) + Math.abs(p[2] - gone[2]) <= MOVED && Math.abs(p[1] - gone[1]) <= 4);

@@ -3,7 +3,7 @@
 // einmal auf, in jeder Richtung. Ein Plan gehört dem, der ihn gezeichnet hat; er steht unter „Eigene Baupläne“ im Stadtfenster.
 //
 // Gespeichert wird je Plan ein Eintrag der Welt („kaw:plan:<Kennung>“): die verschiedenen Blöcke mit ihren Eigenschaften in allen vier Drehungen und eine
-// Liste [Stelle, Block, wie oft hintereinander]. Wie sich ein Block dreht, weiß nur das Spiel selbst: Beim Zeichnen dreht es jeden einmal hoch über dem
+// Liste [Stelle, Block, wie oft hintereinander] – ein großer Plan (parts.js) hat eine für jeden Abschnitt. Wie sich ein Block dreht, weiß nur das Spiel selbst: Beim Zeichnen dreht es jeden einmal hoch über dem
 // Gebäude. Was mehr enthält als Eigenschaften (Schrift eines Schilds, Muster eines Banners, Farbe eines Betts), liegt als kleines Bauwerk daneben.
 import { BlockPermutation, BlockVolume, ItemStack, StructureRotation, StructureSaveMode, system, world } from "@minecraft/server";
 import { on } from "../core/bus.js";
@@ -17,7 +17,9 @@ import { actionbar, german, join, lines, t, tell } from "../core/text.js";
 import { every, job, report } from "../core/time.js";
 import { MATERIAL, PRECIOUS, TERRAIN, UNBUILDABLE } from "../data/town_goods.js";
 import { blueprint, line } from "./blueprint.js";
+import { Grid, HANGS, isGreat, sheetBox, sorter } from "./parts.js";
 import { customPlans, turn } from "./plans.js";
+import { CASTLE, castle } from "./royal.js";
 import { towns } from "./state.js";
 import { extra } from "./windows.js";
 import { materialName } from "./types.js";
@@ -34,7 +36,8 @@ const precious = new Set(PRECIOUS), terrain = new Set(TERRAIN), never = new Set(
 /** Richtung eines Betts -> wo vom Fußteil aus das Kopfteil steht */
 const BED = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 const LIQUID = /:(flowing_)?(water|lava)$/;
-const HANGS = /torch|ladder|door|lantern|chain|candle|carpet|banner|bed$|_sign|button|lever|plate|rail$|flower_pot|vine|tripwire|water|wheat|carrots|potatoes|beetroot|chandelier|frame$|skull|_head$|cocoa|lichen|amethyst_bud|coral_fan|snow_layer/;
+/** Was am Boden nur liegt oder steht, braucht kein Fundament. */
+const LEANS = /torch|ladder|door|lantern|chain|candle|carpet|banner|bed$|_sign|button|lever|plate|rail$|flower_pot|vine|tripwire|water|wheat|carrots|potatoes|beetroot|chandelier|:(glow_)?frame$|skull|_head$|cocoa|lichen|amethyst_bud|coral_fan|snow_layer/;
 /** Erst ohne das, was nur gerade so ist: offen, erleuchtet, gewachsen, unter Strom. */
 const CALM = { growth: 0, "kaw:age": 0, powered_bit: false, occupied_bit: false, triggered_bit: false, honey_level: 0, composter_fill_level: 0, persistent_bit: true, redstone_signal: 0, output_lit_bit: false, extinguished: undefined };
 /** Behälter kommen leer in den Plan; diese hier tragen etwas, das man sehen soll. */
@@ -119,8 +122,16 @@ function turned(dimension, at, permutation) {
 /** Stelle des Bereichs -> Stelle des Plans, dessen Vorderseite nach Norden zeigt. */
 const laid = (front, x, z, rx, rz) => (front === 1 ? [z, rx - 1 - x] : front === 2 ? [rx - 1 - x, rz - 1 - z] : front === 3 ? [rz - 1 - z, x] : [x, z]);
 
+/** Eine Stelle als eine einzige Zahl – Lage, Reihe, Spalte, Block (0: ausgehoben): So sind auch hunderttausend schnell sortiert und brauchen wenig Platz. */
+const SIDE = 512, MANY = 16384;
+const pack = (y, z, x, n) => ((y * SIDE + z) * SIDE + x) * MANY + n;
+const unpack = value => {
+  const n = value % MANY, at = (value - n) / MANY;
+  return [at % SIDE, Math.floor(at / (SIDE * SIDE)), Math.floor(at / SIDE) % SIDE, n];
+};
+
 /**
- * Vermisst einen Bereich: { size, ground, palette: [[id, Baustoff, [Eigenschaften je Drehung], kleines Bauwerk oder 0, Grunddrehung, andere Teile]], cells: [[x, y, z, Nummer]] …} – als Generator.
+ * Vermisst einen Bereich: { palette: [[id, Baustoff, [Eigenschaften je Drehung], kleines Bauwerk oder 0, Grunddrehung, andere Teile]], cells: [Zahl …], left } – als Generator.
  * Gelände unter der Bodenlinie bleibt, wie es ist (und wo unter ihr Luft ist, wird ein Keller ausgehoben).
  */
 export function* measure(id, dimension, min, max, ground, front, progress = () => {}) {
@@ -177,39 +188,93 @@ export function* measure(id, dimension, min, max, ground, front, progress = () =
         const [px, pz] = laid(front, x, z, rx, rz);
         if (block.isAir || skipped(block.permutation, block)) {
           if (!block.isAir && !(LIQUID.test(block.typeId) && block.permutation.getState("liquid_depth"))) left.set(block.typeId, (left.get(block.typeId) ?? 0) + 1);
-          if (below && block.isAir) cells.push([px, y, pz, -1]);
+          if (below && block.isAir) cells.push(pack(y, pz, px, 0));
           continue;
         }
         if (below && isTerrain(block.typeId)) continue;
-        cells.push([px, y, pz, number(calm(block.permutation), at)]);
+        cells.push(pack(y, pz, px, number(calm(block.permutation), at) + 1));
       }
     }
   }
-  const real = cells.filter(c => c[3] >= 0);
-  if (!real.length) throw new Error("empty");
-  // leere Ränder abschneiden; die Mitte der Grundfläche liegt bei null
-  const low = [0, 2].map(i => Math.min(...real.map(c => c[i]))), high = [0, 2].map(i => Math.max(...real.map(c => c[i]))), size = [high[0] - low[0] + 1, 0, high[1] - low[1] + 1];
-  const ox = low[0] + Math.floor((size[0] - 1) / 2), oz = low[1] + Math.floor((size[2] - 1) / 2);
-  const inside = cells.filter(c => c[0] >= low[0] && c[0] <= high[0] && c[2] >= low[1] && c[2] <= high[1]).map(([x, y, z, n]) => [x - ox, y - ground, z - oz, n]);
-  const top = Math.max(...inside.map(c => c[1])), bottom = Math.min(0, ...inside.map(c => c[1]));
-  size[1] = top - bottom + 1;
-  return { size, ground: -bottom, palette, cells: inside, left, box: [low[0] - ox, bottom, low[1] - oz, high[0] - ox, top, high[1] - oz] };
+  return { palette, cells, left };
 }
 
-/** In Baureihenfolge: Lage für Lage, in jeder erst, was von allein steht, dann, was daran hängt. */
-function ordered({ palette, cells }) {
-  const late = palette.map(([id]) => HANGS.test(id));
-  return cells.sort((a, b) => a[1] - b[1] || (late[a[3]] ? 1 : 0) - (late[b[3]] ? 1 : 0) || a[2] - b[2] || a[0] - b[0]);
-}
-/** Gleiche Blöcke hintereinander auf einmal: [x, y, z, Nummer, wie viele nach rechts] */
-function packed(cells) {
-  const out = [];
-  for (const [x, y, z, n] of cells) {
-    const last = out[out.length - 1];
-    if (last && last[1] === y && last[2] === z && last[3] === n && last[0] + last[4] === x) last[4]++;
-    else out.push([x, y, z, n, 1]);
+/**
+ * Aus den vermessenen Stellen wird der Plan: leere Ränder ab, die Mitte der Grundfläche bei null, alles in Baureihenfolge – Lage für Lage, in jeder erst, was
+ * von allein steht, dann, was daran hängt; ein großer Plan in Abschnitten. Generator; gibt { data, size, ground, n, cost, precious }.
+ */
+export function* composed({ palette, cells }, ground) {
+  let count = 0, x0 = SIDE, x1 = -1, z0 = SIDE, z1 = -1, top = 0, bottom = ground;
+  for (let i = 0; i < cells.length; i++) {
+    if (i % 5000 === 4999) yield;
+    const [x, , z, n] = unpack(cells[i]);
+    if (n) count++, x0 = Math.min(x0, x), x1 = Math.max(x1, x), z0 = Math.min(z0, z), z1 = Math.max(z1, z);
   }
-  return out.map(run => run.join(" ")).join(",");
+  if (!count) throw new Error("empty");
+  const ox = x0 + Math.floor((x1 - x0) / 2), oz = z0 + Math.floor((z1 - z0) / 2), inside = (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+  for (let i = 0; i < cells.length; i++) {
+    if (i % 5000 === 4999) yield;
+    const [x, y, z] = unpack(cells[i]);
+    if (inside(x, z)) top = Math.max(top, y), bottom = Math.min(bottom, y);
+  }
+  const box = [x0 - ox, bottom - ground, z0 - oz, x1 - ox, top - ground, z1 - oz], great = isGreat({ type: "custom", box });
+  const kinds = palette.map(([id, material, states, , , mates]) => ({ id, material, mates, state: states[0], hangs: HANGS.test(id), wet: LIQUID.test(id), leans: LEANS.test(id) || LIQUID.test(id) }));
+  // ein großer: Was fest steht, entscheidet, zu welchem Abschnitt gehört, was daran hängt
+  const solid = new Grid(great ? box : [0, 0, 0, 0, 0, 0]), loose = new Grid(great ? box : [0, 0, 0, 0, 0, 0]), dug = new Grid([box[0], 0, box[2], box[3], 0, box[5]]);
+  for (let i = 0; i < cells.length; i++) {
+    if (i % 5000 === 4999) yield;
+    const [x, y, z, n] = unpack(cells[i]), kind = kinds[n - 1];
+    if (!inside(x, z)) continue;
+    if (y < ground) dug.add(x - ox, 0, z - oz);
+    if (great && kind && !kind.wet) (kind.hangs ? loose : solid).add(x - ox, y - ground, z - oz);
+  }
+  const { goal, corner, of, count: many } = great ? sorter(box, solid, loose) : { goal: () => 0, corner: () => [0, 0], of: () => 0, count: 1 };
+  // sortiert wird eine einzige Zahl: Abschnitt, Wasser zuletzt, Lage, was hängt, Reihe, Spalte, Block
+  const keys = new Float64Array(cells.length);
+  let used = 0;
+  for (let i = 0; i < cells.length; i++) {
+    if (i % 2000 === 1999) yield;
+    const [x, y, z, n] = unpack(cells[i]), kind = kinds[n - 1];
+    if (!inside(x, z)) continue;
+    const part = great && kind ? goal(x - ox, y - ground, z - oz, kind) : of(x - ox, z - oz);
+    keys[used++] = pack(((part * 2 + (great && kind?.wet ? 1 : 0)) * 256 + y) * 2 + (kind?.hangs ? 1 : 0), z, x, n);
+  }
+  const order = keys.subarray(0, used).sort();
+  yield;
+  const parts = Array.from({ length: many }, (_, k) => ({ corner: corner(k), n: 0, need: [0, 0, 0], goods: new Map(), runs: [], foot: [] })), beds = [];
+  let door, score = Infinity, last;
+  for (let i = 0; i < used; i++) {
+    if (i % 3000 === 2999) yield;
+    const [px, step, pz, n] = unpack(order[i]), high = Math.floor(step / 2), y = high % 256 - ground, part = parts[Math.floor(high / 512)], x = px - ox, z = pz - oz, kind = kinds[n - 1];
+    part.n++;
+    if (last && last.part === part && last.y === y && last.z === z && last.n === n && last.x + last.long === x) last.long++;
+    else part.runs.push(last = { part, x, y, z, n, long: 1 });
+    if (!kind) continue;
+    const { id, material, state } = kind;
+    if (material === 3) part.goods.set(id, (part.goods.get(id) ?? 0) + 1);
+    else if (material >= 0) part.need[material]++;
+    if (y === 0 && !kind.leans && !dug.has(x, 0, z)) parts[of(x, z)].foot.push(`${x} ${z}`);
+    if (id === "minecraft:bed" && state.head_piece_bit) beds.push([x, y, z]);
+    const far = z * 1000 + Math.abs(2 * x) * 4 + y;
+    if (/_door$/.test(id) && !/trapdoor/.test(id) && !state.upper_block_bit && far < score) [door, score] = [[x, y, z], far];
+  }
+  const cost = [0, 0, 0], precious = new Map(), foot = parts.flatMap(part => part.foot), text = part => part.runs.map(run => `${run.x} ${run.y} ${run.z} ${run.n - 1} ${run.long}`).join(",");
+  for (const part of parts) {
+    part.need[FOUNDATION] += part.foot.length;                            // das Fundament: eine Einheit je Säule
+    part.need.forEach((n, m) => (cost[m] += n));
+    for (const [id, n] of part.goods) precious.set(id, (precious.get(id) ?? 0) + n);
+  }
+  const data = { v: 1, box, palette, beds, door };
+  if (!great) data.cells = text(parts[0]);
+  else {
+    data.sample = foot.filter((_, i) => i % Math.max(1, Math.floor(foot.length / 400)) === 0).map(at => at.split(" ").map(Number));
+    data.parts = [];
+    for (const part of parts) {
+      data.parts.push([...part.corner, part.n, part.need, [...part.goods], text(part), part.foot.join(",")]);
+      yield;
+    }
+  }
+  return { data, size: [box[3] - box[0] + 1, box[4] - box[1] + 1, box[5] - box[2] + 1], ground: -box[1], n: count, cost, precious: [...precious] };
 }
 
 // ------------------------------------------------------------------------------------------------ Der fertige Plan
@@ -230,27 +295,56 @@ class Own {
   }
 }
 const AIR = ["minecraft:air", -1, [{}, {}, {}, {}]];
+/** Baustoff des Fundaments: Stein */
+const FOUNDATION = 1;
+/** Eine Liste von Läufen als Stellen: { n, x, y, z, piece } */
+function laidOut(text, pieces, air) {
+  const runs = text ? text.split(",").map(run => run.split(" ").map(Number)) : [], n = runs.reduce((sum, run) => sum + run[4], 0);
+  const x = new Int16Array(n), y = new Int16Array(n), z = new Int16Array(n), p = new Int16Array(n);
+  let i = 0;
+  for (const [x0, y0, z0, number, long] of runs) for (let k = 0; k < long; k++, i++) [x[i], y[i], z[i], p[i]] = [x0 + k, y0, z0, number];
+  return { n, x, y, z, piece: k => pieces[p[k]] ?? air };
+}
 /** Der Plan zu einer Kennung, wie ihn plans.js braucht; undefined: Es gibt ihn nicht. */
 function find(id) {
+  if (id === CASTLE) return castle();
   if (ready.has(id)) return ready.get(id);
-  const info = index.data.plans[id], data = info && read(world, keyOf(id), undefined);
+  const info = index.data.plans[id];
+  let data = info && read(world, keyOf(id), undefined);
   if (!data) return void (info && report("Architekt", new Error(`Der Plan ${id} fehlt`)));
-  const pieces = data.palette.map(entry => new Own(entry)), air = new Own(AIR), runs = data.cells.split(",").map(run => run.split(" ").map(Number)), n = runs.reduce((sum, run) => sum + run[4], 0);
-  const x = new Int16Array(n), y = new Int16Array(n), z = new Int16Array(n), p = new Int16Array(n), dug = new Set(), floor = [];
-  let i = 0;
-  for (const [x0, y0, z0, number, long] of runs) {
-    for (let k = 0; k < long; k++, i++) {
-      [x[i], y[i], z[i], p[i]] = [x0 + k, y0, z0, number];
-      if (y0 < 0) dug.add(`${x0 + k},${z0}`);
-      else if (y0 === 0 && number >= 0 && !HANGS.test(pieces[number].id) && !pieces[number].water) floor.push([x0 + k, z0]);
-    }
-  }
+  if (!data.parts && isGreat({ type: "custom", box: data.box })) write(world, keyOf(id), (data = divided(data)));
+  const pieces = data.palette.map(entry => new Own(entry)), air = new Own(AIR);
   const plan = {
-    type: "custom", d: 0, id, name: info.name, box: data.box, cost: info.cost, price: info.price, n, x, y, z, piece: k => pieces[p[k]] ?? air, foot: floor.filter(([a, b]) => !dug.has(`${a},${b}`)), yard: [],
-    base: BlockPermutation.resolve("minecraft:cobblestone"), baseMaterial: 1, beds: data.beds, door: data.door, marks: [], at: {}, print: `${id}/${n}`, precious: info.precious,
+    type: "custom", d: 0, id, name: info.name, box: data.box, cost: info.cost, price: info.price, base: BlockPermutation.resolve("minecraft:cobblestone"), baseMaterial: FOUNDATION, beds: data.beds, door: data.door,
+    marks: [], at: {}, precious: info.precious,
   };
+  if (data.parts) {
+    Object.assign(plan, {
+      n: info.n, print: `${id}/${info.n}`, sample: data.sample,
+      parts: data.parts.map(([x, z, n, need, goods, cells, foot]) => {
+        const columns = foot ? foot.split(",").map(at => at.split(" ").map(Number)) : [];
+        return { corner: [x, z], n, columns: columns.length, need, goods, sheet: () => ({ box: sheetBox([x, z], data.box), ...laidOut(cells, pieces, air), foot: columns, yard: [] }) };
+      }),
+    });
+  } else {
+    const all = laidOut(data.cells, pieces, air), dug = new Set(), floor = [];
+    for (let i = 0; i < all.n; i++) {
+      const piece = all.piece(i);
+      if (all.y[i] < 0) dug.add(`${all.x[i]},${all.z[i]}`);
+      else if (all.y[i] === 0 && !piece.air && !LEANS.test(piece.id) && !piece.water) floor.push([all.x[i], all.z[i]]);
+    }
+    Object.assign(plan, all, { foot: floor.filter(([x, z]) => !dug.has(`${x},${z}`)), yard: [], print: `${id}/${all.n}` });
+  }
   ready.set(id, plan);
   return plan;
+}
+/** Ein großer Plan aus einer früheren Fassung: jetzt in Abschnitten. */
+function divided({ box, palette, cells }) {
+  const all = laidOut(cells, palette.map((_, i) => i), -1), work = composed({ palette, cells: Array.from({ length: all.n }, (_, i) => pack(all.y[i] - box[1], all.z[i] - box[2], all.x[i] - box[0], all.piece(i) + 1)) }, -box[1]);
+  for (;;) {
+    const { value, done } = work.next();
+    if (done) return value.data;
+  }
 }
 customPlans.find = find;
 
@@ -278,23 +372,16 @@ export async function draw(player, dimension, min, max, { name, ground, front })
   const id = `p${index.data.next++}`;
   index.touch();
   const show = part => player.isValid && actionbar(player, "§b", t("message.kingdomsatwar.architect.scanning", Math.round(part * 100)));
-  const plan = await new Promise(done => job(scanning(player, done, measure(id, dimension, min, max, ground, front, show)), "Vermessen"));
+  const drawing = function* () {
+    const raw = yield* measure(id, dimension, min, max, ground, front, show);
+    return { left: raw.left, ...yield* composed(raw, ground) };
+  };
+  const plan = await new Promise(done => job(scanning(player, done, drawing()), "Vermessen"));
   if (!plan || !player.isValid) return undefined;
   if (!free && takeItems(player, PAPER, 1) < 1) return say(player, "no_paper");
-  const cells = ordered(plan), cost = [0, 0, 0], wanted = new Map(), beds = [], real = cells.filter(c => c[3] >= 0);
-  let door, score = Infinity;
-  for (const [x, y, z, n] of real) {
-    const [block, material, states] = plan.palette[n];
-    if (material === 3) wanted.set(block, (wanted.get(block) ?? 0) + 1);
-    else if (material >= 0) cost[material]++;
-    if (block === "minecraft:bed" && states[0].head_piece_bit) beds.push([x, y, z]);
-    if (/_door$/.test(block) && !/trapdoor/.test(block) && !states[0].upper_block_bit && z * 1000 + Math.abs(2 * x) * 4 + y < score) [door, score] = [[x, y, z], z * 1000 + Math.abs(2 * x) * 4 + y];
-  }
-  const info = { name: clean(name), author: player.id, authorName: player.name, size: plan.size, ground: plan.ground, n: real.length, cost, precious: [...wanted], price: 9 + Math.floor(real.length / 8), at: Date.now() };
-  write(world, keyOf(id), { v: 1, box: plan.box, palette: plan.palette, cells: packed(cells), beds, door });
+  const info = { name: clean(name), author: player.id, authorName: player.name, size: plan.size, ground: plan.ground, n: plan.n, cost: plan.cost, precious: plan.precious, price: 9 + Math.floor(plan.n / 8), at: Date.now() };
+  write(world, keyOf(id), plan.data);
   index.data.plans[id] = info;
-  const own = find(id);
-  cost[own.baseMaterial] += own.foot.length;                              // das Fundament: eine Einheit je Säule
   index.now();
   hand(player, blueprint("custom", 0, id));
   sound(dimension, "ui.cartography_table.take_result", player.location);
@@ -385,6 +472,7 @@ extra.plans = async player => {
   await list(player, {
     title: t("kaw.town.architect.title"), body: all.length ? undefined : lines(t("message.kingdomsatwar.architect.how"), join("§7", t(`${A}save_hint`))),
     entries: [
+      { text: join("§6", t("gui.kingdomsatwar.town.import.royal")), info: join("§8", t("gui.kingdomsatwar.town.import.royal.info")), icon: "textures/kaw/item/gemstone_crown", run: () => royal(player) },
       ...all.map(([id, info]) => ({ text: info.name, info: join("§8", `${info.size[0]} × ${info.size[1] - info.ground} × ${info.size[2]} · `, t(`${A}blocks`, info.n)), icon: "textures/kaw/item/blueprint", run: () => one(player, id, info) })),
       { text: t("kaw.town.architect.rod"), icon: "textures/kaw/item/surveyors_rod", run: () => rod(player) },
       { text: t("kaw.town.stall.close"), run: () => undefined },
@@ -394,6 +482,17 @@ extra.plans = async player => {
 function rod(player) {
   hand(player, new ItemStack("kingdomsatwar:surveyors_rod"));
   tell(player, "§7", t("message.kingdomsatwar.architect.how"));
+}
+/** Die Königsburg: ein fertiger Plan, den jeder abzeichnen darf. */
+async function royal(player) {
+  const plan = castle(), R = "gui.kingdomsatwar.town.import.royal";
+  await list(player, {
+    title: t(R), body: lines(...[1, 2, 3].map(i => t(`${R}.hint${i}`)), "", join("§7", t(`${A}blocks`, plan.n)), join("§7", t(`${A}price`), " ", coins(plan.price)), needs(plan)),
+    entries: [
+      { text: t("kaw.town.architect.copy"), info: join("§8", t(`${A}paper`)), icon: "textures/items/paper", run: () => copy(player, CASTLE) },
+      { text: t("kaw.town.stall.close"), run: () => extra.plans(player) },
+    ],
+  });
 }
 async function one(player, id, info) {
   await list(player, {

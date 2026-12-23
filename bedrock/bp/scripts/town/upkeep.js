@@ -6,7 +6,7 @@ import { t, tell } from "../core/text.js";
 import { job } from "../core/time.js";
 import { changed } from "../core/walk.js";
 import { settle } from "./beds.js";
-import { bounds, middle, planOf, spot } from "./plans.js";
+import { bounds, isGreat, middle, planOf, spot } from "./plans.js";
 import { P, contains, dimensionOf, key, rules, rulersOnline, same, save } from "./state.js";
 import { MAX_SITES, isGrowth, isWater, nameOf, startSite } from "./sites.js";
 import { containerAt, store } from "./storage.js";
@@ -20,7 +20,8 @@ export const stateOf = (town, b) => states.get(id(town, b)) ?? { missing: 0, tot
 export const isDamaged = s => s.missing >= 4 && s.missing / s.total >= 0.04;
 const busy = (town, b) => town.sites.some(site => same(site.at, b.at));
 export const damaged = (town, b) => isDamaged(stateOf(town, b)) && !busy(town, b);
-const large = b => !!b.plan && (planOf(b)?.n ?? LARGE + 1) > LARGE;
+/** Zu groß, um ihn nachzuzählen, auszubessern oder abzureißen: eine Burg. */
+const large = b => !!b.plan && (!planOf(b) || isGreat(planOf(b)) || planOf(b).n > LARGE);
 export const forget = (town, b) => {
   states.delete(id(town, b));
   suspects.delete(id(town, b));

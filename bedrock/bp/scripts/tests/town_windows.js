@@ -5,7 +5,8 @@ import { give, total } from "../core/coins.js";
 import { citizensOf } from "../town/citizens.js";
 import { viewOf } from "../town/blueprint.js";
 import { bounds } from "../town/plans.js";
-import { ownTown, removeTown } from "../town/state.js";
+import { mayFound } from "../town/founding.js";
+import { ownTown, removeTown, towns } from "../town/state.js";
 import { points } from "../town/reputation.js";
 import { advice } from "../town/advice.js";
 
@@ -17,10 +18,12 @@ probe("town_windows", async ({ ok, equal, player, dimension, at, wait }) => {
   me.runCommand("clear @s");
   const bag = me.getComponent("minecraft:inventory").container, banner = { x: at.x - 10, y: at.y, z: at.z - 14 };
   bag.setItem(0, new ItemStack("kingdomsatwar:town_banner"));
-  await act("useOnBlock", 0, { ...banner, y: at.y - 1 }, "Up");
-  await wait(8);
+  for (let go = 0; go < 3 && !ownTown(me.id); go++) {                     // (gleich nach dem Beitreten hört der Server einen Klick manchmal noch nicht)
+    await act("useOnBlock", 0, { ...banner, y: at.y - 1 }, "Up");
+    for (let i = 0; i < 10 && !ownTown(me.id); i++) await wait(4);
+  }
   const town = ownTown(me.id);
-  if (!ok(town, "keine Siedlung")) return;
+  if (!ok(town, `keine Siedlung: dort steht ${dimension.getBlock(banner)?.typeId}, Antwort ${mayFound(me, dimension, banner).result}, in der Hand ${bag.getItem(0)?.typeId}, sonst ${towns().map(one => `${one.name} ${one.banner}`)}`)) return;
   dimension.getBlock({ x: banner.x + 2, y: at.y, z: banner.z }).setType("minecraft:barrel");
   give(me, 300);
   const tap = async list => {

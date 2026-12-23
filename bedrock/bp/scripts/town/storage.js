@@ -33,11 +33,15 @@ export function nutrition(id) {
 
 /** Alle Truhen in einem Kasten; eine Doppeltruhe zählt einmal. */
 function scan(dimension, box, out) {
-  let found;
-  try {
-    found = [...dimension.getBlocks(new BlockVolume({ x: box.x0, y: box.y0, z: box.z0 }, { x: box.x1, y: box.y1, z: box.z1 }), { includeTypes: CHESTS }, true).getBlockLocationIterator()];
-  } catch {
-    return;                                                               // nicht geladen
+  const found = [], STEP = 32;                                            // (mehr als 32768 Blöcke auf einmal sieht das Spiel nicht durch)
+  for (let x = box.x0; x <= box.x1; x += STEP) {
+    for (let z = box.z0; z <= box.z1; z += STEP) {
+      try {
+        found.push(...dimension.getBlocks(new BlockVolume({ x, y: box.y0, z }, { x: Math.min(box.x1, x + STEP - 1), y: box.y1, z: Math.min(box.z1, z + STEP - 1) }), { includeTypes: CHESTS }, true).getBlockLocationIterator());
+      } catch {
+        // nicht geladen
+      }
+    }
   }
   found.sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
   for (const at of found) {

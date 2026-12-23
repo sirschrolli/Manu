@@ -39,6 +39,8 @@ const AWAY = [16, 30], MOST = 3, HOME = 7;
 const SLEEP = 12500, WAKE = 23500, LATE = 14000, LEAVE = [600, 1800];
 /** Der Söldner: so lange dient er, das kostet er, so viel hält er aus, so hart schlägt er zu. */
 const SERVICE = 24000, HIRE = 27, MAP = { pilgrim: 30, merchant: 40, mercenary: 30 }, ARMOR = 6, SWORD = 6;
+/** Er schlägt schneller zu als ein Ungeheuer: Eines allein besiegt er sicher, gegen drei braucht er seinen Herrn. */
+const SWING = 14;
 const STATE = "kaw:trip";
 
 /** Gästebuch „x,y,z“ -> an welchem Tag zuletzt Reisende einkehrten */
@@ -418,7 +420,7 @@ function* service(body) {
       if (far > 24 || body.lagging && far > 9) {
         catchUp(body, lord);
         body.lagging = false;
-      } else if (foe) attack(body, foe, { damage: SWORD });
+      } else if (foe) attack(body, foe, { damage: SWORD, pause: SWING });
       else if (far > (body.near ? 4.5 : 2.8)) {
         body.near = false;
         const state = walkTo(entity, lord.location, { speed: far > 8 ? RUN : HURRY, reach: 2.4, up: 3, jump: false });

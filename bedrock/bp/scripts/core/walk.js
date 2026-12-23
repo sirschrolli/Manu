@@ -6,6 +6,7 @@
 //      "there"  ist da (näher als `reach`)       "going"  unterwegs (oder sucht noch)
 //      "lost"   es gibt keinen Weg; er steht so nah am Ziel, wie es ging – nach acht Sekunden (sieht es niemand: nach zwei) wird er hingesetzt
 //               und gilt als da; `wait` ändert die Frist (Ticks), mit jump: false bleibt er stehen; strict: true geht gar nicht erst los
+//      `fields: true`: Er darf über Felder gehen (der Bauer), alle anderen gehen lieber weit darum herum
 //   stopWalk(wesen)          anhalten
 //   walking(wesen)           geht er gerade?
 //   seen(dimension, ort)     könnte es ein Spieler sehen?
@@ -106,6 +107,7 @@ class Ground {
   constructor(dimension) {
     this.dimension = dimension;
     this.cells = memo(dimension);
+    this.field = 5;                                                       // so viel kostet ein Schritt über ein Feld
   }
 
   kind(x, y, z) {
@@ -133,7 +135,7 @@ class Ground {
     const below = this.kind(x, y - 1, z);
     if (below === ROAD) return 0.8 + (here === FREE ? 0 : 2);
     if (below === FULL) return 1 + (here === FREE ? 0 : 2);
-    if (below === FIELD) return 5;
+    if (below === FIELD) return this.field;
     return 0;
   }
 
@@ -228,8 +230,9 @@ function footing(ground, from) {
     for (let z = cz - 2; z <= cz + 2; z++) {
       for (let y = cy + 1; y >= cy - 3; y--) {
         const cost = ground.cost(x, y, z);
-        if (!(cost > 0 && cost < 4)) continue;
-        const far = Math.hypot(x + 0.5 - from.x, z + 0.5 - from.z) + Math.abs(y + ground.lift(x, y, z) - from.y) * 0.7;
+        if (!(cost > 0)) continue;
+        // (lieber auf festen Boden – aber wer im Feld am Zaun steht, beginnt im Feld und nicht dahinter)
+        const far = Math.hypot(x + 0.5 - from.x, z + 0.5 - from.z) + Math.abs(y + ground.lift(x, y, z) - from.y) * 0.7 + (cost >= 4 ? 0.5 : 0);
         if (far < least) [best, least] = [[x, y, z], far];
       }
     }
@@ -241,8 +244,9 @@ function footing(ground, from) {
  * Sucht einen Weg; ein Generator, der nach je sechzig Schritten Luft holt. Ergebnis: { points, reached } – `points` sind Stehplätze
  * ({ x, y, z, climb, gate }), der letzte liegt am Ziel oder (reached: false) so nah daran, wie es geht.
  */
-export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMIT } = {}) {
+export function* search(dimension, from, to, { reach = 1, up = 1.6, limit = LIMIT, fields = false } = {}) {
   const ground = new Ground(dimension);
+  if (fields) ground.field = 1.5;
   let sx = Math.floor(from.x), sy = Math.floor(from.y + 0.05), sz = Math.floor(from.z);
   if (!ground.cost(sx, sy, sz)) [sx, sy, sz] = footing(ground, from) ?? [sx, sy, sz];
   const tx = to.x - 0.5, ty = to.y, tz = to.z - 0.5, close = Math.max(0, reach - 0.35) ** 2, gx = Math.floor(to.x), gz = Math.floor(to.z);
@@ -402,7 +406,7 @@ export const tally = { walks: 0, arrived: 0, hops: 0, jumps: 0, lost: 0, searche
 
 const near = (p, to, reach, up = 1.6) => (p.x - to.x) ** 2 + (p.z - to.z) ** 2 <= reach * reach && Math.abs(p.y - to.y) <= up;
 
-export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = true, wait = 160, limit = LIMIT, strict = false } = {}) {
+export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = true, wait = 160, limit = LIMIT, strict = false, fields = false } = {}) {
   let walk = walks.get(entity.id);
   if (near(entity.location, to, reach, up)) {
     if (walk) finish(walk);
@@ -413,7 +417,7 @@ export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = t
     return "there";
   }
   if (!walk || walk.settled) {
-    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, wait, limit, strict, index: 0, since: system.currentTick, stuck: 0, tries: 0, next: system.currentTick + REPLAN, turns: 0 };
+    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, wait, limit, strict, fields, index: 0, since: system.currentTick, stuck: 0, tries: 0, next: system.currentTick + REPLAN, turns: 0 };
     walks.set(entity.id, walk);
     tally.walks++;
     ask(walk);
@@ -437,6 +441,7 @@ function aimAnew(walk, to, reach, up, shift) {
   walk.up = up;
   walk.lost = undefined;
   walk.tries = 0;
+  walk.gap = undefined;
   walk.again = true;
   if (shift < 9) return;
   walk.since = system.currentTick;
@@ -530,6 +535,12 @@ function step(walk, now) {
       walk.tries++;
       return ask(walk);
     }
+    // ein weiter Weg wird stückweise gesucht: weiter, solange er dem Ziel dabei näher kommt
+    const gap = Math.hypot(walk.to.x - p.x, walk.to.y - p.y, walk.to.z - p.z);
+    if (!walk.reached && !(gap > walk.gap - 6)) {
+      walk.gap = gap;
+      return ask(walk);
+    }
     if (!walk.lost) {
       walk.lost = now;
       tally.lost++;
@@ -555,7 +566,8 @@ function step(walk, now) {
     if (!climbing) return step(walk, now);
     return;
   }
-  // Türen und Tore auf dem nächsten Stück
+  // Türen und Tore auf dem nächsten Stück – und die, in der er steht (sie schlug eben zu, oder der Baumeister hat sie um ihn herum eingesetzt)
+  if (walk.index === 1 && points[0].gate && Math.hypot(points[0].x - p.x, points[0].z - p.z) < 0.8) openGate(entity.dimension, points[0], points[1]);
   for (let i = Math.max(1, walk.index); i < Math.min(points.length, walk.index + 2); i++) {
     if (points[i].gate && Math.hypot(points[i].x - p.x, points[i].z - p.z) < 2) openGate(entity.dimension, points[i], points[i - 1]);
   }
@@ -597,9 +609,43 @@ function step(walk, now) {
       speed = Math.min(0.08, flat);
     } else lift = 0.07 - vy;                                              // … dann hinüber, ohne abzurutschen
   }
-  const fx = flat > 1e-3 ? dx / flat * speed : 0, fz = flat > 1e-3 ? dz / flat * speed : 0;
+  const [ax, az] = climbing || flat < 0.3 ? [dx, dz] : bearing(walk, before, next, p, now), long = Math.hypot(ax, az) || 1;
+  const fx = flat > 1e-3 ? ax / long * speed : 0, fz = flat > 1e-3 ? az / long * speed : 0;
   entity.applyImpulse({ x: fx - vx, y: lift, z: fz - vz });
-  if (flat > 0.3) turn(walk, Math.atan2(-dx, dz) * 180 / Math.PI);
+  if (flat > 0.3) turn(walk, Math.atan2(-ax, az) * 180 / Math.PI);
+}
+
+/** So weit voraus (Blöcke) zielt er auf seiner Linie. */
+const AHEAD = 1.2, DODGE = 11;
+/**
+ * Wohin er steuert: auf die Linie zwischen den beiden Punkten, nicht bloß auf den nächsten Punkt – nur auf ihr ist ringsum Platz; wer daneben geht, bleibt
+ * an der nächsten Mauerecke hängen. Kommt er trotzdem nicht voran (jemand steht im Weg), weicht er ein paar Schritte zur Seite aus.
+ */
+function bearing(walk, before, next, p, now) {
+  let x = next.x - p.x, z = next.z - p.z;
+  if (before) {
+    const lx = next.x - before.x, lz = next.z - before.z, length = Math.hypot(lx, lz);
+    if (length > 0.1) {
+      const t = Math.min(1, Math.max(0, ((p.x - before.x) * lx + (p.z - before.z) * lz) / (length * length)) + AHEAD / length);
+      x = before.x + lx * t - p.x;
+      z = before.z + lz * t - p.z;
+    }
+  }
+  if (walk.stuck > 0 && walk.stuck % 30 === 15) {
+    walk.side = -(walk.side ?? (walk.token % 2 ? 1 : -1));
+    walk.dodge = now + DODGE;
+  }
+  if (!(walk.dodge > now)) return [x, z];
+  const { dimension } = walk.entity, long = Math.hypot(x, z) || 1;
+  for (const side of [walk.side, -walk.side]) {
+    // fast quer zum Weg, ein wenig nach vorn – wenn dort Boden ist
+    const sx = (x * 0.35 - z * side) / long, sz = (z * 0.35 + x * side) / long;
+    if (standable(dimension, { x: p.x + sx * 0.8, y: p.y + 0.2, z: p.z + sz * 0.8 })) {
+      walk.side = side;
+      return [sx, sz];
+    }
+  }
+  return [x, z];
 }
 
 /** Drängen sich zwei vor derselben Tür, kommt keiner hindurch: Wer weiter weg ist, lässt den anderen vor. */

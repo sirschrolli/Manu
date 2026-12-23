@@ -5,13 +5,14 @@
 //            rulers:    [{ id, name }]                          Mitregenten (höchstens sieben)
 //            people:    [{ id, e, job, name, look, bed, work }] e: Kennung des Wesens; bed: [x, y, z]; work: Ursprung der Werkstatt „x,y,z“
 //            buildings: [{ type, at, r, d, plan, print }]       siehe plans.js
-//            sites:     [{ type, at, r, d, plan, kind, n, fast, wait }]   Baustellen; kind: build, repair, demolish, clear; n: Fortschritt
+//            sites:     [{ type, at, r, d, plan, kind, n, part, from, cleared, fast, wait }]   Baustellen; kind: build, repair, demolish, clear; n: Fortschritt;
+//                       part: Abschnitt einer Großbaustelle, in dem n zählt; from: bis zu welchem sie stand, als sie aufgegeben wurde; cleared: geräumt
 //            life:      { settlers, settlerDay, toolsDay, griefDay, larder, gone }
 //            rule:      { tax, mood, treasury, day, decree, decreeDay, levyDay, rebels, risen } }
 import { world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { book } from "../core/store.js";
-import { bounds, inside, planOf, spot } from "./plans.js";
+import { bounds, inside, isGreat, planOf, spot } from "./plans.js";
 import { BUILDINGS, CAMP, DAY, JOBS, TIERS, VILLAGE } from "./types.js";
 
 const VERSION = 1;
@@ -121,9 +122,8 @@ export const person = (town, id) => town.people.find(p => p.id === id);
 export const workers = (town, b) => town.people.filter(p => p.work === key(b.at)).length;
 export const workplaceOf = (town, p) => (p.work ? town.buildings.find(b => key(b.at) === p.work) : undefined);
 
-/** Eine Großbaustelle (ein eigener Plan ab dieser Größe) lockt vier Baumeister mehr an. */
-export const GREAT = 6000;
-export const greatSite = site => !!site.plan && (planOf(site)?.n ?? 0) >= GREAT;
+/** Eine Großbaustelle (ein eigener Plan ab vierzig Blöcken Breite) lockt vier Baumeister mehr an. */
+export const greatSite = site => !!site.plan && !!planOf(site) && isGreat(planOf(site));
 
 /** Wie viele dieses Berufs Arbeit fänden. */
 export function jobs(town, job) {

@@ -15,7 +15,7 @@ import { crown } from "./coronation.js";
 import { window as banner } from "./founding.js";
 import { lackText } from "./jobs/builder.js";
 import { COOKED_MEAL, MEAL, WELCOMING, alarm, comforts, cooks, direction, eaters, food, meal, outlook, paces, tooled } from "./life.js";
-import { designs, planOf } from "./plans.js";
+import { designs, planOf, spot } from "./plans.js";
 import { capacity as treasuryRoom, collect, decreed, fiefs, income, moodName, setDecree, setTax, taxes, trend, uprisingChance } from "./reign.js";
 import { addReputation, discount, discounted, points, rank, rankName } from "./reputation.js";
 import { buildPrice, buildingName, cancelSite, costs, nameOf, prefer, siteName } from "./sites.js";
@@ -211,7 +211,20 @@ function pause(town, site, i) {
   if (!awakeCrew.length) return "away";
   if (awakeCrew.every(p => idleReason(town, p) === "off")) return "off";
   if (awakeCrew.every(p => p.hungry)) return "hungry";
+  if (awakeCrew.some(p => idleReason(town, p) === "far")) return "far";
   return undefined;
+}
+/** Eine Großbaustelle: wie viele Abschnitte stehen, wo es gerade weitergeht, und ihre Karte (Norden oben). */
+const DONE = "§2", BUSY = "§6", OPEN = "§7", TILE = "■";
+function progress(town, work) {
+  const { part, parts, down, place, site } = work, done = down ? Math.max(0, (site.from ?? part) - part) : part, all = down ? (site.from ?? part) + 1 : parts.length;
+  const crew = town.people.filter(p => p.job === "builder" && !idleReason(town, p)).length, at = parts.map(({ corner: [x, z] }) => spot(site, [x + 8, 0, z + 8]));
+  const xs = [...new Set(at.map(p => p.x))].sort((a, b) => a - b), zs = [...new Set(at.map(p => p.z))].sort((a, b) => a - b), rows = zs.map(() => xs.map(() => OPEN));
+  at.forEach((p, k) => (rows[zs.indexOf(p.z)][xs.indexOf(p.x)] = k === part ? BUSY : k < part ? DONE : OPEN));
+  // (die Farbe nur, wo sie wechselt: Eine Burg hat mehr als dreihundert Abschnitte)
+  const map = rows.map(row => row.map((color, i) => (color === row[i - 1] ? "" : color) + TILE).join("")).join("\n");
+  return [G("site.done", done, all), G(crew === 1 ? "site.builder" : "site.builders", crew), t("kaw.town.site.part", Math.floor((place.x0 + place.x1) / 2), Math.floor((place.z0 + place.z1) / 2)), "", `${map}§r`,
+    join(DONE, TILE, "§r ", G("site.done_key"), "  ", BUSY, TILE, "§r ", G("site.busy"), "  ", OPEN, TILE, "§r ", G("site.open"))];
 }
 function openSites(player, town) {
   if (!town.sites.length) return openTown(player, town);
@@ -238,6 +251,7 @@ function openSite(player, town, site) {
   body.push(join("§l", percent(work.fraction), "§r · ", siteName(site)));
   if (why && why !== "next.later") body.push(G(`pause.${why}.full`), G(`pause.${why}.help`));
   if (site.kind === "repair" || site.kind === "demolish") body.push(G(`kind.${site.kind}.hint`));
+  if (work.parts) body.push("", ...progress(town, work));
   if (!work.down) {
     const missing = lack(town, site), need = work.demand();
     if (missing.some(Boolean) || missing.items.length) body.push("", join("§4", G("lack.title"), ": ", lackText(missing), "§r"), G("lack.hint"));
@@ -259,7 +273,7 @@ function openSite(player, town, site) {
         notice(player, true, G(site.fast ? "notice.fast" : "notice.slow", nameOf(site)));
         return openSite(player, town, site);
       } },
-      mine && { text: site.kind === "build" ? G("cancel") : G(`cancel.${site.kind}`), info: site.kind === "build" ? t(site.n > 0 ? "kaw.town.cancel.half" : "kaw.town.cancel.full") : undefined, icon: `${UI}cancel`, run: async () => {
+      mine && { text: site.kind === "build" ? G("cancel") : G(`cancel.${site.kind}`), info: site.kind === "build" ? t(site.n > 0 || site.part > 0 ? "kaw.town.cancel.half" : "kaw.town.cancel.full") : undefined, icon: `${UI}cancel`, run: async () => {
         if (!(await confirm(player, { title: siteName(site), body: site.kind === "build" ? lines(G("cancel.refund"), G("cancel.clears")) : G("cancel.demolish.hint"), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openSite(player, town, site);
         const result = cancelSite(player, town, site);
         return again(result && G(`notice.${result}`, nameOf(site)));
