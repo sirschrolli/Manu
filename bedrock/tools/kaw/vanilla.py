@@ -9,6 +9,8 @@ RENAMED = {
     "minecraft:magma_block": "minecraft:magma", "minecraft:melon": "minecraft:melon_block", "minecraft:jack_o_lantern": "minecraft:lit_pumpkin",
     "minecraft:dead_bush": "minecraft:deadbush", "minecraft:slime_block": "minecraft:slime", "minecraft:spawner": "minecraft:mob_spawner",
     "minecraft:stone_stairs": "minecraft:normal_stone_stairs", "minecraft:cobblestone_stairs": "minecraft:stone_stairs", "minecraft:nether_quartz_ore": "minecraft:quartz_ore",
+    "minecraft:rooted_dirt": "minecraft:dirt_with_roots", "minecraft:small_dripleaf": "minecraft:small_dripleaf_block", "minecraft:item_frame": "minecraft:frame",
+    "minecraft:glow_item_frame": "minecraft:glow_frame",
     "minecraft:powered_rail": "minecraft:golden_rail", "minecraft:dirt_path": "minecraft:grass_path", "minecraft:sugar_cane": "minecraft:sugar_cane",
     "minecraft:rooted_dirt": "minecraft:dirt_with_roots", "minecraft:small_dripleaf": "minecraft:small_dripleaf_block", "minecraft:item_frame": "minecraft:frame",
     "minecraft:glow_item_frame": "minecraft:glow_frame", "minecraft:light_gray_glazed_terracotta": "minecraft:silver_glazed_terracotta",

@@ -10,7 +10,8 @@ let done = false;
 
 const wrap = (id, handler, around = fn => fn) => Object.fromEntries(Object.entries(handler).map(([name, fn]) => [name, guard(`${id}.${name}`, around(fn))]));
 
-/** Am Rand des Geladenen sieht ein Block seinen Nachbarn nicht: Dann geschieht diesmal nichts (in Java wächst und fließt dort auch nichts) – kein Fehler. */
+/** Am Rand des Geladenen sieht ein Block seinen Nachbarn nicht, und wer eben erst angekommen ist, kann noch nichts werfen: Dann geschieht diesmal nichts
+ * (in Java wächst und fließt dort auch nichts) – kein Fehler. */
 const EDGE = /LocationInUnloaded|OutOfWorldBoundar/;
 const calm = fn => (...args) => {
   const edge = error => {
@@ -27,7 +28,7 @@ const calm = fn => (...args) => {
 /** `item("kingdomsatwar:heal", { onUse(event, { params }) { … } })` */
 export function item(id, handler) {
   if (done) throw new Error(`${id} kommt zu spät`);
-  items.set(id, wrap(id, handler));
+  items.set(id, wrap(id, handler, calm));
 }
 
 /** Hat schon jemand diesen Baustein angemeldet? `kind`: "item" oder "block". */

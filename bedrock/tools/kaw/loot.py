@@ -596,7 +596,6 @@ def run(ctx) -> None:
     # Der erste Sieg über einen Erzmagier (und Schrolli) lässt sicher etwas fallen: eigene Tabelle, die das Script des Wesens dazugibt
     for name, pools in firsts.items():
         loot.write(f"entities/{name}.first", Table(loot, f"entities/{name}", {"pools": pools}).pools())
-    ctx.write("bp", "scripts/data/loot.js", "// Erzeugt von tools/kaw/loot.py: Monster von Minecraft, die Münzen fallen lassen (die eigenen haben sie in ihrer Beutetabelle),\n"
-              "// und Wesen, deren erster Tod von Spielerhand sicher etwas gibt (loot_tables/entities/<name>.first.json).\n"
-              f"export const COIN_MONSTERS = {json.dumps([m for m in loot.drops_coins if m.startswith('minecraft:')])};\nexport const FIRST_KILLS = {json.dumps(sorted(firsts))};\n")
+    ctx.write("bp", "scripts/data/loot.js", "// Erzeugt von tools/kaw/loot.py: Wesen, deren erster Tod von Spielerhand sicher etwas gibt (loot_tables/entities/<name>.first.json).\n"
+              f"export const FIRST_KILLS = {json.dumps(sorted(firsts))};\n")
     ctx.report(", ".join(f"{n} {k}" for k, n in done.items()) + " mit Beutetabelle")

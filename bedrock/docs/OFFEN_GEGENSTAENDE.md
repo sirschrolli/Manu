@@ -1,29 +1,26 @@
-# Gegenstände: was andere Themen noch daran tun, und wo sie anfassen
+# Gegenstände: wo ihr Verhalten steht, und wo andere Themen anfassen
 
-Alle Gegenstände der Java-Mod sind angelegt (Werte, Bild, Text, Kreativ-Gruppe, Halten in der Hand, am Leib), dazu Rezepte, Beute und Geschosse.
-Hier steht, was an ihnen zu einem größeren System gehört und dort gemacht wird, und welche Schnittstellen es dafür gibt.
+Alle Gegenstände der Java-Mod sind angelegt (Werte, Bild, Text, Kreativ-Gruppe, Halten in der Hand, am Leib), dazu Rezepte, Beute und Geschosse. Was an
+ihnen zu einem größeren System gehört, steht dort. Offen ist nichts mehr: Jede Klasse von Gegenständen, die in Java etwas tut, hat in Bedrock ihr Script.
 
-## Noch ohne Verhalten
+## Wer was macht
 
-| Gegenstände | gehört zu | was fehlt |
-|---|---|---|
-| Zauberstab, Zaubertafeln, Runen, Magietisch | Magie | Zaubern, Mana, Lernen |
-| Waffen mit Künsten (Gezeitenspeer, Glutspeer, Sternenlanze, Phasenklinge, Morgenstern, Sense, Peitsche, Szepter, Bannhammer …), alle Waffen aus Dungeons | Magie | die Kunst selbst; Schaden, Reichweite, Schlagtempo, Haltbarkeit stimmen schon |
-| Sturmdreizack | Magie | das Werfen; das Geschoss ist fertig: `throwTrident(player, tempo)` aus `items/shots.js`, danach `trident_back` über den Bus |
-| Schilde | Magie | das Abfangen; das erhobene Bild kommt beim Schleichen von selbst |
-| Rüstungssätze, Schwingen | Magie | Satzwirkung, Gleiten und Schwingenschlag (siehe unten) |
-| Drachenhorn, Gezeitenhorn, Seelenglöckchen, Kompasse, Messlatte, Erzsucher | Magie | was sie beim Benutzen tun |
-| Zubehör (107 Stücke), Rucksäcke, Herz- und Manakristall | Held | Plätze, Werte, Fach; sichtbar am Leib über `items/outfit.js` |
-| Angeln, Köder, Fischbeutel | Handwerk | Auswerfen, Biss, Drill |
-| Rezeptkarten, Speisen, Getränke, Fische | Handwerk | Lernen, Güte, Wirkung (Baustein `kingdomsatwar:eat` und `kingdomsatwar:fish` stehen am Gegenstand) |
-| Runensteine, verzauberte Bücher, Verfluchtes, Tontafeln | Handwerk, Geschichte | Auftragen, Wirkung, Lesen |
-| Kapuze, Wappenrock, Umhang | Held, Handwerk | Anlegen als Zubehör, Wappen vom Schneidertisch (gezeichnet wird bisher nur die Farbe) |
-| Münzen, Baupläne, Zimmerschlüssel, Handelswaren | Siedlung | Kaufen, Bauen, Mieten |
-| Kommandostab, Belagerungsgerät, Steckbrief, Hauptmannsring, Übungspuppe | Krieg | Befehle, Aufbau, Kopfgeld |
-| Totems, Kraftäpfel, Siegelsplitter, Rätselkarte, Chronik, Expeditionsnotiz | Geschichte | Wirkung, Rätsel, Fortschritt |
-| Tarotkarten, Blutfläschchen, Vulkanasche, Sternkarte | Ereignisse | Wirkung |
-| Rückkehrrolle, Tiefenkompass, Meisterwürfel, Tresorschlüssel, Rissschlüssel, Windschlüssel | Dungeons | Wirkung |
-| Drachen- und Pferderüstung (`*_dragon_armor`, `*_barding`) | Begleiter | Anlegen am Tier; gewöhnliche Pferde von Minecraft zeigen unsere Panzer nicht |
+| Gegenstände | Script (`bp/scripts/…`) |
+|---|---|
+| Zauberstab, Zaubertafeln, Runen, Magietisch | `magic/` |
+| Waffen mit Künsten, Schilde, Rüstungssätze, Schwingen, Bögen, Sturmdreizack | `gear/` (Werte der Teile: `gear/armor.js` aus `data/gear.js`) |
+| Gezeitenhorn, Seelenglöckchen, Erzspürer, Meisterwürfel, Rissschlüssel, Windschlüssel, Leuchtfeuer | `gear/things.js`, `gear/tools.js`, `gear/beacon.js` |
+| Drachenhorn, Drachen- und Pferderüstung, Drachenkompass | `companions/` |
+| Zubehör, Rucksäcke, Herz- und Manakristalle, Kapuze, Wappenrock, Umhang | `hero/` (am Leib gezeigt von `items/outfit.js`) |
+| Angeln, Köder, Fischbeutel, Fische | `fishing/` |
+| Rezeptkarten, Speisen, Getränke, Runensteine, verzauberte Bücher, Verfluchtes, Stoffe | `craft/` |
+| Münzen, Baupläne, Zimmerschlüssel, Handelswaren, Vermessungsstab | `town/` (Münzen: `core/coins.js`, Handelsfenster: `core/trade.js`) |
+| Kommandostab, Belagerungsgerät, Steckbriefe, Hauptmannsring, Stechpuppe | `war/` |
+| Siegelsplitter, Rätselkarte, Chronik, Wegsteine | `story/` |
+| Totems, Äpfel der Macht, eigene Tränke, getränkte Pfeile, Leuchtqualle im Eimer | `items/` |
+| Schatz-, See-, Sagen- und Ortskarten, Tontafeln, Münzen und Tafeln beim Archäologen | `finds/` |
+| Tarotkarten, Blutfläschchen, Vulkanasche, Sternkarte, Expeditionsnotiz | `events/` |
+| Rückkehrrolle, Tiefenkompass, Tresorschlüssel | `dungeon/` |
 
 ## Schnittstellen
 
@@ -31,9 +28,9 @@ Hier steht, was an ihnen zu einem größeren System gehört und dort gemacht wir
 Stapel aus; `wearing(player)` sagt, was er trägt. Das Modul merkt es sich selbst, auch über Tod und Neustart. Gezeichnet wird es von einem unsichtbar
 getragenen Teil (`kingdomsatwar:outfit` in `slot.armor.body`), dessen Schadenswert die Angaben enthält.
 
-**Schwingen** – Bedrock gleitet nur mit `minecraft:elytra`, und sie müssen im Brustplatz liegen, bevor man in der Luft springt. Gedacht ist: Fällt
-jemand mit unseren Schwingen, tauscht das Script sie gegen Elytren (`pack`/`unpack` aus `items/stack.js` merken sich das Stück als Eigenschaft
-daran) und nach der Landung zurück. Währenddessen macht `wingsShown(player, 1…5)` die Elytren zu Feen-, Fehler-, Sternen-, Wyvernit- oder
+**Schwingen** – Bedrock gleitet nur mit `minecraft:elytra`, und sie müssen im Brustplatz liegen, bevor man in der Luft springt. Fällt jemand mit unseren
+Schwingen, tauscht `gear/wings.js` sie gegen Elytren (`pack`/`unpack` aus `items/stack.js` merken sich das Stück als Eigenschaft daran) und nach der
+Landung zurück. Währenddessen macht `wingsShown(player, 1…5)` die Elytren zu Feen-, Fehler-, Sternen-, Wyvernit- oder
 Schöpferschwingen.
 
 **Geschosse** – `tools/kaw/shots.py`, Wirkung in `items/shots.js` (nur für Geschosse von Spielern; Monster und Bosse bestimmen selbst, was sie
@@ -53,10 +50,20 @@ wird beim Aufheben eingelöst. `scripts/data/loot.js`: Münzen von Monstern, Beu
 
 **Tränke** – `items/potions.js`: die sieben eigenen Tränke, `splash` und `linger` für andere.
 
+**Pfeile** – `arrowKind(gegenstand, geschoss, pfeil => …)` aus `gear/bows.js`: ein weiterer Pfeil für den Bogen und die Armbrust von Minecraft.
+
+**Karten** – `chart(art, { from, away, skip })` aus `finds/maps.js` gibt eine Karte zum nächsten Bauwerk dieser Art, `mapTo(art, ort, { label })` eine zu
+einem bestimmten Ort. **Handel** – `openTrade(player, händler, { kind … })` aus `core/trade.js`. **Bilder für Fenster** – `iconOf(kennung)` aus
+`core/icons.js`.
+
+**Letzte Rettung** – Reihenfolge tödlicher Treffer in `onDamage`: 295 Letztes Gefecht, 295.3 Totem, 295.6 Zweites Leben, 296 Licht der Unsterblichkeit.
+Wer danach drankommt, fragt nicht mehr, ob jemand gerettet wurde. Nachricht: `saved { player, by }`.
+
 ## Anders als in Java
 
 - Gerüstete zeigen Besatz und Wappen nur, soweit das Spiel es kann: Besatz ja, Bannermuster auf Kleidern nein.
-- Getränkte Pfeile gibt es für die eigenen Tränke nicht (Bedrock kennt keine eigenen Trankarten).
+- Getränkte Pfeile der eigenen Tränke fliegen von Minecrafts Bogen und Armbrust; Sternen-, Reif- und Meteorbogen verschießen, was sie immer verschießen.
+- Karten zeigen Richtung und Entfernung statt eines gezeichneten Geländes (Bedrock lässt Scripts keine Karten zeichnen).
 - Glück verbessert Truhen und Beute nur dort, wo ein Script die Tabelle zieht (`luck(player)` aus `core/effects.js`).
 - Kleidung färbt man im Kessel, nicht an der Werkbank.
 - Das Netz hält über starke Langsamkeit fest; ein eigener Block kann in Bedrock niemanden festhalten.

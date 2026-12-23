@@ -2,12 +2,12 @@
 Edelstein wirft Splitter. Bedrock kann an der Oberfläche nichts rechnen, darum sind es Bilderstreifen (flip_book): zwei Sekunden, die nahtlos von
 vorn beginnen. Welche Leiste was umschwebt, steht im Quelltext der Java-Mod und wird dort gelesen."""
 import math
-import os
 import random
 import re
-from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+from .common import ROOT
 
 BAR_X, BAR_Y, BAR_W, BAR_H, FRAME_W, FRAME_H = 48, 18, 182, 9, 240, 44
 #: Der Rahmen erscheint in drei Vierteln seiner Größe; ein Bildpunkt des Streifens ist einer der Anzeige. Oben ragt das Feld über den Rahmen hinaus.
@@ -21,7 +21,7 @@ SOURCE = "src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossBarR
 
 def styles() -> dict:
     """Leiste -> [(Art, Anzahl je Sekunde, Farben), …], aus dem Quelltext der Java-Mod."""
-    text = (Path(os.environ["KAW_JAVA"]) / SOURCE).read_text(encoding="utf-8")
+    text = (ROOT / SOURCE).read_text(encoding="utf-8")
     motes = lambda part: [(kind, float(rate), [int(c, 16) for c in re.findall(r"0x([0-9A-Fa-f]{6})", colors)])  # noqa: E731
                           for kind, rate, colors in re.findall(r"new Motes\(Drift\.(\w+), ([\d.]+)f,([^)]*)\)", part)]
     out = {name: motes(rest) for name, rest in re.findall(r'STYLES\.put\("(\w+)", style\((.*?)\)\);', text, re.S)}

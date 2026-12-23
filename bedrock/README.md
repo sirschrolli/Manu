@@ -61,6 +61,10 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist |
 | `core/stats.js` | was einen Spieler stärker macht: jede Quelle (Talente, Zubehör, Rüstung, Speisen …) meldet ihre Werte mit `setStats`, hier werden sie zusammengezählt und angewendet |
 | `core/coins.js` | Münzen: `pay`, `give`, `total`, `price` (als Text) – dazu `count`, `take`, `hand` für jeden Gegenstand |
+| `core/trade.js` | Handel gegen Münzen in einem Fenster: `openTrade(player, händler, { kind … })` |
+| `core/icons.js` | Bild und Name jedes Gegenstands für Fenster: `iconOf(kennung)`, `nameOf(kennung)` |
+| `finds/maps.js` | Karten mit Ziel: `chart(art, { from, away })` sucht das nächste Bauwerk, `mapTo(art, ort, { label })` nennt eins |
+| `gear/bows.js` | `arrowKind(gegenstand, geschoss, pfeil => …)`: ein weiterer Pfeil für Bogen und Armbrust von Minecraft |
 | `core/kinds.js` | `kind(id, { tick, spawn, hurt, die, interact })` – Verhalten je Wesensart; kennt alle geladenen Wesen ohne ständiges Suchen |
 | `core/tap.js` | `tappable(id, (wesen, player) => …)` – ein Wesen antippen; braucht im Verhalten `minecraft:interact` mit dem Ereignis `kaw:tap` (sonst gibt es am Handy keinen Knopf) |
 | `core/components.js` | eigene Bausteine für Gegenstände und Blöcke (`item("kingdomsatwar:…", {...})`, `block(...)`) |

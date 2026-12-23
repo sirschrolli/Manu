@@ -184,6 +184,7 @@ probe("jellyfish bucket", async ({ ok, equal, player, dimension, at }) => {
   const jelly = dimension.spawnEntity("kingdomsatwar:glow_jellyfish", { x: at.x + 1.5, y: at.y, z: at.z });
   await system.waitTicks(3);
   jelly.setProperty("kingdomsatwar:look", 2);
+  await system.waitTicks(3);                                       // (eine Eigenschaft gilt erst im nächsten Tick)
   jelly.nameTag = "Glimmer";
   bag.setItem(0, new ItemStack("minecraft:water_bucket"));
   await act("interactEntity", jelly.id);
@@ -192,7 +193,7 @@ probe("jellyfish bucket", async ({ ok, equal, player, dimension, at }) => {
   const spot = { x: Math.floor(at.x) + 2, y: at.y - 1, z: Math.floor(at.z) };
   await act("lookAt", spot);
   await act("useOnBlock", 0, spot, "Up");
-  await system.waitTicks(8);
+  await system.waitTicks(10);
   const [again] = near(dimension, "kingdomsatwar:glow_jellyfish", at, 8);
   if (ok(again, "sie schwimmt nicht wieder")) equal(`${again.getProperty("kingdomsatwar:look")} ${again.nameTag}`, "2 Glimmer", "Gestalt und Name");
   equal(dimension.getBlock({ x: spot.x, y: at.y, z: spot.z })?.typeId, "minecraft:water", "Wasser ausgegossen");
