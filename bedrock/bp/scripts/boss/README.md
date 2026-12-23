@@ -6,8 +6,11 @@ ihn besonders macht.
 
 ```
 boss/core/      Gerüst: defineBoss, Boss, Schaden, Leiste, Lohn, Zorn, Himmelswacht, Geschosse, Kampfwelten …  (alles über core/index.js)
-boss/bricks/    Bausteine für Angriffe: strike, sweep, charge, leap, grab, breath, beam, volley, stomp, nova, eruption, rainfall, field, summoning, blinks, ward, takeOff, land, diveBreath
-boss/dragons/   die sechs Drachen und Nyxar – pyrrhon.js ist das Muster
+boss/bricks/    Bausteine für Angriffe: strike, sweep, charge, leap, grab, breath, beam, volley, stomp, nova, eruption, row, rainfall, field, summoning, blinks, ward, takeOff, land, diveBreath
+boss/dragons/   die sechs Drachen und Nyxar – pyrrhon.js ist das Muster, common.js trägt, was sie gemeinsam haben
+boss/mages/     die sechs Erzmagier – ignatius.js ist das Muster; Turm und Arkane Sphäre (tower.js), Spiegelbilder, Geschosse, die ihr Ziel verfolgen
+boss/lairs.js   die Nester der Drachen und der Schattenthron: wecken, Heimkehr, Wiederkehr
+boss/hueter/    Hüter, Mini-Bosse, Bosse in Räumen
 tests/lib/boss.js   Prüfstand: `trial(t, kennung, { … })` löst jeden Angriff einmal aus, geht durch alle Phasen und besiegt ihn
 ```
 
@@ -86,6 +89,7 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 | `phases`, `lastStand`, `transition`, `signature`, `onPhase` | Grenzen (`[0.6, 0.3]`), letztes Aufbäumen (`0.12`), Phasenwechsel `{ ticks, clip, text(phase), tick(boss, t, phase) }` (unverwundbar; `uproar()` macht Druckwelle und Gebrüll), Angriff danach |
 | `attacks`, `pause`, `chain`, `power`, `tempo` | Angriffe; Pause dazwischen `[kurz, lang]` (oder `boss => […]`); `chain: false` ohne Ketten; eigener Faktor für Schaden, Tempo (sonst mit der Wut) |
 | `move(boss, target)`, `stride`, `stopAt`, `turnRate` | eigene Bewegung – oder nur Tempo (Blöcke je Tick), Abstand, Drehen (Grad je Tick) |
+| `floats`, `swims` | schwebt dicht über dem Boden; lebt im Wasser: In `boss.data.sea` steht die Höhe des Wasserspiegels, `boss.ground()` und `boss.feet` rechnen von da an damit |
 | `flies` | `{ ground: [von, bis], air: […], height, radius, speed, takeOff: takeOff(), land: land() }`: wechselt zwischen Boden und Luft |
 | `wake` | `{ radius, height, sight, hit, allow(boss, player), run(boss, player) }`: schläft bis dahin; `run` statt des Erwachens (etwa: in die Kampfwelt ziehen) |
 | `awaken`, `slumber`, `death` | je `{ ticks, start, tick(boss, t), end }`; `slumber.vanish`: verschwindet beim Einschlafen |
@@ -93,6 +97,7 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 | `loot`, `lootAt(boss)`, `xp`, `extra(boss, player, wievielter)` | Beutetabelle (sonst `entities/<name>`), Ort, Erfahrung, weitere Stapel. Beim ersten Sieg kommt `entities/<name>.first` von selbst dazu |
 | `refuseDeath(boss, killer)`, `onFall`, `onSpawn`, `onLoad`, `onReset`, `tick`, `linger`, `goHome` | wahr: stirbt nicht (zweite Gestalt: `transform`); Einhängepunkte |
 | `party: "join"`, `immune: false`, `start: "sleep"` | Leben wächst mit jedem, der einsteigt (Bosse in der offenen Welt); Tränke wirken; nach dem Setzen nicht sofort wach |
+| `clips`, `cause` | leiht sich die Gesten eines anderen Wesens (gleiche Knochennamen); Art seines Schadens (Vorgabe `entityAttack`; `magic` geht durch die Rüstung) |
 
 ## Angriffe
 
@@ -108,14 +113,29 @@ für dieses Wesen) und `room: { min, max }` – sein Raum: Er verlässt ihn nich
 Der Boss kann: `boss.hit(liste, { damage, push: [weg, hoch], from, afflict, once })`, `boss.around(ort, radius, höhe)`, `boss.cone(…)`, `boss.foes.all()`, `boss.hurt`, `boss.push`, `boss.fling`,
 `boss.mouth`, `boss.point(x, y, z)`, `boss.center`, `boss.forward`, `boss.angleTo(ort)`, `boss.sees(wesen)`, `boss.ground(ort)`, `boss.inside(ort, radius)`, `boss.arena`, `boss.gesture`, `boss.pose`,
 `boss.sound(name, laut, hoch, ort)`, `boss.say("roar")`, `boss.shake(radius, stärke, ticks)`, `boss.announce("§c", t(…))`, `boss.walk`, `boss.chase`, `boss.flyTo`, `boss.glide`, `boss.jump`, `boss.place`,
-`boss.setMode("ground"|"air"|"water"|"ghost")`, `boss.summon(id, ort)`, `boss.minionCount()`, `boss.stun(ticks)`, `boss.shield({ left })`, `boss.phase`, `boss.share`, `boss.rage`, `boss.data` (frei; `boss.data.keep` wird gespeichert).
+`boss.setMode("ground"|"air"|"water"|"ghost")`, `boss.summon(id, ort)`, `boss.minionCount()`, `boss.stun(ticks)`, `boss.shield({ left })` oder `({ hits })`, `boss.armor(true)` (zeigt einen Panzer an), `boss.phase`, `boss.share`, `boss.rage`, `boss.data` (frei; `boss.data.keep` wird gespeichert).
 Schaden nennst du mit den Zahlen aus Java: Schwierigkeit, Rüstung und Schild rechnet das Spiel, Wut und Zorn das Gerüst.
 
-Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, radius, hit, burst(shot, ort), falls, rolls, guided … })`.
+**Szene** (Wiedergeburt, Kokon, Steinschlaf): `boss.perform({ ticks, clip, tick(boss, i), end(boss, ganz), hurt(boss, hit) })` – so lange tut er nichts anderes, und `hurt` gibt zurück, wie
+viel von einem Treffer durchkommt (ohne: nichts). `boss.endScene()` bricht sie ab.
+
+Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, look, radius, hit, burst(shot, ort), falls, rolls, … })`:
+`direct` trifft nur den, den es berührt, `flat` alle im Umkreis gleich stark, `least` lässt am Rand noch so viel übrig, `guided` mit `guide(shot)` lenkt selbst, `returns` lässt sich zurückschlagen, `cause: "magic"`.
+Mehrere zugleich starten mit `fanOut(von, richtung, anzahl, grad)` nebeneinander – aus einem Punkt abgeschossen träfen sie sich gegenseitig. Durch eigene Diener fliegen sie hindurch.
 Eigene Bilder für `fx.flat` und `fx.stand`: `fx.defineShapes("hueter", ["web", …])`.
-Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, radius, hit, burst(shot, ort), falls, rolls, guided, flat, cause … })`.
 Zu sehen und zu hören: `fx.burst spray ring disc sector column helix line flat circle castCircle wave stand pillar bolt arc blast` (ein Aufruf zeichnet eine ganze Form); Blöcke auf Zeit: `placeFor(dimension, ort, block, ticks)`.
 Zweite Gestalt: `refuseDeath: boss => !!transform(boss, "kingdomsatwar:…", { awaken: true })` (dasselbe Wesen: `boss.data.keep`, Leben auffüllen, `setBar(boss, "schrolli_true")`).
+
+**Sparsam bleiben:** Ein Aufruf für Teilchen kostet etwa 0,02 ms – gleich, wie viele er zeichnet. Also lieber eine Form mit vielen Teilchen als viele kleine Aufrufe, Spuren nur jeden zweiten bis
+vierten Tick, `boss.foes.all()` je Angriff und Tick nur einmal. Ziel: höchstens etwa 0,3 ms je Boss und Tick (`tests/leistung_bosse.js` misst es).
+
+## Drachen und Erzmagier
+
+- **Ein Drache** ist `defineBoss("kingdomsatwar:fire_dragon_boss", dragon("fire", { attacks, tick, death, afflict, egg }))`. `dragon` (`dragons/common.js`) bringt Schritt, Flug, Aufbäumen, Launen, Ei und
+  Siegelsplitter mit, dazu die gewöhnlichen Angriffe mit den Zahlen aus Java. Neue Nester stehen in `lairs.js`.
+- **Ein Erzmagier** ist `defineBoss("kingdomsatwar:fire_mage", mage("fire", { spell, reach, strike, trap, ultimate, tick, struck, immune, fury, more }))` (`mages/common.js`, dort steht, was jedes Feld tut).
+  Er schläft in der Spitze seines Turms; wer seinen Saal betritt, steht mit ihm in der Arkanen Sphäre (`tower.js`). Verliert man, sitzt er danach geheilt wieder oben.
+- **Spiegelbilder** (`images.js`): `mirror(boss, ort)`, `imagesOf(boss)`. Ein Treffer zerbricht sie. **Geschosse, die ihr Ziel verfolgen** (`missiles.js`): `missile(boss, ziel, von, richtung, tempo, schaden)`.
 
 ## Hüter, Mini-Bosse, Bosse in Räumen (`hueter/`)
 
@@ -149,6 +169,7 @@ probe("keeper", async t => {
 }, { seconds: 90 });
 ```
 
-`trial` meldet je Angriff Dauer, Treffer und Schaden, dazu Phasen, Sieg, Ansagen und Beute (`linger: { sanduhr: 95 }`: so lange wirkt er nach; neue Diener zählen als Erfolg). `boss.force("name", ziel)` löst einen Angriff sofort aus; `boss.fury.start("rain")` einen Zornangriff.
+`trial` meldet je Angriff Dauer, Treffer und Schaden, dazu Phasen, Sieg, Ansagen und Beute (`linger: { sanduhr: 95 }`: so lange wirkt er nach; neue Diener zählen als Erfolg; `water: { radius, depth }`: ein See
+in der Mitte; `prepare(boss, me, name)`: vor jedem Angriff; `before`/`after`: vor dem letzten Treffer und nach dem Sieg). `boss.force("name", ziel)` löst einen Angriff sofort aus; `boss.fury.start("rain")` einen Zornangriff.
 Gemessen auf 1.26.71: Ein Wesen bewegt sich mit `clearVelocity()` und `applyImpulse(v)` genau `v` je Tick (das macht `boss.vel`); Trefferkästen drehen sich nicht mit, darum schaltet das Gerüst acht Fassungen um;
 `applyDamage` mit Angreifer rechnet die Schwierigkeit mit ein (schwer: das Anderthalbfache).

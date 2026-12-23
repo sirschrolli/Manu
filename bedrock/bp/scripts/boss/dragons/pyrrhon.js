@@ -141,9 +141,9 @@ const crescents = attack({
       const { d } = sweep;
       sweep.at = boss.ground({ x: sweep.at.x + d.x * SPEED, y: sweep.at.y, z: sweep.at.z + d.z * SPEED }, 2, 4);
       // die Mitte läuft voraus, die Enden bleiben zurück
-      if (i % 2 === 0) {
+      if (i % 3 === 0) {
         const side = x => ({ x: sweep.at.x - d.z * x * SPAN / 2 - d.x * 1.6 * x * x, y: sweep.at.y + 0.3, z: sweep.at.z + d.x * x * SPAN / 2 - d.z * 1.6 * x * x });
-        for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) fx.line(dimension, "fire", side(a), side(b), { n: 6, size: 0.7, ticks: 6, up: 2.2, spread: 0.12 });
+        for (const [a, b] of [[-1, -0.35], [-0.35, 0.35], [0.35, 1]]) fx.line(dimension, "fire", side(a), side(b), { n: 7, size: 0.7, ticks: 8, up: 2.2, spread: 0.12 });
       }
       for (const e of boss.around(sweep.at, SPAN / 2 + 1, 3)) {
         const l = e.location, x = l.x - sweep.at.x, z = l.z - sweep.at.z, across = (x * -d.z + z * d.x) / (SPAN / 2), along = x * d.x + z * d.z + 1.6 * across * across;

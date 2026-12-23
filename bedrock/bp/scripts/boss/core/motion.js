@@ -134,7 +134,8 @@ export const MOTION = {
       e.clearVelocity();
       if (Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) > 1e-4) e.applyImpulse(v);
     }
-    if (this.pitch !== this.sentPitch || this.yaw !== this.sentYaw || this.pitch) {
+    // (die Neigung vergisst das Spiel von selbst, darum kommt sie öfter)
+    if (Math.abs(this.yaw - (this.sentYaw ?? 999)) > 0.4 || Math.abs(this.pitch - (this.sentPitch ?? 99)) > 1 || (this.pitch && this.age % 3 === 0)) {
       e.setRotation({ x: this.pitch, y: this.yaw });
       [this.sentPitch, this.sentYaw] = [this.pitch, this.yaw];
     }

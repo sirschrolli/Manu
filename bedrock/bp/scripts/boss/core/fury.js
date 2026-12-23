@@ -45,7 +45,7 @@ export function afflict(element, victim) {
 export function impact(dimension, element, at, size = 1, { quiet = false } = {}) {
   const color = COLORS[element];
   switch (element) {
-    case "fire": case "water": pillar(dimension, at, size * 0.8, 5, 14, color); break;
+    case "fire": case "water": pillar(dimension, at, size * 0.8, 5, 14, color, quiet); break;
     case "ice": stand(dimension, "crystal", at, { width: size * 2.4, height: size * 2.8, ticks: 26 }); break;
     case "lightning": bolt(dimension, at, color, { height: 14, quiet: true }); break;
     case "nature": stand(dimension, "vine", at, { width: size * 2.2, height: size * 3.4, ticks: 16 }); break;
@@ -53,10 +53,11 @@ export function impact(dimension, element, at, size = 1, { quiet = false } = {})
     case "sound": lying(dimension, "wave", at, 0.4, 3.6, 14, { color }); break;
     case "void": lying(dimension, "disk", at, size * 0.6, size * 1.6, 14, { color, spin: 500 }); break;
     case "wind": lying(dimension, "wave", at, 0.4, 2.4, 8, { color }); break;
-    default: pillar(dimension, at, size * 0.55, 6, 14, color);
+    default: pillar(dimension, at, size * 0.55, 6, 14, color, quiet);
   }
+  if (quiet) return;                                      // einer von vielen: nur das Bild
   burst(dimension, element, { x: at.x, y: at.y + 0.4, z: at.z }, { n: 10, radius: size * 0.4, speed: 3 });
-  if (!quiet) sound(dimension, HIT[element], at, 1.4, 0.8 + Math.random() * 0.3);
+  sound(dimension, HIT[element], at, 1.4, 0.8 + Math.random() * 0.3);
 }
 
 export class Fury {
@@ -228,11 +229,12 @@ export class Fury {
     }
     const k = (i - open) / 2;
     if (k >= 0 && Number.isInteger(k) && k <= 11) {
+      const foes = this.fighters();
       for (const d of this.dirs) {
         const g = this.ground(this.along(d, 2 + 1.5 * k, 2), 6);
         if (!g) continue;
         impact(dimension, element, g, 0.9, { quiet: k % 2 === 1 });
-        for (const e of this.fighters()) {
+        for (const e of foes) {
           if (this.struck.has(e.id) || !this.over(e, g, 1.3, 3)) continue;
           this.struck.add(e.id);
           this.strike(e, DAMAGE.lines);
@@ -288,7 +290,7 @@ export class Fury {
       boss.sound("BEACON_ACTIVATE", 2, 1.4);
     }
     const a0 = this.angle + this.spin * Math.max(0, i - arm);
-    const from = { x: this.center.x, y: this.center.y + 0.55, z: this.center.z };
+    const from = { x: this.center.x, y: this.center.y + 0.55, z: this.center.z }, foes = i < arm ? [] : this.fighters();
     for (let k = 0; k < n; k++) {
       const a = a0 + TAU * k / n, d = { x: Math.cos(a), z: Math.sin(a) };
       const to = { x: from.x + d.x * BEAM, y: from.y, z: from.z + d.z * BEAM };
@@ -296,11 +298,9 @@ export class Fury {
         if (i % 4 === 0) line(dimension, "glow", from, to, { n: 15, color: this.color, size: 0.12, ticks: 6 });
         continue;
       }
-      if (i % 2 === 0) {
-        line(dimension, "glow", from, to, { n: 34, color: this.color, size: 0.42, ticks: 3, spread: 0.12 });
-        if (i % 4 === 0) line(dimension, this.element, from, to, { n: 8, size: 0.3, ticks: 8, spread: 0.4, up: 0.8 });
-      }
-      for (const e of this.fighters()) {
+      if (i % 3 === 0) line(dimension, "glow", from, to, { n: 36, color: this.color, size: 0.42, ticks: 4, spread: 0.12 });
+      if (i % 8 === k) line(dimension, this.element, from, to, { n: 12, size: 0.3, ticks: 10, spread: 0.4, up: 0.8 });
+      for (const e of foes) {
         const x = e.location.x - from.x, z = e.location.z - from.z, along = x * d.x + z * d.z, y = e.location.y - this.center.y;
         if (along < 0 || along > BEAM || Math.hypot(x - d.x * along, z - d.z * along) > 0.6 + width(e) * 0.5 || y > JUMP || y < -1.5) continue;
         if (i - (this.last.get(e.id) ?? -100) < 12) continue;

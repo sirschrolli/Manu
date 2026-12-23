@@ -28,7 +28,7 @@ WORLDS = {
     "world_maw": {"sky": 0x12060A, "fog": 0x3A1012, "near": 30, "far": 240, "clouds": 320, "low": -64, "height": 384, "green": (0x8EB971, 0x71A74D, 0x8A3A2A), "music": "soulsand_valley",
                   "air": {"ash": 0.8}, "reach": 92, "fall": 48, "pull": (34, 18), "spawn": (15, 24), "home": f"{MOD}:the_abyss"},
     "creation": {"sky": 0x2A1C64, "fog": 0xF0BE86, "near": 90, "far": 460, "clouds": 98, "low": -64, "height": 384, "green": (0x9AE07A, 0x7ACC5A, 0x5AC8FF),
-                 "reach": 132, "fall": 70, "pull": (16, 10), "spawn": (16, 30), "home": "minecraft:overworld", "floor": 150},
+                 "music": "kaw_creation", "reach": 132, "fall": 70, "pull": (16, 10), "spawn": (16, 30), "home": "minecraft:overworld", "floor": 150},
 }
 SPACE = 4096
 

@@ -1,6 +1,6 @@
 // Ein Boss im Kampf: Zustand, Phasen, Ziel, Angriffe, Bewegung. Das Wesen selbst hat keinen eigenen Verstand (tools/kaw/bosses.py) – hier wird es
 // jeden Tick bewegt, gedreht und zum Angriff gebracht. Angelegt wird ein Boss mit defineBoss (define.js); wie, steht in boss/README.md.
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { BODIES } from "../../data/bosses.js";
 import { CLIPS } from "../../data/looks.js";
 import { pose, short } from "../../core/body.js";
@@ -82,7 +82,7 @@ export class Boss {
     return this.pos;
   }
   get dimension() {
-    return this.entity.dimension;
+    return this.here ?? this.entity.dimension;              // (einmal je Tick gefragt, siehe think)
   }
   /** So weit um sein Heim sucht er Gegner. */
   get reach() {
@@ -94,10 +94,13 @@ export class Boss {
   get health() {
     return (this.heart ??= this.entity.getComponent("minecraft:health"));      // (jede Frage ans Spiel kostet, und nach seinem Leben fragt er oft)
   }
-  /** Anteil des Lebens, 0 bis 1. */
+  /** Anteil des Lebens, 0 bis 1 (einmal je Tick gefragt). */
   get share() {
+    const now = system.currentTick;
+    if (this.sharedAt === now) return this.shared;
     const h = this.health;
-    return h ? h.currentValue / h.effectiveMax : 0;
+    this.sharedAt = now;
+    return (this.shared = h ? h.currentValue / h.effectiveMax : 0);
   }
   get fighting() {
     return this.state === "fight";
@@ -371,12 +374,13 @@ export class Boss {
     this.age++;
     this.stateTicks++;
     this.pos = this.entity.location;
+    this.here = this.entity.dimension;
     this.works();
     switch (this.state) {
       case "sleep": this.sleeps(); break;
       case "awakening":
         this.call("awaken", "tick", this.stateTicks);
-        if (!this.valid || this.state !== "awakening") break;
+        if (this.gone || this.state !== "awakening") break;
         if (this.stateTicks >= (this.def.awaken?.ticks ?? 0)) this.begin();
         // dabei füllt sich seine Leiste
         else if (this.stateTicks % 4 === 0) this.health.setCurrentValue(Math.max(1, this.health.effectiveMax * this.stateTicks / this.def.awaken.ticks));
@@ -393,13 +397,13 @@ export class Boss {
         this.dies();
         break;
     }
-    if (!this.valid) return false;
+    if (this.gone) return false;                            // (verschwinden kann er bis zum nächsten Tick nur durch sich selbst: `leave`)
     try {
       this.def.tick?.(this);
     } catch (error) {
       report(`Boss ${this.name}.tick`, error);
     }
-    if (!this.valid) return false;
+    if (this.gone) return false;
     if (this.state !== "sleep") {
       if (this.state !== "dying") {
         this.fury?.tick();

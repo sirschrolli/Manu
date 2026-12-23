@@ -219,8 +219,9 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
 /** Ein Drache auf dem Prüfstand: Nach dem Sieg liegt sein Ei auf dem Nest, darüber der Siegelsplitter. */
 export const dragon = (t, element, more) => trial(t, `kingdomsatwar:${element}_dragon_boss`, {
   after({ at, loot }) {
-    const spot = more.water ? { ...at, y: at.y - 1 } : at;                 // über Wasser auf einem Sockel
-    t.equal(t.dimension.getBlock(spot)?.typeId, `kingdomsatwar:${element}_dragon_egg`, `${element}: Drachenei auf dem Nest`);
+    // über Wasser liegt es auf einem Sockel, auf Terragon auf dem Hügel, zu dem er wurde
+    const column = Array.from({ length: 10 }, (_, i) => t.dimension.getBlock({ ...at, y: at.y - 1 + i })?.typeId);
+    t.equal(column.filter(id => id === `kingdomsatwar:${element}_dragon_egg`).length, 1, `${element}: Drachenei auf dem Nest (${column.slice(0, 6)})`);
     t.ok(loot.some(s => s.startsWith(`${element}_seal_shard`)), `${element}: Siegelsplitter fehlt`);
   },
   ...more,

@@ -149,10 +149,10 @@ export function stand(dimension, shape, at, { width = 2, height = 3, ticks = 20,
   spawn(dimension, glow ? "stand_glow" : "stand", at, color, { tile, width, height, life: ticks / 20, rise, sink, alpha }, undefined, set);
 }
 
-/** Säule aus Licht, Feuer oder Wasser. */
-export const pillar = (dimension, at, radius, height, ticks, color) => {
+/** Säule aus Licht, Feuer oder Wasser (`bare`: ohne den Schein am Boden, für viele zugleich). */
+export const pillar = (dimension, at, radius, height, ticks, color, bare = false) => {
   stand(dimension, "pillar", at, { width: radius * 2.4, height, ticks, color, glow: true, alpha: 0.95 });
-  flat(dimension, "glow", at, radius * 2, radius * 1.4, ticks, { color, alpha: 0.8 });
+  if (!bare) flat(dimension, "glow", at, radius * 2, radius * 1.4, ticks, { color, alpha: 0.8 });
 };
 
 /** Ein Blitz vom Himmel, nur zu sehen und zu hören. */

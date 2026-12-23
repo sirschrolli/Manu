@@ -189,11 +189,11 @@ const wave = attack({
         fx.wave(dimension, run.c, 3.5, WIDEST, Math.round((WIDEST - 3.5) / PACE), { color: 0x4f8a2a, sprite: "leaf", height: 1 });
       }
       if (age < 0 || r > WIDEST) return;
-      if (age % 4 === 0) {
-        const n = Math.min(20, Math.round(r * 1.3)), a0 = Math.random();
+      if (age % 5 === 0) {
+        const n = Math.min(14, Math.round(r * 1.1)), a0 = Math.random();
         for (let i = 0; i < n; i++) {
           const a = (i + a0) * 2 * Math.PI / n, at = { x: run.c.x + Math.cos(a) * r, y: run.c.y, z: run.c.z + Math.sin(a) * r };
-          fx.stand(dimension, "vine", r > 8 && i % 3 ? at : boss.ground(at, 3, 6), { width: 1.1, height: 1.3, ticks: 8, rise: 0.05, sink: 0.1 });
+          fx.stand(dimension, "vine", r > 8 && i % 3 ? at : boss.ground(at, 3, 6), { width: 1.5, height: 1.4, ticks: 9, rise: 0.05, sink: 0.1 });
         }
       }
       if (age % 6 === 0) boss.sound("AZALEA_LEAVES_BREAK", 3, 0.6);

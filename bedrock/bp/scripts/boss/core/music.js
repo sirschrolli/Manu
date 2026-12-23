@@ -15,7 +15,7 @@ const hearing = new Map();
 every(20, () => {
   const bosses = allBosses().filter(boss => boss.barOn && boss.def.music);
   if (!bosses.length && !hearing.size) return;
-  for (const boss of bosses) if (boss.share < 0.5) boss.loud = true;
+  for (const boss of bosses) if (boss.state !== "awakening" && boss.share < 0.5) boss.loud = true;       // (beim Erwachen füllt sich seine Leiste erst)
   for (const player of everyone()) {
     let best;
     for (const boss of bosses) {

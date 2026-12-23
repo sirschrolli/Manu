@@ -13,13 +13,21 @@ const FREE = new Set([GameMode.Creative, GameMode.Spectator]);
 export const fighter = player => alive(player) && !FREE.has(player.getGameMode());
 const family = (entity, name) => entity.getComponent("minecraft:type_family")?.hasTypeFamily(name) ?? false;
 export const isBossEntity = entity => family(entity, "kaw_boss");
-export const height = entity => {
+const heights = new Map();
+/** So hoch ist ein Wesen (alle halbe Sekunde neu gefragt: Wer schleicht oder gleitet, ist kleiner). */
+export function height(entity) {
+  const now = system.currentTick, known = heights.get(entity.id);
+  if (known && now - known.at < 10) return known.tall;
+  let tall = 1.8;
   try {
-    return entity.getAABB().extent.y * 2;
+    tall = entity.getAABB().extent.y * 2;
   } catch {
-    return 1.8;
+    // nicht geladen
   }
-};
+  if (heights.size > 200) heights.clear();
+  heights.set(entity.id, { at: now, tall });
+  return tall;
+}
 export const width = entity => {
   try {
     return entity.getAABB().extent.x * 2;

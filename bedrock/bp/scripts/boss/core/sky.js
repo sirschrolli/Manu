@@ -43,7 +43,7 @@ export class SkyWard {
       this.air.clear();
       return;
     }
-    if (boss.age % 2) return;
+    if (boss.age % (this.air.size || this.bolt ? 2 : 10)) return;             // solange niemand gleitet, genügt ein Blick alle halbe Sekunde
     let worst, most = 0;
     const near = new Set();
     for (const player of everyoneIn(boss.dimension.id)) {

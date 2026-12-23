@@ -50,7 +50,7 @@ function launch(shot, from) {
     const entity = boss.dimension.spawnEntity(id, from), looks = LOOKS[id.split(":")[1]];
     const look = typeof kind.look === "number" ? kind.look : looks?.findIndex(keys => keys.includes(shot.look ?? kind.look ?? name)) ?? -1;
     if (look > 0) entity.setProperty("kingdomsatwar:look", look);
-    Object.assign(shot, { entity, id: entity.id, at: from });
+    Object.assign(shot, { entity, id: entity.id, at: from, odd: flying.size % 4 });
     const flight = entity.getComponent("minecraft:projectile");
     if (flight) flight.owner = boss.entity;
     if (!shot.steered && flight) {                        // sonst führt es das Script selbst
@@ -141,7 +141,8 @@ every(1, () => {
     if (shot.steered) {
       if (!guide(shot)) continue;
     } else shot.at = entity.location;
-    if (kind.trail && shot.age % 2 === 0) burst(boss.dimension, kind.trail, shot.at, { n: kind.size > 1.5 ? 4 : 2, radius: kind.size * 0.35, speed: 0.4, size: kind.size * 0.3, ticks: 12 });
+    const rare = flying.size > 8 ? 4 : 2;                 // viele zugleich: Jedes zieht eine dünnere Spur
+    if (kind.trail && (shot.age + shot.odd) % rare === 0) burst(boss.dimension, kind.trail, shot.at, { n: kind.size > 1.5 ? 4 : 2, radius: kind.size * 0.35, speed: 0.4, size: kind.size * 0.3, ticks: 8 + rare * 2 });
     kind.fly?.(shot);
   }
 }, "Geschosse der Bosse");
