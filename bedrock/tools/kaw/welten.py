@@ -35,6 +35,7 @@ PUPPETS = {
     # Geschosse, die das Script führt (dart): Die Spitze zeigt in Flugrichtung
     "kronensplitter": {"of": "warden_shard", "fly": [0, 0, -180], "roll": 500},
     "sternenlanze": {"of": "comet_lance", "fly": [-90, 0, 0], "root": [0, 0, 0], "roll": 700},
+    "weltenbrocken": {"of": "world_chunk", "fly": [0, 0, 0], "roll": 160},
     # Anni: Fehler-Klone in fünf Farben; Nachbilder, die zusammenfallen
     "glitch_clone": {"tint": [0xFF3040, 0x40FF70, 0x4080FF, 0xF040C8, 0x30E0F0]},
     "anni_nachbild": {"of": "glitch_clone", "look": 5, "scale": "1.15", "moves": {
@@ -299,6 +300,91 @@ THINGS = {
 }
 
 
+# ---------------------------------------------------------------------------------------------------------------- Leiber aus Gliedern
+MAW = "query.property('kingdomsatwar:maw')"
+#: Die umgewandelten Schlangen tragen alle Glieder übereinander im Kopf. Hier bekommt der Kopf seinen Drehpunkt (`center`) und einen Rachen, der auf- und
+#: zugeht (Eigenschaft kingdomsatwar:maw), und aus den Schichten s1, s2 … werden eigene Wesen: je Glied eines. `show`: Knochen, die nur bei dieser
+#: Gestalt (kingdomsatwar:look) zu sehen sind.
+SERPENTS = {
+    "world_eater": {
+        "center": [0, 17.984, 0], "wide": 16,
+        "maw": {**{f"lip{k}": {"rotation": [f"24 - 68 * variable.maw + math.sin(query.life_time * (variable.maw > 0.5 ? 1950 : 140) + {k * 75}) * (variable.maw > 0.5 ? 3 * variable.maw : 1.2)", 0, 0]} for k in range(8)},
+                "tusk_left": {"rotation": [0, "(variable.maw - 0.35) * 16", 0]}, "tusk_right": {"rotation": [0, "(0.35 - variable.maw) * 16", 0]}},
+        "limbs": {
+            "weltenglied": {"layers": [("s1", "entity_alphatest"), ("s2", "entity_alphablend")], "size": [4.4, 4.4], "scale": 2, "show": {"world_overworld": 0, "world_nether": 1, "world_end": 2, "world_frost": 3}},
+            "weltenschwanz": {"layers": [("s25", "entity_alphatest"), ("s26", "entity_alphablend")], "size": [3.4, 3.4], "scale": 2,
+                              "moves": {"tail2": {"rotation": [0, "math.sin(query.life_time * 90) * 7", 0]}, "tail3": {"rotation": [0, "math.sin(query.life_time * 90 - 60) * 11", 0]}, "fin": {"rotation": [0, "math.sin(query.life_time * 90 - 120) * 14", 0]}}},
+        }},
+}
+
+
+def pivoted(model, center, bone="richtung") -> None:
+    """Setzt einen Knochen um alles: Um ihn neigt sich das Modell."""
+    for b in model["bones"]:
+        b.setdefault("parent", bone)
+    model["bones"].insert(0, {"name": bone, "pivot": center})
+
+
+def serpents(ctx) -> int:
+    count = 0
+    read = lambda path: json.loads((ctx.rp / path).read_text(encoding="utf-8"))
+
+    def put(pack, path, value):
+        file = (ctx.bp if pack == "bp" else ctx.rp) / path
+        ctx._make_room(file)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for name, spec in SERPENTS.items():
+        if not (ctx.rp / f"entity/{name}.entity.json").is_file():
+            ctx.warn(f"welten: {name} fehlt")
+            continue
+        client, models = read(f"entity/{name}.entity.json"), read(f"models/entity/{name}.geo.json")
+        d = client["minecraft:client_entity"]["description"]
+        shapes = {g["description"]["identifier"]: g for g in models["minecraft:geometry"]}
+        wide = spec["wide"]
+        for limb, own in spec["limbs"].items():
+            made, controllers_ = [], {}
+            for i, (layer, material) in enumerate(own["layers"]):
+                model = json.loads(json.dumps(shapes[d["geometry"][layer]]))
+                model["description"].update({"identifier": f"geometry.kaw.{limb}.{layer}", "visible_bounds_width": 8, "visible_bounds_height": 8, "visible_bounds_offset": [0, 2, 0]})
+                pivoted(model, spec["center"])
+                made.append(model)
+                controllers_[f"controller.render.kaw.{limb}.{layer}"] = {
+                    "geometry": f"Geometry.{layer}", "materials": [{"*": f"Material.{layer}"}], "textures": [f"Texture.{layer}"], **({"ignore_lighting": True} if i else {}),
+                    **({"part_visibility": [{"*": True}, *[{bone_name: f"{LOOK} == {look}"} for bone_name, look in own["show"].items()]]} if own.get("show") else {})}
+            scale = own["scale"]
+            lift = own["size"][1] * 8 / scale - spec["center"][1]       # die Mitte des Modells in die Mitte des Trefferkastens
+            put("rp", f"models/entity/{limb}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": made})
+            put("rp", f"render_controllers/{limb}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": controllers_})
+            put("rp", f"animations/{limb}.animation.json", movements(limb, {"leib": ("1", {"richtung": {"rotation": PITCH, "position": [0, lift, 0]}, **own.get("moves", {})})}))
+            put("rp", f"entity/{limb}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+                "identifier": f"kingdomsatwar:{limb}", "min_engine_version": ENGINE, "materials": {layer: material for layer, material in own["layers"]},
+                "textures": {layer: d["textures"][layer] for layer, _ in own["layers"]}, "geometry": {layer: f"geometry.kaw.{limb}.{layer}" for layer, _ in own["layers"]},
+                "animations": {"leib": f"animation.kaw.{limb}.leib"}, "scripts": {"scale": f"{scale} * query.property('kingdomsatwar:size')", "animate": ["leib"]}, "render_controllers": list(controllers_)}}})
+            put("bp", f"entities/{limb}.json", puppet(limb, own["size"], 1, len(own.get("show", ())), {"kingdomsatwar:size": {"type": "float", "range": [0.0, 2.0], "default": 1.0, "client_sync": True}}))
+            count += 1
+        # der Kopf allein
+        head = shapes[d["geometry"]["default"]]
+        head["description"].update({"visible_bounds_width": wide, "visible_bounds_height": wide, "visible_bounds_offset": [0, 2, 0]})
+        pivoted(head, spec["center"])
+        put("rp", f"models/entity/{name}.geo.json", {"format_version": models["format_version"], "minecraft:geometry": [head]})
+        for part in ("materials", "textures", "geometry"):
+            d[part] = {"default": d[part]["default"]}
+        d["render_controllers"] = d["render_controllers"][:1]
+        moves = {"neigung": ("1", {"richtung": {"rotation": PITCH}}), "rachen": ("1", spec["maw"])}
+        d.setdefault("animations", {}).update({f"w_{move}": f"animation.kaw.{name}.w_{move}" for move in moves})
+        scripts = d.setdefault("scripts", {})
+        scripts.setdefault("animate", []).extend(f"w_{move}" for move in moves)
+        scripts.setdefault("initialize", []).append("variable.maw = 0.12;")
+        scripts.setdefault("pre_animation", []).append(f"variable.maw = variable.maw + ({MAW} - variable.maw) * math.min(1, query.delta_time * 7);")
+        put("rp", f"entity/{name}.entity.json", client)
+        put("rp", f"animations/{name}.welten.animation.json", movements(name, {f"w_{move}": value for move, value in moves.items()}))
+        body = json.loads((ctx.bp / f"entities/{name}.json").read_text(encoding="utf-8"))
+        body["minecraft:entity"]["description"].setdefault("properties", {})["kingdomsatwar:maw"] = {"type": "float", "range": [0.0, 1.0], "default": 0.12, "client_sync": True}
+        put("bp", f"entities/{name}.json", body)
+    return count
+
+
 def geometry(name, spec) -> dict:
     wide = spec.get("wide", [spec["size"][0] + 1.5, spec["size"][1] + 1.5])
     return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
@@ -439,4 +525,5 @@ def run(ctx):
             ctx._make_room(file)
             file.parent.mkdir(parents=True, exist_ok=True)
             draw().save(file, optimize=True)
-    ctx.report(f"{len(PUPPETS) + len(THINGS)} Requisiten der Weltenbosse")
+    limbs = serpents(ctx)
+    ctx.report(f"{len(PUPPETS) + len(THINGS) + limbs} Requisiten der Weltenbosse")

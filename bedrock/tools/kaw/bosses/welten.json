@@ -6,5 +6,6 @@
   "asteria": { "hud": 80, "mouth": [-0.85, 2.4, 0.6], "ghostly": true },
   "miss_mystik": { "hud": 64, "mouth": [0.5, 1.9, 0.5], "ghostly": true, "parts": { "hat": ["hat"] } },
   "anni_troll": { "hud": 72, "mouth": [0, 3.2, 1.2], "parts": {} },
-  "shattered_king": { "hud": 80, "darken": true, "mouth": [0, 3.8, 0.35], "ghostly": true }
+  "shattered_king": { "hud": 80, "darken": true, "mouth": [0, 3.8, 0.35], "ghostly": true },
+  "world_eater": { "hud": 110, "darken": true, "ghostly": true }
 }

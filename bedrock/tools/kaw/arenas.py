@@ -31,6 +31,8 @@ WORLDS = {
                  "music": "kaw_creation", "reach": 132, "fall": 70, "pull": (16, 10), "spawn": (16, 30), "home": "minecraft:overworld", "floor": 150},
 }
 SPACE = 4096
+#: Bühnen, deren Boden im Export nicht auf der Höhe der Mitte liegt (gemessen): So viele Blöcke kommen sie höher
+LIFT = {"throne_realm/0": 22}
 
 
 def color(value: int) -> str:
@@ -91,6 +93,7 @@ def run(ctx) -> None:
         sample = source.sample(full)
         mason = structures.Mason(ctx, sample)
         origin, cells = sample.merged()
+        origin = [origin[0], origin[1] + LIFT.get(rest, 0), origin[2]]
         if rest.startswith("arcane_sphere"):
             rosette(sample, origin, cells)
         name = "arena/" + rest.replace("/", "_")

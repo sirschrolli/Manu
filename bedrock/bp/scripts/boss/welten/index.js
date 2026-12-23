@@ -6,3 +6,6 @@ import "./asteria.js";
 import "./mystik.js";
 import "./anni.js";
 import "./koenig.js";
+import "./fresser.js";
+import "./titles.js";
+import "./lairs.js";
