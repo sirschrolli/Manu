@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import blockart
-from .blockmodels import Element, Face, Layer, natural_uv
+from .blockmodels import Element, Face, Layer, natural_uv, rotation
 
 
 def tinted(pixels: np.ndarray, value: int) -> np.ndarray:
@@ -58,6 +58,32 @@ def window(maker, name: str, props: dict, spec):
     geometry["bone_visibility"] = visible
     turn = (0, 0) if props["axis"] == "x" else (0, -90 % 360)
     return Look(geometry, materials, turn, maker.images.key((Layer(f"kingdomsatwar:block/window/{props['pattern']}_lead"),)))
+
+
+# ==================================================================================================================== Flammen
+#: Wo an Leuchtern eine Flamme brennt: (x, y, z) der Dochtspitze im Modell und wie groß sie ist. In Java zeichnet sie ein Teilchen in jedem Augenblick –
+#: auf Bedrock gehört sie zum Modell, so brennt sie immer und überall und kostet keine Rechenzeit.
+WICKS = {"chandelier": [(2.5, 12.8, 8), (13.5, 12.8, 8), (8, 12.8, 2.5), (8, 12.8, 13.5), (4, 11.55, 4), (12, 11.55, 4), (4, 11.55, 12), (12, 11.55, 12)]}
+
+
+def flames(images, name: str, props: dict) -> tuple:
+    """Zusätzliche Flächen für brennende Kerzen und Fackeln: ([Element], {Bildname: Schlüssel})."""
+    big = name == "torch_sconce"
+    if name in ("candle_sconce", "torch_sconce"):
+        pulled = props["pulled"] == "true"
+        spots = [((8, 8.6, 6.3) if pulled else (8, 10.1, 8.4)) if big else ((8, 10.8, 7.1) if pulled else (8, 13.4, 10))]
+    else:
+        spots = WICKS.get(name, ())
+    if not spots:
+        return [], {}
+    (u0, v0, u1, v1), wide, high = ((7, 0, 14, 10), 5.6, 8) if big else ((0, 0, 5, 8), 2.5, 4)
+    out = []
+    for x, y, z in spots:
+        for angle in (45, -45):
+            face = Face((Layer("#flamme", glow=True),), (u0, v0, u1, v1), shade=False, ao=False)
+            out.append(Element((x - wide / 2, y, z), (x + wide / 2, y + high, z), {"north": face, "south": face}, (x, y, z), rotation(0, angle, 0)))
+    images.flame = getattr(images, "flame", None) or images.save("flamme", blockart.flames(), {"frametime": 4})
+    return out, {"#flamme": images.flame}
 
 
 SPECIAL = {"stained_window": window}

@@ -234,6 +234,8 @@ class Maker:
         turn = (0, 0) if lock else ((-x) % 360, (-y) % 360)
         particle = self.images.key((_layer(model.particle),)) if model.particle else None
         elements = spec.reshape(props, elements)
+        fire, own = blockspecials.flames(self.images, name, props)
+        elements = [*elements, *fire]
         full = self.whole(elements)
         if full:
             geometry, materials = self.full(full, colors, spec, v.get("random"))
@@ -243,7 +245,7 @@ class Maker:
             materials = {"*": {"texture": self.images.key(face.layers, colors), "render_method": spec.render or "alpha_test_single_sided",
                                "face_dimming": False, "ambient_occlusion": 0.0}}
         else:
-            geometry, materials = self.build(hint, [("block", elements)], colors, spec)
+            geometry, materials = self.build(hint, [("block", elements)], colors, spec, shared=1 if own else None, own=own)
             if v.get("random"):
                 materials["*"]["isotropic"] = True
         return Look(geometry, materials, turn, particle, any(-0.5 < min(e.lo) < 0 and e.turn is None for e in elements))

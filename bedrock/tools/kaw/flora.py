@@ -27,6 +27,8 @@ from .worlds import WORLDS
 K = MOD + ":"
 #: So viele Blöcke setzt eine Scheibe höchstens (gemessen: gut 3 µs je Block, zwischen zwei Schritten soll höchstens 1 ms liegen)
 SLICE = 330
+#: … und so viele im Wasser: Dort kostet jeder Block mehr, weil er das Wasser ringsum anstößt
+WET_SLICE = 110
 #: Muster im Export -> (Form, wie viele Spielarten). Mit Drehen und Spiegeln wird aus jeder achtmal etwas anderes.
 SHAPES = {
     "fae/glimmer_trees": ("glimmer_tree", 6), "fae/glimmer_giants": ("glimmer_giant", 6), "fae/meadow_trees": ("rose_glimmer_tree", 5),
@@ -46,14 +48,17 @@ SHAPES = {
     "overworld/storm_coast/boulders": ("storm_coast_boulders", 4), "overworld/storm_coast/sea_stacks": ("storm_coast_sea_stacks", 4),
     "overworld/storm_coast/windswept_trees": ("windswept_tree", 6), "overworld/standard/ocean/sea_stacks": ("ocean_sea_stacks", 4),
     "overworld/standard/ocean/warm_sea_stacks": ("ocean_warm_sea_stacks", 4), "overworld/standard/ocean/vent_fields": ("ocean_vent_fields", 4),
-    **{f"overworld/urmeer/{wood}_tree": (f"{wood}_tree", 6) for wood in ("kelpwood", "coralwood", "pearlwood", "abysswood")},
+    "overworld/urmeer/kelpwood_tree": ("sea_kelpwood", 10), "overworld/urmeer/abysswood_tree": ("sea_abysswood", 9), "overworld/urmeer/coralwood_tree": ("coralwood_tree", 6),
+    "overworld/urmeer/pearlwood_tree": ("pearlwood_tree", 6),
 }
 #: Formen, die sich ihre Spielarten aus mehreren Mustern holen
 MORE = {"giant_mushroom": ("fae/giant_mushrooms", "fae/giant_mushrooms_rare"), "void_ruin": ("void/ruin",)}
 #: Stein darf am Hang bis zum tiefsten Punkt seines Fußes einsinken, Bäume nicht
 SINKS = re.compile(r"spire|boulder|rock|arch|remnant")
+#: Schräge Splitter liegen fast auf: Für den Platz zählt nur, wo sie im Boden stecken
+FOOT = {"shard_spire": 1, "great_shard_spire": 3, "hanging_shard_spire": 1, "coral": 1, "palm": 1, "marsh_tree": 3}
 #: Muss ganz unter Wasser passen
-DROWNED = re.compile(r"^(kelpwood|coralwood|pearlwood|abysswood)_tree$|^coral$|vent_fields")
+DROWNED = re.compile(r"^(coralwood|pearlwood)_tree$|^sea_(kelp|abyss)wood$|^coral$|vent_fields")
 #: Schwebt frei: Luft im Muster ist Luft, und Sand braucht auch am unteren Rand festen Stein
 LOOSE = ("shard_", "great_shard", "void_debris")
 _TREE = {"tags": ["dirt", "grass"], "names": [K + n for n in ("ender_moss", "shadow_sand", "fae_moss", "glimmer_moss")] + ["minecraft:sand"]}
@@ -95,7 +100,7 @@ class Flora:
             solid, structure = self.solid(cells, mason), mason.structure(tuple(corner), cells) if hasattr(mason, "structure") else None
             structure = structure or Mason(self.ctx, mason).structure(tuple(corner), cells)
             blocks = int((cells >= 0).sum())
-            cuts = self.cuts(cells)
+            cuts = self.cuts(cells, WET_SLICE if DROWNED.search(name) else SLICE)
             if len(cuts) > 1 or not ready:
                 for k, y in enumerate(cuts):
                     top = cuts[k + 1] if k + 1 < len(cuts) else cells.shape[1]
@@ -110,15 +115,15 @@ class Flora:
             reach = max(reach, *(int(max(-corner[a], cells.shape[a] + corner[a] - 1)) for a in (0, 2)))
             size = max(size, blocks)
             entries.append([int(corner[0]), int(corner[2]), int(cells.shape[0]), int(cells.shape[2]), int(cells.shape[1] + corner[1]), *(int(corner[1]) + y for y in cuts)])
-        self.shapes[name] = {"foot": min(foot, 8), "reach": reach, "deep": deep, "forms": entries, "size": size}
+        self.shapes[name] = {"foot": FOOT.get(name, min(foot, 8)), "reach": reach, "deep": deep, "forms": entries, "size": size}
         return self.shapes[name]
 
     @staticmethod
-    def cuts(cells) -> list:
+    def cuts(cells, most: int) -> list:
         """Wo eine Vorlage in Scheiben zerfällt (Schichten, gezählt von ihrer Unterkante)."""
         out, sum_ = [0], 0
         for y, n in enumerate((cells >= 0).sum(axis=(0, 2))):
-            if sum_ and sum_ + n > SLICE:
+            if sum_ and sum_ + n > most:
                 out.append(y)
                 sum_ = 0
             sum_ += int(n)
@@ -233,6 +238,8 @@ class Flora:
             name, count = SHAPES[path]
             shape = self.shape(name, count, (path,))
             entry = {"k": "shape", "of": name, **often, "soil": self.soil(FOOTING.get(name)), "o": FIRST.get(name, 10 + min(60, shape["size"] // 20))}
+            if name == "crimson_giant":      # (Karmesinboden gibt es hier nur in Flecken)
+                entry["n"] = 3
             if SINKS.search(name):
                 entry["sink"] = 1
             if DROWNED.search(name):
@@ -268,7 +275,7 @@ class Flora:
         if kind == "abyss_seam_vein":
             return {"k": "vein", "n": often["n"], "of": [self.block(K + "world_seam"), self.block(K + "chronit_ore")]}
         if kind == "kelp_forest":
-            return {"k": "kelp", "n": often["n"], "m": 110, "r": 10, "giant": java["giant_share"]}
+            return {"k": "kelp", "n": often["n"], "m": 48, "r": 9, "giant": java["giant_share"]}
         if kind in BEDS:
             blocks, tries, reach, depth = BEDS[kind]
             return {"k": "bed", "n": often["n"], "m": tries, "r": reach, "deep": depth, "of": [[w, *self.plant(b)] for b, w in blocks] if blocks else
@@ -317,12 +324,12 @@ class Flora:
     def extra(self, land: str) -> list:
         """Was in Java Features von Minecraft beisteuern: Korallen, Seegras, Tang, Gras und Zuckerrohr."""
         grass = lambda n, tall: {"k": "bed", "n": n, "m": 8, "r": 6, "deep": 2, "of": [[100 - tall, self.block("minecraft:seagrass")], [tall, *self.plant("minecraft:tall_seagrass")]]}  # noqa: E731
-        kelp = lambda n: {"k": "kelp", "n": n, "m": 14, "r": 6, "giant": 0.1}  # noqa: E731
+        kelp = lambda n: {"k": "kelp", "n": n, "m": 10, "r": 6, "giant": 0.1}  # noqa: E731
         coral = lambda n: [{"k": "shape", "of": self.coral(), "n": n, "wet": 999, "fit": 1, "o": 12}, {**self.corals(), "n": 1.5}]  # noqa: E731
         return {
             "urmeer_coral_garden": lambda: [*coral(3.5), grass(6, 30)], "urmeer_reef": lambda: [*coral(2.5), grass(5, 30)], "urmeer_deep": lambda: [grass(4, 70), kelp(0.8)],
             "urmeer_trench": lambda: [grass(2, 80)], "urmeer_glow_depths": lambda: [grass(2, 80)], "urmeer_pearl_grounds": lambda: [grass(5, 30)],
-            "urmeer_kelp_forest": lambda: [grass(5, 70), kelp(3)],
+            "urmeer_kelp_forest": lambda: [grass(5, 70), kelp(2)],
             "urmeer_isles": lambda: [grass(3, 30), kelp(0.3), self.green("short_grass", 5, 12), self.green("fern", 1.5, 6), self.green("tall_grass", 0.8, 8), self.green("poppy", 0.3, 5),
                                      self.green("dandelion", 0.3, 5), self.green("melon", 0.02, 4),
                                      {"k": "reeds", "n": 1.2, "m": 10, "of": [self.block("minecraft:sugar_cane", age=0)], "stack": 3, "soil": self.soil({"tags": ["dirt", "grass", "sand"]})}],
@@ -479,7 +486,21 @@ def _chorus(flora, name, count, _paths) -> list:
     return out
 
 
-MAKERS = {"coral": _corals, "crimson_giant": _fungi, "chorus": _chorus}
+def _shorter(flora, name, count, paths) -> list:
+    """Hohe Meeresbäume auch für flacheres Wasser: zu jedem ein kürzerer, dem in der Mitte ein Stück Stamm fehlt (nur, wo der Stamm danach wieder zusammenpasst)."""
+    out = flora.samples(flora, name, count, paths)[:6]
+    for corner, cells, sample in list(out):
+        trunk = Flora.solid(cells, sample)
+        for gap in (6, 5, 4, 3):
+            spots = [a for a in range(2, cells.shape[1] - gap - 4) if (trunk[:, a] & trunk[:, a + gap]).any() and trunk[:, a - 1].any()]
+            if spots:
+                a = spots[0]
+                out.append((corner, np.concatenate([cells[:, :a], cells[:, a + gap:]], axis=1), sample))
+                break
+    return out[:count]
+
+
+MAKERS = {"coral": _corals, "crimson_giant": _fungi, "chorus": _chorus, "sea_kelpwood": _shorter, "sea_abysswood": _shorter}
 
 
 def write(ctx, land) -> None:

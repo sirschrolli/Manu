@@ -37,6 +37,14 @@ probe("Blöcke: stapeln", async ({ ok, equal, player, dimension: d, at, wait }) 
   put(d, spot(at, 2, -1, 3), "shadow_grass");
   await act("useOnBlock", 0, spot(at, 2, -1, 3), "Up"); await wait(10);
   equal(id(d, spot(at, 2, -1, 3)), "shadow_farmland", "gepflügt");
+  // Gras und Farn weichen, wenn man dorthin baut – der hohe ganz
+  hold(me, "minecraft:stone", 8);
+  put(d, spot(at, -2, -1, 3), "shadow_grass"); put(d, spot(at, -2, 0, 3), "shadow_sprouts");
+  await act("useOnBlock", 0, spot(at, -2, 0, 3), "Up"); await wait(10);
+  equal([id(d, spot(at, -2, 0, 3)), id(d, spot(at, -2, 1, 3))], ["stone", "air"], "Schattenhalme weichen");
+  put(d, spot(at, -4, -1, 3), "shadow_grass"); put(d, spot(at, -4, 0, 3), "moon_fern", { "minecraft:multi_block_part": 0 }); put(d, spot(at, -4, 1, 3), "moon_fern", { "minecraft:multi_block_part": 1 }); await wait(4);
+  await act("useOnBlock", 0, spot(at, -4, 0, 3), "Up"); await wait(10);
+  equal([id(d, spot(at, -4, 0, 3)), id(d, spot(at, -4, 1, 3))], ["stone", "air"], "Mondfarn weicht ganz");
 }, { seconds: 60 });
 
 probe("Blöcke: verbinden und stützen", async ({ ok, equal, player, dimension: d, at, wait }) => {
@@ -208,3 +216,53 @@ probe("Blöcke: fort und am Rand", async ({ ok, player, dimension: d, at, wait }
   const wrong = said.filter(line => /Fehler in/.test(line));
   ok(!wrong.length, `${wrong.length} Meldungen: ${[...new Set(wrong)].slice(0, 6).join(" | ")}`);
 }, { seconds: 90 });
+
+// Womit man wie lange gräbt und was dabei herauskommt: gemessen mit einem echten Spieler, gerechnet wie in Java.
+probe("Blöcke: abbauen", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 1.5 } });
+  const dig = async (name, tool, states) => {
+    sweep(d); d.runCommand(`fill ${at.x - 1} ${at.y} ${at.z} ${at.x + 1} ${at.y + 2} ${at.z + 1} air`); put(d, at, name, states); hold(me, tool); await wait(12);
+    let ticks = -1;
+    await act("breakBlock", at, "North");
+    for (let i = 0; i < 400; i++) { if (id(d, at) === "air") { ticks = i; break; } await wait(1); }
+    await act("stop"); await wait(6);
+    return [ticks, items(d, at, 4)];
+  };
+  // Block, Werkzeug, Ticks wie in Java (±25 %), Beute (undefined: nicht geprüft)
+  for (const [name, tool, wanted, loot] of [
+    ["medieval_stone", "minecraft:iron_pickaxe", 8, ["medieval_stone 1"]], ["medieval_stone", undefined, 150, []], ["shadow_stone", "minecraft:diamond_pickaxe", 6, ["cobbled_shadow_stone 1"]],
+    ["shadow_log", "minecraft:iron_axe", 10, ["shadow_log 1"]], ["shadow_soil", "minecraft:iron_shovel", 3, ["shadow_soil 1"]], ["mithril_ore", "minecraft:stone_pickaxe", undefined, []],
+    ["mithril_ore", "minecraft:iron_pickaxe", 20, ["raw_mithril 1"]], ["shadow_grass", "minecraft:iron_shovel", 3, ["shadow_soil 1"]],
+  ]) {
+    let got;
+    try { got = await dig(name, tool); } catch (error) { console.warn(`[KAW] ABBAU ${name}: ${error}`); continue; }
+    console.warn(`[KAW] ABBAU ${name} mit ${tool}: ${got[0]} Ticks (Java ${wanted}), ${got[1].join(", ") || "nichts"}`);
+    if (wanted) ok(got[0] >= 0 && Math.abs(got[0] - wanted) <= Math.max(3, wanted * 0.25), `${name} mit ${tool}: ${got[0]} statt ${wanted} Ticks`);
+    if (loot) equal(got[1], loot, `${name} mit ${tool}: Beute`);
+  }
+  // Türen, hohe Pflanzen und Statuen fallen als Ganzes und genau einmal
+  for (const [name, tool, parts, loot] of [["shadow_door", "minecraft:iron_axe", 2, ["shadow_door 1"]], ["knight_statue", "minecraft:iron_pickaxe", 2, ["knight_statue 1"]], ["rose_arch", undefined, 3, ["rose_arch 1"]], ["moon_fern", "minecraft:shears", 2, undefined]]) {
+    for (const part of [0, parts - 1]) {
+      sweep(d); d.runCommand(`fill ${at.x - 1} ${at.y} ${at.z} ${at.x + 1} ${at.y + 3} ${at.z + 1} air`); put(d, spot(at, 0, -1), name === "moon_fern" ? "shadow_grass" : "minecraft:stone");
+      for (let p = 0; p < parts; p++) put(d, spot(at, 0, p), name, { "minecraft:multi_block_part": p });
+      hold(me, tool); await wait(12);
+      await act("breakBlock", spot(at, 0, part), "North");
+      for (let i = 0; i < 200 && id(d, spot(at, 0, part)) !== "air"; i++) await wait(1);
+      await act("stop"); await wait(8);
+      const left = Array.from({ length: parts }, (_, p) => id(d, spot(at, 0, p))), got = items(d, at, 5);
+      equal(left, Array(parts).fill("air"), `${name}, Teil ${part}: alle Teile fort`);
+      if (loot) equal(got, loot, `${name}, Teil ${part}: Beute`); else console.warn(`[KAW] ABBAU ${name} Teil ${part}: ${got.join(", ")}`);
+    }
+  }
+  // … auch, wenn sie eine Explosion trifft: höchstens einmal
+  for (const [name, parts] of [["shadow_door", 2], ["knight_statue", 2], ["rose_arch", 3]]) {
+    sweep(d); put(d, spot(at, 0, -1), "minecraft:obsidian");
+    for (let p = 0; p < parts; p++) put(d, spot(at, 0, p), name, { "minecraft:multi_block_part": p });
+    await wait(4); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 14.5 }); await wait(4);
+    d.createExplosion({ x: at.x + 1.5, y: at.y + 1, z: at.z + 0.5 }, 2.5, { breaksBlocks: true }); await wait(8);
+    const got = items(d, at, 8).filter(i => i.startsWith(name)), left = Array.from({ length: parts }, (_, p) => id(d, spot(at, 0, p))).filter(n => n === name).length;
+    ok((left === 0 || left === parts) && got.length <= 1 && (!got.length || got[0] === `${name} 1`), `${name} nach der Explosion: ${left} Teile stehen, Beute ${got.join(", ") || "keine"}`);
+    for (let p = 0; p < parts; p++) put(d, spot(at, 0, p), "minecraft:air");
+  }
+  put(d, spot(at, 0, -1), "minecraft:stone");
+}, { seconds: 180 });

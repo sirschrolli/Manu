@@ -8,7 +8,7 @@ import { particle, sound } from "../core/fx.js";
 import { every } from "../core/time.js";
 import { chance } from "../core/vec.js";
 import { after, look as see } from "./careful.js";
-import { next } from "./ground.js";
+import { FACES as SIDES, next, STEP } from "./ground.js";
 
 const WIDE = 10, HIGH = 6, COLUMN = 20;
 /** So oft je Sekunde kommt ein Block in Java an die Reihe, wenn man in der Nähe steht. */
@@ -23,6 +23,21 @@ const rise = y => ({ motion: { x: 0, y, z: 0 } });
 const air = side => b => next(b, side)?.isAir === true;
 const upper = b => b.permutation.getState("minecraft:multi_block_part") === 1;
 const wet = b => b.isWaterlogged;
+const phase = (...names) => b => names.includes(b.permutation.getState("kaw:phase"));
+const lit = b => b.permutation.getState("kaw:lit") === true;
+const element = b => b.permutation.getState("kaw:element");
+const always = () => true;
+/** Irgendwo im Schleier eines Tors, das längs der x- oder z-Achse steht */
+const veil = b => (b.permutation.getState("kaw:axis") === "z" ? { x: r(0.35, 0.3), y: Math.random(), z: Math.random() } : { x: Math.random(), y: Math.random(), z: r(0.35, 0.3) });
+/** Eine Seite des Blocks, die an Luft grenzt */
+const seam = b => {
+  const side = SIDES[Math.floor(Math.random() * 6)];
+  if (next(b, side)?.isAir !== true) return undefined;
+  const s = STEP[side], along = v => 0.5 + v * 0.55 + (v ? 0 : (Math.random() - 0.5) * 0.8);
+  return { x: along(s.x), y: along(s.y), z: along(s.z) };
+};
+/** Farbe der sechs Elemente */
+const COLORS = { fire: 0xff6a1a, ice: 0x9fe8ff, lightning: 0xffe94a, nature: 0x7fe05a, earth: 0xc8a070, water: 0x4fd0f0 };
 const dust = (color, size = 0.7) => () => ({ color: Array.isArray(color) ? color[Math.random() < 0.5 ? 0 : 1] : color, size });
 
 /** Block -> [Teilchen, einmal in so vielen Zügen, wo im Block, Angaben, Bedingung]; mehrere sind erlaubt. */
@@ -49,6 +64,35 @@ const SPARKS = {
   lava_crust: [["small_flame", 6, top, rise(0.01)]], float_crystal: [["dust", 1, box(-2, -1, -2, 5, 3, 5), dust(0x9ad4ff, 0.8)]], lift_crystal: [["dust", 1, box(-1.5, 0, -1.5, 4, 8, 4), () => ({ color: 0xff7aa0, size: 0.8, motion: { x: 0, y: 0.12, z: 0 } })]],
   ancient_leaves: [["tinted_leaves", 50, bottom, { color: 0x2f6a32 }, air("Down")]], rose_glimmer_leaves: [["cherry_leaves", 17, bottom, undefined, air("Down")]],
   azure_glimmer_leaves: [["end_rod", 250, bottom, rise(-0.02), air("Down")]], enderwood_leaves: [["reverse_portal", 100, bottom, rise(-0.02), air("Down")]],
+  // Tore, Altäre und Siegel
+  void_rift: [["reverse_portal", 0.8, veil, rise(0.01), always], ["end_rod", 5, all]], abyss_rift: [["smoke", 1, veil, rise(0.02), always], ["flame", 3, veil, rise(0.02), always], ["lava", 9, all]],
+  fae_portal: [["fae_spark", 0.8, veil, rise(0.02), always]], tide_gate: [["sea_glow", 1, veil, rise(0.02), always], ["bubble", 4, veil, rise(0.04), wet]],
+  shadow_portal: [["reverse_portal", 0.8, box(0, 0.8, 0, 1, 0.1, 1), rise(0.1)], ["squid_ink", 5, box(0, 0.9, 0, 1, 0, 1), rise(0.12)]],
+  dungeon_gate: [["reverse_portal", 1.5, veil, rise(0), always]], dungeon_exit: [["end_rod", 4, veil, rise(0.005), always]],
+  arcane_barrier: [["dust", 3, top, b => ({ color: COLORS[element(b)], size: 0.8 }), always]], crystal_ball: [["enchant", 3, box(0.2, 0.8, 0.2, 0.6, 0.4, 0.6)], ["witch", 10, box(0.35, 0.55, 0.35, 0.3, 0, 0.3)]],
+  embedded_tide_spear: [["sea_glow", 3, box(0.7, 1.6, 0.3, 0.6, 0.6, 0.4), rise(0.02)], ["end_rod", 12, box(0.9, 1.9, 0.5, 0, 0, 0), rise(0.03)]],
+  ancient_mirror: [["end_rod", 5, box(0.2, 0.15, 0.2, 0.6, 0.8, 0.6), rise(0.004), b => !b.permutation.getState("kaw:cracked")]], return_mirror: [["wax_on", 3, box(0.2, 0.15, 0.2, 0.6, 0.8, 0.6), rise(0.004)]],
+  moth_cocoon: [["fae_spark", 3, box(-0.05, 0.2, -0.05, 1.1, 1.4, 1.1), rise(0.015)], ["end_rod", 14, box(0.5, 1.9, 0.5, 0, 0, 0), rise(0.03)]],
+  seal_shard: [["end_rod", 2, box(0.1, 1.6, 0.1, 0.8, 1, 0.8), rise(0.015)]], seal_plate: [["enchant", 24, box(0, 1.6, 0, 1, 1, 1)]],
+  seal_rune: [["end_rod", 5, all, rise(0.015), lit]], waystone: [["enchant", 4, box(0.2, 1.6, 0.2, 0.6, 0.6, 0.6)], ["end_rod", 10, box(0.35, 1.05, 0.35, 0.3, 0, 0.3), rise(0.02)]],
+  world_eater_trophy: [["small_flame", 3, box(0.3, 0.66, 0.3, 0.4, 0, 0.4), rise(0.012)], ["smoke", 7, box(0.4, 0.71, 0.4, 0.2, 0, 0.2), rise(0.02)]],
+  world_seam: [["small_flame", 12, seam, rise(0), always], ["end_rod", 9, seam, rise(0), always]], revive_shrine: [["enchant", 4, box(0.3, 1.2, 0.3, 0.4, 0, 0.4), rise(0.03), lit]],
+  sacrifice_altar: [["dust", 4, box(0.3, 0.85, 0.3, 0.4, 0, 0.4), () => ({ color: 0xc01828, size: 0.8 }), lit]], wishing_well: [["bubble_pop", 3, box(0.2, 0.7, 0.2, 0.6, 0, 0.6), rise(0.01), b => b.permutation.getState("kaw:wishes") > 0]],
+  flame_altar: [["flame", 1, box(0.25, 1, 0.25, 0.5, 0, 0.5), rise(0.05), phase("praying", "awake")], ["lava", 4, box(0.25, 1, 0.25, 0.5, 0, 0.5), undefined, phase("praying", "awake")], ["smoke", 6, box(0.25, 1, 0.25, 0.5, 0, 0.5), rise(0.03), phase("defeated")]],
+  creator_altar: [["divine_spark", 1, box(0.1, 1.4, 0.1, 0.8, 0.6, 0.8), rise(0.01), phase("armed", "awake")], ["divine_spark", 6, box(0.1, 1, 0.1, 0.8, 0, 0.8), rise(0.01), phase("empty")]],
+  glut_anvil: [["small_flame", 2, box(0.05, 1.05, 0.05, 0.9, 0, 0.9), rise(0.015), phase("dormant", "awake")], ["lava", 5, box(0.5, 1.1, 0.5, 0, 0, 0), undefined, phase("dormant", "awake")], ["smoke", 6, box(0.1, 1.05, 0.1, 0.8, 0, 0.8), rise(0.02), phase("cold")]],
+  keeper_stone: [["fae_spark", 1, box(0.1, 1.05, 0.1, 0.8, 0, 0.8), rise(0.03), phase("sleeping", "awake")]], soul_bell: [["soul_fire_flame", 2, box(0.3, 0.2, 0.3, 0.4, 0, 0.4), rise(-0.02), phase("sleeping", "awake")], ["soul", 6, box(0.3, 0.1, 0.3, 0.4, 0, 0.4), rise(-0.03), phase("sleeping", "awake")]],
+  stage_hat: [["fae_spark", 1, box(0.25, 1.45, 0.25, 0.5, 0.3, 0.5), rise(0.03), phase("waiting", "show")], ["fae_spark", 12, box(0.25, 1.45, 0.25, 0.5, 0, 0.5), rise(0.01), phase("empty")]],
+  starstone: [["end_rod", 1.5, box(0.3, 0.9, 0.3, 0.4, 0.3, 0.4), rise(0.04), phase("dormant", "awake")], ["end_rod", 10, box(0.25, 1.1, 0.25, 0.5, 0, 0.5), rise(0.01), phase("dim")]],
+  witch_cauldron: [["bubble_pop", 1, box(0.22, 0.8, 0.22, 0.56, 0, 0.56), rise(0.03), phase("sleeping", "awake")], ["glow", 2, box(0.22, 0.85, 0.22, 0.56, 0, 0.56), rise(0.04), phase("sleeping", "awake")], ["squid_ink", 8, box(0.22, 0.7, 0.22, 0.56, 0, 0.56), rise(0.01), phase("defeated")]],
+  weaver_nest: [["end_rod", 4, box(0.15, 0.4, 0.15, 0.7, 0, 0.7), rise(0.02), phase("sleeping", "awake")], ["dust", 3, box(0.15, 0.3, 0.15, 0.7, 0, 0.7), () => ({ color: 0xb8d4ff, size: 0.7 }), phase("sleeping", "awake")]],
+  void_throne: [["dust", 3, box(0.1, 1, 0.1, 0.8, 1, 0.8), () => ({ color: 0x3fe6cc, size: 0.8 }), phase("guarded", "awake")], ["portal", 5, box(0.1, 1, 0.1, 0.8, 1, 0.8), undefined, phase("guarded", "awake")], ["ash", 8, box(0.1, 1.2, 0.1, 0.8, 0, 0.8), undefined, phase("defeated")]],
+  clock_heart: [["dust", 5, box(0.2, 1.05, 0.2, 0.6, 0, 0.6), () => ({ color: 0xf0b040, size: 0.8 }), phase("sleeping", "awake")], ["wax_on", 4, box(0.2, 1.1, 0.2, 0.6, 0, 0.6), rise(0.03), phase("awake")]],
+  organ_desk: [["dust", 5, box(0.15, 1.2, 0.15, 0.7, 0.6, 0.7), () => ({ color: 0x1fd6c8, size: 0.7 }), phase("guarded", "awake")], ["note", 16, box(0.15, 1.4, 0.15, 0.7, 0, 0.7), undefined, phase("guarded", "awake")], ["ash", 10, box(0.15, 1.4, 0.15, 0.7, 0, 0.7), undefined, phase("silenced")]],
+  serpent_altar: [["wax_on", 6, box(0.25, 1.1, 0.25, 0.5, 0.3, 0.5), undefined, phase("sleeping")], ["dust", 2, box(0.3, 1.3, 0.3, 0.4, 0, 0.4), () => ({ color: 0x7cff4a, size: 0.8 }), phase("awake")]],
+  arena_seal: [["small_gust", 2, box(-0.7, 1.2, -0.7, 2.4, 1.6, 2.4), undefined, phase("ready")]], error_core: [["glitch_pixel", 0.6, box(0.05, 0.05, 0.05, 0.9, 0.9, 0.9), rise(0.03), phase("waiting", "running")], ["glitch_pixel", 14, box(0.2, 0.5, 0.2, 0.6, 0, 0.6), rise(0.01), phase("crashed")]],
+  raven_banner: [["ash", 12, box(0.2, 1.6, 0.2, 0.6, 0, 0.6), undefined, phase("fallen")]],
+  seal_socket: [["enchant", 8, box(0.1, 0.8, 0.1, 0.8, 0.4, 0.8), undefined, b => !b.permutation.getState("kaw:filled")]],
   shadow_leaves: [["tinted_leaves", 100, bottom, { color: 0x4a3a6a }, air("Down")]], abysswood_leaves: [["glow", 50, bottom, rise(-0.01)]], pearlwood_leaves: [["end_rod", 330, bottom, rise(-0.01)]],
 };
 const TYPES = [...Object.keys(SPARKS), "spider_eggs"].map(name => `kingdomsatwar:${name}`);
@@ -84,8 +128,8 @@ function scan(player) {
       after(1 + Math.floor(Math.random() * 19), () => {
         const b = only && see(dimension, at);
         if (only && !(b && only(b))) return;
-        const p = where();
-        particle(dimension, what, { x: at.x + p.x, y: at.y + p.y, z: at.z + p.z }, typeof options === "function" ? options() : options);
+        const p = where(b);
+        if (p) particle(dimension, what, { x: at.x + p.x, y: at.y + p.y, z: at.z + p.z }, typeof options === "function" ? options(b) : options);
       }, "Funken");
     }
     for (const [what, rare, volume, pitch] of NOISES[name] ?? []) if (chance(TURNS / rare)) sound(dimension, what, at, { volume, pitch: pitch + Math.random() * 0.2 });

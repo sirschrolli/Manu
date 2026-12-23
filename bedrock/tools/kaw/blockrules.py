@@ -142,6 +142,12 @@ class Spec:
         tables = block_tables(self.ctx).get(self.name)
         if tables is None:
             return NOTHING
+        if PART in self.plan.values:
+            # In Java fällt bei hohen Blöcken nur ein Teil und gibt alles her. Bedrock nimmt die übrigen Teile still weg und fragt nur den, den man
+            # abbaut – darum gibt hier jeder Teil dasselbe.
+            tables = sorted(((w, path) for w, path in tables), key=lambda t: not {"half", "part"} & set(t[0]))
+            props = {k: v for k, v in props.items() if k not in ("half", "part")}
+            tables = [({k: v for k, v in w.items() if k in props}, path) for w, path in tables]
         return next((path for wanted, path in tables if all(props.get(k) == v for k, v in wanted.items())), f"loot_tables/blocks/{self.name}.json")
 
     # ------------------------------------------------------------------------------------------------ Eigenschaften

@@ -1,19 +1,24 @@
 // Bepflanzt eine Scholle der eigenen Welten: Bäume, Pilze, Felsen, Ruinen, Kristalle, Blumen, Tang, Korallen. Was in welcher Gegend wächst, steht in
 // data/flora.js (aus den Biomen der Java-Mod, tools/kaw/flora.py); wo Land ist und wie hoch, weiß die Scholle selbst.
 //
-//   for (…) of grow(realm, piece)      nach Boden, Wasser und Erzen; gibt nach jedem kleinen Schritt mit `yield` ab
+//   grow(realm, piece)      nach Boden, Wasser und Erzen (`adorn` am Ende); gibt nach jedem kleinen Schritt mit `yield` ab
 //
 // Dieselbe Scholle wird immer gleich bepflanzt (der Würfel hängt nur am Startwert der Welt und am Ort). Formen ragen höchstens 16 Blöcke über den Rand.
 import { StructureMirrorAxis, StructureRotation, world } from "@minecraft/server";
 import { FLORA, SHAPES, SOILS } from "../data/flora.js";
 import { Dice, mix } from "../world/random.js";
 import { block, nearest, NONE, SIDE } from "./piece.js";
+import { adorn } from "./settle.js";
 
 const AIR = "minecraft:air", WATER = "minecraft:water";
 const TURNS = [StructureRotation.None, StructureRotation.Rotate90, StructureRotation.Rotate180, StructureRotation.Rotate270];
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]], RING = [...AROUND, [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
 /** So viel Arbeit (in Schreib- und Lesezugriffen) liegt zwischen zwei Pausen: gut eine halbe Millisekunde. */
 const BITE = 160;
+/** Ein Block im Wasser kostet das Spiel so viel wie so viele an der Luft (er stößt das Wasser ringsum an) … */
+const WET = 5;
+/** … darum danach jedes Mal erst im nächsten Tick weiter: Je länger die Warteschlange des Wassers, desto teurer der nächste Block. */
+const SOAK = 1;
 const inside = (x, z) => x >= 0 && z >= 0 && x < SIDE && z < SIDE;
 /** Was über den Rand hinausginge, wird hineingespiegelt: So wird es am Rand der Scholle nicht dünner. */
 const fold = v => (v < 0 ? -v : v >= SIDE ? 2 * SIDE - 2 - v : v);
@@ -100,7 +105,7 @@ class Site {
   }
 
   /** Setzt eine Form: gewürfelte Spielart, gedreht und gespiegelt; große in Scheiben. */
-  *stand(name, x, y, z, highest = 999) {
+  *stand(name, x, y, z, highest = 999, pause = undefined) {
     const { dice, piece, dimension } = this, all = SHAPES[name].forms, forms = highest < 999 ? all.filter(f => f[4] <= highest) : all;
     if (!forms.length) return false;
     const form = forms[dice.int(forms.length)], n = all.indexOf(form), [cx, cz, wide, long, , ...cuts] = form, turn = dice.int(4), flip = dice.int(2) === 1;
@@ -111,7 +116,7 @@ class Site {
     const options = { rotation: TURNS[turn], mirror: flip ? StructureMirrorAxis.X : StructureMirrorAxis.None }, corner = { x: piece.X + x - a, y, z: piece.Z + z - b };
     for (let k = 0; k < cuts.length; k++) {
       world.structureManager.place(`kaw:feature/${name}_${n}${cuts.length > 1 ? `_${k}` : ""}`, dimension, { x: corner.x, y: y + cuts[k], z: corner.z }, options);
-      yield;
+      yield pause;
     }
     return true;
   }
@@ -186,7 +191,7 @@ const WORK = {
         }
       }
       if (crowded(site, x, z, k, wide, reach)) continue;
-      const stands = yield* site.stand(e.of, x, y, z, highest);
+      const stands = yield* site.stand(e.of, x, y, z, highest, highest < 999 ? SOAK : undefined);
       if (stands) site.big.push([x, z, k, wide, reach]);
     }
   },
@@ -220,7 +225,7 @@ const WORK = {
       const of = e.one ? [e.of[dice.int(e.one)], ...e.of.slice(e.one)] : e.of;
       for (let t = 0; t < e.m; t++) {
         const x = fold(p.x + hill(dice, e.r)), z = fold(p.z + hill(dice, e.r)), i = x * SIDE + z;
-        if (site.tired(3)) yield;
+        if (site.tired(WET + 2)) yield SOAK;
         if (!inside(x, z) || site.used[p.k][i] || site.taken(x, z)) continue;
         const cells = draw(dice, of), depth = site.depth(i, p.k);
         if (depth < Math.max(e.deep, cells.length + 1)) continue;
@@ -236,7 +241,6 @@ const WORK = {
     for (const p of site.spots(e, land)) {
       for (let t = 0; t < e.m; t++) {
         const x = fold(p.x + hill(dice, e.r)), z = fold(p.z + hill(dice, e.r)), i = x * SIDE + z;
-        if (site.tired(6)) yield;
         if (!inside(x, z) || site.used[p.k][i] || site.taken(x, z)) continue;
         const giant = dice.next() < e.giant, high = Math.min(60, site.depth(i, p.k) - (giant ? 2 + dice.int(2) : 3 + dice.int(5)));
         if (high < 2) continue;
@@ -246,6 +250,7 @@ const WORK = {
         // (unten frei heißt: hier steht kein Baum und kein Fels; ganz oben schaut es noch einmal nach Kronen)
         if (site.id(x, y, z) !== WATER || site.id(x, y + high - 1, z) !== WATER) continue;
         world.structureManager.place(wetColumn([...Array(high - 1).fill(stem), tip]), site.dimension, at, { waterlogged: true });
+        if (site.tired(high * WET)) yield SOAK;
       }
     }
   },
@@ -485,9 +490,13 @@ export function* grow(realm, piece) {
   for (const land of present) for (const entry of FLORA[realm.lands[land]] ?? []) tasks.push([entry, land]);
   // über die ganze Scholle: erst, was den Boden ändert, dann Großes, dann Kleines
   tasks.sort((a, b) => a[0].o - b[0].o);
+  // frisch eingelassenes Wasser muss sich erst setzen
+  if (site.realm.sea !== undefined && piece.layers[0].top.some((t, i) => site.depth(i, 0) > 0)) yield 10;
   for (const [entry, land] of tasks) {
     yield* WORK[entry.k](site, entry, land);
     yield;
   }
   return true;
 }
+
+adorn("Bewuchs", grow);

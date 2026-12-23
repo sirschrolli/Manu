@@ -9,6 +9,7 @@ import { travel } from "./arrive.js";
 import "./gates.js";
 import "./mirror.js";
 import "./ores.js";
+import "./flora.js";
 import { realmOf } from "./realms.js";
 import { landAt } from "./settle.js";
 
