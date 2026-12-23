@@ -2,6 +2,7 @@
 import { ItemStack, system } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { health } from "../core/combat.js";
+import { left, level } from "../core/effects.js";
 import { GOLEM, HOME, offerFlower, summonSentinel } from "../helpers/sentinels.js";
 import { OWN_GOLEM } from "../events/vampire/villages.js";
 import { SPIDERS, mossy, openMossy, setMossy } from "../helpers/mosslings.js";
@@ -176,3 +177,64 @@ probe("mosslings", async ({ ok, equal, player, dimension, at }) => {
   ok(before.every(e => e.isValid && !moss(e)), "wieder Spinnen");
   clear(dimension, before, later);
 }, { seconds: 30 });
+
+probe("jellyfish bucket", async ({ ok, equal, player, dimension, at }) => {
+  const { me, act } = await player();
+  const bag = me.getComponent("minecraft:inventory").container, FULL = "kingdomsatwar:glow_jellyfish_bucket";
+  const jelly = dimension.spawnEntity("kingdomsatwar:glow_jellyfish", { x: at.x + 1.5, y: at.y, z: at.z });
+  await system.waitTicks(3);
+  jelly.setProperty("kingdomsatwar:look", 2);
+  jelly.nameTag = "Glimmer";
+  bag.setItem(0, new ItemStack("minecraft:water_bucket"));
+  await act("interactEntity", jelly.id);
+  await system.waitTicks(5);
+  ok(!jelly.isValid && bag.getItem(0)?.typeId === FULL, `gefangen: ${bag.getItem(0)?.typeId}`);
+  const spot = { x: Math.floor(at.x) + 2, y: at.y - 1, z: Math.floor(at.z) };
+  await act("lookAt", spot);
+  await act("useOnBlock", 0, spot, "Up");
+  await system.waitTicks(8);
+  const [again] = near(dimension, "kingdomsatwar:glow_jellyfish", at, 8);
+  if (ok(again, "sie schwimmt nicht wieder")) equal(`${again.getProperty("kingdomsatwar:look")} ${again.nameTag}`, "2 Glimmer", "Gestalt und Name");
+  equal(dimension.getBlock({ x: spot.x, y: at.y, z: spot.z })?.typeId, "minecraft:water", "Wasser ausgegossen");
+  equal(bag.getItem(0)?.typeId, "minecraft:bucket", "der leere Eimer");
+  dimension.setBlockType({ x: spot.x, y: at.y, z: spot.z }, "minecraft:air");
+  clear(dimension, again);
+}, { seconds: 20 });
+
+probe("tipped arrows", async ({ ok, equal, player, dimension, at }) => {
+  const { me, act } = await player();
+  const bag = me.getComponent("minecraft:inventory").container, TIP = "kingdomsatwar:tipped_arrow_long_stone_skin";
+  const count = id => Array.from({ length: bag.size }, (_, i) => bag.getItem(i)).filter(s => s?.typeId === id).reduce((n, s) => n + s.amount, 0);
+  bag.setItem(0, new ItemStack("minecraft:bow"));
+  bag.setItem(1, new ItemStack(TIP, 3));
+  bag.setItem(2, new ItemStack("minecraft:arrow", 5));
+  const cow = dimension.spawnEntity("minecraft:cow", { x: at.x + 6, y: at.y, z: at.z });
+  cow.addEffect("slowness", 400, { amplifier: 9, showParticles: false });
+  const shoot = async () => {
+    await act("lookAtEntity", cow.id);
+    await act("use", 0);
+    await system.waitTicks(24);
+    await act("stopUse");
+    await system.waitTicks(16);
+  };
+  for (let i = 0; i < 3 && cow.isValid && !level(cow, "stone_skin"); i++) await shoot();
+  ok(cow.isValid && level(cow, "stone_skin") > 0, "der Trank wirkt beim Getroffenen nicht");
+  equal(left(cow, "stone_skin") > 100, true, "ein Achtel der langen Zeit");
+  ok(count(TIP) < 3, "ein getränkter Pfeil ist fort");
+  equal(count("minecraft:arrow"), 5, "die gewöhnlichen bleiben");
+  // daneben: Man hebt den getränkten wieder auf
+  const before = count(TIP);
+  await act("lookAt", { x: at.x - 5, y: at.y - 1, z: at.z });
+  await act("use", 0);
+  await system.waitTicks(12);
+  await act("stopUse");
+  await system.waitTicks(20);
+  equal(count(TIP), before - 1, "verschossen");
+  const [shot] = near(dimension, "kingdomsatwar:tipped_arrow_shot", at, 16);
+  if (ok(shot, "er steckt nicht im Boden")) {
+    me.teleport(shot.location);
+    await system.waitTicks(20);
+    equal(count(TIP), before, "wieder aufgehoben");
+  }
+  clear(dimension, cow, near(dimension, "kingdomsatwar:tipped_arrow_shot", at, 30));
+}, { seconds: 40 });

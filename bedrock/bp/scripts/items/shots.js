@@ -29,7 +29,7 @@ const THROWN = {
 /** Pfeile und was man aufhebt (der Brandsatz ist verbrannt, es bleibt ein gewöhnlicher Pfeil). */
 const ARROWS = {
   [`${MOD}steel_arrow_shot`]: `${MOD}steel_arrow`, [`${MOD}silver_arrow_shot`]: `${MOD}silver_arrow`, [`${MOD}barbed_arrow_shot`]: `${MOD}barbed_arrow`,
-  [`${MOD}fire_arrow_shot`]: "minecraft:arrow", [`${MOD}star_arrow`]: "minecraft:arrow",
+  [`${MOD}fire_arrow_shot`]: "minecraft:arrow", [`${MOD}star_arrow`]: "minecraft:arrow", [`${MOD}tipped_arrow_shot`]: "minecraft:arrow",
 };
 const TRIDENT = `${MOD}storm_trident`;
 const NOTE = "kaw:stack";

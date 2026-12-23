@@ -1,10 +1,11 @@
 {
-  "brood_mother": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
-  "ice_spider": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
-  "spiderling": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
-  "web_weaver": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
-  "spider_queen": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
-  "spider_knight": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
-  "star_spiderling": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
-  "star_weaver": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } }
+  "brood_mother": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "ice_spider": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "spiderling": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "web_weaver": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "spider_queen": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "spider_knight": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "star_spiderling": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "star_weaver": {"minecraft:entity": {"description": {"properties": {"kingdomsatwar:moos": {"type": "bool", "default": false, "client_sync": true}}}}},
+  "glow_jellyfish": {"minecraft:entity": {"components": {"minecraft:interact": {"interactions": [{"on_interact": {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:water_bucket"}]}, "event": "kaw:touch_bucket", "target": "self"}, "swing": true, "interact_text": "action.interact.kaw.bucket"}]}}, "events": {"kaw:touch_bucket": {}}}}
 }

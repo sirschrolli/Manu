@@ -26,9 +26,9 @@ BODY = {"head": ("head", (0, 0, 0)), "body": ("body", (0, 0, 0)), "left_arm": ("
 #: Platz -> (Name der Grundrüstung, Schalter der Hautschicht darunter, Körperteile)
 SLOTS = {"head": ("helmet", "helmet", ("head",)), "chest": ("chestplate", "chest", ("body", "left_arm", "right_arm")),
          "legs": ("leggings", "leg", ("body", "left_leg", "right_leg")), "feet": ("boots", "boot", ("left_leg", "right_leg"))}
-#: die Rüstungen von Minecraft in Bedrock: Satz -> (Kennungen, Bilder, Material). Für Kupfer bringt das Spiel keine eigene Beschreibung mit; unsere ist
-#: gebaut wie die der anderen (zeichnete das Spiel seine flache Schicht trotzdem, läge sie deckungsgleich darunter)
-VANILLA = {"leather": ("leather", "leather", "armor_leather"), "chainmail": ("chainmail", "chain", "armor"), "copper": ("copper", "copper", "armor"), "iron": ("iron", "iron", "armor"),
+#: die Rüstungen von Minecraft in Bedrock: Satz -> (Kennungen, Bilder, Material). Für Kupfer bringt das Spiel keine eigene Beschreibung mit, und wo ihr Bild
+#: liegt, steht nirgends: Unsere ist gebaut wie die der anderen und hat ein eigenes Bild (`coppery`)
+VANILLA = {"leather": ("leather", "leather", "armor_leather"), "chainmail": ("chainmail", "chain", "armor"), "copper": ("copper", None, "armor"), "iron": ("iron", "iron", "armor"),
            "gold": ("golden", "gold", "armor"), "diamond": ("diamond", "diamond", "armor"), "netherite": ("netherite", "netherite", "armor"),
            "turtle": ("turtle", "turtle", "armor")}
 D = math.pi / 180
@@ -416,6 +416,25 @@ class Armor:
     def picture(self, layer: str, name: str) -> str:
         return self.ctx.copy_texture(f"entity/equipment/{layer}/{name}", f"armor/{name}" + ("_legs" if layer.endswith("leggings") else ""))
 
+    def coppery(self, slot: str) -> str:
+        """Das Bild der Kupferrüstung: unser Stahl, in Kupfertönen von Dunkelbraun bis Rosé."""
+        layer, end = ("humanoid_leggings", 2) if slot == "legs" else ("humanoid", 1)
+        path = f"textures/kaw/armor/copper_{end}"
+        steel = np.asarray(Image.open(self.ctx.source(f"assets/{MOD}/textures/entity/equipment/{layer}/steel.png")).convert("RGBA")).astype(float)
+        solid = steel[..., 3] > 0
+        light = steel[..., :3] @ (0.3, 0.59, 0.11)
+        low, high = light[solid].min(), light[solid].max()
+        steps = np.array([(58, 24, 18), (132, 62, 42), (200, 106, 74), (240, 164, 124), (255, 218, 188)], float)
+        out = steel.copy()
+        for i in range(3):
+            out[..., i] = np.interp((light - low) / (high - low), np.linspace(0, 1, len(steps)), steps[:, i])
+        out[~solid] = 0
+        file = self.ctx.rp / f"{path}.png"
+        self.ctx._make_room(file)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(out.round().astype(np.uint8), "RGBA").save(file)
+        return path
+
     def suit(self, name: str, slot: str, asset: str) -> None:
         """Ein Teil einer gewöhnlichen Rüstung der Mod."""
         d = self.base(f"{MOD}:{name}", slot, self.picture("humanoid_leggings" if slot == "legs" else "humanoid", asset))
@@ -583,7 +602,7 @@ class Armor:
                     continue
                 identifier = f"minecraft:{item}_{piece}"
                 for owner, end, shape in (("player", "player", "player"), ("armor_stand", "stand", "humanoid")):
-                    d = self.base(f"{identifier}.{end}", slot, f"textures/models/armor/{picture}_{2 if slot == 'legs' else 1}", material)
+                    d = self.base(f"{identifier}.{end}", slot, f"textures/models/armor/{picture}_{2 if slot == 'legs' else 1}" if picture else self.coppery(slot), material)
                     d["item"] = {identifier: f"query.owner_identifier == 'minecraft:{owner}'"}
                     d["geometry"]["default"] = f"geometry.{shape}.armor.{piece}"
                     if owner == "player":

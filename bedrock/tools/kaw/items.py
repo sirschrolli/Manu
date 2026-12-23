@@ -163,6 +163,8 @@ class Items:
             out["minecraft:allow_off_hand"] = True
         if name.startswith("clay_tablet"):
             self.behavior(out, "tablet", {})
+        if "MobBucketItem" in chain:
+            self.behavior(out, "mob_bucket", {"entity": f"{MOD}:{name.removesuffix('_bucket')}"})
         if any(USABLE.search(k) for k in item["class"]) and "minecraft:food" not in out or name.startswith("clay_tablet"):
             out["minecraft:interact_button"] = True
         return out
@@ -493,14 +495,15 @@ def run(ctx) -> None:
     after = {}
     for name, (_, place) in more.items():
         after.setdefault(place, []).append(name)
-    brews = [f"{shape}_{brew[0]}" for shape in potions.SHAPES for brew in potions.kinds()]
+    brews = [f"{shape}_{brew[0]}" for shape in (*potions.SHAPES, "tipped_arrow") for brew in potions.kinds()]
     places = catalog(ctx, kinds, fish, brews, after)
     for name, item in source.items():
         write(ctx, name, items.components(name, item), places.get(name))
     fishes(ctx, items, fish, places)
 
     def brew(name, components, behavior, values):
-        items.behavior(components, behavior, values)
+        if behavior:
+            items.behavior(components, behavior, values)
         write(ctx, name, components, places[name])
 
     potions.run(ctx, brew)

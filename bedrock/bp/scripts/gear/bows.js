@@ -70,18 +70,25 @@ const BOWS = {
 // Java), fliegt trotzdem der: Der gewöhnliche kommt zurück. Einer davon muss also dabei sein – so steht es auch in ihrer Beschreibung.
 const SHOTS = Object.fromEntries(["steel_arrow", "silver_arrow", "barbed_arrow", "fire_arrow"].map(name => [`kingdomsatwar:${name}`, `kingdomsatwar:${name}_shot`]));
 const PLAIN = "minecraft:arrow";
-/** Spieler -> { tick, shot }: Mehrfachschuss verbraucht nur einen Pfeil */
+/** Andere Themen geben weitere Pfeile dazu; `dress(pfeil, gegenstand)` macht zurecht, was dann fliegt. */
+const dressing = new Map();
+export function arrowKind(item, shot, dress) {
+  SHOTS[item] = shot;
+  dressing.set(item, dress);
+}
+/** Spieler -> { tick, shot, item }: Mehrfachschuss verbraucht nur einen Pfeil */
 const volleys = new Map();
 function ownArrow(player, bow, arrow, v) {
   const { dimension } = player, tick = system.currentTick;
-  let { shot } = volleys.get(player.id)?.tick === tick ? volleys.get(player.id) : {};
+  let { shot, item } = volleys.get(player.id)?.tick === tick ? volleys.get(player.id) : {};
   if (!shot) {
     const place = gear(player), bag = player.getComponent("minecraft:inventory").container, off = place.getEquipment("Offhand");
     const all = [["Offhand", off], ...Array.from({ length: bag.size }, (_, i) => [i, bag.getItem(i)])].filter(([, stack]) => stack && (stack.typeId === PLAIN || SHOTS[stack.typeId]));
     const [first] = all;
     if (!first || !SHOTS[first[1].typeId]) return;
-    shot = SHOTS[first[1].typeId];
-    volleys.set(player.id, { tick, shot });
+    item = first[1].typeId;
+    shot = SHOTS[item];
+    volleys.set(player.id, { tick, shot, item });
     if (!creative(player)) {
       const [slot, stack] = first, rest = stack.amount > 1 ? stack.clone() : undefined;
       if (rest) rest.amount -= 1;
@@ -97,6 +104,7 @@ function ownArrow(player, bow, arrow, v) {
   }
   const ours = dimension.spawnEntity(shot, arrow.location), flight = ours.getComponent("minecraft:projectile");
   arrow.remove();
+  dressing.get(item)?.(ours, item);
   flight.owner = player;
   flight.shoot(v);
 }

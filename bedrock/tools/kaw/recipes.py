@@ -166,6 +166,8 @@ def run(ctx) -> None:
     recipes.ovens(ovens, {n: [c for ref in wanted.get(n, []) for c in recipes.choices(ref)] for n in ovens})
     for name, body, kind in potions.recipes(ctx):
         recipes.put(name, kind, ["brewing_stand"], body)
+    for name, body, kind in potions.dipping(ctx):
+        recipes.put(name, kind, ["crafting_table"], body)
     machines.run(ctx)
     for kind, n in skipped.items():
         ctx.warn(f"Rezepte ohne Entsprechung: {n} × {kind}")

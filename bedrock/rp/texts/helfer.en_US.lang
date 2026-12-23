@@ -3,3 +3,6 @@ kaw.helfer.moos.body=In arachnophobia mode every spider is a round mossling with
 kaw.helfer.moos.no=How spiders look counts for the whole world. Whoever runs it can change it – just ask.
 kaw.helfer.moos.on=All spiders are mosslings now.
 kaw.helfer.moos.off=The spiders look like spiders again.
+# (shields with a coat of arms are named like the shield of Minecraft)
+item.minecraft.shield=Shield
+action.interact.kaw.bucket=Into the bucket

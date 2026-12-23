@@ -1,6 +1,9 @@
-"""Die sieben eigenen Tränke (je normal, lang und stark; zum Trinken, Werfen und Verweilen). Bedrock kennt keine eigenen Trankarten, darum ist
-jeder ein eigener Gegenstand; was er bewirkt, steht in bp/scripts/items/potions.js und core/effects.js."""
+"""Die sieben eigenen Tränke (je normal, lang und stark; zum Trinken, Werfen und Verweilen, dazu die Pfeile, die man damit tränkt). Bedrock kennt keine
+eigenen Trankarten, darum ist jeder ein eigener Gegenstand; was er bewirkt, steht in bp/scripts/items/potions.js, tipped.js und core/effects.js."""
+import json
 import re
+
+import numpy as np
 
 from PIL import Image
 
@@ -129,6 +132,40 @@ def bottle(ctx, shape: str, base: str) -> str:
     return path
 
 
+def dipped(ctx, base: str) -> str:
+    """Ein getränkter Pfeil: unser Stahlpfeil, die Spitze in der Farbe des Tranks."""
+    path = f"textures/kaw/item/potion/tipped_arrow_{base}"
+    file = ctx.rp / (path + ".png")
+    ctx._make_room(file)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    image = np.asarray(Image.open(ctx.source(f"assets/{MOD}/textures/item/steel_arrow.png")).convert("RGBA")).copy()
+    h, w = image.shape[:2]
+    y, x = np.mgrid[0:h, 0:w]
+    tip = (x - y > w * 0.25) & (image[..., 3] > 0)
+    light = image[..., :3].astype(float).mean(-1) / 255
+    for row, column in zip(*np.nonzero(tip)):
+        image[row, column] = shade(colors()[base], 0.35 + 1.15 * light[row, column])
+    Image.fromarray(image, "RGBA").save(file)
+    return path
+
+
+def arrows(ctx, write) -> None:
+    """Pfeile, die ein Achtel so lang wirken wie der Trank (wie in Minecraft); getränkt werden acht mit einem Verweiltrank."""
+    table = {}
+    for name, base, ticks, level in kinds():
+        item, key = f"tipped_arrow_{name}", f"item.minecraft.tipped_arrow.effect.{MOD}.{base}"
+        texts = []
+        for code in ("de_DE", "en_US"):
+            effect = ctx.name(f"effect.{MOD}.{base}", code) + (" II" if level else "")
+            texts.append(f"{ctx.name(key, code)}\\n§9{effect} ({clock(ticks // 8)})")
+        ctx.text(f"tip.{MOD}:{item}", *texts)
+        ctx.text(f"item.{MOD}:{item}", ctx.name(key), ctx.name(key, "en_US"))
+        write(item, {"minecraft:display_name": {"value": f"tip.{MOD}:{item}"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(f"tipped_arrow_{base}", dipped(ctx, base))}},
+                     "minecraft:max_stack_size": 64, "minecraft:tags": {"tags": ["minecraft:arrow"]}, "minecraft:allow_off_hand": True}, None, None)
+        table[item] = [base, max(1, ticks // 8), level]
+    ctx.write("bp", "scripts/data/tipped.js", "// Erzeugt von tools/kaw/potions.py: getränkter Pfeil -> [Wirkung, Ticks, Stufe].\nexport const TIPPED = " + json.dumps(table, separators=(",", ":")) + ";\n")
+
+
 def thrown_pictures(ctx) -> dict:
     """Die Bilder geworfener Tränke: „splash_potion_stone_skin“ -> Bild."""
     bases = dict.fromkeys(base for _, base, _, _ in kinds())
@@ -164,7 +201,16 @@ def run(ctx, write) -> list:
                 values["lingering"] = shape == "lingering_potion"
             write(item, components, "potion" if shape == "potion" else "throw_potion", values)
             names.append(item)
+    arrows(ctx, write)
     return names
+
+
+def dipping(ctx):
+    """An der Werkbank: acht Pfeile rings um einen Verweiltrank."""
+    for name, *_ in kinds():
+        lingering = f"{MOD}:lingering_potion_{name}"
+        yield f"tipped_arrow_{name}", {"pattern": ["AAA", "APA", "AAA"], "key": {"A": {"item": "minecraft:arrow"}, "P": {"item": lingering}}, "unlock": [{"item": lingering}],
+                                       "result": {"item": f"{MOD}:tipped_arrow_{name}", "count": 8}}, "recipe_shaped"
 
 
 def recipes(ctx):

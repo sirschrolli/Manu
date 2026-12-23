@@ -33,7 +33,7 @@ THROWN = {
     "thrown_bola": ("bola", 1, 1.4, 1.2, .05, 28, .75, None, None),
 }
 #: Pfeil: Bild, Grundschaden (mal Tempo, wie bei Minecraft)
-ARROWS = {"steel_arrow_shot": ("steel_arrow", 3), "silver_arrow_shot": ("silver_arrow", 2), "barbed_arrow_shot": ("barbed_arrow", 2), "fire_arrow_shot": ("fire_arrow", 2), "star_arrow": ("star_arrow", 2)}
+ARROWS = {"steel_arrow_shot": ("steel_arrow", 3), "silver_arrow_shot": ("silver_arrow", 2), "barbed_arrow_shot": ("barbed_arrow", 2), "fire_arrow_shot": ("fire_arrow", 2), "star_arrow": ("star_arrow", 2), "tipped_arrow_shot": ("steel_arrow", 2)}
 
 
 def exactly(damage) -> dict:
