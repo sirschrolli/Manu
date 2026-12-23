@@ -8,7 +8,21 @@ const blocks = new Map();
 const commands = [];
 let done = false;
 
-const wrap = (id, handler) => Object.fromEntries(Object.entries(handler).map(([name, fn]) => [name, guard(`${id}.${name}`, fn)]));
+const wrap = (id, handler, around = fn => fn) => Object.fromEntries(Object.entries(handler).map(([name, fn]) => [name, guard(`${id}.${name}`, around(fn))]));
+
+/** Am Rand des Geladenen sieht ein Block seinen Nachbarn nicht: Dann geschieht diesmal nichts (in Java wächst und fließt dort auch nichts) – kein Fehler. */
+const EDGE = /LocationInUnloaded|OutOfWorldBoundar/;
+const calm = fn => (...args) => {
+  const edge = error => {
+    if (!EDGE.test(String(error))) throw error;
+  };
+  try {
+    const result = fn(...args);
+    return result instanceof Promise ? result.catch(edge) : result;
+  } catch (error) {
+    return edge(error);
+  }
+};
 
 /** `item("kingdomsatwar:heal", { onUse(event, { params }) { … } })` */
 export function item(id, handler) {
@@ -18,7 +32,7 @@ export function item(id, handler) {
 
 export function block(id, handler) {
   if (done) throw new Error(`${id} kommt zu spät`);
-  blocks.set(id, wrap(id, handler));
+  blocks.set(id, wrap(id, handler, calm));
 }
 
 /** Ein eigener Befehl: `command({ name: "kingdomsatwar:chronik", description, permissionLevel }, (origin, …args) => …)`. */

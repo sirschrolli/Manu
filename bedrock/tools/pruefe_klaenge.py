@@ -1,4 +1,4 @@
-"""Prüft Klänge, Stimmen, Musik, Umgebung, Teilchen, Nebel und Himmel eines gebauten Pakets, ohne dass ein Spiel läuft: pruefe_klaenge.py ZIEL [--ton]
+"""Prüft Klänge, Stimmen, Musik, Umgebung, Teilchen, Nebel und Himmel eines gebauten Pakets, ohne dass ein Spiel läuft: pruefe_klaenge.py ZIEL [--ton] [--still]
 
 Der Server nimmt jede Klang-, Teilchen- und Nebelkennung ohne Murren an, und das Spiel schweigt oder zeigt nichts, wenn es sie nicht gibt. Darum prüft dieses
 Werkzeug selbst:
@@ -7,6 +7,7 @@ Werkzeug selbst:
 2. Teilchen: gegen Mojangs Schema, jede Formel wird wirklich gerechnet, jedes Bild liegt da
 3. Nebel und Himmel: gegen Mojangs Schema, jede genannte Nebelkennung gibt es
 4. mit --ton (braucht KAW_JAVA, dauert Minuten): jede umgerechnete Tondatei gegen ihr Original – Länge, Pegel nach dem Ohr, Spitzen, Nahtstelle der Schleifen
+5. mit --still: welche eigenen Klänge noch niemand spielt (dort hört man in Java etwas und hier nichts)
 Mojangs „bedrock-samples“ (BEDROCK_SAMPLES) werden nur gelesen: Verzeichnis der Klänge von Minecraft, Nebel, Schemata."""
 import argparse
 import json
@@ -222,6 +223,39 @@ def spelled(template, text):
 
 
 
+def plain_script(f):
+    """Ein Script ohne seine Kommentare (Zeilen bleiben gezählt)."""
+    return re.sub(r"(?m)(^|\s)//.*$", "", re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), f.read_text(encoding="utf-8"), flags=re.S))
+
+
+def silent(bp, rp):
+    """Eigene Klänge, die weder ein Script noch eine Tabelle, ein Wesen oder ein Block nennt; was sich aus Teilen zusammensetzen lässt, gilt als genannt."""
+    own = [f"{head}.{word}" for head, text in exported(bp / "scripts/data/sounds.js", "OWN").items() for word in text.split()[::2]]
+    said, shapes = set(), []
+    for f in (bp / "scripts").rglob("*.js"):
+        where = f.relative_to(bp / "scripts")
+        if where.parts[0] in ("tests", "schau") or where.as_posix() == "data/sounds.js":
+            continue
+        text = plain_script(f)
+        said |= {re.sub(rf"^(?:{MOD}:|minecraft:|kaw\.)", "", s) for s in re.findall(r'"([\w:.]+)"', text)}
+        for _, inner in templates(text):
+            fixed = re.sub(rf"^(?:{MOD}:|kaw\.)", "", re.sub(r"\$\{(?:[^{}]|\{[^{}]*\})*\}", "*", inner))
+            parts = fixed.split(".")                                  # „*.roar“ und „entity.sea_witch.*“ sagen genug, „entity.*.*“ nicht
+            if re.fullmatch(r"[\w.*]+", fixed) and len(parts) > 1 and ("*" not in parts[-1] or "*" not in "".join(parts[:2]) and len(parts) > 2):
+                shapes.append(re.compile(re.escape(fixed).replace(r"\*", r"[\w.]+")))
+    for base in (bp, rp):
+        for f in base.rglob("*.json"):
+            if f.name != "sound_definitions.json":
+                said |= set(re.findall(r'"kaw\.([\w.]+)"', f.read_text(encoding="utf-8-sig", errors="replace")))
+
+    def made(name):
+        parts = name.split(".")
+        cuts = [(".".join(parts[:k]), parts[k - 1], ".".join(parts[k:])) for k in range(1, len(parts))]
+        return name in said or any(s.fullmatch(name) for s in shapes) or any(tail in said and (head in said or last in said) for head, last, tail in cuts)
+
+    return [name for name in own if not made(name)]
+
+
 def check_names(bp, rp, known, particles):
     """Jeder Klang und jedes Teilchen, das ein Script beim Namen nennt, muss es geben – sonst steht zur Spielzeit ein Fehler im Protokoll, oder es bleibt still."""
     table, dust = bp / "scripts/data/sounds.js", bp / "scripts/data/particles.js"
@@ -270,7 +304,7 @@ def check_names(bp, rp, known, particles):
         where = f.relative_to(bp / "scripts")
         if where.parts[0] in ("tests", "schau") or where.as_posix() in ("data/sounds.js", "data/particles.js"):
             continue
-        text = re.sub(r"(?m)(^|\s)//.*$", "", re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), f.read_text(encoding="utf-8"), flags=re.S))
+        text = plain_script(f)
         # Klänge: alles, was wie einer aussieht (Texte heißen anders: Dort steht die Mod oder Minecraft im Schlüssel) …
         for m in re.finditer(rf'"((?:{MOD}:|minecraft:)?(?:{SOUND_HEADS})\.[a-z0-9_]+(?:\.[a-z0-9_]+)*)"', text):
             name = m.group(1)
@@ -468,6 +502,7 @@ def main():
     a.add_argument("ziel")
     a.add_argument("--ton", action="store_true", help="Tondateien mit den Originalen vergleichen")
     a.add_argument("--quelle", default=os.environ.get("KAW_JAVA", ""))
+    a.add_argument("--still", action="store_true", help="eigene Klänge nennen, die noch niemand spielt")
     a = a.parse_args()
     out = Path(a.ziel)
     bp, rp = out / "bp", out / "rp"
@@ -488,6 +523,15 @@ def main():
         print(f"  {text}" + (f" ({n} ×)" if n > 1 else ""))
     for text in list(dict.fromkeys(hints))[:40]:
         print(f"      Hinweis: {text}")
+    if a.still:
+        groups = {}
+        for name in silent(bp, rp):
+            head, _, rest = name.partition(".")
+            who, _, what = rest.partition(".")
+            groups.setdefault(f"{head}.{who}", []).append(what or "(selbst)")
+        print(f"Noch von niemandem gespielt: {sum(map(len, groups.values()))}")
+        for who in sorted(groups):
+            print(f"  {who}: {', '.join(groups[who])}")
     sys.exit(1 if faults else 0)
 
 

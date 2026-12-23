@@ -1,0 +1,28 @@
+// Probe: Ein Spieler reist durch alle eigenen Welten und hört dort, was hingehört. (Eigene Datei, weil jede Reise ihre Zeit braucht.)
+import { GameMode } from "@minecraft/server";
+import { surroundings } from "../ambience/biomes.js";
+import { playing } from "../ambience/music.js";
+import { ask } from "../core/bus.js";
+import { BIOMES, PROFILES } from "../data/ambience.js";
+import { WORLDS } from "../data/music.js";
+import { probe } from "./lib/probe.js";
+
+probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  me.setGameMode(GameMode.Creative);
+  for (const [to, { day }] of Object.entries(WORLDS).filter(([id]) => id.startsWith("kingdomsatwar:"))) {
+    await ask("travel", { player: me, to }, undefined);
+    let land;
+    for (let i = 0; i < 40; i++) {
+      land = me.dimension.id === to ? ask("land", { dimension: to, ...me.location }, undefined) : undefined;
+      if (land && surroundings(me).biome === `kingdomsatwar:${land}` && surroundings(me).beds.size && playing(me) === day) break;
+      await wait(10);
+    }
+    const s = surroundings(me), beds = [...s.beds.keys()], known = PROFILES[BIOMES[s.biome]]?.beds.map(([name]) => name) ?? [];
+    equal([me.dimension.id, s.biome, playing(me)], [to, `kingdomsatwar:${land}`, day], `${to}: Es klingt nach der Gegend, in der er steht, und ihr Stück beginnt`);
+    ok(beds.length && beds.every(bed => known.includes(bed)), `${to}: Teppiche „${beds}“, vorgesehen „${known}“ (draußen ${s.outdoor}, begraben ${s.buried}, unter Wasser ${s.under})`);
+  }
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension });
+  for (let i = 0; i < 20 && surroundings(me).dimension !== dimension.id; i++) await wait(10);
+  equal([surroundings(me).dimension, playing(me)], [dimension.id, ""], "zurück in der Oberwelt ist beides vorbei");
+}, { seconds: 200 });

@@ -15,6 +15,7 @@ import { particle, soundTo } from "../core/fx.js";
 import { soundReach } from "../core/sounds.js";
 import { read } from "../core/store.js";
 import { every, guard, report } from "../core/time.js";
+import { stormOf } from "../events/storms.js";
 import { lairOf, landOf } from "./land.js";
 import { setting } from "./settings.js";
 
@@ -39,6 +40,8 @@ const RINGS = [[[2, 0], [-2, 0], [0, 2], [0, -2]], [[5, 0], [-5, 0], [0, 5], [0,
 
 const dry = new Set(DRY);
 const HAZE = "kaw_nest";
+/** Welten aus schwebenden Schollen: Was hoch über einem treibt, begräbt einen nicht (in Java schwiegen dort die Teppiche). */
+const ADRIFT = new Set(["kingdomsatwar:the_abyss", "kingdomsatwar:the_void"]);
 const clamp = value => Math.max(0, Math.min(1, value));
 const between = ([low, high]) => low + Math.random() * (high - low);
 
@@ -133,7 +136,7 @@ function sense(player, s, first) {
     // Kopf über oder unter der Welt
   }
   const under = submerged(player, head) ? 1 : 0;
-  const surface = top(dimension, head.x, head.z);
+  const surface = ADRIFT.has(dimension.id) ? undefined : top(dimension, head.x, head.z);
   const towards = (name, value, rate) => void (s[name] += (value - s[name]) * (first ? 1 : rate));
   towards("outdoor", open, 0.87);
   towards("buried", surface === undefined ? 0 : clamp((surface - head.y - 4) / 12), 0.87);
@@ -160,10 +163,10 @@ export function hush(player) {
   s?.beds.clear();
 }
 
-/** Ein Teppich kommt und geht; in einem neuen Biom setzt er gleich ein. */
+/** Ein Teppich kommt und geht; in einem neuen Biom setzt er gleich ein (auch wenn er beim letzten Besuch mitten im Klingen war). */
 function open(s, name, now, fresh) {
   let gate = s.gates.get(name);
-  if (!gate || (fresh && !gate.on)) s.gates.set(name, (gate = { on: true, until: now + between(ON) }));
+  if (!gate || (fresh && (!gate.on || now >= gate.until))) s.gates.set(name, (gate = { on: true, until: now + between(ON) }));
   else if (now >= gate.until) s.gates.set(name, (gate = { on: !gate.on, until: now + between(gate.on ? OFF : ON) }));
   return gate.on;
 }
@@ -176,7 +179,9 @@ function beds(player, s, now, volume, fresh) {
     const shelter = indoor >= 0.99 ? 1 : (indoor + (1 - indoor) * s.outdoor) * (1 - s.buried);
     wanted.set(name, loud * timely(s, time) * shelter * (1 + (rainy - 1) * s.rain) * (1 + high * s.altitude) * master);
   }
-  if (now < s.stormUntil && s.storm > 0.01) wanted.set("wind_gale", (wanted.get("wind_gale") ?? 0) + s.storm * 0.85 * (0.25 + 0.75 * s.outdoor) * master);
+  // Im Sand- und Schneesturm heult der Wind, so stark er um ihn tobt (unter Dach leiser – das rechnet der Sturm selbst schon ein)
+  const { sand, snow } = stormOf(player), storm = Math.max(sand, snow, now < s.stormUntil ? s.storm * (0.25 + 0.75 * s.outdoor) : 0);
+  if (storm > 0.01) wanted.set("wind_gale", (wanted.get("wind_gale") ?? 0) + storm * 0.85 * master);
   for (const [name, bed] of s.beds) {
     const target = Math.min(1, wanted.get(name) ?? 0);
     wanted.delete(name);

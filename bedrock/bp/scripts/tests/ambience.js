@@ -6,7 +6,8 @@ import { battlePieces, conduct, playBossMusic, playing, playPiece, stopBossMusic
 import { openSounds, setting } from "../ambience/settings.js";
 import { play, voice } from "../core/body.js";
 import { summonBoss } from "../boss/core/index.js";
-import { ask, emit } from "../core/bus.js";
+import { callStorm } from "../events/storms.js";
+import { emit } from "../core/bus.js";
 import { blockColor, particle, particleId, particleShare, particleWish, sound, soundTo } from "../core/fx.js";
 import { soundId, soundReach, soundVolume } from "../core/sounds.js";
 import { PARTICLES } from "../data/particles.js";
@@ -305,6 +306,20 @@ probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
   dimension.runCommand(`fill ${at.x - 7} ${at.y + 4} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} oak_leaves`);
   ok(!roofedAt(dimension, here.x, here.y + 1.6, here.z), "Laub ist kein Dach");
   dimension.runCommand(`fill ${at.x - 7} ${at.y + 4} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} air`);
+  // wer lange fort war und wiederkommt, hört das Biom sofort – auch wenn der Wind beim Fortgehen gerade ging
+  const back = ears(place("kingdomsatwar:primeval_forest"), here);
+  listen(back, 0);
+  back.dimension = place("minecraft:desert");
+  const later = minutes(back, 40, 5);
+  back.dimension = place("kingdomsatwar:primeval_forest");
+  for (const t of [0, 40]) listen(back, later + t);
+  ok(back.beds.has("kaw.ambient.bed.wind_breeze"), `zurück im Urhain: ${[...back.beds.keys()]}`);
+  // eine Scholle hoch über einem: In der Oberwelt ist man dann tief unter der Erde, im Abgrund nicht
+  dimension.runCommand(`fill ${at.x - 7} ${at.y + 40} ${at.z - 7} ${at.x + 7} ${at.y + 40} ${at.z + 7} stone`);
+  const deep = ears(place("kingdomsatwar:primeval_forest"), here), adrift = ears(place("kingdomsatwar:the_abyss", "kingdomsatwar:the_abyss"), here);
+  for (const one of [deep, adrift]) minutes(one, 0, 0.1);
+  dimension.runCommand(`fill ${at.x - 7} ${at.y + 40} ${at.z - 7} ${at.x + 7} ${at.y + 40} ${at.z + 7} air`);
+  equal([deep.beds.size, adrift.beds.has("kaw.ambient.bed.abyss_chaos")], [0, true], "unter Fels still, unter einer treibenden Scholle des Abgrunds nicht");
   // Weltwechsel, Regler auf null, Nether
   outside.dimension = place("kingdomsatwar:the_void", "kingdomsatwar:the_void");   // in Bedrock ein einziges Biom
   outside.heard.length = 0;
@@ -324,6 +339,17 @@ probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
   equal([...strange.beds.keys()], ["kaw.ambient.bed.wind_dry"], "unbekanntes Biom: nach dem Namen");
   world.setTimeOfDay(time);
 }, { seconds: 40 });
+
+probe("Wind im Sturm", async ({ ok, player, wait }) => {
+  const { me } = await player(), gale = () => surroundings(me)?.beds.get("wind_gale")?.volume ?? 0;
+  callStorm("sand", 1200);
+  for (let i = 0; i < 40 && gale() < 0.3; i++) await wait(10);
+  const strongest = gale();
+  callStorm(undefined);
+  for (let i = 0; i < 40 && gale(); i++) await wait(10);
+  ok(strongest >= 0.3, `im Sandsturm heult der Wind: ${strongest}`);
+  ok(!gale(), `danach legt er sich: ${gale()}`);
+}, { seconds: 50 });
 
 probe("Am Drachennest", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
@@ -371,19 +397,3 @@ probe("Klänge aus Sicht des Spielers", async ({ ok, equal, player, dimension, a
   await wait(60);
   equal([surroundings(me).beds.size, particleShare(dimension, me.location)], [0, 1], "alles aus: still, Teilchen wieder alle");
 }, { seconds: 60 });
-
-probe("Klänge in einer eigenen Welt", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player();
-  const sorts = ["fae_meadows", "glimmerwood", "fae_mushroom_grove", "moonlit_lakes", "thornwild"].map(land => `kingdomsatwar:${land}`);
-  await ask("travel", { player: me, to: "kingdomsatwar:fae_realm" }, undefined);
-  for (let i = 0; i < 90 && !(me.dimension.id === "kingdomsatwar:fae_realm" && sorts.includes(surroundings(me).biome) && surroundings(me).beds.size); i++) await wait(10);
-  equal(me.dimension.id, "kingdomsatwar:fae_realm", "im Feenreich");
-  const land = ask("land", { dimension: me.dimension.id, ...me.location }, undefined);
-  equal(surroundings(me).biome, `kingdomsatwar:${land}`, "es klingt nach der Gegend, in der er steht");
-  ok([...surroundings(me).beds.keys()].some(bed => ["magic_grove", "wind_breeze", "whispers", "wind_moor"].includes(bed)), `Klangteppich der Feen: ${[...surroundings(me).beds.keys()]}`);
-  for (let i = 0; i < 30 && playing(me) !== "music.fae_realm"; i++) await wait(10);
-  equal(playing(me), "music.fae_realm", "ihr eigenes Stück beginnt");
-  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension });
-  for (let i = 0; i < 20 && surroundings(me).dimension !== dimension.id; i++) await wait(10);
-  equal([surroundings(me).dimension, playing(me)], [dimension.id, ""], "zurück in der Oberwelt ist beides vorbei");
-}, { seconds: 75 });
