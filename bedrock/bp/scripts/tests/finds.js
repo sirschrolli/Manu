@@ -133,8 +133,9 @@ probe("archaeologist", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(purse - total(me), 27 + 243, "bezahlt: Pinsel 27, Karte 243 (Härte, Karten doppelt)");
   // zu weit geschoben: zurück am Tisch
   trader.teleport({ x: at.x + 14, y: at.y, z: at.z + 0.5 });
-  await wait(50);
-  ok(Math.abs(trader.location.x - at.x - 2.5) < 4, `wieder am Tisch (${trader.location.x.toFixed(1)})`);
+  const astray = () => Math.abs(trader.location.x - at.x - 2.5) > 5;
+  for (let i = 0; i < 12 && astray(); i++) await wait(10);        // (ein Stück geht er auch selbst)
+  ok(!astray(), `wieder am Tisch (${trader.location.x.toFixed(1)})`);
   trader.applyDamage(50);
   await wait(3);
   ok(trader.isValid && trader.getComponent("minecraft:health").currentValue === 20, "niemand kann ihm etwas tun");

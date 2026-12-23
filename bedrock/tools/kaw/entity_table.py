@@ -234,7 +234,8 @@ TABLE = {
     # ------------------------------------------------------------------ Golems, Wichtel, Seltenes
     "iron_golem": {**chosen(case((SNOWY, 2), (f"{JUNGLE} || {WET} || {DARK}", 1), ("query.entity_biome_has_any_tags('beach', 'ocean', 'river')", 3), 0)),
                    "poses": {"attack_ticks_remaining": "variable.attack_animation_tick > 0"}, "seconds": {"attack_ticks_remaining": 0.15}, "no_layers": True},
-    "snow_golem": chosen("variable.look = math.floor(t.r / 25.01);"),
+    # Möhrennase und Mütze sieht man erst, wenn ihm jemand den Kürbis abschert (den Kürbis setzt golems.py auf)
+    "snow_golem": {**chosen("variable.look = math.floor(t.r / 25.01);"), "parts": when("query.is_sheared", "nose", "cap")},
     "copper_golem": {"look_variable": "variable.look",
                      "pre_animation": ["t.o = query.property('minecraft:oxidation_level');", "variable.look = t.o == 'unoxidized' ? 0 : (t.o == 'exposed' ? 1 : (t.o == 'weathered' ? 2 : 3));",
                                        "variable.truhe = query.property('minecraft:chest_interaction');"],
@@ -258,7 +259,8 @@ TABLE = {
     "blaze": chosen(f"variable.look = {SOUL} ? 1 : 0;"),
     "wither": {"poses": {"invulnerable_ticks": "", "powered": ""}, "extra_pre": []},
     "enderman": {**chosen(f"variable.look = {NETHER} ? 1 : 0;"), "poses": {"creepy": "query.is_angry"}, "skip": HUMANOID_SKIP},
-    "shulker": {"look_variable": "query.variant", "poses": {"peek": "", "y_head_rot": "", "y_body_rot": ""}},
+    # Klammern, Deckel und die Namen des Spiels ergänzt golems.py
+    "shulker": {"look_variable": "query.variant", "poses": {"peek": "", "peekAmount": "", "y_head_rot": "", "y_body_rot": ""}},
     # ------------------------------------------------------------------ Eigene Wesen
     "wildcat": {"parts": {"collar": "query.is_tamed", "collar_fluffy": "0"}, "poses": {"lynx": "", "sprinting": "query.is_sprinting", "sitting": "query.is_sitting", "lie_down": "",
                                                                                     "lie_down_amount_tail": "", "relax_state_one": ""}},

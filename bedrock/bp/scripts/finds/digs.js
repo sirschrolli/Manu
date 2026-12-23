@@ -17,7 +17,7 @@ import { chart } from "./maps.js";
 
 const MOD = "kingdomsatwar:", ARCHAEOLOGIST = `${MOD}archaeologist`, HOME = "kaw:home";
 /** So weit darf er von seinem Tisch weg, ehe er wieder dort steht (geschoben, gestoßen, in die Grube gefallen). */
-const STRAY = 10;
+const STRAY = 7;
 const MEN = ["Hans", "Konrad", "Heinrich", "Ulrich", "Friedrich", "Albrecht", "Gottfried", "Wilhelm", "Otto", "Dietrich", "Bernhard", "Leopold", "Matthis", "Jakob", "Lorenz", "Veit", "Kaspar",
   "Balthasar", "Ruprecht", "Eberhard", "Gerhard", "Arnold", "Wolfram", "Hartmann", "Benedikt", "Florian", "Martin", "Nikolaus"];
 const WOMEN = ["Agnes", "Gertrud", "Mechthild", "Adelheid", "Hildegard", "Kunigunde", "Elisabeth", "Margarete", "Katharina", "Barbara", "Irmgard", "Walburga", "Ursula", "Anna", "Clara", "Sophia",

@@ -1,0 +1,12 @@
+# Golems, Köpfe, Sternenfresser: Namen, die in der Java-Mod andere sind als im Spiel
+item.skull.creeper.name = block.minecraft.creeper_head
+item.skull.dragon.name = block.minecraft.dragon_head
+item.skull.skeleton.name = block.minecraft.skeleton_skull
+item.skull.wither.name = block.minecraft.wither_skeleton_skull
+item.skull.zombie.name = block.minecraft.zombie_head
+item.skull.piglin.name = block.minecraft.piglin_head
+entity.ender_dragon.name = entity.minecraft.ender_dragon
+item.spawn_egg.entity.ender_dragon.name = item.minecraft.ender_dragon_spawn_egg
+kingdomsatwar.configuration.spiderLook
+kingdomsatwar.configuration.spiderLook.detailed
+kingdomsatwar.configuration.spiderLook.moosling

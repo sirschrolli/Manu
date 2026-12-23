@@ -1,0 +1,10 @@
+{
+  "brood_mother": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
+  "ice_spider": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
+  "spiderling": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
+  "web_weaver": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
+  "spider_queen": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
+  "spider_knight": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
+  "star_spiderling": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } },
+  "star_weaver": { "minecraft:entity": { "description": { "properties": { "kingdomsatwar:moos": { "type": "bool", "default": false, "client_sync": true } } } } }
+}

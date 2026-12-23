@@ -241,12 +241,23 @@ def clip(moves, times, rename=None):
 
 # ---- Stehen: Summen von Sinuskurven werden wieder zu Formeln
 
+#: Ab so viel Grad in der aufgezeichneten Zeit gilt eine gleichmäßige Drehung als endlos
+TURNING = 45
+
 
 def _fit(values, dt, tolerance, most=3):
-    """Zerlegt eine Reihe in Mittelwert und bis zu drei Sinuskurven: (mittel, [(kreisfrequenz, a, b)…]) oder None."""
+    """Zerlegt eine Reihe in Mittelwert und bis zu drei Sinuskurven: (mittel, [(kreisfrequenz, a, b)…], tempo) oder None. Was sich ohne Ende dreht
+    (Räder, Kronen, kreisende Splitter), bekommt dazu ein Tempo – als Schleife schnellte es sonst alle zwölf Sekunden zurück."""
     t = np.arange(len(values)) * dt
-    mean, waves = float(values.mean()), []
-    rest = values - mean
+    still = [np.ones_like(t)]
+    speed = float(np.polyfit(t, values, 1)[0]) if len(t) > 2 else 0.0
+    if tolerance < 0.5 or abs(speed) * t[-1] < TURNING:
+        speed = 0.0
+    base = still + ([t] if speed else [])
+    c, *_ = np.linalg.lstsq(np.column_stack(base), values, rcond=None)
+    mean, waves = float(c[0]) if speed else float(values.mean()), []
+    speed = float(c[1]) if speed else 0.0
+    rest = values - mean - speed * t
     for _ in range(most):
         if np.abs(rest).max() < tolerance:
             break
@@ -258,21 +269,24 @@ def _fit(values, dt, tolerance, most=3):
         for step in (0.02, 0.004, 0.0008):
             for ww in np.linspace(w * (1 - step * 5), w * (1 + step * 5), 21):
                 freq = [x[0] for x in waves] + [ww]
-                m = np.column_stack([np.ones_like(t)] + [f(q * t) for q in freq for f in (np.sin, np.cos)])
+                m = np.column_stack(base + [f(q * t) for q in freq for f in (np.sin, np.cos)])
                 c, *_ = np.linalg.lstsq(m, values, rcond=None)
                 e = np.abs(values - m @ c).max()
                 if best is None or e < best[0]:
                     best = (e, ww, freq, c)
             w = best[1]
         _, _, freq, c = best
-        mean, waves = float(c[0]), [(freq[i], float(c[1 + 2 * i]), float(c[2 + 2 * i])) for i in range(len(freq))]
-        m = np.column_stack([np.ones_like(t)] + [f(q * t) for q in freq for f in (np.sin, np.cos)])
+        k = len(base)
+        mean, speed = float(c[0]), float(c[1]) if k > 1 else 0.0
+        waves = [(freq[i], float(c[k + 2 * i]), float(c[k + 1 + 2 * i])) for i in range(len(freq))]
+        m = np.column_stack(base + [f(q * t) for q in freq for f in (np.sin, np.cos)])
         rest = values - m @ c
-    return (mean, waves) if np.abs(rest).max() < tolerance else None
+    return (mean, waves, speed) if np.abs(rest).max() < tolerance else None
 
 
-def _formula(mean, waves, digits):
-    parts = [f"{rnd(mean, digits)}"] if abs(mean) > 10 ** -digits / 2 or not waves else []
+def _formula(mean, waves, speed, digits):
+    parts = [f"query.life_time*{rnd(speed, 2)}"] if speed else []
+    parts += [f"{rnd(mean, digits)}"] if abs(mean) > 10 ** -digits / 2 or not waves and not parts else []
     for w, a, b in waves:
         amplitude, phase = math.hypot(a, b), math.degrees(math.atan2(b, a))
         parts.append(f"{rnd(amplitude, digits)}*math.sin(query.life_time*{rnd(math.degrees(w), 2)}+{rnd(phase % 360, 1)})")
@@ -291,6 +305,8 @@ def idle(series, ticks=480, rename=None):
         for kind, values in entry.items():
             digits = 2 if kind == "rotation" else 3
             tolerance = {"rotation": 0.5, "position": 0.05, "scale": 0.008}[kind]
+            if kind == "rotation":          # (manche zählt Java nur bis zu einer vollen Drehung)
+                values = np.degrees(np.unwrap(np.radians(values), axis=0))
             formulas = []
             for i in range(3):
                 v = values[:, i]
@@ -308,8 +324,12 @@ def idle(series, ticks=480, rename=None):
             else:
                 # keine glatten Kurven (Zucken, Blinzeln): zwölf Sekunden Schleife, das Ende weich in den Anfang geblendet
                 looped = values[:loop + 1].copy()
+                if kind == "rotation":      # ganze Drehungen mehr sieht man am Ende nicht
+                    ahead = looped[-1] - looped[0]
+                    looped -= np.linspace(0, 1, len(looped))[:, None] * np.where(np.abs(ahead) > 180, ahead - 360 * np.round(ahead / 360), 0)
                 blend = np.linspace(0, 1, 21)[:, None]
-                looped[loop - 20:loop + 1] = looped[loop - 20:loop + 1] * (1 - blend) + looped[0] * blend
+                end = looped[0] + (360 * np.round((looped[-1] - looped[0]) / 360) if kind == "rotation" else 0)
+                looped[loop - 20:loop + 1] = looped[loop - 20:loop + 1] * (1 - blend) + end * blend
                 bone[kind] = keyframes(np.arange(loop + 1) * 0.05, looped, kind)
                 length = loop * 0.05
         if bone:
