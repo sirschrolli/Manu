@@ -126,6 +126,9 @@ Eigene Bilder für `fx.flat` und `fx.stand`: `fx.defineShapes("hueter", ["web", 
 Zu sehen und zu hören: `fx.burst spray ring disc sector column helix line flat circle castCircle wave stand pillar bolt arc blast` (ein Aufruf zeichnet eine ganze Form); Blöcke auf Zeit: `placeFor(dimension, ort, block, ticks)`.
 Zweite Gestalt: `refuseDeath: boss => !!transform(boss, "kingdomsatwar:…", { awaken: true })` (dasselbe Wesen: `boss.data.keep`, Leben auffüllen, `setBar(boss, "schrolli_true")`).
 
+**Leiste:** Treffer, Heilung und neue Phasen zeigt sie von selbst (`flashBar(boss, "hit" | "heal" | "phase")`); was um sie schwebt, liest `tools/kaw/barlife.py` aus der Java-Mod.
+**Sieg:** Gewonnen hat, wer beim letzten Treffer dabei ist – auch wenn er noch stirbt, während der Boss vergeht (`boss.victors`); von da an schadet der Boss niemandem mehr.
+
 **Sparsam bleiben:** Ein Aufruf für Teilchen kostet etwa 0,02 ms – gleich, wie viele er zeichnet. Also lieber eine Form mit vielen Teilchen als viele kleine Aufrufe, Spuren nur jeden zweiten bis
 vierten Tick, `boss.foes.all()` je Angriff und Tick nur einmal. Ziel: höchstens etwa 0,3 ms je Boss und Tick (`tests/leistung_bosse.js` misst es).
 
@@ -155,6 +158,7 @@ wake: { radius: 8, run: boss => startArena({ world: "moon_stage", island: { radi
 `startArena` baut die Bühne (`stage`: gebaut, aus `STAGES`; `island`: Abbild des Horts), holt alle am Hort hinüber, lässt den Boss erwachen und bringt am Ende alle samt Beute heim –
 auch nach einem Absturz. Stürze, Tod, Bauverbot, Nachzügler (`joinArena(fightAt(lair), player)`) und mehrere Kämpfe zugleich sind geregelt; `changeStage(fight, 1)` wechselt die Bühne mitten im Kampf.
 Den Ausgang meldet `on("arena_over", ({ lair, won, players }) => …)`. Welten und Maße: `tools/kaw/arenas.py`.
+Orte außerhalb der Kampfwelten stellt `protect({ active, test, color, key })` unter denselben Schutz (nichts bauen, abbauen, sprengen, keine Enderperle) – so der Saal eines Erzmagiers, solange sein Bannsiegel hält.
 
 ## Ansagen
 

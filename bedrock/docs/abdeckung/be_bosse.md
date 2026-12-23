@@ -10,7 +10,7 @@
 | Die Nester | fertig | Den Bau und das Land ringsum setzt der Baumeister der Welt; ein eigenes Biom kann Bedrock dort nicht einrichten, Farben und Klänge der Gegend kommen vom Script. |
 | Neue Angriffe der Bosse | fertig | Drachen, Nyxar und Magier hier, die der anderen Bosse bei be_bosse2 und be_bosse3. |
 | Der Zorn der Bosse (seit 1.14) | fertig |  |
-| Die Bossleisten (seit 0.94) | fertig | Was sich in Java frei bewegt, sind hier kurze Bilderstreifen, die sich wiederholen. Die Leiste senkt sich nicht herab, das Namensband entrollt sich nicht, und der verlorene Teil bleibt nicht als Spur stehen (die Oberfläche kennt nur den Anteil des Lebens von jetzt); dafür blitzt bei einem Treffer die Füllung auf und das Bildnis wird rot. |
+| Die Bossleisten (seit 0.94) | fertig | Was in Java frei um die Leiste schwebt, sind hier kleine Bilder, die immer wieder durch dasselbe Fenster ziehen oder funkeln. Die Leiste senkt sich nicht herab, das Namensband entrollt sich nicht, und der verlorene Teil bleibt nicht als Spur stehen (die Oberfläche kennt nur den Anteil des Lebens von jetzt); dafür blitzt bei einem Treffer die Füllung auf und das Bildnis wird rot. |
 | Die Himmelswacht der Bosse (seit 0.82) | fertig | Der Bannpfeil zieht als Lichtspur, er ist kein eigenes Wesen. In der Todesmeldung des Spiels steht der Boss, der Satz „vom Himmel geholt“ kommt als zweite Zeile. |
 | Die Erzmagier und ihre Türme | fertig | Statt Hexagramm und Henkelkreuz tragen Kreise und Leisten andere Zeichen (keine religiösen Zeichen). Isoldes Eisklingen kreisen als Funken. |
 | Die Arkane Sphäre | fertig | Auch ein Magier, den man mit dem Ei ruft, zieht in die Sphäre. |

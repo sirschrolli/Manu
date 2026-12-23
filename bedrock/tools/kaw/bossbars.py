@@ -175,7 +175,7 @@ def screen(ctx, motes) -> dict:
         ui[f"glut_{round(f * 100)}"] = picture(AURA, 7, alpha="@kaw_bosse.puls", bindings=[LIFE, when(f"(not (#progress_percentage > {f}))")])
         # kurz vorher pulsiert er
         ui[f"nah_{round(f * 100)}"] = part(GEM_LIGHT, 7, GEM[2:], (x + round(w * f) - 4, y - 10), alpha="@kaw_bosse.puls", bindings=[LIFE, when(f"((#progress_percentage > {f}) and (#progress_percentage < {round(f + 0.08, 3)}))")])
-        ui[f"mehr_{round(f * 100)}"] = {"type": "panel", "size": ["100%", "100%"], "controls": [{"dazu@$dazu": {}}], "bindings": [LIFE, when(f"(not (#progress_percentage > {f}))")]}
+        ui[f"mehr_{round(f * 100)}"] = {"type": "panel", "size": ["100%", "100%"], "controls": [{"dazu@$art": {}}], "bindings": [LIFE, when(f"(not (#progress_percentage > {f}))")]}
         size, middle = barlife.BURST, (px(x + round(w * f) + 0.5)[0], px(y - 5.5)[0])
         ui[f"splitter_{round(f * 100)}"] = {"type": "panel", "size": [size, size], "offset": [round(m - size / 2, 3) for m in middle], "layer": 11, **CORNER, "controls": [
             {f"teil_{i}": {"type": "image", "texture": f"{FOLDER}/splitter", "uv": f"@kaw_bosse.zerspringt_{i}", "uv_size": [size, size], "size": ["100%", "100%"], **({"color": "$farbe"} if i else {})}} for i in range(2)],
@@ -186,9 +186,8 @@ def screen(ctx, motes) -> dict:
     for name, sign in (("fenster", 1), ("dahinter", -1)):
         ui[f"glanz_{name}"] = {"anim_type": "offset", "easing": "linear", "duration": 1.4, "from": [-wide * sign, 0], "to": [across * sign, 0], "next": f"@kaw_bosse.glanz_{name}_ruht"}
         ui[f"glanz_{name}_ruht"] = {"anim_type": "offset", "easing": "linear", "duration": 3.8, "from": [-wide * sign, 0], "to": [-wide * sign, 0], "next": f"@kaw_bosse.glanz_{name}"}
-    for i in range(3):                                       # was um die Leiste schwebt (barlife.py)
-        ui[f"flug_{i}"] = {"anim_type": "flip_book", "initial_uv": [barlife.CELL[0] * i, 0], "frame_count": barlife.FRAMES, "frame_step": barlife.CELL[1], "fps": barlife.FPS, "easing": "linear"}
-        ui[f"schwebt_{i}"] = {"type": "image", "texture": "$schweben", "uv": f"@kaw_bosse.flug_{i}", "uv_size": list(barlife.CELL), "size": list(barlife.CELL), "offset": [0, -barlife.TOP * SCALE], "layer": 10, **CORNER}
+    ui.update(barlife.controls(CORNER))                      # was um die Leiste schwebt
+    ui["nichts"] = {"type": "panel", "size": [0, 0]}
     for i in range(2):                                       # Splitter eines Edelsteins: weiß, dazu ein Ring in der Farbe des Bosses
         ui[f"zerspringt_{i}"] = {"anim_type": "flip_book", "initial_uv": [barlife.BURST * i, 0], "frame_count": barlife.BURST_FRAMES, "frame_step": barlife.BURST, "fps": barlife.BURST_FPS, "easing": "linear"}
     filled = {"clip_direction": "left", "clip_pixelperfect": False, "bindings": [LIFE, when(f"({round(x / W, 4)} + (#progress_percentage * {round(w / W, 4)}))", "#clip_ratio")]}
@@ -208,7 +207,8 @@ def screen(ctx, motes) -> dict:
               for name, code, color in (("getroffen", HIT, [1.0, 0.96, 0.9]), ("heilt", HEAL, [0.75, 1.0, 0.78]))],
             {"bildnis": part(FACE, 6, (32, 32), (5, 6))},
             {"schmerz": part(FACE, 7, (32, 32), (5, 6), color=[1.0, 0.3, 0.24], alpha=0.7, bindings=[NAME, when(has(HIT))])},
-            {"schweben@kaw_bosse.schwebt_0": {}},
+            {"schweben@$art": {"$feld": [0, 0]}},
+            {"schweben_auch@$art_auch": {"$feld": [0, barlife.HIGH]}},
             {"zorn": part(ICON_RAGE, 8, (13, 14), (-3, 28), bindings=[NAME, when(has(RAGE))])},
             {"steine@$steine": {}},
             {"band": {
@@ -229,10 +229,12 @@ def screen(ctx, motes) -> dict:
         first, last = round(max(phases) * 100), round(min(phases) * 100)
         sets[key] = {"type": "panel", "size": ["100%", "100%"], "controls": [{f"stein_{k}@kaw_bosse.stein_{round(f * 100)}": {}} for k, f in enumerate(phases)] + [{f"nah_{k}@kaw_bosse.nah_{round(f * 100)}": {}} for k, f in enumerate(phases)]
                      + [{f"splitter_{k}@kaw_bosse.splitter_{round(f * 100)}": {"$zeichen": GEMS[k]}} for k, f in enumerate(phases)]
-                     + [{f"glut@kaw_bosse.glut_{last}": {}}, {f"mehr@kaw_bosse.mehr_{first}": {"$dazu": "kaw_bosse.schwebt_1"}}, {f"sturm@kaw_bosse.mehr_{last}": {"$dazu": "kaw_bosse.schwebt_2"}}]}
+                     + [{f"glut@kaw_bosse.glut_{last}": {}}, {f"mehr@kaw_bosse.mehr_{first}": {"$feld": [barlife.WIDE, 0]}}, {f"sturm@kaw_bosse.mehr_{last}": {"$feld": [barlife.WIDE, barlife.HIGH]}}]}
         number, c = i + 1, int(entry["color"], 16)
+        cloud, kinds = motes[bar]
+        arts = [f"kaw_bosse.schwebt_{kind.lower()}" for kind in kinds] + ["kaw_bosse.nichts"]
         code = f"{MARK}§{number >> 4:x}"
-        groups.setdefault(code, []).append({f"{bar}@kaw_bosse.leiste": {"$code": f"{code}§{number & 15:x}", "$bild": f"{FOLDER}/{bar}", "$schweben": motes[bar], "$steine": f"kaw_bosse.{key}", "$name": text_key(ctx, bar),
+        groups.setdefault(code, []).append({f"{bar}@kaw_bosse.leiste": {"$code": f"{code}§{number & 15:x}", "$bild": f"{FOLDER}/{bar}", "$schweben": cloud, "$art": arts[0], "$art_auch": arts[1], "$steine": f"kaw_bosse.{key}", "$name": text_key(ctx, bar),
                                                                         "$farbe": [round((c >> s & 255) / 255, 3) for s in (16, 8, 0)]}})
     ui.update(sets)
     # In Reihen zu sechzehn: Was nicht gemeint ist, bleibt ganz verborgen und kostet nichts
