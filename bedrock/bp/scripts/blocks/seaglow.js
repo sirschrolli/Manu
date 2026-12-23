@@ -47,7 +47,13 @@ every(STEP, () => {
   const now = new Map(), here = everyone();
   if (round++ % 8 === 0) {
     coast.clear();
-    for (const p of here) if (p.isValid && SEA[p.dimension.id] !== undefined && COAST.test(p.dimension.getBiome(p.location).id)) coast.set(p.id, true);
+    for (const p of here) {
+      try {
+        if (p.isValid && SEA[p.dimension.id] !== undefined && COAST.test(p.dimension.getBiome(p.location).id)) coast.set(p.id, true);
+      } catch {
+        // gerade erst dorthin getragen: die Gegend ist noch nicht geladen
+      }
+    }
   }
   if (coast.size) for (const p of here) if (p.isValid) shine(p, now);
   before = now;

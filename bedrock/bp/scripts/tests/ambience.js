@@ -441,7 +441,7 @@ probe("Klänge aus Sicht des Spielers", async ({ ok, equal, player, dimension, a
   // Chronik in die Hand nehmen, benutzen, den Eintrag antippen, einstellen
   me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:chronicle", 1));
   me.selectedSlotIndex = 0;
-  answers(me, ["kaw.ambience.menu", [30, true, true, 1]]);
+  answers(me, ["kaw.hub.more", "kaw.ambience.menu", [30, true, true, 1]]);
   await act("use", 0);
   for (let i = 0; i < 20 && setting(me, "biomes") !== 30; i++) await wait(5);
   equal([setting(me, "biomes"), setting(me, "particles")], [30, "few"], "über die Chronik eingestellt");
@@ -458,7 +458,7 @@ probe("Klänge aus Sicht des Spielers", async ({ ok, equal, player, dimension, a
   equal([...surroundings(me).beds.values()].filter(bed => bed.volume > 0.02).length, 0, "drinnen ist der Wind höchstens zu ahnen");
   dimension.runCommand(`fill ${at.x - 6} ${at.y} ${at.z - 6} ${at.x + 6} ${at.y + 4} ${at.z + 6} air`);
   // Regler auf null, dann ist sofort Ruhe
-  answers(me, ["kaw.ambience.menu", [0, false, false, 0]]);
+  answers(me, ["kaw.hub.more", "kaw.ambience.menu", [0, false, false, 0]]);
   await act("use", 0);
   await wait(60);
   equal([surroundings(me).beds.size, particleShare(dimension, me.location)], [0, 1], "alles aus: still, Teilchen wieder alle");

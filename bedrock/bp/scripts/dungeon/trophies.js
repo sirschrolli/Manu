@@ -14,7 +14,7 @@ const TROPHIES = new Set(["crypt_king", "rune_warden", "troll_father", "ghost_ca
 /** „<Nummer>/<Ebene>“ -> wo ihr Wächter fiel */
 const falls = new Map();
 on("boss_defeated", ({ lair, at }) => {
-  if (at && lair?.startsWith("dungeon/")) falls.set(lair.slice(8), at);
+  if (at && typeof lair === "string" && lair.startsWith("dungeon/")) falls.set(lair.slice(8), at);
 });
 world.afterEvents.entityDie.subscribe(guard("wo der Wächter fiel", ({ deadEntity }) => {
   if (!deadEntity.isValid || !deadEntity.hasTag(TAG.boss)) return;
