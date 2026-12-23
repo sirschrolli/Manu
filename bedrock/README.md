@@ -19,7 +19,7 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 | `tools/kaw/*.py` | Die Umwandler, je Thema einer, jeder mit `run(ctx)`. |
 | `bp/`, `rp/` | Von Hand Geschriebenes – Scripts, Sonderfälle, Fenster, Partikel. Es kommt zuletzt und gewinnt gegen Umgewandeltes. |
 | `tools/check.py` | Prüft das fertige Paket ohne Spiel: Verweise (Bilder, Modelle, Animationen, Kennungen, Texte) und die JSON-Schemata von Mojang. |
-| `tools/haltung.py`, `anprobe.py`, `flugprobe.py` | Zeichnen, wie ein Gegenstand in der Hand, am Leib oder im Flug sitzt – nach Java und nach dem gebauten Paket nebeneinander; `--pruefen` nennt die größte Abweichung. |
+| `tools/haltung.py`, `anprobe.py`, `flugprobe.py` | Zeichnen, wie ein Gegenstand in der Hand, am Leib oder im Flug sitzt – nach Java und nach dem gebauten Paket nebeneinander; `--pruefen` nennt die größte Abweichung, `haltung.py … --schlag` zeigt sechs Augenblicke eines Schlags. |
 | `tools/pruefe_gegenstaende.py` | Prüft Rezepte, Beute und Attachables auf Kennungen, die es nicht gibt. Was Gegenstände anderen Themen anbieten: `docs/OFFEN_GEGENSTAENDE.md`. |
 | `tools/kaw/slim.py` | Letzter Schritt jedes Baus: macht die Formeln von Wesen und Teilchen billiger, die der Client je Bild rechnet, und prüft jede neue gegen die alte. |
 | `tools/klangnamen.py` | Gibt es jeden Klang und jedes Teilchen, das ein Script oder eine JSON-Datei nennt? Läuft in `check.py` mit. |

@@ -10,7 +10,10 @@ Wie weit der Schlag ist, steht beim Spieler in variable.attack_time (0 bis 1, f�
 am Anfang und Ende null – sieben Wellen (Sinus, doppelter Sinus …) treffen sie auf einen Bildpunkt genau. Ausgerechnet wird das im Spiel mit einem
 Sinus, einem Kosinus und je Kanal einer kurzen Reihe.
 
-Von außen (F5) schlägt der Arm in beiden Spielen ähnlich, und die Waffe macht ihn einfach mit."""
+Von außen (F5) schlägt der Arm in beiden Spielen ähnlich, und die Waffe macht ihn einfach mit. Nur was man aufrecht trägt (Stab, Sense), schlüge dabei
+mit dem unteren Ende zu, und Wurfspeer und Dreizack zeigten in die Luft: Die neigen sich selbst nach vorn.
+
+Echte Speere (Merkmal minecraft:is_spear) hebt und stößt das Spiel; hier kommt nur dazu, was sein eigener Speer auch selbst tut."""
 import math
 
 import numpy as np

@@ -2,7 +2,7 @@
 
 | Kapitel | Stand | was anders ist als in Java |
 |---|---|---|
-| Neu in 1.0 Beta 12: Richtig in der Hand, schöne Burgen | fertig | Nur „Richtig in der Hand“ (die Burgen: Bauwerke). Haltung aller Gegenstände in eigener Sicht und mit F5 nachgerechnet (`tools/haltung.py`). |
+| Neu in 1.0 Beta 12: Richtig in der Hand, schöne Burgen | fertig | Nur „Richtig in der Hand“ (die Burgen: Bauwerke). Haltung aller Gegenstände in eigener Sicht und mit F5 nachgerechnet, auch mitten im Schlag, beim Stoß und im Anlauf mit der Lanze (`tools/haltung.py`, Bewegungen in `tools/kaw/swing.py`). |
 | Neu in 1.0 Beta 2: Spinnen wie echte | fertig | Nur der Arachnophobie-Modus: Alle zehn Spinnen können Mooslinge sein. Der Schalter gilt für die ganze Welt (Einstellungen der Chronik, Spielleiter), nicht für jeden einzeln; „Klassisch“ entfällt. |
 | Neu in 3.3.9: Archäologie | fertig | Die Karte zu einer anderen Grabung zeigt Richtung und Entfernung und ein Bild statt des gezeichneten Geländes. |
 | Golems und Wichtel | fertig | Die Gestalt (Land, Farbe des Schals, Mütze der Wichtel) wählt jedes Gerät selbst: Bedrock lässt an Minecrafts Wesen keine eigenen Angaben zu. Eisenwächter gehen nicht zu Fuß ins Dorf zurück, wenn sie sich verlaufen haben: Ungesehen stehen sie wieder am Platz. |

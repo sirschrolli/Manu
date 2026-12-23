@@ -72,6 +72,8 @@ Wer danach drankommt, fragt nicht mehr, ob jemand gerettet wurde. Nachricht: `sa
 ## Nachprüfen
 
 - `tools/haltung.py`, `tools/anprobe.py`, `tools/flugprobe.py` zeichnen Gehaltenes, Getragenes und Fliegendes nach Java und nach Bedrock nebeneinander
-  (mit `--pruefen` nur die größte Abweichung).
+  (mit `--pruefen` nur die größte Abweichung); `haltung.py PAKET BILD.png steel_sword --schlag` zeigt sechs Augenblicke eines Schlags.
+- Nur auf einem echten Gerät zu sehen: dass ein Attachable mitten im Schlag `variable.attack_time` des Spielers liest (`c.owning_entity->v.…`, so macht es
+  der Speer von Minecraft mit seinen Werten). Läse es sie nicht, schlüge die Waffe wie vor 1.0.3 mit der Faust.
 - `tools/pruefe_gegenstaende.py PAKET` prüft Rezepte, Beute, Bilder, Texte und Attachables auf Kennungen, die es nicht gibt.
 - Proben: `outfit`, `shots`, `potions`, `stack` (`tests/items.js`), `effects`.
