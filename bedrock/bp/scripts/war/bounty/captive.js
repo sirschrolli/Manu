@@ -71,10 +71,16 @@ onDamage("Ergeben", 240, hit => {
   states.set(target.id, { s: YIELDED, pending: true });                    // ein zweiter Hieb im selben Tick soll ihn nicht doch noch töten
   soon(() => target.isValid && surrender(target, attacker), "Ergeben");
 });
+/** Von selbst geht er keinen Schritt mehr (sein letzter Weg liefe sonst noch zu Ende); an der Kette führt ihn core/walk.js. */
+function still(entity) {
+  const legs = entity.getComponent("minecraft:movement");
+  if (legs && legs.currentValue > 0) legs.setCurrentValue(0);
+}
 export function surrender(entity, player) {
   const p = entity.location, yaw = player?.isValid ? Math.atan2(p.x - player.location.x, player.location.z - p.z) * 180 / Math.PI : entity.getRotation().y;
   mark(entity, { s: YIELDED, until: gameTime() + WAITS, yaw });
   entity.triggerEvent("kaw:yielded");
+  still(entity);
   arm(entity, "main");
   arm(entity, "off");
   pose(entity, "kneel", true);
@@ -152,6 +158,7 @@ kind(BANDITS, {
     const state = captiveOf(entity);
     if (!state) return void (entity.typeId === CAPTAIN && watch(entity));
     if (state.pending) return;
+    still(entity);
     const p = entity.location;
     if (state.s === YIELDED) {
       entity.setRotation({ x: 0, y: state.yaw });

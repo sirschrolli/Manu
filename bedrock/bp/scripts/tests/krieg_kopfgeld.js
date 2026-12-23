@@ -1,6 +1,6 @@
 // Kopfgeld mit einem echten Spieler: Steckbrief nehmen, das Lager der Bande finden, einen Räuber zur Aufgabe zwingen, fesseln, abführen, einsperren, den
 // Hauptmann ausliefern oder seinen Ring zur Tafel bringen; Lösegeld; Piraten.
-import { BlockPermutation, ItemStack } from "@minecraft/server";
+import { BlockPermutation, ItemStack, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { count, total } from "../core/coins.js";
 import { alive, health, hurt } from "../core/combat.js";
@@ -14,6 +14,7 @@ import { captain, member } from "../war/bounty/hideout.js";
 import { bounty, deliver, freeBunks, offered, openLedger, prisoners, ransom } from "../war/bounty/jail.js";
 import { throwKnife } from "../war/bounty/knives.js";
 import { rally } from "../war/bounty/pirates.js";
+import { clearing } from "../story/ambush.js";
 
 const say = (...x) => console.warn(`[KAW] Kopfgeld: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v, (k, n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n)))).join(" ")}`);
 const feats = [];
@@ -40,11 +41,14 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   // das Lager entsteht, wenn man näher kommt
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
   me.teleport({ x: gang.x + 12, y: 200, z: gang.z });
+  // (ein simulierter Spieler lädt ferne Gegenden nur, solange vor ihm keiner weit weg war: Eine Tickfläche hilft nach)
+  await world.tickingAreaManager.createTickingArea("kaw_lager", { dimension, from: { x: gang.x - 40, y: 0, z: gang.z - 40 }, to: { x: gang.x + 40, y: 0, z: gang.z + 40 } });
   for (let i = 0; i < 50 && gang.s < CAMPED; i++) {
     await wait(20);
     me.teleport({ x: gang.x + 12, y: 200, z: gang.z });
   }
-  if (!ok(gang.s === CAMPED, `kein Lager: ${JSON.stringify(gang)}`)) return;
+  if (gang.s < CAMPED) world.tickingAreaManager.removeTickingArea("kaw_lager");
+  if (!ok(gang.s === CAMPED, `kein Lager: ${JSON.stringify(gang)}, ich ${JSON.stringify({ lebt: alive(me), wo: me.location, Welt: me.dimension.id })}, geladen ${[[0, 0], [20, 20], [-20, 20], [20, -20], [-20, -20]].map(([x, z]) => dimension.isChunkLoaded({ x: gang.x + x, y: 64, z: gang.z + z }))}, Lichtung ${JSON.stringify(clearing(dimension, gang.x, gang.z, 6, 60))}`)) return;
   await wait(20);
   const near = dimension.getEntities({ location: gang, maxDistance: 24, families: ["kaw_bandit"] }), chief = near.find(e => e.id === gang.captain);
   const camp = { Feuer: dimension.getBlock(gang)?.typeId, Kiste: dimension.getBlock({ x: gang.x - 3, y: gang.y, z: gang.z + 2 })?.typeId, Beute: dimension.getBlock({ x: gang.x - 3, y: gang.y, z: gang.z + 2 })?.getComponent("minecraft:inventory")?.container };
@@ -63,6 +67,7 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   if (ring) equal(turnIn(me, ring), true, "Ring abgegeben");
   equal([total(me) - before, gang.s, wantedOn(paper).state], [gang.reward, CLOSED, CLOSED], "Kopfgeld ausgezahlt");
   equal(ring && turnIn(me, ring), false, "zweimal gibt es nichts");
+  world.tickingAreaManager.removeTickingArea("kaw_lager");
 }, { seconds: 150 });
 
 probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -154,6 +159,17 @@ probe("Piraten", async ({ ok, equal, player, dimension, at, wait }) => {
   const chief = dimension.spawnEntity("kingdomsatwar:pirate_captain", { x: at.x + 5.5, y: at.y, z: at.z + 0.5 }), crew = [-6, -2, 2, 6].map(z => dimension.spawnEntity("kingdomsatwar:pirate", { x: at.x + 8.5, y: at.y, z: at.z + z + 0.5 }));
   await wait(5);
   ok(/^Kapitän /.test(chief.nameTag), `der Kapitän heißt „${chief.nameTag}“`);
+  // auf zehn Blöcke: Das Messer verlässt seine Hand und trifft den Spieler
+  const struckBy = [], onHit = world.afterEvents.projectileHitEntity.subscribe(e => e.projectile?.isValid !== false && e.getEntityHit()?.entity?.id === me.id && struckBy.push(e.source?.id));
+  const knife = throwKnife(chief, me), hand = { ...knife.location };
+  await wait(2);
+  ok(!knife.isValid || flat(knife.location, hand) > 1.5, `das Messer fliegt nicht: ${JSON.stringify(knife.isValid && knife.location)}`);
+  for (let i = 0; i < 6 && !struckBy.length; i++) {
+    await wait(8);
+    if (!struckBy.length) throwKnife(chief, me);
+  }
+  world.afterEvents.projectileHitEntity.unsubscribe(onHit);
+  ok(struckBy[0] === chief.id, `kein Messer trifft: ${JSON.stringify(struckBy)}`);
   rally(chief, me);
   const came = new Set();
   for (let i = 0; i < 40 && came.size < 4; i++) {
@@ -163,9 +179,6 @@ probe("Piraten", async ({ ok, equal, player, dimension, at, wait }) => {
   const close = came.size;
   say("Mannschaft", { nah: close, Leben: health(me).currentValue });
   ok(close >= 3, `nur ${close} von vier greifen an`);
-  const knife = throwKnife(chief, me);
-  await wait(4);
-  ok(knife.isValid === false || flat(knife.location, chief.location) > 3, "das Messer fliegt nicht");
   hurt(crew[0], 30, me);
   await wait(3);
   ok(!crew[0].isValid || !alive(crew[0]) || !captiveOf(crew[0]), "ein Pirat ergibt sich");

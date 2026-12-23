@@ -13,7 +13,7 @@ import { raise } from "./army/men.js";
 import { TYPES } from "./army/types.js";
 import { saddleUp } from "./army/steed.js";
 import { settleCamp } from "./bounty/hideout.js";
-import { robbed } from "./bounty/gangs.js";
+import { CLOSED, robbed, setState } from "./bounty/gangs.js";
 import { direction, rough } from "./compass.js";
 import { giveBeast, ownTownOf } from "./links.js";
 import { castlePlace, relieve } from "./realm/castle.js";
@@ -107,6 +107,7 @@ const NAMES = { 0: ["south", 0, 1], 1: ["west", -1, 0], 2: ["north", 0, -1], 3: 
 /** Baut einen Turnierplatz vor dem Spieler: zwanzig Schranken quer zu seinem Blick, die Tafel davor; dazu ein gesatteltes Ross und eine Lanze. */
 export function buildYard(player, long = 20) {
   const { dimension } = player, p = player.location, [look, dx, dz] = NAMES[Math.round((((player.getRotation().y % 360) + 360) % 360) / 90) % 4], y = Math.floor(p.y), c = { x: Math.floor(p.x) + dx * 6, z: Math.floor(p.z) + dz * 6 }, axis = dx ? "z" : "x";
+  if (y < dimension.heightRange.min + 2 || y > dimension.heightRange.max - 8) return void actionbar(player, "§c", A("tourney.no"));
   const spot = (a, s) => (axis === "x" ? { x: c.x + a, z: c.z + s } : { x: c.x + s, z: c.z + a }), half = Math.floor(long / 2), a = spot(-half - 8, -3), b = spot(half + 8, 3);
   for (const [from, to, id] of [[y - 1, y - 1, "grass_block"], [y, y + 4, "air"]]) dimension.runCommand(`fill ${a.x} ${from} ${a.z} ${b.x} ${to} ${b.z} ${id}`);
   const tilt = BlockPermutation.resolve("kingdomsatwar:tilt", { "kaw:axis": axis });
@@ -123,9 +124,13 @@ export function buildYard(player, long = 20) {
 }
 /** Ein Räuberlager in der Nähe. */
 export function callGang(player) {
+  if (player.dimension.id !== OVER) return void actionbar(player, "§c", A("gang.no"));
   const { x, y, z } = player.location, a = rand(0, Math.PI * 2), gang = robbed(player.dimension, { x: Math.round(x), y, z: Math.round(z) }, { x: x + Math.cos(a) * 200, z: z + Math.sin(a) * 200 }, 0);
   Object.assign(gang, { x: Math.round(x + Math.cos(a) * 34), z: Math.round(z + Math.sin(a) * 34) });
-  if (!settleCamp(player.dimension, gang)) return void actionbar(player, "§c", A("gang.no"));
+  if (!settleCamp(player.dimension, gang)) {
+    setState(gang, CLOSED);
+    return void actionbar(player, "§c", A("gang.no"));
+  }
   tell(player, "§6", A("gang.done", rough(gang.x - x, gang.z - z), direction(gang.x - x, gang.z - z)));
   hand(player, new ItemStack("kingdomsatwar:shackles", 4));
   return gang;
@@ -141,9 +146,10 @@ function openWar(player) {
       { text: A("castle"), icon: "textures/kaw/gui/arms/eisenmark", run: () => castles(player) },
       { text: A("siege"), icon: `${K}catapult`, run: () => siege(player) },
       { text: A("tourney"), icon: `${K}knight_lance`, run: () => {
-        const { board } = buildYard(player);
+        const yard = buildYard(player);
+        if (!yard) return;
         actionbar(player, "§a", A("tourney.done"));
-        later(15, () => player.isValid && openBoard(player, player.dimension, board), "Turnierplatz");
+        later(15, () => player.isValid && openBoard(player, player.dimension, yard.board), "Turnierplatz");
       } },
       { text: A("gang"), icon: `${K}wanted_poster`, run: () => void callGang(player) },
       { text: t("kaw.war.back"), run: openAdmin },

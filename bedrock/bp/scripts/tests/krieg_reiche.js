@@ -86,6 +86,8 @@ probe("Reiche: Regeln", async ({ ok, equal }) => {
 let castle;
 probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   const { me, act: doIt } = await player(), over = Date.now();
+  world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource: d }) => deadEntity.id === me.id && say("GESTORBEN", { Ursache: d.cause, durch: d.damagingEntity?.isValid && d.damagingEntity.typeId, mit: d.damagingProjectile?.isValid && d.damagingProjectile.typeId, wo: me.location, Wirkungen: me.getEffects().map(e => `${e.typeId}${e.amplifier}`) }));
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource: d }) => hurtEntity.id === me.id && damage > 0 && say("verletzt", { damage, Ursache: d.cause, durch: d.damagingEntity?.isValid && d.damagingEntity.typeId }));
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
   // das nächste kleine Reich, dessen Sitz nicht im Meer liegt

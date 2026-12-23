@@ -45,8 +45,8 @@ function tent(set, x, z, along, cloth, blanket) {
 }
 /** Baut das Lager, so nah wie möglich an der gemeinten Stelle; gibt die Mitte zurück – oder nichts, wenn dort noch nicht alles geladen ist. */
 export function build(dimension, camp, seed) {
-  const center = clearing(dimension, camp.x, camp.z, SIZE - 1, 60);
-  if (!center) return undefined;
+  const center = clearing(dimension, camp.x, camp.z, SIZE - 1, 60), { min, max } = dimension.heightRange;
+  if (!center || center.y + 8 > max || center.y - 5 < min) return undefined;
   const dice = new Dice(0x1a6e, seed), set = (dx, dy, dz, permutation) => dimension.setBlockPermutation({ x: center.x + dx, y: center.y + dy, z: center.z + dz }, permutation);
   level(dimension, center, dice);
   set(0, 0, 0, block("campfire", { "minecraft:cardinal_direction": "north", extinguished: false }));

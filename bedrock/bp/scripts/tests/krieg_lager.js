@@ -2,22 +2,25 @@
 // Feldküche, Truppen verleihen – und die Werkzeuge für Spielleiter.
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
 import { give, total as purse } from "../core/coins.js";
+import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
+import { isNight } from "../core/sky.js";
 import { marked } from "../core/screen.js";
+import { gather, resetGroups } from "../story/group.js";
 import { answers, probe } from "./lib/probe.js";
 import { openAdmin } from "../core/admin.js";
 import { buildYard, callArmy, callGang, giveTroops, setStanding } from "../war/admin.js";
 import { fullLife, life, setShare } from "../war/fighter.js";
 import { dismiss, raise } from "../war/army/men.js";
-import { lend, recall } from "../war/army/loans.js";
+import { lend, lendable, near, recall } from "../war/army/loans.js";
 import { mercenariesAt, refill } from "../war/army/mercenaries.js";
 import { missing } from "../war/army/provisions.js";
 import { menOf } from "../war/army/roster.js";
-import { FOLLOW, PATROL } from "../war/army/types.js";
+import { FOLLOW, MEAL, PATROL } from "../war/army/types.js";
 import { total } from "../war/army/veterancy.js";
 import { camp, openBoard, openTable, promote, rankUp } from "../war/army/windows.js";
 import { campInfo, tentsNear } from "../war/camp/camp.js";
-import { MEAL, add, kitchenMeal, stock } from "../war/camp/kitchen.js";
+import { add, kitchenMeal, stock } from "../war/camp/kitchen.js";
 import { freeBandits } from "../war/bounty/captive.js";
 import { standing } from "../war/realm/diplomacy.js";
 import { realmOf } from "../war/realm/realms.js";
@@ -73,8 +76,8 @@ probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimens
   const target = fresh ?? surgeon;
   me.teleport({ x: target.entity.location.x + 4, y: at.y, z: target.entity.location.z }, { facingLocation: target.entity.getHeadLocation() });
   await wait(25);
-  const bar = JSON.stringify(marked(me, "kaw:hudZ") ?? marked(me, "kaw:hudL") ?? "");
-  say("Schild", bar.slice(0, 200));
+  const plate = JSON.stringify(marked(me, "kaw:hudT") ?? "");
+  ok(plate.includes("▌") && plate.includes(target.me.name), `kein Schild über dem Soldaten: ${plate.slice(0, 160)}`);
   clearMen(me);
   await wait(10);
 }, { seconds: 60 });
@@ -118,14 +121,14 @@ probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, w
   equal([kitchenMeal(dimension, man.entity.location, man), stock(dimension, pot)], [true, 120 - MEAL], "er isst warm");
   // nachts sucht die Patrouille das Zelt und schläft darin
   world.setTimeOfDay(15000);
-  Object.assign(man.me, { m: PATROL, p: [at.x + 1, at.y, at.z + 4] });
+  Object.assign(man.me, { ca: false, m: PATROL, p: [at.x + 1, at.y, at.z + 4] });              // (auf dem Schlachtzug wacht er)
   setShare(man, 0.6);
   let slept = false;
   for (let i = 0; i < 60 && !slept; i++) {
     await wait(10);
     slept = man.entity.getProperty("kingdomsatwar:rest") === 1;
   }
-  say("Nachtruhe", { schläft: slept, Abstand: flat(man.entity.location, { x: base.x + 0.5, z: base.z }), Leben: life(man) });
+  say("Nachtruhe", { Zelt: man.tent && [man.tent.key, man.setOut], gemieden: man.yielded, müde: man.drowsy, Ziel: man.target?.typeId, verwundet: man.lastHurt, Nacht: isNight(man.entity), wach: ask("sleepless", {}, false), Befehl: man.me.m, wo: man.entity.location, schläft: slept, Abstand: flat(man.entity.location, { x: base.x + 0.5, z: base.z }), Leben: life(man) });
   ok(slept && flat(man.entity.location, { x: base.x + 0.5, z: base.z - 0.5 }) < 1.6, "er legt sich nicht ins Zelt");
   world.setTimeOfDay(1000);
   await wait(60);
@@ -141,6 +144,9 @@ probe("Lager: Verleihen und Werkzeuge", async ({ ok, equal, player, dimension, a
   const men = giveTroops(me, ["swordsman", "archer", "spearman"]);
   await wait(10);
   equal([men.length, menOf(me.id).length], [3, 3], "Truppe geschenkt");
+  resetGroups();
+  gather(me, [me, friend]);
+  equal([near(me).map(p => p.id), lendable(me).length], [[friend.id], 3], "ein Freund ist in der Nähe");
   equal(lend(me, friend, men.slice(0, 2)), 2, "zwei verliehen");
   await wait(20);
   equal([menOf(friend.id).length, menOf(me.id).length, men[0].side.lord === friend.id], [2, 1, true], "sie dienen jetzt dem anderen");
@@ -175,6 +181,7 @@ probe("Lager: Verleihen und Werkzeuge", async ({ ok, equal, player, dimension, a
   await openAdmin(me);
   await wait(25);
   const riders = menOf(me.id);
+  say("Rosse", dimension.getEntities({ type: "kingdomsatwar:warhorse" }).map(h => [h.getProperty("kingdomsatwar:cloth"), Math.round(h.location.x), Math.round(h.location.z)]));
   ok(riders.length === 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).length >= 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).every(h => h.getProperty("kingdomsatwar:cloth") === 12), `Lanzenreiter: ${riders.length}`);
   ok(alive(me), "");
   clearMen(me);

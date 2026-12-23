@@ -14,7 +14,7 @@ from .war import looks, save
 STEP = 57
 BANDITS = ("bandit", "bandit_archer", "bandit_captain")
 LIVELY = ("minecraft:behavior.melee_box_attack", "minecraft:behavior.ranged_attack", "minecraft:behavior.random_stroll", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around",
-          "minecraft:behavior.hurt_by_target", "minecraft:behavior.nearest_attackable_target", "minecraft:behavior.look_at_target", "minecraft:shooter", "minecraft:despawn")
+          "minecraft:behavior.hurt_by_target", "minecraft:behavior.nearest_attackable_target", "minecraft:behavior.look_at_target", "minecraft:shooter", "minecraft:despawn", "minecraft:pushable_by_entity")
 
 
 def touchable(text: str) -> dict:
@@ -32,9 +32,9 @@ def minds(ctx) -> None:
             if key in parts:
                 wild[key] = parts.pop(key)
         parts["minecraft:variable_max_auto_step"] = {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625}
-        groups["kaw:gang"] = {"minecraft:persistent": {}, "minecraft:home": {"restriction_radius": 12}, "minecraft:behavior.move_towards_home_restriction": {"priority": 5, "speed_multiplier": 1}}
+        groups["kaw:gang"] = {"minecraft:persistent": {}, "minecraft:home": {"restriction_radius": 12, "restriction_type": "random_movement"}, "minecraft:behavior.move_towards_home_restriction": {"priority": 5, "speed_multiplier": 1}}
         groups["kaw:yielded"] = {"minecraft:persistent": {}, "minecraft:experience_reward": {"on_death": "0"}, "minecraft:interact": touchable("action.interact.kaw.shackle")}
-        groups["kaw:bound"] = {"minecraft:persistent": {}, "minecraft:experience_reward": {"on_death": "0"}, "minecraft:interact": touchable("action.interact.kaw.lead"), "minecraft:leashable": {"presets": [{"soft_distance": 4, "hard_distance": 9, "max_distance": 22}]}}
+        groups["kaw:bound"] = {"minecraft:persistent": {}, "minecraft:pushable_by_entity": {}, "minecraft:experience_reward": {"on_death": "0"}, "minecraft:interact": touchable("action.interact.kaw.lead"), "minecraft:leashable": {"presets": [{"soft_distance": 4, "hard_distance": 9, "max_distance": 22}]}}
         groups["kaw:jailed"] = {"minecraft:persistent": {}, "minecraft:experience_reward": {"on_death": "0"}, "minecraft:loot": {"table": "loot_tables/empty.json"}}
         every = [g for g in groups if g not in ("kaw:yielded", "kaw:bound", "kaw:jailed")]
         for event in {"minecraft:entity_spawned", "kingdomsatwar:natural"} & {"minecraft:entity_spawned", *events}:

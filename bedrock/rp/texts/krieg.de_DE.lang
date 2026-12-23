@@ -158,6 +158,7 @@ kaw.war.admin.siege.blocks.on=Einschläge zerstören Blöcke: ja
 kaw.war.admin.siege.blocks.off=Einschläge zerstören Blöcke: nein
 kaw.war.admin.tourney=Turnier starten
 kaw.war.admin.tourney.done=Der Turnierplatz steht, ein Ross und eine Lanze sind dein.
+kaw.war.admin.tourney.no=Hier ist kein Platz für einen Turnierplatz.
 kaw.war.admin.gang=Räuberlager rufen
 kaw.war.admin.gang.done=Etwa %s Blöcke im %s hat eine Bande ihr Lager aufgeschlagen.
 kaw.war.admin.gang.no=Hier ist kein Platz für ein Lager.
