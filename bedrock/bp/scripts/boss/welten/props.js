@@ -15,7 +15,7 @@ import { fx, height, middle, unit, wallAt, width, yawOf } from "../core/index.js
 
 const props = new Map();
 const RAD = 180 / Math.PI;
-/** Zählt je Tick zweimal weiter (vor und nach den Requisiten): Jede Frage ans Spiel kostet, darum fragt eine Requisite nur so oft, ob es ihr Wesen noch gibt. */
+/** Zählt jeden Tick weiter, wenn alle Requisiten dran waren: Jede Frage ans Spiel kostet, darum fragt eine nur einmal je Tick, ob es ihr Wesen noch gibt. */
 let now = 0;
 
 export class Prop {
@@ -72,7 +72,7 @@ export class Prop {
       entity.clearVelocity();
       this.moving = false;
     }
-    if (this.yaw === this.sentYaw && this.pitch === this.sentPitch) return;
+    if (Math.abs(this.yaw - this.sentYaw) < 0.6 && Math.abs(this.pitch - this.sentPitch) < 0.6) return;      // (so wenig sieht niemand)
     entity.setRotation({ x: this.pitch, y: this.yaw });
     [this.sentYaw, this.sentPitch] = [this.yaw, this.pitch];
   }
@@ -179,7 +179,6 @@ export const clearProps = (boss, kind) => propsOf(boss, kind).forEach(p => p.rem
 export const passOn = (p, hit, share = 1) => p.boss.valid && hurt(p.boss.entity, hit.amount * share, hit.attacker?.isValid ? hit.attacker : undefined, hit.cause, { quiet: true });
 
 every(1, () => {
-  now++;
   let owner, there;                                           // ob es seinen Boss noch gibt, wird für alle seine Requisiten nur einmal gefragt
   for (const p of props.values()) {
     if (!p.valid) {
@@ -193,7 +192,12 @@ every(1, () => {
       p.remove();
       continue;
     }
-    p.at = p.entity.location;
+    try {
+      p.at = p.entity.location;
+    } catch {
+      p.remove();                                             // eben erst entladen
+      continue;
+    }
     try {
       if (++p.age > p.life) {
         p.end?.(p);
