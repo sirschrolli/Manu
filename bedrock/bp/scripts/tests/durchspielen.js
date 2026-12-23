@@ -29,6 +29,7 @@ probe("Durchgespielt", async ({ ok, equal, player, dimension, at, wait }) => {
   on("story", ({ player: who, chapter }) => who.name === "Heldin" && chapters.push(chapter));
   const { me, act } = await player({ name: "Heldin", at: { x: at.x + 0.5, y: at.y, z: at.z + 9.5 } });
   resetPlayer(me);
+  chapters.length = 0;
   const { container } = me.getComponent("minecraft:inventory"), gear = me.getComponent("minecraft:equippable"), body = steel(me);
   const hand = stack => {
     me.selectedSlotIndex = 0;
@@ -72,6 +73,8 @@ probe("Durchgespielt", async ({ ok, equal, player, dimension, at, wait }) => {
   const put = (place, id, states) => dimension.setBlockPermutation(place, BlockPermutation.resolve(`${OWN}${id}`, states));
   for (const element of RING) put(socketOf(center, element), "seal_socket", { "kaw:element": element, "kaw:filled": false });
   for (const [i, place] of plates(center).entries()) put(place, "seal_plate", { "kaw:x": i % 5, "kaw:z": Math.floor(i / 5) });
+  // (im Bauwerk liegt unter dem Siegel fester Grund; die Platte der Proben ist nur einen Block dick)
+  for (const place of plates(center)) dimension.setBlockType({ ...place, y: place.y - 1 }, "minecraft:stone");
   emit("place_entered", { player: me, id: "seal_circle", first: true, center });
   await chapter("dragon_1", "der Kreis ist gefunden");
 
@@ -83,8 +86,15 @@ probe("Durchgespielt", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(20);
     boss.phase = (definitionOf?.(boss.id)?.phases?.length ?? 2) + 1;
     boss.lastStand = true;
-    boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
-    for (let i = 0; i < 160 && boss.valid; i++) await wait(5);
+    // (Der Schöpfer nimmt je Treffer nur einen kleinen Teil und erhebt sich zweimal in eine neue Gestalt: so lange, bis er wirklich vergeht)
+    for (let i = 0; i < 600 && boss.valid; i++) {
+      if (i % 4 === 0 && boss.state !== "dying" && boss.entity.isValid) {
+        if (boss.health.currentValue > 1) boss.health.setCurrentValue(1);
+        boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+        body.heal();
+      }
+      await wait(5);
+    }
     body.heal();
     return ok(!boss.valid, `${name} fällt nicht (${boss.state})`);
   };
@@ -218,7 +228,7 @@ probe("Durchgespielt", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(6);
   ok(ask("use_gate", { player: me, key: "rift_key", block: me.dimension.getBlock({ x: isle.at.x, y: 149, z: isle.at.z + 4 }), face: "Up" }, false), "der Riss in den Abgrund öffnet sich");
   await wait(120);
-  me.teleport({ x: isle.at.x, y: 150, z: isle.at.z + 2.5 });
+  me.teleport({ x: isle.at.x, y: 150, z: isle.at.z + 2 });
   if (await through(ABYSS, "durch den Abgrundriss")) {
     await wait(40);
     const hoard = await stage(me.dimension, { x: Math.floor(me.location.x) + 160, y: 150, z: Math.floor(me.location.z) });

@@ -56,7 +56,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Krönung", event => 
   const { player, block } = event, at = { ...block.location };
   system.run(() => player.isValid && sit(player, at));
 }));
-on("sat", ({ player, at }) => sit(player, at));
+on("sat", ({ player, block }) => sit(player, { ...block.location }));
 
 async function ceremony(player, town, at) {
   const { dimension } = player, throne = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };

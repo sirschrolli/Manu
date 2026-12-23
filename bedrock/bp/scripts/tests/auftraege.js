@@ -5,6 +5,9 @@ import { total } from "../core/coins.js";
 import { openBoard } from "../story/board.js";
 import * as chains from "../story/chains.js";
 import { accept, canTake, log, MAX_ACTIVE, matches, ready, refresh, resetQuests, roll, take, template, TEMPLATES, tiers, turnIn } from "../story/quests.js";
+import { summonBoss } from "../boss/core/index.js";
+import { reset } from "../progress/store.js";
+import { steel } from "./lib/boss.js";
 import { answers, probe } from "./lib/probe.js";
 
 const known = id => {
@@ -139,3 +142,54 @@ probe("Aufträge", async ({ ok, equal, player, dimension, at, wait }) => {
   resetQuests(me);
   chains.resetChains(me);
 }, { seconds: 80 });
+
+// Die beiden anderen Reihen mit ihren echten Gegnern: Der Gruftkönig, der Runenwächter und die Brutmutter müssen fallen, und jeder Sieg zählt.
+probe("Questreihen", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player({ name: "Kunibert" }), body = steel(me), feats = [];
+  on("feat", ({ player: who, id }) => who.name === "Kunibert" && feats.push(id));
+  on("achievement", ({ player: who, id }) => who.name === "Kunibert" && feats.push(id));
+  chains.resetChains(me);
+  reset(me);
+  const steps = [];
+  for (const id of ["crypt", "masters"]) {
+    const chain = chains.CHAINS.find(one => one.id === id);
+    Object.assign(chains.log(me), { active: id, chapter: 0, progress: 0, target: null, gang: null });
+    for (let guard = 0; guard < 8 && chains.log(me).active === id; guard++) {
+      const step = chains.stepOf(me);
+      steps.push(step.kind);
+      if (step.kind === "hunt") {
+        for (let i = 0; i < step.amount; i++) {
+          const zombie = dimension.spawnEntity("minecraft:zombie", { x: at.x + 6, y: at.y, z: at.z + 6 });
+          await wait(1);
+          zombie.applyDamage(1000, { cause: "entityAttack", damagingEntity: me });
+          await wait(1);
+        }
+      } else if (step.kind === "bring") {
+        me.getComponent("minecraft:inventory").container.addItem(new ItemStack(step.item, step.amount));
+        ok(chains.turnIn(me), `${id}: abgegeben`);
+      } else if (step.kind === "report") ok(chains.turnIn(me), `${id}: berichtet`);
+      else {
+        const home = { x: at.x + 0.5, y: at.y, z: at.z - 8.5 };
+        me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
+        const boss = summonBoss(step.foe, dimension, home, { home, target: me });
+        if (!ok(boss, `${step.foe}: gibt es nicht`)) break;
+        for (let i = 0; i < 80 && boss.valid && !boss.fighting; i++) await wait(5);
+        body.heal();
+        boss.phase = 4;
+        boss.lastStand = true;
+        boss.entity.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+        for (let i = 0; i < 100 && boss.valid; i++) await wait(5);
+        ok(!boss.valid, `${step.foe}: fällt nicht (${boss.state})`);
+        body.heal();
+      }
+      await wait(6);
+      if (!ok(chains.stepOf(me) !== step, `${id}: „${step.id}“ zählt nicht`)) break;
+    }
+    ok(chains.log(me).done.includes(id), `${id}: zu Ende gebracht`);
+    for (const entity of dimension.getEntities({ location: at, maxDistance: 60, excludeTypes: ["minecraft:player"] })) if (entity.isValid) entity.remove();
+  }
+  equal(steps, ["hunt", "slay", "report", "bring", "slay", "slay", "report"], "alle Kapitel");
+  ok(feats.includes("hunt/fist") && feats.includes("hunt/naked_boss"), `Kunststücke am Boss (${feats.filter(id => id.startsWith("hunt/"))})`);
+  chains.resetChains(me);
+  reset(me);
+}, { seconds: 150 });

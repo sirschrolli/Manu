@@ -196,15 +196,20 @@ function huntFor(player, victim) {
 }
 
 on("enemy_killed", ({ player, entity }) => hunters(player, entity).forEach(hunter => huntFor(hunter, entity)));
+/** Der Gegner eines Kapitels ist gefallen: Wer ihn sucht und in der Nähe war, hat es geschafft. */
+function slain(id, dimension, at) {
+  for (const player of everyone()) {
+    const step = player.isValid && stepOf(player);
+    if (step?.kind === "slay" && step.foe === id && player.dimension.id === dimension.id && dist(player.location, at) <= SLAY_REACH) complete(player, chainOf(player), step);
+  }
+}
 world.afterEvents.entityDie.subscribe(guard("Questreihen", ({ deadEntity: victim }) => {
   if (!victim.isValid || victim.typeId === "minecraft:player") return;
   if (victim.typeId === "kingdomsatwar:bandit_captain") captainFell(victim);
-  if (!CHAINS.some(chain => chain.steps.some(step => step.foe === victim.typeId))) return;
-  for (const player of victim.dimension.getPlayers()) {
-    const step = stepOf(player);
-    if (step?.kind === "slay" && step.foe === victim.typeId && dist(player.location, victim.location) <= SLAY_REACH) complete(player, chainOf(player), step);
-  }
+  if (CHAINS.some(chain => chain.steps.some(step => step.foe === victim.typeId))) slain(victim.typeId, victim.dimension, victim.location);
 }));
+// Bosse sterben nicht wie andere Wesen, sie spielen ihren Tod aus und verschwinden: Ihren Fall meldet das Grundgerüst der Bosse
+on("boss_defeated", ({ id, dimension, at }) => dimension && at && slain(id, dimension, at));
 every(20, () => everyone().forEach(check), "Questreihen");
 
 /** Nur für Proben. */

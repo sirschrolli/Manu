@@ -9,6 +9,7 @@ import { pointer, target } from "../story/guide.js";
 import { whereabouts } from "../story/locate.js";
 import { silence } from "../story/narrator.js";
 import { plates, RING, socketOf } from "../story/seal.js";
+import { isFirm } from "../world/ground.js";
 import { current, has, lair, own, resetPlayer, resetWorld, seal } from "../story/state.js";
 import { watchBuilding } from "../world/load.js";
 import { prepareUnique } from "../world/plan.js";
@@ -69,6 +70,8 @@ probe("Orte", async ({ ok, equal, player, dimension, at, wait }) => {
     if (sockets.every(block => block?.typeId === "kingdomsatwar:seal_socket")) {
       equal(sockets.map(block => block.permutation.getState("kaw:element")), RING, "jeder Sockel für sein Element");
       equal(plates(center).filter(place => dimension.getBlock(place)?.typeId === "kingdomsatwar:seal_plate").length, 25, "die Siegelplatte ist ganz");
+      // Bricht das Siegel, wird die Platte zum Schleier: Darunter muss fester Grund liegen, sonst fiele man hindurch
+      equal(plates(center).filter(place => isFirm(dimension.getBlock({ ...place, y: place.y - 1 }))).length, 25, "unter der Platte ist Grund");
       me.selectedSlotIndex = 0;
       me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:fire_seal_shard"));
       me.teleport({ x: center.x + 0.5, y: center.y + 1, z: center.z - 9.5 });

@@ -60,14 +60,17 @@ function strike(player, victim, source) {
   }
 }
 
+/** Er fiel durch `killer`: den Spieler selbst oder einen, der ihm folgt. */
+function felled(killer, victim, source) {
+  if (isPlayer(killer)) return strike(killer, victim, source);
+  const lord = killer?.isValid && owner(killer);
+  return lord && give(lord, family(killer, "kaw_soldier") ? "hunt/soldier" : "hunt/companion");
+}
 world.afterEvents.entityDie.subscribe(guard("Kunststücke", ({ deadEntity: victim, damageSource: source }) => {
   if (!victim.isValid || victim.typeId === "minecraft:player" || !monster(victim)) return;
   const killer = source.damagingEntity;
-  if (isPlayer(killer)) strike(killer, victim, source);
-  else if (killer?.isValid) {
-    const lord = owner(killer);
-    if (lord) give(lord, family(killer, "kaw_soldier") ? "hunt/soldier" : "hunt/companion");
-  } else if (source.cause === EntityDamageCause.fall) {
+  if (killer?.isValid) felled(killer, victim, source);
+  else if (source.cause === EntityDamageCause.fall) {
     const last = struck.get(victim.id);
     if (last?.player.isValid && system.currentTick - last.at <= 100) give(last.player, "hunt/fall");
   }
@@ -78,7 +81,7 @@ world.afterEvents.entityDie.subscribe(guard("Kunststücke", ({ deadEntity: victi
 afterDamage("Kunststücke", hit => {
   const { target, attacker, amount } = hit;
   if (isPlayer(attacker)) {
-    struck.set(target.id, { player: attacker, at: system.currentTick });
+    struck.set(target.id, { player: attacker, at: system.currentTick, cause: hit.cause, damagingProjectile: hit.projectile && { typeId: hit.projectile.typeId } });
     const thrown = /^kingdomsatwar:thrown_(knife|axe|javelin|bola|frost_spear)$/.exec(hit.projectile?.typeId ?? "")?.[1];
     if (thrown) grant(attacker, "kingdoms/thrown");
     if (thrown === "knife" && dist(attacker.location, target.location) >= 20) grant(attacker, "kingdoms/bullseye");
@@ -91,7 +94,13 @@ afterDamage("Kunststücke", hit => {
     duels.get(attacker.id).add(target.id);
   }
 });
-on("boss_defeated", ({ players = [] }) => {
+on("boss_defeated", ({ boss: victim, players = [], killer }) => {
+  // Bosse sterben nicht wie andere Wesen (sie spielen ihren Tod aus und verschwinden): Womit er fiel, sagt der letzte Treffer
+  if (victim?.isValid) {
+    felled(killer, victim, struck.get(victim.id) ?? {});
+    struck.delete(victim.id);
+    duels.delete(victim.id);
+  }
   if (players.length >= 2) for (const player of players) if (player.isValid) give(player, "settlement/group_boss");
 });
 
