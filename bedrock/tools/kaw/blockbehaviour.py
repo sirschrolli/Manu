@@ -152,6 +152,36 @@ def components(ctx, name: str, block: dict, classes: set) -> dict:
     return out
 
 
+#: Hier gibt ein Script die Beute (mit Muster und Farben)
+BY_SCRIPT = {"stained_window"}
+
+
+def unsilky(ctx) -> list:
+    """Blöcke, bei denen Behutsamkeit nichts ändert (Felder, Kristalle, doppelte Stufen, angeschnittene Speisen) oder deren Beute ein Script gibt. Bedrock
+    lässt mit Behutsamkeit jeden eigenen Block als er selbst fallen; blocks/silk.js gibt für diese hier, was die Beutetabelle sagt."""
+    def gifts(node, kept):
+        """Jeder Gegenstand der Tabelle: (Name, braucht er Behutsamkeit?, liegt er genau einmal und immer da?)."""
+        if isinstance(node, list):
+            for n in node:
+                yield from gifts(n, kept)
+        elif isinstance(node, dict):
+            text = json.dumps({k: v for k, v in node.items() if k in ("condition", "conditions", "modifier", "functions")})
+            kept = (kept[0] or "silk_touch" in text, kept[1] and not any(w in text for w in ("match_block", "block_state", "set_count", "random_chance", "table_bonus", "copy_")))
+            if node.get("type") == "minecraft:item" and "name" in node:
+                yield node["name"], *kept
+            for k in ("pools", "entries", "children"):
+                yield from gifts(node.get(k, []), kept)
+
+    out = []
+    for full, block in ctx.blocks.items():
+        name, source = full.split(":")[1], ctx.source(f"data/{MOD}/loot_table/blocks/{full.split(':')[1]}.json")
+        found = list(gifts(json.loads(source.read_text(encoding="utf-8")), (False, True))) if source else []
+        own = [g for g in found if g[0] == full]
+        if block["hardness"] >= 0 and (name in BY_SCRIPT or not any(silk for _, silk, _ in own) and not (len(found) == 1 and own and own[0][2])):
+            out.append(name)
+    return out
+
+
 def write(ctx, trees: dict | None = None) -> None:
     """Die Tabellen für die Scripts."""
     firm, grows = {}, {}
@@ -168,4 +198,5 @@ def write(ctx, trees: dict | None = None) -> None:
             grows[name] = found
     line = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False)  # noqa: E731
     ctx.write("bp", "scripts/data/block_rules.js", "// Erzeugt von tools/kaw/blockbehaviour.py: feste Seiten, was wächst, die Baumvorlagen (siehe dort).\n"
-              f"export const FIRM = {line(firm)};\nexport const GROWS = {line(grows)};\nexport const TREES = {line(trees or {})};\n")
+              f"export const FIRM = {line(firm)};\nexport const GROWS = {line(grows)};\nexport const TREES = {line(trees or {})};\n"
+              f"export const UNSILKY = {line(unsilky(ctx))};\n")

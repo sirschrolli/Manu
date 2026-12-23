@@ -1,5 +1,5 @@
 // Proben für das, was die Blöcke der Mod von selbst tun (bp/scripts/blocks): bauen, stützen, verbinden, öffnen, wachsen, fallen, wirken.
-import { BlockPermutation, EquipmentSlot, ItemStack, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, EnchantmentTypes, EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 
 const K = "kingdomsatwar:";
@@ -134,6 +134,40 @@ probe("Blöcke: wachsen", async ({ ok, equal, player, dimension: d, at, wait }) 
   equal([id(d, spot(at, 8, 0, 8)), id(d, spot(at, 8, 2, 8))], ["shadow_sapling", "stone"], "unter einem Dach wächst nichts");
 }, { seconds: 120 });
 
+probe("Blöcke: Setzlinge von Minecraft", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.5 } });
+  const count = (name, a, r = 7) => {
+    let n = 0;
+    for (const where of d.getBlocks(new BlockVolume(spot(a, -r, 0, -r), spot(a, r, 34, r)), { includeTypes: [`minecraft:${name}`] }, true).getBlockLocationIterator()) n += where ? 1 : 0;
+    return n;
+  };
+  const go = async a => { me.teleport({ x: a.x + 0.5, y: at.y, z: a.z - 1.5 }); await wait(4); };
+  // gepflanzt und zweimal alt geworden: eine Eiche in neuer Gestalt (die von Minecraft hätte sechs Stämme und keine 60 Blätter)
+  const a = spot(at, -8, 0, 7); put(d, spot(a, 0, -1), "minecraft:grass_block");
+  await go(a); hold(me, "minecraft:oak_sapling"); await wait(4);
+  await act("useOnBlock", 0, spot(a, 0, -1), "Up"); await wait(6);
+  equal(id(d, a), "oak_sapling", "gepflanzt");
+  put(d, a, "minecraft:oak_sapling", { age_bit: true }); await wait(45);
+  equal([id(d, a), state(d, a, "age_bit")], ["oak_sapling", false], "beim ersten Mal treibt er nur aus");
+  put(d, a, "minecraft:oak_sapling", { age_bit: true }); await wait(60);
+  ok(id(d, a) === "oak_log" && count("oak_log", a) >= 8 && count("oak_leaves", a) > 80, `Eiche: ${count("oak_log", a)} Stämme, ${count("oak_leaves", a)} Blätter`);
+  // vier im Quadrat und Knochenmehl: eine Schwarzeiche; einer allein wird nie eine
+  const b = spot(at, 6, 0, 7);
+  for (const [x, z] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { put(d, spot(b, x, -1, z), "minecraft:grass_block"); if (x + z) put(d, spot(b, x, 0, z), "minecraft:dark_oak_sapling"); }
+  await go(b); hold(me, "minecraft:bone_meal", 64);
+  const meal = async () => { for (let i = 0; i < 14 && id(d, spot(b, 1)) === "dark_oak_sapling"; i++) { await act("useOnBlock", 0, spot(b, 1), "Up"); await wait(10); } };
+  await meal(); equal(id(d, spot(b, 1)), "dark_oak_sapling", "drei Schwarzeichen sind zu wenig");
+  put(d, b, "minecraft:dark_oak_sapling"); await meal(); await wait(20);
+  ok(id(d, b) === "dark_oak_log" && count("dark_oak_log", b) >= 20 && count("dark_oak_leaves", b) > 120, `Schwarzeiche: ${count("dark_oak_log", b)} Stämme, ${count("dark_oak_leaves", b)} Blätter`);
+  // am Hang: Wurzeln weichen dem Hügel aus und hängen nicht in der Luft
+  const c = spot(at, -1, 0, -8); put(d, spot(c, 0, -1), "minecraft:grass_block"); put(d, spot(c, 1), "minecraft:stone");
+  d.runCommand(`fill ${c.x - 4} ${c.y - 1} ${c.z - 2} ${c.x - 1} ${c.y - 1} ${c.z + 2} air`); put(d, c, "minecraft:jungle_sapling");
+  await go(c); hold(me, "minecraft:bone_meal", 64);
+  for (let i = 0; i < 30 && id(d, c) === "jungle_sapling"; i++) { await act("useOnBlock", 0, c, "Up"); await wait(10); }
+  await wait(20);
+  equal([id(d, c), id(d, spot(c, 1)), id(d, spot(c, -1))], ["jungle_log", "stone", "air"], "ein Urwaldbaum am Hang");
+}, { seconds: 150 });
+
 probe("Blöcke: von selbst", async ({ ok, equal, dimension: d, at, wait }) => {
   d.runCommand("gamerule randomtickspeed 600");
   try {
@@ -263,6 +297,27 @@ probe("Blöcke: abbauen", async ({ ok, equal, player, dimension: d, at, wait }) 
   }
   put(d, spot(at, 0, -1), "minecraft:stone");
 }, { seconds: 180 });
+
+// Behutsamkeit: Damit fällt in Bedrock jeder eigene Block als er selbst. Felder, Kristalle und Angeschnittenes geben trotzdem ihre Beute (blocks/silk.js).
+probe("Blöcke: Behutsamkeit", async ({ equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 1.5 } });
+  const tool = new ItemStack("minecraft:netherite_pickaxe");
+  tool.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get("silk_touch"), level: 1 });
+  const mine = async (name, states, ground = "minecraft:stone") => {
+    sweep(d); put(d, spot(at, 0, -1), ground); put(d, at, name, states);
+    me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand, tool); await wait(4);
+    await act("breakBlock", at, "Up"); await wait(24);
+    const bag = me.getComponent("minecraft:inventory").container, found = items(d, at, 4);
+    for (let i = 1; i < 36; i++) { const s = bag.getItem(i); if (s && s.typeId !== K + "chronicle") { found.push(`${s.typeId.replace(/^.*:/, "")} ${s.amount}`); bag.setItem(i); } }
+    return found.sort();
+  };
+  const ripe = await mine("tomatoes", { "kaw:age": 7 }, "minecraft:farmland");
+  equal([ripe.some(t => t.startsWith("tomato ")), ripe.some(t => t.startsWith("tomatoes "))], [true, false], `reife Tomaten: ${ripe}`);
+  equal(await mine("heart_crystal_formation"), ["heart_crystal 1"], "Herzkristall");
+  equal(await mine("medieval_stone_slab", { "kaw:double": true }), ["medieval_stone_slab 2"], "doppelte Stufe");
+  equal(await mine("feast", { "kaw:servings_eaten": 2 }), [], "halb gegessener Braten");
+  equal([await mine("mithril_ore"), await mine("shadow_stone")], [["mithril_ore 1"], ["shadow_stone 1"]], "Erz und Gestein fallen als sie selbst");
+}, { seconds: 90 });
 
 // Im Wasser: die heiße Quelle trägt hinauf, Mondseerosen schwimmen, Meeresblöcke behalten ihr Wasser; dazu unsere Blumen im Topf.
 probe("Blöcke: Wasser und Töpfe", async ({ ok, equal, player, dimension: d, at, wait }) => {

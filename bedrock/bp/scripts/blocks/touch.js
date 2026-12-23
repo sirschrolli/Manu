@@ -67,6 +67,15 @@ function sink(e, b, moving) {
     if (chance(0.3)) sound(b.dimension, "step.sand", e.location, { volume: 0.5, pitch: 0.7 });
   }
 }
+/** Wer fällt, wird sofort aufgefangen: Bis zum nächsten Rundgang wäre er schon einen Block tief. */
+every(1, () => {
+  for (const player of everyone()) {
+    if (player.isOnGround || stuck.has(player.id)) continue;
+    const b = look(player.dimension, player.location);
+    if (b && INSIDE[short(b.typeId)] === sink) sink(player, b, false);
+  }
+}, "Treibsand: auffangen");
+
 /** Wer gerade versinkt: jeden Tick ein kleiner Zug, damit es gleichmäßig geht (gemessen: 0,017 Blöcke je Tick, in Bewegung 0,005, beim Springen hinauf 0,04). */
 const stuck = new Map(), STILL = -0.003, MOVING = 0.002, STRUGGLE = 0.058;
 /** … und wer in der Blasensäule einer heißen Quelle schwimmt, den trägt sie hinauf (geduckt taucht man darin hinab). */

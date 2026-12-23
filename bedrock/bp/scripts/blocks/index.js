@@ -13,3 +13,4 @@ import "./pots.js";
 import "./nest.js";
 import "./sparkle.js";
 import "./seaglow.js";
+import "./silk.js";

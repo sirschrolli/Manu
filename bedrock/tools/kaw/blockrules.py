@@ -77,7 +77,7 @@ SINKING = {"quicksand", "quagmire"}
 #: Gibt nichts: die leere Tabelle von Minecraft
 NOTHING = "loot_tables/empty.json"
 #: Was diese Blöcke hergeben, weiß nur ein Script (die Farben des Fensters)
-BY_SCRIPT = {"stained_window"}
+BY_SCRIPT = blockbehaviour.BY_SCRIPT
 
 TOOLS = {"pickaxe": "minecraft:is_pickaxe", "axe": "minecraft:is_axe", "shovel": "minecraft:is_shovel", "hoe": "minecraft:is_hoe"}
 #: Diese Blöcke muss mindestens so gutes Werkzeug abbauen -> Merkmal und was dafür nicht reicht

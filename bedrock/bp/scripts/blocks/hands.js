@@ -6,6 +6,7 @@ import { guard, soon } from "../core/time.js";
 import { consume, creative, wear } from "../gear/lib.js";
 import { feed } from "./growth.js";
 import { next, set, short } from "./ground.js";
+import { tend, tends } from "./saplings.js";
 import { placeSound, stackable, stacking } from "./stacks.js";
 
 const OWN = "kingdomsatwar:";
@@ -39,6 +40,12 @@ function work(player, item, b, face) {
       sound(b.dimension, placeSound(id), more.at.center(), { pitch: 0.8 });
       if (!creative(player)) consume(player);
     });
+  }
+  if (id === "minecraft:bone_meal" && tends(b)) {
+    return () => {
+      tend(b, creative(player));
+      if (!creative(player)) consume(player);
+    };
   }
   if (!own) return undefined;
   if (id === "minecraft:bone_meal") {

@@ -29,6 +29,23 @@ function read(kind, n) {
   return { wood, crown };
 }
 
+/** Wurzelanläufe liegen am Boden neben dem Stamm: Sie kommen nur dorthin, wo Platz und fester Grund ist, und halten den Baum nicht auf. */
+const spread = (cell, thick) => cell.y >= -1 && cell.y <= 1 && (cell.x < 0 || cell.z < 0 || cell.x > thick || cell.z > thick);
+function* root(dimension, origin, cells, thick) {
+  const seat = (x, z) => x >= 0 && z >= 0 && x <= thick && z <= thick, laid = new Set();
+  cells = cells.filter(cell => cell.y >= 0); // tiefer steckt Holz nur in den Vorlagen der Welt: Hier wird geprüft, ob Grund da ist
+  cells.sort((a, b) => a.y - b.y || Math.abs(a.x) + Math.abs(a.z) - Math.abs(b.x) - Math.abs(b.z));
+  for (const cell of cells) {
+    const b = look(dimension, at(origin, cell)), below = look(dimension, at(origin, { ...cell, y: cell.y - 1 }));
+    if (!b || !below || !yields(b) || yields(below) || below.isLiquid) continue;
+    if (cell.y === 0 && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, z]) => seat(cell.x + x, cell.z + z) || laid.has(`${cell.x + x},${cell.z + z}`))) continue;
+    if (cell.y === 1 && !laid.has(`${cell.x},${cell.z}`)) continue;
+    place(dimension, at(origin, cell), cell.permutation);
+    if (cell.y === 0) laid.add(`${cell.x},${cell.z}`);
+  }
+  yield;
+}
+
 const at = (origin, cell) => ({ x: origin.x + cell.x, y: origin.y + cell.y, z: origin.z + cell.z });
 const place = (dimension, where, permutation) => {
   const target = look(dimension, where);
@@ -38,14 +55,29 @@ const place = (dimension, where, permutation) => {
   if (wet && !target.isWaterlogged && target.canContainLiquid("Water")) target.setWaterlogged(true);
 };
 
+/** Unter den Riesenfichten wird der Boden zu Podsol. */
+function* podzol(dimension, origin) {
+  for (let i = 0; i < 60; i++) {
+    const spot = { x: randInt(-3, 4), z: randInt(-3, 4) };
+    for (let y = 1; y > -4; y--) {
+      const b = look(dimension, at(origin, { ...spot, y }));
+      if (!b || yields(b)) continue;
+      if (/^minecraft:(grass_block|dirt|coarse_dirt)$/.test(b.typeId)) b.setType("minecraft:podzol");
+      break;
+    }
+    if (i % 15 === 14) yield;
+  }
+}
+
 function* build(dimension, origin, kinds, saplings, done) {
   const kind = pick(kinds), { count } = TREES[kind], first = randInt(0, count - 1);
   for (let i = 0; i < Math.min(3, count); i++) {
     const form = read(kind, (first + i) % count);
     yield;
     if (!form) continue;
+    const thick = saplings.length > 1 ? 1 : 0, roots = form.wood.filter(cell => spread(cell, thick)), stem = form.wood.filter(cell => !spread(cell, thick));
     let free = true, seen = 0;
-    for (const cell of form.wood) {
+    for (const cell of stem) {
       const where = at(origin, cell), b = look(dimension, where);
       if (!b || !(yields(b) || isLeaves(b.typeId) || saplings.some(s => s.x === where.x && s.y === where.y && s.z === where.z) || cell.y < 0 && EARTH.test(b.typeId))) {
         free = false;
@@ -58,13 +90,17 @@ function* build(dimension, origin, kinds, saplings, done) {
       const b = look(dimension, s);
       if (b?.typeId.endsWith("_sapling")) b.setType(b.isWaterlogged ? "minecraft:water" : "minecraft:air");
     }
-    for (const cell of form.wood) place(dimension, at(origin, cell), cell.permutation);
-    yield;
+    for (const cell of stem) {
+      place(dimension, at(origin, cell), cell.permutation);
+      if (++seen % 60 === 0) yield;
+    }
+    yield* root(dimension, origin, roots, thick);
     for (const cell of form.crown) {
       const b = look(dimension, at(origin, cell));
       if (b && yields(b)) place(dimension, at(origin, cell), cell.permutation);
       if (++seen % 60 === 0) yield;
     }
+    if (/^(spruce|pine)_giant$/.test(kind)) yield* podzol(dimension, origin);
     return done?.(true);
   }
   return done?.(false);
@@ -84,5 +120,5 @@ export function sprout(b, { trees, four }) {
       }
     }
   }
-  work(build(dimension, origin, kinds, saplings), "Baum");
+  if (kinds?.length) work(build(dimension, origin, kinds, saplings), "Baum");
 }

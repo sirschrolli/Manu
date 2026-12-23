@@ -17,6 +17,7 @@ import re
 
 import numpy as np
 
+from . import trees
 from .blockstates import bedrock_state
 from .common import MOD
 from .mcstructure import Structure
@@ -76,6 +77,12 @@ SHAPES = {
 SAPLINGS = {"shadow/trees_forest": "shadow_tree", "shadow/tree_giant": "shadow_giant", "fae/glimmer_trees": "glimmer_tree", "fae/glimmer_giants": "glimmer_giant",
             "overworld/urmeer/kelpwood_tree": "kelpwood_tree", "overworld/urmeer/coralwood_tree": "coralwood_tree", "overworld/urmeer/pearlwood_tree": "pearlwood_tree",
             "overworld/urmeer/abysswood_tree": "abysswood_tree"}
+#: Baum-Feature von Minecraft -> unsere Gestalt
+VANILLA = {
+    "oak_tree": "oak_tree", "fancy_oak_tree": "great_oak_tree", "birch_tree": "birch_tree", "super_birch_tree": "tall_birch_tree", "spruce_tree": "spruce_tree",
+    "pine_tree": "pine_tree", "mega_spruce_tree": "spruce_giant", "mega_pine_tree": "pine_giant", "jungle_tree": "jungle_vine_tree", "undecorated_jungle_tree": "jungle_tree",
+    "mega_jungle_tree": "jungle_vine_giant", "savanna_tree": "acacia_tree", "roofed_tree": "dark_oak_giant", "swamp_tree": "swamp_oak_tree", "cherry_tree": "cherry_tree",
+    "oak_tree_with_vines": "oak_tree", "spruce_tree_with_vines": "spruce_tree", "roofed_tree_with_vines": "dark_oak_giant", "undecorated_jungle_tree_with_vines": "jungle_tree"}
 _EARTH = ["grass_block", "dirt", "coarse_dirt", "dirt_with_roots", "podzol", "mycelium", "moss_block", "mud", "clay"]
 _STONE = ["stone", "granite", "diorite", "andesite", "tuff", "calcite", "gravel", "sandstone", "red_sandstone", "hardened_clay", "packed_ice", "blue_ice", "ice", "snow",
           "powder_snow", "smooth_basalt"]
@@ -83,6 +90,13 @@ _STONE = ["stone", "granite", "diorite", "andesite", "tuff", "calcite", "gravel"
 GROUND = [f"minecraft:{n}" for n in _EARTH + _STONE + ["sand", "red_sand", "orange_terracotta", "white_terracotta", "yellow_terracotta", "brown_terracotta", "red_terracotta",
                                                      "light_gray_terracotta", "pale_moss_block"]] + [
     K + n for n in "ash_block cinder_soil volcanic_rock rime_stone frozen_soil glacier_ice stormstone shale rubble peat glowing_moss burnt_soil".split()]
+_WOODS = ("oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "pale_oak")
+#: Was ein Baum von Minecraft durchdringen darf: Luft, Laub, Pflanzen, Holz und gewachsener Boden – nie, was jemand gebaut hat
+WILD = ["minecraft:air", *(f"minecraft:{w}_leaves" for w in _WOODS), "minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered", "minecraft:vine", *(f"minecraft:{n}" for n in (
+    "short_grass fern tall_grass large_fern snow_layer leaf_litter bush firefly_bush deadbush water flowing_water waterlily seagrass reeds bamboo bamboo_sapling cocoa dandelion poppy "
+    "blue_orchid allium azure_bluet red_tulip orange_tulip white_tulip pink_tulip oxeye_daisy cornflower lily_of_the_valley sunflower lilac rose_bush peony wildflowers pink_petals "
+    "brown_mushroom red_mushroom sweet_berry_bush pumpkin melon_block bee_nest short_dry_grass tall_dry_grass cactus moss_carpet pale_moss_carpet hanging_roots").split()),
+    *(f"minecraft:{w}_log" for w in _WOODS), *GROUND]
 END_GROUND = ["minecraft:end_stone"] + [K + n for n in ("ender_moss", "chorus_moss", "ender_mycelium")]
 SEABED = [f"minecraft:{n}" for n in ("sand", "gravel", "clay", "dirt", "stone", "granite", "diorite", "andesite", "mud", "tuff", "deepslate", "magma")]
 WATER = ["minecraft:water", "minecraft:flowing_water"]
@@ -119,25 +133,27 @@ class Landscape:
         # zuerst, was in einem Stück gewachsen ist (in Java schwebt hie und da eine abgerissene Spitze)
         found.sort(key=lambda f: _loose(*f))
         found = found[:count]
-        # alle Spielarten so auffüllen, dass der Fuß in jeder an derselben Stelle liegt
+        low = self.templates(name, found)
+        some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": [[self.world.feature(f"{name}_{n}", "structure_template_feature", {
+            "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south", "constraints": {}}), 1] for n in range(len(found))]})
+        self.kinds[name] = self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
+            "iterations": 1, "coordinate_eval_order": "xzy", **{axis: int(v) for axis, v in zip("xyz", low)}}})
+        return self.kinds[name]
+
+    def templates(self, name: str, found: list) -> tuple:
+        """Schreibt die Spielarten [(Muster, Ecke, Feld)] einer Form und füllt sie so auf, dass der Fuß in jeder an derselben Stelle liegt. Gibt die Ecke zurück."""
         low = np.min([c for _, c, _ in found], axis=0)
-        choices = []
+        origin = tuple(int(v) for v in low)
         for n, (sample, corner, cells) in enumerate(found):
             pad = np.subtract(corner, low)
             whole = np.full(np.add(cells.shape, pad), -1, np.int32)
             whole[pad[0]:, pad[1]:, pad[2]:] = cells
-            origin = tuple(int(v) for v in low)
             Mason(self.ctx, sample).structure(origin, whole).compact().write(self.ctx.bp / f"structures/kaw/feature/{name}_{n}.mcstructure")
             self.built.setdefault(name, []).append((origin, whole, sample))
             self.files += 1
-            choices.append([self.world.feature(f"{name}_{n}", "structure_template_feature", {
-                "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south", "constraints": {}}), 1])
-        some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": choices})
         if name.endswith(("_tree", "_giant")):
-            self.trees[name] = {"count": len(found), "at": [int(v) for v in low]}
-        self.kinds[name] = self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
-            "iterations": 1, "coordinate_eval_order": "xzy", **{axis: int(v) for axis, v in zip("xyz", low)}}})
-        return self.kinds[name]
+            self.trees[name] = {"count": len(found), "at": list(origin)}
+        return origin
 
     def grounded(self, name: str, places: str, soils: list, wet=False) -> str:
         """Setzt etwas nur auf passenden Boden."""
@@ -430,6 +446,34 @@ class Landscape:
             "iterations": f"{OUTER_END} ? math.random_integer(5, 9) : 0", "coordinate_eval_order": "xzy", "x": _uniform(0, 16), "z": _uniform(0, 16),
             "y": _only(SURFACE, _region("chorus"))})
 
+    # ------------------------------------------------------------------------------------------------ Die Bäume von Minecraft
+    def forests(self) -> None:
+        """Eiche, Birke, Fichte … in neuer Gestalt (trees.py). Minecraft baut seine Bäume aus eigenen Features, und ein Paket darf sie unter demselben Namen
+        ersetzen: So stehen unsere in allen Wäldern, wo sonst die von Minecraft stünden. (Setzlinge pflegt blocks/saplings.js: Dort achtet das Script auf Häuser.)"""
+        for name in [*trees.KINDS, *(n for n in trees.DRESSED if n not in trees.KINDS)]:
+            self.templates(name, [(t, *t.merged()) for t in (trees.grow(name, n) for n in range(6))])
+        for name in dict.fromkeys(VANILLA.values()):
+            some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": [[self.world.feature(f"{name}_{n}", "structure_template_feature", {
+                "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south",
+                "constraints": {"block_intersection": {"block_allowlist": WILD}}}), 1] for n in range(6)]})
+            self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
+                "iterations": 1, "coordinate_eval_order": "xzy", **dict(zip("xyz", self.trees[name]["at"]))}})
+        # unter den Riesenfichten liegt Podsol
+        soil = [f"minecraft:{n}" for n in _EARTH] + ["minecraft:farmland"]
+        podzol = self.world.block("giant_podzol_block", "minecraft:podzol", replaces=["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt"])
+        below = self.world.feature("giant_podzol_below", "scatter_feature", {"places_feature": podzol, "distribution": {"iterations": 1, "x": 0, "y": -1, "z": 0}})
+        self.world.feature("giant_podzol", "scatter_feature", {"places_feature": self.grounded("giant_podzol_spot", below, soil), "distribution": {
+            "iterations": 60, "coordinate_eval_order": "xzy", "x": _triangle(-4, 5), "y": 0, "z": _triangle(-4, 5)}})
+        for java, name in VANILLA.items():
+            tree = {"feature_to_snap": f"{K}{name}_at", "vertical_search_range": 2, "surface": "floor", "allow_air_placement": True,
+                    "allow_underwater_placement": java == "swamp_tree", "allowed_surface_blocks": soil}
+            kind = "snap_to_surface_feature"
+            if name in ("spruce_giant", "pine_giant"):
+                tree = {"early_out": "first_failure", "features": [self.world.feature(f"{name}_stands", kind, tree), f"{K}giant_podzol"]}
+                kind = "aggregate_feature"
+            self.ctx.write("bp", f"features/{java}_feature.json", {"format_version": "1.21.40", f"minecraft:{kind}": {
+                "description": {"identifier": f"minecraft:{java}_feature"}, **tree}})
+
     # ------------------------------------------------------------------------------------------------ Alles zusammen
     def run(self) -> None:
         for biome in OWN:
@@ -442,6 +486,7 @@ class Landscape:
         self.end()
         for path, name in SAPLINGS.items():
             self.ready.append(self.shape(path, name, 6))
+        self.forests()
         ready = self.world.feature("bereit", "aggregate_feature", {"features": self.ready})
         self.world.rule("bereit_rule", ready, [{"test": "has_biome_tag", "operator": "==", "value": "kaw_nirgends"}], "surface_pass", {"iterations": 0, "x": 0, "y": 0, "z": 0})
         self.ctx.report(f"{len(self.kinds)} Formen in {self.files} Vorlagen")

@@ -159,8 +159,40 @@ BIOMES = {
 }
 
 
+#: Das sattere Grün in den Landschaften von Minecraft (StandardBiomes.paint): Gras und Laub; dazu Wasser, Dunst und Musik, wie das Spiel sie dort hat –
+#: ob ein Paket nur einzelne Angaben eines Bioms ersetzen kann, sagt die Doku nicht, darum steht alles dabei.
+GREENS = [
+    ("plains", 0x86C35C, 0x66B43C, 0x44AFF5), ("sunflower_plains", 0x86C35C, 0x66B43C, 0x44AFF5), ("meadow", 0x7EC064, 0x5CAE44, 0x44AFF5, "default", "meadow"),
+    ("forest", 0x6BBA4E, 0x4CA62E, 0x1E97F2, None, "forest"), ("forest_hills", 0x6BBA4E, 0x4CA62E, 0x056BD1),
+    ("flower_forest", 0x6BBA4E, 0x4CA62E, 0x20A3CC, None, "flower_forest"),
+    ("birch_forest", 0x82C063, 0x64AE42, 0x0677CE, None, "birch_forest"), ("birch_forest_hills", 0x82C063, 0x64AE42, 0x0A74C4, None, "birch_forest_hills"),
+    ("birch_forest_mutated", 0x82C063, 0x64AE42, 0x44AFF5, "default", "birch_forest_mutated"),
+    ("birch_forest_hills_mutated", 0x82C063, 0x64AE42, 0x44AFF5, "default"),
+    ("roofed_forest", None, 0x3F8A2A, 0x3B6CD1, None, "roofed_forest"), ("roofed_forest_mutated", None, 0x3F8A2A, 0x44AFF5, None, "roofed_forest_mutated"),
+    ("taiga", 0x6FA56C, 0x508F52, 0x287082), ("taiga_hills", 0x6FA56C, 0x508F52, 0x236583), ("taiga_mutated", 0x6FA56C, 0x508F52, 0x1E6B82),
+    ("mega_taiga", 0x6FA56C, 0x508F52, 0x2D6D77, None, "mega_taiga"), ("mega_taiga_hills", 0x6FA56C, 0x508F52, 0x286378),
+    ("redwood_taiga_mutated", 0x6FA56C, 0x508F52, 0x44AFF5, "semi_humid", "redwood_taiga_mutated"),
+    ("redwood_taiga_hills_mutated", 0x6FA56C, 0x508F52, 0x44AFF5, "semi_humid", "redwood_taiga_hills_mutated"),
+    ("extreme_hills", 0x7EAE80, 0x5E9A62, 0x007BF7), ("extreme_hills_edge", 0x7EAE80, 0x5E9A62, 0x045CD5), ("extreme_hills_mutated", 0x7EAE80, 0x5E9A62, 0x0E63AB),
+    ("extreme_hills_plus_trees", 0x7EAE80, 0x5E9A62, 0x0E63AB), ("extreme_hills_plus_trees_mutated", 0x7EAE80, 0x5E9A62, 0x0E63AB),
+]
+
+
 def _hex(value: int) -> str:
     return f"#{value:06x}"
+
+
+def _greens(ctx) -> None:
+    for name, grass, leaves, water, fog, music in ((*row, None, None)[:6] for row in GREENS):
+        look = {"minecraft:grass_appearance": {"color": _hex(grass)} if grass else {"grass_is_shaded": True}, "minecraft:foliage_appearance": {"color": _hex(leaves)},
+                "minecraft:water_appearance": {"surface_color": _hex(water)}, "minecraft:fog_appearance": {"fog_identifier": f"minecraft:fog_{fog or name}"},
+                "minecraft:ambient_sounds": {"underwater_loop": "ambient.underwater.loop", "underwater_addition": {"asset": "ambient.underwater.additions", "chance": 0.01}}}
+        if not grass:       # der dunkle Wald: dunkles Gras und braunes welkes Laub
+            look["minecraft:dry_foliage_color"] = {"color": _hex(0x7B5334)}
+        if music:
+            look["minecraft:biome_music"] = {"music_definition": music}
+        ctx.write("rp", f"biomes/{name}.client_biome.json", {"format_version": "1.21.120", "minecraft:client_biome": {
+            "description": {"identifier": f"minecraft:{name}"}, "components": look}})
 
 
 def write(ctx) -> None:
@@ -202,4 +234,5 @@ def write(ctx) -> None:
             "air": {**air, "fog_color": _hex(haze)}, "weather": {"fog_start": near or 0.23, "fog_end": far or 0.7, "render_distance_type": air["render_distance_type"],
                                                                 "fog_color": _hex(haze)},
             "water": {"fog_start": 0.0, "fog_end": 38 if b.get("murky") else 60, "fog_color": _hex(deep), "render_distance_type": "fixed"}}}})
+    _greens(ctx)
     ctx.report(f"{len(BIOMES)} Biome")
