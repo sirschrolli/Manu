@@ -2,6 +2,7 @@
 // sein Name steht in Spiegelschrift. Alles sind nur Abschriften: Beim Zerspringen fällt nichts davon („minecraft:equipment“ in bp/entities/dungeon.patch.json).
 // Seine Gestalt ist eine schlichte Figur (rp/entity/mirror_image.entity.json) – die Haut eines Spielers bekommt in Bedrock kein anderes Wesen zu sehen.
 import { EquipmentSlot } from "@minecraft/server";
+import { weaponDamage } from "../../hero/powers.js";
 
 const WORN = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
 const SLOTS = { Head: "slot.armor.head", Chest: "slot.armor.chest", Legs: "slot.armor.legs", Feet: "slot.armor.feet", Mainhand: "slot.weapon.mainhand" };
@@ -28,5 +29,13 @@ export function dress(image, player, item) {
   let held = item?.clone();
   if (held) held.amount = 1;
   wear(image, EquipmentSlot.Mainhand, held);
-  image.setProperty("kingdomsatwar:weapon", weaponOf(held));
+  const kind = weaponOf(held);
+  image.setProperty("kingdomsatwar:weapon", kind);
+  image.setDynamicProperty(HELD, held?.typeId);
+  image.setDynamicProperty("kaw:schaden", weaponDamage(held));
+  // (ein Verbündeter vom Ring der Spiegelbilder weiß schon, wie er kämpft: hero/worn_effects.js)
+  if (!image.getDynamicProperty("kaw:owner")) image.triggerEvent(FIGHTS[kind]);
 }
+const HELD = "kaw:fuehrt", FIGHTS = { [WEAPON.MELEE]: "kaw:foe", [WEAPON.BOW]: "kaw:foe_bow", [WEAPON.CROSSBOW]: "kaw:foe_bow", [WEAPON.TRIDENT]: "kaw:foe_trident" };
+/** Die Kennung dessen, was es führt – undefined: leere Hände. */
+export const heldBy = image => image.getDynamicProperty(HELD);

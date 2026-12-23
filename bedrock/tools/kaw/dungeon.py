@@ -77,7 +77,8 @@ PROPERTIES = [
     (r"_door$", {"facing": FOUR, "half": ("lower", "upper"), "hinge": ("left", "right"), "open": NO, "powered": NO}),
     (r"_log$|_wood$|^basalt$|^polished_basalt$|^bone_block$|^hay_block$|^quartz_pillar$|^deepslate$", {"axis": ("y", "x", "z")}),
     (r"_chain$", {"axis": ("y", "x", "z"), **WATER}),
-    (r"lantern$", {"hanging": NO, **WATER}),
+    (r"(?<!sea_)(?<!jack_o_)lantern$", {"hanging": NO, **WATER}),
+    (r"^jack_o_lantern$", {"facing": FOUR}),
     (r"candle$", {"candles": ("1", "2", "3", "4"), "lit": NO, **WATER}),
     (r"campfire$", {"facing": FOUR, "lit": YES, "signal_fire": NO, **WATER}),
     (r"^chest$", {"facing": FOUR, "type": ("single", "left", "right"), **WATER}),
@@ -124,10 +125,10 @@ PROPERTIES = [
 #: Was man durchschreiten kann, was kein ganzer Block ist – und was Halt braucht (kommt nach allem Festen in die Welt)
 OPEN = re.compile(r"^(air|water|lava|light|cobweb|bubble_column|kelp|seagrass|fern|dead_bush|short_dry_grass|spore_blossom|hanging_roots|sweet_berry_bush|lever|wither_rose|pale_hanging_moss|"
                   r"brown_mushroom|red_mushroom|crimson_fungus|crimson_roots)$|torch$|_banner$|_fan$|_pressure_plate$")
-PARTIAL = re.compile(r"_wall$|_fence$|_bars$|_chain$|lantern$|candle$|campfire$|_door$|_trapdoor$|_bed$|_skull$|_head$|_carpet$|_rod$|_statue$|cauldron$|^potted_|anvil$|"
+PARTIAL = re.compile(r"_wall$|_fence$|_bars$|_chain$|(?<!sea_)(?<!jack_o_)lantern$|candle$|campfire$|_door$|_trapdoor$|_bed$|_skull$|_head$|_carpet$|_rod$|_statue$|cauldron$|^potted_|anvil$|"
                      r"^(chest|bell|brewing_stand|composter|conduit|decorated_pot|flower_pot|grindstone|hopper|ladder|lectern|lily_pad|pointed_dripstone|sea_pickle|snow|soul_sand|mud|amethyst_cluster|"
                      r"powder_snow)$")
-HANGS = re.compile(r"torch$|lantern$|_banner$|_fan$|_carpet$|candle$|_pressure_plate$|_door$|_bed$|^potted_|_rod$|^(ladder|lever|bell|cobweb|kelp|seagrass|fern|dead_bush|short_dry_grass|spore_blossom|"
+HANGS = re.compile(r"torch$|(?<!sea_)(?<!jack_o_)lantern$|_banner$|_fan$|_carpet$|candle$|_pressure_plate$|_door$|_bed$|^potted_|_rod$|^(ladder|lever|bell|cobweb|kelp|seagrass|fern|dead_bush|short_dry_grass|spore_blossom|"
                    r"hanging_roots|sweet_berry_bush|wither_rose|pale_hanging_moss|brown_mushroom|red_mushroom|crimson_fungus|crimson_roots|lily_pad|pointed_dripstone|sea_pickle|snow|amethyst_cluster|"
                    r"flower_pot|bubble_column)$")
 MOD_HANGS = re.compile(r"sconce|chandelier|icicle|glowcap|puffball|spring_plate|lantern|spikes|eggs|loose_book|shelf")

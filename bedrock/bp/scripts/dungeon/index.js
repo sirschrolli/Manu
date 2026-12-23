@@ -1,5 +1,20 @@
 // Dungeons, Flüche, Spiegelwelt, Tempelfallen, Geheimgänge und Labyrinthe.
 import "./admin.js";
+import "./banes.js";
+import "./collapse.js";
 import "./crown.js";
-import "./mirror/image.js";
+import "./curses/body.js";
+import "./curses/chests.js";
+import "./curses/foes.js";
+import "./curses/group.js";
+import "./curses/haunts.js";
+import "./curses/magic.js";
+import "./curses/place.js";
+import "./curses/senses.js";
+import "./mirror/chamber.js";
+import "./mirror/fight.js";
 import "./passage.js";
+import "./ranks.js";
+import "./rooms.js";
+import "./wards.js";
+import "./watch.js";

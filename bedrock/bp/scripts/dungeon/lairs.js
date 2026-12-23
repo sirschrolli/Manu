@@ -13,7 +13,7 @@ import { bossRooms } from "./generated/neighbours.js";
 import { boxOf } from "./floors.js";
 import { prepare } from "./construction.js";
 import { foesOn, noteOf } from "./mobs.js";
-import { allDungeons, byIndex, dungeonOf } from "./record.js";
+import { byIndex, dungeonOf } from "./record.js";
 import { TAG } from "./tags.js";
 import { hint, say } from "./words.js";
 
@@ -70,6 +70,9 @@ function recover(dungeon, floor) {
   if (found.length) dungeon.data.heal &= ~(1 << floor);
 }
 
+/** Die Ebene darunter entsteht – so lange es auch dauert: Vorher hebt sich kein Gitter. */
+const dig = (dungeon, floor, then) => prepare(dungeon, floor, then, { patient: true }).catch(error => report(`Ebene ${floor + 1}`, error));
+
 // ------------------------------------------------------------------------------------------------ Gitter
 const middleOf = bars => bars[Math.floor(bars.length / 2)];
 function setBars(dungeon, bars, closed) {
@@ -90,7 +93,7 @@ function lock(dungeon, floor) {
   particle(dungeon.dimension, "crit", { x: middle.x + 0.5, y: middle.y + 1, z: middle.z + 0.5 }, { count: 20, spread: 1, speed: 0.05 });
   for (const player of dungeon.people) if (Math.hypot(player.location.x - middle.x, player.location.z - middle.z) < 40) hint(player, "§c", "locked_in");
   // Die Ebene darunter entsteht schon jetzt
-  prepare(dungeon, floor + 1 < dungeon.plan.floors ? floor + 1 : floor);
+  dig(dungeon, floor + 1 < dungeon.plan.floors ? floor + 1 : floor);
 }
 function unlock(dungeon, floor, reset) {
   const bars = DungeonBuilder.bossDoorBars(dungeon.plan, dungeon.index, floor);
@@ -190,7 +193,7 @@ export function fallen(dungeon, floor) {
   };
   // (erst wenn unten etwas steht, geht es hinab)
   if (last) open();
-  else prepare(dungeon, floor + 1, open);
+  else dig(dungeon, floor + 1, open);
   for (const player of dungeon.people) {
     if (last) say(player, "§6", "boss_slain");
     else say(player, "§6", "guardian_slain", floor + 2);
@@ -222,6 +225,6 @@ world.afterEvents.entityDie.subscribe(guard("Wächter fällt", ({ deadEntity }) 
 }));
 world.afterEvents.entityDie.subscribe(guard("Letzter Gegner", ({ deadEntity }) => {
   if (!deadEntity.isValid || !deadEntity.hasTag(TAG.mob)) return;
-  const dungeon = allDungeons().find(d => d.contains(deadEntity)), room = dungeon?.plan.rooms()[noteOf(deadEntity)?.room];
+  const dungeon = dungeonOf(deadEntity), room = dungeon?.plan.rooms()[noteOf(deadEntity)?.room];
   if (room && dungeon.has(DungeonBane.LOCKED_STAIRS)) recheckStairs(dungeon, room.floor);
 }));

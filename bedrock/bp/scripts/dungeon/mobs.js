@@ -10,7 +10,7 @@ import { masterOf, yard } from "./construction.js";
 import { bind } from "./floors.js";
 import { Ground } from "./ground.js";
 import { ItemStack as Worn, RandomSource } from "./java.js";
-import { MASTERY, allDungeons } from "./record.js";
+import { MASTERY, visited } from "./record.js";
 import { TAG } from "./tags.js";
 import { inGerman } from "./words.js";
 
@@ -135,9 +135,8 @@ export const onTrader = fn => (trade = fn);
 /** Weiter weg als so viele Blöcke von allen Spielern legt sich ein Gegner schlafen (Höhe zählt doppelt: andere Ebenen sind weit). */
 const REST = 52;
 every(40, () => {
-  for (const dungeon of allDungeons()) {
+  for (const dungeon of visited()) {
     const { people } = dungeon;
-    if (!people.length) continue;
     for (const entity of dungeon.dimension.getEntities({ tags: [TAG.mob], excludeTags: [TAG.boss, TAG.extra] })) {
       const note = noteOf(entity);
       if (!note?.spec || note.room < 0 || !dungeon.contains(entity)) continue;

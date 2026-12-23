@@ -1,7 +1,5 @@
 // Was in den Welten der Dungeons geschieht, solange jemand darin ist: Räume entstehen und erwachen um die Spieler, Wächter sperren ein, der Abgrund
 // speit aus, Spiegelkammern regen sich. Andere Dateien hängen sich hier ein (`onVisit`, `onDungeon`, `onRoom`).
-import { world } from "@minecraft/server";
-import { answer } from "../core/bus.js";
 import { alive, hurt } from "../core/combat.js";
 import { everyoneIn } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
@@ -109,10 +107,3 @@ every(10, () => {
     }
   }
 }, "Dungeons");
-
-/** Im Dungeon baut und bricht niemand etwas (außer im Kreativmodus); andere Themen fragen vorher nach. */
-export const forbidden = player => plays(player) && THEMES.some(theme => theme.world === player.dimension.id);
-world.beforeEvents.playerBreakBlock.subscribe(guard("Dungeon: abbauen", event => {
-  if (forbidden(event.player)) event.cancel = true;
-}));
-answer("may_break", ({ player }) => (forbidden(player) ? false : undefined));

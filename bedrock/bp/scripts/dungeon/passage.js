@@ -7,16 +7,17 @@ import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { actionbar, t, title } from "../core/text.js";
-import { every, guard, soon, wait } from "../core/time.js";
+import { every, guard, report, soon, wait } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
-import { START_ROOMS, prepare } from "./construction.js";
+import { NotNow } from "../world/load.js";
+import { prepare } from "./construction.js";
 import { hash } from "./java.js";
 import { marked, unmark } from "./loot.js";
 import { planOf } from "./plans.js";
-import { entryOf, onStray, onVisit } from "./realm.js";
+import { entryOf, onStray } from "./realm.js";
 import { byGate, create, dungeonOf, plays } from "./record.js";
 import { DungeonTheme } from "./theme.js";
-import { word } from "./words.js";
+import { say, word } from "./words.js";
 
 const GATE = "kingdomsatwar:dungeon_gate", EXIT = "kingdomsatwar:dungeon_exit";
 const COOL = 40;
@@ -100,7 +101,14 @@ export async function travel(player, dungeon, back) {
       if (!player.isValid || !dungeon.contains(player)) return;
       dark(player, 0.2);
       arrive(player, dungeon);
-    }, START_ROOMS);
+    });
+  } catch (error) {
+    // Zu viel ist gerade geladen: Er bleibt, wo er ist, und versucht es gleich noch einmal
+    if (!(error instanceof NotNow)) report("Durch den Schlund", error);
+    if (player.isValid && !dungeon.contains(player)) {
+      dark(player, 0);
+      refuse(player, t("kaw.dungeon.crowded"));
+    }
   } finally {
     travelling.delete(player.id);
   }
@@ -132,8 +140,12 @@ export function sendHome(player, dungeon) {
   if (bed) player.teleport({ x: bed.x + 0.5, y: bed.y, z: bed.z + 0.5 }, { dimension: bed.dimension });
   else player.teleport({ x: start.x + 0.5, y: start.y > 319 ? (over.getTopmostBlock({ x: start.x, z: start.z })?.y ?? 80) + 1 : start.y, z: start.z + 0.5 }, { dimension: over });
 }
+const claiming = [];
+/** Er kehrt mit seiner Beute heim, gleich gehört sie ihm: fn(player, dungeon) */
+export const onClaim = fn => claiming.push(fn);
 /** Hinaus mit allem, was er trägt. */
 export function exit(player, dungeon) {
+  for (const fn of claiming) fn(player, dungeon);
   if (dungeon) depart(player, dungeon);
   if (claim(player)) emit("feat", { player, id: "adventure/dungeon_loot" });
   player.playSound("portal.travel", { volume: 0.3, pitch: 1.6 });
@@ -229,9 +241,11 @@ function settle(player, dungeon) {
 }
 /** Wer gerade stirbt (dann hält ihn nichts mehr auf) und wer nach dem Erwachen vor den Schlund gehört. */
 const dying = new Set(), homeward = new Map();
-const before = [];
+const before = [], returning = [];
 /** Kurz bevor abgerechnet wird: fn(player, dungeon) */
 export const onDying = fn => before.push(fn);
+/** Wer im Dungeon starb, ist wieder erwacht und steht vor dem Schlund: fn(player, dungeon) */
+export const onReturn = fn => returning.push(fn);
 
 // (nach allem, was ihn noch retten kann: Totems, das Licht der Unsterblichkeit, ein Gefährte, der ihm aufhilft)
 onDamage("Tod im Dungeon", 298.5, hit => {
@@ -263,9 +277,12 @@ world.afterEvents.playerSpawn.subscribe(guard("Erwachen", ({ player, initialSpaw
   homeward.delete(player.id);
   if (home.back) home.dungeon.remember(player, home.back);
   sendHome(player, home.dungeon);
+  say(player, "§c", [...slotsOf(player)].some(slot => slot.hasItem()) ? "died" : "died_empty");
+  for (const fn of returning) {
+    try {
+      Promise.resolve(fn(player, home.dungeon)).catch(error => report("Nach dem Tod im Dungeon", error));
+    } catch (error) {
+      report("Nach dem Tod im Dungeon", error);
+    }
+  }
 }));
-onVisit((dungeon, player) => {
-  // (eingestürzt, während er abgemeldet war: collapse.js holt ihn heraus)
-  if (!dungeon.collapsed) return false;
-  return true;
-});

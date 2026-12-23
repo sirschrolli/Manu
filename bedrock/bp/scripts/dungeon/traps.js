@@ -10,7 +10,7 @@ import { floorMod } from "./java.js";
 import { DungeonBane } from "./generated/bane.js";
 import { DungeonRealm } from "./generated/plan.js";
 import { DungeonTraps, DungeonTraps_Type as Type } from "./generated/rooms.js";
-import { allDungeons, plays } from "./record.js";
+import { dungeonOf, plays, visited } from "./record.js";
 
 const DART_PERIOD = 40, VENT_PERIOD = 80, CRUMBLE = { delay: 12, back: 160 };
 const SPIKES = "kingdomsatwar:dungeon_spikes";
@@ -181,9 +181,9 @@ function run(dungeon, layout, now) {
 every(2, () => {
   const now = gameTime() & ~1;
   if (crumbling.size) crumbleTick(now);
-  for (const dungeon of allDungeons()) {
+  for (const dungeon of visited()) {
+    if (dungeon.collapsed) continue;
     const { people } = dungeon;
-    if (!people.length || dungeon.collapsed) continue;
     // die Räume um jeden Spieler: sein eigener und die Nachbarn auf seiner Ebene
     const active = new Set();
     for (const player of people) {
@@ -230,7 +230,7 @@ export function trapsNear(dungeon, player, radius) {
 }
 /** Seelenglocke und Fallenfinder-Amulett: Die Fallen ringsum leuchten auf. */
 on("reveal_traps", ({ player, ticks = 200, radius = 24 }) => {
-  const dungeon = allDungeons().find(d => d.contains(player));
+  const dungeon = dungeonOf(player);
   if (!dungeon) return;
   for (let k = 0; k < ticks; k += 20) system.runTimeout(() => {
     if (player.isValid) for (const { at, color } of trapsNear(dungeon, player, radius).slice(0, 60)) particle(player, "dust", at, { color, size: 1.1 });

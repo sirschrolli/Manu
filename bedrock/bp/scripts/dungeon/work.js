@@ -1,7 +1,7 @@
 // Große Arbeit in kleinen Schritten: Räume rechnen und setzen, Grundrisse planen. Alles läuft nacheinander und nimmt je Tick nur wenige Millisekunden –
 // auf Handys rechnet derselbe Kern auch die Welt. (`job` aus core/time.js nähme sich, was frei ist: auf dem Server gemessen 26 ms je Tick.)
 import { system } from "@minecraft/server";
-import { guard, report } from "../core/time.js";
+import { guard } from "../core/time.js";
 
 /** So viele Millisekunden je Tick; ein einzelner Schritt soll deutlich darunter bleiben. */
 export const BUDGET = 6;
@@ -33,7 +33,6 @@ function step() {
     try {
       result = task.generator.next();
     } catch (error) {
-      report(task.name, error);
       queue.splice(queue.indexOf(task), 1);
       task.failed(error);
       now = Date.now();

@@ -72,13 +72,39 @@ async function walk(dungeon, rooms, from, to, blocked, label, options) {
 }
 
 /**
- * Hält das ganze Raster eines Dungeons geladen: Was um eine simulierte Figur geladen ist, bleibt dort liegen, wo sie in die Welt kam, und geht nicht mit
- * ihr mit (auf dem Server gemessen; bei echten Spielern geht es mit). Gibt die Funktion zurück, die es wieder freigibt.
+ * Hält die Gegend um eine simulierte Figur geladen: Was um sie geladen ist, bleibt dort liegen, wo sie in die Welt kam, und geht nicht mit ihr mit (auf
+ * dem Server gemessen; bei echten Spielern geht es mit). Erst das neue Gebiet, dann fällt das alte weg – mehr als zwei kleine sind es nie, denn Bedrock
+ * erlaubt nur 300 Chunks für alle zusammen. Gibt { stop } zurück.
  */
-export async function keepLoaded(dungeon) {
-  const { corner, plan, dimension } = dungeon, size = plan.grid * 14;
-  await world.tickingAreaManager.createTickingArea("probe_dungeon", { dimension, from: { x: corner.x - 8, y: 0, z: corner.z - 8 }, to: { x: corner.x + size + 8, y: 0, z: corner.z + size + 8 } });
-  return () => world.tickingAreaManager.hasTickingArea("probe_dungeon") && world.tickingAreaManager.removeTickingArea("probe_dungeon");
+export function follow(dungeon, me, reach = 48) {
+  const manager = world.tickingAreaManager, { dimension } = dungeon, names = [];
+  let at, busy = false, count = 0, over = false;
+  const drop = name => manager.hasTickingArea(name) && manager.removeTickingArea(name);
+  const move = async () => {
+    if (busy || over || !me.isValid || !dungeon.contains(me)) return;
+    const { x, z } = me.location;
+    if (at && Math.abs(at.x - x) < 16 && Math.abs(at.z - z) < 16) return;
+    const name = `probe_dungeon_${++count}`, options = { dimension, from: { x: x - reach, y: 0, z: z - reach }, to: { x: x + reach, y: 0, z: z + reach } };
+    if (!manager.hasCapacity(options)) return;
+    busy = true;
+    try {
+      await manager.createTickingArea(name, options);
+      names.push(name);
+      at = { x, z };
+      if (over) drop(name);
+      while (names.length > 1) drop(names.shift());
+    } catch {
+      // voll: beim nächsten Blick
+    } finally {
+      busy = false;
+    }
+  };
+  const run = system.runInterval(move, 4);
+  return { stop() {
+    over = true;
+    system.clearRun(run);
+    names.forEach(drop);
+  } };
 }
 
 /**
@@ -86,11 +112,11 @@ export async function keepLoaded(dungeon) {
  * nicht weiterging).
  */
 export async function play(tools, me, theme, { seed = SEEDS[theme], banes = [DungeonBane.CAT_EYES], stage = 0, visit } = {}) {
-  const dungeon = create({ theme, seed, banes, stage }), release = await keepLoaded(dungeon);
+  const dungeon = create({ theme, seed, banes, stage }), area = follow(dungeon, me);
   try {
     return await through(tools, me, theme, dungeon, visit);
   } finally {
-    release();
+    area.stop();
   }
 }
 async function through({ ok, wait }, me, theme, dungeon, visit) {

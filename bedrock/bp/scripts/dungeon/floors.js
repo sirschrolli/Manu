@@ -32,6 +32,20 @@ function veil(d, room, stands) {
   }
 }
 
+/**
+ * Das helle Tor der Schatzkammer steht in einer Mauer, die sie sich mit einem Nachbarn teilt. Entsteht der erst danach, mauerte seine Hülle es zu
+ * (so ist es in Java) – darum setzt er es noch einmal mit hin. (Wo es steht: DungeonFurnisher.vault.)
+ */
+function homeGate(d, room) {
+  const { plan } = d, vault = plan.first(Kind.VAULT);
+  if (!vault || vault.floor !== room.floor || vault === room) return false;
+  const wall = HORIZONTAL.find(dir => plan.link(vault.floor, vault.i0, vault.j0, dir) == null);
+  if (!wall || !room.covers(vault.i0 + wall.x, vault.j0 + wall.z)) return false;
+  const { CELL } = DungeonRealm, half = CELL >> 1, x = vault.i0 * CELL + (wall.x ? (wall.x > 0 ? CELL : 0) : half), z = vault.j0 * CELL + (wall.z ? (wall.z > 0 ? CELL : 0) : half);
+  d.exitGate(x, DungeonBuilder.y0(vault), z, wall.x ? "z" : "x", wall.getOpposite());
+  return true;
+}
+
 /** Der Baumeister einer Ebene arbeitet ab jetzt an diesem Bauplatz. */
 export function bind(d, site) {
   if (d.b === site) return;
@@ -56,16 +70,24 @@ export function* raise(ground, d, room, again = false, stands = () => true) {
 function* build(ground, d, site, room, again, stands) {
   for (const steps = d.forms.shell(room); !steps.next().done; ) yield "Hülle";
   d.doorways(room);
+  homeGate(d, room);
   veil(d, room, stands);
   yield "Durchgänge";
   if (room.kind === Kind.LANDING && d.floor > 0) {
     const stairs = d.plan.stairs(d.floor - 1);
     if (stairs) d.spiral(d.floor - 1, stairs[0], stairs[1]);
     yield "Treppe";
+  } else if (room.kind === Kind.STAIRS) {
+    // (steht der Fuß der Treppe schon, deckte der Boden dieses Raums sonst das Loch wieder zu)
+    const stairs = d.plan.stairs(d.floor);
+    if (stairs) d.spiral(d.floor, stairs[0], stairs[1]);
+    yield "Treppe";
   }
   d.furnisher.furnish(room);
   yield "Einrichtung";
   d.forms.after(room);
+  // (eine Nische oder ein Regal seiner Einrichtung kann noch einmal davor geraten sein)
+  if (homeGate(d, room)) site.chests = site.chests.filter(({ at }) => /chest$/.test(site.get(at.x - site.origin.x, at.y, at.z - site.origin.z).block.id));
   yield "Nachtrag";
   site.finish();
   yield "Abschluss";

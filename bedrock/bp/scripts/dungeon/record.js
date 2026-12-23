@@ -1,6 +1,6 @@
 // Die Dungeons dieser Welt und was in jedem geschah – gespeichert im Buch der Welt. Ein Dungeon entsteht, wenn der Erste durch seinen Schlund geht; sein
 // Grundriss, seine Steine und seine Flüche ergeben sich aus dem Samen.
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { gameTime } from "../core/clock.js";
 import { everyoneIn } from "../core/everyone.js";
 import { alive } from "../core/combat.js";
@@ -10,7 +10,7 @@ import { DungeonBane } from "./generated/bane.js";
 import { DungeonRealm } from "./generated/plan.js";
 import { floorMod, mix } from "./java.js";
 import { planOf } from "./plans.js";
-import { DungeonTheme } from "./theme.js";
+import { DungeonTheme, THEMES } from "./theme.js";
 
 const pages = book("kaw:dungeons", () => ({ next: 1, list: [], choices: [] }));
 const known = new Map();
@@ -175,6 +175,18 @@ export const byIndex = index => {
   const data = pages.data.list.find(d => d.n === index);
   return data && wrap(data);
 };
+let looked = -1, busy = [];
+/** Die Dungeons, in denen gerade jemand ist (einmal je Tick nachgesehen). */
+export function visited() {
+  if (looked === system.currentTick) return busy;
+  looked = system.currentTick;
+  const found = new Set();
+  for (const theme of THEMES) for (const player of everyoneIn(theme.world)) {
+    const dungeon = byIndex(DungeonRealm.index(player.location.x));
+    if (dungeon?.theme === theme) found.add(dungeon);
+  }
+  return (busy = [...found]);
+}
 /** Der Dungeon, in dem ein Wesen steht – oder undefined. */
 export function dungeonOf(entity) {
   const theme = entity.isValid && DungeonTheme.of(entity.dimension.id);

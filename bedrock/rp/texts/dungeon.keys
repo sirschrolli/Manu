@@ -17,3 +17,6 @@ entity.kingdomsatwar.champion
 entity.kingdomsatwar.death_priest
 entity.kingdomsatwar.mirror_image.shade
 tooltip.kingdomsatwar.dungeon_loot
+dungeon_rank.kingdomsatwar.*
+message.kingdomsatwar.desert_ward.*
+container.kingdomsatwar.dungeon_chest

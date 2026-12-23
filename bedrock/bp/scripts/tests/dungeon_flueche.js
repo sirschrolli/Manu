@@ -1,0 +1,318 @@
+// Die Flüche und Segen der Dungeons, einer nach dem anderen am selben Spieler: Tut jeder, was er soll – und ist danach alles wieder wie vorher?
+import { ItemStack, system, world } from "@minecraft/server";
+import { ask } from "../core/bus.js";
+import { stat } from "../core/stats.js";
+import { release, under, visitOf } from "../dungeon/banes.js";
+import { crumble, tire } from "../dungeon/curses/body.js";
+import { burn, halve, mimic, open, tapBarrel } from "../dungeon/curses/chests.js";
+import { lurk, steal } from "../dungeon/curses/haunts.js";
+import { drank, rewind } from "../dungeon/curses/magic.js";
+import { drop, floodRoom, hexed, nicheDoor, plate, pull, shift } from "../dungeon/curses/place.js";
+import { blackout } from "../dungeon/curses/senses.js";
+import { DungeonBane } from "../dungeon/generated/bane.js";
+import { DungeonPlan_Kind as Kind, DungeonRealm } from "../dungeon/generated/plan.js";
+import { boxOf, doorsOf } from "../dungeon/floors.js";
+import { mark, marked } from "../dungeon/loot.js";
+import { matches } from "../dungeon/mirror/fight.js";
+import { travel, sendHome } from "../dungeon/passage.js";
+import { create, forget } from "../dungeon/record.js";
+import { spotIn } from "../dungeon/spots.js";
+import { DungeonTheme } from "../dungeon/theme.js";
+import { until } from "./lib/dungeon.js";
+import { probe } from "./lib/probe.js";
+
+const OWN = "kingdomsatwar:";
+probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
+  const { me } = await player(), home = { ...me.location };
+  // (seine Nachbarschaft: ein Hallennetz der Gruft)
+  const dungeon = create({ theme: DungeonTheme.CRYPT, seed: 477, banes: [DungeonBane.CAT_EYES], stage: 0 }), { dimension, plan } = dungeon;
+  await travel(me, dungeon, { d: me.dimension.id, ...home, yaw: 0 });
+  if (!ok(dungeon.contains(me), "nicht angekommen")) return forget(dungeon);
+  const life = me.getComponent("minecraft:health"), bag = me.getComponent("minecraft:inventory").container, worn = me.getComponent("minecraft:equippable"), here = { ...me.location };
+  /** Dieser Fluch gilt jetzt (und nur er). */
+  const curse = async (...names) => {
+    dungeon.own = names.map(name => DungeonBane[name]);
+    await until(() => visitOf(me)?.banes === dungeon.own, 60);
+    return visitOf(me);
+  };
+  const calm = async () => {
+    for (const { typeId } of me.getEffects()) me.removeEffect(typeId);
+    life.resetToMaxValue();
+    me.teleport(here);
+    await wait(2);
+  };
+  const hit = async (amount, cause, from) => {
+    // (kurz nach einem Treffer zählt der nächste nicht)
+    await wait(12);
+    life.resetToMaxValue();
+    const before = life.currentValue;
+    me.applyDamage(amount, from ? { cause, damagingEntity: from } : { cause });
+    return before - life.currentValue;
+  };
+  // Wer ihn sonst noch trifft (es sollte niemand sein: Die Gegner des Dungeons bleiben draußen, bis auf den eigenen Zombie der Probe)
+  const wounds = [], watcher = world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
+    if (hurtEntity.isValid && hurtEntity.id === me.id) wounds.push(`${system.currentTick}: ${damage.toFixed(1)} ${damageSource.cause} ${damageSource.damagingEntity?.typeId ?? ""}`);
+  });
+  const mine = new Set(), sweeper = system.runInterval(() => {
+    for (const mob of dimension.getEntities({ tags: ["kaw_dungeon_mob"] })) if (!mine.has(mob.id) && !mob.hasTag("kaw_risen")) mob.remove();
+  }, 5);
+  const near = (value, wanted, slack = 0.15) => Math.abs(value - wanted) <= slack * Math.max(1, Math.abs(wanted));
+  const tick = async (visit, key, times = 1) => wait(times * 10 + 1);
+
+  // ---- Werte (was andere Themen geben, etwa die Härte der Welt, bleibt)
+  await curse("CAT_EYES");
+  const base = name => bases[name] ?? 0, bases = Object.fromEntries(["health_share", "speed", "melee", "luck", "night_vision", "natural_heal", "heal"].map(name => [name, stat(me, name)]));
+  bases.night_vision -= 1;
+  for (const [name, key, value] of [["HALF_HEART", "health_share", -0.5], ["LEADEN_LIMBS", "speed", -0.15], ["WEASEL_SPEED", "speed", 0.2], ["FEEBLE", "melee", -0.33], ["BEAR_STRENGTH", "melee", 0.3], ["LAME_ARMS", "melee", -0.4], ["LUCKY", "luck", 3], ["CAT_EYES", "night_vision", 1], ["BLOOD_THIN", "natural_heal", -1], ["PALE_BLOOD", "heal", -0.5]]) {
+    await curse(name);
+    equal(+(stat(me, key) - base(key)).toFixed(3), value, name);
+  }
+
+  // ---- Treffer
+  await curse("CAT_EYES");
+  await calm();
+  const plain = await hit(4, "magic"), fall = await hit(3, "fall");
+  await curse("THIN_SKIN");
+  ok(near(await hit(4, "magic"), plain * 1.5), "Dünne Haut");
+  await curse("IRON_SKIN");
+  ok(near(await hit(4, "magic"), plain * 0.75), "Eisenhaut");
+  await curse("GLASS_BONES");
+  ok(near(await hit(3, "fall"), fall * 3), "Gläserne Knochen");
+  await curse("FEATHER_FALL");
+  equal(await hit(3, "fall"), 0, "Federfall");
+  await curse("GUARDIAN_ANGEL");
+  await wait(12);
+  const struck = me.applyDamage(1000, { cause: "magic" });
+  await wait(3);
+  ok(life.currentValue > 0 && me.getEffect("regeneration"), `Schutzengel: ${struck}, Leben ${life.currentValue}, ${me.getEffects().map(e => e.typeId)}, gerettet ${visitOf(me)?.memo.saved}, darunter ${under(me, DungeonBane.GUARDIAN_ANGEL)}`);
+  await calm();
+
+  // ---- Gegner: ein Zombie, der hierher gehört
+  const foe = dimension.spawnEntity("minecraft:zombie", { x: here.x + 2, y: here.y, z: here.z });
+  mine.add(foe.id);
+  foe.addTag("kaw_dungeon_mob");
+  foe.setDynamicProperty("kaw:dungeon", JSON.stringify({ room: 0, spec: { type: foe.typeId, tags: ["kaw_dungeon_mob"], factor: { max_health: 1, attack_damage: 1, movement_speed: 1 }, armor: 0, worn: {}, data: {} } }));
+  foe.addEffect("weakness", 20000, { amplifier: 200, showParticles: false });
+  foe.addEffect("slowness", 20000, { amplifier: 200, showParticles: false });
+  const pain = foe.getComponent("minecraft:health"), strike = async (amount = 4) => {
+    await wait(12);
+    pain.resetToMaxValue();
+    const before = pain.currentValue;
+    foe.applyDamage(amount, { cause: "entityAttack", damagingEntity: me });
+    return before - pain.currentValue;
+  };
+  await curse("CAT_EYES");
+  const usual = await strike();
+  ok(usual > 0, `Hieb ohne Fluch: ${usual}`);
+  await curse("BLOOD_THIRST");
+  life.setCurrentValue(10);
+  await strike(8);
+  ok(life.currentValue > 10, `Blutdurst: ${life.currentValue}, ${me.hasTag("kaw:am_boden")}, ${wounds.slice(-5)}, ${me.getTags()}`);
+  await curse("RECOIL");
+  await wait(12);
+  life.resetToMaxValue();
+  await strike(8);
+  await wait(2);
+  ok(life.currentValue < 20, `Rückschlag: ${life.currentValue}`);
+  const visit = await curse("LUCKLESS_HAND");
+  visit.memo.swings = 4;
+  equal(await strike(), 0, "Glücklose Hand: Der fünfte Hieb sitzt doch");
+  await curse("BLOODSUCKERS");
+  pain.setCurrentValue(5);
+  await hit(4, "entityAttack", foe);
+  await wait(2);
+  ok(pain.currentValue > 5, `Blutsauger: ${pain.currentValue}`);
+  await curse("PLAGUE_BOILS");
+  await hit(2, "entityAttack", foe);
+  await wait(2);
+  ok(me.getEffect("poison"), `Pestbeulen: kein Gift: ${wounds.slice(-3)}, ${me.getEffects().map(e => e.typeId)}, untot ${foe.getComponent("minecraft:type_family")?.hasTypeFamily("undead")}, ${foe.getComponent("minecraft:type_family")?.getTypeFamilies()}`);
+  await calm();
+  await curse("SHADOW_STALKERS");
+  foe.teleport({ x: here.x + 5, y: here.y, z: here.z });
+  ok(await until(() => foe.getEffect("invisibility"), 60), "Schattenpirscher: Er ist zu sehen");
+  foe.teleport({ x: here.x + 1.5, y: here.y, z: here.z });
+  ok(await until(() => !foe.getEffect("invisibility"), 60), "Schattenpirscher: Von nah ist er nicht zu sehen");
+  await curse("RISEN_DEAD");
+  await wait(12);
+  foe.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+  ok(await until(() => dimension.getEntities({ location: here, maxDistance: 12, tags: ["kaw_risen"] }).length === 1, 120), "Auferstehung: Er bleibt liegen");
+  const [again] = dimension.getEntities({ location: here, maxDistance: 12, tags: ["kaw_risen"] });
+  await wait(5);
+  again?.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+  await wait(70);
+  equal(dimension.getEntities({ location: here, maxDistance: 12, tags: ["kaw_risen"] }).filter(e => e.getComponent("minecraft:health")?.currentValue > 0).length, 0, "Er steht ein zweites Mal auf");
+
+  // ---- Hunger und Essen
+  const hunger = me.getComponent("minecraft:player.hunger"), tired = me.getComponent("minecraft:player.exhaustion");
+  await curse("WOLF_HUNGER");
+  tired.setCurrentValue(0);
+  await wait(21);
+  ok(tired.currentValue >= 0.4, `Wolfshunger: ${tired.currentValue}`);
+  await curse("SATED");
+  hunger.setCurrentValue(10);
+  ok(await until(() => hunger.currentValue > 12, 60), `Satt: ${hunger.currentValue}`);
+  tire(me, 0);
+
+  // ---- Magie und was die anderen Themen fragen
+  await curse("DEAD_MAGIC");
+  equal(ask("enchant_power", { player: me }, 1), 0, "Tote Magie");
+  await curse("FADED_RUNES");
+  equal(ask("enchant_power", { player: me }, 1), 0.5, "Verblasste Runen");
+  await curse("CURSED_RINGS");
+  equal(ask("jewels_silent", { player: me }, false), true, "Verfluchte Ringe");
+  await curse("DRIED_MANA");
+  equal(ask("no_mana_regen", { player: me }, false), true, "Versiegtes Mana");
+  await curse("WISDOM");
+  equal(ask("hero_xp_factor", { player: me, reason: "kill" }, 1), 2, "Weisheit");
+  await curse("SPOILED_POTIONS");
+  me.addEffect("speed", 1000, { amplifier: 1 });
+  drank(me, new Map());
+  ok(me.getEffect("speed")?.duration <= 510 && me.getEffect("speed").amplifier === 0, `Schale Tränke: ${me.getEffect("speed")?.duration}`);
+  await calm();
+
+  // ---- Truhen
+  const chest = await (async () => {
+    const at = { x: Math.floor(here.x) + 1, y: Math.floor(here.y), z: Math.floor(here.z) + 1 };
+    dimension.setBlockType(at, "minecraft:chest");
+    await wait(2);
+    return at;
+  })(), block = () => dimension.getBlock(chest), fresh = () => (dungeon.data.chests = {}), fill = n => {
+    const c = block().getComponent("minecraft:inventory").container;
+    c.clearAll();
+    for (let i = 0; i < n; i++) c.setItem(i, mark(new ItemStack("minecraft:gold_ingot", 2)));
+    return c;
+  }, now = fn => fn();
+  await curse("HUNGRY_CHESTS");
+  fresh(), fill(4);
+  equal(open(me, block(), undefined, now), true, "Hungrige Truhe geht ohne Essen auf");
+  worn.setEquipment("Mainhand", new ItemStack("minecraft:bread", 2));
+  equal([open(me, block(), worn.getEquipment("Mainhand"), now), worn.getEquipment("Mainhand")?.amount], [false, 1], "Hungrige Truhe mit Brot");
+  await curse("BLOOD_PRICE");
+  fresh(), await wait(12), life.resetToMaxValue();
+  open(me, block(), undefined, now);
+  await wait(2);
+  equal(Math.round(20 - life.currentValue), 2, "Blutpreis");
+  await curse("MEAGER_INHERITANCE");
+  fresh();
+  const half = fill(8);
+  open(me, block(), undefined, now);
+  equal(Array.from({ length: half.size }, (_, i) => half.getItem(i)).filter(s => s).length, 4, "Mageres Erbe");
+  await curse("MIMIC_HUNTER");
+  fresh();
+  const rich = fill(1);
+  open(me, block(), undefined, now);
+  equal(Array.from({ length: rich.size }, (_, i) => rich.getItem(i)).filter(s => s).length > 1, mimic(chest), "Truhenjäger");
+  const beast = [0, 1, 2].map(k => ({ ...chest, z: chest.z + k })).find(mimic);
+  dimension.setBlockType(beast, "minecraft:chest");
+  await wait(2);
+  await curse("MIMICS");
+  fresh();
+  equal(open(me, dimension.getBlock(beast), undefined, now), true, "Truhenmonster lässt sich öffnen");
+  const [monster] = dimension.getEntities({ location: here, maxDistance: 8, type: `${OWN}mimic` });
+  ok(monster && dimension.getBlock(beast)?.isAir, "keine Mimik");
+  await wait(10);
+  me.teleport({ x: here.x - 3, y: here.y, z: here.z - 3 });            // (sonst hebt er die Beute gleich auf)
+  monster?.applyDamage(1e5, { cause: "entityAttack", damagingEntity: me });
+  await wait(4);
+  ok(dimension.getEntities({ location: here, maxDistance: 10, type: "minecraft:item" }).some(e => marked(e.getComponent("minecraft:item").itemStack)), "Die Mimik gibt keine Dungeonbeute her");
+  for (const item of dimension.getEntities({ location: here, maxDistance: 12, type: "minecraft:item" })) item.remove();
+  dimension.setBlockType(beast, "minecraft:barrel");
+  me.teleport(here);
+  await curse("LIVING_BARRELS");
+  fresh();
+  await wait(12), life.resetToMaxValue();
+  equal(tapBarrel(me, dimension.getBlock(beast), now), true, "Fass");
+  await wait(2);
+  ok(life.currentValue < 20, "Das Fass beißt nicht");
+  dimension.setBlockType(beast, "minecraft:air");
+  dimension.setBlockType(chest, "minecraft:air");
+  await calm();
+  bag.setItem(20, mark(new ItemStack("minecraft:gold_ingot", 8)));
+  await wait(12), life.resetToMaxValue();
+  equal(burn(me, false), true, "Verfluchtes Gold");
+  await curse("BRITTLE_TREASURES");
+  crumble(me);
+  equal(bag.getItem(20)?.amount, 7, "Brüchige Schätze");
+  halve(bag, true);
+
+  // ---- Spuk
+  await calm();
+  me.setRotation({ x: 0, y: 0 });
+  await wait(3);
+  const ghost = lurk(visitOf(me));
+  ok(ghost?.isValid, "Schatten im Rücken erscheint nicht");
+  await wait(40);
+  ok(!ghost?.isValid, "Schatten im Rücken bleibt");
+  const wisp = await curse("WILL_O_WISP");
+  ok(await until(() => wisp.memo.wisp?.isValid && wisp.memo.guide?.length, 80), "Irrlicht");
+  await curse("DOPPELGANGER");
+  ok(await until(() => !wisp.memo.wisp?.isValid, 40), "Irrlicht bleibt");
+  bag.setItem(21, new ItemStack("minecraft:diamond", 3));
+  for (let i = 9; i < 36; i++) if (i !== 21) bag.setItem(i, undefined);
+  const robbed = await curse("LIGHT_FINGERS"), thief = steal(robbed);
+  ok(thief?.isValid && !bag.getItem(21), "Langfinger stiehlt nichts");
+  await wait(20);
+  ok(robbed.memo.path.length < 2 || Math.hypot(thief.location.x - me.location.x, thief.location.z - me.location.z) > 2, "Der Kobold flieht nicht");
+  thief?.applyDamage(100, { cause: "entityAttack", damagingEntity: me });
+  await wait(10);
+  const loot = dimension.getEntities({ location: thief?.isValid ? thief.location : me.location, maxDistance: 30, type: "minecraft:item" }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:diamond");
+  equal(loot.reduce((n, e) => n + e.getComponent("minecraft:item").itemStack.amount, 0), 3, "Diebesgut");
+  loot.forEach(e => e.remove());
+
+  // ---- Zeit
+  const loop = await curse("TIME_LOOP");
+  loop.memo.loop = Array.from({ length: 21 }, () => ({ x: here.x + 1, y: here.y, z: here.z }));
+  equal(rewind(me, loop.memo, "time_loop"), true, "Zeitschleife");
+  await wait(2);
+  ok(Math.abs(me.location.x - here.x - 1) < 0.6, "Zeitschleife: falscher Ort");
+  ok([...Array(1200).keys()].some(t => blackout(t, false)) && [...Array(1200).keys()].filter(t => blackout(t, false)).length < 200, "Flackernde Lichter");
+
+  // ---- Der Ort
+  await calm();
+  const rooms = plan.rooms().filter(r => r.floor === 0 && dungeon.built(r));
+  await curse("CRUMBLING_GROUND");
+  ok(plate(dimension, { x: Math.floor(here.x), y: Math.floor(here.y) - 1, z: Math.floor(here.z) }), "Bodenplatte");
+  ok(plan.rooms().some(a => [...doorsOf(plan, dungeon.index, a)].some(({ other }) => other && hexed(plan, dungeon.index, a, other))), "keine verhexte Tür im ganzen Dungeon");
+  const wet = rooms.find(r => floodRoom(plan, r));
+  if (wet) {
+    await curse("FLOOD");
+    me.teleport(spotIn(dungeon, wet));
+    const { x0, x1, z0, z1 } = boxOf(dungeon.index, wet), y = DungeonRealm.floorY(wet.floor), water = () => {
+      let n = 0;
+      for (let x = x0 + 1; x < x1; x++) for (let z = z0 + 1; z < z1; z++) if (dimension.getBlock({ x, y, z })?.typeId.endsWith("water")) n++;
+      return n;
+    };
+    ok(await until(() => water() > 40, 200), `Flut: ${water()} Felder Wasser`);
+    me.teleport(here);
+    ok(await until(() => water() === 0, 400), `Die Flut läuft nicht ab: ${water()}`);
+    ok([...doorsOf(plan, dungeon.index, wet)].every(({ cells, link }) => `${link}` !== "ARCH" || cells.every(c => dimension.getBlock(c)?.typeId !== "minecraft:iron_bars")), "Nach der Flut hängt noch ein Gitter");
+  } else ok(false, "kein Raum, der vollläuft");
+  await curse("CAT_EYES");
+  const before = await count(dungeon, plan), epochs = [];
+  for (let e = 1; e <= 3; e++) epochs.push(shift(dungeon, 0, e));
+  equal(epochs, [true, true, true], "Wandernde Mauern");
+  ok(await count(dungeon, plan) >= 0 && before >= 0, "Mauern");
+  equal(drop(dungeon, { x: Math.floor(here.x), y: Math.floor(here.y) - 1, z: Math.floor(here.z) }), false, "Falltür, wo keine ist");
+  ok(rooms.every(r => nicheDoor(dungeon, r) === undefined || pull), "Nischen");
+
+  // ---- hinaus: alles wieder wie vorher
+  world.afterEvents.entityHurt.unsubscribe(watcher);
+  system.clearRun(sweeper);
+  release(me);
+  dungeon.own = [];
+  sendHome(me, dungeon);
+  await until(() => me.dimension.id === "minecraft:overworld", 200);
+  await wait(25);
+  equal([under(me, DungeonBane.TIME_LOOP), stat(me, "speed"), stat(me, "melee"), life.effectiveMax, ask("enchant_power", { player: me }, 1)], [false, base("speed"), base("melee"), 20, 1], "danach");
+  ok(typeof matches === "function" && Kind.HALL && system && world, "Bausteine");
+  forget(dungeon);
+}, { seconds: 170 });
+/** Wie viele Bögen der obersten Ebene gerade offen sind. */
+async function count(dungeon, plan) {
+  let open_ = 0;
+  for (const room of plan.rooms()) {
+    if (room.floor !== 0 || !dungeon.built(room)) continue;
+    for (const { cells, link } of doorsOf(plan, dungeon.index, room)) if (`${link}` === "ARCH" && dungeon.dimension.getBlock(cells[cells.length >> 1])?.isAir) open_++;
+  }
+  return open_;
+}

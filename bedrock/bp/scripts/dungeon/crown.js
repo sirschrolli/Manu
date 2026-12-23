@@ -7,7 +7,7 @@ import { every, guard } from "../core/time.js";
 import { THEMES } from "./theme.js";
 import { draw, mark } from "./loot.js";
 import { noteOf } from "./mobs.js";
-import { allDungeons, dungeonOf } from "./record.js";
+import { dungeonOf, visited } from "./record.js";
 import { TAG } from "./tags.js";
 import { word } from "./words.js";
 
@@ -18,8 +18,7 @@ const TREASURE = 2;
 let turn = 0;
 every(6, () => {
   turn += 2.1;
-  for (const dungeon of allDungeons()) {
-    if (!dungeon.people.length) continue;
+  for (const dungeon of visited()) {
     for (const entity of dungeon.dimension.getEntities({ tags: [TAG.champion] })) {
       if (!dungeon.contains(entity)) continue;
       const { x, y, z } = entity.location, height = entity.getHeadLocation().y - y + 0.3;
