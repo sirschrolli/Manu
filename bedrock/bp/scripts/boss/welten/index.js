@@ -5,3 +5,4 @@ import "./malleus.js";
 import "./asteria.js";
 import "./mystik.js";
 import "./anni.js";
+import "./koenig.js";

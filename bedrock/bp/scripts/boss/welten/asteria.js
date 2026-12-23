@@ -1,22 +1,14 @@
 // Asteria, die Sternenreiterin: die Letzte ihres Ordens, auf einem gepanzerten Sternenrochen, die Sternenlanze in der Hand. Sie kreist hoch über ihren
 // Gegnern und stößt zum Angriff herab; unter halber Kraft sammelt sie das Licht der Sterne – Deckung suchen! (AsteriaEntity)
-import { attack, clear, defineBoss, defineShot, fx, give, groundY, middle, segmentDistance, shoot, toward, unit } from "../core/index.js";
+import { attack, clear, defineBoss, fx, give, groundY, middle, segmentDistance, toward, unit } from "../core/index.js";
 import { t } from "../../core/text.js";
 import { clamp, dist, flat, rand } from "../../core/vec.js";
 import { crescent, fallingStar, SKY, STEADY } from "./common.js";
+import { dart } from "./props.js";
 
 const STAR = 0x9ad8ff, BRIGHT = 0xeaf6ff, HOLE = 0x7c6cff;
 const radiant = boss => boss.phase >= 2;
 const VOICE = "kingdomsatwar:entity.asteria";
-defineShot("comet", {
-  entity: "kingdomsatwar:comet_lance", size: 1.5, radius: 3.2, falls: 0.012, trail: "star", push: 1, sound: [`${VOICE}.comet_impact`, 3, 1], after: e => give(e, "glowing", 160, 0),
-  burst({ boss }, at) {
-    fx.burst(boss.dimension, "star", { ...at, y: at.y + 0.4 }, { n: 50, radius: 0.6, speed: 7, color: BRIGHT, ticks: 20 });
-    fx.flat(boss.dimension, "wave", at, 0.5, 3.8, 9, { color: STAR });
-    fx.line(boss.dimension, "glow", at, boss.point(-0.85, 2.6, 0), { n: 40, color: BRIGHT, size: 0.25, ticks: 12, spread: 0.08 });
-  },
-});
-
 const circle = (boss, target, speed = 1) => boss.circle(target.location, 9 + Math.sin(boss.age * 0.017) * 2, 7 + Math.sin(boss.age * 0.043) * 2, (radiant(boss) ? 0.36 : 0.27) * speed);
 const slow = (boss, f = 0.75) => void (boss.vel = { x: boss.vel.x * f, y: boss.vel.y * f, z: boss.vel.z * f });
 const hand = (boss, up = 0) => boss.point(-0.85, 2 + up, 0.4);
@@ -137,7 +129,15 @@ const comet = art("comet", 5, 58, {
       const from = hand(boss, 0.8), v = target.getVelocity(), m = middle(target, 0.6), n = Math.min(20, dist(from, m) / 1.7);
       const to = { x: m.x + v.x * n, y: m.y + 0.012 * n * n * 0.5, z: m.z + v.z * n };
       boss.say("comet_throw", 3.5, 1);
-      shoot(boss, "comet", from, { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, 1.7, radiant(boss) ? 15 : 12);
+      dart(boss, "sternenlanze", from, { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }, 1.7, {
+        damage: radiant(boss) ? 15 : 12, falls: 0.012, size: 0.5, radius: 3.2, push: [1, 0.4], cause: "entityAttack", spark: "star", color: BRIGHT, sound: [`${VOICE}.comet_impact`, 3, 1],
+        afflict: e => give(e, "glowing", 160, 0),
+        land(p, at) {
+          fx.burst(dimension, "star", { ...at, y: at.y + 0.4 }, { n: 50, radius: 0.6, speed: 7, color: BRIGHT, ticks: 20 });
+          fx.flat(dimension, "wave", at, 0.5, 3.8, 9, { color: STAR });
+          fx.line(dimension, "glow", at, boss.point(-0.85, 2.6, 0), { n: 40, color: BRIGHT, size: 0.25, ticks: 12, spread: 0.08 });
+        },
+      });
     }
     if (i === 44) {
       fx.burst(dimension, "star", hand(boss, 0.8), { n: 24, radius: 0.3, speed: 3, color: BRIGHT });

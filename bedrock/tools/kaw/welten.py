@@ -5,6 +5,7 @@
 - THINGS: eigene Requisiten, hier gebaut und gemalt.
 Was sie gerade tun, sagt die Eigenschaft kingdomsatwar:stage (0, 1, 2 …)."""
 import json
+import math
 
 import numpy as np
 from PIL import Image
@@ -17,7 +18,8 @@ GROW = "math.min(1, query.life_time * 5)"
 ENGINE = "1.26.0"
 
 #: Name -> Abschnitte (stages), Maßstab (scale), Bewegungen {Name: (Bedingung, Knochen)}, Größe des Trefferkastens (size). `of`: ein Zwilling dieses
-#: Wesens – das Vorbild bleibt, wie es ist (etwa weil Spieler es als Geschoss werfen). `tint`: Farben, je Gestalt (kingdomsatwar:look) eine
+#: Wesens – das Vorbild bleibt, wie es ist (etwa weil Spieler es als Geschoss werfen). `tint`: Farben, je Gestalt (kingdomsatwar:look) eine.
+#: `fly`: Drehung, mit der die Spitze des Modells nach vorn (−z) zeigt; es neigt sich dann um seine Mitte und rollt mit `roll` Grad je Sekunde
 PUPPETS = {
     # MissMystik
     "magic_hat": {"stages": 2, "scale": "1.3", "moves": {
@@ -30,6 +32,9 @@ PUPPETS = {
                        "right_wing": {"rotation": [0, 0, "math.sin(query.life_time * 1300) * -42"]}, "tail": {"rotation": ["math.sin(query.life_time * 650) * 8", 0, 0]}})}},
     "mystik_image": {"stages": 1},
     "mystik_card": {"of": "magic_card", "moves": {"flug": ("1", {"root": {"rotation": [0, "query.life_time * 1100", 0]}})}},
+    # Geschosse, die das Script führt (dart): Die Spitze zeigt in Flugrichtung
+    "kronensplitter": {"of": "warden_shard", "fly": [0, 0, -180], "roll": 500},
+    "sternenlanze": {"of": "comet_lance", "fly": [-90, 0, 0], "root": [0, 0, 0], "roll": 700},
     # Anni: Fehler-Klone in fünf Farben; Nachbilder, die zusammenfallen
     "glitch_clone": {"tint": [0xFF3040, 0x40FF70, 0x4080FF, 0xF040C8, 0x30E0F0]},
     "anni_nachbild": {"of": "glitch_clone", "look": 5, "scale": "1.15", "moves": {
@@ -69,6 +74,59 @@ def puppet(name, size, stages=1, look=0, properties=None) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------------------- eigene Requisiten
+def turn_matrix(rotation):
+    """Dieselbe Rechnung wie in tools/vorschau.py: Bedrock dreht um x und z andersherum."""
+    x, y, z = (math.radians(float(v)) for v in rotation)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    return np.array([[cz, sz, 0], [-sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, sx], [0, -sx, cx]])
+
+
+def middle(model) -> list:
+    """Die Mitte eines Modells in seiner Ruhelage."""
+    bones = {b["name"]: b for b in model["bones"]}
+
+    def place(point, bone):
+        while bone is not None:
+            pivot = np.array(bone["pivot"], float)
+            point = turn_matrix(bone.get("rotation", (0, 0, 0))) @ (point - pivot) + pivot
+            bone = bones.get(bone.get("parent"))
+        return point
+    found = []
+    for b in model["bones"]:
+        for c in b.get("cubes", []):
+            for i in range(8):
+                corner = np.array(c["origin"], float) + np.array(c["size"], float) * [i & 1, i >> 1 & 1, i >> 2 & 1]
+                if c.get("rotation"):
+                    pivot = np.array(c.get("pivot", (0, 0, 0)), float)
+                    corner = turn_matrix(c["rotation"]) @ (corner - pivot) + pivot
+                found.append(place(corner, b))
+    found = np.array(found)
+    return [round(float(v), 2) for v in (found.min(0) + found.max(0)) / 2]
+
+
+def aligned(data, source, name, spec) -> list:
+    """Kopie eines Modells, deren Spitze nach vorn zeigt: außen ein Knochen „richtung“ in der Mitte des Modells. Gibt die Mitte zurück."""
+    center = None
+    for model in data["minecraft:geometry"]:
+        model["description"]["identifier"] = model["description"]["identifier"].replace(source, name)
+        for b in model["bones"]:
+            if b["name"] == "lage":
+                b["rotation"] = spec["fly"]
+            elif b["name"] == "root" and "root" in spec:
+                b["rotation"] = spec["root"]
+        if not any(b["name"] == "lage" for b in model["bones"]):
+            model["bones"].insert(0, {"name": "lage", "pivot": [0, 0, 0], "rotation": spec["fly"]})
+            for b in model["bones"][1:]:
+                b.setdefault("parent", "lage")
+        center = center or middle(model)
+        for b in model["bones"]:
+            b.setdefault("parent", "richtung")
+        model["bones"].insert(0, {"name": "richtung", "pivot": center})
+        d = model["description"]
+        d["visible_bounds_width"], d["visible_bounds_height"], d["visible_bounds_offset"] = max(4, d.get("visible_bounds_width", 0)), max(4, d.get("visible_bounds_height", 0)), [0, 0, 0]
+    return center
+
+
 def quad(origin, size, uv, faces):
     """Eine Fläche oder ein Quader; `uv`: [links, oben, breit, hoch] im Bild, für alle genannten Seiten dasselbe."""
     return {"origin": origin, "size": size, "uv": {f: {"uv": uv[:2], "uv_size": uv[2:]} for f in faces}}
@@ -280,7 +338,47 @@ def movements(name, moves) -> dict:
     return {"format_version": "1.8.0", "animations": {f"animation.kaw.{name}.{move}": {"loop": True, "bones": bones} for move, (_, bones) in moves.items()}}
 
 
+#: Die Hände des Königs schweben frei: In Java greifen sie bis zum Ziel, in der Aufnahme schlagen sie zu seinen Füßen auf. Zugabe auf ihre Bewegung,
+#: (Zeit, [links, oben, vorn] in Blöcken) – dazwischen gleichmäßig.
+REACH = {"shattered_king": (2.2, {
+    **{f"slam_{side}": {f"{side}_hand": [(0, [0, 0, 0]), (0.55, [0, 1.2, 4.6]), (0.95, [0, 1.6, 5]), (1.1, [0, -2.5, 5]), (1.4, [0, -2.5, 5]), (1.75, [0, 0, 0])]} for side in ("left", "right")},
+    "quake": {f"{side}_hand": [(0, [0, 0, 0]), (0.6, [0, 0, 2.6]), (0.95, [0, 0, 3.4]), (1.1, [0, -2.5, 3.5]), (2.85, [0, -2.5, 3.5]), (3.35, [0, 0, 0])] for side in ("left", "right")},
+    "rift": {f"{side}_hand": [(0, [0, 0, 0]), (0.6, [0, 0, 3.2]), (0.9, [0, -2.5, 4]), (1.7, [0, -2.5, 3.2]), (1.95, [0, 0, 0])] for side in ("left", "right")},
+    "sweep": {f"{side}_hand": [(0, [0, 0, 0]), (0.6, [0, -1.2, 1.5]), (0.75, [0, -1.8, 2.5]), (1.1, [0, -1.6, 2]), (1.4, [0, 0, 0])] for side in ("left", "right")},
+})}
+
+
+def stretch(data, name):
+    """Zählt die Zugaben aus REACH zu den aufgezeichneten Bewegungen."""
+    scale, clips = REACH[name]
+    for clip, bones in clips.items():
+        moves = data["animations"][f"animation.kaw.{name}.{clip}"]["bones"]
+        for bone, path in bones.items():
+            old = moves.setdefault(bone, {}).get("position", {"0.0": [0, 0, 0]})
+            old = {float(k): [float(x) for x in v] for k, v in old.items()} if isinstance(old, dict) else {0.0: [float(x) for x in old]}
+
+            def at(keys, t):
+                keys = sorted(keys.items())
+                if t <= keys[0][0]:
+                    return keys[0][1]
+                for (a, va), (b, vb) in zip(keys, keys[1:]):
+                    if t <= b:
+                        f = (t - a) / (b - a)
+                        return [p + (q - p) * f for p, q in zip(va, vb)]
+                return keys[-1][1]
+            more = {t: [x * 16 / scale, y * 16 / scale, -z * 16 / scale] for t, (x, y, z) in path}
+            moves[bone]["position"] = {str(t): [round(p + q, 2) for p, q in zip(at(old, t), at(more, t))] for t in sorted({*old, *more})}
+
+
 def run(ctx):
+    for name in REACH:
+        file = ctx.rp / f"animations/{name}.animation.json"
+        if file.is_file():
+            data = json.loads(file.read_text(encoding="utf-8"))
+            stretch(data, name)
+            ctx._make_room(file)
+            file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
     def change(pack, source, path, fn):
         """Liest eine umgewandelte Datei und schreibt sie geändert zurück (oder unter neuem Namen)."""
         folder = ctx.bp if pack == "bp" else ctx.rp
@@ -294,7 +392,12 @@ def run(ctx):
         ctx.write(pack, path, value)
 
     for name, spec in PUPPETS.items():
-        source, moves = spec.get("of", name), spec.get("moves", {})
+        source, moves = spec.get("of", name), dict(spec.get("moves", {}))
+        if "fly" in spec:
+            def shape(data, spec=spec, name=name, source=source, moves=moves):
+                x, y, z = aligned(data, source, name, spec)
+                moves["richtung"] = ("1", {"richtung": {"rotation": ["query.target_x_rotation", 0, f"query.life_time * {spec['roll']}" if spec.get("roll") else 0], "position": [0, -y, -z]}})
+            change("rp", f"models/entity/{source}.geo.json", f"models/entity/{name}.geo.json", shape)
 
         def body(data, spec=spec, name=name):
             old = data["minecraft:entity"]
@@ -306,6 +409,8 @@ def run(ctx):
             description = data["minecraft:client_entity"]["description"]
             description["identifier"] = f"kingdomsatwar:{name}"
             description.pop("spawn_egg", None)
+            if "fly" in spec:
+                description["geometry"] = {k: v.replace(spec["of"], name) for k, v in description["geometry"].items()}
             scripts = description.setdefault("scripts", {})
             if "scale" in spec:
                 scripts["scale"] = spec["scale"]

@@ -99,9 +99,10 @@ export function touches(e, a, b, size) {
  * Ein Geschoss, das das Script führt: Es dreht seine Spitze in Flugrichtung, trifft nur Gegner des Bosses und stößt nie mit anderen Geschossen zusammen
  * (die des Spiels tun das, wenn sie zugleich starten). `falls`: Schwere (Blöcke je Tick²), `size`: so weit neben dem Körper trifft es noch, `radius`:
  * Wirkungskreis beim Einschlag (ohne: nur der Getroffene), `pierce`: fliegt durch alle hindurch, `ghost`: auch durch Wände, `guide(p, i)`: lenkt `p.v`,
- * `land(p, ort, gegner)`: was der Einschlag zeigt und anrichtet, `hurts: false`: der Einschlag selbst schadet nicht. Sonst wie `prop`.
+ * `land(p, ort, gegner)`: was der Einschlag zeigt und anrichtet, `hurts: false`: der Einschlag selbst schadet nicht, `deflect`: Ein Schlag schickt es
+ * zurück zum Boss. Sonst wie `prop`.
  */
-export function dart(boss, name, from, dir, speed, { damage = 5, cause = "magic", push = [0.3, 0.12], afflict, falls = 0, size = 0.3, radius = 0, pierce, ghost, guide, land, life = 90, spark, color, sound, hurts = true, tick, look, ...more } = {}) {
+export function dart(boss, name, from, dir, speed, { damage = 5, cause = "magic", push = [0.3, 0.12], afflict, falls = 0, size = 0.3, radius = 0, pierce, ghost, guide, land, life = 90, spark, color, sound, hurts = true, deflect, tick, look, ...more } = {}) {
   const d = unit(dir), v = { x: d.x * speed, y: d.y * speed, z: d.z * speed }, struck = new Set();
   const strikeAt = (p, at, foe) => {
     if (hurts) {
@@ -113,6 +114,7 @@ export function dart(boss, name, from, dir, speed, { damage = 5, cause = "magic"
   };
   const p = prop(boss, name, from, {
     kind: name, life, v, damage, end: q => land?.(q, q.at), ...more,
+    ...(deflect && { hit: (q, { attacker }) => reflect(boss, q, attacker) }),
     tick(q, i) {
       tick?.(q, i);
       guide?.(q, i);
@@ -123,7 +125,12 @@ export function dart(boss, name, from, dir, speed, { damage = 5, cause = "magic"
         q.aim(q.v, true);
         const wall = ghost ? undefined : wallAt(q.dimension, q.at, { x: q.v.x / far, y: q.v.y / far, z: q.v.z / far }, far);
         const end = wall === undefined ? next : { x: q.at.x + q.v.x / far * wall, y: q.at.y + q.v.y / far * wall, z: q.at.z + q.v.z / far * wall };
-        for (const e of boss.foes.all()) {
+        if (q.turned && touches(boss.entity, q.at, end, size)) {
+          hurt(boss.entity, damage, q.turned.isValid ? q.turned : undefined);
+          land?.(q, end);
+          return q.remove();
+        }
+        for (const e of q.turned ? [] : boss.foes.all()) {
           if (struck.has(e.id) || !touches(e, q.at, end, size)) continue;
           strikeAt(q, middle(e, Math.max(0.2, Math.min(0.9, (end.y - e.location.y) / height(e)))), e);
           if (!pierce) return q.remove();
@@ -143,6 +150,16 @@ export function dart(boss, name, from, dir, speed, { damage = 5, cause = "magic"
     if (look) p.look(look);
   }
   return p;
+}
+
+/** Zurückgeschlagen: Es fliegt zum Boss und trifft nun ihn. */
+function reflect(boss, q, attacker) {
+  if (q.turned || !attacker?.isValid) return;
+  const m = boss.center, speed = Math.hypot(q.v.x, q.v.y, q.v.z), d = unit({ x: m.x - q.at.x, y: m.y - q.at.y, z: m.z - q.at.z });
+  q.turned = attacker;
+  q.v = { x: d.x * speed, y: d.y * speed, z: d.z * speed };
+  q.life = q.age + 60;
+  boss.sound("PLAYER_ATTACK_KNOCKBACK", 1, 1.4, q.at);
 }
 
 /** Alle Requisiten eines Bosses (einer Art). */
