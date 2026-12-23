@@ -104,8 +104,8 @@ every(40, () => {
     const far = Math.min(...seekers.map(p => Math.hypot(p.x - gang.x, p.z - gang.z)));
     try {
       if (gang.s === WAITING) {
-        // erst, wenn rings um das Lager alles geladen ist: Dort sucht die Bande ihren Platz
-        if (far < APPROACH && [[0, 0], [40, 40], [-40, 40], [40, -40], [-40, -40]].every(([x, z]) => dimension.isChunkLoaded({ x: gang.x + x, y: 64, z: gang.z + z }))) settleCamp(dimension, gang);
+        // erst, wenn das Land ringsum geladen ist: Dort sucht die Bande ihren Platz
+        if (far < APPROACH && [[0, 0], [20, 20], [-20, 20], [20, -20], [-20, -20]].every(([x, z]) => dimension.isChunkLoaded({ x: gang.x + x, y: 64, z: gang.z + z }))) settleCamp(dimension, gang);
         continue;
       }
       // Ist der Hauptmann fort, ohne dass ihn jemand besiegt hat (friedlich, Befehl), führt bald ein neuer die Bande

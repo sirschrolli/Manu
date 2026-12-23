@@ -1,0 +1,181 @@
+// Das Heer im Lager mit einem echten Spieler: Feldscher, Feldherrentisch (heilen, befördern, ausbilden, Proviant), Söldnertafel, Zelt in der Nacht,
+// Feldküche, Truppen verleihen – und die Werkzeuge für Spielleiter.
+import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { give, total as purse } from "../core/coins.js";
+import { alive } from "../core/combat.js";
+import { marked } from "../core/screen.js";
+import { answers, probe } from "./lib/probe.js";
+import { openAdmin } from "../core/admin.js";
+import { buildYard, callArmy, callGang, giveTroops, setStanding } from "../war/admin.js";
+import { fullLife, life, setShare } from "../war/fighter.js";
+import { dismiss, raise } from "../war/army/men.js";
+import { lend, recall } from "../war/army/loans.js";
+import { mercenariesAt, refill } from "../war/army/mercenaries.js";
+import { missing } from "../war/army/provisions.js";
+import { menOf } from "../war/army/roster.js";
+import { FOLLOW, PATROL } from "../war/army/types.js";
+import { total } from "../war/army/veterancy.js";
+import { camp, openBoard, openTable, promote, rankUp } from "../war/army/windows.js";
+import { campInfo, tentsNear } from "../war/camp/camp.js";
+import { MEAL, add, kitchenMeal, stock } from "../war/camp/kitchen.js";
+import { freeBandits } from "../war/bounty/captive.js";
+import { standing } from "../war/realm/diplomacy.js";
+import { realmOf } from "../war/realm/realms.js";
+import { warriorsOf } from "../war/realm/warriors.js";
+import { find, longEnough, obstruction } from "../war/tourney/lists.js";
+
+const say = (...x) => console.warn(`[KAW] Lager: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v, (k, n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n)))).join(" ")}`);
+const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const clearMen = me => {
+  for (const one of menOf(me.id)) dismiss(one);
+};
+
+probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), bag = me.getComponent("minecraft:inventory").container, table = { x: at.x + 2, y: at.y, z: at.z + 2 };
+  dimension.setBlockType(table, "kingdomsatwar:recruitment_table");
+  const knight = raise(me, "knight", dimension, { x: at.x - 3, y: at.y, z: at.z }), surgeon = raise(me, "field_surgeon", dimension, { x: at.x - 6, y: at.y, z: at.z });
+  await wait(20);
+  setShare(knight, 0.4);
+  const low = life(knight);
+  await wait(160);
+  say("Feldscher", { vorher: low, nachher: life(knight), voll: fullLife(knight) });
+  ok(life(knight) > low + 5, "der Feldscher verbindet ihn nicht");
+  // alle heilen: der Feldscher im Lager halbiert den Preis
+  setShare(knight, 0.5);
+  give(me, 300);
+  let before = purse(me);
+  answers(me, ["gui.kingdomsatwar.recruitment.heal"]);
+  await openTable(me, table);
+  ok(life(knight) > fullLife(knight) - 0.5 && before > purse(me), `nicht geheilt: ${life(knight).toFixed(1)} von ${fullLife(knight)}, bezahlt ${before - purse(me)}`);
+  // befördern braucht die Stufe, dann Sold und Eisen
+  equal(rankUp(me, knight), "needs_level", "ohne Erfahrung kein Rang");
+  knight.me.x = total(3);
+  bag.addItem(new ItemStack("minecraft:iron_ingot", 16));
+  const plain = fullLife(knight);
+  equal([rankUp(me, knight), knight.me.r], ["trained", 1], "Veteran");
+  await wait(3);
+  ok(fullLife(knight) > plain * 1.2 && knight.entity.getProperty("kingdomsatwar:rank") === 1, `Leben ${plain} -> ${fullLife(knight)}`);
+  // ausbilden: aus dem Ritter wird ein Waffenknecht, Name und Rang bleiben
+  const { name } = knight.me;
+  bag.addItem(new ItemStack("kingdomsatwar:steel_ingot", 16));
+  equal(promote(me, knight, "man_at_arms"), "promoted", "Ausbildung");
+  await wait(8);
+  const fresh = camp(me, table).find(f => f.me.t === "man_at_arms");
+  ok(!!fresh && fresh.me.name === name && fresh.me.r === 1 && fresh.entity.typeId === "kingdomsatwar:man_at_arms", `Waffenknecht ${fresh?.me.name} statt ${name}`);
+  // Proviant aus dem Gepäck
+  for (const f of camp(me, table)) f.me.ra = 1;
+  const lack = missing(menOf(me.id));
+  bag.addItem(new ItemStack("minecraft:cooked_beef", 32));
+  answers(me, ["gui.kingdomsatwar.recruitment.provisions"]);
+  await openTable(me, table);
+  ok(missing(menOf(me.id)) < lack, `Proviant fehlt noch immer: ${missing(menOf(me.id))} von ${lack}`);
+  // das Schild über der Schnellleiste
+  const target = fresh ?? surgeon;
+  me.teleport({ x: target.entity.location.x + 4, y: at.y, z: target.entity.location.z }, { facingLocation: target.entity.getHeadLocation() });
+  await wait(25);
+  const bar = JSON.stringify(marked(me, "kaw:hudZ") ?? marked(me, "kaw:hudL") ?? "");
+  say("Schild", bar.slice(0, 200));
+  clearMen(me);
+  await wait(10);
+}, { seconds: 60 });
+
+probe("Lager: Söldner", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), board = { x: at.x + 4, y: at.y, z: at.z + 4 };
+  me.teleport({ x: at.x + 4.5, y: at.y, z: at.z + 1.5 });
+  dimension.setBlockPermutation(board, BlockPermutation.resolve("kingdomsatwar:mercenary_board", { "minecraft:cardinal_direction": "north" }));
+  refill(dimension, board);
+  await wait(10);
+  const men = mercenariesAt(dimension, board);
+  say("Söldner", men.map(f => [f.me.t, f.me.r, f.me.name]));
+  ok(men.length >= 1 && men.length <= 3, `${men.length} Söldner`);
+  give(me, 5000);
+  const before = purse(me), first = men[0];
+  answers(me, [0, "gui.kingdomsatwar.mercenaries.hire"]);
+  await openBoard(me, board);
+  await wait(10);
+  equal([menOf(me.id).length, before > purse(me), !!first.me.hall], [1, true, false], "angeheuert und bezahlt");
+  for (const f of mercenariesAt(dimension, board)) f.entity.remove();
+  clearMen(me);
+}, { seconds: 40 });
+
+probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), base = { x: at.x + 5, y: at.y, z: at.z };
+  // das Zelt ist zwei Blöcke lang: Fuß vorn, Kopf in Blickrichtung
+  me.selectedSlotIndex = 0;
+  me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:tent"));
+  for (const [i, z] of [0, 1].entries()) dimension.setBlockPermutation({ x: base.x, y: base.y, z: base.z - z }, BlockPermutation.resolve("kingdomsatwar:tent", { "minecraft:cardinal_direction": "north", "minecraft:multi_block_part": i }));
+  const pot = { x: at.x - 4, y: at.y, z: at.z };
+  dimension.setBlockType(pot, "kingdomsatwar:field_kitchen");
+  await wait(100);
+  equal(tentsNear(dimension, me.location).length, 1, "ein Zelt im Umkreis");
+  // Eintopf
+  equal(add(dimension, pot, 6, 20), 20, "Essen in den Kessel");
+  await wait(2);
+  equal([stock(dimension, pot), dimension.getBlock(pot).permutation.getState("kaw:stew")], [120, true], "der Kessel ist voll und dampft");
+  equal(campInfo(dimension, me.location).tents ?? tentsNear(dimension, me.location).length, 1, "das Band am Tisch zählt das Zelt");
+  const man = raise(me, "swordsman", dimension, { x: at.x + 1, y: at.y, z: at.z + 4 });
+  await wait(10);
+  equal([kitchenMeal(dimension, man.entity.location, man), stock(dimension, pot)], [true, 120 - MEAL], "er isst warm");
+  // nachts sucht die Patrouille das Zelt und schläft darin
+  world.setTimeOfDay(15000);
+  Object.assign(man.me, { m: PATROL, p: [at.x + 1, at.y, at.z + 4] });
+  setShare(man, 0.6);
+  let slept = false;
+  for (let i = 0; i < 60 && !slept; i++) {
+    await wait(10);
+    slept = man.entity.getProperty("kingdomsatwar:rest") === 1;
+  }
+  say("Nachtruhe", { schläft: slept, Abstand: flat(man.entity.location, { x: base.x + 0.5, z: base.z }), Leben: life(man) });
+  ok(slept && flat(man.entity.location, { x: base.x + 0.5, z: base.z - 0.5 }) < 1.6, "er legt sich nicht ins Zelt");
+  world.setTimeOfDay(1000);
+  await wait(60);
+  equal(man.entity.getProperty("kingdomsatwar:rest"), 0, "am Morgen steht er auf");
+  ok(life(man) > fullLife(man) - 0.5, `ganz geheilt am Morgen: ${life(man)} von ${fullLife(man)}`);
+  world.setTimeOfDay(6000);
+  clearMen(me);
+}, { seconds: 80 });
+
+probe("Lager: Verleihen und Werkzeuge", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), { me: friend } = await player({ at: { x: at.x + 3.5, y: at.y, z: at.z + 3.5 } });
+  for (const p of [me, friend]) p.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
+  const men = giveTroops(me, ["swordsman", "archer", "spearman"]);
+  await wait(10);
+  equal([men.length, menOf(me.id).length], [3, 3], "Truppe geschenkt");
+  equal(lend(me, friend, men.slice(0, 2)), 2, "zwei verliehen");
+  await wait(20);
+  equal([menOf(friend.id).length, menOf(me.id).length, men[0].side.lord === friend.id], [2, 1, true], "sie dienen jetzt dem anderen");
+  equal(recall(me), 2, "zurückgerufen");
+  await wait(5);
+  equal([menOf(friend.id).length, menOf(me.id).length, men[0].me.m], [0, 3, FOLLOW], "wieder daheim");
+  clearMen(me);
+  // Werkzeuge: Haltung eines Reichs, feindliches Heer, Turnierplatz, Räuberlager
+  const realm = realmOf("rabenstein");
+  equal(["war", "peace", "trade", "alliance", "conquered"].map(state => setStanding(me, realm, state)), ["war", "peace", "trade", "alliance", "conquered"], "Haltung gesetzt");
+  setStanding(me, realm, "peace");
+  const foes = callArmy(me, realm);
+  await wait(80);
+  say("Heer", foes.map(f => f.role.id), standing(realm, me.id));
+  ok(foes.length >= 5 && standing(realm, me.id) === "war" && foes.some(f => f.entity.isValid && f.target), "das feindliche Heer greift nicht an");
+  for (const f of warriorsOf(realm.id)) f.entity.remove();
+  setStanding(me, realm, "peace");
+  me.setRotation({ x: 0, y: 0 });
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 12.5 }, { rotation: { x: 0, y: 0 } });
+  await wait(5);
+  const { board, horse } = buildYard(me);
+  await wait(5);
+  const l = find(dimension, board);
+  ok(!!l && longEnough(l) && !obstruction(dimension, l) && horse.isValid, `Turnierplatz: ${JSON.stringify(l)} ${JSON.stringify(l && obstruction(dimension, l))}`);
+  horse.remove();
+  const gang = callGang(me);
+  await wait(10);
+  ok(!!gang && freeBandits(dimension, gang, 30).length >= 3, `Räuberlager: ${gang && freeBandits(dimension, gang, 30).length}`);
+  for (const e of freeBandits(dimension, at, 90)) e.remove();
+  // der Eintrag im Menü der Spielleiter
+  answers(me, ["kaw.war.admin.title", "kaw.war.admin.troops", "kaw.war.admin.troops.riders"]);
+  await openAdmin(me);
+  await wait(25);
+  const riders = menOf(me.id);
+  ok(riders.length === 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).length >= 4 && dimension.getEntities({ type: "kingdomsatwar:warhorse" }).every(h => h.getProperty("kingdomsatwar:cloth") === 12), `Lanzenreiter: ${riders.length}`);
+  ok(alive(me), "");
+  clearMen(me);
+}, { seconds: 90 });

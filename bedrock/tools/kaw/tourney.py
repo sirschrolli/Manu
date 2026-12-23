@@ -2,7 +2,7 @@
 Turniere und die Stechpuppe, deren Balken nach einem Stoß kreist (knight/QuintainEntity.java – die Rechnung läuft hier im Spiel des Betrachters).
 
   items/lance_<farbe>, attachables          Lanzen für Ritter und Lanzenreiter (nicht im Kreativmenü)
-  items/<harnisch>_barding_<farbe>          gefärbte Rossharnische, wie in Java aus der Werkbank
+  items/<harnisch>_barding_<farbe>          gefärbte Rossharnische (und knight_lance_<farbe>: Lanzen mit Wimpel), wie in Java aus der Werkbank
   textures/kaw/entity/schabracke/<nr>       das Tuch: 1–11 die Reiche (Reihenfolge wie die Waffenröcke in war.py), 12 das eigene Heer, 13–28 die Farbstoffe"""
 import json
 
@@ -23,6 +23,8 @@ NAMES = {"chain_barding": ("Kettenharnisch", "Chain Barding"), "steel_barding": 
 ADJECTIVES = {"white": ("weißer", "White"), "orange": ("orangefarbener", "Orange"), "magenta": ("magentafarbener", "Magenta"), "light_blue": ("hellblauer", "Light Blue"), "yellow": ("gelber", "Yellow"),
               "lime": ("hellgrüner", "Lime"), "pink": ("rosafarbener", "Pink"), "gray": ("grauer", "Gray"), "light_gray": ("hellgrauer", "Light Gray"), "cyan": ("türkisfarbener", "Cyan"),
               "purple": ("violetter", "Purple"), "blue": ("blauer", "Blue"), "brown": ("brauner", "Brown"), "green": ("grüner", "Green"), "red": ("roter", "Red"), "black": ("schwarzer", "Black")}
+DATIVE = {"white": "weißem", "orange": "orangefarbenem", "magenta": "magentafarbenem", "light_blue": "hellblauem", "yellow": "gelbem", "lime": "hellgrünem", "pink": "rosafarbenem", "gray": "grauem",
+          "light_gray": "hellgrauem", "cyan": "türkisfarbenem", "purple": "violettem", "blue": "blauem", "brown": "braunem", "green": "grünem", "red": "rotem", "black": "schwarzem"}
 
 
 def colors() -> list:
@@ -56,7 +58,7 @@ def lances(ctx) -> None:
     item["cubes"] = all_cubes[:last]
     shape["bones"] += [{"name": name, "parent": "item", "pivot": [0, 24, 0], "cubes": [cube]} for name, cube in zip(("wimpel_hoch", "wimpel_tief"), all_cubes[last:])]
     ctx.write("rp", "models/entity/item/lance_pennant.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [shape]})
-    couched = f"{P('hands')} == 5"
+    couched = "(query.has_property('kingdomsatwar:hands') ? query.property('kingdomsatwar:hands') == 5 : query.is_using_item)"       # Kämpfer: ihre Hände; Spieler: gerade eingelegt
     ctx.write("rp", "render_controllers/kaw_lanze.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.kaw.lance": {
         "geometry": "Geometry.default", "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}], "textures": ["variable.is_enchanted ? Texture.enchanted : Texture.default"],
         "part_visibility": [{"*": True}, {"wimpel_hoch": f"!({couched})"}, {"wimpel_tief": couched}]}}})
@@ -72,6 +74,21 @@ def lances(ctx) -> None:
         ctx.write("rp", f"attachables/lance_{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": {
             **plain, "identifier": identifier, "textures": {"default": texture, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": "geometry.kaw.item.lance_pennant"},
             "render_controllers": ["controller.render.kaw.lance"]}}})
+
+
+def dyed_lances(ctx) -> None:
+    """Gefärbte Ritterlanzen mit Wimpel für Spieler: je Farbstoff ein Gegenstand, der alles kann, was die schlichte kann."""
+    models = ItemModels(ctx)
+    up, low = (models.model(f"kingdomsatwar:item/knight_lance_in_hand_pennant_{way}") for way in ("zn", "xn"))
+    model = {**up, "elements": [*up["elements"], low["elements"][-1]]}
+    attachable = json.loads((ctx.rp / "attachables/lance_army.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
+    lance, pennant = (Image.open(ctx.source(f"assets/kingdomsatwar/textures/item/{name}.png")) for name in ("knight_lance", "knight_lance_pennant"))
+
+    def paint(name, color):
+        save(ctx, f"textures/kaw/item/lance/{name}", attach.Sheet(models, model, {0: (color >> 16 & 255, color >> 8 & 255, color & 255)}).image(False))
+        ctx.write("rp", f"attachables/{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": {
+            **attachable, "identifier": f"kingdomsatwar:{name}", "textures": {**attachable["textures"], "default": f"textures/kaw/item/lance/{name}"}}}})
+    variants(ctx, "knight_lance", np.asarray(lance.convert("RGBA")).astype(float), pennant, lambda dye: (f"Ritterlanze mit {DATIVE[dye]} Wimpel", f"Knight's Lance with {ADJECTIVES[dye][1]} pennant"), paint)
 
 
 # ------------------------------------------------------------------------------------------------ Schabracke
@@ -135,41 +152,51 @@ def cloth(ctx, animals=("warhorse", "horse")) -> None:
     ctx.write("rp", "render_controllers/kaw_schabracke.render_controllers.json", {"format_version": "1.10.0", "render_controllers": controllers})
 
 
+def variants(ctx, base: str, icon, overlay, named, paint=None) -> None:
+    """Zu einem Gegenstand sechzehn gefärbte: Bild aus Grundbild und getönter Auflage, Rezept aus ihm (oder einem anders gefärbten) und dem Farbstoff."""
+    file, tag = f"items/{base}.json", f"kingdomsatwar:any_{base}"
+    whole = json.loads((ctx.bp / file).read_text(encoding="utf-8"))
+    plain = whole["minecraft:item"]
+    tags = plain["components"].setdefault("minecraft:tags", {"tags": []})["tags"]
+    if tag not in tags:
+        tags.append(tag)
+    ctx.rewrite("bp", file, whole)
+    for dye, color in DYES.items():
+        name = f"{base}_{dye}"
+        picture = save(ctx, f"textures/kaw/item/{name}", over(icon, tinted(overlay, color)))
+        parts = {**plain["components"], "minecraft:display_name": {"value": f"item.kingdomsatwar:{name}"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(name, picture)}}}
+        parts.pop("minecraft:dyeable", None)
+        ctx.text(f"item.kingdomsatwar:{name}", *named(dye))
+        ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": f"kingdomsatwar:{name}", "menu_category": {"category": "equipment"}}, "components": parts}})
+        ctx.write("bp", f"recipes/{name}.json", {"format_version": "1.26.70", "minecraft:recipe_shapeless": {
+            "description": {"identifier": f"kingdomsatwar:{name}"}, "tags": ["crafting_table"], "ingredients": [{"tag": tag}, f"minecraft:{dye}_dye"], "unlock": [{"item": f"kingdomsatwar:{base}"}], "result": f"kingdomsatwar:{name}"}})
+        if paint:
+            paint(name, color)
+
+
 def dyed(ctx) -> None:
     """Gefärbte Rossharnische: je Farbstoff ein Gegenstand, in der Werkbank aus Harnisch und Farbstoff (so sieht man das Tuch auch auf jedem Pferd)."""
     overlay = Image.open(ctx.source("assets/kingdomsatwar/textures/item/barding_caparison.png"))
     for barding in BARDINGS:
-        file, tag = f"items/{barding}.json", f"kingdomsatwar:any_{barding}"
-        whole = json.loads((ctx.bp / file).read_text(encoding="utf-8"))
-        plain = whole["minecraft:item"]
-        tags = plain["components"].setdefault("minecraft:tags", {"tags": []})["tags"]
-        if tag not in tags:
-            tags.append(tag)
-        ctx.rewrite("bp", file, whole)
         icon = np.asarray(Image.open(ctx.source(f"assets/kingdomsatwar/textures/item/{barding}.png")).convert("RGBA")).astype(float)
-        for dye, color in DYES.items():
-            name = f"{barding}_{dye}"
-            picture = save(ctx, f"textures/kaw/item/{name}", over(icon, tinted(overlay, color)))
-            parts = {**plain["components"], "minecraft:display_name": {"value": f"item.kingdomsatwar:{name}"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(name, picture)}}}
-            parts.pop("minecraft:dyeable", None)
-            ctx.text(f"item.kingdomsatwar:{name}", f"{NAMES[barding][0]} mit {ADJECTIVES[dye][0]} Schabracke", f"{NAMES[barding][1]} with {ADJECTIVES[dye][1]} caparison")
-            ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": f"kingdomsatwar:{name}", "menu_category": {"category": "equipment"}}, "components": parts}})
-            ctx.write("bp", f"recipes/{name}.json", {"format_version": "1.26.70", "minecraft:recipe_shapeless": {
-                "description": {"identifier": f"kingdomsatwar:{name}"}, "tags": ["crafting_table"], "ingredients": [{"tag": tag}, f"minecraft:{dye}_dye"],
-                "unlock": [{"item": f"kingdomsatwar:{barding}"}], "result": f"kingdomsatwar:{name}"}})
-    # im Kreativmenü stehen sie bei den ungefärbten
-    path = "item_catalog/crafting_item_catalog.json"
-    if (ctx.bp / path).exists():
-        catalog = json.loads((ctx.bp / path).read_text(encoding="utf-8"))
-        for category in catalog["minecraft:crafting_items_catalog"]["categories"]:
-            for group in category["groups"]:
-                items = [i for i in group["items"] if not (isinstance(i, str) and any(i.startswith(f"kingdomsatwar:{b}_") for b in BARDINGS))]
-                for b in BARDINGS:
-                    if f"kingdomsatwar:{b}" in items:
-                        n = items.index(f"kingdomsatwar:{b}") + 1
-                        items[n:n] = [f"kingdomsatwar:{b}_{dye}" for dye in DYES]
-                group["items"] = items
-        ctx.rewrite("bp", path, catalog)
+        variants(ctx, barding, icon, overlay, lambda dye, b=barding: (f"{NAMES[b][0]} mit {ADJECTIVES[dye][0]} Schabracke", f"{NAMES[b][1]} with {ADJECTIVES[dye][1]} caparison"))
+
+
+def shelve(ctx) -> None:
+    """Im Kreativmenü stehen die gefärbten bei den schlichten."""
+    path, bases = "item_catalog/crafting_item_catalog.json", (*BARDINGS, "knight_lance")
+    if not (ctx.bp / path).exists():
+        return
+    catalog = json.loads((ctx.bp / path).read_text(encoding="utf-8"))
+    for category in catalog["minecraft:crafting_items_catalog"]["categories"]:
+        for group in category["groups"]:
+            items = [i for i in group["items"] if not (isinstance(i, str) and any(i.startswith(f"kingdomsatwar:{b}_") for b in bases))]
+            for b in bases:
+                if f"kingdomsatwar:{b}" in items:
+                    n = items.index(f"kingdomsatwar:{b}") + 1
+                    items[n:n] = [f"kingdomsatwar:{b}_{dye}" for dye in DYES]
+            group["items"] = items
+    ctx.rewrite("bp", path, catalog)
 
 
 # ------------------------------------------------------------------------------------------------ Turnierritter und Stechpuppe
@@ -195,5 +222,7 @@ def run(ctx) -> None:
     lances(ctx)
     cloth(ctx)
     dyed(ctx)
+    dyed_lances(ctx)
+    shelve(ctx)
     quintain(ctx)
-    ctx.report(f"{len(LIVERIES) + 1} Lanzen, {len(colors())} Tücher, {len(BARDINGS) * len(DYES)} gefärbte Rossharnische")
+    ctx.report(f"{len(LIVERIES) + 1} Lanzen, {len(colors())} Tücher, {len(BARDINGS) * len(DYES)} gefärbte Rossharnische, {len(DYES)} gefärbte Lanzen")

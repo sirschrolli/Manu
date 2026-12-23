@@ -5,6 +5,7 @@ import { look } from "../../core/body.js";
 import { alive, push } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
+import { groundY } from "../../core/ray.js";
 import { mountBelow } from "../../core/riding.js";
 import { fighterOf } from "../fighter.js";
 import { go, halt, pace } from "../march.js";
@@ -114,21 +115,21 @@ export function charge(f, now) {
   r.speed = speed;
   if (r.phase === "far") {
     hands(f, far < 20 ? 5 : 0);
-    if (far <= NEAR && far > 4) Object.assign(r, { phase: "charge", until: now + 60, goal: { x: q.x + dx / far * 7, y: q.y, z: q.z + dz / far * 7 }, struck: false });
-    else if (far <= 4) flee(r, p, q, now);
+    if (far <= NEAR && far > 4) Object.assign(r, { phase: "charge", until: now + 60, goal: beyond(f, q, dx / far, dz / far), struck: false });
+    else if (far <= 4) flee(f, r, p, q, now);
     else if (go(f, target, { speed: CANTER, reach: NEAR - 1 }) === "stuck") giveUp(f);
     return far > NEAR + 6 ? 8 : 3;
   }
   if (r.phase === "charge") {
     hands(f, 5);
     // das Ziel weicht aus: ein wenig nachlenken, solange es noch vor ihm ist
-    if (!r.struck && far > 2.5) r.goal = { x: q.x + dx / far * 7, y: q.y, z: q.z + dz / far * 7 };
+    if (!r.struck && far > 2.5) r.goal = beyond(f, q, dx / far, dz / far);
     const state = go(f, r.goal, { speed: GALLOP, reach: 1.5 });
     if (!r.struck && gap(horse, target) < 2.4 && Math.abs(q.y - p.y) < 2.5) {
       r.struck = true;
       lance(f, target, Math.max(speed, 5));
     }
-    if (state !== "going" || now > r.until) flee(r, p, q, now);
+    if (state !== "going" || now > r.until) flee(f, r, p, q, now);
     return 3;                                                              // so schnell, dass er sonst vorbeireitet
   }
   hands(f, 0);
@@ -136,9 +137,21 @@ export function charge(f, now) {
   return 8;
 }
 riding.charge = charge;
-function flee(r, p, q, now) {
-  const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, a = (Math.random() - 0.5) * 1.2, ux = dx / d * Math.cos(a) - dz / d * Math.sin(a), uz = dx / d * Math.sin(a) + dz / d * Math.cos(a);
-  Object.assign(r, { phase: "away", until: now + TURN, goal: { x: q.x + ux * AWAY, y: p.y, z: q.z + uz * AWAY } });
+/** Wohin er reitet, wenn er durch sein Ziel hindurchreitet. */
+function beyond(f, q, ux, uz) {
+  const goal = { x: q.x + ux * 7, y: q.y, z: q.z + uz * 7 };
+  return groundY(f.entity.dimension, goal, 3, 7) === undefined ? { x: q.x + ux * 2, y: q.y, z: q.z + uz * 2 } : goal;
+}
+/** Hindurch und ein Stück fort, dorthin, wo auch Boden ist – sonst suchte das Ross einen Weg, den es nicht gibt. */
+function flee(f, r, p, q, now) {
+  const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, { dimension } = f.entity;
+  let goal;
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.random() - 0.5) * (1.2 + i * 1.2), ux = dx / d * Math.cos(a) - dz / d * Math.sin(a), uz = dx / d * Math.sin(a) + dz / d * Math.cos(a), long = i < 4 ? AWAY : AWAY / 2;
+    goal = { x: q.x + ux * long, y: p.y, z: q.z + uz * long };
+    if (groundY(dimension, goal, 3, 7) !== undefined) break;
+  }
+  Object.assign(r, { phase: "away", until: now + TURN, goal });
 }
 /** Der Stoß: Grundschaden und 1,3 Punkte je Block in der Sekunde; ab 5,5 stößt er zurück, ab 8 wirft er aus dem Sattel. */
 export function lance(f, target, speed) {

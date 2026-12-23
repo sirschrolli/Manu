@@ -94,6 +94,18 @@ export function bind(entity, player) {
   if (entity.typeId === CAPTAIN) setState(gangOf(gangIdOf(entity)), CAPTURED);
   lead(entity, player);
 }
+/** Löst die Kette. Das Spiel ließe dabei eine Leine fallen – es war aber keine: Was eben erst dazukam, ist gleich wieder fort. */
+function unchain(entity) {
+  const leash = entity.getComponent("minecraft:leashable");
+  if (!leash?.isLeashed) return;
+  const { dimension } = entity, near = { type: "minecraft:item", location: entity.location, maxDistance: 6 }, before = new Set(dimension.getEntities(near).map(e => e.id));
+  leash.unleash();
+  const tidy = () => {
+    for (const e of dimension.getEntities(near)) if (!before.has(e.id) && e.getComponent("minecraft:item")?.itemStack.typeId === "minecraft:lead") e.remove();
+  };
+  tidy();
+  later(1, tidy, "Kette");
+}
 /** Nimmt einen Gefesselten (wieder) an die Kette. */
 export function lead(entity, player) {
   later(2, () => {
@@ -112,7 +124,7 @@ touch(BANDITS, ({ entity, player, item }) => {
     sound(entity.dimension, "block.chain.hit", entity.location, { volume: 0.8, pitch: 1.2 });
     if (state.lead === player.id) {
       // er soll hier warten
-      entity.getComponent("minecraft:leashable")?.unleash();
+      unchain(entity);
       mark(entity, { ...state, lead: undefined });
       actionbar(player, "§7", t("kaw.bounty.waits", nameOf(entity)));
     } else lead(entity, player);
@@ -124,7 +136,7 @@ touch(BANDITS, ({ entity, player, item }) => {
 export const ledBy = player => BANDITS.flatMap(id => all(id)).filter(e => captiveOf(e)?.s === BOUND && captiveOf(e).lead === player.id && e.dimension.id === player.dimension.id && alive(e));
 /** Sperrt ihn ein: auf die Pritsche. */
 export function lockUp(entity, ledger, bunk, yaw) {
-  entity.getComponent("minecraft:leashable")?.unleash();
+  unchain(entity);
   stopWalk(entity);
   mark(entity, { s: JAILED, at: gameTime(), ledger, bunk, yaw });
   entity.triggerEvent("kaw:jailed");
@@ -132,12 +144,6 @@ export function lockUp(entity, ledger, bunk, yaw) {
   entity.setProperty("kingdomsatwar:rest", 2);
   entity.teleport({ x: bunk.x + 0.5, y: bunk.y + 0.57, z: bunk.z + 0.5 }, { rotation: { x: 0, y: yaw } });
 }
-// Reißt die Kette, liegt keine Leine herum: Es war keine
-const tidy = entity => later(1, () => {
-  if (!entity.isValid) return;
-  for (const item of entity.dimension.getEntities({ type: "minecraft:item", location: entity.location, maxDistance: 5 })) if (item.getComponent("minecraft:item")?.itemStack.typeId === "minecraft:lead") item.remove();
-}, "Kette");
-
 // ------------------------------------------------------------------------------------------------ Was er tut, der Hauptmann und seine Bande
 const shouted = new Set();
 kind(BANDITS, {
@@ -154,8 +160,7 @@ kind(BANDITS, {
       const holder = state.lead && everyone().find(player => player.id === state.lead), far = holder?.dimension.id === entity.dimension.id ? Math.hypot(holder.location.x - p.x, holder.location.y - p.y, holder.location.z - p.z) : Infinity;
       if (state.lead && far > LOST) {
         mark(entity, { ...state, lead: undefined });
-        entity.getComponent("minecraft:leashable")?.unleash();
-        tidy(entity);
+        unchain(entity);
       }
       if (far > LEASH && far <= LOST) walkTo(entity, holder.location, { speed: far > 6 ? 0.21 : 0.16, reach: 2 });
       else stopWalk(entity);

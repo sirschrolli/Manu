@@ -12,6 +12,7 @@ import { BOUND, JAILED, YIELDED, captiveOf, freeBandits, ledBy } from "../war/bo
 import { BROKEN, CAMPED, CAPTURED, CLOSED, RING, gangOf, offers, poster, reward, robbed, turnIn, wantedOn } from "../war/bounty/gangs.js";
 import { captain, member } from "../war/bounty/hideout.js";
 import { bounty, deliver, freeBunks, offered, openLedger, prisoners, ransom } from "../war/bounty/jail.js";
+import { throwKnife } from "../war/bounty/knives.js";
 import { rally } from "../war/bounty/pirates.js";
 
 const say = (...x) => console.warn(`[KAW] Kopfgeld: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v, (k, n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n)))).join(" ")}`);
@@ -38,10 +39,10 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   equal(ask("trail", { player: me, poster: paper })?.gang, gang.id, "der Spürhund kennt die Fährte");
   // das Lager entsteht, wenn man näher kommt
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
-  me.teleport({ x: gang.x + 30, y: 200, z: gang.z });
+  me.teleport({ x: gang.x + 12, y: 200, z: gang.z });
   for (let i = 0; i < 50 && gang.s < CAMPED; i++) {
     await wait(20);
-    me.teleport({ x: gang.x + 30, y: 200, z: gang.z });
+    me.teleport({ x: gang.x + 12, y: 200, z: gang.z });
   }
   if (!ok(gang.s === CAMPED, `kein Lager: ${JSON.stringify(gang)}`)) return;
   await wait(20);
@@ -80,6 +81,7 @@ probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at,
   await wait(4);
   ok(bandit.isValid && alive(bandit) && captiveOf(bandit)?.s === YIELDED, `ergibt sich nicht: ${JSON.stringify(captiveOf(bandit) ?? null)}`);
   say("ergeben", { Leben: health(bandit).currentValue, von: most, Haltung: [bandit.getProperty("kingdomsatwar:hands"), bandit.getProperty("kingdomsatwar:poses")] });
+  await wait(12);                                                          // (der Hieb hat ihn noch geschoben)
   const spot = { ...bandit.location };
   await wait(60);
   ok(flat(bandit.location, spot) < 0.6, "er läuft davon");
@@ -147,16 +149,23 @@ probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at,
 }, { seconds: 90 });
 
 probe("Piraten", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player({ at: { x: at.x - 12.5, y: at.y, z: at.z + 0.5 } });
+  const { me } = await player({ at: { x: at.x - 4.5, y: at.y, z: at.z + 0.5 } });
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   const chief = dimension.spawnEntity("kingdomsatwar:pirate_captain", { x: at.x + 5.5, y: at.y, z: at.z + 0.5 }), crew = [-6, -2, 2, 6].map(z => dimension.spawnEntity("kingdomsatwar:pirate", { x: at.x + 8.5, y: at.y, z: at.z + z + 0.5 }));
   await wait(5);
   ok(/^Kapitän /.test(chief.nameTag), `der Kapitän heißt „${chief.nameTag}“`);
   rally(chief, me);
-  await wait(80);
-  const close = crew.filter(e => e.isValid && flat(e.location, me.location) < 6).length;
+  const came = new Set();
+  for (let i = 0; i < 40 && came.size < 4; i++) {
+    await wait(5);
+    for (const e of crew) if (e.isValid && flat(e.location, me.location) < 5) came.add(e.id);
+  }
+  const close = came.size;
   say("Mannschaft", { nah: close, Leben: health(me).currentValue });
   ok(close >= 3, `nur ${close} von vier greifen an`);
+  const knife = throwKnife(chief, me);
+  await wait(4);
+  ok(knife.isValid === false || flat(knife.location, chief.location) > 3, "das Messer fliegt nicht");
   hurt(crew[0], 30, me);
   await wait(3);
   ok(!crew[0].isValid || !alive(crew[0]) || !captiveOf(crew[0]), "ein Pirat ergibt sich");

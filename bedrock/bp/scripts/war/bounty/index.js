@@ -5,3 +5,4 @@ import "./captive.js";
 import "./jail.js";
 import "./board.js";
 import "./pirates.js";
+import "./knives.js";
