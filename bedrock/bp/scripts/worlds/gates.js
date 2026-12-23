@@ -362,7 +362,7 @@ export async function throneGate(at) {
     const made = riftAt(VOID, list(bottom));
     if (made) made.throne = true;
     gates.touch();
-  }, "ankunft");
+  }, "thron");                                             // (eine eigene Reihe: Wer gerade durch ein Tor will, wartet nicht hinter diesem Bau)
   for (const player of dimension.getPlayers({ location: at, maxDistance: 120 })) tell(player, "§c", t("message.kingdomsatwar.abyss.throne_gate"));
 }
 on("boss_defeated", ({ id, at }) => {
