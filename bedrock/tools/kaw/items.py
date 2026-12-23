@@ -325,7 +325,7 @@ class Items:
 
 
 #: Merkmale der Java-Mod, die Rezepte und Scripts brauchen
-RECIPE_TAGS = re.compile(r"^kingdomsatwar:(?!repairs_|.*_tool_materials|unfit_food|fish$)|^c:(drinks|crops|foods)")
+RECIPE_TAGS = re.compile(r"^kingdomsatwar:(?!repairs_|.*_tool_materials|unfit_food|fish$)|^c:(drinks|crops|foods)|^minecraft:coals$")
 #: Gegenstand -> (Geschoss, (Abklingzeit in s, Ausholen von–bis in s) oder None, wenn nur ein Bogen es verschießt)
 PROJECTILES = {
     "steel_arrow": ("steel_arrow_shot", None), "silver_arrow": ("silver_arrow_shot", None), "barbed_arrow": ("barbed_arrow_shot", None), "fire_arrow": ("fire_arrow_shot", None),

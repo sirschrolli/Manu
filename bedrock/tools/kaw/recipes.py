@@ -164,6 +164,9 @@ def run(ctx) -> None:
         elif kind not in ("brewing", "crafting_dye"):          # Tränke: potions.py; Färben: Kessel
             skipped[kind] += 1
     recipes.ovens(ovens, {n: [c for ref in wanted.get(n, []) for c in recipes.choices(ref)] for n in ovens})
+    for sand in recipes.members("minecraft:smelts_to_glass"):       # Schattensand und Abgrundsand: Java nennt sie in einem Merkmal, das Bedrock nicht kennt
+        if sand.startswith(MOD):
+            recipes.put("glass_from_" + sand.split(":")[1], "recipe_furnace", ["furnace"], {"unlock": [{"item": sand}], "input": sand, "output": "minecraft:glass"})
     for name, body, kind in potions.recipes(ctx):
         recipes.put(name, kind, ["brewing_stand"], body)
     for name, body, kind in potions.dipping(ctx):

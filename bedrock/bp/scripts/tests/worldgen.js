@@ -1,5 +1,6 @@
 // Probe: Entstehen Erze, Blumen, Feldfrüchte, Kristalle und die eigenen Biome wirklich? Zählt in frisch erzeugten Chunks nach.
-import { BlockVolume, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, BlockVolume, system, world } from "@minecraft/server";
+import { clearTrees } from "../world/ground.js";
 import { probe } from "./lib/probe.js";
 
 const MOD = "kingdomsatwar:";
@@ -76,6 +77,41 @@ for (const id of BIOMES) {
 
 const ORES = ["carbon", "gemstone", "konterit", "aetherit", "draconium", "mithril", "rock_salt"].flatMap(n => [`${MOD}${n}_ore`, `${MOD}deepslate_${n}_ore`]);
 const PLANTS = ["lavender", "garden_rose", "fire_lily", "frost_flower", "moonflower", "rice", "strawberry_bush", "mint_bush", "heart_crystal_formation", "mana_crystal_formation"].map(n => MOD + n);
+
+/** Die Baum-Features von Minecraft tragen unsere Gestalt (tools/kaw/trees.py) – mit so viel Laub, wie das Spiel seinen eigenen nie gibt. */
+probe("Bäume von Minecraft", async ({ ok, dimension, at, wait }) => {
+  const box = (low, high) => new BlockVolume({ x: at.x - 14, y: at.y + low, z: at.z - 14 }, { x: at.x + 14, y: at.y + high, z: at.z + 14 });
+  for (const [tree, wood, least] of [["oak", "oak", 150], ["fancy_oak", "oak", 200], ["birch", "birch", 100], ["spruce", "spruce", 130], ["savanna", "acacia", 80],
+    ["roofed", "dark_oak", 250], ["cherry", "cherry", 330]]) {
+    dimension.fillBlocks(box(-1, -1), "minecraft:grass_block");
+    const done = dimension.placeFeature(`minecraft:${tree}_tree_feature`, at);
+    await wait(2);
+    const count = id => { let n = 0; for (const where of dimension.getBlocks(box(0, 20), { includeTypes: [id] }, true).getBlockLocationIterator()) n += where ? 1 : 0; return n; };
+    const leaves = count(`minecraft:${wood}_leaves`), logs = count(`minecraft:${wood}_log`);
+    ok(done && logs > 6 && leaves >= least, `${tree}: ${logs} Holz, ${leaves} Laub`);
+    for (const y of [0, 7, 14]) dimension.fillBlocks(box(y, y + 6), "minecraft:air");
+  }
+}, { seconds: 60 });
+
+/** Roden (world/ground.js): Steht der Stamm auf dem Bauplatz, geht auch der Ast mit, der darüber hinausragt. Nachbarbaum, Balken und Hecke bleiben. */
+probe("Roden ohne schwebende Äste", async ({ equal, dimension, at, wait }) => {
+  const put = (x, y, z, id, states) => dimension.setBlockPermutation({ x: at.x + x, y: at.y + y, z: at.z + z }, BlockPermutation.resolve(`minecraft:${id}`, states));
+  const lies = { pillar_axis: "x" }, id = (x, y, z) => dimension.getBlock({ x: at.x + x, y: at.y + y, z: at.z + z }).typeId.replace("minecraft:", "");
+  for (let y = 0; y < 6; y++) { put(1, y, 0, "oak_log"); put(10, y, 0, "birch_log"); }
+  for (let x = 2; x < 7; x++) put(x, 5, 0, "oak_log", lies);
+  for (const x of [5, 6, 7]) for (const z of [-1, 0, 1]) for (const y of [4, 6]) put(x, y, z, "oak_leaves");
+  for (const z of [-1, 1]) for (const y of [3, 4]) put(10, y, z, "birch_leaves");
+  for (let y = 0; y < 3; y++) put(5, y, 9, "stone_bricks");
+  for (let x = 6; x < 10; x++) put(x, 2, 9, "oak_log", lies);
+  put(8, 0, -8, "oak_leaves", { persistent_bit: true });
+  await new Promise(done => system.runJob((function* () {
+    yield* clearTrees(dimension, at.x - 12, at.y - 1, at.z - 12, at.x + 3, at.y + 14, at.z + 12, name => !!BlockTypes.get(name));
+    done();
+  })()));
+  await wait(2);
+  equal([id(1, 2, 0), id(6, 5, 0), id(7, 4, 1), id(5, 6, -1)], ["air", "air", "air", "air"], "Stamm, Ast und Laub sind fort");
+  equal([id(10, 3, 0), id(10, 4, 1), id(9, 2, 9), id(8, 0, -8)], ["birch_log", "birch_leaves", "oak_log", "oak_leaves"], "Nachbarbaum, Balken und Hecke stehen noch");
+});
 
 probe("Erze", async ({ ok, dimension }) => {
   const all = new Map(), open = new Map();

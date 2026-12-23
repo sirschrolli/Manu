@@ -1,6 +1,7 @@
 // Das Gelände lesen und ebnen: Wo ist der Boden unter Bäumen und Wasser, ist er natürlich, wie schräg ist er – und wie bekommt ein Bauwerk
 // einen Platz, der aussieht, als wäre er immer da gewesen (Fundament, sanfter Übergang ringsum, keine halben Bäume).
 import { BlockVolume } from "@minecraft/server";
+import { boughs } from "./boughs.js";
 
 const AIR = "minecraft:air", WATER = "minecraft:water";
 /** Was auf dem Boden steht, aber nicht Boden ist */
@@ -148,12 +149,18 @@ const TREES = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry
   "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:nether_wart_block", "minecraft:warped_wart_block", "minecraft:shroomlight", "minecraft:weeping_vines",
   "minecraft:chorus_plant", "minecraft:chorus_flower", "minecraft:cactus"],
   ["ancient", "charred", "glimmer", "shadow", "bleached", "ender"].flatMap(w => [`kingdomsatwar:${w}_log`, `kingdomsatwar:${w}_leaves`]));
-let felling;
+let felling, woods, leaves;
 
-/** Holt die Bäume aus einem Kasten – nur Holz, Laub und Ranken, das Gelände bleibt. */
+/** Holt die Bäume aus einem Kasten – nur Holz, Laub und Ranken, das Gelände bleibt. Zweige, die danach daneben in der Luft hingen, gehen mit. */
 export function* clearTrees(dimension, x0, y0, z0, x1, y1, z1, exists) {
-  felling ??= { blockFilter: { includeTypes: TREES.filter(exists) } };
+  if (!felling) {
+    const all = TREES.filter(exists);
+    felling = { blockFilter: { includeTypes: all } };
+    woods = all.filter(id => /(_log|_wood|(crimson|warped)_stem)$/.test(id));
+    leaves = all.filter(id => /leaves/.test(id));
+  }
   yield* fill(dimension, x0, y0, z0, x1, y1, z1, AIR, felling);
+  yield* boughs(dimension, [x0, y0, z0, x1, y1, z1], woods, leaves);
 }
 
 // (am Rand des Geladenen bleibt liegen, was liegt: Dort ist ohnehin schon wieder fester Fels)

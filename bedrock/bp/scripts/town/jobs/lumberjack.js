@@ -41,8 +41,15 @@ function* logsAround(town, hut) {
 function* findTree(town, hut) {
   const dimension = dimensionOf(town), all = yield* logsAround(town, hut), [cx, , cz] = hut.at;
   const feet = [...all.values()].filter(p => !all.has(id3({ ...p, y: p.y - 1 }))).sort((a, b) => (a.x - cx) ** 2 + (a.z - cz) ** 2 - (b.x - cx) ** 2 - (b.z - cz) ** 2);
-  for (const base of feet.slice(0, 40)) {
+  for (let base of feet.slice(0, 40)) {
     if (!EARTH.has(dimension.getBlock({ ...base, y: base.y - 1 })?.typeId)) continue;
+    // Wurzeln und dicke Stämme stecken einen Block tief im Boden: Das Stück dort wird zu Erde, der Baum beginnt darüber (sonst bliebe ein Loch)
+    const above = all.get(id3({ ...base, y: base.y + 1 }));
+    if (above && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([x, z]) => /dirt|grass_block|podzol|mycelium|moss_block|mud|stone|_log$/.test(dimension.getBlock({ x: base.x + x, y: base.y, z: base.z + z })?.typeId ?? ""))) {
+      dimension.getBlock(base).setType("minecraft:dirt");
+      all.delete(id3(base));
+      base = above;
+    }
     const seen = new Set([id3(base)]), open = [base], logs = [];
     while (open.length && logs.length < MOST) {
       const cur = open.shift();

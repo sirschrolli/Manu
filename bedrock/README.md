@@ -130,6 +130,14 @@ immer so. Aber es muss zueinander passen:
 - **Echte Abstürze prüfen**: Schreibt eine Probe `[KAW] ABSTURZ`, stirbt der Server auf der Stelle, bei `[KAW] NEUSTART` hält er ordentlich an; beide Male läuft
   dieselbe Welt weiter, höchstens viermal (`tools/bds.sh`). In welcher Runde sie ist, merkt sich die Probe mit einem Bauwerk. Beispiel: `tests/lang/absturz_held.js`.
 
+## Landschaft und Bäume
+
+- **Minecrafts eigene Features lassen sich ersetzen**, ohne Experiment: Ein Feature mit demselben Namen gewinnt (`features/oak_tree_feature.json` mit der Kennung
+  `minecraft:oak_tree_feature`; die Namen stehen beim Server unter `definitions/features`, die Kirsche nur im Programm). So tragen alle Wälder und Setzlinge die Bäume der
+  Java-Mod: Gestalt aus `tools/kaw/trees.py`, Vorlagen und Ersatz aus `landscape.py`. Ob es noch gilt, sagt die Probe „Bäume von Minecraft“ (`tests/worldgen.js`).
+- **Wer rodet**, ruft `clearTrees` (`world/ground.js`): Es nimmt auch die Äste mit, die sonst neben dem Bauplatz in der Luft hingen (`world/boughs.js`).
+- **Behutsamkeit** lässt in Bedrock jeden eigenen Block als er selbst fallen. Was trotzdem seine gewohnte Beute gibt (Felder, Kristalle), steht in `block_rules.js` (`UNSILKY`).
+
 ## Klänge, Musik, Himmel
 
 `tools/kaw/sounds.py` legt alle 1.118 Klänge der Java-Mod als `kaw.<Name aus Java>` an (Dateien rechnet `audio.py` klein, `vorbis.py` packt sie verlustlos nach),
