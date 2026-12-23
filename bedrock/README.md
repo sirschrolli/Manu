@@ -52,8 +52,10 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | Kern | wozu |
 |---|---|
 | `core/time.js` | `every(ticks, fn)`, `later(ticks, fn)`, `job(generator)` – Fehler landen mit Namen im Protokoll statt alles anzuhalten |
-| `core/store.js` | dauerhafte Daten als JSON: `world`, je Spieler, je Wesen; große Daten werden auf mehrere Eigenschaften verteilt |
+| `core/store.js` | dauerhafte Daten als JSON: `book` (Welt), `playerBook` (Spieler), `read`/`write` (Wesen); `touch()` schreibt innerhalb von zwei Sekunden, `now()` sofort (siehe „Nichts verlieren“) |
 | `core/text.js` | `t(key, ...args)`, `tell(player, …)`, `actionbar`, `title` |
+| `core/screen.js` | der eine Kanal zu eigenen Anzeigen am Bildschirm (JSON-UI liest den Titel mit): `mark(player, "kaw:hudX", …)`; Kennzeichen „kaw:hud…“ Held, „kaw:boss…“ Bosse, „kaw:toast…“ Meldungen |
+| `core/clock.js`, `core/mana.js` | `gameTime()`: Spielzeit, die das Speichern überlebt; Mana: `mana`, `maxMana`, `addMana`, `spendMana` |
 | `core/hub.js` | das Hauptmenü (Gegenstand „Chronik“); jedes Thema meldet seine Einträge mit `menuEntry` an |
 | `core/menu.js` | Fenster (`list`, `form`, `confirm`), die warten, bis der Spieler frei ist |
 | `core/stats.js` | was einen Spieler stärker macht: jede Quelle (Talente, Zubehör, Rüstung, Speisen …) meldet ihre Werte mit `setStats`, hier werden sie zusammengezählt und angewendet |
@@ -93,6 +95,19 @@ selbst. Gemessen auch: `getBlockBelow`/`getBlockAbove` liefern den Block mit, vo
 Tick). Richtwerte: je Thema höchstens 0,15 ms in Ruhe, kein einzelner Schritt über 10 ms; große Arbeit verteilt `job`. Zeitgeber nur so oft wie nötig (`every(10…40)`,
 jeder Tick nur, wo man es sieht), Spieler über `everyone()` (`core/everyone.js`) statt `world.getAllPlayers()`, Wesen über `kind(…)`/`all(…)` statt
 `getEntities()`. Bewegte Blockbilder laufen immer alle und kosten auch ungesehen: nur, wo es nicht ohne geht.
+
+**Nichts verlieren, nichts verdoppeln.** Ein Handy-Spiel wird weggewischt, ein Server stürzt ab. Gemessen mit `kill -9`: Das Spiel sichert von selbst nur etwa alle
+halbe Minute – Gepäck und Eigenschaften eines Spielers zusammen, Eigenschaften der Welt, Wesen und Blöcke jeweils für sich und zu verschiedenen Zeiten (18, 5, 16,
+27 Sekunden alt fanden wir sie danach). Nur Bauwerke aus `structureManager` stehen sofort auf der Platte. Alles bis zu einer halben Minute alt: Das ist in Minecraft
+immer so. Aber es muss zueinander passen:
+
+- Wer einen Gegenstand gegen einen Eintrag tauscht (Kristall gegen Herz, Ring gegen Platz am Finger, Münzen gegen Baum), schreibt den Eintrag in das Buch **des
+  Spielers** und **im selben Augenblick**: `buch.now(player)`. Mit `touch()` läge dazwischen bis zu zwei Sekunden, in einem Buch der Welt bis zu einer halben Minute.
+- Was nur weiterzählt (Erfahrung, Strecken, Ansehen), darf `touch()` nehmen.
+- Wer Bauwerke speichert, löscht das alte nie sofort: Nach einem Absturz verweist der Rest der Welt noch auf das vorige (so macht es der Rucksack, `hero/pack_store.js`).
+- `crashed()` sagt, ob der letzte Lauf ohne ordentliches Ende aufhörte.
+- **Echte Abstürze prüfen**: Schreibt eine Probe `[KAW] ABSTURZ`, stirbt der Server auf der Stelle, bei `[KAW] NEUSTART` hält er ordentlich an; beide Male läuft
+  dieselbe Welt weiter, höchstens viermal (`tools/bds.sh`). In welcher Runde sie ist, merkt sich die Probe mit einem Bauwerk. Beispiel: `tests/lang/absturz_held.js`.
 
 ## Klänge, Musik, Himmel
 

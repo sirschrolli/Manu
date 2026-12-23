@@ -41,6 +41,8 @@ export function complete(player) {
 
 export const hero = player => heroes.of(player);
 export const save = player => heroes.touch(player);
+/** Sofort – wo ein Gegenstand gegen einen Eintrag getauscht wird (ein Kristall gegen ein Herz, Münzen gegen einen leeren Baum), siehe core/store.js. */
+export const saveNow = player => heroes.now(player);
 
 // ------------------------------------------------------------------------------------------------ die Kurve
 const early = level => (level <= 1 ? 0 : Math.round(LEVEL.CURVE * (level - 1) ** LEVEL.CURVE_POWER));

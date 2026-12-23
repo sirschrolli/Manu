@@ -88,7 +88,7 @@ export function showPack(player, visible) {
 
 // ------------------------------------------------------------------------------------------------ Anlegen und Ablegen
 function changed(player, id) {
-  book.touch(player);
+  book.now(player);                    // sofort, zusammen mit seinem Gepäck: Sonst wäre das Teil nach einem Absturz fort oder doppelt da
   refreshWorn(player);
   emit("worn_changed", { player, id, worn: pieces(player) });
 }
@@ -130,7 +130,7 @@ export function unequip(player, place) {
 /** Ändert ein Teil, das er trägt: `change(stack)` gibt den neuen Stapel zurück (der Rucksack bekommt seine Kennung, seine Beschreibung). */
 export function replace(player, place, change) {
   worn(player)[place] = freeze(change(thaw(worn(player)[place])));
-  book.touch(player);
+  book.now(player);
 }
 
 // Ein Teil in der Hand benutzen (antippen): anlegen. Der Rucksack öffnet sich so; geduckt kommt er auf den Rücken.

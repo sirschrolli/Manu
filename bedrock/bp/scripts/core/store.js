@@ -1,5 +1,15 @@
 // Dauerhafte Daten: JSON in den dynamischen Eigenschaften der Welt, eines Spielers oder eines Wesens. Eine Eigenschaft fasst nur gut 32.000
 // Zeichen, darum liegen große Daten in mehreren Stücken (name, name#1, name#2 …).
+//
+// Was ein Absturz kostet (gemessen mit kill -9 auf dem Server; auf dem Handy genügt es, das Spiel wegzuwischen): Das Spiel sichert von selbst nur
+// etwa alle halbe Minute – Gepäck und Eigenschaften eines Spielers zusammen, Eigenschaften der Welt, Wesen und Blöcke jeweils für sich; allein
+// Bauwerke (`structureManager`) stehen sofort auf der Platte. Nach einem Absturz ist also alles bis zu einer halben Minute alt, das ist in Minecraft
+// immer so. Verlieren oder verdoppeln darf dabei niemand etwas. Darum:
+//   – `touch()` genügt für alles, was nur weiterzählt (Erfahrung, Strecken, Ansehen): Es ist nach zwei Sekunden geschrieben.
+//   – Tauscht jemand einen Gegenstand gegen einen Eintrag (einen Kristall gegen ein Herz, einen Ring gegen einen Platz am Finger), muss beides im selben
+//     Augenblick geschehen: `buch.now(player)` statt `touch` – und in das Buch des SPIELERS, nicht in das der Welt, denn nur das wird mit seinem Gepäck
+//     zusammen gesichert.
+//   – Ob der letzte Lauf abstürzte, sagt `crashed()`.
 import { system, world } from "@minecraft/server";
 import { every, guard } from "./time.js";
 
@@ -17,7 +27,13 @@ export function read(target, key, fallback) {
   try {
     return JSON.parse(text);
   } catch (error) {
-    console.error(`[KAW] Gespeichertes ${key} ist beschädigt: ${error}`);
+    // nichts stillschweigend überschreiben: Das Beschädigte bleibt daneben liegen, damit man es retten kann
+    console.error(`[KAW] Gespeichertes ${key} ist beschädigt (liegt noch unter „${key}!alt“): ${error}`);
+    try {
+      write(target, `${key}!alt`, text);
+    } catch {
+      // zu früh oder zu groß
+    }
     return fallback;
   }
 }
@@ -34,17 +50,54 @@ export function write(target, key, value) {
   }
 }
 
+// ------------------------------------------------------------------------------------------------ Was noch geschrieben werden muss
+/** Einträge mit ungeschriebenen Änderungen, der älteste zuerst: { key, value, dirty, since, target() } */
+const waiting = new Set();
+/** Frühestens so viele Takte (zu zwei Ticks) nach der ersten Änderung wird geschrieben: Wer jeden Augenblick zählt, schreibt trotzdem nur alle zwei Sekunden. */
+const PAUSE = 20;
+let beat = 0;
+function soil(entry) {
+  if (entry.dirty) return;
+  entry.dirty = true;
+  entry.since = beat;
+  waiting.add(entry);
+}
+function flush(entry) {
+  waiting.delete(entry);
+  if (!entry.dirty) return;
+  const target = entry.target();
+  if (!target) {
+    // gerade nicht greifbar: hinten wieder anstellen
+    entry.since = beat;
+    waiting.add(entry);
+    return;
+  }
+  entry.dirty = false;
+  write(target, entry.key, entry.value);
+}
+const flushAll = guard("Speichern", () => [...waiting].forEach(guard("Speichern", flush)));
+const some = guard("Speichern", flush);
+every(2, () => {
+  beat++;
+  // verteilt, damit nie viele große Bücher in denselben Tick fallen – und doch keines liegen bleibt
+  let left = Math.ceil(waiting.size / PAUSE);
+  for (const entry of waiting) {
+    if (left-- <= 0 || beat - entry.since < PAUSE) break;
+    some(entry);
+  }
+}, "Speichern");
+
 /**
  * Ein Buch der ganzen Welt, das im Speicher liegt und von selbst gesichert wird: `const towns = book("kaw:towns", () => ({}))`, dann
- * `towns.data` lesen und ändern und `towns.touch()` rufen.
+ * `towns.data` lesen und ändern und `towns.touch()` rufen (oder `towns.now()`: sofort).
  */
-const books = [];
 export function book(key, create) {
   const entry = {
     key,
     loaded: false,
     dirty: false,
     value: undefined,
+    target: () => world,
     get data() {
       if (!this.loaded) {
         this.value = read(world, key, undefined) ?? create();
@@ -53,20 +106,21 @@ export function book(key, create) {
       return this.value;
     },
     touch() {
-      this.dirty = true;
+      soil(this);
     },
+    /** Schreibt jetzt, wenn etwas offen ist. */
     save() {
-      if (this.dirty) {
-        this.dirty = false;
-        write(world, key, this.value);
-      }
+      flush(this);
+    },
+    now() {
+      soil(this);
+      flush(this);
     },
   };
-  books.push(entry);
   return entry;
 }
 
-/** Dasselbe je Spieler: `const hero = playerBook("kaw:hero", () => ({ xp: 0 }))`, `hero.of(player)`, `hero.touch(player)`. */
+/** Dasselbe je Spieler: `const hero = playerBook("kaw:hero", () => ({ xp: 0 }))`, `hero.of(player)`, `hero.touch(player)`, `hero.now(player)`. */
 const playerBooks = [];
 export function playerBook(key, create) {
   const cache = new Map();
@@ -74,7 +128,7 @@ export function playerBook(key, create) {
     of(player) {
       let found = cache.get(player.id);
       if (!found) {
-        found = { player, value: read(player, key, undefined) ?? create(player), dirty: false };
+        found = { key, player, value: read(player, key, undefined) ?? create(player), dirty: false, target: () => (found.player.isValid ? found.player : undefined) };
         cache.set(player.id, found);
       }
       found.player = player;
@@ -82,18 +136,19 @@ export function playerBook(key, create) {
     },
     touch(player) {
       const found = cache.get(player.id);
-      if (found) found.dirty = true;
+      if (found) soil(found);
+    },
+    now(player) {
+      const found = cache.get(player.id);
+      if (!found) return;
+      soil(found);
+      flush(found);
     },
     save(id) {
-      for (const [playerId, found] of cache) {
-        if (id && playerId !== id) continue;
-        if (found.dirty && found.player.isValid) {
-          found.dirty = false;
-          write(found.player, key, found.value);
-        }
-      }
+      for (const [playerId, found] of cache) if (!id || playerId === id) flush(found);
     },
     forget(id) {
+      waiting.delete(cache.get(id));
       cache.delete(id);
     },
   };
@@ -101,11 +156,22 @@ export function playerBook(key, create) {
   return entry;
 }
 
-const saveAll = guard("Speichern", () => {
-  books.forEach(entry => entry.save());
-  playerBooks.forEach(entry => entry.save());
-});
-every(200, saveAll, "Speichern");
 world.beforeEvents.playerLeave.subscribe(guard("Speichern beim Gehen", event => playerBooks.forEach(entry => entry.save(event.player.id))));
 world.afterEvents.playerLeave.subscribe(event => playerBooks.forEach(entry => entry.forget(event.playerId)));
-system.beforeEvents.shutdown.subscribe(saveAll);
+
+// ------------------------------------------------------------------------------------------------ Absturz?
+const RUNNING = "kaw:running";
+let crash;
+/** Endete der letzte Lauf dieser Welt, ohne dass sie ordentlich zuging? (Erst nach dem Laden der Welt fragen.) */
+export function crashed() {
+  if (crash === undefined) {
+    crash = world.getDynamicProperty(RUNNING) === true;
+    world.setDynamicProperty(RUNNING, true);
+  }
+  return crash;
+}
+world.afterEvents.worldLoad.subscribe(() => void crashed());
+system.beforeEvents.shutdown.subscribe(() => {
+  flushAll();
+  world.setDynamicProperty(RUNNING, false);
+});

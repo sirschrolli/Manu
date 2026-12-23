@@ -10,7 +10,7 @@ import { burst, cloud, dust, body, ripple, sound, sparks, spiral } from "./light
 import { tone } from "./level.js";
 import { refresh } from "./powers.js";
 import { setting } from "./settings.js";
-import { hero, levelFor, save } from "./state.js";
+import { hero, levelFor, save, saveNow } from "./state.js";
 import { immortalMinutes } from "./strikes.js";
 import { branchFull, CROWNS, isCrown, isJewel, LEGEND, NAMES, points, resetCost, spend, spent, valid } from "./tree.js";
 
@@ -118,6 +118,7 @@ export function reset(player) {
   const data = hero(player);
   if (!spent(data) || !pay(player, resetCost(data), "tree_reset")) return false;
   clearTree(player);
+  saveNow(player);
   sound(player.dimension, "item.book.page_turn", player.location, { volume: 1, pitch: 0.9 });
   return true;
 }
