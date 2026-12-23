@@ -540,6 +540,11 @@ class Context:
 
     def pack(self, version: str) -> None:
         self.number(version)
+        # Inhaltsverzeichnis je Paket: So findet das Spiel jede Datei (Klang, Bild, Modell) sofort, statt mitten im Spiel auf der Platte zu suchen
+        for pack in (self.bp, self.rp):
+            (pack / "contents.json").unlink(missing_ok=True)
+            names = sorted(f.relative_to(pack).as_posix() for f in pack.rglob("*") if f.is_file() and f.suffix != ".md")
+            (pack / "contents.json").write_text(json.dumps({"content": [{"path": name} for name in names]}, separators=(",", ":")), encoding="utf-8")
         target = self.out / f"KingdomsAtWar-Bedrock-{version}.mcaddon"
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
             for pack, name in ((self.bp, "KingdomsAtWar_BP"), (self.rp, "KingdomsAtWar_RP")):

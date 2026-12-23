@@ -6,6 +6,7 @@
 #            benutzt weiter nur stabile Schnittstellen)
 #   SAMEN=7  Weltsamen
 #   AKTE=1.0.0  in den Akten der Welt steht diese Fassung, eingerichtet ist die neue – so ist es nach einem Update
+#   LAST=1   schreibt mit, wie viel Rechenzeit die Fäden des Servers brauchen (tools/auslastung.py)
 #   Eine Probe kann prüfen, was einen Absturz übersteht: Schreibt sie „[KAW] ABSTURZ“, stirbt der Server auf der Stelle (kill -9), bei
 #   „[KAW] NEUSTART“ hält er ordentlich an – und beide Male startet er mit derselben Welt noch einmal (höchstens viermal).
 #   FLACH=1  flache Welt im Kreativmodus; WELT_RAUS=1 schreibt sie danach (ohne Pakete) als base64 ins Protokoll – daraus wird die fertige Welt
@@ -77,6 +78,7 @@ json.dump([pack(p) for p in sys.argv[2:]], open(sys.argv[1], 'w'))
 PY
 [ -n "$RP" ] && python3 -c 'import json,os,sys; h=json.load(open(sys.argv[1]+"/manifest.json"))["header"]; json.dump([{"pack_id":h["uuid"],"version":[int(n) for n in os.environ["AKTE"].split(".")] if os.environ.get("AKTE") else h["version"]}], open(sys.argv[2],"w"))' "$RP" "worlds/$WELT/world_resource_packs.json"
 MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] && MUSTER="\[KAW\] PROBEN ENDE"
+[ -n "${LAST:-}" ] && { python3 "$HIER/auslastung.py" "$ZEIT" > auslastung.txt & }
 lauf "$ZEIT" "$MUSTER"; : > alles.txt
 for _ in 1 2 3 4; do
   grep -q "\[KAW\] \(ABSTURZ\|NEUSTART\)" ausgabe.txt || break
@@ -84,6 +86,7 @@ for _ in 1 2 3 4; do
 done
 cat ausgabe.txt >> alles.txt; mv alles.txt ausgabe.txt
 grep -v "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt
+[ -n "${LAST:-}" ] && cat auslastung.txt
 grep -q "\[KAW\] PROFIL AN" ausgabe.txt && python3 "$HIER/profil.py" "$ARBEIT" "$(grep -o "\[KAW\] PROFIL AN .*" ausgabe.txt | cut -c17- | tr '\n' '|')"
 if [ -n "${WELT_RAUS:-}" ]; then
   echo "WELT BEGINNT"; tar -C "worlds/$WELT" -cJf - . | base64 -w 160; echo "WELT ENDET"
