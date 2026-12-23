@@ -14,7 +14,12 @@ export function report(name, error) {
 /** Ein Ereignis an einem Block, dessen Gegend im selben Augenblick entladen wurde (jemand tippt ihn an und wird fortgetragen): Da gibt es nichts mehr zu tun. */
 const gone = event => {
   const block = event?.block ?? event?.hitBlock;
-  return !!block && typeof block === "object" && block.isValid === false;
+  if (!block || typeof block !== "object") return false;
+  try {
+    return !block.typeId;                                  // (`isValid` bleibt wahr, wenn die Gegend noch geladen ist, aber nicht mehr tickt)
+  } catch {
+    return true;
+  }
 };
 
 /** Dieselbe Funktion, nur dass ein Fehler darin gemeldet statt geworfen wird. */

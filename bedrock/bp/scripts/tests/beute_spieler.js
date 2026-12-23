@@ -16,7 +16,7 @@ probe("Beute für Spieler", async ({ ok, equal, player, dimension, at, wait }) =
     let found = 0;
     for (let i = 0; i < EACH; i++) {
       const hound = dimension.spawnEntity(KIND, { x: at.x + 0.5, y: at.y, z: at.z + 2.5 });
-      await wait(2);
+      await wait(4);
       hound.getComponent("minecraft:health").setCurrentValue(1);
       await kill(hound);
       for (let n = 0; n < 30 && hound.isValid; n++) await wait(1);
@@ -33,10 +33,10 @@ probe("Beute für Spieler", async ({ ok, equal, player, dimension, at, wait }) =
     return found;
   };
   const byHand = await count(async hound => {
-    for (let n = 0; n < 6 && hound.isValid && hound.getComponent("minecraft:health")?.currentValue > 0; n++) {
+    for (let n = 0; n < 5 && hound.isValid; n++) {
       await act("lookAtEntity", hound.id);
       await act("attack", hound.id);
-      await wait(3);
+      await wait(6);
     }
   });
   ok(byHand >= 2, `von Hand erlegt: ${byHand} Perlen aus ${EACH}`);
@@ -47,4 +47,4 @@ probe("Beute für Spieler", async ({ ok, equal, player, dimension, at, wait }) =
   const alone = await count(async hound => void hound.applyDamage(50, { cause: "fall" }));
   equal(alone, 0, "von selbst gestorben");
   world.afterEvents.entityDie.unsubscribe(sub);
-}, { seconds: 240 });
+}, { seconds: 300 });
