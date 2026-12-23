@@ -13,6 +13,7 @@ import { book } from "../core/store.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { every, guard, report, soon, wait } from "../core/time.js";
 import { chance, flat, pick, rand } from "../core/vec.js";
+import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 import { placeAt } from "../world/places.js";
 import { ground } from "./ambush.js";
@@ -150,7 +151,7 @@ const BUILD = {
     put(0, 4, 0, chance(0.5) ? "cobblestone_wall" : "mossy_cobblestone_wall");
     for (let i = 0; i < 3; i++) {
       const dx = Math.round(rand(-3, 3)), dz = Math.round(rand(-3, 3));
-      if (Math.max(Math.abs(dx), Math.abs(dz)) > 2 && at(dx, 1, dz)?.isAir && at(dx, 0, dz)?.isSolid) put(dx, 1, dz, "stone_button", { facing_direction: 1 });
+      if (Math.max(Math.abs(dx), Math.abs(dz)) > 2 && at(dx, 1, dz)?.isAir && isFirm(at(dx, 0, dz))) put(dx, 1, dz, "stone_button", { facing_direction: 1 });
     }
   },
   /** Steinkreis: acht graue Steine im Ring, manche bemoost, in der Mitte der Rätselstein. */
