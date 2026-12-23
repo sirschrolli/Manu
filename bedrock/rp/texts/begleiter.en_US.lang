@@ -48,10 +48,25 @@ kaw.begleiter.snow_leopard.hint=Your snow leopard fights at your side and pounce
 kaw.begleiter.ember_salamander.hint=Your ember salamander walks on lava, and its bite sets foes on fire. It can't stand water. Tap: sit or follow
 kaw.begleiter.mushroomling.hint=Your mushroomling wraps you in healing spores when you are badly wounded. Tap: hide or follow
 kaw.begleiter.mimic.hint=Tap: look inside · Tap while sneaking: it waits as a chest · Gold heals it
-kaw.begleiter.carrier_pigeon.hint=Your carrier pigeon carries mail: tap it holding paper, a book, a map or a bundle and choose who should get it. Tap with an empty hand: sit or follow
+kaw.begleiter.carrier_pigeon.hint=Your carrier pigeon carries mail: tap it holding paper, a book or a map, choose who should get it, and enclose something if you like. Tap with an empty hand: sit or follow
 kaw.begleiter.giant_turtle.hint=Put a saddle on your giant turtle: it carries two riders, dives where you look, and you never run out of air on its back. Jump: a strong stroke
 # Game masters
 kaw.begleiter.admin.dragon=Give a tamed dragon
 kaw.begleiter.admin.beasts=Mounts and companions
 kaw.begleiter.admin.mounts=Mounts (saddle in your inventory)
 kaw.begleiter.admin.pets=Companions
+# Pigeon post
+kaw.begleiter.post.bed=Home – into the chest by your bed
+kaw.begleiter.post.bed_name=your bed
+kaw.begleiter.post.town=To %s – into the chest by the banner
+kaw.begleiter.post.write=What do you want to write?
+kaw.begleiter.post.write_hint=A few lines – or nothing, then the sheet flies blank
+kaw.begleiter.post.send=Send
+kaw.begleiter.post.letter=§7Letter from %s
+kaw.begleiter.post.stored=Your carrier pigeon put %s into the chest at %s and is flying home
+kaw.begleiter.post.dropped=Your carrier pigeon left %s at %s – there is no chest with room – and is flying home
+kaw.begleiter.post.underway=carrying mail to %s
+kaw.begleiter.post.gift=Enclose something?
+kaw.begleiter.post.no_gift=nothing
+kaw.begleiter.post.no_bundle=Bundles are too heavy for her: give her a sheet of paper and enclose something
+kaw.begleiter.dragon.ride_hint_touch=Jump: take off and climb · Look down: descend · Look at a foe: breath

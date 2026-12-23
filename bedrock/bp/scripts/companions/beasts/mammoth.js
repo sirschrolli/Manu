@@ -3,7 +3,7 @@
 import { world } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
-import { alive, hurt } from "../../core/combat.js";
+import { alive, health, hurt } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { every, guard, now } from "../../core/time.js";
 import { chance, facing, norm, rand } from "../../core/vec.js";
@@ -56,7 +56,10 @@ function trample(rush) {
   for (const foe of mammoth.dimension.getEntities({ location: front, maxDistance: 2.6 })) {
     if (rush.hit.has(foe.id) || foe.id === mammoth.id || foe.typeId === MAMMOTH || foe.typeId === "minecraft:player" || !alive(foe)) continue;
     if (!isMonster(foe) && creatureOf(mammoth).enemy !== foe.id || rider && !mayFight(mammoth, foe) && !isMonster(foe)) continue;
-    if (!hurt(foe, DAMAGE, mammoth)) continue;                               // gerade unverwundbar: im nächsten Tick noch einmal
+    // Wer eben erst verwundet wurde (ein Zombie in der Sonne brennt), steckt den Stoß manchmal weg: im nächsten Tick noch einmal
+    const before = health(foe).currentValue;
+    hurt(foe, DAMAGE, mammoth);
+    if (alive(foe) && health(foe).currentValue >= before) continue;
     rush.hit.add(foe.id);
     fling(mammoth, foe, ahead);
     stomp(mammoth, foe.location);

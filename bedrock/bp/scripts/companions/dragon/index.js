@@ -15,14 +15,16 @@ import { actionbar, t } from "../../core/text.js";
 import { every, guard, later, now, report, soon } from "../../core/time.js";
 import { chance, clamp, dist, rand, randInt } from "../../core/vec.js";
 import { bond, companionButton, feelings, forget, isAlly, nameOf, note, onCall, ownerId, ownerOf } from "../bond.js";
+import { touches } from "../inputs.js";
 import { flyingMount, mountOf, passengers, resume, ridingOn } from "../ride.js";
+import { onTarget } from "../targets.js";
 import { consume, touch } from "../touch.js";
 import { forgetFlight } from "../wings.js";
 import { startBreath, stopBreath, tickBreath } from "./breath.js";
 import { ARMOR, DRAGONS, FOLLOW, ROAM, SIT, allStates, dropState, flies, isDragon, keep, ridden, setLage, stageOf, stateOf, toOrders } from "./data.js";
 import { onHatch, sparks } from "./egg.js";
 import { act, face, roar, showBite, think } from "./mind.js";
-import "./war.js";
+import { isEnemy } from "./war.js";
 import "./compass.js";
 import "./scales.js";
 
@@ -237,17 +239,8 @@ afterDamage("Drache", hit => {
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity }) => {
   if (damagingEntity.isValid && isDragon(damagingEntity) && !flies(stateOf(damagingEntity))) showBite(stateOf(damagingEntity));
 });
-// Wen sich das Verhalten selbst zum Ziel nimmt, trägt kurz ein Zeichen
-world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
-  if (eventId !== "kaw:foe_seen" || !entity.isValid || !isDragon(entity)) return;
-  later(1, () => {
-    if (!entity.isValid) return;
-    for (const foe of entity.dimension.getEntities({ location: entity.location, maxDistance: 40, tags: ["kaw_seen"] })) {
-      foe.removeTag("kaw_seen");
-      face(stateOf(entity), foe);
-    }
-  }, "Ziel des Drachen");
-});
+// Wen sich das Verhalten selbst zum Ziel nimmt
+onTarget(DRAGONS, (dragon, foe) => face(stateOf(dragon), foe));
 
 // ------------------------------------------------------------------------------------------- Reiten
 /** Tempo mit Reiter: ausgewachsen gut 25 Blöcke je Sekunde, uralt knapp 29; im Sturzflug anderthalbmal so schnell. */
@@ -266,7 +259,15 @@ flyingMount(DRAGONS, {
     state.saved.mode = FOLLOW;
     keep(state);
     note(dragon, FOLLOW);
-    actionbar(player, t("kaw.begleiter.dragon.ride_hint"));
+    actionbar(player, t(touches(player) ? "kaw.begleiter.dragon.ride_hint_touch" : "kaw.begleiter.dragon.ride_hint"));
+  },
+  // Am Handy fehlt im Sattel ein Knopf zum Zuschlagen: Dort speit er von selbst, sobald sein Reiter einen Feind ansieht
+  tick(dragon, player, mount) {
+    if (mount.age % 8 || !touches(player)) return;
+    const state = stateOf(dragon);
+    if (state.breath || state.cooldown || !stageOf(state).range) return;
+    const seen = player.getEntitiesFromViewDirection({ maxDistance: stageOf(state).range * 1.5 + 4 }).find(({ entity }) => entity.id !== dragon.id && alive(entity) && isEnemy(state, entity));
+    if (seen) startBreath(state, player.getViewDirection());
   },
   off(dragon, player, air) {
     const state = stateOf(dragon);

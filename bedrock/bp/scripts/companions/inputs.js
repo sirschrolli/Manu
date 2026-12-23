@@ -1,6 +1,6 @@
 // Was ein Reiter gerade drückt: Springen, Ducken, Laufrichtung – auf Tastatur, Controller und Handy dasselbe. Simulierte Spieler haben keine
 // Tasten; Proben geben die Eingabe mit `pretend` vor.
-import { ButtonState, InputButton, world } from "@minecraft/server";
+import { ButtonState, InputButton, InputMode, world } from "@minecraft/server";
 
 const pretended = new Map();
 /** `pretend(player, { jump: true })` – nur für Proben; ohne zweites Argument gilt wieder die echte Eingabe. */
@@ -17,6 +17,16 @@ export function keys(player) {
     return { jump: held(info, InputButton.Jump), sneak: held(info, InputButton.Sneak), forward: move.y, strafe: move.x };
   } catch {
     return { jump: false, sneak: false, forward: 0, strafe: 0 };          // lädt noch
+  }
+}
+
+/** Spielt er gerade auf einem Bildschirm zum Antippen? Dort gibt es keinen Knopf fürs Zuschlagen, solange man reitet. */
+export function touches(player) {
+  const fake = pretended.get(player.id);
+  try {
+    return fake ? !!fake.touch : player.inputInfo.lastInputModeUsed === InputMode.Touch;
+  } catch {
+    return false;
   }
 }
 

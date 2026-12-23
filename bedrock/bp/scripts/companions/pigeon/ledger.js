@@ -14,7 +14,7 @@ const AGAIN = 100;
 const FLIGHT = "kaw:flight", VERSION = "kaw:flight_version", CARGO = "kingdomsatwar:cargo";
 const WHOLE = { includeBlocks: false, includeEntities: true };
 
-/** Nummer -> { id, o, on: Herr, r, rn: Empfänger, p: Ort statt eines Spielers, stage, due, until, from: [x, z], v, s: Bauwerk, item } */
+/** Nummer -> { id, o, on: Herr, r, rn: Empfänger, p: Ort statt eines Spielers, stage, due, until, from: [x, z], v, s: Bauwerk, item: wie die Post heißt } */
 const post = book("kaw:post", () => ({ next: 1, flights: {} }));
 export function keep() {
   post.touch();
@@ -25,12 +25,48 @@ export const flightOf = pigeon => post.data.flights[pigeon.getDynamicProperty(FL
 export const flightsOf = player => flights().filter(flight => flight.o === player.id);
 export const travels = pigeon => pigeon.getDynamicProperty(FLIGHT) !== undefined;
 
-/** Ihr Fach: ein Platz, den das Spiel mit ihr zusammen speichert. */
-export const pouch = pigeon => pigeon.getComponent("minecraft:inventory").container;
-/** Legt ihr etwas ins Fach (oder nimmt es heraus); zu sehen ist am Bein ein Briefröhrchen oder ein Beutel. */
-export function load(pigeon, stack) {
-  pouch(pigeon).setItem(0, stack);
-  pigeon.setProperty(CARGO, !stack ? 0 : stack.typeId.endsWith("bundle") ? 2 : 1);
+// Was sie trägt, liegt in ihrem Fach, das das Spiel mit ihr zusammen speichert: vorn der Brief, dahinter die Beilage. Bündel nimmt sie nicht (in Java
+// schon): Greift ein Script in ein Bündel aus dem Rucksack eines Spielers, stürzt das Spiel ab (gemessen auf 1.26.71). Dafür darf man zu jedem Brief etwas legen.
+const pouch = pigeon => pigeon.getComponent("minecraft:inventory").container;
+const LETTER = 0, GIFT = 1;
+/** Zu sehen ist am Bein ein Briefröhrchen oder ein Beutel. */
+const show = (pigeon, what) => pigeon.setProperty(CARGO, what);
+
+/** Nimmt so viele Stück aus einem Platz; `change` ändert sie vorher. */
+function take(container, slot, amount, change) {
+  const stack = container.getItem(slot), one = stack.clone();
+  one.amount = Math.min(amount, stack.amount);
+  change?.(one);
+  if (stack.amount > one.amount) {
+    stack.amount -= one.amount;
+    container.setItem(slot, stack);
+  } else container.setItem(slot, undefined);
+  return one;
+}
+/** Der Brief aus Platz `slot` und, wenn gewünscht, eine Beilage: { slot, amount }. */
+export function pickUp(pigeon, container, slot, change, gift) {
+  const own = pouch(pigeon);
+  own.clearAll();
+  own.setItem(LETTER, take(container, slot, 1, change));
+  if (gift) own.setItem(GIFT, take(container, gift.slot, gift.amount));
+  show(pigeon, gift ? 2 : 1);
+}
+/** Gibt ihre Post in den ersten Behälter, in den sie passt, sonst fällt sie an `at` zu Boden. Nichts: Sie trug keine. */
+export function handOver(pigeon, containers, at) {
+  const own = pouch(pigeon);
+  let any = false, stored = true;
+  for (const slot of [LETTER, GIFT]) {
+    let rest = own.getItem(slot);
+    if (!rest) continue;
+    any = true;
+    for (const container of containers) rest &&= container.addItem(rest);
+    if (!rest) continue;
+    stored = false;
+    pigeon.dimension.spawnItem(rest, at);
+  }
+  own.clearAll();
+  show(pigeon, 0);
+  return any ? { stored } : undefined;
 }
 
 export function enter(pigeon, flight) {

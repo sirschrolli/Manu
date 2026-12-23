@@ -141,6 +141,18 @@ probe("Drachen", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(22);
   ok(!alive(pig) || pig.getComponent("minecraft:health").currentValue < 8, `Odem trifft (${alive(pig) ? pig.getComponent("minecraft:health").currentValue : "tot"})`);
   if (pig.isValid) pig.remove();
+  // ---- Am Handy: ohne Schlagen, allein durch den Blick auf einen Feind
+  ok(await until(() => !state.breath && !state.cooldown, 200), "der Odem ist wieder bereit");
+  dragon.teleport({ x: 0.5, y: at.y + 1.2, z: -10 }, { rotation: { x: 0, y: 0 } });
+  const husk = dimension.spawnEntity("minecraft:husk", { x: 0.5, y: at.y + 2, z: -1 });
+  await wait(20);
+  ok(!state.breath, "am Bildschirm mit Knöpfen speit er nicht von selbst");
+  pretend(me, { touch: true });
+  const lookAt = () => { const from = me.getHeadLocation(), to = husk.isValid ? husk.getHeadLocation() : from; me.setRotation({ x: -Math.atan2(to.y - from.y, Math.hypot(to.x - from.x, to.z - from.z)) * 57.3, y: -Math.atan2(to.x - from.x, to.z - from.z) * 57.3 }); };
+  ok(await until(() => (lookAt(), state.breath > 0), 40), `am Handy speit er, sobald der Reiter einen Feind ansieht (${state.lage})`);
+  pretend(me, {});
+  await wait(10);
+  if (husk.isValid) husk.remove();
   dimension.runCommand(`fill -1 ${at.y + 1} -2 1 ${at.y + 1} 0 air`);
   // ---- Sinken und landen (zurück über der Platte)
   dragon.teleport({ x: 0.5, y: at.y + 10, z: 0.5 });

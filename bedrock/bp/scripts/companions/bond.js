@@ -230,12 +230,19 @@ function where(player, entry) {
   return t("kaw.begleiter.distance", Math.round(flat(player.location, { x: entry.at[0], z: entry.at[2] })));
 }
 
+const extras = [];
+/** Wer gerade nicht in der Welt ist und trotzdem dazugehört (Brieftauben unterwegs): `fn(player)` gibt [{ text, info }] zurück. */
+export const extraCompanions = fn => void extras.push(fn);
+
 export async function openCompanions(player) {
-  const mine = companionsOf(player).sort(([, a], [, b]) => a.t.localeCompare(b.t));
+  const mine = companionsOf(player).sort(([, a], [, b]) => a.t.localeCompare(b.t)), away = extras.flatMap(fn => fn(player));
   return list(player, {
     title: t("kaw.begleiter.menu"),
-    body: t(mine.length ? "kaw.begleiter.body" : "kaw.begleiter.none"),
-    entries: mine.map(([id, entry]) => ({ text: entryName(entry), info: join("§8", t(MODES[entry.m]), " · ", where(player, entry)), run: () => openCompanion(player, id) })),
+    body: t(mine.length || away.length ? "kaw.begleiter.body" : "kaw.begleiter.none"),
+    entries: [
+      ...mine.map(([id, entry]) => ({ text: entryName(entry), info: join("§8", t(MODES[entry.m]), " · ", where(player, entry)), run: () => openCompanion(player, id) })),
+      ...away.map(({ text, info }) => ({ text: join(text, " – ", info) })),
+    ],
   });
 }
 
@@ -257,4 +264,4 @@ async function openCompanion(player, id) {
   });
 }
 
-menuEntry({ order: 45, text: t("kaw.begleiter.menu"), icon: "textures/kaw/item/dragon_food", run: openCompanions, show: player => companionsOf(player).length > 0 });
+menuEntry({ order: 45, text: t("kaw.begleiter.menu"), icon: "textures/kaw/item/dragon_food", run: openCompanions, show: player => companionsOf(player).length > 0 || extras.some(fn => fn(player).length) });

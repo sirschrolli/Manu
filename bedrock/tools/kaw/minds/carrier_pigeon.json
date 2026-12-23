@@ -1,7 +1,7 @@
 {
   "remove": ["minecraft:behavior.hurt_by_target"],
   "properties": {"kingdomsatwar:cargo": {"type": "int", "range": [0, 2], "default": 0, "client_sync": true}},
-  "components": {"minecraft:inventory": {"inventory_size": 1, "private": true}},
+  "components": {"minecraft:inventory": {"inventory_size": 2, "private": true}},
   "component_groups": {
     "kaw:wild": {
       "minecraft:interact": {

@@ -51,10 +51,25 @@ kaw.begleiter.snow_leopard.hint=Dein Schneeleopard kämpft an deiner Seite: Er s
 kaw.begleiter.ember_salamander.hint=Dein Glutsalamander läuft über Lava, und sein Biss setzt Feinde in Brand. Wasser verträgt er nicht. Antippen: sitzen oder folgen
 kaw.begleiter.mushroomling.hint=Dein Pilzling hüllt dich in heilende Sporen, wenn du schwer verwundet bist. Antippen: ducken oder folgen
 kaw.begleiter.mimic.hint=Antippen: hineinsehen · Geduckt antippen: sie wartet als Truhe · Gold heilt sie
-kaw.begleiter.carrier_pigeon.hint=Deine Brieftaube trägt Post: Tipp sie mit Papier, einem Buch, einer Karte oder einem Bündel in der Hand an und wähle, wer es bekommen soll. Antippen mit leerer Hand: sitzen oder folgen
+kaw.begleiter.carrier_pigeon.hint=Deine Brieftaube trägt Post: Tipp sie mit Papier, einem Buch oder einer Karte in der Hand an, wähle, wer es bekommen soll, und leg etwas bei, wenn du magst. Antippen mit leerer Hand: sitzen oder folgen
 kaw.begleiter.giant_turtle.hint=Leg deiner Riesenschildkröte einen Sattel auf: Sie trägt zwei Reiter, taucht, wohin du schaust, und auf ihr geht dir die Luft nicht aus. Springen: Flossenschlag
 # Spielleiter
 kaw.begleiter.admin.dragon=Gezähmten Drachen geben
 kaw.begleiter.admin.beasts=Reittiere und Begleiter
 kaw.begleiter.admin.mounts=Reittiere (Sattel im Rucksack)
 kaw.begleiter.admin.pets=Begleiter
+# Taubenpost
+kaw.begleiter.post.bed=Nach Hause – in die Truhe bei deinem Bett
+kaw.begleiter.post.bed_name=deinem Bett
+kaw.begleiter.post.town=Nach %s – in die Truhe beim Banner
+kaw.begleiter.post.write=Was willst du schreiben?
+kaw.begleiter.post.write_hint=Ein paar Zeilen – oder nichts, dann fliegt das Blatt leer
+kaw.begleiter.post.send=Abschicken
+kaw.begleiter.post.letter=§7Brief von %s
+kaw.begleiter.post.stored=Deine Brieftaube hat %s in die Truhe bei %s gelegt und fliegt heim
+kaw.begleiter.post.dropped=Deine Brieftaube hat %s bei %s abgelegt – dort steht keine Truhe mit Platz – und fliegt heim
+kaw.begleiter.post.underway=mit Post unterwegs zu %s
+kaw.begleiter.post.gift=Etwas beilegen?
+kaw.begleiter.post.no_gift=nichts
+kaw.begleiter.post.no_bundle=Bündel sind ihr zu schwer: Gib ihr ein Blatt Papier und leg etwas bei
+kaw.begleiter.dragon.ride_hint_touch=Springen: abheben und steigen · Nach unten schauen: sinken · Feind ansehen: Odem
