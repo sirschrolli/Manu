@@ -403,7 +403,7 @@ const RING = 768, AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], 
 /** Baut etwas Vorgemerktes sofort und gibt den fertigen Ort zurück – auch wenn es ein Feld weiter ziehen musste. */
 export async function realize(place) {
   let now = place;
-  for (let i = 0; i < 8 && now && !now.standing && !PRIVATE.has(now.world); i++) {
+  for (let i = 0; i < 20 && now && !now.standing && !PRIVATE.has(now.world); i++) {
     await settleCell(now.world, cell(now.x), cell(now.z));
     now = placeById(place.id);
   }

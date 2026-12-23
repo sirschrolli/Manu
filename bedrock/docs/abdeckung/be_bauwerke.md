@@ -1,0 +1,34 @@
+# Abdeckung: Bauwerke und eigene Welten
+
+„Fertig“ heißt: Es steht im Addon und ist auf Mojangs Server geprüft. Alle 132 Bauwerke der Java-Mod kommen aus ihrem eigenen Baumeister (aufgezeichnet,
+nicht nachgebaut); jede Kachel wurde gesetzt und Block für Block verglichen (4.289 Kacheln, 3,87 Millionen Blöcke). Dazu vier Orte, die in Java Merkmale der
+Landschaft sind (Mondhain, Zauberbühne, Mondsteinbruch, Burgruine). Proben: `tests/tore.js`, `welten.js`, `welten_orte.js`, `spiegel.js`, `sternensturz.js`,
+`pruefungen.js`, `fest.js`, für fremde Weltsamen `tests/lang/samen.js`.
+
+| Kapitel | Stand | was fehlt oder anders ist als in Java |
+|---|---|---|
+| Neu in 1.0 Beta 12: Richtig in der Hand, schöne Burgen (Teil „Burgen und Bauwerke“) | fertig | Die Stammburgen, die Burgen der kleinen Reiche, Raubritterburg, Dornenschloss und die übrigen Bauwerke sind die neuen Fassungen. |
+| Neu in 3.3.9: Archäologie (Teil „Grabungen“) | fertig | Grabungen und Dünenruinen stehen samt Fundstellen, Archäologe, Truhen und Mosaik; Pinsel, Fundstücke, Handel und Karten prüft `tests/finds.js`. |
+| Neu in 2.0: Welten voller Wunder (Teil „Die Wunder der Welten“) | fertig | Alle 48 Wunder stehen in ihrer Welt, auf dem Grund, zu dem sie gehören. |
+| Bauwerke der Schattenwelt | fertig |  |
+| Die Leere | fertig | Man geht durch einen Riss und steht nach gut sechs Sekunden auf der Ankerinsel (so lange entsteht das Land). Die Bruchstücke treiben in zwei Lagen, die großen unten, flache Splitter hoch darüber. |
+| Der Abgrund | fertig | Drei gewellte Lagen aus Bruchstücken statt eines Raums voller Rauschen, dazu die gekippten Splitter der Java-Mod. |
+| Bauwerke der Oberwelt | fertig | Die Bauwerke von Minecraft lassen sich auf Bedrock nicht abschalten: Dörfer, Festungen und Minen des Spiels gibt es daneben weiter; unsere halten Abstand. Enderaugen fliegen zum Sternensturz, sein Portal öffnet sich mit dem zwölften Auge. |
+| Bauwerke des Nethers | fertig |  |
+| Bauwerke des Ends | fertig | Die Elytren hängen in drei von fünf Sternwarten. |
+| Das Urmeer | fertig | Weniger als halb so tief wie in Java (Wasser zu setzen kostet auf Bedrock mehr als jeder Stein). Der Tang wächst noch, wenn man schon angekommen ist. |
+| Das Feenreich | fertig | Die Sonne steht dort nicht still: Die Tageszeit gilt auf Bedrock für alle Welten. |
+| Bauwerke in der Welt | fertig | Burgruinen in Ebenen, Wäldern und Taiga, manche mit Banditen. |
+
+## Was für alle eigenen Welten gilt
+
+- Das Land entsteht vor den Spielern her. Es ist 14 Schichten dick (Urmeer 7), darunter liegt Grundgestein; Höhlen gibt es dort nicht. Sichtweite 144 Blöcke,
+  auf Handys 92, dahinter Dunst. Jede Gegend hat ihren Dunst, ihre Klänge, ihre Wesen und ihren Bewuchs.
+- Jedes Tor führt hin und zurück (Schattentor, Feentor, Leerenriss, Abgrundriss, Gezeitentor). Wer ins Nichts stürzt, wird verwundet am nächsten Anker oder dort
+  ausgespuckt, wo er zuletzt sicher stand. Bricht ein Rahmen, erlischt sein Tor.
+- Schlafen kann man wie in Java nur im Urmeer; im Feenreich und in der Schattenwelt merkt sich das Bett trotzdem, wo man erwacht.
+
+## Was nur ein echtes Gerät zeigen kann
+
+Wie schnell das Land auf einem Handy nachwächst (der Takt richtet sich nach dem Gerät, `world/pace.js`), wie Himmel und Dunst der Welten aussehen und ob der
+Übergang durch ein Tor (dunkler Bildschirm) lang wirkt.

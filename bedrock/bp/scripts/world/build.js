@@ -93,12 +93,12 @@ export function footprint(rows, box) {
 }
 
 /** Macht den Platz für einen Grundriss frei und eben; `floor`: Höhe des obersten Bodenblocks. */
-async function prepare(relief, rows, x, z, floor, { margin = 7, clear = 6, fluid, sea } = {}) {
+async function prepare(relief, rows, x, z, floor, { margin = 7, clear = 6, fluid, sea, base } = {}) {
   if (!rows?.length) return;
   const [x0, z0, x1, z1] = footprint(rows);
   trace("ebne", x + x0, z + z0, x + x1, z + z1, "auf", floor);
-  if (!fluid) await work(clearTrees(relief.dimension, x + x0 - 3, floor - 2, z + z0 - 3, x + x1 + 3, floor + 38, z + z1 + 3, exists), "Roden");
-  await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea }), "Ebnen");
+  if (!fluid) await work(clearTrees(relief.dimension, x + x0 - 3, floor - 2, z + z0 - 3, x + x1 + 3, Math.min(floor + 38, relief.dimension.heightRange.max - 1), z + z1 + 3, exists), "Roden");
+  await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea, base }), "Ebnen");
 }
 
 /** Ein Bauwerk aus einem Stück. */
@@ -106,7 +106,7 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   // je schräger das Land, desto weiter der Übergang
   const margin = 7 + Math.min(9, Math.round(spread / 3));
   if (flat && (site.ground === "land" || site.ground === "coast" || site.ground === "edge" || site.ground === "rock")) {
-    await prepare(relief, spec.rows, x, z, y - 1 + (site.ground === "rock" ? 31 : 0), { margin, sea: site.world === "overworld" ? 62 : undefined });
+    await prepare(relief, spec.rows, x, z, y - 1 + (site.ground === "rock" ? 31 : 0), { margin, sea: site.world === "overworld" ? 62 : undefined, base: site.world === "end" ? "minecraft:end_stone" : undefined });
   } else if (flat && site.ground === "seabed") {
     await prepare(relief, spec.rows, x, z, y - 1, { fluid: "minecraft:water", clear: 0, margin: 6 });
   }

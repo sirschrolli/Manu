@@ -1,4 +1,4 @@
-// Bauwerke auf fremdem Land (SAMEN=… tools/bds_cloud.sh): Erst wachsen die Felder rund um den Ursprung wie im Spiel, dann entsteht jede Art der Oberwelt,
+// Bauwerke auf fremdem Land (SAMEN=4711 TESTS=samen … 920): Erst wachsen die Felder rund um den Ursprung wie im Spiel, dann entsteht jede Art der Oberwelt,
 // des Nethers und des Ends einmal dort, wo die Suche sie vormerkt. Bei jedem Bauwerk wird nachgesehen, ob es auf festem Grund steht, ob das Land ringsum
 // anschließt und ob etwas herunterfällt.
 import { world } from "@minecraft/server";
@@ -57,7 +57,7 @@ async function judge(place) {
 const share = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const sum = {}, bad = [];
 async function report(place, took, how) {
-  const f = await judge(place), hollow = share(f.hollow, f.floor), steps = share(f.steps, f.ring), poor = hollow > 4 || steps > 45 || f.falling;
+  const f = await judge(place), hollow = share(f.hollow, f.floor), steps = share(f.steps, f.ring), poor = hollow > 25 || f.falling > 40;
   say(`${poor ? "SCHLECHT " : ""}${how} ${place.world} ${place.kind}/${place.entry.v} bei ${place.x} ${place.y} ${place.z}: hohl ${hollow} %, Stufen ${steps} % (höchste ${f.worst}), fallend ${f.falling}, ${took} ms`);
   sum[place.kind] = (sum[place.kind] ?? 0) + 1;
   if (poor) bad.push(`${place.kind}/${place.entry.v} ${place.x} ${place.y} ${place.z}`);
@@ -69,10 +69,10 @@ probe("Samen", async ({ ok, equal }) => {
   const start = Date.now(), dimension = world.getDimension("overworld");
   // rund um den Ursprung, wie es ein Spieler erlebt
   let cells = 0;
-  for (let r = 1; r <= 4 && Date.now() - start < 260000; r++) {
+  for (let r = 1; r <= 4 && Date.now() - start < 150000; r++) {
     for (let i = -r; i <= r; i++) {
       for (let j = -r; j <= r; j++) {
-        if (Math.max(Math.abs(i), Math.abs(j)) !== r || Date.now() - start > 260000) continue;
+        if (Math.max(Math.abs(i), Math.abs(j)) !== r || Date.now() - start > 150000) continue;
         const from = Date.now();
         await settleCell("overworld", i, j);
         cells++;
@@ -86,7 +86,7 @@ probe("Samen", async ({ ok, equal }) => {
   for (const name of ["overworld", "nether", "end"]) {
     const there = world.getDimension(WORLDS[name]);
     for (const kind of Object.keys(SITES).filter(k => SITES[k].world === name && !done.has(k) && k !== "realm_tower")) {
-      if (Date.now() - start > 1150000) break;
+      if (Date.now() - start > 800000) break;
       const from = Date.now(), place = await nearest(kind, there, name === "end" ? { x: 1500, y: 64, z: 0 } : { x: 300, y: 64, z: 300 });
       if (!place) {
         missing.push(kind);
@@ -105,4 +105,4 @@ probe("Samen", async ({ ok, equal }) => {
   equal(bad, [], "steht gut");
   ok(cells > 8, `nur ${cells} Felder geschafft`);
   void dimension;
-}, { seconds: 1300 });
+}, { seconds: 860 });

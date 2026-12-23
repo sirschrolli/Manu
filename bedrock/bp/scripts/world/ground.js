@@ -217,9 +217,9 @@ const smooth = t => t * t * (3 - 2 * t);
 /**
  * Ebnet den Bauplatz: Innerhalb des Grundrisses liegt der Boden danach auf `floor` (oberster Block), ringsum geht er über `margin` Blöcke sanft
  * in das Gelände über. Hügel werden abgetragen, Senken aufgefüllt – mit dem, was dort ohnehin liegt. `fluid`: womit Abgetragenes gefüllt wird
- * (unter Wasser: Wasser).
+ * (unter Wasser: Wasser). `base`: woraus unter dem Bauwerk ein Sims wächst, wo gar kein Boden ist (Rand einer Insel im End).
  */
-export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, clear = 0, sea } = {}) {
+export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, clear = 0, sea, base } = {}) {
   const { cells, wide, long, x0, z0, far } = distances(rows, margin);
   const dimension = relief.dimension;
   let work = 0;
@@ -229,8 +229,11 @@ export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, c
       if (d >= far) continue;
       const x = ox + x0 + i, z = oz + z0 + j, g = relief.at(x, z);
       if (++work % 12 === 0) yield;
-      if (!g) continue;
       const inside = d <= 1;
+      if (!g) {
+        if (inside && base) dimension.fillBlocks(new BlockVolume({ x, y: floor - 2 - ((x * 7 + z * 13) & 3), z }, { x, y: floor, z }), base);
+        continue;
+      }
       let target = inside ? floor : Math.round(floor + (g.y - floor) * smooth(d / far));
       // ein Ufer bleibt ein Ufer: außerhalb des Grundrisses wird Wasser nicht zugeschüttet
       if (!inside && g.water && fluid === AIR && target > g.y && (sea === undefined || target <= sea)) target = g.y;

@@ -43,6 +43,8 @@ Meeresgrund, `water` auf dem Wasser, `lava` auf dem Lavameer, `air` schwebend.
 placeAt(dimension, location)?.kind                    // „crypt“, wenn dort eine steht
 placesNear(dimension, location, 500, "realm_castle")  // alle im Umkreis, das nächste zuerst
 await nearest("volcano", dimension, location)         // das nächste, auch wenn es noch niemand gesehen hat (es wird dort vorgemerkt)
+await realize(place)                                  // baut etwas Vorgemerktes sofort und gibt den fertigen Ort zurück
+placeById(place.id)                                   // findet ihn wieder, auch wenn er ein Feld weiter ziehen musste
 place.anchor("throne"), place.marks("dungeon_gate"), place.people(), place.box, place.info
 place.data.besiegt = true; place.save();              // was ein Thema sich zu diesem Ort merken will
 ```
@@ -51,6 +53,8 @@ Nachrichten: `place_built { place }`, `place_entered { player, id, first, place 
 
 Die Oberwelt, der Nether und das End sind in Felder von 256 Blöcken geteilt. Kommt jemand einem Feld nahe, würfelt `plan.js` nach den Häufigkeiten der
 Java-Mod, was dort steht, sucht den besten Platz, ebnet ihn und baut. Einmaliges (Drachennester, Siegelkreis, Atoll) ist vom ersten Tag an vorgemerkt.
+Passt etwas Vorgemerktes in seinem Feld nirgends hin (Meer, steiler Hang), zieht es höchstens zweimal in ein Nachbarfeld mit dem richtigen Biom; danach
+entsteht es, und das Gelände fügt sich. Enderaugen (`world/eye.js`) fliegen zum nächsten Sternensturz; die ersten drei liegen im Ring wie die Festungen.
 
 ## Die eigenen Welten
 
@@ -64,6 +68,9 @@ Bedrock erlaubt eigenen Welten ohne Experiment nur den leeren Erzeuger und ein e
   wird verwundet am nächsten Tor oder dort ausgespuckt, wo er zuletzt sicher stand.
 - **Tore** (`worlds/gates.js`): Schattentor, Feentor, Leerenriss, Abgrundriss, Gezeitentor, jedes mit Gegenstück und Rückweg.
 - **Bauwerke** (`worlds/sites.js`): Das Land kennt sie, bevor es entsteht, und formt sich danach.
+- **Bewuchs** (`worlds/flora.js`) und **Erze** (`worlds/ores.js`) kommen nach Boden und Wasser.
+- **Spiegelreich** (`worlds/mirror.js`): hinter jedem alten Spiegel eine eigene Insel mit drei Kammern, Spiegelbildern und einem Schatz.
+- **Schlaf** (`worlds/rest.js`): nirgends außer im Urmeer; Feenreich und Schattenwelt merken sich das Bett.
 - **Etwas hinzufügen**: `adorn("Name", function* (realm, piece) { … })` aus `settle.js` läuft für jede fertige Scholle. Es liest die Welt nicht, sondern
   nimmt Höhen und Haut aus `piece.layers`. Wo ein Bauwerk steht, ist `piece.taken[säule]` gesetzt.
 
@@ -83,19 +90,23 @@ sonst lägen sie hinter dem Dunst. Höhlen gibt es dort nicht. Der Abgrund beste
 
 Ein Handy braucht das Drei- bis Fünffache. Deshalb hat keine Kachel mehr als rund 3.000 gesetzte Blöcke, und kein Füllen mehr als 4.096.
 
-Stolpersteine: `Block.isSolid` ist bei allen Blöcken der Mod falsch, dafür gibt es `isFirm` in `world/ground.js`. Sand und Kies ohne festen Grund fallen sofort;
+Stolpersteine: `Block.isSolid` gibt es nur in Versuchsfassungen (sonst immer undefined); ob man auf einem Block stehen kann, sagt `isFirm` aus
+`world/ground.js`. Der zweite Wert von `getTopmostBlock` ist die Höhe, von der aus **abwärts** gesucht wird. Ein simulierter Spieler lädt keine Chunks. Sand und Kies ohne festen Grund fallen sofort;
 der Umwandler legt ihnen Sandstein oder Andesit unter. Schichtweises Setzen (`animationMode`) lässt Türen, Laternen und Ranken abfallen.
 
 ## Prüfen
 
-- `TESTS=welten` Ankunft, Land im Umkreis, Sturz in allen fünf Welten; `TESTS=tore` die fünf Tore hin und zurück; `TESTS=welten_orte` Bauwerke dort.
-- `TESTS=admin` Reisen über das Spielleiter-Menü; `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.
+- `TESTS=tore` jedes Tor für sich hin und zurück, gebrochener Rahmen, Ankunft im Gedränge; `TESTS=welten` Ankunft, Land im Umkreis, Sturz in allen fünf Welten.
+- `TESTS=welten_orte` Bauwerke dort; `TESTS=welten_ruhe` Schlaf und Bett; `TESTS=spiegel` das Spiegelreich; `TESTS=admin` Reisen über das Spielleiter-Menü.
+- `TESTS=sternensturz` Endportal und Enderauge; `TESTS=pruefungen` Prüfungsspawner und Tresore; `TESTS=fest` ob `isFirm` für jeden Block des Spiels stimmt.
+- `SAMEN=4711 TESTS=samen` (15 Minuten): alle Arten der Oberwelt, des Nethers und des Ends auf einem fremden Weltsamen – zu finden, gebaut, auf festem Grund.
+- `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.
 
 ## Alle Arten
 
 Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `place.marks("name")`, Anker `place.anchor("name")`.
 
-### Oberwelt (69 Arten)
+### Oberwelt (70 Arten)
 
 | Kennung | Name | Grund | Spielarten | Anker | Blöcke der Mod (`marks`) | Bewohner |
 |---|---|---|---|---|---|---|
@@ -108,6 +119,7 @@ Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `pla
 | `brood_grotto` | Brutgrotte | rock | 3 |  |  | brood_mother |
 | `buried_abbey` | Verschüttetes Kloster | rock | 3 |  |  |  |
 | `caravanserai` | Karawanserei | land | 3 |  |  |  |
+| `castle_ruin` |  | land | 6 | origin |  | bandit, bandit_archer |
 | `charcoal_camp` | Köhlerei | land | 10 |  |  |  |
 | `clam_field` | Muschelfeld | seabed | 4 |  |  |  |
 | `coral_palace` | Korallenpalast | seabed | 2 |  |  | elder_guardian |
@@ -195,7 +207,7 @@ Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `pla
 | `end_quarry` | Endsteinbruch | land | 3 |  |  | chest_minecart, enderman, endermite |
 | `phase_sanctuary` | Phasenheiligtum | air | 3 |  | void_throne |  |
 | `purpur_watchtower` | Purpurwarte | land | 3 |  |  | shulker |
-| `starwatch` | Sternwarte | air | 2 |  | starstone | shulker |
+| `starwatch` | Sternwarte | air | 2 |  | starstone, elytra | shulker |
 | `void_angler` | Leerenangler | edge | 4 |  |  | enderman, endermite |
 
 ### Schattenwelt (13 Arten)
