@@ -7,6 +7,7 @@
 //   function* sleep(body) { yield* go(body, bett); rest(body, "lie"); try { while (true) yield 40; } finally { rest(body); } }
 //
 // `yield n` wartet n Ticks. Ändert sich der Name, den `decide` nennt, bricht die alte Aufgabe ab (ihr `finally` räumt auf) und die neue beginnt.
+// Will ein anderes Thema (oder eine Probe) ihn selbst lenken, ruft es vorher `lead(wesen)` – dann ruht sein Kopf bis `lead(wesen, false)`.
 // Endet eine Aufgabe von selbst, wird neu gefragt. Fehler landen im Protokoll, und nach fünf Sekunden geht es weiter.
 import { system, world } from "@minecraft/server";
 import { report } from "./time.js";
@@ -36,10 +37,13 @@ function meet(entity) {
 }
 /** Neu ansehen, um wen es sich handelt (etwa, wenn ein Bürger gerade erst seinen Beruf bekommen hat). */
 export function rethink(entity) {
+  const held = led.has(entity.id);
   forget(entity.id);
+  if (held) led.add(entity.id);
   meet(entity);
 }
 function forget(id) {
+  led.delete(id);
   const body = bodies.get(id);
   if (!body) return;
   bodies.delete(id);
@@ -58,6 +62,18 @@ export function quit(body) {
     if (body.entity.isValid) report(`Aufräumen von ${body.kind}`, error);
   }
 }
+/** Wen gerade jemand anderes lenkt. */
+const led = new Set();
+/** Übernimmt die Führung eines Wesens (sein Kopf ruht) oder gibt sie zurück. Zwei dürfen es nie zugleich lenken: Es liefe nur hin und her. */
+export function lead(entity, on = true) {
+  const body = bodies.get(entity.id);
+  if (on) led.add(entity.id);
+  else led.delete(entity.id);
+  if (!body) return;
+  quit(body);
+  body.wake = body.ask = 0;
+}
+
 /** Sofort neu entscheiden. */
 export function nudge(body) {
   body.ask = 0;
@@ -79,6 +95,10 @@ system.runInterval(() => {
     if (now < body.wake) continue;
     if (!body.entity.isValid) {
       forget(body.id);
+      continue;
+    }
+    if (led.has(body.id)) {
+      body.wake = now + 20;
       continue;
     }
     try {

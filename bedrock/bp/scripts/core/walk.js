@@ -2,7 +2,7 @@
 // (A* über die Blöcke, verteilt auf mehrere Ticks) und schiebt das Wesen ihm entlang. So laufen Bürger, Dorfbewohner und Soldaten zuverlässig:
 // durch Türen und Zauntore (die sie hinter sich schließen), Treppen und Leitern hinauf und hinab, um Zäune, Feuer und Felder herum.
 //
-//   const state = walkTo(bürger, { x, y, z }, { speed: STROLL, reach: 1.5 });   // immer wieder aufrufen; dasselbe Ziel stört nichts
+//   const state = walkTo(bürger, { x, y, z }, { speed: STROLL, reach: 1.5 });   // immer wieder aufrufen; das Ziel darf sich bewegen
 //      "there"  ist da (näher als `reach`)       "going"  unterwegs (oder sucht noch)
 //      "lost"   es gibt keinen Weg; er steht so nah am Ziel, wie es ging – nach acht Sekunden (sieht es niemand: nach zwei) wird er hingesetzt
 //               und gilt als da; `wait` ändert die Frist (Ticks), mit jump: false bleibt er stehen
@@ -365,9 +365,11 @@ function* work() {
   busy = false;
 }
 
-function ask(walk) {
+/** Sucht den Weg neu. `keep`: Er geht den alten weiter, bis der neue gefunden ist. */
+function ask(walk, keep) {
   walk.token = ++tokens;
-  walk.points = undefined;
+  walk.pending = true;
+  if (!keep) walk.points = undefined;
   queue.push({ walk, token: walk.token });
   if (!busy) {
     busy = true;
@@ -394,16 +396,36 @@ export function walkTo(entity, to, { speed = WALK, reach = 1, up = 1.6, jump = t
     walk.asked = system.currentTick;
     return "there";
   }
-  if (!walk || walk.settled || (walk.to.x - to.x) ** 2 + (walk.to.y - to.y) ** 2 + (walk.to.z - to.z) ** 2 > 0.3 || walk.reach !== reach) {
-    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, wait, limit, index: 0, since: system.currentTick, stuck: 0, tries: 0, best: Infinity, fresh: true };
+  if (!walk || walk.settled) {
+    walk = { entity, id: entity.id, to: { x: to.x, y: to.y, z: to.z }, reach, up, speed, jump, wait, limit, index: 0, since: system.currentTick, stuck: 0, tries: 0, next: system.currentTick + REPLAN, turns: 0 };
     walks.set(entity.id, walk);
     tally.walks++;
     ask(walk);
+  } else {
+    const shift = (walk.to.x - to.x) ** 2 + (walk.to.y - to.y) ** 2 + (walk.to.z - to.z) ** 2;
+    if (shift > 0.3 || walk.reach !== reach) aimAnew(walk, to, reach, up, shift);
   }
   walk.speed = speed;
   walk.jump = jump;
   walk.asked = system.currentTick;
   return walk.lost ? "lost" : "going";
+}
+
+/** So oft (Ticks) wird höchstens neu gesucht, wenn sich das Ziel bewegt. */
+const REPLAN = 10;
+/** Das Ziel ist ein anderes (oder läuft davon): Er geht weiter und biegt ab, sobald der neue Weg gefunden ist – sonst käme niemand voran, der jemanden verfolgt. */
+function aimAnew(walk, to, reach, up, shift) {
+  walk.to = { x: to.x, y: to.y, z: to.z };
+  walk.reach = reach;
+  walk.up = up;
+  walk.lost = undefined;
+  walk.tries = 0;
+  walk.again = true;
+  if (shift < 9) return;
+  walk.since = system.currentTick;
+  // Springt das Ziel dauernd hin und her, lenken ihn zwei zugleich – das soll man merken
+  if (system.currentTick - (walk.counted ?? 0) > 200) walk.counted = system.currentTick, walk.turns = 0;
+  if (++walk.turns === 25) report("Gehen", new Error(`${walk.entity.typeId} bekommt ständig andere Ziele: Lenken ihn zwei zugleich? (lead in core/mind.js)`));
 }
 
 function finish(walk) {
@@ -416,10 +438,13 @@ export const walking = entity => walks.has(entity.id) && !walks.get(entity.id).s
 
 function take(walk, { points, reached }) {
   tally.searches++;
+  walk.pending = false;
   walk.points = points;
   walk.index = points.length > 1 ? 1 : 0;
+  // während der Suche ist er weitergegangen: nicht zum Ausgangspunkt zurück
+  const p = walk.entity.location, away = q => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 + (q.y - p.y) ** 2;
+  for (let i = walk.index + 1; i < Math.min(points.length, 4); i++) if (away(points[i]) < 1.2 && away(points[i]) < away(points[walk.index])) walk.index = i;
   walk.reached = reached;
-  walk.last = undefined;
   walk.near = Infinity;
 }
 
@@ -461,12 +486,19 @@ function leap(walk) {
 function step(walk, now) {
   const { entity } = walk;
   if (now - walk.asked > 100) return void walks.delete(walk.id);          // niemand fragt mehr danach
-  if (!walk.points || walk.settled) return;
+  if (walk.settled) return;
+  if (walk.again && now >= walk.next) {
+    walk.again = false;
+    walk.next = now + REPLAN;
+    ask(walk, true);
+  }
+  if (!walk.points) return;
   const p = entity.location;
   if (near(p, walk.to, walk.reach, walk.up)) return finish(walk);
   const { points } = walk;
   // am Ende des Wegs: entweder da (dann meldet es walkTo) oder so nah, wie es ging
   if (walk.index >= points.length) {
+    if (walk.pending || walk.again) return;                               // der neue Weg kommt gleich
     if (walk.reached && walk.tries < 3) {
       walk.tries++;
       return ask(walk);

@@ -1,5 +1,5 @@
 // Feste Zahlen der Siedlung, wie in der Java-Mod: Stufen, Berufe, Bauten, Ansehen, Steuern, Erlasse, Namen.
-import { ICONS } from "../data/town_goods.js";
+import { ICONS, OWN_ICONS } from "../data/town_goods.js";
 import { pick } from "../core/vec.js";
 import { t } from "../core/text.js";
 
@@ -7,7 +7,7 @@ const V = "textures/items/", K = "textures/kaw/item/", B = "textures/kaw/block/"
 /** Bild eines Gegenstands für ein Fenster; Unbekanntes bleibt ohne Bild. */
 export const icon = id => {
   const plain = id.slice(id.indexOf(":") + 1);
-  return id.startsWith("kingdomsatwar:") ? `${K}${plain}` : ICONS[plain] ? `textures/${ICONS[plain]}` : undefined;
+  return id.startsWith("kingdomsatwar:") ? (!OWN_ICONS[plain] ? `${K}${plain}` : OWN_ICONS[plain].startsWith("textures/") ? OWN_ICONS[plain] : `textures/kaw/${OWN_ICONS[plain]}`) : ICONS[plain] ? `textures/${ICONS[plain]}` : undefined;
 };
 
 /** Stufe: Name, Bewohner ab, Umkreis in Blöcken. */

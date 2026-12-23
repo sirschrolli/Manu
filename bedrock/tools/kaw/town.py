@@ -336,6 +336,30 @@ def resting(ctx) -> None:
         file.write_text(js(data), encoding="utf-8")
 
 
+def own_icons(ctx, wanted: set) -> dict:
+    """Bilder der genannten eigenen Gegenstände und Blöcke, wenn sie nicht einfach textures/kaw/item/<name> heißen (für Fenster)."""
+    def path(value):
+        while isinstance(value, (list, dict)):
+            value = value[0] if isinstance(value, list) else value.get("textures") or value.get("path") or value.get("default")
+        return value
+
+    out = {}
+    for folder, table in (("blocks", ctx.terrain_textures), ("items", ctx.item_textures)):
+        for file in sorted((ctx.bp / folder).glob("*.json")):
+            if file.stem not in wanted:
+                continue
+            body = next((v for k, v in json.loads(file.read_text(encoding="utf-8")).items() if k.startswith("minecraft:")), {})
+            parts = body.get("components", {})
+            if folder == "items":
+                key = path((parts.get("minecraft:icon") or {}).get("textures") if isinstance(parts.get("minecraft:icon"), dict) else parts.get("minecraft:icon"))
+            else:
+                key = path(next(iter((parts.get("minecraft:material_instances") or {}).values()), {}).get("texture"))
+            image = path(table.get(key)) if key else None
+            if image and image != f"textures/kaw/item/{file.stem}":
+                out[file.stem] = image.removeprefix("textures/kaw/")
+    return out
+
+
 def run(ctx) -> None:
     resting(ctx)
     ctx.write("bp", "scripts/data/ground.js", "// Erzeugt von tools/kaw/town.py: was eigene Blöcke für einen Fußgänger sind (Nummern siehe core/walk.js); alle anderen sind volle Blöcke.\n"
@@ -363,5 +387,5 @@ def run(ctx) -> None:
     if missing:
         ctx.warn(f"ohne Bild im Handel: {missing[:20]}")
     ctx.write("bp", "scripts/data/town_goods.js", "// Erzeugt von tools/kaw/town.py: Baustoff [Art, Einheiten], Nährwert, Marktposten [Stück, Bronze, Warengruppe], Bilder der Gegenstände von Minecraft\n"
-              f"export const MATERIAL = {js(values['material'])};\nexport const FOOD = {js(values['food'])};\nexport const MARKET = {js(values['market'])};\nexport const ICONS = {js(icons)};\n")
+              f"export const MATERIAL = {js(values['material'])};\nexport const FOOD = {js(values['food'])};\nexport const MARKET = {js(values['market'])};\nexport const ICONS = {js(icons)};\nexport const OWN_ICONS = {js(own_icons(ctx, set(re.findall(r'kingdomsatwar:(\w+)', js([table, values])))))};\n")
     ctx.report(f"{sum(len(v) for v in all_.values())} Entwürfe, {len(plans.palette)} Zustände, {plans.specials} kleine Bauwerke, {len(table['offers'])} Angebote")

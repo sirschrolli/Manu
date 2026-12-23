@@ -1,6 +1,7 @@
 // Gehen Wesen dorthin, wohin das Script sie schickt? Ein Hindernislauf: Tür, Tor, Sackgasse, Treppe, Leiter, Graben, Feld, wechselndes Ziel, kein Weg.
 import { BlockPermutation, system } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
+import { bodyOf, lead } from "../core/mind.js";
 import { HURRY, WALK, standNear, stopWalk, tally, walkTo } from "../core/walk.js";
 
 const CITIZEN = "kingdomsatwar:citizen";
@@ -66,12 +67,11 @@ probe("walk", async ({ ok, player, dimension, at, wait }) => {
 
   await wait(5);
   const spot = ([x, y, z]) => ({ x: X + x + 0.5, y: Y + y, z: Z + z + 0.5 });
-  for (const one of lanes) one.entity = dimension.spawnEntity(CITIZEN, spot(one.from));
+  for (const one of lanes) one.entity = dimension.spawnEntity(CITIZEN, spot(one.from)), lead(one.entity);
   await wait(20);
   const start = system.currentTick;
-  let open = lanes.length, worst = 0, sum = 0, ticks = 0, doorWasOpen = false;
+  let open = lanes.length, doorWasOpen = false;
   for (; open && system.currentTick - start < 700;) {
-    const before = Date.now();
     for (const one of lanes) {
       if (one.done) continue;
       if (one.name === "Wechsel" && !one.turned && system.currentTick - start > 40) one.to = [23, 0, 25], one.turned = true;
@@ -82,7 +82,6 @@ probe("walk", async ({ ok, player, dimension, at, wait }) => {
       }
       if (state === "lost") one.lost ??= system.currentTick - start;
     }
-    worst = Math.max(worst, Date.now() - before), sum += Date.now() - before, ticks++;
     doorWasOpen ||= dimension.getBlock({ x: X + 1, y: Y, z: Z + 2 }).permutation.getState("open_bit");
     await wait(2);
   }
@@ -124,6 +123,7 @@ probe("walk", async ({ ok, player, dimension, at, wait }) => {
   fill(23, -1, 4, 26, -1, 6, "stone"), fill(28, -1, 3, 30, -1, 8, "stone");
   // eine Menge auf einmal, erst beobachtet, dann in Abwesenheit
   const crowd = Array.from({ length: 24 }, (_, i) => dimension.spawnEntity(CITIZEN, spot([3 + i, 0, 14])));
+  crowd.forEach(one => lead(one));
   await wait(10);
   for (const [name, to, ticks] of [["beobachtet", 28, 400], ["unbeobachtet", 1, 400]]) {
     if (name === "unbeobachtet") me.teleport({ x: at.x + 0.5, y: at.y + 70, z: at.z + 0.5 });
@@ -137,5 +137,23 @@ probe("walk", async ({ ok, player, dimension, at, wait }) => {
     console.warn(`[KAW] ${crowd.length} Leute ${name}: ${system.currentTick - begin} Ticks in ${Date.now() - clock} ms, offen ${on.length}, ${JSON.stringify(tally)}`);
     ok(!on.length, `${name}: ${on.length} kommen nicht an`);
   }
+  // verfolgen: Das Ziel läuft davon, wendet und bleibt nie stehen – der Verfolger darf nicht auf der Stelle treten
+  me.teleport({ x: at.x + 0.5, y: at.y + 8, z: at.z + 0.5 });
+  const [hound, hare] = crowd, before = tally.searches;
+  hound.teleport(spot([4, 0, 14])), hare.teleport(spot([9, 0, 14]));
+  await wait(5);
+  let caught = false;
+  for (let i = 0; i < 75 && !caught; i++) {
+    walkTo(hare, spot([i < 30 ? 28 : 6, 0, 14]), { speed: 0.09, jump: false });
+    caught = walkTo(hound, hare.location, { speed: HURRY, reach: 1.4, jump: false }) === "there";
+    await wait(4);
+  }
+  ok(caught, `Der Verfolger holt sein Ziel nicht ein (${tally.searches - before} Suchen)`);
+  ok(tally.searches - before < 80, `Verfolgen kostet ${tally.searches - before} Suchen`);
+  // zwei Herren: Ohne lead() wäre es ein Hin und Her; mit ruht sein Kopf, danach denkt er wieder selbst
+  ok(bodyOf(hound) && !bodyOf(hound).task, "Der Kopf eines Geführten arbeitet weiter");
+  lead(hound, false);
+  await wait(30);
+  ok(bodyOf(hound)?.task, "Nach dem Führen denkt er nicht wieder selbst");
   for (const one of crowd) stopWalk(one), one.remove();
 }, { seconds: 90 });
