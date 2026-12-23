@@ -34,7 +34,7 @@ const say = (player, key, ...args) => (actionbar(player, "§c", t(`message.kingd
 // ------------------------------------------------------------------------------------------------ Was in einen Plan darf
 const precious = new Set(PRECIOUS), terrain = new Set(TERRAIN), never = new Set(UNBUILDABLE);
 /** Richtung eines Betts -> wo vom Fußteil aus das Kopfteil steht */
-const BED = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+const BED = [[0, 1], [-1, 0], [0, -1], [1, 0]], STRAW = "minecraft:straw_bed", STEPS = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
 const LIQUID = /:(flowing_)?(water|lava)$/;
 /** Was am Boden nur liegt oder steht, braucht kein Fundament. */
 const LEANS = /torch|ladder|door|lantern|chain|candle|carpet|banner|bed$|_sign|button|lever|plate|rail$|flower_pot|vine|tripwire|water|wheat|carrots|potatoes|beetroot|chandelier|:(glow_)?frame$|skull|_head$|cocoa|lichen|amethyst_bud|coral_fan|snow_layer/;
@@ -140,8 +140,8 @@ export function* measure(id, dimension, min, max, ground, front, progress = () =
   // was zusammengehört (Bett, Tür, Statue, hohe Blume): wo seine anderen Teile stehen
   const mates = ({ x, y, z }, permutation) => {
     const name = permutation.type.id, states = permutation.getAllStates();
-    if (name === "minecraft:bed") {
-      const [dx, dz] = BED[states.direction ?? 0], way = states.head_piece_bit ? -1 : 1;
+    if (name === "minecraft:bed" || name === STRAW) {
+      const [dx, dz] = name === STRAW ? STEPS[states["minecraft:cardinal_direction"]] : BED[states.direction ?? 0], way = states.head_piece_bit ? -1 : 1;
       return [[dx * way, 0, dz * way]];
     }
     if (states.upper_block_bit !== undefined) return [[0, states.upper_block_bit ? -1 : 1, 0]];
@@ -254,7 +254,7 @@ export function* composed({ palette, cells }, ground) {
     if (material === 3) part.goods.set(id, (part.goods.get(id) ?? 0) + 1);
     else if (material >= 0) part.need[material]++;
     if (y === 0 && !kind.leans && !dug.has(x, 0, z)) parts[of(x, z)].foot.push(`${x} ${z}`);
-    if (id === "minecraft:bed" && state.head_piece_bit) beds.push([x, y, z]);
+    if ((id === "minecraft:bed" || id === STRAW) && state.head_piece_bit) beds.push([x, y, z]);
     const far = z * 1000 + Math.abs(2 * x) * 4 + y;
     if (/_door$/.test(id) && !/trapdoor/.test(id) && !state.upper_block_bit && far < score) [door, score] = [[x, y, z], far];
   }

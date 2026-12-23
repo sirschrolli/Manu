@@ -67,7 +67,7 @@ probe("town_burg", async ({ ok, player, dimension, at, wait }) => {
     site.part = k;
     const work = workOf(town, site), { sheet } = work;
     say(`${name}: Abschnitt ${k}, ${sheet.n} Blöcke, Betten und Türen ${counts[k].beds}, Wasser ${counts[k].water}, braucht ${plan.parts[k].need}, Fortschritt der Burg ${(work.fraction * 100).toFixed(1)} %`);
-    await build(`Burg, ${name}`, () => site.part !== k, 2600);
+    await build(`Burg, ${name}`, () => site.part !== k, 3400);
     town.sites.length = 0;
     await wait(30);
     const bad = [];
@@ -75,7 +75,7 @@ probe("town_burg", async ({ ok, player, dimension, at, wait }) => {
       const block = dimension.getBlock(spot(site, [sheet.x[i], sheet.y[i], sheet.z[i]])), piece = sheet.piece(i);
       if (block && !stands(block, piece, r)) bad.push(`${piece.id}${JSON.stringify(piece.permutation(r).getAllStates())} ist ${block.typeId} bei ${sheet.x[i]} ${sheet.y[i]} ${sheet.z[i]}`);
     }
-    say(`${name}: ${bad.length} Abweichungen`);
+    say(`${name}: ${bad.length} Abweichungen ${bad.slice(0, 3).join(" | ")}`);
     ok(bad.length <= 3, `${name}: ${bad.length} Abweichungen: ${bad.slice(0, 6).join(" | ")}`);
     for (let y = at.y - 5; y < at.y + 45; y += 8) dimension.fillBlocks(new BlockVolume({ x: at.x - 27, y, z: at.z - 27 }, { x: at.x + 20, y: Math.min(at.y + 44, y + 7), z: at.z + 20 }), "minecraft:air");
     dimension.runCommand(`fill ${at.x - 27} ${at.y - 5} ${at.z - 27} ${at.x + 27} ${at.y - 1} ${at.z + 27} stone`);

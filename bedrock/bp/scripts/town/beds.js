@@ -5,7 +5,8 @@ import { A, bedsOf, dimensionOf, freeWorkplace, key, plannedBeds, same, save, st
 import { BUILDINGS, JOBS } from "./types.js";
 
 const MOVED = 7;
-const stands = block => block?.typeId === "minecraft:bed" && block.permutation.getState("head_piece_bit") === true;
+const BEDS = ["minecraft:bed", "minecraft:straw_bed"];
+const stands = block => BEDS.includes(block?.typeId) && block.permutation.getState("head_piece_bit") === true;
 
 /** Sieht nach, welche Betten eines Hauses noch stehen; `undefined`, solange es nicht geladen ist. */
 function look(dimension, b) {
@@ -21,7 +22,7 @@ function look(dimension, b) {
   const box = bounds(b), others = [];
   for (const [x, y, z] of missing) {
     const from = { x: Math.max(box.x0, x - MOVED), y: Math.max(box.y0, y - 4), z: Math.max(box.z0, z - MOVED) }, to = { x: Math.min(box.x1, x + MOVED), y: Math.min(box.y1, y + 4), z: Math.min(box.z1, z + MOVED) };
-    for (const at of dimension.getBlocks(new BlockVolume(from, to), { includeTypes: ["minecraft:bed"] }, true).getBlockLocationIterator()) {
+    for (const at of dimension.getBlocks(new BlockVolume(from, to), { includeTypes: BEDS }, true).getBlockLocationIterator()) {
       if (stands(dimension.getBlock(at)) && ![...planned, ...others].some(p => same(p, A(at)))) others.push(A(at));
     }
   }

@@ -8,7 +8,9 @@ import { bodyOf, everyBody } from "../../core/mind.js";
 import { dist } from "../../core/vec.js";
 import { course, tally, trouble, walking } from "../../core/walk.js";
 import { P, clock } from "../../town/state.js";
+import { doubts, laid } from "../../town/doorsteps.js";
 import { registers } from "../../town/inn.js";
+import { odds } from "../../town/villageinn.js";
 import { TRAVELER } from "../../town/travelers.js";
 import { VILLAGER } from "../../town/villagers.js";
 import { withLoaded } from "../../world/load.js";
@@ -31,9 +33,14 @@ async function visit(kind, me, wait, look) {
     }
   }
   return place && withLoaded(me.dimension, place.box, async () => {
-    me.teleport({ x: place.x + 0.5, y: place.y + 30, z: place.z + 0.5 });
+    // (erst weit oben: Die Herberge entsteht nur, wo niemand zusieht)
+    odds.inn = 1;
+    me.teleport({ x: place.x + 0.5, y: place.y + 75, z: place.z + 0.5 });
     for (let i = 0; i < 80 && place.entry.s !== PEOPLED; i++) await wait(5);
+    for (let i = 0; i < 60 && place.data.inn === undefined; i++) await wait(5);
+    me.teleport({ x: place.x + 0.5, y: place.y + 30, z: place.z + 0.5 });
     await wait(40);
+    say(`${kind} ${place.info.layout}: Herberge ${JSON.stringify(place.data.inn)}`);
     await look(place);
     return place;
   }, "town_probe");
@@ -55,6 +62,7 @@ export const village = kind => probe(`Tag im Dorf: ${kind}`, async ({ ok, player
       };
       const dead = world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => say(`Tot um ${clock()}: ${bodyOf(deadEntity)?.folk.job} (${bodyOf(deadEntity)?.doing}, Bett ${bodyOf(deadEntity)?.folk.bed}) durch ${damageSource.cause} ${damageSource.damagingEntity?.typeId} bei ${round(deadEntity.location)}`), { entityTypes: [VILLAGER] });
       const timer = system.runInterval(() => world.setAbsoluteTime(world.getAbsoluteTime() + FAST), 1), mark = { work: 0, busy: 0, square: 0, bed: 0, late: [] };
+      doubts.tell = text => say(`Stufen? ${text}`);
       let guests = 0;
       world.gameRules.doMobSpawning = true;
       try {
@@ -81,12 +89,13 @@ export const village = kind => probe(`Tag im Dorf: ${kind}`, async ({ ok, player
         }
       } finally {
         system.clearRun(timer);
-        trouble.tell = undefined;
+        trouble.tell = doubts.tell = undefined;
         world.afterEvents.entityDie.unsubscribe(dead);
         world.gameRules.doMobSpawning = rule;
       }
       const near = [...registers.values()].filter(r => Math.hypot(r.x - place.x, r.z - place.z) < 120).length;
       say(`${kind}: um 5000 arbeiten ${mark.work} (${mark.busy} am Platz) von ${works}, um 10500 auf dem Dorfplatz ${mark.square}, nachts im eigenen Bett ${mark.bed} von ${beds}, Gästebücher ${near}, Reisende ${guests}, versetzt ${tally.jumps - jumped}, ${JSON.stringify(tally)}`);
+      say(`${kind}: Stufen angelegt: ${laid.splice(0).join(", ") || "keine"}`);
       for (const line of hung.slice(0, 8)) say(`hängt: ${line}`);
       ok(!hung.length, `${kind}: ${hung.length}-mal blieb jemand acht Sekunden lang hängen`);
       ok(mark.work >= works * 0.85, `${kind}: um 5000 arbeiten nur ${mark.work} von ${works}`);

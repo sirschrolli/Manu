@@ -67,12 +67,12 @@ export function freeFromWall(body) {
 }
 
 // ------------------------------------------------------------------------------------------------ Schlafen
-const COFFIN = "kingdomsatwar:coffin", STEPS = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }, BED = [[0, 1], [-1, 0], [0, -1], [1, 0]];
-/** Das Bett (oder der Sarg), von dem hier ein Teil steht: { lying, yaw, foot } – wo der Schläfer liegt und wohin er schaut; undefined: kein Bett. */
+const COFFIN = "kingdomsatwar:coffin", STRAW = "minecraft:straw_bed", STEPS = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }, BED = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+/** Das Bett (auch eines aus Stroh, auch ein Sarg), von dem hier ein Teil steht: { lying, yaw, foot } – wo der Schläfer liegt und wohin er schaut; undefined: kein Bett. */
 export function bedAt(dimension, at) {
   const block = dimension.getBlock(at), p = block?.permutation;
-  if (block?.typeId !== "minecraft:bed" && block?.typeId !== COFFIN) return undefined;
-  const coffin = block.typeId === COFFIN, [dx, dz] = coffin ? STEPS[p.getState("minecraft:cardinal_direction")] ?? STEPS.north : BED[p.getState("direction") ?? 0];
+  if (!["minecraft:bed", STRAW, COFFIN].includes(block?.typeId)) return undefined;
+  const coffin = block.typeId === COFFIN, [dx, dz] = coffin || block.typeId === STRAW ? STEPS[p.getState("minecraft:cardinal_direction")] ?? STEPS.north : BED[p.getState("direction") ?? 0];
   const foot = coffin ? (p.getState("minecraft:multi_block_part") ?? 0) === 0 : !p.getState("head_piece_bit"), x = at.x + (foot ? dx : 0), z = at.z + (foot ? dz : 0);
   // auf die Mitte, den Kopf auf dem Kissen: Das Kopfteil steht in Richtung (dx, dz)
   return { lying: { x: x + 0.5 - dx * 0.5, y: at.y + (coffin ? 0.4 : 0.5625), z: z + 0.5 - dz * 0.5 }, yaw: Math.atan2(dx, -dz) * 180 / Math.PI, head: { x, y: at.y, z } };
@@ -90,10 +90,10 @@ export function* heal(body, ticks) {
  * Geht ins Bett und schläft, bis die Aufgabe abgebrochen wird. `clock()`: seine Tageszeit, `from`: ab dann wird geschlafen (vorher wartet er
  * daneben), `late`: Wer da noch unterwegs ist, kommt auf der Stelle hinein. `awake()`: Findet er keinen Schlaf (Blutmond)? `lost()`: Das Bett ist weg.
  */
-export function* sleepIn(body, at, { clock, from, late, awake, lost }) {
+export function* sleepIn(body, at, { clock, from, late, awake, lost, walk = go }) {
   const { entity } = body, { dimension } = entity, side = besideBed(dimension, at), goal = side ?? { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   hold(body, undefined);
-  if (clock() < late && !(yield* go(body, goal, { speed: HURRY, reach: side ? 0.6 : 1.8, patience: Math.max(200, late - clock()) })) || clock() >= late && dist(entity.location, goal) > 2.5) entity.teleport(goal);
+  if (clock() < late && !(yield* walk(body, goal, { speed: HURRY, reach: side ? 0.6 : 1.8, patience: Math.max(200, late - clock()) })) || clock() >= late && dist(entity.location, goal) > 2.5) entity.teleport(goal);
   while (clock() < from || awake?.()) yield 40;
   const bed = bedAt(dimension, at);
   if (!bed) {

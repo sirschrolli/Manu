@@ -13,7 +13,7 @@
 //   standNear(dimension, ort, { from, to })   ein freier Platz zum Stehen in der Nähe
 //   changed(dimension, ort)  hier hat ein Script einen Block gesetzt (sonst weiß es die Wegsuche erst nach ein paar Sekunden)
 //
-// Das Wesen braucht im Verhalten "minecraft:variable_max_auto_step" mit 1.0625 (dann steigt es über ganze Blöcke, ohne zu springen – und
+// Das Wesen braucht im Verhalten "minecraft:variable_max_auto_step" mit 1.3 (dann steigt es über ganze Blöcke, auch aus Schlamm oder Schnee, ohne zu springen – und
 // zertrampelt kein Feld) und keine eigenen Ziele, die laufen (random_stroll, panic …) – siehe bp/entities/siedlung.patch.json. Gemessen auf
 // 1.26.71 (tests/walk.js): alle kommen an; 24 Leute zugleich kosten 0,2 ms je Tick, eine Wegsuche höchstens ein paar Ticks nebenher.
 import { system, world } from "@minecraft/server";
@@ -150,6 +150,8 @@ export function changed(dimension, at) {
   memos.get(dimension.id)?.cells.delete(code(Math.floor(at.x), Math.floor(at.y), Math.floor(at.z)));
 }
 
+/** Kommt man hier mit Kopf oder Beinen hindurch? */
+export const passable = (dimension, at) => new Ground(dimension).open(Math.floor(at.x), Math.floor(at.y), Math.floor(at.z));
 /** Kann man hier stehen? */
 export const standable = (dimension, at) => new Ground(dimension).cost(Math.floor(at.x), Math.floor(at.y), Math.floor(at.z)) > 0;
 
@@ -537,7 +539,7 @@ function step(walk, now) {
     }
     // ein weiter Weg wird stückweise gesucht: weiter, solange er dem Ziel dabei näher kommt
     const gap = Math.hypot(walk.to.x - p.x, walk.to.y - p.y, walk.to.z - p.z);
-    if (!walk.reached && !(gap > walk.gap - 6)) {
+    if (!walk.reached && !walk.strict && !(gap > walk.gap - 6)) {
       walk.gap = gap;
       return ask(walk);
     }

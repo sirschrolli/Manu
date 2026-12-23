@@ -37,6 +37,7 @@ import "./traders.js";
 import "./umbrer.js";
 import "./merfolk.js";
 import "./inn.js";
+import "./villageinn.js";
 import "./travelers.js";
 import "./stall.js";
 import "./maptable.js";

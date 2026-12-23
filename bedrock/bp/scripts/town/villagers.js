@@ -13,12 +13,14 @@ import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
 import { bodyOf, everyBody, face, go, mind, nudge, rethink, stroll } from "../core/mind.js";
+import { clear } from "../core/ray.js";
 import { openSky, weatherNow } from "../core/sky.js";
 import { t, tell } from "../core/text.js";
 import { pick } from "../core/vec.js";
 import { RUN, STROLL, standNear, standable } from "../core/walk.js";
 import { callHelp } from "../events/vampire/villages.js";
 import { placeById, placesNear } from "../world/places.js";
+import { doorsteps } from "./doorsteps.js";
 import { besideBed, chat, freeFromWall, gesture, hold, say, serve, serving, sleepIn } from "./people.js";
 import { addReputation } from "./reputation.js";
 import { A, P, clock, townAt } from "./state.js";
@@ -155,10 +157,10 @@ function wet(body) {
 
 function* sleep(body) {
   const { entity, folk } = body, center = P(folk.center);
-  if (folk.bed) return yield* sleepIn(body, P(folk.bed), { clock: () => timeOf(body), from: TIME.sleep, late: TIME.late, awake: () => bloodMoon && !body.vampire });
-  // ohne Bett verbringt er die Nacht am Dorfplatz
+  if (folk.bed) return yield* sleepIn(body, P(folk.bed), { walk: reach, clock: () => timeOf(body), from: TIME.sleep, late: TIME.late, awake: () => bloodMoon && !body.vampire });
+  // ohne Bett (die Händler vom Markt) verbringt er die Nacht am Dorfplatz – oder so nah dabei, wie er kommt
   hold(body, undefined);
-  yield* go(body, standNear(entity.dimension, center, { to: 4, up: 3, down: 4 }) ?? center, { speed: STROLL * 1.3, reach: 2 });
+  yield* go(body, standNear(entity.dimension, center, { to: 4, up: 3, down: 4 }) ?? center, { speed: STROLL * 1.3, reach: 2, jump: false });
   while (true) yield 200;
 }
 
@@ -167,7 +169,7 @@ function* shelter(body) {
   hold(body, undefined);
   const work = folk.work && P(folk.work), roofed = work && !openSky(dimension, { ...work, y: work.y + 1 });
   const goal = roofed ? { x: work.x + 0.5, y: work.y, z: work.z + 0.5 } : folk.bed && besideBed(dimension, P(folk.bed));
-  if (goal) yield* go(body, goal, { speed: STROLL * 1.6, reach: 1.2 });
+  if (goal) yield* reach(body, goal, { speed: STROLL * 1.6, reach: 1.2 });
   yield 200;
 }
 
@@ -185,6 +187,9 @@ function* flee(body) {
       goal = undefined;
     }
   }
+  // nachts nach Hause: Hinter der Tür ist er sicherer als draußen im Dunkeln
+  const time = timeOf(body), home = folk.bed && P(folk.bed);
+  if (home && (time >= TIME.home || time < TIME.wake) && Math.hypot(home.x - p.x, home.z - p.z) > 4) goal = besideBed(dimension, home) ?? goal;
   goal ??= folk.bed && besideBed(dimension, P(folk.bed)) || standNear(dimension, P(folk.center), { to: 5, up: 3, down: 4 });
   if (goal) yield* go(body, goal, { speed: RUN, reach: 1.2, jump: false, patience: 160 });
   if (foe?.isValid) face(entity, foe.location);
@@ -195,7 +200,8 @@ function watch(body) {
   if (now() < body.peer || body.resting) return;
   body.peer = now() + 40;
   const { entity } = body, near = entity.dimension.getEntities({ location: entity.location, maxDistance: 10, families: ["monster"], ...(body.vampire ? { excludeFamilies: ["vampire"], excludeTypes: ["kingdomsatwar:vampire"] } : {}), closest: 1 })[0];
-  if (near) scare(body, near, 60);
+  // durch eine Wand hindurch erschrickt ihn nichts – wer im Haus ist, bleibt darin
+  if (near && clear(entity.dimension, entity.getHeadLocation(), near.getHeadLocation())) scare(body, near, 60);
 }
 export function scare(body, foe, ticks) {
   body.foe = foe;
@@ -257,7 +263,7 @@ function benchOf(dimension, at, names) {
  */
 function* standAt(body, at, speed) {
   const { dimension } = body.entity, middle = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
-  if (!body.stand) {
+  for (let again = true; again && !body.stand;) {
     const found = [];
     for (let dx = -2; dx <= 2; dx++) {
       for (let dz = -2; dz <= 2; dz++) {
@@ -271,8 +277,19 @@ function* standAt(body, at, speed) {
       body.stand = { x, y, z };
       return;
     }
+    again = found.length > 0 && (yield* doorsteps(dimension, found[0]));
   }
-  yield* go(body, body.stand ?? middle, { speed, reach: 0.9, wait: 200 });
+  yield* reach(body, body.stand ?? middle, { speed, reach: 0.9 });
+}
+/**
+ * Geht hin. Führt kein Weg hinein (die Tür hängt über dem Hang) oder hinaus, legt das Dorf Stufen an, und er versucht es noch einmal; zur Not steht er
+ * gleich darauf dort – niemand drückt sich lange an einer Wand herum.
+ */
+function* reach(body, goal, options) {
+  const { entity } = body, { dimension } = entity;
+  if (yield* go(body, goal, { ...options, jump: false })) return true;
+  if ((yield* doorsteps(dimension, goal)) || (yield* doorsteps(dimension, entity.location, true))) if (yield* go(body, goal, { ...options, jump: false })) return true;
+  return yield* go(body, goal, { ...options, wait: 40 });
 }
 
 function* work(body) {
@@ -280,7 +297,7 @@ function* work(body) {
   const helper = folk.job === "peasant", end = now() + (helper ? 600 + rand(900) : 1800 + rand(1800)), bench = benchOf(dimension, at, craft.bench);
   let spot;
   while (now() < end) {
-    if (spot) yield* go(body, spot, { speed: STROLL * 1.2, reach: 1.1, wait: 200 });
+    if (spot) yield* go(body, spot, { speed: STROLL * 1.2, reach: 1.1, wait: 60, fields: true });
     else yield* standAt(body, at, STROLL * 1.2);
     if (bench && !spot) face(entity, bench);
     hold(body, craft.tool);

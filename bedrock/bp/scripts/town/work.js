@@ -378,6 +378,21 @@ export function* finishNow(town, site) {
   if (town.sites.includes(site)) wrapUp(work);
 }
 
+/** Stellt ein Haus ganz ohne Siedlung hin (die Herberge eines Dorfs); `false`: Es ist nicht geladen. Generator für `job`. */
+export function* erect(dimension, b) {
+  const site = { ...b, kind: "build", n: 0 }, work = new Work({ id: "dorf", dim: dimension.id, banner: b.at, people: [], buildings: [], sites: [site], rulers: [] }, site);
+  yield* work.survey();
+  if (!work.clear) return false;
+  for (const at of work.clear) dimension.getBlock(at)?.setType("minecraft:air");
+  for (let i = 0; i < work.total; i++) {
+    if (work.needs(i)) work.apply(i, false);
+    else work.finish(i);
+    if (i % 40 === 39) yield;
+  }
+  for (const i of yield* work.review()) work.apply(i, false);
+  return true;
+}
+
 /** Alles, was die Baumeister dieser Siedlung bei sich tragen: [Holz, Stein, Metall] */
 export const carried = town => town.people.reduce((all, p) => (p.mat ? all.map((n, m) => n + p.mat[m]) : all), [0, 0, 0]);
 

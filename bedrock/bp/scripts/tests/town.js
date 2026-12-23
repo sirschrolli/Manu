@@ -1,6 +1,7 @@
 // Eine Siedlung gründen, ein Lager einrichten, einen Baumeister anheuern und ein Haus bauen lassen.
 import { ItemStack, system, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
+import { endTown } from "./lib/siedlung.js";
 import { give, total } from "../core/coins.js";
 import { bodyOfPerson, citizensOf, spawnCitizen } from "../town/citizens.js";
 import { tally } from "../town/jobs/builder.js";
@@ -94,4 +95,5 @@ probe("town", async ({ ok, equal, player, dimension, at, wait }) => {
     ok(!body.resting, "Er steht morgens nicht auf");
   }
   void planOf;
+  endTown(town);                                                          // (sonst dürfte daneben niemand mehr gründen)
 }, { seconds: LONG ? 480 : 90 });
