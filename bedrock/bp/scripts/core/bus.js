@@ -37,6 +37,7 @@
 //   tamed              player, entity, id                             core (unten)
 //   coins              player, amount, reason                         Münzen (amount kann negativ sein)
 //   traded             player, trader, kind, offer, times             core/trade.js (ein Handel mit wem auch immer)
+//   saved              player, by                                     Totems (vor dem Tod gerettet: „ember“ … oder „second_life“)
 //   map_read           player, kind, place                            Funde (eine Karte mit Ziel aufgeschlagen)
 //   town_founded       player, town          town_building  town, player, id, level          Siedlung
 //   castle_taken       player, realm, castle realm_treaty   player, realm, treaty            Reiche

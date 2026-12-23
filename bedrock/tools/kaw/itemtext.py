@@ -84,6 +84,8 @@ class Texts:
         text = part.get("text", "")
         if "keybind" in part:
             text = "\0"
+        elif "own" in part:                      # nur hier: ein eigener Text, (deutsch, englisch)
+            text = " " + part["own"][0 if code == "de_DE" else 1]
         elif "translate" in part:
             values = [self.resolve(w, code, own) for w in part.get("with", [])]
             queue = iter(values)

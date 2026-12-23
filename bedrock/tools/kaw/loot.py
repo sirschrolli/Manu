@@ -16,6 +16,7 @@ from collections import Counter
 
 from . import vanilla
 from .common import MOD, ROOT
+from .maps import KINDS
 
 JAVA = ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar"
 #: Truhen von Minecraft, die in Bedrock anders heißen
@@ -413,7 +414,7 @@ class Loot:
         self.ctx = ctx
         self.tables = ctx.data("loot_table")
         items = ctx.items
-        self.known = set(items) | {f"{MOD}:{n}" for n in ("enchanted_tome", *(f"clay_tablet_{i}" for i in range(1, 7)))}
+        self.known = set(items) | {f"{MOD}:{n}" for n in ("enchanted_tome", *(f"clay_tablet_{i}" for i in range(1, 7)), *KINDS)}
         rare = lambda c: c.get("minecraft:rarity", "common") != "common" or "minecraft:max_damage" in c  # noqa: E731
         self.precious = {i for i, item in items.items() if rare(item["components"])} | {f"{MOD}:gemstone"}
         spoils = re.findall(r'(?:weapon|armor|item|trophy)\(\s*"(\w+)"', (JAVA / "registry/DungeonSpoils.java").read_text(encoding="utf-8")) + ["dungeon_locked_chest"]

@@ -8,3 +8,5 @@ entity.kingdomsatwar.archaeologist.titled*
 gui.kingdomsatwar.trade.*
 message.kingdomsatwar.trade.*
 coin.kingdomsatwar.*
+message.kingdomsatwar.second_life
+effect.kingdomsatwar.second_life

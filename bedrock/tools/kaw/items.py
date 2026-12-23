@@ -129,6 +129,8 @@ class Items:
         c = {k.split(":")[1]: v for k, v in item["components"].items()}
         art = kind(name, item)
         chain = " ".join(item["class"])
+        if name.startswith("totem_"):
+            item = totem_lines(name[6:], item)
         out = {"minecraft:display_name": {"value": self.texts.add(name, item)}}
         icon = item.get("picture") or (self.tome() if name == "enchanted_tome" else self.models.icon(item.get("model", name)))
         out["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(item.get("model", name), icon or "")}}
@@ -342,6 +344,23 @@ def digger(tool: dict, art: str) -> dict:
     elif "incorrect_for_diamond_tool" in rules:
         query += " && !q.any_tag('minecraft:netherite_tier_destructible')"
     return {"use_efficiency": True, "destroy_speeds": [{"block": {"tags": query}, "speed": int(speed + 0.5)}]}
+
+
+#: Was ein Totem in der zweiten Hand an den Werten seines Trägers ändert. Java schreibt das selbst an den Gegenstand, Bedrock nicht (items/relics.js)
+TOTEMS = {"storm": ("+15 % Lauftempo, +10 % Nahkampfschaden", "+15% speed, +10% melee damage"), "stone": ("+3 Rüstung, +2 Härte, 40 % weniger Rückstoß",
+          "+3 armor, +2 toughness, 40% less knockback"), "frost": ("+2 Rüstung", "+2 armor"), "tide": ("Du schwimmst schneller", "You swim faster"),
+          "void": ("Kein Fallschaden", "No fall damage"), "creator": ("+5 Herzen", "+5 hearts")}
+
+
+def totem_lines(name: str, item: dict) -> dict:
+    """Ergänzt die Beschreibung eines Totems um seine Werte, vor dem, was beim Tod geschieht."""
+    tooltip = list(item.get("tooltip", []))
+    at = next((i for i, part in enumerate(tooltip) if isinstance(part, dict) and part.get("translate") == f"totem.{MOD}.death"), None)
+    if name not in TOTEMS or at is None:
+        return item
+    head = [] if any(isinstance(p, dict) and p.get("translate") == f"totem.{MOD}.offhand" for p in tooltip) else [{**tooltip[at], "translate": f"totem.{MOD}.offhand"}]
+    tooltip[at:at] = [*head, {"color": "gray", "own": TOTEMS[name]}]
+    return {**item, "tooltip": tooltip}
 
 
 def java_tags(ctx) -> dict:
