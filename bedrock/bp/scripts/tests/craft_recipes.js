@@ -102,7 +102,10 @@ probe("Handwerk: jedes Rezept", async ({ ok, equal, player, dimension, at, wait 
     blade.below().setType("minecraft:grass_block");
     blade.setType("minecraft:short_grass");
     await act("breakBlock", blade.location, "Up");
-    seeds = dimension.getEntities({ type: "minecraft:item" }).map(e => e.getComponent("minecraft:item").itemStack.typeId).filter(id => id.startsWith("kingdomsatwar:"));
+    // (was herausfällt, hebt er oft sofort auf)
+    const bag = me.getComponent("minecraft:inventory").container, own = Array.from({ length: bag.size }, (_, i) => bag.getItem(i)?.typeId ?? "");
+    seeds = [...own, ...dimension.getEntities({ type: "minecraft:item" }).map(e => e.getComponent("minecraft:item").itemStack.typeId)]
+      .filter(id => /^kingdomsatwar:(tomato_seeds|cabbage_seeds|barley_seeds|onion|hops|grapes|garlic)$/.test(id));
   }
   ok(seeds.length, `nach ${tries}-mal Gras: ${seeds}`);
 }, { seconds: 90 });
