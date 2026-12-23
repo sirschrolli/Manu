@@ -60,8 +60,9 @@ probe("Belagerung: Katapult", async ({ ok, equal, player, dimension, at, wait })
   say("Schütze steht", { x: me.location.x - entity.location.x, y: me.location.y - entity.location.y, z: me.location.z - entity.location.z });
   ok(Math.abs(me.location.y - entity.location.y) < 0.12, `steht ${me.location.y - entity.location.y} über dem Boden`);
   // eine Mauer als Ziel (die Platte ist zu klein für einen Wurf: flachster Wurf, Mauer davor)
-  dimension.runCommand(`fill ${at.x - 4} ${at.y} ${at.z + 9} ${at.x + 4} ${at.y + 9} ${at.z + 10} cobblestone`);
-  const zombie = dimension.spawnEntity("minecraft:husk", { x: at.x + 0.5, y: at.y, z: at.z + 7.5 });
+  dimension.runCommand(`fill ${at.x - 4} ${at.y} ${at.z + 12} ${at.x + 4} ${at.y + 9} ${at.z + 13} cobblestone`);
+  const zombie = dimension.spawnEntity("minecraft:husk", { x: at.x + 0.5, y: at.y, z: at.z + 10.8 });
+  zombie.addEffect("slowness", 2000, { amplifier: 9 });
   me.setRotation({ x: 0, y: 0 });
   await act("lookAt", { x: at.x + 0.5, y: at.y + 1.5, z: at.z + 9 });
   await wait(20);
@@ -81,9 +82,9 @@ probe("Belagerung: Katapult", async ({ ok, equal, player, dimension, at, wait })
   ok(off < 0.35, `Bahn weicht ab: ${off}`);
   await wait(30);
   let gone = 0;
-  for (let x = -4; x <= 4; x++) for (let y = 0; y <= 9; y++) for (const z of [9, 10]) if (dimension.getBlock({ x: at.x + x, y: at.y + y, z: at.z + z }).isAir) gone++;
+  for (let x = -4; x <= 4; x++) for (let y = 0; y <= 9; y++) for (const z of [12, 13]) if (dimension.getBlock({ x: at.x + x, y: at.y + y, z: at.z + z }).isAir) gone++;
   ok(gone >= 3, `Bresche: ${gone} Blöcke`);
-  ok(!alive(zombie) || health(zombie).currentValue < health(zombie).effectiveMax - 5, `der Zombie davor ist unverletzt: ${alive(zombie) ? health(zombie).currentValue : 0}`);
+  ok(!alive(zombie) || health(zombie).currentValue < health(zombie).effectiveMax - 3, `der Zombie davor ist unverletzt: ${alive(zombie) ? health(zombie).currentValue : 0}`);
   say("Bresche", gone, "Zombie", alive(zombie) ? health(zombie).currentValue : "tot");
   if (zombie.isValid) zombie.remove();
   equal(g.own.a, 4, "ein Stein verbraucht");

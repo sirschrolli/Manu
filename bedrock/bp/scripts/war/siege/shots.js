@@ -125,6 +125,9 @@ system.runInterval(() => {
       else if (own.type.lobs && now % 2 === 0) particle(own.dimension, "smoke", own.p, { count: 1, spread: 0.1, speed: 0 });
       continue;
     }
+    // fort: Hat er etwas getroffen, kommt die Meldung des Spiels erst einen Augenblick später
+    own.lost ??= now;
+    if (now - own.lost < 3) continue;
     // aus dem geladenen Gebiet geflogen (oder vom Spiel weggeräumt): zu Ende rechnen
     if (!own.type.lobs) {
       flying.delete(own.entity.id);
