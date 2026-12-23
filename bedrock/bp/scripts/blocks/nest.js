@@ -1,9 +1,9 @@
 // Spinnennester: Eier, aus denen Spinnlinge schlüpfen, wenn jemand zu nahe kommt, und Kokons, in denen noch eine Spinne sitzen kann.
 import { Difficulty, system, world } from "@minecraft/server";
-import { block } from "../core/components.js";
 import { particle, sound } from "../core/fx.js";
 import { chance, randInt } from "../core/vec.js";
 import { creative, enchantment, inHand, spectator } from "../gear/lib.js";
+import { brick, look } from "./careful.js";
 import { set } from "./ground.js";
 
 const REACH = 3, SPIDERLING = "kingdomsatwar:spiderling", CAVE_SPIDER = "minecraft:cave_spider";
@@ -24,18 +24,18 @@ function burst(dimension, at, target) {
 export function hatch(player, dimension, at) {
   const { x, y, z } = player.location;
   if ((at.x + 0.5 - x) ** 2 + (at.y + 0.5 - y) ** 2 + (at.z + 0.5 - z) ** 2 > REACH * REACH || !wakes(player)) return;
-  const b = dimension.getBlock(at);
+  const b = look(dimension, at);
   if (b?.typeId !== "kingdomsatwar:spider_eggs" || !set(b, { "kaw:hatched": true })) return;
   burst(dimension, at, player);
 }
 
-block("kingdomsatwar:eggs", {
+brick("kingdomsatwar:eggs", {
   onPlayerBreak({ block: b, player, brokenBlockPermutation }) {
     if (player && !brokenBlockPermutation.getState("kaw:hatched") && wakes(player)) burst(b.dimension, b.location, player);
   },
 });
 
-block("kingdomsatwar:cocoon", {
+brick("kingdomsatwar:cocoon", {
   onPlayerBreak({ block: b, player, brokenBlockPermutation }) {
     const at = b.center();
     particle(b.dimension, "item_cobweb", at, { count: 12, spread: 0.3 });

@@ -3,11 +3,11 @@
 import { system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { alive, effect, hurt } from "../core/combat.js";
-import { block } from "../core/components.js";
 import { particle, sound } from "../core/fx.js";
 import { every, guard } from "../core/time.js";
 import { chance } from "../core/vec.js";
 import { creative, family, fireproof, isPlayer, spectator } from "../gear/lib.js";
+import { brick, look, quietly } from "./careful.js";
 import { hatch } from "./nest.js";
 import { near } from "./sparkle.js";
 import { set, short } from "./ground.js";
@@ -50,20 +50,36 @@ const INSIDE = {
 INSIDE.thornbriar = INSIDE.bramble;
 INSIDE.quagmire = INSIDE.quicksand;
 
-/** Treibsand: langsam hinab, mit Springen mühsam wieder hinauf; wer bis über die Augen darin steckt, erstickt. */
+/** Treibsand: langsam hinab – schneller, wer stillhält –, mit Springen mühsam wieder hinauf; wer bis über die Augen darin steckt, erstickt. */
 function sink(e, b, moving) {
   slow(e, 4);
-  const deep = b.dimension.getBlock(e.getHeadLocation());
+  const deep = look(b.dimension, e.getHeadLocation());
   if (deep && INSIDE[short(deep.typeId)] === sink) harm(e, 1, "suffocation");
-  if (!isPlayer(e)) return;
-  if (e.isFlying) return;
+  if (!isPlayer(e) || e.isFlying) return;
   effect(e, "slow_falling", 10, 0, false);
   const struggling = e.inputInfo.getButtonState("Jump") === "Pressed";
-  e.applyKnockback({ x: 0, z: 0 }, struggling ? 0.05 : 0);
+  stuck.set(e.id, { player: e, until: system.currentTick + 5 });
+  tug ??= system.runInterval(guard("Treibsand", pull), 1);
   if ((struggling || moving) && chance(0.4)) {
     particle(b.dimension, "block", { x: e.location.x, y: b.y + 1, z: e.location.z }, { block: b.typeId, count: 4, spread: 0.25 });
     if (chance(0.3)) sound(b.dimension, "step.sand", e.location, { volume: 0.5, pitch: 0.7 });
   }
+}
+/** Wer gerade versinkt: jeden Tick ein kleiner Zug, damit es gleichmäßig geht (gemessen: 0,017 Blöcke je Tick, in Bewegung 0,005, beim Springen hinauf 0,04). */
+const stuck = new Map(), STILL = -0.003, MOVING = 0.002, STRUGGLE = 0.058;
+let tug;
+function pull() {
+  for (const [id, { player, until }] of stuck) {
+    if (!player.isValid || system.currentTick > until) {
+      stuck.delete(id);
+      continue;
+    }
+    const { x, y } = player.inputInfo.getMovementVector();
+    player.applyKnockback({ x: 0, z: 0 }, player.inputInfo.getButtonState("Jump") === "Pressed" ? STRUGGLE : x || y ? MOVING : STILL);
+  }
+  if (stuck.size) return;
+  system.clearRun(tug);
+  tug = undefined;
 }
 
 /** Steht er darauf (und schleicht nicht)? */
@@ -85,12 +101,12 @@ const UNDER = {
   puffball: (e, b) => puff(b),
 };
 
-function check(e, wide) {
+const check = quietly((e, wide) => {
   const { x, y, z } = e.location, { dimension } = e, moving = moves(e), seen = new Set();
   // in einer Hecke steckt nur der Rand: Darum auch an den Seiten schauen
   for (const [dx, dz] of wide ? [[0, 0], [0.36, 0], [-0.36, 0], [0, 0.36], [0, -0.36]] : [[0, 0]]) {
     for (const dy of [0.1, 1]) {
-      const b = dimension.getBlock({ x: x + dx, y: y + dy, z: z + dz });
+      const b = look(dimension, { x: x + dx, y: y + dy, z: z + dz });
       if (!b || b.isAir) continue;
       const name = short(b.typeId), act = INSIDE[name];
       if (!act || seen.has(name) || dx + dz !== 0 && name !== "thorn_hedge") continue;
@@ -99,21 +115,12 @@ function check(e, wide) {
     }
   }
   if (e.isSneaking) return;
-  const under = dimension.getBlock({ x, y: y - 0.08, z });
+  const under = look(dimension, { x, y: y - 0.08, z });
   if (under && !under.isAir) UNDER[short(under.typeId)]?.(e, under);
-}
-
-const quiet = fn => entity => {
-  try {
-    fn(entity);
-  } catch (error) {
-    if (!/unloaded|LocationInUnloaded|boundar|invalid/i.test(String(error))) throw error;
-  }
-};
-const checkPlayer = quiet(e => check(e, true)), checkMob = quiet(e => check(e, false));
+});
 
 every(4, () => {
-  for (const player of everyone()) if (alive(player) && !spectator(player)) checkPlayer(player);
+  for (const player of everyone()) if (alive(player) && !spectator(player)) check(player, true);
 }, "Blöcke spüren");
 
 every(20, () => {
@@ -123,7 +130,7 @@ every(20, () => {
     for (const e of player.dimension.getEntities({ location: player.location, maxDistance: 18, closest: 24, excludeTypes: ["minecraft:item", "minecraft:xp_orb", "minecraft:player"] })) {
       if (done.has(e.id) || !e.getComponent("minecraft:health")) continue;
       done.add(e.id);
-      checkMob(e);
+      check(e, false);
     }
     lift(player);
   }
@@ -169,16 +176,16 @@ export function puff(b) {
     effect(e, "slowness", 60);
   }
 }
-block("kingdomsatwar:puffs", {
+brick("kingdomsatwar:puffs", {
   onStepOn: ({ block: b, entity }) => entity?.isValid && !(isPlayer(entity) && creative(entity)) && puff(b),
   onNamedTick({ block: b, name }) {
     if (name === "kaw_regrow" && set(b, { "kaw:puffed": false })) sound(b.dimension, "PUFFER_FISH_BLOW_UP", b.center(), { volume: 0.8, pitch: 0.7 });
   },
 });
-world.afterEvents.projectileHitBlock.subscribe(guard("Bovist", event => {
+world.afterEvents.projectileHitBlock.subscribe(guard("Bovist", quietly(event => {
   const b = event.getBlockHit()?.block;
   if (b?.typeId === "kingdomsatwar:puffball") puff(b);
-}));
+})));
 world.afterEvents.entityHitBlock.subscribe(guard("Bovist", ({ hitBlock: b, damagingEntity: e }) => {
   if (b?.isValid && b.typeId === "kingdomsatwar:puffball" && !(isPlayer(e) && creative(e))) puff(b);
 }));

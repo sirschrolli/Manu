@@ -4,10 +4,9 @@
 //   "kingdomsatwar:switch": { "kind": "book" | "sconce" }      "kingdomsatwar:secret": { "kind": "stone" | "shelf" | "step" }
 import { BlockPermutation, BlockTypes, BlockVolume } from "@minecraft/server";
 import { emit } from "../core/bus.js";
-import { block } from "../core/components.js";
 import { particle, sound } from "../core/fx.js";
-import { later } from "../core/time.js";
 import { changed } from "../core/walk.js";
+import { after, brick, look, near } from "./careful.js";
 import { swing, whole } from "./doors.js";
 import { left, lower, next, OPPOSITE, right, set, short, SIDES, STEP, upper, yields } from "./ground.js";
 
@@ -30,7 +29,7 @@ function group(start, same, ways) {
     if (!same(b)) continue;
     found.push(b);
     for (const way of ways) {
-      const n = b.offset(way);
+      const n = near(b, way.x, way.y, way.z);
       if (n) queue.push(n);
     }
   }
@@ -61,7 +60,7 @@ function moveStones(list, open) {
 /** Wohin die Stufe steigt: zum höheren Nachbarn in der Wand, sonst zur Wand hin. */
 function climb(b, front) {
   const step = (dy, side) => {
-    const s = STEP[side], n = b.offset({ x: s.x, y: dy, z: s.z });
+    const s = STEP[side], n = near(b, s.x, dy, s.z);
     return n?.typeId === STEPSTONE && facing(n) === front;
   };
   const l = left(front), r = right(front);
@@ -86,7 +85,7 @@ function moveSteps(list, open) {
   const order = [...list].sort((a, b) => (open ? a.y - b.y : b.y - a.y));
   order.forEach((b, i) => {
     set(b, { "kaw:wanted": open });
-    later(1 + i * DELAY, () => b.isValid && slide(b), "Trittstein");
+    after(1 + i * DELAY, () => b.isValid && slide(b), "Trittstein");
   });
 }
 
@@ -106,7 +105,7 @@ function operate(b, open) {
 export function trigger(b) {
   const { x, y, z } = b.location, range = b.dimension.heightRange;
   const box = new BlockVolume({ x: x - REACH, y: Math.max(range.min, y - REACH), z: z - REACH }, { x: x + REACH, y: Math.min(range.max - 1, y + REACH), z: z + REACH });
-  const found = [...b.dimension.getBlocks(box, { includeTypes: all() }, true).getBlockLocationIterator()].map(at => b.dimension.getBlock(at)).filter(n => n && lowest(n));
+  const found = [...b.dimension.getBlocks(box, { includeTypes: all() }, true).getBlockLocationIterator()].map(at => look(b.dimension, at)).filter(n => n && lowest(n));
   if (!found.length) return undefined;
   const open = found.some(n => !opened(n));
   for (const n of found) if (opened(n) !== open) operate(n, open);
@@ -114,7 +113,7 @@ export function trigger(b) {
 }
 
 const NOISE = { book: [["BOOK_PAGE_TURN", 1, 0.8], ["LEVER_CLICK", 0.4, 0.5]], sconce: [["LEVER_CLICK", 0.5, 0.55], ["CHAIN_PLACE", 0.6, 0.7]] };
-block("kingdomsatwar:switch", {
+brick("kingdomsatwar:switch", {
   onPlayerInteract({ block: b, player }, { params }) {
     if (b.permutation.getState("kaw:pulled")) return;
     set(b, { "kaw:pulled": true });
@@ -130,7 +129,7 @@ block("kingdomsatwar:switch", {
 
 /** Mit Redstone geht es auch: Strom an einem Stück öffnet die ganze Gruppe. */
 const strong = list => list.some(b => whole(b).some(part => (part.getRedstonePower() ?? 0) > 0));
-block("kingdomsatwar:secret", {
+brick("kingdomsatwar:secret", {
   onRedstoneUpdate({ block: b, powerLevel, previousPowerLevel }, { params }) {
     if (powerLevel > 0 === previousPowerLevel > 0) return;
     const list = params.kind === "stone" ? stones(b) : params.kind === "step" ? chain(b) : [b], open = strong(list);

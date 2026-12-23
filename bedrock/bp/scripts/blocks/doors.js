@@ -1,9 +1,9 @@
 // Türen, Falltüren, Läden und Tore: von Hand und mit Redstone, die Angel auf der richtigen Seite wie in Minecraft.
 //
 //   "kingdomsatwar:opens": { "kind": "door" | "trapdoor" | "gate" }   (dazu „minecraft:redstone_consumer“, sonst merkt der Block keinen Strom)
-import { block } from "../core/components.js";
 import { sound } from "../core/fx.js";
 import { changed } from "../core/walk.js";
+import { brick } from "./careful.js";
 import { firm, heading, left, lower, next, OPPOSITE, right, set, short, STEP, upper } from "./ground.js";
 
 const SOUNDS = { door: "WOODEN_DOOR", trapdoor: "WOODEN_TRAPDOOR", gate: "FENCE_GATE" };
@@ -57,7 +57,7 @@ function lowered(b, p = b.permutation) {
 /** Bekommt einer der Teile Strom? */
 const powered = b => whole(b).some(part => (part.getRedstonePower() ?? 0) > 0);
 
-block("kingdomsatwar:opens", {
+brick("kingdomsatwar:opens", {
   beforeOnPlayerPlace(event, { params }) {
     if (params.kind === "door") event.permutationToPlace = event.permutationToPlace.withState("kaw:hinge", hinge(event));
     else if (params.kind === "gate") event.permutationToPlace = event.permutationToPlace.withState("kaw:in_wall", lowered(event.block, event.permutationToPlace));

@@ -4,6 +4,7 @@
 //   firm(block, "Up")           ist diese Seite des Blocks eine volle, feste Fläche? (isFaceSturdy in Java; nicht geladen gilt als fest)
 //   drop(block)                 der Block bricht ab und lässt fallen, was er hergibt; Wasser bleibt
 import { FIRM } from "../data/block_rules.js";
+import { look, near } from "./careful.js";
 
 export const STEP = {
   Up: { x: 0, y: 1, z: 0 }, Down: { x: 0, y: -1, z: 0 }, North: { x: 0, y: 0, z: -1 }, South: { x: 0, y: 0, z: 1 }, West: { x: -1, y: 0, z: 0 }, East: { x: 1, y: 0, z: 0 },
@@ -25,13 +26,7 @@ export function heading(player) {
   return yaw < 45 || yaw >= 315 ? "South" : yaw < 135 ? "West" : yaw < 225 ? "North" : "East";
 }
 
-export function next(block, side) {
-  try {
-    return block.offset(STEP[side]);
-  } catch {
-    return undefined;
-  }
-}
+export const next = (block, side) => near(block, STEP[side].x, STEP[side].y, STEP[side].z);
 
 export const short = id => id.slice(id.indexOf(":") + 1);
 const BIT = { Up: 1, Down: 2, North: 4, South: 8, West: 16, East: 32 };
@@ -75,7 +70,7 @@ export const isLeaves = id => LEAVES.test(id);
 export function drop(block) {
   const { x, y, z } = block.location, wet = block.isWaterlogged, { dimension, typeId } = block;
   dimension.runCommand(`setblock ${x} ${y} ${z} air destroy`);
-  const now = dimension.getBlock({ x, y, z });
+  const now = look(dimension, { x, y, z });
   if (now?.typeId === typeId) now.setType("minecraft:air");
   if (wet && now?.isAir) now.setType("minecraft:water");
 }

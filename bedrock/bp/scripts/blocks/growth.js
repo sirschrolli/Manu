@@ -4,9 +4,9 @@
 //   feed(block, face, dry)   düngt den Block; mit `dry` nur die Frage, ob es etwas brächte
 import { BlockPermutation, ItemStack } from "@minecraft/server";
 import { GROWS } from "../data/block_rules.js";
-import { block } from "../core/components.js";
 import { particle, sound } from "../core/fx.js";
 import { chance, randInt } from "../core/vec.js";
+import { brick, near } from "./careful.js";
 import { drop, firm, isLeaves, next, set, short } from "./ground.js";
 import { sprout } from "./trees.js";
 
@@ -26,11 +26,11 @@ function vigour(b) {
   let sum = 1;
   for (let x = -1; x <= 1; x++) {
     for (let z = -1; z <= 1; z++) {
-      const wet = wetField(b.offset({ x, y: -1, z }));
+      const wet = wetField(near(b, x, -1, z));
       if (wet !== undefined) sum += (wet ? 3 : 1) / (x || z ? 4 : 1);
     }
   }
-  const same = (x, z) => b.offset({ x, y: 0, z })?.typeId === b.typeId;
+  const same = (x, z) => near(b, x, 0, z)?.typeId === b.typeId;
   const row = same(1, 0) || same(-1, 0), column = same(0, 1) || same(0, -1);
   if (row && column || same(1, 1) || same(1, -1) || same(-1, 1) || same(-1, -1)) sum /= 2;
   return sum;
@@ -87,7 +87,7 @@ const weighted = list => {
 function bloom(b) {
   const [tries, odds] = MEADOW[short(b.typeId)];
   for (let i = 0; i < tries; i++) {
-    const ground = b.offset({ x: randInt(-3, 3), y: randInt(-1, 1), z: randInt(-3, 3) }), found = ground && MEADOW[short(ground.typeId)];
+    const ground = near(b, randInt(-3, 3), randInt(-1, 1), randInt(-3, 3)), found = ground && MEADOW[short(ground.typeId)];
     if (found && chance(odds)) plant(ground, weighted(found[2]));
   }
   return true;
@@ -118,7 +118,7 @@ const GROWN = {
   grass(b, info) {
     if (!breathes(b)) return void b.setType(OWN + info.soil);
     for (let i = 0; i < 4; i++) {
-      const at = b.offset({ x: randInt(-1, 1), y: randInt(-3, 1), z: randInt(-1, 1) });
+      const at = near(b, randInt(-1, 1), randInt(-3, 1), randInt(-1, 1));
       if (at?.typeId === OWN + info.soil && breathes(at)) at.setType(b.typeId);
     }
   },
@@ -131,7 +131,10 @@ const GROWN = {
     if (above && firm(above, "Down")) return void b.setType(OWN + info.soil);
     for (let x = -4; x <= 4; x++) {
       for (let z = -4; z <= 4; z++) {
-        for (let y = 0; y <= 1; y++) if (b.offset({ x, y, z })?.typeId === "minecraft:water" || b.offset({ x, y, z })?.isWaterlogged) return void set(b, { "kaw:moisture": 7 });
+        for (let y = 0; y <= 1; y++) {
+          const at = near(b, x, y, z);
+          if (at?.typeId === "minecraft:water" || at?.isWaterlogged) return void set(b, { "kaw:moisture": 7 });
+        }
       }
     }
     if (wet > 0) set(b, { "kaw:moisture": wet - 1 });
@@ -187,19 +190,19 @@ function harvest(b, info) {
   return true;
 }
 
-block("kingdomsatwar:grows", {
+brick("kingdomsatwar:grows", {
   onRandomTick({ block: b }) {
     const info = kindOf(b);
     if (info) GROWN[info.kind](b, info);
   },
 });
-block("kingdomsatwar:fruit", {
+brick("kingdomsatwar:fruit", {
   onPlayerInteract({ block: b }) {
     harvest(b, kindOf(b));
   },
 });
 /** Ranken: Bricht die Spitze ab, treibt der Stängel darüber neu aus. */
-block("kingdomsatwar:vine", {
+brick("kingdomsatwar:vine", {
   onNeighborChanged({ block: b }) {
     const info = vine(b), id = short(b.typeId);
     if (!info || !id.endsWith("_plant")) return;
@@ -211,7 +214,7 @@ block("kingdomsatwar:vine", {
   },
 });
 /** Wer auf den Acker springt, zertrampelt ihn. */
-block("kingdomsatwar:trampled", {
+brick("kingdomsatwar:trampled", {
   onEntityFallOn({ block: b, entity, fallDistance }) {
     if (!entity?.isValid || !chance(fallDistance - 0.5)) return;
     const above = next(b, "Up");

@@ -5,8 +5,9 @@
 import { BlockVolume } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
-import { every, later } from "../core/time.js";
+import { every } from "../core/time.js";
 import { chance } from "../core/vec.js";
+import { after, look as see } from "./careful.js";
 import { next } from "./ground.js";
 
 const WIDE = 10, HIGH = 6, COLUMN = 20;
@@ -65,7 +66,7 @@ function scan(player) {
   const look = (from, to, includeTypes) => {
     if (from.y > to.y) return;
     for (const at of dimension.getBlocks(new BlockVolume(from, to), { includeTypes }, true).getBlockLocationIterator()) {
-      const id = dimension.getBlock(at)?.typeId;
+      const id = see(dimension, at)?.typeId;
       if (id) list.push({ id, at });
       if (list.length >= 600) return;
     }
@@ -80,8 +81,8 @@ function scan(player) {
     for (const [what, rare, where, options, only] of SPARKS[name] ?? []) {
       if (!chance(TURNS / rare)) continue;
       left--;
-      later(1 + Math.floor(Math.random() * 19), () => {
-        const b = only && dimension.getBlock(at);
+      after(1 + Math.floor(Math.random() * 19), () => {
+        const b = only && see(dimension, at);
         if (only && !(b && only(b))) return;
         const p = where();
         particle(dimension, what, { x: at.x + p.x, y: at.y + p.y, z: at.z + p.z }, typeof options === "function" ? options() : options);
@@ -94,7 +95,7 @@ function scan(player) {
 every(20, () => {
   const here = everyone();
   here.forEach((player, i) => {
-    if (player.isValid) later(i % 20, () => player.isValid && scan(player), "Funken");
+    if (player.isValid) after(i % 20, () => player.isValid && scan(player), "Funken");
   });
   if (found.size > here.length) for (const id of found.keys()) if (!here.some(p => p.id === id)) found.delete(id);
 }, "Funken");

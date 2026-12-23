@@ -2,10 +2,10 @@
 // sie Block für Block gesetzt – und nur, wenn der Stamm Platz hat: Kein Baum wächst durch ein Haus.
 //
 //   sprout(setzling, info)      lässt ihn wachsen; `info` aus GROWS: trees (einer davon), four (vier Setzlinge im Quadrat)
-import { system, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { TREES } from "../data/block_rules.js";
-import { report } from "../core/time.js";
 import { pick, randInt } from "../core/vec.js";
+import { look, near, work } from "./careful.js";
 import { isLeaves, yields } from "./ground.js";
 
 const SOFT = /(leaves|vine|moss_carpet|cocoa|hanging_moss|fern|mushroom|glow|berries|lantern|sprouts|air)/;
@@ -31,7 +31,9 @@ function read(kind, n) {
 
 const at = (origin, cell) => ({ x: origin.x + cell.x, y: origin.y + cell.y, z: origin.z + cell.z });
 const place = (dimension, where, permutation) => {
-  const target = dimension.getBlock(where), wet = target.typeId === "minecraft:water" || target.isWaterlogged;
+  const target = look(dimension, where);
+  if (!target) return;
+  const wet = target.typeId === "minecraft:water" || target.isWaterlogged;
   target.setPermutation(permutation);
   if (wet && !target.isWaterlogged && target.canContainLiquid("Water")) target.setWaterlogged(true);
 };
@@ -44,7 +46,7 @@ function* build(dimension, origin, kinds, saplings, done) {
     if (!form) continue;
     let free = true, seen = 0;
     for (const cell of form.wood) {
-      const where = at(origin, cell), b = dimension.getBlock(where);
+      const where = at(origin, cell), b = look(dimension, where);
       if (!b || !(yields(b) || isLeaves(b.typeId) || saplings.some(s => s.x === where.x && s.y === where.y && s.z === where.z) || cell.y < 0 && EARTH.test(b.typeId))) {
         free = false;
         break;
@@ -52,11 +54,14 @@ function* build(dimension, origin, kinds, saplings, done) {
       if (++seen % 60 === 0) yield;
     }
     if (!free) continue;
-    for (const s of saplings) if (dimension.getBlock(s)?.typeId.endsWith("_sapling")) dimension.setBlockType(s, dimension.getBlock(s).isWaterlogged ? "minecraft:water" : "minecraft:air");
+    for (const s of saplings) {
+      const b = look(dimension, s);
+      if (b?.typeId.endsWith("_sapling")) b.setType(b.isWaterlogged ? "minecraft:water" : "minecraft:air");
+    }
     for (const cell of form.wood) place(dimension, at(origin, cell), cell.permutation);
     yield;
     for (const cell of form.crown) {
-      const b = dimension.getBlock(at(origin, cell));
+      const b = look(dimension, at(origin, cell));
       if (b && yields(b)) place(dimension, at(origin, cell), cell.permutation);
       if (++seen % 60 === 0) yield;
     }
@@ -69,7 +74,7 @@ export function sprout(b, { trees, four }) {
   const { dimension, location: here, typeId } = b;
   let kinds = trees, saplings = [here], origin = here;
   if (four) {
-    const same = (x, z) => b.offset({ x, y: 0, z })?.typeId === typeId;
+    const same = (x, z) => near(b, x, 0, z)?.typeId === typeId;
     for (const [dx, dz] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) {
       if (same(dx, dz) && same(dx + 1, dz) && same(dx, dz + 1) && same(dx + 1, dz + 1)) {
         origin = { x: here.x + dx, y: here.y, z: here.z + dz };
@@ -79,12 +84,5 @@ export function sprout(b, { trees, four }) {
       }
     }
   }
-  const work = build(dimension, origin, kinds, saplings);
-  system.runJob((function* () {
-    try {
-      yield* work;
-    } catch (error) {
-      report("Baum", error);
-    }
-  })());
+  work(build(dimension, origin, kinds, saplings), "Baum");
 }

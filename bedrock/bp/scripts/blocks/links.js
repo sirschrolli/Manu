@@ -1,7 +1,7 @@
 // Was sich mit seinen Nachbarn verbindet: Mauern, bleiverglaste Scheiben, Tische und die Hüte der Riesenpilze. Zäune und Treppen verbindet das Spiel.
 //
 //   "kingdomsatwar:links": { "kind": "wall" | "pane" | "table" | "mushroom" }
-import { block } from "../core/components.js";
+import { brick } from "./careful.js";
 import { FACES, firm, lower, next, OPPOSITE, right, set, short, SIDES, upper } from "./ground.js";
 
 /** Daran schließt nichts an, obwohl es volle Flächen hat. */
@@ -56,7 +56,7 @@ const KINDS = {
   },
 };
 
-block("kingdomsatwar:links", {
+brick("kingdomsatwar:links", {
   onPlace: ({ block: b, previousBlock }, { params }) => previousBlock.type.id !== b.typeId && KINDS[params.kind](b),
   onNeighborChanged: ({ block: b }, { params }) => KINDS[params.kind](b),
 });

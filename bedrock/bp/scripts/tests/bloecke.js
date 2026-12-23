@@ -15,27 +15,27 @@ const sweep = d => d.getEntities({ type: "minecraft:item" }).forEach(e => e.remo
 probe("Blöcke: stapeln", async ({ ok, equal, player, dimension: d, at, wait }) => {
   const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 1.5 } }), a = spot(at, 0);
   hold(me, K + "medieval_stone_slab", 4);
-  await act("useOnBlock", 0, spot(a, 0, -1), "Up"); await wait(4);
+  await act("useOnBlock", 0, spot(a, 0, -1), "Up"); await wait(10);
   equal([id(d, a), state(d, a, "kaw:double")], ["medieval_stone_slab", false], "eine Stufe");
-  await act("useOnBlock", 0, a, "Up"); await wait(4);
+  await act("useOnBlock", 0, a, "Up"); await wait(10);
   equal([state(d, a, "kaw:double"), held(me)], [true, 2], "zweite Stufe daraufgelegt");
-  await act("useOnBlock", 0, a, "Up"); await wait(4);
+  await act("useOnBlock", 0, a, "Up"); await wait(10);
   equal([id(d, spot(a, 0, 1)), held(me)], ["medieval_stone_slab", 1], "dritte Stufe steht darüber");
   const b = spot(at, 3);
   hold(me, K + "ash_layer", 9);
-  for (let i = 0; i < 3; i++) { await act("useOnBlock", 0, i ? b : spot(b, 0, -1), "Up"); await wait(4); }
+  for (let i = 0; i < 3; i++) { await act("useOnBlock", 0, i ? b : spot(b, 0, -1), "Up"); await wait(10); }
   equal([id(d, b), state(d, b, "kaw:layers"), held(me)], ["ash_layer", 3, 6], "drei Lagen Asche");
   const c = spot(at, -3);
   hold(me, K + "cockle_shells", 5);
-  for (let i = 0; i < 4; i++) { await act("useOnBlock", 0, i ? c : spot(c, 0, -1), "Up"); await wait(4); }
+  for (let i = 0; i < 4; i++) { await act("useOnBlock", 0, i ? c : spot(c, 0, -1), "Up"); await wait(10); }
   equal([id(d, c), state(d, c, "kaw:shells")], ["cockle_shells", 3], "drei Muscheln");
   hold(me, "minecraft:iron_axe");
   put(d, spot(at, 0, 0, 3), "shadow_log", { "minecraft:block_face": "east" });
-  await act("useOnBlock", 0, spot(at, 0, 0, 3), "North"); await wait(4);
+  await act("useOnBlock", 0, spot(at, 0, 0, 3), "North"); await wait(10);
   equal([id(d, spot(at, 0, 0, 3)), state(d, spot(at, 0, 0, 3), "minecraft:block_face")], ["stripped_shadow_log", "east"], "entrindet");
   hold(me, "minecraft:iron_hoe");
   put(d, spot(at, 2, -1, 3), "shadow_grass");
-  await act("useOnBlock", 0, spot(at, 2, -1, 3), "Up"); await wait(4);
+  await act("useOnBlock", 0, spot(at, 2, -1, 3), "Up"); await wait(10);
   equal(id(d, spot(at, 2, -1, 3)), "shadow_farmland", "gepflügt");
 }, { seconds: 60 });
 
@@ -167,8 +167,44 @@ probe("Blöcke: berühren", async ({ ok, equal, player, dimension: d, at, wait }
   ok(life() < me.getComponent("minecraft:health").effectiveMax, "Dornen stechen"); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(30);
   heal(); for (const y of [-1, -2, -3]) for (const x of [7, 8, 9]) for (const z of [-1, 0, 1]) put(d, spot(at, x, y, z), y === -3 || x !== 8 || z !== 0 ? "minecraft:stone" : "quicksand");
   me.teleport({ x: at.x + 8.5, y: at.y + 0.1, z: at.z + 0.5 }); await wait(30); const sunk = at.y - me.location.y; await wait(50); const deeper = at.y - me.location.y;
-  ok(sunk > 0.1 && sunk < 1.6 && deeper > sunk, `Treibsand: nach 1,5 s ${sunk.toFixed(2)}, nach 4 s ${deeper.toFixed(2)} Blöcke tief`);
+  ok(sunk > 0.3 && sunk < 1.4 && deeper > sunk + 0.2 && deeper < 2, `Treibsand: nach 1,5 s ${sunk.toFixed(2)}, nach 4 s ${deeper.toFixed(2)} Blöcke tief`);
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(10);
   put(d, spot(at, -8, 0, 0), "puffball"); me.teleport({ x: at.x - 7.5, y: at.y + 1.2, z: at.z + 0.5 }); await wait(16);
   ok(state(d, spot(at, -8, 0, 0), "kaw:puffed") && me.getEffect("nausea"), "Bovist staubt");
+}, { seconds: 90 });
+
+// Was gerade erst stand und schon wieder fort ist, und was am Rand des geladenen Gebiets wächst: Kein Baustein darf darüber stolpern.
+probe("Blöcke: fort und am Rand", async ({ ok, player, dimension: d, at, wait }) => {
+  await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 9.5 }, mode: "Creative" });
+  const said = [], real = console.error;
+  console.error = (...words) => (said.push(String(words[0]).split("\n")[0]), real(...words));
+  try {
+    const FLEETING = [["medieval_stone_wall"], ["leaded_glass_pane"], ["oak_table"], ["azure_mushroom_cap"], ["night_crystal_cluster"], ["ghostcap"], ["steel_lantern"], ["icicle"], ["shadow_fence_gate"], ["shadow_trapdoor"],
+      ["shadow_log"], ["rose_glimmer_leaves"], ["glow_vines_plant"], ["glow_vines"], ["shadow_sand"], ["rubble"], ["ash_layer"], ["shadow_sapling"], ["strawberry_bush"], ["secret_stone_bricks"], ["step_stone"], ["loose_book"],
+      ["puffball"], ["spider_eggs"], ["silk_cocoon"], ["float_crystal"], ["shadow_farmland"], ["oak_chair"], ["candle_sconce"]];
+    for (const then of ["minecraft:air", "minecraft:stone", "minecraft:barrel", K + "timber_frame"]) {
+      FLEETING.forEach(([name], i) => { const p = spot(at, (i % 6) * 2 - 6, 0, Math.floor(i / 6) * 2 - 4); put(d, spot(p, 1), "minecraft:stone"); put(d, p, name); put(d, spot(p, 1), "minecraft:air"); put(d, p, then); });
+      await wait(3);
+      FLEETING.forEach(([name], i) => { const p = spot(at, (i % 6) * 2 - 6, 0, Math.floor(i / 6) * 2 - 4); put(d, p, name); });
+      await wait(2);
+      FLEETING.forEach((_, i) => { const p = spot(at, (i % 6) * 2 - 6, 0, Math.floor(i / 6) * 2 - 4); put(d, spot(p, 0, -1), "minecraft:air"); put(d, p, then); put(d, spot(p, 0, -1), "minecraft:stone"); });
+      await wait(8);
+    }
+    // bis an den Rand: die letzten geladenen Säulen in allen vier Richtungen, dort Gras, Acker, Feldfrüchte, Ranken und Tang
+    const edge = (dx, dz) => { let r = 0; while (r < 400 && d.isChunkLoaded({ x: at.x + dx * (r + 1), y: at.y, z: at.z + dz * (r + 1) })) r++; return { x: at.x + dx * r, y: at.y, z: at.z + dz * r }; };
+    let rows = 0;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const far = edge(dx, dz);
+      for (let back = 0; back < 40; back++) {
+        const p = spot(far, -dx * back, 0, -dz * back);
+        try {
+          put(d, p, "shadow_soil"); put(d, spot(p, 0, 1), "shadow_grass"); put(d, spot(p, 0, 3), "shadow_farmland"); put(d, spot(p, 0, 4), "shadow_tubers"); put(d, spot(p, 0, 8), "minecraft:stone"); put(d, spot(p, 0, 7), "glow_vines"); rows++;
+        } catch (error) { if (!/Unloaded|OutOfWorld/.test(String(error))) throw error; }
+      }
+    }
+    ok(rows > 20, `nur ${rows} Säulen am Rand gesetzt`);
+    d.runCommand("gamerule randomtickspeed 900"); await wait(60); d.runCommand("gamerule randomtickspeed 1"); await wait(4);
+  } finally { console.error = real; }
+  const wrong = said.filter(line => /Fehler in/.test(line));
+  ok(!wrong.length, `${wrong.length} Meldungen: ${[...new Set(wrong)].slice(0, 6).join(" | ")}`);
 }, { seconds: 90 });

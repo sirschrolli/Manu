@@ -5,7 +5,7 @@
 //                          "up", "upcenter", "upany"  darüber                    "behind"  Wand im Rücken      "face"  die Fläche, an die er gesetzt ist
 //                          "hang"                     steht oder hängt (kaw:hanging)         "layer"  Asche und Schnee       "kelp"  Tang
 //   dazu  "same": true   auch an seinesgleichen (Ranken, Eiszapfen)    "leaves": true  auch an Laub    "water": true  nur im Wasser
-import { block } from "../core/components.js";
+import { brick } from "./careful.js";
 import { bodied, carries, drop, firm, heading, isLeaves, left, lower, next, OPPOSITE, right, short, upper } from "./ground.js";
 
 const plain = id => short(id).replace(/_plant$/, "");
@@ -74,7 +74,7 @@ function fitting(event, params) {
   return holds(at, wanted, params) ? wanted : undefined;
 }
 
-block("kingdomsatwar:holds", {
+brick("kingdomsatwar:holds", {
   beforeOnPlayerPlace(event, { params }) {
     const fits = fitting(event, params);
     if (!fits) event.cancel = true;

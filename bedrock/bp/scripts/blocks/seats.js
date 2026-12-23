@@ -4,8 +4,8 @@
 // Über den Bus: „sat“ { player, block, id } – so weiß die Siedlung, wer auf dem Thron Platz nimmt.
 import { system } from "@minecraft/server";
 import { emit } from "../core/bus.js";
-import { block } from "../core/components.js";
 import { actionbar, t } from "../core/text.js";
+import { brick, edge, look } from "./careful.js";
 import { report } from "../core/time.js";
 import { firm, next, upper } from "./ground.js";
 
@@ -21,7 +21,7 @@ function leave(seat) {
   if (seat.isValid) seat.remove();
 }
 
-block("kingdomsatwar:seat", {
+brick("kingdomsatwar:seat", {
   onPlayerInteract({ block: b, player }, { params }) {
     if (!player?.isValid || player.isSneaking || player.getComponent("minecraft:riding")) return;
     const at = b.bottomCenter();
@@ -41,9 +41,9 @@ block("kingdomsatwar:seat", {
 system.runInterval(() => {
   for (const { seat, at, id, since } of taken.values()) {
     try {
-      if (!seat.isValid || system.currentTick - since > 4 && !riders(seat).length || seat.dimension.getBlock(at)?.typeId !== id) leave(seat);
+      if (!seat.isValid || system.currentTick - since > 4 && !riders(seat).length || look(seat.dimension, at)?.typeId !== id) leave(seat);
     } catch (error) {
-      report("Sitz", error);
+      if (!edge(error)) report("Sitz", error);
       leave(seat);
     }
   }

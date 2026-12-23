@@ -1,9 +1,8 @@
 // Laub fällt, wenn sein Stamm fort ist. Kein Blatt prüft das ständig selbst (in einem Wald wären das Tausende): Wer einen Stamm fällt, stößt die
 // Suche an. Sie geht von allen Stämmen ringsum durch das Laub, höchstens sechs Blöcke weit; was sie nicht erreicht, fällt nach und nach.
 import { BlockTypes, BlockVolume, system } from "@minecraft/server";
-import { block } from "../core/components.js";
-import { report } from "../core/time.js";
 import { randInt } from "../core/vec.js";
+import { after, brick, look, work } from "./careful.js";
 import { drop, FACES, STEP } from "./ground.js";
 
 const REACH = 6, WIDE = 13;
@@ -51,39 +50,30 @@ function* search(dimension, at) {
   }
   for (const leaf of leaves) {
     if (reached.has(key(leaf.x, leaf.y, leaf.z))) continue;
-    system.runTimeout(() => {
-      try {
-        const b = dimension.getBlock(leaf);
-        if (b && loose(b)) drop(b);
-      } catch {
-        // nicht mehr geladen: Dann bleibt es eben hängen
-      }
-    }, randInt(10, 500));
+    // (ist es dann nicht mehr geladen, bleibt es eben hängen)
+    after(randInt(10, 500), () => {
+      const b = look(dimension, leaf);
+      if (b && loose(b)) drop(b);
+    }, "Laub");
   }
 }
 
 function fell(dimension, at) {
   const k = `${dimension.id} ${at.x >> 2} ${at.y >> 3} ${at.z >> 2}`;
   if (felled.has(k)) system.clearRun(felled.get(k));
-  felled.set(k, system.runTimeout(() => {
+  felled.set(k, after(40, () => {
     felled.delete(k);
-    system.runJob((function* () {
-      try {
-        yield* search(dimension, at);
-      } catch (error) {
-        if (!/unloaded|LocationInUnloaded|boundar/i.test(String(error))) report("Laub", error);
-      }
-    })());
-  }, 40));
+    work(search(dimension, at), "Laub");
+  }, "Laub"));
 }
 
-block("kingdomsatwar:trunk", {
+brick("kingdomsatwar:trunk", {
   onBreak({ block: b, brokenBlockPermutation }) {
     if (!isLog(b.typeId) && isLog(brokenBlockPermutation.type.id)) fell(b.dimension, b.location);
   },
 });
 /** Von Hand gesetztes Laub bleibt. */
-block("kingdomsatwar:leaves", {
+brick("kingdomsatwar:leaves", {
   beforeOnPlayerPlace(event) {
     event.permutationToPlace = event.permutationToPlace.withState("kaw:persistent", true);
   },

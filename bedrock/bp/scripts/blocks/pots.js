@@ -1,10 +1,10 @@
 // Blumentöpfe mit unseren Pflanzen, wie sie in Bauwerken stehen: Antippen nimmt die Pflanze heraus, der Topf bleibt.
 import { ItemStack } from "@minecraft/server";
-import { block } from "../core/components.js";
 import { sound } from "../core/fx.js";
+import { brick } from "./careful.js";
 import { short } from "./ground.js";
 
-block("kingdomsatwar:pot", {
+brick("kingdomsatwar:pot", {
   onPlayerInteract({ block: b, player }) {
     if (!player?.isValid) return;
     const plant = new ItemStack(`kingdomsatwar:${short(b.typeId).replace(/^potted_/, "")}`);
