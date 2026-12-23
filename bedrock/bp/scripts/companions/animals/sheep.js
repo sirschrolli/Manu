@@ -31,7 +31,7 @@ touch(SHEEP, [{
     if (color < 0) return;
     consume(player);
     dye(entity, color);
-    sound(entity.dimension, "dye.use", entity.location, { volume: 1 });
+    sound(entity.dimension, "SoundEvents.DYE_USE", entity.location, { volume: 1 });
   },
 }]);
 creature(SHEEP, {

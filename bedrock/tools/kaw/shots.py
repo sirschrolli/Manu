@@ -23,13 +23,14 @@ STUCK = "variable.stuck = query.property('kingdomsatwar:stuck') || (query.life_t
 AIM = {"rotation": ["variable.shake - query.target_x_rotation", "-query.target_y_rotation", 0]}
 SHAKE = "variable.shake = query.shake_time > 0.0 ? -math.sin((query.shake_time - query.frame_alpha) * 200.0) * (query.shake_time - query.frame_alpha) : 0.0;"
 
-#: Wurfwaffe: Gegenstand, Schaden, Tempo, Streuung, Schwere, Überschlag (Grad je Tick), Größe (Java: ThrowingWeaponItem.Kind), Klänge
+#: Wurfwaffe: Gegenstand, Schaden, Tempo, Streuung, Schwere, Überschlag (Grad je Tick), Größe (Java: ThrowingWeaponItem.Kind), Klang-Ereignisse
+#: (am Ziel, am Boden; None: Dafür gibt es in Bedrock keines, der Klang kommt aus items/shots.js)
 THROWN = {
     "thrown_knife": ("throwing_knife", 4, 2.3, .6, .03, 16, .6, "bow.hit", "bow.hit"),
     "thrown_axe": ("throwing_axe", 7, 1.55, 1.0, .05, 9, .85, "bow.hit", "bow.hit"),
     "thrown_javelin": ("javelin", 9, 2.6, .5, .04, 0, 1.45, "item.trident.hit", "item.trident.hit_ground"),
     "thrown_frost_spear": ("frost_spear", 9, 2.6, .5, .04, 0, 1.45, "item.trident.hit", "item.trident.hit_ground"),
-    "thrown_bola": ("bola", 1, 1.4, 1.2, .05, 28, .75, "hit.cloth", "place.cloth"),
+    "thrown_bola": ("bola", 1, 1.4, 1.2, .05, 28, .75, None, None),
 }
 #: Pfeil: Bild, Grundschaden (mal Tempo, wie bei Minecraft)
 ARROWS = {"steel_arrow_shot": ("steel_arrow", 3), "silver_arrow_shot": ("silver_arrow", 2), "barbed_arrow_shot": ("barbed_arrow", 2), "fire_arrow_shot": ("fire_arrow", 2), "star_arrow": ("star_arrow", 2)}
@@ -102,7 +103,7 @@ class Shots:
         item, damage, power, spread, gravity, spin, size, hit, ground = THROWN[name]
         bola = name == "thrown_bola"
         self.entity(name, {"on_hit": {"impact_damage": {"damage": exactly(damage), "knockback": not bola, "destroy_on_hit": False}, "stick_in_ground": {"shake_time": .35}},
-                           "power": power, "gravity": gravity, "uncertainty_base": spread, "hit_sound": hit, "hit_ground_sound": ground, "should_bounce": "if_no_damage_dealt", "stop_on_hurt": True},
+                           "power": power, "gravity": gravity, "uncertainty_base": spread, **({"hit_sound": hit, "hit_ground_sound": ground} if hit else {}), "should_bounce": "if_no_damage_dealt", "stop_on_hurt": True},
                     .3, {"stuck": {"type": "bool", "default": False, "client_sync": True}, **({"wrapped": {"type": "float", "range": [0.0, 4.0], "default": 0.0, "client_sync": True}} if bola else {})})
         cubes, path, sheet, glows = self.item(item)
         pivot = [0, 0, 0]
@@ -146,7 +147,7 @@ class Shots:
     def ice(self, name="ice_chunk") -> None:
         """Ein Klotz Packeis, der sich überschlägt; Gestalt 1 ist der große des Yetis (den Schaden rundum rechnet das Script)."""
         self.entity(name, {"on_hit": {"impact_damage": {"damage": exactly(4), "knockback": True, "destroy_on_hit": False}, "remove_on_hit": {}}, "power": 1.4, "gravity": .05,
-                           "uncertainty_base": 1, "hit_sound": "random.glass"}, .45,
+                           "uncertainty_base": 1}, .45,
                     {"look": {"type": "int", "range": [0, 1], "default": 0, "client_sync": True}, "held": {"type": "bool", "default": False, "client_sync": True}})
         face = {"uv": [0, 0], "uv_size": [16, 16]}
         cube = {"origin": attach.vec([-8, -8 * .82, -8]), "size": attach.vec([16, 16 * .82, 16]), "uv": {f: face for f in ("north", "south", "east", "west", "up", "down")}}
@@ -159,7 +160,7 @@ class Shots:
     def net(self, name="gladiator_net") -> None:
         """Ein rundes Netz mit Gewichten am Rand: öffnet sich, dreht sich und hängt nach hinten durch (vier Viertel, zur Mitte geneigt)."""
         self.entity(name, {"on_hit": {"impact_damage": {"damage": exactly(2), "knockback": False, "destroy_on_hit": False}, "remove_on_hit": {}}, "power": 1.15, "gravity": .035,
-                           "uncertainty_base": 1, "hit_sound": "hit.cloth"}, .4)
+                           "uncertainty_base": 1}, .4)
         r = .85 * 16
         lean = 180 / math.pi * math.atan2(.35, .85) * .9
         cubes = []
@@ -209,14 +210,14 @@ class Shots:
         self.look(name, [{"name": "body", "pivot": [0, 4, 0], "cubes": [cube]}], picture, (16, 16), {"body": {"rotation": ["query.camera_rotation(0)", "query.camera_rotation(1)", 0]}}, textures=textures, bright=bright)
 
     def web(self, name="star_web_shot") -> None:
-        self.entity(name, {"on_hit": {"remove_on_hit": {}}, "power": 1.2, "gravity": .05, "uncertainty_base": 1, "hit_sound": "hit.cloth"}, .3)
+        self.entity(name, {"on_hit": {"remove_on_hit": {}}, "power": 1.2, "gravity": .05, "uncertainty_base": 1}, .3)
         self.board(name, .7, None, self.ctx.copy_texture("block/star_web", "block/star_web"), True)
 
     def potion(self, name="thrown_potion") -> None:
         """Wurf- und Verweiltränke der Mod: `look` ist die Nummer in POTIONS (scripts/data/shots.js)."""
         from .potions import thrown_pictures
         pictures = thrown_pictures(self.ctx)
-        self.entity(name, {"on_hit": {"remove_on_hit": {}}, "power": .5, "gravity": .05, "angle_offset": -20.0, "hit_sound": "random.glass"}, .25,
+        self.entity(name, {"on_hit": {"remove_on_hit": {}}, "power": .5, "gravity": .05, "angle_offset": -20.0, "hit_sound": "glass"}, .25,
                     {"look": {"type": "int", "range": [0, len(pictures) - 1], "default": 0, "client_sync": True}})
         self.board(name, .5, {f"look{i}": path for i, path in enumerate(pictures.values())})
         damage = {f"{MOD}:{k}": v[1] for k, v in THROWN.items()} | {f"{MOD}:ice_chunk": 4, f"{MOD}:gladiator_net": 2, f"{MOD}:storm_trident": 9}

@@ -138,6 +138,17 @@ const effects = {
   gladiator_net: victim => snare(victim),
 };
 
+/** Klänge beim Auftreffen, für die Bedrock im Wesen selbst kein Ereignis kennt: am Ziel, am Boden – je [Klang, Lautstärke, Tonhöhe] wie in Java. */
+const STRIKES = {
+  thrown_bola: [["SoundEvents.WOOL_HIT", 1, 1.1], ["SoundEvents.WOOL_PLACE", 0.6, 1.2]],
+  ice_chunk: [[`${MOD}entity.ice_chunk.shatter`, 0.8, 1.32], [`${MOD}entity.ice_chunk.shatter`, 0.8, 1.32]],
+  gladiator_net: [undefined, [`${MOD}item.gladiator_net.snare`, 1.2, 1.2]],
+};
+function strike({ type }, { dimension, location }, place) {
+  const [id, volume, pitch] = STRIKES[type]?.[place] ?? [];
+  if (id) sound(dimension, id, location, { volume, pitch });
+}
+
 /** Wo ein Brandpfeil einschlägt, fängt alles daneben Feuer (nicht der Schütze, nie ein Block). */
 function flare(dimension, at, owner, victim) {
   for (const near of around(dimension, at, 1.5, owner)) if (near.id !== victim?.id) near.setOnFire(4, true);
@@ -169,6 +180,7 @@ world.afterEvents.projectileHitEntity.subscribe(guard("Treffer", event => {
   const victim = event.getEntityHit()?.entity, flight = flights.get(event.projectile?.id);
   if (!flight || flight.struck || !victim?.isValid || victim.id === flight.owner?.id) return;
   flight.struck = true;
+  strike(flight, event, 0);
   if (alive(victim)) effects[flight.type]?.(victim, flight);
   if (flight.type === "fire_arrow_shot") flare(event.dimension, event.location, flight.owner, victim);
   if (flight.type === "storm_trident") land(event.projectile, flight, event.location);
@@ -186,6 +198,7 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Einschlag", event => {
   const shot = event.projectile, flight = flights.get(shot?.id);
   if (!flight || flight.landed) return;
   flight.landed = true;
+  if (!flight.struck) strike(flight, event, 1);
   if (flight.type === "fire_arrow_shot" && !flight.struck) flare(event.dimension, event.location, flight.owner);
   if (flight.type === "gladiator_net" && !flight.struck) {          // daneben: Es bleibt als Falle liegen
     const { block, face } = event.getBlockHit();

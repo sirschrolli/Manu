@@ -17,6 +17,7 @@ import { KEYS } from "../../data/keys.js";
 import { LINES } from "../../data/lines.js";
 import { skipStart } from "../../story/start.js";
 import { settle } from "../../world/places.js";
+import "./names.js";
 
 // In den Proben fragt niemand „allein oder gemeinsam?“, und es läuft kein Intro (das prüft tests/start.js für sich)
 skipStart();

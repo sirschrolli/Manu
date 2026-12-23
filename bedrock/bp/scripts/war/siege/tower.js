@@ -231,7 +231,7 @@ export function rebuild(g, player, change) {
   else if (change < 0 && !free) hand(player, new ItemStack("minecraft:ladder", LADDERS));
   const head = { x: p.x, y: p.y + platform(g), z: p.z };
   sound(entity.dimension, "dig.wood", head, { volume: 1.2, pitch: 0.7 });
-  sound(entity.dimension, "dig.ladder", head, { volume: 1, pitch: 0.8 });
+  sound(entity.dimension, "SoundEvents.LADDER_PLACE", head, { volume: 1, pitch: 0.8 });
   particle(entity.dimension, "block", { ...head, y: head.y - 1.5 }, { block: "minecraft:oak_planks", count: 30, spread: { x: 1.2, y: 1.2, z: 1.2 }, speed: 0.08 });
   actionbar(player, "§6", S("tower.height", nameOf(g), platform(g)));
   return true;

@@ -9,8 +9,6 @@ import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
 import { every, guard } from "../core/time.js";
-import { landOf } from "../ambience/land.js";
-import { ARENAS } from "../data/arenas.js";
 import { ORES } from "../data/foes.js";
 import { BRANCHES, LEVEL, NODES } from "../data/hero.js";
 import { gain } from "./hud.js";
@@ -148,14 +146,7 @@ export const biomeName = id => t(`biome.${id.replace(":", ".")}`);
 every(60, () => {
   for (const player of everyone()) {
     if (player.getGameMode() === GameMode.Spectator) continue;
-    let id;
-    try {
-      // (in den eigenen Welten die Gegend; Kampfwelten sind keine Entdeckung)
-      id = player.dimension.id.replace(/^\w+:/, "") in ARENAS ? undefined : landOf(player, player.dimension.getBiome(player.location));
-    } catch {
-      continue;      // noch nicht geladen
-    }
-    const data = hero(player);
+    const id = ask("biome", { player }, undefined), data = hero(player);
     if (!id || data.biomes.includes(id)) continue;
     data.biomes.push(id);
     save(player);

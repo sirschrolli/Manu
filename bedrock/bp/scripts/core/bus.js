@@ -145,6 +145,8 @@
 //   waiting            player                       steht er noch im Warteraum oder sieht das Intro?            Gruppe
 //   land               dimension, x, y, z           Gegend einer eigenen Welt (Java-Biom ohne Namensraum, „shadow_forest“); undefined,      Bauwerke
 //                                                   wo keine ist oder ihr Boden noch fehlt
+//   biome              player                       in welchem Biom der Java-Mod er steht („kingdomsatwar:shadow_forest“,    Klänge
+//                                                   „minecraft:plains“): nicht getBiome() fragen, das kennt in einer eigenen Welt nur eines
 //   regeneration       entity, quiet                Leben je Sekunde für ein verwundetes Monster oder einen     Bosse (sonst mobs/hardness.js:
 //                                                   Boss; quiet: Ticks seit seiner letzten Wunde                0,5 nach fünf Sekunden Ruhe)
 import { world } from "@minecraft/server";

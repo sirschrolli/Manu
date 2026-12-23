@@ -366,6 +366,7 @@ class Context:
         self.split_lines()
         if self.tests:
             self.list_keys()
+            self.list_names()
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
             if missing:
@@ -407,7 +408,7 @@ class Context:
         for file in (self.bp / "scripts").rglob("*.js"):
             for names, path in re.findall(r'import\s*\{([^}]*)\}\s*from\s*"(\.[^"]+)"', file.read_text(encoding="utf-8")):
                 target = (file.parent / path).resolve()
-                if not target.exists() and target.name not in ("lines.js", "keys.js"):         # (diese beiden schreibt der Abschluss selbst)
+                if not target.exists() and target.name not in ("lines.js", "keys.js", "names.js"):         # (diese drei schreibt der Abschluss selbst)
                     missing.setdefault(target, set()).update(n.split(" as ")[0].strip() for n in names.split(",") if n.strip())
         for target, names in missing.items():
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -480,6 +481,11 @@ class Context:
         """Nur für Proben: alle Schlüssel, die es gibt. tests/lib/probe.js meldet damit jeden Text, den ein Spieler als Rohschlüssel sähe."""
         keys = sorted(set(self.lang["de_DE"]) | vanilla_keys())
         self.write("bp", "scripts/data/keys.js", f"// Erzeugt (nur Proben): alle Textschlüssel, eigene und die des Spiels.\nexport const KEYS = new Set({json.dumps(chr(10).join(keys), ensure_ascii=False)}.split(\"\\n\"));\n")
+
+    def list_names(self) -> None:
+        """Nur für Proben: alle Klänge und Teilchen, die es gibt. tests/lib/names.js meldet damit jeden Namen, den ein Script vergeblich spielt."""
+        import klangnamen
+        self.write("bp", "scripts/data/names.js", klangnamen.names_module(self.bp, self.rp))
 
     def split_lines(self) -> None:
         """Sprachdateien kennen keinen Zeilenumbruch: Mehrzeilige Texte werden zu schlüssel.1, schlüssel.2 …; core/text.js setzt sie mit

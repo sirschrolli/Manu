@@ -116,7 +116,7 @@ function setDown(mount) {
   kind.lage(entity, "ridden");
   lock(rider, false);
   dust(entity, kind.size(entity));
-  sound(entity.dimension, "land.dirt", entity.location, { volume: 1.2, pitch: 0.6 });
+  sound(entity.dimension, "land.gravel", entity.location, { volume: 1.2, pitch: 0.6 });
   shake(rider, 0.07 * kind.size(entity), 0.3);
 }
 

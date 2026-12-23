@@ -20,6 +20,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check  # noqa: E402
+import klangnamen  # noqa: E402
+from klangnamen import exported, loose  # noqa: E402
 from teilchen import cloud  # noqa: E402
 
 SAMPLES = check.SAMPLES
@@ -27,58 +29,7 @@ MOD = "kingdomsatwar"
 faults, hints = [], []
 
 
-def loose(path):
-    """JSON mit Kommentaren und überzähligen Kommas, wie es in Mojangs Mustern vorkommt."""
-    text = Path(path).read_text(encoding="utf-8-sig")
-    out, i, inside = [], 0, False
-    while i < len(text):
-        c = text[i]
-        if inside:
-            out.append(c)
-            if c == "\\":
-                out.append(text[i + 1])
-                i += 1
-            elif c == '"':
-                inside = False
-        elif c == '"':
-            inside = True
-            out.append(c)
-        elif text.startswith("//", i):
-            i = text.find("\n", i)
-            if i < 0:
-                break
-            continue
-        elif text.startswith("/*", i):
-            i = text.find("*/", i) + 1
-        else:
-            out.append(c)
-        i += 1
-    return json.loads(re.sub(r",(\s*[}\]])", r"\1", "".join(out)))
-
-
-def names_in(node):
-    """Alle Klangkennungen in einem Stück von sounds.json."""
-    if isinstance(node, str):
-        yield node
-    elif isinstance(node, list):
-        for n in node:
-            yield from names_in(n)
-    elif isinstance(node, dict):
-        if "sound" in node and isinstance(node["sound"], str):
-            yield node["sound"]
-        elif "default" in node or any(isinstance(v, (dict, list)) for v in node.values()):
-            for k, v in node.items():
-                if k not in ("volume", "pitch", "weight"):
-                    yield from names_in(v)
-
-
 # ---------------------------------------------------------------------------------------------------------------------------------------------- Klänge
-
-
-def exported(file, name):
-    """Liest eine erzeugte Tabelle `export const NAME = {…};` aus einem Script."""
-    m = re.search(rf"export const {name} = (.*?);\n", file.read_text(encoding="utf-8"), re.S)
-    return json.loads(m.group(1)) if m else None
 
 
 def check_sounds(bp, rp, with_files):
@@ -118,30 +69,15 @@ def check_sounds(bp, rp, with_files):
         for f in (rp / "sounds").rglob("*.ogg"):
             if f.relative_to(rp).with_suffix("").as_posix() not in used_files:
                 faults.append(f"Tondatei ohne Verwendung: {f.relative_to(rp)}")
-    # wer nennt Klänge? Stimmen der Wesen, Blockklänge, Tabellen, Scripts, Wesen- und Gegenstandsdateien
-    voices = rp / "sounds.json"
-    if voices.is_file():
-        data = json.loads(voices.read_text(encoding="utf-8"))
-        for part, tree in data.items():
-            for name in set(names_in(tree)):
-                if name and name not in known and "query." not in name and not re.fullmatch(r"[a-z_]+", name):
-                    faults.append(f"sounds.json {part}: Klang {name} gibt es nicht")
-        ids = {json.loads(f.read_text(encoding="utf-8"))["minecraft:entity"]["description"]["identifier"] for f in (bp / "entities").rglob("*.json")} if (bp / "entities").is_dir() else set()
-        for entity in data.get("entity_sounds", {}).get("entities", {}):
-            if entity.startswith(MOD) and ids and entity not in ids:
-                hints.append(f"sounds.json: Stimme für {entity}, das es im Paket nicht gibt")
-        for entity in sorted(ids - set(data.get("entity_sounds", {}).get("entities", {}))):
-            hints.append(f"Wesen ohne Stimme: {entity}")
-    # Blockklänge: jede Art, die blocks.json nennt, kennt Minecraft oder unser sounds.json
-    blocks = rp / "blocks.json"
-    if blocks.is_file() and SAMPLES.exists():
-        kinds = set(loose(SAMPLES / "resource_pack/sounds.json").get("block_sounds", {}))
-        mine = json.loads(voices.read_text(encoding="utf-8")).get("block_sounds", {}) if voices.is_file() else {}
-        for name, d in json.loads(blocks.read_text(encoding="utf-8")).items():
-            if isinstance(d, dict) and d.get("sound") and d["sound"] not in kinds | set(mine):
-                faults.append(f"blocks.json: Blockklang {d['sound']} gibt es nicht")
-            elif isinstance(d, dict) and not d.get("sound"):
-                hints.append(f"blocks.json: Block ohne Klang: {name}")
+    # Wesen ohne Stimme und Blöcke ohne Klang (ob es die genannten Klänge gibt, prüft klangnamen.py)
+    voices, blocks = rp / "sounds.json", rp / "blocks.json"
+    data = json.loads(voices.read_text(encoding="utf-8")).get("entity_sounds", {}).get("entities", {}) if voices.is_file() else {}
+    ids = {json.loads(f.read_text(encoding="utf-8"))["minecraft:entity"]["description"]["identifier"] for f in (bp / "entities").rglob("*.json")} if (bp / "entities").is_dir() else set()
+    if data and ids:
+        hints.extend(f"sounds.json: Stimme für {entity}, das es im Paket nicht gibt" for entity in data if entity.startswith(MOD) and entity not in ids)
+        hints.extend(f"Wesen ohne Stimme: {entity}" for entity in sorted(ids - set(data)))
+    if blocks.is_file():
+        hints.extend(f"blocks.json: Block ohne Klang: {name}" for name, d in json.loads(blocks.read_text(encoding="utf-8")).items() if isinstance(d, dict) and not d.get("sound"))
     table = bp / "scripts/data/sounds.js"
     if table.is_file():
         for java, bedrock in (exported(table, "VANILLA") or {}).items():
@@ -150,204 +86,7 @@ def check_sounds(bp, rp, with_files):
         listed = {f"kaw.{head}.{word}" for head, text in (exported(table, "OWN") or {}).items() for word in text.split()[::2]}
         for name in listed ^ set(own):
             faults.append(f"data/sounds.js und Verzeichnis nennen nicht dasselbe: {name}")
-    # Wesen und Gegenstände dürfen auch Ereignisse nennen (item.iron_spear.use …), die sounds.json erst auf Klänge verteilt
-    events = set(loose(SAMPLES / "resource_pack/sounds.json").get("individual_event_sounds", {}).get("events", {})) if SAMPLES.exists() else set()
-    for area in ("entities", "items", "blocks"):
-        for f in (bp / area).rglob("*.json") if (bp / area).is_dir() else ():
-            for name in re.findall(r'"[a-z_]*sound[a-z_]*"\s*:\s*"([a-z0-9_.:]+)"', f.read_text(encoding="utf-8")):
-                if "." in name and name not in known | events:
-                    faults.append(f"{f.relative_to(bp)}: Klang {name} gibt es nicht")
-    for f in sorted((bp / "scripts").rglob("*.js")):
-        if "data" in f.relative_to(bp / "scripts").parts:
-            continue
-        for name in re.findall(r'"(kaw\.[a-z0-9_]+(?:\.[a-z0-9_]+)+)"', f.read_text(encoding="utf-8")):
-            if name.split(".")[1] in ("music", "ambience", "ambient", "entity", "boss", "block", "item", "event", "spell") and name not in known and not is_text(rp, name):
-                hints.append(f"{f.relative_to(bp)}: „{name}“ ist weder Klang noch Text")
     return known
-
-
-# ------------------------------------------------------------------------------------------------------------------------ Namen in den Scripts
-
-
-def calls(text, names):
-    """Alle Aufrufe `name(…)` samt ihren Argumenten als Text."""
-    for m in re.finditer(rf"(?<![\w$])(?:{names})\(", text):
-        depth, quote, i = 1, "", m.end()
-        while i < len(text) and depth:
-            c = text[i]
-            if quote:
-                if c == "\\":
-                    i += 1
-                elif c == quote:
-                    quote = ""
-            elif c in "\"'`":
-                quote = c
-            elif c in "([{":
-                depth += 1
-            elif c in ")]}":
-                depth -= 1
-            i += 1
-        yield text.count("\n", 0, m.start()) + 1, text[m.end():i - 1]
-
-
-SOUND_HEADS = "entity|block|item|ambient|music|intro|boss|event|ui|weather|particle"
-TEMPLATE = re.compile(r"`((?:[^`\\$]|\\.|\$(?!\{)|\$\{(?:[^{}`]|\{[^{}]*\})*\})*)`")
-
-
-def templates(text):
-    """Alle Vorlagen `…${…}…` ohne Verschachtelung: (Stelle, Inhalt)."""
-    return [(m.start(), m.group(1)) for m in TEMPLATE.finditer(text) if "${" in m.group(1)]
-
-
-def spelled(template, text):
-    """Alle Namen, die eine Vorlage bilden kann, als Muster: Konstanten, Tabellen und „a ? "b" : "c"“ aus derselben Datei werden eingesetzt, alles andere ist frei."""
-    ways = [""]
-    for piece in re.split(r"(\$\{(?:[^{}]|\{[^{}]*\})*\})", template):
-        if not piece.startswith("${"):
-            ways = [w + re.escape(piece) for w in ways]
-            continue
-        code = piece[2:-1].strip()
-        values = None
-        if re.fullmatch(r"\w+", code):
-            m = re.search(rf'\bconst\b[^;]*?\b{code} = "([^"]*)"', text)
-            values = [m.group(1)] if m else None
-        elif re.fullmatch(r"(\w+)\[[^\[\]]*\]", code):
-            m = re.search(rf"\bconst\b[^;]*?\b{code.split('[')[0]} = \{{([^{{}}]*)\}}", text)
-            values = re.findall(r':\s*"([^"]*)"', m.group(1)) if m else None
-        elif "?" in code and "?." not in code and "??" not in code:
-            values = re.findall(r'[?:]\s*"([^"]*)"', code)
-            values = values if len(values) == code.count("?") + 1 else None
-        ways = [w + v for w in ways for v in ([re.escape(v) for v in values] if values else [r"[\w.]+"])]
-    return ways
-
-
-
-
-def plain_script(f):
-    """Ein Script ohne seine Kommentare (Zeilen bleiben gezählt)."""
-    return re.sub(r"(?m)(^|\s)//.*$", "", re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), f.read_text(encoding="utf-8"), flags=re.S))
-
-
-def silent(bp, rp):
-    """Eigene Klänge, die weder ein Script noch eine Tabelle, ein Wesen oder ein Block nennt; was sich aus Teilen zusammensetzen lässt, gilt als genannt."""
-    own = [f"{head}.{word}" for head, text in exported(bp / "scripts/data/sounds.js", "OWN").items() for word in text.split()[::2]]
-    said, shapes = set(), []
-    for f in (bp / "scripts").rglob("*.js"):
-        where = f.relative_to(bp / "scripts")
-        if where.parts[0] in ("tests", "schau") or where.as_posix() == "data/sounds.js":
-            continue
-        text = plain_script(f)
-        said |= {re.sub(rf"^(?:{MOD}:|minecraft:|kaw\.)", "", s) for s in re.findall(r'"([\w:.]+)"', text)}
-        for _, inner in templates(text):
-            fixed = re.sub(rf"^(?:{MOD}:|kaw\.)", "", re.sub(r"\$\{(?:[^{}]|\{[^{}]*\})*\}", "*", inner))
-            parts = fixed.split(".")                                  # „*.roar“ und „entity.sea_witch.*“ sagen genug, „entity.*.*“ nicht
-            if re.fullmatch(r"[\w.*]+", fixed) and len(parts) > 1 and ("*" not in parts[-1] or "*" not in "".join(parts[:2]) and len(parts) > 2):
-                shapes.append(re.compile(re.escape(fixed).replace(r"\*", r"[\w.]+")))
-    for base in (bp, rp):
-        for f in base.rglob("*.json"):
-            if f.name != "sound_definitions.json":
-                said |= set(re.findall(r'"kaw\.([\w.]+)"', f.read_text(encoding="utf-8-sig", errors="replace")))
-
-    def made(name):
-        parts = name.split(".")
-        cuts = [(".".join(parts[:k]), parts[k - 1], ".".join(parts[k:])) for k in range(1, len(parts))]
-        return name in said or any(s.fullmatch(name) for s in shapes) or any(tail in said and (head in said or last in said) for head, last, tail in cuts)
-
-    return [name for name in own if not made(name)]
-
-
-def check_names(bp, rp, known, particles):
-    """Jeder Klang und jedes Teilchen, das ein Script beim Namen nennt, muss es geben – sonst steht zur Spielzeit ein Fehler im Protokoll, oder es bleibt still."""
-    table, dust = bp / "scripts/data/sounds.js", bp / "scripts/data/particles.js"
-    if not table.is_file() or not dust.is_file():
-        return
-    own = {f"{head}.{word}" for head, text in exported(table, "OWN").items() for word in text.split()[::2]}
-    vanilla, constants = exported(table, "VANILLA"), dict(exported(table, "CONSTANTS"))
-    for name in vanilla:
-        parts = name.split(".")
-        constants.setdefault("_".join(parts), name)
-        constants.setdefault("_".join(parts[1:]), name)
-    java = exported(dust, "PARTICLES")
-    theirs = set()
-    if SAMPLES.exists():
-        for f in (SAMPLES / "resource_pack/particles").glob("*.json"):
-            theirs |= set(re.findall(r'"identifier"\s*:\s*"([^"]+)"', f.read_text(encoding="utf-8-sig")))
-
-    def sound(name):
-        plain = name.split(":", 1)[-1]
-        if name.startswith("kaw."):
-            return name in known
-        if plain in own or name in known or plain in known:
-            return True
-        if any(e.startswith(plain + ".") for e in own):               # nur der Anfang: „entity.hour_warden“, daran hängt das Script „.roar“
-            return True
-        if name.startswith(f"{MOD}:"):
-            return False
-        if plain in vanilla:
-            return True
-        return bool(re.search("[A-Z]", plain)) and plain.rsplit(".", 1)[-1].lower() in constants
-
-    def mote(name):
-        if name.startswith(f"{MOD}:"):
-            return name in particles
-        return re.split(r"[:.]", name)[-1].lower() in java or name in theirs
-
-    heard = [*own, *known, *vanilla, *(c.upper() for c in constants)]
-    shown = [*particles, *java, *theirs]
-
-    def fits(pattern, names):
-        pattern = re.compile(pattern)
-        return any(pattern.fullmatch(name) for name in names)
-
-    seen = set()
-    for f in sorted((bp / "scripts").rglob("*.js")):
-        where = f.relative_to(bp / "scripts")
-        if where.parts[0] in ("tests", "schau") or where.as_posix() in ("data/sounds.js", "data/particles.js"):
-            continue
-        text = plain_script(f)
-        # Klänge: alles, was wie einer aussieht (Texte heißen anders: Dort steht die Mod oder Minecraft im Schlüssel) …
-        for m in re.finditer(rf'"((?:{MOD}:|minecraft:)?(?:{SOUND_HEADS})\.[a-z0-9_]+(?:\.[a-z0-9_]+)*)"', text):
-            name = m.group(1)
-            if re.search(rf"\.({MOD}|minecraft)\b", name) or name in seen:
-                continue
-            seen.add(name)
-            if not sound(name) and not is_text(rp, name):
-                faults.append(f"scripts/{where}:{text.count(chr(10), 0, m.start()) + 1}: Klang {name} gibt es nicht")
-        # … und die Konstanten von Java in Aufrufen
-        for line, args in calls(text, r"(?:[\w.]+\.)?(?:sound|snd|soundTo|soundId|playSound)"):
-            for name in re.findall(r'(?<!== )"((?:SoundEvents\.)?[A-Z][A-Z0-9_]{3,})"(?! ===)', TEMPLATE.sub("``", args)):
-                if not sound(name):
-                    faults.append(f"scripts/{where}:{line}: Klang {name} gibt es nicht")
-        for line, args in calls(text, r"particle|fx|ring|line"):
-            for name in re.findall(r'^\s*[\w.]+(?:\([^()]*\))?(?:\.\w+)*\s*,\s*"([\w:.]+)"', args):
-                if "core/fx.js" in text and not mote(name) and (name.isupper() or ":" in name or re.search(r"\bparticle\b[^;]*core/fx\.js", text)):
-                    faults.append(f"scripts/{where}:{line}: Teilchen {name} gibt es nicht")
-        # Zusammengesetzte Namen: Jede Möglichkeit, die hier dasteht, muss zu wenigstens einem passen
-        for line, args in calls(text, r"(?:[\w.]+\.)?(?:sound|snd|soundTo|soundId|playSound)"):
-            for _, inner in templates(args):
-                for way in spelled(inner, text):
-                    plain = re.sub(rf"^(?:{MOD}|minecraft):", "", way)
-                    if re.search("[a-zA-Z]", plain.replace(r"[\w.]+", "")) and not fits(plain, heard):
-                        faults.append(f"scripts/{where}:{line}: Zu {way} passt kein Klang")
-        for line, args in calls(text, r"particle"):
-            for _, inner in templates(args):
-                for way in spelled(inner, text):
-                    if way.startswith(MOD) and not fits(way, shown):
-                        faults.append(f"scripts/{where}:{line}: Zu {way} passt kein Teilchen")
-        for line, args in calls(text, r"[\w.]*\.spawnParticle"):
-            for name in re.findall(r'^\s*"([\w:.]+)"', args):
-                if name not in particles | theirs:
-                    faults.append(f"scripts/{where}:{line}: Teilchen {name} gibt es nicht")
-
-
-_texts = {}
-
-
-def is_text(rp, key):
-    if not _texts:
-        file = rp / "texts/de_DE.lang"
-        _texts.update({line.split("=", 1)[0]: 1 for line in file.read_text(encoding="utf-8").splitlines() if "=" in line} if file.is_file() else {"-": 1})
-    return key in _texts
 
 
 # -------------------------------------------------------------------------------------------------------------------------------------------- Teilchen
@@ -509,7 +248,7 @@ def main():
     files = list((rp / "sounds").rglob("*.ogg"))
     known = check_sounds(bp, rp, bool(files))
     particles = check_particles(bp, rp)
-    check_names(bp, rp, known, particles)
+    faults.extend(klangnamen.faults(bp, rp))
     fogs = check_fogs(bp, rp)
     if a.ton:
         check_audio(rp, a.quelle)
@@ -525,7 +264,7 @@ def main():
         print(f"      Hinweis: {text}")
     if a.still:
         groups = {}
-        for name in silent(bp, rp):
+        for name in klangnamen.silent(bp, rp):
             head, _, rest = name.partition(".")
             who, _, what = rest.partition(".")
             groups.setdefault(f"{head}.{who}", []).append(what or "(selbst)")

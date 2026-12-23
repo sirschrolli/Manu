@@ -16,6 +16,9 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import klangnamen  # noqa: E402
+
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
 SCHEMAS = SAMPLES / "metadata/json_schemas"
 problems, notes = [], []
@@ -390,6 +393,7 @@ def main():
     check_languages(rp)
     check_paths(bp, rp)
     check_scripts(bp)
+    problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
     sizes(out)
     grouped = Counter(problems)
     print(f"{len(problems)} Fehler, {len(set(notes))} Hinweise")

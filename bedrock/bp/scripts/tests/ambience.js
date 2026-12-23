@@ -36,6 +36,7 @@ function witness(dimension) {
 probe("Klänge", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
   equal(soundId("kingdomsatwar:entity.fire_dragon.roar"), "kaw.entity.fire_dragon.roar", "eigener Klang");
+  ok([dimension.playSound, dimension.spawnParticle, me.playSound, me.playMusic].every(call => /known/.test(String(call))), "die Proben hören mit, ob es jeden Klang gibt (tests/lib/names.js)");
   equal(soundId("entity.fire_dragon.roar"), "kaw.entity.fire_dragon.roar", "ohne Namensraum");
   equal(soundId("minecraft:block.amethyst_block.chime"), "chime.amethyst_block", "Klang von Minecraft");
   equal(soundId("SoundEvents.AMETHYST_BLOCK_CHIME"), "chime.amethyst_block", "Konstante");

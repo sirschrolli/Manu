@@ -74,7 +74,7 @@ function cleave(f, target) {
     any = true;
   }
   sound(dimension, "mace.smash_ground", at, { volume: 0.55, pitch: 0.9 + Math.random() * 0.2 });
-  if (any) sound(dimension, "game.player.attack.sweep", f.entity.location, { volume: 0.9, pitch: 0.8 });
+  if (any) sound(dimension, "SoundEvents.PLAYER_ATTACK_SWEEP", f.entity.location, { volume: 0.9, pitch: 0.8 });
 }
 const blowAside = (f, target) => target.isValid && target.applyDamage(stats(f).attack * 0.5, { cause: "entityAttack", damagingEntity: f.entity });
 
