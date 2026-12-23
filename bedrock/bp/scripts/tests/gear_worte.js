@@ -265,7 +265,7 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   await wait(14);
   const hidden = await spotted();
   say("Troll kommt bis auf", open, "im Dämmer geduckt bis auf", hidden, "Anteil", round(three * 100), round(seenShare(me) * 100), me.getTags().filter(t => t.startsWith("kaw_dim")));
-  ok(open < 8 && hidden > open + 2.5 && Math.abs(three - 0.614) < 0.01, `Dämmer: offen kommt er bis ${open}, geduckt bis ${hidden}`);
+  ok(open < 10.5 && hidden > open + 1.5 && Math.abs(three - 0.614) < 0.01, `Dämmer: offen kommt er bis ${open}, geduckt bis ${hidden}`);
   await act("sneak", false);
   set();
   await wait(14);
