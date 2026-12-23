@@ -131,6 +131,12 @@ async function through({ ok, wait }, me, theme, dungeon, visit) {
   let here = { ...me.location };
   /** Zu Fuß durch das nächste Tor. */
   const go = async ({ room, dir, i, j }) => {
+    if (!(await until(() => dungeon.built(room), 100)) && dungeon.roomAt(here)) {
+      // (am anderen Ende einer großen Halle ist die Gegend dahinter noch nicht geladen: Er geht erst bis vor das Tor, wie jeder andere auch)
+      const { x, y, z } = DungeonRealm.cellCenter(dungeon.index, room.floor, i, j);
+      here = { ...(await foot(dimension, here, { x: x + 0.5, y, z: z + 0.5 }, boxOf(dungeon.index, dungeon.roomAt(here)), { reach: 3 })).at };
+      me.teleport(here, { keepVelocity: false });
+    }
     if (!(await until(() => dungeon.built(room), 700))) return ok(false, `${theme}: ${room} entsteht nicht (von ${dungeon.roomAt(here)}): ${why(dungeon, room)}; Spieler bei ${JSON.stringify(me.location)} in ${me.dimension.id}`);
     const center = DungeonRealm.cellCenter(dungeon.index, room.floor, i, j), to = { x: center.x + dir.x * 9.5 + 0.5, y: center.y, z: center.z + dir.z * 9.5 + 0.5 };
     const before = blocked.length, from = dungeon.roomAt(here);

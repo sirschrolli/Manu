@@ -176,19 +176,17 @@ export const byIndex = index => {
   const data = pages.data.list.find(d => d.n === index);
   return data && wrap(data);
 };
-// Jeder Takt fragt danach, wer wo ist – nachgesehen wird nur einmal je Tick (und neu, sobald jemand die Welt wechselt)
+// Jeder Takt fragt danach, wer wo ist – nachgesehen wird nur einmal je Tick (und neu, sobald jemand die Welt wechselt oder geht)
 let guests;
 const forgetGuests = () => void (guests = undefined);
 system.runInterval(forgetGuests, 1);
 world.afterEvents.playerDimensionChange.subscribe(forgetGuests);
+world.beforeEvents.playerLeave.subscribe(forgetGuests);
 /** Alle, die gerade in einem Dungeon sind: [{ player, dungeon }]. */
-export function visitors() {
-  guests ??= everyone().flatMap(player => {
-    const dungeon = dungeonOf(player);
-    return dungeon ? [{ player, dungeon }] : [];
-  });
-  return guests.filter(({ player }) => player.isValid);
-}
+export const visitors = () => (guests ??= everyone().flatMap(player => {
+  const dungeon = dungeonOf(player);
+  return dungeon ? [{ player, dungeon }] : [];
+}));
 /** Die Dungeons, in denen gerade jemand ist. */
 export const visited = () => [...new Set(visitors().map(({ dungeon }) => dungeon))];
 /** Der Dungeon, in dem ein Wesen steht – oder undefined. */

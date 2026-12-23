@@ -13,10 +13,9 @@ export function report(name, error) {
 
 /** Ein Ereignis an einem Block, dessen Gegend im selben Augenblick entladen wurde (jemand tippt ihn an und wird fortgetragen): Da gibt es nichts mehr zu tun. */
 const gone = args => args.some(arg => {
-  const block = arg instanceof Block ? arg : arg?.block ?? arg?.hitBlock;
-  if (!(block instanceof Block)) return false;
   try {
-    return !block.typeId;                                  // (`isValid` bleibt wahr, wenn die Gegend noch geladen ist, aber nicht mehr tickt)
+    const block = arg instanceof Block ? arg : arg?.block ?? arg?.hitBlock ?? arg?.getBlockHit?.()?.block;      // (auch der Block, in den ein Geschoss schlug)
+    return block instanceof Block && !block.typeId;        // (`isValid` bleibt wahr, wenn die Gegend noch geladen ist, aber nicht mehr tickt)
   } catch {
     return true;
   }

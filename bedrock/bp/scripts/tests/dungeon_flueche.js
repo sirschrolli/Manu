@@ -19,6 +19,7 @@ import { create, forget } from "../dungeon/record.js";
 import { spotIn } from "../dungeon/spots.js";
 import { DungeonTheme } from "../dungeon/theme.js";
 import { until } from "./lib/dungeon.js";
+import { dummy } from "./lib/hero.js";
 import { probe } from "./lib/probe.js";
 
 const OWN = "kingdomsatwar:";
@@ -91,13 +92,11 @@ probe("Dungeonflüche", async ({ ok, equal, player, wait }) => {
   ok(life.currentValue > 0 && me.getEffect("regeneration"), `Schutzengel: ${struck}, Leben ${life.currentValue}, ${me.getEffects().map(e => e.typeId)}, gerettet ${visitOf(me)?.memo.saved}, darunter ${under(me, DungeonBane.GUARDIAN_ANGEL)}`);
   await calm();
 
-  // ---- Gegner: ein Zombie, der hierher gehört
-  const foe = dimension.spawnEntity("minecraft:zombie", { x: here.x + 2, y: here.y, z: here.z });
+  // ---- Gegner: ein Zombie, der hierher gehört – und stillhält (mitten in einer Kunst zählte sein Hieb nicht, und er spränge davon)
+  const foe = dummy(dimension, "minecraft:zombie", { x: here.x + 2, y: here.y, z: here.z });
   mine.add(foe.id);
   foe.addTag("kaw_dungeon_mob");
   foe.setDynamicProperty("kaw:dungeon", JSON.stringify({ room: 0, spec: { type: foe.typeId, tags: ["kaw_dungeon_mob"], factor: { max_health: 1, attack_damage: 1, movement_speed: 1 }, armor: 0, worn: {}, data: {} } }));
-  foe.addEffect("weakness", 20000, { amplifier: 200, showParticles: false });
-  foe.addEffect("slowness", 20000, { amplifier: 200, showParticles: false });
   const pain = foe.getComponent("minecraft:health"), strike = async (amount = 4) => {
     await wait(12);
     pain.resetToMaxValue();
