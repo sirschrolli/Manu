@@ -81,7 +81,7 @@ onDamage("Aufhelfen", 298, hit => {
   if (!isPlayer(target) || hit.amount < hit.health || !catchable(target, hit) || !helpers(target).length) return;
   hit.cancel = true;
   const blessed = !!ask("helping_hand", { player: target }, false), time = blessed ? 2 * TIME : TIME;
-  falls.set(target.id, { player: target, cause: hit.cause, killer: hit.attacker?.id, blessed, time, left: time, help: 0, helper: undefined, sneaking: 0, ready: false, alone: 0, beat: 0 });
+  falls.set(target.id, { player: target, cause: hit.cause, killer: hit.attacker?.id, blessed, time, left: time, help: 0, helper: undefined, sneaking: 0, ready: !target.isSneaking, alone: 0, beat: 0 });
   soon(() => fall(target), "Am Boden");
 });
 
@@ -156,7 +156,8 @@ export function finish(player, blow) {
   try {
     const hit = killer?.isValid ? player.applyDamage(1e5, { cause: found.cause, damagingEntity: killer })
       : player.applyDamage(1e5, { cause: ["entityAttack", "projectile", "sonicBoom", "ramAttack", "maceSmash", "thorns"].includes(found.cause) ? "override" : found.cause });
-    if (!hit) player.kill();
+    // Wich er dem Hieb aus oder fing etwas anderes ihn ab, ist es trotzdem vorbei
+    if (!hit || alive(player)) player.kill();
   } catch {
     player.kill();
   } finally {

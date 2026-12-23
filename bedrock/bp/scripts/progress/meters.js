@@ -49,6 +49,12 @@ const METERS = {
   co_rulers: player => town(player, found => found.coRulers),
 };
 
+/** Welche Frage hinter diesen Zahlen steckt (für die Probe, ob sie jemand beantwortet). */
+export const QUESTIONS = { level: "hero_level", reputation: "reputation", army: "army", ...Object.fromEntries(["town_tier", "residents", "beds", "buildings", "crowned", "co_rulers"].map(name => [name, "town"])) };
+/** Was watch.js und feats.js selbst mitzählen. */
+export const OWN = new Set(("alive animals_bred aviate blocked boat broken clean_banner climb damage deaths diamonds eat_cake_slice enchant_item fall hurt jump minecart mob_kills nights open_shulker_box play_record "
+  + "played pot_flower ridden sleep_in_straw_bed sneak stone swum target_hit walked wood").split(" "));
+
 /** Zahlen, die andere Themen führen (siehe oben) – die eigenen Zähler melden sich von selbst. */
 const ASKED = new Set(["quests", "group", "vassals", "castles", "hearts", "mana", "staff", "recipes", "jewels_worn", "fish_best", "fish_species", "fish_total", "fish_treasures"]);
 /** Muss man diese Zahl ab und zu erfragen? */

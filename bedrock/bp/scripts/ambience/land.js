@@ -9,7 +9,7 @@ import { HOMES } from "../data/ambience.js";
 import { answer, ask } from "../core/bus.js";
 import { placeOf } from "../world/places.js";
 
-const LAIRS = { fire: "ashlands", ice: "frostbasin", earth: "rugged_wilds", nature: "ancient_grove", lightning: "storm_cliffs", water: "abyssal_grotto" };
+export const LAIRS = { fire: "ashlands", ice: "frostbasin", earth: "rugged_wilds", nature: "ancient_grove", lightning: "storm_cliffs", water: "abyssal_grotto" };
 
 /** Drachennest, in dem er steht, als Biom der Java-Mod („kingdomsatwar:ashlands“). */
 export function lairOf(player) {

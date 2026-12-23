@@ -10,11 +10,15 @@ import { dist, dot, flat, norm, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
 import { catalogue, waiting } from "./catalogue.js";
 import { begin, counted, gauge, gaugeAll, give, grant, happened, survey } from "./engine.js";
+import { muster } from "./links.js";
 import { add, has, set } from "./store.js";
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
 const SIGHT = 16, SEARCH = 26, ANGLE = 0.35, LOOKS = 8;
-const DIMENSION = id => id.replace(/^kingdomsatwar:/, "");
+/** Landschaften: eigene ohne Namensraum, die von Minecraft mit. */
+export const inLand = (player, id) => happened(player, "l", id.replace(/^kingdomsatwar:/, ""));
+/** Welten stehen im Verzeichnis alle ohne Namensraum und heißen wie in Java. */
+export const inWorld = (player, id) => happened(player, "l", id === "minecraft:nether" ? "the_nether" : id.replace(/^.*:/, ""));
 
 // ------------------------------------------------------------------------------------------------------------------ Umsehen
 const view = entity => mountBelow(entity);
@@ -50,21 +54,46 @@ export function look(player) {
   }
 }
 
-// Leere und Ende haben in Bedrock nur eine Landschaft: Was dort in Java Hochland, Mittelland … heißt, sagt die Entfernung von der Mitte
-function endLands(player) {
-  const far = Math.hypot(player.location.x, player.location.z);
-  if (far < 1000) return [];
-  const { y } = player.location;
-  return y > 62 ? ["minecraft:end_highlands"] : y > 55 ? ["minecraft:end_midlands"] : y > 45 ? ["minecraft:end_barrens"] : ["minecraft:small_end_islands"];
+// Das Ende hat in Bedrock nur eine Landschaft. Die Gegenden der Mod verrät ihr Boden (tools/kaw/landscape.py verteilt ihn), alles andere heißt wie in
+// Java nach der Höhe: Hochland, Mittelland, Kargland, kleine Inseln.
+export const END_LANDS = ["minecraft:end_highlands", "minecraft:end_midlands", "minecraft:end_barrens", "minecraft:small_end_islands"];
+export const END_GROUNDS = { ender_moss: "ender_forest", chorus_moss: "chorus_thicket", ender_mycelium: "ender_mushroom_woods", star_quartz: "star_quartz_rifts" };
+/** `tops`: die obersten Blöcke ringsum als { id, y } oder nichts, wo keine Insel ist. */
+export function endLand(tops, y) {
+  for (const [ground, land] of Object.entries(END_GROUNDS)) {
+    if (tops.filter(top => top?.id.includes(ground)).length < (ground === "star_quartz" ? 1 : 4)) continue;
+    // am Rand einer Insel wird aus dem Enderwald der Perlenhain
+    return land === "ender_forest" && tops.some(top => !top || top.y < 50) ? "pearl_grove" : land;
+  }
+  return END_LANDS[y > 62 ? 0 : y > 55 ? 1 : y > 45 ? 2 : 3];
+}
+function inTheEnd(player) {
+  const { dimension, location: { x, y, z } } = player, tops = [];
+  if (Math.hypot(x, z) < 900) return undefined;
+  for (let dx = -14; dx <= 14; dx += 7) {
+    for (let dz = -14; dz <= 14; dz += 7) {
+      let top = dimension.getTopmostBlock({ x: x + dx, z: z + dz });
+      // unter Farnen, Glocken und kleinen Pilzen liegt der Boden, der zählt
+      if (top && !/moss|mycelium|quartz|end_stone/.test(top.typeId)) top = top.below() ?? top;
+      tops.push(top && { id: top.typeId, y: top.y });
+    }
+  }
+  return endLand(tops, y);
 }
 
 /** Wo der Spieler ist: Landschaft und Welt. */
 export function place(player) {
   const { dimension } = player;
-  if (dimension.id !== "minecraft:overworld") happened(player, "l", DIMENSION(dimension.id));
+  if (dimension.id !== "minecraft:overworld") inWorld(player, dimension.id);
+  // („biome“ kennt auch die Gegenden der eigenen Welten und das Land um die Drachennester)
   const biome = ask("biome", { player }, undefined);
-  if (biome) happened(player, "l", DIMENSION(biome));
-  if (dimension.id === "minecraft:the_end") for (const name of endLands(player)) happened(player, "l", name);
+  if (biome) inLand(player, biome);
+  try {
+    const end = dimension.id === "minecraft:the_end" && inTheEnd(player);
+    if (end) inLand(player, end);
+  } catch {
+    // noch nicht geladen
+  }
 }
 
 /** Was der Spieler am Leib trägt: ganze Rüstungssätze und die volle Ausrüstung. */
@@ -137,6 +166,7 @@ every(STRIDE, () => {
     if (turn % 3 === 0) look(player);
     else if (turn % 3 === 1) place(player);
     else if (turn === 2) dress(player);
+    else muster(player);
   }
 }, "Umsehen");
 
@@ -182,7 +212,7 @@ watch("playerBreakBlock", "Abbauen", ({ player, brokenBlockPermutation, itemStac
 });
 
 /** Werkstätten und Kleinigkeiten: Block -> Zähler */
-const BENCHES = {
+export const BENCHES = {
   loom: "interact_with_loom", stonecutter_block: "interact_with_stonecutter", grindstone: "interact_with_grindstone", cartography_table: "interact_with_cartography_table",
   anvil: "interact_with_anvil", chipped_anvil: "interact_with_anvil", damaged_anvil: "interact_with_anvil", blast_furnace: "interact_with_blast_furnace", lit_blast_furnace: "interact_with_blast_furnace",
   smithing_table: "interact_with_smithing_table", brewing_stand: "interact_with_brewingstand", beacon: "interact_with_beacon", lectern: "interact_with_lectern", smoker: "interact_with_smoker",
@@ -246,7 +276,7 @@ on("place_entered", ({ player, id }) => {
   happened(player, "p", name);
   happened(player, "l", name);
 });
-on("dimension_entered", ({ player, id }) => happened(player, "l", DIMENSION(id)));
+on("dimension_entered", ({ player, id }) => inWorld(player, id));
 on("feat", ({ player, id, amount, step }) => grant(player, id, { amount: amount ?? 1, step }));
 on("crafted", ({ player, id }) => happened(player, "h", id));
 on("level_up", ({ player }) => gauge(player, "level"));

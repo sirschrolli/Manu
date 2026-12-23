@@ -179,6 +179,9 @@ export function answer(name, fn) {
   answers.get(name).push(fn);
 }
 
+/** Gibt es jemanden, der auf diese Frage antwortet? */
+export const known = name => answers.has(name);
+
 export function ask(name, data = {}, fallback) {
   for (const fn of answers.get(name) ?? []) {
     try {
