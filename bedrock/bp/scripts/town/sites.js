@@ -65,21 +65,19 @@ export const isWater = id => id === "minecraft:water" || id === "minecraft:flowi
 
 /** Der Boden einer Säule: { y: erste freie Lage darüber, water } – Bäume und Pflanzen zählen nicht. undefined: nicht geladen. */
 export function groundAt(dimension, x, z) {
-  let block;
   try {
-    block = dimension.getTopmostBlock({ x, z });
+    let block = dimension.getTopmostBlock({ x, z }), water = false;
+    for (let i = 0; i < 40 && block; i++) {
+      const id = block.typeId;
+      if (isWater(id)) water = true;
+      else if (id !== "minecraft:air" && !isGrowth(id)) return { y: block.y + 1, water };
+      block = block.below(1);
+    }
+    return block && { y: block.y + 1, water };
   } catch {
+    // nicht geladen (am Rand des Geladenen gibt es den Block, aber er antwortet nicht)
     return undefined;
   }
-  if (!block) return undefined;
-  let water = false;
-  for (let i = 0; i < 40 && block; i++) {
-    const id = block.typeId;
-    if (isWater(id)) water = true;
-    else if (id !== "minecraft:air" && !isGrowth(id)) return { y: block.y + 1, water };
-    block = block.below(1);
-  }
-  return block && { y: block.y + 1, water };
 }
 
 /** Darf hier gebaut werden? „placed“ oder der Grund, warum nicht (Schlüssel wie in Java). `quick`: nur an wenigen Stellen messen (für die Vorschau). */
