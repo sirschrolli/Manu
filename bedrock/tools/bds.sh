@@ -5,6 +5,7 @@
 #   BETA=1   Welt mit Beta-Schnittstellen und dem Hilfspaket „spieler“ daneben: Proben können simulierte Spieler herbeiholen (das Addon selbst
 #            benutzt weiter nur stabile Schnittstellen)
 #   SAMEN=7  Weltsamen
+#   AKTE=1.0.0  in den Akten der Welt steht diese Fassung, eingerichtet ist die neue – so ist es nach einem Update
 #   Eine Probe kann prüfen, was einen Absturz übersteht: Schreibt sie „[KAW] ABSTURZ“, stirbt der Server auf der Stelle (kill -9), bei
 #   „[KAW] NEUSTART“ hält er ordentlich an – und beide Male startet er mit derselben Welt noch einmal (höchstens viermal).
 #   FLACH=1  flache Welt im Kreativmodus; WELT_RAUS=1 schreibt sie danach (ohne Pakete) als base64 ins Protokoll – daraus wird die fertige Welt
@@ -62,13 +63,14 @@ cp -r "$BP" development_behavior_packs/kaw
 [ -n "$RP" ] && cp -r "$RP" development_resource_packs/kaw
 [ -n "${BETA:-}" ] && cp -r "$HIER/spieler" development_behavior_packs/spieler
 python3 - "worlds/$WELT/world_behavior_packs.json" "$BP" ${BETA:+"$HIER/spieler"} <<'PY'
-import json, sys
+import json, os, sys
 def pack(p):
     h = json.load(open(p + '/manifest.json'))['header']
-    return {"pack_id": h['uuid'], "version": h['version']}
+    old = os.environ.get("AKTE")          # in den Akten der Welt steht noch eine ältere Fassung (so ist es nach einem Update)
+    return {"pack_id": h['uuid'], "version": [int(n) for n in old.split(".")] if old and "spieler" not in p else h['version']}
 json.dump([pack(p) for p in sys.argv[2:]], open(sys.argv[1], 'w'))
 PY
-[ -n "$RP" ] && python3 -c 'import json,sys; h=json.load(open(sys.argv[1]+"/manifest.json"))["header"]; json.dump([{"pack_id":h["uuid"],"version":h["version"]}], open(sys.argv[2],"w"))' "$RP" "worlds/$WELT/world_resource_packs.json"
+[ -n "$RP" ] && python3 -c 'import json,os,sys; h=json.load(open(sys.argv[1]+"/manifest.json"))["header"]; json.dump([{"pack_id":h["uuid"],"version":[int(n) for n in os.environ["AKTE"].split(".")] if os.environ.get("AKTE") else h["version"]}], open(sys.argv[2],"w"))' "$RP" "worlds/$WELT/world_resource_packs.json"
 MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] && MUSTER="\[KAW\] PROBEN ENDE"
 lauf "$ZEIT" "$MUSTER"; : > alles.txt
 for _ in 1 2 3 4; do
