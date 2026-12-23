@@ -20,6 +20,7 @@ import { afterDamage, onDamage } from "../core/damage.js";
 import { every, guard, later, report } from "../core/time.js";
 import { GEAR } from "../data/gear.js";
 import { SLOW, WEAPONS } from "../data/magic.js";
+import { whileWorn } from "./armor.js";
 import { ability, baseDamage, creative, enchantment, falling, inHand, isPlayer, short, spectator, wear } from "./lib.js";
 
 const items = new Map();
@@ -195,15 +196,13 @@ on("enemy_killed", ({ player, entity, weapon, cause }) => {
 });
 
 // ------------------------------------------------------------------------------------------- In der Hand
-every(10, () => {
-  for (const player of world.getAllPlayers()) {
-    if (!alive(player) || spectator(player)) continue;
-    for (const slot of [EquipmentSlot.Mainhand, EquipmentSlot.Offhand]) {
-      const stack = inHand(player, slot), definition = definitionOf(stack);
-      if (definition?.held) run(stack.typeId, "held", definition.held, player, stack, slot);
-    }
+whileWorn("In der Hand", 10, own => !!(items.get(own.main)?.held || items.get(own.off)?.held), player => {
+  if (!alive(player) || spectator(player)) return;
+  for (const slot of [EquipmentSlot.Mainhand, EquipmentSlot.Offhand]) {
+    const stack = inHand(player, slot), definition = definitionOf(stack);
+    if (definition?.held) run(stack.typeId, "held", definition.held, player, stack, slot);
   }
-}, "In der Hand");
+});
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   for (const map of [last, holding, swings]) map.delete(playerId);

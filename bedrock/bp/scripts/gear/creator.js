@@ -1,10 +1,11 @@
 // Die Ausrüstung des Schöpfers: Götterschlächter (Zepter), Heiligenschein, Augenringe. Die Schwingen stehen in wings.js. Zahlen aus creator/CreatorGear
 // und item/creator der Java-Mod.
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { alive, heal } from "../core/combat.js";
-import { every, later } from "../core/time.js";
+import { later } from "../core/time.js";
 import { burstOf, circle, pillar, shake, shock } from "../magic/fx.js";
 import { aimed, away, ahead, body, burn, eyes, foe, fx, gear, hostile, inflict, near, pierce, roll, short, shove, sight, snd, strike, undead } from "./lib.js";
+import { whileWorn } from "./armor.js";
 import { shoot } from "./shots.js";
 import { gearItem } from "./use.js";
 
@@ -90,23 +91,19 @@ export const flying = new Set();
 /** Das ganze Ebenbild des Schöpfers: Heiligenschein, Ringe, Schwingen. */
 export const image = player => hasHalo(player) && hasRings(player) && hasWings(player);
 
-let turn = 0;
-every(20, () => {
-  turn++;
-  for (const player of world.getAllPlayers()) {
-    if (!alive(player)) continue;
-    const { dimension } = player;
-    if (hasHalo(player)) {
-      for (const id of ["blindness", "darkness"]) if (player.getEffect(id)) player.removeEffect(id);
-      const life = player.getComponent("minecraft:health");
-      if (turn % 3 === 0 && life.currentValue < life.effectiveMax) heal(player, image(player) ? 2 : 1);
-      if (turn % 2 === 0) for (const other of near(dimension, player.location, 6, 6, e => undead(e) && foe(player, e))) {
-        burn(other, 3);
-        strike(other, 2, player, "magic");
-        fx(dimension, "END_ROD", body(other, 0.6), 6, { x: 0.3, y: 0.4, z: 0.3 }, 0.03);
-      }
-      sparks(dimension, up(player.location, 2.15), 2, { x: 0.25, y: 0.05, z: 0.25 }, 0);
+whileWorn("Schöpfer", 20, own => own.head === "creator_halo" || own.legs === "creator_rings", player => {
+  if (!alive(player)) return;
+  const { dimension } = player, turn = Math.floor(system.currentTick / 20);
+  if (hasHalo(player)) {
+    for (const id of ["blindness", "darkness"]) if (player.getEffect(id)) player.removeEffect(id);
+    const life = player.getComponent("minecraft:health");
+    if (turn % 3 === 0 && life.currentValue < life.effectiveMax) heal(player, image(player) ? 2 : 1);
+    if (turn % 2 === 0) for (const other of near(dimension, player.location, 6, 6, e => undead(e) && foe(player, e))) {
+      burn(other, 3);
+      strike(other, 2, player, "magic");
+      fx(dimension, "END_ROD", body(other, 0.6), 6, { x: 0.3, y: 0.4, z: 0.3 }, 0.03);
     }
-    if (hasRings(player)) for (const other of near(dimension, player.location, 20, 20, e => hostile(e) && foe(player, e))) inflict(other, "glowing", 50);
+    sparks(dimension, up(player.location, 2.15), 2, { x: 0.25, y: 0.05, z: 0.25 }, 0);
   }
-}, "Schöpfer");
+  if (hasRings(player)) for (const other of near(dimension, player.location, 20, 20, e => hostile(e) && foe(player, e))) inflict(other, "glowing", 50);
+});

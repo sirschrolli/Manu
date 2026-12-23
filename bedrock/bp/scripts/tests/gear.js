@@ -2,8 +2,79 @@
 import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { burns, life, round, stage } from "./lib/fight.js";
+import { WEAPONS } from "../data/magic.js";
+import { souls } from "../gear/blades.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
+
+probe("gear_hiebe", async ({ ok, player, dimension, at, wait }) => {
+  const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
+  await s.reset();
+  world.setTimeOfDay(6000);
+  /** Schlägt `hits` Mal zu; gibt den Schaden des letzten Hiebs am Ziel und den gesamten an den anderen zurück. */
+  const strike = async (name, { ahead = 2.4, type, others = [], hits = 1, fall = false, back = false } = {}) => {
+    const target = await s.dummy(ahead, 0, type), rest = [], pause = Math.ceil(WEAPONS[name]?.[1] ?? 12) + 2;
+    for (const [far, side] of others) rest.push(await s.dummy(far, side, type));
+    if (back) target.setRotation({ x: 0, y: 0 });
+    await s.hold(name);
+    const had = rest.map(life);
+    let lost = 0;
+    for (let i = 0; i < hits; i++) {
+      if (i) target.teleport(s.spot(ahead), { keepVelocity: false });          // der letzte Hieb hat es weggestoßen
+      await s.face(target);
+      if (fall) {
+        me.teleport({ ...s.home, y: s.home.y + 2.2 });
+        await wait(3);
+      }
+      const before = life(target);
+      await act("attack", target.id);
+      await wait(1);
+      lost = before - life(target);
+      if (i < hits - 1) await wait(pause);
+    }
+    await wait(3);
+    return { target, rest, lost: round(lost), swept: rest.map((e, i) => round(had[i] - life(e))) };
+  };
+  const near = (is, want, text, slack = 0.35) => ok(Math.abs(is - want) <= slack, `${text}: ${is} statt ${want}`);
+  // Schnelle Waffen schlagen wie das Schwert von Minecraft einen Punkt härter zu als in Java (dort 6 / 6,5 / 8), schwere genauso
+  for (const [name, want] of [["minecraft:iron_sword", 7], ["steel_sword", 7.5], ["draconium_sword", 9], ["steel_halberd", 7.5], ["troll_club", 11]]) {
+    const { lost, target } = await strike(name);
+    say(name, lost);
+    near(lost, want, name);
+    if (name === "draconium_sword") ok(burns(target) > 40, "Draconium brennt nicht");
+    await s.reset();
+    await wait(16);          // schwere Waffen teilen sich eine Pause
+  }
+  const dagger = await strike("nightsteel_dagger", { back: true });
+  near(dagger.lost, 13, "Dolch von hinten");
+  await s.reset();
+  const halberd = await strike("steel_halberd", { others: [[3.9, 0], [5, 0]] });
+  say("Hellebarde", halberd.lost, "dahinter", halberd.swept);
+  ok(halberd.swept[0] > 3, `Hellebarde durchbohrt nicht: ${halberd.swept}`);
+  await s.reset();
+  const meteor = await strike("meteor_blade", { fall: true, others: [[3.4, 1.4]] });
+  say("Meteorklinge im Sprung", meteor.lost, "daneben", meteor.swept);
+  near(meteor.swept[0], 4, "Meteorklinge: Druckwelle", 0.8);
+  await s.reset();
+  const ban = await strike("bannhammer", { hits: 5, others: [[3.2, 1.6]] });
+  say("Bannhammer, fünfter Treffer", ban.lost, "daneben", ban.swept, "Höhe", round(ban.target.location.y - at.y));
+  near(ban.swept[0], 10, "Bannhammer: Bann", 1);
+  await s.reset();
+  // Grabsichel: ein Gegner fällt, seine Seele fährt später in die anderen
+  const victim = await s.dummy(2.4, 0, "minecraft:husk");
+  await s.hold("grave_sickle");
+  await s.face(victim);
+  victim.getComponent("minecraft:health").setCurrentValue(2);          // erst jetzt: Wie viel Leben er hat, bestimmt gleich nach dem Erscheinen die Kampfwelt
+  await act("attack", victim.id);
+  await wait(30);
+  const caught = souls(s.bag.getItem(0)), haunted = await s.dummy(3, 0, "minecraft:husk"), before = life(haunted);
+  await act("use", 0);
+  await act("stopUse");
+  await wait(4);
+  say("Grabsichel", caught, "Seele, danach", souls(s.bag.getItem(0)), "Schaden", round(before - life(haunted)));
+  ok(caught === 1 && souls(s.bag.getItem(0)) === 0 && Math.abs(before - life(haunted) - 3) < 0.6, `Grabsichel: ${caught} Seele, ${round(before - life(haunted))} Schaden`);
+  await s.reset();
+}, { seconds: 120 });
 
 probe("gear_antippen", async ({ ok, player, dimension, at, wait }) => {
   const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });

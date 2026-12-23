@@ -1,12 +1,12 @@
 // Klingen, Äxte, Hämmer und Keulen, deren Künste im Hieb selbst liegen (nichts zum Antippen). Zahlen, Klänge und Teilchen wie in den
 // Klassen der Java-Mod: Blades, Moonsilver, die Funde aus den Dungeons (dungeon/spoils), die Waffen der Bestien, die Waffenkammer.
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { alive, heal } from "../core/combat.js";
-import { every } from "../core/time.js";
 import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
 import { burstOf, flatOf, ringOf, shake } from "../magic/fx.js";
 import { baseDamage, body, boss, burn, burning, away, ahead, fireproof, foe, fx, hostile, inHand, inflict, isPlayer, near, night, note, place, ready, roll, short, shove, snd, strike, undead, under, wet } from "./lib.js";
+import { whileWorn } from "./armor.js";
 import { gearItem } from "./use.js";
 
 const dust = (dimension, at, color, size, count, spread, speed = 0.02) => fx(dimension, "dust", at, count, spread, speed, { color, size });
@@ -318,20 +318,15 @@ export function meteorMark(dimension, at, small) {
 // ------------------------------------------------------------------------------------------- Bannhammer
 /** Wo ein Wesen in der letzten Sekunde stand (alle fünf Ticks, vier Orte) – nur solange jemand den Bannhammer hält. */
 const trails = new Map();
-every(5, () => {
-  const seen = new Set();
-  for (const player of world.getAllPlayers()) {
-    if (inHand(player)?.typeId !== "kingdomsatwar:bannhammer") continue;
-    for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: 12, families: ["mob"] })) {
-      const trail = trails.get(entity.id) ?? [];
-      trail.push({ ...entity.location });
-      if (trail.length > 4) trail.shift();
-      trails.set(entity.id, trail);
-      seen.add(entity.id);
-    }
+whileWorn("Bannhammer", 5, own => own.main === "bannhammer", player => {
+  if (trails.size > 60) trails.clear();
+  for (const entity of player.dimension.getEntities({ location: player.location, maxDistance: 12, families: ["mob"] })) {
+    const trail = trails.get(entity.id) ?? [];
+    trail.push({ ...entity.location });
+    if (trail.length > 4) trail.shift();
+    trails.set(entity.id, trail);
   }
-  for (const id of trails.keys()) if (!seen.has(id)) trails.delete(id);
-}, "Bannhammer");
+}, () => trails.clear());
 
 const HITS = "kaw:n_bannhammer";
 gearItem("bannhammer", {

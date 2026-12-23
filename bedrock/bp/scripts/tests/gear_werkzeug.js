@@ -19,7 +19,7 @@ probe("gear_schwingen", async ({ ok, player, dimension, at, wait }) => {
     stack.setDynamicProperty("kaw:probe", "bleibt");
     const life0 = stack.getComponent("minecraft:durability");
     if (life0) life0.damage = 5;
-    body.setEquipment("Chest", stack);
+    s.put("Chest", stack);
     await wait(6);
     const ground = chest()?.typeId;
     me.teleport({ x: at.x - 10, y: at.y + 40, z: at.z - 14 }, { rotation: { x: 0, y: 0 } });
@@ -47,7 +47,7 @@ probe("gear_schwingen", async ({ ok, player, dimension, at, wait }) => {
     if (wear && name !== "creator_wings") ok(wear.damage > 5, `${name}: nutzt sich nicht ab`);
   }
   // Flugbann: Die Schwingen fallen aus, danach tragen sie wieder
-  body.setEquipment("Chest", new ItemStack("kingdomsatwar:fae_elytra"));
+  s.put("Chest", "fae_elytra");
   me.teleport({ x: at.x - 10, y: at.y + 60, z: at.z - 14 });
   await wait(10);
   await act("glide", true);
@@ -60,7 +60,7 @@ probe("gear_schwingen", async ({ ok, player, dimension, at, wait }) => {
   ok(flew && sink < -0.3 && chest()?.typeId === "kingdomsatwar:fae_elytra", `Flugbann: sinkt ${sink}, trägt ${chest()?.typeId}`);
   await wait(60);
   say("nach dem Bann", chest()?.typeId, wingsOf(me), "Höhe", round(me.location.y - at.y));
-  body.setEquipment("Chest", new ItemStack("minecraft:elytra"));
+  s.put("Chest", "minecraft:elytra");
   me.teleport({ x: at.x - 10, y: at.y + 60, z: at.z - 14 });
   await wait(4);
   await act("glide", true);
@@ -73,7 +73,7 @@ probe("gear_schwingen", async ({ ok, player, dimension, at, wait }) => {
   await wait(50);
   const elytra = chest(), whole = elytra?.getComponent("minecraft:durability");
   ok(plainFlew && stopped && whole?.damage < 5, `Flugbann der Elytren: ${plainFlew} ${stopped} ${whole?.damage}`);
-  body.setEquipment("Chest", undefined);
+  s.put("Chest");
   await s.reset();
 }, { seconds: 120 });
 

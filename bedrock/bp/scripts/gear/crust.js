@@ -2,6 +2,7 @@
 // mehr auf ihr steht (EmberwalkerArmor, LavaCrustBlock). Jede Kruste steht im Buch der Welt, damit nach einem Neustart keine liegen bleibt.
 import { BlockPermutation, system, world } from "@minecraft/server";
 import { book } from "../core/store.js";
+import { everyone } from "../core/everyone.js";
 import { every } from "../core/time.js";
 import { worn } from "./armor.js";
 import { fx, roll, snd } from "./lib.js";
@@ -43,7 +44,7 @@ export function walkOnLava(player) {
 
 every(5, () => {
   if (!list.data.length) return;
-  const now = system.currentTick, walkers = world.getAllPlayers().filter(player => worn(player).feet === "emberwalker_boots");
+  const now = system.currentTick, walkers = everyone().filter(player => worn(player).feet === "emberwalker_boots");
   const left = [];
   let changed = false;
   for (const entry of list.data) {

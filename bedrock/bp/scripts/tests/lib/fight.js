@@ -1,5 +1,6 @@
 // Was die Proben der Waffen und Zauber gemeinsam brauchen: Ziele, die stehen bleiben, und Messwerte vor und nach einem Schlag.
 import { ItemStack } from "@minecraft/server";
+import { dress } from "../../gear/armor.js";
 
 export const round = v => Math.round(v * 10) / 10;
 export const life = e => (e?.isValid ? e.getComponent("minecraft:health").currentValue : 0);
@@ -8,7 +9,7 @@ const id = name => (name.includes(":") ? name : `kingdomsatwar:${name}`);
 
 /** Eine Bühne: der Spieler `me` steht bei `at` und schaut nach +z. */
 export function stage({ me, act, dimension, at, wait }) {
-  const bag = me.getComponent("minecraft:inventory").container, home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
+  const bag = me.getComponent("minecraft:inventory").container, body = me.getComponent("minecraft:equippable"), home = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   me.selectedSlotIndex = 0;
   const self = {
     home,
@@ -28,7 +29,13 @@ export function stage({ me, act, dimension, at, wait }) {
     async hold(name, amount = 1) {
       bag.setItem(0, new ItemStack(id(name), amount));
       await wait(3);
+      dress(me);
       return bag.getItem(0);
+    },
+    /** Zieht etwas an oder aus; was Skripte anziehen, merkt die Ausrüstung sonst erst nach einer Sekunde. */
+    put(slot, what) {
+      body.setEquipment(slot, typeof what === "string" ? new ItemStack(id(what)) : what);
+      dress(me);
     },
     /** Schaut auf die Mitte eines Wesens oder auf einen Punkt. */
     async face(target) {

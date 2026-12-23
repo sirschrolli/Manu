@@ -6,8 +6,8 @@ import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { actionbar, t } from "../core/text.js";
-import { every, soon } from "../core/time.js";
-import { worn } from "./armor.js";
+import { soon } from "../core/time.js";
+import { whileWorn } from "./armor.js";
 import { hasRings } from "./creator.js";
 import { away, body, burn, eyes, fx, gear, inflict, isPlayer, ready, short, snd, wear } from "./lib.js";
 import { breakShield } from "./blades.js";
@@ -20,23 +20,19 @@ const PARRY = 7;
 /** Was ein Schild aufhält: Hiebe, Geschosse, Explosionen – kein Zauber, kein Sturz, kein Feuer. */
 const STOPS = new Set(["entityAttack", "projectile", "entityExplosion", "blockExplosion", "ramAttack", "maceSmash", "fireworks"]);
 
-/** Seit wann jeder schleicht (Tick), nur wer gerade schleicht. */
+/** Seit wann ein Träger schleicht (Tick), nur wer gerade schleicht. */
 const since = new Map();
-every(1, () => {
-  for (const player of world.getAllPlayers()) {
-    if (!player.isSneaking) since.delete(player.id);
-    else if (!since.has(player.id)) since.set(player.id, system.currentTick);
-  }
-}, "Schilde");
+const carries = own => !!(KINDS[own.main] || KINDS[own.off]);
+whileWorn("Schilde", 1, carries, player => {
+  if (!player.isSneaking) since.delete(player.id);
+  else if (!since.has(player.id)) since.set(player.id, system.currentTick);
+}, player => since.delete(player.id));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => since.delete(playerId));
 
 // Einmal je Sitzung sagen wir, wie man ihn hebt
-every(40, () => {
-  for (const player of world.getAllPlayers()) {
-    const { main, off } = worn(player);
-    if ((KINDS[main] || KINDS[off]) && !player.isSneaking && ready(player, "shield_hint", 72000)) actionbar(player, "§7", t("kaw.ausruestung.shield"));
-  }
-}, "Schilde");
+whileWorn("Schildhinweis", 40, carries, player => {
+  if (!player.isSneaking && ready(player, "shield_hint", 72000)) actionbar(player, "§7", t("kaw.ausruestung.shield"));
+});
 
 /** Der Schild, mit dem er gerade deckt: { name, slot, held (Ticks oben) } */
 export function blocking(player) {

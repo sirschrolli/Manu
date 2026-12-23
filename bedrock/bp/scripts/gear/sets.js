@@ -8,7 +8,7 @@ import { cleanse, clear } from "../core/effects.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { echo as echoRings, ringOf } from "../magic/fx.js";
-import { aura, full, worn } from "./armor.js";
+import { aura, full, whileWorn, worn } from "./armor.js";
 import { phaseMark } from "./arts.js";
 import { walkOnLava } from "./crust.js";
 import { guardFor } from "./guard.js";
@@ -43,12 +43,10 @@ const SCALES = {
 /** Spieler, die im Schleichen fast verschwinden (Dämmersatz): andere Themen erkennen sie an diesem Merkmal. */
 export const HIDDEN = "kaw_hidden";
 
-every(10, () => {
-  for (const player of world.getAllPlayers()) {
-    if (!plays(player)) continue;
-    guard("Rüstungssätze", dressed)(player);
-  }
-}, "Rüstungssätze");
+/** Hüte und Helme, die schon allein etwas können. */
+const HEADS = new Set(["dusk_hood", "nightsteel_helmet", "abyssite_helmet", "creator_halo", "shattered_crown", "listener_helmet", "emberwalker_helmet"]);
+// beim Ablegen noch einmal: Dann enden die Zustände
+whileWorn("Rüstungssätze", 10, own => HEADS.has(own.head) || !!own.sets.ice_dragon_scale || Object.values(own.sets).includes(4), player => plays(player) && dressed(player), dressed);
 
 function dressed(player) {
   const own = worn(player), { dimension } = player, sneaking = player.isSneaking, dark = night(dimension);
@@ -154,15 +152,7 @@ world.afterEvents.projectileHitEntity.subscribe(guard("Enderperle", pearl));
 // ------------------------------------------------------------------------------------------- Sternwandler
 /** Der feste Boden, auf dem ein Träger zuletzt stand, und wie lange er schon in der Luft ist. */
 const footing = new Map(), airborne = new Map();
-every(2, () => {
-  for (const player of world.getAllPlayers()) {
-    if (!full(player, "starwalker") || !plays(player)) {
-      airborne.delete(player.id);
-      continue;
-    }
-    guard("Sternwandler", starwalk)(player);
-  }
-}, "Sternwandler");
+whileWorn("Sternwandler", 2, own => own.sets.starwalker === 4, player => (plays(player) ? starwalk(player) : airborne.delete(player.id)), player => airborne.delete(player.id));
 function starwalk(player) {
   const { dimension, location: at } = player;
   if (player.isOnGround && system.currentTick % 10 < 2 && dimension.getBlock(up(at, -0.3))?.isSolid !== false) footing.set(player.id, { dimension: dimension.id, at: { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 } });
@@ -201,22 +191,17 @@ const past = new Map();
 const REWIND = "kaw:rewind", REWIND_TICKS = 60, REWIND_PAUSE = 3600;
 const rewindReady = player => (player.getDynamicProperty(REWIND) ?? 0) <= gameTime();
 const waiting = new Set();
-every(4, () => {
-  for (const player of world.getAllPlayers()) {
-    if (!full(player, "timewarden") || !plays(player)) {
-      past.delete(player.id);
-      continue;
-    }
-    const path = past.get(player.id) ?? past.set(player.id, []).get(player.id);
-    path.push({ dimension: player.dimension.id, at: { ...player.location }, turn: player.getRotation(), health: player.getComponent("minecraft:health").currentValue });
-    if (path.length > REWIND_TICKS / 4 + 1) path.shift();
-    if (!rewindReady(player)) waiting.add(player.id);
-    else if (waiting.delete(player.id)) {
-      snd(player.dimension, "kingdomsatwar:item.timewarden.ready", player.location, 0.8, 1);
-      actionbar(player, "§6", t("message.kingdomsatwar.timewarden_ready"));
-    }
+whileWorn("Zeitwächter", 4, own => own.sets.timewarden === 4, player => {
+  if (!plays(player)) return void past.delete(player.id);
+  const path = past.get(player.id) ?? past.set(player.id, []).get(player.id);
+  path.push({ dimension: player.dimension.id, at: { ...player.location }, turn: player.getRotation(), health: player.getComponent("minecraft:health").currentValue });
+  if (path.length > REWIND_TICKS / 4 + 1) path.shift();
+  if (!rewindReady(player)) waiting.add(player.id);
+  else if (waiting.delete(player.id)) {
+    snd(player.dimension, "kingdomsatwar:item.timewarden.ready", player.location, 0.8, 1);
+    actionbar(player, "§6", t("message.kingdomsatwar.timewarden_ready"));
   }
-}, "Zeitwächter");
+}, player => past.delete(player.id));
 /** Spult ihn drei Sekunden zurück: Ort, Blick und Leben von damals (mindestens vier Herzen), kein Feuer, kein Gift, drei Sekunden unverwundbar. */
 export function rewind(player) {
   if (!player.isValid) return;
@@ -310,9 +295,7 @@ export function vanish(player) {
   later(1, () => player.isValid && wear(player, 4, "Head"), "Zylinder");
 }
 
-every(2, () => {
-  for (const player of world.getAllPlayers()) if (worn(player).feet === "emberwalker_boots" && plays(player)) walkOnLava(player);
-}, "Glutstiefel");
+whileWorn("Glutstiefel", 2, own => own.feet === "emberwalker_boots", player => plays(player) && walkOnLava(player));
 every(600, () => {
   for (const [id, until] of provoked) if (until < system.currentTick) provoked.delete(id);
 }, "Endermen");

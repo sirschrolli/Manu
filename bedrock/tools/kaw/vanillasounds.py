@@ -48,7 +48,7 @@ EXACT = {
     "music.nether.nether_wastes": "music.game.nether_wastes", "music.nether.warped_forest": "music.game.warped_forest", "music.overworld.badlands": "music.overworld.mesa",
     "music.overworld.swamp": "music.overworld.swamp_music", "ui.button.click": "random.click", "ui.hud.bubble_pop": "hud.bubble.pop", "ui.stonecutter.select_recipe": "random.click",
     "ui.toast.in": "random.toast", "ui.toast.out": "random.toast", "ui.toast.challenge_complete": "random.levelup", "event.raid.horn": "raid.horn",
-    "event.mob_effect.bad_omen": "apply_effect.bad_omen", "event.mob_effect.raid_omen": "apply_effect.raid_omen", "event.mob_effect.trial_omen": "apply_effect.trial_omen",
+    "particle.soul_escape": "particle.soul_escape", "event.mob_effect.bad_omen": "apply_effect.bad_omen", "event.mob_effect.raid_omen": "apply_effect.raid_omen", "event.mob_effect.trial_omen": "apply_effect.trial_omen",
     # Blöcke
     "block.anvil.land": "random.anvil_land", "block.anvil.place": "random.anvil_land", "block.anvil.use": "random.anvil_use", "block.anvil.break": "random.anvil_break",
     "block.anvil.destroy": "random.anvil_break", "block.anvil.step": "step.stone", "block.anvil.fall": "fall.stone",
@@ -141,7 +141,8 @@ EXACT = {
 
 #: Konstanten der Java-Fassung (SoundEvents.X), deren Name nicht aus der Kennung folgt
 CONSTANTS = {"bell_block": "block.bell.use", "wind_charge_burst": "entity.wind_charge.wind_burst", "breeze_wind_charge_burst": "entity.breeze.wind_burst", "sculk_block_spread": "block.sculk.spread",
-             "crop_planted": "item.crop.plant", "sculk_clicking": "block.sculk_sensor.clicking", "bubble_pop": "ui.hud.bubble_pop"}
+             "crop_planted": "item.crop.plant", "sculk_clicking": "block.sculk_sensor.clicking", "bubble_pop": "ui.hud.bubble_pop",
+             "soul_escape": "particle.soul_escape"}
 
 #: Klangdateien, die in den beiden Fassungen anders liegen (Anfang des Pfads -> Anfang des Pfads)
 FILES = [("block/deadbush/sandblock_version/", "block/deadbush/"), ("mob/dolphin/idle_water", "mob/dolphin/water/idle"), ("block/eyeblossom/eyeblossom_idle", "block/eyeblossom/idle"),

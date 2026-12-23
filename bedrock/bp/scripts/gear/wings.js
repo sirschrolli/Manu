@@ -10,10 +10,10 @@ import { alive } from "../core/combat.js";
 import { level } from "../core/effects.js";
 import { onJoin } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
-import { every, guard, later, report } from "../core/time.js";
+import { guard, later, report } from "../core/time.js";
 import { wingsShown } from "../items/outfit.js";
 import { pack, unpack } from "../items/stack.js";
-import { dress, WINGS } from "./armor.js";
+import { dress, whileWorn, WINGS } from "./armor.js";
 import { flying, image } from "./creator.js";
 import { creative, enchantment, eyes, fx, gear, place, ready, short, sight, snd } from "./lib.js";
 
@@ -83,7 +83,8 @@ function fold(player, elytra) {
   dress(player);
 }
 
-/** Elytren mit Vermerk, die nicht mehr am Leib liegen, werden wieder zu Schwingen. */
+/** Elytren mit Vermerk, die nicht mehr am Leib liegen, werden wieder zu Schwingen: sobald eine ins Inventar gelangt. */
+world.afterEvents.playerInventoryItemChange.subscribe(guard("Schwingen", ({ player }) => player.isValid && restore(player)), { includeItems: ["minecraft:elytra"] });
 function restore(player) {
   const bag = player.getComponent(EntityComponentTypes.Inventory)?.container;
   if (!bag) return;
@@ -113,18 +114,18 @@ function unban(stack) {
 
 // ------------------------------------------------------------------------------------------- Jeden zweiten Tick
 const loft = player => !player.isOnGround && !player.isInWater && !player.isClimbing && !player.isFlying && !player.getComponent("minecraft:riding");
-let turn = 0;
-every(2, () => {
-  turn++;
-  for (const player of world.getAllPlayers()) guard("Schwingen", tick)(player);
-}, "Schwingen");
+whileWorn("Schwingen", 2, own => own.elytra || !!KINDS[own.chest], tick, player => {
+  // abgelegt, womöglich mitten im Flug
+  flights.delete(player.id);
+  flying.delete(player.id);
+  wingsShown(player, 0);
+});
 function tick(player) {
   if (!alive(player)) return;
   const place_ = gear(player), stack = place_.getEquipment("Chest");
-  if (turn % 20 === 0) restore(player);
   const banned = level(player, "flight_ban") > 0;
   // Wer schon gleitet, tut es ohne Elytra noch einen Augenblick weiter: Der Bann zieht ihn herunter
-  if (banned && player.isGliding && turn % 2 === 0) player.applyImpulse({ x: 0, y: -0.35, z: 0 });
+  if (banned && player.isGliding && system.currentTick % 4 < 2) player.applyImpulse({ x: 0, y: -0.35, z: 0 });
   const hidden = disguised(stack), name = short(hidden ?? stack?.typeId), kind = KINDS[name];
   if (!kind) {
     if (stack?.typeId !== "minecraft:elytra") return;
@@ -203,6 +204,7 @@ onJoin(player => {
     if (!player.isValid) return;
     const stack = gear(player)?.getEquipment("Chest");
     if (disguised(stack)) wingsShown(player, KINDS[short(disguised(stack))]?.look ?? 0);
+    restore(player);
   }, "Schwingen");
 });
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {

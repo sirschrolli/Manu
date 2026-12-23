@@ -1,4 +1,4 @@
-import { ItemStack, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { burns, life, round, stage } from "./lib/fight.js";
 import { stat } from "../core/stats.js";
@@ -9,10 +9,10 @@ probe("gear_schutz", async ({ ok, player, dimension, at, wait }) => {
   const { me, act } = await player(), s = stage({ me, act, dimension, at, wait });
   await s.reset();
   world.setTimeOfDay(6000);
-  const body = me.getComponent("minecraft:equippable"), max = () => me.getComponent("minecraft:health").effectiveMax;
+  const max = () => me.getComponent("minecraft:health").effectiveMax;
   const wear = async (set, names = ["helmet", "chestplate", "leggings", "boots"]) => {
     const slots = ["Head", "Chest", "Legs", "Feet"];
-    slots.forEach((slot, i) => body.setEquipment(slot, set && names[i] ? new ItemStack(`kingdomsatwar:${set}_${names[i]}`) : undefined));
+    slots.forEach((slot, i) => s.put(slot, set && names[i] ? `${set}_${names[i]}` : undefined));
     await wait(16);
   };
   const plain = async () => {
@@ -78,10 +78,10 @@ probe("gear_schutz", async ({ ok, player, dimension, at, wait }) => {
     ok(Math.abs(stat(me, name) - want) < 0.02, `${set}: ${name} ${stat(me, name)} statt ${want}`);
   }
   // Dämmer: geduckt fast unsichtbar
-  body.setEquipment("Head", new ItemStack("kingdomsatwar:dusk_hood"));
-  body.setEquipment("Chest", new ItemStack("kingdomsatwar:dusk_cloak"));
-  body.setEquipment("Legs", new ItemStack("kingdomsatwar:dusk_leggings"));
-  body.setEquipment("Feet", new ItemStack("kingdomsatwar:dusk_boots"));
+  s.put("Head", "dusk_hood");
+  s.put("Chest", "dusk_cloak");
+  s.put("Legs", "dusk_leggings");
+  s.put("Feet", "dusk_boots");
   await act("sneak", true);
   await wait(24);
   ok(states().includes("invisibility0") && states().includes("night_vision0") && me.hasTag("kaw_hidden"), `Dämmer: ${states()}`);
@@ -130,18 +130,18 @@ probe("gear_schutz", async ({ ok, player, dimension, at, wait }) => {
   await s.reset();
 
   // Zylinder: Verschwindetrick
-  body.setEquipment("Head", new ItemStack("kingdomsatwar:mystic_top_hat"));
+  s.put("Head", "mystic_top_hat");
   await wait(12);
   await plain();
   me.applyDamage(15, { cause: "magic" });
   await wait(4);
   ok(!!me.getEffect("invisibility") && !!me.getEffect("speed"), `Zylinder: ${states()} bei ${life(me)}`);
-  body.setEquipment("Head", undefined);
+  s.put("Head");
   await s.reset();
 
   // Glutstiefel: Lava erstarrt
   dimension.runCommand(`fill ${at.x - 2} ${at.y - 1} ${at.z + 4} ${at.x + 3} ${at.y - 1} ${at.z + 8} lava`);
-  body.setEquipment("Feet", new ItemStack("kingdomsatwar:emberwalker_boots"));
+  s.put("Feet", "emberwalker_boots");
   await wait(8);
   me.teleport(s.spot(2.6));
   await wait(20);
@@ -152,7 +152,7 @@ probe("gear_schutz", async ({ ok, player, dimension, at, wait }) => {
   const after = dimension.getBlock({ x: at.x, y: at.y - 1, z: at.z + 4 })?.typeId;
   ok(after === "minecraft:lava", `Kruste schmilzt: ${after}`);
   dimension.runCommand(`fill ${at.x - 2} ${at.y - 1} ${at.z + 4} ${at.x + 3} ${at.y - 1} ${at.z + 8} stone`);
-  body.setEquipment("Feet", undefined);
+  s.put("Feet");
   say("angezogen", worn(me));
   await s.reset();
 }, { seconds: 240 });
