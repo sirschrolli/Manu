@@ -1,30 +1,30 @@
 {
-  "atoll_core throne_seal hoard_seal": {
-    "minecraft:block": {
-      "components": {
-        "kingdomsatwar:boss_lair": {},
-        "minecraft:tick": {
-          "interval_range": [
-            10,
-            10
-          ],
-          "looping": true
-        }
-      }
+ "atoll_core kraken_core throne_seal hoard_seal": {
+  "minecraft:block": {
+   "components": {
+    "kingdomsatwar:boss_lair": {},
+    "minecraft:tick": {
+     "interval_range": [
+      10,
+      10
+     ],
+     "looping": true
     }
-  },
-  "moth_cocoon stage_hat glut_anvil starstone error_core": {
-    "minecraft:block": {
-      "components": {
-        "kingdomsatwar:boss_lair": {},
-        "minecraft:tick": {
-          "interval_range": [
-            10,
-            10
-          ],
-          "looping": true
-        }
-      }
-    }
+   }
   }
+ },
+ "moth_cocoon stage_hat glut_anvil starstone error_core creator_altar": {
+  "minecraft:block": {
+   "components": {
+    "kingdomsatwar:boss_lair": {},
+    "minecraft:tick": {
+     "interval_range": [
+      10,
+      10
+     ],
+     "looping": true
+    }
+   }
+  }
+ }
 }

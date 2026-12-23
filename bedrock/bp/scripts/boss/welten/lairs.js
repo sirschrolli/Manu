@@ -20,10 +20,14 @@ const OWN = "kingdomsatwar:", REST = 0, AWAKE = 1, BEATEN = 2, STATE = "kaw:phas
  * höchste Lage] um diesen Platz (`at`: um einen anderen Punkt); `rest`: Ruhe nach dem Einschlafen; `phases`, `texts`: Zustände und Texte des Blocks;
  * `gift`: ruft ihn zurück; `posted`: Er ist schon da (er schläft, betet, schmiedet) und wartet; `arena`: Kampfwelt – `stage` (gebaut) oder `island` (Abbild
  * des Horts um `origin`), `center`: was dort die Mitte ist, `start`: wo er dort erscheint, `loot`: wohin die Beute heimkommt (alles vom Block aus).
+ * Wer mehr braucht (der Altar des Schöpfers): `touch(core, player)`, `show(own, phase)`: welchen Zustand der Block zeigt, `over(own, gewonnen)`, `join`: So
+ * nah folgen Nachzügler den anderen.
  */
 const LAIRS = {
   atoll_core: { boss: "reef_colossus", home: [0, 3, 0], wake: [8, -4, 12], warn: [56, -30, 60], text: "atoll.kingdomsatwar.warning", color: 0x3fe0c0, rest: 1200, yaw: 0,
     before: core => mound(core.dimension, core.location, false), after: (dimension, at, phase) => phase === REST && mound(dimension, at, true) },
+  kraken_core: { boss: "kraken", home: [0, 72, 0], wake: [30, -76, 40], warn: [72, -70, 70], text: "kraken.kingdomsatwar.warning", color: 0x5ad8e8, rest: 1200, yaw: 180,
+    omen: (core, player) => fx.sound(core.dimension, "AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE", player.location, 1.2, 0.5) },
   moth_cocoon: { boss: "moth_queen", home: [0, 0, 0], gift: "fae_dust", quiet: true, color: 0xe6c8ff,
     before: core => core.setType("minecraft:air"), after: (dimension, at) => cocoon(dimension, at) },
   stage_hat: { boss: "miss_mystik", home: [0, 0, 0], wake: [10, -5, 10], warn: [40, -30, 30], phases: ["waiting", "show", "empty"], texts: ["hint", "show", "empty"], gift: "fae_dust", color: 0xe88aff,
@@ -87,13 +91,20 @@ export function spot(core, offset = [0, 0, 0]) {
 }
 const stateOf = (id, name) => (horte.data[id] ??= { n: name, p: REST, until: 0 });
 export const phaseOf = core => stateOf(keyOf(core), nameOf(core)).p;
+/** Was dieser Hort sich merkt (`id`: seine Kennung); nach einer Änderung `setPhase` rufen. */
+export function noted(core) {
+  const id = keyOf(core), own = stateOf(id, nameOf(core));
+  own.id = id;
+  horte.touch();
+  return own;
+}
 export function setPhase(core, phase, until = 0) {
   const id = keyOf(core), own = stateOf(id, nameOf(core)), spec = LAIRS[nameOf(core)];
   if (own.p !== phase || own.until !== until) {
     Object.assign(own, { p: phase, until });
     horte.touch();
   }
-  const shown = spec?.phases?.[phase];
+  const shown = spec?.show ? spec.show(own, phase) : spec?.phases?.[phase];
   if (shown && core.permutation.getState(STATE) !== shown) core.setPermutation(core.permutation.withState(STATE, shown));
 }
 const within = (p, c, [radius, low, high]) => Math.hypot(p.x - c.x, p.z - c.z) <= radius && p.y - c.y > low && p.y - c.y < high;
@@ -141,7 +152,7 @@ export function watch(core) {
   if (own.p === BEATEN) return setPhase(core, BEATEN);
   const fight = fightAt(id);
   if (fight) {                                           // Nachzügler folgen den anderen
-    for (const p of near) if (fighter(p) && within(p.location, home, spec.wake ?? [8, -5, 10])) joinArena(fight, p);
+    for (const p of near) if (fighter(p) && within(p.location, home, spec.join ?? spec.wake ?? [8, -5, 10])) joinArena(fight, p);
     return;
   }
   const boss = bossAt(id);
@@ -228,7 +239,8 @@ function coreOf(id) {
 function settle(id, phase) {
   const own = horte.data[id], spec = LAIRS[own?.n], [, dimension, x, y, z] = parse(id) ?? [];
   if (!own || !spec || !dimension) return;
-  const next = spec.quiet ? REST : phase;                 // der Kokon ist nach jedem Kampf wieder da
+  const next = spec.quiet || spec.over ? REST : phase;    // der Kokon ist nach jedem Kampf wieder da, der Altar wartet auf einen neuen Funken
+  spec.over?.(own, phase === BEATEN);
   Object.assign(own, { p: next, until: next === REST ? gameTime() + (spec.rest ?? 200) : 0 });
   horte.touch();
   try {

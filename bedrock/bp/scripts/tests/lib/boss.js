@@ -25,9 +25,11 @@ export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, flo
   const near = v => [...new Set([v - size - 64, v, v + size + 64].map(a => Math.floor(a / CELL)))];
   if (worldOf(dimension)) for (const cx of near(x)) for (const cz of near(z)) settle(worldOf(dimension), cx, cz);
   dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${name} true`);
-  for (let i = 0; i < 80; i++) {
+  // jeder Chunk muss da sein: Fehlt am Rand einer, bricht fillBlocks ab
+  const rows = v => [...Array.from({ length: Math.ceil(size / 8) }, (_, i) => v - size + i * 16), v + size], spots = rows(x).flatMap(a => rows(z).map(b => ({ x: a, y, z: b })));
+  for (let i = 0; i < 240; i++) {
     try {
-      if ([-1, -0.5, 0, 0.5, 1].flatMap(a => [-1, -0.5, 0, 0.5, 1].map(b => [Math.round(a * size), Math.round(b * size)])).every(([a, b]) => dimension.getBlock({ x: x + a, y, z: z + b }))) break;
+      if (spots.every(p => dimension.getBlock(p))) break;
     } catch {
       // noch nicht
     }
@@ -95,7 +97,7 @@ function liking(boss, attack, me) {
 /**
  * Prüft einen Boss ganz: Erwachen, jeden Angriff (`spots`: Abstand je Angriff, `maybe`: darf danebengehen, `skip`: gar nicht, `linger`: so lange wirkt er nach –
  * eine Zahl oder je Angriff), alle Phasen, echter Schlag, Sieg. Ein Angriff gelang, wenn er traf, jemanden schwächte oder neue Diener da sind.
- * `prepare(boss, me, name)`: läuft vor jedem Angriff, `bare(boss)` vor dem Faustschlag, `before({ boss, me, act, body })` vor dem letzten Treffer, `after`
+ * `prepare(boss, me, name, act)`: läuft vor jedem Angriff, `bare(boss)` vor dem Faustschlag, `before({ boss, me, act, body })` vor dem letzten Treffer, `after`
  * nach dem Sieg. Gibt den Boss und die gemessenen Werte zurück.
  */
 export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", spots = {}, maybe = [], skip = [], only, prepare, finish = true, phases = true, linger = 30, after, water, bare, before } = {}) {
@@ -141,7 +143,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     quiet();
     body.heal();
     body.take();
-    prepare?.(boss, me, name);
+    await prepare?.(boss, me, name, act);
     const errors = boss.data.hits ?? 0, servants = boss.minionCount(), begin = system.currentTick, trace = [spotOf()];
     if (!ok(boss.force(name, me), `${short}.${name}: lässt sich nicht auslösen`)) continue;
     for (let i = 0; i < 400 && boss.valid && (boss.attack?.name === name || i < 4); i++) {

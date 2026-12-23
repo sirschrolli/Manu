@@ -184,7 +184,8 @@ class Boss:
 
 
 def run(ctx):
-    from . import arenas, bossart, bossbars, mages, welten
+    from . import arenas, bossart, bossbars, mages, schrolli, welten
+    schrolli.prepare(ctx)
     own = entries()
     bodies = {}
     count = 0

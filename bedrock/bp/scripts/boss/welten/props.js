@@ -73,6 +73,9 @@ export class Prop {
   }
 }
 
+/** Der Ort liegt außerhalb dessen, was gerade geladen ist (oder der Welt): kein Fehler, dort ist nur niemand, der es sähe. */
+const beyond = error => /Unloaded|OutOfWorld|OutOfBounds/i.test(`${error?.name} ${error}`);
+
 /** Stellt eine Requisite auf; `undefined`, wenn der Ort nicht geladen ist. */
 export function prop(boss, name, at, options = {}) {
   try {
@@ -83,7 +86,7 @@ export function prop(boss, name, at, options = {}) {
     props.set(p.id, p);
     return p;
   } catch (error) {
-    report(`Requisite ${name}`, error);
+    if (!beyond(error)) report(`Requisite ${name}`, error);
     return undefined;
   }
 }

@@ -234,8 +234,11 @@ export async function joinArena(fight, player) {
   return true;
 }
 
-/** Wechselt mitten im Kampf die Bühne: Alle (Kämpfer, Boss, Diener) stehen danach an derselben Stelle der neuen. */
-export async function changeStage(fight, stage) {
+/**
+ * Wechselt mitten im Kampf die Bühne: Alle (Kämpfer, Boss, Diener) stehen danach an derselben Stelle der neuen – mit `gather` die Kämpfer an ihrem Rand, den
+ * Blick zur Mitte (wo eben noch Boden war, steht dort vielleicht eine Säule). `veil: false`: ohne Verdunkelung (der Boss hüllt selbst alles ein).
+ */
+export async function changeStage(fight, stage, { gather = false, veil: dim = true } = {}) {
   const { center, world: name } = fight, rules = ARENAS[name], row = stages(name).indexOf(String(stage));
   if (row < 0 || row === fight.row) return false;
   const next = { x: center.x, y: center.y, z: row * rules.space };
@@ -248,18 +251,43 @@ export async function changeStage(fight, stage) {
     fight.center = next;
     const boss = bossIn(fight);
     if (boss?.home) boss.home = { ...boss.home, z: boss.home.z + dz };
-    for (const e of [...place(fight).getPlayers().filter(p => inside(p, old)), ...leftovers(old)]) {
-      if (!e.isValid) continue;
-      if (e.typeId === "minecraft:player") veil(e, 0.4);
-      const l = e.location;
-      e.teleport({ x: l.x, y: l.y, z: l.z + dz });
-      const own = bossOf(e);
-      if (own) own.pos = e.location;
+    const own = new Set(fight.fighters.map(f => f.id)), all = [...place(fight).getPlayers().filter(p => inside(p, old)), ...leftovers(old)].filter(e => e.isValid);
+    const free = gather ? spots(place(fight), next, rules.spawn, all.filter(e => own.has(e.id)).length) : [];
+    for (const e of all) {
+      if (dim && e.typeId === "minecraft:player") veil(e, 0.4);
+      const l = e.location, at = own.has(e.id) && free.pop();
+      if (at) {
+        e.teleport(at, { rotation: { x: 0, y: yawOf({ x: next.x + 0.5 - at.x, z: next.z + 0.5 - at.z }) } });
+        e.clearVelocity?.();
+      } else e.teleport({ x: l.x, y: l.y, z: l.z + dz });
+      const boss = bossOf(e);
+      if (boss) boss.pos = e.location;
     }
     log.save();
     await system.waitTicks(20);
   });
   return true;
+}
+
+/**
+ * Hält den Kampfplatz geladen, solange gekämpft wird. Die Welt tickt nur ein paar Chunks um jeden Spieler: Auf weiten Bühnen erstarrte ein Boss sonst, sobald
+ * er auf der anderen Seite ist (auf dem Handy oft schon nach 64 Blöcken). Es bleibt immer Platz für andere Gebiete; reicht er nicht, geht es auch ohne.
+ */
+const HOLD = 56, SPARE = 110, held = new Map();
+function hold(fight, on = true) {
+  const manager = world.tickingAreaManager, name = `kaw_kampfplatz_${fight.id}`, { x, z } = fight.center, mark = `${x},${z}`;
+  if (on && held.get(fight.id) === mark && manager.hasTickingArea(name)) return;
+  try {
+    if (manager.hasTickingArea(name)) manager.removeTickingArea(name);
+    held.delete(fight.id);
+    if (!on) return;
+    const r = Math.min(ARENAS[fight.world].reach, HOLD), options = { dimension: place(fight), from: { x: x - r, y: 0, z: z - r }, to: { x: x + r, y: 0, z: z + r } };
+    if (!manager.hasCapacity(options) || manager.chunkCount + (r / 8 + 1) ** 2 + SPARE > manager.maxChunkCount) return;
+    held.set(fight.id, mark);
+    manager.createTickingArea(name, options).catch(() => held.delete(fight.id));
+  } catch (error) {
+    report("Kampfplatz laden", error);
+  }
 }
 
 // ------------------------------------------------------------------------------------------------------------ Jeden Tick
@@ -285,6 +313,7 @@ every(5, () => {
   for (const fight of log.data.fights) {
     if (fight.building || fight.ending) continue;
     const { fall } = ARENAS[fight.world], players = stand(fight);
+    if (system.currentTick % 100 < 5) hold(fight);
     for (const player of players) if (player.location.y < fight.center.y - fall) rescue(fight, player);
     if (fight.won) {
       if (gameTime() - fight.won >= RETURN_DELAY) finish(fight, true);
@@ -333,6 +362,7 @@ function sendHome(player, entry) {
 export async function finish(fight, won) {
   if (fight.ending) return;
   fight.ending = true;
+  hold(fight, false);
   const to = place(fight), home = world.getDimension(fight.from.dimension);
   try {
     const came = stand(fight), boss = bossIn(fight);

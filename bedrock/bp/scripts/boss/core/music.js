@@ -23,8 +23,8 @@ every(20, () => {
       const d = dist(boss.pos, player.location);
       if (d < RANGE && (!best || d < best.d)) best = { d, boss };
     }
-    const now = hearing.get(player.id), boss = best?.boss, stage = boss?.loud ? 2 : 1;
-    if (now?.boss === boss && now?.stage === stage && boss) continue;
+    const now = hearing.get(player.id), boss = best?.boss, stage = boss?.loud ? 2 : 1, theme = boss && (boss.data.music ?? boss.def.music);      // (`data.music`: neue Gestalt, neues Stück)
+    if (now?.boss === boss && now?.stage === stage && now?.theme === theme && boss) continue;
     if (!boss) {
       if (now) {
         hearing.delete(player.id);
@@ -32,8 +32,8 @@ every(20, () => {
       }
       continue;
     }
-    hearing.set(player.id, { boss, stage });
-    emit("fight_music", { player, theme: boss.def.music, stage, boss: boss.entity, id: boss.id });
+    hearing.set(player.id, { boss, stage, theme });
+    emit("fight_music", { player, theme, stage, boss: boss.entity, id: boss.id });
   }
 }, "Kampfmusik");
 

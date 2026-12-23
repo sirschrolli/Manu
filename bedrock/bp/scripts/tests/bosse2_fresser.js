@@ -1,8 +1,9 @@
 // Der Weltenfresser auf dem Prüfstand; danach ein freier Kampf, ein Treffer auf ein Glied und der offene Rachen.
 import { probe } from "./lib/probe.js";
-import { trial } from "./lib/boss.js";
+import { stage, steel, trial } from "./lib/boss.js";
 import { brawl, field } from "./lib/welten.js";
 import { headOf } from "../boss/welten/body.js";
+import { allBosses, summonBoss } from "../boss/core/index.js";
 
 const ID = "kingdomsatwar:world_eater";
 probe("fresser", async t => {
@@ -19,6 +20,45 @@ probe("fresser", async t => {
   t.ok(limbs === 13, `Glieder: ${limbs}`);
   t.ok(!dimension.getEntities({ families: ["kaw_prop"], location: boss.home, maxDistance: 200 }).length, "nach dem Tod bleiben Glieder zurück");
 }, { seconds: 220 });
+
+// Am Rand der geladenen Welt: Der Spieler steht so weit ab, dass die Schlange auf der anderen Seite in ungeladene Gegend gerät – sie muss wiederkommen
+probe("fresser_rand", async t => {
+  const { ok, wait, dimension } = t, x = 1600, place = await stage(dimension, { x, size: 24 }), at = { x: x + 0.5, y: 120, z: 0.5 };
+  const { me } = await t.player({ at: { x: x - 20, y: 120, z: 0.5 } }), body = steel(me);
+  for (let i = 25; i < 64; i += 8) {
+    me.teleport({ x: x - i, y: 121, z: 0.5 });
+    await wait(4);
+    dimension.runCommand(`fill ${x - i - 6} 119 -3 ${x - i + 8} 119 3 stone`);
+  }
+  me.teleport({ x: x - 60, y: 120, z: 0.5 });
+  const boss = summonBoss(ID, dimension, at, { home: at, awaken: true }), id = boss.entity.id, find = () => allBosses().find(b => b.entity.id === id || b.id === ID);
+  let away = 0, far = 0, least = 13;
+  for (let i = 0; i < 140; i++) {
+    await wait(5);
+    body.heal();
+    const now = find();
+    if (!now) away++;
+    else {
+      far = Math.max(far, Math.hypot(now.pos.x - me.location.x, now.pos.z - me.location.z));
+      if (now.fighting) least = Math.min(least, now.data.leib?.parts.length ?? 0);
+    }
+  }
+  console.warn(`[KAW] fresser_rand: ${away} von 140-mal fort, bis ${Math.round(far)} Blöcke entfernt, mindestens ${least} Glieder`);
+  me.teleport({ x: x + 17, y: 120, z: 0.5 });
+  for (let i = 0; i < 40 && !(find()?.data.leib?.parts.length === 13); i++) await wait(5);
+  const now = find();
+  ok(now?.fighting && now.data.leib.parts.length === 13, `kommt nicht wieder (${now?.state}, ${now?.data.leib?.parts.length} Glieder)`);
+  const hits = now?.data.hits ?? 0;
+  for (let i = 0; i < 60 && (now.data.hits ?? 0) === hits; i++) {
+    await wait(10);
+    body.heal();
+  }
+  ok((now?.data.hits ?? 0) > hits, "greift danach nicht mehr an");
+  now?.leave();
+  await wait(4);
+  dimension.runCommand(`fill ${x - 70} 119 -3 ${x - 24} 119 3 air`);
+  place.clean();
+}, { seconds: 160 });
 
 probe("fresser_frei", async t => {
   const { ok, wait } = t;

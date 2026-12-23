@@ -7,5 +7,8 @@ import "./mystik.js";
 import "./anni.js";
 import "./koenig.js";
 import "./fresser.js";
+import "./schrolli.js";
+import "./kraken.js";
 import "./titles.js";
 import "./lairs.js";
+import "./schrolli_altar.js";

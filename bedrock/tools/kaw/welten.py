@@ -10,6 +10,8 @@ import math
 import numpy as np
 from PIL import Image
 
+from . import schrolli
+
 STAGE = "query.property('kingdomsatwar:stage')"
 LOOK = "query.property('kingdomsatwar:look')"
 #: Neigung und Richtung: Die Spitze (−z) folgt dem Blick des Wesens
@@ -18,7 +20,7 @@ GROW = "math.min(1, query.life_time * 5)"
 ENGINE = "1.26.0"
 
 #: Name -> Abschnitte (stages), Maßstab (scale), Bewegungen {Name: (Bedingung, Knochen)}, Größe des Trefferkastens (size). `of`: ein Zwilling dieses
-#: Wesens – das Vorbild bleibt, wie es ist (etwa weil Spieler es als Geschoss werfen). `tint`: Farben, je Gestalt (kingdomsatwar:look) eine.
+#: Wesens – das Vorbild bleibt, wie es ist (etwa weil Spieler es als Geschoss werfen). `bounds`: Breite, Höhe und Mitte dessen, was zu sehen sein kann. `tint`: Farben, je Gestalt (kingdomsatwar:look) eine.
 #: `fly`: Drehung, mit der die Spitze des Modells nach vorn (−z) zeigt; es neigt sich dann um seine Mitte und rollt mit `roll` Grad je Sekunde
 PUPPETS = {
     # MissMystik
@@ -42,6 +44,32 @@ PUPPETS = {
         "weg": ("1", {"root": {"scale": ["math.max(0.02, 1 - query.life_time * 1.7)", "1 + query.life_time * 0.35", "math.max(0.02, 1 - query.life_time * 1.7)"],
                                "position": ["math.sin(query.life_time * 2400) * 1.5", 0, 0]}})}},
 }
+
+
+def _swell(x, rise, hold, end) -> str:
+    """Hüllkurve wie Anim.bump: weich hinauf bis `rise`, halten bis `hold`, weich hinab bis `end`."""
+    return f"({x} < 0 || {x} >= {end} ? 0 : ({x} < {rise} ? math.sin({x} * {round(90 / rise, 3)}) : ({x} < {hold} ? 1 : math.cos(({x} - {hold}) * {round(90 / (end - hold), 3)}))))"
+
+
+def _arm() -> dict:
+    """Ein Arm aus dem Tentakelkäfig des Kraken (KrakenTentacleModel): Er bricht aus dem Wasser, wiegt sich wie eine Schlange, krümmt sich zur Mitte, je enger
+    der Käfig wird, holt aus, schlägt nieder und versinkt. Abgeschlagen (Abschnitt 1) zuckt er zurück und sinkt rasch."""
+    deg, bones = math.degrees, {}
+    for k in range(6):
+        turn = [f"math.sin(variable.age * 9.74 + variable.seed - {round(deg(0.6) * k, 1)}) * {round(deg(0.04 + 0.025 * k), 2)} + variable.close * {round(deg(0.02 + 0.035 * k + (0.12 if not k else 0)), 2)}"
+                f" - variable.windup * {round(deg(0.14 + (0.1 if not k else 0)), 2)} + variable.strike * {round(deg(0.36 + (0.18 if not k else 0)), 2)} - variable.whip * {round(deg(0.32), 2)}", 0,
+                f"math.sin(variable.age * 6.88 + variable.seed * 1.3 - {round(deg(0.5) * k, 1)}) * {round(deg(0.04 + 0.03 * k), 2)}" + (" + math.sin(variable.age * 5.16 + variable.seed) * 3.44" if not k else "")]
+        bones[f"seg{k}"] = {"rotation": turn, **({} if k else {"position": [0, "variable.down * -64", 0]})}
+    return {"stages": 2, "bounds": [6, 6, 2], "moves": {"arm": ("1", bones)}, "first": ["variable.seed = math.random(0, 360);", "variable.cut = 0;"], "before": [
+        "variable.age = query.life_time * 20;", f"variable.cut = {STAGE} == 1 ? variable.cut + query.delta_time * 20 : 0;",
+        "variable.rise = math.clamp(variable.age / 14, 0, 1);", "variable.close = math.clamp((variable.age - 14) / 40, 0, 1);",
+        "variable.close = variable.close * variable.close * (3 - 2 * variable.close);",
+        "variable.sink = math.max(math.clamp((variable.age - 70) / 16, 0, 1), math.clamp((variable.cut - 2) / 11, 0, 1));",
+        "variable.down = math.clamp(1 - variable.rise * variable.rise * (3 - 2 * variable.rise) + variable.sink * variable.sink, 0, 1);",
+        f"variable.windup = {_swell('(variable.age - 48)', 7, 9, 11)};", f"variable.strike = {_swell('(variable.age - 58)', 4, 7, 14)};", f"variable.whip = {_swell('variable.cut', 2, 3, 8)};"]}
+
+
+PUPPETS["kraken_tentacle"] = _arm()
 
 
 def _choose(values, by=LOOK) -> str:
@@ -462,7 +490,31 @@ def stretch(data, name):
             moves[bone]["position"] = {str(t): [round(p + q, 2) for p, q in zip(at(old, t), at(more, t))] for t in sorted({*old, *more})}
 
 
+def kraken(ctx):
+    """Was dem Kraken noch fehlt: der Griff mit dem rechten Fangarm (aufgezeichnet ist der linke), sein Tod (die Arme erschlaffen, der Mantel kippt nach
+    hinten) – und dass er sich beim Losschwimmen und Ausgleiten Zeit lässt."""
+    file, client = ctx.rp / "animations/kraken.animation.json", ctx.rp / "entity/kraken.entity.json"
+    if not file.is_file():
+        return
+    data, face = json.loads(file.read_text(encoding="utf-8")), json.loads(client.read_text(encoding="utf-8"))
+    clips, kind = data["animations"], "animation.kaw.kraken."
+    clips[kind + "grab_right"] = {**clips[kind + "grab"], "bones": {bone.replace("_left", "_right"): move for bone, move in clips[kind + "grab"]["bones"].items()}}
+    slack = lambda angle: {"rotation": {"0.0": [0, 0, 0], "2.0": [round(math.degrees(angle), 2), 0, 0]}}
+    bones = {f"arm{i}" + (f"_{k}" if k else ""): slack(0.2 if k else 0.7) for i in range(8) for k in range(6)}
+    clips[kind + "death"] = {"animation_length": 5.5, "loop": "hold_on_last_frame", "bones": {
+        **bones, "tentacle_left": slack(0.9), "tentacle_right": slack(0.9), "mantle": slack(-0.5), "beak": {"position": {"0.0": [0, 0, 0], "2.0": [0, -1.5, 0]}}}}
+    description = face["minecraft:client_entity"]["description"]
+    description["animations"].update({name: kind + name for name in ("grab_right", "death")})
+    scripts = description["scripts"]
+    scripts["pre_animation"] = [line.replace("* 3.33", "* 0.7") if "p_swim" in line else line for line in scripts["pre_animation"]]
+    for path, value in ((file, data), (client, face)):
+        ctx._make_room(path)
+        path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    schrolli.remember(ctx, "kraken", {"grab_right": 72, "death": 110})
+
+
 def run(ctx):
+    kraken(ctx)
     for name in REACH:
         file = ctx.rp / f"animations/{name}.animation.json"
         if file.is_file():
@@ -491,6 +543,13 @@ def run(ctx):
                 moves["richtung"] = ("1", {"richtung": {"rotation": ["query.target_x_rotation", 0, f"query.life_time * {spec['roll']}" if spec.get("roll") else 0], "position": [0, -y, -z]}})
             change("rp", f"models/entity/{source}.geo.json", f"models/entity/{name}.geo.json", shape)
 
+        if "bounds" in spec:
+            def bounds(data, spec=spec):
+                for model in data["minecraft:geometry"]:
+                    wide, high, middle_ = spec["bounds"]
+                    model["description"].update({"visible_bounds_width": wide, "visible_bounds_height": high, "visible_bounds_offset": [0, middle_, 0]})
+            change("rp", *[f"models/entity/{name}.geo.json"] * 2, bounds)
+
         def body(data, spec=spec, name=name):
             old = data["minecraft:entity"]
             box = old["components"]["minecraft:collision_box"]
@@ -506,6 +565,9 @@ def run(ctx):
             scripts = description.setdefault("scripts", {})
             if "scale" in spec:
                 scripts["scale"] = spec["scale"]
+            for key, field in (("first", "initialize"), ("before", "pre_animation")):
+                if key in spec:
+                    scripts[field] = spec[key]
             if moves:
                 description.setdefault("animations", {}).update({f"w_{move}": f"animation.kaw.{name}.w_{move}" for move in moves})
                 playing = scripts.setdefault("animate", [])
@@ -520,8 +582,10 @@ def run(ctx):
                 for controller in data["render_controllers"].values():
                     controller["overlay_color"] = {"r": part(16), "g": part(8), "b": part(0), "a": "0.6"}
             change("rp", *[f"render_controllers/{name}.render_controllers.json"] * 2, color)
-    for name, spec in THINGS.items():
-        ctx.write("bp", f"entities/{name}.json", puppet(name, spec["size"], spec.get("stages", 1), spec.get("look", 0)))
+    things = {**THINGS, **schrolli.THINGS}
+    schrolli.shots(ctx)
+    for name, spec in things.items():
+        ctx.write("bp", f"entities/{name}.json", puppet(name, spec["size"], spec.get("stages", 1), spec.get("look", 0), spec.get("properties")))
         ctx.write("rp", f"models/entity/{name}.geo.json", geometry(name, spec))
         ctx.write("rp", f"entity/{name}.entity.json", client(name, spec))
         ctx.write("rp", f"render_controllers/{name}.render_controllers.json", controllers(name, spec))
@@ -533,4 +597,4 @@ def run(ctx):
             file.parent.mkdir(parents=True, exist_ok=True)
             draw().save(file, optimize=True)
     limbs = serpents(ctx)
-    ctx.report(f"{len(PUPPETS) + len(THINGS) + limbs} Requisiten der Weltenbosse")
+    ctx.report(f"{len(PUPPETS) + len(things) + 1 + limbs} Requisiten der Weltenbosse")
