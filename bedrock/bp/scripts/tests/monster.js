@@ -41,6 +41,7 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
   calm = true;
   const time = world.getTimeOfDay();
   world.setTimeOfDay(18000);          // sonst brennen die Untoten und stecken einen an
+  dimension.setWeather("Clear");      // Regen vertreibt Endermänner
   async function lane(i) {
     const spot = { x: at.x - 8.5, y: at.y, z: at.z - 12.5 + i * 7 - (i ? 0.5 : 0) };
     const { me, act } = await player({ name: `Kampf${i}`, at: spot });
@@ -49,7 +50,9 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
     const life = me.getComponent("minecraft:health");
     while (queue.length) {
       const [name, [short, far, damage, { step = 5, side = 0, jump = false, when = -1 } = {}]] = queue.shift(), id = short.includes(":") ? short : `minecraft:${short}`;
-      for (const dodge of damage === 0 || when === 999 ? [false] : [false, true]) {
+      const rounds = damage === 0 || when === 999 ? [false] : [false, true];
+      for (let round_ = 0, again = 0; round_ < rounds.length; round_++) {
+        const dodge = rounds[round_];
         for (const e of me.getEffects()) if (!e.typeId.endsWith("health_boost")) me.removeEffect(e.typeId);
         life.resetToMaxValue();
         me.extinguishFire(false);
@@ -77,6 +80,13 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
           }
         }
         const end = mob.isValid ? round(Math.hypot(mob.location.x - spot.x, mob.location.z - spot.z)) : "fort";
+        // Endermänner entrücken sich, wann sie wollen (dann bricht die Kunst ab): noch einmal
+        if (short === "enderman" && end > 9 && again++ < 6) {
+          round_--;
+          mob.remove();
+          await wait(4);
+          continue;
+        }
         await wait(/BARRAGE|SPIT|THROW|NET|SHARDS|VOLLEY|AIMED|SPEAR|FANGS|SMOKE/.test(name) ? 24 : 3);
         const hits = log.filter(h => h.to === me.id && (h.by === own || h.kind === "minecraft:evocation_fang")), first = hits[0]?.amount ?? 0, more = HARD * DIFFICULTY;
         const low = Math.max(0, (typeof damage === "number" ? damage * power : damage.fix ?? damage.from) * more), high = (damage.to ?? low / more) * more;

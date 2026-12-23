@@ -204,6 +204,7 @@ export class Fight {
     if (this.phase !== "idle") this.stop(true);
     Object.assign(this, { art, target, t: 0, n: 0, d: 0, a: undefined, b: undefined, held: undefined, parried: false, taken: 0, phase: "windup" });
     this.hit = new Set();
+    this.was = undefined;
     const at = this.mob.location;
     this.windup = Math.max(1, typeof art.windup === "function" ? art.windup(this) : per(art.windup, this.familyName));
     this.yaw = target?.isValid ? yawTo(at, target.location) : this.mob.getRotation().y;
@@ -233,6 +234,8 @@ export class Fight {
   tick() {
     const { mob, art, target } = this;
     if (!mob.isValid || !alive(mob)) return this.stop(true);
+    // Ein Enderman, der sich mitten in der Kunst von selbst entrückt, bricht sie ab
+    if (this.was && dist(this.was, mob.location) > 6) return this.stop(true);
     if (this.phase === "windup") {
       if (target && !valid(target)) return this.stop(true);
       this.face(art.lock === undefined || this.t < this.windup - art.lock);
@@ -246,6 +249,7 @@ export class Fight {
         [this.phase, this.t] = ["recover", 0];
       }
     } else if (++this.t >= this.rest) this.stop(false);
+    this.was = mob.isValid ? mob.location : undefined;
     return undefined;
   }
 
