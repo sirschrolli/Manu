@@ -458,7 +458,7 @@ export class Boss {
     }
   }
   wake(player) {
-    if (this.state !== "sleep" || this.busy) return;
+    if (this.state !== "sleep" || this.busy || !this.valid) return;
     if (this.def.wake?.run) return void this.def.wake.run(this, player);
     this.awaken();
     this.target = player;

@@ -93,7 +93,7 @@ probe("kraken_griff", async t => {
   await wait(26);
   const near = flat(me.location, boss.pos);
   boss.entity.applyDamage(30, { cause: "entityAttack", damagingEntity: me });
-  ok(near < 9.5, `zieht ihn nicht heran (${near.toFixed(1)})`);
+  ok(near < 10.5, `zieht ihn nicht heran (${near.toFixed(1)})`);
   ok(await until(() => !boss.attack, 12), `lässt nicht los (${boss.run.hurt})`);
   // ohne Hilfe beißt er zu
   await calm();

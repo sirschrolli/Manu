@@ -15,11 +15,10 @@ probe("wurf_alle", async ({ ok, player, at, dimension, wait }) => {
     dimension.runCommand(`tickingarea add circle ${home.x} ${home.y} ${home.z} 2 wurf${hand}`);
     await wait(60);
     dimension.runCommand(`fill ${home.x - 9} ${home.y - 1} ${home.z - 9} ${home.x + 9} ${home.y - 1} ${home.z + 9} stone`);
-    const { me, act } = await player({ name: `Wurf${hand}`, at: home });
-    const bag = me.getComponent("minecraft:inventory").container;
+    let { me, act } = await player({ name: `Wurf${hand}`, at: home });
+    let bag = me.getComponent("minecraft:inventory").container;
     for (let i = hand; i < kinds.length; i += HANDS) {
       const kind = kinds[i];
-      if (!me.isValid) break;
       me.teleport(home);
       me.getComponent("minecraft:health").resetToMaxValue();
       let foe;
@@ -41,11 +40,14 @@ probe("wurf_alle", async ({ ok, player, at, dimension, wait }) => {
         await wait(5);
         thrown++;
       }
-      if (foe.isValid) foe.remove();
-      if (!(me.getComponent("minecraft:health")?.currentValue > 0)) {
-        if (me.dimension.id !== dimension.id) return void console.warn(`[KAW] WURF ${hand}: starb in ${me.dimension.id}, hört auf`);      // siehe dauerlauf.js
-        await act("respawn");
-        await wait(10);
+      if (!foe.isValid) await wait(40);
+      else foe.remove();
+      // Starb er oder zog ihn ein Kampf in eine andere Welt, kommt er neu: Ein Probenspieler, der anderswo wieder aufsteht, reißt beim Werfen den Server mit
+      if (!me.isValid || me.dimension.id !== dimension.id || !(me.getComponent("minecraft:health")?.currentValue > 0)) {
+        await act("leave");
+        await wait(60);
+        ({ me, act } = await player({ name: `Wurf${hand}`, at: home }));
+        bag = me.getComponent("minecraft:inventory").container;
       }
     }
   });

@@ -97,7 +97,12 @@ export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spre
   const e = f.entity, eye = eyes(e), start = from ?? { x: eye.x, y: eye.y - 0.1, z: eye.z }, goal = { ...target.location, y: target.location.y + kindOf(target).tall * height };
   const dx = goal.x - start.x, dz = goal.z - start.z, flat = Math.hypot(dx, dz), dy = goal.y - start.y + flat * rise + fall * (flat / speed) ** 2;
   const far = Math.hypot(dx, dy, dz) || 1, way = { x: dx / far, y: dy / far, z: dz / far };
-  const arrow = e.dimension.spawnEntity(type, { x: start.x + way.x * 0.6, y: start.y, z: start.z + way.z * 0.6 });
+  let arrow;
+  try {
+    arrow = e.dimension.spawnEntity(type, { x: start.x + way.x * 0.6, y: start.y, z: start.z + way.z * 0.6 });
+  } catch {
+    return undefined;                                                      // vor ihm endet das geladene Land
+  }
   const projectile = arrow.getComponent("minecraft:projectile");
   projectile.owner = e;
   projectile.shoot({ x: way.x * speed, y: way.y * speed, z: way.z * speed }, { uncertainty: spread });
