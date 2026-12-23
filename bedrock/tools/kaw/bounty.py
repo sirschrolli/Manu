@@ -31,7 +31,7 @@ def minds(ctx) -> None:
         for key in LIVELY:
             if key in parts:
                 wild[key] = parts.pop(key)
-        parts["minecraft:variable_max_auto_step"] = {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625}
+        parts["minecraft:variable_max_auto_step"] = {"base_value": 1.3, "controlled_value": 1.3, "jump_prevented_value": 1.3}
         groups["kaw:gang"] = {"minecraft:persistent": {}, "minecraft:home": {"restriction_radius": 12, "restriction_type": "random_movement"}, "minecraft:behavior.move_towards_home_restriction": {"priority": 5, "speed_multiplier": 1}}
         groups["kaw:yielded"] = {"minecraft:persistent": {}, "minecraft:experience_reward": {"on_death": "0"}, "minecraft:interact": touchable("action.interact.kaw.shackle")}
         groups["kaw:bound"] = {"minecraft:persistent": {}, "minecraft:pushable_by_entity": {}, "minecraft:experience_reward": {"on_death": "0"}, "minecraft:interact": touchable("action.interact.kaw.lead"), "minecraft:leashable": {"presets": [{"soft_distance": 4, "hard_distance": 9, "max_distance": 22}]}}

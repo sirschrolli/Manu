@@ -6,7 +6,7 @@
     "kingdomsatwar:livery": {"type": "int", "range": [0, 32], "default": 0, "client_sync": true}
   },
   "components": {
-    "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625},
+    "minecraft:variable_max_auto_step": {"base_value": 1.3, "controlled_value": 1.3, "jump_prevented_value": 1.3},
     "minecraft:persistent": {},
     "minecraft:despawn": null,
     "minecraft:behavior.melee_box_attack": null,
