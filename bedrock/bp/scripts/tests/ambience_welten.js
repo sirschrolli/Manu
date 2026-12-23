@@ -10,6 +10,7 @@ import { particleId, particlesAlive } from "../core/fx.js";
 import { AIR } from "../data/air.js";
 import { BIOMES, PROFILES } from "../data/ambience.js";
 import { WORLDS } from "../data/music.js";
+import { withLoaded } from "../world/load.js";
 import { N, SIDE, STEP } from "../worlds/piece.js";
 import { realmOf } from "../worlds/realms.js";
 import { probe } from "./lib/probe.js";
@@ -48,6 +49,29 @@ async function seek(realm, from, land, wait) {
   }
   return undefined;
 }
+
+probe("Die Luft im Urhain", async ({ ok, equal, player, dimension, wait }) => {
+  const { me } = await player(), home = me.location, id = "kingdomsatwar:primeval_forest";
+  me.setGameMode(GameMode.Creative);
+  const at = dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, id, { boundingSize: { x: 4096, y: 128, z: 4096 } });
+  if (!at) return void console.warn("[KAW] LUFT Urhain: bei diesem Weltsamen nicht in der Nähe");
+  const x = Math.floor(at.x), z = Math.floor(at.z);
+  // ein simulierter Spieler lädt nichts um sich
+  await withLoaded(dimension, { x0: x - 16, z0: z - 16, x1: x + 16, z1: z + 16 }, async () => {
+    const top = dimension.getTopmostBlock({ x, z });
+    me.teleport({ x: x + 0.5, y: top.y + 1, z: z + 0.5 });
+    for (let i = 0; i < 30 && surroundings(me)?.biome !== id; i++) await wait(10);
+    equal(surroundings(me)?.biome, id, `angekommen bei ${x} ${top.y} ${z} auf ${top.typeId}`);
+    floating.set(me.id, new Set());
+    const wanted = AIR[id].map(([name]) => particleId(name)), missing = () => wanted.filter(name => !floating.get(me.id).has(name));
+    for (let i = 0; i < 15 && missing().length; i++) await wait(10);
+    equal([wanted.length, missing()], [2, []], "Sporen und Glühwürmchen schweben um einen wirklichen Spieler");
+    await wait(100);
+    ok(particlesAlive(me) > 10, `nach fünf Sekunden leben ${particlesAlive(me)} um ihn`);
+    console.warn(`[KAW] LUFT Urhain (${x} ${top.y} ${z}, ${top.typeId}): ${[...floating.get(me.id)].join(", ")}; vor ihm leben ${Math.round(particlesAlive(me))}`);
+  }, "probe");
+  me.teleport(home);
+}, { seconds: 90 });
 
 probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
