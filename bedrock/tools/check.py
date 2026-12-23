@@ -335,6 +335,19 @@ def check_languages(rp):
                 problems.append(f"{name}: Text {key} fehlt")
 
 
+def check_paths(*packs):
+    """Konsolen laden lange Pfade womöglich nicht (Mojangs Prüfer warnt ab 80 Zeichen), und zwei Namen, die sich nur in Groß- und Kleinschreibung
+    unterscheiden, sind auf Windows derselbe."""
+    for pack in packs:
+        seen = {}
+        for file in pack.rglob("*"):
+            path = str(file.relative_to(pack))
+            if len(path) > 80:
+                problems.append(f"{pack.name}: Pfad über 80 Zeichen ({len(path)}): {path}")
+            if seen.setdefault(path.lower(), path) != path:
+                problems.append(f"{pack.name}: {path} und {seen[path.lower()]} sind auf Windows dieselbe Datei")
+
+
 def sizes(out):
     for pack in ("bp", "rp"):
         total = Counter()
@@ -351,6 +364,7 @@ def main():
     check_looks(rp, ids)
     check_textures(rp)
     check_languages(rp)
+    check_paths(bp, rp)
     sizes(out)
     grouped = Counter(problems)
     print(f"{len(problems)} Fehler, {len(set(notes))} Hinweise")

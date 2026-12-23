@@ -56,6 +56,11 @@ class Unpacked(Mapping):
         return len(self.names)
 
 
+def short(name: str, room: int) -> str:
+    """Kürzt einen Dateinamen auf `room` Zeichen: Pfade über 80 Zeichen lädt eine Konsole womöglich nicht (check.py achtet darauf)."""
+    return name if len(name) <= room else name[:room - 7] + "_" + hashlib.md5(name.encode()).hexdigest()[:6]
+
+
 def merge_screen(into: dict, part: dict) -> None:
     """Mischt ein Stück Oberfläche hinein: Gruppen werden zusammengelegt, Listen (modifications, bindings, controls) aneinandergehängt."""
     for key, value in part.items():

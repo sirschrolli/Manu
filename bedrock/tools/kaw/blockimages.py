@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 from . import blockart
-from .common import MOD
+from .common import MOD, short
 
 #: Bilder von Minecraft: Name in Java -> Pfad in Bedrock (unter textures/blocks)
 VANILLA = {
@@ -140,7 +140,7 @@ class Images:
 
     def save(self, name: str, frames: np.ndarray, move: dict | None = None) -> str:
         """Schreibt ein selbst gemachtes Bild und meldet es an."""
-        ctx, path = self.ctx, f"textures/kaw/block/{name}"
+        ctx, path = self.ctx, f"textures/kaw/block/{short(name, 56)}"
         if name.startswith(STILL):
             frames = frames[:1]
         file = ctx.rp / (path + ".png")

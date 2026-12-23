@@ -9,7 +9,7 @@ import json
 from collections import Counter
 
 from . import machines, potions, vanilla
-from .common import MOD
+from .common import MOD, short
 from .items import RECIPE_TAGS, java_tags
 
 FORMAT = "1.26.70"
@@ -59,7 +59,7 @@ class Recipes:
 
     # ---------------------------------------------------------------- Schreiben
     def put(self, name: str, kind: str, tags: list, body: dict) -> None:
-        self.ctx.write("bp", f"recipes/{name}.json", {"format_version": FORMAT, f"minecraft:{kind}": {
+        self.ctx.write("bp", f"recipes/{short(name, 66)}.json", {"format_version": FORMAT, f"minecraft:{kind}": {
             "description": {"identifier": f"{MOD}:{name}"}, "tags": tags, **body}})
         self.done[tags[0]] += 1
 
