@@ -4,5 +4,6 @@
   "moth_queen": { "hud": 72, "mouth": [0, 1.4, 2.0], "ghostly": true },
   "glutschmied": { "hud": 64, "mouth": [0, 2.3, 0.9] },
   "asteria": { "hud": 80, "mouth": [-0.85, 2.4, 0.6], "ghostly": true },
-  "miss_mystik": { "hud": 64, "mouth": [0.5, 1.9, 0.5], "ghostly": true, "parts": { "hat": ["hat"] } }
+  "miss_mystik": { "hud": 64, "mouth": [0.5, 1.9, 0.5], "ghostly": true, "parts": { "hat": ["hat"] } },
+  "anni_troll": { "hud": 72, "mouth": [0, 3.2, 1.2], "parts": {} }
 }

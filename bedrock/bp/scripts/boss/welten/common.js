@@ -145,3 +145,56 @@ export function once(boss, name, fn) {
   return true;
 }
 export const did = (boss, name) => !!boss.data.keep?.[name];
+
+/**
+ * Lässt den Boss ("all") oder ein Teil von ihm (`parts` in tools/kaw/bosses/welten.json: Hut, Dreizack …) verschwinden und wieder erscheinen.
+ * Ist er ganz fort, trifft ihn nichts – dafür gehört `if (boss.data.hidden) return 0;` in seinen `guard`.
+ */
+export function conceal(boss, part = "all", on = true) {
+  const i = part === "all" ? 0 : (boss.body.parts?.indexOf(part) ?? -1) + 1;
+  if (part !== "all" && !i) return;
+  const mask = boss.data.off ?? 0, next = on ? mask | (1 << i) : mask & ~(1 << i);
+  if (!i) boss.data.hidden = on;
+  if (next === mask && boss.data.off !== undefined) return;
+  boss.data.off = next;
+  if (boss.valid) boss.entity.setProperty("kingdomsatwar:off", next);
+}
+/** Alles wieder da (nach dem Laden, nach dem Kampf). */
+export function reveal(boss) {
+  boss.data.off = 0;
+  boss.data.hidden = false;
+  if (boss.valid && boss.body.parts) boss.entity.setProperty("kingdomsatwar:off", 0);
+}
+
+/**
+ * Eine Welle rollt als Ring über den Boden: `from` bis `to` Blöcke, `speed` Blöcke je Tick. Wer springt, entgeht ihr. `up`, `out`: Stoß nach oben und
+ * außen, `hit`: wen sie schon traf (Set, auch für mehrere Wellen zusammen), `fits(e)`: zählt nur diese.
+ */
+export function groundWave(boss, at, { from = 1.5, to = 14, speed = 0.65, damage = 12, up = 0.7, out = 0.6, cause = "entityAttack", color = 0xffffff, sprite = "dust", tall = 1.2, band = 0.6, afflict, hit = new Set(), sound, fits } = {}) {
+  const ticks = Math.max(1, Math.round((to - from) / speed));
+  if (sound) boss.sound(sound[0], sound[1] ?? 3, sound[2] ?? 1, at);
+  fx.wave(boss.dimension, at, from, to, ticks, { color, sprite });
+  boss.during(ticks, i => {
+    const r = from + speed * (i + 1);
+    for (const e of boss.around(at, r + 1.2, 3)) {
+      const d = flat(e.location, at);
+      if (hit.has(e.id) || d < r - speed - band || d > r + band || e.location.y - at.y > tall || !e.isOnGround || fits?.(e) === false) continue;
+      boss.hit([e], { damage, push: [out, up], from: at, once: hit, cause, afflict });
+    }
+  });
+}
+
+/** Buntes Papier: vier Farben auf einmal. */
+const PAPER = [0xff5ab4, 0xffd86a, 0xc88cff, 0x6adfff];
+export function confetti(dimension, at, n = 40, spread = 0.6, speed = 5, colors = PAPER) {
+  for (const color of colors) fx.burst(dimension, "pixel", at, { n: n / colors.length, radius: spread, speed, lift: -2.5, drag: 1.6, size: 0.17, ticks: 34, color, glow: false });
+}
+/** Ein heller Blitz an einer Stelle. */
+export const flash = (dimension, at, color = 0xffffff, size = 2.6, ticks = 6) => fx.burst(dimension, "glow", at, { n: 2, radius: 0.05, speed: 0, size, ticks, color });
+
+/** Zählt seine Künste mit: `since(boss, "hut")` sagt, wie viele seitdem vergangen sind (für „frühestens jede vierte“). */
+export function count(boss, name) {
+  boss.data.arts = (boss.data.arts ?? 0) + 1;
+  (boss.data.artAt ??= {})[name] = boss.data.arts;
+}
+export const since = (boss, name) => (boss.data.arts ?? 0) - (boss.data.artAt?.[name] ?? -9);

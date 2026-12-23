@@ -16,7 +16,8 @@ PITCH = ["query.target_x_rotation", 0, 0]
 GROW = "math.min(1, query.life_time * 5)"
 ENGINE = "1.26.0"
 
-#: Name -> Abschnitte (stages), Maßstab (scale), Bewegungen {Name: (Bedingung, Knochen)}, Größe des Trefferkastens (size)
+#: Name -> Abschnitte (stages), Maßstab (scale), Bewegungen {Name: (Bedingung, Knochen)}, Größe des Trefferkastens (size). `of`: ein Zwilling dieses
+#: Wesens – das Vorbild bleibt, wie es ist (etwa weil Spieler es als Geschoss werfen). `tint`: Farben, je Gestalt (kingdomsatwar:look) eine
 PUPPETS = {
     # MissMystik
     "magic_hat": {"stages": 2, "scale": "1.3", "moves": {
@@ -28,9 +29,21 @@ PUPPETS = {
         "flug": ("1", {"root": {"rotation": PITCH, "position": [0, "math.sin(query.life_time * 1300) * -0.8", 0]}, "left_wing": {"rotation": [0, 0, "math.sin(query.life_time * 1300) * 42"]},
                        "right_wing": {"rotation": [0, 0, "math.sin(query.life_time * 1300) * -42"]}, "tail": {"rotation": ["math.sin(query.life_time * 650) * 8", 0, 0]}})}},
     "mystik_image": {"stages": 1},
+    "mystik_card": {"of": "magic_card", "moves": {"flug": ("1", {"root": {"rotation": [0, "query.life_time * 1100", 0]}})}},
+    # Anni: Fehler-Klone in fünf Farben; Nachbilder, die zusammenfallen
+    "glitch_clone": {"tint": [0xFF3040, 0x40FF70, 0x4080FF, 0xF040C8, 0x30E0F0]},
+    "anni_nachbild": {"of": "glitch_clone", "look": 5, "scale": "1.15", "moves": {
+        "weg": ("1", {"root": {"scale": ["math.max(0.02, 1 - query.life_time * 1.7)", "1 + query.life_time * 0.35", "math.max(0.02, 1 - query.life_time * 1.7)"],
+                               "position": ["math.sin(query.life_time * 2400) * 1.5", 0, 0]}})}},
 }
-#: Geschosse der Java-Mod, die sich im Flug drehen: Name -> Knochen
-SPIN = {"magic_card": {"root": {"rotation": [0, "query.life_time * 1100", 0]}}}
+
+
+def _choose(values, by=LOOK) -> str:
+    """Zahl je Gestalt als Molang: „look == 0 ? 1 : (look == 1 ? 0.5 : 0)“."""
+    text = str(values[-1])
+    for i in range(len(values) - 2, -1, -1):
+        text = f"({by} == {i} ? {values[i]} : {text})"
+    return text
 
 
 def puppet(name, size, stages=1, look=0, properties=None) -> dict:
@@ -108,8 +121,75 @@ def plain(*colors, size=16):
     return image
 
 
+def checker(cells, armed):
+    """Fehlende Textur: Magenta und Schwarz im Wechsel, acht Pixel je Feld; vor dem Festhalten leuchtet nur der Rand."""
+    n = cells * 8
+    y, x = np.mgrid[0:n, 0:n] // 8
+    out = np.zeros((n, n, 4), np.uint8)
+    pink = (x + y) % 2 == 0
+    out[pink], out[~pink] = (248, 0, 248, 205), (20, 0, 20, 205)
+    if not armed:
+        out[(x > 0) & (x < cells - 1) & (y > 0) & (y < cells - 1)] = (0, 0, 0, 0)
+    return Image.fromarray(out)
+
+
+def pixel(color):
+    """Eine Seite eines leuchtenden Würfels: heller Kern, dunkler Rand."""
+    out = np.zeros((8, 8, 4), np.uint8)
+    out[...] = (*[int(c * 0.72) for c in color], 255)
+    out[1:7, 1:7] = (*color, 255)
+    out[1:4, 1:4] = (*[min(255, c + 90) for c in color], 255)
+    return Image.fromarray(out)
+
+
+def fading(color, steps=12, low=30):
+    """Felder von 4 × 4 Pixeln nebeneinander, immer blasser."""
+    image = Image.new("RGBA", (steps * 4, 4))
+    for i in range(steps):
+        image.paste((*color, int(255 - (255 - low) * i / (steps - 1))), (i * 4, 0, i * 4 + 4, 4))
+    return image
+
+
+def flicker():
+    """Ein flimmerndes Abbild: Zeilen in Cyan und Magenta, oben schmaler (ein Kopf), unten breit."""
+    out = np.zeros((32, 16, 4), np.uint8)
+    for y in range(32):
+        wide = 4 if y < 8 else 8 if y < 20 else 5
+        color = (32, 232, 255) if y % 4 < 2 else (248, 0, 248)
+        out[y, 8 - wide:8 + wide] = (*color, 150 if y % 2 == 0 else 90)
+    return Image.fromarray(out)
+
+
+def ring(radius, count, size, cell=4):
+    """Würfel im Kreis, jeder mit dem nächsten Feld des Bildes."""
+    cubes = []
+    for i in range(count):
+        a = 2 * np.pi * i / count
+        cubes.append({**quad([-size / 2, -size / 2, -radius - size / 2], [size, size, size], [i * cell + 1, 1, 2, 2], ALL), "pivot": [0, 0, 0], "rotation": [0, 360 * i / count, 0]})
+    return cubes
+
+
+def rgb(color):
+    return (color >> 16 & 255, color >> 8 & 255, color & 255)
+
+
+def bar(start, end, thick, uv, name="strahl", rotation=None):
+    """Ein Balken nach vorn (−z) von `start` bis `end` Blöcken, dazu ein flacher Schein."""
+    s, e = start * 16, end * 16
+    return bone(name, [quad([-thick / 2, -thick / 2, -e], [thick, thick, e - s], uv, ALL), quad([-thick * 1.8, 0, -e], [thick * 3.6, 0, e - s], [uv[0], uv[1] + 4, uv[2], uv[3]], ("up", "down"))], (0, 0, 0), "root", rotation)
+
+
+def rows(*colors):
+    """Je Farbe eine Zeile von 4 Pixeln (16 breit)."""
+    image = Image.new("RGBA", (16, 4 * max(4, len(colors))))
+    for i, color in enumerate(colors):
+        image.paste(color, (0, i * 4, 16, i * 4 + 4))
+    return image
+
+
+PIXELS = [0xFF3040, 0x40FF70, 0x4080FF, 0xF040C8, 0x30E0F0, 0xFFD400]
 CARDS = ["textures/kaw/entity/magic_card", "textures/kaw/entity/magic_card_s2", "textures/kaw/entity/magic_card_s3", "textures/kaw/entity/magic_card_s4"]
-#: Name -> size (Trefferkasten), stages, look (Gestalten), parts [(Modell, Bilder oder Bild je Gestalt, Auswahl)], images {Name: Bild}, moves, scale, material
+#: Name -> size (Trefferkasten), stages, look (Gestalten), parts [(Name, Knochen, Bilder, Auswahl des Bildes[, nur wenn])], images {Name: Bild}, moves, scale, material
 THINGS = {
     # MissMystik: „Zieh eine Karte!“ – erst der Rücken, dann dreht sie sich um (stage 1)
     "schaukarte": {
@@ -130,6 +210,34 @@ THINGS = {
         "parts": [("kegel", [bone("root", []), *cone(32, 6, 220, [0, 0, 64, 128])], ["@licht"], None)],
         "images": {"licht": lambda: beam_image(1.0, 0.18)}, "scale": "1",
         "moves": {"drehen": ("1", {"root": {"rotation": [0, "query.life_time * 40", 0], "scale": ["math.min(1, query.life_time * 3)", 1, "math.min(1, query.life_time * 3)"]}})}},
+    # Anni: der Ladekreis über seinem Kopf springt Feld für Feld weiter
+    "ladekreis": {
+        "size": [0.2, 0.2], "material": "entity_alphablend", "sheet": [48, 4], "wide": [3, 2],
+        "parts": [("kreis", [bone("root", []), bone("rad", ring(13, 12, 3.4), (0, 0, 0), "root")], ["@verlauf"], None)], "images": {"verlauf": lambda: fading((235, 250, 255))}, "scale": GROW,
+        "moves": {"springen": ("1", {"rad": {"rotation": [0, "math.floor(query.life_time * 14) * 30", 0]}})}},
+    # Anni: ein Feld fehlender Textur (3, 9 oder 11 Blöcke breit), scharf ab stage 1
+    "fehlfeld": {
+        "size": [0.2, 0.2], "stages": 2, "look": 3, "material": "entity_alphablend", "sheet": [16, 16], "wide": [12, 2],
+        "parts": [(f"feld{n}", [bone("root", [quad([-n * 8, 0.3, -n * 8], [n * 16, 0, n * 16], [0, 0, 16, 16], ("up",))])], [f"@rand{n}", f"@voll{n}"], STAGE, f"{LOOK} == {i}") for i, n in enumerate((3, 9, 11))],
+        "images": {f"{name}{n}": (lambda n=n, armed=armed: checker(n, armed)) for n in (3, 9, 11) for name, armed in (("rand", False), ("voll", True))},
+        "scale": f"{STAGE} == 0 && math.mod(query.life_time, 0.2) > 0.12 ? 0 : 1"},
+    # Anni: Zeilenfehler – rot (tief) oder blau (hoch), hinter sich eine blasser werdende Spur
+    "zeile": {
+        "size": [0.2, 0.2], "stages": 3, "look": 2, "material": "entity_alphablend", "sheet": [16, 48], "wide": [30, 3],
+        "parts": [("strahl", [bone("root", []), bar(0.6, 14, 1.8, [1, 1, 2, 2])], ["@rot", "@blau"], LOOK)]
+        + [(f"spur{s}", [bone("root", []), *[bar(1.2, 14, 1.2, [1, 9 + k * 8, 2, 2], f"spur{k}", (0, (-1 if s == 1 else 1) * (k + 1) * 3.2, 0)) for k in range(4)]], ["@rot", "@blau"], LOOK, f"{STAGE} == {s}") for s in (1, 2)],
+        "images": {name: (lambda c=c: rows(*[(*rgb(c), a) for a in (255, 90, 120, 50, 85, 36, 55, 24, 32, 14)])) for name, c in (("rot", 0xFF3040), ("blau", 0x40A0FF))},
+        "scale": [f"{STAGE} == 0 ? 0.35 : 1", f"{STAGE} == 0 ? 0.35 : 1", "math.min(1, query.life_time * 4)"]},
+    # Anni: Pixelregen
+    "pixelwurf": {
+        "size": [0.6, 0.6], "look": 6, "material": "entity_alphatest", "sheet": [8, 8],
+        "parts": [("wurf", [bone("root", []), bone("dreh", [quad([-6, 2, -6], [12, 12, 12], [0, 0, 8, 8], ALL)], (0, 8, 0), "root")], [f"@farbe{i}" for i in range(6)], LOOK)],
+        "images": {f"farbe{i}": (lambda c=c: pixel(rgb(c))) for i, c in enumerate(PIXELS)}, "moves": {"taumeln": ("1", {"dreh": {"rotation": ["query.life_time * 260", "query.life_time * 340", 0]}})}},
+    # Anni: Rückruck – dorthin reißt es dich gleich zurück
+    "rueckbild": {
+        "size": [0.2, 0.2], "material": "entity_alphablend", "sheet": [16, 32], "wide": [2, 3],
+        "parts": [("bild", [bone("root", []), *[bone(f"blatt{i}", [quad([-8, 0, 0], [16, 32, 0], [0, 0, 16, 32], ("north", "south"))], (0, 0, 0), "root", (0, 90 * i, 0)) for i in range(2)]], ["@zeilen"], None)],
+        "images": {"zeilen": flicker}, "moves": {"flimmern": ("1", {"root": {"scale": ["math.sin(query.life_time * 2900) > 0.6 ? 1.3 : 1", 1, "math.sin(query.life_time * 2300) > 0.7 ? 0.7 : 1"]}})}},
 }
 
 
@@ -137,16 +245,17 @@ def geometry(name, spec) -> dict:
     wide = spec.get("wide", [spec["size"][0] + 1.5, spec["size"][1] + 1.5])
     return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
         "identifier": f"geometry.kaw.{name}.{part}", "texture_width": spec["sheet"][0], "texture_height": spec["sheet"][1],
-        "visible_bounds_width": wide[0], "visible_bounds_height": wide[1], "visible_bounds_offset": [0, wide[1] / 2, 0]}, "bones": bones} for part, bones, _, _ in spec["parts"]]}
+        "visible_bounds_width": wide[0], "visible_bounds_height": wide[1], "visible_bounds_offset": [0, wide[1] / 2, 0]}, "bones": bones} for part, bones, *_ in spec["parts"]]}
 
 
 def client(name, spec) -> dict:
     textures, controllers = {}, []
-    for part, _, images, _ in spec["parts"]:
+    for part, _, images, _, *when in spec["parts"]:
         for i, image in enumerate(images):
             textures[f"{part}{i}"] = f"textures/kaw/entity/{name}_{image[1:]}" if image.startswith("@") else image
-        controllers.append(f"controller.render.kaw.{name}.{part}")
-    scripts = {"scale": spec.get("scale", "1"), "animate": [{move: when} if when != "1" else move for move, (when, _) in spec.get("moves", {}).items()]}
+        controllers.append({f"controller.render.kaw.{name}.{part}": when[0]} if when else f"controller.render.kaw.{name}.{part}")
+    scale = spec.get("scale", "1")
+    scripts = {**(dict(zip(("scaleX", "scaleY", "scaleZ"), scale)) if isinstance(scale, list) else {"scale": scale}), "animate": [{move: when} if when != "1" else move for move, (when, _) in spec.get("moves", {}).items()]}
     if spec.get("first"):
         scripts["initialize"] = spec["first"]
     if spec.get("before"):
@@ -159,7 +268,7 @@ def client(name, spec) -> dict:
 
 def controllers(name, spec) -> dict:
     found = {}
-    for part, _, images, choose in spec["parts"]:
+    for part, _, images, choose, *_ in spec["parts"]:
         many = len(images) > 1
         found[f"controller.render.kaw.{name}.{part}"] = {
             **({"arrays": {"textures": {"Array.bild": [f"Texture.{part}{i}" for i in range(len(images))]}}} if many else {}),
@@ -172,42 +281,47 @@ def movements(name, moves) -> dict:
 
 
 def run(ctx):
-    def change(pack, path, fn):
-        file = (ctx.bp if pack == "bp" else ctx.rp) / path
-        value = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else None
-        if value is None:
-            ctx.warn(f"welten: {path} fehlt")
+    def change(pack, source, path, fn):
+        """Liest eine umgewandelte Datei und schreibt sie geändert zurück (oder unter neuem Namen)."""
+        folder = ctx.bp if pack == "bp" else ctx.rp
+        if not (folder / source).is_file():
+            ctx.warn(f"welten: {source} fehlt")
             return
+        value = json.loads((folder / source).read_text(encoding="utf-8"))
         value = fn(value) or value
-        ctx.write(pack, path, value) if file in ctx.from_base else file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        if source == path and folder / path not in ctx.from_base:
+            (folder / path).unlink()
+        ctx.write(pack, path, value)
 
     for name, spec in PUPPETS.items():
+        source, moves = spec.get("of", name), spec.get("moves", {})
+
         def body(data, spec=spec, name=name):
             old = data["minecraft:entity"]
             box = old["components"]["minecraft:collision_box"]
             keep = {k: v for k, v in old["description"].get("properties", {}).items() if k in ("kingdomsatwar:look", "kingdomsatwar:poses")}
-            return puppet(name, spec.get("size", [box["width"], box["height"]]), spec.get("stages", 1), 0, keep)
-        change("bp", f"entities/{name}.json", body)
-        moves = spec.get("moves")
-        if not moves:
-            continue
+            return puppet(name, spec.get("size", [box["width"], box["height"]]), spec.get("stages", 1), len(spec.get("tint", ())) or spec.get("look", 0), keep)
 
         def face(data, spec=spec, name=name, moves=moves):
             description = data["minecraft:client_entity"]["description"]
+            description["identifier"] = f"kingdomsatwar:{name}"
+            description.pop("spawn_egg", None)
             scripts = description.setdefault("scripts", {})
             if "scale" in spec:
                 scripts["scale"] = spec["scale"]
-            description.setdefault("animations", {}).update({f"w_{move}": f"animation.kaw.{name}.w_{move}" for move in moves})
-            scripts.setdefault("animate", []).extend({f"w_{move}": when} if when != "1" else f"w_{move}" for move, (when, _) in moves.items())
-        change("rp", f"entity/{name}.entity.json", face)
-        ctx.write("rp", f"animations/{name}.welten.animation.json", movements(name, {f"w_{move}": value for move, value in moves.items()}))
-    for name, bones in SPIN.items():
-        def whirl(data, name=name):
-            description = data["minecraft:client_entity"]["description"]
-            description.setdefault("animations", {})["w_flug"] = f"animation.kaw.{name}.w_flug"
-            description.setdefault("scripts", {}).setdefault("animate", []).append("w_flug")
-        change("rp", f"entity/{name}.entity.json", whirl)
-        ctx.write("rp", f"animations/{name}.welten.animation.json", movements(name, {"w_flug": ("1", bones)}))
+            if moves:
+                description.setdefault("animations", {}).update({f"w_{move}": f"animation.kaw.{name}.w_{move}" for move in moves})
+                scripts.setdefault("animate", []).extend({f"w_{move}": when} if when != "1" else f"w_{move}" for move, (when, _) in moves.items())
+        change("bp", f"entities/{source}.json", f"entities/{name}.json", body)
+        change("rp", f"entity/{source}.entity.json", f"entity/{name}.entity.json", face)
+        if moves:
+            ctx.write("rp", f"animations/{name}.welten.animation.json", movements(name, {f"w_{move}": value for move, value in moves.items()}))
+        if "tint" in spec:
+            def color(data, colors=spec["tint"]):
+                part = lambda shift: _choose([round((c >> shift & 255) / 255, 3) for c in colors])
+                for controller in data["render_controllers"].values():
+                    controller["overlay_color"] = {"r": part(16), "g": part(8), "b": part(0), "a": "0.6"}
+            change("rp", *[f"render_controllers/{name}.render_controllers.json"] * 2, color)
     for name, spec in THINGS.items():
         ctx.write("bp", f"entities/{name}.json", puppet(name, spec["size"], spec.get("stages", 1), spec.get("look", 0)))
         ctx.write("rp", f"models/entity/{name}.geo.json", geometry(name, spec))

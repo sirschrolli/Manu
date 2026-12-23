@@ -6,10 +6,12 @@
 //     hit(p, hit) { … },                                                              // getroffen: { attacker, amount, cause, projectile }
 //     end(p) { … } });                                                                // seine Zeit ist um (nicht, wenn der Boss vergeht)
 //   hat.remove();
+//
+//   dart(boss, "magic_card", from, dir, 1.15, { damage: 5, size: 0.4, look: 2, … })   Geschoss, das das Script führt (siehe unten)
 import { hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { every, report, soon } from "../../core/time.js";
-import { fx, middle, yawOf } from "../core/index.js";
+import { fx, height, middle, unit, wallAt, width, yawOf } from "../core/index.js";
 
 const props = new Map();
 const RAD = 180 / Math.PI;
@@ -85,9 +87,68 @@ export function prop(boss, name, at, options = {}) {
     return undefined;
   }
 }
+
+/** Trifft die Strecke von `a` nach `b` dieses Wesen (Körper als stehende Säule, `size` Blöcke drumherum)? */
+export function touches(e, a, b, size) {
+  const l = e.location, x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, m = l.y + height(e) * 0.5, s = x * x + y * y + z * z;
+  const k = s < 1e-6 ? 0 : Math.max(0, Math.min(1, ((l.x - a.x) * x + (m - a.y) * y + (l.z - a.z) * z) / s));
+  return Math.hypot(l.x - a.x - x * k, l.z - a.z - z * k) < width(e) * 0.5 + size && Math.abs(m - a.y - y * k) < height(e) * 0.5 + size;
+}
+
+/**
+ * Ein Geschoss, das das Script führt: Es dreht seine Spitze in Flugrichtung, trifft nur Gegner des Bosses und stößt nie mit anderen Geschossen zusammen
+ * (die des Spiels tun das, wenn sie zugleich starten). `falls`: Schwere (Blöcke je Tick²), `size`: so weit neben dem Körper trifft es noch, `radius`:
+ * Wirkungskreis beim Einschlag (ohne: nur der Getroffene), `pierce`: fliegt durch alle hindurch, `ghost`: auch durch Wände, `guide(p, i)`: lenkt `p.v`,
+ * `land(p, ort, gegner)`: was der Einschlag zeigt und anrichtet, `hurts: false`: der Einschlag selbst schadet nicht. Sonst wie `prop`.
+ */
+export function dart(boss, name, from, dir, speed, { damage = 5, cause = "magic", push = [0.3, 0.12], afflict, falls = 0, size = 0.3, radius = 0, pierce, ghost, guide, land, life = 90, spark, color, sound, hurts = true, tick, look, ...more } = {}) {
+  const d = unit(dir), v = { x: d.x * speed, y: d.y * speed, z: d.z * speed }, struck = new Set();
+  const strikeAt = (p, at, foe) => {
+    if (hurts) {
+      const foes = radius ? boss.foes.all().filter(e => Math.hypot(...["x", "y", "z"].map(k => middle(e)[k] - at[k])) < radius + 0.5) : foe ? [foe] : [];
+      boss.hit(foes.filter(e => !struck.has(e.id)), { damage, cause, push, from: radius ? at : { x: at.x - p.v.x * 3, y: at.y, z: at.z - p.v.z * 3 }, afflict, once: struck });
+    }
+    if (sound) boss.sound(sound[0], sound[1] ?? 1, sound[2] ?? 1, at);
+    land?.(p, at, foe);
+  };
+  const p = prop(boss, name, from, {
+    kind: name, life, v, damage, end: q => land?.(q, q.at), ...more,
+    tick(q, i) {
+      tick?.(q, i);
+      guide?.(q, i);
+      if (!q.valid) return;
+      q.v.y -= falls;
+      const next = { x: q.at.x + q.v.x, y: q.at.y + q.v.y, z: q.at.z + q.v.z }, far = Math.hypot(q.v.x, q.v.y, q.v.z);
+      if (far > 0.01) {
+        q.aim(q.v, true);
+        const wall = ghost ? undefined : wallAt(q.dimension, q.at, { x: q.v.x / far, y: q.v.y / far, z: q.v.z / far }, far);
+        const end = wall === undefined ? next : { x: q.at.x + q.v.x / far * wall, y: q.at.y + q.v.y / far * wall, z: q.at.z + q.v.z / far * wall };
+        for (const e of boss.foes.all()) {
+          if (struck.has(e.id) || !touches(e, q.at, end, size)) continue;
+          strikeAt(q, middle(e, Math.max(0.2, Math.min(0.9, (end.y - e.location.y) / height(e)))), e);
+          if (!pierce) return q.remove();
+        }
+        if (wall !== undefined) {
+          strikeAt(q, end);
+          return q.remove();
+        }
+      }
+      q.to = next;
+      if (spark && i % 2 === 0) fx.burst(q.dimension, spark, q.at, { n: 2, radius: 0.12, speed: 0.3, size: 0.2, ticks: 10, color });
+    },
+  });
+  if (p) {
+    p.aim(v, true);
+    p.entity.setRotation({ x: p.pitch, y: p.yaw });
+    if (look) p.look(look);
+  }
+  return p;
+}
+
 /** Alle Requisiten eines Bosses (einer Art). */
 export const propsOf = (boss, kind) => [...props.values()].filter(p => p.boss === boss && p.valid && (!kind || p.kind === kind));
-export const strike = (boss, kind) => propsOf(boss, kind).forEach(p => p.remove());
+/** Räumt sie ab. */
+export const clearProps = (boss, kind) => propsOf(boss, kind).forEach(p => p.remove());
 
 /** Gibt einen Treffer an den Boss weiter (Glied, Arm): `share` davon kommt an. */
 export const passOn = (p, hit, share = 1) => p.boss.valid && hurt(p.boss.entity, hit.amount * share, hit.attacker?.isValid ? hit.attacker : undefined, hit.cause, { quiet: true });

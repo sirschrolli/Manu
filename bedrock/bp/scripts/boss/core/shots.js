@@ -30,7 +30,10 @@ export const KINDS = {
   bubble: { size: 1.5, radius: 3.2, seconds: 4, trail: "water", hit: AFFLICT.soak, sound: ["GENERIC_SPLASH", 1.6, 0.6], push: 1 },
   soul_bolt: { size: 1.1, radius: 3, seconds: 3, trail: "shadow", hit: AFFLICT.wither, sound: ["SCULK_SHRIEKER_SHRIEK", 1.2, 1.4] },
 };
-/** Weitere Arten anmelden (eigenes Wesen über `entity`, seine Gestalt als Nummer oder Name über `look`, eigene Folgen über `burst(shot, ort)`). */
+/**
+ * Weitere Arten anmelden (eigenes Wesen über `entity`, seine Gestalt als Nummer oder Name über `look`, eigene Folgen über `burst(shot, ort)`; `flat`: voller Schaden
+ * im ganzen Wirkungskreis, etwa für Karten und Pfeile; `cause`: „magic“ geht durch die Rüstung).
+ */
 export const defineShot = (name, kind) => void (KINDS[name] = { size: 1, radius: 2.5, seconds: 0, trail: "glow", ...kind });
 
 const flying = new Map();
@@ -98,10 +101,10 @@ export function explode(shot, at, touched) {
   const near = boss.foes.all().map(e => ({ e, d: dist(middle(e), at) })).filter(({ e, d }) => e.id === touched?.id || d <= r + 0.5).sort((a, b) => a.d - b.d);
   const struck = kind.direct ? near.filter(({ e }) => !touched || e.id === touched.id).slice(0, 1) : near;
   for (const { e, d } of struck) {
-    const f = kind.direct || e.id === touched?.id ? 1 : Math.max(kind.least ?? 0.35, 1 - d / (r + 0.5));
+    const f = kind.direct || kind.flat || e.id === touched?.id ? 1 : Math.max(kind.least ?? 0.35, 1 - d / (r + 0.5));
     if (shot.touched?.has(e.id)) continue;
     if (isPlayer(e)) boss.join(e);
-    e.applyDamage(shot.damage * f, { cause: boss.def.cause ?? "entityAttack", damagingEntity: boss.entity });
+    e.applyDamage(shot.damage * f, { cause: kind.cause ?? boss.def.cause ?? "entityAttack", damagingEntity: boss.entity });
     if (kind.seconds) kind.hit?.(e, kind.seconds);
     kind.after?.(e, shot);
     if (kind.push !== 0) boss.push(e, at, (kind.push ?? 0.7) * f, 0.4 * f);

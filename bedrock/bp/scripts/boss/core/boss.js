@@ -652,7 +652,7 @@ export class Boss {
     const rage = this.rage;
     const rest = typeof attack.cooldown === "function" ? attack.cooldown(this) : attack.cooldown ?? 60;
     this.ready.set(attack.name, this.age + Math.round(rest * (1 - 0.5 * rage)));
-    const [low, high] = this.def.pause ?? [16, 30];
+    const { pause } = this.def, [low, high] = (typeof pause === "function" ? pause(this) : pause) ?? [16, 30];
     this.idle = Math.round(lerp(rage, low, low * 0.2) + rand(0, lerp(rage, high - low, (high - low) * 0.35)));
     const chain = this.def.chain === false ? 0 : this.phase >= 3 ? 0.45 : this.phase === 2 ? 0.2 : 0;
     if (!attack.steady && Math.random() < chain) this.idle = randInt(0, 2);

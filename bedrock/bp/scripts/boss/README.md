@@ -83,7 +83,7 @@ irgendetwas Speicherbares, woran du ihn wiedererkennst; es kommt in `boss_defeat
 | `cap`, `others`, `guard(boss, hit)`, `onHurt` | Obergrenze je Treffer (Anteil des Lebens); wie viel Soldaten und Tiere schaden (0,4); eigener Schutz (gibt den neuen Schaden zurück); danach. Beide laufen **vor** dem Treffer: Die Welt verändern nur mit `boss.after(1, …)` |
 | `reach`, `leash`, `tall`, `patience` | Kampfplatz um `home` (40), Leine, Höhe (48), Ticks ohne Gegner bis zur Heimkehr (200) |
 | `phases`, `lastStand`, `transition`, `signature`, `onPhase` | Grenzen (`[0.6, 0.3]`), letztes Aufbäumen (`0.12`), Phasenwechsel `{ ticks, clip, text(phase), tick(boss, t, phase) }` (unverwundbar; `uproar()` macht Druckwelle und Gebrüll), Angriff danach |
-| `attacks`, `pause`, `chain`, `power`, `tempo` | Angriffe; Pause dazwischen `[kurz, lang]`; `chain: false` ohne Ketten; eigener Faktor für Schaden, Tempo (sonst mit der Wut) |
+| `attacks`, `pause`, `chain`, `power`, `tempo` | Angriffe; Pause dazwischen `[kurz, lang]` (oder `boss => […]`); `chain: false` ohne Ketten; eigener Faktor für Schaden, Tempo (sonst mit der Wut) |
 | `move(boss, target)`, `stride`, `stopAt`, `turnRate` | eigene Bewegung – oder nur Tempo (Blöcke je Tick), Abstand, Drehen (Grad je Tick) |
 | `flies` | `{ ground: [von, bis], air: […], height, radius, speed, takeOff: takeOff(), land: land() }`: wechselt zwischen Boden und Luft |
 | `wake` | `{ radius, height, sight, hit, allow(boss, player), run(boss, player) }`: schläft bis dahin; `run` statt des Erwachens (etwa: in die Kampfwelt ziehen) |
@@ -110,7 +110,7 @@ Der Boss kann: `boss.hit(liste, { damage, push: [weg, hoch], from, afflict, once
 `boss.setMode("ground"|"air"|"water"|"ghost")`, `boss.summon(id, ort)`, `boss.minionCount()`, `boss.stun(ticks)`, `boss.shield({ left })`, `boss.phase`, `boss.share`, `boss.rage`, `boss.data` (frei; `boss.data.keep` wird gespeichert).
 Schaden nennst du mit den Zahlen aus Java: Schwierigkeit, Rüstung und Schild rechnet das Spiel, Wut und Zorn das Gerüst.
 
-Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, radius, hit, burst(shot, ort), falls, rolls, guided … })`.
+Geschosse: `shoot(boss, "fireball", von, richtung, tempo, schaden)`; Arten in `core/shots.js`, eigene mit `defineShot("karte", { entity, radius, hit, burst(shot, ort), falls, rolls, guided, flat, cause … })`.
 Zu sehen und zu hören: `fx.burst spray ring disc sector column helix line flat circle castCircle wave stand pillar bolt arc blast` (ein Aufruf zeichnet eine ganze Form); Blöcke auf Zeit: `placeFor(dimension, ort, block, ticks)`.
 Zweite Gestalt: `refuseDeath: boss => !!transform(boss, "kingdomsatwar:…", { awaken: true })` (dasselbe Wesen: `boss.data.keep`, Leben auffüllen, `setBar(boss, "schrolli_true")`).
 
