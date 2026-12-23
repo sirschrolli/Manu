@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kaw import attach, itemrender as render  # noqa: E402
+from kaw import attach, itemrender as render, magic  # noqa: E402
 from kaw.common import MOD, Context  # noqa: E402
 from kaw.equipment import RAISED, SPEARS, display  # noqa: E402
 from kaw.itemmodel import ItemModels  # noqa: E402
@@ -28,6 +28,8 @@ FACES = {"north": ((0, 1, 0), (1, 1, 0), (1, 0, 0), (0, 0, 0)), "south": ((1, 1,
          "east": ((0, 1, 1), (0, 1, 0), (0, 0, 0), (0, 0, 1)), "west": ((1, 1, 0), (1, 1, 1), (1, 0, 1), (1, 0, 0)),
          "up": ((0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0)), "down": ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))}
 JAVA_ARM = -18.0
+#: holt man aus wie einen Dreizack
+RAISED = {*RAISED, *magic.RAISED, "aetherit_staff"}
 
 
 def molang(text, env) -> float:
@@ -103,7 +105,10 @@ class Bedrock:
 
     def __init__(self, package: Path):
         self.rp = package / "rp"
-        self.animations = json.loads((self.rp / "animations/kaw_hold.animation.json").read_text(encoding="utf-8"))["animations"]
+        self.animations = {}
+        for file in ("kaw_hold", "kaw_magic"):          # die zweite: Aetherit-Stab und was man wie ihn hebt (tools/kaw/magic.py)
+            if (self.rp / f"animations/{file}.animation.json").is_file():
+                self.animations |= json.loads((self.rp / f"animations/{file}.animation.json").read_text(encoding="utf-8"))["animations"]
         self.controllers = json.loads((self.rp / "render_controllers/kaw_items.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"]
 
     def faces(self, name: str, first: bool, side: str, state: dict) -> tuple:
@@ -128,7 +133,7 @@ class Bedrock:
         bright = (solid[..., 3] > 0) & (solid[..., 3] < 128)
         solid[..., 3] = np.where(solid[..., 3] > 0, 255, 0)
         item = file["bones"][0]
-        spear = kind_of(name) == "spear" and side == "right"
+        spear = lifted(name) and side == "right"
         m = attach.bone(item["pivot"], channels["position"], channels["rotation"], channels["scale"])
         if first:
             m = np.linalg.inv(attach.eye(np.eye(4))) @ attach.first_bone(side, spear) @ m
@@ -160,6 +165,11 @@ MODELS = ItemModels(CTX)
 CTX.warnings = []
 
 
+def lifted(name: str) -> bool:
+    """Hebt Bedrock dafür den rechten Arm (Merkmal minecraft:is_spear)?"""
+    return kind_of(name) == "spear" or name in attach.STABS
+
+
 def kind_of(name: str) -> str:
     return kind(name, CTX.items[f"{MOD}:{name}"])
 
@@ -176,6 +186,8 @@ def java_faces(name: str, first: bool, side: str, state: dict) -> list:
         options = {"charged": "arrow"}
     ref, _ = MODELS.pick(MODELS.definition(name), context, **options)[0]
     model = MODELS.model(ref)
+    if not model["elements"]:          # der Stab: zwei flache Bilder übereinander
+        model = magic.layered(MODELS, ref)
     shown = display(model, first, side)
     if first:
         extra = None
@@ -189,7 +201,7 @@ def java_faces(name: str, first: bool, side: str, state: dict) -> list:
         m = (move((0.56 * s, -0.52, -0.72)) if extra is None else extra) @ render.display_matrix(shown, side == "left")
         return render.quads(MODELS, model, m)
     s = 1 if side == "right" else -1
-    arm = math.degrees(-math.pi / 2 + 0.8) if name in SPEARS and side == "right" else JAVA_ARM
+    arm = attach.ARM_JAVA_SPEAR if name in SPEARS and not using else JAVA_ARM
     m = (move((-5 * s / 16, 2 / 16, 0)) @ render.turn("x", arm) @ render.turn("x", -90) @ render.turn("y", 180) @ move((s / 16, 2 / 16, -10 / 16))
          @ render.display_matrix(shown, side == "left"))
     return render.quads(MODELS, model, attach.FROM_ENTITY @ m)
@@ -317,7 +329,7 @@ def main() -> None:
                 for side in ("right", "left") if state in ("", "@block") else ("right",):
                     one, two, three, four = compare(bedrock, name + state, side)
                     near, colors = far(one, two, 16)
-                    if not (art == "spear" and side == "right"):          # beim Speer hebt Bedrock den Arm anders
+                    if name not in SPEARS and not (lifted(name) and side == "right"):          # beim Speer hebt Bedrock den Arm anders
                         more, others = far(three, four)
                         near, colors = max(near, more), colors + others
                     worst.append((round(near, 3), colors, name + state, side))
@@ -330,8 +342,8 @@ def main() -> None:
         for side in ("right", "left") if a.links else ("right",):
             one, two, three, four = compare(bedrock, text, side)
             name, _ = states(text)
-            java_arm = math.degrees(-math.pi / 2 + 0.8) if name in SPEARS else JAVA_ARM
-            our_arm = attach.SPEAR_THIRD["arm"] if kind_of(name) == "spear" else JAVA_ARM
+            java_arm = attach.ARM_JAVA_SPEAR if name in SPEARS else JAVA_ARM
+            our_arm = attach.SPEAR_THIRD["arm"] if lifted(name) and side == "right" else JAVA_ARM
             arms = lambda angle: body(*((angle, 0) if side == "right" else (0, angle)))  # noqa: E731
             tiles = [picture_first(one), picture_first(two), picture_third(three + arms(java_arm), a.yaw), picture_third(four + arms(our_arm), a.yaw),
                      picture_third(three + arms(java_arm), 180 - a.yaw), picture_third(four + arms(our_arm), 180 - a.yaw)]

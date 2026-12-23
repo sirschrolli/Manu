@@ -1,8 +1,9 @@
 """Schritt „magic“: was die Künste der Waffen (bp/scripts/gear) und die Magie (bp/scripts/magic) an Tabellen und Bildern brauchen.
 
   scripts/data/magic.js          Schlagkraft und Pause jeder Waffe wie in Java, was die Glutspitzhacke schmilzt, Erfahrung aus Erzen
-  aetherit_staff_<rang>          die fünf höheren Stufen des Stabs: In Bedrock kann ein Gegenstand sein Aussehen nicht nach gespeicherten Werten
-                                 wählen, darum ist jede Stufe ein eigener Gegenstand (im Katalog steht nur der erste)
+  aetherit_staff_<rang>_<zauber> der Stab in seinen sechs Stufen, der Kristall in der Farbe des gewählten Zaubers: In Bedrock kann ein Gegenstand sein
+                                 Aussehen nicht nach gespeicherten Werten wählen, darum ist jede Fassung ein eigener Gegenstand (im Katalog steht nur
+                                 der erste; die unterste Stufe und der Aether-Blitz haben keinen Zusatz: aetherit_staff, aetherit_staff_adept)
   attachables                    der Stab in der Hand (leuchtender Kristall) und ausgeholte Waffen: Kriegshammer, Sturmdreizack, Frostspeer, Stab
   textures/kaw/gui/magic/…       Bilder der Zauber für Menüs; font/glyph_E8.png dieselben als Zeichen im Text
   bp/entities                    eigene Monster bemerken, wer schwer zu sehen ist, erst aus kleinerer Entfernung (Dämmerrüstung; core/unseen.js)"""
@@ -19,9 +20,11 @@ from .itemrender import flat
 
 STEP = 73
 RANKS = ["apprentice", "adept", "mage", "magister", "archmage", "aetherlord"]
-#: Der Aether-Ton (Spell.AETHER_COLOR), in dem der Kristall des Stabs glüht
-AETHER = (0xC7, 0x9B, 0xFF)
-SPELLS = ["aether_bolt", "fire", "ice", "lightning", "nature", "earth", "water"]
+#: Zauber -> Farbe (Spell.color), in der der Kristall des Stabs glüht, solange dieser Zauber gewählt ist
+SPELLS = {"aether_bolt": 0xC79BFF, "fire": 0xFF6A1A, "ice": 0x9FE8FF, "lightning": 0xFFE94A, "nature": 0x7FE05A, "earth": 0xC8A070, "water": 0x4FD0F0}
+#: Was jeder Stab ist: gedrückt halten lädt auf (die Ruhezeit am Gegenstand setzt das Script), er verbrennt nicht und vergeht nicht
+STAFF = {"minecraft:cooldown": {"category": "kaw_aetherit_staff", "duration": 0.1, "type": "use"}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35},
+         "minecraft:use_animation": "spear", "minecraft:interact_button": True, "minecraft:hand_equipped": True, "minecraft:should_despawn": {"value": False}}
 #: Schwere Waffen mit einer eigenen Fähigkeit: Ihre Abklingzeit am Gegenstand gehört der Fähigkeit, die Pause zwischen den Hieben rechnet das Script
 SLOW = ["morning_star", "tuning_fork", "phase_blade", "keeper_maul", "soul_scythe", "sea_witch_staff", "shepherd_crook", "draconium_warhammer", "storm_trident", "tide_anchor",
         "minute_hand"]
@@ -154,6 +157,18 @@ def ore_experience(ctx) -> dict:
     return out
 
 
+def layered(models, ref: str) -> dict:
+    """Ein flaches Bild aus zwei Schichten: der Schaft und der glühende Kristall darüber."""
+    model = dict(models.model(ref))
+    elements = flat(models.texture(model["textures"]["layer0"]))
+    for e in flat(models.texture(model["textures"]["layer1"])):
+        faces = {k: {**f, "texture": "#layer1", "tintindex": 1} for k, f in e["faces"].items()}
+        # ein Hauch dicker als der Schaft, damit nichts flimmert
+        elements.append({"from": [e["from"][0], e["from"][1], 7.46], "to": [e["to"][0], e["to"][1], 8.54], "faces": faces, "light_emission": 15})
+    model["elements"] = elements
+    return model
+
+
 class Staffs:
     """Der Stab und die ausgeholten Waffen in der Hand. Die Lagen kommen in eine eigene Datei, damit dieser Schritt allein laufen kann."""
 
@@ -164,24 +179,19 @@ class Staffs:
     HELD = ["variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : -1.0;",
             "variable.power = math.clamp(variable.held / 10.0, 0.0, 1.0);"]
 
-    def layered(self, ref: str) -> dict:
-        """Ein flaches Bild aus zwei Schichten: der Schaft und der glühende Kristall darüber."""
-        model = dict(self.models.model(ref))
-        elements = flat(self.models.texture(model["textures"]["layer0"]))
-        for e in flat(self.models.texture(model["textures"]["layer1"])):
-            faces = {k: {**f, "texture": "#layer1", "tintindex": 1} for k, f in e["faces"].items()}
-            # ein Hauch dicker als der Schaft, damit nichts flimmert
-            elements.append({"from": [e["from"][0], e["from"][1], 7.46], "to": [e["to"][0], e["to"][1], 8.54], "faces": faces, "light_emission": 15})
-        model["elements"] = elements
-        return model
+    def picture(self, image: Image.Image, path: str) -> None:
+        file = self.ctx.rp / (path + ".png")
+        self.ctx._make_room(file)
+        save(image, file)
 
-    def staff(self, rank: str, level: int) -> None:
-        eq, name = self.equipment, "aetherit_staff" + (f"_{rank}" if level else "")
-        model = self.layered(f"{MOD}:item/aetherit_staff_{rank}")
+    def staff(self, rank: str, level: int, item: dict) -> None:
+        """Eine Stufe des Stabs, einmal je Zauber: gleiche Gestalt und Haltung, nur Kristall und Bild im Inventar glühen in seiner Farbe."""
+        eq, first_name = self.equipment, "aetherit_staff" + (f"_{rank}" if level else "")
+        model = layered(self.models, f"{MOD}:item/aetherit_staff_{rank}")
         casting = self.models.model(f"{MOD}:item/aetherit_staff_{rank}_casting")
-        path, plain, geometry, _ = eq.dress(name, model, {1: AETHER})
-        d = {"identifier": f"{MOD}:{name}", "materials": {"default": "entity_emissive_alpha", "enchanted": "entity_alphatest_glint"},
-             "textures": {"default": path, "plain": plain, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": geometry},
+        shaft, crystal = (self.models.texture(model["textures"][k]) for k in ("layer0", "layer1"))
+        d = {"identifier": "", "materials": {"default": "entity_emissive_alpha", "enchanted": "entity_alphatest_glint"},
+             "textures": {"default": "", "plain": "", "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": ""},
              "animations": {}, "scripts": {"pre_animation": self.HELD, "animate": []}, "render_controllers": ["controller.render.kaw.item"]}
         for spot, (when, side) in SPOTS.items():
             first = spot.startswith("first")
@@ -189,17 +199,27 @@ class Staffs:
             d["animations"][spot] = eq.holds.add(attach.as_bone(attach.first(shown, side) if first else attach.third(shown, side)), f"aetherit_staff.{spot}")
             d["scripts"]["animate"].append({spot: when})
         self.raise_up(d, casting, "aetherit_staff")
-        self.ctx.write("rp", f"attachables/{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": d}})
-        layers = [self.models.texture(model["textures"]["layer0"]), tint(self.models.texture(model["textures"]["layer1"]), AETHER)]
-        layers[0].alpha_composite(layers[1])
-        icon = f"textures/kaw/item/aetherit_staff_{rank}_icon"
-        save(layers[0], self.ctx.rp / (icon + ".png"))
-        if level:
-            base = json.loads((self.ctx.bp / "items/aetherit_staff.json").read_text(encoding="utf-8"))
-            description = base["minecraft:item"]["description"]
-            description["identifier"], description["menu_category"] = f"{MOD}:{name}", {"category": "none"}
-            base["minecraft:item"]["components"]["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(name, icon)}}
-            self.ctx.write("bp", f"items/{name}.json", base)
+        for spell, value in SPELLS.items():
+            color = (value >> 16, value >> 8 & 255, value & 255)
+            name = first_name if spell == "aether_bolt" else f"{first_name}_{spell}"
+            if name == first_name:
+                d["textures"]["default"], _, d["geometry"]["default"], _ = eq.dress(name, model, {1: color})
+            else:
+                d["textures"]["default"] = f"textures/kaw/item3d/{name}"
+                self.picture(attach.Sheet(self.models, model, {1: color}).image(True), d["textures"]["default"])
+            d["textures"]["plain"], d["identifier"] = d["textures"]["default"], f"{MOD}:{name}"          # verzaubern lässt er sich nicht
+            self.ctx.write("rp", f"attachables/{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": d}})
+            icon = f"textures/kaw/item/aetherit_staff_{rank}" + ("" if spell == "aether_bolt" else f"_{spell}") + "_icon"
+            picture = shaft.copy()
+            picture.alpha_composite(tint(crystal, color))
+            self.picture(picture, icon)
+            own = json.loads(json.dumps(item))
+            components = own["minecraft:item"]["components"]
+            components |= STAFF
+            if name != "aetherit_staff":
+                own["minecraft:item"]["description"] |= {"identifier": f"{MOD}:{name}", "menu_category": {"category": "none", **({"is_hidden_in_commands": True} if name != first_name else {})}}
+                components["minecraft:icon"] = {"textures": {"default": self.ctx.item_texture(name, icon)}}
+            self.ctx.write("bp", f"items/{name}.json", own)
 
     def raise_up(self, d: dict, model: dict, label: str) -> None:
         """Ausgeholt wie mit einem Dreizack, solange er gehalten wird (Equipment.thrown für den Wurfspeer)."""
@@ -292,11 +312,12 @@ def run(ctx) -> None:
     for spell in SPELLS:
         ctx.copy_texture(f"gui/sprites/spell/{spell}", f"gui/magic/{spell}")
     staffs = Staffs(ctx)
-    if (ctx.bp / "items/aetherit_staff.json").is_file():
+    if (file := ctx.bp / "items/aetherit_staff.json").is_file():
+        item = json.loads(file.read_text(encoding="utf-8"))
         for level, rank in enumerate(RANKS):
-            staffs.staff(rank, level)
+            staffs.staff(rank, level, item)
         for name in RAISED:
             staffs.raised(name)
     staffs.finish()
     wary = unseen(ctx)
-    ctx.report(f"{wary} Monster, {len(table)} Waffen, {len(smelt)} Schmelzrezepte, {len(experience)} Erze mit Erfahrung, {len(RANKS)} Stufen des Stabs")
+    ctx.report(f"{wary} Monster, {len(table)} Waffen, {len(smelt)} Schmelzrezepte, {len(experience)} Erze mit Erfahrung, {len(RANKS)} Stufen des Stabs in {len(SPELLS)} Farben")

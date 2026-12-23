@@ -163,7 +163,7 @@ probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   // Aufstieg: 999 Erfahrung und ein Zauber
   s.bag.setItem(0, withSpells({ fire: 2 }, 999));
   await wait(4);
-  equal(staff().typeId, "kingdomsatwar:aetherit_staff", "noch Lehrling");
+  equal(staff().typeId, "kingdomsatwar:aetherit_staff_fire", "noch Lehrling, der Kristall rot vom Feuer");
   choose(me, "aether_bolt");
   await act("use", 0);
   await act("stopUse");
@@ -185,10 +185,10 @@ probe("magie_stab", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(3);
   me.selectedSlotIndex = 1;
   await wait(5);
-  equal([me.selectedSlotIndex, chosen(staff())], [0, "fire"], "geblättert");
+  equal([me.selectedSlotIndex, chosen(staff()), staff().typeId], [0, "fire", "kingdomsatwar:aetherit_staff_adept_fire"], "geblättert");
   me.selectedSlotIndex = 8;
   await wait(5);
-  equal([me.selectedSlotIndex, chosen(staff())], [0, "aether_bolt"], "zurückgeblättert");
+  equal([me.selectedSlotIndex, chosen(staff()), staff().typeId], [0, "aether_bolt", "kingdomsatwar:aetherit_staff_adept"], "zurückgeblättert");
   me.selectedSlotIndex = 4;
   await wait(5);
   equal(me.selectedSlotIndex, 4, "wer weiter springt, wechselt den Gegenstand");

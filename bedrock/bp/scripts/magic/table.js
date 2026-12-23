@@ -11,7 +11,7 @@ import { later, report } from "../core/time.js";
 import { GLYPHS } from "../data/magic.js";
 import { creative, fx, snd } from "../gear/lib.js";
 import { charging, circle, pillar, ringOf } from "./fx.js";
-import { bestStaff, choose, known, learn, rankOf, spellName } from "./staff.js";
+import { bestStaff, choose, known, learn, rankOf, spellLevels, spellName } from "./staff.js";
 import { MOST, numeral, ORDER, SPELLS } from "./spells.js";
 
 const TABLE = "kingdomsatwar:magic_table", AETHERIT = "kingdomsatwar:aetherit";
@@ -135,12 +135,14 @@ export async function openTable(player, at) {
 
 block("kingdomsatwar:magic_table", {
   onPlayerInteract: ({ player, block: b }) => void (player && openTable(player, { ...b.location })),
-  // Zeichen, die um den Tisch kreisen, solange jemand in der Nähe ist
+  // Sieben Lichter kreisen um die Platte, solange jemand in der Nähe ist – je eines für jeden Zauber; die sein Stab schon kann, leuchten in ihrer Farbe
   onTick({ block: b, dimension }) {
-    const { x, y, z } = b.location;
-    if (!everyoneIn(dimension.id).some(p => Math.abs(p.location.x - x) < 12 && Math.abs(p.location.z - z) < 12 && Math.abs(p.location.y - y) < 8)) return;
+    const { x, y, z } = b.location, guest = everyoneIn(dimension.id).find(p => Math.abs(p.location.x - x) < 12 && Math.abs(p.location.z - z) < 12 && Math.abs(p.location.y - y) < 8);
+    if (!guest) return;
+    const levels = spellLevels(guest);
     fx(dimension, "ENCHANT", { x: x + 0.5, y: y + 1.5, z: z + 0.5 }, 5, { x: 0.7, y: 0.3, z: 0.7 }, 0.5);
-    ringOf(dimension, "glow", { x: x + 0.5, y: y + 1.12, z: z + 0.5 }, 0.66, { n: 7, spin: 40, ticks: 40, size: 0.09, a0: system.currentTick % 360, color: 0x9a7acc, glow: true });
+    ORDER.forEach((name, i) => ringOf(dimension, "glow", { x: x + 0.5, y: y + 1.12, z: z + 0.5 }, 0.66, {
+      n: 1, spin: 40, ticks: 40, size: levels[name] ? 0.12 : 0.07, a0: (system.currentTick + i * 360 / ORDER.length) % 360, color: levels[name] ? SPELLS[name].color : 0x9a7acc, glow: true }));
     if (Math.random() < 0.5) fx(dimension, "END_ROD", { x: x + 0.5 + (Math.random() - 0.5) * 0.8, y: y + 0.85, z: z + 0.5 + (Math.random() - 0.5) * 0.8 }, 1, 0, 0.01);
   },
 });

@@ -1,6 +1,6 @@
 // Der Aetherit-Stab: Was er kann, steht an ihm selbst (Zauber mit Stufen, gewählter Zauber, Meisterschaft). Mit jedem Zauber wächst seine
-// Meisterschaft; in Bedrock kann ein Gegenstand sein Aussehen nicht wechseln, darum ist jeder der sechs Ränge ein eigener Gegenstand, und beim
-// Aufstieg tauscht er sich gegen den nächsten.
+// Meisterschaft, und sein Kristall leuchtet in der Farbe des gewählten Zaubers. In Bedrock kann ein Gegenstand sein Aussehen nicht wechseln, darum
+// ist jede Fassung ein eigener Gegenstand (sechs Ränge mal sieben Farben, tools/kaw/magic.py); beim Aufstieg und beim Wählen tauscht er sich aus.
 //
 //   Antippen: zaubern      Halten: aufladen, loslassen: zaubern      Ducken und antippen: Zauberkreis (Fenster)
 //   Ducken und auf der Schnellleiste einen Platz weiter: nächster Zauber      Hauptmenü: Zauberkreis
@@ -43,7 +43,11 @@ const bagOf = player => player.getComponent("minecraft:inventory").container;
 // ------------------------------------------------------------------------------------------- Was am Stab steht
 export const isStaff = stack => !!stack && stack.typeId.startsWith("kingdomsatwar:aetherit_staff");
 const rankAt = xp => RANKS.reduce((found, rank, i) => (xp >= rank.xp ? i : found), 0);
-export const staffXp = stack => stack.getDynamicProperty(XP) ?? RANKS.find(rank => MOD + rank.item === stack.typeId)?.xp ?? 0;
+/** Der Gegenstand eines Rangs mit diesem Zauber: „aetherit_staff“, „aetherit_staff_fire“, „aetherit_staff_mage_ice“ … */
+const nameFor = (rank, spell) => RANKS[rank].item + (spell === "aether_bolt" ? "" : `_${spell}`);
+/** Kennung -> Rang */
+const FORMS = new Map(RANKS.flatMap((_, rank) => ORDER.map(spell => [MOD + nameFor(rank, spell), rank])));
+export const staffXp = stack => stack.getDynamicProperty(XP) ?? RANKS[FORMS.get(stack.typeId) ?? 0].xp;
 export const rankOf = stack => rankAt(staffXp(stack));
 /** Gelernte Zauber mit ihrer Stufe; den Aether-Blitz kann jeder Stab. */
 export function known(stack) {
@@ -58,19 +62,27 @@ export function chosen(stack) {
   const name = stack.getDynamicProperty(CHOSEN);
   return known(stack)[name] ? name : "aether_bolt";
 }
-/** Schreibt einen Zauber in den Stab (und wählt ihn); danach gehört der Stapel zurück ins Inventar. */
-export function learn(stack, name, level) {
+/** Derselbe Stab in der Fassung, die zu Rang und gewähltem Zauber passt, mit frischer Beschreibung; danach gehört der Stapel zurück ins Inventar. */
+function shaped(stack) {
+  const id = MOD + nameFor(rankOf(stack), chosen(stack));
+  return relore(stack.typeId === id ? stack : unpack(pack(stack), id));
+}
+function write(stack, name, level) {
   const levels = { ...known(stack), [name]: level };
   stack.setDynamicProperty(LEVELS, ORDER.filter(n => levels[n]).map(n => `${n}:${levels[n]}`).join(" "));
   stack.setDynamicProperty(CHOSEN, name);
-  return relore(stack);
+}
+/** Schreibt einen Zauber in den Stab (und wählt ihn); gibt den neuen Stapel zurück. */
+export function learn(stack, name, level) {
+  write(stack, name, level);
+  return shaped(stack);
 }
 /** Ein neuer Stab mit diesen Zaubern und so viel Meisterschaft. */
 export function withSpells(levels, xp = 0) {
   const stack = new ItemStack(MOD + RANKS[rankAt(xp)].item);
   if (xp) stack.setDynamicProperty(XP, xp);
-  for (const [name, level] of Object.entries(levels)) learn(stack, name, level);
-  return relore(stack);
+  for (const [name, level] of Object.entries(levels)) write(stack, name, level);
+  return shaped(stack);
 }
 
 const COLOR = { aether_bolt: "§d", fire: "§6", ice: "§b", lightning: "§e", nature: "§a", earth: "§n", water: "§9" };
@@ -120,6 +132,8 @@ function count(player) {
 }
 export const staffLevel = player => Math.max(0, seen.get(player.id)?.rank ?? 0);
 export const hasStaff = player => (seen.get(player.id)?.rank ?? -1) >= 0;
+/** Zauber, die seine Stäbe können: { fire: 2, … } */
+export const spellLevels = player => seen.get(player.id)?.levels ?? {};
 answer("staff_level", ({ player }) => staffLevel(player));
 // Für die Fortschritte: „staff“ (Rang plus eins, 0 ohne Stab) und „spell/fire“ (Stufe)
 answer("meter", ({ player, id }) => (id === "staff" ? (seen.get(player.id)?.rank ?? -1) + 1 : id.startsWith("spell/") ? seen.get(player.id)?.levels[id.slice(6)] ?? 0 : undefined));
@@ -153,8 +167,7 @@ function award(player, amount) {
   const xp = staffXp(stack), next = xp + amount + (pending.get(player.id) ?? 0), before = rankAt(xp), after = rankAt(next);
   pending.delete(player.id);
   stack.setDynamicProperty(XP, next);
-  const id = MOD + RANKS[after].item, changed = stack.typeId === id ? stack : unpack(pack(stack), id);
-  bagOf(player).setItem(slot, relore(changed));
+  bagOf(player).setItem(slot, shaped(stack));
   if (after === before) return;
   const { dimension } = player, at = { ...player.location };
   count(player);
@@ -205,7 +218,7 @@ const chargeOf = (stack, held) => Math.max(0, Math.min(1, (held - 2) / RANKS[ran
 
 /** Wer gerade auflädt: Kennung -> { spell, need } (im Schleichen öffnet sich statt dessen der Zauberkreis) */
 const loading = new Map();
-gearItem(RANKS.map(rank => rank.item), {
+gearItem([...FORMS.keys()].map(id => id.slice(MOD.length)), {
   category: CATEGORY,
   hold: {
     ready: 0,
@@ -248,7 +261,7 @@ export function choose(player, name, slot = player.selectedSlotIndex) {
   if (!isStaff(stack) || !known(stack)[name]) return false;
   if (chosen(stack) !== name) {
     stack.setDynamicProperty(CHOSEN, name);
-    bag.setItem(slot, relore(stack));
+    bag.setItem(slot, shaped(stack));
   }
   showRest(player, name);
   snd(player.dimension, "AMETHYST_BLOCK_HIT", player.location, 0.6, 1.2 + ORDER.indexOf(name) * 0.08);
@@ -300,9 +313,9 @@ whileWorn("Stab", 10, held, player => {
   const bag = bagOf(player), slot = player.selectedSlotIndex, stack = bag.getItem(slot);
   if (!isStaff(stack)) return;
   // Ein frisch gebauter Stab bekommt seine Beschreibung, wenn ihn jemand das erste Mal hält
-  if (stack.getDynamicProperty("kaw:lore") === undefined && holdingSince(player) === undefined) bag.setItem(slot, relore(stack));
-  const name = chosen(stack), level = known(stack)[name];
-  emit("hud_line", { player, source: "stab", order: 40, content: [GLYPHS[name], " ", COLOR[name], spellName(name), ` §7${numeral(level)}  §9${manaCost(name, level)}`] });
+  if (stack.getDynamicProperty("kaw:lore") === undefined && holdingSince(player) === undefined) bag.setItem(slot, shaped(stack));
+  const name = chosen(stack), level = known(stack)[name], rest = Math.ceil(restOf(player, name) / 20);
+  emit("hud_line", { player, source: "stab", order: 40, content: [GLYPHS[name], " ", COLOR[name], spellName(name), ` §7${numeral(level)}  `, rest > 1 ? `§8${rest} s` : `§9${manaCost(name, level)}`] });
 }, player => {
   loading.delete(player.id);
   emit("hud_line", { player, source: "stab" });

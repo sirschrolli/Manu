@@ -20,7 +20,7 @@ RIGHT, LEFT = "right", "left"
 SPOTS = {"first": ("c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "first_off": ("c.is_first_person && c.item_slot == 'off_hand'", LEFT),
          "third": ("!c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "third_off": ("!c.is_first_person && c.item_slot == 'off_hand'", LEFT)}
 RAISED = ("javelin", "frost_spear", "storm_trident")        # holt man zum Wurf aus wie einen Dreizack
-SPEARS = {"glut_spear", "tide_spear", "star_lance", "world_spear"}        # tragen in Java das Merkmal minecraft:spears (Arm vorgestreckt)
+SPEARS = {"glut_spear", "tide_spear", "star_lance", "world_spear"} | attach.LIKE_SPEARS        # in Java mit vorgestrecktem Arm (Merkmal minecraft:spears, HeldLikeSpear)
 
 
 def display(model: dict, first: bool, side: str) -> dict:
@@ -81,6 +81,7 @@ class Equipment:
             for file, glowing in {path: True, plain: False}.items():
                 target = self.ctx.rp / (file + ".png")
                 target.parent.mkdir(parents=True, exist_ok=True)
+                self.ctx._make_room(target)
                 sheet.image(glowing and sheet.glows).save(target, optimize=True)
         geometry = f"geometry.kaw.item.{label}"
         self.ctx.write("rp", f"models/entity/item/{label}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [attach.held(geometry, model, sheet)]})
@@ -95,7 +96,7 @@ class Equipment:
         ref, model, colors = self.variant(name)
         if not model["elements"]:
             return False
-        spear = art == "spear"
+        spear = art == "spear" or name in attach.STABS
         path, plain, geometry, glows = self.dress(name, model, colors)
         d = {"identifier": f"{MOD}:{name}", "materials": {"default": "entity_emissive_alpha" if glows else "entity_alphatest", "enchanted": "entity_alphatest_glint"},
              "textures": {"default": path, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": geometry},

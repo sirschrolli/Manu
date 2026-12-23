@@ -30,6 +30,13 @@ FIRST_ITEM = (0, 0, -1)
 #: was der Spieler mit einem Speer (Merkmal minecraft:is_spear) zusätzlich tut
 SPEAR_FIRST = ((-1.5, 2, 3.5), (45, 55, -12.5))
 SPEAR_THIRD = {"arm": -30.0, "item": (0, -1.5, -1.5)}
+#: in Java gehalten wie ein Speer, ohne einer zu sein (item/HeldLikeSpear): Der Arm ist schräg nach vorn gehoben, in jeder Hand
+LIKE_SPEARS = {"javelin", "frost_spear", "steel_halberd"}
+#: Davon trägt in Bedrock das Merkmal minecraft:is_spear, was nur sticht: Erst damit hebt das Spiel den Arm und stößt zu, statt zu schlagen. Wurf- und
+#: Frostspeer nicht – beim Ausholen zum Wurf spielte das Spiel sonst die Bewegung des Anlaufs mit
+STABS = {"steel_halberd"}
+#: so steht der Arm, wenn er etwas hält (beide Spiele), und so in Java mit einem Speer
+ARM_HOLDS, ARM_JAVA_SPEAR = -18.0, math.degrees(-math.pi / 2 + 0.8)
 MIRROR = np.diag([-1.0, 1, 1, 1])
 
 
@@ -84,16 +91,17 @@ FROM_ENTITY = move(0, 24, 0) @ np.diag([16.0, -16, 16, 1])
 
 
 def third(display: dict, side="right", spear=False, java_spear=False) -> np.ndarray:
-    """Lage in der Hand von außen (F5), gegenüber dem Knochen."""
+    """Lage in der Hand von außen (F5), gegenüber dem Knochen. `spear`: Bedrock hebt den Arm; `java_spear`: Java hebt ihn."""
     s = 1 if side == "right" else -1
     java = move(-5 * s / 16, 2 / 16, 0) @ turn("x", -90) @ turn("y", 180) @ move(s / 16, 2 / 16, -10 / 16) @ display_matrix(display, side == "left")
     at = FROM_ENTITY @ java @ TO_JAVA
-    if spear:
-        # Beide Spiele heben den Arm mit einem Speer, Bedrock etwas weniger: Der Speer soll in dieselbe Richtung zeigen, die Hand bleibt am Schaft
-        java_arm = math.degrees(-math.pi / 2 + 0.8) if java_spear else -18.0
+    if spear or java_spear:
+        # Beide Spiele heben den Arm mit einem Speer, Bedrock etwas weniger und nur den rechten: Der Speer soll trotzdem in dieselbe Richtung zeigen,
+        # die Hand bleibt am Schaft
         grip = ITEM[side]
-        at = move(*grip) @ file_turn(java_arm - SPEAR_THIRD["arm"], 0, 0) @ move(*-grip) @ at
-        at = move(*(-np.array(SPEAR_THIRD["item"], float))) @ at
+        at = move(*grip) @ file_turn((ARM_JAVA_SPEAR if java_spear else ARM_HOLDS) - (SPEAR_THIRD["arm"] if spear else ARM_HOLDS), 0, 0) @ move(*-grip) @ at
+        if spear:
+            at = move(*(-np.array(SPEAR_THIRD["item"], float))) @ at
     return move(*(HOLD - ITEM[side])) @ at
 
 

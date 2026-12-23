@@ -8,6 +8,7 @@ import re
 from PIL import Image
 
 from . import maps, potions, tabs, vanilla
+from .attach import STABS
 from .common import BEDROCK, MOD
 from .fish import RARITIES, VANILLA as VANILLA_FISH, Fish
 from .itemmodel import ItemModels
@@ -299,6 +300,8 @@ class Items:
     def labels(self, name, art, c) -> list:
         """Die Merkmale (minecraft:tags): die von Bedrock für Werkzeug und Rüstung, dazu die der Mod, die Rezepte brauchen."""
         found = []
+        if name in STABS:
+            found.append("minecraft:is_spear")          # Arm heben und zustoßen (attach.py)
         if art.startswith("tool:"):
             found.append("minecraft:is_" + art[5:])
             rules = str(c["tool"]["rules"])

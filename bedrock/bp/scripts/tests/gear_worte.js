@@ -135,7 +135,7 @@ probe("gear_worte_waffen", async ({ ok, player, dimension, at, wait }) => {
   root.getComponent("minecraft:durability").damage = 50;
   s.bag.setItem(0, root);
   await wait(125);
-  ok(s.damageOf() === 49, `Wurzelknüppel im Regen: Abnutzung ${s.damageOf()} statt 49`);
+  ok([48, 49].includes(s.damageOf()), `Wurzelknüppel im Regen: Abnutzung ${s.damageOf()} statt 48 oder 49`);          // alle fünf Sekunden ein Punkt
   cow = await s.dummy(8);
   await s.hold("tide_anchor");
   await s.face(cow);
@@ -179,8 +179,13 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   const boom = await hurt(10, { cause: "sonicBoom" });
   ok(boom > 0 && boom < 4, `Lauscher: Schallschlag ${boom} statt höchstens 2 bis 3`);
   me.addEffect("darkness", 400);
+  ok(!me.getEffect("darkness"), "Lauscherhelm: Dunkelheit kommt an");
+  s.put("Head");
+  me.addEffect("darkness", 400);
+  ok(!!me.getEffect("darkness"), "Ohne Helm keine Dunkelheit");
+  set("listener");
   await wait(16);
-  ok(!me.getEffect("darkness"), "Lauscherhelm: Dunkelheit bleibt");
+  ok(!me.getEffect("darkness"), "Lauscherhelm: alte Dunkelheit bleibt");
   // Leerwandler: Enderperlen tun nicht weh
   const pearl = async () => {
     me.removeEffect("resistance");

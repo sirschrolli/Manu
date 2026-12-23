@@ -74,11 +74,7 @@ function dressed(player) {
   const v = player.getVelocity();
   const sinking = own.head === "shattered_crown" && !sneaking && inAir(player) && (v.y < -0.35 || !!player.getEffect("slow_falling"));
   aura(player, "slow_falling", 0, "shattered_crown", sinking);
-  // Der Helm der Lauscher: keine Dunkelheit aus der Tiefe (die der Bosse bleibt)
-  if (own.head === "listener_helmet") {
-    const darkness = player.getEffect("darkness");
-    if (darkness && !near(dimension, player.location, 48, 32, e => e.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss")).length) player.removeEffect("darkness");
-  }
+  if (own.head === "listener_helmet" && player.getEffect("darkness") && !bossNear(player)) player.removeEffect("darkness");
   if (own.sets.ice_dragon_scale) clear(player, "chilled");
   lavaSight(player, own.head === "emberwalker_helmet" && inLava(player));
   if (own.sets.listener === 4 && sneaking && ready(player, "listener", 40)) listen(player);
@@ -101,6 +97,11 @@ function lavaSight(player, on) {
 }
 
 // ------------------------------------------------------------------------------------------- Lauscher
+const bossNear = player => near(player.dimension, player.location, 48, 32, e => e.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss")).length > 0;
+/** Der Helm: Die Dunkelheit aus der Tiefe (Tiefenhüter, Kreischer) erreicht seinen Träger gar nicht erst; die der Bosse bleibt. */
+world.beforeEvents.effectAdd.subscribe(event => {
+  if (/darkness$/i.test(event.effectType) && isPlayer(event.entity) && worn(event.entity).head === "listener_helmet" && !bossNear(event.entity)) event.cancel = true;
+});
 /** Ein leiser Ruf, der jedes Wesen im Umkreis von sechzehn Blöcken zeigt – auch durch Wände. */
 export function listen(player) {
   const { dimension } = player, at = { ...player.location };

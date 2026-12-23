@@ -26,8 +26,9 @@ BODY = {"head": ("head", (0, 0, 0)), "body": ("body", (0, 0, 0)), "left_arm": ("
 #: Platz -> (Name der Grundrüstung, Schalter der Hautschicht darunter, Körperteile)
 SLOTS = {"head": ("helmet", "helmet", ("head",)), "chest": ("chestplate", "chest", ("body", "left_arm", "right_arm")),
          "legs": ("leggings", "leg", ("body", "left_leg", "right_leg")), "feet": ("boots", "boot", ("left_leg", "right_leg"))}
-#: die Rüstungen von Minecraft in Bedrock: Satz -> (Kennungen, Bilder, Material). Kupfer fehlt: Wie das Spiel es anzieht, steht nirgends beschrieben
-VANILLA = {"leather": ("leather", "leather", "armor_leather"), "chainmail": ("chainmail", "chain", "armor"), "iron": ("iron", "iron", "armor"),
+#: die Rüstungen von Minecraft in Bedrock: Satz -> (Kennungen, Bilder, Material). Für Kupfer bringt das Spiel keine eigene Beschreibung mit; unsere ist
+#: gebaut wie die der anderen (zeichnete das Spiel seine flache Schicht trotzdem, läge sie deckungsgleich darunter)
+VANILLA = {"leather": ("leather", "leather", "armor_leather"), "chainmail": ("chainmail", "chain", "armor"), "copper": ("copper", "copper", "armor"), "iron": ("iron", "iron", "armor"),
            "gold": ("golden", "gold", "armor"), "diamond": ("diamond", "diamond", "armor"), "netherite": ("netherite", "netherite", "armor"),
            "turtle": ("turtle", "turtle", "armor")}
 D = math.pi / 180
@@ -573,20 +574,24 @@ class Armor:
                         "animate": ["worn"]}, "render_controllers": shown})
 
     def vanilla(self) -> None:
-        """Auch die Rüstungen von Minecraft bekommen am Spieler ihre 3D-Teile: dieselbe Fassung wie im Spiel (nur beim Namen genannt), darüber unsere
-        Schicht. Wesen und Rüstungsständer behalten die flache."""
+        """Auch die Rüstungen von Minecraft bekommen ihre 3D-Teile, wie in Java am Spieler und auf Rüstungsständern: dieselbe Fassung wie im Spiel (nur
+        beim Namen genannt), darüber unsere Schicht. Wesen behalten die flache."""
         for group, (item, picture, material) in VANILLA.items():
             for slot, (piece, _, _) in SLOTS.items():
-                if group == "turtle" and slot != "head":
+                parts = self.java_parts(group, slot)
+                if not parts:
                     continue
                 identifier = f"minecraft:{item}_{piece}"
-                d = self.base(identifier + ".player", slot, f"textures/models/armor/{picture}_{2 if slot == 'legs' else 1}", material)
-                d["item"] = {identifier: "query.owner_identifier == 'minecraft:player'"}
-                d["geometry"]["default"] = f"geometry.player.armor.{piece}"
-                d["scripts"]["animate"] = ["offset"]
-                if parts := self.java_parts(group, slot):
+                for owner, end, shape in (("player", "player", "player"), ("armor_stand", "stand", "humanoid")):
+                    d = self.base(f"{identifier}.{end}", slot, f"textures/models/armor/{picture}_{2 if slot == 'legs' else 1}", material)
+                    d["item"] = {identifier: f"query.owner_identifier == 'minecraft:{owner}'"}
+                    d["geometry"]["default"] = f"geometry.{shape}.armor.{piece}"
+                    if owner == "player":
+                        d["scripts"]["animate"] = ["offset"]
+                    else:
+                        del d["animations"], d["scripts"]["animate"]
                     self.add_parts(d, f"{group}_{slot}", parts, self.size, self.sheet("armor_parts", "armor_parts"))
-                    self.write(f"minecraft/{item}_{piece}", d)
+                    self.write(f"minecraft/{item}_{piece}" + ("" if owner == "player" else "_stand"), d)
 
 
 def on_head(model: dict) -> np.ndarray:
