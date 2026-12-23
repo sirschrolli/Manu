@@ -544,7 +544,7 @@ class Context:
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
             for pack, name in ((self.bp, "KingdomsAtWar_BP"), (self.rp, "KingdomsAtWar_RP")):
                 for file in sorted(pack.rglob("*")):
-                    if file.is_file():
+                    if file.is_file() and file.suffix != ".md":
                         stored = file.suffix in (".ogg", ".fsb")
                         archive.write(file, f"{name}/{file.relative_to(pack).as_posix()}", zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED)
         print(target, f"{target.stat().st_size / 1e6:.1f} MB")

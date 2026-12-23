@@ -1,25 +1,30 @@
 // Gegenden laden, in denen niemand steht (Kampfwelten werden gebaut, ehe die Kämpfer dort sind; Beute kommt heim, ehe es die Sieger tun).
 import { system, world } from "@minecraft/server";
 import { report } from "../../core/time.js";
+import { openArea } from "../../world/load.js";
 
 const NAME = "kaw_kampf_";
+/** So lange (Ticks) bleibt eine Gegend danach noch offen: Meist verlangt gleich der nächste Schritt dieselbe, und was dazwischen kurz entladen wird, kommt auf
+ *  1.26.71 nicht wieder an. */
+const LINGER = 40;
 let count = 0;
 
-/** Lädt den Umkreis (Blöcke) um `at`, ruft `work` und gibt ihn danach wieder frei. Ist kein Platz für weitere Gebiete, wartet er. */
+/** Lädt den Umkreis (Blöcke) um `at`, ruft `work` und gibt ihn danach wieder frei. Ist kein Platz für weitere Gebiete, wartet er; kommt das Land gar nicht,
+ *  wirft er nach vier Versuchen `NotNow` (world/load.js), statt für immer zu hängen. */
 export async function withArea(dimension, at, radius, work) {
-  const manager = world.tickingAreaManager, id = `${NAME}${++count}`;
-  const options = { dimension, from: { x: at.x - radius, y: 0, z: at.z - radius }, to: { x: at.x + radius, y: 0, z: at.z + radius } };
-  for (let i = 0; i < 60 && !manager.hasCapacity(options); i++) await system.waitTicks(20);
-  await manager.createTickingArea(id, options);
+  const id = `${NAME}${++count}`;
+  await openArea(id, { dimension, from: { x: at.x - radius, y: 0, z: at.z - radius }, to: { x: at.x + radius, y: 0, z: at.z + radius } });
   try {
     for (let i = 0; i < 100 && !ready(dimension, at, radius); i++) await system.waitTicks(2);
     return await work();
   } finally {
-    try {
-      manager.removeTickingArea(id);
-    } catch (error) {
-      report("Ladebereich", error);
-    }
+    system.runTimeout(() => {
+      try {
+        world.tickingAreaManager.removeTickingArea(id);
+      } catch (error) {
+        report("Ladebereich", error);
+      }
+    }, LINGER);
   }
 }
 

@@ -31,7 +31,16 @@ export function cover(town) {
     manager.createTickingArea(name, options).catch(() => open.delete(name));
   }
 }
-every(100, () => towns().forEach(cover), "Siedlungen laden");
+every(100, () => {
+  const all = towns(), ids = new Set(all.map(town => String(town.id)));
+  all.forEach(cover);
+  // eine aufgelöste Siedlung hält nichts mehr
+  for (const name of [...open.keys()]) {
+    if (ids.has(name.replace(/^kaw_(town|site)_/, ""))) continue;
+    open.delete(name);
+    if (world.tickingAreaManager.hasTickingArea(name)) world.tickingAreaManager.removeTickingArea(name);
+  }
+}, "Siedlungen laden");
 
 // was eine frühere Sitzung geladen hielt, geht wieder zu
 world.afterEvents.worldLoad.subscribe(() => system.runTimeout(() => {

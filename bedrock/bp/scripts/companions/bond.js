@@ -188,7 +188,8 @@ export async function call(player, id) {
     area = `kaw_ruf_${id}`;
     const [x, y, z] = entry.at;
     try {
-      await world.tickingAreaManager.createTickingArea(area, { dimension: world.getDimension(entry.d), from: { x: x - 16, y, z: z - 16 }, to: { x: x + 16, y, z: z + 16 } });
+      // (auf 1.26.71 kommt ein Chunk manchmal nie an: nicht ewig darauf warten)
+      await Promise.race([world.tickingAreaManager.createTickingArea(area, { dimension: world.getDimension(entry.d), from: { x: x - 16, y, z: z - 16 }, to: { x: x + 16, y, z: z + 16 } }), wait(200)]);
     } catch (error) {
       report("Gefährten suchen", error);
     }

@@ -18,6 +18,7 @@ import { system, world } from "@minecraft/server";
 import { ARENAS, STAGES } from "../../data/arenas.js";
 import { emit, on } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
+import { hand } from "../../core/coins.js";
 import { everyone } from "../../core/everyone.js";
 import { hurt } from "../../core/combat.js";
 import { sound } from "../../core/fx.js";
@@ -27,6 +28,7 @@ import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
 import { isFirm } from "../../world/ground.js";
+import { NotNow } from "../../world/load.js";
 import { withArea, work } from "./area.js";
 import { allBosses, bossOf } from "./define.js";
 import { fighter } from "./foes.js";
@@ -362,8 +364,10 @@ export async function finish(fight, won) {
   const to = place(fight), home = world.getDimension(fight.from.dimension);
   try {
     const came = stand(fight), boss = bossIn(fight);
+    let begun = false;
     // was hier liegt, kommt mit: erst die Gegend daheim laden, dann übergeben
-    await withArea(to, fight.center, 32, async () => {
+    const end = async () => {
+      begun = true;
       emit("arena_over", { id: fight.id, world: fight.world, lair: fight.lair, won, players: came, boss: boss?.entity, fight });
       const rest = leftovers(fight);
       if (won) {
@@ -373,6 +377,11 @@ export async function finish(fight, won) {
           await withArea(home, fight.loot, 16, async () => {
             for (const stack of goods) leave(home, stack, { x: fight.loot.x + Math.random() * 2 - 1, y: fight.loot.y + 0.4, z: fight.loot.z + Math.random() * 2 - 1 });
             if (xp) home.spawnXp(fight.loot, xp * 3);
+          }).catch(error => {
+            if (!(error instanceof NotNow)) throw error;
+            // daheim lädt gerade nichts: Dann bekommt es einer der Sieger in die Hand
+            const lucky = came.find(player => player.isValid);
+            if (lucky) for (const stack of goods) hand(lucky, stack);
           });
         }
       }
@@ -392,6 +401,10 @@ export async function finish(fight, won) {
         if (own) own.leave();
         else if (e.isValid) clearItem(e);
       }
+    };
+    await withArea(to, fight.center, 32, end).catch(error => {
+      if (begun || !(error instanceof NotNow)) throw error;
+      return end();                                            // die Gegend kam nicht – wer noch dort steht, hält sie ja selbst geladen: Niemand bleibt zurück
     });
   } catch (error) {
     report("Kampfwelt beenden", error);

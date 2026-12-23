@@ -31,7 +31,9 @@ function room(manager, options, patience) {
   return !waiting.slice(0, patience).some(n => n) && manager.hasCapacity(options) && manager.chunkCount + count + spare <= manager.maxChunkCount;
 }
 
-async function open(id, options, line) {
+/** Öffnet ein Gebiet und kommt zurück, sobald es geladen ist; kommt das Land nicht an, versucht es das viermal und wirft dann `NotNow`. Schließen muss es, wer
+ *  es öffnet (`removeTickingArea`) – und nie im selben Augenblick, in dem der Nächste dieselbe Gegend verlangt. */
+export async function openArea(id, options, line) {
   const manager = world.tickingAreaManager, patience = PATIENCE_OF[line] ?? 0;
   for (let attempt = 0; attempt < 4; attempt++) {
     waiting[patience]++;
@@ -63,7 +65,7 @@ export function withLoaded(dimension, { x0, z0, x1, z1 }, work, line = "bau") {
   const mine = (lines.get(line) ?? Promise.resolve()).then(async () => {
     const id = `kaw_${line}_${++last}`;
     trace("lade", id, x0, z0, x1, z1);
-    await open(id, { dimension, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } }, line);
+    await openArea(id, { dimension, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } }, line);
     try {
       return await work();
     } finally {
