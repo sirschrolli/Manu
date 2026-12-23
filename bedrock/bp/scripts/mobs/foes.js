@@ -4,6 +4,7 @@ import { GameMode, system, world } from "@minecraft/server";
 import { ENEMIES } from "../data/combat.js";
 import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
+import { seenShare } from "../core/unseen.js";
 import { dist, norm, sub } from "../core/vec.js";
 
 /** Kennung des Wesens -> { foe, until } */
@@ -30,7 +31,7 @@ let list = [];
 export function players() {
   if (system.currentTick - seenAt >= 5) {
     seenAt = system.currentTick;
-    list = world.getAllPlayers().filter(p => p.isValid).map(player => ({ player, id: player.id, dimension: player.dimension.id, at: player.location, fair: valid(player) }));
+    list = world.getAllPlayers().filter(p => p.isValid).map(player => ({ player, id: player.id, dimension: player.dimension.id, at: player.location, fair: valid(player), seen: seenShare(player) }));
   }
   return list;
 }
@@ -113,7 +114,7 @@ export function foeOf(mob, range, { sure = false } = {}) {
   for (const p of players()) {
     if (!p.fair || p.dimension !== here || !p.player.isValid) continue;
     const d = dist(p.at, at);
-    if (d < near) [best, near] = [p.player, d];
+    if (d < near && d < range * p.seen) [best, near] = [p.player, d];
   }
   if (!best || PEACEFUL[mob.typeId]?.(mob, best) === false) return undefined;
   if (near > 4 && best.getEffect("invisibility")) return undefined;

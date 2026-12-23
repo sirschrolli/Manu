@@ -112,6 +112,19 @@ probe("gear_werkzeug", async ({ ok, player, dimension, at, wait }) => {
   say("Glut", items());
   ok(items().some(i => i.startsWith("iron_ingot")), `Glutspitzhacke: ${items()}`);
   await s.reset();
+  // Axt, Hacke, Schaufel an Holz und Boden der Mod
+  const spot = { x: at.x, y: at.y, z: at.z + 2 };
+  for (const [tool, before, after] of [["steel_axe", "kingdomsatwar:glimmerwood_log", "kingdomsatwar:stripped_glimmerwood_log"], ["minecraft:iron_axe", "kingdomsatwar:shadow_wood", "kingdomsatwar:stripped_shadow_wood"],
+    ["steel_hoe", "kingdomsatwar:shadow_soil", "kingdomsatwar:shadow_farmland"], ["steel_shovel", "kingdomsatwar:shadow_grass", "kingdomsatwar:shadow_path"], ["steel_axe", "minecraft:oak_log", "minecraft:stripped_oak_log"]]) {
+    dimension.setBlockType(spot, before);
+    await s.hold(tool);
+    await act("lookAt", { x: spot.x + 0.5, y: spot.y + 1, z: spot.z + 0.5 });
+    await act("useOnBlock", 0, spot, "Up");
+    await wait(4);
+    ok(dimension.getBlock(spot)?.typeId === after, `${tool} an ${before}: ${dimension.getBlock(spot)?.typeId}`);
+  }
+  dimension.setBlockType(spot, "minecraft:air");
+  await s.reset();
   // Erzspürer
   for (const [x, z] of [[4, 4], [-5, 2], [3, -6]]) dimension.setBlockType({ x: at.x + x, y: at.y - 1, z: at.z + z }, "minecraft:diamond_ore");
   await s.hold("ore_seeker");

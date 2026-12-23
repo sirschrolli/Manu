@@ -2,6 +2,7 @@
 // ihn herunter – Schaden, Ende des Gleitens, Flugbann. Zahlen wie in Java (SkyWard, SkyBoltEntity, SkyTheme).
 //
 //   sky: { tier: 1, color: 0xff7a2a, sprite: "flame", rider(victim, boss) { … } }
+import { ask } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { define, give as banish, level } from "../../core/effects.js";
 import { actionbar, t } from "../../core/text.js";
@@ -157,7 +158,8 @@ export class SkyWard {
 /** Verhängt den Flugbann: Die Schwingen fallen aus, bis er endet (Bedrock kennt kein Abschalten des Gleitens, darum hält ein Ruck nach unten). */
 function banish_(victim, ticks) {
   const worn = victim.getComponent("minecraft:equippable")?.getEquipment("Chest")?.typeId;
-  const actual = Math.max(20, Math.round(ticks * (WINGS[worn] ?? 1)));
+  // Im Flug liegt statt der Schwingen eine Elytra am Leib; die Ausrüstung weiß, welche es wirklich sind
+  const actual = Math.max(20, Math.round(ticks * (ask("ban_factor", { player: victim }) ?? WINGS[worn] ?? 1)));
   banish(victim, "flight_ban", actual, 0, { quiet: true });
   return Math.ceil(actual / 20);
 }

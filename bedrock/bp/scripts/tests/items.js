@@ -117,6 +117,33 @@ probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(nets(), 0, "und löst sich wieder");
   clean(v);
 
+  // Mit Minecrafts Bogen fliegt wie in Java der Pfeil, der weiter vorn liegt; der gewöhnliche kommt zurück
+  bag.clearAll();
+  const count = id => [...Array(bag.size).keys()].reduce((sum, i) => sum + (bag.getItem(i)?.typeId === id ? bag.getItem(i).amount : 0), 0);
+  const plainBow = async (one, two) => {
+    hurts.length = 0;
+    const victim = dimension.spawnEntity("minecraft:iron_golem", target);
+    bag.clearAll();
+    bag.setItem(0, new ItemStack("minecraft:bow"));
+    bag.setItem(1, new ItemStack(one, 5));
+    bag.setItem(2, new ItemStack(two, 5));
+    me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+    await act("lookAt", { x: target.x, y: at.y + 1.4, z: target.z });
+    await wait(6);
+    await act("use", 0);
+    await wait(30);
+    await act("stopUse");
+    await wait(14);
+    clean(victim);
+    return [count(`${MOD}steel_arrow`), count("minecraft:arrow"), hurts[0] ?? 0];
+  };
+  let steel;
+  for (let i = 0; i < 3 && !(steel?.[2] > 8); i++) steel = await plainBow(`${MOD}steel_arrow`, "minecraft:arrow");          // manchmal ist der Golem weitergelaufen
+  const plain = await plainBow("minecraft:arrow", `${MOD}steel_arrow`);
+  console.warn(`[KAW] MESSUNG Bogen: Stahl vorn ${steel}, gewöhnlicher vorn ${plain}`);
+  equal([steel.slice(0, 2), plain.slice(0, 2)], [[4, 5], [5, 4]], "Bogen von Minecraft: verbraucht den Pfeil, der vorn liegt");
+  ok(steel[2] > 8, `Bogen von Minecraft mit Stahlpfeil: ${steel[2]}`);
+
   // mit dem Reifbogen: Der Sternenbogen macht wie in Java aus jedem Pfeil einen aus Sternenlicht
   v = await tries(() => hurts[0] >= 9, `${MOD}rime_bow`, 30, { ammo: `${MOD}steel_arrow` });
   ok(hurts[0] >= 9, `Stahlpfeil, voll gespannt: mindestens neun (${hurts})`);

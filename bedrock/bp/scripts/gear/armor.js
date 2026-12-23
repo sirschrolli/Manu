@@ -5,7 +5,7 @@
 //   pieces(player, "dusk")  so viele Teile eines Satzes trägt er
 //   aura(player, "night_vision", 0, "dusk", true)     ein Zustand, solange etwas getragen wird; mit `false` endet er (nie ein Trank)
 //   whileWorn("Schilde", 1, own => own.off === "tower_shield", fn, off)     ein Zeitgeber, der nur für Träger läuft
-import { EquipmentSlot, system, world } from "@minecraft/server";
+import { EquipmentSlot, world } from "@minecraft/server";
 import { answer } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
@@ -54,8 +54,8 @@ function sheet(own, water) {
     add("mana_regen", 0.1 * n + (n === 4 ? 0.1 : 0));
   }
   if (own.sets.emberwalker) add("protection_fire", 0.2 * own.sets.emberwalker);
-  // Wollsohlen: Beim Schleichen hört man ohnehin nichts – die der Lauscher erlauben dabei fast normales Tempo
-  if (own.feet === "listener_boots") add("sneak", 0.8);
+  // Wollsohlen: Erschütterungen lassen sich hier nicht dämpfen; dafür schleicht er mit drei Vierteln seines Tempos statt mit dreißig Prozent
+  if (own.feet === "listener_boots") add("sneak", 1.5);
   if (water) add("swim", 1);
   if (own.main === "tower_shield" || own.off === "tower_shield") {
     add("speed", -0.1);
@@ -114,8 +114,10 @@ onJoin(player => void look(player));
 const changed = new Map();
 world.afterEvents.playerHotbarSelectedSlotChange.subscribe(({ player }) => void changed.set(player.id, player));
 world.afterEvents.playerInventoryItemChange.subscribe(({ player }) => void changed.set(player.id, player), { ignoreQuantityChange: true });
+// Eigener Takt statt system.currentTick: Solange nichts zu tun ist, fragt dieser Zeitgeber das Spiel gar nichts
+let now = 0;
 every(1, () => {
-  const now = system.currentTick;
+  now++;
   if (now % 20 === 0) {
     changed.clear();
     everyone().forEach(look);

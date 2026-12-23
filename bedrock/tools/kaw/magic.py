@@ -4,7 +4,8 @@
   aetherit_staff_<rang>          die fünf höheren Stufen des Stabs: In Bedrock kann ein Gegenstand sein Aussehen nicht nach gespeicherten Werten
                                  wählen, darum ist jede Stufe ein eigener Gegenstand (im Katalog steht nur der erste)
   attachables                    der Stab in der Hand (leuchtender Kristall) und ausgeholte Waffen: Kriegshammer, Sturmdreizack, Frostspeer, Stab
-  textures/kaw/gui/magic/…       Bilder der Zauber für Menüs; font/glyph_E8.png dieselben als Zeichen im Text"""
+  textures/kaw/gui/magic/…       Bilder der Zauber für Menüs; font/glyph_E8.png dieselben als Zeichen im Text
+  bp/entities                    eigene Monster bemerken, wer schwer zu sehen ist, erst aus kleinerer Entfernung (Dämmerrüstung; core/unseen.js)"""
 import json
 import re
 
@@ -215,16 +216,66 @@ class Staffs:
             return
         value = json.loads(file.read_text(encoding="utf-8"))
         d = value["minecraft:attachable"]["description"]
+        ref, _ = self.models.pick(self.models.definition(name), "firstperson_righthand", True)[0]
         if "first_raise" in d["animations"]:
+            # Allein über ein fertiges Paket gebaut: Das Stück weiß schon, wie es ausholt, nur die Lagen fehlen in der neuen Datei
+            if d["animations"]["first_raise"].endswith(f".{name}_raise.first") and name not in self.equipment_raised():
+                self.raise_up({"animations": {}, "scripts": {"animate": [{"first": "1.0"}, {"third": "1.0"}]}}, self.models.model(ref), name)
             return
         d["scripts"]["pre_animation"] = d["scripts"].get("pre_animation", []) + self.HELD
-        ref, _ = self.models.pick(self.models.definition(name), "firstperson_righthand", True)[0]
         self.raise_up(d, self.models.model(ref), name)
         self.ctx._make_room(file)
         file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+    def equipment_raised(self) -> set:
+        """Was der Schritt „equipment“ selbst ausholen lässt (Wurfspeer, Sturmdreizack …) – dessen Lagen stehen in seiner Datei."""
+        file = self.ctx.rp / "animations/kaw_hold.animation.json"
+        return set(re.findall(r"kaw\.hold\.(\w+)_raise\.first", file.read_text(encoding="utf-8"))) if file.is_file() else set()
+
     def finish(self) -> None:
         self.ctx.write("rp", "animations/kaw_magic.animation.json", {"format_version": "1.8.0", "animations": self.equipment.holds.animations})
+
+
+#: Merkmal am Spieler -> Anteil der Reichweite, aus der ihn Monster noch bemerken (dieselbe Tabelle steht in bp/scripts/core/unseen.js)
+DIM = {"kaw_dim_85": 0.85, "kaw_dim_72": 0.72, "kaw_dim_61": 0.61, "kaw_dim_52": 0.52, "kaw_dim_21": 0.21}
+
+
+def unseen(ctx) -> int:
+    """In der Zielsuche der eigenen Monster bekommt jede Stufe des Verborgenseins einen eigenen Eintrag mit kleinerem Umkreis. In Java ändert die Rüstung
+    die Sichtbarkeit selbst; Bedrock kennt dafür nur Merkmale."""
+    count = 0
+    for file in sorted((ctx.bp / "entities").glob("*.json")):
+        text = file.read_text(encoding="utf-8")
+        if "nearest_attackable_target" not in text or "kaw_dim" in text:
+            continue
+        entity, found = json.loads(text), []
+
+        def walk(node):
+            for key, value in (node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()):
+                if key == "minecraft:behavior.nearest_attackable_target" and isinstance(value.get("entity_types"), list):
+                    found.append(value)
+                else:
+                    walk(value)
+
+        walk(entity)
+        changed = False
+        for search in found:
+            entries = []
+            for entry in search["entity_types"]:
+                who = entry.get("filters")
+                tests = who["all_of"] if isinstance(who, dict) and set(who) == {"all_of"} else [who]
+                if {"test": "is_family", "subject": "other", "value": "player"} not in tests:
+                    entries.append(entry)
+                    continue
+                far, tag = entry.get("max_dist", search.get("within_radius", 16)), {"test": "has_tag", "subject": "other"}
+                entries.append({**entry, "filters": {"all_of": [*tests, {**tag, "operator": "!=", "value": "kaw_dim"}]}})
+                entries += [{**entry, "filters": {"all_of": [*tests, {**tag, "value": name}]}, "max_dist": max(3, round(far * share))} for name, share in DIM.items()]
+                changed = True
+            search["entity_types"] = entries
+        if changed:
+            ctx.rewrite("bp", f"entities/{file.name}", entity)
+            count += 1
+    return count
 
 
 def run(ctx) -> None:
@@ -247,4 +298,5 @@ def run(ctx) -> None:
         for name in RAISED:
             staffs.raised(name)
     staffs.finish()
-    ctx.report(f"{len(table)} Waffen, {len(smelt)} Schmelzrezepte, {len(experience)} Erze mit Erfahrung, {len(RANKS)} Stufen des Stabs")
+    wary = unseen(ctx)
+    ctx.report(f"{wary} Monster, {len(table)} Waffen, {len(smelt)} Schmelzrezepte, {len(experience)} Erze mit Erfahrung, {len(RANKS)} Stufen des Stabs")

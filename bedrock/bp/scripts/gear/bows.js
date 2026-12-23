@@ -1,11 +1,11 @@
 // Sternenbogen, Reifbogen, Meteorarmbrust: Spannen und Zielen macht das Spiel, hier bekommt der Pfeil, was ihn besonders macht. Der Pfeil
 // erscheint, bevor der Schuss gemeldet wird, und kennt schon seinen Schützen – daran erkennen wir, aus welcher Waffe er kam.
-import { world } from "@minecraft/server";
+import { ItemStack, system, world } from "@minecraft/server";
 import { onDamage } from "../core/damage.js";
 import { guard, later } from "../core/time.js";
 import { chill } from "../items/shots.js";
 import { blast, meteorMark } from "./blades.js";
-import { burn, enchantment, eyes, fx, inHand, isPlayer, short, shove, snd } from "./lib.js";
+import { burn, creative, enchantment, eyes, fx, gear, inHand, isPlayer, short, shove, snd } from "./lib.js";
 import { adopt } from "./shots.js";
 import { cool, cooling } from "./use.js";
 
@@ -65,11 +65,47 @@ const BOWS = {
     });
   },
 };
+// ------------------------------------------------------------------------------------------- Die Pfeile der Mod auf Minecrafts Bogen und Armbrust
+// Minecrafts Bogen spannt sich nur für Minecrafts Pfeile. Liegt ein Pfeil der Mod weiter vorn (zweite Hand, dann das Inventar der Reihe nach, wie in
+// Java), fliegt trotzdem der: Der gewöhnliche kommt zurück. Einer davon muss also dabei sein – so steht es auch in ihrer Beschreibung.
+const SHOTS = Object.fromEntries(["steel_arrow", "silver_arrow", "barbed_arrow", "fire_arrow"].map(name => [`kingdomsatwar:${name}`, `kingdomsatwar:${name}_shot`]));
+const PLAIN = "minecraft:arrow";
+/** Spieler -> { tick, shot }: Mehrfachschuss verbraucht nur einen Pfeil */
+const volleys = new Map();
+function ownArrow(player, bow, arrow, v) {
+  const { dimension } = player, tick = system.currentTick;
+  let { shot } = volleys.get(player.id)?.tick === tick ? volleys.get(player.id) : {};
+  if (!shot) {
+    const place = gear(player), bag = player.getComponent("minecraft:inventory").container, off = place.getEquipment("Offhand");
+    const all = [["Offhand", off], ...Array.from({ length: bag.size }, (_, i) => [i, bag.getItem(i)])].filter(([, stack]) => stack && (stack.typeId === PLAIN || SHOTS[stack.typeId]));
+    const [first] = all;
+    if (!first || !SHOTS[first[1].typeId]) return;
+    shot = SHOTS[first[1].typeId];
+    volleys.set(player.id, { tick, shot });
+    if (!creative(player)) {
+      const [slot, stack] = first, rest = stack.amount > 1 ? stack.clone() : undefined;
+      if (rest) rest.amount -= 1;
+      if (slot === "Offhand") place.setEquipment("Offhand", rest);
+      else bag.setItem(slot, rest);
+      if (!enchantment(bow, "infinity")) {
+        const back = all.find(([, s]) => s.typeId === PLAIN)?.[1].clone() ?? new ItemStack(PLAIN);
+        back.amount = 1;
+        const left = bag.addItem(back);
+        if (left) dimension.spawnItem(left, player.location);
+      }
+    }
+  }
+  const ours = dimension.spawnEntity(shot, arrow.location), flight = ours.getComponent("minecraft:projectile");
+  arrow.remove();
+  flight.owner = player;
+  flight.shoot(v);
+}
+
 world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity: arrow }) => {
   if (!arrow?.isValid || !ARROWS.has(arrow.typeId)) return;
   const player = arrow.getComponent("minecraft:projectile")?.owner;
   if (!isPlayer(player)) return;
-  const bow = inHand(player), make = BOWS[short(bow?.typeId)];
+  const bow = inHand(player), make = BOWS[short(bow?.typeId)] ?? (arrow.typeId === PLAIN && (bow?.typeId === "minecraft:bow" || bow?.typeId === "minecraft:crossbow") ? ownArrow : undefined);
   if (!make) return;
   const v = arrow.getVelocity();
   if (Math.hypot(v.x, v.y, v.z) > 0.05) return void make(player, bow, arrow, v);
@@ -91,6 +127,7 @@ world.afterEvents.projectileHitEntity.subscribe(guard("Sternenpfeil", event => {
   if (from.punch) shove(victim, from.dir.x * 0.6 * from.punch, 0.1, from.dir.z * 0.6 * from.punch);
   if (from.flame) burn(victim, 5);
 }));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => volleys.delete(playerId));
 world.afterEvents.entityRemove.subscribe(({ removedEntityId: id }) => {
   if (stars.has(id)) later(2, () => stars.delete(id), "Sternenpfeil");          // der Treffer wird erst danach gemeldet
 });

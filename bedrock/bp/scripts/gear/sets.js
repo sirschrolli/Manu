@@ -6,6 +6,7 @@ import { gameTime } from "../core/clock.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { cleanse, clear } from "../core/effects.js";
 import { actionbar, t } from "../core/text.js";
+import { unseen } from "../core/unseen.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { echo as echoRings, ringOf } from "../magic/fx.js";
 import { aura, full, whileWorn, worn } from "./armor.js";
@@ -46,7 +47,7 @@ export const HIDDEN = "kaw_hidden";
 /** Hüte und Helme, die schon allein etwas können. */
 const HEADS = new Set(["dusk_hood", "nightsteel_helmet", "abyssite_helmet", "creator_halo", "shattered_crown", "listener_helmet", "emberwalker_helmet"]);
 // beim Ablegen noch einmal: Dann enden die Zustände
-whileWorn("Rüstungssätze", 10, own => HEADS.has(own.head) || !!own.sets.ice_dragon_scale || Object.values(own.sets).includes(4), player => plays(player) && dressed(player), dressed);
+whileWorn("Rüstungssätze", 10, own => HEADS.has(own.head) || !!own.sets.ice_dragon_scale || !!own.sets.dusk || Object.values(own.sets).includes(4), player => plays(player) && dressed(player), dressed);
 
 function dressed(player) {
   const own = worn(player), { dimension } = player, sneaking = player.isSneaking, dark = night(dimension);
@@ -63,6 +64,8 @@ function dressed(player) {
   const hidden = own.sets.dusk === 4 && sneaking;
   aura(player, "invisibility", 0, "dusk", hidden);
   if (hidden !== player.hasTag(HIDDEN)) hidden ? player.addTag(HIDDEN) : player.removeTag(HIDDEN);
+  // jedes Teil: Monster bemerken ihn erst aus 85 Prozent der Entfernung; der ganze Satz im Schleichen drückt sie noch einmal auf zwei Fünftel
+  unseen(player, "daemmer", own.sets.dusk ? 0.85 ** own.sets.dusk * (hidden ? 0.4 : 1) : undefined);
   aura(player, "night_vision", 0, "shadow_helmet", (own.head === "nightsteel_helmet" || own.head === "abyssite_helmet") && realm(dimension) === "shadow_world");
   aura(player, "night_vision", 0, "creator_halo", own.head === "creator_halo");
   // Die Splitterkrone lässt sanft fallen (Schleichen: normal)
@@ -133,21 +136,25 @@ export function phase(player, attacker) {
   return false;
 }
 /** Sie bleiben ruhig, wenn man sie ansieht; wer sie schlägt, hat es verdient. */
-const provoked = new Map();
+export const provoked = new Map();
 function calmEndermen(player) {
   for (const other of player.dimension.getEntities({ type: "minecraft:enderman", location: player.location, maxDistance: 32 })) {
     if (other.target?.id === player.id && (provoked.get(other.id) ?? 0) < system.currentTick) other.triggerEvent("minecraft:on_calm");
   }
 }
-/** Enderperlen: Wer die Stiefel trägt, landet sanft. Kennung des Spielers -> Tick des Aufpralls */
+/**
+ * Enderperlen: Wer die Stiefel trägt, landet sanft. Der Schaden (ein Sturz von fünf Punkten) kommt, noch bevor das Spiel den Aufprall meldet – darum
+ * merken wir uns, wessen Perle gerade fliegt. Kennung des Spielers -> Kennung der Perle
+ */
 const pearls = new Map();
-const pearl = event => {
-  if (event.projectile?.typeId !== "minecraft:ender_pearl") return;
-  const thrower = event.source ?? event.projectile.getComponent("minecraft:projectile")?.owner;
-  if (isPlayer(thrower)) pearls.set(thrower.id, system.currentTick);
-};
-world.afterEvents.projectileHitBlock.subscribe(guard("Enderperle", pearl));
-world.afterEvents.projectileHitEntity.subscribe(guard("Enderperle", pearl));
+world.afterEvents.entitySpawn.subscribe(guard("Enderperle", ({ entity }) => {
+  if (!entity?.isValid || entity.typeId !== "minecraft:ender_pearl") return;
+  const { owner } = entity.getComponent("minecraft:projectile") ?? {};
+  if (isPlayer(owner) && worn(owner).feet === "voidwalker_boots") pearls.set(owner.id, entity.id);
+}));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId: id }) => {
+  if (pearls.size) for (const [player, own] of pearls) if (own === id) pearls.delete(player);
+});
 
 // ------------------------------------------------------------------------------------------- Sternwandler
 /** Der feste Boden, auf dem ein Träger zuletzt stand, und wie lange er schon in der Luft ist. */
@@ -172,7 +179,7 @@ export function anchor(player) {
   const safe = footing.get(player.id), { dimension } = player;
   if (safe?.dimension !== dimension.id || (player.getDynamicProperty(ANCHOR) ?? 0) > gameTime()) return false;
   player.setDynamicProperty(ANCHOR, gameTime() + 2400);
-  fx(dimension, "END_ROD", up(player.location, 1), 30, { x: 0.4, y: 0.8, z: 0.4 }, 0.05);
+  if (player.location.y > dimension.heightRange.min) fx(dimension, "END_ROD", up(player.location, 1), 30, { x: 0.4, y: 0.8, z: 0.4 }, 0.05);
   player.teleport(safe.at, { keepVelocity: false });
   player.addEffect("slow_falling", 40, { showParticles: false });
   guardFor(player, 20);
@@ -233,7 +240,7 @@ onDamage("Rüstungssätze", 105, hit => {
   const player = hit.target, own = worn(player);
   switch (hit.cause) {
     case "fall":
-      if (own.feet === "abyssite_boots" || own.chest === "creator_wings" || own.feet === "voidwalker_boots" && system.currentTick - (pearls.get(player.id) ?? -99) < 5) hit.cancel = true;
+      if (own.feet === "abyssite_boots" || own.chest === "creator_wings" || own.feet === "voidwalker_boots" && hit.amount <= 5 && pearls.has(player.id)) hit.cancel = true;
       return;
     case "flyIntoWall":
       if (own.chest === "creator_wings" || own.chest === "fae_elytra") hit.cancel = true;

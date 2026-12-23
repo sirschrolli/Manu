@@ -1,7 +1,7 @@
 // Werkzeuge mit eigener Kunst: Bergmannshammer (drei mal drei), Adernbrecher (die ganze Ader), Glutspitzhacke (schmilzt, was sie fördert),
 // Erzspürer (Erze leuchten durch den Fels). Weitere Blöcke brechen so, als hätte er sie selbst abgebaut: Beute mit den Verzauberungen, Haltbarkeit,
 // Erfahrung – und nur, wo er darf (`may_break`). Zahlen aus item/armory der Java-Mod.
-import { BlockTypes, BlockVolume, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { ask, emit } from "../core/bus.js";
 import { every, guard, later } from "../core/time.js";
 import { ORES } from "../data/foes.js";
@@ -164,6 +164,29 @@ world.afterEvents.playerBreakBlock.subscribe(guard("Werkzeuge", ({ player, block
     for (const b of blocks.slice(0, 24)) fx(dimension, "WITCH", center(b.location), 3, 0.3, 0.01);
     const n = breakAs(player, blocks);
     snd(dimension, "AMETHYST_CLUSTER_BREAK", at, 0.8, 0.7 + Math.min(n, 20) * 0.03);
+  }
+}));
+
+// ------------------------------------------------------------------------------------------- Axt, Hacke und Schaufel an Blöcken der Mod
+// Entrinden, Ackerland, Trampelpfade: An Minecrafts Blöcken können das auch unsere Werkzeuge von selbst. Für die Hölzer und Böden der Mod muss es
+// hier stehen – dann aber für jede Axt, Hacke und Schaufel.
+const SOIL = /^kingdomsatwar:shadow_(soil|grass)$/;
+const WORK = [
+  ["minecraft:is_axe", id => (/_(log|wood)$/.test(id) && !id.includes(":stripped_") ? id.replace(":", ":stripped_") : undefined), "AXE_STRIP", false],
+  ["minecraft:is_hoe", id => (SOIL.test(id) ? "kingdomsatwar:shadow_farmland" : undefined), "HOE_TILL", true],
+  ["minecraft:is_shovel", id => (SOIL.test(id) ? "kingdomsatwar:shadow_path" : undefined), "SHOVEL_FLATTEN", true],
+];
+world.afterEvents.itemStartUseOn.subscribe(guard("Werkzeuge", ({ source: player, itemStack: tool, block, blockFace: face }) => {
+  const id = block.typeId;
+  if (!tool || !id.startsWith("kingdomsatwar:")) return;
+  for (const [tag, turn, sound, open] of WORK) {
+    const next = tool.hasTag(tag) && turn(id);
+    if (!next || !BlockTypes.get(next) || open && (face === "Down" || !block.above()?.isAir) || !ask("may_break", { player, block }, true)) continue;
+    const face_ = block.permutation.getState("minecraft:block_face");
+    block.setPermutation(BlockPermutation.resolve(next, face_ === undefined ? undefined : { "minecraft:block_face": face_ }));
+    snd(player.dimension, sound, center(block.location), 1, 1);
+    wear(player, 1);
+    return;
   }
 }));
 

@@ -16,7 +16,13 @@ WIDTH = 44
 HERE = {
     "accessory.kingdomsatwar.stat.attack_speed": ("%s %% Nahkampfschaden", "%s %% melee damage"),
     "accessory.kingdomsatwar.stat.block_reach": ("%s Blöcke Sammelweite", "%s blocks pickup range"),
+    # weder Schwerkraft noch Erschütterungen lassen sich in Bedrock ändern (scripts/gear/armor.js)
+    "lore.kingdomsatwar.starwalker_armor.1": ("Jeder Teil: leichter – höher springen, sanfter landen (die Stiefel noch mehr)", "Each piece: lighter – jump higher, land softer (the boots even more)"),
+    "lore.kingdomsatwar.listener_armor.3": ("Stiefel: Wollsohlen – schleichend kommst du viel schneller voran", "Boots: woollen soles – you sneak much faster"),
 }
+#: Eine Zeile mehr, wo man in Bedrock etwas wissen muss
+ARROW = ("Mit Minecrafts eigenem Bogen: Ein gewöhnlicher Pfeil muss dabei sein", "With Minecraft's own bow: keep one plain arrow with you")
+MORE = {"steel_arrow": [ARROW], "silver_arrow": [ARROW], "barbed_arrow": [ARROW], "fire_arrow": [ARROW]}
 
 EFFECTS = {
     "speed": ("Schnelligkeit", "Speed"), "slowness": ("Langsamkeit", "Slowness"), "haste": ("Eile", "Haste"), "mining_fatigue": ("Abbaulähmung", "Mining Fatigue"),
@@ -129,7 +135,7 @@ class Texts:
         names, tips = {}, {}
         for i, code in enumerate(("de_DE", "en_US")):
             names[code] = item["names"][i] if "names" in item else self._key(item["name"], code)
-            lines = self.lines(item, code) + [line[i] for line in extra]
+            lines = self.lines(item, code) + [part for line in (*extra, *MORE.get(name, ())) for part in wrap(line[i])]
             tips[code] = "\\n".join([names[code]] + [line if line.startswith("§") else "§7" + line for line in lines])
         self.ctx.text(short, names["de_DE"], names["en_US"])
         if tips["de_DE"] == names["de_DE"]:
