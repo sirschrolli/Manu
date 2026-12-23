@@ -2,6 +2,7 @@
 import "./hardness.js";
 import "./arrival.js";
 import "./realms.js";
+import "./haunts.js";
 import "./moves/melee.js";
 import "./moves/ranged.js";
 import "./moves/special.js";

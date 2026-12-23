@@ -114,6 +114,8 @@ SPECIES = {
 }
 #: Erscheint nur durch Scripts: Vampire im Vampir-Modus, Piraten an ihren Schiffen; Steppengreife wie in Java nur in ihrer Welt
 BY_SCRIPT = {"vampire", "pirate"}
+#: Bauwerke, deren Bewohner ein anderes Thema nachts umgehen lässt (Vampirdorf: Ereignisse)
+ELSEWHERE = {"village_vampire"}
 #: Wilde Arten des Spiels, an deren Stelle unsere treten – und wo das Spiel sie in Java erscheinen lässt: (Gewicht, mindestens, höchstens): Biome
 REPLACED = {"polar_bear": "animal", "ocelot": "animal"}
 SWAPPED = {"bear": {(1, 1, 2): ["snowy_plains", "ice_spikes", "frozen_ocean", "deep_frozen_ocean"]}, "wildcat": {(2, 1, 3): ["jungle"], (2, 1, 1): ["bamboo_jungle"]}}
@@ -153,25 +155,45 @@ class Biomes:
         return TAGS.get(f"{space}:{name}" if space == "c" else name) or VANILLA[name]
 
 
+BEDROCK = json.loads((Path(__file__).parent / "vanilla_ids.json").read_text(encoding="utf-8"))
+
+
+def identifier(java: str) -> str:
+    """Kennung in Bedrock: Arten, die es im Spiel gibt, heißen dort wie dort."""
+    kind = java.split(":")[1]
+    return java if kind in SPECIES else BEDROCK.get(kind, java)
+
+
+def herd(entry: dict) -> tuple:
+    count = entry.get("count", 1)
+    return (count, count) if isinstance(count, (int, float)) else (int(count["min_inclusive"]), int(count["max_inclusive"]))
+
+
+def sites(ctx) -> dict:
+    """{Bauwerk: {Vorrat: [[Kennung, Gewicht, mindestens, höchstens]]}} – wer an einem Bauwerk umgeht (in Java: spawn_overrides). Eine leere Liste: niemand."""
+    out = {}
+    for name, structure in ctx.data("worldgen/structure").items():
+        for group, rule in structure.get("spawn_overrides", {}).items():
+            if group in ("monster", "creature") and name not in ELSEWHERE:
+                out.setdefault(name, {})[POOLS[group]] = [[identifier(e["type"]), e["weight"], *herd(e)] for e in rule["spawns"]]
+    return out
+
+
 def occurrences(ctx) -> tuple:
     """({Art: {(Gewicht, mindestens, höchstens): [Biome]}}, {Gegend: {Vorrat: [[Kennung, Gewicht, mindestens, höchstens]]}}) – was in den Biomen der
     Oberwelt, des Nethers und des Ends erscheint, und was in den Gegenden der eigenen Welten."""
     biomes, found, lands = Biomes(ctx), {}, {}
-    bedrock = json.loads((Path(__file__).parent / "vanilla_ids.json").read_text(encoding="utf-8"))
 
     def add(entry, pool, names):
-        space, kind = entry["type"].split(":")
-        count = entry.get("count", 1)
-        low, high = (count, count) if isinstance(count, (int, float)) else (count["min_inclusive"], count["max_inclusive"])
+        kind, low, high = entry["type"].split(":")[1], *herd(entry)
         for name in names() if kind in SPECIES else ():
             if name.startswith("kaw:") and name[4:] not in OWN:
                 continue
-            slot = found.setdefault(kind, {}).setdefault((entry["weight"], int(low), int(high)), [])
+            slot = found.setdefault(kind, {}).setdefault((entry["weight"], low, high), [])
             if name not in slot:
                 slot.append(name)
         if pool:                    # eine Gegend: auch die Arten des Spiels
-            identifier = bedrock.get(kind, f"{space}:{kind}") if kind not in SPECIES else f"{MOD}:{kind}"
-            row = [identifier, round(entry["weight"] * SPECIES.get(kind, {}).get("chance", 1), 2), int(low), int(high)]
+            row = [identifier(entry["type"]), round(entry["weight"] * SPECIES.get(kind, {}).get("chance", 1), 2), low, high]
             for name in names():
                 if name.startswith("kaw:") and name[4:] not in OWN and name[4:] not in END and row not in lands.setdefault(name[4:], {}).setdefault(pool, []):
                     lands[name[4:]][pool].append(row)
@@ -237,15 +259,15 @@ def rule(identifier: str, pool: str, conditions: list) -> dict:
 
 
 def greet(ctx, name: str) -> None:
-    """Gibt einem Wesen das Ereignis, an dem das Script erkennt, dass es von selbst erschienen ist (vorher geschieht, was sonst beim Erscheinen geschieht)."""
+    """Gibt einem Wesen das Ereignis, an dem das Script erkennt, dass es von selbst erschienen ist. (Es tut selbst nichts: Was sonst beim Erscheinen
+    geschieht – `minecraft:entity_spawned` –, löst das Spiel zusätzlich aus.)"""
     entity = json.loads((ctx.bp / f"entities/{name}.json").read_text(encoding="utf-8"))
-    events = entity["minecraft:entity"].setdefault("events", {})
-    events[NATURAL] = {"trigger": "minecraft:entity_spawned"} if "minecraft:entity_spawned" in events else {}
+    entity["minecraft:entity"].setdefault("events", {})[NATURAL] = {}
     ctx.rewrite("bp", f"entities/{name}.json", entity)
 
 
 #: Bodenarten, wie sie das Script kennt
-GROUNDS = {"grass": GRASS, "soil": DIRT, "sand": SAND, "shore": SAND + STONE + _blocks(_M, "mud"), "end": _blocks(_M, "end_stone")}
+GROUNDS = {"grass": GRASS, "soil": DIRT, "sand": SAND, "shore": SAND + STONE + _blocks(_M, "mud"), "end": _blocks(_M, "end_stone"), "snow": SNOW + ICE + STONE}
 
 
 def needs(name: str) -> dict:
@@ -299,6 +321,7 @@ def run(ctx):
     ctx.write("bp", "scripts/data/spawns.js", "// Erzeugt von tools/kaw/spawns.py aus den Biomen der Java-Mod.\n"
               + table("CHECKS", "Was nach dem natürlichen Erscheinen noch zu prüfen ist (mobs/arrival.js)", checks)
               + table("LANDS", "Gegend einer eigenen Welt -> Vorrat -> [Kennung, Gewicht, mindestens, höchstens] (mobs/realms.js)", lands)
+              + table("SITES", "Bauwerk -> Vorrat -> wer dort umgeht; eine leere Liste: niemand (mobs/haunts.js)", sites(ctx))
               + table("NEEDS", "Was eine Art dort braucht: wo (ground, air, water), Boden (GROUNDS), höchstens so hell, Höhe oder Tiefe unter dem Meeresspiegel, Obergrenzen nah und fern",
                       {i: needs(i.split(":")[1]) for i in guests})
               + table("GROUNDS", "Bodenarten", GROUNDS))
