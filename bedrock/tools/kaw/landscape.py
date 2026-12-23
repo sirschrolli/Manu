@@ -336,8 +336,9 @@ class Landscape:
 
     def _kelp_forest(self, name, java, placement, biomes, spots) -> None:
         """Tangwald: Riesentang und Seetang vom Grund bis knapp unter die Oberfläche, in der Mitte dichter, dazwischen Seegras."""
-        head, states = bedrock_state(self.ctx, K + "giant_kelp", {"age": "22"})
-        kelp = {"name": "minecraft:kelp", "states": {"kelp_age": 15}}
+        # ausgewachsen (Alter 25): Wüchse er noch, änderte sich in jedem Tangwald jede Sekunde ein Block, und das Gerät zeichnete den Chunk jedes Mal neu
+        head, states = bedrock_state(self.ctx, K + "giant_kelp", {"age": "25"})
+        kelp = {"name": "minecraft:kelp", "states": {"kelp_age": 25}}
         kinds = [[self.column(f"{name}_giant_{n}", K + "giant_kelp_plant", {"name": head, "states": states}, n), round(java["giant_share"] * 50)] for n in (2, 3)]
         kinds += [[self.column(f"{name}_kelp_{n}", kelp, kelp, n), round((1 - java["giant_share"]) * 25)] for n in (3, 4, 5, 7)]
         some = self.world.feature(f"{name}_one", "weighted_random_feature", {"features": kinds})
