@@ -1,8 +1,8 @@
 // Das Gerüst der Bosse in einem Griff: `import { defineBoss, … } from "../core/index.js"`. Anleitung: boss/README.md.
 import "./health.js";
 import "./music.js";
-import "./arena_rules.js";
 export { startArena, joinArena, changeStage, finish as endArena, arenaWorld, fightAt, fightOf, fights, bossIn, inside as inArena, spots, standing } from "./arena.js";
+export { protect } from "./arena_rules.js";
 export { withArea, work } from "./area.js";
 export { defineBoss, summonBoss, transform, bossOf, allBosses, definitionOf } from "./define.js";
 export { Boss, uproar } from "./boss.js";

@@ -5,12 +5,13 @@
 import { ask } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { define, give as banish, level } from "../../core/effects.js";
-import { everyoneIn } from "../../core/everyone.js";
-import { actionbar, t } from "../../core/text.js";
+import { everyone, everyoneIn } from "../../core/everyone.js";
+import { actionbar, t, tell } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { clamp } from "../../core/vec.js";
 import { AFFLICT, fighter, give } from "./foes.js";
 import { burst, chatColor, flat, line, sound } from "./fx.js";
+import { aimed, clearSight, hunted } from "./sight.js";
 import { unit } from "./space.js";
 
 const RANGE = 64, HEIGHT = 96;
@@ -80,7 +81,7 @@ export class SkyWard {
 
   fly() {
     const { boss, theme, bolt } = this, { target } = bolt;
-    if (!alive(target) || target.dimension.id !== boss.dimension.id) return void (this.bolt = undefined);
+    if (!alive(target) || target.dimension.id !== boss.dimension.id) return this.drop();
     bolt.t++;
     const at = target.location;
     const step = { x: at.x - bolt.last.x, y: at.y - bolt.last.y, z: at.z - bolt.last.z };
@@ -99,6 +100,7 @@ export class SkyWard {
         flat(dimension, "circle", from, 1.4, 1.4 + bolt.t / bolt.charge, 7, { color: theme.color, spin: 200 });
         line(dimension, "glow", from, at, { n: 30, color: theme.color, size: 0.12, ticks: 6 });
         burst(dimension, theme.sprite, from, { n: 5, radius: 1.5, speed: -3, ticks: 8 });
+        aimed(target, chatColor(theme.color), bolt.t / bolt.charge);
       }
       if (bolt.t < bolt.charge) return;
       bolt.state = "hunt";
@@ -114,6 +116,7 @@ export class SkyWard {
     if (bolt.state === "hunt" && bolt.lost >= 8) {
       bolt.state = "free";
       bolt.t = 106;
+      clearSight(target);
     }
     if (bolt.t > 120) return this.end(bolt.at);
     if (bolt.state === "hunt") {
@@ -124,6 +127,7 @@ export class SkyWard {
     const next = { x: bolt.at.x + bolt.dir.x * bolt.speed, y: bolt.at.y + bolt.dir.y * bolt.speed, z: bolt.at.z + bolt.dir.z * bolt.speed };
     line(dimension, "glow", bolt.at, next, { n: 7, color: theme.color, size: 0.3, ticks: 9, spread: 0.05 });
     if (bolt.t % 3 === 0) burst(dimension, theme.sprite, next, { n: 2, radius: 0.1, speed: 0.5 });
+    if (bolt.state === "hunt" && bolt.t % 4 === 1) hunted(target, chatColor(theme.color), next);
     if (bolt.t % Math.max(2, Math.round(Math.hypot(at.x - next.x, at.y - next.y, at.z - next.z) / 6)) === 0) sound(dimension, "kingdomsatwar:boss.sky_ward.ping", at, 0.7, 1);
     const near = Math.hypot(at.x - next.x, at.y + 0.6 - next.y, at.z - next.z);
     if (bolt.state === "hunt" && target.isGliding && near < 1.3 + bolt.speed * 0.5) return this.strike(target);
@@ -135,6 +139,10 @@ export class SkyWard {
   end(at) {
     burst(this.boss.dimension, this.theme.sprite, at, { n: 10, speed: 2 });
     sound(this.boss.dimension, "kingdomsatwar:boss.sky_ward.fizzle", at, 1.5, 1);
+    this.drop();
+  }
+  drop() {
+    if (this.bolt.target.isValid) clearSight(this.bolt.target);
     this.bolt = undefined;
   }
 
@@ -142,6 +150,7 @@ export class SkyWard {
     const { boss, theme } = this;
     const seconds = banish_(victim, 120 + theme.tier * 40);
     boss.hurt(victim, 6 + theme.tier * 2, "entityExplosion");
+    if (!alive(victim)) for (const player of everyone()) tell(player, "§7", t("death.attack.kingdomsatwar.sky_bolt", victim.name, boss.title));
     victim.clearVelocity();
     try {
       victim.applyImpulse({ x: this.bolt.dir.x * 0.3, y: theme.heavy ? -1 : -0.55, z: this.bolt.dir.z * 0.3 });
@@ -153,7 +162,7 @@ export class SkyWard {
     burst(boss.dimension, theme.sprite, victim.location, { n: 22, speed: 5 });
     burst(boss.dimension, "star", victim.location, { n: 14, speed: 6, color: theme.color });
     actionbar(victim, chatColor(theme.color), t("message.kingdomsatwar.sky_ward.banned", seconds));
-    this.bolt = undefined;
+    this.drop();
   }
 }
 
@@ -178,7 +187,15 @@ export function steer(dir, want, max) {
 
 // Solange der Bann hält, trägt keine Schwinge: Bedrock kann das Gleiten nicht abschalten, also bricht jeder Versuch in sich zusammen
 const grounded = new Map();
-define("flight_ban", { harmful: true, milk: false, start: entity => grounded.set(entity.id, entity), end: entity => grounded.delete(entity.id) });
+define("flight_ban", {
+  harmful: true, milk: false,
+  start: entity => grounded.set(entity.id, entity),
+  end(entity) {
+    if (!grounded.delete(entity.id) || !fighter(entity)) return;
+    actionbar(entity, "§b", t("message.kingdomsatwar.sky_ward.released"));
+    sound(entity.dimension, "kingdomsatwar:boss.sky_ward.release", entity.location, 0.8, 1);
+  },
+});
 every(2, () => {
   for (const [id, player] of grounded) {
     if (!player.isValid) {

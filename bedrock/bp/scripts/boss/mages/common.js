@@ -14,6 +14,7 @@ import { clamp, dist, flat, rand, randInt } from "../../core/vec.js";
 import { attack, blink, clear, fx, groundY, middle, raise, skyOf, unit } from "../core/index.js";
 import { imagesOf, mirror } from "./images.js";
 import { missile } from "./missiles.js";
+import { seal } from "./seal.js";
 import { CLIP, gather, TAU, tip } from "./tools.js";
 import { pull, room } from "./tower.js";
 
@@ -199,6 +200,7 @@ export function mage(element, { spell, reach = 30, strike, trap, ultimate, more 
         boss.data.keep = undefined;
         boss.pose("dormant", false);
         boss.setMode("water");
+        seal(boss);
         boss.gesture(CLIP.awaken);
         boss.say("chant", 2, 1);
         boss.sound("BEACON_ACTIVATE", 2, 0.7);

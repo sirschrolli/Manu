@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 sys.dont_write_bytecode = True
 COLORS = dict(zip("0123456789abcdefgpsuvw", ["#000000", "#0000aa", "#00aa00", "#00aaaa", "#aa0000", "#aa00aa", "#ffaa00", "#c6c6c6", "#555555", "#5555ff", "#55ff55", "#55ffff", "#ff5555",
@@ -199,7 +199,7 @@ ANCHOR = lambda a: (0 if "left" in a else 1 if "right" in a else 0.5, 0 if "top"
 
 def text_size(font, text, scale):
     lines = re.sub("§.", "", text).split("\n")
-    return max(font.getlength(line) for line in lines) * scale, 10 * scale * len(lines)
+    return max(sum(9 if "\ue000" <= c <= "\uf8ff" else font.getlength(c) for c in line) for line in lines) * scale, 10 * scale * len(lines)
 
 
 def collect(c, box, layer, out):
@@ -241,12 +241,15 @@ def paint(c, box, image, rp):
         scale = (c.props.get("font_scale_factor") or 1)
         pen = ImageDraw.Draw(image)
         f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", max(5, round(8 * scale * S)))
-        glyphs = {}
-        sheet = rp / "font/glyph_E3.png"
-        if sheet.is_file():
-            glyphs = {chr(0xE300 + i): Image.open(sheet).crop((i % 16 * 16, i // 16 * 16, i % 16 * 16 + 16, i // 16 * 16 + 16)) for i in range(32)}
+        glyphs = {}                                          # eigene Zeichen (font/glyph_E?.png), in der Farbe des Textes
+        for sheet in (rp / "font").glob("glyph_E?.png"):
+            page = Image.open(sheet).convert("RGBA")
+            side = page.width // 16
+            for part in {c for c in str(text) if ord(c) >> 8 == int(sheet.stem[-2:], 16)}:
+                i = ord(part) & 255
+                glyphs[part] = page.crop((i % 16 * side, i // 16 * side, i % 16 * side + side, i // 16 * side + side))
         for n, line in enumerate(str(text).split("\n")):
-            width = f.getlength(re.sub("§.", "", line))
+            width = sum(9 * scale * S if c in glyphs else f.getlength(c) for c in re.sub("§.", "", line))
             align = c.props.get("text_alignment", "left")
             px = x * S + (0 if align == "left" else (w * S - width) / (1 if align == "right" else 2))
             color = "#ffffff"
@@ -255,7 +258,7 @@ def paint(c, box, image, rp):
                     color = COLORS.get(part[1], "#ffffff")
                 elif part in glyphs:
                     side = round(9 * scale * S)
-                    image.alpha_composite(glyphs[part].convert("RGBA").resize((side, side), Image.NEAREST), (round(px), round((y + n * 10 * scale) * S)))
+                    image.alpha_composite(ImageChops.multiply(glyphs[part], Image.new("RGBA", glyphs[part].size, color)).resize((side, side), Image.NEAREST), (round(px), round((y + n * 10 * scale) * S)))
                     px += side
                 else:
                     pen.text((px + S * scale, (y + n * 10 * scale) * S + S * scale), part, "#202020", f)

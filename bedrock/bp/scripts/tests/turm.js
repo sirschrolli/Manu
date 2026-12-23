@@ -28,6 +28,40 @@ probe("turm", async ({ ok, equal, player, dimension, wait }) => {
     await wait(40);
     ok(mage.valid && mage.state === "sleep" && !fightOf(me), `er erwacht, obwohl der Spieler noch unten steht (${JSON.stringify(below)})`);
 
+    // von draußen angegriffen (niemand im Saal): Er kämpft in seinem Turm und versiegelt ihn, bis niemand mehr da ist
+    const floor = Math.floor(home.y) - 1, seals = () => {
+      let n = 0;
+      for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) n += dimension.getBlock({ x: Math.floor(home.x) + a, y: floor, z: Math.floor(home.z) + b })?.typeId === "kingdomsatwar:arcane_barrier";
+      return n;
+    };
+    const perch = { x: Math.floor(X) + 17, y: floor, z: Math.floor(Z) };
+    dimension.setBlockType(perch, "minecraft:stone");
+    me.teleport({ x: perch.x + 0.5, y: floor + 1, z: perch.z + 0.5 });
+    await wait(5);
+    mage.entity.applyDamage(4, { cause: "entityAttack", damagingEntity: me });
+    for (let i = 0; i < 40 && !mage.fighting; i++) await wait(5);
+    ok(mage.fighting && !arenaWorld(mage.dimension) && seals() >= 3, `kein Kampf im versiegelten Turm (${mage.state}, ${seals()} Siegel)`);
+    const wall = () => {
+      let n = 0;
+      for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) n += !dimension.getBlock({ x: Math.floor(home.x) + a, y: floor + 2, z: Math.floor(home.z) + b })?.isAir;
+      return n;
+    };
+    const walls = wall();
+    dimension.createExplosion({ x: home.x + 5, y: home.y + 1, z: home.z }, 4, { breaksBlocks: true });
+    await wait(5);
+    equal(wall(), walls, "Mauern nach einer Explosion im versiegelten Saal");
+    dimension.setBlockType(perch, "minecraft:air");
+    const away = { x: perch.x + 20, y: floor, z: perch.z };
+    dimension.setBlockType(away, "minecraft:stone");
+    me.teleport({ x: away.x + 0.5, y: floor + 1, z: away.z + 0.5 });
+    for (let i = 0; i < 90 && mage.state !== "sleep"; i++) await wait(5);
+    await wait(45);
+    ok(mage.state === "sleep" && !seals(), `das Siegel bleibt nach dem Rückzug (${mage.state}, ${seals()})`);
+    me.teleport(below);
+    dimension.setBlockType(away, "minecraft:air");
+    await wait(10);
+    body.heal();
+
     const enter = async () => {
       const hall = spots(dimension, { x: X, y: Y + Math.floor(b), z: Z }, [3, 6], 1)[0];
       me.teleport(hall, { facingLocation: home });

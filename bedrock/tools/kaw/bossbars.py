@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from . import skyward
 from .common import MOD
 
 BARS = {k: v for k, v in json.loads((Path(__file__).parent / "bossbars.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
@@ -218,5 +219,5 @@ def run(ctx):
         file.unlink(missing_ok=True)
         sheet(ctx, bar, entry["phases"]).save(file, optimize=True)
     ctx.write("bp", "scripts/data/bars.js", "// Erzeugt von tools/kaw/bossbars.py: die Bossleisten – Nummer im Kennzeichen, Farbe, Phasen, Namen.\nexport const BARS = {\n" + "".join(rows) + "};\n")
-    ctx.write("rp", "ui/kaw_bosse.json", screen(ctx))
+    ctx.write("rp", "ui/kaw_bosse.json", {**screen(ctx), **skyward.run(ctx)})
     ctx.report(f"{len(rows)} Bossleisten")

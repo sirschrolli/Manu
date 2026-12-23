@@ -1,5 +1,6 @@
 // Regeln der Kampfwelten: Nichts lässt sich bauen, abbauen oder sprengen, und wer dort stirbt, verliert alles, was er bei sich trägt – außer er trägt das
 // Licht der Unsterblichkeit (Frage „immortal“ an den Helden): Dann liegt beim Wiedererscheinen alles an seinem Platz (ImmortalKeep in Java).
+// `protect` stellt weitere Orte unter denselben Schutz.
 import { BlockTypes, GameMode, system, world } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
 import { actionbar, t, tell } from "../../core/text.js";
@@ -8,23 +9,34 @@ import { arenaWorld, toSpawn } from "./arena.js";
 
 const own = name => (name === "arcane_sphere" ? "message.kingdomsatwar.arena" : "message.kingdomsatwar.boss_arena");
 const creative = player => player.getGameMode() === GameMode.Creative;
-const deny = (event, player) => {
-  const name = arenaWorld(player.dimension);
-  if (!name || creative(player)) return false;
-  event.cancel = true;
-  soon(() => player.isValid && actionbar(player, "§5", t(`${own(name)}.forbidden`)));
-  return true;
-};
-const PLACES = /bucket$|flint_and_steel$|fire_charge$|spawn_egg$|boat$|minecart$|end_crystal$|armor_stand$|item_frame$|painting$|_seeds$|bone_meal$|_hoe$|_shovel$/;
+/** Weitere Orte, an denen gerade nichts verändert werden darf. */
+const wards = [];
+/** `active()`: Gibt es gerade solche Orte? `test(dimension, ort)`: Gehört er dazu? `color`, `key`: Farbe und Text für den, der es doch versucht. */
+export const protect = ward => void wards.push(ward);
+const wardAt = (dimension, at) => wards.find(({ active, test }) => active() && test(dimension, at));
 
-world.beforeEvents.playerBreakBlock.subscribe(guard("Regeln der Arena", event => void deny(event, event.player)));
+/** Verbietet etwas in einer Kampfwelt oder an einem geschützten Ort. */
+function deny(event, player, at) {
+  if (creative(player)) return;
+  const name = arenaWorld(player.dimension), ward = name ? { color: "§5", key: `${own(name)}.forbidden` } : wardAt(player.dimension, at);
+  if (!ward) return;
+  event.cancel = true;
+  soon(() => player.isValid && actionbar(player, ward.color, t(ward.key)));
+}
+const PLACES = /bucket$|flint_and_steel$|fire_charge$|spawn_egg$|boat$|minecart$|end_crystal$|armor_stand$|item_frame$|painting$|_seeds$|bone_meal$|_hoe$|_shovel$/;
+const AWAY = new Set(["minecraft:ender_pearl", "minecraft:chorus_fruit"]);
+
+world.beforeEvents.playerBreakBlock.subscribe(guard("Regeln der Arena", event => deny(event, event.player, event.block.location)));
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Regeln der Arena", event => {
-  const { itemStack, player } = event;
-  if (!itemStack || !arenaWorld(player.dimension)) return;
-  if (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId)) deny(event, player);
+  const { itemStack, player, block } = event;
+  if (itemStack && (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId))) deny(event, player, block.location);
 }));
+world.beforeEvents.itemUse.subscribe(event => {
+  if (AWAY.has(event.itemStack?.typeId) && !arenaWorld(event.source.dimension)) deny(event, event.source, event.source.location);
+});
 world.beforeEvents.explosion.subscribe(event => {
-  if (arenaWorld(event.dimension)) event.setImpactedBlocks([]);
+  if (arenaWorld(event.dimension)) return event.setImpactedBlocks([]);
+  if (wards.some(({ active }) => active())) event.setImpactedBlocks(event.getImpactedBlocks().filter(block => !wardAt(event.dimension, block.location)));
 });
 
 // ------------------------------------------------------------------------------------------------------------ Tod

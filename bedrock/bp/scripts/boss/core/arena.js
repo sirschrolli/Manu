@@ -131,7 +131,7 @@ export function spots(dimension, center, [min, max], count) {
 // ------------------------------------------------------------------------------------------------------------ Hineinziehen
 /** Wer am Hort steht und mitkommt. */
 export function challengers(dimension, focus, [radius, tall]) {
-  return dimension.getPlayers().filter(p => fighter(p) && !fightOf(p) && flat(p.location, focus) <= radius && Math.abs(p.location.y - focus.y) <= tall);
+  return dimension.getPlayers().filter(p => fighter(p) && !fightOf(p) && flat(p.location, focus) <= radius && Math.abs(p.location.y - focus.y) < tall);
 }
 function troops(players) {
   const ids = new Set(players.map(p => p.id)), found = new Map();

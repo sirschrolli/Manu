@@ -4,6 +4,8 @@ import { BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { stage, steel } from "./lib/boss.js";
 import { level } from "../core/effects.js";
+import { marked } from "../core/screen.js";
+import { octant } from "../boss/core/sight.js";
 import { allBosses, endArena, startArena, summonBoss } from "../boss/core/index.js";
 
 const ID = "kingdomsatwar:fire_dragon_boss";
@@ -70,6 +72,7 @@ probe("bossgeruest", async ({ ok, equal, player, dimension, wait }) => {
   // Himmelswacht: Wer zu lange gleitet, den holt der Bannpfeil herunter
   me.getComponent("minecraft:equippable").setEquipment("Chest", new ItemStack("minecraft:elytra"));
   body.heal();
+  const seen = new Set();                                    // was die Warnanzeige zeigt: erst die Winkel, dann den Pfeil
   let banned = false, glided = 0;
   for (let round = 0; round < 12 && !banned; round++) {
     me.teleport({ x: at.x + 20, y: at.y + 40, z: at.z - 20 });
@@ -78,11 +81,17 @@ probe("bossgeruest", async ({ ok, equal, player, dimension, wait }) => {
     for (let i = 0; i < 20 && !banned; i++) {
       await wait(1);
       if (me.isGliding) glided++;
+      if (marked(me, "kaw:bossV")) seen.add(marked(me, "kaw:bossP") ? "Pfeil" : "Winkel");
       banned = level(me, "flight_ban") > 0;
     }
   }
   ok(glided > 20, `der Probenspieler gleitet nicht (${glided} Ticks)`);
   ok(banned, "die Himmelswacht verhängt keinen Flugbann");
+  equal([...seen].sort(), ["Pfeil", "Winkel"], "Warnanzeige der Himmelswacht");
+  const south = { x: 0, y: 0, z: 1 };
+  equal([[0, 0, 9], [-5, 0, 1], [0, -5, 1], [5, 0, 1], [0, 5, 1], [0, 0, -5], [-5, 0, -5]].map(([x, y, z]) => octant(south, { x, y, z })), [0, 2, 4, 6, 0, 4, 3], "Richtungen des Pfeils");
+  await wait(40);
+  ok(!marked(me, "kaw:bossV"), "die Warnanzeige bleibt stehen");
   await act("glide", false);
   me.getComponent("minecraft:equippable").setEquipment("Chest", undefined);
 
