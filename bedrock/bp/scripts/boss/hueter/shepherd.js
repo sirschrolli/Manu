@@ -14,7 +14,7 @@ const lantern = boss => boss.point(-0.87, 3.1, 1.3);
 defineShot("irrlicht", {
   entity: "kingdomsatwar:soul_wisp", size: 0.7, radius: 1.1, seconds: 3, guided: true, life: 90, trail: undefined, push: 0.3, sound: say("wisp_hit", 1.6), hit: (e, s) => both(burn(s), ill("slowness", 40))(e),
   burst: ({ boss }, at) => fx.burst(boss.dimension, "fire", at, { n: 22, radius: 0.4, speed: 3.4, color: SOUL, glow: true }),
-  fly: shot => shot.age % 3 === 0 && fx.burst(shot.boss.dimension, "fire", shot.at, { n: 3, radius: 0.15, speed: 0.3, size: 0.26, ticks: 12, color: SOUL, glow: true }),
+  fly: shot => shot.age % 4 === 0 && fx.burst(shot.boss.dimension, "fire", shot.at, { n: 4, radius: 0.2, speed: 0.3, size: 0.26, ticks: 14, color: SOUL, glow: true }),
 });
 /** Die Glocke: ein Ring aus Klang. */
 const toll = (boss, damage) => {

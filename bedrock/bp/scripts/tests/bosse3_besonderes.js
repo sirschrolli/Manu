@@ -1,7 +1,8 @@
 // Was die Hüter auszeichnet und was man gegen sie tun kann: Panzer brechen, Lanze am Schild, wegsehen, das Rückspulen stören, von hinten treffen –
 // dazu Heimkehr und Schlaf, und dass sie nach dem Laden dort weitermachen, wo sie waren.
-import { EquipmentSlot, ItemStack } from "@minecraft/server";
+import { BlockVolume, EquipmentSlot, ItemStack } from "@minecraft/server";
 import { allBosses, summonBoss } from "../boss/core/index.js";
+import { emit, on } from "../core/bus.js";
 import { probe } from "./lib/probe.js";
 import { stage, steel } from "./lib/boss.js";
 
@@ -125,6 +126,65 @@ probe("bosse3_kuno", async t => {
   ok(boss.health.currentValue < front - 2, "auch von hinten kommt nichts durch");
   end();
 }, { seconds: 90 });
+
+/** Auf dem Totenacker steigen die Toten aus den Gräbern (er liegt in vier Richtungen), und seine Ernte heilt ihn. */
+probe("bosse3_nekromant", async t => {
+  const { ok, equal, dimension, wait } = t, { boss, me, at, face, calm, end } = await duel(t, "necromancer", 1600, { d: 9, size: 26 });
+  for (const yaw of [90, 180, 270]) {
+    emit("person_placed", { entity: boss.entity, place: { kind: "graveyard", x: Math.floor(at.x), y: at.y, z: Math.floor(at.z) }, occasion: "boss", details: { yaw } });
+    const { graves } = boss.data.keep;
+    equal(graves.length, 26, `Gräber bei ${yaw}`);
+    boss.dismiss();
+    await face(9);
+    boss.force("raise", me);
+    await wait(28);
+    const risen = dimension.getEntities({ location: at, maxDistance: 26 }).filter(e => /zombie|skeleton/.test(e.typeId));
+    ok(risen.length >= 3 && risen.every(({ location: l }) => graves.some(([x, , z]) => Math.hypot(x + 0.5 - l.x, z + 0.5 - l.z) < 1.2)), `die Toten steigen nicht aus den Gräbern (${yaw}: ${risen.length})`);
+  }
+  calm();
+  boss.health.setCurrentValue(boss.health.effectiveMax * 0.35);
+  await wait(6);
+  calm();
+  const weak = boss.health.currentValue;
+  ok(boss.minionCount() >= 3, "keine Diener zum Ernten");
+  boss.force("harvest", me);
+  await wait(36);
+  equal(boss.minionCount(), 0, "die Ernte lässt Diener übrig");
+  ok(boss.health.currentValue > weak + 5, `die Ernte heilt nicht (${weak.toFixed(0)} -> ${boss.health.currentValue.toFixed(0)})`);
+  end();
+}, { seconds: 60 });
+
+/** „Mein Name ist Niemand“: Ein Hieb auf Augenhöhe blendet den Zyklopen; geblendet trifft man ihn doppelt. */
+probe("bosse3_zyklop", async t => {
+  const { ok, equal, dimension, wait } = t, { boss, me, act, at, face, strike, end } = await duel(t, "cyclops", 1800, { d: 6, size: 20 }), feats = [];
+  on("feat", ({ id }) => feats.push(id));
+  await face(2.5);
+  await act("attack", boss.entity.id);
+  await wait(4);
+  ok(boss.attack?.name !== "blind", "ein Hieb vom Boden blendet ihn");
+  const clear = boss.health.currentValue;
+  strike(20);
+  await wait(3);
+  const plain = clear - boss.health.currentValue;
+  await wait(12);
+  await face(2.5);
+  const x = Math.floor(at.x + 2.5), z = Math.floor(at.z);
+  dimension.fillBlocks(new BlockVolume({ x, y: 230, z }, { x, y: 231, z }), "minecraft:stone");
+  me.teleport({ x: x + 0.5, y: 232, z: z + 0.5 }, { facingLocation: boss.center });
+  await wait(4);
+  await act("attack", boss.entity.id);
+  await wait(4);
+  equal(boss.attack?.name, "blind", "ein Hieb ins Auge blendet ihn nicht");
+  ok(feats.includes("adventure/nobody"), "der Fortschritt „Mein Name ist Niemand“ fehlt");
+  await wait(10);
+  const dim = boss.health.currentValue;
+  strike(20);
+  await wait(3);
+  ok(dim - boss.health.currentValue > plain * 1.8, `geblendet schadet ihm nicht alles doppelt (${plain.toFixed(1)} gegen ${(dim - boss.health.currentValue).toFixed(1)})`);
+  for (let i = 0; i < 40 && boss.attack?.name === "blind"; i++) await wait(5);
+  ok(boss.attack?.name !== "blind", "bleibt geblendet");
+  end();
+}, { seconds: 60 });
 
 /** Allein gelassen kehren sie heim und schlafen, heil und wie neu; geladen machen sie weiter, wo sie waren. */
 probe("bosse3_heimkehr", async t => {

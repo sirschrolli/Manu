@@ -1,4 +1,4 @@
-// Die Plätze der sechs Hüter: Hüterstein, Hexenkessel, Seelenglocke, Sternengelege, Uhrwerkherz und Rabenbanner. Kommt jemand auf achtundvierzig Blöcke
+// Die Plätze der Hüter: Hüterstein, Hexenkessel, Seelenglocke, Sternengelege, Uhrwerkherz, Rabenbanner, Flammenaltar, Leerenthron und Orgelpult. Kommt jemand auf achtundvierzig Blöcke
 // heran, steht der Hüter dort und schläft (er weckt sich selbst, wenn jemand nah genug ist); wer noch weiter weg ist, bekommt eine Ahnung. Ist er besiegt,
 // bleibt der Platz still – bis jemand die richtige Gabe bringt. Was der Block selbst weiß, steht in seinem Zustand „kaw:phase“: schläft, wach, besiegt.
 //
@@ -24,6 +24,13 @@ const SHRINES = {
   clock_heart: { boss: "hour_warden", home: [0, 1, 0], yaw: 0, gift: `${OWN}chronit`, warn: 32, color: 0xffc86a, sound: [voice("hour_warden", "ambient"), 1.4, 0.8], look: "glow" },
   raven_banner: { boss: "robber_knight", home: [2, 0, 2], turned: true, gift: "minecraft:banner", data: 0, warn: 34, color: 0xe4c254, sound: ["HORSE_ANGRY", 2, 0.7], look: "dust", rise: [voice("robber_knight", "horn"), 3, 0.9],
     tear: `${OWN}block.raven_banner.tear`, phases: ["guarded", "awake", "fallen"], texts: ["hint", "awake", "fallen"] },
+  // Priesterin und König: vor ihrem Altar oder Thron, je nachdem, wohin er blickt (`back`: Sie wendet sich ihm zu)
+  flame_altar: { boss: "ignara", home: [0, 0.6, 2], turned: true, back: true, gift: `${OWN}fire_opal`, warn: 34, color: 0xff9a3a, sound: [voice("ignara", "pray"), 1.6, 1], look: "flame", phases: ["praying", "awake", "defeated"],
+    rise: [`${OWN}block.flame_altar.ignite`, 2.5, 1], tear: "FIRE_EXTINGUISH" },
+  void_throne: { boss: "phasmor", home: [0, 0, 5], turned: true, gift: `${OWN}phasit`, warn: 34, color: 0x3fe6cc, sound: [voice("phasmor", "guard"), 1.6, 0.9], look: "glow", phases: ["guarded", "awake", "defeated"],
+    rise: [`${OWN}block.void_throne.kindle`, 2.5, 1], tear: `${OWN}block.void_throne.kindle` },
+  organ_desk: { boss: "sordin", home: [0, 0, 1], turned: true, back: true, gift: `${OWN}echo_crystal`, warn: 36, color: 0x29dfeb, sound: [voice("sordin", "organ"), 1.6, 0.9], look: "glow", phases: ["guarded", "awake", "silenced"],
+    texts: ["hint", "awake", "silenced"], rise: [`${OWN}block.organ_desk.kindle`, 2.5, 1] },
 };
 const PHASES = ["sleeping", "awake", "defeated"], TEXTS = ["hint", "awake", "defeated"];
 const SLEEPS = 0, AWAKE = 1, BEATEN = 2, STATE = "kaw:phase";
@@ -43,13 +50,13 @@ const peaceful = () => world.getDifficulty() === Difficulty.Peaceful;
 const beaten = book("kaw:schreine", () => ({}));
 const missing = new Map(), warned = new Map();
 
-/** Sein Platz: { at, yaw } – neben dem Rabenbanner je nachdem, wohin es weht. */
+/** Sein Platz: { at, yaw } – bei Banner, Altar und Thron (`turned`) je nachdem, wohin sie blicken: [links, hoch, davor]. */
 export function homeOf(core) {
   const shrine = SHRINES[nameOf(core)], { x, y, z } = core.location, [a, b, c] = shrine.home;
   const middle = { x: x + 0.5, y, z: z + 0.5 };
   if (shrine.turned) {
-    const yaw = YAW[core.permutation.getState("minecraft:cardinal_direction")] ?? 0, at = bodyPoint(middle, yaw, a, b, c);
-    return { at: { ...at, y: groundY(core.dimension, { ...at, y: y + 0.5 }, 1, 6) ?? y }, yaw };
+    const yaw = YAW[core.permutation.getState("minecraft:cardinal_direction")] ?? 0, at = bodyPoint(middle, yaw, a, 0, c);
+    return { at: { ...at, y: (groundY(core.dimension, { ...at, y: y + 0.5 }, 1, 6) ?? y) + b }, yaw: shrine.back ? yaw + 180 : yaw };
   }
   const at = { x: middle.x + a, y: y + b, z: middle.z + c };
   if (!shrine.floats && b <= 0 && (a || c)) at.y = groundY(core.dimension, { ...at, y: at.y + 1.2 }, 0.5, 5) ?? at.y;

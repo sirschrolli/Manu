@@ -6,8 +6,9 @@ import { probe } from "./lib/probe.js";
 import { stage, steel } from "./lib/boss.js";
 import { trials } from "./lib/bosse3.js";
 
-const said = [];
+const said = [], feats = [];
 for (const name of ["boss_started", "boss_defeated", "boss_left", "boss_asleep"]) on(name, e => said.push([name, e.lair]));
+on("feat", ({ id }) => feats.push(id));
 
 probe("bosse3_manuel", t => trials(t, {
   dungeon_master: { size: 30, spots: { melee: 2.4, die: 9, traps: 8, encounter: 8, curse: 8, slam: 4, move: 9, screen: 8 }, maybe: ["nat20"], linger: { die: 80, screen: 80 } },
@@ -82,6 +83,7 @@ probe("bosse3_halle", async ({ ok, equal, player, dimension, wait }) => {
   await wait(90);
   ok(!alive(boss.entity) && !roomBoss("probe/manuel"), "steht nach dem Sieg noch da");
   equal(said.filter(([n, l]) => n === "boss_defeated" && l === "probe/manuel").length, 1, "boss_defeated mit Kennung");
+  ok(feats.includes("adventure/dungeon_master"), "der Fortschritt für den Sieg fehlt");
   // vor dem Schlund kämpft er nicht
   const guide = placeManuel(dimension, { x: at.x - 6, y, z: at.z }, 90);
   me.teleport({ x: at.x - 4, y, z: at.z });

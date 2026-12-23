@@ -2,7 +2,7 @@
 // dann ansieht, erstarrt), hängt ein Pendel über sein Ziel und spult sich zurück, wenn ihn niemand stört. Zahlen und Ablauf wie in Java (HourWardenEntity).
 import { actionbar, t as text } from "../../core/text.js";
 import { full } from "../../gear/armor.js";
-import { attack, clear, fx, groundY, skyOf, spin, toward } from "../core/index.js";
+import { attack, clear, fx, groundY, skyOf, spin, toward, wallAt } from "../core/index.js";
 import { backOf } from "./arts.js";
 import { by, guardian, pace, ripple, tell } from "./guardian.js";
 import { flat, footing, height, hold, ill, isPlayer, middle, places, play, rand, sparks } from "./tools.js";
@@ -45,32 +45,45 @@ function slash(boss, damage, radius, half, side) {
   }
 }
 
-/** Ein Zahnrad rollt über das Zifferblatt, prallt an Wänden und am Rand ab und zerspringt nach viereinhalb Sekunden. */
+/**
+ * Ein Zahnrad rollt über das Zifferblatt, prallt an Wänden und am Rand ab und zerspringt nach viereinhalb Sekunden. Das Spiel bewegt es (so gleitet es auf
+ * jedem Bildschirm), hier wird es nur gelenkt.
+ */
 function roll(boss, from, dir, speed, damage) {
   const e = boss.summon("kingdomsatwar:clock_gear", from);
   if (!e) return;
-  const { dimension } = boss, at = { ...from }, v = { x: dir.x * speed, z: dir.z * speed }, hits = new Map();
+  const { dimension } = boss, v = { x: dir.x * speed, z: dir.z * speed }, hits = new Map();
+  let at = { ...from }, ground = from.y, free = 0;
+  const heart = () => ({ x: at.x, y: at.y + 0.7, z: at.z });
+  const blocked = (x, z) => !clear(dimension, heart(), { x: at.x + x * 2, y: at.y + 0.7, z: at.z + z * 2 });
   const clang = volume => {
     play(boss, say("gear_hit", volume, rand(0.9, 1.2)), at);
-    fx.burst(dimension, "spark", { ...at, y: at.y + 0.6 }, { n: 7, radius: 0.3, speed: 3, size: 0.22, color: GOLD });
+    fx.burst(dimension, "spark", heart(), { n: 7, radius: 0.3, speed: 3, size: 0.22, color: GOLD });
+    return true;
   };
   boss.during(90, i => {
     if (!e.isValid) return false;
-    const next = { x: at.x + v.x, y: at.y, z: at.z + v.z }, heart = { ...at, y: at.y + 0.7 };
-    if (!clear(dimension, heart, { x: heart.x + v.x * 2, y: heart.y, z: heart.z })) [v.x, next.x] = [-v.x, at.x], clang(0.8);
-    if (!clear(dimension, heart, { x: heart.x, y: heart.y, z: heart.z + v.z * 2 })) [v.z, next.z] = [-v.z, at.z], clang(0.8);
-    const c = boss.arena, x = next.x - c.x, z = next.z - c.z, d = Math.hypot(x, z), out = d > 0.01 ? (v.x * x + v.z * z) / d : 0;
+    if (i) at = e.location;
+    let turned = !i;
+    const c = boss.arena, x = at.x + v.x - c.x, z = at.z + v.z - c.z, d = Math.hypot(x, z), out = d > 0.01 ? (v.x * x + v.z * z) / d : 0;
     if (d > 14.8 && out > 0) {
       v.x -= 2 * out * x / d;
       v.z -= 2 * out * z / d;
-      clang(0.6);
+      turned = clang(0.6);
     }
-    const ground = groundY(dimension, next, 1.2, 4);
+    // wie weit der Weg frei ist, sagt ein einziger Strahl; erst kurz vor einer Wand wird jeden Tick nachgesehen
+    if ((free -= speed) <= 0) {
+      if (blocked(v.x, 0)) [v.x, turned] = [-v.x, clang(0.8)];
+      if (blocked(0, v.z)) [v.z, turned] = [-v.z, clang(0.8)];
+    }
+    if (turned) e.setRotation({ x: 0, y: Math.atan2(-v.x, v.z) * 180 / Math.PI });
+    if (turned || (free <= 0 && i % 4 === 0)) free = (wallAt(dimension, heart(), { x: v.x / speed, y: 0, z: v.z / speed }, 14) ?? 14) - speed * 3;
+    if (i % 3 === 0) ground = groundY(dimension, { x: at.x + v.x * 2, y: at.y, z: at.z + v.z * 2 }, 1.2, 4);
     if (ground === undefined) return false;
-    Object.assign(at, next, { y: Math.max(ground, at.y - 0.6) });
-    e.teleport(at, { rotation: { x: 0, y: Math.atan2(-v.x, v.z) * 180 / Math.PI } });
-    if (i % 7 === 0) play(boss, say("gears", 0.6, 1.6), at);
-    if (i % 4 === 0) fx.burst(dimension, "glow", { ...at, y: at.y + 0.3 }, { n: 3, radius: 0.3, speed: 0.6, size: 0.16, color: AMBER });
+    e.clearVelocity();
+    e.applyImpulse({ x: v.x, y: Math.max(-0.6, ground - at.y), z: v.z });
+    if (i % 9 === 0) play(boss, say("gears", 0.6, 1.6), at);
+    if (i % 6 === 0) fx.burst(dimension, "glow", { x: at.x, y: at.y + 0.3, z: at.z }, { n: 4, radius: 0.3, speed: 0.6, size: 0.16, color: AMBER });
     for (const foe of boss.around(at, 1.1, 1.4)) {
       if (i - (hits.get(foe.id) ?? -99) < 15) continue;
       hits.set(foe.id, i);
@@ -82,7 +95,7 @@ function roll(boss, from, dir, speed, damage) {
   }, () => {
     boss.minions.delete(e.id);
     if (e.isValid) e.remove();
-    fx.burst(dimension, "star", { ...at, y: at.y + 0.6 }, { n: 20, radius: 0.4, speed: 4, color: GOLD, size: 0.3 });
+    fx.burst(dimension, "star", heart(), { n: 20, radius: 0.4, speed: 4, color: GOLD, size: 0.3 });
     play(boss, say("gear_hit", 1, 0.7), at);
   });
 }

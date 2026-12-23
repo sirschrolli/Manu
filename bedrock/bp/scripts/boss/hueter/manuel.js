@@ -4,6 +4,7 @@
 //
 // Vor einem Schlund stehen und nach der Stufe fragen darf er auch: `placeManuel(dimension, at, yaw)` stellt ihn dort auf (er kämpft dann nicht), und wer
 // ihn anspricht, kommt bei `manuelAtGate((entity, player) => …)` an.
+import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { actionbar, t as text, tell } from "../../core/text.js";
 import { clamp } from "../../core/vec.js";
@@ -386,6 +387,7 @@ defineBoss(ID, {
       if (i === 1) {
         boss.say("death", 3);
         says(boss, "defeated");
+        for (const player of boss.players(40)) emit("feat", { player, id: "adventure/dungeon_master" });
       }
       if (i % 5 === 0) sparks(boss, { sprite: "glow", color: VIOLET }, boss.center, { n: 8, radius: 0.7, speed: 0.8, lift: 0.8 });
       if (i === 24) clatter(boss);

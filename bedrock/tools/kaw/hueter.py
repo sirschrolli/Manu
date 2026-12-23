@@ -366,6 +366,27 @@ def stances(ctx, looks):
             change(ctx, "bp", f"entities/{name}.json", server)
 
 
+#: Wer im Schlaf betet, kniet oder spielt: In Java ist das ihr „Angriff“ 1. Hier wird daraus die Haltung „dormant“ – sie bleibt, wer auch immer später kommt.
+SLEEPERS = ["ignara", "phasmor", "sordin"]
+
+
+def sleepers(ctx, looks):
+    poses = looks.parts["POSES"]
+    for name in SLEEPERS:
+        bits = poses.setdefault(name, {})
+        bit = bits.setdefault("dormant", len(bits))
+
+        def client(data, bit=bit):
+            animate = data["minecraft:client_entity"]["description"]["scripts"]["animate"]
+            if not any(isinstance(entry, dict) and "attack_1" in entry for entry in animate):
+                animate.append({"attack_1": f"math.mod(math.floor(query.property('kingdomsatwar:poses') / {2 ** bit}), 2)"})
+        change(ctx, "rp", f"entity/{name}.entity.json", client)
+
+        def server(data, top=2 ** len(bits) - 1):
+            data["minecraft:entity"]["description"].setdefault("properties", {})["kingdomsatwar:poses"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
+        change(ctx, "bp", f"entities/{name}.json", server)
+
+
 # ---------------------------------------------------------------------------------------------------------------- Kuno zu Pferd und zu Fuß
 def box(u, v, corner, size, grow, pivot, scale=2) -> dict:
     """Ein Kasten wie in Java (texOffs, addBox, CubeDeformation) an einem Drehpunkt; das Bild ist doppelt so groß wie in Java."""
@@ -598,6 +619,7 @@ def run(ctx):
     looks = Looks(ctx)
     count = gestures(ctx, looks)
     stances(ctx, looks)
+    sleepers(ctx, looks)
     steps(ctx)
     knight(ctx)
     clockwork(ctx, looks)

@@ -81,7 +81,7 @@ export function guardian(name, { key = name, arena, leash = arena + 8, wakeAt, r
         boss.data.keep = { ...boss.data.keep, yaw: boss.yaw };
         if (floats) boss.setMode("water");
         sleeps(boss, false);
-        boss.gesture("attack_2");
+        boss.gesture(awaken.clip ?? "attack_2");
         awaken.start?.(boss);
       },
       tick(boss, i) {

@@ -78,6 +78,15 @@ export function drag(boss, victim, to, strength, near = 1.6) {
   boss.fling(victim, { x: d.x * strength, y: 0, z: d.z * strength });
 }
 
+/** Reißt jemanden zu ihm heran: `k` Blöcke je Tick, mindestens `up` in die Höhe. */
+export function reel(boss, victim, k, up = -9) {
+  const d = toward(victim.location, boss.pos), v = victim.getVelocity();
+  boss.fling(victim, { x: d.x * k - v.x, y: Math.max(0, up - v.y), z: d.z * k - v.z });
+}
+export const clampTo = (v, most) => Math.max(-most, Math.min(most, v));
+/** Der Boden seines Platzes (für alle, die darüber schweben). */
+export const floorOf = boss => (boss.data.floor ??= boss.ground(boss.arena, 1, 6).y);
+
 // ------------------------------------------------------------------------------------------------------------ Diener
 const LENT = "kaw:diener";
 let lent = 0;
