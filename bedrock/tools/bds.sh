@@ -21,7 +21,7 @@ fi
 WELT=probe
 lauf() { # lauf SEKUNDEN MUSTER – startet, wartet auf das Muster, beendet
   rm -f ein; mkfifo ein; : > ausgabe.txt
-  ( LD_LIBRARY_PATH=. ./bedrock_server < ein > ausgabe.txt 2>&1; echo "ENDE $?" >> ausgabe.txt ) &
+  ( LD_LIBRARY_PATH=. ./bedrock_server < ein 2>&1 | python3 -u "$HIER/spur.py" > ausgabe.txt; echo "ENDE ${PIPESTATUS[0]}" >> ausgabe.txt ) &
   exec 3> ein
   local an=0 aus=0
   for _ in $(seq 1 "$1"); do

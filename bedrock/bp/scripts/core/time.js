@@ -21,10 +21,14 @@ const gone = args => args.some(arg => {
   }
 });
 
+/** Nur für Proben: Wer hier etwas einträgt, erfährt, was gerade beginnt (tests/lib/spur.js). */
+export const trail = { say: undefined };
+
 /** Dieselbe Funktion, nur dass ein Fehler darin gemeldet statt geworfen wird. */
 export function guard(name, fn) {
   return (...args) => {
     try {
+      trail.say?.(name);
       const result = fn(...args);
       if (result instanceof Promise) result.catch(error => gone(args) || report(name, error));
       return result;

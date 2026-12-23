@@ -4,6 +4,7 @@
 import { EntityTypes, ItemStack, ItemTypes, system, world } from "@minecraft/server";
 import { bring } from "../../admin/landing.js";
 import { probe } from "../lib/probe.js";
+import { record } from "../lib/spur.js";
 
 const MINUTES = 18, WORLDS = ["overworld", "nether", "the_end", "kingdomsatwar:shadow_world", "kingdomsatwar:the_void", "kingdomsatwar:fae_realm", "kingdomsatwar:the_abyss", "kingdomsatwar:urmeer"];
 const pick = list => list[Math.floor(Math.random() * list.length)], near = (at, r) => ({ x: at.x + (Math.random() - 0.5) * 2 * r, y: at.y, z: at.z + (Math.random() - 0.5) * 2 * r });
@@ -101,6 +102,7 @@ probe("Dauerlauf", async context => {
   const { ok, dimension, wait } = context, start = Date.now(), until = start + MINUTES * 60000;
   for (const rule of ["domobspawning true", "dodaylightcycle true", "doweathercycle true"]) dimension.runCommand(`gamerule ${rule}`);
   world.setTimeOfDay(9000);
+  console.warn(`[KAW] Fahrtenschreiber: ${record()} Eingriffe`);
   const watch = (async () => {
     let tick = system.currentTick, from = Date.now(), slow = 0, most = 0;
     while (Date.now() < until) {
