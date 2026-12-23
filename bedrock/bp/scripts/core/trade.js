@@ -8,7 +8,11 @@
 //     make: async ({ player, trader, offer }) => …      Waren, die erst beim Handel entstehen (`offer.special`: Karten, Rezepte, Söldner): der Stapel,
 //                                                `true` (schon erledigt) oder nichts – dann kostet es auch nichts
 //     alike: id => [id, …],                      Kennungen, die er für dieselbe Ware nimmt      free: true      alles umsonst
+//     extra: () => [{ text, icon, run }],        Zeilen ganz oben (danach geht das Fenster wieder auf, wenn `run` etwas zurückgibt)
+//     stock: (player, offer) => n, take: (player, offer, n) => …       wo die Ware nicht einfach im Inventar liegt (Fische im Beutel)
+//     voices: { ambient (auch: open), yes, no },  eigene Stimmen (Vampire, Meervolk); was fehlt, bleibt still
 //   })
+// `offers` darf auch eine Funktion sein (sie wird vor jedem Fenster gefragt); ein Angebot darf `name` und `icon` selbst nennen.
 //
 // Der Rabatt kommt vom Ansehen (`ask("reputation")`), vom Feilschen (`stat(player, "haggle")`) und von `answer("trade_discount", ({ player, trader }) =>
 // Prozent)`. Nach jedem Handel: `traded { player, trader, kind, offer, times }`, dazu Ansehen und die Strichliste „trade“.
@@ -92,21 +96,23 @@ export function goods([id, amount, more]) {
   }
   return stack;
 }
-const label = ([id, , more]) => (more?.n ? t(more.n) : nameOf(more?.l && !id.startsWith("kingdomsatwar:") ? goods([id, 1, more])?.localizationKey ?? id : id));
-const picture = ([id, , more]) => (id === "minecraft:filled_map" ? "textures/items/map_filled" : iconOf(more?.i ? `minecraft:${more.i}` : id));
+/** Besonderes benennt, wer es kennt: `answer("trade_label", ({ id, more }) => Text)` (Verzauberungen, Tränke, Rezepte). */
+export const label = ([id, , more]) => (more && ask("trade_label", { id, more })) ?? (more?.n ? t(more.n) : nameOf(more?.l && !id.startsWith("kingdomsatwar:") ? goods([id, 1, more])?.localizationKey ?? id : id));
+export const picture = ([id, , more]) => (id === "minecraft:filled_map" ? "textures/items/map_filled" : iconOf(more?.i ? `minecraft:${more.i}` : id));
 
 // ------------------------------------------------------------------------------------------------ Fenster
 const voice = (trader, { woman, voices }, word) => {
-  const id = voices ? voices[word === "ambient" ? "open" : word] : `entity.human_${woman ? "female" : "male"}.${word}`;
+  const id = voices ? voices[word] ?? (word === "ambient" ? voices.open : undefined) : `entity.human_${woman ? "female" : "male"}.${word}`;
   if (id) sound(trader.dimension, id, trader.location, { volume: 0.6, pitch: 0.94 + Math.random() * 0.12 });
 };
 
 /** Öffnet das Handelsfenster; es kommt nach jedem Handel wieder, bis der Spieler es schließt. */
 export async function openTrade(player, trader, options) {
-  const { kind, variant = 0, title, about } = options, offers = options.offers ?? offersOf(kind, variant);
+  const { kind, variant = 0, title, about } = options;
   voice(trader, options, "ambient");
   for (;;) {
     if (!player.isValid || !trader.isValid) return;
+    const offers = typeof options.offers === "function" ? options.offers() : options.offers ?? offersOf(kind, variant);
     const { left, wait } = shop(trader), free = options.free ?? ask("trade_free", { player, trader }, false), percent = free ? 0 : discount(player, trader);
     const head = [...(about ? [join("§7", about)] : [])];
     if (wait) head.push(join("§c", t("gui.kingdomsatwar.trade.closed")), join("§7", t("gui.kingdomsatwar.trade.opens_in", span(wait))));
@@ -117,40 +123,40 @@ export async function openTrade(player, trader, options) {
       head.push(join("§7", t("kaw.trade.purse"), " ", price(total(player))));
     }
     const rows = wait ? [] : offers.map(found => row(player, trader, options, priced(found, percent, free), left));
-    const again = await list(player, { title, body: lines(...head), entries: [...rows, { text: t("kaw.trade.bye"), run: () => false }] });
+    const again = await list(player, { title, body: lines(...head), entries: [...(options.extra?.() ?? []), ...rows, { text: t("kaw.trade.bye"), run: () => false }] });
     if (!again) return;
   }
 }
 
 const alike = (options, id) => options.alike?.(id) ?? [id];
-const stock = (player, options, id) => alike(options, id).reduce((sum, other) => sum + count(player, other), 0);
+const stock = (player, options, found) => options.stock?.(player, found) ?? alike(options, found.give[0]).reduce((sum, other) => sum + count(player, other), 0);
 
 function row(player, trader, options, found, left) {
   const selling = !!found.give, thing = found.give ?? found.get, amount = thing[1];
-  const what = amount > 1 ? join(`${amount} × `, label(thing)) : label(thing);
+  const name = found.name ?? label(thing), what = amount > 1 ? join(`${amount} × `, name) : name;
   let info;
   if (selling) {
-    const have = stock(player, options, thing[0]);
+    const have = stock(player, options, found);
     info = join(have >= amount ? "§2" : "§8", t("kaw.trade.sell"), " ", price(found.earn), "§8 · ", t("kaw.trade.have", have));
   } else info = canAfford(player, found.pay) ? join("§8", t("kaw.trade.buy"), " ", price(found.pay)) : join("§4", t("kaw.trade.poor"), " ", price(found.pay));
-  return { text: what, info, icon: picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) };
+  return { text: what, info, icon: found.icon ?? picture(thing), run: () => deal(player, trader, options, found, left).then(() => true) };
 }
 
 /** Warum es nicht geht – oder nichts, wenn es geht. */
 function refusal(player, trader, options, found, times) {
   if (!trader.isValid || dist(player.location, trader.location) > REACH) return "too_far";
   if (shop(trader).wait) return "closed";
-  if (found.give && stock(player, options, found.give[0]) < found.give[1] * times) return "missing_items";
+  if (found.give && stock(player, options, found) < found.give[1] * times) return "missing_items";
   return canAfford(player, found.pay * times) ? undefined : "missing_coins";
 }
 
 async function deal(player, trader, options, found, left) {
   let times = 1;
   // mehr davon auf einmal: ein Schieber, statt oft zu tippen
-  const most = found.special ? 1 : Math.min(left, found.give ? Math.floor(stock(player, options, found.give[0]) / found.give[1]) : found.pay ? Math.floor(total(player) / found.pay) : left);
+  const most = found.special ? 1 : Math.min(left, found.give ? Math.floor(stock(player, options, found) / found.give[1]) : found.pay ? Math.floor(total(player) / found.pay) : left);
   if (most > 1) {
     const thing = found.give ?? found.get;
-    const answer = await form(player, { title: label(thing), fields: [{ type: "slider", label: join(t("kaw.trade.times"), " (", thing[1] > 1 ? `${thing[1]} × ` : "", price(found.give ? found.earn : found.pay), ")"), min: 1, max: most, value: 1 }], submit: t(found.give ? "kaw.trade.sell.do" : "kaw.trade.buy.do") });
+    const answer = await form(player, { title: found.name ?? label(thing), fields: [{ type: "slider", label: join(t("kaw.trade.times"), " (", thing[1] > 1 ? `${thing[1]} × ` : "", price(found.give ? found.earn : found.pay), ")"), min: 1, max: most, value: 1 }], submit: t(found.give ? "kaw.trade.sell.do" : "kaw.trade.buy.do") });
     if (!answer) return;
     times = Math.round(answer[0]);
   }
@@ -166,7 +172,8 @@ async function deal(player, trader, options, found, left) {
   }
   if (found.give) {
     let rest = found.give[1] * times;
-    for (const id of alike(options, found.give[0])) rest -= rest > 0 ? take(player, id, rest) : 0;
+    if (options.take && options.stock?.(player, found) !== undefined) options.take(player, found, rest);
+    else for (const id of alike(options, found.give[0])) rest -= rest > 0 ? take(player, id, rest) : 0;
   }
   pay(player, found.pay * times, "trade");
   if (made instanceof ItemStack) hand(player, made);

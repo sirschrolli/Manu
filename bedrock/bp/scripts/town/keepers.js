@@ -1,18 +1,19 @@
-// Leute mit einem festen Platz: der Gildenherold auf dem Dorfplatz (seine Aufträge: story/board.js), der Dungeonhändler an seinem dunklen Stand, der
-// Archäologe an seiner Grabung. Sie bleiben, wo sie hingehören, gehen dort ein paar Schritte auf und ab, sehen an, wer sie anspricht, und nichts
-// kann ihnen etwas anhaben. Über ihnen steht, wer sie sind.
+// Leute mit einem festen Platz im Dorf: der Gildenherold auf dem Dorfplatz (seine Aufträge: story/board.js) und der Dungeonhändler an seinem dunklen
+// Stand. Sie bleiben, wo sie hingehören, gehen dort ein paar Schritte auf und ab, sehen an, wer vorbeikommt, und nichts kann ihnen etwas anhaben.
+// Über ihnen steht, wer sie sind. (Der Archäologe gehört zu finds/digs.js.)
 import { look } from "../core/body.js";
 import { on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
-import { kind } from "../core/kinds.js";
 import { bodyOf, face, go, mind, rethink } from "../core/mind.js";
 import { t } from "../core/text.js";
 import { STROLL, standNear } from "../core/walk.js";
 import { TITLES } from "../data/town_goods.js";
 import { hold, serve, serving } from "./people.js";
 import { A, P } from "./state.js";
-import { openTrade, traderOf } from "./trade.js";
+import { talk } from "../craft/talk.js";
+import { openShop, traderOf } from "./shop.js";
+import { busy } from "./traders.js";
 import { folkName } from "./types.js";
 
 const K = "kingdomsatwar:";
@@ -20,12 +21,11 @@ const K = "kingdomsatwar:";
 const KEEPERS = {
   [`${K}guild_herald`]: { radius: 6, stray: 16, color: "§6" },
   [`${K}dungeon_trader`]: { radius: 1, stray: 4, tool: "minecraft:soul_lantern", color: "§d", trades: "dungeon_trader" },
-  [`${K}archaeologist`]: { radius: 4, stray: 10, tool: "minecraft:brush", color: "§6", trades: "archaeologist" },
 };
 
 const read = entity => JSON.parse(entity.getDynamicProperty("kaw:keeper") ?? "null");
 /** Stellt ihn auf: Gesicht, Name, Platz. */
-export function place(entity, { variant = Math.floor(Math.random() * 3), home = entity.location, name } = {}) {
+export function place(entity, { variant = entity.getProperty("kingdomsatwar:look") ?? 0, home = entity.location, name } = {}) {
   const face = variant % 3, own = { v: 1, look: face, name: name ?? folkName(face, Math.floor(Math.random() * 1000)), home: A(home) };
   entity.setDynamicProperty("kaw:keeper", JSON.stringify(own));
   look(entity, face);
@@ -82,7 +82,7 @@ for (const [id, { trades }] of Object.entries(KEEPERS)) {
   if (!trades) continue;
   traderOf(id, entity => {
     const body = bodyOf(entity);
-    return body && { key: trades, name: body.own.name, sort: t(`villager.kingdomsatwar.profession.${trades}${body.woman ? ".female" : ""}`), woman: body.woman };
+    return body && { kind: trades, name: body.own.name, sort: t(`villager.kingdomsatwar.profession.${trades}${body.woman ? ".female" : ""}`), woman: body.woman };
   });
-  kind(id, { interact: (entity, player, event) => event?.beforeItemStack?.typeId !== "minecraft:name_tag" && openTrade(player, entity) });
+  talk(id, (entity, player) => busy(player) || openShop(player, entity));
 }

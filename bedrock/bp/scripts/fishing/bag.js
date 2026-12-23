@@ -146,12 +146,18 @@ export function upgrade(player) {
   save(slot, bag);
   return true;
 }
+const ofRarity = rarity => id => find(id)?.rarity === rarity;
+const looseFish = (player, rarity) => slots(player).filter(slot => slot.hasItem() && isFish(slot.typeId) && speciesOf(slot.getItem())?.rarity === rarity);
+/** Wie viele Fische dieser Seltenheit jemand bei sich hat – im Beutel und lose. */
+export function fishCount(player, rarity) {
+  const fits = ofRarity(rarity);
+  return looseFish(player, rarity).reduce((sum, slot) => sum + slot.amount, 0)
+    + bagSlots(player).reduce((sum, slot) => sum + Object.entries(contents(slot.getItem()).fish).reduce((n, [id, c]) => n + (fits(id) ? c : 0), 0), 0);
+}
 /** Fische einer Seltenheit (0 bis 4) verkaufen: erst aus dem Beutel, dann aus dem Inventar. */
 export function takeFish(player, rarity, count) {
-  const fits = id => find(id)?.rarity === rarity, loose = slots(player).filter(slot => slot.hasItem() && isFish(slot.typeId) && speciesOf(slot.getItem())?.rarity === rarity);
-  const bags = bagSlots(player), have = loose.reduce((sum, slot) => sum + slot.amount, 0)
-    + bags.reduce((sum, slot) => sum + Object.entries(contents(slot.getItem()).fish).reduce((n, [id, c]) => n + (fits(id) ? c : 0), 0), 0);
-  if (have < count) return false;
+  const fits = ofRarity(rarity), loose = looseFish(player, rarity), bags = bagSlots(player);
+  if (fishCount(player, rarity) < count) return false;
   let left = count;
   for (const slot of bags) {
     const bag = contents(slot.getItem());

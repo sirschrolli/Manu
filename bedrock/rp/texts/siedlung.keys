@@ -12,3 +12,15 @@ citizen.kingdomsatwar.*
 reign.kingdomsatwar.*
 message.kingdomsatwar.crown.*
 item.kingdomsatwar.blueprint.*
+gui.kingdomsatwar.trade.*
+message.kingdomsatwar.trade.*
+trade.kingdomsatwar.*
+villager.kingdomsatwar.*
+message.kingdomsatwar.villager.*
+direction.kingdomsatwar.*
+entity.kingdomsatwar.umbrer.*
+entity.kingdomsatwar.umbrer_guard.greeting*
+entity.kingdomsatwar.mermaid
+entity.kingdomsatwar.mermaid.*
+entity.kingdomsatwar.triton.greeting*
+book.kingdomsatwar.umbrer_chronicle.*

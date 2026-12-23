@@ -249,7 +249,7 @@ function* approach(body, work, at) {
   feet = feetOf(entity);
   if (Math.hypot(at.x - feet.x, at.z - feet.z) > 8) {
     const near = standNear(dimension, { x: at.x, y: site.at[1], z: at.z }, { from: 1, to: 7, up: 4, down: 4 });
-    if (near) yield* go(body, near, { reach: 1.5, speed: HURRY, wait: 20, patience: 300 });
+    if (near) yield* go(body, near, { reach: 1.5, speed: HURRY, jump: false, patience: 300 });
   }
   tally.far++;
   return false;

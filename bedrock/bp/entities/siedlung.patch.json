@@ -49,5 +49,139 @@
         }
       }
     }
+  },
+  "villager umbrer mermaid": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                "event": "kaw:talk",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.interact.trade"
+            }
+          ]
+        }
+      },
+      "events": {
+        "kaw:talk": {}
+      }
+    }
+  },
+  "citizen traveler umbrer_guard triton": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                "event": "kaw:talk",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.kaw.talk"
+            }
+          ]
+        }
+      },
+      "events": {
+        "kaw:talk": {}
+      }
+    }
+  },
+  "dungeon_trader": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.0625,
+          "controlled_value": 1.0625,
+          "jump_prevented_value": 1.0625
+        },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null,
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                "event": "kaw:talk",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.interact.trade"
+            }
+          ]
+        },
+        "minecraft:pushable_by_entity": null,
+        "minecraft:nameable": {
+          "always_show": true
+        }
+      },
+      "events": {
+        "kaw:talk": {}
+      }
+    }
+  },
+  "guild_herald": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.0625,
+          "controlled_value": 1.0625,
+          "jump_prevented_value": 1.0625
+        },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null,
+        "minecraft:pushable_by_entity": null,
+        "minecraft:nameable": {
+          "always_show": true
+        }
+      }
+    }
+  },
+  "umbrer": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.0625,
+          "controlled_value": 1.0625,
+          "jump_prevented_value": 1.0625
+        },
+        "minecraft:behavior.random_stroll": null,
+        "minecraft:behavior.panic": null,
+        "minecraft:behavior.avoid_mob_type": null,
+        "minecraft:behavior.open_door": null,
+        "minecraft:behavior.move_towards_home_restriction": null,
+        "minecraft:home": null,
+        "minecraft:annotation.open_door": null
+      }
+    }
   }
 }

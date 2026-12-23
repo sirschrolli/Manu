@@ -1,0 +1,92 @@
+// Wer in Siedlungen und Dörfern handelt. Das Fenster ist für alle Händler der Mod dasselbe (core/trade.js); hier steht, wer was führt, was erst beim
+// Handel entsteht (Karten, Rezepte), was Fische und der Fischbeutel kosten und dass jemand nach seiner Pause andere Waren hat.
+//
+//   traderOf("kingdomsatwar:villager", wesen => ({ kind: "villager/baker", name, sort, woman, … }))      meldet eine Art Händler an (undefined: er handelt nicht)
+//   openShop(player, wesen)                                                                           öffnet seinen Laden
+//
+// Was er noch sagen darf: offers (weitere Angebote, Zeilen wie in data/town_trades.js), extra(player) (Einträge ganz oben), voices, free(player),
+// make({ player, offer }) für eigene besondere Angebote.
+
+import { answer, on } from "../core/bus.js";
+import { bodyOf } from "../core/mind.js";
+import { join, t, actionbar } from "../core/text.js";
+import { offer, offersOf, openTrade, shop } from "../core/trade.js";
+import { recipeCard } from "../craft/kitchen.js";
+import { chart } from "../finds/maps.js";
+import { bagOf, fishCount, takeFish, upgrade } from "../fishing/bag.js";
+import { welcome } from "./people.js";
+
+const kinds = new Map();
+export const traderOf = (id, describe) => void kinds.set(id, describe);
+export const describe = entity => kinds.get(entity.typeId)?.(entity);
+
+const MAPS = { seal_map: "seal_circle", nest_map: "nest", realm_map: "realm", village_map: "village", tower_map: "mage_tower", dig_map: "dig_site", dungeon_map: "dungeon" };
+const RARITY = ["common", "uncommon", "rare", "epic", "legendary"];
+const fishOf = special => (special?.startsWith("sell_fish_") ? RARITY.indexOf(special.slice(10)) : -1);
+
+/** Welche Spielart der Waren er gerade führt: Nach jeder Pause sind es andere. */
+function variantOf(entity) {
+  let own;
+  try {
+    own = JSON.parse(entity.getDynamicProperty("kaw:stock") ?? "null");
+  } catch {
+    own = undefined;
+  }
+  const { wait, n } = shop(entity);
+  if (!own || own.closed && !wait) {
+    own = { v: Math.floor(Math.random() * 1000), closed: false };
+    entity.setDynamicProperty("kaw:stock", JSON.stringify(own));
+  }
+  return { v: own.v, wait, n };
+}
+on("traded", ({ trader }) => {
+  if (!trader.isValid || !kinds.has(trader.typeId) || !shop(trader).wait) return;
+  const own = JSON.parse(trader.getDynamicProperty("kaw:stock") ?? "{}");
+  trader.setDynamicProperty("kaw:stock", JSON.stringify({ ...own, closed: true }));
+});
+
+/** Seine Angebote für diesen Spieler. */
+export function offersFor(player, entity, trader = describe(entity)) {
+  const { v } = variantOf(entity), all = [...offersOf(trader.kind, v), ...(trader.offers ?? []).map(offer)];
+  return all.map(found => {
+    if (found.special === "fish_bag_upgrade") {
+      const bag = bagOf(player);
+      return bag && { ...found, pay: bag.price, name: t("trade.kingdomsatwar.fish_bag_upgrade", bag.level + 1, bag.capacity + 32), icon: "textures/kaw/item/fish_bag" };
+    }
+    const rarity = fishOf(found.special);
+    return rarity < 0 ? found : { ...found, rarity, special: undefined, name: t(`trade.kingdomsatwar.fish.${RARITY[rarity]}`) };
+  }).filter(Boolean);
+}
+
+/** Was erst beim Handel entsteht. */
+async function make({ player, trader: entity, offer: found }, own) {
+  const { special } = found;
+  if (MAPS[special]) {
+    if (entity.dimension.id !== "minecraft:overworld") return void actionbar(player, "§7", t("message.kingdomsatwar.trade.no_target"));
+    actionbar(player, "§7", t("kaw.town.trade.drawing"));
+    const map = await chart(MAPS[special], { from: entity.location });
+    if (!map && player.isValid) actionbar(player, "§7", t(`message.kingdomsatwar.trade.${special === "dungeon_map" ? "no_dungeon" : "no_target"}`));
+    return map;
+  }
+  if (special === "fish_bag_upgrade") return bagOf(player) && upgrade(player) !== false;
+  if (special.startsWith("recipe:")) return recipeCard(special.slice(7));
+  return own?.({ player, entity, offer: found });
+}
+
+export function openShop(player, entity) {
+  const trader = describe(entity);
+  if (!trader) return undefined;
+  return openTrade(player, entity, {
+    kind: trader.kind, woman: trader.woman, voices: trader.voices, about: trader.about, title: trader.sort ? join(trader.name, " – ", trader.sort) : trader.name,
+    offers() {
+      const body = bodyOf(entity);
+      if (body) welcome(body, player);                                     // solange er bedient, geht er nicht weg
+      return offersFor(player, entity, trader);
+    },
+    extra: () => (trader.extra?.(player) ?? []).filter(Boolean),
+    stock: (_, found) => (found.rarity === undefined ? undefined : fishCount(player, found.rarity)),
+    take: (_, found, n) => takeFish(player, found.rarity, n),
+    make: order => make(order, trader.make),
+  });
+}
+answer("trade_free", ({ player, trader }) => (kinds.has(trader.typeId) ? describe(trader)?.free?.(player) || undefined : undefined));

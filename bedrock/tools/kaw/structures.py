@@ -284,7 +284,7 @@ def person(entry: dict) -> list:
             details[name] = at
     if "PostX" in nbt:
         details["home"] = [nbt["PostX"] - ORIGIN[0], nbt["PostY"] - ORIGIN[1], nbt["PostZ"] - ORIGIN[2]]
-    for key, name in (("Variant", "variant"), ("Post", "post"), ("CallsSentinel", "sentinel"), ("Realm", "realm")):
+    for key, name in (("Variant", "variant"), ("Post", "post"), ("CallsSentinel", "sentinel"), ("Realm", "realm"), ("profession", "job"), ("look", "look"), ("home_radius", "radius")):
         if nbt.get(key):
             details[name] = nbt[key]
     x, y, z = entry["pos"]

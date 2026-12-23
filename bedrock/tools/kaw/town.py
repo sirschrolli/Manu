@@ -339,7 +339,7 @@ def resting(ctx) -> None:
 def titles(ctx) -> dict:
     """„Gildenherold %s“: Namen über Wesen kann das Spiel nicht übersetzen, darum kennt das Script beide Sprachen."""
     out = {}
-    for name in ("guild_herald", "dungeon_trader", "archaeologist"):
+    for name in ("guild_herald", "dungeon_trader"):
         out[name] = [[ctx.name(f"entity.{MOD}.{name}.titled{more}", code) for code in ("de_DE", "en_US")] for more in ("", "_female")]
     return out
 

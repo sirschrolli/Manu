@@ -48,3 +48,7 @@ kaw.town.admin.crown=Crown
 kaw.town.admin.uncrown=Take off the crown
 kaw.town.admin.rise=Start an uprising
 kaw.town.admin.done=Done.
+kaw.town.trade.gossip=What's the talk of the village?
+kaw.town.trade.drawing=The map is being drawn …
+kaw.town.trade.barter=The Umbrers take no coins. They barter – moonsilver above all.
+kaw.town.trade.sold_out=None of that left

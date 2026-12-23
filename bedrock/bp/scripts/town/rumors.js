@@ -4,12 +4,26 @@ import { weatherNow } from "../core/sky.js";
 import { join, t, tell } from "../core/text.js";
 import { flat } from "../core/vec.js";
 import { gesture, say, welcome } from "./people.js";
-import { nearest } from "./placemaps.js";
 import { villageAt, villageName } from "./villagers.js";
+import { ask } from "../core/bus.js";
 
 const GENERIC = 16, PER_JOB = 2, R = "villager.kingdomsatwar.rumor.";
 const DRAGONS = ["fire", "ice", "lightning", "nature", "earth", "water"].map(d => `${d}_dragon_lair`), VILLAGES = ["village_timber", "village_clay", "village_nordic", "village_stilt"];
 const NAMES = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+/** Der nächste Ort einer Sorte: { x, z } – `far`: der, an dem man gerade steht, zählt nicht. (Gesucht wird nebenher: Beim ersten Mal weiß er es oft noch nicht.) */
+function nearest(ids, from, dimension, far = 0) {
+  let best;
+  const look = at => {
+    for (const id of ids) {
+      const found = ask("locate", { id, from: at, dimension: dimension.id });
+      if (found && (found.dimension ?? dimension.id) === dimension.id && flat(found, from) >= far && (!best || flat(found, from) < flat(best, from))) best = found;
+    }
+  };
+  look(from);
+  if (!best && far) for (let i = 0; i < 8; i++) look({ x: from.x + Math.cos(i * Math.PI / 4) * 700, y: from.y, z: from.z + Math.sin(i * Math.PI / 4) * 700 });
+  return best;
+}
+
 /** Himmelsrichtung, wie man sie im Dorf nennt. */
 export const toward = (from, to) => t(`direction.kingdomsatwar.${NAMES[((Math.round(Math.atan2(to.x - from.x, from.z - to.z) * 4 / Math.PI) % 8) + 8) % 8]}`);
 /** Ungefähre Entfernung in Schritten, wie man sie schätzt. */
@@ -44,7 +58,7 @@ export function line(body, roll = Math.floor(Math.random() * 100)) {
   return t(`${R}generic.${1 + Math.floor(Math.random() * GENERIC)}`);
 }
 
-export function talk(player, body, roll) {
+export function gossip(player, body, roll) {
   welcome(body, player, 160);
   tell(player, t("message.kingdomsatwar.villager.says", join("§6", who(body), "§r"), join("§f", line(body, roll))));
   say(body, "ambient", 0.6);

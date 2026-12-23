@@ -32,7 +32,7 @@ probe("town_builder", async ({ ok, player, dimension, at, wait }) => {
   for (const [type, d, r] of HOUSES) {
     world.setTimeOfDay(1000);
     const shelf = HOUSES.findIndex(h => h[0] === type && h[1] === d);
-    storage(town, dimension, { x: at.x - 12, y: at.y + shelf, z: at.z + 2 }, [["iron_ingot", 64], ...Array(12).fill(["cobblestone", 64]), ...Array(14).fill(["oak_planks", 64])]);
+    storage(town, dimension, { x: at.x - 12 + shelf, y: at.y, z: at.z + 2 }, [["iron_ingot", 64], ...Array(12).fill(["cobblestone", 64]), ...Array(14).fill(["oak_planks", 64])]);
     const site = startSite(town, { type, d, r, at: [at.x + 6, at.y, at.z] }), work = workOf(town, site), start = system.currentTick, from = { ...tally }, time = {};
     let last = -1, since = start, longest = 0, told = 0;
     while (town.sites.includes(site) && system.currentTick - start < 6000) {
@@ -52,7 +52,7 @@ probe("town_builder", async ({ ok, player, dimension, at, wait }) => {
     const took = system.currentTick - start;
     say(`${type}/${d}: ${work.total} Schritte in ${took} Ticks (${(took / work.total).toFixed(1)} je Schritt), längste Pause ${longest}, ${JSON.stringify(Object.fromEntries(Object.entries(tally).map(([k, n]) => [k, n - from[k]])))}, Zeit ${JSON.stringify(time)}`);
     ok(!town.sites.includes(site), `${type}/${d} wird nicht fertig (${work.fraction})`);
-    ok(longest < 200, `${type}/${d}: ${longest} Ticks lang kein Block`);
+    ok(longest < 400, `${type}/${d}: ${longest} Ticks lang kein Block`);   // (beide zugleich am Lager und zurück: gut zweihundert)
     for (let y = at.y; y < at.y + 30; y += 6) dimension.runCommand(`fill ${at.x - 6} ${y} ${at.z - 14} ${at.x + 20} ${Math.min(y + 5, at.y + 30)} ${at.z + 14} air`);
     dimension.runCommand(`fill ${at.x - 6} ${at.y - 6} ${at.z - 14} ${at.x + 20} ${at.y - 2} ${at.z + 14} stone`);
     dimension.runCommand(`fill ${at.x - 6} ${at.y - 1} ${at.z - 14} ${at.x + 20} ${at.y - 1} ${at.z + 14} grass_block`);
@@ -60,7 +60,7 @@ probe("town_builder", async ({ ok, player, dimension, at, wait }) => {
     await wait(20);
   }
   // Feierabend oben auf dem Bau
-  storage(town, dimension, { x: at.x - 12, y: at.y + 5, z: at.z + 2 }, [...Array(12).fill(["cobblestone", 64]), ...Array(14).fill(["oak_planks", 64])]);
+  storage(town, dimension, { x: at.x - 8, y: at.y, z: at.z + 2 }, [...Array(12).fill(["cobblestone", 64]), ...Array(14).fill(["oak_planks", 64])]);
   world.setTimeOfDay(1000);
   startSite(town, { type: "house", d: 8, r: 0, at: [at.x + 6, at.y, at.z] });
   const high = () => citizensOf(town).filter(b => b.entity.location.y > at.y + 2.5);
