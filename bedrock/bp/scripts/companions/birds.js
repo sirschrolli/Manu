@@ -122,18 +122,17 @@ function seek(state) {
   const { pet } = state, k = kindOf(state), r = 14, { dimension } = pet;
   for (let i = 0; i < 2; i++) {
     const x = Math.floor(pet.location.x + rand(-r, r)), z = Math.floor(pet.location.z + rand(-r, r));
-    let ground;
     try {
-      ground = dimension.getTopmostBlock({ x, z });
+      let ground = dimension.getTopmostBlock({ x, z });
       if (!k.treetops) for (let n = 0; ground && n < 24 && LEAVES.test(ground.typeId); n++) ground = ground.below();
+      if (!ground || ground.isAir) continue;
+      const value = k.spot(ground.typeId, ground);
+      if (value === undefined) continue;
+      const score = value - dist(ground.location, pet.location) ** 2 * 0.01 + Math.random() + (k.high ? (ground.y - groundAt(dimension, pet.location)) * k.high : 0);
+      if (!state.best || score > state.best.score) state.best = { score, x: x + 0.5, y: ground.y + (ground.isLiquid ? 0.9 : 1), z: z + 0.5 };
     } catch {
       // dort ist nichts geladen
     }
-    if (!ground || ground.isAir) continue;
-    const value = k.spot(ground.typeId, ground);
-    if (value === undefined) continue;
-    const score = value - dist(ground.location, pet.location) ** 2 * 0.01 + Math.random() + (k.high ? (ground.y - groundAt(dimension, pet.location)) * k.high : 0);
-    if (!state.best || score > state.best.score) state.best = { score, x: x + 0.5, y: ground.y + (ground.isLiquid ? 0.9 : 1), z: z + 0.5 };
   }
   if (++state.tries < 12) return;
   state.spot = state.best;

@@ -82,7 +82,7 @@ TABLE = {
     # ---- Geweih, Sattel, Packtaschen, Geschirr: im Export verborgen, im Spiel von einem Schalter abhängig
     "primeval_elk": {"parts": {**when("query.property('kingdomsatwar:bull') && !query.is_baby", "antler_l", "antler_r", "antler_l_palm", "antler_r_palm"),
                                **when(SADDLED, "saddle", "bridle"), **when(CHESTED, "chest_l", "chest_r")}},
-    "mammoth": {"parts": {"saddle": SADDLED, "bags": CHESTED}},
+    "mammoth": {"parts": {"saddle": SADDLED, "bags": CHESTED, **when("!query.is_baby", *(f"tusk_{side}{part}" for side in "lr" for part in ("", "_a", "_mid", "_b", "_tip")))}},
     "giant_turtle": {"parts": {"saddle": SADDLED}},
     "griffin": {"layers": {"sattel": {"texture": "griffin/griffin_saddle", "when": SADDLED, "cubes": {"body": [
         # Decke, Sitz, Vorder- und Hinterzwiesel, Bauchgurt, zwei Satteltaschen

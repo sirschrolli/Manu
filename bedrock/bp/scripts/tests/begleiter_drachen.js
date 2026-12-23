@@ -145,11 +145,13 @@ probe("Drachen", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(await until(() => !state.breath && !state.cooldown, 200), "der Odem ist wieder bereit");
   dragon.teleport({ x: 0.5, y: at.y + 1.2, z: -10 }, { rotation: { x: 0, y: 0 } });
   const husk = dimension.spawnEntity("minecraft:husk", { x: 0.5, y: at.y + 2, z: -1 });
+  husk.addEffect("slowness", 400, { amplifier: 10 });                        // (er soll stehen bleiben: Hinter der Mauer sähe ihn niemand)
   await wait(20);
   ok(!state.breath, "am Bildschirm mit Knöpfen speit er nicht von selbst");
   pretend(me, { touch: true });
   const lookAt = () => { const from = me.getHeadLocation(), to = husk.isValid ? husk.getHeadLocation() : from; me.setRotation({ x: -Math.atan2(to.y - from.y, Math.hypot(to.x - from.x, to.z - from.z)) * 57.3, y: -Math.atan2(to.x - from.x, to.z - from.z) * 57.3 }); };
-  ok(await until(() => (lookAt(), state.breath > 0), 40), `am Handy speit er, sobald der Reiter einen Feind ansieht (${state.lage})`);
+  const spat = await until(() => (lookAt(), state.breath > 0), 40, 2);
+  ok(spat, `am Handy speit er, sobald der Reiter einen Feind ansieht (${state.lage}, Pause ${state.cooldown}, Feind ${husk.isValid ? JSON.stringify(husk.location) : "fort"}, Auge ${JSON.stringify(me.getHeadLocation())}, Blick ${JSON.stringify(me.getViewDirection())}, sieht ${me.getEntitiesFromViewDirection({ maxDistance: 24 }).map(({ entity }) => entity.typeId)})`);
   pretend(me, {});
   await wait(10);
   if (husk.isValid) husk.remove();

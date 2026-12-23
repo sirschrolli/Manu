@@ -1,7 +1,7 @@
 // Probe: jedes zähmbare Tier einmal mit dem richtigen Futter gewinnen, sitzen und folgen lassen, heilen – und was es Besonderes kann.
 import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { hasPose } from "../core/body.js";
-import { answer, on } from "../core/bus.js";
+import { on } from "../core/bus.js";
 import { alive, health } from "../core/combat.js";
 import { probe } from "./lib/probe.js";
 import { companionsOf, ownerId } from "../companions/bond.js";
@@ -14,13 +14,12 @@ import { findSpot, hunt as searchTruffle } from "../companions/beasts/truffle_pi
 import { mend } from "../companions/beasts/mushroomling.js";
 import { rise } from "../companions/beasts/mimic.js";
 import { revealed } from "../hero/marks.js";
+import { CAMPED, poster, save, store } from "../war/bounty/gangs.js";
 
 const say = (...x) => console.warn("[KAW] Tiere:", ...x.map(v => (typeof v === "string" ? v : JSON.stringify(v, (k, n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n)))));
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const feats = [];
 on("feat", ({ id }) => feats.push(id));
-let trail;
-answer("trail", () => trail);
 
 const KINDS = [
   ["raven", "gold_nugget", { sneak: true, health: 12, flies: true }], ["owl", "rabbit", { sneak: true, health: 16, flies: true }], ["carrier_pigeon", "wheat_seeds", { sneak: true, health: 10, flies: true }],
@@ -203,8 +202,10 @@ probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) 
   // ---- Bluthund: vom Steckbrief zum Lager
   const hound = await mine("kingdomsatwar:bloodhound", { x: -13.5, y: at.y, z: -11.5 });
   me.teleport({ x: -13.5, y: at.y, z: -13.5 });
-  hold("kingdomsatwar:wanted_poster");
-  trail = { x: 14, z: 14, name: "Räuber Rolf", gang: 1 };
+  // (eine Bande, deren Lager schon steht; als ihr Hauptmann gilt solange der Hund, sonst stellt das Heer ihr bald einen neuen hin)
+  const gang = { id: 9001, s: CAMPED, first: "Rolf", epithet: 0, face: 0, x: 14, y: at.y, z: 14, reward: 1, loot: 0, captain: hound.beast.id };
+  store.data.gangs[gang.id] = gang;
+  bag.setItem(me.selectedSlotIndex, poster(gang));
   await wait(4);
   await act("lookAtEntity", hound.beast.id);
   await act("interactEntity", hound.beast.id);
@@ -218,6 +219,8 @@ probe("Gaben der Begleiter", async ({ ok, equal, player, dimension, at, wait }) 
   }
   ok(feats.includes("adventure/bloodhound_camp"), `Bluthund: findet das Lager nicht (lief ${far.toFixed(1)} Blöcke)`);
   say("Bluthund lief", far);
+  delete store.data.gangs[gang.id];
+  save();
   hound.beast.remove();
   hold();
   // ---- Schneeleopard: beschleicht eine Ziege und springt; Glutsalamander: brennender Biss

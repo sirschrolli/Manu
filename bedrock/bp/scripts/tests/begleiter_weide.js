@@ -247,7 +247,8 @@ probe("Wildtiere", async t => {
   ok(await until(() => !bag.getItem(0) && carriedBy(gull)?.typeId === "minecraft:cod", 240, 2), `Möwe: stiehlt nicht (${bag.getItem(0)?.typeId}, ${flat(gull.location, me.location).toFixed(1)} Blöcke fort)`);
   gull.applyDamage(1);
   await wait(3);
-  ok(drops().includes("minecraft:cod") && !carriedBy(gull), "Möwe: lässt den Fisch nicht fallen");
+  const back = drops().includes("minecraft:cod") || Array.from({ length: bag.size }, (_, i) => bag.getItem(i)?.typeId).includes("minecraft:cod");      // (er fällt ihm oft gleich in den Rucksack)
+  ok(back && !carriedBy(gull), `Möwe: lässt den Fisch nicht fallen (${gull.isValid ? `trägt ${carriedBy(gull)?.typeId}` : "fort"}, am Boden ${drops()})`);
   clear();
   // ---- Schmetterling: gaukelt, setzt sich, fliegt auf
   place(12.5, 12.5);
@@ -306,7 +307,7 @@ probe("Wildtiere", async t => {
 }, { seconds: 150 });
 
 probe("Spielleiter: Drachen und Tiere", async t => {
-  const { ok, equal, dimension, at, wait } = t, { me, near, clear, bag } = await helpers(t);
+  const { ok, equal, dimension, at, wait } = t, { me, near, clear, bag, until } = await helpers(t);
   answers(me, ["kaw.begleiter.admin.dragon", "ice_dragon", "dragon.kingdomsatwar.stage.4"]);
   await openAdmin(me);
   await wait(6);
@@ -314,14 +315,11 @@ probe("Spielleiter: Drachen und Tiere", async t => {
   if (ok(!!dragon, "kein Drache")) equal([ownerId(dragon) === me.id, stateOf(dragon).saved.stage], [true, 4], "zahmer Eisdrache");
   answers(me, ["kaw.begleiter.admin.beasts", "mammoth"]);
   await openAdmin(me);
-  await wait(8);
-  const [mammoth] = near("kingdomsatwar:mammoth", 30);
-  ok(!!mammoth && mammoth.hasComponent("minecraft:is_tamed") && ownerId(mammoth) === me.id, "kein zahmes Mammut");
+  const mammoths = () => near("kingdomsatwar:mammoth", 30);
+  ok(await until(() => mammoths().some(e => e.hasComponent("minecraft:is_tamed") && ownerId(e) === me.id), 40, 2), `kein zahmes Mammut (${mammoths().map(e => `${e.hasComponent("minecraft:is_tamed") ? "zahm" : "wild"}, ${ownerId(e) === me.id ? "meins" : ownerId(e)}`)})`);
   ok([...Array(bag.size).keys()].some(i => bag.getItem(i)?.typeId === "minecraft:saddle"), "kein Sattel dabei");
   answers(me, ["kaw.begleiter.admin.beasts", "raven"]);
   await openAdmin(me);
-  await wait(8);
-  const [raven] = near("kingdomsatwar:raven", 30);
-  ok(!!raven && ownerId(raven) === me.id, "kein zahmer Rabe");
+  ok(await until(() => near("kingdomsatwar:raven", 30).some(e => ownerId(e) === me.id), 40, 2), "kein zahmer Rabe");
   clear();
 }, { seconds: 40 });
