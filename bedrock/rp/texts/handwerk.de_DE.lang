@@ -106,6 +106,6 @@ kaw.trap.bait=Leg einen Köder hinein: Möhre, Löwenzahn oder Kohl für Hasen, 
 kaw.trap.waiting=Der Köder liegt bereit. Stör die Stille nicht – hier darf keiner stehen und nichts leuchten.
 kaw.saga.menu=Sagen
 kaw.saga.body=Gehört: %s von %s. Antippen: noch einmal erzählen und den Pfeil dorthin zeigen lassen.
-kaw.saga.noted=Der Ort steht jetzt in deiner Chronik unter „Sagen“.
+kaw.saga.noted=%s zeichnet dir den Ort auf eine Sagenkarte. Er steht jetzt auch in deiner Chronik unter „Sagen“.
 kaw.saga.found=Gefunden – die Sage ist wahr
 kaw.saga.guiding=der Pfeil führt hin

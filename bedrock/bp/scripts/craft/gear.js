@@ -2,6 +2,7 @@
 // Spieler an sich trägt, laufen über die Werte (core/stats.js): Nachgesehen wird, sobald das Spiel eine Änderung im Inventar oder in der Hand meldet.
 import { system, world } from "@minecraft/server";
 import { XP } from "../data/craft_nature.js";
+import { WEAPONS } from "../data/magic.js";
 import { GRADES } from "../data/recipes_forge.js";
 import { armorLets, armorPoints } from "../core/armor.js";
 import { answer, ask, emit } from "../core/bus.js";
@@ -13,7 +14,7 @@ import { particle, sound } from "../core/fx.js";
 import { setStats } from "../core/stats.js";
 import { every, guard, later } from "../core/time.js";
 import { rand } from "../core/vec.js";
-import { armorSlot, curseOf, forgeOf, isArmor, isCursed, isTool, isWeapon, kindOf, magicOf, powerOf, runeOf, vanillaAll, WORN } from "./pieces.js";
+import { armorSlot, curseOf, forgeOf, isArmor, isCursed, isTool, isWeapon, kindOf, magicOf, runeOf, vanillaAll, WORN } from "./pieces.js";
 
 const isPlayer = entity => entity?.typeId === "minecraft:player";
 const family = (entity, ...names) => names.some(name => entity.getComponent("minecraft:type_family")?.hasTypeFamily(name));
@@ -34,22 +35,29 @@ const active = (stack, power) => {
 };
 
 // ------------------------------------------------------------------------------------------- Waffen
+/** So hart schlägt in Java ein Diamantschwert zu: Danach sind die Verzauberungen bemessen. */
+const REFERENCE = 7;
+/** Auf einer Waffe der Mod, die stärker ist, wirkt jede Schadensverzauberung im selben Verhältnis wie auf dem Diamantschwert (Java rules/WeaponPower). */
+export const strength = weapon => Math.max(1, (WEAPONS[weapon.typeId.replace("kingdomsatwar:", "")]?.[0] ?? 0) / REFERENCE);
+
 /** Fester Zuschlag eines Stücks auf jeden Hieb gegen `target` (Schmiedegüte, Runen, Fluch, Verzauberungen). */
 export function strikeBonus(weapon, target, power = 1) {
   const kind = kindOf(weapon);
   if (!kind || WORN[kind]) return 0;
   let bonus = GRADES[forgeOf(weapon)].damage;
-  const melee = isWeapon(weapon), rune = melee ? runeOf(weapon) : undefined, magic = active(weapon, power), book = vanillaAll(weapon);
+  const melee = isWeapon(weapon), rune = melee ? runeOf(weapon) : undefined, magic = active(weapon, power), book = vanillaAll(weapon), force = strength(weapon);
   if (rune === "thurisaz") bonus += 1.5;
   if (rune === "kenaz" && undead(target)) bonus += 2;
   if (melee && curseOf(weapon)) bonus += 3;                          // auch geläutert behält es seine Kraft
-  if (magic.dragonslayer && dragon(target)) bonus += 3 * magic.dragonslayer;
-  if (magic.guardian_bane && boss(target)) bonus += 2.5 * magic.guardian_bane;
-  // Bann, Nemesis und Harpune sind in der Mod stärker als gewohnt (Schärfe ist es in Bedrock schon); starke Waffen heben sie mit
+  if (magic.dragonslayer && dragon(target)) bonus += 3 * magic.dragonslayer * force;
+  if (magic.guardian_bane && boss(target)) bonus += 2.5 * magic.guardian_bane * force;
+  // Schärfe gibt in der Mod 0,75 je Stufe und 0,5 dazu, Bann, Nemesis und Harpune 3 je Stufe – mal der Stärke der Waffe. Das Spiel selbst rechnet schon
+  // 1,25 und 2,5 je Stufe: Hier kommt dazu, was noch fehlt (bei Schärfe also erst auf starken Waffen etwas)
+  const sharp = book.sharpness ?? 0, more = sharp ? Math.max(0, (0.75 * sharp + 0.5) * force - 1.25 * sharp) : 0;
   const slayer = (book.smite && undead(target) ? book.smite : 0) + (book.bane_of_arthropods && arthropod(target) ? book.bane_of_arthropods : 0) + (book.impaling && aquatic(target) ? book.impaling : 0);
-  // was das Spiel selbst schon gerechnet hat, geht unter schwacher Magie wieder ab (Schärfe 1,25 je Stufe, die anderen 2,5)
-  const lost = power < 1 ? (1 - power) * (1.25 * (book.sharpness ?? 0) + 2.5 * slayer) : 0;
-  return bonus - lost + 0.5 * power * slayer * Math.max(1, powerOf(weapon) / 7);
+  // unter schwacher Magie geht wieder ab, was das Spiel selbst gerechnet hat
+  const lost = power < 1 ? (1 - power) * (1.25 * sharp + 2.5 * slayer) : 0;
+  return bonus - lost + power * (more + slayer * (3 * force - 2.5));
 }
 
 onDamage("Waffen des Handwerks", 15, hit => {
@@ -241,6 +249,14 @@ onDamage("Drachenschuppe", 125, hit => {
   if (!isPlayer(hit.target) || !hit.attacker || !dragon(hit.attacker)) return;
   const level = wornMagic(hit.target, "dragonscale");
   if (level) hit.amount *= 1 - Math.min(0.8, 0.1 * level);
+});
+
+// Fallengespür: Von Fallen im Dungeon kommt je Stufe ein Viertel weniger an, dazu je Teil der Wächterrüstung (die allein rechnet gear/armor.js)
+answer("trap_factor", ({ player }) => {
+  const sense = wornMagic(player, "trap_sense");
+  if (!sense) return undefined;
+  const warden = outfit(player).pieces.filter(stack => /^kingdomsatwar:dungeon_warden_/.test(stack?.typeId ?? "")).length;
+  return Math.max(0, 1 - 0.25 * (sense + warden));
 });
 
 // Andere Themen fragen nach den eigenen Verzauberungen eines Gegenstands (Fortschritte)

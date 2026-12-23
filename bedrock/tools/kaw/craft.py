@@ -230,7 +230,8 @@ def pieces(ctx) -> None:
     table = {}
     for file in sorted((ctx.bp / "items").glob("*.json")):
         text = file.read_text(encoding="utf-8")
-        if '"minecraft:durability"' not in text:
+        lasting = '"minecraft:durability"' not in text          # unzerbrechlich, aber verzauberbar: die Stücke des Schöpfers
+        if lasting and '"minecraft:enchantable"' not in text:
             continue
         item = json.loads(text)["minecraft:item"]
         c = item["components"]
@@ -240,9 +241,9 @@ def pieces(ctx) -> None:
         if not kind or not item["description"]["identifier"].startswith(MOD):
             continue
         damage = c.get("minecraft:damage", 0)
-        table[item["description"]["identifier"].split(":")[1]] = [kind, c["minecraft:wearable"].get("protection", 0) if worn else damage.get("value", 0) if isinstance(damage, dict) else damage]
+        table[item["description"]["identifier"].split(":")[1]] = [kind, c["minecraft:wearable"].get("protection", 0) if worn else damage.get("value", 0) if isinstance(damage, dict) else damage, *([1] if lasting else [])]
     rows = ",\n".join(f"{json.dumps(name)}:{json.dumps(value, separators=(',', ':'))}" for name, value in table.items())
-    ctx.write("bp", "scripts/data/craft_pieces.js", "// Eigene Waffen, Werkzeuge und Rüstungen: Art, dazu Schaden oder Rüstungspunkte – erzeugt von tools/kaw/craft.py, nicht von Hand ändern.\n"
+    ctx.write("bp", "scripts/data/craft_pieces.js", "// Eigene Waffen, Werkzeuge und Rüstungen: Art, dazu Schaden oder Rüstungspunkte (1: unzerbrechlich) – erzeugt von tools/kaw/craft.py, nicht von Hand ändern.\n"
               f"export const PIECES = {{\n{rows}\n}};\n")
     ctx.report(f"{len(table)} Stücke")
 
@@ -309,6 +310,66 @@ def float_(ctx) -> None:
     image.save(target, optimize=True)
 
 
+def shadows(ctx) -> None:
+    """Der Schattenriss jeder Fischgestalt – so stehen im Fischbuch die Arten, die noch nie am Haken hingen."""
+    count = 0
+    for file in sorted((ctx.rp / "textures/kaw/item/fish").glob("*.png")):
+        alpha = Image.open(file).convert("RGBA").getchannel("A").point(lambda a: a * 170 // 255)
+        image = Image.new("RGBA", alpha.size, (22, 24, 34, 255))
+        image.putalpha(alpha)
+        target = ctx.rp / "textures/kaw/gui/fish_shadow" / file.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        ctx._make_room(target)
+        image.save(target)
+        count += 1
+    ctx.report(f"{count} Schattenrisse")
+
+
+#: Was an den Haken der Räucherkammer zu sehen ist (Zustand kaw:goods, Reihenfolge wie GOODS in scripts/craft/larder.js): erst roh, dann fertig
+GOODS = ("venison", "minecraft:porkchop_raw", "minecraft:fish_raw", "minecraft:fish_salmon_raw", "raw_sausage", "smoked_meat", "smoked_ham", "smoked_fish", "smoked_salmon", "smoked_sausage")
+#: Die drei Stangen (Höhe, Tiefe von vorn – SmokehouseRenderer) und in welcher Folge sich die Haken füllen (kaw:hang 1 bis 4)
+RODS = ((11.25, 4.8), (12.0, 8.0), (12.75, 11.2))
+FILL = (((0, 0),), ((0, -1), (0, 1)), ((1, -1), (1, 0), (1, 1)), ((2, -1), (2, 0), (2, 1)))
+
+
+def hooks(ctx) -> None:
+    """Hängt in das Modell der Räucherkammer, was darin räuchert: je Ware vier Gruppen von Haken, zu sehen nach den Zuständen kaw:hang und kaw:goods."""
+    path = "blocks/smokehouse.json"
+    if not (ctx.bp / path).is_file():
+        return
+    data = json.loads((ctx.bp / path).read_text(encoding="utf-8"))
+    block = data["minecraft:block"]
+    bones, visible = [], {}
+    for number in range(len(GOODS)):
+        for step, spots in enumerate(FILL, 1):
+            name = f"hang{number}_{step}"
+            visible[name] = f"q.block_state('kaw:goods') == {number} && q.block_state('kaw:hang') >= {step}"
+            cubes = []
+            for row, side in spots:
+                height, depth = RODS[row]
+                middle, z = -4 * side, depth + 0.4 * side - 8          # Bedrocks x läuft andersherum
+                face = {"uv": [0, 0], "uv_size": [16, 16], "material_instance": f"hang{number}"}
+                cubes.append({"origin": [middle - 2.5, round(height - 5, 3), round(z, 3)], "size": [5, 5, 0], "pivot": [middle, height, round(z, 3)], "rotation": [0, 0, 5 * side],
+                              "uv": {"north": face, "south": face}})
+            bones.append({"name": name, "pivot": [0, 0, 0], "cubes": cubes})
+    for name in ("smokehouse", "smokehouse_low"):
+        file = f"models/blocks/{name}.geo.json"
+        model = json.loads((ctx.rp / file).read_text(encoding="utf-8"))
+        shape = model["minecraft:geometry"][0]
+        shape["bones"] = [b for b in shape["bones"] if not b["name"].startswith("hang")] + bones
+        ctx.rewrite("rp", file, model)
+    pictures = {f"hang{i}": {"render_method": "alpha_test_single_sided", "texture": ctx.terrain_texture(f"hang_{name.split(':')[-1]}", f"textures/items/{name[10:]}" if ":" in name else f"textures/kaw/item/{name}")}
+                for i, name in enumerate(GOODS)}
+    block["description"]["states"] |= {"kaw:hang": list(range(len(FILL) + 1)), "kaw:goods": list(range(len(GOODS)))}
+    for parts in (block["components"], *(p["components"] for p in block.get("permutations", []))):
+        shape = parts.get("minecraft:geometry")
+        if shape is None:
+            continue
+        parts["minecraft:geometry"] = {"identifier": shape if isinstance(shape, str) else shape["identifier"], "bone_visibility": visible}
+        parts["minecraft:material_instances"] |= pictures
+    ctx.rewrite("bp", path, data)
+
+
 def notes(ctx) -> None:
     """Was das Fischbuch über jede Art erzählt. Die 8.369 Notizen der Java-Mod sind aus rund 1.150 Sätzen gebaut – hier stehen die Sätze einmal
     und je Art ihre Nummern."""
@@ -350,6 +411,8 @@ def _base36(n: int) -> str:
 def run(ctx) -> None:
     glyphs(ctx)
     float_(ctx)
+    shadows(ctx)
+    hooks(ctx)
     notes(ctx)
     biomes(ctx)
     musts(ctx)

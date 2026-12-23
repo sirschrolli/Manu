@@ -19,7 +19,7 @@ const isHare = prey => /_hare$/.test(prey);
 export const hareFor = biome => (snowy(biome) ? "snow_hare" : desert(biome) || badlands(biome) || savanna(biome) ? "desert_hare" : "field_hare");
 /** … und was zum Köder aus Beeren kommt: Silberfüchse sind selten, in der Taiga etwas weniger. */
 export function foxFor(biome, random = Math.random) {
-  if (snowy(biome)) return "arctic_fox";
+  if (snowy(biome)) return random() < 0.85 ? "arctic_fox" : "red_fox";
   if (desert(biome) || badlands(biome)) return "desert_fox";
   return random() < (taiga(biome) ? 0.1 : 0.04) ? "silver_fox" : "red_fox";
 }

@@ -15,7 +15,7 @@ import { drinkStack, starLine, starsOf } from "./dishes.js";
 import { heated, onCampfire } from "./heat.js";
 import { mark } from "./marks.js";
 import { commas } from "./names.js";
-import { memory, setState, station } from "./station.js";
+import { memory, setState, spotOn, station } from "./station.js";
 
 export const brews = new Map(BREWS.map(b => [b.id, b]));
 const INGREDIENTS = new Set(BREWS.flatMap(b => Object.keys(b.needs)));
@@ -167,6 +167,15 @@ function swap(player, filled) {
 }
 
 const VESSELS = new Set(["minecraft:bucket", "minecraft:water_bucket", "minecraft:glass_bottle"]);
+/** Eine Flasche mit schlichtem Wasser? */
+export function waterBottle(stack) {
+  if (stack?.typeId !== "minecraft:potion") return false;
+  try {
+    return stack.getComponent("minecraft:potion").potionEffectType.id === "minecraft:water";
+  } catch {
+    return false;                                                       // ein Trank ohne Art (nur ein Script kann ihn so machen)
+  }
+}
 function useKettle({ player, block, item }) {
   const kettle = kettleOf(block), level = water(block), id = item?.typeId;
   const clink = (name, pitch = 1) => sound(block.dimension, name, block.center(), { pitch });
@@ -175,6 +184,15 @@ function useKettle({ player, block, item }) {
     setState(block, "kaw:level", PORTIONS);
     keep(block, fresh());
     clink("bucket.empty_water");
+  } else if (waterBottle(item)) {
+    // eine Wasserflasche gibt eine Portion
+    if (level < PORTIONS && isFresh(kettle)) {
+      swap(player, "minecraft:glass_bottle");
+      setState(block, "kaw:level", level + 1);
+      keep(block, fresh());
+      clink("bottle.empty");
+    }
+    actionbar(player, kettleStatus(block, kettleOf(block)));
   } else if (id === "minecraft:bucket" && level === PORTIONS && isFresh(kettle)) {
     swap(player, "minecraft:water_bucket");
     empty(block);
@@ -373,8 +391,10 @@ station("still", {
     memory(block).set("still", still);
     setState(block, "kaw:running", on);
     if (!on) return;
-    const at = block.bottomCenter(), low = block.permutation.getState("kaw:low") ? -0.56 : 0;
-    for (let i = 0; i < 2; i++) particle(block.dimension, "minecraft:white_smoke_particle", { x: at.x + rand(-0.15, 0.15), y: at.y + low + 0.95, z: at.z + rand(-0.15, 0.15) });
-    if (Math.random() < 0.5) sound(block.dimension, "bubble.pop", at, { volume: 0.35, pitch: 0.7 });
+    const low = block.permutation.getState("kaw:low") ? -9 : 0;
+    // Dampf über der Blase, und am Auslauf des Kühlfasses (vorn rechts unten) sammelt sich Tropfen für Tropfen der Brand
+    for (let i = 0; i < 2; i++) particle(block.dimension, "minecraft:white_smoke_particle", spotOn(block, 6.1 + rand(-2, 2), 15.2 + low, 8 + rand(-2, 2)));
+    if (Math.random() < 0.7) particle(block.dimension, "dripping_dripstone_water", spotOn(block, 13.3, 1.3 + low, 3.5));
+    if (Math.random() < 0.5) sound(block.dimension, "bubble.pop", block.bottomCenter(), { volume: 0.35, pitch: 0.7 });
   },
 });

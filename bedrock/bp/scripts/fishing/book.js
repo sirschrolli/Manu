@@ -1,10 +1,14 @@
-// Das Fischbuch: zehn Kapitel, darin die Gewässer (jedes Biom hat eigene Arten), darin die Fische – wer noch nicht am Haken hing, bleibt ein Rätsel.
+// Das Fischbuch: zehn Kapitel, darin die Gewässer (jedes Biom hat eigene Arten), darin die Fische – wer noch nicht am Haken hing, ist nur ein Schatten:
+// Wo, wann und bei welchem Wetter er beißt, verrät das Buch trotzdem. Regeln: Java client/fishing/FishBookScreen.
 import { COUNT, CHAPTERS, chapter, HABITATS, RARITIES, species } from "./kinds.js";
 import { NOTES } from "./notes.js";
+import { G } from "../data/craft_glyphs.js";
 import { menuEntry } from "../core/hub.js";
+import { iconOf } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
 import { commas, effectText } from "../craft/names.js";
+import { whenNext } from "./contest.js";
 import { logOf } from "./log.js";
 import { fishName, rarityColor } from "./stack.js";
 
@@ -30,11 +34,21 @@ export function waters(name) {
 }
 const caught = (log, numbers) => numbers.reduce((sum, number) => sum + (log.fish[species(number).id] ? 1 : 0), 0);
 
+/** Wie schwer er am Haken zu halten ist, in ein bis fünf Sternen. */
+export const starsOf = fish => Math.max(1, Math.min(5, 1 + Math.floor(fish.difficulty * 4.6)));
+/** Fische von Minecraft -> eigene Gestalt mit ähnlichem Schatten (ihre Bilder liegen nicht im Paket). */
+const STAND_IN = { "minecraft:cod": "winterwood_haddock", "minecraft:salmon": "brook_trout", "minecraft:tropical_fish": "garden_clownfish", "minecraft:pufferfish": "bolt_puffer" };
+/** Das Bild einer Art – wer sie noch nicht gefangen hat, sieht nur ihren Schatten. */
+export const picture = (fish, known) => (known ? iconOf(fish.item) : `textures/kaw/gui/fish_shadow/${STAND_IN[fish.item] ?? iconOf(fish.item).split("/").at(-1)}`);
+/** „3 / 12“; was vollständig ist, steht golden da und trägt einen Stern. */
+const tally = (have, all) => (have >= all ? join("§6", G.star, `${have} / ${all}`) : `${have} / ${all}`);
+
 export function bookMenu(player) {
   const log = logOf(player), kinds = Object.keys(log.fish).length;
   return list(player, {
-    title: t("gui.kingdomsatwar.fish_book.title"), body: lines(t("fishing.kingdomsatwar.book.treasures", log.total, log.treasures), join("§7", t("kaw.book.kinds", kinds, COUNT))),
-    entries: CHAPTERS.map(name => ({ text: t(`fishing.kingdomsatwar.chapter.${name}`), info: `${caught(log, chapter(name))} / ${chapter(name).length}`, run: () => chapterMenu(player, name) })),
+    title: t("gui.kingdomsatwar.fish_book.title"),
+    body: lines(t("fishing.kingdomsatwar.book.treasures", log.total, log.treasures), join("§7", t("kaw.book.kinds", kinds, COUNT)), "", join("§b", whenNext())),
+    entries: CHAPTERS.map(name => ({ text: t(`fishing.kingdomsatwar.chapter.${name}`), info: tally(caught(log, chapter(name)), chapter(name).length), run: () => chapterMenu(player, name) })),
   });
 }
 const back = run => ({ text: t("kaw.menu.back"), run });
@@ -43,7 +57,7 @@ function chapterMenu(player, name) {
   const log = logOf(player);
   return list(player, {
     title: t(`fishing.kingdomsatwar.chapter.${name}`), body: t(`fishing.kingdomsatwar.chapter.${name}.tip`),
-    entries: [...waters(name).map(group => ({ text: group.name, info: `${caught(log, group.fish)} / ${group.fish.length}`, run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
+    entries: [...waters(name).map(group => ({ text: group.name, info: tally(caught(log, group.fish), group.fish.length), run: () => waterMenu(player, name, group) })), back(() => bookMenu(player))],
   });
 }
 
@@ -55,7 +69,7 @@ function waterMenu(player, name, group) {
       ...group.fish.map(number => {
         const fish = species(number), known = log.fish[fish.id];
         return {
-          text: known ? fishName(fish.id) : "???", info: join(t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), known ? ` · ${known[1]} cm · ×${known[0]}` : ""),
+          text: known ? fishName(fish.id) : "???", icon: picture(fish, known), info: join(t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), known ? ` · ${known[1]} cm · ×${known[0]}` : ""),
           run: () => fishPage(player, name, group, fish),
         };
       }), back(() => chapterMenu(player, name)),
@@ -67,14 +81,17 @@ function waterMenu(player, name, group) {
 export function describe(log, fish) {
   const known = log.fish[fish.id], where = fish.biome ? biomeName(fish.biome) : commas(fish.habitats.filter(h => HABITATS.includes(h)).map(h => t(`fishing.kingdomsatwar.habitat.${h}`)));
   const medium = fish.media.includes("L") && !fish.media.includes("W") ? t("fishing.kingdomsatwar.medium.lava") : fish.media.includes("V") && !fish.media.includes("W") ? t("fishing.kingdomsatwar.medium.void") : "";
-  const first = [join(rarityColor(fish.rarity), t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), "§r · ", where, medium)];
-  if (!known) return lines(...first, "", join("§7", t("fishing.kingdomsatwar.uncaught")));
-  const bites = [t(`fishing.kingdomsatwar.time.${fish.time}`), ...(fish.weather === "any" ? [] : [t(`fishing.kingdomsatwar.weather.${fish.weather}`)])];
+  const stars = starsOf(fish), bites = [t(`fishing.kingdomsatwar.time.${fish.time}`), ...(fish.weather === "any" ? [] : [t(`fishing.kingdomsatwar.weather.${fish.weather}`)])];
+  const first = [
+    join(rarityColor(fish.rarity), t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), "§r · ", where, medium), join("§6", G.star.repeat(stars), G.star_empty.repeat(5 - stars)),
+    join("§7", commas(bites)), join("§7", t("fishing.kingdomsatwar.size", fish.low, fish.high)), "",
+  ];
+  if (!known) return lines(...first, t("fishing.kingdomsatwar.count.none"), join("§b", t("fishing.kingdomsatwar.eaten"), " ", t("fishing.kingdomsatwar.eaten.unknown")), "", join("§7", t("fishing.kingdomsatwar.uncaught")));
   const eaten = !log.eaten[fish.id] ? t("fishing.kingdomsatwar.eaten.unknown")
     : fish.effects.length || fish.special !== "none" ? commas([...fish.effects.map(effectText), ...(fish.special === "none" ? [] : [t(`fishing.kingdomsatwar.special.${fish.special}`)])]) : t("fishing.kingdomsatwar.eaten.none");
   return lines(
-    ...first, join("§7", commas(bites)), "", join(t("fishing.kingdomsatwar.count", known[0]), " · ", t("fishing.kingdomsatwar.record", known[1])),
-    join("§7", t("fishing.kingdomsatwar.size", fish.low, fish.high)), "", join("§b", t("fishing.kingdomsatwar.eaten"), " ", eaten), "", join("§o", ...note(fish.number)),
+    ...first, join(t("fishing.kingdomsatwar.count", known[0]), " · ", t("fishing.kingdomsatwar.record", known[1])),
+    join("§b", t("fishing.kingdomsatwar.eaten"), " ", eaten), "", join("§o", ...note(fish.number)),
   );
 }
 const fishPage = (player, name, group, fish) => list(player, {

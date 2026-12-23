@@ -9,7 +9,7 @@ import { forgetRecipes, knows } from "../craft/kitchen.js";
 import { contests, finish, force } from "../fishing/contest.js";
 import { answers, probe } from "./lib/probe.js";
 
-probe("Handwerk: Spielleiter", async ({ ok, equal, player, dimension, wait }) => {
+probe("Handwerk: Spielleiter", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player({ mode: "Creative" });
   answers(me, ["kaw.craft.admin.recipes"]);
   await openAdmin(me);
@@ -31,14 +31,17 @@ probe("Handwerk: Spielleiter", async ({ ok, equal, player, dimension, wait }) =>
   give(me, ask("fish", { id: "pike", count: 3 }));
   equal([ask("fish_bag", { player: me })?.price, ask("upgrade_fish_bag", { player: me }), ask("fish_bag", { player: me })?.level, ask("take_fish", { player: me, rarity: 1, count: 2 })], [12, true, 1, true], "Beutel und Fische für den Fischer");
   bag.clearAll();
+  // am hellen Tag: Einer, der von selbst käme, packte gleich wieder ein – der vom Spielleiter bleibt
   dimension.runCommand("fill -16 119 -16 16 119 16 grass_block");
+  me.teleport({ x: at.x - 13.5, y: at.y, z: at.z - 13.5 });            // aus der Ecke liegt fast die ganze Platte in seiner Reichweite
+  await wait(2);
+  world.setTimeOfDay(3000);
   answers(me, ["kaw.craft.admin.wanderer"]);
   await openAdmin(me);
-  await wait(5);
+  await wait(45);
   const [wanderer] = all("kingdomsatwar:wanderer");
-  ok(wanderer, "Wanderer am Feuer");
+  equal([!!wanderer, wanderer?.getProperty("kingdomsatwar:rest")], [true, 2], "der Wanderer sitzt am Feuer, auch am Tag");
   if (wanderer) packUp(wanderer);
-  world.setTimeOfDay(3000);
   answers(me, ["kaw.craft.admin.contest"]);
   await openAdmin(me);
   equal(contests().length, 1, "Wettbewerb eröffnet");

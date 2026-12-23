@@ -12,8 +12,8 @@ import { soon } from "../core/time.js";
 import { rand } from "../core/vec.js";
 import { creative, nameOf, slots } from "./bag.js";
 import { refit } from "./gear.js";
-import { isArmor, isCursed, isWeapon, runeOf, WORN } from "./pieces.js";
-import { station } from "./station.js";
+import { isArmor, isCursed, isWeapon, pictureOf, runeOf, WORN } from "./pieces.js";
+import { spotOn, station, watched } from "./station.js";
 
 /** Die Farbe einer Rune als nächstes Farbzeichen. */
 const TINT = { thurisaz: "§f", kenaz: "§6", isa: "§b", ansuz: "§d", berkano: "§a", uruz: "§c", ehwaz: "§e", laguz: "§9" };
@@ -84,11 +84,20 @@ function choose(player, block, stone, id) {
         const stack = slot.getItem(), old = runeOf(stack);
         const problem = isCursed(stack) ? "cursed" : old === id ? "same" : undefined;
         const info = problem ? join("§c", t(`gui.kingdomsatwar.rune_forge.${problem}`)) : old ? t("gui.kingdomsatwar.rune_forge.replaces", t(`rune.kingdomsatwar.${old}`)) : undefined;
-        return { text: nameOf(stack.typeId), info, run: () => (problem ? actionbar(player, "§c", t(`gui.kingdomsatwar.rune_forge.${problem}`)) : setRune(player, block, slot, stone)) };
+        return { text: nameOf(stack.typeId), icon: pictureOf(stack.typeId), info, run: () => (problem ? actionbar(player, "§c", t(`gui.kingdomsatwar.rune_forge.${problem}`)) : setRune(player, block, slot, stone)) };
       }),
       { text: t("kaw.menu.back"), run: () => open(player, block) },
     ],
   });
 }
 
-station("rune_forge", { use: ({ player, block }) => soon(() => open(player, block), "Runenschmiede") });
+station("rune_forge", {
+  use: ({ player, block }) => soon(() => open(player, block), "Runenschmiede"),
+  /** Runenzeichen sinken aus der Luft in den Ring, dann und wann züngelt darin eine Flamme. */
+  tick({ block }) {
+    if (!watched(block)) return;
+    const a = rand(0, Math.PI * 2), at = spotOn(block, 8, 14.4, 8);
+    for (let i = 0; i < 2; i++) particle(block.dimension, "enchant", at, { motion: { x: Math.cos(a + i * 2.4) * 0.9, y: rand(0.5, 1), z: Math.sin(a + i * 2.4) * 0.9 } });
+    if (Math.random() < 0.35) particle(block.dimension, "small_flame", { x: at.x + rand(-0.2, 0.2), y: at.y, z: at.z + rand(-0.2, 0.2) }, { motion: { x: 0, y: 0.01, z: 0 } });
+  },
+});

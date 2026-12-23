@@ -6,10 +6,10 @@ import { bot } from "./lib/bot.js";
 import { playing } from "../craft/play.js";
 import { countOf, give } from "../craft/bag.js";
 import { bagOf, BAG, contents, takeFish, upgrade } from "../fishing/bag.js";
-import { describe, note, waters } from "../fishing/book.js";
+import { describe, note, picture, starsOf, waters } from "../fishing/book.js";
 import { castOf, next, useRod } from "../fishing/cast.js";
 import { loot } from "../fishing/catch.js";
-import { contests, enter, finish, force, openContest, ranking } from "../fishing/contest.js";
+import { contests, enter, finish, force, holdNow, ranking, trophy, whenNext } from "../fishing/contest.js";
 import { eatFish } from "../fishing/eat.js";
 import { COUNT, find, fits, species, speciesOf, waterOf } from "../fishing/kinds.js";
 import { logOf } from "../fishing/log.js";
@@ -32,6 +32,10 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([rodPower("kingdomsatwar:kraken_fishing_rod", { medium: "W", sea: true }), rodPower("minecraft:fishing_rod", {}).luck, Math.round(haste(0.25, 0.5) * 1000), zoneBonus(9, 3, 0.3, 1)], [{ haste: 0.5, zone: 0.3, luck: 3 }, 0, 625, 0.6], "Ruten");
   equal(speciesOf(fishStack("pike")).id, "pike", "Art steht am Fisch");
   ok(note(species(0).number).length && waters("rivers").length > 10, "Fischbuch");
+  const riddle = JSON.stringify(describe({ fish: {}, eaten: {} }, find("river_perch")));
+  equal([["fishing.kingdomsatwar.time", "fishing.kingdomsatwar.size", "eaten.unknown", "count.none"].filter(key => !riddle.includes(key)), starsOf(find("river_perch")) <= 2, starsOf(find("dragon_koi")) >= 4, picture(find("pike"), false), picture(find("cod"), false)],
+    [[], true, true, "textures/kaw/gui/fish_shadow/pike", "textures/kaw/gui/fish_shadow/winterwood_haddock"], "auch ein Schatten im Buch verrät, wann und wo er beißt");
+  equal([whenNext(3, 0), whenNext(5, 0), whenNext(6, 500), whenNext(6, 5000), whenNext(6, 13000)].map(line => JSON.stringify(line).match(/contest\.(\w+)/)?.[1]), ["next", "tomorrow", "morning", "today", "ended"], "wann der nächste Wettbewerb ist");
   ok(loot("gameplay/fishing/treasure").length + loot("gameplay/fishing/treasure_lava").length + loot("gameplay/fishing/junk").length >= 3, "Beutetabellen");
 
   // Teich
@@ -116,12 +120,19 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(Math.hypot(me.location.x - before.x, me.location.z - before.z) > 0.5, "Enderlachs versetzt");
 
   // Wettbewerb
-  force(true);
   world.setTimeOfDay(2000);
-  const contest = openContest(dimension, me.location);
+  ok(holdNow(me), "eröffnet");
+  const [contest] = contests();
   equal(contest.rivals.length, 3, "drei Rivalen");
   enter(contest, me, "arapaima", 9999, 2000);
-  equal([ranking(contest, 12000)[0][0], ranking(contest, 12000)[0][4]], [me.name, true], "vorn");
+  equal([ranking(contest, 12000)[0][0], ranking(contest, 12000)[0][4], contest.leader], [me.name, true, `@${me.name}`], "vorn");
+  // ein Nachbar fängt einen noch größeren: Er führt, und es wird verkündet
+  contest.rivals[0].catches.push(["sturgeon", 12000, 2100]);
+  world.setTimeOfDay(2200);
+  for (let i = 0; i < 24 && contest.leader.startsWith("@"); i++) await wait(5);
+  equal(contest.leader, `${contest.rivals[0].name}|sturgeon|12000`, "der Nachbar übernimmt die Führung");
+  contest.rivals[0].catches.pop();
+  ok(JSON.stringify(trophy(0, contest, [me.name, "arapaima", 9999]).getRawLore()).includes("fish.kingdomsatwar.arapaima"), "der Pokal nennt den Fang");
   finish(contest);
   equal([countOf(me, s => s.typeId === "kingdomsatwar:gold_angler_trophy"), countOf(me, s => s.typeId === "kingdomsatwar:silver_coin")], [1, 3], "Goldpokal und drei Silber");
   contests().length = 0;

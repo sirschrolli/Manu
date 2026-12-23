@@ -10,9 +10,9 @@
   "feast": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "feast"}}}},
   "smithing_anvil": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "smithing_anvil"}}}},
   "tailor_table": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "tailor_table"}}}},
-  "glass_bench": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "glass_bench"}}}},
-  "rune_forge": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "rune_forge"}}}},
+  "glass_bench": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "glass_bench"}, "kingdomsatwar:station_tick": {"name": "glass_bench"}, "minecraft:tick": {"interval_range": [16, 26], "looping": true}}}},
+  "rune_forge": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "rune_forge"}, "kingdomsatwar:station_tick": {"name": "rune_forge"}, "minecraft:tick": {"interval_range": [16, 26], "looping": true}}}},
   "stained_window": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "stained_window"}}}},
   "snare": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "snare"}, "kingdomsatwar:station_tick": {"name": "snare"}, "minecraft:tick": {"interval_range": [1000, 1730], "looping": true}}}},
-  "animal_trap": {"minecraft:block": {"components": {"kingdomsatwar:station": {"name": "animal_trap"}, "kingdomsatwar:station_tick": {"name": "animal_trap"}, "minecraft:tick": {"interval_range": [1000, 1730], "looping": true}}}}
+  "animal_trap": {"minecraft:block": {"components": {"minecraft:placement_filter": {"conditions": [{"allowed_faces": ["up"]}]}, "kingdomsatwar:station": {"name": "animal_trap"}, "kingdomsatwar:station_tick": {"name": "animal_trap"}, "minecraft:tick": {"interval_range": [1000, 1730], "looping": true}}}}
 }

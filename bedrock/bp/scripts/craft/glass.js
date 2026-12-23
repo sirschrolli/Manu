@@ -3,14 +3,16 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { BATCH, PATTERNS } from "../data/recipes_glass.js";
 import { emit } from "../core/bus.js";
-import { sound } from "../core/fx.js";
+import { particle, sound } from "../core/fx.js";
+import { iconOf } from "../core/icons.js";
 import { list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
+import { rand } from "../core/vec.js";
 import { consume, countOf, creative, give, plan } from "./bag.js";
 import { colorName, dyeItem, DYES } from "./dyes.js";
 import { mark } from "./marks.js";
-import { station } from "./station.js";
+import { spotOn, station, watched } from "./station.js";
 
 const GLASS = ["minecraft:glass_pane", "kingdomsatwar:leaded_glass_pane"], WINDOW = "kingdomsatwar:stained_window";
 const itemOf = pattern => (pattern === "rose" ? WINDOW : `kingdomsatwar:window_${pattern}`);
@@ -42,11 +44,11 @@ function open(player, block) {
 }
 const chooseGround = (player, block, pattern) => list(player, {
   title: windowName(pattern), body: t("gui.kingdomsatwar.glass_bench.ground"),
-  entries: [...dyesOf(player).map(ground => ({ text: colorName(ground), run: () => chooseFigure(player, block, pattern, ground) })), { text: t("kaw.menu.back"), run: () => open(player, block) }],
+  entries: [...dyesOf(player).map(ground => ({ text: colorName(ground), icon: iconOf(dyeItem(ground)), run: () => chooseFigure(player, block, pattern, ground) })), { text: t("kaw.menu.back"), run: () => open(player, block) }],
 });
 const chooseFigure = (player, block, pattern, ground) => list(player, {
   title: windowName(pattern), body: lines(join(t("gui.kingdomsatwar.glass_bench.ground"), ": ", colorName(ground)), t("gui.kingdomsatwar.glass_bench.figure")),
-  entries: [...dyesOf(player).map(figure => ({ text: colorName(figure), run: () => blow(player, block, pattern, ground, figure) })), { text: t("kaw.menu.back"), run: () => chooseGround(player, block, pattern) }],
+  entries: [...dyesOf(player).map(figure => ({ text: colorName(figure), icon: iconOf(dyeItem(figure)), run: () => blow(player, block, pattern, ground, figure) })), { text: t("kaw.menu.back"), run: () => chooseGround(player, block, pattern) }],
 });
 
 function blow(player, block, pattern, ground, figure) {
@@ -63,7 +65,16 @@ function blow(player, block, pattern, ground, figure) {
   emit("glass_blown", { player, pattern, count });
   return undefined;
 }
-station("glass_bench", { use: ({ player, block }) => soon(() => open(player, block), "Glasbläser") });
+station("glass_bench", {
+  use: ({ player, block }) => soon(() => open(player, block), "Glasbläser"),
+  /** Im Ofenloch züngelt das Feuer, aus dem Schornstein steigt Rauch. */
+  tick({ block }) {
+    if (!watched(block)) return;
+    particle(block.dimension, "small_flame", spotOn(block, rand(6, 10), rand(2.5, 4), 0.6), { motion: { x: 0, y: 0.004, z: 0 } });
+    for (let i = 0; i < 2; i++) particle(block.dimension, "smoke", spotOn(block, rand(12, 14), 19.5 + i * 2, rand(12, 14)), { motion: { x: 0, y: 0.03, z: 0 } });
+    if (Math.random() < 0.12) sound(block.dimension, "block.furnace.fire_crackle", block.center(), { volume: 0.6, pitch: rand(0.9, 1.1) });
+  },
+});
 
 // ------------------------------------------------------------------------------------------- Setzen und Abbauen
 /** Spieler -> welches Fenster er gerade in der Hand hatte, als er baute */

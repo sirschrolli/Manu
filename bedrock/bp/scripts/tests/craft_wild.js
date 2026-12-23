@@ -10,7 +10,7 @@ import { openHub } from "../core/hub.js";
 
 probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(["minecraft:snowy_plains", "minecraft:desert", "minecraft:plains"].map(hareFor), ["snow_hare", "desert_hare", "field_hare"], "Hasen nach Biom");
-  equal([foxFor("minecraft:snowy_taiga"), foxFor("minecraft:desert"), foxFor("minecraft:taiga", () => 0.05), foxFor("minecraft:forest", () => 0.05)], ["arctic_fox", "desert_fox", "silver_fox", "red_fox"], "Füchse nach Biom");
+  equal([foxFor("minecraft:snowy_taiga", () => 0.5), foxFor("minecraft:snowy_taiga", () => 0.9), foxFor("minecraft:desert"), foxFor("minecraft:taiga", () => 0.05), foxFor("minecraft:forest", () => 0.05)], ["arctic_fox", "red_fox", "desert_fox", "silver_fox", "red_fox"], "Füchse nach Biom");
   equal(loot("field_hare", 2, 10, () => 0), [["minecraft:rabbit", 2], ["minecraft:rabbit_hide", 1], ["minecraft:rabbit_foot", 1]], "Beute");
   equal(realmOf(dimension), "overworld", "Welt");
   const feats = new Set();
@@ -62,6 +62,11 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   await act("sneak", false);
   ok(dimension.getEntities({ type: "minecraft:fox" }).length === 1, "geduckt: freigelassen");
   dimension.getEntities({ type: "minecraft:fox" }).forEach(e => e.remove());
+  spring(trap, "red_fox");
+  trap.setType("minecraft:air");
+  await wait(2);
+  ok(dimension.getEntities({ type: "minecraft:fox" }).length === 1, "abgebaut: Er springt davon");
+  dimension.getEntities({ type: "minecraft:fox" }).forEach(e => e.remove());
 
   // Lager
   dimension.runCommand("fill -16 119 -16 16 119 16 grass_block");
@@ -71,6 +76,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   world.setTimeOfDay(14000);
   const wanderer = camp(dimension, { x: -8, y: 120, z: -8 });
   await wait(25);
+  equal([wanderer.getProperty("kingdomsatwar:rest"), !!wanderer.nameTag], [2, true], "er sitzt und hat einen Namen");
   equal([[0, 0], [-1, 2], [-2, 0]].map(([dx, dz]) => dimension.getBlock({ x: -8 + dx, y: 120, z: -8 + dz }).typeId), ["minecraft:campfire", "minecraft:stripped_spruce_log", "minecraft:brown_carpet"], "Feuer, Stämme, Decke");
   answer("locate", ({ id, from, dimension: where }) => (from && where === "minecraft:overworld" && /^[a-z_]+$/.test(id) ? { x: 600, y: 64, z: -800, dimension: where } : undefined));
   me.teleport({ x: -6.5, y: 120, z: -9.5 });
@@ -79,6 +85,7 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(5);
   const saga = legendsOf(me)[0];
   ok(saga && saga.x === 600 && saga.z === -800 && !saga.found, `Sage: ${JSON.stringify(saga ?? null)}`);
+  equal(countOf(me, s => s.typeId === "kingdomsatwar:legend_map"), 1, "der Ort steht auf einer Sagenkarte");
   await wait(8);
   await act("interactEntity", wanderer.id);
   await wait(4);
@@ -91,6 +98,12 @@ probe("wildnis", async ({ ok, equal, player, dimension, at, wait }) => {
   Object.assign(target, { x: Math.round(me.location.x) + 5, z: Math.round(me.location.z) });
   arrive(me);
   ok(target.found, "Ort gefunden");
+  // aufgeschreckt springt er auf, danach sitzt er wieder am Feuer
+  wanderer.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
+  await wait(4);
+  equal(wanderer.getProperty("kingdomsatwar:rest"), 0, "erschrocken steht er auf");
+  await wait(185);
+  equal([wanderer.getProperty("kingdomsatwar:rest"), Math.hypot(wanderer.location.x + 7.5, wanderer.location.z + 9.1) < 0.9], [2, true], "und setzt sich wieder an seinen Platz");
   packUp(wanderer);
   equal(dimension.getBlock({ x: -8, y: 120, z: -8 }).typeId, "minecraft:air", "zusammengepackt");
   world.setTimeOfDay(1000);

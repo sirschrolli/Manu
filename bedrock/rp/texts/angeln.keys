@@ -22,4 +22,7 @@ bossbar.kingdomsatwar.fishing_contest
 bossbar.kingdomsatwar.fishing_contest.*
 title.kingdomsatwar.fishing_contest.*
 lore.kingdomsatwar.angler_trophy.contest
+lore.kingdomsatwar.angler_trophy.catch
+command.kingdomsatwar.fishing_contest.*
+fishing.kingdomsatwar.count.none
 biome.kingdomsatwar.*

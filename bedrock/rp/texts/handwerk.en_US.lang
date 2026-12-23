@@ -106,6 +106,6 @@ kaw.trap.bait=Put bait inside: carrot, dandelion or cabbage for hares, berries f
 kaw.trap.waiting=The bait is set. Do not disturb the silence – nobody may stand here and nothing may shine.
 kaw.saga.menu=Legends
 kaw.saga.body=Heard: %s of %s. Tap: hear it again and let the arrow lead you there.
-kaw.saga.noted=The place is now in your chronicle under “Legends”.
+kaw.saga.noted=%s draws the place for you on a legend map. It is now in your chronicle too, under “Legends”.
 kaw.saga.found=Found – the legend is true
 kaw.saga.guiding=the arrow leads there

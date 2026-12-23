@@ -1,11 +1,11 @@
 // Schmiede, Runen, Verzauberungen, Flüche und Priester, Beutestempel, Schneider, Glasbläser.
-import { ItemStack, world } from "@minecraft/server";
+import { EnchantmentType, ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
 import { bot } from "./lib/bot.js";
 import { countOf, give } from "../craft/bag.js";
 import { choices, curse, liftPrice } from "../craft/curses.js";
 import { enchant, joined, MAGIC, refused, tableGift, tome } from "../craft/enchant.js";
-import { outfit, outfitStats, refit, spellShare, strikeBonus } from "../craft/gear.js";
+import { outfit, outfitStats, refit, spellShare, strength, strikeBonus } from "../craft/gear.js";
 import { windowOf, windowStack } from "../craft/glass.js";
 import { curseOf, forgeOf, isArmor, isWeapon, magicOf, materials, runeOf } from "../craft/pieces.js";
 import { inscribe } from "../craft/runes.js";
@@ -85,6 +85,16 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   const strong = await hit(inscribe(setGrade(s("minecraft:iron_sword"), 4), "thurisaz"));
   ok(plain > 0 && Math.abs(strong - plain - 4) < 0.6, `legendär mit Thurisaz: ${plain} -> ${strong}`);
   equal(strikeBonus(curse(s("minecraft:iron_sword"), "hunger"), camel), 3, "verflucht: +3");
+  // Verzauberungen von Minecraft: Schärfe gibt das Spiel selbst (1,25 je Stufe), auf dem Bannhammer (14 Schaden) wirkt sie doppelt: 4,25 × 2
+  const spelled = (id, name, n) => {
+    const stack = s(id);
+    stack.getComponent("minecraft:enchantable").addEnchantment({ type: new EnchantmentType(name), level: n });
+    return stack;
+  };
+  const husk = dimension.spawnEntity("minecraft:husk", { x: at.x - 4, y: at.y, z: at.z });
+  equal([strength(s("kingdomsatwar:bannhammer")), strength(s("minecraft:trident")), strikeBonus(spelled("minecraft:diamond_sword", "sharpness", 5), camel), strikeBonus(spelled("kingdomsatwar:bannhammer", "sharpness", 5), camel),
+    strikeBonus(spelled("minecraft:diamond_sword", "smite", 4), husk), strikeBonus(spelled("kingdomsatwar:bannhammer", "smite", 4), husk), strikeBonus(spelled("kingdomsatwar:creator_scepter", "sharpness", 1), camel) > 2], [2, 1, 0, 2.25, 2, 14, true], "Schärfe und Bann auf starken Waffen");
+  husk.remove();
   await hit(inscribe(s("minecraft:iron_sword"), "isa"));
   ok(camel.getEffect("slowness"), "Isa bremst");
   const health = me.getComponent("minecraft:health");
@@ -103,6 +113,11 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([stat(me, "health"), Math.round(stat(me, "speed") * 100), stat(me, "ench_vitality")], [5, 16, 2], "Lebenskraft, Uruz, Windschritt, Ehwaz");
   equal([armorOf(me).worn, armorOf(me).armor, armorOf(me).toughness, stat(me, "knockback"), !!outfit(me)], [8, 10, 1.5, 0.1, true], "legendärer Harnisch: zwei Punkte Rüstung, anderthalb Härte, fester Stand");
   worn.setEquipment("Chest", undefined);
+  worn.setEquipment("Feet", enchant(s("minecraft:iron_boots"), "trap_sense", 2));
+  worn.setEquipment("Legs", s("kingdomsatwar:dungeon_warden_leggings"));
+  refit(me);
+  equal(ask("trap_factor", { player: me }, 1), 0.25, "Fallengespür und ein Teil der Wächterrüstung: ein Viertel kommt an");
+  worn.setEquipment("Legs", undefined);
   worn.setEquipment("Feet", undefined);
   bag.clearAll();
 

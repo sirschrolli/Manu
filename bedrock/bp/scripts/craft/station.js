@@ -9,6 +9,7 @@
 //   })
 import { world } from "@minecraft/server";
 import { block as component } from "../core/components.js";
+import { everyoneIn } from "../core/everyone.js";
 import { report } from "../core/time.js";
 
 const stations = new Map();
@@ -58,6 +59,15 @@ export function setState(block, name, value) {
 const SIDES = { north: { x: 0, z: -1 }, south: { x: 0, z: 1 }, west: { x: -1, z: 0 }, east: { x: 1, z: 0 } };
 /** Wohin ein Block schaut (x, z). */
 export const front = block => SIDES[block.permutation.getState("minecraft:cardinal_direction")] ?? SIDES.north;
+
+/** Eine Stelle eines Blocks in der Welt: `x`, `y`, `z` in Pixeln, wenn er nach Norden schaut (x nach Osten, z nach Süden) – gedreht, wie er steht. */
+export function spotOn(block, x, y, z) {
+  const { x: fx, z: fz } = front(block), at = block.location;
+  const [px, pz] = fz > 0 ? [16 - x, 16 - z] : fx > 0 ? [16 - z, x] : fx < 0 ? [z, 16 - x] : [x, z];
+  return { x: at.x + px / 16, y: at.y + y / 16, z: at.z + pz / 16 };
+}
+/** Steht jemand nah genug, um kleine Zeichen wie Rauch und Funken zu sehen? */
+export const watched = (block, reach = 20) => everyoneIn(block.dimension.id).some(({ location: p }) => Math.abs(p.x - block.x) < reach && Math.abs(p.z - block.z) < reach && Math.abs(p.y - block.y) < reach);
 
 /** Eigenschaften im Block selbst (minecraft:block_entity mit dynamic_properties, höchstens 1 KB): bleiben bei Zustandswechseln erhalten. */
 export function memory(block) {

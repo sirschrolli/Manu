@@ -11,7 +11,7 @@ import { guard, soon } from "../core/time.js";
 import { pick, rand, randInt } from "../core/vec.js";
 import { creative, nameOf } from "./bag.js";
 import { refit } from "./gear.js";
-import { kindOf, magicOf, vanillaAll } from "./pieces.js";
+import { kindOf, magicOf, pictureOf, vanillaAll } from "./pieces.js";
 import { mainhand } from "./station.js";
 import { pieces } from "./runes.js";
 import { roman } from "./names.js";
@@ -83,7 +83,7 @@ export function tomeMenu(player, block) {
       const stack = slot.getItem(), why = refused(stack, id, level), next = joined(magicOf(stack)[id] ?? 0, level, MAGIC[id].max), cost = tomeCost(stack, id, next);
       const poor = !creative(player) && player.level < cost;
       return {
-        text: nameOf(stack.typeId), info: why ? join("§c", t(`kaw.tome.${why}`)) : join(poor ? "§c" : "§a", t("gui.kingdomsatwar.rune_forge.cost", cost)),
+        text: nameOf(stack.typeId), icon: pictureOf(stack.typeId), info: why ? join("§c", t(`kaw.tome.${why}`)) : join(poor ? "§c" : "§a", t("gui.kingdomsatwar.rune_forge.cost", cost)),
         run: () => {
           if (why || poor) return actionbar(player, "§c", why ? t(`kaw.tome.${why}`) : t("gui.kingdomsatwar.rune_forge.cost", cost));
           const hand = player.getComponent("minecraft:equippable").getEquipmentSlot("Mainhand");

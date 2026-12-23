@@ -1,6 +1,7 @@
 // Was ist das für ein Stück? Art, Stärke und Material von Waffen, Werkzeugen und Rüstungen – eigenen (Tabellen) und denen von Minecraft.
 import { PIECES } from "../data/craft_pieces.js";
 import { MATERIALS } from "../data/recipes_forge.js";
+import { iconOf } from "../core/icons.js";
 
 export const WORN = { head: "Head", chest: "Chest", legs: "Legs", feet: "Feet" };
 const TOOL = /^minecraft:(wooden|stone|copper|iron|golden|diamond|netherite)_(sword|axe|pickaxe|shovel|hoe|spear)$/;
@@ -26,17 +27,26 @@ export function piece(id) {
   known.set(id, found);
   return found;
 }
+/** Das Bild eines Stücks für Fenster (bei Minecraft heißen Holz und Gold im Bildnamen anders, Speere liegen in einem eigenen Ordner). */
+export function pictureOf(id) {
+  const found = iconOf(id);
+  if (found || !id.startsWith("minecraft:") || !piece(id)) return found;
+  const file = id.slice(10).replace("wooden_", "wood_").replace("golden_", "gold_");
+  return `textures/items/${file.endsWith("_spear") ? "spear/" : ""}${file}`;
+}
 export const kindOf = stack => (stack ? piece(stack.typeId)?.[0] : undefined);
 export const powerOf = stack => (stack ? piece(stack.typeId)?.[1] ?? 0 : 0);
 
+/** Unzerbrechliches (die Stücke des Schöpfers) lässt sich verzaubern, trägt aber weder Rune noch Fluch und braucht keinen Schmied. */
+const eternal = stack => !!piece(stack.typeId)?.[2];
 const MELEE = new Set(["sword", "axe", "spear", "mace", "trident"]), TOOLS = new Set(["axe", "pickaxe", "shovel", "hoe"]);
 /** Eine Nahkampfwaffe (keine Hacke, Schaufel oder Spitzhacke)? */
-export const isWeapon = stack => MELEE.has(kindOf(stack));
+export const isWeapon = stack => MELEE.has(kindOf(stack)) && !eternal(stack);
 export const isTool = stack => TOOLS.has(kindOf(stack));
 /** Der Platz am Körper (head, chest, legs, feet) oder `undefined`. */
 export const armorSlot = stack => (WORN[kindOf(stack)] ? kindOf(stack) : undefined);
 /** Ein Rüstungsteil, das auch schützt (keine Flügel). */
-export const isArmor = stack => !!armorSlot(stack) && powerOf(stack) > 0;
+export const isArmor = stack => !!armorSlot(stack) && powerOf(stack) > 0 && !eternal(stack);
 
 const METAL = {
   wooden: ["minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:birch_planks", "minecraft:jungle_planks", "minecraft:acacia_planks", "minecraft:dark_oak_planks",

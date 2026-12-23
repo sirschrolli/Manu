@@ -11,7 +11,7 @@ import { actionbar, join, lines, t } from "../core/text.js";
 import { guard, soon } from "../core/time.js";
 import { slots } from "../craft/bag.js";
 import { find, isFish, numberOf, RARITIES, speciesOf } from "./kinds.js";
-import { bookMenu } from "./book.js";
+import { bookMenu, picture } from "./book.js";
 
 export const BAG = "kingdomsatwar:fish_bag", KEY = "kaw:bag";
 export const capacity = level => 64 + 32 * Math.max(0, level);
@@ -73,10 +73,40 @@ function withdraw(player, slot, id, count) {
   return moved;
 }
 
+/** Alle losen Fische aus dem Inventar in den Beutel; gibt zurück, wie viele hineinpassten. */
+export function stow(player) {
+  let moved = 0;
+  for (const slot of slots(player)) {
+    const stack = slot.hasItem() && isFish(slot.typeId) ? slot.getItem() : undefined, fish = stack && speciesOf(stack);
+    if (!fish) continue;
+    const put = deposit(player, fish.id, stack.amount) ?? 0;
+    if (put >= stack.amount) slot.setItem(undefined);
+    else if (put) slot.amount = stack.amount - put;
+    moved += put;
+    if (put < stack.amount) break;                                      // voll
+  }
+  if (moved) sound(player.dimension, "random.pop", player.location, { volume: 0.5, pitch: 0.9 });
+  return moved;
+}
+
+/** Eine Art im Beutel: einen, einen Stapel oder alle herausnehmen. */
+function openFish(player, id) {
+  const slot = bagSlots(player)[0], count = slot && contents(slot.getItem()).fish[id], fish = find(id);
+  if (!count) return open(player);
+  const take = n => () => (withdraw(player, slot, id, n), openFish(player, id));
+  return list(player, {
+    title: fishName(id), body: lines(join(COLORS[fish.rarity], t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`)), `×${count}`),
+    entries: [
+      { text: t("kaw.bag.one"), icon: picture(fish, true), run: take(1) }, count > 1 && { text: t("kaw.bag.stack", Math.min(64, count)), icon: picture(fish, true), run: take(64) },
+      count > 64 && { text: t("kaw.bag.all", count), icon: picture(fish, true), run: take(count) }, { text: t("kaw.menu.back"), run: () => open(player) },
+    ],
+  });
+}
+
 function open(player) {
   const slot = bagSlots(player)[0];
   if (!slot) return undefined;
-  const bag = contents(slot.getItem()), all = sorted(bag);
+  const bag = contents(slot.getItem()), all = sorted(bag), loose = slots(player).filter(s => s.hasItem() && isFish(s.typeId)).reduce((sum, s) => sum + s.amount, 0);
   return list(player, {
     title: t("gui.kingdomsatwar.fish_bag.title"),
     body: lines(join(t("gui.kingdomsatwar.fish_bag.level", bag.level + 1), "  ", t("gui.kingdomsatwar.fish_bag.fill", totalOf(bag), capacity(bag.level))),
@@ -87,9 +117,12 @@ function open(player) {
         for (const { fish, count } of all) if (withdraw(player, slot, fish.id, count) < count) break;
         return undefined;
       } },
+      loose > 0 && { text: t("kaw.bag.stow", loose), icon: "textures/kaw/item/fish_bag", run: () => {
+        if (stow(player) < loose) actionbar(player, "§7", t("message.kingdomsatwar.fish_bag.full"));
+        return open(player);
+      } },
       ...all.slice(0, 80).map(({ fish, count }) => ({
-        text: join(fishName(fish.id), ` ×${count}`), info: t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`),
-        run: () => (withdraw(player, slot, fish.id, 64), open(player)),
+        text: join(fishName(fish.id), ` ×${count}`), icon: picture(fish, true), info: t(`fishing.kingdomsatwar.rarity.${RARITIES[fish.rarity]}`), run: () => openFish(player, fish.id),
       })),
     ],
   });

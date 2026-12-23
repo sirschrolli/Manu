@@ -3,15 +3,13 @@
 import { ItemStack, world } from "@minecraft/server";
 import { ask, emit, on } from "../core/bus.js";
 import { give as coins, hand } from "../core/coins.js";
-import { playing } from "../craft/play.js";
 import { biomeOf, cold, desert, badlands, jungle, savanna, swamp } from "../craft/biomes.js";
 import { everyone, everyoneIn } from "../core/everyone.js";
 import { book } from "../core/store.js";
-import { actionbar, join, t, tell, title } from "../core/text.js";
+import { join, t, tell, title } from "../core/text.js";
 import { every } from "../core/time.js";
 import { flat } from "../core/vec.js";
 import { lookKeys } from "../core/body.js";
-import { castOf } from "./cast.js";
 import { find } from "./kinds.js";
 import { rollSize } from "./pick.js";
 import { fishName } from "./stack.js";
@@ -31,6 +29,12 @@ let forced = false;
 export const force = on_ => (forced = on_);
 export const contestDay = day => forced || day % SEASON === DAY;
 export const openAt = (day, time) => contestDay(day) && time >= FROM && time < UNTIL;
+/** Wann das nächste Mal um den Pokal geangelt wird, in einem Satz (steht im Fischbuch). */
+export function whenNext(day = world.getDay(), time = world.getTimeOfDay()) {
+  const say = (name, ...args) => t(`command.kingdomsatwar.fishing_contest.${name}`, ...args), left = (DAY - day % SEASON + SEASON) % SEASON;
+  if (contestDay(day)) return say(time < FROM ? "morning" : time < UNTIL ? "today" : "ended");
+  return left === 1 ? say("tomorrow") : say("next", left);
+}
 const where = contest => (contest.name ? t("message.kingdomsatwar.fishing_contest.in", contest.name) : t("message.kingdomsatwar.fishing_contest.village"));
 
 /** Die Rangliste zur Uhrzeit: der größte Fisch zuerst, bei gleicher Größe der frühere: [Name, Art, cm, Uhrzeit, Spieler?] */
@@ -94,15 +98,50 @@ export function enter(contest, player, id, cm, time) {
   state.touch();
   const list = ranking(contest, time), place = list.findIndex(e => e[4] && e[0] === player.name) + 1;
   tell(player, "§b", t(`message.kingdomsatwar.fishing_contest.${before ? "better" : "joined"}`, where(contest), fishName(id), cm, place, list.length));
-  if (place === 1 && contest.leader !== player.name) {
+  if (place === 1 && contest.leader !== `@${player.name}`) {
     tell(player, "§6§l", t("message.kingdomsatwar.fishing_contest.you_lead", where(contest)));
     player.playSound("random.levelup", { volume: 0.6, pitch: 1.4 });
-    for (const other of audience(contest)) if (other.id !== player.id) tell(other, "§e", t("message.kingdomsatwar.fishing_contest.leads", player.name, fishName(id), cm, where(contest)));
+    for (const other of audience(contest)) if (other.id !== player.id) tellLead(other, contest, list[0]);
   }
-  if (place === 1) contest.leader = player.name;
+  if (place === 1) contest.leader = `@${player.name}`;
+  showStand(contest, time);
   return undefined;
 }
 const audience = contest => everyoneIn("minecraft:overworld").filter(p => flat(p.location, contest) <= RADIUS);
+const tellLead = (player, contest, [name, id, cm]) => tell(player, "§e", t("message.kingdomsatwar.fishing_contest.leads", name, fishName(id), cm, where(contest)));
+
+/** Übernimmt einer aus dem Dorf die Führung, erfahren es alle am Wasser. `leader`: „@Spieler“ oder der Fang des Dorfbewohners. */
+function neighbours(contest, time) {
+  const lead = ranking(contest, time)[0], key = lead?.slice(0, 3).join("|");
+  if (!lead || lead[4] || contest.leader === key) return;
+  contest.leader = key;
+  state.touch();
+  for (const player of audience(contest)) tellLead(player, contest, lead);
+}
+
+const LINE = "angelwettbewerb", HOUR = 1200;
+/** Wer die Zeile mit dem Stand gerade sieht. */
+const watching = new Set();
+/** Über der Schnellleiste steht für alle am Wasser: das Dorf, wer vorn liegt und wie lange es noch geht. */
+function showStand(contest, time) {
+  const lead = ranking(contest, time)[0], left = Math.max(1, Math.ceil((UNTIL - time) / HOUR));
+  const content = ["§b", t("bossbar.kingdomsatwar.fishing_contest", where(contest)), "§f", lead ? t("bossbar.kingdomsatwar.fishing_contest.lead", lead[0], fishName(lead[1]), lead[2]) : t("bossbar.kingdomsatwar.fishing_contest.none"), "§7", t("kaw.contest.left", left)];
+  for (const player of audience(contest)) {
+    watching.add(player.id);
+    emit("hud_line", { player, source: LINE, order: 45, content });
+  }
+}
+/** Nimmt die Zeile allen weg, die nicht (mehr) an einem dieser Wasser sind. */
+function hideStand(open) {
+  if (!watching.size) return;
+  for (const player of everyone()) {
+    if (!watching.has(player.id) || (player.dimension.id === "minecraft:overworld" && open.some(c => flat(player.location, c) <= RADIUS))) continue;
+    watching.delete(player.id);
+    emit("hud_line", { player, source: LINE });
+  }
+}
+world.afterEvents.playerLeave.subscribe(({ playerId }) => watching.delete(playerId));
+
 on("fish_caught", ({ player, id, length, at, dimension }) => {
   if (dimension.id !== "minecraft:overworld" || !openAt(world.getDay(), world.getTimeOfDay())) return;
   invite(player);
@@ -111,10 +150,10 @@ on("fish_caught", ({ player, id, length, at, dimension }) => {
 });
 
 // ------------------------------------------------------------------------------------------- der Tag
-/** Der Pokal mit dem Namen des Wettbewerbs. */
-function trophy(place, contest) {
+/** Der Pokal, beschriftet mit dem Wettbewerb und dem Fang. */
+export function trophy(place, contest, [name, id, cm]) {
   const stack = new ItemStack(PRIZES[place][0]);
-  stack.setLore([join("§7", t("lore.kingdomsatwar.angler_trophy.contest", where(contest)))]);
+  stack.setLore([join("§7", t("lore.kingdomsatwar.angler_trophy.contest", where(contest))), join("§7", t("lore.kingdomsatwar.angler_trophy.catch", name, fishName(id), cm))]);
   return stack;
 }
 export function finish(contest) {
@@ -132,14 +171,13 @@ export function finish(contest) {
       continue;
     }
     title(player, join(["§6", "§f", "§e"][place], t(`title.kingdomsatwar.fishing_contest.place.${place + 1}`)), t("title.kingdomsatwar.fishing_contest.catch", where(contest), fishName(entry[1]), entry[2]));
-    hand(player, trophy(place, contest));
+    hand(player, trophy(place, contest, entry));
     coins(player, PRIZES[place][1], "fishing_contest");
     player.playSound("random.levelup", { pitch: 0.9 });
     emit("contest_placed", { player, place: place + 1, id: entry[1], length: entry[2] });
   }
 }
 
-let beat = 0;
 every(100, () => {
   const day = world.getDay(), time = world.getTimeOfDay(), today = state.data;
   if (today.contests.length && (today.day !== day || time >= UNTIL)) {
@@ -148,6 +186,7 @@ every(100, () => {
     state.touch();
     force(false);
   }
+  hideStand(today.contests);
   if (!openAt(day, time)) return;
   if (today.day !== day) {
     Object.assign(today, { day, told: false, contests: [] });
@@ -160,13 +199,9 @@ every(100, () => {
     for (const player of players) tell(player, "§b", t("message.kingdomsatwar.fishing_contest.today", t("message.kingdomsatwar.fishing_contest.name")));
   }
   players.forEach(invite);
-  if (++beat % 2) return;
   for (const contest of today.contests) {
-    const lead = ranking(contest, time)[0];
-    for (const player of audience(contest)) {
-      if (playing(player) || castOf(player)) continue;
-      actionbar(player, "§b", t("bossbar.kingdomsatwar.fishing_contest", where(contest)), "§f", lead ? t("bossbar.kingdomsatwar.fishing_contest.lead", lead[0], fishName(lead[1]), lead[2]) : t("bossbar.kingdomsatwar.fishing_contest.none"));
-    }
+    neighbours(contest, time);
+    showStand(contest, time);
   }
 }, "Angelwettbewerb");
 export const contests = () => state.data.contests;

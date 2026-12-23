@@ -29,14 +29,34 @@ export function smoke(block, ticks) {
   return { done, smoking };
 }
 
+/** Was an den Haken zu sehen ist, Reihenfolge wie GOODS in tools/kaw/craft.py: Fleisch, Schwein, Fisch, Lachs, Wurst – erst roh, dann geräuchert. */
+const RAW = [["minecraft:beef", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit", "kingdomsatwar:venison"], ["minecraft:porkchop"], ["minecraft:cod"], ["minecraft:salmon"], ["kingdomsatwar:raw_sausage"]];
+const GOODS = new Map([...RAW.flatMap((ids, i) => ids.map(id => [id, i])), ...["meat", "ham", "fish", "salmon", "sausage"].map((name, i) => [`kingdomsatwar:smoked_${name}`, RAW.length + i])]);
+/** [Stufe, Ware]: wie viele Haken belegt sind (0 keiner, 1 einer, 2 bis drei, 3 bis sechs, 4 mehr) und was an den meisten hängt. */
+export function hanging(ids) {
+  const counts = new Map();
+  for (const id of ids) if (GOODS.has(id)) counts.set(GOODS.get(id), (counts.get(GOODS.get(id)) ?? 0) + 1);
+  const all = [...counts.values()].reduce((a, b) => a + b, 0), most = [...counts].sort((a, b) => b[1] - a[1])[0];
+  return [all === 0 ? 0 : all === 1 ? 1 : all <= 3 ? 2 : all <= 6 ? 3 : 4, most?.[0] ?? 0];
+}
+function display(block) {
+  const bag = block.getComponent("minecraft:inventory").container, [hang, goods] = hanging(Array.from({ length: bag.size }, (_, i) => bag.getItem(i)?.typeId));
+  setState(block, "kaw:hang", hang);
+  if (hang) setState(block, "kaw:goods", goods);
+}
+
 station("smokehouse", {
   place: ({ block }) => setState(block, "kaw:low", onCampfire(block)),
   tick({ block }) {
     setState(block, "kaw:low", onCampfire(block));
     const store = memory(block), now = gameTime(), last = store.get("last", now);
     store.set("last", now);
-    if (!campfire(block)) return setState(block, "kaw:smoking", false);
+    if (!campfire(block)) {
+      display(block);
+      return setState(block, "kaw:smoking", false);
+    }
     const { done, smoking } = smoke(block, now - last), at = block.bottomCenter(), f = front(block);
+    display(block);
     setState(block, "kaw:smoking", smoking);
     if (done) sound(block.dimension, "block.campfire.crackle", at, { volume: 0.8, pitch: 0.8 });
     if (!smoking) return;

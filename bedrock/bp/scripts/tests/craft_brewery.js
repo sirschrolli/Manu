@@ -1,12 +1,12 @@
 // Brauerei und Vorrat: Kessel über dem Lagerfeuer, Gärfass, Brennblase, Räucherkammer, Käse, Rausch – auch das Nachrechnen nach dem Laden.
-import { ItemStack } from "@minecraft/server";
+import { ItemStack, Potions } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
-import { boil, distill, evaluate, mustStack } from "../craft/brewery.js";
+import { boil, distill, evaluate, mustStack, waterBottle } from "../craft/brewery.js";
 import { countOf } from "../craft/bag.js";
 import { drank, starsOf, tipsyLevel } from "../craft/dishes.js";
 import { mark } from "../craft/marks.js";
 import { memory } from "../craft/station.js";
-import { smokeTicks } from "../craft/larder.js";
+import { hanging, smokeTicks } from "../craft/larder.js";
 
 probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   const ale = { "kingdomsatwar:barley": 4, "kingdomsatwar:hops": 1 };
@@ -19,6 +19,8 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(kettle.cook, 900, "wer fort ist, dem kocht nichts über");
   const pot = { in: [5, 2, 3], out: [], progress: 0 };
   equal([distill(pot, 700), pot.out, pot.in, pot.progress], [1, [4], [3], 0], "Brand aus zwei Getränken");
+
+  equal([hanging([]), hanging(["minecraft:beef"]), hanging(["minecraft:cod", "minecraft:cod", "minecraft:stick"]), hanging(["minecraft:porkchop", ...Array(6).fill("kingdomsatwar:smoked_ham")])], [[0, 0], [1, 0], [2, 2], [4, 6]], "was an den Haken zu sehen ist");
 
   const { me, act } = await player();
   const bag = me.getComponent("minecraft:inventory").container;
@@ -55,6 +57,12 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   answers(me, ["pour_out"]);
   await tap(brew, FREE);
   equal(brew.permutation.getState("kaw:level"), 0, "ausgekippt");
+  put(3, Potions.resolve("minecraft:water", "Consume"));               // eine Wasserflasche: eine Portion, die Flasche kommt zurück
+  equal([waterBottle(bag.getItem(3)), waterBottle(Potions.resolve("minecraft:awkward", "Consume")), waterBottle(new ItemStack("minecraft:glass_bottle"))], [true, false, false], "nur Wasser gilt als Wasserflasche");
+  await tap(brew, 3);
+  equal([brew.permutation.getState("kaw:level"), countOf(me, s => s.typeId === "minecraft:potion"), countOf(me, s => s.typeId === "minecraft:glass_bottle")], [1, 0, 1], "eine Flasche Wasser hinein");
+  answers(me, ["pour_out"]);
+  await tap(brew, FREE);
   put(2, "minecraft:water_bucket");
   await tap(brew, 2);
   put(8, "minecraft:stick");
@@ -120,9 +128,11 @@ probe("brauerei", async ({ ok, equal, player, dimension, at, wait }) => {
   hooks.setItem(0, new ItemStack("minecraft:beef", 4));
   await wait(25);
   ok(smoker.permutation.getState("kaw:smoking"), "es raucht");
+  equal([smoker.permutation.getState("kaw:hang"), smoker.permutation.getState("kaw:goods")], [1, 0], "rohes Fleisch hängt am Haken");
   later(smoker, "last", smokeTicks(4));
   await wait(25);
   equal([hooks.getItem(0).typeId, hooks.getItem(0).amount], ["kingdomsatwar:smoked_meat", 4], "Rauchfleisch");
+  equal(smoker.permutation.getState("kaw:goods"), 5, "man sieht, dass es fertig ist");
 
   // Käse
   const cheese = place(-2, 0, "kingdomsatwar:cheese_wheel");

@@ -25,7 +25,7 @@ const KITS = {
   angler: () => [...kaw("iron_fishing_rod glut_fishing_rod star_fishing_rod kraken_fishing_rod fish_bag"), ...kaw("bait_worm bait_glow", 32)],
   trapper: () => [...kaw("snare animal_trap", 4), ...mc("sweet_berries carrot", 8)],
 };
-const ICONS = { kitchen: "recipe_card", brewery: "brew_must_ale", smithy: "kenaz_rune_stone", tailor: "cloak", angler: "kraken_fishing_rod", trapper: "silver_fox_pelt" };
+const ICONS = { kitchen: "recipe_card", brewery: "brew_must_ale", smithy: "kenaz_rune_stone", tailor: "cloak_icon", angler: "kraken_fishing_rod", trapper: "silver_fox_pelt" };
 
 export function hand(player, kit) {
   for (const entry of KITS[kit]()) {
@@ -52,11 +52,11 @@ adminEntry({
   run(player) {
     const fire = spot(player.dimension, player.location);
     if (!fire) return tell(player, "§c", t("kaw.craft.admin.no_place"));
-    camp(player.dimension, fire);
+    camp(player.dimension, fire, 6000);                                 // auch am Tag: fünf Minuten bleibt er sitzen
     return tell(player, "§6", t("message.kingdomsatwar.campfire.far"));
   },
 });
 adminEntry({
-  order: 63, text: t("kaw.craft.admin.contest"), icon: "textures/kaw/item/gold_angler_trophy", show: player => player.dimension.id === "minecraft:overworld",
+  order: 63, text: t("kaw.craft.admin.contest"), icon: "textures/kaw/item/fish_bag", show: player => player.dimension.id === "minecraft:overworld",
   run: player => tell(player, ...(holdNow(player) ? ["§b", t("kaw.craft.admin.contest.open")] : ["§c", t("kaw.craft.admin.contest.late")])),
 });

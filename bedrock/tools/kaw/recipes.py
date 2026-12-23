@@ -15,7 +15,7 @@ from .items import RECIPE_TAGS, java_tags
 FORMAT = "1.26.70"
 #: Was von einer Zutat übrig bleibt
 REST = {"minecraft:milk_bucket": "minecraft:bucket", "minecraft:water_bucket": "minecraft:bucket", "minecraft:lava_bucket": "minecraft:bucket",
-        "minecraft:honey_bottle": "minecraft:glass_bottle", "minecraft:dragon_breath": "minecraft:glass_bottle"}
+        "minecraft:honey_bottle": "minecraft:glass_bottle", "minecraft:dragon_breath": "minecraft:glass_bottle", "kingdomsatwar:vinegar": "minecraft:glass_bottle"}
 #: Muster, die es schon gibt (Vermessungsstab = Kupferspeer, Zifferblatt = Polierter Kalzit, Kometenarmreif = Sternenwanderer-Helm): eigene Anordnung
 PATTERNS = {"surveyors_rod": ["S", "C", "S"], "clock_face": [" K ", "K K", " K "], "comet_bracelet": ["B B", "BGB"]}
 OVENS = {"smelting": ["furnace"], "blasting": ["blast_furnace"], "smoking": ["smoker"], "campfire_cooking": ["campfire", "soul_campfire"]}

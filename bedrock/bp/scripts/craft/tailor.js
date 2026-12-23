@@ -2,6 +2,7 @@
 // Das Muster eines Banners kann Bedrock auf Kleidung nicht zeigen (Java: das ganze Wappen). Wie die Kleider am Körper aussehen: items/outfit.js.
 import { emit } from "../core/bus.js";
 import { sound } from "../core/fx.js";
+import { iconOf } from "../core/icons.js";
 import { loreLines, relore } from "../core/lore.js";
 import { list } from "../core/menu.js";
 import { actionbar, join, lines, t } from "../core/text.js";
@@ -34,7 +35,7 @@ function open(player, block) {
   const found = pieces(player, stack => GARMENTS.includes(stack.typeId));
   return list(player, {
     title: t("container.kingdomsatwar.tailor_table"), body: t(found.length ? "kaw.tailor.which" : "kaw.tailor.none"),
-    entries: found.map(slot => ({ text: nameOf(slot.typeId), icon: `textures/kaw/item/${slot.typeId.slice(14)}`, run: () => choose(player, block, slot) })),
+    entries: found.map(slot => ({ text: nameOf(slot.typeId), icon: iconOf(slot.typeId), run: () => choose(player, block, slot) })),
   });
 }
 
@@ -45,7 +46,7 @@ function choose(player, block, slot) {
     title: nameOf(slot.typeId), body: lines(t(colors.length ? "kaw.tailor.choose" : "kaw.tailor.no_color"), "", join("§7", t("kaw.tailor.how"))),
     entries: [
       ...colors.map(color => ({
-        text: colorName(color), info: t(banners.has(color) ? "kaw.tailor.banner" : "kaw.tailor.dye"),
+        text: colorName(color), icon: iconOf(dyeItem(color)), info: t(banners.has(color) ? "kaw.tailor.banner" : "kaw.tailor.dye"),
         run: () => {
           if (!slot.hasItem() || !GARMENTS.includes(slot.typeId)) return;
           const banner = banners.has(color);
