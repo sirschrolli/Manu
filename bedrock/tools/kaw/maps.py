@@ -7,7 +7,7 @@ Mod, Küste, Wald, Berge und das Zeichen am Ziel sind Bildpunkte."""
 import numpy as np
 from PIL import Image
 
-from . import attach
+from . import attach, swing
 from .common import MOD
 
 #: Name -> (Text des Namens aus Java oder (deutsch, englisch), Beschreibung aus Java oder (deutsch, englisch), Zeichen am Ziel, Landschaft, Farbe des Siegels)
@@ -280,8 +280,7 @@ def view(side: str) -> np.ndarray:
 def hold(ctx, equipment) -> None:
     """Attachables: alle Karten teilen Modell und Haltung."""
     geometry = f"geometry.kaw.item.goal_map"
-    bone = {"name": "item", "pivot": [0, 24, 0], "binding": "q.item_slot_to_bone_name(c.item_slot)", "cubes": blade()}
-    ctx.write("rp", "models/entity/item/goal_map.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [attach.geometry(geometry, [bone], (SIZE * 2, SIZE))]})
+    ctx.write("rp", "models/entity/item/goal_map.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [attach.geometry(geometry, attach.in_hand(blade()), (SIZE * 2, SIZE))]})
     from .equipment import SPOTS
     animate, animations = [], {}
     for spot, (when, side) in SPOTS.items():
@@ -290,6 +289,7 @@ def hold(ctx, equipment) -> None:
             attach.third({"translation": [0, 3, 3], "rotation": [38, 0, 0], "scale": [0.62] * 3}, side)
         animations[spot] = equipment.holds.add(attach.as_bone(lay), f"goal_map.{spot}")
         animate.append({spot: when})
+    swing.strike({"animations": animations, "scripts": {"animate": animate}}, SPOTS, "goal_map", "map", equipment.holds.animations)
     page = sheet(ctx)
     for name in KINDS:
         path = f"textures/kaw/item3d/{name}"

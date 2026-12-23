@@ -12,7 +12,7 @@ import re
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import attach
+from . import attach, swing
 from .common import MOD
 from .equipment import RIGHT, SPOTS, Equipment, display, pulled
 from .itemmodel import save, tint
@@ -207,6 +207,7 @@ class Staffs:
             shown = display(model, first, side)
             d["animations"][spot] = eq.holds.add(attach.as_bone(attach.first(shown, side) if first else attach.third(shown, side)), f"aetherit_staff.{spot}")
             d["scripts"]["animate"].append({spot: when})
+        swing.strike(d, SPOTS, "aetherit_staff", "magic", {})          # die Bewegungen selbst schreibt der Schritt „equipment“
         self.raise_up(d, casting, "aetherit_staff")
         for spell, value in SPELLS.items():
             color = (value >> 16, value >> 8 & 255, value & 255)
@@ -240,6 +241,7 @@ class Staffs:
         lay = [attach.as_bone(attach.first(shown, extra=attach.use_trident(p))) for p in (0.0, 1.0)]
         eq.replace(d, "first", "variable.held >= 0.0", "first_raise", eq.holds.add(pulled(*lay, "variable.power"), f"{label}_raise.first"))
         eq.replace(d, "third", "variable.held >= 0.0", "third_raise", eq.holds.add(attach.as_bone(attach.third(display(model, False, RIGHT))), f"{label}_raise.third"))
+        swing.calm(d, SPOTS, "variable.held >= 0.0", {})
 
     def raised(self, name: str) -> None:
         file = self.ctx.rp / f"attachables/{name}.json"

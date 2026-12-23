@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from . import armor, attach, maps
+from . import armor, attach, maps, swing
 from .common import MOD
 from .itemmodel import ItemModels, color_of
 from .items import kind, mine
@@ -112,6 +112,7 @@ class Equipment:
             lay = attach.first(shown, side, raised) if first else attach.third(shown, side, raised, name in SPEARS)
             d["animations"][spot] = self.holds.add(attach.as_bone(lay), f"{label}.{spot}")
             d["scripts"]["animate"].append({spot: when})
+        swing.strike(d, SPOTS, name, art, self.holds.animations)
         if art == "shield":
             self.shield(name, d)
         elif art == "bow":
@@ -120,6 +121,8 @@ class Equipment:
             self.crossbow(name, d)
         elif name in RAISED:
             self.thrown(name, model, d)
+        elif art == "spear":
+            swing.charge(d, SPOTS, self.ctx.items[f"{MOD}:{name}"]["components"]["minecraft:kinetic_weapon"], self.holds.animations)
         self.ctx.write("rp", f"attachables/{name}.json", {"format_version": FORMAT, "minecraft:attachable": {"description": d}})
         self.done.append(name)
         return True
@@ -171,6 +174,7 @@ class Equipment:
         # das Zittern, wenn man lange hält
         moves["position"][1] = f"{moves['position'][1]} + (variable.power > 0.1 ? math.sin((variable.held - 0.1) * 74.5) * (variable.power - 0.1) * 0.1 : 0.0)"
         self.replace(d, "first", "variable.stage > 0.0", "first_pull", self.holds.add(moves, f"{name}_pull.first"))
+        swing.calm(d, SPOTS, "variable.held >= 0.0", self.holds.animations)
 
     def crossbow(self, name: str, d: dict) -> None:
         d["scripts"]["pre_animation"] = [
@@ -185,6 +189,7 @@ class Equipment:
         self.replace(d, "first", "variable.stage > 0.0 && !variable.loaded", "first_pull", self.holds.add(pulled(*lay, "variable.power"), f"{name}_pull.first"))
         loaded = attach.as_bone(attach.first(shown, extra=attach.charged_crossbow()))
         self.replace(d, "first", "variable.loaded", "first_loaded", self.holds.add(loaded, f"{name}_loaded.first"))
+        swing.calm(d, SPOTS, "variable.held >= 0.0", self.holds.animations)
 
     def thrown(self, name: str, model: dict, d: dict) -> None:
         """Wurfspeer, Frostspeer, Sturmdreizack: ausgeholt wie ein Dreizack."""
@@ -197,6 +202,7 @@ class Equipment:
         self.replace(d, "first", "variable.held >= 0.0", "first_raise", self.holds.add(pulled(*lay, "variable.power"), f"{name}_raise.first"))
         _, model, _ = self.variant(name, using=True)
         self.replace(d, "third", "variable.held >= 0.0", "third_raise", self.holds.add(attach.as_bone(attach.third(display(model, False, RIGHT))), f"{name}_raise.third"))
+        swing.calm(d, SPOTS, "variable.held >= 0.0", self.holds.animations)
 
     def finish(self) -> None:
         self.controllers["controller.render.kaw.item"] = {

@@ -242,6 +242,8 @@ class Items:
         if heavy or art == "spear":
             out["minecraft:cooldown"] = {"category": "kaw_spear" if art == "spear" else "kaw_heavy", "duration": round(interval, 2), "type": "attack"}
             out["minecraft:swing_duration"] = {"value": round(interval if art == "spear" else min(interval, 0.6), 2)}
+        if stab:          # wie lange der Stoß zu sehen ist (am Schaden ändert es nichts)
+            out["minecraft:swing_duration"] = {"value": round(c["attack_animation"]["duration"] / 20, 2)}
         reach = values.get("entity_interaction_range", 0) + 3
         if (span := c.get("attack_range")) or reach > 3:
             span = span or {"max_reach": reach, "max_creative_reach": reach + 2, "hitbox_margin": 0.1}

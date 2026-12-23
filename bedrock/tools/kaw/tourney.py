@@ -54,7 +54,8 @@ def lances(ctx) -> None:
     sheet = attach.Sheet(models, whole)
     last = len(up["elements"]) - 1
     shape = attach.held("geometry.kaw.item.lance_pennant", whole, sheet)
-    item, all_cubes = shape["bones"][0], shape["bones"][0]["cubes"]
+    item = shape["bones"][-1]
+    all_cubes = item["cubes"]
     item["cubes"] = all_cubes[:last]
     shape["bones"] += [{"name": name, "parent": "item", "pivot": [0, 24, 0], "cubes": [cube]} for name, cube in zip(("wimpel_hoch", "wimpel_tief"), all_cubes[last:])]
     ctx.write("rp", "models/entity/item/lance_pennant.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [shape]})
