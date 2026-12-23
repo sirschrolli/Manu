@@ -108,8 +108,8 @@ export function tomeMenu(player, block) {
   });
 }
 
-const ANVILS = new Set(["minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"]);
-/** Spieler -> wann er zuletzt an Amboss oder Zaubertisch war, und wie viele Stufen er dort hatte */
+const ANVILS = new Set(["minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"]), CHESTS = /chest$|barrel$|shulker_box$/;
+/** Spieler -> wann er zuletzt an Amboss, Zaubertisch oder einer Truhe war, und wie viele Stufen er am Zaubertisch hatte */
 const visits = new Map();
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Amboss", event => {
   const { player, block, itemStack } = event, id = block.typeId;
@@ -121,6 +121,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(guard("Amboss", event => {
     }
     visits.set(player.id, { at: system.currentTick, what: "anvil" });
   } else if (id === "minecraft:enchanting_table") visits.set(player.id, { at: system.currentTick, what: "table", level: player.level });
+  else if (CHESTS.test(id)) visits.set(player.id, { at: system.currentTick, what: "chest" });
 }));
 world.afterEvents.playerLeave.subscribe(({ playerId }) => (visits.delete(playerId), fanned.delete(playerId)));
 
@@ -172,9 +173,11 @@ function sharpen(stack) {
   return true;
 }
 
-/** Auf erbeuteter Rüstung liegt manchmal ein Fluch der Schwere: einer von zwölf Verzauberungen, die eine Truhe in Java auslost. */
-const HEAVY = 1 / 12;
-const traded = player => player.dimension.getEntities({ location: player.location, maxDistance: 8, families: ["villager"] }).length > 0;
+/**
+ * Auf erbeuteter Rüstung liegt manchmal ein Fluch der Schwere: eine von zwölf Verzauberungen, die eine Truhe in Java auslost. Nur was eben aus einer Truhe
+ * kommt und noch nie jemand hatte – nie, was einer selbst verzaubert oder gekauft hat.
+ */
+export const odds = { heavy: 1 / 12 };
 
 /** Zum ersten Mal in der Hand eines Spielers und verzaubert: Was der Tisch, ein Händler oder eine Truhe in Java dazugelegt hätte. */
 export function firstSight(player, slot, stack) {
@@ -188,7 +191,7 @@ export function firstSight(player, slot, stack) {
     if (here?.what !== "anvil") {
       const top = Math.max(...Object.values(taken)), gift = tableGift(kindOf(stack), taken, Math.min(1, 0.35 + 0.16 * top));
       if (gift) enchant(stack, ...gift);
-      else if (!here && armorSlot(stack) && Math.random() < HEAVY && !traded(player)) enchant(stack, "weight_curse", 1);
+      else if (here?.what === "chest" && armorSlot(stack) && Math.random() < odds.heavy) enchant(stack, "weight_curse", 1);
     }
     slot.setItem(stack);
   } else if (here?.what !== "table" || !here.level) return;

@@ -4,7 +4,7 @@ import { ask } from "../core/bus.js";
 import { afterDamage } from "../core/damage.js";
 import { countOf } from "../craft/bag.js";
 import { curse } from "../craft/curses.js";
-import { edgeLines, TOME } from "../craft/enchant.js";
+import { edgeLines, odds, TOME } from "../craft/enchant.js";
 import { magicOf } from "../craft/pieces.js";
 import { sleepless } from "../events/sleep.js";
 import { forms } from "../events/vampire/bat.js";
@@ -70,11 +70,28 @@ probe("gegenprobe handwerk", async ({ ok, equal, player, dimension, at, wait }) 
   const book = ask("trade_goods", { id: "minecraft:enchanted_book", amount: 1, more: { e: { vitality: 2 } } });
   equal([book?.typeId, magicOf(book)], [TOME, { vitality: 2 }], "Buch mit Lebenskraft II vom Schreiber");
 
+  // Fluch der Schwere: nur auf Rüstung, die eben aus einer Truhe kommt – nie auf der vom Amboss
+  const bag = me.getComponent("minecraft:inventory").container, spot = { x: at.x, y: at.y, z: at.z + 2 }, usual = odds.heavy, cursed = [];
+  odds.heavy = 1;
+  for (const block of ["minecraft:anvil", "minecraft:chest"]) {
+    dimension.setBlockType(spot, block);
+    me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+    await wait(5);
+    bag.setItem(0, new ItemStack("minecraft:stick"));
+    await act("useOnBlock", 0, spot, "Up");
+    bag.setItem(12, spelled("minecraft:diamond_leggings", "unbreaking", 1));     // für Beinschutz hat der Zaubertisch nichts von der Mod
+    await wait(4);
+    cursed.push(magicOf(bag.getItem(12)).weight_curse ?? 0);
+    bag.setItem(12);
+  }
+  odds.heavy = usual;
+  dimension.setBlockType(spot, "minecraft:air");
+  equal(cursed, [0, 1], "Fluch der Schwere: Amboss nie, Truhe manchmal");
+
   // Münzen: benutzen macht aus neun Bronze ein Silber, geduckt aus einem Silber neun Bronze
   const purse = () => ["bronze", "silver"].map(name => countOf(me, s => s.typeId === `kingdomsatwar:${name}_coin`));
   worn.setEquipment("Mainhand", new ItemStack("kingdomsatwar:bronze_coin", 8));
   equal([change(me, false), purse()], [false, [8, 0]], "acht Bronzemünzen reichen nicht");
-  const bag = me.getComponent("minecraft:inventory").container;
   bag.clearAll();
   bag.setItem(0, new ItemStack("kingdomsatwar:bronze_coin", 20));
   await wait(10);

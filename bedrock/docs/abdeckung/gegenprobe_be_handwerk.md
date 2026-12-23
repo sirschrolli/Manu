@@ -18,7 +18,7 @@ Server. Was behoben ist, deckt die Probe `tests/gegenprobe.js` ab.
 | Neu in 2.2.2: Schmieden im Takt | 18 | – | – |
 | Neu in 2.2.1: Räucherei und Vorrat | 27 | – | – |
 | Neu in 2.2: Brauerei und Brennerei | 41 | – | – |
-| Verzauberungen | 38 | Schärfe zählte auf starken Waffen doppelt; der Fluch der Schwere kam nirgends vor (jetzt auf erbeuteter Rüstung); Bücher mit Verzauberungen der Mod vom Schreiber ließen sich nicht auftragen; die Zeilen „+8,5 Schaden durch Schärfe …“ und „stärker als gewohnt“ fehlten | Ritter und Monster tragen in Bedrock keine verzauberten Stücke – dafür gilt die Verstärkung nicht (entfällt) |
+| Verzauberungen | 38 | Schärfe zählte auf starken Waffen doppelt; der Fluch der Schwere kam nirgends vor (jetzt manchmal auf verzauberter Rüstung aus Truhen); Bücher mit Verzauberungen der Mod vom Schreiber ließen sich nicht auftragen; die Zeilen „+8,5 Schaden durch Schärfe …“ und „stärker als gewohnt“ fehlten | Ritter und Monster tragen in Bedrock keine verzauberten Stücke – dafür gilt die Verstärkung nicht (entfällt) |
 | Angeln (seit 0.79) | 47 | Fische aus Lava, die ihre Gestalt mit Wasserfischen teilen, verbrannten | – |
 | Landwirtschaft und Nahrung | 12 | – | – |
 

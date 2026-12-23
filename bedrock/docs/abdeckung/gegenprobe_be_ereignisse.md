@@ -16,7 +16,7 @@ behoben ist, deckt die Probe `tests/gegenprobe.js` ab.
 | Neu in 3.3.10: Die verschollene Expedition | 5 | – | – |
 | Neu in 3.3.8: Sandstürme und wandernde Dünen | 5 | – | – |
 | Neu in 2.4.3: Dorffeste | 12 | – | Ob auch die Siedlung des Spielers feiert, fragt das Fest nach, aber niemand antwortet (`festival_places`, be_siedlung) – in Java feiern nur Dörfer, darum ist es kein Fehler |
-| Neu in 2.4.2: Sternschnuppen und Meteoriten | 16 | – | – |
+| Neu in 2.4.2: Sternschnuppen und Meteoriten | 16 | – | Meteoriten fallen ab 48 statt ab 60 Blöcken: Bei kleiner Sichtweite ist weiter draußen kein Land geladen (so gewollt) |
 | Neu in 2.4.1: Jahreszeiten | 8 | – | – |
 | Neu in 2.4.0: Blutmond | 14 | Im Zelt ließ sich die Blutmondnacht verschlafen | – |
 | Neu in 2.3.3: Vampire im Sarg | 5 | – | – |
