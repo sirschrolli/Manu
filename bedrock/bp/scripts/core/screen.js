@@ -28,6 +28,7 @@ const screen = player => {
 export function mark(player, name, content = "", { once = false, first = false } = {}) {
   const own = screen(player);
   if (once) {
+    if (!allowed(player, name)) return;
     if (first) own.queue.unshift({ name, content });
     else own.queue.push({ name, content });
     return;
@@ -36,6 +37,26 @@ export function mark(player, name, content = "", { once = false, first = false }
   const field = own.fields.get(name);
   if (field?.text === text) return;
   own.fields.set(name, { text, content, dirty: true, sent: field?.sent ?? 0 });
+  own.due = 0;
+}
+
+/** Was ein leeres Feld zeigt: Bilder und Schalter brauchen dafür ein Wort. */
+const BLANK = { "kaw:hudS": "0", "kaw:hudW": "0", "kaw:hudH": "aus", "kaw:hudG": "aus", "kaw:evS": "aus" };
+const stages = new Map();
+const allowed = (player, name) => !stages.has(player.id) || stages.get(player.id).some(start => name.startsWith(start));
+/**
+ * Bühne frei (Warteraum, Intro): Von jetzt an sieht der Spieler nur Felder, die so beginnen (`only(player, ["kaw:intro"])`); alle anderen sind leer
+ * und kommen mit `only(player)` wieder.
+ */
+export function only(player, starts) {
+  const own = screen(player);
+  if (!starts) {
+    stages.delete(player.id);
+    return refresh(player);
+  }
+  stages.set(player.id, starts);
+  own.queue = own.queue.filter(({ name }) => allowed(player, name));
+  for (const name of own.fields.keys()) if (!allowed(player, name)) own.queue.push({ name, content: BLANK[name] ?? "" });
   own.due = 0;
 }
 
@@ -73,7 +94,7 @@ every(STEP, () => {
     // zuerst Geändertes, sonst das, was am längsten nicht mehr dran war
     let best;
     for (const [name, field] of own.fields) {
-      if (!field.dirty && now - field.sent < AGAIN) continue;
+      if (!field.dirty && now - field.sent < AGAIN || !allowed(player, name)) continue;
       if (!best || (field.dirty && !best.field.dirty) || (field.dirty === best.field.dirty && field.sent < best.field.sent)) best = { name, field };
     }
     if (best) {
@@ -82,9 +103,12 @@ every(STEP, () => {
       send(player, best.name, best.field.content);
     }
     own.due = Infinity;
-    for (const { dirty, sent } of own.fields.values()) own.due = Math.min(own.due, dirty ? 0 : sent + AGAIN);
+    for (const [name, { dirty, sent }] of own.fields) if (allowed(player, name)) own.due = Math.min(own.due, dirty ? 0 : sent + AGAIN);
   }
 }, "Anzeige");
 
-world.afterEvents.playerLeave.subscribe(event => screens.delete(event.playerId));
+world.afterEvents.playerLeave.subscribe(event => {
+  screens.delete(event.playerId);
+  stages.delete(event.playerId);
+});
 world.afterEvents.playerSpawn.subscribe(({ player }) => refresh(player));

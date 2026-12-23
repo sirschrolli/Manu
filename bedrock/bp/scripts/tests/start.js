@@ -4,16 +4,18 @@ import { ask } from "../core/bus.js";
 import { hurt } from "../core/combat.js";
 import { partyOf, resetGroups } from "../story/group.js";
 import { arrive, ask as ask_, resetStart, skipStart, startState, waits } from "../story/start.js";
-import { resetPlayer, own } from "../story/state.js";
+import { introOf, watching } from "../story/intro/index.js";
+import { own, reach, resetPlayer } from "../story/state.js";
 import { answers, probe } from "./lib/probe.js";
 
 const life = entity => entity.getComponent("minecraft:health").currentValue;
-/** Als wäre er noch nie in dieser Welt gewesen. */
-const fresh = player => {
+/** Als wäre er noch nie in dieser Welt gewesen (`intro`: Dann läuft es auch; sonst kennt er es schon). */
+const fresh = (player, intro = false) => {
   resetPlayer(player);
   own.of(player).flags = [];
+  if (!intro) reach(player, "intro_seen");
 };
-const free = player => [Input.Movement, Input.Jump].every(what => player.inputPermissions.isPermissionCategoryEnabled(what));
+const free = player => [Input.LateralMovement, Input.Jump].every(what => player.inputPermissions.isPermissionCategoryEnabled(what));
 
 probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
   resetGroups();
@@ -23,12 +25,12 @@ probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
   try {
     // --- allein: Die Frage kommt, die Welt hält an, eine Antwort genügt
     skipStart();
-    const { me: anna } = await player({ name: "Annika" });
-    const { me: bert } = await player({ name: "Bertram", at: { x: at.x + 9.5, y: at.y, z: at.z + 0.5 } });
+    const { me: anna, act } = await player({ name: "Annika" });
+    const { me: bert, act: bertAct } = await player({ name: "Bertram", at: { x: at.x + 9.5, y: at.y, z: at.z + 0.5 } });
     skipStart(false);
     // (die Frage kommt nur, wenn sonst niemand da ist – Bertram gilt hier als noch nicht angekommen)
     const alone = person => ask_(person);
-    fresh(anna);
+    fresh(anna, true);
     resetStart();
     world.gameRules.doDayLightCycle = true;
     world.gameRules.doMobSpawning = true;
@@ -43,11 +45,24 @@ probe("Start", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(60);
     ok(waits(anna), "weggetippt: Die Frage kommt wieder");
     answers(anna, ["gui.kingdomsatwar.start.alone"]);
-    for (let i = 0; i < 12 && waits(anna); i++) await wait(5);
-    ok(!waits(anna) && free(anna) && startState().stage === 2, "allein losgelegt");
+    for (let i = 0; i < 12 && !watching(anna); i++) await wait(5);
+    ok(watching(anna) && waits(anna) && startState().stage === 2 && startState().held, "allein losgelegt: Das Intro läuft, die Welt steht noch");
+    const skip = async (person, press) => {
+      for (let i = 0; i < 100 && (introOf(person)?.t ?? 0) < 2; i++) await wait(5);
+      await press("sneak", true);
+      for (let i = 0; i < 20 && watching(person); i++) await wait(5);
+      await press("sneak", false);
+    };
+    await skip(anna, act);
+    ok(!watching(anna) && !waits(anna) && free(anna), "übersprungen: Es geht los");
     ok(world.gameRules.doDayLightCycle && world.gameRules.doMobSpawning && !startState().held, "die Welt läuft weiter");
     arrive(anna);
     ok(!waits(anna), "in einer begonnenen Welt fragt niemand mehr");
+    fresh(bert, true);
+    arrive(bert);
+    ok(watching(bert) && !watching(anna) && !startState().held, "wer später kommt, sieht das Intro für sich; die Welt läuft weiter");
+    await skip(bert, bertAct);
+    ok(!watching(bert) && free(bert), "auch er spielt mit");
 
     // --- gemeinsam: Warteraum am Feuer; der Zweite kommt, meldet sich bereit, und es geht für beide los
     fresh(anna);

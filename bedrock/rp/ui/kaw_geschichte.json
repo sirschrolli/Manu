@@ -158,10 +158,45 @@
       {"wann@kaw_geschichte.leser": {"$kennung": "kaw:introA"}},
       {"bild_lesen@kaw_geschichte.leser": {"$kennung": "kaw:introB"}},
       {
-        "oben@kaw_geschichte.gezeigt": {"$kennung": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "11%"], "anchor_from": "top_middle", "anchor_to": "top_middle", "layer": 1}
+        "oben@kaw_geschichte.gezeigt": {"$kennung": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "10%"], "anchor_from": "top_middle", "anchor_to": "top_middle", "layer": 1}
       },
       {
-        "unten@kaw_geschichte.gezeigt": {"$kennung": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "11%"], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 1}
+        "unten@kaw_geschichte.gezeigt": {"$kennung": "kaw:introA", "texture": "textures/ui/Black", "size": ["100%", "22%"], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 1}
+      },
+      {
+        "worte": {
+          "type": "panel",
+          "size": ["100%", "22%"],
+          "anchor_from": "bottom_middle",
+          "anchor_to": "bottom_middle",
+          "layer": 4,
+          "controls": [
+            {
+              "satz@kaw_geschichte.zeile": {"$kennung": "kaw:introC", "$farbe": [0.93, 0.89, 0.8], "size": ["92%", "default"], "anchor_from": "center", "anchor_to": "center"}
+            }
+          ]
+        }
+      },
+      {
+        "hinweis": {
+          "type": "panel",
+          "size": ["100%", "10%"],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "layer": 4,
+          "controls": [
+            {
+              "satz@kaw_geschichte.zeile": {
+                "$kennung": "kaw:introD",
+                "$farbe": [0.55, 0.52, 0.46],
+                "size": ["94%", "default"],
+                "text_alignment": "right",
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
       },
       {
         "titelbild": {
@@ -169,6 +204,7 @@
           "size": ["100%", "100%"],
           "layer": 3,
           "controls": [
+            {"dunkel": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.45, "size": ["100%", "100%"], "layer": 0}},
             {
               "name": {
                 "type": "image",
@@ -176,7 +212,8 @@
                 "size": ["72%", "19.4%x"],
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [0, "-9%"]
+                "offset": [0, "-12%"],
+                "layer": 1
               }
             },
             {
@@ -186,7 +223,8 @@
                 "size": ["50%", "9.1%x"],
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [0, "19%"]
+                "offset": [0, "13%"],
+                "layer": 1
               }
             }
           ],

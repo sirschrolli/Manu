@@ -11,11 +11,12 @@ import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { soundTo } from "../core/fx.js";
 import { confirm, list, windowOpen } from "../core/menu.js";
-import { mark } from "../core/screen.js";
+import { mark, only } from "../core/screen.js";
 import { book } from "../core/store.js";
-import { join, lines, t, tell, title } from "../core/text.js";
+import { join, lines, mute, t, tell, title } from "../core/text.js";
 import { every, guard, later, soon, wait } from "../core/time.js";
 import { clearing, ground } from "./ambush.js";
+import { setting } from "./chronicle.js";
 import { gather } from "./group.js";
 import * as icons from "./icons.js";
 import { play, seen, watching } from "./intro/index.js";
@@ -61,15 +62,20 @@ function resume(back = true) {
 }
 world.afterEvents.worldLoad.subscribe(guard("Start", () => resume()));
 
-const FROZEN = [Input.Movement, Input.Jump, Input.Mount];
+const FROZEN = [Input.LateralMovement, Input.Jump, Input.Mount];          // (nicht „Movement“: Darin steckt auch das Ducken, das den Warteraum und das Intro steuert)
 function hold(player) {
   if (waiting.has(player.id)) return;
   waiting.add(player.id);
   for (const what of FROZEN) player.inputPermissions.setPermissionCategory(what, false);
+  // so lange redet niemand dazwischen, und am Bildrand steht nur unsere Karte
+  mute(player);
+  only(player, ["kaw:karte"]);
 }
 function release(player) {
   waiting.delete(player.id);
+  mute(player, false);
   if (!player.isValid) return;
+  only(player);
   for (const what of FROZEN) player.inputPermissions.setPermissionCategory(what, true);
 }
 // Vor der Frage, im Warteraum und beim Intro geschieht niemandem etwas
@@ -89,7 +95,7 @@ export function arrive(player) {
   if (start.data.stage < BEGUN && has(player, "chronicle_given")) begun();       // eine Welt aus der Zeit vor dieser Frage
   if (start.data.stage < BEGUN && !everyone().some(other => other.isValid && other.id !== player.id)) return ask(player);
   // wer später dazukommt, spielt einfach mit – und sieht das Intro für sich
-  if (!seen(player) && !has(player, "chronicle_given")) play([player], { done: () => undefined });
+  if (!seen(player) && !has(player, "chronicle_given")) play([player]);
   return undefined;
 }
 function begun() {
@@ -137,6 +143,17 @@ export function alone(player) {
   begun();
   launch([player], !seen(player));
 }
+
+/** „Intro ansehen“ in den Einstellungen der Chronik. Ist sonst niemand da, erzählt auch der Himmel wieder mit. */
+setting({ text: t("kaw.intro.watch"), icon: "textures/kaw/gui/story_intro", run: async player => {
+  const no = why => tell(player, "§c", t(`kaw.intro.watch.${why}`));
+  if (player.dimension.id !== "minecraft:overworld") return no("where");
+  if (player.dimension.getEntities({ families: ["monster"], location: player.location, maxDistance: 20, closest: 1 }).length) return no("danger");
+  if (!await confirm(player, { title: t("kaw.intro.watch"), body: t("kaw.intro.watch.sure"), yes: t("kaw.intro.watch"), no: t("kaw.story.back") })) return undefined;
+  const staged = everyone().filter(other => other.isValid).length === 1;
+  if (staged) pause();
+  return play([player], { staged, done: () => staged && resume() });
+} });
 
 /** Los: das Intro für alle zugleich (oder gleich ins Spiel), danach läuft die Welt weiter. */
 function launch(players, intro) {
@@ -279,7 +296,7 @@ function roomWindow(player) {
         soundTo(player, "SoundEvents.NOTE_BLOCK_CHIME", { volume: 0.7, pitch: room.players.get(player.id) ? 1.2 : 0.8 });
         changed();
       }) },
-      { text: join("§8", lobby("intro"), ": ", t(introWanted() ? "kaw.start.on" : "kaw.start.off")), info: lobby("intro.host"), run: () => undefined },
+      { text: join("§8", lobby("intro"), ": ", t(introWanted() ? "kaw.start.on" : "kaw.start.off")), info: t("gui.kingdomsatwar.lobby.intro.host"), run: () => undefined },
     ],
   });
 }
@@ -308,7 +325,7 @@ async function go(host) {
 async function count(mine) {
   while (room === mine && room.countdown > 0) {
     for (const player of members()) {
-      title(player, `§6§l${room.countdown}`, lobby("soon"), { fadeIn: 2, stay: 14, fadeOut: 4 });
+      title(player, `§6§l${room.countdown}`, lobby("soon"), { fadeIn: 2, stay: 14, fadeOut: 4, loud: true });
       soundTo(player, "SoundEvents.NOTE_BLOCK_PLING", { volume: 0.8, pitch: 0.7 + (COUNTDOWN - room.countdown) * 0.15 });
     }
     room.countdown--;

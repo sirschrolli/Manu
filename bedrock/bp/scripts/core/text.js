@@ -1,5 +1,5 @@
 // Texte: Der Server kennt die Sprache der Spieler nicht, darum geht alles als Schlüssel hinaus, und jedes Spiel übersetzt selbst.
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { LINES } from "../data/lines.js";
 
 /** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. (Tränke nennt das Spiel „%potion.heal.name“: Das „%“ fällt weg.) */
@@ -24,7 +24,19 @@ export function para(key, ...args) {
 
 export const lines = (...parts) => join(...parts.flatMap((part, i) => (i ? ["\n", part] : [part])));
 
-export const tell = (player, ...parts) => player.sendMessage(join(...parts));
+// Im Warteraum und beim Intro redet niemand dazwischen: Große Titel und die Zeile über der Schnellleiste entfallen, Nachrichten im Chat warten.
+const muted = new Map();
+/** `mute(player)`: still; `mute(player, false)`: Was inzwischen gesagt wurde, kommt jetzt. */
+export function mute(player, on = true) {
+  if (on) return void (muted.has(player.id) || muted.set(player.id, []));
+  const kept = muted.get(player.id) ?? [];
+  muted.delete(player.id);
+  if (player.isValid) for (const message of kept.slice(-20)) player.sendMessage(message);
+}
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => muted.delete(playerId));
+
+export const tell = (player, ...parts) => void (muted.has(player.id) ? muted.get(player.id).push(join(...parts)) : player.sendMessage(join(...parts)));
 
 // Der Erzähler, eine Titelkarte oder das Intro sollen nicht mitten im Satz von „+3 Münzen“ überschrieben werden: Solange `hold` gilt, bleiben
 // die Zeilen der anderen weg (`free` fragt nach). `what`: "bar" (über der Schnellleiste) oder "title" (Bildmitte).
@@ -40,10 +52,11 @@ export function free(player, what = "bar") {
   return true;
 }
 
-export const actionbar = (player, ...parts) => void (free(player) && player.onScreenDisplay.setActionBar(join(...parts)));
+export const actionbar = (player, ...parts) => void (free(player) && !muted.has(player.id) && player.onScreenDisplay.setActionBar(join(...parts)));
 
-/** Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks. */
-export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20 } = {}) {
+/** Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks; `loud`: auch, wenn sonst Stille gilt (`mute`). */
+export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false } = {}) {
+  if (muted.has(player.id) && !loud) return;
   hold(player, fadeIn + stay + fadeOut, "title");
   player.onScreenDisplay.setTitle(join(main), { subtitle: sub === undefined ? undefined : join(sub), fadeInDuration: fadeIn, stayDuration: stay, fadeOutDuration: fadeOut });
 }

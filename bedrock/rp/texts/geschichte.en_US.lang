@@ -96,3 +96,10 @@ kaw.start.invite=Invite friends from the pause menu. Whoever enters the world si
 kaw.start.on=Yes
 kaw.start.off=No
 gui.kingdomsatwar.lobby.alone_here=You are still alone here
+## Intro
+kaw.intro.skip=Sneak: skip
+kaw.intro.votes=Skip: %s of %s
+kaw.intro.watch=Watch the intro
+kaw.intro.watch.sure=It takes a little over two minutes. You are safe meanwhile. Sneak to stop at any time.
+kaw.intro.watch.where=The intro takes place in the Overworld. Go there first.
+kaw.intro.watch.danger=Not now: monsters are nearby.

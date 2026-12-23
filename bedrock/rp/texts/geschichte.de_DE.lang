@@ -96,3 +96,10 @@ kaw.start.invite=Freunde lädst du im Pausenmenü ein. Wer die Welt betritt, set
 kaw.start.on=Ja
 kaw.start.off=Nein
 gui.kingdomsatwar.lobby.alone_here=Noch bist du allein hier
+## Intro
+kaw.intro.skip=Ducken: überspringen
+kaw.intro.votes=Überspringen: %s von %s
+kaw.intro.watch=Intro ansehen
+kaw.intro.watch.sure=Es dauert gut zwei Minuten. Du bist so lange geschützt. Mit Ducken hörst du jederzeit auf.
+kaw.intro.watch.where=Das Intro spielt in der Oberwelt. Geh erst dorthin.
+kaw.intro.watch.danger=Nicht jetzt: Monster sind in der Nähe.
