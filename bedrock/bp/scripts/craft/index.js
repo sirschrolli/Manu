@@ -12,6 +12,7 @@ import "./stamps.js";
 import "./tailor.js";
 import "./glass.js";
 import "./traps.js";
+import "./treasure.js";
 import "./wild.js";
 import "./campfire.js";
 import "./deeds.js";

@@ -19,6 +19,8 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `tools/kaw/slim.py` | Letzter Schritt jedes Baus: macht die Formeln von Wesen und Teilchen billiger, die der Client je Bild rechnet, und prüft jede neue gegen die alte. |
 | `tools/klangnamen.py` | Gibt es jeden Klang und jedes Teilchen, das ein Script oder eine JSON-Datei nennt? Läuft in `check.py` mit. |
 | `tools/pruefe_klaenge.py` | Prüft Klänge, Stimmen, Musik, Teilchen, Nebel und Biomfarben auf Kennungen, die es nicht gibt (das Spiel schweigt dazu nur); mit `--ton` jede umgerechnete Tondatei gegen ihr Original, mit `--still`, welche eigenen Klänge noch niemand spielt. |
+| `tools/pruefe_wege.py` | Ist alles zu bekommen? Sucht zu jedem Gegenstand und Block einen Weg im Überleben, der von vorn bis hinten zu gehen ist (Welt, Beute, Handel, Rezept, Boss, Script – und das Tor der Welt, in der es liegt), und nennt Tabellen, Händler und Scripts, die etwas verlangen, das es nicht gibt. `--weg KENNUNG` zeigt den Weg Schritt für Schritt, `--java ORDNER` zu jeder Lücke die Stelle der Java-Mod. Neues, das nur ein Script hergibt und das der Prüfer nicht versteht, bekommt eine Zeile in `WEGE`; was niemand bekommen soll, eine in `NIE`. |
+| `tools/pruefe_rezepte.py` | Jedes Rezept (Werkbank, Öfen, Braustand, Küche, Brauerei, Schmiede, Glas): Gibt es alle Zutaten und das Ergebnis, und kommt man an sie heran? |
 | `tools/teilchen.py` | Zeichnet unsere Teilchen ohne Spiel und rechnet dabei jede Formel wirklich aus. |
 | `tools/bds.sh` | Startet den Bedrock-Server von Mojang mit den Paketen und meldet, was im Protokoll steht (läuft nur in der Cloud). |
 

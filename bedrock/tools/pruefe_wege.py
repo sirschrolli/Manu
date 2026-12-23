@@ -50,7 +50,23 @@ WEGE = [
     (r"shield_(?:r\d+|eisenmark|rabenstein|dornfels|silberau)", [["@ort/realm_castle"]], "war/realm/castle.js", "new ItemStack(realm.shield)", "Wappenschild eines eroberten Reichs"),
     (r"@wesen/kingdomsatwar:(?:archer|captain|crossbowman|engineer|field_surgeon|lancer|man_at_arms|shieldbearer|spearman|swordsman|knight)", [], "war/army/men.js", "spawnEntity(`kingdomsatwar:${me.t}`", "Soldat im Dienst"),
     (r"@wesen/kingdomsatwar:(?:ballista|battering_ram|catapult|siege_tower|trebuchet)", [], "war/siege/kits.js", "spawnEntity(type.entity", "aus dem Bausatz"),
+    # die Schlüssel zu den Welten: hier zählt, wo der Drache haust
+    *[(f"@wesen/kingdomsatwar:{e}_dragon_boss", [[f"@ort/{e}_dragon_lair"]], "boss/lairs.js", "summonBoss(", "erwacht in seinem Nest") for e in ELEMENTS],
+    *[(f"{e}_seal_shard", [[f"@wesen/kingdomsatwar:{e}_dragon_boss"]], "boss/dragons/common.js", "_seal_shard`", "Siegelscherbe des besiegten Drachen") for e in ELEMENTS],
+    (r"@wesen/kingdomsatwar:shadow_dragon_boss", [["@ort/shadow_citadel"]], "boss/lairs.js", "summonBoss(", "Nyxar auf seinem Thron"),
+    (r"shadow_heart", [["@wesen/kingdomsatwar:shadow_dragon_boss"]], "boss/dragons/nyxar.js", "shadow_heart", "Nyxars Herz"),
 ]
+#: Tabellen, deren Namen ein Script ganz aus Bausteinen zusammensetzt: (Muster, Voraussetzungen, Script, was dort stehen muss)
+TAFELN = [
+    (r"chests/site/dungeon_(?:room|treasure|secret|vault|locked)/\w+", [["@ort/dungeon"]], "dungeon/loot.js", "chests/site/${kind}/${theme}_${depth}"),
+    (r"chests/site/expedition_\w+", [["@welt/overworld"]], "events/expedition/index.js", "chests/site/${name}"),
+    (r"kaw/war/banner_\w+", [["@ort/realm_castle"]], "war/realm/watch.js", "kaw/war/banner_${f.realm.dye}"),
+    (r"kingdomsatwar/trade/\w+", [["@welt/overworld"]], "core/trade.js", "kingdomsatwar/trade/${more.l}"),
+]
+#: Wo ein Händler zu Hause ist, wenn nicht in der Oberwelt
+HEIMAT = {"mermaid": "urmeer", "umbrer": "shadow"}
+#: Wofür nur die Wege oben gelten (und Tabellen, Rezepte): Ein Script nennt sie auch, sagt aber nicht, was man dafür schon erreicht haben muss
+STRENG = re.compile(r"(?:\w+_seal_shard|shadow_heart|rift_key|fae_dust|moonstone_bricks)|@wesen/kingdomsatwar:\w+_dragon_boss")
 #: Mit Absicht nicht zu bekommen: Muster -> Grund
 NIE = {
     r"outfit": "zeigt nur, was jemand trägt (items/outfit.js)",
@@ -62,7 +78,9 @@ NIE = {
     r"(?:fire|ice|lightning|nature|earth|water)_rune": "Runen früherer Fassungen, auch in Java nirgends mehr zu finden",
 }
 #: Beutetabellen von Minecraft, die Bauwerke und Scripts nennen (auf dem Server nachgesehen)
-VANILLA = re.compile(r"chests/(?:bastion_(?:bridge|hoglin_stable|other|treasure)|dispenser_trap|trial_chambers/reward(?:_ominous)?)|gameplay/fishing/(?:junk|fish|treasure)"
+VANILLA = re.compile(r"chests/(?:bastion_(?:bridge|hoglin_stable|other|treasure)|dispenser_trap|trial_chambers/(?:reward(?:_ominous)?|supply)|desert_pyramid|jungle_temple|ancient_city"
+                     r"|ruined_portal|underwater_ruin_(?:big|small)|woodland_mansion|igloo_chest|abandoned_mineshaft|nether_bridge|shipwrecksupply|shipwrecktreasure|buriedtreasure"
+                     r"|pillager_outpost|abandoned_camp_(?:common|secret)_chest|simple_dungeon|end_city_treasure)|gameplay/fishing/(?:junk|fish|treasure)"
                      r"|entities/(?:(?:cold|warm)_ocean_ruins|desert_pyramid|trail_ruins)_brushable_block(?:_common|_rare)?|pots/trial_chambers/corridor"
                      r"|spawners/(?:ominous/)?trial_chamber/(?:consumables|key|items_to_drop_when_ominous)")
 #: Tabellen, die niemand würfelt, und warum das stimmt
@@ -235,7 +253,8 @@ class Ways(Pack):
                 return self._exact[full][0]
         for w in self._loose:
             pattern, fixed = template(w.removeprefix("kaw:").removeprefix("loot_tables/").removesuffix(".json"))
-            if len(fixed.strip("/_.")) >= len(path.split("/")[0]) + (not loose) and pattern.fullmatch(path):
+            last = template(w.rpartition("/")[2].removesuffix(".json"))[1].replace(".first", "").strip("_.")
+            if (loose or len(last) >= 3) and len(fixed.strip("/_.")) >= len(path.split("/")[0]) and pattern.fullmatch(path):
                 return self._exact[w][0]
         return None
 
@@ -267,21 +286,35 @@ class Ways(Pack):
                     out |= self.meant(s, s.text, pool, depth - 1, seen)
         return out
 
+    def lairs(self):
+        """Horte der Weltenbosse (boss/welten/lairs.js): Der Block steht in der Welt und ruft seinen Boss."""
+        self.housed = set()
+        for name, module in self.code.modules.items():
+            if name.startswith("boss/welten/"):
+                for s in module.statements:
+                    for block, boss in re.findall(r"""^  (\w+): \{ boss: "(\w+)\"""", s.text, re.M) + re.findall(r"""^lair\("(\w+)", \{\s*boss: "(\w+)\"""", s.text, re.M):
+                        self.housed.add("@wesen/" + MOD + boss)
+                        self.add("@wesen/" + MOD + boss, [["@block/" + MOD + block]], f"Hort {block} ({name})")
+
     def scripts_give(self):
+        strict = lambda name: name in self.housed or STRENG.fullmatch(name.removeprefix(MOD)) is not None
         for statement in self.code.live:
             name = statement.module.name
             if name.startswith(("data/", "admin/")) or name.endswith("/admin.js"):
                 continue
             for verb, pool, mark in ((GIVES, self.goods, ""), (SETS, self.blocks, "@block/"), (SPAWNS, self.entities, "@wesen/")):
-                if not verb.search(statement.text):
-                    continue
+                if not verb.search(statement.text) or verb is SETS and (name.startswith("worlds/") or name == "craft/wild.js"):
+                    continue                                 # (das Land der eigenen Welten: lands() sagt, in welcher)
                 sure = set()
                 for n, line in enumerate(statement.text.split("\n")):
                     if verb.search(line):
                         for found in self.meant(statement, line, pool):
                             sure.add(found)
-                            self.add(mark + found, [], f"Script {name}:{statement.line + n}")
+                            if not strict(mark + found):
+                                self.add(mark + found, [], f"Script {name}:{statement.line + n}")
                 for found in self.meant(statement, statement.text, pool) - sure:
+                    if strict(mark + found):
+                        continue
                     if verb is GIVES:
                         self.weak[mark + found].add(f"{name}:{statement.line}")
                     else:                                    # wer einen Block setzt oder ein Wesen ruft, nennt es oft ein paar Zeilen vorher
@@ -290,13 +323,14 @@ class Ways(Pack):
     def scripts_name(self):
         """Nennt ein lebendes Programm Gegenstände, Wesen, Tabellen oder Bauwerke, die es nicht gibt?"""
         structures = {"kaw:" + f.relative_to(self.bp / "structures/kaw").as_posix()[:-12] for f in (self.bp / "structures/kaw").rglob("*.mcstructure")}
+        areas = {s[4:].split("/")[0] for s in structures}
         tables = {p[len("loot_tables/"):-len(".json")] for p in self.loot}
         folders = {t.split("/")[0] for t in tables}
         for statement, line, word in self.spoken:
             where = f"{statement.module.name}:{line}"
             pattern, fixed = template(word) if "${" in word else (None, word)
             hit = lambda pool: word in pool if pattern is None else any(map(pattern.fullmatch, pool))
-            if word.startswith("kaw:") and "/" in word and re.fullmatch(r"kaw:[\w/${}.()\[\]? :\"'-]+", word):
+            if word.startswith("kaw:") and word[4:].split("/")[0] in areas and "/" in word and re.fullmatch(r"kaw:[\w/${}.()\[\]? :\"'-]+", word):
                 if not hit(structures) and not hit({re.sub(r"_\d+$", "", s) for s in structures}):
                     self.gone.append(f"Script {where}: Bauwerk {word}")
             elif re.fullmatch(r"(?:loot_tables/)?(\w+)/[\w/${}.-]+", word) and (word.removeprefix("loot_tables/").split("/")[0] in folders):
@@ -328,6 +362,9 @@ class Ways(Pack):
             where = self.said_path(short)
             if where:
                 self.add("@tabelle/" + short, [], f"Script {where}")
+            for pattern, needs, script, mark in TAFELN:
+                if re.fullmatch(pattern, short) and any(mark in s.text for s in self.code.modules[script].statements if s in self.code.live):
+                    self.add("@tabelle/" + short, needs, f"Script {script}")
         for name, text in self.entities.items():
             for table in re.findall(r"loot_tables/([\w/.-]+)\.json", text):
                 self.add("@tabelle/" + table, [["@wesen/" + name]], f"Beute von {name.split(':')[1]}")
@@ -352,9 +389,14 @@ class Ways(Pack):
     def creatures(self):
         for file in (self.bp / "spawn_rules").glob("*.json"):
             self.add("@wesen/" + load(file)["minecraft:spawn_rules"]["description"]["identifier"], [], "läuft in der Oberwelt, im Nether oder im End")
-        text = (self.bp / "scripts/data/spawns.js").read_text("utf-8")
-        for name in set(re.findall(r"\[\"(kingdomsatwar:\w+)\", *\d", text)):
-            self.add("@wesen/" + name, [], "erscheint (data/spawns.js)")
+        worlds = {b.split(":")[1]: w for w, data in js_const(self.bp / "scripts/world/generated/rules.js", "RULES")["worlds"].items() for b in data["biomes"]}
+        part = None
+        for line in (self.bp / "scripts/data/spawns.js").read_text("utf-8").split("\n"):
+            part = (re.match(r"export const (\w+)", line) or [None, part])[1]
+            key = re.match(r'\s+"?(\w+)"?: \{', line)
+            for name in re.findall(r'\["(kingdomsatwar:\w+)", *\d', line) if key else ():
+                where = f"@ort/{key[1]}" if part == "SITES" else "@welt/" + worlds.get(key[1], "overworld")
+                self.add("@wesen/" + name, [[where]], f"erscheint in {key[1]} (data/spawns.js)")
 
     def trades(self):
         offers = js_const(self.bp / "scripts/data/town_trades.js", "OFFERS")
@@ -367,7 +409,8 @@ class Ways(Pack):
                     if isinstance(side, list) and not self.exists(side[0]) and side[0] != "minecraft:written_book":
                         self.gone.append(f"Händler {who}: {side[0]}")
                 if isinstance(get, list):
-                    self.add(get[0], [[give[0]]] if isinstance(give, list) else [], f"Händler {who}")
+                    home = [["@welt/" + HEIMAT.get(who.split("/")[0], "overworld")]]
+                    self.add(get[0], home + [[give[0]]] if isinstance(give, list) else home, f"Händler {who}")
 
     def player_places(self):
         for name, item in self.items.items():
@@ -420,6 +463,7 @@ class Ways(Pack):
         self.player_places()
         self.places_by_hand()
         self.tables_used()
+        self.lairs()
         self.scripts_give()
         self.scripts_name()
         for name, parts, results, more in self.recipes:
