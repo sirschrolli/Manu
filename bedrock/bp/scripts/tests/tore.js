@@ -62,7 +62,7 @@ probe("Tore", async ({ ok, equal, player, dimension, at, wait, act: _ }) => {
   equal(dimension.getBlock({ ...bottom, y: bottom.y + 1 })?.typeId, `${OWN}void_rift`, "der Riss steht");
   await enter(bottom, `${OWN}the_void`, "Leerenriss");
   const inVoid = { ...me.location };
-  const floor = me.dimension.getBlock({ x: inVoid.x, y: inVoid.y - 1, z: inVoid.z });
+  ok(isFirm(me.dimension.getBlock({ x: inVoid.x, y: inVoid.y - 1, z: inVoid.z })), "Ankerinsel hat Boden");
   // ein Schritt zur Seite, damit die beiden Risse Abstand haben: einen eigenen Steg bauen
   const deck = { x: Math.floor(inVoid.x) + 20, y: Math.floor(inVoid.y), z: Math.floor(inVoid.z) };
   for (let x = -6; x <= 6; x++) for (let z = -6; z <= 6; z++) for (let y = -1; y <= 14; y++) me.dimension.setBlockType({ x: deck.x + x, y: deck.y + y, z: deck.z + z }, y < 0 ? `${OWN}void_stone` : "minecraft:air");
@@ -81,7 +81,6 @@ probe("Tore", async ({ ok, equal, player, dimension, at, wait, act: _ }) => {
   me.teleport({ x: inVoid.x, y: inVoid.y, z: inVoid.z });
   await wait(10);
   await back(`${OWN}void_rift`, "Leerenriss");
-  ok(isFirm(floor), "Ankerinsel hat Boden");
   // schließen
   ok(ask("use_gate", { player: me, key: "shadow_heart", block: dimension.getBlock({ ...bottom, y: bottom.y + 1 }), face: "North" }, false), "Leerenriss schließt sich");
   await wait(20);

@@ -246,6 +246,18 @@ def _raw(value):
     return line if isinstance(line, dict) else {"text": line}
 
 
+def _keys(value):
+    """Alle Textschlüssel in Schildern und Büchern"""
+    if isinstance(value, dict):
+        if "translate" in value:
+            yield value["translate"]
+        value = value.values()
+    elif not isinstance(value, (list, tuple)):
+        return
+    for part in value:
+        yield from _keys(part)
+
+
 # ---------------------------------------------------------------------------------------------------------------- Wesen
 #: Bosse und andere, die schlafend oder wartend an ihrem Platz stehen
 BOSSES = {"cyclops", "basilisk", "necromancer", "thorn_queen", "gorrak", "troll_father", "rune_warden", "brood_mother", "crypt_king", "minotaur",
@@ -613,6 +625,8 @@ class Builder:
 
     def details(self, entry, sample, mason, origin, cells, part=None):
         signs, books, marks = mason.marks(origin, cells)
+        for key in _keys([signs, books]):
+            self.ctx.text_from(key, key)
         people = [person(e) for e in sample.data["entities"] if (part is None or e["part"] == part) and e["id"] not in NOT_PEOPLE]
         for key, value in (("signs", signs), ("books", books), ("marks", marks), ("people", people), ("corners", corners(mason.java, origin, cells))):
             if value:
@@ -650,7 +664,8 @@ NOT_PEOPLE = {"minecraft:item_frame", "minecraft:glow_item_frame", "minecraft:pa
 #: Uferbauten und alles an Kanten: in Java nur nach Süden gebaut, hier viermal gedreht (die Seeseite muss zum Gelände passen)
 FACING = ("coast", "edge")
 #: Bauwerke, die in Java Merkmale der Landschaft sind (im Archiv der Gewächse): Muster -> Art
-GROWN = {"feature/fae/mondhain": "mondhain", "feature/fae/mystik_stage": "mystik_stage", "feature/fae/moonstone_quarry": "moonstone_quarry"}
+GROWN = {"feature/fae/mondhain": "mondhain", "feature/fae/mystik_stage": "mystik_stage", "feature/fae/moonstone_quarry": "moonstone_quarry",
+         "feature/castle_ruin": "castle_ruin"}
 _TURN = {"north": "east", "east": "south", "south": "west", "west": "north"}
 
 

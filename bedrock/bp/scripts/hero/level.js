@@ -5,11 +5,12 @@
 import { EnchantmentTypes, GameMode, world } from "@minecraft/server";
 import { answer, ask, emit, on } from "../core/bus.js";
 import * as effects from "../core/effects.js";
-import { landOf } from "../ambience/land.js";
 import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
 import { every, guard } from "../core/time.js";
+import { landOf } from "../ambience/land.js";
+import { ARENAS } from "../data/arenas.js";
 import { ORES } from "../data/foes.js";
 import { BRANCHES, LEVEL, NODES } from "../data/hero.js";
 import { gain } from "./hud.js";
@@ -149,8 +150,8 @@ every(60, () => {
     if (player.getGameMode() === GameMode.Spectator) continue;
     let id;
     try {
-      const biome = player.dimension.getBiome(player.location);
-      id = biome && landOf(player, biome);                    // in den eigenen Welten und an Drachennestern das Biom der Java-Mod
+      // (in den eigenen Welten die Gegend; Kampfwelten sind keine Entdeckung)
+      id = player.dimension.id.replace(/^\w+:/, "") in ARENAS ? undefined : landOf(player, player.dimension.getBiome(player.location));
     } catch {
       continue;      // noch nicht geladen
     }

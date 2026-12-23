@@ -116,7 +116,6 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   await tiles(spec.name, spec.tiles, dimension, x, y, z);
   await work(mend(spec.corners, dimension, x, y, z), "Treppen");
   label(spec.signs, dimension, x, y, z);
-  await sweep(dimension, spec.box, x, y, z);
   return undefined;
 }
 
@@ -229,6 +228,32 @@ export async function raise(kind, { dimension, x, y, z, variant = 0, relief = ne
   const lifts = await (spec.parts ? village : single)(site, spec, place);
   for (const part of spec.parts ?? [spec]) await sweep(dimension, part.box, place.x, place.y, place.z);
   return { variant: variant % site.variants.length, lifts };
+}
+
+/**
+ * Setzt etwas Großes, das frei schwebt, Streifen für Streifen: Nur das Stück, an dem gerade gebaut wird, ist geladen. `load(kasten, arbeit)` lädt es
+ * (load.js: withLoaded). Für Bauwerke ohne Schilder und runde Treppen.
+ */
+export async function raiseInStrips(kind, { dimension, x, y, z, variant = 0 }, load, wide = 64) {
+  const spec = SITES[kind].variants[variant], strips = new Map();
+  for (const [i, [a, b, c]] of spec.tiles.entries()) {
+    const tile = world.structureManager.get(`kaw:${spec.name}_${i}`);
+    if (!tile) throw new Error(`Kachel ${spec.name}_${i} fehlt`);
+    const key = Math.floor((x + a) / wide), box = { x0: x + a, z0: z + c, x1: x + a + tile.size.x - 1, z1: z + c + tile.size.z - 1 }, strip = strips.get(key);
+    if (!strip) strips.set(key, { ...box, tiles: [[tile, a, b, c]] });
+    else {
+      Object.assign(strip, { x0: Math.min(strip.x0, box.x0), z0: Math.min(strip.z0, box.z0), x1: Math.max(strip.x1, box.x1), z1: Math.max(strip.z1, box.z1) });
+      strip.tiles.push([tile, a, b, c]);
+    }
+  }
+  for (const { tiles: list, ...box } of strips.values()) {
+    await load(box, () => work((function* () {
+      for (const [tile, a, b, c] of list) {
+        world.structureManager.place(tile, dimension, { x: x + a, y: y + b, z: z + c });
+        yield;
+      }
+    })(), "Kacheln"));
+  }
 }
 
 /** Räumt einen Kasten leer (für Räume, die neu gebaut werden). */

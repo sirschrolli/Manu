@@ -3,7 +3,9 @@ import { probe } from "./lib/probe.js";
 import { system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
 import { isFirm } from "../world/ground.js";
+import { withLoaded } from "../world/load.js";
 import { REALMS } from "../worlds/realms.js";
+import { travelling } from "../worlds/arrive.js";
 import { settled } from "../worlds/settle.js";
 
 const steps = [];
@@ -37,12 +39,18 @@ probe("Eigene Welten", async ({ ok, equal, player, wait }) => {
     for (let i = 0; i < 60 && ![[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)); i++) await wait(20);
     ok([[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)), `${realm.name}: nach einer Minute kein Land im Umkreis von 100 Blöcken`);
     console.warn(`[KAW] ${realm.name}: Umkreis fertig nach ${Date.now() - from} ms; Gegend ${ask("land", { dimension: realm.id, x, z, y })}; Dunst ${me.fogSettings.getStack()}; ${pace()}`);
-    // ins Nichts
+    // ins Nichts (jeder Sturz kostet acht Herzhälften)
+    const health = me.getComponent("minecraft:health"), before = health.currentValue;
+    health.resetToMaxValue();
     me.teleport({ x: x + 3, y: realm.fall - 3, z });
     await wait(60);
     equal(me.dimension.id, realm.id, `${realm.name}: nach dem Sturz noch da`);
-    ok(me.location.y > realm.fall + 5, `${realm.name}: nach dem Sturz auf Höhe ${me.location.y.toFixed(1)}`);
-    ok(!me.dimension.getBlock({ x: me.location.x, y: me.location.y - 0.5, z: me.location.z })?.isAir, `${realm.name}: nach dem Sturz auf festem Grund`);
+    ok(me.location.y > realm.fall + 5, `${realm.name}: nach dem Sturz auf Höhe ${me.location.y.toFixed(1)} (Leben ${before} -> ${health.currentValue}, unterwegs ${travelling(me)})`);
+    const { x: ex, y: ey, z: ez } = me.location;
+    await withLoaded(me.dimension, { x0: ex - 16, z0: ez - 16, x1: ex + 16, z1: ez + 16 }, () => {
+      const under = me.dimension.getBlock({ x: ex, y: ey - 0.5, z: ez });
+      ok(isFirm(under), `${realm.name}: steht nach dem Sturz auf ${under?.typeId}`);
+    }, "probe");
   }
   me.teleport({ x: 0.5, y: 120, z: 0.5 }, { dimension: world.getDimension("overworld") });
   await wait(30);

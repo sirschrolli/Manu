@@ -3,7 +3,7 @@
 // aus der Ferne werfen sie ihn. Sonst grüßen sie nur.
 import { system } from "@minecraft/server";
 import { look, play } from "../core/body.js";
-import { on } from "../core/bus.js";
+import { ask, on } from "../core/bus.js";
 import { alive, culprit, hurt } from "../core/combat.js";
 import { sound } from "../core/fx.js";
 import { all, kind } from "../core/kinds.js";
@@ -25,7 +25,7 @@ const read = entity => JSON.parse(entity.getDynamicProperty("kaw:folk") ?? "null
 function colorHere(entity) {
   let biome = "";
   try {
-    biome = entity.dimension.getBiome(entity.location).id;
+    biome = ask("land", { dimension: entity.dimension.id, ...entity.location }, undefined) ?? entity.dimension.getBiome(entity.location).id;
   } catch {
     // nicht geladen
   }

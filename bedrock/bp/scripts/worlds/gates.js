@@ -17,7 +17,7 @@ import { book } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
 import { groundAt, isFirm } from "../world/ground.js";
-import { withLoaded } from "../world/load.js";
+import { NotNow, withLoaded } from "../world/load.js";
 import { work } from "../world/pace.js";
 import { placesNear } from "../world/places.js";
 import { anchors, travel, travelling } from "./arrive.js";
@@ -119,7 +119,8 @@ async function throughFrame(player, kind, at, axis) {
       gates.data[kind].splice(gates.data[kind].indexOf(gate), 1);
       gates.touch();
     }
-    const x = Math.floor(place.x), z = Math.floor(place.z), floor = floorAt(dimension, x, z) ?? { y: Math.floor(place.y) - 1, wet: false };
+    // (in den eigenen Welten steht der Platz schon fest; von oben gesucht, fände man eine Insel darüber)
+    const x = Math.floor(place.x), z = Math.floor(place.z), floor = (!realmOf(to) && floorAt(dimension, x, z)) || { y: Math.floor(place.y) - 1, wet: Boolean(place.raft) };
     const base = kind === "fae" ? { x, y: floor.y + 1, z } : { x, y: floor.y + (floor.wet ? 1 : 0), z };
     if (kind === "fae") await work(faeGate(dimension, base, axis, to === FAE ? `${OWN}faestone_bricks` : "minecraft:stone_bricks"), "Feentor");
     else await work(tideGate(dimension, base, axis), "Gezeitentor");
@@ -191,9 +192,18 @@ const VEILS = {
   [`${OWN}abyss_rift`]: [20, (player, at) => throughRift(player, "abyss", at)],
 };
 const STEP = 5, standing = new Map();
+/** Geht mit jemandem hindurch. Ist gerade kein Platz zum Laden (viele sind unterwegs), versucht es das Tor von selbst noch einmal. */
+async function pass(player, go, at, axis) {
+  try {
+    await go(player, at, axis);
+  } catch (error) {
+    if (!(error instanceof NotNow)) return report("Durch ein Tor", error);
+    standing.delete(player.id);
+  }
+}
 every(STEP, () => {
   for (const player of everyone()) {
-    if (!player.isValid || !alive(player) || player.getGameMode() === "Spectator" || travelling(player)) continue;
+    if (!player.isValid || !alive(player) || player.getGameMode() === "Spectator") continue;
     const { x, y, z } = player.location, at = { x: Math.floor(x), y: Math.floor(y + 0.1), z: Math.floor(z) };
     const found = [0, 1].map(up => see(player.dimension, { ...at, y: at.y + up })).find(b => b && VEILS[b.typeId]), before = standing.get(player.id);
     if (!found) {
@@ -201,7 +211,7 @@ every(STEP, () => {
       continue;
     }
     // wer gerade erst ankam, muss den Schleier zuerst verlassen
-    if (before?.done) continue;
+    if (before?.done || travelling(player)) continue;
     const ticks = (before?.ticks ?? 0) + STEP, [wait, go] = VEILS[found.typeId];
     if (!before) soundTo(player, "PORTAL_TRIGGER", { volume: 0.4, pitch: 1.4 });
     if (ticks < wait && player.getGameMode() !== "Creative") {
@@ -209,7 +219,7 @@ every(STEP, () => {
       continue;
     }
     standing.set(player.id, { done: true });
-    guard("Durch ein Tor", go)(player, { ...found.location }, found.permutation.getState("kaw:axis") ?? "x");
+    pass(player, go, { ...found.location }, found.permutation.getState("kaw:axis") ?? "x");
   }
 }, "Tore");
 world.afterEvents.playerDimensionChange.subscribe(({ player }) => standing.set(player.id, { done: true }));
@@ -249,9 +259,9 @@ async function tear(dimension, kind, bottom, axis) {
   for (const [id, count, speed] of r.burst) particle(dimension, id, heart, { count, speed, spread: { x: 1.2, y: 2.3, z: 1.2 } });
 }
 
-/** Schlüssel -> Riss: Welt, in der es nicht geht, Texte, Farbe */
+/** Schlüssel -> Riss: Welt, in der es nicht geht (Kampfwelten, Dungeons, Spiegelreich: gar nicht), Texte, Farbe */
 const KEYS = {
-  shadow_heart: { kind: "void", color: "§5", refuse: (player, id) => (id === VOID ? "in_void" : id === ABYSS || ask("arena", { dimension: id }, false) ? "cannot" : undefined), space: 12 },
+  shadow_heart: { kind: "void", color: "§5", refuse: (player, id) => (id === VOID ? "in_void" : id.startsWith("minecraft:") || realmOf(id) ? undefined : "cannot"), space: 12 },
   rift_key: { kind: "abyss", color: "§c", refuse: (player, id) => (id === ABYSS ? "in_abyss" : id !== VOID ? "not_void" : undefined), space: 14 },
 };
 function useRift(player, key, clicked) {

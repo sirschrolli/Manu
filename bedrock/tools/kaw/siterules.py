@@ -53,6 +53,8 @@ ALONE = {"dragon_lairs", "realm_castles", "realm_towers", "seal_circle", "sunken
 INSTEAD = {"starwatch": 256 / 30 ** 2, "ash_forge": 256 / 40 ** 2 * 0.4, "hortfeste": 256 / 40 ** 2 * 0.6, "lost_gate": 256 / 40 ** 2, "giant_bones": 0.6}
 #: Lichtungen des Feenreichs: Abstand ihres Rasters in Chunks
 CLEARINGS = {"mondhain": 32, "mystik_stage": 36, "moonstone_quarry": 32}
+#: Ebenso die Burgruinen der Oberwelt: Abstand ihres Rasters in Chunks, Biome (Merkmal „has_castle_ruins“)
+RUINS = {"castle_ruin": (58, ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", f"{MOD}:royal_meadows", "#minecraft:is_forest", "#minecraft:is_taiga"])}
 
 
 class Rules:
@@ -106,6 +108,9 @@ class Rules:
             if kind in self.sites:
                 biomes = [b for b, j in self.ctx.data("worldgen/biome").items() if f"{MOD}:fae/{kind}" in str(j.get("features"))]
                 out += [(kind, f"{MOD}:{b}", CELL ** 2 / 256 / spacing ** 2) for b in biomes]
+        for kind, (spacing, biomes) in RUINS.items():
+            if kind in self.sites:
+                out += [(kind, biome, CELL ** 2 / 256 / spacing ** 2) for biome in self.biomes(biomes)]
         return out
 
     def table(self) -> dict:

@@ -2,10 +2,11 @@
 // nichts, wird eine kleine Plattform gelegt.
 import { system } from "@minecraft/server";
 import { ask } from "../core/bus.js";
+import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 
 const DEADLY = /lava|fire|magma|cactus|campfire|powder_snow/;
-const open = block => !!block && (block.isAir || (!block.isSolid && !block.isLiquid && !DEADLY.test(block.typeId)));
+const open = block => !!block && !block.isLiquid && !isFirm(block) && !DEADLY.test(block.typeId);
 const RADIUS = 40;
 
 function stand(dimension, x, z) {
@@ -14,11 +15,11 @@ function stand(dimension, x, z) {
     if (dimension.id === "minecraft:nether") {
       for (let y = 100; y > min + 8; y--) {
         const ground = dimension.getBlock({ x, y, z });
-        if (ground?.isSolid && !DEADLY.test(ground.typeId) && open(ground.above(1)) && open(ground.above(2))) return { x: x + 0.5, y: y + 1, z: z + 0.5 };
+        if (isFirm(ground) && !DEADLY.test(ground.typeId) && open(ground.above(1)) && open(ground.above(2))) return { x: x + 0.5, y: y + 1, z: z + 0.5 };
       }
       return undefined;
     }
-    const top = dimension.getTopmostBlock({ x, z }, min);
+    const top = dimension.getTopmostBlock({ x, z });
     if (!top || DEADLY.test(top.typeId) || top.location.y > max - 4) return undefined;
     return { x: x + 0.5, y: top.location.y + 1, z: z + 0.5 };
   } catch {

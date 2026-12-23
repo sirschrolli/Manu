@@ -16,22 +16,27 @@ export const trace = (...words) => listener?.(words.join(" "));
 
 /** So lange (Ticks) wartet ein Gebiet darauf, dass ein anderes seine Chunks freigibt */
 const QUEUE = 3600;
-/** Diese Reihen bauen auf Vorrat und lassen den anderen (Ankunft, Kämpfe, Siedlungen, Dungeons) so viele Chunks frei, solange es geht. */
-const PATIENT = new Set(["bau", "boden"]), SPARE = 48;
+/** Wer warten kann, je größer, desto geduldiger: Diese Reihen bauen auf Vorrat und lassen den anderen (Ankunft, Kämpfe, Siedlungen, Dungeons) den Vortritt
+ *  und, solange es geht, so viele Chunks frei. */
+const PATIENCE_OF = { boden: 1, bau: 2 }, SPARE = 48;
+/** So viele Gebiete warten gerade auf Platz, je Geduld */
+const waiting = [0, 0, 0];
 
 /** Gerade ging es nicht (zu viele andere Gebiete, oder das Spiel kommt nicht nach): kein Fehler, nur später noch einmal versuchen. */
 export class NotNow extends Error {}
 
-function room(manager, options, line) {
+function room(manager, options, patience) {
   const { from, to } = options, count = (Math.floor(to.x / 16) - Math.floor(from.x / 16) + 1) * (Math.floor(to.z / 16) - Math.floor(from.z / 16) + 1);
-  const spare = PATIENT.has(line) && count + SPARE <= manager.maxChunkCount ? SPARE : 0;
-  return manager.hasCapacity(options) && manager.chunkCount + count + spare <= manager.maxChunkCount;
+  const spare = patience && count + SPARE <= manager.maxChunkCount ? SPARE : 0;
+  return !waiting.slice(0, patience).some(n => n) && manager.hasCapacity(options) && manager.chunkCount + count + spare <= manager.maxChunkCount;
 }
 
 async function open(id, options, line) {
-  const manager = world.tickingAreaManager;
+  const manager = world.tickingAreaManager, patience = PATIENCE_OF[line] ?? 0;
   for (let attempt = 0; attempt < 4; attempt++) {
-    for (let i = 0; i < QUEUE && !room(manager, options, line); i += 10) await system.waitTicks(10);
+    waiting[patience]++;
+    for (let i = 0; i < QUEUE && !room(manager, options, patience); i += 10) await system.waitTicks(10);
+    waiting[patience]--;
     let loaded = false;
     try {
       manager.createTickingArea(id, options).then(() => (loaded = true)).catch(error => trace("Ladebereich", error));

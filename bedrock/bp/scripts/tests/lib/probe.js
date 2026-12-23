@@ -56,7 +56,10 @@ async function floor(dimension) {
   throw new Error("Die Platte für die Proben lässt sich nicht legen");
 }
 
-/** Holt einen Spieler herbei. `mode`: Survival, Creative … */
+/**
+ * Holt einen Spieler herbei. Vorsicht: Ein simulierter Spieler lädt keine Chunks, auch nicht seinen eigenen (gemessen auf 1.26.71). Wer weit weg von der
+ * Steinplatte etwas nachsehen will, hält das Gebiet selbst geladen: `await withLoaded(dimension, kasten, async () => { … }, "probe")` (world/load.js).
+ * `mode`: Survival, Creative … */
 async function player({ name = `Probe${++spawned}`, at = { x: HOME.x + 0.5, y: HOME.y, z: HOME.z + 0.5 }, mode = "Survival" } = {}) {
   system.sendScriptEvent("kawprobe:spawn", JSON.stringify({ name, at, mode }));
   let me;

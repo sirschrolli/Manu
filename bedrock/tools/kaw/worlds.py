@@ -53,7 +53,15 @@ def _fog(ctx, name: str, land: str, look: dict, far: int) -> None:
         "description": {"identifier": f"{MOD}:{name}"}, "distance": {"air": air, "weather": air, "water": deep}}})
 
 
+#: Anfänge von Textschlüsseln, die die Scripts aus Teilen zusammensetzen (worlds/gates.js, worlds/mirror.js): Der Bau findet sie dort nicht von selbst
+TEXTS = tuple(f"{key}." for key in ("item.kingdomsatwar.rift_key", "item.kingdomsatwar.shadow_heart", "message.kingdomsatwar.mirror", "message.kingdomsatwar.abyss",
+                                    "message.kingdomsatwar.void"))
+
+
 def run(ctx) -> None:
+    for key in ctx.java_lang["de_DE"]:
+        if key.startswith(TEXTS):
+            ctx.text_from(key, key)
     for name, w in WORLDS.items():
         own, look = f"{MOD}:{name}", _look(ctx, w["biome"])
         ctx.write("bp", f"dimensions/{name}.json", {"format_version": "1.26.50", "minecraft:dimension": {"description": {"identifier": own}, "components": {

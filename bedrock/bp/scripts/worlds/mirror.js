@@ -10,8 +10,7 @@ import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
 import { dress, mirrorWriting } from "../dungeon/mirror/image.js";
-import { raise } from "../world/build.js";
-import { SITES } from "../world/generated/sites.js";
+import { raiseInStrips } from "../world/build.js";
 import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 import { hurry } from "../world/pace.js";
@@ -55,9 +54,9 @@ async function enter(player, block) {
   mirrors.touch();
   sound(dimension, "AMETHYST_BLOCK_RESONATE", block.location, { volume: 1.2, pitch: 0.7 });
   particle(dimension, "end_rod", { ...player.location, y: player.location.y + 1 }, { count: 24, spread: { x: 0.3, y: 0.6, z: 0.3 }, speed: 0.05 });
-  const realm = world.getDimension(REALM), c = center(hall), b = SITES.mirror_hall.variants[0].box, goal = from(hall, ARRIVAL, 0.5);
+  const realm = world.getDimension(REALM), goal = from(hall, ARRIVAL, 0.5);
   if (!hall.built) {
-    await veiled(player, hurry(withLoaded(realm, { x0: c.x + b[0], z0: c.z + b[2], x1: c.x + b[3], z1: c.z + b[5] }, () => raise("mirror_hall", { dimension: realm, ...c, level: false }), "ankunft")));
+    await veiled(player, hurry(raiseInStrips("mirror_hall", { dimension: realm, ...center(hall) }, (box, fn) => withLoaded(realm, box, fn, "ankunft"))));
     hall.built = true;
     mirrors.touch();
   }
@@ -139,6 +138,8 @@ function arms(player, count, ranged, used) {
   return [...(first ? [first] : []), ...found.filter(s => s !== first)].slice(0, count);
 }
 function awaken(realm, hall, room, bit, player) {
+  // (eben erst hingelangt, und die Kammer ist noch nicht geladen: gleich noch einmal)
+  if (!room.spots.every(place => realm.getBlock(from(hall, place)))) return;
   hall.rooms |= bit;
   const items = arms(player, room.spots.length, room.ranged, (hall.used ??= []));
   room.spots.forEach((place, i) => {

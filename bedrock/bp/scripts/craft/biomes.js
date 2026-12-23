@@ -1,5 +1,6 @@
 // Welt und Biom einer Stelle, so genannt wie in der Java-Fassung – Fische, Fallen und Fischbuch gehen danach.
 import { JAVA_BIOMES } from "../data/craft_biomes.js";
+import { ask } from "../core/bus.js";
 
 /** overworld, nether, end, fae, shadow, abyss, void, urmeer */
 export function realmOf(dimension) {
@@ -20,7 +21,8 @@ export function biomeOf(dimension, at) {
   }
   if (!id) return "";
   const [space, name] = id.includes(":") ? id.split(":") : ["minecraft", id];
-  if (space !== "minecraft") return `${space}:${name}`;
+  // (eine eigene Welt ist auf Bedrock ein einziges Biom; ihre Gegenden kennt worlds/settle.js)
+  if (space !== "minecraft") return `${space}:${ask("land", { dimension: dimension.id, x: at.x, y: at.y, z: at.z }, undefined) ?? name}`;
   // Bedrock kennt im End nur ein Biom: Draußen wechseln sich die vier von Java in Feldern von 96 Blöcken ab
   if (name === "the_end" && Math.hypot(at.x, at.z) > 700) {
     const x = Math.floor(at.x / 96), z = Math.floor(at.z / 96), h = Math.imul(x * 73856093 ^ z * 19349663, 0x5bd1e995) >>> 16;

@@ -1,6 +1,7 @@
 // Der Spielleiter-Eintrag: wer ihn sieht, Weltwechsel mit sicherem Platz, Bauwerk finden, Boss rufen, Erfahrung.
 import { answers, probe } from "./lib/probe.js";
 import { mayAdmin, openAdmin } from "../core/admin.js";
+import { isFirm } from "../world/ground.js";
 
 probe("Spielleiter", async ({ ok, equal, player, wait }) => {
   const { me } = await player({ mode: "Survival" });
@@ -15,7 +16,7 @@ probe("Spielleiter", async ({ ok, equal, player, wait }) => {
     equal(me.dimension.id, id, `Reise: ${name}`);
     const at = me.location, below = me.dimension.getBlock({ x: at.x, y: at.y - 0.5, z: at.z }), here = me.dimension.getBlock(at);
     ok(below && !below.isAir && !below.isLiquid, `${name}: steht auf ${below?.typeId}`);
-    ok(here && !here.isSolid, `${name}: steckt in ${here?.typeId}`);
+    ok(here && !isFirm(here), `${name}: steckt in ${here?.typeId}`);
   }
 
   const foes = me.dimension.getEntities({ type: "kingdomsatwar:fire_mage" }).length;

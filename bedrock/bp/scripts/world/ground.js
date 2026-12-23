@@ -27,10 +27,23 @@ const known = (map, id, test) => {
 const TURF = /:(?:fae|shadow)_grass$/;
 export const isSoft = id => known(soft, id, i => SOFT.test(i) && !TURF.test(i));
 export const isNatural = id => known(natural, id, i => NATURAL.test(i) && !NOT_NATURAL.test(i));
-/** Durchlässiges der Mod, das kein Gewächs ist */
-const OPEN = /:(?:\w*_portal|void_rift|abyss_rift|tide_gate|dungeon_gate|\w*_torch|\w*_lantern|\w*_banner|\w*_cluster|\w*_web|thornbriar|soul_reeds|lantern_mushroom)$/;
-/** Kann man darauf stehen? (`Block.isSolid` ist bei allen Blöcken der Mod falsch, darum hier nach der Art.) */
-export const isFirm = block => !!block && !block.isAir && !block.isLiquid && (block.typeId.startsWith("minecraft:") ? block.isSolid : !isSoft(block.typeId) && !OPEN.test(block.typeId));
+/** Heißt wie ein Gewächs und trägt doch: Holz, Laub, Pilzhüte, Laternen, Töpfe … */
+const TOUGH = new RegExp("^minecraft:icicle$|:(?:.*(?:leaves|leaves_flowered|_log|_wood|(?<!melon|pumpkin)_stem|_hyphae|_wart_block|_mushroom_block|_cap|_lantern|_hanging_sign|"
+  + "_golem_statue)|potted_\\w+|(?:amethyst|star_quartz)_cluster|(?:muddy_)?mangrove_roots|gnarled_roots|dirt_with_roots|creaking_heart|cactus|pumpkin|melon_block|shroomlight|"
+  + "bee_nest|chorus_plant|chorus_flower|waterlily|big_dripleaf|crystal_foliage|raven_banner|temple_door|soul_bell|topiary_ball|pitcher_crop)$");
+/** Durchlässig, obwohl es nicht wie ein Gewächs heißt */
+const OPEN = new RegExp(":(?:.*(?:_portal|_rift|_torch|_torch_\\w+|_banner|_web|_sign|_button|_pressure_plate|rail|_door|_shelf|_sconce|_crop|_shells|_statue|_anemone|_mirror|bell|_patch|_cluster)|"
+  + "(?:light_block|topiary|colored_torch)_\\w+|torch|tide_gate|dungeon_gate|dungeon_exit|redstone_wire|trip_wire|tripwire_hook|lever|ladder|frame|glow_frame|scaffolding|chalkboard|"
+  + "wheat|carrots|potatoes|beetroot|nether_wart|melon_stem|pumpkin_stem|frog_spawn|sculk_vein|spore_blossom|pale_hanging_moss|wither_rose|golden_dandelion|lily_of_the_valley|"
+  + "red_shrub|thornbriar|bramble|soul_reeds|lantern_mushroom|void_bloom|fireweed|glowcap|glow_algae|gladiator_net|life_blossom|rice|ender_fern|barley|market_stall|fae_rose|"
+  + "garden_rose|rose_arch|ember_peppers|quicksand|quagmire|onions|shadow_tubers|storm_crystal|duskgrain|hops|lavender|snare|silk_strands|tube_worms|moonflower|grapes|tomatoes|"
+  + "cabbages|giant_kelp|ender_shroom|ash_snow|wildfire|chandelier|fire_lily|icicle|invisible_bedrock)$");
+const firm = new Map();
+/**
+ * Kann man darauf stehen (und stieße man sich daran)? Nach dem Namen, denn ob ein Block fest ist, verrät Bedrock Scripts nur in Versuchsfassungen:
+ * `Block.isSolid` ist sonst immer undefined. Mit Strahlen an allen Blöcken nachgemessen (tests/fest.js).
+ */
+export const isFirm = block => !!block && !block.isAir && !block.isLiquid && known(firm, block.typeId, id => TOUGH.test(id) || (!isSoft(id) && !(OPEN.test(id) && id !== "minecraft:bell")));
 export const isWater = id => id === WATER || id === "minecraft:flowing_water";
 
 const underWater = block => block && (isWater(block.typeId) || block.isWaterlogged || /kelp|seagrass/.test(block.typeId));

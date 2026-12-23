@@ -10,6 +10,7 @@ import { actionbar, t } from "../core/text.js";
 import { unseen } from "../core/unseen.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { echo as echoRings, ringOf } from "../magic/fx.js";
+import { isFirm } from "../world/ground.js";
 import { aura, full, whileWorn, worn } from "./armor.js";
 import { phaseMark } from "./arts.js";
 import { walkOnLava } from "./crust.js";
@@ -163,7 +164,7 @@ const footing = new Map(), airborne = new Map();
 whileWorn("Sternwandler", 2, own => own.sets.starwalker === 4, player => (plays(player) ? starwalk(player) : airborne.delete(player.id)), player => airborne.delete(player.id));
 function starwalk(player) {
   const { dimension, location: at } = player;
-  if (player.isOnGround && system.currentTick % 10 < 2 && dimension.getBlock(up(at, -0.3))?.isSolid !== false) footing.set(player.id, { dimension: dimension.id, at: { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 } });
+  if (player.isOnGround && system.currentTick % 10 < 2 && isFirm(dimension.getBlock(up(at, -0.3)))) footing.set(player.id, { dimension: dimension.id, at: { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 } });
   const air = inAir(player) ? (airborne.get(player.id) ?? 0) + 2 : 0;
   airborne.set(player.id, air);
   const depth = ["the_void", "the_abyss"].includes(realm(dimension)) ? -32 : dimension.heightRange.min - 4;

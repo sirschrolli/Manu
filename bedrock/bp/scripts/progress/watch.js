@@ -8,6 +8,7 @@ import { wallAt } from "../core/ray.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, dot, flat, norm, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
+import { landOf } from "../ambience/land.js";
 import { catalogue, waiting } from "./catalogue.js";
 import { begin, counted, gauge, gaugeAll, give, grant, happened, survey } from "./engine.js";
 import { add, has, set } from "./store.js";
@@ -64,7 +65,7 @@ export function place(player) {
   if (dimension.id !== "minecraft:overworld") happened(player, "l", DIMENSION(dimension.id));
   let biome;
   try {
-    biome = dimension.getBiome(player.location)?.id;
+    biome = landOf(player, dimension.getBiome(player.location));
   } catch {
     return;      // noch nicht geladen
   }

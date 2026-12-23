@@ -22,6 +22,7 @@ import { join, t, tell, title } from "../core/text.js";
 import { every, guard, now, soon } from "../core/time.js";
 import { away, body, burn, foe, hostile, near } from "../gear/lib.js";
 import { forget } from "../mobs/foes.js";
+import { isFirm } from "../world/ground.js";
 
 const PREFIX = "kingdomsatwar:totem_", VANILLA = "minecraft:totem_of_undying";
 const isPlayer = entity => entity?.typeId === "minecraft:player";
@@ -97,8 +98,9 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
 });
 
 function remember(player) {
-  if (!player.isOnGround || player.isInWater) return;
-  const { dimension, location } = player, under = dimension.getBlock({ x: location.x, y: location.y - 0.5, z: location.z });
+  const { dimension, location } = player;
+  if (!player.isOnGround || player.isInWater || location.y < dimension.heightRange.min) return;
+  const under = dimension.getBlock({ x: location.x, y: location.y - 0.5, z: location.z });
   if (!under || under.isAir || under.isLiquid) return;
   ground.set(player.id, { dimension: dimension.id, x: under.x + 0.5, y: under.y + 1, z: under.z + 0.5 });
 }
@@ -315,8 +317,7 @@ const POWERS = {
 };
 
 // ------------------------------------------------------------------------------------------------ Das Totem der Leere
-const open = block => !!block && (block.isAir || !block.isLiquid && !block.isSolid);
-const firm = block => !!block && block.isSolid;
+const open = block => !!block && !block.isLiquid && !isFirm(block);
 /** Fester Boden in der Nähe, fort von dem, was ihn getötet hätte – wie nach einer Chorusfrucht. */
 function refuge(player) {
   const { dimension, location: from } = player, { min, max } = dimension.heightRange;
@@ -324,8 +325,8 @@ function refuge(player) {
     const x = Math.floor(from.x + (Math.random() - 0.5) * 16), z = Math.floor(from.z + (Math.random() - 0.5) * 16);
     try {
       let block = dimension.getBlock({ x, y: Math.max(min + 1, Math.min(max - 3, Math.floor(from.y + (Math.random() - 0.5) * 16))), z });
-      for (let down = 0; block && down < 10 && !firm(block); down++) block = block.below();
-      if (firm(block) && !/magma|cactus|campfire|fire$/.test(block.typeId) && open(block.above()) && open(block.above(2))) return { x: x + 0.5, y: block.y + 1, z: z + 0.5 };
+      for (let down = 0; block && down < 10 && !isFirm(block); down++) block = block.below();
+      if (isFirm(block) && !/magma|cactus|campfire|fire$/.test(block.typeId) && open(block.above()) && open(block.above(2))) return { x: x + 0.5, y: block.y + 1, z: z + 0.5 };
     } catch { /* nicht geladen */ }
   }
   return undefined;

@@ -90,7 +90,7 @@ export async function travel(player, name, at = player.location, { prepare, near
       await ensure(realm, spot.x, spot.z, near);
     })()));
     await withLoaded(dimension, { x0: Math.floor(spot.x) - 20, z0: Math.floor(spot.z) - 20, x1: Math.floor(spot.x) + 20, z1: Math.floor(spot.z) + 20 }, async () => {
-      if (spot.raft) raft(realm, dimension, spot);
+      if (spot.raft && !prepare) raft(realm, dimension, spot);
       const goal = (await prepare?.(dimension, spot)) ?? spot;
       if (!player.isValid) return;
       player.teleport(goal, { dimension, rotation: { x: 0, y: goal.yaw ?? player.getRotation().y } });

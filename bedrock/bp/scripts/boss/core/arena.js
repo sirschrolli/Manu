@@ -26,6 +26,7 @@ import { book } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { every, guard, report } from "../../core/time.js";
 import { flat } from "../../core/vec.js";
+import { isFirm } from "../../world/ground.js";
 import { withArea, work } from "./area.js";
 import { allBosses, bossOf } from "./define.js";
 import { fighter } from "./foes.js";
@@ -110,7 +111,7 @@ export function standing(dimension, x, y, z, up = 6, down = 8) {
   }
   return undefined;
 }
-const free = block => (block.isAir || !block.isSolid) && !block.isLiquid && !DANGER.test(block.typeId);
+const free = block => !isFirm(block) && !block.isLiquid && !DANGER.test(block.typeId);
 
 /** Freie Plätze rund um die Mitte, weit genug auseinander. */
 export function spots(dimension, center, [min, max], count) {

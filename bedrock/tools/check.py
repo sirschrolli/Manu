@@ -352,6 +352,7 @@ def check_paths(*packs):
 TRAPS = [       # was in Scripts nicht stehen darf: (Muster, warum, wo es sein darf)
     (r"\bgetBlockFromViewDirection\(", "zählt Blöcke statt Länge: lookedAt() aus core/ray.js", ("core/ray.js",)),
     (r"\bgetBlockFromRay\((?!.*(?:\{ x: 0, y: -?1, z: 0 \}|, UP,|, DOWN,))", "zählt Blöcke statt Länge: struck(), wallAt() oder clear() aus core/ray.js", ("core/ray.js",)),
+    (r"\.isSolid\b(?!\()", "gibt es nur in Versuchsfassungen, sonst immer undefined: isFirm() aus world/ground.js", ()),
     (r"\.entityRidingOn\b", "wirft, wenn das Reittier eben verschwand: mountBelow() aus core/riding.js", ("core/riding.js",)),
     (r"\bconsole\.\w+\(", "Ausgabe im fertigen Paket: report() aus core/time.js", ("core/time.js", "core/store.js", "main.js")),
     (r"\bfor \(const [^)]* of [^)]*\bevent\.items\b", "Ereignislisten lassen sich nicht durchlaufen: several() aus core/several.js", ()),
