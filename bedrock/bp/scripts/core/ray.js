@@ -21,6 +21,10 @@ export function groundY(dimension, at, up = 3, depth = 24) {
       const hit = dimension.getBlockFromRay({ x: at.x, y: top, z: at.z }, DOWN, { ...SOLID, maxDistance: up + depth });
       if (!hit) return undefined;
       if (hit.block.y + 1 <= top) return hitPoint(hit).y;
+      if (!i && up > 1.05) {                           // unter einem Baum oder einer Decke: Dort steckt der Startpunkt im Laub, gesucht ist der Boden darunter
+        const low = at.y + 1.05, near = dimension.getBlockFromRay({ x: at.x, y: low, z: at.z }, DOWN, { ...SOLID, maxDistance: 2 + depth });
+        if (near && near.block.y + 1 <= low) return hitPoint(near).y;
+      }
       top = hit.block.y + 1.05;                       // der Startpunkt steckte im Fels: darüber weitersuchen
     }
   } catch {

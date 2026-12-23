@@ -36,7 +36,12 @@ export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, flo
     await system.waitTicks(5);
   }
   const fill = (y0, y1, block) => dimension.fillBlocks(new BlockVolume({ x: x - size, y: y0, z: z - size }, { x: x + size, y: y1, z: z + size }), block);
-  if (floor) fill(y - 1, y - 1, floor);
+  if (floor) {
+    fill(y - 1, y - 1, floor);
+    // was hier wächst (hohe Fichten auf einem Berg), stünde sonst mitten im Kampfplatz
+    const layers = Math.max(1, Math.floor(32000 / (2 * size + 1) ** 2));
+    for (let h = y; h < y + 16; h += layers) fill(h, h + layers - 1, "minecraft:air");
+  }
   const pool = (y0, y1, block, r) => dimension.fillBlocks(new BlockVolume({ x: x - r, y: y0, z: z - r }, { x: x + r, y: y1, z: z + r }), block);
   if (water) {
     const { radius, depth } = water;
