@@ -207,6 +207,19 @@ class Context:
         self._author.pop(file, None)
         self.write(pack, path, value)
 
+    def _keep_shots_apart(self) -> None:
+        """Geschosse, die im selben Tick am selben Ort starten (ein Fächer, eine Salve), treffen sonst einander und verschwinden, ehe jemand sie sieht:
+        Ihr Trefferkasten liegt darum tief unter ihnen. Treffen können sie selbst wie zuvor (Probe tests/faecher.js)."""
+        for file in sorted((self.bp / "entities").glob("*.json")):
+            text = file.read_text(encoding="utf-8")
+            if '"minecraft:projectile"' not in text or "minecraft:custom_hit_test" in text:
+                continue
+            data = json.loads(text)
+            entity = data["minecraft:entity"]
+            if entity["description"]["identifier"].startswith(MOD + ":") and "minecraft:projectile" in entity.get("components", {}):
+                entity["components"]["minecraft:custom_hit_test"] = {"hitboxes": [{"pivot": [0, -80, 0], "width": 0.01, "height": 0.01}]}
+                self.rewrite("bp", f"entities/{file.name}", data)
+
     def copy_texture(self, java: str, bedrock: str) -> str | None:
         """Kopiert ein Bild der Java-Mod („item/coin“) nach rp/textures/kaw/… und gibt den Pfad für Bedrock zurück (ohne Endung)."""
         source = self.source(f"assets/{MOD}/textures/{java}.png")
@@ -341,6 +354,7 @@ class Context:
                 self.warn(f"{code}: {len(missing)} Texte fehlen, etwa {missing[:3]}")
             self.write("rp", f"texts/{code}.lang", "".join(f"{k}={v}\n" for k, v in sorted(texts.items())).replace("\r", ""))
         self.write("rp", "texts/languages.json", ["en_US", "de_DE"])
+        self._keep_shots_apart()
         # Verzeichnis aller Bilder: So muss das Spiel sie beim Laden nicht durch alle Pakete suchen
         self.rewrite("rp", "textures/textures_list.json", sorted({str(f.relative_to(rp).with_suffix("")) for f in (rp / "textures").rglob("*") if f.suffix in (".png", ".tga")}))
         (self.out / "hinweise.txt").write_text("\n".join(self.warnings) + "\n", encoding="utf-8")

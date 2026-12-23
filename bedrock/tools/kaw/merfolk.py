@@ -6,6 +6,8 @@
 import json
 import re
 
+from .common import BEDROCK
+
 STEP = 53
 LOOK = "query.property('kingdomsatwar:look')"
 COLORS = ("coral", "kelp", "pearl", "lagoon", "gold", "abyss")
@@ -55,7 +57,7 @@ def merfolk(ctx, looks: dict) -> None:
 
 def peddler(ctx) -> None:
     """Der fahrende Händler: Frau oder Mann, wie er heißt."""
-    source = (ctx.bp / "scripts/town/types.js").read_text(encoding="utf-8")
+    source = (BEDROCK / "bp/scripts/town/types.js").read_text(encoding="utf-8")
     women = " ".join(re.findall(r'"([^"]*)"', re.search(r"const WOMEN = \((.*?)\)\.split", source, re.S)[1])).split()
     client = load(ctx, "rp", "entity/wandering_trader.entity.json")
     scripts = client["minecraft:client_entity"]["description"]["scripts"]
