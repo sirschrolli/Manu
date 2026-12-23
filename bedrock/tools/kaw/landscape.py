@@ -101,6 +101,8 @@ class Landscape:
         self.world, self.ctx = world, world.ctx
         self.source = Source(GROWTH)
         self.kinds, self.files, self.ready = {}, 0, []
+        #: Form -> wie viele Vorlagen und wo ihre Ecke liegt (für Bäume aus Setzlingen: blocks/trees.js)
+        self.trees = {}
 
     # ------------------------------------------------------------------------------------------------ Vorlagen
     def shape(self, path: str, name: str, count: int) -> str:
@@ -128,6 +130,8 @@ class Landscape:
             choices.append([self.world.feature(f"{name}_{n}", "structure_template_feature", {
                 "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south", "constraints": {}}), 1])
         some = self.world.feature(f"{name}_any", "weighted_random_feature", {"features": choices})
+        if name.endswith(("_tree", "_giant")):
+            self.trees[name] = {"count": len(found), "at": [int(v) for v in low]}
         self.kinds[name] = self.world.feature(f"{name}_at", "scatter_feature", {"places_feature": some, "distribution": {
             "iterations": 1, "coordinate_eval_order": "xzy", **{axis: int(v) for axis, v in zip("xyz", low)}}})
         return self.kinds[name]

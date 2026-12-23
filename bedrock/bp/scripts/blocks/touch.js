@@ -1,0 +1,184 @@
+// Was ein Block dem antut, der darin steckt oder darauf steht: Dornen stechen, Schlote verbrennen, Treibsand zieht hinab, Boviste stauben,
+// Schwebe- und Hubkristalle heben. Spieler werden alle vier Ticks geprüft, Tiere und Monster in ihrer Nähe einmal je Sekunde.
+import { system, world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
+import { alive, effect, hurt } from "../core/combat.js";
+import { block } from "../core/components.js";
+import { particle, sound } from "../core/fx.js";
+import { every, guard } from "../core/time.js";
+import { chance } from "../core/vec.js";
+import { creative, family, fireproof, isPlayer, spectator } from "../gear/lib.js";
+import { hatch } from "./nest.js";
+import { near } from "./sparkle.js";
+import { set, short } from "./ground.js";
+
+const THORNPROOF = new Set(["thorn_wight", "moth_queen", "moon_moth", "miss_mystik", "mystik_image", "thorn_queen"]);
+const immune = e => THORNPROOF.has(short(e.typeId));
+const cool = e => !fireproof(e) && !e.getEffect("minecraft:fire_resistance");
+
+/** Kennung -> wann er zuletzt Schaden nahm: Mehr als einmal je halber Sekunde tut nichts weh. */
+const last = new Map();
+function harm(entity, amount, cause) {
+  if (isPlayer(entity) && (creative(entity) || spectator(entity)) || system.currentTick - (last.get(entity.id) ?? -20) < 10) return false;
+  last.set(entity.id, system.currentTick);
+  return hurt(entity, amount, undefined, cause);
+}
+const slow = (e, amplifier, ticks = 10) => effect(e, "slowness", ticks, amplifier, false);
+const moves = e => {
+  const v = e.getVelocity();
+  return v.x * v.x + v.z * v.z > 1e-4;
+};
+
+/** Steckt er darin: Kennung -> (Wesen, Block, bewegt er sich?) */
+const INSIDE = {
+  bramble(e, b, moving) {
+    if (family(e, "kaw_dragon", "kaw_boss")) return;
+    slow(e, 1);
+    if (moving) harm(e, 1.5, "contact");
+  },
+  thorn_hedge(e, b, moving) {
+    if (!immune(e) && (moving || chance(0.05))) harm(e, 1, "contact");
+  },
+  star_web(e) {
+    if (!family(e, "kaw_boss") && !family(e, "arthropod")) {
+      slow(e, 5);
+      effect(e, "slow_falling", 10, 0, false);
+    }
+  },
+  quicksand: sink,
+};
+INSIDE.thornbriar = INSIDE.bramble;
+INSIDE.quagmire = INSIDE.quicksand;
+
+/** Treibsand: langsam hinab, mit Springen mühsam wieder hinauf; wer bis über die Augen darin steckt, erstickt. */
+function sink(e, b, moving) {
+  slow(e, 4);
+  const deep = b.dimension.getBlock(e.getHeadLocation());
+  if (deep && INSIDE[short(deep.typeId)] === sink) harm(e, 1, "suffocation");
+  if (!isPlayer(e)) return;
+  if (e.isFlying) return;
+  effect(e, "slow_falling", 10, 0, false);
+  const struggling = e.inputInfo.getButtonState("Jump") === "Pressed";
+  e.applyKnockback({ x: 0, z: 0 }, struggling ? 0.05 : 0);
+  if ((struggling || moving) && chance(0.4)) {
+    particle(b.dimension, "block", { x: e.location.x, y: b.y + 1, z: e.location.z }, { block: b.typeId, count: 4, spread: 0.25 });
+    if (chance(0.3)) sound(b.dimension, "step.sand", e.location, { volume: 0.5, pitch: 0.7 });
+  }
+}
+
+/** Steht er darauf (und schleicht nicht)? */
+const UNDER = {
+  ember_vent(e) {
+    if (cool(e) && harm(e, 2, "magma") && chance(0.2)) e.setOnFire(2, true);
+  },
+  hydrothermal_vent(e) {
+    if (cool(e)) harm(e, 2, "magma");
+  },
+  glowing_volcanic_rock(e) {
+    if (cool(e)) harm(e, 1, "magma");
+  },
+  charged_stormstone(e) {
+    if (!chance(0.1) || !harm(e, 1, "lightning")) return;
+    particle(e.dimension, "electric_spark", { ...e.location, y: e.location.y + 0.2 }, { count: 8, spread: 0.3, speed: 0.2 });
+    sound(e.dimension, "LIGHTNING_BOLT_IMPACT", e.location, { volume: 0.4, pitch: 1.8 });
+  },
+  puffball: (e, b) => puff(b),
+};
+
+function check(e, wide) {
+  const { x, y, z } = e.location, { dimension } = e, moving = moves(e), seen = new Set();
+  // in einer Hecke steckt nur der Rand: Darum auch an den Seiten schauen
+  for (const [dx, dz] of wide ? [[0, 0], [0.36, 0], [-0.36, 0], [0, 0.36], [0, -0.36]] : [[0, 0]]) {
+    for (const dy of [0.1, 1]) {
+      const b = dimension.getBlock({ x: x + dx, y: y + dy, z: z + dz });
+      if (!b || b.isAir) continue;
+      const name = short(b.typeId), act = INSIDE[name];
+      if (!act || seen.has(name) || dx + dz !== 0 && name !== "thorn_hedge") continue;
+      seen.add(name);
+      act(e, b, moving);
+    }
+  }
+  if (e.isSneaking) return;
+  const under = dimension.getBlock({ x, y: y - 0.08, z });
+  if (under && !under.isAir) UNDER[short(under.typeId)]?.(e, under);
+}
+
+const quiet = fn => entity => {
+  try {
+    fn(entity);
+  } catch (error) {
+    if (!/unloaded|LocationInUnloaded|boundar|invalid/i.test(String(error))) throw error;
+  }
+};
+const checkPlayer = quiet(e => check(e, true)), checkMob = quiet(e => check(e, false));
+
+every(4, () => {
+  for (const player of everyone()) if (alive(player) && !spectator(player)) checkPlayer(player);
+}, "Blöcke spüren");
+
+every(20, () => {
+  const done = new Set();
+  for (const player of everyone()) {
+    if (!player.isValid) continue;
+    for (const e of player.dimension.getEntities({ location: player.location, maxDistance: 18, closest: 24, excludeTypes: ["minecraft:item", "minecraft:xp_orb", "minecraft:player"] })) {
+      if (done.has(e.id) || !e.getComponent("minecraft:health")) continue;
+      done.add(e.id);
+      checkMob(e);
+    }
+    lift(player);
+  }
+  if (last.size > 400) last.clear();
+}, "Blöcke spüren (Tiere)");
+
+// ------------------------------------------------------------------------------------------- Was in der Nähe wirkt: Schwebe- und Hubkristalle, Spinneneier
+/** Im Umkreis eines Schwebekristalls ist alles leicht; über einem Hubkristall steigt man auf (geduckt sinkt man wieder). */
+function lift(player) {
+  const { x, y, z } = player.location;
+  for (const { id, at } of near(player)) {
+    if (id === "kingdomsatwar:spider_eggs") {
+      hatch(player, player.dimension, at);
+      continue;
+    }
+    const dx = at.x + 0.5 - x, dy = at.y + 0.5 - (y + 0.9), dz = at.z + 0.5 - z;
+    if (id === "kingdomsatwar:float_crystal" && dx * dx + dy * dy + dz * dz <= 49) {
+      effect(player, "slow_falling", 30, 0, false);
+      effect(player, "jump_boost", 30, 3, false);
+    } else if (id === "kingdomsatwar:lift_crystal" && dx * dx + dz * dz <= 6.25 && dy <= 1.5) {
+      if (player.isSneaking) {
+        player.removeEffect("levitation");
+        effect(player, "slow_falling", 30, 0, false);
+      } else effect(player, "levitation", 24, 2, false);
+    }
+  }
+}
+
+// ------------------------------------------------------------------------------------------- Bovist
+const CLOUD = 3, REGROW = 240;
+/** Er platzt: Eine Wolke Sporen macht allen ringsum schwindlig; nach zwölf Sekunden ist er wieder rund. */
+export function puff(b) {
+  if (b.permutation.getState("kaw:puffed") !== false) return;
+  set(b, { "kaw:puffed": true });
+  b.scheduleNamedTick("kaw_regrow", REGROW);
+  const at = b.center(), { dimension } = b;
+  particle(dimension, "dust", { ...at, y: at.y + 0.3 }, { color: 0x9a7a4a, size: 2.2, count: 40, spread: { x: 1.1, y: 0.6, z: 1.1 } });
+  particle(dimension, "white_ash", at, { count: 24, spread: 1.1 });
+  sound(dimension, "PUFFER_FISH_BLOW_OUT", at, { volume: 1.2, pitch: 0.6 });
+  for (const e of dimension.getEntities({ location: at, maxDistance: CLOUD })) {
+    if (!alive(e) || !e.getComponent("minecraft:health") || isPlayer(e) && (creative(e) || spectator(e))) continue;
+    effect(e, "nausea", 140);
+    effect(e, "slowness", 60);
+  }
+}
+block("kingdomsatwar:puffs", {
+  onStepOn: ({ block: b, entity }) => entity?.isValid && !(isPlayer(entity) && creative(entity)) && puff(b),
+  onNamedTick({ block: b, name }) {
+    if (name === "kaw_regrow" && set(b, { "kaw:puffed": false })) sound(b.dimension, "PUFFER_FISH_BLOW_UP", b.center(), { volume: 0.8, pitch: 0.7 });
+  },
+});
+world.afterEvents.projectileHitBlock.subscribe(guard("Bovist", event => {
+  const b = event.getBlockHit()?.block;
+  if (b?.typeId === "kingdomsatwar:puffball") puff(b);
+}));
+world.afterEvents.entityHitBlock.subscribe(guard("Bovist", ({ hitBlock: b, damagingEntity: e }) => {
+  if (b?.isValid && b.typeId === "kingdomsatwar:puffball" && !(isPlayer(e) && creative(e))) puff(b);
+}));

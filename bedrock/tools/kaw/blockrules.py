@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 
+from . import blockbehaviour
 from .blockstates import CARDINAL, FACE, HALF, PART
 from .common import MOD
 
@@ -61,15 +62,6 @@ SOIL_OF = {
     "sea_asparagus_bush": [_TAGS("sand", "gravel")] + _OWN("drift_sand", "abyssal_sand"), "snare": EARTH + [_TAGS("sand", "snow")] + _MC("snow"),
     "moon_lily": _MC("water", "flowing_water"),
 }
-#: Halt, den ein Script prüft (irgendein fester Block auf dieser Seite): Klasse -> Seite; „behind“ = der Block, an dem er hängt
-HOLDS = {
-    "GlowcapBlock": "down", "CrystalClusterBlock": "down", "GlowCoralBlock": "down", "SeaAnemoneBlock": "down", "SeashellBlock": "down", "PuffballBlock": "down",
-    "SpiderEggsBlock": "down", "FreshAshBlock": "down", "SpringPlateBlock": "down", "AnimalTrapBlock": "down", "CrystalFormationBlock": "down",
-    "TownBannerBlock": "down", "FeastBlock": "down", "CheeseWheelBlock": "down", "RelicBlock": "down", "PeltRugBlock": "down", "GardenDecorBlock": "down",
-    "TallDecorBlock": "down", "RoseArchBlock": "down", "AshLayerBlock": "down", "GiantKelpBlock": "down", "GiantKelpPlantBlock": "down",
-    "IcicleBlock": "up", "ChandelierBlock": "up", "SilkStrandsBlock": "up", "StarCocoonBlock": "up", "GrowingPlantHeadBlock": "up", "GrowingPlantBodyBlock": "up",
-    "AmethystClusterBlock": "behind", "SconceBlock": "behind", "LanternBlock": "hang", "CocoonBlock": "hang",
-}
 #: Pflanzen und Tiere, die nur unter Wasser stehen
 UNDER_WATER = {"SeaAnemoneBlock", "GiantKelpBlock", "GiantKelpPlantBlock", "SeaGrapeBlock", "RiceBlock"}
 #: Fester Name der Form statt des ersten Blocks, der sie benutzt
@@ -80,6 +72,8 @@ OFFSET_XZ = set("""void_crystal_cluster void_bloom moonbell fae_rose starlace la
     bramble amber_cluster storm_crystal reeds lavender garden_rose fire_lily frost_flower moonflower grove_bell fireweed""".split())
 OFFSET_XYZ = {"fae_sprouts", "ender_fern", "shadow_sprouts", "pale_grass"}
 
+#: Darin versinkt man (blocks/touch.js): kein Körper
+SINKING = {"quicksand", "quagmire"}
 #: Gibt nichts: die leere Tabelle von Minecraft
 NOTHING = "loot_tables/empty.json"
 #: Was diese Blöcke hergeben, weiß nur ein Script (die Farben des Fensters)
@@ -122,9 +116,15 @@ class Spec:
         return elements
 
     def boxes(self, props: dict, boxes: list) -> list:
-        return boxes
+        return [] if self.name in SINKING else boxes
 
     def outline(self, props: dict, boxes: list) -> list:
+        """Der Umriss. Bei Pflanzen, die nicht genau in der Mitte stehen, hat ihn der Export dort gemessen, wo sie gerade standen: zurück in die Mitte."""
+        boxes = [b for b in boxes if b != "?"]
+        if self.name in OFFSET_XZ | OFFSET_XYZ and boxes:
+            low, high = [min(b[k] for b in boxes) for k in range(3)], [max(b[k + 3] for b in boxes) for k in range(3)]
+            move = [8 - (low[0] + high[0]) / 2, -low[1] if self.name in OFFSET_XYZ else 0, 8 - (low[2] + high[2]) / 2]
+            return [[b[k] + move[k % 3] for k in range(6)] for b in boxes]
         return boxes
 
     def per_state(self, props: dict, state: dict) -> dict:
@@ -255,6 +255,7 @@ class Spec:
             out["minecraft:flower_pottable"] = {}
         if not self.solid():
             out["minecraft:precipitation_interactions"] = {"precipitation_behavior": "none"}
+        out.update(blockbehaviour.components(self.ctx, self.name, d, c))
         return out
 
     def solid(self) -> bool:

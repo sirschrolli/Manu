@@ -1,0 +1,174 @@
+// Proben für das, was die Blöcke der Mod von selbst tun (bp/scripts/blocks): bauen, stützen, verbinden, öffnen, wachsen, fallen, wirken.
+import { BlockPermutation, EquipmentSlot, ItemStack, world } from "@minecraft/server";
+import { probe } from "./lib/probe.js";
+
+const K = "kingdomsatwar:";
+const spot = (at, x, y = 0, z = 0) => ({ x: at.x + x, y: at.y + y, z: at.z + z });
+const hold = (me, id, amount = 1) => me.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand, id ? new ItemStack(id, amount) : undefined);
+const held = me => me.getComponent("minecraft:equippable").getEquipment(EquipmentSlot.Mainhand)?.amount ?? 0;
+const state = (d, at, name) => d.getBlock(at).permutation.getState(name);
+const put = (d, at, id, states) => d.setBlockPermutation(at, BlockPermutation.resolve(id.includes(":") ? id : K + id, states));
+const id = (d, at) => d.getBlock(at).typeId.replace(K, "").replace("minecraft:", "");
+const items = (d, at, r = 3) => d.getEntities({ type: "minecraft:item", location: at, maxDistance: r }).map(e => `${e.getComponent("minecraft:item").itemStack.typeId.replace(/^.*:/, "")} ${e.getComponent("minecraft:item").itemStack.amount}`).sort();
+const sweep = d => d.getEntities({ type: "minecraft:item" }).forEach(e => e.remove());
+
+probe("Blöcke: stapeln", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 1.5 } }), a = spot(at, 0);
+  hold(me, K + "medieval_stone_slab", 4);
+  await act("useOnBlock", 0, spot(a, 0, -1), "Up"); await wait(4);
+  equal([id(d, a), state(d, a, "kaw:double")], ["medieval_stone_slab", false], "eine Stufe");
+  await act("useOnBlock", 0, a, "Up"); await wait(4);
+  equal([state(d, a, "kaw:double"), held(me)], [true, 2], "zweite Stufe daraufgelegt");
+  await act("useOnBlock", 0, a, "Up"); await wait(4);
+  equal([id(d, spot(a, 0, 1)), held(me)], ["medieval_stone_slab", 1], "dritte Stufe steht darüber");
+  const b = spot(at, 3);
+  hold(me, K + "ash_layer", 9);
+  for (let i = 0; i < 3; i++) { await act("useOnBlock", 0, i ? b : spot(b, 0, -1), "Up"); await wait(4); }
+  equal([id(d, b), state(d, b, "kaw:layers"), held(me)], ["ash_layer", 3, 6], "drei Lagen Asche");
+  const c = spot(at, -3);
+  hold(me, K + "cockle_shells", 5);
+  for (let i = 0; i < 4; i++) { await act("useOnBlock", 0, i ? c : spot(c, 0, -1), "Up"); await wait(4); }
+  equal([id(d, c), state(d, c, "kaw:shells")], ["cockle_shells", 3], "drei Muscheln");
+  hold(me, "minecraft:iron_axe");
+  put(d, spot(at, 0, 0, 3), "shadow_log", { "minecraft:block_face": "east" });
+  await act("useOnBlock", 0, spot(at, 0, 0, 3), "North"); await wait(4);
+  equal([id(d, spot(at, 0, 0, 3)), state(d, spot(at, 0, 0, 3), "minecraft:block_face")], ["stripped_shadow_log", "east"], "entrindet");
+  hold(me, "minecraft:iron_hoe");
+  put(d, spot(at, 2, -1, 3), "shadow_grass");
+  await act("useOnBlock", 0, spot(at, 2, -1, 3), "Up"); await wait(4);
+  equal(id(d, spot(at, 2, -1, 3)), "shadow_farmland", "gepflügt");
+}, { seconds: 60 });
+
+probe("Blöcke: verbinden und stützen", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.5 } });
+  // Mauer: gerade durch, darüber eine zweite, daneben ein voller Block und ein Tor
+  for (const x of [0, 1, 2]) put(d, spot(at, x), "medieval_stone_wall");
+  put(d, spot(at, 3), "minecraft:stone"); await wait(4);
+  const sides = p => ["north", "south", "west", "east"].filter(s => state(d, p, `minecraft:connection_${s}`)).join(" ");
+  equal([sides(spot(at, 0)), sides(spot(at, 1)), sides(spot(at, 2))], ["east", "west east", "west east"], "Mauer verbindet sich");
+  equal([state(d, spot(at, 1), "kaw:tall"), state(d, spot(at, 1), "kaw:post")], [false, false], "gerade Mauer ohne Pfosten");
+  put(d, spot(at, 1, 1), "minecraft:stone"); await wait(4);
+  equal(state(d, spot(at, 1), "kaw:tall"), true, "unter einem Block reicht sie hoch");
+  put(d, spot(at, 0, 0, 1), "shadow_fence_gate", { "minecraft:cardinal_direction": "east" }); await wait(4);
+  ok(/south/.test(sides(spot(at, 0))), `Mauer am Tor: ${sides(spot(at, 0))}`);
+  for (const x of [-3, -4]) put(d, spot(at, x), "oak_table"); await wait(4);
+  equal([state(d, spot(at, -3), "kaw:west"), state(d, spot(at, -4), "kaw:east")], [true, true], "Tische rücken zusammen");
+  put(d, spot(at, -3, 0, 2), "leaded_glass_pane"); put(d, spot(at, -4, 0, 2), "leaded_glass_pane"); await wait(4);
+  ok(/west/.test(sides(spot(at, -3, 0, 2))), "Scheiben verbinden sich");
+  // Laterne hängt an der Decke, der Leuchter an der Wand; fehlt der Halt, fallen sie
+  put(d, spot(at, 0, 3, 3), "minecraft:stone"); hold(me, K + "steel_lantern", 2);
+  await act("useOnBlock", 0, spot(at, 0, 3, 3), "Down"); await wait(4);
+  equal([id(d, spot(at, 0, 2, 3)), state(d, spot(at, 0, 2, 3), "kaw:hanging")], ["steel_lantern", true], "Laterne hängt");
+  sweep(d); d.setBlockType(spot(at, 0, 3, 3), "minecraft:air"); await wait(6);
+  equal([id(d, spot(at, 0, 2, 3)), items(d, spot(at, 0, 1, 3), 5)], ["air", ["steel_lantern 1"]], "ohne Decke fällt sie herunter");
+  put(d, spot(at, 3, 1, 3), "minecraft:stone"); hold(me, K + "candle_sconce", 1);
+  await act("useOnBlock", 0, spot(at, 3, 1, 3), "North"); await wait(4);
+  equal([id(d, spot(at, 3, 1, 2)), state(d, spot(at, 3, 1, 2), "minecraft:cardinal_direction")], ["candle_sconce", "north"], "Leuchter an der Wand");
+  hold(me, K + "chandelier", 1);
+  await act("useOnBlock", 0, spot(at, -1, -1, 3), "Up"); await wait(4);
+  equal(id(d, spot(at, -1, 0, 3)), "air", "ein Kronleuchter steht nicht auf dem Boden");
+  sweep(d); put(d, spot(at, 5, 0, 0), "amber_cluster"); d.setBlockType(spot(at, 5, -1, 0), "minecraft:air"); await wait(6);
+  equal(id(d, spot(at, 5, 0, 0)), "air", "Bernstein fällt ohne Boden");
+}, { seconds: 60 });
+
+probe("Blöcke: Türen und Geheimnisse", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.5 } });
+  await act("lookAt", { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 }); await wait(4);
+  hold(me, K + "shadow_door", 2);
+  await act("useOnBlock", 0, spot(at, 0, -1), "Up"); await wait(5);
+  equal([id(d, at), id(d, spot(at, 0, 1)), state(d, spot(at, 0, 1), "minecraft:multi_block_part")], ["shadow_door", "shadow_door", 1], "Tür steht in zwei Teilen");
+  hold(me); await act("interactBlock", at, "North"); await wait(5);
+  equal([state(d, at, "kaw:open"), state(d, spot(at, 0, 1), "kaw:open")], [true, true], "Tür offen, beide Hälften");
+  await act("interactBlock", spot(at, 0, 1), "North"); await wait(5);
+  equal(state(d, at, "kaw:open"), false, "oben angetippt schließt sie");
+  put(d, spot(at, 1), "minecraft:redstone_block"); await wait(8);
+  equal(state(d, at, "kaw:open"), true, "Redstone öffnet");
+  d.setBlockType(spot(at, 1), "minecraft:air"); await wait(8);
+  equal(state(d, at, "kaw:open"), false, "und schließt wieder");
+  hold(me, K + "shadow_door", 1); await act("useOnBlock", 0, spot(at, state(d, at, "kaw:hinge") === "left" ? -1 : 1, -1), "Up"); await wait(5);
+  const twin = spot(at, state(d, at, "kaw:hinge") === "left" ? -1 : 1);
+  equal([id(d, twin), state(d, at, "kaw:hinge") !== state(d, twin, "kaw:hinge")], ["shadow_door", true], "Doppeltür: Die Angeln sitzen außen");
+  put(d, spot(at, 4), "shadow_fence_gate", { "minecraft:cardinal_direction": "north" }); hold(me);
+  me.teleport({ x: at.x + 4.5, y: at.y, z: at.z - 1.5 }, { rotation: { x: 0, y: 0 } }); await wait(4);
+  await act("interactBlock", spot(at, 4), "North"); await wait(5);
+  equal([state(d, spot(at, 4), "kaw:open"), state(d, spot(at, 4), "minecraft:cardinal_direction")], [true, "south"], "Tor schwingt vom Spieler weg");
+  // Das lockere Buch öffnet Geheimsteine und lässt Stufen aus der Wand kommen
+  put(d, spot(at, -3), "loose_book"); for (const y of [0, 1]) put(d, spot(at, -5, y), "secret_bricks");
+  for (const [z, y] of [[2, 0], [3, 1]]) put(d, spot(at, -5, y, z), "step_stone", { "minecraft:cardinal_direction": "east" });
+  me.teleport({ x: at.x - 2.5, y: at.y, z: at.z - 1.5 }); await wait(4);
+  await act("interactBlock", spot(at, -3), "North"); await wait(16);
+  equal([state(d, spot(at, -5, 1), "kaw:open"), id(d, spot(at, -4, 0, 2)), id(d, spot(at, -4, 1, 3))], [true, "secret_step", "secret_step"], "Buch gezogen: Durchgang und Treppe");
+  await wait(20); await act("interactBlock", spot(at, -3), "North"); await wait(20);
+  equal([state(d, spot(at, -5, 1), "kaw:open"), id(d, spot(at, -4, 0, 2))], [false, "air"], "noch einmal: wieder zu");
+}, { seconds: 70 });
+
+probe("Blöcke: wachsen", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.5 } });
+  put(d, spot(at, 0, -1), "minecraft:farmland", { moisturized_amount: 7 }); put(d, at, "tomatoes");
+  hold(me, "minecraft:bone_meal", 20);
+  await act("useOnBlock", 0, at, "Up"); await wait(4);
+  ok(state(d, at, "kaw:age") >= 2 && held(me) === 19, `Knochenmehl: Alter ${state(d, at, "kaw:age")}, noch ${held(me)}`);
+  put(d, spot(at, 2, -1), "minecraft:grass_block"); put(d, spot(at, 2), "strawberry_bush", { "kaw:age": 3 }); hold(me); sweep(d);
+  await act("interactBlock", spot(at, 2), "North"); await wait(5);
+  const picked = items(d, spot(at, 2), 3).concat([...Array(36).keys()].map(i => me.getComponent("minecraft:inventory").container.getItem(i)).filter(s => s?.typeId === K + "strawberries").map(s => `strawberries ${s.amount}`));
+  ok(state(d, spot(at, 2), "kaw:age") === 1 && picked.some(p => /^strawberries [23]$/.test(p)), `gepflückt: ${picked}`);
+  // ein Setzling wird ein Baum – aber nicht durch ein Haus
+  put(d, spot(at, -8, -1, 8), "shadow_soil"); put(d, spot(at, -8, 0, 8), "shadow_sapling", { "kaw:stage": 1 });
+  me.teleport({ x: at.x - 7.5, y: at.y, z: at.z + 5.5 }); hold(me, "minecraft:bone_meal", 40); await wait(4);
+  for (let i = 0; i < 12 && id(d, spot(at, -8, 0, 8)) === "shadow_sapling"; i++) { await act("useOnBlock", 0, spot(at, -8, 0, 8), "Up"); await wait(12); }
+  equal(id(d, spot(at, -8, 0, 8)), "shadow_log", "Setzling wird ein Schattenbaum");
+  const leaves = () => { let n = 0; for (let x = -15; x <= 0; x++) for (let y = 0; y < 14; y++) for (let z = 1; z <= 16; z++) if (id(d, spot(at, x, y, z)) === "shadow_leaves") n++; return n; };
+  const before = leaves(); ok(before > 20, `Laub: ${before}`);
+  // der Stamm fällt, das Laub hinterher
+  for (let y = 0; y < 14; y++) for (let x = -13; x <= -3; x++) for (let z = 3; z <= 13; z++) if (/shadow_(log|wood)/.test(id(d, spot(at, x, y, z)))) d.runCommand(`setblock ${at.x + x} ${at.y + y} ${at.z + z} air destroy`);
+  await wait(620); const after = leaves(); ok(after === 0, `nach dem Fällen noch ${after} von ${before} Blättern`);
+  // zu eng: Der Setzling bleibt einer
+  put(d, spot(at, 8, -1, 8), "shadow_soil"); put(d, spot(at, 8, 0, 8), "shadow_sapling", { "kaw:stage": 1 }); d.runCommand(`fill ${at.x + 5} ${at.y + 2} ${at.z + 5} ${at.x + 11} ${at.y + 2} ${at.z + 11} stone`);
+  me.teleport({ x: at.x + 8.5, y: at.y, z: at.z + 5.5 }); hold(me, "minecraft:bone_meal", 40); await wait(4);
+  for (let i = 0; i < 6; i++) { await act("useOnBlock", 0, spot(at, 8, 0, 8), "Up"); await wait(8); }
+  equal([id(d, spot(at, 8, 0, 8)), id(d, spot(at, 8, 2, 8))], ["shadow_sapling", "stone"], "unter einem Dach wächst nichts");
+}, { seconds: 120 });
+
+probe("Blöcke: von selbst", async ({ ok, equal, dimension: d, at, wait }) => {
+  d.runCommand("gamerule randomtickspeed 600");
+  try {
+    for (const x of [0, 2, 4]) { put(d, spot(at, x, -1), "minecraft:farmland", { moisturized_amount: 7 }); put(d, spot(at, x), ["tomatoes", "barley", "grapes"][x / 2]); }
+    put(d, spot(at, 0, -1, 4), "shadow_grass"); for (const x of [-1, 1]) put(d, spot(at, x, -1, 4), "shadow_soil");
+    put(d, spot(at, 4, -1, 4), "shadow_grass"); put(d, spot(at, 4, 0, 4), "minecraft:stone");
+    put(d, spot(at, -5, 5), "minecraft:stone"); put(d, spot(at, -5, 4), "glow_vines");
+    put(d, spot(at, 8, -1, 0), "enderwood_planks"); put(d, spot(at, 8, 0, 0), "shadow_leaves", { "kaw:persistent": true });
+    await wait(400);
+    const ages = [0, 2, 4].map(x => state(d, spot(at, x), "kaw:age")); ok(Math.min(...ages) >= 3, `Felder gewachsen: ${ages}`);
+    equal([id(d, spot(at, -1, -1, 4)), id(d, spot(at, 1, -1, 4))], ["shadow_grass", "shadow_grass"], "Schattengras breitet sich aus");
+    equal(id(d, spot(at, 4, -1, 4)), "shadow_soil", "unter einem Stein geht es ein");
+    ok(id(d, spot(at, -5, 3)).startsWith("glow_vines"), `Ranke gewachsen: ${id(d, spot(at, -5, 3))}`);
+    equal(id(d, spot(at, 8, 0, 0)), "shadow_leaves", "gesetztes Laub bleibt");
+  } finally {
+    d.runCommand("gamerule randomtickspeed 1");
+  }
+  // Sand der Mod fällt
+  put(d, spot(at, 0, 8, -6), "ash_block"); await wait(40);
+  equal([id(d, spot(at, 0, 8, -6)), id(d, spot(at, 0, 0, -6))], ["air", "ash_block"], "Asche fällt bis auf den Boden");
+  put(d, spot(at, 3, 0, -6), "minecraft:stone"); for (const y of [1, 2, 3]) put(d, spot(at, 3, y, -6), "rubble"); await wait(4);
+  d.setBlockType(spot(at, 3, 0, -6), "minecraft:air"); await wait(30);
+  equal([0, 1, 2, 3].map(y => id(d, spot(at, 3, y, -6))), ["rubble", "rubble", "rubble", "air"], "ein Stapel Geröll rutscht nach");
+}, { seconds: 90 });
+
+probe("Blöcke: berühren", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 2.5 } }), life = () => me.getComponent("minecraft:health").currentValue, heal = () => me.getComponent("minecraft:health").resetToMaxValue();
+  put(d, at, "oak_chair", { "minecraft:cardinal_direction": "north" }); hold(me); await act("interactBlock", at, "North"); await wait(6);
+  const ride = me.getComponent("minecraft:riding")?.entityRidingOn; ok(ride?.typeId === K + "seat", "er sitzt");
+  if (ride) { console.warn(`[KAW] SITZ Wesen ${(ride.location.y - at.y).toFixed(2)}, Spieler ${(me.location.y - at.y).toFixed(2)}, Blick ${me.getRotation().y.toFixed(0)}`); ride.getComponent("minecraft:rideable").ejectRiders(); }
+  await wait(24); equal(d.getEntities({ type: K + "seat" }).length, 0, "der Sitz verschwindet");
+  const stand = async (x, z, name, ticks, y = -1) => { heal(); put(d, spot(at, x, y, z), name); me.teleport({ x: at.x + x + 0.5, y: at.y, z: at.z + z + 0.5 }); await wait(ticks); const lost = me.getComponent("minecraft:health").effectiveMax - life(); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(12); return lost; };
+  const vent = await stand(4, 0, "ember_vent", 24); ok(vent >= 2, `Glutschlot: ${vent} Schaden`);
+  const calm = await stand(-4, 0, "medieval_stone", 24); equal(calm, 0, "auf Stein nichts");
+  heal(); put(d, spot(at, 0, 0, 5), "bramble"); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 4.5 }); await act("move", 0, 1, 1); await wait(24); await act("stop");
+  ok(life() < me.getComponent("minecraft:health").effectiveMax, "Dornen stechen"); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(30);
+  heal(); for (const y of [-1, -2, -3]) for (const x of [7, 8, 9]) for (const z of [-1, 0, 1]) put(d, spot(at, x, y, z), y === -3 || x !== 8 || z !== 0 ? "minecraft:stone" : "quicksand");
+  me.teleport({ x: at.x + 8.5, y: at.y + 0.1, z: at.z + 0.5 }); await wait(30); const sunk = at.y - me.location.y; await wait(50); const deeper = at.y - me.location.y;
+  ok(sunk > 0.1 && sunk < 1.6 && deeper > sunk, `Treibsand: nach 1,5 s ${sunk.toFixed(2)}, nach 4 s ${deeper.toFixed(2)} Blöcke tief`);
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(10);
+  put(d, spot(at, -8, 0, 0), "puffball"); me.teleport({ x: at.x - 7.5, y: at.y + 1.2, z: at.z + 0.5 }); await wait(16);
+  ok(state(d, spot(at, -8, 0, 0), "kaw:puffed") && me.getEffect("nausea"), "Bovist staubt");
+}, { seconds: 90 });

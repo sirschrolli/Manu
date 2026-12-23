@@ -4,7 +4,7 @@ Quelle sind die Dateien der Java-Mod (worldgen/feature, worldgen/placed_feature,
 sagt, was gesetzt wird, eine „feature_rule“, in welchem Biom, wie oft und wo im Chunk. Die Zahlen sind dieselben wie in Java."""
 from __future__ import annotations
 
-from . import worldbiomes
+from . import blockbehaviour, worldbiomes
 from .blockstates import bedrock_state
 from .common import MOD
 from .worldbiomes import where
@@ -195,5 +195,7 @@ def run(ctx) -> None:
     world.crystals()
     worldbiomes.write(ctx)
     from .landscape import Landscape
-    Landscape(world).run()
+    land = Landscape(world)
+    land.run()
+    blockbehaviour.write(ctx, land.trees)
     ctx.report(f"{world.features} Features, {world.rules} Regeln")
