@@ -107,7 +107,7 @@ probe("Held: Abbauen", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(amount(crop, "minecraft:gold_nugget") >= 2, "Goldene Ernte: Goldklumpen");
   // Wachstum
   let grown = 0;
-  for (let i = 0; i < 30; i++) grown += grow(me, 5);
+  for (let i = 0; i < 100; i++) grown += grow(me, 5);
   ok(grown > 0, `Pflanzen wachsen neben dem Druiden: ${grown}`);
   sweepUp(dimension, at);
 }, { seconds: 80 });

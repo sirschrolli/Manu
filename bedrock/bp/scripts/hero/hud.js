@@ -90,7 +90,9 @@ function hearts(player, own) {
     return;
   }
   const [heartTier, heartCount] = layered(now), [plateTier, plateCount] = layered(armor);
-  mark(player, "kaw:hudH", `${Math.min(7, heartTier)}_${two(heartCount)}`);
+  const ill = player.getEffect("poison") || player.getEffect("fatal_poison") ? "gift" : player.getEffect("wither") ? "dorr" : "";
+  // Gift und Verdorren färben die ganze Reihe; wie viele Herzen es sind, sagt die Zahl daneben
+  mark(player, "kaw:hudH", ill ? `${ill}_${two(heartTier ? 20 : Math.max(1, heartCount))}` : `${Math.min(7, heartTier)}_${two(heartCount)}`);
   mark(player, "kaw:hudC", [HEARTS[Math.min(7, heartTier)], decimal(Math.ceil(now - 1e-6) / 2)]);
   mark(player, "kaw:hudG", armor > 0 ? `${Math.min(3, plateTier)}_${two(plateCount)}` : "aus");
   mark(player, "kaw:hudQ", armor > 0 ? [PLATES[Math.min(3, plateTier)], String(Math.round(armor))] : "");

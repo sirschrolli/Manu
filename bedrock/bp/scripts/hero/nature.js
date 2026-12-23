@@ -14,13 +14,13 @@ const SEA_LEVEL = 63;
 const hurtNow = player => health(player).currentValue < health(player).effectiveMax - 0.01;
 const wet = block => !!block && (block.typeId === "minecraft:water" || block.isWaterlogged);
 
-/** Pflanzen ringsum wachsen: `times` · 4 Stellen, wie ein Zufallstick – etwa jede dritte rückt eine Stufe vor. */
+/** Pflanzen ringsum wachsen: `times` · 4 Stellen, wie ein Zufallstick – etwa jede sechste rückt eine Stufe vor (die Härte der Welt halbiert auch das). */
 export function grow(player, times) {
   const { dimension, location: at } = player;
   let grown = 0;
   for (let i = 0; i < times * 4; i++) {
     const block = dimension.getBlock({ x: at.x + Math.floor(Math.random() * 9) - 4, y: at.y + Math.floor(Math.random() * 3) - 1, z: at.z + Math.floor(Math.random() * 9) - 4 });
-    if (block && !block.isAir && Math.random() < 0.35 && growOne(block)) grown++;
+    if (block && !block.isAir && Math.random() < 0.175 && growOne(block)) grown++;
   }
   return grown;
 }

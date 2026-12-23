@@ -16,7 +16,7 @@ import { tone } from "./level.js";
 import { set, setting } from "./settings.js";
 import { has, hero, levelFor, progress, rank, total } from "./state.js";
 import { immortalRest } from "./strikes.js";
-import { openNode, openTree } from "./tree_window.js";
+import { goalLine, openNode, openTree } from "./tree_window.js";
 import { unspent } from "./tree.js";
 
 const ICONS = "textures/kaw/gui/hero/";
@@ -37,6 +37,8 @@ export function openHero(player) {
     ["§7", t("gui.kingdomsatwar.character.biomes", data.biomes.length), "   ", G.skull, " ", data.deaths],
     ["§c", t("gui.kingdomsatwar.character.hearts", data.crystals.heart, CRYSTAL.MAX), "   §b", t("gui.kingdomsatwar.character.mana", data.crystals.mana, CRYSTAL.MAX)],
   ];
+  const goal = goalLine(data);
+  if (goal) body.push(goal);
   if (has(player, "immortal")) {
     const rest = immortalRest(player);
     body.push(["§e", rest ? t("gui.kingdomsatwar.character.immortal.rest", Math.ceil(rest / 1200)) : t("gui.kingdomsatwar.character.immortal.ready")]);

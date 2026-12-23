@@ -93,7 +93,7 @@ probe("Held: Werte", async ({ ok, equal, player, dimension, at, wait }) => {
   teach(me, { leap: 10, featherfall: 10 });
   me.teleport({ x: at.x + 0.5, y: at.y + 10, z: at.z + 0.5 });
   await wait(32);
-  equal(meter.of(me), [2], "Fall aus zehn Blöcken: (7 − 2) · 0,5, abgerundet");
+  equal(meter.of(me), [3], "Fall aus zehn Blöcken: (7 − 2) · 1,5 (Härte) · 0,5, abgerundet");
   // Rückstoß
   const start = { ...me.location };
   teach(me, { steadfast: 10 });

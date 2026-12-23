@@ -17,6 +17,7 @@ import "./ash.js";
 import "./volcano.js";
 import "./wildfire.js";
 import "./seasons.js";
+import "./fields.js";
 import "./festival.js";
 import "./vampire/index.js";
 import "./fortune.js";

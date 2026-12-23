@@ -6,7 +6,9 @@ import { season, seasonOf } from "../events/calendar.js";
 import { firework, ring } from "../events/festival.js";
 import { running } from "../events/frame.js";
 import { pretend } from "../events/land.js";
-import { checkSeason, settle, tend, thaw } from "../events/seasons.js";
+import { grow } from "../events/crops.js";
+import { tend } from "../events/fields.js";
+import { checkSeason, settle, thaw } from "../events/seasons.js";
 import { raining, realWeather, setSnowfall, snowfall } from "../events/weather.js";
 import { jump, listen, rewind, tap } from "./lib/ereignisse.js";
 import { answers, probe } from "./lib/probe.js";
@@ -38,7 +40,7 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.setWeather("Rain", 3000);
   await wait(10);
   equal([realWeather(), Math.ceil((snowfall()?.left ?? 0) / 100)], ["Clear", 30], "Schnee statt Regen");
-  // Felder: Im Winter wächst draußen nur die Hälfte
+  // Felder: Sie wachsen halb so schnell, im Winter draußen noch einmal halb so schnell – und nie vor den Augen eines Spielers zurück
   dimension.runCommand(`fill ${at.x - 12} ${at.y - 1} ${at.z - 12} ${at.x - 3} ${at.y - 1} ${at.z - 7} farmland`);
   const sow = growth => dimension.runCommand(`fill ${at.x - 12} ${at.y} ${at.z - 12} ${at.x - 3} ${at.y} ${at.z - 7} wheat ["growth"=${growth}]`);
   const field = () => {
@@ -47,12 +49,37 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
     return sum;
   };
   const look = now => void [...tend(dimension, [me.location], now)];
+  const turnTo = yaw => me.teleport(me.location, { rotation: { x: 0, y: yaw } });
+  turnTo(-45); // das Feld liegt im Nordwesten, er sieht nach Südosten
+  await wait(3);
   sow(3);
   look("winter");
   equal(field(), 180, "Saat");
   sow(4);
   look("winter");
-  ok(field() > 190 && field() < 230, `von 60 Schritten bleiben ${field() - 180}`);
+  ok(field() >= 184 && field() <= 206, `Winter: von 60 Schritten bleiben ${field() - 180} (ein Viertel)`);
+  sow(1);
+  look("summer");
+  sow(2);
+  look("summer");
+  ok(field() >= 74 && field() <= 106, `Sommer: von 60 Schritten bleiben ${field() - 60} (die Hälfte)`);
+  sow(1);
+  look("summer");
+  turnTo(135);
+  await wait(3);
+  sow(2);
+  look("summer");
+  equal(field(), 120, "Wer hinsieht, sieht nichts schrumpfen");
+  turnTo(-45);
+  await wait(3);
+  look("summer");
+  ok(field() >= 74 && field() <= 106, `erst wenn niemand hinsieht: es bleiben ${field() - 60}`);
+  sow(4);
+  look("summer");
+  equal(field(), 240, "Mehrere Stufen auf einmal: gedüngt, das bleibt");
+  for (let x = at.x - 12; x <= at.x - 3; x++) for (let z = at.z - 12; z <= at.z - 7; z++) grow(dimension.getBlock({ x, y: at.y, z }));
+  look("summer");
+  equal(field(), 300, "mit Absicht um eine Stufe: das bleibt");
   // Tauwetter
   await turn(32);
   equal([season(), snowfall() ?? null, heard.includes("adventure/four_seasons")], ["spring", null, false], "Frühling");
@@ -65,7 +92,7 @@ probe("Jahreszeiten", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(3);
   pretend.biome = undefined;
   await rewind(before, wait);
-}, { seconds: 20 });
+}, { seconds: 30 });
 
 probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me, act } = await player({ at: { x: at.x + 2.5, y: at.y, z: at.z + 0.5 } });
@@ -100,4 +127,4 @@ probe("Dorffest", async ({ ok, equal, player, dimension, at, wait }) => {
   await jump(35, 17510, wait);
   equal([running("festival") ?? null, here("pole").length, here("garland").length, heard.at(-1)], [null, 0, 0, "festival:end"], "vorbei");
   await rewind(before, wait);
-}, { seconds: 20 });
+}, { seconds: 30 });

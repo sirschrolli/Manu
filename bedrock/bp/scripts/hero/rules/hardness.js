@@ -4,7 +4,7 @@
 //   – nach dem Tod sind die Schläge zwei Minuten lang um vier Punkte schwächer: kein Symbol, keine Teilchen, Milch hilft nicht
 //   – Stürze tun anderthalbmal so weh, jeder zweite Pfeil im Block zersplittert, Tränke wirken halb so lange
 //   – zum Schlafen genügt die Hälfte der Spieler (einmal je Welt eingestellt; wer es ändert, behält seine Wahl)
-// Leben, Schaden und Gift der Monster und ihre Heilung: mobs/hardness.js; seltenere Erze: ores.js; langsamere Felder: events/seasons.js; langsamere
+// Leben, Schaden und Gift der Monster und ihre Heilung: mobs/hardness.js; seltenere Erze: ores.js; langsamere Felder: events/fields.js; langsamere
 // Zucht steht in den Tieren selbst. Teureres Verzaubern (doppelt so viel Lapislazuli) kann ein Script hier nicht.
 import { Difficulty, EntityDamageCause as Cause, world } from "@minecraft/server";
 import { answer } from "../../core/bus.js";

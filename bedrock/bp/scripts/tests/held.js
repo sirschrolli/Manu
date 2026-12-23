@@ -66,7 +66,7 @@ probe("Held: Stufe", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(dimension.getBlock(ore).typeId, "minecraft:air", `Erz ist weg (Leben ${life(me)}, steht bei ${JSON.stringify(me.location)}, Hand ${me.getComponent("minecraft:equippable").getEquipment("Mainhand")?.typeId})`);
   // Entdeckung, Fortschritt, fremde Erfahrung
   hero(me).biomes = ["anderswo"];
-  await gained("neues Biom", 20, () => wait(45));
+  await gained("neues Biom", 20, () => wait(65));                    // er sieht alle drei Sekunden nach
   await gained("Fortschritt", 150, () => emit("achievement", { player: me, id: "probe", frame: "challenge" }));
   await gained("Fortschritt ohne Rahmen", 0, () => emit("achievement", { player: me, id: "probe" }));
   await gained("Auftrag über den Bus", 7, () => emit("hero_xp", { player: me, amount: 7, reason: "quest" }));
@@ -115,6 +115,12 @@ probe("Held: Anzeige", async ({ ok, equal, player, wait }) => {
   setStats(me, "probe", { health: 60 });
   await wait(12);
   ok(/^3_/.test(field("H")) || /^2_/.test(field("H")), `Herzen in Schichten: ${field("H")} ${text(field("C"))}`);
+  me.addEffect("poison", 60);
+  await wait(24);
+  equal(field("H"), "gift_20", "vergiftet: grüne Herzen");
+  me.removeEffect("poison");
+  await wait(24);
+  ok(/^\d_/.test(field("H")), `wieder gesund: ${field("H")}`);
   setStats(me, "probe");
   await wait(12);
   equal(field("H"), "aus", "wieder gewöhnlich");

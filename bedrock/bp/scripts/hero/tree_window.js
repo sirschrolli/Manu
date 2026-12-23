@@ -34,19 +34,24 @@ function nodeButton(data, name, run) {
   };
 }
 
+/** „Nächstes Ziel: … ab Stufe …“ – oder `undefined`, wenn er alles erreicht hat. */
+export function goalLine(data) {
+  const goal = nextGoal(data);
+  if (!goal) return undefined;
+  const what = goal.known.length ? skillName(goal.known[0]) : t(goal.count === 1 ? "hero.kingdomsatwar.goal.talent" : "hero.kingdomsatwar.goal.talents", goal.count);
+  return ["§7", t("hero.kingdomsatwar.level_up.goal", what, goal.level)];
+}
+
 /** Der ganze Baum: Vorschläge, die acht Wege, die Legende in der Mitte. */
 export function openTree(player) {
-  const data = hero(player), level = levelFor(data.xp), goal = nextGoal(data);
+  const data = hero(player), level = levelFor(data.xp), goal = goalLine(data);
   const crowns = CROWNS.filter(name => points(data, name)).length, jewels = JEWELS.filter(name => points(data, name)).length;
   const body = [
     ["§f", t("gui.kingdomsatwar.tree.level_spent", level, spent(data), earned(data))],
     head(data),
     ["§6", G.crown, " ", t("gui.kingdomsatwar.tree.crowns", crowns, CROWNS.length), "§r  §b", G.jewel, " ", t("gui.kingdomsatwar.tree.jewels", jewels, JEWELS.length)],
   ];
-  if (goal) {
-    const what = goal.known.length ? skillName(goal.known[0]) : t(goal.count === 1 ? "hero.kingdomsatwar.goal.talent" : "hero.kingdomsatwar.goal.talents", goal.count);
-    body.push(["§7", t("hero.kingdomsatwar.level_up.goal", what, goal.level)]);
-  }
+  if (goal) body.push(goal);
   const next = suggest(data), entries = [];
   if (next.length) entries.push({ header: join("§a", t("kaw.hero.tree.suggest")) }, ...next.map(name => nodeButton(data, name, () => openNode(player, name, openTree))), { divider: true });
   entries.push({ header: t("kaw.hero.tree.arms") });

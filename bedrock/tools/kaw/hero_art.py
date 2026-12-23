@@ -8,6 +8,8 @@ from .common import MOD
 GUI = "textures/kaw/gui/hero"
 #: Farben der Herzen-Schichten, wie in client/hero/HeroHearts (die erste ist das gewohnte Rot)
 TIERS = [0xFF5A5A, 0xFFA040, 0xFF5CAA, 0xB46CFF, 0x5A90FF, 0x3FE0F0, 0x46E07E, 0xF4F4FF]
+#: Vergiftet und verdorrt färbt sich die ganze Reihe (wie bei Minecraft)
+SICK = {"gift": 0xA9B52E, "dorr": 0x746B66}
 #: … und die der Rüstung (client/hero/HeroArmor): silbern, golden, diamantblau, violett
 ARMOR = [0xD8DCE6, 0xFFC43A, 0x66E8F5, 0xB46CFF]
 GOLD = 0xF2C14E
@@ -85,8 +87,8 @@ def bar(fill: int, color: int) -> Image.Image:
     return image
 
 
-def hearts(full: Image.Image, half: Image.Image, shine: Image.Image, count: int, tier: int) -> Image.Image:
-    """Zehn Herzen, davon `count` halbe in der Farbe der Schicht `tier`; darunter liegt die volle Schicht davor (oder leere Fassungen)."""
+def hearts(full: Image.Image, half: Image.Image, shine: Image.Image, count: int, color: int, below: int | None = None) -> Image.Image:
+    """Zehn Herzen, davon `count` halbe in dieser Farbe; darunter liegt die volle Schicht davor (`below`) oder leere Fassungen."""
     image = Image.new("RGBA", (81, 9))
     shape = full.getchannel("A")
     for i in range(10):
@@ -99,12 +101,12 @@ def hearts(full: Image.Image, half: Image.Image, shine: Image.Image, count: int,
         inner = Image.new("RGBA", full.size, (58, 34, 44, 255))
         inner.putalpha(shape.point(lambda a: 255 if a else 0))
         image.alpha_composite(inner, (x, 0))
-        if tier:
-            image.alpha_composite(tint(full, TIERS[tier - 1]), (x, 0))
+        if below is not None:
+            image.alpha_composite(tint(full, below), (x, 0))
         left = count - 2 * i
         if left >= 1:
-            image.alpha_composite(tint(full if left >= 2 else half, TIERS[tier]), (x, 0))
-        if left >= 1 or tier:
+            image.alpha_composite(tint(full if left >= 2 else half, color), (x, 0))
+        if left >= 1 or below is not None:
             image.alpha_composite(shine, (x, 0))
     return image
 
@@ -277,7 +279,10 @@ def draw(ctx) -> None:
     full, half, shine = (sprite(ctx, f"hero/heart/{n}") for n in ("full", "half", "shine"))
     for tier in range(len(TIERS)):
         for count in range(0 if tier == 0 else 1, 21):
-            save(ctx, f"hud/hearts_{tier}_{count:02d}", hearts(full, half, shine, count, tier))
+            save(ctx, f"hud/hearts_{tier}_{count:02d}", hearts(full, half, shine, count, TIERS[tier], TIERS[tier - 1] if tier else None))
+    for name, color in SICK.items():
+        for count in range(1, 21):
+            save(ctx, f"hud/hearts_{name}_{count:02d}", hearts(full, half, shine, count, color))
     full, half, shine = (sprite(ctx, f"hero/armor/{n}") for n in ("full", "half", "shine"))
     for tier in range(len(ARMOR)):
         for count in range(0 if tier == 0 else 1, 21):

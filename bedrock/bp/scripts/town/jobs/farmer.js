@@ -1,6 +1,7 @@
 // Der Bauer: erntet, was reif ist, sät nach, gräbt Zertrampeltes wieder um und pflegt die Pflanzen, damit sie schneller wachsen. Er geht auf den
 // Wegen und Rändern und springt nie: Sein Feld bleibt heil.
 import { ItemStack, world } from "@minecraft/server";
+import { emit } from "../../core/bus.js";
 import { particle, sound } from "../../core/fx.js";
 import { face, go } from "../../core/mind.js";
 import { STROLL, changed } from "../../core/walk.js";
@@ -114,6 +115,7 @@ function* tend(body, dimension, field) {
   const block = dimension.getBlock(c);
   if (block?.typeId === c.piece.id && ageOf(block) < RIPE && Math.random() < 0.34) {
     block.setPermutation(withAge(block.permutation, ageOf(block) + 1));
+    emit("plant_fed", { dimension, location: c });
     particle(dimension, "minecraft:crop_growth_emitter", { x: c.x + 0.5, y: c.y + 0.4, z: c.z + 0.5 });
   }
   yield 60;

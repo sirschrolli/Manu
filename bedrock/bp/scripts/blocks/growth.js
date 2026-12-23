@@ -4,6 +4,7 @@
 //   feed(block, face, dry)   düngt den Block; mit `dry` nur die Frage, ob es etwas brächte
 import { BlockPermutation, ItemStack } from "@minecraft/server";
 import { GROWS } from "../data/block_rules.js";
+import { ask } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { chance, randInt } from "../core/vec.js";
 import { brick, near } from "./careful.js";
@@ -13,6 +14,8 @@ import { sprout } from "./trees.js";
 /** Bedrock lost Blöcke etwas seltener aus als Java (gemessen: 5,1 statt 7,3 je 10.000 Ticks). */
 const PACE = 1.44;
 const often = p => chance(Math.min(1, p * PACE));
+/** Wie `often` für alles, was reift und rankt: Härte und Winter lassen es öfter ruhen (events/fields.js) – wie CropGrowEvent in Java. */
+const grows = (b, p) => often(p) && !ask("plant_rests", b);
 const OWN = "kingdomsatwar:";
 const kindOf = b => GROWS[short(b.typeId)];
 const age = b => b.permutation.getState("kaw:age") ?? 0;
@@ -97,23 +100,23 @@ function bloom(b) {
 const GROWN = {
   field(b, info) {
     if (age(b) >= 7 || !info.dark && light(b) < 9) return;
-    if (often(1 / (Math.floor(25 / vigour(b)) + 1))) set(b, { "kaw:age": age(b) + 1 });
+    if (grows(b, 1 / (Math.floor(25 / vigour(b)) + 1))) set(b, { "kaw:age": age(b) + 1 });
   },
   water(b) {
-    if (age(b) < 7 && light(next(b, "Up") ?? b) >= 9 && often(0.2)) set(b, { "kaw:age": age(b) + 1 });
+    if (age(b) < 7 && light(next(b, "Up") ?? b) >= 9 && grows(b, 0.2)) set(b, { "kaw:age": age(b) + 1 });
   },
   wart(b) {
-    if (age(b) < 3 && often(0.1)) set(b, { "kaw:age": age(b) + 1 });
+    if (age(b) < 3 && grows(b, 0.1)) set(b, { "kaw:age": age(b) + 1 });
   },
   bush(b) {
-    if (age(b) < 3 && often(0.2)) set(b, { "kaw:age": age(b) + 1 });
+    if (age(b) < 3 && grows(b, 0.2)) set(b, { "kaw:age": age(b) + 1 });
   },
   sapling(b, info) {
     if ((info.dark || light(next(b, "Up") ?? b) >= 9) && often(1 / 7)) ripen(b, info);
   },
   vine(b, info) {
     // Java zählt 26 Alter, hier sind es acht: Jede Ranke wird im Schnitt genauso lang
-    if (age(b) < 7 && often(info.rate)) lengthen(b, info, chance(8 / 26) ? 1 : 0);
+    if (age(b) < 7 && grows(b, info.rate)) lengthen(b, info, chance(8 / 26) ? 1 : 0);
   },
   grass(b, info) {
     if (!breathes(b)) return void b.setType(OWN + info.soil);

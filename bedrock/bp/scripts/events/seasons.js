@@ -1,5 +1,5 @@
 // Die Jahreszeiten (wie Seasons in der Java-Mod): je acht Tage, von Vollmond zu Vollmond. Im Winter schneit es in gemäßigten Landschaften statt zu
-// regnen, Seen und Flüsse frieren zu, und draußen wächst nur halb so viel; im Frühling taut es, und die Felder sprießen etwas schneller.
+// regnen, Seen und Flüsse frieren zu, und draußen wächst nur halb so viel; im Frühling taut es, und die Felder sprießen etwas schneller (fields.js).
 //
 // Bedrock lässt es in einer Landschaft entweder regnen oder schneien. Darum hält der Winter den Regen des Spiels an und bringt seinen eigenen
 // Schneefall: Flocken um jeden Spieler, dazu Schnee und Eis, die nach und nach liegen bleiben. Für alle Ereignisse zählt er als Regen (weather.js).
@@ -11,13 +11,12 @@ import { emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
 import { playerBook } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
-import { every, guard, job, later } from "../core/time.js";
+import { every, guard, later } from "../core/time.js";
 import { chance, rand, randInt } from "../core/vec.js";
 import { DAYS, dayInSeason, season, SEASON_COLOR, seasonOf, SEASONS } from "./calendar.js";
 import { DAY, day, time, wind } from "./clock.js";
-import { CROPS, growth, setGrowth } from "./crops.js";
 import { feat, memory, overworldPlayers, remember, titleAll } from "./frame.js";
-import { biomeAt, crown, FROSTY, idAt, isAir, isFirm, isLeaves, isLoaded, isWater, openness, openSky, overworld, seasonal, temperatureAt } from "./land.js";
+import { biomeAt, crown, FROSTY, idAt, isAir, isFirm, isLeaves, isLoaded, isWater, openness, overworld, seasonal, temperatureAt } from "./land.js";
 import { raining, realWeather, setSnowfall, snowfall } from "./weather.js";
 import { fog } from "./veil.js";
 
@@ -201,50 +200,6 @@ every(10, eager(8, 10, () => {
   const now = current;
   return now === "winter" ? undefined : sprinkle([72, 72, 72, 72, 72, 32, 32, 32], (dimension, x, z) => thaw(dimension, x, z, { now }));
 }), "Tauwetter");
-
-// ------------------------------------------------------------------------------------------- Die Felder
-/** Reife beim letzten Nachsehen: „x,y,z“ -> Stufe */
-let ripeness = new Map();
-/** Im Winter wächst draußen nur die Hälfte (jeder zweite Schritt wird zurückgenommen), im Frühling ab und zu ein Schritt mehr. */
-export function* tend(dimension, places, now) {
-  const next = new Map(), done = new Set();
-  for (const { x, y, z } of places) {
-    for (let cx = Math.floor((x - 40) / 16); cx <= Math.floor((x + 40) / 16); cx++) {
-      for (let cz = Math.floor((z - 40) / 16); cz <= Math.floor((z + 40) / 16); cz++) {
-        const chunk = `${cx},${cz},${Math.floor(y / 24)}`;
-        if (done.has(chunk) || !isLoaded(dimension, cx * 16, cz * 16)) continue;
-        done.add(chunk);
-        yield;
-        const low = Math.max(dimension.heightRange.min, Math.floor(y) - 16), high = Math.min(dimension.heightRange.max - 1, Math.floor(y) + 24);
-        for (const block of cropsIn(dimension, { x: cx * 16, y: low, z: cz * 16 }, { x: cx * 16 + 15, y: high, z: cz * 16 + 15 })) {
-          const at = block.location, key = `${at.x},${at.y},${at.z}`;
-          let stage = growth(block);
-          const before = ripeness.get(key);
-          if (seasonal(biomeAt(dimension, at))) {
-            if (now === "winter" && before !== undefined && stage > before && chance(0.5) && openSky(dimension, { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 })) {
-              if (setGrowth(block, stage - 1)) stage--;
-            } else if (now === "spring" && chance(0.006) && setGrowth(block, stage + 1)) stage++;
-          }
-          next.set(key, stage);
-        }
-      }
-    }
-  }
-  ripeness = next;
-}
-function cropsIn(dimension, from, to) {
-  try {
-    const found = dimension.getBlocks(new BlockVolume(from, to), { includeTypes: CROPS }, true);
-    return [...found.getBlockLocationIterator()].map(at => dimension.getBlock(at)).filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-every(600, () => {
-  const now = current;
-  if (now === "winter" || now === "spring") job(tend(overworld(), overworldPlayers().map(player => player.location), now), "Felder");
-  else ripeness.clear();
-}, "Felder");
 
 // ------------------------------------------------------------------------------------------- Laub und Blüten
 /** Herbstlaub: je Landschaft rot, orange oder golden; Birken immer golden. */

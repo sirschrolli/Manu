@@ -1,5 +1,6 @@
 // Pflanzen: was reif ist, was wächst, welcher Setzling zu welchem Stamm gehört.
 import { BlockPermutation, BlockTypes } from "@minecraft/server";
+import { emit } from "../core/bus.js";
 
 /** Feldfrüchte: Block -> [Zustand, reif ab, Same oder Setzling] – die der Mod haben alle „kaw:age“. */
 const CROPS = {
@@ -47,6 +48,7 @@ export function growOne(block) {
   const found = stem ? { state: stem[0], age: permutation.getState(stem[0]), ripe: stem[1] } : crop(permutation);
   if (!found || found.age >= found.ripe) return false;
   block.setPermutation(permutation.withState(found.state, found.age + 1));
+  emit("plant_fed", { dimension: block.dimension, location: block.location });
   return true;
 }
 /** Dieselbe Pflanze, frisch gesät. */
