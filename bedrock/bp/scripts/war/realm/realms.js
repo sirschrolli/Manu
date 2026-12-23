@@ -3,10 +3,12 @@
 //
 //   realmOf("eisenmark"), realmOf("r_2_-1"), realmAt(x, z)     -> { id, great, seat, kind, strength, weakness, design, x, z, color (§), dye, hex, sign, … }
 //   fullName(reich), shortName(reich), ruler(reich)            „Herzogtum Falkenstein“, „Falkenstein“, „Herzogin Mathilde die Weise“
+import { world } from "@minecraft/server";
 import { join, t } from "../../core/text.js";
 import { ARMS } from "../../data/war.js";
+import { placesNear } from "../../world/places.js";
 import { Dice } from "../../world/random.js";
-import { REALM_CELL, greatSeats, lesserSeat, ownerAt, seatsAround } from "../../world/realms.js";
+import { REALM_CELL, drowned, greatSeats, lesserSeat, ownerAt, seatsAround } from "../../world/realms.js";
 import { generate } from "./names.js";
 
 const GREAT = { eisenmark: ["stalwart", "slow"], rabenstein: ["host", "poor"], dornfels: ["rich", "undermanned"], silberau: ["marksmen", "quarrelsome"] };
@@ -17,6 +19,7 @@ const known = new Map();
 
 /** Das Reich zu einer Kennung; undefined, wenn es das nicht gibt (im Meer versunken). */
 export function realmOf(id) {
+  if (drowned.has(id)) return undefined;
   if (known.has(id)) return known.get(id);
   let seat = greatSeats().find(s => s.id === id);
   if (!seat && id?.startsWith("r_")) {
@@ -34,14 +37,29 @@ export function realmOf(id) {
   known.set(id, realm);
   return realm;
 }
+/** Wo sein Sitz wirklich steht oder stehen wird: Eine Stammburg sucht sich in der Nähe ihr passendes Biom (world/plan.js). */
+const moved = new Map();
+export function seatOf(realm) {
+  if (!realm.great) return realm;
+  if (!moved.has(realm.id)) {
+    const found = placesNear(world.getDimension("overworld"), realm, 900, "realm_castle", true).find(place => place.entry.r === realm.id);
+    if (!found) return realm;
+    moved.set(realm.id, { x: found.x, z: found.z });
+  }
+  return moved.get(realm.id);
+}
 export const has = (realm, trait) => realm.strength === trait || realm.weakness === trait;
 export const greatRealms = () => GREAT_IDS.map(realmOf).filter(Boolean);
 /** Wem ein Ort der Oberwelt gehört (je 8 Blöcke gemerkt). */
 const owners = new Map();
+let sunk = 0;
 export function realmAt(x, z) {
   const key = `${x >> 3},${z >> 3}`;
+  if (sunk !== drowned.size || owners.size > 4000) {
+    owners.clear();                                                       // ein Sitz lag im Meer: Sein Land fällt an die Nachbarn
+    sunk = drowned.size;
+  }
   if (!owners.has(key)) {
-    if (owners.size > 4000) owners.clear();
     owners.set(key, ownerAt(x, z)?.id);
   }
   const id = owners.get(key);

@@ -11,6 +11,7 @@ import { actionbar, join, lines, t, tell } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { standNear } from "../../core/walk.js";
 import { duty } from "../army/brain.js";
+import { towards } from "../compass.js";
 import { dismiss, nameOf, raise, report, salute } from "../army/men.js";
 import { today } from "../army/roster.js";
 import { edges } from "../fight.js";
@@ -18,7 +19,7 @@ import { allTowns, reignButtons } from "../links.js";
 import { fighterOf } from "../fighter.js";
 import { declareWar, garrisonOf } from "./diplomacy.js";
 import { countFiefs, realmsSeen } from "./land.js";
-import { fullName, has, realmOf, ruler } from "./realms.js";
+import { fullName, has, realmOf, ruler, seatOf } from "./realms.js";
 import { atWar, entry, isConquered, isLordless, pact, pactIf, peek, sabotaged, save } from "./state.js";
 import { announceWar } from "./warriors.js";
 
@@ -78,7 +79,6 @@ export function sendSpy(player, town, realm, mission) {
   sound(player.dimension, "item.book.page_turn", player.location, { pitch: 0.8 });
   return { ok: true, text: say(`spy.sent.${mission}`, fullName(realm)) };
 }
-const compass = (dx, dz) => say(`compass.${["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][((Math.round(Math.atan2(dx, -dz) * 4 / Math.PI) % 8) + 8) % 8]}`);
 /** Der Spion ist zurück; `outcome` erzwingt einen Ausgang (für Proben): "success", "failed", "caught". */
 export function spyReturns(town, outcome) {
   const rule = ruleOf(town), { spy } = rule, realm = spy && realmOf(spy.realm), now = gameTime();
@@ -97,8 +97,8 @@ export function spyReturns(town, outcome) {
     save();
     out.push(["§6", say(`spy.${spy.mission}`, fullName(realm))]);
     if (spy.mission === "plans") {
-      const all = garrisonOf(realm).length, left = Math.max(0, all - (peek(realm.id)?.lost ?? 0)), dx = realm.x - town.banner[0], dz = realm.z - town.banner[2];
-      out.push(["§7", say("spy.plans.where", Math.round(Math.hypot(dx, dz) / 10) * 10, compass(dx, dz), town.name, realm.x, realm.z, left, all)]);
+      const all = garrisonOf(realm).length, left = Math.max(0, all - (peek(realm.id)?.lost ?? 0)), seat = seatOf(realm), dx = seat.x - town.banner[0], dz = seat.z - town.banner[2];
+      out.push(["§7", say("spy.plans.where", Math.round(Math.hypot(dx, dz) / 10) * 10, towards(dx, dz), town.name, seat.x, seat.z, left, all)]);
     }
     if (reader) emit("feat", { player: reader, id: "kingdoms/spy" });
   } else if (result === "failed") out.push(["§7", say("spy.failed", fullName(realm))]);

@@ -11,6 +11,7 @@ from PIL import Image
 
 from . import heraldry
 from .mcstructure import Structure
+from .structures import COLORS, EMBLEM, NO_CROSS, PATTERNS
 
 STEP = 53
 
@@ -21,12 +22,6 @@ VANILLA = {"wooden_sword": 3, "golden_sword": 3, "stone_sword": 4, "copper_sword
 SOLDIERS = ["swordsman", "archer", "knight", "captain", "spearman", "crossbowman", "shieldbearer", "man_at_arms", "lancer", "engineer", "field_surgeon"]
 #: Die großen Reiche zuerst, dann die Entwürfe der kleinen: So stehen ihre Wappen auf der Zeichenseite
 ARMS = ["army", "eisenmark", "rabenstein", "dornfels", "silberau", *(f"r{n}" for n in range(16))]
-
-
-def rewrite(ctx, file, value) -> None:
-    """Ändert eine Datei, die ein früherer Schritt geschrieben hat."""
-    ctx._make_room(file)
-    file.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def attack(ctx) -> dict:
@@ -123,13 +118,46 @@ def arms_icon(emblems, coat) -> np.ndarray:
 
 
 # ------------------------------------------------------------------------------------------------ Zeichenseite E7
-def glyphs(ctx, emblems, coats: dict) -> dict:
-    """Die Wappen als Zeichen (E700 …), 32 Bildpunkte je Feld."""
-    sheet = Image.new("RGBA", (512, 512))
+#: Die Felder der Reichskarte: hell und grau gemalt, das Script gibt ihnen die Farbe des Reichs. „#“ hell, „.“ das Feld, „-“ Schatten
+TILES = {
+    "land": None,
+    "castle": ["................", "..#.##..##.#....", "..####..####....", "..####..####....", "...##----##.....", "...########.....", "...##.##.##.....", "...########.....", "...###--###.....", "...###--###.....", "...###--###.....", "................"],
+    "town": ["................", ".......#........", "......###..#....", ".....#####.#....", "....#########...", "...###########..", "....#########...", "....##--#--##...", "....##--#--##...", "....##--#####...", "....##--#####...", "................"],
+    "you": ["................", "......####......", ".....######.....", "....###--###....", "....##----##....", "....##----##....", "....###--###....", ".....######.....", "......####......", ".......##.......", ".......##.......", "................"],
+}
+
+
+def tile(marks) -> Image.Image:
+    """Ein Feld der Karte, ganz ausgefüllt, damit die Reihen aneinanderstoßen."""
+    image, seed = Image.new("RGBA", (16, 16)), np.random.default_rng(3)
+    grain = seed.integers(-7, 8, (8, 8))
+    for y in range(16):
+        for x in range(16):
+            tone = (206 if marks is None else 118) + int(grain[y // 2, x // 2])
+            if x == 15 or y == 15:
+                tone -= 26
+            mark = marks[y - 2][x] if marks and 2 <= y < 14 else "."
+            tone = {"#": 255, "-": 70}.get(mark, tone)
+            image.putpixel((x, y), (tone, tone, tone, 255))
+    return image
+
+
+def small_arms(emblems, coat) -> np.ndarray:
+    """Das Wappen in 16 Bildpunkten, für die Zeile im Text."""
+    out = np.zeros((16, 16, 4), np.uint8)
+    out[0:16, 1:15] = heraldry.shield(emblems, coat, 14, 16, heraldry.outline(14, 16, 0.4), 1, (7, 6.5), (10, 10))
+    return out
+
+
+def glyphs(ctx, emblems, coats: dict) -> tuple:
+    """Die Wappen als Zeichen (E700 …) und die Felder der Karte (E740 …), 16 Bildpunkte je Feld."""
+    sheet = Image.new("RGBA", (256, 256))
     for i, name in enumerate(ARMS):
-        sheet.paste(Image.fromarray(arms_icon(emblems, coats[name]), "RGBA"), (i % 16 * 32, i // 16 * 32))
+        sheet.paste(Image.fromarray(small_arms(emblems, coats[name]), "RGBA"), (i % 16 * 16, i // 16 * 16))
+    for i, marks in enumerate(TILES.values()):
+        sheet.paste(tile(marks), (i * 16, 64))
     save(ctx, "font/glyph_E7", sheet)
-    return {name: chr(0xE700 + i) for i, name in enumerate(ARMS)}
+    return {name: chr(0xE700 + i) for i, name in enumerate(ARMS)}, {name: chr(0xE740 + i) for i, name in enumerate(TILES)}
 
 
 # ------------------------------------------------------------------------------------------------ Waffenröcke
@@ -234,7 +262,7 @@ def looks(ctx, names: list, layered=True) -> None:
                 d["textures"][f"rank{i + 1}"] = f"textures/kaw/entity/soldier_rank/{rank}"
             base = f"controller.render.kaw.{name}"
             d["render_controllers"] = [base, {"controller.render.kaw.war_rank": "query.property('kingdomsatwar:rank') > 0"}]
-        rewrite(ctx, file, client)
+        ctx.rewrite("rp", str(file.relative_to(ctx.rp)), client)
 
 
 def ranks(ctx) -> None:
@@ -281,36 +309,55 @@ def realm_looks(ctx) -> None:
             "geometry": base["geometry"], "materials": base["materials"], "textures": [f"Array.coat[{livery}]"], "arrays": {"textures": {"Array.coat": [f"Texture.{key}" for key in order]}},
             **({"part_visibility": [{"*": True}, {"plume": f"math.mod({livery}, 3) == 1"}]} if role == "knight" else {})}
         d["render_controllers"] = [f"controller.render.kaw.war_{role}"]
-        rewrite(ctx, file, client)
+        ctx.rewrite("rp", str(file.relative_to(ctx.rp)), client)
     ctx.write("rp", "render_controllers/krieg_reiche.render_controllers.json", {"format_version": "1.10.0", "render_controllers": controllers})
     looks(ctx, [f"realm_{role}" for role in ROLES], layered=False)
 
 
-def banners(ctx) -> None:
-    """Banner im Wappen der Spieler (blau, goldene Raute und goldener Rand) als kleine Bauteile: Farbe und Muster kann ein Script nicht setzen."""
-    blue, gold = 4, 11
-    data = {"id": "Banner", "Base": blue, "Type": 0, "Patterns": [{"Color": gold, "Pattern": "mr"}, {"Color": blue, "Pattern": "mc"}, {"Color": gold, "Pattern": "bo"}]}
-    for kind, name, state, turns in (("wall", "minecraft:wall_banner", "facing_direction", range(2, 6)), ("pole", "minecraft:standing_banner", "ground_sign_direction", range(16))):
-        for turn in turns:
-            file = ctx.bp / f"structures/kaw/war/banner_{kind}_{turn}.mcstructure"
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.unlink(missing_ok=True)
-            Structure(np.zeros((1, 1, 1), np.int32), [(name, ((state, turn),))], block_entities={(0, 0, 0): data}).write(file)
+def banner(file, name: str, state: str, turn: int, coat: dict) -> None:
+    """Ein einzelnes Banner als Bauteil. Unsere Wappentiere zeigt Bedrock auf Bannern nicht: eine Raute in ihrer Farbe, wie an den Burgen."""
+    patterns = []
+    for pattern, color in coat["layers"]:
+        space, _, short = pattern.partition(":")
+        code = PATTERNS.get(short, EMBLEM) if space == "minecraft" else EMBLEM
+        if code not in NO_CROSS:
+            patterns.append({"Color": COLORS.index(color), "Pattern": code})
+    if coat["border"]:
+        patterns.append({"Color": COLORS.index(coat["border"]), "Pattern": "bo"})
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.unlink(missing_ok=True)
+    Structure(np.zeros((1, 1, 1), np.int32), [(name, ((state, turn),))], block_entities={(0, 0, 0): {"id": "Banner", "Base": COLORS.index(coat["field"]), "Type": 0, "Patterns": patterns}}).write(file)
+
+
+def banners(ctx, coats: dict) -> None:
+    """Banner als kleine Bauteile (Farbe und Muster kann ein Script nicht setzen): das der Spieler für eroberte Burgen, die Fahnen aller Reiche für ihre Dörfer."""
+    own = {"field": "blue", "border": "yellow", "layers": [("minecraft:rhombus", "yellow"), ("minecraft:circle", "blue")]}
+    folder = ctx.bp / "structures/kaw/war"
+    for turn in range(2, 6):
+        banner(folder / f"banner_wall_{turn}.mcstructure", "minecraft:wall_banner", "facing_direction", turn, own)
+    for turn in range(16):
+        banner(folder / f"banner_pole_{turn}.mcstructure", "minecraft:standing_banner", "ground_sign_direction", turn, own)
+    for name in ARMS:                                                     # nach Norden; das Script dreht sie beim Setzen
+        banner(folder / f"flag_{name}.mcstructure", "minecraft:standing_banner", "ground_sign_direction", 8, own if name == "army" else coats[name])
+    # das Banner, das ein gefallener Hauptmann zurücklässt: in der Farbe seines Reichs (auch die kennt nur eine Beutetafel)
+    for value, dye in enumerate(COLORS):
+        ctx.rewrite("bp", f"loot_tables/kaw/war/banner_{dye}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "minecraft:banner", "weight": 1, "functions": [{"function": "set_data", "data": value}]}]}]})
 
 
 def run(ctx):
     values = attack(ctx)
     emblems, coats = heraldry.Emblems(ctx), heraldry.coats(ctx)
     shields(ctx, emblems, coats)
-    signs = glyphs(ctx, emblems, coats)
+    signs, tiles = glyphs(ctx, emblems, coats)
     surgeon(ctx)
     tabards(ctx)
     ranks(ctx)
     controllers(ctx)
     looks(ctx, SOLDIERS)
     realm_looks(ctx)
-    banners(ctx)
-    ctx.write("bp", "scripts/data/war.js", "// Erzeugt von tools/kaw/war.py: was eine Waffe einem Kämpfer an Angriff gibt; die Zeichen der Wappen (rp/font/glyph_E7.png).\n"
+    banners(ctx, coats)
+    ctx.rewrite("bp", "scripts/data/war.js", "// Erzeugt von tools/kaw/war.py: was eine Waffe einem Kämpfer an Angriff gibt; die Zeichen der Wappen und der Reichskarte (rp/font/glyph_E7.png).\n"
               f"export const ATTACK = {json.dumps(values, separators=(',', ':'))};\n"
-              f"export const ARMS = {json.dumps(signs, separators=(',', ':'), ensure_ascii=False)};\n")
+              f"export const ARMS = {json.dumps(signs, separators=(',', ':'), ensure_ascii=False)};\n"
+              f"export const TILES = {json.dumps(tiles, separators=(',', ':'), ensure_ascii=False)};\n")
     ctx.report(f"{len(values)} Waffen, {len(coats)} Wappen, {len(SOLDIERS)} Arten von Soldaten")

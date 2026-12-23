@@ -5,24 +5,24 @@ import { confirm, list } from "../../core/menu.js";
 import { join, lines, t } from "../../core/text.js";
 import { TILES } from "../../data/war.js";
 import { allTowns, townOf } from "../links.js";
-import { castleOf, announceWar } from "./warriors.js";
+import { direction, octant, rough } from "../compass.js";
+import { announceWar } from "./warriors.js";
 import { declareWar, garrisonOf, losses, standing, tributePerDay } from "./diplomacy.js";
 import { price as money } from "../../core/coins.js";
 import { summary } from "./envoy.js";
 import { landAt, morgen, realmsSeen, stonesOf } from "./land.js";
 import { openLords } from "./lordwindows.js";
-import { colored, fullName, greatRealms, realmAt, realmsAround, ruler, traits } from "./realms.js";
-import { conqueror, isConquered, isLordless, peek } from "./state.js";
+import { colored, fullName, greatRealms, realmAt, realmsAround, ruler, seatOf, traits } from "./realms.js";
+import { conqueror, isConquered, isLordless } from "./state.js";
 
-const STEP = 80, WIDE = 10, HIGH = 6;
+const STEP = 80, WIDE = 8, HIGH = 5;
 const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
-const arrow = (dx, dz) => ARROWS[((Math.round(Math.atan2(dx, -dz) * 4 / Math.PI) % 8) + 8) % 8];
 const COLOR = { war: "§c", peace: "§f", trade: "§e", alliance: "§a", conquered: "§6" };
 export const standingName = state => join(COLOR[state], t(`gui.kingdomsatwar.envoy.standing.${state}`), "§r");
 
 /** Das Land ringsum als Zeilen aus farbigen Zeichen. */
 export function drawing(player) {
-  const { x, z } = player.location, rows = [], cx = Math.floor(x / STEP), cz = Math.floor(z / STEP), seats = new Map(realmsAround(x, z, STEP * (WIDE + 2) * 1.5).map(r => [`${Math.floor(r.x / STEP)},${Math.floor(r.z / STEP)}`, r]));
+  const { x, z } = player.location, rows = [], cx = Math.floor(x / STEP), cz = Math.floor(z / STEP), seats = new Map(realmsAround(x, z, STEP * (WIDE + 2) * 1.5).map(r => [`${Math.floor(seatOf(r).x / STEP)},${Math.floor(seatOf(r).z / STEP)}`, r]));
   for (let j = -HIGH; j <= HIGH; j++) {
     let row = "", last = "";
     for (let i = -WIDE; i <= WIDE; i++) {
@@ -36,8 +36,8 @@ export function drawing(player) {
   return rows;
 }
 const far = (player, realm) => {
-  const dx = realm.x - player.location.x, dz = realm.z - player.location.z;
-  return `${arrow(dx, dz)} ${Math.round(Math.hypot(dx, dz) / 10) * 10}`;
+  const { x, z } = seatOf(realm), dx = x - player.location.x, dz = z - player.location.z;
+  return `${ARROWS[octant(dx, dz)]} ${rough(dx, dz)}`;
 };
 export function openMap(player) {
   const over = player.dimension.id === "minecraft:overworld", seen = realmsSeen(player), { x, z } = player.location, here = over && realmAt(x, z), mine = townOf(player.id);
@@ -53,11 +53,11 @@ export function openMap(player) {
   });
 }
 export function openRealm(player, realm) {
-  const state = standing(realm, player.id), castle = peek(realm.id)?.castle && castleOf(peek(realm.id).castle), all = garrisonOf(realm).length, back = () => openMap(player);
+  const state = standing(realm, player.id), all = garrisonOf(realm).length, back = () => openMap(player), dx = seatOf(realm).x - player.location.x, dz = seatOf(realm).z - player.location.z;
   const body = [
     join(realm.sign, " ", colored(realm)), isLordless(realm.id) ? join("§7", t(isConquered(realm.id) ? "realm.kingdomsatwar.discover.conquered" : "realm.kingdomsatwar.discover.leaderless"), "§r") : t("realm.kingdomsatwar.discover.ruler", ruler(realm)),
     traits(realm), join("  §a+ §7", t(`realm.kingdomsatwar.trait.${realm.strength}.desc`), "§r"), join("  §c- §7", t(`realm.kingdomsatwar.trait.${realm.weakness}.desc`), "§r"), "",
-    t(`kaw.war.seat.${realm.seat}`, all), castle || realm.great ? t("kaw.war.map.seat_at", Math.round(realm.x), Math.round(realm.z)) : undefined, losses(realm) ? join("§c", t("kaw.war.map.losses", Math.round(losses(realm) * 100)), "§r") : undefined, "", ...summary(player, realm),
+    t(`kaw.war.seat.${realm.seat}`, all), player.dimension.id === "minecraft:overworld" ? t("kaw.war.map.seat_at", rough(dx, dz), direction(dx, dz)) : undefined, losses(realm) ? join("§c", t("kaw.war.map.losses", Math.round(losses(realm) * 100)), "§r") : undefined, "", ...summary(player, realm),
     conqueror(realm.id) === player.id ? join("§6", t("kaw.war.map.tribute", money(tributePerDay(realm) * 2)), "§r") : undefined,
   ].filter(line => line !== undefined);
   return list(player, {

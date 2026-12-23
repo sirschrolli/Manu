@@ -9,6 +9,7 @@ import { fighterOf } from "../fighter.js";
 import { go, halt, pace } from "../march.js";
 import { gap, hands } from "../blows.js";
 import { sideOf, allied } from "../sides.js";
+import { giveBeast } from "../links.js";
 import { giveUp } from "./brain.js";
 import { riding, strike } from "../fight.js";
 import { save } from "./roster.js";
@@ -150,8 +151,15 @@ onDamage("Schlachtross", 6, hit => {
   const rider = riders(hit.target)[0], side = rider ? sideOf(rider) : sideOf(hit.target);
   if (allied(side, sideOf(hit.attacker))) hit.cancel = true;
 });
-/** Steigt er ab oder fällt er, ist das Ross wieder ein Pferd wie andere. */
+/** Fällt der Reiter, ist sein Ross wieder ein Pferd wie andere: Es grast, lässt sich lenken und gehört seinem Herrn. */
+export function release(horse, lord) {
+  if (!horse?.isValid || !alive(horse)) return;
+  horse.triggerEvent("kaw:free");
+  horse.setDynamicProperty(RIDER);
+  const player = lord && world.getEntity(lord);
+  if (player?.isValid) giveBeast(horse, player);
+}
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   const f = fighterOf(deadEntity);
-  if (f?.mount?.isValid) f.mount.triggerEvent("kaw:free");
+  if (f?.mount?.isValid && f.me?.o) release(f.mount, f.me.o);
 });

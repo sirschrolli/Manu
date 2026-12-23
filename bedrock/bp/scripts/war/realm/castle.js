@@ -10,7 +10,7 @@ import { hand } from "../../core/coins.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
 import { write } from "../../core/store.js";
-import { actionbar, t, tell, title } from "../../core/text.js";
+import { actionbar, join, t, tell, title } from "../../core/text.js";
 import { every, job, later } from "../../core/time.js";
 import { rand, randInt } from "../../core/vec.js";
 import { placesNear } from "../../world/places.js";
@@ -185,7 +185,7 @@ function take(player, place, realm) {
   sound(dimension, "ui.toast.challenge_complete", s, { volume: 1.2 });
   sound(dimension, "block.bell.use", s, { volume: 2, pitch: 0.9 });
   particle(dimension, "totem_of_undying", { ...player.location, y: player.location.y + 1.6 }, { count: 60, spread: { x: 0.6, y: 0.8, z: 0.6 }, speed: 0.4 });
-  title(player, ["§6", t("realm.kingdomsatwar.conquer.title")], t("realm.kingdomsatwar.conquer.subtitle", colored(realm)), { fadeIn: 15, stay: 90, fadeOut: 25 });
+  title(player, join("§6", t("realm.kingdomsatwar.conquer.title")), t("realm.kingdomsatwar.conquer.subtitle", colored(realm)), { fadeIn: 15, stay: 90, fadeOut: 25 });
   for (const other of world.getAllPlayers()) tell(other, "§6", t("realm.kingdomsatwar.conquer.announce", player.name, shortName(realm)));
   tell(player, "§6", t("kaw.war.trophy", shortName(realm)));
   tell(player, "§e", t("realm.kingdomsatwar.conquer.tribute"));

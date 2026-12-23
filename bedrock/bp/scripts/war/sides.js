@@ -27,6 +27,7 @@ export function kindOf(entity) {
     player: typeId === "minecraft:player", soldier: has("kaw_soldier"), realm: has("kaw_realm"), bandit: has("kaw_bandit"), dragon: has("kaw_dragon"), boss: has("kaw_boss"),
     people: has("kaw_people") || has("villager") || has("wandering_trader"), creeper: has("creeper"), inanimate: has("inanimate"),
     monster: has("monster") && !has("kaw_realm") && !NEUTRAL.has(typeId), horse: has("horse") || typeId.endsWith("horse"),
+    raider: /pillager|vindicator|evocation_illager|ravager|witch$/.test(typeId),
     ranged: /skeleton|stray|bogged|parched|pillager|witch|blaze|ghast|archer|crossbow|mage/.test(typeId),
   };
   const { extent } = entity.getAABB();
@@ -53,8 +54,8 @@ export function sideOf(entity) {
   return lord ? { lord } : {};
 }
 
-/** Ein kurzer Name für eine Seite (Schlüssel zum Merken). */
-export const keyOf = side => side.lord ?? (side.realm ? `r:${side.realm}` : side.bandit ? "bandit" : side.guard ? `g:${side.guard}` : side.escort ? `e:${side.escort}` : side.monster ? "monster" : "-");
+/** Ein kurzer Name für eine Seite (Schlüssel zum Merken). `key`: dieser Trupp zählt für sich (die Mannschaft einer Burg, ein Heerhaufen). */
+export const keyOf = side => side.key ?? side.lord ?? (side.realm ? `r:${side.realm}` : side.bandit ? "bandit" : side.guard ? `g:${side.guard}` : side.escort ? `e:${side.escort}` : side.monster ? "monster" : "-");
 
 const allyRules = [], foeRules = [];
 export const allyRule = fn => void allyRules.push(fn);

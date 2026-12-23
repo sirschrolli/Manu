@@ -13,7 +13,7 @@ import { every } from "../../core/time.js";
 import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
 import { everyFighter, fighterOf, roomFor } from "../fighter.js";
 import { enemies } from "./lords.js";
-import { has, raidFactor, realmOf, shortName } from "./realms.js";
+import { has, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
 import { atWar, isConquered, wars } from "./state.js";
 import { falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
 
@@ -48,7 +48,7 @@ function ground(dimension, x, z) {
 }
 /** Der Sammelplatz: auf der Seite, auf der die Burg liegt. */
 export function musterPoint(dimension, realm, [bx, , bz]) {
-  const base = Math.atan2(realm.z - bz, realm.x - bx);
+  const seat = seatOf(realm), base = Math.atan2(seat.z - bz, seat.x - bx);
   for (const off of [0, 0.35, -0.35, 0.7, -0.7, 1.2, -1.2, 1.8, -1.8, Math.PI]) {
     for (const far of [MUSTER, MUSTER * 0.75, MUSTER * 1.2]) {
       const at = ground(dimension, Math.round(bx + Math.cos(base + off) * far), Math.round(bz + Math.sin(base + off) * far));
@@ -90,7 +90,7 @@ function announce(raid, realm) {
   const [x, y, z] = raid.muster, [bx, , bz] = raid.banner;
   for (const player of everyone()) {
     if (player.id !== raid.player && (player.dimension.id !== raid.dim || Math.hypot(player.location.x - bx, player.location.z - bz) > SIGHT)) continue;
-    title(player, ["§4§l", t("raid.kingdomsatwar.title")], ["§6", t("raid.kingdomsatwar.subtitle", shortName(realm), raid.total)], { stay: 60 });
+    title(player, join("§4§l", t("raid.kingdomsatwar.title")), join("§6", t("raid.kingdomsatwar.subtitle", shortName(realm), raid.total)), { stay: 60 });
     tell(player, "§c", t("raid.kingdomsatwar.start", shortName(realm), raid.name, raid.total));
     tell(player, "§e", t("raid.kingdomsatwar.hint"));
     soundTo(player, "event.raid.horn", { at: { x, y, z }, volume: 12, pitch: 0.9 });

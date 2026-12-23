@@ -91,7 +91,7 @@ function placed(player, stone) {
   store.touch();
   if (stones.length < MIN_STONES) return void tell(player, "§e", t("border.kingdomsatwar.placed_more", stones.length, MIN_STONES - stones.length));
   if (!had) {
-    title(player, ["§6", t("border.kingdomsatwar.land_title")], t("border.kingdomsatwar.land_subtitle", town.name, morgen(town)), { stay: 60 });
+    title(player, join("§6", t("border.kingdomsatwar.land_title")), t("border.kingdomsatwar.land_subtitle", town.name, morgen(town)), { stay: 60 });
     sound(dimension, "ui.toast.challenge_complete", at, { volume: 0.9, pitch: 1.1 });
   }
   tell(player, "§a", t("border.kingdomsatwar.placed", stones.length, MAX_STONES, morgen(town)));
@@ -180,21 +180,24 @@ export function crossings(at, vertical, line, segment) {
   return out;
 }
 const NATURAL = /grass_block|^minecraft:dirt$|coarse_dirt|podzol|mycelium|^minecraft:sand$|red_sand|gravel|^minecraft:stone$|snow$|andesite|diorite|granite|terracotta/;
-const WILD = /air|short_grass|tall_grass|fern|dandelion|poppy|bush|snow_layer|flower|bluet|allium|orchid|tulip|daisy|leaf_litter|petals/;
-/** Setzt einen Stein, wenn das Gelände es erlaubt: "placed", "skipped" oder "later" (nicht geladen). */
-function plant(dimension, { x, z, a, b, vertical }) {
+const WILD = /short_grass|tall_grass|fern|dandelion|poppy|bush|snow_layer|flower|bluet|allium|orchid|tulip|daisy|leaf_litter|petals/, open = block => block.isAir || WILD.test(block.typeId);
+/** Setzt einen Stein, wenn das Gelände es erlaubt: "placed", "skipped" oder "later" (nicht geladen – ein Block am Rand hat manchmal Nachbarn, die es nicht sind). */
+function plant(dimension, mark) {
+  try {
+    return dig(dimension, mark);
+  } catch (error) {
+    if (!/[Uu]nloaded/.test(`${error?.name}${error}`)) throw error;
+    return "later";
+  }
+}
+function dig(dimension, { x, z, a, b, vertical }) {
   for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    let top;
-    try {
-      top = dimension.getTopmostBlock({ x: x + dx, z: z + dz });
-    } catch {
-      return "later";
-    }
+    const top = dimension.getTopmostBlock({ x: x + dx, z: z + dz });
     if (!top) return "later";
-    let ground = top;
-    for (let i = 0; i < 3 && ground && WILD.test(ground.typeId); i++) ground = ground.below();
+    let ground = top;                                                     // unter Kräutern und Baumkronen
+    for (let i = 0; i < 28 && ground && (open(ground) || /leaves/.test(ground.typeId)); i++) ground = ground.below();
     const spot = ground?.above();
-    if (!ground || !spot || !NATURAL.test(ground.typeId) || !WILD.test(spot.typeId) || landAt(OVER, spot.location)) continue;
+    if (!ground || !spot || !NATURAL.test(ground.typeId) || !open(spot) || landAt(OVER, spot.location)) continue;
     spot.setType(STONE);
     spot.setPermutation(spot.permutation.withState("minecraft:cardinal_direction", vertical ? "north" : "west"));
     store.data.marks[key(spot.location)] = [a, b];
@@ -234,7 +237,7 @@ export const watchers = [];
 /** Der große Titel beim ersten Betreten eines Reichs. */
 export function announceRealm(player, realm) {
   const owned = isConquered(realm.id);
-  title(player, colored(realm), owned ? ["§6", t("realm.kingdomsatwar.discover.conquered")] : isLordless(realm.id) ? ["§7", t("realm.kingdomsatwar.discover.leaderless")] : ["§7", t("realm.kingdomsatwar.discover.ruler", ruler(realm))],
+  title(player, colored(realm), owned ? join("§6", t("realm.kingdomsatwar.discover.conquered")) : isLordless(realm.id) ? join("§7", t("realm.kingdomsatwar.discover.leaderless")) : join("§7", t("realm.kingdomsatwar.discover.ruler", ruler(realm))),
     { fadeIn: 15, stay: 80, fadeOut: 25 });
   if (!owned) {
     tell(player, realm.sign, " ", colored(realm), "§7: ", t("kaw.war.discover.hint", ruler(realm)));
@@ -286,4 +289,3 @@ every(20, () => {
     });
   }
 }, "Land zeigen");
-export { join };

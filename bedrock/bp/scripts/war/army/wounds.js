@@ -68,9 +68,8 @@ export const lastRites = [];
 export function fallen(f, event) {
   const { me, entity } = f, at = entity.location;
   voice(f, "death");
-  for (const fn of lastRites) if (fn(f, event)) break;
-  // was ihm sein Herr gegeben hat, fällt zu Boden
-  for (const gear of [me.w, me.s]) if (gear) dropGear(entity.dimension, at, gear);
+  // was ihm sein Herr gegeben hat, fällt zu Boden – es sei denn, er wird gefangen und behält es
+  if (!lastRites.some(fn => fn(f, event))) for (const gear of [me.w, me.s]) if (gear) dropGear(entity.dimension, at, gear);
   strike(me);
 }
 import { gearStack } from "./gear.js";

@@ -297,19 +297,23 @@ function idle(f, now) {
 
 // ------------------------------------------------------------------------------------------------ Treffer, Aufgeben, Fallen
 const playerBehind = attacker => (attacker?.typeId === "minecraft:player" ? attacker : undefined);
-/** Rüstung und Gefasstsein: Wer sich ergeben hat, wird geschont; die Waffenhilfe nimmt ihrem Schützling keinen Streich übel. */
+/** Rüstung und Gefasstsein: Wer sich ergeben hat, wird geschont; die Waffenhilfe nimmt ihrem Schützling keinen Streich übel. (Vor dem Schaden darf nichts
+ *  geändert werden – was daraus folgt, geschieht im nächsten Augenblick.) */
 function shielding(f, hit) {
   if (f.yields) return void (hit.cancel = true);
   if (f.tough > hit.now) hit.amount *= 0.8;                                                // der Trank des Herrschers
-  const player = playerBehind(hit.attacker);
-  if (!player || player.getGameMode() === "Creative" || f.w.lord || isConquered(f.realm.id)) return undefined;
-  const { realm } = f;
-  if (whiteFlag(player.id)) {
-    if (treachery(realm, player.id)) {
-      tell(player, "§c", t("diplomacy.kingdomsatwar.treachery", fullName(realm)));
-      sound(player.dimension, "event.raid.horn", player.location, { volume: 1, pitch: 0.8 });
-    }
-  } else if (welcome(realm, player.id)) announceWar(player, realm, declareWar(realm, player.id));
+  const player = playerBehind(hit.attacker), { realm } = f;
+  if (!player || player.getGameMode() === "Creative" || f.w.lord || isConquered(realm.id)) return undefined;
+  const flag = whiteFlag(player.id);
+  if (flag || welcome(realm, player.id)) system.run(() => player.isValid && betrayed(player, realm, flag));
+  return undefined;
+}
+/** Ein Schlag gegen Leute, die ihn in Frieden ließen. */
+function betrayed(player, realm, flag) {
+  if (!flag) return void (welcome(realm, player.id) && announceWar(player, realm, declareWar(realm, player.id)));
+  if (!treachery(realm, player.id)) return undefined;
+  tell(player, "§c", t("diplomacy.kingdomsatwar.treachery", fullName(realm)));
+  sound(player.dimension, "event.raid.horn", player.location, { volume: 1, pitch: 0.8 });
   return undefined;
 }
 /** Sagt, was eine Kriegserklärung bedeutet. */
@@ -325,7 +329,9 @@ function last(f, hit) {
   const player = playerBehind(hit.attacker), odds = YIELDS[f.role.id];
   if (!player || !odds || f.w.lord || !chance(odds * (rumoured(f.realm, player.id) ? 2 : 1))) return;
   hit.cancel = true;
-  yieldTo(f, player);
+  f.yields = system.currentTick + 60;
+  f.target = undefined;
+  system.run(() => f.entity.isValid && player.isValid && yieldTo(f, player));
 }
 export function yieldTo(f, player) {
   const { entity, realm } = f, p = entity.location;

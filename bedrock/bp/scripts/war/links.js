@@ -2,9 +2,11 @@
 // Alles vorsichtig: Fehlt eines davon, läuft der Krieg trotzdem – ohne Siedlung folgt das Heer eben seinem Herrn.
 import { awake, buildings, contains, countItem, dimensionOf, eat, garrison, ownTown, pantry, radius, ruled, rules, rulersOnline, save, spotIn, storeAll, takeItem, tier, townAt, towns } from "../town/api.js";
 import { addReputation, discount, reputation } from "../town/api.js";
+import { marketBonus } from "../town/reign.js";
 import { reignEntries } from "../town/windows.js";
 import { chests, containerAt, stirred } from "../town/storage.js";
 import { defend, enemyRule } from "../companions/dragon/war.js";
+import { bond } from "../companions/bond.js";
 
 const works = fn => typeof fn === "function";
 const safe = (fn, fallback) => (...args) => (works(fn) ? fn(...args) : fallback);
@@ -67,7 +69,11 @@ export const reignButtons = make => void (Array.isArray(reignEntries) && reignEn
 export const giveReputation = safe(addReputation);
 export const reputationOf = safe(reputation, 0);
 export const discountOf = safe(discount, 0);
+/** Marktrecht: So viel mehr geben die Händler im eigenen Land nach. */
+export const marketRight = safe(marketBonus, 0);
 
 // ------------------------------------------------------------------------------------------------ Drachen
 export const dragonsDefend = safe(defend, 0);
 export const dragonFoes = safe(enemyRule);
+/** Dieses Tier gehört ab jetzt dem Spieler und steht im Buch seiner Gefährten (`2`: Es streift umher). */
+export const giveBeast = safe((entity, player) => bond(entity, player, 2));
