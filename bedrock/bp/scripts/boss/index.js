@@ -10,4 +10,3 @@ import "./dragons/thalassa.js";
 import "./lairs.js";
 import "./hueter/index.js";
 import "./welten/index.js";
-import "./hueter/index.js";

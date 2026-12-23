@@ -1,6 +1,6 @@
 // Thalassa, die Herrin der Tiefe: eine Seeschlange, die den See ihrer versunkenen Grotte nie verlässt (nur zum Sprung aus der Tiefe). Wer am Ufer
 // steht, den holt sie mit Biss, Strahl und Flutwelle; wer ins Wasser fällt, ist in ihrem Reich.
-import { AFFLICT, attack, byDistance, defineBoss, eruption, fx, give, hitPoint, JUMP, middle, segmentDistance, volley, when } from "../core/index.js";
+import { AFFLICT, attack, byDistance, defineBoss, eruption, fx, give, JUMP, middle, segmentDistance, volley, wallAt, when } from "../core/index.js";
 import { clamp, dist, flat, rand } from "../../core/vec.js";
 import { bite, breathOf, dragon, roar, tail } from "./common.js";
 
@@ -24,8 +24,8 @@ function lake(boss) {
   }
   const from = { x, y: y + 0.5, z };
   for (let k = 0; k < 16; k++) {
-    const a = k * TAU / 16, shore = dimension.getBlockFromRay(from, { x: Math.cos(a), y: 0, z: Math.sin(a) }, { maxDistance: 40, includePassableBlocks: false, includeLiquidBlocks: false });
-    if (shore) r = Math.min(r, dist(hitPoint(shore), from));
+    const a = k * TAU / 16;
+    r = Math.min(r, wallAt(dimension, from, { x: Math.cos(a), y: 0, z: Math.sin(a) }, 40) ?? 40);
   }
   boss.data.sea = y + 1;
   return (boss.data.lake = { x, y, z, r: Math.max(6, r) });

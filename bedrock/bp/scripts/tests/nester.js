@@ -3,12 +3,12 @@
 import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { steel } from "./lib/boss.js";
-import { answer } from "../core/bus.js";
+import { ask } from "../core/bus.js";
 import { allBosses, clearItem, withArea } from "../boss/core/index.js";
 import { allLairs } from "../boss/lairs.js";
+import { reach } from "../story/state.js";
 import { SITES } from "../world/generated/sites.js";
 
-answer("may_fight", () => true);
 const ELEMENTS = ["fire", "ice", "lightning", "nature", "earth", "water"];
 
 async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 600, y = 90, seconds = 25 }) {
@@ -42,6 +42,12 @@ async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 60
     const boss = () => allBosses().find(b => b.lair?.nest === lair.id);
     ok(!boss(), `${element}: erwacht schon in ${edge + 8} Blöcken Abstand`);
     me.teleport(floor(Math.round(edge), 0));
+    // Wer in der Geschichte noch nicht so weit ist, darf ihn nicht wecken; wer den Siegelkreis gefunden hat, schon
+    if (ask("may_fight", { player: me, id: `kingdomsatwar:${element}_dragon_boss`, quiet: true }) === false) {
+      await wait(30);
+      ok(!boss(), `${element}: erwacht, bevor die Geschichte so weit ist`);
+      reach(me, "found_circle");
+    }
     for (let i = 0; i < 20 && !boss(); i++) await wait(5);
     const dragon = boss();
     if (!ok(dragon, `${element}: erwacht nicht (Spieler ${JSON.stringify(me.location)})`)) return;
