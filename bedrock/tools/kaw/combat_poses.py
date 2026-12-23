@@ -244,6 +244,9 @@ def build(ctx, members, kinds):
                 if made:
                     out[key] = made
     out[GROUP + "none"] = {"animation_length": 0.05, "bones": {"root": {"rotation": [0, 0, 0]}}}
+    # Kobolde graben sich ein und aus: der ganze Leib sinkt in den Boden und kommt wieder hervor
+    out[GROUP + "sink"] = {"animation_length": 1.8, "loop": "hold_on_last_frame", "bones": {"root": {"position": {"0.0": [0, 0, 0], "1.8": [0, -17, 0]}}}}
+    out[GROUP + "emerge"] = {"animation_length": 1.5, "bones": {"root": {"position": {"0.0": [0, -16, 0], "1.5": [0, 0, 0]}}}}
     ctx.write("rp", "animations/combat.animation.json", {"format_version": "1.8.0", "animations": out})
     ctx.report(f"{len(out)} Haltungen")
     return armed, sorted(k for k, v in windups.items() if v)

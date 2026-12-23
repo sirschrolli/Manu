@@ -76,6 +76,7 @@
 //   wild_hunt                      phase („start“, „noticed“, „end“), player, players     Ereignisse (sie zieht heran, sie hat ihn bemerkt)
 //   sandstorm, snowstorm           phase, player                      Ereignisse (jeder Spieler hat seinen eigenen Sturm)
 //   vampire_turned, garlic         player                             Ereignisse (er ist jetzt ein Vampir; er riecht nach Knoblauch)
+//   surrendered                    entity, player                     Monster (ein Bandit gibt auf und kniet: mobs/beasts/outlaws.js, `kneels`)
 //   village_alarm                  player, villager, at, vampires     Ereignisse (ein Bewohner hat einen Vampir entdeckt, im Vampirdorf einen Menschen: fliehen, angreifen)
 //   moment             player, id, again                              wer den Erzähler etwas sagen lassen will (Sätze: story/moments.js)
 //

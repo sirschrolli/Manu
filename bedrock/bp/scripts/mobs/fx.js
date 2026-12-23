@@ -2,6 +2,7 @@
 // so geht für einen Warnkreis nur eine Nachricht an die Spieler statt zwanzig. Die Teilchen stehen in rp/particles/combat.
 import { particle, rgb, sound } from "../core/fx.js";
 import { short } from "../core/body.js";
+import { groundY } from "../core/ray.js";
 import { JAVA } from "../data/combat.js";
 
 const vars = (color, values) => {
@@ -39,17 +40,10 @@ export const cloud = (dimension, at, radius, ticks, color, density = 1) => parti
 
 export const crit = (dimension, at, count = 8, color = 0xfff2c8) => sparks(dimension, at, color, { count, wide: 0.25, high: 0.25, speed: 2.4, rise: -4, life: 0.5, size: 0.7 });
 
-/** Die Höhe, in der ein Strahl von oben einen Block traf: Gemeldet wird nur der Bruchteil, auf einem vollen Block also 0. */
-export const topOf = hit => hit.block.y + (hit.faceLocation.y > 0.001 ? hit.faceLocation.y : 1);
-
 /** Fester Boden unter einem Ort: der genaue Punkt darauf oder undefined. */
 export function ground(dimension, at, depth = 6) {
-  try {
-    const hit = dimension.getBlockFromRay(add(at, 1), { x: 0, y: -1, z: 0 }, { maxDistance: depth + 1, includePassableBlocks: false, includeLiquidBlocks: false });
-    return hit ? { x: at.x, y: topOf(hit), z: at.z } : undefined;
-  } catch {
-    return undefined;
-  }
+  const y = groundY(dimension, at, 1, depth);
+  return y === undefined ? undefined : { x: at.x, y, z: at.z };
 }
 export const groundOr = (dimension, at) => ground(dimension, at) ?? { ...at };
 

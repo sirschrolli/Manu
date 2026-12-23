@@ -1,0 +1,171 @@
+// Wesen der Schattenwelt: Nachtwidder (stürmt geradeaus, prallt gegen Wände), Schattenpirscher (kommt, wenn man wegsieht), Kristallkrabbler (wer ihn
+// schlägt, schneidet sich) und Seelenreiher (Schnabelstoß, Schwingenschlag, Sturzflug).
+import { system } from "@minecraft/server";
+import { play, pose } from "../../core/body.js";
+import { chance, dist, facing, flat, norm, sub, yawTo } from "../../core/vec.js";
+import { beast } from "../fight.js";
+import { players } from "../foes.js";
+import { crit, dust, groundDust, own, shock, slash, spike, warnRing } from "../fx.js";
+import { pace } from "../pace.js";
+import { deal, fling, middle } from "../strike.js";
+import { due, effect, propel, slow } from "./lib.js";
+
+beast("kingdomsatwar:night_ram", {
+  arts: {
+    charge: {
+      windup: 30, recover: 10, cooldown: [110, 60], first: 40, reach: [5, 16], level: 3, ground: true, sight: true, lock: 6, longest: 90,
+      begin(f) {
+        pose(f.mob, "lowered", true);
+        own(f.mob, "scrape", 1.3);
+      },
+      warn: (f, t) => t % 5 === 0 && groundDust(f.dimension, f.beside(0, 0.2, 0.05), 6, 0.2, 1.4),
+      act(f, t) {
+        if (t === 0) own(f.mob, "charge", 1.4), (f.a = f.mob.location);
+        if (f.n) return t < f.n;                                    // benommen: steht und taumelt
+        const blocked = f.run(0.62);
+        if (t % 2 === 0) groundDust(f.dimension, f.mob.location, 4, 0.3, 0.8);
+        for (const victim of f.within(f.beside(0, 0.4, 0), 1.2)) {
+          if (!f.strike(victim, [9 / 7])) continue;
+          fling(victim, facing(f.yaw).x * 1.9, 0.55, facing(f.yaw).z * 1.9);
+          own(f.mob, "impact", 1.3);
+          return false;
+        }
+        if (blocked && t > 2) {
+          f.n = t + 50;
+          f.data.dazed = system.currentTick + 50;
+          own(f.mob, "impact", 1.6, 0.7);
+          crit(f.dimension, f.beside(0, 0.3, 0.8), 16);
+          return true;
+        }
+        return t < 40 && dist(f.a, f.mob.location) < 16;
+      },
+      end: f => pose(f.mob, "lowered", false),
+    },
+    stomp: {
+      clip: "stomp", windup: 13, recover: 4, cooldown: [120, 60], reach: [0, 3.4], ground: true, ready: () => chance(0.25), longest: 20,
+      begin: f => warnRing(f.dimension, f.mob.location, 3.6, 14, 0xa070ff),
+      act(f, t) {
+        if (t !== 0 && t !== 10) return t < 11;
+        own(f.mob, "stomp", 1.4);
+        shock(f.dimension, f.mob.location, 0xa070ff, { radius: 0.5, growth: 0.4, ticks: 9 });
+        for (let i = 0; i < 8; i++) {
+          const way = facing(i * 45);
+          spike(f.dimension, { x: f.mob.location.x + way.x * 2.4, y: f.mob.location.y, z: f.mob.location.z + way.z * 2.4 }, 0.8, 0xa070ff, true);
+        }
+        for (const victim of f.within(f.mob.location, 3.6)) {
+          if (!victim.isOnGround && victim.location.y - f.mob.location.y > 0.6) continue;
+          if (f.burn(victim, 5)) slow(victim, 60, 1), fling(victim, 0, 0.45, 0);
+        }
+        return true;
+      },
+    },
+  },
+  guard: (f, hit) => void ((f.data.dazed ?? 0) > system.currentTick && (hit.amount *= 1.5)),
+  struck(f, victim) {
+    if (f.phase !== "idle") return;
+    play(f.mob, "butt");
+    f.knock(victim, 0, 0.13);
+  },
+});
+
+/** Sieht ihn gerade jemand an? */
+function watched(mob) {
+  const at = middle(mob, 0.7);
+  return players().some(p => {
+    if (!p.fair || p.dimension !== mob.dimension.id || !p.player.isValid) return false;
+    const look = p.player.getViewDirection(), to = norm(sub(at, p.player.getHeadLocation()));
+    return dist(p.at, mob.location) < 32 && look.x * to.x + look.y * to.y + look.z * to.z > 0.86;
+  });
+}
+beast("kingdomsatwar:shade_stalker", {
+  sure: true,
+  think(f, foe) {
+    const { mob } = f, seen = foe && watched(mob);
+    pace(mob, "Blick", !foe ? 1 : seen ? 0.45 : 1.45);
+    // fast unsichtbar, solange er unbeobachtet jagt
+    if (foe && !seen && dist(mob.location, foe.location) > 4) effect(mob, "invisibility", 14, 0, false);
+    else if (mob.getEffect("invisibility")) mob.removeEffect("invisibility");
+    if (seen && due(f, "rauch", 12)) dust(mob.dimension, middle(mob, 0.5), 0x2a2438, { count: 5, wide: 0.4, high: 0.7 });
+  },
+  struck(f, victim) {
+    effect(victim, "darkness", 70);
+    if (f.phase === "idle") play(f.mob, "attack");
+  },
+});
+
+beast("kingdomsatwar:crystal_crawler", {
+  hurt(f, hit) {
+    if (!hit.melee || !hit.attacker?.isValid || dist(hit.attacker.location, f.mob.location) > 3 || !chance(0.25)) return;
+    deal(f.mob, hit.attacker, 2, { cause: "thorns" });
+    spike(f.dimension, f.mob.location, 0.5, 0x9adfff, true);
+  },
+  struck: f => void (f.phase === "idle" && play(f.mob, "attack")),
+});
+
+beast("kingdomsatwar:soul_heron", {
+  range: 24, sure: true,
+  arts: {
+    stab: {
+      clip: "stab", windup: 9, recover: 2, cooldown: [26, 14], reach: [0, 3.6], longest: 12,
+      begin: f => own(f.mob, "stab", 1.1),
+      act(f, t) {
+        if ((t === 0 || t === 9) && f.distance <= 4.2 && f.inFront(f.target, 60) && f.strike(f.target)) slow(f.target, 50, 1);
+        return t < 9;
+      },
+    },
+    buffet: {
+      clip: "buffet", windup: 10, recover: 10, cooldown: [100, 60], reach: [0, 2.4], ready: () => chance(1 / 3),
+      begin: f => own(f.mob, "wings", 1.2),
+      act(f) {
+        for (const victim of f.within(f.mob.location, 3.4)) {
+          if (!f.inFront(victim, 80) || !f.burn(victim, 3)) continue;
+          effect(victim, "blindness", 45);
+          f.knock(victim, 1.15, 0.2);
+        }
+        slash(f.dimension, f.beside(0, 1, 0.5), 0x9affd8, 1.6);
+        return false;
+      },
+    },
+    flight: {
+      windup: 4, recover: 8, cooldown: [180, 80], reach: [7, 20], sight: true, ready: () => chance(0.1), longest: 90,
+      begin(f) {
+        pose(f.mob, "flying", true);
+        own(f.mob, "wings", 1.6);
+      },
+      act(f, t) {
+        const { mob, target } = f;
+        if (!target?.isValid) return false;
+        const at = target.location, here = mob.location;
+        if (t < 18) return propel(mob, 0, 0.3, 0), true;
+        if (!f.n) {
+          // über das Opfer hinweg, dann stößt er herab
+          const far = flat(here, at), way = norm({ x: at.x - here.x, y: 0, z: at.z - here.z });
+          propel(mob, way.x * 0.55, Math.max(-0.1, Math.min(0.2, (at.y + 5 - here.y) * 0.2)), way.z * 0.55);
+          mob.setRotation({ x: 0, y: yawTo(here, at) });
+          if (far < 5 || t > 58) f.n = t;
+          return true;
+        }
+        const to = norm(sub(middle(target), here));
+        propel(mob, to.x * 1.15, to.y * 1.15, to.z * 1.15);
+        if (dist(here, middle(target)) < 2 && f.strike(target, [11 / 8])) {
+          f.knock(target, 1, 0.13);
+          return false;
+        }
+        return t - f.n < 26 && !(mob.isOnGround && t - f.n > 6);
+      },
+      end: f => pose(f.mob, "flying", false),
+    },
+  },
+  think(f, foe) {
+    // Ein Revierwächter: Nur wer ihm auf zwölf Blöcke nahe kommt (oder ihn schlägt), wird gejagt
+    if (foe && dist(f.mob.location, foe.location) > 12 && !f.data.angry) return false;
+    if (foe) f.data.angry = true;
+    else f.data.angry = false;
+    if (foe && f.phase === "idle") {
+      const far = f.mob.location, at = foe.location, d = flat(far, at);
+      if (d > 3 && f.mob.isOnGround) propel(f.mob, (at.x - far.x) / d * 0.22, 0.1, (at.z - far.z) / d * 0.22);
+    }
+    return undefined;
+  },
+  hurt: f => void (f.data.angry = true),
+});

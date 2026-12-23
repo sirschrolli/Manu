@@ -44,7 +44,8 @@ export function arts(entries) {
 /**
  * Meldet ein besonderes Wesen an: `beast("kingdomsatwar:werewolf", { arts: { pounce: {…} }, think(f, foe), hurt(f, hit), struck(f, victim) })`.
  * Eigene Künste haben dieselben Felder wie die der Familien (windup, recover, cooldown, reach, ground, sight …), dazu `clip` (Geste) und
- * `first` (Wartezeit nach dem Erscheinen). Sie warten nur auf ihre eigene Abklingzeit.
+ * `first` (Wartezeit nach dem Erscheinen). Sie warten nur auf ihre eigene Abklingzeit. `foe(f)` sucht sein Ziel selbst aus (für Wesen, die nicht
+ * auf Spieler losgehen).
  */
 export function beast(ids, definition) {
   for (const id of [ids].flat()) {
@@ -102,7 +103,7 @@ export class Fight {
     this.data = {};
     const now = system.currentTick;
     this.global = now + RULES.FIRST_DELAY;
-    for (const art of Object.values(this.beast.arts ?? {})) this.next[art.name] = now + (art.first ?? 0);
+    for (const art of Object.values(this.beast.arts ?? {})) this.next[art.name] = now + (typeof art.first === "function" ? art.first(this) : art.first ?? 0);
     let style = read(mob, STYLE, undefined);
     const fresh = !style;
     if (fresh) {
@@ -148,6 +149,24 @@ export class Fight {
     return this.target?.isValid ? dist(this.mob.location, this.target.location) : Infinity;
   }
 
+  distanceTo(entity) {
+    return dist(this.mob.location, entity.location);
+  }
+
+  /** Richtung (Grad), die von jemandem wegführt. */
+  yawFrom(entity) {
+    return yawTo(entity.location, this.mob.location);
+  }
+
+  get now() {
+    return system.currentTick;
+  }
+
+  /** Schaden seines gewöhnlichen Hiebs (vor Härte). */
+  get might() {
+    return might(this.mob);
+  }
+
   // ----------------------------------------------------------------------------------------- Denken (alle paar Ticks)
   think() {
     const { mob } = this;
@@ -160,7 +179,7 @@ export class Fight {
     const now = system.currentTick;
     if (this.frenzied && now % 12 < THINK) dust(this.dimension, { ...mob.location, y: mob.location.y + height(mob) * 0.7 }, 0xd01010, { count: 3, wide: 0.35, high: 0.3, size: 1.2 });
     if (this.phase !== "idle") return;
-    const foe = foeOf(mob, this.range, { sure: this.beast.sure });
+    const foe = this.beast.foe ? this.beast.foe(this) : foeOf(mob, this.range, { sure: this.beast.sure });
     if (foe?.id !== this.lastFoe) {
       this.lastFoe = foe?.id;
       this.since = now;
@@ -290,7 +309,7 @@ export class Fight {
 
   // ----------------------------------------------------------------------------------------- Werkzeuge der Künste
   /** Hieb mit dem eigenen Angriff: `[Stärke, Stoß, Ersatzschaden]`, dazu was der Hieb dieser Art sonst noch anrichtet. */
-  strike(victim, [factor, shove = 0, fallback = 3] = this.art.strike) {
+  strike(victim, [factor, shove = 0, fallback = 3] = this.art?.strike ?? [1]) {
     const base = might(this.mob);
     const hurt = deal(this.mob, victim, (base > 0 ? base : fallback) * factor);
     if (hurt) {
@@ -316,6 +335,11 @@ export class Fight {
 
   victims(at, radius) {
     return victims(this.mob, at, radius, this.target);
+  }
+
+  /** Alle, deren Füße höchstens `radius` Blöcke von `at` entfernt sind (wie `distanceTo` in Java). */
+  within(at, radius) {
+    return this.victims(at, radius).filter(victim => dist(victim.location, at) <= radius);
   }
 
   /** Steht jemand höchstens `degrees` Grad neben der Blickrichtung? */

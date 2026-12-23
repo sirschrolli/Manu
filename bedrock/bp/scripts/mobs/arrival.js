@@ -1,12 +1,13 @@
 // Wenn ein Wesen von selbst erscheint: Passt es hierher? Wo und wie oft, sagen die Regeln in spawn_rules/ (tools/kaw/spawns.py). Was sie nicht fragen
 // können – Mond, Lavasee, wie viele es ringsum schon gibt –, steht in data/spawns.js und wird hier nachgesehen; wer nicht passt, geht, bevor ihn
-// jemand sieht. Dazu die Gestalt: Ein Bär im Schnee ist weiß, eine Wildkatze im Dschungel gefleckt.
+// jemand sieht. Dazu die Gestalt der Wesen, bei denen sie nicht schon im Verhalten steht (tools/kaw/minds): Räuber, Zentauren, Feen, Quallen.
 //
 //   onArrival("kingdomsatwar:mire_shambler", wesen => …)      läuft, wenn eins von selbst erschienen ist und bleiben darf
 import { world } from "@minecraft/server";
 import { CHECKS } from "../data/spawns.js";
 import { LOOKS } from "../data/looks.js";
 import { look, short } from "../core/body.js";
+import { ask } from "../core/bus.js";
 import { kind } from "../core/kinds.js";
 import { fullMoon } from "../core/sky.js";
 import { guard, later } from "../core/time.js";
@@ -66,7 +67,8 @@ const biomeOf = entity => {
     return { id: "", has: () => false };
   }
 };
-const snowy = b => b.has("frozen") || b.has("grove") || /^(cold_|frost_peaks|ice_|snowy)/.test(b.id);
+/** Welche Gegend der eigenen Welten? */
+const landOf = ({ dimension, location: at }) => ask("land", { dimension: dimension.id, x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) });
 /** Ein Rudel sieht gleich aus: Der Zufall hängt an der Gegend und der Minute, nicht am Tier. */
 function herd(entity) {
   const { x, z } = entity.location, n = Math.sin(Math.floor(x / 16) * 127.1 + Math.floor(z / 16) * 311.7 + Math.floor(Date.now() / 60000) * 74.7) * 43758.5453;
@@ -78,17 +80,13 @@ const weighted = (weights, roll = Math.random()) => {
 };
 /** Art -> welche Gestalt (Nummer oder Name) sie hier hat, mit den Gewichten der Java-Mod. */
 const SHAPES = {
-  bear: (e, b) => (snowy(b) ? "eis" : weighted(b.has("taiga") || b.id === "birch_forest_mutated" || b.id === "extreme_hills_plus_trees" ? [75, 25] : [35, 65], herd(e)) ? "schwarz" : "braun"),
-  wildcat: (e, b) => (b.has("jungle") ? "ozelot" : snowy(b) || b.has("taiga") ? "luchs" : "waldkatze"),
-  goose: () => weighted([3, 1]),
-  butterfly: () => weighted([3, 3, 1, 3, 2, 1]),
-  flamingo: e => weighted([3, 1], herd(e)),
-  storm_gull: () => weighted([3, 1]),
   glow_jellyfish: (e, b) => weighted(b.has("warm") || b.has("lukewarm") ? [15, 50, 35] : b.has("cold") || b.has("frozen") ? [8, 2] : [6, 2, 2], herd(e)),
   bandit: () => weighted([1, 1, 1]),
   bandit_archer: () => weighted([1, 1, 1]),
+  pirate: () => weighted([1, 1, 1]),
   centaur: () => weighted([1, 1, 1, 1, 1]),
-  fairy: () => weighted([1, 1, 1, 1]),
+  // Feen tragen die Farben ihrer Gegend
+  fairy: e => weighted({ fae_meadows: [1, 0, 1, 0], glimmerwood: [1, 1, 0, 0], fae_mushroom_grove: [1, 0, 0, 3], moonlit_lakes: [0, 3, 0, 1] }[landOf(e)] ?? [1, 1, 1, 1]),
 };
 kind(Object.keys(SHAPES).filter(name => LOOKS[name]).map(name => `kingdomsatwar:${name}`), {
   spawn: guard("Gestalt", (entity, cause) => {

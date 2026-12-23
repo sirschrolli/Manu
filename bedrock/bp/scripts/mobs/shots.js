@@ -38,6 +38,7 @@ export const SHOTS = {
   SPEAR: { look: 13, color: 0x9a7a50, sound: ["item.trident.hit", 1, 1], land: "item.trident.hit_ground" },
   NET: { look: 14, gravity: 0.035, color: 0xd9c9a3, sound: ["break.web", 1.6, 0.8] },
   THORN: { look: 15, gravity: 0.03, color: 0x5a7a2a, sound: ["block.cactus_flower.break", 1, 1.2] },
+  KNIFE: { look: 25, gravity: 0.03, color: 0xc8c8d0, sound: ["item.trident.hit", 0.7, 1.5], land: "item.trident.hit_ground" },
   ICE: { look: 18, gravity: 0.04, color: 0xcfeeff, glow: true, sound: ["random.glass", 1.2, 0.7] },
 };
 export const gravity = kind => SHOTS[kind].gravity ?? 0.04;

@@ -5,7 +5,8 @@ import { particle } from "../../core/fx.js";
 import { clamp, dist, norm, sub, yawTo } from "../../core/vec.js";
 import { arts } from "../fight.js";
 import { sees } from "../foes.js";
-import { dust, groundDust, slash, snd, sparks, topOf, voice } from "../fx.js";
+import { struck } from "../../core/ray.js";
+import { dust, groundDust, slash, snd, sparks, voice } from "../fx.js";
 import { deal, middle, propel } from "../strike.js";
 import { aimed, arrow, fan, gravity, lead, lob, shoot, SHOTS, snare, turned } from "../shots.js";
 
@@ -35,9 +36,9 @@ export function teleport(mob, at) {
   for (let i = 0; i < 8; i++) {
     const x = at.x + (i ? (Math.random() - 0.5) * 3 : 0), z = at.z + (i ? (Math.random() - 0.5) * 3 : 0);
     try {
-      const hit = mob.dimension.getBlockFromRay({ x, y: at.y + 2, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 7, includePassableBlocks: false, includeLiquidBlocks: true });
+      const hit = struck(mob.dimension, { x, y: at.y + 2, z }, { x: 0, y: -1, z: 0 }, 6, { liquids: true });
       if (!hit || hit.block.isLiquid) continue;
-      if (mob.tryTeleport({ x, y: topOf(hit), z }, { checkForBlocks: true, keepVelocity: false })) return true;
+      if (mob.tryTeleport({ x, y: hit.point.y, z }, { checkForBlocks: true, keepVelocity: false })) return true;
     } catch {
       return false;
     }

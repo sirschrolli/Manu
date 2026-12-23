@@ -21,7 +21,8 @@
         "gladiator_net": "textures/kaw/item/gladiator_net",
         "cactus_side": "textures/blocks/cactus_side",
         "potion_bottle_splash": "textures/items/potion_bottle_splash",
-        "magma_cream": "textures/items/magma_cream"
+        "magma_cream": "textures/items/magma_cream",
+        "knife": "textures/kaw/item/throwing_knife"
       },
       "geometry": {
         "g_mud": "geometry.kaw.monster_shot",

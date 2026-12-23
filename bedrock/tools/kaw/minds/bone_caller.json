@@ -1,0 +1,23 @@
+{
+  "components": {
+    "minecraft:behavior.avoid_mob_type": {
+      "priority": 3,
+      "entity_types": [
+        {
+          "filters": {
+            "test": "is_family",
+            "subject": "other",
+            "value": "player"
+          },
+          "max_dist": 6,
+          "walk_speed_multiplier": 1.15,
+          "sprint_speed_multiplier": 1.15
+        }
+      ]
+    },
+    "minecraft:behavior.move_towards_target": {
+      "priority": 4,
+      "within_radius": 32
+    }
+  }
+}

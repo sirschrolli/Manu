@@ -1,0 +1,38 @@
+{
+  "component_groups": {
+    "kaw:angry": {
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "must_see_forget_duration": 8,
+        "within_radius": 20,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 20
+          }
+        ]
+      }
+    }
+  },
+  "events": {
+    "kaw:anger": {
+      "add": {
+        "component_groups": [
+          "kaw:angry"
+        ]
+      }
+    },
+    "kaw:calm": {
+      "remove": {
+        "component_groups": [
+          "kaw:angry"
+        ]
+      }
+    }
+  }
+}

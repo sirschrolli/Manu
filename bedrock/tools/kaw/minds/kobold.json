@@ -1,0 +1,28 @@
+{
+  "remove": [
+    "minecraft:behavior.panic",
+    "minecraft:behavior.avoid_mob_type",
+    "minecraft:behavior.random_stroll"
+  ],
+  "components": {
+    "minecraft:variable_max_auto_step": {
+      "base_value": 1.0625,
+      "controlled_value": 1.0625,
+      "jump_prevented_value": 0.5625
+    }
+  },
+  "component_groups": {
+    "kaw:keeps": {
+      "minecraft:persistent": {}
+    }
+  },
+  "events": {
+    "kaw:keep": {
+      "add": {
+        "component_groups": [
+          "kaw:keeps"
+        ]
+      }
+    }
+  }
+}

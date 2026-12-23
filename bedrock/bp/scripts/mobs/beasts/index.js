@@ -1,0 +1,19 @@
+// Die besonderen Wesen: Jede Datei meldet ihre Arten selbst an.
+import "./night.js";
+import "./mire.js";
+import "./ember.js";
+import "./shadow.js";
+import "./rift.js";
+import "./giants.js";
+import "./basilisk.js";
+import "./kobold.js";
+import "./burrows.js";
+import "./centaur.js";
+import "./fae.js";
+import "./sea.js";
+import "./outlaws.js";
+import "./dungeon/crypt.js";
+import "./dungeon/forge.js";
+import "./dungeon/ice.js";
+import "./dungeon/sunken.js";
+import "./dungeon/others.js";

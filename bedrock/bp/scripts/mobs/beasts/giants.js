@@ -1,0 +1,94 @@
+// Große Brocken: Höhlentroll (versteinert im Sonnenlicht), Lindwurm (Schwanzhieb) und Yeti (brüllt, reißt Eis aus dem Boden und wirft es).
+import { play, pose } from "../../core/body.js";
+import { on } from "../../core/bus.js";
+import { chance, clamp, dist } from "../../core/vec.js";
+import { beast } from "../fight.js";
+import { chill } from "../frost.js";
+import { dust, groundDust, own, spinSlash } from "../fx.js";
+import { pace } from "../pace.js";
+import { gravity, lead, lob, shoot } from "../shots.js";
+import { middle } from "../strike.js";
+import { due, slow, sunlit } from "./lib.js";
+
+beast("kingdomsatwar:cave_troll", {
+  think(f) {
+    const { mob } = f, stone = sunlit(mob);
+    if (stone !== !!f.data.stone) {
+      f.data.stone = stone;
+      pose(mob, "petrifying", stone);
+      if (stone) own(mob, "petrify", 1.6);
+    }
+    if (stone && due(f, "sonne", 20)) {
+      slow(mob, 40, 2);
+      mob.applyDamage(3);
+      dust(mob.dimension, middle(mob), 0x8a8a84, { count: 12, wide: 0.7, high: 1 });
+    }
+  },
+  struck(f, victim) {
+    if (f.phase !== "idle") return;
+    play(f.mob, "attack");
+    f.knock(victim, 0, 0.23);
+  },
+});
+
+beast("kingdomsatwar:lindworm", {
+  arts: {
+    tail: {
+      clip: "special", windup: 8, recover: 8, cooldown: [100, 40], reach: [0, 3.6], ground: true, ready: () => chance(1 / 15),
+      act(f) {
+        spinSlash(f.dimension, { ...f.mob.location, y: f.mob.location.y + 0.4 }, 0x9aa870, 3.4);
+        for (const victim of f.within(f.mob.location, 3.8)) if (f.burn(victim, 6)) f.knock(victim, 1.2, 0.08);
+        return false;
+      },
+    },
+  },
+  struck: f => void (f.phase === "idle" && play(f.mob, "attack")),
+});
+
+const roar = {
+  clip: "roar", windup: 44, cooldown: [400, 0], reach: [4.5, 32], sight: true, ready: f => f.data.warned !== f.target?.id,
+  begin(f) {
+    f.data.warned = f.target?.id;
+    own(f.mob, "roar", 3);
+  },
+  act: () => false,
+};
+beast("kingdomsatwar:yeti", {
+  arts: {
+    roar,
+    ice: {
+      clip: "grab", windup: 8, recover: 10, cooldown: [50, 50], reach: [6, 24], sight: true, ground: true, longest: 20,
+      act(f, t) {
+        const { mob, target } = f;
+        if (t === 0) {
+          pose(mob, "holding", true);
+          groundDust(f.dimension, mob.location, 24, 0.7, 2);
+          own(mob, "throw", 1, 0.6);
+        }
+        if (t < 18) return true;
+        pose(mob, "holding", false);
+        play(mob, "hurl");
+        own(mob, "throw", 1.6);
+        const from = f.beside(0, 0.6, 1.1), to = middle(target), ticks = clamp(Math.round(dist(from, to) / 0.9), 8, 34), aim = lead(target, ticks, 0.4);
+        shoot(mob, "ICE", from, lob(from, { ...aim, y: to.y }, ticks, gravity("ICE")), 7, {
+          end(at, victim) {
+            // zerspringt: Wer danebensteht, friert auch
+            for (const other of f.within(at, 1.4)) if (other.id !== victim?.id && f.burn(other, 7)) slow(other, 60, 1), chill(other, 180);
+            if (victim?.isValid) slow(victim, 60, 1), chill(victim, 180);
+          },
+        });
+        return false;
+      },
+      end: f => pose(f.mob, "holding", false),
+    },
+  },
+  think(f) {
+    const storm = blizzards.has(f.foe?.id);
+    if (storm !== !!f.data.storm) pace(f.mob, "Sturm", (f.data.storm = storm) ? 1.25 : 1);
+  },
+  guard: (f, hit) => void (/fire|lava|magma|campfire/i.test(hit.cause) && (hit.amount *= 1.5)),
+  struck: f => void (f.phase === "idle" && play(f.mob, "slam")),
+});
+/** Spieler, um die gerade ein Schneesturm tobt */
+const blizzards = new Set();
+on("snowstorm", ({ phase, player }) => player && (phase === "start" ? blizzards.add(player.id) : blizzards.delete(player.id)));

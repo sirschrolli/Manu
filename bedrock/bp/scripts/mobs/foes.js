@@ -4,10 +4,11 @@ import { GameMode, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { clear } from "../core/ray.js";
 import { ENEMIES } from "../data/combat.js";
+import { ask } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { seenShare } from "../core/unseen.js";
-import { dist, norm, sub } from "../core/vec.js";
+import { dist, norm } from "../core/vec.js";
 
 /** Kennung des Wesens -> { foe, until } */
 const memory = new Map();
@@ -23,7 +24,8 @@ export function valid(target) {
   if (!target?.isValid || target.typeId === "minecraft:armor_stand" || !alive(target)) return false;
   if (target.typeId !== "minecraft:player") return true;
   const mode = target.getGameMode();
-  return mode !== GameMode.Creative && mode !== GameMode.Spectator;
+  // Wer am Boden liegt und auf Hilfe wartet, ist kein Ziel mehr
+  return mode !== GameMode.Creative && mode !== GameMode.Spectator && !ask("downed", { player: target });
 }
 
 // ------------------------------------------------------------------------------------------- Spieler in der Nähe (alle fünf Ticks nachgesehen)
@@ -94,17 +96,22 @@ const PEACEFUL = {
   "minecraft:cave_spider": mob => mob.dimension.getLightLevel(mob.location) < 12,
 };
 
+/** Nur, wen es schon kennt: wer es schlug oder wen es traf (für Wesen, die von sich aus niemanden jagen). */
+export function knownFoe(mob, range = 32) {
+  const known = memory.get(mob.id);
+  if (!known) return undefined;
+  if (known.until > system.currentTick && valid(known.foe) && known.foe.dimension.id === mob.dimension.id && dist(known.foe.location, mob.location) <= range) return known.foe;
+  memory.delete(mob.id);
+  return undefined;
+}
+
 /**
  * Das Ziel eines Monsters im Umkreis `range` (oder undefined). Zuerst, wer es getroffen hat oder wen es traf; sonst der nächste Spieler, den es sieht.
  * `sure`: nicht verlangen, dass es ihn schon anblickt (für Wesen, die lauern).
  */
 export function foeOf(mob, range, { sure = false } = {}) {
-  const at = mob.location;
-  const known = memory.get(mob.id);
-  if (known) {
-    if (known.until > system.currentTick && valid(known.foe) && known.foe.dimension.id === mob.dimension.id && dist(known.foe.location, at) <= Math.max(range, 24) * 1.3) return known.foe;
-    memory.delete(mob.id);
-  }
+  const at = mob.location, known = knownFoe(mob, Math.max(range, 24) * 1.3);
+  if (known) return known;
   const here = mob.dimension.id;
   let best, near = range;
   for (const p of players()) {

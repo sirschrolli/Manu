@@ -1,0 +1,47 @@
+{
+  "components": {
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {
+              "test": "has_equipment",
+              "subject": "other",
+              "domain": "hand",
+              "value": "minecraft:golden_carrot"
+            },
+            "event": "kaw:touch_gift",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.gift",
+          "swing": true
+        }
+      ]
+    },
+    "minecraft:variable_max_auto_step": {
+      "base_value": 1.0625,
+      "controlled_value": 1.0625,
+      "jump_prevented_value": 0.5625
+    },
+    "minecraft:behavior.look_at_target": {
+      "priority": 3
+    },
+    "minecraft:behavior.follow_mob": {
+      "priority": 4,
+      "speed_multiplier": 1.2,
+      "stop_distance": 7,
+      "search_range": 24,
+      "preferred_actor_type": "kingdomsatwar:centaur"
+    },
+    "minecraft:behavior.random_stroll": {
+      "priority": 5,
+      "speed_multiplier": 0.8,
+      "xz_dist": 18,
+      "y_dist": 7,
+      "interval": 120
+    }
+  },
+  "events": {
+    "kaw:touch_gift": {}
+  }
+}

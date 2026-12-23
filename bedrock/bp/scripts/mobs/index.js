@@ -6,3 +6,5 @@ import "./haunts.js";
 import "./moves/melee.js";
 import "./moves/ranged.js";
 import "./moves/special.js";
+import "./beasts/index.js";
+import "./spoils.js";
