@@ -307,8 +307,6 @@ function rescue(fight, entity) {
   if (entity.typeId === "minecraft:player") actionbar(entity, "§d", t(fight.world === "arcane_sphere" ? "message.kingdomsatwar.arena.rescued" : "message.kingdomsatwar.boss_arena.rescued"));
 }
 
-/** Kampfwelten, die geladen bleiben, obwohl niemand mehr darin steht. */
-const held = new Set();
 every(5, () => {
   for (const fight of log.data.fights) {
     if (fight.building || fight.ending) continue;
@@ -321,11 +319,8 @@ every(5, () => {
     }
     // nach einem Neustart ist noch niemand da – erst wenn einer angemeldet war oder die Zeit um ist, zählt es als Niederlage
     if (!players.length) {
-      // der letzte Kämpfer fiel, während der Boss schon starb: Das ist ein Sieg, darum stirbt er in Ruhe zu Ende
-      if (bossIn(fight)?.state === "dying") {
-        if (!held.has(fight.id)) held.add(fight.id), withArea(place(fight), fight.center, 32, () => system.waitTicks(240)).catch(error => report("Kampfwelt halten", error)).finally(() => held.delete(fight.id));
-        continue;
-      }
+      // der letzte Kämpfer fiel, während der Boss schon starb: Das ist ein Sieg, darum stirbt er in Ruhe zu Ende (`hold` hält die Welt geladen)
+      if (bossIn(fight)?.state === "dying") continue;
       fight.empty = (fight.empty ?? 0) + 5;
       if (online(fight).length || fight.empty > 1200) finish(fight, false);
       continue;
