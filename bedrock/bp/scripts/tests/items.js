@@ -3,6 +3,7 @@ import { BlockVolume, ItemStack, world } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
 import { level } from "../core/effects.js";
+import { equip } from "../hero/worn.js";
 import { shade, wear, wearing, wingsShown } from "../items/outfit.js";
 import { throwTrident } from "../items/shots.js";
 import { pack, unpack } from "../items/stack.js";
@@ -28,14 +29,20 @@ probe("outfit", async ({ ok, equal, player, wait }) => {
   await wait(2);
   equal(shown(13 + 18 * 18 * (22 + 23 * 2)), 1, "Schwingen im Gleitflug");
   wingsShown(me, 0);
+  for (const part of ["cloak", "hood", "pack"]) wear(me, part);
+  // Was der Held trägt (hero/worn.js), fällt mit dem Tod wie eine Rüstung: Danach ist auch nichts mehr zu sehen
+  const bag = me.getComponent("minecraft:inventory").container;
+  bag.setItem(3, cloak);
+  bag.setItem(4, blue);
+  equip(me, 3);
+  equip(me, 4);
+  await wait(2);
+  equal(shown(13 + 18 * 18), 1, "angezogen wie ein Held");
   me.kill();
   await wait(20);
   await act("respawn");
   await wait(30);
-  equal(shown(13 + 18 * 18 * (1 + 23 * 2)), 1, "auch nach dem Tod");
-  for (const part of ["cloak", "hood", "pack"]) wear(me, part);
-  await wait(2);
-  equal([shown(), wearing(me)], [0, { hood: 0, tabard: 0, cloak: 0, pack: 0 }], "ausgezogen");
+  equal([shown(), wearing(me)], [0, { hood: 0, tabard: 0, cloak: 0, pack: 0 }], "nach dem Tod ausgezogen");
 });
 
 probe("shots", async ({ ok, equal, player, dimension, at, wait }) => {
