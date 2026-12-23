@@ -42,9 +42,17 @@ def bedrock_biome(java: str) -> str:
 #: Woran man ein Biom von Minecraft in Bedrock erkennt. (Nach dem Namen darf eine feature_rule nicht fragen, nur nach Merkmalen; „!“ = hat es nicht.)
 MARKS = {
     "plains": "plains !mutated !kaw_royal_meadows", "sunflower_plains": "plains mutated", "forest": "oak_forest", "birch_forest": "birch !mutated", "birch_forest_mutated": "birch mutated",
-    "roofed_forest": "roofed", "cold_beach": "beach cold", "ice_plains": "ice_plains !mutated", "ice_plains_spikes": "ice_plains mutated", "cold_taiga": "taiga cold",
-    "swampland": "swamp !kaw_mist_moor", "savanna": "savanna !plateau !mutated !kaw_rock_gorges", "savanna_plateau": "savanna plateau", "savanna_mutated": "savanna mutated !plateau",
-    "stony_peaks": "mountains !frozen !cold !meadow !cherry_grove !hills !mesa", "hell": "nether_wastes",
+    "roofed_forest": "roofed", "taiga": "taiga !cold !mega", "cold_taiga": "taiga cold", "mega_taiga": "taiga mega !mutated", "redwood_taiga_mutated": "taiga mega mutated",
+    "ice_plains": "ice_plains !mutated", "ice_plains_spikes": "ice_plains mutated", "swampland": "swamp !kaw_mist_moor",
+    "savanna": "savanna !plateau !mutated !kaw_rock_gorges", "savanna_plateau": "savanna plateau", "savanna_mutated": "savanna mutated !plateau",
+    "jungle": "jungle !edge !bamboo", "jungle_edge": "jungle edge", "bamboo_jungle": "jungle bamboo",
+    "mesa": "mesa !mutated !plateau", "mesa_bryce": "mesa mutated !plateau", "mesa_plateau_stone": "mesa plateau",
+    "extreme_hills": "extreme_hills !mutated !forest", "extreme_hills_mutated": "extreme_hills mutated !forest", "extreme_hills_plus_trees": "extreme_hills forest",
+    "stony_peaks": "mountains !frozen !cold !meadow !cherry_grove !hills !mesa !extreme_hills",
+    "river": "river !frozen", "frozen_river": "river frozen", "beach": "beach warm !kaw_coral_coast", "cold_beach": "beach cold", "stone_beach": "beach stone !kaw_storm_coast",
+    "ocean": "ocean !deep !warm !lukewarm !cold !frozen", "cold_ocean": "ocean cold !deep", "warm_ocean": "ocean warm !deep !kaw_coral_coast", "lukewarm_ocean": "ocean lukewarm !deep",
+    "frozen_ocean": "ocean frozen !deep", "deep_ocean": "ocean deep !warm !lukewarm !cold !frozen", "deep_cold_ocean": "ocean deep cold",
+    "deep_lukewarm_ocean": "ocean deep lukewarm", "deep_frozen_ocean": "ocean deep frozen", "hell": "nether_wastes", "mushroom_island": "mooshroom_island",
 }
 
 
@@ -135,7 +143,7 @@ BIOMES = {
         "steep": _own("shale"),
         "colors": (0xC0AA88, 0xCCB690, 0x4A6A6E, 0x2A3A38, 0xA89858, 0x958A50), "air": {"white_ash": 0.12}, "music": "stony_peaks"},
     "coral_coast": {
-        "climate": (0.95, 0.6), "replaces": [("beach", 0.35), ("lukewarm_ocean", 0.35)], "scale": 0.6, "tags": ["beach", "warm"],
+        "climate": (0.95, 0.6), "replaces": [("beach", 0.35), ("lukewarm_ocean", 0.35)], "scale": 0.6, "tags": ["beach", "ocean", "warm"],
         "surface": {"top": "minecraft:sand", "mid": "minecraft:sand", "foundation": "minecraft:stone", "sea_floor": "minecraft:sand"},
         "patches": [], "colors": (0x7ACCF0, 0xC4ECF4, 0x2FD4C8, 0x0B5C66, 0x7ACC5A, 0x5ABC4A)},
     "royal_meadows": {

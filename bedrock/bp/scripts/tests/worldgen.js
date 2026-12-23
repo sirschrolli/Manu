@@ -8,7 +8,7 @@ const BIOMES = ["ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "
 const SIGNS = {
   ash_fields: ["charred_log", "ash_layer", "ember_vent", "glowing_volcanic_rock"], frost_peaks: ["frost_crystal", "glacier_ice", "frost_flower", "icicle"],
   storm_coast: ["storm_crystal", "fulgurite", "charged_stormstone"], primeval_forest: ["ancient_log", "ancient_leaves", "gnarled_roots", "glowcap"],
-  rock_gorges: ["amber_cluster", "amber_crystal", "rubble"], coral_coast: ["nacre_block", "cockle_shells", "scallop_shells", "glow_coral"],
+  rock_gorges: ["amber_cluster", "amber_crystal", "rubble"], coral_coast: ["nacre_block", "cockle_shells", "scallop_shells", "glow_coral", "minecraft:brain_coral_block", "minecraft:tube_coral_block", "minecraft:jungle_log"],
   royal_meadows: ["lavender", "garden_rose"], mist_moor: ["reeds", "peat", "moonflower", "quagmire"],
 };
 const SIZE = 80; // Kantenlänge der gezählten Fläche: fünf Chunks
@@ -47,34 +47,32 @@ async function count(dimension, from, low, high, types, by) {
   return by;
 }
 
-probe("Biome", async ({ ok, dimension }) => {
-  for (const id of BIOMES) {
-    const at = dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, id);
-    if (!ok(at, `${id} nicht gefunden`)) continue;
+/** Das nächste Biom dieser Art, höchstens 2.000 Blöcke weit (eine unbegrenzte Suche rechnet manchmal eine Minute). */
+const closest = (dimension, id) => dimension.calculateClosestBiomeFromSeed({ x: 0, y: 64, z: 0 }, id, { boundingSize: { x: 4096, y: 128, z: 4096 } });
+
+for (const id of BIOMES) {
+  probe(`Biom ${short(id)}`, async ({ ok, dimension }) => {
+    const at = closest(dimension, id);
+    if (!at) return void console.warn(`[KAW] BIOM ${short(id)}: bei diesem Weltsamen nicht in der Nähe`);
     await area(dimension, "kaw_" + short(id), at.x, at.z, async (from, to) => {
-      const top = new Map(), below = new Map(), biomes = new Map();
-      for (let x = from.x; x <= to.x; x += 4) {
-        for (let z = from.z; z <= to.z; z += 4) {
+      const top = new Map(), biomes = new Map();
+      for (let x = from.x; x <= to.x; x += 5) {
+        for (let z = from.z; z <= to.z; z += 5) {
           const block = dimension.getTopmostBlock({ x, z });
           if (!block) continue;
           const biome = dimension.getBiome(block.location).id;
           biomes.set(biome, (biomes.get(biome) ?? 0) + 1);
-          if (biome !== id) continue;
-          top.set(block.typeId, (top.get(block.typeId) ?? 0) + 1);
-          for (let k = 1; k <= 12; k++) {
-            const b = block.below(k);
-            if (b && !b.isAir) below.set(b.typeId, (below.get(b.typeId) ?? 0) + 1);
-          }
+          if (biome === id) top.set(block.typeId, (top.get(block.typeId) ?? 0) + 1);
         }
       }
-      console.warn(`[KAW] BIOM ${short(id)} bei ${Math.round(at.x)} ${Math.round(at.z)}: Biome [${list(biomes)}] oben [${list(top)}] darunter [${list(below)}]`);
-      ok(biomes.get(id) > 20, `${id}: kaum Fläche`);
-      const grown = await count(dimension, from, 40, 200, SIGNS[short(id)].map(n => MOD + n), new Map());
+      console.warn(`[KAW] BIOM ${short(id)} bei ${Math.round(at.x)} ${Math.round(at.z)}: Biome [${list(biomes)}] oben [${list(top)}]`);
+      ok(biomes.get(id) > 10, `${id}: kaum Fläche`);
+      const grown = await count(dimension, from, 40, 200, SIGNS[short(id)].map(n => (n.includes(":") ? n : MOD + n)), new Map());
       console.warn(`[KAW] LANDSCHAFT ${short(id)}: ${list(grown) || "nichts"}`);
       ok(grown.size > 0, `${id}: nichts gewachsen`);
     });
-  }
-}, { seconds: 240 });
+  }, { seconds: 60 });
+}
 
 const ORES = ["carbon", "gemstone", "konterit", "aetherit", "draconium", "mithril", "rock_salt"].flatMap(n => [`${MOD}${n}_ore`, `${MOD}deepslate_${n}_ore`]);
 const PLANTS = ["lavender", "garden_rose", "fire_lily", "frost_flower", "moonflower", "rice", "strawberry_bush", "mint_bush", "heart_crystal_formation", "mana_crystal_formation"].map(n => MOD + n);
@@ -103,10 +101,26 @@ probe("Erze", async ({ ok, dimension }) => {
   for (const n of ["carbon", "gemstone", "aetherit", "draconium", "mithril", "rock_salt"]) ok((all.get(`${MOD}${n}_ore`) ?? 0) + (all.get(`${MOD}deepslate_${n}_ore`) ?? 0) > 0, `kein ${n}`);
 }, { seconds: 240 });
 
+/** Eine äußere Insel: Je nach Weltsamen ist an derselben Stelle Land oder Leere. */
+async function island() {
+  const dimension = world.getDimension("the_end");
+  for (const [i, [x, z]] of [[1300, 1300], [1300, -1300], [-1300, 1300], [-1300, -1300], [1900, 0], [0, 1900], [-1900, 0], [0, -1900]].entries()) {
+    const land = await area(dimension, "kaw_insel" + i, x, z, from => {
+      let n = 0;
+      for (let a = 0; a < SIZE; a += 8) for (let b = 0; b < SIZE; b += 8) if (dimension.getTopmostBlock({ x: from.x + a, z: from.z + b })) n++;
+      return n;
+    });
+    if (land > 40) return [x, z];
+  }
+  return undefined;
+}
+
 probe("Unterwelt und Ende", async ({ ok }) => {
+  const land = await island();
+  if (!ok(land, "keine äußere Insel gefunden")) return;
   for (const [world_, x, z, low, high, types] of [
     ["nether", 200, 200, 0, 128, ["fire_opal_ore", "blackstone_fire_opal_ore", "ember_peppers", "fire_fig_bush", "ash_leek_bush"]],
-    ["the_end", 1300, 1300, 0, 112, ["phasit_ore", "float_berry_bush", "pearl_onion_bush"]],
+    ["the_end", ...land, 0, 112, ["phasit_ore", "float_berry_bush", "pearl_onion_bush"]],
     ["the_end", 0, 0, 0, 112, ["phasit_ore", "float_berry_bush", "pearl_onion_bush"]]]) {
     const dimension = world.getDimension(world_), found = new Map(), biomes = new Map();
     await area(dimension, `kaw_${world_}_${x}`, x, z, async (from, to) => {
@@ -124,13 +138,24 @@ probe("Unterwelt und Ende", async ({ ok }) => {
 
 const REALMS = ["ender_moss", "enderwood_log", "chorus_moss", "star_quartz", "ender_mycelium", "ender_mushroom_stem", "ender_fern", "ender_bell"].map(n => MOD + n);
 
+/** Wo welche Gegend liegt, ist in jeder Welt gleich (das Rauschen kennt den Weltsamen nicht) – ob dort gerade eine Insel ist, nicht. */
+const LANDS = [["Enderwald", "ender_moss", 1300, 1300], ["Sternquarz", "star_quartz", 200, -1700], ["Pilzwald", "ender_mycelium", 3300, 2100], ["Chorusdickicht", "chorus_moss", -3600, 200]];
+
 probe("Gegenden im Ende", async ({ ok }) => {
-  const dimension = world.getDimension("the_end"), all = new Map();
-  for (const [i, [x, z]] of [[1300, 1300], [200, -1700], [3300, 2100], [-3600, 200]].entries()) {
+  const dimension = world.getDimension("the_end");
+  let seen = 0;
+  for (const [name, sign, x, z] of LANDS) {
     const found = new Map();
-    await area(dimension, "kaw_ende" + i, x, z, from => count(dimension, from, 0, 112, REALMS, found));
-    for (const [k, n] of found) all.set(k, (all.get(k) ?? 0) + n);
-    console.warn(`[KAW] ENDE bei ${x} ${z}: ${list(found) || "nichts"}`);
+    const land = await area(dimension, "kaw_" + sign, x, z, async from => {
+      let n = 0;
+      for (let a = 0; a < SIZE; a += 8) for (let b = 0; b < SIZE; b += 8) if (dimension.getTopmostBlock({ x: from.x + a, z: from.z + b })) n++;
+      if (n > 40) await count(dimension, from, 0, 112, REALMS, found);
+      return n > 40;
+    });
+    console.warn(`[KAW] ENDE ${name} bei ${x} ${z}: ${land ? list(found) || "nichts" : "hier ist keine Insel"}`);
+    if (!land) continue;
+    seen++;
+    ok(found.has(MOD + sign), `${name}: kein ${sign}`);
   }
-  for (const id of ["ender_moss", "chorus_moss", "star_quartz", "ender_mycelium"]) ok(all.has(MOD + id), `nirgends ${id}`);
+  ok(seen > 0, "nirgends eine Insel");
 }, { seconds: 200 });

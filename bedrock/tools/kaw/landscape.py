@@ -300,8 +300,8 @@ class Landscape:
 
     def column(self, name: str, body, head, above_water: int) -> str:
         """Eine Säule vom Grund bis knapp unter die Wasseroberfläche. (Die Rankpflanzen-Features von Bedrock setzen bei eigenen Blöcken nur die Spitze.)"""
-        # (vom Fuß aus gezählt: für „q.above_top_solid“ wäre schon der erste gesetzte Stängel fester Grund)
-        top = f"(q.heightmap(v.originx, v.originz) - v.originy - {above_water})"
+        # (vom Fuß aus gezählt: für „q.above_top_solid“ wäre schon der erste gesetzte Stängel fester Grund; ausgelassene Stellen liegen bei −999)
+        top = f"(v.originy < -64 ? -1 : q.heightmap(v.originx, v.originz) - v.originy - {above_water})"
         parts = []
         for part, block in (("stem", body), ("tip", head)):
             one = self.world.feature(f"{name}_{part}_block", "single_block_feature", {"places_block": block, "enforce_placement_rules": False, "enforce_survivability_rules": False,
