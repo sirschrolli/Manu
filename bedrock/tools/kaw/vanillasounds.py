@@ -39,6 +39,7 @@ WORDS = {
 }
 
 EXACT = {
+    **{f"item.goat_horn.sound.{i}": f"horn.call.{i}" for i in range(8)},
     # Umgebung, Musik, Oberfläche
     "ambient.soul_sand_valley.additions": "ambient.soulsand_valley.additions", "ambient.soul_sand_valley.loop": "ambient.soulsand_valley.loop",
     "ambient.soul_sand_valley.mood": "ambient.soulsand_valley.mood", "ambient.underwater.loop.additions": "ambient.underwater.additions",
@@ -220,6 +221,19 @@ def file(java: str) -> str | None:
             if known is None or path in known:
                 return path
     return None
+
+
+def in_scripts(folder: Path) -> set:
+    """Alle Namen von Klängen aus Java, die unsere Scripts nennen: „minecraft:item.goat_horn.sound.3“ überall, ohne „minecraft:“ in den üblichen Bereichen."""
+    found = set()
+    for f in folder.rglob("*.js"):
+        if f.relative_to(folder).parts[0] in ("data", "schau"):
+            continue
+        for name in re.findall(r'"(minecraft:[a-z_]+(?:\.[a-z0-9_]+){2,}|(?:entity|block|item|ui|event|ambient|weather)(?:\.[a-z0-9_]+){2,})"', f.read_text(encoding="utf-8")):
+            plain = name.removeprefix("minecraft:")
+            if not re.search(r"(^|\.)(kingdomsatwar|minecraft)(\.|$)", plain):
+                found.add(plain)
+    return found
 
 
 def used(java_source: Path) -> dict:

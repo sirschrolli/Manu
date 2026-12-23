@@ -2,7 +2,8 @@
 
 Der Server nimmt jede Klang-, Teilchen- und Nebelkennung ohne Murren an, und das Spiel schweigt oder zeigt nichts, wenn es sie nicht gibt. Darum prüft dieses
 Werkzeug selbst:
-1. Klänge: jede Kennung, die Verzeichnis, Stimmen, Tabellen oder Scripts nennen, gibt es; jede Tondatei liegt da und wird gebraucht; nichts doppelt; Größe
+1. Klänge: jede Kennung, die Verzeichnis, Stimmen, Tabellen oder Scripts nennen, gibt es (Scripts mit Namen aus Java, wie core/sounds.js sie übersetzt); jede
+   Tondatei liegt da und wird gebraucht; nichts doppelt; Größe
 2. Teilchen: gegen Mojangs Schema, jede Formel wird wirklich gerechnet, jedes Bild liegt da
 3. Nebel und Himmel: gegen Mojangs Schema, jede genannte Nebelkennung gibt es
 4. mit --ton (braucht KAW_JAVA, dauert Minuten): jede umgerechnete Tondatei gegen ihr Original – Länge, Pegel nach dem Ohr, Spitzen, Nahtstelle der Schleifen
@@ -162,6 +163,98 @@ def check_sounds(bp, rp, with_files):
             if name.split(".")[1] in ("music", "ambience", "ambient", "entity", "boss", "block", "item", "event", "spell") and name not in known and not is_text(rp, name):
                 hints.append(f"{f.relative_to(bp)}: „{name}“ ist weder Klang noch Text")
     return known
+
+
+# ------------------------------------------------------------------------------------------------------------------------ Namen in den Scripts
+
+
+def calls(text, names):
+    """Alle Aufrufe `name(…)` samt ihren Argumenten als Text."""
+    for m in re.finditer(rf"(?<![\w$])(?:{names})\(", text):
+        depth, quote, i = 1, "", m.end()
+        while i < len(text) and depth:
+            c = text[i]
+            if quote:
+                if c == "\\":
+                    i += 1
+                elif c == quote:
+                    quote = ""
+            elif c in "\"'`":
+                quote = c
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            i += 1
+        yield text.count("\n", 0, m.start()) + 1, text[m.end():i - 1]
+
+
+SOUND_HEADS = "entity|block|item|ambient|music|intro|boss|event|ui|weather|particle"
+
+
+def check_names(bp, rp, known, particles):
+    """Jeder Klang und jedes Teilchen, das ein Script beim Namen nennt, muss es geben – sonst steht zur Spielzeit ein Fehler im Protokoll, oder es bleibt still."""
+    table, dust = bp / "scripts/data/sounds.js", bp / "scripts/data/particles.js"
+    if not table.is_file() or not dust.is_file():
+        return
+    own = {f"{head}.{word}" for head, text in exported(table, "OWN").items() for word in text.split()[::2]}
+    vanilla, constants = exported(table, "VANILLA"), dict(exported(table, "CONSTANTS"))
+    for name in vanilla:
+        parts = name.split(".")
+        constants.setdefault("_".join(parts), name)
+        constants.setdefault("_".join(parts[1:]), name)
+    java = exported(dust, "PARTICLES")
+    theirs = set()
+    if SAMPLES.exists():
+        for f in (SAMPLES / "resource_pack/particles").glob("*.json"):
+            theirs |= set(re.findall(r'"identifier"\s*:\s*"([^"]+)"', f.read_text(encoding="utf-8-sig")))
+
+    def sound(name):
+        plain = name.split(":", 1)[-1]
+        if name.startswith("kaw."):
+            return name in known
+        if plain in own or name in known or plain in known:
+            return True
+        if any(e.startswith(plain + ".") for e in own):               # nur der Anfang: „entity.hour_warden“, daran hängt das Script „.roar“
+            return True
+        if name.startswith(f"{MOD}:"):
+            return False
+        if plain in vanilla:
+            return True
+        return bool(re.search("[A-Z]", plain)) and plain.rsplit(".", 1)[-1].lower() in constants
+
+    def mote(name):
+        if name.startswith(f"{MOD}:"):
+            return name in particles
+        return re.split(r"[:.]", name)[-1].lower() in java or name in theirs
+
+    seen = set()
+    for f in sorted((bp / "scripts").rglob("*.js")):
+        where = f.relative_to(bp / "scripts")
+        if where.parts[0] in ("tests", "schau") or where.as_posix() in ("data/sounds.js", "data/particles.js"):
+            continue
+        text = re.sub(r"(?m)(^|\s)//.*$", "", re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), f.read_text(encoding="utf-8"), flags=re.S))
+        # Klänge: alles, was wie einer aussieht (Texte heißen anders: Dort steht die Mod oder Minecraft im Schlüssel) …
+        for m in re.finditer(rf'"((?:{MOD}:|minecraft:)?(?:{SOUND_HEADS})\.[a-z0-9_]+(?:\.[a-z0-9_]+)*)"', text):
+            name = m.group(1)
+            if re.search(rf"\.({MOD}|minecraft)\b", name) or name in seen:
+                continue
+            seen.add(name)
+            if not sound(name) and not is_text(rp, name):
+                faults.append(f"scripts/{where}:{text.count(chr(10), 0, m.start()) + 1}: Klang {name} gibt es nicht")
+        # … und die Konstanten von Java in Aufrufen
+        for line, args in calls(text, r"(?:[\w.]+\.)?(?:sound|snd|soundTo|soundId|playSound)"):
+            for name in re.findall(r'(?<!== )"((?:SoundEvents\.)?[A-Z][A-Z0-9_]{3,})"(?! ===)', args):
+                if not sound(name):
+                    faults.append(f"scripts/{where}:{line}: Klang {name} gibt es nicht")
+        for line, args in calls(text, r"particle|fx|ring|line"):
+            for name in re.findall(r'^\s*[\w.]+(?:\([^()]*\))?(?:\.\w+)*\s*,\s*"([\w:.]+)"', args):
+                if "core/fx.js" in text and not mote(name) and (name.isupper() or ":" in name or re.search(r"\bparticle\b[^;]*core/fx\.js", text)):
+                    faults.append(f"scripts/{where}:{line}: Teilchen {name} gibt es nicht")
+        for line, args in calls(text, r"[\w.]*\.spawnParticle"):
+            for name in re.findall(r'^\s*"([\w:.]+)"', args):
+                if name not in particles | theirs:
+                    faults.append(f"scripts/{where}:{line}: Teilchen {name} gibt es nicht")
 
 
 _texts = {}
@@ -332,6 +425,7 @@ def main():
     files = list((rp / "sounds").rglob("*.ogg"))
     known = check_sounds(bp, rp, bool(files))
     particles = check_particles(bp, rp)
+    check_names(bp, rp, known, particles)
     fogs = check_fogs(bp, rp)
     if a.ton:
         check_audio(rp, a.quelle)

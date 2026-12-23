@@ -1,7 +1,7 @@
 """Himmel, Nebel und Luft der eigenen Biome, aus den Biomen und Welten der Java-Mod (worldgen/biome, dimension, dimension_type).
 
-- `fog_id("shadow_forest")` -> „kingdomsatwar:fog_shadow_forest“: Den Nebel gibt es für jedes Biom der Java-Mod, auch wenn es in Bedrock (noch) kein Biom ist;
-  dann kann ihn ein Script mit `player.fogSettings.push(…)` setzen.
+- `fog_id("ashlands")` -> „kingdomsatwar:fog_ashlands“: Den Nebel gibt es auch für Biome, die in Bedrock keine sind (die Länder um die Drachennester); dann
+  setzt ihn ein Script mit `player.fogSettings.push(…)`, siehe ambience/biomes.js. Nur die Gegenden der eigenen Welten macht worlds.py selbst.
 - Legt ein anderes Thema ein Biom an (bp/biomes/<name>.json), bekommt es hier von selbst seine Farben (rp/biomes/<name>.client_biome.json), sofern das Thema
   sie nicht selbst schreibt. Niemand muss dafür etwas eintragen; dieser Schritt läuft nach allen, die Biome anlegen.
 - scripts/data/air.js: was in der Luft schwebt und Bedrock nicht von selbst kann (Feenfunken, Sporen, Glühwürmchen …); ambience/biomes.js lässt es schweben."""
@@ -92,8 +92,8 @@ def run(ctx):
     skies = Skies(ctx)
     fogs = looks = 0
     for name in skies.biomes:
-        # wer sein Biom selbst einfärbt (Oberwelt, Kampfwelten), schreibt auch seinen Nebel
-        if (ctx.rp / f"fogs/{name}.json").exists():
+        # wer sein Biom selbst einfärbt (Oberwelt, Kampfwelten), schreibt auch seinen Nebel; die Gegenden der eigenen Welten macht worlds.py (land_…)
+        if (ctx.rp / f"fogs/{name}.json").exists() or (ctx.rp / f"fogs/land_{name}.json").exists():
             continue
         ctx.write("rp", f"fogs/{name}.json", skies.fog(name))
         fogs += 1

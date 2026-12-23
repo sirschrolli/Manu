@@ -171,10 +171,17 @@ def run(ctx):
         level = kind.get("attributes", {}).get("minecraft:gameplay/sky_light_level")
         if level is not None:
             light[f"{MOD}:{name}"] = round(max(0.0, min(1.0, (level - 5) / 9)), 2)
+    # Eigene Welten haben in Bedrock ein einziges Biom, das so heißt wie die Welt: Dort gilt die Hauptgegend, bis das Weltenthema eine nennt (ambience/land.js)
+    from .worlds import WORLDS
+    homes = {f"{MOD}:{name}": w["biome"] for name, w in WORLDS.items()}
+    for home in homes.values():
+        if f"{MOD}:{home}" not in biomes:
+            ctx.warn(f"Klangwelt: {home} hat keine")
     line = lambda d: json.dumps(d, separators=(",", ":"))      # noqa: E731
     ctx.write("bp", "scripts/data/ambience.js", "// Erzeugt von tools/kaw/ambience.py: Klangwelten. beds: [Teppich, Lautstärke, Zeit, Anteil drinnen, Faktor bei Regen, Zuwachs in der Höhe];\n"
               "// spots: [Klang, je Minute, Zeit, nächste und weiteste Entfernung, tiefste und größte Höhe über den Augen, nur draußen, Lautstärke, Tonhöhe];\n"
-              "// Zeit: 0 immer, 1 Tag, 2 Nacht, 3 Dämmerung und Nacht. BIOMES, FALLBACKS (nach Merkmalen): Nummer der Klangwelt; DRY: hier regnet es nie; LIGHT: Welten ohne Tageslauf.\n"
+              "// Zeit: 0 immer, 1 Tag, 2 Nacht, 3 Dämmerung und Nacht. BIOMES, FALLBACKS (nach Merkmalen): Nummer der Klangwelt; DRY: hier regnet es nie; LIGHT: Welten ohne Tageslauf;\n"
+              "// HOMES: Biom einer eigenen Welt -> ihre Hauptgegend.\n"
               f"export const PROFILES = [\n{(','+chr(10)).join(line(p) for p in profiles)}\n];\nexport const BIOMES = {line(biomes)};\nexport const FALLBACKS = {line(fallbacks)};\n"
-              f"export const DRY = {line(sorted(dry))};\nexport const LIGHT = {line(light)};\n")
+              f"export const DRY = {line(sorted(dry))};\nexport const LIGHT = {line(light)};\nexport const HOMES = {line(homes)};\n")
     ctx.report(f"{len(reader.profiles)} Klangwelten ({len(profiles)} verschiedene) für {len(biomes)} Biome")

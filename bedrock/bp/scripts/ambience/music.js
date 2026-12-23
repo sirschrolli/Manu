@@ -1,8 +1,7 @@
 // Musik, je Spieler für sich:
 //
 // – Jede Welt hat ihr eigenes Stück (die Oberwelt eines für den Tag, eines für die Nacht). Kurz nach dem Betreten erklingt es, danach im Wechsel mit
-//   Stücken von Minecraft: in den Welten der Mod jedes zweite, in Oberwelt, Nether und End jedes dritte. Die Pausen sind die von Minecraft (zehn bis
-//   zwanzig Minuten). In den drei Welten von Minecraft spielt das Spiel seine Stücke selbst, in den eigenen legen wir auch die auf.
+//   Stücken von Minecraft, die das Spiel selbst auflegt: in den Welten der Mod ist jedes zweite ein eigenes, in Oberwelt, Nether und End etwa jedes dritte.
 // – Kämpft in der Nähe ein Boss, spielt sein Kampfthema. Wer wann welches hört (Nähe, Stufe 2 unter der Hälfte des Lebens, Sieg), sagen die Bosse mit
 //   „fight_music“ an (boss/core/music.js); hier wird nur aufgelegt, übergeblendet und am Ende der Siegesklang gespielt.
 //
@@ -11,7 +10,7 @@
 //   stopBossMusic(players, { victory: true })      … sie endet (mit oder ohne Siegesklang)
 //   playPiece(player, "intro.music")               ein Stück außer der Reihe (Intro); alles andere schweigt, bis es zu Ende ist oder stopPiece(player)
 import { system, world } from "@minecraft/server";
-import { BIOME_MUSIC, BOSSES, PAUSE, PIECES, WORLDS } from "../data/music.js";
+import { BOSSES, PIECES, WORLDS } from "../data/music.js";
 import { ask, on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { soundId } from "../core/sounds.js";
@@ -20,13 +19,16 @@ import { setting } from "./settings.js";
 
 /** So lang dauert ein Stück von Minecraft ungefähr (Ticks); genau weiß es nur das Spiel. */
 const FOREIGN = 4200;
+const VICTORY = "music.victory";
+/** Pausen zwischen zwei Stücken: in Welten mit eigener Musik ein bis drei Minuten, sonst länger – so hält es Bedrock (music_definitions). */
+const PAUSE = { near: [1200, 3600], far: [6000, 12000] };
 /** Kommt jemand so bald in eine Welt zurück, beginnt ihr Stück nicht schon wieder. */
 const FRESH = 12000;
 
 const states = new Map();
 const state = player => {
   let found = states.get(player.id);
-  if (!found) states.set(player.id, (found = { world: undefined, next: 0, until: 0, piece: "", turn: 0, heard: {}, fight: undefined, battle: "", won: false, extra: undefined }));
+  if (!found) states.set(player.id, (found = { world: undefined, next: 0, until: 0, piece: "", heard: {}, fight: undefined, battle: "", won: false, extra: undefined }));
   return found;
 };
 const between = ([low, high]) => low + Math.floor(Math.random() * (high - low));
@@ -51,16 +53,17 @@ function start(player, name, { fade = 1, loop = false, gentle = false } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Welten
-/** Das Stück, das Minecraft an dieser Stelle spielen würde (nach dem Biom, sonst nach der Welt). */
-function foreign(player, theme) {
-  try {
-    return BIOME_MUSIC[player.dimension.getBiome(player.location).id] ?? theme.others;
-  } catch {
-    return theme.others;
-  }
+/** Wann nach dem Ende eines eigenen Stücks das nächste kommt: Dazwischen legt das Spiel seine eigenen auf. */
+function gap(theme) {
+  const pause = theme?.every === 2 ? PAUSE.near : PAUSE.far;
+  let ticks = between(pause);
+  for (let i = 1; i < (theme?.every ?? 1); i++) ticks += FOREIGN + between(pause);
+  return ticks;
 }
 
+/** Beendet ein laufendes Stück der Welt; der Siegesklang darf ausklingen. */
 function silence(player, s, now) {
+  if (s.piece === VICTORY && now < s.until) return;
   if (s.piece && now < s.until) player.stopMusic();
   s.piece = "";
   s.until = now;
@@ -71,30 +74,23 @@ function worlds(player, s, now) {
   if (s.world !== id) {
     silence(player, s, now);
     s.world = id;
-    s.turn = 0;
-    s.next = now + (now - (s.heard[id] ?? -FRESH) < FRESH ? between(PAUSE) : 100 + between([0, 100]));
+    s.next = Math.max(now, s.until) + (now - (s.heard[id] ?? -FRESH) < FRESH ? gap(theme) : 100 + between([0, 100]));
   }
-  if (!theme) return;
-  const wanted = setting(player, "world");
-  // ohne „Musik der Welten“ bleibt die von Minecraft; in dessen Welten spielt das Spiel sie selbst
-  if (!wanted && PIECES[s.piece]) silence(player, s, now);
-  if ((!wanted && !theme.others) || now < s.until || now < s.next) return;
-  if (s.piece) {                                   // eines ist zu Ende: Pause. In den Welten von Minecraft vergehen darin auch dessen Stücke.
+  // Welten ohne eigenes Stück (Kampfwelten, Dungeons) und wer „Musik der Welten“ abschaltet, behalten die von Minecraft
+  if (!theme || !setting(player, "world")) return silence(player, s, now);
+  if (now < s.until || now < s.next) return;
+  if (s.piece) {                                                     // eines ist zu Ende
     s.piece = "";
-    s.next = now + between(PAUSE);
-    if (!theme.others) for (let i = 1; i < theme.every; i++) s.next += FOREIGN + between(PAUSE);
+    s.next = now + gap(theme);
     return;
   }
   if ((theme.dry && underwater(player)) || ask("waiting", { player }, false)) {
     s.next = now + 200;
     return;
   }
-  const own = wanted && (!theme.others || s.turn % theme.every === 0);
-  s.turn++;
-  s.piece = own ? (theme.night && night() ? theme.night : theme.day) : foreign(player, theme);
-  s.until = now + length(s.piece);
-  if (own) s.heard[id] = s.until;
-  start(player, s.piece, { fade: 2, gentle: !theme.others });
+  s.piece = theme.night && night() ? theme.night : theme.day;
+  s.until = s.heard[id] = now + length(s.piece);
+  start(player, s.piece, { fade: 2, gentle: true });
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Kämpfe
@@ -114,12 +110,12 @@ function battle(player, s, now) {
       start(player, piece, { fade: s.battle ? 1.5 : 1, loop: true });
       s.piece = "";
     } else if (own && s.won) {
-      s.piece = "music.victory";
+      s.piece = VICTORY;
       s.until = now + length(s.piece);
       start(player, s.piece, { fade: 0.4 });
     } else {
       player.stopMusic();
-      s.next = now + between(PAUSE);
+      s.next = now + gap(WORLDS[player.dimension.id]);
     }
     s.battle = piece;
   }
@@ -160,7 +156,7 @@ export function stopPiece(player) {
   const s = states.get(player.id);
   if (!s?.extra) return;
   s.extra = undefined;
-  s.next = system.currentTick + between(PAUSE);
+  s.next = system.currentTick + gap(WORLDS[player.dimension.id]);
   if (player.isValid) player.stopMusic();
 }
 
@@ -177,7 +173,7 @@ export function conduct(players, now) {
     if (s.extra) {
       if (now < s.extra.until) continue;
       s.extra = undefined;
-      s.next = now + between(PAUSE);
+      s.next = now + gap(WORLDS[player.dimension.id]);
     }
     if (!battle(player, s, now)) worlds(player, s, now);
   }

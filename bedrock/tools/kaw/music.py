@@ -1,11 +1,9 @@
-"""Musik: welche Welt und welcher Boss welches Stück hat, wie lang jedes dauert und was Minecraft an derselben Stelle spielen würde -> scripts/data/music.js
-(gelesen von ambience/music.js); dazu rp/sounds/music_definitions.json.
-
-Quelle sind WorldMusicThemes.java, BattleThemes.java und die Biome und Welten der Java-Mod."""
+"""Musik: welche Welt und welcher Boss welches Stück hat und wie lang jedes dauert -> scripts/data/music.js (gelesen von ambience/music.js); dazu
+rp/sounds/music_definitions.json. Quelle sind WorldMusicThemes.java und BattleThemes.java. Die Stücke von Minecraft dazwischen spielt das Spiel selbst (nach
+`minecraft:biome_music` im Biom)."""
 import json
 import re
 
-from . import vanillasounds
 from .audio import native_rate
 from .common import MOD
 
@@ -31,14 +29,6 @@ def world_ids(java) -> dict:
     return found
 
 
-def piece_of(attributes: dict) -> str | None:
-    """Das Stück von Minecraft in einem Biom oder einer Welt, als Kennung von Bedrock."""
-    sound = attributes.get("minecraft:audio/background_music", {}).get("default", {}).get("sound")
-    if not isinstance(sound, str) or not sound.startswith("minecraft:"):
-        return None
-    return vanillasounds.bedrock(sound.split(":", 1)[1])
-
-
 def run(ctx, java, ranges):
     lengths = {}
     source = json.loads(ctx.source(f"assets/{MOD}/sounds.json").read_text(encoding="utf-8"))
@@ -50,23 +40,9 @@ def run(ctx, java, ranges):
 
     ids = world_ids(java)
     themes = (java.base / "world/music/WorldMusicThemes.java").read_text(encoding="utf-8")
-    worlds, pauses = {}, set()
+    worlds = {}
     for key, day, night, every, dry in re.findall(r"themes\.put\(([\w.]+), new Theme\(\"([\w.]+)\", (?:\"([\w.]+)\"|null), (\d+), (true|false)\)\)", themes):
-        own = ids[key]
-        world = {"day": day, **({"night": night} if night else {}), "every": int(every), **({"dry": True} if dry == "true" else {})}
-        if own.startswith(MOD):
-            world["others"] = piece_of(ctx.data("dimension_type")[own.split(":")[1]].get("attributes", {})) or "music.game"
-        worlds[own] = world
-    biomes = {}
-    for name, biome in ctx.data("worldgen/biome").items():
-        attributes = biome.get("attributes", {})
-        piece = piece_of(attributes)
-        if piece:
-            biomes[f"{MOD}:{name}"] = piece
-            default = attributes["minecraft:audio/background_music"]["default"]
-            pauses.add((default["min_delay"], default["max_delay"]))
-    if len(pauses) != 1:
-        ctx.warn(f"Musik: verschiedene Pausen {sorted(pauses)}")
+        worlds[ids[key]] = {"day": day, **({"night": night} if night else {}), "every": int(every), **({"dry": True} if dry == "true" else {})}
 
     battles = (java.base / "world/music/BattleThemes.java").read_text(encoding="utf-8")
     bosses = {}
@@ -83,9 +59,8 @@ def run(ctx, java, ranges):
         ctx.warn(f"Musik: Stück {piece} fehlt")
     line = lambda d: json.dumps(d, separators=(",", ":"))      # noqa: E731
     ctx.write("bp", "scripts/data/music.js", "// Erzeugt von tools/kaw/music.py. PIECES: eigene Stücke und ihre Dauer in Sekunden; WORLDS: Stück jeder Welt (every: jedes wievielte ist ein\n"
-              "// eigenes, dry: nicht unter Wasser, others: das von Minecraft dort); BIOME_MUSIC: das von Minecraft je Biom; BOSSES: Kampfthema je Wesen; PAUSE in Ticks.\n"
-              f"export const PIECES = {line(lengths)};\nexport const WORLDS = {line(worlds)};\nexport const BIOME_MUSIC = {line(biomes)};\nexport const BOSSES = {line(bosses)};\n"
-              f"export const PAUSE = {line(list(min(pauses, default=(12000, 24000))))};\n")
+              "// eigenes, dry: nicht unter Wasser); BOSSES: Kampfthema je Wesen.\n"
+              f"export const PIECES = {line(lengths)};\nexport const WORLDS = {line(worlds)};\nexport const BOSSES = {line(bosses)};\n")
     # In der Schöpfung (Kampf gegen Schrolli) spielt ihre stille Musik fast ohne Pause
     ctx.write("rp", "sounds/music_definitions.json", {"kaw_creation": {"event_name": "kaw.music.creation", "min_delay": 10, "max_delay": 30}})
     ctx.report(f"{len(lengths)} Musikstücke")

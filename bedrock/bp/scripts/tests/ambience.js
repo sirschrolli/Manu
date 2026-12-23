@@ -12,6 +12,7 @@ import { soundId, soundReach, soundVolume } from "../core/sounds.js";
 import { PARTICLES } from "../data/particles.js";
 import { OWN, VANILLA } from "../data/sounds.js";
 import { HITS, VOICES } from "../data/voices.js";
+import { enter, PEOPLED, strike } from "../world/places.js";
 import { answers, probe } from "./lib/probe.js";
 
 /** Reicht Aufrufe an die Welt weiter und merkt sich, was ankam und was scheiterte (fx.js schluckt Fehler, damit nichts anhält). */
@@ -153,16 +154,13 @@ probe("Musik der Welten", async ({ ok, equal, player, dimension }) => {
   const fae = listener("kingdomsatwar:fae_realm"), over = listener("minecraft:overworld"), off = listener("kingdomsatwar:fae_realm", { world: false }), quiet = listener("minecraft:overworld", { world: false });
   const all = [fae, over, off, quiet];
   let now = hours(all, 0, 1);
-  equal(fae.log, ["kaw.music.fae_realm"], "Feenwelt: zuerst ihr eigenes Stück");
+  equal(fae.log, ["dann kaw.music.fae_realm"], "Feenwelt: zuerst ihr eigenes Stück");
   equal(over.log, ["dann kaw.music.overworld_day"], "Oberwelt: zuerst ihr Tagstück, das laufende spielt zu Ende");
   now = hours(all, now, 240);
-  equal([...new Set(fae.log)].sort(), ["kaw.music.fae_realm", "music.overworld.cherry_grove"], "Feenwelt: im Wechsel mit Minecraft");
-  ok(fae.log.every((piece, i) => (i % 2 === 0) === (piece === "kaw.music.fae_realm")), "Feenwelt: jedes zweite ist ein eigenes");
-  // je Stück rund zwei bis dreieinhalb Minuten, dazwischen zehn bis zwanzig
-  ok(fae.log.length >= 10 && fae.log.length <= 21, `Feenwelt: ${fae.log.length} Stücke in vier Stunden`);
-  ok(over.log.length >= 3 && over.log.length <= 7, `Oberwelt: ${over.log.length} eigene Stücke in vier Stunden`);
-  equal([...new Set(off.log)], ["music.overworld.cherry_grove"], "ohne „Musik der Welten“ nur Minecraft");
-  equal(quiet.log, [], "in der Oberwelt dann gar keins von uns");
+  equal([...new Set(fae.log)], ["dann kaw.music.fae_realm"], "Feenwelt: dazwischen legt das Spiel seine Stücke auf");
+  ok(fae.log.length >= 20 && fae.log.length <= 32, `Feenwelt: ${fae.log.length} eigene Stücke in vier Stunden (alle acht bis elf Minuten eins)`);
+  ok(over.log.length >= 5 && over.log.length <= 11, `Oberwelt: ${over.log.length} eigene Stücke in vier Stunden (alle halbe Stunde eins)`);
+  equal([off.log, quiet.log], [[], []], "ohne „Musik der Welten“ keins von uns");
   world.setTimeOfDay(18000);
   const late = listener("minecraft:overworld");
   now = hours([late], now, 1);
@@ -170,7 +168,7 @@ probe("Musik der Welten", async ({ ok, equal, player, dimension }) => {
   // eine andere Welt: Das laufende Stück endet, das der neuen beginnt
   late.dimension = { ...late.dimension, id: "kingdomsatwar:urmeer" };
   now = hours([late], now, 1);
-  equal(late.log.slice(1), ["still", "kaw.music.urmeer"], "Weltwechsel");
+  equal(late.log.slice(1), ["still", "dann kaw.music.urmeer"], "Weltwechsel");
   world.setTimeOfDay(time);
   equal(battlePieces("fire_dragon_boss"), ["music.battle_dragon_1", "music.battle_dragon_2"], "Drachen haben das Drachenthema");
   equal(battlePieces("kingdomsatwar:gorrak"), ["music.battle_warrior_1", "music.battle_warrior_2"], "Mini-Boss");
@@ -242,7 +240,7 @@ function ears(dimension, at, settings = {}) {
   return {
     id: `papier${++papers}`, name: "Papier", isValid: true, isInWater: false, dimension, location: at, heard, beds, getDynamicProperty: key => saved[key],
     setDynamicProperty: (key, value) => void (saved[key] = value), getHeadLocation: () => ({ x: at.x, y: at.y + 1.6, z: at.z }),
-    getViewDirection: () => ({ x: 1, y: 0, z: 0 }), drifting: [], spawnParticle(id) { this.drifting.push(id); },
+    fogSettings: { remove() {}, push() {}, getTags: () => [] }, getViewDirection: () => ({ x: 1, y: 0, z: 0 }), drifting: [], spawnParticle(id) { this.drifting.push(id); },
     playSound(id, { volume, location, pitch, loopCount }) {
       if (loopCount !== -1) return void heard.push({ id, volume, location, pitch });
       const bed = { volume, fade: (_, target) => void (bed.volume = target), stop: () => void beds.delete(id) };
@@ -308,12 +306,12 @@ probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
   ok(!roofedAt(dimension, here.x, here.y + 1.6, here.z), "Laub ist kein Dach");
   dimension.runCommand(`fill ${at.x - 7} ${at.y + 4} ${at.z - 7} ${at.x + 7} ${at.y + 5} ${at.z + 7} air`);
   // Weltwechsel, Regler auf null, Nether
-  outside.dimension = place("kingdomsatwar:void_expanse", "kingdomsatwar:the_void");
+  outside.dimension = place("kingdomsatwar:the_void", "kingdomsatwar:the_void");   // in Bedrock ein einziges Biom
   outside.heard.length = 0;
   now = minutes(outside, now, 0.1);
   equal([...outside.beds.keys()].sort(), ["kaw.ambient.bed.void_hum", "kaw.ambient.bed.void_wind"], "in der Leere summt es");
   ok(/void|star_song|sparkle|rock_grind|deep_moan/.test(outside.heard[0]?.id), `Gruß der Leere: ${outside.heard[0]?.id}`);
-  const off = ears(place("kingdomsatwar:fae_meadows", "kingdomsatwar:fae_realm"), here, { biomes: 0 });
+  const off = ears(place("kingdomsatwar:fae_realm", "kingdomsatwar:fae_realm"), here, { biomes: 0 });
   await wait(15);                                                    // der Teilchenvorrat füllt sich in wirklichen Ticks
   minutes(off, 0, 1);
   equal(off.heard.length + off.beds.size, 0, "Regler auf null: Stille");
@@ -325,4 +323,23 @@ probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
   minutes(strange, 0, 0.1);
   equal([...strange.beds.keys()], ["kaw.ambient.bed.wind_dry"], "unbekanntes Biom: nach dem Namen");
   world.setTimeOfDay(time);
+}, { seconds: 40 });
+
+probe("Am Drachennest", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  await wait(45);
+  const before = surroundings(me).biome;
+  equal([before, me.fogSettings.getTags().includes("kaw_nest")], [dimension.getBiome(me.location).id, false], "zuerst das Biom der Welt, kein eigener Dunst");
+  // ein Nest im Verzeichnis der Orte, ohne es zu bauen: Bewohner gelten als schon da
+  enter("overworld", 0, 0, { k: "fire_dragon_lair", v: 0, p: [0, at.y - 2, 0], s: PEOPLED }, "t");
+  try {
+    for (let i = 0; i < 12 && surroundings(me).haze !== "kingdomsatwar:ashlands"; i++) await wait(20);
+    equal(surroundings(me).biome, "kingdomsatwar:ashlands", "im Nest klingt es nach Aschlanden");
+    equal([me.fogSettings.getTags().includes("kaw_nest"), JSON.stringify(me.fogSettings.getStack()).includes("fog_ashlands")], [true, true], "und ihr Dunst liegt darüber");
+    ok([...surroundings(me).beds.keys()].some(bed => ["lava", "embers", "wind_dry"].includes(bed)), `Glut und Lava: ${[...surroundings(me).beds.keys()]}`);
+  } finally {
+    strike("overworld", 0, 0, "t");
+  }
+  for (let i = 0; i < 12 && surroundings(me).haze; i++) await wait(20);
+  equal([surroundings(me).biome, me.fogSettings.getTags().includes("kaw_nest")], [before, false], "draußen ist beides wieder fort");
 }, { seconds: 40 });

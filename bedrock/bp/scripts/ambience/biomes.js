@@ -14,7 +14,8 @@ import { everyone } from "../core/everyone.js";
 import { particle, soundTo } from "../core/fx.js";
 import { soundReach } from "../core/sounds.js";
 import { read } from "../core/store.js";
-import { every, guard } from "../core/time.js";
+import { every, guard, report } from "../core/time.js";
+import { lairOf, landOf } from "./land.js";
 import { setting } from "./settings.js";
 
 /** So oft (Ticks) kommt jeder Spieler dran. */
@@ -37,6 +38,7 @@ const SOLID = { maxDistance: 64, includeLiquidBlocks: false, includePassableBloc
 const RINGS = [[[2, 0], [-2, 0], [0, 2], [0, -2]], [[5, 0], [-5, 0], [0, 5], [0, -5]]];
 
 const dry = new Set(DRY);
+const HAZE = "kaw_nest";
 const clamp = value => Math.max(0, Math.min(1, value));
 const between = ([low, high]) => low + Math.random() * (high - low);
 
@@ -53,7 +55,7 @@ const state = player => {
   if (!s) {
     states.set(player.id, (s = {
       dimension: "", biome: "", profile: undefined, beds: new Map(), gates: new Map(), last: new Map(), next: 0, welcome: false, storm: 0, stormUntil: 0, ring: 0,
-      rings: [1, 1], roofed: false, outdoor: 1, buried: 0, day: 1, rain: 0, altitude: 0, under: 0,
+      rings: [1, 1], roofed: false, haze: undefined, outdoor: 1, buried: 0, day: 1, rain: 0, altitude: 0, under: 0,
     }));
   }
   return s;
@@ -63,17 +65,18 @@ const state = player => {
 const TAGS = [["nether"], ["the_end", "end"], ["ocean", "sea"], ["river", "river"], ["beach", "beach"], ["taiga", "conifers"], ["forest", "woodland"], ["jungle", "woodland"],
   ["mountains", "peaks"], ["extreme_hills", "peaks"], ["mountain", "peaks"], ["mesa", "dry"], ["savanna", "dry"]];
 const found = new Map();
-/** Nummer der Klangwelt; für unbekannte Biome nach dem Namen ohne Zusatz („desert_hills“ -> „desert“), sonst nach Merkmalen. Der Nether klingt von selbst. */
-function profileOf(biome) {
-  let number = found.get(biome.id);
-  if (number !== undefined || found.has(biome.id)) return number;
-  number = BIOMES[biome.id] ?? BIOMES[biome.id.replace(/(_hills|_mutated|_plateau|_stone|_bryce)+$/, "")];
+/** Nummer der Klangwelt zu einem Biom der Java-Mod; für unbekannte nach dem Namen ohne Zusatz („desert_hills“ -> „desert“), sonst nach Merkmalen. Der Nether
+ *  klingt von selbst. */
+function profileOf(land, biome) {
+  let number = found.get(land);
+  if (number !== undefined || found.has(land)) return number;
+  number = BIOMES[land] ?? BIOMES[land.replace(/(_hills|_mutated|_plateau|_stone|_bryce)+$/, "")];
   if (number === undefined) {
     const tags = biome.getTags().map(tag => tag.replace(/^minecraft:/, ""));
     const match = TAGS.find(([tag]) => tags.includes(tag));
     number = match ? FALLBACKS[match[1]] : FALLBACKS.grassland;
   }
-  found.set(biome.id, number);
+  found.set(land, number);
   return number;
 }
 
@@ -272,6 +275,21 @@ function air(player, rows) {
   }
 }
 
+/** Um ein Drachennest liegt sein eigener Dunst (Nebel der anderen Biome bringt das Biom selbst mit). Ein Ereignis (Sandsturm, Blutmond) geht vor. */
+function haze(player, s) {
+  const lair = lairOf(player) ?? "";
+  if (lair === s.haze) return;
+  try {
+    if (s.haze !== "") player.fogSettings.remove(HAZE);              // beim ersten Mal auch, was vom letzten Besuch der Welt geblieben ist
+    s.haze = "";
+    if (!lair || player.fogSettings.getTags().includes("kaw_ereignis")) return;
+    player.fogSettings.push(lair.replace(":", ":fog_"), HAZE);
+    s.haze = lair;
+  } catch (error) {
+    report("Dunst am Nest", error);
+  }
+}
+
 export function listen(player, now) {
   const s = state(player), volume = setting(player, "biomes") / 100;
   const { dimension } = player;
@@ -287,19 +305,21 @@ export function listen(player, now) {
   } catch {
     return;                                                          // außerhalb der Welt oder noch nicht geladen
   }
+  const land = landOf(player, biome);
   let fresh = false;
-  if (biome.id !== s.biome && !first) {                              // erst, wenn er dort bleibt: An einer Grenze soll nichts flackern
-    s.biome = biome.id;
+  if (land !== s.biome && !first) {                                  // erst, wenn er dort bleibt: An einer Grenze soll nichts flackern
+    s.biome = land;
   } else {
-    s.biome = biome.id;
-    const profile = profileOf(biome);
+    s.biome = land;
+    haze(player, s);
+    const profile = profileOf(land, biome);
     if (profile !== s.profile) {
       s.profile = profile;
       fresh = s.welcome = profile !== undefined;
       s.next = Math.min(s.next, now);
     }
   }
-  const rows = AIR[biome.id];
+  const rows = AIR[land];
   if (rows) air(player, rows);
   if (volume <= 0) {                                                 // Regler auf null: still, und beim Aufdrehen beginnt alles von vorn
     s.profile = undefined;

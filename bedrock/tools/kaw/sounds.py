@@ -8,7 +8,7 @@ audio.py), die Stimmen der Wesen (rp/sounds.json) und die Tabellen für core/sou
 import json
 
 from . import audio, music, vanillasounds, voices
-from .common import MOD
+from .common import BEDROCK, MOD
 from .javacode import JavaCode
 
 #: Sprüche der Soldaten: Seit 0.79 schweigen die Truppen (Einstellung soldierVoices, ab Werk aus) – in Bedrock gibt es sie nicht
@@ -111,10 +111,11 @@ def table(ranges: dict) -> str:
     return json.dumps({k: " ".join(v) for k, v in groups.items()}, separators=(",", ":"))
 
 
-def vanilla_table(java: JavaCode, ctx) -> dict:
-    """Alle Klänge von Minecraft, die der Java-Quelltext oder ein Wesen nennt -> Kennung in Bedrock (die feste Tabelle ganz, damit auch
-    künftige Aufrufe passen)."""
+def vanilla_table(java: JavaCode, ctx, own) -> dict:
+    """Alle Klänge von Minecraft, die der Java-Quelltext, ein Wesen oder eines unserer Scripts nennt -> Kennung in Bedrock (die feste Tabelle ganz, damit
+    auch künftige Aufrufe passen)."""
     names = {java.vanilla_name(c) for c in vanillasounds.used(java.base)}
+    names |= {n for n in vanillasounds.in_scripts(BEDROCK / "bp/scripts") if n not in own and not any(e.startswith(n + ".") for e in own) and n not in vanillasounds.names()}
     for entity in ctx.entities.values():
         names |= {s.split(":", 1)[1] for s in (entity.get("sounds") or {}).values() if s and s.startswith("minecraft:")}
     names |= set(vanillasounds.EXACT)
@@ -131,7 +132,7 @@ def run(ctx):
     ranges, wanted = definitions(ctx, java.loudness)
     ctx.write("bp", "scripts/data/sounds.js", "// Erzeugt von tools/kaw/sounds.py: eigene Klänge mit ihrer Reichweite in Blöcken (0: überall gleich laut) und die Klänge von Minecraft,\n"
               "// Kennung der Java-Fassung -> Kennung in Bedrock („“: dort stumm).\n"
-              f"export const OWN = {table(ranges)};\nexport const VANILLA = {json.dumps(vanilla_table(java, ctx), separators=(',', ':'))};\n"
+              f"export const OWN = {table(ranges)};\nexport const VANILLA = {json.dumps(vanilla_table(java, ctx, ranges), separators=(',', ':'))};\n"
               f"export const CONSTANTS = {json.dumps(vanillasounds.CONSTANTS, separators=(',', ':'))};\n")
     voices.run(ctx, java, ranges)
     music.run(ctx, java, ranges)
