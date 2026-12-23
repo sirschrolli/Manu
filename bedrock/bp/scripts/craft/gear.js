@@ -1,10 +1,11 @@
 // Was Schmiedegüte, Runen, eigene Verzauberungen und Flüche an einem Stück bewirken. Waffen rechnen beim Treffer, Rüstungen und alles, was der
 // Spieler an sich trägt, laufen über die Werte (core/stats.js): Nachgesehen wird, sobald das Spiel eine Änderung im Inventar oder in der Hand meldet.
 import { system, world } from "@minecraft/server";
+import { XP } from "../data/craft_nature.js";
 import { GRADES } from "../data/recipes_forge.js";
 import { armorLets, armorPoints } from "../core/armor.js";
 import { answer, ask, emit } from "../core/bus.js";
-import { alive, heal, hurt } from "../core/combat.js";
+import { alive, culprit, heal, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { apply } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
@@ -117,17 +118,14 @@ export function toll(player) {
   for (let i = 0; i < 5; i++) particle(player.dimension, "kingdomsatwar:effect", { x: player.location.x + rand(-0.25, 0.25), y: player.location.y + rand(0.6, 1.2), z: player.location.z + rand(-0.25, 0.25) }, { "variable.color": { red: 0.54, green: 0.06, blue: 0.06 } });
 }
 
-// Rune der Weisheit: anderthalbmal so viel Erfahrung – die halbe Menge obendrauf, so viel wie das Wesen gab
+/** Wie viel Erfahrung (für Verzauberungen) ein Wesen gibt: eigene aus dem Paket, von Minecraft Ungeheuer fünf und Tiere zwei. */
+export const xpOf = entity => XP[entity.typeId] ?? (family(entity, "monster") ? 5 : family(entity, "mob") && !family(entity, "villager") ? 2 : 0);
+// Rune der Weisheit: anderthalbmal so viel Erfahrung – die halbe Menge legen wir dazu
 world.afterEvents.entityDie.subscribe(guard("Ansuz", ({ deadEntity, damageSource }) => {
-  const killer = damageSource.damagingEntity;
-  if (!isPlayer(killer) || !killer.isValid || damageSource.damagingProjectile) return;
-  if (runeOf(killer.getComponent("minecraft:equippable").getEquipment("Mainhand")) !== "ansuz") return;
-  const { dimension, location } = deadEntity;
-  // die Kugeln des Spiels liegen gleich darauf dort: jede zweite bekommt eine Schwester
-  later(2, () => {
-    const orbs = dimension.getEntities({ type: "minecraft:xp_orb", location, maxDistance: 2.5 });
-    for (let i = 0; i < Math.ceil(orbs.length / 2); i++) dimension.spawnEntity("minecraft:xp_orb", location);
-  }, "Ansuz");
+  const killer = culprit(damageSource);
+  if (!isPlayer(killer) || !deadEntity.isValid || runeOf(killer.getComponent("minecraft:equippable").getEquipment("Mainhand")) !== "ansuz") return;
+  const xp = xpOf(deadEntity), more = Math.round(xp * 1.5) - xp;
+  if (more > 0) deadEntity.dimension.spawnXp(deadEntity.location, more);
 }));
 
 // ------------------------------------------------------------------------------------------- Haltbarkeit

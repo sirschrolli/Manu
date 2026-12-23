@@ -28,7 +28,13 @@ async function show(form, player) {
 async function waitFor(form, player) {
   for (let i = 0; i < 60; i++) {
     if (!player.isValid) return undefined;
-    const response = await form.show(player);
+    let response;
+    try {
+      response = await form.show(player);
+    } catch (error) {
+      if (!player.isValid) return undefined;                          // er ging, während es offen war
+      throw error;
+    }
     if (response.canceled && response.cancelationReason === FormCancelationReason.UserBusy) {
       await system.waitTicks(5);
       continue;

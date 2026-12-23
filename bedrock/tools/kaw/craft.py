@@ -247,6 +247,33 @@ def pieces(ctx) -> None:
     ctx.report(f"{len(table)} Stücke")
 
 
+def wisdom(ctx) -> None:
+    """Wie viel Erfahrung jedes Wesen des Pakets gibt (Rune der Weisheit) und welche eigenen Blöcke leuchten (die Fallen mögen es dunkel)."""
+    table = {}
+    for file in sorted((ctx.bp / "entities").glob("*.json")):
+        entity = json.loads(file.read_text(encoding="utf-8")).get("minecraft:entity")
+        reward = entity and entity.get("components", {}).get("minecraft:experience_reward", {}).get("on_death")
+        if not reward:
+            continue
+        chance = re.search(r"random_integer\((\d+), (\d+)\)", reward)
+        number = re.search(r"\? *(\d+)", reward)
+        xp = int(number[1]) if number else round(sum(map(int, chance.groups())) / 2) if chance else 0
+        if xp:
+            table[entity["description"]["identifier"]] = xp
+    lamps = {}
+    for file in sorted((ctx.bp / "blocks").glob("*.json")):
+        text = file.read_text(encoding="utf-8")
+        if "light_emission" not in text:
+            continue
+        block = json.loads(text)["minecraft:block"]
+        light = max([block.get("components", {}).get("minecraft:light_emission", 0), *(p.get("components", {}).get("minecraft:light_emission", 0) for p in block.get("permutations", []))])
+        if light >= 9:
+            lamps[block["description"]["identifier"]] = light
+    ctx.write("bp", "scripts/data/craft_nature.js", "// Erfahrung je Wesen und Licht je Block – erzeugt von tools/kaw/craft.py, nicht von Hand ändern.\n"
+              f"export const XP = {json.dumps(table, separators=(',', ':'))};\nexport const LAMPS = {json.dumps(lamps, separators=(',', ':'))};\n")
+    ctx.report(f"{len(table)} Wesen mit Erfahrung, {len(lamps)} Leuchten")
+
+
 #: Spielarten, die Bedrock als eigene Biome führt und Java nicht (mehr) kennt
 VARIANTS = {
     "bamboo_jungle_hills": "bamboo_jungle", "birch_forest_hills": "birch_forest", "birch_forest_hills_mutated": "old_growth_birch_forest", "cold_taiga_hills": "snowy_taiga",
@@ -327,3 +354,4 @@ def run(ctx) -> None:
     biomes(ctx)
     musts(ctx)
     pieces(ctx)
+    wisdom(ctx)

@@ -1,6 +1,7 @@
 // Fallenstellen: Schlinge und Kastenfalle. In der Stille – kein Licht aus Fackeln, freier Himmel, kein Spieler in der Nähe – fängt sich etwas, nachts
 // eher als am Tag. Regeln: Java trapping/*.
-import { ItemStack, world } from "@minecraft/server";
+import { BlockTypes, BlockVolume, ItemStack, world } from "@minecraft/server";
+import { LAMPS } from "../data/craft_nature.js";
 import { emit } from "../core/bus.js";
 import { sound } from "../core/fx.js";
 import { kind } from "../core/kinds.js";
@@ -33,15 +34,19 @@ export function loot(prey, meat, foot, random = Math.random) {
 export function quiet(block) {
   const { dimension, location } = block;
   if (dimension.getPlayers({ location: block.center(), maxDistance: SHY }).some(p => p.getGameMode() !== "Spectator")) return false;
-  return block.getLightLevel() < LIGHT + (block.getSkyLightLevel() >= SKY ? 16 : 0) && block.getSkyLightLevel() >= SKY && !torches(dimension, location);
+  return block.getSkyLightLevel() >= SKY && !lamplit(dimension, location);
 }
-/** Bedrock nennt nur das Licht insgesamt; ob es von einer Fackel kommt, sehen wir nachts am Unterschied – am Tag suchen wir das Licht selbst. */
-function torches(dimension, at) {
-  const night = dark();
-  if (night) return (dimension.getBlock(at)?.getLightLevel() ?? 0) >= LIGHT;
-  for (const [dx, dz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) for (let dy = 0; dy < 3; dy++) {
-    const id = dimension.getBlock({ x: at.x + dx, y: at.y + dy, z: at.z + dz })?.typeId ?? "";
-    if (/torch$|lantern$|glowstone|campfire|shroomlight|froglight|lit_/.test(id) && !/redstone/.test(id)) return true;
+/** Was leuchtet: Block -> wie hell. */
+const GLOW = { torch: 14, soul_torch: 10, copper_torch: 14, lantern: 15, soul_lantern: 10, campfire: 15, soul_campfire: 10, glowstone: 15, sea_lantern: 15, shroomlight: 15, lit_pumpkin: 15,
+  ochre_froglight: 15, verdant_froglight: 15, pearlescent_froglight: 15, lava: 15, flowing_lava: 15, fire: 15, soul_fire: 10, lit_redstone_lamp: 15, beacon: 15, end_rod: 14, lit_furnace: 13, lit_smoker: 13, lit_blast_furnace: 13 };
+let glowing;
+/** Macht eine Lampe die Stelle hell? Bedrock nennt das Licht nur insgesamt, darum suchen wir, was leuchtet: Mit jedem Block wird es um eins schwächer. */
+function lamplit(dimension, at) {
+  glowing ??= new Map([...Object.entries(GLOW).map(([name, light]) => [`minecraft:${name}`, light]), ...Object.entries(LAMPS)].filter(([id]) => BlockTypes.get(id)));
+  const far = 15 - LIGHT, found = dimension.getBlocks(new BlockVolume({ x: at.x - far, y: at.y - far, z: at.z - far }, { x: at.x + far, y: at.y + far, z: at.z + far }), { includeTypes: [...glowing.keys()] }, true);
+  for (const spot of found.getBlockLocationIterator()) {
+    const light = glowing.get(dimension.getBlock(spot)?.typeId) ?? 0;
+    if (light - Math.abs(spot.x - at.x) - Math.abs(spot.y - at.y) - Math.abs(spot.z - at.z) >= LIGHT) return true;
   }
   return false;
 }
