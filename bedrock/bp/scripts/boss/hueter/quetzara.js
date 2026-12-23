@@ -33,7 +33,7 @@ class Serpent {
     this.boss = boss;
     this.limbs = GIRTH.map(girth => ({ girth, at: undefined, prop: undefined }));
     [this.rear, this.goal, this.step, this.quick] = [0.95, 0.95, { x: 0, z: 0 }, false];
-    this.hidden = 0;
+    this.hidden = false;
     // Wird sie versetzt (heim an den Altar, auf den Prüfstand), liegt sie dort lang ausgestreckt
     const { place } = boss;
     boss.place = (at, yaw) => (place.call(boss, at, yaw), this.seat());
@@ -59,11 +59,13 @@ class Serpent {
   }
   /** Gerade hinter ihr. */
   line() {
+    this.whole = false;
     const f = this.boss.forward;
     this.trail = Array.from({ length: Math.ceil(LONG / GRAIN) }, (_, i) => ({ x: this.at.x - f.x * i * GRAIN, y: this.at.y, z: this.at.z - f.z * i * GRAIN }));
   }
   /** Um den Altar gerollt: eine Spirale von innen nach außen; `f`: vom Altar zu ihr. */
   coil(f) {
+    this.whole = false;
     const c = { x: this.at.x - f.x * INNER, z: this.at.z - f.z * INNER }, first = Math.atan2(f.z, f.x), k = (OUTER - INNER) / OFFSET[LAST], turns = Math.log(OUTER / INNER) / k;
     this.trail = Array.from({ length: Math.ceil(LONG / GRAIN) }, (_, i) => {
       const s = i * GRAIN, r = Math.min(OUTER, INNER + k * s), a = first - (s <= OFFSET[LAST] ? Math.log(r / INNER) / k : turns + (s - OFFSET[LAST]) / OUTER);
@@ -104,14 +106,18 @@ class Serpent {
       trail.unshift({ x: trail[0].x + x / l * GRAIN, y: this.at.y, z: trail[0].z + z / l * GRAIN });
       trail.pop();
     }
+    // liegt sie still, bleiben auch die Glieder, wo sie sind
+    const calm = far < 0.001 && Math.abs(this.goal - this.rear) < 0.004 && boss.yaw === this.yaw && !this.whip && this.whole && boss.age % 40 && Math.abs((this.floor ?? this.at.y) - this.at.y) < 0.001;
     this.rear += (this.goal - this.rear) * (this.quick ? 0.5 : 0.2);
-    this.lay();
+    if (!calm) this.lay();
+    this.yaw = boss.yaw;
     const g = gaze(boss), { joint } = this, to = { x: joint.x + g.x * 1.15, y: joint.y + g.y * 1.15 - UP, z: joint.z + g.z * 1.15 };
     boss.vel = { x: to.x - boss.pos.x, y: to.y - boss.pos.y, z: to.z - boss.pos.z };
     this.due = to;
   }
   /** Der Hals steigt in einem Bogen vom Boden zum Kopf (Bézier), dahinter liegt der Leib auf der Spur. */
   lay() {
+    this.whole = !this.whip;
     const { boss, at, rear } = this, e = Math.max(0, rear - LIE), foot = this.back(Math.min(e * 0.5, 2.3)), up = clamp(e / 1.6, 0, 1), f = boss.forward;
     const joint = (this.joint = { x: at.x, y: at.y + rear, z: at.z }), base = { x: foot.x, y: foot.y + BODY_Y * GIRTH[0], z: foot.z }, along = toward(foot, at, f), span = dist(joint, base);
     const p1 = { x: joint.x - f.x * (1 - up) * span * 0.5, y: joint.y - up * span * 0.5, z: joint.z - f.z * (1 - up) * span * 0.5 }, p2 = { x: base.x + along.x * span * 0.45, y: base.y, z: base.z + along.z * span * 0.45 };
@@ -148,13 +154,14 @@ class Serpent {
     limb.at = p;
     if (limb.gone) return;
     const foot = { x: p.x, y: p.y - 0.6, z: p.z }, { boss } = this;
-    if (!limb.prop?.valid) {
+    if (!limb.prop || limb.prop.gone) {
+      this.whole = false;
       if (boss.age < (limb.again ?? 0)) return;
       limb.again = boss.age + 20;
-      limb.prop = prop(boss, i === LAST ? "schlangenschwanz" : "schlangenglied", foot, { kind: "glied", life: Infinity, tick() {}, hit: (q, hit) => this.struck(q, hit, i === LAST ? 0.6 : 0.5) });
+      limb.prop = prop(boss, i === LAST ? "schlangenschwanz" : "schlangenglied", foot, { kind: "glied", life: Infinity, hit: (q, hit) => this.struck(q, hit, i === LAST ? 0.6 : 0.5) });
       if (!limb.prop) return;
-      limb.prop.entity.setProperty("kingdomsatwar:size", limb.girth);
-      if (this.hidden) limb.prop.look(2);
+      if (i < LAST) limb.prop.entity.setProperty("kingdomsatwar:size", limb.girth);
+      if (this.skin) limb.prop.look(this.skin);
     }
     limb.prop.go(foot);
     limb.prop.aim({ x: ahead.x - p.x, y: ahead.y - p.y, z: ahead.z - p.z }, true);
@@ -169,9 +176,15 @@ class Serpent {
     passOn(q, hit, share);
     this.body = false;
   }
+  /** Aussehen der Glieder: getarnt nicht zu sehen, nach der Häutung im neuen Schuppenkleid. */
+  get skin() {
+    return this.hidden ? 2 : this.boss.data.molted ? 3 : 0;
+  }
   hide(on) {
-    this.hidden = on ? 1 : 0;
-    for (const limb of this.limbs) if (limb.prop?.valid) limb.prop.look(on ? 2 : 0);
+    const { boss } = this;
+    this.hidden = on;
+    boss.entity.setProperty("kingdomsatwar:look", boss.data.molted ? 1 : 0);
+    for (const { prop: p } of this.limbs) if (p?.valid) p.look(this.skin);
     if (on) this.boss.entity.addEffect("invisibility", 200, { amplifier: 0, showParticles: false });
     else this.boss.entity.removeEffect("invisibility");
   }
@@ -231,7 +244,7 @@ function shed(boss) {
       if (name === "schlangenhaut" && i % 70 === 35) play(boss, say("hiss", 1.4, 1.15), q.at);
     }, hit: pop });
     if (!p) return;
-    if (size) p.entity.setProperty("kingdomsatwar:size", size);
+    if (size && name === "schlangenglied") p.entity.setProperty("kingdomsatwar:size", size);
     p.look(1);
     p.aim(dir, true);
     parts.push(p);
@@ -292,7 +305,11 @@ guardian("quetzara", {
     return boss.attack?.name === "stun" && !leib(boss).body ? hit.amount * 1.5 : undefined;
   },
   onReset(boss) {
-    Object.assign(boss.data, { camo: 0, ambush: false, holding: false, coiled: undefined, curled: false, goal: undefined });
+    Object.assign(boss.data, { camo: 0, ambush: false, holding: false, coiled: undefined, curled: false, goal: undefined, molted: false });
+    leib(boss).hide(false);
+  },
+  onLoad(boss) {
+    boss.data.molted = boss.state !== "sleep" && boss.phase > 1;
     leib(boss).hide(false);
   },
   tick(boss) {
@@ -358,6 +375,7 @@ guardian("quetzara", {
       }
       if (i > 34) return;
       shed(boss);
+      boss.data.molted = true;
       s.hide(true);
       boss.data.camo = boss.age + 140;
       boss.data.ambush = true;

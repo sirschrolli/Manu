@@ -24,6 +24,15 @@ export function stance(boss, name, on = true) {
 /** So weit reicht seine Faust (Mitte zu Mitte): sein halber Körper, eine Armlänge und der halbe Gegner. */
 const armLength = boss => boss.body.width * 0.5 + (boss.def.arm ?? 1.35);
 
+/** Zurück an seinen Platz, in einer Wolke. */
+function home(boss) {
+  if (boss.attack) boss.endAttack();
+  const cloud = () => fx.burst(boss.dimension, "cloud", boss.center, { n: 24, radius: boss.body.width * 0.6 });
+  cloud();
+  boss.place(boss.home);
+  cloud();
+}
+
 /** Der Hieb im Gehen: Er hält ihn nicht auf, und die Künste zählen ihre Pause weiter. */
 export const blow = ({ clip = "swing", hit = 5, ticks = 14, damage, push = [0.5, 0.22], afflict, rage, sound = ["PLAYER_ATTACK_STRONG", 1.2, 0.75], landed, name = "hieb", ...more }) => attack({
   name, clip, ticks, cooldown: 0, weight: 0, holds: false,
@@ -97,16 +106,14 @@ export function mini(name, { speed: [calm, wild], melee, attacks, voice = `kingd
         if (snore && age % 110 === 0) play(boss, snore);
         return;
       }
+      // ins Leere gestürzt (schwebende Inseln, Schluchten): Er steht wieder an seinem Platz
+      if (age % 10 === 0 && boss.fighting && boss.home && boss.pos.y < boss.home.y - 10 && !boss.entity.isOnGround && !boss.entity.isInWater) home(boss);
       if (hates.length && age % 20 === 0) for (const effect of hates) boss.entity.removeEffect(effect);
       if (aura && age % (aura.every ?? 14) === 0) sparks(boss, aura, boss.center, { n: 3, radius: boss.body.width * 0.7, speed: 0.4, lift: aura.lift ?? -0.6, ticks: 26, size: aura.size ?? 0.22 });
     },
     // allein gelassen: sofort zurück an seinen Platz, geheilt, und er schläft wieder ein
     goHome(boss) {
-      if (flat(boss.pos, boss.home) > 3) {
-        fx.burst(boss.dimension, "cloud", boss.center, { n: 24, radius: boss.body.width * 0.6 });
-        boss.place(boss.home);
-        fx.burst(boss.dimension, "cloud", boss.center, { n: 24, radius: boss.body.width * 0.6 });
-      }
+      if (flat(boss.pos, boss.home) > 3) home(boss);
       boss.setState("slumber");
     },
     slumber: { ticks: 2 },

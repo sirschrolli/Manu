@@ -1,9 +1,10 @@
 // Sordin, der Kantor der Stille: Er sitzt in der versunkenen Kathedrale an seiner Orgel und spielt, ohne dass ein Ton erklingt. Wer ihm nahe kommt oder Lärm
 // macht, weckt ihn. Mit seiner Stimmgabel schickt er Schallstöße (Wolle hält sie auf), Akkorde rollen als Ringe davon, Noten jagen nach, und in der Stille ist
 // er unsichtbar. Ein echter Ton – ein Notenblock – bringt ihn aus dem Takt. Zahlen und Ablauf wie in Java (SordinEntity).
-import { MolangVariableMap, world } from "@minecraft/server";
+import { EquipmentSlot, MolangVariableMap, world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { guard } from "../../core/time.js";
+import { dist } from "../../core/vec.js";
 import { allBosses, attack, clear, fighter, fx, segmentDistance, skyOf, spin } from "../core/index.js";
 import { backOf } from "./arts.js";
 import { by, guardian, pace, ripple } from "./guardian.js";
@@ -83,12 +84,27 @@ function jar(boss) {
   play(boss, say("stagger", 3));
   boss.entity.removeEffect("invisibility");
 }
-const rings = guard("Ein Ton gegen Sordin", block => {
+const rings = (block, player) => {
   if (block?.typeId !== "minecraft:noteblock") return;
-  for (const boss of allBosses()) if (boss.name === "sordin" && boss.valid && boss.dimension.id === block.dimension.id && flat(boss.pos, block.location) < 40) jar(boss);
-});
-world.afterEvents.playerInteractWithBlock.subscribe(guard("Sordin", ({ block, isFirstEvent }) => isFirstEvent !== false && rings(block)));
-world.afterEvents.entityHitBlock.subscribe(guard("Sordin", ({ hitBlock }) => rings(hitBlock)));
+  for (const boss of allBosses()) {
+    if (boss.name !== "sordin" || !boss.valid || boss.dimension.id !== block.dimension.id || flat(boss.pos, block.location) > 40) continue;
+    if (boss.state !== "sleep") jar(boss);
+    else if (fighter(player)) boss.wake(player);
+  }
+};
+world.afterEvents.playerInteractWithBlock.subscribe(guard("Ein Ton gegen Sordin", ({ block, player, isFirstEvent }) => isFirstEvent !== false && rings(block, player)));
+world.afterEvents.entityHitBlock.subscribe(guard("Ein Ton gegen Sordin", ({ hitBlock, damagingEntity }) => isPlayer(damagingEntity) && rings(hitBlock, damagingEntity)));
+
+// Wie der Tiefenhüter hört er auf 24 Blöcke, was sich regt: Schritte und Sprünge (nicht, wer schleicht oder auf den Wollsohlen der Lauscher geht), Blöcke, die
+// brechen oder gesetzt werden, Truhen und Türen
+const EARSHOT = 24, SOLES = "kingdomsatwar:listener_boots", OPENS = /chest|barrel|door|gate|shulker_box|lever|button|noteblock|bell/;
+const soft = player => player.isSneaking || player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Feet)?.typeId === SOLES;
+function hears(player, at) {
+  if (!fighter(player)) return;
+  for (const boss of allBosses()) if (boss.name === "sordin" && boss.state === "sleep" && boss.valid && boss.dimension.id === player.dimension.id && dist(boss.pos, at) < EARSHOT) boss.wake(player);
+}
+for (const event of ["playerBreakBlock", "playerPlaceBlock"]) world.afterEvents[event].subscribe(guard("Lärm bei Sordin", ({ player, block }) => hears(player, block.location)));
+world.afterEvents.playerInteractWithBlock.subscribe(guard("Lärm bei Sordin", ({ player, block, isFirstEvent }) => isFirstEvent !== false && OPENS.test(block.typeId) && hears(player, block.location)));
 
 guardian("sordin", {
   color: SCULK, element: "sound", music: "dark", xp: 500, arena: 30, leash: 44, wakeAt: 10, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: [20, 38], turnRate: 12,
@@ -105,12 +121,10 @@ guardian("sordin", {
     if (state !== "sleep") return void (age % 16 === 0 && sparks(boss, DUST, boss.center, { n: 3, radius: 0.9, speed: 0.4, lift: 0.5, ticks: 24, size: 0.18 }));
     if (age % 140 === 30) play(boss, say("organ", 1.4, rand(0.9, 1.1)));
     if (age % 20 === 0) sparks(boss, DUST, boss.point(0, 2, -0.6), { n: 3, radius: 0.6, speed: 0.3, lift: 0.6, ticks: 26, size: 0.18 });
-    // er hört, wer rennt oder springt
-    if (age % 10) return;
-    for (const player of boss.players(24)) {
-      if (!fighter(player) || player.isSneaking || !(player.isSprinting || player.isJumping)) continue;
-      boss.wake(player);
-      return;
+    if (age % 8) return;
+    for (const player of boss.players(EARSHOT)) {
+      const v = player.getVelocity();
+      if (Math.hypot(v.x, v.z) > 0.06 && (player.isOnGround || player.isJumping) && !soft(player)) return hears(player, player.location);
     }
   },
   awaken: {

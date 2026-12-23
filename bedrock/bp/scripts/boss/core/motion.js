@@ -1,5 +1,6 @@
 // Wie sich ein Boss bewegt: Der Boden trägt ihn, in der Luft schwebt er, als Geist gleitet er durch Fels. Alles in Blöcken je Tick; ausgeführt wird
 // es einmal je Tick in `move()`. Teil der Klasse Boss (boss.js).
+import { wallAt } from "../../core/ray.js";
 import { clamp, flat } from "../../core/vec.js";
 import { height } from "./foes.js";
 import { approach, clear, groundY, spin, toward, turn, wrap, yawOf } from "./space.js";
@@ -87,6 +88,13 @@ export const MOTION = {
     const goal = this.detour?.at ?? to;
     this.turnTo(goal, turnRate * (1 + 0.5 * this.rage));
     if ((d > stopAt || this.detour) && this.angleTo(goal) < angle) {
+      // vor einem Abgrund hält er an und sucht einen Weg darum herum (auf schwebenden Inseln liefe er sonst ins Leere)
+      if (this.age % 3 === 0) {
+        const f = this.forward, far = this.body.width * 0.5 + 0.8;
+        this.brink = this.mode === "ground" && wallAt(this.dimension, { x: this.pos.x + f.x * far, y: this.pos.y + 0.6, z: this.pos.z + f.z * far }, { x: 0, y: -1, z: 0 }, 14) === undefined;
+        if (this.brink && this.age % 9 === 0) this.way(to);
+      }
+      if (this.brink) return this.stop(), d;
       this.walk(speed * this.speed);
       this.progress(to);
     } else {

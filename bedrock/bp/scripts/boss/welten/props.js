@@ -52,6 +52,7 @@ export class Prop {
     this.entity.setProperty("kingdomsatwar:look", n);
   }
   remove() {
+    this.gone = true;
     props.delete(this.id);
     if (this.entity.isValid) this.entity.remove();
   }
@@ -173,13 +174,17 @@ export const clearProps = (boss, kind) => propsOf(boss, kind).forEach(p => p.rem
 /** Gibt einen Treffer an den Boss weiter (Glied, Arm): `share` davon kommt an. */
 export const passOn = (p, hit, share = 1) => p.boss.valid && hurt(p.boss.entity, hit.amount * share, hit.attacker?.isValid ? hit.attacker : undefined, hit.cause, { quiet: true });
 
+// (`gone` und `there` sparen Fragen ans Spiel: Ein Leib aus dreizehn Gliedern stellte sonst jeden Tick über sechzig)
 every(1, () => {
+  let owner, there;
   for (const p of props.values()) {
     if (!p.entity.isValid) {
+      p.gone = true;
       props.delete(p.id);
       continue;
     }
-    if (!p.boss.valid || p.boss.gone) {
+    if (p.boss !== owner) [owner, there] = [p.boss, p.boss.valid && !p.boss.gone];
+    if (!there) {
       fx.burst(p.dimension, "cloud", middle(p.entity), { n: 6, radius: 0.3, speed: 1 });
       p.remove();
       continue;
@@ -191,8 +196,12 @@ every(1, () => {
         p.remove();
         continue;
       }
-      p.tick?.(p, p.age);
-      if (p.valid) p.settle();
+      if (p.tick) {
+        p.tick(p, p.age);
+        owner = undefined;                                  // womöglich fiel der Boss dabei
+        if (!p.valid) continue;
+      }
+      p.settle();
     } catch (error) {
       report(`Requisite ${p.entity.isValid ? p.entity.typeId : ""}`, error);
       p.remove();

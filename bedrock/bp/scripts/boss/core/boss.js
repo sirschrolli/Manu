@@ -681,7 +681,7 @@ export class Boss {
 
   // ------------------------------------------------------------------------------------------------------------ Mitstreiter
   join(player, quiet = false) {
-    if (this.members.has(player.id) || !fighter(player)) return;
+    if (this.members.has(player.id) || !isPlayer(player) || !fighter(player)) return;           // (auch Drachen und Soldaten werden gefangen)
     this.members.set(player.id, player.name);
     this.dirty = true;
     if (this.def.party === "join") rescale(this, quiet);

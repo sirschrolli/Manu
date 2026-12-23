@@ -431,11 +431,31 @@ def serpent(ctx, name="quetzara", scale=1.5, head=(1.4, 1.3), far=1.15):
     turn = {"root": {"rotation": PITCH}}
     ease = lambda v, p: f"variable.{v} = variable.{v} + (query.property('kingdomsatwar:{p}') - variable.{v}) * math.min(1, query.delta_time * 9);"
 
-    # der Boss: nur noch sein Kopf
+    def hide(part, state) -> str:
+        """Ihre anderen Häute aus der Java-Mod: gehäutet mit leuchtenden Nähten (je durchsichtiger, desto heller), abgestreift durchscheinend."""
+        load = lambda end: (lambda f: f and np.asarray(Image.open(f).convert("RGBA"), float))(ctx.source(f"assets/{MOD}/textures/entity/quetzara/quetzara{part}_{state}{end}.png"))
+        skin, light = load(""), load("_glow")
+        if light is not None:
+            glow = light[..., 3] > 127
+            skin[glow, :3], skin[glow, 3] = light[glow, :3], 8
+        path = f"textures/kaw/entity/{name}{part}_{state}"
+        out = ctx.rp / f"{path}.png"
+        ctx._make_room(out)
+        Image.fromarray(skin.astype(np.uint8), "RGBA").save(out)
+        return path
+
+    # der Boss: nur noch sein Kopf; gehäutet (Aussehen 1) glänzt er neu
     put("rp", f"models/entity/{name}.geo.json", {"format_version": models["format_version"], "minecraft:geometry": [skull]})
+    textures = {layer: f"textures/kaw/entity/{name}_{layer}" for layer in ("s1", "s13")}
     for part in ("materials", "textures", "geometry"):
         d[part] = {"default": d[part]["default"]}
+    d["textures"]["molted"] = hide("", "molted")
     d["render_controllers"] = d["render_controllers"][:1]
+    controllers = json.loads((ctx.rp / f"render_controllers/{name}.render_controllers.json").read_text(encoding="utf-8"))
+    own = controllers["render_controllers"][d["render_controllers"][0]]
+    own["arrays"], own["textures"] = {"textures": {"Array.skins": ["Texture.default", "Texture.molted"]}}, [f"Array.skins[{LOOK}]"]
+    controllers["render_controllers"] = {d["render_controllers"][0]: own}
+    put("rp", f"render_controllers/{name}.render_controllers.json", controllers)
     d.setdefault("animations", {}).update({"q_richtung": f"animation.kaw.{name}.q_richtung", "q_gesicht": f"animation.kaw.{name}.q_gesicht"})
     scripts = d.setdefault("scripts", {})
     scripts.setdefault("animate", []).extend(["q_richtung", "q_gesicht"])
@@ -447,30 +467,31 @@ def serpent(ctx, name="quetzara", scale=1.5, head=(1.4, 1.3), far=1.15):
     props = body["minecraft:entity"]["description"].setdefault("properties", {})
     for key in ("maul", "kamm"):
         props[f"kingdomsatwar:{key}"] = {"type": "float", "range": [0.0, 1.0], "default": 0.0, "client_sync": True}
+    props["kingdomsatwar:look"] = {"type": "int", "range": [0, 1], "default": 0, "client_sync": True}
     put("bp", f"entities/{name}.json", body)
 
-    # Glied, Schwanz und die leere Haut (Aussehen 1: fahl; 2: nicht zu sehen – sie tarnt sich)
-    def limb(entity, layer, size, model, moves, grows):
+    # Glied, Schwanz und die leere Haut (Aussehen 1: abgestreift; 2: nicht zu sehen – sie tarnt sich; 3: gehäutet)
+    def limb(entity, skins, size, model, moves, grows):
         model["description"].update({"identifier": f"geometry.kaw.{entity}", **bounds})
         sized = f"{scale} * query.property('kingdomsatwar:size')" if grows else str(scale)
         put("rp", f"models/entity/{entity}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [model]})
         put("rp", f"render_controllers/{entity}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.kaw.{entity}": {
-            "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], "part_visibility": [{"*": f"{LOOK} != 2"}],
-            "overlay_color": {"r": "0.86", "g": "0.82", "b": "0.68", "a": f"{LOOK} == 1 ? 0.8 : 0"}}}})
+            "arrays": {"textures": {"Array.skins": ["Texture.default", "Texture.shed", "Texture.default", "Texture.molted"]}, "materials": {"Array.stuff": ["Material.default", "Material.shed", "Material.default", "Material.default"]}},
+            "geometry": "Geometry.default", "materials": [{"*": f"Array.stuff[{LOOK}]"}], "textures": [f"Array.skins[{LOOK}]"], "part_visibility": [{"*": f"{LOOK} != 2"}]}}})
         put("rp", f"animations/{entity}.animation.json", movements(entity, {"leib": ("1", moves)}))
         put("rp", f"entity/{entity}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-            "identifier": f"kingdomsatwar:{entity}", "min_engine_version": ENGINE, "materials": {"default": "entity_alphatest"}, "textures": {"default": layer}, "geometry": {"default": f"geometry.kaw.{entity}"},
-            "animations": {"leib": f"animation.kaw.{entity}.leib"}, "scripts": {"scale": sized, "animate": ["leib"], "initialize": ["variable.maul = 0.5;", "variable.kamm = 0;"]},
+            "identifier": f"kingdomsatwar:{entity}", "min_engine_version": ENGINE, "materials": {"default": "entity_emissive_alpha", "shed": "entity_alphablend"}, "textures": skins, "geometry": {"default": f"geometry.kaw.{entity}"},
+            "animations": {"leib": f"animation.kaw.{entity}.leib"}, "scripts": {"scale": sized, "animate": ["leib"], "initialize": ["variable.maul = 0.5;", "variable.kamm = 0;", "variable.takt = math.random(0, 360);"]},
             "render_controllers": [f"controller.render.kaw.{entity}"]}}})
-        put("bp", f"entities/{entity}.json", puppet(entity, size, 1, 3, {"kingdomsatwar:size": {"type": "float", "range": [0.0, 2.0], "default": 1.0, "client_sync": True}}))
+        put("bp", f"entities/{entity}.json", puppet(entity, size, 1, 4, {"kingdomsatwar:size": {"type": "float", "range": [0.0, 2.0], "default": 1.0, "client_sync": True}}))
 
     middle = 0.6 * 16 / scale + 0.016                             # die Mitte des Leibs in die Mitte des Trefferkastens, wie klein das Glied auch ist
-    lift = {"root": {"rotation": PITCH, "position": [0, f"{rnd(middle)} / query.property('kingdomsatwar:size')", 0]}}
+    lift = {"root": {"rotation": [PITCH[0], 0, "math.sin(query.life_time * 57 + variable.takt) * 3"], "position": [0, f"{rnd(middle)} / query.property('kingdomsatwar:size')", 0]}}
     sway = {f"tail{k}": {"rotation": [0, f"math.sin(query.life_time * 90 - {k * 40}) * {4 * k}", 0]} for k in (2, 3)}
-    textures = {layer: f"textures/kaw/entity/{name}_{layer}" for layer in ("s1", "s13")}
-    limb("schlangenglied", textures["s1"], [1.2, 1.2], json.loads(json.dumps(shapes[f"geometry.kaw.{name}_s1"])), lift, True)
-    limb("schlangenschwanz", textures["s13"], [1.0, 1.2], json.loads(json.dumps(shapes[f"geometry.kaw.{name}_s13"])), {**lift, **sway}, True)
-    limb("schlangenhaut", d["textures"]["default"], list(head), json.loads(json.dumps(skull)), {**turn, **face}, False)
+    skins = lambda layer, part: {"default": layer, "shed": hide(part, "shed"), "molted": hide(part, "molted")}
+    limb("schlangenglied", skins(textures["s1"], "_segment"), [1.2, 1.2], json.loads(json.dumps(shapes[f"geometry.kaw.{name}_s1"])), lift, True)
+    limb("schlangenschwanz", skins(textures["s13"], "_tail"), [1.0, 1.2], json.loads(json.dumps(shapes[f"geometry.kaw.{name}_s13"])), {**lift, **sway}, True)
+    limb("schlangenhaut", skins(d["textures"]["default"], ""), list(head), json.loads(json.dumps(skull)), {**turn, **face}, False)
 
     # Feder und Giftklumpen hängen umgewandelt schräg in der Luft: Die Spitze zeigt nach vorn und folgt der Bahn, die Feder dreht sich dabei
     for shot, roll in (("quetzara_feather", "query.life_time * 500"), ("venom_glob", 0)):

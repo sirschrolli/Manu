@@ -4,7 +4,7 @@
 import { world } from "@minecraft/server";
 import { alive, hurt } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
-import { guard } from "../../core/time.js";
+import { guard, soon } from "../../core/time.js";
 import { allBosses, attack, defineShot, fx, lob, shoot, skyOf, toward, wallAt } from "../core/index.js";
 import { blinkSpot } from "../bricks/magic.js";
 import { backOf } from "./arts.js";
@@ -61,7 +61,8 @@ onDamage("Trugbild", 1, hit => {
   if (hit.target.typeId !== MIRROR) return;
   hit.cancel = true;
   const e = hit.target, king = allBosses().find(b => b.minions.has(e.id));
-  king ? king.after(1, () => dispel(e, king)) : e.remove();
+  // (hier darf sich die Welt noch nicht ändern)
+  king ? king.after(1, () => dispel(e, king)) : soon(() => e.isValid && e.remove(), "Trugbild");
 });
 /** Ein Trugbild geht auf sein Opfer zu und schlägt wie er – nur schwächer. */
 function mirror(boss, at) {
@@ -114,7 +115,7 @@ const splash = guard("Wasser auf Phasmor", ({ projectile, location, dimension })
   if (!/^minecraft:(splash|lingering)_potion$/.test(id ?? "")) return;
   for (const boss of allBosses()) if (boss.name === "phasmor" && boss.valid && boss.dimension.id === dimension.id && flat(boss.pos, location) < 4.5 && Math.abs(boss.center.y - location.y) < 4) soak(boss);
 });
-world.afterEvents.projectileHitBlock.subscribe(guard("Phasmor", splash));
+world.afterEvents.projectileHitBlock.subscribe(splash);
 world.afterEvents.projectileHitEntity.subscribe(splash);
 
 /** Schaut jemand in seine Augen (und trägt keinen Kürbis)? */
