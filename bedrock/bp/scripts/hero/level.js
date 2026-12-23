@@ -8,7 +8,7 @@ import * as effects from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
-import { every, guard } from "../core/time.js";
+import { every, guard, later } from "../core/time.js";
 import { ORES } from "../data/foes.js";
 import { BRANCHES, LEVEL, NODES } from "../data/hero.js";
 import { gain } from "./hud.js";
@@ -167,4 +167,5 @@ answer("kill_xp", ({ entity }) => killXp(entity));
 world.afterEvents.playerSpawn.subscribe(guard("Held beim Betreten", ({ player }) => {
   complete(player);
   publish(player);
+  later(8, () => publish(player), "Namensschild");     // manchmal setzt das Spiel den bloßen Namen erst nach dieser Meldung
 }));

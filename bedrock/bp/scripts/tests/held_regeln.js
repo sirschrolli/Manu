@@ -10,6 +10,7 @@ import { CRYSTAL } from "../data/hero.js";
 import { setCrystals } from "../hero/crystals.js";
 import { openHero } from "../hero/menu_window.js";
 import { pat } from "../hero/pat.js";
+import { grown, rests } from "../hero/rules/breeding.js";
 import { enforce, weakened } from "../hero/rules/hardness.js";
 import { begin, forgetMode } from "../hero/rules/modes.js";
 import { hero } from "../hero/state.js";
@@ -179,4 +180,37 @@ probe("Held: Kristalle und Streicheln", async ({ ok, equal, player, dimension, a
   wolf.remove();
   setCrystals(me, "mana", 0);
   setCrystals(me, "heart", 0);
+}, { seconds: 40 });
+
+probe("Held: Zucht", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me, act } = await player();
+  // Zwei Hasen, zwei Möhren: Bald ist ein Junges da, und die Eltern wollen zehn Minuten lang nicht mehr
+  const hares = [1.5, 2.5].map(z => dimension.spawnEntity("minecraft:rabbit", { x: at.x + 0.5, y: at.y, z: at.z + z }));
+  await wait(2);
+  for (const hare of hares) if (hare.hasComponent("minecraft:is_baby")) hare.triggerEvent("grow_up");
+  bag(me).setItem(0, new ItemStack("minecraft:carrot", 8));
+  me.selectedSlotIndex = 0;
+  const child = () => dimension.getEntities({ type: "minecraft:rabbit", location: at, maxDistance: 24 }).find(e => e.hasComponent("minecraft:is_baby"));
+  for (let i = 0; i < 12 && !child(); i++) {
+    if (i % 6 === 0) for (const hare of hares) {
+      me.teleport({ x: hare.location.x, y: at.y, z: hare.location.z - 1 }, { facingLocation: hare.location });
+      await act("interactEntity", hare.id);
+    }
+    await wait(20);
+  }
+  const young = child(), carrot = new ItemStack("minecraft:carrot");
+  equal([!!young, young?.getDynamicProperty("kaw:childhood"), hares.map(hare => rests(hare, carrot)), rests(hares[0], new ItemStack("minecraft:bone"))], [true, 0, [true, true], false], "Ein Junges, und die Eltern ruhen");
+  hares[0].applyDamage(1);
+  await wait(3);
+  ok(!rests(hares[0], carrot), "verletzt darf man es füttern");
+  // kurz bevor es erwachsen wäre, beginnt seine Kindheit von vorn – einmal
+  const heard = [], listen = world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => entity.id === young?.id && heard.push(eventId), { entityTypes: ["minecraft:rabbit"] });
+  grown(23000);
+  equal([young?.getDynamicProperty("kaw:childhood"), heard.length], [23000, 0], "fast erwachsen");
+  grown(600);
+  await wait(2);
+  equal([young?.getDynamicProperty("kaw:childhood"), heard, young?.hasComponent("minecraft:is_baby")], [undefined, ["minecraft:entity_born"], true], "noch einmal von vorn");
+  world.afterEvents.dataDrivenEntityTrigger.unsubscribe(listen);
+  for (const hare of dimension.getEntities({ type: "minecraft:rabbit", location: at, maxDistance: 32 })) hare.remove();
+  bag(me).clearAll();
 }, { seconds: 40 });

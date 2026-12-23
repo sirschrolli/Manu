@@ -77,6 +77,21 @@ const layered = points => {
 };
 const HEARTS = ["§c", "§6", "§d", "§u", "§9", "§b", "§a", "§f"], PLATES = ["§7", "§6", "§b", "§u"];
 
+/** Goldene Herzen (Absorption) verrät das Spiel keinem Script: Sie kommen mit der Wirkung, und jeder Treffer nimmt sich zuerst von ihnen (gemessen). */
+const gold = new Map();
+world.afterEvents.effectAdd.subscribe(guard("Goldene Herzen", ({ entity, effect }) => {
+  if (entity.typeId === "minecraft:player" && effect.typeId.endsWith("absorption")) gold.set(entity.id, 4 * (effect.amplifier + 1));
+}));
+world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
+  if (gold.has(hurtEntity.id)) gold.set(hurtEntity.id, gold.get(hurtEntity.id) - damage);
+}, { entityTypes: ["minecraft:player"] });
+function golden(player) {
+  if (!gold.has(player.id)) return 0;
+  if (player.getEffect("absorption")) return Math.max(1, gold.get(player.id));
+  gold.delete(player.id);
+  return 0;
+}
+
 function hearts(player, own) {
   const { now, max, armor } = body(player);
   const compact = (own.compact = setting(player, "hearts") && (max > 40 || armor > 20));
@@ -93,7 +108,8 @@ function hearts(player, own) {
   const ill = player.getEffect("poison") || player.getEffect("fatal_poison") ? "gift" : player.getEffect("wither") ? "dorr" : "";
   // Gift und Verdorren färben die ganze Reihe; wie viele Herzen es sind, sagt die Zahl daneben
   mark(player, "kaw:hudH", ill ? `${ill}_${two(heartTier ? 20 : Math.max(1, heartCount))}` : `${Math.min(7, heartTier)}_${two(heartCount)}`);
-  mark(player, "kaw:hudC", [HEARTS[Math.min(7, heartTier)], decimal(Math.ceil(now - 1e-6) / 2)]);
+  const extra = golden(player);
+  mark(player, "kaw:hudC", [HEARTS[Math.min(7, heartTier)], ...(extra ? [String(Math.ceil(now / 2 - 1e-6)), `§6+${Math.ceil(extra / 2 - 1e-6)}`] : [decimal(Math.ceil(now - 1e-6) / 2)])]);
   mark(player, "kaw:hudG", armor > 0 ? `${Math.min(3, plateTier)}_${two(plateCount)}` : "aus");
   mark(player, "kaw:hudQ", armor > 0 ? [PLATES[Math.min(3, plateTier)], String(Math.round(armor))] : "");
 }
@@ -173,7 +189,7 @@ every(40, () => {
   }
 }, "Heldenzeile");
 
-world.afterEvents.playerLeave.subscribe(event => views.delete(event.playerId));
+world.afterEvents.playerLeave.subscribe(event => [views, gold].forEach(map => map.delete(event.playerId)));
 world.afterEvents.playerDimensionChange.subscribe(guard("Heldenleiste", ({ player }) => refresh(player)));
 world.afterEvents.playerSpawn.subscribe(guard("Heldenleiste", ({ player }) => {
   Object.assign(view(player), { hidden: "", stale: true });

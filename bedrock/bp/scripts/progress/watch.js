@@ -184,7 +184,7 @@ watch("playerSpawn", "Betreten", ({ player, initialSpawn }) => {
 });
 after.playerLeave.subscribe(({ playerId }) => spots.delete(playerId));
 watch("playerInventoryItemChange", "Inventar", ({ player, itemStack, beforeItemStack }) => {
-  if (!itemStack) return;
+  if (!itemStack || !player.isValid) return;
   owns(player, itemStack);
   // verzaubert: eben noch schlicht, jetzt mit Zeichen – und zuletzt stand er am Zaubertisch
   if (benches.get(player.id) === "minecraft:enchanting_table" && itemStack.getComponent("minecraft:enchantable")?.getEnchantments().length

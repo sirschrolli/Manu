@@ -1,5 +1,7 @@
 // Der Talentbaum abseits des Kampfs: Abbauen, Fällen, Ernten, Wachstum, Essen, Tränke, Erfahrungskugeln, Bretter, Zwillinge.
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
+import { gameTime } from "../core/clock.js";
+import { ripen } from "../hero/rules/breeding.js";
 import { hero } from "../hero/state.js";
 import { grow } from "../hero/nature.js";
 import { bag, blessed, enchanted, fill, hold, items, life, sweepUp, teach } from "./lib/hero.js";
@@ -182,6 +184,12 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   for (let i = 0; i < 30 && dimension.getEntities({ type: "minecraft:cow", location: at, maxDistance: 16 }).length < 4; i++) await wait(10);
   const herd = dimension.getEntities({ type: "minecraft:cow", location: at, maxDistance: 16 });
   equal([herd.length, herd.filter(c => c.getComponent("minecraft:is_baby")).length], [4, 2], "Fruchtbare Herde: Zwillinge");
+  ripen(gameTime() + 11900);
+  await wait(3);
+  equal(herd.filter(c => c.getComponent("minecraft:is_baby")).length, 2, "nach gut neun Minuten sind sie noch klein");
+  ripen(gameTime() + 12100);
+  await wait(3);
+  equal(herd.filter(c => c.getComponent("minecraft:is_baby")).length, 0, "nach zehn Minuten groß");
   herd.forEach(c => c.remove());
   sweepUp(dimension, at);
   fill(me);

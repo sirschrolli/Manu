@@ -13,6 +13,7 @@ import { dist } from "../core/vec.js";
 import { CROWN, PER } from "../data/hero.js";
 import { is, isPlayer } from "./foes.js";
 import { cloud, sound, up } from "./light.js";
+import { hasten } from "./rules/breeding.js";
 import { has, rank } from "./state.js";
 
 const FEAST = ["strength", "speed", "regeneration", "resistance", "haste", "jump_boost", "fire_resistance"];
@@ -108,11 +109,7 @@ world.afterEvents.entitySpawn.subscribe(guard("Hirte", ({ entity: baby, cause })
     cloud(baby.dimension, "heart", up(baby.location, 1), 5, 0.4);
     sound(baby.dimension, "block.amethyst_block.chime", baby.location, { volume: 0.8, pitch: 1.5 });
   }
-  if (!has(player, "herd_blessing")) return;
-  for (const child of young) {
-    const age = child.getComponent("minecraft:ageable");
-    if (age?.duration > 0) later(age.duration * 10, () => child.isValid && child.getComponent("minecraft:is_baby") && child.triggerEvent("minecraft:ageable_grow_up"), "Fruchtbare Herde");
-  }
+  if (has(player, "herd_blessing")) for (const child of young) hasten(child);
 }));
 every(1200, () => {
   for (const [id, { tick }] of fed) if (system.currentTick - tick > 1200) fed.delete(id);

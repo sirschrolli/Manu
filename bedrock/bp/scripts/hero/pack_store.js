@@ -7,11 +7,12 @@
 //   – bekommt jede Änderung eine eigene Fassung („kaw:pack_<Kennung>_<Nummer>“), und die Nummer steht am Rucksack selbst: Sie wird im selben
 //     Augenblick gesichert wie das übrige Gepäck, und nach dem Neuladen gilt genau die Fassung, die dazu passt;
 //   – bleiben ältere Fassungen (und die eines verbrannten Rucksacks) noch drei Minuten liegen, ehe sie gelöscht werden.
-import { StructureSaveMode, system, world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { gameTime } from "../core/clock.js";
 import { alive } from "../core/combat.js";
 import { book, crashed } from "../core/store.js";
 import { every, report } from "../core/time.js";
+import { lock, unlock } from "../core/vault.js";
 
 /** Rucksack -> das Wesen, das offen dasteht, und wie viele Plätze es hat. */
 export const KINDS = {
@@ -23,7 +24,6 @@ export const OPEN = Object.values(KINDS).map(kind => kind.entity);
 export const ID = "kaw:pack", VERSION = "kaw:pack_version", USED = "kaw:pack_used";
 /** So lange bleibt eine überholte Fassung liegen (Ticks): sechsmal so lange, wie das Spiel zum Selbstsichern braucht. */
 const KEEP = 3600;
-const WHOLE = { includeBlocks: false, includeEntities: true };
 const START = "kaw:pack_";
 const nameOf = (id, v) => `${START}${id}_${v}`;
 
@@ -86,36 +86,14 @@ function prune(id, own) {
 }
 
 // ------------------------------------------------------------------------------------------------ sichern
-const block = ({ x, y, z }) => ({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
-const middle = ({ x, y, z }) => ({ x: x + 0.5, y: y + 0.1, z: z + 0.5 });
-const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
-
-/** Ein Block, in den niemand sonst auch nur hineinragt – sonst käme er mit ins Bauwerk und später ein zweites Mal heraus (auch ein Gegenstand, der
- *  gerade vorbeifliegt). Spieler nimmt das Spiel nie mit. */
-function lonely(entity) {
-  const { dimension, location } = entity, here = block(location), { max } = dimension.heightRange;
-  const reaches = (other, { x, y, z }) => {
-    const { center, extent } = other.getAABB(), touches = (a, b, half) => Math.abs(a - b - 0.5) < half + 0.75;
-    return touches(center.x, x, extent.x) && touches(center.y, y, extent.y) && touches(center.z, z, extent.z);
-  };
-  const crowded = spot => dimension.getEntities({ location: middle(spot), maxDistance: 16, excludeTypes: ["minecraft:player"] }).some(other => other.id !== entity.id && reaches(other, spot));
-  if (!crowded(here)) return here;
-  for (let y = max - 2; y > here.y; y--) if (!crowded({ ...here, y })) return { ...here, y };
-  return here;
-}
-
 /** Sichert den Inhalt dieses Wesens als neue Fassung. `false`: Es ging nicht (nicht geladen) – alles bleibt, wie es ist. */
 export function store(entity) {
   const id = idOf(entity), own = known(id), v = own.top + 1;
-  const home = { ...entity.location }, spot = lonely(entity), moved = !same(spot, block(home));
   try {
-    if (moved) entity.teleport(middle(spot));
-    world.structureManager.createFromWorld(nameOf(id, v), entity.dimension, spot, spot, { ...WHOLE, saveMode: StructureSaveMode.World });
+    lock(nameOf(id, v), entity);
   } catch (error) {
     report("Rucksack sichern", error);
     return false;
-  } finally {
-    if (moved && entity.isValid) entity.teleport(home);
   }
   own.top = own.v = v;
   own.kept.push({ v, since: system.currentTick });
@@ -128,13 +106,7 @@ export function bring(id, stamp, type, dimension, at) {
   const own = known(id, stamp);
   let entity;
   if (own.v > 0) {
-    const around = () => dimension.getEntities({ location: at, maxDistance: 12, excludeTypes: ["minecraft:player"] }), before = new Set(around().map(found => found.id));
-    world.structureManager.place(nameOf(id, own.v), dimension, block(at), WHOLE);
-    for (const found of around()) {
-      if (before.has(found.id)) continue;
-      if (!entity && OPEN.includes(found.typeId) && idOf(found) === id) entity = found;
-      else found.remove();                                   // geriet beim Sichern mit hinein: Es gibt es längst
-    }
+    entity = unlock(nameOf(id, own.v), dimension, at, found => OPEN.includes(found.typeId) && idOf(found) === id);
     if (!entity) throw new Error(`Rucksack ${id} (Fassung ${own.v}) kam nicht heraus`);
     if (entity.typeId !== type) entity = larger(entity, type);
     entity.teleport(at);

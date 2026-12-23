@@ -47,6 +47,7 @@ export function part(player, entry, name) {
 
 /** Etwas ist geschehen: `kind` wie in tools/kaw/progress.py (s gesehen, h besessen, p betreten …), `id` ist die Kennung dazu. */
 export function happened(player, kind, id) {
+  if (!player?.isValid) return;                          // er ging eben: Das Spiel meldet noch, was dabei aus seinem Gepäck kam
   for (const entry of waiting(kind, id)) {
     if (has(player, entry)) continue;
     if (entry.kind === kind) give(player, entry);
@@ -56,6 +57,7 @@ export function happened(player, kind, id) {
 
 /** Etwas ist noch einmal geschehen und wird gezählt (k besiegt, u gegessen, m abgebaut). */
 export function counted(player, kind, id, amount = 1) {
+  if (!player?.isValid) return;
   add(player, `${kind} ${id}`, amount);
   for (const entry of waiting(kind, id)) {
     if (has(player, entry)) continue;

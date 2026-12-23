@@ -1,0 +1,48 @@
+// Ein Wesen mit allem, was in ihm steckt, als kleines Bauwerk in der Welt aufheben und wieder herausholen (Rucksäcke, Taubenpost) – ohne dass jemand
+// anderes mitkommt: Das Spiel nimmt in ein Bauwerk alles mit, was auch nur in seinen Block hineinragt, auch einen Gegenstand, der gerade
+// vorbeifliegt, und stellte es beim Herausholen ein zweites Mal hin (gemessen). Nur Spieler nimmt es nie mit.
+//
+//   lock(name, entity)                      hebt es auf; das Wesen steht danach noch, wo es stand. Wirft, wenn die Gegend nicht geladen ist
+//   unlock(name, dimension, at, isIt)       stellt es hin und gibt das Wesen zurück, für das `isIt` wahr ist
+import { StructureSaveMode, world } from "@minecraft/server";
+
+const WHOLE = { includeBlocks: false, includeEntities: true };
+const PLAYERS = ["minecraft:player"];
+const block = ({ x, y, z }) => ({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
+const middle = ({ x, y, z }) => ({ x: x + 0.5, y: y + 0.1, z: z + 0.5 });
+const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
+
+/** Ein Block, in den niemand sonst auch nur hineinragt: der eigene, sonst einer hoch darüber. */
+function freeBlock(entity) {
+  const { dimension, location } = entity, here = block(location), { max } = dimension.heightRange;
+  const reaches = (other, { x, y, z }) => {
+    const { center, extent } = other.getAABB(), touches = (a, b, half) => Math.abs(a - b - 0.5) < half + 0.75;
+    return touches(center.x, x, extent.x) && touches(center.y, y, extent.y) && touches(center.z, z, extent.z);
+  };
+  const crowded = spot => dimension.getEntities({ location: middle(spot), maxDistance: 16, excludeTypes: PLAYERS }).some(other => other.id !== entity.id && reaches(other, spot));
+  if (!crowded(here)) return here;
+  for (let y = max - 2; y > here.y; y--) if (!crowded({ ...here, y })) return { ...here, y };
+  return here;
+}
+
+export function lock(name, entity) {
+  const home = { ...entity.location }, spot = freeBlock(entity), moved = !same(spot, block(home));
+  try {
+    if (moved) entity.teleport(middle(spot));
+    world.structureManager.createFromWorld(name, entity.dimension, spot, spot, { ...WHOLE, saveMode: StructureSaveMode.World });
+  } finally {
+    if (moved && entity.isValid) entity.teleport(home);
+  }
+}
+
+export function unlock(name, dimension, at, isIt) {
+  const around = () => dimension.getEntities({ location: at, maxDistance: 12, excludeTypes: PLAYERS }), before = new Set(around().map(found => found.id));
+  world.structureManager.place(name, dimension, block(at), WHOLE);
+  let entity;
+  for (const found of around()) {
+    if (before.has(found.id)) continue;
+    if (!entity && isIt(found)) entity = found;
+    else found.remove();                                     // geriet beim Aufheben mit hinein: Es gibt es längst
+  }
+  return entity;
+}

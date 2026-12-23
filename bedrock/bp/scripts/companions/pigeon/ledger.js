@@ -2,17 +2,17 @@
 // auch), beim Empfänger im Anflug, auf dem Heimweg, daheim im Anflug. Nur im Anflug und beim Abflug sieht man sie. Dazwischen liegt sie samt ihrer Post
 // als kleines Bauwerk in der Welt gespeichert – so geht weder ein beschriebenes Buch noch ein gefülltes Bündel verloren, und keine Gegend muss dafür
 // geladen sein. Wie bei den Rucksäcken (hero/pack_store.js) wird immer erst neu gesichert und dann das Alte gelöscht, und es gilt nur die neueste Fassung.
-import { StructureSaveMode, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { gameTime } from "../../core/clock.js";
 import { book } from "../../core/store.js";
 import { report } from "../../core/time.js";
+import { lock, unlock } from "../../core/vault.js";
 
 export const PIGEON = "kingdomsatwar:carrier_pigeon";
 export const OUTBOUND = 0, DELIVERING = 1, HOMEWARD = 2, HOMECOMING = 3;
 /** So bald (Ticks) kommt sie wieder, wenn der Anflug misslang. */
 const AGAIN = 100;
 const FLIGHT = "kaw:flight", VERSION = "kaw:flight_version", CARGO = "kingdomsatwar:cargo";
-const WHOLE = { includeBlocks: false, includeEntities: true };
 
 /** Nummer -> { id, o, on: Herr, r, rn: Empfänger, p: Ort statt eines Spielers, stage, due, until, from: [x, z], v, s: Bauwerk, item: wie die Post heißt } */
 const post = book("kaw:post", () => ({ next: 1, flights: {} }));
@@ -89,26 +89,14 @@ export function close(flight, pigeon) {
 /** Gilt dieses Wesen noch – oder ist es nach einem Absturz ein Doppel? */
 export const isCurrent = pigeon => (flightOf(pigeon)?.v ?? 0) === pigeon.getDynamicProperty(VERSION);
 
-const cell = ({ x, y, z }) => ({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
-const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
-/** Ein Block, in dem niemand sonst ist – sonst käme er mit ins Bauwerk. */
-function alone(pigeon) {
-  const { dimension } = pigeon, here = cell(pigeon.location), { max } = dimension.heightRange;
-  for (let y = here.y; y < max - 2; y++) {
-    const spot = { ...here, y };
-    if (!dimension.getEntities({ location: { x: spot.x + 0.5, y: y + 0.5, z: spot.z + 0.5 }, maxDistance: 3 }).some(e => e.id !== pigeon.id && same(cell(e.location), spot))) return spot;
-  }
-  return here;
-}
 /** Außer Sicht: Die Taube verschwindet aus der Welt und liegt mit ihrer Post im Buch. Falsch: Es ging gerade nicht, sie bleibt. */
 export function stow(pigeon, flight) {
   const { structureManager } = world, before = flight.s;
   try {
-    const spot = alone(pigeon), name = `kaw:post_${flight.id}_${(flight.v + 1) % 2}`;
+    const name = `kaw:post_${flight.id}_${(flight.v + 1) % 2}`;
     pigeon.setDynamicProperty(VERSION, flight.v + 1);
-    if (!same(spot, cell(pigeon.location))) pigeon.teleport({ x: spot.x + 0.5, y: spot.y + 0.1, z: spot.z + 0.5 });
     if (structureManager.get(name)) structureManager.delete(name);
-    structureManager.createFromWorld(name, pigeon.dimension, spot, spot, { ...WHOLE, saveMode: StructureSaveMode.World });
+    lock(name, pigeon);
     flight.v += 1;
     flight.s = name;
     keep();
@@ -125,10 +113,7 @@ export function stow(pigeon, flight) {
 export function fetch(flight, dimension, at) {
   const { structureManager } = world;
   if (!flight.s || !structureManager.get(flight.s)) return undefined;
-  const near = () => dimension.getEntities({ type: PIGEON, location: at, maxDistance: 5 }).filter(e => e.getDynamicProperty(FLIGHT) === flight.id);
-  const before = near().map(e => e.id);
-  structureManager.place(flight.s, dimension, cell(at), WHOLE);
-  const pigeon = near().find(e => !before.includes(e.id));
+  const pigeon = unlock(flight.s, dimension, at, found => found.typeId === PIGEON && found.getDynamicProperty(FLIGHT) === flight.id);
   if (!pigeon) return undefined;
   flight.v += 1;
   pigeon.setDynamicProperty(VERSION, flight.v);

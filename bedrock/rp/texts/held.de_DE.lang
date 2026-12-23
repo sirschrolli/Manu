@@ -121,6 +121,7 @@ entity.kingdomsatwar:open_backpack.name=Rucksack
 entity.kingdomsatwar:open_large_backpack.name=Großer Rucksack
 kaw.hero.backpack.open=Rucksack öffnen
 kaw.hero.backpack.in_bag=liegt im Gepäck
+kaw.hero.breeding.rests=Es braucht noch etwas Ruhe, ehe es wieder Junge bekommt.
 kaw.hero.backpack.tap=Tippe den Rucksack an, dann geht er auf.
 kaw.hero.backpack.busy=Diesen Rucksack hat gerade jemand anderes offen.
 kaw.hero.backpack.failed=Hier geht der Rucksack gerade nicht auf. Versuche es ein paar Schritte weiter.

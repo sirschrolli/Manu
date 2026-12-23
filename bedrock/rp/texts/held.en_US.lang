@@ -121,6 +121,7 @@ entity.kingdomsatwar:open_backpack.name=Backpack
 entity.kingdomsatwar:open_large_backpack.name=Large Backpack
 kaw.hero.backpack.open=Open backpack
 kaw.hero.backpack.in_bag=in your bag
+kaw.hero.breeding.rests=It needs some rest before it can have young again.
 kaw.hero.backpack.tap=Tap the backpack to open it.
 kaw.hero.backpack.busy=Someone else has this backpack open.
 kaw.hero.backpack.failed=The backpack will not open here right now. Try a few steps further on.

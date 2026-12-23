@@ -115,6 +115,15 @@ probe("Held: Anzeige", async ({ ok, equal, player, wait }) => {
   setStats(me, "probe", { health: 60 });
   await wait(12);
   ok(/^3_/.test(field("H")) || /^2_/.test(field("H")), `Herzen in Schichten: ${field("H")} ${text(field("C"))}`);
+  me.addEffect("absorption", 400, { amplifier: 3 });
+  await wait(24);
+  ok(text(field("C")).includes("§6+8"), `acht goldene Herzen: ${text(field("C"))}`);
+  me.applyDamage(5, { cause: "override" });
+  await wait(24);
+  ok(text(field("C")).includes("§6+6"), `fünf Punkte weniger: ${text(field("C"))}`);
+  me.removeEffect("absorption");
+  await wait(24);
+  ok(!text(field("C")).includes("+"), `ohne Gold: ${text(field("C"))}`);
   me.addEffect("poison", 60);
   await wait(24);
   equal(field("H"), "gift_20", "vergiftet: grüne Herzen");
