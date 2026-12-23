@@ -28,7 +28,7 @@ export const keyOf = ({ x, y, z }) => `${x},${y},${z}`;
 
 /** Kopf- und Fußteil des Sargs, zu dem dieser Block gehört: { head, foot, facing } */
 export function partsOf(target) {
-  if (target?.typeId !== COFFIN) return undefined;
+  if (!target?.isValid || target.typeId !== COFFIN) return undefined;       // (die Gegend kann im selben Augenblick entladen sein)
   const facing = target.permutation.getState(FACING) ?? "north", { x, z } = STEP[facing] ?? STEP.north, at = target.location;
   const part = target.permutation.getState(PART) ?? 0, other = part === 0 ? { x: at.x + x, y: at.y, z: at.z + z } : { x: at.x - x, y: at.y, z: at.z - z };
   return part === 0 ? { foot: at, head: other, facing } : { foot: other, head: at, facing };

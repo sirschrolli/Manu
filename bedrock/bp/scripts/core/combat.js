@@ -28,6 +28,7 @@ export const isQuiet = () => hushed > 0;
 
 export function hurt(target, amount, source, cause = EntityDamageCause.entityAttack, { quiet = false } = {}) {
   if (!alive(target)) return false;
+  if (cause === "projectile") cause = EntityDamageCause.entityAttack;       // „projectile“ nimmt das Spiel nur mit dem Geschoss selbst an, sonst wirft es
   scripted++;
   if (quiet) hushed++;
   try {
