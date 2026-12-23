@@ -20,5 +20,16 @@ import "./beasts/horse.js";
 import "./beasts/mammoth.js";
 import "./beasts/primeval_elk.js";
 import "./beasts/giant_turtle.js";
+// Hof- und Wildtiere
+import "./animals/sheep.js";
+import "./animals/chicken.js";
+import "./animals/goat.js";
+import "./animals/deer.js";
+import "./animals/fighters.js";
+import "./animals/bear.js";
+import "./animals/storm_gull.js";
+import "./animals/flamingo.js";
+import "./animals/butterfly.js";
+import "./animals/mire_snapper.js";
 // Für Spielleiter
 import "./admin.js";

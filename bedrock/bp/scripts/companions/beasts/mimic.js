@@ -56,8 +56,7 @@ export function snap(state, victim) {
   const { pet: mimic } = state;
   mimic.lookAt(victim.location);
   mouth(state, 1, 5);
-  sound(mimic.dimension, "entity.mimic.chomp", mimic.location, { volume: 1.1, pitch: rand(0.9, 1.1) });
-  hurt(victim, BITE, mimic);
+  if (!hurt(victim, BITE, mimic)) sound(mimic.dimension, "entity.mimic.chomp", mimic.location, { volume: 1.1, pitch: rand(0.9, 1.1) });   // (ein Treffer klingt von selbst: ambience/voices.js)
   if (victim.typeId === "minecraft:player") actionbar(victim, "§4", t("message.kingdomsatwar.dungeon.mimic"));
 }
 
@@ -102,9 +101,7 @@ function lurk(state) {
 }
 
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: mimic }) => {
-  if (!mimic.isValid || mimic.typeId !== MIMIC) return;
-  mouth(creatureOf(mimic), 1, 5);
-  sound(mimic.dimension, "entity.mimic.chomp", mimic.location, { volume: 1.1, pitch: rand(0.9, 1.1) });
+  if (mimic.isValid && mimic.typeId === MIMIC) mouth(creatureOf(mimic), 1, 5);
 });
 onTarget(MIMIC);
 

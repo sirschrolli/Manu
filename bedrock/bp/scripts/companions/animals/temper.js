@@ -2,7 +2,7 @@
 //
 //   fighter("kingdomsatwar:goose", {
 //     rage: "rage", hit: "attack",                Haltung im Zorn, Geste beim Zuschlagen (data/looks.js)
-//     cry: ["entity.goose.hiss", 1, 1],           Klang dazu: Name, Lautstärke, Stimmlage
+//     cry: ["mob.polarbear.warning", 1, 1],       Klang dazu: Name, Lautstärke, Stimmlage (die meisten klingen von selbst: ambience/voices.js)
 //     lift: 0.25,                                 so hoch schleudert der Stoß
 //     calm: 3,                                    jeder dritte Treffer genügt ihm (Ereignis kaw:calm)
 //     helps: state => bool });                    ruft es die anderen? (im Verhalten: Ziel ist, wer das Zeichen „kaw_raider“ trägt)

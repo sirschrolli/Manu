@@ -4,7 +4,7 @@
     "minecraft:type_family": {"family": ["kaw", "wildcat", "ocelot", "mob"]},
     "minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"}]},
     "minecraft:behavior.ocelotattack": {
-      "priority": 8,
+      "priority": 2,
       "cooldown_time": 1,
       "x_max_rotation": 30,
       "y_max_head_rotation": 30,
@@ -18,8 +18,7 @@
     },
     "minecraft:behavior.nearest_attackable_target": {
       "priority": 1,
-      "attack_interval": {"min": 1, "max": 6},
-      "must_see": true,
+      "must_see": false,
       "reselect_targets": true,
       "within_radius": 16,
       "entity_types": [

@@ -5,6 +5,7 @@ import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { onJoin } from "../core/stats.js";
 import { every, later, now, report } from "../core/time.js";
+import { dist } from "../core/vec.js";
 
 const listeners = new Map();
 const foes = new Map();
@@ -21,17 +22,39 @@ export function targetOf(entity) {
 }
 export const forgetTarget = entity => foes.delete(entity.id);
 
+// Nehmen sich mehrere im selben Augenblick ein Ziel, tragen alle Ziele das Zeichen: Jedes Tier bekommt das nächste, erst danach fällt es ab
+let seekers;
+function assign() {
+  const list = seekers, marked = new Map();
+  seekers = undefined;
+  for (const entity of list) {
+    if (!entity.isValid) continue;
+    const { dimension } = entity;
+    if (!marked.has(dimension.id)) marked.set(dimension.id, dimension.getEntities({ tags: ["kaw_seen"] }));
+    const at = entity.location;
+    let foe, best = 48;
+    for (const other of marked.get(dimension.id)) {
+      const far = other.id === entity.id ? Infinity : dist(other.location, at);
+      if (far < best) [foe, best] = [other, far];
+    }
+    if (!foe) continue;
+    foes.set(entity.id, foe);
+    try {
+      listeners.get(entity.typeId)(entity, foe);
+    } catch (error) {
+      report(`Ziel von ${entity.typeId}`, error);
+    }
+  }
+  for (const all of marked.values()) for (const foe of all) if (foe.isValid) foe.removeTag("kaw_seen");
+}
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (eventId !== "kaw:foe_seen" && eventId !== "kaw:foe_lost" || !entity.isValid || !listeners.has(entity.typeId)) return;
   if (eventId === "kaw:foe_lost") return void foes.delete(entity.id);
-  later(1, () => {
-    if (!entity.isValid) return;
-    for (const foe of entity.dimension.getEntities({ location: entity.location, maxDistance: 48, tags: ["kaw_seen"] })) {
-      foe.removeTag("kaw_seen");
-      foes.set(entity.id, foe);
-      listeners.get(entity.typeId)(entity, foe);
-    }
-  }, "Ziel eines Tiers");
+  if (!seekers) {
+    seekers = [];
+    later(1, assign, "Ziel eines Tiers");
+  }
+  seekers.push(entity);
 });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => foes.delete(removedEntityId));
 

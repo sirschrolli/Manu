@@ -63,8 +63,7 @@ function swipe(state, foe) {
 /** Der Stoß trifft mit seinem ganzen Gewicht, der Getroffene fliegt davon. */
 function talons(griffin, foe, damage) {
   play(griffin, "strike");
-  sound(griffin.dimension, "entity.griffin.strike", griffin.location, { volume: 1.4, pitch: rand(0.9, 1.1) });
-  hurt(foe, damage, griffin);
+  hurt(foe, damage, griffin);                                                // (der Klang des Hiebs kommt von selbst: ambience/voices.js)
   push(foe, griffin.location, 0.9, 0.35);
 }
 function strike(state) {

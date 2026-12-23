@@ -1,4 +1,5 @@
 {
+  "components": {"minecraft:inventory": {"inventory_size": 1, "private": true}},
   "component_groups": {
     "kaw:ground": {
       "minecraft:movement": {"value": 0.22},

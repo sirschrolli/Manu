@@ -6,7 +6,7 @@
     "minecraft:behavior.breed": {"priority": 3, "speed_multiplier": 1},
     "minecraft:behavior.tempt": {"priority": 4, "speed_multiplier": 1.25, "items": ["minecraft:wheat"]},
     "minecraft:behavior.follow_parent": {"priority": 6, "speed_multiplier": 1.25},
-    "minecraft:behavior.jump_to_block": {"priority": 8, "search_width": 10, "search_height": 5, "minimum_path_length": 8, "minimum_distance": 1, "scale_factor": 0.6, "cooldown_range": [30, 60]},
+    "minecraft:behavior.jump_to_block": {"priority": 8, "search_width": 10, "search_height": 5, "minimum_path_length": 8, "minimum_distance": 1, "scale_factor": 0.6, "cooldown_range": {"min": 30, "max": 60}},
     "minecraft:behavior.random_stroll": {"priority": 9, "speed_multiplier": 1.0, "xz_dist": 10, "y_dist": 7, "interval": 120},
     "minecraft:behavior.look_at_player": {"priority": 10, "look_distance": 6, "probability": 0.02},
     "minecraft:behavior.random_look_around": {"priority": 11},

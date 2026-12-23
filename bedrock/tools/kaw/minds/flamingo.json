@@ -1,4 +1,6 @@
 {
+  "remove": ["minecraft:behavior.float"],
+  "components": {"minecraft:navigation.walk": {"can_path_over_water": true, "can_sink": true, "avoid_damage_blocks": true, "avoid_water": false}},
   "component_groups": {
     "kaw:ground": {
       "minecraft:movement": {"value": 0.2},

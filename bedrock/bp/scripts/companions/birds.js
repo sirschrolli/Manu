@@ -258,7 +258,7 @@ function flight(state) {
   state.airTicks++;
   if (k.task?.(state)) return;
   if (pet.isInWater) {
-    if (k.water) return void land(state);
+    if (k.water && state.airTicks > 20) return void land(state);              // (vom Wasser aus muss er erst einmal hochkommen)
     return go(state, { ...pet.location, y: pet.location.y + 4 }, 1);
   }
   if (seldom(state, "tame", 20, () => isTame(pet))) {

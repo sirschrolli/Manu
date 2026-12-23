@@ -8,6 +8,7 @@
             "on_interact": {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:saddle_on", "target": "self"},
             "interact_text": "action.interact.saddle",
             "swing": true,
+            "use_item": true,
             "play_sounds": ["saddle"]
           }
         ]

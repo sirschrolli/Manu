@@ -14,7 +14,7 @@ export const isStag = deer => deer.getProperty("kingdomsatwar:stag") === true;
 /** Nur der ausgewachsene Hirsch kämpft. */
 const fights = state => isStag(state.pet) && !isYoung(state.pet);
 
-fighter([DEER, MOON], { rage: "rage", hit: "attack", cry: ["entity.deer.ambient", 1, 0.8], lift: 0.2, helps: fights });
+fighter([DEER, MOON], { rage: "rage", hit: "attack", lift: 0.2, helps: fights });
 creature([DEER, MOON], {
   every: 20,
   hurt(state, event) {
