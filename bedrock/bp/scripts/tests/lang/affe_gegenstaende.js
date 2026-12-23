@@ -1,6 +1,7 @@
 // Der Affe und die Gegenstände: Er nimmt jeden Gegenstand der Mod in die Hand, benutzt ihn in der Luft, am Boden und an einem Tier, schlägt damit zu, nimmt
 // ihn in die zweite Hand und zieht ihn an. Geprüft wird das Protokoll: Dort darf keine Fehlerzeile stehen („[KAW] AFFE …“ davor nennt, was er gerade tat).
 import { EquipmentSlot, ItemStack, ItemTypes } from "@minecraft/server";
+import { monkey } from "../lib/affe.js";
 import { probe } from "../lib/probe.js";
 
 const WEAR = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
@@ -8,8 +9,10 @@ const WEAR = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, Equip
 async function work({ player, dimension, at, wait }, ids, x) {
   const spot = { x: at.x + x + 0.5, y: at.y, z: at.z + 0.5 }, ground = { x: at.x + x, y: at.y - 1, z: at.z + 2 };
   const { me, act } = await player({ at: spot });
+  const paws = monkey(me, new Map(), { deep: 6 });
   let cow, done = 0;
   for (const id of ids) {
+    paws.rest();
     console.warn(`[KAW] AFFE nimmt ${id}`);
     if (!cow?.isValid) cow = dimension.spawnEntity("minecraft:cow", { x: spot.x, y: spot.y, z: spot.z + 3 });
     try {

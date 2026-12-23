@@ -1,13 +1,16 @@
 // Der Affe und die Blöcke: Er setzt jeden Block der Mod, tippt ihn von allen Seiten an (leere Hand, Stock, Knochenmehl), lässt ihn einen Augenblick stehen und
 // baut ihn ab. Geprüft wird das Protokoll: keine Fehlerzeile.
 import { BlockTypes, ItemStack } from "@minecraft/server";
+import { monkey } from "../lib/affe.js";
 import { probe } from "../lib/probe.js";
 
 async function work({ player, dimension, at, wait }, ids, x) {
   const spot = { x: at.x + x + 0.5, y: at.y, z: at.z + 0.5 }, place = { x: at.x + x, y: at.y, z: at.z + 2 };
   const { me, act } = await player({ at: spot, mode: "Creative" });
+  const paws = monkey(me, new Map(), { deep: 6 });
   let done = 0;
   for (const id of ids) {
+    paws.rest();
     console.warn(`[KAW] AFFE setzt ${id}`);
     try {
       dimension.getBlock(place).setType(id);

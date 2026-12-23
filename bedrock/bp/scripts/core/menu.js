@@ -8,6 +8,12 @@ import { join, raw } from "./text.js";
 // Text oder Schlüssel des Knopfs (oder seine Nummer), bei einem Formular die Werte, bei Ja/Nein true oder false.
 const prepared = new Map();
 export const answers = (player, list) => void prepared.set(player.id, [...list]);
+/** Ebenso, aber jemand entscheidet erst, wenn das Fenster kommt: `decide({ title, buttons | fields | yes })` gibt die Nummer, die Werte oder Ja/Nein zurück. */
+export const decides = (player, decide) => void prepared.set(player.id, decide);
+const answer = (player, window) => {
+  const given = prepared.get(player.id);
+  return typeof given === "function" ? given(window) : given.shift();
+};
 export const clearAnswers = () => prepared.clear();
 
 /** Wer gerade eines unserer Fenster offen hat oder in ein Minispiel vertieft ist (der Erzähler wartet solange). */
@@ -65,7 +71,7 @@ export async function list(player, { title, body, entries }) {
   }
   let selection;
   if (prepared.has(player.id)) {
-    const wanted = prepared.get(player.id).shift();
+    const wanted = answer(player, { title, body, buttons });
     if (wanted === undefined) return undefined;
     selection = typeof wanted === "number" ? wanted : buttons.findIndex(b => JSON.stringify([raw(b.text), b.info]).includes(wanted));
     if (!buttons[selection]) return report("Fenster", `kein Knopf „${wanted}“, nur ${buttons.map(b => JSON.stringify(raw(b.text))).join(" ")}`);
@@ -94,13 +100,13 @@ export async function form(player, { title, fields, submit }) {
     else if (f.type === "choice") modal.dropdown(join(f.label), f.options.map(raw), { defaultValueIndex: f.value ?? 0 });
   }
   if (submit !== undefined) modal.submitButton(join(submit));
-  if (prepared.has(player.id)) return prepared.get(player.id).shift();
+  if (prepared.has(player.id)) return answer(player, { title, fields });
   return (await show(modal, player))?.formValues;
 }
 
 /** Ja oder nein. */
 export async function confirm(player, { title, body, yes, no }) {
-  if (prepared.has(player.id)) return !!prepared.get(player.id).shift();
+  if (prepared.has(player.id)) return !!answer(player, { title, body, yes });
   const message = new MessageFormData().title(join(title)).body(join(body)).button1(raw(no)).button2(raw(yes));
   return (await show(message, player))?.selection === 1;
 }
