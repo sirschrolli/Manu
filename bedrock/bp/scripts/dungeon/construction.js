@@ -14,11 +14,11 @@ import { waiting, work } from "./work.js";
 export const START_ROOMS = 8;
 const CELL = DungeonRealm.CELL;
 
-/** Nummer -> { ground, masters: Ebene -> Baumeister, busy: Räume in Arbeit } */
+/** Nummer -> { ground, masters: Ebene -> Baumeister, busy: Räume in Arbeit -> wann sie fertig sind } */
 const yards = new Map();
 export function yard(dungeon) {
   let found = yards.get(dungeon.index);
-  if (!found) yards.set(dungeon.index, (found = { ground: new Ground(dungeon.dimension), masters: new Map(), busy: new Set(), done: new Set() }));
+  if (!found) yards.set(dungeon.index, (found = { ground: new Ground(dungeon.dimension), masters: new Map(), busy: new Map() }));
   return found;
 }
 export const closeYard = dungeon => yards.delete(dungeon.index);
@@ -30,11 +30,17 @@ export function masterOf(dungeon, floor) {
   return found;
 }
 
-/** Baut einen Raum (einmal; wer ihn schon baut, auf den wird gewartet). */
-async function build(dungeon, room, urgent) {
-  const { busy, ground } = yard(dungeon), { begun } = dungeon.data;
-  if (busy.has(room.id) || dungeon.built(room)) return;
-  busy.add(room.id);
+/** Baut einen Raum (einmal; ist er schon in Arbeit, wartet man mit). */
+function build(dungeon, room, urgent) {
+  const { busy } = yard(dungeon);
+  if (!busy.has(room.id)) {
+    if (dungeon.built(room)) return undefined;
+    busy.set(room.id, construct(dungeon, room, urgent).finally(() => busy.delete(room.id)));
+  }
+  return busy.get(room.id);
+}
+async function construct(dungeon, room, urgent) {
+  const { ground } = yard(dungeon), { begun } = dungeon.data;
   try {
     // (beim letzten Mal nicht fertig geworden, weil die Welt geschlossen wurde: dann gilt nichts mehr als leer)
     const again = begun.includes(room.id);
@@ -48,11 +54,11 @@ async function build(dungeon, room, urgent) {
       for (const guard of site.mobs) dungeon.data.guards[room.floor] = { type: guard.type, at: guard.at, yaw: guard.yaw, health: guard.factor.max_health, damage: guard.factor.attack_damage };
       begun.splice(begun.indexOf(room.id), 1);
       dungeon.setBuilt(room);
+      // (ein Nachbar, der entstand, während dieser Raum noch gerechnet wurde, hat jetzt vielleicht einen Schleier vor der Tür)
+      lift(dungeon, room);
     })(), { urgent });
   } catch (error) {
     report(`Raum ${room}`, error);
-  } finally {
-    busy.delete(room.id);
   }
 }
 
@@ -69,7 +75,7 @@ function reachable(dungeon, room) {
   return yard(dungeon).ground.loaded({ x0: x0 - 7, z0: z0 - 7, wide: x1 - x0 + 15, deep: z1 - z0 + 15 });
 }
 
-/** Gegenden, die gerade geladen gehalten werden: „Nummer Ebene“ -> Kasten. */
+/** Gegenden, die gerade geladen gehalten werden: „Nummer_Ebene“ -> Kasten. */
 const held = new Map();
 /** So weit (Blöcke) müssen alle von einer Gegend fort sein, bevor sie wieder ruhen darf – und so lange (drei Blicke zu drei Sekunden). */
 const FAR = 112;
@@ -91,7 +97,15 @@ async function deserted(dungeon, { x0, z0, x1, z1 }) {
  */
 export async function prepare(dungeon, floor, then, count = START_ROOMS) {
   if (!planned(dungeon.seed)) await work("Grundriss", planning(dungeon.seed), { urgent: true });
-  const rooms = roomsInOrder(masterOf(dungeon, floor)).slice(0, count), missing = rooms.filter(room => !dungeon.built(room)), key = `${dungeon.index} ${floor}`;
+  return raiseAll(dungeon, roomsInOrder(masterOf(dungeon, floor)).slice(0, count), `${dungeon.index}_${floor}`, then);
+}
+/** Dasselbe für einen einzelnen Raum mitten in einer Ebene und seine Nachbarn: Jemand soll gleich dort stehen. */
+export function prepareRoom(dungeon, room, then) {
+  const next = [...doorsOf(dungeon.plan, dungeon.index, room)].map(door => door.other).filter(other => other);
+  return raiseAll(dungeon, [...new Set([room, ...next])], `${dungeon.index}_${room.floor}_${room.id}`, then);
+}
+async function raiseAll(dungeon, rooms, key, then) {
+  const missing = rooms.filter(room => !dungeon.built(room));
   const finish = async () => {
     await Promise.all(missing.map(room => build(dungeon, room, true)));
     await then?.();
@@ -109,14 +123,14 @@ export async function prepare(dungeon, floor, then, count = START_ROOMS) {
         failed(error);
       }
       await deserted(dungeon, area);
-    }, `dungeon_${dungeon.index}_${floor}`).catch(failed).finally(() => held.delete(key));
+    }, `dungeon_${key}`).catch(failed).finally(() => held.delete(key));
   });
 }
 
 /** Für die Fehlersuche: Was hält diesen Raum auf? */
 export function why(dungeon, room) {
   const { busy } = yard(dungeon), site = sites.get(dungeon.index), cells = site?.cells.get(room.floor);
-  return `gebaut ${dungeon.built(room)}, in Arbeit ${busy.has(room.id)} (${[...busy]}), begonnen ${dungeon.data.begun}, wartend ${waiting()}, erreichbar ${reachable(dungeon, room)}, Spieler ${JSON.stringify(cells)}, Pause ${site ? site.rest - look : "–"}, als Nächstes ${cells ? nextRoom(dungeon, site.cells, 6) : "–"}`;
+  return `gebaut ${dungeon.built(room)}, in Arbeit ${busy.has(room.id)} (${[...busy.keys()]}), begonnen ${dungeon.data.begun}, wartend ${waiting()}, erreichbar ${reachable(dungeon, room)}, Spieler ${JSON.stringify(cells)}, Pause ${site ? site.rest - look : "–"}, als Nächstes ${cells ? nextRoom(dungeon, site.cells, 6) : "–"}`;
 }
 
 /** Hängt in einem Durchgang noch ein Schleier, obwohl dahinter längst etwas steht, fällt er (das sollte nie nötig sein – aber niemand soll davor stehen bleiben). */

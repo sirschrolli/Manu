@@ -1,0 +1,13 @@
+# Dungeons: texts that only the Bedrock edition has
+kaw.dungeon.admin.title=Enter a dungeon
+kaw.dungeon.admin.body=Pick a kind. There is a new dungeon behind it every time; the way home leads back to exactly this spot.
+kaw.dungeon.admin.here=%1$s floors, Manuel's stage %2$s. In force:
+kaw.dungeon.admin.stage=How hard should it be? (Usually Manuel asks this in front of the maw.)
+kaw.dungeon.admin.bane=With a certain curse …
+kaw.dungeon.admin.bane.body=Only this one curse or blessing will lie upon the dungeon.
+kaw.dungeon.admin.wait=The place is being built …
+kaw.dungeon.admin.guardian=To the guardian's hall (floor %s)
+kaw.dungeon.admin.deeper=Down to floor %s
+kaw.dungeon.admin.vault=Into the vault
+kaw.dungeon.admin.home=Home, with all the loot
+kaw.dungeon.admin.back=Back

@@ -32,10 +32,28 @@ function veil(d, room, stands) {
   }
 }
 
-/** Baut einen Raum (für `work`); gibt den Bauplatz zurück. `again`: Er war schon halb gebaut. `stands`: Steht dieser Nachbar schon? */
-export function* raise(ground, d, room, again = false, stands = () => true) {
-  const site = (d.b = ground.builder(d, room));
+/** Der Baumeister einer Ebene arbeitet ab jetzt an diesem Bauplatz. */
+export function bind(d, site) {
+  if (d.b === site) return;
+  d.b = site;
   d.furnisher.rebind();
+}
+
+/**
+ * Baut einen Raum (für `work`); gibt den Bauplatz zurück. `again`: Er war schon halb gebaut. `stands`: Steht dieser Nachbar schon? Zwischen zwei
+ * Schritten kann derselbe Baumeister an einem anderen Raum arbeiten (ein dringender Raum, Gegner, die erwachen) – darum bekommt er seinen Bauplatz vor
+ * jedem Schritt zurück.
+ */
+export function* raise(ground, d, room, again = false, stands = () => true) {
+  const site = ground.builder(d, room);
+  for (const steps = build(ground, d, site, room, again, stands); ; ) {
+    bind(d, site);
+    const { done, value } = steps.next();
+    if (done) return site;
+    yield value;
+  }
+}
+function* build(ground, d, site, room, again, stands) {
   for (const steps = d.forms.shell(room); !steps.next().done; ) yield "Hülle";
   d.doorways(room);
   veil(d, room, stands);
@@ -55,5 +73,4 @@ export function* raise(ground, d, room, again = false, stands = () => true) {
   const { x0, x1, z0, z1 } = boxOf(d.index, room);
   // (am Fuß einer Treppe ragt der Schacht von oben herein, dort steht vielleicht schon etwas)
   for (const steps = ground.write(site, again || room.kind === Kind.LANDING || room.kind === Kind.STAIRS ? undefined : { x0, x1, z0, z1 }); !steps.next().done; ) yield "Setzen";
-  return site;
 }

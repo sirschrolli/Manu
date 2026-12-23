@@ -1,8 +1,9 @@
 // Spielt einen Dungeon ganz durch: vom hellen Tor der Ankunft Raum für Raum zu Fuß (Wegsuche über die Blöcke, die wirklich stehen), durch jede Halle
 // eines Wächters, die Wendeltreppen hinab, zum Endgegner, in die Schatzkammer und wieder heim.
 import { system, world } from "@minecraft/server";
-import { search } from "../../core/walk.js";
+import { roomBoss } from "../../boss/hueter/index.js";
 import { why } from "../../dungeon/construction.js";
+import { boxOf } from "../../dungeon/floors.js";
 import { DungeonBane } from "../../dungeon/generated/bane.js";
 import { DungeonPlan_Kind as Kind, DungeonPlan_Link as Link, DungeonRealm } from "../../dungeon/generated/plan.js";
 import { DungeonBuilder } from "../../dungeon/generated/rooms.js";
@@ -11,6 +12,7 @@ import { guardians } from "../../dungeon/lairs.js";
 import { travel } from "../../dungeon/passage.js";
 import { create } from "../../dungeon/record.js";
 import { cost } from "../../dungeon/work.js";
+import { chart, foot } from "./foot.js";
 
 /** Samen mit drei Ebenen (der Turm hat fünf), jede Art eine andere Bauform: Irrgarten, Höhlen, Inseln, Ring, Palast, Netz, Turm, Zitadelle. */
 export const SEEDS = { crypt: 195, forge: 1174, ice: 808, sunken: 1087, tomb: 269, nest: 477, fungal: 144, clockwork: 620 };
@@ -42,14 +44,31 @@ export function route(plan, from, to, gates = false) {
   return out;
 }
 
-/** Sucht den Weg auf den Blöcken der Welt. */
-export async function way(dimension, from, to, options) {
-  const steps = search(dimension, from, to, { reach: 1.6, up: 2.2, limit: 9000, ...options });
-  for (let k = 1; ; k++) {
-    const { done, value } = steps.next();
-    if (done) return value;
-    if (k % 12 === 0) await system.waitTicks(1);
+/** Schlägt zu, bis er fällt (Bosse lassen von einem einzelnen Hieb nur so viel durch); gibt die Zahl der Hiebe zurück. */
+export async function slay(foe, me, most = 60) {
+  let blows = 0;
+  for (; blows < most && foe?.isValid && (foe.getComponent("minecraft:health")?.currentValue ?? 0) > 0; blows++) {
+    foe.applyDamage(1e6, { cause: "entityAttack", damagingEntity: me });
+    await system.waitTicks(11);
   }
+  return blows;
+}
+
+/** Sucht den Weg zwischen zwei Orten auf den Blöcken der Welt, ohne diese Räume zu verlassen; gibt es keinen, steht eine Karte im Protokoll. */
+async function walk(dungeon, rooms, from, to, blocked, label, options) {
+  const boxes = rooms.map(room => boxOf(dungeon.index, room)), box = { x0: Math.min(...boxes.map(b => b.x0)), x1: Math.max(...boxes.map(b => b.x1)), z0: Math.min(...boxes.map(b => b.z0)), z1: Math.max(...boxes.map(b => b.z1)) };
+  let found = await foot(dungeon.dimension, from, to, box, options);
+  if (!found.reached) {
+    // (hängt noch ein Schleier, fällt er im nächsten Augenblick)
+    await system.waitTicks(20);
+    found = await foot(dungeon.dimension, from, to, box, options);
+  }
+  if (found.reached) return found.at;
+  const { corner } = dungeon, short = ({ x, y, z }) => `${(x - corner.x).toFixed(1)} ${y.toFixed(1)} ${(z - corner.z).toFixed(1)}`;
+  blocked.push(label);
+  console.warn(`[KAW] Weg endet: ${label}: von ${short(from)} nach ${short(to)} nur bis ${short(found.at)} (${found.seen} Plätze)`);
+  if (blocked.length <= 5) for (const [i, line] of chart(dungeon.dimension, from, to, Math.floor(from.y + 0.1)).entries()) console.warn(`[KAW] Karte ${String(i).padStart(2, "0")} ${line}`);
+  return { ...to };
 }
 
 /**
@@ -88,15 +107,9 @@ async function through({ ok, wait }, me, theme, dungeon, visit) {
   const go = async ({ room, dir, i, j }) => {
     if (!(await until(() => dungeon.built(room), 700))) return ok(false, `${theme}: ${room} entsteht nicht (von ${dungeon.roomAt(here)}): ${why(dungeon, room)}; Spieler bei ${JSON.stringify(me.location)} in ${me.dimension.id}`);
     const center = DungeonRealm.cellCenter(dungeon.index, room.floor, i, j), to = { x: center.x + dir.x * 9.5 + 0.5, y: center.y, z: center.z + dir.z * 9.5 + 0.5 };
-    const { reached, points } = await way(dimension, here, to), end = points.at(-1);
-    if (reached) {
-      walked++;
-      here = { x: end.x, y: end.y, z: end.z };
-    } else {
-      const last = end ?? here;
-      blocked.push(`${dungeon.roomAt(here) ?? "?"}/${dungeon.roomAt(here)?.form} -> ${room}/${room.form} (${dir}): endet bei ${(last.x - dungeon.corner.x).toFixed(1)} ${last.y.toFixed(1)} ${(last.z - dungeon.corner.z).toFixed(1)}, Ziel ${to.x - dungeon.corner.x} ${to.y} ${to.z - dungeon.corner.z}`);
-      here = to;
-    }
+    const before = blocked.length, from = dungeon.roomAt(here);
+    here = await walk(dungeon, [from, room].filter(r => r), here, to, blocked, `${from ?? "?"}/${from?.form} -> ${room}/${room.form} (${dir})`);
+    if (blocked.length === before) walked++;
     me.teleport(here, { keepVelocity: false });
     await wait(2);
     await visit?.(dungeon, room);
@@ -105,12 +118,11 @@ async function through({ ok, wait }, me, theme, dungeon, visit) {
   for (let floor = 0; floor < plan.floors; floor++) {
     const lair = plan.lair(floor), last = floor === plan.floors - 1;
     for (const step of route(plan, plan.entry(floor), lair)) if (!(await go(step))) return { dungeon, me, blocked, walked };
-    ok(await until(() => guardians(dungeon, floor).length === 1), `${theme}, Ebene ${floor}: ${guardians(dungeon, floor).length} Wächter in der Halle`);
+    ok(await until(() => guardians(dungeon, floor).length === 1), `${theme}, Ebene ${floor}: ${guardians(dungeon, floor).length} Wächter in der Halle: ${JSON.stringify(dungeon.data.guards[floor])}, Boss ${roomBoss(`dungeon/${dungeon.index}/${floor}`)?.state}, Spieler in ${dungeon.roomAt(me.location)} (${JSON.stringify(me.location)}), Halle ${lair}`);
     me.teleport(middle(dungeon, lair, 0.2));
     ok(await until(() => dungeon.locked(floor), 160), `${theme}, Ebene ${floor}: Das Gitter fällt nicht`);
-    const [guardian] = guardians(dungeon, floor);
-    guardian?.applyDamage(1e6, { cause: "entityAttack", damagingEntity: me });
-    ok(await until(() => dungeon.open(floor), 400), `${theme}, Ebene ${floor}: Der Weg hinter ${guardian?.isValid ? guardian.typeId : "dem Wächter"} öffnet sich nicht`);
+    const [guardian] = guardians(dungeon, floor), type = guardian?.typeId, blows = await slay(guardian, me);
+    ok(await until(() => dungeon.open(floor), 400), `${theme}, Ebene ${floor}: Der Weg hinter ${type} öffnet sich nicht (${blows} Hiebe, ${guardian?.isValid ? `lebt mit ${guardian.getComponent("minecraft:health")?.currentValue}` : "fort"})`);
     const bars = [...DungeonBuilder.gateBars(plan, dungeon.index, floor), ...DungeonBuilder.bossDoorBars(plan, dungeon.index, floor)];
     ok(await until(() => bars.every(b => dimension.getBlock(b)?.isAir), 700), `${theme}, Ebene ${floor}: Gitter steht noch`);
     here = { ...me.location };
@@ -120,13 +132,11 @@ async function through({ ok, wait }, me, theme, dungeon, visit) {
     const landing = plan.entry(floor + 1);
     if (!ok(await until(() => dungeon.built(landing), 700), `${theme}: Der Fuß der Treppe zur Ebene ${floor + 1} fehlt`)) break;
     const center = DungeonRealm.cellCenter(dungeon.index, floor + 1, landing.i0, landing.j0), to = { x: center.x + 0.5, y: center.y, z: center.z + 3.5 };
-    const { reached, points } = await way(dimension, here, to, { reach: 3 });
-    if (!reached) blocked.push(`Treppe von Ebene ${floor}: endet bei ${JSON.stringify(points.at(-1))}, Ziel ${JSON.stringify(to)}`);
-    here = reached ? { ...points.at(-1) } : to;
+    here = await walk(dungeon, [dungeon.roomAt(here), landing].filter(r => r), here, to, blocked, `Treppe von Ebene ${floor}`, { reach: 3 });
     me.teleport({ x: here.x, y: here.y, z: here.z }, { keepVelocity: false });
     await wait(2);
   }
-  ok(!blocked.length, `${theme} ${plan.shape}: ${blocked.length} Wege enden: ${blocked.slice(0, 4).join(" | ")}`);
+  ok(!blocked.length, `${theme} ${plan.shape}: ${blocked.length} Wege enden`);
   ok(plan.first(Kind.VAULT) && dungeon.roomAt(me.location)?.kind === Kind.VAULT, `${theme}: nicht in der Schatzkammer, sondern ${dungeon.roomAt(me.location)}`);
   console.warn(`[KAW] ${theme} ${plan.shape} ${plan.grid}², ${plan.floors} Ebenen: Ankunft nach ${(arrived / 1000).toFixed(1)} s, ${walked} Tore zu Fuß, ${((Date.now() - start) / 1000).toFixed(0)} s gespielt; längster Schritt ${cost.step} ms (${cost.name}), längster Tick ${cost.tick} ms, im Mittel ${(cost.sum / Math.max(1, cost.ticks)).toFixed(1)} ms`);
   return { dungeon, me, blocked, walked, home };

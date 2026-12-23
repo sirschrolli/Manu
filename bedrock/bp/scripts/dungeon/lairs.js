@@ -167,7 +167,7 @@ export function fallen(dungeon, floor) {
   if (!last && dungeon.has(DungeonBane.LOCKED_STAIRS)) {
     const foes = foesOn(dungeon, floor);
     if (foes > 0) {
-      for (const player of dungeon.party) hint(player, "§c", "stairs_locked", foes);
+      for (const player of dungeon.party) hint(player, "§c", "locked_stairs", foes);
       if (dungeon.locked(floor)) unlock(dungeon, floor, false);
       return;
     }

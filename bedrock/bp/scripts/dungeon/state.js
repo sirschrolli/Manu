@@ -84,7 +84,7 @@ export class State {
 }
 
 /** Formen: voller Block, Stufe, Treppe, etwas anderes, nichts im Weg. */
-export const [FULL, SLAB, STAIRS, SOME, NONE] = [0, 1, 2, 3, 4];
+export const FULL = 0, SLAB = 1, STAIRS = 2, SOME = 3, NONE = 4;
 
 export class Block {
   /** `rules`: siehe `translate`; `values`: der gewöhnliche Zustand; `flags`: Form + 8, wenn er Halt braucht. */

@@ -233,7 +233,8 @@ const before = [];
 /** Kurz bevor abgerechnet wird: fn(player, dungeon) */
 export const onDying = fn => before.push(fn);
 
-onDamage("Tod im Dungeon", 295, hit => {
+// (nach allem, was ihn noch retten kann: Totems, das Licht der Unsterblichkeit, ein Gefährte, der ihm aufhilft)
+onDamage("Tod im Dungeon", 298.5, hit => {
   const player = hit.target;
   if (player.typeId !== "minecraft:player" || hit.amount < hit.health || dying.has(player.id)) return;
   const dungeon = dungeonOf(player);

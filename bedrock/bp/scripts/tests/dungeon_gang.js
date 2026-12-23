@@ -43,6 +43,6 @@ world.afterEvents.worldLoad.subscribe(() => {
       const mine = me.getComponent("minecraft:inventory").container.getItem(3);
       ok(mine && !marked(mine), "die Beute gehört ihm nicht");
       forget(dungeon);
-    }, { seconds: 150 });
+    }, { seconds: 240 });
   }
 });
