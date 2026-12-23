@@ -16,7 +16,7 @@ def run(ctx):
         if not file.is_file():
             continue
         a = np.asarray(Image.open(file).convert("RGBA")).copy()
-        light, felt = a[25, 75].copy(), a[27, 74].copy()
+        light, felt = a[25, 75].copy(), a[24, 72].copy()
         a[24:27, 74:78] = felt
         for row, first, last in SHELL:
             for column in range(first, last + 1):
