@@ -2,7 +2,8 @@
 //
 //   isNight(ort)      Nacht in der Oberwelt      isDay(ort)      heller Tag      fullMoon()
 //   underSky(ort)     über dem Kopf ist nichts als Himmel      raining(ort) / thundering()      Regen (oder Schnee) fällt genau hier
-// `ort` ist ein Wesen oder Spieler; openSky(dimension, { x, y, z }) dasselbe für eine Stelle; weatherNow() das Wetter des Spiels („Clear“, „Rain“, „Thunder“).
+// `ort` ist ein Wesen oder Spieler oder { dimension, location } (der Schwimmer einer Angel); openSky(dimension, { x, y, z }) dasselbe für eine Stelle;
+// weatherNow() das Wetter des Spiels („Clear“, „Rain“, „Thunder“).
 import { WeatherType, world } from "@minecraft/server";
 import { ask } from "./bus.js";
 import { book } from "./store.js";
@@ -36,7 +37,7 @@ export function openSky(dimension, at) {
   }
   return false;
 }
-export const underSky = entity => openSky(entity.dimension, entity.getHeadLocation());
+export const underSky = place => openSky(place.dimension, place.getHeadLocation?.() ?? place.location);
 export const weatherNow = () => weather.data.now;
 // Im Winter hält das Thema „Jahreszeiten“ den Regen an und lässt es selbst schneien; das zählt hier wie Regen
 export const thundering = () => weatherNow() === WeatherType.Thunder || !!ask("snowfall")?.thunder;
