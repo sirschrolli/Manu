@@ -59,7 +59,7 @@ class Boss:
         return {"health": rnd(a["max_health"]), "armor": rnd(a.get("armor", 0)), "toughness": rnd(a.get("armor_toughness", 0)), "speed": rnd(a.get("movement_speed", 0.25)),
                 "attack": rnd(a.get("attack_damage", 0)), "width": rnd(v["width"] * self.scale, 2), "height": rnd(v["height"] * self.scale, 2), "eye": rnd(v.get("eye", v["height"] * 0.85), 2),
                 "step": rnd(a.get("step_height", 0.6), 2), "follow": rnd(a.get("follow_range", 32)), **({"xp": v["xp"]} if v.get("xp") else {}),
-                **{k: self.entry[k] for k in ("mouth", "neck", "swims") if k in self.entry}, **({"zones": zones(self.entry)} if self.entry.get("zones") else {})}
+                **{k: self.entry[k] for k in ("mouth", "neck", "swims") if k in self.entry}, **({"parts": list(self.entry["parts"])} if "parts" in self.entry else {}), **({"zones": zones(self.entry)} if self.entry.get("zones") else {})}
 
     def change(self, pack, path, fn) -> bool:
         """Liest eine schon umgewandelte Datei, ändert sie und schreibt sie zurück."""
@@ -108,6 +108,9 @@ class Boss:
         properties["kingdomsatwar:act"] = {"type": "int", "range": [0, 63], "default": 0, "client_sync": True}
         properties["kingdomsatwar:tempo"] = {"type": "float", "range": [0.5, 2.0], "default": 1.0, "client_sync": True}
         properties["kingdomsatwar:neck"] = {"type": "float", "range": [-75.0, 75.0], "default": 0.0, "client_sync": True}
+        if "parts" in self.entry:
+            # „parts“: Was das Script verschwinden lassen kann – Bit 0 der ganze Boss, danach je Teil eines (Knochen des Modells)
+            properties["kingdomsatwar:off"] = {"type": "int", "range": [0, 2 ** (len(self.entry["parts"]) + 1) - 1], "default": 0, "client_sync": True}
         found = zones(self.entry)
         if found:
             box = c["minecraft:collision_box"]
@@ -152,8 +155,18 @@ class Boss:
             elif kind not in STEADY and not kind.startswith(("mood_", "state_")) and kind != "death" and not clip.get("anim_time_update") and clip.get("loop") is not True:
                 clip["anim_time_update"] = "query.anim_time + query.delta_time * query.property('kingdomsatwar:tempo')"
 
+        for part, bones in self.entry.get("parts", {}).items():
+            data["animations"][f"animation.kaw.{self.name}.off_{part}"] = {"loop": True, "bones": {bone: {"scale": 0} for bone in bones}}
+
     def face(self, data):
-        scripts = data["minecraft:client_entity"]["description"].setdefault("scripts", {})
+        description = data["minecraft:client_entity"]["description"]
+        scripts = description.setdefault("scripts", {})
+        if "parts" in self.entry:
+            off = lambda i: f"math.mod(math.floor(query.property('kingdomsatwar:off') / {2 ** i}), 2)"
+            description["render_controllers"] = [{name: f"({when}) && !{off(0)}" for name, when in (c if isinstance(c, dict) else {c: "1"}).items()} for c in description["render_controllers"]]
+            for i, part in enumerate(self.entry["parts"], 1):
+                description.setdefault("animations", {})[f"off_{part}"] = f"animation.kaw.{self.name}.off_{part}"
+                scripts.setdefault("animate", []).append({f"off_{part}": off(i)})
         scripts.setdefault("initialize", []).append("variable.hals = 0;")
         scripts.setdefault("pre_animation", []).append("variable.hals = variable.hals + (query.property('kingdomsatwar:neck') - variable.hals) * math.min(1, query.delta_time * 6);")
 
@@ -169,7 +182,7 @@ class Boss:
 
 
 def run(ctx):
-    from . import arenas, bossart, bossbars
+    from . import arenas, bossart, bossbars, welten
     own = entries()
     bodies = {}
     count = 0
@@ -184,3 +197,4 @@ def run(ctx):
     bossart.run(ctx)
     bossbars.run(ctx)
     arenas.run(ctx)
+    welten.run(ctx)
