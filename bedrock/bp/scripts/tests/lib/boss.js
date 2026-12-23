@@ -14,8 +14,11 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
   if (wounds.has(hurtEntity.id)) wounds.get(hurtEntity.id).push(damage);
 });
 
-/** Ein leerer Kampfplatz bei `x`, `z`: geladen, mit Steinboden (Halbmesser `size`). `clean()` räumt ihn wieder ab. */
-export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone" } = {}) {
+/**
+ * Ein leerer Kampfplatz bei `x`, `z`: geladen, mit Steinboden (Halbmesser `size`). `water`: { radius, depth } – ein See in der Mitte, sein Spiegel einen
+ * Block unter dem Ufer. `clean()` räumt ihn wieder ab.
+ */
+export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", water } = {}) {
   const name = `kaw_probe_${x}_${z}`, at = { x: x + 0.5, y, z: z + 0.5 };
   dimension.runCommand(`tickingarea add ${x - size} 0 ${z - size} ${x + size} 0 ${z + size} ${name} true`);
   for (let i = 0; i < 80; i++) {
@@ -28,10 +31,21 @@ export async function stage(dimension, { x = 300, y = 120, z = 0, size = 40, flo
   }
   const fill = (y0, y1, block) => dimension.fillBlocks(new BlockVolume({ x: x - size, y: y0, z: z - size }, { x: x + size, y: y1, z: z + size }), block);
   if (floor) fill(y - 1, y - 1, floor);
+  const pool = (y0, y1, block, r) => dimension.fillBlocks(new BlockVolume({ x: x - r, y: y0, z: z - r }, { x: x + r, y: y1, z: z + r }), block);
+  if (water) {
+    const { radius, depth } = water;
+    pool(y - depth - 2, y - 2, floor, radius + 2);
+    for (let b = -radius; b <= radius; b++) {
+      const wide = Math.floor(Math.sqrt(radius * radius - b * b)), row = (y0, y1, block) => dimension.fillBlocks(new BlockVolume({ x: x - wide, y: y0, z: z + b }, { x: x + wide, y: y1, z: z + b }), block);
+      row(y - 1, y - 1, "minecraft:air");
+      row(y - depth, y - 2, "minecraft:water");
+    }
+  }
   return {
     at,
     clean() {
       for (const e of dimension.getEntities({ location: at, maxDistance: size + 60 })) if (e.typeId !== "minecraft:player" && e.isValid) clearItem(e);
+      if (water) pool(y - water.depth - 2, y - 2, "minecraft:air", water.radius + 2);
       fill(y - 1, y - 1, "minecraft:air");
       dimension.runCommand(`tickingarea remove ${name}`);
     },
@@ -74,10 +88,12 @@ function liking(boss, attack, me) {
  * Prüft einen Boss ganz: Erwachen, jeden Angriff (`spots`: Abstand je Angriff, `maybe`: darf danebengehen, `skip`: gar nicht), alle Phasen, echter Schlag, Sieg.
  * `prepare(boss, me, name)`: läuft vor jedem Angriff. Gibt den Boss und die gemessenen Werte zurück.
  */
-export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", spots = {}, maybe = [], skip = [], only, prepare, finish = true, phases = true, linger = 30, after } = {}) {
-  const place = await stage(dimension, { x, y, z, size, floor });
+export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 120, z = 0, size = 40, floor = "minecraft:stone", spots = {}, maybe = [], skip = [], only, prepare, finish = true, phases = true, linger = 30, after, water } = {}) {
+  const place = await stage(dimension, { x, y, z, size, floor, water });
   const { at } = place, short = id.split(":")[1], def = definitionOf(id);
-  const { me, act } = await player({ at: { x: at.x + 8, y, z: at.z } });
+  // Schwimmer liegen am Ufer ihres Sees, der Spieler steht davor
+  const shore = def.swims ? water.radius - 3.5 : 0, post = air => ({ x: at.x + shore, y: air ? y + 12 : def.swims ? y - 3.6 : y, z: at.z }), mine = d => ({ x: at.x + shore + d, y, z: at.z });
+  const { me, act } = await player({ at: mine(8) });
   const body = steel(me);
   body.heal();
   const from = heard.length;
@@ -88,7 +104,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   const patience = (def.awaken?.ticks ?? 0) + 60;
   for (let i = 0; i < patience && !boss.fighting; i += 5) await wait(5);
   ok(boss.fighting, `${short}: erwacht nicht (${boss.state})`);
-  ok(Math.abs(boss.pos.y - y) < 3 && Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 4, `${short}: steht nach dem Erwachen falsch (${JSON.stringify(boss.pos)})`);
+  ok(Math.abs(boss.pos.y - post().y) < 3 && Math.hypot(boss.pos.x - at.x, boss.pos.z - at.z) < 4, `${short}: steht nach dem Erwachen falsch (${JSON.stringify(boss.pos)})`);
   body.take();
 
   // jeder Angriff einmal
@@ -105,9 +121,9 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     boss.modeTicks = 0;
     const air = attack.where === "air", d = spots[name] ?? liking(boss, attack, me);
     boss.setMode(air ? "air" : boss.def.swims ? "water" : "ground");
-    boss.place({ x: at.x, y: air ? y + 12 : y, z: at.z }, -90);
+    boss.place(post(air), -90);
     boss.head = boss.yaw;
-    me.teleport({ x: at.x + d, y, z: at.z }, { facingLocation: boss.center });
+    me.teleport(mine(d), { facingLocation: boss.center });
     await wait(3);
     quiet();
     body.heal();
@@ -119,7 +135,7 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
     for (let i = 0; i < 400 && boss.valid && (boss.attack?.name === name || i < 4); i++) {
       await wait(1);
       if (i === 12) trace.push(spot());
-      if (Math.abs(me.location.y - y) > 14 || me.location.y < y - 3) me.teleport({ x: at.x + d, y, z: at.z });
+      if (Math.abs(me.location.y - y) > 14 || me.location.y < y - 3) me.teleport(mine(d));
     }
     quiet();
     const ticks = system.currentTick - begin;
@@ -134,10 +150,10 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
   // ein echter Schlag, dann mit Gewalt durch alle Phasen
   if (boss.attack) boss.endAttack();
   boss.setMode(boss.def.swims ? "water" : "ground");
-  boss.place(at, -90);
+  boss.place(post(), -90);
   boss.phase = 1;
   quiet();
-  me.teleport({ x: at.x + boss.body.width * 0.5 + 1.6, y, z: at.z }, { facingLocation: boss.center });
+  me.teleport(mine(boss.body.width * 0.5 + 1.6), { facingLocation: boss.center });
   await wait(15);
   const before = boss.health.currentValue;
   await act("attack", boss.entity.id);
@@ -180,7 +196,8 @@ export async function trial({ ok, player, dimension, wait }, id, { x = 300, y = 
 /** Ein Drache auf dem Prüfstand: Nach dem Sieg liegt sein Ei auf dem Nest, darüber der Siegelsplitter. */
 export const dragon = (t, element, more) => trial(t, `kingdomsatwar:${element}_dragon_boss`, {
   after({ at, loot }) {
-    t.equal(t.dimension.getBlock(at)?.typeId, `kingdomsatwar:${element}_dragon_egg`, `${element}: Drachenei auf dem Nest`);
+    const spot = more.water ? { ...at, y: at.y - 1 } : at;                 // über Wasser auf einem Sockel
+    t.equal(t.dimension.getBlock(spot)?.typeId, `kingdomsatwar:${element}_dragon_egg`, `${element}: Drachenei auf dem Nest`);
     t.ok(loot.some(s => s.startsWith(`${element}_seal_shard`)), `${element}: Siegelsplitter fehlt`);
   },
   ...more,

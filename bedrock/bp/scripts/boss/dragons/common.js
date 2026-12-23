@@ -145,7 +145,7 @@ export const roar = (radius, more) => attack({
         give(e, "slowness", 50, 1);
         give(e, "weakness", 80, 0);
       }
-      for (let r = 4; r <= 12; r += 4) fx.ring(boss.dimension, "cloud", { ...boss.pos, y: boss.pos.y + 0.3 }, r, { grow: 6, n: r * 5 });
+      for (let r = 4; r <= 12; r += 4) fx.ring(boss.dimension, "cloud", { ...boss.feet, y: boss.feet.y + 0.3 }, r, { grow: 6, n: r * 5 });
     },
   },
 }, more);

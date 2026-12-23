@@ -421,7 +421,8 @@ export class Fury {
   }
   ground(at, depth) {
     if (!at) return undefined;
-    const y = groundY(this.boss.dimension, at, 1.5, depth);
+    const y = groundY(this.boss.dimension, at, 1.5, depth), { sea } = this.boss.data;
+    if ((y ?? -1e9) < sea && at.y > sea - 16) return { x: at.x, y: sea, z: at.z };          // auf dem Wasser (siehe Boss.ground)
     return y === undefined ? undefined : { x: at.x, y, z: at.z };
   }
   announce(...text) {

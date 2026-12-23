@@ -9,15 +9,15 @@ const STEP = "kingdomsatwar:entity.dragon.step", AMBER = 0xe8a440;
 const ROCK = "minecraft:dripstone_block", TIP = "minecraft:pointed_dripstone";
 const crumble = (boss, at, n = 14, more) => fx.burst(boss.dimension, "dust", at, { n, radius: 0.7, speed: 4, size: 0.5, lift: -6, ...more });
 
-/** Eine Felsnadel, die nach `ticks` wieder zerbröselt (die Spitze zuerst). */
+/** Eine Felsnadel, die nach `ticks` wieder zerbröselt (die Spitze zuerst) – nur wo die ganze Säule frei ist, sonst verlöre eine ältere ihren Halt. */
 function needle(boss, p, tall, ticks) {
-  let any = false;
-  if (boss.dimension.getBlock({ x: p.x, y: p.y - 0.5, z: p.z })?.typeId === TIP) return any;      // nicht auf die Spitze einer anderen
+  const { dimension } = boss, at = y => ({ x: p.x, y: p.y + y + 0.1, z: p.z });
+  if (dimension.getBlock(at(-0.6))?.typeId === TIP) return false;
   for (let y = 0; y < tall; y++) {
-    const at = { x: p.x, y: p.y + y + 0.1, z: p.z };
-    any = (y < tall - 2 ? placeFor(boss.dimension, at, ROCK, ticks - y * 8) : placeFor(boss.dimension, at, TIP, ticks - y * 8, { dripstone_thickness: y === tall - 1 ? "tip" : "frustum", hanging: false })) || any;
+    const rock = y < tall - 2;
+    if (!placeFor(dimension, at(y), rock ? ROCK : TIP, ticks - y * 8, rock ? undefined : { dripstone_thickness: y === tall - 1 ? "tip" : "frustum", hanging: false })) return y > 0;
   }
-  return any;
+  return true;
 }
 
 /** Felsbrocken: im hohen Bogen, einer nach dem anderen. */

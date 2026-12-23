@@ -153,8 +153,15 @@ export class Boss {
   get arena() {
     return this.home ?? this.pos;
   }
+  /** Der Boden unter einem Punkt. Wer im Wasser lebt, merkt sich in `data.sea` die Höhe des Wasserspiegels – darüber geschieht alles auf dem Wasser. */
   ground(at, up, depth) {
-    return onGround(this.dimension, at, up ?? 6, depth ?? 40, this.home?.y ?? at.y);
+    const spot = onGround(this.dimension, at, up ?? 6, depth ?? 40, this.home?.y ?? at.y), { sea } = this.data;
+    return spot.y < sea ? { ...spot, y: sea } : spot;
+  }
+  /** Seine Füße – beim Schwimmen der Wasserspiegel über ihm. */
+  get feet() {
+    const { sea } = this.data;
+    return this.pos.y < sea ? { ...this.pos, y: sea } : this.pos;
   }
   /** Hält einen Punkt im Kampfplatz. */
   inside(p, radius) {
@@ -715,7 +722,7 @@ export function uproar({ sprite, afflict, clip = "roar" } = {}) {
     ticks: 44, clip,
     tick(boss, tick, phase) {
       if (tick !== 12) return;
-      const feet = boss.pos, radius = phase >= 3 ? 14 : 11;
+      const { feet } = boss, radius = phase >= 3 ? 14 : 11;
       boss.say("roar", 8, 0.92);
       boss.sound("GENERIC_EXPLODE", 3, 0.5);
       boss.shake(70, phase >= 3 ? 1 : 0.7, 30);

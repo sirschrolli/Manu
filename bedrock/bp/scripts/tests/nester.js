@@ -9,9 +9,9 @@ import { allLairs } from "../boss/lairs.js";
 import { SITES } from "../world/generated/sites.js";
 
 answer("may_fight", () => true);
-export const ELEMENTS = ["fire", "ice", "lightning", "nature", "earth", "water"];
+const ELEMENTS = ["fire", "ice", "lightning", "nature", "earth", "water"];
 
-export async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 600, y = 90, seconds = 25 }) {
+async function nest({ ok, equal, player, dimension, wait }, element, { x, z = 600, y = 90, seconds = 25 }) {
   if (!world.structureManager.get(`kaw:lair/${element}/nest_0`)) return console.warn(`[KAW] PROBE nest_${element} übersprungen: Das Nest fehlt im Paket (BAUWERKE=1 nimmt es mit)`);
   const spec = SITES[`${element}_dragon_lair`].variants[0], [x0, y0, z0, x1, y1, z1] = spec.box, origin = { x, y, z };
   const { me } = await player({ at: { x: 0.5, y: 120, z: 0.5 } });
@@ -89,4 +89,7 @@ export async function nest({ ok, equal, player, dimension, wait }, element, { x,
   });
 }
 
-ELEMENTS.slice(0, 4).forEach((element, i) => probe(`nest_${element}`, t => nest(t, element, { x: 1000 + i * 400 }), { seconds: 110 }));
+// zu dritt, jedes Nest weit genug vom nächsten
+for (const [name, elements, x] of [["nester_1", ELEMENTS.slice(0, 3), 1000], ["nester_2", ELEMENTS.slice(3), 2200]]) {
+  probe(name, t => Promise.all(elements.map((element, i) => nest(t, element, { x: x + i * 400 }))), { seconds: 130 });
+}

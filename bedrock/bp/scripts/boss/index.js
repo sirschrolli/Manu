@@ -6,6 +6,7 @@ import "./dragons/glaciara.js";
 import "./dragons/voltarion.js";
 import "./dragons/verdantis.js";
 import "./dragons/terragon.js";
+import "./dragons/thalassa.js";
 import "./lairs.js";
 import "./hueter/index.js";
 import "./welten/index.js";
