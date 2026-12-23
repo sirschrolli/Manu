@@ -86,6 +86,12 @@ async function player({ name = `Probe${++spawned}`, at = { x: HOME.x + 0.5, y: H
   return { me, act };
 }
 
+/** Welches Land hält das Addon noch geladen? Mehr als 300 Chunks bekommt es nicht: Bleibt etwas liegen, entsteht irgendwann nirgends mehr neues. */
+function areas(when) {
+  const { chunkCount } = world.tickingAreaManager, names = world.tickingAreaManager.getAllTickingAreas().map(area => area.identifier);
+  if (names.length) console.warn(`[KAW] GEBIETE ${when}: ${chunkCount} Chunks – ${names.join(" ")}`);
+}
+
 async function runAll() {
   const dimension = world.getDimension("overworld");
   emit("world_mode", { mode: "standard" });                      // sonst fragte die Welt den ersten Probenspieler, wie sie sein soll (hero/rules/modes.js)
@@ -128,7 +134,10 @@ async function runAll() {
     }
     for (const p of world.getAllPlayers()) system.sendScriptEvent("kawprobe:do", JSON.stringify({ name: p.name, action: "leave" }));
     await system.waitTicks(10);
+    areas(`nach ${name}`);
   }
+  await system.waitTicks(400);
+  areas("ganz am Ende");
   console.warn(`[KAW] PROBEN ENDE: ${totals[0]} gut, ${totals[1]} schlecht`);
 }
 
