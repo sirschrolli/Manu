@@ -1,14 +1,10 @@
 // Feste Zahlen der Siedlung, wie in der Java-Mod: Stufen, Berufe, Bauten, Ansehen, Steuern, Erlasse, Namen.
-import { ICONS, OWN_ICONS } from "../data/town_goods.js";
+import { iconOf } from "../core/icons.js";
 import { pick } from "../core/vec.js";
 import { t } from "../core/text.js";
 
 const V = "textures/items/", K = "textures/kaw/item/", B = "textures/kaw/block/";
-/** Bild eines Gegenstands für ein Fenster; Unbekanntes bleibt ohne Bild. */
-export const icon = id => {
-  const plain = id.slice(id.indexOf(":") + 1);
-  return id.startsWith("kingdomsatwar:") ? (!OWN_ICONS[plain] ? `${K}${plain}` : OWN_ICONS[plain].startsWith("textures/") ? OWN_ICONS[plain] : `textures/kaw/${OWN_ICONS[plain]}`) : ICONS[plain] ? `textures/${ICONS[plain]}` : undefined;
-};
+export { iconOf as icon } from "../core/icons.js";
 
 /** Stufe: Name, Bewohner ab, Umkreis in Blöcken. */
 export const TIERS = [["camp", 0, 32], ["hamlet", 4, 44], ["village", 8, 56], ["market_town", 14, 68], ["city", 22, 84]].map(([id, people, radius]) => ({ id, people, radius }));
@@ -18,7 +14,7 @@ export const tierName = tier => t(`town.kingdomsatwar.tier.${TIERS[tier].id}`);
 /** Baustoffe: Nummern wie in data/town_plans.js. */
 export const MATERIALS = ["wood", "stone", "metal"];
 export const materialName = m => t(`material.kingdomsatwar.${MATERIALS[m]}`);
-export const materialIcon = m => [icon("minecraft:oak_planks"), icon("minecraft:cobblestone"), `${V}iron_ingot`][m];
+export const materialIcon = m => [iconOf("minecraft:oak_planks"), iconOf("minecraft:cobblestone"), `${V}iron_ingot`][m];
 
 /** Berufe: Preis in Bronze, Werkstatt, handelt er?, Werkzeug (in der Hand und als Bild). */
 export const JOBS = {
@@ -84,6 +80,8 @@ export function newTownName() {
   const first = pick(FIRST), last = pick(LAST);
   return first + (first.toLowerCase().endsWith(last) ? "heim" : last);
 }
+/** Der n-te Name der Reihe (für Dörfer: keine zwei gleichen). */
+export const folkName = (look, n) => (look === 2 ? WOMEN : MEN)[n % (look === 2 ? WOMEN : MEN).length];
 /** Von drei Gestalten je Beruf ist die letzte eine Frau. */
 export const newName = (look, taken = []) => {
   const names = look === 2 ? WOMEN : MEN;

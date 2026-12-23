@@ -328,6 +328,8 @@ class Context:
             chosen = self.tests if isinstance(self.tests, str) and self.tests != "*" else os.environ.get("KAW_PROBEN", "")
             wanted = [n for n in chosen.split(",") if n]
             names = sorted(f.name for f in (BEDROCK / "bp/scripts/tests").glob("*.js") if not wanted or f.stem in wanted)
+            # Lange Proben (tests/lang/, mehrere Minuten) laufen nur, wenn man sie nennt
+            names += sorted(f"lang/{f.name}" for f in (BEDROCK / "bp/scripts/tests/lang").glob("*.js") if f.stem in wanted)
             text = main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
             main.unlink()
             main.write_text(text, encoding="utf-8")

@@ -9,9 +9,10 @@ import { kind } from "../core/kinds.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { raining } from "../core/sky.js";
 import { dist, flat, pick } from "../core/vec.js";
-import { HURRY, RUN, STROLL, seen, standNear, standable } from "../core/walk.js";
+import { HURRY, RUN, STROLL, seen, standNear } from "../core/walk.js";
 import { settle } from "./beds.js";
 import { alarm, food, meal, pace, raiseAlarm } from "./life.js";
+import { besideBed, chat, freeFromWall, gesture, heal, hold, rest, serve, serving, sleepIn } from "./people.js";
 import { bounds, planOf, spot } from "./plans.js";
 import { addReputation } from "./reputation.js";
 import { A, P, awake, clock, contains, count, dimensionOf, hasWork, having, key, nextNumber, now, person, rules, rulersOnline, same, save, tier, today, town as townById, towns, workplaceOf,
@@ -19,34 +20,8 @@ import { A, P, awake, clock, contains, count, dimensionOf, hasWork, having, key,
 import { eat, eaten, pantry, storeAll } from "./storage.js";
 import { CAMP, DAY, GAIN, JOBS, jobName, newName } from "./types.js";
 
+export { gesture, hold, rest, say } from "./people.js";
 export const CITIZEN = "kingdomsatwar:citizen";
-
-// ------------------------------------------------------------------------------------------------ Körper
-/** Was jemand in der Hand hält (Kennung oder undefined). */
-export function hold(body, id) {
-  if (body.held === id) return;
-  body.held = id;
-  body.entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${id ?? "air"}`);
-}
-/** Liegen, sitzen oder aufstehen: „lie“, „sit“, undefined. */
-export function rest(body, how) {
-  const n = how === "lie" ? 1 : how === "sit" ? 2 : 0;
-  if (body.resting === n) return;
-  body.resting = n;
-  body.entity.setProperty("kingdomsatwar:rest", n);
-}
-/** Eine Handbewegung: „work“ (hacken, hämmern, setzen), „eat“, „wave“. */
-export function gesture(entity, name) {
-  try {
-    entity.playAnimation(`animation.kaw.people.${name}`, { blendOutTime: 0.1, controller: "kaw_people" });
-  } catch {
-    // zu weit weg
-  }
-}
-export const say = (body, sort, volume = 0.7) => {
-  const woman = body.me?.look === 2;
-  sound(body.entity.dimension, `kaw.entity.human_${woman ? "female" : "male"}.${sort}`, body.entity.location, { volume, pitch: 0.95 + Math.random() * 0.1 });
-};
 
 /** Alle wachen Bürger einer Siedlung. */
 export const citizensOf = town => everyBody(CITIZEN).filter(b => b.town?.id === town.id);
@@ -163,7 +138,7 @@ function adopt(entity) {
   me.e = entity.id;
   entity.setProperty("kingdomsatwar:rest", 0);
   entity.setProperty("kingdomsatwar:poses", 0);
-  return { me, town, held: null, resting: 0 };
+  return { me, town, woman: me.look === 2, held: null, resting: 0 };
 }
 
 function decide(body) {
@@ -178,7 +153,7 @@ function decide(body) {
   if (me.rebel) return ["aufstand", rebel];
   if (body.hurtUntil > system.currentTick || alarm(town)) return ["verstecken", hide];
   if (body.ceremony > system.currentTick) return ["krönung", attend];
-  if (body.customer?.until > system.currentTick) return ["bedienen", serve];
+  if (serving(body)) return ["bedienen", serve];
   const at = clock();
   if (bedtime(at)) return ["schlafen", sleep];
   breakfast(body);
@@ -187,16 +162,6 @@ function decide(body) {
   return ["pause", idleAbout];
 }
 mind(CITIZEN, { adopt, decide });
-
-/** Steckt sein Kopf in einem Block (jemand hat ihn eingemauert)? Dann tritt er auf den nächsten freien Platz. */
-function freeFromWall(body) {
-  const { entity } = body, p = entity.location, head = entity.dimension.getBlock({ x: p.x, y: p.y + 1.5, z: p.z });
-  if (body.resting || !head || head.isAir || standable(entity.dimension, { x: p.x, y: Math.floor(p.y + 0.3), z: p.z })) return;
-  const feet = entity.dimension.getBlock({ x: p.x, y: p.y + 0.3, z: p.z });
-  if (feet?.isAir && standable(entity.dimension, { x: p.x, y: Math.floor(p.y) - 1, z: p.z })) return;
-  const spot = standNear(entity.dimension, p, { to: 4, up: 4, down: 3 });
-  if (spot) entity.teleport(spot);
-}
 
 /** Jeder nimmt sich am Morgen eine Mahlzeit aus dem Lager. */
 function breakfast(body) {
@@ -226,7 +191,7 @@ function breakfast(body) {
 export function bedside(town, me) {
   if (!me.bed) return undefined;
   const at = P(me.bed);
-  return standNear(dimensionOf(town), at, { from: 1, to: 2, up: 0, down: 1 });
+  return besideBed(dimensionOf(town), at);
 }
 
 function* sleep(body) {
@@ -244,35 +209,7 @@ function* sleep(body) {
       if (entity.isValid) rest(body);
     }
   }
-  const bed = P(me.bed), side = bedside(town, me);
-  // sehr spät noch unterwegs: Dann kommt er gleich ins Bett
-  if (clock() >= DAY.late && side) entity.teleport(side);
-  else yield* go(body, side ?? bed, { speed: HURRY, reach: side ? 0.6 : 1.8 });
-  while (clock() < DAY.sleep) {
-    yield 40;
-  }
-  const block = entity.dimension.getBlock(bed);
-  if (block?.typeId !== "minecraft:bed") {
-    nudgeBeds(town);
-    while (true) yield 100;
-  }
-  // auf die Mitte des Betts, den Kopf auf dem Kissen: Das Kopfteil steht in Richtung der Nummer (0 Süden, 1 Westen, 2 Norden, 3 Osten)
-  const direction = block.permutation.getState("direction") ?? 0, [dx, dz] = [[0, 1], [-1, 0], [0, -1], [1, 0]][direction];
-  const lying = { x: bed.x + 0.5 - dx * 0.5, y: bed.y + 0.5625, z: bed.z + 0.5 - dz * 0.5 }, yaw = Math.atan2(dx, -dz) * 180 / Math.PI;
-  try {
-    entity.teleport(lying, { rotation: { x: 0, y: yaw } });
-    rest(body, "lie");
-    while (true) {
-      yield* heal(body, 60);
-      if (dist(entity.location, lying) > 0.6) entity.teleport(lying, { rotation: { x: 0, y: yaw } });
-    }
-  } finally {
-    if (entity.isValid) {
-      rest(body);
-      const up = bedside(town, me);
-      if (up) entity.teleport(up);
-    }
-  }
+  yield* sleepIn(body, P(me.bed), { clock, from: DAY.sleep, late: DAY.late, lost: () => nudgeBeds(town) });
 }
 function nudgeBeds(town) {
   system.runTimeout(() => settle(town), 20);
@@ -281,12 +218,6 @@ function nudgeBeds(town) {
 function besideCamp(town, me) {
   const i = town.people.indexOf(me), a = i * 2.4, at = P(town.banner);
   return standNear(dimensionOf(town), { x: at.x + 0.5 + Math.cos(a) * 2.8, y: at.y, z: at.z + 0.5 + Math.sin(a) * 2.8 }, { to: 3, up: 2, down: 3 }) ?? besideBanner(town);
-}
-
-function* heal(body, ticks) {
-  const health = body.entity.getComponent("minecraft:health");
-  if (health && health.currentValue < health.effectiveMax) health.setCurrentValue(Math.min(health.effectiveMax, health.currentValue + 1));
-  yield ticks;
 }
 
 function* hide(body) {
@@ -308,16 +239,6 @@ function* attend(body) {
   while (true) yield 20;
 }
 
-function* serve(body) {
-  while (body.customer?.until > system.currentTick) {
-    const { player } = body.customer;
-    if (!player.isValid || flat(player.location, body.entity.location) > 8) break;
-    face(body.entity, player.location);
-    yield 10;
-  }
-  body.customer = undefined;
-}
-
 function* idleAbout(body) {
   hold(body, undefined);
   yield* stroll(body, P(body.town.banner), 6);
@@ -334,13 +255,7 @@ function* gather(body) {
     place = standNear(entity.dimension, { x: at.x + 0.5 + Math.cos(a) * r, y: at.y, z: at.z + 0.5 + Math.sin(a) * r }, { to: 2, up: 2, down: 2 });
   }
   if (place) yield* go(body, place, { speed: STROLL, reach: 1.2 });
-  // ein Schwatz mit dem Nächsten
-  const other = citizensOf(town).filter(b => b !== body && dist(b.entity.location, entity.location) < 4)[0];
-  if (other) {
-    face(entity, other.entity.location);
-    if (Math.random() < 0.3) gesture(entity, "wave");
-  }
-  yield 300 + Math.floor(Math.random() * 300);
+  yield* chat(body, () => citizensOf(town), 300 + Math.floor(Math.random() * 300));
 }
 
 function inTavern(town) {

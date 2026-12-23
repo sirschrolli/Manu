@@ -1,7 +1,7 @@
 // Waren der Händler: aus der Kurzschrift der Tabelle (data/town_trades.js) wird ein Gegenstand – samt Verzauberung, Farbe, Trank, Muster – und
 // sein Name in der Sprache des Spielers.
 import { EnchantmentType, ItemStack, world } from "@minecraft/server";
-import { join, t } from "../core/text.js";
+import { join, para, t } from "../core/text.js";
 import { report } from "../core/time.js";
 import { windowStack } from "../craft/glass.js";
 import { MAGIC, enchant, magicName } from "../craft/enchant.js";
@@ -16,6 +16,15 @@ const TEXTS = { unbreaking: "durability", lure: "fishingSpeed", power: "arrowDam
   mending: "mending" };
 const POTIONS = { leaping: "jump", harming: "harm", slow_falling: "slowFalling", night_vision: "nightVision", weakness: "weakness", poison: "poison", swiftness: "moveSpeed", healing: "heal", slowness: "moveSlowdown",
   strength: "damageBoost", fire_resistance: "fireResistance", water_breathing: "waterBreathing", regeneration: "regeneration", invisibility: "invisibility" };
+const CHRONICLE = "book.kingdomsatwar.umbrer_chronicle", PAGES = 5;
+/** Die Chronik der Umbrer: fünf Seiten, geschrieben vom Seher Ilvaren. (Auf den Einband passen nur sechzehn Zeichen, ohne Übersetzung.) */
+function chronicle() {
+  const stack = new ItemStack("minecraft:writable_book"), pages = stack.getComponent("minecraft:book");
+  pages.setContents(Array.from({ length: PAGES }, (_, i) => para(`${CHRONICLE}.page${i + 1}`)));
+  pages.signBook("Umbrer", "Ilvaren");
+  return stack;
+}
+
 const plainMagic = id => id.replace(/^vanishing_curse$/, "vanishing").replace(/^binding_curse$/, "binding");
 
 /** Baut den Gegenstand zu einer Kurzschrift [Kennung, Anzahl, Besonderes]; undefined, wenn es ihn nicht gibt. */
@@ -23,6 +32,7 @@ export function makeWare([id, count = 1, more = {}]) {
   try {
     if (more.window) return windowStack(...more.window, count);
     if (more.dish) return recipeCard(more.dish, count);
+    if (more.n === `${CHRONICLE}.title`) return chronicle();
     let stack;
     if (more.l) {
       const table = world.getLootTableManager().getLootTable(`kingdomsatwar/trade/${more.l}`);

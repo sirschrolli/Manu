@@ -1,0 +1,131 @@
+// Ein ganzer Tag in einer Siedlung mit sechzehn Bürgern, am Stück und vierfach gerafft (sechs Minuten): Arbeiten alle, bleibt niemand hängen, wird das
+// Haus fertig, sagt der Baumeister beim nächsten, was fehlt – und liegen nachts alle im Bett und sind am Morgen wieder bei der Arbeit?
+// Läuft nur, wenn man sie nennt: --proben town_day
+import { system, world } from "@minecraft/server";
+import { probe } from "../lib/probe.js";
+import { endTown, newTown, raise, storage } from "../lib/siedlung.js";
+import { course, tally, walking } from "../../core/walk.js";
+import { dist } from "../../core/vec.js";
+import { citizensOf, idleReason, spawnCitizen, workHours } from "../../town/citizens.js";
+import { rescues } from "../../town/catchup.js";
+import { cropsOf, withAge } from "../../town/jobs/farmer.js";
+import { grow } from "../../town/jobs/lumberjack.js";
+import { startSite } from "../../town/sites.js";
+import { signed } from "../../town/signs.js";
+import { P, clock, today } from "../../town/state.js";
+import { countItem, pantry, stock } from "../../town/storage.js";
+import { lack, workOf } from "../../town/work.js";
+
+const FAST = 4, DAY = 24000;
+const PEOPLE = ["builder", "builder", "farmer", "farmer", "farmer", "lumberjack", "lumberjack", "miner", "miner", "miner", "miner", "smith", "merchant", "merchant", "innkeeper", "glassblower"];
+const HOUSES = [["field", 0], ["field", 1], ["field", 3], ["lumber_hut", 1], ["townhouse", 0], ["mine", 1], ["mine", 1], ["townhouse", 1], ["smithy", 1], ["market", 1], ["tavern", 1], ["lumber_hut", 3], ["glassworks", 1], ["townhouse", 0]];
+
+const round = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`;
+const say = text => console.warn(`[KAW] ${text}`);
+
+probe("town_day", async ({ ok, player, dimension, at, wait }) => {
+  const errors = [], shout = console.error;
+  console.error = (...words) => void (errors.push(words.join(" ").slice(0, 300)), shout(...words));
+  world.setAbsoluteTime(DAY * 10 + 23400);
+  const { me } = await player({ mode: "Creative", at: { x: at.x + 0.5, y: at.y + 12, z: at.z + 0.5 } });
+  await wait(100);
+  for (let y = at.y - 6; y < at.y; y++) dimension.runCommand(`fill ${at.x - 40} ${y} ${at.z - 40} ${at.x + 40} ${y} ${at.z + 40} ${y === at.y - 1 ? "grass_block" : "stone"}`);
+  const town = newTown(me, dimension, { x: at.x, y: at.y, z: at.z }, "Tagwerk");
+  storage(town, dimension, { x: at.x, y: at.y, z: at.z + 2 }, [...Array(10).fill(["oak_planks", 64]), ...Array(6).fill(["cobblestone", 64]), ["raw_iron", 32], ["coal", 32], ["bread", 64], ["bread", 64], ["bread", 64]]);
+  storage(town, dimension, { x: at.x + 1, y: at.y, z: at.z + 2 }, []);
+  const place = [-27, -9, 9, 27];
+  for (let i = 0; i < HOUSES.length; i++) {
+    const [type, d] = HOUSES[i];
+    const b = await raise(town, { type, d, r: i % 4, at: [at.x + place[i % 4], at.y, at.z + place[Math.floor(i / 4)]] }, wait);
+    if (type === "field") for (const c of cropsOf(b)) {
+      const block = dimension.getBlock(c);
+      if (block?.typeId === c.piece.id && Math.random() < 0.7) block.setPermutation(withAge(block.permutation, 7));
+    }
+  }
+  ok(town.buildings.length === HOUSES.length, `Nur ${town.buildings.length} Gebäude stehen`);
+  let trees = 0;
+  for (let i = 0; i < 40 && trees < 12; i++) {
+    const p = { x: at.x + Math.round(Math.random() * 70 - 35), y: at.y, z: at.z + Math.round(Math.random() * 70 - 35) };
+    if (!town.buildings.some(b => Math.hypot(b.at[0] - p.x, b.at[2] - p.z) < 8) && Math.hypot(p.x - at.x, p.z - at.z) > 6 && grow(dimension, p, "minecraft:oak_sapling")) trees++;
+  }
+  // zwei Baustellen: für das Haus reicht das Lager, für die nächste fehlt Metall
+  const first = startSite(town, { type: "house", d: 8, r: 0, at: [at.x + 9, at.y, at.z + 27] });
+  startSite(town, { type: "house", d: 3, r: 0, at: [at.x + 27, at.y, at.z + 27] });
+  for (const id of PEOPLE) {
+    const p = spawnCitizen(town, id);
+    if (p) p.fed = today();
+    await wait(2);
+  }
+  await wait(40);
+  const crew = () => citizensOf(town);
+  say(`Tag ${today()}: ${town.people.length} Leute, ${town.people.filter(p => p.bed).length} mit Bett, ${town.people.filter(p => p.work).length} mit Werkstatt, ${trees} Bäume, braucht ${workOf(town, first).demand()}, Lager ${stock(town)}`);
+  ok(town.people.filter(p => p.bed).length === 16, "Nicht jeder hat ein Bett");
+  const before = { logs: countItem(town, "minecraft:oak_log"), food: pantry(town), coal: countItem(town, "minecraft:coal"), iron: countItem(town, "minecraft:iron_ingot") };
+
+  // ---- der Tag: jede halbe Sekunde nachsehen
+  const seen = new Map(), hung = [], idle = {}, busy = {}, start = system.currentTick, from = today();
+  const mark = { bed: 0, late: 0, up: 0, awake: [] };
+  let lacked = false, finished = 0, tick = 0;
+  const timer = system.runInterval(() => world.setAbsoluteTime(world.getAbsoluteTime() + FAST), 1);
+  const check = () => {
+    for (const body of crew()) {
+      const p = { ...body.entity.location }, w = seen.get(body.id) ?? { at: p, still: 0 };
+      seen.set(body.id, w);
+      if (!walking(body.entity) || dist(p, w.at) > 0.4) w.at = p, w.still = 0;
+      else if (++w.still === 16) {
+        const c = course(body.entity);
+        hung.push(`${body.me.name} (${body.me.job}, ${body.doing}) um ${clock()} bei ${round(p)} auf ${dimension.getBlock({ ...p, y: p.y - 0.2 })?.typeId}, Ziel ${c && round(c.to)}, Punkt ${c?.index}/${c?.points?.length}, sucht ${!!c?.pending}`);
+      }
+      if (!workHours(body.me)) continue;
+      const why = idleReason(town, body.me, body), job = body.me.job;
+      if (why) (idle[job] ??= {})[why] = (idle[job][why] ?? 0) + 1;
+      busy[job] = (busy[job] ?? 0) + 1;
+    }
+  };
+  try {
+    while (world.getAbsoluteTime() < DAY * (from + 2) + 3000 && system.currentTick - start < 9000) {
+      await wait(10);
+      tick++;
+      check();
+      const time = world.getAbsoluteTime() - DAY * (from + 1);
+      if (town.buildings.length > HOUSES.length && !finished) finished = clock(), say(`Haus fertig um ${finished}, nach ${system.currentTick - start} Ticks`);
+      if (!lacked && town.sites[0] !== first && town.sites[0]?.wait !== undefined) {
+        lacked = true;
+        await wait(10);
+        const builders = crew().filter(b => b.me.job === "builder");
+        say(`Baumeister wartet um ${clock()}: fehlt ${lack(town, town.sites[0])}, über dem Banner ${signed(`lack ${town.id}`)}, über ihm ${builders.map(b => signed(`lack ${b.id}`))}`);
+        ok(signed(`lack ${town.id}`) && builders.some(b => signed(`lack ${b.id}`)), "Niemand sieht, was dem Baumeister fehlt");
+        // jemand bringt es: Dann geht es weiter
+        storage(town, dimension, { x: at.x + 2, y: at.y, z: at.z + 2 }, [["iron_ingot", 64], ["cobblestone", 64], ["cobblestone", 64], ["cobblestone", 64], ["cobblestone", 64], ["oak_planks", 64], ["oak_planks", 64], ["oak_planks", 64]]);
+      }
+      const lying = crew().filter(b => b.resting === 1).length;
+      if (time > 13500 && time < 13600) mark.bed = Math.max(mark.bed, lying);
+      if (time > 15500 && time < 23000 && !mark.late) {
+        mark.late = lying;
+        mark.awake = crew().filter(b => b.resting !== 1).map(b => `${b.me.name} (${b.me.job}, ${b.doing}) bei ${round(b.entity.location)}, Bett ${b.me.bed}`);
+        for (const b of crew()) if (b.resting === 1 && dist(b.entity.location, P(b.me.bed)) > 2.5) mark.awake.push(`${b.me.name} liegt nicht im eigenen Bett`);
+      }
+      if (tick % 60 === 0) say(`${time}: ${crew().map(b => `${b.me.job.slice(0, 5)} ${b.doing?.replace(/^arbeit .*/, "arbeitet")}${b.idle ? `(${b.idle})` : ""}`).join(", ")}`.slice(0, 700));
+    }
+  } finally {
+    system.clearRun(timer);
+    console.error = shout;
+  }
+  const working = crew().filter(b => b.doing?.startsWith("arbeit")).length;
+  const after = { logs: countItem(town, "minecraft:oak_log"), food: pantry(town), coal: countItem(town, "minecraft:coal"), iron: countItem(town, "minecraft:iron_ingot") };
+  say(`im Bett um 13500: ${mark.bed}, um 15500: ${mark.late}; am nächsten Vormittag arbeiten ${working}; Lager vorher ${JSON.stringify(before)}, nachher ${JSON.stringify(after)}`);
+  say(`Müßig (halbe Sekunden): ${JSON.stringify(idle)} von ${JSON.stringify(busy)}`);
+  say(`Gehen: ${JSON.stringify(tally)}, Baustelle angeschoben ${rescues.count}-mal, Gebäude ${town.buildings.length}, Baustellen ${town.sites.length}`);
+  for (const line of hung.slice(0, 20)) say(`hängt: ${line}`);
+  ok(!hung.length, `${hung.length}-mal blieb jemand acht Sekunden lang hängen`);
+  ok(mark.late === 16, `Um 15500 liegen nur ${mark.late} von 16 im Bett: ${mark.awake.slice(0, 5).join("; ")}`);
+  ok(working >= 15, `Am nächsten Morgen arbeiten nur ${working}`);
+  ok(finished > 0, `Das Haus wurde nicht fertig (${workOf(town, first).fraction})`);
+  ok(lacked, "Der Baumeister hat beim zweiten Haus nichts vermisst");
+  ok(town.people.length === 16, `${16 - town.people.length} Leute sind verschwunden`);
+  ok(after.logs > before.logs, "Kein Holz dazugekommen");
+  ok(after.food > before.food - 16 * 6 * 2, "Die Bauern haben nichts gebracht");
+  ok(after.coal > before.coal, "Die Bergleute haben nichts gebracht");
+  ok(!errors.length, `Fehler: ${errors.slice(0, 3).join(" | ")}`);
+  endTown(town);
+}, { seconds: 540 });

@@ -435,6 +435,8 @@ function finish(walk) {
 
 export const stopWalk = entity => void walks.delete(entity.id);
 export const walking = entity => walks.has(entity.id) && !walks.get(entity.id).settled;
+/** Für Proben: wohin er gerade geht und wie weit er damit ist. */
+export const course = entity => walks.get(entity.id);
 
 function take(walk, { points, reached }) {
   tally.searches++;

@@ -159,7 +159,7 @@ export function hire(player, town, job) {
   if (!me) return "no_space";
   pay(player, cost, "hire");
   addReputation(player, GAIN.hire);
-  say({ me, entity: bodyOfPerson(me)?.entity ?? player }, "yes");
+  say({ woman: me.look === 2, entity: bodyOfPerson(me)?.entity ?? player }, "yes");
   tell(player, "§a", t("message.kingdomsatwar.town.hired", me.name, jobName(job)));
   emit("recruited", { player, entity: bodyOfPerson(me)?.entity, id: "kingdomsatwar:citizen" });
   return "hired";
