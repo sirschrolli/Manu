@@ -77,7 +77,8 @@ function inHisName(event) {
 }
 
 world.beforeEvents.entityHurt.subscribe(event => {
-  if (!event.hurtEntity?.isValid || inHisName(event) || !before.length) return;
+  // „/kill“ und `kill()` gelten immer: Kein Schutz und kein halbes Herz darf dazwischenkommen, sonst überlebte einer mit 41 von 40 Punkten seinen Tod
+  if (!event.hurtEntity?.isValid || event.damageSource.cause === "selfDestruct" || inHisName(event) || !before.length) return;
   const hit = hitOf(event);
   hit.scripted = isScripted();
   hit.quiet = isQuiet();

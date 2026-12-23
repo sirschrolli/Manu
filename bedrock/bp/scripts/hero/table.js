@@ -40,7 +40,7 @@ function eat(player) {
 /** Trankkunde und Ewiger Trank: Was er trinkt, wirkt länger – und die Härte der Welt kürzt es (`ask("potion_time")`). */
 function drink(player, potion, stack) {
   const full = potion.potionEffectType.durationTicks;
-  const factor = (1 + PER.POTION_TIME_BONUS * rank(player, "potion_time") + (has(player, "eternal_draught") ? 1 : 0)) * ask("potion_time", { player }, 1);
+  const factor = (1 + stat(player, "potion_time")) * ask("potion_time", { player }, 1);
   if (full > 0 && factor !== 1) {
     for (const { typeId, duration, amplifier } of player.getEffects()) {
       if (Math.abs(duration - full) > 30 || HARMFUL.includes(typeId.replace("minecraft:", ""))) continue;
@@ -66,14 +66,12 @@ world.afterEvents.itemCompleteUse.subscribe(guard("Essen und Trinken", ({ source
 const seen = new Map();
 every(10, () => {
   for (const player of everyone()) {
-    const share = PER.ORB_BONUS_SHARE * rank(player, "orb_bonus") + (has(player, "ancient_wisdom") ? 1 : 0);
-    if (share <= 0) {
-      seen.delete(player.id);
-      continue;
-    }
+    // (auch bei denen, die es noch nicht gelernt haben: Sonst zählte nach dem Lernen erst die übernächste Kugel)
     const total = player.getTotalXp(), before = seen.get(player.id) ?? total;
     seen.set(player.id, total);
     if (total <= before) continue;
+    const share = PER.ORB_BONUS_SHARE * rank(player, "orb_bonus") + (has(player, "ancient_wisdom") ? 1 : 0);
+    if (share <= 0) continue;
     const more = Math.floor((total - before) * share + Math.random());
     if (more > 0) player.addExperience(more);
     seen.set(player.id, player.getTotalXp());

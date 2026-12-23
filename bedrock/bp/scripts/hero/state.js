@@ -22,8 +22,10 @@ const fresh = () => ({
   /** Spielzeit, zu der das Licht der Unsterblichkeit zuletzt half (−1: noch nie) */
   light: -1,
   deaths: 0,
-  /** bis dahin (Spielzeit) sind die Schläge nach einem Tod schwächer */
+  /** bis dahin (Spielzeit) sind die Schläge nach einem Tod schwächer (−1: gerade gestorben) */
   weak: 0,
+  /** in einer Hardcore-Welt gestorben: sieht nur noch zu */
+  fallen: false,
   /** Einstellungen des Spielers, siehe settings.js */
   settings: {},
 });

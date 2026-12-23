@@ -56,7 +56,7 @@ export function pieces(player) {
   }
   return found;
 }
-world.afterEvents.playerLeave.subscribe(event => lists.delete(event.playerId));
+world.afterEvents.playerLeave.subscribe(event => [lists, dressed].forEach(map => map.delete(event.playerId)));
 /** Ein Fluch im Dungeon kann allen Schmuck verstummen lassen (`answer("jewels_silent", …)`). */
 export const silent = player => ask("jewels_silent", { player }, false);
 export const wears = (player, name) => pieces(player).includes(name) && !silent(player);
@@ -74,16 +74,26 @@ export function refreshWorn(player) {
   lists.delete(player.id);
   setStats(player, "zubehoer", silent(player) ? undefined : sheetOf(pieces(player)));
   showPack(player, !unpacked.has(player.id));
-  for (const kind of ["hood", "tabard", "cloak"]) show(player, kind, stackAt(player, SLOTS[kind][0]));
+  for (const kind of ["hood", "tabard", "cloak"]) dress(player, kind, stackAt(player, SLOTS[kind][0]));
 }
 onJoin(refreshWorn);
 const stackAt = (player, place) => (worn(player)[place] ? thaw(worn(player)[place]) : undefined);
+/** Spieler -> was er zuletzt von uns anhatte. Was ihm jemand anderes anzieht, lassen wir ihm (beim ersten Betreten aber gilt nur, was hier steht). */
+const dressed = new Map();
+function dress(player, part, stack) {
+  if (!dressed.has(player.id)) dressed.set(player.id, new Set(["pack", "hood", "tabard", "cloak"]));
+  const own = dressed.get(player.id);
+  if (!stack && !own.has(part)) return;
+  if (stack) own.add(part);
+  else own.delete(part);
+  show(player, part, stack);
+}
 /** Wessen Rucksack gerade nicht am Rücken hängt, sondern offen vor ihm steht. */
 const unpacked = new Set();
 export function showPack(player, visible) {
   if (visible) unpacked.delete(player.id);
   else unpacked.add(player.id);
-  show(player, "pack", visible ? stackAt(player, SLOTS.back[0]) : undefined);
+  dress(player, "pack", visible ? stackAt(player, SLOTS.back[0]) : undefined);
 }
 
 // ------------------------------------------------------------------------------------------------ Anlegen und Ablegen

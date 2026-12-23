@@ -134,7 +134,7 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   ok(life(me) >= 12.5, `Feinschmecker heilt: ${life(me)}`);
   ok(me.getEffects().some(e => e.duration > 1100), `Festmahl stärkt: ${JSON.stringify(me.getEffects().map(e => e.typeId))}`);
   for (const effect of me.getEffects()) me.removeEffect(effect.typeId);
-  // Trankkunde: anderthalbmal so lange
+  // Trankkunde: anderthalbmal so lange – und die Härte der Welt halbiert alles
   teach(me, { potion_time: 10 });
   bag(me).clearAll();
   me.runCommand("give @s potion 1 14");
@@ -144,13 +144,14 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   bag(me).clearAll();
   await consume(potion);
   const lasting = me.getEffect("speed")?.duration ?? 0;
-  ok(lasting > 5300 && lasting <= 5400, `Trankkunde: ${lasting} statt 3600 Ticks`);
+  ok(lasting > 2600 && lasting <= 2700, `Trankkunde: ${lasting} statt 1800 Ticks`);
   // Belesenheit und Weisheit der Alten
   teach(me, { orb_bonus: 10, ancient_wisdom: 1 });
   await wait(6);
   const xp = me.getTotalXp();
   dimension.spawnXp(me.location, 20);
-  await wait(30);
+  for (let i = 0; i < 100 && me.getTotalXp() === xp; i++) await wait(1);            // bis er die Kugeln hat …
+  await wait(25);                                                                       // … und alle, die noch unterwegs sind
   ok(me.getTotalXp() - xp >= 48 && me.getTotalXp() - xp <= 52, `Erfahrungskugeln: ${me.getTotalXp() - xp} aus 20`);
   // Selbstheilung
   teach(me, { mending_flesh: 5 });

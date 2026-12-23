@@ -5,7 +5,7 @@
 //   linger(dimension, ort, werte, werfer)     Wolke: drei Blöcke weit, dreißig Sekunden, jede Wirkung kostet sie einen halben Block
 import { system, world } from "@minecraft/server";
 import { POTIONS } from "../data/shots.js";
-import { emit } from "../core/bus.js";
+import { ask, emit } from "../core/bus.js";
 import { around } from "../core/combat.js";
 import { item } from "../core/components.js";
 import { apply, COLORS } from "../core/effects.js";
@@ -19,6 +19,9 @@ const colorOf = ({ effect }) => {
   const [red, green, blue] = COLORS[effect] ?? [1, 1, 1];
   return { color: { red, green, blue } };
 };
+
+/** Wie lange ein Trank bei diesem Wesen wirkt: Die Härte der Welt kürzt alle, getrunkene verlängert die Trankkunde. */
+const lasting = (entity, ticks) => Math.round(ticks * ask("potion_time", { player: entity }, 1));
 
 /** Abstand eines Orts von einem Körper (nicht von seinen Füßen), wie Java ihn misst. */
 function gap(entity, at) {
@@ -40,7 +43,7 @@ export function splash(dimension, at, values) {
   puff(dimension, at, values, 24, 2.2);
   for (const entity of around(dimension, at, 6)) {
     const distance = gap(entity, at);
-    const ticks = Math.floor((1 - distance / 4) * values.ticks + 0.5);
+    const ticks = lasting(entity, (1 - distance / 4) * values.ticks);
     if (distance < 4 && ticks > 20) apply(entity, values.effect, ticks, values.level);
   }
 }
@@ -63,7 +66,7 @@ every(5, () => {
       if (cloud.radius < 0.5) break;
       if ((cloud.next.get(entity.id) ?? 0) > now || Math.abs(entity.location.y - cloud.at.y) > 1.2) continue;
       cloud.next.set(entity.id, now + 20);
-      apply(entity, cloud.values.effect, Math.floor(cloud.values.ticks / 4), cloud.values.level);
+      apply(entity, cloud.values.effect, lasting(entity, cloud.values.ticks / 4), cloud.values.level);
       cloud.radius -= 0.5;
     }
     if (now >= cloud.until || cloud.radius < 0.5) clouds.splice(i, 1);
@@ -73,7 +76,7 @@ every(5, () => {
 item("kingdomsatwar:potion", {
   onConsume({ source }, { params }) {
     if (source?.typeId !== "minecraft:player") return;
-    apply(source, params.effect, Math.round(params.ticks * (1 + stat(source, "potion_time"))), params.level);      // Trankkunde (Talent)
+    apply(source, params.effect, lasting(source, params.ticks * (1 + stat(source, "potion_time"))), params.level);      // Trankkunde (Talent)
     emit("potion_drunk", { player: source, effect: params.effect });
   },
 });

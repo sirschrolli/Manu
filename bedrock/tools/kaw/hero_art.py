@@ -219,6 +219,33 @@ def plate(width: int, height: int) -> Image.Image:
     return image
 
 
+def patting() -> Image.Image:
+    """Die streichelnde Hand (selbst gemalt), fünf Bilder untereinander: Sie senkt sich, drückt sanft und hebt sich wieder."""
+    skin, shade, edge, sleeve, gold = (242, 196, 156, 255), (214, 158, 118, 255), (92, 58, 42, 255), (138, 43, 43, 255), (222, 178, 76, 255)
+    hand = Image.new("RGBA", (16, 12))
+    pen = ImageDraw.Draw(hand)
+    pen.rectangle((6, 3, 11, 7), skin)                               # Handrücken
+    pen.rectangle((2, 5, 7, 7), skin)                                # Finger
+    pen.rectangle((2, 8, 10, 8), shade)
+    pen.rectangle((8, 9, 9, 9), shade)                               # Daumen
+    for x in (3, 5):
+        hand.putpixel((x, 7), shade)
+    pen.rectangle((12, 2, 14, 8), sleeve)
+    pen.line((12, 2, 12, 8), gold)
+    strip = Image.new("RGBA", (16, 80))
+    for i, (drop, height) in enumerate(((0, 12), (2, 12), (5, 10), (4, 11), (1, 12))):
+        frame = Image.new("RGBA", (16, 16))
+        frame.alpha_composite(hand.resize((16, height), Image.NEAREST), (0, min(drop, 16 - height)))
+        out = frame.copy()                                           # erst drücken, dann umranden: So bleibt der Rand überall gleich dick
+        for y in range(16):
+            for x in range(16):
+                near = ((x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                if not frame.getpixel((x, y))[3] and any(0 <= u < 16 and 0 <= v < 16 and frame.getpixel((u, v))[3] for u, v in near):
+                    out.putpixel((x, y), edge)
+        strip.alpha_composite(out, (0, i * 16))
+    return strip
+
+
 def draw(ctx) -> None:
     for name in ("eagle_eye", "iron_skin", "last_stand", "second_wind", "skyfall", "sprint", "war_cry", "whirlwind"):
         picture = sprite(ctx, f"hero/ability/{name}")
@@ -273,4 +300,7 @@ def draw(ctx) -> None:
         ctx._make_room(target)
         target.parent.mkdir(parents=True, exist_ok=True)
         light.save(target, optimize=True)
+    target = ctx.rp / "textures/kaw/particle/hero_pat.png"
+    ctx._make_room(target)
+    patting().save(target, optimize=True)
     ctx.report("Bilder der Heldenleiste")

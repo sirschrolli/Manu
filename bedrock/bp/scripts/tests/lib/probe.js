@@ -10,6 +10,7 @@
 //
 // Schreibt je Probe „[KAW] PROBE name: n gut, m schlecht“ und am Ende „[KAW] PROBEN ENDE“.
 import { system, world } from "@minecraft/server";
+import { emit } from "../../core/bus.js";
 import { clearAnswers } from "../../core/menu.js";
 import { skipStart } from "../../story/start.js";
 import { settle } from "../../world/places.js";
@@ -66,6 +67,7 @@ async function player({ name = `Probe${++spawned}`, at = { x: HOME.x + 0.5, y: H
 
 async function runAll() {
   const dimension = world.getDimension("overworld");
+  emit("world_mode", { mode: "standard" });                      // sonst fragte die Welt den ersten Probenspieler, wie sie sein soll (hero/rules/modes.js)
   for (const rule of ["domobspawning false", "dodaylightcycle false", "doweathercycle false", "doimmediaterespawn true"]) dimension.runCommand(`gamerule ${rule}`);
   // Der Bauhof hielte die Steinplatte für den ebensten Bauplatz weit und breit
   for (const [cx, cz] of [[-1, -1], [-1, 0], [0, -1], [0, 0]]) settle("overworld", cx, cz);

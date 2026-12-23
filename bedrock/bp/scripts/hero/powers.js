@@ -5,7 +5,8 @@
 //   Angeln        fishing_haste (so viel schneller beißt es), fishing_zone (Fangzone größer), fishing_luck (Glück beim Angeln)
 //   Magie         magic (Zauber treffen härter), mana_cost (so viel billiger), mana_free (Aussicht, dass ein Zauber nichts kostet),
 //                 echo (Aussicht, dass er einen Atemzug später noch einmal wirkt), rune_lore (so viele Stufen billiger wird eine Rune)
-//   Handwerk      smith_zone (Trefferzone am Amboss größer), master_smith (Aussicht auf eine Güte mehr), cooking_leeway (mehr Zeit am Herd)
+//   Handwerk      smith_zone (Trefferzone am Amboss größer), master_smith (Aussicht auf eine Güte mehr), cooking_leeway (mehr Zeit am Herd),
+//                 potion_time (Tränke wirken so viel länger, 0.5 = anderthalbmal so lang)
 //   Handel        haggle (so viel billiger, 0.15 = 15 %)
 //   Dungeons      blessing (öfter Segen statt Fluch)      Wahrsagerin  redraw (Aussicht, einen Fluch zurückzulegen)
 //   Tiere         herder (Aussicht auf Zwillinge), herd_fast (Junge wachsen doppelt so schnell)
@@ -94,6 +95,7 @@ export function sheetOf(data) {
     smith_zone: PER.SMITH_ZONE * r("smithing"),
     master_smith: r("masterwork") ? 1 : PER.MASTER_SMITH_CHANCE * r("master_smith"),
     cooking_leeway: PER.COOKING_LEEWAY * r("cooking"),
+    potion_time: PER.POTION_TIME_BONUS * r("potion_time") + r("eternal_draught"),
     herder: r("herd_blessing") ? 1 : PER.HERDER_TWINS * r("herder"),
     herd_fast: r("herd_blessing"),
     echo: r("spell_echo") ? 0.2 : 0,

@@ -52,6 +52,8 @@
 //   hero_xp            player, amount, reason                         wer Heldenerfahrung vergibt; der Held schreibt sie gut
 //   hud_line           player, source, content, order                 wer eine Zeile über der Schnellleiste braucht (ohne content: weg)
 //   world_ready        mode, hardcore, vampire                        Held (die Art der Welt steht fest: bei jedem Laden und nach der Wahl)
+//   world_mode         mode                                           wer die Art der Welt umstellt (Spielleiter, Proben): standard, hardcore, vampire
+//   player_died        player, count                                  Held (gestorben – count: zum wievielten Mal in dieser Welt)
 //   reputation         player, amount, reason                         wer Ansehen vergibt; die Siedlung schreibt es gut
 //   bred, rode         player, entity, id                             Begleiter (gezüchtet, aufgesessen)
 //   dragon_hatched     player, entity, element   dragon_grew  player, entity, element, stage    Begleiter (player fehlt, wenn der Herr nicht im Spiel ist)
@@ -111,7 +113,8 @@
 //   worn               player                       Kennungen („kingdomsatwar:mirror_ring“) des angelegten Schmucks, der gerade wirkt     Held
 //   jewels_silent      player                       ja, solange ein Fluch allen Schmuck verstummen lässt        Dungeons
 //   no_ability         player                       ja, wenn er gerade keine Fähigkeit einsetzen kann (sagt ihm selbst, warum)       Vampir
-//   potion_time        player                       Faktor auf die Dauer jedes getrunkenen Tranks               Held (Härte der Welt)
+//   potion_time        player                       Faktor auf die Dauer jedes Tranks (getrunken, geworfen, als Wolke; auch für Wesen)     Held (Härte der Welt)
+//   world_mode                                      { mode, hardcore, vampire } wie bei world_ready – nichts, solange niemand gewählt hat     Held
 //   reputation         player                       Punkte                                                      Siedlung
 //   trade_discount     player, trader               Prozent Rabatt über Ansehen und Feilschen hinaus            Reiche, Siedlung
 //   trade_free         player, trader               ja, wenn dieser Händler ihm alles schenkt (gekrönt)         Siedlung
