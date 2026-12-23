@@ -4,7 +4,7 @@ import { GameMode, system, world } from "@minecraft/server";
 import { ask, on } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { t, tell } from "../core/text.js";
-import { every } from "../core/time.js";
+import { every, guard } from "../core/time.js";
 import { flat } from "../core/vec.js";
 import { chapterOf, ELEMENTS, kingdom, narration } from "./chapters.js";
 import { hint } from "./gate.js";
@@ -125,9 +125,9 @@ on("recruited", ({ player }) => {
 on("crowned", ({ player }) => {
   if (player && reach(player, "crowned")) hush(player, 160);
 });
-world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
+world.afterEvents.playerPlaceBlock.subscribe(guard("Spur", ({ player, block }) => {
   if (block.typeId === "kingdomsatwar:recruitment_table") reach(player, "table_placed");
-});
+}));
 
 on("boss_started", ({ boss, id, players = [] }) => {
   const element = elementOf(id);

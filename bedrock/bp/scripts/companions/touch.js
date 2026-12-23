@@ -8,7 +8,7 @@
 // Handy ein Knopf erscheint, steht dieselbe Regel auch im Verhalten des Wesens (minecraft:interact, Ereignis „kaw:touch_<name>“, Text
 // „action.interact.kaw.<name>“). `when` darf nur lesen.
 import { world } from "@minecraft/server";
-import { now, report, soon } from "../core/time.js";
+import { guard, now, report, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 
 const rules = new Map();
@@ -39,7 +39,7 @@ function run(rule, entity, player) {
   }, `Antippen ${rule.name}`);
 }
 
-world.beforeEvents.playerInteractWithEntity.subscribe(event => {
+world.beforeEvents.playerInteractWithEntity.subscribe(guard("Antippen", event => {
   const { target, player, itemStack } = event;
   if (!target?.isValid || !rules.has(target.typeId)) return;
   const rule = find(target, player, itemStack);
@@ -48,7 +48,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(event => {
   const last = lately.get(target.id);
   lately.set(target.id, now());
   if (last === undefined || now() - last > PAUSE) run(rule, target, player);
-});
+}));
 
 // Der zweite Weg über das Verhalten: Simulierte Spieler lösen das Ereignis oben nicht aus.
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {

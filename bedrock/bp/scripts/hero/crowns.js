@@ -141,10 +141,10 @@ world.afterEvents.entitySpawn.subscribe(guard("Pfeile", ({ entity: arrow }) => {
     spare.set(arrow.id, system.currentTick);
   }
 }));
-world.afterEvents.projectileHitBlock.subscribe(({ projectile }) => {
+world.afterEvents.projectileHitBlock.subscribe(guard("Kronen", ({ projectile }) => {
   if (!projectile?.isValid || !spare.delete(projectile.id)) return;
   projectile.remove();
-});
+}));
 every(600, () => {
   for (const [id, tick] of spare) if (tick < system.currentTick - 1200) spare.delete(id);
 }, "Pfeile");

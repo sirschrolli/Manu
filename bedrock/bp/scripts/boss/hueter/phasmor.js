@@ -114,7 +114,7 @@ const splash = guard("Wasser auf Phasmor", ({ projectile, location, dimension })
   if (!/^minecraft:(splash|lingering)_potion$/.test(id ?? "")) return;
   for (const boss of allBosses()) if (boss.name === "phasmor" && boss.valid && boss.dimension.id === dimension.id && flat(boss.pos, location) < 4.5 && Math.abs(boss.center.y - location.y) < 4) soak(boss);
 });
-world.afterEvents.projectileHitBlock.subscribe(splash);
+world.afterEvents.projectileHitBlock.subscribe(guard("Phasmor", splash));
 world.afterEvents.projectileHitEntity.subscribe(splash);
 
 /** Schaut jemand in seine Augen (und trägt keinen Kürbis)? */

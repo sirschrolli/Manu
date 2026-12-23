@@ -5,7 +5,7 @@
 //   touch(ids, handler, { before: ({ … }) => bool })                              darf nur lesen: Ob uns dieses Antippen überhaupt angeht
 import { system, world } from "@minecraft/server";
 import { dist } from "../core/vec.js";
-import { report } from "../core/time.js";
+import { guard, report } from "../core/time.js";
 
 const handlers = new Map(), last = new Map();
 export function touch(ids, run, { before } = {}) {
@@ -44,13 +44,13 @@ function go(entity, player) {
     }
   });
 }
-world.beforeEvents.playerInteractWithEntity.subscribe(event => {
+world.beforeEvents.playerInteractWithEntity.subscribe(guard("Antippen", event => {
   const { target, player, itemStack: item } = event, list = target?.isValid && handlers.get(target.typeId);
   if (!list) return;
   if (list.every(({ before }) => before && !before({ entity: target, player, item, sneaking: player.isSneaking }))) return;
   event.cancel = true;
   go(target, player);
-});
+}));
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (eventId !== "kaw:touch" || !entity.isValid || !handlers.has(entity.typeId)) return;
   const player = entity.dimension.getPlayers({ location: entity.location, maxDistance: 9 }).sort((a, b) => dist(a.location, entity.location) - dist(b.location, entity.location))[0];

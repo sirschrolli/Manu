@@ -9,6 +9,7 @@ probe("Beute für Spieler", async ({ ok, equal, player, dimension, at, wait }) =
   const { me, act } = await player();
   me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("minecraft:netherite_sword"));
   me.selectedSlotIndex = 0;
+  me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });       // sonst erlegen die Hunde den Jäger
   const seen = {}, note = (what, n = 1) => (seen[what] = (seen[what] ?? 0) + n);
   const sub = world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource: d }) => deadEntity.isValid && deadEntity.typeId === KIND && note(`tot:${d.cause}/${d.damagingEntity?.typeId}`));
   const count = async kill => {
@@ -33,7 +34,7 @@ probe("Beute für Spieler", async ({ ok, equal, player, dimension, at, wait }) =
   };
   const byHand = await count(async hound => {
     for (let n = 0; n < 6 && hound.isValid && hound.getComponent("minecraft:health")?.currentValue > 0; n++) {
-      me.lookAtEntity?.(hound);
+      await act("lookAtEntity", hound.id);
       await act("attack", hound.id);
       await wait(3);
     }

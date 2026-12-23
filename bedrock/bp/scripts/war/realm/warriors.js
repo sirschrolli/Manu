@@ -118,7 +118,7 @@ function hostile(side, seen) {
   if (kind.monster || kind.bandit) return !kind.creeper;
   if (!lord || kind.player && outOfPlay(e) || !(kind.player || kind.soldier || kind.dragon || kind.realm)) return false;
   const realm = realmOf(side.realm);
-  if (welcome(realm, lord, kind.player && whiteFlag(e.id))) return false;
+  if (!realm || welcome(realm, lord, kind.player && whiteFlag(e.id))) return false;         // (ohne Reich: einer aus dem Spawn-Ei)
   const war = atWar(realm.id, lord);
   if (!side.raid && !side.wild && isConquered(realm.id)) return false;
   if (kind.player && fools(e, realm)) {

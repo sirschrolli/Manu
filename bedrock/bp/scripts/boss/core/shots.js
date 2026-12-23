@@ -211,7 +211,7 @@ function landed(event) {
   const shot = flying.get(id) ?? [...flying.values()].find(s => !s.steered && dist(s.at, event.location) < 4);
   if (shot && !shot.steered) explode(shot, event.location);
 }
-world.afterEvents.projectileHitBlock.subscribe(landed);
+world.afterEvents.projectileHitBlock.subscribe(guard("Geschosse", landed));
 world.afterEvents.projectileHitEntity.subscribe(guard("Geschoss trifft", event => {
   const hit = event.getEntityHit()?.entity;
   if (hit?.isValid && !alive(hit)) return;

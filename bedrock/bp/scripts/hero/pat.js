@@ -4,7 +4,7 @@
 import { GameMode, world } from "@minecraft/server";
 import { alive, heal, health } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
-import { soon } from "../core/time.js";
+import { guard, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { PAT } from "../data/hero.js";
 import { belongs, isEnemy, isPlayer } from "./foes.js";
@@ -37,12 +37,12 @@ export function pat(player, target) {
   return true;
 }
 
-world.beforeEvents.playerInteractWithEntity.subscribe(event => {
+world.beforeEvents.playerInteractWithEntity.subscribe(guard("Streicheln", event => {
   const { player, target, itemStack } = event;
   if (itemStack || !gentle(player) || !living(target)) return;
   event.cancel = true;
   soon(() => player.isValid && target.isValid && pat(player, target), "Streicheln");
-});
+}));
 onDamage("Streicheln", 2, hit => {
   const { attacker: player, target } = hit;
   if (!hit.melee || hit.scripted || !isPlayer(player) || isPlayer(target) || !gentle(player) || !living(target) || isEnemy(target) && !belongs(target, player)) return;

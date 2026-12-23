@@ -5,7 +5,7 @@ import { answer } from "../core/bus.js";
 import { alive, hurt } from "../core/combat.js";
 import { everyoneIn } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
-import { every, report } from "../core/time.js";
+import { every, guard, report } from "../core/time.js";
 import { buildAround, lift } from "./construction.js";
 import { DungeonRealm, DungeonShape } from "./generated/plan.js";
 import { DungeonBuilder } from "./generated/rooms.js";
@@ -112,7 +112,7 @@ every(10, () => {
 
 /** Im Dungeon baut und bricht niemand etwas (außer im Kreativmodus); andere Themen fragen vorher nach. */
 export const forbidden = player => plays(player) && THEMES.some(theme => theme.world === player.dimension.id);
-world.beforeEvents.playerBreakBlock.subscribe(event => {
+world.beforeEvents.playerBreakBlock.subscribe(guard("Dungeon: abbauen", event => {
   if (forbidden(event.player)) event.cancel = true;
-});
+}));
 answer("may_break", ({ player }) => (forbidden(player) ? false : undefined));

@@ -186,13 +186,13 @@ export function finish(own) {
   if (player.isValid && own.back) showPack(player, true);
 }
 
-world.beforeEvents.playerInteractWithEntity.subscribe(event => {
+world.beforeEvents.playerInteractWithEntity.subscribe(guard("Rucksack", event => {
   if (!OPEN.includes(event.target.typeId)) return;
   const own = sessions.get(idOf(event.target)), { player } = event;
   if (own?.player.id === player.id) return;
   event.cancel = true;
   soon(() => player.isValid && actionbar(player, "§c", t("kaw.hero.backpack.not_yours")));
-});
+}));
 const sessionAt = entity => (entity.isValid && OPEN.includes(entity.typeId) ? sessions.get(idOf(entity)) : undefined);
 world.afterEvents.entityContainerOpened.subscribe(guard("Rucksack offen", ({ entity, openSource }) => {
   const own = sessionAt(entity), who = openSource.entity;

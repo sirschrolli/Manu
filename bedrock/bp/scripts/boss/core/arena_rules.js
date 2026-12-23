@@ -17,12 +17,12 @@ const deny = (event, player) => {
 };
 const PLACES = /bucket$|flint_and_steel$|fire_charge$|spawn_egg$|boat$|minecart$|end_crystal$|armor_stand$|item_frame$|painting$|_seeds$|bone_meal$|_hoe$|_shovel$/;
 
-world.beforeEvents.playerBreakBlock.subscribe(event => void deny(event, event.player));
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerBreakBlock.subscribe(guard("Regeln der Arena", event => void deny(event, event.player)));
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Regeln der Arena", event => {
   const { itemStack, player } = event;
   if (!itemStack || !arenaWorld(player.dimension)) return;
   if (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId)) deny(event, player);
-});
+}));
 world.beforeEvents.explosion.subscribe(event => {
   if (arenaWorld(event.dimension)) event.setImpactedBlocks([]);
 });

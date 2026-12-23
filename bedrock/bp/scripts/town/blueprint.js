@@ -6,7 +6,7 @@ import { price } from "../core/coins.js";
 import { form, list } from "../core/menu.js";
 import { lookedAt } from "../core/ray.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
-import { every, report } from "../core/time.js";
+import { every, guard, report } from "../core/time.js";
 import { bounds, customPlans, designs, nextDesign, planOf, spot } from "./plans.js";
 import { buildPrice, buildingName, check, costs, groundAt, nameOf, place, placeSite, snap } from "./sites.js";
 import { managedAt } from "./state.js";
@@ -279,12 +279,12 @@ function build(player, view) {
   if (slot && player.getGameMode() !== "Creative") slot.setItem(undefined);
 }
 
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Bauplan", event => {
   const { player, itemStack, block, blockFace } = event;
   if (itemStack?.typeId !== BLUEPRINT || block.typeId === "kingdomsatwar:town_banner") return;
   event.cancel = true;
   if (event.isFirstEvent) system.run(() => player.isValid && tap(player, { block, face: blockFace }));
-});
+}));
 world.afterEvents.itemUse.subscribe(event => {
   if (event.itemStack.typeId === BLUEPRINT) system.run(() => event.source.isValid && tap(event.source));
 });

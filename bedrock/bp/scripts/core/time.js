@@ -11,15 +11,21 @@ export function report(name, error) {
   if (count <= 3) console.error(`[KAW] Fehler in ${name}: ${error}\n${error?.stack ?? ""}`);
 }
 
+/** Ein Ereignis an einem Block, dessen Gegend im selben Augenblick entladen wurde (jemand tippt ihn an und wird fortgetragen): Da gibt es nichts mehr zu tun. */
+const gone = event => {
+  const block = event?.block ?? event?.hitBlock;
+  return !!block && typeof block === "object" && block.isValid === false;
+};
+
 /** Dieselbe Funktion, nur dass ein Fehler darin gemeldet statt geworfen wird. */
 export function guard(name, fn) {
   return (...args) => {
     try {
       const result = fn(...args);
-      if (result instanceof Promise) result.catch(error => report(name, error));
+      if (result instanceof Promise) result.catch(error => gone(args[0]) || report(name, error));
       return result;
     } catch (error) {
-      report(name, error);
+      if (!gone(args[0])) report(name, error);
       return undefined;
     }
   };

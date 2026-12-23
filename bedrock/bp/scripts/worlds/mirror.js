@@ -101,7 +101,7 @@ function crack(dimension, [x, y, z]) {
   return broken;
 }
 // (die Blöcke haben keinen eigenen Baustein: Auf Antippen antwortet dieses Ereignis bei jedem Block)
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Spiegel", event => {
   const { player, isFirstEvent } = event, id = event.block.typeId;
   if (id !== OLD && id !== RETURN) return;
   event.cancel = true;
@@ -117,7 +117,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
       moving.delete(player.id);
     }
   }));
-});
+}));
 
 // ------------------------------------------------------------------------------------------------------------ Kammern und Spiegelbilder
 const RANGED = /(?:^|[:_])(?:cross)?bow$|trident$/;
@@ -209,18 +209,18 @@ const forbid = (event, player, key = "forbidden") => {
   soon(() => player.isValid && say(player, key));
 };
 const PLACES = /bucket$|flint_and_steel$|fire_charge$|spawn_egg$|boat$|minecart$|end_crystal$|armor_stand$|item_frame$|painting$|_seeds$|bone_meal$|_hoe$|_shovel$/;
-world.beforeEvents.playerBreakBlock.subscribe(event => {
+world.beforeEvents.playerBreakBlock.subscribe(guard("Spiegel", event => {
   const { player, block } = event;
   // ein heiler Spiegel ist mit seinem Reich verbunden und lässt sich nirgends abbauen
   if (creative(player)) return;
   if (player.dimension.id === REALM) forbid(event, player);
   else if (block.typeId === OLD && !block.permutation.getState("kaw:cracked")) event.cancel = true;
-});
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+}));
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Spiegel", event => {
   const { itemStack, player } = event;
   if (!itemStack || player.dimension.id !== REALM || creative(player)) return;
   if (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId)) forbid(event, player);
-});
+}));
 world.beforeEvents.explosion.subscribe(event => {
   if (event.dimension.id === REALM) event.setImpactedBlocks([]);
 });

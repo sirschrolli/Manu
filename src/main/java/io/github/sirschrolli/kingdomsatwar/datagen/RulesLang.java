@@ -28,6 +28,7 @@ final class RulesLang {
                 "Die Sphäre schließt sich – der Erzmagier kehrt in seinen Turm zurück.");
         text.add("block.kingdomsatwar.bed.arcane_sphere", "There is no rest in the Arcane Sphere.", "In der Arkanen Sphäre gibt es keine Ruhe.");
         text.add("dimension.kingdomsatwar.arcane_sphere", "Arcane Sphere", "Arkane Sphäre");
+        text.add("biome.kingdomsatwar.arcane_sphere", "Arcane Sphere", "Arkane Sphäre");       // („Neues Biom entdeckt: …“)
         // Die Kampfdimensionen der großen Bosse
         text.add("message.kingdomsatwar.boss_arena.forbidden", "This world does not allow it.", "Diese Welt lässt es nicht zu.");
         text.add("message.kingdomsatwar.boss_arena.rescued", "The world hurls you back into the fight!",
@@ -140,6 +141,7 @@ final class RulesLang {
     private static void bossArena(WarLang.Text text, String id, String nameEn, String nameDe, String pulledEn, String pulledDe,
             String victoryEn, String victoryDe, String defeatEn, String defeatDe) {
         text.add("dimension.kingdomsatwar." + id, nameEn, nameDe);
+        text.add("biome.kingdomsatwar." + id, nameEn, nameDe);
         text.add("message.kingdomsatwar.boss_arena." + id + ".pulled", pulledEn, pulledDe);
         text.add("message.kingdomsatwar.boss_arena." + id + ".victory", victoryEn, victoryDe);
         text.add("message.kingdomsatwar.boss_arena." + id + ".defeat", defeatEn, defeatDe);

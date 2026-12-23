@@ -172,9 +172,9 @@ const forbid = guard("Fledermaus", event => {
   if (isBat(player) && event.target?.typeId !== BAT) event.cancel = true;
 });
 world.beforeEvents.itemUse.subscribe(event => event.itemStack?.typeId !== "kingdomsatwar:chronicle" && forbid(event));
-world.beforeEvents.playerInteractWithBlock.subscribe(forbid);
-world.beforeEvents.playerInteractWithEntity.subscribe(forbid);
-world.beforeEvents.playerBreakBlock.subscribe(forbid);
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Fledermaus: Hände weg", forbid));
+world.beforeEvents.playerInteractWithEntity.subscribe(guard("Fledermaus: Hände weg", forbid));
+world.beforeEvents.playerBreakBlock.subscribe(guard("Fledermaus: Hände weg", forbid));
 
 // ------------------------------------------------------------------------------------------- In der Luft noch einmal springen
 const presses = new Map();

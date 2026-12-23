@@ -9,6 +9,7 @@ import { direction, paces } from "./life.js";
 import { A, P, addTown, byBanner, dimensionOf, ownTown, radius, removeTown, rulersOnline, save, today, towns } from "./state.js";
 import { newTownName } from "./types.js";
 import { citizensOf } from "./citizens.js";
+import { guard } from "../core/time.js";
 
 const BANNER = "kingdomsatwar:town_banner";
 const SPACING = 48, REACH = 84, CAMP_REACH = 32;
@@ -98,8 +99,8 @@ block(BANNER, {
 });
 
 // Nur der Gründer kann das Banner seiner Siedlung abbauen
-world.beforeEvents.playerBreakBlock.subscribe(event => {
+world.beforeEvents.playerBreakBlock.subscribe(guard("Gründung", event => {
   if (event.block.typeId !== BANNER || event.player.getGameMode() === "Creative") return;
   const town = byBanner(event.dimension.id, lower(event.block).location);
   if (town && town.owner !== event.player.id) event.cancel = true;
-});
+}));

@@ -6,7 +6,7 @@ import { emit, on } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
 import { bodyOf } from "../core/mind.js";
 import { actionbar, join, t, tell, title } from "../core/text.js";
-import { report } from "../core/time.js";
+import { guard, report } from "../core/time.js";
 import { walkTo } from "../core/walk.js";
 import { citizensOf } from "./citizens.js";
 import { spot, planOf } from "./plans.js";
@@ -51,11 +51,11 @@ export function sit(player, at) {
   tell(player, "§6", t("message.kingdomsatwar.crown.begins"));
   ceremony(player, town, at).catch(error => report("Krönung", error)).finally(() => running.delete(player.id));
 }
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Krönung", event => {
   if (event.block.typeId !== THRONE || !event.isFirstEvent) return;
   const { player, block } = event, at = { ...block.location };
   system.run(() => player.isValid && sit(player, at));
-});
+}));
 on("sat", ({ player, at }) => sit(player, at));
 
 async function ceremony(player, town, at) {

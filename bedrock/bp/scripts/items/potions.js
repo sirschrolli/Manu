@@ -110,4 +110,4 @@ const land = guard("Wurftrank", event => {
   (values.lingering ? linger : splash)(event.dimension, event.location, values);
 });
 world.afterEvents.projectileHitEntity.subscribe(land);
-world.afterEvents.projectileHitBlock.subscribe(land);
+world.afterEvents.projectileHitBlock.subscribe(guard("Tränke", land));

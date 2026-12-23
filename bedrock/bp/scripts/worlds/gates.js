@@ -302,14 +302,14 @@ answer("use_gate", ({ player, key, block, face }) => {
   return KEYS[key] && useRift(player, key, at);
 });
 // das Herz des Meeres ist ein Gegenstand von Minecraft; es bleibt dabei ganz
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Tore", event => {
   if (!event.isFirstEvent || event.itemStack?.typeId !== "minecraft:heart_of_the_sea" || !isFrame("tide", event.block.typeId)) return;
   const { player, blockFace } = event, at = { ...event.block.location }, dimension = player.dimension;
   event.cancel = true;
   system.run(guard("Gezeitentor", () => {
     if (!kindle(dimension, "tide", at, blockFace)) say(player, "§b", "block.kingdomsatwar.tide_gate.no_frame");
   }));
-});
+}));
 
 // ------------------------------------------------------------------------------------------------------------ Der Riss hinter dem Thron
 /** So weit hinter der Mitte des Thronplatzes */

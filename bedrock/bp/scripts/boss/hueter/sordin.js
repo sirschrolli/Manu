@@ -87,8 +87,8 @@ const rings = guard("Ein Ton gegen Sordin", block => {
   if (block?.typeId !== "minecraft:noteblock") return;
   for (const boss of allBosses()) if (boss.name === "sordin" && boss.valid && boss.dimension.id === block.dimension.id && flat(boss.pos, block.location) < 40) jar(boss);
 });
-world.afterEvents.playerInteractWithBlock.subscribe(({ block, isFirstEvent }) => isFirstEvent !== false && rings(block));
-world.afterEvents.entityHitBlock.subscribe(({ hitBlock }) => rings(hitBlock));
+world.afterEvents.playerInteractWithBlock.subscribe(guard("Sordin", ({ block, isFirstEvent }) => isFirstEvent !== false && rings(block)));
+world.afterEvents.entityHitBlock.subscribe(guard("Sordin", ({ hitBlock }) => rings(hitBlock)));
 
 guardian("sordin", {
   color: SCULK, element: "sound", music: "dark", xp: 500, arena: 30, leash: 44, wakeAt: 10, dust: DUST, sound: { away: say("hush", 1.6, 1.2) }, stride: pace(1, 1.25), stopAt: 3.6, pause: [20, 38], turnRate: 12,
