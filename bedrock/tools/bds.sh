@@ -34,6 +34,11 @@ lauf() { # lauf SEKUNDEN MUSTER – startet, wartet auf das Muster, beendet
   done
   echo "stop" >&3; for _ in $(seq 1 30); do grep -q "^ENDE" ausgabe.txt && break; sleep 1; done; exec 3>&-
 }
+PAKET="$(dirname "$BP")/paket"
+if [ -d "$PAKET" ]; then     # das Serverpaket (tools/server_paket.py), so wie es jemand zu Hause über Mojangs Server entpackt – ohne jede weitere Hilfe
+  cp -r "$PAKET/." .; lauf "$ZEIT" "PROBENENDE"
+  cat ausgabe.txt; echo "---- Protokoll des Servers"; cat ContentLog* 2>/dev/null | head -60; echo "---- Welten"; ls worlds worlds/*/db | head -20; exit 0
+fi
 cat > server.properties <<EOP
 server-name=KaW Probe
 gamemode=$([ -n "${FLACH:-}" ] && echo creative || echo survival)
