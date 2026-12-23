@@ -3,6 +3,7 @@
 //
 // Nebenbei zählen sie, was ein Handy davon zu zeichnen hätte: je Probe die lebhafteste Sekunde (`tally`, im Protokoll „[KAW] LAST …“).
 import { Dimension, MolangVariableMap, Player, system } from "@minecraft/server";
+import { everyoneIn } from "../../core/everyone.js";
 import { PARTICLES, SOUNDS, WEIGHTS } from "../../data/names.js";
 
 const strange = new Set();
@@ -13,7 +14,7 @@ function watch(kind, method, known, what, also) {
       strange.add(id);
       console.error(`[KAW] ${what} FEHLT: ${id}\n${new Error().stack}`);
     }
-    also?.(id, rest[1]);
+    also?.(this, id, rest[0], rest[1]);
     return real.call(this, id, ...rest);
   };
 }
@@ -46,9 +47,12 @@ function advance() {
   if (second.born > peak.born) [peak.born, peak.by] = [second.born, second.by];
   second = fresh();
 }
-function count(id, map) {
+/** Sieht das jemand? */
+const seen = (where, { x, y, z }) => where instanceof Player || everyoneIn(where.id).some(({ location: l }) => Math.abs(l.x - x) < 64 && Math.abs(l.y - y) < 64 && Math.abs(l.z - z) < 64);
+function count(where, id, at, map) {
+  if (!seen(where, at)) return;
   advance();
-  const [n, each, time, stretch] = WEIGHTS[id] ?? [4, 0, 1, 0], wish = map && wishes.get(map);
+  const [n, each, time, stretch] = WEIGHTS[id] ?? [1, 0, 1, 0], wish = map && wishes.get(map);
   const born = Math.max(1, n + each * (wish?.count ?? 1)), life = Math.max(0.05, time + stretch * (wish?.life ?? 1)), end = system.currentTick + Math.ceil(Math.min(20, life) * 20);
   second.calls++;
   second.born += born;

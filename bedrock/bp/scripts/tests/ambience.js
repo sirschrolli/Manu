@@ -9,7 +9,7 @@ import { play, voice } from "../core/body.js";
 import { summonBoss } from "../boss/core/index.js";
 import { callStorm } from "../events/storms.js";
 import { emit } from "../core/bus.js";
-import { blockColor, particle, particleId, particleShare, particleWish, sound, soundTo } from "../core/fx.js";
+import { blockColor, particle, particleId, particleRoom, particlesAlive, particleShare, particleWish, sound, soundTo } from "../core/fx.js";
 import { soundId, soundReach, soundVolume } from "../core/sounds.js";
 import { PARTICLES } from "../data/particles.js";
 import { OWN, VANILLA } from "../data/sounds.js";
@@ -31,7 +31,7 @@ function witness(dimension) {
       throw error;
     }
   };
-  return { seen, failed, spawnParticle: pass("spawnParticle"), playSound: pass("playSound") };
+  return { id: dimension.id, seen, failed, spawnParticle: pass("spawnParticle"), playSound: pass("playSound") };
 }
 
 probe("Klänge", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -74,7 +74,10 @@ probe("Stimmen", async ({ ok, equal, dimension, at, wait }) => {
   wolf.remove();
 });
 
-probe("Teilchen", async ({ ok, equal, dimension, at, wait }) => {
+probe("Teilchen", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player();
+  await wait(5);
+  particleWish(me, 1, 100000);                                       // hier soll jedes hinaus, wie viele es auch sind
   equal(particleId("ParticleTypes.END_ROD"), "kingdomsatwar:end_rod", "Konstante");
   equal(particleId("minecraft:flame"), "kingdomsatwar:flame", "Kennung aus Java");
   equal(particleId("kingdomsatwar:boss_flame"), "kingdomsatwar:boss_flame", "eigenes Teilchen");
@@ -94,11 +97,14 @@ probe("Teilchen", async ({ ok, equal, dimension, at, wait }) => {
   equal(seen.seen.length, Object.keys(PARTICLES).length * 3 + 3, "Zahl der Teilchen");
   const stone = blockColor(dimension.getBlock({ x: 0, y: at.y - 1, z: 0 }));
   ok(stone.red > 0.4 && stone.red < 0.6, `Stein ist grau (${stone.red})`);
-  await wait(20);
-  let before = seen.seen.length;
-  for (let i = 0; i < 1000; i++) particle(seen, "flame", spot);
-  ok(seen.seen.length - before <= 330, `höchstens so viele, wie der Vorrat hergibt: ${seen.seen.length - before}`);
-}, { seconds: 30 });
+  particleWish(me, 1);
+  await wait(420);                                                   // auch die langlebigsten Sporen sind verblüht
+  const before = seen.seen.length;
+  for (let i = 0; i < 2000; i++) particle(seen, "flame", spot);
+  ok(seen.seen.length - before > 400 && seen.seen.length - before <= 600, `höchstens so viele, wie sein Gerät verträgt: ${seen.seen.length - before}`);
+  particle(seen, "flame", { ...spot, x: spot.x + 5000 }, { count: 9 });
+  equal(seen.seen.length - before <= 600, true, "wo niemand ist, entsteht nichts");
+}, { seconds: 60 });
 
 probe("Teilchen nach Wunsch", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
@@ -107,7 +113,6 @@ probe("Teilchen nach Wunsch", async ({ ok, equal, player, dimension, at, wait })
   /** Zählt mit, was beim Boden der Welt und was bei jedem Spieler einzeln ankommt. */
   const count = async fn => {
     const seen = witness(dimension);
-    Object.defineProperty(seen, "id", { value: dimension.id });
     await wait(12);                                                  // Vorrat auffüllen
     fn(seen);
     return seen.seen.length;
@@ -359,6 +364,22 @@ probe("Wind im Sturm", async ({ ok, player, wait }) => {
   ok(strongest >= 0.3, `im Sandsturm heult der Wind: ${strongest}`);
   ok(!gale(), `danach legt er sich: ${gale()}`);
 }, { seconds: 50 });
+
+probe("Was ein Gerät verträgt", async ({ ok, equal, player, dimension, wait }) => {
+  const { me } = await player(), { x, y, z } = me.location, spot = { x, y: y + 1, z };
+  await wait(5);
+  particleWish(me, 1, 400);
+  equal(particleRoom(dimension, spot, 60, 1), 60, "in Ruhe kommen alle");
+  let sent = 60;
+  for (let i = 0; i < 40; i++) sent += particleRoom(dimension, spot, 60, 1);
+  ok(sent > 340 && sent <= 401, `wilder Kampf: 2.460 verlangt, ${sent} kommen`);
+  ok(particlesAlive(me) >= sent, `mitgezählt: ${particlesAlive(me)}`);
+  ok(particleRoom(dimension, spot, 30, 1, true) >= 6, "Gefahrenzeichen kommen auch dann noch");
+  equal([particleRoom(dimension, { x: x + 90, y, z }, 60, 1), particleRoom(dimension, { x: x + 400, y, z }, 60, 1)], [30, 0], "von fern genügt die Hälfte, wo niemand ist, entsteht nichts");
+  await wait(24);
+  ok(particlesAlive(me) < 60, `nach einer Sekunde sind sie verblüht: ${particlesAlive(me)}`);
+  particleWish(me, 1);
+}, { seconds: 20 });
 
 probe("Gemalter Himmel", async ({ ok, equal, wait }) => {
   const drawn = [], gaze = { x: 0, y: 1, z: 0 };

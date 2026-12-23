@@ -459,8 +459,17 @@ def particles(ctx):
     return changed
 
 
+def lives(ctx):
+    """Wie lange die Teilchen leben (fest, je `life`), damit core/fx.js mitzählen kann, wie viele gerade fliegen."""
+    from klangnamen import weights
+    table = {id_: [w[2], w[3]] for id_, w in sorted(weights(ctx.rp / "particles").items())}
+    ctx.write("bp", "scripts/data/lives.js", "// Erzeugt von tools/kaw/slim.py: eigenes Teilchen -> [Sekunden, dazu je `life`] (geschätzt aus seiner Datei).\n"
+              f"export const LIVES = {json.dumps(table, separators=(',', ':'))};\n")
+
+
 def run(ctx):
     dust = particles(ctx)
+    lives(ctx)
     rp, base = ctx.rp, ctx.from_base
     entities = {f: json.loads(f.read_text(encoding="utf-8")) for f in sorted((rp / "entity").glob("*.json"))} if (rp / "entity").is_dir() else {}
     if not entities:

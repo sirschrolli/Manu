@@ -16,6 +16,7 @@ Ziel: Minecraft Bedrock **1.26.70** und neuer, ohne Experimente, auf Handy, PC u
 | `tools/check.py` | Prüft das fertige Paket ohne Spiel: Verweise (Bilder, Modelle, Animationen, Kennungen, Texte) und die JSON-Schemata von Mojang. |
 | `tools/haltung.py`, `anprobe.py`, `flugprobe.py` | Zeichnen, wie ein Gegenstand in der Hand, am Leib oder im Flug sitzt – nach Java und nach dem gebauten Paket nebeneinander; `--pruefen` nennt die größte Abweichung. |
 | `tools/pruefe_gegenstaende.py` | Prüft Rezepte, Beute und Attachables auf Kennungen, die es nicht gibt. Was Gegenstände anderen Themen anbieten: `docs/OFFEN_GEGENSTAENDE.md`. |
+| `tools/kaw/slim.py` | Letzter Schritt jedes Baus: macht die Formeln von Wesen und Teilchen billiger, die der Client je Bild rechnet, und prüft jede neue gegen die alte. |
 | `tools/klangnamen.py` | Gibt es jeden Klang und jedes Teilchen, das ein Script oder eine JSON-Datei nennt? Läuft in `check.py` mit. |
 | `tools/pruefe_klaenge.py` | Prüft Klänge, Stimmen, Musik, Teilchen, Nebel und Biomfarben auf Kennungen, die es nicht gibt (das Spiel schweigt dazu nur); mit `--ton` jede umgerechnete Tondatei gegen ihr Original, mit `--still`, welche eigenen Klänge noch niemand spielt. |
 | `tools/teilchen.py` | Zeichnet unsere Teilchen ohne Spiel und rechnet dabei jede Formel wirklich aus. |
@@ -103,6 +104,10 @@ selbst. Gemessen auch: `getBlockBelow`/`getBlockAbove` liefern den Block mit, vo
 Tick). Richtwerte: je Thema höchstens 0,15 ms in Ruhe, kein einzelner Schritt über 10 ms; große Arbeit verteilt `job`. Zeitgeber nur so oft wie nötig (`every(10…40)`,
 jeder Tick nur, wo man es sieht), Spieler über `everyone()` (`core/everyone.js`) statt `world.getAllPlayers()`, Wesen über `kind(…)`/`all(…)` statt
 `getEntities()`. Bewegte Blockbilder laufen immer alle und kosten auch ungesehen: nur, wo es nicht ohne geht.
+Was der **Client** je Bild zeichnet, zählt genauso. Teilchen: `core/fx.js` zählt für jeden Spieler mit, wie viele gerade vor ihm leben (Handy höchstens 420, sonst 600 bis 800), und macht
+Wolken dünner, wenn es zu viele würden; wer Teilchen selbst setzt, fragt vorher `particleRoom(dimension, ort, zahl, sekunden)`. Immer eine Wolke je Aufruf (`count: 20`), nie zwanzig Aufrufe.
+Jede Probe schreibt ihre lebhafteste Sekunde ins Protokoll (`[KAW] LAST …`). Formeln in Animationen und Teilchen macht der Bau am Ende selbst billiger (`tools/kaw/slim.py`): was sich aufhebt,
+entfällt, und Atmen, Schwanken und Zucken – alles, was in „idle“ nur schwingt – rechnet der Client nur aus der Nähe.
 
 **Nichts verlieren, nichts verdoppeln.** Ein Handy-Spiel wird weggewischt, ein Server stürzt ab. Gemessen mit `kill -9`: Das Spiel sichert von selbst nur etwa alle
 halbe Minute – Gepäck und Eigenschaften eines Spielers zusammen, Eigenschaften der Welt, Wesen und Blöcke jeweils für sich und zu verschiedenen Zeiten (18, 5, 16,

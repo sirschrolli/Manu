@@ -430,12 +430,12 @@ class Anything(dict):
         return self[key]
 
 
-def weights(rp):
+def weights(folder, load=lambda f: json.loads(f.read_text(encoding="utf-8-sig"))):
     """Je eigenem Teilchen: wie viele ein Aufruf bringt und wie lange sie leben, als [fest, je `count`, fest, je `life`] – geschätzt, denn manches steht erst im Spiel fest."""
     from kaw import molang
     found = {}
-    for f, data in all_json(rp / "particles"):
-        effect = data["particle_effect"]
+    for f in sorted(folder.rglob("*.json")) if folder.is_dir() else ():
+        effect = load(f)["particle_effect"]
         parts = effect["components"]
 
         def value(expression, **known):
@@ -455,9 +455,10 @@ def weights(rp):
 def names_module(bp, rp):
     """Nur für Proben: alle Klänge und Teilchen, die es gibt (tests/lib/names.js vergleicht damit, was wirklich gespielt wird)."""
     names = Names(bp, rp)
+    heavy = {**(weights(SAMPLES / "resource_pack/particles", loose) if names.game_motes else {}), **weights(rp / "particles")}
 
     def listed(words):
         return f'new Set({json.dumps(chr(10).join(sorted(words)))}.split("\\n"))' if words else "new Set()"
     return ("// Erzeugt (nur Proben): alle Klänge und Teilchen, die es gibt, eigene und die des Spiels.\n"
             f"export const SOUNDS = {listed(names.known if names.game else ())};\nexport const PARTICLES = {listed(names.motes | names.game_motes if names.game_motes else ())};\n"
-            f"/** Eigenes Teilchen -> [Zahl, je count, Dauer, je life] (geschätzt). */\nexport const WEIGHTS = {json.dumps(weights(rp), separators=(',', ':'))};\n")
+            f"/** Teilchen -> [Zahl, je count, Dauer, je life] (geschätzt). */\nexport const WEIGHTS = {json.dumps(heavy, separators=(',', ':'))};\n")

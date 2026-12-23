@@ -1,7 +1,8 @@
 // Was man sieht und hört. Orte außerhalb geladener Gebiete stören nicht: Dann geschieht einfach nichts.
-import { MolangVariableMap, system } from "@minecraft/server";
+import { MolangVariableMap, system, world } from "@minecraft/server";
+import { LIVES } from "../data/lives.js";
 import { BLOCK_COLORS, PARTICLES } from "../data/particles.js";
-import { everyone, everyoneIn } from "./everyone.js";
+import { everyoneIn } from "./everyone.js";
 import { soundId, soundVolume } from "./sounds.js";
 import { report } from "./time.js";
 
@@ -29,9 +30,15 @@ export function particleId(name) {
 }
 
 // Wie viele Teilchen jemand sehen will (Hauptmenü, „Klänge und Teilchen“; ambience/settings.js trägt es hier ein): 1 alle, 0.35 wenige, 0 keine. Hier steht
-// nur, wer nicht alle will.
+// nur, wer nicht alle will. Dazu, wie viele sein Gerät zugleich verträgt (`most`).
 const wishes = new Map();
-export const particleWish = (player, share) => void (share >= 1 ? wishes.delete(player.id) : wishes.set(player.id, share));
+const MOST = 600;
+const limits = new Map();
+export function particleWish(player, share, most = MOST) {
+  if (share >= 1) wishes.delete(player.id);
+  else wishes.set(player.id, share);
+  limits.set(player.id, most);
+}
 
 const SEEN = 64;
 let counted = -1;
@@ -46,7 +53,10 @@ function crowd(id) {
   if (!found) crowds.set(id, (found = everyoneIn(id).map(player => ({ player, at: player.location, share: wishes.get(player.id) ?? 1 }))));
   return found;
 }
-const watchers = (id, at) => crowd(id).filter(w => Math.abs(w.at.x - at.x) < SEEN && Math.abs(w.at.z - at.z) < SEEN && Math.abs(w.at.y - at.y) < SEEN);
+const within = (reach, at) => w => Math.abs(w.at.x - at.x) < reach && Math.abs(w.at.z - at.z) < reach && Math.abs(w.at.y - at.y) < reach;
+const watchers = (id, at) => crowd(id).filter(within(SEEN, at));
+/** Für die, die es nur von fern sehen (bis 128 Blöcke), genügt die Hälfte; ist da niemand, entsteht auch nichts. */
+const afar = (id, at, n) => (crowd(id).some(within(128, at)) ? Math.ceil(n / 2) : 0);
 
 /**
  * Der sparsamste Wunsch in der Nähe dieses Orts (0 bis 1) – für alles, was seine Teilchen selbst setzt: `n = Math.round(n * particleShare(dimension, at))`,
@@ -59,21 +69,50 @@ export function particleShare(dimension, at) {
   return least;
 }
 
-// Ein Handy verträgt nur so viel: ein Vorrat an Teilchen, der sich mit jedem Tick (und je Spieler) auffüllt. Ist er leer, fällt weg, was noch käme.
-const FILL = 30;
-const STORE = 300;
-let filled = 0;
-let store = STORE;
-function afford(count) {
-  const now = system.currentTick;
-  if (now !== filled) {
-    store = Math.min(STORE, store + (now - filled) * FILL * Math.max(1, everyone().length));
-    filled = now;
+// Ein Handy verträgt nur so viel: Für jeden Spieler ist mitgezählt, wie viele Teilchen vor ihm gerade leben. Bis zur Hälfte seines Maßes kommen alle, danach immer
+// weniger – die Wolken werden dünner, statt dass welche fehlen –, und über das Maß hinaus keine. (Gemessen: Bosse brachten es ohne dieses Maß auf 1.700 zugleich.)
+const ledgers = new Map();
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [wishes, limits, ledgers].forEach(map => map.delete(playerId)));
+function ledger(id, now) {
+  let own = ledgers.get(id);
+  if (!own || now - own.passed > 400) ledgers.set(id, (own = { alive: 0, dying: new Map(), passed: now }));      // so lange lebt keines
+  while (own.passed < now) {
+    const gone = own.dying.get(++own.passed);
+    if (gone) {
+      own.alive -= gone;
+      own.dying.delete(own.passed);
+    }
   }
-  if (store < count) return false;
-  store -= count;
-  return true;
+  return own;
 }
+/** Was von `n` Teilchen übrig bleibt, die `life` Sekunden leben, und schreibt es allen in der Nähe an; `least`: dieser Anteil kommt immer. */
+function room(near, n, life, least = 0) {
+  const now = system.currentTick, own = near.map(({ player }) => ledger(player.id, now));
+  let share = 1;
+  own.forEach(({ alive }, i) => (share = Math.min(share, 2 - 2 * alive / (limits.get(near[i].player.id) ?? MOST))));
+  let kept = n * Math.max(share, least);
+  kept = kept >= 1 ? Math.round(kept) : Math.random() < kept ? 1 : 0;
+  if (!kept) return 0;
+  const end = now + Math.max(1, Math.min(400, Math.ceil(life * 20)));
+  for (const each of own) {
+    each.alive += kept;
+    each.dying.set(end, (each.dying.get(end) ?? 0) + kept);
+  }
+  return kept;
+}
+/**
+ * Für alles, was seine Teilchen selbst setzt: wie viele von `n` es an diesem Ort sein dürfen (sie leben `life` Sekunden) – gekürzt nach dem Wunsch der Spieler in
+ * der Nähe und danach, was ihre Geräte noch vertragen. `sign`: zeigt eine Gefahr – ein Drittel kommt auch bei „keine“, ein Fünftel auch im dichtesten Getümmel.
+ */
+export function particleRoom(dimension, at, n, life = 1, sign = false) {
+  const near = watchers(dimension.id, at);
+  if (!near.length) return afar(dimension.id, at, n);
+  let wish = 1;
+  for (const { share } of near) if (share < wish) wish = share;
+  return wish <= 0 && !sign ? 0 : room(near, n * (sign ? Math.max(0.35, wish) : wish), life, sign ? 0.2 : 0);
+}
+/** Wie viele gerade vor ihm leben (für Proben). */
+export const particlesAlive = player => ledger(player.id, system.currentTick).alive;
 
 function variables(options, at, count) {
   const map = new MolangVariableMap();
@@ -95,12 +134,16 @@ function variables(options, at, count) {
   return map;
 }
 
-/** Setzt sie für `where` (eine Welt oder ein Spieler), auf den Anteil gekürzt; von einzelnen kommt nur jedes zweite oder dritte. */
-function show(where, name, at, options, share) {
-  const count = options?.count ?? 1, kept = share >= 1 ? count : count > 1 ? Math.max(1, Math.round(count * share)) : Math.random() < share ? 1 : 0;
-  if (!kept || !afford(Math.min(kept, 60))) return;
-  if (options) where.spawnParticle(name, at, variables(options, at, kept));
-  else where.spawnParticle(name, at);
+function put(where, id, at, options, count) {
+  if (!count) return;
+  if (options) where.spawnParticle(id, at, variables(options, at, count));
+  else where.spawnParticle(id, at);
+}
+/** So lange (Sekunden) lebt eines. */
+function lifeOf(id, options) {
+  if (options?.to) return (options.ticks ?? 10) / 20;
+  const [fixed, each] = LIVES[id] ?? [1, 0];
+  return fixed + each * (options?.life ?? 1);
 }
 
 /**
@@ -118,13 +161,15 @@ function show(where, name, at, options, share) {
  */
 export function particle(dimension, name, at, options) {
   try {
-    const id = particleId(name);
-    if (!wishes.size || options?.sign) return show(dimension, id, at, options, 1);
-    if (dimension.typeId === "minecraft:player") return show(dimension, id, at, options, wishes.get(dimension.id) ?? 1);
-    const near = watchers(dimension.id, at), least = Math.min(1, ...near.map(w => w.share));
-    if (near.every(w => w.share === least)) return show(dimension, id, at, options, least);
+    const id = particleId(name), n = options?.count ?? 1, life = lifeOf(id, options);
+    const near = dimension.typeId === "minecraft:player" ? [{ player: dimension, share: wishes.get(dimension.id) ?? 1 }] : watchers(dimension.id, at);
+    if (!near.length) return put(dimension, id, at, options, afar(dimension.id, at, n));
+    if (options?.sign) return put(dimension, id, at, options, room(near, n, life, 1));
+    let least = 1;
+    for (const { share } of near) if (share < least) least = share;
+    if (near.every(({ share }) => share === least)) return put(dimension, id, at, options, least > 0 ? room(near, n * least, life) : 0);
     // verschiedene Wünsche: jedem seine eigene Wolke
-    for (const { player, share } of near) if (share > 0) show(player, id, at, options, share);
+    for (const each of near) if (each.share > 0) put(each.player, id, at, options, room([each], n * each.share, life));
   } catch (error) {
     if (!/unloaded|LocationInUnloaded/i.test(String(error))) report("Teilchen", `${name}: ${error}`);
   }

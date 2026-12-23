@@ -30,7 +30,20 @@ function usual(player) {
 /** biomes: Lautstärke der Biom-Klänge (0 bis 100); world, battle: spielt die Musik der Welten, der Kämpfe?; particles: „many“, „few“, „none“. */
 export const setting = (player, name) => book.of(player)[name] ?? (name === "particles" ? usual(player) : DEFAULTS[name]);
 
-const apply = player => particleWish(player, SHARES[setting(player, "particles")] ?? 1);
+/** So viele Teilchen zugleich verträgt sein Gerät (core/fx.js dünnt aus, was darüber hinausginge); wer wenige will, bekommt auch im wilden Kampf nicht viele. */
+function most(player, share) {
+  let device;
+  try {
+    device = player.clientSystemInfo.platformType;
+  } catch {
+    // simuliert oder eben gegangen
+  }
+  return ({ Mobile: 420, Desktop: 800 }[device] ?? 600) * (share < 1 ? 0.5 : 1);
+}
+function apply(player) {
+  const share = SHARES[setting(player, "particles")] ?? 1;
+  particleWish(player, share, most(player, share));
+}
 
 export function set(player, name, value) {
   book.of(player)[name] = value;
