@@ -58,6 +58,8 @@ function sink(e, b, moving) {
   if (!isPlayer(e) || e.isFlying) return;
   effect(e, "slow_falling", 10, 0, false);
   const struggling = e.inputInfo.getButtonState("Jump") === "Pressed";
+  // Wer eben erst hineinfällt, wird aufgefangen – sonst wäre er bis zum ersten Zug schon anderthalb Blöcke tief
+  if (!stuck.has(e.id)) e.applyKnockback({ x: 0, z: 0 }, Math.max(0, Math.min(0.5, -e.getVelocity().y / 2)));
   stuck.set(e.id, { player: e, until: system.currentTick + 5 });
   tug ??= system.runInterval(guard("Treibsand", pull), 1);
   if ((struggling || moving) && chance(0.4)) {

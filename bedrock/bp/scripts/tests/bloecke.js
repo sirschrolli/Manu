@@ -160,14 +160,14 @@ probe("Blöcke: berühren", async ({ ok, equal, player, dimension: d, at, wait }
   const ride = me.getComponent("minecraft:riding")?.entityRidingOn; ok(ride?.typeId === K + "seat", "er sitzt");
   if (ride) { console.warn(`[KAW] SITZ Wesen ${(ride.location.y - at.y).toFixed(2)}, Spieler ${(me.location.y - at.y).toFixed(2)}, Blick ${me.getRotation().y.toFixed(0)}`); ride.getComponent("minecraft:rideable").ejectRiders(); }
   await wait(24); equal(d.getEntities({ type: K + "seat" }).length, 0, "der Sitz verschwindet");
-  const stand = async (x, z, name, ticks, y = -1) => { heal(); put(d, spot(at, x, y, z), name); me.teleport({ x: at.x + x + 0.5, y: at.y, z: at.z + z + 0.5 }); await wait(ticks); const lost = me.getComponent("minecraft:health").effectiveMax - life(); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(12); return lost; };
+  const stand = async (x, z, name, ticks, y = -1) => { me.extinguishFire(false); heal(); put(d, spot(at, x, y, z), name); me.teleport({ x: at.x + x + 0.5, y: at.y, z: at.z + z + 0.5 }); await wait(ticks); const lost = me.getComponent("minecraft:health").effectiveMax - life(); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(12); return lost; };
   const vent = await stand(4, 0, "ember_vent", 24); ok(vent >= 2, `Glutschlot: ${vent} Schaden`);
   const calm = await stand(-4, 0, "medieval_stone", 24); equal(calm, 0, "auf Stein nichts");
   heal(); put(d, spot(at, 0, 0, 5), "bramble"); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 4.5 }); await act("move", 0, 1, 1); await wait(24); await act("stop");
   ok(life() < me.getComponent("minecraft:health").effectiveMax, "Dornen stechen"); me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(30);
   heal(); for (const y of [-1, -2, -3]) for (const x of [7, 8, 9]) for (const z of [-1, 0, 1]) put(d, spot(at, x, y, z), y === -3 || x !== 8 || z !== 0 ? "minecraft:stone" : "quicksand");
   me.teleport({ x: at.x + 8.5, y: at.y + 0.1, z: at.z + 0.5 }); await wait(30); const sunk = at.y - me.location.y; await wait(50); const deeper = at.y - me.location.y;
-  ok(sunk > 0.3 && sunk < 1.4 && deeper > sunk + 0.2 && deeper < 2, `Treibsand: nach 1,5 s ${sunk.toFixed(2)}, nach 4 s ${deeper.toFixed(2)} Blöcke tief`);
+  ok(sunk > 0.3 && sunk < 1.3 && deeper > sunk + 0.2 && deeper < 1.95, `Treibsand: nach 1,5 s ${sunk.toFixed(2)}, nach 4 s ${deeper.toFixed(2)} Blöcke tief`);
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 5.5 }); await wait(10);
   put(d, spot(at, -8, 0, 0), "puffball"); me.teleport({ x: at.x - 7.5, y: at.y + 1.2, z: at.z + 0.5 }); await wait(16);
   ok(state(d, spot(at, -8, 0, 0), "kaw:puffed") && me.getEffect("nausea"), "Bovist staubt");

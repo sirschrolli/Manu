@@ -103,6 +103,8 @@ class Landscape:
         self.kinds, self.files, self.ready = {}, 0, []
         #: Form -> wie viele Vorlagen und wo ihre Ecke liegt (für Bäume aus Setzlingen: blocks/trees.js)
         self.trees = {}
+        #: Form -> [(Ecke, Feld, Muster)]: Was hier schon gebaut ist, stellt flora.py auch in die eigenen Welten
+        self.built = {}
 
     # ------------------------------------------------------------------------------------------------ Vorlagen
     def shape(self, path: str, name: str, count: int) -> str:
@@ -126,6 +128,7 @@ class Landscape:
             whole[pad[0]:, pad[1]:, pad[2]:] = cells
             origin = tuple(int(v) for v in low)
             Mason(self.ctx, sample).structure(origin, whole).compact().write(self.ctx.bp / f"structures/kaw/feature/{name}_{n}.mcstructure")
+            self.built.setdefault(name, []).append((origin, whole, sample))
             self.files += 1
             choices.append([self.world.feature(f"{name}_{n}", "structure_template_feature", {
                 "structure_name": f"kaw:feature/{name}_{n}", "adjustment_radius": 0, "facing_direction": "south", "constraints": {}}), 1])

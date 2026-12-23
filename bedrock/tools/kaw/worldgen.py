@@ -194,8 +194,10 @@ def run(ctx) -> None:
     world.crops()
     world.crystals()
     worldbiomes.write(ctx)
+    from . import flora
     from .landscape import Landscape
     land = Landscape(world)
     land.run()
     blockbehaviour.write(ctx, land.trees)
+    flora.write(ctx, land)
     ctx.report(f"{world.features} Features, {world.rules} Regeln")
