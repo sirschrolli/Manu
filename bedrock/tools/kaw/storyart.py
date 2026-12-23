@@ -99,6 +99,18 @@ HEART = """
 ....#r#....
 .....#.....
 """
+BROKEN = """
+..##...##..
+.#Rr#.#rr#.
+#RRr#.#rrr#
+#Rrrr#.#rr#
+#rrr#.#rrr#
+.#rrr#.#r#.
+..#r#.#r#..
+...#r#.#...
+....#r#....
+.....#.....
+"""
 CROWN = """
 #..#...#..#
 #g#g#.#g#g#
@@ -123,6 +135,84 @@ BOOK = """
 """
 
 
+# Knöpfe im Menü (16×16): Gruppe, Einladung, Nachricht, Intro
+BUTTONS = {
+    "group": """
+................
+...####..####...
+..#GGGG##RRRR#..
+..#gGGg##rRRr#..
+..#hhhh##hhhh#..
+..#hkhk##khkh#..
+..#hhhh##hhhh#..
+...#hh#..#hh#...
+..##gg####rr##..
+.#gGGGg##rRRRr#.
+#gGgggGg#RrrrRr#
+#gggggggrrrrrrr#
+#g#gggggrrrrr#r#
+#g#ggg#grr#rr#r#
+#g#ggg#grr#rr#r#
+################
+""",
+    "letter": """
+................
+................
+.##############.
+#pppppppppppppp#
+#p#pppppppppp#p#
+#pp#pppppppp#pp#
+#ppp#pppppp#ppp#
+#pppp#pppp#pppp#
+#ppppp####ppppp#
+#pppp##rr##pppp#
+#ppp##rRRr##ppp#
+#pp#p#rRRr#p#pp#
+#p#ppp#rr#ppp#p#
+##pppp####pppp##
+.##############.
+................
+""",
+    "speech": """
+................
+..############..
+.#wwwwwwwwwwww#.
+#wwwwwwwwwwwwww#
+#ww##########ww#
+#wwwwwwwwwwwwww#
+#ww########wwww#
+#wwwwwwwwwwwwww#
+#ww######wwwwww#
+#wwwwwwwwwwwwww#
+.#wwwwwwwwwwww#.
+..###wwww#####..
+....#www#.......
+....#ww#........
+....#w#.........
+....##..........
+""",
+    "intro": """
+................
+.##############.
+#ssssssssssssss#
+#s#ss#ss#ss#ss##
+################
+#gggggggggggggg#
+#ggg##gggggggGg#
+#ggg#G##ggggGGG#
+#ggg#GGG##gggGg#
+#ggg#GGGGG#gggg#
+#ggg#GGG##ggggg#
+#ggg#G##ggggggg#
+#ggg##ggggggggg#
+#gggggggggggggg#
+################
+................
+""",
+}
+INK.update(h=(222, 176, 138, 255), k=(58, 36, 20, 255))
+
+
 def glyphs(ctx) -> Image.Image:
     page = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     chronicle = Image.open(ctx.source(f"assets/{MOD}/textures/gui/chronicle.png")).convert("RGBA")
@@ -145,16 +235,24 @@ def glyphs(ctx) -> Image.Image:
         a = i * math.pi / 4
         shape = [(0, -6.6), (5.2, 0.4), (1.9, 0.4), (1.9, 6.4), (-1.9, 6.4), (-1.9, 0.4), (-5.2, 0.4)]
         put(0x30 + i, polygon([(8 + x * math.cos(a) - y * math.sin(a), 8 + x * math.sin(a) + y * math.cos(a)) for x, y in shape], GOLD))
-    # Balken: voll, halb, leer
-    for number, fill in ((0x38, 6), (0x39, 3), (0x3a, 0)):
+    # Balken: voll, halb, leer – in Gold (Fortschritt), Rot (Leben), Orange (die Zeit läuft) und Grün (Hilfe)
+    def cell(number: int, fill: int, color, shine) -> None:
         image = Image.new("RGBA", (8, 10), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
         draw.rectangle((0, 1, 7, 8), fill=(40, 26, 14, 255))
         draw.rectangle((1, 2, 6, 7), fill=(92, 72, 50, 255))
         if fill:
-            draw.rectangle((1, 2, fill, 7), fill=(214, 160, 58, 255))
-            draw.line((1, 2, fill, 2), fill=(255, 224, 140, 255))
+            draw.rectangle((1, 2, fill, 7), fill=color)
+            draw.line((1, 2, fill, 2), fill=shine)
         put(number, image)
+
+    cell(0x3a, 0, None, None)
+    for full, half, color, shine in ((0x38, 0x39, (214, 160, 58, 255), (255, 224, 140, 255)), (0x3b, 0x3c, (196, 44, 40, 255), (255, 132, 110, 255)),
+                                     (0x3d, 0x3e, (226, 112, 36, 255), (255, 190, 110, 255)), (0x3f, 0x40, (92, 176, 66, 255), (190, 240, 140, 255))):
+        cell(full, 6, color, shine)
+        cell(half, 3, color, shine)
+    broken = rows(BROKEN, INK)
+    put(0x0c, broken.resize((round(broken.width * 1.3), round(broken.height * 1.3)), Image.NEAREST))
     return page
 
 
@@ -202,6 +300,11 @@ def card() -> Image.Image:
     return image
 
 
+def edge(ctx) -> Image.Image:
+    """Der rote Rand, wenn man am Boden liegt: innen frei, zum Rand hin dichter (das Bild der Java-Mod, weich vergrößert)."""
+    return Image.open(ctx.source(f"assets/{MOD}/textures/gui/sprites/group/edge.png")).convert("RGBA").resize((256, 144), Image.BICUBIC)
+
+
 def run(ctx) -> None:
     def save(image: Image.Image, path: str) -> None:
         file = ctx.rp / path
@@ -213,5 +316,8 @@ def run(ctx) -> None:
     save(band(), "textures/kaw/gui/story_band.png")
     save(line(), "textures/kaw/gui/story_line.png")
     save(card(), "textures/kaw/gui/story_toast.png")
+    save(edge(ctx), "textures/kaw/gui/story_downed.png")
+    for name, art in BUTTONS.items():
+        save(rows(art, INK).resize((32, 32), Image.NEAREST), f"textures/kaw/gui/story_{name}.png")
     for name in ("intro_title", "intro_dragon_warfare"):
         ctx.copy_texture(f"gui/{name}", f"gui/{name}")

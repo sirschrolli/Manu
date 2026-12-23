@@ -47,13 +47,13 @@ function turnPage(player, found, fallen) {
   announce(player, found);
 }
 
-/** Prüft Entdeckungen und Kapitelwechsel eines Spielers. */
-export function update(player) {
+/** Prüft Entdeckungen und Kapitelwechsel eines Spielers (`nests`: auch, ob er einem Drachennest nahe ist). */
+export function update(player, nests = true) {
   if (ask("waiting", { player })) return;
   const mine = own.of(player);
   const place = player.dimension.id;
   if (place === OVERWORLD && player.getGameMode() !== GameMode.Spectator) {
-    discoverNests(player, mine);
+    if (nests && mine.found.length < ELEMENTS.length) discoverNests(player, mine);
     if (!has(player, "town_founded") && ask("town", { player })) reach(player, "town_founded");      // auch wer mitregiert, hat ein Zuhause
     if (!has(player, "found_circle")) lookForCircle(player);
   }
@@ -164,8 +164,10 @@ export function dragonDefeated(element) {
 /** Zu welchem Ort die Geschichte in dieser Welt führt. */
 export const TARGETS = { "kingdomsatwar:shadow_world": "shadow_citadel", "kingdomsatwar:the_void": "void_throne", "kingdomsatwar:the_abyss": "world_eater_hoard" };
 
+let beat = 0;
 every(20, () => {
-  for (const player of everyone()) update(player);
+  beat++;
+  for (const player of everyone()) update(player, beat % 3 === 0);
 }, "Geschichte");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => quiet.delete(playerId));
 

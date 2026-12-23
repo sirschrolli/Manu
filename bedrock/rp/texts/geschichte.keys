@@ -24,3 +24,13 @@ gui.kingdomsatwar.quests.*
 gui.kingdomsatwar.chains.*
 bounty.kingdomsatwar.epithet.*
 message.kingdomsatwar.herald.vampire
+# Gruppe, Aufhelfen, Kombo, Warteraum
+group.kingdomsatwar.*
+gui.kingdomsatwar.group.*
+gui.kingdomsatwar.start.*
+gui.kingdomsatwar.lobby.*
+lobby.kingdomsatwar.*
+hud.kingdomsatwar.group.*
+hud.kingdomsatwar.downed.*
+hud.kingdomsatwar.combo
+hud.kingdomsatwar.combo.*
