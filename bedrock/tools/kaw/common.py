@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 from collections import Counter
 from collections.abc import Mapping
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 BEDROCK = Path(__file__).resolve().parents[2]
@@ -18,6 +18,16 @@ BEDROCK = Path(__file__).resolve().parents[2]
 ROOT = Path(os.environ.get("KAW_JAVA") or BEDROCK.parent)
 MOD = "kingdomsatwar"
 ENGINE = [1, 26, 70]
+
+
+
+@lru_cache(maxsize=None)
+def vanilla_keys() -> frozenset:
+    """Die Textschlüssel des Spiels selbst (aus Mojangs „bedrock-samples“, nur zum Nachsehen); ohne sie: leer."""
+    file = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples")) / "resource_pack/texts/en_US.lang"
+    if not file.exists():
+        return frozenset()
+    return frozenset(line.split("=", 1)[0].strip() for line in file.read_text(encoding="utf-8-sig").splitlines() if "=" in line and not line.startswith("#"))
 
 
 class Unpacked(Mapping):
@@ -351,8 +361,11 @@ class Context:
             text = main.read_text(encoding="utf-8") + "".join(f'import "./tests/{n}";\n' for n in names)
             main.unlink()
             main.write_text(text, encoding="utf-8")
+        self.borrow_used_texts()
         self.fill_gaps()
         self.split_lines()
+        if self.tests:
+            self.list_keys()
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
             if missing:
@@ -394,7 +407,7 @@ class Context:
         for file in (self.bp / "scripts").rglob("*.js"):
             for names, path in re.findall(r'import\s*\{([^}]*)\}\s*from\s*"(\.[^"]+)"', file.read_text(encoding="utf-8")):
                 target = (file.parent / path).resolve()
-                if not target.exists() and target != (self.bp / "scripts/data/lines.js").resolve():
+                if not target.exists() and target.name not in ("lines.js", "keys.js"):         # (diese beiden schreibt der Abschluss selbst)
                     missing.setdefault(target, set()).update(n.split(" as ")[0].strip() for n in names.split(",") if n.strip())
         for target, names in missing.items():
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -428,6 +441,40 @@ class Context:
                     self.text_from(new[:-1] + key[len(old) - 1:], key)
             else:
                 self.text_from(new, old)
+
+    def borrow_used_texts(self) -> None:
+        """Was die Scripts sagen (`t("schlüssel")`, `translate: "schlüssel"`, auch `t(`teil.${x}`)`), muss es geben: Fehlt es, kommt es aus der Java-Mod;
+        kennt auch sie es nicht, steht es in den Hinweisen (und auf dem Prüfserver im Protokoll, siehe `list_keys`)."""
+        ours, java, vanilla = self.lang["de_DE"], self.java_lang["de_DE"], vanilla_keys()
+        borrowed = 0
+        for file in sorted((self.bp / "scripts").rglob("*.js")):
+            where = file.relative_to(self.bp / "scripts")
+            if where.parts[0] in ("tests", "schau", "data"):
+                continue
+            code = re.sub(r"^\s*(//|\*|/\*).*$", "", file.read_text(encoding="utf-8"), flags=re.M)
+            for key in dict.fromkeys(re.findall(r'(?:(?<![\w.$])(?:t|para)\(\s*|translate:\s*)"([^"\\\s]*\.[^"\\\s]*)"', code)):
+                key = key.lstrip("%")
+                if key in ours or key in vanilla or f"{key}.1" in ours:
+                    continue
+                if key in java:
+                    borrowed += self.text_from(key, key)
+                else:
+                    self.warn(f"Text gibt es nirgends: {key} ({where})")
+            for pattern in dict.fromkeys(re.findall(r"(?<![\w.$])(?:t|para)\(\s*`([^`\\]+)`", code)):
+                pieces = re.split(r"\$\{(?:[^{}]|\{[^{}]*\})*\}", pattern)
+                if len(pieces) < 2 or len(pieces[0]) < 10:
+                    continue
+                fits = re.compile(".+".join(map(re.escape, pieces)))
+                for key in java:
+                    if key.startswith(pieces[0]) and key not in ours and fits.fullmatch(key):
+                        borrowed += self.text_from(key, key)
+        if borrowed:
+            print(f"Texte nachgeholt, die ein Script sagt: {borrowed}")
+
+    def list_keys(self) -> None:
+        """Nur für Proben: alle Schlüssel, die es gibt. tests/lib/probe.js meldet damit jeden Text, den ein Spieler als Rohschlüssel sähe."""
+        keys = sorted(set(self.lang["de_DE"]) | vanilla_keys())
+        self.write("bp", "scripts/data/keys.js", f"// Erzeugt (nur Proben): alle Textschlüssel, eigene und die des Spiels.\nexport const KEYS = new Set({json.dumps(chr(10).join(keys), ensure_ascii=False)}.split(\"\\n\"));\n")
 
     def split_lines(self) -> None:
         """Sprachdateien kennen keinen Zeilenumbruch: Mehrzeilige Texte werden zu schlüssel.1, schlüssel.2 …; core/text.js setzt sie mit

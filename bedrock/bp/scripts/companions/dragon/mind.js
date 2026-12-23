@@ -4,6 +4,7 @@ import { play } from "../../core/body.js";
 import { alive, hurt } from "../../core/combat.js";
 import { sound } from "../../core/fx.js";
 import { chance, clamp, dist, dot, facing, flat, norm, rand, sub } from "../../core/vec.js";
+import { clear } from "../../core/ray.js";
 import { later } from "../../core/time.js";
 import { isAlly, isFoe, mayFight, presentOwner } from "../bond.js";
 import { forgetFlight, groundAt, onFloor, seldom, settle, steer } from "../wings.js";
@@ -68,8 +69,8 @@ function canBite(state, foe) {
     || dist(state.dragon.location, foe.location) < 2.2 * scale + box.extent.x + 0.8;
 }
 const sees = (state, foe) => {
-  const eye = mouthOf(state), way = sub(middleOf(foe), eye), far = Math.hypot(way.x, way.y, way.z);
-  return far < 1 || !state.dragon.dimension.getBlockFromRay(eye, norm(way), { maxDistance: far, includePassableBlocks: false, includeLiquidBlocks: false });
+  const eye = mouthOf(state), to = middleOf(foe);
+  return dist(eye, to) < 1 || clear(state.dragon.dimension, eye, to);
 };
 
 function bite(state, foe) {

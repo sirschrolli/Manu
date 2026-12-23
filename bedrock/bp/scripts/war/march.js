@@ -10,6 +10,7 @@
 //
 // `kämpfer` ist { entity, mount } – sitzt er auf einem Ross, läuft das Ross. Kommt er an, denkt er gleich darauf wieder (`next`, siehe fighter.js).
 import { system } from "@minecraft/server";
+import { wallAt } from "../core/ray.js";
 import { stopWalk, walkTo } from "../core/walk.js";
 import { report } from "../core/time.js";
 
@@ -29,7 +30,7 @@ function clear(body, p, to, flat, wide) {
   try {
     for (const side of [-wide, wide]) {
       const from = { x: p.x - dz * side, y: p.y + 1.25, z: p.z + dx * side };
-      if (dimension.getBlockFromRay(from, { x: dx, y: 0, z: dz }, { maxDistance: far, includePassableBlocks: false, includeLiquidBlocks: false })) return false;
+      if (wallAt(dimension, from, { x: dx, y: 0, z: dz }, far) !== undefined) return false;
     }
     for (const d of [1.3, 2.6]) {
       if (d > flat) break;

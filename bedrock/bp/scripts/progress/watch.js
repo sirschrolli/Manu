@@ -4,6 +4,7 @@ import { EntityInitializationCause, EquipmentSlot, InputButton, ButtonState, wor
 import { ask, on } from "../core/bus.js";
 import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
+import { wallAt } from "../core/ray.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, dot, flat, norm, sub } from "../core/vec.js";
 import { catalogue, waiting } from "./catalogue.js";
@@ -22,8 +23,7 @@ function visible(player, from, to) {
   const way = sub(to, from);
   const far = Math.hypot(way.x, way.y, way.z);
   if (far < 1.5) return true;
-  const hit = player.dimension.getBlockFromRay(from, way, { maxDistance: far, includePassableBlocks: false, includeLiquidBlocks: false });
-  return !hit || dist(hit.block.center(), from) > far - 1.2;
+  return wallAt(player.dimension, from, norm(way), far - 1.2) === undefined;
 }
 
 /** Wen der Spieler vor sich hat: neue Wesen, dazu die eigenen Tiere und das Reittier. */

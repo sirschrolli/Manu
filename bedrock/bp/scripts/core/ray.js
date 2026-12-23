@@ -50,6 +50,17 @@ export function wallAt(dimension, from, dir, range) {
   }
 }
 
+/**
+ * Der Treffer des Spiels ({ block, face, faceLocation }), dazu `point` (der genaue Punkt) und `far` (seine Entfernung) – oder undefined, wenn auf `range` Blöcken
+ * nichts im Weg ist. Wirft, wenn die Gegend nicht geladen ist.
+ */
+export function struck(dimension, from, way, range, { liquids = false, passable = false } = {}) {
+  const dir = norm(way), hit = dimension.getBlockFromRay(from, dir, { includePassableBlocks: passable, includeLiquidBlocks: liquids, maxDistance: steps(dir, range) });
+  if (!hit) return undefined;
+  const point = hitPoint(hit), far = Math.hypot(point.x - from.x, point.y - from.y, point.z - from.z);
+  return far <= range ? { block: hit.block, face: hit.face, faceLocation: hit.faceLocation, point, far } : undefined;
+}
+
 /** Ist die Strecke frei von festen Blöcken? */
 export function clear(dimension, from, to) {
   const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
@@ -58,14 +69,10 @@ export function clear(dimension, from, to) {
   return wallAt(dimension, from, { x: d.x / length, y: d.y / length, z: d.z / length }, length - 0.02) === undefined;
 }
 
-/** Der Block, auf den ein Spieler schaut, höchstens `range` weit (Länge des Blicks): der Treffer des Spiels ({ block, face, faceLocation }) oder undefined. */
-export function lookedAt(player, range, { liquids = false, passable = false } = {}) {
-  const dir = player.getViewDirection(), from = player.getHeadLocation();
+/** Der Block, auf den ein Spieler schaut, höchstens `range` weit (Länge des Blicks): der Treffer wie bei `struck` oder undefined. */
+export function lookedAt(player, range, options) {
   try {
-    const hit = player.dimension.getBlockFromRay(from, dir, { includePassableBlocks: passable, includeLiquidBlocks: liquids, maxDistance: steps(dir, range) });
-    if (!hit) return undefined;
-    const p = hitPoint(hit);
-    return Math.hypot(p.x - from.x, p.y - from.y, p.z - from.z) <= range ? hit : undefined;
+    return struck(player.dimension, player.getHeadLocation(), player.getViewDirection(), range, options);
   } catch {
     return undefined;                                     // nicht geladen
   }
@@ -73,5 +80,5 @@ export function lookedAt(player, range, { liquids = false, passable = false } = 
 /** Die Stelle vor einem Spieler: der getroffene Punkt oder, wenn der Blick frei ist, `range` Blöcke voraus. */
 export function aimedAt(player, range, options) {
   const hit = lookedAt(player, range, options), from = player.getHeadLocation(), way = mul(norm(player.getViewDirection()), range);
-  return hit ? hitPoint(hit) : { x: from.x + way.x, y: from.y + way.y, z: from.z + way.z };
+  return hit ? hit.point : { x: from.x + way.x, y: from.y + way.y, z: from.z + way.z };
 }

@@ -2,9 +2,14 @@
 import { system, world } from "@minecraft/server";
 import { LINES } from "../data/lines.js";
 
+// Auf dem Prüfserver sieht `known` jeden Schlüssel an, ehe er hinausgeht (tests/lib/probe.js); im fertigen Paket ist es leer.
+let known;
+export const watchKeys = check => void (known = check);
+
 /** Ein übersetzter Text; Argumente dürfen Texte, Zahlen oder wieder übersetzte Texte sein. (Tränke nennt das Spiel „%potion.heal.name“: Das „%“ fällt weg.) */
 export function t(key, ...args) {
   const translate = key?.[0] === "%" ? key.slice(1) : key;
+  known?.(translate);
   return args.length ? { translate, with: { rawtext: args.map(raw) } } : { translate };
 }
 

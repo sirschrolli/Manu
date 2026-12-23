@@ -6,6 +6,7 @@ import { system, world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { list } from "../../core/menu.js";
+import { lookedAt } from "../../core/ray.js";
 import { playerBook } from "../../core/store.js";
 import { actionbar, t } from "../../core/text.js";
 import { guard, soon } from "../../core/time.js";
@@ -38,8 +39,7 @@ export const onBaton = fn => void firsts.push(fn);
 /** Worauf zeigt der Spieler? { entity } (ein Gegner), { weapon } (etwas Unbelebtes), { at, block } (Boden) oder {} (Himmel). */
 export function aimed(player, reach = COMMAND) {
   const eye = eyes(player), look = player.getViewDirection(), { dimension } = player;
-  const hit = player.getBlockFromViewDirection({ maxDistance: reach, includePassableBlocks: false, includeLiquidBlocks: false });
-  const at = hit && { x: hit.block.location.x + hit.faceLocation.x, y: hit.block.location.y + hit.faceLocation.y, z: hit.block.location.z + hit.faceLocation.z };
+  const hit = lookedAt(player, reach), at = hit?.point;
   const far = at ? Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z) : reach, mine = { lord: player.id };
   let best, low = Infinity;
   const consider = (entity, extra) => {

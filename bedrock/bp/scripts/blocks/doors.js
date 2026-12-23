@@ -2,6 +2,7 @@
 //
 //   "kingdomsatwar:opens": { "kind": "door" | "trapdoor" | "gate" }   (dazu „minecraft:redstone_consumer“, sonst merkt der Block keinen Strom)
 import { sound } from "../core/fx.js";
+import { lookedAt } from "../core/ray.js";
 import { changed } from "../core/walk.js";
 import { brick } from "./careful.js";
 import { firm, heading, left, lower, next, OPPOSITE, right, set, short, STEP, upper } from "./ground.js";
@@ -37,12 +38,7 @@ function hinge({ block: at, permutationToPlace: p, player }) {
   const lean = full(r) + full(above(r)) - full(l) - full(above(l)), doorLeft = isDoor(l), doorRight = isDoor(r);
   if (doorLeft && !doorRight || lean > 0) return "right";
   if (doorRight && !doorLeft || lean < 0) return "left";
-  let hit;
-  try {
-    hit = player?.getBlockFromViewDirection({ maxDistance: 8 })?.faceLocation;
-  } catch {
-    // außerhalb des Geladenen
-  }
+  const hit = player && lookedAt(player, 8, { passable: true })?.faceLocation;
   if (!hit) return "left";
   const { x, z } = STEP[front], u = hit.x - Math.floor(hit.x), w = hit.z - Math.floor(hit.z);
   return (x >= 0 || w >= 0.5) && (x <= 0 || w <= 0.5) && (z >= 0 || u <= 0.5) && (z <= 0 || u >= 0.5) ? "left" : "right";

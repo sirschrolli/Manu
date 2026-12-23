@@ -10,6 +10,7 @@ import { alive, heal, health } from "../../core/combat.js";
 import { afterDamage, onDamage } from "../../core/damage.js";
 import { sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
+import { lookedAt } from "../../core/ray.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, later, now, report, soon } from "../../core/time.js";
 import { chance, clamp, dist, rand, randInt } from "../../core/vec.js";
@@ -284,7 +285,7 @@ export function riderBreath(player) {
 }
 /** Ein Schlag ins Leere – nicht nach einem Wesen und nicht nach einem Block in Reichweite. */
 function intoTheAir(player) {
-  if (player.getBlockFromViewDirection({ maxDistance: 5, includePassableBlocks: false })) return false;
+  if (lookedAt(player, 5)) return false;
   return !player.getEntitiesFromViewDirection({ maxDistance: 5 }).some(({ entity }) => entity.id !== ridingOn(player)?.id && entity.id !== player.id);
 }
 world.afterEvents.playerSwingStart.subscribe(guard("Odem", ({ player, swingSource }) => {

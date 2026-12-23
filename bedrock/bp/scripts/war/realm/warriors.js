@@ -10,6 +10,7 @@ import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
 import { particle, sound } from "../../core/fx.js";
+import { wallAt } from "../../core/ray.js";
 import { read, write } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { chance } from "../../core/vec.js";
@@ -148,11 +149,7 @@ function views(f, target) {
   const a = f.entity.getHeadLocation(), b = target.getAABB().center, dx = b.x - a.x, dz = b.z - a.z, flat = Math.hypot(dx, dz);
   if (flat < 6) return sees(f.entity, target);
   const from = { x: a.x + dx / flat * 4.4, y: a.y, z: a.z + dz / flat * 4.4 }, d = { x: b.x - from.x, y: b.y - from.y, z: b.z - from.z }, long = Math.hypot(d.x, d.y, d.z);
-  try {
-    return !f.entity.dimension.getBlockFromRay(from, { x: d.x / long, y: d.y / long, z: d.z / long }, { maxDistance: long - 0.3, includePassableBlocks: false, includeLiquidBlocks: false });
-  } catch {
-    return false;
-  }
+  return wallAt(f.entity.dimension, from, { x: d.x / long, y: d.y / long, z: d.z / long }, long - 0.3) === undefined;
 }
 function pick(f, now) {
   const { entity } = f, at = entity.location, list = [];

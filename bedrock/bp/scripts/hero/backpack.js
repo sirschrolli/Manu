@@ -10,6 +10,7 @@ import { command } from "../core/components.js";
 import { sound } from "../core/fx.js";
 import { menuEntry } from "../core/hub.js";
 import { loreLines, relore } from "../core/lore.js";
+import { struck } from "../core/ray.js";
 import { actionbar, join, t } from "../core/text.js";
 import { every, guard, later, report, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
@@ -77,8 +78,8 @@ function spotFor(player) {
   const { dimension, location: at } = player, yaw = (player.getRotation().y * Math.PI) / 180, way = { x: -Math.sin(yaw), y: 0, z: Math.cos(yaw) };
   let far = 1.6;
   for (const height of [0.4, 1.4]) {
-    const hit = dimension.getBlockFromRay({ ...at, y: at.y + height }, way, { maxDistance: 2.2, includePassableBlocks: false });
-    if (hit) far = Math.min(far, dist({ ...at, y: at.y + height }, { x: hit.block.x + hit.faceLocation.x, y: at.y + height, z: hit.block.z + hit.faceLocation.z }) - 0.45);
+    const hit = struck(dimension, { ...at, y: at.y + height }, way, 2.2);
+    if (hit) far = Math.min(far, hit.far - 0.45);
   }
   const spot = { x: at.x + way.x * Math.max(0.5, far), y: at.y, z: at.z + way.z * Math.max(0.5, far) };
   const ground = dimension.getBlockBelow({ ...spot, y: at.y + 0.6 }, { maxDistance: 3, includePassableBlocks: false });

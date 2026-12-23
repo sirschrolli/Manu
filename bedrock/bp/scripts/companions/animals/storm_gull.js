@@ -4,6 +4,7 @@ import { play, pose } from "../../core/body.js";
 import { alive } from "../../core/combat.js";
 import { everyone } from "../../core/everyone.js";
 import { particle, sound } from "../../core/fx.js";
+import { clear } from "../../core/ray.js";
 import { now } from "../../core/time.js";
 import { chance, dist, len, norm, randInt, sub } from "../../core/vec.js";
 import { isFish, speciesOf } from "../../fishing/kinds.js";
@@ -43,8 +44,8 @@ function drop(state) {
 
 /** Freie Sicht auf ihn? */
 function sees(gull, player) {
-  const from = gull.getHeadLocation(), way = sub(player.getHeadLocation(), from), far = len(way);
-  return far < 1 || !gull.dimension.getBlockFromRay(from, norm(way), { maxDistance: far, includeLiquidBlocks: false, includePassableBlocks: false });
+  const from = gull.getHeadLocation(), to = player.getHeadLocation();
+  return dist(from, to) < 1 || clear(gull.dimension, from, to);
 }
 /** Hält jemand in der Nähe einen Fisch in der Hand? Dann stößt sie herab. */
 export function spy(state) {

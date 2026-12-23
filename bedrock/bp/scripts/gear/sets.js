@@ -5,6 +5,7 @@ import { alive } from "../core/combat.js";
 import { gameTime } from "../core/clock.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { cleanse, clear } from "../core/effects.js";
+import { struck } from "../core/ray.js";
 import { actionbar, t } from "../core/text.js";
 import { unseen } from "../core/unseen.js";
 import { every, guard, later, soon } from "../core/time.js";
@@ -123,9 +124,9 @@ export function phase(player, attacker) {
     const x = from.x + Math.cos(a) * d, z = from.z + Math.sin(a) * d;
     let floor;
     try {
-      const hit = player.dimension.getBlockFromRay({ x, y: from.y + 2.5, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 6, includePassableBlocks: false, includeLiquidBlocks: true });
+      const hit = struck(player.dimension, { x, y: from.y + 2.5, z }, { x: 0, y: -1, z: 0 }, 6, { liquids: true });
       if (!hit || hit.block.isLiquid) continue;
-      floor = hit.block.location.y + hit.faceLocation.y;
+      floor = hit.point.y;
     } catch {
       continue;
     }

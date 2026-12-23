@@ -7,6 +7,7 @@ import { world } from "@minecraft/server";
 import { everyone } from "../../core/everyone.js";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
+import { struck } from "../../core/ray.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { guard, now, soon } from "../../core/time.js";
 import { add, dist, mul } from "../../core/vec.js";
@@ -99,8 +100,7 @@ export function defend(dimension, owner, at, ticks = STRIKE_TICKS) {
 /** Worauf zeigt der Spieler? Auf einen Gegner, einen Ort – oder in den Himmel (nichts). */
 function aimed(player, state) {
   const eye = player.getHeadLocation(), look = player.getViewDirection(), { dimension } = player;
-  const block = dimension.getBlockFromRay(eye, look, { maxDistance: HORN_RANGE, includeLiquidBlocks: true, includePassableBlocks: false });
-  const far = block ? dist(eye, add(block.block.location, block.faceLocation)) : HORN_RANGE;
+  const block = struck(dimension, eye, look, HORN_RANGE, { liquids: true }), far = block?.far ?? HORN_RANGE;
   let best;
   for (const entity of dimension.getEntities({ location: add(eye, mul(look, far / 2)), maxDistance: far / 2 + 2 })) {
     if (!isEnemy(state, entity)) continue;

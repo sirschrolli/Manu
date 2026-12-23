@@ -1,6 +1,8 @@
 // Wer kämpft gegen wen? Die stabile Script-Schnittstelle verrät das Ziel eines Wesens nicht. Darum merkt sich dieses Modul, wer wen getroffen hat
 // (das Spiel richtet sich genauso danach), und nimmt sonst den nächsten Spieler, den das Wesen sehen kann und dem es sich zuwendet.
 import { GameMode, system, world } from "@minecraft/server";
+import { everyone } from "../core/everyone.js";
+import { clear } from "../core/ray.js";
 import { ENEMIES } from "../data/combat.js";
 import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
@@ -31,7 +33,7 @@ let list = [];
 export function players() {
   if (system.currentTick - seenAt >= 5) {
     seenAt = system.currentTick;
-    list = world.getAllPlayers().filter(p => p.isValid).map(player => ({ player, id: player.id, dimension: player.dimension.id, at: player.location, fair: valid(player), seen: seenShare(player) }));
+    list = everyone().filter(p => p.isValid).map(player => ({ player, id: player.id, dimension: player.dimension.id, at: player.location, fair: valid(player), seen: seenShare(player) }));
   }
   return list;
 }
@@ -71,13 +73,7 @@ export function sees(mob, target) {
   const from = mob.getHeadLocation();
   const eye = target.getHeadLocation();
   const to = { x: eye.x, y: (eye.y + target.location.y) / 2 + 0.2, z: eye.z };
-  const far = dist(from, to);
-  if (far < 0.6) return true;
-  try {
-    return !mob.dimension.getBlockFromRay(from, norm(sub(to, from)), { maxDistance: far, includePassableBlocks: false, includeLiquidBlocks: false });
-  } catch {
-    return false;
-  }
+  return dist(from, to) < 0.6 || clear(mob.dimension, from, to);
 }
 
 /** Wendet sich das Wesen diesem Ziel zu? (Wer jagt, blickt sein Opfer an.) */

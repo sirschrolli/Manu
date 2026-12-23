@@ -13,6 +13,7 @@ import { onDamage } from "../../core/damage.js";
 import { particle, particleId, sound } from "../../core/fx.js";
 import { kind } from "../../core/kinds.js";
 import { list } from "../../core/menu.js";
+import { aimedAt } from "../../core/ray.js";
 import { read, write } from "../../core/store.js";
 import { actionbar, join, lines, t } from "../../core/text.js";
 import { guard, report, soon } from "../../core/time.js";
@@ -233,11 +234,7 @@ function stand(g, rider, now) {
 function sight(g, player, now) {
   const { type } = g;
   if (type.id === "ballista") lean(g, -player.getRotation().x);
-  else if (type.lobs && now % 2 === 0) {
-    const eye = eyes(player), look = player.getViewDirection(), hit = player.getBlockFromViewDirection({ maxDistance: AIM_RANGE, includePassableBlocks: false, includeLiquidBlocks: false });
-    const target = hit ? { x: hit.block.location.x + hit.faceLocation.x, y: hit.block.location.y + hit.faceLocation.y, z: hit.block.location.z + hit.faceLocation.z } : { x: eye.x + look.x * AIM_RANGE, y: eye.y + look.y * AIM_RANGE, z: eye.z + look.z * AIM_RANGE };
-    aimAt(g, target);
-  }
+  else if (type.lobs && now % 2 === 0) aimAt(g, aimedAt(player, AIM_RANGE));
   if (type.ammo && now % 5 === 0) preview(g, player);
 }
 const dot = (player, at, color, size) => {

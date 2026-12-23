@@ -4,6 +4,7 @@ import { ItemStack, MolangVariableMap, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { price } from "../core/coins.js";
 import { form, list } from "../core/menu.js";
+import { lookedAt } from "../core/ray.js";
 import { actionbar, join, lines, t, tell } from "../core/text.js";
 import { every, report } from "../core/time.js";
 import { bounds, customPlans, designs, nextDesign, planOf, spot } from "./plans.js";
@@ -60,7 +61,7 @@ function aim(player, paper, hit) {
   const facing = quarter(player), p = player.location;
   // die Tür zeigt zum Spieler: Schaut er nach Norden, zeigt sie nach Süden (zwei Vierteldrehungen)
   const b = { type: paper.type, d: paper.d, plan: paper.plan, r: (facing + 2 + paper.turn) & 3, at: [0, 0, 0] };
-  hit ??= player.getBlockFromViewDirection({ maxDistance: 24, includePassableBlocks: false });
+  hit ??= lookedAt(player, 24);
   let at;
   if (hit) {
     const { x, y, z } = hit.block.location, step = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] }[hit.face] ?? [0, 1, 0];

@@ -5,6 +5,7 @@ import { ask } from "../core/bus.js";
 import { alive, hurt } from "../core/combat.js";
 import { apply, define } from "../core/effects.js";
 import { particle, sound } from "../core/fx.js";
+import { struck } from "../core/ray.js";
 import { soundId } from "../core/sounds.js";
 import { guard } from "../core/time.js";
 import { dot, norm } from "../core/vec.js";
@@ -126,14 +127,11 @@ export function through(entity, from, dir, range, grow = 0.3) {
 export function sight(dimension, from, dir, range) {
   let hit;
   try {
-    hit = dimension.getBlockFromRay(from, dir, { maxDistance: range, includePassableBlocks: false, includeLiquidBlocks: false });
+    hit = struck(dimension, from, dir, range);
   } catch {
     return { d: range };
   }
-  if (!hit) return { d: range };
-  const { block, faceLocation } = hit;
-  const at = { x: block.location.x + faceLocation.x, y: block.location.y + faceLocation.y, z: block.location.z + faceLocation.z };
-  return { d: Math.min(range, Math.hypot(at.x - from.x, at.y - from.y, at.z - from.z)), block, at, face: hit.face };
+  return hit ? { d: hit.far, block: hit.block, at: hit.point, face: hit.face } : { d: range };
 }
 
 /** Das Wesen, auf das der Spieler zielt (nicht durch Wände); am Handy ist Zielen schwer, darum gilt auch knapp daneben. */

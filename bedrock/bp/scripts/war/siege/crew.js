@@ -9,6 +9,7 @@
 import { system, world } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
+import { lookedAt } from "../../core/ray.js";
 import { actionbar } from "../../core/text.js";
 import { duty, isFoe } from "../army/brain.js";
 import { nameOf as manOf, order, salute, troops } from "../army/men.js";
@@ -226,8 +227,8 @@ function ramming(g, now) {
 /** Worauf zeigt der Spieler in der Ferne? { entity } oder { at } oder {} (Himmel). */
 function farSight(player, target) {
   if (target.entity) return { entity: target.entity };
-  const hit = player.getBlockFromViewDirection({ maxDistance: RANGE, includePassableBlocks: false, includeLiquidBlocks: false });
-  return hit ? { at: { x: hit.block.location.x + hit.faceLocation.x, y: hit.block.location.y + hit.faceLocation.y, z: hit.block.location.z + hit.faceLocation.z } } : {};
+  const hit = lookedAt(player, RANGE);
+  return hit ? { at: hit.point } : {};
 }
 const chime = player => sound(player.dimension, "note.bell", player.location, { volume: 0.6, pitch: 1.2 });
 /** Der Befehl für die gewählte Waffe. */

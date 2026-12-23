@@ -1,5 +1,6 @@
 // Ballistik der Belagerungswaffen: Wurfweite für ein Ziel finden, Flugbahn vorausrechnen – genau so, wie das Spiel das Geschoss bewegt (erst Schwerkraft, dann
 // Luftwiderstand, dann ein Schritt). Reine Rechnung (Java: siege/SiegeAim), nur `trace` sieht in die Welt.
+import { struck } from "../../core/ray.js";
 import { DRAG, GRAVITY } from "./types.js";
 
 const MOST = 400, RAD = Math.PI / 180;
@@ -57,10 +58,8 @@ export function strikes(dimension, a, b) {
   if (far < 1e-6) return undefined;
   try {
     if (!dimension.isChunkLoaded(a) || !dimension.isChunkLoaded(b)) return "away";
-    const hit = dimension.getBlockFromRay(a, { x: d.x / far, y: d.y / far, z: d.z / far }, { maxDistance: far, includePassableBlocks: false, includeLiquidBlocks: false });
-    if (!hit) return undefined;
-    const { location: q } = hit.block, f = hit.faceLocation;
-    return { at: { x: q.x + f.x, y: q.y + f.y, z: q.z + f.z }, block: hit.block, face: hit.face };
+    const hit = struck(dimension, a, d, far);
+    return hit && { at: hit.point, block: hit.block, face: hit.face };
   } catch {
     return "away";
   }

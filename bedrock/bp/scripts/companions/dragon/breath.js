@@ -6,7 +6,8 @@ import { play } from "../../core/body.js";
 import { alive, around, effect, heal, hurt, push } from "../../core/combat.js";
 import { apply } from "../../core/effects.js";
 import { particle, sound } from "../../core/fx.js";
-import { add, dot, facing, len, mul, norm, sub } from "../../core/vec.js";
+import { clear, struck } from "../../core/ray.js";
+import { add, dist, dot, facing, len, mul, norm, sub } from "../../core/vec.js";
 import { isAlly } from "../bond.js";
 import { SIT, flies, isDragon, stageOf } from "./data.js";
 
@@ -46,9 +47,7 @@ export function stopBreath(state) {
 /** Der Strahl trifft, was der Reiter ansieht – vom Maul aus gerechnet, nicht aus seinen Augen. */
 function riderAim(rider, mouth, range) {
   const eye = rider.getHeadLocation(), look = rider.getViewDirection(), far = range + 5;
-  const hit = rider.dimension.getBlockFromRay(add(eye, mul(look, 2)), look, { maxDistance: far, includePassableBlocks: false, includeLiquidBlocks: false });
-  const point = hit ? add(hit.block.location, hit.faceLocation) : add(eye, mul(look, far));
-  const way = sub(point, mouth);
+  const way = sub(struck(rider.dimension, add(eye, mul(look, 2)), look, far)?.point ?? add(eye, mul(look, far)), mouth);
   return dot(norm(way), look) > 0.3 ? norm(way) : look;                      // (was hinter dem Maul liegt, zählt nicht)
 }
 
@@ -73,8 +72,7 @@ function blow(dimension, element, mouth, aim, range, scale) {
 
 function reachable(dimension, mouth, target) {
   for (const point of [target.getHeadLocation(), middleOf(target)]) {
-    const way = sub(point, mouth), far = len(way);
-    if (far < 0.3 || !dimension.getBlockFromRay(mouth, norm(way), { maxDistance: far, includeLiquidBlocks: false, includePassableBlocks: false })) return true;
+    if (dist(point, mouth) < 0.3 || clear(dimension, mouth, point)) return true;
   }
   return false;
 }

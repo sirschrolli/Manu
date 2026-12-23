@@ -12,11 +12,21 @@
 import { system, world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { clearAnswers } from "../../core/menu.js";
+import { watchKeys } from "../../core/text.js";
+import { KEYS } from "../../data/keys.js";
+import { LINES } from "../../data/lines.js";
 import { skipStart } from "../../story/start.js";
 import { settle } from "../../world/places.js";
 
 // In den Proben fragt niemand „allein oder gemeinsam?“, und es läuft kein Intro (das prüft tests/start.js für sich)
 skipStart();
+// Jeder Text, den ein Script sagt, muss es geben: Sonst stünde der rohe Schlüssel auf dem Bildschirm
+const strange = new Set();
+watchKeys(key => {
+  if (KEYS.has(key) || LINES[key] || strange.has(key)) return;
+  strange.add(key);
+  console.error(`[KAW] TEXT FEHLT: ${key}\n${new Error().stack}`);
+});
 const probes = [];
 export { answers } from "../../core/menu.js";
 export const probe = (name, run, { seconds = 60 } = {}) => probes.push({ name, run, seconds });

@@ -3,6 +3,7 @@ import { system, world } from "@minecraft/server";
 import { hurt } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { sound } from "../core/fx.js";
+import { wallAt } from "../core/ray.js";
 import { report } from "../core/time.js";
 import { stats } from "./fighter.js";
 import { turnTo } from "./march.js";
@@ -24,12 +25,7 @@ export function within(f, target, reach) {
 /** Liegt nichts Festes zwischen Auge und Ziel? */
 export function sees(from, target) {
   const a = eyes(from), b = middle(target), d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, far = Math.hypot(d.x, d.y, d.z);
-  if (far < 1) return true;
-  try {
-    return !from.dimension.getBlockFromRay(a, { x: d.x / far, y: d.y / far, z: d.z / far }, { maxDistance: far - 0.3, includePassableBlocks: false, includeLiquidBlocks: false });
-  } catch {
-    return false;
-  }
+  return far < 1 || wallAt(from.dimension, a, { x: d.x / far, y: d.y / far, z: d.z / far }, far - 0.3) === undefined;
 }
 
 /** Steht einer der Seinen in der Schusslinie? */
