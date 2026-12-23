@@ -4,6 +4,7 @@
 import { BlockPermutation, BlockTypes, BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { ask, emit } from "../core/bus.js";
 import { every, guard, later } from "../core/time.js";
+import { isBlade } from "../core/webs.js";
 import { ORES } from "../data/foes.js";
 import { ORE_XP, SMELT } from "../data/magic.js";
 import { flatOf, ringOf } from "../magic/fx.js";
@@ -156,6 +157,8 @@ world.afterEvents.playerBreakBlock.subscribe(guard("Werkzeuge", ({ player, block
     const tick = system.currentTick;
     later(1, () => smeltDrops(dimension, center(at), tick), "Glutspitzhacke");
   }
+  // Klingen, die kein Schwert sind (Wurfmesser, Phasenklinge): Den Faden einer Spinnwebe gibt das Spiel nur Schwertern
+  if (id === "minecraft:web" && !creative(player) && isBlade(tool) && !tool.hasTag("minecraft:is_sword")) dimension.spawnItem(new ItemStack("minecraft:string"), center(at));
   if (player.isSneaking || !fits(tool, was)) return;
   if (name === "miner_hammer") breakAs(player, plane(player, at, was));
   else if (name === "vein_breaker" && isOre(id)) {

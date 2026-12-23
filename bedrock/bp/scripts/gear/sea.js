@@ -36,7 +36,7 @@ function soak(player, cell) {
   for (const other of dimension.getPlayers({ location: at, maxDistance: 8 })) actionbar(other, "§b", t("message.kingdomsatwar.urmeer_no_sponge"));
 }
 
-world.beforeEvents.playerInteractWithBlock.subscribe(event => {
+world.beforeEvents.playerInteractWithBlock.subscribe(guard("Urmeer", event => {
   const { player, block, itemStack: stack } = event, lava = stack?.typeId === "minecraft:lava_bucket";
   if (!lava && stack?.typeId !== "minecraft:sponge" || !SEAS.has(player.dimension.id)) return;
   if (!player.isSneaking && block.getComponent("minecraft:inventory")) return;          // Truhen öffnen sich wie immer
@@ -45,7 +45,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
   if (!lava && !(cell.isAir || cell.isLiquid) || !lava && !isWater(cell) && !Object.keys(SIDES).some(side => isWater(beside(cell, side)))) return;
   event.cancel = true;
   if (event.isFirstEvent) soon(() => (lava ? quench(player.dimension, cell.location, player) : soak(player, cell)), "Urmeer");
-});
+}));
 
 /** Der Werfer, aus dem die Lava kam, behält seinen Eimer voll. */
 function refill(dimension, at) {

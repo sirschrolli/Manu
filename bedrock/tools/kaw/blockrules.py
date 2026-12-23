@@ -6,7 +6,7 @@ import re
 
 from . import blockbehaviour
 from .blockstates import CARDINAL, FACE, HALF, PART
-from .common import MOD
+from .common import MOD, ROOT
 
 try:
     from .loot import block_tables      # welche Beutetabelle in welchem Zustand gilt
@@ -221,6 +221,8 @@ class Spec:
         if tags:
             out["minecraft:tags"] = tags
         out["minecraft:map_color"] = d["map_color"]
+        if note := _instruments(self.ctx).get(self.name) or next((note for pattern, note in NOTES if re.search(rf"block\.({pattern})\.break", str(d["sound"]))), None):
+            out["minecraft:instrument_sound"] = {"up": note}
         friction = round(1 - d["friction"], 3)
         if friction != 0.4:
             out["minecraft:friction"] = max(0.0, min(0.9, friction))
@@ -319,6 +321,26 @@ def java_tag(ctx, tag: str, kind="block") -> set:
         for value in java_tags(ctx, kind).get(tag, ()):
             _CACHE[key] = _CACHE[key] | (java_tag(ctx, value[1:], kind) if value.startswith("#") else {value})
     return _CACHE[key]
+
+
+#: Ein Notenblock auf unserem Block: Instrument in Java -> Klang in Bedrock; wo Java es über einen Helfer setzt, entscheidet der Werkstoff wie bei Minecraft
+INSTRUMENTS = {"BASEDRUM": "note.bd", "BASS": "note.bassattack", "SNARE": "note.snare", "HAT": "note.hat", "BELL": "note.bell", "CHIME": "note.chime", "GUITAR": "note.guitar",
+               "IRON_XYLOPHONE": "note.iron_xylophone"}
+NOTES = [(r"stone|(polished_)?deepslate(_\w+)?|calcite|tuff|basalt|nether_ore|gilded_blackstone|mud_bricks", "note.bd"), (r"(\w+_)?wood", "note.bassattack"), ("glass", "note.hat"),
+         ("sand|gravel", "note.snare"), ("wool", "note.guitar")]
+
+
+def _instruments(ctx) -> dict:
+    """Block -> Klang, wie es in seiner Anmeldung steht: `.instrument(NoteBlockInstrument.CHIME)` hinter dem Namen."""
+    if "note" not in _CACHE:
+        found = _CACHE["note"] = {}
+        for file in sorted((ROOT / "src/main/java").rglob("*.java")):
+            text = file.read_text(encoding="utf-8")
+            for m in re.finditer(r"instrument\(NoteBlockInstrument\.(\w+)\)", text):
+                names = [n for n in re.findall(r'"([a-z0-9_]+)"', text[max(0, m.start() - 700):m.start()]) if f"{MOD}:{n}" in ctx.blocks]
+                if names and m[1] in INSTRUMENTS:
+                    found.setdefault(names[-1], INSTRUMENTS[m[1]])
+    return _CACHE["note"]
 
 
 def _flammable(ctx) -> dict:

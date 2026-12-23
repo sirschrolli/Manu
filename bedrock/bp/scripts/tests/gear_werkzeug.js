@@ -1,10 +1,11 @@
-import { BlockPermutation, ItemStack, world } from "@minecraft/server";
-import { probe } from "./lib/probe.js";
+import { BlockPermutation, BlockVolume, ItemStack, world } from "@minecraft/server";
+import { answers, probe } from "./lib/probe.js";
 import { life, round, stage } from "./lib/fight.js";
 import { ask, on } from "../core/bus.js";
 import { give } from "../core/effects.js";
 import { boost, flightOf, wingsOf } from "../gear/wings.js";
 import { markCount } from "../gear/reveal.js";
+import { shine } from "../gear/beacon.js";
 import { cool, SEAS } from "../gear/sea.js";
 import { throwDie } from "../gear/things.js";
 const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
@@ -179,6 +180,22 @@ probe("gear_werkzeug", async ({ ok, player, dimension, at, wait }) => {
   say("Vermessen", surveys);
   ok(surveys.length === 1 && surveys[0][1].x - surveys[0][0].x === 3 && surveys[0][1].z - surveys[0][0].z === 1, `Vermessungsstab: ${JSON.stringify(surveys)}`);
   await s.reset();
+  // Klingen zerschneiden Spinnweben, und es fällt der Faden
+  const net = { x: at.x, y: at.y, z: at.z + 2 };
+  for (const [blade, web] of [["steel_sword", "minecraft:web"], ["phase_blade", "minecraft:web"], ["throwing_knife", "minecraft:web"], ["steel_sword", "kingdomsatwar:star_web"], ["throwing_knife", "kingdomsatwar:star_web"], ["minecraft:iron_sword", "kingdomsatwar:star_web"]]) {
+    dimension.setBlockType(net, web);
+    await s.hold(blade);
+    await act("lookAt", { x: net.x + 0.5, y: net.y + 0.5, z: net.z + 0.5 });
+    await act("breakBlock", net, "North");
+    await wait(14);
+    const cut = dimension.getBlock(net).isAir, threads = dimension.getEntities({ type: "minecraft:item", location: s.home, maxDistance: 8 }).filter(e => e.getComponent("minecraft:item").itemStack.typeId === "minecraft:string");
+    ok(cut && threads.length + (s.bag.getItem(1)?.typeId === "minecraft:string" ? 1 : 0) > 0, `${blade}: ${web} ${cut ? "zerschnitten, aber kein Faden" : "hält"}`);
+    await act("stopBreakingBlock");
+    dimension.setBlockType(net, "minecraft:air");
+    for (const e of dimension.getEntities({ type: "minecraft:item", location: s.home, maxDistance: 12 })) e.remove();
+    s.bag.setItem(1);
+  }
+  await s.reset();
   // Die Regeln des Urmeers (für die Probe gelten sie kurz auch hier): Lava bleibt im Eimer, der Schwamm nimmt nur sich selbst voll
   SEAS.add(dimension.id);
   const cell = { x: at.x + 1, y: at.y, z: at.z + 2 }, pool = { ...cell, x: cell.x + 1 }, box = { ...cell, x: at.x - 2 }, over = { ...box, y: box.y + 1 }, typeAt = p => dimension.getBlock(p)?.typeId.slice(10);
@@ -200,6 +217,23 @@ probe("gear_werkzeug", async ({ ok, player, dimension, at, wait }) => {
   dimension.setBlockType(box, "minecraft:air");
   dimension.runCommand(`fill ${at.x - 6} ${at.y} ${at.z - 4} ${at.x + 8} ${at.y + 1} ${at.z + 8} air replace flowing_water`);
   await s.reset();
+  // Leuchtfeuer auf unseren Blöcken, bezahlt mit einem unserer Steine; darüber ein Notenblock-Klang aus Kristall
+  const foot = (block, height) => dimension.fillBlocks(new BlockVolume({ x: at.x, y: at.y + height, z: at.z + 3 }, { x: at.x + 2, y: at.y + height, z: at.z + 5 }), block), lamp = { x: at.x + 1, y: at.y + 1, z: at.z + 4 };
+  foot("kingdomsatwar:echo_crystal_block", 0);
+  dimension.setBlockType(lamp, "minecraft:beacon");
+  say("Notenblock", dimension.getBlock({ ...lamp, y: at.y }).getComponent("minecraft:instrument_sound")?.getInstrumentName("Up"));
+  await s.hold("echo_crystal", 2);
+  await act("lookAt", { x: lamp.x + 0.5, y: lamp.y + 0.5, z: lamp.z + 0.5 });
+  answers(me, ["potion.digSpeed"]);
+  await act("useOnBlock", 0, lamp, "North");
+  await wait(8);
+  ok(me.getEffect("haste")?.duration > 150 && s.bag.getItem(0)?.amount === 1, `Leuchtfeuer: Eile ${me.getEffect("haste")?.duration}, übrig ${s.bag.getItem(0)?.amount}`);
+  dimension.setBlockType({ ...lamp, x: at.x }, "minecraft:air");
+  dimension.setBlockType({ x: at.x, y: at.y, z: at.z + 3 }, "minecraft:stone");
+  ok(shine(dimension.getBlock(lamp)) === 0, "Leuchtfeuer: leuchtet ohne Sockel");
+  foot("minecraft:air", 1);
+  foot("minecraft:air", 0);
+  await s.reset();
   ok(life(me) > 0);
-}, { seconds: 120 });
+}, { seconds: 130 });
 world.afterEvents.playerLeave.subscribe(() => {});

@@ -5,6 +5,7 @@ import { BlockTypes, GameMode, system, world } from "@minecraft/server";
 import { ask } from "../../core/bus.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { guard, report, soon } from "../../core/time.js";
+import { cutsWeb } from "../../core/webs.js";
 import { arenaWorld, toSpawn } from "./arena.js";
 
 const own = name => (name === "arcane_sphere" ? "message.kingdomsatwar.arena" : "message.kingdomsatwar.boss_arena");
@@ -26,7 +27,7 @@ function deny(event, player, at) {
 const PLACES = /bucket$|flint_and_steel$|fire_charge$|spawn_egg$|boat$|minecart$|end_crystal$|armor_stand$|item_frame$|painting$|_seeds$|bone_meal$|_hoe$|_shovel$/;
 const AWAY = new Set(["minecraft:ender_pearl", "minecraft:chorus_fruit"]);
 
-world.beforeEvents.playerBreakBlock.subscribe(guard("Regeln der Arena", event => deny(event, event.player, event.block.location)));
+world.beforeEvents.playerBreakBlock.subscribe(guard("Regeln der Arena", event => void (cutsWeb(event) || deny(event, event.player, event.block.location))));
 world.beforeEvents.playerInteractWithBlock.subscribe(guard("Regeln der Arena", event => {
   const { itemStack, player, block } = event;
   if (itemStack && (PLACES.test(itemStack.typeId) || BlockTypes.get(itemStack.typeId))) deny(event, player, block.location);

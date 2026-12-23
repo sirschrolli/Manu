@@ -9,6 +9,7 @@ import { sound } from "../core/fx.js";
 import { actionbar, t } from "../core/text.js";
 import { every } from "../core/time.js";
 import { standNear } from "../core/walk.js";
+import { isBlade } from "../core/webs.js";
 import { placeAt } from "../world/places.js";
 import { plays } from "./record.js";
 import { THEMES } from "./theme.js";
@@ -46,9 +47,8 @@ function notice(player, key) {
 }
 
 const TORCH = /^minecraft:(soul_|copper_|redstone_)?torch$/;
-const BLADE = /sword|dagger|blade|katana|khopesh|glaive|scythe|sickle|shears$/;
 /** Eine Klinge zerschneidet Spinnweben, auch unter dem Bann. */
-const cutsWeb = (block, stack) => /(^|[:_])web$|cobweb$/.test(block.typeId) && BLADE.test(stack?.typeId ?? "");
+const cutsWeb = (block, stack) => /(^|[:_])web$|cobweb$/.test(block.typeId) && (isBlade(stack) || /shears$/.test(stack?.typeId ?? ""));
 /** Darf er diesen Block abbauen? */
 export function mayBreak(player, block, stack) {
   if (!bound(player)) return true;

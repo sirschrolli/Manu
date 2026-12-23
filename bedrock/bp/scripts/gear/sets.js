@@ -98,10 +98,16 @@ function lavaSight(player, on) {
 
 // ------------------------------------------------------------------------------------------- Lauscher
 const bossNear = player => near(player.dimension, player.location, 48, 32, e => e.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_boss")).length > 0;
-/** Der Helm: Die Dunkelheit aus der Tiefe (Tiefenhüter, Kreischer) erreicht seinen Träger gar nicht erst; die der Bosse bleibt. */
-world.beforeEvents.effectAdd.subscribe(event => {
-  if (/darkness$/i.test(event.effectType) && isPlayer(event.entity) && worn(event.entity).head === "listener_helmet" && !bossNear(event.entity)) event.cancel = true;
-});
+/**
+ * Was gar nicht erst ankommt. Helm der Lauscher: die Dunkelheit aus der Tiefe (Tiefenhüter, Kreischer), die der Bosse bleibt. Heiligenschein des Schöpfers:
+ * weder Blindheit noch Dunkelheit.
+ */
+world.beforeEvents.effectAdd.subscribe(guard("Blindheit abhalten", event => {
+  const id = event.effectType.replace("minecraft:", "").toLowerCase(), dark = id === "darkness";
+  if (!dark && id !== "blindness" || !isPlayer(event.entity)) return;
+  const { head } = worn(event.entity);
+  if (head === "creator_halo" || dark && head === "listener_helmet" && !bossNear(event.entity)) event.cancel = true;
+}));
 /** Ein leiser Ruf, der jedes Wesen im Umkreis von sechzehn Blöcken zeigt – auch durch Wände. */
 export function listen(player) {
   const { dimension } = player, at = { ...player.location };
@@ -249,7 +255,7 @@ onDamage("Rüstungssätze", 105, hit => {
       if (own.chest === "creator_wings" || own.chest === "fae_elytra") hit.cancel = true;
       return;
     case "freezing":
-      if (own.sets.ice_dragon_scale) hit.cancel = true;
+      if (own.sets.ice_dragon_scale || own.sets.werewolf_pelt) hit.cancel = true;
       return;
     case "sonicBoom":
       hit.amount *= 1 - 0.2 * (own.sets.listener ?? 0);

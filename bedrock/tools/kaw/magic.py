@@ -22,6 +22,8 @@ STEP = 73
 RANKS = ["apprentice", "adept", "mage", "magister", "archmage", "aetherlord"]
 #: Zauber -> Farbe (Spell.color), in der der Kristall des Stabs glüht, solange dieser Zauber gewählt ist
 SPELLS = {"aether_bolt": 0xC79BFF, "fire": 0xFF6A1A, "ice": 0x9FE8FF, "lightning": 0xFFE94A, "nature": 0x7FE05A, "earth": 0xC8A070, "water": 0x4FD0F0}
+#: So viele Bilder zeigt ein funkelnder Kristall reihum, fünf in der Sekunde
+TWINKLE, TWINKLES = "controller.render.kaw.staff_twinkle", 4
 #: Was jeder Stab ist: gedrückt halten lädt auf (die Ruhezeit am Gegenstand setzt das Script), er verbrennt nicht und vergeht nicht
 STAFF = {"minecraft:cooldown": {"category": "kaw_aetherit_staff", "duration": 0.1, "type": "use"}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35},
          "minecraft:use_animation": "spear", "minecraft:interact_button": True, "minecraft:hand_equipped": True, "minecraft:should_despawn": {"value": False}}
@@ -193,6 +195,13 @@ class Staffs:
         d = {"identifier": "", "materials": {"default": "entity_emissive_alpha", "enchanted": "entity_alphatest_glint"},
              "textures": {"default": "", "plain": "", "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": ""},
              "animations": {}, "scripts": {"pre_animation": self.HELD, "animate": []}, "render_controllers": ["controller.render.kaw.item"]}
+        # Ab dem Magister funkelt der Kristall: In Java ein bewegtes Bild, hier wechseln sich vier seiner Bilder ab
+        with Image.open(self.ctx.source(f"assets/{MOD}/textures/{model['textures']['layer1'].split(':')[-1]}.png")) as strip:
+            strip = strip.convert("RGBA")
+        wide = strip.width
+        moments = [strip.crop((0, y, wide, y + wide)) for y in range(0, strip.height, max(wide, strip.height // TWINKLES))]
+        if len(moments) > 1:
+            d["render_controllers"] = [TWINKLE]
         for spot, (when, side) in SPOTS.items():
             first = spot.startswith("first")
             shown = display(model, first, side)
@@ -204,9 +213,12 @@ class Staffs:
             name = first_name if spell == "aether_bolt" else f"{first_name}_{spell}"
             if name == first_name:
                 d["textures"]["default"], _, d["geometry"]["default"], _ = eq.dress(name, model, {1: color})
-            else:
-                d["textures"]["default"] = f"textures/kaw/item3d/{name}"
-                self.picture(attach.Sheet(self.models, model, {1: color}).image(True), d["textures"]["default"])
+            sheet = attach.Sheet(self.models, model, {1: color})
+            bright = next(key for key in sheet.tiles if key[1])
+            for i, moment in enumerate(moments):
+                key, sheet.tiles[bright] = f"moment_{i}" if i else "default", (sheet.tiles[bright][0], moment)
+                d["textures"][key] = f"textures/kaw/item3d/{name}" + (f"_{i}" if i else "")
+                self.picture(sheet.image(True), d["textures"][key])
             d["textures"]["plain"], d["identifier"] = d["textures"]["default"], f"{MOD}:{name}"          # verzaubern lässt er sich nicht
             self.ctx.write("rp", f"attachables/{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": d}})
             icon = f"textures/kaw/item/aetherit_staff_{rank}" + ("" if spell == "aether_bolt" else f"_{spell}") + "_icon"
@@ -254,6 +266,9 @@ class Staffs:
 
     def finish(self) -> None:
         self.ctx.write("rp", "animations/kaw_magic.animation.json", {"format_version": "1.8.0", "animations": self.equipment.holds.animations})
+        self.ctx.write("rp", "render_controllers/kaw_magic.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {TWINKLE: {
+            "arrays": {"textures": {"Array.moments": ["Texture.default", *(f"Texture.moment_{i}" for i in range(1, TWINKLES))]}}, "geometry": "Geometry.default",
+            "materials": [{"*": "Material.default"}], "textures": [f"Array.moments[math.mod(math.floor(query.life_time * 5.0), {TWINKLES}.0)]"]}}})
 
 
 #: Merkmal am Spieler -> Anteil der Reichweite, aus der ihn Monster noch bemerken (dieselbe Tabelle steht in bp/scripts/core/unseen.js)

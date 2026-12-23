@@ -9,6 +9,7 @@ import { particle, sound } from "../core/fx.js";
 import { book } from "../core/store.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, soon } from "../core/time.js";
+import { cutsWeb } from "../core/webs.js";
 import { dress, mirrorWriting } from "../dungeon/mirror/image.js";
 import { raiseInStrips } from "../world/build.js";
 import { isFirm } from "../world/ground.js";
@@ -213,7 +214,7 @@ const PLACES = /bucket$|flint_and_steel$|fire_charge$|spawn_egg$|boat$|minecart$
 world.beforeEvents.playerBreakBlock.subscribe(guard("Spiegel", event => {
   const { player, block } = event;
   // ein heiler Spiegel ist mit seinem Reich verbunden und lässt sich nirgends abbauen
-  if (creative(player)) return;
+  if (creative(player) || cutsWeb(event)) return;
   if (player.dimension.id === REALM) forbid(event, player);
   else if (block.typeId === OLD && !block.permutation.getState("kaw:cracked")) event.cancel = true;
 }));

@@ -5,6 +5,16 @@ import { dress } from "../../gear/armor.js";
 export const round = v => Math.round(v * 10) / 10;
 export const life = e => (e?.isValid ? e.getComponent("minecraft:health").currentValue : 0);
 export const burns = e => (e?.isValid ? e.getComponent("minecraft:onfire")?.onFireTicksRemaining ?? 0 : 0);
+/** Läuft mit festgehaltenem Zufall: `await luck(0, () => hit(cow))` – jede Chance trifft ein, mit 0.99 keine. */
+export async function luck(value, fn) {
+  const { random } = Math;
+  Math.random = () => value;
+  try {
+    return await fn();
+  } finally {
+    Math.random = random;
+  }
+}
 const id = name => (name.includes(":") ? name : `kingdomsatwar:${name}`);
 
 /** Eine Bühne: der Spieler `me` steht bei `at` und schaut nach +z. */

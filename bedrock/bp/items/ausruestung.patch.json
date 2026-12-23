@@ -24,5 +24,6 @@
   "rift_key": {"minecraft:item": {"components": {"minecraft:cooldown": {"category": "kaw_rift_key", "duration": 6, "type": "use"}}}},
   "star_bow": {"minecraft:item": {"components": {"minecraft:cooldown": {"category": "kaw_star_bow", "duration": 8, "type": "use"}}}},
   "draconium_warhammer": {"minecraft:item": {"components": {"minecraft:cooldown": {"category": "kaw_draconium_warhammer", "duration": 0.1, "type": "use"}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35}, "minecraft:use_animation": "spear", "minecraft:interact_button": true}}},
-  "storm_trident": {"minecraft:item": {"components": {"minecraft:cooldown": {"category": "kaw_storm_trident", "duration": 0.1, "type": "use"}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35}, "minecraft:use_animation": "spear", "minecraft:interact_button": true}}}
+  "storm_trident": {"minecraft:item": {"components": {"minecraft:cooldown": {"category": "kaw_storm_trident", "duration": 0.1, "type": "use"}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35}, "minecraft:use_animation": "spear", "minecraft:interact_button": true}}},
+  "phase_blade throwing_knife": {"minecraft:item": {"components": {"minecraft:digger": {"use_efficiency": false, "destroy_speeds": [{"block": "minecraft:web", "speed": 15}]}}}}
 }

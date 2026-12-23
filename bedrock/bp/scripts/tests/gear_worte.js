@@ -7,7 +7,7 @@ import { stat } from "../core/stats.js";
 import { seenShare } from "../core/unseen.js";
 import { provoked } from "../gear/sets.js";
 import { probe } from "./lib/probe.js";
-import { burns, life, round, stage } from "./lib/fight.js";
+import { burns, life, luck, round, stage } from "./lib/fight.js";
 
 const say = (...parts) => console.warn(`[KAW] MESSUNG ${parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))).join(" ")}`);
 
@@ -173,6 +173,8 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   ok(bare > 3 && soft === 0, `Abyssitstiefel: Sturz ${soft} (barfuß ${bare})`);
   s.put("Feet", "ice_dragon_scale_boots");
   ok(await hurt(3, { cause: "freezing" }) === 0, "Eisschuppen: Frost tut weh");
+  s.put("Feet", "werewolf_pelt_boots");
+  ok(await hurt(3, { cause: "freezing" }) === 0, "Pelzstiefel: Frost tut weh");
   s.put("Feet");
   // Lauscher: Schallschlag, Dunkelheit
   set("listener");
@@ -186,6 +188,10 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   set("listener");
   await wait(16);
   ok(!me.getEffect("darkness"), "Lauscherhelm: alte Dunkelheit bleibt");
+  s.put("Head", "creator_halo");
+  me.addEffect("darkness", 100);
+  me.addEffect("blindness", 100);
+  ok(!me.getEffect("darkness") && !me.getEffect("blindness"), "Heiligenschein: Blindheit oder Dunkelheit kommt an");
   // Leerwandler: Enderperlen tun nicht weh
   const pearl = async () => {
     me.removeEffect("resistance");
@@ -227,12 +233,11 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   husk.remove();
   set("timewarden");
   husk = await s.dummy(2.5, 0, "minecraft:husk");
-  let stalled = 0;
-  for (let i = 0; i < 16 && !stalled; i++) {
-    await hurt(1, { cause: "entityAttack", damagingEntity: husk });
-    if (husk.getEffect("mining_fatigue")) stalled = i + 1;
-  }
-  ok(stalled > 0, "Zeitwächter: Der Angreifer stockt nie");
+  await luck(0.99, () => hurt(1, { cause: "entityAttack", damagingEntity: husk }));
+  ok(!husk.getEffect("mining_fatigue"), "Zeitwächter: Der Angreifer stockt immer");
+  await wait(14);
+  await luck(0.3, () => hurt(1, { cause: "entityAttack", damagingEntity: husk }));
+  ok(!!husk.getEffect("mining_fatigue"), "Zeitwächter: Der Angreifer stockt bei drei von zehn Hieben nicht");
   await s.reset();
   // Dämmer: Monster bemerken ihn später (wen sie jagen, sagt das Spiel beim Probenspieler nicht – darum zählt, ob der Troll näher kommt)
   const spotted = async () => {
@@ -259,7 +264,7 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   await wait(14);
   const hidden = await spotted();
   say("Troll kommt bis auf", open, "im Dämmer geduckt bis auf", hidden, "Anteil", round(three * 100), round(seenShare(me) * 100), me.getTags().filter(t => t.startsWith("kaw_dim")));
-  ok(open < 11 && hidden > 11.5 && Math.abs(three - 0.614) < 0.01, `Dämmer: offen kommt er bis ${open}, geduckt bis ${hidden}`);
+  ok(open < 8 && hidden > 8 && Math.abs(three - 0.614) < 0.01, `Dämmer: offen kommt er bis ${open}, geduckt bis ${hidden}`);
   await act("sneak", false);
   set();
   await wait(14);
