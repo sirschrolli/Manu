@@ -3,3 +3,4 @@
 // Arachnophobie-Modus, in dem alle Spinnen Mooslinge sind.
 import "./mosslings.js";
 import "./sentinels.js";
+import "./stutter.js";
