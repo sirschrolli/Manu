@@ -1,9 +1,9 @@
 // Der Bau folgt den Spielern: Auf jeder Ebene, auf der jemand ist (und auf der nächsten, sobald ein Wächter wach ist), entstehen die Räume um ihn herum,
 // die nächsten zuerst – aber nur, wo die Welt geladen ist. Wer ankommt, steht schon in fertigen Räumen (`prepare`).
-import { every, report } from "../core/time.js";
+import { every, report, wait } from "../core/time.js";
 import { withLoaded } from "../world/load.js";
 import { DungeonRealm } from "./generated/plan.js";
-import { boxOf, master, raise, roomsInOrder } from "./floors.js";
+import { VEIL, boxOf, doorsOf, master, raise, roomsInOrder } from "./floors.js";
 import { Ground } from "./ground.js";
 import { fillChest } from "./loot.js";
 import { planning, planned } from "./plans.js";
@@ -40,11 +40,15 @@ async function build(dungeon, room, urgent) {
     const again = begun.includes(room.id);
     if (!again) begun.push(room.id);
     dungeon.save();
-    const site = await work(`${room.kind}/${room.form}`, raise(ground, masterOf(dungeon, room.floor), room, again), { urgent });
-    for (const chest of site.chests) fillChest(dungeon, room, chest);
-    for (const guard of site.mobs) dungeon.data.guards[room.floor] = { type: guard.type, at: guard.at, yaw: guard.yaw, health: guard.factor.max_health, damage: guard.factor.attack_damage };
-    begun.splice(begun.indexOf(room.id), 1);
-    dungeon.setBuilt(room);
+    // (alles in einem Zug: Der nächste Raum muss schon wissen, dass dieser steht – sonst hängt er einen Schleier davor)
+    await work(`${room.kind}/${room.form}`, (function* () {
+      const site = yield* raise(ground, masterOf(dungeon, room.floor), room, again, other => dungeon.built(other));
+      for (const chest of site.chests) fillChest(dungeon, room, chest);
+      yield "Truhen";
+      for (const guard of site.mobs) dungeon.data.guards[room.floor] = { type: guard.type, at: guard.at, yaw: guard.yaw, health: guard.factor.max_health, damage: guard.factor.attack_damage };
+      begun.splice(begun.indexOf(room.id), 1);
+      dungeon.setBuilt(room);
+    })(), { urgent });
   } catch (error) {
     report(`Raum ${room}`, error);
   } finally {
@@ -65,20 +69,66 @@ function reachable(dungeon, room) {
   return yard(dungeon).ground.loaded({ x0: x0 - 7, z0: z0 - 7, wide: x1 - x0 + 15, deep: z1 - z0 + 15 });
 }
 
+/** Gegenden, die gerade geladen gehalten werden: „Nummer Ebene“ -> Kasten. */
+const held = new Map();
+/** So weit (Blöcke) müssen alle von einer Gegend fort sein, bevor sie wieder ruhen darf – und so lange (drei Blicke zu drei Sekunden). */
+const FAR = 112;
 /**
- * Baut die ersten Räume einer Ebene (die Ankunft oder den Fuß der Treppe und was darum liegt) und ruft dann `then` – solange bleibt die Gegend geladen,
- * auch wenn noch niemand da ist.
+ * Wartet, bis niemand mehr in der Nähe ist. Gäbe man eine Gegend frei, während jemand auf sie zugeht, lüde das Spiel sie nie wieder: Ein Chunk, der im
+ * selben Augenblick entladen und verlangt wird, kommt auf 1.26.71 nicht an (siehe world/load.js) – und der Spieler stünde vor dem Nichts.
+ */
+async function deserted(dungeon, { x0, z0, x1, z1 }) {
+  for (let quiet = 0; quiet < 3; ) {
+    await wait(60);
+    const near = dungeon.people.some(({ location: { x, z } }) => x > x0 - FAR && x < x1 + FAR && z > z0 - FAR && z < z1 + FAR);
+    quiet = near ? 0 : quiet + 1;
+  }
+}
+
+/**
+ * Baut die ersten Räume einer Ebene (die Ankunft oder den Fuß der Treppe und was darum liegt) und ruft dann `then` – auch wenn noch niemand dort ist.
+ * Die Gegend bleibt danach geladen, bis alle fort sind.
  */
 export async function prepare(dungeon, floor, then, count = START_ROOMS) {
   if (!planned(dungeon.seed)) await work("Grundriss", planning(dungeon.seed), { urgent: true });
-  const rooms = roomsInOrder(masterOf(dungeon, floor)).slice(0, count), missing = rooms.filter(room => !dungeon.built(room));
-  if (!missing.length && !then) return;
-  const boxes = (missing.length ? missing : rooms.slice(0, 1)).map(room => boxOf(dungeon.index, room));
-  const area = { x0: Math.min(...boxes.map(b => b.x0)) - 8, z0: Math.min(...boxes.map(b => b.z0)) - 8, x1: Math.max(...boxes.map(b => b.x1)) + 8, z1: Math.max(...boxes.map(b => b.z1)) + 8 };
-  await withLoaded(dungeon.dimension, area, async () => {
+  const rooms = roomsInOrder(masterOf(dungeon, floor)).slice(0, count), missing = rooms.filter(room => !dungeon.built(room)), key = `${dungeon.index} ${floor}`;
+  const finish = async () => {
     await Promise.all(missing.map(room => build(dungeon, room, true)));
     await then?.();
-  }, `dungeon_${dungeon.index}`);
+  };
+  if (held.has(key)) return finish();
+  const boxes = rooms.map(room => boxOf(dungeon.index, room));
+  const area = { x0: Math.min(...boxes.map(b => b.x0)) - 8, z0: Math.min(...boxes.map(b => b.z0)) - 8, x1: Math.max(...boxes.map(b => b.x1)) + 8, z1: Math.max(...boxes.map(b => b.z1)) + 8 };
+  held.set(key, area);
+  await new Promise((done, failed) => {
+    withLoaded(dungeon.dimension, area, async () => {
+      try {
+        await finish();
+        done();
+      } catch (error) {
+        failed(error);
+      }
+      await deserted(dungeon, area);
+    }, `dungeon_${dungeon.index}_${floor}`).catch(failed).finally(() => held.delete(key));
+  });
+}
+
+/** Für die Fehlersuche: Was hält diesen Raum auf? */
+export function why(dungeon, room) {
+  const { busy } = yard(dungeon), site = sites.get(dungeon.index), cells = site?.cells.get(room.floor);
+  return `gebaut ${dungeon.built(room)}, in Arbeit ${busy.has(room.id)} (${[...busy]}), begonnen ${dungeon.data.begun}, wartend ${waiting()}, erreichbar ${reachable(dungeon, room)}, Spieler ${JSON.stringify(cells)}, Pause ${site ? site.rest - look : "–"}, als Nächstes ${cells ? nextRoom(dungeon, site.cells, 6) : "–"}`;
+}
+
+/** Hängt in einem Durchgang noch ein Schleier, obwohl dahinter längst etwas steht, fällt er (das sollte nie nötig sein – aber niemand soll davor stehen bleiben). */
+export function lift(dungeon, room) {
+  for (const { other, cells } of doorsOf(dungeon.plan, dungeon.index, room)) {
+    if (!other || !dungeon.built(other) || yard(dungeon).busy.has(other.id)) continue;
+    for (const at of cells) {
+      const block = dungeon.dimension.getBlock(at);
+      if (block?.typeId === VEIL) block.setType("minecraft:air");
+      else break;
+    }
+  }
 }
 
 /** Der nächste Raum, der einem dieser Spieler am nächsten ist, höchstens `far` Felder weit. */

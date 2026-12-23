@@ -290,11 +290,15 @@ def neighbours(ctx) -> None:
               + (f'import * as rooms from "../../{room}";\nexport const bossRooms = rooms;\n' if there else "export const bossRooms = undefined;\n"))
 
 
+#: Was nur die von Hand geschriebenen Scripts setzen
+MORE_BLOCKS = ("minecraft:tinted_glass", "minecraft:gravel", "minecraft:cobbled_deepslate")
+
+
 def run(ctx) -> None:
     neighbours(ctx)
     tr = scripts(ctx)
     table = Table(ctx)
-    for name in sorted(tr.blocks):
+    for name in sorted({*tr.blocks, *MORE_BLOCKS}):
         table.add(name)
     ctx.write("bp", "scripts/dungeon/generated/blocks.js", table.script())
     tiles = table.tiles()

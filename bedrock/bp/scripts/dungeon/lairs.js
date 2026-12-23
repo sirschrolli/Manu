@@ -118,6 +118,8 @@ function admit(dungeon, floor, lair) {
   }
 }
 
+/** Wie oft hintereinander ein Wächter nicht zu sehen war, obwohl jemand in seiner Halle steht; nach so vielen Blicken (fünf Sekunden) gilt er als fort. */
+const missing = new Map(), PATIENCE = 10;
 /** Alle zehn Ticks, solange jemand im Dungeon ist. */
 export function lairTick(dungeon) {
   const { plan } = dungeon, party = dungeon.party;
@@ -129,17 +131,25 @@ export function lairTick(dungeon) {
       continue;
     }
     if (dungeon.data.heal & (1 << floor)) recover(dungeon, floor);
-    const guests = party.filter(player => dungeon.roomAt(player.location) === lair);
+    const guests = party.filter(player => dungeon.roomAt(player.location) === lair), key = lairId(dungeon, floor);
     if (guests.length) {
       const here = dungeon.data.guards[floor]?.posted;
       post(dungeon, lair, guests);
-      if (!dungeon.locked(floor)) {
-        if (guardians(dungeon, floor).length) lock(dungeon, floor);
-        // (verschwunden, ohne dass es jemand sah – ein Befehl, ein Neustart im falschen Augenblick: dann gilt er als besiegt)
-        else if (here) fallen(dungeon, floor);
-      } else if (!guardians(dungeon, floor).length && here) fallen(dungeon, floor);
-      else admit(dungeon, floor, lair);
-    } else if (dungeon.locked(floor)) unlock(dungeon, floor, true);
+      const there = guardians(dungeon, floor).length > 0;
+      if (there) missing.delete(key);
+      // Verschwunden, ohne dass es jemand sah (ein Befehl, ein Neustart im falschen Augenblick): Dann gilt er als besiegt, sonst käme niemand mehr weiter.
+      // Erst nach einer Weile – nach dem Laden der Welt kommen die Wesen später als die Blöcke
+      else if (here && (missing.set(key, (missing.get(key) ?? 0) + 1).get(key)) > PATIENCE) {
+        missing.delete(key);
+        fallen(dungeon, floor);
+        continue;
+      }
+      if (dungeon.locked(floor)) admit(dungeon, floor, lair);
+      else if (there) lock(dungeon, floor);
+    } else {
+      missing.delete(key);
+      if (dungeon.locked(floor)) unlock(dungeon, floor, true);
+    }
   }
 }
 

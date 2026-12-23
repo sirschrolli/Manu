@@ -187,7 +187,7 @@ every(2, () => {
     // die Räume um jeden Spieler: sein eigener und die Nachbarn auf seiner Ebene
     const active = new Set();
     for (const player of people) {
-      const floor = DungeonRealm.floorOf(player.location.y + 0.1), cell = DungeonRealm.cell(dungeon.index, player.location.x, player.location.z);
+      const floor = dungeon.floorOf(player.location), cell = DungeonRealm.cell(dungeon.index, player.location.x, player.location.z);
       if (floor < 0 || !cell) continue;
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
         const room = dungeon.plan.roomAt(floor, cell[0] + i, cell[1] + j);
@@ -207,7 +207,7 @@ world.afterEvents.projectileHitEntity.subscribe(({ projectile }) => projectile?.
 const COLOR = { spikes: 0xff3b30, darts: 0xff9f0a, vents: 0xbf5af2, crumble: 0xffd60a };
 /** Alle Fallen um jemanden: [{ at, color }] */
 export function trapsNear(dungeon, player, radius) {
-  const out = [], { corner, plan } = dungeon, { x, y, z } = player.location, floor = DungeonRealm.floorOf(y + 0.1), cell = DungeonRealm.cell(dungeon.index, x, z);
+  const out = [], { corner, plan } = dungeon, { x, y, z } = player.location, floor = dungeon.floorOf(player.location), cell = DungeonRealm.cell(dungeon.index, x, z);
   if (floor < 0 || !cell) return out;
   const add = (p, dx, dy, dz, color) => {
     const at = { x: corner.x + p.x + dx, y: p.y + dy, z: corner.z + p.z + dz };

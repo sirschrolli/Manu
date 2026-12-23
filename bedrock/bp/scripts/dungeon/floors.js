@@ -1,7 +1,8 @@
 // Eine Ebene entsteht: Raum für Raum, in der Reihenfolge vom Eingang aus. Jeder Raum wird erst gerechnet (Hülle, Durchgänge, Einrichtung) und dann gesetzt.
-import { BitSet } from "./java.js";
+import { BitSet, HORIZONTAL } from "./java.js";
+import { B } from "./generated/blocks.js";
 import { DungeonBuilder } from "./generated/rooms.js";
-import { DungeonPlan_Kind as Kind, DungeonRealm } from "./generated/plan.js";
+import { DungeonPlan_Kind as Kind, DungeonPlan_Link as Link, DungeonRealm } from "./generated/plan.js";
 
 /** Der Baumeister einer Ebene. `dungeon`: { theme, index, seed, banes, mastery }. */
 export const master = (ground, { theme, index, seed, banes = [], mastery = 0 }, floor) => new DungeonBuilder(ground, theme, index, seed, banes, mastery, floor, new BitSet());
@@ -13,12 +14,31 @@ export function boxOf(index, room) {
   return { x0: corner.x + DungeonBuilder.x0(room), x1: corner.x + DungeonBuilder.x1(room), z0: corner.z + DungeonBuilder.z0(room), z1: corner.z + DungeonBuilder.z1(room), y0, y1: y0 + DungeonBuilder.height(room) };
 }
 
-/** Baut einen Raum (für `work`); gibt { site } zurück. `again`: Er war schon halb gebaut. */
-export function* raise(ground, d, room, again = false) {
+/** Der Schleier in einem Durchgang, hinter dem noch nichts steht: Niemand läuft ins Leere, wenn er schneller ist als der Bau. */
+export const VEIL = "minecraft:tinted_glass";
+/** Alle Durchgänge eines Raums: { link, dir, i, j, other, cells: Orte in der Welt }. */
+export function* doorsOf(plan, index, room) {
+  for (let i = room.i0; i <= room.i1; i++) for (let j = room.j0; j <= room.j1; j++) for (const dir of HORIZONTAL) {
+    const link = plan.link(room.floor, i, j, dir);
+    if (!link || link === Link.OPEN || room.covers(i + dir.x, j + dir.z)) continue;
+    yield { link, dir, i, j, other: plan.roomAt(room.floor, i + dir.x, j + dir.z), cells: DungeonBuilder.opening(index, room.floor, i, j, dir, link) };
+  }
+}
+function veil(d, room, stands) {
+  const corner = DungeonRealm.corner(d.index);
+  for (const { link, other, cells } of doorsOf(d.plan, d.index, room)) {
+    if ((link !== Link.ARCH && link !== Link.BOSS) || !other || stands(other)) continue;
+    for (const { x, y, z } of cells) if (d.b.get(x - corner.x, y, z - corner.z).isAir()) d.b.set(x - corner.x, y, z - corner.z, B.tinted_glass);
+  }
+}
+
+/** Baut einen Raum (für `work`); gibt den Bauplatz zurück. `again`: Er war schon halb gebaut. `stands`: Steht dieser Nachbar schon? */
+export function* raise(ground, d, room, again = false, stands = () => true) {
   const site = (d.b = ground.builder(d, room));
   d.furnisher.rebind();
   for (const steps = d.forms.shell(room); !steps.next().done; ) yield "Hülle";
   d.doorways(room);
+  veil(d, room, stands);
   yield "Durchgänge";
   if (room.kind === Kind.LANDING && d.floor > 0) {
     const stairs = d.plan.stairs(d.floor - 1);

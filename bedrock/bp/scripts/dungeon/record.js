@@ -73,9 +73,20 @@ export class Dungeon {
     put(this.data.awake, room.id);
     this.save();
   }
+  /**
+   * Die Ebene, auf der dieser Punkt liegt (−1: auf keiner). Gruben und Schächte reichen tiefer, als eine Ebene hoch ist: Wer über der Decke des Raums
+   * darunter ist, gehört noch nach oben.
+   */
+  floorOf({ x, y, z }) {
+    const floor = DungeonRealm.floorOf(y + 0.1), { plan } = this;
+    if (floor <= 0 || floor > plan.floors) return floor;
+    const below = floor < plan.floors ? DungeonRealm.room(plan, this.index, x, y + 0.1, z) : null;
+    return below && y < DungeonRealm.floorY(floor) + below.height ? floor : floor - 1;
+  }
   /** Der Raum, in dem dieser Punkt liegt – oder null. */
-  roomAt({ x, y, z }) {
-    return DungeonRealm.room(this.plan, this.index, x, y + 0.1, z);
+  roomAt(at) {
+    const floor = this.floorOf(at), cell = DungeonRealm.cell(this.index, at.x, at.z);
+    return floor < 0 || !cell ? null : this.plan.roomAt(floor, cell[0], cell[1]);
   }
 
   // ---- Wächter und Gitter (je Ebene ein Bit)

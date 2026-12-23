@@ -6,7 +6,7 @@ import { alive, hurt } from "../core/combat.js";
 import { everyoneIn } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { every, report } from "../core/time.js";
-import { buildAround } from "./construction.js";
+import { buildAround, lift } from "./construction.js";
 import { DungeonRealm, DungeonShape } from "./generated/plan.js";
 import { DungeonBuilder } from "./generated/rooms.js";
 import { lairTick } from "./lairs.js";
@@ -52,7 +52,7 @@ function abyss(dungeon, player) {
   if (player.isOnGround || player.getVelocity().y > -0.4) return false;
   const { plan } = dungeon, below = DungeonRealm.floorOf(player.location.y);
   if (below <= 0 || below > plan.floors) return false;
-  const room = dungeon.roomAt(player.location);
+  const room = DungeonRealm.room(plan, dungeon.index, player.location.x, player.location.y, player.location.z);
   if (room && dungeon.built(room) && player.location.y < DungeonRealm.floorY(room.floor) + room.height) return false;
   player.teleport(entryOf(dungeon, below - 1), { keepVelocity: false });
   hurt(player, 6, undefined, "fall");
@@ -79,7 +79,7 @@ every(10, () => {
         continue;
       }
       if (playing && dungeon.plan.shape === DungeonShape.ISLANDS && alive(player) && abyss(dungeon, player)) continue;
-      const floor = DungeonRealm.floorOf(player.location.y + 0.1), entry = visited.get(dungeon) ?? { people: [], floors: new Map() };
+      const floor = dungeon.floorOf(player.location), entry = visited.get(dungeon) ?? { people: [], floors: new Map() };
       entry.people.push(player);
       if (floor >= 0) entry.floors.set(floor, [...(entry.floors.get(floor) ?? []), player.location]);
       visited.set(dungeon, entry);
@@ -97,7 +97,9 @@ every(10, () => {
         }
       }
       const room = dungeon.roomAt(player.location);
-      if (room) all(rooms, "Raum", dungeon, player, room);
+      if (!room) continue;
+      lift(dungeon, room);
+      all(rooms, "Raum", dungeon, player, room);
     }
     for (const [dungeon, { people, floors }] of visited) {
       buildAround(dungeon, floors);
