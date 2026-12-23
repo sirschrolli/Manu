@@ -89,8 +89,9 @@ function* haste(site, soft, fill) {
   site.set(-2, 0, 2, "white_carpet");
   site.set(-2, 0, 3, "green_carpet");
   yield;
-  for (let x = 4; x <= 6; x++) site.log(x, -1, 0, "bone_block", "y");
-  for (const z of [-1, 1]) site.log(5, -1, z, "bone_block", "z");
+  // Rückgrat und Rippen, versetzt links und rechts
+  for (let x = 3; x <= 6; x++) site.log(x, -1, 0, "bone_block", "y");
+  for (const [x, z] of [[3, -1], [5, -1], [4, 1], [6, 1]]) site.log(x, -1, z, "bone_block", "z");
   site.set(7, 0, 0, "skeleton_skull", { facing_direction: 1 });
   fill(site.chest(4, 0, 2, "south"));
   // das Grab: ein Fleck grober Erde mit einer Mohnblume, am Kopf ein Pfahl mit dem Schild

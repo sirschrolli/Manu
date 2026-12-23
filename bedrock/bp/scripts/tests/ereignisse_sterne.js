@@ -93,6 +93,9 @@ probe("Wilde Jagd", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(3);
   ok(hunt.enraged, "keine Rage");
   hunt.art = undefined;
+  // (auch der Sturzflug zum Griff reicht nur gut fünfzehn Blöcke weit)
+  hunt.lord.entity.teleport({ x: me.location.x + 6, y: me.location.y + 5, z: me.location.z });
+  await wait(1);
   hunt.begin("snatch");
   let high = me.location.y;
   for (let i = 0; i < 60 && hunt.art; i++) {

@@ -4,7 +4,7 @@
 import { BlockVolume, world } from "@minecraft/server";
 import { TAROT } from "../../data/events.js";
 import { NOTE, trail } from "../../events/expedition/index.js";
-import { ring } from "../../events/festival.js";
+import { levelOf, ring } from "../../events/festival.js";
 import { nameOf, TELLER } from "../../events/fortune.js";
 import { begin, GHOST, ROLES, rung } from "../../events/ghosts.js";
 import { bookAt } from "../../events/lectern.js";
@@ -119,8 +119,8 @@ probe("Ereignisse an Bauwerken", async ({ ok, equal, player, dimension, wait }) 
   // Dorfplätze: Haben Masten und Wimpel überall Platz?
   for (const kind of ["village_timber", "village_nordic", "village_clay", "village_stilt"]) {
     await here(kind, async village => {
-      const plan = ring(dimension, { x: village.x, y: village.y + 1, z: village.z });
-      say(`${kind}: ${plan?.poles.length ?? 0} Masten, ${plan?.chains.length ?? 0} Ketten; Boden ${idAt(dimension, { x: village.x + 7, y: village.y, z: village.z })}, darüber ${idAt(dimension, { x: village.x + 7, y: village.y + 1, z: village.z })}`);
+      const y = levelOf(dimension, { x: village.x, y: village.y + 1, z: village.z }), start = Date.now(), plan = ring(dimension, { x: village.x, y, z: village.z });
+      say(`${kind}: ${plan?.poles.length ?? 0} Masten, ${plan?.chains.length ?? 0} Ketten (${Date.now() - start} ms); der Platz liegt ${y - village.y - 1} Blöcke höher als das Dorf`);
       if (!ok((plan?.poles.length ?? 0) >= 3 && plan.chains.length >= 2, `${kind}: kein Platz für das Fest`)) {
         // wie hoch liegt der Boden um die Mitte (0: auf Höhe des Platzes)?
         for (let z = -9; z <= 9; z += 3) say([...Array(7).keys()].map(i => { const land = surface(dimension, village.x - 9 + i * 3, village.z + z); return land ? `${land.y - village.y - 1}:${land.ground.replace(/^.*:/, "").slice(0, 12)}` : "?"; }).join("  "));

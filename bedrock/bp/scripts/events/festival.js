@@ -22,7 +22,7 @@ import { chance, dist, pick, rand, randInt } from "../core/vec.js";
 import { DAYS, dayInSeason, seasonOf } from "./calendar.js";
 import { day, time } from "./clock.js";
 import { defineEvent, feat, memory, overworldPlayers, remember, running, tellAll, titleFor } from "./frame.js";
-import { blockAt, isFirm, isLoaded, isPlant, overworld } from "./land.js";
+import { blockAt, isFirm, isLoaded, isPlant, overworld, surface } from "./land.js";
 import { near } from "./places.js";
 import { showAt } from "./sky.js";
 import { rgb } from "./words.js";
@@ -77,15 +77,24 @@ const base = (radius, phase, count, i) => ({ x: Math.cos(phase + (i * Math.PI * 
 export const sag = span => 0.25 + span * 0.08;
 const open = block => !!block && (block.isAir || isPlant(block.typeId) || /snow_layer|carpet/.test(block.typeId));
 
-/** Kann hier ein Mast stehen? Fester Boden auf Höhe des Platzes (oder einen Block darüber oder darunter), darüber alles frei. */
+/** Kann hier ein Mast stehen? Fester Boden ungefähr auf Höhe des Platzes (er darf am Hang liegen), darüber alles frei: wie viel höher er steht. */
+const SLOPE = 3;
 function stand(dimension, { x, y, z }) {
-  for (const dy of [0, -1, 1]) {
-    if (!isFirm(blockAt(dimension, { x, y: y + dy - 1, z }))) continue;
-    let clear = true;
-    for (let h = 0; h <= HEIGHT + 1 && clear; h++) clear = open(blockAt(dimension, { x, y: y + dy + h, z }));
-    if (clear) return dy;
+  for (let up = SLOPE + HEIGHT + 1, clear = 0; up >= -SLOPE - 1; up--) {
+    const block = blockAt(dimension, { x, y: y + up, z });
+    if (open(block)) clear++;
+    else return clear > HEIGHT + 1 && up < SLOPE && isFirm(block) ? up + 1 : undefined;
   }
   return undefined;
+}
+/** Auf welcher Höhe man auf dem Dorfplatz steht: die mittlere rings um den Brunnen. (Manches Haus und mancher Platz steht höher oder tiefer als das Dorf.) */
+export function levelOf(dimension, { x, y, z }) {
+  const heights = [];
+  for (let i = 0; i < 16; i++) {
+    const { x: dx, z: dz } = base(i % 2 ? 5 : 7, 0, 16, i), land = surface(dimension, x + dx, z + dz);
+    if (land && Math.abs(land.y - y) < 16) heights.push(land.y);
+  }
+  return heights.length ? heights.sort((a, b) => a - b)[heights.length >> 1] : y;
 }
 /** Hängt eine Kette zwischen diesen Punkten frei? */
 function free(dimension, a, b) {
@@ -115,12 +124,15 @@ export function ring(dimension, centre) {
       for (let i = 0; i < count; i++) {
         if (!spots[i]) continue;
         const next = [1, 2, 3].map(step => spots[(i + step) % count]).find(Boolean);
-        if (!next || next === spots[i]) continue;
+        // (eine Kette hängt gerade: am Hang nur zwischen Masten, die fast gleich hoch stehen)
+        if (!next || next === spots[i] || Math.abs(next.y - spots[i].y) > 1) continue;
         const a = { ...spots[i], y: spots[i].y + HANG }, b = { ...next, y: next.y + HANG };
         if (free(dimension, a, b)) chains.push([a, b]);
       }
       const worth = chains.length * 100 + poles.length * 10 + radius;
       if (worth > score) [best, score] = [{ poles, chains }, worth];
+      // besser geht es nicht
+      if (chains.length === 8) return best;
     }
   }
   return best;
@@ -148,7 +160,7 @@ function places() {
   const dimension = overworld(), found = [];
   for (const player of overworldPlayers()) {
     for (const village of VILLAGES) {
-      for (const place of near(dimension, player.location, REACH, village)) found.push({ x: place.x, y: place.y + 1, z: place.z, name: place.data?.name ?? "" });
+      for (const place of near(dimension, player.location, REACH, village)) found.push({ x: place.x, y: place.y + 1, z: place.z, name: place.data?.name ?? "", village: true });
     }
     found.push(...ask("festival_places", { dimension, at: player.location, radius: REACH }, []));
   }
@@ -158,7 +170,8 @@ function decorate(data) {
   const dimension = overworld(), { squares } = own();
   for (const place of places()) {
     if (squares.some(s => Math.hypot(s.x - place.x, s.z - place.z) < 16) || !isLoaded(dimension, place.x - 10, place.z - 10) || !isLoaded(dimension, place.x + 10, place.z + 10)) continue;
-    const square = dress(dimension, place, data.id, place.name) ?? { x: place.x, y: place.y, z: place.z, name: place.name ?? "", poles: [] };
+    const centre = { x: place.x, y: place.village ? levelOf(dimension, place) : place.y, z: place.z };
+    const square = dress(dimension, centre, data.id, place.name) ?? { ...centre, name: place.name ?? "", poles: [] };
     squares.push(square);
     remember();
     emit("festival", { phase: "square", id: data.id, ...square });
