@@ -197,6 +197,34 @@ probe("Eigenheiten der besonderen Wesen", async ({ ok, player, dimension, at, wa
   gear.setEquipment("Offhand", undefined);
   mob.remove();
 
+  // --- Panzer und Schilde: Treffer während der Kunst
+  mob = summon("frost_tortoise", 2.4);
+  await wait(4);
+  fight = fightOf(mob);
+  fight.start(fight.beast.arts.shell_up, me);
+  await wait(12);
+  log = [];
+  mob.applyDamage(8, { damagingEntity: me, cause: "entityAttack" });
+  await until(() => log.some(h => h.to === me.id && h.cause === "thorns"), 16);
+  ok(log.some(h => h.to === mob.id && h.amount < 3) && log.some(h => h.to === me.id && h.cause === "thorns"), `Frostpanzer: ${log.map(h => `${round(h.amount)} ${h.cause}`).join(", ")}`);
+  mob.remove();
+  for (const [name, art] of [["grave_warden"], ["shell_warrior", "shell_guard"]]) {
+    mob = summon(name, 7);
+    await wait(4);
+    fight = fightOf(mob);
+    fight.stop(true);
+    if (art) fight.start(fight.beast.arts[art], me);
+    await wait(6);
+    mob.setRotation({ x: 0, y: 90 });
+    log = [];
+    const arrow = dimension.spawnEntity("minecraft:arrow", { x: mob.location.x - 1.6, y: mob.location.y + 1.2, z: mob.location.z });
+    arrow.getComponent("minecraft:projectile").owner = me;
+    arrow.getComponent("minecraft:projectile").shoot({ x: 1.6, y: 0, z: 0 });
+    await wait(6);
+    ok(!log.some(h => h.to === mob.id), `${name} wehrt den Pfeil von vorn ab`);
+    mob.remove();
+  }
+
   // --- Zentauren jagen Monster, nie Menschen; eine goldene Karotte macht Freunde
   const zombie = dimension.spawnEntity("minecraft:zombie", { x: spot.x + 9, y: spot.y, z: spot.z });
   zombie.addEffect("fire_resistance", 2000);

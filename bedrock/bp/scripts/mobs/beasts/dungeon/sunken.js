@@ -3,7 +3,7 @@
 import { play, pose } from "../../../core/body.js";
 import { health } from "../../../core/combat.js";
 import { soon } from "../../../core/time.js";
-import { dist, facing, norm, rand, sub, yawTo } from "../../../core/vec.js";
+import { dist, facing, norm, sub, yawTo } from "../../../core/vec.js";
 import { dust, own, shock, snd, sparks } from "../../fx.js";
 import { fan, gravity, lead, lob, shoot } from "../../shots.js";
 import { middle } from "../../strike.js";

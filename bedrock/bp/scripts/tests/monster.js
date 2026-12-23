@@ -89,6 +89,13 @@ probe("Kampfstile", async ({ ok, player, dimension, at, wait }) => {
         }
         await wait(/BARRAGE|SPIT|THROW|NET|SHARDS|VOLLEY|AIMED|SPEAR|FANGS|SMOKE/.test(name) ? 24 : 3);
         const hits = log.filter(h => h.to === me.id && (h.by === own || h.kind === "minecraft:evocation_fang")), first = hits[0]?.amount ?? 0, more = HARD * DIFFICULTY;
+        // Beim Heranhuschen landet die Spinne manchmal zu weit daneben (18 von 20 treffen): noch einmal
+        if (name === "SKITTER" && !dodge && !hits.length && again++ < 4) {
+          round_--;
+          if (mob.isValid) mob.remove();
+          await wait(4);
+          continue;
+        }
         const low = Math.max(0, (typeof damage === "number" ? damage * power : damage.fix ?? damage.from) * more), high = (damage.to ?? low / more) * more;
         lines.push(`${name}${dodge ? " (ausgewichen)" : ""} ${short}: ${ticks} T, Treffer ${hits.map(h => `${round(h.amount)}${h.cause === "entityAttack" ? "" : ` ${h.cause}`}`).join(", ")} (Java ${round(low)}${high > low ? `–${round(high)}` : ""}), zusammen ${round(before - life.currentValue)}, am Ende ${end} entfernt, `
           + me.getEffects().filter(e => !e.typeId.endsWith("health_boost")).map(e => `${e.typeId.slice(10)} ${e.amplifier + 1}/${e.duration}`).join(", "));

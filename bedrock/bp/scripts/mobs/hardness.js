@@ -1,9 +1,11 @@
 // Härte der Monster (Java: rules/Hardness, rules/HardCombat): doppelt so viel Leben, 50 % härtere Treffer, giftige Hiebe, und wer sie in Ruhe
 // lässt, muss von vorn anfangen. Bosse haben ihre eigenen Zahlen (boss/). Den Umkreis, in dem sie wittern, legt tools/kaw/combat.py fest.
-import { system } from "@minecraft/server";
+import { Difficulty, system, world } from "@minecraft/server";
 import { alive, effect, heal, health } from "../core/combat.js";
 import { ask } from "../core/bus.js";
 import { afterDamage, onDamage } from "../core/damage.js";
+import { all } from "../core/kinds.js";
+import { ENEMIES } from "../data/combat.js";
 import { every, later } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { isEnemy, isMonster, players } from "./foes.js";
@@ -91,3 +93,11 @@ every(20, () => {
     }
   }
 }, "Heilung der Monster");
+
+// ------------------------------------------------------------------------------------------- Friedlich
+/** Im friedlichen Spiel gibt es keine Monster: Unsere verschwinden dann wie die von Minecraft. (Krieger der Reiche und Trugbilder der Bosse gehören nicht dazu.) */
+const WILD = Object.keys(ENEMIES).filter(id => id.startsWith("kingdomsatwar:") && !/:(realm_|mirror_image|mage_image|mystik_image|phasmor_illusion|glitch_clone|seraphling|moon_moth|star_spiderling|vineling)/.test(id));
+every(40, () => {
+  if (world.getDifficulty() !== Difficulty.Peaceful) return;
+  for (const id of WILD) for (const mob of all(id)) mob.remove();
+}, "Friedlich");

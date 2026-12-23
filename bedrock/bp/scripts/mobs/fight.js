@@ -261,6 +261,8 @@ export class Fight {
     if (!mob.isValid || !alive(mob)) return this.stop(true);
     // Ein Enderman, der sich mitten in der Kunst von selbst entrückt, bricht sie ab
     if (this.was && dist(this.was, mob.location) > 6) return this.stop(true);
+    // Sein Ziel ist verschwunden (gestorben und fort, aus dem Spiel gegangen, in einer anderen Welt): Die Kunst bricht ab
+    if (target && (!target.isValid || target.dimension.id !== mob.dimension.id)) return this.stop(true);
     if (this.beast.flies && art.root && this.controlled) mob.clearVelocity();
     if (this.phase === "windup") {
       if (target && !valid(target)) return this.stop(true);

@@ -214,8 +214,8 @@ arts({
         propel(mob, to.x * 0.7 - side.x * 0.3, 0.2, to.z * 0.7 - side.z * 0.3);
         snd(mob, "mob.spider.step", 1, 1.9);
       }
-      if (t > 7 && f.distance <= 2 && !f.hit.size && f.strike(target)) f.hit.add(target.id);
-      return t < 13;
+      if (t > 7 && f.distance <= 2.2 && !f.hit.size && f.strike(target)) f.hit.add(target.id);
+      return t < 16 && !(t > 12 && f.hit.size);
     },
   },
 

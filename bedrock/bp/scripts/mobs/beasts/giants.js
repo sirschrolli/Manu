@@ -28,6 +28,7 @@ beast("kingdomsatwar:cave_troll", {
     shade: {
       windup: 1, root: false, cooldown: [30, 20], ready: () => false, longest: 110,
       act(f, t) {
+        if (!f.a) return false;
         const { mob } = f, far = flat(mob.location, f.a);
         if (far < 0.7 || (t > 6 && t % 10 === 0 && !sunlit(mob))) return false;
         f.yaw = yawTo(mob.location, f.a);

@@ -104,7 +104,8 @@ function finish(entry, at, dimension, victim) {
   if (victim && valid(victim) && !(isMonster(victim) && mob?.isValid && isMonster(mob) && victim.id !== entry.aim?.id)) {
     if (damage <= 0 || deal(mob, victim, damage, { shot })) (entry.hit ?? form.hit)?.(victim, at, entry);
   } else if (!victim) (entry.ground ?? form.ground)?.(at, dimension, entry);
-  entry.end?.(at, victim, entry);
+  // (ist der Schütze inzwischen fort, bleibt es beim Treffer selbst)
+  if (mob?.isValid) entry.end?.(at, victim, entry);
   if (shot.isValid) shot.remove();
 }
 
