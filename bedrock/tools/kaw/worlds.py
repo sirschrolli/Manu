@@ -23,6 +23,8 @@ WORLDS = {
     "urmeer": {"biome": "urmeer_deep", "low": -32, "height": 288, "clouds": 178, "music": "water", "rain": 0.5,
                "lands": ("urmeer_deep", "urmeer_trench", "urmeer_glow_depths", "urmeer_kelp_forest", "urmeer_pearl_grounds", "urmeer_reef", "urmeer_coral_garden",
                          "urmeer_isles")},
+    # (das Reich hinter den alten Spiegeln: eine Insel je Spiegel, bp/scripts/worlds/mirror.js; man soll sie ganz sehen)
+    "mirror_realm": {"biome": "mirror_realm", "low": 0, "height": 256, "clouds": 74, "music": "water", "far": 190, "lands": ("mirror_realm",)},
 }
 #: So weit sieht man höchstens (Blöcke): dahinter ist noch kein Gelände (bp/scripts/worlds/settle.js: REACH). Auf schwachen Geräten weniger.
 FAR, NEAR_FAR = 144, 92
@@ -36,8 +38,9 @@ def _look(ctx, name: str) -> dict:
     biome = ctx.data("worldgen/biome")[name]
     look = {k.removeprefix("minecraft:visual/"): v for k, v in biome["attributes"].items() if k.startswith("minecraft:visual/")}
     colors = biome["effects"]
-    return {"sky": look["sky_color"], "fog": look["fog_color"], "start": look.get("fog_start_distance"), "end": look.get("fog_end_distance"), "below": look["water_fog_color"],
-            "water": colors["water_color"], "grass": colors["grass_color"], "leaves": colors["foliage_color"]}
+    return {"sky": look["sky_color"], "fog": look["fog_color"], "start": look.get("fog_start_distance"), "end": look.get("fog_end_distance"),
+            "below": look.get("water_fog_color", look["fog_color"]), "water": colors["water_color"], "grass": colors.get("grass_color", "#8eb971"),
+            "leaves": colors.get("foliage_color", "#71a74d")}
 
 
 def _fog(ctx, name: str, land: str, look: dict, far: int) -> None:
@@ -65,8 +68,8 @@ def run(ctx) -> None:
             "minecraft:water_appearance": {"surface_color": look["water"]}, "minecraft:grass_appearance": {"color": look["grass"]},
             "minecraft:foliage_appearance": {"color": look["leaves"]}, "minecraft:dry_foliage_color": {"color": look["leaves"]},
             **air, "minecraft:biome_music": {"music_definition": w["music"]}}}})
-        _fog(ctx, f"fog_{name}", w["biome"], look, FAR)
+        _fog(ctx, f"fog_{name}", w["biome"], look, w.get("far", FAR))
         for land in w["lands"]:
-            for far, end in ((FAR, ""), (NEAR_FAR, "_nah")):
+            for far, end in ((w.get("far", FAR), ""), (NEAR_FAR, "_nah")):
                 _fog(ctx, f"land_{land}{end}", land, _look(ctx, land), far)
     ctx.report(f"{len(WORLDS)} eigene Welten, {sum(len(w['lands']) for w in WORLDS.values())} Gegenden")

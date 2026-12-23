@@ -181,11 +181,12 @@ export function* rectangles(key, paint) {
 
 /**
  * Setzt eine Lage: Haut oben, darunter Boden, darunter Fels. `skins[n]` = { top, soil, depth, rock, floor }: `depth` Schichten Boden; `floor`:
- * unterste Schicht (bei festem Land), sonst Fels bis unten; `deep` = [Höhe, Block]: darunter liegt ein anderer Fels.
+ * unterste Schicht (bei festem Land), sonst Fels bis unten; `deep` = [Schichten, Block, Höhe]: So viele Schichten unten sind ein anderer Fels, und alles,
+ * was unter dieser Höhe liegt.
  */
 export function* lay(dimension, X, Z, layer, skins) {
   const { top, low, skin } = layer;
-  const resolved = skins.map(s => ({ top: block(s.top), soil: block(s.soil ?? s.top), depth: s.depth ?? 3, rock: block(s.rock), floor: s.floor && block(s.floor), deep: s.deep && [s.deep[0], block(s.deep[1])] }));
+  const resolved = skins.map(s => ({ top: block(s.top), soil: block(s.soil ?? s.top), depth: s.depth ?? 3, rock: block(s.rock), floor: s.floor && block(s.floor), deep: s.deep && [s.deep[0], block(s.deep[1]), s.deep[2]] }));
   yield* rectangles(i => (top[i] === NONE ? NONE : (top[i] + 64) * 65536 + (low[i] + 64) * 64 + skin[i]), function* (x0, z0, x1, z1, i) {
     const s = resolved[skin[i]], t = top[i], b = low[i], put4 = (y0, y1, what) => put(dimension, X + x0, y0, Z + z0, X + x1, y1, Z + z1, what);
     yield* put4(t, t, s.top);
@@ -193,10 +194,10 @@ export function* lay(dimension, X, Z, layer, skins) {
     if (soil < t) yield* put4(soil, t - 1, s.soil);
     let from = b;
     if (s.floor && from < soil) yield* put4(from, from++, s.floor);
-    if (s.deep && from < soil && from < s.deep[0]) {
-      const until = Math.min(soil - 1, s.deep[0] - 1);
-      yield* put4(from, until, s.deep[1]);
-      from = until + 1;
+    if (s.deep) {
+      const until = Math.min(soil, Math.max(b + s.deep[0], s.deep[2])) - 1;
+      if (until >= from) yield* put4(from, until, s.deep[1]);
+      from = Math.max(from, until + 1);
     }
     if (from < soil) yield* put4(from, soil - 1, s.rock);
   });

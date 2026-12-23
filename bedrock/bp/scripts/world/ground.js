@@ -23,8 +23,14 @@ const known = (map, id, test) => {
   if (found === undefined) map.set(id, (found = test(id)));
   return found;
 };
-export const isSoft = id => known(soft, id, i => SOFT.test(i));
+/** Boden, der nur heißt wie ein Gewächs */
+const TURF = /:(?:fae|shadow)_grass$/;
+export const isSoft = id => known(soft, id, i => SOFT.test(i) && !TURF.test(i));
 export const isNatural = id => known(natural, id, i => NATURAL.test(i) && !NOT_NATURAL.test(i));
+/** Durchlässiges der Mod, das kein Gewächs ist */
+const OPEN = /:(?:\w*_portal|void_rift|abyss_rift|tide_gate|dungeon_gate|\w*_torch|\w*_lantern|\w*_banner|\w*_cluster|\w*_web|thornbriar|soul_reeds|lantern_mushroom)$/;
+/** Kann man darauf stehen? (`Block.isSolid` ist bei allen Blöcken der Mod falsch, darum hier nach der Art.) */
+export const isFirm = block => !!block && !block.isAir && !block.isLiquid && (block.typeId.startsWith("minecraft:") ? block.isSolid : !isSoft(block.typeId) && !OPEN.test(block.typeId));
 export const isWater = id => id === WATER || id === "minecraft:flowing_water";
 
 const underWater = block => block && (isWater(block.typeId) || block.isWaterlogged || /kelp|seagrass/.test(block.typeId));
@@ -153,7 +159,7 @@ const UNDER = { "minecraft:grass_block": "minecraft:dirt", "minecraft:podzol": "
 export const under = id => UNDER[id] ?? id;
 
 /** Abstand jeder Zelle zum Grundriss (halbe Blöcke, höchstens `limit`); `rows`: [z der ersten Reihe, x0, x1, x0, x1 …] */
-function distances(rows, margin) {
+export function distances(rows, margin) {
   const z0 = rows[0], count = (rows.length - 1) >> 1;
   let x0 = Infinity, x1 = -Infinity;
   for (let i = 0; i < count; i++) {

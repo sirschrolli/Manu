@@ -6,6 +6,9 @@
 import { answer } from "../core/bus.js";
 import "./air.js";
 import { travel } from "./arrive.js";
+import "./gates.js";
+import "./mirror.js";
+import "./ores.js";
 import { realmOf } from "./realms.js";
 import { landAt } from "./settle.js";
 

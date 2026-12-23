@@ -1,6 +1,6 @@
 // Wie die Tore zwischen den Welten gebaut sind (VoidGate, AbyssGate, FaeGate, TideGate, CounterGate samt Ankerinseln in Java). Alles sind Generatoren für
 // `work`: wenige Blöcke je Schritt. Der Ort ist jeweils die Unterkante oder Mitte, `axis` „x“ oder „z“: in dieser Richtung steht das Tor breit.
-import { isSoft } from "../world/ground.js";
+import { isFirm, isSoft } from "../world/ground.js";
 import { Dice } from "../world/random.js";
 import { block } from "./piece.js";
 
@@ -24,7 +24,7 @@ export const see = (dimension, at) => {
   }
 };
 /** Luft, Wasser oder Gewächs, das weichen darf */
-export const yields = found => !!found && (found.isAir || found.isLiquid || (!found.isSolid && isSoft(found.typeId)));
+export const yields = found => !!found && (found.isAir || found.isLiquid || (isSoft(found.typeId) && !/_(?:log|wood|leaves|stem|cap)$/.test(found.typeId)));
 const set = (dimension, at, name) => dimension.setBlockPermutation(at, block(name));
 
 // ------------------------------------------------------------------------------------------------------------ Risse
@@ -66,7 +66,7 @@ export function* rift(dimension, kind, bottom, axis) {
   if (kind === "void") {
     for (let k = 0; k < 5; k++) {
       const at = shift(bottom, axis, dice.int(7) - 3, 0, (dice.int(2) * 2 - 1) * (1 + dice.int(2)));
-      if (yields(see(dimension, at)) && see(dimension, { ...at, y: at.y - 1 })?.isSolid) set(dimension, at, own("void_crystal_cluster"));
+      if (yields(see(dimension, at)) && isFirm(see(dimension, { ...at, y: at.y - 1 }))) set(dimension, at, own("void_crystal_cluster"));
     }
   }
   return true;
@@ -151,7 +151,7 @@ export function* faeGate(dimension, corner, axis, floor) {
   for (let a = -1; a <= 2; a++) {
     for (let o = -2; o <= 2; o++) {
       const below = shift(corner, axis, a, -1, o), found = see(dimension, below);
-      if (!found?.isSolid) set(dimension, below, found?.isLiquid ? FAE_FRAME[0] : floor);
+      if (!isFirm(found)) set(dimension, below, found?.isLiquid ? FAE_FRAME[0] : floor);
       for (let up = 0; up < 5; up++) {
         const at = shift(corner, axis, a, up, o);
         if (o && !see(dimension, at)?.isAir) set(dimension, at, AIR);
@@ -191,7 +191,7 @@ export function* tideGate(dimension, floor, axis) {
       }
       for (let down = 1; lamp && down < 96; down++) {
         const below = { ...at, y: at.y - down }, found = see(dimension, below);
-        if (!found || (!found.isAir && !found.isLiquid && found.isSolid)) break;
+        if (!found || isFirm(found)) break;
         set(dimension, below, TIDE_FRAME[0]);
       }
     }

@@ -8,6 +8,8 @@ const LAKES = n(1, -9, 1, 0.8, 0.4), ZONE = n(2, -9, 1, 0.5), VEGETATION = n(3, 
 const RUGGED = n(6, -9, 1, 0.4), BUMPS = n(7, -6, 1, 0.5), MOUNDS = n(8, -6, 1, 0.3), ISLES = n(9, -6, 1, 1, 0.5), ISLE_MASK = n(10, -8, 1, 0.6), SURFACE = n(11, -5, 1, 1);
 
 const SEA = 61, BASE = 70, ISLE = 132;
+/** So viele Schichten liegen mindestens unter dem tiefsten Punkt eines Chunks */
+const THICK = 14;
 export const lands = ["fae_meadows", "glimmerwood", "fae_mushroom_grove", "moonlit_lakes", "thornwild"];
 const [MEADOWS, WOOD, GROVE, LAKE, THORN] = [0, 1, 2, 3, 4];
 const own = name => `kingdomsatwar:${name}`;
@@ -26,7 +28,7 @@ export function* shape(X, Z) {
   const height = new Float32Array(N * N), land = new Uint8Array(N * N);
   let isles = false;
   for (let i = 0; i < N * N; i++) {
-    const m = ramp(mounds[i], 0.5, 0.78, 0, 1), basin = ramp(lakes[i], -0.46, -0.2, 9, 0);
+    const m = ramp(mounds[i], 0.5, 0.78, 0, 1), basin = ramp(lakes[i], -0.46, -0.2, 14, 0);
     height[i] = (hills[i] * ramp(rugged[i], -0.45, 0.5, 5, 17) + bumps[i] * 2.6) * ramp(lakes[i], -0.5, -0.22, 0.45, 1) + m * m * (3 - 2 * m) * 13 - basin + BASE;
     land[i] = lakes[i] < -0.22 ? LAKE : zone[i] > 0.45 ? THORN : wet[i] > 0.15 ? WOOD : warm[i] < -0.2 ? GROVE : MEADOWS;
     if (mask[i] > 0.35) isles = true;
@@ -42,7 +44,7 @@ export function* shape(X, Z) {
     else if (h <= SEA && here === LAKE) skin[i] = SAND;
     else skin[i] = here === GROVE ? (s > -0.35 ? MOSS : GRASS) : here === WOOD ? (p > 0.75 ? MOSS : GRASS) : here === THORN ? (p > 0.35 ? SOIL : GRASS) : GRASS;
   });
-  under(ground, 14);
+  under(ground, THICK);
   const layers = [ground];
   if (isles) {
     const [shapes] = yield* samples(X, Z, [ISLES, 4]), v = new Float32Array(N * N);
@@ -69,4 +71,4 @@ function isle(v) {
   }
   return layer;
 }
-export const realm = { name: "fae", id: "kingdomsatwar:fae_realm", lands, skins, shape, sea: SEA, fall: 30, high: 110 };
+export const realm = { thick: THICK, name: "fae", id: "kingdomsatwar:fae_realm", lands, skins, shape, sea: SEA, fall: 30, high: 110 };

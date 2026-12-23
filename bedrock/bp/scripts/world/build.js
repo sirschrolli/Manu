@@ -227,6 +227,7 @@ export async function raise(kind, { dimension, x, y, z, variant = 0, relief = ne
   if (!spec) throw new Error(`kein Bauwerk „${kind}“`);
   const place = { dimension, x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), relief, level: flat, spread };
   const lifts = await (spec.parts ? village : single)(site, spec, place);
+  for (const part of spec.parts ?? [spec]) await sweep(dimension, part.box, place.x, place.y, place.z);
   return { variant: variant % site.variants.length, lifts };
 }
 

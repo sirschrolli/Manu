@@ -8,7 +8,8 @@ import { landscape, raise, variants, work } from "./build.js";
 import { RULES } from "./generated/rules.js";
 import { SITES } from "./generated/sites.js";
 import { Relief } from "./ground.js";
-import { trace, withLoaded } from "./load.js";
+import { NotNow, trace, withLoaded } from "./load.js";
+import { hurrying } from "./pace.js";
 import { BUILDING, CELL, enter, entryAt, isSettled, PLANNED, placesNear, settle, STANDING, strike, worldOf, WORLDS } from "./places.js";
 import { Dice } from "./random.js";
 import { drowned, greatSeats, lesserSeat, ownerAt, REALM_CELL } from "./realms.js";
@@ -20,7 +21,7 @@ const EDGE = 16;
 const NEAR = 128;
 /** Um den Einstiegspunkt der Welt bleibt es ruhig */
 const CALM = 60;
-const queue = new Map();
+const queue = new Map(), later = new Map();
 let busy = false;
 
 const keyOf = (name, cx, cz) => `${name}/${cx},${cz}`;
@@ -239,13 +240,13 @@ function look() {
     for (let cx = cell(x - NEAR); cx <= cell(x + NEAR); cx++) {
       for (let cz = cell(z - NEAR); cz <= cell(z + NEAR); cz++) {
         const key = keyOf(name, cx, cz);
-        if (!queue.has(key) && !isSettled(name, cx, cz)) queue.set(key, [name, cx, cz]);
+        if (!queue.has(key) && !isSettled(name, cx, cz) && (later.get(key) ?? 0) < system.currentTick) queue.set(key, [name, cx, cz]);
       }
     }
   }
 }
-/** Welten, die ihr Gelände selbst erzeugen, bauen ihre Bauwerke gleich mit (terrain.js) */
-export const PRIVATE = new Set();
+/** Welten, die ihr Gelände selbst erzeugen, bauen ihre Bauwerke gleich mit (worlds/sites.js): Name -> Suche nach dem nächsten Bauwerk einer Art */
+export const PRIVATE = new Map();
 
 /** Das Feld, das einem Spieler am nächsten liegt; was keiner mehr braucht, fällt heraus. */
 function next() {
@@ -263,15 +264,22 @@ function next() {
 }
 
 async function pump() {
-  if (busy) return;
+  // (wartet jemand auf seine Ankunft in einer anderen Welt, hat das Vorrang)
+  if (busy || hurrying()) return;
   const key = next();
   if (!key) return;
   busy = true;
   try {
     await develop(...queue.get(key));
   } catch (error) {
-    report(`Feld ${key}`, error);
-    settle(...queue.get(key));
+    // gerade zu viel los: in einer Minute noch einmal
+    if (error instanceof NotNow) {
+      later.set(key, system.currentTick + 1200);
+      trace("später", key, error.message);
+    } else {
+      report(`Feld ${key}`, error);
+      settle(...queue.get(key));
+    }
   } finally {
     queue.delete(key);
     busy = false;
@@ -297,7 +305,9 @@ const FARTHEST = 3200;
  * entsteht, sobald jemand hinkommt. So führt eine Karte oder ein Auftrag nie ins Leere. Gibt einen Place zurück (oder undefined).
  */
 export async function nearest(kind, dimension, location, { within = 1500, reach: far = FARTHEST } = {}) {
-  const name = worldOf(dimension), known = placesNear(dimension, location, within, kind, true)[0];
+  const name = worldOf(dimension);
+  if (PRIVATE.has(name)) return PRIVATE.get(name)(kind, location, within);
+  const known = placesNear(dimension, location, within, kind, true)[0];
   if (known || !name || !SITES[kind] || RULES.alone[kind]) return known ?? placesNear(dimension, location, 20000, kind, true)[0];
   return work((function* () {
     for (const size of [768, 1536, Math.min(far, FARTHEST)]) {

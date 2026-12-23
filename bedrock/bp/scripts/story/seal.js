@@ -1,7 +1,7 @@
 // Der Siegelkreis (wie `world/SealCircle` in Java): Splitter in die Sockel setzen, Runen leuchten lassen und nach dem sechsten der große
 // Bruch – Lichtsäulen, Strahlen, Risse, das Siegel zerspringt, das Schattentor steht offen. Hindurchgehen regeln die Bauwerke (Welten).
 import { CameraShakeType, EntityComponentTypes, EquipmentSlot, GameMode, WeatherType, world } from "@minecraft/server";
-import { emit } from "../core/bus.js";
+import { answer, emit } from "../core/bus.js";
 import { block } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { line, particle, sound } from "../core/fx.js";
@@ -250,6 +250,9 @@ every(60, () => {
   const found = at(overworld(), center);
   if (found && found.typeId !== PORTAL) openGate(center);
 }, "Schattentor");
+
+// wohin das Schattentor zurückführt (worlds/gates.js)
+answer("seal_center", () => seal.data.center ?? undefined);
 
 /** Alles zurück auf Anfang (Befehl, Proben): Runen dunkel, das Siegel wieder ganz. */
 export function restore(center) {

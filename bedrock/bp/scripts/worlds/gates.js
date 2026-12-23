@@ -16,7 +16,7 @@ import { particle, sound, soundTo } from "../core/fx.js";
 import { book } from "../core/store.js";
 import { actionbar, t, tell } from "../core/text.js";
 import { every, guard, report } from "../core/time.js";
-import { groundAt } from "../world/ground.js";
+import { groundAt, isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 import { work } from "../world/pace.js";
 import { placesNear } from "../world/places.js";
@@ -48,10 +48,10 @@ async function cross(player, to, at, prepare) {
 }
 /** Zwei Blöcke vor der Unterkante, mit dem Rücken zum Tor; ist es dort zu eng, auf der anderen Seite. */
 function before(dimension, foot, axis) {
-  const out = outward(axis), free = at => [0, 1].every(up => { const found = see(dimension, { ...at, y: at.y + up }); return found && !found.isSolid && !found.isLiquid; });
+  const out = outward(axis), free = at => [0, 1].every(up => { const found = see(dimension, { ...at, y: at.y + up }); return found && !isFirm(found) && !found.isLiquid; });
   for (const way of [1, -1]) {
     const at = shift(foot, axis, 0, 0, 2 * way);
-    if (free(at) && see(dimension, { ...at, y: at.y - 1 })?.isSolid) return { x: at.x + 0.5, y: at.y, z: at.z + 0.5, yaw: yawOf({ x: out.x * way, z: out.z * way }) };
+    if (free(at) && isFirm(see(dimension, { ...at, y: at.y - 1 }))) return { x: at.x + 0.5, y: at.y, z: at.z + 0.5, yaw: yawOf({ x: out.x * way, z: out.z * way }) };
   }
   return { x: foot.x + 0.5, y: foot.y, z: foot.z + 0.5, yaw: yawOf(out) };
 }
@@ -220,7 +220,7 @@ const center = (bottom, kind) => ({ x: bottom.x + 0.5, y: bottom.y + riftHeight(
 /** Ist um den Riss genug Platz, und steht er auf festem Grund? */
 function roomy(dimension, bottom, axis, high) {
   for (let up = 0; up <= high; up++) for (let a = -4; a <= 4; a++) if (!yields(see(dimension, shift(bottom, axis, a, up)))) return false;
-  return Boolean(see(dimension, { ...bottom, y: bottom.y - 1 })?.isSolid) && bottom.y + high + 2 < dimension.heightRange.max;
+  return isFirm(see(dimension, { ...bottom, y: bottom.y - 1 })) && bottom.y + high + 2 < dimension.heightRange.max;
 }
 const RITUAL = {
   void: { ticks: 70, beats: [10, 28, 46], start: ["BEACON_ACTIVATE", 1.6, 0.5], beat: [["WARDEN_HEARTBEAT", 2, 0.6]], spark: "reverse_portal", dust: 0xb98cff, burst: [["reverse_portal", 300, 0.4], ["end_rod", 120, 0.15]], opened: ["END_PORTAL_SPAWN", 1.4, 0.75] },

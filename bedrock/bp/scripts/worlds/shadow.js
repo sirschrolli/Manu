@@ -8,10 +8,12 @@ const WARM = n(1, -11, 1.5, 0, 1), WET = n(2, -9, 1, 1), LAND = n(3, -10, 1, 1, 
 const ISLES = n(7, -6, 1, 1, 0.6, 0.3), ISLE_MASK = n(8, -8, 1, 1), SURFACE = n(9, -6, 1, 1, 1), ROLL = n(10, -6, 1, 0.6);
 
 const SEA = 62, ISLE = 172, CHASM = -6;
+/** So viele Schichten liegen mindestens unter dem tiefsten Punkt eines Chunks */
+const THICK = 14;
 export const lands = ["shadow_forest", "soul_marsh", "glimmer_meadows", "crystal_chasms", "pale_wastes", "shadow_peaks", "shadow_depths", "abyssal_sea", "floating_isles"];
 const [FOREST, MARSH, MEADOWS, CHASMS, WASTES, PEAKS, , DEEP, ISLES_LAND] = lands.keys();
 const own = name => `kingdomsatwar:${name}`;
-const rock = { rock: own("shadow_stone"), floor: "minecraft:bedrock", deep: [6, own("deep_shadow_stone")] };
+const rock = { rock: own("shadow_stone"), floor: "minecraft:bedrock", deep: [6, own("deep_shadow_stone"), 6] };
 export const skins = [
   { top: own("shadow_grass"), soil: own("shadow_soil"), ...rock }, { top: own("glimmer_moss"), soil: own("shadow_soil"), ...rock }, { top: own("shadow_soil"), ...rock },
   { top: own("shadow_sand"), ...rock }, { top: own("shadow_stone"), depth: 0, ...rock }, { top: own("ash_snow_block"), soil: own("shadow_stone"), ...rock }, { top: "minecraft:gravel", depth: 2, ...rock },
@@ -61,7 +63,7 @@ export function* shape(X, Z) {
     else if (here === CHASMS) skin[i] = h < 40 ? STONE : p > 0.7 ? MOSS : GRASS;
     else skin[i] = GRASS;
   });
-  under(ground, 14);
+  under(ground, THICK);
   const layers = [ground];
   if (isles) {
     const [shapes] = yield* samples(X, Z, [ISLES, 4]), v = new Float32Array(N * N);
@@ -88,4 +90,4 @@ function isle(v) {
 }
 /** Steht in dieser Säule Wasser? (nicht in den Abgründen) */
 const dry = (piece, i) => piece.dry[nearest(i)] === 1;
-export const realm = { name: "shadow", id: "kingdomsatwar:shadow_world", lands, skins, shape, sea: SEA, dry, fall: -58, high: 150 };
+export const realm = { thick: THICK, name: "shadow", id: "kingdomsatwar:shadow_world", lands, skins, shape, sea: SEA, dry, fall: -58, high: 150 };

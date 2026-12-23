@@ -7,7 +7,9 @@ const n = (salt, first, ...strengths) => new Noise("urmeer", salt, first, streng
 const REEF = n(1, -9, 1, 0.6, 0.3), ISLANDS = n(2, -9, 1, 0.7, 0.35), TRENCH = n(3, -9, 1, 0.5, 0.25), WET = n(4, -8, 1, 0.5), HILLS = n(5, -7, 1, 0.55, 0.25), SWELL = n(6, -5, 1, 0.5);
 const SPIRES = n(7, -4, 1, 0.4), SURFACE = n(8, -5, 1, 1);
 
-const SEA = 95, SHALLOW = 0.42, LEAST = 54;
+const SEA = 95, SHALLOW = 0.36, LEAST = 60;
+/** So viele Schichten liegen mindestens unter dem tiefsten Punkt eines Chunks */
+const THICK = 7;
 export const lands = ["urmeer_deep", "urmeer_trench", "urmeer_glow_depths", "urmeer_kelp_forest", "urmeer_pearl_grounds", "urmeer_reef", "urmeer_coral_garden", "urmeer_isles"];
 const [DEEP, TRENCHES, GLOW, KELP, PEARLS, REEFS, CORALS, ISLES] = lands.keys();
 const own = name => `kingdomsatwar:${name}`;
@@ -47,7 +49,7 @@ export function* shape(X, Z) {
     else if (here === KELP) skin[i] = s > 0.1 ? GRAVEL : p > 0.8 ? CLAY : SAND;
     else skin[i] = s > 0.35 ? GRAVEL : p > 0.95 ? CLAY : SAND;
   });
-  under(ground, 7);
+  under(ground, THICK);
   return { X, Z, layers: [ground], land, height, sea: SEA };
 }
-export const realm = { name: "urmeer", id: "kingdomsatwar:urmeer", lands, skins, shape, sea: SEA, fall: 30 };
+export const realm = { thick: THICK, name: "urmeer", id: "kingdomsatwar:urmeer", lands, skins, shape, sea: SEA, fall: 30, rings: 1 };

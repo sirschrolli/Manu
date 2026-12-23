@@ -34,7 +34,7 @@ function* search(realm, piece, x, z, radius) {
 }
 
 /** Der nächste sichere Platz bei (x, z); ohne einen (mitten im Urmeer) ein Floß genau dort (`raft`). `now`: nur schon gerechnete Schollen. */
-export async function landing(realm, x, z, { radius = 2, rings = 5, now = false } = {}) {
+export async function landing(realm, x, z, { radius = 2, rings = realm.rings ?? 5, now = false } = {}) {
   const sx = Math.floor(x / SIDE), sz = Math.floor(z / SIDE);
   let best;
   for (let r = 0; r <= rings; r++) {
@@ -65,7 +65,7 @@ const under = new Set();
 export const travelling = player => under.has(player.id);
 
 /** Verdunkelt den Blick, solange `promise` läuft. */
-async function veiled(player, promise) {
+export async function veiled(player, promise) {
   let over = false;
   const done = promise.finally(() => (over = true));
   for (let i = 0; !over && player.isValid; i++) {
@@ -116,10 +116,10 @@ async function spitOut(player, realm) {
   under.add(player.id);
   try {
     const last = safe.get(player.id), from = last?.realm === realm ? last : player.location;
-    const spot = anchorAt(realm, from.x, from.z) ?? await landing(realm, from.x, from.z, { now: true, rings: 2 });
+    // am nächsten Tor, sonst dort, wo er zuletzt sicher stand, sonst auf dem nächsten festen Grund
+    const spot = anchorAt(realm, from.x, from.z) ?? (from === last ? { x: last.x, y: last.y, z: last.z } : await landing(realm, from.x, from.z, { now: true, rings: 2 }));
     if (!player.isValid) return;
     dark(player, 0.3);
-    player.clearVelocity?.();
     if (spot.raft || !settled(realm, spot.x, spot.z)) {
       under.delete(player.id);
       await travel(player, realm.name, spot);
@@ -168,7 +168,7 @@ every(10, () => {
     if (y < realm.fall) guard("Sturz ins Nichts", spitOut)(player, realm);
     else if (!settled(realm, x, z)) {
       if (!player.isFlying) guard("Land nachholen", catchUp)(player, realm);
-    } else if (player.isOnGround) safe.set(player.id, { realm, x, z });
+    } else if (player.isOnGround || player.isInWater) safe.set(player.id, { realm, x, y, z });
   }
 }, "Sturz ins Nichts");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {

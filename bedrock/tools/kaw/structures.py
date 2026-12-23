@@ -598,7 +598,7 @@ class Builder:
         origin, cells = sample.merged()
         entry = {"name": name, "box": [*origin, *(o + s - 1 for o, s in zip(origin, cells.shape))]}
         entry["tiles"] = self.tiles(name, origin, mason.structure(origin, cells))
-        if sample.ground in ("land", "coast", "edge", "rock"):
+        if sample.ground in ("land", "coast", "edge", "rock", "seabed"):
             entry["rows"] = rows(cells, origin, *((-1, 4) if sample.ground != "rock" else (29, 34)))
         self.details(entry, sample, mason, origin, cells)
         return entry
@@ -731,7 +731,7 @@ def run(ctx) -> None:
         ctx.warn("Bauwerke: kein Export (bedrock/export/bauwerke.tar.xz)")
         return
     builder = Builder(ctx)
-    sites, zones = {}, {}
+    sites, zones, hall = {}, {}, None
 
     def add(sites, kind, sample, built=None):
         entry = sites.setdefault(kind, {"world": sample.world, "ground": sample.ground, "variants": []})
@@ -752,8 +752,11 @@ def run(ctx) -> None:
         sample = source.sample(name)
         kind = sample.info["kind"]
         group, _, rest = name.partition("/")
+        if rest.startswith("mirror_realm"):
+            hall = {**builder.single("mirror_hall", sample), "info": {}}
+            continue
         if group == "arena":
-            continue        # die Kampfwelten kommen eigens
+            continue        # die Kampfwelten kommen eigens (arenas.py)
         if group == "tower":
             blossom(sample)
         if name.endswith("/zone"):
@@ -767,6 +770,8 @@ def run(ctx) -> None:
     for kind, zone in zones.items():
         sites[kind]["zone"] = zone
     siterules.write(ctx, sites)
+    if hall:        # die Insel hinter den alten Spiegeln: hat kein Los, worlds/mirror.js setzt sie
+        sites["mirror_hall"] = {"world": "mirror", "ground": "air", "variants": [hall]}
     text = json.dumps(sites, ensure_ascii=False, separators=(",", ":"))
     ctx.write("bp", "scripts/world/generated/sites.js", "// Umgewandelt aus der Java-Mod (tools/kaw/structures.py) – nicht von Hand ändern.\n"
               f"export const SITES = {text};\n")

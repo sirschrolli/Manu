@@ -6,16 +6,18 @@
 import { BlockVolume, system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
-import { withLoaded } from "../world/load.js";
-import { work } from "../world/pace.js";
+import { NotNow, withLoaded } from "../world/load.js";
+import { hurrying, work } from "../world/pace.js";
+import { STANDING, entryAt, isSettled } from "../world/places.js";
 import { block, lay, N, SIDE, STEP } from "./piece.js";
 import { realmOf } from "./realms.js";
+import { adapt, build, ground as groundOf, PER, reserveUnique, siteOf, takeOver } from "./sites.js";
 
 /** So weit vor den Spielern ist das Land fertig (Blöcke); der Dunst endet ein Stück davor (tools/kaw/worlds.py: FAR, NEAR_FAR). */
 const REACH = 152, NEAR_REACH = 100;
 const NOTHING = 0, GROUND = 1, DONE = 2;
-/** Mehr Chunks hält der Bauhof nicht gleichzeitig geladen (das Spiel erlaubt 300) */
-const MOST_CHUNKS = 280;
+/** Mehr Chunks hält das Land nicht gleichzeitig geladen (das Spiel erlaubt dem Paket 300; der Bauhof der anderen Welten braucht auch welche) */
+const MOST_CHUNKS = 200;
 
 // ------------------------------------------------------------------------------------------------------------ Was schon steht
 /** Je 32 × 32 Schollen ein Blatt: eine Ziffer je Scholle */
@@ -42,9 +44,9 @@ const cell = v => Math.floor(v / SIDE);
 export const settled = (realm, x, z) => stateOf(realm, cell(x), cell(z)) === DONE;
 
 // ------------------------------------------------------------------------------------------------------------ Die gerechneten Schollen
-const pieces = new Map(), KEEP = 60;
-/** Die Form einer Scholle (gerechnet wird sie nur einmal, die letzten sechzig bleiben im Gedächtnis). */
-export async function pieceOf(realm, sx, sz) {
+const pieces = new Map(), KEEP = 80;
+/** Die rohe Form einer Scholle, ohne Bauwerke (gerechnet wird sie nur einmal, die letzten achtzig bleiben im Gedächtnis). */
+async function rawOf(realm, sx, sz) {
   const key = `${realm.name}/${sx},${sz}`;
   let entry = pieces.get(key);
   if (entry) pieces.delete(key);
@@ -58,8 +60,21 @@ export async function pieceOf(realm, sx, sz) {
   }
   return piece;
 }
+/** Die Form einer Scholle, wie sie gesetzt wird: Wo ein Bauwerk hinkommt, ist das Land schon danach geformt. */
+export async function pieceOf(realm, sx, sz) {
+  const piece = await rawOf(realm, sx, sz);
+  if (!piece.ready) {
+    const site = await siteOf(realm, Math.floor(sx / PER), Math.floor(sz / PER), rawOf);
+    if (site && !piece.ready) adapt(realm, piece, site);
+    piece.ready = true;
+  }
+  return piece;
+}
 /** Dieselbe Scholle, falls sie schon gerechnet ist. */
-export const pieceNow = (realm, sx, sz) => pieces.get(`${realm.name}/${sx},${sz}`)?.piece;
+export const pieceNow = (realm, sx, sz) => {
+  const piece = pieces.get(`${realm.name}/${sx},${sz}`)?.piece;
+  return piece?.ready ? piece : undefined;
+};
 
 /** In welcher Gegend liegt diese Stelle? undefined, wo noch kein Land ist (oder es nach einem Neustart erst wieder gerechnet wird). */
 export function landAt(realm, x, z, y) {
@@ -106,8 +121,9 @@ function shores(realm, piece) {
 }
 
 const WATER = "minecraft:water";
-/** Nach jeder Lage Wasser so viele Ticks Pause: Jeder Wasserblock kommt im Spiel in eine Warteschlange, und je länger sie ist, desto teurer der nächste. */
-const SETTLE = 6;
+/** Nach jeder Lage Wasser so viele Ticks Pause: Jeder Wasserblock kommt im Spiel in eine Warteschlange, und je länger sie ist, desto teurer der nächste.
+ *  Wartet jemand auf seine Ankunft, zählt die Zeit mehr als die Rechenleistung. */
+const SETTLE = 6, SETTLE_FAST = 2;
 /** Füllt Seen und Meere, Lage für Lage von unten, je Chunk mit so wenigen Quadern wie möglich. */
 function* flood(realm, piece) {
   const { X, Z } = piece, { top } = piece.layers[0], dimension = world.getDimension(realm.id), water = block(WATER);
@@ -155,12 +171,16 @@ function* flood(realm, piece) {
       for (const [a, b, d, e] of open) put(a, b, d, e, y);
       yield;
     }
-    yield SETTLE;
+    yield hurrying() ? SETTLE_FAST : SETTLE;
   }
   return true;
 }
 
-/** Macht eine Scholle fertig: Boden (auch der Nachbarn am Wasser), dann das Wasser. */
+const extras = [];
+/** Was nach Boden und Wasser noch dazukommt (Erze, Bewuchs, Bauwerke): `adorn("Erze", function* (realm, piece) { … })`, der Reihe nach. */
+export const adorn = (name, fn) => void extras.push([name, fn]);
+
+/** Macht eine Scholle fertig: Boden (auch der Nachbarn am Wasser), das Wasser, dann alles, was darin und darauf ist. */
 async function finish(realm, sx, sz) {
   if (stateOf(realm, sx, sz) === DONE) return;
   const piece = await pieceOf(realm, sx, sz);
@@ -168,8 +188,23 @@ async function finish(realm, sx, sz) {
   const banks = shores(realm, piece);
   for (const [dx, dz] of banks) await ground(realm, sx + dx, sz + dz);
   if (piece.layers.length && realm.sea !== undefined && !(await work(flood(realm, piece), "Wasser"))) throw new Error(`Wasser ${realm.name}/${sx},${sz}`);
+  for (const [name, fn] of extras) await work(fn(realm, piece), name);
   mark(realm, sx, sz, DONE);
   for (const call of calls) if (call.realm === realm) call.check();
+}
+
+// ------------------------------------------------------------------------------------------------------------ Bauwerke
+const builds = new Map(), broken = new Set();
+/** Das Bauwerk, das auf dieser Scholle stehen soll (sobald sein Platz feststeht). */
+function siteHere(realm, sx, sz) {
+  const cx = Math.floor(sx / PER), cz = Math.floor(sz / PER), site = isSettled(realm.name, cx, cz) ? entryAt(realm.name, cx, cz) : undefined;
+  return site && site.entry.s < STANDING && [...groundOf(site)].some(([a, b]) => a === sx && b === sz) ? site : undefined;
+}
+/** Ist der ganze Grund eines Bauwerks fertig, kommt es auf die Bauliste. */
+function checkSite(realm, sx, sz) {
+  const site = siteHere(realm, sx, sz);
+  if (site && !builds.has(site.id) && !broken.has(site.id) && [...groundOf(site)].every(([a, b]) => stateOf(realm, a, b) === DONE)) builds.set(site.id, [realm, site]);
+  return site;
 }
 
 // ------------------------------------------------------------------------------------------------------------ Wer Land braucht
@@ -227,11 +262,17 @@ function ahead(player) {
 /** Alle Schollen, die jetzt gebraucht werden, die dringendste zuerst. */
 function wanted() {
   const found = new Map();
+  const add = (realm, sx, sz, d) => {
+    if (stateOf(realm, sx, sz) === DONE) return;
+    const key = `${realm.name}/${sx},${sz}`, known = found.get(key);
+    if (!known || d < known.d) found.set(key, { realm, sx, sz, d });
+  };
   const note = (realm, x, z, reach, bonus) => {
     for (const [sx, sz] of around(x, z, reach)) {
-      if (stateOf(realm, sx, sz) === DONE) continue;
-      const key = `${realm.name}/${sx},${sz}`, d = distance(x, z, sx, sz) - bonus, known = found.get(key);
-      if (!known || d < known.d) found.set(key, { realm, sx, sz, d });
+      const d = distance(x, z, sx, sz) - bonus, site = checkSite(realm, sx, sz);
+      add(realm, sx, sz, d);
+      // ein Bauwerk entsteht im Ganzen: Sein übriger Grund ist genauso dringend
+      if (site && !bonus) for (const [a, b] of groundOf(site)) add(realm, a, b, d + 1);
     }
   };
   for (const { realm, x, z, reach } of calls) note(realm, x, z, reach, 1000);
@@ -245,20 +286,31 @@ function wanted() {
   return [...found.values()].sort((a, b) => a.d - b.d);
 }
 
+/** Was eine Scholle geladen braucht: sich selbst mit einem Chunk Rand (Bäume ragen hinüber) und die Nachbarn, deren Boden ihr Wasser halten muss. */
+async function needs(realm, sx, sz) {
+  const area = [sx * SIDE - 16, sz * SIDE - 16, (sx + 1) * SIDE + 15, (sz + 1) * SIDE + 15];
+  for (const [dx, dz] of shores(realm, await pieceOf(realm, sx, sz))) {
+    if (stateOf(realm, sx + dx, sz + dz) !== NOTHING) continue;
+    area[0] = Math.min(area[0], (sx + dx) * SIDE);
+    area[1] = Math.min(area[1], (sz + dz) * SIDE);
+    area[2] = Math.max(area[2], (sx + dx + 1) * SIDE - 1);
+    area[3] = Math.max(area[3], (sz + dz + 1) * SIDE - 1);
+  }
+  return area;
+}
 /** Nimmt so viele Schollen auf einmal, wie geladen bleiben dürfen: die dringendste und ihre Nachbarn. */
-function batch(list) {
-  const { realm } = list[0], edge = realm.sea === undefined ? 16 : SIDE;
+async function batch(list) {
+  const { realm } = list[0], items = [];
   let box;
-  const items = [];
-  for (const item of list) {
+  for (const item of list.slice(0, 14)) {
     if (item.realm !== realm) continue;
-    const grown = box ? [Math.min(box[0], item.sx), Math.min(box[1], item.sz), Math.max(box[2], item.sx), Math.max(box[3], item.sz)] : [item.sx, item.sz, item.sx, item.sz];
-    const wide = ((grown[2] - grown[0] + 1) * SIDE + 2 * edge) / 16, long = ((grown[3] - grown[1] + 1) * SIDE + 2 * edge) / 16;
-    if (wide * long > MOST_CHUNKS) continue;
+    const a = await needs(realm, item.sx, item.sz);
+    const grown = box ? [Math.min(box[0], a[0]), Math.min(box[1], a[1]), Math.max(box[2], a[2]), Math.max(box[3], a[3])] : a;
+    if (box && ((grown[2] - grown[0] + 1) / 16) * ((grown[3] - grown[1] + 1) / 16) > MOST_CHUNKS) continue;
     box = grown;
     items.push(item);
   }
-  return { realm, items, area: { x0: box[0] * SIDE - edge, z0: box[1] * SIDE - edge, x1: (box[2] + 1) * SIDE + edge - 1, z1: (box[3] + 1) * SIDE + edge - 1 } };
+  return { realm, items, area: { x0: box[0], z0: box[1], x1: box[2], z1: box[3] } };
 }
 
 let busy = false;
@@ -268,19 +320,29 @@ async function pump() {
   try {
     for (let failures = 0; failures < 3;) {
       const list = wanted();
+      if (builds.size && !calls.size) {
+        const [id, [realm, site]] = builds.entries().next().value;
+        await build(realm, site).catch(error => {
+          if (error instanceof NotNow) return;
+          report(`Bauwerk ${site.kind}`, error);
+          broken.add(id);
+        });
+        builds.delete(id);
+        continue;
+      }
       if (!list.length) return;
-      const { realm, items, area } = batch(list);
       try {
+        const { realm, items, area } = await batch(list);
         await withLoaded(world.getDimension(realm.id), area, async () => {
-          // zwei zugleich: Solange das Wasser der einen sich setzt, wächst die andere
-          const hands = [0, 1].map(async () => {
+          // mehrere zugleich: Solange das Wasser der einen sich setzt, wächst die andere
+          const hands = Array.from({ length: realm.sea === undefined ? 2 : 8 }, async () => {
             for (let item = items.shift(); item; item = items.shift()) await finish(item.realm, item.sx, item.sz);
           });
           await Promise.all(hands);
         }, "boden");
       } catch (error) {
         failures++;
-        report("Land der eigenen Welten", error);
+        if (!(error instanceof NotNow)) report("Land der eigenen Welten", error);
         await system.waitTicks(20);
       }
     }
@@ -293,3 +355,5 @@ every(20, () => {
   if (!busy && (calls.size || everyone().some(p => p.isValid && realmOf(p.dimension)))) pump();
 }, "Land der eigenen Welten");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => trail.delete(playerId));
+takeOver(rawOf);
+world.afterEvents.worldLoad.subscribe(() => void reserveUnique(rawOf).catch(error => report("Einmaliges der eigenen Welten", error)));

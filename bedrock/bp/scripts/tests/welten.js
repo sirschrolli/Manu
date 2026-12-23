@@ -2,6 +2,7 @@
 import { probe } from "./lib/probe.js";
 import { system, world } from "@minecraft/server";
 import { ask } from "../core/bus.js";
+import { isFirm } from "../world/ground.js";
 import { REALMS } from "../worlds/realms.js";
 import { settled } from "../worlds/settle.js";
 
@@ -30,7 +31,7 @@ probe("Eigene Welten", async ({ ok, equal, player, wait }) => {
     equal(me.dimension.id, realm.id, `${realm.name}: Ankunft`);
     const below = me.dimension.getBlock({ x, y: y - 0.5, z }), here = me.dimension.getBlock({ x, y: y + 0.1, z });
     ok(below && !below.isAir && !below.isLiquid, `${realm.name}: steht auf ${below?.typeId}`);
-    ok(here && !here.isSolid && !here.isLiquid, `${realm.name}: steckt in ${here?.typeId}`);
+    ok(here && !isFirm(here), `${realm.name}: steckt in ${here?.typeId}`);
     ok(settled(realm, x, z), `${realm.name}: Land unter den Füßen ist fertig`);
     ok(ask("land", { dimension: realm.id, x, z, y }), `${realm.name}: Gegend unbekannt`);
     for (let i = 0; i < 60 && ![[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, x + a, z + b)); i++) await wait(20);

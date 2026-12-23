@@ -17,6 +17,8 @@ export const work = (generator, name = "Bau") => new Promise(done => {
   clock ??= system.runInterval(tick, 1);
 });
 
+/** Wartet gerade jemand darauf? */
+export const hurrying = () => hurried > 0;
 /** Solange `promise` läuft, darf mehr Zeit je Tick draufgehen. */
 export async function hurry(promise) {
   hurried++;

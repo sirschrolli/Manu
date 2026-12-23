@@ -14,20 +14,40 @@ let listener;
 export const watchBuilding = fn => (listener = fn);
 export const trace = (...words) => listener?.(words.join(" "));
 
-async function open(id, options) {
+/** So lange (Ticks) wartet ein Gebiet darauf, dass ein anderes seine Chunks freigibt */
+const QUEUE = 3600;
+/** Diese Reihen bauen auf Vorrat und lassen den anderen (Ankunft, Kämpfe, Siedlungen, Dungeons) so viele Chunks frei, solange es geht. */
+const PATIENT = new Set(["bau", "boden"]), SPARE = 48;
+
+/** Gerade ging es nicht (zu viele andere Gebiete, oder das Spiel kommt nicht nach): kein Fehler, nur später noch einmal versuchen. */
+export class NotNow extends Error {}
+
+function room(manager, options, line) {
+  const { from, to } = options, count = (Math.floor(to.x / 16) - Math.floor(from.x / 16) + 1) * (Math.floor(to.z / 16) - Math.floor(from.z / 16) + 1);
+  const spare = PATIENT.has(line) && count + SPARE <= manager.maxChunkCount ? SPARE : 0;
+  return manager.hasCapacity(options) && manager.chunkCount + count + spare <= manager.maxChunkCount;
+}
+
+async function open(id, options, line) {
+  const manager = world.tickingAreaManager;
   for (let attempt = 0; attempt < 4; attempt++) {
-    const manager = world.tickingAreaManager;
-    if (manager.hasCapacity(options)) {
-      let loaded = false;
-      manager.createTickingArea(id, options).then(() => (loaded = true)).catch(error => report("Ladebereich", error));
-      for (let i = 0; i < PATIENCE && !loaded; i += 2) await system.waitTicks(2);
-      if (loaded) return;
-      trace("lädt nicht, noch einmal", id);
-      manager.removeTickingArea(id);
+    for (let i = 0; i < QUEUE && !room(manager, options, line); i += 10) await system.waitTicks(10);
+    let loaded = false;
+    try {
+      manager.createTickingArea(id, options).then(() => (loaded = true)).catch(error => trace("Ladebereich", error));
+    } catch (error) {
+      // (im selben Augenblick hat ihn ein anderer genommen)
+      trace("Ladebereich", error);
+      await system.waitTicks(20);
+      continue;
     }
+    for (let i = 0; i < PATIENCE && !loaded; i += 2) await system.waitTicks(2);
+    if (loaded) return;
+    trace("lädt nicht, noch einmal", id);
+    if (manager.hasTickingArea(id)) manager.removeTickingArea(id);
     await system.waitTicks(40);
   }
-  throw new Error(`Gebiet ${options.from.x},${options.from.z} … ${options.to.x},${options.to.z} lädt nicht`);
+  throw new NotNow(`Gebiet ${options.from.x},${options.from.z} … ${options.to.x},${options.to.z} lädt nicht`);
 }
 
 /**
@@ -38,7 +58,7 @@ export function withLoaded(dimension, { x0, z0, x1, z1 }, work, line = "bau") {
   const mine = (lines.get(line) ?? Promise.resolve()).then(async () => {
     const id = `kaw_${line}_${++last}`;
     trace("lade", id, x0, z0, x1, z1);
-    await open(id, { dimension, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } });
+    await open(id, { dimension, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } }, line);
     try {
       return await work();
     } finally {
