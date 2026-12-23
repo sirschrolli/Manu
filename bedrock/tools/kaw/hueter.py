@@ -4,7 +4,9 @@
   Die Reihenfolge steht auch in bp/scripts/boss/hueter/tools.js (THINGS).
 - Gesten von Hand (hueter_poses.py) für alle, die in Java keine haben, und ein Umfallen beim Tod. Sie kommen in rp/animations/<name>.animation.json und mit
   ihrer Dauer in scripts/data/looks.js (CLIPS) – dort sucht sie `boss.gesture("hieb")`.
-- Haltungen, die beim Umwandeln fehlten (POSES), etwa das Aufstehen des Gruftkönigs."""
+- Haltungen, die beim Umwandeln fehlten (POSES), etwa das Aufstehen des Gruftkönigs.
+- Was sich in Java von selbst bewegt und beim Aufzeichnen stillstand: das Uhrwerk des Stundenwächters, sein Pendel, seine Zahnräder, Manuels Würfel – und
+  Manuels Spielleiterschirm."""
 import json
 import re
 
@@ -14,6 +16,7 @@ from PIL import Image
 from . import hueter_poses
 from .bossart import _grid, _image, _painted, _shade, _soft, _tint, _white, EFFECTS
 from .common import MOD
+from .rig import rnd
 
 STEP = 44
 THINGS = ["web", "cage", "cog", "saw", "bloom", "hand", "cocoon", "dial", "shade", "slash", "glass", "skull", "sphere", "glyph", "ink", "fin"]
@@ -307,6 +310,38 @@ def gestures(ctx, looks) -> int:
 LOOK = {"rotation": ["query.target_x_rotation * 0.6", "(query.target_y_rotation + variable.hals) * 0.8", 0]}
 
 
+def number(value) -> float:
+    """Zahl oder Formel zur Zeit 0 (die Ruhehaltungen atmen ein wenig: der Anteil fällt nicht ins Gewicht)."""
+    if not isinstance(value, str):
+        return float(value)
+    text = re.sub(r"(query|variable)\.[a-z_]+(\([^)]*\))?", "0", value).replace("math.sin", "S").replace("math.cos", "C")
+    return float(eval(text, {"__builtins__": {}}, {"S": lambda d: np.sin(np.radians(d)), "C": lambda d: np.cos(np.radians(d))}))
+
+
+def frame(clip, second) -> dict:
+    """Ein festgehaltenes Bild einer Bewegung: { Knochen: { rotation, position … } } mit festen Zahlen."""
+    def at(channel):
+        if not isinstance(channel, dict):
+            return [number(v) for v in (channel if isinstance(channel, list) else [channel] * 3)]
+        keys = sorted((float(k), [number(v) for v in (x if isinstance(x, list) else [x] * 3)]) for k, x in channel.items())
+        before = [k for k in keys if k[0] <= second] or keys[:1]
+        after = [k for k in keys if k[0] > second] or keys[-1:]
+        (t0, a), (t1, b) = before[-1], after[0]
+        f = 0 if t1 <= t0 else (second - t0) / (t1 - t0)
+        return [round(p + (q - p) * f, 2) for p, q in zip(a, b)]
+    return {bone: {kind: at(channel) for kind, channel in parts.items()} for bone, parts in clip["bones"].items()}
+
+
+def bones_of(ctx, name, value) -> dict:
+    if isinstance(value, dict):
+        return {bone: LOOK if v == "look" else v for bone, v in value.items()}
+    made = json.loads((ctx.rp / f"animations/{name}.animation.json").read_text(encoding="utf-8"))["animations"]
+    if value[0] == "clip":
+        return frame(made[f"animation.kaw.{name}.{value[1]}"], value[2])
+    rest = frame(made[f"animation.kaw.{name}.idle"], 0)
+    return {bone: {"rotation": [round(a - b, 2) for a, b in zip(turn, rest.get(bone, {}).get("rotation", [0, 0, 0]))]} for bone, turn in value[1].items()}
+
+
 def stances(ctx, looks):
     """Neue Haltungen (ein Bit in kingdomsatwar:poses mehr) oder Zutaten zu vorhandenen."""
     poses = looks.parts["POSES"]
@@ -317,7 +352,7 @@ def stances(ctx, looks):
             if fresh:
                 bits[stance] = len(bits)
             clip = stance if fresh else f"{stance}_look"
-            bones = {bone: LOOK if value == "look" else value for bone, value in bones.items()}
+            bones = bones_of(ctx, name, bones)
             change(ctx, "rp", f"animations/{name}.animation.json", lambda d: d["animations"].update({f"animation.kaw.{name}.{clip}": {"loop": True, "bones": bones}}))
 
             def client(data, bit=bits[stance]):
@@ -330,6 +365,64 @@ def stances(ctx, looks):
                 def server(data, top=2 ** len(bits) - 1):
                     data["minecraft:entity"]["description"].setdefault("properties", {})["kingdomsatwar:poses"] = {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
                 change(ctx, "bp", f"entities/{name}.json", server)
+
+
+# ---------------------------------------------------------------------------------------------------------------- Kuno zu Pferd und zu Fuß
+def box(u, v, corner, size, grow, pivot, scale=2) -> dict:
+    """Ein Kasten wie in Java (texOffs, addBox, CubeDeformation) an einem Drehpunkt; das Bild ist doppelt so groß wie in Java."""
+    (x, y, z), (w, h, d) = corner, size
+    face = lambda a, b, c, e: {"uv": [a * scale, b * scale], "uv_size": [c * scale, e * scale]}
+    return {"origin": [round(pivot[0] + x - grow[0], 3), round(pivot[1] - y - h - grow[1], 3), round(pivot[2] + z - grow[2], 3)],
+            "size": [round(w + 2 * grow[0], 3), round(h + 2 * grow[1], 3), round(d + 2 * grow[2], 3)],
+            "uv": {"north": face(u + d, v + d, w, h), "south": face(u + 2 * d + w, v + d, w, h), "east": face(u, v + d, d, h), "west": face(u + d + w, v + d, d, h),
+                   "up": face(u + d, v, w, d), "down": face(u + d + w, v + d, w, -d)}}
+
+
+def knight(ctx):
+    """Aufgezeichnet wurde Kuno zu Pferd. Zu Fuß (Haltung „mounted“, dort heißt es umgekehrt) verschwinden Pferd und Lanze, und er hält seinen Streitkolben;
+    die Gesten zu Fuß bringen den Abstand zum Sattel schon mit, darum wird er dort abgezogen."""
+    name = "robber_knight"
+
+    def mace(data):
+        bones = data["minecraft:geometry"][0]["bones"]
+        hand = next(b for b in bones if b["name"] == "lance")
+        at = hand["pivot"]
+        small = lambda u, x, y, z, g: box(u, 128, (x, y, z), (2, 2, 2), g, at)
+        bones.append({"name": "mace", "parent": "hand_r", "pivot": at, "rotation": hand["rotation"], "cubes": [
+            box(88, 70, (-1, -9, -1), (2, 13, 2), (-0.25, 0, -0.25), at), box(88, 87, (-2.5, -14.7, -2.5), (5, 6, 5), (-0.3, -0.3, -0.3), at),
+            small(83, -1, -12.9, -3.85, (-0.45, -0.3, -0.35)), small(92, -1, -12.9, 1.85, (-0.45, -0.3, -0.35)), small(101, -3.85, -12.9, -1, (-0.35, -0.3, -0.45)),
+            small(110, 1.85, -12.9, -1, (-0.35, -0.3, -0.45)), small(119, -1, -16.1, -1, (-0.45, -0.3, -0.45))]})
+
+    def moves(data):
+        made = data["animations"]
+        base = frame(made[f"animation.kaw.{name}.mounted"], 0)
+        foot = "math.mod(query.property('kingdomsatwar:poses'), 2)"
+        made[f"animation.kaw.{name}.waffen"] = {"loop": True, "bones": {"horse": {"scale": f"1 - {foot}"}, "lance": {"scale": f"1 - {foot}"}, "mace": {"scale": foot}}}
+        less = lambda value, bone, kind: [round(number(v) - b, 3) for v, b in zip(value if isinstance(value, list) else [value] * 3, base[bone].get(kind, [0, 0, 0]))]
+        for number_, since in ((11, 0), (12, 0), (13, 0), (14, 0), (10, 1.0)):
+            clip = made[f"animation.kaw.{name}.attack_{number_}"]
+            for bone in base:
+                for kind in base[bone]:
+                    channel = clip["bones"].get(bone, {}).get(kind)
+                    if channel is None:
+                        channel = [0, 0, 0]
+                    if not isinstance(channel, dict):
+                        channel = {"0": channel}
+                    if since:                          # vom Sattel gestürzt: Ab diesem Augenblick gilt die Haltung zu Fuß
+                        edge = frame({"bones": {bone: {kind: channel}}}, since)[bone][kind]
+                        channel = {**{t: v for t, v in channel.items() if float(t) < since}, f"{since - 0.01:.2f}": edge, f"{since:.2f}": less(edge, bone, kind),
+                                   **{t: less(v, bone, kind) for t, v in channel.items() if float(t) > since}}
+                    else:
+                        channel = {t: less(v, bone, kind) for t, v in channel.items()}
+                    clip["bones"].setdefault(bone, {})[kind] = channel
+
+    def client(data):
+        d = data["minecraft:client_entity"]["description"]
+        d["animations"]["waffen"] = f"animation.kaw.{name}.waffen"
+        d["scripts"]["animate"].append("waffen")
+    change(ctx, "rp", f"models/entity/{name}.geo.json", mace)
+    change(ctx, "rp", f"animations/{name}.animation.json", moves)
+    change(ctx, "rp", f"entity/{name}.entity.json", client)
 
 
 def steps(ctx):
@@ -347,11 +440,170 @@ def steps(ctx):
     change(ctx, "rp", "animations/rune_warden.animation.json", warden)
 
 
+# ---------------------------------------------------------------------------------------------------------------- Uhrwerk, Pendel, Zahnrad, Würfel
+def always(ctx, name, clip, value):
+    """Eine Bewegung, die immer läuft."""
+    def client(data):
+        d = data["minecraft:client_entity"]["description"]
+        d.setdefault("animations", {})[clip] = f"animation.kaw.{name}.{clip}"
+        d.setdefault("scripts", {}).setdefault("animate", []).append(clip)
+    change(ctx, "rp", f"entity/{name}.entity.json", client)
+    file = f"animations/{name}.animation.json"
+    if (ctx.rp / file).is_file():
+        change(ctx, "rp", file, lambda d: d["animations"].update({f"animation.kaw.{name}.{clip}": value}))
+    else:
+        ctx.write("rp", file, {"format_version": "1.8.0", "animations": {f"animation.kaw.{name}.{clip}": value}})
+
+
+def clockwork(ctx, looks):
+    """Zahnräder und Zeiger des Stundenwächters laufen, im Zorn schneller; schläft er, stehen sie. Nach sechs Minuten ist jedes Rad ganz herum."""
+    bits, poses = looks.parts["POSES"]["hour_warden"], "query.property('kingdomsatwar:poses')"
+    on = lambda name: f"math.mod(math.floor({poses} / {2 ** bits[name]}), 2)"
+    turn = lambda speed, axis: {"rotation": [f"{speed} * query.anim_time" if i == axis else 0 for i in range(3)]}
+    always(ctx, "hour_warden", "uhrwerk", {
+        "loop": True, "animation_length": 360, "anim_time_update": f"query.anim_time + query.delta_time * (1 - {on('dormant')}) * (1 + 0.75 * {on('enraged')})",
+        "bones": {"gear_big": turn(80, 2), "gear_small": turn(-144, 2), "pgear_l": turn(64, 0), "pgear_r": turn(-64, 0), "knee_gear_l": turn(112, 2), "knee_gear_r": turn(-112, 2),
+                  **{f"orbit_{i}": turn(96 + 24 * i, 2) for i in range(3)}, "hand_minute": turn(12, 2), "hand_hour": turn(1, 2), "pendulum": {"rotation": [0, 0, "20 * math.sin(query.anim_time * 160)"]}}})
+
+
+def gear(ctx):
+    """Das Zahnrad rollt vorwärts (Halbmesser 0,65 Blöcke, 0,55 Blöcke je Tick)."""
+    always(ctx, "clock_gear", "rollen", {"loop": True, "bones": {"gear": {"rotation": ["math.mod(query.life_time * 970, 360)", 0, 0]}}})
+
+
+HANG, HALF, SWINGS, LONG, WIDE = 26, 20, 3, 14.0, 52          # wie in bp/scripts/boss/hueter/warden.js
+
+
+def pendulum(ctx):
+    """In Java wird das Pendel aus vielen Stücken gezeichnet: das Lager, dreizehn Stangen, die Klinge anderthalbmal so groß. Hier ist es ein einziges Modell;
+    es fährt aus dem Lager herab, schwingt und zieht sich wieder hinauf."""
+    file = "models/entity/clock_pendulum.geo.json"
+
+    def build(data):
+        parts = {b["name"]: b for b in data["minecraft:geometry"][1]["bones"]}
+        head = {**data["minecraft:geometry"][0]["description"], "visible_bounds_width": 32, "visible_bounds_height": 34, "visible_bounds_offset": [0, -7, 0]}
+
+        def faces(cube):
+            """Kastenabwicklung als einzelne Flächen (nur so lässt sich ein Teil vergrößern)."""
+            if isinstance(cube["uv"], dict):
+                return cube["uv"]
+            (u, v), (w, h, d) = cube["uv"], cube["size"]
+            face = lambda a, b, c, e: {"uv": [a, b], "uv_size": [c, e]}
+            return {"north": face(u + d, v + d, w, h), "south": face(u + 2 * d + w, v + d, w, h), "east": face(u, v + d, d, h), "west": face(u + d + w, v + d, d, h), "up": face(u + d, v, w, d),
+                    "down": face(u + d + w, v + d, w, -d)}
+
+        def put(cube, down=0.0, big=1.0):
+            return {"origin": [rnd(v * big - (down if i == 1 else 0), 3) for i, v in enumerate(cube["origin"])], "size": [rnd(v * big, 3) for v in cube["size"]], "uv": faces(cube)}
+        low, big = (LONG - 1.3) * 16, 1.5
+        bones = [{"name": "lage", "pivot": [0, 0, 0], "rotation": [0, 180, 0]}, {"name": "arm", "parent": "lage", "pivot": [0, 0, 0]},
+                 {"name": "cap", "parent": "arm", "pivot": [0, 0, 0], "cubes": [put(c) for c in parts["cap"]["cubes"]]},
+                 {"name": "rod", "parent": "arm", "pivot": [0, 0, 0], "cubes": [put(c, 16.0 * i) for i in range(13) for c in parts["rod"]["cubes"]]}]
+        for name, part in parts.items():
+            if name.startswith("blade"):
+                bone = {"name": name, "parent": "arm" if name == "blade" else "blade", "pivot": [rnd(v * big - (low if i == 1 else 0), 3) for i, v in enumerate(part["pivot"])],
+                        "cubes": [put(c, low, big) for c in part["cubes"]]}
+                bones.append({**bone, "rotation": part["rotation"]} if "rotation" in part else bone)
+        data["minecraft:geometry"] = [{"description": {**head, "identifier": "geometry.kaw.clock_pendulum"}, "bones": bones}]
+
+    def client(data):
+        data["minecraft:client_entity"]["description"].update({
+            "materials": {"default": "entity_emissive_alpha"}, "textures": {"default": "textures/kaw/entity/clock_pendulum"}, "geometry": {"default": "geometry.kaw.clock_pendulum"},
+            "render_controllers": ["controller.render.kaw.clock_pendulum"]})
+    change(ctx, "rp", file, build)
+    change(ctx, "rp", "entity/clock_pendulum.entity.json", client)
+    change(ctx, "rp", "render_controllers/clock_pendulum.render_controllers.json", lambda d: d.update({"render_controllers": {k: v for k, v in d["render_controllers"].items() if k.endswith("clock_pendulum")}}))
+    # Zeit in Ticks seit dem Erscheinen; der Winkel ist derselbe, mit dem das Script trifft
+    at, end = "query.life_time * 20", HANG + HALF * SWINGS
+    swing = f"{WIDE} * math.cos(math.clamp({at} - {HANG}, 0, {HALF * SWINGS}) * {180 / HALF:g})"
+    out = f"math.min(math.clamp({at} / 12, 0, 1), 1 - math.clamp(({at} - {end}) / 10, 0, 1))"
+    always(ctx, "clock_pendulum", "schwung", {"loop": True, "bones": {"arm": {"rotation": [f"-({swing})", 0, 0], "scale": [1, out, 1]}, "cap": {"rotation": [f"2 * ({swing})", 0, 0]}}})
+
+
+def die(ctx):
+    """Manuels Zwanzigseiter wirbelt im Flug um alle Achsen; liegt er (Eigenschaft „lies“), zittert er und schwillt an."""
+    lies = "query.property('kingdomsatwar:lies')"
+    spin = lambda speed, shake: f"{lies} ? ({shake} * math.clamp(variable.liegt * 2.5 - 1, 0, 1)) : math.mod(query.life_time * {speed}, 360)"
+    always(ctx, "master_die", "wurf", {"loop": True, "bones": {"die": {
+        "rotation": [spin(630, "7 * math.sin(query.life_time * 3550)"), f"{lies} ? 0 : math.mod(query.life_time * 424, 360)", spin(241, "7 * math.cos(query.life_time * 3090)")],
+        "scale": "1.5 * (1 + 0.18 * math.clamp(variable.liegt * 2.5 - 1, 0, 1))"}}})
+
+    def client(data):
+        scripts = data["minecraft:client_entity"]["description"]["scripts"]
+        scripts["initialize"] = ["variable.liegt = 0;"]
+        scripts["pre_animation"] = [f"variable.liegt = {lies} ? variable.liegt + query.delta_time : 0;"]
+
+    def server(data):
+        data["minecraft:entity"]["description"].setdefault("properties", {})["kingdomsatwar:lies"] = {"type": "bool", "default": False, "client_sync": True}
+    change(ctx, "rp", "entity/master_die.entity.json", client)
+    change(ctx, "bp", "entities/master_die.json", server)
+
+
+def master(ctx, looks):
+    """Manuel: Sein Spielleiterschirm fehlte (beim Aufzeichnen war er unsichtbar), und er winkt nur vor dem Schlund jemanden heran – nicht mitten im Kampf."""
+    name = "dungeon_master"
+    bits = looks.parts["POSES"][name]
+    for stance in ("gate", "waits", "screen"):
+        bits[stance] = len(bits)
+    poses = "query.property('kingdomsatwar:poses')"
+    on = lambda stance: f"math.mod(math.floor({poses} / {2 ** bits[stance]}), 2)"
+
+    def screen(data):
+        bones, thin = data["minecraft:geometry"][0]["bones"], (0, 0, -0.2)
+        at = [0, 0, -10]
+        bones.append({"name": "screen", "parent": "root", "pivot": at, "cubes": [box(54, 0, (-5.5, -16, -0.2), (11, 16, 1), thin, at, 4)]})
+        for side, u, x, corner in (("left", 79, 5.5, 0), ("right", 100, -5.5, -9)):
+            hinge = [x, 0, -10]
+            bones.append({"name": f"screen_{side}", "parent": "screen", "pivot": hinge, "rotation": [0, -38 if side == "left" else 38, 0], "cubes": [box(u, 0, (corner, -16, -0.2), (9, 16, 1), thin, hinge, 4)]})
+
+    def moves(data):
+        made = data["animations"]
+        idle = made[f"animation.kaw.{name}.idle"]["bones"]
+        arm, fore = [-32, 0, 22], [-30, 0, 0]
+        less = lambda channel, base: {t: [rnd(a - b, 2) for a, b in zip(v, base)] for t, v in channel.items()}
+        made[f"animation.kaw.{name}.gate"] = {"loop": True, "animation_length": made[f"animation.kaw.{name}.idle"]["animation_length"], "bones": {
+            "rightArm": {"rotation": less(idle["rightArm"]["rotation"], arm)}, "right_forearm": {"rotation": less(idle["right_forearm"]["rotation"], fore)}}}
+        idle["rightArm"]["rotation"], idle["right_forearm"]["rotation"] = ["-32 + 4 * math.sin(query.life_time * 91.7)", 0, 22], fore
+        # er wartet: die Hand am Kinn
+        made[f"animation.kaw.{name}.waits"] = {"loop": True, "bones": {"rightArm": {"rotation": [-32, 0, -52]}, "right_forearm": {"rotation": ["-64 + 6 * math.sin(query.life_time * 252)", 0, 0]}}}
+        # sein Tod: Er sinkt in die Knie, verneigt sich, der Würfel fällt zu Boden
+        fall = lambda *value: {"0": [0, 0, 0], "2.35": list(value)}
+        made[f"animation.kaw.{name}.death"] = {"animation_length": 3.5, "loop": "hold_on_last_frame", "bones": {
+            "rightArm": {"rotation": fall(44, 0, -8)}, "right_forearm": {"rotation": fall(22, 0, 0)}, "leftArm": {"rotation": fall(36, 0, -20)}, "left_forearm": {"rotation": fall(28, 0, 0)},
+            "chest": {"rotation": fall(27, 0, 0)}, "head": {"rotation": fall(24, 0, 0)}, "body": {"position": fall(0, -5, 0)}, "cape": {"rotation": fall(8, 0, 0)},
+            "die": {"position": {"0": [0, 0, 0], "0.5": [0, 1, 0], "1.1": [0, -23, 0], "1.3": [0, -19, 0], "1.5": [0, -24, 0]}},
+            "book": {"scale": {"0": [1, 1, 1], "1.35": [1, 1, 1], "1.4": [0, 0, 0]}}}}
+
+    def client(data):
+        d = data["minecraft:client_entity"]["description"]
+        for stance in ("gate", "waits"):
+            d["animations"][stance] = f"animation.kaw.{name}.{stance}"
+            d["scripts"]["animate"].append({stance: on(stance)})
+
+    def controller(data):
+        for rc in data["render_controllers"].values():
+            rc.setdefault("part_visibility", [{"*": True}]).append({"screen*": on("screen")})
+
+    def server(data):
+        data["minecraft:entity"]["description"]["properties"]["kingdomsatwar:poses"]["range"] = [0, 2 ** len(bits) - 1]
+    change(ctx, "rp", f"models/entity/{name}.geo.json", screen)
+    change(ctx, "rp", f"animations/{name}.animation.json", moves)
+    change(ctx, "rp", f"entity/{name}.entity.json", client)
+    change(ctx, "rp", f"render_controllers/{name}.render_controllers.json", controller)
+    change(ctx, "bp", f"entities/{name}.json", server)
+    looks.parts["CLIPS"].setdefault(name, {})["death"] = 70
+
+
 def run(ctx):
     particles(ctx)
     looks = Looks(ctx)
     count = gestures(ctx, looks)
     stances(ctx, looks)
     steps(ctx)
+    knight(ctx)
+    clockwork(ctx, looks)
+    gear(ctx)
+    pendulum(ctx)
+    die(ctx)
+    master(ctx, looks)
     looks.save()
     ctx.report(f"{len(THINGS)} Bilder, {count} Gesten von Hand")

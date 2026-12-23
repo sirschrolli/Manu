@@ -6,7 +6,7 @@ import { flat, rand } from "../../core/vec.js";
 import { clear, fx, give, groundY, height, isPlayer, middle, toward } from "../core/index.js";
 
 /** Bilder für fx.flat und fx.stand (in dieser Reihenfolge auch in tools/kaw/hueter.py). */
-export const THINGS = ["web", "cage", "cog", "saw", "bloom", "hand", "cocoon", "dial", "shade", "slash", "glass", "skull", "sphere", "moon", "stars", "bars"];
+export const THINGS = ["web", "cage", "cog", "saw", "bloom", "hand", "cocoon", "dial", "shade", "slash", "glass", "skull", "sphere", "glyph", "ink", "fin"];
 fx.defineShapes("hueter", THINGS);
 
 /** Klang aus [Name, Lautstärke, Tonhöhe] – oder mehrere davon. */

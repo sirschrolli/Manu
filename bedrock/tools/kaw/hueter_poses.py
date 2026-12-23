@@ -436,10 +436,17 @@ GESTURES = {
 }
 
 #: Haltungen, die beim Umwandeln fehlen: Wesen -> { Name: Knochen }. Mit „look“ folgt der Kopf dem Blick (nur, wo es das Modell nicht von selbst tut).
+#: Statt Knochen auch („clip“, Geste, Sekunde): ein festgehaltenes Bild daraus, oder („ganz“, Knochen): Winkel ab „hängt gerade“, nicht ab der Ruhehaltung.
 STANCES = {
     "crypt_king": {"awake": {"rightLeg": {"rotation": [81, -18, -4.5]}, "leftLeg": {"rotation": [81, 18, 4.5]}, "rightArm": {"rotation": [36, 0, 0]}, "leftArm": {"rotation": [36, 0, 0]}}},
     "rune_warden": {"awake": {"head": "look"}},
     "minotaur": {"awake": {"head": "look"}}, "necromancer": {"awake": {"head": "look"}},
+    # die Hüter im Schlaf: der Steinhüter zusammengesunken, Kuno mit erhobener Lanze, der Stundenwächter mitten in der Bewegung erstarrt …
+    "stone_keeper": {"dormant": ("clip", "attack_1", 1.0)}, "robber_knight": {"dormant": ("clip", "attack_1", 1.0)}, "hour_warden": {"dormant": ("clip", "attack_2", 0.1)},
+    # … Meerhexe und Seelenhirte in Trance über ihrem Stab
+    "sea_witch": {"dormant": ("ganz", {"head": [25.8, 0, 0], "leftArm": [-71.6, -43, 8.6], "rightArm": [-54.4, 25.8, 0], "staff": [54.4, 0, 0]})},
+    "soul_shepherd": {"dormant": {"head": {"rotation": [31.5, 0, 0]}, "chest": {"rotation": [8, 0, 0]}, "body": {"rotation": [2.3, 0, 0]}, "leftArm": {"rotation": [10.3, 0, 4.6]},
+                                  "rightArm": {"rotation": [5.7, 0, 0]}, "jaw": {"rotation": [-14.3, 0, 0]}}},
     # geblendet: die Linke auf dem Auge, mit der Rechten schwingt er die Keule ins Leere
     "cyclops": {"sit": {"head": "look"}, "blind": {
         "leftArm": {"rotation": [-110, 30, -18]}, "left_forearm": {"rotation": [-58, 0, 0]}, "right_forearm": {"rotation": [-17, 0, 0]},
@@ -448,4 +455,5 @@ STANCES = {
 
 #: Wer beim Tod zur Seite fällt, und wie dick er dabei liegt (Bildpunkte)
 FALLS = {"gorrak": 5, "chain_lord": 4, "ghost_captain": 4, "chorus_warden": 4, "shadow_archivist": 4, "void_keeper": 4, "thorn_queen": 4, "crypt_king": 4, "necromancer": 4, "rune_warden": 8,
-         "minotaur": 7, "troll_father": 9, "cyclops": 7, "sand_pharaoh": 5, "jackal_warden": 4, "clockmaker": 4, "brass_sentinel": 8, "fungal_colossus": 7, "mycelium_mother": 7}
+         "minotaur": 7, "troll_father": 9, "cyclops": 7, "sand_pharaoh": 5, "jackal_warden": 4, "clockmaker": 4, "brass_sentinel": 8, "fungal_colossus": 7, "mycelium_mother": 7,
+         "robber_knight": 5}

@@ -1,0 +1,66 @@
+{
+  "monster_shot thorn keeper_boulder star_web_shot soul_wisp troll_boulder": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:projectile": {
+          "ignored_entities": [
+            "kingdomsatwar:monster_shot",
+            "kingdomsatwar:thorn",
+            "kingdomsatwar:keeper_boulder",
+            "kingdomsatwar:star_web_shot",
+            "kingdomsatwar:soul_wisp",
+            "kingdomsatwar:troll_boulder",
+            "kingdomsatwar:ink_bolt",
+            "kingdomsatwar:boss_projectile"
+          ]
+        }
+      }
+    }
+  },
+  "clock_gear clock_pendulum master_die": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:physics": { "has_gravity": false, "has_collision": false },
+        "minecraft:collision_box": { "width": 0.2, "height": 0.2 },
+        "minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": false },
+        "minecraft:damage_sensor": { "triggers": [{ "cause": "all", "deals_damage": "no" }] },
+        "minecraft:fire_immune": {}
+      }
+    }
+  },
+  "master_die": { "minecraft:entity": { "components": { "minecraft:nameable": { "always_show": true, "allow_name_tag_renaming": false } } } },
+  "robber_knight": {
+    "minecraft:entity": {
+      "component_groups": {
+        "kaw:zu_fuss": { "minecraft:collision_box": { "width": 0.9, "height": 2.4 } },
+        "kaw:zu_pferd": { "minecraft:collision_box": { "width": 1.7, "height": 3.3 } }
+      },
+      "events": {
+        "kaw:zu_fuss": { "remove": { "component_groups": ["kaw:zu_pferd"] }, "add": { "component_groups": ["kaw:zu_fuss"] } },
+        "kaw:zu_pferd": { "remove": { "component_groups": ["kaw:zu_fuss"] }, "add": { "component_groups": ["kaw:zu_pferd"] } }
+      }
+    }
+  },
+  "dungeon_master": {
+    "minecraft:entity": {
+      "component_groups": {
+        "kaw:wartet": {
+          "minecraft:interact": {
+            "interactions": [
+              {
+                "on_interact": { "filters": { "test": "is_family", "subject": "other", "value": "player" }, "event": "kaw:talk", "target": "self" },
+                "swing": true,
+                "interact_text": "action.kaw.talk"
+              }
+            ]
+          }
+        }
+      },
+      "events": {
+        "kaw:talk": {},
+        "kaw:wartet_an": { "add": { "component_groups": ["kaw:wartet"] } },
+        "kaw:wartet_aus": { "remove": { "component_groups": ["kaw:wartet"] } }
+      }
+    }
+  }
+}

@@ -412,9 +412,9 @@ const GREEN = 0x5cff7a;
 const necro = kind => voice("necromancer", kind);
 const FLAME = { color: GREEN, sprite: "fire", glow: true };
 defineShot("totenfeuer", {
-  entity: "kingdomsatwar:monster_shot", look: 22, size: 0.7, radius: 1, seconds: 3, trail: "fire", push: 0.2, sound: ["particle.soul_escape", 1.6, 1.2], hit: (e, s) => both(ill("wither", s * 20), ill("weakness", s * 20))(e),
+  entity: "kingdomsatwar:monster_shot", look: 22, size: 0.7, radius: 1, seconds: 3, trail: undefined, push: 0.2, sound: ["particle.soul_escape", 1.6, 1.2], hit: (e, s) => both(ill("wither", s * 20), ill("weakness", s * 20))(e),
   burst: ({ boss }, at) => fx.burst(boss.dimension, "fire", at, { n: 20, radius: 0.4, speed: 3.2, color: GREEN, glow: true }),
-  fly: shot => shot.age % 2 === 0 && fx.burst(shot.boss.dimension, "fire", shot.at, { n: 2, radius: 0.15, speed: 0.3, size: 0.24, ticks: 9, color: GREEN, glow: true }),
+  fly: shot => shot.age % 3 === 0 && fx.burst(shot.boss.dimension, "fire", shot.at, { n: 3, radius: 0.15, speed: 0.3, size: 0.26, ticks: 10, color: GREEN, glow: true }),
 });
 const HELMETS = ["iron_helmet", "leather_helmet", "chainmail_helmet", "chainmail_helmet"];
 const dead = boss => (boss.phase > 1 ? 7 : 5);

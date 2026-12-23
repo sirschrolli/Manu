@@ -7,7 +7,11 @@
 //     box: { min: {x,y,z}, max: {x,y,z} },   // das Innere des Raums: Er verlässt es nicht, und nur wer darin ist, zählt als Gegner
 //     id: "gruft_7/ende",                    // woran du ihn wiedererkennst: kommt als `lair` in jeder Ansage zurück
 //     health: 1.25, damage: 1.15,            // Faktoren (Stufe, Meisterschaft)
+//     monsters: ["kingdomsatwar:scarab", …], // nur für Manuel: was er bei seinen Begegnungen würfelt (sonst Gegner der Gruft)
 //   }, spieler);
+//
+// Manuel („dungeon_master“) erwacht nicht von selbst: Er lacht, sagt den Spielern, dass er wartet, und kämpft, sobald ihn jemand anspricht. Vor einen
+// Schlund stellt ihn `placeManuel`, siehe manuel.js.
 //
 // `spieler`: wer hereinkam (einer, mehrere) – dann erwacht er sofort; ohne: Er schläft, bis jemand nah kommt oder ihn schlägt. Steht unter dieser `id`
 // schon einer im Raum, kommt der zurück (und erwacht, wenn `spieler` da ist); so darf man es bei jedem Betreten aufrufen.
@@ -31,10 +35,10 @@ export function startBossRoom(boss, raum, spieler) {
     found = summonBoss(kind, dimension, at, { home: at, lair: id, yaw, awaken: false, room: box, strength: { health, damage } });
     if (!found) return undefined;
     found.place(at, yaw);
-    found.def.settle?.(found, players);
+    found.def.settle?.(found, players, raum);
   }
   if (players.length && found.state === "sleep") {
-    if (found.def.enter) found.def.enter(found, players);
+    if (found.def.enter) found.def.enter(found, players, raum);
     else {
       found.awaken();
       found.target = players[0];

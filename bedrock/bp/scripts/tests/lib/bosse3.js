@@ -7,5 +7,12 @@ import { trial } from "./boss.js";
 export const trials = (t, list, { z = 400, x = 400 } = {}) => Promise.all(Object.entries(list).map(async ([name, options], i) => {
   // versetzt anfangen: Acht Spieler in einem Augenblick mag der Server nicht
   await t.wait(i * 12);
-  return trial(t, `kingdomsatwar:${name}`, { x: x + i * 130, z, size: 26, linger: 20, ...options, spots: { hieb: BODIES[name].width * 0.5 + 1, ...options.spots } });
+  return trial(t, `kingdomsatwar:${name}`, {
+    x: x + i * 130, z, size: 26, linger: 20, ...options, spots: { hieb: BODIES[name].width * 0.5 + 1, ...options.spots },
+    // zwischen den Künsten schlägt er sonst weiter zu, und der Hieb zählte für die Kunst davor
+    prepare(boss, me, art) {
+      boss.data.next = art === "hieb" ? 0 : 1e9;
+      options.prepare?.(boss, me, art);
+    },
+  });
 }));
