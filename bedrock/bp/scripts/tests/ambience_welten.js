@@ -1,18 +1,53 @@
 // Probe: Ein Spieler reist durch alle eigenen Welten und hört dort, was hingehört. (Eigene Datei, weil jede Reise ihre Zeit braucht.)
-import { GameMode } from "@minecraft/server";
+import { GameMode, Player } from "@minecraft/server";
 import { surroundings } from "../ambience/biomes.js";
 import { playing } from "../ambience/music.js";
 import { titleOf } from "../ambience/settings.js";
 import { paint } from "../ambience/vault.js";
 import { KEYS } from "../data/keys.js";
 import { ask, on } from "../core/bus.js";
+import { particleId, particlesAlive } from "../core/fx.js";
+import { AIR } from "../data/air.js";
 import { BIOMES, PROFILES } from "../data/ambience.js";
 import { WORLDS } from "../data/music.js";
+import { N, SIDE, STEP } from "../worlds/piece.js";
+import { realmOf } from "../worlds/realms.js";
 import { probe } from "./lib/probe.js";
 
 const found = [];
 on("biome_found", ({ player, id }) => found.push(`${player.id} ${id}`));
 on("achievement", ({ player, id }) => found.push(`${player.id} ${id}`));
+
+// Was in der Luft schwebt, bekommt jeder Spieler für sich. Gezählt wird, was das Spiel angenommen hat.
+const floating = new Map();
+const { spawnParticle } = Player.prototype;
+Player.prototype.spawnParticle = function (id, ...rest) {
+  const result = spawnParticle.call(this, id, ...rest);
+  if (!floating.has(this.id)) floating.set(this.id, new Set());
+  floating.get(this.id).add(id);
+  return result;
+};
+/** Diese Gegenden besucht er eigens: Dort schweben Glühwürmchen und Sporen (die Feenfunken fliegen im ganzen Feenreich). */
+const SIGHTS = { "kingdomsatwar:shadow_world": ["glimmer_meadows", "shadow_forest"] };
+/** Der nächste Ort mitten in dieser Gegend – gerechnet, denn gebaut ist dort vielleicht noch nichts. */
+async function seek(realm, from, land, wait) {
+  const want = realm.lands.indexOf(land), around = [-2, 0, 2].flatMap(a => [-2, 0, 2].map(b => a * N + b));
+  for (let r = 0; r < 8; r++) {
+    for (let i = -r; i <= r; i++) {
+      for (let j = -r; j <= r; j++) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
+        const shaping = realm.shape((Math.floor(from.x / SIDE) + i) * SIDE, (Math.floor(from.z / SIDE) + j) * SIDE);
+        let step;
+        do step = shaping.next(); while (!step.done);
+        await wait(1);
+        const { X, Z, land: lands, layers } = step.value;
+        if (layers.length > 1) continue;                             // darüber treiben Inseln: Wer von oben kommt, stünde dort
+        for (let a = 4; a < N - 4; a++) for (let b = 4; b < N - 4; b++) if (around.every(k => lands[a * N + b + k] === want)) return { x: X + a * STEP, y: from.y, z: Z + b * STEP };
+      }
+    }
+  }
+  return undefined;
+}
 
 probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player();
@@ -40,8 +75,26 @@ probe("Klänge der eigenen Welten", async ({ ok, equal, player, dimension, at, w
     equal([me.dimension.id, s.biome, playing(me)], [to, `kingdomsatwar:${land}`, day], `${to}: Es klingt nach der Gegend, in der er steht, und ihr Stück beginnt`);
     ok(KEYS.has(titleOf(me)), `${to}: „Jetzt läuft“ kennt den Titel nicht (${titleOf(me)})`);
     ok(beds.length && beds.every(bed => known.includes(bed)), `${to}: Teppiche „${beds}“, vorgesehen „${known}“ (draußen ${s.outdoor}, begraben ${s.buried}, unter Wasser ${s.under})`);
+    // schwebt um ihn, was in dieser Gegend schweben soll?
+    for (const sight of new Set([land, ...(SIGHTS[to] ?? [])])) {
+      if (sight !== land) {
+        const where = await seek(realmOf(to), me.location, sight, wait);
+        if (!ok(where, `${to}: keine Gegend „${sight}“ gefunden`)) continue;
+        await ask("travel", { player: me, to, at: where }, undefined);
+        // der nächste ebene Platz kann schon jenseits der Grenze liegen
+        if (ask("land", { dimension: to, ...me.location }, undefined) !== sight) me.teleport({ ...where, y: (me.dimension.getTopmostBlock(where)?.y ?? me.location.y) + 1 });
+        for (let i = 0; i < 40 && surroundings(me).biome !== `kingdomsatwar:${sight}`; i++) await wait(10);
+      }
+      const here = surroundings(me).biome, wanted = (AIR[here] ?? []).map(([name]) => name).filter(name => name !== "underwater").map(particleId);
+      equal(here, `kingdomsatwar:${sight}`, `${to}: angekommen in`);
+      floating.set(me.id, new Set());
+      const missing = () => wanted.filter(id => !floating.get(me.id).has(id));
+      for (let i = 0; i < 15 && missing().length; i++) await wait(10);
+      equal(missing(), [], `${sight}: Das soll dort schweben und tut es nicht`);
+      console.warn(`[KAW] LUFT ${sight}: ${[...floating.get(me.id)].join(", ") || "nichts"} (vorgesehen: ${wanted.join(", ") || "nichts"}; vor ihm leben ${Math.round(particlesAlive(me))})`);
+    }
   }
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { dimension });
   for (let i = 0; i < 20 && surroundings(me).dimension !== dimension.id; i++) await wait(10);
   equal([surroundings(me).dimension, playing(me)], [dimension.id, ""], "zurück in der Oberwelt ist beides vorbei");
-}, { seconds: 240 });
+}, { seconds: 360 });

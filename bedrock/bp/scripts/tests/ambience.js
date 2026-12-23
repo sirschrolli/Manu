@@ -246,8 +246,8 @@ probe("Musik der Kämpfe", async ({ ok, equal, player, dimension, at, wait }) =>
 function ears(dimension, at, settings = {}) {
   const heard = [], beds = new Map();
   const saved = { "kaw:sounds": JSON.stringify(settings) };
-  return {
-    id: `papier${++papers}`, name: "Papier", isValid: true, isInWater: false, dimension, location: at, heard, beds, getDynamicProperty: key => saved[key],
+  const paper = {
+    id: `papier${++papers}`, typeId: "minecraft:player", name: "Papier", isValid: true, isInWater: false, dimension, location: at, heard, beds, getDynamicProperty: key => saved[key],
     setDynamicProperty: (key, value) => void (saved[key] = value), getHeadLocation: () => ({ x: at.x, y: at.y + 1.6, z: at.z }),
     fogSettings: { remove() {}, push() {}, getTags: () => [] }, getViewDirection: () => ({ x: 1, y: 0, z: 0 }), drifting: [], spawnParticle(id) { this.drifting.push(id); },
     playSound(id, { volume, location, pitch, loopCount }) {
@@ -257,6 +257,8 @@ function ears(dimension, at, settings = {}) {
       return bed;
     },
   };
+  particleWish(paper, 1, Infinity);                                  // vor ihr vergehen Stunden in einem Tick: So viele Teilchen auf einmal nähme kein Gerät
+  return paper;
 }
 const minutes = (player, from, n) => {
   for (let now = from; now < from + n * 1200; now += 40) listen(player, now);
@@ -341,7 +343,6 @@ probe("Klänge der Biome", async ({ ok, equal, dimension, at, wait }) => {
   equal([...outside.beds.keys()].sort(), ["kaw.ambient.bed.void_hum", "kaw.ambient.bed.void_wind"], "in der Leere summt es");
   ok(/void|star_song|sparkle|rock_grind|deep_moan/.test(outside.heard[0]?.id), `Gruß der Leere: ${outside.heard[0]?.id}`);
   const off = ears(place("kingdomsatwar:fae_realm", "kingdomsatwar:fae_realm"), here, { biomes: 0 });
-  await wait(15);                                                    // der Teilchenvorrat füllt sich in wirklichen Ticks
   minutes(off, 0, 1);
   equal(off.heard.length + off.beds.size, 0, "Regler auf null: Stille");
   equal([off.drifting.length, off.drifting[0]], [30, "kingdomsatwar:fae_spark"], "die Feenfunken schweben trotzdem, alle zwei Sekunden");
