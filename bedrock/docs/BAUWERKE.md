@@ -94,6 +94,14 @@ Stolpersteine: `Block.isSolid` gibt es nur in Versuchsfassungen (sonst immer und
 `world/ground.js`. Der zweite Wert von `getTopmostBlock` ist die Höhe, von der aus **abwärts** gesucht wird. Ein simulierter Spieler lädt keine Chunks. Sand und Kies ohne festen Grund fallen sofort;
 der Umwandler legt ihnen Sandstein oder Andesit unter. Schichtweises Setzen (`animationMode`) lässt Türen, Laternen und Ranken abfallen.
 
+## Was in echten Welten gespeichert ist
+
+Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetzt fest:
+
+- **Die Nummern der Spielarten**: Ein Ort merkt sich nur Art und Nummer (`entry.v`). Neue Spielarten kommen ans Ende, keine fällt weg, keine tauscht den Platz.
+- **Die Landformeln** in `worlds/*.js` (Rauschen, Höhen, Gegenden): Eine Änderung gäbe Kanten zwischen altem und neuem Land.
+- **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte), `kaw:boden/<welt>/…` (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:sterne`.
+
 ## Prüfen
 
 - `TESTS=tore` jedes Tor für sich hin und zurück, gebrochener Rahmen, Ankunft im Gedränge; `TESTS=welten` Ankunft, Land im Umkreis, Sturz in allen fünf Welten.

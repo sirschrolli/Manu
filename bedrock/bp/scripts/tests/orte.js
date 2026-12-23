@@ -88,7 +88,8 @@ probe("Orte", async ({ ok, equal, player, dimension, at, wait }) => {
   me.setGameMode("Creative");
   const nest = find("nature_dragon_lair");
   me.teleport({ x: nest.x + 100, y: 180, z: nest.z });
-  await wait(50);
+  // (nach Nestern sieht die Geschichte nur alle drei Sekunden)
+  for (let i = 0; i < 14 && !own.of(me).found.includes("nature"); i++) await wait(10);
   ok(own.of(me).found.includes("nature") && lair("nature").center, "Nest entdeckt");
   // --- alle Orte aufdecken
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });

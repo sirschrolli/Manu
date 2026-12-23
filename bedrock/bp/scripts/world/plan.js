@@ -19,6 +19,8 @@ import { findSpot, reach } from "./spot.js";
 const EDGE = 16;
 /** So nah an den Rand eines Feldes muss jemand kommen, damit es bebaut wird */
 const NEAR = 128;
+/** So weit hält sich eine Art von ihresgleichen fern (Java: fast die halbe Breite ihres Rasters): Nicht drei Schmugglerhöhlen an einem Strand */
+const SAME = 800, SAME_DEEP = 560;
 /** Um den Einstiegspunkt der Welt bleibt es ruhig */
 const CALM = 60;
 const queue = new Map(), later = new Map();
@@ -176,17 +178,18 @@ async function develop(name, cx, cz) {
   const luck = dice.next(), depth = dice.next();
   // erst nur eine Ecke laden: Welches Biom ist das, und was käme hier in Frage?
   let kinds = [], deep;
+  const rare = (kind, far = SAME) => !placesNear(dimension, { x, z }, far, kind, true).length;
   await withLoaded(dimension, { x0: x - 8, z0: z - 8, x1: x + 8, z1: z + 8 }, () => {
     const relief = new Relief(dimension), top = relief.at(x, z)?.y ?? 64, biome = biomeAt(dimension, x, top, z);
     const lots = rules.biomes?.[biome];
     if (sure) kinds = [sure.k];
-    else if (lots && luck < lots[0] && Math.hypot(x, z) > CALM + 60) kinds = dice.order(lots[1]).slice(0, 5);
+    else if (lots && luck < lots[0] && Math.hypot(x, z) > CALM + 60) kinds = dice.order(lots[1]).filter(kind => rare(kind)).slice(0, 5);
     trace("Feld", cx, cz, biome, "Los", luck.toFixed(2), "von", lots?.[0], kinds.join(","));
     const under = rules.deep?.[biomeAt(dimension, x, -30, z)] ?? rules.deep?.[biome];
-    if (under && depth < under[0]) deep = dice.order(under[1])[0];
+    if (under && depth < under[0]) deep = dice.order(under[1]).find(kind => rare(kind, SAME_DEEP));
   });
   // am Ufer: was an die Wasserkante gehört, kommt vor allem anderen
-  const shore = sure ? undefined : await work(findShore(dimension, rules.shore, x, z, area, dice), "Ufersuche");
+  const shore = sure ? undefined : await work(findShore(dimension, rules.shore, x, z, area, dice, rare), "Ufersuche");
   if (shore) kinds = [shore.kind, ...kinds];
   if (kinds.length || deep) {
     const r = Math.min(124, Math.max(0, ...kinds.slice(0, 4).map(reach)) + 40), mid = shore ?? { x, z }, around = [[mid.x, mid.z, r]];
@@ -247,13 +250,14 @@ function* move(name, dimension, entry, cx, cz) {
 }
 
 /** Sucht in der Nähe einen Strand, ohne etwas zu laden. */
-function* findShore(dimension, lots, x, z, area, dice) {
+function* findShore(dimension, lots, x, z, area, dice, rare) {
   if (!lots) return undefined;
   for (const [biome, [chance, list]] of Object.entries(lots)) {
     const at = biomeNear(dimension, biome, x, z, 128);
     yield;
     if (!at || at.x < area.x0 + 24 || at.x > area.x1 - 24 || at.z < area.z0 + 24 || at.z > area.z1 - 24) continue;
-    if (dice.next() < chance) return { kind: dice.order(list)[0], x: Math.round(at.x), z: Math.round(at.z) };
+    const kind = dice.next() < chance ? dice.order(list).find(k => rare(k)) : undefined;
+    if (kind) return { kind, x: Math.round(at.x), z: Math.round(at.z) };
   }
   return undefined;
 }
@@ -376,14 +380,28 @@ export async function nearest(kind, dimension, location, { within = 1500, reach:
       if (at && d <= most && (!best || d < best.d)) best = { ...at, d };
       return Boolean(at);
     };
-    // in Ringen um den Ort: von jedem Punkt aus das nächste passende Biom, und dort ein freies Feld
-    for (let ring = 0; ring * RING <= most; ring++) {
+    // erst das Einfache: von hier aus das nächste jeder Art Land; meist ist dort (oder gleich daneben) noch ein Feld frei
+    for (const size of [768, 1536, FARTHEST]) {
+      if (size > most && size !== 768) break;
+      for (const biome of RULES.homes[kind] ?? []) {
+        const at = biomeNear(dimension, biome, location.x, location.z, size);
+        yield;
+        if (best?.d < RING / 2) break;
+        if (!at || consider(cell(at.x), cell(at.z), at)) continue;
+        for (const [i, j] of AROUND) if (consider(cell(at.x) + i, cell(at.z) + j)) break;
+        yield;
+        if (best?.d < RING / 2) break;
+      }
+      if (best) return reserve(name, kind, best.x, best.z);
+    }
+    // alles vergeben: in Ringen um den Ort, von jedem Punkt aus das nächste passende Biom, und dort ein freies Feld
+    for (let ring = 1; ring * RING <= most; ring++) {
       if (best && best.d < (ring - 1) * RING) break;
-      const count = ring ? ring * 6 : 1;
+      const count = ring * 6;
       for (let k = 0; k < count; k++) {
         const a = (k / count) * Math.PI * 2, x = location.x + Math.cos(a) * ring * RING, z = location.z + Math.sin(a) * ring * RING;
         for (const biome of RULES.homes[kind] ?? []) {
-          const at = biomeNear(dimension, biome, x, z, ring ? RING * 0.6 : RING);
+          const at = biomeNear(dimension, biome, x, z, RING * 0.6);
           yield;
           if (!at || consider(cell(at.x), cell(at.z), at)) continue;
           for (const [i, j] of AROUND) {

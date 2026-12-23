@@ -171,7 +171,7 @@ const footing = new Map(), airborne = new Map();
 whileWorn("Sternwandler", 2, own => own.sets.starwalker === 4, player => (plays(player) ? starwalk(player) : airborne.delete(player.id)), player => airborne.delete(player.id));
 function starwalk(player) {
   const { dimension, location: at } = player;
-  if (player.isOnGround && system.currentTick % 10 < 2 && isFirm(dimension.getBlock(up(at, -0.3)))) footing.set(player.id, { dimension: dimension.id, at: { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 } });
+  if (player.isOnGround && system.currentTick % 10 < 2 && at.y > dimension.heightRange.min && isFirm(dimension.getBlock(up(at, -0.3)))) footing.set(player.id, { dimension: dimension.id, at: { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 } });
   const air = inAir(player) ? (airborne.get(player.id) ?? 0) + 2 : 0;
   airborne.set(player.id, air);
   const depth = ["the_void", "the_abyss"].includes(realm(dimension)) ? -32 : dimension.heightRange.min - 4;

@@ -189,6 +189,7 @@ export async function landscape(kind, { dimension, x, y, z }) {
     return g && isNatural(g.id) && Boolean(g.water) === sea ? g.y : undefined;
   };
   await work(drape(zone.name, zone, { dimension, x, z }, height, !sea), "Landschaft");
+  await sweep(dimension, [x0, -60, z0, x1, 60, z1], x, y, z);
 }
 
 /** Ein Dorf: Jedes Haus bekommt seine eigene Höhe, die Wege folgen dem Land. Gibt die Höhen der Bauteile zurück (0 = wie im Muster). */
