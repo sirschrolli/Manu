@@ -40,7 +40,8 @@ VINES = {"glow_vines": {"side": "Down", "rate": 0.08}, "glimmer_vines": {"side":
          "giant_kelp": {"side": "Up", "rate": 0.14, "water": True}}
 FALLS = {"ash_block", "rubble", "abyssal_sand", "shadow_sand", "drift_sand"}
 #: Was man einfach überbaut (in Java „replaceable“). Riesentang und Leuchtalgen fehlen: Das Wasser um sie herum spülte sie sonst fort (beobachtet).
-REPLACED = {"shadow_sprouts", "pale_grass", "fae_sprouts", "ender_fern", "moon_fern", "fresh_ash"}
+#: Auch der Mondfarn fehlt: Räumt das Spiel einen zweiteiligen Block beiseite, verschwindet der neue gleich mit.
+REPLACED = {"shadow_sprouts", "pale_grass", "fae_sprouts", "ender_fern", "fresh_ash"}
 #: Was Strom spürt
 CONSUMER = {"minecraft:redstone_consumer": {"min_power": 0}}
 

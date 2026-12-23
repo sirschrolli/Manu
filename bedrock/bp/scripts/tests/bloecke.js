@@ -37,14 +37,11 @@ probe("Blöcke: stapeln", async ({ ok, equal, player, dimension: d, at, wait }) 
   put(d, spot(at, 2, -1, 3), "shadow_grass");
   await act("useOnBlock", 0, spot(at, 2, -1, 3), "Up"); await wait(10);
   equal(id(d, spot(at, 2, -1, 3)), "shadow_farmland", "gepflügt");
-  // Gras und Farn weichen, wenn man dorthin baut – der hohe ganz
+  // Gras weicht, wenn man dorthin baut
   hold(me, "minecraft:stone", 8);
   put(d, spot(at, -2, -1, 3), "shadow_grass"); put(d, spot(at, -2, 0, 3), "shadow_sprouts");
   await act("useOnBlock", 0, spot(at, -2, 0, 3), "Up"); await wait(10);
   equal([id(d, spot(at, -2, 0, 3)), id(d, spot(at, -2, 1, 3))], ["stone", "air"], "Schattenhalme weichen");
-  put(d, spot(at, -4, -1, 3), "shadow_grass"); put(d, spot(at, -4, 0, 3), "moon_fern", { "minecraft:multi_block_part": 0 }); put(d, spot(at, -4, 1, 3), "moon_fern", { "minecraft:multi_block_part": 1 }); await wait(4);
-  await act("useOnBlock", 0, spot(at, -4, 0, 3), "Up"); await wait(10);
-  equal([id(d, spot(at, -4, 0, 3)), id(d, spot(at, -4, 1, 3))], ["stone", "air"], "Mondfarn weicht ganz");
 }, { seconds: 60 });
 
 probe("Blöcke: verbinden und stützen", async ({ ok, equal, player, dimension: d, at, wait }) => {
@@ -266,3 +263,25 @@ probe("Blöcke: abbauen", async ({ ok, equal, player, dimension: d, at, wait }) 
   }
   put(d, spot(at, 0, -1), "minecraft:stone");
 }, { seconds: 180 });
+
+// Im Wasser: die heiße Quelle trägt hinauf, Mondseerosen schwimmen, Meeresblöcke behalten ihr Wasser; dazu unsere Blumen im Topf.
+probe("Blöcke: Wasser und Töpfe", async ({ ok, equal, player, dimension: d, at, wait }) => {
+  const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z - 3.5 } });
+  me.addEffect("water_breathing", 4000); me.addEffect("fire_resistance", 4000);
+  const x = at.x + 6, z = at.z + 4;
+  d.runCommand(`fill ${x - 2} ${at.y} ${z - 2} ${x + 2} ${at.y + 9} ${z + 2} glass`); d.runCommand(`fill ${x - 1} ${at.y + 1} ${z - 1} ${x + 1} ${at.y + 9} ${z + 1} water`);
+  put(d, { x, y: at.y, z }, "hydrothermal_vent"); put(d, { x: x - 1, y: at.y + 1, z: z - 1 }, "purple_sea_anemone"); d.getBlock({ x: x - 1, y: at.y + 1, z: z - 1 }).setWaterlogged(true);
+  me.teleport({ x: x + 0.5, y: at.y + 1.3, z: z + 0.5 }); await wait(70);
+  ok(me.location.y - at.y > 5, `die Quelle trägt ihn nicht: ${(me.location.y - at.y).toFixed(1)}`);
+  ok(d.getBlock({ x: x - 1, y: at.y + 1, z: z - 1 }).isWaterlogged && id(d, { x: x - 1, y: at.y + 1, z: z - 1 }) === "purple_sea_anemone", "Anemone steht nass");
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z - 3.5 }); await wait(10);
+  d.runCommand(`fill ${at.x} ${at.y - 1} ${at.z} ${at.x + 1} ${at.y - 1} ${at.z + 1} water`); hold(me, K + "moon_lily", 2); await wait(6);
+  await act("useOnBlock", 0, spot(at, 0, -1), "Up"); await wait(10);
+  equal([id(d, at), held(me)], ["moon_lily", 1], "Mondseerose auf dem Wasser");
+  d.runCommand(`fill ${at.x} ${at.y - 1} ${at.z} ${at.x + 1} ${at.y} ${at.z + 1} air`); d.runCommand(`fill ${at.x} ${at.y - 1} ${at.z} ${at.x + 1} ${at.y - 1} ${at.z + 1} stone`);
+  put(d, spot(at, -2), "minecraft:flower_pot"); hold(me, K + "ender_bell", 2); await wait(12);
+  await act("useOnBlock", 0, spot(at, -2), "North"); await wait(10);
+  ok(held(me) === 1, `Enderglocke im Topf: noch ${held(me)} in der Hand, da steht ${id(d, spot(at, -2))}`);
+  put(d, spot(at, -4), "potted_ender_bell"); hold(me); await wait(4); await act("interactBlock", spot(at, -4), "North"); await wait(8);
+  equal(id(d, spot(at, -4)), "flower_pot", "Antippen nimmt die Enderglocke heraus");
+}, { seconds: 90 });

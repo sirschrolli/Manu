@@ -1,13 +1,13 @@
 // Funken, Rauch und fallende Blätter: was in Java jeder Block für sich zeichnet (animateTick). Hier schaut das Spiel einmal je Sekunde nach,
 // welche dieser Blöcke um einen Spieler stehen, und verteilt ihre Teilchen auf die nächste Sekunde – so kostet auch ein Feenwald fast nichts.
 //
-//   near(player)   die zuletzt gefundenen Blöcke: [{ id, at }]
+//   around(player)   die zuletzt gefundenen Blöcke: [{ id, at }]
 import { BlockVolume } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
 import { every } from "../core/time.js";
 import { chance } from "../core/vec.js";
-import { after, look as see } from "./careful.js";
+import { after, look as see, near } from "./careful.js";
 import { FACES as SIDES, next, STEP } from "./ground.js";
 
 const WIDE = 10, HIGH = 6, COLUMN = 20;
@@ -36,6 +36,8 @@ const seam = b => {
   const s = STEP[side], along = v => 0.5 + v * 0.55 + (v ? 0 : (Math.random() - 0.5) * 0.8);
   return { x: along(s.x), y: along(s.y), z: along(s.z) };
 };
+/** Steht über dem Block in dieser Höhe Wasser? (Blasensäule der heißen Quellen) */
+const near_water = (b, y) => near(b, 0, Math.floor(y), 0)?.typeId === "minecraft:water";
 /** Farbe der sechs Elemente */
 const COLORS = { fire: 0xff6a1a, ice: 0x9fe8ff, lightning: 0xffe94a, nature: 0x7fe05a, earth: 0xc8a070, water: 0x4fd0f0 };
 const dust = (color, size = 0.7) => () => ({ color: Array.isArray(color) ? color[Math.random() < 0.5 ? 0 : 1] : color, size });
@@ -56,7 +58,7 @@ const SPARKS = {
   star_vines: [["end_rod", 30, middle, rise(-0.01)]], glow_vines: [["glow", 30, middle, rise(-0.01)]], glimmer_vines: [["glow", 30, middle, rise(-0.01)]],
   ember_vent: [["campfire_cosy_smoke", 1, box(0.3, 1, 0.3, 0.4, 0.5, 0.4), rise(0.06), air("Up")], ["lava", 4, box(0.5, 1, 0.5, 0, 0, 0), undefined, air("Up")],
     ["flame", 6, box(0.35, 1.05, 0.35, 0.3, 0, 0.3), rise(0.03), air("Up")]],
-  hydrothermal_vent: [["vent_smoke", 1, box(0.35, 1.02, 0.35, 0.3, 0, 0.3), rise(0.07)], ["bubble_column_up", 2, box(0.25, 1.02, 0.25, 0.5, 0, 0.5), rise(0.05)]],
+  hydrothermal_vent: [["vent_smoke", 1, box(0.35, 1.02, 0.35, 0.3, 0, 0.3), rise(0.07)], ["bubble_column_up", 0.6, b => { const y = r(1, 9); return near_water(b, y) ? { x: r(0.2, 0.6), y, z: r(0.2, 0.6) } : undefined; }, rise(0.3), always]],
   charged_stormstone: [["electric_spark", 10, top, rise(0.05), air("Up")]], icicle: [["snowflake", 40, box(0.45, 0.1, 0.45, 0.1, 0, 0.1), rise(-0.02), air("Down")]],
   quicksand: [["block", 12, top, { block: "kingdomsatwar:quicksand", motion: { x: 0, y: 0.08, z: 0 } }, air("Up")]], quagmire: [["block", 12, top, { block: "kingdomsatwar:quagmire", motion: { x: 0, y: 0.08, z: 0 } }, air("Up")]],
   heart_crystal_formation: [["dust", 3, box(0.25, 0.3, 0.25, 0.5, 0.6, 0.5), dust([0xff3b5c, 0xffb3c1], 0.6)], ["heart", 40, box(0.5, 1, 0.5, 0, 0, 0), rise(0.02)]],
@@ -102,7 +104,7 @@ const NOISES = {
 };
 
 const found = new Map();
-export const near = player => found.get(player.id) ?? [];
+export const around = player => found.get(player.id) ?? [];
 
 function scan(player) {
   const { x, y, z } = player.location, { dimension } = player, { min, max } = dimension.heightRange, list = [];
@@ -116,7 +118,7 @@ function scan(player) {
     }
   };
   look({ x: cx - WIDE, y: Math.max(min, cy - HIGH + 1), z: cz - WIDE }, { x: cx + WIDE, y: Math.min(max - 1, cy + HIGH + 1), z: cz + WIDE }, TYPES);
-  look({ x: cx - 3, y: Math.max(min, cy - COLUMN), z: cz - 3 }, { x: cx + 3, y: Math.min(max - 1, cy - HIGH), z: cz + 3 }, ["kingdomsatwar:lift_crystal"]);
+  look({ x: cx - 3, y: Math.max(min, cy - COLUMN), z: cz - 3 }, { x: cx + 3, y: Math.min(max - 1, cy - HIGH), z: cz + 3 }, ["kingdomsatwar:lift_crystal", "kingdomsatwar:hydrothermal_vent"]);
   found.set(player.id, list);
   let left = MOST;
   const start = Math.floor(Math.random() * list.length);

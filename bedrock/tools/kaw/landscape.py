@@ -315,7 +315,7 @@ class Landscape:
                                                                                        "may_replace": WATER})
             parts.append(self.world.feature(f"{name}_{part}", "scatter_feature", {"places_feature": one, "distribution": {
                 "iterations": f"math.max(0, {top})" if part == "stem" else 1, "x": 0, "z": 0,
-                "y": {"distribution": "fixed_grid", "extent": [0, 63], "step_size": 1, "grid_offset": 0} if part == "stem" else top}}))
+                "y": {"distribution": "fixed_grid", "extent": [0, 63], "step_size": 1, "grid_offset": 0} if part == "stem" else f"{top} > 1 ? {top} : -999"}}))
         return self.world.feature(name, "aggregate_feature", {"features": parts})
 
     def _kelp_forest(self, name, java, placement, biomes, spots) -> None:
@@ -326,8 +326,12 @@ class Landscape:
         kinds += [[self.column(f"{name}_kelp_{n}", kelp, kelp, n), round((1 - java["giant_share"]) * 25)] for n in (3, 4, 5, 7)]
         some = self.world.feature(f"{name}_one", "weighted_random_feature", {"features": kinds})
         bell = {"distribution": "gaussian", "extent": [-10, 10]}
-        stems = self.world.feature(f"{name}_stems", "scatter_feature", {"places_feature": some, "distribution": {
-            "iterations": 110, "coordinate_eval_order": "xzy", "x": bell, "z": bell, "y": f"{SURFACE} - {SEA_FLOOR} >= 5 ? {SEA_FLOOR} - v.originy : -999"}})
+        # („q.above_top_solid“ taugt hier nicht für die Höhe: Nach jedem Stängel stimmt sie an der gespiegelten Stelle des Chunks – x und z vertauscht –
+        # nicht mehr, und es bliebe nur eine schwebende Spitze. Darum sucht sich jede Säule den Grund selbst.)
+        floor = self.world.feature(f"{name}_floor", "snap_to_surface_feature", {"feature_to_snap": some, "vertical_search_range": 9, "surface": "floor",
+                                                                                 "allow_air_placement": False, "allow_underwater_placement": True, "allowed_surface_blocks": SEABED})
+        stems = self.world.feature(f"{name}_stems", "scatter_feature", {"places_feature": floor, "distribution": {
+            "iterations": 110, "coordinate_eval_order": "xzy", "x": bell, "z": bell, "y": 0}})
         grass = self.scattered(f"{name}_grass", [("minecraft:seagrass", 1)], 60, 10, SEABED, wet=True)
         self.world.rule(name + "_rule", self.world.feature(name, "aggregate_feature", {"features": [stems, grass]}), biomes, "after_surface_pass", spots)
 

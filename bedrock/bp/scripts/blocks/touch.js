@@ -9,7 +9,7 @@ import { chance } from "../core/vec.js";
 import { creative, family, fireproof, isPlayer, spectator } from "../gear/lib.js";
 import { brick, look, quietly } from "./careful.js";
 import { hatch } from "./nest.js";
-import { near } from "./sparkle.js";
+import { around } from "./sparkle.js";
 import { set, short } from "./ground.js";
 
 const THORNPROOF = new Set(["thorn_wight", "moth_queen", "moon_moth", "miss_mystik", "mystik_image", "thorn_queen"]);
@@ -69,11 +69,18 @@ function sink(e, b, moving) {
 }
 /** Wer gerade versinkt: jeden Tick ein kleiner Zug, damit es gleichmäßig geht (gemessen: 0,017 Blöcke je Tick, in Bewegung 0,005, beim Springen hinauf 0,04). */
 const stuck = new Map(), STILL = -0.003, MOVING = 0.002, STRUGGLE = 0.058;
+/** … und wer in der Blasensäule einer heißen Quelle schwimmt, den trägt sie hinauf (geduckt taucht man darin hinab). */
+const COLUMN = 0.17;
 let tug;
 function pull() {
-  for (const [id, { player, until }] of stuck) {
+  for (const [id, { player, until, vent }] of stuck) {
     if (!player.isValid || system.currentTick > until) {
       stuck.delete(id);
+      continue;
+    }
+    if (vent) {
+      const { x, z } = player.location;
+      if (player.isInWater && !player.isSneaking && Math.abs(vent.x + 0.5 - x) < 0.8 && Math.abs(vent.z + 0.5 - z) < 0.8) player.applyKnockback({ x: 0, z: 0 }, COLUMN);
       continue;
     }
     const { x, y } = player.inputInfo.getMovementVector();
@@ -143,12 +150,19 @@ every(20, () => {
 /** Im Umkreis eines Schwebekristalls ist alles leicht; über einem Hubkristall steigt man auf (geduckt sinkt man wieder). */
 function lift(player) {
   const { x, y, z } = player.location;
-  for (const { id, at } of near(player)) {
+  for (const { id, at } of around(player)) {
     if (id === "kingdomsatwar:spider_eggs") {
       hatch(player, player.dimension, at);
       continue;
     }
     const dx = at.x + 0.5 - x, dy = at.y + 0.5 - (y + 0.9), dz = at.z + 0.5 - z;
+    if (id === "kingdomsatwar:hydrothermal_vent") {
+      if (dy < 0 && dx * dx + dz * dz < 2.5 && player.isInWater && !stuck.has(player.id)) {
+        stuck.set(player.id, { player, until: system.currentTick + 22, vent: at });
+        tug ??= system.runInterval(guard("Treibsand", pull), 1);
+      }
+      continue;
+    }
     if (id === "kingdomsatwar:float_crystal" && dx * dx + dy * dy + dz * dz <= 49) {
       effect(player, "slow_falling", 30, 0, false);
       effect(player, "jump_boost", 30, 3, false);

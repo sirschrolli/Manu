@@ -66,6 +66,12 @@ def nearest(color: str) -> str:
     return min(CODES, key=far)
 
 
+#: Die Namen der sechzehn Farben (in Java Texte von Minecraft)
+DYES = {"white": ("Weiß", "White"), "orange": ("Orange", "Orange"), "magenta": ("Magenta", "Magenta"), "light_blue": ("Hellblau", "Light Blue"), "yellow": ("Gelb", "Yellow"),
+        "lime": ("Hellgrün", "Lime"), "pink": ("Rosa", "Pink"), "gray": ("Grau", "Gray"), "light_gray": ("Hellgrau", "Light Gray"), "cyan": ("Türkis", "Cyan"),
+        "purple": ("Violett", "Purple"), "blue": ("Blau", "Blue"), "brown": ("Braun", "Brown"), "green": ("Grün", "Green"), "red": ("Rot", "Red"), "black": ("Schwarz", "Black")}
+
+
 class Texts:
     def __init__(self, ctx):
         self.ctx = ctx
@@ -87,6 +93,8 @@ class Texts:
             return ROMAN[int(m[1])]
         if m := re.fullmatch(r"potion\.potency\.(\d+)", key):
             return ROMAN[int(m[1]) + 1]
+        if m := re.fullmatch(r"color\.minecraft\.(\w+)", key):
+            return DYES[m[1]][i]
         self.ctx.warn(f"Text ohne Übersetzung: {key}")
         return key
 

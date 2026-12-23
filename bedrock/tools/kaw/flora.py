@@ -74,8 +74,8 @@ FOOTING = {
 #: Worauf Pflanzen von Minecraft hier stehen
 SOIL = {"short_grass": _GREEN, "poppy": _GREEN, "tall_grass": _GREEN, "fern": _GREEN, "dandelion": _GREEN, "melon": _GREEN, "dead_bush": {"tags": ["sand"]},
         "crimson_roots": {"names": ["minecraft:crimson_nylium", "minecraft:grass_block"]}}
-#: Das macht das Land selbst (bp/scripts/worlds)
-ELSEWHERE = re.compile(r"/ore_|fae/(mondhain|mystik_stage|moonstone_quarry)$")
+#: Das macht das Land selbst (bp/scripts/worlds); die Korallen stehen unten bei `extra`
+ELSEWHERE = re.compile(r"/ore_|fae/(mondhain|mystik_stage|moonstone_quarry)$|/coral_gardens$")
 #: Reihenfolge auf einer Scholle: erst, was den Boden ändert, dann Großes (von klein nach groß, damit der Riese ganz bleibt), dann Kleines
 FIRST = {"fae_ruin": 0, "void_ruin": 0, "stardust_crater": 0, "bone_arch": 1, "ocean_vent_fields": 1}
 ORDER = {"ring": 2, "bridge": 3, "thicket": 80, "crystals": 81, "vein": 82, "kelp": 83, "bed": 84, "reeds": 85, "patch": 86, "vines": 90}

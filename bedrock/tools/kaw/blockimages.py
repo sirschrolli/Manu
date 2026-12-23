@@ -34,8 +34,9 @@ VANILLA = {
 #: Bewegte Bilder von Minecraft: Dauer eines Bildes in Ticks und, wo nötig, die Reihenfolge
 # Bewegte Bilder, die Minecraft unter diesem Schlüssel selbst schon ablaufen lässt
 GAME_KEYS = {"fire_0": "fire_0", "fire_1": "fire_1", "campfire_fire": "campfire_fire", "campfire_log_lit": "campfire_log_lit"}
-# Bilder, die langsamer laufen dürfen, und solche, die stillstehen (siehe `_flipbook`)
-SLOWER = ("arcane_barrier", "_glow", "static_block", "error_core")
+# Wie viele Ticks ein Bild mindestens steht (siehe `_flipbook`; das erste passende Stück des Namens gilt), und was ganz stillsteht
+SLOWER = {"dungeon_gate": 4, "dungeon_exit": 5, "_portal": 4, "tide_gate": 4, "_rift": 4, "flame_altar": 4, "flamme": 4, "static_block": 4, "error_core": 6, "arcane_barrier": 6,
+          "giant_kelp": 6, "clockwork": 6, "cauldron": 6, "soul_bell": 6, "tentacles": 8, "_glow": 8, "quicksand": 10, "quagmire": 10}
 STILL = ("brew_liquid",)
 #: Diese Bilder von Minecraft haben Löcher
 VANILLA_CUTOUT = {"torch", "campfire_fire", "candle_lit", "rose_bush_top", "flowering_azalea_leaves", "flower_pot", "fire_0", "fire_1", "campfire_log_lit",
@@ -159,8 +160,9 @@ class Images:
         """
         order = [f["index"] if isinstance(f, dict) else f for f in move.get("frames", ())]
         ticks = max(2, move.get("frametime", 1))
-        if any(part in key for part in SLOWER):
-            ticks = max(4, ticks)
+        ticks = max(ticks, next((least for part, least in SLOWER.items() if part in key), 2))
+        # (beim Nachbauen über einem fertigen Paket steht das Bild schon in der Liste)
+        self.ctx.flipbooks[:] = [f for f in self.ctx.flipbooks if f["atlas_tile"] != key]
         self.ctx.flipbooks.append({"flipbook_texture": path, "atlas_tile": key, "ticks_per_frame": ticks,
                                    **({"frames": order} if order else {}), "blend_frames": False})
 
