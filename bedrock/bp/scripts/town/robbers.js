@@ -11,4 +11,4 @@ answer("wanted", ({ from, radius }) => {
   return gang && { name: gangName(gang), reward: gang.reward, x: gang.x, z: gang.z };
 });
 /** Alle Lager ringsum, solange das Kopfgeld nicht ausgezahlt ist. */
-answer("camps", ({ from, radius }) => near(from, radius).filter(({ s }) => s < CLOSED).map(gang => ({ name: gangName(gang), x: gang.x, z: gang.z, reward: gang.reward, state: ["waiting", "camped", "broken"][gang.s] ?? "captured" })));
+answer("camps", ({ from, radius }) => near(from, radius).filter(({ s }) => s !== CLOSED).map(gang => ({ name: gangName(gang), x: gang.x, z: gang.z, reward: gang.reward, state: ["waiting", "camped", "broken"][gang.s] ?? "captured" })));

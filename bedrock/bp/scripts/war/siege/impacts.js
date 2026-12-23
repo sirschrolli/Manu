@@ -19,6 +19,11 @@ export const setBlocks = on => {
   store.data.blocks = on;
   store.touch();
 };
+/** Schicken Reiche, mit denen man im Krieg liegt, Heerhaufen gegen die Siedlung? (Java: Einstellung `realmRaids`) */
+export const setRaids = on => {
+  store.data.raids = on;
+  store.touch();
+};
 const proof = new Set(PROOF), WORLDS = new Set(["minecraft:overworld", "minecraft:nether", "minecraft:the_end", "kingdomsatwar:shadow_world", "kingdomsatwar:fae_realm", "kingdomsatwar:the_void", "kingdomsatwar:the_abyss"]);
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 

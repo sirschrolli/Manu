@@ -16,8 +16,9 @@ import { enemies } from "./lords.js";
 import { has, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
 import { atWar, isConquered, wars } from "./state.js";
 import { falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
+import { rules } from "../siege/impacts.js";
 
-const DAY = 24000, INTERVAL = 4 * DAY, PRESENT = 96, MUSTER = 44, PLUNDER = 10, DEFEND = 18, QUIET = 300, GIVE_UP = 14400, RETREAT = 1000, SIGHT = 160;
+const DAY = 24000, INTERVAL = 3 * DAY, PRESENT = 96, MUSTER = 44, PLUNDER = 10, DEFEND = 18, QUIET = 300, GIVE_UP = 14400, RETREAT = 1000, SIGHT = 160;
 export const MAX_BAND = 14, WAVE = 9;
 /** feuds: { "Reich|Spieler": { last, count } }, raids: [{ id, realm, player, town, banner, muster, started, number, total, dead, waiting: [Rollen], quiet, home }] */
 const store = book("kaw:raids", () => ({ feuds: {}, raids: [], next: 1 }));
@@ -196,6 +197,7 @@ every(20, () => {
 
 // Ist es Zeit? Für jeden, der in seiner Siedlung ist und mit einem Reich im Krieg liegt
 every(100, () => {
+  if (rules().raids === false) return;
   for (const player of everyone()) {
     const town = ownTownOf(player.id);
     if (!town?.up || town.dim !== "minecraft:overworld" || player.dimension.id !== town.dim || raidOn(town) || Math.hypot(player.location.x - town.banner[0], player.location.z - town.banner[2]) > PRESENT) continue;

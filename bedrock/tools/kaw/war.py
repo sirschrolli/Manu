@@ -365,6 +365,52 @@ def banners(ctx, coats: dict) -> None:
         ctx.rewrite("bp", f"loot_tables/kaw/war/banner_{dye}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "minecraft:banner", "weight": 1, "functions": [{"function": "set_data", "data": value}]}]}]})
 
 
+def table_cloth(ctx) -> None:
+    """Das Tuch vorn am Feldherrentisch: die Krone des Heers statt des goldenen Kreuzes auf Blau."""
+    image = Image.open(ctx.source("assets/kingdomsatwar/textures/block/recruitment_table_banner.png")).convert("RGBA")
+    left = image.getbbox()[0]                                              # acht mal acht Punkte, oben die goldene Borte, unten die Fransen
+    field, gold, dark = image.getpixel((left + 2, 1)), image.getpixel((left + 2, 0)), image.getpixel((left, 0))
+    edge = image.getpixel((left, 1))
+    for y, row in enumerate(["......", "#.##.#", "#.##.#", "######", "======", "......"], 1):
+        for x, mark in enumerate(f"|{row}|"):
+            image.putpixel((left + x, y), {"#": gold, "=": dark, ".": field, "|": edge}[mark])
+    save(ctx, "textures/kaw/block/recruitment_table_banner", image)
+
+
+def border_stones(ctx) -> None:
+    """Auf beide breiten Seiten eines Grenzsteins kommt ein Schild mit dem Wappen des Landes davor (Java: BorderStoneRenderer). Welches, sagen die Zustände
+    kaw:front und kaw:back (dazu …_more für die Nummern ab 16); sichtbar ist immer nur der eine Schild (die Reihenfolge: STONE_ARMS in data/war.js)."""
+    data = json.loads((ctx.rp / "models/blocks/border_stone.geo.json").read_text(encoding="utf-8"))
+    block = json.loads((ctx.bp / "blocks/border_stone.json").read_text(encoding="utf-8"))
+    bones, parts, visible = data["minecraft:geometry"][0]["bones"], block["minecraft:block"]["components"], {}
+    bones[:] = [bone for bone in bones if bone["name"] == "block"]
+    faces = {name: {**one, "render_method": "alpha_test_single_sided"} for name, one in parts["minecraft:material_instances"].items() if not name.startswith("w")}
+    for i, arms in enumerate(ARMS, 1):
+        faces[f"w{i}"] = {"texture": ctx.terrain_texture(f"border_arms_{arms}", f"textures/kaw/gui/arms/{arms}"), "render_method": "alpha_test_single_sided"}
+        for side, face, z in (("front", "north", -3.56), ("back", "south", 3.56)):
+            bones.append({"name": f"{side}{i}", "parent": "block", "pivot": [0, 0, 0],
+                          "cubes": [{"origin": [-4.7, 1.2, z], "size": [9.4, 9.4, 0], "uv": {face: {"uv": [0, 0], "uv_size": [16, 16], "material_instance": f"w{i}"}}}]})
+            visible[f"{side}{i}"] = f"q.block_state('kaw:{side}') + 16 * q.block_state('kaw:{side}_more') == {i}"
+    parts["minecraft:geometry"] = {"identifier": "geometry.kaw.block.border_stone", "bone_visibility": visible}
+    parts["minecraft:material_instances"] = faces
+    states = block["minecraft:block"]["description"].setdefault("states", {})
+    for side in ("front", "back"):
+        states[f"kaw:{side}"] = {"values": {"min": 0, "max": 15}}
+        states[f"kaw:{side}_more"] = {"values": {"min": 0, "max": 1}}
+    # in der Hand und im Inventar trägt er schon das Wappen des Heers (das Bild aus Java zeigt dort ein Kreuz)
+    held = parts["minecraft:item_visual"]
+    path = f"models/blocks/{held['geometry']['identifier'].removeprefix('geometry.kaw.block.')}.geo.json"
+    shown = json.loads((ctx.rp / path).read_text(encoding="utf-8"))
+    bones = shown["minecraft:geometry"][0]["bones"]
+    bones[:] = [bone for bone in bones if bone["name"] != "arms"]
+    bones.append({"name": "arms", "parent": "block", "pivot": [0, 0, 0], "cubes": [
+        {"origin": [-4.7, 1.2, z], "size": [9.4, 9.4, 0], "uv": {face: {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "w1"}}} for face, z in (("north", -3.56), ("south", 3.56))]})
+    held["material_instances"] = {**{name: {"texture": "kaw.border_stone" if name == "m2" else one["texture"], "render_method": "alpha_test_single_sided"} for name, one in held["material_instances"].items()}, "w1": faces["w1"]}
+    ctx.rewrite("rp", path, shown)
+    ctx.rewrite("rp", "models/blocks/border_stone.geo.json", data)
+    ctx.rewrite("bp", "blocks/border_stone.json", block)
+
+
 def run(ctx):
     values = attack(ctx)
     emblems, coats = heraldry.Emblems(ctx), heraldry.coats(ctx)
@@ -377,8 +423,11 @@ def run(ctx):
     looks(ctx, SOLDIERS)
     realm_looks(ctx)
     banners(ctx, coats)
+    border_stones(ctx)
+    table_cloth(ctx)
     ctx.rewrite("bp", "scripts/data/war.js", "// Erzeugt von tools/kaw/war.py: was eine Waffe einem Kämpfer an Angriff gibt; die Zeichen der Wappen und der Reichskarte (rp/font/glyph_E7.png).\n"
               f"export const ATTACK = {json.dumps(values, separators=(',', ':'))};\n"
               f"export const ARMS = {json.dumps(signs, separators=(',', ':'), ensure_ascii=False)};\n"
+              f"export const STONE_ARMS = {json.dumps(ARMS, separators=(',', ':'))};\n"
               f"export const TILES = {json.dumps(tiles, separators=(',', ':'), ensure_ascii=False)};\n")
     ctx.report(f"{len(values)} Waffen, {len(coats)} Wappen, {len(SOLDIERS)} Arten von Soldaten")

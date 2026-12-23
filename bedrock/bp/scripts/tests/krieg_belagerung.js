@@ -4,6 +4,7 @@ import { count } from "../core/coins.js";
 import { alive, health } from "../core/combat.js";
 import { probe } from "./lib/probe.js";
 import { pretend, press } from "../companions/inputs.js";
+import { useBaton } from "../war/army/orders.js";
 import { raise } from "../war/army/men.js";
 import { FOLLOW, HOLD } from "../war/army/types.js";
 import { path, reach, solve } from "../war/siege/aim.js";
@@ -88,6 +89,13 @@ probe("Belagerung: Katapult", async ({ ok, equal, player, dimension, at, wait })
   say("Bresche", gone, "Zombie", alive(zombie) ? health(zombie).currentValue : "tot");
   if (zombie.isValid) zombie.remove();
   equal(g.own.a, 4, "ein Stein verbraucht");
+  // am Handy löst auch der Kommandostab aus
+  for (let i = 0; i < 12 && !ready(g); i++) await wait(10);
+  pretend(me, { touch: true });
+  useBaton(me);
+  await wait(12);
+  pretend(me);
+  equal(g.own.a, 3, "der Stab löst am Handy nicht aus");
   // fahren
   const z0 = entity.location.z;
   pretend(me, { forward: 1 });
@@ -109,7 +117,7 @@ probe("Belagerung: Katapult", async ({ ok, equal, player, dimension, at, wait })
   await wait(3);
   equal(dismantle(g, me), true, "zerlegen");
   await wait(3);
-  equal([entity.isValid, count(me, "kingdomsatwar:catapult"), count(me, "kingdomsatwar:siege_stone")], [false, 1, 15], "Bausatz und Steine zurück");
+  equal([entity.isValid, count(me, "kingdomsatwar:catapult"), count(me, "kingdomsatwar:siege_stone")], [false, 1, 14], "Bausatz und Steine zurück");
   empty(dimension, at);
 }, { seconds: 90 });
 

@@ -1,8 +1,9 @@
 // Garnison und Schlachtzug: Angeworbene ziehen in die Siedlung ihres Herrn und gehen vor der Kaserne (oder am Stadtbanner) Streife, bis er sie am
 // Feldherrentisch auf einen Schlachtzug mitnimmt. Danach schickt er sie am Tisch oder mit dem Kommandostab heim.
 import { actionbar, t } from "../../core/text.js";
+import { every } from "../../core/time.js";
 import { standNear } from "../../core/walk.js";
-import { offerGarrison, townBuildings, townContains, townDimension, townOf, townSpot } from "../links.js";
+import { allTowns, offerGarrison, townAwake, townBuildings, townContains, townDimension, townOf, townSpot } from "../links.js";
 import { everyFighter } from "../fighter.js";
 import { bodyOfMan, embody, fetch, order, salute, troops } from "./men.js";
 import { setTarget } from "./brain.js";
@@ -71,6 +72,10 @@ export function wake(town) {
     }
   }
 }
+
+every(20, () => {
+  for (const town of allTowns()) if (town.up && townAwake(town)) wake(town);
+}, "Garnison");
 
 /** Auf einen Schlachtzug: Alle folgen. */
 export function march(men) {

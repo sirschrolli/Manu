@@ -3,9 +3,10 @@ import { world } from "@minecraft/server";
 import { probe } from "./lib/probe.js";
 import { settleCell } from "../world/plan.js";
 import { garrisonOf } from "../war/realm/diplomacy.js";
-import { lookForFlag } from "../war/realm/flag.js";
+import { look as lookForFlag } from "../war/realm/flag.js";
 import { castlePlace } from "../war/realm/castle.js";
-import { realmOf, realmsAround, size } from "../war/realm/realms.js";
+import { realmsAround, size } from "../war/realm/realms.js";
+import { isConquered } from "../war/realm/state.js";
 import { warriorsOf } from "../war/realm/warriors.js";
 import { placesNear } from "../world/places.js";
 
@@ -18,12 +19,13 @@ probe("Burg: fort und zurück", async ({ ok, equal, player, dimension, wait }) =
   me.runCommand("replaceitem entity @s slot.weapon.mainhand 0 banner 1 15");
   lookForFlag(me);
   let realm, place;
+  const passed = new Set();
   for (let i = 0; i < 6 && !place; i++) {
-    realm = realmsAround(0, 0, 3000).filter(r => !r.great).sort((a, b) => size(a) - size(b) || Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
+    realm = realmsAround(0, 0, 3000).filter(r => !r.great && !passed.has(r.id) && !isConquered(r.id)).sort((a, b) => size(a) - size(b) || Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
     me.teleport({ x: realm.x, y: 220, z: realm.z });
     await settleCell("overworld", Math.floor(realm.x / 256), Math.floor(realm.z / 256));
     place = castlePlace(realm);
-    if (!place && realmOf(realm.id)) break;
+    passed.add(realm.id);
   }
   if (!ok(!!place, "keine Burg")) return;
   const over = { x: place.x, y: place.y + 45, z: place.z };

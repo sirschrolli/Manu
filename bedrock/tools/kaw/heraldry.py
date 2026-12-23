@@ -93,11 +93,15 @@ class Emblems:
             small = np.array(Image.fromarray(np.concatenate([shade, cover], 2).astype(np.uint8), "LA").resize((w, h), Image.BOX), float)
             alpha = small[..., 1] >= 118
             tone = np.where(small[..., 1] > 0, small[..., 0] / np.maximum(small[..., 1], 1) * 255, 0)
-            if name == "crown":                                            # die Steine im Reif: dunkle Tupfen statt Löcher
-                band = np.zeros_like(alpha)
-                band[round(h * 0.72):h - 1, 1:w - 1] = True
-                tone[band & ~alpha] = 120
+            if name == "crown":                                            # die Steine im Reif: drei dunkle Tupfen (in Java liest sich der mittlere als Kreuz)
+                band, top = np.zeros_like(alpha), round(h * 0.72)
+                band[top:h - 1, 1:w - 1] = True
+                tone[band] = np.median(tone[band & alpha])
                 alpha |= band
+                size, middle = max(1, round(h / 11)), top + (h - 1 - top) // 2
+                for x in (0.24, 0.5, 0.76):
+                    left = round(w * x - size / 2)
+                    tone[middle:middle + size, left:left + size] = 120
             self.known[key] = np.stack([np.clip(np.round(tone / 32) * 32, 96, 255) / 255, alpha.astype(float)], 2)
         return self.known[key]
 

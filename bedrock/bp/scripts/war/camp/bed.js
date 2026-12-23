@@ -8,7 +8,7 @@ import { actionbar, t } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { kindOf } from "../sides.js";
 
-const DAY = 24000, LONG = 100, MOVES = [InputPermissionCategory.Movement, InputPermissionCategory.Jump];
+const DAY = 24000, LONG = 100, LYING = "kaw_in_tent", MOVES = [InputPermissionCategory.Movement, InputPermissionCategory.Jump];
 /** Spieler -> { player, tent, since } */
 const sleepers = new Map();
 export const asleep = player => sleepers.has(player.id);
@@ -26,10 +26,16 @@ export function bedDown(player, tent) {
   tent.player = player.id;
   const yaw = Math.atan2(side[0], -side[1]) * 180 / Math.PI;
   player.teleport({ x: head.x + 0.5 - side[0] * 0.5, y: head.y + 0.1, z: head.z + 0.5 - side[1] * 0.5 }, { rotation: { x: -20, y: yaw } });
+  player.addTag(LYING);
   for (const move of MOVES) player.inputPermissions.setPermissionCategory(move, false);
   player.playAnimation("animation.kaw.war.asleep", { controller: "kaw_bed", stopExpression: "!variable.kaw_never && false", blendOutTime: 0.3 });
   player.camera.fade({ fadeColor: { red: 0.02, green: 0.02, blue: 0.06 }, fadeTime: { fadeInTime: 4, holdTime: 1.5, fadeOutTime: 1 } });
   actionbar(player, "§7", t("kaw.war.tent.sleep"));
+}
+/** Er darf sich wieder rühren. */
+function free(player) {
+  player.removeTag(LYING);
+  for (const move of MOVES) player.inputPermissions.setPermissionCategory(move, true);
 }
 export function wakeUp(player) {
   const own = sleepers.get(player.id);
@@ -37,7 +43,7 @@ export function wakeUp(player) {
   sleepers.delete(player.id);
   own.tent.player = undefined;
   if (!player.isValid) return;
-  for (const move of MOVES) player.inputPermissions.setPermissionCategory(move, true);
+  free(player);
   player.playAnimation("animation.kaw.war.none", { controller: "kaw_bed" });
   const { foot, side } = own.tent;
   player.teleport({ x: foot.x + 0.5 - side[0], y: foot.y, z: foot.z + 0.5 - side[1] });
@@ -61,4 +67,12 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => {
   const own = sleepers.get(player.id);
   if (own) own.tent.player = undefined;
   sleepers.delete(player.id);
+});
+// Wer im Zelt lag, als die Welt zuging (oder dort starb), käme sonst nie mehr vom Fleck: Das Spiel merkt sich die Sperre
+world.afterEvents.playerSpawn.subscribe(({ player }) => {
+  if (!player.hasTag(LYING)) return;
+  const own = sleepers.get(player.id);
+  if (own) own.tent.player = undefined;
+  sleepers.delete(player.id);
+  free(player);
 });

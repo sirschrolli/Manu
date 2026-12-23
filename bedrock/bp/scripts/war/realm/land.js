@@ -17,6 +17,7 @@ import { MAX_STONES, MIN_STONES, MORGEN, area, hullOf, inHull, reachOf } from ".
 import { colored, fullName, realmAt, realmOf, ruler, shortName, traits } from "./realms.js";
 import { atWar, conqueror, isConquered, isLordless } from "./state.js";
 import { standingBetween } from "./lords.js";
+import { STONE_ARMS } from "../../data/war.js";
 
 const STONE = "kingdomsatwar:border_stone", OVER = "minecraft:overworld";
 /** lands: { Siedlung: [[x, y, z] …] }; marks: { "x,y,z": [Reich vorn, Reich hinten] }; done: Rasterstücke, die schon Steine haben */
@@ -40,7 +41,7 @@ export const landContains = (town, dimension, p) => {
 export const landAt = (dimension, p) => allTowns().find(town => town.up && landContains(town, dimension, p));
 export const morgen = town => {
   const hull = hullFor(town);
-  return hull ? Math.round(area(hull) / MORGEN) : 0;
+  return hull ? Math.max(1, Math.round(area(hull) / MORGEN)) : 0;
 };
 /** Wie viele Dörfer in ihrem Land liegen. */
 export function countFiefs(town) {
@@ -79,6 +80,18 @@ function refusal(player, dimension, at, town) {
   warnings.set(player.id, { realm: realm.id, time: Date.now() });
   return ["§6", t("border.kingdomsatwar.seize_warning", fullName(realm))];
 }
+const OUTWARD = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] };
+/** Malt beide Wappen auf den Stein: vorn das Land, in das er blickt, hinten das andere (Kennung eines Reichs, „army“ für das Land eines Spielers oder nichts). */
+function paint(stone, facing, front, back) {
+  const number = who => (who ? STONE_ARMS.indexOf(who === "army" ? who : realmOf(who)?.design) + 1 : 0), a = number(front), b = number(back);
+  stone.setPermutation(stone.permutation.withState("minecraft:cardinal_direction", facing).withState("kaw:front", a % 16).withState("kaw:front_more", a >> 4).withState("kaw:back", b % 16).withState("kaw:back_more", b >> 4));
+}
+/** Ein eigener Stein blickt ins eigene Land; außen steht das Wappen des Nachbarn. */
+function turnHome(stone, town) {
+  const { dimension, location: { x, z } } = stone, dx = town.banner[0] - x, dz = town.banner[2] - z, facing = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : dz > 0 ? "south" : "north";
+  const [ox, oz] = OUTWARD[facing], out = { x: x + ox * 8, y: stone.location.y, z: z + oz * 8 }, realm = dimension.id === OVER ? realmAt(out.x, out.z) : undefined, next = landAt(dimension.id, out);
+  paint(stone, facing, "army", next && next.id !== town.id || realm && conqueror(realm.id) ? "army" : realm?.id);
+}
 function placed(player, stone) {
   const { dimension, location: at } = stone, town = townOf(player.id), no = refusal(player, dimension, at, town);
   if (no) {
@@ -86,6 +99,7 @@ function placed(player, stone) {
     if (player.getGameMode() !== "Creative") later(1, () => player.isValid && player.runCommand(`give @s ${STONE} 1`), "Grenzstein zurück");
     return void tell(player, ...no);
   }
+  turnHome(stone, town);
   const had = stonesOf(town).length >= MIN_STONES, stones = [...stonesOf(town), [at.x, at.y, at.z]];
   store.data.lands[town.id] = stones;
   store.touch();
@@ -134,6 +148,7 @@ function desecrate(player, mark, at) {
 function describe(player, stone) {
   const mark = store.data.marks[key(stone.location)], land = !mark && landAt(stone.dimension.id, stone.location);
   if (mark) {
+    if (!stone.permutation.getState("kaw:front")) paint(stone, stone.permutation.getState("minecraft:cardinal_direction"), ...mark);       // (aus einer Welt vor den gemalten Wappen)
     actionbar(player, "§7", t("border.kingdomsatwar.describe", ...mark.map(id => (realmOf(id) ? colored(realmOf(id), undefined, "§7") : t("border.kingdomsatwar.unknown")))));
     emit("feat", { player, id: "kingdoms/border_stone" });
   } else if (land) actionbar(player, "§6", t("border.kingdomsatwar.town", land.name, land.ownerName ?? "?"));
@@ -200,7 +215,7 @@ function dig(dimension, { x, z, a, b, vertical }) {
     const spot = ground?.above();
     if (!ground || !spot || !NATURAL.test(ground.typeId) || !open(spot) || landAt(OVER, spot.location)) continue;
     spot.setType(STONE);
-    spot.setPermutation(spot.permutation.withState("minecraft:cardinal_direction", vertical ? "north" : "west"));
+    paint(spot, vertical ? "north" : "west", a, b);
     store.data.marks[key(spot.location)] = [a, b];
     store.touch();
     return "placed";

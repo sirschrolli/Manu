@@ -246,17 +246,20 @@ probe("Ritter: Stechpuppe und Reiterhieb", async ({ ok, equal, player, dimension
   horse.getComponent("minecraft:rideable").ejectRiders();
   me.teleport({ x: pot.x + 0.5, y: at.y, z: pot.z - 1.5 }, { facingLocation: { x: pot.x + 0.5, y: at.y + 0.5, z: pot.z + 0.5 } });
   dimension.setBlockPermutation(pot, BlockPermutation.resolve("minecraft:cauldron", { cauldron_liquid: "water", fill_level: 6 }));
-  const pressed = world.afterEvents.itemStartUseOn.subscribe(({ itemStack, block }) => say("tippt an", itemStack?.typeId, block.typeId)), touched = world.beforeEvents.playerInteractWithBlock.subscribe(({ itemStack, block }) => say("berührt", itemStack?.typeId, block.typeId));
   for (const item of [dyed, new ItemStack("kingdomsatwar:steel_barding_blue")]) {
     bag.setItem(0, item);
     await wait(4);
     await act("useOnBlock", 0, pot, "North");
     await wait(4);
+    if (item === dyed && bag.getItem(0)?.typeId === item.typeId) {          // (die Lanze legt man ein: dabei schaut man auf den Kessel)
+      await act("lookAt", { x: pot.x + 0.5, y: at.y + 0.6, z: pot.z + 0.5 });
+      await act("use", 0);
+      await wait(4);
+      await act("stopUse");
+    }
     const clean = bag.getItem(0);
     equal([clean?.typeId, clean?.nameTag ?? "", clean?.getComponent("minecraft:durability")?.damage ?? 0], item === dyed ? ["kingdomsatwar:knight_lance", "Sturmbrecher", 100] : ["kingdomsatwar:steel_barding", "", 0], "ausgewaschen");
   }
-  world.afterEvents.itemStartUseOn.unsubscribe(pressed);
-  world.beforeEvents.playerInteractWithBlock.unsubscribe(touched);
   equal(dimension.getBlock(pot).permutation.getState("fill_level"), 2, "Wasser verbraucht");
   // schleichend umgeworfen
   horse.getComponent("minecraft:rideable").ejectRiders();

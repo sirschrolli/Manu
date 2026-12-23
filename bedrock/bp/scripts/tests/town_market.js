@@ -144,7 +144,9 @@ probe("town_market", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(3);
   equal(drops().filter(s => s.typeId === `${K}wanted_poster`).length, 1, "Steckbriefe am Tisch");
   const camp = ask("camps", { from: spot, radius: 4000 }, [])[0], wanted = ask("wanted", { from: spot, radius: 4000 });
-  ok(camp?.name && wanted?.x === camp.x && (drawing(spot, all, far[0].id).join("").includes("§c") || Math.hypot(camp.x - spot.x, camp.z - spot.z) < 340), `Lager: ${JSON.stringify(camp)}, gesucht ${JSON.stringify(wanted)}`);
+  // (liegt es dicht am Tisch, verdeckt dessen Zeichen auf der Karte das Lager)
+  const hidden = camp && [camp.x - spot.x, camp.z - spot.z].every(d => Math.round(d / 480) === 0);
+  ok(camp?.name && wanted?.x === camp.x && (hidden || drawing(spot, all, far[0].id).join("").includes("§c")), `Lager: ${JSON.stringify(camp)}, gesucht ${JSON.stringify(wanted)}`);
   // aufräumen
   dimension.runCommand(`fill ${at.x + 17} ${at.y - 1} ${at.z - 28} ${at.x + 44} ${at.y - 1} ${at.z + 6} air`);
   dimension.runCommand(`fill ${at.x + 2} ${at.y - 1} ${at.z - 28} ${at.x + 16} ${at.y - 1} ${at.z - 17} air`);

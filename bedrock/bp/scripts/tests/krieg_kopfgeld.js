@@ -1,7 +1,7 @@
 // Kopfgeld mit einem echten Spieler: Steckbrief nehmen, das Lager der Bande finden, einen Räuber zur Aufgabe zwingen, fesseln, abführen, einsperren, den
 // Hauptmann ausliefern oder seinen Ring zur Tafel bringen; Lösegeld; Piraten.
 import { BlockPermutation, ItemStack, world } from "@minecraft/server";
-import { ask, emit, on } from "../core/bus.js";
+import { ask, on } from "../core/bus.js";
 import { count, total } from "../core/coins.js";
 import { alive, health, hurt } from "../core/combat.js";
 import { gameTime } from "../core/clock.js";
@@ -9,7 +9,7 @@ import { all } from "../core/kinds.js";
 import { answers, probe } from "./lib/probe.js";
 import { openBoard, openPoster } from "../war/bounty/board.js";
 import { BOUND, JAILED, YIELDED, captiveOf, freeBandits, ledBy } from "../war/bounty/captive.js";
-import { BROKEN, CAMPED, CAPTURED, CLOSED, RING, gangOf, offers, poster, reward, robbed, turnIn, wantedOn } from "../war/bounty/gangs.js";
+import { BROKEN, CAMPED, CAPTURED, CLOSED, RING, gangOf, gangs, offers, poster, reward, robbed, setState, turnIn, wantedOn } from "../war/bounty/gangs.js";
 import { captain, member } from "../war/bounty/hideout.js";
 import { bounty, deliver, freeBunks, offered, openLedger, prisoners, ransom } from "../war/bounty/jail.js";
 import { throwKnife } from "../war/bounty/knives.js";
@@ -20,6 +20,8 @@ const say = (...x) => console.warn(`[KAW] Kopfgeld: ${x.map(v => (typeof v === "
 const feats = [];
 on("feat", ({ id, amount }) => feats.push(id, ...(amount > 1 ? [amount] : [])));
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+/** Hinterher ist keine Bande mehr gesucht: Andere Proben in derselben Welt sähen ihre Lager sonst auf der Karte. */
+const forgive = () => gangs().forEach(gang => setState(gang, CLOSED));
 
 probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player(), board = { x: at.x + 3, y: at.y, z: at.z + 3 };
@@ -37,12 +39,9 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   if (!gang) return;
   equal(offers(dimension, board)[0].state, 0, "vergeben");
   // der Söldner in der Schänke weiß davon; eine überfallene Karawane bringt den Steckbrief ihrer Räuber heim
-  const next = ask("wanted", { from: at, radius: 2000 });
+  const next = ask("wanted", { from: at, radius: 2000 }), note = ask("robbed_caravan", { dimension, table: board, target: { x: at.x + 1500, z: at.z }, loot: 120 }), thief = gangOf(wantedOn(note)?.gang);
   equal([next?.x, next?.z, next?.reward], [gang.x, gang.z, gang.reward], "der nächste Gesuchte");
-  emit("caravan_robbed", { player: me, dimension, at: board, from: "Lindenhain", x: at.x + 1500, z: at.z, lost: 120 });
-  await wait(45);
-  const note = dimension.getEntities({ type: "minecraft:item", location: board, maxDistance: 4 }).map(e => e.getComponent("minecraft:item").itemStack).find(s => s.typeId === "kingdomsatwar:wanted_poster"), thief = gangOf(wantedOn(note)?.gang);
-  ok(thief?.loot === 120 && thief.id !== gang.id && flat(thief, at) > 300, `kein Steckbrief auf dem Kartentisch: ${JSON.stringify(thief ?? null)}`);
+  ok(thief?.loot === 120 && thief.id !== gang.id && flat(thief, at) > 300, `kein Steckbrief der Karawanenräuber: ${JSON.stringify(thief ?? null)}`);
   await openPoster(me, paper);
   equal(ask("trail", { player: me, poster: paper })?.gang, gang.id, "der Spürhund kennt die Fährte");
   // das Lager entsteht, wenn man näher kommt
@@ -75,6 +74,7 @@ probe("Kopfgeld: Steckbrief und Lager", async ({ ok, equal, player, dimension, a
   equal([total(me) - before, gang.s, wantedOn(paper).state], [gang.reward, CLOSED, CLOSED], "Kopfgeld ausgezahlt");
   equal(ring && turnIn(me, ring), false, "zweimal gibt es nichts");
   world.tickingAreaManager.removeTickingArea("kaw_lager");
+  forgive();
 }, { seconds: 150 });
 
 probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at, wait }) => {
@@ -158,6 +158,7 @@ probe("Kopfgeld: Fesseln und Kerker", async ({ ok, equal, player, dimension, at,
   await wait(2);
   equal([total(me) - purse, gang.s, chief.isValid], [gang.reward + 120, CLOSED, false], "ausgeliefert");
   ok(["kingdoms/bounty", "kingdoms/avenged"].every(id => feats.includes(id)), `Fortschritte ${feats}`);
+  forgive();
 }, { seconds: 90 });
 
 probe("Piraten", async ({ ok, equal, player, dimension, at, wait }) => {

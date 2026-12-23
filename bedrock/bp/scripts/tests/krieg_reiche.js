@@ -29,7 +29,7 @@ import { parolesOf } from "../war/realm/parole.js";
 
 const say = (...x) => console.warn(`[KAW] Reiche: ${x.map(v => (typeof v === "string" ? v : JSON.stringify(v))).join(" ")}`);
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const small = () => realmsAround(0, 0, 3000).filter(r => !r.great).sort((a, b) => size(a) - size(b) || Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
+const small = (passed = new Set()) => realmsAround(0, 0, 3000).filter(r => !r.great && !passed.has(r.id)).sort((a, b) => size(a) - size(b) || Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
 
 probe("Reiche: Regeln", async ({ ok, equal }) => {
   const great = greatRealms(), all = realmsAround(0, 0, 3000), me = "probe", realm = small();
@@ -86,8 +86,6 @@ probe("Reiche: Regeln", async ({ ok, equal }) => {
 let castle;
 probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   const { me, act: doIt } = await player(), over = Date.now();
-  world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource: d }) => deadEntity.id === me.id && say("GESTORBEN", { Ursache: d.cause, durch: d.damagingEntity?.isValid && d.damagingEntity.typeId, mit: d.damagingProjectile?.isValid && d.damagingProjectile.typeId, wo: me.location, Wirkungen: me.getEffects().map(e => `${e.typeId}${e.amplifier}`) }));
-  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource: d }) => hurtEntity.id === me.id && damage > 0 && say("verletzt", { damage, Ursache: d.cause, durch: d.damagingEntity?.isValid && d.damagingEntity.typeId }));
   me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
   me.addEffect("slow_falling", 20000, { amplifier: 1, showParticles: false });
   // gleich mit der weißen Fahne: Über dem Hof schössen die Wachen sonst auf ihn wie auf jeden, der ungebeten kommt
@@ -95,14 +93,16 @@ probe("Reiche: Burg", async ({ ok, equal, player, dimension, wait }) => {
   lookForFlag(me);
   // das nächste kleine Reich, dessen Sitz nicht im Meer liegt
   let realm, place;
+  const passed = new Set();
   for (let i = 0; i < 6 && !place; i++) {
-    realm = small();
+    realm = small(passed);
+    passed.add(realm.id);
     reset(realm.id);
     me.teleport({ x: realm.x, y: 220, z: realm.z });
     await settleCell("overworld", Math.floor(realm.x / 256), Math.floor(realm.z / 256));
     place = castlePlace(realm);
-    if (!place) say(`${realm.id} liegt im Meer`, realmOf(realm.id) ? "aber gibt es noch" : "und ist gestrichen");
-    if (!place && realmOf(realm.id)) break;
+    // (gibt es das Reich noch, hat eine frühere Probe sein Feld schon anders vergeben: das nächste)
+    if (!place) say(`${realm.id} hat keine Burg`, realmOf(realm.id) ? "aber gibt es noch" : "und ist gestrichen");
   }
   if (!ok(!!place, `${realm.id}: Die Burg steht nicht`)) return;
   castle = { realm, place };

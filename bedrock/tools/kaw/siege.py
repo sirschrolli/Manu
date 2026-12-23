@@ -199,7 +199,6 @@ def loads(ctx) -> None:
         if bone["name"] in grown:
             at = bone["pivot"]
             for cube in bone["cubes"]:
-                spread = 0.95 * 1.0
                 faces = cube["uv"]
                 w, h, d = cube["size"]
                 if isinstance(faces, list):
@@ -208,17 +207,14 @@ def loads(ctx) -> None:
                     cube["uv"] = {k: {"uv": [a, b], "uv_size": [e, f]} for k, (a, b, e, f) in faces.items()}
                 cube["origin"] = [round(at[i] + (cube["origin"][i] - at[i]) * grown[bone["name"]], 3) for i in range(3)]
                 cube["size"] = [round(s * grown[bone["name"]], 3) for s in (w, h, d)]
-                del spread
     ctx.rewrite("rp", "models/entity/siege/trebuchet_load.geo.json", data)
     # der Bolzen auf der Bahn: im Bogen, eine Handbreit über dem Drehpunkt
     root, _ = read_geometry("BallistaGeometry")
     part, base = find(root, "bolt")
     ballista = model(ctx, "ballista")
-    bow = next(b for b in ballista["bones"] if b["name"] == "bow")["pivot"]
     shaft = find(bolt, "bolt")[0]
-    shaft.at[:] = part.at if part.boxes or part.parts else part.at
+    shaft.at[:] = part.at
     write_model(ctx, "ballista_load", bolt_size, [*chain(ballista, "bow"), *bones(shaft, "bow", base, "bolzen")])
-    del bow
     root, size = read_geometry("WagonGeometry")
     cargo, base = find(root, "cargo")
 

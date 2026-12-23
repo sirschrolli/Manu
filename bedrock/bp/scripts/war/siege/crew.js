@@ -22,7 +22,8 @@ import { go, halt, pace, turnTo } from "../march.js";
 import { scene } from "../scene.js";
 import { forward, reach as throwReach, strikes } from "./aim.js";
 import { ahead, breakable, ramHits } from "./impacts.js";
-import { K, S, aimAt, chores, crew, engineOf, everyEngine, fire, loaded, mendEngine, muzzle, nameOf, ownerOf, pages, ready, riders, setOwner, share, since, stir, turnToward, vehicles } from "./engine.js";
+import { touches } from "../../companions/inputs.js";
+import { K, S, aimAt, chores, crew, engineOf, everyEngine, fire, loaded, mendEngine, muzzle, nameOf, ownerOf, pages, pull, ready, riders, setOwner, share, since, stir, turnToward, vehicles } from "./engine.js";
 import { GRAVITY } from "./types.js";
 
 const SELECT = 600, RANGE = 160, SHOTS = 12, WALK = 600, SIGHT = 64;
@@ -277,6 +278,8 @@ export function dismiss(player, g) {
   if (g.type.vehicle) say(player, "§7", S(n ? "crew.unboard" : "crew.empty", ...(n ? [n, nameOf(g)] : [nameOf(g)])));
   else say(player, "§7", n ? S("crew.dismissed", manOf(men[0].me), nameOf(g)) : S("crew.nobody"));
 }
+// Am Handy: Wer selbst an der Waffe steht, löst sie mit dem Stab aus (nicht überall gibt es beim Reiten einen Sprungknopf)
+onBaton(player => touches(player) && pull(player));
 onBaton((player, target, sneaking) => {
   const g = target.weapon && Math.hypot(target.weapon.location.x - player.location.x, target.weapon.location.z - player.location.z) < 14 && engineOf(target.weapon);
   if (g) {

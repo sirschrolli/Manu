@@ -8,7 +8,7 @@ import { sound } from "../../core/fx.js";
 import { every, report } from "../../core/time.js";
 import { clearing, ground } from "../../story/ambush.js";
 import { Dice } from "../../world/random.js";
-import { CAMPED, OVER, WAITING, deliverPosters, gangs, save } from "./gangs.js";
+import { CAMPED, OVER, WAITING, gangs, save } from "./gangs.js";
 
 const APPROACH = 160, SIZE = 7, GANG = "kaw:gang";
 const block = (id, states) => BlockPermutation.resolve(`minecraft:${id}`, states);
@@ -95,7 +95,6 @@ export function settleCamp(dimension, gang) {
 
 const missing = new Map();
 every(40, () => {
-  deliverPosters(everyone());
   const list = gangs().filter(gang => gang.s <= CAMPED);
   if (!list.length) return;
   const seekers = everyone().filter(p => p.dimension.id === OVER && p.getGameMode() !== "Spectator").map(p => p.location);

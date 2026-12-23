@@ -18,7 +18,7 @@ import { read, write } from "../../core/store.js";
 import { actionbar, join, lines, t } from "../../core/text.js";
 import { guard, report, soon } from "../../core/time.js";
 import { mountBelow } from "../../core/riding.js";
-import { keys, onPress } from "../../companions/inputs.js";
+import { keys, onPress, touches } from "../../companions/inputs.js";
 import { fighterOf } from "../fighter.js";
 import { handOf, consume, touch } from "../touch.js";
 import { sideOf } from "../sides.js";
@@ -254,13 +254,22 @@ function preview(g, player) {
   const r = Math.max(1, (g.type.blast ?? 0) * 0.6);
   for (let k = 0; k < 12; k++) dot(player, { x: at.x + Math.cos(k * Math.PI / 6) * r, y: at.y + 0.15, z: at.z + Math.sin(k * Math.PI / 6) * r }, 0xff4030, 1.4);
 }
-onPress((player, button) => {
-  if (button !== "jump") return;
+/** Der Griff zum Auslöser: Wer die Waffe bedient, wirft, schießt, stößt zu oder bewegt die Brücke. Wahr, wenn er an einer steht. */
+export function pull(player) {
   const g = engines.get(mountBelow(player)?.id);
-  if (!g || riders(g)[0]?.id !== player.id) return;
+  if (!g || riders(g)[0]?.id !== player.id) return false;
   if (g.type.vehicle) vehicles.jump(g, player);
   else fire(g, player);
-});
+  return true;
+}
+onPress((player, button) => void (button === "jump" && pull(player)));
+// Am Handy ist beim Reiten nicht immer ein Sprungknopf da: Dort löst auch ein Tippen ins Leere aus (und der Kommandostab, siehe crew.js)
+const tipped = new Map();
+world.afterEvents.playerSwingStart.subscribe(guard("Auslöser", ({ player, swingSource }) => {
+  if (swingSource !== "Attack" && swingSource !== "None" || !player.isValid || !touches(player) || system.currentTick - (tipped.get(player.id) ?? -20) < 10) return;
+  tipped.set(player.id, system.currentTick);
+  pull(player);
+}));
 
 /** Zustand in Prozent, rot, wenn es bald auseinanderbricht. */
 export const healthLine = g => join(share(g) < 0.35 ? "§c" : "§7", S("health", Math.round(share(g) * 100)), "§r");
@@ -328,7 +337,7 @@ function boarded(g) {
     if (rider.typeId !== "minecraft:player" || g.greeted?.has(rider.id)) continue;
     (g.greeted ??= new Set()).add(rider.id);
     if (!ownerOf(g)) setOwner(g, rider.id);
-    actionbar(rider, "§7", K(`controls.${g.type.key}${i && g.type.vehicle ? ".rider" : ""}`));
+    actionbar(rider, "§7", K(`controls.${g.type.key}${i && g.type.vehicle ? ".rider" : ""}`), !i && g.type.key !== "wagon" && touches(rider) ? join("\n§8", K("controls.touch")) : "");
     g.hud = system.currentTick + 60;
   }
   for (const id of g.greeted ?? []) if (!riders(g).some(r => r.id === id)) g.greeted.delete(id);

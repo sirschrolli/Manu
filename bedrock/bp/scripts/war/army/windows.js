@@ -26,7 +26,7 @@ import { BANDAGE, CAMP, FOLLOW, HOLD, MAX_RANK, PATROL, PROMOTIONS, SOLDIERS, TA
 import { MAX_LEVEL, minLevel, progress, total } from "./veterancy.js";
 
 const K = "textures/kaw/item/", V = "textures/items/";
-export const typeIcon = { swordsman: `${V}iron_sword`, archer: `${V}bow_standby`, knight: `${K}steel_sword`, captain: `${K}gemstone_crown`, spearman: `${V}iron_spear`, crossbowman: `${V}crossbow_standby`,
+export const typeIcon = { swordsman: `${V}iron_sword`, archer: `${V}bow_standby`, knight: `${K}steel_sword`, captain: `${K}gemstone_crown`, spearman: `${V}spear/iron_spear`, crossbowman: `${V}crossbow_standby`,
   shieldbearer: `${K}tower_shield_icon`, man_at_arms: `${V}mace`, lancer: `${K}knight_lance`, engineer: `${V}iron_axe`, field_surgeon: `${K}bandage` };
 const creative = player => player.getGameMode() === "Creative";
 const good = (player, key, ...args) => actionbar(player, "§a", t(key, ...args));
@@ -74,7 +74,7 @@ export function openSoldier(player, f, back) {
       (me.w || me.s) && !me.lent && { text: t("kaw.war.order.gear"), icon: `${V}iron_sword`, run: () => giveBack(player, f) },
       ...soldierExtras.map(fn => fn(player, f)).filter(Boolean),
       !me.lent && {
-        text: join("§4", t("kaw.war.order.dismiss")), icon: `${V}barrier`,
+        text: join("§4", t("kaw.war.order.dismiss")), icon: "textures/blocks/barrier",
         run: async () => {
           if (!await confirm(player, { title: nameOf(me), body: t("kaw.war.order.dismiss.ask", nameOf(me)), yes: t("kaw.war.order.dismiss"), no: t("kaw.war.back") })) return;
           if (me.w || me.s) giveBack(player, f);
@@ -127,6 +127,14 @@ touch(SOLDIERS, ({ entity, player, item, sneaking }) => {
     hearts(f);
     sound(entity.dimension, "random.eat", entity.location, { volume: 0.8 });
     return undefined;
+  }
+  // ein Namensschild: So heißt er von nun an, auch in der Stammrolle
+  if (id === "minecraft:name_tag" && item.nameTag?.trim()) {
+    me.name = item.nameTag.replace(/§./g, "").trim().slice(0, 24);
+    dress(f);
+    save();
+    consume(player);
+    return salute(f);
   }
   const slot = id && handFor(me.t, id);
   if (slot) return equip(player, f, item, slot);

@@ -98,7 +98,7 @@ export function spyReturns(town, outcome) {
     out.push(["§6", say(`spy.${spy.mission}`, fullName(realm))]);
     if (spy.mission === "plans") {
       const all = garrisonOf(realm).length, left = Math.max(0, all - (peek(realm.id)?.lost ?? 0)), seat = seatOf(realm), dx = seat.x - town.banner[0], dz = seat.z - town.banner[2];
-      out.push(["§7", say("spy.plans.where", Math.round(Math.hypot(dx, dz) / 10) * 10, towards(dx, dz), town.name, seat.x, seat.z, left, all)]);
+      out.push(["§7", t("kaw.war.spy.where", Math.round(Math.hypot(dx, dz) / 10) * 10, towards(dx, dz), town.name, left, all)]);
     }
     if (reader) emit("feat", { player: reader, id: "kingdoms/spy" });
   } else if (result === "failed") out.push(["§7", say("spy.failed", fullName(realm))]);

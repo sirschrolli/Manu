@@ -23,7 +23,7 @@ import { band, march } from "./realm/raids.js";
 import { colored, fullName, greatRealms, realmAt, realmsAround, seatOf } from "./realm/realms.js";
 import { conquer, makeEnemy, makePeace, reset } from "./realm/state.js";
 import { muster } from "./realm/warriors.js";
-import { rules, setBlocks } from "./siege/impacts.js";
+import { rules, setBlocks, setRaids } from "./siege/impacts.js";
 import { ENGINES } from "./siege/types.js";
 import { openBoard } from "./tourney/board.js";
 import { forgetDay } from "./tourney/ranking.js";
@@ -61,7 +61,8 @@ export function callArmy(player, realm) {
   sound(player.dimension, "raid.horn", player.location, { volume: 1 });
   return men;
 }
-const army = player => list(player, { title: A("army"), body: A("army.body"), entries: [...greatRealms().map(realm => ({ text: fullName(realm), icon: realm.icon, run: () => void callArmy(player, realm) })), back] });
+const army = player => list(player, { title: A("army"), body: A("army.body"), entries: [
+  { text: A(rules().raids === false ? "raids.off" : "raids.on"), icon: `${K}steel_buckler_icon`, run: () => (setRaids(rules().raids === false), army(player)) }, ...greatRealms().map(realm => ({ text: fullName(realm), icon: realm.icon, run: () => void callArmy(player, realm) })), back] });
 
 /** Wie das Reich zu diesem Spieler steht – ohne zu verhandeln. */
 export function setStanding(player, realm, state) {

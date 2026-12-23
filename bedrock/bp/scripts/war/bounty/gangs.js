@@ -8,7 +8,7 @@
 //
 // Eine Bande (store.data.gangs[nummer]): { id, first, epithet, face, x, y, z, reward, loot, day, s: Zustand, captain, offer }
 import { BiomeTypes, ItemStack, world } from "@minecraft/server";
-import { answer, emit, on } from "../../core/bus.js";
+import { answer, emit } from "../../core/bus.js";
 import { give, hand, price as money } from "../../core/coins.js";
 import { sound } from "../../core/fx.js";
 import { loreLines } from "../../core/lore.js";
@@ -167,34 +167,6 @@ export function robbed(dimension, table, target, loot) {
   return found({ first: dice.pick(FIRST), epithet: dice.int(14), face: dice.int(FACES), ...camp, reward: reward(Math.hypot(camp.x - table.x, camp.z - table.z)), loot: Math.max(0, Math.round(loot)) });
 }
 answer("robbed_caravan", ({ dimension, table, target, loot }) => poster(robbed(dimension, table, target, loot)));
-// Der Kartentisch meldet den Überfall bei der Heimkehr (town/maptable.js): Dann liegt der Steckbrief der Bande auf dem Tisch, sobald jemand davorsteht
-on("caravan_robbed", ({ dimension, at, x, z, lost }) => {
-  const gang = robbed(dimension, at, { x, z }, lost);
-  (store.data.mail ??= []).push({ gang: gang.id, d: dimension.id, x: at.x, y: at.y, z: at.z });
-  save();
-});
-/** Legt wartende Steckbriefe auf die Kartentische, vor denen jemand steht. `players`: alle, die da sind. */
-export function deliverPosters(players) {
-  const { mail } = store.data;
-  if (!mail?.length) return;
-  const waits = mail.filter(({ gang: id, d, x, y, z }) => {
-    const gang = gangOf(id);
-    if (!gang || gang.s >= BROKEN) return false;
-    if (!players.some(p => p.dimension.id === d && Math.hypot(p.location.x - x, p.location.y - y, p.location.z - z) < 12)) return true;
-    const dimension = world.getDimension(d), spot = { x: x + 0.5, y: y + 1.15, z: z + 0.5 };
-    dimension.spawnItem(poster(gang), spot).clearVelocity();
-    sound(dimension, "item.book.page_turn", spot, { volume: 1, pitch: 0.8 });
-    return false;
-  });
-  if (waits.length === mail.length) return;
-  store.data.mail = waits;
-  save();
-}
-/** Der nächste gesuchte Hauptmann ringsum, ob sein Steckbrief noch hängt oder ihn schon jemand jagt – davon erzählt der Söldner in der Schänke. */
-answer("wanted", ({ from, radius }) => {
-  const far = o => Math.hypot(o.x - from.x, o.z - from.z), [next] = [...offers(world.getDimension(OVER), from), ...gangs().map(gang => ({ ...gang, state: gang.s }))].filter(o => o.state < BROKEN && far(o) < radius).sort((a, b) => far(a) - far(b));
-  return next && { name: gangName(next), reward: next.reward, x: next.x, z: next.z };
-});
 // Der Spürhund nimmt die Fährte auf (companions/beasts/bloodhound.js)
 answer("trail", ({ player, poster: paper }) => {
   const stack = paper ?? player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"), gang = gangOf(wantedOn(stack)?.gang);

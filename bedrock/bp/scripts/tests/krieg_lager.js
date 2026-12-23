@@ -1,17 +1,18 @@
 // Das Heer im Lager mit einem echten Spieler: Feldscher, Feldherrentisch (heilen, befördern, ausbilden, Proviant), Söldnertafel, Zelt in der Nacht,
 // Feldküche, Truppen verleihen – und die Werkzeuge für Spielleiter.
-import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, InputPermissionCategory, ItemStack, system, world } from "@minecraft/server";
 import { give, total as purse } from "../core/coins.js";
-import { ask, emit } from "../core/bus.js";
+import { emit } from "../core/bus.js";
 import { alive } from "../core/combat.js";
-import { isNight } from "../core/sky.js";
 import { marked } from "../core/screen.js";
 import { gather, resetGroups } from "../story/group.js";
 import { answers, probe } from "./lib/probe.js";
+import { endTown, newTown } from "./lib/siedlung.js";
 import { openAdmin } from "../core/admin.js";
 import { buildYard, callArmy, callGang, giveTroops, setStanding } from "../war/admin.js";
 import { everyFighter, fighterOf, fullLife, life, setShare } from "../war/fighter.js";
-import { dismiss, raise } from "../war/army/men.js";
+import { garrisonOf, march, station } from "../war/army/garrison.js";
+import { bodyOfMan, dismiss, raise } from "../war/army/men.js";
 import { lend, lendable, near, recall } from "../war/army/loans.js";
 import { mercenariesAt, refill } from "../war/army/mercenaries.js";
 import { missing } from "../war/army/provisions.js";
@@ -19,9 +20,11 @@ import { menOf } from "../war/army/roster.js";
 import { FOLLOW, MEAL, PATROL } from "../war/army/types.js";
 import { total } from "../war/army/veterancy.js";
 import { camp, openBoard, openTable, promote, rankUp } from "../war/army/windows.js";
+import { asleep, bedDown } from "../war/camp/bed.js";
 import { campInfo, tentsNear } from "../war/camp/camp.js";
 import { add, kitchenMeal, stock } from "../war/camp/kitchen.js";
 import { freeBandits } from "../war/bounty/captive.js";
+import { CLOSED, gangs, setState } from "../war/bounty/gangs.js";
 import { standing } from "../war/realm/diplomacy.js";
 import { realmOf } from "../war/realm/realms.js";
 import { warriorsOf } from "../war/realm/warriors.js";
@@ -65,6 +68,17 @@ probe("Lager: Feldscher und Feldherrentisch", async ({ ok, equal, player, dimens
   await wait(8);
   const fresh = camp(me, table).find(f => f.me.t === "man_at_arms");
   ok(!!fresh && fresh.me.name === name && fresh.me.r === 1 && fresh.entity.typeId === "kingdomsatwar:man_at_arms", `Waffenknecht ${fresh?.me.name} statt ${name}`);
+  // ein Namensschild tauft ihn um
+  const label = new ItemStack("minecraft:name_tag");
+  label.nameTag = "Eisenhart";
+  me.selectedSlotIndex = 0;
+  bag.setItem(0, label);
+  me.teleport({ x: fresh.entity.location.x + 1.8, y: at.y, z: fresh.entity.location.z });
+  await wait(3);
+  await act("lookAtEntity", fresh.entity.id);
+  await act("interactEntity", fresh.entity.id);
+  await wait(4);
+  equal([fresh.me.name, fresh.entity.nameTag.includes("Eisenhart"), bag.getItem(0)?.typeId ?? null], ["Eisenhart", true, null], "Namensschild");
   // Proviant aus dem Gepäck
   for (const f of camp(me, table)) f.me.ra = 1;
   const lack = missing(menOf(me.id));
@@ -109,21 +123,29 @@ probe("Lager: Söldner", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(30);
   const f = fighterOf(watchman);
   equal([!!f?.side.guard, f?.me.m, f?.me.o ?? null, menOf(me.id).length, fighterOf(own)?.side.lord === me.id], [true, PATROL, null, 1, true], "Dorfwache und Rekrut");
-  for (let i = 0; i < 12 && alive(wolf); i++) {
-    if (i % 3 === 0) say("Wache", { sie: watchman.location, Ziel: f?.target?.typeId, denkt: f?.next, jetzt: system.currentTick, er: wolf.location, Leben: wolf.getComponent("minecraft:health").currentValue, Seite: f?.side });
-    await wait(10);
-  }
+  for (let i = 0; i < 50 && alive(wolf); i++) await wait(10);
   ok(!alive(wolf), "die Dorfwache lässt den Zombie laufen");
   for (const e of [watchman, wolf]) if (e.isValid) e.remove();
   clearMen(me);
 }, { seconds: 60 });
 
 probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { me } = await player(), base = { x: at.x + 5, y: at.y, z: at.z };
+  const { me, act } = await player(), base = { x: at.x + 5, y: at.y, z: at.z };
   // das Zelt ist zwei Blöcke lang: Fuß vorn, Kopf in Blickrichtung
   me.selectedSlotIndex = 0;
   me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:tent"));
   for (const [i, z] of [0, 1].entries()) dimension.setBlockPermutation({ x: base.x, y: base.y, z: base.z - z }, BlockPermutation.resolve("kingdomsatwar:tent", { "minecraft:cardinal_direction": "north", "minecraft:multi_block_part": i }));
+  // von Hand aufgestellt sind es auch zwei Blöcke, und bricht man einen ab, ist das ganze Zelt fort
+  const spot = { x: at.x - 9, y: at.y, z: at.z - 9 }, cloth = () => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => ({ x: spot.x + x, y: at.y, z: spot.z + z })).filter(p => dimension.getBlock(p).typeId === "kingdomsatwar:tent");
+  me.teleport({ x: spot.x + 0.5, y: at.y, z: spot.z + 3 }, { facingLocation: { x: spot.x + 0.5, y: at.y, z: spot.z } });
+  await wait(3);
+  await act("useOnBlock", 0, { ...spot, y: at.y - 1 }, "Up");
+  await wait(4);
+  equal(cloth().length, 2, "Zelt aus der Hand");
+  if (cloth().length) dimension.runCommand(`setblock ${cloth()[0].x} ${at.y} ${cloth()[0].z} air destroy`);
+  await wait(4);
+  equal(cloth().length, 0, "abgebaut");
+  me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
   const pot = { x: at.x - 4, y: at.y, z: at.z };
   dimension.setBlockType(pot, "kingdomsatwar:field_kitchen");
   await wait(100);
@@ -145,7 +167,7 @@ probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, w
     await wait(10);
     slept = man.entity.getProperty("kingdomsatwar:rest") === 1;
   }
-  say("Nachtruhe", { Zelt: man.tent && [man.tent.key, man.setOut], gemieden: man.yielded, müde: man.drowsy, Ziel: man.target?.typeId, verwundet: man.lastHurt, Nacht: isNight(man.entity), wach: ask("sleepless", {}, false), Befehl: man.me.m, wo: man.entity.location, schläft: slept, Abstand: flat(man.entity.location, { x: base.x + 0.5, z: base.z }), Leben: life(man) });
+  say("Nachtruhe", { schläft: slept, Abstand: flat(man.entity.location, { x: base.x + 0.5, z: base.z }), Leben: life(man) });
   ok(slept && flat(man.entity.location, { x: base.x + 0.5, z: base.z - 0.5 }) < 1.6, "er legt sich nicht ins Zelt");
   await wait(80);                                                          // (wer nur kurz lag, hat nicht durchgeschlafen)
   world.setTimeOfDay(1000);
@@ -155,6 +177,51 @@ probe("Lager: Zelt und Feldküche", async ({ ok, equal, player, dimension, at, w
   world.setTimeOfDay(6000);
   clearMen(me);
 }, { seconds: 80 });
+
+probe("Lager: selbst im Zelt", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), base = { x: at.x + 5, y: at.y, z: at.z }, moves = () => me.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Movement);
+  for (const [i, z] of [0, 1].entries()) dimension.setBlockPermutation({ x: base.x, y: base.y, z: base.z - z }, BlockPermutation.resolve("kingdomsatwar:tent", { "minecraft:cardinal_direction": "north", "minecraft:multi_block_part": i }));
+  await wait(100);
+  const tent = tentsNear(dimension, me.location)[0];
+  world.setTimeOfDay(15000);
+  bedDown(me, tent);
+  await wait(10);
+  equal([asleep(me), moves()], [true, false], "er liegt im Zelt");
+  for (let i = 0; i < 20 && asleep(me); i++) await wait(10);
+  equal([asleep(me), moves(), world.getTimeOfDay() < 2000], [false, true, true], "am Morgen steht er auf und darf sich rühren");
+  // die Welt ging zu, während er lag: Beim Wiederkommen (hier: nach dem Tod) ist er frei
+  world.setTimeOfDay(15000);
+  bedDown(me, tent);
+  await wait(10);
+  me.kill();
+  await wait(5);
+  system.sendScriptEvent("kawprobe:do", JSON.stringify({ name: me.name, action: "respawn", args: [] }));
+  await wait(25);
+  ok(!asleep(me) && moves(), "nach dem Tod im Zelt kommt er nicht mehr vom Fleck");
+  world.setTimeOfDay(6000);
+}, { seconds: 50 });
+
+probe("Lager: Garnison", async ({ ok, equal, player, dimension, at, wait }) => {
+  const { me } = await player(), town = newTown(me, dimension, { x: at.x + 6, y: at.y, z: at.z + 6 });
+  me.addEffect("resistance", 20000, { amplifier: 255, showParticles: false });
+  const men = ["swordsman", "archer"].map((type, i) => raise(me, type, dimension, { x: at.x - 6 + i * 2, y: at.y, z: at.z - 6 }));
+  await wait(10);
+  ok(men.every(f => station(f)?.id === town.id && !f.me.ca), "in die Garnison geschickt");
+  await wait(160);
+  const near = f => f.entity.isValid && flat(f.entity.location, { x: at.x + 6.5, z: at.z + 6.5 }) < 12;
+  ok(men.every(near) && garrisonOf(town).length === 2, `nicht am Stadtbanner: ${men.map(f => f.entity.isValid && f.entity.location.x.toFixed(1))}`);
+  // einer war weit fort, als er heimgeschickt wurde: Er wartet als Eintrag und steht wieder da, sobald die Siedlung wach ist
+  const { me: far } = men[0];
+  men[0].dead = true;
+  delete far.e;
+  men[0].entity.remove();
+  await wait(50);
+  const back = bodyOfMan(far);
+  ok(!!back?.entity.isValid && near(back) && garrisonOf(town).length === 2, "der Heimgekehrte steht nicht wieder da");
+  equal([march([back, men[1]]), back?.me.m, back?.me.ca], ["marched", FOLLOW, true], "auf den Schlachtzug");
+  clearMen(me);
+  endTown(town);
+}, { seconds: 50 });
 
 probe("Lager: Verleihen und Werkzeuge", async ({ ok, equal, player, dimension, at, wait }) => {
   const { me } = await player(), { me: friend } = await player({ at: { x: at.x + 3.5, y: at.y, z: at.z + 3.5 } });
@@ -194,6 +261,7 @@ probe("Lager: Verleihen und Werkzeuge", async ({ ok, equal, player, dimension, a
   await wait(10);
   ok(!!gang && freeBandits(dimension, gang, 30).length >= 3, `Räuberlager: ${gang && freeBandits(dimension, gang, 30).length}`);
   for (const e of freeBandits(dimension, at, 90)) e.remove();
+  for (const one of gangs()) setState(one, CLOSED);
   // der Eintrag im Menü der Spielleiter (in der Mitte der Platte, damit kein Ross hinunterfällt)
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 7.5 });
   answers(me, ["kaw.war.admin.title", "kaw.war.admin.troops", "kaw.war.admin.troops.riders"]);
