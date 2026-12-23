@@ -14,6 +14,7 @@ import { kind } from "../core/kinds.js";
 import { placeForAWhile } from "../core/temporary.js";
 import { guard, later } from "../core/time.js";
 import { add, dist, floor, mul, norm, sub } from "../core/vec.js";
+import { mountBelow } from "../core/riding.js";
 import { pack, unpack } from "./stack.js";
 
 const MOD = "kingdomsatwar:";
@@ -107,7 +108,7 @@ export function chill(victim) {
 
 /** Die Bola: ein paar Sekunden fast kein Vorankommen, auch für das Reittier. */
 export function entangle(victim) {
-  for (const entity of [victim, victim.getComponent("minecraft:riding")?.entityRidingOn]) if (entity) effect(entity, "slowness", BOLA_TICKS, 4);
+  for (const entity of [victim, mountBelow(victim)]) if (entity) effect(entity, "slowness", BOLA_TICKS, 4);
 }
 
 // ------------------------------------------------------------------------------------------------ Treffer

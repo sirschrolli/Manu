@@ -10,6 +10,7 @@ import { setStats } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { norm, sub } from "../core/vec.js";
+import { mountBelow } from "../core/riding.js";
 import { BRANCHES, JEWEL } from "../data/hero.js";
 import { lucky, roll, spark } from "./crowns.js";
 import { belongs, fling, foes, is, isMighty, isPlayer, owner } from "./foes.js";
@@ -388,7 +389,7 @@ export function trample(player, mount, motion) {
   return n;
 }
 function ride(player) {
-  const mount = has(player, "trample") ? player.getComponent("minecraft:riding")?.entityRidingOn : undefined;
+  const mount = has(player, "trample") ? mountBelow(player) : undefined;
   if (!alive(mount)) return void mounts.delete(player.id);
   const at = { ...mount.location }, last = mounts.get(player.id);
   mounts.set(player.id, at);

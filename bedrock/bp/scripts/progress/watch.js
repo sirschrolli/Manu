@@ -7,6 +7,7 @@ import { everyone } from "../core/everyone.js";
 import { wallAt } from "../core/ray.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, dot, flat, norm, sub } from "../core/vec.js";
+import { mountBelow } from "../core/riding.js";
 import { catalogue, waiting } from "./catalogue.js";
 import { begin, counted, gauge, gaugeAll, give, grant, happened, survey } from "./engine.js";
 import { add, has, set } from "./store.js";
@@ -16,7 +17,7 @@ const SIGHT = 16, SEARCH = 26, ANGLE = 0.35, LOOKS = 8;
 const DIMENSION = id => id.replace(/^kingdomsatwar:/, "");
 
 // ------------------------------------------------------------------------------------------------------------------ Umsehen
-const view = entity => entity.getComponent("minecraft:riding")?.entityRidingOn;
+const view = entity => mountBelow(entity);
 
 /** Steht zwischen den Augen des Spielers und dem Wesen keine Wand? */
 function visible(player, from, to) {

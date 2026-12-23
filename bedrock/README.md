@@ -81,7 +81,9 @@ Schaden in `core/damage.js` ist schon nach der Rüstung gerechnet; das Lauftempo
 Drittel?“ oder „volles Leben?“ wissen will, nimmt `hit.health` (das Leben vor dem Treffer; tödlich ist `hit.amount >= hit.health`). `applyKnockback` gibt
 waagerecht nur das 0,4-Fache weiter. Listen in Ereignissen (`entityItemPickup.items`, `entityItemDrop.items`) lassen sich nicht durchlaufen (`for … of` bricht
 ab): immer durch `several(…)` aus `core/several.js` schicken. `getBlockFromRay` und `getBlockFromViewDirection` zählen mit `maxDistance` Blöcke statt Länge und
-übersehen schräg Mauern: nur über `core/ray.js` (`wallAt`, `clear`, `groundY`, `lookedAt`, `aimedAt`). Die Beutebedingung `killed_by_player` ist nie erfüllt, wenn ein Script
+übersehen schräg Mauern: nur über `core/ray.js` (`wallAt`, `clear`, `struck`, `groundY`, `lookedAt`, `aimedAt`). Worauf jemand sitzt, sagt `mountBelow(wesen)` aus
+`core/riding.js` (`entityRidingOn` wirft, wenn der Stuhl oder das Pferd eben verschwand). Jeden Text, den ein Script mit `t("…")` sagt, holt der Bau aus der Java-Mod nach; auf dem
+Prüfserver meldet sich jeder Schlüssel ohne Text (`[KAW] TEXT FEHLT`). Diese Fallen sucht auch `tools/check.py` in den Scripts. Die Beutebedingung `killed_by_player` ist nie erfüllt, wenn ein Script
 die Tabelle würfelt. Eine Probe kann den Server abstürzen lassen (`[KAW] ABSTURZ`) oder neu starten (`[KAW] NEUSTART`) und danach nachsehen, was noch da ist (tools/bds.sh). Eigene Geschosse nennen als Angreifer sich selbst – `core/damage.js` setzt dafür den Werfer ein. Finger weg von
 `minecraft:storage_item` (Inhalt geht verloren, Server stürzt ab). Simulierte Spieler lösen `playerInteractWithEntity` und
 `playerInteractWithBlock` nie aus (echte schon): Wesen über `core/tap.js`, eigene Blöcke über ihren Baustein; bei fremden Blöcken ruft die Probe die Funktion

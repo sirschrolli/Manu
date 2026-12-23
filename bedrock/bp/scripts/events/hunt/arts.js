@@ -3,6 +3,7 @@ import { alive, hurt } from "../../core/combat.js";
 import { effect } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { flat, mul, randInt } from "../../core/vec.js";
+import { mountBelow } from "../../core/riding.js";
 import { underSky } from "../land.js";
 import { beam, circle, lightning, toward } from "../signs.js";
 import { fling, foesAround, groundAt, sees, sweep } from "./prey.js";
@@ -93,7 +94,7 @@ const horn = {
 /** Mitreißen (nur in Rage): Er stürzt herab, packt sein Wild, reißt es in die Höhe und lässt es fallen. Wer im Griff zuschlägt, kommt los. */
 const snatch = {
   weight: 4, ticks: 54, rage: true,
-  ready: (hunt, target, far) => far < 24 && underSky(target) && !target.getComponent("minecraft:riding")?.entityRidingOn,
+  ready: (hunt, target, far) => far < 24 && underSky(target) && !mountBelow(target),
   tick(hunt, target, t, own) {
     const { lord } = hunt;
     if (t === 0) loud(lord, "entity.wild_hunt.charge", 2.5, 1.2);

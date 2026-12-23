@@ -11,6 +11,7 @@ import { alive } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { lookedAt } from "../../core/ray.js";
 import { actionbar } from "../../core/text.js";
+import { mountBelow } from "../../core/riding.js";
 import { duty, isFoe } from "../army/brain.js";
 import { nameOf as manOf, order, salute, troops } from "../army/men.js";
 import { occupied, onBaton } from "../army/orders.js";
@@ -77,7 +78,7 @@ duty((f, now) => {
   if (!f.gun) return f.me.t === "engineer" && !f.target ? tinker(f, now) : false;
   const g = engineOf({ id: f.gun });
   if (!g?.entity.isValid) return post(f), false;
-  const on = f.entity.getComponent("minecraft:riding")?.entityRidingOn;
+  const on = mountBelow(f.entity);
   if (on?.id === g.id) {
     hands(f, g.type.vehicle && riders(g)[0]?.id !== f.id || g.type.sits ? 0 : 8);
     f.target = undefined;

@@ -3,6 +3,7 @@
 import { system } from "@minecraft/server";
 import { sound } from "../../core/fx.js";
 import { actionbar } from "../../core/text.js";
+import { mountBelow } from "../../core/riding.js";
 import { K, S, nameOf, pages, stir, towing, uses, wrap } from "./engine.js";
 import { bridgeUp, raise } from "./tower.js";
 import { towLength } from "./types.js";
@@ -39,13 +40,13 @@ towing.pull = (g, now) => {
     entity.applyImpulse({ x: dx / far * step - v.x, y: 0, z: dz / far * step - v.z });
     entity.setRotation({ x: 0, y: g.yaw });
   }
-  if (type.drag >= 0 && now % 5 === 0) (holder.getComponent("minecraft:riding")?.entityRidingOn ?? holder).addEffect("slowness", 15, { amplifier: type.drag, showParticles: false });
+  if (type.drag >= 0 && now % 5 === 0) (mountBelow(holder) ?? holder).addEffect("slowness", 15, { amplifier: type.drag, showParticles: false });
   if (now % 7 === 0) sound(entity.dimension, "step.wood", p, { volume: 0.7, pitch: 0.6 });
   return true;
 };
 /** Das Pferd, das der Spieler gerade an der Leine führt oder reitet. */
 export function horseOf(player) {
-  const under = player.getComponent("minecraft:riding")?.entityRidingOn;
+  const under = mountBelow(player);
   if (under && HORSE.test(under.typeId)) return under;
   return player.dimension.getEntities({ location: player.location, maxDistance: 12 }).find(e => HORSE.test(e.typeId) && holderOf(e)?.id === player.id);
 }

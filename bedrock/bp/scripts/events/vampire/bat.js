@@ -13,6 +13,7 @@ import { kind } from "../../core/kinds.js";
 import { onJoin } from "../../core/stats.js";
 import { actionbar, t } from "../../core/text.js";
 import { every, guard, later } from "../../core/time.js";
+import { mountBelow } from "../../core/riding.js";
 import { feat } from "../frame.js";
 import { veil } from "../veil.js";
 import { spend } from "./blood.js";
@@ -27,7 +28,7 @@ const forms = new Map();
 export const isBat = player => forms.has(player?.id);
 
 const refuse = (player, key) => (actionbar(player, "§7", t(`message.kingdomsatwar.bat.${key}`)), false);
-const riding = player => player.getComponent("minecraft:riding")?.entityRidingOn;
+const riding = player => mountBelow(player);
 export const toggle = player => (isBat(player) ? revert(player, "choice") : transform(player));
 
 /** Verwandelt ihn – wenn er darf; sonst sagt er, warum nicht. `again`: kommt zurück in die Welt und war schon eine (kostet nichts). */

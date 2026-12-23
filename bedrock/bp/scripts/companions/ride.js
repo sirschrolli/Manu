@@ -11,6 +11,7 @@ import { particle, sound } from "../core/fx.js";
 import { onJoin } from "../core/stats.js";
 import { every, guard, later, report } from "../core/time.js";
 import { clamp, facing, len } from "../core/vec.js";
+import { mountBelow } from "../core/riding.js";
 import { keys, onPress } from "./inputs.js";
 import { groundAt, onFloor } from "./wings.js";
 
@@ -25,7 +26,7 @@ export function flyingMount(ids, kind) {
 export const mountOf = entity => mounts.get(entity?.id);
 export const riderOf = entity => mounts.get(entity?.id)?.rider;
 /** Worauf ein Spieler gerade reitet (oder nichts). */
-export const ridingOn = player => player.getComponent("minecraft:riding")?.entityRidingOn;
+export const ridingOn = player => mountBelow(player);
 export const passengers = entity => (entity.isValid ? entity.getComponent("minecraft:rideable")?.getRiders() ?? [] : []);
 
 /** Setzt einen Spieler in den Sattel. */

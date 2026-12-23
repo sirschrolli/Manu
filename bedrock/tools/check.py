@@ -3,7 +3,8 @@
 1. Wesen, Gegenstände, Blöcke … gegen die Schemata von Mojang (wie streng der Server ist: unbekannte Felder sind Fehler)
 2. Verweise: Modelle, Bewegungen, Steuerungen, Bilder, Beutetabellen, Kennungen, Texte
 3. Molang: nur Abfragen und Rechenarten, die es gibt; Klammern schließen
-4. Größe: was ein Handy laden muss
+4. Scripts: bekannte Fallen (README, „Falle“)
+5. Größe: was ein Handy laden muss
 
 Die Schemata und Listen liest es aus einer Kopie von Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES); ohne sie entfällt Teil 1."""
 import json
@@ -348,6 +349,28 @@ def check_paths(*packs):
                 problems.append(f"{pack.name}: {path} und {seen[path.lower()]} sind auf Windows dieselbe Datei")
 
 
+TRAPS = [       # was in Scripts nicht stehen darf: (Muster, warum, wo es sein darf)
+    (r"\bgetBlockFromViewDirection\(", "zählt Blöcke statt Länge: lookedAt() aus core/ray.js", ("core/ray.js",)),
+    (r"\bgetBlockFromRay\((?!.*(?:\{ x: 0, y: -?1, z: 0 \}|, UP,|, DOWN,))", "zählt Blöcke statt Länge: struck(), wallAt() oder clear() aus core/ray.js", ("core/ray.js",)),
+    (r"\.entityRidingOn\b", "wirft, wenn das Reittier eben verschwand: mountBelow() aus core/riding.js", ("core/riding.js",)),
+    (r"\bconsole\.\w+\(", "Ausgabe im fertigen Paket: report() aus core/time.js", ("core/time.js", "core/store.js", "main.js")),
+    (r"\bfor \(const [^)]* of [^)]*\bevent\.items\b", "Ereignislisten lassen sich nicht durchlaufen: several() aus core/several.js", ()),
+]
+
+
+def check_scripts(bp):
+    for file in sorted((bp / "scripts").rglob("*.js")):
+        where = file.relative_to(bp / "scripts").as_posix()
+        if where.startswith(("tests/", "schau/", "data/")):
+            continue
+        for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith(("//", "*", "/*")):
+                continue
+            for pattern, why, allowed in TRAPS:
+                if where not in allowed and re.search(pattern, line):
+                    problems.append(f"{where}:{number}: {why}")
+
+
 def sizes(out):
     for pack in ("bp", "rp"):
         total = Counter()
@@ -365,6 +388,7 @@ def main():
     check_textures(rp)
     check_languages(rp)
     check_paths(bp, rp)
+    check_scripts(bp)
     sizes(out)
     grouped = Counter(problems)
     print(f"{len(problems)} Fehler, {len(set(notes))} Hinweise")

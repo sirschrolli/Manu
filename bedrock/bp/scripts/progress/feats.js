@@ -6,6 +6,7 @@ import { everyone } from "../core/everyone.js";
 import { owner } from "../core/owner.js";
 import { every, guard, later } from "../core/time.js";
 import { dist, flat } from "../core/vec.js";
+import { mountBelow } from "../core/riding.js";
 import { STORY } from "../data/story.js";
 import { grant } from "./engine.js";
 import { add } from "./store.js";
@@ -16,7 +17,7 @@ const family = (entity, name) => !!entity.getComponent("minecraft:type_family")?
 let bosses;
 const boss = entity => (bosses ??= new Set(Object.values(STORY.bosses ?? {}).flat())).has(entity.typeId) || family(entity, "kaw_boss");
 const monster = entity => family(entity, "monster") || boss(entity);
-const mountOf = player => player.getComponent("minecraft:riding")?.entityRidingOn;
+const mountOf = player => mountBelow(player);
 const under = entity => {
   try {
     return entity.dimension.getBlock(entity.getHeadLocation())?.typeId === "minecraft:water";

@@ -17,6 +17,7 @@ import { aimedAt } from "../../core/ray.js";
 import { read, write } from "../../core/store.js";
 import { actionbar, join, lines, t } from "../../core/text.js";
 import { guard, report, soon } from "../../core/time.js";
+import { mountBelow } from "../../core/riding.js";
 import { keys, onPress } from "../../companions/inputs.js";
 import { eyes } from "../blows.js";
 import { fighterOf } from "../fighter.js";
@@ -256,7 +257,7 @@ function preview(g, player) {
 }
 onPress((player, button) => {
   if (button !== "jump") return;
-  const g = engines.get(player.getComponent("minecraft:riding")?.entityRidingOn?.id);
+  const g = engines.get(mountBelow(player)?.id);
   if (!g || riders(g)[0]?.id !== player.id) return;
   if (g.type.vehicle) vehicles.jump(g, player);
   else fire(g, player);

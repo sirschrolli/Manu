@@ -6,6 +6,7 @@
 import { alive, hurt, players, push } from "../../core/combat.js";
 import { particle, sound } from "../../core/fx.js";
 import { book } from "../../core/store.js";
+import { mountBelow } from "../../core/riding.js";
 import { FIRM, PROOF } from "../../data/siege.js";
 import { placesNear } from "../../world/places.js";
 import { allTowns, townHere } from "../links.js";
@@ -49,7 +50,7 @@ export function friendly(shot, victim) {
   if (victim.id === shot.by?.id || victim.id === shot.engine) return true;
   const type = typeOf(victim);
   if (type) return !!shot.side.lord && victim.getDynamicProperty("kaw:siege_owner") === shot.side.lord;
-  if (victim.getComponent("minecraft:riding")?.entityRidingOn?.id === shot.engine) return true;
+  if (mountBelow(victim)?.id === shot.engine) return true;
   return allied(shot.side, sideOf(victim));
 }
 /** Schaden an einem Gerät (Bretter splittern, Pfeile bleiben stecken – siehe engine.js). */

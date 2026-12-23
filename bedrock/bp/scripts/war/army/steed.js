@@ -5,6 +5,7 @@ import { look } from "../../core/body.js";
 import { alive, push } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { particle, sound } from "../../core/fx.js";
+import { mountBelow } from "../../core/riding.js";
 import { fighterOf } from "../fighter.js";
 import { go, halt, pace } from "../march.js";
 import { gap, hands } from "../blows.js";
@@ -51,7 +52,7 @@ export function tend(f, now) {
   const { me, entity } = f;
   if (now < (f.stable ?? 0)) return false;
   f.stable = now + 12;
-  const riding = entity.getComponent("minecraft:riding")?.entityRidingOn;
+  const riding = mountBelow(entity);
   if (riding?.isValid && riding.typeId === HORSE) {
     f.mount = riding;
     if (me.st !== riding.id && me.n) me.st = riding.id, save();
@@ -140,13 +141,13 @@ export function lance(f, target, speed) {
   if (!strike(f, target, Math.floor(speed * 1.3))) return false;
   sound(f.entity.dimension, "item.spear.hit", target.location, { volume: 1 });
   if (speed > 5.5) push(target, f.entity.location, 0.9, 0.35);
-  if (speed > 8) target.getComponent("minecraft:riding")?.entityRidingOn?.getComponent("minecraft:rideable")?.ejectRider(target);
+  if (speed > 8) mountBelow(target)?.getComponent("minecraft:rideable")?.ejectRider(target);
   return true;
 }
 
 // Das Ross: kein Beschuss aus den eigenen Reihen; wer im Sattel sitzt, erstickt nicht unter einem niedrigen Durchgang
 onDamage("Schlachtross", 6, hit => {
-  if (hit.cause === "suffocation" && hit.target.getComponent("minecraft:riding")?.entityRidingOn?.typeId === HORSE) hit.cancel = true;
+  if (hit.cause === "suffocation" && mountBelow(hit.target)?.typeId === HORSE) hit.cancel = true;
   if (hit.target.typeId !== HORSE || !hit.attacker) return;
   const rider = riders(hit.target)[0], side = rider ? sideOf(rider) : sideOf(hit.target);
   if (allied(side, sideOf(hit.attacker))) hit.cancel = true;

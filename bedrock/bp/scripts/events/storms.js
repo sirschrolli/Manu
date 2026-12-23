@@ -6,6 +6,7 @@ import { answer, emit } from "../core/bus.js";
 import { particle } from "../core/fx.js";
 import { every } from "../core/time.js";
 import { clamp, rand } from "../core/vec.js";
+import { mountBelow } from "../core/riding.js";
 import { clock, wind } from "./clock.js";
 import { overworldPlayers } from "./frame.js";
 import { biomeAt, FROSTY, openness, overworld, peaks, redSand, sandy, temperatureAt } from "./land.js";
@@ -104,7 +105,7 @@ every(10, () => {
 /** In den Böen schiebt der Wind – wer sich duckt, hält stand. */
 function push(player, kind, strength) {
   const force = strength * (gust(kind) - 0.55);
-  if (force <= 0.05 || player.isSneaking || player.isFlying || openness(player) < 0.6 || player.getGameMode() === "Spectator" || player.getComponent("minecraft:riding")?.entityRidingOn) return;
+  if (force <= 0.05 || player.isSneaking || player.isFlying || openness(player) < 0.6 || player.getGameMode() === "Spectator" || mountBelow(player)) return;
   const angle = wind() + rand(-0.2, 0.2);
   player.applyImpulse({ x: Math.cos(angle) * force * 0.22, y: 0, z: Math.sin(angle) * force * 0.22 });
 }
@@ -132,7 +133,7 @@ every(3, () => {
 
 // ------------------------------------------------------------------------------------------- Verirrte
 /** Zahme, Angeleinte, Reittiere und Leute verirren sich nicht. */
-const kept = mob => mob.getComponent("minecraft:is_tamed") || mob.getComponent("minecraft:leashable")?.isLeashed || mob.getComponent("minecraft:riding")?.entityRidingOn || mob.getComponent("minecraft:rideable")?.getRiders().length;
+const kept = mob => mob.getComponent("minecraft:is_tamed") || mob.getComponent("minecraft:leashable")?.isLeashed || mountBelow(mob) || mob.getComponent("minecraft:rideable")?.getRiders().length;
 const wanders = mob => isMonster(mob) || mob.getComponent("minecraft:type_family")?.hasTypeFamily("animal") || mob.getComponent("minecraft:breedable");
 /** Wen es gerade verweht: Kennung -> { mob, until, angle } */
 const drifting = new Map();

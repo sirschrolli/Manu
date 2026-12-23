@@ -16,6 +16,7 @@ import { setStats } from "../core/stats.js";
 import { join, lines, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
+import { mountBelow } from "../core/riding.js";
 import { together } from "./group.js";
 import * as icons from "./icons.js";
 
@@ -89,7 +90,7 @@ function fall(player) {
   const { dimension, location: at } = player;
   player.getComponent("minecraft:health").setCurrentValue(1);
   player.extinguishFire(false);
-  const mount = player.getComponent("minecraft:riding")?.entityRidingOn;
+  const mount = mountBelow(player);
   mount?.getComponent("minecraft:rideable")?.ejectRider(player);
   crawl(player, true);
   player.setDynamicProperty(LYING, SESSION);
