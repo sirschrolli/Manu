@@ -8,8 +8,8 @@ import { countOf, give } from "../craft/bag.js";
 import { bagOf, BAG, contents, takeFish, upgrade } from "../fishing/bag.js";
 import { describe, note, picture, starsOf, waters } from "../fishing/book.js";
 import { castOf, next, reelIn, useRod } from "../fishing/cast.js";
-import { clearAnswers, decides } from "../core/menu.js";
-import { openSettings } from "../hero/menu_window.js";
+import { clearAnswers } from "../core/menu.js";
+import { openOptionGroup } from "../core/options.js";
 import { set as choose, setting } from "../hero/settings.js";
 import { loot } from "../fishing/catch.js";
 import { contests, enter, finish, force, holdNow, ranking, trophy, whenNext } from "../fishing/contest.js";
@@ -125,9 +125,9 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   equal([hooks().length, me.getItemCooldown("kaw_cast")], [0, 0], "… und ist wieder an der Rute");
   dimension.runCommand("fill 4 118 -4 12 119 4 air");
 
-  // Einstellungen: einfache Anzeige und eigenes Sichtfeld stehen im Fenster des Helden
-  decides(me, ({ fields, buttons }) => (fields ? fields.map(f => (JSON.stringify(f.label).includes("handwerk.wahl.einfach") ? true : JSON.stringify(f.label).includes("handwerk.wahl.blick") ? 9 : f.value)) : buttons ? undefined : false));
-  await openSettings(me);
+  // Einstellungen: einfache Anzeige und eigenes Sichtfeld stehen im Hauptmenü unter „Angeln und Minispiele“
+  answers(me, ["handwerk.wahl.einfach", "handwerk.wahl.blick", 9]);
+  await openOptionGroup(me, "games");
   clearAnswers();
   equal([setting(me, "games"), setting(me, "rod_view")], ["line", 70], "Einstellungen übernommen");
   useRod(me);

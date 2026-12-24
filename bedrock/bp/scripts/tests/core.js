@@ -70,7 +70,7 @@ probe("Kern", async ({ ok, equal, player, wait }) => {
     await openHub(me);
   }
   pretendDevice(me);
-  ok(sizes[0] <= 8 && sizes[1] <= 11 && sizes[1] > sizes[0], `Hauptmenü mit ${sizes[0]} Knöpfen am Handy, ${sizes[1]} am PC`);
+  ok(sizes[0] <= 8 && sizes[1] >= sizes[0], `Hauptmenü mit ${sizes[0]} Knöpfen am Handy, ${sizes[1]} Plätzen am PC`);
   let picked;
   const long = () => list(me, { title: "Lange Liste", entries: [...Array.from({ length: 40 }, (_, i) => ({ text: `Nr. ${i}`, run: () => (picked === undefined ? (picked = i, long()) : undefined) })), { text: t("gui.back"), run: () => {} }] });
   const steps = [b => find(b, "kaw.menu.next"), () => 1, b => find(b, "kaw.menu.previous"), b => find(b, "gui.back")];

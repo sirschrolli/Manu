@@ -80,7 +80,7 @@ probe("Held: Zubehör", async ({ ok, equal, player, dimension, at, wait }) => {
   bag(me).clearAll();
 
   // Die einfachen Fenster (das gezeichnete: held_fenster.js): Held > Zubehör > aus dem Gepäck > Teil > anlegen; dann antippen und ablegen
-  set(me, "plain", true);
+  set(me, "windows", "plain");
   put(me, 5, "moon_amulet");
   answers(me, ["gui.kingdomsatwar.accessories.title", "kaw.hero.worn.from_bag", "item.kingdomsatwar:moon_amulet", "kaw.hero.worn.wear"]);
   await openHero(me);

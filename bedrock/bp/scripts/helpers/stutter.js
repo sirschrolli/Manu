@@ -122,7 +122,7 @@ async function show(player) {
   });
 }
 
-setting({ text: t("kaw.helfer.ruckel"), icon: "textures/items/clock_item", run: player => list(player, {
+setting({ group: "help", text: t("kaw.helfer.ruckel"), icon: "textures/items/clock_item", run: player => list(player, {
   title: t("kaw.helfer.ruckel"), body: t("kaw.helfer.ruckel.body"),
   entries: [{ text: t("kaw.helfer.ruckel.go"), icon: "textures/ui/confirm", run: () => void soon(() => show(player).catch(error => report("Ruckel-Test", error)), "Ruckel-Test") }],
 }) });

@@ -14,3 +14,4 @@ function mode(player) {
 }
 export const onKeyboard = player => mode(player) === InputMode.KeyboardAndMouse;
 export const onTouch = player => mode(player) === InputMode.Touch;
+export const onGamepad = player => mode(player) === InputMode.Gamepad;

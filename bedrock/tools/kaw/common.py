@@ -379,6 +379,10 @@ class Context:
         if self.tests:
             self.list_keys()
             self.list_names()
+        # „%%“ kennt nur Java: Bedrock setzt Texte ein, ohne ein Zeichen daraus zu machen, und Chat, Anzeigen und unsere Fenster zeigten dann beide. Mojangs graue
+        # Formulare dagegen verschluckten ein einzelnes „%“ – dort schaltet rp/ui/server_form.held.part.json das zweite Übersetzen ab.
+        for texts in self.lang.values():
+            texts.update({k: v.replace("%%", "%") for k, v in texts.items() if "%%" in v})
         for code, texts in self.lang.items():
             missing = [k for k in self.lang["de_DE" if code == "en_US" else "en_US"] if k not in texts]
             if missing:

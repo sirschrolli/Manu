@@ -1,6 +1,6 @@
-// Was sich ein Spieler im Fenster des Helden einstellt. Unbekanntes und Fehlendes hat hier seinen Standard.
+// Was sich ein Spieler rund um seinen Helden einstellt (Hauptmenü → Einstellungen, siehe options.js). Unbekanntes und Fehlendes hat hier seinen Standard.
 import { onKeyboard, onTouch } from "../core/device.js";
-import { join, t } from "../core/text.js";
+import { option } from "../core/options.js";
 import { hero, save } from "./state.js";
 
 export const DEFAULTS = {
@@ -31,23 +31,26 @@ function trigger(player) {
   return onKeyboard(player) ? "book" : "sneak2";
 }
 
-/** Was sich nach dem Gerät richtet, solange er nichts anderes gewählt hat. Talentbaum und Zubehör als Listen (`plain`): Auf einem Handy mit großer
- *  Oberfläche wären die gezeichneten Fenster höher als der Bildschirm. */
-const ADAPTED = { trigger, plain: player => hero(player).settings.plain ?? onTouch(player) };
+/** Die Fenster: "normal", "big", "huge" (gezeichnet, siehe look.js) oder "plain" (graue Listen). Bis 1.0.3 hieß es `plain` und war nur ja oder nein. */
+export const WINDOWS = ["normal", "big", "huge", "plain"];
+function windows(player) {
+  const { windows: chosen, plain } = hero(player).settings;
+  if (WINDOWS.includes(chosen)) return chosen;
+  return plain ?? onTouch(player) ? "plain" : "normal";
+}
+
+/** Was sich nach dem Gerät richtet, solange er nichts anderes gewählt hat. */
+const ADAPTED = { trigger, windows };
 export const setting = (player, name) => ADAPTED[name]?.(player) ?? hero(player).settings[name] ?? DEFAULTS[name];
 export function set(player, name, value) {
-  if (ADAPTED[name]?.(player) === value) return;                                       // nichts umgestellt: Der Standard darf dem Gerät weiter folgen
+  if (name !== "windows" && ADAPTED[name]?.(player) === value) return;                 // nichts umgestellt: Der Standard darf dem Gerät weiter folgen
   if (name === "trigger") name = "press";
   hero(player).settings[name] = value;
   save(player);
 }
 
-/** Der erste Knopf jedes gezeichneten Fensters. In der Zeichnung hat er keinen Platz; zu sehen ist er nur als Liste, wenn ein Gerät die Zeichnung nicht kennt
- *  (ein älteres Ressourcenpaket) – dann stellt er auf die einfachen Fenster um. */
-export const plainly = (player, again) => ({ text: join(t("kaw.hero.plain"), "\n", t("kaw.hero.plain.why")), run: () => (set(player, "plain", true), again()) });
-
-/** Was andere Themen im Fenster „Einstellungen“ beisteuern: { field(player): ein Feld wie in core/menu.js form, set(player, wert) } */
-export const OPTIONS = [];
+/** Was andere Themen beisteuern: { field(player): ein Feld wie in core/menu.js form, set(player, wert) }. Es steht bei den Einstellungen unter „Minispiele“. */
+export const OPTIONS = { push: entry => option(entry) };
 
 export const BOOK = "kingdomsatwar:chronicle";
 /** Die Zahl (1 bis 9), auf der seine Chronik liegt – oder `undefined`, wenn sie nicht in der Schnellleiste ist. */

@@ -1,7 +1,7 @@
 // Der Kalender in der Chronik: welche Jahreszeit ist, wann die nächste und das nächste Fest kommen, der Mond, was heute Nacht am Himmel steht.
 import { world } from "@minecraft/server";
 import { count } from "../core/coins.js";
-import { menuEntry } from "../core/hub.js";
+import { hubBody, menuEntry } from "../core/hub.js";
 import { list } from "../core/menu.js";
 import { ask } from "../core/bus.js";
 import { join, lines, t } from "../core/text.js";
@@ -40,4 +40,9 @@ const openSeason = (player, name) => list(player, {
   entries: [{ text: t("gui.back"), icon: `textures/kaw/gui/season/${name}`, run: () => openAlmanac(player) }],
 });
 
+// Neben den Kacheln des Hauptmenüs: der Tag und das nächste Fest
+hubBody(() => {
+  const until = daysUntil();
+  return [join(SEASON_COLOR[season()], todayLine()), join("§7", key("next", feastName(festivalOf(day() + until).id), inDays(until)))];
+}, { order: 40, tiles: true });
 menuEntry({ order: 64, text: () => join(key("menu"), "§r §8", seasonName(season())), get icon() { return `textures/kaw/gui/season/${season()}`; }, run: openAlmanac });

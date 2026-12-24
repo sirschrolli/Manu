@@ -30,7 +30,7 @@ probe("Held: Baum", async ({ ok, equal, player, wait }) => {
   on("talent_learned", ({ player: who, id, points: n }) => who.id === me.id && learned.push([id, n]));
   // mit den einfachen Fenstern (das gezeichnete prüft held_fenster.js): Held > Talentbaum > Kampf > Krieger > Stärke > fünf Punkte; dann ist er noch im
   // Knoten: einen dazu, dann alles
-  set(me, "plain", true);
+  set(me, "windows", "plain");
   answers(me, ["gui.kingdomsatwar.tree.title", "hero.kingdomsatwar.arm.combat", "hero.kingdomsatwar.branch.warrior", "hero.kingdomsatwar.skill.strength\"", "\"5\"", "kaw.hero.tree.learn_one", "kaw.hero.tree.learn_all"]);
   await openHero(me);
   equal(points(hero(me), "strength"), 20, "Stärke im Fenster gelernt");

@@ -169,7 +169,7 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   // --- Die Chronik: jede Seite einmal aufschlagen
   own.of(me).places.push(["crypt", 100, -240, "overworld"], ["void_throne", 5, 5, "the_void"]);
   for (const way of [["kaw.story.read", "kaw.story.back", 0], ["kaw.story.chapters", "chapter.kingdomsatwar.dragons.short", "kaw.story.back"], ["kaw.story.places"], ["kaw.story.bosses", "kaw.story.bosses.great"],
-    ["kaw.story.settings", "kaw.story.settings.narrator", [true, true]], ["kaw.story.guide", "place.kingdomsatwar.gruft"]]) {
+    ["kaw.story.guide", "place.kingdomsatwar.gruft"]]) {
     answers(me, way);
     await openChronicle(me);
   }

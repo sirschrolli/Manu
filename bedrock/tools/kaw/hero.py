@@ -9,7 +9,7 @@ Quelltext der Java-Mod (nichts ist abgetippt) und schreibt Tabellen für die Scr
 import json
 import re
 
-from . import hero_art, hero_pack, hero_ui, worn_ui
+from . import hero_art, hero_pack, hero_ui, window_ui, worn_ui
 from .common import BEDROCK, MOD
 
 JAVA = "src/main/java/io/github/sirschrolli/kingdomsatwar/"
@@ -452,5 +452,6 @@ def run(ctx) -> None:
     ctx.write("bp", "scripts/data/hero.js", tree(ctx))
     ctx.write("bp", "scripts/data/foes.js", foes(ctx))
     ctx.write("bp", "scripts/data/accessories.js", accessories(ctx))
+    ctx.write("bp", "scripts/data/windows.js", window_ui.build(ctx))
     hero_art.draw(ctx)
     hero_pack.build(ctx)

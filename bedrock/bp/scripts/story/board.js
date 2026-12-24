@@ -2,7 +2,7 @@
 // Herold. Der Herold steht in den Dörfern; antippen genügt.
 import { ask, on } from "../core/bus.js";
 import { price } from "../core/coins.js";
-import { menuEntry } from "../core/hub.js";
+import { hubBody, menuEntry } from "../core/hub.js";
 import { tappable } from "../core/tap.js";
 import { confirm, list } from "../core/menu.js";
 import { book } from "../core/store.js";
@@ -148,6 +148,11 @@ tappable(HERALD, (herald, player) => {
   if (ask("shunned", { player })) return tell(player, "§7", t("message.kingdomsatwar.herald.vampire", herald.nameTag || t(`entity.${HERALD}.name`)));
   return openBoard(player, herald);
 });
+// Neben den Kacheln des Hauptmenüs: was er gerade zu erledigen hat
+hubBody(player => {
+  const { active } = log(player);
+  return active.length ? [join("§6", t("gui.kingdomsatwar.quests.active", active.length, MAX_ACTIVE)), ...active.map(quest => join(ready(player, quest) ? "§a" : "§7", standOf(player, quest)))] : [];
+}, { order: 30, tiles: true });
 menuEntry({ order: 5, text: t("kaw.quest.book"), icon: ITEM("wanted_poster"), run: player => openBoard(player) });
 
 // In jedem Dorf steht ein Herold. Bringen ihn die Bewohner des Dorfs nicht selbst mit, kommt er, sobald jemand das Dorf betritt

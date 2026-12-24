@@ -65,4 +65,4 @@ export const openMossy = player => list(player, {
   })) : [],
 });
 adminEntry({ order: 36, text: t("kingdomsatwar.configuration.spiderLook"), icon: "textures/blocks/moss_block", run: openMossy });
-setting({ text: t("kingdomsatwar.configuration.spiderLook"), icon: "textures/blocks/moss_block", run: openMossy });
+setting({ group: "view", order: 70, text: t("kingdomsatwar.configuration.spiderLook"), icon: "textures/blocks/moss_block", run: openMossy });

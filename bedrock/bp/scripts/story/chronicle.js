@@ -5,7 +5,8 @@ import { ask } from "../core/bus.js";
 import { command } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { hubBody, menuEntry, openHub } from "../core/hub.js";
-import { form, list } from "../core/menu.js";
+import { list } from "../core/menu.js";
+import { option } from "../core/options.js";
 import { actionbar, join, lines, para, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { STORY } from "../data/story.js";
@@ -131,7 +132,6 @@ export function openChronicle(player) {
       { text: t("kaw.story.chapters"), icon: ICON("fire_seal_shard"), run: openChapters },
       { text: t("kaw.story.places"), icon: ICON("waystone_compass_16"), run: openPlaces },
       { text: t("kaw.story.bosses"), icon: ICON("shattered_crown"), run: openBosses },
-      { text: t("kaw.story.settings"), icon: ICON("totem_ember"), run: openSettings },
     ],
   });
 }
@@ -236,32 +236,24 @@ export function openBosses(player) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Einstellungen
-const extras = [];
-/** Weitere Zeilen der Seite „Einstellungen“: { text, run } (etwa „Intro ansehen“). */
-export const setting = entry => extras.push(entry);
+/** Weitere Zeilen bei den Einstellungen: { group, text, icon, run, show } (etwa „Intro ansehen“); ohne `group` stehen sie unter „Geschichte“. */
+export const setting = entry => option({ group: "story", ...entry });
 const isHost = player => player.commandPermissionLevel >= CommandPermissionLevel.GameDirectors;
-
-export function openSettings(player) {
-  return list(player, {
-    title: t("kaw.story.settings"),
-    entries: [{ text: t("kaw.story.settings.narrator"), run: narratorSettings }, ...extras.filter(entry => entry.show?.(player) ?? true), { text: t("kaw.story.back"), run: openChronicle }],
-  });
-}
-
-async function narratorSettings(player) {
-  const mine = own.of(player);
-  const values = await form(player, {
-    title: t("kaw.story.settings.narrator"),
-    fields: [{ type: "toggle", label: t("kaw.story.settings.moments"), value: mine.moments }, ...(isHost(player) ? [{ type: "toggle", label: t("kaw.story.settings.ordered"), value: seal.data.ordered }] : [])],
-  });
-  if (!values) return;
-  mine.moments = !!values[0];
-  own.touch(player);
-  if (isHost(player) && typeof values[1] === "boolean") {
-    seal.data.ordered = values[1];
+option({
+  group: "story", order: 10, field: player => ({ type: "toggle", label: t("kaw.story.settings.moments"), value: own.of(player).moments }),
+  set(player, value) {
+    own.of(player).moments = value;
+    own.touch(player);
+  },
+});
+option({
+  group: "story", order: 20, field: player => (isHost(player) ? { type: "toggle", label: t("kaw.story.settings.ordered"), value: seal.data.ordered } : undefined),
+  set(player, value) {
+    if (!isHost(player)) return;
+    seal.data.ordered = value;
     seal.touch();
-  }
-}
+  },
+});
 
 // ------------------------------------------------------------------------------------------------------------------ Der Gegenstand
 /** Hält er sie in der zweiten Hand oder gerade am Mauszeiger (er räumt sein Inventar um)? */
@@ -347,8 +339,8 @@ hubBody(player => {
   reach(player, OPENED);
   const now = current(player);
   const next = chapterGoal(now);
-  return next ? lines(heading(now), join("§e", t("chapter.kingdomsatwar.goal", next), "§r")) : heading(now);
-});
+  return next ? [heading(now), join("§e", t("chapter.kingdomsatwar.goal", next), "§r")] : [heading(now)];
+}, { order: 10 });
 
 // Wer das Menü nach ein paar Minuten noch nie geöffnet hat, erfährt es noch einmal
 const REMIND = [2, 6, 12];

@@ -1,6 +1,8 @@
 // Fenster. Alle warten, bis der Spieler frei ist (sonst ginge das Fenster verloren, wenn gerade der Chat offen ist).
 import { system } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+import { PAGES, SIZE, VEIL } from "../data/windows.js";
+import { onGamepad } from "./device.js";
 import { ink } from "./ink.js";
 import { report } from "./time.js";
 import { join, raw, t } from "./text.js";
@@ -27,6 +29,35 @@ export const windowOpen = player => open.has(player.id) || engaged.has(player.id
 /** Ein Minispiel beginnt oder endet: Es braucht die Zeile über der Schnellleiste und die ganze Aufmerksamkeit. */
 export const engage = (player, on) => void (on ? engaged.add(player.id) : engaged.delete(player.id));
 
+// Unsere Fenster zeichnet das Ressourcenpaket selbst (rp/ui/kaw_fenster.json): Unsichtbare Farbzeichen am Anfang des Titels sagen ihm, welche Seite, und wie
+// groß. Wie sie bei wem aussehen, bestimmt hero/look.js: of(player) = "normal", "big", "huge" oder nichts (dann sind es Mojangs graue Listen), first(player)
+// fragt einmal nach der Größe, used und closed melden, ob jemand etwas angeklickt oder nur geschlossen hat.
+let look = { of: () => undefined };
+export const windowLook = how => void (look = { ...look, ...how });
+/** "normal", "big" oder "huge", wenn er die gezeichneten Fenster hat. */
+export const drawn = player => look.of(player);
+/** Ein Text mit unsichtbaren Zeichen davor – so flach wie möglich, denn ein Fenster hat bis zu sechzig davon. */
+const led = (signs, text) => ({ rawtext: [{ text: signs }, ...ink(text).rawtext] });
+const veil = (player, page) => `${VEIL}${SIZE[page === PAGES.size ? "normal" : look.of(player) ?? "normal"]}${page}§r`;
+
+/** So kurz nach dem Aufgehen (Ticks) gilt ein Klick noch als zweiter eines Doppelklicks: Er galt dem Fenster davor. Wie weit der Server weg ist, spielt keine
+ *  Rolle – beide Klicks sind gleich lange unterwegs. */
+const HASTY = 5;
+/** Zeigt ein Formular, bis er wirklich etwas gewählt hat, und gibt die Nummer zurück. `quick`: ein Knopf, der auch gleich noch einmal gedrückt werden darf. */
+async function pick(form, player, { quick, takes = () => true } = {}) {
+  const inOurs = !!look.of(player);
+  for (;;) {
+    let since;
+    const selection = (await show({ show: to => ((since = system.currentTick), form.show(to)) }, player))?.selection;
+    if (selection === undefined) {
+      if (inOurs && player.isValid) look.closed?.(player);
+      return undefined;
+    }
+    if (inOurs) look.used?.(player);
+    if (takes(selection) && (selection === quick || system.currentTick - since >= HASTY)) return selection;
+  }
+}
+
 async function show(form, player) {
   open.add(player.id);
   try {
@@ -37,7 +68,7 @@ async function show(form, player) {
 }
 
 async function waitFor(form, player) {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     if (!player.isValid) return undefined;
     let response;
     try {
@@ -47,7 +78,7 @@ async function waitFor(form, player) {
       throw error;
     }
     if (response.canceled && response.cancelationReason === FormCancelationReason.UserBusy) {
-      await system.waitTicks(5);
+      await system.waitTicks(i < 20 ? 1 : 5);                                        // gleich nach einem Klick ist er oft nur einen Augenblick beschäftigt
       continue;
     }
     return response.canceled ? undefined : response;
@@ -106,8 +137,8 @@ function withHome(player, title, entries) {
 }
 
 /**
- * Eine Liste zum Antippen. `entries`: { text, icon, run, info } – `icon` ist ein Bildpfad, `run` läuft beim Antippen; ein Eintrag ohne `run`
- * ist nur Text, { header } eine Überschrift, { divider: true } eine Trennlinie. Gibt zurück, was `run` zurückgibt.
+ * Eine Liste zum Antippen. `entries`: { text, icon, run, info, focus } – `icon` ist ein Bildpfad, `run` läuft beim Antippen, `focus`: Hier beginnt man mit dem
+ * Controller; ein Eintrag ohne `run` ist nur Text, { header } eine Überschrift, { divider: true } eine Trennlinie. Gibt zurück, was `run` zurückgibt.
  */
 export async function list(player, { title, body, entries }) {
   const every = withHome(player, title, entries.filter(Boolean)), pages = Array.isArray(prepared.get(player.id)) ? [every] : pagesOf(every);
@@ -144,14 +175,22 @@ export async function list(player, { title, body, entries }) {
   }
 }
 
-async function choose(player, { title, body, entries }) {
-  const shown = { title: ink(title, "light"), body: body === undefined ? undefined : ink(body), entries: [] };
+/** Viel zu lesen und wenig zu wählen: Dann liegt der Text groß über den Knöpfen statt daneben. */
+const wordy = body => JSON.stringify(raw(body ?? "")).split('"translate"').length > 9;
+
+async function choose(player, { title, body, entries, page }) {
+  if (look.of(player) && !prepared.has(player.id)) await look.first?.(player);
+  // auf unseren dunklen Knöpfen helle Schrift, auf Mojangs hellen dunkle
+  const own = look.of(player), ground = own ? "dark" : "light", drawing = own && (page ?? PAGES[wordy(body) ? "read" : "list"]);
+  const shown = { grid: drawing, title: own ? led(veil(player, drawing), title) : { rawtext: [{ text: "§r" }, ...ink(title, "light").rawtext] }, body: body === undefined ? undefined : led("§r", body), entries: [] };
   const form = new ActionFormData().title(shown.title);
   if (shown.body) form.body(shown.body);
   const buttons = [];
-  for (const { text, info, icon, header, divider, run } of entries) {
+  for (const { text, info, icon: picture, header, divider, run, focus } of entries) {
     if (run) {
-      const label = ink(info === undefined ? text : join(text, "\n", info), "light");
+      const icon = picture ?? (own && isBack({ text, run }) ? "textures/kaw/gui/fenster/zurueck" : undefined);
+      const words = ink(info === undefined ? text : join(text, "\n", info), ground);
+      const label = focus && own && onGamepad(player) ? join("§a§1§r", words) : words;   // hier steht mit dem Controller die Auswahl
       form.button(label, icon);
       buttons.push({ text, info, icon, run });
       shown.entries.push({ text: label, icon, tap: true });
@@ -169,12 +208,12 @@ async function choose(player, { title, body, entries }) {
   seen?.(player, shown);
   let selection;
   if (prepared.has(player.id)) {
-    const wanted = answer(player, { title, body, buttons });
+    const wanted = answer(player, { title, body, buttons, page: drawing });
     if (wanted === undefined) return undefined;
     selection = typeof wanted === "number" ? wanted : buttons.findIndex(b => JSON.stringify([raw(b.text), b.info]).includes(wanted));
     if (!buttons[selection]) return report("Fenster", `kein Knopf „${wanted}“, nur ${buttons.map(b => JSON.stringify(raw(b.text))).join(" ")}`);
   } else {
-    selection = (await show(form, player))?.selection;
+    selection = await pick(form, player);
     if (selection === undefined) return undefined;
   }
   try {
@@ -185,31 +224,29 @@ async function choose(player, { title, body, entries }) {
   }
 }
 
-/** So kurz nach dem Aufgehen (Ticks) gilt ein Klick noch als zweiter eines Doppelklicks: Der Zeiger steht dann in der Fenstermitte und träfe irgendetwas. */
-const HASTY = 5;
 /**
- * Ein gezeichnetes Fenster (rp/ui/kaw_gitter.json): Jeder Knopf hat seinen festen Platz. `cells[i]` ist { text, icon, run }, nur Text oder leer; `mark` am
- * Anfang des Titels (unsichtbare Farbzeichen) schaltet die Zeichnung ein. Kennt ein Gerät sie nicht, ist es eine gewöhnliche Liste mit denselben Knöpfen.
+ * Ein gezeichnetes Fenster mit festen Plätzen (nur, wenn `drawn(player)` etwas sagt): `cells[i]` ist { text, icon, run }, nur Auskunft (ohne `run`: Unter der
+ * Maus zeigt sich der Text, ein Klick tut nichts) oder leer. `page`: welche Seite, `focus`: Auf diesem Platz steht mit dem Controller die Auswahl, wenn es
+ * aufgeht (der zuletzt gewählte), `quick`: Diesen Platz darf man auch gleich noch einmal drücken.
  */
-export async function grid(player, { mark, title, body, cells }) {
-  const list = Array.from(cells, cell => cell ?? {}), form = new ActionFormData().title(join(mark, "§r", title));
-  if (body !== undefined) form.body(raw(body));
-  for (const { text = "", icon } of list) form.button(text === "" ? "" : raw(text), icon);
-  seen?.(player, { grid: mark, title: join(mark, "§r", title), body: raw(body ?? ""), entries: list.map(({ text = "", icon, run }) => ({ text, icon, tap: !!run })) });
+export async function grid(player, { page, title, body, cells, focus, quick }) {
+  if (!prepared.has(player.id) && page !== PAGES.size) await look.first?.(player);
+  if (!onGamepad(player)) focus = undefined;                                          // eine Maus steht schon irgendwo: Zwei leuchtende Plätze wären einer zu viel
+  const list = Array.from(cells, cell => cell ?? {}), head = led(veil(player, page), title), text = led("§r", body ?? "");
+  const form = new ActionFormData().title(head).body(text);
+  const texts = list.map(({ text: own, run }, i) => (own === undefined || own === "" ? "" : led(`${run ? "§a" : "§c"}${i === focus ? "§1" : "§0"}§r`, own)));
+  list.forEach(({ icon }, i) => form.button(texts[i], icon));
+  seen?.(player, { grid: page, title: head, body: text, entries: list.map(({ icon, run }, i) => ({ text: texts[i], icon, tap: !!run })) });
   let cell;
   if (prepared.has(player.id)) {
-    const wanted = answer(player, { title, body, buttons: list, mark });
+    const wanted = answer(player, { title, body, buttons: list, page });
     if (wanted === undefined) return undefined;
-    cell = typeof wanted === "number" ? list[wanted] : list.find(({ text, run }) => run && JSON.stringify(raw(text ?? "")).includes(wanted));
+    cell = typeof wanted === "number" ? list[wanted] : list.find(({ text: own, run }) => run && JSON.stringify(raw(own ?? "")).includes(wanted));
     if (!cell?.run) return report("Fenster", `kein Knopf „${wanted}“ im gezeichneten Fenster`);
   } else {
-    let since;
-    const timed = { show: to => ((since = system.currentTick), form.show(to)) };
-    do {
-      const selection = (await show(timed, player))?.selection;
-      if (selection === undefined) return undefined;
-      cell = system.currentTick - since >= HASTY ? list[selection] : undefined;
-    } while (!cell?.run);
+    const selection = await pick(form, player, { quick, takes: i => !!list[i]?.run });
+    if (selection === undefined) return undefined;
+    cell = list[selection];
   }
   try {
     return await cell.run(player);
@@ -241,6 +278,7 @@ export async function form(player, { title, fields, submit }) {
 export async function confirm(player, { title, body, yes, no }) {
   seen?.(player, { title: ink(title, "light"), body: ink(body), yes, no });
   if (prepared.has(player.id)) return !!answer(player, { title, body, yes });
+  if (look.of(player)) return !!(await choose(player, { title, body, page: PAGES.read, entries: [{ text: yes, run: () => true }, { text: no, run: () => false }] }));
   const message = new MessageFormData().title(ink(title, "light")).body(ink(body)).button1(ink(no, "light")).button2(ink(yes, "light"));
   return (await show(message, player))?.selection === 1;
 }

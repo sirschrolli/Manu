@@ -28,7 +28,6 @@ BODY, FRAME = 14, 22
 #: Lernknöpfe, Kopfzeile, Legende, Zurück und die Knoten
 FIRST_NODE = 17
 STATES = ["x", "z", *(f"o{i}" for i in range(8)), *(f"f{i}" for i in range(8)), "v"]
-MARK = "§b§a§u§m"
 GOLD, SILVER, NIGHT = (242, 193, 78), (206, 206, 226), (16, 13, 28)
 
 
@@ -349,15 +348,52 @@ def box(pen, area, fill, line=None, wide=2) -> None:
     pen.rounded_rectangle([v * FLAT for v in area[:2]] + [v * FLAT - 1 for v in area[2:]], radius=2 * FLAT, fill=fill, outline=line, width=wide)
 
 
+def golden(wide=WINDOW[0], high=WINDOW[1]) -> tuple:
+    """Dunkle Fläche mit goldenem Rand; dazu ihr Stift."""
+    base = Image.new("RGB", (wide * FLAT, high * FLAT), (9, 7, 14))
+    pen = ImageDraw.Draw(base)
+    for i, color in enumerate(((58, 40, 16), (224, 176, 74), (150, 104, 36), (30, 22, 14))):
+        pen.rectangle((2 + i, 2 + i, wide * FLAT - 3 - i, high * FLAT - 3 - i), outline=color)
+    return base, pen
+
+
+def buttons(wide: int, high: int) -> dict:
+    """Ein grüner Knopf zum Drücken, in Ruhe und unter der Maus."""
+    out = {}
+    for name, fill, line in (("knopf", (44, 92, 54), (118, 190, 118)), ("knopf_an", (62, 130, 74), (255, 236, 170))):
+        out[name] = image = Image.new("RGBA", (wide * FLAT, high * FLAT))
+        pen = ImageDraw.Draw(image)
+        box(pen, (0, 0, wide, high), fill, (12, 20, 12), 1)
+        pen.rounded_rectangle((1, 1, image.width - 2, image.height - 2), radius=3, outline=line)
+        pen.line((4, 3, image.width - 5, 3), fill=mix(fill, (255, 255, 255), 0.35))
+    return out
+
+
+def corners(pen, wide=WINDOW[0], high=WINDOW[1]) -> None:
+    """Ecken mit einem roten Stein."""
+    for x in (4, wide * FLAT - 14):
+        for y in (4, high * FLAT - 14):
+            pen.rectangle((x - 2, y - 2, x + 11, y + 11), fill=(224, 176, 74), outline=(70, 46, 16))
+            pen.rectangle((x + 2, y + 2, x + 7, y + 7), fill=(176, 34, 40), outline=(92, 14, 22))
+            pen.point((x + 3, y + 3), fill=(255, 170, 160))
+
+
+def side_column(pen) -> None:
+    """Rechts die Spalte mit Titel, Kopfzeile und Text."""
+    side, wide, high = SIDE[0] * FLAT - 3, WINDOW[0] * FLAT, WINDOW[1] * FLAT
+    pen.rectangle((side, 6, wide - 7, high - 7), fill=(24, 19, 38))
+    pen.rectangle((side, 6, wide - 7, 52 * FLAT), fill=(34, 26, 50))
+    pen.line((side - 1, 6, side - 1, high - 7), fill=(120, 88, 38))
+    pen.line((side, 52 * FLAT, wide - 7, 52 * FLAT), fill=(120, 88, 38))
+    pen.line((side + 8, 212 * FLAT, wide - 15, 212 * FLAT), fill=(70, 56, 92))
+
+
 def window(ctx) -> None:
     """Der Rahmen um alles: links die Reiter, in der Mitte der Nachthimmel, rechts Tafel und Zeichenerklärung."""
     rng = random.Random("himmel")
     keep = lambda name, image: save(ctx, name, image, "textures/kaw/gui/fenster")   # noqa: E731
     wide, high = WINDOW
-    base = Image.new("RGB", (wide * FLAT, high * FLAT), (9, 7, 14))
-    pen = ImageDraw.Draw(base)
-    for i, color in enumerate(((58, 40, 16), (224, 176, 74), (150, 104, 36), (30, 22, 14))):          # goldener Rand
-        pen.rectangle((2 + i, 2 + i, wide * FLAT - 3 - i, high * FLAT - 3 - i), outline=color)
+    base, pen = golden()
     x0, y0, w, h = (v * FLAT for v in TREE)
     sky = Image.new("RGB", (1, h))
     for y in range(h):
@@ -374,33 +410,19 @@ def window(ctx) -> None:
     pen.line(ground, fill=(48, 38, 70), width=1)
     pen.rectangle((3 * FLAT, 3 * FLAT, x0 - 3, high * FLAT - 7), fill=(22, 17, 34))
     pen.line((x0 - 2, 3 * FLAT, x0 - 2, high * FLAT - 7), fill=(120, 88, 38))
-    side = SIDE[0] * FLAT - 3
-    pen.rectangle((side, 3 * FLAT, wide * FLAT - 7, high * FLAT - 7), fill=(24, 19, 38))
-    pen.rectangle((side, 3 * FLAT, wide * FLAT - 7, 52 * FLAT), fill=(34, 26, 50))
-    pen.line((side - 1, 3 * FLAT, side - 1, high * FLAT - 7), fill=(120, 88, 38))
-    pen.line((side, 52 * FLAT, wide * FLAT - 7, 52 * FLAT), fill=(120, 88, 38))
-    pen.line((side + 8, 212 * FLAT, wide * FLAT - 15, 212 * FLAT), fill=(70, 56, 92))
+    side_column(pen)
     for i in range(9):
         box(pen, (6, 5 + 20 * i, 26, 23 + 20 * i), (32, 26, 50), (62, 52, 90), 1)
     for y in (198, 220):
         box(pen, (6, y, 26, y + 20), (32, 26, 50), (62, 52, 90), 1)
-    for x in (4, wide * FLAT - 14):                                               # Ecken mit einem roten Stein
-        for y in (4, high * FLAT - 14):
-            pen.rectangle((x - 2, y - 2, x + 11, y + 11), fill=(224, 176, 74), outline=(70, 46, 16))
-            pen.rectangle((x + 2, y + 2, x + 7, y + 7), fill=(176, 34, 40), outline=(92, 14, 22))
-            pen.point((x + 3, y + 3), fill=(255, 170, 160))
+    corners(pen)
     keep("baum", base)
     plate = Image.new("RGB", (SIDE[2] * FLAT, SIDE[3] * FLAT), (26, 20, 42))
     pen = ImageDraw.Draw(plate)
     for i, color in enumerate(((224, 176, 74), (110, 78, 30))):
         pen.rectangle((i, i, plate.width - 1 - i, plate.height - 1 - i), outline=color)
     keep("tafel", plate)
-    for name, fill, line in (("knopf", (44, 92, 54), (118, 190, 118)), ("knopf_an", (62, 130, 74), (255, 236, 170))):
-        image = Image.new("RGBA", (47 * FLAT, 18 * FLAT))
-        pen = ImageDraw.Draw(image)
-        box(pen, (0, 0, 47, 18), fill, (12, 20, 12), 1)
-        pen.rounded_rectangle((1, 1, image.width - 2, image.height - 2), radius=3, outline=line)
-        pen.line((4, 3, image.width - 5, 3), fill=mix(fill, (255, 255, 255), 0.35))
+    for name, image in buttons(47, 18).items():
         keep(name, image)
     image = Image.new("RGBA", (24 * FLAT, 22 * FLAT))                              # der gewählte Reiter: heller, mit einer Zunge zum Bild hin
     pen = ImageDraw.Draw(image)
@@ -532,22 +554,28 @@ def star(ctx, arms: dict, branches: dict, nodes: dict) -> tuple[dict, list[str]]
     ImageDraw.Draw(ring).ellipse((6, 6, 44 * FINE - 7, 44 * FINE - 7), outline=(255, 236, 170, 230), width=6, fill=(255, 236, 170, 26))
     save(ctx, "stern_drauf", ring)
     items = [{f"ast{i}@kaw_gitter.sternast": {"collection_index": FIRST_NODE + len(arms) + i, "size": list(areas[b][0][2:]), "offset": list(areas[b][0][:2]),
-                                              "$uv": list(areas[b][1]), "$uvg": list(areas[b][2])}} for i, b in enumerate(order)]
+                                              "uv": list(areas[b][1]), "uv_size": list(areas[b][2])}} for i, b in enumerate(order)]
     for i, about in enumerate(arms.values()):
         a = math.radians(about["angle"])
         r = 62 if math.hypot(middle[0] + math.cos(a) * 62 - MIDDLE[0], middle[1] + math.sin(a) * 62 - MIDDLE[1]) > 26 else 40       # nicht unter dem Mauszeiger
         x, y = round(middle[0] + math.cos(a) * r) - 22, round(middle[1] + math.sin(a) * r) - 22
         inner = [round(math.cos(a) * (22 - r)), round(math.sin(a) * (22 - r))]
-        items.append({f"weg{i}@kaw_gitter.sternweg": {"collection_index": FIRST_NODE + i, "offset": [x, y], "$zeichen": about["icon"], "$ort": inner,
+        items.append({f"weg{i}@kaw_gitter.sternweg": {"collection_index": FIRST_NODE + i, "offset": [x, y], "$t": [44, 44], "$zeichen": about["icon"], "$ort": inner,
+                                                      "$drauf": f"{HOME}/stern_drauf", "$drauf_mass": ["100%", "100%"],
                                                       "$weg": [SIDE[0] - TREE[0] - x, SIDE[1] - TREE[1] - y]}})
     return {"type": "collection_panel", "size": ["100%", "100%"], "collection_name": "form_buttons", "controls": items}, order
 
 
 # ------------------------------------------------------------------------------------------------------------ JSON-UI
+def page(number: int, wood_: str, name: str) -> dict:
+    return {"type": "panel", "size": list(WINDOW), "controls": [
+        {"rahmen@kaw_gitter.baumrahmen": {"$reiter_ort": [4, 3 + 20 * number]}},
+        {"flaeche@kaw_gitter.baumflaeche": {"$holz": wood_, "$felder": f"kaw_baum.felder_{name}", "$namen": f"kaw_baum.namen_{name}"}}]}
+
+
 def tree_screen(ctx, arms: dict, branches: dict, nodes: dict, stats: dict, situations: dict, abilities: dict) -> dict:
     """Die acht Bäume. Zurück kommt, was das Skript wissen muss: die Knoten jedes Wegs in der Reihenfolge ihrer Knöpfe."""
     screen, order = {"namespace": "kaw_baum"}, {}
-    panes = []
     left, top = TREE[:2]
     for number, (arm, about) in enumerate(arms.items()):
         at, limbs = layout(arm, branches, nodes)
@@ -558,14 +586,14 @@ def tree_screen(ctx, arms: dict, branches: dict, nodes: dict, stats: dict, situa
             node = nodes[name]
             size = body(node, node["b"].startswith("trunk_"))
             kind = shape(node, name in abilities)
-            wide = round(FRAME * size / BODY / 2) * 2
+            tap, wide = round(size / 2) * 2, round(FRAME * size / BODY / 2) * 2
             picture = node.get("i") or (stats[node["stat"]] if node.get("stat") else situations[node["when"]])["icon"]
             px, py, pw, ph = light[name]["place"]
-            corner = (x - wide // 2, y - wide // 2)
+            items.append({f"l{i}@kaw_gitter.licht": {"collection_index": FIRST_NODE + i, "texture": f"{HOME}/licht_{arm}", "uv": light[name]["uv"], "uv_size": light[name]["uv_size"],
+                                                     "size": [pw, ph], "offset": [px, py]}})
             items.append({f"k{i}@kaw_gitter.knoten": {
-                "collection_index": FIRST_NODE + i, "offset": list(corner), "$g": [wide, wide], "$t": [round(size), round(size)], "$zeichen": picture, "$z": [8, 8] if size > 11.5 and kind != "raute" else [7, 7],
-                "$drauf": f"{HOME}/drauf_{kind}", "$licht": f"{HOME}/licht_{arm}", "$lg": [pw, ph], "$lo": [px - corner[0], py - corner[1]],
-                "$uv": light[name]["uv"], "$uvg": light[name]["uv_size"], "$weg": [SIDE[0] - left - corner[0], SIDE[1] - top - corner[1]],
+                "collection_index": FIRST_NODE + i, "offset": [x - tap // 2, y - tap // 2], "$t": [tap, tap], "$drauf_mass": [wide, wide], "$zeichen": picture,
+                "$z": [8, 8] if size > 11.5 and kind != "raute" else [7, 7], "$drauf": f"{HOME}/drauf_{kind}", "$weg": [SIDE[0] - left - x + wide // 2, SIDE[1] - top - y + wide // 2],
             }})
         # die Namen der Äste, über ihrer Spitze
         names = []
@@ -574,19 +602,16 @@ def tree_screen(ctx, arms: dict, branches: dict, nodes: dict, stats: dict, situa
             x = min(TREE[2] - 34, max(34, at[tip][0]))
             names.append({f"name_{limb}@kaw_gitter.astname": {"text": f"hero.kingdomsatwar.branch.{limb}", "color": [round(c / 255, 3) for c in mix(rgb(branches[limb]["color"]), (255, 255, 255), 0.35)],
                                                                "offset": [round(x - 34), max(0, at[tip][1] - 25)]}})
-        screen[f"weg_{arm}@kaw_gitter.seite"] = {"$kennung": f"{MARK}§{number}", "$holz": f"{HOME}/holz_{arm}", "$reiter_ort": [4, 3 + 20 * number], "$felder": f"kaw_baum.felder_{arm}", "$namen": f"kaw_baum.namen_{arm}"}
+        screen[f"seite_{arm}"] = page(number, f"{HOME}/holz_{arm}", arm)
         screen[f"felder_{arm}"] = {"type": "collection_panel", "size": ["100%", "100%"], "collection_name": "form_buttons", "controls": items}
         screen[f"namen_{arm}"] = {"type": "panel", "size": ["100%", "100%"], "controls": names}
-        panes.append({f"weg_{arm}@kaw_baum.weg_{arm}": {}})
     screen["felder_stern"], segments = star(ctx, arms, branches, nodes)
     screen["namen_stern"] = {"type": "panel", "size": [0, 0]}
-    number = len(arms)
-    screen["weg_stern@kaw_gitter.seite"] = {"$kennung": f"{MARK}§{number}", "$holz": f"{HOME}/stern", "$reiter_ort": [4, 3 + 20 * number], "$felder": "kaw_baum.felder_stern", "$namen": "kaw_baum.namen_stern"}
-    panes.append({"weg_stern@kaw_baum.weg_stern": {}})
+    screen["seite_stern"] = page(len(arms), f"{HOME}/stern", "stern")
     icons = [*(about["icon"] for about in arms.values()), "textures/kaw/gui/fenster/stern"]
-    tabs = [{f"weg{i}@kaw_gitter.reiter": {"collection_index": 1 + i, "offset": [0, 20 * i], "$zeichen": icon, "$weg": [SIDE[0] - 5, SIDE[1] - 4 - 20 * i]}} for i, icon in enumerate(icons)]
+    tabs = [{f"weg{i}@kaw_gitter.reiter": {"collection_index": 1 + i, "offset": [0, 20 * i], "$t": [22, 20], "$zeichen": icon, "$weg": [SIDE[0] - 5, SIDE[1] - 4 - 20 * i],
+                                                 "$drauf": "textures/kaw/gui/fenster/reiter_drauf", "$drauf_mass": ["100%", "100%"]}} for i, icon in enumerate(icons)]
     screen["reiter"] = {"type": "collection_panel", "size": ["100%", "100%"], "collection_name": "form_buttons", "controls": tabs}
-    screen["wege"] = {"type": "panel", "size": ["100%", "100%"], "controls": panes}
     ctx.write("rp", "ui/kaw_baum.json", screen)
     return order, segments
 

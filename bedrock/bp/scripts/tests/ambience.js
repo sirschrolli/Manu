@@ -3,7 +3,8 @@
 import { ItemStack, world } from "@minecraft/server";
 import { listen, roofedAt, surroundings } from "../ambience/biomes.js";
 import { battlePieces, conduct, playBossMusic, playing, playPiece, stopBossMusic, stopPiece } from "../ambience/music.js";
-import { openSounds, setting } from "../ambience/settings.js";
+import { openOptionGroup } from "../core/options.js";
+import { set, setting } from "../ambience/settings.js";
 import { paint, pictures, rightOf } from "../ambience/vault.js";
 import { play, voice } from "../core/body.js";
 import { summonBoss } from "../boss/core/index.js";
@@ -186,11 +187,11 @@ probe("Musik der Welten", async ({ ok, equal, player, dimension }) => {
   equal(battlePieces("kingdomsatwar:gorrak"), ["music.battle_warrior_1", "music.battle_warrior_2"], "Mini-Boss");
   equal(battlePieces("music.creation_battle"), ["music.creation_battle", "music.creation_battle"], "ein einzelnes Stück");
   equal(battlePieces("schrolli"), undefined, "Schrolli bringt seine eigene mit");
-  answers(me, [[40, false, true, 1]]);
-  await openSounds(me);
+  // Hauptmenü → Einstellungen → Klänge: ein Klick schaltet um, der Regler hat eine eigene Seite
+  answers(me, ["kingdomsatwar.options.biomeAmbience", 4, "kingdomsatwar.options.worldMusic", "kaw.ambience.particles"]);
+  await openOptionGroup(me, "sound");
   equal([setting(me, "biomes"), setting(me, "world"), setting(me, "battle"), setting(me, "particles")], [40, false, true, "few"], "Einstellungen gelten je Spieler");
-  answers(me, [[70, true, true, 0]]);
-  await openSounds(me);
+  Object.entries({ biomes: 70, world: true, battle: true, particles: "many" }).forEach(([name, value]) => set(me, name, value));
   void dimension;
 }, { seconds: 40 });
 
@@ -211,12 +212,10 @@ probe("Musik der Kämpfe", async ({ ok, equal, player, dimension, at, wait }) =>
   say("creation_battle", 1);
   equal(playing(me), "music.creation_battle", "Schrolli bringt sein eigenes Stück mit");
   say(undefined, undefined, false);
-  answers(me, [[70, true, false, 0]]);
-  await openSounds(me);
+  set(me, "battle", false);
   say("beast", 1);
   equal(playing(me), "", "ohne „Musik der Kämpfe“ bleibt es still");
-  answers(me, [[70, true, true, 0]]);
-  await openSounds(me);
+  set(me, "battle", true);
   await wait(45);
   equal(playing(me), "music.battle_beast_1", "wieder eingeschaltet, mitten im Kampf");
   playPiece(me, "intro.music");
@@ -463,8 +462,8 @@ probe("Klänge aus Sicht des Spielers", async ({ ok, equal, player, dimension, a
   // Chronik in die Hand nehmen, benutzen, den Eintrag antippen, einstellen
   me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:chronicle", 1));
   me.selectedSlotIndex = 0;
-  pretendDevice(me, "Touch");                                                          // dort liegen die Klänge sicher hinter „Mehr …“
-  answers(me, ["kaw.hub.more", "kaw.ambience.menu", [30, true, true, 1]]);
+  pretendDevice(me, "Touch");                                                          // dort liegen die Einstellungen sicher hinter „Mehr …“
+  answers(me, ["kaw.hub.more", "kaw.options.title", "kaw.options.sound", "kingdomsatwar.options.biomeAmbience", 3, "kaw.ambience.particles"]);
   await act("use", 0);
   for (let i = 0; i < 20 && setting(me, "biomes") !== 30; i++) await wait(5);
   equal([setting(me, "biomes"), setting(me, "particles")], [30, "few"], "über die Chronik eingestellt");
@@ -481,7 +480,8 @@ probe("Klänge aus Sicht des Spielers", async ({ ok, equal, player, dimension, a
   equal([...surroundings(me).beds.values()].filter(bed => bed.volume > 0.02).length, 0, "drinnen ist der Wind höchstens zu ahnen");
   dimension.runCommand(`fill ${at.x - 6} ${at.y} ${at.z - 6} ${at.x + 6} ${at.y + 4} ${at.z + 6} air`);
   // Regler auf null, dann ist sofort Ruhe
-  answers(me, ["kaw.hub.more", "kaw.ambience.menu", [0, false, false, 0]]);
+  answers(me, ["kaw.hub.more", "kaw.options.title", "kaw.options.sound", "kingdomsatwar.options.biomeAmbience", 0, "kingdomsatwar.options.worldMusic", "kingdomsatwar.options.battleMusic",
+    "kaw.ambience.particles", "kaw.ambience.particles"]);
   await act("use", 0);
   await wait(60);
   equal([surroundings(me).beds.size, particleShare(dimension, me.location)], [0, 1], "alles aus: still, Teilchen wieder alle");

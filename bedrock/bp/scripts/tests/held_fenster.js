@@ -1,15 +1,21 @@
-// Die gezeichneten Fenster des Helden: der Baum (jeder Weg, jeder Zustand), Lernen mit einem Klick, wählen mit dem Finger, zurück zu den Listen.
+// Die gezeichneten Fenster: der Baum (jeder Weg, jeder Zustand), Lernen mit einem Klick, wählen mit dem Finger, das Zubehör, das Hauptmenü mit seinen Kacheln,
+// die Einstellungen, die Frage nach der Größe – und zurück zu den Listen.
 import { pretendDevice } from "../core/device.js";
 import { openHub } from "../core/hub.js";
-import { decides, watchWindows } from "../core/menu.js";
+import { clearAnswers, confirm, decides, list, watchWindows } from "../core/menu.js";
+import { openOptionGroup } from "../core/options.js";
+import { join, lines, t } from "../core/text.js";
 import { ItemStack } from "@minecraft/server";
+import { ACCESSORIES } from "../data/accessories.js";
 import { ARMS, NODES } from "../data/hero.js";
 import { FIRST_NODE, ORDER } from "../data/tree_order.js";
+import { COLUMNS, FIRST_TILE, PAGES, ROWS } from "../data/windows.js";
+import { forgetLook } from "../hero/look.js";
 import { set, setting } from "../hero/settings.js";
 import { hero } from "../hero/state.js";
-import { worn } from "../hero/worn.js";
+import { unequip, worn } from "../hero/worn.js";
 import { showWorn } from "../hero/worn_view.js";
-import { BAG_CELLS, FIRST_BAG, PIECES, RIMS, SINGLE } from "../data/worn_places.js";
+import { BAG_CELLS, FIRST_BAG, MORE, PIECES, ROOM, SINGLE } from "../data/worn_places.js";
 import { IN_BRANCH, NAMES, points, spent } from "../hero/tree.js";
 import { face, showTree } from "../hero/tree_view.js";
 import { give as giveCoins } from "../core/coins.js";
@@ -30,7 +36,7 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   decides(me, look);
   scene("Anfänger");
   await showTree(me, { arm: "combat" });
-  equal([windows[0].buttons.length, windows[0].buttons.filter(b => b.icon?.includes("_x")).length], [FIRST_NODE + ORDER.combat.length, ORDER.combat.length - 1], "am Anfang ist alles verborgen außer dem ersten Knoten");
+  equal([windows[0].buttons.length, windows[0].buttons.filter(b => b.icon?.includes("_x")).length], [FIRST_NODE + ORDER.combat.length, ORDER.combat.length - 2], "am Anfang sieht man den ersten Knoten und den gleich dahinter");
   scene("Mitte");
   const middle = {};
   Object.keys(ARMS).forEach((arm, a) => ORDER[arm].forEach((name, i) => {
@@ -78,8 +84,8 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   let first;
   decides(me, window => void (first ??= window));
   await showTree(me, { arm: "combat" });
-  ok(!first.mark, "am Handy zuerst die Listen");
-  set(me, "plain", false);
+  ok(!first.page, "am Handy zuerst die Listen");
+  set(me, "windows", "normal");
   const taps = [place("strength"), 11];
   decides(me, () => taps.shift());
   await showTree(me, { arm: "combat" });
@@ -107,7 +113,7 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   let after;
   decides(me, window => (after ? void (after = window) : ((after = window), 0)));
   await showTree(me, { arm: "combat" });
-  ok(setting(me, "plain") && !after.mark, "der oberste Knopf: einfache Fenster");
+  equal([setting(me, "windows"), after.page], ["plain", undefined], "der oberste Knopf: einfache Fenster");
   // auch die einfachen Listen führen vom Hauptmenü her genau einmal zurück
   for (const [key, title] of [["accessories.title", "accessories.title"], ["gui.kingdomsatwar.tree.title", "tree.title"]]) {
     const lists = [];
@@ -120,8 +126,8 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   let plain;
   decides(me, window => void (plain = window));
   await showTree(me, { arm: "combat" });
-  ok(plain && !plain.mark && plain.buttons.length < 16, `einfache Fenster: ${plain?.buttons.length} Knöpfe`);
-  set(me, "plain", false);
+  ok(plain && !plain.page && plain.buttons.length < 16, `einfache Fenster: ${plain?.buttons.length} Knöpfe`);
+  set(me, "windows", "normal");
   equal([face(hero(me), "combat_1").split("/").pop(), face(hero(me), "critical").split("/").pop()], ["rund_f0", "rund_x"], "Bilder der Zustände");
   pretendDevice(me);
   await wait(2);
@@ -136,49 +142,137 @@ probe("Held: Zubehörfenster", async ({ ok, equal, player, wait }) => {
   decides(me, window => (windows.push(window), clicks.shift()));
   /** Klickt nacheinander auf diese Plätze; gibt die Fenster zurück, die dabei aufgingen. */
   const click = async (...places) => ((windows.length = 0), (clicks = places), await showWorn(me), [...windows]);
-  const shown = window => window.buttons.slice(FIRST_BAG, FIRST_BAG + BAG_CELLS).filter(b => b.run).map(b => b.icon.split("/").pop());
+  const bagCells = window => window.buttons.slice(FIRST_BAG, FIRST_BAG + BAG_CELLS), names = cells => cells.filter(b => b.run).map(b => b.icon.split("/").pop());
+  /** In welcher Zelle ein Teil liegt. */
+  const cell = (window, name) => window.buttons.findIndex((b, i) => i >= FIRST_BAG && b.run && b.icon?.endsWith(`/${name}`));
   const [empty] = await click();
   equal(empty.buttons.length, FIRST_BAG + BAG_CELLS, "jeder Platz der Zeichnung hat einen Knopf");
-  equal([empty.buttons.slice(PIECES, PIECES + 11).filter(b => b.run && b.icon.includes("/slot/")).length, shown(empty)], [11, []], "elf leere Plätze, nichts im Gepäck");
-  ["strength_ring", "life_ring", "ember_amulet", "cloak", "warding_ring"].forEach((name, i) => bag(me).setItem(10 + i, new ItemStack(id(name))));
-  // ein Klick legt an, ein Klick legt ab
-  const put = await click(FIRST_BAG);
-  equal([own[3]?.id, count(me, id("strength_ring")), shown(put[1])], [id("strength_ring"), 0, ["life_ring", "ember_amulet", "cloak_icon", "warding_ring"]], "ein Klick legt an");
-  ok(put[1].buttons[RIMS + 3].icon.endsWith("voll"), "der Platz ist belegt");
-  await click(PIECES + 3);
-  equal([own[3], count(me, id("strength_ring"))], [undefined, 1], "ein Klick legt ab");
-  // ein leerer Platz zeigt nur, was dorthin passt – und genau dorthin kommt es
-  const second = await click(PIECES + 4, FIRST_BAG);
-  equal(shown(second[1]).sort(), ["life_ring", "strength_ring", "warding_ring"], "nur Ringe");
-  ok(second[1].buttons[RIMS + 4].icon.endsWith("wahl"), "der Platz ist gewählt");
-  const first = own[4]?.id;
-  ok(first && !own[3], `auf den gewählten Platz: ${JSON.stringify(own)}`);
-  // sind beide belegt, tauscht der Klick
-  await click(FIRST_BAG);
-  await click(FIRST_BAG);
-  equal([!!own[3], !!own[4], ["strength_ring", "life_ring", "warding_ring"].reduce((sum, name) => sum + count(me, id(name)), 0)], [true, true, 1], "tauschen: keiner geht verloren");
+  equal([empty.buttons.slice(PIECES, PIECES + 11).filter(b => !b.run && b.icon.includes("/slot/")).length, names(bagCells(empty))], [11, []], "elf leere Plätze, die nur Auskunft geben, nichts im Gepäck");
+  ["strength_ring", "life_ring", "ember_amulet", "cloak", "warding_ring", "strength_ring"].forEach((name, i) => bag(me).setItem(10 + i, new ItemStack(id(name))));
+  const [view] = await click();
+  equal([names(ROOM.ring.map(i => bagCells(view)[i])).sort(), names(ROOM.necklace.map(i => bagCells(view)[i])), names(ROOM.cloak.map(i => bagCells(view)[i]))],
+    [["life_ring", "strength_ring", "warding_ring"], ["ember_amulet"], ["cloak_icon"]], "jede Art in ihrem Fach, gleiche Ringe einmal");
+  ok(JSON.stringify(view.buttons[PIECES + 3].text).includes("item.kingdomsatwar:life_ring"), "ein leerer Platz nennt, was passt");
+  // ein Klick legt an, ein Klick legt ab – und alles andere bleibt, wo es war
+  const ring = cell(view, "life_ring"), put = await click(ring), taken = await click(PIECES + 3);
+  equal([own[3], count(me, id("life_ring"))], [undefined, 1], "angelegt und wieder abgelegt");
+  ok(put[1].buttons[PIECES + 3].icon.endsWith("life_ring") && put[1].buttons[PIECES + 3].run, "der Ring sitzt am ersten Platz");
+  equal([put.length, taken.length, JSON.stringify(put[1].title) === JSON.stringify(put[0].title), names(bagCells(taken[1]))], [2, 2, true, names(bagCells(view))], "nach jedem Klick dieselbe Ansicht");
+  equal([cell(put[1], "ember_amulet"), cell(put[1], "cloak_icon")], [cell(view, "ember_amulet"), cell(view, "cloak_icon")], "die anderen Fächer rühren sich nicht");
+  // sind beide Plätze belegt, tauscht der Klick mit dem ersten
+  await click(cell(view, "life_ring"));
+  await click(cell((await click())[0], "strength_ring"));
+  const [both] = await click();
+  ok(own[3]?.id === id("life_ring") && own[4]?.id === id("strength_ring"), `zwei Ringe: ${JSON.stringify(own)}`);
+  ok(JSON.stringify(both.buttons[cell(both, "strength_ring")].text).includes("kaw.hero.worn.same"), "der zweite gleiche Ring sagt, dass er nichts brächte");
+  await click(cell(both, "warding_ring"));
+  equal([own[3].id, own[4].id, count(me, id("life_ring"))], [id("warding_ring"), id("strength_ring"), 1], "tauschen: keiner geht verloren");
   const [full] = await click();
   ok(JSON.stringify(full.body).includes("accessory.kingdomsatwar.stat."), "rechts die Summe der Werte");
-  // während das Fenster offen stand, wurde das Gepäck umgeräumt
-  windows.length = 0;
-  const before = { ...own };
-  decides(me, window => {
-    windows.push(window);
-    if (windows.length > 1) return undefined;
-    for (let i = 10; i < 15; i++) bag(me).setItem(i, new ItemStack("minecraft:dirt"));
-    return FIRST_BAG;
-  });
-  await showWorn(me);
-  equal([Object.keys(own), count(me, "minecraft:dirt")], [Object.keys(before), 5], "umgeräumt: nichts angelegt, nichts verloren");
+  // mehr, als das Fach fasst
+  const many = Object.keys(ACCESSORIES).filter(name => ACCESSORIES[name].slot === "ring" && !["warding_ring", "strength_ring", "life_ring"].includes(name)).slice(0, 10);
+  many.forEach((name, i) => bag(me).setItem(18 + i, new ItemStack(id(name))));
+  const [crowded] = await click();
+  equal([names(ROOM.ring.map(i => bagCells(crowded)[i])).length, crowded.buttons[MORE + 1].text], [8, "§7+4"], "zwölf verschiedene Ringe: acht zu sehen, „+4“");
+  many.forEach((_, i) => bag(me).setItem(18 + i));
+  // während das Fenster offen stand, wurde das Gepäck umgeräumt: Das Teil findet sich wieder – oder es geschieht nichts
+  const move = async change => {
+    windows.length = 0;
+    decides(me, window => (windows.push(window), windows.length > 1 ? undefined : (change(), cell(window, "ember_amulet"))));
+    await showWorn(me);
+  };
+  await move(() => (bag(me).setItem(12), bag(me).setItem(30, new ItemStack(id("ember_amulet")))));
+  equal([own[1]?.id, count(me, id("ember_amulet"))], [id("ember_amulet"), 0], "umgeräumt: trotzdem angelegt");
+  unequip(me, 1);
+  const before = Object.keys(own).length;
+  await move(() => { for (let i = 0; i < 36; i++) if (bag(me).getItem(i)?.typeId === id("ember_amulet")) bag(me).setItem(i, new ItemStack("minecraft:dirt")); });
+  equal([Object.keys(own).length, count(me, "minecraft:dirt")], [before, 1], "nicht mehr da: nichts angelegt, nichts verloren");
+  decides(me, window => (windows.push(window), clicks.shift()));
+  // Rucksack auf dem Rücken: Er lässt sich gleich hier öffnen, statt des Hinweises steht dort ein Knopf
+  equal([!!full.buttons[SINGLE + 3]?.run, !!full.buttons[SINGLE + 4]?.text], [false, true], "ohne Rucksack ein Hinweis");
+  bag(me).setItem(13, new ItemStack(id("backpack")));
+  await click(FIRST_BAG + ROOM.back[0]);
+  const [packed] = await click();
+  equal([!!packed.buttons[SINGLE + 3]?.run, packed.buttons[SINGLE + 4]?.text], [true, undefined], "mit Rucksack ein Knopf");
+  // Controller: Die Auswahl bleibt, wo er gedrückt hat; ist die Zelle leer, steht sie am Platz des Teils
+  bag(me).setItem(12, new ItemStack(id("ember_amulet")));
+  pretendDevice(me, "Gamepad");
+  const marks = [];
+  watchWindows((who, window) => marks.push(window.entries.findIndex(({ text }) => /^\{"rawtext":\[\{"text":"§[ac]§1§r/.test(JSON.stringify(text)))));
+  await click(cell((await click())[0], "ember_amulet"), PIECES + 1);
+  open();
+  equal(marks.slice(1), [PIECES, PIECES + 1, PIECES + 1], "die Auswahl folgt dem Teil");
+  pretendDevice(me, PC);
   // mit dem Finger: wählen, dann der Knopf
   bag(me).setItem(12, new ItemStack(id("ember_amulet")));
   pretendDevice(me, "Touch");
-  set(me, "plain", false);
-  decides(me, window => (windows.push(window), clicks.shift()));
-  await click(FIRST_BAG, 25);
+  set(me, "windows", "normal");
+  await click(cell((await click())[0], "ember_amulet"), SINGLE + 2);
   equal(own[1]?.id, id("ember_amulet"), "Finger: wählen, dann anlegen");
-  await click(PIECES + 1, 25);
+  await click(PIECES + 1, SINGLE + 2);
   equal(own[1], undefined, "… und ablegen");
+  pretendDevice(me);
+  await wait(2);
+}, { seconds: 60 });
+
+probe("Held: Hauptmenü, Einstellungen, Größe der Fenster", async ({ ok, equal, player, wait }) => {
+  const { me } = await player();
+  open();
+  pretendDevice(me, PC);
+  const { settings } = hero(me), seen = [], text = b => JSON.stringify(b.text ?? "");
+  let steps = [];
+  /** Klickt der Reihe nach auf die Knöpfe, in deren Text das steht; gibt die Fenster zurück. */
+  const click = async (start, ...keys) => {
+    seen.length = 0;
+    steps = keys;
+    await start(me);
+    return [...seen];
+  };
+  decides(me, window => {
+    seen.push(window);
+    const key = steps.shift();
+    return key === undefined ? undefined : typeof key === "number" ? key : window.buttons.findIndex(b => b.run && text(b).includes(key));
+  });
+  // Kacheln: der Held vorn, die Bücher und die Einstellungen in der letzten Reihe, daneben das Kapitel
+  scene("Hauptmenü");
+  const [hub] = await click(openHub), at = key => hub.buttons.findIndex(b => b.run && text(b).includes(key));
+  equal([hub.page, hub.buttons.length <= FIRST_TILE + COLUMNS * ROWS + 2], [PAGES.hub, true], "das Hauptmenü ist gezeichnet");
+  equal([at("kaw.hero.menu"), at("tree.title"), at("accessories.title")], [1, 2, 3], "die erste Reihe gehört dem Helden");
+  ok(at("kaw.options.title") > FIRST_TILE + COLUMNS * (ROWS - 1), `die Einstellungen liegen in der letzten Reihe: ${at("kaw.options.title")}`);
+  equal(hub.buttons.filter(b => b.run && !b.icon).length, 0, "jede Kachel hat ein Bild");
+  // Einstellungen: ein Klick stellt um, dieselbe Seite steht wieder da
+  scene("Einstellungen");
+  const hearts = setting(me, "hearts"), pages = await click(openHub, "kaw.options.title", "kaw.options.view", "kaw.hero.settings.hearts", "kaw.hero.settings.hud", "gui.back", "gui.back");
+  equal([setting(me, "hearts"), setting(me, "hud")], [!hearts, "line"], "umgeschaltet und weitergeschaltet");
+  equal([pages.length, text(pages[3].buttons[2]) === text(pages[2].buttons[2]), pages[3].buttons[2].icon === pages[2].buttons[2].icon, pages[6].page], [7, true, false, PAGES.hub], "dieselbe Seite, zweimal zurück ist man im Hauptmenü");
+  set(me, "hearts", hearts);
+  set(me, "hud", "bar");
+  for (const group of ["controls", "sound", "games", "story"]) await click(p => openOptionGroup(p, group));
+  // die Größe: Rahmen zum Vergleich, dann gilt sie überall
+  scene("Größe");
+  await click(p => openOptionGroup(p, "view"), "kaw.hero.windows", "kaw.hero.windows.huge");
+  equal([seen.length, seen[1].page, setting(me, "windows"), text({ text: seen[2].buttons[0].info })], [3, PAGES.size, "huge", text({ text: join("§e", t("kaw.hero.windows.huge")) })], "die Größe steht in der Zeile");
+  await click(openHub);
+  set(me, "windows", "big");
+  await click(openHub, "kaw.options.title");
+  set(me, "windows", "normal");
+  // Ja oder nein, ein langer Text: das Lesefenster
+  const asked = confirm(me, { title: t("kaw.intro.watch"), body: t("kaw.hero.windows.how"), yes: t("gui.yes"), no: t("gui.no") });
+  await asked;
+  await list(me, { title: "Lang", body: lines(...Array.from({ length: 12 }, () => t("kaw.options.view.body"))), entries: [{ text: t("gui.back"), run: () => 1 }, { header: "Mehr" }, { text: "Nur Text" }, { divider: true }, { text: "Noch einer", info: "§8mit zweiter Zeile", run: () => 1 }] });
+  equal(seen.at(-1).page, PAGES.read, "viel Text: das Lesefenster");
+  // Listen von Minecraft: wie früher
+  set(me, "windows", "plain");
+  const [gray] = await click(openHub);
+  equal([gray.page, gray.buttons.length <= 11], [undefined, true], "einfache Listen: das Hauptmenü als Liste");
+  // Wer unsere Fenster dreimal nur schließt und nie etwas anklickt, bekommt die Listen
+  const before = { ...settings };
+  for (const name of ["windows", "plain", "asked"]) delete settings[name];
+  forgetLook(me);
+  answers(me, []);
+  clearAnswers();
+  Object.assign(settings, before);
+  set(me, "windows", "normal");
   pretendDevice(me);
   await wait(2);
 }, { seconds: 60 });
