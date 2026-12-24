@@ -1,6 +1,6 @@
 """Die Landschaften der Oberwelt unter eigenem Namen – damit Minecraft dort keine Standard-Bauwerke hinsetzt.
 
-In der Java-Mod sind Minecrafts eigene Bauwerke abgeschaltet (leere Biom-Merkmale): Dörfer, Außenposten, Tempel, Villen, Monumente, Wracks, Ruinen, Lager …
+In der Java-Mod sind Minecrafts eigene Bauwerke abgeschaltet (leere Biom-Merkmale): Dörfer, Außenposten, Tempel, Villen, Monumente, Wracks, Ruinen, Kammern, Lager …
 Bedrock kennt keinen Schalter dafür. Der Erzeuger fragt aber bei fast allen nach dem NAMEN des Bioms (gemessen auf dem Server 1.26.71 mit `/locate`): Steht an der
 Stelle ein Biom mit anderem Namen, entsteht dort keins. Also bekommt jede Landschaft hier einen Zwilling „kingdomsatwar:mc_…“, der sie ganz ersetzt
 (minecraft:replace_biomes, ohne Experiment) und sonst genau gleich ist: dasselbe Klima, derselbe Boden, dieselben Merkmale, nach denen Pflanzen, Erze und
@@ -9,8 +9,8 @@ Nether und das End; Portalruinen räumt world/vanilla.js weg.
 
 Alte Chunks behalten ihr Biom von Minecraft. Damit niemand zwei Namen kennen muss, übersetzt core/lands.js: Für jedes Script heißt die Ebene „minecraft:plains“.
 
-Die Zahlen sind die des Spiels (Klima, Boden, Farben), hier knapp aufgeschrieben; Höhlen-Biome und was unsere acht Biome ohnehin ganz ersetzen
-(Frostgipfel, Sturmküste, Felsschluchten), fehlen."""
+Die Zahlen sind die des Spiels (Klima, Boden, Farben), hier knapp aufgeschrieben; was unsere acht Biome ohnehin ganz ersetzen (Frostgipfel,
+Sturmküste, Felsschluchten), fehlt."""
 from __future__ import annotations
 
 from .common import MOD
@@ -25,6 +25,8 @@ GRASS = ("grass_block", "dirt", "gravel", 7)
 #:   patches  Flecken im Boden: (von, bis, Größe des Rauschens, {Schicht: Block})        steep  Block an steilen Nord- und Osthängen
 #:   slide    ob oben Schnee abrutscht        snow  Schneehöhe (None: keine Angabe)        spawns  wie oft Tiere kommen
 #: Aussehen: fog (sonst der des Bioms), music, atmosphere/color/lighting (Vibrant Visuals), dazu Farben von Gras und Laub
+#: Schwefelhöhlen: Bänder im Fels nach einem eigenen Rauschen – (von, bis, Block)
+SULFUR = ("minecraft:sulfur_cave_gradient", -5, (1.0, 0.0, 1.0), ((-0.4, -0.1, "cinnabar"), (0.0, 0.4, "sulfur"), (0.4, 1.0, "cinnabar")))
 LANDS = {
     "plains": (0.8, 0.4, "animal plains bee_habitat", 0x44AFF5, {}, {}),
     "sunflower_plains": (0.8, 0.4, "animal mutated plains bee_habitat", 0x44AFF5, {}, {}),
@@ -137,6 +139,11 @@ LANDS = {
         {"snow": (0.125, 0.25), "builder": {"type": "frozen_ocean"}, "patchy": True}, {"sea_music": True, "color": "cold"}),
     "deep_frozen_ocean": (0.5, 0.5, "deep frozen ocean spawns_cold_variant_farm_animals spawns_cold_variant_frogs spawns_polar_bears_on_alternate_blocks fast_fishing high_seas", 0x2570B5,
         {"snow": (0.125, 0.25), "builder": {"type": "frozen_ocean"}, "patchy": True}, {"sea_music": True, "color": "cold"}),
+    # Höhlen: Hier entstünden sonst Prüfungskammern und die Antike Stadt
+    "lush_caves": (0.9, 0.0, "caves lush_caves spawns_tropical_fish_at_any_height", 0x44AFF5, {"snow": None}, {"music": "lush_caves", "color": "warmish"}),
+    "dripstone_caves": (0.2, 0.0, "caves dripstone_caves", 0x44AFF5, {"snow": None, "ground": ("stone", "dirt", "gravel", 7)}, {"fog": "default", "music": "dripstone_caves"}),
+    "deep_dark": (0.8, 0.4, "caves deep_dark spawns_cold_variant_farm_animals spawns_cold_variant_frogs !monster", 0x44AFF5, {"snow": None}, {"fog": "default", "music": "deep_dark"}),
+    "sulfur_caves": (0.8, 0.4, "caves sulfur_caves", 0x34BF89, {"snow": None, "veins": SULFUR}, {"music": "sulfur_caves", "color": "warmish", "grass_appearance": {"color": "#ABA64F"}}),
 }
 
 
@@ -178,6 +185,12 @@ def components(name: str) -> dict:
         out["minecraft:map_tints"] = {"grass": {"type": "noise"} if grass == "noise" else {"type": "tint", "tint": grass}, "foliage": leaves}
     if "spawns" in form:
         out["minecraft:creature_spawn_probability"] = {"probability": form["spawns"]}
+    if "veins" in form:                                    # derselbe Aufbau für die Oberfläche und darunter
+        noise, octave, amplitudes, bands = form["veins"]
+        out["minecraft:subsurface_builder"] = out["minecraft:surface_builder"] = {"builder": {
+            "type": "minecraft:noise_gradient", "noise_descriptor": {"name": noise, "first_octave": octave, "amplitudes": list(amplitudes)},
+            "non_replaceable_blocks": ["minecraft:bedrock"],
+            "noise_block_specifiers": [{"range": {"min": low, "max": high}, "block": block(b)} for low, high, b in bands]}}
     if form.get("patchy"):
         out["minecraft:partially_frozen"] = {}
     if form.get("humid"):

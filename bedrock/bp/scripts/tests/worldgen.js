@@ -1,5 +1,6 @@
 // Probe: Entstehen Erze, Blumen, Feldfrüchte, Kristalle und die eigenen Biome wirklich? Zählt in frisch erzeugten Chunks nach.
 import { BlockPermutation, BlockTypes, BlockVolume, system, world } from "@minecraft/server";
+import { written } from "../core/lands.js";
 import { clearTrees } from "../world/ground.js";
 import { probe } from "./lib/probe.js";
 
@@ -74,6 +75,25 @@ for (const id of BIOMES) {
     });
   }, { seconds: 60 });
 }
+
+/** In neuem Land der Oberwelt trägt jedes Biom unseren Namen – sonst setzte Minecraft dort wieder seine Dörfer und Tempel hin (tools/kaw/lands.py). */
+probe("Kein Land für Standard-Bauwerke", async ({ ok, dimension }) => {
+  const old = new Map();
+  let seen = 0;
+  for (const [i, [x, z]] of [[700, -300], [-1300, 900], [2600, 1800], [-400, -2900]].entries()) {
+    await area(dimension, "kaw_name" + i, x, z, async (from, to) => {
+      for (let px = from.x + 8; px <= to.x; px += 16) for (let pz = from.z + 8; pz <= to.z; pz += 16) for (const y of [-48, -8, 32, 68, 110]) {
+        const id = written(dimension, { x: px, y, z: pz });
+        seen++;
+        if (!id?.startsWith(MOD)) old.set(id, (old.get(id) ?? 0) + 1);
+        // … und trotzdem heißt es für jedes Script wie in Minecraft
+        ok(!dimension.getBiome({ x: px, y, z: pz }).id.startsWith(`${MOD}mc_`), `${id} bleibt unübersetzt`);
+      }
+    });
+  }
+  ok(!old.size, `noch unter altem Namen: ${list(old)} von ${seen}`);
+  for (const id of ["plains", "forest", "ocean", "deep_dark"]) ok(!!dimension.calculateClosestBiomeFromSeed({ x: 0, y: 0, z: 0 }, `minecraft:${id}`, { boundingSize: { x: 4096, y: 256, z: 4096 } }), `${id} ist nicht zu finden`);
+}, { seconds: 120 });
 
 const ORES = ["carbon", "gemstone", "konterit", "aetherit", "draconium", "mithril", "rock_salt"].flatMap(n => [`${MOD}${n}_ore`, `${MOD}deepslate_${n}_ore`]);
 const PLANTS = ["lavender", "garden_rose", "fire_lily", "frost_flower", "moonflower", "rice", "strawberry_bush", "mint_bush", "heart_crystal_formation", "mana_crystal_formation"].map(n => MOD + n);

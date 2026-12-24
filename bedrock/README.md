@@ -151,6 +151,10 @@ immer so. Aber es muss zueinander passen:
 - **Minecrafts eigene Features lassen sich ersetzen**, ohne Experiment: Ein Feature mit demselben Namen gewinnt (`features/oak_tree_feature.json` mit der Kennung
   `minecraft:oak_tree_feature`; die Namen stehen beim Server unter `definitions/features`, die Kirsche nur im Programm). So tragen alle Wälder und Setzlinge die Bäume der
   Java-Mod: Gestalt aus `tools/kaw/trees.py`, Vorlagen und Ersatz aus `landscape.py`. Ob es noch gilt, sagt die Probe „Bäume von Minecraft“ (`tests/worldgen.js`).
+- **Keine Standard-Bauwerke**: Bedrock hat keinen Schalter dafür, fragt aber bei Dörfern, Außenposten, Tempeln, Villen, Monumenten, Wracks, Ruinen, Lagern, Kammern und der
+  Antiken Stadt nach dem Namen des Bioms. Darum ersetzt `tools/kaw/lands.py` jedes Biom der Oberwelt durch einen gleichen Zwilling `kingdomsatwar:mc_…`. In Scripts heißt es
+  trotzdem immer `minecraft:…`: `core/lands.js` übersetzt `getBiome` und `calculateClosestBiomeFromSeed`. Kommt mit einem Update ein neues Biom dazu, meldet es die Probe
+  „Kein Land für Standard-Bauwerke“ (`tests/worldgen.js`), dann gehört es in die Tabelle.
 - **Wer rodet**, ruft `clearTrees` (`world/ground.js`): Es nimmt auch die Äste mit, die sonst neben dem Bauplatz in der Luft hingen (`world/boughs.js`).
 - **Behutsamkeit** lässt in Bedrock jeden eigenen Block als er selbst fallen. Was trotzdem seine gewohnte Beute gibt (Felder, Kristalle), steht in `block_rules.js` (`UNSILKY`).
 

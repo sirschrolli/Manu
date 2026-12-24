@@ -19,6 +19,9 @@ Dimension.prototype.getBiome = function (at) {
   return biome?.id.startsWith(OURS) ? translated(biome) : biome;
 };
 
+/** Der wahre Name des Bioms an dieser Stelle (nur Proben fragen danach) */
+export const written = (dimension, at) => getBiome.call(dimension, at)?.id;
+
 /** Unter welchem Namen der Erzeuger dieses Biom kennt */
 function real(id) {
   if (!id.startsWith(THEIRS)) return id;
