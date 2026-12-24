@@ -3,7 +3,7 @@ Bedingungen, `variables` und Bewegungen aus.
 
     spiel_schau.py PAKET BILD.png 'Fh0_d2_z40_w18_g05_a2_b1_@0.4' …      je Nachricht ein Feld; hinter @ die Sekunden seit ihrer Ankunft
     spiel_schau.py PAKET --liste DATEI BILD.png                            dasselbe aus einer Datei (eine Nachricht je Zeile, „Text | Nachricht“)
-Name und Bild des Stücks (kaw:spielN, kaw:spielB) stehen, wo nötig, hinter einem weiteren Strich: „Text | Nachricht | Gulasch | kaw/item/goulash“.
+Der Name des Stücks (Feld kaw:spielN) steht, wo nötig, hinter einem weiteren Strich: „Text | Nachricht | KGulasch“.
 
 Meldet fehlende Bilder, Texte, Variablen und Bewegungen. Schrift und Zeilenbreiten sind nur ungefähr."""
 import argparse
@@ -22,7 +22,7 @@ from anzeige_schau import ANCHOR, evaluate, length  # noqa: E402
 SPACE, FONT = "kaw_handwerk", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 EASE = {"linear": lambda t: t, "in_quad": lambda t: t * t, "out_quad": lambda t: 1 - (1 - t) ** 2, "in_out_quad": lambda t: 2 * t * t if t < .5 else 1 - (2 - 2 * t) ** 2 / 2, "in_cubic": lambda t: t ** 3,
         "out_cubic": lambda t: 1 - (1 - t) ** 3, "in_out_sine": lambda t: (1 - math.cos(math.pi * t)) / 2, "in_sine": lambda t: 1 - math.cos(math.pi * t / 2), "out_sine": lambda t: math.sin(math.pi * t / 2),
-        "in_expo": lambda t: 2 ** (10 * t - 10) if t else 0, "out_expo": lambda t: 1 - 2 ** (-10 * t) if t < 1 else 1, "out_back": lambda t: 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2}
+        "in_quart": lambda t: t ** 4, "in_expo": lambda t: 2 ** (10 * t - 10) if t else 0, "out_expo": lambda t: 1 - 2 ** (-10 * t) if t < 1 else 1, "out_back": lambda t: 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2}
 problems = set()
 
 
@@ -64,7 +64,8 @@ class Screen:
                 problems.add(f"Bewegung {v} fehlt")
                 return None
             if move["anim_type"] == "flip_book":
-                return [int(t * move["fps"]) % move["frame_count"] * move["frame_step"], 0]
+                n = int(t * move["fps"])
+                return [move["initial_uv"][0] + (n % move["frame_count"] if move.get("looping", True) else min(n, move["frame_count"] - 1)) * move["frame_step"], 0]
             long = float(self.value(move["duration"], scope))
             if t > long and "next" in move:
                 t, v = t - long, move["next"]
@@ -94,7 +95,9 @@ class Screen:
         for entry in props.get("variables", []):
             if self.test(entry["requires"], scope):
                 scope |= {k: v for k, v in entry.items() if k != "requires"}
-        if self.test(props.get("ignored", False), scope) or not self.test(props.get("visible", True), scope):
+        # was eine Bindung sichtbar macht, beginnt unsichtbar – darüber entscheidet erst `place`
+        shown = any(b.get("target_property_name") == "#visible" for b in props.get("bindings", [])) or self.test(props.get("visible", True), scope)
+        if self.test(props.get("ignored", False), scope) or not shown:
             return None
         children = [c for entry in props.get("controls", []) for k, v in entry.items() if (c := self.build(k, v, scope))]
         return name.split("@")[0], props, scope, children
@@ -119,10 +122,11 @@ class Screen:
             pen.rectangle((0, y, size[0] * s, y + 24), fill=tuple(int(c * (0.72 + 0.5 * y / (size[1] * s))) for c in ground))
         middle = size[0] / 2
         pen.rectangle([v * s for v in (middle - 91, size[1] - 22, middle + 91, size[1])], (59, 59, 59))
-        root = self.build(f"spiel@{SPACE}.spiel", {}, {"$actionbar_text": message})
         found = []
-        if root:
-            self.place(root, (0, 0, *size), 0, 1.0, t, s, found, (0, 0, *size))
+        for name, scope in (("kaw_spiel", {"$actionbar_text": message}), ("namen", {})):
+            root = self.build(f"{name}@{SPACE}.{name}", {}, scope)
+            if root:
+                self.place(root, (0, 0, *size), 0, 1.0, t, s, found, (0, 0, *size))
         for _, _, paint in sorted(found, key=lambda f: f[:2]):
             paint(image)
         self.count = len(found)
@@ -216,8 +220,7 @@ def main() -> int:
     for label, message in wanted:
         message, _, rest = message.partition("|")
         text, _, t = message.strip().partition("@")
-        name, _, path = rest.partition("|")
-        screen.fields = {"spielN": name.strip(), "spielB": path.strip()}
+        screen.fields = {"spielN": rest.strip()}
         tile = screen.draw("kaw:spiel" + text, float(t or 0), size, s)
         if a.ausschnitt:
             w, h = (int(v) * s for v in a.ausschnitt.split("x"))

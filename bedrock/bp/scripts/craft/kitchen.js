@@ -14,7 +14,7 @@ import { pick, rand } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
 import { dish, DISHES, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
-import { GAMES, show } from "./games.js";
+import { GAMES, plate, titleOf } from "./games.js";
 import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
 import { busy, finale, play, tag } from "./play.js";
@@ -188,7 +188,7 @@ function celebrate(player, dimension, at, d, quality, score) {
     sound(dimension, "random.levelup", above, { volume: 0.4, pitch: 1.4 });
   }
   // als Bild: das fertige Gericht mit Sternen und Punkten; sonst eine Zeile
-  if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(120, score), 3)}`, 50, show(d))) actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.done", d.portions, dishName(d.id), qualityName(quality)), "\n§7", t("kaw.cook.points", score));
+  if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(120, score), 3)}${plate(d)}`, 50, titleOf(d))) actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.done", d.portions, dishName(d.id), qualityName(quality)), "\n§7", t("kaw.cook.points", score));
   emit("cooked", { player, id: d.id, quality, world: d.world });
 }
 

@@ -11,12 +11,13 @@ import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, report, soon } from "../core/time.js";
 import { clamp, dist, rand, randInt } from "../core/vec.js";
+import { setting } from "../hero/settings.js";
 import { creative } from "../craft/bag.js";
 import { magic, vanilla } from "../craft/pieces.js";
-import { play, playing } from "../craft/play.js";
+import { lagOf, play, playing } from "../craft/play.js";
 import { loaded } from "../craft/station.js";
 import { land } from "./catch.js";
-import { drill } from "./fight.js";
+import { drill, manners } from "./fight.js";
 import { begin, end, lean, tell, tipOf } from "./line.js";
 import { has } from "./log.js";
 import { BAITS, haste, pickFish, rodPower, zoneBonus } from "./pick.js";
@@ -286,7 +287,7 @@ async function fight(cast) {
   const known = has(player, fish.id);
   const result = await play(player, drill(fish, {
     bonus: zoneBonus(luck, magic(rod?.stack, "angler"), power.zone, stat(player, "fishing_zone")), chest,
-    name: known ? fishName(fish.id) : t(`kaw.fish.unknown.${fish.rarity}`), known, medium,
+    name: known ? fishName(fish.id) : t(`kaw.fish.unknown.${fish.rarity}`), known, medium, manner: manners(setting(player, "games"), lagOf(player)),
     scene(me) {
       if (!cast.hook.isValid) return;
       const a = rand(0, Math.PI * 2), at = { x: cast.at.x + Math.cos(a) * 0.35, y: cast.at.y + 0.15, z: cast.at.z + Math.sin(a) * 0.35 };

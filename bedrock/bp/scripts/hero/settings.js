@@ -45,6 +45,7 @@ export function set(player, name, value) {
 /** Der erste Knopf jedes gezeichneten Fensters. In der Zeichnung hat er keinen Platz; zu sehen ist er nur als Liste, wenn ein Gerät die Zeichnung nicht kennt
  *  (ein älteres Ressourcenpaket) – dann stellt er auf die einfachen Fenster um. */
 export const plainly = (player, again) => ({ text: join(t("kaw.hero.plain"), "\n", t("kaw.hero.plain.why")), run: () => (set(player, "plain", true), again()) });
+
 /** Was andere Themen im Fenster „Einstellungen“ beisteuern: { field(player): ein Feld wie in core/menu.js form, set(player, wert) } */
 export const OPTIONS = [];
 

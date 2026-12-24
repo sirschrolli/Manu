@@ -391,6 +391,8 @@ def check_boxes(bp, rp):
     for ui in (rp / "ui").glob("*.json"):
         text = ui.read_text(encoding="utf-8")
         problems.extend(f"ui/{ui.name}: liest in {name}, das es in kaw_post.json nicht gibt" for name in sorted(set(re.findall(r'"(kaw_post_\w+)["@]', text)) - set(boxes)))
+        if re.search(r'"\([^"]*\$actionbar_text\b', text):
+            problems.append(f"ui/{ui.name}: rechnet mit $actionbar_text – das geht nur mit einer Kopie („$meine“: „$actionbar_text“)")
         if ui.name != file.name and re.search(r'"binding_name_override": *"#(?!visible")[^"]*"[^}]*"visibility_changed"', text):
             problems.append(f"ui/{ui.name}: merkt sich den Titel selbst – das übernimmt kaw_post.json (jeder Mitleser rechnet bei jeder Nachricht mit)")
     def hidden(one, path):

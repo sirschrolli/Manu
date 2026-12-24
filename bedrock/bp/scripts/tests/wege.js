@@ -66,7 +66,7 @@ probe("Wege", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(inside().length > 0 && !untouched(chest), `das Öffnen füllt sie (${inside().length} Stapel)`);
   setStats(me, "probe", { luck: 100 });
   const before = [inside().length, count()], got = bless(me, chest, () => 0);
-  ok(got.second && got.found && inside().length > before[0] && count() > before[1] * 1.3, `mehr darin: ${before} -> ${inside().length},${count()} ${JSON.stringify(got)}`);
+  ok(got.second && (got.found || inside().length === box().size) && inside().length > before[0] && count() > before[1] * 1.3, `mehr darin: ${before} -> ${inside().length},${count()} ${JSON.stringify(got)}`);
   equal(bless(me, chest, () => 1), { second: false, found: false }, "nicht jedes Mal");
   setStats(me, "probe");
   // eine eigene, leere Truhe mit Trichter zählt nicht

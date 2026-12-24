@@ -7,8 +7,8 @@
 //     input: { tap, held, released, x, y, lag, since }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach;
 //                                                          since: vor höchstens so vielen Millisekunden kam die Eingabe an
 //     step gibt etwas zurück, sobald das Spiel aus ist; me.t zählt die Ticks, me.now sind Millisekunden, me.say(text, farbe) zeigt kurz ein Urteil,
-//     me.sound(…) klingt
-//     name, image: wie das Stück heißt und sein Bild (Pfad ohne „textures/“)
+//     me.sound(…) klingt, me.early: so viele Ticks zeigt das Bild voraus
+//     name: wie das Stück heißt, davor der Buchstabe seines Platzes ([„K“, Text] Küche, [„A“, Text] Angel)
 //     picture gibt die Marken fürs Bild zurück (rp/ui/kaw_handwerk, tools/kaw/spiele.py): Gesendet wird nur, was sich ändert – die Bewegung macht das Gerät.
 //     Vor dem Start (me.t ist 0) zeigt es, wie es geht; me.keys ist die Marke, womit gespielt wird (k0_ Tastatur und Maus, k1_ Bildschirm, k2_ Knöpfe). draw gibt dasselbe als Zeilen Text zurück, jede eine Liste von Textstücken („einfache Anzeige“)
 import { ButtonState, InputButton, InputPermissionCategory, system, world } from "@minecraft/server";
@@ -42,8 +42,9 @@ export const busy = (dimension, at) => [...sessions.values()].some(s => s.block 
 const lags = new Map();
 const LAG = 2;
 export const lagOf = player => lags.get(player.id) ?? LAG;
-/** Zu welchem Augenblick (Millisekunden) passte das, was der Spieler sah, als er drückte? Genauer als ein Tick lässt es sich nicht sagen: fünf Stellen darin. */
-export const moments = (input, me) => [0, 0.25, 0.5, 0.75, 1].map(f => me.now - input.lag * 50 - input.since * f);
+/** Zu welchem Augenblick (Millisekunden) passte das, was der Spieler sah, als er drückte? Genauer als ein Tick lässt es sich nicht sagen: drei Stellen darin, die mittlere
+ *  in der Mitte. Gewertet wird die beste. */
+export const moments = (input, me) => [0.15, 0.5, 0.85].map(f => me.now - input.lag * 50 - input.since * f);
 /** `error`: so viele Ticks nach dem (schon ausgeglichenen) Ziel kam der Schlag. */
 export function learnLag(player, error) {
   if (Math.abs(error) < 6) lags.set(player.id, clamp(lagOf(player) + error * 0.25, 0.5, 7));
@@ -151,7 +152,7 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
       player, game, at, reach, dimension: player.dimension, block: block?.typeId, opened: game.now ? -99 : system.currentTick, running: !!game.now, wait: 0,
       before: Date.now(), painted: undefined, paintedAt: 0, sent: 0, taps: 0, lastUse: -99, fresh: false, held: true, fake: {}, locks: [], quit: undefined, unlocked: false,
       me: {
-        player, t: 0, now: Date.now(), said: undefined,
+        player, t: 0, now: Date.now(), early: 0, said: undefined,
         say(text, color = "§f") {
           this.said = { text, color, until: this.t + 16 };
         },
@@ -167,14 +168,14 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
         hold(player, 0);                                               // die Zeile gehört wieder allen
         if (s.painted && player.isValid) {
           player.onScreenDisplay.setActionBar(`${PICTURE}_`);          // nichts mehr zu sehen
-          system.runTimeout(guard("Minispiel: Felder leeren", () => tidy(player)), 80);
+          caption(player);
         }
         if (!sessions.size) stopLoop();
         resolve(result);
       },
     };
     sessions.set(player.id, s);
-    if (pictured(s)) fields(player, game.name, game.image);
+    if (pictured(s)) caption(player, game.name);
     engage(player, true);
     lock(s);
     startLoop();
@@ -194,13 +195,17 @@ function paint(s, marks) {
   Object.assign(s, { painted: marks, paintedAt: s.me.now, sent: s.sent + 1 });
   s.player.onScreenDisplay.setActionBar(PICTURE + marks);
 }
-/** Das Ergebnis bleibt noch einen Augenblick stehen, danach gehört die Zeile wieder allen. `piece`: { name, image }, wenn es ein anderes Stück zeigt als das Spiel davor. */
-export function finale(player, marks, ticks = 40, piece = undefined) {
+/** Das Ergebnis bleibt noch einen Augenblick stehen, danach gehört die Zeile wieder allen. `name` wie oben. */
+export function finale(player, marks, ticks = 40, name = undefined) {
   if (setting(player, "games") !== "picture") return false;
-  if (piece) fields(player, piece.name, piece.image);
+  if (name) caption(player, name);
   player.onScreenDisplay.setActionBar(PICTURE + marks);
   hold(player, ticks);
-  system.runTimeout(guard("Minispiel: Ergebnis", () => player.isValid && !playing(player) && player.onScreenDisplay.setActionBar(`${PICTURE}_`)), ticks);
+  system.runTimeout(guard("Minispiel: Ergebnis", () => {
+    if (!player.isValid || playing(player)) return;
+    player.onScreenDisplay.setActionBar(`${PICTURE}_`);
+    caption(player);
+  }), ticks);
   return true;
 }
 /** Eine Marke fürs Bild: ein Buchstabe, eine Zahl, ein Strich („w08_“). */
@@ -210,12 +215,25 @@ export const digits = (letter, n) => {
   const whole = Math.max(0, Math.round(n));
   return `${letter}${Math.floor(whole / 10)}_${letter.toUpperCase()}${whole % 10}_`;
 };
-/** Name und Bild des Stücks (Gericht, Fisch, Schwert) – einmal je Spiel, über denselben Weg wie die Heldenleiste. Der Pfad steht ohne „textures/“ da. */
-const fields = (player, name = "", image = "") => {
-  mark(player, "kaw:spielB", image);
-  mark(player, "kaw:spielN", name);
-};
-const tidy = player => player.isValid && !playing(player) && fields(player);
+/** So lange (Millisekunden) gleitet, was der Server steuert, auf das nächste Ziel zu (dieselbe Dauer in tools/kaw/spiele.py, `slide`). */
+const GLIDE = 350;
+/**
+ * Ein Wert, der auf dem Gerät gleitet: `glide()(me, ziel, jetzt)` gibt [von, nach] zurück. Er fährt dort los, wo das Bild gerade steht (das weiß der Server: Er hat
+ * es ja selbst losgeschickt), nicht dort, wo er sein müsste – so ruckt nichts, und was die Vorhersage falsch hatte, gleicht die nächste Fahrt aus. Ganze Zahlen.
+ */
+export function glide() {
+  let from, to = 0, at = 0;
+  return (me, goal, here) => {
+    from = Math.round(from === undefined ? here : from + (to - from) * Math.min(1, (me.now - at) / GLIDE));
+    to = Math.round(goal);
+    at = me.now;
+    return [from, to];
+  };
+}
+/** Ein Bild auf den Blättern zu sechzehn („y3_Y12_“), oder eines von Minecraft (`other`: ab y100_). */
+export const sheet = (n, other = false) => (n < 0 ? "" : other ? `y${100 + n}_Y0_` : `y${Math.floor(n / 16)}_Y${n % 16}_`);
+/** Der Name des Stücks – einmal je Spiel, über denselben Weg wie die Heldenleiste. Der Buchstabe davor sagt, wo er steht: K Küche, A Angel. */
+const caption = (player, name) => mark(player, "kaw:spielN", name ?? "");
 
 const show = (s, rows) => {
   const parts = [];
@@ -245,6 +263,8 @@ function tick(s) {
   me.now = Date.now();
   me.keys ??= tag("k", { Touch: 1, Gamepad: 2 }[s.player.inputInfo.lastInputModeUsed] ?? 0);
   const input = read(s);
+  // der Weg zum Gerät ist etwa die Hälfte des Verzugs: So viele Ticks zeigt ihm das Bild voraus, was von seiner Hand abhängt
+  me.early = asPicture ? clamp(Math.round(input.lag / 2), 0, 3) : 0;
   if (!s.running) {
     s.wait++;
     if (s.wait > 6 && (input.tap || (game.stick && Math.hypot(input.x, input.y) > 0.5))) {

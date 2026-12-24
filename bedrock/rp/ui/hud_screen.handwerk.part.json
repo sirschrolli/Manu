@@ -1,6 +1,6 @@
 {
   "namespace": "hud",
-  "hud_actionbar_text": {"visible": "(($actionbar_text - 'kaw:spiel') = $actionbar_text)"},
+  "hud_actionbar_text": {"$kaw_zeile": "$actionbar_text", "visible": "(($kaw_zeile - 'kaw:spiel') = $kaw_zeile)"},
   "root_panel": {
     "modifications": [
       {
@@ -11,9 +11,10 @@
             "kaw_spiel_feld": {
               "type": "panel",
               "size": ["100%", "100%"],
-              "factory": {"name": "hud_actionbar_text_factory", "control_ids": {"hud_actionbar_text": "kaw_spiel@kaw_handwerk.spiel"}}
+              "factory": {"name": "hud_actionbar_text_factory", "control_ids": {"hud_actionbar_text": "kaw_spiel@kaw_handwerk.kaw_spiel"}}
             }
-          }
+          },
+          {"kaw_spiel_namen@kaw_handwerk.namen": {}}
         ]
       }
     ]

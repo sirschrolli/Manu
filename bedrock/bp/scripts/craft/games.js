@@ -10,8 +10,9 @@ import { t } from "../core/text.js";
 import { clamp, rand, randInt } from "../core/vec.js";
 import { bar, stars, zone, WIDTH } from "./bar.js";
 import { SOUPS } from "../data/spiele.js";
-import { iconOf, nameOf } from "../core/icons.js";
-import { digits, learnLag, moments, tag } from "./play.js";
+import { nameOf } from "../core/icons.js";
+import { DISHES } from "./dishes.js";
+import { digits, glide, learnLag, moments, sheet, tag } from "./play.js";
 
 /** Sanftes Schwanken zwischen `low` und `high` (Zeit in Sekunden). */
 export const wave = (time, phase, low, high) => {
@@ -28,8 +29,10 @@ export const points = share => clamp(Math.round(share * 100), 0, 100);
 /** Farbe einer Punktzahl, wie die Güte, die daraus würde. */
 export const color = score => (score >= 90 ? "§d" : score >= 70 ? "§6" : score >= 45 ? "§a" : "§7");
 
-/** Name und Bild des Gerichts fürs Bild. */
-export const show = dish => (dish ? { name: nameOf(`kingdomsatwar:${dish.id}`), image: iconOf(`kingdomsatwar:${dish.id}`)?.replace("textures/", "") } : {});
+/** Name und Bild des Gerichts. */
+export const titleOf = dish => dish && ["K", nameOf(`kingdomsatwar:${dish.id}`)];
+const numberOf = dish => DISHES.findIndex(other => other.id === dish?.id);
+export const plate = dish => sheet(numberOf(dish));
 const keysOf = me => me.keys ?? "";
 /** So weit (Ticks) gleitet voraus, was der Server steuert, und so oft kommt das nächste Stück. */
 const AHEAD = 7, EVERY = 4;
@@ -47,15 +50,15 @@ const nearest = (values, goal) => values.reduce((best, value) => (Math.abs(value
 // ------------------------------------------------------------------------------------------- Rühren
 /** Das leuchtende Feld wandert um den Topf, mal schneller, mal langsamer, ab und zu kehrt es um: in seine Richtung lenken. */
 export function stir({ ease = 1, dish } = {}) {
-  const TICKS = 160, GRACE = 12;
+  const TICKS = 160, GRACE = 12, soup = tag("y", SOUPS[numberOf(dish)] ?? 0);
   const p1 = rand(0, TWO_PI);
   let angle = rand(0, TWO_PI), way = Math.random() < 0.5 ? 1 : -1, last = -99, next = rand(1.8, 3.0), credit = 0, counted = 0, spoon, hit = 0;
-  let marks = "", before = 99;
-  const news = { stirred: true, last: -9 };
-  const past = [], around = (a, steps) => Math.round(((a % TWO_PI) + TWO_PI) % TWO_PI / TWO_PI * steps) % steps;
+  let marks = "", before = 99, turns = 0;
+  const news = { stirred: true, last: -9 }, dot = glide();
+  const past = [], around = (a, steps) => Math.round(((a % TWO_PI) + TWO_PI) % TWO_PI / TWO_PI * steps) % steps, begin = angle;
   const speed = time => way * wave(time, p1, 0.9, 1.7) * clamp((time - last) / 0.5, 0.15, 1) / 20;
   return {
-    ...show(dish), image: `kaw/gui/spiel/suppe_${SOUPS[dish?.id] ?? "d08a40"}`, icon: G.stir, title: t("kitchen.kingdomsatwar.game.stir"), how: [t("kaw.cook.how.stir.1"), t("kaw.cook.how.stir.2")], stick: true, ticks: TICKS,
+    name: titleOf(dish), icon: G.stir, title: t("kitchen.kingdomsatwar.game.stir"), how: [t("kaw.cook.how.stir.1"), t("kaw.cook.how.stir.2")], stick: true, ticks: TICKS,
     get target() {
       return angle;
     },
@@ -67,12 +70,13 @@ export function stir({ ease = 1, dish } = {}) {
         next += rand(2.2, 3.8);
         news.stirred = true;
       }
+      turns += speed(time);                                            // wie weit insgesamt, ohne bei einer vollen Runde von vorn zu zählen
       angle = (angle + speed(time) + TWO_PI) % TWO_PI;
       past.unshift(angle);
       past.length = Math.min(past.length, 10);
       spoon = Math.hypot(input.x, input.y) > 0.35 ? (Math.atan2(input.x, input.y) + TWO_PI) % TWO_PI : undefined;
       if (me.t > GRACE) {
-        const seen = past[Math.min(past.length - 1, Math.round(input.lag))];
+        const seen = past[clamp(Math.round(input.lag) - me.early, 0, past.length - 1)];
         const off = spoon === undefined ? 9 : Math.abs(turn(seen, spoon));
         hit = off <= 0.52 * ease ? 1 : off <= 1.0 * ease ? 0.5 : 0;
         credit += hit;
@@ -82,15 +86,17 @@ export function stir({ ease = 1, dish } = {}) {
       return me.t >= TICKS ? points(credit / counted) : undefined;
     },
     picture(me) {
-      if (!me.t) return `R${tag("i", 1)}${keysOf(me)}`;
+      if (!me.t) return `R${tag("i", 1)}${soup}${keysOf(me)}`;
       const now = spoon === undefined ? 99 : around(spoon, 16);
       if (now !== before) news.stirred = true;
       if (due(news, me)) {
-        let to = angle;
-        for (let i = 1; i <= AHEAD; i++) to += speed((me.t + i) / 20);
+        let to = begin + turns;
+        const steps = a => a / TWO_PI * 64, wrapped = n => ((n % 64) + 64) % 64, here = to;
+        for (let i = 1; i <= me.early + AHEAD; i++) to += speed((me.t + i) / 20);
+        const [a, b] = dot(me, steps(to), steps(here));
         const score = points(counted ? credit / counted : 1);
-        marks = `R${tag("a", around(angle, 64), 2)}${tag("b", around(to, 64), 2)}${tag("c", before, 2)}${tag("d", now, 2)}${tag("g", hit === 1 ? 1 : 0)}${tag("r", way > 0 ? 1 : 0)}`
-          + `${tag("p", score * 0.15, 2)}${tag("t", (TICKS - me.t) / 10, 2)}${beatOf(me)}${keysOf(me)}`;
+        marks = `R${tag("a", wrapped(a), 2)}${tag("b", wrapped(b), 2)}${tag("c", before, 2)}${tag("d", now, 2)}${tag("g", hit === 1 ? 1 : 0)}${tag("r", way > 0 ? 1 : 0)}`
+          + `${tag("p", score * 0.15, 2)}${digits("z", score)}${tag("t", (TICKS - me.t) / 10, 2)}${soup}${beatOf(me)}${keysOf(me)}`;
         before = now;
       }
       return marks;
@@ -113,12 +119,12 @@ export function stir({ ease = 1, dish } = {}) {
 // ------------------------------------------------------------------------------------------- Hitze halten
 /** Halten facht das Feuer an, Loslassen lässt es sinken; das grüne Feld wandert, und Windstöße rütteln daran. */
 export function heat({ ease = 1, dish } = {}) {
-  const TICKS = 200, TUBE = 104;                                       // so viele Bildpunkte ist das Thermometer hoch
+  const TICKS = 200, meal = plate(dish), TUBE = 104;                                       // so viele Bildpunkte ist das Thermometer hoch
   const phase = rand(0, TWO_PI);
   // Wer weit weg vom Server spielt, sieht alles später: Ihm hilft beim Halten nur ein breiteres Feld (bis zwei Fünftel mehr)
   let level = 0.25, speed = 0, gust = rand(1, 2), credit = 0, half = 0.11 * ease;
   let marks = "", held = false;
-  const news = { stirred: true, last: -9 };
+  const news = { stirred: true, last: -9 }, column = glide(), field = glide();
   const middle = time => wave(time, phase, 0.34, 0.7);
   const swing = (now, on) => {
     now.speed = (now.speed + (on ? 1.7 : -1.2) / 20) * 0.3 ** 0.05;
@@ -127,7 +133,7 @@ export function heat({ ease = 1, dish } = {}) {
     return now;
   };
   return {
-    ...show(dish), icon: G.heat, title: t("kitchen.kingdomsatwar.game.heat"), how: [t("kaw.cook.how.heat.1"), t("kaw.cook.how.heat.2")], ticks: TICKS,
+    name: titleOf(dish), icon: G.heat, title: t("kitchen.kingdomsatwar.game.heat"), how: [t("kaw.cook.how.heat.1"), t("kaw.cook.how.heat.2")], ticks: TICKS,
     state: () => ({ level, speed, half }),
     middle,
     step(input, me) {
@@ -148,12 +154,15 @@ export function heat({ ease = 1, dish } = {}) {
       return me.t >= TICKS ? points(credit / TICKS) : undefined;
     },
     picture(me) {
-      if (!me.t) return `H${tag("i", 1)}${keysOf(me)}`;
+      if (!me.t) return `H${tag("i", 1)}${meal}${keysOf(me)}`;
       if (due(news, me)) {
-        const time = me.t / 20, place = middle(time), to = { level, speed }, off = level - place;
+        const time = (me.t + me.early) / 20, place = middle(time), to = { level, speed };
+        for (let i = 0; i < me.early; i++) swing(to, held);
+        const at = to.level, off = at - place;
         for (let i = 0; i < AHEAD; i++) swing(to, held);
-        marks = `H${digits("a", level * TUBE)}${digits("b", to.level * TUBE)}${digits("c", place * TUBE)}${digits("d", middle(time + AHEAD / 20) * TUBE)}${tag("w", clamp(half * TUBE, 8, 24), 2)}`
-          + `${tag("e", clamp(Math.floor(level * 5), 0, 4))}${tag("h", held ? 1 : 0)}${tag("u", Math.abs(off) <= half ? 1 : off < 0 ? 0 : 2)}${tag("t", (TICKS - me.t) / 10, 2)}${beatOf(me)}${keysOf(me)}`;
+        const [a, b] = column(me, to.level * TUBE, at * TUBE), [c, d] = field(me, middle(time + AHEAD / 20) * TUBE, place * TUBE);
+        marks = `H${digits("a", a)}${digits("b", b)}${digits("c", c)}${digits("d", d)}${tag("w", clamp(half * TUBE, 8, 24), 2)}`
+          + `${tag("e", clamp(Math.floor(at * 5), 0, 4))}${tag("h", held ? 1 : 0)}${tag("u", Math.abs(off) <= half ? 1 : off < 0 ? 0 : 2)}${tag("t", (TICKS - me.t) / 10, 2)}${meal}${beatOf(me)}${keysOf(me)}`;
       }
       return marks;
     },
@@ -200,7 +209,7 @@ export function flip({ ease = 1, dish } = {}) {
     me.sound(score === 100 ? "note.bell" : score ? "armor.equip_leather" : "random.fizz", score === 100 ? 1.5 : score ? 1.3 : 0.8, 0.6);
   };
   return {
-    ...show(dish), icon: G.flip, title: t("kitchen.kingdomsatwar.game.flip"), how: [t("kaw.cook.how.flip.1"), t("kaw.cook.how.flip.2")],
+    name: titleOf(dish), icon: G.flip, title: t("kitchen.kingdomsatwar.game.flip"), how: [t("kaw.cook.how.flip.1"), t("kaw.cook.how.flip.2")],
     state: () => ({ done, flying, zone: zones[results.length], speed: 1000 / BROWNING[paces[round()]], results }),
     step(input, me) {
       if (flying) {
@@ -216,7 +225,7 @@ export function flip({ ease = 1, dish } = {}) {
       if (me.t % 10 === 0) me.sound("random.fizz", rand(1.8, 2), 0.08);
       if (input.tap) {
         const seen = moments(input, me).map(at), goal = zones[results.length], off = nearest(seen, goal), w = half(), far = Math.max(0, Math.abs(off) - 0.004);
-        learnLag(me.player, (seen[2] - goal) / Math.max(0.01, at(me.now) - at(me.now - 50)));
+        learnLag(me.player, (seen[1] - goal) / Math.max(0.01, at(me.now) - at(me.now - 50)));
         done = goal + off;
         rate(far <= w * 0.5 ? 100 : far <= w ? 75 : far <= w * 2 ? 35 : 0, far <= w * 0.5 ? "perfect" : far <= w ? "good" : far <= w * 2 ? "close" : off < 0 ? "raw" : "dark", me);
       } else if (done >= 1) rate(0, "burnt", me);
@@ -271,7 +280,7 @@ export function chop({ ease = 1, dish } = {}) {
   // was auf dem Brett liegt: Fisch, Wurzel oder Grünes
   const kind = tag("j", !dish ? 1 : dish.needs.some(need => need.fish) ? 0 : /salad|wraps|cold_soup/.test(dish.id) ? 2 : 1);
   return {
-    ...show(dish), icon: G.chop, title: t("kitchen.kingdomsatwar.game.chop"), how: [t("kaw.cook.how.chop.1"), t("kaw.cook.how.chop.2")],
+    name: titleOf(dish), icon: G.chop, title: t("kitchen.kingdomsatwar.game.chop"), how: [t("kaw.cook.how.chop.1"), t("kaw.cook.how.chop.2")],
     state: () => ({ knife, way: from === undefined ? 1 : at(Date.now()).way, pace: 50 / time(), mark: marks[cuts.length], cuts, salt, goal, fill: 50 / POUR, seasoning: seasoning(), over }),
     step(input, me) {
       if (over) return --over === 0 ? Math.round(0.7 * cuts.reduce((a, b) => a + b, 0) / CUTS + 0.3 * seasoned) : undefined;
@@ -285,11 +294,11 @@ export function chop({ ease = 1, dish } = {}) {
         knife = place;
         if (leg >= 1) begin(me.now, (leg + side) % 2);
         if (!input.tap) return undefined;
-        const goalAt = marks[cuts.length], seen = moments(input, me).map(at), middle = seen[2], ticks = time() / 50;
+        const goalAt = marks[cuts.length], seen = moments(input, me).map(at), middle = seen[1], ticks = time() / 50;
         const best = seen.reduce((a, b) => (Math.abs(b.place - goalAt) < Math.abs(a.place - goalAt) ? b : a));
         learnLag(me.player, (middle.place - goalAt) * middle.way * ticks);
-        // je Schlag zählt die Zeit neben der Marke: ein guter Tick ist perfekt, knapp drei gut, fünf knapp
-        const score = grade(Math.abs(best.place - goalAt) * ticks, 0.9, 2.4, 4.6);
+        // je Schlag zählt die Zeit neben der Marke (in Ticks), etwa so eng wie in Java
+        const score = grade(Math.abs(best.place - goalAt) * ticks, 0.65, 1.7, 3.2);
         knife = best.place;
         cuts.push(score);
         rest = REST;

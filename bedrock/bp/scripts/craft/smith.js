@@ -1,6 +1,7 @@
 // Schmiedeamboss: fünf Schläge im Takt. Der Zeiger läuft hin und her, mit jedem Schlag schneller und die Zone schmaler; aus den Punkten wird die
 // Güte des Stücks. Das kostet ein Stück seines Materials – erst nach dem fünften Schlag. Regeln: Java smithing/ForgeRhythm, Forging, ForgeQuality.
-import { GRADES } from "../data/recipes_forge.js";
+import { GRADES, MATERIALS } from "../data/recipes_forge.js";
+import { VANILLA } from "../data/spiele.js";
 import { G } from "../data/craft_glyphs.js";
 import { emit } from "../core/bus.js";
 import { particle, sound } from "../core/fx.js";
@@ -12,8 +13,8 @@ import { clamp, rand } from "../core/vec.js";
 import { bar, stars, WIDTH } from "./bar.js";
 import { creative, consume, nameOf, plan } from "./bag.js";
 import { refit } from "./gear.js";
-import { armorSlot, forgeOf, isMaterial, isTool, isWeapon, materialId, materials, pictureOf } from "./pieces.js";
-import { digits, finale, learnLag, moments, play, playing, tag } from "./play.js";
+import { armorSlot, forgeOf, isMaterial, isTool, isWeapon, materialId, materials } from "./pieces.js";
+import { digits, finale, learnLag, moments, play, playing, sheet, tag } from "./play.js";
 import { mainhand, station } from "./station.js";
 import { tomeMenu, TOME } from "./enchant.js";
 
@@ -42,8 +43,10 @@ export const forgeable = stack => single(stack) && !!materials(stack) && (isWeap
 const TIMES = [1600, 1350, 1150, 1000, 900];                          // dieselben in tools/kaw/spiele.py (FORGE_TIMES)
 const CHANNEL = 176;                                                  // so viele Bildpunkte hat die Bahn: Was zählt, ist genau das, was man sieht
 const PAUSE = 10, LAST = 14;
+/** Wo das Bild dieses Stücks liegt. */
+const pieceOf = id => (id.startsWith("minecraft:") ? sheet(VANILLA.indexOf(id.slice(10)), true) : sheet(Object.keys(MATERIALS).indexOf(id)));
 /** `ease`: um so viel breiter sind die Zonen (Schmiedekunst); `struck(hit)`: nach jedem Schlag; `holds()`: hält er das Stück noch? */
-export function rhythm({ ease = 1, struck, holds, image } = {}) {
+export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
   const zones = Array.from({ length: STRIKES }, () => Math.round(rand(0.18, 0.82) * CHANNEL / 2) * 2 / CHANNEL), hits = [];
   // halbe Breiten: gut und – golden in der Mitte – meisterhaft
   const good = n => clamp(Math.round((0.12 - 0.012 * n) * ease * CHANNEL), 6, 40) / CHANNEL, best = n => clamp(Math.round((0.034 - 0.003 * n) * ease * CHANNEL), 3, 20) / CHANNEL;
@@ -60,7 +63,7 @@ export function rhythm({ ease = 1, struck, holds, image } = {}) {
     beat = (beat + 1) % 10;
   };
   return {
-    image, icon: G.hammer_iron, title: t("gui.kingdomsatwar.forge.title"), how: [t("kaw.forge.how.1"), t("kaw.forge.how.2")],
+    icon: G.hammer_iron, title: t("gui.kingdomsatwar.forge.title"), how: [t("kaw.forge.how.1"), t("kaw.forge.how.2")],
     state: () => ({ place, way: from === undefined ? 1 : at(Date.now()).way, pace: 50 / time(), zone: zones[hits.length], hits, rest }),
     step(input, me) {
       if (holds && me.t % 5 === 0 && !holds()) return [];
@@ -75,10 +78,10 @@ export function rhythm({ ease = 1, struck, holds, image } = {}) {
       // am Rand fängt das Bild den Lauf neu an, spätestens nach zweien: So bleiben Gerät und Server im selben Takt
       if (leg >= (time() > 1300 ? 1 : 2)) begin(me.now, (leg + side) % 2);
       if (!input.tap) return undefined;
-      const zone = zones[hits.length], seen = moments(input, me).map(at), middle = seen[2];
-      const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.abs(hit.place - zone), close = 0.3 * 50 / time();
+      const zone = zones[hits.length], seen = moments(input, me).map(at), middle = seen[1];
+      const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.abs(hit.place - zone);
       learnLag(me.player, (middle.place - zone) * middle.way * time() / 50);
-      const rating = off <= best(hits.length) + close ? 2 : off <= good(hits.length) + close ? 1 : 0;
+      const rating = off <= best(hits.length) ? 2 : off <= good(hits.length) ? 1 : 0;
       place = hit.place;
       hits.push(rating);
       rest = hits.length >= STRIKES ? LAST : PAUSE;
@@ -88,9 +91,9 @@ export function rhythm({ ease = 1, struck, holds, image } = {}) {
       return undefined;
     },
     picture(me) {
-      if (from === undefined) return `F${tag("i", 1)}${me.keys}`;
+      if (from === undefined) return `F${tag("i", 1)}${pieceOf(id)}${me.keys}`;
       const zone = digits("z", zones[n()] * CHANNEL / 2) + tag("w", good(n()) * CHANNEL, 2) + tag("g", best(n()) * CHANNEL, 2), done = hits.map((hit, i) => tag("abcde"[i], hit)).join("");
-      const same = `${zone}${done}${me.keys}`;
+      const same = `${zone}${done}${pieceOf(id)}${me.keys}`;
       if (rest) return `F${digits("p", place * CHANNEL / 2)}${tag("v", hits[hits.length - 1])}${same}`;
       return `F${tag("h", side)}${tag("s", n())}${tag("x", beat)}${same}`;
     },
@@ -116,7 +119,7 @@ async function forge(player, block) {
   const at = block.location, dimension = block.dimension, top = { x: at.x + 0.5, y: at.y + 1.05, z: at.z + 0.5 };
   sound(dimension, "smithing_table.use", top, { volume: 0.7, pitch: 0.9 });
   const hits = await play(player, rhythm({
-    image: pictureOf(id)?.replace("textures/", ""), ease: 1 + stat(player, "smith_zone"),
+    id, ease: 1 + stat(player, "smith_zone"),
     holds: () => mainhand(player)?.typeId === id,                      // wer das Stück aus der Hand gibt, bricht ab
     struck(hit) {
       sound(dimension, "random.anvil_use", top, { volume: hit ? 0.6 : 0.35, pitch: [0.7, 1.05, 1.35][hit] });
@@ -140,7 +143,7 @@ async function forge(player, block) {
   sound(dimension, "random.anvil_use", top, { volume: 0.8, pitch: 0.6 });
   if (grade >= 3) sound(dimension, "random.levelup", top, { volume: 0.6, pitch: 1.2 });
   if (master) particle(dimension, "wax_off", top, { count: 12, spread: { x: 0.3, y: 0.2, z: 0.3 }, speed: 0.6 });
-  finale(player, `F${hits.map((hit, i) => tag("abcde"[i], hit)).join("")}${tag("q", grade)}`, 45);
+  finale(player, `F${hits.map((hit, i) => tag("abcde"[i], hit)).join("")}${tag("q", grade)}${pieceOf(id)}`, 45);
   actionbar(player, COLORS[grade], t(`block.kingdomsatwar.smithing_anvil.${master ? "master_hand" : "done"}`, gradeName(grade), stars(grade, 4)));
   emit("forged", { player, id, grade });
   return grade;
