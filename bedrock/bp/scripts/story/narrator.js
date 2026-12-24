@@ -1,5 +1,5 @@
-// Der Erzähler (wie `ChapterCardOverlay` in Java): Die Titelkarte eines Kapitels steht im oberen Bildteil (rp/ui/kaw_geschichte.json, Felder
-// „kaw:karteA/B/C“), seine Sätze laufen als Untertitel über der Schnellleiste. Eins nach dem anderen; solange ein Fenster offen ist, wartet
+// Der Erzähler (wie `ChapterCardOverlay` in Java): Die Titelkarte eines Kapitels steht im oberen Bildteil (rp/ui/kaw_geschichte.json, Feld
+// „kaw:karte“), seine Sätze laufen als Untertitel über der Schnellleiste. Eins nach dem anderen; solange ein Fenster offen ist, wartet
 // er – niemand soll etwas verpassen.
 import { system, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
@@ -95,10 +95,8 @@ function plan(card) {
 const lineAt = (card, age) => card.times?.find(line => age >= line.from && age < line.to);
 
 function show(player, found) {
-  mark(player, "kaw:karteA", chapterLabel(found), { once: true });
-  mark(player, "kaw:karteB", chapterName(found), { once: true });
   const goal = chapterGoal(found);
-  mark(player, "kaw:karteC", goal ? t("chapter.kingdomsatwar.goal", goal) : t(`chapter.kingdomsatwar.${found.id}.card`), { once: true });
+  mark(player, "kaw:karte", ["§r", chapterLabel(found), "\n§r", chapterName(found), "\n§r", goal ? t("chapter.kingdomsatwar.goal", goal) : t(`chapter.kingdomsatwar.${found.id}.card`)]);
   player.playSound("block.bell.hit", { volume: 0.5, pitch: 0.6 });
   player.playSound("resonate.amethyst_block", { volume: 0.7, pitch: 0.5 });
   // im Chat steht es zum Nachlesen – wer weggeschaut hat, weiß trotzdem, was als Nächstes zu tun ist
@@ -106,7 +104,7 @@ function show(player, found) {
 }
 
 function hide(player) {
-  for (const field of ["A", "B", "C"]) mark(player, `kaw:karte${field}`, "", { once: true });
+  mark(player, "kaw:karte", "");
 }
 
 /** Jetzt nicht: Ein Fenster ist offen, der Spieler liegt am Boden, wartet im Warteraum oder ist tot. */

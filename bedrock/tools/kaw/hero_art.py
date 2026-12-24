@@ -1,9 +1,11 @@
 """Bilder für den Helden: Zeichen der Fenster, die Heldenleiste am Bildschirm (Erfahrung, Mana, Herzen in Schichten) – gezeichnet aus den Bildern
-der Java-Mod. Herzen und Rüstung liegen je Punktzahl als fertige Reihe vor, die Zahl links davon gleich mit darin (`leben_047`): Eine Nachricht wählt
-das Bild, und alles sitzt auf den Bildpunkt genau. Erfahrung und Mana setzt der Bildschirm aus Stücken zusammen (rp/ui/kaw_held.json).
+der Java-Mod. Herzen und Rüstung liegen je Punktzahl als fertige Reihe vor, die Zahl links davon gleich mit darin (`h047` Herzen, `g…` vergiftet, `d…` verdorrt,
+`f…` durchgefroren, `k04` goldene, `r27` Rüstung): Die Nachricht wählt das Bild, und alles sitzt auf den Bildpunkt genau. Jeder Name beginnt mit einem
+Buchstaben – aus reinen Ziffern machte das Gerät eine Zahl und fände das Bild nicht. Wie daraus die Leiste wird: leiste.py.
 """
 from PIL import Image, ImageChops, ImageDraw
 
+from . import leiste
 from .common import MOD
 
 GUI = "textures/kaw/gui/hero"
@@ -84,17 +86,17 @@ def tint(image: Image.Image, color: int, strength: float = 1.0) -> Image.Image:
     return out
 
 
-def frame(color) -> Image.Image:
-    """Die leere Leiste (80 × 6): dunkles Feld mit schwarzem Rand, oben ein Hauch Schatten."""
-    image = Image.new("RGBA", (80, 6), (*color, 235))
+def frame(color, wide=101, high=6) -> Image.Image:
+    """Eine leere Leiste: dunkles Feld mit schwarzem Rand, oben ein Hauch Schatten."""
+    image = Image.new("RGBA", (wide, high), (*color, 235))
     pen = ImageDraw.Draw(image)
-    pen.line((1, 1, 78, 1), (*mix(color, (0, 0, 0), 0.35), 235))
-    pen.rectangle((0, 0, 79, 5), None, (9, 8, 14, 255))
+    pen.line((1, 1, wide - 2, 1), (*mix(color, (0, 0, 0), 0.35), 235))
+    pen.rectangle((0, 0, wide - 1, high - 1), None, (9, 8, 14, 255))
     return image
 
 
 def filling(color: int) -> Image.Image:
-    """Ein Bildpunkt breit: Die Stücke, aus denen der Bildschirm die Füllung zusammensetzt, ziehen es auf ihre Länge. Oben hell, unten satt."""
+    """Ein Bildpunkt breit: Der Bildschirm zieht es auf die Länge der Leiste und schneidet rechts ab, was fehlt. Oben hell, unten satt."""
     base, image = rgb(color), Image.new("RGBA", (1, 4))
     for row, tone in enumerate((mix(base, (255, 255, 255), 0.55), mix(base, (255, 255, 255), 0.15), base, mix(base, (0, 0, 0), 0.28))):
         image.putpixel((0, row), (*tone, 255))
@@ -187,16 +189,16 @@ def rows(ctx) -> None:
     for points in range(MOST + 1):
         tier, n = layered(points)
         color = TIERS[tier % len(TIERS)]
-        save(ctx, f"hud/leben_{points:03d}", row(halves(points), color, hearts(full, half, shine, n, color, TIERS[(tier - 1) % len(TIERS)] if tier else None)))
+        save(ctx, f"hud/h{points:03d}", row(halves(points), color, hearts(full, half, shine, n, color, TIERS[(tier - 1) % len(TIERS)] if tier else None)))
         if 0 < points <= ILL:
             for name, sick in SICK.items():
-                save(ctx, f"hud/leben_{name}{points:03d}", row(halves(points), sick, hearts(full, half, shine, 20 if tier else n, sick)))
+                save(ctx, f"hud/{name}{points:03d}", row(halves(points), sick, hearts(full, half, shine, 20 if tier else n, sick)))
     for points in range(1, GOLDEN + 1):
-        save(ctx, f"hud/gold_{points:02d}", row(halves(points), GOLD, hearts(full, half, shine, min(20, points), GOLD)))
+        save(ctx, f"hud/k{points:02d}", row(halves(points), GOLD, hearts(full, half, shine, min(20, points), GOLD)))
     full, half, shine = (sprite(ctx, f"hero/armor/{n}") for n in ("full", "half", "shine"))
     for points in range(1, PLATES + 1):
         tier, n = layered(points)
-        save(ctx, f"hud/ruestung_{points:02d}", row(str(points), ARMOR[tier], armor(full, half, shine, n, tier)))
+        save(ctx, f"hud/r{points:02d}", row(str(points), ARMOR[tier], armor(full, half, shine, n, tier)))
 
 
 #: Die Zeichenseite des Helden (glyph_E3.png, 16 × 16 Felder): core/hero-Zeichen in Texten, siehe scripts/hero/glyphs.js
@@ -350,8 +352,11 @@ def draw(ctx) -> None:
     for name, back, color in (("erfahrung", (38, 32, 30), GOLD), ("mana", (22, 26, 48), 0x4A9CFF)):
         save(ctx, f"hud/{name}_rahmen", frame(back))
         save(ctx, f"hud/{name}_fuellung", filling(color))
+    save(ctx, "hud/hilfe_rahmen", frame((18, 34, 20), 124, 10))               # so weit ist der Helfer (kaw_geschichte.boden)
+    save(ctx, "hud/hilfe_fuellung", filling(0x5CD04E))
     save(ctx, "hud/schatten", Image.new("RGBA", (1, 1), (8, 6, 14, 165)))
-    save(ctx, "hud/plate", plate(104, 22))
+    save(ctx, "hud/plate", plate(leiste.WIDE, leiste.HIGH))
+    save(ctx, "hud/kopf", skull().crop((1, 1, 8, 8)))
     save(ctx, "hud/frame", plate(18, 18, 215))
     save(ctx, "ability/mana", square(Image.open(ctx.source(f"assets/{MOD}/textures/item/mana_crystal.png")).convert("RGBA"), 16))
     font = ctx.rp / "font/glyph_E3.png"
@@ -368,4 +373,5 @@ def draw(ctx) -> None:
     target = ctx.rp / "textures/kaw/particle/hero_pat.png"
     ctx._make_room(target)
     patting().save(target, optimize=True)
+    leiste.run(ctx)
     ctx.report("Bilder der Heldenleiste")

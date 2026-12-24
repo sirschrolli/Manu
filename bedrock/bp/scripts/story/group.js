@@ -405,8 +405,7 @@ function draw(player) {
   const party = player.isValid && partyOf(player);
   if (!party) {
     if (!shown.delete(player.id) || !player.isValid) return;
-    unmark(player, HUD);
-    return void mark(player, HUD, "", { once: true });
+    return unmark(player, HUD);
   }
   const others = party.members.filter(member => member.id !== player.id), rows = others.map(member => row(player, member, member.id === party.leader, others.length > 3));
   const core = JSON.stringify(rows.map(line => line.core)), last = shown.get(player.id), now = system.currentTick;

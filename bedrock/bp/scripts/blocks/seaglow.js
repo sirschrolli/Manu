@@ -32,7 +32,7 @@ function trail(entity, now, often) {
   if (!wet(look(entity.dimension, middle))) return;
   // (die Wolke streut wie eine Glocke: Ein Sechstel des Wegs nach jeder Seite deckt ihn ganz)
   const spread = { x: Math.abs(move.x) / 6 + 0.15, y: boat ? 0 : Math.abs(move.y) / 6 + 0.15, z: Math.abs(move.z) / 6 + 0.15 };
-  particle(entity.dimension, "kingdomsatwar:sea_glow", middle, { count: Math.min(4, Math.ceil(speed * 9)) * Math.min(2, ticks / 5), spread });
+  particle(entity.dimension, "kingdomsatwar:sea_glow", middle, { count: Math.min(4, Math.ceil(speed * 9)) * ticks / 5, spread });
 }
 
 const shine = quietly((player, now) => {

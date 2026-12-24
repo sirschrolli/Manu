@@ -63,7 +63,6 @@ bane("GREY_VEIL", {
 function unveil(player) {
   if (!player.isValid) return;
   unmark(player, "kaw:dunV");
-  mark(player, "kaw:dunV", "aus", { once: true });
 }
 
 // Alle halbe Minute (mit dem Talisman jede Minute) erlöschen die Lichter: erst ein Flackern, dann Finsternis, dann kommen sie wieder – für alle zugleich

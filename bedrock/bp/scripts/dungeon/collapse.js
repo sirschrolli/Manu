@@ -106,23 +106,20 @@ onDungeon((dungeon, people) => {
 });
 
 // ------------------------------------------------------------------------------------------------ Die Sanduhr am Bildschirmrand
-const SAND = { sand: 0, won: 1, fall: 2 }, FRAMES = 8;
+const FRAMES = 8;
 function show(people, { left, total, kind }) {
   const seconds = Math.ceil(left / 20), last = left <= QUAKE, text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   // (bis zur letzten Minute genügt alle zehn Sekunden ein Wort)
   if (!last && seconds % 10 && system.currentTick % 200 >= 10) return;
   for (const player of people) {
-    mark(player, "kaw:dunU", `${SAND[kind]}_${Math.max(left > 0 ? 1 : 0, Math.ceil((left / total) * FRAMES))}`);
-    mark(player, "kaw:dunZ", [last ? (seconds % 2 ? "§c" : "§v") : "§e", text]);
+    mark(player, "kaw:dunU", `${kind}${Math.max(left > 0 ? 1 : 0, Math.ceil((left / total) * FRAMES))}`);        // sand5, won3, fall1: textures/kaw/gui/dungeon/uhr_…
+    mark(player, "kaw:dunZ", (last ? (seconds % 2 ? "§c" : "§v") : "§e") + text);
   }
 }
 /** Die Sanduhr verschwindet. */
 export function hide(player) {
   if (!player.isValid) return;
-  for (const [name, empty] of [["kaw:dunU", "aus"], ["kaw:dunZ", ""]]) {
-    unmark(player, name);
-    mark(player, name, empty, { once: true });
-  }
+  for (const name of ["kaw:dunU", "kaw:dunZ"]) unmark(player, name);
 }
 onGone(hide);
 

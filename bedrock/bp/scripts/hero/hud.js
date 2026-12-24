@@ -1,21 +1,23 @@
-// Die Heldenleiste: links der Schnellleiste Stufe und Erfahrung, rechts davon Mana und Fähigkeit, darüber Herzen und Rüstung in Schichten (am Handy oben
-// links). Gezeichnet wird sie von rp/ui/kaw_held.json; hier steht nur, was darin steht. Jedes Feld ist eine Nachricht an das Gerät (core/screen.js) – darum
-// steht zusammen in einem, was sich zusammen ändert:
-//   L Stufe · P Erfahrung: Leiste, Text und Tode · W Mana und Ruhe der Fähigkeit: Leiste, Text, Schatten · A welche Fähigkeit
-//   H Herzen samt Zahl · K goldene Herzen · G Rüstung samt Zahl · T Zeilen
-// Dazu Zeilen anderer Themen über der Schnellleiste:
+// Die Heldenleiste: links der Schnellleiste Stufe, Erfahrung und Tode, rechts davon Mana und Fähigkeit, darüber Herzen und Rüstung in Schichten (am Handy oben
+// links). Gezeichnet wird sie von ui/kaw_held.json (tools/kaw/leiste.py); hier steht nur, was darin steht. Alles reist in der einen Zustandsnachricht
+// (core/screen.js) auf festen Stellen (ohne die Lücken):
+//   kaw:held   l0070 a1 x0654 h047 k04 r27 t0003     Stufe · Tafel zu sehen? · was der Leiste fehlt · Herzen · goldene · Rüstung · Tode
+//   kaw:magie  a1 x0383 s0400 whirlwind....... …     Tafel zu sehen? · was dem Mana fehlt · was dem Schatten fehlt · Fähigkeit · Text
+//   kaw:satz   der Hinweis über der Erfahrung, übersetzt vom Gerät
+// Die Herzen des Spiels blendet nicht das Script aus, sondern der Bildschirm – genau dann, wenn in der Nachricht, die er hat, unsere stehen. So sind immer welche
+// da. Dazu höchstens zwei Zeilen anderer Themen über der Schnellleiste (kaw:hudT):
 //
 //   hudLine(player, "backofen", ["§6", t("…")])        eine Zeile (Text oder Bausteine); kleine `order` steht oben
 //   hudLine(player, "backofen")                         nimmt sie wieder weg
 //   emit("hud_line", { player, source, content, order })   dasselbe, ohne diese Datei zu kennen
-import { HudElement, HudVisibility, system, world } from "@minecraft/server";
+import { GameMode, HudElement, HudVisibility, system, world } from "@minecraft/server";
 import { armorOf } from "../core/attributes.js";
-import { ask, on } from "../core/bus.js";
+import { answer, ask, on } from "../core/bus.js";
 import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { manaSeen } from "../core/mana.js";
-import { mark } from "../core/screen.js";
+import { digits, gone, mark } from "../core/screen.js";
 import { onStats, stat } from "../core/stats.js";
 import { actionbar, join, t } from "../core/text.js";
 import { every, guard } from "../core/time.js";
@@ -30,31 +32,22 @@ import { nextGoal, unspent } from "./tree.js";
 const FRESH = 60;
 /** So viele Stufen vorher meldet die Leiste ein Ziel. */
 const NEAR = 3;
-/**
- * Leisten reisen mit dem Text: Eine Leiste setzt sich am Bildschirm aus Stücken von 1, 2, 4 … Punkten zusammen (rp/ui/kaw_held.json), und je Stück, das zu
- * sehen sein soll, steht vor dem Text ein Zeichen aus zwei Farben, das niemand sieht („§0§3“). So kostet beides zusammen eine einzige Nachricht.
- */
-const PIECES = [1, 2, 4, 8, 16, 32, 15], SHADE = [1, 2, 4, 8, 1];
-const sign = i => `§0§${(i + 1).toString(16)}`;
-function pieces(share, sizes, first = 0) {
-  const all = sizes.reduce((a, b) => a + b), last = sizes.length - 1;
-  let left = Math.round(Math.max(0, Math.min(1, share)) * all), out = "";
-  if (left > all - sizes[last]) [left, out] = [left - sizes[last], sign(first + last)];
-  for (let i = 0; i < last; i++) if (left >> i & 1) out += sign(first + i);
-  return out;
-}
-export const bar = share => pieces(share, PIECES);
-const shade = share => pieces(share, SHADE, PIECES.length);
-const code = (n, most, digits) => String(Math.max(0, Math.min(most, Math.round(n)))).padStart(digits, "0");
+/** So viele Stellen hat der Text neben dem Mana (geschnitten wird nach Bytes, eine Farbe hat drei). */
+const POWER = 28;
+const fill = text => text + " ".repeat(Math.max(0, POWER - text.length - (text.match(/§/g)?.length ?? 0)));
+/** Wer sich die einfache Zeile gewünscht hat, dessen Bildschirm haben vielleicht andere Pakete umgebaut: Große Titel zeigt ihm das Spiel selbst. */
+answer("plain_screen", ({ player }) => setting(player, "hud") === "line");
 
 /**
- * Spieler -> { gained, until, lines: Map(quelle -> { content, order }), hidden, stale: neu zeichnen, wanted: Manaleiste zu sehen, compact: Herzen in Schichten,
- *   mana, ability: wie sie zuletzt gezeichnet wurden, rest: so lange ruht die Fähigkeit insgesamt, snow: seit so vielen Takten im Pulverschnee }
+ * Spieler -> { gained, until, lines: Map(quelle -> { content, order }), stale: neu zeichnen, wanted: Manaleiste zu sehen, compact: Herzen in Schichten,
+ *   mana, ability: wie sie zuletzt gezeichnet wurden, rest: so lange ruht die Fähigkeit insgesamt, snow: seit so vielen Takten im Pulverschnee,
+ *   panel: { level, missing, deaths, text } der linken Tafel oder nichts, rows: Herzen, goldene, Rüstung auf ihren Stellen }
  */
+const NONE = "h000k00r00";
 const views = new Map();
 const view = player => {
   let found = views.get(player.id);
-  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), hidden: "", stale: true, wanted: false, compact: false, mana: 0, ability: "", rest: 0, snow: 0 }));
+  if (!found) views.set(player.id, (found = { gained: 0, until: 0, lines: new Map(), stale: true, wanted: false, compact: false, mana: 0, ability: "", rest: 0, snow: 0, panel: undefined, rows: NONE }));
   return found;
 };
 
@@ -120,25 +113,29 @@ function ailing(player, own) {
   own.snow = cold ? own.snow + 1 : 0;
   return own.snow > 28 ? "f" : "";                                    // nach sieben Sekunden (Takte zu fünf Ticks)
 }
-const bare = player => ["H", "K", "G"].forEach(name => mark(player, `kaw:hud${name}`, ""));
-function hearts(player, own) {
-  if (ask("no_hearts", { player })) {                         // „Blindes Vertrauen“: Dann weiß er nicht, wie es um ihn steht
-    own.compact = false;
-    own.hidden = "";
-    return bare(player);
-  }
+/** Herzen und Rüstung in Schichten, sobald sie die gewohnten Reihen sprengen: mehr als zwanzig Herzen oder mehr als zehn Panzer. */
+function rows(player, own) {
+  own.compact = false;
+  // „Blindes Vertrauen“: Dann weiß er nicht, wie es um ihn steht. Und wer schöpft oder zusieht, dem zeigt das Spiel auch keine
+  if (ask("no_hearts", { player }) || [GameMode.Creative, GameMode.Spectator].includes(player.getGameMode())) return NONE;
   const { now, max, armor } = body(player);
-  const compact = (own.compact = setting(player, "hearts") && (max > 40 || armor > 20));
-  const hide = compact ? "ja" : "nein";
-  if (own.hidden !== hide) {
-    player.onScreenDisplay.setHudVisibility(compact ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
-    own.hidden = hide;
-  }
-  if (!compact) return bare(player);
-  const points = Math.ceil(now - 1e-6), ill = points <= ILL ? ailing(player, own) : "", extra = golden(player);
-  mark(player, "kaw:hudH", ill + code(points, MOST, 3));
-  mark(player, "kaw:hudK", extra ? code(Math.ceil(extra), GOLDEN, 2) : "");
-  mark(player, "kaw:hudG", armor > 0 ? code(Math.max(1, armor), PLATES, 2) : "");
+  if (!setting(player, "hearts") || !(max > 40 || armor > 20)) return NONE;
+  own.compact = true;
+  const points = Math.max(1, Math.min(MOST, Math.ceil(now - 1e-6) || 1)), ill = points <= ILL ? ailing(player, own) : "";
+  return `${ill || "h"}${digits(points, 3)}k${digits(Math.min(GOLDEN, Math.ceil(golden(player))), 2)}r${digits(Math.min(PLATES, armor > 0 ? Math.max(1, armor) : 0), 2)}`;
+}
+/** Die linke Tafel samt Herzen und Rüstung (die auch ohne sie da sind). */
+function show(player, own) {
+  const { level = "0000", missing = "1000", deaths = "0000", text = "" } = own.panel ?? {};
+  mark(player, "kaw:held", own.panel || own.rows !== NONE ? `l${level}a${own.panel ? 1 : 0}x${missing}${own.rows}t${deaths}` : "");
+  mark(player, "kaw:satz", text);
+}
+/** Alle fünf Ticks: Haben sich Herzen oder Rüstung geändert? */
+function hearts(player, own) {
+  const now = rows(player, own);
+  if (now === own.rows) return;
+  own.rows = now;
+  show(player, own);
 }
 
 /** Der kleine Text über der Erfahrungsleiste: was gerade dazukam, freie Punkte, ein nahes Ziel oder wie viel noch fehlt. */
@@ -162,34 +159,34 @@ function power(player, own, ability, all) {
     if (left > own.rest || left <= 0 || !own.ability.startsWith(ability.id)) own.rest = left;
     own.mana = whole;
     own.ability = shown;
-    mark(player, "kaw:hudA", ability?.id ?? "mana");
-    mark(player, "kaw:hudW", `${bar(top ? whole / top : 0)}${left > 0 ? shade(left / own.rest) : ""}§r§b${whole}§7/${top}${left > 0 ? `  §e${Math.ceil(left / 20)} s` : ""}`);
+    mark(player, "kaw:magie", `a1x${gone(top ? whole / top : 0)}s${gone(left > 0 ? left / own.rest : 0)}${(ability?.id ?? "mana").padEnd(16, ".")}`
+      + fill(`§b${whole}§7/${top}${left > 0 ? `  §e${Math.ceil(left / 20)} s` : ""}`));
   }
   return whole < top;
 }
 
 /** Alles, was sich nur ab und zu ändert: einmal je Sekunde, und sofort, wenn etwas geschah (`stale`). */
 function draw(player, own) {
-  const data = hero(player), mode = setting(player, "hud");
+  const data = hero(player), bar = setting(player, "hud") === "bar";
   own.stale = false;
-  hearts(player, own);
-  const lines = [...own.lines.values()].sort((a, b) => a.order - b.order).flatMap(({ content }, i) => (i ? ["\n§r", content] : ["§r", content]));
-  mark(player, "kaw:hudT", lines);
-  own.wanted = false;
-  if (mode !== "bar") return ["L", "P", "W", "A"].forEach(name => mark(player, `kaw:hud${name}`, ""));
+  own.rows = rows(player, own);
   const level = levelFor(data.xp);
-  mark(player, "kaw:hudL", `§e${level}`);
-  mark(player, "kaw:hudP", [`${bar(progress(data.xp))}§r`, ...hint(player, data, level, own), data.deaths ? `  §7${G.skull} ${data.deaths}` : ""]);
+  own.panel = bar ? { level: digits(level, 4), missing: gone(progress(data.xp)), deaths: digits(data.deaths, 4), text: hint(player, data, level, own) } : undefined;
+  show(player, own);
+  // zwei Zeilen haben Platz, was mehr ist, rückt in die zweite
+  mark(player, "kaw:hudT", [...own.lines.values()].sort((a, b) => a.order - b.order).flatMap(({ content }, i) => [["§r", "\n§r"][i] ?? "§r   ", content]));
+  own.wanted = false;
+  if (!bar) return mark(player, "kaw:magie", "");
   const ability = abilityView(player);
   own.wanted = !!ability || power(player, own, ability) || MANA_NODES.some(name => rank(player, name) > 0) || ask("wants_mana", { player }, false);
   if (own.wanted) power(player, own, ability, true);
-  else for (const name of ["W", "A"]) mark(player, `kaw:hud${name}`, "");
+  else mark(player, "kaw:magie", "");
 }
 
 const paint = guard("Heldenleiste", (player, all) => {
   const own = view(player);
   if (own.stale || all) return void (alive(player) && draw(player, own));
-  if (own.compact) hearts(player, own);
+  hearts(player, own);
   if (own.wanted) power(player, own, abilityView(player));
   else if (setting(player, "hud") === "bar" && power(player, own)) draw(player, own);          // er hat gerade Mana ausgegeben: Leiste zeigen
 });
@@ -215,7 +212,9 @@ every(40, () => {
 
 world.afterEvents.playerLeave.subscribe(event => [views, gold].forEach(map => map.delete(event.playerId)));
 world.afterEvents.playerSpawn.subscribe(guard("Heldenleiste", ({ player }) => {
-  Object.assign(view(player), { hidden: "", stale: true });
+  // bis 1.0.3 blendete das Script die Herzen des Spiels selbst aus: für alle Fälle zurücknehmen (ein Fluch, der sie verbirgt, tut es gleich wieder)
+  player.onScreenDisplay.setHudVisibility(HudVisibility.Reset, [HudElement.Health, HudElement.Armor]);
+  view(player).stale = true;
 }));
 /** Namen der Knoten, für andere Dateien dieses Themas. */
 export const nodeName = name => t(NODES[name].t && !NODES[name].tier ? `hero.kingdomsatwar.talent.${NODES[name].t}` : `hero.kingdomsatwar.skill.${name}`);

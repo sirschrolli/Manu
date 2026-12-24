@@ -22,7 +22,7 @@ from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
 import pruefe_geraet  # noqa: E402
-from kaw import jsonui  # noqa: E402
+from kaw import anzeigen, jsonui  # noqa: E402
 from kaw import audio  # noqa: E402
 
 SAMPLES = Path(os.environ.get("BEDROCK_SAMPLES", "/home/claude/mojang/bedrock-samples"))
@@ -378,23 +378,19 @@ def check_windows(rp):
     vanilla = pack / "ui"
     for line in jsonui.check(rp, vanilla if vanilla.exists() else None, theirs):
         problems.append(f"Fenster: {line}")
-def check_boxes(bp, rp):
-    """Anzeigen am Bildschirm: Jedes Kennzeichen, das ein Script schickt („kaw:hudP“, core/screen.js), hat ein Fach in ui/kaw_post.json, und jedes Bedienelement
-    liest in einem, das es gibt – sonst bliebe es stumm leer."""
-    file = rp / "ui/kaw_post.json"
-    if not file.is_file():
+def check_displays(bp, rp):
+    """Anzeigen am Bildschirm (tools/kaw/anzeigen.py): Fächer, Felder, zusammengesetzte Bildnamen, Seitenverhältnisse – und der ganze Weg einer Nachricht."""
+    if not (rp / "ui/kaw_post.json").is_file():
         return
-    boxes = {name.split("@")[0]: own["$mark"] for entry in json.loads(file.read_text(encoding="utf-8"))["post"]["controls"] for name, own in entry.items()}
-    for name, mark in boxes.items():
-        if name.removeprefix("kaw_post_") != mark.removeprefix("kaw:"):
-            problems.append(f"ui/kaw_post.json: Fach {name} hört auf {mark}")
+    vanilla = SAMPLES / "resource_pack/ui"
+    problems.extend(anzeigen.check(bp, rp, vanilla if vanilla.exists() else None))
     for ui in (rp / "ui").glob("*.json"):
         text = ui.read_text(encoding="utf-8")
-        problems.extend(f"ui/{ui.name}: liest in {name}, das es in kaw_post.json nicht gibt" for name in sorted(set(re.findall(r'"(kaw_post_\w+)["@]', text)) - set(boxes)))
         if re.search(r'"\([^"]*\$actionbar_text\b', text):
             problems.append(f"ui/{ui.name}: rechnet mit $actionbar_text – das geht nur mit einer Kopie („$meine“: „$actionbar_text“)")
-        if ui.name != file.name and re.search(r'"binding_name_override": *"#(?!visible")[^"]*"[^}]*"visibility_changed"', text):
-            problems.append(f"ui/{ui.name}: merkt sich den Titel selbst – das übernimmt kaw_post.json (jeder Mitleser rechnet bei jeder Nachricht mit)")
+        if '"visibility_changed"' in text:
+            problems.append(f"ui/{ui.name}: merkt sich mit „visibility_changed“ – dabei übernimmt es beim Verschwinden die nächste, fremde Nachricht („always_when_visible“ nicht)")
+
     def hidden(one, path):
         """Was erst eine Nachricht zeigt, beginnt unsichtbar: Fände ein Gerät das Fach nicht, stünde sonst ein leeres Bild im Weg (Schleier decken alles zu)."""
         reads = [b for b in one.get("bindings", []) if str(b.get("source_control_name", "")).startswith(("kaw_post_", "$fach")) and b.get("target_property_name") == "#visible"]
@@ -408,12 +404,6 @@ def check_boxes(bp, rp):
         for key, own in json.loads(ui.read_text(encoding="utf-8")).items():
             if isinstance(own, dict):
                 hidden(own, f"ui/{ui.name}: {key.split('@')[0]}")
-    sent = {}
-    for script in (bp / "scripts").rglob("*.js"):
-        if "tests" not in script.parts:
-            for mark in re.findall(r"[\"'`](kaw:(?:(?:hud|boss|dun|ev|karte|toast|intro|boden)[A-Z]|gruppe|hilfe|kombo))[\"'`]", klangnamen.plain_script(script)):
-                sent.setdefault(mark, script.name)
-    problems.extend(f"{script}: schickt das Feld {mark}, das in ui/kaw_post.json kein Fach hat" for mark, script in sorted(sent.items()) if mark not in boxes.values())
 
 
 def check_streams(rp):
@@ -494,7 +484,7 @@ def main():
     problems.extend(identifiers.missing(bp))          # was eine frühere Fassung kannte, darf nicht verschwinden (Welten!)
     check_pictures(bp, rp)
     check_streams(rp)
-    check_boxes(bp, rp)
+    check_displays(bp, rp)
     problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
     if SCHEMAS.exists():
         problems.extend(f"Gerät: {kind}: {line}" for kind, lines in pruefe_geraet.Checker(out).run().items() for line in lines)          # was auf dem Gerät eine Fehlerzeile auslöst

@@ -11,9 +11,9 @@ import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
-import { mark, unmark } from "../core/screen.js";
+import { gone, mark, unmark } from "../core/screen.js";
 import { setStats } from "../core/stats.js";
-import { join, lines, t, tell } from "../core/text.js";
+import { join, t, tell } from "../core/text.js";
 import { every, guard, later, soon } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
@@ -27,7 +27,7 @@ export const HELPER_RANGE = 96, REACH = 3.5;
 const HINT = 7;
 const STEP = 2;
 const FATAL = new Set(["void", "override", "selfDestruct", "none"]);
-const FIELDS = ["kaw:bodenA", "kaw:bodenB", "kaw:bodenC"], HINTS = "kaw:hilfe";
+const FIELD = "kaw:boden", HINTS = "kaw:hilfe";
 const LYING = "kaw:am_boden";
 /** Wer liegend die Welt verlässt, entkommt dem Tod nicht – es sei denn, die ganze Welt hält an (dann steht er beim nächsten Mal wieder). */
 const SESSION = `${Date.now()}`;
@@ -122,10 +122,7 @@ function stand(player) {
   if (!player.isValid) return;
   player.setDynamicProperty(LYING, undefined);
   crawl(player, false);
-  for (const field of FIELDS) {
-    unmark(player, field);
-    mark(player, field, "", { once: true });
-  }
+  unmark(player, FIELD);
 }
 
 /** Ein Mitspieler hilft ihm auf: ein knappes Drittel des Lebens, kurz unverwundbar, damit er aus dem Getümmel kommt. */
@@ -198,10 +195,9 @@ function tick(fall) {
 /** Was der Gefallene sieht – und die, die neben ihm stehen. */
 function draw(fall) {
   const { player } = fall, helped = fall.help > 0 && !!fall.helper;
-  mark(player, FIELDS[0], shown("title"));
-  mark(player, FIELDS[1], helped ? icons.bar(fall.help / HELP, 12, "green") : String(seconds(fall)));
-  mark(player, FIELDS[2], helped ? join("§a", shown("being_helped"))
-    : lines(shown("wait"), fall.sneaking ? icons.bar(fall.sneaking / GIVE_UP, 8, "amber") : join("§7", shown("give_up"))));
+  // vorn auf festen Stellen, wie weit sein Helfer ist (tools/kaw/anzeigen.py), dahinter drei Zeilen: was ist, wie lange noch, was tun
+  mark(player, FIELD, [`h${helped ? 1 : 0}x${gone(helped ? fall.help / HELP : 0)}`, "§r", shown("title"), `\n§r${seconds(fall)}\n§r`,
+    ...(helped ? ["§a", shown("being_helped")] : [shown("wait"), "\n§r", ...(fall.sneaking ? [icons.bar(fall.sneaking / GIVE_UP, 8, "amber")] : ["§7", shown("give_up")])])]);
 }
 
 const watching = new Set();
@@ -227,7 +223,6 @@ function advise() {
       const player = everyone().find(other => other.id === id);
       if (!player) continue;
       unmark(player, HINTS);
-      mark(player, HINTS, "", { once: true });
     }
   }
 }

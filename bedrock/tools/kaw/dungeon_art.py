@@ -148,7 +148,7 @@ def hud(ctx) -> None:
 
     for kind, sand in enumerate(SAND):
         for step in range(FRAMES + 1):
-            save(hourglass(sand, step), f"uhr_{kind}_{step}")
+            save(hourglass(sand, step), f"uhr_{('sand', 'won', 'fall')[kind]}{step}")      # scripts/dungeon/collapse.js
     # Verblasste Farben: Bedrock kann dem Bild die Farbe nicht nehmen – ein grauer Schleier dämpft sie
     save(Image.new("RGBA", (4, 4), (128, 128, 132, 82)), "grau_halb")
     save(Image.new("RGBA", (4, 4), (128, 128, 132, 138)), "grau_ganz")

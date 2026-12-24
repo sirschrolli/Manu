@@ -56,7 +56,7 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   // solange die Karte steht, wartet jedes Kärtchen oben rechts: In schmalen Fenstern lägen beide übereinander
   toast(me, find("bestiary/seen_deer"));
   await wait(12);
-  equal([!!ask("chapter_card", { player: me }), !!marked(me, "kaw:toastA"), pending(me) > 0], [true, false, true], "Kärtchen wartet auf die Titelkarte");
+  equal([!!ask("chapter_card", { player: me }), !!marked(me, "kaw:toast"), pending(me) > 0], [true, false, true], "Kärtchen wartet auf die Titelkarte");
 
   // --- Zu früh am Siegelkreis: Die Steine schweigen, aber die Chronik merkt es sich
   const center = { x: at.x, y: at.y - 1, z: at.z };

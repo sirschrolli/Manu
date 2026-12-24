@@ -157,7 +157,7 @@ probe("Aufhelfen", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(ask("downed", { player: anna }) && !ask("downed", { player: bert }), "alle wissen es");
   equal(ask("downed", { player: anna, seconds: true }), 30, "dreißig Sekunden");
   ok(!helpers(bert).length, "wer liegt, hilft niemandem");
-  ok(JSON.stringify(marked(anna, "kaw:bodenA") ?? "").includes("downed.title"), "Anzeige für den Gefallenen");
+  ok(JSON.stringify(marked(anna, "kaw:boden") ?? "").includes("downed.title"), "Anzeige für den Gefallenen");
   hurt(anna, 5, wolf);
   await wait(3);
   equal(life(anna), 1, "unverwundbar");
@@ -182,7 +182,7 @@ probe("Aufhelfen", async ({ ok, equal, player, dimension, at, wait }) => {
   ok(heard.includes("Berta group/helped") && heard.includes("Anton settlement/rescued"), "beiden angerechnet");
   equal(deaths, [], "niemand ist gestorben");
   await wait(10);
-  ok(marked(anna, "kaw:bodenA") === undefined && marked(bert, "kaw:hilfe") === undefined, "Anzeigen weg");
+  ok(marked(anna, "kaw:boden") === undefined && marked(bert, "kaw:hilfe") === undefined, "Anzeigen weg");
   wolf.remove();
 
   // --- aufgeben: zwei Sekunden ducken

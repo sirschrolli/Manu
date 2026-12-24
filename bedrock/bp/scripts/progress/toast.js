@@ -1,4 +1,4 @@
-// Die Meldung beim Erreichen: ein Kärtchen oben rechts (rp/ui/kaw_geschichte.json, Felder „kaw:toastA/B“). Kommen mehrere auf einmal,
+// Die Meldung beim Erreichen: ein Kärtchen oben rechts (rp/ui/kaw_geschichte.json, Feld „kaw:toast“). Kommen mehrere auf einmal,
 // teilen sie sich ein Kärtchen; sind es viele, nennt es zum Schluss nur noch ihre Zahl (wie `CollectionToast` in Java).
 import { system, world } from "@minecraft/server";
 import { answer, ask } from "../core/bus.js";
@@ -9,6 +9,8 @@ import { raw, t } from "../core/text.js";
 import { every } from "../core/time.js";
 import { tabOf, title } from "./catalogue.js";
 
+/** Stellen des Bildpfads vor dem Text (ICON in tools/kaw/anzeigen.py): So kommen Bild und Text zusammen an. */
+const ICON = 56;
 const SINGLE = 4, EACH = 40, LAST = 80, SPECIAL = 100;
 const FRAME = { g: ["kaw.progress.toast.goal", "§e"], c: ["kaw.progress.toast.challenge", "§d"] };
 
@@ -25,8 +27,7 @@ export function toast(player, entry) {
 }
 
 function show(player, heading, color, text, icon) {
-  mark(player, "kaw:toastB", icon, { once: true });
-  mark(player, "kaw:toastA", { rawtext: [{ text: color }, raw(heading), { text: "\n§f" }, raw(text)] }, { once: true });
+  mark(player, "kaw:toast", [icon.padEnd(ICON, "."), color, raw(heading), "\n§f", raw(text)]);
 }
 
 function next(player, mine) {
@@ -34,12 +35,12 @@ function next(player, mine) {
   if (now < mine.until || windowOpen(player) || ask("waiting", { player })) return;
   // Die Titelkarte eines Kapitels reicht in schmalen Fenstern bis unter das Kärtchen: Es tritt ab, die übrigen warten, bis sie vorüber ist
   if (ask("chapter_card", { player })) {
-    if (mine.open) mark(player, "kaw:toastA", "", { once: true });
+    if (mine.open) mark(player, "kaw:toast", "");
     mine.open = false;
     return;
   }
   if (!mine.queue.length) {
-    if (mine.open) mark(player, "kaw:toastA", "", { once: true });
+    if (mine.open) mark(player, "kaw:toast", "");
     cards.delete(player.id);
     return;
   }

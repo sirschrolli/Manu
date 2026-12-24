@@ -1,8 +1,0 @@
-{
-  "namespace": "kaw_ereignisse",
-  "schleier@kaw_post.bild": {"size": ["100%", "100%"], "layer": -20, "$fach": "kaw_post_evS", "$mark": "kaw:evS", "$path": "textures/kaw/gui/veil/"},
-  "karte": {
-    "type": "panel", "size": ["100%", "100%"], "layer": 30,
-    "controls": [{"bild@kaw_post.bild": {"size": [80, 130], "anchor_from": "center", "anchor_to": "center", "offset": [0, -14], "$fach": "kaw_post_evT", "$mark": "kaw:evT", "$path": "textures/kaw/gui/tarot/"}}]
-  }
-}

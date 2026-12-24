@@ -64,7 +64,7 @@ probe("Wahrsagerin", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.setBlockType(ball, "kingdomsatwar:crystal_ball");
   await act("interactBlock", ball, "Up");
   await wait(20);
-  equal([hasPose(teller, "reading"), marked(me, "kaw:evT")], [false, "aus"], "danach ist alles wie vorher");
+  equal([hasPose(teller, "reading"), marked(me, "kaw:evT")], [false, undefined], "danach ist alles wie vorher");
   await rewind(before, wait);
 }, { seconds: 40 });
 

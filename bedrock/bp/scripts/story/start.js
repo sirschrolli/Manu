@@ -73,7 +73,7 @@ function hold(player) {
   for (const what of FROZEN) player.inputPermissions.setPermissionCategory(what, false);
   // so lange redet niemand dazwischen, und am Bildrand steht nur unsere Karte
   mute(player);
-  only(player, ["kaw:karte"]);
+  only(player, ["kaw:karte", "kaw:titel"]);
 }
 function release(player) {
   waiting.delete(player.id);
@@ -282,13 +282,11 @@ function changed() {
     if (looking.has(player.id)) guard("Warteraum", () => uiManager.closeAllForms(player))();
   }
 }
-const FIELDS = ["kaw:karteA", "kaw:karteB", "kaw:karteC"];
 function card(player) {
   const all = members().length;
-  const words = [lobby("title"), all > 1 ? lobby("count", number(), all) : lobby("alone_here"), lobby("safe")];
-  FIELDS.forEach((field, i) => mark(player, field, words[i], { once: true }));
+  mark(player, "kaw:karte", ["§r", lobby("title"), "\n§r", all > 1 ? lobby("count", number(), all) : lobby("alone_here"), "\n§r", lobby("safe")]);
 }
-const clearCard = player => FIELDS.forEach(field => mark(player, field, "", { once: true }));
+const clearCard = player => mark(player, "kaw:karte", "");
 
 const introWanted = () => room.intro ?? members().some(player => !seen(player));
 

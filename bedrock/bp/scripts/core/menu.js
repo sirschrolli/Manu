@@ -4,6 +4,7 @@ import { ActionFormData, FormCancelationReason, MessageFormData, ModalFormData }
 import { PAGES, SIZE, VEIL } from "../data/windows.js";
 import { onGamepad } from "./device.js";
 import { ink } from "./ink.js";
+import { refresh } from "./screen.js";
 import { report } from "./time.js";
 import { join, raw, t } from "./text.js";
 
@@ -64,6 +65,7 @@ async function show(form, player) {
     return await waitFor(form, player);
   } finally {
     open.delete(player.id);
+    if (player.isValid) refresh(player, 60);           // hinter einem Fenster zeichnet das Gerät seine Anzeigen nicht und vergisst sie womöglich
   }
 }
 

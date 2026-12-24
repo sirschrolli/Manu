@@ -32,7 +32,7 @@ export const watching = player => audience.has(player?.id);
 export const seen = player => has(player, "intro_seen");
 
 // Wer mittendrin geht, gehört nicht mehr dazu – sonst wäre er unverwundbar und hörte niemanden mehr, wenn er zurückkommt …
-world.afterEvents.playerLeave.subscribe(({ playerId }) => void audience.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => void (audience.delete(playerId), words.delete(playerId)));
 /** … und auf seinem Spielstand lägen noch die Unsichtbarkeit, die Nachtsicht und der Dunst des Intros. So lange (Ticks) wirken sie nur von hier. */
 const OURS = 15000;
 export function leftovers(player) {
@@ -88,14 +88,21 @@ const LOCKED = [Input.LateralMovement, Input.Mount], FREED = [...LOCKED, Input.J
 const allow = (player, what, on) => what.forEach(category => player.inputPermissions.setPermissionCategory(category, on));
 const ARMOR = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
 
+/** Was der Zuschauer sieht und liest – eine Nachricht: Steht der große Name da (t1)?, eine Zeile Hinweis oben, darunter der Satz des Erzählers. */
+const words = new Map();
+function say(player, change) {
+  const now = { name: false, hint: "", line: "", ...words.get(player.id), ...change };
+  words.set(player.id, now);
+  mark(player, "kaw:intro", [`t${now.name ? 1 : 0}`, "§r", ...[now.hint].flat(), "\n§r", ...[now.line].flat()]);
+}
+
 /** Der Vorhang fällt: Bild schwarz, Leisten und fremde Meldungen weg, Musik aus. */
 function curtain(player) {
   black(player, 0.4);
   only(player, ["kaw:intro"]);
   mute(player);
   player.onScreenDisplay.hideAllExcept([HudElement.TouchControls]);       // ohne die Knöpfe könnte am Handy niemand überspringen
-  mark(player, "kaw:introA", " ");
-  mark(player, "kaw:introC", ["§8", text("gui.kingdomsatwar.start.moment")]);
+  say(player, { line: ["§8", text("gui.kingdomsatwar.start.moment")] });
   allow(player, FREED, true);
   allow(player, LOCKED, false);
   // Wer schon gerüstet ist, steht sichtbar hinter seinem Heer; ein Unsichtbarer in Rüstung sähe seltsam aus
@@ -106,12 +113,10 @@ function curtain(player) {
 
 function release(player) {
   audience.delete(player.id);
+  words.delete(player.id);
   if (!player.isValid) return mute(player, false);
   player.camera.clear();
-  for (const field of ["A", "B", "C", "D"]) {
-    mark(player, `kaw:intro${field}`, "");
-    mark(player, `kaw:intro${field}`, "", { once: true });
-  }
+  mark(player, "kaw:intro", "");
   player.onScreenDisplay.resetHudElementsVisibility();
   allow(player, FREED, true);
   only(player);
@@ -139,7 +144,7 @@ function vote(player) {
     show.skip = true;
     return;
   }
-  for (const other of here) mark(other, "kaw:introD", ["§7", text("kaw.intro.votes", show.votes.size, here.length)]);
+  for (const other of here) say(other, { hint: ["§7", text("kaw.intro.votes", show.votes.size, here.length)] });
 }
 world.afterEvents.playerButtonInput.subscribe(guard("Intro", ({ player, newButtonState }) => {
   if (newButtonState === ButtonState.Pressed && watching(player)) vote(player);
@@ -158,8 +163,7 @@ function perform(show, stage) {
   for (const player of show.players) {
     playPiece(player, "intro.music", { fade: 0 });
     player.camera.fade({ fadeColor: BLACK, fadeTime: { fadeInTime: 0, holdTime: 0.35, fadeOutTime: 2.2 } });
-    mark(player, "kaw:introC", "");
-    mark(player, "kaw:introD", ["§8", text("kaw.intro.skip")]);
+    say(player, { line: "", hint: ["§8", text("kaw.intro.skip")] });
   }
   return new Promise(resolve => {
     const run = system.runInterval(() => {
@@ -339,7 +343,7 @@ function speak(show, t) {
   const line = T.LINES.findIndex(([from, to], i) => t >= from - 0.15 && t < Math.min(to + 1.2, (T.LINES[i + 1]?.[0] ?? T.FINALE + 0.7) - 0.25));
   if (line === show.line) return;
   show.line = line;
-  for (const player of show.players) mark(player, "kaw:introC", line < 0 ? "" : para(`kaw.intro.${line + 1}`));
+  for (const player of show.players) say(player, { line: line < 0 ? "" : para(`kaw.intro.${line + 1}`) });
 }
 
 // ---- Himmel und Dunst
@@ -583,10 +587,7 @@ function plan(show, stage) {
   cheer(T.TITLE + 0.3);
   add(T.TITLE + 0.2, () => voice("fire", 0.4, 1.05));
   add(T.TITLE, () => {
-    for (const player of show.players) {
-      mark(player, "kaw:introB", "titel");
-      mark(player, "kaw:introD", "");
-    }
+    for (const player of show.players) say(player, { name: true, hint: "" });
   });
   fade(T.LENGTH - 1.8, 0, 1.6, 0.6, 1.4);
   return list;

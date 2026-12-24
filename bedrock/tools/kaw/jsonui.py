@@ -302,7 +302,7 @@ def evaluate(text: str, get):
 LINE, TOP, CAPS = 10, 1.5, 7
 WIDTHS = {**dict.fromkeys("!',.:;i|", 2), **dict.fromkeys("`l", 3), **dict.fromkeys(' "()*I[]t{}', 4), **dict.fromkeys("<>fk", 5), **dict.fromkeys("@~", 7)}
 #: Zeichen, die die Grundschrift sicher hat. Alles andere (auch „–“, „·“, „…“, „★“) zeichnet das Spiel mit der Ersatzschrift – und zwar den ganzen Text
-SAFE = {chr(i) for i in range(32, 127)} | set("ÄÖÜäöüßéèêëàâçîïôùûÉ½") | {"\n"}
+SAFE = {chr(i) for i in range(32, 127)} | set("ÄÖÜäöüßéèêëàâçîïôùûÉ½–") | {"\n"}
 OWN = re.compile("[\ue000-\uf8ff]")
 #: Unsere eigenen Zeichen (font/glyph_E?.png): Zeichen -> (Bild, erste sichtbare Spalte, Zahl der sichtbaren Spalten). Ein Bildpunkt ist ein Punkt (NB-541, Foto)
 signs: dict = {}
@@ -645,6 +645,9 @@ def seek(node: Node, name: str, near: bool):
     return None
 
 
+LATER = ("visibility_changed", "visible", "always_when_visible")
+
+
 def seen(node: Node) -> bool:
     """Ob ein Element und alles, worin es steckt, sichtbar ist."""
     while node:
@@ -674,7 +677,7 @@ def frame(root: Node, world: dict, buttons=()) -> bool:
                 raw = b["source_property_name"]
                 got = calc(raw, node.env.get, source.bag.get) if raw[:1] == "(" else source.bag.get(raw, NULL)
                 into = b["target_property_name"]
-            elif b.get("binding_condition") == "visibility_changed" or name is None:
+            elif name is None or kind == "global" and b.get("binding_condition") in LATER:
                 continue
             elif kind == "collection":
                 entry = buttons[node.index] if node.index is not None and node.index < len(buttons) else {}
@@ -691,11 +694,15 @@ def frame(root: Node, world: dict, buttons=()) -> bool:
                 node.bag[into] = node.visible
             elif into not in node.bag or type(node.bag[into]) is not type(got) or node.bag[into] != got:
                 node.bag[into], changed = got, True
-        if node.visible != was:
-            changed = True
-            for b in bindings:
-                if b.get("binding_condition") == "visibility_changed":
-                    node.bag[b.get("binding_name_override", b["binding_name"])] = world.get(b["binding_name"], "")
+        # „visible“ und „always_when_visible“ gelten nur, solange das Element zu sehen ist; „visibility_changed“ in dem Augenblick, in dem es erscheint UND in dem es
+        # verschwindet: Dann übernimmt es schon, was ihm nicht mehr gehört (BND-18, gemessen in design/json-ui-claims.mdx 6.11)
+        for b in bindings:
+            when = b.get("binding_condition")
+            if b.get("binding_type", "global") == "global" and when in LATER and (node.visible != was if when == "visibility_changed" else seen(node)):
+                into, got = b.get("binding_name_override", b["binding_name"]), world.get(b["binding_name"], "")
+                if into not in node.bag or node.bag[into] != got:
+                    node.bag[into], changed = got, True
+        changed |= node.visible != was
         if "factory" in node.own and "#collection_length" in node.bag:
             changed |= make(node, node.bag["#collection_length"])
         row.extend(reversed(node.children))
@@ -1129,10 +1136,10 @@ class Painter:
             layered.paste(shown, (left, top))
             self.cut(image, layered, clip)
 
-        ink = raw.crop((round(u), round(v), round(u + uw), round(v + vh))).getbbox() if uw >= 1 and vh >= 1 else None
+        ink = raw.crop((round(u), round(v), max(round(u) + 1, round(u + uw)), max(round(v) + 1, round(v + vh)))).getbbox() if uw > 0 and vh > 0 else None
         if not ink:
             return None
-        seen = (x + dx, y + dy, x + dx + dw, y + dy + dh) if slices or tiled else (x + dx + ink[0] * dw / uw, y + dy + ink[1] * dh / vh, x + dx + ink[2] * dw / uw, y + dy + ink[3] * dh / vh)
+        seen = (x + dx, y + dy, x + dx + dw, y + dy + dh) if slices or tiled else (x + dx + ink[0] * dw / max(1, uw), y + dy + ink[1] * dh / max(1, vh), x + dx + ink[2] * dw / max(1, uw), y + dy + ink[3] * dh / max(1, vh))
         seen = (max(clip[0], seen[0]), max(clip[1], seen[1]), min(clip[2], seen[2]), min(clip[3], seen[3]))
 
         def solid(part):

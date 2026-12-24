@@ -32,7 +32,8 @@ probe("Intro", async ({ ok, equal, player, dimension, at, wait }) => {
     hurt(anna, 5);
     await wait(3);
     equal(life(anna), before, "dabei geschieht niemandem etwas");
-    ok(marked(anna, "kaw:introA") && !marked(anna, "kaw:introB"), "Balken oben und unten, noch kein Titel");
+    const screen = () => JSON.stringify(marked(anna, "kaw:intro") ?? "");
+    ok(screen().startsWith('["t0'), "Balken oben und unten, noch kein Titel");
 
     // --- durch die Bilder: zu jedem Augenblick das Richtige
     const to = async (seconds, ticks = 12) => {
@@ -70,13 +71,13 @@ probe("Intro", async ({ ok, equal, player, dimension, at, wait }) => {
       equal([now.segment, now.actors.length, now.line], [20 + T.SCENES.indexOf(scene), { ride: 3, break: 0, light: 6 + 1, morning: 0 }[scene.kind], -1], `Schlussbild ${scene.kind}`);
     }
     now = await to(T.TITLE + 0.5);
-    ok(marked(anna, "kaw:introB") && !marked(anna, "kaw:introD") && now.actors.length === 3, "der Titel, drei Drachen ziehen zum Horizont");
+    ok(screen().startsWith('["t1') && !screen().includes("intro.skip") && now.actors.length === 3, "der Titel, drei Drachen ziehen zum Horizont");
     equal(now.faults, 0, "kein Fehler");
     ok(over === 0, "noch nicht vorbei");
     introAt(anna, T.LENGTH);
     for (let i = 0; i < 20 && watching(anna); i++) await wait(2);
     equal([over, watching(anna), watching(bert), seen(anna), actors(dimension)], [1, false, false, true, 0], "vorbei: alles wieder wie vorher");
-    ok(["A", "B", "C", "D"].every(letter => !marked(anna, `kaw:intro${letter}`)) && !anna.getEffect("invisibility") && !anna.getEffect("night_vision"), "Schirm und Wirkungen sind weg");
+    ok(!marked(anna, "kaw:intro") && !anna.getEffect("invisibility") && !anna.getEffect("night_vision"), "Schirm und Wirkungen sind weg");
 
     // --- Überspringen: Einer allein aus der Gruppe genügt nicht, der Gastgeber schon
     play([anna, bert], { done: () => over++ });

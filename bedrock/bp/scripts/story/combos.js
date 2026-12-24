@@ -79,7 +79,7 @@ const shown = new Map();
 function show(player, hits, burst) {
   // von Gold über Orange nach Rot, je höher die Kombo
   const color = burst ? "§6§l" : hits < 4 ? "§e" : hits < 6 ? "§6" : "§c";
-  mark(player, FIELD, join(color, burst ? t("hud.kingdomsatwar.combo.burst") : t("hud.kingdomsatwar.combo", hits)), { once: true });
+  mark(player, FIELD, join(color, burst ? t("hud.kingdomsatwar.combo.burst") : t("hud.kingdomsatwar.combo", hits)));
   shown.set(player.id, system.currentTick + (burst ? LINGER : WINDOW));
 }
 every(10, () => {
@@ -87,7 +87,7 @@ every(10, () => {
   for (const player of everyone()) {
     if ((shown.get(player.id) ?? Infinity) > system.currentTick) continue;
     shown.delete(player.id);
-    mark(player, FIELD, "", { once: true });
+    mark(player, FIELD, "");
   }
   if (chains.size > 64) for (const [id, chain] of chains) if (system.currentTick - chain.at > WINDOW) chains.delete(id);
 }, "Kombo");
