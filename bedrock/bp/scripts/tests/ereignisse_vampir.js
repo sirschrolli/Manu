@@ -3,6 +3,7 @@ import { BlockPermutation, ItemStack, world } from "@minecraft/server";
 import { ask, emit, on } from "../core/bus.js";
 import { gameTime } from "../core/clock.js";
 import { count, total as coins } from "../core/coins.js";
+import { give } from "../core/effects.js";
 import { stat } from "../core/stats.js";
 import { goods } from "../core/trade.js";
 import { isBat, revert, transform } from "../events/vampire/bat.js";
@@ -273,3 +274,15 @@ probe("Vampir: Dörfer", async ({ ok, equal, player, dimension, at, wait }) => {
   setVampireMode(mode);
   await rewind(before, wait);
 }, { seconds: 45 });
+
+// Vampire meiden, wer nach Knoblauch riecht. Das Merkmal dafür hat nur er: ohne Knoblauch zu keiner Sekunde, mit ihm ohne Unterbrechung, und sie erfahren es einmal.
+probe("Vampir: Knoblauch", async ({ equal, player, wait }) => {
+  const { me } = await player(), smells = [], told = [];
+  on("garlic", ({ player }) => player.id === me.id && told.push(1));
+  for (let i = 0; i < 4; i++, await wait(20)) smells.push(me.hasTag("kaw_garlic"));
+  give(me, "garlic_breath", 90);
+  await wait(21);
+  for (let i = 0; i < 3; i++, await wait(20)) smells.push(me.hasTag("kaw_garlic"));
+  await wait(50);
+  equal([smells, told.length, me.hasTag("kaw_garlic")], [[false, false, false, false, true, true, true], 1, false], "Knoblauchgeruch");
+}, { seconds: 20 });

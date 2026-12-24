@@ -128,8 +128,9 @@ world.afterEvents.playerDimensionChange.subscribe(guard("Vampir", ({ player }) =
 const burned = new Map();
 every(20, () => {
   for (const player of everyone()) {
-    if (player.hasTag(GARLIC) && !effectLevel(player, "garlic_breath")) player.removeTag(GARLIC);
-    else if (player.addTag(GARLIC)) emit("garlic", { player });
+    if (effectLevel(player, "garlic_breath")) {
+      if (player.addTag(GARLIC)) emit("garlic", { player });
+    } else if (player.hasTag(GARLIC)) player.removeTag(GARLIC);
     if (isVampire(player)) second(player);
   }
 }, "Vampire");
