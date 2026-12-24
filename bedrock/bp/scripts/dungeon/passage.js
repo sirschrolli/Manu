@@ -228,7 +228,7 @@ export function forfeit(player) {
 let graves = () => false;
 /** Trägt dieser Gegenstand Grabesruhe (er bleibt dem Toten ganz)? Wer es weiß, sagt es hier. */
 export const onGrave = fn => (graves = fn);
-const rests = slot => graves(slot.getItem());
+const rests = slot => graves(slot.getItem()) || slot.lockMode === "inventory";       // (Gebundenes, die Chronik, bleibt immer bei ihm)
 
 /** Die Abrechnung beim Tod. Was bleibt, trägt „bleibt beim Tod“ und liegt danach noch an seinem Platz. */
 function settle(player, dungeon) {

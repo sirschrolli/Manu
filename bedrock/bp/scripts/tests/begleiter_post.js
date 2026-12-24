@@ -84,6 +84,7 @@ probe("Taubenpost", async ({ ok, equal, player, dimension, at, wait }) => {
   answers(me, [friend.name]);
   await offer(me, pigeon);
   const [lost] = flightsOf(me);
+  if (!ok(!!lost, `Buch nicht abgeschickt (Taube ${pigeon?.isValid}, unterwegs ${pigeon?.isValid && travels(pigeon)}, in der Hand ${bag.getItem(0)?.typeId}, ${flights().length} Reisen, Freund ${friend.isValid} ${friend.name})`)) return;
   await friendDoes("leave");
   await until(() => !pigeon.isValid, 90);
   Object.assign(lost, { due: 0, until: 0 });

@@ -54,7 +54,7 @@ function gifts(player) {
   const bag = player.getComponent("minecraft:inventory").container, found = [];
   for (let slot = 0; slot < bag.size; slot++) {
     const stack = bag.getItem(slot);
-    if (stack && slot !== player.selectedSlotIndex && !HEAVY.test(stack.typeId)) found.push({ slot, id: stack.typeId, amount: Math.min(MOST, stack.amount), name: stack.nameTag || { translate: stack.localizationKey } });
+    if (stack && slot !== player.selectedSlotIndex && !HEAVY.test(stack.typeId) && stack.lockMode === "none") found.push({ slot, id: stack.typeId, amount: Math.min(MOST, stack.amount), name: stack.nameTag || { translate: stack.localizationKey } });
   }
   return found;
 }

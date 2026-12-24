@@ -145,7 +145,7 @@ function sortOut({ entity, player }) {
   if (bag.emptySlotsCount === bag.size) return n;
   for (let slot = 0; slot < bag.size; slot++) {
     const stack = bag.getItem(slot);
-    if (!stack || !BANNED.test(stack.typeId)) continue;
+    if (!stack || !BANNED.test(stack.typeId) && stack.lockMode === "none") continue;
     n++;
     if (player.isValid && alive(player) && bagOf(player).emptySlotsCount > 0) bag.transferItem(slot, bagOf(player));
     if (!bag.getItem(slot)) continue;

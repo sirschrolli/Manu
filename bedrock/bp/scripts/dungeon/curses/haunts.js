@@ -105,7 +105,7 @@ const FIRST = 1200, ESCAPE = 3000, AGAIN = 3600, THIEF_SPEED = 0.26, WISP_SPEED 
 /** Ein Platz im Gepäck (nicht die Schnellleiste, nichts am Leib), aus dem er greift. */
 function pocket(player) {
   const { container } = player.getComponent("minecraft:inventory"), full = [];
-  for (let i = 9; i < container.size; i++) if (container.getItem(i)) full.push(i);
+  for (let i = 9; i < container.size; i++) if (container.getItem(i)?.lockMode === "none") full.push(i);       // (Gebundenes, die Chronik, bekommt er nicht los)
   return full[Math.floor(Math.random() * full.length)];
 }
 /** Wohin er flieht: ans Ende der Ebene, das über die Gänge am weitesten vom Spieler liegt. */
