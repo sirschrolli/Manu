@@ -1,9 +1,10 @@
 // Erze der eigenen Welten: so dicht wie in Java, nur dass das Land hier wenige Schichten dick ist. [Erz, in welchem Fels, Adern je Chunk und zehn
 // Schichten dieses Felsens, Blöcke je Ader] – umgerechnet aus placed_feature/<welt>/ore_* für die Höhen, in denen das Land hier liegt.
+// Sie liegen schon im Boden, wenn er gesetzt wird (settle.js).
 import { world } from "@minecraft/server";
 import { Dice } from "../world/random.js";
+import { Slate } from "../world/slate.js";
 import { block, NONE, SIDE } from "./piece.js";
-import { adorn } from "./settle.js";
 
 const own = name => `kingdomsatwar:${name}`;
 const VEINS = {
@@ -26,8 +27,9 @@ function band(realm, { top, low, skin }, i, rock) {
   return from <= to ? [from, to] : undefined;
 }
 
-function* ores(realm, piece) {
-  const dimension = world.getDimension(realm.id), dice = new Dice(0x0e5, piece.X >> 6, piece.Z >> 6, realm.name.length);
+/** Alle Erze einer Scholle, je Chunk eine Liste [x, y, z, Block, …] in Koordinaten der Welt. */
+export function* veins(realm, piece) {
+  const dice = new Dice(0x0e5, piece.X >> 6, piece.Z >> 6, realm.name.length), found = Array.from({ length: 16 }, () => []);
   for (const [name, host, each, size] of VEINS[realm.name]) {
     const ore = block(own(name)), rock = own(host);
     for (const layer of piece.layers) {
@@ -42,7 +44,7 @@ function* ores(realm, piece) {
           // eine Ader kriecht von Block zu Block; was nicht im passenden Fels liegt, entfällt
           for (let n = 0; n < size; n++) {
             const now = x >= 0 && z >= 0 && x < SIDE && z < SIDE ? band(realm, layer, x * SIDE + z, rock) : undefined;
-            if (now && y >= now[0] && y <= now[1]) dimension.setBlockPermutation({ x: piece.X + x, y, z: piece.Z + z }, ore);
+            if (now && y >= now[0] && y <= now[1]) found[(x >> 4) * 4 + (z >> 4)].push(piece.X + x, y, piece.Z + z, ore);
             const way = dice.int(6), step = way & 1 ? 1 : -1;
             if (way < 2) x += step;
             else if (way < 4) y += step;
@@ -53,5 +55,15 @@ function* ores(realm, piece) {
       }
     }
   }
+  return found;
 }
-adorn("Erze", ores);
+/** Schreibt die Erze eines Chunks auf die Tafel. */
+export function sprinkle(slate, list) {
+  for (let k = 0; k < list.length; k += 4) slate.run(list[k], list[k + 2], list[k + 1], list[k + 1], list[k + 3]);
+}
+/** Für Land aus einer älteren Fassung, in dessen Boden noch keine liegen. */
+export function* ores(realm, piece) {
+  const slate = new Slate(world.getDimension(realm.id));
+  for (const list of yield* veins(realm, piece)) sprinkle(slate, list);
+  yield* slate.carve();
+}

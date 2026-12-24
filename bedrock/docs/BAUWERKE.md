@@ -32,6 +32,15 @@ await withLoaded(dimension, { x0: 60, z0: -100, x1: 140, z1: -20 }, async () => 
   nacheinander. Alle zusammen dürfen 300 Chunks geladen halten. Nie `withLoaded` in einem `withLoaded` derselben Reihe rufen, das wartet auf sich selbst.
 - Eigene große Arbeit gehört in `work(generator)` aus `world/pace.js`: nach jedem kleinen Schritt (höchstens 2 bis 3 ms auf dem Server) `yield`. Der Takt
   richtet sich nach dem Gerät.
+- Wer viele Blöcke ändert, schreibt sie auf eine **Schiefertafel** (`world/slate.js`) und lässt am Ende `slate.carve()` laufen: Dann kommt jede Chunk-Säule auf
+  einmal in die Welt. Jeder Tick, in dem sich in einem 16er-Würfel etwas ändert, lässt die Geräte der Spieler ringsum diesen Würfel neu zeichnen; zwanzig
+  Ticks lang immer wieder denselben Würfel zu ändern, sieht man als Ruckeln. `clearTrees`, `level` und `steady` nehmen eine Tafel entgegen (oder eine
+  Dimension, dann setzen sie selbst).
+- Vor jedem größeren Setzen steht `yield* turn(dimension, x, z, würfel)` (`world/pace.js`). Alles zusammen ändert so im Umkreis von 160 Blöcken um einen Spieler
+  höchstens rund zwanzig Würfel je Sekunde, weiter weg achtzig. In den eigenen Welten sind es immer achtzig (das Land entsteht dort im Dunst am Horizont), und
+  wer im Dunkeln auf seine Ankunft wartet, bekommt so viel, wie die Zeit hergibt.
+- Bauwerke rücken bei der Platzsuche um bis zu acht Blöcke auf das Raster der Chunks (`align` in `world/spot.js`): Eine Kachel berührt dann im Schnitt fünf
+  Würfel statt zehn.
 - Eine einzelne Kachel: `world.structureManager.place("kaw:site/crypt_0_3", dimension, ecke)`; die Ecken stehen in `SITES[art].variants[n].tiles`.
 
 Der Grund einer Art (`SITES[art].ground`): `land` an Land, `coast` an der Wasserkante, `edge` an der Kante einer Insel, `rock` im Fels, `seabed` am
@@ -68,7 +77,7 @@ Bedrock erlaubt eigenen Welten ohne Experiment nur den leeren Erzeuger und ein e
   wird verwundet am nächsten Tor oder dort ausgespuckt, wo er zuletzt sicher stand.
 - **Tore** (`worlds/gates.js`): Schattentor, Feentor, Leerenriss, Abgrundriss, Gezeitentor, jedes mit Gegenstück und Rückweg.
 - **Bauwerke** (`worlds/sites.js`): Das Land kennt sie, bevor es entsteht, und formt sich danach.
-- **Bewuchs** (`worlds/flora.js`) und **Erze** (`worlds/ores.js`) kommen nach Boden und Wasser.
+- **Erze** (`worlds/ores.js`) liegen schon im Boden, wenn er gesetzt wird; **Bewuchs** (`worlds/flora.js`) kommt nach dem Wasser, Kleines je Chunk auf einmal.
 - **Spiegelreich** (`worlds/mirror.js`): hinter jedem alten Spiegel eine eigene Insel mit drei Kammern, Spiegelbildern und einem Schatz.
 - **Schlaf** (`worlds/rest.js`): nirgends außer im Urmeer; Feenreich und Schattenwelt merken sich das Bett.
 - **Etwas hinzufügen**: `adorn("Name", function* (realm, piece) { … })` aus `settle.js` läuft für jede fertige Scholle. Es liest die Welt nicht, sondern
@@ -85,8 +94,13 @@ sonst lägen sie hinter dem Dunst. Höhlen gibt es dort nicht. Der Abgrund beste
 | Kachel setzen | 1,3 bis 2,2 µs |
 | Quader füllen (`fillBlocks`) | rund 1 µs, dazu 7 µs je Aufruf |
 | einzelner Block (`setBlockPermutation`) | 1,2 bis 2,4 µs |
-| Wasser in Lagen, mit sechs Ticks Pause | 2,2 µs |
-| Wasser auf einmal | 4,5 µs und mehr |
+| Wasser in einen Chunk, der seit einer Sekunde keins bekommen hat | 2,6 µs |
+| Wasser in einen Chunk, der noch am vorigen Schub arbeitet | bis 40 µs (seine Warteschlange wird bei jedem Block ganz durchsucht) |
+| eine Struktur im Speicher beschreiben (`world/slate.js`) | 0,9 µs, dazu 1 µs beim Setzen; leere Stellen kosten fast nichts |
+| lesen: `getBlock` mit Kennung / `getTopmostBlock` | 2 µs / 1 µs |
+
+Leere Stellen einer Struktur lassen die Welt, wie sie ist, und die Nachbarn reagieren wie immer: Sand rutscht nach, Schnee ohne Boden verschwindet
+(`TESTS=kladde` misst das nach).
 
 Ein Handy braucht das Drei- bis Fünffache. Deshalb hat keine Kachel mehr als rund 3.000 gesetzte Blöcke, und kein Füllen mehr als 4.096.
 
@@ -108,6 +122,8 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 - `TESTS=welten_orte` Bauwerke dort; `TESTS=welten_ruhe` Schlaf und Bett; `TESTS=spiegel` das Spiegelreich; `TESTS=admin` Reisen über das Spielleiter-Menü.
 - `TESTS=sternensturz` Endportal und Enderauge; `TESTS=pruefungen` Prüfungsspawner und Tresore; `TESTS=fest` ob `isFirm` für jeden Block des Spiels stimmt.
 - `SAMEN=4711 TESTS=samen` (15 Minuten): alle Arten der Oberwelt, des Nethers und des Ends auf einem fremden Weltsamen – zu finden, gebaut, auf festem Grund.
+- `TESTS=rennen` und `TESTS=rennen_welten` (je sieben Minuten): was das Bauen den Geräten zumutet, während jemand rennt – Aufrufe und neu zu zeichnende Würfel je
+  Sekunde, Ticks über 75 ms, und ob das Land der eigenen Welten schnell genug kommt.
 - `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.
 
 ## Alle Arten

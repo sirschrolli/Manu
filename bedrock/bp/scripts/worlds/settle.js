@@ -3,20 +3,24 @@
 //
 //   await ensure(realm, x, z, 40);        // im Umkreis von 40 Blöcken ist danach alles fertig
 //   landAt(realm, x, z)                    // „soul_marsh“; undefined, solange dort noch nichts ist
-import { BlockVolume, system, world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
 import { NotNow, withLoaded } from "../world/load.js";
 import { hurry, hurrying, work } from "../world/pace.js";
 import { STANDING, entryAt, isSettled } from "../world/places.js";
-import { block, lay, N, SIDE, STEP } from "./piece.js";
+import { Slate } from "../world/slate.js";
+import { ores, sprinkle, veins } from "./ores.js";
+import { lay, N, SIDE, STEP } from "./piece.js";
 import { realmOf } from "./realms.js";
 import { adapt, build, ground as groundOf, PER, reserveUnique, siteOf, takeOver } from "./sites.js";
 
 /** So weit vor den Spielern ist das Land fertig (Blöcke); der Dunst endet ein Stück davor (tools/kaw/worlds.py: FAR, NEAR_FAR). */
 const REACH = 152, NEAR_REACH = 100;
-/** Zustände einer Scholle; BARE: Boden und Wasser stehen, nur Erze und Bewuchs fehlen noch */
-const NOTHING = 0, GROUND = 1, DONE = 2, BARE = 3;
+/** Zustände einer Scholle (stehen in gespeicherten Welten): GROUND Boden, BARE Boden und Wasser – beides aus älteren Fassungen, noch ohne Erze –, LAID Boden
+ *  samt Erzen, WET dazu das Wasser, nur der Bewuchs fehlt, DONE fertig */
+const NOTHING = 0, GROUND = 1, DONE = 2, BARE = 3, LAID = 4, WET = 5;
+const isWet = state => state === BARE || state === WET;
 /** Mehr Chunks hält das Land nicht gleichzeitig geladen (das Spiel erlaubt dem Paket 300; Bauhof, Siedlungen und Kämpfe brauchen auch welche); so viele
  *  lässt es den anderen, und so viele braucht es mindestens: eine Scholle mit ihrem Rand */
 const MOST_CHUNKS = 200, SPARE = 48, LEAST_CHUNKS = 36;
@@ -43,7 +47,10 @@ function mark(realm, sx, sz, state) {
 }
 const cell = v => Math.floor(v / SIDE);
 /** Kann man an dieser Stelle stehen (oder schwimmen)? */
-export const settled = (realm, x, z) => stateOf(realm, cell(x), cell(z)) >= DONE;
+export const settled = (realm, x, z) => {
+  const state = stateOf(realm, cell(x), cell(z));
+  return state === DONE || isWet(state);
+};
 
 // ------------------------------------------------------------------------------------------------------------ Die gerechneten Schollen
 const pieces = new Map(), KEEP = 80;
@@ -104,11 +111,17 @@ function ground(realm, sx, sz) {
 async function layGround(realm, sx, sz) {
   const piece = await pieceOf(realm, sx, sz), dimension = world.getDimension(realm.id);
   const done = await work((function* () {
-    for (const layer of piece.layers) yield* lay(dimension, piece.X, piece.Z, layer, realm.skins);
+    const slate = new Slate(dimension), ore = yield* veins(realm, piece);
+    // Chunk für Chunk, jeder mit allem, was in ihm liegt
+    for (let chunk = 0; chunk < 16; chunk++) {
+      for (const layer of piece.layers) yield* lay(slate, piece.X, piece.Z, layer, realm.skins, chunk);
+      sprinkle(slate, ore[chunk]);
+      yield* slate.carve();
+    }
     return true;
   })(), "Boden");
   if (!done) throw new Error(`Boden ${realm.name}/${sx},${sz}`);
-  mark(realm, sx, sz, GROUND);
+  mark(realm, sx, sz, LAID);
 }
 
 const wetAt = (realm, piece, i) => realm.sea !== undefined && piece.layers[0].top[i] < realm.sea && !realm.dry?.(piece, i);
@@ -123,12 +136,14 @@ function shores(realm, piece) {
 }
 
 const WATER = "minecraft:water";
-/** Nach jeder Lage Wasser so viele Ticks Pause: Jeder Wasserblock kommt im Spiel in eine Warteschlange, und je länger sie ist, desto teurer der nächste.
- *  Wartet jemand auf seine Ankunft, zählt die Zeit mehr als die Rechenleistung. */
-const SETTLE = 6, SETTLE_FAST = 1;
-/** Füllt Seen und Meere, Lage für Lage von unten, je Chunk mit so wenigen Quadern wie möglich. */
+/** So viele Lagen Wasser kommen auf einmal in einen Chunk; weniger ließe jeden Würfel noch öfter neu zeichnen. Danach so viele Ticks Pause: Jeder Wasserblock
+ *  kommt in die Warteschlange seines Chunks, das Spiel arbeitet je Tick nur rund fünfzig davon ab, und jeder neue sucht sie ganz durch (tests/lang/
+ *  kladde_wasser.js) – ein frischer Schub kostet drei Millisekunden, einer in eine volle Schlange bis zu vierzig. Ganz abwarten lohnt trotzdem nicht: Dann
+ *  holt ein Boot das Land ein (gemessen mit tests/lang/rennen_welten.js). Wartet jemand auf seine Ankunft, zählt die Zeit noch mehr. */
+const LAYERS = 4, SETTLE = 6, SETTLE_FAST = 1;
+/** Füllt Seen und Meere von unten herauf, je Chunk vier Lagen auf einmal. */
 function* flood(realm, piece) {
-  const { X, Z } = piece, { top } = piece.layers[0], dimension = world.getDimension(realm.id), water = block(WATER);
+  const { X, Z } = piece, { top } = piece.layers[0], slate = new Slate(world.getDimension(realm.id));
   const depth = new Int16Array(SIDE * SIDE), low = [], high = [];
   for (let cx = 0; cx < 4; cx++) {
     for (let cz = 0; cz < 4; cz++) {
@@ -146,40 +161,25 @@ function* flood(realm, piece) {
     }
     yield;
   }
-  const bottom = Math.min(...low);
-  const put = (x0, z0, x1, z1, y) => dimension.fillBlocks(new BlockVolume({ x: X + x0, y, z: Z + z0 }, { x: X + x1, y, z: Z + z1 }), water);
-  for (let y = bottom + 1; y <= realm.sea; y++) {
+  for (let y = Math.min(...low) + 1; y <= realm.sea;) {
+    const end = Math.min(realm.sea, y | (LAYERS - 1));
     for (let c = 0; c < 16; c++) {
-      if (low[c] >= y) continue;
-      const x0 = (c >> 2) * 16, z0 = (c & 3) * 16;
-      if (high[c] < y) {
-        put(x0, z0, x0 + 15, z0 + 15, y);
-        yield;
-        continue;
+      if (low[c] >= end) continue;
+      const x0 = (c >> 2) * 16, z0 = (c & 3) * 16, whole = Math.max(y, high[c] + 1);        // ab hier ist im ganzen Chunk Wasser
+      slate.slab(X + x0, whole, Z + z0, X + x0 + 15, end, Z + z0 + 15, WATER);
+      if (whole > y) {
+        for (let x = x0; x < x0 + 16; x++) for (let z = z0; z < z0 + 16; z++) slate.run(X + x, Z + z, Math.max(y, depth[x * SIDE + z] + 1), Math.min(end, whole - 1), WATER);
       }
-      // am Ufer: Streifen gleicher Breite zusammenfassen
-      const open = [];
-      for (let x = x0; x < x0 + 16; x++) {
-        for (let z = z0; z < z0 + 16; z++) {
-          if (depth[x * SIDE + z] >= y) continue;
-          let end = z;
-          while (end + 1 < z0 + 16 && depth[x * SIDE + end + 1] < y) end++;
-          const same = open.find(o => o[1] === z && o[3] === end && o[2] === x - 1);
-          if (same) same[2] = x;
-          else open.push([x, z, x, end]);
-          z = end;
-        }
-      }
-      for (const [a, b, d, e] of open) put(a, b, d, e, y);
-      yield;
+      yield* slate.carve();
     }
+    y = end + 1;
     yield hurrying() ? SETTLE_FAST : SETTLE;
   }
   return true;
 }
 
 const extras = [];
-/** Was nach Boden und Wasser noch dazukommt (Erze, Bewuchs, Bauwerke): `adorn("Erze", function* (realm, piece) { … })`, der Reihe nach. */
+/** Was nach Boden, Erzen und Wasser noch dazukommt (Bewuchs): `adorn("Bewuchs", function* (realm, piece) { … })`, der Reihe nach. */
 export const adorn = (name, fn) => void extras.push([name, fn]);
 
 const tell = realm => {
@@ -190,15 +190,16 @@ const tell = realm => {
 async function finish(realm, sx, sz) {
   if (stateOf(realm, sx, sz) === DONE) return;
   const piece = await pieceOf(realm, sx, sz);
-  if (stateOf(realm, sx, sz) !== BARE) {
+  if (!isWet(stateOf(realm, sx, sz))) {
     await ground(realm, sx, sz);
     const banks = shores(realm, piece);
     for (const [dx, dz] of banks) await ground(realm, sx + dx, sz + dz);
     if (piece.layers.length && realm.sea !== undefined && !(await work(flood(realm, piece), "Wasser"))) throw new Error(`Wasser ${realm.name}/${sx},${sz}`);
-    mark(realm, sx, sz, BARE);
+    mark(realm, sx, sz, stateOf(realm, sx, sz) === GROUND ? BARE : WET);
     tell(realm);
     if (realm.hasty) return;
   }
+  if (stateOf(realm, sx, sz) === BARE) await work(ores(realm, piece), "Erze");
   for (const [name, fn] of extras) await work(fn(realm, piece), name);
   mark(realm, sx, sz, DONE);
   tell(realm);
@@ -237,7 +238,7 @@ export function ensure(realm, x, z, reach = 40) {
       realm, x, z, reach,
       check() {
         // (mitten im Meer sieht niemand den Grund: Dort darf der Tang noch wachsen, wenn man schon da ist)
-        for (const [sx, sz] of around(x, z, reach)) if (stateOf(realm, sx, sz) < DONE || (!realm.hasty && stateOf(realm, sx, sz) === BARE)) return;
+        for (const [sx, sz] of around(x, z, reach)) if (stateOf(realm, sx, sz) !== DONE && !(realm.hasty && isWet(stateOf(realm, sx, sz)))) return;
         calls.delete(call);
         done();
       },
@@ -277,15 +278,15 @@ function ahead(player) {
 
 /** Vorsprung für den, der auf seine Ankunft wartet; so viele Blöcke weiter weg zählt, was nur noch Bewuchs braucht */
 const URGENT = -1000, LATER = 70;
-/** So nah darf jemand dem unfertigen Land kommen, bevor es eilt */
-const BRINK = 56;
+/** So nah darf jemand dem unfertigen Land kommen, bevor es eilt; auf dem Meer weiter, denn ein Boot ist schneller und Wasser kostet mehr als Stein */
+const BRINK = 56, BRINK_SEA = 104;
 /** Alle Schollen, die jetzt gebraucht werden, die dringendste zuerst. */
 function wanted() {
   const found = new Map();
   const add = (realm, sx, sz, d) => {
     const state = stateOf(realm, sx, sz);
     if (state === DONE) return;
-    if (realm.hasty && state === BARE) {
+    if (realm.hasty && isWet(state)) {
       if (d < URGENT / 2) return;
       d += LATER;
     }
@@ -375,7 +376,7 @@ async function pump() {
         restless = false;
         const { realm, items, area, urgent } = await batch(list);
         // jemand steht fast schon am Rand des Landes: jetzt darf es etwas mehr kosten
-        const pressing = list[0].d < BRINK ? hurry : promise => promise;
+        const pressing = list[0].d < (realm.hasty ? BRINK_SEA : BRINK) ? promise => hurry(promise, !urgent) : promise => promise;
         await pressing(withLoaded(world.getDimension(realm.id), area, async () => {
           // mehrere zugleich: Solange das Wasser der einen sich setzt, wächst die andere
           const hands = Array.from({ length: realm.sea === undefined ? 2 : 12 }, async () => {

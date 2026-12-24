@@ -3,10 +3,13 @@
 //
 //   grow(realm, piece)      nach Boden, Wasser und Erzen (`adorn` am Ende); gibt nach jedem kleinen Schritt mit `yield` ab
 //
+// Große Formen kommen einzeln in die Welt, alles Kleine sammelt sich auf einer Schiefertafel (world/slate.js) und kommt am Ende je Chunk auf einmal.
 // Dieselbe Scholle wird immer gleich bepflanzt (der Würfel hängt nur am Startwert der Welt und am Ort). Formen ragen höchstens 16 Blöcke über den Rand.
 import { StructureMirrorAxis, StructureRotation, world } from "@minecraft/server";
 import { FLORA, SHAPES, SOILS } from "../data/flora.js";
+import { turn as breathe } from "../world/pace.js";
 import { Dice, mix } from "../world/random.js";
+import { Slate } from "../world/slate.js";
 import { block, nearest, NONE, SIDE } from "./piece.js";
 import { adorn } from "./settle.js";
 
@@ -17,6 +20,8 @@ const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]], RING = [...AROUND, [0.7, 0.7]
 const BITE = 160;
 /** Ein Block im Wasser kostet das Spiel so viel wie so viele an der Luft (er stößt das Wasser ringsum an) … */
 const WET = 5;
+/** Formen eines Chunks kommen zusammen, bis ihre Kästen so viele Blöcke fassen (rund vier Millisekunden; das meiste davon ist leer) */
+const BULK = 9000;
 /** … darum danach jedes Mal erst im nächsten Tick weiter: Je länger die Warteschlange des Wassers, desto teurer der nächste Block. */
 const SOAK = 1;
 const inside = (x, z) => x >= 0 && z >= 0 && x < SIDE && z < SIDE;
@@ -44,8 +49,11 @@ class Site {
     this.realm = realm;
     this.piece = piece;
     this.dimension = world.getDimension(realm.id);
+    this.slate = new Slate(this.dimension);
     this.dice = new Dice(0xf10a, piece.X, piece.Z);
     this.big = [];
+    /** Große Formen, die noch gesetzt werden wollen, je Chunk: [Vorlage, Ort, Drehung und Spiegelung, Größe] */
+    this.waiting = Array.from({ length: 16 }, () => []);
     this.used = piece.layers.map(() => new Uint8Array(SIDE * SIDE));
     this.fits = new Map();
     this.work = 0;
@@ -104,9 +112,9 @@ class Site {
     }
   }
 
-  /** Setzt eine Form: gewürfelte Spielart, gedreht und gespiegelt; große in Scheiben. */
-  *stand(name, x, y, z, highest = 999, pause = undefined) {
-    const { dice, piece, dimension } = this, all = SHAPES[name].forms, forms = highest < 999 ? all.filter(f => f[4] <= highest) : all;
+  /** Merkt eine Form vor: gewürfelte Spielart, gedreht und gespiegelt; große in Scheiben. Gesetzt wird sie mit allen anderen ihres Chunks (`raise`). */
+  stand(name, x, y, z, highest = 999) {
+    const { dice, piece } = this, all = SHAPES[name].forms, forms = highest < 999 ? all.filter(f => f[4] <= highest) : all;
     if (!forms.length) return false;
     const form = forms[dice.int(forms.length)], n = all.indexOf(form), [cx, cz, wide, long, , ...cuts] = form, turn = dice.int(4), flip = dice.int(2) === 1;
     // wo der Fuß in der gedrehten Vorlage liegt (erst gespiegelt, dann gedreht)
@@ -115,26 +123,46 @@ class Site {
     [a, b] = turn === 1 ? [long - 1 - b, a] : turn === 2 ? [wide - 1 - a, long - 1 - b] : turn === 3 ? [b, wide - 1 - a] : [a, b];
     const options = { rotation: TURNS[turn], mirror: flip ? StructureMirrorAxis.X : StructureMirrorAxis.None }, corner = { x: piece.X + x - a, y, z: piece.Z + z - b };
     for (let k = 0; k < cuts.length; k++) {
-      world.structureManager.place(`kaw:feature/${name}_${n}${cuts.length > 1 ? `_${k}` : ""}`, dimension, { x: corner.x, y: y + cuts[k], z: corner.z }, options);
-      yield pause;
+      const tile = world.structureManager.get(`kaw:feature/${name}_${n}${cuts.length > 1 ? `_${k}` : ""}`);
+      if (!tile) continue;
+      const { x: east, y: high, z: south } = tile.size;
+      this.waiting[(hold(x) >> 4) * 4 + (hold(z) >> 4)].push([tile, { x: corner.x, y: y + cuts[k], z: corner.z }, options, turn % 2 ? { x: south, y: high, z: east } : tile.size]);
     }
     return true;
   }
 
+  /** Setzt die vorgemerkten Formen, Chunk für Chunk: Stehen drei Bäume beieinander, werden ihre Würfel nur einmal neu gezeichnet. */
+  *raise() {
+    const { realm: { sea }, dimension, piece } = this;
+    for (const [chunk, list] of this.waiting.entries()) {
+      for (let i = 0; i < list.length;) {
+        const touched = new Set(), group = [];
+        for (let bulk = 0; i < list.length && (!bulk || bulk < BULK); i++) {
+          const [, { x, y, z }, , size] = list[i];
+          bulk += size.x * size.y * size.z * (sea !== undefined && y <= sea ? WET : 1);
+          for (let a = x >> 4; a <= x + size.x - 1 >> 4; a++) for (let b = y >> 4; b <= y + size.y - 1 >> 4; b++) for (let c = z >> 4; c <= z + size.z - 1 >> 4; c++) touched.add(`${a},${b},${c}`);
+          group.push(list[i]);
+        }
+        yield* breathe(dimension, piece.X + (chunk >> 2) * 16 + 8, piece.Z + (chunk & 3) * 16 + 8, touched.size);
+        for (const [tile, at, options] of group) world.structureManager.place(tile, dimension, at, options);
+        yield sea === undefined ? undefined : SOAK;
+      }
+      list.length = 0;
+    }
+  }
+
   /** Setzt einzelne Pflanzen, wenn dort noch nichts steht; `cells`: von unten nach oben. */
   plant(x, y, z, cells, wet) {
-    const { dimension, piece } = this, at = { x: piece.X + x, y, z: piece.Z + z };
     const free = wet ? WATER : AIR;
-    for (let h = 0; h < cells.length; h++) if (dimension.getBlock({ ...at, y: y + h })?.typeId !== free) return false;
-    if (wet) world.structureManager.place(wetColumn(cells), dimension, at, { waterlogged: true });
-    else cells.forEach((name, h) => dimension.setBlockPermutation({ ...at, y: y + h }, block(name)));
+    for (let h = 0; h < cells.length; h++) if (this.id(x, y + h, z) !== free) return false;
+    cells.forEach((name, h) => this.set(x, y + h, z, name, wet));
     return true;
   }
-  set(x, y, z, name) {
-    this.dimension.setBlockPermutation({ x: this.piece.X + x, y, z: this.piece.Z + z }, block(name));
+  set(x, y, z, name, wet) {
+    this.slate.run(this.piece.X + x, this.piece.Z + z, y, y, block(name), wet);
   }
   id(x, y, z) {
-    return this.dimension.getBlock({ x: this.piece.X + x, y, z: this.piece.Z + z })?.typeId;
+    return this.slate.block({ x: this.piece.X + x, y, z: this.piece.Z + z })?.typeId;
   }
 }
 
@@ -191,8 +219,7 @@ const WORK = {
         }
       }
       if (crowded(site, x, z, k, wide, reach)) continue;
-      const stands = yield* site.stand(e.of, x, y, z, highest, highest < 999 ? SOAK : undefined);
-      if (stands) site.big.push([x, z, k, wide, reach]);
+      if (site.stand(e.of, x, y, z, highest)) site.big.push([x, z, k, wide, reach]);
     }
   },
 
@@ -274,8 +301,7 @@ const WORK = {
         site.used[0][i] = 1;
         if (!depth) site.plant(x, top + 1, z, e.of);
         else if (site.id(x, top + 1, z) === WATER && site.id(x, top + 2, z) === AIR) {
-          site.set(x, top + 1, z, e.of[0]);
-          site.dimension.getBlock({ x: piece.X + x, y: top + 1, z: piece.Z + z })?.setWaterlogged(true);
+          site.set(x, top + 1, z, e.of[0], true);
           site.set(x, top + 2, z, e.of[1]);
         }
       }
@@ -493,9 +519,14 @@ export function* grow(realm, piece) {
   // frisch eingelassenes Wasser muss sich erst setzen
   if (site.realm.sea !== undefined && piece.layers[0].top.some((t, i) => site.depth(i, 0) > 0)) yield 10;
   for (const [entry, land] of tasks) {
+    // was unter die Formen gehört (Felsbrücken, Adern), muss vor ihnen da sein
+    if (entry.k === "shape") yield* site.slate.carve();
+    else yield* site.raise();
     yield* WORK[entry.k](site, entry, land);
     yield;
   }
+  yield* site.raise();
+  yield* site.slate.carve();
   return true;
 }
 

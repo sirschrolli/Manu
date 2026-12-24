@@ -1,34 +1,47 @@
-// Baut: setzt ein Bauwerk aus seinen Kacheln in die Welt, ebnet vorher den Platz und beschriftet die Schilder. Alles ist auf viele Ticks verteilt.
+// Baut: setzt ein Bauwerk aus seinen Kacheln in die Welt, ebnet vorher den Platz und beschriftet die Schilder. Alles ist auf viele Ticks verteilt, und die
+// Geräte der Spieler müssen jeden 16er-Würfel nur wenige Male neu zeichnen: Roden, Ebnen und Landschaft entstehen auf einer Schiefertafel (slate.js) und kommen
+// je Chunk auf einmal in die Welt, danach Kachel für Kachel – nahe an Spielern langsam (pace.js: turn).
 //
 //   import { raise } from "../world/build.js";
 //   await raise("crypt", { dimension, x, y, z, variant: 1 });              // y = erste freie Schicht über dem Boden (bei „rock“: Boden der Halle)
 //   await raise("crypt", { dimension, x, y, z, level: false });            // ohne den Platz zu ebnen (eigene Welten, Räume)
 //
 // Das Gebiet muss geladen sein (load.js: withLoaded) – in ungeladene Chunks setzt das Spiel die Kacheln erst, wenn sie geladen werden.
-import { BlockTypes, BlockVolume, system, world } from "@minecraft/server";
+import { BlockTypes, system, world } from "@minecraft/server";
 import { report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
-import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief, steady } from "./ground.js";
+import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief, sift, steady } from "./ground.js";
 import { trace } from "./load.js";
-import { work } from "./pace.js";
+import { cubes, turn, work } from "./pace.js";
+import { Slate } from "./slate.js";
 
 export { work };
 export const variants = kind => SITES[kind]?.variants ?? [];
 const exists = id => BlockTypes.get(id) !== undefined;
 
-/** Setzt die Kacheln eines Bauteils: je Schritt eine, von unten nach oben. */
-function tiles(name, corners, dimension, x, y, z) {
+/** Setzt ein Stück, sobald die Geräte ringsum Luft haben. */
+function* settle(tile, name, dimension, x, y, z) {
+  const { size } = tile ?? {};
+  if (size) yield* turn(dimension, x + size.x / 2, z + size.z / 2, cubes(x, y, z, size));
+  try {
+    world.structureManager.place(tile ?? `kaw:${name}`, dimension, { x, y, z });
+  } catch (error) {
+    report(`Kachel ${name}`, error);
+  }
+}
+
+/** Setzt die Kacheln eines Bauteils: je Schritt eine, von unten nach oben. `bends`: die Ecken runder Treppen (`mend`). */
+function tiles(name, corners, dimension, x, y, z, bends) {
   trace("setze", name, corners.length, "Kacheln");
   return work((function* () {
     for (let i = 0; i < corners.length; i++) {
-      const [a, b, c] = corners[i];
-      try {
-        world.structureManager.place(`kaw:${name}_${i}`, dimension, { x: x + a, y: y + b, z: z + c });
-      } catch (error) {
-        report(`Kachel ${name}_${i}`, error);
-      }
+      const [a, b, c] = corners[i], tile = world.structureManager.get(`kaw:${name}_${i}`);
+      yield* settle(tile, `${name}_${i}`, dimension, x + a, y + b, z + c);
+      // im selben Tick: Dann wird der Würfel nur einmal neu gezeichnet
+      if (bends && tile) bend(bends, [a, b, c, a + tile.size.x, b + tile.size.y, c + tile.size.z], dimension, x, y, z);
       yield;
     }
+    yield* mend(bends, dimension, x, y, z);
   })(), "Kacheln");
 }
 
@@ -47,16 +60,24 @@ async function sweep(dimension, [x0, y0, z0, x1, y1, z1], x, y, z) {
 /** Reihenfolge wie in tools/kaw/structures.py (CORNERS) */
 const CORNERS = ["none", "inner_left", "inner_right", "outer_left", "outer_right"];
 
-/** Von Hand gelegte Treppenecken (Kegeldächer): Beim Setzen einer Kachel rechnet das Spiel sie neu, hier kommen sie zurück. */
+/** Von Hand gelegte Treppenecken (Kegeldächer): Beim Setzen einer Kachel rechnet das Spiel sie neu, hier kommen sie zurück – die in diesem Kasten. */
+function bend(list, [x0, y0, z0, x1, y1, z1], dimension, x, y, z) {
+  for (let i = 0; i < list.length; i += 4) {
+    const [a, b, c] = [list[i], list[i + 1], list[i + 2]];
+    if (a >= x0 && a < x1 && b >= y0 && b < y1 && c >= z0 && c < z1) turnCorner(dimension, { x: x + a, y: y + b, z: z + c }, CORNERS[list[i + 3]]);
+  }
+}
+function turnCorner(dimension, at, corner) {
+  const block = dimension.getBlock(at)?.permutation, now = block?.getState("minecraft:corner");
+  if (now === undefined || now === corner) return false;
+  dimension.setBlockPermutation(at, block.withState("minecraft:corner", corner));
+  return true;
+}
+/** Sieht am Ende noch zweimal nach: Die Nachbarkachel rührt daran, und eine Ecke an der nächsten. */
 function* mend(list, dimension, x, y, z) {
-  if (!list) return;
-  for (let round = 0; round < 2; round++) {
+  for (let round = 0; list && round < 2; round++) {
     for (let i = 0; i < list.length; i += 4) {
-      const at = { x: x + list[i], y: y + list[i + 1], z: z + list[i + 2] }, corner = CORNERS[list[i + 3]];
-      const block = dimension.getBlock(at)?.permutation;
-      if (block && block.getState("minecraft:corner") !== corner && block.getState("minecraft:corner") !== undefined) {
-        dimension.setBlockPermutation(at, block.withState("minecraft:corner", corner));
-      }
+      turnCorner(dimension, { x: x + list[i], y: y + list[i + 1], z: z + list[i + 2] }, CORNERS[list[i + 3]]);
       if (i % 80 === 0) yield;
     }
   }
@@ -92,13 +113,13 @@ export function footprint(rows, box) {
   return [x0, rows[0], x1, rows[0] + (rows.length - 1) / 2 - 1];
 }
 
-/** Macht den Platz für einen Grundriss frei und eben; `floor`: Höhe des obersten Bodenblocks. */
-async function prepare(relief, rows, x, z, floor, { margin = 7, clear = 6, fluid, sea, base } = {}) {
+/** Macht auf der Tafel den Platz für einen Grundriss frei und eben; `floor`: Höhe des obersten Bodenblocks. */
+async function prepare(slate, relief, rows, x, z, floor, { margin = 7, clear = 6, fluid, sea, base } = {}) {
   if (!rows?.length) return;
   const [x0, z0, x1, z1] = footprint(rows);
   trace("ebne", x + x0, z + z0, x + x1, z + z1, "auf", floor);
-  if (!fluid) await work(clearTrees(relief.dimension, x + x0 - 3, floor - 2, z + z0 - 3, x + x1 + 3, Math.min(floor + 38, relief.dimension.heightRange.max - 1), z + z1 + 3, exists), "Roden");
-  await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea, base }), "Ebnen");
+  if (!fluid) await work(clearTrees(slate, x + x0 - 3, floor - 2, z + z0 - 3, x + x1 + 3, Math.min(floor + 38, relief.dimension.heightRange.max - 1), z + z1 + 3, exists), "Roden");
+  await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea, base, slate }), "Ebnen");
 }
 
 /** Was in den Fels der Unterwelt geschmolzen ist: [mittlerer Halbmesser, Scheitelhöhe] (AshForge.clearing). */
@@ -107,46 +128,53 @@ const DOMES = { ash_forge: [26, 70] };
  * Der Glutdom: Rings um den Turm ist das Gestein zu einer gewölbten Höhle fortgeschmolzen, am Grund liegt ein See aus Lava. Ohne ihn steckten Säle und Dach
  * der Aschenesse im Fels, wo das Gelände höher reicht (die Kacheln lassen stehen, worüber der Bauplan nichts sagt).
  */
-function* dome(dimension, x, y, z, [radius, high]) {
-  const [p1, p2, p3] = [0, 0, 0].map(() => Math.random() * Math.PI * 2), turn = a => radius + 2.2 * Math.sin(3 * a + p1) + 1.3 * Math.sin(5 * a + p2) + 0.8 * Math.sin(7 * a + p3);
+function* dome(slate, x, y, z, [radius, high]) {
+  const [p1, p2, p3] = [0, 0, 0].map(() => Math.random() * Math.PI * 2), turned = a => radius + 2.2 * Math.sin(3 * a + p1) + 1.3 * Math.sin(5 * a + p2) + 0.8 * Math.sin(7 * a + p3);
   const wide = Math.ceil(radius + 4), half = (dz, side, k) => {                 // so weit reicht die Höhle in dieser Reihe nach Westen oder Osten
-    const r = turn(Math.atan2(dz, side * Math.sqrt(Math.max(0, radius * radius - dz * dz)))) * k;
+    const r = turned(Math.atan2(dz, side * Math.sqrt(Math.max(0, radius * radius - dz * dz)))) * k;
     return r > Math.abs(dz) ? Math.floor(Math.sqrt(r * r - dz * dz)) : -1;
   };
-  const cut = (dy, tall, dz, k, block, options) => {
-    const west = half(dz, -1, k), east = half(dz, 1, k);
-    if (west < 0 || east < 0) return;
-    dimension.fillBlocks(new BlockVolume({ x: x - west, y: y + dy, z: z + dz }, { x: x + east, y: y + dy + tall - 1, z: z + dz }), block, { ignoreChunkBoundErrors: true, ...options });
+  /** Je Lage und Reihe: von wo bis wo ist die Höhle offen? */
+  const open = new Map(), room = (dy, dz) => {
+    const key = dy * 256 + dz + 128;
+    let found = open.get(key);
+    if (!found) {
+      const k = dy < 0 ? 1 : Math.sqrt(1 - ((dy - (dy & 1) + 1) / high) ** 2);
+      open.set(key, (found = [-half(dz, -1, k), half(dz, 1, k)]));
+      if (found[0] > 0 || found[1] < 0) found[0] = 999;
+    }
+    return found;
   };
-  for (let dz = -wide; dz <= wide; dz++) {
-    for (let dy = 0; dy < high; dy += 2) cut(dy, 2, dz, Math.sqrt(1 - ((dy + 1) / high) ** 2), "minecraft:air", { blockFilter: { excludeTypes: ["minecraft:air", "minecraft:bedrock"] } });
-    cut(-1, 1, dz, 1, "minecraft:lava", { blockFilter: { excludeTypes: ["minecraft:air", "minecraft:lava", "minecraft:flowing_lava", "minecraft:bedrock"] } });
-    yield;
-  }
+  const inside = (px, py, pz) => {
+    const [west, east] = room(py - y, pz - z);
+    return px - x >= west && px - x <= east;
+  };
+  yield* sift(slate, x - wide, y, z - wide, x + wide, y + high - 1, z + wide, "minecraft:air", { excludeTypes: ["minecraft:air", "minecraft:bedrock"] }, inside);
+  yield* sift(slate, x - wide, y - 1, z - wide, x + wide, y - 1, z + wide, "minecraft:lava", { excludeTypes: ["minecraft:air", "minecraft:lava", "minecraft:flowing_lava", "minecraft:bedrock"] }, inside);
 }
 
 /** Ein Bauwerk aus einem Stück. */
 async function single(site, spec, { dimension, x, y, z, relief, level: flat, spread }) {
   // je schräger das Land, desto weiter der Übergang
-  const margin = 7 + Math.min(9, Math.round(spread / 3));
+  const margin = 7 + Math.min(9, Math.round(spread / 3)), slate = new Slate(dimension);
   if (flat && (site.ground === "land" || site.ground === "coast" || site.ground === "edge" || site.ground === "rock")) {
-    await prepare(relief, spec.rows, x, z, y - 1 + (site.ground === "rock" ? 31 : 0), { margin, sea: site.world === "overworld" ? 62 : undefined, base: site.world === "end" ? "minecraft:end_stone" : undefined });
+    await prepare(slate, relief, spec.rows, x, z, y - 1 + (site.ground === "rock" ? 31 : 0), { margin, sea: site.world === "overworld" ? 62 : undefined, base: site.world === "end" ? "minecraft:end_stone" : undefined });
   } else if (flat && site.ground === "seabed") {
-    await prepare(relief, spec.rows, x, z, y - 1, { fluid: "minecraft:water", clear: 0, margin: 6 });
+    await prepare(slate, relief, spec.rows, x, z, y - 1, { fluid: "minecraft:water", clear: 0, margin: 6 });
   }
   const [x0, y0, z0, x1, y1, z1] = spec.box, cave = DOMES[spec.info?.sample];
-  if (cave) await work(dome(dimension, x, y, z, cave), "Glutdom");
+  if (cave) await work(dome(slate, x, y, z, cave), "Glutdom");
   // unter der Erde: erst den Kies ringsum festigen, sonst rutscht er in die Räume
-  if (site.ground === "rock" || y + y1 < 40) await work(steady(dimension, x + x0 - 1, Math.max(y + y0, dimension.heightRange.min), z + z0 - 1, x + x1 + 1, y + (site.ground === "rock" ? Math.min(y1, 28) : y1 + 2), z + z1 + 1), "Festigen");
-  await tiles(spec.name, spec.tiles, dimension, x, y, z);
-  await work(mend(spec.corners, dimension, x, y, z), "Treppen");
+  if (site.ground === "rock" || y + y1 < 40) await work(steady(slate, x + x0 - 1, Math.max(y + y0, dimension.heightRange.min), z + z0 - 1, x + x1 + 1, y + (site.ground === "rock" ? Math.min(y1, 28) : y1 + 2), z + z1 + 1), "Festigen");
+  await work(slate.carve(), "Gelände");
+  await tiles(spec.name, spec.tiles, dimension, x, y, z, spec.corners);
   label(spec.signs, dimension, x, y, z);
   return undefined;
 }
 
 /** Legt eine Straße (oder eine Landschaft) Säule für Säule auf das Gelände: Die Kachel sagt, was wo liegt, das Land, wie hoch. `clean`: Gras und
  *  Blumen, die im Weg wären, verschwinden vorher, statt herunterzufallen. */
-function* drape(name, part, { dimension, x, z }, height, clean = false) {
+function* drape(slate, name, part, { x, z }, height, clean = false) {
   for (let i = 0; i < part.tiles.length; i++) {
     const tile = world.structureManager.get(`kaw:${name}_${i}`), [a, b, c] = part.tiles[i];
     if (!tile) continue;
@@ -163,13 +191,13 @@ function* drape(name, part, { dimension, x, z }, height, clean = false) {
         const px = x + a + tx, pz = z + c + tz, top = height(px, pz);
         if (top === undefined) continue;
         if (clean) {
-          const above = dimension.getBlock({ x: px, y: top + 1, z: pz });
+          const above = slate.block({ x: px, y: top + 1, z: pz });
           if (above && !above.isAir && !above.isLiquid && isSoft(above.typeId)) {
-            if (isSoft(above.above()?.typeId ?? "") && !above.above().isAir) dimension.setBlockType({ x: px, y: top + 2, z: pz }, "minecraft:air");
-            dimension.setBlockType({ x: px, y: top + 1, z: pz }, "minecraft:air");
+            const second = slate.block({ x: px, y: top + 2, z: pz });
+            slate.run(px, pz, top + 1, top + (second && !second.isAir && isSoft(second.typeId) ? 2 : 1), "minecraft:air");
           }
         }
-        for (const [dy, block] of blocks) dimension.setBlockPermutation({ x: px, y: top + 1 + dy, z: pz }, block);
+        for (const [dy, block] of blocks) slate.run(px, pz, top + 1 + dy, top + 1 + dy, block);
       }
     }
   }
@@ -182,19 +210,20 @@ function* drape(name, part, { dimension, x, z }, height, clean = false) {
 export async function landscape(kind, { dimension, x, y, z }) {
   const site = SITES[kind], zone = site.zone;
   if (!zone) return;
-  const relief = new Relief(dimension), sea = site.ground === "seabed", [x0, , z0, x1, , z1] = zone.box;
-  if (!sea && !zone.name.includes("nature")) await work(clearTrees(dimension, x + x0, y - 12, z + z0, x + x1, y + 30, z + z1, exists), "Roden");
+  const relief = new Relief(dimension), sea = site.ground === "seabed", [x0, , z0, x1, , z1] = zone.box, slate = new Slate(dimension);
+  if (!sea && !zone.name.includes("nature")) await work(clearTrees(slate, x + x0, y - 12, z + z0, x + x1, y + 30, z + z1, exists), "Roden");
   const height = (px, pz) => {
     const g = relief.at(px, pz);
     return g && isNatural(g.id) && Boolean(g.water) === sea ? g.y : undefined;
   };
-  await work(drape(zone.name, zone, { dimension, x, z }, height, !sea), "Landschaft");
+  await work(drape(slate, zone.name, zone, { x, z }, height, !sea), "Landschaft");
+  await work(slate.carve(), "Gelände");
   await sweep(dimension, [x0, -60, z0, x1, 60, z1], x, y, z);
 }
 
 /** Ein Dorf: Jedes Haus bekommt seine eigene Höhe, die Wege folgen dem Land. Gibt die Höhen der Bauteile zurück (0 = wie im Muster). */
 async function village(site, spec, { dimension, x, y, z, relief, level: flat }) {
-  const lifts = [], houses = [];
+  const lifts = [], houses = [], slate = new Slate(dimension);
   // erst die Höhen aller Häuser, dann die Wege, zuletzt die Häuser (sie liegen über den Wegen)
   for (const [i, part] of spec.parts.entries()) {
     if (part.floor === undefined) {
@@ -209,7 +238,7 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     houses.push([i, part, floor]);
   }
   for (const [, part, floor] of houses) {
-    if (flat) await prepare(relief, part.rows, x, z, floor, { margin: 4, clear: 8, sea: 62 });
+    if (flat) await prepare(slate, relief, part.rows, x, z, floor, { margin: 4, clear: 8, sea: 62 });
   }
   const smooth = (px, pz) => {
     let sum = 0, n = 0;
@@ -224,20 +253,18 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
     }
     return n ? Math.round(sum / n) : undefined;
   };
-  for (const [i, part] of spec.parts.entries()) {
-    if (part.floor !== undefined) continue;
-    if (flat) {
+  const roads = spec.parts.map((part, i) => [`${spec.name}/${part.n ?? i}`, part]).filter(([, part]) => part.floor === undefined);
+  if (flat) {
+    // erst alle Wege roden, dann alle legen: Sonst nähme der nächste Weg dem vorigen die Laternenpfähle
+    for (const [, part] of roads) {
       const [x0, z0, x1, z1] = footprint(part.rows, part.box);
-      await work(clearTrees(dimension, x + x0 - 1, y - 12, z + z0 - 1, x + x1 + 1, y + 26, z + z1 + 1, exists), "Roden");
-      const seen = new Relief(dimension);
-      await work(drape(`${spec.name}/${part.n ?? i}`, part, { dimension, x, z }, (px, pz) => smooth(px, pz) ?? seen.at(px, pz)?.y), "Wege");
-    } else {
-      await tiles(`${spec.name}/${part.n ?? i}`, part.tiles, dimension, x, y, z);
+      await work(clearTrees(slate, x + x0 - 1, y - 12, z + z0 - 1, x + x1 + 1, y + 26, z + z1 + 1, exists), "Roden");
     }
-  }
+    for (const [name, part] of roads) await work(drape(slate, name, part, { x, z }, smooth), "Wege");
+    await work(slate.carve(), "Gelände");
+  } else for (const [name, part] of roads) await tiles(name, part.tiles, dimension, x, y, z);
   for (const [i, part] of houses) {
-    await tiles(`${spec.name}/${part.n ?? i}`, part.tiles, dimension, x, y + lifts[i], z);
-    await work(mend(part.corners, dimension, x, y + lifts[i], z), "Treppen");
+    await tiles(`${spec.name}/${part.n ?? i}`, part.tiles, dimension, x, y + lifts[i], z, part.corners);
     label(part.signs, dimension, x, y + lifts[i], z);
   }
   return lifts.some(l => l) ? lifts : undefined;
@@ -275,7 +302,7 @@ export async function raiseInStrips(kind, { dimension, x, y, z, variant = 0 }, l
   for (const { tiles: list, ...box } of strips.values()) {
     await load(box, () => work((function* () {
       for (const [tile, a, b, c] of list) {
-        world.structureManager.place(tile, dimension, { x: x + a, y: y + b, z: z + c });
+        yield* settle(tile, spec.name, dimension, x + a, y + b, z + c);
         yield;
       }
     })(), "Kacheln"));

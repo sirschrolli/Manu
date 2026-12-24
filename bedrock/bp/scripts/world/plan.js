@@ -13,12 +13,12 @@ import { hurrying } from "./pace.js";
 import { BUILDING, CELL, enter, entryAt, forward, isSettled, placeById, PLANNED, placesNear, settle, STANDING, strike, worldOf, WORLDS } from "./places.js";
 import { Dice } from "./random.js";
 import { drowned, greatSeats, lesserSeat, ownerAt, REALM_CELL } from "./realms.js";
-import { findSpot, reach } from "./spot.js";
+import { align, findSpot, reach } from "./spot.js";
 
 /** So viel Rand bleibt in jedem Feld frei – zwei Bauwerke haben also mindestens das Doppelte zwischen sich */
 const EDGE = 16;
-/** So nah an den Rand eines Feldes muss jemand kommen, damit es bebaut wird */
-const NEAR = 128;
+/** So nah an den Rand eines Feldes muss jemand kommen, damit es bebaut wird: weit genug, dass alles steht, bevor es für sein Gerät zählt (pace.js: CLOSE) */
+const NEAR = 208;
 /** So weit hält sich eine Art von ihresgleichen fern (Java: fast die halbe Breite ihres Rasters): Nicht drei Schmugglerhöhlen an einem Strand */
 const SAME = 800, SAME_DEEP = 560;
 /** Um den Einstiegspunkt der Welt bleibt es ruhig */
@@ -45,15 +45,24 @@ function biomeNear(dimension, biome, x, z, radius) {
   }
 }
 
-/** Die nächste Stelle, an die eine Art gehört: { x, z, d }. Liegt eine näher als `enough`, wird nicht weiter gesucht. */
-function closest(dimension, kind, x, z, radius, enough = 0) {
+/** Die nächste Stelle, an die eine Art gehört: { x, z, d }. Liegt eine näher als `enough`, wird nicht weiter gesucht. (Weit weg dauert jede Frage nach einem
+ *  Biom zehn Millisekunden: dann `yield* closely(…)`, das nach jeder abgibt.) */
+function* closely(dimension, kind, x, z, radius, enough = 0) {
   let best;
   for (const biome of RULES.homes[kind] ?? []) {
     const at = biomeNear(dimension, biome, x, z, radius), d = at && Math.hypot(at.x - x, at.z - z);
     if (at && (!best || d < best.d)) best = { x: at.x, z: at.z, d };
     if (best?.d <= enough) break;
+    yield;
   }
   return best;
+}
+function closest(...what) {
+  const steps = closely(...what);
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
 }
 /** Von der Grenze eines Bioms ein Stück hinein: Ringsum wird nachgesehen, auf welcher Seite es weitergeht. */
 function* inside(dimension, kind, { x, z }, step = 64) {
@@ -104,8 +113,7 @@ function* findUnique() {
     // erst im eigenen Sechstel, dann ringsum: Wo liegt das passende Biom in der richtigen Entfernung?
     for (let i = 0; i < 18 && !best; i++) {
       const a = angle + (i < 6 ? (dice.next() - 0.5) * 2 * wide : ((i - 6) * Math.PI) / 6), r = i % 2 ? middle : dice.range(low, high);
-      const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r), found = closest(dimension, kind, x, z, i < 6 ? 640 : 1024);
-      yield;
+      const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r), found = yield* closely(dimension, kind, x, z, i < 6 ? 640 : 1024);
       if (!found) continue;
       // ein Stück weiter hinein ins Biom, nicht genau auf die Grenze
       const { x: px, z: pz } = yield* inside(dimension, kind, found), far = Math.hypot(px, pz);
@@ -122,8 +130,7 @@ function* findUnique() {
   }
   for (const seat of greatSeats()) {
     if (!entryAt("overworld", cell(seat.x), cell(seat.z))) {
-      const found = closest(dimension, "realm_castle", seat.x, seat.z, 768);
-      yield;
+      const found = yield* closely(dimension, "realm_castle", seat.x, seat.z, 768);
       const at = found && free("overworld", found.x, found.z) ? found : seat;
       reserve("overworld", "realm_castle", at.x, at.z, { v: seat.variant, r: seat.id });
     }
@@ -266,8 +273,12 @@ function* findShore(dimension, lots, x, z, area, dice, rare) {
 async function dig(name, dimension, cx, cz, kind, x, z, dice, relief) {
   const [low, high] = RULES.depths[kind], variant = dice.int(variants(kind).length), spec = variants(kind)[variant], b = spec.box;
   // ganz im eigenen Feld: Nur das ist geladen
-  x = Math.max(cx * CELL + 2 - b[0], Math.min((cx + 1) * CELL - 3 - b[3], x));
-  z = Math.max(cz * CELL + 2 - b[2], Math.min((cz + 1) * CELL - 3 - b[5], z));
+  const fit = (v, c, low, high, corner) => {
+    const least = c * CELL + 2 - low, most = (c + 1) * CELL - 3 - high;
+    return align(Math.max(least, Math.min(most, v)), corner, least, most);
+  };
+  x = fit(x, cx, b[0], b[3], spec.tiles[0][0]);
+  z = fit(z, cz, b[2], b[5], spec.tiles[0][2]);
   const top = relief.survey(x - 16, z - 16, x + 16, z + 16, 8);
   if (!top.n) return;
   const y = Math.min(dice.range(low, high), top.low - spec.box[4] - 10);

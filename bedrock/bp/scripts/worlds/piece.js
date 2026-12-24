@@ -1,6 +1,7 @@
-// Eine Scholle Gelände: 64 × 64 Blöcke. Gerechnet wird an jedem vierten Block (17 × 17 Stützstellen), dazwischen geradlinig; gesetzt werden Quader aus
-// gleich hohen Säulen. So kostet eine Scholle auf einem Server rund ein Zehntel Sekunde, verteilt auf viele kleine Schritte (pace.js).
-import { BlockPermutation, BlockVolume } from "@minecraft/server";
+// Eine Scholle Gelände: 64 × 64 Blöcke. Gerechnet wird an jedem vierten Block (17 × 17 Stützstellen), dazwischen geradlinig; gesetzt wird Chunk für Chunk
+// über eine Schiefertafel (world/slate.js), jeder in einem einzigen Tick. So kostet eine Scholle auf einem Server rund ein Zehntel Sekunde, verteilt auf viele
+// kleine Schritte (pace.js), und die Geräte der Spieler müssen jeden 16er-Würfel nur einmal zeichnen.
+import { BlockPermutation } from "@minecraft/server";
 
 export const SIDE = 64, STEP = 4, N = SIDE / STEP + 1, COLUMNS = SIDE * SIDE;
 /** Keine Säule */
@@ -137,68 +138,61 @@ export function block(name) {
   return found;
 }
 
-/** Höchstens so viele Blöcke je Schritt: Danach darf der Tick an anderes denken. */
-const BITE = 2048;
-let bitten = 0;
-/** Füllt einen Quader in Bissen. */
-export function* put(dimension, x0, y0, z0, x1, y1, z1, what) {
-  const area = (x1 - x0 + 1) * (z1 - z0 + 1), high = Math.max(1, Math.floor(BITE / area));
-  for (let y = y0; y <= y1; y += high) {
-    const top = Math.min(y1, y + high - 1), count = area * (top - y + 1);
-    if (count === 1) dimension.setBlockPermutation({ x: x0, y, z: z0 }, what);
-    else dimension.fillBlocks(new BlockVolume({ x: x0, y, z: z0 }, { x: x1, y: top, z: z1 }), what);
-    // (jeder Aufruf kostet so viel wie acht Blöcke)
-    bitten += count + 8;
-    if (bitten >= BITE) {
-      bitten = 0;
-      yield;
-    }
-  }
-}
-
-/** Fasst gleiche Säulen zu Rechtecken zusammen und ruft `paint(x0, z0, x1, z1, i)`. `key(i)`: gleiche Zahl = gleiche Säule, NONE = keine. */
-export function* rectangles(key, paint) {
-  const keys = new Int32Array(COLUMNS);
-  for (let i = 0; i < COLUMNS; i++) keys[i] = key(i);
-  yield;
-  for (let x = 0; x < SIDE; x++) {
-    for (let z = 0; z < SIDE; z++) {
-      const i = x * SIDE + z, k = keys[i];
-      if (k === NONE) continue;
-      let wide = 1;
-      while (z + wide < SIDE && wide < 16 && keys[i + wide] === k) wide++;
-      let long = 1;
-      grow: while (x + long < SIDE && long < 16) {
-        for (let w = 0; w < wide; w++) if (keys[i + long * SIDE + w] !== k) break grow;
-        long++;
-      }
-      for (let l = 0; l < long; l++) keys.fill(NONE, i + l * SIDE, i + l * SIDE + wide);
-      yield* paint(x, z, x + long - 1, z + wide - 1, i);
-      z += wide - 1;
-    }
-  }
-}
-
 /**
- * Setzt eine Lage: Haut oben, darunter Boden, darunter Fels. `skins[n]` = { top, soil, depth, rock, floor }: `depth` Schichten Boden; `floor`:
- * unterste Schicht (bei festem Land), sonst Fels bis unten; `deep` = [Schichten, Block, Höhe]: So viele Schichten unten sind ein anderer Fels, und alles,
- * was unter dieser Höhe liegt.
+ * Schreibt eine Lage eines Chunks (0 … 15) auf die Tafel: Haut oben, darunter Boden, darunter Fels. `skins[n]` = { top, soil, depth, rock, floor }: `depth`
+ * Schichten Boden; `floor`: unterste Schicht (bei festem Land), sonst Fels bis unten; `deep` = [Schichten, Block, Höhe]: So viele Schichten unten sind ein
+ * anderer Fels, und alles, was unter dieser Höhe liegt. Was in allen Säulen derselbe Fels ist, kommt als ein Quader.
  */
-export function* lay(dimension, X, Z, layer, skins) {
-  const { top, low, skin } = layer;
-  const resolved = skins.map(s => ({ top: block(s.top), soil: block(s.soil ?? s.top), depth: s.depth ?? 3, rock: block(s.rock), floor: s.floor && block(s.floor), deep: s.deep && [s.deep[0], block(s.deep[1]), s.deep[2]] }));
-  yield* rectangles(i => (top[i] === NONE ? NONE : (top[i] + 64) * 65536 + (low[i] + 64) * 64 + skin[i]), function* (x0, z0, x1, z1, i) {
-    const s = resolved[skin[i]], t = top[i], b = low[i], put4 = (y0, y1, what) => put(dimension, X + x0, y0, Z + z0, X + x1, y1, Z + z1, what);
-    yield* put4(t, t, s.top);
-    const soil = Math.max(b, t - s.depth);
-    if (soil < t) yield* put4(soil, t - 1, s.soil);
-    let from = b;
-    if (s.floor && from < soil) yield* put4(from, from++, s.floor);
-    if (s.deep) {
-      const until = Math.min(soil, Math.max(b + s.deep[0], s.deep[2])) - 1;
-      if (until >= from) yield* put4(from, until, s.deep[1]);
-      from = Math.max(from, until + 1);
+export function* lay(slate, X, Z, { top, low, skin }, skins, chunk) {
+  const cx = (chunk >> 2) * 16, cz = (chunk & 3) * 16, kinds = new Map(), columns = [];
+  const look = n => {
+    let s = kinds.get(n);
+    if (!s) {
+      const { top: roof, soil = roof, depth = 3, rock, floor, deep } = skins[n];
+      kinds.set(n, (s = { top: slate.number(block(roof)), soil: slate.number(block(soil)), depth, rock: slate.number(block(rock)), floor: floor && slate.number(block(floor)), deep: deep && [deep[0], slate.number(block(deep[1])), deep[2]] }));
     }
-    if (from < soil) yield* put4(from, soil - 1, s.rock);
-  });
+    return s;
+  };
+  /** Der gemeinsame Quader je Fels: [Block, von, bis] */
+  const slabs = [[undefined, -999, 999], [undefined, -999, 999]], share = (k, what, from, to) => {
+    const slab = slabs[k];
+    slab[0] ??= what;
+    if (slab[0] !== what) slab[2] = -999;
+    slab[1] = Math.max(slab[1], from);
+    slab[2] = Math.min(slab[2], to);
+  };
+  for (let x = cx; x < cx + 16; x++) {
+    for (let z = cz; z < cz + 16; z++) {
+      const i = x * SIDE + z, t = top[i], b = low[i];
+      if (t === NONE) continue;
+      const s = look(skin[i]), px = X + x, pz = Z + z, soil = Math.max(b, t - s.depth);
+      slate.run(px, pz, t, t, s.top);
+      slate.run(px, pz, soil, t - 1, s.soil);
+      let from = b, until = b - 1;
+      if (s.floor && from < soil) slate.run(px, pz, from, from++, s.floor);
+      if (s.deep) {
+        until = Math.min(soil, Math.max(b + s.deep[0], s.deep[2])) - 1;
+        share(0, s.deep[1], from, until);
+      } else share(0, 0, 0, -999);
+      const rock = Math.max(from, until + 1);
+      share(1, s.rock, rock, soil - 1);
+      columns.push(px, pz, from, until, rock, soil - 1, s);
+    }
+    if ((x & 3) === 3) yield;
+  }
+  const whole = columns.length === 256 * 7;
+  for (const [n, [what, from, to]] of slabs.entries()) {
+    const slab = whole && to - from > 1;
+    if (slab) slate.slab(X + cx, from, Z + cz, X + cx + 15, to, Z + cz + 15, what);
+    for (let k = 0; k < columns.length; k += 7) {
+      const [low0, high0] = n ? [columns[k + 4], columns[k + 5]] : [columns[k + 2], columns[k + 3]], name = n ? columns[k + 6].rock : columns[k + 6].deep?.[1];
+      if (name === undefined || low0 > high0) continue;
+      if (!slab) slate.run(columns[k], columns[k + 1], low0, high0, name);
+      else {
+        slate.run(columns[k], columns[k + 1], low0, from - 1, name);
+        slate.run(columns[k], columns[k + 1], to + 1, high0, name);
+      }
+    }
+    yield;
+  }
 }

@@ -35,7 +35,8 @@ probe("Sternensturz", async ({ ok, equal, player, dimension, at, wait }) => {
   }
   // Enderauge: fliegt zum nächsten Sternensturz und bleibt dort liegen (oder zerspringt)
   const star = nearestStar(dimension, me.location), ring = placesNear(dimension, { x: 0, z: 0 }, 4000, "fallen_star", true).map(p => Math.round(Math.hypot(p.x, p.z)));
-  ok(star && ring.filter(far => far > 1000 && far < 3000).length >= 3, `drei Sternenstürze im Ring (${ring})`);
+  // (steht schon einer näher, etwa weil eine Karte dorthin wies, ersetzt er seinen Nachbarn im Ring)
+  ok(star && ring.filter(far => far < 3000).length >= 3, `drei Sternenstürze erreichbar (${ring})`);
   me.teleport({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { rotation: { x: -20, y: 0 } });
   me.setGameMode("Survival");
   await wait(5);

@@ -22,6 +22,9 @@ const PATIENCE_OF = { boden: 1, bau: 2 }, SPARE = 48;
 /** So viele Gebiete warten gerade auf Platz, je Geduld */
 const waiting = [0, 0, 0];
 
+/** Wartet jemand Ungeduldiges (Ankunft, Kampf, Dungeon), bis andere ihre Chunks freigeben? Dann sollen die sich beeilen. */
+export const pressed = () => waiting[0] > 0;
+
 /** Gerade ging es nicht (zu viele andere Gebiete, oder das Spiel kommt nicht nach): kein Fehler, nur später noch einmal versuchen. */
 export class NotNow extends Error {}
 

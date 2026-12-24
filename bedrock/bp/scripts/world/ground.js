@@ -1,7 +1,11 @@
 // Das Gelände lesen und ebnen: Wo ist der Boden unter Bäumen und Wasser, ist er natürlich, wie schräg ist er – und wie bekommt ein Bauwerk
 // einen Platz, der aussieht, als wäre er immer da gewesen (Fundament, sanfter Übergang ringsum, keine halben Bäume).
+//
+// Roden, Festigen und Ebnen schreiben auf eine Schiefertafel (slate.js): `clearTrees(tafel, …)`, `level(relief, …, { slate: tafel })` – gesetzt wird, wenn der
+// Aufrufer `tafel.carve()` laufen lässt. Mit einer Dimension statt einer Tafel (oder ohne) setzen sie gleich selbst.
 import { BlockVolume } from "@minecraft/server";
 import { boughs } from "./boughs.js";
+import { Slate } from "./slate.js";
 
 const AIR = "minecraft:air", WATER = "minecraft:water";
 /** Was auf dem Boden steht, aber nicht Boden ist */
@@ -151,24 +155,44 @@ const TREES = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry
   ["ancient", "charred", "glimmer", "shadow", "bleached", "ender"].flatMap(w => [`kingdomsatwar:${w}_log`, `kingdomsatwar:${w}_leaves`]));
 let felling, woods, leaves;
 
+/** Wie `fillBlocks` mit einem Filter, nur auf der Tafel: Was in dem Kasten zu `filter` passt, wird `what`. Was schon auf der Tafel steht, bleibt. */
+export function* sift(slate, x0, y0, z0, x1, y1, z1, what, filter, keep) {
+  const n = slate.number(what);
+  let work = 0;
+  for (let y = y0; y <= y1; y += 32) {
+    for (let x = x0; x <= x1; x += 16) {
+      for (let z = z0; z <= z1; z += 16) {
+        const box = new BlockVolume({ x, y, z }, { x: Math.min(x + 15, x1), y: Math.min(y + 31, y1), z: Math.min(z + 15, z1) });
+        for (const at of slate.dimension.getBlocks(box, filter, true).getBlockLocationIterator()) {
+          if (!slate.at(at.x, at.y, at.z) && (!keep || keep(at.x, at.y, at.z))) slate.run(at.x, at.z, at.y, at.y, n);
+          if (++work % 250 === 0) yield;
+        }
+        yield;
+      }
+    }
+  }
+}
+
 /** Holt die Bäume aus einem Kasten – nur Holz, Laub und Ranken, das Gelände bleibt. Zweige, die danach daneben in der Luft hingen, gehen mit. */
-export function* clearTrees(dimension, x0, y0, z0, x1, y1, z1, exists) {
+export function* clearTrees(target, x0, y0, z0, x1, y1, z1, exists) {
   if (!felling) {
     const all = TREES.filter(exists);
-    felling = { blockFilter: { includeTypes: all } };
+    felling = { includeTypes: all };
     woods = all.filter(id => /(_log|_wood|(crimson|warped)_stem)$/.test(id));
     leaves = all.filter(id => /leaves/.test(id));
   }
-  yield* fill(dimension, x0, y0, z0, x1, y1, z1, AIR, felling);
-  yield* boughs(dimension, [x0, y0, z0, x1, y1, z1], woods, leaves);
+  const slate = target instanceof Slate ? target : new Slate(target);
+  yield* sift(slate, x0, y0, z0, x1, y1, z1, AIR, felling);
+  yield* boughs(slate, [x0, y0, z0, x1, y1, z1], woods, leaves);
+  if (slate !== target) yield* slate.carve();
 }
 
-// (am Rand des Geladenen bleibt liegen, was liegt: Dort ist ohnehin schon wieder fester Fels)
-const FALLING = { ignoreChunkBoundErrors: true, blockFilter: { includeTypes: ["minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:suspicious_gravel", "minecraft:suspicious_sand"] } };
-/** Festigt den Fels rings um einen Hohlraum: Sonst rutscht der Kies darüber hinein, sobald der Raum entsteht. */
-export function* steady(dimension, x0, y0, z0, x1, y1, z1) {
-  if (y0 < 0) yield* fill(dimension, x0, y0, z0, x1, Math.min(y1, -1), z1, "minecraft:deepslate", FALLING);
-  if (y1 >= 0) yield* fill(dimension, x0, Math.max(y0, 0), z0, x1, y1, z1, "minecraft:stone", FALLING);
+const FALLING = { includeTypes: ["minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:suspicious_gravel", "minecraft:suspicious_sand"] };
+/** Festigt den Fels rings um einen Hohlraum: Sonst rutscht der Kies darüber hinein, sobald der Raum entsteht. (Am Rand des Geladenen bleibt liegen, was
+ *  liegt: Dort ist ohnehin schon wieder fester Fels.) */
+export function* steady(slate, x0, y0, z0, x1, y1, z1) {
+  if (y0 < 0) yield* sift(slate, x0, y0, z0, x1, Math.min(y1, -1), z1, "minecraft:deepslate", FALLING);
+  if (y1 >= 0) yield* sift(slate, x0, Math.max(y0, 0), z0, x1, y1, z1, "minecraft:stone", FALLING);
 }
 
 /** Womit ein Boden unter der obersten Schicht weitergeht. */
@@ -224,38 +248,55 @@ const smooth = t => t * t * (3 - 2 * t);
 /**
  * Ebnet den Bauplatz: Innerhalb des Grundrisses liegt der Boden danach auf `floor` (oberster Block), ringsum geht er über `margin` Blöcke sanft
  * in das Gelände über. Hügel werden abgetragen, Senken aufgefüllt – mit dem, was dort ohnehin liegt. `fluid`: womit Abgetragenes gefüllt wird
- * (unter Wasser: Wasser). `base`: woraus unter dem Bauwerk ein Sims wächst, wo gar kein Boden ist (Rand einer Insel im End).
+ * (unter Wasser: Wasser). `base`: woraus unter dem Bauwerk ein Sims wächst, wo gar kein Boden ist (Rand einer Insel im End). `slate`: die Tafel.
  */
-export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, clear = 0, sea, base } = {}) {
-  const { cells, wide, long, x0, z0, far } = distances(rows, margin);
-  const dimension = relief.dimension;
+export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, clear = 0, sea, base, slate: given } = {}) {
+  const { cells, wide, long, x0, z0, far } = distances(rows, margin), slate = given ?? new Slate(relief.dimension), empty = slate.number(fluid);
+  /** Wo im Grundriss über dem neuen Boden noch etwas stehen könnte: 1 bis `clear`, 2 zwei Lagen höher (dort wurde abgetragen) */
+  const above = new Uint8Array(clear ? wide * long : 0), shared = slate.columns.size > 0;
   let work = 0;
   for (let j = 0; j < long; j++) {
     for (let i = 0; i < wide; i++) {
       const d = cells[j * wide + i];
       if (d >= far) continue;
       const x = ox + x0 + i, z = oz + z0 + j, g = relief.at(x, z);
-      if (++work % 12 === 0) yield;
+      if (++work % 24 === 0) yield;
       const inside = d <= 1;
       if (!g) {
-        if (inside && base) dimension.fillBlocks(new BlockVolume({ x, y: floor - 2 - ((x * 7 + z * 13) & 3), z }, { x, y: floor, z }), base);
+        if (inside && base) slate.run(x, z, floor - 2 - ((x * 7 + z * 13) & 3), floor, base);
         continue;
       }
       let target = inside ? floor : Math.round(floor + (g.y - floor) * smooth(d / far));
       // ein Ufer bleibt ein Ufer: außerhalb des Grundrisses wird Wasser nicht zugeschüttet
       if (!inside && g.water && fluid === AIR && target > g.y && (sea === undefined || target <= sea)) target = g.y;
       if (target === g.y) {
-        if (inside && clear) dimension.fillBlocks(new BlockVolume({ x, y: floor + 1, z }, { x, y: floor + clear, z }), fluid);
+        if (inside && clear) above[j * wide + i] = 1;
         continue;
       }
       const soil = under(g.id);
       if (target > g.y) {
-        if (soil !== g.id) dimension.setBlockType({ x, y: g.y, z }, soil);
-        if (target - g.y > 1) dimension.fillBlocks(new BlockVolume({ x, y: g.y + 1, z }, { x, y: target - 1, z }), soil);
+        if (soil !== g.id) slate.run(x, z, g.y, g.y, soil);
+        slate.run(x, z, g.y + 1, target - 1, soil);
       } else {
-        dimension.fillBlocks(new BlockVolume({ x, y: target + 1, z }, { x, y: Math.max(g.y, inside ? floor + clear : g.y) + 2, z }), fluid);
+        slate.run(x, z, target + 1, g.y + 2, empty);
+        if (inside && clear) above[j * wide + i] = 2;
       }
-      dimension.setBlockType({ x, y: target, z }, g.water && g.id === "minecraft:dirt" && target >= (sea ?? 62) ? "minecraft:grass_block" : g.id);
+      slate.run(x, z, target, target, g.water && g.id === "minecraft:dirt" && target >= (sea ?? 62) ? "minecraft:grass_block" : g.id);
     }
   }
+  if (clear) {
+    // was der Übergang des Nachbarhauses hier schon aufgeschüttet hat, kommt auch wieder fort
+    for (let i = 0; shared && i < above.length; i++) {
+      if (!above[i]) continue;
+      const x = ox + x0 + (i % wide), z = oz + z0 + Math.floor(i / wide), top = floor + clear + (above[i] === 2 ? 2 : 0);
+      for (let y = floor + 1; y <= top; y++) if (slate.at(x, y, z)) slate.run(x, z, y, y, empty);
+      if (++work % 40 === 0) yield;
+    }
+    const [west, north] = [ox + x0, oz + z0], keep = (x, y, z) => {
+      const mark = above[(z - north) * wide + x - west];
+      return mark === 2 || (mark === 1 && y <= floor + clear);
+    };
+    yield* sift(slate, west + margin - 1, floor + 1, north + margin - 1, west + wide - margin, floor + clear + 2, north + long - margin, empty, { excludeTypes: [AIR] }, keep);
+  }
+  if (!given) yield* slate.carve();
 }

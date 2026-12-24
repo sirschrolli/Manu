@@ -38,6 +38,15 @@ function* around(x, z, area, size) {
   yield [Math.round((area.x0 - size[0] + area.x1 - size[2]) / 2), Math.round((area.z0 - size[1] + area.z1 - size[3]) / 2)];
 }
 
+/** Rückt einen Ort so (höchstens acht Blöcke), dass die Kacheln auf dem Raster der Chunks liegen: Dann berührt jede nur halb so viele 16er-Würfel, und die
+ *  Geräte der Spieler haben halb so viel neu zu zeichnen. `corner`: wo die erste Kachel beginnt; was nicht in low … high passt, bleibt, wo es ist. */
+export function align(v, corner, low, high) {
+  const near = Math.round((v + corner) / 16) * 16 - corner;
+  return [near, near < v ? near + 16 : near - 16].find(n => n >= low && n <= high) ?? v;
+}
+/** Am Ufer, an Kanten und in Höhlen zählt jeder Block, da wird nicht gerückt. */
+const LOOSE = new Set(["land", "rock", "seabed", "water", "air"]);
+
 /** Himmelsrichtungen der vier Drehungen: wohin zeigt die Seeseite (im Muster nach Süden)? */
 const SEAWARD = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
@@ -57,7 +66,11 @@ export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0,
     const spec = site.variants[v], size = span(spec);
     if (area.x1 - area.x0 < size[2] - size[0] || area.z1 - area.z0 < size[3] - size[1]) continue;
     for (const [cx, cz] of around(x, z, area, size)) {
-      const px = Math.max(area.x0 - size[0], Math.min(area.x1 - size[2], cx)), pz = Math.max(area.z0 - size[1], Math.min(area.z1 - size[3], cz));
+      let px = Math.max(area.x0 - size[0], Math.min(area.x1 - size[2], cx)), pz = Math.max(area.z0 - size[1], Math.min(area.z1 - size[3], cz));
+      if (spec.tiles && LOOSE.has(site.ground) && site.world !== "nether") {
+        px = align(px, spec.tiles[0][0], area.x0 - size[0], area.x1 - size[2]);
+        pz = align(pz, spec.tiles[0][2], area.z0 - size[1], area.z1 - size[3]);
+      }
       const found = yield* test({ kind, site, spec, size, dimension, relief, x: px, z: pz, must });
       yield;
       if (!found) continue;
