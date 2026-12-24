@@ -136,9 +136,15 @@ class Context:
     main = ROOT / "src/main/resources"
     generated = ROOT / "src/generated/resources"
 
+    @cached_property
+    def bases(self) -> tuple:
+        """Alle Quellen im Format der Java-Mod, die letzte gewinnt: erst sie selbst, dann was es nur in Bedrock gibt (dazu.py)."""
+        from . import dazu
+        return self.main, self.generated, dazu.folder(lambda: self._java_values, self.main, self.generated)
+
     def source(self, path: str) -> Path | None:
-        """Eine Datei der Java-Mod, etwa „assets/kingdomsatwar/textures/item/coin.png“ (erst von Hand, dann erzeugt)."""
-        for base in (self.main, self.generated):
+        """Eine Datei der Java-Mod, etwa „assets/kingdomsatwar/textures/item/coin.png“ (erst unsere eigenen, dann von Hand, dann erzeugt)."""
+        for base in (self.bases[2], self.main, self.generated):
             if (base / path).is_file():
                 return base / path
         return None
@@ -146,16 +152,31 @@ class Context:
     def data(self, kind: str) -> dict:
         """Alle JSON-Dateien eines Ordners unter data/kingdomsatwar, Schlüssel ohne Endung: data("recipe")["steel_sword"]."""
         found = {}
-        for base in (self.main, self.generated):
+        for base in self.bases:
             folder = base / "data" / MOD / kind
             for file in sorted(folder.rglob("*.json")) if folder.is_dir() else ():
                 found[file.relative_to(folder).with_suffix("").as_posix()] = json.loads(file.read_text(encoding="utf-8"))
         return found
 
     @cached_property
-    def _values(self):
+    def _java_values(self):
         with tarfile.open(BEDROCK / "export/werte.tar.xz") as tar:
             return {Path(m.name).stem: json.load(io.TextIOWrapper(tar.extractfile(m), "utf-8")) for m in tar if m.name.endswith(".json")}
+
+    @cached_property
+    def _values(self):
+        """Die Werte der Java-Mod und, dahinter, die der Dinge, die es nur in Bedrock gibt."""
+        values, more = dict(self._java_values), {k: json.loads((self.bases[2] / f"werte/{k}.json").read_text(encoding="utf-8")) for k in ("items", "blocks", "tabs")}
+        values["items"], values["blocks"] = {**values["items"], **more["items"]}, {**values["blocks"], **more["blocks"]}
+        tabs = [{**tab, "items": list(tab["items"])} for tab in values["tabs"]]
+        for tab in tabs:
+            last = {}
+            for after, new in more["tabs"].get(tab["id"], ()):
+                near = last.get(after, after)
+                tab["items"].insert(tab["items"].index(near) + 1 if near in tab["items"] else len(tab["items"]), new)
+                last[after] = new
+        values["tabs"] = tabs
+        return values
 
     @property
     def items(self) -> dict:
@@ -186,7 +207,8 @@ class Context:
 
     @cached_property
     def java_lang(self) -> dict:
-        return {code: json.loads(self.source(f"assets/{MOD}/lang/{name}.json").read_text(encoding="utf-8"))
+        return {code: {k: v for base in self.bases if (base / f"assets/{MOD}/lang/{name}.json").is_file()
+                       for k, v in json.loads((base / f"assets/{MOD}/lang/{name}.json").read_text(encoding="utf-8")).items()}
                 for code, name in (("de_DE", "de_de"), ("en_US", "en_us"))}
 
     def name(self, key: str, code="de_DE") -> str | None:

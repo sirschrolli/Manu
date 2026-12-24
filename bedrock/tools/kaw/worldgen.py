@@ -4,7 +4,7 @@ Quelle sind die Dateien der Java-Mod (worldgen/feature, worldgen/placed_feature,
 sagt, was gesetzt wird, eine „feature_rule“, in welchem Biom, wie oft und wo im Chunk. Die Zahlen sind dieselben wie in Java."""
 from __future__ import annotations
 
-from . import blockbehaviour, worldbiomes
+from . import blockbehaviour, dazu_erze, worldbiomes
 from .blockstates import bedrock_state
 from .common import MOD
 from .worldbiomes import where
@@ -97,8 +97,9 @@ class World:
             "y": _triangle(low, high) if height["type"].endswith("trapezoid") else _uniform(low, high)})
 
     def ores(self) -> None:
-        for name in ("carbon", "gemstone", "konterit", "aetherit", "draconium", "wyvernit", "mithril", "rock_salt"):
-            self.ore("ore_" + name, where(self.biomes_of("ore_" + name)))
+        for name in ("ore_carbon", "ore_gemstone", "ore_konterit", "ore_aetherit", "ore_draconium", "ore_wyvernit", "ore_mithril", "ore_rock_salt", *dazu_erze.VEINS):
+            biomes = self.biomes_of(name)
+            self.ore(name, where(*([biomes] if isinstance(biomes, str) else biomes)))
         self.ore("ore_echo_crystal", where("deep_dark"))
         self.ore("ore_fire_opal", where("nether"))
         self.ore("ore_phasit", where("the_end"), OUTER_END)

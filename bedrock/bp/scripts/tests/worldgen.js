@@ -95,7 +95,7 @@ probe("Kein Land für Standard-Bauwerke", async ({ ok, dimension }) => {
   for (const id of ["plains", "forest", "ocean", "deep_dark"]) ok(!!dimension.calculateClosestBiomeFromSeed({ x: 0, y: 0, z: 0 }, `minecraft:${id}`, { boundingSize: { x: 4096, y: 256, z: 4096 } }), `${id} ist nicht zu finden`);
 }, { seconds: 120 });
 
-const ORES = ["carbon", "gemstone", "konterit", "aetherit", "draconium", "mithril", "rock_salt"].flatMap(n => [`${MOD}${n}_ore`, `${MOD}deepslate_${n}_ore`]);
+const ORES = ["carbon", "gemstone", "konterit", "aetherit", "draconium", "mithril", "rock_salt", "tin", "titanium", "ruby", "sapphire"].flatMap(n => [`${MOD}${n}_ore`, `${MOD}deepslate_${n}_ore`]);
 const PLANTS = ["lavender", "garden_rose", "fire_lily", "frost_flower", "moonflower", "rice", "strawberry_bush", "mint_bush", "heart_crystal_formation", "mana_crystal_formation"].map(n => MOD + n);
 
 /** Die Baum-Features von Minecraft tragen unsere Gestalt (tools/kaw/trees.py) – mit so viel Laub, wie das Spiel seinen eigenen nie gibt. */
@@ -154,7 +154,7 @@ probe("Erze", async ({ ok, dimension }) => {
   }
   console.warn(`[KAW] ERZE je Chunk (${chunks} Chunks): ${[...all].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${short(k)} ${(n / chunks).toFixed(2)}`).join(", ")}`);
   console.warn(`[KAW] OFFEN: ${[...open].map(([k, [n, m]]) => `${k} ${m} von ${n}`).join(", ")}`);
-  for (const n of ["carbon", "gemstone", "aetherit", "draconium", "mithril", "rock_salt"]) ok((all.get(`${MOD}${n}_ore`) ?? 0) + (all.get(`${MOD}deepslate_${n}_ore`) ?? 0) > 0, `kein ${n}`);
+  for (const n of ["carbon", "gemstone", "aetherit", "draconium", "mithril", "rock_salt", "tin", "titanium", "ruby", "sapphire"]) ok((all.get(`${MOD}${n}_ore`) ?? 0) + (all.get(`${MOD}deepslate_${n}_ore`) ?? 0) > 0, `kein ${n}`);
 }, { seconds: 240 });
 
 /** Eine äußere Insel: Je nach Weltsamen ist an derselben Stelle Land oder Leere. */

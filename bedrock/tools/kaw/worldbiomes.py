@@ -19,7 +19,7 @@ NAMES = {
 OWN = ("ash_fields", "frost_peaks", "storm_coast", "primeval_forest", "rock_gorges", "coral_coast", "royal_meadows", "mist_moor")
 _SNOWY = ["snowy_beach", "snowy_plains", "ice_spikes", "snowy_taiga", "grove", "snowy_slopes", "jagged_peaks", "frozen_peaks", "kaw:frost_peaks"]
 _SWAMP = ["swamp", "mangrove_swamp", "kaw:mist_moor"]
-#: Biom-Merkmale der Java-Mod -> Biome („kaw:“ = eigenes); „*“ = überall in dieser Welt
+#: Biom-Merkmale der Java-Mod -> Biome („kaw:“ = eigenes; „*ocean“ = alles, was in Bedrock dieses Merkmal trägt) oder eine ganze Welt
 TAGS = {
     "minecraft:is_overworld": "overworld", "minecraft:is_nether": "nether", "minecraft:is_end": "the_end",
     "minecraft:is_mountain": ["meadow", "frozen_peaks", "jagged_peaks", "stony_peaks", "snowy_slopes", "cherry_grove", "kaw:frost_peaks"],
@@ -27,7 +27,7 @@ TAGS = {
                             "kaw:primeval_forest"],
     "minecraft:is_savanna": ["savanna", "savanna_plateau", "windswept_savanna", "kaw:rock_gorges"],
     "c:is_plains": ["plains", "sunflower_plains", "kaw:royal_meadows"], "c:is_snowy": _SNOWY, "c:is_swamp": _SWAMP,
-    f"{MOD}:has_will_o_wisps": [*_SWAMP, "dark_forest", "pale_garden"],
+    f"{MOD}:has_will_o_wisps": [*_SWAMP, "dark_forest", "pale_garden"], "minecraft:is_badlands": ["*mesa"], "minecraft:is_ocean": ["*ocean"],
 }
 
 
@@ -68,8 +68,8 @@ def where(*biomes) -> list:
         if isinstance(found, str):      # die ganze Welt
             return [_test(found)]
         names += found
-    choices = []
-    for name in dict.fromkeys(bedrock_biome(b) for b in names):
+    choices = [_test(b[1:]) for b in names if b.startswith("*")]
+    for name in dict.fromkeys(bedrock_biome(b) for b in names if not b.startswith("*")):
         space, short = name.split(":")
         tests = [_test(t) for t in ([f"kaw_{short}"] if space == MOD else MARKS.get(short, short).split())]
         choices.append(tests[0] if len(tests) == 1 else {"all_of": tests})

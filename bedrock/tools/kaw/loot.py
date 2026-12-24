@@ -492,8 +492,9 @@ class Loot:
     # ---------------------------------------------------------------- Blöcke
     def tool_needed(self) -> dict:
         """Block -> Bedingung für das richtige Werkzeug (nur bei Blöcken, die ohne es nichts geben)."""
-        folder = self.ctx.generated / "data/minecraft/tags/block"
-        members = lambda path: {v if isinstance(v, str) else v["id"] for v in json.loads((folder / path).read_text(encoding="utf-8"))["values"]} if (folder / path).is_file() else set()  # noqa: E731
+        folders = [base / "data/minecraft/tags/block" for base in self.ctx.bases]
+        members = lambda path: {v if isinstance(v, str) else v["id"] for f in folders if (f / path).is_file()  # noqa: E731
+                                for v in json.loads((f / path).read_text(encoding="utf-8"))["values"]}
         tools = {t: members(f"mineable/{t}.json") for t in ("pickaxe", "axe", "shovel", "hoe")}
         tiers = {t: members(f"needs_{t}_tool.json") for t in ("stone", "iron", "diamond")}
         order = ["wooden", "golden", "stone", "copper", "iron", "diamond", "netherite"]

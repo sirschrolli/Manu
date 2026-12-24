@@ -27,7 +27,7 @@ except ImportError:
 FORMAT = "1.26.70"
 #: Gruppen im Kreativ-Inventar: Kategorie, Schlüssel, Bild, Muster (der Name muss ganz passen), deutsch, englisch – die erste passende zählt
 GROUPS = [
-    ("nature", "ores", "draconium_ore", r".*_ore", "Erze", "Ores"),
+    ("nature", "ores", "draconium_ore", r".*_ore|dragon_fossil", "Erze", "Ores"),
     ("construction", "stairs", "medieval_stone_stairs", r".*_stairs", "Treppen", "Stairs"),
     ("construction", "slabs", "medieval_stone_slab", r".*_slab", "Stufen", "Slabs"),
     ("construction", "walls", "medieval_stone_wall", r".*_(wall|battlement)(?<!dart_wall)", "Mauern und Zinnen", "Walls and Battlements"),
@@ -39,7 +39,7 @@ GROUPS = [
     ("construction", "roofs", "red_roof_tiles", r".*(roof(_tiles)?|shingles|plaster)", "Dächer und Putz", "Roofs and Plaster"),
     ("construction", "lights", "steel_lantern", r".*(_lantern|_sconce)|chandelier", "Laternen und Leuchter", "Lanterns and Chandeliers"),
     ("nature", "treasure", "draconium_block", r"(meteoric_iron|carbon|gemstone|konterit|aetherit|draconium|wyvernit|steel|mithril|salt|rose_quartz|sea_silver|chaos_iron|fire_opal"
-     r"|phasit|echo_crystal|moonsilver|nightsteel|soul_crystal|abyssite|dusk_quartz|sky_iron|chronit|aquamarine|moonstone|gold_leaf|nacre)_block", "Metall und Edelstein",
+     r"|phasit|tin|bronze|titanium|ruby|sapphire|echo_crystal|moonsilver|nightsteel|soul_crystal|abyssite|dusk_quartz|sky_iron|chronit|aquamarine|moonstone|gold_leaf|nacre)_block", "Metall und Edelstein",
      "Metal and Gems"),
     ("nature", "nests", "fire_dragon_egg", r".*_dragon_egg|spider_eggs|.*_cocoon|weaver_nest|silk_(block|strands)|moth_silk|star_(silk|weave|web)", "Eier, Nester und Seide",
      "Eggs, Nests and Silk"),

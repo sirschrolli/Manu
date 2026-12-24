@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from . import attach, swing
 from .common import MOD
+from .dazu_erze import ORBS
 from .equipment import RIGHT, SPOTS, Equipment, display, pulled
 from .itemmodel import save, tint
 from .itemrender import flat
@@ -156,6 +157,8 @@ def ore_experience(ctx) -> dict:
         if fixed := re.search(r"static DeferredBlock<DropExperienceBlock> ore\(String name, boolean deep\).*?UniformInt\.of\((\d+), (\d+)\)", text, re.S):
             found += [(name, *fixed.groups()) for name in re.findall(r'= ore\("(\w+_ore)", (?:true|false)\)', text)]
         out |= {f"{MOD}:{name}": [int(low), int(high)] for name, low, high in found}
+    for name, span in ORBS.items():
+        out |= {full: list(span) for full in (f"{MOD}:{name}", f"{MOD}:deepslate_{name}") if full in ctx.blocks}
     return out
 
 

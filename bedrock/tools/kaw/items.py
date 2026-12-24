@@ -373,9 +373,12 @@ def totem_lines(name: str, item: dict) -> dict:
 def java_tags(ctx) -> dict:
     """Alle Gegenstands-Merkmale, die die Java-Mod füllt (eigene, „c:“ und „minecraft:“)."""
     found = {}
-    for folder in sorted((ctx.generated / "data").iterdir()):
-        for file in sorted((folder / "tags/item").rglob("*.json")):
-            found[f"{folder.name}:{file.relative_to(folder / 'tags/item').with_suffix('').as_posix()}"] = json.loads(file.read_text(encoding="utf-8"))
+    for base in ctx.bases[1:]:
+        for folder in sorted((base / "data").iterdir()):
+            for file in sorted((folder / "tags/item").rglob("*.json")):
+                tag = json.loads(file.read_text(encoding="utf-8"))
+                old = found.setdefault(f"{folder.name}:{file.relative_to(folder / 'tags/item').with_suffix('').as_posix()}", {"values": []})
+                old.update({**tag, "values": old["values"] + [v for v in tag["values"] if v not in old["values"]]})
     return found
 
 

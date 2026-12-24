@@ -309,12 +309,12 @@ def java_tags(ctx, kind="block") -> dict:
     """Alle Merkmale (Tags), die die Java-Mod füllt – eigene, „c:“ und „minecraft:“ –, unaufgelöst; `kind`: block oder item."""
     if kind not in _CACHE:
         found = {}
-        for base in (ctx.main, ctx.generated):
+        for base in ctx.bases:
             for space in sorted((base / "data").iterdir()):
                 folder = space / "tags" / kind
                 for file in sorted(folder.rglob("*.json")):
                     values = json.loads(file.read_text(encoding="utf-8"))["values"]
-                    found[f"{space.name}:{file.relative_to(folder).with_suffix('').as_posix()}"] = [v if isinstance(v, str) else v["id"] for v in values]
+                    found.setdefault(f"{space.name}:{file.relative_to(folder).with_suffix('').as_posix()}", []).extend(v if isinstance(v, str) else v["id"] for v in values)
         _CACHE[kind] = found
     return _CACHE[kind]
 

@@ -11,6 +11,7 @@ import re
 
 from . import hero_art, hero_pack, hero_ui, window_ui, worn_ui
 from .common import BEDROCK, MOD
+from .dazu_erze import PRECIOUS
 
 JAVA = "src/main/java/io/github/sirschrolli/kingdomsatwar/"
 #: Bilder von Minecraft, die in Bedrock anders heißen als der Gegenstand in Java (sonst: textures/items/<name> oder textures/blocks/<name>).
@@ -266,7 +267,7 @@ VANILLA_TRAITS = {
 def tag(ctx, path: str, seen=()) -> set[str]:
     """Alle Einträge eines Merkmals (Tags) der Java-Mod, „c/tags/entity_type/bosses“ – Verweise auf andere aufgelöst."""
     out = set()
-    for base in (ctx.main, ctx.generated):
+    for base in ctx.bases:
         file = base / "data" / (path + ".json")
         if not file.is_file():
             continue
@@ -364,7 +365,7 @@ def ore_table(ctx, level) -> dict:
                 out[f"minecraft:deepslate_{name}"] = [points, need]
             if name == "redstone_ore":
                 out["minecraft:lit_redstone_ore"] = out["minecraft:lit_deepslate_redstone_ore"] = [points, need]
-    groups = {8: ("draconium",), 5: ("gemstone", "aetherit", "wyvernit"), 1: ("carbon",)}
+    groups = {8: ("draconium",), 5: ("gemstone", "aetherit", "wyvernit", *PRECIOUS), 1: ("carbon", "tin")}
     points = {}
     for value, names in groups.items():
         for name in names:
