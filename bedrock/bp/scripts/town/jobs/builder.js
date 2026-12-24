@@ -21,6 +21,15 @@ import { corvee } from "../reign.js";
 
 const REACH = 4, UP = 4, DOWN = 3, WINDOW = 140, LOAD = 256, AHEAD = 640, MAX_SCAFFOLD = 28;
 const SCAFFOLD = "kingdomsatwar:builder_scaffold";
+/**
+ * Ein Schlag alle halbe Sekunde, für alle Baumeister im selben Takt, und jeder setzt so viele Blöcke, wie sonst einzeln gekommen wären (einer je drei Ticks,
+ * auf eiligen Baustellen zwei bis gut drei je Tick) – möglichst im selben 16er-Würfel: Jeder Tick, in dem sich in einem Würfel etwas ändert, lässt ihn auf den
+ * Geräten der Spieler neu zeichnen. So sind es zwei Mal je Sekunde statt sieben.
+ */
+const BEAT = 10, PER_BLOCK = 3, FAST = 2, FAST_GREAT = 10 / 3;
+/** Ticks bis zum nächsten Schlag. Auf eiligen Baustellen schlägt jeder für sich: Zusammen setzten sie sonst hundert Blöcke in einem Tick. */
+const beat = (body, site) => BEAT - ((system.currentTick + (site.fast ? Number(String(body.id).slice(-2)) || 0 : 0)) % BEAT);
+const sameCube = (a, b) => a.x >> 4 === b.x >> 4 && a.y >> 4 === b.y >> 4 && a.z >> 4 === b.z >> 4;
 /** Für Proben: was der Baumeister alles getan hat. */
 export const tally = { placed: 0, far: 0, climbs: 0, raises: 0, fetches: 0, stands: 0, waits: 0 };
 
@@ -109,8 +118,8 @@ function* clearing(body, work) {
   const { entity } = body, { dimension } = work;
   hold(body, "minecraft:iron_shovel");
   body.phase = "räumt";
-  const wide = work.parts ? 9 : 5, many = work.parts ? 30 : 5;            // auf einer Großbaustelle räumt eine ganze Kolonne
-  let credit = 0;
+  const wide = work.parts ? 9 : 5, many = work.parts ? 6 : 1;             // je Tick; auf einer Großbaustelle räumt eine ganze Kolonne
+  let credit = 0, last = system.currentTick - BEAT / 2;
   while (work.clear?.length) {
     if (work.town.sites[0] !== work.site || work.parts && !work.loaded) return;
     const at = work.clear[0], feet = feetOf(entity);
@@ -121,7 +130,8 @@ function* clearing(body, work) {
     }
     lookAt(body, at);
     gesture(entity, "work");
-    credit += body.pace * many;
+    credit += body.pace * many * Math.min(BEAT, system.currentTick - last);
+    last = system.currentTick;
     let loud = true;
     for (; credit >= 1 && work.clear.length; credit--) {
       const next = work.clear.findIndex(p => p.y === at.y && Math.hypot(p.x - at.x, p.z - at.z) < wide), p = work.clear.splice(Math.max(0, next), 1)[0];
@@ -132,7 +142,7 @@ function* clearing(body, work) {
       tear(work.town, work.site, block, { id: block.typeId, material: -1 });
       if (Math.random() < 0.3) dust(dimension, p, 1);
     }
-    yield 5;
+    yield beat(body, work.site);
   }
 }
 
@@ -140,17 +150,22 @@ function* clearing(body, work) {
 /** Würde er sich selbst einmauern? (Auf den Block an seinen Füßen steigt er hinauf.) */
 const inMyWay = (work, step, feet) => !work.isColumn(step.i) && step.x === feet.x && step.z === feet.z && step.y === feet.y + 1;
 
-/** Der nächste Schritt in Reichweite: der erste der Front, der nicht vergeben ist und dessen Nachbarn schon stehen. */
-function pick(body, work) {
+/** Der nächste Schritt in Reichweite: der erste der Front, der nicht vergeben ist und dessen Nachbarn schon stehen – nach `last` erst die im selben Würfel. */
+function pick(body, work, last) {
   const feet = feetOf(body.entity);
+  let elsewhere = false;
   for (let k = 0; k < work.front.length; k++) {
     const step = work.front[k], other = work.taken.get(step.i);
     if (other !== undefined && other !== body.id || !reaches(feet, step) || inMyWay(work, step, feet) || work.early(step) || lacksItem(work.town, step)) continue;
+    if (last && !sameCube(step, last)) {
+      elsewhere = true;
+      continue;
+    }
     if (work.needs(step.i)) return step;
     work.finish(step.i);                                                  // hat sich schon erledigt
     k--;
   }
-  return undefined;
+  return elsewhere ? pick(body, work) : undefined;
 }
 /** Wohin als Nächstes? Mehrere Baumeister fangen an verschiedenen Stellen an. */
 function target(body, work) {
@@ -160,7 +175,7 @@ function target(body, work) {
 
 function* raising(body, work) {
   const { entity, me, town } = body, { site } = work, has = m => m < 0 || me.mat?.[m] > 0;
-  let credit = 0, far = 0;
+  let credit = 0, far = 0, last = system.currentTick - PER_BLOCK;
   body.idle = undefined;
   for (;;) {
     if (town.sites[0] !== site) return;                                   // vorgezogen, aufgegeben oder fertig
@@ -221,18 +236,20 @@ function* raising(body, work) {
     body.phase = near ? "setzt" : "setzt von fern";
     lookAt(body, step);
     gesture(entity, "work");
-    credit = Math.min(3, credit + (body.pace ?? 1) * (corvee(town) ? 1.5 : 1));
+    const ticks = Math.min(BEAT, system.currentTick - last);
+    last = system.currentTick;
+    credit = Math.min(2 * BEAT / PER_BLOCK, credit + (body.pace ?? 1) * (corvee(town) ? 1.5 : 1) * ticks / PER_BLOCK);
     let loud = true;
-    for (let most = site.fast ? work.parts ? 20 : 12 : Math.floor(credit); most > 0 && step; most--) {
+    for (let most = site.fast ? Math.ceil(ticks * (work.parts ? FAST_GREAT : FAST)) : Math.floor(credit); most > 0 && step; most--) {
       lay(body, work, step.i, loud);
       if (!site.fast) credit--;
       loud = false;
       if (most > 1) {
-        step = pick(body, work);
+        step = pick(body, work, step);
         if (step && !has(step.m)) step = undefined;
       }
     }
-    yield site.fast ? 6 : 3;
+    yield beat(body, site);
   }
 }
 

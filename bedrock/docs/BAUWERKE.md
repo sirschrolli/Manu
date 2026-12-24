@@ -39,6 +39,8 @@ await withLoaded(dimension, { x0: 60, z0: -100, x1: 140, z1: -20 }, async () => 
 - Vor jedem größeren Setzen steht `yield* turn(dimension, x, z, würfel)` (`world/pace.js`). Alles zusammen ändert so im Umkreis von 160 Blöcken um einen Spieler
   höchstens rund zwanzig Würfel je Sekunde, weiter weg achtzig. In den eigenen Welten sind es immer achtzig (das Land entsteht dort im Dunst am Horizont), und
   wer im Dunkeln auf seine Ankunft wartet, bekommt so viel, wie die Zeit hergibt.
+- Pflanzen, deren Boden getauscht wird, verschwinden im selben Tick vorweg (`weed` in `world/ground.js`, `slate.pluck`). Sonst fallen sie als Gegenstände
+  herunter und liegen fünf Minuten da, sobald jemand kommt: Um ein frisches Dorf waren es fast siebenhundert (`TESTS=liegt_herum`).
 - Bauwerke rücken bei der Platzsuche um bis zu acht Blöcke auf das Raster der Chunks (`align` in `world/spot.js`): Eine Kachel berührt dann im Schnitt fünf
   Würfel statt zehn.
 - Eine einzelne Kachel: `world.structureManager.place("kaw:site/crypt_0_3", dimension, ecke)`; die Ecken stehen in `SITES[art].variants[n].tiles`.
@@ -102,6 +104,8 @@ sonst lägen sie hinter dem Dunst. Höhlen gibt es dort nicht. Der Abgrund beste
 Leere Stellen einer Struktur lassen die Welt, wie sie ist, und die Nachbarn reagieren wie immer: Sand rutscht nach, Schnee ohne Boden verschwindet
 (`TESTS=kladde` misst das nach).
 
+In leeren eigenen Welten führt das Spiel keine Regeln aus `feature_rules` aus (gemessen am 24.12.2026): Boden, Wasser und Bewuchs muss dort das Script setzen.
+
 Ein Handy braucht das Drei- bis Fünffache. Deshalb hat keine Kachel mehr als rund 3.000 gesetzte Blöcke, und kein Füllen mehr als 4.096.
 
 Stolpersteine: `Block.isSolid` gibt es nur in Versuchsfassungen (sonst immer undefined); ob man auf einem Block stehen kann, sagt `isFirm` aus
@@ -124,6 +128,8 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 - `SAMEN=4711 TESTS=samen` (15 Minuten): alle Arten der Oberwelt, des Nethers und des Ends auf einem fremden Weltsamen – zu finden, gebaut, auf festem Grund.
 - `TESTS=rennen` und `TESTS=rennen_welten` (je sieben Minuten): was das Bauen den Geräten zumutet, während jemand rennt – Aufrufe und neu zu zeichnende Würfel je
   Sekunde, Ticks über 75 ms, und ob das Land der eigenen Welten schnell genug kommt.
+- `TESTS=liegt_herum` was nach dem Bauen als Gegenstand herumliegt; `TESTS=last_siedlung` (zwölf Minuten) was eine arbeitende Siedlung, ein Dorf und eine Burg
+  den Geräten zumuten: Aufrufe, Würfel, Wesen in Bewegung, Gegenstände am Boden. `TESTS=langsam,rennen` nennt jeden Schritt, der zu lange dauert.
 - `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.
 
 ## Alle Arten

@@ -3,7 +3,7 @@
 // (jemand steht verkeilt), geht sie trotzdem weiter.
 import { ItemStack, system, world } from "@minecraft/server";
 import { t, tell } from "../core/text.js";
-import { job } from "../core/time.js";
+import { turn, work as paced } from "../world/pace.js";
 import { bodyOfPerson, citizensOf } from "./citizens.js";
 import { cropsOf } from "./jobs/farmer.js";
 import { put } from "./jobs/goods.js";
@@ -40,9 +40,9 @@ export function ready(town) {
   return true;
 }
 
-/** Holt nach, was zwischen zwei Zeitpunkten geschehen wäre. */
+/** Holt nach, was zwischen zwei Zeitpunkten geschehen wäre – nach und nach (pace.js: turn), denn wer heimkommt, sieht zu: Tausend Blöcke auf einmal ruckelten. */
 export function catchUp(town, from, to) {
-  job(run(town, from, to), "Nachholen");
+  paced(run(town, from, to), "Nachholen");
 }
 
 export function* run(town, from, to) {
@@ -95,8 +95,9 @@ export function* build(town, budget, great = false) {
       if (!work.down && !work.clear) yield* work.survey();
       if (!work.down && !work.clear) break;                               // nicht geladen
       while (placed < budget && work.clear?.length) {
-        work.dimension.getBlock(work.clear.shift())?.setType("minecraft:air");
-        if (++placed % 60 === 0) yield;
+        const at = work.clear.shift();
+        work.dimension.getBlock(at)?.setType("minecraft:air");
+        if (++placed % 30 === 0) yield* turn(work.dimension, at.x, at.z, 2);
       }
       if (work.clear && !work.clear.length) work.sweep();
       for (let i = site.n; i < work.total && placed < budget; i++) {
@@ -118,7 +119,7 @@ export function* build(town, budget, great = false) {
           if (item && takeItem(town, item, 1) < 1 || !pay(work.cost(i))) return placed;      // den Rest meldet der Baumeister selbst
           work.apply(i, false);
         }
-        if (++placed % 20 === 0) yield;
+        if (++placed % 20 === 0) yield* turn(work.dimension, block.location.x, block.location.z, 2);
       }
       if (!work.finished) break;
       if (!work.down) for (const i of yield* work.review()) work.apply(i, false);
@@ -213,5 +214,5 @@ export function guard(town) {
   if (m >= 0 && stock(town)[m] <= 0 && !town.people.some(p => p.mat?.[m] > 0)) return;
   rescues.count++;
   rescues.tell?.(town, work, crew);
-  job(build(town, Math.round(STANDSTILL * BUILD_RATE), true), "Baustelle weiterschieben");
+  paced(build(town, Math.round(STANDSTILL * BUILD_RATE), true), "Baustelle weiterschieben");
 }

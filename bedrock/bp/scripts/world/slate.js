@@ -11,7 +11,7 @@
 //
 // Gemessen auf 1.26.71 (tests/lang/kladde.js): Beschreiben kostet 0,9 µs je Block, Setzen rund 1 µs (Wasser 7 µs). Was leer bleibt, fasst das Spiel nicht an,
 // und die Nachbarn reagieren wie immer: Sand rutscht nach, Schnee ohne Boden verschwindet.
-import { BlockPermutation, BlockVolume, StructureSaveMode, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, ListBlockVolume, StructureSaveMode, world } from "@minecraft/server";
 import { report } from "../core/time.js";
 import { turn } from "./pace.js";
 
@@ -71,6 +71,12 @@ export class Slate {
     if (y0 <= y1) this.column(x0 >> 4, z0 >> 4, true).slabs.push([new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), this.number(what), y0 >> 4, y1 >> 4]);
   }
 
+  /** Diese Pflanze verschwindet, bevor irgendetwas anderes gesetzt wird (ground.js: weed). Was dort sonst auf der Tafel steht, kommt danach trotzdem. */
+  pluck(x, y, z, fluid) {
+    const column = this.column(x >> 4, z >> 4, true);
+    (column.weeds ??= new Map()).get(fluid)?.push({ x, y, z }) ?? column.weeds.set(fluid, [{ x, y, z }]);
+  }
+
   run(x, z, from, to, what, wet) {
     if (to < from) return;
     const n = this.number(what, wet), foot = ((x & 15) << 8) | ((z & 15) << 4);
@@ -102,23 +108,23 @@ export class Slate {
     const columns = [...this.columns.values()];
     this.columns.clear();
     this.last = undefined;
-    for (const { cx, cz, parts, slabs } of columns) {
+    for (const { cx, cz, parts, slabs, weeds } of columns) {
       const layers = [...parts.keys()].sort((a, b) => a - b);
-      let boxes = slabs;
+      let first = { slabs, weeds };
       // von unten nach oben; Abschnitte übereinander kommen zusammen, solange es nicht zu viel wird (dazwischen bleibt nichts Unberührtes)
-      for (let i = 0; i < layers.length || boxes.length;) {
+      for (let i = 0; i < layers.length || first?.slabs.length || first?.weeds;) {
         let n = i < layers.length ? 1 : 0, many = parts.get(layers[i])?.many ?? 0;
         while (n && layers[i + n] === layers[i] + n && many + parts.get(layers[i + n]).many <= BITE) many += parts.get(layers[i + n++]).many;
-        yield* this.place(cx, cz, layers.slice(i, i + n).map(part => parts.get(part)), layers[i], boxes);
-        boxes = [];
+        yield* this.place(cx, cz, layers.slice(i, i + n).map(part => parts.get(part)), layers[i], first);
+        first = undefined;
         i += n;
         yield;
       }
     }
   }
 
-  /** Setzt einige Abschnitte einer Säule, die übereinander liegen, und die Quader dazu – in einem einzigen Tick. */
-  *place(cx, cz, list, low, boxes) {
+  /** Setzt einige Abschnitte einer Säule, die übereinander liegen – in einem einzigen Tick mit dem, was vorher kommt: erst die Pflanzen fort, dann die Quader. */
+  *place(cx, cz, list, low, { slabs = [], weeds } = {}) {
     const { structureManager } = world, { dimension, blocks } = this, id = `kaw:tafel_${++count}`, at = { x: 0, y: 0, z: 0 }, wet = new Set(this.wet.values());
     const piece = list.length ? structureManager.createEmpty(id, { x: 16, y: 16 * list.length, z: 16 }, StructureSaveMode.Memory) : undefined;
     try {
@@ -137,9 +143,12 @@ export class Slate {
         yield;
       }
       const touched = new Set(list.map((_, k) => low + k));
-      for (const [, , from, to] of boxes) for (let part = from; part <= to; part++) touched.add(part);
+      for (const [, , from, to] of slabs) for (let part = from; part <= to; part++) touched.add(part);
+      for (const plants of weeds?.values() ?? []) for (const { y } of plants) touched.add(y >> 4);
       yield* turn(dimension, cx * 16 + 8, cz * 16 + 8, touched.size);
-      for (const [volume, n] of boxes) dimension.fillBlocks(volume, blocks[n]);
+      // (die obersten zuerst: So fällt keine, weil ihr die untere Hälfte fehlt)
+      for (const [fluid, plants] of weeds ?? []) dimension.fillBlocks(new ListBlockVolume(plants.sort((a, b) => b.y - a.y)), fluid, { ignoreChunkBoundErrors: true });
+      for (const [volume, n] of slabs) dimension.fillBlocks(volume, blocks[n]);
       if (piece) structureManager.place(piece, dimension, { x: cx * 16, y: low * 16, z: cz * 16 }, { includeEntities: false });
     } catch (error) {
       report("Tafel", error);

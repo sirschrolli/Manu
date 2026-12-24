@@ -10,7 +10,7 @@
 import { BlockTypes, system, world } from "@minecraft/server";
 import { report } from "../core/time.js";
 import { SITES } from "./generated/sites.js";
-import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief, sift, steady } from "./ground.js";
+import { clearTrees, fill, isNatural, isSoft, isWater, level, Relief, sift, steady, weed } from "./ground.js";
 import { trace } from "./load.js";
 import { cubes, turn, work } from "./pace.js";
 import { Slate } from "./slate.js";
@@ -113,6 +113,8 @@ export function footprint(rows, box) {
   return [x0, rows[0], x1, rows[0] + (rows.length - 1) / 2 - 1];
 }
 
+/** So weit neben dem gerodeten Kasten verschwinden noch Äste und liegende Stämme (boughs.js) – mit dem Laub, das darauf liegt */
+const BRANCHES = 13;
 /** Macht auf der Tafel den Platz für einen Grundriss frei und eben; `floor`: Höhe des obersten Bodenblocks. */
 async function prepare(slate, relief, rows, x, z, floor, { margin = 7, clear = 6, fluid, sea, base } = {}) {
   if (!rows?.length) return;
@@ -120,6 +122,13 @@ async function prepare(slate, relief, rows, x, z, floor, { margin = 7, clear = 6
   trace("ebne", x + x0, z + z0, x + x1, z + z1, "auf", floor);
   if (!fluid) await work(clearTrees(slate, x + x0 - 3, floor - 2, z + z0 - 3, x + x1 + 3, Math.min(floor + 38, relief.dimension.heightRange.max - 1), z + z1 + 3, exists), "Roden");
   await work(level(relief, rows, x, z, floor, { margin, clear, fluid, sea, base, slate }), "Ebnen");
+  // im Grundriss selbst kommt gleich das Bauwerk: Dort weicht alles, was wächst
+  const within = (px, py, pz) => {
+    const row = pz - z - rows[0];
+    return row >= 0 && 2 * row + 2 < rows.length && px - x >= rows[1 + 2 * row] && px - x <= rows[2 + 2 * row] && py > floor;
+  };
+  const far = fluid ? margin : Math.max(margin, BRANCHES);
+  await work(weed(slate, x + x0 - far, floor - 24, z + z0 - far, x + x1 + far, fluid ? Math.max(63, floor + 8) : floor + 38, z + z1 + far, within), "Mähen");
 }
 
 /** Was in den Fels der Unterwelt geschmolzen ist: [mittlerer Halbmesser, Scheitelhöhe] (AshForge.clearing). */
@@ -172,9 +181,11 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   return undefined;
 }
 
+/** Was an einem anderen Block hängt: Steht der im Nachbar-Chunk, kommt er vielleicht erst einen Augenblick später – dann fiele es ab. */
+const HANGS = /banner|torch|lantern|ladder|_sign$|_button$|lever|vine|frame$|chain$|bell$|tripwire_hook/;
 /** Legt eine Straße (oder eine Landschaft) Säule für Säule auf das Gelände: Die Kachel sagt, was wo liegt, das Land, wie hoch. `clean`: Gras und
- *  Blumen, die im Weg wären, verschwinden vorher, statt herunterzufallen. */
-function* drape(slate, name, part, { x, z }, height, clean = false) {
+ *  Blumen, die im Weg wären, verschwinden vorher, statt herunterzufallen. `late`: eine zweite Tafel für alles, was hängt (danach setzen). */
+function* drape(slate, name, part, { x, z }, height, clean = false, late = slate) {
   for (let i = 0; i < part.tiles.length; i++) {
     const tile = world.structureManager.get(`kaw:${name}_${i}`), [a, b, c] = part.tiles[i];
     if (!tile) continue;
@@ -197,7 +208,7 @@ function* drape(slate, name, part, { x, z }, height, clean = false) {
             slate.run(px, pz, top + 1, top + (second && !second.isAir && isSoft(second.typeId) ? 2 : 1), "minecraft:air");
           }
         }
-        for (const [dy, block] of blocks) slate.run(px, pz, top + 1 + dy, top + 1 + dy, block);
+        for (const [dy, block] of blocks) (HANGS.test(block.type.id) ? late : slate).run(px, pz, top + 1 + dy, top + 1 + dy, block);
       }
     }
   }
@@ -217,6 +228,7 @@ export async function landscape(kind, { dimension, x, y, z }) {
     return g && isNatural(g.id) && Boolean(g.water) === sea ? g.y : undefined;
   };
   await work(drape(slate, zone.name, zone, { x, z }, height, !sea), "Landschaft");
+  await work(weed(slate, x + x0 - BRANCHES, y - 40, z + z0 - BRANCHES, x + x1 + BRANCHES, y + 40, z + z1 + BRANCHES), "Mähen");
   await work(slate.carve(), "Gelände");
   await sweep(dimension, [x0, -60, z0, x1, 60, z1], x, y, z);
 }
@@ -260,8 +272,14 @@ async function village(site, spec, { dimension, x, y, z, relief, level: flat }) 
       const [x0, z0, x1, z1] = footprint(part.rows, part.box);
       await work(clearTrees(slate, x + x0 - 1, y - 12, z + z0 - 1, x + x1 + 1, y + 26, z + z1 + 1, exists), "Roden");
     }
-    for (const [name, part] of roads) await work(drape(slate, name, part, { x, z }, smooth), "Wege");
+    const late = new Slate(dimension);
+    for (const [name, part] of roads) {
+      await work(drape(slate, name, part, { x, z }, smooth, false, late), "Wege");
+      const [x0, z0, x1, z1] = footprint(part.rows, part.box);
+      await work(weed(slate, x + x0 - BRANCHES, y - 24, z + z0 - BRANCHES, x + x1 + BRANCHES, y + 30, z + z1 + BRANCHES), "Mähen");
+    }
     await work(slate.carve(), "Gelände");
+    await work(late.carve(), "Laternen am Weg");
   } else for (const [name, part] of roads) await tiles(name, part.tiles, dimension, x, y, z);
   for (const [i, part] of houses) {
     await tiles(`${spec.name}/${part.n ?? i}`, part.tiles, dimension, x, y + lifts[i], z, part.corners);

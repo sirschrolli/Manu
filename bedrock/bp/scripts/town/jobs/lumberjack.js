@@ -1,9 +1,12 @@
 // Der Holzfäller: sucht natürliche Bäume rund um seine Hütte (nie das Holz eines Hauses), fällt sie von oben, pflanzt nach und zieht in der Not
 // selbst Setzlinge hoch.
-import { BlockVolume } from "@minecraft/server";
+import { BlockTypes, BlockVolume } from "@minecraft/server";
 import { particle, sound } from "../../core/fx.js";
 import { face, go, stroll } from "../../core/mind.js";
 import { STROLL, changed, standNear } from "../../core/walk.js";
+import { boughs } from "../../world/boughs.js";
+import { work } from "../../world/pace.js";
+import { Slate } from "../../world/slate.js";
 import { gesture, hold, jobTasks } from "../citizens.js";
 import { bounds, inside } from "../plans.js";
 import { P, dimensionOf, houseAt, workplaceOf } from "../state.js";
@@ -91,9 +94,11 @@ jobTasks.lumberjack = function* (body) {
         continue;
       }
       body.idle = undefined;
+      tree.high = tree.logs.at(-1).y;
     }
     const top = tree.logs.at(-1);
     if (!top) {
+      work(shed(dimension, tree), "Laub");
       replant(dimension, tree);
       gesture(entity, "work");
       tree = undefined;
@@ -125,6 +130,16 @@ jobTasks.lumberjack = function* (body) {
     tree.logs.pop();
   }
 };
+
+let leaves;
+/** Mit dem letzten Stamm fällt auch das Laub, alles auf einmal: Sonst verginge es über Minuten Blatt für Blatt, und jedes Blatt lässt seinen 16er-Würfel auf den
+ *  Geräten der Spieler neu zeichnen. Was an einem anderen Baum hängt oder von Hand gesetzt ist, bleibt. */
+function* shed(dimension, { base, high }) {
+  leaves ??= LOGS.map(log => log.replace(/_log$/, "_leaves")).concat("minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered").filter(id => BlockTypes.get(id));
+  const slate = new Slate(dimension);
+  yield* boughs(slate, [base.x, base.y, base.z, base.x, Math.min(high + 6, dimension.heightRange.max - 1), base.z], LOGS.filter(id => BlockTypes.get(id)), leaves);
+  yield* slate.carve();
+}
 
 function replant(dimension, { base, log }) {
   const block = dimension.getBlock(base);

@@ -17,10 +17,10 @@ export function arrivals() {
   let counts = new Map();
   const undo = [];
   for (const [name, type] of Object.entries(server)) {
-    if (typeof type !== "function" || !type.prototype || /^(System|MolangVariableMap|ItemStack|Container|.*Event.*Signal.*)$/.test(name)) continue;
+    if (typeof type !== "function" || !type.prototype || /^(System|MolangVariableMap|ItemStack|Container|Structure|.*Event.*Signal.*)$/.test(name)) continue;     // (eine Struktur im Speicher zu beschreiben schickt niemandem etwas)
     for (const key of Object.getOwnPropertyNames(type.prototype)) {
       const found = Object.getOwnPropertyDescriptor(type.prototype, key), { value } = found;
-      if (typeof value !== "function" || !WATCH.test(key)) continue;
+      if (typeof value !== "function" || !WATCH.test(key) || key === "createEmpty") continue;
       try {
         Object.defineProperty(type.prototype, key, { ...found, value(...args) {
           let what = "";

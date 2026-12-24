@@ -3,7 +3,7 @@
 //
 // Roden, Festigen und Ebnen schreiben auf eine Schiefertafel (slate.js): `clearTrees(tafel, …)`, `level(relief, …, { slate: tafel })` – gesetzt wird, wenn der
 // Aufrufer `tafel.carve()` laufen lässt. Mit einer Dimension statt einer Tafel (oder ohne) setzen sie gleich selbst.
-import { BlockVolume } from "@minecraft/server";
+import { BlockTypes, BlockVolume } from "@minecraft/server";
 import { boughs } from "./boughs.js";
 import { Slate } from "./slate.js";
 
@@ -43,7 +43,9 @@ const OPEN = new RegExp(":(?:.*(?:_portal|_rift|_torch|_torch_\\w+|_banner|_web|
   + "red_shrub|thornbriar|bramble|soul_reeds|lantern_mushroom|void_bloom|fireweed|glowcap|glow_algae|gladiator_net|life_blossom|rice|ender_fern|barley|market_stall|fae_rose|"
   + "garden_rose|rose_arch|ember_peppers|quicksand|quagmire|onions|shadow_tubers|storm_crystal|duskgrain|hops|lavender|snare|silk_strands|tube_worms|moonflower|grapes|tomatoes|"
   + "cabbages|giant_kelp|ender_shroom|ash_snow|wildfire|chandelier|fire_lily|icicle|invisible_bedrock)$");
-const firm = new Map();
+const firm = new Map(), open = new Map();
+/** Liegt oder steht nur auf dem Boden (Muscheln, Riesentang, Fackeln, Feldfrüchte …) */
+const isOpen = id => known(open, id, i => OPEN.test(i) && !TOUGH.test(i) && i !== "minecraft:bell");
 /**
  * Kann man darauf stehen (und stieße man sich daran)? Nach dem Namen, denn ob ein Block fest ist, verrät Bedrock Scripts nur in Versuchsfassungen:
  * `Block.isSolid` ist sonst immer undefined. Mit Strahlen an allen Blöcken nachgemessen (tests/fest.js).
@@ -61,8 +63,8 @@ export function groundAt(dimension, x, z, from) {
     let block = from === undefined ? dimension.getTopmostBlock({ x, z }) : dimension.getTopmostBlock({ x, z }, from);
     for (let i = 0; block && i < 120; i++) {
       const id = block.typeId;
-      // (Eis auf dem Meer ist kein Land)
-      if (!isWater(id) && !isSoft(id) && !(id === "minecraft:ice" && underWater(block.below()))) return { y: block.y, id, water: depthAt(dimension, x, block.y, z) };
+      // (Eis auf dem Meer ist kein Land, und auf Muscheln oder Tang steht kein Haus: Sonst schüttete `level` Senken damit zu)
+      if (!isWater(id) && !isSoft(id) && !isOpen(id) && !(id === "minecraft:ice" && underWater(block.below()))) return { y: block.y, id, water: depthAt(dimension, x, block.y, z) };
       block = block.below();
     }
   } catch {
@@ -193,6 +195,50 @@ const FALLING = { includeTypes: ["minecraft:gravel", "minecraft:sand", "minecraf
 export function* steady(slate, x0, y0, z0, x1, y1, z1) {
   if (y0 < 0) yield* sift(slate, x0, y0, z0, x1, Math.min(y1, -1), z1, "minecraft:deepslate", FALLING);
   if (y1 >= 0) yield* sift(slate, x0, Math.max(y0, 0), z0, x1, y1, z1, "minecraft:stone", FALLING);
+}
+
+let weeds;
+/** Fällt nicht ab, oder soll auch ohne Boden bleiben (was an Wänden hängt, regelt sich selbst; Bäume nimmt `clearTrees`) */
+const FAST_HELD = new RegExp(":(?:air|fire|soul_fire|web|bubble_column|snow_layer|.*(?:_leaves|leaves_flowered|_log|_wood|_stem|_hyphae|_vines?|vines?_.*|vine|_sign|_banner|_door|_torch|torch|rail|"
+  + "_portal|_rift|_button|_pressure_plate|light_block_\\d+))$");
+/** Alles, was abfällt, wenn ihm der Boden genommen wird: Gras, Blumen, Laubstreu, Seegras, Tang, Muscheln … (einmal aus allen Blöcken des Spiels gesucht,
+ *  nach und nach: Es sind über zweitausend) */
+function* weedTypes() {
+  if (weeds) return weeds;
+  const found = [], trees = new Set(TREES);
+  let n = 0;
+  for (const { id } of BlockTypes.getAll()) {
+    if ((isSoft(id) || isOpen(id)) && !trees.has(id) && !TOUGH.test(id) && !FAST_HELD.test(id)) found.push(id);
+    if (++n % 50 === 0) yield;
+  }
+  return (weeds = found);
+}
+/**
+ * Merkt in einem Kasten alle Pflanzen vor, deren Boden die Tafel ändert oder an deren Stelle etwas anderes kommt (`within`: auch die hier, denn gleich wird
+ * gebaut). Sie verschwinden einen Augenblick vor allem anderen – sonst fielen sie als Gegenstände herunter und lägen zu Hunderten herum, sobald jemand kommt.
+ */
+export function* weed(slate, x0, y0, z0, x1, y1, z1, within) {
+  const { dimension } = slate, includeTypes = yield* weedTypes();
+  let work = 0;
+  const gone = new Set(), keyOf = (x, y, z) => (y + 64) * 1048576 + (x - x0) * 1024 + z - z0;
+  for (let y = y0; y <= y1; y += 32) {
+    for (let x = x0; x <= x1; x += 16) {
+      for (let z = z0; z <= z1; z += 16) {
+        const box = new BlockVolume({ x, y, z }, { x: Math.min(x + 15, x1), y: Math.min(y + 31, y1), z: Math.min(z + 15, z1) });
+        // von unten nach oben: Wem der Halm darunter genommen wird, der fällt auch
+        const list = [...dimension.getBlocks(box, { includeTypes }, true).getBlockLocationIterator()].sort((a, b) => a.y - b.y);
+        for (const p of list) {
+          if (!slate.at(p.x, p.y, p.z) && !slate.at(p.x, p.y - 1, p.z) && !gone.has(keyOf(p.x, p.y - 1, p.z)) && !within?.(p.x, p.y, p.z)) continue;
+          const plant = dimension.getBlock(p);
+          if (!plant) continue;
+          gone.add(keyOf(p.x, p.y, p.z));
+          slate.pluck(p.x, p.y, p.z, plant.isWaterlogged || /kelp|seagrass/.test(plant.typeId) ? WATER : AIR);
+          if (++work % 120 === 0) yield;
+        }
+        yield;
+      }
+    }
+  }
 }
 
 /** Womit ein Boden unter der obersten Schicht weitergeht. */

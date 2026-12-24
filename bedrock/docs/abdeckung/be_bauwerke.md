@@ -34,6 +34,16 @@ wird, fällt an keinem der sechs Drachennester mehr etwas (nachgemessen, auch f�
   ausgespuckt, wo er zuletzt sicher stand. Bricht ein Rahmen, erlischt sein Tor.
 - Schlafen kann man wie in Java nur im Urmeer; im Feenreich und in der Schattenwelt merkt sich das Bett trotzdem, wo man erwacht.
 
+## Damit das Bauen nicht ruckelt
+
+Gemessen auf Mojangs Server, je Sekunde im Umkreis von 160 Blöcken um einen Spieler (ein „Würfel“ sind 16 × 16 × 16 Blöcke, die sein Gerät neu zeichnen muss):
+
+| Lage | vorher | jetzt |
+|---|---|---|
+| vier Spieler rennen drei Minuten durch neues Land | bis 1.531 Aufrufe, bis 77 Würfel | bis 7 Aufrufe, bis 18 Würfel |
+| Rennen durch Feenreich und Schattenwelt | bis 8.571 Aufrufe, bis 718 Würfel | bis 317 Aufrufe, bis 175 Würfel |
+| Siedlung mit sechzehn Leuten, der Baumeister baut | im Mittel 7, bis 26 Würfel | im Mittel 3, bis 9 Würfel (gleiches Bautempo) |
+
 ## Was nur ein echtes Gerät zeigen kann
 
 Wie schnell das Land auf einem Handy nachwächst (der Takt richtet sich nach dem Gerät, `world/pace.js`), wie Himmel und Dunst der Welten aussehen und ob der
