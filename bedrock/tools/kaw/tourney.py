@@ -46,23 +46,20 @@ def over(below: np.ndarray, above: np.ndarray) -> np.ndarray:
 
 # ------------------------------------------------------------------------------------------------ Lanzen mit Wimpel
 def lances(ctx) -> None:
-    """Eine Lanze je Farbe. Der Wimpel hängt immer nach unten: Er hat zwei Lagen, für die aufrechte und für die eingelegte Lanze."""
+    """Eine Lanze je Farbe. Der Wimpel hängt immer nach unten: Es gibt sie zweimal, mit dem Wimpel für die aufrechte und für die eingelegte Lanze. (Zwei ganze
+    Modelle, keine Knochen für den Wimpel: Was an einem gebundenen Knochen hängt, folgt der Hand nicht.)"""
     models = ItemModels(ctx)
     up, low = (models.model(f"kingdomsatwar:item/knight_lance_in_hand_pennant_{way}") for way in ("zn", "xn"))
     assert up["elements"][:-1] == low["elements"][:-1], "die Lanzen unterscheiden sich nicht nur im Wimpel"
     whole = {**up, "elements": [*up["elements"], low["elements"][-1]]}
     sheet = attach.Sheet(models, whole)
-    last = len(up["elements"]) - 1
-    shape = attach.held("geometry.kaw.item.lance_pennant", whole, sheet)
-    item = shape["bones"][-1]
-    all_cubes = item["cubes"]
-    item["cubes"] = all_cubes[:last]
-    shape["bones"] += [{"name": name, "parent": "item", "pivot": [0, 24, 0], "cubes": [cube]} for name, cube in zip(("wimpel_hoch", "wimpel_tief"), all_cubes[last:])]
-    ctx.write("rp", "models/entity/item/lance_pennant.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [shape]})
+    lance, pennants = whole["elements"][:-2], whole["elements"][-2:]
+    shapes = [attach.held(f"geometry.kaw.item.{name}", {**whole, "elements": [*lance, pennant]}, sheet) for name, pennant in zip(("lance_pennant", "lance_pennant_low"), pennants)]
+    ctx.write("rp", "models/entity/item/lance_pennant.geo.json", {"format_version": "1.16.0", "minecraft:geometry": shapes})
     couched = "(query.has_property('kingdomsatwar:hands') ? query.property('kingdomsatwar:hands') == 5 : query.is_using_item)"       # Kämpfer: ihre Hände; Spieler: gerade eingelegt
     ctx.write("rp", "render_controllers/kaw_lanze.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.kaw.lance": {
-        "geometry": "Geometry.default", "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}], "textures": ["variable.is_enchanted ? Texture.enchanted : Texture.default"],
-        "part_visibility": [{"*": True}, {"wimpel_hoch": f"!({couched})"}, {"wimpel_tief": couched}]}}})
+        "arrays": {"geometries": {"Array.shapes": ["Geometry.default", "Geometry.low"]}}, "geometry": f"Array.shapes[{couched} ? 1 : 0]",
+        "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}], "textures": ["variable.is_enchanted ? Texture.enchanted : Texture.default"]}}})
     plain = json.loads((ctx.rp / "attachables/knight_lance.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
     for name, color in zip((*LIVERIES, "army"), colors()):
         painted = attach.Sheet(models, whole, {0: (color >> 16 & 255, color >> 8 & 255, color & 255)})
@@ -73,7 +70,7 @@ def lances(ctx) -> None:
             "components": {"minecraft:display_name": {"value": "item.kingdomsatwar:knight_lance"}, "minecraft:icon": {"textures": {"default": "kaw.knight_lance"}},
                            "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True}}})
         ctx.write("rp", f"attachables/lance_{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": {
-            **plain, "identifier": identifier, "textures": {"default": texture, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": "geometry.kaw.item.lance_pennant"},
+            **plain, "identifier": identifier, "textures": {"default": texture, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": "geometry.kaw.item.lance_pennant", "low": "geometry.kaw.item.lance_pennant_low"},
             "render_controllers": ["controller.render.kaw.lance"]}}})
 
 

@@ -323,7 +323,7 @@ class Checker:
         if egg and egg not in self.ours.item_pictures and egg not in self.theirs.item_pictures:
             self.fail("Bild fehlt", f"{name}: Ei {egg}")
         for long in set(d.get("animations", {}).values()):          # welche Knochen jemand hat, der diese Bewegung benutzt; gemeinsame spielen Scripts auch auf Spielern
-            own = long.count(".") > 2 and long.split(".")[2] == name.split(":")[-1]
+            own = not name.startswith("@") and long.count(".") > 2 and long.split(".")[2] == name.split(":")[-1]
             self.wearers[long.lower()] |= set(shapes) or {"*"}
             if own:
                 self.owned.add(long.lower())
@@ -360,6 +360,17 @@ class Checker:
         quiet.problems, quiet.each_frame, quiet.queries, quiet.functions = defaultdict(list), Counter(), self.queries, self.functions
         quiet.scope("", d, (self.theirs,), set(), None, context)
         return {line.rsplit("variable.", 1)[1].split(".")[0] for line in quiet.problems["Variable setzt niemand"]}
+
+    def check_bindings(self) -> None:
+        """An die Hand hängt das Spiel nur den Knochen mit `binding` selbst. Was an ihm hängt, bleibt in der Welt stehen – in 1.0.3 schwebte so jeder
+        gehaltene Gegenstand vor dem Spieler."""
+        for name, bones in self.ours.geometries.items():
+            bound = {n for n, b in bones.items() if "binding" in b}
+            for bone, data in bones.items():
+                if str(data.get("parent", "")).lower() in bound:
+                    self.fail("Gebundener Knochen mit Kindern", f"{name}: {bone} hängt an {data['parent']}")
+                if bone in bound and data.get("parent"):
+                    self.fail("Gebundener Knochen mit Kindern", f"{name}: {bone} ist gebunden und hängt an {data['parent']}")
 
     def check_looks(self) -> None:
         packs = (self.ours, self.theirs)
@@ -590,6 +601,7 @@ class Checker:
                 self.fail("Attachable ohne Gegenstand", name)
 
     def run(self) -> dict:
+        self.check_bindings()
         self.check_looks()
         self.check_particles()
         self.check_blocks()

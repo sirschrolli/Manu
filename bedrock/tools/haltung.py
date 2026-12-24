@@ -152,7 +152,7 @@ class Bedrock:
                 if not molang(when, env):
                     continue
                 move = self.animations[d["animations"][key]]
-                playing += "item" in move["bones"]
+                playing += "item" in move["bones"] and ".swing." not in d["animations"][key]          # ein Schlag kommt zur Haltung dazu
                 time = molang(move["anim_time_update"], env) if "anim_time_update" in move else 0.0
                 for name, channels in move["bones"].items():
                     own = bones.setdefault(name, {"position": np.zeros(3), "rotation": np.zeros(3), "scale": np.ones(3)})

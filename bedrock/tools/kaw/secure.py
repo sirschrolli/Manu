@@ -41,8 +41,9 @@ def particles(ctx) -> int:
 
 def bones(ctx) -> int:
     """Kanäle an Knochen, die es bei niemandem gibt, der die Bewegung angemeldet hat. Nur die eigenen Bewegungen eines Wesens (`animation.kaw.<wesen>.…`):
-    Gemeinsame (krieg, leute …) spielen Scripts auch auf Spielern, und die haben andere Knochen."""
-    shapes, users = {}, defaultdict(list)
+    Gemeinsame (krieg, leute …) spielen Scripts auch auf Spielern, und die haben andere Knochen. Was ein Attachable bewegt, bleibt unberührt: Dort meinen
+    Kanäle auch Knochen des Trägers."""
+    shapes, users, worn_moves = {}, defaultdict(list), set()
     for file in (ctx.rp / "models").rglob("*.json"):
         for g in json.loads(file.read_text(encoding="utf-8")).get("minecraft:geometry", []):
             shapes[g["description"]["identifier"]] = {b["name"].lower() for b in g.get("bones", [])}
@@ -50,13 +51,15 @@ def bones(ctx) -> int:
         for file in (ctx.rp / folder).glob("*.json") if (ctx.rp / folder).is_dir() else ():
             d = json.loads(file.read_text(encoding="utf-8"))[key]["description"]
             for move in set(d.get("animations", {}).values()):
+                if folder == "attachables":
+                    worn_moves.add(move)
                 users[move].append((d["identifier"].split(":")[-1], list(d.get("geometry", {}).values())))
     dropped = 0
     for file in sorted((ctx.rp / "animations").rglob("*.json")):
         data, before = json.loads(file.read_text(encoding="utf-8")), dropped
         for name, move in data.get("animations", {}).items():
             worn = [g for _, own in users[name] for g in own]
-            if name.split(".")[2] not in {who for who, _ in users[name]} or not move.get("bones") or any(g not in shapes for g in worn):          # (oder ein Modell von Minecraft)
+            if name in worn_moves or name.split(".")[2] not in {who for who, _ in users[name]} or not move.get("bones") or any(g not in shapes for g in worn):          # (oder ein Modell von Minecraft)
                 continue
             have = set().union(*(shapes[g] for g in worn))
             gone = [b for b in move["bones"] if b.lower() not in have]

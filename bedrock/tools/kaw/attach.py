@@ -246,8 +246,8 @@ def geometry(identifier: str, bones: list, size, reach=3) -> dict:
 
 
 def in_hand(found: list) -> list:
-    """Zwei Knochen: „swing“ hängt am Knochen der Hand und schlägt zu (swing.py), „item“ darin trägt Haltung und Quader."""
-    return [{"name": "swing", "pivot": [0, 24, 0], "binding": "q.item_slot_to_bone_name(c.item_slot)"}, {"name": "item", "parent": "swing", "pivot": [0, 24, 0], "cubes": found}]
+    """Ein einziger Knochen, der am Knochen der Hand hängt. Kinder darf er nicht haben: Die folgten der Bindung nicht und schwebten in der Welt."""
+    return [{"name": "item", "pivot": [0, 24, 0], "binding": "q.item_slot_to_bone_name(c.item_slot)", "cubes": found}]
 
 
 def held(identifier: str, model: dict, sheet: Sheet) -> dict:

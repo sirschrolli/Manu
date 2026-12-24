@@ -2,9 +2,12 @@
 
 Was Minecraft selbst zeichnet (ein gewöhnliches Schwert, in Bedrock wie in Java), holt in eigener Sicht aus und fährt schräg über das Bild. Was ein
 Attachable zeichnet, hängt dagegen am rechten Arm, und der boxt: Er schlägt zu wie eine leere Faust und dreht sich dabei um die Schulter. Eine Waffe
-kippte so mit der flachen Seite voran weg, statt zuzuschlagen. Deshalb sitzt über dem Knochen „item“ der Knochen „swing“: Er nimmt den Faustschlag
-zurück und führt die Waffe stattdessen so, wie die Java-Mod es tut. Weil er vor der Haltung der einzelnen Waffe steht, reicht dafür je Schlagart eine
-einzige Bewegung.
+kippte so mit der flachen Seite voran weg, statt zuzuschlagen. Deshalb läuft während des Schlags eine zweite Bewegung auf demselben Knochen „item“:
+Sie nimmt den Faustschlag zurück und führt die Waffe stattdessen so, wie die Java-Mod es tut. Das Spiel zählt Versatz und Drehung beider Bewegungen
+zusammen, die Zutat gilt also immer für eine bestimmte Ruhehaltung (`extra`).
+
+NIE einen zweiten Knochen dafür: Ein Knochen mit `binding` darf keine Kinder haben. Das Spiel hängt nur ihn selbst an die Hand, was an ihm hängt, bleibt
+in der Welt stehen (so geschehen in 1.0.3 – alles schwebte). tools/check.py wacht darüber.
 
 Wie weit der Schlag ist, steht beim Spieler in variable.attack_time (0 bis 1, für andere lesbar). Die Bewegung hängt glatt an der Wurzel daraus und ist
 am Anfang und Ende null – sieben Wellen (Sinus, doppelter Sinus …) treffen sie auf einen Bildpunkt genau. Ausgerechnet wird das im Spiel mit einem
@@ -143,7 +146,7 @@ SETUP = f"variable.beat = math.sqrt({TIME}) * 180.0; variable.beat_sin = math.si
 
 
 def counter(t: float, hand) -> np.ndarray:
-    """Was „swing“ in eigener Sicht tun muss, damit die Waffe `hand` folgt (Zeit -> Lage der Hand vor dem Auge) statt der Faust."""
+    """Was sich in eigener Sicht vor die Ruhehaltung schieben muss, damit die Waffe `hand` folgt (Zeit -> Lage der Hand vor dem Auge) statt der Faust."""
     before = eye(np.eye(4))
     return np.linalg.inv(first_bone(t)) @ before @ hand(t) @ np.linalg.inv(hand(0.0)) @ np.linalg.inv(before) @ first_bone(0.0)
 
@@ -155,20 +158,47 @@ def lean(t: float, forward) -> np.ndarray:
     return np.linalg.inv(bone(HOLD, rotation=(ARM_HOLDS + lift, aside, 0))) @ bone(HOLD, rotation=(ARM_HOLDS + forward(t), aside / 2, 0))
 
 
-def waves(lay, n=WAVES) -> dict:
-    """Eine Lage im Lauf des Schlags (Zeit -> Matrix) als kurze Formeln für die Kanäle von „swing“."""
-    times, last, values = np.linspace(0, 1, 401), np.zeros(3), []
-    for t in times:
-        channels = as_bone(lay(t))
-        last = nearest_angles(channels["rotation"], last)
-        values.append([*channels["position"], *last])
+def upon(hold: dict) -> np.ndarray:
+    """Die Ruhehaltung einer Waffe (Kanäle des Knochens „item“) als Lage."""
+    return bone(HOLD, *(hold.get(k, v) for k, v in (("position", (0, 0, 0)), ("rotation", (0, 0, 0)), ("scale", (1, 1, 1)))))
+
+
+def extra(lays: list, hold: dict) -> np.ndarray:
+    """Was der Knochen „item“ zu seiner Ruhehaltung dazubekommen muss, um diese Lagen einzunehmen: je Lage Versatz und Drehung. Das Spiel zählt die
+    Kanäle mehrerer Bewegungen zusammen. Dieselbe Drehung lässt sich auf mehrere Arten in Winkeln schreiben; genommen wird der glatteste Weg, der in der
+    Ruhehaltung beginnt und (beim Schlag) wieder dort endet."""
+    still, at = np.array(hold.get("rotation", (0, 0, 0)), float), np.array(hold.get("position", (0, 0, 0)), float)
+    found = [as_bone(lay) for lay in lays]
+    turns = np.array([[360 * i, 360 * j, 360 * k] for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)], float)
+    ways, cost, back = [], None, []
+    for channels in found:
+        x, y, z = nearest_angles(channels["rotation"], still)
+        same = np.concatenate([np.array(v, float) + turns for v in ((x, y, z), (x + 180, 180 - y, z + 180), (x - 180, 180 - y, z - 180))])
+        if cost is None:
+            step, cost = None, np.where(np.abs(same - still).max(1) < 0.01, 0.0, 1e9) if np.abs(same - still).max(1).min() < 0.01 else np.abs(same - still).sum(1)
+        else:
+            reach = cost[:, None] + (np.abs(ways[-1][:, None, :] - same[None, :, :]) ** 1.5).sum(2)
+            step, cost = reach.argmin(0), reach.min(0)
+        ways.append(same)
+        back.append(step)
+    ends = np.abs(ways[-1] - still).max(1)
+    at_end = int(np.where(ends < 0.01, cost, np.inf).argmin()) if len(lays) > 1 and ends.min() < 0.01 else int(cost.argmin())
+    angles = []
+    for same, step in zip(ways[::-1], back[::-1]):
+        angles.append(same[at_end])
+        at_end = int(step[at_end]) if step is not None else at_end
+    return np.column_stack([np.array([c["position"] for c in found]) - at, np.array(angles[::-1]) - still])
+
+
+def waves(lay, hold: dict, n=WAVES) -> dict:
+    """Ein Schlag (Zeit -> was sich vor die Ruhehaltung `hold` schiebt) als kurze Formeln, die zu ihr dazukommen."""
+    times = np.linspace(0, 1, 201)
+    values = extra([lay(t) @ upon(hold) for t in times], hold)
     x = np.sqrt(times) * math.pi
     base = np.column_stack([np.sin(x) * np.cos(x) ** k for k in range(n)])
-    found = np.linalg.lstsq(base, np.array(values), rcond=None)[0]
+    found = np.linalg.lstsq(base, values, rcond=None)[0]
     out = {}
     for channel, columns in (("position", found[:, :3]), ("rotation", found[:, 3:])):
-        if np.abs(columns).max() < .05:
-            continue
         out[channel] = []
         for i in range(3):
             row = [number(v, 1) for v in columns[:, i]]
@@ -195,11 +225,6 @@ def pushing(t: float) -> np.ndarray:
     return move(0.56 - 0.05 * hit, -0.52 + 0.03 * hit, -0.72 - 0.14 * hit) @ turn("x", -8 * hit)
 
 
-def resting(t: float) -> np.ndarray:
-    """Die Hand bleibt, wo sie ist (gespannter Bogen, erhobener Speer): Auch die Faust stört dann nicht."""
-    return whack(0.0)
-
-
 def chop(t: float) -> float:
     """Wie weit sich ein aufrecht gehaltener Stab von außen nach vorn neigt: Der Kopf schlägt zu, nicht das untere Ende."""
     return 85 * ease("sine", t / .22) * (1 - ease("sine", (t - .35) / .65)) - 25 * sin(min(t / .12, 1) * 180)
@@ -215,8 +240,8 @@ def steady(t: float) -> float:
     return 0.0
 
 
-#: Schlagart -> was „swing“ dabei tut; mit eigenen Augen und von außen
-FIRST = {"whack": whack, "stab": thrusting(70), "lunge": thrusting(10), "push": pushing, "still": resting}
+#: Schlagart -> was sich dabei vor die Ruhehaltung schiebt; mit eigenen Augen und von außen
+FIRST = {"whack": whack, "stab": thrusting(70), "lunge": thrusting(10), "push": pushing}
 THIRD = {"chop": chop, "level": level, "steady": steady}
 #: Damit sticht man zu. (Echte Speere tragen das Merkmal minecraft:is_spear, für sie hebt und stößt das Spiel selbst.) Der Speer des Schöpfers zeigt
 #: schon in Ruhe nach vorn
@@ -236,55 +261,76 @@ LOWERED = "(c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z ?? 0.
 SLID, ROLLED = (f"(c.owning_entity->v.tp_melee_spear_{part} ?? 0.0)" for part in ("attack_attachable_position_z", "use_attachable_rotation_z"))
 
 
-def lowered(now: np.ndarray, hand: np.ndarray) -> dict:
+def lowered(now: np.ndarray, hand: np.ndarray, hold: dict) -> np.ndarray:
     """Echte Speere hebt und stößt das Spiel; was ein Attachable selbst dazutun muss, ist das Senken der Spitze – so, dass sie wie in Java nach vorn
-    zeigt. `now`: wo das Spiel die Hand dann hat, `hand`: wo sie sein soll."""
-    before = eye(np.eye(4))
-    return as_bone(np.linalg.inv(now) @ before @ hand @ np.linalg.inv(whack(0.0)) @ np.linalg.inv(before) @ first_bone(0.0, spear=(0, 0, 0)))
+    zeigt. `now`: wo das Spiel die Hand dann hat, `hand`: wo sie sein soll. Ergebnis: Versatz und Drehung zusätzlich zur Ruhehaltung `hold`."""
+    before, rest = eye(np.eye(4)), upon(hold)
+    turned = np.linalg.inv(now) @ before @ hand @ np.linalg.inv(whack(0.0)) @ np.linalg.inv(before) @ first_bone(0.0, spear=(0, 0, 0))
+    return extra([rest, turned @ rest], hold)[1]
 
 
-def thrusts() -> dict:
-    """Der Stoß eines Speers in eigener Sicht. Bedrock holt dafür so weit aus, dass er hinter dem Auge verschwindet: Davon bleibt ein Drittel."""
-    whole = lowered(first_bone(0.0, spear=(1, 1, 0)), stabbing(1, 1, 0))
-    drawn = lowered(first_bone(0.0, spear=(1, 0, 0)), stabbing(1, 0, 0, near=0.35))["position"] - whole["position"]
-    pulled = f"({LOWERED} * 0.025 + {SLID} * 0.1667)"          # gehoben, aber noch nicht gestoßen
-    return {"position": [f"{LOWERED} * {number(v / 40, 3)} + {pulled} * ({number(w, 1)})" for v, w in zip(whole["position"], drawn)],
-            "rotation": [f"{LOWERED} * {number(v / 40, 3)}" for v in whole["rotation"]]}
+def times(factor: str, values) -> list:
+    return [f"{factor} * ({number(v, 3)})" for v in values]
 
 
-def animation(kind: str) -> tuple:
-    """(Name, Bewegung) einer Schlagart."""
+def rolled(hold: dict) -> dict:
+    """Von außen dreht sich ein Speer im Anlauf um seine Achse (die z-Achse der Hand): Der Winkel zählt einfach dazu, der Versatz dreht sich mit."""
+    x, y, _ = hold.get("position", (0, 0, 0))
+    turned = lambda a, b: f"{number(a, 3)} * (math.cos({ROLLED}) - 1.0) + {number(b, 3)} * math.sin({ROLLED})" if max(abs(a), abs(b)) > .05 else 0  # noqa: E731
+    return {"position": [turned(x, -y), turned(y, x), 0], "rotation": [0, 0, f"-{ROLLED}"]}
+
+
+def both(*parts: dict) -> dict:
+    """Mehrere Zutaten auf einmal."""
+    out = {}
+    for channel in ("position", "rotation"):
+        rows = [part[channel] for part in parts if channel in part]
+        out[channel] = [" + ".join(str(v) for v in values if v != 0) or 0 for values in zip(*rows)]
+    return {channel: values for channel, values in out.items() if any(v != 0 for v in values)}
+
+
+def animation(kind: str, hold: dict) -> dict:
+    """Was der Knochen „item“ bei dieser Schlagart zu seiner Ruhehaltung `hold` dazubekommt."""
     if kind == "spear":
-        moves = thrusts()
-    elif kind == "couch":
-        lay = lowered(first_bone(0.0, spear=(0, 0, 0), charge=1.0), couched())
-        moves = {channel: [f"variable.couched * {number(v, 2)}" for v in lay[channel]] for channel in ("position", "rotation")}
-    elif kind == "slide":
-        moves = {"position": [0, 0, SLID], "rotation": [0, 0, f"-{ROLLED}"]}
-    elif kind == "lance":          # man trägt sie steiler: Sie rutschte beim Stoß aus der Hand und zeigte in die Luft, also senkt sie sich stattdessen
-        moves = {"rotation": [f"{SLID} * -7", 0, f"-{ROLLED}"]}
-    else:
-        moves = waves((lambda t: counter(t, FIRST[kind])) if kind in FIRST else (lambda t: lean(t, THIRD[kind])))
-    return f"animation.kaw.swing.{kind}", {"loop": True, "bones": {"swing": moves}}
+        # Bedrock holt zum Stoß so weit aus, dass der Speer hinter dem Auge verschwände: Davon bleibt ein Drittel
+        whole = lowered(first_bone(0.0, spear=(1, 1, 0)), stabbing(1, 1, 0), hold)
+        drawn = lowered(first_bone(0.0, spear=(1, 0, 0)), stabbing(1, 0, 0, near=0.35), hold) - whole
+        pulled = f"({LOWERED} * 0.025 + {SLID} * 0.1667)"          # gehoben, aber noch nicht gestoßen
+        return both({"position": times(LOWERED, whole[:3] / 40), "rotation": times(LOWERED, whole[3:] / 40)}, {"position": times(pulled, drawn[:3])})
+    if kind == "couch":
+        lay = lowered(first_bone(0.0, spear=(0, 0, 0), charge=1.0), couched(), hold)
+        return {"position": times("variable.couched", lay[:3]), "rotation": times("variable.couched", lay[3:])}
+    if kind == "slide":
+        return both({"position": [0, 0, SLID]}, rolled(hold))
+    if kind == "lance":          # man trägt sie steiler: Sie rutschte beim Stoß aus der Hand und zeigte in die Luft, also senkt sie sich stattdessen
+        rest = upon(hold)
+        down = extra([rest, bone(HOLD, rotation=(42, 0, 0)) @ rest], hold)[1]
+        return both({"position": times(SLID, down[:3] / -6), "rotation": times(SLID, down[3:] / -6)}, rolled(hold))
+    lay = (lambda t: counter(t, FIRST[kind])) if kind in FIRST else (lambda t: lean(t, THIRD[kind]))
+    return waves(lay, hold, 9 if kind == "stab" else WAVES)
 
 
-def play(d: dict, key: str, kind: str, when: str, animations: dict) -> None:
-    """Eine Schlagart an ein Attachable hängen."""
-    d["animations"][key], move = animation(kind)
-    animations.setdefault(d["animations"][key], move)
+def play(d: dict, key: str, kind: str, spot: str, when: str, animations: dict) -> None:
+    """Eine Schlagart an ein Attachable hängen: eine zweite Bewegung auf demselben Knochen, das Spiel zählt sie zur Ruhehaltung `spot` dazu. Was gleich
+    gehalten wird, teilt sie sich."""
+    hold = d["animations"][spot]
+    name = d["animations"][key] = f"animation.kaw.swing.{kind}.{hold.removeprefix('animation.kaw.hold.')}"
+    if name not in animations:
+        animations[name] = {"loop": True, "bones": {"item": animation(kind, animations[hold]["bones"]["item"])}}
     d["scripts"]["animate"].append({key: when})
 
 
 def strike(d: dict, spots: dict, name: str, art: str, animations: dict) -> None:
     """Der Schlag mit eigenen Augen und, wo es nötig ist, von außen. `spots`: die Bedingungen der Lagen (equipment.SPOTS)."""
+    player = f"{spots['third'][0]} && q.owner_identifier == 'minecraft:player'"          # andere sagen nicht, wie weit ihr Schlag ist
     if art == "spear" or name in STABS:
-        play(d, "swing", "spear", f"{spots['first'][0]} && {LOWERED} != 0.0", animations)
-        play(d, "swing_outside", "lance" if name == "knight_lance" else "slide", f"{spots['third'][0]} && q.owner_identifier == 'minecraft:player'", animations)
+        play(d, "swing", "spear", "first", f"{spots['first'][0]} && {LOWERED} != 0.0", animations)
+        play(d, "swing_outside", "lance" if name == "knight_lance" else "slide", "third", player, animations)
         return
     first, third = kinds(name, art)
-    play(d, "swing", first, f"{spots['first'][0]} && {TIME} > 0.0", animations)
-    if third:          # nur bei Spielern: Andere sagen nicht, wie weit ihr Schlag ist
-        play(d, "swing_outside", third, f"{spots['third'][0]} && q.owner_identifier == 'minecraft:player' && {TIME} > 0.0", animations)
+    play(d, "swing", first, "first", f"{spots['first'][0]} && {TIME} > 0.0", animations)
+    if third:
+        play(d, "swing_outside", third, "third", f"{player} && {TIME} > 0.0", animations)
 
 
 def charge(d: dict, spots: dict, kinetic: dict, animations: dict) -> None:
@@ -294,12 +340,11 @@ def charge(d: dict, spots: dict, kinetic: dict, animations: dict) -> None:
     d["scripts"]["pre_animation"] = [
         "variable.held = q.main_hand_item_use_duration > 0.0 ? q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0) : -1.0;",
         f"variable.couched = math.clamp(math.min(variable.held / {delay}.0, ({end}.0 - variable.held) / 5.0), 0.0, 1.0);"]
-    play(d, "couched", "couch", f"{spots['first'][0]} && variable.couched > 0.0", animations)
+    play(d, "couched", "couch", "first", f"{spots['first'][0]} && variable.couched > 0.0", animations)
 
 
-def calm(d: dict, spots: dict, when: str, animations: dict) -> None:
-    """Solange `when` gilt (gespannt, zum Wurf erhoben), bleibt die Waffe ruhig, auch wenn das Spiel gerade noch zuschlägt."""
+def calm(d: dict, when: str) -> None:
+    """Solange `when` gilt (gespannt, zum Wurf erhoben), gilt eine andere Haltung: Dann kommt kein Schlag dazu."""
     for entry in d["scripts"]["animate"]:
         for key in entry.keys() & {"swing", "swing_outside"}:
             entry[key] += f" && !({when})"
-    play(d, "swing_busy", "still", f"{spots['first'][0]} && {TIME} > 0.0 && {when}", animations)
