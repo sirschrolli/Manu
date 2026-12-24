@@ -5,8 +5,10 @@ Rechnet über das gebaute Paket, je Wesen und je Anlegbarem (Rüstung, Zubehör,
 - Rechenschritte: alle Formeln, die immer laufen – pre_animation, Bewegungen aus „animate“, der teuerste Zustand jeder Steuerung, Render-Steuerungen
 - Flächen: gezeichnete Quaderflächen des größten Modells mal Zahl der Render-Steuerungen, die zugleich an sind; dazu die Knochen
 - Bilder: Speicher aller Texturen, die es laden kann (vier Byte je Bildpunkt)
-und nennt die teuersten. Formeln ohne Abfrage (reine Zahlen) kosten nichts."""
+und nennt die teuersten. Formeln ohne Abfrage (reine Zahlen) kosten nichts. Dazu, was unsere Menschen in Gruppen kosten – mit BEDROCK_SAMPLES (Mojangs
+„bedrock-samples“) neben ebenso vielen Wesen aus Minecraft, mit demselben Maß gerechnet: Alle Zahlen sind Obergrenzen (jeder Zweig, jede Haltung zählt)."""
 import json
+import os
 import sys
 from collections import Counter
 from functools import lru_cache
@@ -17,6 +19,14 @@ from PIL import Image
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaw import molang, slim  # noqa: E402
+from pruefe_geraet import load  # noqa: E402
+
+#: Name -> Wesen und wie viele; „mojang“ davor: aus Mojangs eigenen Dateien
+GROUPS = {
+    "Dorf (25 Dorfbewohner)": {"villager": 25}, "Siedlung (25 Bürger)": {"citizen": 25}, "Kampf 10 gegen 10": {"swordsman": 5, "archer": 5, "bandit": 7, "bandit_archer": 3},
+    "Reichsheer (20 Mann)": {"realm_footman": 10, "realm_archer": 6, "realm_knight": 4},
+    "zum Vergleich 25 Dorfbewohner von Mojang": {"mojang minecraft:villager_v2": 25}, "zum Vergleich 20 Zombies von Mojang": {"mojang minecraft:zombie": 20},
+}
 
 
 @lru_cache(maxsize=None)
@@ -45,10 +55,14 @@ class Pack:
         self.rp, self.animations, self.controllers, self.renders, self.models = rp, {}, {}, {}, {}
         for folder, key, into in (("animations", "animations", self.animations), ("animation_controllers", "animation_controllers", self.controllers), ("render_controllers", "render_controllers", self.renders)):
             for file in (rp / folder).rglob("*.json"):
-                into.update(json.loads(file.read_text(encoding="utf-8")).get(key, {}))
+                into.update(load(file).get(key, {}))
         for file in (rp / "models").rglob("*.json"):
-            for geometry in json.loads(file.read_text(encoding="utf-8")).get("minecraft:geometry", []):
+            document = load(file)
+            for geometry in document.get("minecraft:geometry", []):
                 self.models[geometry["description"]["identifier"]] = geometry
+            for name, old in document.items():                          # die alte Schreibweise, wie Mojang sie noch benutzt
+                if name.startswith("geometry."):
+                    self.models.setdefault(name.split(":")[0], old)
 
     def moves(self, name, table, depth=0):
         """Was eine Bewegung oder Steuerung je Bild kostet (von einer Steuerung der teuerste Zustand)."""
@@ -100,12 +114,28 @@ class Pack:
                 "flaechen": self.faces(biggest), "bilder": sum(self.memory(p) for p in set(d.get("textures", {}).values()))}
 
 
+def groups(bills):
+    """Was unsere Menschen in Gruppen je Bild kosten, neben Mojangs eigenen Wesen."""
+    samples, theirs = Path(os.environ.get("BEDROCK_SAMPLES", "/nirgends")) / "resource_pack", {}
+    if samples.is_dir():
+        pack = Pack(samples)
+        for file in sorted((samples / "entity").glob("*.json")):
+            d = load(file).get("minecraft:client_entity", {}).get("description")
+            if d and not any(old in file.name for old in (".v1.", "_v1.")):
+                theirs[f"mojang {d['identifier']}"] = pack.bill(d)
+    for title, members in GROUPS.items():
+        known = [(bills.get(("entity", name)) or theirs.get(name), n) for name, n in members.items()]
+        if all(b for b, _ in known):
+            steps, layers, faces = (sum(count(b) * n for b, n in known) for count in (lambda b: b["schritte"], lambda b: b["lagen"], lambda b: b["flaechen"]))
+            print(f"== {title}: höchstens {steps} Schritte je Bild, {layers} Zeichenaufträge, {faces} Flächen im größten Modell")
+
+
 def main():
     rp, most = Path(sys.argv[1]) / "rp", int(sys.argv[2]) if len(sys.argv) > 2 else 10
     pack, bills = Pack(rp), {}
     for folder, key in (("entity", "minecraft:client_entity"), ("attachables", "minecraft:attachable")):
         for file in (rp / folder).rglob("*.json"):
-            d = json.loads(file.read_text(encoding="utf-8")).get(key, {}).get("description")
+            d = load(file).get(key, {}).get("description")
             if d:
                 bills[(folder, d["identifier"].replace("kingdomsatwar:", ""))] = pack.bill(d)
     for folder, title in (("entity", "Wesen"), ("attachables", "Anlegbares")):
@@ -118,6 +148,7 @@ def main():
             top = sorted(own.items(), key=lambda item: -item[1][key])[:most]
             print(f"   {unit}: " + ", ".join(f"{name} {b[key] if key != 'bilder' else round(b[key] / 1e6, 1)}{' MB' if key == 'bilder' else ''}"
                                              + (f" ({b['vorher']}+{b['bewegt']}+{b['gezeichnet']})" if key == "schritte" else f" ×{b['lagen']}" if key == "flaechen" else "") for name, b in top))
+    groups(bills)
     whole = Counter()
     for file in (rp / "textures").rglob("*.png"):
         with Image.open(file) as image:

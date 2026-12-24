@@ -167,6 +167,9 @@ immer so. Aber es muss zueinander passen:
 - **Größe**: zusammen höchstens 45 MB (jetzt 37,3). Musik läuft mit 32 kHz stereo; mehr Sparen hört man, siehe `audio.py`.
 - **Laden**: Was nicht gestreamt wird, packt das Gerät beim ersten Abspielen ganz aus – ein Ruck. Alles ab drei Sekunden bekommt darum „stream“ (Teppiche und Musik nach Mojangs
   Muster), jeder Laut hat zwei Spielarten; `check.py` meldet lange und Stereo-Klänge ohne „stream“, `tools/last.py` rechnet aus den Proben, was in einer Minute neu ausgepackt wird.
+- **Was beim Gerät ankommt**: `tests/lang/stille.js`, `last_held.js` (voll ausgerüstet), `last_dorf.js` und `last_kampf.js` zählen jeden Aufruf je Sekunde (`tests/lib/ankunft.js`),
+  `last_dinge.js` nimmt jeden Gegenstand der Mod einmal in die Hand. Viele Teilchen an einem Ort sind **ein** Aufruf (`count`, `spread`; Kränze um den Helden: `orbit` in
+  `hero/light.js`), und eine Wirkung wird erst erneuert, wenn sie bald endet. Was Wesen je Bild kosten, auch in Gruppen und neben Mojangs eigenen: `tools/bildkosten.py ZIEL`.
 
 ## Wesen
 

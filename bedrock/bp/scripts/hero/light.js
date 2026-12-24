@@ -1,4 +1,5 @@
 // Licht und Klang des Helden: Ringe, Spiralen, Säulen. Alles aus wenigen Teilchen – die Ringe sind ein einziges, das wächst.
+import { system, world } from "@minecraft/server";
 import { particle, sound } from "../core/fx.js";
 
 export const color = value => ({ red: (value >> 16 & 255) / 255, green: (value >> 8 & 255) / 255, blue: (value & 255) / 255 });
@@ -16,6 +17,31 @@ export const burst = (dimension, at, value, count = 12, spread = 0.5) =>
 /** Ein einzelner Lichtpunkt, der kurz stehen bleibt. */
 export const dot = (dimension, at, value, size = 0.09) =>
   particle(dimension, "kingdomsatwar:hero_dot", at, { "variable.color": color(value), "variable.size": size });
+
+const BEAT = 4, STILL = 2 * BEAT, REST = { x: 0, y: 0, z: 0 };
+/** Spieler -> Name des Kranzes -> { at, time, until }: wo der Held beim letzten Takt stand und bis wann sein Kranz noch läuft */
+const wheels = new Map();
+world.afterEvents.playerLeave.subscribe(({ playerId }) => wheels.delete(playerId));
+/**
+ * Lichter, die den Helden umkreisen; alle vier Ticks rufen. Es ist ein einziger Auftrag für den ganzen Kranz: Er zieht mit dem Helden mit, und solange der steht,
+ * genügt jeder zweite Takt (einzeln waren es bis zu fünfunddreißig Nachrichten je Sekunde an jedes Gerät in der Nähe). `dots`: 1 bis 3 Lichter in `colors`,
+ * jedes ein Drittel weiter; `sparks`: dazu steigen Funken in denselben Farben an ihm auf, mit `gold` jeder vierte golden; `pace`: Bogenmaß je Tick.
+ */
+export function orbit(player, name, { dots = 3, sparks = false, gold = false, colors, radius, high, wave = 0, pace, size }) {
+  if (!wheels.has(player.id)) wheels.set(player.id, new Map());
+  const own = wheels.get(player.id), last = own.get(name), time = system.currentTick, at = player.location, ticks = last ? time - last.time : Infinity;
+  const steady = ticks <= 3 * BEAT, per = 20 / ticks;
+  const move = steady ? { x: (at.x - last.at.x) * per, y: (at.y - last.at.y) * per, z: (at.z - last.at.z) * per } : REST;
+  const speed = Math.hypot(move.x, move.y, move.z), walks = speed > 0.3 && speed < 40;
+  if (steady && !walks && time < last.until) return void own.set(name, { at, time, until: last.until });
+  const span = walks ? BEAT : STILL, kinds = dots + (sparks ? 1 : 0), degrees = 180 / Math.PI;
+  own.set(name, { at, time, until: time + span });
+  particle(player.dimension, "kingdomsatwar:hero_orbit", at, {
+    count: kinds * span / BEAT, "variable.span": span / 20, "variable.kinds": kinds, "variable.turn": time * pace * degrees % 360, "variable.pace": pace * 20 * degrees,
+    "variable.radius": radius, "variable.high": high, "variable.wave": wave, "variable.size": size, "variable.gold": gold ? 1 : 0, "variable.move": walks ? move : REST,
+    "variable.a": color(colors[0]), "variable.b": color(colors[1 % colors.length]), "variable.c": color(colors[2 % colors.length]),
+  });
+}
 /** Goldene Funken wie beim Totem. */
 export const sparks = (dimension, at) => particle(dimension, "minecraft:totem_particle", up(at, 1));
 

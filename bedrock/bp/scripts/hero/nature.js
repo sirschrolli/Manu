@@ -13,13 +13,24 @@ import { has, rank } from "./state.js";
 const SEA_LEVEL = 63;
 const hurtNow = player => health(player).currentValue < health(player).effectiveMax - 0.01;
 const wet = block => !!block && (block.typeId === "minecraft:water" || block.isWaterlogged);
+/** Ist sein Kopf unter Wasser? (Über der Welt gibt es keinen Block, danach zu fragen wäre ein Fehler.) */
+const dives = player => {
+  try {
+    return player.isInWater && wet(player.dimension.getBlock(player.getHeadLocation()));
+  } catch {
+    return false;
+  }
+};
 
 /** Pflanzen ringsum wachsen: `times` · 4 Stellen, wie ein Zufallstick – etwa jede sechste rückt eine Stufe vor (die Härte der Welt halbiert auch das). */
 export function grow(player, times) {
   const { dimension, location: at } = player;
   let grown = 0;
+  const { min, max } = dimension.heightRange;
   for (let i = 0; i < times * 4; i++) {
-    const block = dimension.getBlock({ x: at.x + Math.floor(Math.random() * 9) - 4, y: at.y + Math.floor(Math.random() * 3) - 1, z: at.z + Math.floor(Math.random() * 9) - 4 });
+    const y = at.y + Math.floor(Math.random() * 3) - 1;
+    if (y < min || y >= max) continue;                                // hoch auf dem Drachen: Über der Welt wächst nichts
+    const block = dimension.getBlock({ x: at.x + Math.floor(Math.random() * 9) - 4, y, z: at.z + Math.floor(Math.random() * 9) - 4 });
     if (block && !block.isAir && Math.random() < 0.175 && growOne(block)) grown++;
   }
   return grown;
@@ -32,9 +43,9 @@ function sight(player) {
 }
 
 function second(player) {
-  const sea = has(player, "sea_child"), under = sea && player.isInWater && wet(player.dimension.getBlock(player.getHeadLocation()));
+  const sea = has(player, "sea_child"), under = sea && dives(player);
   if (has(player, "starsight") && (isNight(player) || player.location.y < SEA_LEVEL && !underSky(player)) || sea && under) sight(player);
-  if (sea && player.isInWater) player.addEffect("water_breathing", 300, { showParticles: false });
+  if (sea && player.isInWater && (player.getEffect("water_breathing")?.duration ?? 0) < 200) player.addEffect("water_breathing", 300, { showParticles: false });
   setStats(player, "meer", sea && player.isInWater ? { swim: 0.8 } : undefined);
 }
 

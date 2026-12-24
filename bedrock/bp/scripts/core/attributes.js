@@ -182,14 +182,24 @@ function mining(player, own, hand, more) {
   return factor === 1 && !more ? 0 : (1 + base + more) * factor - 1 - base;
 }
 
+/** Ist sein Kopf unter Wasser? (Über der Welt gibt es keinen Block, danach zu fragen wäre ein Fehler.) */
+function dives(player) {
+  try {
+    return player.isInWater && wet(player.dimension.getBlock(player.getHeadLocation()));
+  } catch {
+    return false;
+  }
+}
+
 function around(player, turn, hand, more) {
   const own = state(player), { dimension } = player;
   // Atem: Er reicht so viel länger, wie `oxygen` sagt; wer auftaucht, holt wieder Luft
   const air = 300 * stat(player, "oxygen");
-  own.under = (air > 0 || stat(player, "submerged") > 0) && player.isInWater && wet(dimension.getBlock(player.getHeadLocation()));
+  own.under = (air > 0 || stat(player, "submerged") > 0) && dives(player);
   if (own.under && air > 0) {
     own.breath += 5;
-    if (own.breath < air) player.addEffect("water_breathing", Math.min(40, air - own.breath + 5), quiet);
+    // erst erneuern, wenn sie gleich endet: Jede Gabe ist eine Nachricht an sein Gerät (beim Tauchen waren es zweieinhalb je Sekunde)
+    if (own.breath < air && (player.getEffect("water_breathing")?.duration ?? 0) <= 10) player.addEffect("water_breathing", Math.min(100, air - own.breath + 5), quiet);
   } else if (own.breath) own.breath = Math.max(0, own.breath - 40);
   // Schwimmen
   const swim = stat(player, "swim");

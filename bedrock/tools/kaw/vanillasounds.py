@@ -231,7 +231,7 @@ def in_scripts(folder: Path) -> set:
             continue
         for name in re.findall(r'"(minecraft:[a-z_]+(?:\.[a-z0-9_]+){2,}|(?:entity|block|item|ui|event|ambient|weather)(?:\.[a-z0-9_]+){2,})"', f.read_text(encoding="utf-8")):
             plain = name.removeprefix("minecraft:")
-            if not re.search(r"(^|\.)(kingdomsatwar|minecraft)(\.|$)", plain):
+            if not re.search(r"(^|\.)(kingdomsatwar|minecraft)(\.|$)|\.name$", plain):      # „item.paper.name“ ist ein Text, kein Klang
                 found.add(plain)
     return found
 

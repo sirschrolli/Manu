@@ -15,7 +15,9 @@ import { soundId, soundReach, soundVolume } from "../core/sounds.js";
 import { PARTICLES } from "../data/particles.js";
 import { OWN, VANILLA } from "../data/sounds.js";
 import { HITS, VOICES } from "../data/voices.js";
+import { orbit } from "../hero/light.js";
 import { enter, PEOPLED, strike } from "../world/places.js";
+import { arrivals } from "./lib/ankunft.js";
 import { answers, probe } from "./lib/probe.js";
 
 /** Reicht Aufrufe an die Welt weiter und merkt sich, was ankam und was scheiterte (fx.js schluckt Fehler, damit nichts anhält). */
@@ -382,6 +384,24 @@ probe("Was ein Gerät verträgt", async ({ ok, equal, player, dimension, wait })
   ok(particlesAlive(me) < 60, `nach einer Sekunde sind sie verblüht: ${particlesAlive(me)}`);
   particleWish(me, 1);
 }, { seconds: 20 });
+
+// Ein Kranz aus Licht um den Helden (Aura der Kronen, Sternenkranz) ist ein Auftrag für alle seine Lichter, nicht einer je Licht und Takt
+probe("Lichter in einem Auftrag", async ({ equal, player, wait }) => {
+  const { me } = await player({ name: "Kranz" }), load = arrivals();
+  const orders = async move => {
+    load.take();
+    for (let i = 0; i < 10; i++) {
+      if (move) me.teleport({ x: me.location.x + 0.8, y: me.location.y, z: me.location.z });
+      orbit(me, "probe", { sparks: true, colors: [0xff4030, 0x40a0ff], radius: 0.8, high: 0.08, pace: 0.12, size: 0.08 });
+      await wait(4);
+    }
+    return load.take().get("Dimension.spawnParticle hero_orbit") ?? 0;
+  };
+  await wait(20);
+  const still = await orders(false), walking = await orders(true);
+  load.stop();
+  equal([still, walking], [5, 10], "Aufträge in zwei Sekunden: stehend jeder zweite Takt, laufend jeder");
+});
 
 probe("Gemalter Himmel", async ({ ok, equal, wait }) => {
   const drawn = [], gaze = { x: 0, y: 1, z: 0 };

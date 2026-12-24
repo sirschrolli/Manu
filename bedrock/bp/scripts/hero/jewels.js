@@ -14,7 +14,7 @@ import { mountBelow } from "../core/riding.js";
 import { BRANCHES, JEWEL } from "../data/hero.js";
 import { lucky, roll, spark } from "./crowns.js";
 import { belongs, fling, foes, is, isMighty, isPlayer, owner } from "./foes.js";
-import { beam, body, cloud, dot, dust, ripple, sound } from "./light.js";
+import { beam, body, cloud, dot, dust, orbit, ripple, sound } from "./light.js";
 import { forget, lasts, left, ready, rest } from "./rest.js";
 import { has } from "./state.js";
 
@@ -362,11 +362,7 @@ function wreath(player) {
     own[1] = JEWEL.WREATH_GROW;
     sound(player.dimension, "block.amethyst_block.chime", player.location, { volume: 0.5, pitch: 1.8 });
   }
-  const turn = system.currentTick * 0.15, { x, y, z } = player.location;
-  for (let k = 0; k < own[0]; k++) {
-    const a = turn + (k * Math.PI * 2) / JEWEL.WREATH_STARS;
-    dot(player.dimension, { x: x + Math.cos(a) * 1.15, y: y + 0.7 + 0.12 * Math.sin(turn + k * 2), z: z + Math.sin(a) * 1.15 }, 0xFFF0B0, 0.1);
-  }
+  if (own[0] > 0) orbit(player, "wreath", { dots: own[0], colors: [0xFFF0B0], radius: 1.15, high: 0.7, wave: 0.12, pace: 0.15, size: 0.1 });
 }
 
 /** Spieler -> wo sein Reittier vor zwei Ticks war */
