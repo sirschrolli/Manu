@@ -143,7 +143,7 @@ class Screens:
         if ref not in self.spaces.get(space, {}):
             raise KeyError(f"{space}.{ref}")
         own, base = self.spaces[space][ref]
-        if not base:
+        if not base or base in (ref, f"{space}.{ref}"):                            # nichts geerbt – oder nur Mojangs gleichnamiger Baustein, den wir ergänzen
             return own, space
         parent, _ = self.find(base, space)
         return {**parent, **own}, space

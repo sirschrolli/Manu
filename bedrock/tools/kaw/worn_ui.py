@@ -15,8 +15,8 @@ SPOTS = {"hood": [(68, 8)], "necklace": [(16, 44), (120, 44)], "bracelet": [(16,
 SLOT, BODY = 22, (79, 42, 124)                                                    # Mitte, Scheitel und Höhe der Figur
 #: Gepäck: linke obere Ecke, Zellen je Reihe, Reihen, Abstand
 BAG, ACROSS, DOWN, CELL = (158, 40), 4, 9, 20
-#: Knöpfe im Formular: Zurück, je Platz das Teil, je Platz sein Rahmen, dann einzelne, dann das Gepäck
-PIECES, RIMS, SINGLE, FIRST_BAG = 1, 12, 23, 28
+#: Knöpfe im Formular: 0 ist hier nicht zu sehen (nur als Liste), dann je Platz das Teil, je Platz sein Rahmen, einzelne, das Gepäck
+PIECES, RIMS, SINGLE, FIRST_BAG = 1, 12, 23, 29
 
 
 def figure(pen, unit: float) -> None:
@@ -147,7 +147,7 @@ def screen(ctx, slots: dict) -> list[str]:
         x, y = BAG[0] + i % ACROSS * CELL, BAG[1] + i // ACROSS * CELL
         cells.append({f"tasche{i}@kaw_gitter.tasche": {"collection_index": FIRST_BAG + i, "offset": [x, y], "$weg": [SIDE[0] - x, SIDE[1] - y]}})
     single = [
-        {"zurueck@kaw_gitter.zeichenknopf": {"collection_index": 0, "offset": [6, 220], "$zeichen": f"{HOME}/zurueck", "$weg": [SIDE[0] - 6, SIDE[1] - 220]}},
+        {"zurueck@kaw_gitter.zeichenknopf": {"collection_index": SINGLE + 5, "offset": [6, 220], "$zeichen": f"{HOME}/zurueck", "$weg": [SIDE[0] - 6, SIDE[1] - 220]}},
         {"stand@kaw_gitter.zeile": {"collection_index": SINGLE, "offset": [247, 29], "size": [145, 22]}},
         {"wofuer@kaw_gitter.zeile": {"collection_index": SINGLE + 1, "offset": [158, 9], "size": [82, 30]}},
         {"alle@kaw_gitter.lernknopf": {"collection_index": SINGLE + 2, "offset": [175, 222]}},
@@ -184,5 +184,5 @@ def build(ctx, slots: dict) -> str:
     ctx.report(f"Zubehörfenster mit {len(kinds)} Plätzen")
     return ("// Welcher Knopf des Zubehörfensters wo sitzt (rp/ui/kaw_zubehoer.json) – erzeugt von tools/kaw/worn_ui.py, nicht von Hand ändern.\n"
             f'export const MARK = "{MARK}";\n'
-            f"/** Die Teile auf ihren Plätzen, deren Rahmen, einzelne (Kopfzeile, „wofür“, „alle zeigen“, Rucksack, Hinweis), das Gepäck. */\n"
+            f"/** Die Teile auf ihren Plätzen, deren Rahmen, einzelne (Kopfzeile, „wofür“, „alle zeigen“, Rucksack, Hinweis, Zurück), das Gepäck. */\n"
             f"export const PIECES = {PIECES}, RIMS = {RIMS}, SINGLE = {SINGLE}, FIRST_BAG = {FIRST_BAG}, BAG_CELLS = {ACROSS * DOWN};\n")

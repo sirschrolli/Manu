@@ -1,14 +1,15 @@
 // Die gezeichneten Fenster des Helden: der Baum (jeder Weg, jeder Zustand), Lernen mit einem Klick, wählen mit dem Finger, zurück zu den Listen.
 import { pretendDevice } from "../core/device.js";
-import { decides } from "../core/menu.js";
+import { openHub } from "../core/hub.js";
+import { decides, watchWindows } from "../core/menu.js";
 import { ItemStack } from "@minecraft/server";
 import { ARMS, NODES } from "../data/hero.js";
 import { FIRST_NODE, ORDER } from "../data/tree_order.js";
-import { set } from "../hero/settings.js";
+import { set, setting } from "../hero/settings.js";
 import { hero } from "../hero/state.js";
 import { worn } from "../hero/worn.js";
 import { showWorn } from "../hero/worn_view.js";
-import { BAG_CELLS, FIRST_BAG, PIECES, RIMS } from "../data/worn_places.js";
+import { BAG_CELLS, FIRST_BAG, PIECES, RIMS, SINGLE } from "../data/worn_places.js";
 import { IN_BRANCH, NAMES, points, spent } from "../hero/tree.js";
 import { face, showTree } from "../hero/tree_view.js";
 import { give as giveCoins } from "../core/coins.js";
@@ -45,6 +46,19 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   teach(me, Object.fromEntries(NAMES.map(name => [name, NODES[name].m])), 1000);
   for (const arm of Object.keys(ARMS)) await showTree(me, { arm });
 
+  // wie lange der Server daran rechnet, und wie groß es wird
+  let bytes = 0;
+  decides(me, () => undefined);
+  watchWindows(undefined);
+  const since = Date.now();
+  for (let i = 0; i < 20; i++) await showTree(me, { arm: "combat" });
+  const took = (Date.now() - since) / 20;
+  watchWindows((who, window) => void (bytes = JSON.stringify(window).length));
+  await showTree(me, { arm: "combat" });
+  open();
+  ok(took < 40 && bytes < 90000, `der größte Weg: ${took.toFixed(1)} ms, ${(bytes / 1000).toFixed(0)} kB`);
+  console.warn(`[KAW] MESSUNG Baumfenster: ${took.toFixed(1)} ms, ${(bytes / 1000).toFixed(0)} kB`);
+
   // lernen: ein Klick, ein Punkt, der Knoten bleibt gewählt; dann mehr auf einmal
   const trunk = Object.fromEntries(IN_BRANCH.trunk_combat.map(name => [name, NODES[name].m])), used = Object.values(trunk).reduce((a, b) => a + b, 0);
   teach(me, trunk, used + 13);
@@ -73,15 +87,36 @@ probe("Held: Baumfenster", async ({ ok, equal, player, wait }) => {
   pretendDevice(me, PC);
   // Wege und Zurück, neu verteilen
   const titles = [];
-  decides(me, window => (titles.push(JSON.stringify(window.title)), [5, 0][titles.length - 1]));
+  decides(me, window => (titles.push(JSON.stringify(window.title)), [5, 16][titles.length - 1]));
   await showTree(me, { arm: "combat" });
   ok(titles[1].includes("arm.craft") && titles[2].includes("kaw.hero.menu"), `Reiter und Zurück: ${titles}`);
   giveCoins(me, 5000);
   answers(me, [10, true]);
   await showTree(me);
   equal(spent(hero(me)), 0, "neu verteilt");
+  // vom Hauptmenü mit einem Klick zum Baum, „Zurück“ führt wieder dorthin
+  const path = [], way = [b => b.findIndex(x => JSON.stringify(x.text ?? "").includes("gui.kingdomsatwar.tree.title")), () => 16];
+  decides(me, ({ title, buttons }) => (path.push(JSON.stringify(title)), way.shift()?.(buttons)));
+  await openHub(me);
+  ok(path.length === 3 && path[0].includes("kaw.hub.title") && path[1].includes("tree.title") && path[2] === path[0], `Hauptmenü, Baum, zurück: ${path}`);
+  path.length = 0;
+  way.push(b => b.findIndex(x => JSON.stringify(x.text ?? "").includes("accessories.title")), () => SINGLE + 5);
+  await openHub(me);
+  ok(path.length === 3 && path[1].includes("accessories.title") && path[2] === path[0], `Hauptmenü, Zubehör, zurück: ${path}`);
+  // kennt ein Gerät die Zeichnung nicht, stellt der oberste Knopf auf die Listen um
+  let after;
+  decides(me, window => (after ? void (after = window) : ((after = window), 0)));
+  await showTree(me, { arm: "combat" });
+  ok(setting(me, "plain") && !after.mark, "der oberste Knopf: einfache Fenster");
+  // auch die einfachen Listen führen vom Hauptmenü her genau einmal zurück
+  for (const [key, title] of [["accessories.title", "accessories.title"], ["gui.kingdomsatwar.tree.title", "tree.title"]]) {
+    const lists = [];
+    decides(me, window => (lists.push(window), lists.length > 1 ? undefined : window.buttons.findIndex(x => JSON.stringify(x.text ?? "").includes(key))));
+    await openHub(me);
+    const backs = lists[1].buttons.filter(b => /"(gui|kaw\.hero)\.back"/.test(JSON.stringify(b.text)));
+    equal([lists.length, JSON.stringify(lists[1].title).includes(title), backs.length], [2, true, 1], `Liste aus dem Hauptmenü: ${title}`);
+  }
   // die alten Listen
-  set(me, "plain", true);
   let plain;
   decides(me, window => void (plain = window));
   await showTree(me, { arm: "combat" });
@@ -103,6 +138,7 @@ probe("Held: Zubehörfenster", async ({ ok, equal, player, wait }) => {
   const click = async (...places) => ((windows.length = 0), (clicks = places), await showWorn(me), [...windows]);
   const shown = window => window.buttons.slice(FIRST_BAG, FIRST_BAG + BAG_CELLS).filter(b => b.run).map(b => b.icon.split("/").pop());
   const [empty] = await click();
+  equal(empty.buttons.length, FIRST_BAG + BAG_CELLS, "jeder Platz der Zeichnung hat einen Knopf");
   equal([empty.buttons.slice(PIECES, PIECES + 11).filter(b => b.run && b.icon.includes("/slot/")).length, shown(empty)], [11, []], "elf leere Plätze, nichts im Gepäck");
   ["strength_ring", "life_ring", "ember_amulet", "cloak", "warding_ring"].forEach((name, i) => bag(me).setItem(10 + i, new ItemStack(id(name))));
   // ein Klick legt an, ein Klick legt ab

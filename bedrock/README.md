@@ -44,12 +44,16 @@ unten). Vor jeder Auslieferung `tools/ausliefern.sh`, danach `tools/ids.py ORDNE
 - **Texte** immer über Sprachdateien (`rp/texts/<thema>.de_DE.lang`, `<thema>.en_US.lang`; aus der Java-Mod Übernommenes nennt `<thema>.keys`), in Scripts
   als `t("…")`, mehrzeilig als `para("…")`. Deutsch und Englisch sind Pflicht.
 - **Auf ein Handy passt:** ein Knopf mit zwei Zeilen (Text und `info`) zu je gut 30 Zeichen – was darüber hinausgeht, ist abgeschnitten –, ein Fenster mit etwa acht Knöpfen,
-  ein großer Titel mit gut 20 Zeichen. Kein Text nennt Tasten oder Maus: „antippen“, „benutzen“, „ducken“, „springen“, „halten“ (`rp/texts/wortlaut.*.lang` ersetzt, was die
+  ein großer Titel mit gut 20 Zeichen. Kein Text nennt Tasten oder Maus (außer dort, wo nur Tastaturspieler ihn sehen: `FINE` in `tools/augen.py`): „antippen“, „benutzen“, „ducken“, „springen“, „halten“ (`rp/texts/wortlaut.*.lang` ersetzt, was die
   Java-Mod anders sagt; `tools/check.py` meldet Rückfälle). Wie es beim Spieler steht, zeigt eine Probe mit `--proben augen,<probe>` und danach
   `tools/augen.py PROTOKOLL --paket ORDNER [--alles]`: jedes Fenster, jede Nachricht, beide Sprachen, mit allem, was nicht passt.
 - **Oberfläche** (JSON-UI): Jedes Thema schreibt seine Fenster in eine eigene Datei `rp/ui/kaw_<thema>.json` (Namensraum `kaw_<thema>`; der Bau trägt sie in
   `_ui_defs.json` ein) und hängt sie über `rp/ui/<bildschirm>.<thema>.part.json` in den Bildschirm von Minecraft ein (nur `modifications` und eigene
   Steuerelemente, nie ein ganzer Bildschirm) – der Bau mischt alle Stücke zu einer Datei.
+- **Gezeichnete Fenster** (Talentbaum, Zubehör): ein gewöhnliches Formular, bei dem jeder Knopf seinen festen Platz hat – `grid()` in `core/menu.js`, Bausteine in
+  `rp/ui/kaw_gitter.json`; ein unsichtbares Kennzeichen im Titel (`§b§a§u…`) schaltet die Zeichnung ein und das graue Fenster aus. Immer gibt es daneben die Liste
+  („einfache Fenster“). Ein Fehler darin wäre beim Spieler ein leeres Fenster: `tools/check.py` rechnet es nach (`tools/kaw/jsonui.py`), und
+  `tools/fenster.py PAKET PROTOKOLL ZIEL [--pruefen]` zeichnet es aus den Formulardaten einer Probe und nennt Texte, die nicht in ihre Fläche passen.
 - **Eigene Zeichen** (`rp/font/glyph_XX.png`): E0 und E1 gehören Minecraft. Frei: E2 Handwerk, E3 Held, E4 Bosse, E5 Geschichte, E6 Siedlung, E7 Krieg, E8 Magie,
   E9 Ereignisse, EA Dungeons, EB Klänge/Umgebung.
 - **Umgewandelte Dateien ergänzen**, ohne den Umwandler anzufassen: `bp/<ordner>/<thema>.patch.json` mit `{"datei andere_datei": { … }}` – Objekte werden vereint, `null` löscht.

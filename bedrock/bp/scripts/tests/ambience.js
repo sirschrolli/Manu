@@ -9,6 +9,7 @@ import { play, voice } from "../core/body.js";
 import { summonBoss } from "../boss/core/index.js";
 import { callStorm } from "../events/storms.js";
 import { emit } from "../core/bus.js";
+import { pretendDevice } from "../core/device.js";
 import { blockColor, particle, particleId, particleRoom, particlesAlive, particleShare, particleWish, sound, soundTo } from "../core/fx.js";
 import { soundId, soundReach, soundVolume } from "../core/sounds.js";
 import { PARTICLES } from "../data/particles.js";
@@ -442,6 +443,7 @@ probe("Klänge aus Sicht des Spielers", async ({ ok, equal, player, dimension, a
   // Chronik in die Hand nehmen, benutzen, den Eintrag antippen, einstellen
   me.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("kingdomsatwar:chronicle", 1));
   me.selectedSlotIndex = 0;
+  pretendDevice(me, "Touch");                                                          // dort liegen die Klänge sicher hinter „Mehr …“
   answers(me, ["kaw.hub.more", "kaw.ambience.menu", [30, true, true, 1]]);
   await act("use", 0);
   for (let i = 0; i < 20 && setting(me, "biomes") !== 30; i++) await wait(5);

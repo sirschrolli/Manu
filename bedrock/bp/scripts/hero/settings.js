@@ -1,5 +1,6 @@
 // Was sich ein Spieler im Fenster des Helden einstellt. Unbekanntes und Fehlendes hat hier seinen Standard.
 import { onKeyboard, onTouch } from "../core/device.js";
+import { join, t } from "../core/text.js";
 import { hero, save } from "./state.js";
 
 export const DEFAULTS = {
@@ -40,6 +41,10 @@ export function set(player, name, value) {
   hero(player).settings[name] = value;
   save(player);
 }
+
+/** Der erste Knopf jedes gezeichneten Fensters. In der Zeichnung hat er keinen Platz; zu sehen ist er nur als Liste, wenn ein Gerät die Zeichnung nicht kennt
+ *  (ein älteres Ressourcenpaket) – dann stellt er auf die einfachen Fenster um. */
+export const plainly = (player, again) => ({ text: join(t("kaw.hero.plain"), "\n", t("kaw.hero.plain.why")), run: () => (set(player, "plain", true), again()) });
 
 export const BOOK = "kingdomsatwar:chronicle";
 /** Die Zahl (1 bis 9), auf der seine Chronik liegt – oder `undefined`, wenn sie nicht in der Schnellleiste ist. */

@@ -59,7 +59,7 @@ async function waitFor(form, player) {
 // Unten steht „Weiter“, auf den hinteren Seiten oben „Seite zurück“, bei sehr vielen auch „Seite wählen“. „Zurück“ bleibt auf jeder Seite, die Überschrift
 // über den Knöpfen wiederholt sich, und wer von einem Eintrag zurückkommt, landet wieder auf derselben Seite.
 const MOST = 24, PAGE = 16, MANY = 5;
-const isBack = entry => !!entry.run && /(^|\.)back$/.test(entry.text?.translate ?? "");
+const isBack = entry => !!entry.run && (/(^|\.)back$/.test(entry.text?.translate ?? "") || !!entry.text?.rawtext?.some(part => /^(gui|kaw\.hero)\.back$/.test(part.translate ?? "")));
 
 function pagesOf(entries) {
   if (entries.filter(entry => entry.run && !isBack(entry)).length <= MOST) return [entries];

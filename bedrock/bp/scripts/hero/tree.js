@@ -44,15 +44,18 @@ export const unlocked = (data, name) => reached(data, name) && levelFor(data.xp)
 /** Sieht er den Knoten schon? Was hinter einem unerforschten liegt, bleibt verborgen. */
 export const revealed = (data, name) => reached(data, name) || points(data, name) > 0;
 
+/** Stufe und freie Punkte. Wer viele Knoten auf einmal prüft, rechnet sie einmal aus und reicht sie an `blocked` weiter. */
+export const standing = data => ({ level: levelFor(data.xp), free: unspent(data) });
+
 /** Warum ein Punkt nicht passt: "locked", "level", "branch", "full", "room", "no_points" – oder `undefined`, wenn er passt. */
-export function blocked(data, name) {
-  const node = NODES[name], level = levelFor(data.xp);
+export function blocked(data, name, { level, free } = standing(data)) {
+  const node = NODES[name];
   if (!reached(data, name)) return "locked";
   if (level < node.l) return "level";
   if (!filled(data, name)) return "branch";
   if (points(data, name) >= node.m) return "full";
   if (name === LEGEND && points(data, name) >= legendRoom(level)) return "room";
-  if (unspent(data) <= 0) return "no_points";
+  if (free <= 0) return "no_points";
   return undefined;
 }
 
@@ -98,8 +101,9 @@ export function nextGoal(data, skip = 0) {
  * dem im begonnenen Ast das Nächste aufgeht, zuletzt ein beliebiger offener. Wer noch gar nichts hat, beginnt mit dem Kampf.
  */
 export function suggest(data, limit = 3) {
-  if (unspent(data) <= 0) return [];
-  const open = NAMES.filter(name => !blocked(data, name));
+  const now = standing(data);
+  if (now.free <= 0) return [];
+  const open = NAMES.filter(name => !blocked(data, name, now));
   const score = name => {
     const node = NODES[name], have = points(data, name);
     if (node.tier === 3) return 1000;
@@ -107,7 +111,7 @@ export function suggest(data, limit = 3) {
     if (name === LEGEND) return 50;
     let value = 0;
     if (!have && node.m === 5 && !node.when && !node.stat) value += 260;                       // eine Fähigkeit (oder etwas Besonderes) mit dem ersten Punkt
-    const waiting = CHILDREN[name].filter(child => !reached(data, child) && levelFor(data.xp) >= NODES[child].l);
+    const waiting = CHILDREN[name].filter(child => !reached(data, child) && now.level >= NODES[child].l);
     if (waiting.length) value += 200 - 6 * (Math.min(...waiting.map(child => NODES[child].n)) - have);
     value += 3 * Math.min(40, inBranch(data, node.b));                                           // wo er schon Punkte hat, geht es weiter
     value += node.stat ? 0 : 25;

@@ -18,12 +18,15 @@ HOME = "textures/kaw/gui/baum"
 WINDOW = (400, 246)
 TREE = (30, 4, 210, 238)
 SIDE = (243, 50, 153, 192)
+#: Die Mitte des Bildschirms auf der Baumfläche: Dort steht der Mauszeiger, wenn das Fenster aufgeht
+MIDDLE = (WINDOW[0] / 2 - TREE[0], WINDOW[1] / 2 - TREE[1])
 #: Bildpunkte je Oberflächenpunkt: große Flächen, Rahmen der Knoten
 FLAT, FINE = 2, 4
 #: So breit ist das Bild eines Knotenrahmens, wenn der Knoten selbst BODY breit ist (Platz für Schein, Krone und Zeichen)
 BODY, FRAME = 14, 22
-#: Feste Plätze im Formular (tree_view.js benutzt dieselben): Zurück, acht Wege, Stern, Neu verteilen, drei Lernknöpfe, Kopfzeile, dann die Knoten
-FIRST_NODE = 16
+#: Feste Plätze im Formular (tree_view.js benutzt dieselben): 0 ist hier nicht zu sehen (nur als Liste), dann acht Wege, Stern, Neu verteilen, drei
+#: Lernknöpfe, Kopfzeile, Legende, Zurück und die Knoten
+FIRST_NODE = 17
 STATES = ["x", "z", *(f"o{i}" for i in range(8)), *(f"f{i}" for i in range(8)), "v"]
 MARK = "§b§a§u§m"
 GOLD, SILVER, NIGHT = (242, 193, 78), (206, 206, 226), (16, 13, 28)
@@ -81,6 +84,12 @@ def layout(arm: str, branches: dict, nodes: dict) -> tuple[dict, list[str]]:
                     at[a][1] -= dy * f * 0.6
                     at[b][0] += dx * f
                     at[b][1] += dy * f * 0.6
+        for n in names:                                                           # wo der Mauszeiger beim Aufgehen steht, bleibt es frei
+            dx, dy = at[n][0] - MIDDLE[0], at[n][1] - MIDDLE[1]
+            gap, want = math.hypot(dx, dy) or 0.01, size[n] / 2 + 5
+            if gap < want:
+                at[n][0] += dx * (want - gap) / gap
+                at[n][1] += dy * (want - gap) / gap
         for n in names:
             edge = size[n] / 2 + 2
             at[n][0] += (home[n][0] - at[n][0]) * 0.05
@@ -526,8 +535,9 @@ def star(ctx, arms: dict, branches: dict, nodes: dict) -> tuple[dict, list[str]]
                                               "$uv": list(areas[b][1]), "$uvg": list(areas[b][2])}} for i, b in enumerate(order)]
     for i, about in enumerate(arms.values()):
         a = math.radians(about["angle"])
-        x, y = round(middle[0] + math.cos(a) * 62) - 22, round(middle[1] + math.sin(a) * 62) - 22
-        inner = [round(math.cos(a) * -40), round(math.sin(a) * -40)]
+        r = 62 if math.hypot(middle[0] + math.cos(a) * 62 - MIDDLE[0], middle[1] + math.sin(a) * 62 - MIDDLE[1]) > 26 else 40       # nicht unter dem Mauszeiger
+        x, y = round(middle[0] + math.cos(a) * r) - 22, round(middle[1] + math.sin(a) * r) - 22
+        inner = [round(math.cos(a) * (22 - r)), round(math.sin(a) * (22 - r))]
         items.append({f"weg{i}@kaw_gitter.sternweg": {"collection_index": FIRST_NODE + i, "offset": [x, y], "$zeichen": about["icon"], "$ort": inner,
                                                       "$weg": [SIDE[0] - TREE[0] - x, SIDE[1] - TREE[1] - y]}})
     return {"type": "collection_panel", "size": ["100%", "100%"], "collection_name": "form_buttons", "controls": items}, order

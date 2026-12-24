@@ -1,8 +1,10 @@
 // Das Hauptmenü: Der Gegenstand „Chronik“ öffnet es (ein Handy hat keine Tasten wie K oder J). Jedes Thema meldet hier seine Einträge an:
 //   menuEntry({ order: 10, text: t("kaw.hero.menu"), icon: "textures/kaw/item/…", run: player => openHero(player), show: player => true })
 //   hubBody(player => t("…"))      eine Zeile über den Einträgen (die Geschichte nennt dort Kapitel und nächstes Ziel)
-// Auf ein Handy passen etwa acht Knöpfe. Darum liegen die Bücher (order 60 bis 69) zusammen hinter einem Knopf, und was dann noch zu viel ist, hinter „Mehr …“.
+// Auf ein Handy passen etwa acht Knöpfe, am PC rollt das Mausrad: dort dürfen es ein paar mehr sein. Die Bücher (order 60 bis 69) liegen zusammen hinter einem
+// Knopf, und was dann noch zu viel ist, hinter „Mehr …“.
 import { world } from "@minecraft/server";
+import { onKeyboard } from "./device.js";
 import { homeward, list } from "./menu.js";
 import { lines, t } from "./text.js";
 import { guard, report, soon } from "./time.js";
@@ -25,7 +27,7 @@ const body = player => heads.flatMap(fn => {
   }
 });
 
-const MOST = 8, BOOK = [60, 69];
+const MOST = { keyboard: 11, other: 8 }, BOOK = [60, 69];
 const isBook = ({ order = 100 }) => order >= BOOK[0] && order <= BOOK[1];
 const shownTo = player => entries.filter(entry => {
   try {
@@ -44,7 +46,8 @@ function sorted(player) {
   const shown = shownTo(player), all = shown.filter(entry => !isBook(entry));
   if (all.length < shown.length) all.push({ order: BOOK[0], text: t("kaw.hub.books"), icon: "textures/kaw/item/loose_book_icon", run: openBooks });
   all.sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
-  return [all, all.length > MOST ? all.splice(MOST - 1) : []];
+  const most = onKeyboard(player) ? MOST.keyboard : MOST.other;
+  return [all, all.length > most ? all.splice(most - 1) : []];
 }
 
 export function openHub(player) {

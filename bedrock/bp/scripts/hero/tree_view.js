@@ -2,23 +2,25 @@
 // Gezeichnet wird in rp/ui/kaw_gitter.json und kaw_baum.json (tools/kaw/hero_ui.py); hier steht, was auf welchem Platz liegt. Ein Klick lernt sofort einen
 // Punkt und lässt den Knoten gewählt: Dann stehen rechts seine Angaben und Knöpfe für mehr. Mit dem Finger wählt der erste Tipp nur aus.
 // Wer die einfachen Fenster eingestellt hat, bekommt die Listen aus tree_window.js.
+import { ask } from "../core/bus.js";
 import { price } from "../core/coins.js";
 import { onTouch } from "../core/device.js";
+import { menuEntry, openHub } from "../core/hub.js";
 import { grid } from "../core/menu.js";
 import { join, lines, t } from "../core/text.js";
 import { ARMS, BRANCHES, NODES } from "../data/hero.js";
 import { FIRST_NODE, LEVELS, ORDER, SEGMENTS, shapeOf } from "../data/tree_order.js";
 import { learn } from "./learn.js";
 import { tone } from "./level.js";
-import { setting } from "./settings.js";
+import { plainly, setting } from "./settings.js";
 import { hero, levelFor } from "./state.js";
-import { branchTone, nodeLines, skillName } from "./texts.js";
+import { branchName, branchTone, nodeLines, skillName } from "./texts.js";
 import { goalLine, openNode, openReset, openTree, room } from "./tree_window.js";
-import { blocked, branchFull, CROWNS, IN_BRANCH, inArm, inBranch, isCrown, JEWELS, LEGEND, earned, points, resetCost, revealed, spent, suggest, unspent } from "./tree.js";
+import { blocked, branchFull, CROWNS, IN_BRANCH, inArm, inBranch, isCrown, JEWELS, LEGEND, earned, points, resetCost, revealed, spent, standing, suggest, unspent } from "./tree.js";
 
 const MARK = "§b§a§u§m", FRAME = "textures/kaw/gui/baum/", PLUS = "textures/kaw/gui/fenster/plus";
 /** Feste Plätze im Fenster (dieselben wie in tools/kaw/hero_ui.py). */
-const BACK = 0, WAYS = 1, WHOLE = 9, RESET = 10, LEARN = 11, HEAD = 14, ROOT = 15;
+const PLAIN = 0, WAYS = 1, WHOLE = 9, RESET = 10, LEARN = 11, HEAD = 14, ROOT = 15, BACK = 16;
 /** Statt eines Wegs: der ganze Stern */
 const STAR = "star";
 const NAMES = Object.keys(ARMS), armOf = name => (name === LEGEND ? undefined : BRANCHES[NODES[name].b].arm);
@@ -33,8 +35,8 @@ export const treeHome = fn => void (home = fn);
 const favourite = (player, data) => last.get(player.id) ?? NAMES.reduce((best, arm) => (inArm(data, arm) > inArm(data, best) ? arm : best), "combat");
 
 /** Bild eines Knotens: verborgen, noch zu, offen, lernbar, wie weit er gefüllt ist, voll. */
-export function face(data, name, chosen) {
-  const have = points(data, name), { m: most } = NODES[name], why = blocked(data, name);
+export function face(data, name, chosen, now) {
+  const have = points(data, name), { m: most } = NODES[name], why = blocked(data, name, now);
   let state = "x";
   if (revealed(data, name)) {
     const part = have ? Math.max(1, Math.min(7, Math.floor(have / most * 8))) : 0;
@@ -44,7 +46,7 @@ export function face(data, name, chosen) {
 }
 
 /** Alles über einen Knoten: Name, Art, Punkte, was er bringt, was der nächste Punkt bringt, was noch fehlt. */
-function about(data, name, how) {
+function about(data, name, how, now) {
   const node = NODES[name];
   if (!revealed(data, name)) {
     const known = revealed(data, node.p);
@@ -53,7 +55,7 @@ function about(data, name, how) {
       : t("kaw.hero.tree.veiled.deep")));
   }
   const rows = [join(isCrown(name) || name === LEGEND ? "§6" : branchTone(node.b), "§l", skillName(name), "§r"), ...nodeLines(data, name, true).map(part => join(...part))];
-  if (how && !blocked(data, name)) rows.push(join("§7", t(how)));
+  if (how && !blocked(data, name, now)) rows.push(join("§7", t(how)));
   return lines(...rows);
 }
 
@@ -64,11 +66,21 @@ function light(data, branch) {
 }
 
 /** Ein Weg in Worten: Name, was er bringt, Punkte, was offen ist. */
-function way(data, arm) {
-  const open = ORDER[arm].filter(name => !blocked(data, name)).length;
+function way(data, arm, now) {
+  const open = ORDER[arm].filter(name => !blocked(data, name, now)).length;
   const text = lines(join(tone(ARMS[arm].color), "§l", t(`hero.kingdomsatwar.arm.${arm}`), "§r"), join("§f", t(`kaw.hero.arm.${arm}`)), join("§7", t("gui.kingdomsatwar.tree.arm_points", inArm(data, arm))),
     ...(open ? [join("§a", t("kaw.hero.tree.open", open))] : []));
   return { text, icon: open ? PLUS : undefined };
+}
+
+/** Seine Klasse: der Ast, in dem am meisten steckt (`undefined`, solange er noch im Stamm lernt). */
+function calling(data) {
+  let best, most = 0;
+  for (const branch of SEGMENTS) {
+    const n = BRANCHES[branch].trunk ? 0 : inBranch(data, branch);
+    if (n > most) [best, most] = [branch, n];
+  }
+  return best;
 }
 
 /** Was rechts steht, solange kein Knoten gewählt ist. */
@@ -92,19 +104,21 @@ export function showTree(player, { arm, name, back } = {}) {
   arm ??= (name && armOf(name)) ?? favourite(player, data);
   last.set(player.id, arm);
   const again = more => showTree(player, { arm, back, ...more }), go = to => () => showTree(player, { arm: to, back });
-  const touch = onTouch(player), free = unspent(data), whole = arm === STAR, cells = [];
+  const touch = onTouch(player), now = standing(data), whole = arm === STAR, cells = [];
   const teach = (which, n) => () => (learn(player, which, n), again({ name: which }));
   const node = which => ({
-    text: about(data, which, touch ? undefined : "kaw.hero.tree.click"), icon: face(data, which, which === name),
-    run: touch || blocked(data, which) ? () => again({ name: which }) : teach(which, 1),
+    text: about(data, which, touch ? undefined : "kaw.hero.tree.click", now), icon: face(data, which, which === name, now),
+    run: touch || blocked(data, which, now) ? () => again({ name: which }) : teach(which, 1),
   });
+  cells[PLAIN] = plainly(player, () => showTree(player, { arm, name, back }));
   cells[BACK] = { text: join("§e", t("kaw.hero.back")), run: () => (back ?? home ?? openTree)(player) };
-  NAMES.forEach((one, i) => void (cells[WAYS + i] = { ...way(data, one), run: go(one) }));
+  NAMES.forEach((one, i) => void (cells[WAYS + i] = { ...way(data, one, now), run: go(one) }));
   cells[WHOLE] = { text: lines(join("§6§l", t("gui.kingdomsatwar.tree.whole"), "§r"), join("§f", t("gui.kingdomsatwar.tree.subtitle"))), run: go(STAR) };
   if (spent(data)) {
     cells[RESET] = { text: lines(join("§c§l", t("gui.kingdomsatwar.character.reset"), "§r"), join("§f", t("gui.kingdomsatwar.tree.reset", price(resetCost(data))))), run: () => openReset(player, again) };
   }
-  cells[HEAD] = { text: lines(join("§7", t("kaw.hero.tree.level", levelFor(data.xp))), join(free ? "§a" : "§7", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free))) };
+  const type = calling(data);
+  cells[HEAD] = { text: lines(join("§7", t("kaw.hero.tree.level", now.level), ...(type ? [" · ", branchTone(type), branchName(type), "§r"] : [])), join(now.free ? "§a" : "§7", t(now.free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", now.free))) };
   cells[ROOT] = node(LEGEND);
   if (whole) {
     NAMES.forEach((one, i) => void (cells[FIRST_NODE + i] = { text: cells[WAYS + i].text, run: go(one) }));
@@ -126,3 +140,12 @@ export function showTree(player, { arm, name, back } = {}) {
     title: join("§6§l", t("gui.kingdomsatwar.tree.title"), "§r\n", whole ? "§f" : tone(ARMS[arm].color), t(whole ? "gui.kingdomsatwar.tree.whole" : `hero.kingdomsatwar.arm.${arm}`)),
   });
 }
+
+// Vom Hauptmenü mit einem Klick hierher; „Zurück“ führt dann auch wieder dorthin
+menuEntry({
+  order: 11, icon: "textures/kaw/gui/hero/emblem", show: player => !ask("waiting", { player }, false), run: player => showTree(player, { back: openHub }),
+  text: player => {
+    const free = unspent(hero(player));
+    return join("§l", t("gui.kingdomsatwar.tree.title"), "§r", ...(free ? [" §2", t(free === 1 ? "kaw.hero.hud.point" : "hud.kingdomsatwar.hero.points", free)] : []));
+  },
+});

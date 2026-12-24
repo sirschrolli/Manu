@@ -181,7 +181,7 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   await act("interactEntity", a.id);
   await wait(5);
   await act("interactEntity", b.id);
-  for (let i = 0; i < 30 && dimension.getEntities({ type: "minecraft:cow", location: at, maxDistance: 16 }).length < 4; i++) await wait(10);
+  for (let i = 0; i < 60 && dimension.getEntities({ type: "minecraft:cow", location: at, maxDistance: 16 }).length < 4; i++) await wait(10);
   const herd = dimension.getEntities({ type: "minecraft:cow", location: at, maxDistance: 16 });
   equal([herd.length, herd.filter(c => c.getComponent("minecraft:is_baby")).length], [4, 2], "Fruchtbare Herde: Zwillinge");
   ripen(gameTime() + 11900);

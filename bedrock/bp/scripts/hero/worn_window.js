@@ -72,26 +72,28 @@ export function sums(player) {
   return lines(...out);
 }
 
-export function openWorn(player) {
+export function openWorn(player, home = openHero) {
   const own = worn(player), found = inBag(player);
   const body = Object.keys(own).length ? sums(player) : join("§7", t("kaw.hero.worn.none"));
   const entries = [];
-  if (found.length) entries.push({ text: join("§2§l", t("kaw.hero.worn.from_bag")), info: join("§8", t("kaw.hero.worn.from_bag.n", found.length)), icon: pieceIcon(found[0].id), run: () => openBag(player) }, { divider: true });
+  if (found.length) entries.push({ text: join("§2§l", t("kaw.hero.worn.from_bag")), info: join("§8", t("kaw.hero.worn.from_bag.n", found.length)), icon: pieceIcon(found[0].id), run: () => openBag(player, home) }, { divider: true });
   for (const place of PLACES) {
     const kind = kindAt(place), piece = own[place];
     entries.push(piece
-      ? { text: pieceName(piece.id), info: join("§8", kindName(kind)), icon: pieceIcon(piece.id), run: () => openPlace(player, place) }
-      : { text: join("§8", kindName(kind)), info: join("§8", t("kaw.hero.worn.empty")), icon: `${ICONS}slot/${kind}`, run: () => openPlace(player, place) });
+      ? { text: pieceName(piece.id), info: join("§8", kindName(kind)), icon: pieceIcon(piece.id), run: () => openPlace(player, place, home) }
+      : { text: join("§8", kindName(kind)), info: join("§8", t("kaw.hero.worn.empty")), icon: `${ICONS}slot/${kind}`, run: () => openPlace(player, place, home) });
   }
-  entries.push(back(t("kaw.hero.back"), openHero));
+  entries.push(back(t("kaw.hero.back"), home));
   return list(player, { title: t("gui.kingdomsatwar.accessories.title"), body: lines(body, ""), entries });
 }
 
-const openBag = player => list(player, { title: t("kaw.hero.worn.from_bag"), entries: [...choices(player, inBag(player), undefined, () => openWorn(player)), back(t("kaw.hero.back"), openWorn)] });
+const openBag = (player, home) => list(player, {
+  title: t("kaw.hero.worn.from_bag"), entries: [...choices(player, inBag(player), undefined, () => openWorn(player, home)), back(t("kaw.hero.back"), () => openWorn(player, home))],
+});
 
 /** Ein Platz: das Teil darauf ablegen oder tauschen – oder eines auswählen, wenn er frei ist. */
-function openPlace(player, place) {
-  const kind = kindAt(place), piece = worn(player)[place], found = inBag(player, kind), again = () => openWorn(player);
+function openPlace(player, place, home) {
+  const kind = kindAt(place), piece = worn(player)[place], found = inBag(player, kind), again = () => openWorn(player, home);
   if (piece) {
     return openPiece(player, piece.id, [
       ...(kind === "back" ? packActions.map(action => action(player)) : []),
