@@ -60,8 +60,9 @@ export function push(target, from, strength, lift = 0.35) {
   }
 }
 
-export function effect(target, id, ticks, amplifier = 0, showParticles = true) {
-  if (alive(target)) target.addEffect(id, ticks, { amplifier, showParticles });
+/** Ohne `showParticles` gilt: Wesen dampfen, Spieler nicht (core/quiet.js). */
+export function effect(target, id, ticks, amplifier = 0, showParticles = undefined) {
+  if (alive(target)) target.addEffect(id, ticks, showParticles === undefined ? { amplifier } : { amplifier, showParticles });
 }
 
 /** Alle Lebewesen im Umkreis außer `except`. */

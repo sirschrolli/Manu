@@ -4,6 +4,7 @@ import { InputButton, system, world } from "@minecraft/server";
 import { alive } from "../core/combat.js";
 import { gameTime } from "../core/clock.js";
 import { afterDamage, onDamage } from "../core/damage.js";
+import { dim } from "../core/dark.js";
 import { cleanse, clear } from "../core/effects.js";
 import { struck } from "../core/ray.js";
 import { actionbar, t } from "../core/text.js";
@@ -69,7 +70,7 @@ function dressed(player) {
   // jedes Teil: Monster bemerken ihn erst aus 85 Prozent der Entfernung; der ganze Satz im Schleichen drückt sie noch einmal auf zwei Fünftel
   unseen(player, "daemmer", own.sets.dusk ? 0.85 ** own.sets.dusk * (hidden ? 0.4 : 1) : undefined);
   aura(player, "night_vision", 0, "shadow_helmet", (own.head === "nightsteel_helmet" || own.head === "abyssite_helmet") && realm(dimension) === "shadow_world");
-  aura(player, "night_vision", 0, "creator_halo", own.head === "creator_halo");
+  aura(player, "night_vision", 0, "creator_halo", own.head === "creator_halo" && dim(player));
   // Die Splitterkrone lässt sanft fallen (Schleichen: normal)
   const v = player.getVelocity();
   const sinking = own.head === "shattered_crown" && !sneaking && inAir(player) && (v.y < -0.35 || !!player.getEffect("slow_falling"));

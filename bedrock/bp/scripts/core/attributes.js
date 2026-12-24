@@ -17,6 +17,7 @@ import { EntityDamageCause as Cause, EntityHealCause, EquipmentSlot, GameMode, s
 import { ask } from "./bus.js";
 import { alive, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
+import { dim } from "./dark.js";
 import { everyone } from "./everyone.js";
 import { belongs } from "./owner.js";
 import { several } from "./several.js";
@@ -228,7 +229,7 @@ function around(player, turn, hand, more) {
   } else own.fire = less > 0 ? Math.max(0, fire) : 0;
   // Nachtsicht
   if (turn % 4) return;
-  const sees = stat(player, "night_vision") > 0;
+  const sees = stat(player, "night_vision") > 0 && dim(player);
   if (sees) {
     const now = player.getEffect("night_vision");
     if (!now || now.duration < 1200) player.addEffect("night_vision", LONG, quiet);

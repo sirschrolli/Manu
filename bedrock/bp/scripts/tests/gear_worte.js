@@ -292,9 +292,18 @@ probe("gear_worte_ruestung", async ({ ok, player, dimension, at, wait }) => {
   me.getComponent("minecraft:health").setCurrentValue(10);
   await wait(70);
   say("Heiligenschein: Leben", life(me), "Wüstenzombie", round(had - life(husk)), burns(husk), "leuchtet", level(husk, "glowing"), "Tempo", stat(me, "speed"), "Stufe", stat(me, "step"));
-  ok(!!me.getEffect("night_vision") && !me.getEffect("blindness") && life(me) > 10, "Heiligenschein: Sicht und Segen");
+  ok(!me.getEffect("blindness") && life(me) > 10, "Heiligenschein: Segen");
   ok(had - life(husk) >= 2 && burns(husk) > 0, "Heiligenschein: Untote brennen nicht");
   ok(level(husk, "glowing") > 0 && Math.abs(stat(me, "speed") - 0.12) < 0.01 && stat(me, "step") > 0.3, "Augenringe");
+  // Nachtsicht nur, wo es dunkel ist (core/dark.js): am hellen Tag bliche sie den Himmel aus
+  const hour = world.getTimeOfDay();
+  world.setTimeOfDay(6000);
+  await wait(50);
+  ok(!me.getEffect("night_vision"), "Heiligenschein: Nachtsicht am hellen Tag");
+  world.setTimeOfDay(18000);
+  await wait(50);
+  ok(!!me.getEffect("night_vision"), "Heiligenschein: nachts keine Nachtsicht");
+  world.setTimeOfDay(hour);
   await s.reset();
   s.put("Head");
   s.put("Legs");
