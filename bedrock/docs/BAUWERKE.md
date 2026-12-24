@@ -30,6 +30,13 @@ await withLoaded(dimension, { x0: 60, z0: -100, x1: 140, z1: -20 }, async () => 
   Oberfläche liegt 30 höher.
 - In ungeladene Chunks setzt das Spiel Kacheln erst, wenn sie geladen werden. Darum alles in `withLoaded`. Aufträge derselben Reihe (letzter Wert) laufen
   nacheinander. Alle zusammen dürfen 300 Chunks geladen halten. Nie `withLoaded` in einem `withLoaded` derselben Reihe rufen, das wartet auf sich selbst.
+  Wer nach dem Suchen nur noch ein Stück davon braucht, ruft `await narrow(kasten)` (kommt als Argument in die Arbeit): Der Rest wird frei, ohne dass das Stück
+  dazwischen entladen wird.
+- Der Bauhof (`world/plan.js`) hält Schritt mit einem Reiter: Drei Späher sehen voraus nach, was in ein Feld gehört (die Hälfte bleibt leer und ist damit
+  erledigt), zwei Trupps bauen. Zuerst kommt das Feld dran, in dem ein Spieler auf seinem Weg als Nächstes ankommt. Ein dritter Trupp baut nur Drachennester:
+  Ihr Platz steht seit dem ersten Tag der Welt fest, darum entstehen sie auf Vorrat, sobald jemand auf 700 Blöcke herankommt. Am längsten dauert es, neues Land
+  zu erzeugen (auf dem Prüfserver rund vierzig Chunks je Sekunde): Darum lädt jedes Bauwerk nur so viel, wie seine Platzsuche braucht.
+- Wachtürme stehen an den Grenzen der Reiche, auf den Ecken der Felder. Ihr Platz bleibt so nah an der Ecke, dass auch das Ebnen niemandem in die Quere kommt.
 - Eigene große Arbeit gehört in `work(generator)` aus `world/pace.js`: nach jedem kleinen Schritt (höchstens 2 bis 3 ms auf dem Server) `yield`. Der Takt
   richtet sich nach dem Gerät.
 - Wer viele Blöcke ändert, schreibt sie auf eine **Schiefertafel** (`world/slate.js`) und lässt am Ende `slate.carve()` laufen: Dann kommt jede Chunk-Säule auf
@@ -37,8 +44,9 @@ await withLoaded(dimension, { x0: 60, z0: -100, x1: 140, z1: -20 }, async () => 
   Ticks lang immer wieder denselben Würfel zu ändern, sieht man als Ruckeln. `clearTrees`, `level` und `steady` nehmen eine Tafel entgegen (oder eine
   Dimension, dann setzen sie selbst).
 - Vor jedem größeren Setzen steht `yield* turn(dimension, x, z, würfel)` (`world/pace.js`). Alles zusammen ändert so im Umkreis von 160 Blöcken um einen Spieler
-  höchstens rund zwanzig Würfel je Sekunde, weiter weg achtzig. In den eigenen Welten sind es immer achtzig (das Land entsteht dort im Dunst am Horizont), und
-  wer im Dunkeln auf seine Ankunft wartet, bekommt so viel, wie die Zeit hergibt.
+  höchstens rund zwanzig Würfel je Sekunde, weiter weg achtzig. Jeder Spieler hat sein eigenes Maß: Was bei dem einen entsteht, bremst nicht das Bauen bei
+  einem anderen weit weg. In den eigenen Welten sind es immer achtzig (das Land entsteht dort im Dunst am Horizont), und wer im Dunkeln auf seine Ankunft
+  wartet, bekommt so viel, wie die Zeit hergibt.
 - Pflanzen, deren Boden getauscht wird, verschwinden im selben Tick vorweg (`weed` in `world/ground.js`, `slate.pluck`). Sonst fallen sie als Gegenstände
   herunter und liegen fünf Minuten da, sobald jemand kommt: Um ein frisches Dorf waren es fast siebenhundert (`TESTS=liegt_herum`).
 - Bauwerke rücken bei der Platzsuche um bis zu acht Blöcke auf das Raster der Chunks (`align` in `world/spot.js`): Eine Kachel berührt dann im Schnitt fünf
@@ -116,7 +124,8 @@ der Umwandler legt ihnen Sandstein oder Andesit unter. Schichtweises Setzen (`an
 
 Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetzt fest:
 
-- **Die Nummern der Spielarten**: Ein Ort merkt sich nur Art und Nummer (`entry.v`). Neue Spielarten kommen ans Ende, keine fällt weg, keine tauscht den Platz.
+- **Die Nummern der Spielarten**: Ein Ort merkt sich nur Art und Nummer (`entry.v`). Neue Spielarten kommen ans Ende, keine fällt weg, keine tauscht den Platz
+  (so kamen am 24.12.2026 die Dörfer mit Außenhöfen dazu, `hof_…`: `Source.names` in `tools/kaw/structures.py` reiht sie hinter alle anderen).
 - **Die Landformeln** in `worlds/*.js` (Rauschen, Höhen, Gegenden): Eine Änderung gäbe Kanten zwischen altem und neuem Land.
 - **Die Namen der Schlüssel**: `kaw:orte/<welt>/…` (Orte), `kaw:boden/<welt>/…` (fertiges Land, je Scholle eine Ziffer), `kaw:tore`, `kaw:spiegel`, `kaw:sterne`.
 
@@ -128,6 +137,8 @@ Seit dem 23. Dezember 2026 gibt es Welten mit diesem Addon. Darum bleibt ab jetz
 - `SAMEN=4711 TESTS=samen` (15 Minuten): alle Arten der Oberwelt, des Nethers und des Ends auf einem fremden Weltsamen – zu finden, gebaut, auf festem Grund.
 - `TESTS=rennen` und `TESTS=rennen_welten` (je sieben Minuten): was das Bauen den Geräten zumutet, während jemand rennt – Aufrufe und neu zu zeichnende Würfel je
   Sekunde, Ticks über 75 ms, und ob das Land der eigenen Welten schnell genug kommt.
+- `TESTS=rechtzeitig` (sieben Minuten): ob jemand zu Fuß oder im Galopp ein Feld betritt, das noch nicht bebaut ist; `TESTS=nestritt` (acht Minuten) dasselbe für
+  Ritt und Flug geradewegs zu den Drachennestern; `TESTS=bauzeit` wie lange Dorf, Burg und Nest brauchen; `TESTS=wachturm` die Türme an den Grenzen.
 - `TESTS=liegt_herum` was nach dem Bauen als Gegenstand herumliegt; `TESTS=last_siedlung` (zwölf Minuten) was eine arbeitende Siedlung, ein Dorf und eine Burg
   den Geräten zumuten: Aufrufe, Würfel, Wesen in Bewegung, Gegenstände am Boden. `TESTS=langsam,rennen` nennt jeden Schritt, der zu lange dauert.
 - `TESTS=leistung` Ticks je Sekunde und die Wesen je Art.
@@ -201,10 +212,10 @@ Grund, Anker und Blöcke wie oben beschrieben. „Blöcke der Mod“ findet `pla
 | `treasure_isle` | Schatzinsel | water | 3 |  |  | drowned |
 | `trial_arena` | Arena der Prüfungen | rock | 3 |  | arena_seal |  |
 | `troll_den` | Trollhöhle | rock | 3 |  |  | troll_father |
-| `village_clay` | Lehmdorf | land | 11 |  | fermenting_barrel, mercenary_board, smokehouse | swordsman, guild_herald, archer, villager, priest … (6) |
-| `village_nordic` | Nordisches Dorf | land | 11 |  | mercenary_board, smokehouse, fermenting_barrel | swordsman, guild_herald, archer, villager, priest … (6) |
-| `village_stilt` | Pfahldorf | land | 3 |  | fermenting_barrel, mercenary_board | swordsman, guild_herald, archer, villager, priest |
-| `village_timber` | Fachwerkdorf | land | 18 |  | mercenary_board, smokehouse, fermenting_barrel | swordsman, archer, guild_herald, villager, priest … (6) |
+| `village_clay` | Lehmdorf | land | 17 |  | fermenting_barrel, mercenary_board, smokehouse | swordsman, guild_herald, archer, villager, priest … (6) |
+| `village_nordic` | Nordisches Dorf | land | 17 |  | mercenary_board, smokehouse, fermenting_barrel | swordsman, guild_herald, archer, villager, priest … (7) |
+| `village_stilt` | Pfahldorf | land | 6 |  | fermenting_barrel, mercenary_board | swordsman, guild_herald, archer, villager, priest |
+| `village_timber` | Fachwerkdorf | land | 24 |  | mercenary_board, smokehouse, fermenting_barrel | swordsman, archer, guild_herald, villager, priest … (7) |
 | `village_vampire` | Vampirdorf | land | 8 |  | fermenting_barrel, smokehouse | villager, vampire |
 | `volcano` | Vulkan | land | 2 |  |  |  |
 | `water_dragon_lair` | Thalassas Versunkene Grotte | seabed, einmalig (800–2400 Blöcke vom Ursprung) | 1 |  | dragon_lair_core |  |

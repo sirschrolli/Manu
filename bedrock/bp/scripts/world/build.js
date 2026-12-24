@@ -30,15 +30,35 @@ function* settle(tile, name, dimension, x, y, z) {
   }
 }
 
-/** Setzt die Kacheln eines Bauteils: je Schritt eine, von unten nach oben. `bends`: die Ecken runder Treppen (`mend`). */
+/** So viele Blöcke (auch leere) fassen die Kacheln, die in einem Tick kommen, höchstens: rund acht Millisekunden */
+const BULK = 8000;
+/** Setzt die Kacheln eines Bauteils von unten nach oben. Dichtes Mauerwerk ist in dünne Scheiben geschnitten: Liegen mehrere übereinander, kommen sie in einem
+ *  Tick, denn sie berühren dieselben 16er-Würfel. `bends`: die Ecken runder Treppen (`mend`). */
 function tiles(name, corners, dimension, x, y, z, bends) {
   trace("setze", name, corners.length, "Kacheln");
   return work((function* () {
-    for (let i = 0; i < corners.length; i++) {
-      const [a, b, c] = corners[i], tile = world.structureManager.get(`kaw:${name}_${i}`);
-      yield* settle(tile, `${name}_${i}`, dimension, x + a, y + b, z + c);
+    for (let i = 0; i < corners.length;) {
+      const [a, b, c] = corners[i], group = [];
+      let wide = 1, high = 1, long = 1, low = b, bulk = 0;
+      for (; i < corners.length && corners[i][0] === a && corners[i][2] === c; i++) {
+        const tile = world.structureManager.get(`kaw:${name}_${i}`), { x: w, y: h, z: l } = tile?.size ?? { x: 1, y: 1, z: 1 };
+        if (group.length && bulk + w * h * l > BULK) break;
+        group.push([tile, i, corners[i][1]]);
+        bulk += w * h * l;
+        const top = Math.max(low + high, corners[i][1] + h);
+        low = Math.min(low, corners[i][1]);
+        [wide, high, long] = [Math.max(wide, w), top - low, Math.max(long, l)];
+      }
+      yield* turn(dimension, x + a + wide / 2, z + c + long / 2, cubes(x + a, y + low, z + c, { x: wide, y: high, z: long }));
+      for (const [tile, n, up] of group) {
+        try {
+          world.structureManager.place(tile ?? `kaw:${name}_${n}`, dimension, { x: x + a, y: y + up, z: z + c });
+        } catch (error) {
+          report(`Kachel ${name}_${n}`, error);
+        }
+      }
       // im selben Tick: Dann wird der Würfel nur einmal neu gezeichnet
-      if (bends && tile) bend(bends, [a, b, c, a + tile.size.x, b + tile.size.y, c + tile.size.z], dimension, x, y, z);
+      if (bends) bend(bends, [a, low, c, a + wide, low + high, c + long], dimension, x, y, z);
       yield;
     }
     yield* mend(bends, dimension, x, y, z);
@@ -175,6 +195,7 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
   if (cave) await work(dome(slate, x, y, z, cave), "Glutdom");
   // unter der Erde: erst den Kies ringsum festigen, sonst rutscht er in die Räume
   if (site.ground === "rock" || y + y1 < 40) await work(steady(slate, x + x0 - 1, Math.max(y + y0, dimension.heightRange.min), z + z0 - 1, x + x1 + 1, y + (site.ground === "rock" ? Math.min(y1, 28) : y1 + 2), z + z1 + 1), "Festigen");
+  trace("forme");
   await work(slate.carve(), "Gelände");
   await tiles(spec.name, spec.tiles, dimension, x, y, z, spec.corners);
   label(spec.signs, dimension, x, y, z);
@@ -185,8 +206,9 @@ async function single(site, spec, { dimension, x, y, z, relief, level: flat, spr
 const HANGS = /banner|torch|lantern|ladder|_sign$|_button$|lever|vine|frame$|chain$|bell$|tripwire_hook/;
 /** Legt eine Straße (oder eine Landschaft) Säule für Säule auf das Gelände: Die Kachel sagt, was wo liegt, das Land, wie hoch. `clean`: Gras und
  *  Blumen, die im Weg wären, verschwinden vorher, statt herunterzufallen. `late`: eine zweite Tafel für alles, was hängt (danach setzen). */
-function* drape(slate, name, part, { x, z }, height, clean = false, late = slate) {
+function* drape(slate, name, part, { x, z }, height, clean = false, late = slate, wanted = () => true) {
   for (let i = 0; i < part.tiles.length; i++) {
+    if (!wanted(part.tiles[i])) continue;
     const tile = world.structureManager.get(`kaw:${name}_${i}`), [a, b, c] = part.tiles[i];
     if (!tile) continue;
     const { x: sx, y: sy, z: sz } = tile.size;
@@ -214,20 +236,45 @@ function* drape(slate, name, part, { x, z }, height, clean = false, late = slate
   }
 }
 
+/** So viel muss rings um ein Bauwerk geladen sein: so weit wird geebnet, gerodet und gemäht (um die Aschenesse: ihr Dom). */
+const RIM = 20, RIM_DOME = 34;
+/** Der Kasten in der Welt, der für ein Bauwerk geladen sein muss: { x0, z0, x1, z1 } */
+export function grounds(kind, { x, z, variant = 0 }) {
+  const spec = SITES[kind].variants[variant], rim = DOMES[spec.info?.sample] ? RIM_DOME : RIM, boxes = (spec.parts ?? [spec]).map(part => part.box);
+  const low = i => Math.min(...boxes.map(b => b[i])), high = i => Math.max(...boxes.map(b => b[i]));
+  return { x0: x + low(0) - rim, z0: z + low(2) - rim, x1: x + high(3) + rim, z1: z + high(5) + rim };
+}
+
 /**
  * Die Landschaft um ein Drachennest: Asche, Schnee, Sturmstein … auf dem Land, wie es ist; Bäume, die dort nicht wüchsen, verschwinden.
- * Sie reicht viel weiter als das Nest – `SITES[kind].zone.box` sagt, was dafür geladen sein muss.
+ * Sie reicht viel weiter als das Nest. Darum entsteht sie in vier Vierteln: `load(kasten, arbeit)` lädt jedes für sich (load.js: withLoaded) – sonst hielte sie
+ * eine Minute lang fast alles besetzt, was das Spiel dem Paket an Chunks erlaubt, und nirgends sonst entstünde etwas.
  */
-export async function landscape(kind, { dimension, x, y, z }) {
-  const site = SITES[kind], zone = site.zone;
+export async function landscape(kind, at, load = (box, fn) => fn()) {
+  const zone = SITES[kind].zone;
   if (!zone) return;
-  const relief = new Relief(dimension), sea = site.ground === "seabed", [x0, , z0, x1, , z1] = zone.box, slate = new Slate(dimension);
+  // geteilt wird zwischen zwei Kacheln
+  const halves = i => {
+    const starts = [...new Set(zone.tiles.map(tile => tile[i]))].sort((a, b) => a - b), middle = starts[Math.ceil(starts.length / 2)] ?? Infinity;
+    return [[-Infinity, middle], [middle, Infinity]];
+  };
+  const [x0, , z0, x1, , z1] = zone.box;
+  for (const [west, east] of halves(0)) {
+    for (const [north, south] of halves(2)) {
+      const box = [Math.max(x0, west), Math.max(z0, north), Math.min(x1, east - 1), Math.min(z1, south - 1)];
+      if (box[2] < box[0] || box[3] < box[1]) continue;
+      await load({ x0: at.x + box[0] - RIM, z0: at.z + box[1] - RIM, x1: at.x + box[2] + RIM, z1: at.z + box[3] + RIM }, () => quarter(kind, at, box));
+    }
+  }
+}
+async function quarter(kind, { dimension, x, y, z }, [x0, z0, x1, z1]) {
+  const site = SITES[kind], zone = site.zone, relief = new Relief(dimension), sea = site.ground === "seabed", slate = new Slate(dimension);
   if (!sea && !zone.name.includes("nature")) await work(clearTrees(slate, x + x0, y - 12, z + z0, x + x1, y + 30, z + z1, exists), "Roden");
   const height = (px, pz) => {
     const g = relief.at(px, pz);
     return g && isNatural(g.id) && Boolean(g.water) === sea ? g.y : undefined;
   };
-  await work(drape(slate, zone.name, zone, { x, z }, height, !sea), "Landschaft");
+  await work(drape(slate, zone.name, zone, { x, z }, height, !sea, slate, ([a, , c]) => a >= x0 && a <= x1 && c >= z0 && c <= z1), "Landschaft");
   await work(weed(slate, x + x0 - BRANCHES, y - 40, z + z0 - BRANCHES, x + x1 + BRANCHES, y + 40, z + z1 + BRANCHES), "Mähen");
   await work(slate.carve(), "Gelände");
   await sweep(dimension, [x0, -60, z0, x1, 60, z1], x, y, z);

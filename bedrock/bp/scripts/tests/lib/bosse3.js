@@ -55,6 +55,8 @@ export async function journey({ ok, player, wait }, { realm, kind, core, guest, 
   const { dimension } = me, area = `kaw_ort_${kind}`, spot = core ? built.marks(core)[0] : built.people().find(p => p.id === `kingdomsatwar:${guest}`);
   if (!ok(spot, `${kind}: ${core ?? guest} fehlt im Muster`)) return undefined;
   const mark = { x: Math.floor(spot.x), y: Math.floor(spot.y), z: Math.floor(spot.z) };
+  // (gerade gibt der Bauhof dieses Land frei: Im selben Augenblick wieder verlangt, käme es nie an)
+  await wait(20);
   dimension.runCommand(`tickingarea add circle ${mark.x} 0 ${mark.z} 3 ${area} true`);      // (simulierte Spieler laden in der Oberwelt nichts nach)
   return { me, body, dimension, mark, home: () => dimension.runCommand(`tickingarea remove ${area}`) };
 }

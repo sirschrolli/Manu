@@ -18,7 +18,7 @@ wird, fällt an keinem der sechs Drachennester mehr etwas (nachgemessen, auch f�
 | Bauwerke der Schattenwelt | fertig |  |
 | Die Leere | fertig | Man geht durch einen Riss und steht nach gut sechs Sekunden auf der Ankerinsel (so lange entsteht das Land). Die Bruchstücke treiben in zwei Lagen, die großen unten, flache Splitter hoch darüber. |
 | Der Abgrund | fertig | Drei gewellte Lagen aus Bruchstücken statt eines Raums voller Rauschen, dazu die gekippten Splitter der Java-Mod. |
-| Bauwerke der Oberwelt | fertig | Die Bauwerke von Minecraft lassen sich auf Bedrock nicht abschalten: Dörfer, Festungen und Minen des Spiels gibt es daneben weiter; unsere halten Abstand. Enderaugen fliegen zum Sternensturz, sein Portal öffnet sich mit dem zwölften Auge. |
+| Bauwerke der Oberwelt | fertig | An den Grenzen der Reiche stehen Wachtürme, und manches Dorf hat Höfe vor den Häusern: Schafstall, Scheune, Windmühle, Sägewerk, Stollen, Fischerhütte. Die Bauwerke von Minecraft lassen sich auf Bedrock nicht abschalten: Dörfer, Festungen und Minen des Spiels gibt es daneben weiter; unsere halten Abstand. Enderaugen fliegen zum Sternensturz, sein Portal öffnet sich mit dem zwölften Auge. |
 | Bauwerke des Nethers | fertig |  |
 | Bauwerke des Ends | fertig | Die Elytren hängen in drei von fünf Sternwarten. |
 | Das Urmeer | fertig | Weniger als halb so tief wie in Java (Wasser zu setzen kostet auf Bedrock mehr als jeder Stein). Die Reise dauert rund 15 Sekunden; der Tang wächst noch, wenn man schon angekommen ist. |
@@ -40,9 +40,16 @@ Gemessen auf Mojangs Server, je Sekunde im Umkreis von 160 Blöcken um einen Spi
 
 | Lage | vorher | jetzt |
 |---|---|---|
-| vier Spieler rennen drei Minuten durch neues Land | bis 1.531 Aufrufe, bis 77 Würfel | bis 7 Aufrufe, bis 18 Würfel |
+| vier Spieler rennen drei Minuten durch neues Land | bis 1.531 Aufrufe, bis 77 Würfel | bis 9 Aufrufe, bis 13 Würfel |
 | Rennen durch Feenreich und Schattenwelt | bis 8.571 Aufrufe, bis 718 Würfel | bis 317 Aufrufe, bis 175 Würfel |
 | Siedlung mit sechzehn Leuten, der Baumeister baut | im Mittel 7, bis 26 Würfel | im Mittel 3, bis 9 Würfel (gleiches Bautempo) |
+
+Und trotzdem steht alles, bevor jemand ankommt (vier Spieler zugleich, Anteil der Zeit in einem Feld, das noch nicht bebaut ist):
+
+| Lage | vorher | jetzt |
+|---|---|---|
+| Rennen durch neues Land | 0,0 % | 0,0 % |
+| Reiten mit elf Blöcken je Sekunde | 10,0 % | 1,1 % |
 
 ## Was nur ein echtes Gerät zeigen kann
 

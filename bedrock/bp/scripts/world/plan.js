@@ -4,7 +4,7 @@ import { BiomeTypes, system, world } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { every, report } from "../core/time.js";
-import { landscape, raise, variants, work } from "./build.js";
+import { grounds, landscape, raise, variants, work } from "./build.js";
 import { RULES } from "./generated/rules.js";
 import { SITES } from "./generated/sites.js";
 import { Relief } from "./ground.js";
@@ -13,18 +13,31 @@ import { hurrying } from "./pace.js";
 import { BUILDING, CELL, enter, entryAt, forward, isSettled, placeById, PLANNED, placesNear, settle, STANDING, strike, worldOf, WORLDS } from "./places.js";
 import { Dice } from "./random.js";
 import { drowned, greatSeats, lesserSeat, ownerAt, REALM_CELL } from "./realms.js";
-import { align, findSpot, reach } from "./spot.js";
+import { align, findSpot, reach, shapes } from "./spot.js";
 
 /** So viel Rand bleibt in jedem Feld frei – zwei Bauwerke haben also mindestens das Doppelte zwischen sich */
 const EDGE = 16;
 /** So nah an den Rand eines Feldes muss jemand kommen, damit es bebaut wird: weit genug, dass alles steht, bevor es für sein Gerät zählt (pace.js: CLOSE) */
 const NEAR = 208;
+/** Drachennester mit ihrer Landschaft brauchen am längsten. Ihr Platz steht aber seit dem ersten Tag der Welt fest: Sobald jemand so nah kommt, entstehen sie
+ *  auf Vorrat, eins nach dem anderen, das nächste zuerst. */
+const NEAR_LAIR = 700;
+const lairs = Object.keys(SITES).filter(kind => SITES[kind].zone);
+/** Ist (oder wird) dieses Feld ein Drachennest? */
+const isLair = (name, cx, cz) => Boolean(SITES[entryAt(name, cx, cz)?.kind]?.zone);
 /** So weit hält sich eine Art von ihresgleichen fern (Java: fast die halbe Breite ihres Rasters): Nicht drei Schmugglerhöhlen an einem Strand */
 const SAME = 800, SAME_DEEP = 560;
 /** Um den Einstiegspunkt der Welt bleibt es ruhig */
 const CALM = 60;
 const queue = new Map(), later = new Map();
-let busy = false;
+/** Die meiste Zeit vergeht damit, auf geladenes Land zu warten. Darum gehen Späher voraus und sehen nach, was wohin gehört (die Hälfte der Felder bleibt leer
+ *  und ist damit schon erledigt), und zwei Trupps bauen; ein dritter kümmert sich nur um die Drachennester, denn an so einem sitzt er eine Minute. Jeder lädt
+ *  in seiner eigenen Reihe (load.js). Reihe -> Feld, an dem er gerade ist */
+const SCOUTS = ["vor1", "vor2", "vor3"], CREWS = ["bau", "bau2"], LAIRS = "bau3", inWork = new Map();
+/** Was die Späher herausgefunden haben: Feld -> Vorhaben (explore) */
+const known = new Map();
+/** Was die Trupps gerade bauen wollen, bevor es im Verzeichnis steht: Feld -> { name, kind, x, z } */
+const coming = new Map();
 
 const keyOf = (name, cx, cz) => `${name}/${cx},${cz}`;
 const cell = v => Math.floor(v / CELL);
@@ -85,13 +98,15 @@ function* inside(dimension, kind, { x, z }, step = 64) {
   return { x: good[0][0], z: good[0][1] };
 }
 
+/** Zwischen der Hauptinsel und den äußeren Inseln des Ends ist tausend Blöcke weit nichts als Leere. */
+const hollow = (name, cx, cz) => name === "end" && Math.hypot((cx + 0.5) * CELL, (cz + 0.5) * CELL) < 1060;
 function free(name, x, z) {
   const cx = cell(x), cz = cell(z);
   return !isSettled(name, cx, cz) && !entryAt(name, cx, cz) && Math.hypot(x, z) > 160;
 }
 /** Eine Stelle in diesem Feld, an die eine Art gehört; undefined, wenn das Feld vergeben ist oder dort nichts passt. */
 function homeIn(name, dimension, kind, cx, cz, near) {
-  if (isSettled(name, cx, cz) || entryAt(name, cx, cz) || promised(name, cx, cz)) return undefined;
+  if (hollow(name, cx, cz) || isSettled(name, cx, cz) || entryAt(name, cx, cz) || promised(name, cx, cz)) return undefined;
   const middle = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }, from = near ?? middle;
   const at = closest(dimension, kind, from.x, from.z, near ? 64 : 100, 8);
   // nicht zu nah an den Rand des Feldes, dort bliebe kein Platz
@@ -100,6 +115,7 @@ function homeIn(name, dimension, kind, cx, cz, near) {
 
 /** Merkt ein Bauwerk für ein Feld vor; gebaut wird es, wenn jemand in die Nähe kommt. */
 export function reserve(name, kind, x, z, extra = {}) {
+  known.delete(keyOf(name, cell(x), cell(z)));
   return enter(name, cell(x), cell(z), { k: kind, p: [Math.round(x), 64, Math.round(z)], s: PLANNED, ...extra });
 }
 
@@ -177,55 +193,87 @@ const biomeAt = (dimension, x, y, z) => {
   }
 };
 
-/** Bebaut ein Feld; danach gilt es als erledigt. */
-async function develop(name, cx, cz) {
-  const dimension = world.getDimension(WORLDS[name]), rules = RULES.worlds[name] ?? {}, dice = new Dice(0xce11, cx, cz, name.length);
-  const area = inner(cx, cz), sure = promised(name, cx, cz);
-  const x = sure?.p[0] ?? cx * CELL + dice.range(72, CELL - 73), z = sure?.p[2] ?? cz * CELL + dice.range(72, CELL - 73);
-  const luck = dice.next(), depth = dice.next();
-  // erst nur eine Ecke laden: Welches Biom ist das, und was käme hier in Frage?
+/** Steht im Umkreis schon so etwas, oder ist gerade eins im Bau? */
+const crowded = (name, here, kind, { x, z }, far) => placesNear(WORLDS[name], { x, z }, far, kind, true).length > 0
+  || [...coming].some(([key, other]) => key !== here && other.name === name && other.kind === kind && Math.hypot(other.x - x, other.z - z) < far);
+
+/** Sieht nach, was in ein Feld gehört, und lädt dafür nur einen Chunk. Gibt das Vorhaben zurück; undefined: Hier entsteht nichts. */
+async function explore(name, cx, cz, line) {
+  const dimension = world.getDimension(WORLDS[name]), rules = RULES.worlds[name] ?? {}, dice = new Dice(0xce11, cx, cz, name.length), here = keyOf(name, cx, cz);
+  const sure = promised(name, cx, cz), x = sure?.p[0] ?? cx * CELL + dice.range(72, CELL - 73), z = sure?.p[2] ?? cz * CELL + dice.range(72, CELL - 73);
+  const luck = dice.next(), depth = dice.next(), rare = (kind, far = SAME) => !crowded(name, here, kind, { x, z }, far);
   let kinds = [], deep;
-  const rare = (kind, far = SAME) => !placesNear(dimension, { x, z }, far, kind, true).length;
-  await withLoaded(dimension, { x0: x - 8, z0: z - 8, x1: x + 8, z1: z + 8 }, () => {
-    const relief = new Relief(dimension), top = relief.at(x, z)?.y ?? 64, biome = biomeAt(dimension, x, top, z);
-    const lots = rules.biomes?.[biome];
+  await withLoaded(dimension, { x0: x, z0: z, x1: x, z1: z }, () => {
+    const relief = new Relief(dimension), top = relief.at(x, z)?.y ?? 64, biome = biomeAt(dimension, x, top, z), lots = rules.biomes?.[biome];
     if (sure) kinds = [sure.k];
     else if (lots && luck < lots[0] && Math.hypot(x, z) > CALM + 60) kinds = dice.order(lots[1]).filter(kind => rare(kind)).slice(0, 5);
     trace("Feld", cx, cz, biome, "Los", luck.toFixed(2), "von", lots?.[0], kinds.join(","));
     const under = rules.deep?.[biomeAt(dimension, x, -30, z)] ?? rules.deep?.[biome];
     if (under && depth < under[0]) deep = dice.order(under[1]).find(kind => rare(kind, SAME_DEEP));
-  });
+  }, line);
   // am Ufer: was an die Wasserkante gehört, kommt vor allem anderen
-  const shore = sure ? undefined : await work(findShore(dimension, rules.shore, x, z, area, dice, rare), "Ufersuche");
+  const shore = sure ? undefined : await work(findShore(dimension, rules.shore, x, z, inner(cx, cz), dice, rare), "Ufersuche");
   if (shore) kinds = [shore.kind, ...kinds];
-  if (kinds.length || deep) {
-    const r = Math.min(124, Math.max(0, ...kinds.slice(0, 4).map(reach)) + 40), mid = shore ?? { x, z }, around = [[mid.x, mid.z, r]];
-    // (gegraben wird an der ersten Stelle, auch wenn der Strand woanders liegt)
-    if (deep) around.push([x, z, Math.min(124, reach(deep) + 24)]);
-    const box = { x0: Math.max(area.x0 - 16, Math.min(...around.map(a => a[0] - a[2]))), z0: Math.max(area.z0 - 16, Math.min(...around.map(a => a[1] - a[2]))),
-      x1: Math.min(area.x1 + 16, Math.max(...around.map(a => a[0] + a[2]))), z1: Math.min(area.z1 + 16, Math.max(...around.map(a => a[1] + a[2]))) };
-    const within = { x0: Math.max(area.x0, box.x0 + 8), z0: Math.max(area.z0, box.z0 + 8), x1: Math.min(area.x1, box.x1 - 8), z1: Math.min(area.z1, box.z1 - 8) };
-    await withLoaded(dimension, box, async () => {
-      const relief = new Relief(dimension);
-      for (const kind of kinds) {
+  return kinds.length || deep ? { dice, x, z, kinds, deep, shore } : undefined;
+}
+
+/** Bebaut ein Feld; danach gilt es als erledigt. `crew`: die Reihe, in der geladen wird */
+async function develop(name, cx, cz, crew) {
+  const dimension = world.getDimension(WORLDS[name]), here = keyOf(name, cx, cz), load = (box, fn) => withLoaded(dimension, box, fn, crew);
+  const area = inner(cx, cz), sure = promised(name, cx, cz), { dice, x, z, shore, ...wishes } = known.get(here) ?? (await explore(name, cx, cz, crew)) ?? { kinds: [] };
+  known.delete(here);
+  let { kinds, deep } = wishes;
+  // (wurde das Feld beim letzten Mal mittendrin abgebrochen, weil zu viel anderes geladen war: Was steht, wird nicht noch einmal gebaut)
+  const done = extra => entryAt(name, cx, cz, extra)?.standing;
+  if (done()) kinds = [];
+  if (done("t")) deep = undefined;
+  const mid = shore ?? { x, z }, snap = v => Math.round(v / 16) * 16;
+  /** Das Land rings um eine Stelle, in ganzen Chunks und nicht über das Feld hinaus. So klein wie möglich: Neues Land zu erzeugen, dauert am längsten. */
+  const land = (at, r) => ({ x0: Math.max(cx * CELL, snap(at.x - r)), z0: Math.max(cz * CELL, snap(at.z - r)),
+    x1: Math.min((cx + 1) * CELL, snap(at.x + r)) - 1, z1: Math.min((cz + 1) * CELL, snap(at.z + r)) - 1 });
+  const first = kinds.findIndex(kind => sure || !crowded(name, here, kind, mid, SAME));
+  if (first >= 0) {
+    let list = shapes(kinds[first], dice, sure?.v), box = land(mid, reach(kinds[first], list) + 40);
+    await load(box, async narrow => {
+      let relief = new Relief(dimension);
+      for (const kind of kinds.slice(first)) {
+        if (kind !== kinds[first]) {
+          // (inzwischen ist vielleicht nebenan dasselbe entstanden)
+          if (crowded(name, here, kind, mid, SAME)) continue;
+          list = shapes(kind, dice);
+          const wide = land(mid, reach(kind, list) + 40);
+          // (größer als das davor: Dann braucht es auch mehr Land)
+          if (wide.x0 < box.x0 || wide.z0 < box.z0 || wide.x1 > box.x1 || wide.z1 > box.z1) {
+            await narrow(wide);
+            [box, relief] = [wide, new Relief(dimension)];
+          }
+        }
+        const within = { x0: Math.max(area.x0, box.x0 + 8), z0: Math.max(area.z0, box.z0 + 8), x1: Math.min(area.x1, box.x1 - 8), z1: Math.min(area.z1, box.z1 - 8) };
         // Versprochenes sucht sich erst nebenan etwas Besseres; an Land entsteht es am Ende trotzdem (eine Stammburg gleich hier)
         const must = !sure ? 0 : ["land", "rock"].includes(SITES[kind].ground) && ((sure.m ?? 0) >= MOVES || variants(kind)[sure.v]?.info?.great) ? 2 : 1;
-        const spot = await work(findSpot(kind, { dimension, relief, area: within, x: mid.x, z: mid.z, dice, must, variant: sure?.v }), "Platzsuche");
+        const spot = await work(findSpot(kind, { dimension, relief, area: within, x: mid.x, z: mid.z, dice, must, list }), "Platzsuche");
         trace(kind, spot ? `passt (${spot.cost.toFixed(1)})` : "passt hier nicht");
-        if (!spot) continue;
+        if (!spot || (!sure && crowded(name, here, kind, spot, SAME))) continue;
+        coming.set(here, { name, kind, x: spot.x, z: spot.z });
+        // Gebaut wird nahe an Spielern gemächlich. Solange bleibt nur der Bauplatz geladen: Das ganze Suchgebiet besetzte so viel von dem, was das Spiel dem
+        // Paket an Chunks erlaubt, dass nirgends sonst etwas entstünde.
+        await narrow(grounds(kind, spot));
         await construct(name, dimension, cx, cz, kind, spot, relief, "", sure?.r && { r: sure.r });
         break;
       }
-      if (deep) await dig(name, dimension, cx, cz, deep, x, z, dice, relief);
-      if (name === "overworld") await watchtower(dimension, cx, cz, dice, relief, box);
     });
   }
+  // (gegraben wird an der ersten Stelle, auch wenn der Strand woanders liegt)
+  if (deep) {
+    await load(land({ x, z }, reach(deep) + 24), async () => {
+      const relief = new Relief(dimension), den = dig(cx, cz, deep, x, z, dice, relief);
+      if (den) await construct(name, dimension, cx, cz, deep, den, relief, "t");
+    });
+  }
+  if (name === "overworld" && first >= 0 && !done("w")) await watchtower(dimension, cx, cz, dice, load);
   const left = entryAt(name, cx, cz), zone = left?.standing && SITES[left.kind].zone;
   // die Landschaft um ein Nest reicht über das Feld hinaus: eigens laden
-  if (zone) {
-    const [x0, , z0, x1, , z1] = zone.box;
-    await withLoaded(dimension, { x0: left.x + x0, z0: left.z + z0, x1: left.x + x1, z1: left.z + z1 }, () => landscape(left.kind, { dimension, x: left.x, y: left.y, z: left.z }));
-  }
+  if (zone) await landscape(left.kind, { dimension, x: left.x, y: left.y, z: left.z }, load);
   if (left && left.entry.s < STANDING) {
     // versprochen, aber hier ging es nicht: ein Reich ohne Burg gibt es nicht; alles andere sucht sich das Nachbarfeld
     strike(name, cx, cz);
@@ -246,7 +294,7 @@ function* move(name, dimension, entry, cx, cz) {
     for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (Math.max(Math.abs(i), Math.abs(j)) === r) ring.push([cx + i, cz + j]);
     ring.sort((a, b) => Math.hypot((a[0] + 0.5) * CELL - x, (a[1] + 0.5) * CELL - z) - Math.hypot((b[0] + 0.5) * CELL - x, (b[1] + 0.5) * CELL - z));
     for (const [a, b] of ring) {
-      if (isSettled(name, a, b) || entryAt(name, a, b) || promised(name, a, b)) continue;
+      if (hollow(name, a, b) || isSettled(name, a, b) || entryAt(name, a, b) || promised(name, a, b)) continue;
       spare ??= { x: (a + 0.5) * CELL, z: (b + 0.5) * CELL };
       const at = homeIn(name, dimension, entry.k, a, b);
       yield;
@@ -269,8 +317,8 @@ function* findShore(dimension, lots, x, z, area, dice, rare) {
   return undefined;
 }
 
-/** Tief im Fels: braucht keinen Platz an der Oberfläche. */
-async function dig(name, dimension, cx, cz, kind, x, z, dice, relief) {
+/** Tief im Fels: braucht keinen Platz an der Oberfläche. Gibt den Platz zurück. */
+function dig(cx, cz, kind, x, z, dice, relief) {
   const [low, high] = RULES.depths[kind], variant = dice.int(variants(kind).length), spec = variants(kind)[variant], b = spec.box;
   // ganz im eigenen Feld: Nur das ist geladen
   const fit = (v, c, low, high, corner) => {
@@ -280,65 +328,107 @@ async function dig(name, dimension, cx, cz, kind, x, z, dice, relief) {
   x = fit(x, cx, b[0], b[3], spec.tiles[0][0]);
   z = fit(z, cz, b[2], b[5], spec.tiles[0][2]);
   const top = relief.survey(x - 16, z - 16, x + 16, z + 16, 8);
-  if (!top.n) return;
+  if (!top.n) return undefined;
   const y = Math.min(dice.range(low, high), top.low - spec.box[4] - 10);
-  if (y + spec.box[1] < -58) return;
-  await construct(name, dimension, cx, cz, kind, { x, y, z, variant }, relief, "t");
+  return y + spec.box[1] < -58 ? undefined : { x, y, z, variant };
 }
 
-/** Wachtürme an den Grenzen der Reiche: auf den Ecken der Felder, wo sonst nichts steht. */
-async function watchtower(dimension, cx, cz, dice, relief, box) {
+/** Wachtürme an den Grenzen der Reiche: auf den Ecken der Felder, wo sonst nichts steht (so nah an der Ecke, dass auch das Ebnen in den freien Rändern bleibt). */
+async function watchtower(dimension, cx, cz, dice, load) {
   const x = cx * CELL, z = cz * CELL;
-  if (x < box.x0 + 8 || z < box.z0 + 8 || dice.next() < 0.4 || Math.hypot(x, z) < 200) return;
+  if (dice.next() < 0.4 || Math.hypot(x, z) < 200) return;
   const own = ownerAt(x, z);
   if (!own || [[96, 0], [-96, 0], [0, 96], [0, -96]].every(([a, b]) => ownerAt(x + a, z + b)?.id === own.id)) return;
   const design = own.design.split("/")[1], fits = variants("realm_tower").map((v, i) => [v, i]).filter(([v]) => v.name.startsWith(`watch/${design}_`));
   if (!fits.length) return;
-  const spot = await work(findSpot("realm_tower", { dimension, relief, area: { x0: x - 14, z0: z - 14, x1: x + 14, z1: z + 14 }, x, z, dice, variant: dice.pick(fits)[1] }), "Wachturm");
-  if (spot) await construct("overworld", dimension, cx, cz, "realm_tower", spot, relief, "w", { r: own.id });
+  await load({ x0: x - 32, z0: z - 32, x1: x + 31, z1: z + 31 }, async () => {
+    const relief = new Relief(dimension), area = { x0: x - 10, z0: z - 10, x1: x + 10, z1: z + 10 };
+    const spot = await work(findSpot("realm_tower", { dimension, relief, area, x, z, dice, variant: dice.pick(fits)[1] }), "Wachturm");
+    trace("realm_tower", spot ? `passt (${spot.cost.toFixed(1)})` : "passt hier nicht");
+    if (spot) await construct("overworld", dimension, cx, cz, "realm_tower", spot, relief, "w", { r: own.id });
+  });
 }
 
 // ------------------------------------------------------------------------------------------------ Der Bauhof
-/** Sieht nach, wer wo ist, und stellt leere Felder in die Schlange. */
+/** Wohin jemand unterwegs ist: { x, z, at, dx, dz } – Blöcke je Sekunde seit dem letzten Blick */
+const trail = new Map();
+/** So viele Sekunden voraus wird sein Weg bebaut; was er in weniger als SOON erreicht, ist nicht mehr zu schaffen; schneller als PACE heißt „unterwegs“ */
+const AHEAD = 32, SOON = 5, PACE = 3;
+/** Weiter weg als so viele Blöcke braucht es niemand mehr; ab dieser Dringlichkeit (urgency) liegt ein Feld nicht auf dem Weg und hat Zeit */
+const GONE = 700, ASIDE = 400;
+function track(player) {
+  const { x, z } = player.location, dimension = player.dimension.id, before = trail.get(player.id), now = system.currentTick;
+  if (before && now - before.at < 20) return before;
+  const took = before?.dimension === dimension ? (now - before.at) / 20 : 0, far = took ? Math.hypot(x - before.x, z - before.z) : 0;
+  // (weiter als sechzig Blöcke je Sekunde kommt niemand zu Fuß, zu Pferd oder im Flug: Das war eine Reise)
+  const goes = took && took < 10 && far / took < 60, found = { dimension, x, z, at: now, dx: goes ? (x - before.x) / took : 0, dz: goes ? (z - before.z) / took : 0 };
+  trail.set(player.id, found);
+  return found;
+}
+/** Sieht nach, wer wo ist und wohin er will, und stellt leere Felder in die Schlange. */
 function look() {
   for (const player of everyone()) {
     const name = worldOf(player.dimension);
     if (!name || !RULES.worlds[name] || PRIVATE.has(name)) continue;
-    const { x, z } = player.location;
-    for (let cx = cell(x - NEAR); cx <= cell(x + NEAR); cx++) {
-      for (let cz = cell(z - NEAR); cz <= cell(z + NEAR); cz++) {
-        const key = keyOf(name, cx, cz);
-        if (!queue.has(key) && !isSettled(name, cx, cz) && (later.get(key) ?? 0) < system.currentTick) queue.set(key, [name, cx, cz]);
-      }
+    const { x, z } = player.location, { dx, dz } = track(player), want = (cx, cz) => {
+      const key = keyOf(name, cx, cz);
+      if (!queue.has(key) && !isSettled(name, cx, cz) && (later.get(key) ?? 0) < system.currentTick) queue.set(key, [name, cx, cz]);
+    };
+    for (let cx = cell(x - NEAR); cx <= cell(x + NEAR); cx++) for (let cz = cell(z - NEAR); cz <= cell(z + NEAR); cz++) want(cx, cz);
+    for (const kind of name === "overworld" ? lairs : []) {
+      for (const lair of placesNear(player.dimension, player.location, NEAR_LAIR, kind, true)) want(cell(lair.x), cell(lair.z));
     }
+    if (Math.hypot(dx, dz) > PACE) for (let t = SOON; t <= AHEAD; t += 3) want(cell(x + dx * t), cell(z + dz * t));
+  }
+  // was niemand mehr braucht, fällt heraus
+  const players = everyone(), taken = new Set(inWork.values());
+  for (const [key, field] of queue) {
+    if (taken.has(key) || pressing(players, field) < Infinity) continue;
+    queue.delete(key);
+    known.delete(key);
   }
 }
 /** Welten, die ihr Gelände selbst erzeugen, bauen ihre Bauwerke gleich mit (worlds/sites.js): Name -> Suche nach dem nächsten Bauwerk einer Art */
 export const PRIVATE = new Map();
 
-/** Das Feld, das einem Spieler am nächsten liegt; was keiner mehr braucht, fällt heraus. */
-function next() {
-  const players = everyone();
-  let best, low = Infinity;
-  for (const [key, [name, cx, cz]] of queue) {
-    const d = Math.min(...players.filter(p => worldOf(p.dimension) === name).map(p => Math.hypot((cx + 0.5) * CELL - p.location.x, (cz + 0.5) * CELL - p.location.z)));
-    if (d > 700) queue.delete(key);
-    else if (d < low) {
-      low = d;
-      best = key;
-    }
+/** Wie dringend braucht jemand ein Feld (klein = sehr)? Wer steht, das nächste zuerst. Wer unterwegs ist, das, in dem er als Nächstes ankommt; was er schon
+ *  erreicht hat, ist auch dann nicht fertig, wenn man gleich anfängt; und was neben seinem Weg liegt, hat Zeit. */
+function urgency(player, cx, cz, lair) {
+  const { x, z } = player.location, { dx = 0, dz = 0 } = trail.get(player.id) ?? {}, far = Math.hypot((cx + 0.5) * CELL - x, (cz + 0.5) * CELL - z);
+  if (lair) return far > NEAR_LAIR + CELL ? Infinity : far;
+  if (Math.hypot(dx, dz) <= PACE) return far > GONE ? Infinity : far;
+  for (let t = 0; t <= AHEAD + 3; t += 1.5) {
+    const px = x + dx * t, pz = z + dz * t;
+    if (Math.max(cx * CELL - px, px - (cx + 1) * CELL, cz * CELL - pz, pz - (cz + 1) * CELL) < 24) return t < SOON ? 260 : t * 10;
   }
-  return best;
+  return far > GONE ? Infinity : ASIDE + far;
+}
+/** Wie dringend das Feld für den ist, der es am nötigsten hat; Infinity: Niemand braucht es mehr. */
+const pressing = (players, [name, cx, cz]) => Math.min(...players.filter(p => worldOf(p.dimension) === name).map(p => urgency(p, cx, cz, isLair(name, cx, cz))));
+/** Das dringendste Feld, an dem noch keiner ist und das `wanted` gefällt. `open`: Nach diesen sehen die Späher noch. Liegt eins davon auf jemandes Weg, wartet
+ *  ein Trupp lieber kurz darauf, als eins abseits anzufangen (das Spiel erzeugt Land nur so schnell, wie es eben kann). */
+function next(wanted, open) {
+  const players = everyone(), taken = new Set(inWork.values());
+  let best, low = Infinity, pending = Infinity;
+  for (const [key, field] of queue) {
+    if (open?.(key)) pending = Math.min(pending, pressing(players, field));
+    if (taken.has(key) || !wanted(key)) continue;
+    const d = pressing(players, field);
+    if (d < low) [best, low] = [key, d];
+  }
+  return low >= ASIDE && pending < ASIDE ? undefined : best;
 }
 
-async function pump() {
+/** Ein Späher oder ein Trupp nimmt sich das nächste Feld vor; `task(name, cx, cz, line)`: true, wenn das Feld danach noch in der Schlange bleibt */
+async function pump(line, wanted, task, open) {
   // (wartet jemand auf seine Ankunft in einer anderen Welt, hat das Vorrang)
-  if (busy || hurrying()) return;
-  const key = next();
+  if (inWork.has(line) || hurrying()) return;
+  const key = next(wanted, open);
   if (!key) return;
-  busy = true;
+  inWork.set(line, key);
+  let stays = false;
   try {
-    await develop(...queue.get(key));
+    stays = await task(...queue.get(key), line);
   } catch (error) {
     // gerade zu viel los: in einer Minute noch einmal
     if (error instanceof NotNow) {
@@ -346,24 +436,48 @@ async function pump() {
       trace("später", key, error.message);
     } else {
       report(`Feld ${key}`, error);
-      settle(...queue.get(key));
+      const [, name, cx, cz] = /^(\w+)\/(-?\d+),(-?\d+)$/.exec(key);
+      settle(name, Number(cx), Number(cz));
     }
   } finally {
-    queue.delete(key);
-    busy = false;
-    system.run(pump);
+    if (!stays) {
+      queue.delete(key);
+      known.delete(key);
+      coming.delete(key);
+    }
+    inWork.delete(line);
+    system.run(hire);
   }
+}
+/** Sieht sich ein Feld an: Bleibt es leer, ist es erledigt; sonst baut dort der nächste freie Trupp. */
+async function scout(name, cx, cz, line) {
+  const found = await explore(name, cx, cz, line);
+  if (!found && !entryAt(name, cx, cz)) {
+    settle(name, cx, cz);
+    return false;
+  }
+  if (found) known.set(keyOf(name, cx, cz), found);
+  return true;
+}
+/** Wer frei ist, bekommt Arbeit. Versprochenes und Angefangenes braucht keinen Späher: Was dort entsteht, steht fest. */
+function hire() {
+  const lair = key => isLair(...queue.get(key)), open = key => !known.has(key) && !entryAt(...queue.get(key)) && !promised(...queue.get(key));
+  for (const line of SCOUTS) pump(line, open, scout);
+  for (const line of CREWS) pump(line, key => !open(key) && !lair(key), develop, open);
+  pump(LAIRS, lair, develop);
 }
 
 /** Baut ein Feld sofort (für Proben und Befehle). */
 export async function settleCell(name, cx, cz) {
-  while (busy) await system.waitTicks(5);
-  busy = true;
+  const key = keyOf(name, cx, cz), [crew] = CREWS;
+  while (inWork.has(crew) || [...inWork.values()].includes(key)) await system.waitTicks(5);
+  inWork.set(crew, key);
   try {
-    if (!isSettled(name, cx, cz)) await develop(name, cx, cz);
+    if (!isSettled(name, cx, cz)) await develop(name, cx, cz, crew);
   } finally {
-    queue.delete(keyOf(name, cx, cz));                                     // stand es schon in der Schlange, käme sonst ein zweites Bauwerk daneben
-    busy = false;
+    queue.delete(key);                                                     // stand es schon in der Schlange, käme sonst ein zweites Bauwerk daneben
+    coming.delete(key);
+    inWork.delete(crew);
   }
 }
 
@@ -443,6 +557,7 @@ export async function realize(place) {
 export const prepareUnique = () => work(findUnique(), "Einmaliges");
 
 let ready = false;
+world.afterEvents.playerLeave.subscribe(({ playerId }) => trail.delete(playerId));
 world.afterEvents.worldLoad.subscribe(() => {
   every(20, () => {
     if (!everyone().length) return;
@@ -450,6 +565,6 @@ world.afterEvents.worldLoad.subscribe(() => {
       ready = true;
       work(findUnique(), "Einmaliges").then(() => every(40, look, "Bauhof"));
     }
-    pump();
+    hire();
   }, "Bauhof");
 });

@@ -312,6 +312,8 @@ export function* level(relief, rows, ox, oz, floor, { margin = 7, fluid = AIR, c
         if (inside && base) slate.run(x, z, floor - 2 - ((x * 7 + z * 13) & 3), floor, base);
         continue;
       }
+      // (was nebenan schon gebaut ist, bleibt)
+      if (!inside && !isNatural(g.id)) continue;
       let target = inside ? floor : Math.round(floor + (g.y - floor) * smooth(d / far));
       // ein Ufer bleibt ein Ufer: außerhalb des Grundrisses wird Wasser nicht zugeschüttet
       if (!inside && g.water && fluid === AIR && target > g.y && (sea === undefined || target <= sea)) target = g.y;

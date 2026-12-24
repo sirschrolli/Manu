@@ -21,9 +21,9 @@ export function span(spec) {
 }
 
 /** Größter Abstand vom Ursprung, den ein Bauwerk irgendwo hat (für das Ladegebiet). */
-export function reach(kind) {
+export function reach(kind, list) {
   let r = 0;
-  for (const spec of SITES[kind].variants) {
+  for (const spec of list ? list.map(i => SITES[kind].variants[i]) : SITES[kind].variants) {
     for (const b of spec.parts ? spec.parts.map(p => p.box) : [spec.box]) r = Math.max(r, -b[0], -b[2], b[3], b[5]);
   }
   return r;
@@ -50,19 +50,21 @@ const LOOSE = new Set(["land", "rock", "seabed", "water", "air"]);
 /** Himmelsrichtungen der vier Drehungen: wohin zeigt die Seeseite (im Muster nach Süden)? */
 const SEAWARD = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
+/** Welche Spielarten einer Art probiert werden, in dieser Reihenfolge. An Ufern und Kanten jede (es sind Drehungen), sonst reichen zwei. */
+export function shapes(kind, dice, variant) {
+  if (variant !== undefined) return [variant];
+  const { ground, variants } = SITES[kind], order = variants.map((_, i) => [i, dice.next()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+  return ground === "coast" || ground === "edge" ? order : order.slice(0, 2);
+}
+
 /**
  * Der beste Platz: { x, y, z, variant, cost } oder undefined. `area`: worin das ganze Bauwerk liegen muss; `x`, `z`: Wunsch; `must`: Das Bauwerk ist
- * versprochen (Burg, Nest, vorgemerkt) – dann zählt das beste, was es gibt (Stufen: `land`).
+ * versprochen (Burg, Nest, vorgemerkt) – dann zählt das beste, was es gibt (Stufen: `land`). `list`: welche Spielarten in Frage kommen (`shapes`).
  */
-export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0, variant }) {
-  const site = SITES[kind];
-  const list = variant === undefined ? site.variants.map((_, i) => i) : [variant];
-  const order = list.map(i => [i, dice.next()]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
-  const test = TESTS[site.ground] ?? land;
+export function* findSpot(kind, { dimension, relief, area, x, z, dice, must = 0, variant, list = shapes(kind, dice, variant) }) {
+  const site = SITES[kind], test = TESTS[site.ground] ?? land;
   let best;
-  // Ufer und Kanten: jede Drehung probieren; sonst reicht eine Spielart
-  const shapes = site.ground === "coast" || site.ground === "edge" ? order : order.slice(0, 2);
-  for (const v of shapes) {
+  for (const v of list) {
     const spec = site.variants[v], size = span(spec);
     if (area.x1 - area.x0 < size[2] - size[0] || area.z1 - area.z0 < size[3] - size[1]) continue;
     for (const [cx, cz] of around(x, z, area, size)) {

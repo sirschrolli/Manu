@@ -6,7 +6,7 @@
 //
 // Was in die Welt gesetzt wird, belastet auch die Geräte der Spieler: Jeder 16er-Würfel, in dem sich etwas ändert, wird dort neu gezeichnet. Darum steht vor
 // jedem größeren Setzen `yield* turn(dimension, x, z, würfel)`; es wartet, bis alle in der Nähe wieder Luft haben.
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { everyone } from "../core/everyone.js";
 import { report } from "../core/time.js";
 import { pressed } from "./load.js";
@@ -42,24 +42,37 @@ export async function hurry(promise, seen = false) {
 /** Wie viele 16er-Würfel ein Kasten berührt */
 export const cubes = (x, y, z, size) => ((x + size.x - 1 >> 4) - (x >> 4) + 1) * ((y + size.y - 1 >> 4) - (y >> 4) + 1) * ((z + size.z - 1 >> 4) - (z >> 4) + 1);
 /** So nah (Blöcke) an einem Spieler kostet jeder Würfel anderthalb Ticks – dann sind es auch in der vollsten Sekunde kaum mehr als zwanzig; bis SEEN sieht er
- *  es noch, da dürfen es vier Würfel je Tick sein; und weiter weg kommt je Tick ein Stück dran */
+ *  es noch, da dürfen es vier Würfel je Tick sein */
 const CLOSE = 160, SEEN = 400, SLOW = 1.5, AFAR = 4;
-/** Ab diesem Tick (mit Bruchteilen) darf wieder etwas gesetzt werden */
-let free = 0;
+/** Ab wann (Tick, mit Bruchteilen) das Gerät dieses Spielers wieder Luft hat – jeder hat seins: Was bei dem einen entsteht, merkt der andere weit weg nicht */
+const free = new Map();
+/** Dasselbe für alles, was niemand sieht: drei Stück je Tick */
+let unseen = 0;
+world.afterEvents.playerLeave.subscribe(({ playerId }) => free.delete(playerId));
 /** Wartet, bis wieder etwas gesetzt werden darf, das um x, z so viele Würfel berührt. Direkt danach setzen, dann abgeben. */
 export function* turn(dimension, x, z, many = 1) {
   const own = dimension.id.startsWith("kingdomsatwar:");
   // (wer in einer eigenen Welt ankommt, wartet im Dunkeln: Da zählt nur die Zeit)
   if (own && dark) return;
-  for (let now = system.currentTick; now < Math.floor(free); now = system.currentTick) yield Math.floor(free) - now;
-  let far = Infinity;
-  for (const player of everyone()) {
-    if (!player.isValid || player.dimension.id !== dimension.id) continue;
-    const { location } = player;
-    far = Math.min(far, Math.max(Math.abs(location.x - x), Math.abs(location.z - z)));
+  for (;;) {
+    const now = system.currentTick, near = [];
+    let until = unseen;
+    for (const player of everyone()) {
+      if (!player.isValid || player.dimension.id !== dimension.id) continue;
+      const { location } = player, far = Math.max(Math.abs(location.x - x), Math.abs(location.z - z));
+      if (far >= SEEN) continue;
+      // (das Land der eigenen Welten entsteht im Dunst am Horizont: achtzig Würfel je Sekunde sind so viel, wie wenn sonst beim Rennen neue Chunks ankommen)
+      near.push([player.id, own ? many / (hurried ? AFAR * 2 : AFAR) : far < CLOSE && !pressed() ? many * SLOW : many / AFAR]);
+      until = Math.max(until, free.get(player.id) ?? 0);
+    }
+    if (now < Math.floor(until)) {
+      yield Math.floor(until) - now;
+      continue;
+    }
+    for (const [id, cost] of near) free.set(id, Math.max(free.get(id) ?? 0, now) + cost);
+    if (!near.length) unseen = Math.max(unseen, now) + 0.34;
+    return;
   }
-  // (das Land der eigenen Welten entsteht im Dunst am Horizont: achtzig Würfel je Sekunde sind so viel, wie wenn sonst beim Rennen neue Chunks ankommen)
-  free = Math.max(free, system.currentTick) + (own ? many / (hurried ? AFAR * 2 : AFAR) : far < CLOSE && !pressed() ? many * SLOW : Math.max(1, far < SEEN ? many / AFAR : 0));
 }
 
 function tick() {

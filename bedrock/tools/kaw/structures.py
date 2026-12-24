@@ -83,7 +83,8 @@ class Source:
                         self.files[member.name.removeprefix("./")] = lambda data=data: data
 
     def names(self):
-        return sorted(n[:-5] for n in self.files if n.endswith(".json"))
+        # die Dörfer mit Außenhöfen („hof_…“, am 24.12.2026 dazugekommen) zuletzt: In gespeicherten Welten stehen Dörfer mit der Nummer ihrer Spielart
+        return sorted((n[:-5] for n in self.files if n.endswith(".json")), key=lambda n: ("/hof_" in n, n))
 
     def __contains__(self, name):
         return name + ".json" in self.files

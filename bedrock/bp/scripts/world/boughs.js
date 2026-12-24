@@ -4,9 +4,10 @@
 //   yield* boughs(tafel, [x0, y0, z0, x1, y1, z1], hölzer, laub)     der Kasten ist auf der Tafel (slate.js) schon gerodet; angesehen wird der Ring darum
 import { BlockVolume } from "@minecraft/server";
 
-/** So weit reicht ein Baum über seinen Stamm hinaus; so weit sieht das Script, um die Nachbarn zu erkennen; über so viele Blätter hält sich Laub am Holz. */
-const REACH = 9, SIGHT = 12, HOLD = 6;
-const LEAF = 1, WOOD = 2, KEPT = 3, DONE = 4;
+/** So weit reicht ein Baum über seinen Stamm hinaus; so weit sieht das Script, um die Nachbarn zu erkennen; über so viele Blätter hält sich Laub am Holz:
+ *  das von Minecraft vier (gemessen, tests/lang/laub.js; was weiter weg bliebe, verginge danach minutenlang Blatt für Blatt), unseres sechs (blocks/decay.js). */
+const REACH = 9, SIGHT = 12, HOLD = 4, HOLD_OWN = 6;
+const LEAF = 1, WOOD = 2, KEPT = 3, DONE = 4, OWN_LEAF = 5;
 const LIGHT = /^minecraft:(air|.*vines?|cocoa|bee_nest|snow_layer|.*moss_carpet|pale_hanging_moss|light_block.*)$/;
 
 export function* boughs(slate, [x0, y0, z0, x1, y1, z1], woods, leaves) {
@@ -25,13 +26,14 @@ export function* boughs(slate, [x0, y0, z0, x1, y1, z1], woods, leaves) {
   };
   const at = where => slate.block(where);
   let work = 0;
+  const wanted = [[woods, WOOD, logs], [leaves.filter(id => id.startsWith("minecraft:")), LEAF, green], [leaves.filter(id => !id.startsWith("minecraft:")), OWN_LEAF, green]].filter(([types]) => types.length);
   // was steht im Ring?
   for (let x = ax; x < ax + wide; x += 8) {
     for (let z = az; z < az + long; z += 8) {
       const ex = Math.min(x + 7, ax + wide - 1), ez = Math.min(z + 7, az + long - 1);
       if (x >= x0 && ex <= x1 && z >= z0 && ez <= z1) continue;
       const box = new BlockVolume({ x, y: y0, z }, { x: ex, y: y1, z: ez });
-      for (const [types, mark, list] of [[woods, WOOD, logs], [leaves, LEAF, green]]) {
+      for (const [types, mark, list] of wanted) {
         for (const p of slate.dimension.getBlocks(box, { includeTypes: types }, true).getBlockLocationIterator()) {
           // (was auf der Tafel steht, ist schon gefällt oder überbaut)
           if (slate.at(p.x, p.y, p.z)) continue;
@@ -85,11 +87,11 @@ export function* boughs(slate, [x0, y0, z0, x1, y1, z1], woods, leaves) {
   }
   // welches Laub hält sich noch an stehendem Holz?
   let front = edge;
-  for (let step = 0; step < HOLD && front.length; step++) {
+  for (let step = 0; step < HOLD_OWN && front.length; step++) {
     const next = [];
     for (const i of front) {
       for (const n of around(i)) {
-        if (grid[n] !== LEAF) continue;
+        if (grid[n] !== OWN_LEAF && (grid[n] !== LEAF || step >= HOLD)) continue;
         grid[n] = KEPT;
         next.push(n);
       }

@@ -73,6 +73,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntBinaryOperator;
+import java.util.stream.Collectors;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -823,6 +824,54 @@ final class BedrockStructures {
                 }
             }
         }
+        farms(list);
+    }
+
+    /** Was am Dorfrand liegen soll: Höfe, Ställe, Mühlen, Stollen … Auf dem knappen Platz bringt der Planer sie nur mit manchem Startwert unter. */
+    private static final Set<String> OUTSIDE = Set.of("sheepfold", "farmstead", "barn", "windmill", "hayfield", "sawmill", "mine", "storehouse", "orchard", "winery", "fishing_hut");
+    private static final int FARM_ATTEMPTS = 160;
+
+    /**
+     * Noch einmal jeder Grundriss, diesmal mit dem Startwert, der die meisten Außenhöfe unterbringt („hof_…“). Eigene Muster statt anderer Startwerte für die
+     * alten: In gespeicherten Bedrock-Welten stehen Dörfer mit der Nummer ihrer Spielart.
+     */
+    private static void farms(List<Sample> list) {
+        for (VillageStyle style : VillageStyle.values()) {
+            for (VillageLayout layout : VillageLayout.values()) {
+                if (!layout.suits(style, false) || layout == VillageLayout.MARKTFLECKEN) {
+                    continue;
+                }
+                IntBinaryOperator height = terrain(layout, 0, ORIGIN);
+                Site site = new Site(Wonders.Ground.LAND, SiteKind.World.OVERWORLD, false, 0, height,
+                        layout == VillageLayout.UFERDORF ? ORIGIN.getY() - 2 : ORIGIN.getY() - 60);
+                list.add(new Sample("village/" + style.id() + "/hof_" + layout.id(), site, false, o -> {
+                    long best = 0;
+                    int most = -1;
+                    for (long attempt = 0; attempt < FARM_ATTEMPTS; attempt++) {
+                        long seed = (layout.ordinal() * 977L + style.ordinal() * 31L + attempt + 1) * 104729L;
+                        List<KingdomVillagePiece> pieces = plan(style, layout, false, site, o, seed);
+                        if (pieces.isEmpty() || pieces.getFirst().layout() != layout) {
+                            continue;
+                        }
+                        Set<String> kinds = pieces.stream().filter(p -> p.building() != null).map(p -> p.building().id()).filter(OUTSIDE::contains).collect(Collectors.toSet());
+                        int score = kinds.size() * 2 + (kinds.contains("sheepfold") ? 1 : 0) + (kinds.contains("farmstead") ? 1 : 0);
+                        if (score > most) {
+                            most = score;
+                            best = seed;
+                        }
+                    }
+                    List<KingdomVillagePiece> pieces = plan(style, layout, false, site, o, best);
+                    KingdomsAtWar.LOGGER.info("[Bauwerke] Höfe {} {}: {}", style.id(), layout.id(), pieces.stream().filter(p -> p.building() != null)
+                            .map(p -> p.building().id()).filter(OUTSIDE::contains).sorted().toList());
+                    return parts(pieces, o);
+                }, info("kind", "village_" + style.id(), "style", style.id(), "layout", layout.id(), "vampire", false)));
+            }
+        }
+    }
+
+    private static List<KingdomVillagePiece> plan(VillageStyle style, VillageLayout layout, boolean night, Site site, BlockPos o, long seed) {
+        return site.height() == null ? KingdomVillageStructure.planFlat(style, layout, o.getX(), o.getZ(), o.getY() - 1, seed, night)
+                : KingdomVillageStructure.planOn(style, layout, o.getX(), o.getZ(), seed, site.height(), site.sea(), night);
     }
 
     /** Das Land, das ein Grundriss braucht: ein Hang nach Süden (Spielart 1: nach Osten) oder ein Ufer dort; sonst eben ({@code null}). */
@@ -843,39 +892,41 @@ final class BedrockStructures {
     }
 
     private static List<Part> village(VillageStyle style, VillageLayout layout, boolean night, int variant, Site site, BlockPos o) {
-        ServerLevel level = overworld();
         for (long attempt = 0; attempt < 40; attempt++) {
             long seed = (layout.ordinal() * 131L + variant * 17L + attempt + 1) * 7919L;
-            List<KingdomVillagePiece> pieces = site.height() == null ? KingdomVillageStructure.planFlat(style, layout, o.getX(), o.getZ(), o.getY() - 1,
-                    seed, night) : KingdomVillageStructure.planOn(style, layout, o.getX(), o.getZ(), seed, site.height(), site.sea(), night);
-            if (pieces.isEmpty() || pieces.getFirst().layout() != layout) {
-                continue;
+            List<KingdomVillagePiece> pieces = plan(style, layout, night, site, o, seed);
+            if (!pieces.isEmpty() && pieces.getFirst().layout() == layout) {
+                return parts(pieces, o);
             }
-            List<Part> parts = new ArrayList<>();
-            for (KingdomVillagePiece piece : pieces) {
-                JsonObject info = info("kind", piece.kind().name().toLowerCase(Locale.ROOT), "origin", at(piece.origin(), o), "rotation",
-                        piece.rotation().ordinal(), "center", at(piece.center(), o));
-                if (piece.building() != null) {
-                    info.addProperty("building", piece.building().id());
-                    info.addProperty("plan", piece.plan());
-                    info.add("size", numbers(piece.width(), piece.depth(), piece.height()));
-                    info.addProperty("door", piece.door());
-                    info.addProperty("step", piece.step());
-                } else {
-                    info.addProperty("direction", piece.direction().getName());
-                    info.add("heights", numbers(Arrays.stream(piece.heights()).map(y -> y - o.getY()).toArray()));
-                    info.addProperty("skip", piece.skip());
-                    info.addProperty("radius", piece.radius());
-                }
-                if (piece == pieces.getFirst()) {
-                    info.addProperty("village", piece.villageName());
-                    info.addProperty("trade", piece.trade().name().toLowerCase(Locale.ROOT));
-                }
-                parts.add(piece(level, piece, piece.building() == null ? piece.kind().name().toLowerCase(Locale.ROOT) : piece.building().id(), info));
-            }
-            return parts;
         }
         return List.of();
+    }
+
+    private static List<Part> parts(List<KingdomVillagePiece> pieces, BlockPos o) {
+        ServerLevel level = overworld();
+        List<Part> parts = new ArrayList<>();
+        for (KingdomVillagePiece piece : pieces) {
+            JsonObject info = info("kind", piece.kind().name().toLowerCase(Locale.ROOT), "origin", at(piece.origin(), o), "rotation",
+                    piece.rotation().ordinal(), "center", at(piece.center(), o));
+            if (piece.building() != null) {
+                info.addProperty("building", piece.building().id());
+                info.addProperty("plan", piece.plan());
+                info.add("size", numbers(piece.width(), piece.depth(), piece.height()));
+                info.addProperty("door", piece.door());
+                info.addProperty("step", piece.step());
+            } else {
+                info.addProperty("direction", piece.direction().getName());
+                info.add("heights", numbers(Arrays.stream(piece.heights()).map(y -> y - o.getY()).toArray()));
+                info.addProperty("skip", piece.skip());
+                info.addProperty("radius", piece.radius());
+            }
+            if (piece == pieces.getFirst()) {
+                info.addProperty("village", piece.villageName());
+                info.addProperty("trade", piece.trade().name().toLowerCase(Locale.ROOT));
+            }
+            parts.add(piece(level, piece, piece.building() == null ? piece.kind().name().toLowerCase(Locale.ROOT) : piece.building().id(), info));
+        }
+        return parts;
     }
 
     // =====================================================================================
