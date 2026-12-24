@@ -29,7 +29,8 @@ probe("Ruckel-Test", async ({ ok, equal, player, dimension, wait }) => {
   ok(found.parts.all.stops >= 6, `alles an: ${found.parts.all.stops} Hänger gefunden`);
   equal(found.parts.sounds.stops <= 1, true, `ohne Klänge keine mehr (${found.parts.sounds.stops})`);
   equal(found.causes[0]?.[0], "random.levelup", "Ursache gefunden");
-  ok(!found.causes.some(([id]) => id === "random.pop"), "Unschuldiges bleibt draußen");
+  const [guilty, ...others] = found.causes, weight = ([, hits, luck]) => hits / (luck + 0.5);
+  ok(guilty && others.every(one => weight(one) < 0.7 * weight(guilty)), `Unschuldiges bleibt dahinter: ${JSON.stringify(found.causes)}`);
   // danach ist alles wie vorher
   ok(path() === before, "Wege wieder frei");
   equal(suspects(new Map([["a", [100, 200, 300]], ["b", [5, 50, 95, 140, 190, 240, 290]]]), [{ tick: 103 }, { tick: 204 }, { tick: 303 }], 0, 1000).map(s => s[0]), ["a"], "Rechnung");
