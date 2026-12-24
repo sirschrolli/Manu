@@ -121,10 +121,14 @@ class Reader:
         return first
 
     def fallback(self):
-        """a ?? b bindet schwächer als alles außer der Auswahl."""
-        start = len(self.steps)
+        """a ?? b bindet schwächer als alles außer der Auswahl. Links darf nur eine eigene Variable stehen, ohne Klammer, ohne „->“ und ohne zweiten Punkt
+        (nachgemessen auf Mojangs Server: „left-hand-side of ?? expression that isn't a direct-variable reference“)."""
+        start, spot = len(self.steps), self.at
         first = self.binary(0)
         while self.take("??"):
+            left = self.tokens[spot:self.at - 1]
+            if first is not None or len(left) != 1 or left[0][0] != "name" or split(left[0][1])[0] not in ("variable", "temp") or left[0][1].count(".") > 1:
+                raise Broken("links von „??“ steht keine eigene Variable")
             self.steps[start:] = [s._replace(safe=True) for s in self.steps[start:]]
             self.maybe(lambda: self.value() if self.peek("{") else self.binary(0))
             first = None

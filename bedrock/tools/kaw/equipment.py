@@ -208,7 +208,13 @@ class Equipment:
         self.controllers["controller.render.kaw.item"] = {
             "geometry": "Geometry.default", "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}],
             "textures": ["variable.is_enchanted ? Texture.plain : Texture.default", "Texture.enchanted"]}
-        self.ctx.write("rp", "animations/kaw_hold.animation.json", {"format_version": "1.8.0", "animations": self.holds.animations})
+        # Drei Dateien: Kann das Spiel in einer Datei eine einzige Formel nicht lesen, verwirft es die ganze. Wie etwas in der Hand liegt, soll nie daran
+        # hängen, ob ein Schlag oder ein Flügel stimmt
+        files = {"hold": {}, "swing": {}, "worn": {}}
+        for name, animation in self.holds.animations.items():
+            files[name.split(".")[2]][name] = animation
+        for part, animations in files.items():
+            self.ctx.write("rp", f"animations/kaw_{part}.animation.json", {"format_version": "1.8.0", "animations": animations})
         self.ctx.write("rp", "render_controllers/kaw_items.render_controllers.json", {"format_version": "1.8.0", "render_controllers": self.controllers})
 
 

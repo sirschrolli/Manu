@@ -267,7 +267,9 @@ class Staffs:
         return set(re.findall(r"kaw\.hold\.(\w+)_raise\.first", file.read_text(encoding="utf-8"))) if file.is_file() else set()
 
     def finish(self) -> None:
-        self.ctx.write("rp", "animations/kaw_magic.animation.json", {"format_version": "1.8.0", "animations": self.equipment.holds.animations})
+        for file, struck in (("kaw_magic", False), ("kaw_magic_swing", True)):          # getrennt, warum: siehe Equipment.finish
+            self.ctx.write("rp", f"animations/{file}.animation.json", {"format_version": "1.8.0", "animations": {
+                k: v for k, v in self.equipment.holds.animations.items() if k.startswith("animation.kaw.swing.") == struck}})
         self.ctx.write("rp", "render_controllers/kaw_magic.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {TWINKLE: {
             "arrays": {"textures": {"Array.moments": ["Texture.default", *(f"Texture.moment_{i}" for i in range(1, TWINKLES))]}}, "geometry": "Geometry.default",
             "materials": [{"*": "Material.default"}], "textures": [f"Array.moments[math.mod(math.floor(query.life_time * 5.0), {TWINKLES}.0)]"]}}})

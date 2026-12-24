@@ -6,13 +6,15 @@ beim Träger (head, body, rightArm …), das Spiel überträgt dessen Haltung.
 
 Maße: Java misst y nach unten und legt jedes Teil an den Drehpunkt seines Körperteils; in der Datei zeigt y nach oben, der Boden ist 0. x, z und alle
 Winkel bleiben (siehe rig.py)."""
+import json
 import math
 import re
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
 
-from . import attach
+from . import attach, swing
 from .common import MOD, ROOT
 from .entity_looks import CUTOUT, GLOWING, Pictures
 from .itemrender import display_matrix, move, scaled, turn
@@ -406,8 +408,45 @@ class Armor:
                 "render_controllers": ["controller.render.armor"]}
 
     def write(self, name: str, d: dict) -> None:
+        if d["identifier"] == f"{MOD}:{name}" and name != "outfit":
+            self.carried(name, d)
         self.ctx.write("rp", f"attachables/{name}.json", {"format_version": FORMAT, "minecraft:attachable": {"description": d}})
         self.done.append(name)
+
+    def carried(self, name: str, d: dict) -> None:
+        """Was man anziehen kann, kann man auch in der Hand halten. Das Spiel zeigt dann womöglich dasselbe Attachable: Die Schwingen stünden am Rücken oder
+        schwebten vor dem Auge. In der Hand schrumpft das Getragene deshalb auf nichts, und man hält das Bild des Gegenstands, flach wie jedes andere.
+        Alle Bedingungen sind so gestellt, dass ohne Antwort des Spiels das Getragene zu sehen bleibt."""
+        from .equipment import SPOTS, display
+        file = self.ctx.bp / f"items/{name}.json"
+        if not file.is_file():          # die Krone der alten Könige ist ein Block, den zeigt das Spiel in der Hand selbst
+            return
+        icon = json.loads(file.read_text(encoding="utf-8"))["minecraft:item"]["components"]["minecraft:icon"]
+        picture = self.ctx.item_textures[icon if isinstance(icon, str) else icon["textures"]["default"]]["textures"]
+        d["textures"] |= {"icon": picture if isinstance(picture, str) else picture[0], "icon_glint": "textures/misc/enchanted_item_glint"}
+        d["materials"] |= {"icon": CUTOUT, "icon_enchanted": CUTOUT + "_glint"}
+        d["geometry"]["icon"] = "geometry.kaw.item.icon"
+        _, model, _ = self.equipment.variant(name)
+        for spot, (when, side) in SPOTS.items():
+            shown = display(model, spot.startswith("first"), side)
+            lay = attach.first(shown, side) if spot.startswith("first") else attach.third(shown, side)
+            d["animations"][spot] = self.equipment.holds.add(attach.as_bone(lay), f"icon.{spot}")
+            d["scripts"].setdefault("animate", []).append({spot: when})
+        held = "c.item_slot == 'main_hand' || c.item_slot == 'off_hand'"
+        d["animations"]["away"] = "animation.kaw.worn.away"
+        d["scripts"]["animate"].append({"away": held})
+        swing.strike(d, SPOTS, name, "", self.animations)
+        d["render_controllers"] = [*d["render_controllers"], {"controller.render.kaw.icon": held}]
+        if "animation.kaw.worn.away" not in self.animations:
+            self.animations["animation.kaw.worn.away"] = {"loop": True, "bones": {b: {"scale": 0} for b in ("waist", "body", "head", "hat", "rightArm", "leftArm", "rightLeg", "leftLeg")}}
+            self.controllers["controller.render.kaw.icon"] = {"geometry": "Geometry.icon", "materials": [{"*": "variable.is_enchanted ? Material.icon_enchanted : Material.icon"}],
+                                                             "textures": ["Texture.icon", "Texture.icon_glint"]}
+            # ein Bildpunkt Tiefe aus neun Lagen: Ein Modell genügt für jedes Bild
+            sides = {"south": {"uv": [0, 0, 16, 16]}, "north": {"uv": [16, 0, 0, 16]}}
+            sheets = {"elements": [{"from": [0, 0, 7.5 + i / 8], "to": [16, 16, 7.5 + i / 8], "faces": sides} for i in range(9)]}
+            flat = SimpleNamespace(uv=lambda face, element: face["uv"])
+            self.ctx.write("rp", "models/entity/item/icon.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [
+                attach.geometry("geometry.kaw.item.icon", attach.in_hand(attach.cubes(sheets, flat)), (16, 16))]})
 
     def java_parts(self, group: str, slot: str) -> dict:
         found = {bone: self.parts[f"{group}_{slot}_{bone}"] for bone in SLOTS[slot][2]}
@@ -502,7 +541,7 @@ class Armor:
         d = {"identifier": f"{MOD}:{name}", "materials": {"default": "elytra", "enchanted": "elytra_glint"},
              "textures": {"default": self.picture("wings", name), "enchanted": SPARKLE}, "geometry": {"default": "geometry.elytra"},
              "animations": {"default_controller": "controller.animation.elytra.default", **{k: f"animation.elytra.{k}" for k in ("default", "gliding", "sneaking", "sleeping", "swimming")}},
-             "scripts": {"animate": ["default_controller"]}, "render_controllers": ["controller.render.armor"]}
+             "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "animate": ["default_controller"]}, "render_controllers": ["controller.render.armor"]}          # wie die Elytren
         self.write(name, d)
 
 

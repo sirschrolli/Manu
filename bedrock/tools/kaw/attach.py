@@ -246,7 +246,7 @@ def geometry(identifier: str, bones: list, size, reach=3) -> dict:
 
 
 def in_hand(found: list) -> list:
-    """Ein einziger Knochen, der am Knochen der Hand hängt. Kinder darf er nicht haben: Die folgten der Bindung nicht und schwebten in der Welt."""
+    """Ein einziger Knochen, der am Knochen der Hand hängt: Haltung und Schlag sind zwei Bewegungen auf ihm, das Spiel zählt sie zusammen."""
     return [{"name": "item", "pivot": [0, 24, 0], "binding": "q.item_slot_to_bone_name(c.item_slot)", "cubes": found}]
 
 

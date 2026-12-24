@@ -66,6 +66,8 @@ def bones(ctx) -> int:
             for b in gone:
                 del move["bones"][b]
             dropped += len(gone)
+            if not move["bones"]:          # eine leere Liste liest das Spiel nicht – und verwirft dann die ganze Datei (tools/formelprobe.py)
+                del move["bones"]
         if dropped > before:
             ctx.write("rp", file.relative_to(ctx.rp).as_posix(), data)
     return dropped

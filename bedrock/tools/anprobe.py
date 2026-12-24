@@ -88,7 +88,7 @@ class Fitting:
         self.geometries = {g["description"]["identifier"]: g for folder in ("armor", "outfit") for f in (self.rp / f"models/entity/{folder}").glob("*.json")
                            for g in json.loads(f.read_text(encoding="utf-8"))["minecraft:geometry"]}
         self.controllers = json.loads((self.rp / "render_controllers/kaw_items.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"]
-        self.animations = json.loads((self.rp / "animations/kaw_hold.animation.json").read_text(encoding="utf-8"))["animations"]
+        self.animations = json.loads((self.rp / "animations/kaw_worn.animation.json").read_text(encoding="utf-8"))["animations"]
 
     def image(self, path: str) -> tuple:
         """(Bild ohne Durchsichtigkeit, leuchtende Stellen)"""

@@ -6,8 +6,8 @@ kippte so mit der flachen Seite voran weg, statt zuzuschlagen. Deshalb läuft w�
 Sie nimmt den Faustschlag zurück und führt die Waffe stattdessen so, wie die Java-Mod es tut. Das Spiel zählt Versatz und Drehung beider Bewegungen
 zusammen, die Zutat gilt also immer für eine bestimmte Ruhehaltung (`extra`).
 
-NIE einen zweiten Knochen dafür: Ein Knochen mit `binding` darf keine Kinder haben. Das Spiel hängt nur ihn selbst an die Hand, was an ihm hängt, bleibt
-in der Welt stehen (so geschehen in 1.0.3 – alles schwebte). tools/check.py wacht darüber.
+Die Schläge stehen in einer eigenen Datei (animations/kaw_swing): Wäre eine ihrer Formeln falsch, verwürfe das Spiel die ganze Datei, und mit ihr alles,
+was sonst darin steht. Genau das ist in 1.0.3 geschehen – mit den Schlägen gingen alle Haltungen verloren, und jeder Gegenstand schwebte.
 
 Wie weit der Schlag ist, steht beim Spieler in variable.attack_time (0 bis 1, für andere lesbar). Die Bewegung hängt glatt an der Wurzel daraus und ist
 am Anfang und Ende null – sieben Wellen (Sinus, doppelter Sinus …) treffen sie auf einen Bildpunkt genau. Ausgerechnet wird das im Spiel mit einem
@@ -138,9 +138,10 @@ def java_third(t: float, stabs: bool, side="right", forward=0.0) -> tuple:
 
 # ------------------------------------------------------------------------------------------------ der Ausgleich
 WAVES = 7
-#: So liest ein Attachable, wie weit der Schlag seines Trägers ist. „??“ gilt für alle, die es nicht verraten (nur Spieler geben den Wert frei): Ohne es
-#: schriebe das Spiel in jedem Bild einen Fehler ins Protokoll
-TIME = "(c.owning_entity->v.attack_time ?? 0.0)"
+#: So liest ein Attachable, wie weit der Schlag seines Trägers ist (nur Spieler geben den Wert frei, deshalb fragt `strike` vorher nach dem Träger).
+#: NIE mit „?? 0.0“ dahinter: Links von „??“ darf nur ein eigener Wert stehen. Mit einem Pfeil davor liest das Spiel die Formel nicht – und wirft dann die
+#: GANZE Datei weg, in der sie steht (so geschehen in 1.0.3: keine Haltung wirkte mehr, alles schwebte). tools/formelprobe.py lässt den echten Server lesen
+TIME = "c.owning_entity->v.attack_time"
 #: am Anfang jeder ersten Achse: daraus Sinus und Kosinus (Winkel 0 bis 180 Grad über die Wurzel der Zeit)
 SETUP = f"variable.beat = math.sqrt({TIME}) * 180.0; variable.beat_sin = math.sin(variable.beat); variable.beat_cos = math.cos(variable.beat); return "
 
@@ -256,9 +257,9 @@ def kinds(name: str, art: str) -> tuple:
 
 
 #: wie weit ein Speer gerade gesenkt ist (0 bis 1): Das Spiel rechnet es für seine eigenen Speere aus und lässt es jedes Attachable lesen
-LOWERED = "(c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z ?? 0.0)"
+LOWERED = "c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z"
 #: so weit schiebt es ihn von außen gesehen durch die Hand nach vorn (Bildpunkte), und so weit dreht es ihn im Anlauf um seine Achse (Grad)
-SLID, ROLLED = (f"(c.owning_entity->v.tp_melee_spear_{part} ?? 0.0)" for part in ("attack_attachable_position_z", "use_attachable_rotation_z"))
+SLID, ROLLED = (f"c.owning_entity->v.tp_melee_spear_{part}" for part in ("attack_attachable_position_z", "use_attachable_rotation_z"))
 
 
 def lowered(now: np.ndarray, hand: np.ndarray, hold: dict) -> np.ndarray:

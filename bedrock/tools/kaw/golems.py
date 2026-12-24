@@ -356,7 +356,7 @@ def shrine(ctx):
     f.stop("idle")                                               # (der Kopf war mit Blick nach hinten aufgezeichnet)
     f.play("look", {"head": {"rotation": ["query.target_x_rotation", "query.target_y_rotation", 0]}})
     # Der Deckel (ShulkerModel): Er steigt um bis zu einen Block, dreht sich dabei und schaukelt, wenn er weit offen ist
-    f.before("variable.auf = variable.Shulker.PeekAmount ?? 0;")
+    f.before("variable.auf = variable.Shulker.PeekAmount;")
     f.play("lid", {"lid": {"position": [0, "8 - 8 * math.sin(90 + variable.auf * 180) + (variable.auf > 0.5 ? math.sin(query.life_time * 114.6) * 0.7 : 0)", 0],
                            "rotation": [0, "variable.auf > 0.3 ? math.pow(1 - math.sin(90 + variable.auf * 180), 4) * 22.5 : 0", 0]}})
     f.save()

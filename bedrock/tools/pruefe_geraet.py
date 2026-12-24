@@ -9,7 +9,9 @@ sieht man davon nichts, gespielt kostet es Zeit. Dieses Programm rechnet nach, w
    oder was mit „?? Wert“ abgesichert ist.
 2. Teilchen: Jede Variable setzt das Teilchen selbst (creation_expression mit „variable.x = variable.x ?? Wert;“) – was ein Script mitgibt, ist
    Zugabe.
-3. Verweise: Knochen, Modelle, Bewegungen, Steuerungen, Zeichner, Stoffe, Bilder, Klänge, Teilchen, Nebel, Bilder der Gegenstände und Blöcke.
+3. Dateien mit Bewegungen, die das Spiel als Ganzes verwirft, weil es eine Stelle darin nicht lesen kann (tools/formelprobe.py lässt es zusätzlich
+   Mojangs Server selbst versuchen).
+4. Verweise: Knochen, Modelle, Bewegungen, Steuerungen, Zeichner, Stoffe, Bilder, Klänge, Teilchen, Nebel, Bilder der Gegenstände und Blöcke.
 
 Braucht Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES)."""
 import json
@@ -171,14 +173,17 @@ class Checker:
         if len(step.args) < low or high is not None and len(step.args) > high:
             self.fail("Zahl der Angaben", f"{where}: {step.space}.{step.name} mit {len(step.args)} statt {low}{'' if high == low else f' bis {high}' if high is not None else ' oder mehr'}", True)
 
-    def follow(self, where: str, steps, known: set, properties=None, frame=True, context=()) -> None:
-        """Geht eine Formel durch und merkt sich, was sie setzt; `known` wächst dabei."""
+    #: So fragt eine Bedingung, ob ein Spieler der Träger ist
+    PLAYER = re.compile(r"(?<![!\w.])(c|context)\.is_first_person|owner_identifier\s*==\s*'minecraft:player'")
+
+    def follow(self, where: str, steps, known: set, properties=None, frame=True, context=(), player=False) -> None:
+        """Geht eine Formel durch und merkt sich, was sie setzt; `known` wächst dabei. `player`: Der Träger ist sicher ein Spieler."""
         temp, maybe = set(), set()
         for s in steps:
             root = s.name.split(".")[0]
             if s.owner is not None:
-                if s.space == "variable" and not s.safe:
-                    self.fail("fremde Variable ohne ??", f"{where}: {s.owner}->{s.space}.{s.name}", frame)
+                if s.space == "variable" and not player and s.name not in self.asked() and not any(w.name in ("is_first_person", "owner_identifier") for w in s.when):
+                    self.fail("Träger wird nicht gefragt, ob er ein Spieler ist", f"{where}: {s.owner}->{s.space}.{s.name}", frame)
             elif s.act == "call":
                 self.words_right(where, s)
                 if s.space == "query" and s.name in ("property", "has_property") and properties is not None and s.args and s.args[0]:
@@ -228,7 +233,8 @@ class Checker:
         """Alle Formeln eines Wesens in der Reihenfolge des Spiels."""
         scripts = d.get("scripts", {})
         together = lambda value: value if isinstance(value, str) else "".join(value or [])  # noqa: E731
-        walk = lambda where, text, own, frame=True: self.follow(f"{name} {where}", self.steps(f"{name} {where}", text), own, properties=properties, frame=frame, context=context)  # noqa: E731
+        walk = lambda where, text, own, frame=True, player=False: self.follow(  # noqa: E731
+            f"{name} {where}", self.steps(f"{name} {where}", text), own, properties=properties, frame=frame, context=context, player=player)
         walk("initialize", together(scripts.get("initialize")), known, False)
         walk("pre_animation", together(scripts.get("pre_animation")), known)
         walk("parent_setup", together(scripts.get("parent_setup")), set(known))
@@ -246,14 +252,14 @@ class Checker:
             if move is None and rule is None:
                 self.fail("Bewegung fehlt", f"{name}: {long}", True)
             elif move is not None:
-                own = set(known)
+                own, player = set(known), bool(self.PLAYER.search(str(when or "")))
                 for path, text in texts({k: v for k, v in move.items() if k not in ("bones", "sound_effects", "particle_effects", "timeline")}):
                     if FORMULA.search(text):
-                        walk(f"{long} {path[0]}", text, own)
+                        walk(f"{long} {path[0]}", text, own, player=player)
                 for bone, channels in move.get("bones", {}).items():
                     for path, text in texts(channels):
                         if path[-1] not in ("lerp_mode",):
-                            walk(f"{long} {bone}", text, own)
+                            walk(f"{long} {bone}", text, own, player=player)
                 self.effects(name, d, long, move)
             else:
                 for state, values in rule.get("states", {}).items():
@@ -357,20 +363,24 @@ class Checker:
     def by_the_game(self, d: dict, context) -> set:
         """Variablen, die Mojangs eigene Datei liest, ohne sie zu setzen: Die setzt das Spiel."""
         quiet = Checker.__new__(Checker)
-        quiet.problems, quiet.each_frame, quiet.queries, quiet.functions = defaultdict(list), Counter(), self.queries, self.functions
+        quiet.problems, quiet.each_frame, quiet.queries, quiet.functions, quiet.theirs = defaultdict(list), Counter(), self.queries, self.functions, self.theirs
         quiet.scope("", d, (self.theirs,), set(), None, context)
         return {line.rsplit("variable.", 1)[1].split(".")[0] for line in quiet.problems["Variable setzt niemand"]}
 
-    def check_bindings(self) -> None:
-        """An die Hand hängt das Spiel nur den Knochen mit `binding` selbst. Was an ihm hängt, bleibt in der Welt stehen – in 1.0.3 schwebte so jeder
-        gehaltene Gegenstand vor dem Spieler."""
-        for name, bones in self.ours.geometries.items():
-            bound = {n for n, b in bones.items() if "binding" in b}
-            for bone, data in bones.items():
-                if str(data.get("parent", "")).lower() in bound:
-                    self.fail("Gebundener Knochen mit Kindern", f"{name}: {bone} hängt an {data['parent']}")
-                if bone in bound and data.get("parent"):
-                    self.fail("Gebundener Knochen mit Kindern", f"{name}: {bone} ist gebunden und hängt an {data['parent']}")
+    def check_moves(self) -> None:
+        """Bewegungen, an denen das Spiel scheitert: Es verwirft dann die ganze Datei. So lagen in 1.0.3 alle Gegenstände falsch in der Hand."""
+        for name, move in self.ours.animations.items():
+            if move.get("bones") == {}:
+                self.fail("Datei wird verworfen", f"{name}: leere Liste von Knochen")
+            for bone, channels in move.get("bones", {}).items():
+                for channel, values in channels.items():
+                    if channel == "lerp_mode" or not isinstance(values, dict):
+                        continue
+                    for time, value in values.items():
+                        if any(not isinstance(v, list) for v in ([v for k, v in value.items() if k in ("pre", "post")] if isinstance(value, dict) else [value])):
+                            self.fail("Datei wird verworfen", f"{name}: {bone}.{channel} bei {time} braucht drei Werte in einer Reihe")
+            for formula in formeln.formulas(move):
+                self.steps(name, formula)
 
     def check_looks(self) -> None:
         packs = (self.ours, self.theirs)
@@ -601,7 +611,7 @@ class Checker:
                 self.fail("Attachable ohne Gegenstand", name)
 
     def run(self) -> dict:
-        self.check_bindings()
+        self.check_moves()
         self.check_looks()
         self.check_particles()
         self.check_blocks()

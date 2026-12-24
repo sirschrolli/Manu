@@ -46,8 +46,7 @@ def over(below: np.ndarray, above: np.ndarray) -> np.ndarray:
 
 # ------------------------------------------------------------------------------------------------ Lanzen mit Wimpel
 def lances(ctx) -> None:
-    """Eine Lanze je Farbe. Der Wimpel hängt immer nach unten: Es gibt sie zweimal, mit dem Wimpel für die aufrechte und für die eingelegte Lanze. (Zwei ganze
-    Modelle, keine Knochen für den Wimpel: Was an einem gebundenen Knochen hängt, folgt der Hand nicht.)"""
+    """Eine Lanze je Farbe. Der Wimpel hängt immer nach unten: Es gibt sie zweimal, mit dem Wimpel für die aufrechte und für die eingelegte Lanze."""
     models = ItemModels(ctx)
     up, low = (models.model(f"kingdomsatwar:item/knight_lance_in_hand_pennant_{way}") for way in ("zn", "xn"))
     assert up["elements"][:-1] == low["elements"][:-1], "die Lanzen unterscheiden sich nicht nur im Wimpel"

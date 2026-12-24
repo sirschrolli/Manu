@@ -120,7 +120,7 @@ class Bedrock:
     def __init__(self, package: Path):
         self.rp = package / "rp"
         self.animations = {}
-        for file in ("kaw_hold", "kaw_magic"):          # die zweite: Aetherit-Stab und was man wie ihn hebt (tools/kaw/magic.py)
+        for file in ("kaw_hold", "kaw_swing", "kaw_magic", "kaw_magic_swing"):          # die letzte: Aetherit-Stab und was man wie ihn hebt (tools/kaw/magic.py)
             if (self.rp / f"animations/{file}.animation.json").is_file():
                 self.animations |= json.loads((self.rp / f"animations/{file}.animation.json").read_text(encoding="utf-8"))["animations"]
         self.controllers = json.loads((self.rp / "render_controllers/kaw_items.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"]
@@ -148,13 +148,14 @@ class Bedrock:
         """Was die laufenden Bewegungen mit den Knochen machen: Name -> Kanäle (mehrere Bewegungen zählen zusammen)."""
         bones, playing = {}, 0
         for entry in d["scripts"]["animate"]:
-            for key, when in entry.items():
-                if not molang(when, env):
+            for key, when in entry.items() if isinstance(entry, dict) else ():
+                if d["animations"][key] not in self.animations or not molang(when, env):          # (Mojangs eigene bewegen nur, was man am Leib trägt)
                     continue
                 move = self.animations[d["animations"][key]]
                 playing += "item" in move["bones"] and ".swing." not in d["animations"][key]          # ein Schlag kommt zur Haltung dazu
                 time = molang(move["anim_time_update"], env) if "anim_time_update" in move else 0.0
                 for name, channels in move["bones"].items():
+                    channels = {c: v if isinstance(v, (list, dict)) else [v] * 3 for c, v in channels.items()}
                     own = bones.setdefault(name, {"position": np.zeros(3), "rotation": np.zeros(3), "scale": np.ones(3)})
                     for channel, values in channels.items():
                         value = self.moment(values, time, env)
@@ -175,7 +176,9 @@ class Bedrock:
                     "tp_melee_spear_use_attachable_rotation_z": 90 * state.get("charge", 0.0), "couched": state.get("charge", 0.0)}
         bones = self.pose(d, env)
         stage = int(state.get("stage", 0)) if side == "right" else 0
-        geometry, texture = d["geometry"].get(f"stage_{stage}", d["geometry"]["default"]), d["textures"].get(f"stage_{stage}", d["textures"]["default"])
+        # Getragenes zeigt in der Hand sein flaches Bild (armor.carried)
+        usual = "icon" if "icon" in d["geometry"] else "default"
+        geometry, texture = d["geometry"].get(f"stage_{stage}", d["geometry"][usual]), d["textures"].get(f"stage_{stage}", d["textures"][usual])
         geometry = d["geometry"].get("cast", geometry) if state.get("cast") else geometry          # die ausgeworfene Rute (line.py)
         file = json.loads((self.rp / f"models/entity/item/{geometry.split('.')[-1]}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]
         image = Image.open(self.rp / (texture + ".png")).convert("RGBA")
@@ -240,8 +243,8 @@ def java_faces(name: str, first: bool, side: str, state: dict, t=0.0) -> list:
         options = {"charged": "arrow"}
     ref, _ = MODELS.pick(MODELS.definition(name), context, **options)[0]
     model = MODELS.model(ref)
-    if not model["elements"]:          # der Stab: zwei flache Bilder übereinander
-        model = magic.layered(MODELS, ref)
+    if not model["elements"]:          # der Stab: zwei flache Bilder übereinander; sonst ein flaches Bild
+        model = magic.layered(MODELS, ref) if "layer1" in model["textures"] else {**model, "elements": render.flat(MODELS.texture(model["textures"]["layer0"]))}
     shown = display(model, first, side)
     if first:
         extra = None
