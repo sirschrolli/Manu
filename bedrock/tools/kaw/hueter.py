@@ -308,7 +308,8 @@ def gestures(ctx, looks) -> int:
     return count
 
 
-LOOK = {"rotation": ["query.target_x_rotation * 0.6", "(query.target_y_rotation + variable.hals) * 0.8", 0]}
+#: Der Kopf folgt dem Blick (nicht LOOK: So heißt schon die Eigenschaft, die das Aussehen wählt)
+GAZE = {"rotation": ["query.target_x_rotation * 0.6", "(query.target_y_rotation + variable.hals) * 0.8", 0]}
 
 
 def number(value) -> float:
@@ -335,7 +336,7 @@ def frame(clip, second) -> dict:
 
 def bones_of(ctx, name, value) -> dict:
     if isinstance(value, dict):
-        return {bone: LOOK if v == "look" else v for bone, v in value.items()}
+        return {bone: GAZE if v == "look" else v for bone, v in value.items()}
     made = json.loads((ctx.rp / f"animations/{name}.animation.json").read_text(encoding="utf-8"))["animations"]
     if value[0] == "clip":
         return frame(made[f"animation.kaw.{name}.{value[1]}"], value[2])

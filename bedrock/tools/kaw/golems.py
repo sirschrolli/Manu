@@ -190,7 +190,8 @@ STAGES = {"default": "", "exposed": "_exposed", "weathered": "_weathered", "oxid
 
 def statue(model, pose):
     """Der Kupferknecht, in einer Haltung erstarrt."""
-    bones = copy.deepcopy([b for b in model["bones"] if not b["name"].endswith("Item")])
+    # „rightItem“ bleibt: Denselben Modellen gibt das Spiel auch, was der lebende Kupferknecht zu den Truhen trägt
+    bones = copy.deepcopy([b for b in model["bones"] if b["name"] != "leftItem"])
     down = SUNK.get(pose, 0)
     for bone in bones:
         bone["pivot"][1] = round(bone["pivot"][1] - down, 4)

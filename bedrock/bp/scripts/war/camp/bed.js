@@ -28,7 +28,7 @@ export function bedDown(player, tent) {
   player.teleport({ x: head.x + 0.5 - side[0] * 0.5, y: head.y + 0.1, z: head.z + 0.5 - side[1] * 0.5 }, { rotation: { x: -20, y: yaw } });
   player.addTag(LYING);
   for (const move of MOVES) player.inputPermissions.setPermissionCategory(move, false);
-  player.playAnimation("animation.kaw.war.asleep", { controller: "kaw_bed", stopExpression: "!variable.kaw_never && false", blendOutTime: 0.3 });
+  player.playAnimation("animation.kaw.war.asleep", { controller: "kaw_bed", stopExpression: "query.life_time < 0", blendOutTime: 0.3 });
   player.camera.fade({ fadeColor: { red: 0.02, green: 0.02, blue: 0.06 }, fadeTime: { fadeInTime: 4, holdTime: 1.5, fadeOutTime: 1 } });
   actionbar(player, "§7", t("kaw.war.tent.sleep"));
 }

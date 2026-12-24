@@ -43,8 +43,8 @@ def molang(text, env) -> float:
         env[name.strip().partition(".")[2]] = molang(value, env)
     text = text.strip().removeprefix("return ")
     text = text.replace("c.owning_entity->", "")          # Werte des Spielers, der den Gegenstand hält
-    tokens = re.findall(r"\d+\.?\d*|\.\d+|[a-z_]+(?:\.[a-z_]+)*|'[a-z_:]*'|&&|\|\||[<>=!]=|[-+*/()<>!?:,]", text.lower())
-    at = 0
+    tokens = re.findall(r"\d+\.?\d*|\.\d+|[a-z_]+(?:\.[a-z_]+)*|'[a-z_:]*'|&&|\|\||\?\?|[<>=!]=|[-+*/()<>!?:,]", text.lower())
+    at, lost = 0, False
 
     def take(*wanted):
         nonlocal at
@@ -77,6 +77,8 @@ def molang(text, env) -> float:
         space, _, name = word.partition(".")
         if space != "math":
             key = f"{name}({str(values[0]).split(':')[-1]})" if values else name          # mit Angabe: „property(stuck)“, sonst nur der Name
+            nonlocal lost
+            lost |= space in ("v", "variable", "c", "context") and key not in env and name not in env
             return env.get(key, env.get(name, 0.0))
         return {"sin": lambda d: math.sin(math.radians(d)), "cos": lambda d: math.cos(math.radians(d)), "clamp": lambda v, lo, hi: max(lo, min(hi, v)), "pow": pow, "max": max, "min": min,
                 "abs": abs, "sqrt": math.sqrt, "lerp": lambda one, two, t: one + (two - one) * t, "mod": math.fmod, "floor": math.floor, "asin": lambda v: math.degrees(math.asin(v))}[name](*values)
@@ -94,7 +96,12 @@ def molang(text, env) -> float:
         return value
 
     def choice():
+        nonlocal lost
+        lost = False
         value = binary(0)
+        while take("??"):
+            other, gone = binary(0), lost
+            value, lost = (other if gone else value), False
         if take("?"):
             one = choice()
             assert take(":"), text

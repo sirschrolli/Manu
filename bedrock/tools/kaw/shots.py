@@ -113,7 +113,7 @@ class Shots:
             # flach, um den Knoten wirbelnd; am Boden liegt sie still, um die Beine dreht sie sich langsam und wackelt
             lay = self.still(WORLD @ turn("x", -90) @ scaled(size) @ move(.03, -.09, 0) @ CENTER @ attach.TO_JAVA, pivot)
             wrapped = "query.property('kingdomsatwar:wrapped')"
-            state += [f"variable.wrapped = {wrapped};", "variable.turn = variable.wrapped > 0.0 ? query.life_time * -80.0 : (variable.stuck ? variable.turn : query.life_time * -560.0);"]
+            state += [f"variable.wrapped = {wrapped};", "variable.turn = variable.wrapped > 0.0 ? query.life_time * -80.0 : (variable.stuck ? (variable.turn ?? 0.0) : query.life_time * -560.0);"]
             moves = {"body": {"position": [0, "variable.wrapped > 0.0 ? 0.0 : (variable.stuck ? 1.1 : 0.0)", 0], "rotation": ["variable.wrapped > 0.0 ? 9.0 * math.sin(query.life_time * 401.0) : 0.0", 0, 0],
                               "scale": f"variable.wrapped > 0.0 ? variable.wrapped / {size} : 1.0"},
                      "spin": {"rotation": [0, "variable.turn", 0]}, "item": lay}

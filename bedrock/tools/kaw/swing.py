@@ -135,8 +135,9 @@ def java_third(t: float, stabs: bool, side="right", forward=0.0) -> tuple:
 
 # ------------------------------------------------------------------------------------------------ der Ausgleich
 WAVES = 7
-#: so liest ein Attachable, wie weit der Schlag seines Trägers ist
-TIME = "c.owning_entity->v.attack_time"
+#: So liest ein Attachable, wie weit der Schlag seines Trägers ist. „??“ gilt für alle, die es nicht verraten (nur Spieler geben den Wert frei): Ohne es
+#: schriebe das Spiel in jedem Bild einen Fehler ins Protokoll
+TIME = "(c.owning_entity->v.attack_time ?? 0.0)"
 #: am Anfang jeder ersten Achse: daraus Sinus und Kosinus (Winkel 0 bis 180 Grad über die Wurzel der Zeit)
 SETUP = f"variable.beat = math.sqrt({TIME}) * 180.0; variable.beat_sin = math.sin(variable.beat); variable.beat_cos = math.cos(variable.beat); return "
 
@@ -230,9 +231,9 @@ def kinds(name: str, art: str) -> tuple:
 
 
 #: wie weit ein Speer gerade gesenkt ist (0 bis 1): Das Spiel rechnet es für seine eigenen Speere aus und lässt es jedes Attachable lesen
-LOWERED = "c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z"
+LOWERED = "(c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z ?? 0.0)"
 #: so weit schiebt es ihn von außen gesehen durch die Hand nach vorn (Bildpunkte), und so weit dreht es ihn im Anlauf um seine Achse (Grad)
-SLID, ROLLED = "c.owning_entity->v.tp_melee_spear_attack_attachable_position_z", "-c.owning_entity->v.tp_melee_spear_use_attachable_rotation_z"
+SLID, ROLLED = (f"(c.owning_entity->v.tp_melee_spear_{part} ?? 0.0)" for part in ("attack_attachable_position_z", "use_attachable_rotation_z"))
 
 
 def lowered(now: np.ndarray, hand: np.ndarray) -> dict:
@@ -259,9 +260,9 @@ def animation(kind: str) -> tuple:
         lay = lowered(first_bone(0.0, spear=(0, 0, 0), charge=1.0), couched())
         moves = {channel: [f"variable.couched * {number(v, 2)}" for v in lay[channel]] for channel in ("position", "rotation")}
     elif kind == "slide":
-        moves = {"position": [0, 0, SLID], "rotation": [0, 0, ROLLED]}
+        moves = {"position": [0, 0, SLID], "rotation": [0, 0, f"-{ROLLED}"]}
     elif kind == "lance":          # man trägt sie steiler: Sie rutschte beim Stoß aus der Hand und zeigte in die Luft, also senkt sie sich stattdessen
-        moves = {"rotation": [f"{SLID} * -7", 0, ROLLED]}
+        moves = {"rotation": [f"{SLID} * -7", 0, f"-{ROLLED}"]}
     else:
         moves = waves((lambda t: counter(t, FIRST[kind])) if kind in FIRST else (lambda t: lean(t, THIRD[kind])))
     return f"animation.kaw.swing.{kind}", {"loop": True, "bones": {"swing": moves}}

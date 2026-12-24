@@ -518,6 +518,7 @@ def prepare(ctx) -> None:
     d["materials"] = {"default": "entity_alphablend"}
     d["textures"] = {"default": "textures/kaw/entity/schrolli", "wahr": "textures/kaw/entity/schrolli_1", "allmacht": "textures/kaw/entity/schrolli_2", "hof": "textures/kaw/entity/schrolli_hof"}
     d["geometry"] = {"default": "geometry.kaw.schrolli", "hof": "geometry.kaw.schrolli.hof"}
+    d.pop("enable_attachables", None)          # sein Speer gehört zum Modell, in die Hand nimmt er nichts
     d["animations"] = {k: f"animation.kaw.{NAME}.{k}" for k in moves}
     scripts = d["scripts"]
     scripts["animate"] = ["idle", "look", {"ground": G}, {"walk": f"{G} * math.min(query.modified_move_speed * 1.6, 1)"}, {"hof": f"{ALL} > 0.01"}]

@@ -4,7 +4,8 @@
 2. Verweise: Modelle, Bewegungen, Steuerungen, Bilder, Beutetabellen, Kennungen, Texte
 3. Molang: nur Abfragen und Rechenarten, die es gibt; Klammern schließen
 4. Scripts: bekannte Fallen (README, „Falle“)
-5. Größe: was ein Handy laden muss
+5. Stille Fehler: was erst auf dem Gerät eine Zeile ins Inhaltsprotokoll schriebe (pruefe_geraet.py)
+6. Größe: was ein Handy laden muss
 
 Die Schemata und Listen liest es aus einer Kopie von Mojangs „bedrock-samples“ (Umgebungsvariable BEDROCK_SAMPLES); ohne sie entfällt Teil 1."""
 import augen
@@ -20,6 +21,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import klangnamen  # noqa: E402
+import pruefe_geraet  # noqa: E402
 from kaw import jsonui  # noqa: E402
 from kaw import audio  # noqa: E402
 
@@ -479,6 +481,8 @@ def main():
     check_streams(rp)
     check_boxes(bp, rp)
     problems.extend(klangnamen.faults(bp, rp))                         # jeder genannte Klang, jedes genannte Teilchen gibt es
+    if SCHEMAS.exists():
+        problems.extend(f"Gerät: {kind}: {line}" for kind, lines in pruefe_geraet.Checker(out).run().items() for line in lines)          # was auf dem Gerät eine Fehlerzeile auslöst
     sizes(out)
     grouped = Counter(problems)
     print(f"{len(problems)} Fehler, {len(set(notes))} Hinweise")

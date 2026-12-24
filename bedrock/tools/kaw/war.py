@@ -100,7 +100,7 @@ def shields(ctx, emblems, coats: dict) -> None:
             "description": {"identifier": item, "menu_category": {"category": "none"}},
             "components": {"minecraft:display_name": {"value": "item.minecraft.shield"}, "minecraft:icon": {"textures": {"default": ctx.item_texture(f"shield_{name}", icon)}},
                            "minecraft:max_stack_size": 1, "minecraft:allow_off_hand": True}}})
-        up = "q.property('kingdomsatwar:hands') == 1"
+        up = "(q.has_property('kingdomsatwar:hands') ? q.property('kingdomsatwar:hands') == 1 : 0.0)"          # auch andere können einen Schild aufheben
         ctx.write("rp", f"attachables/shield_{name}.json", {"format_version": "1.26.50", "minecraft:attachable": {"description": {
             "identifier": item, "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"},
             "textures": {"default": texture, "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": "geometry.kaw.item.shield_arms"},
@@ -332,7 +332,7 @@ def realm_looks(ctx) -> None:
         d["render_controllers"] = [f"controller.render.kaw.war_{short}"]
         ctx.rewrite("rp", str(file.relative_to(ctx.rp)), client)
     ctx.write("rp", "render_controllers/krieg_reiche.render_controllers.json", {"format_version": "1.10.0", "render_controllers": controllers})
-    looks(ctx, [name for name, *_ in wearers], layered=False)
+    looks(ctx, [name for name, *_ in wearers if name != "realm_envoy"], layered=False)          # der Gesandte trägt keine Waffen (ihm fehlt die Eigenschaft)
 
 
 def banner(file, name: str, state: str, turn: int, coat: dict) -> None:
