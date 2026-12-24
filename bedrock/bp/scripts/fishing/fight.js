@@ -173,6 +173,8 @@ export class Fight {
 
 /** So hoch (Bildpunkte) ist die Säule, in der er schwimmt, und die Leiste daneben; so weit (Ticks) gleitet das Gerät voraus. */
 const HIGH = 144, METER = 150, AHEAD = 7;
+/** So lange (Sekunden) steht auf der Karte, wie es geht; danach, ob der Fang noch makellos ist (in Java nur einen Augenblick: Das las niemand). */
+const ADVICE = 3.5;
 /** So schnell zieht das Wasser durch die Säule (Bildpunkte je Sekunde): Wasser und Glut steigen, Sternenstaub sinkt. */
 const DRIFT = { W: 14, L: 22, V: -5 };
 /** Der Drill als Minispiel (craft/play.js). Ergebnis: { success, perfect, chest }. `name`: Text, `known`: Kennt das Buch die Art schon? `medium`: W, L oder V, `manner`: siehe `manners` */
@@ -224,7 +226,7 @@ export function drill(fish, { bonus = 0, chest = false, name, scene, known = fal
           + `${slide(me, "fish", "a", "b", at.fish, to.fish)}${slide(me, "zone", "c", "d", top(at), top(to))}${tag("w", clamp(Math.round(fight.size * HIGH / 2), 12, 41), 2)}${tag("g", fight.reeling ? 1 : 0)}`
           + `${slide(me, "progress", "e", "f", at.progress, to.progress, METER)}${tag("r", !fight.result && fight.progress < 0.16 ? 1 : 0)}`
           + `${chestHere ? digits("h", fight.chest * HIGH) + tag("i", fight.chestProgress * 7) : ""}${tag("j", fight.chestTaken ? 1 : 0)}${digits("m", drawn)}${digits("n", drawn + speed * AHEAD / 20)}`
-          + `${fight.result ? tag("z", fight.result < 0 ? 3 : fight.perfect ? 2 : 1) : tag("x", fight.perfect && fight.time > 0.5 ? 1 : 0)}${me.keys ?? ""}`;
+          + `${fight.result ? tag("z", fight.result < 0 ? 3 : fight.perfect ? 2 : 1) : tag("x", fight.perfect && fight.time > ADVICE ? 1 : 0)}${me.keys ?? ""}`;
       }
       return marks;
     },

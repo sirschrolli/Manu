@@ -14,10 +14,10 @@ import { pick, rand } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
 import { dish, DISHES, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
-import { GAMES, plate, titleOf } from "./games.js";
+import { between, GAMES, plate, titleOf } from "./games.js";
 import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
-import { busy, finale, play, tag } from "./play.js";
+import { busy, finale, play, tag, wipe } from "./play.js";
 import { front, loaded, setState, station } from "./station.js";
 
 export const WORLDS = ["overworld", "nether", "end", "shadow", "fae", "sea", "abyss", "legend"];
@@ -163,14 +163,18 @@ export async function cook(player, block, d, choice = []) {
   kindle(block);
   sound(dimension, d.station === "board" ? "dig.wood" : d.station === "oven" ? "block.furnace.lit" : "fire.ignite", at, { volume: 0.6, pitch: 1.1 });
   const scores = [];
-  for (const name of d.games) {
-    const score = await play(player, GAMES[name]({ ease: ease(player), dish: d }), { at, block });
+  for (const [i, name] of d.games.entries()) {
+    const step = d.games.length > 1 ? [i + 1, d.games.length] : undefined;
+    const score = await play(player, GAMES[name]({ ease: ease(player), dish: d, step }), { at, block, keep: true });
     if (score === undefined) return undefined;                          // aufgehört: kostet nichts
     scores.push(score);
-    if (d.games.length > 1) actionbar(player, t("kitchen.kingdomsatwar.points", t(`kitchen.kingdomsatwar.game.${name}`), score));
+    if (i + 1 < d.games.length && !(await play(player, between(d, name, score, step), { at, block, keep: true }))) return undefined;
   }
   const takes = planDish(player, d, choice);
-  if (!takes) return refuse("kitchen.kingdomsatwar.missing");
+  if (!takes) {
+    wipe(player);
+    return refuse("kitchen.kingdomsatwar.missing");
+  }
   const fish = takes.filter(take => isFish(take.stack.typeId)).map(take => rarity(take.stack));
   const score = scoreOf(scores, fish.length ? Math.max(...fish) : undefined), quality = qualityOf(score);
   if (!creative(player)) consume(player, takes);

@@ -14,7 +14,7 @@ import { clamp, dist, rand, randInt } from "../core/vec.js";
 import { setting } from "../hero/settings.js";
 import { creative } from "../craft/bag.js";
 import { magic, vanilla } from "../craft/pieces.js";
-import { lagOf, play, playing } from "../craft/play.js";
+import { lagOf, play, playing, warm } from "../craft/play.js";
 import { loaded } from "../craft/station.js";
 import { land } from "./catch.js";
 import { drill, manners } from "./fight.js";
@@ -231,8 +231,10 @@ function step(cast) {
     const { aside } = cast, left = cast.state === "fly" ? 0.8 ** cast.ticks : 0;
     hook.teleport({ x: cast.at.x + aside.x * left, y: cast.at.y + aside.y * left, z: cast.at.z + aside.z * left }, { rotation: { x: 0, y: 0 } });
   } else if (cast.state === "wait") {
-    if (--cast.left <= 0) Object.assign(cast, { state: "near", left: randInt(20, 80) });
-    else stir(cast);
+    if (--cast.left <= 0) {
+      Object.assign(cast, { state: "near", left: randInt(20, 80) });
+      warm(player);                                                    // gleich geht es los: Bis dahin sind die Bilder da
+    } else stir(cast);
   } else if (cast.state === "near") {
     // eine Spur zieht auf den Schwimmer zu
     if (cast.ticks % 2 === 0) {

@@ -30,7 +30,7 @@ KEYS = {
 #: … und was nur so ähnlich aussieht
 #: (die Tasten des Helden stehen nur dort, wo jemand Tastatur und Maus hat: hero/book_key.js, hero/tree_view.js, seine Einstellungen; die Minispiele haben je Gerät eine eigene Zeile)
 FINE = re.compile(r"^(subtitles\.|sound\.|dungeon\.kingdomsatwar\.bane\.whispering_walls|instrument\.|credits"
-                  r"|kaw\.hero\.(keys\.|trigger\.book|settings\.(book_key|emote)|tree\.click|worn\.click)|handwerk\.spiel\.\w+\.[012]$)")
+                  r"|kaw\.hero\.(keys\.|trigger\.book|settings\.(book_key|emote)|tree\.click|worn\.click)|handwerk\.spiel\.\w+\.[0-3]$)")
 
 
 def texts(paket: Path, code: str) -> dict:

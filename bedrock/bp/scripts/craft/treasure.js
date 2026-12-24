@@ -43,10 +43,12 @@ function draw(path) {
   const tables = world.getLootTableManager(), table = tables.getLootTable(path);
   return (table && tables.generateLootFromTable(table)) ?? [];
 }
-/** Der zweite Griff: die Tabelle des Bauwerks noch einmal; wo keine bekannt ist, von dem, was hier liegt. */
+/** Der zweite Griff: die Tabelle des Bauwerks noch einmal; wo keine bekannt ist, von dem, was hier liegt – ins Leere greift niemand. */
 function again(block, here) {
-  const kind = placeAt(block.dimension, block.location)?.kind, drawn = kind ? draw(`chests/site/${kind}`) : [];
-  return (drawn.length ? drawn : here.filter(() => Math.random() < 0.5)).filter(stack => !NEEDED.test(stack.typeId));
+  const kind = placeAt(block.dimension, block.location)?.kind, free = stacks => stacks.filter(stack => !NEEDED.test(stack.typeId)), drawn = free(kind ? draw(`chests/site/${kind}`) : []);
+  if (drawn.length) return drawn;
+  const own = free(here), some = own.filter(() => Math.random() < 0.5);
+  return some.length ? some : own.slice(0, 1);
 }
 
 /** Der erste Griff in eine Truhe voll Beute: Was das Glück dazugibt. Nennt, was geschah: { second, found }. */

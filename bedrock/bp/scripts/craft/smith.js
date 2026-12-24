@@ -14,7 +14,7 @@ import { bar, stars, WIDTH } from "./bar.js";
 import { creative, consume, nameOf, plan } from "./bag.js";
 import { refit } from "./gear.js";
 import { armorSlot, forgeOf, isMaterial, isTool, isWeapon, materialId, materials } from "./pieces.js";
-import { digits, finale, learnLag, moments, play, playing, sheet, tag } from "./play.js";
+import { chime, digits, finale, learnLag, moments, play, playing, sheet, tag } from "./play.js";
 import { mainhand, station } from "./station.js";
 import { tomeMenu, TOME } from "./enchant.js";
 
@@ -49,34 +49,35 @@ const pieceOf = id => (id.startsWith("minecraft:") ? sheet(VANILLA.indexOf(id.sl
 export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
   const zones = Array.from({ length: STRIKES }, () => Math.round(rand(0.18, 0.82) * CHANNEL / 2) * 2 / CHANNEL), hits = [];
   // halbe Breiten: gut und – golden in der Mitte – meisterhaft
-  const good = n => clamp(Math.round((0.12 - 0.012 * n) * ease * CHANNEL), 6, 40) / CHANNEL, best = n => clamp(Math.round((0.034 - 0.003 * n) * ease * CHANNEL), 3, 20) / CHANNEL;
-  let from, side = 0, beat = 0, place = 0, rest = 0;                   // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist
+  let from, side = 0, beat = 0, place = 0, rest = 0, wide = 1, run = 0;      // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist; meisterhafte Schläge in Folge
+  const good = n => clamp(Math.round((0.12 - 0.012 * n) * ease * wide * CHANNEL), 6, 40) / CHANNEL, best = n => clamp(Math.round((0.034 - 0.003 * n) * ease * wide * CHANNEL), 3, 20) / CHANNEL;
   const n = () => Math.min(hits.length - (rest ? 1 : 0), STRIKES - 1), time = () => TIMES[n()];
   /** Wo steht der Zeiger zu diesem Zeitpunkt, und wohin läuft er? */
   const at = now => {
-    const run = Math.max(0, now - from) / time(), leg = Math.floor(run), part = run - leg, left = (leg + side) % 2 === 0;
+    const gone = Math.max(0, now - from) / time(), leg = Math.floor(gone), part = gone - leg, left = (leg + side) % 2 === 0;
     return { place: left ? part : 1 - part, way: left ? 1 : -1, leg };
   };
-  const begin = (now, where = 0) => {
-    from = now;
+  const begin = (me, where = 0) => {
+    from = me.now;
     side = where;
     beat = (beat + 1) % 10;
+    wide = me.wide ?? 1;                                               // nur hier: Mitten im Lauf oder nach dem Schlag spränge das Feld
   };
   return {
     icon: G.hammer_iron, title: t("gui.kingdomsatwar.forge.title"), how: [t("kaw.forge.how.1"), t("kaw.forge.how.2")],
     state: () => ({ place, way: from === undefined ? 1 : at(Date.now()).way, pace: 50 / time(), zone: zones[hits.length], hits, rest }),
     step(input, me) {
       if (holds && me.t % 5 === 0 && !holds()) return [];
-      if (from === undefined) begin(me.now);
+      if (from === undefined) begin(me);
       if (rest) {
         if (--rest) return undefined;
         if (hits.length >= STRIKES) return hits;
-        begin(me.now);
+        begin(me);
       }
       const { place: here, leg } = at(me.now);
       place = here;
       // am Rand fängt das Bild den Lauf neu an, spätestens nach zweien: So bleiben Gerät und Server im selben Takt
-      if (leg >= (time() > 1300 ? 1 : 2)) begin(me.now, (leg + side) % 2);
+      if (leg >= (time() > 1300 ? 1 : 2)) begin(me, (leg + side) % 2);
       if (!input.tap) return undefined;
       const zone = zones[hits.length], seen = moments(input, me).map(at), middle = seen[1];
       const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.abs(hit.place - zone);
@@ -85,7 +86,8 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
       place = hit.place;
       hits.push(rating);
       rest = hits.length >= STRIKES ? LAST : PAUSE;
-      if (rating === 2) me.sound("note.bell", 1.5 + hits.length * 0.1, 0.35);
+      run = rating === 2 ? run + 1 : 0;
+      if (run) chime(me, run);
       me.say(t(`gui.kingdomsatwar.forge.${["miss", "good", "perfect"][rating]}`), ["§7", "§a", "§6"][rating]);
       struck?.(rating);
       return undefined;

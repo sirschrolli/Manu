@@ -1,13 +1,14 @@
 // Minispiele in der Welt. Der Spieler steht an seiner Station (oder mit der Angel am Wasser), die Anzeige läuft über der Schnellleiste, und gespielt
 // wird mit dem, was jedes Gerät hat: der Sprungtaste (tippen, halten), dem Stick oder WASD und dem Antippen der Welt. Ducken hört auf.
 //
-//   const points = await play(player, game, { at, block, reach });      // undefined: aufgehört, weggegangen, gestorben
+//   const points = await play(player, game, { at, block, reach, keep });      // undefined: aufgehört, weggegangen, gestorben. keep: Gleich kommt das nächste
+//                                                                              // Bild (Spiel oder `finale`), bis dahin bleibt dieses stehen
 //
 //   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), now: true (beginnt sofort), step(input, me), draw(me), picture(me), scene(me) }
 //     input: { tap, held, released, x, y, lag, since }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach;
 //                                                          since: vor höchstens so vielen Millisekunden kam die Eingabe an
 //     step gibt etwas zurück, sobald das Spiel aus ist; me.t zählt die Ticks, me.now sind Millisekunden, me.say(text, farbe) zeigt kurz ein Urteil,
-//     me.sound(…) klingt, me.early: so viele Ticks zeigt das Bild voraus
+//     me.sound(…) klingt, me.early: so viele Ticks zeigt das Bild voraus, me.wide: um so viel breiter seien die Felder (langer Weg zum Server)
 //     name: wie das Stück heißt, davor der Buchstabe seines Platzes ([„K“, Text] Küche, [„A“, Text] Angel)
 //     picture gibt die Marken fürs Bild zurück (rp/ui/kaw_handwerk, tools/kaw/spiele.py): Gesendet wird nur, was sich ändert – die Bewegung macht das Gerät.
 //     Vor dem Start (me.t ist 0) zeigt es, wie es geht; me.keys ist die Marke, womit gespielt wird (k0_ Tastatur und Maus, k1_ Bildschirm, k2_ Knöpfe). draw gibt dasselbe als Zeilen Text zurück, jede eine Liste von Textstücken („einfache Anzeige“)
@@ -16,7 +17,7 @@ import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
 import { engage } from "../core/menu.js";
 import { mark } from "../core/screen.js";
-import { actionbar, hold, join, t } from "../core/text.js";
+import { actionbar, free as ours, hold, join, t } from "../core/text.js";
 import { guard, report, soon } from "../core/time.js";
 import { clamp, dist } from "../core/vec.js";
 import { DEFAULTS, OPTIONS, set, setting } from "../hero/settings.js";
@@ -38,10 +39,20 @@ const same = (a, b) => a && b && a.x === b.x && a.y === b.y && a.z === b.z;
 export const busy = (dimension, at) => [...sessions.values()].some(s => s.block && s.dimension.id === dimension.id && same(s.at, at));
 
 // ------------------------------------------------------------------------------------------- wie weit das Bild nachhinkt
-/** Jeder Spieler sieht die Anzeige ein paar Ticks später und sein Tippen kommt später an. Wie viel, lernen wir aus seinen Schlägen. */
+/** Jeder Spieler sieht die Anzeige ein paar Ticks später und sein Tippen kommt später an. Wie viel, lernen wir aus seinen Schlägen – und merken es uns: Der Weg zu
+ *  dieser Welt ist morgen noch derselbe. */
 const lags = new Map();
-const LAG = 2;
-export const lagOf = player => lags.get(player.id) ?? LAG;
+const LAG = 2, LEARNED = "kaw:lag";
+export function lagOf(player) {
+  if (!lags.has(player.id)) lags.set(player.id, clamp(Number(player.getDynamicProperty?.(LEARNED)) || LAG, 0.5, 7));
+  return lags.get(player.id);
+}
+function remember(player) {
+  const lag = Math.round(lagOf(player) * 10) / 10;
+  if (Math.abs(lag - (player.getDynamicProperty(LEARNED) ?? LAG)) > 0.25) player.setDynamicProperty(LEARNED, lag);
+}
+/** Je weiter der Weg, desto ungenauer kommt auch an, wann er drückte: Dafür werden die Felder breiter – zu sehen wie gewertet –, bis zu zwei Fünftel. */
+const room = lag => 1 + clamp((lag - LAG) * 0.2, 0, 0.4);
 /** Zu welchem Augenblick (Millisekunden) passte das, was der Spieler sah, als er drückte? Genauer als ein Tick lässt es sich nicht sagen: drei Stellen darin, die mittlere
  *  in der Mitte. Gewertet wird die beste. */
 export const moments = (input, me) => [0.15, 0.5, 0.85].map(f => me.now - input.lag * 50 - input.since * f);
@@ -49,6 +60,10 @@ export const moments = (input, me) => [0.15, 0.5, 0.85].map(f => me.now - input.
 export function learnLag(player, error) {
   if (Math.abs(error) < 6) lags.set(player.id, clamp(lagOf(player) + error * 0.25, 0.5, 7));
 }
+
+/** Volltreffer in Folge klettern die Tonleiter hinauf (`run`: der wievielte), der erste danebene fängt sie von vorn an. */
+const SCALE = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2];
+export const chime = (me, run) => me.sound("note.bell", 1.2 * SCALE[clamp(run, 1, SCALE.length) - 1], 0.4);
 
 // ------------------------------------------------------------------------------------------- Eingaben
 const LOCKS = [InputPermissionCategory.LateralMovement, InputPermissionCategory.Jump];
@@ -145,14 +160,14 @@ function read(s) {
 }
 
 // ------------------------------------------------------------------------------------------- Ablauf
-export function play(player, game, { at = player.location, block, reach = 6 } = {}) {
+export function play(player, game, { at = player.location, block, reach = 6, keep = false } = {}) {
   sessions.get(player.id)?.finish(undefined);
   return new Promise(resolve => {
     const s = {
       player, game, at, reach, dimension: player.dimension, block: block?.typeId, opened: game.now ? -99 : system.currentTick, running: !!game.now, wait: 0,
       before: Date.now(), painted: undefined, paintedAt: 0, sent: 0, taps: 0, lastUse: -99, fresh: false, held: true, fake: {}, locks: [], quit: undefined, unlocked: false,
       me: {
-        player, t: 0, now: Date.now(), early: 0, said: undefined,
+        player, t: 0, now: Date.now(), early: 0, wide: room(lagOf(player)), said: undefined,
         say(text, color = "§f") {
           this.said = { text, color, until: this.t + 16 };
         },
@@ -165,10 +180,11 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
         sessions.delete(player.id);
         free(s);
         engage(player, false);
-        hold(player, 0);                                               // die Zeile gehört wieder allen
-        if (s.painted && player.isValid) {
-          player.onScreenDisplay.setActionBar(`${PICTURE}_`);          // nichts mehr zu sehen
-          caption(player);
+        const next = keep && result !== undefined;                     // gleich das nächste Bild: Bis dahin schreibt niemand dazwischen
+        hold(player, next ? 3 : 0);                                    // sonst gehört die Zeile wieder allen
+        if (player.isValid) {
+          remember(player);
+          if (s.painted && !next) wipe(player);
         }
         if (!sessions.size) stopLoop();
         resolve(result);
@@ -195,6 +211,18 @@ function paint(s, marks) {
   Object.assign(s, { painted: marks, paintedAt: s.me.now, sent: s.sent + 1 });
   s.player.onScreenDisplay.setActionBar(PICTURE + marks);
 }
+/** Lässt das Gerät Bilder laden, bevor sie gebraucht werden (einmal je Besuch, zu sehen ist davon nichts) – sonst fehlten sie im ersten Augenblick. */
+const loadedOnce = new Set();
+export function warm(player) {
+  if (loadedOnce.has(player.id) || playing(player) || !ours(player) || setting(player, "games") !== "picture") return;
+  loadedOnce.add(player.id);
+  player.onScreenDisplay.setActionBar(`${PICTURE}V`);
+}
+/** Räumt das Bild weg. */
+export function wipe(player) {
+  player.onScreenDisplay.setActionBar(`${PICTURE}_`);
+  caption(player);
+}
 /** Das Ergebnis bleibt noch einen Augenblick stehen, danach gehört die Zeile wieder allen. `name` wie oben. */
 export function finale(player, marks, ticks = 40, name = undefined) {
   if (setting(player, "games") !== "picture") return false;
@@ -202,9 +230,7 @@ export function finale(player, marks, ticks = 40, name = undefined) {
   player.onScreenDisplay.setActionBar(PICTURE + marks);
   hold(player, ticks);
   system.runTimeout(guard("Minispiel: Ergebnis", () => {
-    if (!player.isValid || playing(player)) return;
-    player.onScreenDisplay.setActionBar(`${PICTURE}_`);
-    caption(player);
+    if (player.isValid && !playing(player)) wipe(player);
   }), ticks);
   return true;
 }
@@ -265,6 +291,7 @@ function tick(s) {
   const input = read(s);
   // der Weg zum Gerät ist etwa die Hälfte des Verzugs: So viele Ticks zeigt ihm das Bild voraus, was von seiner Hand abhängt
   me.early = asPicture ? clamp(Math.round(input.lag / 2), 0, 3) : 0;
+  me.wide = room(input.lag);
   if (!s.running) {
     s.wait++;
     if (s.wait > 6 && (input.tap || (game.stick && Math.hypot(input.x, input.y) > 0.5))) {
@@ -313,5 +340,6 @@ function stopLoop() {
 world.beforeEvents.playerLeave.subscribe(guard("Minispiel: gegangen", ({ player }) => {
   const s = sessions.get(player.id);
   lags.delete(player.id);
+  loadedOnce.delete(player.id);
   if (s) soon(() => s.finish(undefined));
 }));
