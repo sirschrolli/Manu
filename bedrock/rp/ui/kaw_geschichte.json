@@ -46,16 +46,17 @@
 
   "meldung": {
     "type": "panel",
+    "visible": false,
     "size": [160, 32],
     "anchor_from": "top_right",
     "anchor_to": "top_right",
     "offset": [-34, 38],
     "layer": 22,
     "controls": [
-      {"rahmen@kaw_post.gezeigt": {"$fach": "kaw_post_toastA", "$mark": "kaw:toastA", "texture": "textures/kaw/gui/story_toast", "size": [160, 32], "layer": 1}},
+      {"rahmen": {"type": "image", "texture": "textures/kaw/gui/story_toast", "size": [160, 32], "layer": 1}},
       {
         "bild": {
-          "type": "image", "texture": "#texture", "size": [16, 16], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [8, 0], "layer": 2,
+          "type": "image", "visible": false, "texture": "#texture", "size": [16, 16], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [8, 0], "layer": 2,
           "bindings": [
             {"binding_type": "view", "source_control_name": "kaw_post_toastB", "source_property_name": "(#kept - 'kaw:toastB')", "target_property_name": "#texture"},
             {"binding_type": "view", "source_control_name": "kaw_post_toastB", "source_property_name": "(not ((#kept - 'kaw:toastB') = ''))", "target_property_name": "#visible"}
@@ -63,7 +64,8 @@
         }
       },
       {"text@kaw_post.text": {"$fach": "kaw_post_toastA", "$mark": "kaw:toastA", "size": [124, 22], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [31, 1], "layer": 2}}
-    ]
+    ],
+    "bindings": [{"binding_type": "view", "source_control_name": "kaw_post_toastA", "source_property_name": "(not ((#kept - 'kaw:toastA') = ''))", "target_property_name": "#visible"}]
   },
 
   "intro": {
@@ -100,6 +102,7 @@
       {
         "titelbild": {
           "type": "panel",
+          "visible": false,
           "size": ["100%", "100%"],
           "layer": 3,
           "controls": [

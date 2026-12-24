@@ -44,7 +44,7 @@ export function mute(player, on = true) {
   if (player.isValid) for (const message of kept.slice(-20)) player.sendMessage(message);
 }
 
-world.afterEvents.playerLeave.subscribe(({ playerId }) => muted.delete(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => [muted, lately].forEach(map => map.delete(playerId)));
 
 export function tell(player, ...parts) {
   if (!player?.isValid) return;                          // eben gegangen
@@ -68,7 +68,21 @@ export function free(player, what = "bar") {
   return true;
 }
 
-export const actionbar = (player, ...parts) => void (free(player) && !muted.has(player.id) && (heard?.(player, "bar", join(...parts)), true) && player.onScreenDisplay.setActionBar(join(...parts)));
+/** Dieselbe Zeile noch einmal, während sie noch steht? Viele melden sich alle paar Ticks, und das Gerät legte sie jedes Mal neu an. */
+const lately = new Map(), STANDS = 20;
+function stands(player, line) {
+  const text = JSON.stringify(line), last = lately.get(player.id), now = system.currentTick;
+  if (last?.text === text && now - last.at < STANDS) return true;
+  lately.set(player.id, { text, at: now });
+  return false;
+}
+/** Eine Zeile über der Schnellleiste. */
+export function actionbar(player, ...parts) {
+  if (!free(player) || muted.has(player.id)) return;
+  const line = join(...parts);
+  heard?.(player, "bar", line);
+  if (!stands(player, line)) player.onScreenDisplay.setActionBar(line);
+}
 
 /** Große Schrift in der Bildmitte, darunter eine kleinere Zeile. Zeiten in Ticks; `loud`: auch, wenn sonst Stille gilt (`mute`). */
 export function title(player, main, sub, { fadeIn = 10, stay = 60, fadeOut = 20, loud = false } = {}) {

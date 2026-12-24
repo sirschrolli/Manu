@@ -25,7 +25,9 @@ export async function listen(wait, label, seconds, each) {
     console.warn(`[KAW] ${label} ${String(s).padStart(3)} ${took > 1100 ? `(${took} ms) ` : ""}${plain(listed(counts))}`);
   }
   load.stop();
-  console.warn(`[KAW] SUMME ${label} ${seconds} ${plain(JSON.stringify(Object.fromEntries([...sum].sort((a, b) => b[1] - a[1]))))}`);
-  console.warn(`[KAW] KLÄNGE ${label} ${seconds} ${plain(sounds.join(" "))}`);
+  // in kurzen Zeilen: Sehr lange schreibt der Server nicht heil ins Protokoll
+  const rows = [...sum].sort((a, b) => b[1] - a[1]);
+  for (let i = 0; i < rows.length; i += 20) console.warn(`[KAW] SUMME ${label} ${seconds} ${plain(JSON.stringify(Object.fromEntries(rows.slice(i, i + 20))))}`);
+  for (let i = 0; i < sounds.length; i += 24) console.warn(`[KAW] KLÄNGE ${label} ${seconds} ${plain(sounds.slice(i, i + 24).join(" "))}`);
   return slow;
 }

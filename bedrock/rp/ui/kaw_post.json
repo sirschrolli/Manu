@@ -63,6 +63,7 @@
 
   "bild": {
     "type": "image",
+    "visible": false,
     "texture": "#texture",
     "bindings": [
       {"binding_type": "view", "source_control_name": "$fach", "source_property_name": "($path + (#kept - $mark))", "target_property_name": "#texture"},
@@ -72,6 +73,7 @@
 
   "gezeigt": {
     "type": "image",
+    "visible": false,
     "keep_ratio": false,
     "bindings": [{"binding_type": "view", "source_control_name": "$fach", "source_property_name": "(not ((#kept - $mark) = ''))", "target_property_name": "#visible"}]
   }

@@ -310,7 +310,7 @@ THINGS = {
         "scale": f"{STAGE} == 0 && math.mod(query.life_time, 0.2) > 0.12 ? 0 : 1"},
     # Anni: Zeilenfehler – rot (tief) oder blau (hoch), hinter sich eine blasser werdende Spur
     "zeile": {
-        "size": [0.2, 0.2], "stages": 3, "look": 2, "material": "entity_alphablend", "sheet": [16, 48], "wide": [30, 3],
+        "size": [0.2, 0.2], "stages": 3, "look": 2, "material": "entity_alphablend", "sheet": [16, 40], "wide": [30, 3],
         "parts": [("strahl", [bone("root", []), bar(0.6, 14, 1.8, [1, 1, 2, 2])], ["@rot", "@blau"], LOOK)]
         + [(f"spur{s}", [bone("root", []), *[bar(1.2, 14, 1.2, [1, 9 + k * 8, 2, 2], f"spur{k}", (0, (-1 if s == 1 else 1) * (k + 1) * 3.2, 0)) for k in range(4)]], ["@rot", "@blau"], LOOK, f"{STAGE} == {s}") for s in (1, 2)],
         "images": {name: (lambda c=c: rows(*[(*rgb(c), a) for a in (255, 90, 120, 50, 85, 36, 55, 24, 32, 14)])) for name, c in (("rot", 0xFF3040), ("blau", 0x40A0FF))},

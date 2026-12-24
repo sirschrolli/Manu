@@ -393,6 +393,19 @@ def check_boxes(bp, rp):
         problems.extend(f"ui/{ui.name}: liest in {name}, das es in kaw_post.json nicht gibt" for name in sorted(set(re.findall(r'"(kaw_post_\w+)["@]', text)) - set(boxes)))
         if ui.name != file.name and re.search(r'"binding_name_override": *"#(?!visible")[^"]*"[^}]*"visibility_changed"', text):
             problems.append(f"ui/{ui.name}: merkt sich den Titel selbst – das übernimmt kaw_post.json (jeder Mitleser rechnet bei jeder Nachricht mit)")
+    def hidden(one, path):
+        """Was erst eine Nachricht zeigt, beginnt unsichtbar: Fände ein Gerät das Fach nicht, stünde sonst ein leeres Bild im Weg (Schleier decken alles zu)."""
+        reads = [b for b in one.get("bindings", []) if str(b.get("source_control_name", "")).startswith(("kaw_post_", "$fach")) and b.get("target_property_name") == "#visible"]
+        if reads and one.get("visible") is not False:
+            problems.append(f"{path}: beginnt sichtbar, braucht „visible: false“")
+        for entry in one.get("controls", []):
+            for key, own in entry.items():
+                hidden(own, f"{path}/{key.split('@')[0]}")
+
+    for ui in (rp / "ui").glob("kaw_*.json"):
+        for key, own in json.loads(ui.read_text(encoding="utf-8")).items():
+            if isinstance(own, dict):
+                hidden(own, f"ui/{ui.name}: {key.split('@')[0]}")
     sent = {}
     for script in (bp / "scripts").rglob("*.js"):
         if "tests" not in script.parts:

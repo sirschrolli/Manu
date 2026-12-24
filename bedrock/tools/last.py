@@ -30,8 +30,10 @@ def main():
             known[name] = audio.length(file.read_bytes()) if file else (0, 1)
         return known[name]
 
+    phases = {}                                              # je Abschnitt mehrere Zeilen: Sehr lange schreibt der Server nicht heil ins Protokoll
     for label, seconds, text in re.findall(r"\[KAW\] SUMME (\S+) (\d+) (\{.*\})", log):
-        seconds, sums = int(seconds), json.loads(text)
+        phases.setdefault((label, int(seconds)), {}).update(json.loads(text))
+    for (label, seconds), sums in phases.items():
         kinds = Counter()
         for key, n in sums.items():
             kinds[key.split(" ")[0]] += n
@@ -39,7 +41,7 @@ def main():
         print(f"== {label} ({seconds} s), je Minute: " + ", ".join(f"{k} {n * minute:.0f}" for k, n in kinds.most_common(18)))
         for key, n in list(sums.items())[:most]:
             print(f"   {n * minute:7.1f}  {key[:100]}")
-        played = [(int(at), name, int(n or 1)) for at, name, n in re.findall(r"(\d+):([^\s*]+)(?:\*(\d+))?", (re.search(rf"\[KAW\] KLÄNGE {label} {seconds} (.*)", log) or [0, ""])[1])]
+        played = [(int(at), name, int(n or 1)) for at, name, n in re.findall(r"(\d+):([^\s*]+)(?:\*(\d+))?", " ".join(re.findall(rf"\[KAW\] KLÄNGE {label} {seconds} (.*)", log)))]
         files = unpacked = streams = longest = 0
         for _ in range(100):
             have = set()

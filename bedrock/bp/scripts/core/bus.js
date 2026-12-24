@@ -98,6 +98,8 @@
 //   no_hero_xp         player, reason               ja, wenn er gerade gar keine bekommt (Vampir)               Vampir
 //   staff_level        player                       Stufe des besten Stabs in den Händen (mehr Mana)            Magie
 //   wants_mana         player                       ja, solange er die Manaleiste sehen soll (Stab in der Hand)  Magie
+//   chapter_card       player                       ja, solange die Titelkarte eines Kapitels steht oder als Nächstes dran ist     Geschichte
+//   toast_card         player                       ja, solange oben rechts ein Kärtchen steht (beide zugleich lägen übereinander)  Fortschritt
 //   no_mana_regen      player                       ja, solange sein Mana nicht wiederkehrt (ein Fluch)         Magie
 //   wings              player                       seine Schwingen, auch im Gleitflug („fae_elytra“, „minecraft:elytra“)      Ausrüstung
 //   ban_factor         player                       Anteil, den ein Flugbann bei ihm hält (gute Schwingen: kürzer)      Ausrüstung

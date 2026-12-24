@@ -1,7 +1,7 @@
 // Die Meldung beim Erreichen: ein Kärtchen oben rechts (rp/ui/kaw_geschichte.json, Felder „kaw:toastA/B“). Kommen mehrere auf einmal,
 // teilen sie sich ein Kärtchen; sind es viele, nennt es zum Schluss nur noch ihre Zahl (wie `CollectionToast` in Java).
 import { system, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { answer, ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { windowOpen } from "../core/menu.js";
 import { mark } from "../core/screen.js";
@@ -32,6 +32,12 @@ function show(player, heading, color, text, icon) {
 function next(player, mine) {
   const now = system.currentTick;
   if (now < mine.until || windowOpen(player) || ask("waiting", { player })) return;
+  // Die Titelkarte eines Kapitels reicht in schmalen Fenstern bis unter das Kärtchen: Es tritt ab, die übrigen warten, bis sie vorüber ist
+  if (ask("chapter_card", { player })) {
+    if (mine.open) mark(player, "kaw:toastA", "", { once: true });
+    mine.open = false;
+    return;
+  }
   if (!mine.queue.length) {
     if (mine.open) mark(player, "kaw:toastA", "", { once: true });
     cards.delete(player.id);
@@ -61,6 +67,7 @@ every(4, () => {
   }
 }, "Fortschrittsmeldung");
 world.afterEvents.playerLeave.subscribe(({ playerId }) => cards.delete(playerId));
+answer("toast_card", ({ player }) => !!cards.get(player.id)?.open);
 
 /** Nur für Proben: wie viele Meldungen noch warten. */
 export const pending = player => cards.get(player.id)?.queue.length ?? 0;

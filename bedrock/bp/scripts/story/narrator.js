@@ -2,7 +2,7 @@
 // „kaw:karteA/B/C“), seine Sätze laufen als Untertitel über der Schnellleiste. Eins nach dem anderen; solange ein Fenster offen ist, wartet
 // er – niemand soll etwas verpassen.
 import { system, world } from "@minecraft/server";
-import { ask } from "../core/bus.js";
+import { answer, ask } from "../core/bus.js";
 import { everyone } from "../core/everyone.js";
 import { windowOpen } from "../core/menu.js";
 import { mark } from "../core/screen.js";
@@ -59,6 +59,12 @@ export function showing(player) {
   return current ? { chapter: current.chapter, line: lineAt(current, age)?.name } : undefined;
 }
 export const waiting = player => stages.get(player.id)?.queue.length ?? 0;
+
+/** Steht die Titelkarte eines Kapitels, oder ist sie als Nächstes dran? */
+answer("chapter_card", ({ player }) => {
+  const { current, age, queue } = stages.get(player.id) ?? {};
+  return current ? !!current.chapter && age < current.cardEnd : !!queue?.[0]?.chapter;
+});
 
 export function silence(player) {
   const own = stages.get(player.id);
@@ -117,7 +123,8 @@ function run(player, mine) {
   if (!mine.current) {
     const next = mine.queue[0];
     // die Bildmitte gehört erst dem großen Titel (ein Boss, ein Aufstieg), falls gerade einer läuft
-    if (busy || (next.chapter && !free(player, "title"))) return void (mine.settle = SETTLE);
+    // … und das Kärtchen oben rechts darf zu Ende gelesen werden (progress/toast.js): Beide zugleich lägen in schmalen Fenstern übereinander
+    if (busy || (next.chapter && (!free(player, "title") || ask("toast_card", { player })))) return void (mine.settle = SETTLE);
     if (mine.settle > 0) return void (mine.settle -= STEP);
     mine.current = mine.queue.shift();
     Object.assign(mine, { age: 0, sent: -REPEAT });

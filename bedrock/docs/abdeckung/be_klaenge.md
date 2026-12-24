@@ -33,4 +33,4 @@ Was kein eigenes Kapitel hat:
 | Gemalter Himmel über Abgrund, Weltenschlund und Schöpfung | fertig | Bedrock lässt den Himmel selbst nicht bemalen: Risse, Sonnenrad, Galaxie und Planeten sind große Leuchtbilder rund um den Spieler, an derselben Stelle wie in Java. Berge, die mehr als 60 Blöcke entfernt sind, liegen dahinter. Mit „Teilchen: keine“ entfällt er. |
 | Schwebendes in der Luft (Sporen, Funken, Asche) | fertig | Rund um jeden Spieler höchstens 16 Teilchen je zwei Sekunden (in Java bis zu 300 je Sekunde). |
 | Raumklang (Hall in Höhlen und Hallen) | entfällt | Bedrock bietet Addons keinen Zugriff auf den Klangraum. |
-| Ton 41,7 MB statt 99 MB | fertig | Musik stereo mit 32 kHz (rund 60 kbit/s), Klänge im Raum mono. Unter 30 MB ginge nur mit hörbarem Verlust. |
+| Ton 37,3 MB statt 99 MB | fertig | Musik stereo mit 32 kHz (rund 60 kbit/s), Klänge im Raum mono; je Laut zwei Spielarten (Rufe drei) statt bis zu vier, unhörbare Enden sind ab. Alles ab drei Sekunden streamt das Gerät, statt es beim ersten Mal ganz auszupacken. |

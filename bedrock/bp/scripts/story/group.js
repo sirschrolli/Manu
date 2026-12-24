@@ -375,15 +375,18 @@ asks("g", "Nachricht an deine Gruppe (in Anführungszeichen) / Message to your g
 
 // ------------------------------------------------------------------------------------------------------------------ Am Bildrand
 const HUD = "kaw:gruppe";
-const shown = new Set();
+/** Spieler -> { core: was zuletzt dort stand, ohne Wege, at: wann } */
+const shown = new Map();
+/** Pfeile und Entfernungen ändern sich mit jedem Schritt und jedem Blick: Nur ihretwegen kommt höchstens alle zwei Sekunden eine Nachricht (Ticks). */
+const WAYS = 40;
 /** Entfernungen springen nicht bei jedem Schritt. */
 const near = distance => (distance < 25 ? Math.round(distance) : distance < 100 ? Math.round(distance / 5) * 5 : Math.round(distance / 10) * 10);
 
-/** Ein Gefährte: Stufe, Name, Lebensleiste, Pfeil und Entfernung – zu dritt in zwei Zeilen, bei mehr in einer. */
+/** Ein Gefährte: Stufe, Name, Lebensleiste – zu dritt in zwei Zeilen, bei mehr in einer –, dahinter Pfeil und Entfernung (`way`). */
 function row(player, member, leader, small) {
   const mate = online(member.id);
   const name = [leader ? icons.CROWN : "", mate ? `§6${level(mate)} ` : "", mate ? "§f" : "§8", member.name];
-  if (!mate) return [...name, small ? " §8" : "\n§8", t("hud.kingdomsatwar.group.offline")];
+  if (!mate) return { core: [...name, small ? " §8" : "\n§8", t("hud.kingdomsatwar.group.offline")], way: [] };
   const { now, max } = life(mate), left = ask("downed", { player: mate, seconds: true });
   const bar = typeof left === "number" ? [icons.BROKEN, `§c${left} s`] : small ? [icons.HEART, `§f${Math.ceil(now)}`] : [icons.bar(now / max, 8, "red")];
   let way = [];
@@ -395,7 +398,7 @@ function row(player, member, leader, small) {
       way = [` ${icons.arrow((yaw - player.getRotation().y) / 45)}§7${near(distance)}`];
     }
   }
-  return small ? [...bar, " ", ...name, ...way] : [...name, "\n", ...bar, ...way];
+  return { core: small ? [...bar, " ", ...name] : [...name, "\n", ...bar], way };
 }
 
 function draw(player) {
@@ -405,9 +408,11 @@ function draw(player) {
     unmark(player, HUD);
     return void mark(player, HUD, "", { once: true });
   }
-  shown.add(player.id);
-  const others = party.members.filter(member => member.id !== player.id);
-  mark(player, HUD, others.flatMap((member, i) => [...(i ? ["\n§r"] : ["§r"]), ...row(player, member, member.id === party.leader, others.length > 3)]));
+  const others = party.members.filter(member => member.id !== player.id), rows = others.map(member => row(player, member, member.id === party.leader, others.length > 3));
+  const core = JSON.stringify(rows.map(line => line.core)), last = shown.get(player.id), now = system.currentTick;
+  if (last?.core === core && now - last.at < WAYS) return;
+  shown.set(player.id, { core, at: now });
+  mark(player, HUD, rows.flatMap((line, i) => [i ? "\n§r" : "§r", ...line.core, ...line.way]));
 }
 every(10, () => {
   if (sides().size) for (const player of everyone()) if (player.isValid && sides().has(player.id) && !ask("waiting", { player })) draw(player);
@@ -431,7 +436,7 @@ export function resetGroups() {
   invites = [];
   offers = [];
   save();
-  for (const id of [...shown]) {
+  for (const id of [...shown.keys()]) {
     const player = online(id);
     if (player) draw(player);
   }

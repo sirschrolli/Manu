@@ -1,7 +1,7 @@
 // Die Heldenleiste: links der Schnellleiste Stufe und Erfahrung, rechts davon Mana und Fähigkeit, darüber Herzen und Rüstung in Schichten (am Handy oben
 // links). Gezeichnet wird sie von rp/ui/kaw_held.json; hier steht nur, was darin steht. Jedes Feld ist eine Nachricht an das Gerät (core/screen.js) – darum
 // steht zusammen in einem, was sich zusammen ändert:
-//   L Stufe · P Erfahrung: Leiste und Text · W Mana und Ruhe der Fähigkeit: Leiste, Text, Schatten · A welche Fähigkeit
+//   L Stufe · P Erfahrung: Leiste, Text und Tode · W Mana und Ruhe der Fähigkeit: Leiste, Text, Schatten · A welche Fähigkeit
 //   H Herzen samt Zahl · K goldene Herzen · G Rüstung samt Zahl · T Zeilen
 // Dazu Zeilen anderer Themen über der Schnellleiste:
 //
@@ -179,7 +179,7 @@ function draw(player, own) {
   if (mode !== "bar") return ["L", "P", "W", "A"].forEach(name => mark(player, `kaw:hud${name}`, ""));
   const level = levelFor(data.xp);
   mark(player, "kaw:hudL", `§e${level}`);
-  mark(player, "kaw:hudP", [`${bar(progress(data.xp))}§r`, ...hint(player, data, level, own)]);
+  mark(player, "kaw:hudP", [`${bar(progress(data.xp))}§r`, ...hint(player, data, level, own), data.deaths ? `  §7${G.skull} ${data.deaths}` : ""]);
   const ability = abilityView(player);
   own.wanted = !!ability || power(player, own, ability) || MANA_NODES.some(name => rank(player, name) > 0) || ask("wants_mana", { player }, false);
   if (own.wanted) power(player, own, ability, true);

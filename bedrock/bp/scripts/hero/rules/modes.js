@@ -16,7 +16,7 @@ import { isPlayer } from "../foes.js";
 import { sound } from "../light.js";
 import { hero, saveNow } from "../state.js";
 
-const MODES = { standard: "textures/kaw/gui/hero/emblem", hardcore: "textures/ui/heart_new", vampire: "textures/kaw/gui/vampire/emblem" };
+const MODES = { standard: "textures/kaw/gui/hero/emblem", hardcore: "textures/kaw/gui/hero/heart", vampire: "textures/kaw/gui/vampire/emblem" };
 const chosen = book("kaw:world", () => ({ mode: "" }));
 /** "standard", "hardcore", "vampire" – oder nichts, solange niemand gewählt hat. */
 export const worldMode = () => (world.isHardcore ? "hardcore" : chosen.data.mode);

@@ -4,7 +4,10 @@ import { openAdmin } from "../core/admin.js";
 import { ask, emit, on } from "../core/bus.js";
 import { openHub } from "../core/hub.js";
 import { windowOpen } from "../core/menu.js";
+import { marked } from "../core/screen.js";
 import { free } from "../core/text.js";
+import { find } from "../progress/catalogue.js";
+import { pending, toast } from "../progress/toast.js";
 import { openChronicle } from "../story/chronicle.js";
 import { mayEnter, mayFight } from "../story/gate.js";
 import { lost, recall } from "../story/keepsakes.js";
@@ -50,6 +53,10 @@ probe("Geschichte", async ({ ok, equal, player, dimension, at, wait }) => {
   };
   if (!ok(await until(() => showing(me)?.chapter === "kingdom"), "Titelkarte steht")) console.warn(`[KAW] Karte fehlt: Fenster ${windowOpen(me)}, Titel frei ${free(me, "title")}, wartend ${waiting(me)}, Karte ${own.of(me).card}`);
   ok(await until(() => showing(me)?.line === "kingdom", 80), "der Erzähler spricht");
+  // solange die Karte steht, wartet jedes Kärtchen oben rechts: In schmalen Fenstern lägen beide übereinander
+  toast(me, find("bestiary/seen_deer"));
+  await wait(12);
+  equal([!!ask("chapter_card", { player: me }), !!marked(me, "kaw:toastA"), pending(me) > 0], [true, false, true], "Kärtchen wartet auf die Titelkarte");
 
   // --- Zu früh am Siegelkreis: Die Steine schweigen, aber die Chronik merkt es sich
   const center = { x: at.x, y: at.y - 1, z: at.z };

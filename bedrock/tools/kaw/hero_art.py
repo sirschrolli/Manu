@@ -333,6 +333,8 @@ def draw(ctx) -> None:
     for name, size in (("crown", 16), ("jewel", 12), ("lock", 12), ("hub", 0), ("rose", 0)):
         save(ctx, name, square(sprite(ctx, f"hero/tree/{name}"), size))
     save(ctx, "emblem", sprite(ctx, "hero/emblem/knight"))
+    heart = sprite(ctx, "hero/heart/full")
+    save(ctx, "heart", outlined(Image.alpha_composite(tint(heart, TIERS[0]), sprite(ctx, "hero/heart/shine"))).resize((18, 18), Image.NEAREST))      # Zeichen der Welt „Hardcore“
     save(ctx, "badge", square(sprite(ctx, "hero/badge/knight"), 16))
     for name in ("back", "belt", "bracelet", "cloak", "hood", "necklace", "ring", "tabard"):
         # im Zubehörfenster der Java-Mod liegt der Umriss auf hellem Grund, hier auf dunklem: heller

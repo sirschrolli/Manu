@@ -75,7 +75,7 @@ def words(name: str, scale: float, offset=(0, 0)) -> dict:
 
 def controls() -> dict:
     """Die Steuerelemente für ui/kaw_bosse.json; `visier` hängt am Bildschirm (hud_screen.bosse.part.json)."""
-    glow = {"type": "image", "size": ["100%", "100%"], "texture": "#texture", "layer": -10,
+    glow = {"type": "image", "visible": False, "size": ["100%", "100%"], "texture": "#texture", "layer": -10,
             "bindings": [view("bossE", f"('{FOLDER}/rand_' + …)", "#texture"), view("bossE", "(not (… = '') and not (… = 'aus'))", "#visible")]}
     return {
         "visier": {"type": "panel", "size": ["100%", "100%"], "controls": [
