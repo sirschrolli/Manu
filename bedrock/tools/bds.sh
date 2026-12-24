@@ -24,16 +24,18 @@ lauf() { # lauf SEKUNDEN MUSTER – startet, wartet auf das Muster, beendet
   rm -f ein; mkfifo ein; : > ausgabe.txt
   ( LD_LIBRARY_PATH=. ./bedrock_server < ein 2>&1 | python3 -u "$HIER/spur.py" > ausgabe.txt; echo "ENDE ${PIPESTATUS[0]}" >> ausgabe.txt ) &
   exec 3> ein
-  local an=0 aus=0
+  local an=0 aus=0 sagt=0 zeile
   for _ in $(seq 1 "$1"); do
-    grep -q "$2\|^ENDE\|\[KAW\] NEUSTART" ausgabe.txt && break
-    if grep -q "\[KAW\] ABSTURZ" ausgabe.txt; then pkill -9 -x bedrock_server; exec 3>&-; sleep 2; return; fi
+    # Eine Probe gibt der Konsole Befehle: „[KAW] KONSOLE locate structure village“ – die Antwort steht danach im Protokoll
+    while IFS= read -r zeile; do sagt=$((sagt + 1)); echo "${zeile#*KONSOLE }" >&3; done < <(grep -ao "\[KAW\] KONSOLE .*" ausgabe.txt | tail -n +$((sagt + 1)))
+    grep -aq "$2\|^ENDE\|\[KAW\] NEUSTART" ausgabe.txt && break
+    if grep -aq "\[KAW\] ABSTURZ" ausgabe.txt; then pkill -9 -x bedrock_server; exec 3>&-; sleep 2; return; fi
     # Eine Probe misst, was die Skripte kosten: zwischen „[KAW] PROFIL AN Name“ und „[KAW] PROFIL AUS“ schreibt der Server mit (tools/profil.py wertet aus)
-    if [ "$(grep -c "\[KAW\] PROFIL AN" ausgabe.txt)" -gt $an ]; then an=$((an + 1)); echo "script profiler start" >&3; fi
-    if [ "$(grep -c "\[KAW\] PROFIL AUS" ausgabe.txt)" -gt $aus ]; then aus=$((aus + 1)); echo "script profiler stop" >&3; fi
+    if [ "$(grep -ac "\[KAW\] PROFIL AN" ausgabe.txt)" -gt $an ]; then an=$((an + 1)); echo "script profiler start" >&3; fi
+    if [ "$(grep -ac "\[KAW\] PROFIL AUS" ausgabe.txt)" -gt $aus ]; then aus=$((aus + 1)); echo "script profiler stop" >&3; fi
     sleep 1
   done
-  echo "stop" >&3; for _ in $(seq 1 30); do grep -q "^ENDE" ausgabe.txt && break; sleep 1; done; exec 3>&-
+  echo "stop" >&3; for _ in $(seq 1 30); do grep -aq "^ENDE" ausgabe.txt && break; sleep 1; done; exec 3>&-
 }
 PAKET="$(dirname "$BP")/paket"
 if [ -d "$PAKET" ]; then     # das Serverpaket (tools/server_paket.py), so wie es jemand zu Hause über Mojangs Server entpackt – ohne jede weitere Hilfe
@@ -81,13 +83,13 @@ MUSTER="\[KAW\] FERTIG"; [ -d "$BP/scripts/tests" ] && MUSTER="\[KAW\] PROBEN EN
 [ -n "${LAST:-}" ] && { python3 "$HIER/auslastung.py" "$ZEIT" > auslastung.txt & }
 lauf "$ZEIT" "$MUSTER"; : > alles.txt
 for _ in 1 2 3 4; do
-  grep -q "\[KAW\] \(ABSTURZ\|NEUSTART\)" ausgabe.txt || break
+  grep -aq "\[KAW\] \(ABSTURZ\|NEUSTART\)" ausgabe.txt || break
   cat ausgabe.txt >> alles.txt; echo "---- noch einmal mit derselben Welt" >> alles.txt; lauf "$ZEIT" "$MUSTER"
 done
 cat ausgabe.txt >> alles.txt; mv alles.txt ausgabe.txt
-grep -v "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt
+grep -av "TELEMETRY\|telemetry\|Telemetry\|^NO LOG\|Contents of server.properties\|Profiler config\|handheld/src-server\|To enable this feature\|======\|Session ID\|Build ID\|Commit ID\|Branch:\|##\|CREATING VANILLA\|#  " ausgabe.txt
 [ -n "${LAST:-}" ] && cat auslastung.txt
-grep -q "\[KAW\] PROFIL AN" ausgabe.txt && python3 "$HIER/profil.py" "$ARBEIT" "$(grep -o "\[KAW\] PROFIL AN .*" ausgabe.txt | cut -c17- | tr '\n' '|')"
+grep -aq "\[KAW\] PROFIL AN" ausgabe.txt && python3 "$HIER/profil.py" "$ARBEIT" "$(grep -ao "\[KAW\] PROFIL AN .*" ausgabe.txt | cut -c17- | tr '\n' '|')"
 if [ -n "${WELT_RAUS:-}" ]; then
   echo "WELT BEGINNT"; tar -C "worlds/$WELT" -cJf - . | base64 -w 160; echo "WELT ENDET"
 fi
