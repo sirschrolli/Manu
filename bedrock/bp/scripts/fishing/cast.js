@@ -286,7 +286,7 @@ async function fight(cast) {
   const known = has(player, fish.id);
   const result = await play(player, drill(fish, {
     bonus: zoneBonus(luck, magic(rod?.stack, "angler"), power.zone, stat(player, "fishing_zone")), chest,
-    name: known ? fishName(fish.id) : t(`kaw.fish.unknown.${fish.rarity}`),
+    name: known ? fishName(fish.id) : t(`kaw.fish.unknown.${fish.rarity}`), known, medium,
     scene(me) {
       if (!cast.hook.isValid) return;
       const a = rand(0, Math.PI * 2), at = { x: cast.at.x + Math.cos(a) * 0.35, y: cast.at.y + 0.15, z: cast.at.z + Math.sin(a) * 0.35 };

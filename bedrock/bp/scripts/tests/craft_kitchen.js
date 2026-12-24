@@ -101,9 +101,11 @@ probe("kueche", async ({ ok, equal, player, dimension, at, wait }) => {
     let score;
     play(me, game(), { at: block.location, block }).then(result => (score = result ?? -1));
     await wait(2);
-    await bot(me, wait);
+    const pace = await bot(me, wait);
     await wait(2);
     ok(score >= 60, `${name}: ${score} Punkte`);
+    ok(pace < 9, `${name}: ${pace.toFixed(1)} Nachrichten je Sekunde`);
+    console.warn(`[KAW] SPIEL ${name}: ${pace.toFixed(2)} Nachrichten je Sekunde, ${score} Punkte`);
   }
   // Aufhören mit Ducken, danach darf er wieder laufen
   let done;

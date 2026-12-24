@@ -7,7 +7,10 @@ import { playing } from "../craft/play.js";
 import { countOf, give } from "../craft/bag.js";
 import { bagOf, BAG, contents, takeFish, upgrade } from "../fishing/bag.js";
 import { describe, note, picture, starsOf, waters } from "../fishing/book.js";
-import { castOf, next, useRod } from "../fishing/cast.js";
+import { castOf, next, reelIn, useRod } from "../fishing/cast.js";
+import { clearAnswers, decides } from "../core/menu.js";
+import { openSettings } from "../hero/menu_window.js";
+import { set as choose, setting } from "../hero/settings.js";
 import { loot } from "../fishing/catch.js";
 import { contests, enter, finish, force, holdNow, ranking, trophy, whenNext } from "../fishing/contest.js";
 import { eatFish } from "../fishing/eat.js";
@@ -69,7 +72,9 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   await act("use", 0);
   await wait(3);
   ok(playing(me), "Drill läuft");
-  await bot(me, wait);
+  const pace = await bot(me, wait);
+  console.warn(`[KAW] SPIEL Drill: ${pace.toFixed(2)} Nachrichten je Sekunde`);
+  ok(pace < 9, `Drill: ${pace.toFixed(1)} Nachrichten je Sekunde`);
   await wait(6);
   equal([logOf(me).fish.river_perch?.[0], bagOf(me)?.total, castOf(me) ?? null], [1, 1, null], "Barsch im Buch und im Beutel, Haken eingeholt");
   equal(countOf(me, s => s.typeId === "kingdomsatwar:bait_worm"), 3, "ein Köder weniger");
@@ -117,6 +122,18 @@ probe("angeln", async ({ ok, equal, player, dimension, at, wait }) => {
   await wait(10);
   equal([hooks().length, me.getItemCooldown("kaw_cast")], [0, 0], "… und ist wieder an der Rute");
   dimension.runCommand("fill 4 118 -4 12 119 4 air");
+
+  // Einstellungen: einfache Anzeige und eigenes Sichtfeld stehen im Fenster des Helden
+  decides(me, ({ fields, buttons }) => (fields ? fields.map(f => (JSON.stringify(f.label).includes("handwerk.wahl.einfach") ? true : JSON.stringify(f.label).includes("handwerk.wahl.blick") ? 9 : f.value)) : buttons ? undefined : false));
+  await openSettings(me);
+  clearAnswers();
+  equal([setting(me, "games"), setting(me, "rod_view")], ["line", 70], "Einstellungen übernommen");
+  useRod(me);
+  await wait(4);
+  equal(castOf(me)?.hook.getProperty("kingdomsatwar:fov"), 70, "die Schnur rechnet mit dem eigenen Sichtfeld");
+  reelIn(castOf(me), true);
+  choose(me, "games", "picture");
+  choose(me, "rod_view", "auto");
 
   // Beutel, essen
   bag.setItem(1, new ItemStack(BAG));

@@ -1,7 +1,9 @@
 // Spielt die Minispiele für die Proben: liest den Stand des Spiels statt des Bilds und drückt, was ein Mensch drücken würde.
 import { hands, playing, session } from "../../craft/play.js";
 
+/** Gibt zurück, wie viele Nachrichten je Sekunde das Spiel an den Schirm schickte. */
 export async function bot(me, wait, { until = 1400 } = {}) {
+  const run = session(me), start = Date.now(), before = run?.sent ?? 0;
   for (let i = 0; i < until && playing(me); i++) {
     const s = session(me), game = s.game, state = game.state?.() ?? {}, lag = s.lag ?? 2;
     if (!s.running) hands(me, { tap: s.wait > 8, held: false, x: 0, y: 0 });
@@ -16,4 +18,5 @@ export async function bot(me, wait, { until = 1400 } = {}) {
     }
     await wait(1);
   }
+  return run && (run.sent - before) / Math.max(0.05, (Date.now() - start) / 1000);
 }

@@ -5,6 +5,9 @@ import { FISH, G } from "../data/craft_glyphs.js";
 import { t } from "../core/text.js";
 import { clamp } from "../core/vec.js";
 import { bar, gauge, WIDTH } from "../craft/bar.js";
+import { due } from "../craft/games.js";
+import { digits, tag } from "../craft/play.js";
+import { iconOf } from "../core/icons.js";
 
 const STEP = 1 / 120, START = 0.3, LIFT = 2.5, GRAVITY = 2.1, MAX = 1.5, KICK = 0.45, GRACE = 0.6, EDGE = 0.012, CHEST = 1.7, TIMEOUT = 20 * 150;
 /** Ausgleich fürs Nachhinken: so viel breiter ist die Zone, so viel langsamer reißt sich der Fisch los, so schnell läuft die Zeit im Wasser. */
@@ -160,15 +163,25 @@ export class Fight {
   }
 }
 
-/** Der Drill als Minispiel (craft/play.js). Ergebnis: { success, perfect, chest }. `name`: Text, `known`: Kennt das Buch die Art schon? */
-export function drill(fish, { bonus = 0, chest = false, name, scene } = {}) {
-  const fight = new Fight(fish, bonus, chest);
-  let late = 0, rest = 0;
+/** So hoch (Bildpunkte) ist die Säule, in der er schwimmt, und die Leiste daneben; so weit (Ticks) gleitet das Gerät voraus. */
+const HIGH = 144, METER = 150, AHEAD = 7;
+/** So schnell zieht das Wasser durch die Säule (Bildpunkte je Sekunde): Wasser und Glut steigen, Sternenstaub sinkt. */
+const DRIFT = { W: 14, L: 22, V: -5 };
+/** Der Drill als Minispiel (craft/play.js). Ergebnis: { success, perfect, chest }. `name`: Text, `known`: Kennt das Buch die Art schon? `medium`: W, L oder V */
+export function drill(fish, { bonus = 0, chest = false, name, scene, known = false, medium = "W" } = {}) {
+  const fight = new Fight(fish, bonus, chest), HOLD_ON = 10, icon = iconOf(fish.item);
+  const news = { stirred: true, last: -9 };
+  let late = 0, rest = 0, held = false, marks = "";
+  const px = (letter, value) => digits(letter, clamp(value, 0, 1) * HIGH);
   return {
+    // wen das Buch noch nicht kennt, von dem sieht man nur den Schattenriss
+    name: known ? name : "", image: (known || !fish.item.startsWith("kingdomsatwar:") ? icon : icon.replace("/item/fish/", "/gui/fish_shadow/"))?.replace("textures/", ""),
     icon: FISH[fish.rarity], title: name, how: [], now: true, fight, scene,
     state: () => ({ fish: fight.fish, zone: fight.zone, size: fight.size, speed: fight.speed }),
     step(input, me) {
       if (input.tap) fight.kick();
+      if (input.tap || input.held !== held) news.stirred = true;
+      held = input.held;
       const before = fight.chestTaken;
       for (rest += 6 * PACE; rest >= 1 && !fight.result; rest--) fight.step(input.held);
       if (!before && fight.chestTaken) {
@@ -178,7 +191,24 @@ export function drill(fish, { bonus = 0, chest = false, name, scene } = {}) {
       if (fight.reeling && me.t % 6 === 0) me.sound("random.click", 1.5 + fight.progress * 0.5, 0.12);
       if (fight.result && !late) late = me.t;
       if (!fight.result && me.t < TIMEOUT) return undefined;
-      return me.t - late >= 4 || me.t >= TIMEOUT ? { success: fight.result === 1, perfect: fight.perfect, chest: fight.chestTaken } : undefined;
+      return me.t - late >= HOLD_ON || me.t >= TIMEOUT ? { success: fight.result === 1, perfect: fight.perfect, chest: fight.chestTaken } : undefined;
+    },
+    picture(me) {
+      if (me.t === late) news.stirred = true;
+      if (due(news, me)) {
+        // so geht es gleich weiter, wenn er nichts ändert: Dorthin gleitet das Bild
+        const next = Object.assign(Object.create(Fight.prototype), fight, { random: () => 0.5, between: (a, b) => (a + b) / 2 });
+        for (let i = 0; i < AHEAD * 6 * PACE && !next.result; i++) next.step(held);
+        const top = f => 1 - f.zone - f.size, chestHere = fight.chest >= 0 && !fight.chestTaken;
+        // das Wasser zieht in Bögen zu 64 Bildpunkten; der Schleier ist dafür lang genug
+        const speed = DRIFT[medium], at = ((Math.round(me.t / 20 * speed) % 64) + 64) % 64 + 8;
+        marks = `A${tag("l", fish.rarity)}${tag("s", clamp(1 + Math.floor(fish.difficulty * 4.6), 1, 5))}${tag("u", known ? 1 : 0)}${tag("o", "WLV".indexOf(medium))}`
+          + `${px("a", fight.fish)}${px("b", next.fish)}${px("c", top(fight))}${px("d", top(next))}${tag("w", clamp(Math.round(fight.size * HIGH / 2), 12, 41), 2)}${tag("g", fight.reeling ? 1 : 0)}`
+          + `${digits("e", clamp(fight.progress, 0, 1) * METER)}${digits("f", clamp(next.progress, 0, 1) * METER)}${tag("r", !fight.result && fight.progress < 0.16 ? 1 : 0)}`
+          + `${chestHere ? px("h", fight.chest) + tag("i", fight.chestProgress * 7) : ""}${tag("j", fight.chestTaken ? 1 : 0)}${digits("m", at)}${digits("n", at + speed * AHEAD / 20)}`
+          + `${tag("x", fight.perfect && fight.time > 0.5 && !fight.result ? 1 : 0)}${fight.result ? tag("z", fight.result < 0 ? 3 : fight.perfect ? 2 : 1) : ""}${me.keys ?? ""}`;
+      }
+      return marks;
     },
     draw(me) {
       const { zone, size, progress, inside } = fight, box = fight.chest >= 0 && !fight.chestTaken ? Math.floor(fight.chest * WIDTH) : -1;

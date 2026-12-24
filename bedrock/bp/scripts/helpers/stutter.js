@@ -114,7 +114,6 @@ async function show(player) {
   if (!found) return void tell(player, "§c", t("kaw.helfer.ruckel.busy"));
   tell(player, "§a", t("kaw.helfer.ruckel.done"));
   const { parts, world, lazy, causes } = found, rows = Object.entries(parts).map(([name, { stops, longest }]) => join(t(`kaw.helfer.ruckel.${name}`), " §e", t("kaw.helfer.ruckel.stops", stops, seconds(longest)), "§r"));
-  console.warn(`[KAW] Ruckel-Test ${JSON.stringify(found)}`);
   return list(player, {
     title: t("kaw.helfer.ruckel"),
     body: lines(...rows, join(t("kaw.helfer.ruckel.world"), " §e", world, "§r"), "", ...(lazy > 100 ? [join("§c", t("kaw.helfer.ruckel.lazy"), "§r")] : []), t("kaw.helfer.ruckel.cause"),

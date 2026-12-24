@@ -3,17 +3,30 @@
 //
 //   const points = await play(player, game, { at, block, reach });      // undefined: aufgehört, weggegangen, gestorben
 //
-//   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), now: true (beginnt sofort), step(input, me), draw(me), scene(me) }
-//     input: { tap, held, released, x, y, lag }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach
-//     step gibt etwas zurück, sobald das Spiel aus ist; me.t zählt die Ticks, me.say(text, farbe) zeigt kurz ein Urteil, me.sound(…) klingt
-//     draw gibt Zeilen zurück, jede eine Liste von Textstücken
+//   game = { icon, title, how: [Zeilen], stick: true (beginnt auch mit dem Stick), now: true (beginnt sofort), step(input, me), draw(me), picture(me), scene(me) }
+//     input: { tap, held, released, x, y, lag, since }     x, y: Stick (rechts und vorn, −1 bis 1); lag: so viele Ticks hinkt das Bild des Spielers nach;
+//                                                          since: vor höchstens so vielen Millisekunden kam die Eingabe an
+//     step gibt etwas zurück, sobald das Spiel aus ist; me.t zählt die Ticks, me.now sind Millisekunden, me.say(text, farbe) zeigt kurz ein Urteil,
+//     me.sound(…) klingt
+//     name, image: wie das Stück heißt und sein Bild (Pfad ohne „textures/“)
+//     picture gibt die Marken fürs Bild zurück (rp/ui/kaw_handwerk, tools/kaw/spiele.py): Gesendet wird nur, was sich ändert – die Bewegung macht das Gerät.
+//     Vor dem Start (me.t ist 0) zeigt es, wie es geht; me.keys ist die Marke, womit gespielt wird (k0_ Tastatur und Maus, k1_ Bildschirm, k2_ Knöpfe). draw gibt dasselbe als Zeilen Text zurück, jede eine Liste von Textstücken („einfache Anzeige“)
 import { ButtonState, InputButton, InputPermissionCategory, system, world } from "@minecraft/server";
 import { G } from "../data/craft_glyphs.js";
 import { alive } from "../core/combat.js";
 import { engage } from "../core/menu.js";
+import { mark } from "../core/screen.js";
 import { actionbar, hold, join, t } from "../core/text.js";
 import { guard, report, soon } from "../core/time.js";
 import { clamp, dist } from "../core/vec.js";
+import { DEFAULTS, OPTIONS, set, setting } from "../hero/settings.js";
+
+/** Die Minispiele: "picture" (als Bild) oder "line" (einfache Anzeige: Textzeilen über der Schnellleiste). */
+DEFAULTS.games = "picture";
+OPTIONS.push({
+  field: player => ({ type: "toggle", label: t("handwerk.wahl.einfach"), value: setting(player, "games") === "line" }),
+  set: (player, plain) => set(player, "games", plain ? "line" : "picture"),
+});
 
 /** Spieler -> laufendes Spiel */
 const sessions = new Map();
@@ -29,9 +42,11 @@ export const busy = (dimension, at) => [...sessions.values()].some(s => s.block 
 const lags = new Map();
 const LAG = 2;
 export const lagOf = player => lags.get(player.id) ?? LAG;
+/** Zu welchem Augenblick (Millisekunden) passte das, was der Spieler sah, als er drückte? Genauer als ein Tick lässt es sich nicht sagen: fünf Stellen darin. */
+export const moments = (input, me) => [0, 0.25, 0.5, 0.75, 1].map(f => me.now - input.lag * 50 - input.since * f);
 /** `error`: so viele Ticks nach dem (schon ausgeglichenen) Ziel kam der Schlag. */
 export function learnLag(player, error) {
-  if (Math.abs(error) < 6) lags.set(player.id, clamp(lagOf(player) + error * 0.15, 0.5, 7));
+  if (Math.abs(error) < 6) lags.set(player.id, clamp(lagOf(player) + error * 0.25, 0.5, 7));
 }
 
 // ------------------------------------------------------------------------------------------- Eingaben
@@ -61,12 +76,14 @@ world.afterEvents.playerSpawn.subscribe(guard("Minispiel: Fesseln lösen", ({ pl
   player.setDynamicProperty(LOCKED, undefined);
 }));
 
-const tapped = (player, first = true) => {
+/** So dicht (Ticks) folgen Hiebe und Benutzungen aufeinander, solange jemand die Maustaste hält. Was dichter kommt, ist kein neuer Druck; und so lange gilt einer als gehalten. */
+const CLOSE = 7;
+const tapped = (player, first) => {
   const s = sessions.get(player?.id);
   if (!s) return false;
-  const now = system.currentTick;
-  if (first && now - s.opened > 6) s.taps++;
-  s.uses = now - s.lastUse <= 6 ? s.uses + 1 : 1;
+  const now = system.currentTick, again = now - s.lastUse <= CLOSE;
+  if (!again) s.fresh = now - s.opened > 6;                            // wer die Taste vom Antippen der Station her noch hält, drückt damit nicht auf „los“
+  if (s.fresh && (first ?? !again)) s.taps++;
   s.lastUse = now;
   return true;
 };
@@ -95,8 +112,9 @@ for (const name of ["playerInteractWithEntity", "itemUse"]) {
     if (tapped(player)) event.cancel = true;
   }));
 }
+// Linksklick: in die Luft oder auf ein Wesen („Attack“), auf einen Block – den Amboss vor der Nase – heißt er „Mine“ und kommt immer wieder, solange die Taste unten ist
 world.afterEvents.playerSwingStart.subscribe(guard("Minispiel: Schlagen", ({ player, swingSource }) => {
-  if (swingSource === "Attack") tapped(player);
+  if (swingSource === "Attack" || swingSource === "Mine") tapped(player);
 }));
 world.beforeEvents.playerBreakBlock.subscribe(guard("Minispiel: Abbauen", event => {
   if (sessions.has(event.player.id) || busy(event.dimension, event.block.location)) event.cancel = true;
@@ -113,11 +131,11 @@ export function hands(player, { tap, ...more }) {
 function read(s) {
   const info = s.player.inputInfo;
   const jump = info.getButtonState(InputButton.Jump) === ButtonState.Pressed;
-  const holding = s.uses > 2 && system.currentTick - s.lastUse <= 6;
+  const holding = s.fresh && system.currentTick - s.lastUse <= CLOSE;
   const held = jump || holding || !!s.fake.held;
   const stick = info.getMovementVector();
   const input = {
-    tap: s.taps > 0 || (held && !s.held), held, released: s.held && !held, lag: lagOf(s.player),
+    tap: s.taps > 0 || (held && !s.held), held, released: s.held && !held, lag: lagOf(s.player), since: clamp(s.me.now - s.before, 0, 400),
     x: s.fake.x ?? -stick.x, y: s.fake.y ?? stick.y,
   };
   s.taps = 0;
@@ -130,10 +148,10 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
   sessions.get(player.id)?.finish(undefined);
   return new Promise(resolve => {
     const s = {
-      player, game, at, reach, dimension: player.dimension, block: block?.typeId, opened: system.currentTick, running: !!game.now, wait: 0,
-      taps: 0, uses: 0, lastUse: -99, held: true, fake: {}, locks: [], quit: undefined, unlocked: false,
+      player, game, at, reach, dimension: player.dimension, block: block?.typeId, opened: game.now ? -99 : system.currentTick, running: !!game.now, wait: 0,
+      before: Date.now(), painted: undefined, paintedAt: 0, sent: 0, taps: 0, lastUse: -99, fresh: false, held: true, fake: {}, locks: [], quit: undefined, unlocked: false,
       me: {
-        player, t: 0, said: undefined,
+        player, t: 0, now: Date.now(), said: undefined,
         say(text, color = "§f") {
           this.said = { text, color, until: this.t + 16 };
         },
@@ -147,11 +165,16 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
         free(s);
         engage(player, false);
         hold(player, 0);                                               // die Zeile gehört wieder allen
+        if (s.painted && player.isValid) {
+          player.onScreenDisplay.setActionBar(`${PICTURE}_`);          // nichts mehr zu sehen
+          system.runTimeout(guard("Minispiel: Felder leeren", () => tidy(player)), 80);
+        }
         if (!sessions.size) stopLoop();
         resolve(result);
       },
     };
     sessions.set(player.id, s);
+    if (pictured(s)) fields(player, game.name, game.image);
     engage(player, true);
     lock(s);
     startLoop();
@@ -161,10 +184,44 @@ export function play(player, game, { at = player.location, block, reach = 6 } = 
 /** Bricht ab (ohne Ergebnis). */
 export const quit = player => sessions.get(player.id)?.finish(undefined);
 
+/** Spätestens nach so vielen Millisekunden kommt dasselbe Bild noch einmal, sonst verschwände es (nach 3,6 Sekunden). Kein Lauf dauert so lange: Er finge von vorn an. */
+const PICTURE = "kaw:spiel", KEEP = 3000;
+/** Sieht dieser Spieler das Spiel als Bild? */
+const pictured = s => !!s.game.picture && setting(s.player, "games") === "picture";
+function paint(s, marks) {
+  hold(s.player, 12);
+  if (marks === s.painted && s.me.now - s.paintedAt < KEEP) return;
+  Object.assign(s, { painted: marks, paintedAt: s.me.now, sent: s.sent + 1 });
+  s.player.onScreenDisplay.setActionBar(PICTURE + marks);
+}
+/** Das Ergebnis bleibt noch einen Augenblick stehen, danach gehört die Zeile wieder allen. `piece`: { name, image }, wenn es ein anderes Stück zeigt als das Spiel davor. */
+export function finale(player, marks, ticks = 40, piece = undefined) {
+  if (setting(player, "games") !== "picture") return false;
+  if (piece) fields(player, piece.name, piece.image);
+  player.onScreenDisplay.setActionBar(PICTURE + marks);
+  hold(player, ticks);
+  system.runTimeout(guard("Minispiel: Ergebnis", () => player.isValid && !playing(player) && player.onScreenDisplay.setActionBar(`${PICTURE}_`)), ticks);
+  return true;
+}
+/** Eine Marke fürs Bild: ein Buchstabe, eine Zahl, ein Strich („w08_“). */
+export const tag = (letter, n, width = 1) => `${letter}${String(Math.round(n)).padStart(width, "0")}_`;
+/** Ein Ort als Zehner und Einer („a14_A3_“ für 143): So muss das Gerät nur in zwei kurzen Listen nachsehen. */
+export const digits = (letter, n) => {
+  const whole = Math.max(0, Math.round(n));
+  return `${letter}${Math.floor(whole / 10)}_${letter.toUpperCase()}${whole % 10}_`;
+};
+/** Name und Bild des Stücks (Gericht, Fisch, Schwert) – einmal je Spiel, über denselben Weg wie die Heldenleiste. Der Pfad steht ohne „textures/“ da. */
+const fields = (player, name = "", image = "") => {
+  mark(player, "kaw:spielB", image);
+  mark(player, "kaw:spielN", name);
+};
+const tidy = player => player.isValid && !playing(player) && fields(player);
+
 const show = (s, rows) => {
   const parts = [];
   rows.forEach((row, i) => parts.push(...(i ? ["\n"] : []), ...[row].flat()));
   hold(s.player, 12);                                                  // solange gespielt wird, schreibt hier sonst niemand
+  s.sent++;
   s.player.onScreenDisplay.setActionBar(join(...parts));
 };
 
@@ -183,7 +240,10 @@ function tick(s) {
     if (s.player.isValid) actionbar(s.player, "§7", t(lost === "away" ? "kaw.play.away" : "kaw.play.stopped"));
     return;
   }
-  const { game, me } = s;
+  const { game, me } = s, asPicture = pictured(s);
+  s.before = me.now;
+  me.now = Date.now();
+  me.keys ??= tag("k", { Touch: 1, Gamepad: 2 }[s.player.inputInfo.lastInputModeUsed] ?? 0);
   const input = read(s);
   if (!s.running) {
     s.wait++;
@@ -197,7 +257,8 @@ function tick(s) {
       s.unlocked = true;
     }
     if (s.wait > READY) return void (s.quit = "idle");
-    if (s.wait % 10 === 1) {
+    if (asPicture) paint(s, game.picture(me));
+    else if (s.wait % 10 === 1) {
       show(s, [[game.icon, " §l§6", game.title, "§r"], ...game.how.map(line => ["§f", line]),
         [G.jump, " §a", t("kaw.play.go"), "§r    ", G.sneak, " §7", t("kaw.play.stop")]]);
     }
@@ -206,7 +267,8 @@ function tick(s) {
   me.t++;
   const result = game.step(input, me);
   if (me.said && me.t > me.said.until) me.said = undefined;
-  if (me.t % 2 === 0 || input.tap || result !== undefined) show(s, game.draw(me));
+  if (asPicture) paint(s, game.picture(me));
+  else if (me.t % 2 === 0 || input.tap || result !== undefined) show(s, game.draw(me));
   if (game.scene && me.t % 4 === 0) game.scene(me);
   if (result !== undefined) s.finish(result);
 }

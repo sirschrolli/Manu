@@ -13,7 +13,7 @@ import { G, glyphBar } from "./glyphs.js";
 import { body as vitals } from "./hud.js";
 import { triggerText } from "./learn.js";
 import { tone } from "./level.js";
-import { bookKey, set, setting, TRIGGERS } from "./settings.js";
+import { OPTIONS, bookKey, set, setting, TRIGGERS } from "./settings.js";
 import { has, hero, levelFor, progress, rank, total } from "./state.js";
 import { immortalRest } from "./strikes.js";
 import { showTree, treeHome } from "./tree_view.js";
@@ -128,12 +128,14 @@ export async function openSettings(player) {
       { type: "toggle", label: t("kaw.hero.settings.plain"), value: setting(player, "plain") },
       { type: "toggle", label: t("kaw.hero.settings.aura"), value: setting(player, "aura") },
       { type: "toggle", label: t("kaw.hero.settings.pat"), value: setting(player, "pat") },
+      ...OPTIONS.map(option => option.field(player)),
     ],
     submit: t("kaw.hero.settings.save"),
   });
   if (!values) return undefined;
-  const [hud, hearts, book_key, trigger, emote, plain, aura, pat] = values;
+  const [hud, hearts, book_key, trigger, emote, plain, aura, pat, ...others] = values;
   Object.entries({ hud: HUD[hud], hearts, book_key, trigger: TRIGGERS[trigger], emote, plain, aura, pat }).forEach(([name, value]) => set(player, name, value));
+  others.forEach((value, i) => value !== undefined && OPTIONS[i].set(player, value));
   return openHero(player);
 }
 

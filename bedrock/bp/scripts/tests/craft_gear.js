@@ -2,6 +2,8 @@
 import { EnchantmentType, ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
 import { bot } from "./lib/bot.js";
+import { playing } from "../craft/play.js";
+import { set as choose } from "../hero/settings.js";
 import { countOf, give } from "../craft/bag.js";
 import { choices, curse, liftPrice } from "../craft/curses.js";
 import { enchant, joined, MAGIC, refused, tableGift, tome } from "../craft/enchant.js";
@@ -61,12 +63,26 @@ probe("ausruestung", async ({ ok, equal, player, dimension, at, wait }) => {
   bag.setItem(0, s("minecraft:iron_sword"));
   give(me, "minecraft:iron_ingot", 2);
   await tap(anvil, 0);
-  await bot(me, wait);
+  const pace = await bot(me, wait);
   await wait(4);
   const sword = bag.getItem(0);
   ok(forgeOf(sword) >= 2, `geschmiedet: Güte ${forgeOf(sword)}`);
   equal(countOf(me, x => x.typeId === "minecraft:iron_ingot"), 1, "ein Barren verbraucht");
   ok(lore(sword).includes("tooltip.kingdomsatwar.forge_quality"), "Güte steht am Schwert");
+  // einfache Anzeige: dasselbe Spiel als Textzeile (auf Platz 1 liegt der letzte Barren)
+  choose(me, "games", "line");
+  bag.setItem(3, s("minecraft:iron_sword"));
+  await wait(20);                                                      // so lange braucht ein simulierter Spieler, bis er denselben Block wieder antippt
+  await tap(anvil, 3);
+  ok(playing(me), "der Amboss fängt wieder an");
+  const asText = await bot(me, wait) ?? 0;
+  choose(me, "games", "picture");
+  await wait(4);
+  ok(forgeOf(bag.getItem(3)) >= 2, `auch als Textzeile: Güte ${forgeOf(bag.getItem(3))}`);
+  ok(pace < 2.5 && asText > 7, `Nachrichten je Sekunde: als Bild ${pace.toFixed(1)}, als Textzeile ${asText.toFixed(1)}`);
+  console.warn(`[KAW] SPIEL Schmieden: ${pace.toFixed(2)} Nachrichten je Sekunde als Bild, ${asText.toFixed(2)} als Textzeile`);
+  bag.setItem(3, undefined);
+  give(me, "minecraft:iron_ingot", 1);
 
   // Schaden: derselbe Hieb mit und ohne (an einem Kamel: Es hält still und schlägt nicht zurück)
   const camel = dimension.spawnEntity("minecraft:camel", { x: at.x - 2, y: at.y, z: at.z });

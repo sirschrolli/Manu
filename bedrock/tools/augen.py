@@ -28,9 +28,9 @@ KEYS = {
     "en_US": re.compile(r"\b[Rr]ight[- ]?[Cc]lick\w*|\b[Ll]eft[- ]?[Cc]lick\w*|\b[Cc]lick(?:ing)?\b|\bCtrl\b|\bShift(?:-| ?\+|:)|\b[Mm]ouse\b|\b[Ss]pace ?bar\b|\bSpace(?:\)| or|:)|\bEsc\b|\bW/S\b|\b[Pp]ress [A-Z%]\w?\b|\b[\w-]+ key\b(?= opens)|\b(?:Inventory|chronicle|pat|ability) key\b|(?<![\w/])/(?:kaw|g|tell|gamemode)\b"),
 }
 #: … und was nur so ähnlich aussieht
-#: (die Tasten des Helden stehen nur dort, wo jemand Tastatur und Maus hat: hero/book_key.js, hero/tree_view.js, seine Einstellungen)
+#: (die Tasten des Helden stehen nur dort, wo jemand Tastatur und Maus hat: hero/book_key.js, hero/tree_view.js, seine Einstellungen; die Minispiele haben je Gerät eine eigene Zeile)
 FINE = re.compile(r"^(subtitles\.|sound\.|dungeon\.kingdomsatwar\.bane\.whispering_walls|instrument\.|credits"
-                  r"|kaw\.hero\.(keys\.|trigger\.book|settings\.(book_key|emote)|tree\.click|worn\.click))")
+                  r"|kaw\.hero\.(keys\.|trigger\.book|settings\.(book_key|emote)|tree\.click|worn\.click)|handwerk\.spiel\.\w+\.[012]$)")
 
 
 def texts(paket: Path, code: str) -> dict:

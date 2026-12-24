@@ -26,3 +26,7 @@ lore.kingdomsatwar.angler_trophy.catch
 command.kingdomsatwar.fishing_contest.*
 fishing.kingdomsatwar.count.none
 biome.kingdomsatwar.*
+gui.kingdomsatwar.fishing.caught
+gui.kingdomsatwar.fishing.escaped
+gui.kingdomsatwar.fishing.perfect
+gui.kingdomsatwar.fishing.perfect_so_far

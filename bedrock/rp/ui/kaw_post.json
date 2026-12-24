@@ -47,6 +47,8 @@
       {"kaw_post_bodenB@kaw_post.fach": {"$mark": "kaw:bodenB"}},
       {"kaw_post_bodenC@kaw_post.fach": {"$mark": "kaw:bodenC"}},
       {"kaw_post_hilfe@kaw_post.fach": {"$mark": "kaw:hilfe"}},
+      {"kaw_post_spielN@kaw_post.fach": {"$mark": "kaw:spielN"}},
+      {"kaw_post_spielB@kaw_post.fach": {"$mark": "kaw:spielB"}},
       {"kaw_post_kombo@kaw_post.fach": {"$mark": "kaw:kombo"}}
     ]
   },

@@ -14,10 +14,10 @@ import { pick, rand } from "../core/vec.js";
 import { fits, isFish, speciesOf, RARITIES } from "../fishing/kinds.js";
 import { consume, countOf, creative, give, nameOf, plan, spend, stock } from "./bag.js";
 import { dish, DISHES, dishStack, qualityName, qualityOf, QUALITY, scoreOf } from "./dishes.js";
-import { GAMES } from "./games.js";
+import { GAMES, show } from "./games.js";
 import { mark } from "./marks.js";
 import { commas, effectText } from "./names.js";
-import { busy, play } from "./play.js";
+import { busy, finale, play, tag } from "./play.js";
 import { front, loaded, setState, station } from "./station.js";
 
 export const WORLDS = ["overworld", "nether", "end", "shadow", "fae", "sea", "abyss", "legend"];
@@ -164,7 +164,7 @@ export async function cook(player, block, d, choice = []) {
   sound(dimension, d.station === "board" ? "dig.wood" : d.station === "oven" ? "block.furnace.lit" : "fire.ignite", at, { volume: 0.6, pitch: 1.1 });
   const scores = [];
   for (const name of d.games) {
-    const score = await play(player, GAMES[name]({ ease: ease(player) }), { at, block });
+    const score = await play(player, GAMES[name]({ ease: ease(player), dish: d }), { at, block });
     if (score === undefined) return undefined;                          // aufgehört: kostet nichts
     scores.push(score);
     if (d.games.length > 1) actionbar(player, t("kitchen.kingdomsatwar.points", t(`kitchen.kingdomsatwar.game.${name}`), score));
@@ -187,7 +187,8 @@ function celebrate(player, dimension, at, d, quality, score) {
     particle(dimension, "happy_villager", { ...above, y: above.y + 0.1 }, { count: 8 + quality * 4, spread: { x: 0.35, y: 0.2, z: 0.35 } });
     sound(dimension, "random.levelup", above, { volume: 0.4, pitch: 1.4 });
   }
-  actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.done", d.portions, dishName(d.id), qualityName(quality)), "\n§7", t("kaw.cook.points", score));
+  // als Bild: das fertige Gericht mit Sternen und Punkten; sonst eine Zeile
+  if (!finale(player, `E${tag("q", quality)}${tag("c", Math.min(120, score), 3)}`, 50, show(d))) actionbar(player, QUALITY[quality].color, G.star.repeat(quality), quality ? " " : "", t("kitchen.kingdomsatwar.done", d.portions, dishName(d.id), qualityName(quality)), "\n§7", t("kaw.cook.points", score));
   emit("cooked", { player, id: d.id, quality, world: d.world });
 }
 

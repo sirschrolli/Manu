@@ -1,12 +1,23 @@
 // Die Schnur, vom Server aus: Er sagt dem Schwimmer, wo das Auge des Anglers ist und wo – von außen gesehen – die Spitze seiner Rute. Alles andere rechnet
 // das Gerät in jedem Bild selbst (rp/entity/bobber, erzeugt von tools/kaw/line.py): in der Ich-Sicht hängt die Schnur genau dort, wo die Rute gezeichnet ist.
+import { system, world } from "@minecraft/server";
 import { FIRST, HAND, SNEAK, STAND, TURN } from "../data/rods.js";
+import { guard } from "../core/time.js";
 import { clamp } from "../core/vec.js";
-import { DEFAULTS, setting } from "../hero/settings.js";
+import { t } from "../core/text.js";
+import { DEFAULTS, OPTIONS, set, setting } from "../hero/settings.js";
 
 /** Sichtfeld beim Angeln: "auto" (der Auswurf stellt es auf VIEW, dann passt die Schnur auf jedem Gerät) oder das eigene in Grad, wie es in den Einstellungen von Minecraft steht. */
 DEFAULTS.rod_view = "auto";
+const VIEWS = ["auto", 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110];
+OPTIONS.push({
+  field: player => ({ type: "choice", label: t("handwerk.wahl.blick"), options: VIEWS.map(view => (view === "auto" ? t("handwerk.wahl.blick.auto") : t("handwerk.wahl.blick.grad", view))), value: Math.max(0, VIEWS.indexOf(setting(player, "rod_view"))) }),
+  set: (player, choice) => set(player, "rod_view", VIEWS[choice]),
+});
 const VIEW = 60;                                                      // so ist Minecraft für Bedrock voreingestellt: Wer nichts verstellt hat, merkt nichts davon
+const EASE = { easeTime: 0.4, easeType: "InOutSine" };
+/** Wessen Sichtfeld gerade verstellt ist, und zum wievielten Mal. */
+const narrowed = new Map();
 /** Diese Wartezeit läuft, solange die Schnur draußen ist: Daran erkennt die Rute in der Hand, dass kein Haken mehr an ihr hängt. */
 const OUT = "kaw_cast";
 
@@ -25,7 +36,10 @@ export function begin(cast) {
   cast.body = player.getRotation().y;
   cast.told = {};
   player.startItemCooldown(OUT, 24000);
-  if (setting(player, "rod_view") === "auto") player.camera.setFov({ fov: VIEW, easeOptions: { easeTime: 0.4, easeType: "InOutSine" } });
+  if (setting(player, "rod_view") === "auto") {
+    player.camera.setFov({ fov: VIEW, easeOptions: EASE });
+    narrowed.set(player.id, (narrowed.get(player.id) ?? 0) + 1);
+  }
   say(cast, "fov", viewOf(player), 0);
   tell(cast);
 }
@@ -33,8 +47,19 @@ export function begin(cast) {
 export function end({ player }) {
   if (!player.isValid) return;
   player.startItemCooldown(OUT, 0);
-  if (setting(player, "rod_view") === "auto") player.camera.setFov({ easeOptions: { easeTime: 0.4, easeType: "InOutSine" } });
+  const round = narrowed.get(player.id);
+  if (round === undefined) return;
+  // sein eigenes Sichtfeld kommt sanft wieder; zur Sicherheit danach noch einmal ohne Übergang (was ohne Zahl gilt, steht nirgends)
+  player.camera.setFov({ easeOptions: EASE });
+  system.runTimeout(guard("Angel: Sichtfeld", () => {
+    if (narrowed.get(player.id) !== round) return;                    // er hat schon wieder ausgeworfen
+    narrowed.delete(player.id);
+    if (player.isValid) player.camera.setFov();
+  }), 12);
 }
+world.afterEvents.playerSpawn.subscribe(guard("Angel: Rute", ({ player, initialSpawn }) => {
+  if (initialSpawn && player.getItemCooldown(OUT) > 0) player.startItemCooldown(OUT, 0);
+}));
 
 function say(cast, name, value, close) {
   if (Math.abs(value - (cast.told[name] ?? 1e9)) <= close) return;

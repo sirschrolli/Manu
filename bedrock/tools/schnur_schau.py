@@ -17,6 +17,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import haltung  # noqa: E402
 from kaw import attach, itemrender as render, molang  # noqa: E402
+from kaw.equipment import SPOTS  # noqa: E402
 from kaw.line import EYE_HEIGHT, HAND, TIP  # noqa: E402
 
 RAD = math.pi / 180
@@ -123,8 +124,8 @@ LAY = {}
 def lays(package: Path) -> None:
     holds = json.loads((package / "rp/animations/kaw_hold.animation.json").read_text(encoding="utf-8"))["animations"]
     names = json.loads((package / "rp/attachables/iron_fishing_rod.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]["animations"]
-    for spot, name in names.items():
-        b = holds[name]["bones"]["item"]
+    for spot in SPOTS:
+        b = holds[names[spot]]["bones"]["item"]
         LAY[spot] = attach.bone(attach.HOLD, *(b.get(k, d) for k, d in (("position", (0, 0, 0)), ("rotation", (0, 0, 0)), ("scale", (1, 1, 1)))))
 
 
@@ -241,7 +242,7 @@ def third(package, bedrock, rod, yaw, pitch, far, size, body, seen_from) -> Imag
     image = scene(size, eye, bob[1] - 0.12)
     draw_line(image, eye, client)
     image = image.resize(size, Image.LANCZOS)
-    faces = haltung.body(-18, 0) + bedrock.faces(rod, False, "right", {"cast": 1})
+    faces = haltung.body(attach.bone(attach.ARM["right"], rotation=(-18, 0, 0)), np.eye(4)) + bedrock.faces(rod, False, "right", {"cast": 1})
     s, c = math.sin(a.body * RAD), math.cos(a.body * RAD)
 
     def project(p):
