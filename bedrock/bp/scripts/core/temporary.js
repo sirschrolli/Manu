@@ -19,6 +19,9 @@ export function placeForAWhile(dimension, at, id, ticks, states, over) {
   } catch {
     return false;          // nicht geladen
   }
+  // Stand hier eben noch einer (jemand hat ihn zerschlagen), gilt seine Frist nicht für den neuen
+  const old = placed.data.findIndex(([world, x, y, z]) => x === p.x && z === p.z && y === p.y && world === dimension.id);
+  if (old >= 0) placed.data.splice(old, 1);
   placed.data.push([dimension.id, p.x, p.y, p.z, id, system.currentTick + ticks, ...(over ? [over] : [])]);
   placed.touch();
   return true;

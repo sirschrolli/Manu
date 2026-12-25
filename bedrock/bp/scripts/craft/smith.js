@@ -14,7 +14,7 @@ import { bar, stars, WIDTH } from "./bar.js";
 import { creative, consume, nameOf, plan } from "./bag.js";
 import { refit } from "./gear.js";
 import { armorSlot, forgeOf, isMaterial, isTool, isWeapon, materialId, materials } from "./pieces.js";
-import { chime, digits, finale, learnLag, moments, play, playing, sheet, tag } from "./play.js";
+import { chime, digits, finale, learnLag, moments, play, playing, RUNS, sheet, tag } from "./play.js";
 import { mainhand, station } from "./station.js";
 import { tomeMenu, TOME } from "./enchant.js";
 
@@ -49,7 +49,8 @@ const pieceOf = id => (id.startsWith("minecraft:") ? sheet(VANILLA.indexOf(id.sl
 export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
   const zones = Array.from({ length: STRIKES }, () => Math.round(rand(0.18, 0.82) * CHANNEL / 2) * 2 / CHANNEL), hits = [];
   // halbe Breiten: gut und – golden in der Mitte – meisterhaft
-  let from, side = 0, beat = 0, place = 0, rest = 0, wide = 1, run = 0;      // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist; meisterhafte Schläge in Folge
+  // seit wann der Zeiger läuft und von welcher Seite; der wievielte Lauf es ist; meisterhafte Schläge in Folge; wo der Zeiger des Geräts war, als der Schlag ankam
+  let from, side = 0, beat = 0, place = 0, rest = 0, wide = 1, run = 0, shown = 0;
   const good = n => clamp(Math.round((0.12 - 0.012 * n) * ease * wide * CHANNEL), 6, 40) / CHANNEL, best = n => clamp(Math.round((0.034 - 0.003 * n) * ease * wide * CHANNEL), 3, 20) / CHANNEL;
   const n = () => Math.min(hits.length - (rest ? 1 : 0), STRIKES - 1), time = () => TIMES[n()];
   /** Wo steht der Zeiger zu diesem Zeitpunkt, und wohin läuft er? */
@@ -76,13 +77,14 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
       }
       const { place: here, leg } = at(me.now);
       place = here;
-      // am Rand fängt das Bild den Lauf neu an, spätestens nach zweien: So bleiben Gerät und Server im selben Takt
-      if (leg >= (time() > 1300 ? 1 : 2)) begin(me, (leg + side) % 2);
+      // das Gerät lässt ihn von allein hin und her laufen; erst nach vier Läufen fängt das Bild am Rand neu an, damit Gerät und Server im selben Takt bleiben
+      if (leg >= RUNS) begin(me, (leg + side) % 2);
       if (!input.tap) return undefined;
       const zone = zones[hits.length], seen = moments(input, me).map(at), middle = seen[1];
       const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.abs(hit.place - zone);
       learnLag(me.player, (middle.place - zone) * middle.way * time() / 50);
       const rating = off <= best(hits.length) ? 2 : off <= good(hits.length) ? 1 : 0;
+      shown = here;
       place = hit.place;
       hits.push(rating);
       rest = hits.length >= STRIKES ? LAST : PAUSE;
@@ -96,7 +98,7 @@ export function rhythm({ ease = 1, struck, holds, id = "" } = {}) {
       if (from === undefined) return `F${tag("i", 1)}${pieceOf(id)}${me.keys}`;
       const zone = digits("z", zones[n()] * CHANNEL / 2) + tag("w", good(n()) * CHANNEL, 2) + tag("g", best(n()) * CHANNEL, 2), done = hits.map((hit, i) => tag("abcde"[i], hit)).join("");
       const same = `${zone}${done}${pieceOf(id)}${me.keys}`;
-      if (rest) return `F${digits("p", place * CHANNEL / 2)}${tag("v", hits[hits.length - 1])}${same}`;
+      if (rest) return `F${digits("r", shown * CHANNEL / 2)}${digits("p", place * CHANNEL / 2)}${tag("v", hits[hits.length - 1])}${same}`;
       return `F${tag("h", side)}${tag("s", n())}${tag("x", beat)}${same}`;
     },
     draw(me) {

@@ -15,6 +15,7 @@ import { placeForAWhile } from "../core/temporary.js";
 import { guard, later } from "../core/time.js";
 import { add, dist, floor, mul, norm, sub } from "../core/vec.js";
 import { mountBelow } from "../core/riding.js";
+import { chill as freeze } from "../mobs/frost.js";
 import { pack, unpack } from "./stack.js";
 
 const MOD = "kingdomsatwar:";
@@ -134,7 +135,7 @@ const effects = {
   thrown_axe: (victim, shot) => push(victim, sub(victim.location, shot.way), 0.45, 0.12),
   thrown_frost_spear: chill,
   thrown_bola: entangle,
-  ice_chunk: victim => effect(victim, "slowness", 60),
+  ice_chunk: victim => (effect(victim, "slowness", 60), freeze(victim, 100)),
   gladiator_net: victim => snare(victim),
 };
 

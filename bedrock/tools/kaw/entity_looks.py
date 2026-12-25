@@ -422,6 +422,8 @@ class Look:
             if glow is not None and not glass:
                 others = [n for n in others if n is not glow and not (n["tex"] == glow["tex"] and n["m"] == glow["m"])]
                 mains.append(self.pictures.glowing(label, main["tex"], glow["tex"], main.get("tint"), self.calm_tint(glow)))
+                # nur im gewöhnlichen Bild leuchtet etwas (der Basilisk als Stein hat keine glühenden Augen)
+                mains += [self.pictures.plain(label + ending, main["tex"][:-4] + ending + ".png", self.solid_tint(main)) for ending in (states or {"names": [""]})["names"][1:]]
             elif states:
                 mains += [self.pictures.plain(label + ending, main["tex"][:-4] + ending + ".png", self.solid_tint(main)) for ending in states["names"]]
             else:

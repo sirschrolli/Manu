@@ -92,6 +92,7 @@ TABLE = {
     "bloodhound": {"parts": {"collar": TAMED}},
     # blaugrau, weiß, braun; am Bein die Post: Briefröhrchen oder Beutel
     "carrier_pigeon": {"keep": (0, 3, 4), "parts": {"ring": TAMED, "capsule": "query.property('kingdomsatwar:cargo') == 1", "pouch": "query.property('kingdomsatwar:cargo') == 2"}},
+    "basilisk": {"states": {"names": ["", "_stone"], "index": "query.property('kingdomsatwar:stone')"}},
     "owl": {"parts": {"lids": "math.mod(query.property('kingdomsatwar:poses'), 2) == 1"}},
     "deer": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},
     "moon_stag": {"parts": when("query.property('kingdomsatwar:stag') && !query.is_baby", *ANTLERS)},

@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw
 
 from . import jsonui
 from .common import MOD
+from .events import VEILS
 
 STEP = 74
 SPACE, FOLDER, TEXT = "kaw_handwerk", "textures/kaw/gui/spiel", "$t"
@@ -102,25 +103,29 @@ def hints(name: str, left, right, y, layer, scale=0.9, **more) -> list:
             {f"stopp_{name}": words("handwerk.spiel.stopp", right, y, layer, MUTED, round(scale * 0.9, 2), right - left - half, "right", **more)}]
 
 
+#: Der Druck kommt später an, als er kam; so lange lief der Zeiger auf dem Gerät weiter. Er springt dann nicht zurück, er schnappt: dorthin, wo er beim Druck stand
+SNAP = {"seconds": 0.12, "move": "schnappen"}
+
+
 def panel(x, y, w, h, layer, controls, **more) -> dict:
     return part("panel", x, y, w, h, layer, controls=controls, **more)
 
 
-def _digits(first, then, count, unit, seconds, inner) -> dict:
+def _digits(first, then, count, unit, seconds, inner, move="gleiten") -> dict:
     """Ein Feld, das um Zehner oder Einer verschoben ist – von `first` gleitend nach `then`, oder fest."""
     if then is None:
         return {"offset": "$ort", "$ort|default": unit(0), "variables": choose({f"{first}{i}_": {"$ort": unit(i)} for i in range(count)}), "controls": inner}
-    return {"offset": ref("gleiten"), "$von|default": unit(0), "$bis|default": unit(0), "$dauer": seconds,
+    return {"offset": ref(move), "$von|default": unit(0), "$bis|default": unit(0), "$dauer": seconds,
             "variables": choose({f"{first}{i}_": {"$von": unit(i)} for i in range(count)}, {f"{then}{i}_": {"$bis": unit(i)} for i in range(count)}), "controls": inner}
 
 
-def slide(x, y, layer, letters, top, controls, across=False, sign=1, scale=1, seconds=0.35, **more) -> dict:
+def slide(x, y, layer, letters, top, controls, across=False, sign=1, scale=1, seconds=0.35, move="gleiten", **more) -> dict:
     """Was darin liegt, gleitet von der ersten Zahl zur zweiten (Marken: Zehner klein, Einer groß geschrieben): beide Ziffern zugleich und gleich lang, zusammen eine
     gerade Fahrt. Mit nur einem Buchstaben steht es still. `scale`: Bildpunkte je Eins, `sign`: −1 nach oben oder links."""
     first, then = letters[0], letters[1] if len(letters) > 1 else None
     step = lambda n: lambda i: [sign * scale * n * i, 0] if across else [0, sign * scale * n * i]
-    ones = {"type": "panel", "size": [1, 1], "anchor_from": "top_left", "anchor_to": "top_left", **_digits(first.upper(), then and then.upper(), 10, step(1), seconds, controls)}
-    tens = {"type": "panel", "size": [1, 1], "anchor_from": "top_left", "anchor_to": "top_left", **_digits(first, then, top // 10 + 1, step(10), seconds, [{"einer": ones}])}
+    ones = {"type": "panel", "size": [1, 1], "anchor_from": "top_left", "anchor_to": "top_left", **_digits(first.upper(), then and then.upper(), 10, step(1), seconds, controls, move)}
+    tens = {"type": "panel", "size": [1, 1], "anchor_from": "top_left", "anchor_to": "top_left", **_digits(first, then, top // 10 + 1, step(10), seconds, [{"einer": ones}], move)}
     return panel(x, y, 1, 1, layer, [{"zehner": tens}], **more)
 
 
@@ -175,11 +180,16 @@ def pictures(tree) -> set:
     return set().union(*map(pictures, tree.values() if isinstance(tree, dict) else tree if isinstance(tree, list) else ()))
 
 
+def store(names: list, **more) -> list:
+    """Jedes Bild einen Punkt groß, in Reihen zu fünfzig."""
+    return [{f"bild_{i}": part("image", i % 50, i // 50, 1, 1, 0, texture=name, **more)} for i, name in enumerate(names)]
+
+
 def stock_up(game: dict, without=(), extra=(), **more) -> dict:
-    """Lässt das Gerät schon während der Anleitung laden, was erst später im Bild ist: Beim ersten Gebrauch fehlt ein Bild sonst einen Augenblick lang – der Hammer
-    verschwände gerade beim ersten Schlag. Jedes einen Punkt groß, hinter dem Hintergrund."""
+    """Lässt das Gerät schon während der Anleitung laden, was erst später im Bild ist: Beim ersten Gebrauch fehlt ein Bild sonst elf Bilder lang (gemessen im Film von
+    der PS5: 183 ms) – der Hammer verschwände gerade beim ersten Schlag. Eigentlich ist da schon alles geladen (`run`, „vorrat“); das hier ist die Reserve."""
     names = sorted(name for name in pictures(game) if not name.split("/")[-1].startswith(tuple(without) or "?")) + list(extra)
-    return {"vorrat": panel(24, 40, len(names), 1, 0, [{f"bild_{i}": part("image", i, 0, 1, 1, 0, texture=name, **more)} for i, name in enumerate(names)])}
+    return {"vorrat": panel(24, 40, 50, 4, 0, store(names, **more))}
 
 
 #: So heißt das Bild auf dem Gerät: Was eine Fabrik erzeugt, bekommt den Schlüssel aus `control_ids` als Namen – oder den seiner Vorlage, darum heißen beide gleich
@@ -187,12 +197,13 @@ ROOT = "hud_actionbar_text"
 GOLD, PALE, MUTED = (1, 0.82, 0.29), (0.94, 0.86, 0.71), (0.78, 0.74, 0.7)
 #: Bewegungen, die mehrere Spiele benutzen. $dauer, $von, $bis setzt das Teil, das sie benutzt
 MOVES = {
-    "ende": {"anim_type": "alpha", "easing": "linear", "duration": 3.6, "from": 0, "to": 0, "destroy_at_end": ROOT},        # kommt nichts mehr nach, ist das Bild weg
+    "ende": {"anim_type": "alpha", "easing": "linear", "duration": 9.5, "from": 0, "to": 0, "destroy_at_end": ROOT},        # kommt nichts mehr nach, ist das Bild weg
     "lauf_hin": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$von", "to": "$bis", "next": ref("lauf_her")},
     "lauf_her": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$bis", "to": "$von", "next": ref("lauf_hin")},
     "strecken": {"anim_type": "size", "easing": "linear", "duration": "$dauer", "from": "$von", "to": "$bis"},
     "steigen": {"anim_type": "offset", "easing": "out_sine", "duration": 0.9, "from": "$wort_von", "to": "$wort_bis"},
     "gleiten": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$von", "to": "$bis"},
+    "schnappen": {"anim_type": "offset", "easing": "out_quart", "duration": "$dauer", "from": "$von", "to": "$bis"},
     "puls_an": {"anim_type": "alpha", "easing": "out_sine", "duration": 0.5, "from": "$matt", "to": "$hell", "next": ref("puls_aus")},
     "puls_aus": {"anim_type": "alpha", "easing": "in_sine", "duration": 0.5, "from": "$hell", "to": "$matt", "next": ref("puls_an")},
     "verblassen": {"anim_type": "alpha", "easing": "in_quart", "duration": 0.9, "from": 1, "to": 0},
@@ -215,7 +226,12 @@ class Sheet:
         return piece
 
 
+#: Alles, was in diesem Lauf geschnitten wurde (für den Vorrat)
+CUT: list = []
+
+
 def save(ctx, name: str, image: Image.Image) -> None:
+    CUT.append(f"{FOLDER}/{name}")
     target = ctx.rp / f"{FOLDER}/{name}.png"
     target.parent.mkdir(parents=True, exist_ok=True)
     ctx._make_room(target)
@@ -314,7 +330,8 @@ def stock(ctx) -> list:
 
 def forge(ctx) -> tuple:
     """Marken: i1_ wartet auf den ersten Druck · h0_/h1_ der Zeiger startet links/rechts · s0_…s4_ wie schnell · x#_ der wievielte Lauf · z#_Z#_ Mitte der Zone (0 bis 88, je zwei Bildpunkte) ·
-    w##_ halbe Breite „gut“ · g##_ halbe Breite „meisterhaft“ · a0_…e2_ was der erste … fünfte Schlag war · p#_P#_ hier steht der Zeiger still (0 bis 88) · v0_…v2_ das Urteil ·
+    w##_ halbe Breite „gut“ · g##_ halbe Breite „meisterhaft“ · a0_…e2_ was der erste … fünfte Schlag war · r#_R#_ p#_P#_ von hier schnappt der Zeiger dorthin, wo er beim
+    Druck stand (0 bis 88) · v0_…v2_ das Urteil ·
     q0_…q4_ die Güte am Ende · y#_Y#_ das Stück auf dem Amboss · k0_/k1_/k2_ Tastatur, Bildschirm, Gerät mit Knöpfen"""
     sheet = Sheet(ctx, "smithing/forge")
     sheet.cut("schmiede", 0, 0, 208, 176)
@@ -341,8 +358,8 @@ def forge(ctx) -> tuple:
     bar = {"leiste": picture("leiste", 12, 132, 184, 18, 2, controls=[
         {"zone": slide(4, 4, 1, "z", 88, [zone("gut", "w", range(6, 41), 1), zone("best", "g", range(2, 21), 2)], across=True, scale=2, ignored=lacks("z"))},
         {"zeiger": picture("zeiger", 0, -3, 9, 24, 4, offset=ref("lauf_hin"), ignored=has("i1_", "q", "v")) | {"$von|default": [0, -3], "$bis|default": [CHANNEL, -3], "$dauer|default": 1.5, "variables": choose(runs, pace)}},
-        {"schlag": slide(0, -3, 4, "p", 88, [{"zeiger": picture("zeiger", 0, 0, 9, 24, 1)}, *({f"wort_{i}": only(f"v{i}_", words(f"gui.{MOD}.forge.{key}", 4, -9, 2, color, 1.1, 90, offset=ref("steigen"), alpha=ref("verblassen"))) | {
-            "$wort_von": [4, -9], "$wort_bis": [4, -19]}} for i, (key, color) in enumerate(words_))], across=True, scale=2, ignored=lacks("v"))}])}
+        {"schlag": slide(0, -3, 4, "rp", 88, [{"zeiger": picture("zeiger", 0, 0, 9, 24, 1)}, *({f"wort_{i}": only(f"v{i}_", words(f"gui.{MOD}.forge.{key}", 4, -9, 2, color, 1.1, 90, offset=ref("steigen"), alpha=ref("verblassen"))) | {
+            "$wort_von": [4, -9], "$wort_bis": [4, -19]}} for i, (key, color) in enumerate(words_))], across=True, scale=2, **SNAP, ignored=lacks("v"))}])}
     marks = [{f"schlag_{n}": picture("schlag_0", 62 + n * 18, 156, 13, 13, 3, texture="$zeichen") | {
         "$zeichen|default": f"{FOLDER}/schlag_0", "variables": choose({f"{'abcde'[n]}{r}_": {"$zeichen": f"{FOLDER}/schlag_{r + 1}"} for r in range(3)})}} for n in range(5)]
     hits = [{f"funken_{i}": only(f"v{i}_", picture(f"funken_{i}", 24, 4, 160, 90, 6, uv=ref("funkenflug"), uv_size=[160, 90]))} for i in range(3)]
@@ -550,7 +567,7 @@ class Kitchen:
     # ---------------------------------------------------------------- Wenden
     def flip(self) -> tuple:
         """s0_…s4_ die Bräune läuft, so schnell · x#_ zum wievielten Mal · z#_Z#_ Mitte des goldenen Felds (0 bis 80, je zwei Bildpunkte) · w##_ seine halbe Breite · a#_ b#_ c#_ die drei Versuche als
-        Sterne · p#_P#_ hier steht der Strich still · v0_…v5_ das Urteil · f0_ roh, f1_ golden, f2_ schwarz fliegt es durch die Luft · o0_ Fladen, o1_ Fisch, o2_ Schnitzel"""
+        Sterne · r#_R#_ p#_P#_ von hier schnappt der Strich dorthin, wo er beim Druck stand · v0_…v5_ das Urteil · f0_ roh, f1_ golden, f2_ schwarz fliegt es durch die Luft · o0_ Fladen, o1_ Fisch, o2_ Schnitzel"""
         ctx, cut, bar = self.ctx, self.stove.cut, 160
         cut("kuechenwand", 0, 264, 284, 150)
         cut("pfanne", 288, 264, 160, 40)
@@ -606,7 +623,7 @@ class Kitchen:
                  {"braeune": picture("braeune", 60, 12, 164, 14, 8, controls=[
                      {"feld": slide(2, 3, 1, "z", 80, [zone("goldfeld", 1, 1), zone("goldkern", 0.5, 2)], across=True, scale=2, ignored=lacks("z"))},
                      {"strich": picture("strich", 0, -2, 4, 16, 3, offset=ref("braeunen"), ignored=has("i1_", "v")) | {"$a": [0, -2], "$b": [round(0.458 * bar), -2], "$c": [bar, -2]}},
-                     {"strich_still": slide(0, -2, 3, "p", 80, [{"strich": picture("strich", 0, 0, 4, 16, 1)}], across=True, scale=2, ignored=lacks("v"))}])},
+                     {"strich_still": slide(0, -2, 3, "rp", 80, [{"strich": picture("strich", 0, 0, 4, 16, 1)}], across=True, scale=2, **SNAP, ignored=lacks("v"))}])},
                  *self.stars("abc", 200, 124, 22, 18), *self.verdicts("v", texts, cx, bottom - 40)]          # vor dem dunklen Herd: Oben flog das Essen darüber
         moves = {"braeunen": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$a", "to": "$b", "next": ref("braeunen_2")},
                  "braeunen_2": {"anim_type": "offset", "easing": "linear", "duration": "$dauer", "from": "$b", "to": "$c"},
@@ -622,7 +639,7 @@ class Kitchen:
     # ---------------------------------------------------------------- Schneiden und Würzen
     def chop(self) -> tuple:
         """s0_…s4_ das Messer gleitet, so schnell · h0_/h1_ es beginnt links/rechts · m####_: m0022_ die erste Marke liegt bei 22 … m4121_ die fünfte bei 121 (von 144) · u#_ welche dran ist ·
-        a#_…e#_ die fünf Schnitte als Sterne · p#_P#_ hier fällt das Messer (0 bis 72, je zwei Bildpunkte) · v0_…v3_ das Urteil · o0_ würzen, o1_ es rieselt · z#_Z#_ bis hierher soll das Salz
+        a#_…e#_ die fünf Schnitte als Sterne · r#_R#_ p#_P#_ von hier schnappt das Messer dorthin, wo es beim Druck stand, und fällt (0 bis 72, je zwei Bildpunkte) · v0_…v3_ das Urteil · o0_ würzen, o1_ es rieselt · z#_Z#_ bis hierher soll das Salz
         (0 bis 84) · w##_ halbe Höhe des Ziels · l#_L#_ so viel wurde es · q0_…q5_ das Urteil darüber · f#_ als Stern · j0_ Fisch, j1_ Wurzel, j2_ Grünes liegt auf dem Brett"""
         ctx, cut, path, left, food_y, salt = self.ctx, self.board.cut, 144, 70, 84, 84
         cut("brett", 0, 0, 284, 150)
@@ -674,7 +691,7 @@ class Kitchen:
                      "variables": choose({f"j{i}_": {"$gut": f"{FOLDER}/schnittgut_{i}", "$masse": [128, 32 if i else 40]} for i in range(3)})}}, *lines,
                  {"messer": picture("messer", left - 12, top, 24, 52, 7, offset=ref("lauf_hin"), ignored=has("z", "v")) | {
                      "$von|default": [left - 12, top], "$bis|default": [left + path - 12, top], "$dauer|default": 2.0, "variables": choose(runs, pace)}},
-                 {"schnitt": slide(left - 12, top, 7, "p", path // 2, [{"messer": picture("messer", 0, 0, 24, 52, 1, offset=ref("fallen"))}], across=True, scale=2, ignored=lacks("v"))},
+                 {"schnitt": slide(left - 12, top, 7, "rp", path // 2, [{"messer": picture("messer", 0, 0, 24, 52, 1, offset=ref("fallen"))}], across=True, scale=2, **SNAP, ignored=lacks("v"))},
                  {"wuerzen": panel(0, 0, 284, 150, 5, [
                      {"streuer_0": picture("streuer_0", 130, 4, 40, 40, 2, ignored=has("o1_"))}, {"streuer_1": picture("streuer_1", 130, 4, 40, 40, 2, ignored=lacks("o1_"))},
                      {"salzregen": picture("salzregen", 122, 36, 48, 44, 3, uv=ref("rieseln"), uv_size=[48, 44], ignored=lacks("o1_"))},
@@ -789,7 +806,6 @@ def fight(ctx) -> tuple:
     empty = {f"{k}|default": v for table in (ranks, hard) for k, v in next(iter(table.values())).items()}
     whole = {"type": "panel", "size": [190, 182], **empty, **PIECE, "$tinte|default": [0.1, 0.11, 0.15], "variables": choose(ranks, hard, {"u1_": {"$tinte": [1, 1, 1]}}) + looks, "controls": [
         {"karte": card}, {"saeule": column}, {"stand": gauge}, *ends, *hints("drill", -4, 196, 187, 2)]}
-    ctx.early = {"type": "panel", "size": [1, 1], "alpha": 1, "controls": [stock_up(whole, ("blatt",), alpha=0.01)]}
     return whole, {}
 
 
@@ -827,7 +843,7 @@ def liquid(color) -> Image.Image:
 #: Buchstabe, Bauplan und Feld jedes Spiels: (breit, hoch) samt Rand, an welcher Ecke darin es sitzt. Die Ränder rücken es aus der Mitte des Bildschirms
 FIELDS = {"schmiede": ("F", 208, 192, "top_middle"), "ruehren": ("R", 316, 234, "top_middle"), "hitze": ("H", 316, 234, "top_middle"), "wenden": ("W", 316, 234, "top_middle"),
           "schneiden": ("S", 316, 234, "top_middle"), "gericht": ("E", 316, 234, "top_middle"), "drill": ("A", 414, 206, "top_left")}
-#: Damit beginnt eine Nachricht, die nur Bilder lädt: die des Drills, sobald sich etwas dem Schwimmer nähert (fishing/cast.js)
+#: Damit beginnt eine Nachricht, die nur Bilder lädt: kurz nach dem Betreten alle, die es hier gibt (craft/play.js, `warm`)
 EARLY = "V"
 
 
@@ -926,6 +942,7 @@ def run(ctx) -> None:
                 texts.setdefault(key, ["", ""])[n] = text.split("\t")[0]
     WORDS.clear()
     WORDS.update(texts)
+    CUT.clear()
     save(ctx, "dunkel", Image.new("RGBA", (4, 4), (10, 6, 4, 92)))
     screen, moves, parts = {}, dict(MOVES), []
     for name, build in games(ctx).items():
@@ -935,7 +952,11 @@ def run(ctx) -> None:
         moves |= own
         screen[name] = fluid(game, moves, width, height, corner, ignored=f"(not {begins(letter)})")
         parts.append({f"{name}@{SPACE}.{name}": {}})
-    screen["vorrat"] = {**ctx.early, "ignored": f"(not {begins(EARLY)})"}
+    # Kein Bild soll beim ersten Gebrauch fehlen: Einmal je Besuch wird jedes gezeigt (einen Punkt groß, fast durchsichtig), und solange die Anzeige steht, hält eine
+    # unsichtbare Sammlung sie alle fest. Dazu die Schleier über dem ganzen Bild: Auch sie wechseln ihren Namen
+    every = [*dict.fromkeys(CUT), *(f"textures/kaw/gui/veil/{name}" for name in VEILS), *(f"textures/items/{name}" for name in ("fish_raw", "fish_salmon_raw", "fish_clownfish_raw", "fish_pufferfish_raw"))]
+    screen["vorrat"] = {"type": "panel", "size": [50, len(every) // 50 + 1], "ignored": f"(not {begins(EARLY)})", "controls": store(every, alpha=0.01)}
+    keep = {"type": "panel", "size": [50, len(every) // 50 + 1], "visible": False, "controls": store(every)}
     parts.append({f"vorrat@{SPACE}.vorrat": {}})
     # Verglichen wird nur mit einer Kopie ($t): Mit der eingebauten Variablen selbst rechnet die Oberfläche nicht
     root = {"type": "panel", "size": ["100%", "100%"], "layer": 40, TEXT: "$actionbar_text", "visible": begins(""), "controls": [
@@ -945,12 +966,12 @@ def run(ctx) -> None:
     # die Namen bleiben stehen, während das Bild darunter mehrmals je Sekunde neu entsteht: gleiches Feld, gleicher Platz
     title = named("K", PANEL[0] / 2, 12, 276, PALE)
     card = named("A", 49, 60 + 14, 66, [round(c / 255, 2) for c in (0x3A, 0x24, 0x14)], 0.8, centered=False)
-    names = {"type": "panel", "size": ["100%", "100%"], "controls": [
+    names = {"type": "panel", "size": ["100%", "100%"], "controls": [{"sammlung": keep}, *(
         {name: fluid({"type": "panel", "size": size, "controls": [{"name": label}]}, moves, *FIELDS[field][1:])}
-        for name, field, size, label in (("kueche", "gericht", list(PANEL), title), ("angel", "drill", [190, 182], card))]}
+        for name, field, size, label in (("kueche", "gericht", list(PANEL), title), ("angel", "drill", [190, 182], card)))]}
     steady(root)
     for whole in screen.values():
         steady(whole)
     ctx.write("rp", f"ui/{SPACE}.json", {"namespace": SPACE, **moves, **screen, ROOT: root, "namen": names})
     asks = {name: json.dumps(game).count('"requires"') for name, game in screen.items()}
-    ctx.report(f"{len(screen)} Spiele als Bild, {len(json.dumps(screen)) // 1024} KB Oberfläche; Marken je Nachricht nachgesehen: {asks}")
+    ctx.report(f"{len(screen)} Spiele als Bild, {len(json.dumps(screen)) // 1024} KB Oberfläche; Marken je Nachricht nachgesehen: {asks}; {len(every)} Bilder im Vorrat")

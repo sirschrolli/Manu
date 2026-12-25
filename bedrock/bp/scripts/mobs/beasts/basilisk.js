@@ -35,6 +35,7 @@ const stare = {
     if (f.b !== undefined) {
       // zu Stein geworden durch den eigenen Blick
       if (t < f.b) return true;
+      stony(mob, false);
       own(mob, "crumble", 1.5, 0.9);
       rubble(mob, 40);
       return false;
@@ -60,6 +61,7 @@ const stare = {
         if (f.n < MIRROR) continue;
         f.b = t + STONE;
         pose(mob, "spread", false);
+        stony(mob, true);
         own(mob, "petrify", 1.6, 0.8);
         rubble(mob, 40);
         emit("feat", { player: victim, id: "adventure/basilisk_mirror" });
@@ -71,8 +73,13 @@ const stare = {
     }
     return t < STARE;
   },
-  end: f => pose(f.mob, "spread", false),
+  end(f) {
+    pose(f.mob, "spread", false);
+    if (f.b !== undefined) stony(f.mob, false);
+  },
 };
+/** Graue, rissige Haut, solange er Stein ist (rp: basilisk_stone). */
+const stony = (mob, on) => mob.isValid && mob.setProperty("kingdomsatwar:stone", on ? 1 : 0);
 
 beast(BASILISK, {
   color: GAZE,

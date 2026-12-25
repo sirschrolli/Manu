@@ -4,8 +4,11 @@ Was sich nicht umwandeln lässt (Künste der Bosse, Berufe, Heerwesen), machen S
 tools/kaw/minds/<name>.json und werden hineingemischt: {"names": […] (ohne: der Dateiname), "components": {…}, "component_groups": {…},
 "events": {…}, "properties": {…}, "remove": ["minecraft:…"], "description": {…}}. Ein Wert null löscht einen Eintrag."""
 import json
+import re
+from functools import lru_cache
 from pathlib import Path
 
+from .common import ROOT
 from .rig import rnd
 
 FORMAT = "1.26.50"
@@ -63,6 +66,14 @@ def merge(base, more):
     return base
 
 
+def shift(components, groups, data):
+    """`"move": {"kaw:awake": [Bausteine]}` in einer Datei: Sie gelten nur, solange die Gruppe da ist (wer ruht, hat keine Ziele und dreht auch den Kopf nicht)."""
+    for group, names in data.get("move", {}).items():
+        for name in names:
+            if name in components:
+                groups.setdefault(group, {})[name] = components.pop(name)
+
+
 def extras():
     found = {}
     for file in sorted(FOLDER.glob("*.json")) if FOLDER.is_dir() else ():
@@ -70,6 +81,13 @@ def extras():
         for name in data.pop("names", None) or [file.stem]:
             found.setdefault(name, []).append(data)
     return found
+
+
+@lru_cache(None)
+def java(name: str) -> str:
+    """Quelltext einer Klasse der Java-Mod (leer bei denen von Minecraft)."""
+    file = ROOT / "src/main/java/io/github/sirschrolli" / (re.sub(r"^kaw\b", "kingdomsatwar", name.split("$")[0]).replace(".", "/") + ".java")
+    return file.read_text(encoding="utf-8") if file.exists() else ""
 
 
 def family(name):
@@ -87,6 +105,13 @@ class Mind:
 
     def isa(self, part):
         return any(part in c for c in self.chain)
+
+    def never(self, method: str) -> bool:
+        """Sagt die Java-Klasse (die nächste in der Kette, die davon spricht) hierzu immer nein? `canFreeze`, `causeFallDamage`, `isPushable` … oder tut sie nichts?"""
+        for name in self.chain:
+            if found := re.search(rf"(?:boolean|void) {method}\([^)]*\)\s*\{{(.*?)\}}", java(name), re.S):
+                return found[1].strip() in ("return false;", "")
+        return False
 
     # ------------------------------------------------------------------ Grundwerte
 
@@ -125,7 +150,7 @@ class Mind:
         if v.get("fire_immune"):
             c["minecraft:fire_immune"] = {}
         c["minecraft:physics"] = {} if not v.get("no_gravity") else {"has_gravity": False}
-        if not self.boss:
+        if not self.boss and not self.never("isPushable"):
             c["minecraft:pushable_by_entity"] = {}
         c["minecraft:pushable_by_block"] = {}
         c["minecraft:jump.static"] = {}
@@ -143,8 +168,12 @@ class Mind:
             del c["minecraft:hurt_on_condition"]
         armor = a.get("armor", 0)
         triggers = []
-        if self.isa("SoaringBird") or self.isa("DragonEntity") or self.boss or self.v.get("navigation") == "FlyingPathNavigation" or self.name in ("goat", "chicken"):
+        if self.isa("SoaringBird") or self.isa("DragonEntity") or self.boss or self.v.get("navigation") == "FlyingPathNavigation" or self.name in ("goat", "chicken") \
+                or self.never("causeFallDamage") or self.never("checkFallDamage"):
             triggers.append({"cause": "fall", "deals_damage": "no"})
+        frost = self.ctx.source("data/minecraft/tags/entity_type/freeze_immune_entity_types.json")
+        if self.never("canFreeze") or frost and f"kingdomsatwar:{self.name}" in json.loads(frost.read_text(encoding="utf-8"))["values"]:
+            triggers.append({"cause": "freezing", "deals_damage": "no"})
         if armor:
             triggers.append({"cause": "entity_attack", "damage_multiplier": rnd(1 - min(0.8, armor * 0.028), 2)})
             triggers.append({"cause": "projectile", "damage_multiplier": rnd(1 - min(0.8, armor * 0.028), 2)})
@@ -404,6 +433,7 @@ class Mind:
         for data in more:
             for name in data.get("remove", []):
                 self.c.pop(name, None)
+            shift(self.c, self.groups, data)
             merge(self.properties, data.get("properties", {}))
             merge(description, data.get("description", {}))
             for part in ("components", "component_groups", "events"):

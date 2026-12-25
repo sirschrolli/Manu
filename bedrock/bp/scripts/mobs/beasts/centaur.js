@@ -1,7 +1,7 @@
 // Zentauren (3.4.6), das Reitervolk der Steppen: Menschen tun sie nichts, aber die Monster der Steppe jagen sie – im weiten Kreis um ihr Ziel, im Galopp
 // schießend; wer ihnen zu nahe kommt, den treten die Vorderhufe. Wer einen angreift, hat den ganzen Trupp gegen sich. Eine goldene Karotte macht einen
 // zum Freund des Trupps: Dann schießen sie auf alles, was ihn angreift und womit er kämpft.
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { touch, consume } from "../../companions/touch.js";
 import { play, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
@@ -11,10 +11,10 @@ import { particle } from "../../core/fx.js";
 import { all } from "../../core/kinds.js";
 import { read, write } from "../../core/store.js";
 import { guard } from "../../core/time.js";
-import { chance, clamp, dist, flat, rand, randInt, yawTo } from "../../core/vec.js";
-import { beast } from "../fight.js";
+import { chance, clamp, dist, facing, flat, rand, randInt, yawTo } from "../../core/vec.js";
+import { beast, fightOf } from "../fight.js";
 import { forget, isEnemy, knownFoe, remember, sees, valid } from "../foes.js";
-import { groundDust, own, snd } from "../fx.js";
+import { ground, groundDust, own, snd } from "../fx.js";
 import { arrow } from "../shots.js";
 import { height } from "../strike.js";
 import { due } from "./lib.js";
@@ -105,6 +105,48 @@ const ride = {
   },
 };
 
+// Der Anführer reitet hin und wieder weit über die Steppe hinaus, die anderen galoppieren ihm nach (Java: RideOutGoal, FollowBandGoal). Wer führt, steht nicht am
+// Wesen: Es ist der Älteste des Trupps – fällt er, führt von selbst der nächste.
+const LEAD = 40, OUT = 26, turn = angle => ((angle % 360) + 540) % 360 - 180;
+export const leaderOf = mob => band(mob, LEAD).reduce((a, b) => (b.id < a.id ? b : a), mob);
+const roam = {
+  windup: 1, root: false, cooldown: [0, 0], ready: () => false, longest: 180,
+  act(f, t) {
+    const { mob } = f, at = mob.location;
+    // unterwegs hält ihn auf, was es zu jagen gibt, Wasser und ein Abgrund
+    if (!f.a || flat(at, f.a) < 3.5 || mob.isInWater || (t % 10 === 9 && f.beast.foe(f))) return false;
+    f.yaw += clamp(turn(yawTo(at, f.a) - f.yaw), -12, 12);
+    const way = facing(f.yaw);
+    if (t % 4 === 0 && !ground(f.dimension, { x: at.x + way.x * 2.5, y: at.y + 1.2, z: at.z + way.z * 2.5 }, 4)) return false;
+    mob.setRotation({ x: 0, y: f.yaw });
+    if (f.run(flat(at, f.a) > 14 ? 0.34 : 0.25) && t > 2) {
+      if (++f.n > 4) return false;
+      f.yaw += chance(0.5) ? 55 : -55;
+    }
+    if (t % 6 === 0 && mob.isOnGround) groundDust(f.dimension, at, 3, 0.3, 0.8);
+    return true;
+  },
+};
+/** Losreiten zu einem Ort (auch für Proben; sonst tut es der Anführer von selbst). */
+export function rideOut(mob, to) {
+  const f = fightOf(mob);
+  f.start(roam);
+  f.a = to;
+}
+function wander(f) {
+  const { mob } = f, now = system.currentTick, leader = leaderOf(mob), at = mob.location;
+  if (leader.id === mob.id) {
+    f.data.outAt ??= now + 300;
+    if (now < f.data.outAt || band(mob, LEAD).length < 2) return;
+    f.data.outAt = now + randInt(400, 1000);
+    const way = facing(rand(0, 360)), to = ground(f.dimension, { x: at.x + way.x * OUT, y: at.y + 7, z: at.z + way.z * OUT }, 14);
+    if (to) rideOut(mob, to);
+  } else if (flat(at, leader.location) > 14) {
+    const to = leader.location;
+    rideOut(mob, { x: to.x + rand(-4, 4), y: to.y, z: to.z + rand(-4, 4) });
+  }
+}
+
 /** Alle des Trupps wenden sich gegen jemanden; einer bläst das Kriegshorn. */
 function alarm(mob, foe) {
   for (const mate of band(mob)) if (!isFriend(mate, foe)) remember(mate, foe, 600);
@@ -114,7 +156,8 @@ function alarm(mob, foe) {
 const horns = {};
 
 beast(CENTAUR, {
-  peaceful: true, range: FAR, might: 6, arts: { ride },
+  peaceful: true, range: FAR, might: 6, arts: { ride, roam },
+  think: (f, foe) => void (!foe && !f.mob.getComponent("minecraft:leashable")?.isLeashed && due(f, "trupp", 20) && wander(f)),
   foe(f) {
     const { mob } = f, known = knownFoe(mob, FAR);
     if (known && !isFriend(mob, known)) return known;

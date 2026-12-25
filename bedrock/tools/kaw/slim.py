@@ -22,6 +22,8 @@ NEAR, FADE = 32, 8
 #: So genau muss die neue Formel sein (Grad, Sechzehntel eines Blocks, Vielfaches), und so kleine Schwingungen sieht niemand
 CLOSE = {"rotation": 0.06, "position": 0.012, "scale": 0.0015}
 TINY = {"rotation": 0.03, "position": 0.006, "scale": 0.0007}
+#: Was so weit wandert (Sechzehntel eines Blocks), sieht man auch von fern: die zwölf Klingen, die den Glutgeist umkreisen – sonst steckten sie dort alle in seinem Leib
+ORBIT = 3
 PURE = {name: f for name, f in molang.FUNCTIONS.items() if "random" not in name}
 
 
@@ -275,7 +277,7 @@ def split(text, channel):
         wave = tree[0] == "call" and tree[1] == "math.sin" and not PERIODIC.search(written(tree))
         if wave and abs(factor) < TINY[channel]:
             continue
-        (waving if wave else still)[key] = [factor, tree]
+        (waving if wave and not (channel == "position" and abs(factor) > ORBIT) else still)[key] = [factor, tree]
 
     def told(part):
         return round(part[0], 5) if not part[1] else written(rebuilt(part))

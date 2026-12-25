@@ -6,7 +6,7 @@ Beim vollen Bau hat „entities“ das schon getan; dann geschieht hier nichts. 
 nichts – nur was man aus einer Datei wieder herausgenommen hat, bleibt bis zum nächsten vollen Bau stehen."""
 import json
 
-from .entity_minds import extras, merge
+from .entity_minds import extras, merge, shift
 
 
 def run(ctx):
@@ -26,6 +26,8 @@ def run(ctx):
         for part in more:
             for old in part.get("remove", []):
                 entity.get("components", {}).pop(old, None)
+            if part.get("move"):
+                shift(entity["components"], entity.setdefault("component_groups", {}), part)
             merge(description, part.get("description", {}))
             if part.get("properties"):
                 merge(description.setdefault("properties", {}), part["properties"])

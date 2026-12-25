@@ -11,9 +11,11 @@ const cold = new Map();
 
 const warm = entity => ["Head", "Chest", "Legs", "Feet"].some(slot => /leather_|werewolf/.test(entity.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId ?? ""));
 
+/** Wem Kälte nichts anhaben kann (Java: canFreeze; gegen Pulverschnee feit sie der Generator, tools/kaw/entity_minds.py). */
+const HARDY = /:(?:yeti|snow_leopard|mammoth|ice_spider|frost_tortoise|frost_spirit|rime_wolf|glaciara|nyxar|shattered_king|crypt_king|bear|polar_bear|stray|snow_golem|wither)$/;
 /** Kühlt jemanden um so viele Ticks aus. */
 export function chill(entity, ticks) {
-  if (!entity?.isValid || (entity.typeId === "minecraft:player" && warm(entity))) return;
+  if (!entity?.isValid || HARDY.test(entity.typeId) || (entity.typeId === "minecraft:player" && warm(entity))) return;
   const entry = cold.get(entity.id) ?? { entity, cold: 0 };
   entry.cold = Math.min(LIMIT + 100, entry.cold + ticks);
   cold.set(entity.id, entry);

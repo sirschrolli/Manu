@@ -86,6 +86,35 @@ def merge_screen(into: dict, part: dict) -> None:
 SHOWN = ("blocks", "companions", "gear", "hero", "items", "magic")
 
 
+def _loosen(path, mode: str = "w") -> None:
+    """Hängt eine Datei noch am Grundpaket (harter Verweis), wird sie vor dem Überschreiben davon gelöst."""
+    try:
+        if ("w" in mode or "x" in mode) and os.stat(path).st_nlink > 1:
+            os.unlink(path)
+    except (OSError, TypeError, ValueError):
+        pass
+
+
+def _keep_base_clean() -> None:
+    """Auf einem Grundpaket schreibt kein Schritt durch einen harten Verweis hindurch, auch wenn er seine Bilder und Bauteile selbst speichert (Image.save, Path.write_bytes).
+    Sonst änderte er das Grundpaket für alle mit: Am 25.12. waren so binnen zwanzig Minuten 1559 Dateien überschrieben, und Modell und Bild passten nicht mehr zusammen."""
+    from PIL import Image
+    if hasattr(Image.Image.save, "loosens"):
+        return
+    save, opened = Image.Image.save, Path.open
+
+    def careful_save(self, target, *args, **more):
+        _loosen(target)
+        return save(self, target, *args, **more)
+
+    def careful_open(self, mode="r", *args, **more):
+        _loosen(self, mode)
+        return opened(self, mode, *args, **more)
+
+    careful_save.loosens = True
+    Image.Image.save, Path.open = careful_save, careful_open
+
+
 class Context:
     def __init__(self, out: Path, sound=True, tests=False, show=False):
         self.out, self.bp, self.rp = out, out / "bp", out / "rp"
@@ -104,6 +133,7 @@ class Context:
     def start_from(self, base: Path) -> None:
         """Übernimmt ein fertig gebautes Paket (harte Verweise, kostet weder Zeit noch Platz). Einzelne Schritte und alles von Hand Geschriebene
         kommen danach darüber – so prüft man Scripts in Sekunden, ohne jedes Mal alle Wesen neu zu zeichnen."""
+        _keep_base_clean()
         for pack, target in (("bp", self.bp), ("rp", self.rp)):
             for file in (base / pack).rglob("*"):
                 relative = file.relative_to(base / pack)

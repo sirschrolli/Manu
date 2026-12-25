@@ -8,7 +8,7 @@ import { setStats } from "../../core/stats.js";
 import { later } from "../../core/time.js";
 import { chance, clamp, dist, norm, rand, sub } from "../../core/vec.js";
 import { beast } from "../fight.js";
-import { nearestDistance } from "../foes.js";
+import { foeOf, nearestDistance } from "../foes.js";
 import { dust, own, sparks } from "../fx.js";
 import { deal, halfWidth, middle } from "../strike.js";
 import { effect, glide, headFor } from "./lib.js";
@@ -16,9 +16,25 @@ import { effect, glide, headFor } from "./lib.js";
 const water = (dimension, at) => /water|kelp|seagrass|bubble/.test(dimension.getBlock(at)?.typeId ?? "");
 const bubbles = (mob, count) => sparks(mob.dimension, middle(mob), 0xbfe8ff, { count, wide: 0.4, high: 0.4, rise: 1.5, size: 0.6 });
 const swims = foe => foe?.isValid && foe.isInWater;
+/** Blut im Wasser riecht er doppelt so weit. */
+function smells(mob, foe) {
+  const life = foe?.getComponent("minecraft:health");
+  return swims(foe) && dist(mob.location, foe.location) < (life && life.currentValue < life.effectiveMax / 2 ? 28 : 14);
+}
+/** Ist kein Schwimmer da, jagt er Fische (Java: etwa alle vier Sekunden sieht er sich nach einem um). */
+function fish(f) {
+  const { mob, data } = f;
+  if (swims(data.prey) && dist(data.prey.location, mob.location) < 24) return data.prey;
+  data.prey = mob.isInWater && chance(0.075) ? f.dimension.getEntities({ families: ["fish"], location: mob.location, maxDistance: 16, closest: 1 })[0] : undefined;
+  return swims(data.prey) ? data.prey : undefined;
+}
 
 beast("kingdomsatwar:shark", {
-  peaceful: true, sure: true, range: 28, might: 6,
+  peaceful: true, might: 6,
+  foe(f) {
+    const foe = foeOf(f.mob, 28, { sure: true });
+    return smells(f.mob, foe) ? foe : fish(f);
+  },
   start: f => void (f.data.turn = "circle"),
   arts: {
     circle: {
@@ -70,10 +86,7 @@ beast("kingdomsatwar:shark", {
     },
   },
   think(f, foe) {
-    if (!foe) return (f.data.met = false);
-    // Blut im Wasser riecht er doppelt so weit
-    const life = foe.getComponent("minecraft:health"), far = dist(f.mob.location, foe.location);
-    return swims(foe) && far < (life && life.currentValue < life.effectiveMax / 2 ? 28 : 14) ? undefined : false;
+    if (!foe) f.data.met = false;
   },
 });
 

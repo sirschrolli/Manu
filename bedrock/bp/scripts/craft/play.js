@@ -201,8 +201,11 @@ export function play(player, game, { at = player.location, block, reach = 6, kee
 /** Bricht ab (ohne Ergebnis). */
 export const quit = player => sessions.get(player.id)?.finish(undefined);
 
-/** Spätestens nach so vielen Millisekunden kommt dasselbe Bild noch einmal, sonst verschwände es (nach 3,6 Sekunden). Kein Lauf dauert so lange: Er finge von vorn an. */
-const PICTURE = "kaw:spiel", KEEP = 3000;
+/** Spätestens nach so vielen Millisekunden kommt dasselbe Bild noch einmal, sonst verschwände es (nach 9,5 Sekunden). */
+const PICTURE = "kaw:spiel", KEEP = 8000;
+/** So oft läuft ein Zeiger auf dem Gerät hin oder her, bevor ihn der Server am Rand neu ansetzt. Selten: Kommt die Nachricht einen Hauch zu spät, zuckt er dort. (Drei
+ *  der längsten Läufe sind kürzer als KEEP: Mitten im Lauf kommt nie dasselbe Bild noch einmal.) */
+export const RUNS = 3;
 /** Sieht dieser Spieler das Spiel als Bild? */
 const pictured = s => !!s.game.picture && setting(s.player, "games") === "picture";
 function paint(s, marks) {
@@ -211,13 +214,25 @@ function paint(s, marks) {
   Object.assign(s, { painted: marks, paintedAt: s.me.now, sent: s.sent + 1 });
   s.player.onScreenDisplay.setActionBar(PICTURE + marks);
 }
-/** Lässt das Gerät Bilder laden, bevor sie gebraucht werden (einmal je Besuch, zu sehen ist davon nichts) – sonst fehlten sie im ersten Augenblick. */
-const loadedOnce = new Set();
+/** Lässt das Gerät alle Bilder der Spiele laden, bevor sie gebraucht werden (einmal je Besuch, zu sehen ist davon nichts): Ein Bild, das es noch nicht hat, fehlt sonst
+ *  beim ersten Gebrauch elf Bilder lang (gemessen im Film von der PS5). */
+const loadedOnce = new Set(), WARM = 100;
 export function warm(player) {
   if (loadedOnce.has(player.id) || playing(player) || !ours(player) || setting(player, "games") !== "picture") return;
   loadedOnce.add(player.id);
   player.onScreenDisplay.setActionBar(`${PICTURE}V`);
 }
+/** Fünf Sekunden nach dem Betreten; gehört die Zeile gerade jemand anderem, immer wieder. Wer trotzdem vorher angelt, bekommt sie beim ersten Schatten am Haken. */
+function warmSoon(player, tries = 24) {
+  system.runTimeout(guard("Minispiel: Bilder laden", () => {
+    if (!player.isValid || loadedOnce.has(player.id)) return;
+    warm(player);
+    if (tries) warmSoon(player, tries - 1);
+  }), WARM);
+}
+world.afterEvents.playerSpawn.subscribe(guard("Minispiel: Bilder laden", ({ player, initialSpawn }) => {
+  if (initialSpawn) warmSoon(player);
+}));
 /** Räumt das Bild weg. */
 export function wipe(player) {
   player.onScreenDisplay.setActionBar(`${PICTURE}_`);

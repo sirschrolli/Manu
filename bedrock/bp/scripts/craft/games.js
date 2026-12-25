@@ -12,7 +12,7 @@ import { bar, stars, zone, WIDTH } from "./bar.js";
 import { SOUPS } from "../data/spiele.js";
 import { nameOf } from "../core/icons.js";
 import { DISHES, qualityOf } from "./dishes.js";
-import { chime, digits, glide, learnLag, moments, sheet, tag } from "./play.js";
+import { chime, digits, glide, learnLag, moments, RUNS, sheet, tag } from "./play.js";
 
 /** Sanftes Schwanken zwischen `low` und `high` (Zeit in Sekunden). */
 export const wave = (time, phase, low, high) => {
@@ -197,7 +197,7 @@ export function flip({ ease = 1, dish, step: which } = {}) {
   const paces = Array.from({ length: ROUNDS }, (_, i) => i + randInt(0, 2));
   const zones = Array.from({ length: ROUNDS }, () => Math.round(rand(0.56, 0.76) * BAR / 2) * 2 / BAR);
   const results = [];
-  let from, done = 0, flying = 0, beat = 0, said = 0, wide = 1, run = 0;
+  let from, done = 0, shown = 0, flying = 0, beat = 0, said = 0, wide = 1, run = 0;
   const round = () => Math.min(results.length - (flying ? 1 : 0), ROUNDS - 1);
   /** Halbe Breite des goldenen Felds; die innere Hälfte ist perfekt. */
   const half = () => Math.round(0.075 * ease * wide * (1 - 0.12 * round()) * BAR / 2) * 2 / BAR;
@@ -228,7 +228,7 @@ export function flip({ ease = 1, dish, step: which } = {}) {
         beat++;
         wide = me.wide ?? 1;
       }
-      done = at(me.now);
+      done = shown = at(me.now);
       if (me.t % 10 === 0) me.sound("random.fizz", rand(1.8, 2), 0.08);
       if (input.tap) {
         const seen = moments(input, me).map(at), goal = zones[results.length], off = nearest(seen, goal), w = half(), far = Math.max(0, Math.abs(off) - 0.004);
@@ -242,7 +242,7 @@ export function flip({ ease = 1, dish, step: which } = {}) {
       if (from === undefined) return `W${tag("i", 1)}${form}${keysOf(me)}`;
       const n = round(), goal = zones[n], same = `${digits("z", goal * BAR / 2)}${tag("w", half() * BAR, 2)}${results.map((score, i) => tag("abc"[i], star(score))).join("")}${form}${keysOf(me)}`;
       if (!flying) return `W${tag("s", paces[n])}${tag("x", beat % 10)}${same}`;
-      return `W${digits("p", done * BAR / 2)}${tag("v", said)}${tag("f", done > goal + half() * 2.5 ? 2 : done < goal - half() * 2 ? 0 : 1)}${same}`;
+      return `W${digits("r", shown * BAR / 2)}${digits("p", done * BAR / 2)}${tag("v", said)}${tag("f", done > goal + half() * 2.5 ? 2 : done < goal - half() * 2 ? 0 : 1)}${same}`;
     },
     draw(me) {
       const n = round(), w = half();
@@ -261,7 +261,7 @@ export function chop({ ease = 1, dish, step: which } = {}) {
   const marks = Array.from({ length: CUTS }, (_, i) => Math.round((0.15 + i * 0.174 + rand(-0.035, 0.035)) * PATH) / PATH);
   const goal = Math.round(rand(0.5, 0.8) * SALT) / SALT;
   const cuts = [];
-  let from, side = 0, beat = 0, knife = 0, rest = 0, pouring, salt = 0, seasoned, over = 0, said = 0, wide = 1, run = 0;
+  let from, side = 0, beat = 0, knife = 0, shown = 0, rest = 0, pouring, salt = 0, seasoned, over = 0, said = 0, wide = 1, run = 0;
   const n = () => Math.min(cuts.length - (rest ? 1 : 0), CUTS - 1), time = () => GLIDES[n()];
   const grade = (off, a, b, c, more = ease * wide) => (off <= a * more ? 100 : off <= b * more ? 70 : off <= c * more ? 35 : 0);
   const at = now => {
@@ -299,8 +299,8 @@ export function chop({ ease = 1, dish, step: which } = {}) {
       }
       if (cuts.length < CUTS) {
         const { place, leg } = at(me.now);
-        knife = place;
-        if (leg >= 1) begin(me, (leg + side) % 2);
+        knife = shown = place;
+        if (leg >= RUNS) begin(me, (leg + side) % 2);
         if (!input.tap) return undefined;
         const goalAt = marks[cuts.length], seen = moments(input, me).map(at), middle = seen[1], ticks = time() / 50;
         const best = seen.reduce((a, b) => (Math.abs(b.place - goalAt) < Math.abs(a.place - goalAt) ? b : a));
@@ -333,7 +333,7 @@ export function chop({ ease = 1, dish, step: which } = {}) {
       if (from === undefined) return `S${tag("i", 1)}${kind}${keysOf(me)}`;
       const same = marks.map((mark, i) => tag("m", i * 1000 + Math.round(mark * PATH), 4)).join("") + cuts.map((score, i) => tag("abcde"[i], star(score))).join("") + kind + keysOf(me);
       if (!seasoning()) {
-        if (rest) return `S${digits("p", knife * PATH / 2)}${tag("v", said)}${same}`;
+        if (rest) return `S${digits("r", shown * PATH / 2)}${digits("p", knife * PATH / 2)}${tag("v", said)}${same}`;
         return `S${tag("s", cuts.length)}${tag("h", side)}${tag("x", beat)}${tag("u", cuts.length)}${same}`;
       }
       const salted = `${digits("z", goal * SALT)}${tag("w", clamp(0.05 * ease * wide * SALT, 3, 11), 2)}`;

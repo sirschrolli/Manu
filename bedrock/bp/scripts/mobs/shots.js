@@ -7,16 +7,22 @@ import { every, guard, later, soon } from "../core/time.js";
 import { isMonster, valid } from "./foes.js";
 import { dust, sparks } from "./fx.js";
 import { sound } from "../core/fx.js";
-import { deal } from "./strike.js";
+import { norm, sub } from "../core/vec.js";
+import { deal, middle } from "./strike.js";
 import { placeForAWhile } from "../core/temporary.js";
 import { chill } from "./frost.js";
 
 const ID = "kingdomsatwar:monster_shot";
 /** Kennung des Geschosses -> { mob, kind, damage, hit(victim, at) } */
 const flying = new Map();
+/** Kennungen der Geschosse, die ein Schlag zurückschickt (`returns`, siehe unten). */
+const loose = new Set();
 
 const slow = (v, ticks, stage) => effect(v, "slowness", ticks, stage);
-/** Gestalt (Nummer der Eigenschaft look, siehe rp/render_controllers/monster_shot), Schwere, Farbe des Aufpralls, Klang, Wirkung auf Opfer und Ort. */
+/**
+ * Gestalt (Nummer der Eigenschaft look, siehe rp/render_controllers/monster_shot; `entity`: ein eigenes Wesen), Schwere, Farbe des Aufpralls, Klang, Wirkung auf
+ * Opfer und Ort. `returns`: Ein gut gezielter Schlag schickt es zurück.
+ */
 export const SHOTS = {
   MUD: { look: 0, color: 0x4a3a2a, sound: ["kingdomsatwar:entity.mire_shambler.splat", 1, 1], hit: v => (slow(v, 70, 1), effect(v, "blindness", 24)) },
   MAGMA: { look: 1, color: 0xff7a1a, glow: true, sound: ["item.firecharge.use", 1, 0.9], hit: v => v.setOnFire(5, true), ground: (at, dimension) => ignite(at, dimension) },
@@ -40,6 +46,7 @@ export const SHOTS = {
   THORN: { look: 15, gravity: 0.03, color: 0x5a7a2a, sound: ["block.cactus_flower.break", 1, 1.2] },
   KNIFE: { look: 25, gravity: 0.03, color: 0xc8c8d0, sound: ["item.trident.hit", 0.7, 1.5], land: "item.trident.hit_ground" },
   ICE: { look: 18, gravity: 0.04, color: 0xcfeeff, glow: true, sound: ["random.glass", 1.2, 0.7] },
+  SHARD: { entity: "kingdomsatwar:warden_shard", gravity: 0, inertia: 1, color: 0xc8a0ff, glow: true, sound: ["kingdomsatwar:entity.warden_shard.hit", 1, 1.05], hit: v => slow(v, 30, 1), returns: true },
 };
 export const gravity = kind => SHOTS[kind].gravity ?? 0.04;
 
@@ -66,7 +73,7 @@ export function shoot(mob, kind, from, velocity, damage, more = {}) {
   const form = SHOTS[kind];
   let shot;
   try {
-    shot = mob.dimension.spawnEntity(ID, from);
+    shot = mob.dimension.spawnEntity(form.entity ?? ID, from);
   } catch {
     return undefined;       // nicht geladen
   }
@@ -75,9 +82,10 @@ export function shoot(mob, kind, from, velocity, damage, more = {}) {
   if (look) shot.setProperty("kingdomsatwar:look", look);
   flight.owner = mob;
   flight.gravity = more.gravity ?? gravity(kind);
-  flight.airInertia = more.inertia ?? 0.99;
+  flight.airInertia = more.inertia ?? form.inertia ?? 0.99;
   flight.shoot(velocity);
   flying.set(shot.id, { shot, mob, kind, damage, form, born: system.currentTick, ...more });
+  if (form.returns) loose.add(shot.id);
   return shot;
 }
 
@@ -98,10 +106,11 @@ const burst = (dimension, at, form) => (form.glow ? sparks : dust)(dimension, at
 function finish(entry, at, dimension, victim) {
   const { shot, mob, form, damage } = entry;
   flying.delete(entry.id);
+  loose.delete(entry.id);
   burst(dimension, at, form);
   const [id, volume, pitch] = victim || !form.land ? form.sound : [form.land, 1, 1];
   sound(dimension, id, at, { volume, pitch: pitch * (0.9 + Math.random() * 0.2) });
-  if (victim && valid(victim) && !(isMonster(victim) && mob?.isValid && isMonster(mob) && victim.id !== entry.aim?.id)) {
+  if (victim && valid(victim) && !(entry.returned && victim.typeId === "minecraft:player") && !(isMonster(victim) && mob?.isValid && isMonster(mob) && victim.id !== entry.aim?.id)) {
     if (damage <= 0 || deal(mob, victim, damage, { shot })) (entry.hit ?? form.hit)?.(victim, at, entry);
   } else if (!victim) (entry.ground ?? form.ground)?.(at, dimension, entry);
   // (ist der Schütze inzwischen fort, bleibt es beim Treffer selbst)
@@ -120,6 +129,45 @@ world.afterEvents.projectileHitBlock.subscribe(guard("Geschoss schlägt ein", ev
   const id = event.projectile?.id, entry = flying.get(id);
   if (entry) finish({ ...entry, id }, event.location, event.dimension);
 }));
+
+// ------------------------------------------------------------------------------------------- Zurückschlagen
+// Wie der Feuerball des Ghasts: Wer im rechten Augenblick zuschlägt, schickt das Geschoss dorthin, wohin er blickt – ungefähr auf den Schützen gezielt, trifft es ihn.
+// Über einen Realm kommt der Hieb ein paar Ticks später an, als der Spieler ihn sieht; darum zählt auch einer, der eben erst war.
+const PARRY = 5, NEAR = 4.2, AIM = 0.97;
+/** Kennung des Spielers -> { player, tick } seines letzten Schlags. */
+const swung = new Map();
+function strikeBack(player, reach = NEAR) {
+  const eyes = player.getHeadLocation(), look = player.getViewDirection();
+  let hits = 0;
+  for (const id of loose) {
+    const entry = flying.get(id), { shot, mob } = entry ?? {};
+    if (!shot?.isValid) {
+      loose.delete(id);
+      continue;
+    }
+    const at = shot.location, d = sub(at, eyes), far = Math.hypot(d.x, d.y, d.z);
+    if (far > reach || shot.dimension.id !== player.dimension.id || far > 1.2 && (d.x * look.x + d.y * look.y + d.z * look.z) / far < 0.8) continue;
+    const v = shot.getVelocity(), speed = Math.max(1, Math.hypot(v.x, v.y, v.z)) * 1.4, home = mob?.isValid ? norm(sub(middle(mob, 0.6), at)) : look;
+    const way = home.x * look.x + home.y * look.y + home.z * look.z > AIM ? home : look, flight = shot.getComponent("minecraft:projectile");
+    flight.owner = player;
+    flight.shoot({ x: way.x * speed, y: way.y * speed, z: way.z * speed });
+    loose.delete(id);
+    Object.assign(entry, { mob: player, returned: true, damage: entry.damage * 2, born: system.currentTick });
+    sparks(player.dimension, at, entry.form.color, { count: 14, wide: 0.2, high: 0.2, speed: 3 });
+    sound(player.dimension, "game.player.attack.strong", at, { volume: 1, pitch: 1.4 });
+    sound(player.dimension, "chime.amethyst_block", at, { volume: 1.4, pitch: 1.6 });
+    hits++;
+  }
+  return hits;
+}
+world.afterEvents.playerSwingStart.subscribe(guard("Zurückschlagen", ({ player, swingSource }) => {
+  if (loose.size && /Attack|Mine/.test(swingSource) && !strikeBack(player)) swung.set(player.id, { player, tick: system.currentTick });
+}));
+every(1, () => {
+  if (!swung.size) return;
+  for (const [id, { player, tick }] of swung) if (!player.isValid || system.currentTick - tick > PARRY || strikeBack(player, 3)) swung.delete(id);
+}, "Zurückschlagen");
+
 /** Nach zehn Sekunden ist jeder Flug vorbei. */
 every(2, () => {
   for (const [id, entry] of flying) {

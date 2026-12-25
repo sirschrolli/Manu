@@ -1,14 +1,16 @@
 // Wesen des Ends und der Leere: Rissjäger (Phasensprung, Geheul), Chorusschlund (Ranken, Speien, wurzelt um), Zerrling (blinzelt), Splitterwächter
-// (schläft, bis jemand kommt) und Leerenschlund (saugt ein und beißt).
+// (ruht, bis jemand kommt, und kehrt danach an seinen Platz zurück) und Leerenschlund (saugt ein und beißt).
 import { system, world } from "@minecraft/server";
 import { play, pose } from "../../core/body.js";
+import { read, write } from "../../core/store.js";
 import { guard, later } from "../../core/time.js";
 import { chance, dist, facing, norm, rand, sub } from "../../core/vec.js";
+import { stopWalk, walkTo } from "../../core/walk.js";
 import { beast, fights } from "../fight.js";
 import { ground, dust, own, shock, slash, sparks } from "../fx.js";
 import { pace } from "../pace.js";
-import { lob, shoot } from "../shots.js";
-import { middle } from "../strike.js";
+import { lead, lob, shoot } from "../shots.js";
+import { knock, middle } from "../strike.js";
 import { behind, drag, due, effect, glide, hop, slow } from "./lib.js";
 
 const rift = (mob, count = 24) => dust(mob.dimension, middle(mob), 0x9a5af0, { count, wide: 0.5, high: 0.7, speed: 1.2 });
@@ -168,67 +170,100 @@ beast("kingdomsatwar:distortling", {
   struck: (f, victim) => void slow(victim, 50, 1),
 });
 
+// Der Splitterwächter ruht wie eine Statue, bis ihm jemand nahe kommt oder ihn schlägt. Ist der Kampf vorbei, geht er an seinen Platz zurück und ruht wieder.
+const HOME = "kaw:home", WAKE = 9, STARS = 0xe8dcff, MARBLE = 0xcfc8e0;
+/** Wer ruht, hat keine Ziele, dreht auch den Kopf nicht und lässt sich nicht schieben (Gruppe kaw:awake, tools/kaw/minds/shard_warden.json). */
+function wake(f, awake) {
+  const { mob } = f;
+  Object.assign(f.data, { awake, quiet: undefined });
+  mob.triggerEvent(awake ? "kaw:wake" : "kaw:rest");
+  pose(mob, "open", awake);
+  if (awake) pace(mob, "Schlaf");
+  else pace(mob, "Schlaf", 0);
+}
 const awaken = {
   clip: "awaken", windup: 34, cooldown: [0, 0], ready: () => false,
-  begin: f => own(f.mob, "awaken", 1.6),
-  act(f) {
-    f.data.awake = true;
-    pose(f.mob, "open", true);
-    pace(f.mob, "Schlaf");
-    return false;
+  begin(f) {
+    wake(f, true);
+    own(f.mob, "awaken", 1.6);
+    const at = middle(f.mob, 0.9);
+    sparks(f.dimension, at, STARS, { count: 24, wide: 0.6, high: 0.8, speed: 1.2 });
+    dust(f.dimension, middle(f.mob), MARBLE, { count: 30, wide: 0.7, high: 1, speed: 1, rise: -2 });
   },
+  act: () => false,
 };
 beast("kingdomsatwar:shard_warden", {
   sure: true, range: 28,
   arts: {
     awaken,
     slam: {
-      clip: "slam", windup: 15, recover: 12, cooldown: [70, 40], reach: [0, 3.6], ground: true,
-      begin: f => own(f.mob, "charge", 1.2),
+      clip: "slam", windup: 15, recover: 11, cooldown: [70, 40], reach: [0, 3.6], ground: true,
+      begin: f => own(f.mob, "charge", 1.2, 0.7),
       act(f) {
-        const at = f.beside(0, 0.8, 0);
-        own(f.mob, "slam", 1.6);
-        shock(f.dimension, at, 0xb060ff, { radius: 0.5, growth: 0.5, ticks: 10 });
-        for (const victim of f.within(at, 5)) f.strike(victim, [1.1 * Math.max(0.4, 1 - dist(victim.location, at) / 5), 0.6]);
+        const at = f.beside(0, 0.45, 0);
+        own(f.mob, "slam", 2, 0.75);
+        shock(f.dimension, at, 0xb060ff, { radius: 0.5, growth: 0.45, ticks: 9 });
+        sparks(f.dimension, at, STARS, { count: 30, wide: 1.8, high: 0.2, speed: 2.4 });
+        for (const victim of f.within(at, 4.5)) {
+          const share = Math.max(0.4, 1 - dist(victim.location, at) / 5);
+          if (victim.isOnGround || victim.location.y <= at.y + 1.5) f.strike(victim, [1.1 * share]) && knock(at, victim, 1.1 * share, 0.55 * share - 0.22);
+        }
         return false;
       },
     },
+    // Drei Splitter aus der erhobenen Hand; ein gut gezielter Schlag schickt sie zurück (../shots.js)
     volley: {
-      clip: "volley", windup: 20, recover: 9, cooldown: [80, 40], reach: [5, 22], sight: true, longest: 12,
-      begin: f => own(f.mob, "charge", 1.2),
+      clip: "volley", windup: 20, recover: 8, cooldown: [80, 40], reach: [5, 22], sight: true, longest: 12,
+      begin: f => own(f.mob, "charge", 1.4),
       act(f, t) {
         if (t % 5) return true;
-        const from = f.beside([-40, 0, 40][t / 5], 0.5, 1), to = middle(f.target), way = norm(sub(to, from));
-        shoot(f.mob, "VOID", from, { x: way.x * 1.15, y: way.y * 1.15 + 0.06, z: way.z * 1.15 }, 6, { gravity: 0.012 });
-        own(f.mob, "shoot", 1);
+        if (!f.target?.isValid) return false;
+        const nth = t / 5, from = f.beside(61, 0.5, 1.07), to = lead(f.target, dist(from, f.target.location) / 1.15 * 0.8, 0.7), way = sub(to, from);
+        const loose = 0.045 * Math.hypot(way.x, way.y, way.z) * (nth ? 1 : 0.2), some = () => rand(-0.5, 0.5) * loose;
+        const go = norm({ x: way.x + some(), y: way.y + some() / 2, z: way.z + some() });
+        shoot(f.mob, "SHARD", from, { x: go.x * 1.15, y: go.y * 1.15, z: go.z * 1.15 }, 6);
+        own(f.mob, "shoot", 1.4, 0.9 + nth * 0.12);
         return t < 10;
       },
     },
   },
   start(f) {
-    f.data.home = f.mob.location;
-    f.data.awake = false;
-    pace(f.mob, "Schlaf", 0);
+    const { mob } = f, at = mob.location;
+    if (!read(mob, HOME)) write(mob, HOME, { x: Math.floor(at.x) + 0.5, y: at.y, z: Math.floor(at.z) + 0.5 });
+    // (schlief die Welt ein, während er unterwegs war, geht er jetzt erst einmal heim)
+    wake(f, dist(at, read(mob, HOME)) > 2.5);
   },
-  think(f, foe, near) {
-    if (!f.data.awake) {
-      if (near <= 9 || foe && dist(f.mob.location, foe.location) <= 9) f.start(f.beast.arts.awaken, foe);
+  think(f, foe) {
+    const { mob, data } = f;
+    if (!data.awake) {
+      if (foe && f.distanceTo(foe) <= WAKE) f.start(f.beast.arts.awaken, foe);
       return false;
     }
-    if (foe) f.data.quiet = system.currentTick;
-    else if (system.currentTick - (f.data.quiet ??= system.currentTick) > 200) {
-      f.data.awake = false;
-      pose(f.mob, "open", false);
-      pace(f.mob, "Schlaf", 0);
+    if (foe) {
+      data.quiet = undefined;
+      stopWalk(mob);
+      return undefined;
+    }
+    const calm = system.currentTick - (data.quiet ??= system.currentTick), home = read(mob, HOME);
+    if (calm > 40 && dist(mob.location, home) > 2) walkTo(mob, home, { speed: 0.09, reach: 1, wait: 400 });
+    else if (calm > 200) {
+      stopWalk(mob);
+      own(mob, "awaken", 0.7, 0.6);
+      wake(f, false);
     }
     return undefined;
   },
-  // Ein Schlafender hat eine harte Schale; wer ihn schlägt, weckt ihn
+  // Ein Ruhender hat eine harte Schale; wer ihn schlägt, weckt ihn
   guard: (f, hit) => void (!f.data.awake && (hit.amount *= 0.5)),
   hurt(f, hit) {
     if (!f.data.awake && f.phase === "idle") f.start(f.beast.arts.awaken, hit.attacker);
   },
-  struck: f => void (f.phase === "idle" && play(f.mob, "attack")),
+  struck(f, victim) {
+    if (f.phase !== "idle") return;
+    play(f.mob, "attack");
+    own(f.mob, "slam", 0.8, 1.3);
+    if (victim.isValid) victim.applyImpulse({ x: 0, y: 0.35, z: 0 });
+  },
 });
 
 beast("kingdomsatwar:void_maw", {
