@@ -33,3 +33,14 @@ Aussehen und Bewegungen am Bildschirm prüft der Server nicht: Das zeigt erst ei
 | Rubin-/Saphirring, Rubin-/Saphiramulett, Runenarmreif, Drachenzahnkette | `dazu_kampf.py` (JEWELS), `hero/worn.js` (MEANS) | jeder Wert, Schaden an einem Drachen |
 | Symbole, 3D-Formen, Rüstung am Körper mit Busch, Finnen und Schulterplatten | `dazu_kampf_art.py`, `dazu_kampf_form.py`, `armor.py` | `anprobe.py --pruefen`, `haltung.py --pruefen`, `formelprobe.py` (400 von 400 Dateien gelesen) |
 | Rezepte, Reparatur, Schmiedegüte, Reiter, 212 Truhen, 5 Händler, Erfolge | `dazu_kampf.py`, `town.py`, `progress.py` | gebautes Paket, `tests/fortschritte.js`, `tests/craft_gear.js` |
+
+## Gegenprobe der Spielerseite (25.12., Java-Quelltext gegen Bedrock-Script gelesen)
+
+Waffenkammer, Verzauberungen, Pfeile, Fallen und Rüstungssätze stehen in `gegenprobe_be_magie.md`, `gegenprobe_be_handwerk.md` und `gegenprobe_be_dungeon.md`; hier nur, was dort fehlte.
+
+| Was | verglichen | gefunden |
+|---|---|---|
+| Schwerthieb | `Player.doSweepAttack`, `canPerformAction(SWORD_SWEEP)` | Den Rundschlag gab es nur mit Schwungschaden. Jetzt schwingt jeder volle Schwerthieb im Stehen weiter: ein Punkt für Ungeheuer daneben, Bogen und Klang; Hellebarde, Großschwert, Kriegshammer und Dolche nicht. Tiere, Endermen und Schweinezombies bleiben verschont (besser als in Java). |
+| Totem der Schatten | `relic/Totems.onVisibility` | „Feinde bemerken dich erst aus halber Entfernung“ fehlte; gilt jetzt für die Monster der Mod, die von Minecraft lassen sich darin nicht ändern. |
+| Kombo, Reiterhieb, eingelegte Lanze, Wurfwaffen, Runen, Waffenkraft, harte Regeln | `group/Combos`, `knight/*`, `rune/RuneEffects`, `rules/WeaponPower`, `rules/HardCombat` | Zahlen und Bedingungen gleich |
+| Schlagtempo | `attack_speed` | Bedrock kennt kein Ausholen: Ein schnelles Schwert trifft bis zu zweimal statt 1,6-mal in der Sekunde. Nur schwere Waffen haben ihre Pause (so gewollt, wie bei den Schwertern von Minecraft in Bedrock). |

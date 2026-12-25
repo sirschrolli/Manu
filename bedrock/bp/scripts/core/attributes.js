@@ -4,7 +4,7 @@
 //   armor, toughness     Rüstung und Härte zum Getragenen dazu      armor_share  Anteil auf alle Rüstung zusammen (0.1 = +10 %)
 //   knockback            so viel weniger Rückstoß (0.3 = 30 %)      blast  dasselbe nur bei Explosionen      push  eigene Hiebe stoßen weiter
 //   reach                so viele Blöcke weiter trifft ein Hieb      build  so viele Blöcke weiter reicht die Hand (hebt Liegendes von dort auf)
-//   sweep                Anteil des Schadens, den ein Schwerthieb auch denen daneben tut      thorns  Anteil, den ein Angreifer zurückbekommt
+//   sweep                Anteil des Schadens, den ein Schwerthieb auch denen daneben tut (einen Punkt tut er immer)      thorns  Anteil, den ein Angreifer zurückbekommt
 //   burn                 so viel kürzer brennt man                  safe_fall  so viele Blöcke tiefer fällt man ohne Schaden
 //   step                 so viel höher steigt der Fuß (ab 0.4 ganze Blöcke, ohne zu springen)      surefoot  Seelensand und Honig bremsen weniger
 //   efficiency           wie Effizienz an jedem Werkzeug             submerged  unter Wasser abbauen (0.8 = wie an Land)
@@ -19,6 +19,7 @@ import { alive, healFactor, hurt } from "./combat.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { dim } from "./dark.js";
 import { everyone } from "./everyone.js";
+import { particle, sound } from "./fx.js";
 import { belongs } from "./owner.js";
 import { several } from "./several.js";
 import { jumpSteps, setStats, stat, swingOf } from "./stats.js";
@@ -113,15 +114,31 @@ afterDamage("Dornen", ({ target, attacker, melee, amount, quiet }) => {
 
 /** Darf ein Rundschlag dieses Wesen treffen? Nie Spieler, nie die Eigenen, keine Rüstungsständer. */
 const near = (player, entity) => alive(entity) && !isPlayer(entity) && entity.getComponent("minecraft:health") && entity.typeId !== "minecraft:armor_stand" && !belongs(entity, player);
+/** Diese schwingen auch in Java nicht zur Seite: Hellebarde, Kriegshammer, Großschwert und Dolche können dafür etwas anderes. (Den Khopesch schwingt gear/blades.js.) */
+const STRAIGHT = /:(steel_halberd|draconium_warhammer|abyssite_greatsword|khopesh|\w+_dagger)$/;
+/** Friedlich, solange ihnen niemand etwas tut: Ein Bogen, der einem anderen gilt, reizt sie nicht. */
+const CALM = /:(zombie_pigman|enderman)$/;
+/** Schneller als so (Ticks) holt niemand wieder voll aus. */
+const SWING = 10;
+/**
+ * Wie in Java schwingt ein voller Schwerthieb im Stehen weiter und trifft, was daneben steht: ein Punkt Schaden, mit Schwungschaden (Talent, Khopesch …)
+ * dazu dessen Anteil. Kein Sprinten, kein Sprungschlag. Anders als in Java bleibt verschont, was nur zufällig danebensteht: Ohne Schwungschaden trifft es
+ * Ungeheuer und die Artgenossen des Ziels, und Endermen wie Schweinezombies reizt er nie nebenbei.
+ */
 afterDamage("Rundschlag", hit => {
-  const { attacker: player, target, melee, scripted } = hit;
-  if (scripted || !melee || !isPlayer(player)) return;
-  const share = stat(player, "sweep");
-  if (share <= 0 || player.isSprinting || !player.isOnGround || !hit.weapon?.hasTag("minecraft:is_sword")) return;
-  const others = player.dimension.getEntities({ location: target.location, maxDistance: 1.8 }).filter(e => e.id !== target.id && near(player, e));
+  const { attacker: player, target, melee, scripted, now } = hit;
+  if (scripted || !melee || !isPlayer(player) || player.isSprinting || !player.isOnGround || !hit.weapon?.hasTag("minecraft:is_sword") || STRAIGHT.test(hit.weapon.typeId)) return;
+  const own = state(player), share = stat(player, "sweep"), { dimension } = player;
+  if (now - (own.swept ?? -SWING) < SWING) return;
+  own.swept = now;
+  const others = dimension.getEntities({ location: target.location, maxDistance: 1.8 })
+    .filter(e => e.id !== target.id && near(player, e) && (e.typeId === target.typeId || !CALM.test(e.typeId) && (share > 0 || e.matches({ families: ["monster"] }))));
   // Sein Teil vom bloßen Hieb: Lage, Legende und Kräfte rechnet jeder dieser Treffer für sein Ziel selbst (wie in Java)
-  const damage = 1 + share * swingOf(player);
+  const damage = share > 0 ? 1 + share * swingOf(player) : 1;
   for (const other of others.slice(0, 6)) hurt(other, damage, player, Cause.entityAttack, { quiet: true });
+  const yaw = player.getRotation().y * Math.PI / 180, { x, y, z } = player.location;
+  particle(dimension, "sweep_attack", { x: x - Math.sin(yaw), y: y + 1, z: z + Math.cos(yaw) });
+  sound(dimension, "SoundEvents.PLAYER_ATTACK_SWEEP", player.location, { volume: 0.7 });
 });
 
 // ------------------------------------------------------------------------------------------------ Reichweite

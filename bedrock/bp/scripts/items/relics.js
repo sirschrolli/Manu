@@ -20,6 +20,7 @@ import { belongs } from "../core/owner.js";
 import { setStats } from "../core/stats.js";
 import { join, t, tell, title } from "../core/text.js";
 import { every, guard, now, soon } from "../core/time.js";
+import { unseen } from "../core/unseen.js";
 import { away, body, burn, foe, hostile, near } from "../gear/lib.js";
 import { forget } from "../mobs/foes.js";
 import { isFirm } from "../world/ground.js";
@@ -33,7 +34,7 @@ const LASTING = 20 * 60 * 60;
 
 /**
  * Name -> { color, health: so viel Leben nach der Rettung (−1: alles), effects: [Zustand, Sekunden, Stufe], stats: Werte in der zweiten Hand,
- * aura: Zustand dort, charges: so oft hält es }
+ * aura: Zustand dort, unseen: Feinde bemerken ihn erst aus diesem Teil der Entfernung, charges: so oft hält es }
  */
 export const TOTEMS = {
   ember: { color: "§6", health: 16, aura: "fire_resistance", effects: [["regeneration", 20, 1], ["fire_resistance", 120, 0], ["absorption", 30, 1]] },
@@ -43,7 +44,7 @@ export const TOTEMS = {
   stone: { color: "§7", health: 20, stats: { armor: 3, toughness: 2, knockback: 0.4 }, effects: [["regeneration", 20, 1], ["absorption", 60, 4], ["resistance", 8, 2]] },
   grove: { color: "§a", health: 24, effects: [["regeneration", 30, 2], ["saturation", 1, 3]] },
   tide: { color: "§3", health: 16, aura: "conduit_power", stats: { swim: 0.5 }, effects: [["regeneration", 20, 1], ["conduit_power", 180, 0], ["water_breathing", 180, 0]] },
-  shadow: { color: "§5", health: 16, aura: "night_vision", effects: [["regeneration", 20, 1], ["invisibility", 20, 0], ["speed", 20, 1]] },
+  shadow: { color: "§5", health: 16, aura: "night_vision", unseen: 0.5, effects: [["regeneration", 20, 1], ["invisibility", 20, 0], ["speed", 20, 1]] },
   void: { color: "§9", health: 16, stats: { safe_fall: 10000 }, effects: [["regeneration", 20, 1], ["slow_falling", 30, 0]] },
   creator: { color: "§e", health: -1, stats: { health: 10 }, charges: 3, effects: [["regeneration", 30, 2], ["absorption", 120, 4], ["resistance", 30, 1], ["fire_resistance", 120, 0]] },
 };
@@ -74,6 +75,7 @@ every(20, () => {
     if (held.get(player.id) !== name) {
       held.set(player.id, name);
       setStats(player, "totem", kind?.stats);
+      unseen(player, "totem", kind?.unseen);
     }
     if (!kind) continue;
     if (kind.aura) {

@@ -24,6 +24,7 @@ probe("totems", async ({ ok, equal, player, dimension, at, wait }) => {
     await wait(24);
     for (const [key, value] of Object.entries(kind.stats ?? {})) ok(Math.abs(stat(me, key) - value) < 1e-6, `${name}: ${key} ${stat(me, key)} statt ${value}`);
     if (kind.aura) ok(me.getEffect(kind.aura), `${name}: ${kind.aura} in der zweiten Hand`);
+    ok(me.hasTag("kaw_dim_52") === !!kind.unseen, `${name}: ${kind.unseen ? "Feinde bemerken ihn zu früh" : "verbirgt, was es nicht soll"}`);
     // ein Feind daneben, dann der tödliche Treffer
     const foe = dimension.spawnEntity("minecraft:husk", { x: at.x + 3.5, y: at.y, z: at.z + 0.5 });
     foe.addEffect("slowness", 400, { amplifier: 5, showParticles: false });

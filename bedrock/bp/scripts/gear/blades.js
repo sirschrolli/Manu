@@ -2,6 +2,7 @@
 // Klassen der Java-Mod: Blades, Moonsilver, die Funde aus den Dungeons (dungeon/spoils), die Waffen der Bestien, die Waffenkammer.
 import { system } from "@minecraft/server";
 import { alive, heal } from "../core/combat.js";
+import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { BREAKS } from "../data/magic.js";
 import { burstOf, flatOf, ringOf, shake } from "../magic/fx.js";
@@ -189,7 +190,7 @@ gearItem("khopesh", {
     const ids = near(dimension, target.location, 1.4, 1, e => e.id !== target.id && foe(player, e));
     for (const other of ids) {
       if (Math.hypot(other.location.x - player.location.x, other.location.z - player.location.z) > 3.5) continue;
-      strike(other, power(other, 1 + baseDamage(stack) * 0.5), player);
+      strike(other, power(other, 1 + baseDamage(stack) * (0.5 + stat(player, "sweep"))), player);
       const dir = ahead(player);
       shove(other, dir.x * 0.4, 0.1, dir.z * 0.4);
     }

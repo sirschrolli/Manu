@@ -226,8 +226,8 @@ class Dazu:
             if lore is not None:
                 lines = [{"translate": f"lore.{MOD}.{new}.{i + 1}", "color": "#A0A0A0", "italic": False} for i in range(len(lore))]
                 value["components"]["minecraft:lore"] = lines
-                if "tooltip" in value:
-                    value["tooltip"] = [t for t in value["tooltip"] if not (isinstance(t, dict) and str(t.get("translate", "")).startswith("lore."))]
+                rest = [t for t in value.get("tooltip", []) if not (isinstance(t, dict) and str(t.get("translate", "")).startswith("lore."))]
+                value["tooltip"] = lines + rest          # (die Beschreibung im Spiel entsteht aus dem Tooltip)
                 for i, (german, english) in enumerate(lore):
                     self.text(f"lore.{MOD}.{new}.{i + 1}", german, english)
             merge(value, copy.deepcopy(item or {}))

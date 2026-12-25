@@ -8,7 +8,7 @@ import { actionbar, t } from "../core/text.js";
 import { later, soon } from "../core/time.js";
 import { dragon } from "../craft/gear.js";
 import { bubble, burstOf, flatOf, lineOf, ringOf, sprayOf } from "../magic/fx.js";
-import { ahead, aimed, away, body, burn, cone, eyes, fx, isPlayer, ready, roll, snd, strike } from "./lib.js";
+import { ahead, aimed, away, body, burn, cone, fx, isPlayer, ready, roll, snd, strike } from "./lib.js";
 import { gearItem } from "./use.js";
 
 const up = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });

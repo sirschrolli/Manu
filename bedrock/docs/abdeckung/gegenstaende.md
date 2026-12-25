@@ -8,7 +8,7 @@
 | Golems und Wichtel | fertig | Die Gestalt (Land, Farbe des Schals, Mütze der Wichtel) wählt jedes Gerät selbst: Bedrock lässt an Minecrafts Wesen keine eigenen Angaben zu. Eisenwächter gehen nicht zu Fuß ins Dorf zurück, wenn sie sich verlaufen haben: Ungesehen stehen sie wieder am Platz. |
 | Das Nether-Volk | fertig | Nur Schreinlinge (siebzehn Farben, an jeder Wand, Deckel) und der Sternenfresser: Seine Hals- und Schwanzglieder sehen alle gleich aus, und die Sterne leuchten nicht eigens – das Spiel setzt seinen Drachen selbst zusammen. |
 | Köpfe und Schädel | fertig | |
-| Totems und Äpfel der Macht (seit 0.80) | fertig | Beim Tod ein Titel mit Teilchen und Klang statt des großen Bilds. „Angriffstempo“ wird zu Schaden. Dass Feinde den Träger des Schattentotems später bemerken, kann ein Script nicht einstellen. |
+| Totems und Äpfel der Macht (seit 0.80) | fertig | Beim Tod ein Titel mit Teilchen und Klang statt des großen Bilds. „Angriffstempo“ wird zu Schaden. Den Träger des Schattentotems bemerken die Monster der Mod erst aus halber Entfernung; die von Minecraft lassen sich darin nicht ändern. |
 | Rüstungen in 3D (seit 0.95) | fertig | Die Kupferrüstung hat ein eigenes Bild: Wo Bedrock das seine hat, steht nirgends. |
 
 Von mir außerdem: getränkte Pfeile der eigenen Tränke, die Leuchtqualle im Eimer, Schatz-, See- und Sagenkarten, das gemeinsame Handelsfenster.
