@@ -147,6 +147,10 @@ function clothes(player) {
     player.runCommand(`replaceitem entity @s slot.armor.body 0 kingdomsatwar:outfit 1 ${data}`);
     tell(player, "§7Schau dich jetzt von hinten an (Ansicht wechseln).");
   };
+  const over = data => () => {
+    player.getComponent("minecraft:equippable").setEquipment("Chest", new ItemStack("minecraft:iron_chestplate"));
+    put(data)();
+  };
   const wings = data => () => {
     player.getComponent("minecraft:equippable").setEquipment("Chest", new ItemStack("minecraft:elytra"));
     put(data)();
@@ -154,7 +158,7 @@ function clothes(player) {
   };
   return list(player, {
     title: "Umhang, Rucksack, Schwingen", entries: [
-      { text: "Kapuze, Wappenrock und Umhang", run: put(343) }, { text: "Rucksack", run: put(7452) }, { text: "Großer Rucksack", run: put(14904) },
+      { text: "Kapuze, Wappenrock und Umhang", run: put(343) }, { text: "Dasselbe über einem Brustpanzer", run: over(343) }, { text: "Rucksack", run: put(7452) }, { text: "Großer Rucksack", run: put(14904) },
       { text: "Feenschwingen (gleiten)", run: wings(5832) }, { text: "Schwingen des Schöpfers (gleiten)", run: wings(7128) },
       { text: "Alles ablegen", run: () => {
         const worn = player.getComponent("minecraft:equippable");

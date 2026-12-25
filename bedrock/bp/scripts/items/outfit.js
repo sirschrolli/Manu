@@ -3,8 +3,9 @@
 //   wear(player, "cloak", stapel)      anziehen, die Farbe kommt vom Gegenstand; ohne Stapel: ausziehen (hood, tabard, cloak, pack)
 //   wearing(player)                    { hood, tabard, cloak, pack } – 0: nichts, bei Kleidern 1: ungefärbt, 2 bis 17: Farben, Rucksack 1 oder 2: groß
 //
-// Spieler haben einen Platz, den kein Fenster zeigt (slot.armor.body). Dort liegt ein Kleider-Teil, und sein Schadenswert sagt, was zu sehen ist;
-// das Attachable liest ihn (tools/kaw/armor.py, CODE). Jeder Treffer nutzt das Teil um eins ab, darum wird es danach neu hingelegt.
+// Spieler haben einen Platz, den kein Fenster zeigt (slot.armor.body). Dort liegt ein Kleider-Teil, und sein Schadenswert sagt, was zu sehen ist
+// (tools/kaw/armor.py, CODE). Wer einen Brustpanzer oder Schwingen trägt, bei dem zeichnet dessen Anbauteil die Kleider mit; sonst tut es das
+// Kleider-Teil selbst, falls das Gerät diesen Platz zeichnet. Jeder Treffer nutzt das Teil um eins ab, darum wird es danach neu hingelegt.
 import { afterDamage } from "../core/damage.js";
 import { onJoin } from "../core/stats.js";
 import { read, write } from "../core/store.js";

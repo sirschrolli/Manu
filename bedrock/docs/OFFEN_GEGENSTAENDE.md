@@ -25,8 +25,9 @@ ihnen zu einem größeren System gehört, steht dort. Offen ist nichts mehr: Jed
 ## Schnittstellen
 
 **Kleider am Leib** – `items/outfit.js`: `wear(player, "hood" | "tabard" | "cloak" | "pack", stapel)` zieht an (die Farbe kommt vom Gegenstand), ohne
-Stapel aus; `wearing(player)` sagt, was er trägt. Das Modul merkt es sich selbst, auch über Tod und Neustart. Gezeichnet wird es von einem unsichtbar
-getragenen Teil (`kingdomsatwar:outfit` in `slot.armor.body`), dessen Schadenswert die Angaben enthält.
+Stapel aus; `wearing(player)` sagt, was er trägt. Das Modul merkt es sich selbst, auch über Tod und Neustart. Was zu sehen ist, steht als Zahl im
+Schadenswert eines Teils, das kein Fenster zeigt (`kingdomsatwar:outfit` in `slot.armor.body`). Gezeichnet wird es vom Brustpanzer, wenn einer getragen
+wird (unsere, die von Minecraft, Schwingen, Elytra – `Armor.clothe` in `tools/kaw/armor.py`), sonst vom Kleider-Teil selbst; nie von beiden.
 
 **Schwingen** – Bedrock gleitet nur mit `minecraft:elytra`, und sie müssen im Brustplatz liegen, bevor man in der Luft springt. Fällt jemand mit unseren
 Schwingen, tauscht `gear/wings.js` sie gegen Elytren (`pack`/`unpack` aus `items/stack.js` merken sich das Stück als Eigenschaft daran) und nach der
@@ -75,5 +76,9 @@ Wer danach drankommt, fragt nicht mehr, ob jemand gerettet wurde. Nachricht: `sa
   (mit `--pruefen` nur die größte Abweichung); `haltung.py PAKET BILD.png steel_sword --schlag` zeigt sechs Augenblicke eines Schlags.
 - Nur auf einem echten Gerät zu sehen: dass ein Attachable mitten im Schlag `variable.attack_time` des Spielers liest (`c.owning_entity->v.…`, so macht es
   der Speer von Minecraft mit seinen Werten). Läse es sie nicht, schlüge die Waffe wie vor 1.0.3 mit der Faust.
+- Kleider ohne Brustpanzer: Ob ein Gerät den Platz `slot.armor.body` bei Spielern zeichnet, steht nirgends sicher (Mojang nennt ihn für `minecraft:attachable`
+  und für Spieler, zeigt aber kein Beispiel). Dass der Wert darin ankommt, zeigt der Film vom 24.12. (5,3 bis 7,4 s: Die Elytra im Gleitflug trägt die
+  Schwingen des Schöpfers, das steht nur dort). Blick am Gerät: Rucksack anlegen, keinen Brustpanzer, von außen ansehen. Ist nichts zu sehen, bleibt für den
+  leeren Brustplatz nur ein sichtbares Stück „Kleidung“ darin (ohne Schutz, macht jedem Brustpanzer Platz).
 - `tools/pruefe_gegenstaende.py PAKET` prüft Rezepte, Beute, Bilder, Texte und Attachables auf Kennungen, die es nicht gibt.
 - Proben: `outfit`, `shots`, `potions`, `stack` (`tests/items.js`), `effects`.

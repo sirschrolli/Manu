@@ -39,8 +39,9 @@ STATES = {"stand": ("stand", "ground", {"life_time": .4}), "walk": ("stand", "gr
           "air": ("air", "air", {"life_time": .15}), "air2": ("air", "air", {"life_time": .55}), "fall": ("air", "air", {"life_time": .15, "vertical_speed": -20.0, "cape_flap_amount": .8}),
           "glide": ("glide", "glide", {"life_time": .1, "movement_direction": -.15}), "dive": ("glide", "glide", {"life_time": .1, "movement_direction": -.95, "pitch": 55}),
           "swim": ("swim", "swim", {"life_time": .3}), "ride": ("ride", "ride", {"life_time": .4, "cape_flap_amount": .1}), "sleep": ("sleep", "sleep", {"life_time": .4})}
+CHEST = "is_item_name_any(slot.armor.chest)"          # sitzt im Brustplatz etwas, das die Kleider mitzeichnet?
 REST = {"life_time": 0.0, "modified_move_speed": 0.0, "modified_distance_moved": 0.0, "cape_flap_amount": 0.0, "vertical_speed": 0.0, "movement_direction": 0.0, "position_delta": 0.0, "swim_amount": 1.0,
-        "is_enchanted": 0.0, "has_head_gear": 0.0, "has_armor_slot": 0.0, "armor_damage_slot": 0.0, "item_slot": "chest", "is_first_person": 0.0, "attack_time": 0.0}
+        "is_enchanted": 0.0, "has_head_gear": 0.0, CHEST: 0.0, "has_armor_slot": 0.0, "armor_damage_slot": 0.0, "item_slot": "chest", "is_first_person": 0.0, "attack_time": 0.0}
 #: die Knochen des Spielers in Bedrock: Name -> (hängt an, Drehpunkt)
 BONES = {"root": (None, (0, 0, 0)), "waist": ("root", (0, 12, 0)), "body": ("waist", (0, 24, 0)), "head": ("body", (0, 24, 0)), "rightArm": ("body", (-5, 22, 0)), "leftArm": ("body", (5, 22, 0)),
          "rightLeg": ("root", (-1.9, 12, 0)), "leftLeg": ("root", (1.9, 12, 0))}
@@ -442,6 +443,10 @@ def check(fitting: Fitting) -> None:
     worst, count = [], 0
     body = {b: (np.array(a, float), np.zeros(3), np.ones(3)) for b, a in POSE.items()}
 
+    loose = lambda bone: armor.CHAIN.fullmatch(bone.removeprefix("kaw_")) or armor.CAPE.fullmatch(bone.removeprefix("kaw_"))  # noqa: E731
+    moves = fitting.moves
+    stiff = fitting.moves = lambda *a: {b: v for b, v in moves(*a).items() if not loose(b)}          # Schweife, Büsche und Umhänge: in Java starr, hier wehen sie
+
     def compare(name, one, two):
         nonlocal count
         if not one:          # nur die flache Schicht oder die Gestalt der Elytren, beides vom Spiel selbst
@@ -454,18 +459,63 @@ def check(fitting: Fitting) -> None:
             continue
         asset, still = (gear.get("asset_id") or "").split(":")[-1], {}
         if name == "creator_wings":          # ganz offen und ohne Schlag
-            keep, fitting.moves = fitting.moves, lambda *_: {b: (np.array(c.get("rotation", (0, 0, 0)), float), np.array(c.get("position", (0, 0, 0)), float), np.ones(3))
+            fitting.moves = lambda *_: {b: (np.array(c.get("rotation", (0, 0, 0)), float), np.array(c.get("position", (0, 0, 0)), float), np.ones(3))
                                                              for b, c in wings.motion(wings.poses(armor.wing_tables())["glide"], wings.REST).items()}
             still = {"wide": 1, "still": 1}
         compare(name, fitting.java(name, gear["slot"], asset, POSE, still), [f for f in fitting.bedrock(name, body) if f[2].width > 1])
         if name == "creator_wings":
-            fitting.moves = keep
+            fitting.moves = stiff
     for state in OUTFITS:
         code = int(state["armor_damage_slot"])
         plain = {**state, "armor_damage_slot": code % 18 + 7452 * (code // 7452)}          # ohne Tücher: Die fallen in Bedrock in Bahnen
         compare(f"Kleider {state}", fitting.java("outfit", "body", "", POSE, plain), fitting.bedrock("outfit", body, "ground", plain))
+    fitting.moves = moves
+    wardrobe(fitting)
+    flight(fitting)
     worst.sort(reverse=True)
     print(f"{len(worst)} Teile, {count} Flächen; größte Abweichung in Bildpunkten:", worst[0], "Ecken mit falscher Farbe:", sum(w[1] for w in worst), [w for w in worst if w[1]][:5])
+
+
+def wardrobe(fitting: Fitting) -> None:
+    """Kleider über einem Brustpanzer zeichnet der Brustpanzer: genau das, was das Kleider-Teil allein zeichnete, und dieses schweigt dann."""
+    pieces_ = [f.relative_to(fitting.rp / "attachables").as_posix()[:-5] for f in sorted((fitting.rp / "attachables").rglob("*.json")) if "variable.tabard" in f.read_text(encoding="utf-8")]
+    pieces_.remove("outfit")
+    named = " ".join(fitting.attachable("outfit")["scripts"]["pre_animation"])
+    count, far = 0, 0.0
+    for name in pieces_:
+        d = fitting.attachable(name)
+        item = next(iter(d.get("item", {})), d["identifier"])
+        assert f"'{item}'" in named, f"{item} zeichnet Kleider, das Kleider-Teil weiß nichts davon"
+        cloaked = any("controller.render.kaw.outfit_cloak" in e for e in d["render_controllers"] if isinstance(e, dict))
+        for state in ("stand", "run", "sneak", "ride", "glide"):
+            kind, steer, values = STATES[state]
+            pose = stance(kind, {**REST, **values})
+            for look in OUTFITS:
+                env = {**values, **look, "has_armor_slot": 1.0}
+                if not cloaked:
+                    code = int(look["armor_damage_slot"])
+                    env["armor_damage_slot"] = code - 324 * (code // 324 % 23)          # ohne Umhang
+                alone, worn_, bare = fitting.bedrock("outfit", pose, steer, env), fitting.bedrock(name, pose, steer, env), fitting.bedrock(name, pose, steer, {**env, "armor_damage_slot": 0.0})
+                assert not fitting.bedrock("outfit", pose, steer, {**env, CHEST: 1.0}), f"{name}: doppelt gezeichnet"
+                extra = worn_[len(bare):]
+                assert len(extra) == len(alone), f"{name} {state}: {len(extra)} statt {len(alone)} Flächen"
+                if "animation.elytra.default" not in d["animations"].values():          # (Minecrafts Elytra macht alles an sich um ein Fünfzehntel größer)
+                    far = max([far, *(float(np.abs(a[0] - b[0]).max()) for a, b in zip(extra, alone))])
+                count += len(extra)
+    print(f"{len(pieces_)} Brustpanzer zeichnen die Kleider mit, {count} Flächen; größter Unterschied zum Kleider-Teil {far:.6f}, nie doppelt")
+
+
+def flight(fitting: Fitting) -> None:
+    """Im Flug steht die Elytra für unsere Schwingen (items/outfit.js: 17 + Nummer): Sie muss genauso aussehen wie das Paar, das man angelegt hat."""
+    far = 0.0
+    for number, name in enumerate(armor.WINGS):
+        for state in ("hop", "air", "fall", "glide", "dive"):
+            kind, steer, values = STATES[state]
+            env = {**values, "has_armor_slot": 1.0}
+            own, flown = (fitting.bedrock(n, stance(kind, {**REST, **env}), steer, {**env, "armor_damage_slot": code}) for n, code in ((name, 0.0), ("minecraft/elytra", 324.0 * (18 + number))))
+            assert len(own) == len(flown) and all(a[2] is b[2] for a, b in zip(own, flown)), f"{name}: sieht im Flug anders aus"
+            far = max([far, *(float(np.abs(a[0] - b[0]).max()) for a, b in zip(own, flown))])
+    print(f"{len(armor.WINGS)} Paar Schwingen im Flug wie am Rücken, größter Unterschied {far:.6f}")
 
 
 def main() -> None:
@@ -496,8 +546,10 @@ def main() -> None:
                 found = [("outfit", "body", "")] if name == "outfit" else pieces(fitting, name)
                 assert found, name
                 java += found
-            if any(name.endswith("chestplate") for name, _, _ in java):
-                extra["has_armor_slot"] = 1.0
+            if any(slot == "chest" for _, slot, _ in java):
+                extra |= {"has_armor_slot": 1.0, CHEST: 1.0}
+            if any(slot == "head" for _, slot, _ in java):          # unter einem Helm keine Kapuze
+                extra["has_head_gear"] = 1.0
             for name, slot, asset in java:
                 faces += fitting.flat(name, slot, pose) + fitting.bedrock(name, pose, steer, {**values, **extra})
                 before += (fitting.plain(name, slot, old) if slot in armor.SLOTS else []) + fitting.java(name, slot, asset, old, {**values, **JAVA_STATES.get(state, {}), **extra})

@@ -367,6 +367,16 @@ class Checker:
         quiet.scope("", d, (self.theirs,), set(), None, context)
         return {line.rsplit("variable.", 1)[1].split(".")[0] for line in quiet.problems["Variable setzt niemand"]}
 
+    def check_noises(self) -> None:
+        """Klänge an Gegenständen: Ab Format 1.26.50 gelten nur Namen aus sound_definitions.json. Die Ereignisse aus sounds.json (item.iron_spear.use) blieben stumm."""
+        known = {*self.ours.sounds, *self.theirs.sounds}
+        for file in sorted((self.bp / "items").rglob("*.json")):
+            parts = load(file)["minecraft:item"]["components"]
+            named = [*parts.get("minecraft:swing_sounds", {}).values(), *(parts.get(c, {}).get(k) for c, k in (("minecraft:use_modifiers", "start_sound"), ("minecraft:record", "sound_event")))]
+            for name in named:
+                if name and name not in known:
+                    self.fail("Klang gibt es nicht", f"{file.stem}: {name}")
+
     def check_moves(self) -> None:
         """Bewegungen, an denen das Spiel scheitert: Es verwirft dann die ganze Datei. So lagen in 1.0.3 alle Gegenstände falsch in der Hand."""
         for name, move in self.ours.animations.items():
@@ -613,6 +623,7 @@ class Checker:
 
     def run(self) -> dict:
         self.check_moves()
+        self.check_noises()
         self.check_looks()
         self.check_particles()
         self.check_blocks()

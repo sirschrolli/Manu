@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image
 
-from . import attach, dazu_kampf_form, swing, wings
+from . import attach, dazu_kampf_form, swing, wingart, wings
 from .common import MOD, ROOT
 from .entity_looks import CUTOUT, GLOWING, Pictures
 from .itemrender import display_matrix, move, scaled, turn
@@ -118,9 +118,14 @@ def wing_tables() -> dict:
 
 def creator_wings() -> tuple:
     """Zwei Flügel aus einzelnen Federn: (Teil am Leib, Bewegungen). Maße und Bild aus der Java-Mod, Haltungen in wings.py."""
-    tables, root = wing_tables(), Part("body")
-    wings.model(root, tables, wings.REST)
-    return root, wings.animations(tables) | {"above": above("kaw_wing_l0", "kaw_wing_r0")}
+    root = Part("body")
+    wings.model(root, wing_tables(), wings.REST)
+    return root, wing_moves()
+
+
+def wing_moves() -> dict:
+    """Name -> Bewegung, für alle fünf Paar Schwingen dieselben."""
+    return wings.animations(wing_tables()) | {"above": above("kaw_wing_l0", "kaw_wing_r0")}
 
 
 def ring(part: Part, count: int, radius: float, box) -> None:
@@ -266,25 +271,27 @@ def cloth_moves() -> dict:
     wave, leg = wings.wave, "variable.leg"
     return {
         # über einem Brustpanzer liegt alles etwas weiter außen, der Umhang auch über einem Wappenrock
-        "fit": {"loop": True, "bones": {
+        "cloth_fit": {"loop": True, "bones": {
             **still("cloak", position=[0, f"{ARMORED} * 0.48", f"{ARMORED} * 1.05 + (variable.tabard > 0.0) * 0.9"]), **still("front", position=[0, 0, f"{ARMORED} * -0.95"]),
             **still("behind", position=[0, 0, f"{ARMORED} * 0.95"]), **still("straps", position=[0, ARMORED, 0], scale=[1, 1, f"1.0 + {ARMORED} * 0.34"]),
             **still("collar", scale=f"1.0 - {ARMORED}"), **{k: v for name in PACKS for k, v in still(name, position=[0, 0, ARMORED]).items()}}},
-        "stand": fall((f"6.0 + query.cape_flap_amount * 78.0 + {wave(.8, 70)}", f"query.cape_flap_amount * 14.0 + {leg} * 0.2 + {wave(1.4, 70, 50)}",
+        "cloth_stand": fall((f"6.0 + query.cape_flap_amount * 78.0 + {wave(.8, 70)}", f"query.cape_flap_amount * 14.0 + {leg} * 0.2 + {wave(1.4, 70, 50)}",
                        f"query.cape_flap_amount * 10.0 + {leg} * 0.2 + {wave(2, 70, 100)}"),
                       (0, f"{leg} * -0.92 - 0.5 - {wave(.8, 85)}"), (0, f"{leg} * 0.92 + 0.5 + {wave(.8, 85, 60)}")),
         # geduckt beugt sich der Leib vor, die Beine stehen: Am Rücken liegt das Tuch an, ab der Hüfte hängt es senkrecht
-        "sneak": fall((f"3.0 + query.cape_flap_amount * 40.0 + {wave(.6, 70)}", f"{leg} * 0.3 - 12.0", f"{leg} * 0.4 - 14.0 + {wave(1.5, 70, 80)}"),
+        "cloth_sneak": fall((f"3.0 + query.cape_flap_amount * 40.0 + {wave(.6, 70)}", f"{leg} * 0.3 - 12.0", f"{leg} * 0.4 - 14.0 + {wave(1.5, 70, 80)}"),
                       (0, f"-28.5 - {leg} * 0.92"), (0, f"{leg} * 0.92 - 26.0")),
         # im Sattel liegt es vorn auf den Schenkeln, hinten über dem Reittier
-        "ride": fall((f"8.0 + query.cape_flap_amount * 60.0 + {wave(1.2, 110)}", f"14.0 + {wave(1.5, 110, 60)}", f"34.0 + {wave(2, 110, 110)}"), (0, "-76.0"), (0, f"48.0 + {wave(1, 110)}")),
-        "swim": fall((f"9.0 + {wave(5, 190)}", wave(8, 190, 60), wave(11, 190, 120)), (0, f"-4.0 - {wave(4, 190)}"), (0, f"6.0 + {wave(5, 190, 60)}")),
-        "glide": fall((f"8.0 + {wave(3, 760)}", wave(5, 760, 70), wave(8, 760, 140)), (0, f"2.0 + {wave(3, 700)}"), (0, f"6.0 + {wave(5, 760, 70)}")),
-        "sleep": fall((-1, 0, 0), (0, 0), (0, 0))}
+        "cloth_ride": fall((f"8.0 + query.cape_flap_amount * 60.0 + {wave(1.2, 110)}", f"14.0 + {wave(1.5, 110, 60)}", f"34.0 + {wave(2, 110, 110)}"), (0, "-76.0"), (0, f"48.0 + {wave(1, 110)}")),
+        "cloth_swim": fall((f"9.0 + {wave(5, 190)}", wave(8, 190, 60), wave(11, 190, 120)), (0, f"-4.0 - {wave(4, 190)}"), (0, f"6.0 + {wave(5, 190, 60)}")),
+        "cloth_glide": fall((f"8.0 + {wave(3, 760)}", wave(5, 760, 70), wave(8, 760, 140)), (0, f"2.0 + {wave(3, 700)}"), (0, f"6.0 + {wave(5, 760, 70)}")),
+        "cloth_sleep": fall((-1, 0, 0), (0, 0), (0, 0))}
 
 
-#: was die Kleider in jedem Zustand spielen (dazu immer „fit“)
-CLOTHS = {"ground": ["stand"], "sneak": ["sneak"], "ride": ["ride"], "swim": ["swim"], "glide": ["glide"], "sleep": ["sleep"]}
+#: was die Kleider in jedem Zustand spielen (dazu immer „cloth_fit“)
+CLOTHS = {"ground": ["cloth_stand"], **{state: [f"cloth_{state}"] for state in ("sneak", "ride", "swim", "glide", "sleep")}}
+#: nie vor den eigenen Augen, und nicht an einem Brustpanzer, den man in der Hand hält (ohne Antwort des Spiels bleibt es zu sehen)
+SEEN = "!context.is_first_person && !(c.item_slot == 'main_hand' || c.item_slot == 'off_hand')"
 
 
 def outfit_parts() -> dict:
@@ -463,6 +470,7 @@ class Armor:
         self.ctx, self.equipment, self.pictures = ctx, equipment, Pictures(ctx)
         self.controllers, self.animations, self.sheets, self.done, self.steering = equipment.controllers, equipment.holds.animations, {}, [], {}
         self.shapes = set()          # schon geschriebene Modelle: Spieler und Rüstungsständer teilen sie sich
+        self.covered = []          # Brustpanzer, die auch die Kleider zeichnen
         root, self.size = read_geometry("ArmorPartsGeometry")
         self.parts = {p.name: p for p in root.parts}
         self.sets = java_table("armor/ArmorPartsLayer.java", "SETS")
@@ -592,21 +600,29 @@ class Armor:
                 self.add_parts(d, f"{group}_{slot}", parts, self.size, self.sheet("armor_parts", "armor_parts"))
         if slot == "head" and asset.endswith("crown"):          # unter einer Krone bleibt das Haar zu sehen
             d["scripts"]["parent_setup"] = "variable.helmet_layer_visible = 1.0;"
+        if slot == "chest":
+            self.clothe(d, name not in CAPED)
         self.write(name, d)
 
 
     # ---- was eine eigene Gestalt hat
-    def single(self, name: str, geometry: dict, textures: dict, material: str, moves=None, setup=None, states=None, start=None) -> None:
-        """Ein Teil, das nur aus seiner eigenen Geometrie besteht. `moves`: Name -> Bewegung; `states`: Zustand -> welche davon dann laufen (sonst immer)."""
+    def single(self, name: str, geometry: dict, textures: dict, material: str, moves=None, setup=None, states=None, start=None, like="", more=None) -> None:
+        """Ein Teil, das nur aus seiner eigenen Geometrie besteht. `moves`: Name -> Bewegung; `states`: Zustand -> welche davon dann laufen (sonst immer);
+        `like`: wessen Bewegungen es sind, wenn mehrere dieselben haben; `more`: eine eigene, die dazu immer läuft."""
         d = {"identifier": f"{MOD}:{name}", "materials": {"default": material, "enchanted": "entity_alphatest_glint"}, "textures": {**textures, "enchanted": SPARKLE},
              "geometry": {"default": geometry["description"]["identifier"]}, "scripts": {}, "render_controllers": ["controller.render.kaw.item"]}
         self.ctx.write("rp", f"models/entity/armor/{name}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [geometry]})
         if setup:
             d["scripts"]["parent_setup"] = setup
         if moves:
-            d["animations"], d["scripts"]["animate"] = self.moving(name, moves, states, start)
-        if "above" in (moves or {}):
+            d["animations"], d["scripts"]["animate"] = self.moving(like or name, moves, states, start)
+        if more:
+            extra, plays = self.moving(name, {"more": more})
+            d["animations"] |= extra
+            d["scripts"]["animate"] += plays
+        if "above" in (moves or {}):          # Schwingen
             d["scripts"]["pre_animation"] = list(UNDER)
+            self.clothe(d, False)
         self.write(name, d)
 
     def moving(self, name: str, moves: dict, states=None, start=None) -> tuple:
@@ -654,40 +670,40 @@ class Armor:
         self.single(name, geometry, {"default": path, "plain": path}, GLOWING if sheet.glows else CUTOUT, setup="variable.helmet_layer_visible = 1.0;")
 
     def wings(self, name: str) -> None:
-        """Schwingen wie Elytren: Gestalt und Bewegung vom Spiel, das Bild von uns."""
-        d = {"identifier": f"{MOD}:{name}", "materials": {"default": "elytra", "enchanted": "elytra_glint"},
-             "textures": {"default": self.picture("wings", name), "enchanted": SPARKLE}, "geometry": {"default": "geometry.elytra"},
-             "animations": {"default_controller": "controller.animation.elytra.default", **{k: f"animation.elytra.{k}" for k in ("default", "gliding", "sneaking", "sleeping", "swimming")},
-                            "above": "animation.kaw.worn.elytra.above"},
-             "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "pre_animation": list(UNDER), "animate": ["default_controller", "above"]},
-             "render_controllers": ["controller.render.armor"]}          # wie die Elytren
-        self.write(name, d)
-
+        """Vier Paar Schwingen, die in Java gefärbte Elytren sind: eigene Gestalt und eigenes Bild (wingart.py), Bewegungen wie die des Schöpfers."""
+        if not hasattr(self, "feathers"):
+            self.feathers = np.asarray(self.pictures.load(f"{MOD}:textures/entity/equipment_parts/creator_gear.png"))
+        tables, root, scale = wingart.tables(name, wing_tables()), Part("body"), wingart.SIZES[name]
+        wings.model(root, tables, wings.REST, scale)
+        lit, plain = (self.pictures.put(label, Image.fromarray(image, "RGBA")) for label, image in zip((name, name + "_plain"), wingart.paint(name, self.feathers, tables["KINDS"])))
+        self.single(name, worn(f"geometry.kaw.armor.{name}", {"body": root}, wingart.SHEET, 7, scale), {"default": lit, "plain": plain}, GLOWING + "_one_sided", wing_moves(),
+                    None, wings.PLAYS, "air", "creator_wings", wingart.JUMPS.get(name))
 
     def elytra(self) -> None:
         """Gleiten kann man in Bedrock nur mit den Elytren von Minecraft. Wer mit unseren Schwingen in die Luft geht, trägt sie darum für den Flug als
         Elytren (bp/scripts/items/wings.js); welche es sind, steht im Kleider-Teil, und hier bekommen sie ihr Aussehen. Ohne Eintrag bleibt alles
         wie im Spiel (nur beim Namen genannt)."""
-        flat = [w for w in WINGS if w != "creator_wings"]
-        lit, _, _ = self.sheet("equipment_parts", "creator_gear")
+        made = {w: json.loads((self.ctx.rp / f"attachables/{w}.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"] for w in WINGS}
         moves = {k: f"animation.elytra.{k}" for k in ("default", "gliding", "sneaking", "sleeping", "swimming")}
-        self.controllers["controller.render.kaw.elytra"] = {
-            "arrays": {"textures": {"Array.wings": ["Texture.default", *(f"Texture.{w}" for w in flat)]}}, "geometry": "Geometry.default",
-            "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}],
-            "textures": ["Array.wings[variable.back >= 18.0 ? variable.back - 17.0 : 0.0]", "Texture.enchanted"]}
-        self.controllers["controller.render.kaw.creator_glide"] = {"geometry": "Geometry.creator", "materials": [{"*": "Material.creator"}], "textures": ["Texture.creator"]}
-        creator, steer = f"variable.back == {18 + WINGS.index('creator_wings')}.0", "controller.animation.kaw.worn.creator_wings"
+        look, ours, steer = "variable.back - 18.0", "variable.back >= 18.0", "controller.animation.kaw.worn.creator_wings"
+        self.controllers["controller.render.kaw.wings"] = {
+            "arrays": {"geometries": {"Array.shapes": [f"Geometry.{w}" for w in WINGS]}, "textures": {"Array.lit": [f"Texture.{w}" for w in WINGS], "Array.plain": [f"Texture.{w}_plain" for w in WINGS]}},
+            "geometry": f"Array.shapes[{look}]", "materials": [{"*": "variable.is_enchanted ? Material.wings_enchanted : Material.wings"}],
+            "textures": [f"variable.is_enchanted ? Array.plain[{look}] : Array.lit[{look}]", "Texture.enchanted"]}
         self.steering[steer + "_elytra"] = wings.controller(wings.PLAYS, "hop")
         self.animations["animation.kaw.worn.elytra.above"] = above("left_wing", "right_wing")
-        self.write("minecraft/elytra", {
-            "identifier": "minecraft:elytra", "materials": {"default": "elytra", "enchanted": "elytra_glint", "creator": GLOWING + "_one_sided"},
-            "textures": {"default": "textures/models/armor/elytra", "enchanted": SPARKLE, "creator": lit, **{w: self.picture("wings", w) for w in flat}},
-            "geometry": {"default": "geometry.elytra", "creator": "geometry.kaw.armor.creator_wings"},
+        jumps = {w: made[w]["animations"]["more"] for w in wingart.JUMPS}
+        d = {
+            "identifier": "minecraft:elytra", "materials": {"default": "elytra", "enchanted": "elytra_glint", "wings": GLOWING + "_one_sided", "wings_enchanted": "entity_alphatest_glint"},
+            "textures": {"default": "textures/models/armor/elytra", "enchanted": SPARKLE, **{w: made[w]["textures"]["default"] for w in WINGS}, **{f"{w}_plain": made[w]["textures"]["plain"] for w in WINGS}},
+            "geometry": {"default": "geometry.elytra", **{w: made[w]["geometry"]["default"] for w in WINGS}},
             "animations": {"default_controller": "controller.animation.elytra.default", **moves, "states": steer + "_elytra", "above": "animation.kaw.worn.elytra.above", "over": "animation.kaw.worn.creator_wings.above",
-                           **{k: f"animation.kaw.worn.creator_wings.{k}" for run in wings.PLAYS.values() for e in run for k in ([e] if isinstance(e, str) else e)}},
+                           **jumps, **{k: f"animation.kaw.worn.creator_wings.{k}" for run in wings.PLAYS.values() for e in run for k in ([e] if isinstance(e, str) else e)}},
             "scripts": {"parent_setup": "variable.chest_layer_visible = 0.0;", "pre_animation": [*UNDER, CODE[3]],
-                        "animate": [{"default_controller": f"!({creator})"}, {"above": f"!({creator})"}, {"states": creator}, {"over": creator}]},
-            "render_controllers": [{"controller.render.kaw.elytra": "!(" + creator + ")"}, {"controller.render.kaw.creator_glide": creator}]})
+                        "animate": [{"default_controller": f"!({ours})"}, {"above": f"!({ours})"}, {"states": ours}, {"over": ours}, *({w: f"variable.back == {18 + WINGS.index(w)}.0"} for w in jumps)]},
+            "render_controllers": [{"controller.render.armor": f"!({ours})"}, {"controller.render.kaw.wings": ours}]}
+        self.clothe(d, False)
+        self.write("minecraft/elytra", d)
 
     # ---- Kleider: ein unsichtbar getragenes Teil zeigt, was im Zubehör steckt
     def dye(self, name: str, gray: np.ndarray, color: int) -> str:
@@ -700,12 +716,8 @@ class Armor:
         Image.fromarray(out.round().clip(0, 255).astype(np.uint8), "RGBA").save(file, optimize=True)
         return path
 
-    def outfit(self) -> None:
-        name = "outfit"
-        self.ctx.text(f"item.{MOD}:{name}", "Kleidung", "Clothes")
-        self.ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": f"{MOD}:{name}"}, "components": {
-            "minecraft:display_name": {"value": f"item.{MOD}:{name}"}, "minecraft:icon": {"textures": {"default": "kaw.cloak"}}, "minecraft:max_stack_size": 1,
-            "minecraft:wearable": {"slot": "slot.armor.body", "protection": 0}, "minecraft:durability": {"max_durability": CODES, "damage_chance": {"min": 0, "max": 0}}}}})
+    def wardrobe(self) -> None:
+        """Bilder, Schnitte, Bewegungen und Zeichner der Kleider – für das Kleider-Teil und für alle Brustpanzer."""
         parts = outfit_parts()
         hood, linen = np.asarray(self.pictures.load(f"{MOD}:textures/entity/garment/hood.png")), cloth()
         textures = {f"hood_{i}": self.dye(f"hood_{i}", hood, c) for i, c in enumerate((UNDYED["hood"], *DYES.values()))}
@@ -721,28 +733,51 @@ class Armor:
             sheet = attach.Sheet(self.equipment.models, model, colors)
             geometry[key], textures[key] = f"geometry.kaw.outfit.{key}", self.ctx.copy_texture(sheet.single, sheet.single)
             files.append(attach.geometry(geometry[key], [*skeleton(()), settled(f"kaw_{key}", "body", attach.cubes(model, sheet), on_back(key))], (sheet.width, sheet.height)))
-        self.ctx.write("rp", f"models/entity/outfit/{name}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": files})
-        names, plays = self.moving(name, cloth_moves(), CLOTHS)
+        self.ctx.write("rp", "models/entity/outfit/outfit.geo.json", {"format_version": "1.16.0", "minecraft:geometry": files})
+        names, plays = self.moving("outfit", cloth_moves(), CLOTHS)
+        names["cloth_states"] = names.pop("states")
         colors = [f"Texture.cloth_{i}" for i in range(1, 17)]
         layers = {"hood": ("Geometry.hood", ["Texture.hood_0", *(f"Texture.hood_{i}" for i in range(1, 17))], "variable.hood - 1.0", "variable.hood > 0.0 && !query.has_head_gear"),
                   "tabard": ("Geometry.tabard", ["Texture.cloth_tabard", *colors], "variable.tabard - 1.0", "variable.tabard > 0.0"),
-                  "cloak": ("Geometry.cloak", ["Texture.cloth_cloak", *colors], "variable.back - 1.0",
-                            "variable.back > 0.0 && variable.back < 18.0 && variable.pack < 1.0 && !query.is_item_name_any('slot.armor.chest', "
-                            + ", ".join(f"'{n}'" for n in ("minecraft:elytra", *(f"{MOD}:{w}" for w in (*WINGS, *CAPED)))) + ")"),
+                  "cloak": ("Geometry.cloak", ["Texture.cloth_cloak", *colors], "variable.back - 1.0", "variable.back > 0.0 && variable.back < 18.0 && variable.pack < 1.0"),
                   "straps": ("Geometry.straps", ["Texture.straps"], None, "variable.pack > 0.0"), "pack": (None, [f"Texture.{k}" for k in PACKS], "variable.pack - 1.0", "variable.pack > 0.0")}
-        shown = []
-        for key, (shape, pictures, index, when) in layers.items():
-            controller = {"geometry": shape or f"Array.shapes[{index}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.pictures[{index}]" if index else pictures[0]]}
+        for key, (shape, pictures, index, _) in layers.items():
+            controller = {"geometry": shape or f"Array.shapes[{index}]", "materials": [{"*": "Material.cloth"}], "textures": [f"Array.pictures[{index}]" if index else pictures[0]]}
             if index:
                 controller["arrays"] = {"textures": {"Array.pictures": pictures}}
                 if shape is None:
                     controller["arrays"]["geometries"] = {"Array.shapes": [f"Geometry.{k}" for k in PACKS]}
             self.controllers[f"controller.render.kaw.outfit_{key}"] = controller
-            shown.append({f"controller.render.kaw.outfit_{key}": f"!context.is_first_person && {when}"})          # (nie vor den eigenen Augen)
+        self.clothes = {"textures": textures, "geometry": geometry, "animations": names, "plays": ["cloth_states" if e == "states" else e for e in plays],
+                        "steps": [*CODE, f"{ARMORED} = query.has_armor_slot(1);", LEG], "layers": {key: when for key, (_, _, _, when) in layers.items()}}
+
+    def clothe(self, d: dict, cloak=True) -> None:
+        """Ein Brustpanzer zeichnet mit, was jemand darüber trägt. Ob das Spiel den Platz des Kleider-Teils bei Spielern zeichnet, steht nirgends sicher; den
+        Brustplatz zeichnet es, und die Zahl im Kleider-Teil kennt dort jedes Anbauteil (am Gerät gesehen: So findet die Elytra ihre Schwingen).
+        Das Kleider-Teil selbst zeichnet nur, wenn im Brustplatz keiner von diesen sitzt – so ist nie etwas doppelt."""
+        own, scripts = self.clothes, d["scripts"]
+        self.covered.append(next(iter(d.get("item", {})), d["identifier"]))
+        d["materials"]["cloth"] = CUTOUT
+        d["textures"] |= own["textures"]
+        d["geometry"] |= own["geometry"]
+        d.setdefault("animations", {}).update(own["animations"])
+        steps = scripts.setdefault("pre_animation", [])
+        steps += [line for line in own["steps"] if line not in steps]
+        scripts.setdefault("animate", []).extend({e: "variable.code > 0.0"} for e in own["plays"])
+        d["render_controllers"] = [*d["render_controllers"], *({f"controller.render.kaw.outfit_{k}": f"{SEEN} && {when}"} for k, when in own["layers"].items() if cloak or k != "cloak")]
+
+    def outfit(self) -> None:
+        """Das Kleider-Teil: ein Gegenstand in einem Platz, den kein Fenster zeigt. Kommt nach allen Brustpanzern dran."""
+        name, own = "outfit", self.clothes
+        self.ctx.text(f"item.{MOD}:{name}", "Kleidung", "Clothes")
+        self.ctx.write("bp", f"items/{name}.json", {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": f"{MOD}:{name}"}, "components": {
+            "minecraft:display_name": {"value": f"item.{MOD}:{name}"}, "minecraft:icon": {"textures": {"default": "kaw.cloak"}}, "minecraft:max_stack_size": 1,
+            "minecraft:wearable": {"slot": "slot.armor.body", "protection": 0}, "minecraft:durability": {"max_durability": CODES, "damage_chance": {"min": 0, "max": 0}}}}})
+        alone = "variable.alone = !query.is_item_name_any('slot.armor.chest', " + ", ".join(f"'{n}'" for n in self.covered) + ");"
         self.write(name, {
-            "identifier": f"{MOD}:{name}", "materials": {"default": CUTOUT}, "textures": textures, "geometry": geometry, "animations": names,
-            "scripts": {"pre_animation": [*CODE, f"{ARMORED} = query.has_armor_slot(1);", LEG],
-                        "animate": plays}, "render_controllers": shown})
+            "identifier": f"{MOD}:{name}", "materials": {"default": CUTOUT, "cloth": CUTOUT}, "textures": own["textures"], "geometry": own["geometry"], "animations": own["animations"],
+            "scripts": {"pre_animation": [*own["steps"], alone], "animate": own["plays"]},
+            "render_controllers": [{f"controller.render.kaw.outfit_{k}": f"variable.alone && {SEEN} && {when}"} for k, when in own["layers"].items()]})
 
     def vanilla(self) -> None:
         """Auch die Rüstungen von Minecraft bekommen ihre 3D-Teile, wie in Java am Spieler und auf Rüstungsständern: dieselbe Fassung wie im Spiel (nur
@@ -762,6 +797,8 @@ class Armor:
                     else:
                         del d["animations"], d["scripts"]["animate"]
                     self.add_parts(d, f"{group}_{slot}", parts, self.size, self.sheet("armor_parts", "armor_parts"))
+                    if slot == "chest" and owner == "player":
+                        self.clothe(d)
                     self.write(f"minecraft/{item}_{piece}" + ("" if owner == "player" else "_stand"), d)
 
 
@@ -773,6 +810,7 @@ def on_head(model: dict) -> np.ndarray:
 
 def run(ctx, equipment) -> None:
     armor = Armor(ctx, equipment)
+    armor.wardrobe()
     for name, gear in worn_items(ctx):
         slot, asset = gear["slot"], (gear.get("asset_id") or "").split(":")[-1]
         if name == "shattered_crown":
@@ -784,9 +822,9 @@ def run(ctx, equipment) -> None:
         elif slot == "head" and not asset:
             armor.hat(name)
     armor.creator()
-    armor.outfit()
     armor.elytra()
     armor.vanilla()
+    armor.outfit()
     ctx.write("rp", "animation_controllers/kaw_worn.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": armor.steering})
     ctx.report(f"{len(armor.done)} Teile zum Anziehen")
 

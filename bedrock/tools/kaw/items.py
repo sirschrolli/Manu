@@ -7,7 +7,7 @@ import re
 
 from PIL import Image
 
-from . import maps, potions, tabs, vanilla
+from . import blows, maps, potions, tabs, vanilla
 from .attach import STABS
 from .common import BEDROCK, MOD
 from .fish import RARITIES, VANILLA as VANILLA_FISH, Fish
@@ -256,10 +256,11 @@ class Items:
                 conditions[f"{key}_conditions"] = {"max_duration": rule["max_duration_ticks"], **{k: rule[k] for k in ("min_speed", "min_relative_speed") if k in rule}}
             out["minecraft:kinetic_weapon"] = {"delay": kinetic["delay_ticks"], **{k: out["minecraft:piercing_weapon"][k] for k in ("reach", "creative_reach", "hitbox_margin")},
                                                "damage_multiplier": kinetic["damage_multiplier"], **conditions}
-            out["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 1.0, "emit_vibrations": False, "start_sound": "item.iron_spear.use"}
-            out["minecraft:swing_sounds"] = {"attack_miss": "item.iron_spear.attack_miss", "attack_hit": "item.iron_spear.attack_hit"}
-        elif stab:
-            out["minecraft:swing_sounds"] = {"attack_miss": "item.iron_spear.attack_miss", "attack_hit": "item.iron_spear.attack_hit"}
+            out["minecraft:use_modifiers"] = {"use_duration": 3600, "movement_modifier": 1.0, "emit_vibrations": False, "start_sound": blows.LOWER}
+        if kinetic or stab:
+            out["minecraft:swing_sounds"] = dict(blows.SPEAR)
+        elif noise := blows.of(name):
+            out["minecraft:swing_sounds"] = noise
         if "attack_knockback" in values:
             gear["knockback"] = values["attack_knockback"]
         if gear:
@@ -514,6 +515,7 @@ def run(ctx) -> None:
         write(ctx, name, components, places[name])
 
     potions.run(ctx, brew)
+    blows.run(ctx)
     ctx.write("bp", "scripts/data/gear.js", "// Was Waffen und Rüstungen über ihr JSON hinaus können – erzeugt von tools/kaw/items.py, nicht von Hand ändern.\n"
               "export const GEAR = " + json.dumps(items.gear, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + ";\n")
     ctx.report(f"{len(source)} Gegenstände, {len(fish.groups)} Fische für {len(fish.species)} Arten")

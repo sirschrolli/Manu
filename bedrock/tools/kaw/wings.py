@@ -54,20 +54,20 @@ def joints(pose: dict) -> dict:
     return out
 
 
-def model(root, tables: dict, rest: dict) -> None:
-    """Hängt beide Flügel in der Haltung `rest` an das Teil `root` (Maße von Java, y nach unten)."""
+def model(root, tables: dict, rest: dict, scale=SCALE) -> None:
+    """Hängt beide Flügel in der Haltung `rest` an das Teil `root` (Maße von Java, y nach unten); `scale`: so groß werden sie danach."""
     kinds, fixed, primaries, arms = (tables[n] for n in ("KINDS", "FIXED", "PRIMARIES", "ARMS"))
     lies = joints(rest)
     for side, s in (("l", 1), ("r", -1)):
         def joint(holder, name, at):
             turn, shift = lies[name]
-            return holder.add(f"kaw_wing_{side}{name}", np.array(at) + shift * (s, -1, 1) / SCALE, np.radians(turn * (1, s, s)))
+            return holder.add(f"kaw_wing_{side}{name}", np.array(at) + shift * (s, -1, 1) / scale, np.radians(turn * (1, s, s)))
 
         def feather(part, kind, at=(0, 0, 0), turn=(0, 0, 0)):
             w, h, u, v = kinds[int(kind)]
             part.add("feather", at, np.radians(turn)).box(u, v, -w / 2, 0, 0, w, h, 0, mirror=s < 0)
 
-        at, holder = np.array([s * 1.6, .6, 2.3]) / SCALE, root
+        at, holder = np.array([s * 1.6, .6, 2.3]) / scale, root
         for b, (length, height, depth, u, v, y, z) in enumerate(arms):
             holder = joint(holder, f"{b}", at)
             holder.box(u, v, 0 if s > 0 else -length, y, z, length, height, depth, -.15 if b == 2 else -.32, s < 0)

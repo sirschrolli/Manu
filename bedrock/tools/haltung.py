@@ -43,7 +43,7 @@ def molang(text, env) -> float:
         env[name.strip().partition(".")[2]] = molang(value, env)
     text = text.strip().removeprefix("return ")
     text = text.replace("c.owning_entity->", "")          # Werte des Spielers, der den Gegenstand hält
-    tokens = re.findall(r"\d+\.?\d*|\.\d+|[a-z_]+(?:\.[a-z_]+)*|'[a-z_:]*'|&&|\|\||\?\?|[<>=!]=|[-+*/()<>!?:,]", text.lower())
+    tokens = re.findall(r"\d+\.?\d*|\.\d+|[a-z_]+(?:\.[a-z_]+)*|'[^']*'|&&|\|\||\?\?|[<>=!]=|[-+*/()<>!?:,]", text.lower())
     at, lost = 0, False
 
     def take(*wanted):
