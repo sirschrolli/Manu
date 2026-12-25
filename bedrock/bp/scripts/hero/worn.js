@@ -43,6 +43,8 @@ const MEANS = {
   swim_speed: [["swim", 1]], submerged_mining: [["submerged", 1]], night_vision: [["night_vision", 1]], magnet: [["magnet", 1]], sweeping: [["sweep", 1]],
   mining_efficiency: [["efficiency", 1]], sneaking_speed: [["sneak", 1]], sure_footed: [["surefoot", 1]], gravity: [["jump", -2.3], ["safe_fall", -10]], blast_steady: [["blast", 1]],
   regeneration: [["revive", 1]],
+  // was es nur in Bedrock gibt (tools/kaw/dazu_kampf.py)
+  melee: [["melee", 1]], mana: [["mana", 1]], mana_regen: [["mana_regen", 1]], spell: [["magic", 1]], dragon: [["dragon", 1]],
 };
 
 /** Spieler -> Namen (ohne „kingdomsatwar:“) aller verschiedenen Teile, die er trägt – neu nach jeder Änderung. */

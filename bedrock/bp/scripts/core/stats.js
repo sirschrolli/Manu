@@ -15,6 +15,7 @@
 //   speed       Lauftempo (0.1 = +10 %), sneak dazu beim Schleichen     mining  Abbautempo (0.2 = eine Stufe Eile)     jump  Stufen Sprungkraft
 //   regen       Lebenspunkte je Minute         crit    Aussicht auf doppelten Schaden (0.05 = 5 %)      lifesteal  Anteil des Nahkampfschadens
 //   luck, mana, mana_regen, cooldown, xp, coins, fishing, taming …   rechnet das jeweilige Thema mit `stat(player, …)` selbst ein
+//   dragon      Zuschlag auf jeden Schaden an Drachen (gear/gems.js)
 //   Rüstung, Härte, Rückstoß, Reichweite, Rundschlag, Brenndauer, Atem, Schwimmen, Magnet …   siehe core/attributes.js
 import { EntityDamageCause, world } from "@minecraft/server";
 import { armorLets, armorPoints } from "./armor.js";

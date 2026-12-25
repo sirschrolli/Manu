@@ -20,7 +20,7 @@ RIGHT, LEFT = "right", "left"
 SPOTS = {"first": ("c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "first_off": ("c.is_first_person && c.item_slot == 'off_hand'", LEFT),
          "third": ("!c.is_first_person && c.item_slot == 'main_hand'", RIGHT), "third_off": ("!c.is_first_person && c.item_slot == 'off_hand'", LEFT)}
 RAISED = ("javelin", "frost_spear", "storm_trident")        # holt man zum Wurf aus wie einen Dreizack
-SPEARS = {"glut_spear", "tide_spear", "star_lance", "world_spear"} | attach.LIKE_SPEARS        # in Java mit vorgestrecktem Arm (Merkmal minecraft:spears, HeldLikeSpear)
+SPEARS = {"glut_spear", "tide_spear", "star_lance", "world_spear", "bronze_spear", "sapphire_spear"} | attach.LIKE_SPEARS        # in Java mit vorgestrecktem Arm (Merkmal minecraft:spears, HeldLikeSpear)
 
 
 def display(model: dict, first: bool, side: str) -> dict:

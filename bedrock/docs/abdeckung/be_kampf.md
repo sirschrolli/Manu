@@ -22,3 +22,14 @@ Aussehen und Bewegungen am Bildschirm prüft der Server nicht: Das zeigt erst ei
 | Neu in 3.2.11: Dungeon-Monster | fertig | Alle 24 Monster mit 47 Künsten. Gerufene Gebeine zerfallen, statt zu sterben. |
 | Das lebendige Meer (nur die Wesen) | fertig | Hai, Anglerfisch, Quallen, Mantarochen, Riesenkrabbe. Delfingunst gibt es in Bedrock nicht: Neben einem Mantarochen schwimmt man schneller. |
 | Das Feenreich, Die Leere, Schattenwelt, Abgrund (nur die Wesen) | fertig | Eigene Welten bevölkert ein Script (Bedrock kennt dort keine Biome) nach denselben Listen und Obergrenzen. Das Feen-Irrlicht führt zum nächsten Bauwerk, solange es keine kleinen Ruinen gibt. Der Sternenrochen gleitet ohne „vorwärts“ nicht von selbst weiter. Im End erscheinen die Wesen der eigenen Biome auf allen äußeren Inseln. |
+
+## Nur in Bedrock: Bronze, Titan, Rubin, Saphir (24./25.12.)
+
+| Was | Wo | geprüft |
+|---|---|---|
+| Bronze (6 Waffen und Werkzeuge, Haltbarkeit 200, Rüstung 12 Punkte, Rang Stein) und Titan (6, Haltbarkeit 900, 17 Punkte, je Teil +3 % Tempo, voller Satz: Stürze halb so schlimm) | `tools/kaw/dazu_kampf.py` | `tests/edles.js`: Schaden je Hieb, Abbau, Werte des Satzes, Sturz |
+| Rubinklinge: Treffer setzen 3 s in Brand; Glutstoß 6 Schaden bis 5 Blöcke, 8 s Pause | `gear/gems.js` | Schaden, Brand, Rückstoß, Pause, Abnutzung |
+| Saphirspeer: 4 Mana je Treffer; Wasserschild fängt 6 Schaden, 15 s Pause | `gear/gems.js` | Mana, Schild, Bruch, Pause |
+| Rubin-/Saphirring, Rubin-/Saphiramulett, Runenarmreif, Drachenzahnkette | `dazu_kampf.py` (JEWELS), `hero/worn.js` (MEANS) | jeder Wert, Schaden an einem Drachen |
+| Symbole, 3D-Formen, Rüstung am Körper mit Busch, Finnen und Schulterplatten | `dazu_kampf_art.py`, `dazu_kampf_form.py`, `armor.py` | `anprobe.py --pruefen`, `haltung.py --pruefen`, `formelprobe.py` (400 von 400 Dateien gelesen) |
+| Rezepte, Reparatur, Schmiedegüte, Reiter, 212 Truhen, 5 Händler, Erfolge | `dazu_kampf.py`, `town.py`, `progress.py` | gebautes Paket, `tests/fortschritte.js`, `tests/craft_gear.js` |

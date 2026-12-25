@@ -13,3 +13,4 @@ import "./tools.js";
 import "./things.js";
 import "./sea.js";
 import "./beacon.js";
+import "./gems.js";

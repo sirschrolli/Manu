@@ -54,6 +54,11 @@ function sheet(own, water) {
     add("mana_regen", 0.1 * n + (n === 4 ? 0.1 : 0));
   }
   if (own.sets.emberwalker) add("protection_fire", 0.2 * own.sets.emberwalker);
+  // Titan (nur in Bedrock): Das leichte Metall gibt nach, wenn der ganze Satz zusammen landet
+  if (own.sets.titanium === 4) {
+    add("safe_fall", 2);
+    add("protection_fall", 0.5);
+  }
   // Wollsohlen: Erschütterungen lassen sich hier nicht dämpfen; dafür schleicht er mit drei Vierteln seines Tempos statt mit dreißig Prozent
   if (own.feet === "listener_boots") add("sneak", 1.5);
   if (water) add("swim", 1);

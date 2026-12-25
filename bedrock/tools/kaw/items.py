@@ -230,7 +230,7 @@ class Items:
         stab = "stab" == c.get("attack_animation", {}).get("type")
         # Bedrock kennt kein Ausholen: Schnelle Waffen schlagen dort einen Punkt härter zu als in Java (wie das Schwert von Minecraft), schwere bekommen
         # ihre Pause als Abklingzeit – dafür zählt ihr voller Java-Schaden.
-        plain = art in ("tool:pickaxe", "tool:shovel", "tool:hoe") or name in ("steel_axe", "mithril_axe", "nightsteel_axe", "abyssite_axe", "draconium_axe")
+        plain = art in ("tool:pickaxe", "tool:shovel", "tool:hoe") or name in ("steel_axe", "mithril_axe", "nightsteel_axe", "abyssite_axe", "draconium_axe", "bronze_axe", "titanium_axe")
         if name.endswith("_axe") and plain:
             amount, interval = amount - 3, 0.5          # die gewöhnlichen Äxte: wie bei Minecraft einen Punkt unter dem Schwert ihrer Art
         heavy = interval > 0.7 and not plain
@@ -309,7 +309,7 @@ class Items:
         if art.startswith("tool:"):
             found.append("minecraft:is_" + art[5:])
             rules = str(c["tool"]["rules"])
-            tier = next((t for t in ("iron", "diamond", "netherite") if f"incorrect_for_{t}_tool" in rules), None)
+            tier = next((t for t in ("stone", "iron", "diamond", "netherite") if f"incorrect_for_{t}_tool" in rules), None)
             found += ["minecraft:is_tool"] + ([f"minecraft:{tier}_tier"] if tier else [])
         elif art == "spear":
             found.append("minecraft:is_spear")
@@ -346,7 +346,9 @@ def digger(tool: dict, art: str) -> dict:
     rules = str(tool["rules"])
     speed = next(r["speed"] for r in tool["rules"] if "mineable" in str(r["blocks"]))
     query = f"q.any_tag('minecraft:is_{kind_}_item_destructible')"
-    if "incorrect_for_iron_tool" in rules:
+    if "incorrect_for_stone_tool" in rules:
+        query += " && !q.any_tag('minecraft:iron_tier_destructible', 'minecraft:diamond_tier_destructible', 'minecraft:netherite_tier_destructible')"
+    elif "incorrect_for_iron_tool" in rules:
         query += " && !q.any_tag('minecraft:diamond_tier_destructible', 'minecraft:netherite_tier_destructible')"
     elif "incorrect_for_diamond_tool" in rules:
         query += " && !q.any_tag('minecraft:netherite_tier_destructible')"

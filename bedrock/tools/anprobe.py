@@ -174,7 +174,7 @@ class Fitting:
             m = (joint("head", pose) @ render.scaled(16) @ render.move(0, -.25, 0) @ render.turn("y", 180) @ render.scaled(.625, -.625, -.625)
                  @ render.display_matrix(model["display"].get("head", {})))
             return render.quads(haltung.MODELS, model, m)
-        own = {"werewolf_pelt": armor.pelt, "ember_scale": armor.ember}.get(asset)
+        own = armor.OWN_PARTS.get(asset)
         if own:
             parts, size = own().get(slot, {}), (64, 64)
         elif asset in self.sets:

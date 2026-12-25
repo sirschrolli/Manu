@@ -9,7 +9,7 @@ Quelltext der Java-Mod (nichts ist abgetippt) und schreibt Tabellen für die Scr
 import json
 import re
 
-from . import hero_art, hero_pack, hero_ui, window_ui, worn_ui
+from . import dazu_kampf, hero_art, hero_pack, hero_ui, window_ui, worn_ui
 from .common import BEDROCK, MOD
 from .dazu_erze import PRECIOUS
 
@@ -417,6 +417,9 @@ def accessories(ctx) -> str:
         out[identifier] = {"slot": slot, "rarity": rarity, "origin": origin, **({"world": world} if world else {}), "lore": lore(ctx, identifier), "stats": values}
         if f"{MOD}:{identifier}" not in ctx.items:
             ctx.warn(f"Zubehör ohne Gegenstand: {identifier}")
+    for name, (slot, _, _, rarity, values, _) in dazu_kampf.JEWELS.items():                                                       # was es nur in Bedrock gibt
+        out[name] = {"slot": slot, "rarity": rarity, "origin": "crafted", "lore": lore(ctx, name), "stats": values}
+    kinds |= {name: {"key": name, "format": form, "low": False} for name, (form, *_) in dazu_kampf.STATS.items()}
     worn = numbers(source(ctx, "accessory/WornAccessories.java"))
     spoils = numbers(source(ctx, "dungeon/spoils/SpoilsEvents.java"))
     meteor = numbers(source(ctx, "item/sky/MeteorGear.java"))

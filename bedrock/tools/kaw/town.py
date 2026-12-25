@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import vanilla
+from . import dazu_kampf, vanilla
 from .blockrules import java_tag
 from .common import BEDROCK, MOD
 from .mcstructure import Structure, byte
@@ -532,6 +532,7 @@ def run(ctx) -> None:
               f"export const DIGITS = {js(DIGITS)};\nexport const NAMES = {js(plans.names)};\nexport const STATES = {js(plans.states)};\nexport const PALETTE = {js(plans.palette)};\n"
               f"export const PLANS = {js(all_)};\n")
     goods = Goods(ctx)
+    dazu_kampf.deal(files["offers.json"])                                 # was es nur in Bedrock gibt
     table = trades(goods, files["offers.json"])
     ctx.write("bp", "scripts/data/town_trades.js", "// Erzeugt von tools/kaw/town.py: [gibt, Münzen, bekommt, Münzen, Besonderes]; bei Umbrern [Preis, zweiter Preis, Ware, wie oft]\n"
               f"export const OFFERS = {js(table['offers'])};\nexport const TRADERS = {js(table['kinds'])};\n")

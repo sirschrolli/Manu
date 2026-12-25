@@ -240,6 +240,8 @@ def new_goal(ctx, tab: str, name: str, data: dict, known: dict, sites: dict) -> 
         return {"tame": "t", "breed": "b", "ride": "r"}[head] + ":" + thing()
     if head in ("item", "harvest", "jewel"):
         return "h:" + thing()
+    if head == "suit":                                                    # Sätze, die es nur in Bedrock gibt (dazu_kampf.py); die anderen stehen im Quelltext
+        return "w:" + ",".join(item(own_or_vanilla(f"{tail}_{p}")) for p in ("helmet", "chestplate", "leggings", "boots"))
     if head in ("taste", "dish"):
         return "u:" + thing()
     if head == "mine":

@@ -9,12 +9,13 @@ Winkel bleiben (siehe rig.py)."""
 import json
 import math
 import re
+from functools import partial
 from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
 
-from . import attach, swing
+from . import attach, dazu_kampf_form, swing
 from .common import MOD, ROOT
 from .entity_looks import CUTOUT, GLOWING, Pictures
 from .itemrender import display_matrix, move, scaled, turn
@@ -364,6 +365,10 @@ def ember() -> dict:
     return {"head": {"head": head}, "chest": {"body": body, **arms}}
 
 
+#: Sätze mit eigenen Teilen, die nicht in ArmorPartsGeometry stehen: von Hand geschriebene der Java-Mod und die, die es nur in Bedrock gibt
+OWN_PARTS = {"werewolf_pelt": pelt, "ember_scale": ember, **{name: partial(make, Part) for name, make in dazu_kampf_form.PARTS.items()}}
+
+
 # ------------------------------------------------------------------------------------------------ Attachables
 class Armor:
     def __init__(self, ctx, equipment):
@@ -477,7 +482,7 @@ class Armor:
     def suit(self, name: str, slot: str, asset: str) -> None:
         """Ein Teil einer gewöhnlichen Rüstung der Mod."""
         d = self.base(f"{MOD}:{name}", slot, self.picture("humanoid_leggings" if slot == "legs" else "humanoid", asset))
-        own = {"werewolf_pelt": pelt, "ember_scale": ember}.get(asset)
+        own = OWN_PARTS.get(asset)
         if own:
             if parts := own().get(slot):
                 self.add_parts(d, f"{asset}_{slot}", parts, (64, 64), self.sheet("equipment_parts", asset))
