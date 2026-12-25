@@ -3,13 +3,14 @@ import { BlockVolume } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 import { give, pay } from "../core/coins.js";
 import { particle, sound } from "../core/fx.js";
+import { nameOf as itemName } from "../core/icons.js";
 import { join, t, tell } from "../core/text.js";
 import { changed } from "../core/walk.js";
 import { settle } from "./beds.js";
 import { bounds, designs, inside, meet, plan, planOf, put, spot, stands } from "./plans.js";
 import { addReputation, discount, discounted } from "./reputation.js";
 import { A, P, awake, contains, count, dimensionOf, greatSite, key, managedAt, now, person, radius, rulersOnline, save, standing, tier, towns } from "./state.js";
-import { chests, hasStorage, stock } from "./storage.js";
+import { chests, countItem, hasStorage, stock } from "./storage.js";
 import { BUILDINGS, GAIN, MATERIALS, materialName } from "./types.js";
 import { workOf } from "./work.js";
 
@@ -139,18 +140,25 @@ export function placeSite(player, b) {
 /** Was der Bau an Baustoffen braucht und was davon schon im Lager liegt (Fehlendes rot). */
 export function tellCosts(player, town, b) {
   const need = costs(b), have = stock(town);
-  if (!need.some(Boolean)) return;
+  if (!need.some(Boolean) && !b.plan) return;
   const parts = need.map((n, m) => join(have[m] >= n ? "§7" : "§c", t("message.kingdomsatwar.town.material", n, materialName(m), have[m]), "§7"));
   tell(player, "§7", t(`message.kingdomsatwar.town.${hasStorage(town) ? "materials" : "materials_no_storage"}`, ...parts));
+  // kostbare Blöcke eines eigenen Plans: jeder für sich, denn sie müssen genau so im Lager liegen
+  const dear = new Map();
+  for (const [id, n] of (b.plan && planOf(b).precious) || []) dear.set(id, (dear.get(id) ?? 0) + n);
+  for (const [id, n] of [...dear].slice(0, 8)) tell(player, countItem(town, id) >= n ? "§7" : "§c", t("message.kingdomsatwar.town.precious", n, itemName(id), countItem(town, id)));
 }
 
 export function startSite(town, b, kind = "build") {
-  const site = { type: b.type, at: b.at, r: b.r, d: b.d, plan: b.plan, kind, n: 0, since: now() };
+  const site = { type: b.type, at: b.at, r: b.r, d: b.d, plan: b.plan, kind, n: 0, begun: false, since: now() };
   if (kind === "build" && b.plan && (greatSite(site) || planOf(b).n >= FAST_FROM)) site.fast = true;      // ein großer eigener Plan gleich abschnittsweise
   town.sites.push(site);
   save();
   return site;
 }
+
+/** Hat schon jemand Hand angelegt? (`n` zählt auch, was von vornherein richtig dastand; Baustellen aus einer früheren Fassung kennen nur `n`.) */
+export const begun = site => site.begun ?? (site.n > 0 || site.part > 0);
 
 /** Vorziehen: Die Baumeister machen immer erst eine Baustelle fertig, dann die nächste. */
 export function prefer(town, site) {
@@ -222,17 +230,35 @@ export function completeSite(town, site, box = undefined, foot = undefined) {
     settle(town);
     sound(dimension, "block.bell.hit", door, { volume: 0.8, pitch: site.kind === "repair" ? 1 : 0.7 });
     for (const player of rulers) tell(player, "§a", t(`message.kingdomsatwar.town.${site.kind === "repair" ? "repaired" : "torn_down"}`, name, town.name));
-    if (site.kind !== "repair") tidy(town, site, foot);
+    if (site.kind !== "repair") tidy(town, site, foot, box);
   }
   save();
 }
 
-/** Nach dem Abriss: wieder Gras über dem Fundament. */
-export function tidy(town, b, foot = [...planOf(b).foot, ...planOf(b).yard]) {
-  const p = planOf(b), dimension = dimensionOf(town);
+const HOLLOW = ["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", SCAFFOLD];
+/**
+ * Nach dem Abriss: Schacht und Keller werden zugeschüttet (sonst fällt noch jemand hinein), und über das Fundament wächst wieder Gras – oder es liegt Sand
+ * darauf wie ringsum in der Wüste. `foot` und `box`: Grundfläche und Kasten, um die es geht (ein Abschnitt einer Großbaustelle).
+ */
+export function tidy(town, b, foot = [...planOf(b).foot, ...planOf(b).yard], box = bounds(b)) {
+  const p = planOf(b), dimension = dimensionOf(town), top = b.at[1] - 1, STEP = 32, door = spot(b, p.door ?? [0, 0, 0]);
+  const turf = [0, 1, 2].map(d => dimension.getBlock({ ...door, y: door.y - d })?.typeId).find(id => /:(red_)?sand$/.test(id ?? "")) ?? "minecraft:grass_block";
+  const fill = (y0, y1, type) => {
+    for (let x = box.x0; x <= box.x1; x += STEP) {
+      for (let z = box.z0; z <= box.z1; z += STEP) {
+        try {
+          dimension.fillBlocks(new BlockVolume({ x, y: y0, z }, { x: Math.min(x + STEP - 1, box.x1), y: y1, z: Math.min(z + STEP - 1, box.z1) }), type, { blockFilter: { includeTypes: HOLLOW }, ignoreChunkBoundErrors: true });
+        } catch {
+          // nicht geladen
+        }
+      }
+    }
+  };
+  for (let y = box.y0; y < top; y += STEP) fill(y, Math.min(y + STEP, top) - 1, "minecraft:dirt");
+  if (box.y0 <= top) fill(top, top, turf);
   for (const [x, z] of foot) {
     const block = dimension.getBlock(spot(b, [x, -1, z]));
-    if (block && (block.permutation === p.base || ["minecraft:dirt", "minecraft:coarse_dirt", p.base.type.id].includes(block.typeId)) && block.above(1)?.isAir) block.setType("minecraft:grass_block");
+    if (block && ["minecraft:dirt", "minecraft:coarse_dirt", "minecraft:grass_path", p.base.type.id].includes(block.typeId) && block.above(1)?.isAir) block.setType(turf);
   }
 }
 
@@ -250,7 +276,7 @@ export function cancelSite(player, town, site) {
     }
     return "cancelled";
   }
-  const price = buildPrice(town, site, player), started = site.n > 0 || site.part > 0;
+  const price = buildPrice(town, site, player), started = begun(site);
   give(player, started ? Math.floor(price / 2) : price, "refund");
   if (!started) return "cancelled";
   const rest = startSite(town, site, "clear");

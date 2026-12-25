@@ -18,7 +18,7 @@ import { COOKED_MEAL, MEAL, WELCOMING, alarm, comforts, cooks, direction, eaters
 import { designs, planOf, spot } from "./plans.js";
 import { capacity as treasuryRoom, collect, decreed, fiefs, income, moodName, setDecree, setTax, taxes, trend, uprisingChance } from "./reign.js";
 import { addReputation, discount, discounted, points, rank, rankName } from "./reputation.js";
-import { buildPrice, buildingName, cancelSite, costs, nameOf, prefer, siteName } from "./sites.js";
+import { begun, buildPrice, buildingName, cancelSite, costs, nameOf, prefer, siteName } from "./sites.js";
 import { P, awake, beds, capacity, count, freeBeds, hasWork, having, homelessCount, jobs, now, radius, ruled, rules, save, tier, town as townById, workers, workplaceOf } from "./state.js";
 import { hasStorage, pantry, stock, sum, yesterday } from "./storage.js";
 import { DAY, BUILDINGS, BUILDING_IDS, CITY, DECREES, GAIN, JOBS, JOB_IDS, RANKS, TAXES, TIERS, jobName, materialIcon, materialName, tierName } from "./types.js";
@@ -226,17 +226,20 @@ function progress(town, work) {
   return [G("site.done", done, all), G(crew === 1 ? "site.builder" : "site.builders", crew), t("kaw.town.site.part", Math.floor((place.x0 + place.x1) / 2), Math.floor((place.z0 + place.z1) / 2)), "", `${map}§r`,
     join(DONE, TILE, "§r ", G("site.done_key"), "  ", BUSY, TILE, "§r ", G("site.busy"), "  ", OPEN, TILE, "§r ", G("site.open"))];
 }
-function openSites(player, town) {
+async function openSites(player, town) {
   if (!town.sites.length) return openTown(player, town);
+  await Promise.all(town.sites.map(site => workOf(town, site).weighing));
   return list(player, {
     title: G("projects"),
     body: G("prefer.hint"),
     entries: [
       ...town.sites.map((site, i) => {
-        const why = pause(town, site, i);
+        const why = pause(town, site, i), work = workOf(town, site), missing = [undefined, "material", "next", "next.later"].includes(why) && !work.down ? lack(town, site) : [];
+        // was fehlt, steht gleich hier: rot, wenn er schon darauf wartet, sonst golden – dann kann man sammeln, ehe er warten muss
+        const short = missing.some(Boolean) || missing.items?.length;
         return {
-          text: join(siteName(site), ` · ${percent(workOf(town, site).fraction)}`),
-          info: why ? (why === "next.later" ? G("pause.next.later") : G(`pause.${why}`)) : t("citizen.kingdomsatwar.activity.working"),
+          text: join(siteName(site), ` · ${percent(work.fraction)}`),
+          info: short ? join(why === "material" ? "§4" : "§6", G("lack"), " ", lackText(missing)) : why ? G(`pause.${why}`) : t("citizen.kingdomsatwar.activity.working"),
           icon: BUILDINGS[site.type]?.icon,
           run: () => openSite(player, town, site),
         };
@@ -245,7 +248,8 @@ function openSites(player, town) {
     ],
   });
 }
-function openSite(player, town, site) {
+async function openSite(player, town, site) {
+  await workOf(town, site).weighing;
   const i = town.sites.indexOf(site), mine = rules(town, player.id), why = pause(town, site, i), work = workOf(town, site), body = [];
   if (i < 0) return openSites(player, town);
   body.push(join("§l", percent(work.fraction), "§r · ", siteName(site)));
@@ -273,7 +277,7 @@ function openSite(player, town, site) {
         notice(player, true, G(site.fast ? "notice.fast" : "notice.slow", nameOf(site)));
         return openSite(player, town, site);
       } },
-      mine && { text: site.kind === "build" ? G("cancel") : G(`cancel.${site.kind}`), info: site.kind === "build" ? t(site.n > 0 || site.part > 0 ? "kaw.town.cancel.half" : "kaw.town.cancel.full") : undefined, icon: `${UI}cancel`, run: async () => {
+      mine && { text: site.kind === "build" ? G("cancel") : G(`cancel.${site.kind}`), info: site.kind === "build" ? t(begun(site) ? "kaw.town.cancel.half" : "kaw.town.cancel.full") : undefined, icon: `${UI}cancel`, run: async () => {
         if (!(await confirm(player, { title: siteName(site), body: site.kind === "build" ? lines(G("cancel.refund"), G("cancel.clears")) : G("cancel.demolish.hint"), yes: t("kaw.town.yes"), no: t("kaw.town.no") }))) return openSite(player, town, site);
         const result = cancelSite(player, town, site);
         return again(result && G(`notice.${result}`, nameOf(site)));

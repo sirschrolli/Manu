@@ -43,6 +43,8 @@ function complete(town) {
   town.sites ??= [];
   town.life = { settlers: true, ...town.life };
   town.rule = { tax: "none", mood: 60, treasury: 0, decree: "none", rebels: [], risen: 0, ...town.rule };
+  // Worauf eine Baustelle wartet und wann das zuletzt gesagt wurde, gilt nur für den Lauf, in dem es geschah (die Ticks zählen jedes Mal von vorn)
+  for (const site of town.sites) delete site.wait, delete site.told;
   return town;
 }
 

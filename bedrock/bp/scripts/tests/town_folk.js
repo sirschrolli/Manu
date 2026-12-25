@@ -3,6 +3,8 @@
 import { ItemStack, world } from "@minecraft/server";
 import { answers, probe } from "./lib/probe.js";
 import { emit } from "../core/bus.js";
+import { day } from "../events/clock.js";
+import { isFeastDay } from "../events/festival.js";
 import { count, give, total } from "../core/coins.js";
 import { lookKeys } from "../core/body.js";
 import { bodyOf } from "../core/mind.js";
@@ -23,6 +25,7 @@ function bed(dimension, at) {
 
 probe("town_folk", async ({ ok, equal, player, dimension, at, wait }) => {
   world.setTimeOfDay(2000);
+  while (isFeastDay(day())) world.setAbsoluteTime(world.getAbsoluteTime() + 24000);      // (an einem Festtag arbeitet niemand)
   const { me, act } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z + 6.5 } });
   me.runCommand("clear @s");
   // Ein Haus mit Tür: drinnen Bett und Räucherofen, draußen der Platz

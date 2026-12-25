@@ -1,4 +1,4 @@
-// Trichter an Räucherkammer und Gärfass. Die von Minecraft kennen die Behälter eigener Bausteine nicht, darum reicht hier das Script hinein und heraus:
+// Trichter an Räucherkammer, Gärfass und Marktstand. Die von Minecraft kennen die Behälter eigener Bausteine nicht, darum reicht hier das Script hinein und heraus:
 // Ein Trichter darüber oder daneben hängt nur ein, was sich verarbeiten lässt; der darunter nimmt, was fertig ist. (In Java zieht der untere auch
 // Unfertiges heraus – so läuft hier beides von selbst.)
 import { gameTime } from "../core/clock.js";
@@ -27,9 +27,37 @@ function pass(from, to, fits) {
   return false;
 }
 
+const piecesNow = () => 2 + (Math.floor(gameTime() / 20) & 1);
+
+/**
+ * Dasselbe für einen Baustein, dessen Ware nicht in einem Behälter liegt (der Marktstand): `take(stack)` nimmt ein Stück davon an oder sagt false, `give(trichter)`
+ * legt ein Stück in den Behälter darunter oder sagt false. Wahr, wenn sich etwas bewegt hat.
+ */
+export function spouts(block, take, give) {
+  let moved = false;
+  for (const [side, facing] of MOUTHS) {
+    const hopper = block[side]();
+    if (!open(hopper) || hopper.permutation.getState("facing_direction") !== facing) continue;
+    const bag = bagOf(hopper);
+    for (let i = 0, left = piecesNow(); bag && i < bag.size && left > 0; i++) {
+      const stack = bag.getItem(i);
+      if (!stack) continue;
+      let taken = 0;
+      while (left > 0 && taken < stack.amount && take(stack)) taken++, left--;
+      if (!taken) continue;
+      moved = true;
+      if (taken === stack.amount) bag.setItem(i);
+      else stack.amount -= taken, bag.setItem(i, stack);
+    }
+  }
+  const below = block.below(), bag = open(below) && bagOf(below);
+  for (let left = piecesNow(); bag && left > 0 && give(bag); left--) moved = true;
+  return moved;
+}
+
 /** Einmal je Sekunde: `takes(stack)` – was hineindarf, `gives(stack)` – was unten herauskommt; je Trichter zwei bis drei Stück wie in Minecraft. */
 export function hoppers(block, takes, gives) {
-  const pieces = 2 + (Math.floor(gameTime() / 20) & 1);
+  const pieces = piecesNow();
   const move = (from, to, fits) => {
     for (let i = 0; i < pieces; i++) if (!pass(from, to, fits)) return;
   };

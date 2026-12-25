@@ -67,7 +67,8 @@ export function pay(player, price, reason) {
   return true;
 }
 
-const split = amount => {
+/** Ein Betrag in Münzen, die größten zuerst: [{ coin, n }] */
+export const split = amount => {
   let rest = Math.max(0, Math.floor(amount));
   return [...COINS].reverse().map(coin => {
     const n = Math.floor(rest / coin.value);

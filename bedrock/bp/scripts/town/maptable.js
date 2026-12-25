@@ -22,7 +22,7 @@ import { placeById, placesNear } from "../world/places.js";
 import { appear, setOff } from "./caravan.js";
 import { GROUPS, alike, groupOf, lotOf, stackOf, worth } from "./market.js";
 import { toward } from "./rumors.js";
-import { putOut, takeBack, wareName } from "./stall.js";
+import { piped, putOut, takeBack, wareName } from "./stall.js";
 import { today } from "./state.js";
 import { villageName } from "./villagers.js";
 
@@ -178,7 +178,11 @@ export function check(key, own, now = gameTime()) {
   } else arrive(key);
 }
 every(20, () => {
-  for (const [key, own] of Object.entries(tables.data)) check(key, own);
+  for (const [key, own] of Object.entries(tables.data)) {
+    check(key, own);
+    const { dimension, at } = placeOf(key), found = dimension.isChunkLoaded(at) && dimension.getBlock(at);
+    if (found && found.typeId === TABLE && piped(found, own, SHELVES)) tables.touch();
+  }
 }, "Karawanen");
 
 // ------------------------------------------------------------------------------------------------ Aufstellen und Abbauen

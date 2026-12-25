@@ -6,6 +6,7 @@ import { hurt } from "../core/combat.js";
 import { everyone } from "../core/everyone.js";
 import { sound } from "../core/fx.js";
 import { face, go } from "../core/mind.js";
+import { ownerId } from "../core/owner.js";
 import { german } from "../core/text.js";
 import { dist, flat } from "../core/vec.js";
 import { HURRY, RUN, standNear, standable, stopWalk, walkTo } from "../core/walk.js";
@@ -66,6 +67,16 @@ export function freeFromWall(body) {
   if (spot) entity.teleport(spot);
 }
 
+/** Das nächste Ungeheuer, vor dem man sich fürchten muss: keines, das jemandem gehört (der zahme Höllenhund des Herrn), und keines, das sich ergeben hat. */
+export function menace(entity, range, more = {}) {
+  let near, least = Infinity;
+  for (const one of entity.dimension.getEntities({ location: entity.location, maxDistance: range, families: ["monster"], ...more })) {
+    const far = one.isValid ? dist(one.location, entity.location) : Infinity;
+    if (far < least && ownerId(one) === undefined && one.getDynamicProperty("kaw:captive") === undefined) near = one, least = far;
+  }
+  return near;
+}
+
 // ------------------------------------------------------------------------------------------------ Schlafen
 const COFFIN = "kingdomsatwar:coffin", STRAW = "minecraft:straw_bed", STEPS = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }, BED = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 /** Das Bett (auch eines aus Stroh, auch ein Sarg), von dem hier ein Teil steht: { lying, yaw, foot } – wo der Schläfer liegt und wohin er schaut; undefined: kein Bett. */
@@ -94,24 +105,26 @@ export function* sleepIn(body, at, { clock, from, late, awake, lost, walk = go }
   const { entity } = body, { dimension } = entity, side = besideBed(dimension, at), goal = side ?? { x: at.x + 0.5, y: at.y, z: at.z + 0.5 };
   hold(body, undefined);
   if (clock() < late && !(yield* walk(body, goal, { speed: HURRY, reach: side ? 0.6 : 1.8, patience: Math.max(200, late - clock()) })) || clock() >= late && dist(entity.location, goal) > 2.5) entity.teleport(goal);
-  while (clock() < from || awake?.()) yield 40;
-  const bed = bedAt(dimension, at);
-  if (!bed) {
-    lost?.();
-    while (true) yield 100;
-  }
-  try {
-    entity.teleport(bed.lying, { rotation: { x: 0, y: bed.yaw } });
-    rest(body, "lie");
-    while (true) {
-      yield* heal(body, 60);
-      if (dist(entity.location, bed.lying) > 0.6) entity.teleport(bed.lying, { rotation: { x: 0, y: bed.yaw } });
+  for (;;) {
+    while (clock() < from || awake?.()) yield 40;
+    const bed = bedAt(dimension, at);
+    if (!bed) {
+      lost?.();
+      while (true) yield 100;
     }
-  } finally {
-    if (entity.isValid) {
-      rest(body);
-      const up = besideBed(dimension, at);
-      if (up) entity.teleport(up);
+    try {
+      entity.teleport(bed.lying, { rotation: { x: 0, y: bed.yaw } });
+      rest(body, "lie");
+      while (!awake?.()) {                                                // geht der Blutmond auf, steht auch auf, wer schon liegt
+        yield* heal(body, 60);
+        if (dist(entity.location, bed.lying) > 0.6) entity.teleport(bed.lying, { rotation: { x: 0, y: bed.yaw } });
+      }
+    } finally {
+      if (entity.isValid) {
+        rest(body);
+        const up = besideBed(dimension, at);
+        if (up) entity.teleport(up);
+      }
     }
   }
 }

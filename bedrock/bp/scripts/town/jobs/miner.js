@@ -38,7 +38,7 @@ jobTasks.miner = function* (body) {
   const p = planOf(mine), at = (name, fallback) => spot(mine, p.at[name] ?? fallback), top = at("shaft_top", [0, 1, 1]), bottom = at("shaft_bottom", [0, -11, 1]), entry = at("shaft_entry", [0, 1, 2]);
   const mates = town.people.filter(x => x.work === me.work), place = spot(mine, mates.indexOf(me) > 0 && p.marks.length ? p.marks[(mates.indexOf(me) - 1) % p.marks.length] : p.work ?? [0, -11, 1]);
   const below = () => entity.location.y < mine.at[1] - 3, middle = q => ({ x: q.x + 0.5, y: q.y, z: q.z + 0.5 });
-  const need = town2 => Math.min(8, lacking(town2)[1] + lacking(town2)[2]), helps = id => (material(id)?.[0] > 0 ? material(id)[1] : 0);
+  const need = () => Math.min(8, lacking(town)[1] + lacking(town)[2]), helps = id => (material(id)?.[0] > 0 && lacking(town)[material(id)[0]] > 0 ? material(id)[1] : 0);
   for (;;) {
     if (!below()) {
       if (yield* haul(body, need, helps)) continue;

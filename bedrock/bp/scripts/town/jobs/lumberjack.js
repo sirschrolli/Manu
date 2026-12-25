@@ -21,6 +21,7 @@ const LOGS = [...WOODS.map(w => `minecraft:${w}_log`), ...OWN.map(w => `kingdoms
 const saplingOf = log => (log === "minecraft:mangrove_log" ? "minecraft:mangrove_propagule" : log.replace(/_log$/, "_sapling"));
 const SAPLINGS = LOGS.map(saplingOf);
 const EARTH = new Set(["minecraft:dirt", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mycelium", "minecraft:dirt_with_roots", "minecraft:moss_block", "minecraft:mud"]);
+const COLD = /taiga|frozen|cold|snow|ice|grove|_peaks/;
 const id3 = p => `${p.x},${p.y},${p.z}`;
 
 const free = (town, hut, p) => !houseAt(town, p, 1) || inside(bounds(hut), p, 1);
@@ -72,6 +73,13 @@ function* findTree(town, hut) {
   return undefined;
 }
 
+/** Welches Holz bei der Hütte wächst (fürs Nachholen): das des nächsten Baums – sonst, was zum Land passt. */
+export function* woodAround(town, hut) {
+  const dimension = dimensionOf(town), all = yield* logsAround(town, hut), [cx, , cz] = hut.at;
+  const [near] = [...all.values()].sort((a, b) => (a.x - cx) ** 2 + (a.z - cz) ** 2 - (b.x - cx) ** 2 - (b.z - cz) ** 2);
+  return near && dimension.getBlock(near)?.typeId || (COLD.test(dimension.getBiome(P(hut.at))?.id) ? "minecraft:spruce_log" : "minecraft:oak_log");
+}
+
 const woodNeeded = town => (town.sites.length ? Math.min(16, lack(town, town.sites[0])[0]) : 0);
 const woodIn = id => (material(id)?.[0] === 0 ? material(id)[1] : 0);
 
@@ -100,6 +108,7 @@ jobTasks.lumberjack = function* (body) {
     if (!top) {
       work(shed(dimension, tree), "Laub");
       replant(dimension, tree);
+      body.sapling = saplingOf(tree.log);
       gesture(entity, "work");
       tree = undefined;
       yield 10;
@@ -114,7 +123,7 @@ jobTasks.lumberjack = function* (body) {
     const { base } = tree;
     if (Math.hypot(entity.location.x - base.x - 0.5, entity.location.z - base.z - 0.5) > 2.6) {
       const stand = standNear(dimension, base, { from: 1, to: 2, up: 1, down: 2 });
-      yield* go(body, stand ?? { x: base.x + 0.5, y: base.y, z: base.z + 0.5 }, { reach: stand ? 0.8 : 2.6, up: 3, wait: 60, patience: 700 });
+      yield* go(body, stand ?? { x: base.x + 0.5, y: base.y, z: base.z + 0.5 }, { reach: stand ? 1.5 : 2.6, up: 3, wait: 60, patience: 700 });
     }
     face(entity, { x: base.x + 0.5, y: base.y, z: base.z + 0.5 });
     for (let i = 0; i < 3; i++) {
@@ -171,7 +180,7 @@ function* nurse(body, hut) {
     const block = dimension.getBlock(at);
     if (!block) return;
     if (block.isAir && EARTH.has(block.below(1)?.typeId)) {
-      block.setType("minecraft:oak_sapling");
+      block.setType(body.sapling ?? (COLD.test(dimension.getBiome(at)?.id) ? "minecraft:spruce_sapling" : "minecraft:oak_sapling"));
       sound(dimension, "dig.grass", at, { volume: 0.7 });
       return;
     }

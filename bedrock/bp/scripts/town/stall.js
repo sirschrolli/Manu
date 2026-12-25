@@ -1,10 +1,10 @@
 // Der Marktstand: Man legt Marktwaren aus (Feldfrüchte, Speisen, Getränke, Wolle, Leder, Holz, Stein …), und tagsüber kommen Leute aus dem Dorf oder der
 // Siedlung, sehen sich um, kaufen einen Posten und gehen wieder. Die Münzen liegen in der Kasse. Er gehört dem, der ihn aufgestellt hat.
 //   Leute im Umkreis von 24 Blöcken; im Schnitt alle anderthalbtausend Ticks einer, mit mehr Leuten ringsum öfter; nachts ist geschlossen.
-import { world } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 import { nameOf } from "../core/icons.js";
 import { emit } from "../core/bus.js";
-import { give, hand, price, stacks } from "../core/coins.js";
+import { give, hand, price, split, stacks } from "../core/coins.js";
 import { block } from "../core/components.js";
 import { everyone } from "../core/everyone.js";
 import { particle, sound } from "../core/fx.js";
@@ -18,7 +18,8 @@ import { WALK, standable } from "../core/walk.js";
 import { picture } from "../core/trade.js";
 import { front, setState } from "../craft/station.js";
 import { DYES, dyeItem } from "../craft/dyes.js";
-import { layOut, lotOf, room, stackOf, wares, worth } from "./market.js";
+import { spouts } from "../craft/hoppers.js";
+import { layOut, lotOf, restock, room, stackOf, wares, worth } from "./market.js";
 import { gesture, hold, say } from "./people.js";
 import { clock, now } from "./state.js";
 import { DAY } from "./types.js";
@@ -127,12 +128,22 @@ function visit(key, body, spot, at) {
   body.ask = body.wake = 0;
 }
 
+/** Trichter am Marktstand und am Kartentisch: Einer von der Seite legt Waren nach, einer darunter holt die Münzen aus der Kasse (die größten zuerst). Wahr, wenn sich etwas getan hat. */
+export const piped = (found, own, size) => spouts(found, stack => restock(own.g, stack, size), bag => {
+  if (own.till < 1) return false;
+  const { coin } = split(own.till).find(({ n }) => n);
+  if (bag.addItem(new ItemStack(coin.item))) return false;
+  own.till -= coin.value;
+  return true;
+});
+
 /** Alle zwanzig Ticks, wie in Java. */
 export function serve(key, own) {
   const { dimension, at } = placeOf(key);
   if (!dimension.isChunkLoaded(at)) return;
   const found = dimension.getBlock(at);
   if (found?.typeId !== STALL) return void lost(key);
+  if (piped(found, own, SHELVES)) stalls.touch(), show(key);
   if (!live.has(key)) live.set(key, {});
   const state = live.get(key), today = Math.floor(now() / DAY.length);
   if (today !== own.day) Object.assign(own, { day: today, sold: 0, earned: 0 });

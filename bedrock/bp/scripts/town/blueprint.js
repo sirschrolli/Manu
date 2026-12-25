@@ -76,9 +76,17 @@ function aim(player, paper, hit) {
     return town ? Object.assign(b, snap(town, b.d, at, p)) : Object.assign(b, { at });
   }
   b.at = inFront(b, at, facing, p);
-  // auf dem Gelände: Der Rahmen steht so hoch wie der Boden unter seiner Mitte
-  if (!hit || hit.face !== "Up") return b;
   return b;
+}
+/** Umschlösse der festgehaltene Rahmen den Spieler (gedreht, ein größerer Entwurf), rückt er so weit vor ihn, wie es nötig ist. */
+export function clearOf(player, b) {
+  const box = bounds(b), p = player.location, near = 0.31, facing = quarter(player);
+  if (p.x + near < box.x0 || p.x - near > box.x1 + 1 || p.z + near < box.z0 || p.z - near > box.z1 + 1) return b;
+  const [x, y, z] = b.at;
+  if (facing === 0) return { ...b, at: [x, y, z + Math.floor(p.z - near) - 1 - box.z1] };
+  if (facing === 2) return { ...b, at: [x, y, z + Math.floor(p.z + near) + 1 - box.z0] };
+  if (facing === 3) return { ...b, at: [x + Math.floor(p.x - near) - 1 - box.x1, y, z] };
+  return { ...b, at: [x + Math.floor(p.x + near) + 1 - box.x0, y, z] };
 }
 
 // ------------------------------------------------------------------------------------------------ Der Rahmen
@@ -190,17 +198,18 @@ function turn(player, slot, paper, view) {
     view.pinned = false;
     return actionbar(player, "§6", t("item.kingdomsatwar.blueprint.castle.piece", nameOf({ type: "castle", d })));
   }
-  if (view.pinned) return spin(view);
+  if (view.pinned) return spin(player, view);
   slot.setDynamicProperty("kaw:turn", (paper.turn + 1) & 3);
   view.key = undefined;
 }
 
 /** Dreht den festgehaltenen Rahmen um seine Mitte. */
-function spin(view) {
+function spin(player, view) {
   const before = bounds(view.b);
   view.b = { ...view.b, r: (view.b.r + 1) & 3 };
   const after = bounds(view.b);
   view.b.at = [view.b.at[0] + Math.round((before.x0 + before.x1 - after.x0 - after.x1) / 2), view.b.at[1], view.b.at[2] + Math.round((before.z0 + before.z1 - after.z0 - after.z1) / 2)];
+  view.b = clearOf(player, view.b);
   view.key = undefined;
 }
 
@@ -219,7 +228,7 @@ async function ask(player, view) {
       good && { text: join("§l", t("kaw.town.plan.build")), icon: "textures/items/iron_shovel", run: () => build(player, view) },
       { text: t("kaw.town.plan.rotate"), icon: "textures/ui/Rotate", run: () => {
         if (b.type === "castle") return again(player, view);
-        spin(view);
+        spin(player, view);
         return again(player, view);
       } },
       b.type !== "castle" && { text: t("kaw.town.plan.move"), icon: "textures/ui/icon_expand", run: () => move(player, view) },
@@ -263,7 +272,7 @@ async function choose(player, view, all) {
       text: t(`building.kingdomsatwar.${view.b.type}.design.${d}`),
       icon: BUILDINGS[view.b.type].icon,
       run: () => {
-        view.b = { ...view.b, d };
+        view.b = clearOf(player, { ...view.b, d });
         held(player)?.setDynamicProperty("kaw:design", d);
         return again(player, view);
       },

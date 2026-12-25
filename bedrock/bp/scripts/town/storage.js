@@ -1,7 +1,7 @@
 // Das Lager der Siedlung: alle Truhen und Fässer bis vier Blöcke neben dem Banner und in jedem Lagerhaus. Baustoffe zählen in Einheiten (ein
 // Brett ist eine Einheit Holz, ein Stamm vier), Essen nach seinem Nährwert. Gezählt wird höchstens alle paar Sekunden, außer es hat sich etwas geändert.
 import { BlockVolume, ItemStack, system, world } from "@minecraft/server";
-import { guard } from "../core/time.js";
+import { guard, job } from "../core/time.js";
 import { FOOD, MATERIAL } from "../data/town_goods.js";
 import { bounds, inside, spot, planOf } from "./plans.js";
 import { A, P, dimensionOf, greatSite, having, key, radius, save, today } from "./state.js";
@@ -34,12 +34,15 @@ export function nutrition(id) {
 /** Alle Truhen in einem Kasten; eine Doppeltruhe zählt einmal. */
 function scan(dimension, box, out) {
   const found = [], STEP = 32;                                            // (mehr als 32768 Blöcke auf einmal sieht das Spiel nicht durch)
-  for (let x = box.x0; x <= box.x1; x += STEP) {
-    for (let z = box.z0; z <= box.z1; z += STEP) {
-      try {
-        found.push(...dimension.getBlocks(new BlockVolume({ x, y: box.y0, z }, { x: Math.min(box.x1, x + STEP - 1), y: box.y1, z: Math.min(box.z1, z + STEP - 1) }), { includeTypes: CHESTS }, true).getBlockLocationIterator());
-      } catch {
-        // nicht geladen
+  for (let y = box.y0; y <= box.y1; y += STEP) {
+    for (let x = box.x0; x <= box.x1; x += STEP) {
+      for (let z = box.z0; z <= box.z1; z += STEP) {
+        try {
+          const to = { x: Math.min(box.x1, x + STEP - 1), y: Math.min(box.y1, y + STEP - 1), z: Math.min(box.z1, z + STEP - 1) };
+          found.push(...dimension.getBlocks(new BlockVolume({ x, y, z }, to), { includeTypes: CHESTS }, true).getBlockLocationIterator());
+        } catch {
+          // nicht geladen
+        }
       }
     }
   }
@@ -250,22 +253,38 @@ export const hasRoom = (town, id) => {
   });
 };
 
-/** Eine Truhe in der Siedlung, die nicht zum Lager gehört, aber etwas Gesuchtes enthält: Darauf weist der Rat hin. */
-export function stray(town, kind) {
-  if (!town.up) return undefined;
-  const [x, y, z] = town.banner, r = Math.min(radius(town), 40), found = [];
-  scan(dimensionOf(town), { x0: x - r, y0: y - 12, z0: z - r, x1: x + r, y1: y + 12, z1: z + r }, found);
-  const mine = new Set(chests(town).map(c => key(A(c.at)))), dimension = dimensionOf(town);
-  return nearestFirst(found, P(town.banner)).find(({ at }) => {
-    if (mine.has(key(A(at))) || town.buildings.some(b => inside(bounds(b), at))) return false;
+const strays = new Map(), WORTH = 8;
+/**
+ * Sucht in der ganzen Siedlung die nächste Truhe, die nicht zum Lager gehört, aber etwas Gesuchtes enthält: Darauf weisen der Rat und der Baumeister hin.
+ * `what`: Baustoff (0, 1, 2) oder die Kennung eines kostbaren Blocks. Generator, Streifen für Streifen – eine Stadt ist groß.
+ */
+export function* seek(town, what) {
+  const entry = { what, at: system.currentTick, chest: strays.get(town.id)?.what === what ? strays.get(town.id).chest : undefined };
+  strays.set(town.id, entry);
+  if (!town.up) return entry.chest = undefined;
+  const [x, y, z] = town.banner, r = radius(town), found = [], dimension = dimensionOf(town), STRIP = 32;
+  for (let x0 = x - r; x0 <= x + r; x0 += STRIP) {
+    for (let z0 = z - r; z0 <= z + r; z0 += STRIP) {
+      scan(dimension, { x0, y0: y - 24, z0, x1: Math.min(x0 + STRIP - 1, x + r), y1: y + 24, z1: Math.min(z0 + STRIP - 1, z + r) }, found);
+      yield;
+    }
+  }
+  return entry.chest = nearestFirst(found, P(town.banner)).find(({ at }) => {
+    if (isStorage(town, at) || town.buildings.some(b => inside(bounds(b), at))) return false;
     const c = containerAt(dimension, at);
     let units = 0;
     for (let i = 0; c && i < c.size; i++) {
       const slot = c.getSlot(i), m = slot.hasItem() && material(slot.typeId);
-      if (m && m[0] === kind) units += m[1] * slot.amount;
+      if (slot.hasItem()) units += slot.typeId === what ? WORTH * slot.amount : m && m[0] === what ? m[1] * slot.amount : 0;
     }
-    return units >= 8;
+    return units >= WORTH;
   })?.at;
+}
+/** Was dabei zuletzt herauskam; ist das älter als eine halbe Minute, wird nebenher neu gesucht. */
+export function stray(town, what) {
+  const entry = strays.get(town.id);
+  if (entry?.what !== what || system.currentTick - entry.at > 600) job(seek(town, what), "Truhe suchen");
+  return entry?.what === what ? entry.chest : undefined;
 }
 
 // ------------------------------------------------------------------------------------------------ Was gestern gebracht und gegessen wurde

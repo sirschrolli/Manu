@@ -21,7 +21,7 @@ import { RUN, STROLL, standNear, standable } from "../core/walk.js";
 import { callHelp } from "../events/vampire/villages.js";
 import { placeById, placesNear } from "../world/places.js";
 import { doorsteps } from "./doorsteps.js";
-import { besideBed, chat, freeFromWall, gesture, hold, say, serve, serving, sleepIn } from "./people.js";
+import { besideBed, chat, freeFromWall, gesture, hold, menace, say, serve, serving, sleepIn } from "./people.js";
 import { addReputation } from "./reputation.js";
 import { A, P, clock, townAt } from "./state.js";
 import { folkName, newTownName } from "./types.js";
@@ -199,7 +199,7 @@ function* flee(body) {
 function watch(body) {
   if (now() < body.peer || body.resting) return;
   body.peer = now() + 40;
-  const { entity } = body, near = entity.dimension.getEntities({ location: entity.location, maxDistance: 10, families: ["monster"], ...(body.vampire ? { excludeFamilies: ["vampire"], excludeTypes: ["kingdomsatwar:vampire"] } : {}), closest: 1 })[0];
+  const { entity } = body, near = menace(entity, 10, body.vampire ? { excludeFamilies: ["vampire"], excludeTypes: ["kingdomsatwar:vampire"] } : {});
   // durch eine Wand hindurch erschrickt ihn nichts – wer im Haus ist, bleibt darin
   if (near && clear(entity.dimension, entity.getHeadLocation(), near.getHeadLocation())) scare(body, near, 60);
 }

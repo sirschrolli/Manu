@@ -1,5 +1,6 @@
 // Der Takt der Siedlungen: Was einmal je Sekunde, alle paar Sekunden und jeden Morgen zu tun ist. Eine Siedlung läuft nur, solange ihr Banner geladen
 // ist; was in der Zwischenzeit geschehen wäre, holt catchup.js nach.
+import { system } from "@minecraft/server";
 import { every } from "../core/time.js";
 import { checkBeds, settle } from "./beds.js";
 import { GAP, catchUp, guard, ready } from "./catchup.js";
@@ -13,16 +14,22 @@ import { watch } from "./upkeep.js";
 export const chores = [];
 export const chore = (seconds, fn) => chores.push([seconds, fn]);
 
+/** Siedlung -> in welchem Tick dieses Laufs sie zuletzt lief. Eben noch? Dann ist nur die Uhr gesprungen (jemand schlief, ein Zeitbefehl), und niemand hat etwas verpasst. */
+const seen = new Map(), PRESENT = 100;
+/** Für Proben: als käme man gerade erst zurück. */
+export const absent = town => void seen.delete(town.id);
+
 let second = 0;
 every(20, () => {
   second++;
   for (const town of towns()) {
     if (!town.up || !awake(town)) continue;
     const from = town.active || now(), gap = now() - from;
-    if (gap > GAP) {
+    if (gap > GAP && !(system.currentTick - seen.get(town.id) <= PRESENT)) {
       if (!ready(town)) continue;                                         // erst müssen alle geladen sein
       catchUp(town, from, now());
     }
+    seen.set(town.id, system.currentTick);
     town.active = now();
     if (second % 10 === 0) save();
     if (second % 10 === 7) watch(town);

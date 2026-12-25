@@ -9,10 +9,11 @@ import { HURRY, changed, standNear, standable } from "../../core/walk.js";
 import { citizensOf, gesture, hold, jobTasks, besideBanner, workHours } from "../citizens.js";
 import { spot } from "../plans.js";
 import { nameOf, siteName } from "../sites.js";
-import { dimensionOf, rulersOnline, save } from "../state.js";
+import { direction, paces } from "../life.js";
+import { P, dimensionOf, rulersOnline, save } from "../state.js";
 import { G } from "../../data/town_glyphs.js";
 import { nameOf as itemName } from "../../core/icons.js";
-import { chests, containerAt, hasStorage, nearestChest, stock, store, take, takeItem } from "../storage.js";
+import { REACH as CHEST_REACH, chests, containerAt, hasStorage, nearestChest, seek, stock, store, take, takeItem } from "../storage.js";
 import { asItem, tear } from "../upkeep.js";
 import { sign, unsign } from "../signs.js";
 import { JOBS, materialName } from "../types.js";
@@ -554,6 +555,11 @@ function* toStorage(body, chest, work) {
   yield* go(body, goal, { reach, wait: 60, patience: 1200 });
 }
 
+/** Worauf eine Baustelle gerade wartet: Baustoff (0, 1, 2) oder die Kennung des kostbaren Blocks. */
+export const wanted = (town, site) => (site.wait === ITEM ? workOf(town, site).front.find(step => lacksItem(town, step))?.item : site.wait);
+/** „In einer Truhe 12 Blöcke vom Banner (Richtung Osten) liegt Holz, aber sie gehört nicht zum Lager …“ */
+export const strayText = (town, what, chest) => t("advice.kingdomsatwar.stray", paces(P(town.banner), chest), direction(P(town.banner), chest), typeof what === "string" ? itemName(what) : materialName(what), CHEST_REACH);
+
 const TELL_EVERY = 6000;
 /** Wartet, bis der fehlende Baustoff im Lager liegt, und zeigt, was fehlt: über seinem Kopf, am Banner und (selten) im Chat. */
 function* wait(body, work, m) {
@@ -568,12 +574,17 @@ function* wait(body, work, m) {
     const need = lack(town, site), text = join("§c", t("kaw.town.lack"), " §e", lackText(need));
     sign(`lack ${body.id}`, entity, text, { ticks });
     sign(`lack ${town.id}`, { dimension: entity.dimension, at: { x: town.banner[0] + 0.5, y: town.banner[1], z: town.banner[2] + 0.5 } }, join(siteName(site), "\n", text), { ticks, high: 2.9 });
-    if (site.told > system.currentTick) return;
-    site.told = system.currentTick + TELL_EVERY;
-    for (const player of rulersOnline(town)) tell(player, "§6", t(`message.kingdomsatwar.town.${hasStorage(town) ? "waiting" : "no_storage"}`, nameOf(site), lackText(need)));
+    return need;
   };
   try {
-    show(400);
+    const need = show(400);
+    if (!(site.told > system.currentTick)) {
+      site.told = system.currentTick + TELL_EVERY;
+      const say = (color, text) => rulersOnline(town).forEach(player => tell(player, color, text)), what = wanted(town, site);
+      say("§6", t(`message.kingdomsatwar.town.${hasStorage(town) ? "waiting" : "no_storage"}`, nameOf(site), lackText(need)));
+      const chest = yield* seek(town, what);
+      if (chest) say("§e", strayText(town, what, chest));
+    }
     const stand = standNear(entity.dimension, besideBanner(town), { to: 2 });
     if (stand && Math.hypot(entity.location.x - stand.x, entity.location.z - stand.z) > 6) yield* go(body, stand, { reach: 2, patience: 380 });
     while (missing()) {

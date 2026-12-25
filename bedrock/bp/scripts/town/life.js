@@ -2,6 +2,7 @@
 import { system } from "@minecraft/server";
 import { on } from "../core/bus.js";
 import { sound } from "../core/fx.js";
+import { ownerId } from "../core/owner.js";
 import { t, tell } from "../core/text.js";
 import { everyBody } from "../core/mind.js";
 import { jobName } from "./types.js";
@@ -64,9 +65,11 @@ export const callAlarm = town => void alarms.set(town.id, system.currentTick + A
 export const direction = (from, to) => t(`gui.kingdomsatwar.town.direction.${((Math.round(Math.atan2(to.z - from.z, to.x - from.x) * 4 / Math.PI) % 8) + 8) % 8}`);
 export const paces = (from, to) => Math.round(Math.hypot(to.x - from.x, to.z - from.z));
 
+/** Kein Grund für Alarm: Bürger untereinander, der Herr und seine Mitregenten, ihre Soldaten und Tiere – und die Ziege, die nur ihren Rammbock übt. */
+const harmless = (town, attacker) => ["kingdomsatwar:citizen", "minecraft:goat"].includes(attacker.typeId) || rules(town, attacker.typeId === "minecraft:player" ? attacker.id : ownerId(attacker));
 /** Greift jemand einen Bürger an, läutet die Glocke, alle bringen sich in Sicherheit, und die Wachen greifen ein. */
 export function raiseAlarm(town, citizen, attacker) {
-  if (!town || !citizen.isValid || !attacker?.isValid || attacker.typeId === citizen.typeId || attacker.typeId === "minecraft:player" && rules(town, attacker.id)) return;
+  if (!town || !citizen.isValid || !attacker?.isValid || harmless(town, attacker)) return;
   callAlarm(town);
   garrison.defend(town, attacker);
   if ((warned.get(town.id) ?? -WARN_EVERY) + WARN_EVERY > system.currentTick) return;

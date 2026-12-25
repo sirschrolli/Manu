@@ -75,6 +75,27 @@ probe("town_market", async ({ ok, equal, player, dimension, at, wait }) => {
   equal(own.sold, 1, "Nachts verkauft");
   world.setTimeOfDay(3000);
   for (const entity of folk) entity.remove();
+  // Trichter: einer von der Seite legt nach (nur, was der Markt nimmt), einer darunter leert die Kasse
+  const hopperAt = (x, y, facing) => {
+    const found = dimension.getBlock({ x: at.x + x, y: at.y + y, z: at.z });
+    found.setType("minecraft:hopper");
+    found.setPermutation(found.permutation.withState("facing_direction", facing));
+    return found.getComponent("minecraft:inventory").container;
+  };
+  const aside = hopperAt(1, 0, 4);
+  aside.setItem(0, new ItemStack("minecraft:diamond", 2));
+  aside.setItem(1, new ItemStack("minecraft:bread", 7));
+  own.till = 95;
+  const under = hopperAt(0, -1, 0);
+  await wait(260);
+  const purse = [...Array(under.size).keys()].map(i => under.getItem(i)).filter(Boolean).reduce((sum, stack) => ({ ...sum, [stack.typeId.replace(K, "")]: stack.amount }), {});
+  equal([own.g.find(({ id }) => id === "minecraft:bread")?.n, aside.getItem(0)?.amount, aside.getItem(1)?.amount], [7, 2, undefined], "Trichter legt Brot nach, Diamanten nicht");
+  equal([own.till, purse], [0, { gold_coin: 1, silver_coin: 1, bronze_coin: 5 }], "Trichter holt die Münzen");
+  own.g.splice(own.g.findIndex(({ id }) => id === "minecraft:bread"), 1);
+  dimension.setBlockType({ ...spot, x: at.x + 1 }, "minecraft:air");
+  dimension.setBlockType({ ...spot, y: at.y - 1 }, "minecraft:stone");
+  await wait(5);
+  dimension.runCommand("kill @e[type=item]");
   // Abbauen: Die Ware liegt da
   const left = own.g.reduce((sum, shelf) => sum + shelf.n, 0), kept = [...Array(bag.size).keys()].map(i => bag.getItem(i)).filter(s => s && /wheat|wool/.test(s.typeId)).reduce((n, s) => n + s.amount, 0);
   dimension.setBlockType({ ...spot, y: at.y + 1 }, "minecraft:air");
@@ -91,6 +112,15 @@ probe("town_market", async ({ ok, equal, player, dimension, at, wait }) => {
   dimension.runCommand(`fill ${at.x + 2} ${at.y - 1} ${at.z - 28} ${at.x + 44} ${at.y - 1} ${at.z + 6} stone`);      // eine Straße dorthin
   const far = [[520, -300], [-1700, 900]].map(([x, z]) => reserve("overworld", "village_timber", x, z));
   table.scouted = true;
+  // Auch hier: ein Trichter legt Ladung nach, einer darunter leert die Kasse
+  const load = hopperAt(1, 0, 4), chest = hopperAt(0, -1, 0);
+  load.setItem(0, new ItemStack("minecraft:wheat", 5));
+  table.till = 10;
+  await wait(140);
+  equal([table.g.map(({ id, n }) => [id, n]), table.till, chest.getItem(0)?.typeId, chest.getItem(1)?.typeId], [[["minecraft:wheat", 5]], 0, `${K}silver_coin`, `${K}bronze_coin`], "Trichter am Kartentisch");
+  table.g.length = 0;
+  dimension.setBlockType({ ...spot, x: at.x + 1 }, "minecraft:air");
+  dimension.setBlockType({ ...spot, y: at.y - 1 }, "minecraft:stone");
   const all = villages(dimension, spot);
   ok(all.length >= 2 && far.every(p => all.some(q => q.id === p.id)), `Dörfer: ${all.map(p => p.id)}`);
   equal(demand(far[0]).length, 2, "Gesuchte Warengruppen");

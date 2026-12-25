@@ -61,6 +61,8 @@ export const piece = i => pieces[i] ??= new Piece(PALETTE[i]);
 const plans = new Map();
 /** Eigene Pläne (Architekt) melden sich hier an: Kennung -> Plan. */
 export const customPlans = { find: () => undefined };
+/** Derselbe Entwurf in den Baustoffen einer anderen Gegend (dress.js): „stil:village_clay“ */
+export const styles = { find: () => undefined };
 
 /** Alle Entwürfe eines Baus (Nummern). */
 export const designs = type => (PLANS[type] ?? []).map(p => p.n);
@@ -74,6 +76,7 @@ export const nextDesign = (type, d) => {
  * Ein großer eigener Plan (isGreat) hat statt x, y, z, piece, foot und yard seine Abschnitte (`parts`, siehe parts.js) und mit `sample` ein paar Säulen seiner Grundfläche.
  */
 export function plan(type, d, custom) {
+  if (custom?.startsWith("stil:")) return styles.find(type, d, custom.slice(5));
   if (custom) return customPlans.find(custom);
   const all = PLANS[type];
   if (!all) return undefined;

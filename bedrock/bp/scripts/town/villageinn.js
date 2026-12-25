@@ -5,6 +5,7 @@ import { everyone } from "../core/everyone.js";
 import { every, job } from "../core/time.js";
 import { seen } from "../core/walk.js";
 import { PEOPLED, placesNear } from "../world/places.js";
+import { dressOf } from "./dress.js";
 import { bounds, designs, plan, spot } from "./plans.js";
 import { isGrowth } from "./sites.js";
 import { erect } from "./work.js";
@@ -12,9 +13,9 @@ import { erect } from "./work.js";
 const NEAR = 220, RIM = 14, STEP = 4, UNEVEN = 2;
 /** Wie viele Dörfer eine haben (Proben setzen es auf 1). */
 export const odds = { inn: 0.6 };
-/** Holzfachwerk passt nicht in jede Gegend. */
-const STYLES = ["village_timber", "village_nordic"];
-const SOIL = /^minecraft:(grass_block|dirt|coarse_dirt|podzol|snow|mycelium|moss_block)$/;
+/** In jeder Bauweise steht sie im Kleid ihres Dorfs (dress.js). */
+const STYLES = ["village_timber", "village_nordic", "village_clay", "village_stilt"];
+const SOIL = /^minecraft:(grass_block|dirt|coarse_dirt|podzol|snow|mycelium|moss_block|sand|red_sand|mud)$/;
 let busy = false;
 
 /** Der gewachsene Boden einer Säule: seine erste freie Lage; undefined: Wasser, ein Weg, etwas Gebautes oder nicht geladen. */
@@ -30,7 +31,7 @@ function soil(dimension, x, z) {
 const front = (dx, dz) => (Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 3) : dz > 0 ? 2 : 0);
 
 /** Der beste Bauplatz: eben, nichts im Weg, nah an der Mitte (Generator). */
-function* spotFor(place, d) {
+function* spotFor(place, d, style) {
   const { dimension, box, x: cx, z: cz } = place, heights = new Map(), door = plan("inn", d).door;
   const height = (x, z) => {
     const key = `${x},${z}`;
@@ -43,7 +44,7 @@ function* spotFor(place, d) {
       const far = Math.hypot(x - cx, z - cz);
       if (far < 12 || far >= least) continue;
       if (++looked % 4 === 0) yield;
-      const b = { type: "inn", d, r: front(cx - x, cz - z), at: [x, 0, z] }, entry = spot(b, door), y = height(entry.x, entry.z);
+      const b = { type: "inn", d, r: front(cx - x, cz - z), at: [x, 0, z], plan: style }, entry = spot(b, door), y = height(entry.x, entry.z);
       if (y === undefined) continue;
       b.at[1] = y;
       const area = bounds(b);
@@ -63,9 +64,9 @@ function* spotFor(place, d) {
 }
 
 function* settle(place) {
-  const { info, data, dimension } = place, all = designs("inn"), d = all[Math.floor(Math.random() * all.length)];
+  const { info, data, dimension } = place, { designs: all, plan: style } = dressOf(place.kind, designs("inn")), d = all[Math.floor(Math.random() * all.length)];
   const wanted = !info.vampire && info.layout !== "weiler" && (info.layout === "marktflecken" || Math.random() < odds.inn);
-  const b = wanted ? yield* spotFor(place, d) : undefined;
+  const b = wanted ? yield* spotFor(place, d, style) : undefined;
   if (b) {
     const middle = { x: b.at[0], y: b.at[1] + 2, z: b.at[2] };
     if (seen(dimension, middle, 40)) return;                              // es steht jemand davor: ein andermal

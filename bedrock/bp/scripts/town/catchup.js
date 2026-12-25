@@ -7,12 +7,14 @@ import { turn, work as paced } from "../world/pace.js";
 import { bodyOfPerson, citizensOf } from "./citizens.js";
 import { cropsOf } from "./jobs/farmer.js";
 import { put } from "./jobs/goods.js";
+import { woodAround } from "./jobs/lumberjack.js";
 import { find } from "./jobs/miner.js";
 import { GLUM, MERRY, UNREST, alarm, eaters, meal } from "./life.js";
 import { bounds } from "./plans.js";
 import { P, clock, dimensionOf, greatSite, key, rulersOnline, save, workplaceOf } from "./state.js";
 import { brought, containerAt, countItem, eat, houseChest, material, nutrition, pantry, stock, storeAll, take, takeItem } from "./storage.js";
 import { DAY } from "./types.js";
+import { tear } from "./upkeep.js";
 import { lack, workOf, wrapUp } from "./work.js";
 
 export const GAP = 1200;
@@ -53,7 +55,7 @@ export function* run(town, from, to) {
   for (const p of crew) if (p.job === "farmer") items += farm(town, p, gather), yield;
   for (const p of crew) {
     if (p.hungry) continue;
-    if (p.job === "lumberjack") items += fell(town, p, gather);
+    if (p.job === "lumberjack") items += yield* fell(town, p, gather);
     if (p.job === "miner") items += mine(town, p, gather);
     yield;
   }
@@ -96,7 +98,8 @@ export function* build(town, budget, great = false) {
       if (!work.down && !work.clear) break;                               // nicht geladen
       while (placed < budget && work.clear?.length) {
         const at = work.clear.shift();
-        work.dimension.getBlock(at)?.setType("minecraft:air");
+        const block = work.dimension.getBlock(at);
+        if (block && !block.isAir) tear(town, site, block, { id: block.typeId, material: -1 });
         if (++placed % 30 === 0) yield* turn(work.dimension, at.x, at.z, 2);
       }
       if (work.clear && !work.clear.length) work.sweep();
@@ -110,9 +113,8 @@ export function* build(town, budget, great = false) {
           continue;
         }
         if (work.down) {
-          const piece = work.piece(i);
-          if (block.typeId === piece.id && piece.material >= 0 && ++torn[piece.material] % 2 === 0) bag[piece.material]++;
-          block.setType(block.y < site.at[1] ? "minecraft:dirt" : "minecraft:air");
+          const kind = tear(town, site, block, work.piece(i));             // (was in einer Truhe lag oder ein Spieler dazugestellt hat, kommt ins Lager)
+          if (kind >= 0 && ++torn[kind] % 2 === 0) bag[kind]++;
           work.finish(i);
         } else {
           const item = work.piece(i)?.item;
@@ -174,12 +176,12 @@ const needed = town => {
     return !!m && need[m[0]] > 0;
   };
 };
-function fell(town, me, ticks) {
+function* fell(town, me, ticks) {
   const hut = workplaceOf(town, me), trees = Math.floor(ticks / TREE);
   if (!hut || trees <= 0) return 0;
   let logs = 0;
   for (let i = 0; i < trees; i++) logs += 4 + Math.floor(Math.random() * 3);
-  return deliver(town, hut, [["minecraft:oak_log", logs]], needed(town));
+  return deliver(town, hut, [[yield* woodAround(town, hut), logs]], needed(town));
 }
 function mine(town, me, ticks) {
   const pit = workplaceOf(town, me), need = missing(town);

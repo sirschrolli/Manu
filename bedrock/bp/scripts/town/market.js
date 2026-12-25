@@ -44,9 +44,27 @@ export function wares(player) {
 }
 /** Wie viele Stück davon noch in die Auslage mit `size` Fächern passen. */
 export const room = (shelves, ware, size) => shelves.reduce((sum, one) => sum + (alike(one, ware) ? most(ware.id) - one.n : 0), 0) + (size - shelves.length) * most(ware.id);
+/** Legt `n` Stück einer Ware in die Fächer. */
+function fill(shelves, ware, n) {
+  const max = most(ware.id);
+  for (let rest = n; rest > 0;) {
+    let shelf = shelves.find(one => alike(one, ware) && one.n < max);
+    if (!shelf) shelves.push((shelf = { ...ware, n: 0 }));
+    const some = Math.min(rest, max - shelf.n);
+    shelf.n += some;
+    rest -= some;
+  }
+}
+/** Ein Trichter reicht ein Stück herein; false: Der Markt nimmt es nicht, oder es ist kein Platz. */
+export function restock(shelves, stack, size) {
+  const ware = shelfOf(stack);
+  if (!ware || room(shelves, ware, size) < 1) return false;
+  fill(shelves, ware, 1);
+  return true;
+}
 /** Legt `n` Stück aus dem Inventar in die Auslage; gibt zurück, wie viele es wurden. */
 export function layOut(player, shelves, ware, n, size) {
-  const bag = player.getComponent("minecraft:inventory").container, max = most(ware.id);
+  const bag = player.getComponent("minecraft:inventory").container;
   let left = Math.min(n, room(shelves, ware, size)), moved = 0;
   for (let i = 0; i < bag.size && left > 0; i++) {
     const stack = bag.getItem(i), found = shelfOf(stack);
@@ -60,12 +78,6 @@ export function layOut(player, shelves, ware, n, size) {
     left -= some;
     moved += some;
   }
-  for (let rest = moved; rest > 0;) {
-    let shelf = shelves.find(one => alike(one, ware) && one.n < max);
-    if (!shelf) shelves.push((shelf = { ...ware, n: 0 }));
-    const some = Math.min(rest, max - shelf.n);
-    shelf.n += some;
-    rest -= some;
-  }
+  fill(shelves, ware, moved);
   return moved;
 }

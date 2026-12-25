@@ -6,6 +6,7 @@
 // weiter – beim Wegräumen einer aufgegebenen Burg rückwärts.
 import { BlockVolume, system } from "@minecraft/server";
 import { particle, sound } from "../core/fx.js";
+import { job } from "../core/time.js";
 import { changed } from "../core/walk.js";
 import { cover } from "./areas.js";
 import { Grid, PART, hanging } from "./parts.js";
@@ -87,7 +88,7 @@ class Work {
   next() {
     const { site } = this;
     clearScaffolds(this.town, site, this.place);
-    if (this.down) tidy(this.town, site, this.sheet.foot);
+    if (this.down) tidy(this.town, site, this.sheet.foot, this.place);
     site.part = this.part + (this.down ? -1 : 1);
     site.n = 0;
     delete site.cleared;
@@ -215,6 +216,7 @@ class Work {
   /** Tut einen Schritt (ohne nach Baustoff zu fragen). */
   apply(i, loud = true) {
     const at = this.at(i), piece = this.piece(i);
+    this.site.begun = true;
     if (this.isColumn(i)) this.foundation(i, at, true);
     else {
       put(this.dimension, at, piece, this.site.r);
@@ -255,6 +257,14 @@ class Work {
     return gone;
   }
 
+  /** Was schon richtig dasteht, braucht keinen Baustoff mehr: Einmal ansehen (Generator, denn ein Haus hat tausend Stellen). */
+  *weigh() {
+    for (let i = this.site.n, looked = 0; i < this.total; i++) {
+      if (i >= this.site.n && !this.done.has(i) && !this.needs(i)) this.finish(i);
+      if (++looked % 40 === 0) yield;
+    }
+  }
+
   /** Füllt die Front auf `n` offene Schritte auf (höchstens `look` ansehen). `false`: Es gibt noch mehr anzusehen. */
   fill(n, look = 80) {
     while (this.front.length < n && this.scan < this.total) {
@@ -282,8 +292,7 @@ class Work {
   }
 
   finish(i) {
-    if (i >= this.site.n && !this.done.has(i)) this.count(i, -1);
-    this.done.add(i);
+    if (i >= this.site.n && !this.done.has(i)) this.count(i, -1), this.done.add(i);
     this.taken.delete(i);
     const k = this.front.findIndex(step => step.i === i);
     if (k >= 0) {
@@ -334,7 +343,10 @@ const nameOf = (town, site) => `${town.id} ${key(site.at)} ${site.kind}`;
 export function workOf(town, site) {
   const name = nameOf(town, site);
   let work = works.get(name);
-  if (!work || work.site !== site) works.set(name, (work = new Work(town, site)));
+  if (!work || work.site !== site) {
+    works.set(name, (work = new Work(town, site)));
+    if (!work.down && !work.parts) work.weighing = new Promise(done => job((function* () { done(yield* work.weigh()); })(), "Baustelle ansehen"));
+  }
   return work;
 }
 
@@ -396,15 +408,25 @@ export function* erect(dimension, b) {
 /** Alles, was die Baumeister dieser Siedlung bei sich tragen: [Holz, Stein, Metall] */
 export const carried = town => town.people.reduce((all, p) => (p.mat ? all.map((n, m) => n + p.mat[m]) : all), [0, 0, 0]);
 
-/** Was für den Rest einer Baustelle noch fehlt – über das hinaus, was im Lager liegt und getragen wird; `items`: kostbare Blöcke [[Kennung, Zahl]]. */
+/**
+ * Was für den Rest einer Baustelle noch fehlt – über das hinaus, was im Lager liegt und getragen wird. Mehrere Baustellen bedienen sich der Reihe nach:
+ * Was eine frühere noch braucht, zählt für die nächste nicht mehr. Worauf sie gerade wartet, steht auf jeden Fall dabei. `items`: kostbare Blöcke [[Kennung, Zahl]].
+ */
 export function lack(town, site) {
-  const work = workOf(town, site), need = work.demand(), have = stock(town), bags = carried(town), missing = need.map((n, m) => Math.max(0, n - have[m] - bags[m]));
-  missing.items = lackItems(town, work);
+  const work = workOf(town, site), bags = carried(town), left = stock(town).map((n, m) => n + bags[m]), gone = new Map();
+  for (const other of town.sites) {
+    if (other === site) break;
+    const first = workOf(town, other);
+    if (first.down) continue;
+    first.demand().forEach((n, m) => (left[m] = Math.max(0, left[m] - n)));
+    for (const [id, n] of first.goods) gone.set(id, (gone.get(id) ?? 0) + n);
+  }
+  const missing = work.demand().map((n, m) => Math.max(site.wait === m ? 1 : 0, n - left[m]));
+  missing.items = work.down ? [] : [...work.goods].map(([id, n]) => [id, n - Math.max(0, countItem(town, id) - (gone.get(id) ?? 0))]).filter(([, n]) => n > 0);
   return missing;
 }
 /** Kostbare Blöcke eines eigenen Plans (Glocke, Amboss, Golderz …): Der Baumeister braucht genau diesen Gegenstand aus dem Lager. */
 export const lacksItem = (town, step) => !!step.item && countItem(town, step.item) < 1;
-const lackItems = (town, work) => (work.down ? [] : [...work.goods].map(([id, n]) => [id, n - countItem(town, id)]).filter(([, n]) => n > 0));
 /** Was die erste Baustelle vom Lager noch braucht (das hebt der Schmied nicht auf, sondern lässt es liegen). */
 export function spare(town, m) {
   const have = stock(town)[m];

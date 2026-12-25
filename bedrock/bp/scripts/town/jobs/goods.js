@@ -76,7 +76,12 @@ export function put(box, id, n) {
 export function* haul(body, need = () => 0, helps = () => 0) {
   const { me, town, entity } = body, now = system.currentTick, due = clock() >= workUntil(me) - EVENING && me.delivered !== today();
   if (body.stuffed) {
-    const first = Object.keys(me.bag ?? {})[0];
+    const first = Object.keys(me.bag ?? {})[0], work = workplaceOf(town, me), own = work && houseChest(town, work);
+    if (own && containerAt(entity.dimension, own)?.emptySlotsCount) {     // jemand hat seine Truhe geleert
+      body.stuffed = false;
+      body.idle = undefined;
+      return false;
+    }
     if (first && !hasRoom(town, first)) {
       body.idle = "full";
       hold(body, undefined);

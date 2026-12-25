@@ -8,7 +8,7 @@ import { gesture, hold, jobTasks } from "../citizens.js";
 import { toolIron, tooled } from "../life.js";
 import { planOf, spot } from "../plans.js";
 import { clock, dimensionOf, save, today, workplaceOf } from "../state.js";
-import { countItem, nearestChest, pantry, storeAll, takeItem } from "../storage.js";
+import { countItem, material, nearestChest, pantry, storeAll, takeItem } from "../storage.js";
 import { DAY, JOBS } from "../types.js";
 import { spare } from "../work.js";
 import { bagCount, carry, has, jobless, spend, ticks, toChest } from "./goods.js";
@@ -35,7 +35,7 @@ function* toPlace(body) {
 
 // ------------------------------------------------------------------------------------------------ Schmied
 /** So viel davon darf er nehmen: Was die Baustelle an Metall braucht, bleibt liegen. */
-const available = (town, id) => (id === RAW ? Math.min(countItem(town, id), spare(town, 2)) : countItem(town, id));
+const available = (town, id) => (material(id)?.[0] === 2 ? Math.min(countItem(town, id), spare(town, 2)) : countItem(town, id));
 const ironForTools = town => {
   const n = tooled(town) ? 0 : toolIron(town);
   return n > 0 && spare(town, 2) >= n && countItem(town, RAW) + countItem(town, IRON) >= n ? n : 0;

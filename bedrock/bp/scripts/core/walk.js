@@ -596,6 +596,7 @@ function step(walk, now) {
     trouble.tell?.(walk, `über eine Stelle gehoben, nächster Punkt ${next.x} ${next.y} ${next.z}`);
     return void put(walk, { x: next.x, y: next.y + 0.05, z: next.z });    // einen Schritt weiter
   }
+  if (walk.stuck === 6) sweep(entity.dimension, p, next);
   if (now - walk.since > 2400 && walk.jump && leap(walk)) return;
   // anschieben: Was er noch an Schwung hat, wird verrechnet (am Boden bleiben 54,6 % je Tick)
   const last = walk.last, vx = last ? (p.x - last.x) * 0.546 : 0, vz = last ? (p.z - last.z) * 0.546 : 0;
@@ -615,6 +616,18 @@ function step(walk, now) {
   const fx = flat > 1e-3 ? ax / long * speed : 0, fz = flat > 1e-3 ? az / long * speed : 0;
   entity.applyImpulse({ x: fx - vx, y: lift, z: fz - vz });
   if (flat > 0.3) turn(walk, Math.atan2(-ax, az) * 180 / Math.PI);
+}
+
+/** Unter ein niedriges Dach (den Stand eines Händlers) kommt nicht, wer auf einer Schneedecke steht oder auf sie hinaus will: Er stieße sich den Kopf. Dann fegt er den Schnee weg. */
+function sweep(dimension, ...spots) {
+  const ground = new Ground(dimension), cells = spots.map(q => ({ x: Math.floor(q.x), y: Math.floor(q.y + 0.05), z: Math.floor(q.z) }));
+  if (cells.every(({ x, y, z }) => ground.open(x, y + 2, z))) return;
+  for (const at of cells) {
+    const block = dimension.getBlock(at);
+    if (block?.typeId !== "minecraft:snow_layer") continue;
+    block.setType("minecraft:air");
+    dimension.playSound("dig.snow", block.center(), { volume: 0.5 });
+  }
 }
 
 /** So weit voraus (Blöcke) zielt er auf seiner Linie. */

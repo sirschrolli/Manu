@@ -1,10 +1,9 @@
 // Der Rat im Stadtfenster: Was jetzt am meisten hilft, das Dringendste zuerst (Texte: advice.kingdomsatwar.*). Regeln wie in der Java-Mod.
-import { system } from "@minecraft/server";
 import { join, t } from "../core/text.js";
 import { bodyOfPerson, idleReason } from "./citizens.js";
-import { GLUM, alarm, direction, eaters, employed, food, paces, vacancy } from "./life.js";
-import { lackText, waitingFor } from "./jobs/builder.js";
-import { P, count, freeBeds, freeWorkplace, having, homelessCount, tier } from "./state.js";
+import { GLUM, alarm, eaters, employed, food, vacancy } from "./life.js";
+import { lackText, strayText, waitingFor, wanted } from "./jobs/builder.js";
+import { count, freeBeds, freeWorkplace, having, homelessCount, tier } from "./state.js";
 import { REACH, hasStorage, stray } from "./storage.js";
 import { damaged, stateOf } from "./upkeep.js";
 import { buildingName, nameOf } from "./sites.js";
@@ -15,13 +14,6 @@ const text = (id, ...args) => t(`advice.kingdomsatwar.${id}`, ...args);
 const allowed = (town, type) => BUILDINGS[type].tier <= tier(town);
 const withSites = (town, type) => having(town, type).length + town.sites.filter(s => s.type === type && s.kind === "build").length;
 const home = town => (allowed(town, "townhouse") ? "townhouse" : "house");
-
-const strays = new Map();
-function strayHint(town, m) {
-  let entry = strays.get(town.id);
-  if (!entry || system.currentTick - entry.at > 600) strays.set(town.id, (entry = { at: system.currentTick, chest: stray(town, m) }));
-  return entry.chest && text("stray", paces(P(town.banner), entry.chest), direction(P(town.banner), entry.chest), materialName(m), REACH);
-}
 
 export function advice(town) {
   const out = [], { rule } = town, days = food(town), stores = hasStorage(town);
@@ -39,8 +31,8 @@ export function advice(town) {
   }
   const site = town.sites[0], need = count(town, "builder") ? waitingFor(town) : undefined;
   if (need) {
-    const hint = site.wait < 3 && strayHint(town, site.wait), helper = site.wait === 0 ? "lumberjack" : "miner", what = need.some(Boolean) || need.items?.length ? lackText(need) : materialName(site.wait);
-    if (hint) out.push(hint);
+    const sought = wanted(town, site), chest = sought !== undefined && stray(town, sought), helper = site.wait === 0 ? "lumberjack" : "miner", what = need.some(Boolean) || need.items?.length ? lackText(need) : materialName(site.wait);
+    if (chest) out.push(strayText(town, sought, chest));
     out.push(site.wait < 3 && !employed(town, helper) && allowed(town, JOBS[helper].place) ? text("waiting_helper", nameOf(site), what, jobName(helper)) : text("waiting", nameOf(site), what));
   }
   if (idle.includes("full")) out.push(text("full", buildingName("storehouse")));

@@ -1,22 +1,24 @@
 // Die Bürger: wer sie sind (ein Eintrag in der Siedlung und ein Wesen in der Welt) und wie ihr Tag aussieht. Morgens essen sie, dann gehen sie an
 // die Arbeit (jobs/*.js), nach Feierabend treffen sie sich am Banner oder beim Wirt, abends gehen sie nach Hause und schlafen.
-import { system } from "@minecraft/server";
+import { ItemStack, system } from "@minecraft/server";
 import { look, pose } from "../core/body.js";
+import { ask } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
 import { bodyOf, everyBody, face, go, mind, nudge, quit, rethink, stroll } from "../core/mind.js";
 import { kind } from "../core/kinds.js";
 import { actionbar, join, t, tell } from "../core/text.js";
-import { raining } from "../core/sky.js";
-import { flat, pick } from "../core/vec.js";
+import { clear } from "../core/ray.js";
+import { openSky, raining } from "../core/sky.js";
+import { dist, flat, pick } from "../core/vec.js";
 import { HURRY, RUN, STROLL, seen, standNear } from "../core/walk.js";
 import { G } from "../data/town_glyphs.js";
 import { settle } from "./beds.js";
 import { alarm, food, meal, pace, raiseAlarm } from "./life.js";
-import { besideBed, chat, freeFromWall, gesture, heal, hold, rest, serve, serving, sleepIn } from "./people.js";
+import { besideBed, chat, freeFromWall, gesture, heal, hold, menace, rest, serve, serving, sleepIn } from "./people.js";
 import { bounds, planOf, spot } from "./plans.js";
 import { addReputation } from "./reputation.js";
-import { A, P, awake, clock, contains, count, dimensionOf, hasWork, having, key, nextNumber, now, person, rules, rulersOnline, same, save, tier, today, town as townById, towns, workplaceOf,
+import { A, P, awake, clock, contains, count, dimensionOf, hasWork, having, key, nextNumber, now, person, radius, rules, rulersOnline, same, save, tier, today, town as townById, towns, workplaceOf,
   freeBeds, freeWorkplace } from "./state.js";
 import { sign, unsign } from "./signs.js";
 import { eat, eaten, pantry, storeAll } from "./storage.js";
@@ -68,7 +70,15 @@ export function unload(town, me, at) {
   delete me.bag;
   delete me.mat;
   const all = [...goods, ["minecraft:oak_planks", mat[0]], ["minecraft:cobblestone", mat[1]], ["minecraft:iron_ingot", mat[2]]].filter(([, n]) => n > 0);
-  if (all.length && awake(town)) storeAll(town, all, at);
+  if (!all.length || !awake(town)) return;
+  for (const [id, n] of storeAll(town, all, at)) {
+    for (let left = n; left > 0;) {
+      const stack = new ItemStack(id);
+      stack.amount = Math.min(left, stack.maxAmount);
+      left -= stack.amount;
+      dimensionOf(town).spawnItem(stack, { x: at.x, y: at.y + 0.5, z: at.z });
+    }
+  }
 }
 
 /** Entlassen: Er geht sofort – oder, wenn er gerade nicht geladen ist, sobald man ihn wieder sieht. */
@@ -163,11 +173,15 @@ function decide(body) {
   freeFromWall(body);
   showWoe(body);
   if (me.rebel) return ["aufstand", rebel];
-  if (body.hurtUntil > system.currentTick || alarm(town)) return ["verstecken", hide];
+  watch(body);
+  if (body.fear > system.currentTick) return ["fliehen", flee];
+  const at = clock();
+  // (Wer nachts schon am eigenen Bett ist, legt sich trotz Alarm hin – im Haus ist er sicher; aufgescheucht wird kein Schläfer.)
+  if (body.hurtUntil > system.currentTick || alarm(town) && !(at >= DAY.sleep && at < DAY.wake && me.bed && dist(P(me.bed), entity.location) < 3)) return ["verstecken", hide];
   if (body.ceremony > system.currentTick) return ["krönung", attend];
   if (serving(body)) return ["bedienen", serve];
   if (body.errand) return ["besorgung", body.errand];                     // ein Einkauf am Marktstand (stall.js)
-  const at = clock(), aloft = body.aloft && body.doing === "arbeit builder" && at < DAY.sleep;   // noch oben auf dem Gerüst: Er klettert erst herunter
+  const aloft = body.aloft && body.doing === "arbeit builder" && at < DAY.sleep;   // noch oben auf dem Gerüst: Er klettert erst herunter
   if (bedtime(at) && !aloft) return ["schlafen", sleep];
   breakfast(body);
   if (workHours(me, at) && !tooHungry(me) || aloft) return [`arbeit ${me.job}`, jobTasks[me.job] ?? idleAbout];
@@ -210,19 +224,21 @@ export function bedside(town, me) {
 function* sleep(body) {
   const { me, town, entity } = body;
   hold(body, undefined);
-  if (!me.bed) {
+  // (steht sein Haus gerade nicht in der geladenen Welt, geht er nicht ins Leere, sondern bleibt beim Banner)
+  const outside = () => !me.bed || !entity.dimension.isChunkLoaded(P(me.bed));
+  if (outside()) {
     // im Lager schläft man am Banner auf dem Boden
     const at = besideCamp(town, me);
     yield* go(body, at, { speed: HURRY, reach: 0.8 });
     while (clock() < DAY.sleep) yield 40;
     try {
       rest(body, "sit");
-      while (true) yield* heal(body, 100);
+      while (outside()) yield* heal(body, 100);
     } finally {
       if (entity.isValid) rest(body);
     }
   }
-  yield* sleepIn(body, P(me.bed), { clock, from: DAY.sleep, late: DAY.late, lost: () => nudgeBeds(town) });
+  yield* sleepIn(body, P(me.bed), { clock, from: DAY.sleep, late: DAY.late, awake: () => ask("sleepless", {}, false), lost: () => nudgeBeds(town) });
 }
 function nudgeBeds(town) {
   system.runTimeout(() => settle(town), 20);
@@ -243,6 +259,46 @@ function* hide(body) {
   }
   yield* go(body, bedside(town, me) ?? besideBanner(town), { speed: RUN, reach: 1.2 });
   while (true) yield* heal(body, 60);
+}
+
+const SIGHT = 10, AT_WORK = 5, CREEPER = 7.5, IN_THE_HOUSE = 3.5;
+/**
+ * Kommt ihm ein Ungeheuer zu nahe? Bei der Arbeit lässt er sich nicht von jedem verjagen, das am Waldrand steht: erst, wenn es wirklich nah ist oder auf ihn
+ * zukommt (wen es jagt, verrät das Spiel einem Script nicht). Wer nachts oder bei Alarm daheim ist, bleibt im Haus, solange es nicht selbst darin steht; auf dem
+ * Gerüst und unten im Schacht ist er sicher.
+ */
+function watch(body) {
+  const { me, town, entity } = body, now = system.currentTick;
+  if (now < (body.peer ?? 0) || body.resting || body.aloft) return;
+  body.peer = now + 40;
+  const p = entity.location, near = menace(entity, SIGHT);
+  if (!near) return void (body.spied = undefined);
+  const far = dist(near.location, p), coming = body.spied?.id === near.id && body.spied.far - far > 2, work = workplaceOf(town, me), home = me.bed && dist(P(me.bed), p) < 5 && !openSky(entity.dimension, entity.getHeadLocation());
+  body.spied = { id: near.id, far };
+  if (me.job === "miner" && work && p.y < work.at[1] - 3) return;
+  if (body.doing?.startsWith("arbeit") && !coming && far > (near.typeId === "minecraft:creeper" ? CREEPER : AT_WORK)) return;
+  if (home && (bedtime() || alarm(town)) && far > IN_THE_HOUSE) return;
+  if (!clear(entity.dimension, entity.getHeadLocation(), near.getHeadLocation())) return;
+  body.foe = near;
+  body.fear = now + 60;
+}
+function* flee(body) {
+  const { me, town, entity, foe } = body, { dimension } = entity, p = entity.location, banner = P(town.banner);
+  hold(body, undefined);
+  let goal;
+  if (foe?.isValid) {
+    const away = Math.atan2(p.z - foe.location.z, p.x - foe.location.x);
+    for (const turn of [0, 0.7, -0.7, 1.4, -1.4]) {
+      goal = standNear(dimension, { x: p.x + Math.cos(away + turn) * SIGHT, y: p.y, z: p.z + Math.sin(away + turn) * SIGHT }, { to: 2, up: 3, down: 4 });
+      if (goal && flat(goal, banner) < radius(town)) break;
+      goal = undefined;
+    }
+  }
+  // nachts nach Hause: Hinter der Tür ist er sicherer als draußen im Dunkeln
+  if (bedtime() && me.bed && dist(P(me.bed), p) > 4) goal = bedside(town, me) ?? goal;
+  yield* go(body, goal ?? bedside(town, me) ?? besideBanner(town), { speed: RUN, reach: 1.2, jump: false, patience: 160 });
+  if (foe?.isValid) face(entity, foe.location);
+  yield 20;
 }
 
 /** Bei der Krönung seines Herrn steht jeder an seinem Platz. */
@@ -297,8 +353,8 @@ onDamage("Bürger", 280, event => {
   const body = bodyOf(target), attacker = event.attacker;
   if (event.cause === "suffocation" || event.cause === "contact") event.cancel = true;     // eingemauert: decide setzt ihn gleich ins Freie
   if (!body?.me || event.cancel) return;
-  if (attacker?.isValid && attacker !== target) system.run(() => raiseAlarm(body.town, target, attacker));
   if (body.me.rebel) return;
+  if (attacker?.isValid && attacker !== target) system.run(() => raiseAlarm(body.town, target, attacker));
   const mortal = attacker?.isValid && (attacker.typeId === "minecraft:player" || ENEMIES.some(family => attacker.matches({ families: [family] })));
   if (mortal || event.amount < event.health) return;
   event.cancel = true;
