@@ -2,7 +2,7 @@
 // gefallen und verteidigt niemand mehr das Reichsbanner hinter dem Thron, genügt ein Griff danach. Von da an liegt jeden Tag Tribut in der Schatztruhe.
 //
 // Die Burg selbst ist ein Bauwerk (world/places.js: Anker throne, standard, treasury, envoy; Posten aus dem Bauplan). `realm` steht am Eintrag des Bauwerks (r).
-import { ItemStack, world } from "@minecraft/server";
+import { BlockVolume, ItemStack, world } from "@minecraft/server";
 import { emit, on } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
@@ -213,7 +213,7 @@ export function repaint(place) {
         for (let y = box.y0; y <= box.y1; y += 16) {
           let found;
           try {
-            found = dimension.getBlocks({ from: { x, y, z }, to: { x: Math.min(box.x1, x + 15), y: Math.min(box.y1, y + 15), z: Math.min(box.z1, z + 15) } }, { includeTypes: [WALL, POLE] }, true);
+            found = dimension.getBlocks(new BlockVolume({ x, y, z }, { x: Math.min(box.x1, x + 15), y: Math.min(box.y1, y + 15), z: Math.min(box.z1, z + 15) }), { includeTypes: [WALL, POLE] }, true);
           } catch {
             continue;
           }

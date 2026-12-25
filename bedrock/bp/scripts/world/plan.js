@@ -104,13 +104,15 @@ function free(name, x, z) {
   const cx = cell(x), cz = cell(z);
   return !isSettled(name, cx, cz) && !entryAt(name, cx, cz) && Math.hypot(x, z) > 160;
 }
+/** Rückt eine Koordinate so weit in ihr Feld hinein, dass bis zum Rand `rim` Blöcke bleiben. */
+const within = (v, c, rim) => Math.max(c * CELL + rim, Math.min((c + 1) * CELL - rim - 1, v));
 /** Eine Stelle in diesem Feld, an die eine Art gehört; undefined, wenn das Feld vergeben ist oder dort nichts passt. */
 function homeIn(name, dimension, kind, cx, cz, near) {
   if (hollow(name, cx, cz) || isSettled(name, cx, cz) || entryAt(name, cx, cz) || promised(name, cx, cz)) return undefined;
   const middle = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }, from = near ?? middle;
   const at = closest(dimension, kind, from.x, from.z, near ? 64 : 100, 8);
   // nicht zu nah an den Rand des Feldes, dort bliebe kein Platz
-  return at && cell(at.x) === cx && cell(at.z) === cz ? { x: Math.max(cx * CELL + 72, Math.min((cx + 1) * CELL - 73, at.x)), z: Math.max(cz * CELL + 72, Math.min((cz + 1) * CELL - 73, at.z)) } : undefined;
+  return at && cell(at.x) === cx && cell(at.z) === cz ? { x: within(at.x, cx, 72), z: within(at.z, cz, 72) } : undefined;
 }
 
 /** Merkt ein Bauwerk für ein Feld vor; gebaut wird es, wenn jemand in die Nähe kommt. */
@@ -144,12 +146,19 @@ function* findUnique() {
     trace("einmalig", kind, best?.map(Math.round), best ? "" : "ohne Platz");
     yield;
   }
+  // Die vier Stammburgen: jede genau einmal, gleich in welchem Feld sie ihr Biom gefunden hat. Vorgemerkt in einem Feld, das schon erledigt ist, entstünde
+  // sie nie (so war es in Welten bis Weihnachten 2026: Lag der Sitz am Rand eines Feldes, fehlte das Reich) – dann sucht sie sich ein neues.
   for (const seat of greatSeats()) {
-    if (!entryAt("overworld", cell(seat.x), cell(seat.z))) {
-      const found = yield* closely(dimension, "realm_castle", seat.x, seat.z, 768);
-      const at = found && free("overworld", found.x, found.z) ? found : seat;
-      reserve("overworld", "realm_castle", at.x, at.z, { v: seat.variant, r: seat.id });
-    }
+    const all = placesNear(dimension, seat, 4000, "realm_castle", true).filter(place => place.entry.r === seat.id);
+    const home = all.find(place => place.standing) ?? all.find(place => !isSettled("overworld", cell(place.x), cell(place.z)));
+    for (const place of all) if (place !== home && !place.standing) strike("overworld", cell(place.x), cell(place.z));
+    drowned.delete(seat.id);
+    if (home) continue;
+    const found = yield* closely(dimension, "realm_castle", seat.x, seat.z, 768);
+    const at = [found, seat].find(spot => spot && free("overworld", spot.x, spot.z)) ?? (yield* elsewhere("overworld", dimension, "realm_castle", seat.x, seat.z, 6));
+    if (at) reserve("overworld", "realm_castle", at.x, at.z, { v: seat.variant, r: seat.id });
+    trace("Stammburg", seat.id, at ? `${Math.round(at.x)},${Math.round(at.z)}` : "ohne Platz");
+    yield;
   }
 }
 
@@ -227,7 +236,8 @@ async function develop(name, cx, cz, crew) {
   const done = extra => entryAt(name, cx, cz, extra)?.standing;
   if (done()) kinds = [];
   if (done("t")) deep = undefined;
-  const mid = shore ?? { x, z }, snap = v => Math.round(v / 16) * 16;
+  // (Versprochenes kann überall liegen, auch dicht am Rand: Es rückt so weit hinein, dass es Platz hat)
+  const rim = sure ? Math.min(CELL / 2 - 1, reach(sure.k)) : 0, mid = shore ?? { x: within(x, cx, rim), z: within(z, cz, rim) }, snap = v => Math.round(v / 16) * 16;
   /** Das Land rings um eine Stelle, in ganzen Chunks und nicht über das Feld hinaus. So klein wie möglich: Neues Land zu erzeugen, dauert am längsten. */
   const land = (at, r) => ({ x0: Math.max(cx * CELL, snap(at.x - r)), z0: Math.max(cz * CELL, snap(at.z - r)),
     x1: Math.min((cx + 1) * CELL, snap(at.x + r)) - 1, z1: Math.min((cz + 1) * CELL, snap(at.z + r)) - 1 });
@@ -248,10 +258,10 @@ async function develop(name, cx, cz, crew) {
             [box, relief] = [wide, new Relief(dimension)];
           }
         }
-        const within = { x0: Math.max(area.x0, box.x0 + 8), z0: Math.max(area.z0, box.z0 + 8), x1: Math.min(area.x1, box.x1 - 8), z1: Math.min(area.z1, box.z1 - 8) };
+        const room = { x0: Math.max(area.x0, box.x0 + 8), z0: Math.max(area.z0, box.z0 + 8), x1: Math.min(area.x1, box.x1 - 8), z1: Math.min(area.z1, box.z1 - 8) };
         // Versprochenes sucht sich erst nebenan etwas Besseres; an Land entsteht es am Ende trotzdem (eine Stammburg gleich hier)
         const must = !sure ? 0 : ["land", "rock"].includes(SITES[kind].ground) && ((sure.m ?? 0) >= MOVES || variants(kind)[sure.v]?.info?.great) ? 2 : 1;
-        const spot = await work(findSpot(kind, { dimension, relief, area: within, x: mid.x, z: mid.z, dice, must, list }), "Platzsuche");
+        const spot = await work(findSpot(kind, { dimension, relief, area: room, x: mid.x, z: mid.z, dice, must, list }), "Platzsuche");
         trace(kind, spot ? `passt (${spot.cost.toFixed(1)})` : "passt hier nicht");
         if (!spot || (!sure && crowded(name, here, kind, spot, SAME))) continue;
         coming.set(here, { name, kind, x: spot.x, z: spot.z });
@@ -275,9 +285,9 @@ async function develop(name, cx, cz, crew) {
   // die Landschaft um ein Nest reicht über das Feld hinaus: eigens laden
   if (zone) await landscape(left.kind, { dimension, x: left.x, y: left.y, z: left.z }, load);
   if (left && left.entry.s < STANDING) {
-    // versprochen, aber hier ging es nicht: ein Reich ohne Burg gibt es nicht; alles andere sucht sich das Nachbarfeld
+    // versprochen, aber hier ging es nicht: Ein kleineres Reich ohne Burg gibt es nicht; alles andere (auch jede Stammburg) sucht sich das Nachbarfeld
     strike(name, cx, cz);
-    if (sure?.r) drowned.add(sure.r);
+    if (sure?.r && !variants(sure.k)[sure.v]?.info?.great) drowned.add(sure.r);
     else if (sure) await work(move(name, dimension, sure, cx, cz), "Verlegen");
   } else if (sure?.r && !left) drowned.add(sure.r);
   settle(name, cx, cz);
@@ -285,23 +295,28 @@ async function develop(name, cx, cz, crew) {
 
 /** So oft darf etwas Vorgemerktes in ein Nachbarfeld ausweichen; danach entsteht es, wo es ist, und das Gelände muss sich fügen. */
 const MOVES = 2;
-/** Verlegt etwas Vorgemerktes in das nächste freie Feld – wenn es geht, in eines mit dem richtigen Biom. */
-function* move(name, dimension, entry, cx, cz) {
-  const [x, , z] = entry.p, more = { m: (entry.m ?? 0) + 1, ...(entry.v === undefined ? {} : { v: entry.v }) };
+/** Das nächste freie Feld ringsum – wenn es geht, eines mit dem richtigen Biom: eine Stelle darin, { x, z }. */
+function* elsewhere(name, dimension, kind, x, z, rings = 4) {
+  const cx = cell(x), cz = cell(z);
   let spare;
-  for (let r = 1; r <= 4; r++) {
+  for (let r = 1; r <= rings; r++) {
     const ring = [];
     for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (Math.max(Math.abs(i), Math.abs(j)) === r) ring.push([cx + i, cz + j]);
     ring.sort((a, b) => Math.hypot((a[0] + 0.5) * CELL - x, (a[1] + 0.5) * CELL - z) - Math.hypot((b[0] + 0.5) * CELL - x, (b[1] + 0.5) * CELL - z));
     for (const [a, b] of ring) {
       if (hollow(name, a, b) || isSettled(name, a, b) || entryAt(name, a, b) || promised(name, a, b)) continue;
       spare ??= { x: (a + 0.5) * CELL, z: (b + 0.5) * CELL };
-      const at = homeIn(name, dimension, entry.k, a, b);
+      const at = homeIn(name, dimension, kind, a, b);
       yield;
-      if (at) return void forward(name, cx, cz, reserve(name, entry.k, at.x, at.z, more));
+      if (at) return at;
     }
   }
-  if (spare) forward(name, cx, cz, reserve(name, entry.k, spare.x, spare.z, more));
+  return spare;
+}
+/** Verlegt etwas Vorgemerktes dorthin. */
+function* move(name, dimension, entry, cx, cz) {
+  const { p: [x, , z], k, v, r, m = 0 } = entry, at = yield* elsewhere(name, dimension, k, within(x, cx, 0), within(z, cz, 0));
+  if (at) forward(name, cx, cz, reserve(name, k, at.x, at.z, { m: m + 1, ...(v === undefined ? {} : { v }), ...(r ? { r } : {}) }));
 }
 
 /** Sucht in der Nähe einen Strand, ohne etwas zu laden. */
@@ -553,8 +568,9 @@ export async function realize(place) {
   return now;
 }
 
-/** Sucht die einmaligen Orte sofort (für Proben). */
-export const prepareUnique = () => work(findUnique(), "Einmaliges");
+/** Sucht die einmaligen Orte sofort (für Proben) – läuft die Suche schon, wartet es auf diese: Zwei zugleich merkten alles doppelt vor. */
+let seeking;
+export const prepareUnique = () => (seeking ??= work(findUnique(), "Einmaliges").finally(() => (seeking = undefined)));
 
 let ready = false;
 world.afterEvents.playerLeave.subscribe(({ playerId }) => trail.delete(playerId));
@@ -563,7 +579,7 @@ world.afterEvents.worldLoad.subscribe(() => {
     if (!everyone().length) return;
     if (!ready) {
       ready = true;
-      work(findUnique(), "Einmaliges").then(() => every(40, look, "Bauhof"));
+      prepareUnique().then(() => every(40, look, "Bauhof"));
     }
     hire();
   }, "Bauhof");

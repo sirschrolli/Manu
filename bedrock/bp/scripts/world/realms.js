@@ -1,6 +1,7 @@
 // Die Reiche auf der Landkarte: wo ihre Burgen stehen und wem ein Ort gehört. Vier große Reiche liegen rings um den Ursprung (900 bis 2.400 Blöcke,
 // jedes in seinem Viertel), dazu in jedem Feld von 1.024 Blöcken ein kleineres. Alles folgt allein aus dem Startwert der Welt.
 import { SITES } from "./generated/sites.js";
+import { CELL, entryAt, isSettled } from "./places.js";
 import { Dice } from "./random.js";
 
 export const REALM_CELL = 1024;
@@ -8,7 +9,7 @@ const JITTER = REALM_CELL / 2 - 150, CLEAR = 640;
 /** Wie weit das Land eines Sitzes reicht (gewichtet beim Teilen der Welt) */
 const REACH = { keep: 0.8, castle: 1, fortress: 1.25, stronghold: 1.6 };
 const seats = new Map();
-/** Sitze, die im Meer lägen oder keinen Platz fanden (places.js merkt sie sich) */
+/** Sitze, die im Meer lägen oder keinen Platz fanden: gemerkt bis zum Neustart, danach sagt es das Verzeichnis (`sunken`) */
 export const drowned = new Set();
 let great;
 
@@ -41,7 +42,17 @@ export function lesserSeat(cellX, cellZ) {
     seats.set(key, near ? undefined : seat(`r_${cellX}_${cellZ}`, dice.pick(small)[1], x, z));
   }
   const found = seats.get(key);
-  return found && !drowned.has(found.id) ? found : undefined;
+  return found && !sunken(found) ? found : undefined;
+}
+/** Sein Feld ist bebaut, eine Burg steht dort aber nicht: Dieses Reich gibt es nicht. (Sonst tauchte es nach jedem Neustart wieder auf – ohne Burg, nicht zu
+ *  erobern, aber mit Land, Grenztürmen und Heerhaufen.) */
+function sunken(seat) {
+  if (drowned.has(seat.id)) return true;
+  const cx = Math.floor(seat.x / CELL), cz = Math.floor(seat.z / CELL);
+  if (seat.safe || !isSettled("overworld", cx, cz)) return false;
+  seat.safe = entryAt("overworld", cx, cz)?.entry.r === seat.id;
+  if (!seat.safe) drowned.add(seat.id);
+  return !seat.safe;
 }
 
 /** Alle Sitze, die für einen Ort in Frage kommen. */

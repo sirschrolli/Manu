@@ -1,6 +1,7 @@
 // Wachsame Augen – auf beiden Seiten. Die Wachen eines Reichs mustern, wer in seinen Farben zu ihnen kommt (disguise.js): Je näher und je höher ihr Rang,
 // desto schneller schöpfen sie Verdacht; wer zuschlägt, ist sofort enttarnt. Und die eigenen Wachen melden Eindringlinge im Land ihrer Siedlung – hängt eine
 // Glocke in der Nähe, läuten sie Sturm. Höchstens einmal je Minute und Siedlung.
+import { BlockVolume } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { afterDamage } from "../../core/damage.js";
@@ -97,7 +98,7 @@ export function intruder(town, entity) {
 function bell(dimension, { x, y, z }) {
   const from = { x: Math.floor(x) - BELL, y: Math.floor(y) - 3, z: Math.floor(z) - BELL }, to = { x: from.x + 2 * BELL, y: from.y + 7, z: from.z + 2 * BELL };
   try {
-    return [...dimension.getBlocks({ from, to }, { includeTypes: ["minecraft:bell"] }, true).getBlockLocationIterator()][0];
+    return [...dimension.getBlocks(new BlockVolume(from, to), { includeTypes: ["minecraft:bell"] }, true).getBlockLocationIterator()][0];
   } catch {
     return undefined;
   }

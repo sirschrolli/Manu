@@ -42,9 +42,11 @@ const moved = new Map();
 export function seatOf(realm) {
   if (!realm.great) return realm;
   if (!moved.has(realm.id)) {
-    const found = placesNear(world.getDimension("overworld"), realm, 900, "realm_castle", true).find(place => place.entry.r === realm.id);
+    const all = placesNear(world.getDimension("overworld"), realm, 2400, "realm_castle", true).filter(place => place.entry.r === realm.id), found = all.find(place => place.standing) ?? all[0];
     if (!found) return realm;
-    moved.set(realm.id, { x: found.x, z: found.z });
+    const at = { x: found.x, z: found.z };
+    if (!found.standing) return at;                                       // vorgemerkt: Sie kann noch in ein Nachbarfeld ausweichen
+    moved.set(realm.id, at);
   }
   return moved.get(realm.id);
 }
