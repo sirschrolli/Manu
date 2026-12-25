@@ -2,14 +2,16 @@
 // Pfeilhagel. Erzader, Baumfäller und Große Ernte stehen in craft.js, Festmahl und Ewiger Trank in table.js, Wurzelkraft, Kind des Meeres und
 // Rudelführer in nature.js.
 import { ItemStack, system, world } from "@minecraft/server";
-import { alive, heal, health, hurt } from "../core/combat.js";
+import { ask } from "../core/bus.js";
+import { alive, heal, health, hurt, push } from "../core/combat.js";
+import { onDamage } from "../core/damage.js";
 import { bleeds, give } from "../core/effects.js";
 import { mana, addMana } from "../core/mana.js";
 import { isNight } from "../core/sky.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
-import { dist, lerp } from "../core/vec.js";
+import { dist, lerp, sub } from "../core/vec.js";
 import { CROWN } from "../data/hero.js";
 import { foes, is, isMighty, isPlayer } from "./foes.js";
 import { arc, body, cloud, dust, sound } from "./light.js";
@@ -113,41 +115,70 @@ export function goldenRain(player, dead, weapon) {
 }
 
 // ------------------------------------------------------------------------------------------------ Pfeile: Pfeilhagel und gesparte Pfeile
-/** Pfeile, die niemand aufheben soll (dafür verschwinden sie, wo sie einschlagen) -> seit wann */
+/** Was vom Bogen fliegt: Minecrafts Pfeil und die der Mod (gear/bows.js tauscht sie gleich nach dem Schuss aus). */
+const ARROW = /^minecraft:arrow$|_arrow_shot$|:star_arrow$/, PLAIN = "minecraft:arrow";
+/** Pfeile, die niemand aufheben soll (dafür verschwinden sie, wo sie einschlagen) -> { since } und, was der Bogen denen des Fächers mitgibt */
 const spare = new Map();
+/** Spieler -> Tick seines letzten Schusses: Was gleich danach noch erscheint, sind Zugaben (Mehrfachschuss, Verzauberung, dieser Fächer). */
+const loosed = new Map();
 const isBow = id => /bow/.test(id ?? "") && !/crossbow/.test(id ?? "");
 /** Voll gespannt fliegt ein Pfeil mit drei Blöcken je Tick. */
 const FULL = 2.8;
+const speed = v => Math.hypot(v.x, v.y, v.z);
 
-function fan(player, arrow, v) {
+function fan(player, from, v, bow) {
+  const since = system.currentTick, [power, punch, flame] = ["power", "punch", "flame"].map(id => enchantment(bow, id));
   for (const side of [-1, 1]) {
     const a = (side * CROWN.HAIL_SPREAD * Math.PI) / 180;
-    const more = player.dimension.spawnEntity("minecraft:arrow", arrow.location);
-    spare.set(more.id, system.currentTick);
+    const more = player.dimension.spawnEntity(PLAIN, from), way = { x: v.x * Math.cos(a) - v.z * Math.sin(a), y: v.y, z: v.x * Math.sin(a) + v.z * Math.cos(a) };
+    more.addTag("kaw_spare");                                              // gear/bows.js lässt ihn, wie er ist
+    spare.set(more.id, { since, power, punch, flame, way });
     const flight = more.getComponent("minecraft:projectile");
     flight.owner = player;
-    flight.shoot({ x: v.x * Math.cos(a) - v.z * Math.sin(a), y: v.y, z: v.x * Math.sin(a) + v.z * Math.cos(a) });
+    flight.shoot(way);
   }
 }
+/** Einen Tick nach dem Schuss steht fest, welcher Pfeil wirklich fliegt. `v`: sein Schwung beim Erscheinen (die der Mod bekommen ihn erst danach). */
+function loose(player, first, from, v, bow) {
+  if (!alive(player)) return;
+  const flying = first.isValid ? first : player.dimension.getEntities({ location: from, maxDistance: 16, excludeTypes: ["minecraft:item"] })
+    .find(e => ARROW.test(e.typeId) && !spare.has(e.id) && e.getComponent("minecraft:projectile")?.owner?.id === player.id);
+  const way = speed(v) > 0.05 ? v : flying?.getVelocity();
+  if (has(player, "hail") && isBow(bow?.typeId) && way && speed(way) >= FULL) fan(player, from, way, bow);
+  const save = stat(player, "bow_save"), item = ask("shot_item", { player }, PLAIN);
+  if (save <= 0 || !flying || player.getGameMode() === "Creative" || item === PLAIN && enchantment(bow, "infinity") || !roll(player, save)) return;
+  if (player.getComponent("minecraft:inventory").container.addItem(new ItemStack(item))) return;      // kein Platz: Dann bleibt er zum Aufheben liegen
+  if (flying.typeId === PLAIN) spare.set(flying.id, { since: system.currentTick });
+  else flying.setDynamicProperty("kaw:free", true);                                                   // (so hält es items/shots.js)
+}
 world.afterEvents.entitySpawn.subscribe(guard("Pfeile", ({ entity: arrow }) => {
-  if (!arrow.isValid || arrow.typeId !== "minecraft:arrow" || spare.has(arrow.id)) return;
+  if (!arrow.isValid || !ARROW.test(arrow.typeId) || spare.has(arrow.id)) return;
   const player = arrow.getComponent("minecraft:projectile")?.owner;
-  if (!isPlayer(player)) return;
-  const bow = player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"), v = arrow.getVelocity();
-  if (has(player, "hail") && isBow(bow?.typeId) && Math.hypot(v.x, v.y, v.z) >= FULL) fan(player, arrow, v);
-  const save = stat(player, "bow_save");
-  if (save > 0 && Math.random() < save && player.getGameMode() !== "Creative" && !enchantment(bow, "infinity")) {
-    player.getComponent("minecraft:inventory").container.addItem(new ItemStack("minecraft:arrow"));
-    spare.set(arrow.id, system.currentTick);
-  }
+  if (!isPlayer(player) || !has(player, "hail") && !stat(player, "bow_save")) return;
+  const now = system.currentTick;
+  if (now - (loosed.get(player.id) ?? -99) < 4) return;
+  loosed.set(player.id, now);
+  const from = { ...arrow.location }, v = arrow.getVelocity(), bow = player.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
+  later(1, () => loose(player, arrow, from, v, bow), "Pfeile");
+}));
+onDamage("Pfeilhagel", 5, hit => {
+  const own = hit.projectile && spare.get(hit.projectile.id);
+  if (own?.power) hit.amount *= 1.25 + 0.25 * own.power;
+});
+world.afterEvents.projectileHitEntity.subscribe(guard("Pfeilhagel", event => {
+  const own = spare.get(event.projectile?.id), victim = own && event.getEntityHit()?.entity;
+  if (!victim?.isValid) return;
+  if (own.flame && !victim.getComponent("minecraft:fire_immune")) victim.setOnFire(5, true);
+  if (own.punch) push(victim, sub(victim.location, own.way), 0.6 * own.punch, 0.1);
 }));
 world.afterEvents.projectileHitBlock.subscribe(guard("Kronen", ({ projectile }) => {
   if (!projectile?.isValid || !spare.delete(projectile.id)) return;
   projectile.remove();
 }));
 every(600, () => {
-  for (const [id, tick] of spare) if (tick < system.currentTick - 1200) spare.delete(id);
+  for (const [id, { since }] of spare) if (since < system.currentTick - 1200) spare.delete(id);
 }, "Pfeile");
+world.afterEvents.playerLeave.subscribe(({ playerId }) => loosed.delete(playerId));
 
 /** Ein Monster ist gefallen: Blutrausch und Schatzsucher rechnet strikes.js, hier der Goldregen. */
 export const monsterFell = (player, dead, weapon) => is(dead, "E") && goldenRain(player, dead, weapon);

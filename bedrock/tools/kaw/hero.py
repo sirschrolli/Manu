@@ -330,6 +330,8 @@ def foes(ctx) -> str:
         if ":" not in key:
             key = "minecraft:" + key
         out[key] = [flags, experience] if experience else [flags]
+    # Der Enderdrache steht nicht unter den Wesen der Java-Mod: 200 Lebenspunkte, mit der Härte der Bosse, und ein Boss zählt doppelt
+    out["minecraft:ender_dragon"] = ["E", min(level["MAX_KILL"], round(200 * (1 + hard["BOSS_HEALTH"]) * level["KILL_SHARE"] * 2))]
     for letter, names in VANILLA_TRAITS.items():
         for name in names:
             entry = out.setdefault("minecraft:" + name, [""])

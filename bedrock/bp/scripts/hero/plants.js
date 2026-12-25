@@ -1,51 +1,44 @@
 // Pflanzen: was reif ist, was wächst, welcher Setzling zu welchem Stamm gehört.
-import { BlockPermutation, BlockTypes } from "@minecraft/server";
+import { BlockTypes } from "@minecraft/server";
 import { emit } from "../core/bus.js";
 
-/** Feldfrüchte: Block -> [Zustand, reif ab, Same oder Setzling] – die der Mod haben alle „kaw:age“. */
+/** Feldfrüchte von Minecraft: Block -> [Zustand, reif ab, Same oder Setzling] */
 const CROPS = {
   "minecraft:wheat": ["growth", 7, "minecraft:wheat_seeds"], "minecraft:carrots": ["growth", 7, "minecraft:carrot"], "minecraft:potatoes": ["growth", 7, "minecraft:potato"],
   "minecraft:beetroot": ["growth", 7, "minecraft:beetroot_seeds"], "minecraft:nether_wart": ["age", 3, "minecraft:nether_wart"], "minecraft:cocoa": ["age", 2, "minecraft:cocoa_beans"],
 };
 /** Wächst weiter, wird aber nicht geerntet wie ein Feld. */
 const GROWS = { "minecraft:melon_stem": ["growth", 7], "minecraft:pumpkin_stem": ["growth", 7], "minecraft:sweet_berry_bush": ["growth", 3] };
-/** Unter den Pflanzen der Mod mit acht Stufen sind auch Ranken – die zählen in Java nicht als Feldfrucht. */
-const VINES = /(_vines|giant_kelp|wildfire)$/;
+/** Die Felder der Mod (in Java eine „CropBlock“): Block -> [reif ab, was man dafür sät]. Alles andere mit „kaw:age“ erntet man anders oder gar nicht:
+ *  Sträucher pflückt man, Ranken wachsen einfach weiter, und Asche und Lavakruste sind keine Pflanzen. */
+const FIELDS = {
+  tomatoes: [7, "tomato_seeds"], cabbages: [7, "cabbage_seeds"], onions: [7, "onion"], barley: [7, "barley_seeds"], hops: [7, "hops"], grapes: [7, "grapes"], garlic_crop: [7, "garlic"],
+  rice: [7, "rice"], shadow_tubers: [7, "shadow_tuber"], duskgrain: [7, "duskgrain_seeds"], ember_peppers: [3, "ember_pepper"],
+};
+const OWN = "kingdomsatwar:", SHRUB = /_bush$|_plant$|_patch$|_squash_vine$/;
 
 /** { state, age, ripe, seed } einer Feldfrucht oder `undefined`. */
 export function crop(permutation) {
   const id = permutation.type.id, known = CROPS[id];
   if (known) return { state: known[0], age: permutation.getState(known[0]), ripe: known[1], seed: known[2] };
-  if (!id.startsWith("kingdomsatwar:") || VINES.test(id)) return undefined;
-  const age = permutation.getState("kaw:age");
-  return age === undefined ? undefined : { state: "kaw:age", age, ripe: BlockTypes.get(id) && highest(id), seed: undefined };
-}
-const tops = new Map();
-/** Die höchste Stufe einer Pflanze der Mod (3 oder 7). */
-function highest(id) {
-  if (!tops.has(id)) {
-    let top = 0;
-    for (const age of [3, 7]) {
-      try {
-        BlockPermutation.resolve(id, { "kaw:age": age });
-        top = age;
-      } catch {
-        // so weit wächst sie nicht
-      }
-    }
-    tops.set(id, top);
-  }
-  return tops.get(id);
+  const field = id.startsWith(OWN) ? FIELDS[id.slice(OWN.length)] : undefined;
+  return field && { state: "kaw:age", age: permutation.getState("kaw:age"), ripe: field[0], seed: OWN + field[1] };
 }
 export const ripe = permutation => {
   const found = crop(permutation);
   return !!found && found.age >= found.ripe;
 };
+/** Was Knochenmehl außer den Feldfrüchten noch wachsen lässt: Stiele und Sträucher. */
+function shoot(permutation) {
+  const id = permutation.type.id, stem = GROWS[id];
+  if (stem) return { state: stem[0], age: permutation.getState(stem[0]), ripe: stem[1] };
+  const age = id.startsWith(OWN) && SHRUB.test(id) ? permutation.getState("kaw:age") : undefined;
+  return age === undefined ? undefined : { state: "kaw:age", age, ripe: 3 };
+}
 
 /** Lässt eine Pflanze um eine Stufe wachsen; `false`, wenn es keine ist oder sie schon reif ist. */
 export function growOne(block) {
-  const { permutation } = block, stem = GROWS[permutation.type.id];
-  const found = stem ? { state: stem[0], age: permutation.getState(stem[0]), ripe: stem[1] } : crop(permutation);
+  const { permutation } = block, found = crop(permutation) ?? shoot(permutation);
   if (!found || found.age >= found.ripe) return false;
   block.setPermutation(permutation.withState(found.state, found.age + 1));
   emit("plant_fed", { dimension: block.dimension, location: block.location });

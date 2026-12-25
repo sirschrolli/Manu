@@ -2,7 +2,7 @@
 // Treffer mitbringt – Stöße und die Wirkungen der Elemente.
 import { GameMode, system } from "@minecraft/server";
 import { alive } from "../../core/combat.js";
-import { apply } from "../../core/effects.js";
+import { apply, asBoss } from "../../core/effects.js";
 import { everyoneIn } from "../../core/everyone.js";
 import { dist, flat } from "../../core/vec.js";
 import { inBox, toward } from "./space.js";
@@ -125,7 +125,7 @@ function resistance(target) {
   return sum;
 }
 
-const give = (target, id, ticks, level = 0) => apply(target, id, ticks, level, { quiet: true });
+const give = (target, id, ticks, level = 0) => asBoss(() => apply(target, id, ticks, level, { quiet: true }));
 
 /** Was ein Treffer der Elemente mitbringt (BossEffects in Java); Sekunden. */
 export const AFFLICT = {

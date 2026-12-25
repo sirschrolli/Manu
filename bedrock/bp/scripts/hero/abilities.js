@@ -43,11 +43,10 @@ showAbility(player => {
   return id && { id, left: waiting(player, id) };
 });
 
-/** Ein Hieb mit der Waffe in der Hand, mal `factor`, plus `more` – samt den festen Zuschlägen des Helden (die rechnet core/stats.js noch dazu). */
+/** Ein Hieb mit der Waffe in der Hand samt der Stärke des Helden, mal `factor`, plus `more`. */
 function blow(player, foe, factor, more = 0) {
   const hand = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-  const flat = stat(player, "attack");
-  return hurt(foe, Math.max(0.5, (weaponDamage(hand) + flat) * factor + more - flat), player);
+  return hurt(foe, Math.max(0.5, (weaponDamage(hand) + stat(player, "attack")) * factor + more), player);
 }
 const away = (foe, player) => norm({ ...sub(foe.location, player.location), y: 0 });
 const enemies = (player, radius) => foes(player, player.location, radius, system.currentTick);

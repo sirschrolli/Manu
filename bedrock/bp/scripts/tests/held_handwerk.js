@@ -176,6 +176,7 @@ probe("Held: Tisch und Stall", async ({ ok, equal, player, dimension, at, wait }
   // Zwillinge
   teach(me, { herd_blessing: 1 });
   const [a, b] = [0.5, 1.9].map(z => dimension.spawnEntity("minecraft:cow", { x: at.x + 2.5, y: at.y, z: at.z + z }));
+  for (const cow of [a, b]) if (cow.getComponent("minecraft:is_baby")) cow.triggerEvent("minecraft:ageable_grow_up");          // jede zwanzigste kommt als Kalb
   hold(me, new ItemStack("minecraft:wheat", 6));
   await wait(5);
   await act("interactEntity", a.id);

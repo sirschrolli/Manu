@@ -21,7 +21,7 @@ import { dim } from "./dark.js";
 import { everyone } from "./everyone.js";
 import { belongs } from "./owner.js";
 import { several } from "./several.js";
-import { setStats, stat } from "./stats.js";
+import { jumpSteps, setStats, stat, swingOf } from "./stats.js";
 import { every, guard, later } from "./time.js";
 import { clamp, norm, sub } from "./vec.js";
 
@@ -114,12 +114,14 @@ afterDamage("Dornen", ({ target, attacker, melee, amount, quiet }) => {
 /** Darf ein Rundschlag dieses Wesen treffen? Nie Spieler, nie die Eigenen, keine Rüstungsständer. */
 const near = (player, entity) => alive(entity) && !isPlayer(entity) && entity.getComponent("minecraft:health") && entity.typeId !== "minecraft:armor_stand" && !belongs(entity, player);
 afterDamage("Rundschlag", hit => {
-  const { attacker: player, target, melee, amount, scripted } = hit;
+  const { attacker: player, target, melee, scripted } = hit;
   if (scripted || !melee || !isPlayer(player)) return;
   const share = stat(player, "sweep");
   if (share <= 0 || player.isSprinting || !player.isOnGround || !hit.weapon?.hasTag("minecraft:is_sword")) return;
   const others = player.dimension.getEntities({ location: target.location, maxDistance: 1.8 }).filter(e => e.id !== target.id && near(player, e));
-  for (const other of others.slice(0, 6)) hurt(other, 1 + share * amount, player, Cause.entityAttack, { quiet: true });
+  // Sein Teil vom bloßen Hieb: Lage, Legende und Kräfte rechnet jeder dieser Treffer für sein Ziel selbst (wie in Java)
+  const damage = 1 + share * swingOf(player);
+  for (const other of others.slice(0, 6)) hurt(other, damage, player, Cause.entityAttack, { quiet: true });
 });
 
 // ------------------------------------------------------------------------------------------------ Reichweite
@@ -180,7 +182,7 @@ function mining(player, own, hand, more) {
   let factor = 1;
   if (speed) factor *= 1 + efficiency / speed;
   if (own.under && stat(player, "submerged") > 0) factor *= Math.min(1, 0.2 + stat(player, "submerged")) / 0.2;
-  return factor === 1 && !more ? 0 : (1 + base + more) * factor - 1 - base;
+  return factor === 1 && !more ? 0 : (1 + base) * (1 + more) * factor - 1 - base;
 }
 
 /** Ist sein Kopf unter Wasser? (Über der Welt gibt es keinen Block, danach zu fragen wäre ein Fehler.) */
@@ -272,6 +274,23 @@ function climb(player) {
   player.applyImpulse({ x: dir.x * 0.1, y: 0.42, z: dir.z * 0.1 });
 }
 every(2, () => everyone().forEach(guard("Tritt", climb)), "Tritt");
+
+// ------------------------------------------------------------------------------------------------ Sprung
+/** Sprungkraft kennt Bedrock nur in ganzen Stufen (jede hebt einen Zehntelblock je Tick schneller ab). Ein kleiner Rest – fünf Prozent Sprungkraft, ein Zehntel
+ *  weniger Schwerkraft – kommt darum beim Absprung als Ruck dazu. */
+const STEP = 0.1, standing = new Set();
+function spring(player, more) {
+  if (player.isOnGround) return void standing.add(player.id);
+  if (standing.delete(player.id) && player.isJumping && player.getVelocity().y > 0.1) player.applyImpulse({ x: 0, y: STEP * more, z: 0 });
+}
+const leap = guard("Sprung", spring);
+every(1, () => {
+  for (const player of everyone()) {
+    const more = stat(player, "jump") - jumpSteps(player);
+    if (more >= 0.05) leap(player, more);
+  }
+}, "Sprung");
+world.afterEvents.playerLeave.subscribe(event => standing.delete(event.playerId));
 
 // ------------------------------------------------------------------------------------------------ Magnet und lange Hand
 /** Was jemand gerade selbst weggeworfen hat, bleibt erst einmal liegen: Gegenstand -> Tick */

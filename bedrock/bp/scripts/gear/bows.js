@@ -1,6 +1,7 @@
 // Sternenbogen, Reifbogen, Meteorarmbrust: Spannen und Zielen macht das Spiel, hier bekommt der Pfeil, was ihn besonders macht. Der Pfeil
 // erscheint, bevor der Schuss gemeldet wird, und kennt schon seinen Schützen – daran erkennen wir, aus welcher Waffe er kam.
 import { ItemStack, system, world } from "@minecraft/server";
+import { answer } from "../core/bus.js";
 import { onDamage } from "../core/damage.js";
 import { guard, later } from "../core/time.js";
 import { chill } from "../items/shots.js";
@@ -78,6 +79,11 @@ export function arrowKind(item, shot, dress) {
 }
 /** Spieler -> { tick, shot, item }: Mehrfachschuss verbraucht nur einen Pfeil */
 const volleys = new Map();
+/** Welchen Pfeil sein letzter Schuss verbrauchte, wenn es einer der Mod war (fragt der Held, wenn er ihm einen zurückgibt). */
+answer("shot_item", ({ player }) => {
+  const last = volleys.get(player.id);
+  return last && system.currentTick - last.tick < 3 ? last.item : undefined;
+});
 function ownArrow(player, bow, arrow, v) {
   const { dimension } = player, tick = system.currentTick;
   let { shot, item } = volleys.get(player.id)?.tick === tick ? volleys.get(player.id) : {};
@@ -110,7 +116,7 @@ function ownArrow(player, bow, arrow, v) {
 }
 
 world.afterEvents.entitySpawn.subscribe(guard("Pfeil", ({ entity: arrow }) => {
-  if (!arrow?.isValid || !ARROWS.has(arrow.typeId)) return;
+  if (!arrow?.isValid || !ARROWS.has(arrow.typeId) || arrow.hasTag("kaw_spare")) return;      // (die des Pfeilhagels sind gewöhnliche)
   const player = arrow.getComponent("minecraft:projectile")?.owner;
   if (!isPlayer(player)) return;
   const bow = inHand(player), make = BOWS[short(bow?.typeId)] ?? (arrow.typeId === PLAIN && (bow?.typeId === "minecraft:bow" || bow?.typeId === "minecraft:crossbow") ? ownArrow : undefined);

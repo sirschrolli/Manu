@@ -7,6 +7,7 @@ import { hand } from "../core/coins.js";
 import { alive } from "../core/combat.js";
 import { onDamage } from "../core/damage.js";
 import { particle, sound } from "../core/fx.js";
+import { stat } from "../core/stats.js";
 import { actionbar, t, title } from "../core/text.js";
 import { every, guard, later, report, soon, wait } from "../core/time.js";
 import { DungeonBane } from "./generated/bane.js";
@@ -83,7 +84,7 @@ export async function enter(player, gate) {
     if (why) return refuse(player, why);
   }
   dungeon ??= create({ gate: { d: gate.d, x: gate.x, y: gate.y, z: gate.z, axis: gate.axis }, theme: DungeonTheme.byId(gate.theme) ?? DungeonTheme.CRYPT,
-    seed: hash(`${world.seed} ${gate.d} ${gate.x} ${gate.y} ${gate.z}`), group: everyone().length > 1 });
+    seed: hash(`${world.seed} ${gate.d} ${gate.x} ${gate.y} ${gate.z}`), group: everyone().length > 1, blessing: stat(player, "blessing") });      // Segensglück (Talent)
   await travel(player, dungeon, backOf(player, gate));
 }
 

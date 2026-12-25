@@ -11,6 +11,7 @@ import { actionbar, t } from "../core/text.js";
 import { every, guard, later } from "../core/time.js";
 import { dist } from "../core/vec.js";
 import { CROWN, PER } from "../data/hero.js";
+import { roll } from "./crowns.js";
 import { is, isPlayer } from "./foes.js";
 import { cloud, sound, up } from "./light.js";
 import { hasten } from "./rules/breeding.js";
@@ -18,11 +19,14 @@ import { has, rank } from "./state.js";
 
 const FEAST = ["strength", "speed", "regeneration", "resistance", "haste", "jump_boost", "fire_resistance"];
 
+/** Eine Mahlzeit – auch Trauben, denen das Merkmal fehlt, weil man sie pflanzen kann; die Tränke der Mod gelten Bedrock als Essen, sind aber keins. */
+const OWN_POTION = /^kingdomsatwar:potion_/;
+const edible = stack => !!stack && !OWN_POTION.test(stack.typeId) && (stack.hasTag("minecraft:is_food") || !!stack.getComponent("minecraft:food"));
 /** Spieler -> Sättigung, als er zu essen anfing. Was ein Essen wert ist, verrät Bedrock den Scripts nur bei manchen – darum zählt, was dazukam. */
 const started = new Map();
 const saturation = player => player.getComponent("minecraft:player.saturation");
 world.afterEvents.itemStartUse.subscribe(guard("Essen", ({ source: player, itemStack }) => {
-  if (itemStack?.hasTag("minecraft:is_food")) started.set(player.id, saturation(player).currentValue);
+  if (edible(itemStack)) started.set(player.id, saturation(player).currentValue);
 }));
 
 function eat(player) {
@@ -49,7 +53,11 @@ function drink(player, potion, stack) {
       player.addEffect(typeId, Math.round(full * factor), { amplifier });
     }
   }
-  if (!has(player, "eternal_draught") || player.getGameMode() === GameMode.Creative || Math.random() >= CROWN.ETERNAL_KEEP) return;
+  refill(player, stack);
+}
+/** Ewiger Trank: Jedes vierte Mal bleibt die Flasche voll. */
+function refill(player, stack) {
+  if (!has(player, "eternal_draught") || player.getGameMode() === GameMode.Creative || !roll(player, CROWN.ETERNAL_KEEP)) return;
   const bag = player.getComponent("minecraft:inventory").container, at = player.selectedSlotIndex;
   if (bag.getItem(at)?.typeId !== "minecraft:glass_bottle") return;
   bag.setItem(at, stack);
@@ -58,8 +66,9 @@ function drink(player, potion, stack) {
 
 world.afterEvents.itemCompleteUse.subscribe(guard("Essen und Trinken", ({ source: player, itemStack }) => {
   const potion = itemStack.getComponent("minecraft:potion");
-  if (itemStack.hasTag("minecraft:is_food")) later(1, () => player.isValid && eat(player), "Essen");
+  if (edible(itemStack)) later(1, () => player.isValid && eat(player), "Essen");
   if (potion) later(1, () => player.isValid && drink(player, potion, itemStack), "Trank");
+  else if (OWN_POTION.test(itemStack.typeId)) later(1, () => player.isValid && refill(player, itemStack), "Trank");      // (wie lange er wirkt: items/potions.js)
 }));
 
 // ------------------------------------------------------------------------------------------------ Belesenheit, Weisheit der Alten

@@ -2,10 +2,11 @@
 // Klinge (nur Hiebe) – dann Lage, Flammenklinge und Blutspur zusammen (Hiebe, Pfeile, Zauber) – Kleinode – zuletzt der Wuchtschlag. Die festen
 // Werte (Stärke, Legende, Zauberkraft …) sind da schon eingerechnet (powers.js über core/stats.js).
 import { world } from "@minecraft/server";
+import { armorLets, armorPoints } from "../core/armor.js";
 import { on } from "../core/bus.js";
 import { alive, heal, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { level as effectLevel, ward } from "../core/effects.js";
+import { clear, level as effectLevel, ward } from "../core/effects.js";
 import { addMana, mana, manaShare, maxMana, setMana } from "../core/mana.js";
 import { soon } from "../core/time.js";
 import { CROWN, LEVEL, PER } from "../data/hero.js";
@@ -46,7 +47,7 @@ onDamage("Held: Angriff", 40, hit => {
     if (isMighty(target)) hit.amount *= 1 + PER.DRAGONSLAYER_BONUS * rank(player, "dragonslayer");
     const own = health(player);
     if (own.currentValue < own.effectiveMax * PER.BERSERKER_THRESHOLD) hit.amount *= 1 + PER.BERSERKER_BONUS * rank(player, "berserker");
-    if (has(player, "arcane_blade")) hit.amount += maxMana(player) * CROWN.ARCANE_SHARE;
+    if (has(player, "arcane_blade")) hit.amount += maxMana(player) * CROWN.ARCANE_SHARE * armorLets(armorPoints(target));      // auch das muss durch die Rüstung
   }
   let bonus = situational(situationsOf(player), hit);
   if (has(player, "flame_blade") && target.getComponent("minecraft:onfire")) bonus += CROWN.FLAME_BONUS;
@@ -136,6 +137,7 @@ function rise(player) {
   const { dimension, location: at } = player, minutes = immortalMinutes(player), h = health(player);
   h.setCurrentValue(Math.max(1, h.effectiveMax * 0.5));
   for (const effect of player.getEffects()) if (effect.duration < 20 * 60 * 60) player.removeEffect(effect.typeId);
+  clear(player, undefined, kind => kind.harmful);                          // auch Blutung und Versteinerung
   player.extinguishFire(false);
   player.addEffect("regeneration", 900, { amplifier: 1 });
   player.addEffect("absorption", 200, { amplifier: 3 });

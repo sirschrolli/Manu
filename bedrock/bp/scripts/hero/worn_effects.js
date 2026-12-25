@@ -3,7 +3,7 @@
 import { system, world } from "@minecraft/server";
 import { alive, heal, health, hurt } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
-import { apply } from "../core/effects.js";
+import { apply, fromBoss } from "../core/effects.js";
 import { everyone } from "../core/everyone.js";
 import { stat } from "../core/stats.js";
 import { actionbar, t } from "../core/text.js";
@@ -140,11 +140,11 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => {
 });
 
 // ------------------------------------------------------------------------------------------------ Was nicht wirkt
-/** Skarabäus: keine Blindheit;  Weberin: kein Gift;  Myzel: keine Übelkeit. (Was ein Boss wirkt, wirkt in Java trotzdem – das meldet Bedrock nicht.) */
+/** Skarabäus: keine Blindheit;  Weberin: kein Gift;  Myzel: keine Übelkeit – es sei denn, ein Boss hat es gewirkt. */
 const PROOF = { blindness: "scarab_amulet", poison: "weaver_ring", fatal_poison: "weaver_ring", nausea: "mycel_amulet" };
 world.beforeEvents.effectAdd.subscribe(event => {
   const piece = PROOF[event.effectType.replace("minecraft:", "").toLowerCase()];
-  if (piece && isPlayer(event.entity) && wears(event.entity, piece)) event.cancel = true;
+  if (piece && !fromBoss() && isPlayer(event.entity) && wears(event.entity, piece)) event.cancel = true;
 });
 
 // ------------------------------------------------------------------------------------------------ Zeit

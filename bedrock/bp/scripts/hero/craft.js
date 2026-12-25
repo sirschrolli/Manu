@@ -43,7 +43,7 @@ function extras(player, dimension, at, permutation, stack) {
     const { seed } = crop(permutation), pieces = loot(permutation, stack);
     const fruit = pieces.find(piece => piece.typeId !== seed) ?? pieces[0];
     if (fruit && Math.random() < farming(player)) drop(dimension, at, fruit.typeId);
-    if (Math.random() < replant(player)) later(1, () => sow(dimension, at, permutation, seed ?? pieces[0]?.typeId), "Neusäen");
+    if (Math.random() < replant(player)) later(1, () => sow(dimension, at, permutation, seed), "Neusäen");
   }
 }
 

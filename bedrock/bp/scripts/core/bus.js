@@ -123,6 +123,7 @@
 //   no_hearts          player                       ja, solange er sein Leben nicht sehen darf (ein Fluch): Die Leiste bleibt dann leer      Dungeons
 //   jewels_silent      player                       ja, solange ein Fluch allen Schmuck verstummen lässt        Dungeons
 //   no_ability         player                       ja, wenn er gerade keine Fähigkeit einsetzen kann (sagt ihm selbst, warum)       Vampir
+//   shot_item          player                       welchen Pfeil der Mod sein letzter Schuss gerade verbrauchte               Ausrüstung (gear/bows.js)
 //   potion_time        player                       Faktor auf die Dauer jedes Tranks (getrunken, geworfen, als Wolke; auch für Wesen)     Held (Härte der Welt)
 //   plant_rests        (der Block selbst)           ja, wenn diese Pflanze diesmal ruht, statt zu wachsen: Härte der Welt und Winter     Ereignisse (fields.js)
 //   world_mode                                      { mode, hardcore, vampire } wie bei world_ready – nichts, solange niemand gewählt hat     Held

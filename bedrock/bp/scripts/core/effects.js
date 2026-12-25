@@ -53,6 +53,19 @@ const shields = [];
 /** Ein Thema (Talente) kann eine schädliche eigene Wirkung abwehren: `ward((wesen, name) => true)`. */
 export const ward = fn => void shields.push(fn);
 
+/** Kommt die Wirkung, die gerade gegeben wird, von einem Boss? Manche Schutzstücke helfen gegen alles, nur dagegen nicht. */
+let mighty = 0;
+export const fromBoss = () => mighty > 0;
+/** `asBoss(() => apply(…))`: Was darin gegeben wird, kommt von einem Boss. */
+export function asBoss(fn) {
+  mighty++;
+  try {
+    return fn();
+  } finally {
+    mighty--;
+  }
+}
+
 /** Leidet dieses Wesen gerade unter irgendetwas Schädlichem (von Minecraft oder eigenem)? */
 export function afflicted(entity) {
   for (const kind of holders.get(entity.id)?.effects.keys() ?? []) if (kinds.get(kind)?.harmful) return true;

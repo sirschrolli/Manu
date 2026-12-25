@@ -1,5 +1,6 @@
 // Was dem Helden die Natur gibt, still und nebenbei: Wachstum (Druide), Selbstheilung, Wurzelkraft, Nachtauge, Kind des Meeres, Rudelführer.
 import { alive, heal, health } from "../core/combat.js";
+import { dim } from "../core/dark.js";
 import { everyone } from "../core/everyone.js";
 import { isNight, underSky } from "../core/sky.js";
 import { setStats } from "../core/stats.js";
@@ -44,7 +45,8 @@ function sight(player) {
 
 function second(player) {
   const sea = has(player, "sea_child"), under = sea && dives(player);
-  if (has(player, "starsight") && (isNight(player) || player.location.y < SEA_LEVEL && !underSky(player)) || sea && under) sight(player);
+  // (unter freiem Himmel erst, wenn es wirklich dunkel ist: Sonst zöge die Nachtsicht den Abendhimmel auf volle Helligkeit, siehe core/dark.js)
+  if (has(player, "starsight") && (isNight(player) || player.location.y < SEA_LEVEL && !underSky(player)) && dim(player) || sea && under) sight(player);
   if (sea && player.isInWater && (player.getEffect("water_breathing")?.duration ?? 0) < 200) player.addEffect("water_breathing", 300, { showParticles: false });
   setStats(player, "meer", sea && player.isInWater ? { swim: 0.8 } : undefined);
 }

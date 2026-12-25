@@ -10,12 +10,14 @@
 //   health      Lebenspunkte über 20 (auch einzelne halbe Herzen, auch negativ)      health_share  Anteil auf alle zusammen (0.1 = +10 %)
 //   melee, bow, magic, damage      Zuschlag auf Nahkampf-, Fern-, Zauber- und allen Schaden (0.1 = +10 %)
 //   attack      feste Punkte auf jeden Nahkampftreffer
-//   protection, protection_melee, _projectile, _magic, _fire, _fall, _explosion     weniger Schaden (0.1 = −10 %, höchstens −80 %)
+//   protection, protection_melee, _projectile, _magic, _explosion     weniger Schaden (0.1 = −10 %, zusammen höchstens −80 %)
+//   protection_fire, protection_fall     dasselbe gegen Feuer und Stürze, für sich gerechnet und ohne Obergrenze: Ab 1 tut es gar nicht mehr weh (wie in Java)
 //   speed       Lauftempo (0.1 = +10 %), sneak dazu beim Schleichen     mining  Abbautempo (0.2 = eine Stufe Eile)     jump  Stufen Sprungkraft
 //   regen       Lebenspunkte je Minute         crit    Aussicht auf doppelten Schaden (0.05 = 5 %)      lifesteal  Anteil des Nahkampfschadens
 //   luck, mana, mana_regen, cooldown, xp, coins, fishing, taming …   rechnet das jeweilige Thema mit `stat(player, …)` selbst ein
 //   Rüstung, Härte, Rückstoß, Reichweite, Rundschlag, Brenndauer, Atem, Schwimmen, Magnet …   siehe core/attributes.js
 import { EntityDamageCause, world } from "@minecraft/server";
+import { armorLets, armorPoints } from "./armor.js";
 import { afterDamage, onDamage } from "./damage.js";
 import { alive, heal } from "./combat.js";
 import { everyone } from "./everyone.js";
@@ -45,10 +47,12 @@ export function setStats(player, source, values) {
   else own.sources.delete(source);
   own.sum = {};
   for (const part of own.sources.values()) for (const [name, value] of Object.entries(part)) own.sum[name] = (own.sum[name] ?? 0) + value;
-  apply(player);
+  if (!arriving.has(player.id)) apply(player);
   for (const fn of watchers) guard("Werte", fn)(player, own.sum);
 }
 
+/** Wer gerade die Welt betritt: Seine Quellen melden sich eine nach der anderen, angewendet wird erst die Summe. */
+const arriving = new Set();
 /** `fn(player)` läuft, sobald ein Spieler in der Welt steht, und nach jedem Wiederbeleben. */
 export const onJoin = fn => void joiners.push(fn);
 /** `fn(player, summe)` läuft nach jeder Änderung. */
@@ -85,8 +89,10 @@ function apply(player) {
     });
   }
   keep(player, "haste", Math.floor(stat(player, "mining") / 0.2 + 0.5 + 1e-6) - 1);         // die Hälfte einer Stufe zählt ganz
-  keep(player, "jump_boost", Math.floor(stat(player, "jump") + 0.6 + 1e-6) - 1);             // ab 0,4 zählt die Stufe ganz
+  keep(player, "jump_boost", jumpSteps(player) - 1);
 }
+/** Ganze Stufen Sprungkraft: Ab 0,3 zählt die nächste ganz; was darunter bleibt, gibt core/attributes.js beim Absprung dazu. */
+export const jumpSteps = player => Math.max(0, Math.floor(stat(player, "jump") + 0.7 + 1e-6));
 
 // Tempo: Das Spiel setzt den Wert bei jedem Losrennen und jedem Trank zurück, darum schauen wir viermal in der Sekunde nach.
 const BASE = 0.1;
@@ -116,38 +122,62 @@ every(40, () => {
   }
 }, "Werte");
 
-world.afterEvents.playerSpawn.subscribe(guard("Werte beim Betreten", ({ player }) => {
+/**
+ * Alle Quellen melden sich neu. Angewendet wird erst die Summe: Sonst sänke die Zahl seiner Herzen mit der ersten Quelle und stiege mit der letzten wieder,
+ * und weil ein neues Herz gefüllt kommt, wäre er nach jedem Betreten der Welt geheilt.
+ */
+export function arrive(player) {
+  arriving.add(player.id);
   for (const fn of joiners) guard("beim Betreten", fn)(player);
+  arriving.delete(player.id);
   apply(player);
-}));
+}
+/** Nur für Proben: als stünde er noch gar nicht in der Welt – was ihm die Quellen gaben, ist vergessen (die Wirkungen trägt er noch). */
+export const strip = player => void sheets.delete(player.id);
+world.afterEvents.playerSpawn.subscribe(guard("Werte beim Betreten", ({ player }) => arrive(player)));
 world.afterEvents.playerLeave.subscribe(event => sheets.delete(event.playerId));
 
 const MAGIC = new Set([EntityDamageCause.magic, EntityDamageCause.wither, EntityDamageCause.sonicBoom]);
-const FIRE = new Set([EntityDamageCause.fire, EntityDamageCause.fireTick, EntityDamageCause.lava, EntityDamageCause.magma, EntityDamageCause.campfire]);
+const FIRE = new Set([EntityDamageCause.fire, EntityDamageCause.fireTick, EntityDamageCause.lava, EntityDamageCause.magma, EntityDamageCause.campfire, EntityDamageCause.soulCampfire]);
 const BLAST = new Set([EntityDamageCause.blockExplosion, EntityDamageCause.entityExplosion]);
 
+/** Spieler -> sein letzter Hieb, ehe Lage, Kräfte und Glück dazukamen: Davon nimmt der Rundschlag seinen Teil (core/attributes.js). */
+const swings = new Map();
+export const swingOf = player => swings.get(player.id) ?? 0;
+world.afterEvents.playerLeave.subscribe(event => swings.delete(event.playerId));
+
+// Angriff, Nahkampf und kritische Treffer gehören zum Hieb des Spielers. Was ein Script austeilt (`hit.scripted`: eine Fähigkeit, ein Funke, ein Rundschlag, ein
+// Belagerungsgeschoss), nennt seinen ganzen Schaden selbst – sonst zählte die Stärke des Helden dort noch einmal.
 onDamage("Werte des Angreifers", 20, hit => {
   if (!isPlayer(hit.attacker)) return;
-  const s = name => stat(hit.attacker, name);
-  if (hit.projectile || hit.cause === EntityDamageCause.projectile) hit.amount *= 1 + s("bow");
-  else if (hit.melee) {
-    hit.amount = (hit.amount + s("attack")) * (1 + s("melee"));
+  const s = name => stat(hit.attacker, name), smash = hit.cause === EntityDamageCause.maceSmash;
+  if (hit.projectile || hit.cause === EntityDamageCause.projectile) {
+    if (!hit.projectile || /arrow/.test(hit.projectile.typeId)) hit.amount *= 1 + s("bow");              // Bogenschießen: Pfeile, kein Dreizack, kein Wurfmesser
+  } else if ((hit.melee || smash) && !hit.scripted) {
+    // Der Schaden hier ist schon mit der Rüstung des Ziels gerechnet: Was dazukommt, muss auch hindurch
+    const attack = s("attack");
+    hit.amount = Math.max(0, hit.amount + (attack && attack * armorLets(armorPoints(hit.target)))) * (1 + s("melee"));
+    swings.set(hit.attacker.id, hit.amount);
     if (Math.random() < s("crit")) hit.amount *= 2;
   } else if (MAGIC.has(hit.cause)) hit.amount *= 1 + s("magic");
   hit.amount *= 1 + s("damage");
 });
 
+/** Was übrig bleibt, wenn jede Quelle ihren Teil von dem nimmt, was die vorige durchließ. */
+const remains = (player, name) => [...(sheets.get(player.id)?.sources.values() ?? [])].reduce((rest, part) => rest * Math.max(0, 1 - (part[name] ?? 0)), 1);
+
 onDamage("Werte des Ziels", 120, hit => {
   if (!isPlayer(hit.target)) return;
   const s = name => stat(hit.target, name);
-  let less = s("protection");
+  let less = s("protection"), rest = 1;
   if (hit.projectile || hit.cause === EntityDamageCause.projectile) less += s("protection_projectile");
   else if (hit.melee) less += s("protection_melee");
   else if (MAGIC.has(hit.cause)) less += s("protection_magic");
-  else if (FIRE.has(hit.cause)) less += s("protection_fire");
+  else if (FIRE.has(hit.cause)) rest = remains(hit.target, "protection_fire");
   else if (BLAST.has(hit.cause)) less += s("protection_explosion");
-  else if (hit.cause === EntityDamageCause.fall) less += s("protection_fall");
-  hit.amount *= 1 - Math.min(0.8, less);
+  else if (hit.cause === EntityDamageCause.fall) rest = Math.max(0, 1 - s("protection_fall"));
+  hit.amount *= (1 - Math.min(0.8, less)) * rest;
+  if (rest <= 0) hit.cancel = true;                                         // gar kein Schaden: dann auch kein Rucken und kein Klang
 });
 
 onDamage("Herzen dazwischen", 290, hit => {
